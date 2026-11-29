@@ -304,32 +304,66 @@ window.App.init = function () {
         return;
     }
 
-    // ★ IDがあれば即メインメニューへ
+    // Google でログイン済みならメインメニューへ（ログインした人の番号を番組IDの代わりに使う — auth.js）
+    const A = window.App.Auth;
+    if (A && A.available()) {
+        this.Ui.showView(this.Ui.views.hostLogin);
+        A.ready().then(u => {
+            if (A.isHostUser(u)) window.App.enterAsUser(u);
+            else { sessionStorage.removeItem('qs_show_id'); window.App.State.currentShowId = null; }
+        });
+        return;
+    }
+    // ログインの仕組みが無い時（確認用の偽 Firebase など）は、今まで通り
     if (window.App.State.currentShowId) {
-        console.log("Session restored:", window.App.State.currentShowId);
         window.App.Dashboard.enter();
     } else {
         this.Ui.showView(this.Ui.views.hostLogin);
     }
 };
 
+// ログインした人の番号（uid）を番組IDとして使い、メインメニューへ
+window.App.enterAsUser = function (u) {
+    if (!u) return;
+    window.App.State.currentShowId = u.uid;
+    sessionStorage.setItem('qs_show_id', u.uid);
+    window.App.Dashboard.enter();
+};
+
 window.App.bindEvents = function () {
     const U = this.Ui;
     const V = this.Ui.views;
 
-    // ログイン処理
-    const handleHostLogin = () => {
-        const input = document.getElementById('show-id-input').value.trim().toUpperCase();
-        if (!input) { window.App.Dialog.alert("番組IDを入力してください"); return; }
-
-        window.App.State.currentShowId = input;
-        sessionStorage.setItem('qs_show_id', input);
-        window.App.Dashboard.enter();
+    // ログイン処理 — Google でログイン（auth.js）
+    const handleHostLogin = async () => {
+        const A = window.App.Auth;
+        const msg = document.getElementById('host-login-msg');
+        if (msg) msg.textContent = '';
+        if (!A || !A.available()) { window.App.Dialog.alert('ログインの準備ができていません。ページを読み込み直してください'); return; }
+        try {
+            const u = await A.signInGoogle();
+            if (u) window.App.enterAsUser(u);
+        } catch (e) {
+            const t = A.errorText(e);
+            if (t && msg) msg.textContent = t;
+        }
     };
-
     document.getElementById('host-login-submit-btn')?.addEventListener('click', handleHostLogin);
-    document.getElementById('show-id-input')?.addEventListener('keyup', (e) => {
-        if (e.key === 'Enter') handleHostLogin();
+
+    // 以前の番組IDのセットを引き継ぐ（メインメニュー）
+    document.getElementById('qc-import-btn')?.addEventListener('click', async () => {
+        const inp = document.getElementById('qc-import-id');
+        const id = (inp && inp.value || '').trim().toUpperCase();
+        if (!id) { window.App.Ui.showToast('以前の番組IDを入れてください'); return; }
+        try {
+            const r = await window.App.Auth.importFromShowId(id);
+            if (!r.sets && !r.progs) { window.App.Dialog.alert(`番組ID「${id}」に、引き継げるセットが見つかりませんでした`); return; }
+            if (inp) inp.value = '';
+            window.App.Ui.showToast(`セット${r.sets}件${r.progs ? `・番組${r.progs}件` : ''}を引き継ぎました`);
+            window.App.Dashboard.enter();
+        } catch (e) {
+            window.App.Dialog.alert('引き継げませんでした。通信の状態を確かめて、もう一度お試しください');
+        }
     });
 
     // クイズに参加する処理 (Top Login View)
@@ -431,6 +465,7 @@ window.App.bindEvents = function () {
                 }
             }
             if (btn.classList.contains('btn-logout')) {
+                if (window.App.Auth) window.App.Auth.signOut();
                 sessionStorage.removeItem('qs_show_id');
                 window.App.State.currentShowId = null;
                 const inputEl = document.getElementById('show-id-input');
@@ -596,7 +631,18 @@ window.App.Dashboard = {
     enter: function () {
         window.App.Ui.showView(window.App.Ui.views.dashboard);
         const idEl = document.getElementById('dashboard-show-id');
-        if (idEl) idEl.textContent = window.App.State.currentShowId;
+        const A = window.App.Auth;
+        const name = A && A.label ? A.label() : '';
+        if (idEl) idEl.textContent = name || `番組ID ${window.App.State.currentShowId || ''}`;
+        // ログインしていて、まだセットが1つも無い時だけ「以前の番組IDのセットを引き継ぐ」を出す
+        const box = document.getElementById('qc-import-box');
+        if (box) {
+            box.classList.add('hidden');
+            const sid = window.App.State.currentShowId;
+            if (name && sid) {
+                window.db.ref(`saved_sets_meta/${sid}`).once('value').then(s => { box.classList.toggle('hidden', s.exists()); }).catch(() => {});
+            }
+        }
         this.updateFlowProgress();
     },
 

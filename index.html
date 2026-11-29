@@ -15,7 +15,7 @@
     function qcCssRetry(l) { if (l.dataset.retried) return; l.dataset.retried = '1'; l.href = l.href.split('&r=')[0] + '&r=' + Date.now(); }
     </script>
     <link rel="stylesheet" href="style_common.css?v=122" onerror="qcCssRetry(this)">
-    <link rel="stylesheet" href="style_host.css?v=176" onerror="qcCssRetry(this)">
+    <link rel="stylesheet" href="style_host.css?v=177" onerror="qcCssRetry(this)">
     <link rel="stylesheet" href="style_player.css?v=121" onerror="qcCssRetry(this)">
     <link rel="stylesheet" href="style_viewer.css?v=113" onerror="qcCssRetry(this)">
     <link rel="stylesheet" href="choice_skin.css?v=5">
@@ -31,11 +31,14 @@
         <div class="landing-content">
             <div class="landing-logo-area">
                 <h1 class="landing-title">Quiz Studio</h1>
-                <p class="landing-subtitle">番組IDを入力してください</p>
+                <p class="landing-subtitle">問題を作る・出す人はログイン</p>
             </div>
             <div class="login-form-area" style="margin: 0 auto;">
-                <input type="text" id="show-id-input" class="modern-input" placeholder="番組ID">
-                <button id="host-login-submit-btn" class="landing-btn btn-host-modern">ログイン / 新規作成</button>
+                <button id="host-login-submit-btn" class="landing-btn btn-host-modern qc-google-btn">
+                    <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+                    <span>Google でログイン</span>
+                </button>
+                <p id="host-login-msg" class="qc-login-msg"></p>
             </div>
 
             <!-- 区切り線 -->
@@ -55,7 +58,7 @@
 
     <div id="host-main-menu-view" class="view hidden">
         <div class="view-header" style="display:flex; justify-content:space-between; align-items:center; width:100%; border-bottom:1px solid #333; padding-bottom:12px; margin-bottom:30px;">
-            <h3 style="margin:0; font-size:0.95rem; color:#8b8b95; font-weight:700;">番組ID <span id="dashboard-show-id" class="accent-text" style="color:#f59e0b; font-weight:800; font-family:ui-monospace, Menlo, monospace;">---</span></h3>
+            <h3 style="margin:0; font-size:0.95rem; color:#8b8b95; font-weight:700; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"><span id="dashboard-show-id" class="accent-text" style="color:#e5e5e8; font-weight:700;">---</span></h3>
             <button class="header-back-btn btn-logout">ログアウト</button>
         </div>
 
@@ -70,6 +73,11 @@
                     <span style="display:flex; margin-bottom:10px;"><svg class="ic ic-monitor" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span>
                     <span>問題を出す</span>
                 </button>
+                <div id="qc-import-box" class="qc-import hidden">
+                    <div class="qc-import-t">以前の番組IDのセットを引き継ぐ</div>
+                    <div class="qc-import-s">前に番組IDで作ったセット・番組を、このアカウントにコピーします（元の番組IDの中身は残ります）</div>
+                    <div class="qc-import-row"><input type="text" id="qc-import-id" class="modern-input" placeholder="以前の番組ID" autocapitalize="characters"><button type="button" id="qc-import-btn" class="qc-import-go">引き継ぐ</button></div>
+                </div>
                 <button id="menu-btn-sound-library" class="qc-row-btn qc-row-center">
                     <span style="display:flex;"><svg class="ic ic-speaker" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg></span>
                     <span>サウンド編集</span>
@@ -790,16 +798,18 @@
 
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
     <!-- Drag & Drop Library -->
     <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
     <!-- 参加用QRコード（モニターのタイトル画面）— ブラウザ内で生成、外部送信なし -->
     <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
     <script src="local_db.js?v=2"></script>
     <script src="firebase.js?v=3"></script>
+    <script src="auth.js?v=1"></script>
     <script src="text_config.js?v=238"></script>
     <script src="icons.js?v=2"></script>
     <script src="dialog.js?v=3"></script>
-    <script src="host_core.js?v=271"></script>
+    <script src="host_core.js?v=272"></script>
     <script src="rule_engine.js?v=24"></script>
     <script src="host_sound_library.js?v=11"></script>
     <script src="theme_presets.js?v=15"></script>
