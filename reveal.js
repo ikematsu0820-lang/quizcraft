@@ -455,13 +455,14 @@ App.Reveal = {
         if (lookSet()) boxes.push([look, lookSum]); // 前に設定した問題だけ（セットと同じに戻せるように）
         // 解説 — 正解表示の時に添える（答えが文字・選択式・並べ替え）
         if (['text', 'choice', 'sort'].includes(kind)) {
-            const noteSum = () => (s.commentary ? 'あり' : 'なし');
+            // 閉じたままでも中身が分かるように、入れた解説の頭を出す（「解説」の見出しは1回だけ）
+            const noteSum = () => (s.commentary ? (String(s.commentary).length > 14 ? String(s.commentary).slice(0, 14) + '…' : String(s.commentary)) : '未入力（押して書く）');
             const note = document.createElement('details');
             note.className = 'rv-qbox rv-notebox';
             note.open = !!s.commentary || !!this._noteOpen;
             note.innerHTML = `<summary><span>解説</span><small>${this.esc(noteSum())}</small></summary>
                 <div class="rv-qgrid">
-                    <label><span>解説</span><textarea rows="2" data-rvq="commentary" placeholder="正解のあとに添えるひとこと">${this.esc(s.commentary || '')}</textarea></label>
+                    <label><textarea rows="2" data-rvq="commentary" placeholder="正解のあとに添えるひとこと">${this.esc(s.commentary || '')}</textarea></label>
                 </div>`;
             note.addEventListener('toggle', () => { this._noteOpen = note.open; });
             boxes.push([note, noteSum]);

@@ -219,6 +219,8 @@ App.PlayStyle = {
             + `<span class="ps-chip-go">変更</span>`;
         chip.onclick = () => {
             if (mobile) { M.openSheet('menu'); return; }
+            const D = window.App.CreatorDesktop;
+            if (D && D.isDesktop && D.isDesktop() && window.App.Creator) { window.App.Creator.toggleInlinePanel('rules'); return; }
             document.getElementById('creator-rule-settings-btn')?.click();
         };
     },

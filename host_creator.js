@@ -425,7 +425,7 @@ window.App.Creator = {
             const inp = document.createElement('input');
             inp.type = 'text';
             inp.id = id;
-            inp.placeholder = '正解を入力';
+            inp.placeholder = '正解を入力（別解は「、」で区切る）';
             inp.value = value || '';
             inp.style.cssText = 'flex:1; min-width:0; height:26px; min-height:0; margin:0; padding:0 8px; background:#1b1b20; border:1px solid #3a3a42; border-radius:6px; color:#fff; font-size:0.85rem; box-sizing:border-box;';
             wrap.appendChild(inp);
@@ -662,7 +662,7 @@ window.App.Creator = {
         else if (type.startsWith('free')) {
             // 正解はプレビュー直下の行に（連想クイズと同じ）— プレビューには問題文だけ
             container.innerHTML = '';
-            const freeAnsCorrect = (data && data.correct) ? (Array.isArray(data.correct) ? data.correct.join(', ') : data.correct) : '';
+            const freeAnsCorrect = (data && data.correct) ? (Array.isArray(data.correct) ? data.correct.join('、') : data.correct) : '';
 
             // Sub-type（口頭 → 手書き の順。文字パネルは廃止）
             setupOptSubtype([
@@ -711,7 +711,7 @@ window.App.Creator = {
             }
 
             // 正解キーワードはプレビュー直下の行に（見つけやすいように）
-            outsideAnswerInput('creator-assoc-answer', (data && data.correct) ? (Array.isArray(data.correct) ? data.correct.join(', ') : data.correct) : '');
+            outsideAnswerInput('creator-assoc-answer', (data && data.correct) ? (Array.isArray(data.correct) ? data.correct.join('、') : data.correct) : '');
 
             // ＋ヒントを追加も選択式と同じくプレビュー直下
             outsideButton('assoc-add-btn', '＋ ヒントを追加', () => this.addAssocInput(assocDiv, undefined, ''));
@@ -2074,10 +2074,10 @@ window.App.Creator = {
             newQ.shuffle = doShuffle;
         } else if (normalizedType.startsWith('free')) {
             const ans = document.getElementById('creator-text-answer').value.trim();
-            newQ.correct = ans ? ans.split(',').map(s => s.trim()).filter(s => s) : [];
+            newQ.correct = ans ? ans.split(/[,、，]/).map(s => s.trim()).filter(s => s) : [];
         } else if (normalizedType.startsWith('assoc')) {
             const ans = document.getElementById('creator-assoc-answer').value.trim();
-            newQ.correct = ans ? ans.split(',').map(s => s.trim()).filter(s => s) : [];
+            newQ.correct = ans ? ans.split(/[,、，]/).map(s => s.trim()).filter(s => s) : [];
 
             const opts = [];
             document.querySelectorAll('.assoc-text-input').forEach(inp => { if (inp.value.trim()) opts.push(inp.value.trim()); });
@@ -2163,10 +2163,10 @@ window.App.Creator = {
             data.correct = items.map(o => o.label).join('');
         } else if (type.startsWith('free')) {
             const ans = ((document.getElementById('creator-text-answer') || {}).value || '').trim();
-            data.correct = ans ? ans.split(',').map(s => s.trim()).filter(s => s) : [];
+            data.correct = ans ? ans.split(/[,、，]/).map(s => s.trim()).filter(s => s) : [];
         } else if (type.startsWith('assoc')) {
             const ans = ((document.getElementById('creator-assoc-answer') || {}).value || '').trim();
-            data.correct = ans ? ans.split(',').map(s => s.trim()).filter(s => s) : [];
+            data.correct = ans ? ans.split(/[,、，]/).map(s => s.trim()).filter(s => s) : [];
             const opts = [];
             document.querySelectorAll('.assoc-text-input').forEach(inp => { if (inp.value.trim()) opts.push(inp.value.trim()); });
             data.c = opts;
@@ -2609,12 +2609,21 @@ window.App.Creator = {
             multi: '1行目に問題、次の行から答え',
             assoc: '「*」を付けた行が答え、ほかの行がヒント',
         }[target.specKey] || '';
+        const GUIDE = {
+            free_written: [['1行目', '問題', 'q'], ['2行目', '正解', 'a'], ['3行目から', '別解（なくてよい）', 'a2']],
+            choice: [['1行目', '問題', 'q'], ['2行目から', '選択肢。正解の前に「*」', 'c']],
+            sort: [['1行目', '問題', 'q'], ['2行目から', '項目（正しい順に）', 'c']],
+            multi: [['1行目', '問題', 'q'], ['2行目から', '答え（全部が正解）', 'a']],
+            assoc: [['「*」の行', '答え', 'a'], ['ほかの行', 'ヒント（上から順に開く）', 'c']],
+        }[target.specKey] || [];
+        const guideHtml = GUIDE.length ? `<div class="bulk-guide">${GUIDE.map(([k, v, cls]) => `<span class="bg-${cls}"><b>${k}</b>${v}</span>`).join('')}<span class="bg-sep"><b>空行</b>次の問題</span></div>` : '';
         const segBtn = (m, label) => `<button type="button" class="bulk-mode-btn${this._bulkMode === m || (m === 'add' && !editMode) ? ' on' : ''}" data-mode="${m}">${label}</button>`;
         const pcClose = document.getElementById('creator-view')?.classList.contains('cp-on')
             ? `<div class="bulk-pc-head"><b>まとめて入力</b><button type="button" id="bulk-pc-close">閉じる</button></div>` : '';
         panel.innerHTML = `${pcClose}
             ${mine.length ? `<div class="bulk-mode">${segBtn('add', '追加')}${segBtn('edit', 'まとめて編集')}</div>` : ''}
             <div style="color:#8b8b95; font-size:0.75rem; font-weight:bold; margin-bottom:4px;">${editMode ? `今の問題（${mine.length}問）をメモの形で直す` : 'メモのように書いて、まとめて追加'}</div>
+            ${guideHtml}
             <div style="color:#6b6b74; font-size:0.7rem; line-height:1.5; margin-bottom:6px;">${memoHint}。問題と問題の間は空行で区切ります。${editMode ? '上から順に Q1、Q2… に入ります。画像・この問題のデザインなどはそのまま残ります。' : `表計算ソフトからのコピペ（${spec.hint}）もそのまま使えます。`}</div>
             <textarea id="creator-bulk-input" placeholder="例:
 ${spec.memo}" style="
@@ -2637,6 +2646,22 @@ ${spec.memo}" style="
         ta.oninput = () => {
             const r = this.parseBulkText(ta.value, target);
             pv.textContent = ta.value.trim() ? `${r.items.length}問として読めます${r.skipped ? `（${r.skipped}件は読めません）` : ''}${r.noAnswer ? `／正解が無い問題 ${r.noAnswer}問` : ''}` : '';
+            // 1問目がどう読めたか（書き方の取り違えに、追加する前に気づけるように）
+            const it = r.items[0];
+            if (it) {
+                const k = target.specKey;
+                const corr = Array.isArray(it.correct) ? it.correct : [];
+                let line = '';
+                if (k === 'free_written') line = `問題「${it.q}」 正解「${corr[0] || '（なし）'}」${corr.length > 1 ? ` 別解「${corr.slice(1).join('、')}」` : ''}`;
+                else if (k === 'choice') line = `問題「${it.q}」 選択肢${(it.c || []).length}つ 正解「${corr.map(i => (it.c || [])[i]).join('、') || '（なし）'}」`;
+                else if (k === 'sort') line = `問題「${it.q}」 正しい順「${(it.c || []).join(' → ')}」`;
+                else if (k === 'multi') line = `問題「${it.q}」 答え${(it.c || []).length}つ「${(it.c || []).join('、')}」`;
+                else if (k === 'assoc') line = `答え「${corr.join('、')}」 ヒント${(it.c || []).length}つ「${(it.c || []).join('、')}」`;
+                const d = document.createElement('div');
+                d.className = 'bulk-first';
+                d.textContent = `Q1 の読み取り: ${line}`;
+                pv.appendChild(d);
+            }
         };
         if (editMode) { ta.value = this.bulkSerialize(mine.map(x => x.q), target); ta.oninput(); }
         panel.querySelector('#creator-bulk-add-btn').onclick = () => (editMode ? this.runBulkEdit() : this.runBulkAdd());
@@ -3118,6 +3143,9 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('creator-inline-add-btn')?.addEventListener('click', () => {
         if (window.App.Creator.editingIndex !== null) window.App.Creator.updateAndNext();
         else window.App.Creator.add();
+        // すぐ次の問題を打てるように、問題文の欄へ（スマホは文字盤が急に出るので戻さない）
+        const M = window.App.CreatorMobile;
+        if (!(M && M.isMobile && M.isMobile())) setTimeout(() => document.getElementById('question-text')?.focus(), 30);
     });
     // 「追加して完了」— この問題を入れて、そのままセットを保存（スマホと同じ動き）
     document.getElementById('creator-inline-save-btn')?.addEventListener('click', () => {
