@@ -42,7 +42,7 @@ App.Themes = {
         pop:   { name: 'ポップ', stroke: 'thin', strokeColor: '#1f1147', shadow: 'offset', shadowColor: 'rgba(0,0,0,0.35)', fill: '' },
         solid: { name: '立体',   stroke: 'thin',  strokeColor: '#000000', shadow: 'solid',  shadowColor: '#000000', fill: '' },
     },
-    STROKE_W: { none: '0', thin: '0.06em', thick: '0.12em' },
+    STROKE_W: { none: '0', thin: '0.03em', thick: '0.06em' }, // 太いと漢字の線がつぶれる（縁は字の内側にもかかるため）
     // 影の作り方（c は影の色）
     shadowCss: function (kind, c) {
         if (kind === 'drop') return `0 0.06em 0.14em ${c}`;

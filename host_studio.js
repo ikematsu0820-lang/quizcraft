@@ -11,6 +11,17 @@ App.Studio = {
             this.enterHostMode(this.isQuick);
         }
     },
+    _enableMainAfterTurnConfirm: function () {
+        const btnMain = document.getElementById('btn-phase-main');
+        if (!btnMain) return;
+        btnMain.disabled = false;
+        btnMain.style.opacity = '1';
+        btnMain.style.pointerEvents = 'auto';
+        btnMain.style.cursor = 'pointer';
+        btnMain.style.filter = 'none';
+        btnMain.classList.add('action-next');
+        if (this.syncMainButton) this.syncMainButton();
+    },
     // 新しく出題を始める時（同じ部屋で次のセット・もう一度「問題を出す」）に、前の出題の状態を消す
     //   前は陣取りの盤面の進行や、前の問題（第2問・解答受付中・問題文）が残っていた
     resetForNewRoom: function () {
@@ -1088,6 +1099,9 @@ App.Studio = {
                 break;
 
             case 2: // 出題中 (Question Display)
+                // 正解表示・結果発表をそれぞれ済ませたかの印（どの解答権でも、この問題の分を新しく）
+                this._answersOpened = false;
+                this._correctShown = false;
                 // Update Simple UI Status
                 if (document.getElementById('studio-step-display')) {
                     document.getElementById('studio-step-display').textContent = "Q." + (App.State.currentQIndex + 1) + " 解答中";
@@ -1246,12 +1260,18 @@ App.Studio = {
                 }
 
                 if (document.getElementById('studio-step-display')) {
-                    document.getElementById('studio-step-display').textContent = "Q." + (App.State.currentQIndex + 1) + " 結果発表";
+                    document.getElementById('studio-step-display').textContent = "Q." + (App.State.currentQIndex + 1) + (App.Data.currentConfig.mode === 'normal' ? " 解答を表示" : " 正解者を表示");
                 }
 
                 this._answersOpened = true;
                 if (App.Data.currentConfig.mode === 'normal' && this._correctShown === false) {
                     // 正解表示より先に解答オープンした — 次は正解表示
+                    btnMain.textContent = "正解を表示";
+                    btnMain.classList.remove('action-next');
+                    btnMain.classList.add('action-ready');
+                    btnMain.onclick = () => this.setStep(5);
+                } else if (!this._correctShown && !q.isAnsHidden) {
+                    // 早押し・順番・指名: 正解者を出したら、次は答えをモニターに出す（前は答えを出さずに次の問題へ進んでいた）
                     btnMain.textContent = "正解を表示";
                     btnMain.classList.remove('action-next');
                     btnMain.classList.add('action-ready');
@@ -1328,14 +1348,14 @@ App.Studio = {
                 }
 
                 this._correctShown = true;
-                if (App.Data.currentConfig.mode === 'normal' && this._answersOpened) {
-                    // 解答オープン済み — 正解を見せたら次の問題へ
+                if (this._answersOpened) {
+                    // 解答オープン・正解者の発表が済み — 正解を見せたら次の問題へ
                     btnMain.textContent = this._nextLabel();
                     btnMain.classList.remove('action-ready');
                     btnMain.classList.add('action-next');
                     btnMain.onclick = () => this.goNext();
                 } else if (App.Data.currentConfig.mode === 'normal') {
-                    btnMain.textContent = "解答オープン";
+                    btnMain.textContent = "解答を表示";
                     btnMain.classList.remove('action-next');
                     btnMain.classList.add('action-ready');
                     btnMain.onclick = () => this.setStep(4);
@@ -1346,7 +1366,7 @@ App.Studio = {
                     btnMain.classList.add('action-next');
                     btnMain.onclick = () => this.goNext();
                 } else {
-                    btnMain.textContent = "結果発表へ";
+                    btnMain.textContent = "正解者を表示";
                     btnMain.classList.remove('action-next');
                     btnMain.classList.add('action-ready'); // Ready for next
                     btnMain.onclick = () => this.setStep(4);
@@ -2159,6 +2179,7 @@ App.Studio = {
             resultShowWinners: null,
             resultWinners: null,
             judgeCue: null,
+            buzzOrder: null,      // 早押しで押した順（解答者の「2番目に押しました」）
             wbWinners: null       // 早押し×手書きの抜けた順
         });
         this._qWinners = {}; // この問題の正解者（結果発表で表示）
@@ -2179,7 +2200,9 @@ App.Studio = {
                     buzzBannedUntil: null,
                     winRank: null,
                     lastGain: null,
-                    wbDeadline: null
+                    wbDeadline: null,
+                    lastElapsedMs: null,   // 前の問題の解答時間・順位を残さない
+                    lastCorrectRank: null
                 };
                 // Decrement buzzRest if player is serving rest penalty
                 if (pVal && pVal.buzzRest && pVal.buzzRest > 0) {
@@ -2568,7 +2591,7 @@ App.Studio = {
             info.innerHTML = `<span style="color:orange; font-weight:bold;">早押し: ${name}</span>`;
             info.classList.add('anim-pop-in');
             setTimeout(() => info.classList.remove('anim-pop-in'), 400);
-            window.db.ref(`rooms/${App.State.currentRoomId}/status`).update({ currentAnswerer: this.buzzWinner, currentAnswererName: name, isBuzzActive: false });
+            window.db.ref(`rooms/${App.State.currentRoomId}/status`).update({ currentAnswerer: this.buzzWinner, currentAnswererName: name, isBuzzActive: false, buzzOrder: candidates.map(c => c[0]) });
             // 誰かが押したら時計を止める（ルール「制限時間」の詳細設定）
             if (this._timerConf().pauseOnBuzz) this.pauseTimer();
             this.startAnswerTimer(this.buzzWinner);
@@ -2631,7 +2654,7 @@ App.Studio = {
     applyBuzzPenalty: function (playerId, action) {
         if (!playerId) return;
         const conf = App.Data.currentConfig || {};
-        const penalty = conf.buzzPenalty || 'none';
+        const penalty = conf.buzzPenalty || 'otetski';
         const roomId = App.State.currentRoomId;
         const ref = window.db.ref(`rooms/${roomId}/players/${playerId}`);
         const qAtJudge = App.State.currentQIndex;
@@ -2773,7 +2796,7 @@ App.Studio = {
             const players = snap.val() || {};
             const limit = parseInt(conf.wbWinCount) || 0;
             const winners = Object.keys(this._qWinners || {}).length;
-            const penalty = conf.buzzPenalty || 'none';
+            const penalty = conf.buzzPenalty || 'otetski';
             // 誤答で「この問題は押せない」「◯問休み」になった人は、もう答えられない
             const canStill = Object.values(players).some(p => p && p.isAlive !== false && !p.cleared
                 && p.lastResult !== 'win'
@@ -3098,6 +3121,9 @@ App.Studio = {
             } else {
                 isCor = true; // Safe
             }
+            // 司会者に、だれが何を選んだかを知らせる（前は「口頭の解答を聞いて〇✕」と出ていた）
+            const lab = App.ChoiceLabel ? App.ChoiceLabel(ansIdx, (q.design || {}).cPrefixType) : String.fromCharCode(65 + ansIdx);
+            App.Ui.showToast(`${player.name || '---'} さんが ${lab}「${(q.c || [])[ansIdx] ?? ''}」を選択 — ${isCor ? 'セーフ' : 'ダウト！'}`);
 
             // Add to taken choices (fire and forget update for speed + consistency via queue order)
             if (roomId) {
@@ -3306,7 +3332,8 @@ App.Studio = {
                     const item = document.createElement('div');
                     const isRevealed = !!(this.revealedMultiIndices && this.revealedMultiIndices[idx]);
 
-                    item.className = 'multi-ans-item' + (isRevealed ? ' revealed' : '');
+                    // 連想のヒントは「開いた」だけで正解ではない — 正解と同じ緑と✓にしない（.hint）
+                    item.className = 'multi-ans-item' + (isRevealed ? ' revealed' : '') + (isAssoc ? ' hint' : '');
 
                     const isRanking = q.type.startsWith('ranking');
                     const idxLabel = isRanking ? `${idx + 1}位` : (isAssoc ? `ヒント${idx + 1}` : `${idx + 1}`);
@@ -3315,7 +3342,7 @@ App.Studio = {
                     item.innerHTML = `
                         <div class="multi-ans-idx">${idxLabel}</div>
                         <div class="multi-ans-text" title="${ans}">${ans}</div>
-                        <div class="multi-ans-check">✓</div>
+                        <div class="multi-ans-check">${isAssoc ? (isRevealed ? '公開中' : '') : '✓'}</div>
                     `;
 
                     item.onclick = (e) => {
@@ -3616,7 +3643,7 @@ App.Studio = {
             const out = ng.out[id];
             const t = ng.totals[id] || 0;
             return `<div style="display:flex; align-items:center; gap:8px; padding:6px 10px; border-radius:8px; background:${id === cur && !ng.finished ? 'rgba(251,191,36,0.2)' : '#1f2430'}; border:1px solid ${id === cur && !ng.finished ? '#fbbf24' : '#333'};">
-                <span style="flex:1; color:#fff; font-weight:bold; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(ng.names[id])}${id === cur && !ng.finished ? '（番）' : ''}</span>
+                <span style="flex:1 1 auto; min-width:4em; color:#fff; font-weight:bold; word-break:break-word; line-height:1.3;">${esc(ng.names[id])}${id === cur && !ng.finished ? '（番）' : ''}</span>
                 ${isBJ ? `<span style="color:${out === 'bust' ? '#f87171' : '#fbbf24'}; font-weight:900;">${t}${unit}</span>` : ''}
                 ${out === 'bust' ? '<span style="color:#f87171; font-size:11px;">超えた</span>' : out === 'stand' ? '<span style="color:#8b8b95; font-size:11px;">ストップ</span>' : ''}
             </div>`;
@@ -3630,19 +3657,20 @@ App.Studio = {
         const grid = ng.items.map((it, i) => {
             const used = ng.used.includes(i);
             return `<button type="button" data-ng-idx="${i}" ${used || !canHostPick ? 'disabled' : ''} style="padding:6px 4px; border-radius:6px; font-size:12px; cursor:${used || !canHostPick ? 'default' : 'pointer'};
-                background:${used ? '#111' : '#1f1f24'}; color:${used ? '#6b6b74' : '#e5e5e8'}; border:1px solid ${used ? '#222' : '#3a3a42'}; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                background:${used ? '#111' : '#1f1f24'}; color:${used ? '#6b6b74' : '#e5e5e8'}; border:1px solid ${used ? '#222' : '#3a3a42'}; overflow:hidden; word-break:break-word; line-height:1.3;">
                 ${esc(it.name)}<br><span style="color:${used ? '#fbbf24' : '#6b6b74'}; font-weight:bold;">${used ? `${it.value}${unit}` : `(${it.value})`}</span></button>`;
         }).join('');
-        const resultHtml = ng.finished ? `<div style="margin-top:8px; padding:10px; border-radius:8px; background:rgba(34,197,94,0.15); border:1px solid #22c55e; color:#fff;">
+        const ngHasWin = !!ng.result && (isBJ ? (ng.result.winners || []).length > 0 : !!ng.result.loser);
+        const resultHtml = ng.finished ? `<div style="margin-top:8px; padding:10px; border-radius:8px; background:${ngHasWin ? 'rgba(34,197,94,0.15)' : 'rgba(148,163,184,0.12)'}; border:1px solid ${ngHasWin ? '#22c55e' : '#64748b'}; color:#fff;">
             <b>結果：</b>${esc(ng.result.text)}<br>${isBJ
                 ? `勝ち：${(ng.result.winners || []).map(esc).join('、') || 'なし'}`
                 : (ng.result.loser ? `負け：${esc(ng.result.loser)}` : '引き分け')}</div>` : '';
         box.innerHTML = `
             <div style="color:#8b8b95; font-size:12px; margin-bottom:6px; border-bottom:1px solid #333; padding-bottom:5px;">
-                数字予想 ／ ${isBJ ? `近づけた人が勝ち（目標 ${ng.target}${unit}・超えたら脱落）` : `超えたら負け（${ng.target}${unit} を超えさせた人の負け）`}
+                数字予想 ／ ${isBJ ? `${ng.target}${unit} に一番近い人が勝ち（超えたらアウト）` : `超えたら負け（${ng.target}${unit} を超えさせた人の負け）`}
                 ${!isBJ ? `<span style="float:right; color:#fbbf24; font-weight:bold;">いまの合計 ${ng.shared}${unit}</span>` : ''}
             </div>
-            <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:6px; margin-bottom:8px;">${players}</div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap:6px; margin-bottom:8px;">${players}</div>
             <div style="color:#e5e5e8; font-size:14px; padding:8px 10px; background:#1a1a1a; border-radius:8px; margin-bottom:8px;">${lastHtml}</div>
             ${resultHtml}
             ${isBJ && canHostPick ? `<button type="button" id="ng-host-stand" style="margin:0 0 8px; padding:6px 14px; border-radius:8px; background:#2c2c33; color:#e5e5e8; border:1px solid #3a3a42; cursor:pointer;">${esc(ng.names[cur])} さんをストップにする</button>` : ''}
@@ -3676,7 +3704,10 @@ App.Studio = {
         else if ((mode === 'turn' || mode === 'solo') && [2, 3].includes(this.currentStepId) && this.turnOrder && this.turnOrder.length) {
             activeId = this.turnOrder[this.turnIndex] || null;
         }
-        const isActive = (p) => !!(p && activeId && p.id === activeId && !resultOf(p));
+        // 多答は1つの問題の中で何度も番が回ってくる — 前に〇✕を付けた人でも、今の番なら判定できる
+        //   （前は1つ正解した人・1度✕だった人の次の番で、〇✕が押せなくなっていた）
+        const multiTurnQ = !!(q && /^(multi|ranking)/.test(q.type || '') && ['turn', 'nominate'].includes(mode));
+        const isActive = (p) => !!(p && activeId && p.id === activeId && (multiTurnQ || !resultOf(p)));
         const hasAns = (p) => p && ((p.lastAnswer !== null && p.lastAnswer !== undefined && p.lastAnswer !== '') || isActive(p));
         if (activeId && isActive(sortedPlayers.find(p => p.id === activeId))) this._deskSelected = activeId;
 
@@ -3725,13 +3756,22 @@ App.Studio = {
         const sel = sortedPlayers.find(p => p.id === this._deskSelected) || null;
         if (!sel) {
             const anyAnswered = sortedPlayers.some(p => hasAns(p) && !resultOf(p));
-            board.innerHTML = `<div style="flex:1; display:flex; align-items:center; justify-content:center; color:#666; font-size:14px; text-align:center;">${anyAnswered ? '光っている名前を押すと<br>解答が表示されます' : '解答待ち'}</div>`;
+            // 発表のあとも「解答待ち」に戻って見えないよう、判定が済んだ人がいれば結果の数を出す
+            const nWin = sortedPlayers.filter(p => resultOf(p) === 'win').length;
+            const nLose = sortedPlayers.filter(p => resultOf(p) === 'lose').length;
+            const msg = anyAnswered ? '光っている名前を押すと<br>解答が表示されます'
+                : (nWin + nLose) > 0 || this.currentStepId >= 4 ? `判定済み<br><span style="font-size:13px;">正解 ${nWin}人・不正解 ${nLose}人</span><br><span style="font-size:12px;">名前を押すと解答が見られます</span>`
+                : '解答待ち';
+            board.innerHTML = `<div style="flex:1; display:flex; align-items:center; justify-content:center; color:#666; font-size:14px; text-align:center;">${msg}</div>`;
         } else {
             const ans = sel.lastAnswer;
             const noData = (ans === null || ans === undefined || ans === '');
             let body;
             if (!hasAns(sel)) {
                 body = '<div style="color:#666; font-size:14px;">解答待ち</div>';
+            } else if (noData && q && ['choice', 'sort'].includes(q.type)) {
+                // ボタンで答える形式（選択式・ダウト・並べ替え）— まだ選んでいない。選べば自動で判定する
+                body = `<div style="color:#111; font-size:18px; font-weight:900; text-align:center;">選んでいます…<br><span style="font-size:13px; color:#555;">選ぶと自動で判定します</span></div>`;
             } else if (noData) {
                 // 口頭（早押し/順番）— 解答は声で聞いて判定
                 body = `<div style="color:#111; font-size:20px; font-weight:900; text-align:center;">${mode === 'buzz' ? '早押し' : '解答中'}<br><span style="font-size:14px; color:#555;">口頭の解答を聞いて〇✕を押してください</span></div>`;
@@ -3753,7 +3793,7 @@ App.Studio = {
         }
 
         // 判定（選んだ人が解答済み・未判定の時だけ押せる）
-        const canJudge = !!(sel && hasAns(sel) && !resultOf(sel));
+        const canJudge = !!(sel && hasAns(sel) && (multiTurnQ ? sel.id === activeId : !resultOf(sel)));
         const selRes = resultOf(sel);
         judge.innerHTML = `
             <div style="color:#8b8b95; font-size:11px; font-weight:800; letter-spacing:0.08em;">判定</div>
@@ -3764,7 +3804,14 @@ App.Studio = {
             ${selRes ? `<div style="color:${selRes === 'win' ? '#4ade80' : '#f87171'}; font-size:12px; font-weight:bold; text-align:center;">${selRes === 'win' ? '正解にしました' : '不正解にしました'}</div>` : ''}`;
         judge.querySelectorAll('[data-desk-judge]').forEach(b => {
             b.onclick = () => {
-                if (!canJudge) return;
+                if (!canJudge) {
+                    // 押しても何も起きないと分からないので、何をすればよいかを出す
+                    if (mode === 'nominate' && !this._nominatedId) App.Ui.showToast('先に答える人を指名してください（参加者を見る → 名前を押す）');
+                    else if (mode === 'buzz' && !this.buzzWinner) App.Ui.showToast('まだだれも押していません');
+                    else if (sel && resultOf(sel)) App.Ui.showToast('この人はもう判定しました');
+                    else App.Ui.showToast('判定できる解答がまだありません');
+                    return;
+                }
                 const ok = b.dataset.deskJudge === '1';
                 if (mode === 'buzz' && this.wbOn('queue')) this.judgeWrittenQueue(sel.id, ok); // 早押し×手書き（押した順に並べる）
                 else if (mode === 'buzz' && sel.id === this.buzzWinner) this.judgeBuzz(ok); // 早押しの判定（誤答時の処理も含む）
@@ -3872,6 +3919,13 @@ App.Studio = {
             const pts = isCorrect ? this._correctPts(p, q) : -loss;
             const result = isCorrect ? 'win' : 'lose';
             const extra = this._resultFields(p, isCorrect);
+            if (config.mode === 'normal') {
+                // 一斉: 手で判定した時も解答時間を残す（解答者の画面の「◯秒・正解者の中で◯位」）
+                const RE = window.App.RuleEngine;
+                const ms = RE && RE.answerElapsedMs && p.lastAnswer !== null && p.lastAnswer !== undefined ? RE.answerElapsedMs(p, this._answerOpenAt || null) : null;
+                extra.lastElapsedMs = ms === undefined ? null : ms;
+                setTimeout(() => this._fillCorrectRanks(), 400);
+            }
             if (isCorrect) this.recordWinner(playerId, p.name, pts);
             if (config.mode !== 'normal') { this.clearAnswerTimer(); this.sendJudgeCue(isCorrect, p.name); }
 
@@ -3879,7 +3933,8 @@ App.Studio = {
                 // ★ Single attempt mode: store as pending, don't reveal to player yet
                 snap.ref.update({
                     pendingScore: pts,
-                    pendingResult: result
+                    pendingResult: result,
+                    lastElapsedMs: extra.lastElapsedMs === undefined ? null : extra.lastElapsedMs
                 });
                 // 連続正解・正解数は結果を出す時（flushPendingResults）に反映
                 App.Ui.showToast(`${p.name}：${isCorrect ? '〇' : '✖'}（正解表示時に反映）`);
@@ -3942,7 +3997,7 @@ App.Studio = {
             // BUZZ MODE LOGIC
             if (App.Data.currentConfig.mode === 'buzz') {
                 const buzzAction = App.Data.currentConfig.buzzWrongAction || 'next';
-                const buzzPenalty = App.Data.currentConfig.buzzPenalty || 'none';
+                const buzzPenalty = App.Data.currentConfig.buzzPenalty || 'otetski';
 
                 if (isCorrect) {
                     window.db.ref(`rooms/${roomId}/status`).update({ isBuzzActive: false });
@@ -4149,6 +4204,19 @@ App.Studio = {
                     });
                 }
             });
+            if ((App.Data.currentConfig || {}).mode === 'normal') setTimeout(() => this._fillCorrectRanks(), 400);
+        });
+    },
+
+    // 一斉: 正解した人に「正解者の中で◯位」（解答時間の早い順）を付け直す
+    _fillCorrectRanks: function () {
+        const roomId = App.State.currentRoomId;
+        if (!roomId) return;
+        window.db.ref(`rooms/${roomId}/players`).once('value', snap => {
+            const wins = [];
+            snap.forEach(ps => { const p = ps.val(); if (p && p.lastResult === 'win' && typeof p.lastElapsedMs === 'number') wins.push({ ref: ps.ref, ms: p.lastElapsedMs, rank: p.lastCorrectRank }); });
+            wins.sort((a, b) => a.ms - b.ms);
+            wins.forEach((w, i) => { if (w.rank !== i + 1) w.ref.update({ lastCorrectRank: i + 1 }); });
         });
     },
 
@@ -4799,6 +4867,7 @@ App.Studio = {
                     row.onclick = () => {
                         this.turnOrder = [pid];
                         this.isTurnOrderConfirmed = true; // State persistence
+                this._enableMainAfterTurnConfirm(); // 確定したらすぐ「第1問 開始」を押せるように（前は1回目が反応しなかった）
                         isConfirmed = true;
 
                         // UI Updates: Enable Start Button immediately
@@ -4921,7 +4990,7 @@ App.Studio = {
 
             // Shuffle button
             const shuffleBtn = document.createElement('button');
-            shuffleBtn.style.cssText = 'flex:1; padding:10px; border:1px solid rgba(245,158,11,0.4); border-radius:8px; background:rgba(245,158,11,0.15); color:#f59e0b; cursor:pointer; font-size:0.9em; font-weight:bold; transition:all 0.2s;';
+            shuffleBtn.style.cssText = 'flex:0 0 auto; white-space:nowrap; padding:10px 16px; border:1px solid rgba(245,158,11,0.4); border-radius:8px; background:rgba(245,158,11,0.15); color:#f59e0b; cursor:pointer; font-size:0.9em; font-weight:bold; transition:all 0.2s;';
             shuffleBtn.innerHTML = '<i class="fas fa-random"></i> ランダム';
             shuffleBtn.disabled = isConfirmed;
             if (isConfirmed) {
@@ -4962,6 +5031,7 @@ App.Studio = {
             confirmBtn.onclick = () => {
                 isConfirmed = true;
                 this.isTurnOrderConfirmed = true; // State persistence
+                this._enableMainAfterTurnConfirm(); // 確定したらすぐ「第1問 開始」を押せるように（前は1回目が反応しなかった）
 
                 // UI Updates: Lock inputs
                 confirmBtn.disabled = true;

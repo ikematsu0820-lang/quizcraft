@@ -759,7 +759,7 @@ window.App.Creator = {
             container.style.overflowY = 'auto';
             const list = document.createElement('div');
             list.id = 'ng-items-list';
-            list.style.cssText = 'display:grid; grid-template-columns:1fr 1fr; gap:4px 8px; width:100%; align-content:start;';
+            list.style.cssText = 'display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap:4px 8px; width:100%; align-content:start;'; // 狭い画面は1列（項目名が「槍ヶ岳」なども切れないように）
             container.appendChild(list);
             items.forEach(it => this.addNumGameRow(list, it.name, it.value));
 
@@ -781,6 +781,19 @@ window.App.Creator = {
             addOutside(wrap('ルール', ruleSel));
             addOutside(wrap('目標', target));
             addOutside(wrap('単位', unit));
+            // 遊び方の説明（ルールを変えると書き換える）
+            const note = document.createElement('div');
+            note.id = 'ng-rule-note';
+            note.style.cssText = 'flex-basis:100%; color:#a1a1aa; font-size:0.75rem; line-height:1.5; margin-top:2px;';
+            const ruleText = () => {
+                const t = target.value || '目標', u = unit.value || '';
+                note.textContent = ruleSel.value === 'burst'
+                    ? `遊び方: 順番に項目を1つずつ選び、その数を全員で足していきます。合計が ${t}${u} を超えさせた人の負け。`
+                    : `遊び方: 順番に項目を選び、自分の合計に足していきます。${t}${u} に一番近い人が勝ち。超えたらアウト。途中でストップもできます。`;
+            };
+            ruleSel.addEventListener('change', ruleText); target.addEventListener('input', ruleText); unit.addEventListener('input', ruleText);
+            ruleText();
+            addOutside(note);
             // モニターの項目の盤面の並び（行数×列数）
             if (window.App.Design && window.App.Design.gridLayoutButton) addOutside(window.App.Design.gridLayoutButton('項目'));
             outsideButton('ng-paste-btn', 'まとめて貼り付け', () => this.openNumGamePaste(list));
@@ -2604,14 +2617,16 @@ window.App.Creator = {
         const editMode = this._bulkMode === 'edit';
         // ダウトは選択式の書き方を使うが、「*」の意味が逆（ダウト＝引いたら外れ）
         const isDobon = !!(window.App.CreatorMobile && window.App.CreatorMobile.formatLabel && window.App.CreatorMobile.formatLabel().name === 'ダウト');
-        const memoHint = isDobon ? '1行目に問題、次の行から選択肢。ダウト（引いたら外れ）の前に「*」' : {
+        // 陣取りパネル: 1問＝1マス。問題文の欄は「マスに出す表の字」
+        const isTerritory = !!(window.App.Territory && window.App.Territory.isOn && window.App.Territory.isOn(window.App.Data.currentConfig || {}));
+        const memoHint = isTerritory ? '1行目にマスに出す字（例: 鮪）、次の行に答え。空いているマスに番号の順で入ります' : isDobon ? '1行目に問題、次の行から選択肢。ダウト（引いたら外れ）の前に「*」' : {
             choice: '1行目に問題、次の行から選択肢。正解の前に「*」',
             free_written: '1行目に問題、次の行に答え（別解は行を足す）',
             sort: '1行目に問題、次の行から正しい順に項目',
             multi: '1行目に問題、次の行から答え',
             assoc: '「*」を付けた行が答え、ほかの行がヒント',
         }[target.specKey] || '';
-        const GUIDE = isDobon ? [['1行目', '問題', 'q'], ['2行目から', '選択肢。ダウト（引いたら外れ）の前に「*」', 'c']] : {
+        const GUIDE = isTerritory ? [['1行目', 'マスに出す字（例: 鮪）', 'q'], ['2行目', '答え（例: まぐろ）', 'a'], ['3行目から', '別解（なくてよい）', 'a2']] : isDobon ? [['1行目', '問題', 'q'], ['2行目から', '選択肢。ダウト（引いたら外れ）の前に「*」', 'c']] : {
             free_written: [['1行目', '問題', 'q'], ['2行目', '正解', 'a'], ['3行目から', '別解（なくてよい）', 'a2']],
             choice: [['1行目', '問題', 'q'], ['2行目から', '選択肢。正解の前に「*」', 'c']],
             sort: [['1行目', '問題', 'q'], ['2行目から', '項目（正しい順に）', 'c']],
@@ -2628,7 +2643,7 @@ window.App.Creator = {
             ${guideHtml}
             <div style="color:#6b6b74; font-size:0.7rem; line-height:1.5; margin-bottom:6px;">${memoHint}。問題と問題の間は空行で区切ります。${editMode ? '上から順に Q1、Q2… に入ります。画像・この問題のデザインなどはそのまま残ります。' : `表計算ソフトからのコピペ（${spec.hint}）もそのまま使えます。`}</div>
             <textarea id="creator-bulk-input" placeholder="例:
-${spec.memo}" style="
+${isTerritory ? '鮪\nまぐろ\n\n鯨\nくじら' : spec.memo}" style="
                 display:block; width:100%; flex:1; height:auto !important; min-height:${editMode ? '50vh' : '140px'} !important; padding:10px; background:#0c0c0f; border:1px dashed rgba(255,255,255,0.25);
                 border-radius:8px; color:#fff; font-size:0.85rem; line-height:1.6; resize:vertical; box-sizing:border-box;
                 outline:none; margin:0 0 6px;

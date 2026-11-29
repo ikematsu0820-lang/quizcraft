@@ -111,6 +111,17 @@ App.PanelBoard = {
         const rk = document.getElementById('multi-ranking-mode-chk');
         const isRanking = !!rk && rk.checked;
         const isMultiFamily = /^(multi|ranking)/.test(type || '') && !!rk;
+        // パネルクイズの盤面を書いている間の印（PCで盤面を16:9の小さな枠に閉じ込めない・上の欄の説明）
+        const markBoard = (on) => {
+            document.getElementById('creator-view')?.classList.toggle('pbq-edit', !!on);
+            const qt = document.getElementById('question-text');
+            if (qt) {
+                if (on) { if (!qt.dataset.ph0) qt.dataset.ph0 = qt.placeholder; qt.placeholder = '題名（任意）'; }
+                else if (qt.dataset.ph0) { qt.placeholder = qt.dataset.ph0; delete qt.dataset.ph0; }
+            }
+        };
+        markBoard(false);
+        this.fitBoardBox(false);
         if (!isMultiFamily) { this.active = false; return; }
         if (isRanking) this.active = false;
         else if (data && typeof data.panel === 'boolean') this.active = data.panel;
@@ -118,6 +129,7 @@ App.PanelBoard = {
         if (data && data.panelStyle === 'board') { this.board = true; this.active = true; this.panelQ = true; }
         // パネルクイズは形式そのものなので、多答の「通常／ランキング／パネル指名」は出さない
         if (this.board) {
+            markBoard(true);
             rk.closest('label')?.classList.add('ctl-hidden');
             document.getElementById('multi-add-btn')?.remove();
             this.renderBoardEditor(C, data);
@@ -226,6 +238,26 @@ App.PanelBoard = {
     // ---------------------------------------------------------
     // パネルクイズの作成画面 — ジャンルごとに 点・問題・答え を並べて書く
     // ---------------------------------------------------------
+    // PC: 盤面を 16:9 の枠の中で小さくスクロールさせず、枠を下に伸ばして全部見せる
+    fitBoardBox: function (on) {
+        const pv = document.getElementById('creator-monitor-preview');
+        if (this._fitRO) { this._fitRO.disconnect(); this._fitRO = null; }
+        if (!pv) return;
+        if (!on) { if (pv.dataset.pbFit) { pv.style.paddingTop = '56.25%'; delete pv.dataset.pbFit; } return; }
+        const fc = document.getElementById('creator-form-container');
+        const board = document.getElementById('pbq-board');
+        if (!fc || !board) return;
+        const fit = () => {
+            if (!pv.isConnected || !board.isConnected) return;
+            pv.style.paddingTop = '56.25%';
+            fc.style.overflowY = 'auto';
+            const extra = fc.scrollHeight - fc.clientHeight;
+            if (extra > 0) { pv.style.paddingTop = `${pv.offsetHeight + extra + 8}px`; pv.dataset.pbFit = '1'; pv.style.paddingTop = `${pv.offsetHeight + 40}px`; fc.style.overflowY = 'visible'; } // 盤面の下の余白の分も足し、枠の中ではスクロールさせない
+        };
+        fit();
+        if (window.ResizeObserver) { this._fitRO = new ResizeObserver(() => fit()); this._fitRO.observe(board); }
+    },
+
     renderBoardEditor: function (C, data) {
         const container = document.getElementById('creator-form-container');
         if (!container) return;
@@ -241,6 +273,10 @@ App.PanelBoard = {
         board.addEventListener('click', () => { if (window.App.Design) window.App.Design.selectObject('choices'); });
         // タブの名前・書いた数を、打つたびに合わせる
         board.addEventListener('input', () => this.renderGenreTabs(board));
+        setTimeout(() => this.fitBoardBox(true), 0);
+        // 点数の欄を空のまま離れたら、元の点に戻す（消えたままにならないように）
+        board.addEventListener('focusin', (e) => { if (e.target.classList && e.target.classList.contains('pbq-pts')) e.target.dataset.prev = e.target.value; });
+        board.addEventListener('focusout', (e) => { const t = e.target; if (t.classList && t.classList.contains('pbq-pts') && t.value === '' && t.dataset.prev) t.value = t.dataset.prev; });
 
         const outside = document.getElementById('creator-outside-opts');
         const mk = (html) => { const d = document.createElement('span'); d.innerHTML = html; return d.firstElementChild; };
@@ -715,6 +751,8 @@ App.PanelBoard = {
                 });
             } else if (mode === 'nominate') {
                 this._nominatedId = null;
+                // 参加者のカードの「指名中」をすぐ消す
+                try { this.renderAnswerDesk(Object.entries(App.Data.players || {}).map(([id, p]) => ({ id, ...p }))); } catch (e) { /* noop */ }
             }
         },
 

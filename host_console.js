@@ -280,7 +280,7 @@ App.HostConsole = {
     // ---------------------------------------------------------
     // 進み具合 —「第1問／全10問・解答受付中」と、進行ボタンで何が起きるか
     // ---------------------------------------------------------
-    PHASE: { 0: '始まる前', 1: '番号を表示中', 2: '解答受付中', 3: '締め切り', 4: '結果を表示中', 5: '正解を表示中', 6: '判定中', 7: '結果' },
+    PHASE: { 0: '始まる前', 1: '番号を表示中', 2: '解答受付中', 3: '締め切り', 4: '解答・正解者を表示中', 5: '正解を表示中', 6: '判定中', 7: '結果' },
     updateProgress: function (stepId) {
         const el = document.getElementById('studio-q-number-large');
         const qs = window.App.Data.studioQuestions || [];
@@ -292,8 +292,8 @@ App.HostConsole = {
         [/開始/, 'モニターに問題の番号を出します'],
         [/問題を表示/, '問題をモニターと解答者に出し、解答を受け付けます'],
         [/正解を表示/, 'モニターに正解を出します（解答の受付は締め切り）'],
-        [/結果発表/, 'この問題の結果（正解した人）をモニターに出します'],
-        [/解答オープン/, '全員の解答をモニターに並べます'],
+        [/正解者を表示/, 'この問題で正解した人をモニターに出します'],
+        [/解答を表示/, '全員の解答をモニターに並べます'],
         [/次の問題/, '次の問題へ進みます'],
         [/次のセット/, '次のセットへ進みます'],
         [/最終結果/, '最終結果を出します'],
@@ -382,12 +382,18 @@ App.HostConsole = {
         };
     };
     // 1つ戻る: 進行と判定の前に控える
-    H.wrap('setStep', function (step) { return ({ 1: '番号表示', 2: '問題の表示', 3: '締め切り', 4: '結果発表', 5: '正解の表示' })[step] || '進行'; });
+    H.wrap('setStep', function (step) {
+        if (step === 4) return ((window.App.Data.currentConfig || {}).mode === 'normal') ? '解答を表示' : '正解者を表示';
+        return ({ 1: '番号を表示', 2: '問題を表示', 3: '締め切り', 5: '正解を表示' })[step] || '進行';
+    });
     H.wrap('goNext', '次の問題へ');
     H.wrap('judgeBuzz', function (ok) { return ok ? '〇の判定' : '✕の判定'; });
     H.wrap('judgeWrittenQueue', function (_, ok) { return ok ? '〇の判定' : '✕の判定'; });
     H.wrap('updatePlayerScore', function (_, ok) { return ok ? '〇の判定' : '✕の判定'; });
-    H.wrap('toggleMultiAnswer', '答えを開く');
+    H.wrap('toggleMultiAnswer', function () {
+        const q = (window.App.Data.studioQuestions || [])[window.App.State.currentQIndex] || {};
+        return /^assoc/.test(q.type || '') ? 'ヒントを開く' : '答えを開く';
+    });
     if (S.pbJudge) H.wrap('pbJudge', function (ok) { return ok ? '〇の判定' : '✕の判定'; });
     // 新しいセットを読み込んだら控えは捨てる
     ['startRoom', 'quickStart', 'quickStartProg'].forEach(n => after(n, function () { H.history = []; H.updateBack(); }));

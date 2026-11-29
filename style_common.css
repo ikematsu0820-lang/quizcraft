@@ -1239,7 +1239,9 @@ body.tp-open :is(#unified-toggle-container, #test-view-dock) { display: none !im
 #tp-host .tp-board .tp-grid, #tp-remote .tp-grid { flex: 0 1 auto !important; aspect-ratio: var(--ar); width: auto !important; height: auto !important; max-width: 100%; max-height: 100%; }
 #tp-host .tp-board .tp-grid { width: min(100%, calc((100vh - 220px) * var(--arw, 1))) !important; }
 #tp-remote.tp-mon .tp-grid { height: calc(100% - 6vh) !important; }
-#tp-remote.tp-pl .tp-grid { width: 100% !important; }
+/* 解答者: 縦の短いスマホでも盤面が下の押し面や文字に重ならないよう、空いている高さに収める */
+#tp-remote.tp-pl .tp-board { container-type: size; overflow: hidden; }
+#tp-remote.tp-pl .tp-grid { width: min(100cqw, 100cqh * var(--arw, 1)) !important; max-height: none; }
 /* 小さい札（「第1問」など）と選択肢の記号には飾りをかけない — 小さい文字は縁と影でつぶれる */
 :is(.tfx-q, .tfx-c, .tfx-b) :is(.qs-num, .choice-prefix, .choice-prefix *, .cs-prefix, .tp-no) { -webkit-text-stroke: 0 !important; text-shadow: none !important; }
 
@@ -1267,6 +1269,9 @@ body.tp-open :is(#unified-toggle-container, #test-view-dock) { display: none !im
 #tp-guide .tpg-note { margin: 8px 0 0; color: #8b8b95; font-size: 0.75rem; line-height: 1.5; }
 /* 出題の盤面: 問題の無いマス・今開いているマス */
 .tp-cell.none { opacity: 0.25; }
+/* 問題の無いマスは遊びに使わない — 番号も消して、盤面の外のように薄く（「空のまま残っている」と見えないように） */
+.tp-cell.none { opacity: 0.08 !important; background: transparent !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.35) !important; }
+.tp-cell.none .tp-no { visibility: hidden; }
 .tp-cell.cur { box-shadow: inset 0 0 0 3px #fbbf24; }
 /* 陣取り: マスの表の字・司会者だけに見える答え・お題 */
 .tp-cell .tp-lb { font-size: 0.95em; font-weight: 900; color: #e5e5e8; line-height: 1.15; max-width: 94%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1284,8 +1289,8 @@ body.tp-open :is(#unified-toggle-container, #test-view-dock) { display: none !im
 #tp-host .tp-hint .tp-answer { color: #fbbf24; font-size: 1.25em; }
 #tp-host .tp-acts { display: flex; flex-wrap: wrap; gap: 8px; }
 #tp-host .tp-acts button { min-height: 52px; font-size: 1rem; }
-#tp-host .tp-ok { background: #b91c1c !important; color: #fff !important; }
-#tp-host .tp-ng { background: #1d4ed8 !important; color: #fff !important; }
+#tp-host .tp-ok { background: linear-gradient(180deg, #22c55e, #15803d) !important; color: #fff !important; } /* 判定の色はほかの画面と同じ 〇=緑・✕=赤 */
+#tp-host .tp-ng { background: linear-gradient(180deg, #ef4444, #b91c1c) !important; color: #fff !important; }
 #tp-host .tp-main { background: linear-gradient(180deg, #fbbf24, #f59e0b) !important; color: #1b1300 !important; padding: 0 28px !important; }
 #tp-host .tp-nom { background: #26262d; }
 #tp-host .tp-sub { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
@@ -1303,3 +1308,14 @@ body.tp-open :is(#unified-toggle-container, #test-view-dock) { display: none !im
 /* 作る画面: お題 */
 #tp-guide .tpg-prompt { display: flex; align-items: center; gap: 8px; margin-top: 8px; color: #8b8b95; font-size: 0.75rem; font-weight: 700; }
 #tp-guide .tpg-prompt input { flex: 1; min-width: 0; margin: 0; padding: 8px 10px; border: none; border-radius: 8px; background: #09090b; box-shadow: inset 0 1px 4px rgba(0,0,0,0.85); color: #fff; font-size: 16px; }
+
+/* 背景を下まで動かしても切れないように — スマホ（iPhone など）は background-attachment: fixed が効かず、
+   背景が画面1枚分で終わって下に黒い帯が出ていた。画面に固定した下敷きを1枚置く */
+html { background: var(--bg-main); }
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--bg-main); background-image: var(--grad-main); }
+
+/* 陣取り: 今どのマスを書いているか（territory.js openCell） */
+#tp-editing-tag { margin: 0 0 6px; padding: 6px 12px; border-radius: 8px; background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.5); color: #fde68a; font-size: 0.85rem; }
+#tp-editing-tag b { color: #fbbf24; font-size: 1rem; }
+#tp-editing-tag span { color: #a1a1aa; font-size: 0.75rem; }
+#creator-view:not(.cm-edit):not(.cp-on) #tp-editing-tag { display: none; }

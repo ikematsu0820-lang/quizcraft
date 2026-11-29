@@ -785,7 +785,7 @@ App.Design = {
                 <div style="display:flex; gap:6px; align-items:flex-start; flex-wrap:wrap;">
                     ${colorSwatch('アクセント', 'accentColor')}${colorSwatch('全体の背景', 'mainBgColor')}${colorSwatch('正解の色', 'revealBgColor')}${colorSwatch('外れの色', 'wrongColor')}
                 </div>
-                <p style="color:#555; font-size:0.62rem; margin:6px 0 0;">正解の色・外れの色は、正解の発表・解答オープン・ダウト・脱落などの画面で使います</p>
+                <p style="color:#555; font-size:0.62rem; margin:6px 0 0;">正解の色・外れの色は、正解の発表・解答の表示・ダウト・脱落などの画面で使います</p>
                 ${head('ロゴ・飾り')}
                 ${(() => {
                     const POS = [{ v: 'tl', t: '左上' }, { v: 'tr', t: '右上' }, { v: 'bl', t: '左下' }, { v: 'br', t: '右下' }];

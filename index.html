@@ -14,9 +14,9 @@
     // デザインのファイルが読み込めなかった時（通信の途切れなど）、1回だけ読み直す
     function qcCssRetry(l) { if (l.dataset.retried) return; l.dataset.retried = '1'; l.href = l.href.split('&r=')[0] + '&r=' + Date.now(); }
     </script>
-    <link rel="stylesheet" href="style_common.css?v=122" onerror="qcCssRetry(this)">
-    <link rel="stylesheet" href="style_host.css?v=180" onerror="qcCssRetry(this)">
-    <link rel="stylesheet" href="style_player.css?v=125" onerror="qcCssRetry(this)">
+    <link rel="stylesheet" href="style_common.css?v=123" onerror="qcCssRetry(this)">
+    <link rel="stylesheet" href="style_host.css?v=181" onerror="qcCssRetry(this)">
+    <link rel="stylesheet" href="style_player.css?v=126" onerror="qcCssRetry(this)">
     <link rel="stylesheet" href="style_viewer.css?v=113" onerror="qcCssRetry(this)">
     <link rel="stylesheet" href="choice_skin.css?v=5">
     <link rel="stylesheet" href="rule_panel.css?v=11">
@@ -50,7 +50,7 @@
 
             <!-- クイズに参加する -->
             <div class="login-form-area" style="margin: 0 auto;">
-                <input type="text" id="room-id-input" class="modern-input" placeholder="ルームID" style="margin-bottom:10px;">
+                <input type="text" id="room-id-input" class="modern-input" placeholder="部屋コード" style="margin-bottom:10px;">
                 <button id="join-quiz-btn" class="landing-btn" style="background:linear-gradient(135deg, #ffae00 0%, #ff6a00 100%); color:#000; box-shadow:0 8px 25px rgba(255,140,0,0.3);">クイズに参加する</button>
             </div>
         </div>
@@ -480,7 +480,7 @@
                     <div class="room-info">
                         <span style="color:#888; font-size:12px; display:block;">部屋コード</span>
                         <span id="studio-header-room-id"
-                            style="color:#ffd700; font-size:24px; font-family:monospace; font-weight:bold;">---</span>
+                            style="color:#ffd700; font-size:24px; font-family:monospace; font-weight:bold; white-space:nowrap;">---</span>
                     </div>
                     <div class="room-info">
                         <span style="color:#888; font-size:12px; display:block;">参加者</span>
@@ -633,7 +633,7 @@
                         background:linear-gradient(135deg, #9b59b6 0%, #6c3483 100%);
                         border:none; color:#fff; cursor:pointer;
                         box-shadow:0 4px 15px rgba(155, 89, 182, 0.35);
-                    ">解答オープン</button>
+                    ">先に解答を表示</button>
                     <div id="studio-mode-display" style="display:none; margin-top:2px; color:#555; font-size:12px;"></div>
         </div>
     </div>
@@ -710,8 +710,8 @@
         <div class="landing-content">
             <div class="landing-logo-area">
                 <!-- Emoji removed -->
-                <h1 class="landing-title">Entry</h1>
-                <p class="landing-subtitle">参加情報を入力してください</p>
+                <h1 class="landing-title">クイズに参加</h1>
+                <p class="landing-subtitle">部屋コードとニックネームを入れてください</p>
             </div>
             <div class="login-form-area" style="margin: 0 auto;">
                 <input type="text" id="room-code-input" class="modern-input" placeholder="部屋コード (6桁)" maxlength="6">
@@ -809,19 +809,19 @@
     <script src="text_config.js?v=239"></script>
     <script src="icons.js?v=2"></script>
     <script src="dialog.js?v=3"></script>
-    <script src="host_core.js?v=275"></script>
+    <script src="host_core.js?v=276"></script>
     <script src="rule_engine.js?v=25"></script>
     <script src="host_sound_library.js?v=11"></script>
-    <script src="theme_presets.js?v=15"></script>
+    <script src="theme_presets.js?v=16"></script>
     <script src="timer_view.js?v=4"></script>
     <script src="bridge_view.js?v=1"></script>
-    <script src="host_design.js?v=306"></script>
-    <script src="host_creator.js?v=334"></script>
-    <script src="host_config.js?v=270"></script>
+    <script src="host_design.js?v=307"></script>
+    <script src="host_creator.js?v=335"></script>
+    <script src="host_config.js?v=271"></script>
     <script src="host_prog_config.js?v=238"></script>
-    <script src="host_studio.js?v=287"></script>
-    <script src="player.js?v=274"></script>
-    <script src="viewer.js?v=297"></script>
+    <script src="host_studio.js?v=288"></script>
+    <script src="player.js?v=275"></script>
+    <script src="viewer.js?v=298"></script>
     <script src="creator_mobile.js?v=59"></script>
     <script src="variety_frame.js?v=7"></script>
     <script src="layout_editor.js?v=4"></script>
@@ -829,13 +829,13 @@
     <script src="rule_panel.js?v=30"></script>
     <script src="play_style.js?v=18"></script>
     <script src="set_merge.js?v=5"></script>
-    <script src="host_console.js?v=5"></script>
+    <script src="host_console.js?v=6"></script>
     <script src="host_lobby.js?v=3"></script>
     <script src="trial.js?v=4"></script>
     <script src="reveal.js?v=9"></script>
-    <script src="territory.js?v=8"></script>
+    <script src="territory.js?v=9"></script>
     <script src="item_image.js?v=2"></script>
-    <script src="panel_board.js?v=22"></script>
+    <script src="panel_board.js?v=23"></script>
     <script src="creator_desktop.js?v=9"></script>
 
 

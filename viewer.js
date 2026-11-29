@@ -1370,9 +1370,12 @@ window.App.Viewer = {
             // 色・書体はテーマの値（style_viewer.css .th-rank）
             const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
             let rows = '';
-            arr.filter(p => p.isAlive).slice(0, 10).forEach((p, i) => {
-                rows += `<div class="th-rank-row${i < 3 ? ` th-rank-top th-rank-${i + 1}` : ''}" style="animation-delay:${(0.2 + i * 0.12).toFixed(2)}s">
-                        <div class="th-rank-no">${i + 1}</div>
+            // 同じ点（時間で決める時は時間も同じ）なら同じ順位
+            const alive = arr.filter(p => p.isAlive);
+            alive.forEach((p, i) => { const b = alive[i - 1]; p.rank = (b && b.score === p.score && b.time === p.time) ? b.rank : i + 1; });
+            alive.slice(0, 10).forEach((p, i) => {
+                rows += `<div class="th-rank-row${p.rank <= 3 ? ` th-rank-top th-rank-${p.rank}` : ''}" style="animation-delay:${(0.2 + i * 0.12).toFixed(2)}s">
+                        <div class="th-rank-no">${p.rank}</div>
                         <div class="th-rank-name">${esc(p.name)}</div>
                         <div class="th-rank-score">${p.score}<span>点</span>${p.time !== null ? `<small>${(p.time / 1000).toFixed(2)}秒</small>` : ''}</div>
                     </div>`;
@@ -1709,7 +1712,7 @@ window.App.Viewer = {
             <div style="display:flex; flex-direction:column; height:100%; padding:2vh 2vw; box-sizing:border-box; font-family:'M PLUS 1p',sans-serif;">
                 <div style="display:flex; align-items:baseline; gap:2vw; margin-bottom:1.5vh;">
                     <div style="flex:1; min-width:0; color:#fff; font-size:3.4vh; font-weight:900; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(ng.theme || q.q || '')}</div>
-                    <div style="color:#ffd700; font-size:3vh; font-weight:900; white-space:nowrap;">${isBJ ? `目標 ${ng.target}${unit}（超えたら脱落）` : `${ng.target}${unit} を超えたら負け`}</div>
+                    <div style="color:#ffd700; font-size:3vh; font-weight:900; white-space:nowrap;">${isBJ ? `${ng.target}${unit} に一番近い人が勝ち（超えたらアウト）` : `${ng.target}${unit} を超えさせた人の負け`}</div>
                 </div>
                 <div style="flex:1; min-height:0; display:flex; gap:2vw;">
                     <div style="flex:0 0 26%; overflow:hidden;">${scoreHtml}</div>

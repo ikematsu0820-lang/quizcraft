@@ -1695,11 +1695,12 @@ body.buzz-flash::after {
 
 /* 正解発表のあとの、自分の解答時間と順位 */
 #player-speed-badge {
-    position: fixed;
-    left: 50%;
-    bottom: calc(16px + env(safe-area-inset-bottom));
-    transform: translateX(-50%);
-    z-index: 5000;
+    position: relative;
+    align-self: center;
+    margin: 6px auto;
+    width: max-content;
+    max-width: 100%;
+    box-sizing: border-box;
     display: flex;
     align-items: baseline;
     gap: 10px;
@@ -1715,6 +1716,8 @@ body.buzz-flash::after {
 #player-speed-badge b { font-size: 1.4rem; color: #ffd700; font-variant-numeric: tabular-nums; }
 #player-speed-badge.lose { border-color: #64748b; }
 #player-speed-badge.lose b { color: #cbd5e1; }
+#player-speed-badge span { color: #fde68a !important; font-weight: 700; }
+#player-speed-badge.lose span { color: #fca5a5 !important; } /* 不正解は赤系（緑に見えないように） */
 
 /* 画面の中のお知らせ（alert の代わり） */
 #player-notice {
@@ -2006,3 +2009,35 @@ body.pl-mon #question-text-disp { display: none !important; }
 .overlay-ranking .lb-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .overlay-ranking .lb-score { flex: 0 0 auto; font-variant-numeric: tabular-nums; }
 .overlay-ranking .lb-row.me { color: #fde047; }
+
+/* 早押しで押したあとの帯（player.js renderStateBanner）— docs/mock_player_buzz.html */
+.psb-queued { background: #fff7e6; color: #b45309; border-color: #f59e0b; }
+.psb-queued span { color: #78350f; opacity: 1; }
+.psb-judging { background: #fef3c7; color: #92400e; border-color: #fbbf24; }
+.psb-judging span { color: #78350f; opacity: 1; }
+.psb-again { background: rgba(127, 29, 29, 0.85); border-color: #f87171; }
+
+/* 押した人の押し面は、薄くせず点いたまま（判定中・2番目）— 押していない人は薄く止まる */
+.buzz-btn.pl-lit:disabled { filter: none !important; opacity: 1 !important; color: #5a3200 !important; text-shadow: none !important; }
+.buzz-btn.buzz-round.pl-lit:disabled::before { filter: none !important; background: radial-gradient(120% 120% at 50% 0%, #ffe9a8 0%, #fbbf24 55%, #d97706 100%) !important; border-bottom-color: #92400e !important; box-shadow: 0 0 28px rgba(251, 191, 36, 0.55) !important; }
+
+/* 解答者の入室画面 — ホームと同じ暗い背景・オレンジにそろえる（紫と英語の「Entry」だけ浮いていた）。ホームに戻るボタンも見えるように */
+#respondent-view#respondent-view { background: transparent !important; color: #e5e5e8 !important; }
+#respondent-view#respondent-view .landing-title { color: #fff !important; font-size: 2.2em; }
+#respondent-view#respondent-view .landing-subtitle { color: #f59e0b !important; letter-spacing: 0.08em; font-size: 0.95em; }
+#respondent-view#respondent-view .login-form-area { background: rgba(255, 255, 255, 0.04) !important; border: 1px solid rgba(255, 255, 255, 0.12) !important; box-shadow: none !important; }
+#respondent-view#respondent-view input, #respondent-view#respondent-view .modern-input { background: rgba(255, 255, 255, 0.06) !important; border: 1px solid rgba(255, 255, 255, 0.18) !important; color: #fff !important; }
+#respondent-view#respondent-view input::placeholder { color: #8b8b95 !important; }
+#respondent-view#respondent-view .header-back-btn { background: #26262d !important; color: #fff !important; border: 1px solid rgba(255, 255, 255, 0.25) !important; }
+
+/* ② 問題と ④ 操作の間の大きな空白（縦持ち）— 問題のカードを空いた所まで広げ、文字を大きく真ん中に。
+   広げるのは画面の4割まで（DESIGN.md 解答者のスマホの決まり）。多答などの一覧の形は今まで通り */
+@media (orientation: portrait) {
+    #player-game-view:not(.multi-layout-active) #player-quiz-area:not(.hidden) > #question-text-disp:not(:empty) {
+        flex: 1 1 auto; min-height: 0; max-height: 40vh;
+        display: flex; flex-direction: column; justify-content: center;
+        font-size: clamp(1.15rem, 5.4vw, 1.6rem); line-height: 1.45;
+        overflow-y: auto;
+    }
+    #player-game-view:not(.multi-layout-active) #player-quiz-area:not(.hidden) > #player-input-container { margin-top: 14px; }
+}
