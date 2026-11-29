@@ -209,3 +209,8 @@
 /* オン/オフのスイッチはアンバー */
 #cm-sheet-body #creator-inline-rules input[type="checkbox"] { background: #2a2a31 !important; }
 #cm-sheet-body #creator-inline-rules input[type="checkbox"]:checked { background: var(--sw-led) !important; }
+
+/* 今のルール: 長い説明でも全部読めるように（高さは中身に合わせる。前は4行で切れて中でスクロールだった） */
+#creator-rules-summary { height: auto !important; max-height: none !important; overflow: visible !important; }
+/* 解答権などのカードの説明が「…」で切れないように、2行まで折り返す */
+.rp-tile-sub, #creator-inline-rules .rp-tile .rp-tile-sub { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; line-height: 1.35; }

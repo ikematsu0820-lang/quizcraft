@@ -363,9 +363,10 @@ App.RuleEngine = {
         else if (st === 'ranked') gain = '正解すると速い順に傾斜した点';
         else if (st === 'hint') gain = '正解すると少ないヒントほど高い点';
         else if (st === 'first') gain = `先着${parseInt(c.firstN) || 1}人だけ得点`;
-        else gain = c.uniformPts !== undefined && c.uniformPts !== '' ? `正解すると${Number(c.uniformPts)}点` : '正解すると問題ごとの配点';
+        else if (c.gameType === 'survival') gain = '';
+        else gain = `正解すると${c.uniformPts !== undefined && c.uniformPts !== '' ? Number(c.uniformPts) : 1}点`;
         if (Number(c.streakBonus) > 0) gain += `（連続正解で+${Number(c.streakBonus)}点）`;
-        parts.push(gain + '。');
+        if (gain) parts.push(gain + '。');
         // 誤答
         const wrong = [];
         if (ctx.writtenBuzz) {

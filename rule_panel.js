@@ -104,7 +104,7 @@ App.RulePanel = {
             let disabled = false, why = '';
             if (a.value === 'button') { disabled = by !== 'button'; why = '選択式・並べ替えなど、ボタンで選ぶ形式の時です'; }
             else if (by === 'button') { disabled = true; why = '一問一答・多答・連想の時に選べます'; }
-            else if (a.value === 'oral') disabled = !hasOral && by !== 'oral';
+            else if (a.value === 'oral') { disabled = (!hasOral && by !== 'oral') || conf.mode === 'normal'; if (conf.mode === 'normal') why = '一斉は全員が同時に答えるので、手書きです'; }
             else if (a.value === 'written') disabled = !hasWritten && by !== 'written';
             return { value: a.value, label: a.label, sub: a.judge, disabled, why };
         });
@@ -113,7 +113,9 @@ App.RulePanel = {
         const modes = RE.modes(ctx);
         const allowed = (m) => { const x = modes.find(y => y.value === m); return !!(x && !x.disabled && !x.hidden); };
         const whyOf = (m) => { const x = modes.find(y => y.value === m); return (x && x.reason) || 'この形式では使えません'; };
-        const modeTiles = RE.WHO_ORDER.map(m => ({ value: m, label: RE.WHO[m].label, sub: RE.WHO[m].sub, disabled: !allowed(m), why: whyOf(m) }));
+        // 口頭の形式（一問一答・連想）は、手書きに切り替えれば一斉にできる
+        const viaWritten = (m) => m === 'normal' && !allowed('normal') && ctx.isOral && hasWritten && !ctx.isMulti && !ctx.isPanel && !ctx.isDobon && !ctx.isBlackjack;
+        const modeTiles = RE.WHO_ORDER.map(m => ({ value: m, label: RE.WHO[m].label, sub: viaWritten(m) ? '全員が手元で同時に解答（手書き）' : RE.WHO[m].sub, disabled: !allowed(m) && !viaWritten(m), why: whyOf(m) }));
 
         const modeNote = {
             normal: '全員が手元の端末で同時に答えます。',
@@ -151,7 +153,9 @@ App.RulePanel = {
             ${/^free/.test((window.App.Creator && window.App.Creator.currentType) || ctx.firstType || '') ? `
             ${this.head('問題文の表示')}
             <label class="rp-check"><input type="checkbox" id="rp-read-aloud" ${conf.readAloud ? 'checked' : ''}><span>問題文を画面に出さない（司会者が読み上げる）</span></label>
-            ${this.note('モニターには得点だけが出て、解答者の端末にも問題文は送りません。読み上げの途中で押す、先読みの駆け引きを楽しむ時に。正解はいつもどおり発表します。')}` : ''}`;
+            ${this.note(conf.mode === 'buzz'
+                ? 'モニターには得点だけが出て、解答者の端末にも問題文は送りません。読み上げの途中で押す、先読みの駆け引きを楽しむ時に。正解はいつもどおり発表します。'
+                : 'モニターには得点だけが出て、解答者の端末にも問題文は送りません。司会者が読み上げた問題を聞いて答えます。正解はいつもどおり発表します。')}` : ''}`;
 
         // 解答権ごとの詳細（全員：解答回数・1タップ確定／順番：回し方）
         const detail = box.querySelector('#rp-mode-detail');
@@ -180,7 +184,20 @@ App.RulePanel = {
             this.changed();
         };
         box.querySelectorAll('[data-rp="mode"]').forEach(b => {
-            b.onclick = () => { if (b.dataset.val !== conf.mode && allowed(b.dataset.val)) setMode(b.dataset.val); };
+            b.onclick = () => {
+                const m = b.dataset.val;
+                if (m === conf.mode) return;
+                if (viaWritten(m)) {
+                    // 先に手書きに切り替える（形式が変わると描き直されるので、そのあと一斉に）
+                    const opt = subOpts.find(o => o.endsWith('_written'));
+                    if (!opt || !subSel) return;
+                    subSel.value = opt;
+                    subSel.dispatchEvent(new Event('change', { bubbles: true }));
+                    setMode('normal');
+                    return;
+                }
+                if (allowed(m)) setMode(m);
+            };
         });
     },
 
@@ -246,7 +263,7 @@ App.RulePanel = {
         }
         const canRanked = RE.can('scoreRanked', ctx), canHint = RE.can('scoreHint', ctx);
         const types = [{ value: 'uniform', label: '同じ点', sub: '正解者は全員同じ点' }]
-            .concat([{ value: 'first', label: '先着', sub: '先着◯人のみ' }])
+            .concat((conf.mode === 'normal' || ctx.wbContinue) ? [{ value: 'first', label: '先着', sub: '先着◯人のみ' }] : [])
             .concat(canHint.ok ? [{ value: 'hint', label: 'ヒント数で傾斜', sub: '少ないヒントほど高い点' }] : []);
         // 速い順の傾斜は「時間」タブの「スピード勝負」で決める（ここではそのまま残す）
         const isRanked = conf.scoreType === 'ranked' && canRanked.ok;
@@ -257,7 +274,7 @@ App.RulePanel = {
         let basic = '';
         if (st === 'uniform') {
             const v = conf.uniformPts !== undefined && conf.uniformPts !== '' ? conf.uniformPts : '';
-            basic = this.row('正解したら', `<div style="display:flex; align-items:center; gap:6px;"><input type="number" id="rp-uniform" value="${v}" placeholder="問題ごと" min="0" style="${this.SEL} width:90px; text-align:center;"><span style="color:#8b8b95; font-size:0.8rem;">点（空欄なら問題ごと）</span></div>`);
+            basic = this.row('正解したら', `<div style="display:flex; align-items:center; gap:6px;"><input type="number" id="rp-uniform" value="${v}" placeholder="1" min="0" style="${this.SEL} width:90px; text-align:center;"><span style="color:#8b8b95; font-size:0.8rem;">点</span></div>`);
         } else if (st === 'first') {
             const n = parseInt(conf.firstN) || 1;
             const pts = conf.firstPts !== undefined && conf.firstPts !== '' ? conf.firstPts : 1;
@@ -312,8 +329,8 @@ App.RulePanel = {
         } else if (RE.can('turnWrong', ctx).ok) {
             const a = conf.turnWrongAction === 'next' ? 'next' : 'end';
             basic = this.row('誤答時の問題', this.select('rp-turn-wrong', [
-                { v: 'end', t: '終了' },
-                { v: 'next', t: '次の人へ' },
+                { v: 'end', t: 'その問題は終わり' },
+                { v: 'next', t: '次の人が答える' },
             ], a));
         } else if (conf.mode === 'turn' && (ctx.isMulti || ctx.isDobon)) {
             basic = this.note(ctx.isDobon ? 'ダウトは、ダウト（誤答）が出た時点でその問題が終わります。' : '多答は、正解でも誤答でも次の人へ回ります。');
@@ -379,7 +396,9 @@ App.RulePanel = {
             basic = this.note('点は「配点」「誤答」のタブで決めます。' + (conf.tieBreak === 'time' && RE.can('tieBreakTime', ctx).ok ? '同点の時は解答時間の合計で決めます（「時間」のタブ）。' : ''));
         } else if (gt === 'survival') {
             basic = this.row('脱落するミス', this.num('rp-lives', conf.survivalLives || 1, '回で脱落', { min: 1 }))
-                + this.note('誤答・無解答がミスになります（1問につき1回まで）。脱落した人は以降の問題に答えられません。');
+                + this.note(conf.mode === 'normal'
+                    ? '誤答・無解答がミスになります（1問につき1回まで）。脱落した人は以降の問題に答えられません。点は勝敗に関係しません。'
+                    : '答えて誤答した時だけミスになります（押さなかった・答える番が来なかった人はミスになりません）。脱落した人は以降の問題に答えられません。点は勝敗に関係しません。');
             const endN = Number(conf.survivalEndCount) || 0;
             adv = this.row('終了', this.num('rp-surv-end', endN, '人残ったら終了', { zero: '最後の問題まで続ける' }));
         } else if (gt === 'winthrough') {
@@ -502,7 +521,7 @@ App.RulePanel = {
             const opts = [
                 { v: 'close', t: '締め切って正解発表' },
                 { v: 'skip', t: 'スルーして次へ' },
-            ].concat(oneByOne ? [{ v: 'bomb', t: '番の人が脱落（爆弾）' }] : []);
+            ].concat(oneByOne && conf.mode !== 'buzz' ? [{ v: 'bomb', t: '番の人が脱落（爆弾）' }] : []);
             const cur = opts.some(o => o.v === conf.timerOnExpire) ? conf.timerOnExpire : 'close';
             expire += this.row('問題の時計が0', this.select('rp-t-expire', opts, cur));
             if (cur === 'bomb') expire += this.note(`時限爆弾: 時計は問題の間ずっと進み、次の人へ回っても、誰かが押しても止まりません。0になった時に答える番だった人が${conf.gameType === 'survival' ? 'ミス1回（サバイバルのライフが1つ減る）' : '脱落'}です。`);

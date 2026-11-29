@@ -203,7 +203,7 @@ App.Config = {
                     ${rowHead('誤答者')}
                     ${col(`<select id="config-buzz-penalty" class="btn-block config-select" style="margin:0; padding:4px;">
                         ${allowed.map(o => `<option value="${o.v}" ${buzzPenalty === o.v ? 'selected' : ''}>${o.t}</option>`).join('')}
-                    </select>`, '解答権')}
+                    </select>`, '')}
                     <div id="config-buzz-ban-wrap" style="flex:0 0 84px; display:${buzzPenalty === 'time_ban' ? 'flex' : 'none'};">
                         ${col(`<input type="number" id="config-buzz-ban-sec" value="${banSec}" min="0.5" step="0.5" inputmode="decimal" style="width:100%; margin:0; padding:4px 6px; text-align:center; background:#1b1b20; border:1px solid #3a3a42; border-radius:8px; color:#fff;">`, '押せない秒数')}
                     </div>
@@ -216,7 +216,7 @@ App.Config = {
                     ${col(`<select id="config-buzz-requeue" class="btn-block config-select" style="margin:0; padding:4px;">
                         <option value="keep" ${conf.buzzRequeue !== 'reset' ? 'selected' : ''}>次の押し順へ</option>
                         <option value="reset" ${conf.buzzRequeue === 'reset' ? 'selected' : ''}>全員押し直し</option>
-                    </select>`, '誤答の後')}
+                    </select>`, '')}
                 </div>` : ''}
                 <div id="config-buzz-deduct-row" style="display:flex; gap:8px; align-items:center;">
                     ${rowHead('減点')}
@@ -234,8 +234,8 @@ App.Config = {
                 <div style="display:flex; gap:8px; align-items:center; margin-bottom:6px;">
                     ${rowHead('誤答時の問題')}
                     ${col(`<select id="config-buzz-wrong-action" class="btn-block config-select" style="margin:0; padding:4px;">
-                        <option value="next" ${buzzAction === 'next' ? 'selected' : ''}>継続</option>
-                        <option value="end" ${buzzAction === 'end' ? 'selected' : ''}>終了</option>
+                        <option value="next" ${buzzAction === 'next' ? 'selected' : ''}>問題を続ける（ほかの人が答えられる）</option>
+                        <option value="end" ${buzzAction === 'end' ? 'selected' : ''}>その問題は終わり</option>
                     </select>`, '')}
                 </div>
                 ${this.advancedBlock('buzzWrong', adv)}
