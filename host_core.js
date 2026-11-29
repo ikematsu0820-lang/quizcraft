@@ -198,6 +198,7 @@ window.App.Ui = {
 window.App.init = function () {
     this.Ui.cacheViews();
     this.Ui.applyTexts();
+    if (window.QC_IS_DEV) window.App.devEntrance();
     this.bindEvents();
 
     const urlParams = new URLSearchParams(window.location.search);
@@ -322,6 +323,17 @@ window.App.init = function () {
     }
 };
 
+// テスト版の入口: Google を使わず、共有アカウント1つで出題者に入る（auth.js DEV_HOST）
+window.App.devEntrance = function () {
+    const sub = document.querySelector('#host-login-view .landing-subtitle');
+    if (sub) sub.textContent = 'テスト版はログインなし';
+    const btn = document.getElementById('host-login-submit-btn');
+    if (btn) { btn.classList.remove('qc-google-btn'); btn.innerHTML = '<span>出題者として入る</span>'; }
+    const join = document.getElementById('join-quiz-btn');
+    if (join) join.textContent = '解答者として参加';
+    document.getElementById('qc-import-box')?.remove();
+};
+
 // ログインした人の番号（uid）を番組IDとして使い、メインメニューへ
 window.App.enterAsUser = function (u) {
     if (!u) return;
@@ -341,7 +353,7 @@ window.App.bindEvents = function () {
         if (msg) msg.textContent = '';
         if (!A || !A.available()) { window.App.Dialog.alert('ログインの準備ができていません。ページを読み込み直してください'); return; }
         try {
-            const u = await A.signInGoogle();
+            const u = await A.signInHost();
             if (u) window.App.enterAsUser(u);
         } catch (e) {
             const t = A.errorText(e);

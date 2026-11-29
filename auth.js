@@ -38,6 +38,23 @@ window.App.Auth = {
         return !!(u && !u.isAnonymous);
     },
 
+    // テスト版（開発用のサイト）だけ: Google を使わず、みんなで1つの共有アカウントに入る。
+    //   開発用のデータベース（quizcraft-567e3）だけのアカウントで、本番には無い。
+    //   サイトの中に書いてあるので秘密ではない（テスト版のデータしか触れない）。
+    DEV_HOST: { email: 'host@quizcraft-dev.test', password: 'qcdev-shared-2026' },
+    devShared: function () { return !!window.QC_IS_DEV; },
+
+    // 出題者の入口: 本番は Google、テスト版は共有アカウント
+    signInHost: async function () {
+        if (!this.available()) throw new Error('auth unavailable');
+        if (this.devShared()) {
+            const res = await firebase.auth().signInWithEmailAndPassword(this.DEV_HOST.email, this.DEV_HOST.password);
+            this.user = res.user;
+            return res.user;
+        }
+        return this.signInGoogle();
+    },
+
     // 司会者・作る人: Google でログイン（スマホでポップアップが出せない時は、画面ごと移る）
     signInGoogle: async function () {
         if (!this.available()) throw new Error('auth unavailable');
@@ -90,6 +107,7 @@ window.App.Auth = {
     label: function () {
         const u = this.user;
         if (!u) return '';
+        if (this.devShared() && u.email === this.DEV_HOST.email) return 'テスト版の共有アカウント';
         return u.displayName || u.email || 'ログイン中';
     },
 
@@ -98,6 +116,7 @@ window.App.Auth = {
         if (c === 'auth/popup-closed-by-user' || c === 'auth/cancelled-popup-request') return '';
         if (c === 'auth/unauthorized-domain') return 'このアドレスからはログインできません（Firebase の承認済みドメインを確認してください）';
         if (c === 'auth/network-request-failed') return '通信できませんでした。電波の良い所でもう一度お試しください';
+        if (this.devShared() && /user-not-found|wrong-password|invalid-credential|invalid-login|operation-not-allowed/.test(c)) return 'テスト版の共有アカウントが、まだ Firebase に用意されていません（' + c + '）';
         return 'ログインできませんでした' + (c ? `（${c}）` : '');
     },
 
