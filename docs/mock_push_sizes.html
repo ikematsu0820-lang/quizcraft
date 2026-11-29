@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><title>PUSHの大きさ</title>
+<style>
+body{margin:0;background:#111;font-family:"Hiragino Sans","Noto Sans JP",sans-serif;color:#fff;padding:24px;}
+h1{font-size:18px;margin:0 0 4px}
+p.lead{margin:0 0 18px;color:#aaa;font-size:13px}
+.row{display:flex;gap:22px;flex-wrap:wrap}
+.cell{width:260px}
+.cap{font-size:14px;font-weight:800;margin:0 0 4px;color:#fde047}
+.sub{font-size:12px;color:#bbb;margin:0 0 8px;line-height:1.5;min-height:54px}
+.ph{width:260px;height:540px;border-radius:30px;border:6px solid #2a2a2e;overflow:hidden;position:relative;background:linear-gradient(160deg,#4f46e5,#7c3aed 55%,#db2777);display:flex;flex-direction:column;padding:12px;box-sizing:border-box;gap:8px}
+.bar{background:#f8f7fc;border-radius:999px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;color:#4338ca;font-weight:800;font-size:12px}
+.bar b{color:#f59e0b;font-size:14px}.bar span.x{color:#64748b;background:#e5e7eb;border-radius:99px;padding:2px 8px;font-size:10px}
+.clock{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.28);border-radius:99px;padding:5px 10px}
+.clock i{flex:1;height:6px;border-radius:99px;background:rgba(255,255,255,.22);position:relative;overflow:hidden}
+.clock i::after{content:"";position:absolute;inset:0;width:70%;background:#fde047;border-radius:99px}
+.clock b{font-size:15px}.clock small{font-size:9px}
+.q{background:#fff;color:#1e293b;border-radius:12px;padding:10px 12px;font-weight:800;font-size:13px;border-left:5px solid #fbbf24}
+.st{border-radius:10px;padding:8px 10px;text-align:center;font-weight:900;font-size:15px;background:rgba(255,255,255,.18)}
+.zone{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;position:relative}
+.zone.hit{outline:2px dashed rgba(255,255,255,.35);outline-offset:-2px;border-radius:16px}
+.hint{font-size:10px;color:rgba(255,255,255,.75)}
+/* A: 丸い押しボタン */
+.round{width:170px;height:170px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8a7a,#e23d2f 60%,#a91d14);box-shadow:0 10px 0 #6e120c,0 18px 30px rgba(0,0,0,.45),inset 0 -6px 12px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;letter-spacing:.06em;border:6px solid #f3f4f6}
+.ring{padding:10px;border-radius:50%;background:#1f1f24;box-shadow:inset 0 4px 10px rgba(0,0,0,.6)}
+/* B: 横長の大きなボタン */
+.wide{width:100%;height:120px;border-radius:22px;background:linear-gradient(#f26b5f,#d84a3a);border-bottom:10px solid #8f1d17;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;letter-spacing:.08em}
+/* C: 今の形を小さく */
+.pad{width:100%;height:200px;border-radius:24px;background:linear-gradient(#f26b5f,#d84a3a);border-bottom:10px solid #8f1d17;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:32px;font-weight:900;letter-spacing:.08em}
+.now{width:100%;flex:1;border-radius:24px;background:linear-gradient(#f26b5f,#d84a3a);border-bottom:12px solid #8f1d17;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:36px;font-weight:900;letter-spacing:.08em}
+.now small,.pad small{font-size:10px;font-weight:700;letter-spacing:0;margin-top:6px;opacity:.85}
+</style></head><body>
+<h1>PUSH の大きさ（見本）</h1>
+<p class="lead">点線の範囲は「どこを押しても押したことになる」範囲。見た目のボタンの大きさと、反応する範囲は別に決められる。</p>
+<div class="row">
+  <div class="cell"><div class="cap">今の形</div><div class="sub">下の半分ほどがまるごとボタン。大きすぎて、ボタンに見えにくい。</div>
+    <div class="ph"><div class="bar">あなた<span><b>3</b> ポイント</span><span class="x">退出</span></div>
+    <div class="clock"><i></i><b>12</b><small>秒</small></div>
+    <div class="q">日本で一番高い山は何でしょう？</div>
+    <div class="st">出題中</div>
+    <div class="zone"><div class="now">PUSH!<small>どこを押してもOK</small></div></div></div></div>
+
+  <div class="cell"><div class="cap">A 丸い押しボタン（おすすめ）</div><div class="sub">クイズの早押し台のような丸いボタン。親指の位置にまん中。反応する範囲は下の半分のまま（点線）。</div>
+    <div class="ph"><div class="bar">あなた<span><b>3</b> ポイント</span><span class="x">退出</span></div>
+    <div class="clock"><i></i><b>12</b><small>秒</small></div>
+    <div class="q">日本で一番高い山は何でしょう？</div>
+    <div class="st">出題中</div>
+    <div class="zone hit"><div class="ring"><div class="round">PUSH</div></div><div class="hint">まわりを押してもOK</div></div></div></div>
+
+  <div class="cell"><div class="cap">B 横長のボタン</div><div class="sub">画面の横いっぱい、高さは控えめ。押しやすさと見た目のバランス型。</div>
+    <div class="ph"><div class="bar">あなた<span><b>3</b> ポイント</span><span class="x">退出</span></div>
+    <div class="clock"><i></i><b>12</b><small>秒</small></div>
+    <div class="q">日本で一番高い山は何でしょう？</div>
+    <div class="st">出題中</div>
+    <div class="zone hit" style="justify-content:flex-end;padding-bottom:20px"><div class="wide">PUSH!</div><div class="hint">まわりを押してもOK</div></div></div></div>
+
+  <div class="cell"><div class="cap">C 今の形を小さく</div><div class="sub">今の四角い形のまま、高さを半分ほどに。下の方に置く。</div>
+    <div class="ph"><div class="bar">あなた<span><b>3</b> ポイント</span><span class="x">退出</span></div>
+    <div class="clock"><i></i><b>12</b><small>秒</small></div>
+    <div class="q">日本で一番高い山は何でしょう？</div>
+    <div class="st">出題中</div>
+    <div class="zone hit" style="justify-content:flex-end;padding-bottom:16px"><div class="pad">PUSH!<small>どこを押してもOK</small></div></div></div></div>
+</div>
+</body></html>
