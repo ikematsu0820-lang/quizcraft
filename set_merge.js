@@ -215,7 +215,7 @@ App.SetMerge = {
         b.className = 'sm-pc-btn';
         b.textContent = '別のセットから問題を取り込む';
         b.onclick = () => App.SetMerge.open();
-        nb.after(b);
+        (document.getElementById('cp-bulk-btn') || nb).after(b);
     };
     addPc();
     if (document.getElementById('sm-pc-btn')) return;
