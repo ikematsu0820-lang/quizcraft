@@ -26,12 +26,19 @@ if (QC_IS_DEV) {
             Storage.prototype[m] = function (k, ...rest) { return orig.call(this, P + k, ...rest); };
         });
     } catch (e) { /* 保存が使えない環境 */ }
-    // 開発用と分かる印
+    // 開発用（テスト版）と、ひと目で分かる印: 画面のふちを紫で囲み、上のまん中に札。タブの名前の頭にも付ける
+    //   どれも押せない飾り（下のボタンなどの邪魔をしない）
+    document.title = '【テスト版】' + document.title;
     document.addEventListener('DOMContentLoaded', () => {
-        const b = document.createElement('div');
-        b.textContent = firebaseConfigDev ? '開発用' : '開発用（データベース未設定）';
-        b.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:2147483000;padding:3px 10px;border-radius:999px;background:#7c3aed;color:#fff;font:700 12px/1.6 sans-serif;pointer-events:none;opacity:0.9;';
-        document.body.appendChild(b);
+        const frame = document.createElement('div');
+        frame.id = 'qc-dev-frame';
+        frame.style.cssText = 'position:fixed;inset:0;z-index:2147483000;pointer-events:none;box-shadow:inset 0 0 0 3px #a855f7;';
+        const tab = document.createElement('div');
+        tab.id = 'qc-dev-tab';
+        tab.textContent = firebaseConfigDev ? 'テスト版（開発用のデータ）' : 'テスト版（データベース未設定）';
+        tab.style.cssText = 'position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:2147483001;pointer-events:none;padding:1px 12px 3px;border-radius:0 0 10px 10px;background:#a855f7;color:#fff;font:800 11px/1.5 sans-serif;letter-spacing:0.05em;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,0.4);';
+        document.body.appendChild(frame);
+        document.body.appendChild(tab);
     });
 }
 
