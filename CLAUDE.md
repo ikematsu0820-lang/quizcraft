@@ -8,7 +8,8 @@
    - `docs/TODO.md`（次にやること）
 3. 作業の約束（要点）:
    - 返事は日本語で平易に。
-   - `main` に直接コミットして push する。push すると本番に出る。
+   - `main` に直接コミットして push する。push すると本番に出る（…/quizcraft/）。
+   - 大きな変更・データベースの決まりは、先に `dev` ブランチに push して開発用（…/quizcraft/dev/、データベースは quizcraft-567e3）で試す。公開の仕組みは `.github/workflows/pages.yml`、データベースの切り替えは `firebase.js`。
    - 変えたファイルの `?v=N` を `index.html` で1つ上げる。
    - 直したら `dev/tests/` の形で画面を撮って確かめる。
    - 選べない物は出さない。

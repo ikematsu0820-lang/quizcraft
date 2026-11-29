@@ -1,0 +1,62 @@
+# サイトの公開（GitHub Pages）
+#   main ブランチ → 本番   https://ikematsu0820-lang.github.io/quizcraft/
+#   dev  ブランチ → 開発用 https://ikematsu0820-lang.github.io/quizcraft/dev/
+# どちらに push しても、両方をまとめて作り直して公開する。
+# 使うデータベースは、アドレスを見て firebase.js が切り替える（/dev/ なら quizcraft-567e3）。
+# リポジトリの Settings > Pages > Source を「GitHub Actions」にしておくこと。
+name: Deploy site (main + dev)
+
+on:
+  push:
+    branches: [main, dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: main を取得
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: src-main
+      - name: dev を取得（無ければ飛ばす）
+        id: dev
+        continue-on-error: true
+        uses: actions/checkout@v4
+        with:
+          ref: dev
+          path: src-dev
+      - name: 公開するファイルを並べる
+        run: |
+          set -e
+          EXCLUDES="--exclude=.git --exclude=.github --exclude=docs --exclude=dev --exclude=node_modules --exclude=CLAUDE.md --exclude=firebase.json --exclude=database.rules.json --exclude=.firebaserc --exclude=package.json --exclude=package-lock.json"
+          mkdir -p _site
+          rsync -a $EXCLUDES src-main/ _site/
+          if [ -f src-dev/index.html ]; then
+            mkdir -p _site/dev
+            rsync -a $EXCLUDES src-dev/ _site/dev/
+          fi
+          touch _site/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
