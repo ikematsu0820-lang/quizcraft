@@ -143,8 +143,9 @@ App.Trial = {
             mode = 'tp';
             hint = [tph.querySelector('.tp-title')?.textContent, tph.querySelector('.tp-hint')?.textContent].filter(Boolean).join(' — ');
             btns = [...tph.querySelectorAll('.tp-acts [data-act]')].map((b, i) => ({ t: b.textContent.trim(), cls: b.classList.contains('tp-ok') ? 'okj' : b.classList.contains('tp-ng') ? 'ngj' : b.classList.contains('tp-main') ? 'ok' : 'sub', el: b, k: 't' + i }));
-            const fin = tph.querySelector('.tp-sub [data-act="finish"]');
-            if (fin && !btns.some(x => /結果発表/.test(x.t))) btns.push({ t: '結果発表へ', cls: 'sub', el: fin, k: 'fin' });
+            // 途中で終えるボタンは、いつもの進行のボタンと同じ場所に来ないよう、ほかの操作がある時だけ後ろに置く
+            const fin = tph.querySelector('.tp-sub [data-act="finish-early"]');
+            if (fin && btns.length && !btns.some(x => /結果発表/.test(x.t))) btns.push({ t: '途中で終える', cls: 'sub', el: fin, k: 'fin' });
         } else if (dlg && /すべて終了/.test(dlg.textContent || '')) {
             // 1問で終わり — セットの終わりの案内の代わりに「もう一度」「問題に戻る」
             mode = 'end';
@@ -182,6 +183,18 @@ App.Trial = {
             };
             btns = [{ t: main.innerText.replace(/\s+/g, ' ').trim(), cls: 'ok', el: main, k: 'main', off: main.disabled && !hd.getElementById('turn-order-setup'), pre }];
         }
+        // 指名の遊び方: 本番は司会者が参加者の一覧で名前を押して指名する。お試しは司会者の画面が見えないので、
+        //   誰にも解答権が無い間は「◯◯を指名」をここに並べる（パネルクイズの指名も同じ）
+        try {
+            const W = this.ov.querySelector('.tr-f-host').contentWindow;
+            const S = W && W.App && W.App.Studio;
+            const conf = (W && W.App && W.App.Data && W.App.Data.currentConfig) || {};
+            if (S && conf.mode === 'nominate' && mode !== 'dlg' && mode !== 'judge' && !S._nominatedId && ([2, 3].includes(S.currentStepId) || S._pb)) {
+                const players = Object.entries((W.App.Data && W.App.Data.players) || {}).filter(([, p]) => p && p.isAlive !== false);
+                players.forEach(([id, p]) => btns.push({ t: `${p.name || '---'} を指名`, cls: 'sub', run: () => S.nominatePlayer(id), k: 'nom' + id }));
+                if (players.length) hint = (hint ? hint + ' — ' : '') + '答える人を指名してください';
+            }
+        } catch (e) { /* noop */ }
         const key = JSON.stringify([mode, hint, btns.map(b => [b.t, b.cls, b.off])]);
         this._btnEls = btns;
         if (key === this._barKey) return;
@@ -219,6 +232,24 @@ App.Trial = {
     onStatus: function (st) {
         if (!this.bots || !this.ov) return;
         const q = this.q, conf = this.conf;
+        // 数字予想: 仮の参加者の番なら、まだ選ばれていない項目を1つ選ぶ（近づけるルールで目標に近ければストップ）
+        if (st.step === 'numgame' && st.ng && !st.ng.finished && !st.ng.resolved) {
+            const ng = st.ng;
+            const b = this.BOTS.find(x => x.id === ng.turn);
+            const nk = `ng:${ng.turn}:${ng.seq}`;
+            if (b && !this._done[nk]) {
+                this._done[nk] = true;
+                this._botTimers.push(setTimeout(() => {
+                    const used = new Set(ng.used || []);
+                    const free = (ng.items || []).map((_, i) => i).filter(i => !used.has(i));
+                    const total = (ng.totals || {})[b.id] || 0;
+                    const stand = ng.rule !== 'burst' && total > 0 && total >= (Number(ng.target) || 0) * 0.75;
+                    const pick = stand || !free.length ? { stand: true, t: Date.now() } : { idx: free[Math.floor(Math.random() * free.length)], t: Date.now() };
+                    this.db.ref(`rooms/${this.id}/players/${b.id}/ngPick`).set(pick);
+                }, 1600));
+            }
+            return;
+        }
         const asking = ['reveal_q', 'answering'].includes(st.step);
         if (!asking) return;
         const mode = conf.mode || 'normal';
@@ -241,7 +272,8 @@ App.Trial = {
             if (mode === 'buzz') {
                 if (!st.isBuzzActive || st.currentAnswerer) return;
                 this._done[key] = true;
-                const wait = 2200 + Math.random() * 3500 + i * 600;
+                // 「あなた」が先に押して答える側を試せるよう、仮の参加者は少し待ってから押す
+                const wait = 5500 + Math.random() * 4000 + i * 900;
                 this._botTimers.push(setTimeout(() => this.botBuzz(b), wait));
             } else if (mode === 'normal') {
                 this._done[key] = true;

@@ -26,6 +26,28 @@ App.CreatorMobile = {
         multi_group: '多答クイズ', dobon: 'ダウト', num_group: '数字予想',
     },
 
+    // 作っている形式の名前と中身の量（左上・一覧の札）。形式の選び方の札（creator-q-type）だけでは
+    //   パネルクイズ・陣取り・ダウトが分からず「多答クイズ」「一問一答」と出ていたので、セットの中身から決める
+    formatLabel: function () {
+        const qs = window.App.Data.createdQuestions || [];
+        const conf = window.App.Data.currentConfig || {};
+        const C = window.App.Creator || {};
+        const sel = document.getElementById('creator-q-type');
+        const PB = window.App.PanelBoard, T = window.App.Territory;
+        if (PB && (PB.board || qs.some(q => PB.isBoard && PB.isBoard(q)))) {
+            const n = qs.reduce((a, q) => a + ((PB.isBoard && PB.isBoard(q) && q.panels) ? q.panels.length : 0), 0);
+            return { name: 'パネルクイズ', count: `パネル${n}枚` };
+        }
+        if (T && T.isOn && T.isOn(conf)) return { name: '陣取りパネル', count: `${qs.length}マス` };
+        let info = {};
+        try { info = (window.App.Config && window.App.Config.deriveTypeInfo) ? window.App.Config.deriveTypeInfo(qs) : {}; } catch (e) { info = {}; }
+        if ((sel && sel.value === 'dobon') || info.isDobon) return { name: 'ダウト', count: `${qs.length}問` };
+        const t = C.currentType || (qs[0] && qs[0].type) || (sel && sel.value) || '';
+        const name = /^free/.test(t) ? '一問一答' : /^assoc/.test(t) ? '連想クイズ' : /^choice/.test(t) ? '選択式' : t === 'sort' ? '並べ替え'
+            : /^(multi|ranking)/.test(t) ? '多答クイズ' : /numgame|num_group/.test(t) ? '数字予想' : (this.TYPE_LABELS[sel && sel.value] || '問題');
+        return { name, count: `${qs.length}問` };
+    },
+
     isMobile: function () {
         return !!(window.matchMedia && window.matchMedia(this.MEDIA).matches);
     },
@@ -263,8 +285,13 @@ App.CreatorMobile = {
         const C = this.C();
         const qs = window.App.Data.createdQuestions;
         const text = (document.getElementById('question-text')?.value || '').trim();
+        // パネルクイズの盤面は、問題文（盤面の題）が空でも、マスに書いてあれば追加してから保存する
+        //   （前は題が空だと盤面を足さずに保存し、盤面が丸ごと消えていた）
+        const PB = window.App.PanelBoard;
+        let boardDraft = false;
+        try { boardDraft = !!(PB && PB.board && PB.readBoard && PB.readBoard(false).length); } catch (e) { /* noop */ }
         if (C.editingIndex === null) {
-            if (text) {
+            if (text || boardDraft) {
                 const before = qs.length;
                 C.add();
                 if (qs.length === before) return; // 入力不足（お知らせ済み）
@@ -367,7 +394,7 @@ App.CreatorMobile = {
         const sel = document.getElementById('creator-q-type');
         const chip = document.getElementById('cm-type-chip');
         const boardSet = this.isBoardSet();
-        if (chip) chip.textContent = boardSet ? 'パネルクイズ' : (this.TYPE_LABELS[sel && sel.value] || '問題');
+        if (chip) chip.textContent = this.formatLabel().name;
         // パネルクイズは1セット1盤面 — 盤面ができたら「追加」「まとめて入力」は出さない
         const hasBoard = boardSet && qs.length > 0;
         document.getElementById('cm-add-btn')?.classList.toggle('hidden', hasBoard);
@@ -375,7 +402,7 @@ App.CreatorMobile = {
         const addBtn = document.getElementById('cm-add-btn');
         if (addBtn) addBtn.textContent = boardSet ? '＋ 盤面を作る' : '＋ 新しい問題';
         const count = document.getElementById('cm-count');
-        if (count) count.textContent = `${qs.length}問`;
+        if (count) count.textContent = this.formatLabel().count;
 
         this.renderSettingsSummary(document.getElementById('cm-settings'));
 

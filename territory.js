@@ -367,7 +367,7 @@ App.Territory = {
                 ${t.phase === 'open' && t.mode === 'buzz' ? act('rebuzz', '押し直し') : ''}
                 ${t.phase === 'pick' || t.phase === 'judge' ? act('skip', 'この回を飛ばす') : ''}
                 <button type="button" class="tp-mon">${t.show ? 'モニターの盤面をしまう' : 'モニターに盤面を出す'}</button>
-                ${act('finish', '結果発表へ')}
+                ${this.remaining().length ? act('finish-early', '途中で終えて結果発表へ') : ''}
             </div>`;
         ov.querySelector('.tp-close').onclick = () => this.closeHost();
         ov.querySelector('.tp-mon').onclick = () => { this.setShow(!t.show); this.renderHost(false); };
@@ -379,6 +379,10 @@ App.Territory = {
                 else if (k === 'repick') { t.phase = 'pick'; t.cur = -1; this.push(); this.renderHost(false); }
                 else if (k === 'next' || k === 'skip' || k === 'rebuzz') this.openRound();
                 else if (k === 'finish') this.finish();
+                else if (k === 'finish-early') {
+                    // 進行のボタンと間違えて押すと1マスも取らずに終わるので、確かめてから
+                    window.App.Dialog.confirm(`まだ${this.remaining().length}マス残っています。ここで終えて結果発表に進みますか？`, { title: '途中で終える', ok: '結果発表へ', cancel: '続ける', danger: true }).then(yes => { if (yes) this.finish(); });
+                }
                 else if (k.startsWith('nom:')) this.askPlayer(k.slice(4));
             };
         });
