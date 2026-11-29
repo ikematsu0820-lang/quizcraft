@@ -496,7 +496,7 @@ App.Studio = {
             select.innerHTML = '';
             const def = document.createElement('option');
             def.value = "";
-            def.textContent = "-- セット / プログラムを選択 --";
+            def.textContent = "-- セットを選ぶ --";
             select.appendChild(def);
 
             // 個別セット
@@ -521,7 +521,7 @@ App.Studio = {
             // プログラム
             if (progData) {
                 const progGroup = document.createElement('optgroup');
-                progGroup.label = "── プログラム ──";
+                progGroup.label = "── 番組（複数のセットをまとめたもの）──";
                 select.appendChild(progGroup);
 
                 const sortedProgs = Object.keys(progData).map(k => ({ ...progData[k], key: k }))
@@ -538,7 +538,7 @@ App.Studio = {
 
             if (!setsData && !progData) {
                 const opt = document.createElement('option');
-                opt.textContent = "(保存されたセット/プログラムがありません)";
+                opt.textContent = "(保存したセットがありません)";
                 select.appendChild(opt);
             }
 
@@ -560,7 +560,7 @@ App.Studio = {
             if (!val) return;
 
             if (this._forcedMode === 'solo') {
-                const ok = await window.App.Dialog.confirm('・1人ずつの挑戦になり、セットの「解答権」は使いません\n・ライフとクリア条件は、セットのルール「1人で挑戦するとき」の設定を使います\n・制限時間はセットの設定のままです', { title: 'ソロモードで始めます', ok: '始める' });
+                const ok = await window.App.Dialog.confirm('・1人ずつの挑戦になり、セットの「解答権」は使いません\n・ライフとクリア条件は、セットのルール「1人で挑戦するとき」の設定を使います\n・制限時間はセットの設定のままです', { title: 'ソロ挑戦で始めます', ok: '始める' });
                 if (!ok) return;
             }
 
@@ -685,7 +685,7 @@ App.Studio = {
             window.db.ref(`saved_programs/${showId}/${key}`).once('value').then(snap => {
                 setBusy(false);
                 const freshProg = snap.val();
-                if (!freshProg) { window.App.Dialog.alert('プログラムデータが見つかりません'); return; }
+                if (!freshProg) { window.App.Dialog.alert('番組のデータが見つかりません'); return; }
                 if (this.localProgramsCache) this.localProgramsCache[key] = freshProg;
                 App.Data.periodPlaylist = freshProg.playlist || [];
                 if (App.Data.periodPlaylist.length === 0) {
@@ -764,7 +764,7 @@ App.Studio = {
         console.log("Setup Period:", index);
         if (index === 0) this._eliminationDone = {}; // 番組を最初から — 足切りもやり直す
         if (!App.Data.periodPlaylist || App.Data.periodPlaylist.length === 0) {
-            window.App.Dialog.alert("再生するプレイリストがありません。一度プログラムをセット（読込）してください。");
+            window.App.Dialog.alert("出題するセットがありません。先にセットを読み込んでください。");
             return;
         }
 
@@ -1832,7 +1832,7 @@ App.Studio = {
                 }
             } else {
                 // Finish completely
-                App.Ui.showToast("全プログラム終了！ダッシュボードに戻ります");
+                App.Ui.showToast("すべてのセットが終わりました。メニューに戻ります");
                 App.Dashboard.enter();
             }
         }, 1200);
@@ -4138,7 +4138,7 @@ App.Studio = {
         if (!Array.isArray(list)) list = Object.values(list);
         App.Data.periodPlaylist = list;
         if (App.Data.periodPlaylist.length === 0) {
-            window.App.Dialog.alert("このプログラムにはセットが含まれていません。");
+            window.App.Dialog.alert("この番組にはセットがありません。");
             return;
         }
         this.startRoom(true);

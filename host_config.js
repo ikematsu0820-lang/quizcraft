@@ -418,7 +418,7 @@ App.Config = {
         const inner = `
             ${row('ライフ', `<span class="rp-num"><input type="number" id="conf-solo-life" value="${life}" min="0" step="1" inputmode="numeric"><span class="rp-num-unit">回までミス可</span><span class="rp-num-hint">0＝無制限</span></span>`)}
             ${row('クリア条件', `<span class="rp-num"><input type="number" id="conf-solo-clear" value="${clear}" min="0" step="1" inputmode="numeric"><span class="rp-num-unit">問正解でクリア</span><span class="rp-num-hint">0＝最後まで</span></span>`)}
-            <p class="rule-adv-note" style="margin:0;">出題の時に「ソロモード」を選んだ時だけ使います。</p>`;
+            <p class="rule-adv-note" style="margin:0;">出題の時に「ソロ挑戦」を選んだ時だけ使います。</p>`;
         box.innerHTML = this.advancedBlock('solo', inner, null, 'ソロ挑戦');
         this.wireAdvancedBlocks(box);
         const l = box.querySelector('#conf-solo-life');

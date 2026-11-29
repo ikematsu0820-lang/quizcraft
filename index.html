@@ -457,7 +457,7 @@
         <!-- Load Modal -->
         <div id="prog-load-modal" class="modal-overlay hidden">
             <div class="modal-content">
-                <h3 class="modal-title">プログラムの読み込み</h3>
+                <h3 class="modal-title">番組の読み込み</h3>
                 <select id="prog-load-select" class="btn-block config-select mb-20">
                     <option value="">読み込み中...</option>
                 </select>
@@ -532,29 +532,29 @@
             <div id="studio-loader-ui" class="hidden"
                 style="width:100%; max-width:500px; margin-bottom:20px; background:#222; border:1px solid #444; border-radius:12px; padding:20px; box-shadow:0 10px 30px rgba(0,0,0,0.5);">
                 <div style="color:#ffd700; font-size:1.2em; font-weight:bold; margin-bottom:15px; text-align:center;">
-                    プログラム（セット）の読込</div>
+                    出題するセット</div>
                 <select id="studio-program-select" class="btn-block config-select mb-15" style="padding:10px;"></select>
 
                 <div style="display:flex; gap:8px; margin-bottom:15px;">
                     <button type="button" id="studio-mode-normal-btn" style="
                         flex:1; padding:10px 4px; border-radius:10px; font-weight:bold; cursor:pointer;
                         border:2px solid #f59e0b; background:rgba(245, 158, 11,0.1); color:#f59e0b;
-                    ">規定モード</button>
+                    ">通常</button>
                     <button type="button" id="studio-mode-solo-btn" style="
                         flex:1; padding:10px 4px; border-radius:10px; font-weight:bold; cursor:pointer;
                         border:2px solid #333; background:#1a1a1a; color:#ccc;
-                    ">ソロモード</button>
+                    ">ソロ挑戦</button>
                 </div>
 
                 <!-- 出題の進め方（このセッションだけの設定） -->
                 <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:15px; padding:10px 12px; background:#1a1a1a; border:1px solid #333; border-radius:10px;">
                     <label style="display:flex; align-items:center; gap:8px; color:#ddd; font-size:0.9em; cursor:pointer;">
                         <input type="checkbox" id="studio-opt-show-bridge" checked style="transform:scale(1.2); accent-color:#f59e0b;">
-                        問題の前に「第○問」（ブリッジスライド）を表示する
+                        問題の前の「第○問」の画面
                     </label>
                     <label style="display:flex; align-items:center; gap:8px; color:#ddd; font-size:0.9em; cursor:pointer;">
                         <input type="checkbox" id="studio-opt-shuffle" style="transform:scale(1.2); accent-color:#f59e0b;">
-                        セット内の問題の順番をシャッフルする
+                        出題順のシャッフル
                     </label>
                 </div>
 
@@ -817,9 +817,9 @@
     <script src="bridge_view.js?v=1"></script>
     <script src="host_design.js?v=306"></script>
     <script src="host_creator.js?v=330"></script>
-    <script src="host_config.js?v=268"></script>
+    <script src="host_config.js?v=269"></script>
     <script src="host_prog_config.js?v=238"></script>
-    <script src="host_studio.js?v=284"></script>
+    <script src="host_studio.js?v=285"></script>
     <script src="player.js?v=272"></script>
     <script src="viewer.js?v=297"></script>
     <script src="creator_mobile.js?v=56"></script>
