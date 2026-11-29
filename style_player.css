@@ -1931,3 +1931,18 @@ body.pl-mon #question-text-disp { display: none !important; }
 #player-game-view:has(#player-wait-msg:not(.hidden)) #player-quiz-area:has(#player-input-container > .oral-help:only-child) { flex: 0 0 auto; }
 #player-game-view:has(#player-wait-msg:not(.hidden)) #player-input-container:has(> .oral-help:only-child) { display: none; }
 #player-game-view:has(#player-wait-msg:not(.hidden)) #player-quiz-area:has(#player-input-container > .oral-help:only-child) ~ #player-wait-msg { margin-top: 16px !important; }
+
+
+/* 解答者のスマホの時計 — モニターのデザインは使わず、スマホ用の形に決める（DESIGN.md「解答者のスマホ」）:
+   上の帯のすぐ下に、細い棒と残り秒数。形式によって場所を変えない。残りわずかで赤 */
+#answer-timer-disp.pl-clock-wrap { margin: 8px 0 12px !important; padding: 0 !important; background: none !important; border: none !important; box-shadow: none !important; min-height: 0 !important; }
+#pl-clock { display: flex; align-items: center; gap: 10px; padding: 6px 12px; border-radius: 999px; background: rgba(0, 0, 0, 0.28); }
+#pl-clock .pl-clock-bar { flex: 1; height: 8px; border-radius: 99px; background: rgba(255, 255, 255, 0.22); overflow: hidden; }
+#pl-clock .pl-clock-bar i { display: block; height: 100%; width: 100%; border-radius: inherit; background: #fde047; transition: width 0.15s linear; }
+#pl-clock .pl-clock-num { flex: 0 0 auto; min-width: 3.2em; text-align: right; color: #fff; font-variant-numeric: tabular-nums; line-height: 1; }
+#pl-clock .pl-clock-num b { font-size: 1.35rem; font-weight: 900; }
+#pl-clock .pl-clock-num small { margin-left: 2px; font-size: 0.75rem; font-weight: 700; opacity: 0.85; }
+#pl-clock.pl-clock-warn .pl-clock-bar i { background: #ef4444; }
+#pl-clock.pl-clock-warn .pl-clock-num b { color: #fecaca; }
+#pl-clock.pl-clock-over .pl-clock-num b { font-size: 1rem; color: #fecaca; }
+#pl-clock.pl-clock-stop .pl-clock-bar i { background: rgba(255, 255, 255, 0.6); }
