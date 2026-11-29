@@ -8,7 +8,7 @@
  *   revealSort   all | one                         並べ替えの並べ方
  *   revealPause  now | tame                        表示タイミング（ため演出）
  *   rvWinners / rvGain / rvCount / rvDist / rvRate / rvNote   併せて表示（'on' / 'off'）
- * 問題ごと（問題を書く画面の「この問題のデザイン」「解説・正解率」— mountQuestionBox）:
+ * 問題ごと（問題を書く画面の「解説」— mountQuestionBox。「この問題のデザイン」は前に設定した問題だけ出す。世間の正解率はやめた）:
  *   q.themeId・q.revealStyle・q.publicRate・q.commentary（q.imgReveal はモニター側だけ。画像クイズで使う予定）
  * 以前の版の design.revealStyle / revealWinners も読む。詳しくは docs/FORMATS.md「正解表示」。
  * =======================================================*/
@@ -117,8 +117,6 @@ App.Reveal = {
         }
         const stats = [];
         if (this.on('rvCount', conf, d, q) && t.total) stats.push(`<span class="rv-stat">正解 <b class="rv-count">${t.right}</b>人 / ${t.total}人</span>`);
-        const rate = q.publicRate;
-        if (this.on('rvRate', conf, d, q) && rate !== undefined && rate !== null && rate !== '') stats.push(`<span class="rv-stat">世間の正解率 <b>${this.esc(rate)}</b>%</span>`);
         if (stats.length) parts.push(`<div class="rv-stats">${stats.join('')}</div>`);
         const note = st.commentary || q.commentary || '';
         if (this.on('rvNote', conf, d, q) && note) parts.push(`<div class="rv-note">${this.esc(note)}</div>`);
@@ -367,7 +365,6 @@ App.Reveal = {
             b += this.flagRow('rvGain', '正解者名に獲得点', conf, '例: 山田 +10');
             b += this.flagRow('rvCount', '正解者数', conf);
             if (kind === 'choice') b += this.flagRow('rvDist', '選択人数', conf, '選択肢ごと');
-            b += this.flagRow('rvRate', '世間の正解率', conf, '問題に入力した時');
             b += this.flagRow('rvNote', '解説', conf, '問題に入力した時');
         }
         box.innerHTML = (judge ? sec('判定演出', '〇✕を判定した瞬間', a) : '') + sec('正解表示', 'モニターに正解を出す時', b);
@@ -455,17 +452,16 @@ App.Reveal = {
                 ${kind === 'text' ? `<label><span>正解の表示方法</span><select data-rvq="revealStyle">${opts([{ v: '', t: `セットと同じ（${setStyle}）` }, ...this.STYLES.map(o => ({ v: o.v, t: o.t })), { v: 'count', t: '数字のカウント（答えが数字の時）' }], s.revealStyle)}</select></label>` : ''}
             </div>`;
         look.addEventListener('toggle', () => { this._lookOpen = look.open; });
-        boxes.push([look, lookSum]);
-        // 解説・正解率 — 正解表示の時に添える（答えが文字・選択式・並べ替え）
+        if (lookSet()) boxes.push([look, lookSum]); // 前に設定した問題だけ（セットと同じに戻せるように）
+        // 解説 — 正解表示の時に添える（答えが文字・選択式・並べ替え）
         if (['text', 'choice', 'sort'].includes(kind)) {
-            const noteSum = () => [s.commentary ? '解説あり' : '', (s.publicRate ?? '') !== '' ? `正解率${s.publicRate}%` : ''].filter(Boolean).join('・') || 'なし';
+            const noteSum = () => (s.commentary ? 'あり' : 'なし');
             const note = document.createElement('details');
             note.className = 'rv-qbox rv-notebox';
-            note.open = !!(s.commentary || (s.publicRate ?? '') !== '') || !!this._noteOpen;
-            note.innerHTML = `<summary><span>解説・正解率</span><small>${this.esc(noteSum())}</small></summary>
+            note.open = !!s.commentary || !!this._noteOpen;
+            note.innerHTML = `<summary><span>解説</span><small>${this.esc(noteSum())}</small></summary>
                 <div class="rv-qgrid">
                     <label><span>解説</span><textarea rows="2" data-rvq="commentary" placeholder="正解のあとに添えるひとこと">${this.esc(s.commentary || '')}</textarea></label>
-                    <label><span>世間の正解率</span><span class="rv-qnum"><input type="number" min="0" max="100" step="1" inputmode="numeric" data-rvq="publicRate" value="${s.publicRate ?? ''}" placeholder="なし"> %</span></label>
                 </div>`;
             note.addEventListener('toggle', () => { this._noteOpen = note.open; });
             boxes.push([note, noteSum]);

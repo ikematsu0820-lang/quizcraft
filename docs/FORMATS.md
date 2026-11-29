@@ -102,8 +102,8 @@
 | 表示方法 | `revealStyle` | `band` 帯／`full` 全画面／`inline` 問題文の下／`letters` 1文字ずつ（問題ごとに `count` 数字のカウント） | 答えが文字の形式 |
 | 並べ方 | `revealSort` | `all` 一括表示／`one` 1つずつ表示 | 並べ替え |
 | 表示タイミング | `revealPause` | `now` 即表示／`tame` ため演出（「正解は…」を約1.8秒） | 文字・選択式・並べ替え |
-| 併せて表示 | `rvWinners`（既定オン）, `rvGain`, `rvCount`, `rvDist`（選択式）, `rvRate`（既定オン）, `rvNote`（既定オン） | `on` / `off` | 文字・選択式・並べ替え |
-| 問題ごと | `q.themeId`, `q.revealStyle`, `q.publicRate`（世間の正解率％）, `q.commentary`（解説） | | |
+| 併せて表示 | `rvWinners`（既定オン）, `rvGain`, `rvCount`, `rvDist`（選択式）, `rvNote`（既定オン）。世間の正解率（`rvRate` / `q.publicRate`）はやめた | `on` / `off` | 文字・選択式・並べ替え |
+| 問題ごと | `q.commentary`（解説）。`q.themeId`, `q.revealStyle` はモニターが読むが、作る画面では前に設定した問題だけ出す（セットと同じに戻すため） | | |
 
 **しくみ**
 - 正解者名と獲得点は、司会者が `status.revealWinners`（名前の配列）と `status.revealGains`（`[{ n, g }]`）を送る。

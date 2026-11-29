@@ -89,7 +89,6 @@ App.CreatorMobile = {
         editBar.className = 'cm-bottom-bar';
         editBar.innerHTML = `
             <button type="button" id="cm-preview-btn" class="cm-bar-btn">${window.App.Icons.svg('monitor')}<span>プレビュー</span></button>
-            <button type="button" id="cm-edit-settings-btn" class="cm-bar-btn">${window.App.Icons.svg('sliders')}<span>セットの設定</span></button>
             <button type="button" id="cm-done-btn" class="cm-bar-btn cm-done">追加して完了</button>
             <button type="button" id="cm-next-btn" class="cm-bar-btn cm-primary">次の問題へ</button>
         `;
@@ -141,7 +140,7 @@ App.CreatorMobile = {
         document.getElementById('cm-next-btn').onclick = () => this.next();
         document.getElementById('cm-done-btn').onclick = () => this.finish();
         document.getElementById('cm-preview-btn').onclick = () => this.openPreview();
-        document.getElementById('cm-edit-settings-btn').onclick = () => this.openSheet('menu');
+        // セットの設定の入口は、入力画面の上の札（ルール・デザイン）にまとめた（play_style.js updateChip）
         document.getElementById('cm-preview-list-btn').onclick = () => this.openPreview();
         document.getElementById('cm-preview-close').onclick = () => this.closePreview();
         // お試し — この1問をその場で遊ぶ（trial.js）
@@ -594,6 +593,8 @@ App.CreatorMobile = {
         document.getElementById('cm-sheet')?.classList.add('hidden');
         document.body.classList.remove('cm-noscroll');
         if (kind === 'bulk' || kind === 'rules' || kind === 'design') this.renderList();
+        // 上の札（ルール・デザイン）も合わせる
+        try { window.App.PlayStyle && window.App.PlayStyle.updateChip(); } catch (e) { /* 次の描き直しで */ }
         // まとめて入力で問題が増えたら、入った問題が見える一覧へ
         if (kind === 'bulk' && this.screen === 'edit' && (window.App.Data.createdQuestions || []).length > (this._bulkBefore || 0)) this.showList();
     },

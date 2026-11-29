@@ -6065,3 +6065,7 @@ body:has(.qd-ov, .im-ov) :is(#unified-toggle-container, #test-view-dock) { displ
 .bulk-mode { display: flex; gap: 4px; padding: 3px; margin: 0 0 10px; border-radius: 10px; background: #09090b; }
 .bulk-mode-btn { flex: 1; min-height: 38px; border: none; border-radius: 8px; background: transparent; color: #8b8b95; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
 .bulk-mode-btn.on { background: #26262c; color: #f59e0b; }
+/* 上の札: ルールとデザインを並べる（長い時は文字を省く） */
+#creator-playstyle-chip { min-width: 0; overflow: hidden; }
+#creator-playstyle-chip .ps-chip-k + .ps-chip-v { flex: 0 1 auto; }
+#creator-playstyle-chip .ps-chip-v + .ps-chip-k { margin-left: 4px; }

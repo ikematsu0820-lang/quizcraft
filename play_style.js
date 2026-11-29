@@ -202,10 +202,21 @@ App.PlayStyle = {
         if (!chip) return;
         const t = this.shortLabel();
         chip.classList.toggle('hidden', !t);
-        chip.innerHTML = `<span class="ps-chip-k">ルール</span><span class="ps-chip-v">${t}</span><span class="ps-chip-go">変更</span>`;
+        const M = window.App.CreatorMobile;
+        const mobile = !!(M && M.isMobile && M.isMobile() && M.openSheet);
+        // スマホ: セットの設定（ルール・デザイン）の入口をこの札1つにまとめる
+        let look = '';
+        if (mobile) {
+            const d = window.App.Data.currentDesign || {};
+            const Th = window.App.Themes;
+            const th = Th && Th.get && Th.get(d.themeId);
+            look = th ? th.name : (d.themeId ? 'カスタム' : 'スタジオ');
+        }
+        chip.innerHTML = `<span class="ps-chip-k">ルール</span><span class="ps-chip-v">${t}</span>`
+            + (look ? `<span class="ps-chip-k">デザイン</span><span class="ps-chip-v">${look}</span>` : '')
+            + `<span class="ps-chip-go">変更</span>`;
         chip.onclick = () => {
-            const M = window.App.CreatorMobile;
-            if (M && M.isMobile && M.isMobile() && M.openSheet) { M.openSheet('rules', 'format'); return; }
+            if (mobile) { M.openSheet('menu'); return; }
             document.getElementById('creator-rule-settings-btn')?.click();
         };
     },
