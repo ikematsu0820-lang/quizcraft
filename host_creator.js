@@ -2572,7 +2572,7 @@ window.App.Creator = {
             parseLine: (cols) => {
                 const [ans, ...hints] = cols;
                 if (!ans || hints.length < 1 || !hints[0]) return null;
-                return { q: ans, correct: [ans], c: hints };
+                return { q: 'ヒントから連想されるものは？', correct: [ans], c: hints };
             },
         },
     },
@@ -2763,7 +2763,7 @@ ${spec.memo}" style="
                 const starred = lines.filter(l => STAR.test(l)).map(l => l.replace(STAR, ''));
                 const answer = starred.length ? starred : [lines[0].replace(STAR, '')];
                 const hints = lines.filter(l => !STAR.test(l)).filter((l, i) => starred.length || i > 0);
-                if (hints.length) parsed = { q: answer[0], correct: answer, c: hints };
+                if (hints.length) parsed = { q: 'ヒントから連想されるものは？', correct: answer, c: hints };
             } else {
                 const q = lines[0].replace(STAR, '');
                 const rest = lines.slice(1);

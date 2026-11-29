@@ -11,6 +11,26 @@ App.Studio = {
             this.enterHostMode(this.isQuick);
         }
     },
+    // 新しく出題を始める時（同じ部屋で次のセット・もう一度「問題を出す」）に、前の出題の状態を消す
+    //   前は陣取りの盤面の進行や、前の問題（第2問・解答受付中・問題文）が残っていた
+    resetForNewRoom: function () {
+        try {
+            const T = App.Territory;
+            if (T) { if (T.closeHost) T.closeHost(); T.tp = null; T.started = false; T.answers = null; }
+        } catch (e) { /* noop */ }
+        this._pb = null;
+        if (this._ng) { this._ng = null; try { this.renderNumGameConsole(); } catch (e) { /* noop */ } }
+        this.currentStepId = 0;
+        this.buzzWinner = null;
+        this.turnOrder = [];
+        this.turnIndex = 0;
+        this.isTurnOrderConfirmed = false;
+        this._nominatedId = null;
+        ['studio-q-number-large', 'hc-next', 'studio-q-text', 'console-card-question', 'console-card-correct', 'studio-correct-text', 'studio-commentary-text', 'studio-step-display'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.textContent = '';
+        });
+    },
     timer: null,
     buzzWinner: null,
     isQuick: false,
@@ -94,6 +114,7 @@ App.Studio = {
         }
 
         this.isQuick = isQuick;
+        this.resetForNewRoom();
         App.Data.studioQuestions = [];
         App.State.currentQIndex = 0;
         App.State.currentPeriodIndex = 0;
@@ -620,6 +641,10 @@ App.Studio = {
         const msgs = [];
         (sets || []).forEach(set => {
             if (!set) return;
+            // 問題が1つも無いセットは始められない（始めても「第1問 開始」から進まなかった）
+            const n = Array.isArray(set.questions) ? set.questions.length : Object.keys(set.questions || {}).length;
+            if (!n) { msgs.push(`【${set.title || 'セット'}】
+問題がまだありません`); return; }
             const bad = App.QuizCheck.incompleteIn(set.questions || []);
             if (bad.length) msgs.push(`【${set.title || 'セット'}】\n${App.QuizCheck.describe(bad)}`);
         });
@@ -712,7 +737,9 @@ App.Studio = {
 
     syncRoomQuestions: function (roomId) {
         const packed = App.SetImages.pack(App.Data.studioQuestions);
-        packed.questions = packed.questions.map(q => this.readAloudOn(q) ? { ...q, q: '' } : q);
+        packed.questions = packed.questions.map(q => this.readAloudOn(q) ? { ...q, q: '' } : q)
+            .map(q => (q && /^assoc/.test(q.type || '') && Array.isArray(q.correct) && q.correct.map(String).includes(String(q.q || '').trim()))
+                ? { ...q, q: 'ヒントから連想されるものは？' } : q);
         window.db.ref(`rooms/${roomId}/images`).set(packed.images.length ? packed.images : null);
         // セットが変わると images の中身も入れ替わる — プレイヤー側の効果音
         // キャッシュ（player.js resolvePlayerSounds）を区別するための版番号
@@ -1845,7 +1872,10 @@ App.Studio = {
 
             if (reuse) {
                 // Reuse Room: Store ID and go to selection
+                //   currentRoomId を空にして、次に「問題を出す」を開いた時に必ず出題の準備からやり直す
+                //   （残っていると前の出題の画面のまま開き、陣取りの続きなどが始まっていた）
                 App.State.reuseRoomId = currentCode;
+                App.State.currentRoomId = null;
                 App.Ui.showToast(`部屋 [${currentCode}] を維持します。次のクイズを選択してください。`);
 
                 // Navigate to Saved Items (Quiz Selection)
@@ -1858,6 +1888,8 @@ App.Studio = {
                 }
             } else {
                 // Finish completely
+                if (App.State.currentRoomId) window.db.ref(`rooms/${App.State.currentRoomId}/status`).update({ step: 'host_ended' });
+                App.State.currentRoomId = null; // 次に「問題を出す」を押したら、新しい部屋で最初から
                 App.Ui.showToast("すべてのセットが終わりました。メニューに戻ります");
                 App.Dashboard.enter();
             }
