@@ -116,7 +116,7 @@ window.App.Auth = {
         if (c === 'auth/popup-closed-by-user' || c === 'auth/cancelled-popup-request') return '';
         if (c === 'auth/unauthorized-domain') return 'このアドレスからはログインできません（Firebase の承認済みドメインを確認してください）';
         if (c === 'auth/network-request-failed') return '通信できませんでした。電波の良い所でもう一度お試しください';
-        if (this.devShared() && /user-not-found|wrong-password|invalid-credential|invalid-login|operation-not-allowed/.test(c)) return 'テスト版の共有アカウントが、まだ Firebase に用意されていません（' + c + '）';
+        if (this.devShared() && /user-not-found|wrong-password|invalid-credential|invalid-login|operation-not-allowed|internal-error/.test(c)) return 'テスト版の共有アカウントに入れませんでした。Firebase のアカウントがない、またはパスワードが違う可能性があります（' + c + '）';
         return 'ログインできませんでした' + (c ? `（${c}）` : '');
     },
 
