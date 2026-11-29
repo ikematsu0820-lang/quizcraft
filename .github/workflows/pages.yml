@@ -6,9 +6,11 @@
 # リポジトリの Settings > Pages > Source を「GitHub Actions」にしておくこと。
 name: Deploy site (main + dev)
 
+# dev への push は dev-trigger.yml がこの公開を main の上で起こす
+# （公開先 github-pages は main からしか出せない決まりのため）
 on:
   push:
-    branches: [main, dev]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
