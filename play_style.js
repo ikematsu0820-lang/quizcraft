@@ -188,11 +188,13 @@ App.PlayStyle = {
         if (ctx.isBlackjack) return '数字予想（順番に回す）';
         const who = ctx.mode === 'solo' ? '1人で' : ((RE.WHO[ctx.mode] || {}).label || '');
         const by = (RE.HOW[ctx.answerBy] || {}).label || '';
-        let s = `${who}・${by}`;
+        // ボタンで答える形式（選択式・並べ替え）は「ボタン」と書かず、遊び方を選ぶ画面と同じ「同じ点／早い順に高得点」
+        const isButton = ctx.answerBy === 'button' || by === 'ボタン';
+        let s = isButton ? `${who}・${conf.scoreType === 'ranked' ? '早い順に高得点' : '同じ点'}` : `${who}・${by}`;
         if (conf.gameType === 'territory') s += '・陣取り';
         if (ctx.writtenBuzz && ctx.wbContinue) s = '早押し・手書き・抜けて続ける';
         if (ctx.isPanel) s = `パネル・${who}`;
-        if (conf.scoreType === 'ranked' && RE.can('scoreRanked', ctx).ok) s += '・早い順に高得点';
+        if (!isButton && conf.scoreType === 'ranked' && RE.can('scoreRanked', ctx).ok) s += '・早い順に高得点';
         if (conf.gameType === 'timerace' && RE.can('timeRace', ctx).ok) s += '・タイムレース';
         return s;
     },
