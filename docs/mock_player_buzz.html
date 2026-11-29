@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><title>見本</title>
+<style>
+body{margin:0;background:#111;font-family:"Hiragino Sans","Noto Sans JP",sans-serif;color:#fff;padding:24px;}
+h1{font-size:18px;margin:0 0 4px}
+p.lead{margin:0 0 18px;color:#aaa;font-size:13px}
+.row{display:flex;gap:22px;flex-wrap:wrap}
+.cell{width:260px}
+.cap{font-size:13px;font-weight:800;margin:0 0 8px;color:#ddd}
+.cap small{display:block;font-weight:500;color:#999;margin-top:2px}
+.ph{width:260px;height:540px;border-radius:30px;border:6px solid #2a2a2e;overflow:hidden;position:relative;background:linear-gradient(160deg,#4f46e5,#7c3aed 55%,#db2777);display:flex;flex-direction:column;padding:12px;box-sizing:border-box;gap:8px}
+.bar{background:#f8f7fc;border-radius:999px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;color:#4338ca;font-weight:800;font-size:12px}
+.bar b{color:#f59e0b;font-size:14px}.bar span.x{color:#64748b;background:#e5e7eb;border-radius:99px;padding:2px 8px;font-size:10px}
+.clock{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.28);border-radius:99px;padding:5px 10px}
+.clock i{flex:1;height:6px;border-radius:99px;background:rgba(255,255,255,.22);position:relative;overflow:hidden}
+.clock i::after{content:"";position:absolute;inset:0;width:var(--w,70%);background:#fde047;border-radius:99px}
+.clock b{font-size:15px}.clock small{font-size:9px}
+.q{background:#fff;color:#1e293b;border-radius:12px;padding:10px 12px;font-weight:800;font-size:13px;border-left:5px solid #fbbf24}
+.st{border-radius:10px;padding:8px 10px;text-align:center;font-weight:900;font-size:15px}
+.st.me{background:#facc15;color:#1a1205;box-shadow:0 0 0 3px rgba(250,204,21,.35)}
+.st.wait{background:rgba(255,255,255,.18)}
+.st.other{background:rgba(0,0,0,.35)}
+.st.ok{background:#16a34a}
+.st.again{background:#f97316}
+.op{flex:1;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px}
+.op.answer{background:#fff7d6;color:#1a1205;border:4px solid #facc15}
+.op.answer big{font-size:24px;font-weight:900}
+.op.answer .sec{font-size:44px;font-weight:900;color:#dc2626;line-height:1}
+.op.pressed{background:linear-gradient(#a33,#822);border-bottom:6px solid #5a1414;color:#fecaca;transform:translateY(6px)}
+.op.pressed big{font-size:22px;font-weight:900;color:#fff}
+.op.off{background:rgba(255,255,255,.12);color:rgba(255,255,255,.75);border:2px dashed rgba(255,255,255,.3)}
+.op.off big{font-size:18px;font-weight:900}
+.op.push{background:linear-gradient(#f26b5f,#d84a3a);border-bottom:8px solid #8f1d17;color:#fff}
+.op.push big{font-size:34px;font-weight:900;letter-spacing:.08em}
+.op.result{background:#fff;color:#15803d}
+.op.result big{font-size:26px;font-weight:900}
+.op small{font-size:11px;line-height:1.5}
+.mon{aspect-ratio:16/9;border-radius:8px;background:#0b0b14;border:1px solid #333;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;padding:6px;box-sizing:border-box}
+.mon .mq{background:#111827;border:2px solid #38bdf8;border-radius:6px;color:#fff;font-size:10px;font-weight:800;padding:6px 8px;width:90%;text-align:center}
+.mon .mn{font-size:8px;color:#fde047}
+.flash{box-shadow:inset 0 0 0 4px #facc15}
+</style></head><body>
+<h1>解答者のスマホ：早押しで押したあと（見本）</h1>
+<p class="lead">上から ① 上の帯と時計 ② 問題 ③ 今の状態 ④ 操作。場所は形式が変わっても同じ。</p>
+<div class="row">
+  <div class="cell"><div class="cap">いちばんに押した人<small>解答権。強い振動と音、ふちが光る</small></div>
+    <div class="ph flash"><div class="bar">あなた<span><b>3</b> ポイント</span><span class="x">退出</span></div>
+    <div class="clock" style="--w:60%"><i></i><b>12</b><small>秒</small></div>
+    <div class="q">日本で一番高い山は何でしょう？</div>
+    <div class="st me">あなたの解答権！</div>
+    <div class="op answer"><big>口で答えてください</big><div class="sec">8</div><small>答えるまで あと8秒</small></div></div></div>
+
+  <div class="cell"><div class="cap">2番目に押した人<small>押し面は沈んだまま</small></div>
+    <div class="ph"><div class="bar">さくら<span><b>2</b> ポイント</span><span class="x">退出</span></div>
+    <div class="clock" style="--w:60%"><i></i><b>12</b><small>秒</small></div>
+    <div class="q">日本で一番高い山は何でしょう？</div>
+    <div class="st wait">2番目に押しました</div>
+    <div class="op pressed"><big>2番目</big><small>たろうさんが外れたら<br>あなたの番です</small></div></div></div>
+
+  <div class="cell"><div class="cap">押していない人<small>押し面は止まる（触っても反応しない）</small></div>
+    <div class="ph"><div class="bar">けんじ<span><b>1</b> ポイント</span><span class="x">退出</span></div>
+    <div class="clock" style="--w:60%"><i></i><b>12</b><small>秒</small></div>
+    <div class="q">日本で一番高い山は何でしょう？</div>
+    <div class="st other">たろうさんが解答中</div>
+    <div class="op off"><big>解答中…</big><small>外れたら、もう一度押せます</small></div></div></div>
+
+  <div class="cell"><div class="cap">誤答のあと（ほかの人が押せる）<small>押し面が元に戻る</small></div>
+    <div class="ph"><div class="bar">けんじ<span><b>1</b> ポイント</span><span class="x">退出</span></div>
+    <div class="clock" style="--w:45%"><i></i><b>9</b><small>秒</small></div>
+    <div class="q">日本で一番高い山は何でしょう？</div>
+    <div class="st again">たろうさんが誤答。もう一度押せます</div>
+    <div class="op push"><big>PUSH!</big><small>どこを押してもOK</small></div></div></div>
+
+  <div class="cell"><div class="cap">正解のあと（答えた人）<small>④が結果のカードに</small></div>
+    <div class="ph"><div class="bar">あなた<span><b>4</b> ポイント</span><span class="x">退出</span></div>
+    <div class="q">日本で一番高い山は何でしょう？</div>
+    <div class="st ok">正解！</div>
+    <div class="op result"><big>正解です！</big><div style="font-size:30px;font-weight:900">+1点</div><small style="color:#475569">次の問題を待っています</small></div></div></div>
+</div>
+
+<h1 style="margin-top:30px">スマホだけ（モニターなし）の時</h1>
+<p class="lead">②の問題のカードが、モニターと同じ画面に変わる。③④は会場の時と同じ。待合室で司会者が「会場（モニターあり）／スマホだけ」を選ぶ。</p>
+<div class="row">
+  <div class="cell"><div class="cap">スマホだけ：出題中</div>
+    <div class="ph"><div class="bar">あなた<span><b>3</b> ポイント</span><span class="x">退出</span></div>
+    <div class="clock" style="--w:80%"><i></i><b>16</b><small>秒</small></div>
+    <div class="mon"><div class="mn">第3問</div><div class="mq">日本で一番高い山は何でしょう？</div></div>
+    <div class="st wait">出題中</div>
+    <div class="op push"><big>PUSH!</big><small>どこを押してもOK</small></div></div></div>
+  <div class="cell"><div class="cap">スマホだけ：正解表示</div>
+    <div class="ph"><div class="bar">あなた<span><b>3</b> ポイント</span><span class="x">退出</span></div>
+    <div class="mon"><div class="mn">正解</div><div class="mq" style="border-color:#22c55e;font-size:14px">富士山</div><div class="mn" style="color:#ccc">正解者 たろう</div></div>
+    <div class="st other">たろうさんが正解</div>
+    <div class="op off"><big>次の問題を待っています</big></div></div></div>
+</div>
+</body></html>

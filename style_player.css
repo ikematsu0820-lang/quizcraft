@@ -1946,3 +1946,46 @@ body.pl-mon #question-text-disp { display: none !important; }
 #pl-clock.pl-clock-warn .pl-clock-num b { color: #fecaca; }
 #pl-clock.pl-clock-over .pl-clock-num b { font-size: 1rem; color: #fecaca; }
 #pl-clock.pl-clock-stop .pl-clock-bar i { background: rgba(255, 255, 255, 0.6); }
+
+/* =========================================================
+ * 早押しの PUSH: 見た目は「横長のボタン」（持ち主と決めた案B）
+ *   押したことになる範囲は、今まで通り画面の下の大きな範囲（反応の速さは変えない）。
+ *   その中の下のほうに、横いっぱい・高さ控えめのボタンを描く（::before）。
+ * ======================================================= */
+.buzz-btn.buzz-round {
+    --pushH: clamp(108px, 16vh, 150px);
+    background: rgba(255, 255, 255, 0.05) !important;
+    border: none !important;
+    border-radius: 24px !important;
+    box-shadow: none !important;
+    isolation: isolate;
+    display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: flex-end !important;
+    padding: 0 0 calc(var(--pushH) / 2 - 0.5em + 4px) !important; text-indent: 0.12em;
+    line-height: 1;
+    color: #fff;
+    text-shadow: 0 2px 0 rgba(120, 20, 10, 0.45);
+}
+.buzz-btn.buzz-round::before {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--pushH); z-index: -1;
+    border-radius: 24px;
+    border-bottom: 12px solid #8e1f17;
+    background: radial-gradient(120% 120% at 50% 0%, #ff7a6b 0%, #e2483a 50%, #b8281c 100%);
+    box-shadow: 0 14px 30px rgba(120, 20, 10, 0.45), inset 0 3px 0 rgba(255, 255, 255, 0.35);
+    box-sizing: border-box;
+    transition: transform 0.06s ease-out, border-bottom-width 0.06s ease-out;
+}
+.buzz-btn.buzz-round::after {
+    content: "このあたりを押してもOK" !important; top: 12px !important; bottom: auto !important;
+    color: rgba(255, 255, 255, 0.55) !important; text-shadow: none;
+}
+/* 押した手応え: ボタンだけが沈む（範囲は動かさない） */
+.buzz-btn.buzz-round:active, .buzz-btn.buzz-round:disabled, .buzz-btn.buzz-round.buzz-pressed { transform: none !important; animation: none !important; padding-bottom: calc(var(--pushH) / 2 - 0.5em - 4px) !important; }
+.buzz-btn.buzz-round:active::before, .buzz-btn.buzz-round:disabled::before, .buzz-btn.buzz-round.buzz-pressed::before { transform: translateY(8px); border-bottom-width: 4px; }
+.buzz-btn.buzz-round.buzz-pressed::before { animation: buzzBarSink 0.32s ease-out; }
+@keyframes buzzBarSink { 0% { transform: translateY(11px) scaleX(0.985); } 100% { transform: translateY(8px); } }
+.buzz-btn.buzz-round:disabled { color: rgba(255, 255, 255, 0.7); }
+.buzz-btn.buzz-round:disabled::before { filter: saturate(0.55) brightness(0.85); }
+/* 横持ち: 右半分の範囲の下に、ボタンを少し高めに */
+@media (orientation: landscape) {
+    .buzz-btn.buzz-round { --pushH: clamp(96px, 36vh, 160px); }
+}
