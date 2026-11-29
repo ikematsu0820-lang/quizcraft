@@ -45,7 +45,7 @@ App.Config = {
     // sane value even if the user never opens a given rules button.
     DEFAULT_CONFIG: {
         mode: 'normal', gameType: 'score', answerAttempts: 'single',
-        buzzWrongAction: 'next', buzzPenalty: 'none', buzzPenaltyTime: 3, buzzRestCount: 1, buzzTime: 0,
+        buzzWrongAction: 'next', buzzPenalty: 'otetski', buzzPenaltyTime: 3, buzzRestCount: 1, buzzTime: 0,
         normalLimit: 'unlimited', manualFlip: false, passCount: 10,
         slotMin: 1, slotMax: 10, survivalLives: 1, turnOrder: 'fixed', turnRotateMode: 'per_q',
         soloStyle: 'manual', soloTimeType: 'per_q', soloTimeVal: 0, soloRecovery: 0,
@@ -145,8 +145,8 @@ App.Config = {
     // 早押しの誤答者へのペナルティ — 「問題に対する処理」で選べるものが変わる
     BUZZ_PENALTIES: {
         next: [
-            { v: 'none', t: 'ペナルティなし' },
             { v: 'otetski', t: 'この問題はもう押せない' },
+            { v: 'none', t: 'もう一度押せる' },
             { v: 'time_ban', t: '◯秒間押せない' },
             { v: 'rest', t: '◯問休み' },
         ],
@@ -192,7 +192,7 @@ App.Config = {
             const allowed = this.BUZZ_PENALTIES[buzzAction] || this.BUZZ_PENALTIES.next;
             // 以前の「全員もう一度押し直し」は「ペナルティなし＋他の人の押し順: 全員押し直し」に分けた
             if (conf.buzzPenalty === 'reset_all') { conf.buzzPenalty = 'none'; conf.buzzRequeue = 'reset'; }
-            let buzzPenalty = conf.buzzPenalty || 'none';
+            let buzzPenalty = conf.buzzPenalty || 'otetski';
             if (!allowed.some(o => o.v === buzzPenalty)) { buzzPenalty = 'none'; conf.buzzPenalty = 'none'; }
             const deductNum = Number(conf.buzzDeduct) || 0;
             const deductOn = deductNum > 0;

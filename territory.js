@@ -71,7 +71,7 @@ App.Territory = {
         const last = tp.last || {};
         const flips = new Set(last.flips || []);
         const name = (pid) => this.esc(((players || {})[pid] || {}).name || '');
-        let html = `<div class="tp-grid" style="grid-template-columns:repeat(${cols}, 1fr); grid-template-rows:repeat(${rows}, 1fr); --ar:${cols} / ${rows};">`;
+        let html = `<div class="tp-grid" style="grid-template-columns:repeat(${cols}, 1fr); grid-template-rows:repeat(${rows}, 1fr); --ar:${cols} / ${rows}; --arw:${cols / rows};">`;
         for (let i = 0; i < rows * cols; i++) {
             const owner = cells[i];
             const cls = ['tp-cell'];
@@ -502,7 +502,7 @@ App.Territory.creatorGuide = function () {
     let el = document.getElementById('tp-guide');
     const conf = (window.App.Data && window.App.Data.currentConfig) || {};
     const on = view && !view.classList.contains('hidden') && this.isOn(conf) && wrap;
-    if (!on) { el?.remove(); return; }
+    if (!on) { el?.remove(); document.getElementById('tp-editing-tag')?.remove(); return; }
     const C = window.App.Creator;
     const { n, rows, cols, used } = this.assignCells();
     const qs = window.App.Data.createdQuestions || [];
@@ -547,7 +547,18 @@ App.Territory.openCell = function (c) {
     }
     const el = document.getElementById('tp-guide'); if (el) el._key = null;
     this.creatorGuide();
-    setTimeout(() => document.getElementById('question-text')?.focus(), 50);
+    setTimeout(() => {
+        const qt = document.getElementById('question-text');
+        if (!qt) return;
+        // 盤面の下に隠れないよう、入力欄を画面に入れる（何番のマスかは欄の上の札で）
+        let tag = document.getElementById('tp-editing-tag');
+        if (!tag) { tag = document.createElement('div'); tag.id = 'tp-editing-tag'; }
+        const area = qt.closest('#creator-monitor-q-area') || qt.parentElement;
+        if (area && tag.parentNode !== area.parentNode) area.parentNode.insertBefore(tag, area);
+        tag.innerHTML = `<b>${c + 1}番</b>のマスを書いています　<span>上の欄＝マスに出す字・下の欄＝答え</span>`;
+        qt.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        qt.focus({ preventScroll: true });
+    }, 60);
 };
 // 問題を追加した時、書いていたマスに結ぶ
 App.Territory.hookCreator = function () {

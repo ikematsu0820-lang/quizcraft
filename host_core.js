@@ -389,7 +389,7 @@ window.App.bindEvents = function () {
         const roomIdInput = document.getElementById('room-id-input');
         const code = roomIdInput ? roomIdInput.value.trim().toUpperCase() : '';
         if (!code) {
-            if (typeof playerNotice === "function") playerNotice("ルームIDを入力してください", "error"); else window.App.Dialog.alert("ルームIDを入力してください");
+            if (typeof playerNotice === "function") playerNotice("部屋コードを入力してください", "error"); else window.App.Dialog.alert("部屋コードを入力してください");
             return;
         }
 
@@ -1063,7 +1063,7 @@ window.App.Dashboard = {
     quick: function (key) {
         const showId = window.App.State.currentShowId;
         if (!showId) { window.App.Ui.showToast('エラー: IDが未設定です。ページを再読み込みしてください。'); return; }
-        window.App.Ui.showToast('スタート準備中...');
+        // 「スタート準備中」のお知らせは、すぐ待合室に変わるので出さない（遊び方の上に重なっていた）
         window.db.ref(`saved_sets/${showId}/${key}`).once('value', snap => {
             const data = snap.val();
             if (!data) { window.App.Ui.showToast('エラー: セットデータが見つかりません'); return; }
