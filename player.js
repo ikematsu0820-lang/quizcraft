@@ -310,6 +310,20 @@ function winMessageHtml(p, st) {
 function wbPushFirst() { return isWrittenBuzz() && roomConfig.wbTiming === 'push_first'; }
 function wbQueue() { return isWrittenBuzz() && roomConfig.wbJudge === 'queue'; }
 
+// 一斉（1回だけ答える）の時は、正解の発表の前に正誤を見せない
+//   — 司会者が出題中に判定しても、解答者には「解答しました」とだけ出す
+function resultHiddenUntilReveal(st) {
+    if (!st || !['question', 'reveal_q', 'answering', 'closed'].includes(st.step)) return false;
+    return roomConfig.mode === 'normal' && roomConfig.answerAttempts !== 'multiple';
+}
+function playResultSeOnce(p) {
+    if (!p || !p.lastResult || p.lastResult === _lastPlayedResult) { if (p && !p.lastResult) _lastPlayedResult = null; return; }
+    const d = (currentQuestion && currentQuestion.design) || {};
+    if (p.lastResult === 'win' && d.seCorrect) playSound(d.seCorrect);
+    else if (p.lastResult === 'lose' && d.seWrong) playSound(d.seWrong);
+    _lastPlayedResult = p.lastResult;
+}
+
 let isReanswering = false;
 let localOptimisticResult = null;
 
@@ -571,12 +585,12 @@ function startPlayerListener(roomId, playerId) {
 
         // 正解/不正解の音 — only on the moment lastResult actually changes
         // into win/lose, not on every unrelated field update to this node.
-        if (val.lastResult && val.lastResult !== _lastPlayedResult) {
-            const d = (currentQuestion && currentQuestion.design) || {};
-            if (val.lastResult === 'win' && d.seCorrect) playSound(d.seCorrect);
-            else if (val.lastResult === 'lose' && d.seWrong) playSound(d.seWrong);
+        // 一斉の時は、司会者が出題中に判定しても、正解の発表までは鳴らさない（ネタばらしになる）
+        if (resultHiddenUntilReveal(localStatus)) {
+            if (!val.lastResult) _lastPlayedResult = null;
+        } else {
+            playResultSeOnce(val);
         }
-        _lastPlayedResult = val.lastResult || null;
 
         localPlayerData = val;
         updateUI();
@@ -891,6 +905,14 @@ function updateUI() {
             if (changeArea) changeArea.innerHTML = '';
             // The top header badge already says whose turn it is, so we hide the waitMsg entirely here.
             waitMsg.classList.add('hidden');
+        } else if ((p.lastResult === 'win' || p.lastResult === 'lose') && resultHiddenUntilReveal(st)) {
+            // 一斉: 正解の発表までは正誤を出さない
+            toggleInputEnabled(false);
+            const changeArea = document.getElementById('change-btn-area');
+            if (changeArea) changeArea.innerHTML = '';
+            waitMsg.classList.remove('hidden');
+            waitMsg.style.background = ''; waitMsg.style.color = ''; waitMsg.style.border = ''; waitMsg.style.padding = '';
+            waitMsg.innerHTML = '解答しました。正解の発表を待っています';
         } else if (p.lastResult === 'win') {
             toggleInputEnabled(false);
             const changeArea = document.getElementById('change-btn-area');
@@ -1147,6 +1169,7 @@ function updateUI() {
         waitMsg.innerHTML = "<b>締め切り</b><br>解答を締め切りました";
     }
     else if (st.step === 'reveal_player') {
+        playResultSeOnce(p); // 一斉で出題中に判定された時の正解音・不正解音は、ここで鳴らす
         quizArea.classList.remove('hidden');
         toggleInputEnabled(false);
         waitMsg.classList.remove('hidden');
@@ -1168,6 +1191,7 @@ function updateUI() {
         }
     }
     else if (st.step === 'reveal_correct') {
+        playResultSeOnce(p); // 一斉で出題中に判定された時の正解音・不正解音は、ここで鳴らす
         if (currentQuestion && currentQuestion.type === 'blackjack') {
             const container = document.getElementById('player-input-container');
             if (container) {
@@ -1329,7 +1353,7 @@ function renderScoreHeader(p) {
     if (p.periodScore === undefined) return;
     area.classList.remove('hidden');
     const rankTxt = view === 'score_rank' && p.rank ? `<span class="score-rank">${p.rank}位</span>` : '';
-    area.innerHTML = `<span id="current-score-value">${p.periodScore}</span>ポイント${rankTxt}`;
+    area.innerHTML = `<span id="current-score-value">${p.periodScore}</span>点${rankTxt}`;
 }
 
 let playerTimeLimitTimerId = null;
@@ -1836,7 +1860,7 @@ function showFinalResult(roomId, myId) {
             div.style.color = (p.id === myId) ? 'var(--color-primary)' : 'var(--color-text)';
             div.style.fontWeight = (p.id === myId) ? 'bold' : 'normal';
 
-            div.innerHTML = `<span>${i + 1}. ${p.name}</span><span>${p.score}pt</span>`;
+            div.className = "lb-row" + (p.id === myId ? " me" : ""); div.removeAttribute("style"); div.innerHTML = `<span class="lb-rank">${i + 1}</span><span class="lb-name">${String(p.name || "").replace(/</g, "&lt;")}</span><span class="lb-score">${p.score}点</span>`;
             list.appendChild(div);
         });
     });
