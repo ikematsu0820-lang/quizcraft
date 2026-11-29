@@ -77,6 +77,13 @@ window.App.Auth = {
         if (!this.available()) return;
         try { await firebase.auth().signOut(); } catch (e) { console.warn('signOut', e); }
         this.user = null;
+        // ログアウトのあとも「クイズに参加する」などは使えるよう、匿名でログインし直す
+        try { const res = await firebase.auth().signInAnonymously(); this.user = res.user; } catch (e) { /* 次の操作で */ }
+    },
+
+    // 起動の前のログイン（下の startGate）が済んだら解決する
+    signedIn: function () {
+        return this._gate || Promise.resolve(this.user);
     },
 
     // 画面に出す名前（メニューの上など）
@@ -117,3 +124,32 @@ window.App.Auth = {
         return { sets, progs };
     },
 };
+
+// ---------------------------------------------------------
+// 起動の前にログインを済ませる
+//   データベースの決まりで「ログインしている人だけ」読み書きできるようにするため、
+//   画面の準備（DOMContentLoaded で動く各ファイルの初期化）を、ログインが済むまで待たせる。
+//   Google でログイン済みの端末はそのまま。誰もログインしていなければ、何も聞かずに匿名でログイン。
+//   通信できない時も画面が止まらないよう、10秒で先に進める。
+// ---------------------------------------------------------
+(function startGate() {
+    const A = window.App.Auth;
+    if (!A.available()) return;
+    const origAdd = document.addEventListener.bind(document);
+    const queued = [];
+    let released = false;
+    document.addEventListener = function (type, fn, opts) {
+        if (type === 'DOMContentLoaded' && !released) { queued.push(fn); return; }
+        return origAdd(type, fn, opts);
+    };
+    const domReady = new Promise(r => {
+        if (document.readyState !== 'loading') r(); else origAdd('DOMContentLoaded', () => r());
+    });
+    const timeout = new Promise(r => setTimeout(r, 10000));
+    A._gate = Promise.race([A.ensureSignedIn(), timeout]).then(() => A.user);
+    Promise.all([domReady, A._gate]).then(() => {
+        released = true;
+        document.addEventListener = origAdd;
+        queued.forEach(fn => { try { fn(); } catch (e) { console.error(e); } });
+    });
+})();

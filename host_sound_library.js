@@ -189,4 +189,5 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 
-App.SoundLibrary.preload();
+// ログインが済んでから読む（データベースの決まりで、ログインしている人だけ読めるため）
+((window.App.Auth && window.App.Auth.signedIn) ? window.App.Auth.signedIn() : Promise.resolve()).then(() => App.SoundLibrary.preload());
