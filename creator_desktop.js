@@ -79,6 +79,12 @@ App.CreatorDesktop = {
             if (mq.addEventListener) mq.addEventListener('change', onChange); else if (mq.addListener) mq.addListener(onChange);
         }
         document.addEventListener('keydown', (e) => this.onKey(e));
+        // 直している問題の「未完成」の印を、打つたびに合わせる（前は「直して完了」まで赤いままだった）
+        let liveT = null;
+        document.getElementById('creator-view')?.addEventListener('input', () => {
+            clearTimeout(liveT);
+            liveT = setTimeout(() => this.liveCheck(), 250);
+        });
     },
 
     // 中央にプレビュー（#creator-editor-wrap）、右に設定パネル
@@ -168,6 +174,7 @@ App.CreatorDesktop = {
 
         const check = window.App.QuizCheck;
         const bad = check ? check.incompleteIn(qs).length : 0;
+        document.getElementById('cp-new-btn')?.classList.toggle('hidden', C.editingIndex === null);
         const warn = document.getElementById('cp-warn');
         if (warn) {
             warn.classList.toggle('hidden', !bad);
@@ -253,6 +260,23 @@ App.CreatorDesktop = {
         setTimeout(() => document.getElementById('question-text')?.focus(), 30);
     },
 
+    liveCheck: function () {
+        const C = this.C();
+        const check = window.App.QuizCheck;
+        if (!check || C.editingIndex === null || !C._readFormDataForPreview) return;
+        const qs = window.App.Data.createdQuestions || [];
+        const cur = qs[C.editingIndex];
+        if (!cur) return;
+        let draft;
+        try { draft = Object.assign({}, cur, C._readFormDataForPreview()); } catch (e) { return; }
+        const missing = check.missing(draft);
+        const row = document.querySelector(`#cp-qlist .cp-qrow[data-idx="${C.editingIndex}"]`);
+        if (!row) return;
+        row.classList.toggle('cm-bad', missing.length > 0);
+        const t = row.querySelector('.cp-qtext');
+        if (t) t.innerHTML = `${this.esc(draft.q || '（問題文なし）')}${missing.length ? `<small>未完成：${this.esc(missing.join('・'))}</small>` : ''}`;
+    },
+
     // ---------------------------------------------------------
     // キーボード操作
     // ---------------------------------------------------------
@@ -290,7 +314,15 @@ App.CreatorDesktop = {
     after('renderList', function () { App.CreatorDesktop.renderList(); });
     after('edit', function () { App.CreatorDesktop.renderEditTitle(); App.CreatorDesktop.renderTabs(); });
     after('resetForm', function () { App.CreatorDesktop.renderEditTitle(); App.CreatorDesktop.renderTabs(); });
-    after('toggleInlinePanel', function () { App.CreatorDesktop.renderTabs(); });
+    after('toggleInlinePanel', function () {
+        App.CreatorDesktop.renderTabs();
+        // 場面（タイトル・第○問・正解・結果）の切り替えは、右で「デザイン」を開いている時だけ出す。
+        // 問題を書く時は、いつも「問題」の画面（ほかの場面はプレビューで見る）
+        const v = document.getElementById('creator-view');
+        const design = this.activeInlinePanel === 'design';
+        if (v) v.classList.toggle('cp-design', design);
+        if (!design && this.previewSlide && this.previewSlide !== 'question' && App.CreatorDesktop.isDesktop()) this.setPreviewSlide('question');
+    });
     // 入力欄を作り直した直後は文字サイズ（小/中/大）が未反映で小さいまま
     // だったので、作り直すたびにデザインを当て直す（PC・スマホ共通）
     after('renderForm', function () { setTimeout(() => { try { C.applyDesignToPreview(); } catch (e) { /* noop */ } }, 0); });

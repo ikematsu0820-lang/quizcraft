@@ -794,10 +794,29 @@ App.CreatorInput = {
                 if (el.offsetParent && !el.readOnly && !el.disabled) list.push(el);
             });
         }
+        // 問題の外にある答えの欄（一問一答の正解・連想の答え など）。チェックや数の欄は入れない
+        const outside = document.getElementById('creator-outside-opts');
+        if (outside) {
+            outside.querySelectorAll('input[type="text"], textarea').forEach(el => {
+                if (el.offsetParent && !el.readOnly && !el.disabled && !list.includes(el)) list.push(el);
+            });
+        }
         return list;
     },
 
     onKeyDown: function (e) {
+        if (e.key === 'Tab' && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && !e.isComposing) {
+            const view0 = document.getElementById('creator-view');
+            if (!view0 || view0.classList.contains('hidden')) return;
+            const fs = this.fields();
+            const k = fs.indexOf(e.target);
+            if (k < 0 || k >= fs.length - 1) return;
+            e.preventDefault();
+            const nx = fs[k + 1];
+            nx.focus();
+            try { const n = nx.value.length; nx.setSelectionRange(n, n); } catch (err) { /* noop */ }
+            return;
+        }
         if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229) return;
         if (e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return; // Ctrl+Enter は追加（creator_desktop.js）
         const view = document.getElementById('creator-view');

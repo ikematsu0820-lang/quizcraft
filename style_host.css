@@ -6086,3 +6086,21 @@ body:has(.qd-ov, .im-ov) :is(#unified-toggle-container, #test-view-dock) { displ
 .bulk-pc-head { display: flex; align-items: center; justify-content: space-between; margin: 0 0 10px; }
 .bulk-pc-head b { color: #ececef; font-size: 0.95rem; }
 .bulk-pc-head button { padding: 6px 14px; border-radius: 8px; border: 1px solid #3d3d46; background: #1b1b20; color: #c9c9cf; font-weight: 700; cursor: pointer; }
+/* ルール設定: 選んでいる物をはっきり（アンバーの枠・うすい塗り・右上のチェック） */
+.ps-opt { position: relative; }
+.ps-opt.on { border-color: #f59e0b !important; background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(245, 158, 11, 0.06)) !important; box-shadow: 0 0 0 1px #f59e0b inset !important; }
+.ps-opt.on .ps-opt-label { color: #fbbf24 !important; }
+.ps-opt.on::after { content: "\2713"; position: absolute; top: 8px; right: 10px; width: 20px; height: 20px; border-radius: 50%; background: #f59e0b; color: #1a1205; font-size: 12px; font-weight: 900; line-height: 20px; text-align: center; }
+/* PC: 中央の場面の切り替え（タイトル／第○問／問題／正解／結果）は、右でデザインを開いている時だけ。
+   頭に「見た目を変える場面」と出して、問題の中身の切り替えと間違えないように */
+#creator-view.cp-on:not(.cp-design) #creator-preview-slide-tabs { display: none !important; }
+#creator-view.cp-on.cp-design #creator-preview-slide-tabs::before { content: "見た目を変える場面"; align-self: center; padding: 0 8px; font-size: 0.66rem; font-weight: 700; color: #8b8b95; }
+/* まとめて入力: 書き方の見本（行ごとの意味を色分け）と、1問目の読み取り */
+.bulk-guide { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+.bulk-guide span { display: inline-flex; align-items: baseline; gap: 6px; padding: 3px 8px; border-radius: 6px; font-size: 0.72rem; color: #e5e5e8; background: #222228; border-left: 3px solid #5e5e67; }
+.bulk-guide b { font-size: 0.68rem; color: #8b8b95; font-weight: 700; }
+.bulk-guide .bg-q { border-left-color: #60a5fa; }
+.bulk-guide .bg-a { border-left-color: #4ade80; }
+.bulk-guide .bg-a2 { border-left-color: #86efac; opacity: 0.85; }
+.bulk-guide .bg-c { border-left-color: #fbbf24; }
+.bulk-first { margin-top: 4px; padding: 6px 8px; border-radius: 6px; background: #17171b; color: #c9c9cf; font-size: 0.74rem; line-height: 1.5; }
