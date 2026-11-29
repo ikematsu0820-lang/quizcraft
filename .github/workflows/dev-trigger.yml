@@ -1,0 +1,20 @@
+# dev ブランチに push したら、公開（pages.yml）を main の上で動かす。
+# 公開先 github-pages は main からしか出せないので、dev から直接は公開しない。
+# pages.yml は main と dev の両方を取ってきて、dev を /dev/ に置く。
+name: Publish dev site
+
+on:
+  push:
+    branches: [dev]
+
+permissions:
+  actions: write
+
+jobs:
+  trigger:
+    runs-on: ubuntu-latest
+    steps:
+      - name: main の上で公開を動かす
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run pages.yml --ref main --repo "$GITHUB_REPOSITORY"
