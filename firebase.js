@@ -7,7 +7,15 @@
 const QC_IS_DEV = /\/quizcraft\/dev(\/|$)/.test(location.pathname);
 window.QC_IS_DEV = QC_IS_DEV;
 // 開発用の firebaseConfig（quizcraft-567e3 のウェブアプリ）— 未設定の間は開発用サイトはつながない
-const firebaseConfigDev = null;
+const firebaseConfigDev = {
+  apiKey: "AIzaSyB15bPBZzCRsZ6PQshjuDDXybvhPnkbkC4",
+  authDomain: "quizcraft-567e3.firebaseapp.com",
+  databaseURL: "https://quizcraft-567e3-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "quizcraft-567e3",
+  storageBucket: "quizcraft-567e3.firebasestorage.app",
+  messagingSenderId: "468116605269",
+  appId: "1:468116605269:web:cd2b994b4d8460493847dc"
+};
 
 if (QC_IS_DEV) {
     // 本番と同じアドレス（github.io）の下なので、下書きなどの保存は名前を分けて混ざらないようにする
