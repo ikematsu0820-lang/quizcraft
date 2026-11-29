@@ -1989,3 +1989,20 @@ body.pl-mon #question-text-disp { display: none !important; }
 @media (orientation: landscape) {
     .buzz-btn.buzz-round { --pushH: clamp(96px, 36vh, 160px); }
 }
+
+/* 最終結果（解答者のスマホ）— 前はデザインが当たらず、小さい文字が左上に並ぶだけだった */
+.overlay-ranking { position: fixed; inset: 0; z-index: 5000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 24px 20px calc(24px + env(safe-area-inset-bottom, 0px)); box-sizing: border-box; background: radial-gradient(120% 80% at 50% 0%, #4c1d95 0%, #1e1b4b 55%, #0b0a1a 100%); color: #fff; text-align: center; overflow-y: auto; }
+.overlay-ranking.hidden { display: none; }
+.overlay-ranking .rank-title { margin: 0 0 8px; font-size: 1.1rem; font-weight: 900; letter-spacing: 0.2em; color: #fde047; }
+.overlay-ranking > div[data-text="Player.RankYou"] { font-size: 0.9rem; font-weight: 700; color: rgba(255, 255, 255, 0.8); }
+.overlay-ranking .my-rank { font-size: 4.2rem; font-weight: 900; line-height: 1.05; color: #fff; text-shadow: 0 6px 24px rgba(253, 224, 71, 0.35); }
+.overlay-ranking .my-score { font-size: 1.4rem; font-weight: 900; color: #fde047; margin-bottom: 14px; }
+.overlay-ranking .leaderboard-box { width: 100%; max-width: 360px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 16px; padding: 12px 14px; text-align: left; }
+.overlay-ranking .lb-title { font-size: 0.78rem; font-weight: 800; color: rgba(255, 255, 255, 0.65); margin-bottom: 6px; letter-spacing: 0.08em; }
+.overlay-ranking .lb-row { display: flex; align-items: center; gap: 10px; padding: 8px 4px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); font-weight: 700; }
+.overlay-ranking .lb-row:last-child { border-bottom: none; }
+.overlay-ranking .lb-rank { flex: 0 0 28px; height: 28px; border-radius: 50%; background: rgba(255, 255, 255, 0.15); display: inline-flex; align-items: center; justify-content: center; font-weight: 900; }
+.overlay-ranking .lb-row:first-child .lb-rank { background: #fbbf24; color: #1a1205; }
+.overlay-ranking .lb-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.overlay-ranking .lb-score { flex: 0 0 auto; font-variant-numeric: tabular-nums; }
+.overlay-ranking .lb-row.me { color: #fde047; }

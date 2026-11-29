@@ -152,7 +152,8 @@ App.HostConsole = {
         const can = !!(ok && ok.style.opacity !== '0.3' && ok.style.cursor === 'pointer');
         const S = this.S();
         const step = S && S.currentStepId;
-        const show = can && [2, 3].includes(step);
+        // 数字予想は〇✕で判定しない（解答者が項目を選ぶと自動で進む）
+        const show = can && [2, 3].includes(step) && !(S && S._ng);
         bar.classList.toggle('hidden', !show);
         document.getElementById('host-control-view')?.classList.toggle('hc-judging', show);
         if (!show) return;

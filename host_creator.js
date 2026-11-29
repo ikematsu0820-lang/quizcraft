@@ -2602,14 +2602,16 @@ window.App.Creator = {
         const mine = this._bulkMine(target);
         if (!mine.length) this._bulkMode = 'add';
         const editMode = this._bulkMode === 'edit';
-        const memoHint = {
+        // ダウトは選択式の書き方を使うが、「*」の意味が逆（ダウト＝引いたら外れ）
+        const isDobon = !!(window.App.CreatorMobile && window.App.CreatorMobile.formatLabel && window.App.CreatorMobile.formatLabel().name === 'ダウト');
+        const memoHint = isDobon ? '1行目に問題、次の行から選択肢。ダウト（引いたら外れ）の前に「*」' : {
             choice: '1行目に問題、次の行から選択肢。正解の前に「*」',
             free_written: '1行目に問題、次の行に答え（別解は行を足す）',
             sort: '1行目に問題、次の行から正しい順に項目',
             multi: '1行目に問題、次の行から答え',
             assoc: '「*」を付けた行が答え、ほかの行がヒント',
         }[target.specKey] || '';
-        const GUIDE = {
+        const GUIDE = isDobon ? [['1行目', '問題', 'q'], ['2行目から', '選択肢。ダウト（引いたら外れ）の前に「*」', 'c']] : {
             free_written: [['1行目', '問題', 'q'], ['2行目', '正解', 'a'], ['3行目から', '別解（なくてよい）', 'a2']],
             choice: [['1行目', '問題', 'q'], ['2行目から', '選択肢。正解の前に「*」', 'c']],
             sort: [['1行目', '問題', 'q'], ['2行目から', '項目（正しい順に）', 'c']],

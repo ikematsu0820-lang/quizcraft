@@ -6104,3 +6104,13 @@ body:has(.qd-ov, .im-ov) :is(#unified-toggle-container, #test-view-dock) { displ
 .bulk-guide .bg-a2 { border-left-color: #86efac; opacity: 0.85; }
 .bulk-guide .bg-c { border-left-color: #fbbf24; }
 .bulk-first { margin-top: 4px; padding: 6px 8px; border-radius: 6px; background: #17171b; color: #c9c9cf; font-size: 0.74rem; line-height: 1.5; }
+/* 司会者の画面: 選択式の選択肢の一覧（正解に印） */
+.hc-choices { display: grid; gap: 4px; text-align: left; }
+.hc-choice { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px; background: rgba(255, 255, 255, 0.05); color: #c9c9cf; font-size: 0.92rem; font-weight: 700; }
+.hc-choice b { flex: 0 0 auto; min-width: 1.6em; text-align: center; color: #8b8b95; }
+.hc-choice span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hc-choice i { font-style: normal; font-size: 0.72rem; padding: 1px 8px; border-radius: 99px; }
+.hc-choice.ok { background: rgba(34, 197, 94, 0.16); color: #fff; }
+.hc-choice.ok i { background: #16a34a; color: #fff; }
+.hc-choice.trap { background: rgba(239, 68, 68, 0.16); color: #fff; }
+.hc-choice.trap i { background: #dc2626; color: #fff; }

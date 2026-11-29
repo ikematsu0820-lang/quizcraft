@@ -170,7 +170,8 @@ App.CreatorDesktop = {
         const sel = document.getElementById('creator-q-type');
         const labels = (window.App.CreatorMobile && window.App.CreatorMobile.TYPE_LABELS) || {};
         const chip = document.getElementById('cp-type-chip');
-        if (chip) chip.textContent = `${labels[sel && sel.value] || '問題'}・${qs.length}問`;
+        const FL = window.App.CreatorMobile && window.App.CreatorMobile.formatLabel ? window.App.CreatorMobile.formatLabel() : { name: labels[sel && sel.value] || '問題', count: `${qs.length}問` };
+        if (chip) chip.textContent = `${FL.name}・${FL.count}`;
 
         const check = window.App.QuizCheck;
         const bad = check ? check.incompleteIn(qs).length : 0;

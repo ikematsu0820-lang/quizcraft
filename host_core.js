@@ -439,6 +439,7 @@ window.App.bindEvents = function () {
             if (type === 'panel_quiz' && window.App.Creator && window.App.PanelBoard) {
                 window.App.Creator.initWithType('multi_group');
                 window.App.PanelBoard.startBoardSet(window.App.Creator);
+                window.App.Creator.renderList(); // 左上の札を「パネルクイズ」に
                 return;
             }
             // 問題の形式は、次に遊び方を選んでから入力画面へ（play_style.js）
@@ -792,6 +793,10 @@ window.App.Dashboard = {
             typeCat: getQCategory(questions),
             size: this.dataSize(setData),
         };
+        // 中身の量の書き方をそろえる（パネルクイズは盤面1つで「1問」、陣取りはマスの数で数えていた）
+        const board = questions.find(q => q && q.panelStyle === 'board');
+        if (board) meta.countLabel = `パネル${(board.panels || []).length}枚`;
+        else if (setData.config && setData.config.gameType === 'territory') meta.countLabel = `${questions.length}マス`;
         if (typeof setData.createdAt === 'number') meta.createdAt = setData.createdAt;
         return meta;
     },
@@ -882,7 +887,7 @@ window.App.Dashboard = {
             div.innerHTML = `
                 <div class="item-main">
                     <div class="item-title">${this.esc(d.title || '名前なし')}</div>
-                    <div class="item-meta"><span class="item-kind">セット</span><span>${qCount}問</span>${sizeStr}${dateStr ? `<span>${dateStr}</span>` : ''}</div>
+                    <div class="item-meta"><span class="item-kind">セット</span><span>${d.countLabel || `${qCount}問`}</span>${sizeStr}${dateStr ? `<span>${dateStr}</span>` : ''}</div>
                 </div>
                 <span class="item-chev">${window.App.Icons.svg('chevron', 18)}</span>`;
             listEl.appendChild(div);

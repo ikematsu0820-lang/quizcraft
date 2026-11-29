@@ -1230,7 +1230,7 @@ App.Studio = {
                     btnMain.classList.add('action-ready');
                     btnMain.onclick = () => this.setStep(5);
                 } else {
-                    btnMain.textContent = "次の問題へ";
+                    btnMain.textContent = this._nextLabel();
                     btnMain.classList.remove('action-ready');
                     btnMain.classList.add('action-next');
                     btnMain.onclick = () => this.goNext();
@@ -1303,7 +1303,7 @@ App.Studio = {
                 this._correctShown = true;
                 if (App.Data.currentConfig.mode === 'normal' && this._answersOpened) {
                     // 解答オープン済み — 正解を見せたら次の問題へ
-                    btnMain.textContent = "次の問題へ";
+                    btnMain.textContent = this._nextLabel();
                     btnMain.classList.remove('action-ready');
                     btnMain.classList.add('action-next');
                     btnMain.onclick = () => this.goNext();
@@ -1314,7 +1314,7 @@ App.Studio = {
                     btnMain.onclick = () => this.setStep(4);
                 } else if (App.Data.currentConfig.resultEachQ === 'skip') {
                     // ルール「1問ごとの結果発表: 出さない」— 正解を見せたら次の問題へ
-                    btnMain.textContent = "次の問題へ";
+                    btnMain.textContent = this._nextLabel();
                     btnMain.classList.remove('action-ready');
                     btnMain.classList.add('action-next');
                     btnMain.onclick = () => this.goNext();
@@ -1808,11 +1808,37 @@ App.Studio = {
         });
     },
 
-    showFinalRankingOption: function () {
-        // Send final ranking to viewer
-        window.db.ref(`rooms/${App.State.currentRoomId}/status`).update({ step: 'final_ranking' });
+    // 進行のボタンの名前: 最後の問題なら「最終結果へ」
+    _nextLabel: function () {
+        const n = (App.Data.studioQuestions || []).length;
+        const last = App.State.currentQIndex >= n - 1;
+        const hasNextSet = (this.playlist && this.currentSetIndex !== undefined) ? (this.currentSetIndex < (this.playlist.length || 0) - 1) : false;
+        return last && !hasNextSet ? '最終結果へ' : '次の問題へ';
+    },
 
-        // Wait a moment for the ranking to be seen, then ask
+    // 最後の問題のあと: 司会者が「最終結果を発表」を押すまで、モニター・解答者には順位を出さない
+    //   （前は最後の「次の問題へ」で、すぐ解答者に順位が出ていた）
+    showFinalRankingOption: function () {
+        const btn = document.getElementById('btn-phase-main');
+        if (!btn) { this._revealFinalRanking(); return; }
+        btn.className = 'btn-block btn-large-action action-ready';
+        btn.classList.remove('hidden');
+        btn.disabled = false;
+        btn.textContent = '最終結果を発表';
+        btn.onclick = () => this._revealFinalRanking();
+        if (this.syncMainButton) this.syncMainButton();
+        App.Ui.showToast('最後の問題が終わりました。「最終結果を発表」で順位を出します');
+    },
+    _revealFinalRanking: function () {
+        window.db.ref(`rooms/${App.State.currentRoomId}/status`).update({ step: 'final_ranking' });
+        const btn = document.getElementById('btn-phase-main');
+        if (btn) {
+            btn.textContent = '終える';
+            btn.onclick = () => this._askAfterFinal();
+            if (this.syncMainButton) this.syncMainButton();
+        } else this._askAfterFinal();
+    },
+    _askAfterFinal: function () {
         setTimeout(async () => {
             const currentCode = App.State.currentRoomId;
             const reuse = await window.App.Dialog.confirm(`同じ部屋コード（${currentCode}）のまま、次のクイズ（別のセットや番組）を行いますか？`, { title: 'すべて終了しました', ok: '同じ部屋で次へ', cancel: '終えてメニューへ' });
@@ -3299,6 +3325,12 @@ App.Studio = {
                 container.scrollTop = keepScroll;
                 document.body.classList.toggle('mans-open', !!this._multiExpanded);
 
+            } else if (q.type === 'choice' && Array.isArray(q.c) && q.c.length) {
+                // 選択式: 司会者にも A〜D に何が並んでいるかを見せ、正解（ダウトは当たり）に印を付ける
+                const corr = Array.isArray(q.correct) ? q.correct.map(Number) : [Number(q.correctIndex)];
+                const trap = q.mode === 'dobon' || q.mode === 'multi' || q.multi;
+                const lab = (i) => (App.ChoiceLabel ? App.ChoiceLabel(i, (q.design || {}).cPrefixType) : String.fromCharCode(65 + i));
+                cardCorrect.innerHTML = `<div class="hc-choices">${q.c.map((c, i) => `<div class="hc-choice${corr.includes(i) ? (trap ? ' trap' : ' ok') : ''}"><b>${lab(i)}</b><span>${this._esc(c)}</span>${corr.includes(i) ? `<i>${trap ? 'ダウト' : '正解'}</i>` : ''}</div>`).join('')}</div>`;
             } else {
                 // Single Answer (Normal)
                 cardCorrect.textContent = this.getAnswerString(q) || "---";
@@ -3516,7 +3548,7 @@ App.Studio = {
             btnMain.textContent = '結果発表';
             btnMain.onclick = () => { ng.showResult = true; this.pushNumGame(); this.renderNumGameConsole(); };
         } else if (ng.finished) {
-            btnMain.textContent = '次の問題へ';
+            btnMain.textContent = this._nextLabel();
             btnMain.onclick = () => { this._ng = null; this.renderNumGameConsole(); this.goNext(); };
         } else if (ng.resolved) {
             btnMain.textContent = '次の人へ';

@@ -1,0 +1,134 @@
+<title>クイズの効果音の洗い出し</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@400;700;800&display=swap">
+<style>
+/* 番組の音響キュー表のように、場面ごとに「どこで・何を鳴らすか」を並べる */
+:root {
+  --bg: #f5f4f1; --panel: #ffffff; --fg: #1c1b19; --muted: #6a6761; --line: #e2dfd8; --accent: #b45309;
+  --have: #15803d; --have-soft: #e7f6ec; --want: #b45309; --want-soft: #fdf1e2; --maybe: #6b7280; --maybe-soft: #eef0f3;
+  --font: "M PLUS 1p", "Hiragino Sans", "Yu Gothic", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121114; --panel: #1b1a1e; --fg: #ecebe8; --muted: #9a97a0; --line: #2c2a31; --accent: #f59e0b;
+  --have: #4ade80; --have-soft: #13291b; --want: #fbbf24; --want-soft: #2a2010; --maybe: #a1a1aa; --maybe-soft: #232327; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #121114; --panel: #1b1a1e; --fg: #ecebe8; --muted: #9a97a0; --line: #2c2a31; --accent: #f59e0b;
+  --have: #4ade80; --have-soft: #13291b; --want: #fbbf24; --want-soft: #2a2010; --maybe: #a1a1aa; --maybe-soft: #232327; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 14.5px; line-height: 1.7; }
+.wrap { max-width: 1080px; margin: 0 auto; padding-block: 28px 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 30px; }
+h1 { font-size: 1.7rem; font-weight: 800; margin: 0; text-wrap: balance; }
+.lead { margin: 6px 0 0; color: var(--muted); max-width: 70ch; }
+h2 { font-size: 1.15rem; font-weight: 800; margin: 0 0 12px; }
+.tag { display: inline-block; padding: 0 9px; border-radius: 999px; font-size: 0.76rem; font-weight: 800; white-space: nowrap; }
+.t-have { background: var(--have-soft); color: var(--have); }
+.t-want { background: var(--want-soft); color: var(--want); }
+.t-maybe { background: var(--maybe-soft); color: var(--maybe); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 0.85rem; color: var(--muted); }
+.tbl { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
+table { border-collapse: collapse; width: 100%; min-width: 860px; font-size: 0.86rem; }
+th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+th { font-size: 0.76rem; color: var(--muted); font-weight: 700; background: var(--panel); }
+tr.grp td { background: var(--bg); font-weight: 800; color: var(--accent); font-size: 0.82rem; letter-spacing: 0.04em; }
+td.ev { font-weight: 700; min-width: 9em; }
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 760px) { .cards { grid-template-columns: minmax(0, 1fr); } }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; min-width: 0; }
+.card h3 { margin: 0 0 6px; font-size: 1rem; font-weight: 800; }
+.card p, .card ul { margin: 0; font-size: 0.88rem; }
+.card ul { padding-left: 1.2em; }
+.issues { display: grid; gap: 10px; }
+.issue { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--want); border-radius: 12px; padding: 12px 16px; min-width: 0; }
+.issue h3 { margin: 0 0 4px; font-size: 0.98rem; font-weight: 800; }
+.issue p { margin: 0; font-size: 0.88rem; }
+.rec { color: var(--have); font-weight: 700; }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>クイズの効果音の洗い出し</h1>
+    <p class="lead">クイズの中で音が欲しい場面を、イベントの順に並べた。今ある音と、足したい音、どの端末で鳴らすかをまとめ、最後に決めることを挙げる。今の作り（2026年11月29日）を元にしている。</p>
+  </header>
+
+  <section>
+    <h2>今ある音</h2>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>音</th><th>鳴る時</th><th>鳴る端末</th><th>気になる点</th></tr></thead>
+        <tbody>
+          <tr><td class="ev">出題中BGM</td><td>問題を出している間</td><td>モニター</td><td>—</td></tr>
+          <tr><td class="ev">問題番号音</td><td>「第○問」の画面</td><td>モニター</td><td>—</td></tr>
+          <tr><td class="ev">結果発表音</td><td>結果の画面</td><td>モニター</td><td>どの結果の画面か（正解者・得点・順位）が区別されていない</td></tr>
+          <tr><td class="ev">ボタン音</td><td>早押しで押した時</td><td>押した人のスマホ</td><td>会場のモニターで「誰かが押した」音が鳴らない</td></tr>
+          <tr><td class="ev">正解音・不正解音</td><td>判定の時</td><td>答えた人のスマホ</td><td>会場のモニターでは鳴らない（判定演出の「効果音のみ」でも、場に音が出ない）</td></tr>
+          <tr><td class="ev">秒読み音</td><td>残りわずか・時間切れ</td><td>モニター（ピッという作りの音）</td><td>音を選べない</td></tr>
+          <tr><td class="ev">押した時のクリック音</td><td>PUSH を押した瞬間</td><td>押した人のスマホ（作りの音）</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>音が欲しい場面</h2>
+    <div class="legend"><span><span class="tag t-have">ある</span> 今ある</span><span><span class="tag t-want">欲しい</span> 足したい</span><span><span class="tag t-maybe">あれば</span> あると良い</span></div>
+    <div class="tbl" style="margin-top:10px">
+      <table>
+        <thead><tr><th>場面</th><th>どんな音</th><th>会場（モニターあり）</th><th>スマホだけ</th><th>状態</th></tr></thead>
+        <tbody>
+          <tr class="grp"><td colspan="5">開始前</td></tr>
+          <tr><td class="ev">待合室</td><td>待合のBGM（小さく流す）</td><td>モニター</td><td>なし（各自のスマホで鳴ると騒がしい）</td><td><span class="tag t-maybe">あれば</span></td></tr>
+          <tr><td class="ev">参加者が入った</td><td>ポンという短い音</td><td>モニター</td><td>司会者のスマホだけ</td><td><span class="tag t-maybe">あれば</span></td></tr>
+          <tr><td class="ev">タイトル・開始</td><td>オープニングのジングル</td><td>モニター</td><td>各自のスマホ</td><td><span class="tag t-want">欲しい</span></td></tr>
+
+          <tr class="grp"><td colspan="5">1問の流れ</td></tr>
+          <tr><td class="ev">「第○問」</td><td>問題番号音</td><td>モニター</td><td>各自のスマホ</td><td><span class="tag t-have">ある</span></td></tr>
+          <tr><td class="ev">出題中</td><td>考える時間のBGM</td><td>モニター</td><td>なし（または各自で小さく）</td><td><span class="tag t-have">ある</span></td></tr>
+          <tr><td class="ev">ヒント・マスを開く</td><td>めくる音</td><td>モニター</td><td>各自のスマホ</td><td><span class="tag t-want">欲しい</span></td></tr>
+          <tr><td class="ev">自分が押した・選んだ・送った</td><td>手元のクリック（＋振動）</td><td>本人のスマホ</td><td>本人のスマホ</td><td><span class="tag t-have">ある</span> 押した時だけ。選んだ・送った時はなし</td></tr>
+          <tr><td class="ev">誰かが押した（解答権が決まった）</td><td>早押しの「ピンポン」</td><td>モニター</td><td>各自のスマホ</td><td><span class="tag t-want">欲しい</span> 一番の盛り上がり</td></tr>
+          <tr><td class="ev">正解</td><td>正解音</td><td>モニター（大きく）＋答えた人のスマホ</td><td>各自のスマホ</td><td><span class="tag t-have">ある</span> スマホだけ。モニターにも欲しい</td></tr>
+          <tr><td class="ev">誤答</td><td>不正解音</td><td>モニター＋答えた人のスマホ</td><td>各自のスマホ</td><td><span class="tag t-have">ある</span> 同上</td></tr>
+          <tr><td class="ev">もう一度押せる</td><td>短い合図</td><td>モニター</td><td>各自のスマホ</td><td><span class="tag t-maybe">あれば</span></td></tr>
+          <tr><td class="ev">残りわずか</td><td>秒読み</td><td>モニター</td><td>各自のスマホ</td><td><span class="tag t-have">ある</span> 音を選べない</td></tr>
+          <tr><td class="ev">時間切れ</td><td>ブザー</td><td>モニター</td><td>各自のスマホ</td><td><span class="tag t-have">ある</span> 同上</td></tr>
+          <tr><td class="ev">締め切り（一斉）</td><td>受付終了の合図</td><td>モニター</td><td>各自のスマホ</td><td><span class="tag t-maybe">あれば</span></td></tr>
+          <tr><td class="ev">解答オープン</td><td>カードをめくる音（1枚ずつ）</td><td>モニター</td><td>各自のスマホ</td><td><span class="tag t-want">欲しい</span></td></tr>
+          <tr><td class="ev">ため演出</td><td>ドラムロール</td><td>モニター</td><td>各自のスマホ</td><td><span class="tag t-want">欲しい</span> 「正解は…」の間</td></tr>
+          <tr><td class="ev">正解表示</td><td>「ジャン」という決めの音</td><td>モニター</td><td>各自のスマホ</td><td><span class="tag t-want">欲しい</span></td></tr>
+          <tr><td class="ev">正解者・得点が入る</td><td>得点の音</td><td>モニター</td><td>本人のスマホ</td><td><span class="tag t-maybe">あれば</span></td></tr>
+          <tr><td class="ev">毎問の結果</td><td>結果発表音</td><td>モニター</td><td>各自のスマホ</td><td><span class="tag t-have">ある</span></td></tr>
+
+          <tr class="grp"><td colspan="5">途中の区切り</td></tr>
+          <tr><td class="ev">途中経過の順位</td><td>順位発表のジングル</td><td>モニター</td><td>各自のスマホ</td><td><span class="tag t-maybe">あれば</span></td></tr>
+          <tr><td class="ev">脱落</td><td>脱落の音</td><td>モニター＋本人のスマホ</td><td>各自のスマホ</td><td><span class="tag t-want">欲しい</span></td></tr>
+          <tr><td class="ev">勝ち抜け</td><td>勝ち抜けのファンファーレ（短く）</td><td>モニター＋本人のスマホ</td><td>各自のスマホ</td><td><span class="tag t-want">欲しい</span></td></tr>
+          <tr><td class="ev">パネル・陣地を取った</td><td>取った音</td><td>モニター</td><td>各自のスマホ</td><td><span class="tag t-maybe">あれば</span></td></tr>
+
+          <tr class="grp"><td colspan="5">終わり</td></tr>
+          <tr><td class="ev">最終結果の発表</td><td>ドラムロール → 順位ごとの音</td><td>モニター</td><td>各自のスマホ</td><td><span class="tag t-want">欲しい</span></td></tr>
+          <tr><td class="ev">優勝</td><td>ファンファーレ</td><td>モニター＋優勝者のスマホ</td><td>各自のスマホ</td><td><span class="tag t-want">欲しい</span></td></tr>
+          <tr><td class="ev">エンディング</td><td>エンディングBGM</td><td>モニター</td><td>なし</td><td><span class="tag t-maybe">あれば</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>どの端末で鳴らすか（考え方）</h2>
+    <div class="cards">
+      <div class="card"><h3>会場（モニターあり）</h3><ul><li>場の音（判定・発表・BGM・ジングル）は<b>モニターだけ</b>。全員が同じ音を聞く。</li><li>スマホは<b>自分の手応え</b>だけ（押した・選んだ・送った・自分の正誤）。小さく短く。</li></ul></div>
+      <div class="card"><h3>スマホだけ</h3><ul><li>場の音も各自のスマホで鳴らす。</li><li>同じ部屋で何台も同時に鳴ると騒がしいので、BGMは鳴らさない。効果音も短いものだけ。</li></ul></div>
+      <div class="card"><h3>共通</h3><ul><li>iPhone は、一度画面を触るまで音が出せない。参加の時と、モニターを開いた時の「タップして開始」で音を使えるようにする（今もある）。</li><li>音を全部消すスイッチを、司会者とスマホの両方に。</li></ul></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>決めること</h2>
+    <div class="issues">
+      <div class="issue"><h3>1. 正解音・不正解音をモニターでも鳴らすか</h3><p>今は答えた人のスマホでしか鳴らない。会場では、モニターで大きく鳴らすほうが盛り上がる。</p><p class="rec">おすすめ: 会場ではモニターで鳴らし、スマホは振動と小さな音だけにする。</p></div>
+      <div class="issue"><h3>2. 足す音の数と、選び方</h3><p>欲しい音を全部、1つずつファイルで選ばせると、設定が大変になる。</p><p class="rec">おすすめ: 「音のセット」（例: 番組風／ポップ／シンプル／音なし）を選べば全部の音がそろう形にする。気になる音だけ1つずつ差し替えられるようにする。</p></div>
+      <div class="issue"><h3>3. まず足す音（優先順）</h3><p class="rec">① 早押しのピンポン（モニター） ② 正解・不正解をモニターでも ③ ため演出のドラムロールと正解表示の決めの音 ④ 解答オープンのめくる音 ⑤ 最終結果・優勝のファンファーレ ⑥ 脱落・勝ち抜け</p></div>
+      <div class="issue"><h3>4. 音のファイルをどう用意するか</h3><p>今は持ち主がファイルを用意して読み込む形。最初から入っている音がないと、すぐには使えない。</p><p class="rec">おすすめ: 使ってよい（商用利用できる）フリー素材か、ブラウザの中で作る音（今のクリック音・秒読み音と同じ作り方）で、最初の「音のセット」を用意する。</p></div>
+      <div class="issue"><h3>5. 音量のバランス</h3><p>BGMと効果音が同じ大きさだと、効果音が埋もれる。</p><p class="rec">おすすめ: 効果音が鳴る間はBGMを少し下げる。BGM・効果音の音量を別々に調整できるようにする。</p></div>
+    </div>
+  </section>
+</div>
