@@ -1343,24 +1343,39 @@ function updateTimeLimitDisplay(st) {
         playerTimeLimitTimerId = null;
     }
 
-    // タイマーの動きは status.timer、見た目はモニターと同じデザイン
-    // （timer_view.js）— 端末では横長の帯の中に描く
+    // タイマーの動きは status.timer。見た目はスマホ用に決めた形（モニターのデザインは使わない）:
+    //   いつも上の帯（名前・得点）のすぐ下に、細い棒と残り秒数。形式が変わっても場所を変えない
     const t = st.timer;
     if (!t || !['question', 'answering', 'reveal_q', 'closed'].includes(st.step) || !window.App || !window.App.TimerView) {
         timerDisp.innerHTML = '';
         timerDisp.classList.add('hidden');
         return;
     }
+    // 上の帯のすぐ下へ移す（最初の1回だけ）
+    const bar = document.getElementById('player-status-bar');
+    if (bar && timerDisp.previousElementSibling !== bar) bar.after(timerDisp);
     timerDisp.classList.remove('hidden');
-    let box = document.getElementById('player-timer-box');
+    timerDisp.classList.add('pl-clock-wrap');
+    let box = document.getElementById('pl-clock');
     if (!box) {
-        timerDisp.innerHTML = '<div id="player-timer-box" class="tv-host"></div>';
-        box = document.getElementById('player-timer-box');
+        timerDisp.innerHTML = '<div id="pl-clock"><div class="pl-clock-bar"><i></i></div><span class="pl-clock-num"><b></b><small>秒</small></span></div>';
+        box = document.getElementById('pl-clock');
     }
     const design = (currentQuestion && currentQuestion.design) || {};
+    const warnSec = (window.App.TimerView.settings ? window.App.TimerView.settings(design).warnSec : 5);
+    const fill = box.querySelector('.pl-clock-bar i');
+    const num = box.querySelector('.pl-clock-num b');
+    const unit = box.querySelector('.pl-clock-num small');
     const tick = () => {
         const remain = window.App.TimerView.remainingMs(t, Date.now() + _serverTimeOffset);
-        window.App.TimerView.render(box, design, remain, t.totalMs, { sound: false });
+        const total = Number(t.totalMs) || 1;
+        const sec = Math.ceil(Math.max(0, remain) / 1000);
+        fill.style.width = `${Math.max(0, Math.min(100, (remain / total) * 100))}%`;
+        num.textContent = remain > 0 ? String(sec) : '時間切れ';
+        unit.style.display = remain > 0 ? '' : 'none';
+        box.classList.toggle('pl-clock-warn', remain > 0 && sec <= warnSec);
+        box.classList.toggle('pl-clock-over', remain <= 0);
+        box.classList.toggle('pl-clock-stop', !t.running);
         if (remain <= 0 && playerTimeLimitTimerId) {
             clearInterval(playerTimeLimitTimerId);
             playerTimeLimitTimerId = null;
