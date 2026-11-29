@@ -94,6 +94,29 @@ window.App.Auth = {
         return 'ログインできませんでした' + (c ? `（${c}）` : '');
     },
 
+    // ログインのあと保存したセットが、番号を大文字にした場所（saved_sets/{UID を大文字}）に入っていた不具合の後始末。
+    // 見つかったら本来の場所（saved_sets/{uid}）へ移す。読めない（データベースの決まりで止められる）時は何もしない。
+    rescueUpper: async function () {
+        const uid = this.user && this.user.uid;
+        if (!uid) return 0;
+        const up = uid.toUpperCase();
+        if (up === uid) return 0;
+        let moved = 0;
+        for (const p of this.PATHS) {
+            try {
+                const val = (await window.db.ref(`${p}/${up}`).once('value')).val();
+                if (!val || typeof val !== 'object') continue;
+                const mine = (await window.db.ref(`${p}/${uid}`).once('value')).val() || {};
+                const add = {};
+                Object.keys(val).forEach(k => { if (!(k in mine)) add[k] = val[k]; });
+                if (Object.keys(add).length) await window.db.ref(`${p}/${uid}`).update(add);
+                if (p === 'saved_sets') moved = Object.keys(add).length;
+                await window.db.ref(`${p}/${up}`).remove();
+            } catch (e) { /* 決まりで読めない場所は飛ばす */ }
+        }
+        return moved;
+    },
+
     // 以前の番組IDで作ったセット・番組を、今のアカウントへコピーする（元の番組IDの中身は残す）
     PATHS: ['saved_sets', 'saved_sets_meta', 'saved_programs'],
     importFromShowId: async function (oldId) {

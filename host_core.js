@@ -328,6 +328,12 @@ window.App.enterAsUser = function (u) {
     window.App.State.currentShowId = u.uid;
     sessionStorage.setItem('qs_show_id', u.uid);
     window.App.Dashboard.enter();
+    // 以前の不具合で、大文字にした番号の場所へ保存されたセットを、本来の場所へ戻す
+    if (window.App.Auth && window.App.Auth.rescueUpper) {
+        window.App.Auth.rescueUpper().then(n => {
+            if (n > 0) { window.App.Ui.showToast(`保存したセット${n}件を元の場所に戻しました`); window.App.Dashboard.enter(); }
+        });
+    }
 };
 
 window.App.bindEvents = function () {

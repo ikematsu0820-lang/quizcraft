@@ -31,7 +31,9 @@ const FAKE_AUTH = () => {
   await p.screenshot({ path: `${OUT}/login-0.png` });
   // 以前の番組IDのデータ
   await p.evaluate(() => { const d = window.__fakeDb; window.db.ref('saved_sets/OLDSHOW/k1').set({ title: '昔のセット', questions: [{ type: 'free_oral', q: 'Q', correct: ['A'] }] }); window.db.ref('saved_sets_meta/OLDSHOW/k1').set({ title: '昔のセット' }); });
-  await p.click('#host-login-submit-btn'); await p.waitForTimeout(800);
+  await p.evaluate(() => window.db.ref('saved_sets/UID_TARO_0123456789ABCDEFGH/k9').set({ title: '大文字の場所のセット' }));
+  await p.click('#host-login-submit-btn'); await p.waitForTimeout(1200);
+  console.log('rescue:', await p.evaluate(() => JSON.stringify({ moved: !!window.__fakeDb._get('saved_sets/UID_TARO_0123456789abcdefgh/k9'), upperLeft: !!window.__fakeDb._get('saved_sets/UID_TARO_0123456789ABCDEFGH') })));
   console.log('after login:', await p.evaluate(() => JSON.stringify({ view: [...document.querySelectorAll('.view')].filter(v => !v.classList.contains('hidden')).map(v => v.id).join(','), sid: window.App.State.currentShowId, head: document.getElementById('dashboard-show-id').textContent, importShown: !document.getElementById('qc-import-box').classList.contains('hidden') })));
   await p.screenshot({ path: `${OUT}/login-1-menu.png` });
   await p.fill('#qc-import-id', 'oldshow');

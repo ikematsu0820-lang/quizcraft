@@ -2976,7 +2976,8 @@ ${spec.memo}" style="
             return;
         }
         // Sanitize showId: remove dots and other problematic characters
-        showId = showId.trim().toUpperCase().replace(/[\.\$#\[\]\/]/g, "");
+        // 大文字にはしない（ログインした人の番号は大文字・小文字を区別する。以前の番組IDはログインの時に大文字にしてある）
+        showId = showId.trim().replace(/[\.\$#\[\]\/]/g, "");
 
         // Design (colors/fonts/layout) is one shared setting for the whole
         // set, edited via the デザイン inline panel and kept in
