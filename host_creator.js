@@ -80,9 +80,9 @@ window.App.Creator = {
                 dobon: 'choice_multi'
             };
             this.renderForm(groupDefaults[type] || type);
-            // Open with デザイン (テキスト sub-tab) already active.
+            // 問題を書くところから始める（「この問題」）— デザインは書き終えてから触れば良い
             if (window.App.Design) window.App.Design._activeDesignTab = 'text';
-            this.toggleInlinePanel('design');
+            this.toggleInlinePanel('edit');
         }
     },
 
@@ -2610,7 +2610,9 @@ window.App.Creator = {
             assoc: '「*」を付けた行が答え、ほかの行がヒント',
         }[target.specKey] || '';
         const segBtn = (m, label) => `<button type="button" class="bulk-mode-btn${this._bulkMode === m || (m === 'add' && !editMode) ? ' on' : ''}" data-mode="${m}">${label}</button>`;
-        panel.innerHTML = `
+        const pcClose = document.getElementById('creator-view')?.classList.contains('cp-on')
+            ? `<div class="bulk-pc-head"><b>まとめて入力</b><button type="button" id="bulk-pc-close">閉じる</button></div>` : '';
+        panel.innerHTML = `${pcClose}
             ${mine.length ? `<div class="bulk-mode">${segBtn('add', '追加')}${segBtn('edit', 'まとめて編集')}</div>` : ''}
             <div style="color:#8b8b95; font-size:0.75rem; font-weight:bold; margin-bottom:4px;">${editMode ? `今の問題（${mine.length}問）をメモの形で直す` : 'メモのように書いて、まとめて追加'}</div>
             <div style="color:#6b6b74; font-size:0.7rem; line-height:1.5; margin-bottom:6px;">${memoHint}。問題と問題の間は空行で区切ります。${editMode ? '上から順に Q1、Q2… に入ります。画像・この問題のデザインなどはそのまま残ります。' : `表計算ソフトからのコピペ（${spec.hint}）もそのまま使えます。`}</div>
@@ -2627,6 +2629,7 @@ ${spec.memo}" style="
                 border-radius:8px; color:#f59e0b; cursor:pointer; margin:0;
             ">${editMode ? 'この内容で置き換える' : '＋ まとめて追加'}</button>
         `;
+        panel.querySelector('#bulk-pc-close')?.addEventListener('click', () => document.getElementById('creator-edit-subtab-home-btn')?.click());
         panel.querySelectorAll('.bulk-mode-btn').forEach(b => { b.onclick = () => { this._bulkMode = b.dataset.mode; this.renderBulkPanel(); }; });
         // 書いている間に「何問として読めるか」を出す
         const ta = panel.querySelector('#creator-bulk-input');
@@ -2783,6 +2786,8 @@ ${spec.memo}" style="
 
         if (added > 0) {
             textarea.value = '';
+            const pv = document.getElementById('creator-bulk-preview');
+            if (pv) pv.textContent = '';
             this.renderList();
             document.getElementById('creator-q-type').disabled = true;
             document.getElementById('creator-q-subtype').disabled = true;
@@ -2908,7 +2913,7 @@ ${spec.memo}" style="
     // 画面にあるボタンの名前（案内の文で使う）— PCとスマホで同じ（スマホの一覧の保存だけ「保存して完了」）
     btnNames: function () {
         const M = window.App.CreatorMobile;
-        return (M && M.isMobile && M.isMobile()) ? { add: '追加して次へ', save: '保存して完了' } : { add: '追加して次へ', save: '追加して完了' };
+        return { add: '追加して次へ', save: '保存して完了' };
     },
     // PCの下の2つのボタンの名前（スマホの入力画面の下のバーと同じ）
     syncActionLabels: function () {
@@ -2917,7 +2922,7 @@ ${spec.memo}" style="
         if (add) add.textContent = editing ? '直して次へ' : '追加して次へ';
         const save = document.getElementById('creator-inline-save-btn');
         if (save) {
-            const label = editing ? '直して完了' : '追加して完了';
+            const label = '保存して完了';
             const span = save.querySelector('span');
             if (span) span.textContent = label; else save.lastChild.textContent = label;
         }
@@ -3052,9 +3057,22 @@ ${spec.memo}" style="
                 window.db.ref(`saved_sets_meta/${showId}/${ref.key}`).set(window.App.Dashboard.buildSetMeta(data));
             }
             const savedBad = window.App.QuizCheck ? window.App.QuizCheck.incompleteIn(data.questions).length : 0;
-            window.App.Ui.showToast(noQuestions ? '設定を保存しました（問題はまだありません）' : savedBad ? `保存しました（未完成の問題が${savedBad}問あるため、このままでは出題できません）` : "保存しました");
+            const nm = `「${data.title || title}」`;
+            window.App.Ui.showToast(noQuestions ? `${nm}の設定を保存しました（問題はまだありません）` : savedBad ? `${nm}を保存しました（未完成の問題が${savedBad}問あるため、このままでは出題できません）` : `${nm}を保存しました（保存したセットの一覧にあります）`);
             // 保存できたので端末の下書きは不要（creator_mobile.js App.CreatorDraft）
             if (window.App.CreatorDraft) window.App.CreatorDraft.clear();
+            // 保存したセットを開いたまま続けられるようにする（続けて書けば、同じセットに上書き保存）
+            if (this.keepAfterSave !== false) {
+                window.App.State.editingSetId = ref.key;
+                this.resetForm();
+                this.renderList();
+                this._savedSnapshot = this.snapshot();
+                const btnSave = document.getElementById('save-to-cloud-btn');
+                if (btnSave && typeof APP_TEXT !== 'undefined') btnSave.textContent = APP_TEXT.Creator.BtnUpdate;
+                if (window.App.CreatorMobile && window.App.CreatorMobile.isMobile()) window.App.CreatorMobile.showList();
+                if (window.App.CreatorDesktop && window.App.CreatorDesktop.renderList) window.App.CreatorDesktop.renderList();
+                return;
+            }
             window.App.State.editingSetId = null;
             this.editingTitle = "";
             this.renderSetTitle();

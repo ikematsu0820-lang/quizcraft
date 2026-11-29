@@ -1,0 +1,166 @@
+<title>クイズ内イベント一覧</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@400;700;800&display=swap">
+<style>
+/* 進行表（番組の台本）のように、場面を時間順に並べ、決まり具合を札で示す */
+:root {
+  --bg: #f5f4f1; --panel: #ffffff; --fg: #1c1b19; --muted: #6a6761; --line: #e2dfd8;
+  --accent: #b45309; --ok: #15803d; --ok-soft: #e7f6ec; --part: #b45309; --part-soft: #fdf1e2; --todo: #b91c1c; --todo-soft: #fdecec;
+  --font: "M PLUS 1p", "Hiragino Sans", "Yu Gothic", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121114; --panel: #1b1a1e; --fg: #ecebe8; --muted: #9a97a0; --line: #2c2a31;
+  --accent: #f59e0b; --ok: #4ade80; --ok-soft: #13291b; --part: #fbbf24; --part-soft: #2a2010; --todo: #f87171; --todo-soft: #2c1515; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #121114; --panel: #1b1a1e; --fg: #ecebe8; --muted: #9a97a0; --line: #2c2a31;
+  --accent: #f59e0b; --ok: #4ade80; --ok-soft: #13291b; --part: #fbbf24; --part-soft: #2a2010; --todo: #f87171; --todo-soft: #2c1515; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 14.5px; line-height: 1.7; }
+.wrap { max-width: 1080px; margin: 0 auto; padding-block: 28px 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 30px; }
+h1 { font-size: 1.7rem; font-weight: 800; margin: 0; text-wrap: balance; }
+.lead { margin: 6px 0 0; color: var(--muted); max-width: 70ch; }
+h2 { font-size: 1.15rem; font-weight: 800; margin: 0 0 12px; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 0.85rem; color: var(--muted); }
+.tag { display: inline-block; padding: 0 9px; border-radius: 999px; font-size: 0.76rem; font-weight: 800; white-space: nowrap; }
+.t-ok { background: var(--ok-soft); color: var(--ok); }
+.t-part { background: var(--part-soft); color: var(--part); }
+.t-todo { background: var(--todo-soft); color: var(--todo); }
+.flow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 760px) { .flow { grid-template-columns: minmax(0, 1fr); } }
+.phase { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; min-width: 0; }
+.phase b { display: block; font-size: 0.95rem; }
+.phase span { font-size: 0.8rem; color: var(--muted); }
+.tbl { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
+table { border-collapse: collapse; width: 100%; min-width: 900px; font-size: 0.86rem; }
+th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+th { font-size: 0.76rem; color: var(--muted); font-weight: 700; position: sticky; top: 0; background: var(--panel); }
+tr.grp td { background: var(--bg); font-weight: 800; color: var(--accent); font-size: 0.82rem; letter-spacing: 0.04em; }
+td.n { color: var(--muted); font-variant-numeric: tabular-nums; width: 2.5em; }
+td.ev { font-weight: 700; min-width: 9em; }
+.issues { display: grid; gap: 12px; }
+.issue { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--todo); border-radius: 12px; padding: 14px 16px; display: grid; gap: 6px; min-width: 0; }
+.issue.mid { border-left-color: var(--part); }
+.issue h3 { margin: 0; font-size: 1rem; font-weight: 800; }
+.issue p { margin: 0; }
+.issue .k { font-size: 0.78rem; font-weight: 800; color: var(--muted); margin-right: 6px; }
+.issue ul { margin: 0; padding-left: 1.2em; }
+.rec { color: var(--ok); font-weight: 700; }
+.note { color: var(--muted); font-size: 0.84rem; margin: 0; }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>クイズ内イベント一覧</h1>
+    <p class="lead">出題の準備から最後の結果発表まで、クイズの中で起きること（イベント）を時間の順に並べ、司会者・モニター・解答者のスマホそれぞれで何が起きるかと、決まり具合をまとめた。今の作り（2026年11月29日）を元にしている。</p>
+  </header>
+
+  <section>
+    <h2>全体の流れ</h2>
+    <div class="flow">
+      <div class="phase"><b>A 開始前</b><span>入室・待合室・タイトル</span></div>
+      <div class="phase"><b>B 1問の流れ</b><span>第○問 → 出題 → 解答 → 判定 → 正解表示 → 結果</span></div>
+      <div class="phase"><b>C 途中の区切り</b><span>途中経過・脱落・勝ち抜け</span></div>
+      <div class="phase"><b>D 終わり</b><span>最終結果・終了</span></div>
+      <div class="phase"><b>E いつでも</b><span>1つ戻る・得点の手直し・出入り</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>イベント一覧</h2>
+    <div class="legend"><span><span class="tag t-ok">決定</span> 作りも見え方も決まっている</span><span><span class="tag t-part">一部</span> 動くが、見え方や決めごとが足りない</span><span><span class="tag t-todo">未定</span> まだ決めていない</span></div>
+    <div class="tbl" style="margin-top:10px">
+      <table>
+        <thead><tr><th>#</th><th>イベント</th><th>きっかけ</th><th>司会者</th><th>モニター</th><th>解答者のスマホ</th><th>状態</th></tr></thead>
+        <tbody>
+          <tr class="grp"><td colspan="7">A 開始前</td></tr>
+          <tr><td class="n">1</td><td class="ev">入室</td><td>部屋コード・QR</td><td>参加者が増える</td><td>タイトル画面にQR</td><td>名前を入れて参加</td><td><span class="tag t-ok">決定</span></td></tr>
+          <tr><td class="n">2</td><td class="ev">待合室</td><td>司会者が出題を開く</td><td>部屋コード・参加者・遊び方</td><td>タイトル画面</td><td>今回の遊び方</td><td><span class="tag t-part">一部</span> 会場／スマホだけの切り替えは未作成</td></tr>
+          <tr><td class="n">3</td><td class="ev">タイトル表示</td><td>司会者</td><td>「第1問 開始」</td><td>セットの題名</td><td>待機</td><td><span class="tag t-ok">決定</span></td></tr>
+
+          <tr class="grp"><td colspan="7">B 1問の流れ</td></tr>
+          <tr><td class="n">4</td><td class="ev">「第○問」の画面</td><td>司会者</td><td>「問題を表示する」</td><td>第○問</td><td>待機</td><td><span class="tag t-ok">決定</span> 出す／出さないは出題時に選ぶ</td></tr>
+          <tr><td class="n">5</td><td class="ev">出題</td><td>司会者</td><td>判定ボタンが出る</td><td>問題文（読み上げの時は得点の一覧）</td><td>問題文と操作</td><td><span class="tag t-ok">決定</span></td></tr>
+          <tr><td class="n">6</td><td class="ev">時計スタート</td><td>出題と同時</td><td>大きな時計</td><td>デザインで選んだ時計</td><td>上の帯の下に秒数</td><td><span class="tag t-part">一部</span> 読み上げの途中から始めたい時などは未対応</td></tr>
+          <tr><td class="n">7</td><td class="ev">ヒント・マスを開く</td><td>司会者</td><td>ヒント1〜・盤面</td><td>開いたヒント・マス</td><td>同じものを表示</td><td><span class="tag t-ok">決定</span></td></tr>
+          <tr><td class="n">8</td><td class="ev">解答</td><td>解答者</td><td>押した順・届いた答え</td><td>押した人の名前（早押し）</td><td>押す・選ぶ・書く</td><td><span class="tag t-part">一部</span> スマホの見え方を作り直し中（PUSHは決定）</td></tr>
+          <tr><td class="n">9</td><td class="ev">解答権が決まる</td><td>いちばんに押した人</td><td>解答者の名前</td><td>名前と押した順</td><td>解答権／2番目／解答中</td><td><span class="tag t-part">一部</span> 見本あり・未作成</td></tr>
+          <tr><td class="n">10</td><td class="ev">判定（〇✕）</td><td>司会者</td><td>大きな〇✕</td><td>判定演出（音のみ／〇✕を大きく／＋名前）</td><td>正解！／誤答</td><td><span class="tag t-ok">決定</span> スマホの見え方は作り直し中</td></tr>
+          <tr><td class="n">11</td><td class="ev">誤答のあと</td><td>判定✕</td><td>次の人・終了</td><td>次の解答者</td><td>もう一度押せる／お休み</td><td><span class="tag t-part">一部</span> ルールは決定、見せ方が未作成</td></tr>
+          <tr><td class="n">12</td><td class="ev">時間切れ</td><td>時計</td><td>お知らせ</td><td>時計が0</td><td>「時間切れ」</td><td><span class="tag t-part">一部</span> その後どこまで自動で進むかが形式で違う</td></tr>
+          <tr><td class="n">13</td><td class="ev">締め切り（一斉）</td><td>司会者・時間切れ</td><td>「正解を表示」</td><td>受付終了</td><td>操作を止める</td><td><span class="tag t-todo">未定</span> 全員答えたら自動で締め切るか</td></tr>
+          <tr><td class="n">14</td><td class="ev">解答オープン（一斉）</td><td>司会者</td><td>「解答オープン」</td><td>全員の答えをめくる・選択人数</td><td>自分の答え</td><td><span class="tag t-ok">決定</span></td></tr>
+          <tr><td class="n">15</td><td class="ev">正解者の発表</td><td>司会者・自動</td><td>正解者の一覧</td><td>正解者名・人数</td><td>自分の正誤</td><td><span class="tag t-part">一部</span> 出す順番と有無が形式で揺れている</td></tr>
+          <tr><td class="n">16</td><td class="ev">正解表示</td><td>司会者（即正解表示の設定あり）</td><td>正解・解説</td><td>帯／全画面など・ため演出・添えるもの</td><td>正解の文字</td><td><span class="tag t-ok">決定</span> スマホにいつ出すかは未整理</td></tr>
+          <tr><td class="n">17</td><td class="ev">得点の反映・毎問の結果</td><td>司会者</td><td>得点の一覧</td><td>毎問発表／なし</td><td>得点・順位（ルールで選ぶ）</td><td><span class="tag t-part">一部</span> 毎問の発表で何を見せるかが未整理</td></tr>
+          <tr><td class="n">18</td><td class="ev">次の問題へ</td><td>司会者</td><td>「次の問題へ」</td><td>第○問へ</td><td>待機</td><td><span class="tag t-ok">決定</span></td></tr>
+
+          <tr class="grp"><td colspan="7">C 途中の区切り</td></tr>
+          <tr><td class="n">19</td><td class="ev">途中経過の順位</td><td>?</td><td>—</td><td>順位</td><td>—</td><td><span class="tag t-todo">未定</span> いつ・何問ごとに出すか</td></tr>
+          <tr><td class="n">20</td><td class="ev">脱落の発表（サバイバル）</td><td>ミスの数</td><td>お知らせ</td><td>脱落者発表</td><td>「脱落」</td><td><span class="tag t-part">一部</span> 名前を出すか・脱落後の画面</td></tr>
+          <tr><td class="n">21</td><td class="ev">勝ち抜け</td><td>規定の正解数</td><td>お知らせ</td><td>抜けた人</td><td>「◯番目に勝ち抜け」</td><td><span class="tag t-part">一部</span> 抜けた人のその後の画面</td></tr>
+
+          <tr class="grp"><td colspan="7">D 終わり</td></tr>
+          <tr><td class="n">22</td><td class="ev">最終結果</td><td>最後の問題のあと</td><td>「結果発表へ」</td><td>順位発表</td><td>最終の画面</td><td><span class="tag t-part">一部</span> 発表の順番・優勝の演出</td></tr>
+          <tr><td class="n">23</td><td class="ev">解答者の最後の画面</td><td>最終結果</td><td>—</td><td>—</td><td>自分の順位・得点</td><td><span class="tag t-todo">未定</span></td></tr>
+          <tr><td class="n">24</td><td class="ev">終了</td><td>司会者</td><td>「すべて終了」</td><td>終了</td><td>「終了しました」</td><td><span class="tag t-ok">決定</span></td></tr>
+
+          <tr class="grp"><td colspan="7">E いつでも</td></tr>
+          <tr><td class="n">25</td><td class="ev">1つ戻る</td><td>司会者</td><td>前の段階へ</td><td>前の画面</td><td>?</td><td><span class="tag t-part">一部</span> 解答者のスマホでの見え方</td></tr>
+          <tr><td class="n">26</td><td class="ev">得点の手直し</td><td>司会者</td><td>＋−</td><td>次の得点表示で反映</td><td>得点が変わる</td><td><span class="tag t-ok">決定</span></td></tr>
+          <tr><td class="n">27</td><td class="ev">途中参加・切断・退出</td><td>解答者</td><td>参加者一覧</td><td>—</td><td>入り直しで復帰</td><td><span class="tag t-part">一部</span> 途中参加の得点・解答権</td></tr>
+          <tr><td class="n">28</td><td class="ev">会場／スマホだけ</td><td>司会者（待合室）</td><td>選ぶ</td><td>会場だけ</td><td>スマホだけの時はモニターと同じ画面も</td><td><span class="tag t-part">一部</span> 決めた・未作成</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note" style="margin-top:8px">ゲーム（パネルクイズ・ダウト・陣取り・数字予想）は、Bの4〜18を独自の進行に置き換えている。ここでは一問ごとの形式（一問一答・連想・選択式・並べ替え・多答）を中心にまとめた。</p>
+  </section>
+
+  <section>
+    <h2>まだ煮詰まっていないところ</h2>
+    <div class="issues">
+      <div class="issue">
+        <h3>1. 正解者の発表と正解表示の順番・有無</h3>
+        <p><span class="k">今</span>早押し・順番は「正解者の発表 → 正解表示」、一斉は「解答オープン → 正解表示」と、形式ごとに順番が違う。正解者の名前を出すかも設定がばらばら。</p>
+        <p><span class="k">決めること</span>原則の順番（答えが先か、人が先か）と、形式ごとに省けるもの。</p>
+        <p class="rec">おすすめ: 「判定 → 正解表示（答え）→ 正解者・得点」を基本にし、省くかどうかは1か所（デザイン › 正解表示）で選ぶ。</p>
+      </div>
+      <div class="issue">
+        <h3>2. 解答者のスマホに、いつ何を出すか</h3>
+        <p><span class="k">今</span>自分の正誤と正解の文字は出るが、モニターとの時間のずれ（スマホが先にネタばらしする）や、他の人の結果を出すかが決まっていない。スマホだけの遊び方では、スマホが唯一の画面になる。</p>
+        <p><span class="k">決めること</span>会場ではモニターより先に出さない／スマホだけでは全部出す、など遊び方ごとの決まり。</p>
+        <p class="rec">おすすめ: 会場は「自分の正誤だけ、モニターと同時」。スマホだけは「モニターと同じ画面＋自分の正誤」。</p>
+      </div>
+      <div class="issue">
+        <h3>3. どこまで自動で進めるか</h3>
+        <p><span class="k">今</span>時間切れのあと自動で次へ進む形式と、止まる形式がある。一斉で全員が答え終わっても、司会者が押すまで締め切らない。</p>
+        <p><span class="k">決めること</span>時間切れ・全員解答のときに、自動で締め切るか、正解表示まで進むか。</p>
+        <p class="rec">おすすめ: 自動で進めるのは「締め切り」まで。正解表示は司会者が押す（ため・盛り上げのため）。スマホだけの時は自動で正解表示まで進めてもよい。</p>
+      </div>
+      <div class="issue">
+        <h3>4. 得点・順位をいつ見せるか</h3>
+        <p><span class="k">今</span>「毎問発表／発表なし」と、解答者のスマホに得点・順位を出すかの2つだけ。途中経過の順位を出す場面がない。</p>
+        <p><span class="k">決めること</span>途中経過を何問ごとに出すか、最後まで隠すか。モニターとスマホで別にするか。</p>
+        <p class="rec">おすすめ: 勝敗の設定に「途中経過: なし／◯問ごと／半分で1回」を足す。</p>
+      </div>
+      <div class="issue mid">
+        <h3>5. 誤答・脱落・勝ち抜けした人の見せ方</h3>
+        <p><span class="k">今</span>ルールは動くが、名前をモニターに出すか、脱落・勝ち抜けした人のスマホに何を出すか（観戦にするか）が決まっていない。</p>
+        <p class="rec">おすすめ: 脱落・勝ち抜けした人は「観戦中」の画面（問題は見えるが押せない）にし、名前は判定演出の設定に合わせる。</p>
+      </div>
+      <div class="issue mid">
+        <h3>6. 最終結果の発表</h3>
+        <p><span class="k">今</span>順位発表の画面はあるが、下位から順に出すか、一度に出すか、優勝者の演出、解答者のスマホの最後の画面が決まっていない。</p>
+        <p class="rec">おすすめ: モニターは「下位から順に → 優勝者を大きく」。スマホは「あなたは◯位・◯点」。</p>
+      </div>
+      <div class="issue mid">
+        <h3>7. スマホだけの遊び方の進行</h3>
+        <p><span class="k">今</span>見せ方は決めたが、司会者の押す回数（ため演出やめくりを待つか）、音をどの端末で鳴らすかの細かいところが未定。</p>
+        <p class="rec">おすすめ: 2・3の決めごとと一緒に決める（スマホだけの時は自動で進む所を増やす）。</p>
+      </div>
+      <div class="issue mid">
+        <h3>8. 1つ戻る・途中参加のとき</h3>
+        <p><span class="k">今</span>司会者の画面は戻れるが、解答者のスマホの見え方（一度出た結果を消すか）と、途中参加の人の得点・解答権が決まっていない。</p>
+        <p class="rec">おすすめ: 戻った時はスマホも前の画面に戻す。途中参加は0点から、次の問題から参加。</p>
+      </div>
+    </div>
+  </section>
+</div>
