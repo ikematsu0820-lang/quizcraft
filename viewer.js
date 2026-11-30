@@ -209,6 +209,7 @@ window.App.Viewer = {
 
         window.db.ref(`rooms/${this.roomId}`).once('value', snap => {
             if (snap.exists()) {
+                if (window.App.Ui && window.App.Ui.setTabTitle) window.App.Ui.setTabTitle('viewer-main-view');
                 document.getElementById('viewer-login-view').classList.add('hidden');
                 if (!window.App.isUnifiedMode) {
                     document.getElementById('viewer-main-view').classList.remove('hidden');
@@ -1668,6 +1669,30 @@ window.App.Viewer = {
             }
         }
         contentBox.innerHTML = html;
+        // 問題文の最後の1〜2文字だけが次の行に落ちる時は、文字を少しずつ小さくして収める
+        const qa = contentBox.querySelector('.q-area');
+        if (qa) requestAnimationFrame(() => this.fixOrphan(qa));
+    },
+
+    // 最後の行が1〜2文字だけ（例:「す）」）になっていたら、文字を最大で2割まで小さくして収める
+    fixOrphan: function (el) {
+        if (!el || !el.isConnected) return;
+        const chars = [];
+        const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        let n;
+        while ((n = w.nextNode())) { for (let i = 0; i < n.data.length; i++) if (n.data[i].trim()) chars.push([n, i]); }
+        if (chars.length < 6) return;
+        const topOf = ([node, i]) => { const r = document.createRange(); r.setStart(node, i); r.setEnd(node, i + 1); const b = r.getBoundingClientRect(); return b.top + b.height / 2; };
+        const orphan = () => { const last = chars[chars.length - 1], third = chars[chars.length - 3]; return topOf(last) - topOf(third) > 2; };
+        if (!orphan()) return;
+        const base = parseFloat(getComputedStyle(el).fontSize) || 0;
+        if (!base) return;
+        const orig = el.style.getPropertyValue('font-size'), origPri = el.style.getPropertyPriority('font-size');
+        for (let k = 1; k <= 8; k++) {
+            el.style.setProperty('font-size', `${(base * (1 - k * 0.025)).toFixed(1)}px`, 'important');
+            if (!orphan()) return;
+        }
+        el.style.setProperty('font-size', orig, origPri); // 収まらない時は元の大きさのまま
     },
 
     // 数字予想（numgame）のモニター: 左に各プレイヤーの合計（超えたら負けは

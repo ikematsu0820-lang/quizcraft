@@ -79,6 +79,14 @@ window.App.Creator = {
                 num_group: 'numgame',
                 dobon: 'choice_multi'
             };
+            // 一問一答は、問題文を画面の真ん中に大きく出すのを最初の見た目に（上に小さく出て下が空き、さびしく見えた）
+            if (type === 'free') {
+                const d = window.App.Data.currentDesign || (window.App.Data.currentDesign = {});
+                d.layout = 'center';
+                d.qBoxSize = '60vh';
+                d.qFontSize = '9vh';
+                d.qVAlign = 'middle';
+            }
             this.renderForm(groupDefaults[type] || type);
             // 問題を書くところから始める（「この問題」）— デザインは書き終えてから触れば良い
             if (window.App.Design) window.App.Design._activeDesignTab = 'text';
@@ -1348,6 +1356,11 @@ window.App.Creator = {
             if (d.qTextColor) qText.style.setProperty('color', d.qTextColor, 'important');
             qText.style.setProperty('text-align', d.align || 'center', 'important');
             if (d.qFontSize) qText.style.setProperty('font-size', scalePreviewFontSize(d.qFontSize), 'important');
+            // パネルクイズの「題名（任意）」は小さな1行の欄（デザインの問題文の大きさを使わない）
+            if (document.getElementById('creator-view')?.classList.contains('pbq-edit')) {
+                qText.style.setProperty('font-size', '16px', 'important');
+                qText.style.setProperty('text-align', 'left', 'important');
+            }
             // 縦書き — 枠の高さいっぱいに縦に流す
             if (d.qWritingMode === 'vertical') {
                 qText.style.setProperty('writing-mode', 'vertical-rl', 'important');
@@ -2538,12 +2551,12 @@ window.App.Creator = {
     _bulkSpecs: {
         free_written: {
             memo: '日本の首都は？\n東京\n\n富士山の標高は？\n3776',
-            hint: '問題文<span style="color:#f59e0b;">[タブ]</span>答え（複数正解はカンマ区切り）',
+            hint: '問題文<span style="color:#f59e0b;">[タブ]</span>答え（別解は「、」で区切る）',
             placeholder: '日本の首都は？\t東京\n富士山の標高は？\t3776',
             parseLine: (cols) => {
                 const [q, ans] = cols;
                 if (!q || !ans) return null;
-                return { q, correct: ans.split(',').map(s => s.trim()).filter(s => s) };
+                return { q, correct: ans.split(/[、,，\/／]/).map(s => s.trim()).filter(s => s) };
             },
         },
         choice: {
@@ -2551,10 +2564,15 @@ window.App.Creator = {
             hint: '問題文<span style="color:#f59e0b;">[タブ]</span>正解<span style="color:#f59e0b;">[タブ]</span>誤答1<span style="color:#f59e0b;">[タブ]</span>誤答2…',
             placeholder: '日本の首都は？\t東京\t大阪\t京都\t名古屋',
             parseLine: (cols, self) => {
-                const [q, ...opts] = cols;
-                if (!q || opts.length < 2 || !opts[0]) return null;
+                const [q, ...raw] = cols;
+                if (!q || raw.length < 2 || !raw[0]) return null;
                 const mode = self.choiceSubtype === 'multi' ? 'multi' : 'single';
-                return { q, c: opts, correct: [0], correctIndex: 0, mode, multi: mode === 'multi', shuffle: true };
+                // 「*」を付けた選択肢が正解（ダウトではダウト）。印が無ければ、選択式は最初が正解
+                const STAR = /^[*＊]\s*/;
+                const opts = raw.map(o => o.replace(STAR, ''));
+                const starred = raw.map((o, i) => STAR.test(o) ? i : -1).filter(i => i >= 0);
+                const correct = starred.length ? starred : (mode === 'multi' ? [] : [0]);
+                return { q, c: opts, correct, correctIndex: correct[0], mode, multi: mode === 'multi', shuffle: true };
             },
         },
         sort: {
@@ -2607,6 +2625,19 @@ window.App.Creator = {
         const panel = document.getElementById('creator-bulk-panel');
         if (!panel) return;
         const target = this._bulkTarget();
+        const PB = window.App.PanelBoard;
+        if (PB && PB.board && PB.active) {
+            const pcClose0 = document.getElementById('creator-view')?.classList.contains('cp-on')
+                ? `<div class="bulk-pc-head"><b>まとめて入力</b><button type="button" id="bulk-pc-close">閉じる</button></div>` : '';
+            panel.innerHTML = `${pcClose0}
+                <p style="color:#c9c9cf; font-size:0.85rem; line-height:1.6; margin:0 0 8px;">パネルクイズは、盤面の下の「まとめて貼り付け」で入れます。</p>
+                <div class="bulk-guide"><span class="bg-q"><b>1行に1問</b>ジャンル［タブ］点［タブ］問題文［タブ］答え</span></div>
+                <p style="color:#6b6b74; font-size:0.72rem; line-height:1.5; margin:6px 0 10px;">表計算ソフトの4列をそのまま貼り付けられます。カンマ区切りでもOK。同じジャンルは同じ列にまとまります。</p>
+                <button type="button" id="bulk-open-board-paste" style="display:block; width:100%; padding:10px 4px; font-size:0.9rem; font-weight:bold; background:rgba(245, 158, 11,0.08); border:1px dashed rgba(245, 158, 11,0.4); border-radius:8px; color:#f59e0b; cursor:pointer;">盤面のまとめて貼り付けを開く</button>`;
+            panel.querySelector('#bulk-pc-close')?.addEventListener('click', () => document.getElementById('creator-edit-subtab-home-btn')?.click());
+            panel.querySelector('#bulk-open-board-paste').onclick = () => { const b = document.getElementById('pbq-board'); if (b) PB.openBoardPaste(b); };
+            return;
+        }
         if (!target) {
             panel.innerHTML = `<p style="color:#666; font-size:0.8rem; text-align:center; padding:30px 0;">この形式では一括追加はご利用いただけません</p>`;
             return;
@@ -2621,13 +2652,13 @@ window.App.Creator = {
         const isTerritory = !!(window.App.Territory && window.App.Territory.isOn && window.App.Territory.isOn(window.App.Data.currentConfig || {}));
         const memoHint = isTerritory ? '1行目にマスに出す字（例: 鮪）、次の行に答え。空いているマスに番号の順で入ります' : isDobon ? '1行目に問題、次の行から選択肢。ダウト（引いたら外れ）の前に「*」' : {
             choice: '1行目に問題、次の行から選択肢。正解の前に「*」',
-            free_written: '1行目に問題、次の行に答え（別解は行を足す）',
+            free_written: '1行目に問題、次の行に答え（別解は「、」で区切る）',
             sort: '1行目に問題、次の行から正しい順に項目',
             multi: '1行目に問題、次の行から答え',
             assoc: '「*」を付けた行が答え、ほかの行がヒント',
         }[target.specKey] || '';
-        const GUIDE = isTerritory ? [['1行目', 'マスに出す字（例: 鮪）', 'q'], ['2行目', '答え（例: まぐろ）', 'a'], ['3行目から', '別解（なくてよい）', 'a2']] : isDobon ? [['1行目', '問題', 'q'], ['2行目から', '選択肢。ダウト（引いたら外れ）の前に「*」', 'c']] : {
-            free_written: [['1行目', '問題', 'q'], ['2行目', '正解', 'a'], ['3行目から', '別解（なくてよい）', 'a2']],
+        const GUIDE = isTerritory ? [['1行目', 'マスに出す字（例: 鮪）', 'q'], ['2行目', '答え（別解は「、」で区切る）', 'a']] : isDobon ? [['1行目', '問題', 'q'], ['2行目から', '選択肢。ダウト（引いたら外れ）の前に「*」', 'c']] : {
+            free_written: [['1行目', '問題', 'q'], ['2行目', '正解（別解は「、」で区切る）', 'a']],
             choice: [['1行目', '問題', 'q'], ['2行目から', '選択肢。正解の前に「*」', 'c']],
             sort: [['1行目', '問題', 'q'], ['2行目から', '項目（正しい順に）', 'c']],
             multi: [['1行目', '問題', 'q'], ['2行目から', '答え（全部が正解）', 'a']],
@@ -2641,9 +2672,9 @@ window.App.Creator = {
             ${mine.length ? `<div class="bulk-mode">${segBtn('add', '追加')}${segBtn('edit', 'まとめて編集')}</div>` : ''}
             <div style="color:#8b8b95; font-size:0.75rem; font-weight:bold; margin-bottom:4px;">${editMode ? `今の問題（${mine.length}問）をメモの形で直す` : 'メモのように書いて、まとめて追加'}</div>
             ${guideHtml}
-            <div style="color:#6b6b74; font-size:0.7rem; line-height:1.5; margin-bottom:6px;">${memoHint}。問題と問題の間は空行で区切ります。${editMode ? '上から順に Q1、Q2… に入ります。画像・この問題のデザインなどはそのまま残ります。' : `表計算ソフトからのコピペ（${spec.hint}）もそのまま使えます。`}</div>
+            <div style="color:#6b6b74; font-size:0.7rem; line-height:1.5; margin-bottom:6px;">${memoHint}。問題と問題の間は空行で区切ります。${editMode ? '上から順に Q1、Q2… に入ります。画像・この問題のデザインなどはそのまま残ります。' : `表計算ソフトからのコピペ（${isDobon ? '問題文<span style="color:#f59e0b;">[タブ]</span>選択肢<span style="color:#f59e0b;">[タブ]</span>選択肢…。ダウトの前に「*」' : spec.hint}）もそのまま使えます。`}</div>
             <textarea id="creator-bulk-input" placeholder="例:
-${isTerritory ? '鮪\nまぐろ\n\n鯨\nくじら' : spec.memo}" style="
+${isTerritory ? '鮪\nまぐろ\n\n鯨\nくじら' : isDobon ? '日本にある山は？\n富士山\n北岳\n*エベレスト\n槍ヶ岳\n\n果物は？\nりんご\n*にんじん\nみかん' : spec.memo}" style="
                 display:block; width:100%; flex:1; height:auto !important; min-height:${editMode ? '50vh' : '140px'} !important; padding:10px; background:#0c0c0f; border:1px dashed rgba(255,255,255,0.25);
                 border-radius:8px; color:#fff; font-size:0.85rem; line-height:1.6; resize:vertical; box-sizing:border-box;
                 outline:none; margin:0 0 6px;
@@ -2699,7 +2730,7 @@ ${isTerritory ? '鮪\nまぐろ\n\n鯨\nくじら' : spec.memo}" style="
         return qs.map(q => {
             const c = (q.c || []).map(one);
             const corr = Array.isArray(q.correct) ? q.correct.map(one) : [];
-            if (k === 'free_written') return [one(q.q), ...corr].join('\n');
+            if (k === 'free_written') return [one(q.q), corr.join('、')].join('\n'); // 別解は「、」で区切る（手入力と同じ）
             if (k === 'choice') {
                 const ci = Array.isArray(q.correct) ? q.correct : (q.correctIndex != null ? [q.correctIndex] : []);
                 return [one(q.q), ...c.map((t, i) => (ci.includes(i) ? '*' : '') + t)].join('\n');
@@ -2796,7 +2827,9 @@ ${isTerritory ? '鮪\nまぐろ\n\n鯨\nくじら' : spec.memo}" style="
                 } else if (key === 'multi') {
                     if (plain.length >= 1) parsed = { q, c: plain, correct: plain };
                 } else if (key === 'free_written') {
-                    if (plain.length >= 1) parsed = { q, correct: plain }; else { parsed = { q, correct: [] }; out.noAnswer++; }
+                    // 別解は「、」で区切る（行を足しても別解として読む）
+                    const answers = plain.flatMap(l => l.split(/[、,，\/／]/)).map(s => s.trim()).filter(Boolean);
+                    if (answers.length >= 1) parsed = { q, correct: answers }; else { parsed = { q, correct: [] }; out.noAnswer++; }
                 }
             }
             if (parsed) out.items.push(parsed); else out.skipped++;

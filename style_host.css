@@ -6136,3 +6136,13 @@ body:has(.qd-ov, .im-ov) :is(#unified-toggle-container, #test-view-dock) { displ
 #host-lobby .hl-sfx { margin-top: 10px; }
 #host-lobby .hl-sfx.hidden { display: none; }
 @media (max-width: 420px) { #host-lobby .hl-seg { grid-template-columns: 1fr; } }
+
+/* パネルクイズ: 上の「題名（任意）」は小さな1行の欄に（問題文用の特大の文字で、エディタの上半分を使っていた）— panel_board.js pbq-edit */
+#creator-view.pbq-edit #question-text { font-size: 1rem !important; line-height: 1.4 !important; height: auto !important; min-height: 40px !important; max-height: 60px !important; padding: 8px 12px !important; text-align: left !important; -webkit-text-stroke: 0 !important; text-shadow: none !important; }
+#creator-view.pbq-edit #creator-monitor-q-area { flex: 0 0 auto !important; height: auto !important; min-height: 0 !important; }
+
+/* 出題者の画面: 下の進行ボタン（第1問 開始など）を、画面の下にいつも見えるように。
+   body が overflow-x:hidden だと body 自体がスクロールの箱になり、position:sticky が効かずに
+   ノートPCの高さでは下までスクロールしないと見えなかった */
+body:has(#host-control-view:not(.hidden)) { overflow-x: clip !important; overflow-y: visible !important; }
+#question-text { text-wrap-style: balance; }

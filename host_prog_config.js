@@ -41,10 +41,11 @@ window.App.ProgConfig = {
                 Object.keys(data).forEach(k => {
                     const item = { ...data[k], key: k };
                     this.localItemsCache[k] = item;
-                    if (select) {
+                    const qn = Array.isArray(item.questions) ? item.questions.length : Object.keys(item.questions || {}).length;
+                    if (select && qn) { // 0問のセットは番組に入れられないので出さない
                         const opt = document.createElement('option');
                         opt.value = k;
-                        opt.textContent = `${item.title} (${item.questions?.length || 0}Q)`;
+                        opt.textContent = `${item.title}（${qn}問）`;
                         select.appendChild(opt);
                     }
                 });
@@ -352,7 +353,7 @@ window.App.ProgConfig = {
                             <div style="font-weight:bold; color:#f59e0b; font-size:1.2em; margin-right:12px; width:24px; text-align:center; flex-shrink:0;">${i + 1}</div>
                             <div class="prog-card-info" onclick="window.App.ProgConfig.openSettings(${i})">
                                 <div class="prog-card-title"><span class="badge-set" style="font-size:0.7em; padding:1px 6px; margin-right:5px;">SET</span>${item.title || 'Untitled'} ${updateBadge}</div>
-                                <div class="prog-card-meta">${dateStr}${dateStr ? ' / ' : ''}${qCount}Q / ${modeLabel}</div>
+                                <div class="prog-card-meta">${dateStr}${dateStr ? ' / ' : ''}${qCount}問 / ${modeLabel}</div>
                                  <div style="font-size:0.75em; color:#888; margin-top:4px;">
                                     <i class="fas fa-cog"></i> 設定を変更するにはタップ
                                 </div>
@@ -538,7 +539,7 @@ window.App.ProgConfig = {
                                 oninput="window.App.ProgConfig.updateOptionLabel(${index}, ${ci}, this.value)"
                                 style="width:100%; background:#111; border:1px solid #444; color:#fff; border-radius:6px; padding:6px 10px; font-size:0.9em; margin-bottom:4px;"
                                 placeholder="選択肢名（例：歴史、1番）">
-                            <div style="font-size:0.75em; color:#666;">${set.title || 'Untitled'} / ${childQ}Q / ${modeLabel}</div>
+                            <div style="font-size:0.75em; color:#666;">${set.title || 'Untitled'} / ${childQ}問 / ${modeLabel}</div>
                         </div>
                         <button class="btn-mini btn-danger" onclick="event.stopPropagation(); window.App.ProgConfig.removeInContainer(${index}, ${ci})" style="padding:4px 10px; font-size:0.85em; flex-shrink:0;">✕</button>
                     </div>

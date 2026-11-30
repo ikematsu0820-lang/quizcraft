@@ -1,5 +1,7 @@
 // 確認用の環境では、作成画面の「初めての人はルール設定を飛ばす」を済んだことにしておく（試験はルール設定から進めるため）
 try { localStorage.setItem('qc_ps_seen', '1'); } catch (e) { /* noop */ }
+// 参加者0人で始める時の確認も出さない（試験は参加者を後から入れるため）
+window.__qcSkipZeroCheck = true;
 // メモリ上の Firebase（画面確認用）— on/once('value')・update・set・remove・push・transaction
 (function () {
   const TS = { '.sv': 'timestamp' };

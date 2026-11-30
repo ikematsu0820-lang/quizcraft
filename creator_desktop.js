@@ -271,6 +271,13 @@ App.CreatorDesktop = {
         let draft;
         try { draft = Object.assign({}, cur, C._readFormDataForPreview()); } catch (e) { return; }
         const missing = check.missing(draft);
+        // 一覧の上の「未完成の問題が◯問」も、直している問題は入力中の中身で数え直す（赤い印と食い違わないように）
+        const warn = document.getElementById('cp-warn');
+        if (warn) {
+            const bad = qs.filter((q, i) => (i === C.editingIndex ? missing : check.missing(q)).length > 0).length;
+            warn.classList.toggle('hidden', !bad);
+            warn.textContent = bad ? `未完成の問題が${bad}問あります（このままでは出題できません）` : '';
+        }
         const row = document.querySelector(`#cp-qlist .cp-qrow[data-idx="${C.editingIndex}"]`);
         if (!row) return;
         row.classList.toggle('cm-bad', missing.length > 0);

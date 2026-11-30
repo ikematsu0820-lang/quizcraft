@@ -688,3 +688,10 @@ img.q-photo.rv-img-zoom { transform: scale(3.2); }
 
 /* モニター: 音を出すために一度押してもらう札（viewer.js showSoundHint） */
 #viewer-sound-hint { position: fixed; right: 16px; bottom: 16px; z-index: 2147483000; padding: 10px 16px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.35); background: rgba(0,0,0,0.75); color: #fff; font-weight: 800; font-size: 14px; cursor: pointer; }
+
+/* 問題文の行の長さをそろえる（最後の行に1〜2文字だけ残らないように）— 足りない時は viewer.js fixOrphan が文字を少し小さくする */
+.q-area { text-wrap-style: balance; word-break: auto-phrase; }
+
+/* 解説の文字の大きさ（reveal.js rvNoteSize）— 中は今まで通り、大・特大は読みやすく */
+.rv-note.rv-note-l { font-size: 4.4cqh !important; line-height: 1.45 !important; }
+.rv-note.rv-note-xl { font-size: 6cqh !important; line-height: 1.4 !important; }

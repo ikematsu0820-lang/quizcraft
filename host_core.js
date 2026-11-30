@@ -43,7 +43,8 @@ window.App.QuizCheck = {
         const correct = arr(q.correct);
         if (q.panel && (t === 'choice' || t.startsWith('multi'))) {
             // パネル指名モード — パネルの文字と答えがそろっていること
-            const panels = arr(q.panels);
+            // 盤面（パネルクイズ）の、問題文も答えも空の欄は使わないパネル — 未完成に数えない
+            const panels = arr(q.panels).filter(p => !(q.panelStyle === 'board' && p && !String(p.pq || '').trim() && !String(p.answer || '').trim()));
             if (panels.length < 1) miss.push('パネル');
             if (panels.some(p => p && !String(p.answer || '').trim())) miss.push('答え（未入力のパネルあり）');
         } else if (t === 'choice') {
@@ -152,7 +153,21 @@ window.App.Ui = {
         if (target) {
             target.classList.remove('hidden');
             window.scrollTo(0, 0);
+            this.setTabTitle(target.id);
         }
+    },
+
+    // タブの名前を画面ごとに（出題用とモニター用のタブが同じ名前で見分けられなかった）
+    TAB_TITLES: {
+        'host-control-view': '司会者', 'viewer-main-view': 'モニター', 'player-game-view': '解答者', 'respondent-view': '参加',
+        'creator-view': '問題を作る', 'host-main-menu-view': 'メニュー', 'host-dashboard-view': 'メニュー',
+    },
+    setTabTitle: function (viewId) {
+        const base = (window.QC_IS_DEV ? '【テスト版】' : '') + 'QuizCraft';
+        const name = this.TAB_TITLES[viewId];
+        const room = viewId === 'host-control-view' ? (window.App.State && window.App.State.currentRoomId)
+            : viewId === 'viewer-main-view' ? (window.App.Viewer && window.App.Viewer.roomId) : null;
+        document.title = name ? `${name}${room ? ` ${room}` : ''} ｜ ${base}` : base;
     },
 
     cacheViews: function () {

@@ -116,7 +116,7 @@ App.PanelBoard = {
             document.getElementById('creator-view')?.classList.toggle('pbq-edit', !!on);
             const qt = document.getElementById('question-text');
             if (qt) {
-                if (on) { if (!qt.dataset.ph0) qt.dataset.ph0 = qt.placeholder; qt.placeholder = '題名（任意）'; }
+                if (on) { if (!qt.dataset.ph0) qt.dataset.ph0 = qt.placeholder; qt.placeholder = '題名（任意）'; qt.style.setProperty('font-size', '16px', 'important'); qt.style.setProperty('text-align', 'left', 'important'); }
                 else if (qt.dataset.ph0) { qt.placeholder = qt.dataset.ph0; delete qt.dataset.ph0; }
             }
         };
@@ -261,7 +261,10 @@ App.PanelBoard = {
     renderBoardEditor: function (C, data) {
         const container = document.getElementById('creator-form-container');
         if (!container) return;
-        const genres = this.padGenres((data && Array.isArray(data.boardGenres)) ? data.boardGenres : this.genresFrom((data && data.panels) || []));
+        // 新しい盤面だけ 4ジャンル×10〜40点の空欄を用意する。保存した盤面を開き直す時は、書いたパネルだけ
+        //   （前は開き直すたびに空のパネル・空のジャンルを足していて、置き換えて保存した盤面に空欄が戻り「未完成」になっていた）
+        const saved = (data && Array.isArray(data.panels) && data.panels.length) ? this.genresFrom(data.panels) : null;
+        const genres = saved || this.padGenres((data && Array.isArray(data.boardGenres)) ? data.boardGenres : []);
         container.innerHTML = '';
         container.style.overflowY = 'auto';
         const board = document.createElement('div');

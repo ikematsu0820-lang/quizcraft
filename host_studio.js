@@ -25,6 +25,7 @@ App.Studio = {
     // 新しく出題を始める時（同じ部屋で次のセット・もう一度「問題を出す」）に、前の出題の状態を消す
     //   前は陣取りの盤面の進行や、前の問題（第2問・解答受付中・問題文）が残っていた
     resetForNewRoom: function () {
+        this._zeroStartOk = false;
         try {
             const T = App.Territory;
             if (T) { if (T.closeHost) T.closeHost(); T.tp = null; T.started = false; T.answers = null; }
@@ -554,10 +555,13 @@ App.Studio = {
 
                 sortedSets.forEach(set => {
                     this.localSetsCache[set.key] = set;
+                    // 問題が0問のセットは出せないので、一覧に出さない（選べない物は出さない）
+                    if (!(set.questions && Object.keys(set.questions).length)) return;
                     const opt = document.createElement('option');
                     opt.value = `set:${set.key}`;
                     const badN = App.QuizCheck ? App.QuizCheck.incompleteIn(set.questions || []).length : 0;
-                    opt.textContent = `${badN ? '［未完成］' : ''}${set.title} (${set.questions?.length || 0}Q)`;
+                    const qn = Array.isArray(set.questions) ? set.questions.length : Object.keys(set.questions || {}).length;
+                    opt.textContent = `${badN ? '［未完成］' : ''}${set.title}（${qn}問）`;
                     setGroup.appendChild(opt);
                 });
             }
@@ -928,6 +932,13 @@ App.Studio = {
     },
 
     setStep: function (stepId) {
+        // 参加者が0人のまま第1問を始めようとした時は、確かめてから（お試し・テストは仮の参加者が後から入るので聞かない）
+        if (stepId === 1 && (App.State.currentQIndex || 0) === 0 && !this._zeroStartOk && !window.__isTrial && !window.__qcSkipZeroCheck
+            && Object.keys(App.Data.players || {}).length === 0 && window.App.Dialog) {
+            window.App.Dialog.confirm('参加者がまだいません。このまま第1問を始めますか？\n（部屋コードかQRで入ってもらってから始めると、全員が最初から遊べます）', { title: '参加者0人', ok: 'このまま始める', cancel: '待つ' })
+                .then(yes => { if (yes) { this._zeroStartOk = true; this.setStep(1); } });
+            return;
+        }
         this.currentStepId = stepId;
         this.setOpenAnswersButton(null); // 解答オープンは一斉解答の出題中/正解表示後だけ
         this.clearTimeLimit(); // Always clear any running time limit timer on step change
@@ -1725,7 +1736,7 @@ App.Studio = {
                     <div style="font-size:1.8em; font-weight:900; color:#ffaa00; width:36px; text-align:center; flex-shrink:0;">${ci + 1}</div>
                     <div style="flex:1; min-width:0;">
                         <div style="font-weight:bold; color:#fff; font-size:1em; margin-bottom:2px;">${opt.label || `${ci + 1}番`}</div>
-                        <div style="font-size:0.75em; color:#666;">${set.title || 'Untitled'} / ${qCount}Q / ${modeLabel}</div>
+                        <div style="font-size:0.75em; color:#666;">${set.title || 'Untitled'} / ${qCount}問 / ${modeLabel}</div>
                     </div>
                     <div style="color:#ffaa00; font-size:0.8em; font-weight:bold; border:1px solid #ffaa00; padding:5px 14px; border-radius:20px; flex-shrink:0;">
                         SELECT

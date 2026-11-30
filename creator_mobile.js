@@ -859,7 +859,12 @@ App.CreatorInput = {
             next.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
             return;
         }
-        // 最後の欄 — 追加して次の問題へ
+        // 最後の欄 — 追加して次の問題へ。ただし最後の欄（正解など）が空の時は追加しない
+        //   （問題文のあと Enter を2回押すと、正解が空のまま未完成で追加されていた）
+        if (!String(e.target.value || '').trim()) {
+            if (window.App.Ui) window.App.Ui.showToast('この欄を入れてから Enter で追加します（空のまま追加する時は「追加して次へ」）');
+            return;
+        }
         const M = window.App.CreatorMobile;
         if (M && M.isMobile() && M.screen === 'edit') { M.next(); return; }
         const C = window.App.Creator;

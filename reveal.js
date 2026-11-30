@@ -21,7 +21,7 @@ App.Reveal = {
         { v: 'inline', t: '問題文の下', sub: '問題文に添える' },
         { v: 'letters', t: '1文字ずつ', sub: '文字を順に表示' },
     ],
-    DEF: { revealStyle: 'band', revealPause: 'now', revealSort: 'all', rvWinners: 'on', rvCount: 'off', rvDist: 'off', rvRate: 'on', rvNote: 'on', rvGain: 'off', judgeCue: 'sound', revealTiming: 'host' },
+    DEF: { revealStyle: 'band', revealPause: 'now', revealSort: 'all', rvWinners: 'on', rvCount: 'off', rvDist: 'off', rvRate: 'on', rvNote: 'on', rvNoteSize: 'l', rvGain: 'off', judgeCue: 'sound', revealTiming: 'host' },
     TAME_MS: 1800,
 
     // ---------------------------------------------------------
@@ -119,7 +119,8 @@ App.Reveal = {
         if (this.on('rvCount', conf, d, q) && t.total) stats.push(`<span class="rv-stat">正解 <b class="rv-count">${t.right}</b>人 / ${t.total}人</span>`);
         if (stats.length) parts.push(`<div class="rv-stats">${stats.join('')}</div>`);
         const note = st.commentary || q.commentary || '';
-        if (this.on('rvNote', conf, d, q) && note) parts.push(`<div class="rv-note">${this.esc(note)}</div>`);
+        // 解説の文字の大きさ（デザイン › 正解表示）— 中・大・特大
+        if (this.on('rvNote', conf, d, q) && note) parts.push(`<div class="rv-note rv-note-${this.esc(this.get('rvNoteSize', conf, d, q))}">${this.esc(note)}</div>`);
         return parts.join('');
     },
 
@@ -366,13 +367,14 @@ App.Reveal = {
             b += this.flagRow('rvCount', '正解者数', conf);
             if (kind === 'choice') b += this.flagRow('rvDist', '選択人数', conf, '選択肢ごと');
             b += this.flagRow('rvNote', '解説', conf, '問題に入力した時');
+            if (g('rvNote') !== 'off') b += R.head('解説の文字の大きさ') + tiles('rvNoteSize', [{ v: 'm', t: '中' }, { v: 'l', t: '大' }, { v: 'xl', t: '特大' }]);
         }
         box.innerHTML = (judge ? sec('判定演出', '〇✕を判定した瞬間', a) : '') + sec('正解表示', 'モニターに正解を出す時', b);
         box.querySelectorAll('.rp-tile[data-rp^="rv-"]').forEach(btn => {
             btn.onclick = () => { conf[btn.dataset.rp.slice(3)] = btn.dataset.val; this.renderDesign(box, conf, onSoft); if (onSoft) onSoft(); };
         });
         box.querySelectorAll('input[data-rv-flag]').forEach(chk => {
-            chk.onchange = () => { conf[chk.dataset.rvFlag] = chk.checked ? 'on' : 'off'; if (onSoft) onSoft(); };
+            chk.onchange = () => { conf[chk.dataset.rvFlag] = chk.checked ? 'on' : 'off'; if (chk.dataset.rvFlag === 'rvNote') this.renderDesign(box, conf, onSoft); if (onSoft) onSoft(); };
         });
     },
 

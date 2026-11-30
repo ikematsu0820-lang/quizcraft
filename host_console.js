@@ -308,7 +308,8 @@ App.HostConsole = {
         const h = this.history[this.history.length - 1];
         b.disabled = !h;
         b.title = h ? `「${h.label}」の前に戻す` : '';
-        b.textContent = h ? `1つ戻る（${h.label}）` : '1つ戻る';
+        // 「1つ戻る（番号表示）」だと、何に戻るのか分かりにくかった — 取り消すものを書く
+        b.textContent = h ? `取り消す：${h.label}` : '1つ戻る';
     },
 
     // ---------------------------------------------------------
