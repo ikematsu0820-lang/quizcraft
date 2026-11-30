@@ -5,7 +5,7 @@ const APP = 'file://' + path.resolve(__dirname, '../../index.html');
 const FAKEFB = path.resolve(__dirname, '../fakefb.js');
 const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
 (async () => {
-  const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+  const b = await chromium.launch(require('fs').existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {});
   const ctx = await b.newContext({ viewport: { width: Number(process.env.W || 1000), height: 760 } });
   await ctx.addInitScript({ path: FAKEFB });
   const h = await ctx.newPage();

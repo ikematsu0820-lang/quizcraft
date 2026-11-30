@@ -19,7 +19,7 @@ const FAKE_AUTH = () => {
   window.firebase.auth = auth;
 };
 (async () => {
-  const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+  const b = await chromium.launch(require('fs').existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {});
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   await ctx.addInitScript({ path: FAKEFB });
   await ctx.addInitScript(FAKE_AUTH);

@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# 変更のたびに GitHub で動かす試験（.github/workflows/tests.yml）— 手元でも同じように動かせる
+#   ・どの試験も、画面のエラー（ERR）が1つでも出たら失敗
+#   ・いくつかの試験は、結果の文字も確かめる（早押しで次の人に解答権が移る、全員が答えたら締め切る など）
+#   使い方: リポジトリの一番上で  bash dev/tests/ci.sh
+set -u
+cd "$(dirname "$0")/../.."
+python3 -m http.server 8765 >/dev/null 2>&1 &
+SERVER=$!
+trap 'kill $SERVER 2>/dev/null' EXIT
+sleep 1
+fail=0
+run() { # 試験の名前 [出てほしい文字]
+  local t=$1; local want=${2:-}
+  local out; out=$(timeout 300 node "dev/tests/$t.js" 2>&1)
+  local code=$?
+  if echo "$out" | grep -q "^ERR "; then echo "NG  $t（画面のエラー）"; echo "$out" | grep "^ERR " | head -5; fail=1; return; fi
+  if [ $code -ne 0 ]; then echo "NG  $t（止まった: $code）"; echo "$out" | tail -5; fail=1; return; fi
+  if [ -n "$want" ] && ! echo "$out" | grep -q "$want"; then echo "NG  $t（「$want」が出ない）"; echo "$out" | tail -5; fail=1; return; fi
+  echo "OK  $t"
+}
+run buzz_pass "after wrong: はなこ"
+run auto_close "+3.8s -> closed"
+run final_reveal "3 1 はなこ 8点"
+run player_buzz_states "2番目に押しました"
+run player_correct
+run player_timer
+run host_lobby
+run host_reveal
+run viewer_reveal
+run rules_tab
+run edit_fields
+run bulk_edit
+run panel_paste_reopen "reopened: 3 rows"
+run saved_list "overlap=false"
+run host_laptop "visible=true"
+exit $fail

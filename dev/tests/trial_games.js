@@ -10,7 +10,7 @@ const CASES = {
   panel: { conf: { mode: 'nominate' }, qs: [{ type: 'multi_oral', panelStyle: 'board', panel: true, q: 'パネルクイズ', panels: [{ label: '文学', pts: 10, pq: '吾輩は猫であるの作者は？', answer: '夏目漱石' }, { label: '文学', pts: 20, pq: '雪国の作者は？', answer: '川端康成' }, { label: '社会', pts: 10, pq: '日本の首都は？', answer: '東京' }, { label: '社会', pts: 20, pq: '一番大きい湖は？', answer: '琵琶湖' }], c: ['夏目漱石', '川端康成', '東京', '琵琶湖'], correct: ['夏目漱石', '川端康成', '東京', '琵琶湖'] }] },
 };
 (async () => {
-  const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+  const b = await chromium.launch(require('fs').existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {});
   for (const kind of (process.env.KINDS || 'numgame,panel').split(',')) {
     const cs = CASES[kind];
     const ctx = await b.newContext({ viewport: { width: Number(process.env.W || 1280), height: Number(process.env.H || 900) } });

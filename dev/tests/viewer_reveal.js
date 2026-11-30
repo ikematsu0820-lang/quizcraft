@@ -6,7 +6,7 @@ const FAKEFB = path.resolve(__dirname, '../fakefb.js');
 const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
 const IMG = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="240"><rect width="400" height="240" fill="#3b82f6"/><circle cx="200" cy="120" r="80" fill="#fbbf24"/><text x="200" y="135" font-size="48" text-anchor="middle" fill="#111">FUJI</text></svg>');
 (async () => {
-  const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+  const b = await chromium.launch(require('fs').existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {});
   const m = await b.newPage({ viewport: { width: 1280, height: 720 } });
   m.on('pageerror', e => { if (!/firebase/.test(e.message)) console.log('ERR', e.message); });
   m.on('console', e => { if (e.type() === 'warning' || e.type() === 'error') console.log('CONSOLE', e.text().slice(0, 200)); });

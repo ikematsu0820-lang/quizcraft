@@ -1,0 +1,24 @@
+# 変更のたびに画面の試験を動かす（dev/tests/ci.sh）— 失敗したら GitHub の画面に赤い印が付く
+name: Tests
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Playwright を入れる
+        run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: 試験
+        env:
+          PLAYWRIGHT: playwright
+        run: bash dev/tests/ci.sh

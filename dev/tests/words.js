@@ -5,7 +5,7 @@ const APP = 'file://' + path.resolve(__dirname, '../../index.html');
 const FAKEFB = path.resolve(__dirname, '../fakefb.js');
 const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
 (async () => {
-  const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+  const b = await chromium.launch(require('fs').existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {});
   const out = {};
   const add = (k, arr) => { out[k] = out[k] || []; arr.forEach(x => { if (!out[k].includes(x)) out[k].push(x); }); };
   const harvest = (sel) => (s => { const root = document.querySelector(s); if (!root) return []; const res = []; const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { const el = n.parentElement; if (!el || !el.offsetParent && getComputedStyle(el).position !== 'fixed') continue; const t = n.textContent.replace(/\s+/g, ' ').trim(); if (t && /[぀-ヿ一-鿿]/.test(t)) res.push(t); } root.querySelectorAll('option').forEach(o => { const t = o.textContent.trim(); if (t) res.push('［選択肢］' + t); }); root.querySelectorAll('input[placeholder],textarea[placeholder]').forEach(i => { if (i.offsetParent && i.placeholder) res.push('［入力例］' + i.placeholder); }); return res; })(sel);

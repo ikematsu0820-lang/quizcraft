@@ -11,7 +11,7 @@ const CASES = [
   { tag: 'written', config: { mode: 'normal', timeLimitEnabled: 'on', timerKind: 'per_q', timeLimitSeconds: 20 }, q: { type: 'free_written', q: '日本で一番長い川は？', correct: ['信濃川'] } },
 ];
 (async () => {
-  const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+  const b = await chromium.launch(require('fs').existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {});
   for (const cs of CASES) {
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
     await ctx.addInitScript({ path: FAKEFB });
