@@ -1167,6 +1167,8 @@ App.CreatorDraft = {
     clear: function () {
         try { localStorage.removeItem(this.key()); } catch (e) { /* noop */ }
         this._last = null;
+        // 保存したら「保存していない下書きがあります」の札も消す（保存しても残っていた）
+        document.getElementById('cm-draft-banner')?.classList.add('hidden');
     },
 
     creatorVisible: function () {
@@ -1182,6 +1184,8 @@ App.CreatorDraft = {
         let snap;
         try { snap = C.snapshot(); } catch (e) { return; }
         if (snap === this._last) return;
+        // 保存した中身のままなら下書きは作らない（保存したあとも下書きが作り直されて、次に開いた時に「保存していない下書き」と出ていた）
+        if (C._savedSnapshot && snap === C._savedSnapshot) { this.clear(); return; }
         const packed = window.App.SetImages ? window.App.SetImages.pack(qs) : { questions: qs, images: [] };
         const sel = document.getElementById('creator-q-type');
         const draft = {

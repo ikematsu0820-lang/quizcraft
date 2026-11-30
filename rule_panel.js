@@ -519,7 +519,7 @@ App.RulePanel = {
         let expire = '';
         if (on && kind === 'per_q') {
             const opts = [
-                { v: 'close', t: '締め切って正解発表' },
+                { v: 'close', t: '締め切る（正解は司会者が出す）' },
                 { v: 'skip', t: 'スルーして次へ' },
             ].concat(oneByOne && conf.mode !== 'buzz' ? [{ v: 'bomb', t: '番の人が脱落（爆弾）' }] : []);
             const cur = opts.some(o => o.v === conf.timerOnExpire) ? conf.timerOnExpire : 'close';
@@ -553,12 +553,15 @@ App.RulePanel = {
             adv += this.row('誤答なら', this.num('rp-t-penalty', parseFloat(conf.timerPenaltyWrong) || 0, '秒へらす', { step: 0.5, zero: '増減なし' }));
         }
 
+        const NUM = ['①', '②', '③'];
+        let hn = 0;
+        const hd = (t) => this.head(`${NUM[hn++]} ${t}`);
         box.innerHTML = `
-            ${this.head('① 制限時間')}
+            ${hd('制限時間')}
             ${this.tiles('tclock', tiles, clock)}
             ${on ? this.row(kind === 'personal' ? '1人の持ち時間' : kind === 'pool' ? 'セット全体で' : '1問', this.num('rp-t-secs', secs, '秒', { min: 1 })) : ''}
-            ${canSec ? `${this.head('② 解答時間')}${this.row(whoLabel, this.num('rp-answer-sec', ansSec, '秒以内に解答', { zero: 'なし' }))}` : ''}
-            ${expire ? `${this.head('③ 時間が来たら')}${expire}` : ''}
+            ${canSec ? `${hd('解答時間')}${this.row(whoLabel, this.num('rp-answer-sec', ansSec, '秒以内に解答', { zero: 'なし' }))}` : ''}
+            ${expire ? `${hd('時間が来たら')}${expire}` : ''}
             ${adv ? this.Cfg().advancedBlock('time', adv) : ''}`;
         this.Cfg().wireAdvancedBlocks(box);
         box.querySelectorAll('[data-rp="tclock"]').forEach(b => {

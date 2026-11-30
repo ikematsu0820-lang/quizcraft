@@ -2099,6 +2099,7 @@ App.Studio = {
         if (conf.gameType === 'survival') {
             const endN = Number(conf.survivalEndCount) || 0;
             const alive = players.filter(p => p.isAlive !== false).length;
+            if (alive === 0) return '全員が脱落したので、セットを終了します'; // 前は全員脱落しても次の問題へ進んでいた
             if (endN && alive <= endN) return `残り${alive}人になったので、セットを終了します`;
         }
         return '';
@@ -2845,7 +2846,11 @@ App.Studio = {
                     this.buzzWinner = null;
                     document.getElementById('studio-sub-info').classList.add('hidden');
                     window.db.ref(`rooms/${roomId}/status`).update({ currentAnswerer: null, isBuzzActive: true });
-                    App.Ui.showToast("誤答のため、他のプレイヤーに解答権が移ります");
+                    // もう押していた人（2番目以降）がいれば、その中で一番早い人に解答権を渡す
+                    //   （前は受付を開き直すだけで、押していた人は「判定中…」のまま止まっていた）
+                    const waiting = this.buzzCandidates(App.Data.players || {}).filter(([pid]) => pid !== snap.key);
+                    App.Ui.showToast(waiting.length ? '誤答のため、次に押した人に解答権が移ります' : '誤答のため、ほかの人が押せます');
+                    setTimeout(() => this.checkBuzz(App.Data.players || {}), 250);
                     this.resumeTimer();
                     // 正解した人が抜けていく時は、もう答えられる人がいなければ終える
                     if (this.wbOn('continue')) this.wbAfterJudge();
@@ -4273,12 +4278,24 @@ App.Studio = {
         const roomId = App.State.currentRoomId;
         const q = App.Data.studioQuestions[App.State.currentQIndex];
         window.db.ref(`rooms/${roomId}/players`).once('value', snap => {
+            // 「先着」「早い順に高得点」は、司会者が〇を付けた順ではなく、答えを送った早さの順で点を付け直す
+            //   （前は司会者の操作の速さで得点が決まっていた）
+            const conf = App.Data.currentConfig || {};
+            const RE = window.App.RuleEngine;
+            const repts = {};
+            if (RE && ['first', 'ranked'].includes(conf.scoreType)) {
+                const openAt = this._answerOpenAt || null;
+                const wins = [];
+                snap.forEach(ps => { const p = ps.val(); if (p && !p.lastResult && p.pendingResult === 'win') wins.push({ key: ps.key, p, ms: RE.answerElapsedMs(p, openAt) }); });
+                wins.sort((a, b) => (a.ms === null ? Infinity : a.ms) - (b.ms === null ? Infinity : b.ms));
+                wins.forEach((w, i) => { repts[w.key] = RE.correctPoints(conf, q, { rank: i, streak: (w.p.streak || 0) + 1 }); });
+            }
             snap.forEach(pSnap => {
                 const p = pSnap.val();
                 if (p.lastResult) return; // already judged
                 if (p.cleared || p.isAlive === false) return; // 勝ち抜け・脱落した人は答えない
                 if (p.pendingResult) {
-                    const pts = p.pendingScore || 0;
+                    const pts = repts[pSnap.key] !== undefined ? repts[pSnap.key] : (p.pendingScore || 0);
                     pSnap.ref.update({
                         periodScore: (p.periodScore || 0) + pts,
                         totalScore: (p.totalScore || 0) + pts,
@@ -4400,6 +4417,8 @@ App.Studio = {
             if (this.timeLimitTimer) { clearTimeout(this.timeLimitTimer); this.timeLimitTimer = null; }
             if (this._timer) { this._timer.remainMs = this._timerRemaining(); this._timer.running = false; this._writeTimer(); }
             window.db.ref(`rooms/${roomId}/status`).update({ step: 'closed' });
+            const ph = document.querySelector('#studio-q-number-large .hc-phase');
+            if (ph) ph.textContent = '締め切り';
             App.Ui.showToast('全員が答えたので締め切りました');
         }, this.AUTO_CLOSE_WAIT_MS);
     },
@@ -4674,6 +4693,9 @@ App.Studio = {
         const stepAtExpire = this.currentStepId;
 
         window.db.ref(`rooms/${roomId}/status`).update({ step: 'closed' });
+        // 司会者の上の進み具合も「締め切り」に（前は「解答受付中」のままだった）
+        const ph = document.querySelector('#studio-q-number-large .hc-phase');
+        if (ph) ph.textContent = '締め切り';
 
         if (kind === 'pool') {
             App.Ui.showToast('持ち時間がなくなりました（残りの問題は出さずにセット終了）');

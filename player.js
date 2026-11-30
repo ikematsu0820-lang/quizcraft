@@ -1200,7 +1200,12 @@ function updateUI() {
         waitMsg.style.background = "rgba(255, 75, 43, 0.1)";
         waitMsg.style.color = "#ff4b2b";
         waitMsg.style.border = "1px solid #ff4b2b";
-        waitMsg.innerHTML = "<b>締め切り</b><br>解答を締め切りました";
+        // 自分が送った答えは締め切りのあとも見せる（手書きは時間切れで画面から消えていた）
+        const a = p.lastAnswer;
+        const mineHtml = (a === null || a === undefined || a === '') ? '<br><span style="font-size:0.9em;">答えは送られていません</span>'
+            : (typeof a === 'string' && a.startsWith('data:image')) ? `<br><span style="font-size:0.85em;">あなたの解答</span><br><img src="${a}" alt="" style="max-width:100%; max-height:22vh; background:#fff; border-radius:8px; margin-top:4px;">`
+            : `<br><span style="font-size:0.9em;">あなたの解答：${describeMyAnswer(a)}</span>`;
+        waitMsg.innerHTML = "<b>締め切り</b><br>解答を締め切りました" + (currentQuestion && currentQuestion.type && !/_oral$/.test(currentQuestion.type) ? mineHtml : '');
     }
     else if (st.step === 'reveal_player') {
         playResultSeOnce(p); // 一斉で出題中に判定された時の正解音・不正解音は、ここで鳴らす
@@ -1414,6 +1419,17 @@ function renderScoreHeader(p) {
     if (p.periodScore === undefined) return;
     area.classList.remove('hidden');
     const rankTxt = view === 'score_rank' && p.rank ? `<span class="score-rank">${p.rank}位</span>` : '';
+    // サバイバル: 点の代わりに「あと◯回ミスで脱落」（どの画面にも出ていなかった）。勝ち抜け: 勝ち抜けまであと◯
+    if (roomConfig.gameType === 'survival') {
+        const lives = parseInt(roomConfig.survivalLives) || 1;
+        const left = Math.max(0, lives - (parseInt(p.survivalMisses) || 0));
+        area.innerHTML = p.isAlive === false ? '<span class="score-rank">脱落</span>' : `<span class="score-rank">あと${left}回ミスで脱落</span>`;
+        return;
+    }
+    if (roomConfig.gameType === 'timerace') {
+        area.innerHTML = `<span id="current-score-value">${p.periodScore || 0}</span>問正解${rankTxt}`;
+        return;
+    }
     area.innerHTML = `<span id="current-score-value">${p.periodScore}</span>点${rankTxt}`;
 }
 
@@ -1933,7 +1949,7 @@ function showFinalResult(roomId, myId, st) {
         if (myData) {
             const mine = myRankIdx < hiddenN;
             document.getElementById('player-my-rank').textContent = mine ? '？' : `${myData.rank}位`;
-            document.getElementById('player-my-score').textContent = mine ? 'まもなく発表' : `${myData.score}点`;
+            document.getElementById('player-my-score').textContent = mine ? 'まもなく発表' : `${myData.score}${roomConfig.gameType === 'timerace' ? '問正解' : '点'}`;
         }
 
         const list = document.getElementById('player-leaderboard');
@@ -1950,7 +1966,7 @@ function showFinalResult(roomId, myId, st) {
             div.className = "lb-row" + (p.id === myId ? " me" : ""); div.removeAttribute("style");
             div.innerHTML = i < hiddenN
                 ? `<span class="lb-rank">${i + 1}</span><span class="lb-name">？？？</span><span class="lb-score">—</span>`
-                : `<span class="lb-rank">${p.rank}</span><span class="lb-name">${String(p.name || "").replace(/</g, "&lt;")}</span><span class="lb-score">${p.score}点</span>`;
+                : `<span class="lb-rank">${p.rank}</span><span class="lb-name">${String(p.name || "").replace(/</g, "&lt;")}</span><span class="lb-score">${p.score}${roomConfig.gameType === 'timerace' ? '問正解' : '点'}</span>`;
             list.appendChild(div);
         });
     });

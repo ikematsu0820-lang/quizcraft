@@ -313,14 +313,59 @@ window.App.Viewer = {
         if (!this._lobbyRef) {
             this._lobbyRoom = this.roomId;
             this._lobbyRef = window.db.ref(`rooms/${this.roomId}/players`);
-            this._lobbyCb = (snap) => { this._lobbyPlayers = snap.val() || {}; paint(); };
+            this._lobbyCb = (snap) => {
+                const prev = this._lobbyPlayers || {};
+                this._lobbyPlayers = snap.val() || {};
+                this.announceOut(prev, this._lobbyPlayers);
+                paint();
+            };
             this._lobbyRef.on('value', this._lobbyCb);
         }
         setTimeout(paint, 0);
     },
 
+    // 脱落・勝ち抜けした人を、その場でモニターに大きく知らせる（前はモニターで発表されなかった）
+    announceOut: function (prev, now) {
+        const stage = document.getElementById('viewer-content');
+        if (!stage || !prev || !Object.keys(prev).length) return;
+        const esc = (v) => String(v || '').replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+        Object.entries(now || {}).forEach(([id, p]) => {
+            const b = prev[id] || {};
+            let msg = '';
+            if (p && p.isAlive === false && b.isAlive !== false) msg = `<b>${esc(p.name)}</b><span>脱落</span>`;
+            else if (p && p.cleared && !b.cleared) msg = `<b>${esc(p.name)}</b><span>勝ち抜け！</span>`;
+            if (!msg) return;
+            const el = document.createElement('div');
+            el.className = 'vw-out' + (p.cleared ? ' win' : '');
+            el.innerHTML = msg;
+            stage.appendChild(el);
+            setTimeout(() => el.remove(), 2600);
+        });
+    },
+    // 勝ち抜け・サバイバル・タイムレースの今の状況を左上に（モニターに何も出ていなかった）
+    updateGameChip: function () {
+        const stage = document.getElementById('viewer-content');
+        const st = this._st || {};
+        const gt = (this.config || {}).gameType;
+        let chip = document.getElementById('viewer-game-chip');
+        const on = stage && ['survival', 'winthrough', 'timerace'].includes(gt) && !['standby', 'final_ranking', 'intermediate_ranking', 'host_ended'].includes(st.step);
+        if (!on) { chip?.remove(); return; }
+        const ps = Object.values(this._lobbyPlayers || {}).filter(p => p && p.name);
+        if (!ps.length) { chip?.remove(); return; }
+        let html = '';
+        if (gt === 'survival') html = `<span>残り</span><b>${ps.filter(p => p.isAlive !== false).length}</b><i>/ ${ps.length}人</i>`;
+        else if (gt === 'winthrough') html = `<span>勝ち抜け</span><b>${ps.filter(p => p.cleared).length}</b><i>人${Number(this.config.winQuota) ? ` / ${Number(this.config.winQuota)}人まで` : ''}</i>`;
+        else {
+            const top = ps.slice().sort((a, b) => (b.periodScore || 0) - (a.periodScore || 0) || (a.periodCorrectTime || 0) - (b.periodCorrectTime || 0))[0];
+            html = `<span>トップ</span><b>${String(top.name).replace(/</g, '&lt;')}</b><i>${top.periodScore || 0}問・${((top.periodCorrectTime || 0) / 1000).toFixed(1)}秒</i>`;
+        }
+        if (!chip) { chip = document.createElement('div'); chip.id = 'viewer-game-chip'; stage.appendChild(chip); }
+        chip.innerHTML = html;
+    },
+
     // 一斉解答の受付中は「解答 3/8人」を右上に（司会もしやすく、会場も盛り上がる）
     updateAnsweredChip: function () {
+        try { this.updateGameChip(); } catch (e) { /* noop */ }
         const stage = document.getElementById('viewer-content');
         const st = this._st || {};
         let chip = document.getElementById('viewer-answered-chip');
@@ -537,9 +582,10 @@ window.App.Viewer = {
             const q = this.questions[st.qIndex] || {};
             if (this.readAloud(q)) this.renderScoreBoard(mainText, st);
             else this.renderQuestionLayout(viewContainer, mainText, q, st, st.revealedMulti);
+            // 締め切りの札は問題文に重ねず、画面の下に帯で（「TIME UP!」が問題文の上に重なって読みにくかった）
             const msg = document.createElement('div');
-            msg.style = "position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); font-size:12cqh; font-weight:900; color:var(--th-bad, #ff3d00); text-shadow:0 0 40px rgba(0,0,0,0.9); animation:popInCenter 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); z-index:500;";
-            msg.textContent = "TIME UP!";
+            msg.style = "position:absolute; left:0; right:0; bottom:3cqh; margin:0 auto; width:max-content; padding:1cqh 4cqw; border-radius:999px; background:var(--th-bad, #dc2626); color:#fff; font-size:5cqh; font-weight:900; letter-spacing:0.1em; box-shadow:0 1cqh 3cqh rgba(0,0,0,0.5); z-index:500;";
+            msg.textContent = "締め切り";
             mainText.appendChild(msg);
         }
         // --- 5. REVEAL PLAYER ANSWERS (Phase 4: FLIP) ---
@@ -1458,7 +1504,7 @@ window.App.Viewer = {
             const conf = this.config || {};
             const sorted = RE ? RE.sortPlayers(Object.values(players), conf, 'periodScore')
                 : Object.values(players).sort((a, b) => (b.periodScore || 0) - (a.periodScore || 0));
-            const showTime = conf.tieBreak === 'time';
+            const showTime = conf.tieBreak === 'time' || conf.gameType === 'timerace'; // タイムレースは合計時間も出す
             const arr = sorted.map(p => ({
                 name: p.name,
                 score: p.periodScore || 0,
@@ -1485,7 +1531,7 @@ window.App.Viewer = {
                 rows += `<div class="th-rank-row${p.rank <= 3 ? ` th-rank-top th-rank-${p.rank}` : ''}${justOpened ? ' th-rank-open' : ''}" style="animation-delay:${justOpened ? '0.1' : (0.2 + i * 0.12).toFixed(2)}s">
                         <div class="th-rank-no">${p.rank}</div>
                         <div class="th-rank-name">${esc(p.name)}</div>
-                        <div class="th-rank-score">${p.score}<span>点</span>${p.time !== null ? `<small>${(p.time / 1000).toFixed(2)}秒</small>` : ''}</div>
+                        <div class="th-rank-score">${p.score}<span>${conf.gameType === 'timerace' ? '問正解' : '点'}</span>${p.time !== null ? `<small>${(p.time / 1000).toFixed(2)}秒</small>` : ''}</div>
                     </div>`;
             });
             container.innerHTML = `<div class="th-rank">

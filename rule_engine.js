@@ -291,6 +291,8 @@ App.RuleEngine = {
     //   info.hint   … 連想クイズで正解した時のヒントの数（1始まり）
     correctPoints: function (conf, q, info = {}) {
         const c = conf || {};
+        // タイムレースは正解した数を数える — 1問1点（配点・ボーナスは使わない）
+        if (c.gameType === 'timerace') return 1;
         let pts;
         if (c.scoreType === 'hint' && info.hint) {
             const table = Array.isArray(c.hintPts) ? c.hintPts : [];
@@ -307,6 +309,8 @@ App.RuleEngine = {
     // 間違えた時に引く点（どの解答権でも同じ。未設定の保存済みセットは問題ごとの減点）
     wrongLoss: function (conf, q) {
         const c = conf || {};
+        // タイムレース（正解数で競う）・サバイバル（ミスの回数で競う）は点を引かない — 引くと「0点」など勝ち方と違う数が出ていた
+        if (c.gameType === 'timerace' || c.gameType === 'survival') return 0;
         const d = c.mode === 'buzz' && (c.wrongDeduct === undefined || c.wrongDeduct === null || c.wrongDeduct === '') ? c.buzzDeduct : c.wrongDeduct;
         if (d === undefined || d === null || d === '') return (q && q.loss) || 0;
         return Number(d) || 0;
@@ -343,6 +347,13 @@ App.RuleEngine = {
             parts.push('司会者に指名されたら答えます。');
         }
         if (this.readAloud(c, ctx)) parts.push('問題は司会者が読み上げます。');
+        // 点の入り方・減点・勝ち方・時間も伝える（前は答え方の1行だけで、減点・勝ち抜け・脱落・制限時間が伝わらなかった）
+        //   設定画面の「今のルール」と同じ文から、最初の「だれが・どう答える」の文だけ外して付ける
+        try {
+            const full = this.describe(c, questions);
+            const rest = full.slice(full.indexOf('。') + 1).replace(/^問題文は画面に出さず[^。]*。/, '');
+            if (rest) parts.push(rest);
+        } catch (e) { /* noop */ }
         return parts.join('');
     },
 

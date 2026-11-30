@@ -41,7 +41,7 @@ const MODE = process.argv[2] || 'buzz';
   await press(/開始/); await p.waitForTimeout(1500);
   console.log('1', await bar());
   await p.screenshot({ path: `${OUT}/tpt-1.png` });
-  for (let round = 0; round < 6; round++) {
+  for (let round = 0; round < Number(process.env.ROUNDS || 6); round++) {
     const bt = await bar();
     if (/お試しが終わりました/.test(bt)) break;
     if (/早押し受付中/.test(bt)) {
