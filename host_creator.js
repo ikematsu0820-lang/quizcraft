@@ -323,6 +323,13 @@ window.App.Creator = {
             q: window.App.SetImages.pack(window.App.Data.createdQuestions || []),
             d: window.App.Data.currentDesign || {},
             c: window.App.Data.currentConfig || {}
+        }, (k, v) => {
+            // 中身の同じ問題を、開いて閉じただけで「変わった」としないよう、空の値・既定の値は数えない
+            //   （スマホで問題を開いて戻ると、空の欄が null・既定の「1つ選ぶ」「並びを混ぜる」などが書き足されていた）
+            if (k === 'shuffle') return v === false ? false : undefined; // 並びを混ぜるのが既定 — 混ぜない時だけ数える
+            if (v === null || v === undefined || v === '' || v === false) return undefined;
+            if (k === 'mode' && v === 'single') return undefined;
+            return v;
         });
     },
 

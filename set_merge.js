@@ -110,7 +110,7 @@ App.SetMerge = {
             const raw = Array.isArray(item.questions) ? item.questions : Object.values(item.questions || {});
             const qs = window.App.SetImages ? window.App.SetImages.unpack(raw, item.images) : raw;
             if (this.family(qs[0]) !== fam) {
-                body.innerHTML = `<p class="sm-empty">このセットは形式が違うので取り込めません（${this.esc(this.NAMES[this.family(qs[0])] || 'ほかの形式')}）。</p><button type="button" class="ps-back sm-backlist">セットの一覧に戻る</button>`;
+                body.innerHTML = `<p class="sm-empty">このセットは形式が違うので取り込めません（${this.esc(this.NAMES[this.family(qs[0])] || 'ほかの形式')}）。</p><button type="button" class="ps-back sm-backlist">セットの一覧へ戻る</button>`;
                 body.querySelector('.sm-backlist').onclick = () => this.open();
                 return;
             }

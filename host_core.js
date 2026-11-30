@@ -202,6 +202,8 @@ window.App.Ui = {
     showToast: function (msg) {
         const container = document.getElementById('toast-container');
         if (!container) return;
+        // お知らせは1つずつ — 前のものに重ねて縦に並べない（「保存しています…」と「保存しました」が2つ並んで上の操作を隠していた）
+        container.querySelectorAll('.toast-msg').forEach(el => el.remove());
         const div = document.createElement('div');
         div.className = 'toast-msg';
         div.textContent = msg;

@@ -124,7 +124,7 @@ App.PlayStyle = {
             ov.innerHTML = `
                 <div class="ps-panel" role="dialog" aria-label="遊び方を選ぶ">
                     <div class="ps-head">
-                        <button type="button" class="ps-back">形式選択に戻る</button>
+                        <button type="button" class="ps-back">形式選択へ戻る</button>
                         <div class="ps-title"><span class="ps-format">${f.name}</span>ルール設定</div>
                     </div>
                     ${whoOk.length > 1 ? `<div class="ps-step">${step('解答権')}
@@ -223,16 +223,9 @@ App.PlayStyle = {
         chip.classList.toggle('hidden', !t);
         const M = window.App.CreatorMobile;
         const mobile = !!(M && M.isMobile && M.isMobile() && M.openSheet);
-        // スマホ: セットの設定（ルール・デザイン）の入口をこの札1つにまとめる
-        let look = '';
-        if (mobile) {
-            const d = window.App.Data.currentDesign || {};
-            const Th = window.App.Themes;
-            const th = Th && Th.get && Th.get(d.themeId);
-            look = th ? th.name : (d.themeId ? 'カスタム' : 'スタジオ');
-        }
+        // スマホ: 押すとセットの設定（ルール・デザイン）が開く
         chip.innerHTML = `<span class="ps-chip-k">ルール</span><span class="ps-chip-v">${t}</span>`
-            + (look ? `<span class="ps-chip-k">デザイン</span><span class="ps-chip-v">${look}</span>` : '')
+            // スマホは狭いので、デザインは出さない（下のボタンのデザインから開ける）— 1行にまとめる
             + `<span class="ps-chip-go">${mobile ? '見る' : 'ルールを見る'}</span>`;
         chip.onclick = () => {
             if (mobile) { M.openSheet('menu'); return; }

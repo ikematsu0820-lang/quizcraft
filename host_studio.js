@@ -3856,6 +3856,8 @@ App.Studio = {
                     return;
                 }
                 const ok = b.dataset.deskJudge === '1';
+                // パネルクイズ・パネル指名: パネルの点を入れて答えに裏返す（前は普通の判定に流れて1点だけ・パネルが開かず進めなかった）
+                if (this._pb && this.pbJudge) { this.pbJudge(ok); return; }
                 if (mode === 'buzz' && this.wbOn('queue')) this.judgeWrittenQueue(sel.id, ok); // 早押し×手書き（押した順に並べる）
                 else if (mode === 'buzz' && sel.id === this.buzzWinner) this.judgeBuzz(ok); // 早押しの判定（誤答時の処理も含む）
                 else if (mode === 'solo') this.judgeBuzz(ok);

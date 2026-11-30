@@ -25,18 +25,22 @@ const CASES = {
     const st = () => p.evaluate(() => { const s = window.__trialStore; const id = Object.keys(s.root.rooms)[0]; const r = s.root.rooms[id]; return JSON.stringify({ step: r.status.step, ans: r.status.currentAnswererName || null, ng: r.status.ng ? { turn: r.status.ng.turn, totals: r.status.ng.totals, fin: r.status.ng.finished } : null, pb: r.status.pb ? { sel: r.status.pb.sel, fin: r.status.pb.finished } : null }); });
     for (let i = 0; i < 14; i++) {
       const t = await bar();
-      console.log(kind, i, t, '|', await st());
+      console.log(kind, i, t, '|', await st(), '|', await p.evaluate(() => { const s = window.__trialStore; const id = Object.keys(s.root.rooms)[0]; return Object.values(s.root.rooms[id].players || {}).map(x => x.name + ':' + (x.periodScore || 0)).join(' '); }));
       if (/もう一度/.test(t)) break;
       // 押す物を選ぶ: 指名があれば「あなた」、数字予想であなたの番ならスマホで選ぶ、ほかは最初のボタン
       const did = await p.evaluate(() => {
         const bs = [...document.querySelectorAll('#trial-ov .tr-b')];
         const nom = bs.find(x => /あなた を指名/.test(x.textContent));
         if (nom) { nom.click(); return 'nominate'; }
+        // パネルを選んだあとの判定は〇（正解）を押す — パネルが裏返って点が入るか見る
+        const okb = bs.find(x => /〇 正解/.test(x.textContent));
+        if (okb && window.__lastPick === 'panel') { window.__lastPick = ''; okb.click(); return 'ok'; }
         return '';
       });
       if (!did) {
         const pf = p.frames().find(f => /autoName/.test(f.url()));
         const picked = pf ? await pf.evaluate(() => { const c = [...document.querySelectorAll('#player-numgame [data-ng-idx], #player-numgame button')].find(x => !x.disabled && x.offsetParent); if (c) { c.click(); return true; } const pc = [...document.querySelectorAll('#player-panelboard .pbp-panel')].find(x => x.offsetParent && !x.disabled && !x.classList.contains('sel')); if (pc) { pc.click(); return 'panel'; } return false; }).catch(() => false) : false;
+        if (picked === 'panel') await p.evaluate(() => { window.__lastPick = 'panel'; });
         if (!picked) await p.evaluate(() => document.querySelectorAll('#trial-ov .tr-b')[0]?.click());
       }
       await p.waitForTimeout(2600);

@@ -47,7 +47,7 @@ App.CreatorDesktop = {
                     <button type="button" id="cp-preview-btn" class="cp-preview-btn">プレビュー</button>
                 </div>
                 <div id="cp-center-slot"></div>
-                <div class="cp-shortcuts">Ctrl / ⌘ + Enter：追加して次へ（直して次へ）　　Ctrl / ⌘ + S：追加して完了</div>
+                <div class="cp-shortcuts">Ctrl / ⌘ + Enter：追加して次へ（直して次へ）　　Ctrl / ⌘ + S：保存して完了</div>
             </section>
             <aside id="cp-right">
                 <div class="cp-tabs" role="tablist">

@@ -95,7 +95,7 @@ App.CreatorMobile = {
         const head = document.createElement('div');
         head.id = 'cm-edit-head';
         head.innerHTML = `
-            <button type="button" id="cm-back-btn" class="cm-ghost-btn">一覧に戻る</button>
+            <button type="button" id="cm-back-btn" class="cm-ghost-btn">問題一覧へ戻る</button>
             <span id="cm-edit-title"></span>
         `;
         view.insertBefore(head, wrap);
@@ -111,7 +111,7 @@ App.CreatorMobile = {
         editBar.className = 'cm-bottom-bar';
         editBar.innerHTML = `
             <button type="button" id="cm-preview-btn" class="cm-bar-btn">${window.App.Icons.svg('monitor')}<span>プレビュー</span></button>
-            <button type="button" id="cm-done-btn" class="cm-bar-btn cm-done">追加して完了</button>
+            <button type="button" id="cm-done-btn" class="cm-bar-btn cm-done">保存して完了</button>
             <button type="button" id="cm-next-btn" class="cm-bar-btn cm-primary">次の問題へ</button>
         `;
         view.appendChild(editBar);
@@ -139,6 +139,7 @@ App.CreatorMobile = {
         pv.className = 'hidden';
         pv.innerHTML = `
             <div id="cm-preview-frame"><div id="cm-preview-stage" class="cm-stage"></div></div>
+            <div id="cm-preview-rot"></div>
             <div class="cm-preview-bar">
                 <button type="button" class="cm-pill" data-cm-step="bridge">ブリッジ</button>
                 <button type="button" class="cm-pill" data-cm-step="question">問題</button>
@@ -257,13 +258,13 @@ App.CreatorMobile = {
         const nextBtn = document.getElementById('cm-next-btn');
         // 左上のボタン — 押すと戻る先をそのまま書く（「戻る」は来た画面に戻る時だけ）
         const back = document.getElementById('cm-back-btn');
-        if (back) back.textContent = !this._fromSelect ? '一覧に戻る' : qs.length ? '問題一覧へ' : '形式選択に戻る';
+        if (back) back.textContent = (!this._fromSelect || qs.length) ? '問題一覧へ戻る' : '形式選択へ戻る'; // 呼び名は「◯◯へ戻る」にそろえる
         const board = !!(window.App.PanelBoard && window.App.PanelBoard.board);
         document.getElementById('cm-edit-bulk')?.classList.toggle('hidden', C.editingIndex !== null || board);
         const doneBtn = document.getElementById('cm-done-btn');
         if (doneBtn) {
             doneBtn.classList.toggle('hidden', board);
-            doneBtn.textContent = C.editingIndex === null ? '追加して完了' : '直して完了';
+            doneBtn.textContent = '保存して完了'; // 一覧の画面・PCと同じ呼び名（書いている問題も入れて保存する）
         }
         if (board) {
             if (el) el.textContent = 'パネルクイズの盤面';
@@ -658,12 +659,20 @@ App.CreatorMobile = {
         this.fitPreview();
     },
 
-    // 縦持ちでも16:9が大きく見えるよう、縦長の画面では90度回して表示する
+    // 縦持ちの時は、まず縦のまま横幅いっぱいに出す（回した盤面は縦持ちのままだと読みにくかった）。
+    //   画面を押すと90度回して大きく見られる（もう一度押すと戻る）
+    _previewRotate: false,
     fitPreview: function () {
         const frame = document.getElementById('cm-preview-frame');
         if (!frame || document.getElementById('cm-preview').classList.contains('hidden')) return;
         const W = window.innerWidth, H = window.innerHeight - 64; // 下のボタン分
-        const portrait = H > W;
+        const portrait = H > W && this._previewRotate;
+        if (!frame._rotWired) {
+            frame._rotWired = true;
+            frame.addEventListener('click', () => { if (window.innerHeight > window.innerWidth) { this._previewRotate = !this._previewRotate; this.fitPreview(); } });
+        }
+        const hint = document.getElementById('cm-preview-rot');
+        if (hint) hint.textContent = H > W ? (this._previewRotate ? '画面を押すと縦に戻ります' : '画面を押すと横向きで大きく見られます') : '';
         const availW = portrait ? H : W, availH = portrait ? W : H;
         const w = Math.min(availW, availH * 16 / 9);
         const h = w * 9 / 16;
@@ -828,7 +837,9 @@ App.CreatorInput = {
                 if (el.offsetParent && !el.readOnly && !el.disabled && !list.includes(el)) list.push(el);
             });
         }
-        return list;
+        // 解説（なくてよい欄）は Enter の順番に入れない — スマホでは正解の下に出ていて、正解の欄で Enter を押すと
+        // 追加されずに解説へ移っていた（PCと動きをそろえる）
+        return list.filter(el => !el.matches('[data-rvq], .rv-notebox *'));
     },
 
     onKeyDown: function (e) {

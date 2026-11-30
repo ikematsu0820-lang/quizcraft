@@ -195,6 +195,9 @@ App.Trial = {
                 if (players.length) hint = (hint ? hint + ' — ' : '') + '答える人を指名してください';
             }
         } catch (e) { /* noop */ }
+        // 「このボードを終える」は押し間違えると盤面が終わるので、目立たない色で一番うしろに（指名のボタンの隣に置かない）
+        const endIdx = btns.findIndex(b => /このボードを終える|途中で終える/.test(b.t));
+        if (endIdx >= 0 && btns.length > 1) { const [e] = btns.splice(endIdx, 1); e.cls = 'sub tr-end'; btns.push(e); }
         const key = JSON.stringify([mode, hint, btns.map(b => [b.t, b.cls, b.off])]);
         this._btnEls = btns;
         if (key === this._barKey) return;

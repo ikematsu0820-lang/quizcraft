@@ -6146,3 +6146,24 @@ body:has(.qd-ov, .im-ov) :is(#unified-toggle-container, #test-view-dock) { displ
    ノートPCの高さでは下までスクロールしないと見えなかった */
 body:has(#host-control-view:not(.hidden)) { overflow-x: clip !important; overflow-y: visible !important; }
 #question-text { text-wrap-style: balance; }
+#trial-ov .tr-b.tr-end { background: transparent !important; color: #a1a1aa !important; border: 1px solid #3a3a42 !important; box-shadow: none !important; margin-left: 12px; } /* 「このボードを終える」は控えめに一番うしろ（trial.js） */
+
+/* 保存したセットの一覧: セット名と「◯問・◯KB・日付」の行が重ならないように（端末によって2行目の高さを読み違えていた）
+   — 名前は普通の箱で2行まで、下の行とは間をあけて縦に並べる */
+#saved-items-view .item-main { display: flex !important; flex-direction: column !important; gap: 6px !important; }
+#saved-items-view .item-title { display: block !important; -webkit-line-clamp: unset !important; max-height: 2.8em !important; overflow: hidden !important; margin: 0 !important; word-break: break-word; }
+#saved-items-view .item-meta { margin: 0 !important; line-height: 1.5 !important; }
+
+/* 入力画面の上の「ルール ◯◯ 見る」— 見出しが2行に折れず、中身が長い時は「…」で1行に（play_style.js updateChip） */
+#creator-playstyle-chip { display: inline-flex !important; align-items: center; gap: 6px; max-width: 100%; min-width: 0; flex-wrap: nowrap !important; }
+#creator-playstyle-chip .ps-chip-k, #creator-playstyle-chip .ps-chip-go { flex: none; white-space: nowrap; }
+#creator-playstyle-chip .ps-chip-v { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#creator-playstyle-chip.hidden { display: none !important; }
+
+/* 問題を作る画面のお知らせは、上の戻るボタン・見出しを隠さないよう、下のボタンの上に出す */
+body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+
+/* スマホのプレビューの下のボタン: 5つが画面の幅に収まるように（「ブリッジ」「閉じる」が端で切れていた） */
+.cm-preview-bar { padding-left: 8px; padding-right: 8px; gap: 6px !important; }
+.cm-preview-bar .cm-pill { min-width: 0 !important; flex: 1 1 0; padding: 0 6px !important; font-size: 0.85rem; white-space: nowrap; }
+#cm-preview-rot { position: absolute; left: 0; right: 0; bottom: calc(70px + env(safe-area-inset-bottom)); text-align: center; color: #8b8b95; font-size: 12px; pointer-events: none; }

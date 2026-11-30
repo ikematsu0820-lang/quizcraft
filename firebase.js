@@ -30,6 +30,10 @@ if (QC_IS_DEV) {
     //   どれも押せない飾り（下のボタンなどの邪魔をしない）
     document.title = '【テスト版】' + document.title;
     document.addEventListener('DOMContentLoaded', () => {
+        // お試し・モニターの埋め込みなど、画面の中に入った画面には出さない（外の画面に1つだけ）
+        let inner = false;
+        try { inner = window.self !== window.top; } catch (e) { inner = true; }
+        if (inner) return;
         const frame = document.createElement('div');
         frame.id = 'qc-dev-frame';
         frame.style.cssText = 'position:fixed;inset:0;z-index:2147483000;pointer-events:none;box-shadow:inset 0 0 0 3px #a855f7;';

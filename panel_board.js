@@ -461,6 +461,9 @@ App.PanelBoard = {
                 const sec = secOf(r.name) || this.addGenre(board, { name: r.name, items: [] });
                 this.addBoardItem(sec.querySelector('.pbq-items'), r);
             });
+            // ジャンルのタブ（件数）を入れた中身で描き直す（前はタブを押すまで「0/0」のままだった）
+            this._gTab = Math.min(this._gTab || 0, board.querySelectorAll('.pbq-genre').length - 1);
+            if (this.showGenre) this.showGenre(board, Math.max(0, this._gTab)); else this.renderGenreTabs(board);
             window.App.Ui.showToast(`${rows.length}問を盤面に入れました`);
             close();
         };
