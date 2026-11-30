@@ -74,7 +74,7 @@ h2 { font-size: 1.12rem; font-weight: 800; margin: 0 0 4px; }
       <div class="item"><span class="no">C5</span><div class="what"><b>ルール設定の画面が、形式によって出たり出なかったりする</b><span>パネルクイズとダウトは飛ばし、陣取りは出る</span></div><span class="tag t-mid">直す</span></div>
       <div class="item"><span class="no">C6</span><div class="what"><b>セット名が残らないことがある</b><span>こちらでは再現しない。保存後もセットを開いたままにしたので直った可能性あり。再発したら操作の順番を</span></div><span class="tag t-wait">決め待ち</span></div>
       <div class="item"><span class="no">C7</span><div class="what"><b>形式を選んだ直後に、形式選択とルール設定の画面が重なる</b><span>PC では再現しない。スマホで起きたなら画面がほしい</span></div><span class="tag t-wait">決め待ち</span></div>
-      <div class="item"><span class="no">C9</span><div class="what"><b>説明のないボタン・チェック</b><span>多答の「通常／ランキング／パネル指名」、選択式の「○×形式」「次の問題も同じ選択肢」</span></div><span class="tag t-hold">保留</span></div>
+      <div class="item"><span class="no">C9</span><div class="what"><b>説明のないボタン・チェック</b><span>決めた: 説明は付けない</span></div><span class="tag t-done">決めた</span></div>
     </div>
   </section>
 
@@ -96,7 +96,7 @@ h2 { font-size: 1.12rem; font-weight: 800; margin: 0 0 4px; }
     <h2>D 決めること</h2>
     <p class="sub">詳しくは「クイズ内イベント一覧」「クイズの効果音の洗い出し」のページ</p>
     <div class="list">
-      <div class="item"><span class="no">D9</span><div class="what"><b>司会者が解答者として一緒に遊ぶ（スマホだけの時）</b><span>決めた: 保留のまま（E3 のあとで考える）</span></div><span class="tag t-done">決めた</span></div>
+      <div class="item"><span class="no">D9</span><div class="what"><b>ほかの人が作ったセットを選んで遊べる（公開セット）</b><span>司会者も一緒に遊ぶ形の代わりに、作った人が公開したセットを一覧から選び、みんなと同じ解答者として遊べる形。大きめの作業。作り方は相談</span></div><span class="tag t-wait">決め待ち</span></div>
     </div>
   </section>
 
@@ -105,14 +105,14 @@ h2 { font-size: 1.12rem; font-weight: 800; margin: 0 0 4px; }
     <div class="list">
       <div class="item"><span class="no">E1</span><div class="what"><b>本番のデータベースの決まりを Firebase で公開する</b><span>仕組み（解答者の匿名ログイン・テストのセットの置き場所）は本番に入れた。持ち主が本番の Firebase で「匿名」のログインを有効にし、database.rules.json の決まりを公開する</span></div><span class="tag t-wait">決め待ち</span></div>
       <div class="item"><span class="no">E2</span><div class="what"><b>本番の Google ログイン画面の名前を「QuizCraft」に</b><span>今は「project-556267695492」と出る（Firebase の画面で持ち主が変える）</span></div><span class="tag t-wait">決め待ち</span></div>
-      <div class="item"><span class="no">E5</span><div class="what"><b>新しいゲーム「画像クイズ」（モザイク・ぼかし・拡大から全体へ など）</b></div><span class="tag t-hold">保留</span></div>
-      <div class="item"><span class="no">E6</span><div class="what"><b>多答（パネル指名）のプレビュー・お試しを盤面ごとに</b></div><span class="tag t-hold">保留</span></div>
-      <div class="item"><span class="no">E7</span><div class="what"><b>解答者のスマホにモニターを映すのを、出題の途中でも切り替えられるように</b></div><span class="tag t-hold">保留</span></div>
-      <div class="item"><span class="no">E8</span><div class="what"><b>画像を Storage に移す（通信量とお金の対策）</b></div><span class="tag t-hold">保留</span></div>
-      <div class="item"><span class="no">E9</span><div class="what"><b>自動テスト（Firebase の模擬環境で決まりも確かめる）を GitHub で毎回動かす</b></div><span class="tag t-hold">保留</span></div>
-      <div class="item"><span class="no">E10</span><div class="what"><b>人数のテスト（30〜100人）・再接続の確認・エラーの把握</b></div><span class="tag t-hold">保留</span></div>
-      <div class="item"><span class="no">E11</span><div class="what"><b>デザインの残り</b><span>部品を自由に動かす配置、ゲーム画面の色をテーマの値に、モニターの大きさを cqh に</span></div><span class="tag t-hold">保留</span></div>
-      <div class="item"><span class="no">E12</span><div class="what"><b>お金を取るなら: 利用規約・プライバシーポリシー・料金と決済・人数の上限・問い合わせ</b></div><span class="tag t-hold">保留</span></div>
+      <div class="item"><span class="no">E5</span><div class="what"><b>新しいゲーム「画像クイズ」（モザイク・ぼかし・拡大から全体へ など）</b><span>作るとしても、どこに入れるか（形式の一つ／ゲーム／問題の見せ方の一つ）は相談</span></div><span class="tag t-wait">決め待ち</span></div>
+      <div class="item"><span class="no">E6</span><div class="what"><b>多答（パネル指名）のプレビュー・お試しを盤面ごとに</b><span>決めた: 作る</span></div><span class="tag t-mid">作る</span></div>
+      <div class="item"><span class="no">E7</span><div class="what"><b>解答者のスマホにモニターを映すのを、出題の途中でも切り替えられるように</b><span>決めた: 作る（待合室だけでなく途中でも「会場／スマホだけ」）</span></div><span class="tag t-mid">作る</span></div>
+      <div class="item"><span class="no">E8</span><div class="what"><b>画像を Storage に移す（通信量とお金の対策）</b><span>決めた: 大人数で使う前にやる（料金プランの確認から）</span></div><span class="tag t-hold">保留</span></div>
+      <div class="item"><span class="no">E9</span><div class="what"><b>自動テスト（Firebase の模擬環境で決まりも確かめる）を GitHub で毎回動かす</b><span>決めた: 作る</span></div><span class="tag t-mid">作る</span></div>
+      <div class="item"><span class="no">E10</span><div class="what"><b>人数のテスト（30〜100人）・再接続の確認・エラーの把握</b><span>決めた: 当面は少人数なのであとで</span></div><span class="tag t-hold">保留</span></div>
+      <div class="item"><span class="no">E11</span><div class="what"><b>デザインの残り</b><span>決めた: ゲーム画面（パネル・数字予想・陣取りなど）の色を基本はテーマにそろえ、作る人がデザインで変えられるようにする。部品の自由な配置は作らない</span></div><span class="tag t-mid">作る</span></div>
+      <div class="item"><span class="no">E12</span><div class="what"><b>お金を取る準備: 利用規約・プライバシーポリシー・料金と決済・人数の上限・問い合わせ</b><span>決めた: お金を取る予定あり。無料と有料の分け方から相談</span></div><span class="tag t-wait">決め待ち</span></div>
     </div>
   </section>
 </div>
