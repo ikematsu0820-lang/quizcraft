@@ -1,0 +1,96 @@
+/* =========================================================
+ * qc_sfx.js — 最初からある効果音（音のファイルを用意しなくても鳴る）
+ *
+ *   ブラウザの中で音を作って鳴らす（Web Audio）。持ち主と決めた最初の4つ＋正解音:
+ *     buzz     … 早押しのピンポン（押した人が決まった時）
+ *     correct  … 正解（ピンポンピンポン）
+ *     wrong    … 不正解のブブー
+ *     drumroll … 発表前のドラムロール（最終結果の順位を開く前）
+ *     fanfare  … 最後のファンファーレ（1位の発表）
+ *   セットのデザインで音を選んでいる時はそちらが優先（player.js の playSound）。
+ *   モニターの埋め込み（解答者のスマホの上・司会者の PC の縮小表示）では鳴らさない。
+ * =======================================================*/
+window.App = window.App || {};
+
+App.Sfx = {
+    _ctx: null,
+    muted: function () {
+        try {
+            const q = new URLSearchParams(location.search);
+            return q.has('embed') || q.has('mute') || !!window.__embedMonitor;
+        } catch (e) { return false; }
+    },
+    ctx: function () {
+        if (this._ctx) return this._ctx;
+        const C = window.AudioContext || window.webkitAudioContext;
+        if (!C) return null;
+        try { this._ctx = new C(); } catch (e) { this._ctx = null; }
+        return this._ctx;
+    },
+    // 最初のタップ・クリックで音を出せるようにする（ブラウザの決まり）
+    unlock: function () {
+        const c = this.ctx();
+        if (c && c.state === 'suspended') c.resume().catch(() => {});
+    },
+    ready: function () {
+        const c = this.ctx();
+        return !!(c && c.state === 'running');
+    },
+
+    // 音の部品: 決まった高さの音を t 秒後から d 秒
+    _tone: function (c, out, freq, t, d, type, vol) {
+        const o = c.createOscillator();
+        const g = c.createGain();
+        o.type = type || 'sine';
+        o.frequency.setValueAtTime(freq, t);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(vol || 0.3, t + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+        o.connect(g); g.connect(out);
+        o.start(t); o.stop(t + d + 0.02);
+    },
+    _noise: function (c, out, t, d, vol) {
+        const len = Math.max(1, Math.floor(c.sampleRate * d));
+        const buf = c.createBuffer(1, len, c.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+        const src = c.createBufferSource();
+        src.buffer = buf;
+        const f = c.createBiquadFilter();
+        f.type = 'bandpass'; f.frequency.value = 220; f.Q.value = 0.8;
+        const g = c.createGain();
+        g.gain.value = vol || 0.5;
+        src.connect(f); f.connect(g); g.connect(out);
+        src.start(t);
+    },
+
+    play: function (name) {
+        if (this.muted()) return false;
+        const c = this.ctx();
+        if (!c) return false;
+        if (c.state === 'suspended') c.resume().catch(() => {});
+        const out = c.createGain();
+        out.gain.value = 0.8;
+        out.connect(c.destination);
+        const t = c.currentTime + 0.02;
+        if (name === 'buzz') {
+            this._tone(c, out, 1318.5, t, 0.16, 'square', 0.18);
+            this._tone(c, out, 1046.5, t + 0.15, 0.32, 'square', 0.18);
+        } else if (name === 'correct') {
+            [[1318.5, 0], [1046.5, 0.14], [1318.5, 0.36], [1046.5, 0.5]].forEach(([f, dt]) => this._tone(c, out, f, t + dt, 0.2, 'sine', 0.35));
+        } else if (name === 'wrong') {
+            this._tone(c, out, 130, t, 0.32, 'sawtooth', 0.22);
+            this._tone(c, out, 123, t + 0.36, 0.5, 'sawtooth', 0.22);
+        } else if (name === 'drumroll') {
+            for (let i = 0; i < 36; i++) this._noise(c, out, t + i * 0.05, 0.06, 0.25 + i * 0.012);
+            this._noise(c, out, t + 1.85, 0.35, 0.9);
+            this._tone(c, out, 98, t + 1.85, 0.4, 'sine', 0.4);
+        } else if (name === 'fanfare') {
+            const n = [[523.3, 0, 0.14], [523.3, 0.16, 0.14], [523.3, 0.32, 0.14], [659.3, 0.48, 0.3], [784, 0.82, 0.18], [659.3, 1.02, 0.14], [784, 1.18, 0.9]];
+            n.forEach(([f, dt, d]) => { this._tone(c, out, f, t + dt, d, 'triangle', 0.32); this._tone(c, out, f * 2, t + dt, d, 'sine', 0.08); });
+        } else return false;
+        return true;
+    },
+};
+['touchstart', 'touchend', 'mousedown', 'keydown'].forEach(ev =>
+    document.addEventListener(ev, () => App.Sfx.unlock(), { capture: true, passive: true }));

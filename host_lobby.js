@@ -84,16 +84,41 @@ App.HostLobby = {
                 <div class="hl-players"></div>
             </div>
             ${guide ? `<div class="hl-sec"><div class="hl-k">今回の遊び方</div><p class="hl-guide">${this.esc(guide)}</p></div>` : ''}
-            <label class="hl-sec hl-pmon"><span><b>解答者のスマホにモニターを映す</b><small>スマホの上にモニターと同じ画面、下に押す・選ぶなどの操作。会場のモニターが無い時や、見えにくい席がある時に</small></span><input type="checkbox" class="hl-pmon-chk"></label>
+            <div class="hl-sec hl-place">
+                <div class="hl-k">遊ぶ場所</div>
+                <div class="hl-seg" role="radiogroup">
+                    <button type="button" role="radio" data-place="venue"><b>会場（モニターあり）</b><small>問題はモニターに。スマホは押す・選ぶ・書くだけ</small></button>
+                    <button type="button" role="radio" data-place="phone"><b>スマホだけ</b><small>各自のスマホにモニターと同じ画面。音もスマホから</small></button>
+                </div>
+                <label class="hl-pmon hl-sfx"><span><b>モニターから効果音を鳴らす</b><small>早押し・正解・不正解・最終結果の音。会場のスピーカーで鳴らす時に</small></span><input type="checkbox" class="hl-sfx-chk" checked></label>
+            </div>
             <p class="hl-hint"></p>`;
         box.querySelector('.hl-back').onclick = () => this.back();
         box.querySelector('.hl-code').onclick = () => this.copy(code, '部屋コードをコピーしました');
         box.querySelector('.hl-share').onclick = () => this.share();
-        const pm = box.querySelector('.hl-pmon-chk');
-        if (pm) {
-            window.db.ref(`rooms/${code}/status/playerMonitor`).once('value', s => { pm.checked = !!s.val(); });
-            pm.onchange = () => window.db.ref(`rooms/${code}/status`).update({ playerMonitor: pm.checked ? true : null });
-        }
+        // 遊ぶ場所: 会場（モニターあり）／スマホだけ — 出題のたびに待合室で選ぶ（持ち主と決めた）
+        //   status.playMode … 'phone' ならスマホだけ（解答者のスマホにモニターと同じ画面・音もスマホ）。無ければ会場
+        //   status.playerMonitor … 前からある「スマホにモニターを映す」の印（スマホだけの時に付ける）
+        //   status.monitorSfx … false ならモニターから効果音を鳴らさない
+        const seg = box.querySelector('.hl-seg');
+        const sfx = box.querySelector('.hl-sfx-chk');
+        const paint = (place, sfxOn) => {
+            seg.querySelectorAll('[data-place]').forEach(b => { const on = b.dataset.place === place; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
+            box.querySelector('.hl-sfx').classList.toggle('hidden', place !== 'venue');
+            if (sfx) sfx.checked = sfxOn !== false;
+        };
+        window.db.ref(`rooms/${code}/status`).once('value', s => {
+            const st = s.val() || {};
+            paint(st.playMode === 'phone' || st.playerMonitor ? 'phone' : 'venue', st.monitorSfx);
+        });
+        seg.querySelectorAll('[data-place]').forEach(b => {
+            b.onclick = () => {
+                const phone = b.dataset.place === 'phone';
+                window.db.ref(`rooms/${code}/status`).update({ playMode: phone ? 'phone' : null, playerMonitor: phone ? true : null });
+                paint(b.dataset.place, sfx ? sfx.checked : true);
+            };
+        });
+        if (sfx) sfx.onchange = () => window.db.ref(`rooms/${code}/status`).update({ monitorSfx: sfx.checked ? null : false });
         this.renderPlayers();
         this.renderHint();
     },

@@ -15,7 +15,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await h.evaluate(() => { window.open = () => null; window.App.State.currentShowId = 'S'; window.App.Studio.quickStart({ title: '名言クイズ', config: { mode: 'normal' }, questions: [{ type: 'choice', q: 'Q', c: ['言った', '言ってない'], correct: [0] }] }); });
   await h.waitForTimeout(1500);
   await h.evaluate(() => document.querySelector('.hl-pmon')?.scrollIntoView({ block: 'center' }));
-  await h.evaluate(() => { const c = document.querySelector('.hl-pmon-chk'); if (c) { c.checked = true; c.dispatchEvent(new Event('change')); } });
+  await h.evaluate(() => { document.querySelector('.hl-seg [data-place="phone"]')?.click(); });
   await h.waitForTimeout(300);
   console.log('status.playerMonitor =', await h.evaluate(() => window.__fakeDb._get(`rooms/${window.App.State.currentRoomId}/status/playerMonitor`)));
   await h.screenshot({ path: `${OUT}/lobby-pmon.png` });

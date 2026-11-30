@@ -277,6 +277,38 @@ window.App.Viewer = {
         });
     },
 
+    // モニターの効果音（qc_sfx.js）— 会場の時だけ。司会者が待合室で切れる（status.monitorSfx === false）
+    //   早押しで押した人が決まった時・〇✕の判定・一斉の正解表示・最終結果（開く前はドラムロール、1位でファンファーレ）
+    playSfx: function (st, prev) {
+        const X = window.App.Sfx;
+        if (!X || X.muted() || !st || !prev) return;
+        if (st.playMode === 'phone' || st.playerMonitor || st.monitorSfx === false) return;
+        const mode = (this.config || {}).mode;
+        let name = null;
+        if (st.judgeCue && st.judgeCue.at && (!prev.judgeCue || prev.judgeCue.at !== st.judgeCue.at)) name = st.judgeCue.ok ? 'correct' : 'wrong';
+        else if (mode === 'buzz' && st.currentAnswerer && st.currentAnswerer !== prev.currentAnswerer) name = 'buzz';
+        else if (mode === 'normal' && st.step === 'reveal_correct' && prev.step !== 'reveal_correct') name = 'correct';
+        else if (st.step === 'final_ranking' && typeof st.finalTop === 'number' && st.finalTop) {
+            const rev = st.finalReveal || 0;
+            const prevRev = prev.step === 'final_ranking' ? (prev.finalReveal || 0) : -1;
+            if (rev !== prevRev) name = rev >= st.finalTop ? 'fanfare' : 'drumroll';
+        }
+        if (!name) return;
+        X.play(name);
+        // ブラウザの決まりで、一度も画面を押していないと音が出ない — 押してもらう札を出す
+        if (!X.ready()) this.showSoundHint();
+    },
+    showSoundHint: function () {
+        if (document.getElementById('viewer-sound-hint')) return;
+        const b = document.createElement('button');
+        b.id = 'viewer-sound-hint';
+        b.type = 'button';
+        b.textContent = '押すと効果音が鳴ります';
+        b.onclick = () => { window.App.Sfx.unlock(); b.remove(); };
+        document.body.appendChild(b);
+        setTimeout(() => { if (window.App.Sfx.ready()) b.remove(); }, 1500);
+    },
+
     render: function (st) {
         this._scoreBoardSt = null; // 得点の一覧を出す段階なら renderScoreBoard がまた入れる
         const mainText = document.getElementById('viewer-main-text');
@@ -286,6 +318,7 @@ window.App.Viewer = {
         const viewContainer = document.getElementById('viewer-content');
 
         this._renderSeq = (this._renderSeq || 0) + 1;
+        try { this.playSfx(st, this._st); } catch (e) { console.warn('sfx', e); }
         this._st = st;
         // 正解の発表（reveal.js）: 正解の画面を離れたら次の発表に備える・判定の合図（〇✕を大きく）
         if (window.App.Reveal) { window.App.Reveal.resetFor(st); window.App.Reveal.judgeFlash(viewContainer, st); }
@@ -647,7 +680,7 @@ window.App.Viewer = {
             const isFinal = st.step === 'final_ranking';
             statusDiv.textContent = isFinal ? "FINALE" : "STANDINGS";
             this.applyDefaultDesign(viewContainer, this.themeDesign(st));
-            this.renderRanking(mainText, isFinal);
+            this.renderRanking(mainText, isFinal, isFinal ? st : null);
         }
         // --- 9. ELIMINATION ---
         else if (st.step === 'elimination') {
@@ -1351,7 +1384,7 @@ window.App.Viewer = {
         }).join('') || '<div class="sb-empty">参加者を待っています</div>';
     },
 
-    renderRanking: function (container, isFinal) {
+    renderRanking: function (container, isFinal, st) {
         window.db.ref(`rooms/${this.roomId}/players`).once('value', snap => {
             const players = snap.val() || {};
             // 得点順（同点の扱いはセットのルール — rule_engine.js）
@@ -1373,8 +1406,17 @@ window.App.Viewer = {
             // 同じ点（時間で決める時は時間も同じ）なら同じ順位
             const alive = arr.filter(p => p.isAlive);
             alive.forEach((p, i) => { const b = alive[i - 1]; p.rank = (b && b.score === p.score && b.time === p.time) ? b.rank : i + 1; });
+            // 最終結果を1人ずつ: 上位 finalTop 人のうち、まだ発表していない人は伏せる（3位 → 2位 → 1位 の順に開く）
+            const fTop = st && typeof st.finalTop === 'number' ? st.finalTop : 0;
+            const fRev = st && typeof st.finalReveal === 'number' ? st.finalReveal : fTop;
+            const hiddenN = Math.max(0, fTop - fRev);
             alive.slice(0, 10).forEach((p, i) => {
-                rows += `<div class="th-rank-row${p.rank <= 3 ? ` th-rank-top th-rank-${p.rank}` : ''}" style="animation-delay:${(0.2 + i * 0.12).toFixed(2)}s">
+                if (i < hiddenN) {
+                    rows += `<div class="th-rank-row th-rank-hidden"><div class="th-rank-no">${i + 1}</div><div class="th-rank-name">？？？</div><div class="th-rank-score">—</div></div>`;
+                    return;
+                }
+                const justOpened = fTop && i === hiddenN && i < fTop;
+                rows += `<div class="th-rank-row${p.rank <= 3 ? ` th-rank-top th-rank-${p.rank}` : ''}${justOpened ? ' th-rank-open' : ''}" style="animation-delay:${justOpened ? '0.1' : (0.2 + i * 0.12).toFixed(2)}s">
                         <div class="th-rank-no">${p.rank}</div>
                         <div class="th-rank-name">${esc(p.name)}</div>
                         <div class="th-rank-score">${p.score}<span>点</span>${p.time !== null ? `<small>${(p.time / 1000).toFixed(2)}秒</small>` : ''}</div>
@@ -1383,7 +1425,7 @@ window.App.Viewer = {
             container.innerHTML = `<div class="th-rank">
                     <div class="th-rank-title">${isFinal ? '最終結果' : '途中経過'}</div>
                     <div class="th-rank-list">${rows || '<div class="th-rank-empty">参加者がいません</div>'}</div>
-                    ${isFinal ? '<div class="th-rank-foot">おめでとうございます</div>' : ''}
+                    ${isFinal && hiddenN === 0 ? '<div class="th-rank-foot">おめでとうございます</div>' : ''}
                 </div>`;
         });
     },

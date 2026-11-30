@@ -65,7 +65,7 @@ App.HostConsole = {
             const row = document.createElement('div');
             row.id = 'hc-row';
             row.className = 'hc-row';
-            row.innerHTML = `<button type="button" id="hc-back" class="hc-back" disabled>1つ戻る</button>`;
+            row.innerHTML = `<button type="button" id="hc-back" class="hc-back" disabled>1つ戻る</button><button type="button" id="hc-mid" class="hc-back hc-mid hidden">途中経過を出す</button>`;
             bar.insertBefore(row, main);
             // 「押すと何が起きるか」は進行ボタンのすぐ上に、矢印付きで（1つ戻るの説明と間違えないように）
             const next = document.createElement('div');
@@ -73,6 +73,7 @@ App.HostConsole = {
             next.className = 'hc-next';
             bar.insertBefore(next, main);
             row.querySelector('#hc-back').onclick = () => this.back();
+            row.querySelector('#hc-mid').onclick = () => this.toggleMid();
             // 進行ボタンの文字が変わったら「押すと何が起きるか」も変える
             if (window.MutationObserver) new MutationObserver(() => this.updateNext()).observe(main, { childList: true, characterData: true, subtree: true });
         }
@@ -268,6 +269,39 @@ App.HostConsole = {
             console.warn('host_console back', e);
         }
     },
+    // 途中経過（得点・順位）— 自動では出さず、司会者が出したい時にこのボタンで（持ち主と決めた）
+    //   出題中（解答受付・締め切り）は出さない。もう一度押すと元の画面に戻す。進行ボタンを押しても戻る
+    _midOn: false,
+    _midPrev: null,
+    toggleMid: function () {
+        const room = this.room();
+        if (!room || !window.db) return;
+        this.watchStatus();
+        if (this._midOn) {
+            window.db.ref(`rooms/${room}/status`).update({ step: this._midPrev || 'standby' });
+            this._midOn = false;
+        } else {
+            const cur = (this._status || {}).step;
+            this._midPrev = cur && cur !== 'intermediate_ranking' ? cur : 'standby';
+            window.db.ref(`rooms/${room}/status`).update({ step: 'intermediate_ranking' });
+            this._midOn = true;
+        }
+        this.updateMid();
+    },
+    updateMid: function (stepId) {
+        const b = document.getElementById('hc-mid');
+        const S = this.S();
+        if (!b || !S) return;
+        const st = stepId === undefined ? S.currentStepId : stepId;
+        const playing = st === 2 || st === 3 || !!S._ng || !!S._pb;
+        // 1問も終わっていない時（待合室など）は出さない — 見せる点がまだ無い
+        const afterSome = (window.App.State.currentQIndex || 0) > 0 || st === 4 || st === 5;
+        const ok = !!this.room() && (window.App.Data.studioQuestions || []).length > 0 && !playing && afterSome;
+        b.classList.toggle('hidden', !ok && !this._midOn);
+        b.textContent = this._midOn ? '途中経過を閉じる' : '途中経過を出す';
+        b.classList.toggle('on', this._midOn);
+    },
+
     updateBack: function () {
         const b = document.getElementById('hc-back');
         if (!b) return;
@@ -297,6 +331,8 @@ App.HostConsole = {
         [/次の問題/, '次の問題へ進みます'],
         [/次のセット/, '次のセットへ進みます'],
         [/最終結果/, '最終結果を出します'],
+        [/位を発表/, 'モニターにその順位の人を出します（上位は1人ずつ）'],
+        [/^終える$/, '次のクイズに進むか、終えるかを選びます'],
     ],
     updateNext: function () {
         const main = document.getElementById('console-btn-phase-main');
@@ -360,7 +396,7 @@ App.HostConsole = {
         if (frame.firstChild) { frame.innerHTML = ''; box.classList.remove('on'); btn.textContent = '表示する'; return; }
         const room = this.room();
         if (!room) return;
-        const url = `${location.pathname}?vcode=${encodeURIComponent(room)}`;
+        const url = `${location.pathname}?vcode=${encodeURIComponent(room)}&mute=1`; // 司会者の PC の縮小表示では音を鳴らさない
         frame.innerHTML = `<iframe src="${url}" title="モニター" loading="lazy"></iframe>`;
         box.classList.add('on');
         btn.textContent = '隠す';
@@ -397,7 +433,7 @@ App.HostConsole = {
     if (S.pbJudge) H.wrap('pbJudge', function (ok) { return ok ? '〇の判定' : '✕の判定'; });
     // 新しいセットを読み込んだら控えは捨てる
     ['startRoom', 'quickStart', 'quickStartProg'].forEach(n => after(n, function () { H.history = []; H.updateBack(); }));
-    after('updateStudioStatus', function (stepId) { H.mount(); H.updateProgress(stepId); H.updateNext(); H.syncJudge(); });
+    after('updateStudioStatus', function (stepId) { H.mount(); H.updateProgress(stepId); H.updateNext(); H.syncJudge(); H._midOn = false; H.updateMid(stepId); });
     after('renderAnswerDesk', function () { H.mount(); H.syncJudge(); });
     after('renderParticipantsPage', function (players) { H.addScoreControls(players); });
     after('updatePlayerList', function (players) { H.mount(); H.watchStatus(); H.updateTop3(players); });

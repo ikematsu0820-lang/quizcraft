@@ -321,6 +321,7 @@ function playResultSeOnce(p) {
     const d = (currentQuestion && currentQuestion.design) || {};
     if (p.lastResult === 'win' && d.seCorrect) playSound(d.seCorrect);
     else if (p.lastResult === 'lose' && d.seWrong) playSound(d.seWrong);
+    else if (isPhoneOnly() && window.App && window.App.Sfx) window.App.Sfx.play(p.lastResult === 'win' ? 'correct' : 'wrong');
     _lastPlayedResult = p.lastResult;
 }
 
@@ -617,6 +618,11 @@ function startPlayerListener(roomId, playerId) {
         if (st.currentAnswerer && st.currentAnswerer !== localStatus.currentAnswerer) {
             showGlobalBuzzNotification(st.currentAnswerer);
         }
+        // スマホだけの時は、モニターの代わりに各自のスマホから音（早押し・最終結果）
+        if ((st.playMode === 'phone' || st.playerMonitor) && window.App && window.App.Sfx) {
+            if (roomConfig.mode === 'buzz' && st.currentAnswerer && st.currentAnswerer !== localStatus.currentAnswerer) window.App.Sfx.play('buzz');
+            playFinalSfx(st, localStatus);
+        }
 
         localStatus = st;
         syncPlayerMonitor(roomId, !!st.playerMonitor);
@@ -733,6 +739,26 @@ function updateUI() {
     } else {
         if (badge) { badge.textContent = "脱落"; badge.style.background = "#555"; badge.style.color = "#aaa"; }
         document.getElementById('player-dead-overlay').classList.remove('hidden');
+    }
+
+    // 脱落・勝ち抜けのあとは「見学中」— 大きな知らせを少し見せたら、下の細い帯にして問題・正解・順位を見られるように
+    {
+        const ov = document.getElementById('player-dead-overlay');
+        const out = !!p.cleared || p.isAlive === false;
+        if (out) {
+            if (!window._plOutAt) window._plOutAt = Date.now();
+            const watch = Date.now() - window._plOutAt > 2500;
+            if (!watch && !window._plOutTimer) window._plOutTimer = setTimeout(() => { window._plOutTimer = null; updateUI(); }, 2600);
+            if (ov) {
+                ov.classList.toggle('pl-watch', watch);
+                let w = ov.querySelector('.dead-watch');
+                if (!w) { w = document.createElement('span'); w.className = 'dead-watch'; ov.appendChild(w); }
+                w.textContent = '見学中 — 問題と結果は見られます';
+            }
+        } else {
+            window._plOutAt = null;
+            if (ov) ov.classList.remove('pl-watch');
+        }
     }
 
     if (!p.cleared) {
@@ -1263,7 +1289,7 @@ function updateUI() {
         if (currentQuestion) renderResultScreen(p, false); // No commentary at judging if repetitive
     }
     else if (st.step === 'final_ranking') {
-        showFinalResult(myRoomId, myPlayerId);
+        showFinalResult(myRoomId, myPlayerId, st);
     }
 
     // 選択式の「決定」ボタン: 解答を受け付けている間（自分が答えられて、まだ
@@ -1290,6 +1316,13 @@ function updateUI() {
     updateTimeLimitDisplay(st);
     renderStateBanner(st, p);
     renderScoreHeader(p);
+    // 見学中は答えられない（押し面・入力欄を出さない）
+    if (p.cleared || p.isAlive === false) {
+        document.getElementById('player-buzz-area')?.classList.add('hidden');
+        document.getElementById('player-input-container')?.classList.add('pl-hide');
+        document.getElementById('player-oral-done-area')?.classList.add('hidden');
+        toggleInputEnabled(false);
+    }
 }
 
 // 画面の上の状態の帯 — あなたの番／◯◯さんが解答中／不正解／◯番目に正解 を大きく出す。
@@ -1877,7 +1910,7 @@ function renderResultScreen(p) {
     document.getElementById('player-quiz-area').classList.remove('hidden');
 }
 
-function showFinalResult(roomId, myId) {
+function showFinalResult(roomId, myId, st) {
     const overlay = document.getElementById('player-ranking-overlay');
     overlay.classList.remove('hidden');
 
@@ -1893,10 +1926,15 @@ function showFinalResult(roomId, myId) {
 
         const myRankIdx = arr.findIndex(p => p.id === myId);
         const myData = arr[myRankIdx];
+        // 上位は 3位 → 2位 → 1位 と司会者が1人ずつ発表する — まだの人は伏せる（モニターと同じ）
+        const fTop = st && typeof st.finalTop === 'number' ? st.finalTop : 0;
+        const fRev = st && typeof st.finalReveal === 'number' ? st.finalReveal : fTop;
+        const hiddenN = Math.max(0, fTop - fRev);
 
         if (myData) {
-            document.getElementById('player-my-rank').textContent = `${myData.rank}位`;
-            document.getElementById('player-my-score').textContent = `${myData.score}点`;
+            const mine = myRankIdx < hiddenN;
+            document.getElementById('player-my-rank').textContent = mine ? '？' : `${myData.rank}位`;
+            document.getElementById('player-my-score').textContent = mine ? 'まもなく発表' : `${myData.score}点`;
         }
 
         const list = document.getElementById('player-leaderboard');
@@ -1910,7 +1948,10 @@ function showFinalResult(roomId, myId) {
             div.style.color = (p.id === myId) ? 'var(--color-primary)' : 'var(--color-text)';
             div.style.fontWeight = (p.id === myId) ? 'bold' : 'normal';
 
-            div.className = "lb-row" + (p.id === myId ? " me" : ""); div.removeAttribute("style"); div.innerHTML = `<span class="lb-rank">${p.rank}</span><span class="lb-name">${String(p.name || "").replace(/</g, "&lt;")}</span><span class="lb-score">${p.score}点</span>`;
+            div.className = "lb-row" + (p.id === myId ? " me" : ""); div.removeAttribute("style");
+            div.innerHTML = i < hiddenN
+                ? `<span class="lb-rank">${i + 1}</span><span class="lb-name">？？？</span><span class="lb-score">—</span>`
+                : `<span class="lb-rank">${p.rank}</span><span class="lb-name">${String(p.name || "").replace(/</g, "&lt;")}</span><span class="lb-score">${p.score}点</span>`;
             list.appendChild(div);
         });
     });
@@ -1970,7 +2011,25 @@ function openConfirmModal() {
 }
 
 // 一問一答の「読み上げ」— 問題文は届かない（司会者が読み上げる）ので、その旨を出す
+// 最終結果を1人ずつ開く時の音 — 開く前はドラムロール、1位でファンファーレ（モニターと同じ）
+function playFinalSfx(st, prev) {
+    if (!st || st.step !== 'final_ranking' || typeof st.finalTop !== 'number' || !st.finalTop) return;
+    const rev = st.finalReveal || 0;
+    const prevRev = prev && prev.step === 'final_ranking' ? (prev.finalReveal || 0) : -1;
+    if (rev === prevRev) return;
+    window.App.Sfx.play(rev >= st.finalTop ? 'fanfare' : 'drumroll');
+}
+
+// 遊ぶ場所（司会者が待合室で選ぶ）— スマホだけ（モニター無し）か
+function isPhoneOnly() { return !!(localStatus && (localStatus.playMode === 'phone' || localStatus.playerMonitor)); }
 function playerQText(q) {
+    // 会場（モニターあり）では問題文はモニターで見てもらう（持ち主と決めた）
+    if (!isPhoneOnly()) {
+        document.body.classList.add('pl-venue');
+        const n = localStatus && typeof localStatus.qIndex === 'number' ? `第${localStatus.qIndex + 1}問\n` : '';
+        return `${n}問題はモニターで`;
+    }
+    document.body.classList.remove('pl-venue');
     const RE = window.App && window.App.RuleEngine;
     const readAloud = RE && RE.readAloud ? RE.readAloud(roomConfig, { qType: q && q.type }) : false;
     return readAloud && !(q && q.q) ? '問題は司会者が読み上げます' : ((q && q.q) || '');

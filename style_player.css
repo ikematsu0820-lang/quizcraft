@@ -2041,3 +2041,14 @@ body.pl-mon #question-text-disp { display: none !important; }
     }
     #player-game-view:not(.multi-layout-active) #player-quiz-area:not(.hidden) > #player-input-container { margin-top: 14px; }
 }
+
+/* 脱落・勝ち抜けのあとの「見学中」— 画面全体をふさがず、下の細い帯に（player.js） */
+.overlay-dead .dead-watch { display: none; }
+.overlay-dead.pl-watch { inset: auto 12px calc(12px + env(safe-area-inset-bottom, 0px)) 12px !important; top: auto !important; height: auto !important; min-height: 0 !important; padding: 10px 16px !important; border-radius: 14px; flex-direction: row !important; flex-wrap: wrap; gap: 4px 12px; align-items: center; justify-content: center; background: rgba(15, 23, 42, 0.92) !important; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); animation: none !important; }
+.overlay-dead.pl-watch .dead-title { font-size: 1.1rem !important; margin: 0 !important; color: #fca5a5 !important; text-shadow: none !important; animation: none !important; }
+.overlay-dead.overlay-cleared.pl-watch .dead-title { color: #fbbf24 !important; }
+.overlay-dead.pl-watch p { display: none; }
+.overlay-dead.pl-watch .dead-watch { display: block; color: #e5e7eb; font-size: 0.85rem; font-weight: 700; }
+
+/* 会場（モニターあり）: 問題文の代わりに「第◯問・問題はモニターで」（player.js playerQText） */
+body.pl-venue #question-text-disp { white-space: pre-line; text-align: center; align-items: center; color: #475569 !important; font-weight: 800; line-height: 1.6 !important; }

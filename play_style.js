@@ -95,6 +95,14 @@ App.PlayStyle = {
         this.close();
         const sel = { who: f.who[0], how: 'oral', after: 'end', score: 'same' };
         { const first = this.whoState(cardType, sel).find(w => w.ok); if (first) sel.who = first.k; }
+        // 初めて作る人は、ルール設定を飛ばして問題を書く画面から（おすすめのルールのまま。左上の「ルールを見る」で変えられる）
+        if (!this.seenBefore()) {
+            this.markSeen();
+            const preset = this.build(cardType, sel);
+            startFn(preset);
+            setTimeout(() => window.App.Ui && window.App.Ui.showToast(`ルールはおすすめ（${preset.label}）で始めました。左上の「ルールを見る」から変えられます`), 300);
+            return;
+        }
         const ov = document.createElement('div');
         ov.id = 'ps-overlay';
         view.appendChild(ov);
@@ -150,6 +158,15 @@ App.PlayStyle = {
 
     close: function () {
         document.getElementById('ps-overlay')?.remove();
+    },
+
+    // この端末で一度でも形式を選んだことがあるか（初めての人だけルール設定を飛ばす）
+    SEEN_KEY: 'qc_ps_seen',
+    seenBefore: function () {
+        try { return !!localStorage.getItem(this.SEEN_KEY); } catch (e) { return true; }
+    },
+    markSeen: function () {
+        try { localStorage.setItem(this.SEEN_KEY, '1'); } catch (e) { /* 保存できない端末は毎回飛ばす */ }
     },
 
     // 新しいセットを、選んだ遊び方で始める
@@ -216,7 +233,7 @@ App.PlayStyle = {
         }
         chip.innerHTML = `<span class="ps-chip-k">ルール</span><span class="ps-chip-v">${t}</span>`
             + (look ? `<span class="ps-chip-k">デザイン</span><span class="ps-chip-v">${look}</span>` : '')
-            + `<span class="ps-chip-go">変更</span>`;
+            + `<span class="ps-chip-go">${mobile ? '見る' : 'ルールを見る'}</span>`;
         chip.onclick = () => {
             if (mobile) { M.openSheet('menu'); return; }
             const D = window.App.CreatorDesktop;

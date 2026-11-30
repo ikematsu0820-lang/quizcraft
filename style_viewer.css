@@ -679,3 +679,12 @@ img.q-photo.rv-img-zoom { transform: scale(3.2); }
 .tp-qb-grid i.own { background: var(--c); }
 .tp-qb-grid i.now { background: var(--th-accent, #f59e0b); box-shadow: 0 0 0 0.4cqh #fff; animation: tpNow 1.2s ease-in-out infinite; }
 @keyframes tpNow { 50% { opacity: 0.55; } }
+
+/* 最終結果を1人ずつ発表（viewer.js renderRanking）— 伏せた順位と、いま開いた順位 */
+.th-rank .th-rank-row.th-rank-hidden { opacity: 0.55; filter: saturate(0.2); }
+.th-rank .th-rank-row.th-rank-hidden .th-rank-name { letter-spacing: 0.2em; }
+.th-rank .th-rank-row.th-rank-open { animation-name: thRankOpen !important; animation-duration: 0.7s !important; }
+@keyframes thRankOpen { 0% { transform: scale(0.85); opacity: 0; } 60% { transform: scale(1.06); opacity: 1; } 100% { transform: scale(1); } }
+
+/* モニター: 音を出すために一度押してもらう札（viewer.js showSoundHint） */
+#viewer-sound-hint { position: fixed; right: 16px; bottom: 16px; z-index: 2147483000; padding: 10px 16px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.35); background: rgba(0,0,0,0.75); color: #fff; font-weight: 800; font-size: 14px; cursor: pointer; }

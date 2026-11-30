@@ -194,7 +194,19 @@ App.Studio = {
 
         if (keepPlayers) {
             // Update existing room, preserve players
-            window.db.ref(`rooms/${code}`).update(roomData).then(onRoomReady).catch(onRoomError);
+            //   「同じ部屋で次へ」で「0点から始める」を選んだ時は、参加者は残して点数・脱落などを消す
+            const resetScores = !!App.State.reuseResetScores;
+            App.State.reuseResetScores = false;
+            const resetPlayers = () => !resetScores ? Promise.resolve() : window.db.ref(`rooms/${code}/players`).once('value').then(snap => {
+                const upd = {};
+                snap.forEach(ps => {
+                    ['periodScore', 'totalScore', 'periodCorrectTime', 'totalCorrectTime', 'periodCorrect', 'streak'].forEach(k => { upd[`${ps.key}/${k}`] = 0; });
+                    upd[`${ps.key}/isAlive`] = true;
+                    ['survivalMisses', 'cleared', 'lastResult', 'lastAnswer', 'pendingResult', 'pendingScore', 'winRank', 'lastGain', 'buzzTime', 'buzzRest', 'otetskiQ', 'lastElapsedMs', 'lastCorrectRank'].forEach(k => { upd[`${ps.key}/${k}`] = null; });
+                });
+                return Object.keys(upd).length ? window.db.ref(`rooms/${code}/players`).update(upd) : null;
+            });
+            window.db.ref(`rooms/${code}`).update(roomData).then(resetPlayers).then(onRoomReady).catch(onRoomError);
         } else {
             // New room, reset players
             roomData.players = {};
@@ -1876,14 +1888,31 @@ App.Studio = {
         if (this.syncMainButton) this.syncMainButton();
         App.Ui.showToast('最後の問題が終わりました。「最終結果を発表」で順位を出します');
     },
+    // 最終結果は 3位 → 2位 → 1位 と、押すたびに1人ずつ発表する（持ち主と決めた）
+    //   status.finalReveal … 上位のうち何人を見せたか（下から）。上位の数 finalTop まで来たら全員
     _revealFinalRanking: function () {
-        window.db.ref(`rooms/${App.State.currentRoomId}/status`).update({ step: 'final_ranking' });
+        const alive = Object.values(App.Data.players || {}).filter(p => p && p.isAlive !== false).length;
+        const top = Math.min(3, alive);
+        this._finalTop = top;
+        this._finalReveal = top > 1 ? 0 : top;
+        window.db.ref(`rooms/${App.State.currentRoomId}/status`).update({ step: 'final_ranking', finalTop: top, finalReveal: this._finalReveal });
+        this._updateFinalButton();
+    },
+    _updateFinalButton: function () {
         const btn = document.getElementById('btn-phase-main');
-        if (btn) {
+        if (!btn) { if (this._finalReveal >= this._finalTop) this._askAfterFinal(); return; }
+        if (this._finalReveal < this._finalTop) {
+            btn.textContent = `${this._finalTop - this._finalReveal}位を発表`;
+            btn.onclick = () => {
+                this._finalReveal++;
+                window.db.ref(`rooms/${App.State.currentRoomId}/status`).update({ finalReveal: this._finalReveal });
+                this._updateFinalButton();
+            };
+        } else {
             btn.textContent = '終える';
             btn.onclick = () => this._askAfterFinal();
-            if (this.syncMainButton) this.syncMainButton();
-        } else this._askAfterFinal();
+        }
+        if (this.syncMainButton) this.syncMainButton();
     },
     _askAfterFinal: function () {
         setTimeout(async () => {
@@ -1891,6 +1920,9 @@ App.Studio = {
             const reuse = await window.App.Dialog.confirm(`同じ部屋コード（${currentCode}）のまま、次のクイズ（別のセットや番組）を行いますか？`, { title: 'すべて終了しました', ok: '同じ部屋で次へ', cancel: '終えてメニューへ' });
 
             if (reuse) {
+                // 点数を引き継ぐか、0点から始めるか（大会のように続ける時と、毎回やり直す時）
+                const carry = await window.App.Dialog.confirm('次のクイズで、今の点数を引き継ぎますか？', { title: '点数', ok: '点数を引き継ぐ', cancel: '0点から始める' });
+                App.State.reuseResetScores = !carry;
                 // Reuse Room: Store ID and go to selection
                 //   currentRoomId を空にして、次に「問題を出す」を開いた時に必ず出題の準備からやり直す
                 //   （残っていると前の出題の画面のまま開き、陣取りの続きなどが始まっていた）
@@ -4277,7 +4309,37 @@ App.Studio = {
     },
 
     // Update player list display
+    // 一斉解答: 全員が答えたら、少し待って（選び直しの間）自動で締め切る。正解の表示は司会者が押す
+    AUTO_CLOSE_WAIT_MS: 3000,
+    checkAllAnswered: function (players) {
+        const conf = App.Data.currentConfig || {};
+        const roomId = App.State.currentRoomId;
+        if (conf.mode !== 'normal' || this.currentStepId !== 2 || !roomId) return;
+        if ((conf.answerAttempts || 'single') === 'multiple') return; // 誤答のあと答え直す形は、全員そろう時が無い
+        const qIdx = App.State.currentQIndex;
+        if (this._autoClosedQ === qIdx) return;
+        const q = App.Data.studioQuestions[qIdx];
+        if (!q || /_oral$/.test(q.type || '') || q.type === 'numgame' || this._ng || this._pb) return;
+        const act = Object.values(players || {}).filter(p => p && p.isAlive !== false && !p.cleared);
+        const done = (p) => (p.lastAnswer !== null && p.lastAnswer !== undefined && p.lastAnswer !== '') || !!p.lastResult || !!p.pendingResult;
+        const all = act.length > 0 && act.every(done);
+        if (!all) { if (this._autoCloseTimer) { clearTimeout(this._autoCloseTimer); this._autoCloseTimer = null; } return; }
+        if (this._autoCloseTimer) return;
+        this._autoCloseTimer = setTimeout(() => {
+            this._autoCloseTimer = null;
+            if (App.State.currentQIndex !== qIdx || this.currentStepId !== 2 || this._autoClosedQ === qIdx) return;
+            const latest = Object.values(App.Data.players || {}).filter(p => p && p.isAlive !== false && !p.cleared);
+            if (!(latest.length && latest.every(done))) return;
+            this._autoClosedQ = qIdx;
+            if (this.timeLimitTimer) { clearTimeout(this.timeLimitTimer); this.timeLimitTimer = null; }
+            if (this._timer) { this._timer.remainMs = this._timerRemaining(); this._timer.running = false; this._writeTimer(); }
+            window.db.ref(`rooms/${roomId}/status`).update({ step: 'closed' });
+            App.Ui.showToast('全員が答えたので締め切りました');
+        }, this.AUTO_CLOSE_WAIT_MS);
+    },
+
     updatePlayerList: function (players) {
+        try { this.checkAllAnswered(players); } catch (e) { console.warn('auto close', e); }
         const listEl = document.getElementById('studio-player-list-display');
         if (!listEl) return;
 
@@ -4564,14 +4626,14 @@ App.Studio = {
             } else {
                 App.Ui.showToast('時間切れ！');
             }
-            setTimeout(() => { if (this.currentStepId === stepAtExpire && stepAtExpire === 2) this.setStep(5); }, 2000);
+            // 時間切れは締め切るだけ — 正解の表示は司会者が押す（持ち主と決めた: 話す間を取れるように）
             return;
         }
-        App.Ui.showToast(`制限時間（${tc.totalMs / 1000}秒）終了！`);
-        setTimeout(() => {
+        App.Ui.showToast(tc.onExpire === 'skip' ? `制限時間（${tc.totalMs / 1000}秒）終了！ 次の問題へ` : `制限時間（${tc.totalMs / 1000}秒）終了！ 締め切りました`);
+        // ルール「時間が来たら次の問題へ」の時だけ自動で進む。ほかは締め切るだけ
+        if (tc.onExpire === 'skip') setTimeout(() => {
             if (this.currentStepId !== stepAtExpire || stepAtExpire !== 2) return;
-            if (tc.onExpire === 'skip') this.goNext();
-            else this.setStep(5); // Go to answer reveal
+            this.goNext();
         }, 2000);
     },
 

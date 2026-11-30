@@ -6120,3 +6120,19 @@ body:has(.qd-ov, .im-ov) :is(#unified-toggle-container, #test-view-dock) { displ
 /* 連想のヒント: 開いたヒントは「見せている」だけ — 正解の緑ではなく、ヒントの色（青）で */
 .multi-ans-item.hint.revealed { background: #1e3a8a !important; border-color: #3b82f6 !important; }
 .multi-ans-item.hint.revealed .multi-ans-check { color: #bfdbfe !important; font-size: 11px !important; width: auto !important; white-space: nowrap; }
+
+/* 途中経過を出す（host_console.js toggleMid）— 1つ戻るの右に */
+.hc-row .hc-mid { margin-left: auto; color: #fbbf24; border-color: rgba(251, 191, 36, 0.45); }
+.hc-row .hc-mid.on { background: rgba(251, 191, 36, 0.16); }
+.hc-row .hc-mid.hidden { display: none; }
+
+/* 待合室: 遊ぶ場所（会場／スマホだけ）と、モニターの効果音（host_lobby.js） */
+#host-lobby .hl-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+#host-lobby .hl-seg button { display: flex; flex-direction: column; gap: 3px; text-align: left; padding: 10px 12px; border-radius: 10px; border: 1px solid #3a3a42; background: #1b1b20; color: #c9c9cf; cursor: pointer; }
+#host-lobby .hl-seg button b { font-size: 0.9rem; color: #e5e5e8; }
+#host-lobby .hl-seg button small { font-size: 0.72rem; color: #8b8b95; line-height: 1.4; }
+#host-lobby .hl-seg button.on { border-color: #f59e0b; background: rgba(245, 158, 11, 0.12); box-shadow: inset 0 0 0 1px #f59e0b; }
+#host-lobby .hl-seg button.on b { color: #fbbf24; }
+#host-lobby .hl-sfx { margin-top: 10px; }
+#host-lobby .hl-sfx.hidden { display: none; }
+@media (max-width: 420px) { #host-lobby .hl-seg { grid-template-columns: 1fr; } }

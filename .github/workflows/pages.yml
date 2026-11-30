@@ -27,14 +27,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: main を取得
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           ref: main
           path: src-main
       - name: dev を取得（無ければ飛ばす）
         id: dev
         continue-on-error: true
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           ref: dev
           path: src-dev
@@ -49,7 +49,7 @@ jobs:
             rsync -a $EXCLUDES src-dev/ _site/dev/
           fi
           touch _site/.nojekyll
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
 
