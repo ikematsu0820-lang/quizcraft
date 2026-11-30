@@ -2052,3 +2052,13 @@ body.pl-mon #question-text-disp { display: none !important; }
 
 /* 会場（モニターあり）: 問題文の代わりに「第◯問・問題はモニターで」（player.js playerQText） */
 body.pl-venue #question-text-disp { white-space: pre-line; text-align: center; align-items: center; color: #475569 !important; font-weight: 800; line-height: 1.6 !important; }
+
+/* 会場（モニターあり）: 「問題はモニターで」のカードは小さく、その分ボタンを大きく（中身の無い白いカードが大きかった） */
+@media (orientation: portrait) {
+    body.pl-venue #player-game-view:not(.multi-layout-active) #player-quiz-area:not(.hidden) > #question-text-disp:not(:empty) {
+        flex: 0 0 auto !important; max-height: none !important; min-height: 0 !important; padding: 10px 14px !important; font-size: 0.95rem !important; line-height: 1.4 !important;
+    }
+    body.pl-venue #player-game-view:not(.multi-layout-active) #player-quiz-area:not(.hidden) > #player-input-container { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: flex-end; }
+    body.pl-venue #player-game-view .answer-btn { min-height: max(64px, 11vh); font-size: 1.2em; }
+}
+body.pl-venue #question-text-disp { white-space: normal !important; }

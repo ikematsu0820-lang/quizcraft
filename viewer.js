@@ -299,6 +299,63 @@ window.App.Viewer = {
         // ブラウザの決まりで、一度も画面を押していないと音が出ない — 押してもらう札を出す
         if (!X.ready()) this.showSoundHint();
     },
+    watchLobby: function (on) {
+        if (!this.roomId || !window.db) return;
+        const paint = () => {
+            this.updateAnsweredChip();
+            if (!(this._st && this._st.step === 'standby')) return;
+            const box = document.querySelector('#viewer-main-text .vw-lobby');
+            if (!box) return;
+            const names = Object.values(this._lobbyPlayers || {}).filter(p => p && p.name).map(p => String(p.name).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])));
+            box.innerHTML = names.length ? `<span class="vw-lobby-n">参加 ${names.length}人</span>${names.slice(0, 40).map(n => `<span class="vw-lobby-p">${n}</span>`).join('')}` : '';
+        };
+        if (this._lobbyRef && this._lobbyRoom !== this.roomId) { this._lobbyRef.off('value', this._lobbyCb); this._lobbyRef = null; }
+        if (!this._lobbyRef) {
+            this._lobbyRoom = this.roomId;
+            this._lobbyRef = window.db.ref(`rooms/${this.roomId}/players`);
+            this._lobbyCb = (snap) => { this._lobbyPlayers = snap.val() || {}; paint(); };
+            this._lobbyRef.on('value', this._lobbyCb);
+        }
+        setTimeout(paint, 0);
+    },
+
+    // 一斉解答の受付中は「解答 3/8人」を右上に（司会もしやすく、会場も盛り上がる）
+    updateAnsweredChip: function () {
+        const stage = document.getElementById('viewer-content');
+        const st = this._st || {};
+        let chip = document.getElementById('viewer-answered-chip');
+        const q = (this.questions || [])[st.qIndex] || {};
+        const on = stage && (this.config || {}).mode === 'normal' && ['answering', 'question', 'reveal_q', 'closed'].includes(st.step)
+            && ['choice', 'sort', 'free_written', 'letter_select'].includes(q.type);
+        if (!on) { chip?.remove(); return; }
+        const ps = Object.values(this._lobbyPlayers || {}).filter(p => p && p.isAlive !== false && !p.cleared);
+        const done = ps.filter(p => (p.lastAnswer !== null && p.lastAnswer !== undefined && p.lastAnswer !== '') || p.lastResult || p.pendingResult).length;
+        if (!chip) { chip = document.createElement('div'); chip.id = 'viewer-answered-chip'; stage.appendChild(chip); }
+        chip.innerHTML = `<span>解答</span><b>${done}</b><i>/ ${ps.length}人</i>`;
+    },
+
+    // 早押しで押した人が決まった瞬間、名前を大きく出す（テレビの「〇〇さん！」）。そのあとは右上に小さく「解答中」
+    buzzFlash: function (st, prev) {
+        const stage = document.getElementById('viewer-content');
+        if (!stage) return;
+        const mode = (this.config || {}).mode;
+        const name = st && st.currentAnswerer ? (st.currentAnswererName || '') : '';
+        let chip = document.getElementById('viewer-answerer-chip');
+        const live = mode === 'buzz' && name && ['question', 'answering', 'reveal_q', 'closed'].includes(st.step);
+        if (!live) { chip?.remove(); return; }
+        const esc = (v) => String(v).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+        if (!prev || prev.currentAnswerer !== st.currentAnswerer) {
+            stage.querySelectorAll('.vw-buzz').forEach(e => e.remove());
+            const el = document.createElement('div');
+            el.className = 'vw-buzz';
+            el.innerHTML = `<b>${esc(name)}</b>`;
+            stage.appendChild(el);
+            setTimeout(() => el.remove(), 1800);
+        }
+        if (!chip) { chip = document.createElement('div'); chip.id = 'viewer-answerer-chip'; stage.appendChild(chip); }
+        chip.innerHTML = `<span>解答中</span><b>${esc(name)}</b>`;
+    },
+
     showSoundHint: function () {
         if (document.getElementById('viewer-sound-hint')) return;
         const b = document.createElement('button');
@@ -320,6 +377,8 @@ window.App.Viewer = {
 
         this._renderSeq = (this._renderSeq || 0) + 1;
         try { this.playSfx(st, this._st); } catch (e) { console.warn('sfx', e); }
+        try { this.buzzFlash(st, this._st); } catch (e) { console.warn('buzz flash', e); }
+        setTimeout(() => { try { this.updateAnsweredChip(); } catch (e) { /* noop */ } }, 0);
         this._st = st;
         // 正解の発表（reveal.js）: 正解の画面を離れたら次の発表に備える・判定の合図（〇✕を大きく）
         if (window.App.Reveal) { window.App.Reveal.resetFor(st); window.App.Reveal.judgeFlash(viewContainer, st); }
@@ -365,6 +424,8 @@ window.App.Viewer = {
             this.updateViewerRace();
         }
 
+        // 待機画面: 入ってきた人の名前を並べる（人が集まっていく様子が見えるように）
+        this.watchLobby(st.step === 'standby');
         // --- 1. STANDBY ---
         if (st.step === 'standby') {
             statusDiv.textContent = "WAITING";
@@ -403,6 +464,7 @@ window.App.Viewer = {
                         </div>
                         <div class="tt-room" style="color:${subColor};"><span>部屋コード</span><b style="color:${accent};">${esc(this.roomId)}</b></div>
                         <div class="tt-ready" style="color:${subColor};">まもなく始まります</div>
+                        <div class="vw-lobby" style="color:${subColor};"></div>
                         ${this.joinQrHtml()}
                     </div>
                     <style>@keyframes pulse { 0%{opacity:0.6;} 50%{opacity:1;} 100%{opacity:0.6;} }</style>
@@ -1226,7 +1288,10 @@ window.App.Viewer = {
                 const idx = parseInt(ans);
                 ans = isNaN(idx) ? ans : App.ChoiceLabel(idx, (q.design || {}).cPrefixType);
             } else if (q.type === 'sort' && ans !== null && ans !== undefined) {
-                ans = String(ans).split('').join(' ');
+                // 記号（BDAC）ではなく項目の名前で、正しい並びなら〇、違えば✕（前は記号だけで比べられなかった）
+                const items = String(ans).split('').map(ch => (q.c || [])[ch.charCodeAt(0) - 65] || ch);
+                const corr = typeof q.correct === 'string' ? q.correct : '';
+                ans = `${corr ? (String(ans) === corr ? '〇 ' : '✕ ') : ''}${items.join(' → ')}`;
             } else if (typeof ans === 'string' && ans.startsWith('data:image')) {
                 isImage = true;
             } else if (ans === null || ans === undefined || ans === "") {
@@ -1248,7 +1313,7 @@ window.App.Viewer = {
             back.style.cssText = face + 'transform:rotateY(180deg); background:#fff; border:0.4cqh solid var(--th-accent, var(--color-primary, #00bfff));';
             const nameBar = document.createElement('div');
             nameBar.style.cssText = `flex:0 0 auto; background:var(--th-accent, var(--color-primary, #00bfff)); color:var(--th-on-accent, #000); font-weight:900;
-                font-size:${Math.min(3.2, cardH * 0.1)}cqh; padding:0.4cqh 1cqh; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;`;
+                font-size:${Math.min(5, cardH * 0.16)}cqh; padding:0.6cqh 1.2cqh; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-align:center;`; // 誰の解答か会場から見えるよう大きく
             nameBar.textContent = p.name || '---';
             const body = document.createElement('div');
             body.style.cssText = 'flex:1; min-height:0; display:flex; align-items:center; justify-content:center; padding:1cqh; box-sizing:border-box;';
@@ -1617,8 +1682,11 @@ window.App.Viewer = {
                     const isMissed = isMultiType && !isAssoc && isAnswerPhase && !isRevealed;
 
                     // 正解パネルの緑は背景に負けないよう深めの色
-                    let bgStyle = isRevealed ? `background:${isMultiQ ? '#15803d' : '#2ecc71'};` : (d.cBgColor ? `background:${d.cBgColor};` : '');
-                    if (isMissed) bgStyle = 'background:#ff5555;';
+                    // 開いたヒント（連想）は正解の緑ではなく青。最後に出す「残りの答え」は不正解の赤ではなく灰色
+                    let bgStyle = isRevealed ? `background:${isAssoc ? '#1d4ed8' : isMultiQ ? '#15803d' : '#2ecc71'};` : (d.cBgColor ? `background:${d.cBgColor};` : '');
+                    if (isMissed) bgStyle = 'background:#475569;';
+                    // まだ開いていない多答の枠も見えるように（前はほとんど見えなかった）
+                    if (isMultiQ && !isRevealed && !isMissed && (!d.cBgColor || d.cBgColor === 'transparent')) bgStyle = 'background:rgba(255,255,255,0.07);';
 
                     let bStyle = isRevealed ? 'border:3px solid #fff;' : (d.cBorderColor ? `border:1px solid ${d.cBorderColor};` : '');
                     if (isMissed) bStyle = 'border:3px solid #fff;';
@@ -1629,9 +1697,11 @@ window.App.Viewer = {
                     let transformStyle = isRevealed ? 'transform: scale(1.05); z-index:10;' : '';
                     if (isMissed) transformStyle = 'transform: scale(1.0); z-index:5; opacity:1;';
 
-                    const isHidden = isMultiType && !isRevealed && !isMissed;
+                    // 連想は正解を出す時に、まだ開いていないヒントも全部見せる（前は最後まで開かないままだった）
+                    const isHidden = isMultiType && !isRevealed && !isMissed && !(isAssoc && isAnswerPhase);
 
-                    const prefixLabel = q.type.startsWith('ranking') ? `${i + 1}位` : (q.type === 'choice' ? App.ChoiceLabel(i, d.cPrefixType) : String.fromCharCode(65 + i));
+                    const prefixLabel = q.type.startsWith('ranking') ? `${i + 1}位` : isAssoc ? `ヒント${i + 1}` : isMultiType ? `${i + 1}` : (q.type === 'choice' ? App.ChoiceLabel(i, d.cPrefixType) : String.fromCharCode(65 + i));
+                    const byName = isRevealed && !isAssoc && st.multiBy && st.multiBy[i] ? String(st.multiBy[i]).replace(/</g, '&lt;') : '';
 
                     if (isDense) {
                         // 番号付きの詰めた一覧の1行: 「No.01 答え」（ランキングは「1位」）
@@ -1654,14 +1724,15 @@ window.App.Viewer = {
                         // 開いた時の拡大は控えめに（横幅いっぱいなので画面端にはみ出さないよう）
                         const multiTransform = isRevealed ? 'transform:scale(1.01); z-index:10;' : transformStyle;
                         html += `<div class="choice-item" style="${colorStyle} ${bgStyle} ${bStyle} ${multiTransform} position:relative; flex:1; min-height:0; container-type:size; padding:0 2%; justify-content:center; overflow:hidden; transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);">
-                            <span class="choice-prefix" style="position:absolute; left:2cqw; top:50%; transform:translateY(-50%); font-size:min(40cqh, 5cqw); font-weight:900; color:${isRevealed || isMissed ? '#fff' : '#00e5ff'}; ${isRank ? '' : 'display:none;'}">${prefixLabel}</span>
+                            <span class="choice-prefix" style="position:absolute; left:2cqw; top:50%; transform:translateY(-50%); font-size:min(40cqh, 5cqw); font-weight:900; color:${isRevealed || isMissed ? '#fff' : '#00e5ff'};">${prefixLabel}</span>
+                            ${byName ? `<span style="position:absolute; right:2cqw; top:50%; transform:translateY(-50%); padding:0.2em 0.6em; border-radius:999px; background:rgba(0,0,0,0.35); color:#fff; font-weight:800; font-size:min(34cqh, 4cqw); white-space:nowrap;">${byName}</span>` : ''}
                             <span style="font-family:'M PLUS 1p','Hiragino Kaku Gothic ProN','Hiragino Sans',sans-serif; font-weight:900; font-size:${textSize}; line-height:1; text-align:center; white-space:nowrap; letter-spacing:0.02em; text-shadow:0 0.04em 0.08em rgba(0,0,0,0.35); ${isHidden ? 'visibility:hidden;' : ''}">${c}</span>
                         </div>`;
                         return;
                     }
 
                     html += `<div class="choice-item" style="${colorStyle} ${bgStyle} ${bStyle} ${transformStyle} font-size:${d.cFontSize || '6vh'}; transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);">
-                        <span class="choice-prefix" style="color:${isRevealed || isMissed ? '#fff' : (q.type === 'choice' && d.cPrefixColor ? d.cPrefixColor : 'var(--color-primary, #00e5ff)')}; ${isMultiType && !q.type.startsWith('ranking') && !isAssoc ? 'display:none;' : ''}">${prefixLabel}</span>
+                        <span class="choice-prefix${q.type === 'choice' && !d.cPrefixColor && !q.ox ? ' cp-colored' : ''}" style="${q.type === 'choice' && !d.cPrefixColor && !q.ox ? `--cp:${['#2563eb', '#e11d48', '#059669', '#f59e0b', '#7c3aed', '#0d9488'][i % 6]};` : ''} color:${isRevealed || isMissed ? '#fff' : (q.type === 'choice' && d.cPrefixColor ? d.cPrefixColor : 'var(--color-primary, #00e5ff)')}; ${isMultiType && !q.type.startsWith('ranking') && !isAssoc ? 'display:none;' : ''}">${prefixLabel}</span>
                         <span style="flex:1; text-align:${d.cAlign || 'left'}; ${isHidden ? 'visibility:hidden;' : ''}">${c}</span>
                     </div>`;
                 });
@@ -1862,9 +1933,12 @@ window.App.Viewer = {
             // 1つずつ並べる（ルール › 発表 › 並べ方）は間をあけて1行ずつ
             const gap = window.App.Reveal ? window.App.Reveal.sortDelay(q) : 0.07;
             const anim = gap > 0.5 ? `slideInLeft 0.5s ease-out ${(0.3 + rank * gap).toFixed(2)}s both` : `slideInLeft ${0.2 + rank * 0.07}s ease-out both`;
-            return `<div style="display:flex;align-items:center;gap:1.5vw;padding:1vh 1.5vw;animation:${anim};">
-                <div style="width:5vh;height:5vh;min-width:5vh;border-radius:50%;background:${color};border:3px solid rgba(255,255,255,0.85);display:flex;align-items:center;justify-content:center;font-size:2.4vh;font-weight:900;color:#fff;flex-shrink:0;box-shadow:0 2px 10px ${color}88;">${label}</div>
-                ${itemImg}<div style="font-size:2.8vh;font-weight:700;color:${revealText};line-height:1.3;">${text}</div>
+            // 枠の中に小さい文字が4行だけで空白が目立った — 行を枠いっぱいに広げ、項目の数に合わせて大きく。丸の中は順番の数字
+            const n = correctOrder.length;
+            const fs = n <= 4 ? 7 : n <= 6 ? 5.5 : n <= 8 ? 4.2 : 3.2;
+            return `<div style="flex:1 1 0;min-height:0;display:flex;align-items:center;gap:2vw;padding:0 2vw;animation:${anim};border-bottom:1px solid rgba(255,255,255,0.08);">
+                <div style="width:${fs * 1.4}vh;height:${fs * 1.4}vh;min-width:${fs * 1.4}vh;border-radius:50%;background:${color};border:3px solid rgba(255,255,255,0.85);display:flex;align-items:center;justify-content:center;font-size:${fs * 0.8}vh;font-weight:900;color:#fff;flex-shrink:0;box-shadow:0 2px 10px ${color}88;">${rank + 1}</div>
+                ${itemImg}<div style="font-size:${fs}vh;font-weight:900;color:${revealText};line-height:1.2;">${text}</div>
             </div>`;
         }).join('');
 

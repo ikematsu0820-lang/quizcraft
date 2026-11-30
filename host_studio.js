@@ -13,6 +13,7 @@ App.Studio = {
     },
     _enableMainAfterTurnConfirm: function () {
         const btnMain = document.getElementById('btn-phase-main');
+        setTimeout(() => window.App.HostConsole && window.App.HostConsole.updateNext && window.App.HostConsole.updateNext(), 0);
         if (!btnMain) return;
         btnMain.disabled = false;
         btnMain.style.opacity = '1';
@@ -141,7 +142,9 @@ App.Studio = {
             App.State.reuseRoomId = null; // Consume flag
             App.Ui.showToast(`既存のルーム(${code})で開始します (プレイヤー維持)`);
         } else {
-            code = Math.random().toString(36).substring(2, 8).toUpperCase();
+            // 部屋コードには、口で伝える時に間違えやすい文字（0とO、1とIとL）を使わない
+            const CH = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+            code = Array.from({ length: 6 }, () => CH[Math.floor(Math.random() * CH.length)]).join('');
         }
 
         App.State.currentRoomId = code;
@@ -179,6 +182,9 @@ App.Studio = {
                 this._showBridge = h.bridge;
                 this._shuffleOverride = h.shuffle;
                 this.loadSelection(h.src);
+                // 1回使ったら捨てる — 残っていると「同じ部屋で次へ」で別のセットを選んでも前のセットを読み込み、
+                // 前の「出題順のシャッフル」まで引き継いでいた
+                this._handoff = null;
             }
 
             // ★ Unified Mode: ルーム作成完了後にビューアを接続し、トグルUIを表示
@@ -230,12 +236,33 @@ App.Studio = {
         this._monitorTabOpened = true;
 
         const viewerUrl = window.location.origin + window.location.pathname + `?vcode=${code}`;
-        const monitorWin = window.open(viewerUrl, '_blank');
+        // 名前を付けたタブで開く — もう開いている時は同じタブを使い、2つ目を開かない
+        let monitorWin = null;
+        try { monitorWin = window.open(viewerUrl, `qc_monitor_${code}`); } catch (e) { monitorWin = null; }
         if (monitorWin) {
-            monitorWin.blur();
-            window.focus();
+            try { monitorWin.blur(); window.focus(); } catch (e) { /* noop */ }
+            App.Ui.showToast('モニター画面を別のタブで開きました');
+        } else {
+            // 開けなかった（ポップアップを止められた）— この画面は司会者のまま残し、押して開くボタンを出す
+            this._monitorTabOpened = false;
+            this.showMonitorOpenBar(viewerUrl, code);
         }
-        App.Ui.showToast('モニター画面を新しいタブで開きました');
+    },
+    // モニターを開けなかった時の案内（押した時はブラウザが開くのを許す）
+    showMonitorOpenBar: function (url, code) {
+        let bar = document.getElementById('hc-mon-open');
+        if (!bar) {
+            bar = document.createElement('div');
+            bar.id = 'hc-mon-open';
+            bar.innerHTML = `<span>モニターを開けませんでした</span><button type="button">開く</button><button type="button" class="x" aria-label="閉じる">×</button>`;
+            document.body.appendChild(bar);
+        }
+        bar.querySelector('button').onclick = () => {
+            const w = window.open(url, `qc_monitor_${code}`);
+            if (w) { this._monitorTabOpened = true; bar.remove(); }
+            else App.Ui.showToast('ブラウザがモニターのタブを止めています。アドレスバーの右のポップアップの許可を押してください');
+        };
+        bar.querySelector('.x').onclick = () => bar.remove();
     },
 
     enterHostMode: function (isQuick) {
@@ -643,7 +670,8 @@ App.Studio = {
             shuffle: this._shuffleOverride ? '1' : '0',
             solo: this._forcedMode === 'solo' ? '1' : '0'
         });
-        const win = window.open(`${window.location.origin}${window.location.pathname}?${params.toString()}`, '_blank');
+        let win = null;
+        try { win = window.open(`${window.location.origin}${window.location.pathname}?${params.toString()}`, `qc_host_${code}`); } catch (e) { win = null; }
         if (!win) {
             App.Ui.showToast('別タブを開けなかったので、このタブで進めます（ポップアップを許可してください）');
             return false;
@@ -716,6 +744,8 @@ App.Studio = {
             this.syncMainButton();
             if (isHandoff) App.Ui.showToast('「番組を開始」を押すとモニター画面が開きます');
             else this.openMonitorTab();
+            // 「番組を開始」の前から、待合室（部屋コード・QR・招待リンク）を出す
+            try { if (window.App.HostLobby) window.App.HostLobby.sync(); } catch (e) { /* noop */ }
         };
 
         if (val.startsWith('set:')) {
@@ -776,9 +806,10 @@ App.Studio = {
 
     // 一斉解答の「解答オープン」ボタン（メインボタンの下）— onClick を
     // 渡すと表示、null で非表示。
-    setOpenAnswersButton: function (onClick) {
+    setOpenAnswersButton: function (onClick, label) {
         const btn = document.getElementById('console-btn-open-answers');
         if (!btn) return;
+        if (onClick) btn.textContent = label || '先に解答を表示';
         btn.classList.toggle('hidden', !onClick);
         btn.onclick = onClick ? (e) => { e.preventDefault(); onClick(); } : null;
     },
@@ -1238,10 +1269,15 @@ App.Studio = {
                     // 先に押すかを出題者がその場で選べる。
                     this._answersOpened = false;
                     this._correctShown = false;
-                    btnMain.textContent = "正解を表示";
-                    btnMain.onclick = () => this.setStep(5);
+                    // 番組の定番は「みんなの解答をオープン → 正解発表」— 一斉は「解答を表示」を先に押すボタンに。
+                    //   正解を先に出したい時のために、下に小さく「先に正解を表示」
                     if (App.Data.currentConfig.mode === 'normal' && !q.isResHidden) {
-                        this.setOpenAnswersButton(() => this.setStep(4));
+                        btnMain.textContent = "解答を表示";
+                        btnMain.onclick = () => this.setStep(4);
+                        this.setOpenAnswersButton(() => this.setStep(5), '先に正解を表示');
+                    } else {
+                        btnMain.textContent = "正解を表示";
+                        btnMain.onclick = () => this.setStep(5);
                     }
 
                     btnMain.classList.remove('action-ready');
@@ -1384,6 +1420,12 @@ App.Studio = {
                     btnMain.onclick = () => this.setStep(4);
                 } else if (App.Data.currentConfig.resultEachQ === 'skip') {
                     // ルール「1問ごとの結果発表: 出さない」— 正解を見せたら次の問題へ
+                    btnMain.textContent = this._nextLabel();
+                    btnMain.classList.remove('action-ready');
+                    btnMain.classList.add('action-next');
+                    btnMain.onclick = () => this.goNext();
+                } else if (!Object.keys(this._qWinners || {}).length && !Object.values(App.Data.players || {}).some(p => p && (p.lastResult === 'win' || p.pendingResult === 'win'))) {
+                    // 正解した人がいない — 「正解者を表示」は出さずに次へ（出しても「正解者なし」だけになる）
                     btnMain.textContent = this._nextLabel();
                     btnMain.classList.remove('action-ready');
                     btnMain.classList.add('action-next');
@@ -1889,15 +1931,8 @@ App.Studio = {
     // 最後の問題のあと: 司会者が「最終結果を発表」を押すまで、モニター・解答者には順位を出さない
     //   （前は最後の「次の問題へ」で、すぐ解答者に順位が出ていた）
     showFinalRankingOption: function () {
-        const btn = document.getElementById('btn-phase-main');
-        if (!btn) { this._revealFinalRanking(); return; }
-        btn.className = 'btn-block btn-large-action action-ready';
-        btn.classList.remove('hidden');
-        btn.disabled = false;
-        btn.textContent = '最終結果を発表';
-        btn.onclick = () => this._revealFinalRanking();
-        if (this.syncMainButton) this.syncMainButton();
-        App.Ui.showToast('最後の問題が終わりました。「最終結果を発表」で順位を出します');
+        // 「最終結果へ」を押した時点で最終結果を出す（前はもう1回「最終結果を発表」を押す必要があった）
+        this._revealFinalRanking();
     },
     // 最終結果は 3位 → 2位 → 1位 と、押すたびに1人ずつ発表する（持ち主と決めた）
     //   status.finalReveal … 上位のうち何人を見せたか（下から）。上位の数 finalTop まで来たら全員
@@ -1907,6 +1942,12 @@ App.Studio = {
         this._finalTop = top;
         this._finalReveal = top > 1 ? 0 : top;
         window.db.ref(`rooms/${App.State.currentRoomId}/status`).update({ step: 'final_ranking', finalTop: top, finalReveal: this._finalReveal });
+        // 上の進み具合を「最終結果」に（前は「解答・正解者を表示中」「取り消す：次の問題へ」が残っていた）
+        const prog = document.getElementById('studio-q-number-large');
+        if (prog) prog.innerHTML = '<b>最終結果</b><span class="hc-phase">発表中</span>';
+        const H = window.App.HostConsole;
+        if (H) { H.history = []; if (H.updateBack) H.updateBack(); }
+        document.getElementById('hc-judge')?.classList.add('hidden');
         this._updateFinalButton();
     },
     _updateFinalButton: function () {
@@ -1956,7 +1997,7 @@ App.Studio = {
                 App.Ui.showToast("すべてのセットが終わりました。メニューに戻ります");
                 App.Dashboard.enter();
             }
-        }, 1200);
+        }, 150); // 前は1.2秒待っていて、押しても何も起きないように見えた
     },
 
     // 勝利条件「最後まで残った人が勝ち」: 不正解（無解答含む）を1問につき
@@ -2191,6 +2232,7 @@ App.Studio = {
         if (this._pb) { this._pb = null; this.renderPanelConsole(); }
         this._nominatedId = null;
         this._turnTried = {};
+        this._multiBy = {};
         this.clearAnswerTimer();
         this._deskSelected = null; // 新しい問題では解答ボードは「解答待ち」から
         const roomId = App.State.currentRoomId;
@@ -2223,6 +2265,7 @@ App.Studio = {
             resultWinners: null,
             judgeCue: null,
             buzzOrder: null,      // 早押しで押した順（解答者の「2番目に押しました」）
+            multiBy: null,        // 多答の開いた答えを答えた人
             wbWinners: null       // 早押し×手書きの抜けた順
         });
         this._qWinners = {}; // この問題の正解者（結果発表で表示）
@@ -2417,9 +2460,20 @@ App.Studio = {
         const nowRevealed = !this.revealedMultiIndices[index];
         this.revealedMultiIndices[index] = nowRevealed;
 
+        // 多答: 開いた答えに、答えた人の名前を付けてモニターに出す（連想は答えでなくヒントなので付けない）
+        this._multiBy = this._multiBy || {};
+        if (!q.type.startsWith('assoc')) {
+            const mode = (App.Data.currentConfig || {}).mode;
+            const who = mode === 'buzz' ? this.buzzWinner : mode === 'nominate' ? this._nominatedId
+                : (this.turnOrder && this.turnOrder.length ? this.turnOrder[this.turnIndex] : null);
+            const nm = who && App.Data.players && App.Data.players[who] ? App.Data.players[who].name : '';
+            if (nowRevealed && nm && [2, 3].includes(this.currentStepId)) this._multiBy[index] = nm; else if (!nowRevealed) delete this._multiBy[index];
+        }
+
         // Update Firebase
         window.db.ref(`rooms/${roomId}/status`).update({
-            revealedMulti: this.revealedMultiIndices
+            revealedMulti: this.revealedMultiIndices,
+            multiBy: Object.keys(this._multiBy).length ? this._multiBy : null
         });
 
         // 順番解答（多答/ランキング）: this row IS the current turn player's
@@ -3361,13 +3415,10 @@ App.Studio = {
                 container.className = 'multi-ans-container';
 
                 if (isAssoc) {
+                    // 連想の答えは、ヒントのタイルと見間違えないよう、押せる箱にせず1行の文字で（押しても何も起きない）
                     const ansHeader = document.createElement('div');
-                    ansHeader.style.padding = '8px 12px';
-                    ansHeader.style.background = 'rgba(255, 255, 255, 0.1)';
-                    ansHeader.style.marginBottom = '5px';
-                    ansHeader.style.borderRadius = '5px';
-                    ansHeader.style.fontWeight = 'bold';
-                    ansHeader.innerHTML = `<span style="color:#aaa; font-size:0.8em;">正解キーワード</span><br/>${q.correct}`;
+                    ansHeader.style.cssText = 'padding:2px 2px 8px; margin-bottom:6px; border-bottom:1px dashed rgba(134,239,172,0.4); color:#86efac; font-weight:800; pointer-events:none;';
+                    ansHeader.innerHTML = `<span style="color:#8b8b95; font-size:0.8em; font-weight:700;">答え：</span>${this._esc(Array.isArray(q.correct) ? q.correct.join('、') : (q.correct || ''))}`;
                     container.appendChild(ansHeader);
                 }
 
@@ -3803,7 +3854,7 @@ App.Studio = {
             const nWin = sortedPlayers.filter(p => resultOf(p) === 'win').length;
             const nLose = sortedPlayers.filter(p => resultOf(p) === 'lose').length;
             const msg = anyAnswered ? '光っている名前を押すと<br>解答が表示されます'
-                : (nWin + nLose) > 0 || this.currentStepId >= 4 ? `判定済み<br><span style="font-size:13px;">正解 ${nWin}人・不正解 ${nLose}人</span><br><span style="font-size:12px;">名前を押すと解答が見られます</span>`
+                : (nWin + nLose) > 0 || this.currentStepId >= 4 ? `<span style="white-space:nowrap;">正解 ${nWin}人</span>・<span style="white-space:nowrap;">不正解 ${nLose}人</span>`
                 : '解答待ち';
             board.innerHTML = `<div style="flex:1; display:flex; align-items:center; justify-content:center; color:#666; font-size:14px; text-align:center;">${msg}</div>`;
         } else {
@@ -4272,6 +4323,8 @@ App.Studio = {
 
     quickStart: function (setData) {
         console.log("Quick starting set:", setData.title);
+        this._handoff = null;
+        this._forcedMode = null;
         // 読込画面を通らないので、出題の進め方はセットの設定どおりに戻す
         this._shuffleOverride = undefined;
         this._showBridge = true;
@@ -4440,11 +4493,17 @@ App.Studio = {
                 }
                 qCopy.correctIndex = Array.isArray(qCopy.correct) ? qCopy.correct[0] : qCopy.correct;
             }
-            else if (qCopy.type === 'sort' && qCopy.c && qCopy.c.length > 0) {
+            else if (qCopy.type === 'sort' && qCopy.c && qCopy.c.length > 0 && q.initialOrder !== 'fixed') {
+                // 並べ替え: 項目を混ぜて出し、正しい並び（記号の文字列 'ABCD' — 元の項目の番号）を混ぜた後の記号に付け直す
+                //   （前は正解を「表示の順」にしていて、上から順に押せば正解になっていた）
                 const indices = qCopy.c.map((_, i) => i);
-                const shuffled = this.shuffleArray([...indices]);
+                let shuffled = this.shuffleArray([...indices]);
+                const orig = typeof q.correct === 'string' && q.correct.length === q.c.length
+                    ? q.correct.split('').map(L => L.charCodeAt(0) - 65) : indices;
+                // 混ぜた結果がたまたま正しい並びと同じなら、もう一度混ぜる
+                for (let t = 0; t < 5 && shuffled.every((v, i) => v === orig[i]); t++) shuffled = this.shuffleArray([...indices]);
                 qCopy.c = shuffled.map(i => q.c[i]);
-                qCopy.correct = qCopy.c.map((_, i) => i);
+                qCopy.correct = orig.map(oldIdx => String.fromCharCode(65 + shuffled.indexOf(oldIdx))).join('');
             }
             return qCopy;
         });
@@ -5099,6 +5158,13 @@ App.Studio = {
                 confirmBtn.style.cursor = 'default';
             } else {
                 confirmBtn.innerHTML = '順番を確定する';
+                // 下に固定した進行ボタンの裏に隠れていたら、見える所まで画面を動かす（隠れたままだと押しても反応しない）
+                setTimeout(() => {
+                    const bar = document.querySelector('#host-control-view .studio-bottom-bar');
+                    if (!bar || !confirmBtn.isConnected) return;
+                    const over = confirmBtn.getBoundingClientRect().bottom - bar.getBoundingClientRect().top;
+                    if (over > -8) window.scrollBy({ top: over + 16, behavior: 'smooth' });
+                }, 120);
                 confirmBtn.onmouseover = () => confirmBtn.style.filter = 'brightness(1.1)';
                 confirmBtn.onmouseout = () => confirmBtn.style.filter = 'brightness(1.0)';
             }

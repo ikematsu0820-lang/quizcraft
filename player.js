@@ -668,25 +668,13 @@ function triggerStepAnimation(step) {
 }
 
 function showGlobalBuzzNotification(answererId) {
-    // Fetch name from Firebase (simplified for now: just show "BUZZ!")
-    const overlay = document.createElement('div');
-    overlay.id = 'global-buzz-overlay';
-    overlay.textContent = "BUZZ!!";
-    document.body.appendChild(overlay);
-
-    // Beat animation on status bar
+    // 誰かが押した — 上の状態の帯（「◯◯さんが解答中」など）が知らせるので、真ん中の「BUZZ!!」の吹き出しは出さない
+    //   （ヒントや問題の上に重なっていた）。上の帯を少し弾ませるだけ
     const bar = document.getElementById('player-status-bar');
     if (bar) {
         bar.classList.add('update');
         setTimeout(() => bar.classList.remove('update'), 300);
     }
-
-    setTimeout(() => {
-        overlay.style.transition = "opacity 0.3s, transform 0.3s";
-        overlay.style.opacity = "0";
-        overlay.style.transform = "translate(-50%, -50%) scale(1.5)";
-        setTimeout(() => overlay.remove(), 300);
-    }, 1200);
 }
 
 // 全員同時の正解表示後、自分の解答時間と正解者中の順位を端末に出す
@@ -1028,7 +1016,13 @@ function updateUI() {
                 const showPad = writtenBuzz && !hasMyAns && (!pushFirst || (wbQueue() && !!p.buzzTime));
                 // 問題文は見せる（入力欄だけ、書く時まで隠す）— 読み上げの時は問題文が空なので帯だけ
                 quizArea.classList.remove('hidden');
-                document.getElementById('player-input-container')?.classList.toggle('pl-hide', !showPad);
+                // 連想・多答はヒント・答えの一覧（.player-multi-grid）だけは押す前から見せる（前は押すまでヒントが出なかった）
+                {
+                    const ic = document.getElementById('player-input-container');
+                    const listQ = ic && ic.classList.contains('multi-mode-container');
+                    ic?.classList.toggle('pl-hide', !showPad && !listQ);
+                    ic?.classList.toggle('pl-hide-input', !showPad && !!listQ);
+                }
                 buzzArea.classList.remove('hidden');
                 toggleInputEnabled(showPad);
                 const writtenSubmit = document.getElementById('written-submit-btn');
@@ -1130,7 +1124,7 @@ function updateUI() {
             else if (st.currentAnswerer) {
                 // 誰か他の人が解答権獲得中 -> 自分は解答権なし。問題文は見せたまま、押し面は止める
                 quizArea.classList.remove('hidden');
-                document.getElementById('player-input-container')?.classList.add('pl-hide');
+                { const ic = document.getElementById('player-input-container'); if (ic && ic.classList.contains('multi-mode-container')) ic.classList.add('pl-hide-input'); else ic?.classList.add('pl-hide'); }
                 buzzArea.classList.remove('hidden');
                 toggleInputEnabled(false);
                 const order = Array.isArray(st.buzzOrder) ? st.buzzOrder : [];
@@ -1227,7 +1221,9 @@ function updateUI() {
             waitMsg.style.padding = "20px";
             waitMsg.innerHTML = `<p style="margin-top:10px; font-weight:bold; font-size:1.5em;">不正解...</p>`;
         } else {
-            waitMsg.innerHTML = `<div class="status-badge" style="background:#9b59b6;">REVEAL</div><p style="margin-top:10px;">全員の解答を表示しています</p>`;
+            // 一斉は「みんなの解答をモニターで見ています」、早押し・順番などは正解者の発表中（前は英語の札と一斉の文が残っていた）
+            waitMsg.style.background = ''; waitMsg.style.color = ''; waitMsg.style.border = ''; waitMsg.style.padding = '';
+            waitMsg.innerHTML = roomConfig.mode === 'normal' ? 'みんなの解答をモニターに出しています' : '正解者を発表しています';
         }
     }
     else if (st.step === 'reveal_correct') {
@@ -1359,7 +1355,10 @@ function renderStateBanner(st, p) {
             kind = 'lose';
             title = '不正解';
             const pen = roomConfig.buzzPenalty || 'none';
-            sub = mode === 'buzz' && pen === 'none' && roomConfig.buzzWrongAction !== 'end' ? 'まもなく、もう一度押せます' : 'この問題はもう答えられません';
+            // 多答を順番に答える時は、外れても次の自分の番でまた答えられる（1人の時はすぐ自分の番）
+            const multiTurn = !!(q && /^(multi|ranking)/.test(q.type || '') && ['turn', 'nominate'].includes(mode));
+            sub = multiTurn ? (st.currentAnswerer === myPlayerId ? 'もう一度あなたの番です' : 'あなたの番が来たら、また答えられます')
+                : mode === 'buzz' && pen === 'none' && roomConfig.buzzWrongAction !== 'end' ? 'まもなく、もう一度押せます' : 'この問題はもう答えられません';
         } else if (st.currentAnswerer === myPlayerId && mode !== 'normal') {
             kind = 'me';
             title = mode === 'buzz' ? 'あなたの解答権！' : 'あなたの番です';
@@ -2026,7 +2025,7 @@ function playerQText(q) {
     // 会場（モニターあり）では問題文はモニターで見てもらう（持ち主と決めた）
     if (!isPhoneOnly()) {
         document.body.classList.add('pl-venue');
-        const n = localStatus && typeof localStatus.qIndex === 'number' ? `第${localStatus.qIndex + 1}問\n` : '';
+        const n = localStatus && typeof localStatus.qIndex === 'number' ? `第${localStatus.qIndex + 1}問・` : '';
         return `${n}問題はモニターで`;
     }
     document.body.classList.remove('pl-venue');
@@ -2394,7 +2393,8 @@ function renderPlayerQuestion(q, roomId, playerId) {
                 btn.style.transition = 'all 0.15s ease';
                 btn.style.cursor = 'pointer';
 
-                btn.innerHTML = `<span>${itemData.txt}</span>`;
+                // 上の枠に入る記号（A〜）を項目にも付ける — 枠に「B D A C」と出ても、どれがBか分かるように
+                btn.innerHTML = `<span style="display:flex; align-items:center; gap:10px;"><b style="flex:none; display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; border-radius:8px; background:#2979ff; color:#fff; font-size:0.9em;">${itemData.label}</b><span>${itemData.txt}</span></span>`;
 
                 btn.onclick = () => {
                     if (currentSelection.includes(itemData.label)) return; // Already selected

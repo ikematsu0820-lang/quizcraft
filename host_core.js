@@ -153,6 +153,7 @@ window.App.Ui = {
         if (target) {
             target.classList.remove('hidden');
             window.scrollTo(0, 0);
+            if (target.id === 'host-login-view') document.documentElement.classList.remove('qc-direct'); // 戻ってきた時は見せる
             this.setTabTitle(target.id);
         }
     },

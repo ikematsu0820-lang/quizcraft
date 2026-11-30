@@ -11,13 +11,18 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@800;900&display=swap">
     <script>
+        // モニター・解答者として開いた時（?vcode= / ?room= など）は、準備ができるまでログイン画面を出さない（1〜2秒見えていた）
+        (function () { try { var q = location.search; if (/[?&](vcode|room|hostLoad|testHost|testProg)=/.test(q)) document.documentElement.classList.add('qc-direct'); } catch (e) {} })();
+    </script>
+    <style>html.qc-direct #host-login-view { visibility: hidden; }</style>
+    <script>
     // デザインのファイルが読み込めなかった時（通信の途切れなど）、1回だけ読み直す
     function qcCssRetry(l) { if (l.dataset.retried) return; l.dataset.retried = '1'; l.href = l.href.split('&r=')[0] + '&r=' + Date.now(); }
     </script>
     <link rel="stylesheet" href="style_common.css?v=123" onerror="qcCssRetry(this)">
-    <link rel="stylesheet" href="style_host.css?v=184" onerror="qcCssRetry(this)">
-    <link rel="stylesheet" href="style_player.css?v=127" onerror="qcCssRetry(this)">
-    <link rel="stylesheet" href="style_viewer.css?v=115" onerror="qcCssRetry(this)">
+    <link rel="stylesheet" href="style_host.css?v=185" onerror="qcCssRetry(this)">
+    <link rel="stylesheet" href="style_player.css?v=128" onerror="qcCssRetry(this)">
+    <link rel="stylesheet" href="style_viewer.css?v=116" onerror="qcCssRetry(this)">
     <link rel="stylesheet" href="choice_skin.css?v=5">
     <link rel="stylesheet" href="rule_panel.css?v=11">
     <link rel="stylesheet" href="panel_board.css?v=15">
@@ -810,7 +815,7 @@
     <script src="icons.js?v=2"></script>
     <script src="qc_sfx.js?v=1"></script>
     <script src="dialog.js?v=3"></script>
-    <script src="host_core.js?v=279"></script>
+    <script src="host_core.js?v=280"></script>
     <script src="rule_engine.js?v=25"></script>
     <script src="host_sound_library.js?v=12"></script>
     <script src="theme_presets.js?v=16"></script>
@@ -820,20 +825,20 @@
     <script src="host_creator.js?v=337"></script>
     <script src="host_config.js?v=271"></script>
     <script src="host_prog_config.js?v=239"></script>
-    <script src="host_studio.js?v=291"></script>
-    <script src="player.js?v=276"></script>
-    <script src="viewer.js?v=300"></script>
+    <script src="host_studio.js?v=292"></script>
+    <script src="player.js?v=277"></script>
+    <script src="viewer.js?v=301"></script>
     <script src="creator_mobile.js?v=61"></script>
     <script src="variety_frame.js?v=7"></script>
     <script src="layout_editor.js?v=4"></script>
     <script src="choice_skin.js?v=6"></script>
     <script src="rule_panel.js?v=30"></script>
-    <script src="play_style.js?v=20"></script>
+    <script src="play_style.js?v=21"></script>
     <script src="set_merge.js?v=6"></script>
-    <script src="host_console.js?v=8"></script>
-    <script src="host_lobby.js?v=4"></script>
+    <script src="host_console.js?v=9"></script>
+    <script src="host_lobby.js?v=5"></script>
     <script src="trial.js?v=5"></script>
-    <script src="reveal.js?v=12"></script>
+    <script src="reveal.js?v=13"></script>
     <script src="territory.js?v=9"></script>
     <script src="item_image.js?v=2"></script>
     <script src="panel_board.js?v=25"></script>

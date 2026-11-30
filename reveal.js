@@ -21,7 +21,7 @@ App.Reveal = {
         { v: 'inline', t: '問題文の下', sub: '問題文に添える' },
         { v: 'letters', t: '1文字ずつ', sub: '文字を順に表示' },
     ],
-    DEF: { revealStyle: 'band', revealPause: 'now', revealSort: 'all', rvWinners: 'on', rvCount: 'off', rvDist: 'off', rvRate: 'on', rvNote: 'on', rvNoteSize: 'l', rvGain: 'off', judgeCue: 'sound', revealTiming: 'host' },
+    DEF: { revealStyle: 'band', revealPause: 'now', revealSort: 'all', rvWinners: 'on', rvCount: 'off', rvDist: 'on', rvRate: 'on', rvNote: 'on', rvNoteSize: 'l', rvGain: 'off', judgeCue: 'big_name', revealTiming: 'host' },
     TAME_MS: 1800,
 
     // ---------------------------------------------------------

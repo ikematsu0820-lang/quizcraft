@@ -695,3 +695,28 @@ img.q-photo.rv-img-zoom { transform: scale(3.2); }
 /* 解説の文字の大きさ（reveal.js rvNoteSize）— 中は今まで通り、大・特大は読みやすく */
 .rv-note.rv-note-l { font-size: 4.4cqh !important; line-height: 1.45 !important; }
 .rv-note.rv-note-xl { font-size: 6cqh !important; line-height: 1.4 !important; }
+
+/* 早押しで押した人（viewer.js buzzFlash）— 名前を大きく → 右上に「解答中」 */
+.vw-buzz { position: absolute; inset: 0; z-index: 1900; display: flex; align-items: center; justify-content: center; pointer-events: none; background: radial-gradient(circle, rgba(0,0,0,0.25), rgba(0,0,0,0.65)); animation: vwBuzzBg 1.8s ease both; }
+.vw-buzz b { padding: 3cqh 7cqw; border-radius: 3cqh; background: var(--th-accent, #f59e0b); color: var(--th-on-accent, #1b1300); font-size: 12cqh; font-weight: 900; letter-spacing: 0.04em; box-shadow: 0 2cqh 6cqh rgba(0,0,0,0.5); animation: vwBuzzPop 0.35s cubic-bezier(0.2, 1.5, 0.4, 1) both; }
+@keyframes vwBuzzPop { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes vwBuzzBg { 0% { opacity: 0; } 10% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
+#viewer-answerer-chip { position: absolute; top: 2.5cqh; right: 2.5cqw; z-index: 1800; display: flex; align-items: center; gap: 1.2cqw; padding: 1cqh 2cqw; border-radius: 999px; background: rgba(0,0,0,0.72); border: 0.3cqh solid var(--th-accent, #f59e0b); color: #fff; pointer-events: none; }
+#viewer-answerer-chip span { font-size: 2.4cqh; color: var(--th-accent, #f59e0b); font-weight: 800; }
+#viewer-answerer-chip b { font-size: 3.6cqh; font-weight: 900; }
+
+/* 選択式の記号はスマホのボタンと同じ色（A青・B赤・C緑・D黄…）— 画面同士で見比べやすく（viewer.js） */
+.choice-item .choice-prefix.cp-colored { background: var(--cp) !important; color: #fff !important; -webkit-text-stroke: 0 !important; text-shadow: none !important; border-radius: 0.25em; padding: 0 0.35em; min-width: 1.2em; text-align: center; }
+
+/* 待機画面の参加者（viewer.js watchLobby） */
+.vw-lobby { display: flex; flex-wrap: wrap; justify-content: center; gap: 1cqh 1cqw; max-width: 80cqw; }
+.vw-lobby:empty { display: none; }
+.vw-lobby-n { width: 100%; text-align: center; font-size: 2.6cqh; font-weight: 800; opacity: 0.85; }
+.vw-lobby-p { padding: 0.6cqh 1.6cqw; border-radius: 999px; background: rgba(255,255,255,0.12); border: 0.2cqh solid rgba(255,255,255,0.25); font-size: 3cqh; font-weight: 800; color: #fff; animation: vwLobbyIn 0.35s ease both; }
+@keyframes vwLobbyIn { from { transform: scale(0.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+/* 一斉解答の受付中の「解答 3/8人」（viewer.js updateAnsweredChip） */
+#viewer-answered-chip { position: absolute; top: 2.5cqh; right: 2.5cqw; z-index: 1800; display: flex; align-items: baseline; gap: 0.8cqw; padding: 1cqh 2cqw; border-radius: 999px; background: rgba(0,0,0,0.72); border: 0.3cqh solid var(--th-accent, #f59e0b); color: #fff; pointer-events: none; }
+#viewer-answered-chip span { font-size: 2.4cqh; color: var(--th-accent, #f59e0b); font-weight: 800; }
+#viewer-answered-chip b { font-size: 4.4cqh; font-weight: 900; font-variant-numeric: tabular-nums; }
+#viewer-answered-chip i { font-style: normal; font-size: 2.6cqh; opacity: 0.85; }

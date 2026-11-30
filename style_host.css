@@ -6167,3 +6167,24 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
 .cm-preview-bar { padding-left: 8px; padding-right: 8px; gap: 6px !important; }
 .cm-preview-bar .cm-pill { min-width: 0 !important; flex: 1 1 0; padding: 0 6px !important; font-size: 0.85rem; white-space: nowrap; }
 #cm-preview-rot { position: absolute; left: 0; right: 0; bottom: calc(70px + env(safe-area-inset-bottom)); text-align: center; color: #8b8b95; font-size: 12px; pointer-events: none; }
+
+/* モニターを開けなかった時の案内（host_studio.js showMonitorOpenBar） */
+#hc-mon-open { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 2147482500; display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 16px; border-radius: 999px; background: #1b1b20; border: 1px solid #f59e0b; color: #fde68a; font-weight: 700; font-size: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.5); }
+#hc-mon-open button { padding: 6px 14px; border-radius: 999px; border: none; background: #f59e0b; color: #1b1300; font-weight: 800; cursor: pointer; }
+#hc-mon-open button.x { background: transparent; color: #a1a1aa; padding: 6px 8px; }
+/* 一覧の名前は、行を切り詰める特別な表示（-webkit-box）を使わず、普通の文字の箱で全部出す — 端末によって高さを読み違えて下の行に重なっていた */
+#saved-items-view .item-title { display: block !important; max-height: none !important; height: auto !important; position: static !important; line-height: 1.45 !important; overflow: visible !important; -webkit-box-orient: initial !important; }
+#saved-items-view .item-meta { position: static !important; height: auto !important; }
+#saved-items-view .dash-list-item { height: auto !important; align-items: center !important; }
+
+/* 下に固定した進行ボタンの帯: ぼかしの部分は押せるように（後ろの「順番を確定する」などの1回目のクリックを吸い取っていた） */
+#host-control-view .studio-bottom-bar { pointer-events: none; }
+#host-control-view .studio-bottom-bar > * { pointer-events: auto; }
+#host-control-view .studio-bottom-bar > #hc-next { pointer-events: none; }
+
+/* 判定欄の正解（host_console.js syncJudge） */
+#hc-judge .hc-judge-who .hc-judge-ans { display: block; font-style: normal; color: #86efac; font-weight: 800; font-size: 14px; margin-top: 2px; }
+/* 選択式・並べ替えの一斉は自動で判定 — 中央の〇✕は出さない */
+#console-judge-panel.hc-auto-judge { display: none !important; }
+/* 下に固定した帯は、上の端だけ短くぼかして、あとは地の色で塗る（後ろの文字やタイルが透けて重なって見えていた） */
+#host-control-view .studio-bottom-bar { background: linear-gradient(180deg, rgba(17,17,17,0) 0, #111 14px) !important; }

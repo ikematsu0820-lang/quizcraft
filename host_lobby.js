@@ -20,7 +20,9 @@ App.HostLobby = {
         const S = this.S();
         if (!App.State.currentRoomId) return false;
         if ((App.State.currentPeriodIndex || 0) !== 0 || (App.State.currentQIndex || 0) !== 0) return false;
-        if (!App.Data.studioQuestions || !App.Data.studioQuestions.length) return false;
+        // 「番組を開始」を押す前（セットを読み込んだだけ）でも、部屋コード・QR・招待リンクを出す（人を集めたいのはこの時）
+        const loaded = (App.Data.studioQuestions && App.Data.studioQuestions.length) || (App.Data.periodPlaylist && App.Data.periodPlaylist.length && document.getElementById('studio-loader-ui')?.classList.contains('hidden'));
+        if (!loaded) return false;
         return !!S.inPreSetup || S.currentStepId === 0 || S.currentStepId === null || S.currentStepId === undefined;
     },
 
@@ -60,11 +62,13 @@ App.HostLobby = {
         if (!main) return;
         let box = document.getElementById('host-lobby');
         const code = App.State.currentRoomId;
-        if (box && box.dataset.code === code) { this.renderPlayers(); this.renderHint(); return; }
+        const key = code + (this.started() ? ':s' : ':b');
+        if (box && box.dataset.code === key) { this.renderPlayers(); this.renderHint(); return; }
         if (!box) { box = document.createElement('div'); box.id = 'host-lobby'; main.prepend(box); }
-        box.dataset.code = code;
-        const conf = App.Data.currentConfig || {};
-        const title = conf.periodTitle || '';
+        box.dataset.code = key;
+        const conf = this.conf();
+        const pl0 = (App.Data.periodPlaylist || [])[0] || {};
+        const title = conf.periodTitle || (this.started() ? '' : pl0.title) || '';
         const guide = conf.playerGuide || '';
         box.innerHTML = `
             <div class="hl-top">
@@ -138,9 +142,14 @@ App.HostLobby = {
         this.renderHint();
     },
 
+    // 「番組を開始」を押したか（押す前は読み込んだセットの設定を見る — 前のセットの設定が残っていることがある）
+    started: function () { return !!(App.Data.studioQuestions && App.Data.studioQuestions.length); },
+    conf: function () { return (this.started() ? App.Data.currentConfig : (((App.Data.periodPlaylist || [])[0] || {}).config)) || {}; },
+
     renderHint: function () {
         const el = document.querySelector('#host-lobby .hl-hint');
         if (!el) return;
+        if (!this.started()) { el.textContent = '人が集まったら、下の「番組を開始」を押します（モニターにタイトルが出ます）'; return; }
         const mode = (App.Data.currentConfig || {}).mode;
         const n = Object.keys(App.Data.players || {}).length;
         el.textContent = (mode === 'turn' || mode === 'solo')

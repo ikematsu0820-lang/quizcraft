@@ -154,7 +154,11 @@ App.HostConsole = {
         const S = this.S();
         const step = S && S.currentStepId;
         // 数字予想は〇✕で判定しない（解答者が項目を選ぶと自動で進む）
-        const show = can && [2, 3].includes(step) && !(S && S._ng);
+        //   選択式・並べ替えの一斉も、選べば自動で判定するので〇✕は出さない（早押し用に見えて紛らわしかった）
+        const q = (window.App.Data.studioQuestions || [])[window.App.State.currentQIndex] || {};
+        const auto = ['choice', 'sort', 'letter_select'].includes(q.type) && ((window.App.Data.currentConfig || {}).mode === 'normal');
+        document.getElementById('console-judge-panel')?.classList.toggle('hc-auto-judge', auto);
+        const show = can && [2, 3].includes(step) && !(S && S._ng) && !auto;
         bar.classList.toggle('hidden', !show);
         document.getElementById('host-control-view')?.classList.toggle('hc-judging', show);
         if (!show) return;
@@ -163,7 +167,9 @@ App.HostConsole = {
         const img = document.querySelector('#console-answer-board img');
         let txt = !img ? (document.querySelector('#console-answer-board > div:last-child')?.innerText || '').trim() : '';
         if (/口頭の解答を聞いて/.test(txt)) txt = '口頭の答えを聞いて判定';
-        bar.querySelector('.hc-judge-who').innerHTML = `<b>${this.esc(who || '解答')}</b>${img ? '<span>手書きの答えは上の解答ボード</span>' : txt && txt !== who ? `<span>${this.esc(txt.slice(0, 40))}</span>` : ''}`;
+        const ansStr = S && S.getAnswerString ? String(S.getAnswerString(q) || '') : '';
+        bar.querySelector('.hc-judge-who').innerHTML = `<b>${this.esc(who || '解答')}</b>${img ? '<span>手書きの答えは上の解答ボード</span>' : txt && txt !== who ? `<span>${this.esc(txt.slice(0, 40))}</span>` : ''}`
+            + (ansStr ? `<em class="hc-judge-ans">正解：${this.esc(ansStr.slice(0, 40))}</em>` : '');
     },
 
     // ---------------------------------------------------------
@@ -324,6 +330,7 @@ App.HostConsole = {
         el.innerHTML = `<b>第${i}問</b><span class="hc-of">／全${qs.length}問</span><span class="hc-phase">${this.PHASE[stepId] || ''}</span>`;
     },
     NEXT: [
+        [/番組を開始/, 'モニターにタイトルを出し、参加者を待つ画面にします'],
         [/開始/, 'モニターに問題の番号を出します'],
         [/問題を表示/, '問題をモニターと解答者に出し、解答を受け付けます'],
         [/正解を表示/, 'モニターに正解を出します（解答の受付は締め切り）'],
@@ -340,6 +347,12 @@ App.HostConsole = {
         const el = document.getElementById('hc-next');
         if (!main || !el) return;
         const t = (main.textContent || '').trim();
+        // 順番を決める前は「第1問 開始」が押せない — その理由をボタンのすぐ上に（前は画面の下の方にしか無かった）
+        const S = this.S();
+        if (document.getElementById('turn-order-setup') && S && !S.isTurnOrderConfirmed) {
+            el.textContent = '▲ 先に「順番を確定する」を押すと、「' + t + '」が押せます';
+            return;
+        }
         const hit = this.NEXT.find(([re]) => re.test(t));
         el.textContent = hit ? `▼ 「${t}」を押すと、${hit[1]}` : '';
     },
@@ -394,13 +407,28 @@ App.HostConsole = {
         const frame = box && box.querySelector('.hc-monitor-frame');
         const btn = box && box.querySelector('[data-hc="mon"]');
         if (!frame) return;
-        if (frame.firstChild) { frame.innerHTML = ''; box.classList.remove('on'); btn.textContent = '表示する'; return; }
+        if (frame.firstChild) { frame.innerHTML = ''; box.classList.remove('on'); btn.textContent = '表示する'; this._monHidden = true; return; }
         const room = this.room();
         if (!room) return;
         const url = `${location.pathname}?vcode=${encodeURIComponent(room)}&mute=1`; // 司会者の PC の縮小表示では音を鳴らさない
         frame.innerHTML = `<iframe src="${url}" title="モニター" loading="lazy"></iframe>`;
+        frame.dataset.room = room;
         box.classList.add('on');
         btn.textContent = '隠す';
+        this._monHidden = false;
+    },
+    // PC（幅の広い画面）は、最初からモニターの縮小表示を出す。部屋が変わったら新しい部屋に付け直す
+    //   （前は毎回「表示する」を押す必要があり、閉じた部屋の「配信は終了しました」が残ることもあった）
+    autoMonitor: function () {
+        const box = document.getElementById('hc-monitor');
+        const frame = box && box.querySelector('.hc-monitor-frame');
+        if (!frame || window.App.isUnifiedMode || window.__isTrial || window.innerWidth < 1100) return;
+        const room = this.room();
+        if (!room) return;
+        if (frame.firstChild && frame.dataset.room === room) return;
+        if (frame.firstChild) { frame.innerHTML = ''; box.classList.remove('on'); }
+        if (this._monHidden) return; // 自分で隠した時は出さない
+        this.toggleMonitor();
     },
 };
 
@@ -434,6 +462,7 @@ App.HostConsole = {
     if (S.pbJudge) H.wrap('pbJudge', function (ok) { return ok ? '〇の判定' : '✕の判定'; });
     // 新しいセットを読み込んだら控えは捨てる
     ['startRoom', 'quickStart', 'quickStartProg'].forEach(n => after(n, function () { H.history = []; H.updateBack(); }));
+    after('enterHostMode', function () { H.mount(); setTimeout(() => H.autoMonitor(), 300); });
     after('updateStudioStatus', function (stepId) { H.mount(); H.updateProgress(stepId); H.updateNext(); H.syncJudge(); H._midOn = false; H.updateMid(stepId); });
     after('renderAnswerDesk', function () { H.mount(); H.syncJudge(); });
     after('renderParticipantsPage', function (players) { H.addScoreControls(players); });

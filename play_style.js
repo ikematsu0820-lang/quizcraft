@@ -186,6 +186,11 @@ App.PlayStyle = {
         const conf = window.App.Data.currentConfig || (window.App.Data.currentConfig = {});
         Object.assign(conf, JSON.parse(JSON.stringify(preset.conf || {})));
         if (conf.gameType === 'timerace') conf.gameType = 'score';
+        // 連想クイズは、早いヒントで当てるほど高い点を最初の設定に（何個目のヒントでも同じ+1点だと連想らしさが出なかった）
+        if ((this.FORMATS[cardType] || {}).base === 'assoc' && (!conf.scoreType || conf.scoreType === 'uniform')) {
+            conf.scoreType = 'hint';
+            if (!Array.isArray(conf.hintPts) || !conf.hintPts.length) conf.hintPts = [5, 4, 3, 2, 1];
+        }
         // 「全員で手書き」を選んだのに、初回の自動の早押し提案で上書きされないように
         conf._oneOnOneSuggestedFor = preset.type || C.currentType;
         conf._playStyle = preset.id;
