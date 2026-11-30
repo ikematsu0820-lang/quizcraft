@@ -13,7 +13,7 @@ const CASES = {
   const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   for (const kind of (process.env.KINDS || 'numgame,panel').split(',')) {
     const cs = CASES[kind];
-    const ctx = await b.newContext({ viewport: { width: 1280, height: 860 } });
+    const ctx = await b.newContext({ viewport: { width: Number(process.env.W || 1280), height: Number(process.env.H || 900) } });
     await ctx.addInitScript({ path: FAKEFB });
     const p = await ctx.newPage();
     p.on('pageerror', e => console.log('ERR', e.message));
