@@ -95,12 +95,14 @@ App.PlayStyle = {
         this.close();
         const sel = { who: f.who[0], how: 'oral', after: 'end', score: 'same' };
         { const first = this.whoState(cardType, sel).find(w => w.ok); if (first) sel.who = first.k; }
-        // 初めて作る人は、ルール設定を飛ばして問題を書く画面から（おすすめのルールのまま。左上の「ルールを見る」で変えられる）
-        if (!this.seenBefore()) {
+        // ルール設定の画面は出さず、いつも問題を書く画面から始める（持ち主と決めた）。ルールはおすすめのまま、左上の「ルールを見る」で変えられる
+        //   （前は「その端末で初めての時だけ飛ばす」で、1回目は出ず2回目は出るのが紛らわしかった。形式によって出たり出なかったりもした）
+        if (!window.__qcShowRuleScreen) {
+            const first = !this.seenBefore();
             this.markSeen();
             const preset = this.build(cardType, sel);
             startFn(preset);
-            setTimeout(() => window.App.Ui && window.App.Ui.showToast(`ルールはおすすめ（${preset.label}）で始めました。左上の「ルールを見る」から変えられます`), 300);
+            if (first) setTimeout(() => window.App.Ui && window.App.Ui.showToast(`ルールはおすすめ（${preset.label}）で始めました。左上の「ルールを見る」から変えられます`), 300);
             return;
         }
         const ov = document.createElement('div');

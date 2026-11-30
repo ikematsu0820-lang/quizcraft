@@ -2,6 +2,8 @@
 try { localStorage.setItem('qc_ps_seen', '1'); } catch (e) { /* noop */ }
 // 参加者0人で始める時の確認も出さない（試験は参加者を後から入れるため）
 window.__qcSkipZeroCheck = true;
+// 試験はルール設定の画面から進めるものがあるので、確認用の環境では出す
+window.__qcShowRuleScreen = true;
 // メモリ上の Firebase（画面確認用）— on/once('value')・update・set・remove・push・transaction
 (function () {
   const TS = { '.sv': 'timestamp' };
