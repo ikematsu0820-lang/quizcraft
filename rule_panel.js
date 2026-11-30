@@ -339,7 +339,9 @@ App.RulePanel = {
         // 減点（どの解答権でも共通）
         const loss = conf.wrongDeduct !== undefined && conf.wrongDeduct !== '' ? Number(conf.wrongDeduct)
             : (conf.mode === 'buzz' && Number(conf.buzzDeduct) > 0 ? Number(conf.buzzDeduct) : 0);
-        const deduct = this.row('減点', this.num('rp-deduct', loss, '点', { zero: 'しない' }));
+        // サバイバル（ミスの回数で競う）・タイムレース（正解数で競う）は点を引かないので、減点の欄は出さない（選べない物は出さない）
+        const noLoss = conf.gameType === 'survival' || conf.gameType === 'timerace';
+        const deduct = noLoss ? '' : this.row('減点', this.num('rp-deduct', loss, '点', { zero: 'しない' }));
         const survival = conf.gameType === 'survival'
             ? this.note(`勝ち方がサバイバルなので、誤答${conf.mode === 'normal' ? '・無解答' : ''}は「ミス1回」として数えます（${conf.survivalLives || 1}回で脱落）。`) : '';
 

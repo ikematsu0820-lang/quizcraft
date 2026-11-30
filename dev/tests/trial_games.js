@@ -8,6 +8,7 @@ const CASES = {
   choice: { conf: { mode: 'normal' }, qs: [{ type: 'choice', q: '日本一大きい湖は？', c: ['琵琶湖', '霞ヶ浦', '浜名湖', '宍道湖'], correct: [0], correctIndex: 0 }] },
   numgame: { conf: { mode: 'turn' }, qs: [{ type: 'numgame', q: '山の高さ', ngRule: 'blackjack', target: 6000, unit: 'm', items: [{ name: '富士山', value: 3776 }, { name: '槍ヶ岳', value: 3180 }, { name: '御嶽山', value: 3067 }, { name: '高尾山', value: 599 }, { name: '筑波山', value: 877 }, { name: '大山', value: 1729 }] }] },
   panel: { conf: { mode: 'nominate' }, qs: [{ type: 'multi_oral', panelStyle: 'board', panel: true, q: 'パネルクイズ', panels: [{ label: '文学', pts: 10, pq: '吾輩は猫であるの作者は？', answer: '夏目漱石' }, { label: '文学', pts: 20, pq: '雪国の作者は？', answer: '川端康成' }, { label: '社会', pts: 10, pq: '日本の首都は？', answer: '東京' }, { label: '社会', pts: 20, pq: '一番大きい湖は？', answer: '琵琶湖' }], c: ['夏目漱石', '川端康成', '東京', '琵琶湖'], correct: ['夏目漱石', '川端康成', '東京', '琵琶湖'] }] },
+  pnom: { conf: { mode: 'turn' }, qs: [{ type: 'multi_oral', panel: true, q: '果物の名前', panels: [{ label: '赤', pts: 10, answer: 'りんご' }, { label: '黄', pts: 20, answer: 'バナナ' }, { label: '紫', pts: 30, answer: 'ぶどう' }], c: ['りんご', 'バナナ', 'ぶどう'], correct: ['りんご', 'バナナ', 'ぶどう'] }] },
 };
 (async () => {
   const b = await chromium.launch(require('fs').existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {});

@@ -54,7 +54,7 @@ h2 { font-size: 1.12rem; font-weight: 800; margin: 0 0 4px; }
     <span><span class="tag t-mid">作る</span> 決めたので作るだけ</span>
   </div>
   <div class="counts">
-    <span><b>2</b>出題中の動き</span><span><b>4</b>作成画面</span><span><b>8</b>5セット通しの残り</span><span><b>5</b>ルールのテストの残り</span><span><b>1</b>決めること</span><span><b>8</b>大きな宿題</span>
+    <span><b>2</b>出題中の動き</span><span><b>4</b>作成画面</span><span><b>4</b>5セット通しの残り</span><span><b>4</b>ルールのテストの残り</span><span><b>1</b>決めること</span><span><b>6</b>大きな宿題</span>
   </div>
 
   <section>
@@ -80,12 +80,8 @@ h2 { font-size: 1.12rem; font-weight: 800; margin: 0 0 4px; }
   <section>
     <h2>F 5セット通しテストの残り</h2>
     <div class="list">
-      <div class="item"><span class="no">F1</span><div class="what"><b>幅1000px前後で、司会者の〇✕の判定欄が正解のタイルの上に来る</b><span>下の帯は透けなくしたが、下までスクロールしないとタイルが見えない</span></div><span class="tag t-mid">直す</span></div>
       <div class="item"><span class="no">F2</span><div class="what"><b>司会者のボタンを続けて押すと、2回目が空振りすることがある</b><span>「次の問題へ」の直後の「問題を表示する」。こちらで再現できていない</span></div><span class="tag t-wait">決め待ち</span></div>
       <div class="item"><span class="no">F3</span><div class="what"><b>部屋を閉じた後の「問題を出す」が不安定</b><span>1回だけセットを選ぶ画面を飛ばした。こちらで再現できていない</span></div><span class="tag t-wait">決め待ち</span></div>
-      <div class="item"><span class="no">F4</span><div class="what"><b>解答者の連想クイズだけ画面の作りが違う</b><span>白いカードが上に細長く縮み、下が空く</span></div><span class="tag t-mid">直す</span></div>
-      <div class="item"><span class="no">F5</span><div class="what"><b>モニターの多答で、問題文の枠が画面の上端にくっつく</b></div><span class="tag t-mid">直す</span></div>
-      <div class="item"><span class="no">F6</span><div class="what"><b>モニターの連想で、正解の帯が残りのヒントに重なる</b></div><span class="tag t-mid">直す</span></div>
       <div class="item"><span class="no">F7</span><div class="what"><b>番組の途中で部屋を保ったまま別のセットに切り替える</b><span>今は部屋を閉じるしかなく、解答者が追い出される。大きめの作業</span></div><span class="tag t-wait">決め待ち</span></div>
       <div class="item"><span class="no">F8</span><div class="what"><b>ルール設定を「初めての時だけ飛ばす」のままにするか</b><span>テストの人には「1回目は出ず、2回目は出る」と見えて紛らわしい。毎回飛ばす／毎回出すのどちらかにそろえるか</span></div><span class="tag t-wait">決め待ち</span></div>
     </div>
@@ -96,7 +92,6 @@ h2 { font-size: 1.12rem; font-weight: 800; margin: 0 0 4px; }
     <div class="list">
       <div class="item"><span class="no">G1</span><div class="what"><b>選択式で早押しが選べない</b><span>早押しの4択は定番の形式。押してから選ぶ流れを作る必要がある</span></div><span class="tag t-wait">決め待ち</span></div>
       <div class="item"><span class="no">G2</span><div class="what"><b>配点の「速さで点が変わる」「ヒントの数で点が変わる」が画面に出ない形式がある</b><span>連想はヒントの数で点が変わる（新しいセットの初め）。どの形式で出すかを整理する</span></div><span class="tag t-mid">直す</span></div>
-      <div class="item"><span class="no">G3</span><div class="what"><b>ルール設定で、関係なくなった設定が残る</b><span>サバイバル・タイムレースの減点は効かないようにし説明からも外した。設定の欄そのものはまだ出ている</span></div><span class="tag t-mid">直す</span></div>
       <div class="item"><span class="no">G4</span><div class="what"><b>「番組を開始」を1回押しても進まず、2回押す必要があった</b><span>モニターのタブを開けたように見せかけた時。こちらで再現できていない</span></div><span class="tag t-wait">決め待ち</span></div>
       <div class="item"><span class="no">G5</span><div class="what"><b>「同じ部屋で次へ」で直前のセットが読み込まれる（再発の報告）</b><span>一覧から選ぶ流れでは再現しない。どの画面から次のセットを選んだかを教えてほしい</span></div><span class="tag t-wait">決め待ち</span></div>
     </div>
@@ -106,7 +101,7 @@ h2 { font-size: 1.12rem; font-weight: 800; margin: 0 0 4px; }
     <h2>D 決めること</h2>
     <p class="sub">詳しくは「クイズ内イベント一覧」「クイズの効果音の洗い出し」のページ</p>
     <div class="list">
-      <div class="item"><span class="no">D9</span><div class="what"><b>ほかの人が作ったセットを選んで遊べる（公開セット）</b><span>司会者も一緒に遊ぶ形の代わりに、作った人が公開したセットを一覧から選び、みんなと同じ解答者として遊べる形。大きめの作業。作り方は相談</span></div><span class="tag t-wait">決め待ち</span></div>
+      <div class="item"><span class="no">D9</span><div class="what"><b>ほかの人が作ったセットを選んで遊べる（公開セット）</b><span>案: ①作った人がセットに「公開」の印を付ける（題名・形式・問題数・作った人の名前だけ見える）②メニューに「みんなのセット」の一覧 ③選んだ人が司会者になって部屋を作る（遊ぶのは今と同じ）④司会者なしで遊ぶ時は、問題が自動で進む「ひとりで・みんなで自動」を別に作る。決めること: 司会者なしの自動進行まで作るか／公開したセットを直せるのは作った人だけでよいか／不適切なセットの通報が要るか</span></div><span class="tag t-wait">決め待ち</span></div>
     </div>
   </section>
 
@@ -115,12 +110,10 @@ h2 { font-size: 1.12rem; font-weight: 800; margin: 0 0 4px; }
     <div class="list">
       <div class="item"><span class="no">E1</span><div class="what"><b>本番のデータベースの決まりを Firebase で公開する</b><span>仕組み（解答者の匿名ログイン・テストのセットの置き場所）は本番に入れた。持ち主が本番の Firebase で「匿名」のログインを有効にし、database.rules.json の決まりを公開する</span></div><span class="tag t-wait">決め待ち</span></div>
       <div class="item"><span class="no">E2</span><div class="what"><b>本番の Google ログイン画面の名前を「QuizCraft」に</b><span>今は「project-556267695492」と出る（Firebase の画面で持ち主が変える）</span></div><span class="tag t-wait">決め待ち</span></div>
-      <div class="item"><span class="no">E5</span><div class="what"><b>新しいゲーム「画像クイズ」（モザイク・ぼかし・拡大から全体へ など）</b><span>作るとしても、どこに入れるか（形式の一つ／ゲーム／問題の見せ方の一つ）は相談</span></div><span class="tag t-wait">決め待ち</span></div>
-      <div class="item"><span class="no">E6</span><div class="what"><b>多答（パネル指名）のプレビュー・お試しを盤面ごとに</b><span>決めた: 作る</span></div><span class="tag t-mid">作る</span></div>
+      <div class="item"><span class="no">E5</span><div class="what"><b>新しいゲーム「画像クイズ」（モザイク・ぼかし・拡大から全体へ など）</b><span>案: 新しい形式にはせず、一問一答・選択式の「問題の見せ方」の一つにする（問題に写真を入れて「だんだん見せる」を選ぶ）。早押しで押した時点で止まり、正解で全部見せる。決めること: この入れ方でよいか／最初に作る見せ方（モザイク・ぼかし・拡大）</span></div><span class="tag t-wait">決め待ち</span></div>
       <div class="item"><span class="no">E8</span><div class="what"><b>画像を Storage に移す（通信量とお金の対策）</b><span>決めた: 大人数で使う前にやる（料金プランの確認から）</span></div><span class="tag t-hold">保留</span></div>
       <div class="item"><span class="no">E10</span><div class="what"><b>人数のテスト（30〜100人）・再接続の確認・エラーの把握</b><span>決めた: 当面は少人数なのであとで</span></div><span class="tag t-hold">保留</span></div>
-      <div class="item"><span class="no">E11</span><div class="what"><b>デザインの残り</b><span>決めた: ゲーム画面（パネル・数字予想・陣取りなど）の色を基本はテーマにそろえ、作る人がデザインで変えられるようにする。部品の自由な配置は作らない</span></div><span class="tag t-mid">作る</span></div>
-      <div class="item"><span class="no">E12</span><div class="what"><b>お金を取る準備: 利用規約・プライバシーポリシー・料金と決済・人数の上限・問い合わせ</b><span>決めた: お金を取る予定あり。無料と有料の分け方から相談</span></div><span class="tag t-wait">決め待ち</span></div>
+      <div class="item"><span class="no">E12</span><div class="what"><b>お金を取る準備: 利用規約・プライバシーポリシー・料金と決済・人数の上限・問い合わせ</b><span>案: 無料＝1部屋10人まで・セット数の上限あり、有料＝人数の上限を上げる・画像を多く使える・テーマを全部使える。支払いは Stripe などの決済サービス。決めること: 無料と有料の分け方／月額か1回ごとか／支払いを受け取る名義（個人か会社か）。利用規約・プライバシーポリシーはこちらで下書きを作れる</span></div><span class="tag t-wait">決め待ち</span></div>
     </div>
   </section>
 </div>

@@ -159,7 +159,8 @@ App.HostConsole = {
         const q = (window.App.Data.studioQuestions || [])[window.App.State.currentQIndex] || {};
         const auto = ['choice', 'sort', 'letter_select'].includes(q.type) && ((window.App.Data.currentConfig || {}).mode === 'normal');
         document.getElementById('console-judge-panel')?.classList.toggle('hc-auto-judge', auto);
-        const show = can && [2, 3].includes(step) && !(S && S._ng) && !auto;
+        // パネルを全部開いた（ボードが終わった）あとは〇✕を出さない（押しても何も起きなかった）
+        const show = can && [2, 3].includes(step) && !(S && S._ng) && !auto && !(S && S._pb && S._pb.finished);
         bar.classList.toggle('hidden', !show);
         document.getElementById('host-control-view')?.classList.toggle('hc-judging', show);
         if (!show) return;

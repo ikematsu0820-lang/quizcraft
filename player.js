@@ -1847,7 +1847,7 @@ function renderResultScreen(p) {
         choices.forEach((choice, i) => {
             const isRevealed = revealed[i];
             const itemClass = isRevealed ? 'player-multi-item is-revealed' : 'player-multi-item is-missed';
-            const indexLabel = isRanking ? `${i + 1}位` : (isAssoc ? String.fromCharCode(65 + i) : `${i + 1}`);
+            const indexLabel = isRanking ? `${i + 1}位` : `${i + 1}`;
 
             gridHtml += `
                 <div class="${itemClass}" style="min-height:44px; padding:10px 15px;">
@@ -2548,7 +2548,7 @@ function renderPlayerQuestion(q, roomId, playerId) {
 
             const idx = document.createElement('div');
             idx.className = 'multi-index';
-            idx.textContent = isRankingType ? `${i + 1}位` : (isAssocType ? String.fromCharCode(65 + i) : denseList ? `No.${String(i + 1).padStart(q.c.length >= 100 ? 3 : 2, '0')}` : (i + 1));
+            idx.textContent = isRankingType ? `${i + 1}位` : (isAssocType ? (i + 1) : denseList ? `No.${String(i + 1).padStart(q.c.length >= 100 ? 3 : 2, '0')}` : (i + 1));
 
             const text = document.createElement('div');
             text.className = 'multi-text-hidden';

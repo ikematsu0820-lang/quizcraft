@@ -1226,7 +1226,7 @@ body.tp-open :is(#unified-toggle-container, #test-view-dock) { display: none !im
 
 /* モニター・回答者: 盤面を出す間だけ上に重ねる */
 #tp-remote { position: fixed; inset: 0; z-index: 2147481000; display: flex; flex-direction: column; box-sizing: border-box; }
-#tp-remote.tp-mon { background: #0a0a0c; padding: 3vh 4vw; font-size: 3.2vh; color: #fff; }
+#tp-remote.tp-mon { background: var(--th-bg, #0a0a0c); padding: 3vh 4vw; font-size: 3.2vh; color: var(--th-text, #fff); } /* 陣取りのモニターもテーマの色に（デザインのテーマで変えられる） */
 #tp-remote.tp-mon .tp-msg { text-align: center; font-weight: 900; font-size: 1.2em; margin-bottom: 2vh; }
 #tp-remote.tp-mon .tp-board { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 #tp-remote.tp-mon .tp-grid { flex: 1; min-height: 0; gap: 1vh; }
@@ -1319,3 +1319,6 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 #tp-editing-tag b { color: #fbbf24; font-size: 1rem; }
 #tp-editing-tag span { color: #a1a1aa; font-size: 0.75rem; }
 #creator-view:not(.cm-edit):not(.cp-on) #tp-editing-tag { display: none; }
+/* 陣取りのモニター: お題と色ごとの枚数も、テーマの文字の色で（明るいテーマの背景で読めなかった） */
+#tp-remote.tp-mon .tp-prompt { color: var(--th-text, #fbbf24); opacity: 0.85; }
+#tp-remote.tp-mon .tp-legend { color: var(--th-text, #e5e5e8); }

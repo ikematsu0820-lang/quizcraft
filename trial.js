@@ -253,6 +253,20 @@ App.Trial = {
             }
             return;
         }
+        // パネル指名・パネルクイズ: 仮の参加者が答える番で、まだパネルを選んでいなければ、開いていないパネルを1つ選ぶ
+        //   （前は仮の参加者の番で止まり、お試しが先に進まなかった）
+        if (st.step === 'panelboard' && st.pb && !st.pb.finished && (st.pb.sel === null || st.pb.sel === undefined)) {
+            const b = this.BOTS.find(x => x.id === st.currentAnswerer);
+            const pk = `pb:${st.currentAnswerer}:${st.pb.seq}`;
+            if (b && !this._done[pk]) {
+                this._done[pk] = true;
+                this._botTimers.push(setTimeout(() => {
+                    const panels = st.pb.panels || [];
+                    const free = panels.map((p, i) => (p && !p.r ? i : -1)).filter(i => i >= 0);
+                    if (free.length) this.db.ref(`rooms/${this.id}/players/${b.id}/pbPick`).set({ idx: free[Math.floor(Math.random() * free.length)], t: Date.now() });
+                }, 1300));
+            }
+        }
         const asking = ['reveal_q', 'answering'].includes(st.step);
         if (!asking) return;
         const mode = conf.mode || 'normal';

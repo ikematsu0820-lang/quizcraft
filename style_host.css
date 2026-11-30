@@ -6192,3 +6192,10 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
 /* 遊ぶ場所の切り替え（出題の途中でも — host_console.js togglePlace） */
 .hc-row .hc-place { color: #93c5fd; border-color: rgba(147,197,253,0.4); }
 .hc-row .hc-place.hidden { display: none; }
+
+/* 画面の高さが低い時（ノートPC・幅1000px前後）は〇✕を低く — 下の帯が大きくなり、正解の一覧のタイルを隠していた */
+@media (max-height: 860px) {
+    #host-control-view .hc-judge-btns button { min-height: 52px !important; height: 52px !important; font-size: 26px !important; }
+    #host-control-view .hc-judge { gap: 4px; margin-bottom: 4px; }
+    #host-control-view .hc-judge-who { font-size: 13px; }
+}

@@ -731,3 +731,9 @@ img.q-photo.rv-img-zoom { transform: scale(3.2); }
 .vw-out.win { background: rgba(120, 83, 9, 0.92); border-color: #fbbf24; }
 .vw-out b { font-size: 7cqh; font-weight: 900; }
 .vw-out span { font-size: 5cqh; font-weight: 900; }
+
+/* 正解の帯（下に出す時）の分だけ、ヒント・答えの一覧を上に詰める — 連想の残りのヒントに帯が重なっていた */
+#viewer-main-text:has(.rv-band) { padding-bottom: 25cqh !important; box-sizing: border-box !important; }
+#viewer-main-text:has(.rv-band) .c-area { flex-shrink: 1 !important; min-height: 0 !important; }
+#viewer-main-text:has(.rv-band) .c-area { display: flex !important; flex-direction: column !important; overflow: hidden !important; }
+#viewer-main-text:has(.rv-band) .c-area > .choice-item { flex: 1 1 0 !important; min-height: 0 !important; height: auto !important; margin-bottom: 0.8cqh !important; }
