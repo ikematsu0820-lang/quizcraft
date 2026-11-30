@@ -6199,3 +6199,8 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
     #host-control-view .hc-judge { gap: 4px; margin-bottom: 4px; }
     #host-control-view .hc-judge-who { font-size: 13px; }
 }
+
+/* 出題の途中で別のセットに切り替える（host_studio.js switchSetMidShow） */
+.hc-row .hc-switch { color: #c4b5fd; border-color: rgba(196,181,253,0.4); }
+.hc-row .hc-switch.hidden { display: none; }
+.hc-row { flex-wrap: wrap; }

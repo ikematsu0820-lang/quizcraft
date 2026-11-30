@@ -1966,30 +1966,40 @@ App.Studio = {
         }
         if (this.syncMainButton) this.syncMainButton();
     },
+    // 同じ部屋のまま、次のセットを選びに行く（最後の問題のあとの「同じ部屋で次へ」と、途中の「別のセットに切り替える」で共通）
+    //   解答者は部屋に残ったまま。点数を引き継ぐか、0点から始めるかを聞く
+    _goNextSetSameRoom: async function (currentCode) {
+        // 点数を引き継ぐか、0点から始めるか（大会のように続ける時と、毎回やり直す時）
+        const carry = await window.App.Dialog.confirm('次のクイズで、今の点数を引き継ぎますか？', { title: '点数', ok: '点数を引き継ぐ', cancel: '0点から始める' });
+        App.State.reuseResetScores = !carry;
+        // 出題の途中の時計・解答権を片づけ、解答者の画面は「次のクイズを準備しています」の待機に
+        try { this.clearTimeLimit(); this.clearAnswerTimer(); } catch (e) { /* noop */ }
+        if (currentCode) window.db.ref(`rooms/${currentCode}/status`).update({ step: 'standby', qIndex: 0, currentAnswerer: null, currentAnswererName: null, isBuzzActive: false, programTitle: '次のクイズを準備しています', pb: null, ng: null, tp: null, timer: null, answerTimer: null });
+        // Reuse Room: Store ID and go to selection
+        //   currentRoomId を空にして、次に「問題を出す」を開いた時に必ず出題の準備からやり直す
+        //   （残っていると前の出題の画面のまま開き、陣取りの続きなどが始まっていた）
+        App.State.reuseRoomId = currentCode;
+        App.State.currentRoomId = null;
+        App.Ui.showToast(`部屋 [${currentCode}] はそのまま。次のセットを選んでください（解答者は待っています）`);
+        if (App.Dashboard && App.Dashboard.openSavedItems) App.Dashboard.openSavedItems();
+        else App.Ui.showView('view-dashboard');
+    },
+    // 出題の途中で、部屋を保ったまま別のセットに切り替える（解答者を追い出さない）
+    switchSetMidShow: async function () {
+        const code = App.State.currentRoomId;
+        if (!code) return;
+        const ok = await window.App.Dialog.confirm('今のセットをここで終えて、同じ部屋のまま別のセットに切り替えますか？\n解答者は部屋に残ったまま待ちます。', { title: '別のセットに切り替える', ok: '切り替える', cancel: 'やめる' });
+        if (!ok) return;
+        await this._goNextSetSameRoom(code);
+    },
+
     _askAfterFinal: function () {
         setTimeout(async () => {
             const currentCode = App.State.currentRoomId;
             const reuse = await window.App.Dialog.confirm(`同じ部屋コード（${currentCode}）のまま、次のクイズ（別のセットや番組）を行いますか？`, { title: 'すべて終了しました', ok: '同じ部屋で次へ', cancel: '終えてメニューへ' });
 
             if (reuse) {
-                // 点数を引き継ぐか、0点から始めるか（大会のように続ける時と、毎回やり直す時）
-                const carry = await window.App.Dialog.confirm('次のクイズで、今の点数を引き継ぎますか？', { title: '点数', ok: '点数を引き継ぐ', cancel: '0点から始める' });
-                App.State.reuseResetScores = !carry;
-                // Reuse Room: Store ID and go to selection
-                //   currentRoomId を空にして、次に「問題を出す」を開いた時に必ず出題の準備からやり直す
-                //   （残っていると前の出題の画面のまま開き、陣取りの続きなどが始まっていた）
-                App.State.reuseRoomId = currentCode;
-                App.State.currentRoomId = null;
-                App.Ui.showToast(`部屋 [${currentCode}] を維持します。次のクイズを選択してください。`);
-
-                // Navigate to Saved Items (Quiz Selection)
-                // Ensure App.Dashboard is available. It usually is.
-                if (App.Dashboard && App.Dashboard.openSavedItems) {
-                    App.Dashboard.openSavedItems();
-                } else {
-                    console.error("Dashboard entry point not found");
-                    App.Ui.showView('view-dashboard'); // Fallback
-                }
+                await this._goNextSetSameRoom(currentCode);
             } else {
                 // Finish completely
                 if (App.State.currentRoomId) window.db.ref(`rooms/${App.State.currentRoomId}/status`).update({ step: 'host_ended' });

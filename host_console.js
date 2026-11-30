@@ -65,7 +65,7 @@ App.HostConsole = {
             const row = document.createElement('div');
             row.id = 'hc-row';
             row.className = 'hc-row';
-            row.innerHTML = `<button type="button" id="hc-back" class="hc-back" disabled>1つ戻る</button><button type="button" id="hc-mid" class="hc-back hc-mid hidden">途中経過を出す</button><button type="button" id="hc-place" class="hc-back hc-place hidden"></button>`;
+            row.innerHTML = `<button type="button" id="hc-back" class="hc-back" disabled>1つ戻る</button><button type="button" id="hc-mid" class="hc-back hc-mid hidden">途中経過を出す</button><button type="button" id="hc-place" class="hc-back hc-place hidden"></button><button type="button" id="hc-switch" class="hc-back hc-switch hidden">セットを切り替え</button>`;
             bar.insertBefore(row, main);
             // 「押すと何が起きるか」は進行ボタンのすぐ上に、矢印付きで（1つ戻るの説明と間違えないように）
             const next = document.createElement('div');
@@ -75,6 +75,7 @@ App.HostConsole = {
             row.querySelector('#hc-back').onclick = () => this.back();
             row.querySelector('#hc-mid').onclick = () => this.toggleMid();
             row.querySelector('#hc-place').onclick = () => this.togglePlace();
+            row.querySelector('#hc-switch').onclick = () => { const S = this.S(); if (S && S.switchSetMidShow) S.switchSetMidShow(); };
             // 進行ボタンの文字が変わったら「押すと何が起きるか」も変える
             if (window.MutationObserver) new MutationObserver(() => this.updateNext()).observe(main, { childList: true, characterData: true, subtree: true });
         }
@@ -315,6 +316,9 @@ App.HostConsole = {
         const started = !!(window.App.Data.studioQuestions || []).length && !(window.App.HostLobby && window.App.HostLobby.isBefore && window.App.HostLobby.isBefore());
         b.classList.toggle('hidden', !this.room() || !started || !S);
         b.textContent = this.isPhone() ? '会場に切り替え' : 'スマホだけに切り替え';
+        // 別のセットに切り替え — 出題が始まってから（待合室では「戻る」で選び直せる）。お試しでは出さない
+        const sw = document.getElementById('hc-switch');
+        if (sw) sw.classList.toggle('hidden', !this.room() || !started || !!window.__isTrial);
     },
 
     updateMid: function (stepId) {
