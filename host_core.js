@@ -198,6 +198,7 @@ window.App.Ui = {
 window.App.init = function () {
     this.Ui.cacheViews();
     this.Ui.applyTexts();
+    if (window.QC_IS_DEV) window.App.devEntrance();
     this.bindEvents();
 
     const urlParams = new URLSearchParams(window.location.search);
@@ -271,7 +272,7 @@ window.App.init = function () {
         }
         // お試し（trial.js）の司会者は見えない所で動くので、テスト用の切り替えバーは出さない
         if (!window.__isTrial) this._showTestNavBar(testHost, tp);
-        const ref = window.db.ref(`saved_sets/${testHost}`);
+        const ref = window.db.ref(`test_sets/${testHost}`);
         const handler = ref.on('value', snap => {
             if (snap.exists()) {
                 ref.off('value', handler);
@@ -292,7 +293,7 @@ window.App.init = function () {
             window.App.State.currentShowId = urlParams.get('sid') || 'TEST';
         }
         this._showTestNavBar(testProg, tp);
-        const ref = window.db.ref(`saved_programs/${testProg}`);
+        const ref = window.db.ref(`test_programs/${testProg}`);
         const handler = ref.on('value', snap => {
             if (snap.exists()) {
                 ref.off('value', handler);
@@ -322,6 +323,17 @@ window.App.init = function () {
     }
 };
 
+// テスト版の入口: Google を使わず、共有アカウント1つで出題者に入る（auth.js DEV_HOST）
+window.App.devEntrance = function () {
+    const sub = document.querySelector('#host-login-view .landing-subtitle');
+    if (sub) sub.textContent = 'テスト版はログインなし';
+    const btn = document.getElementById('host-login-submit-btn');
+    if (btn) { btn.classList.remove('qc-google-btn'); btn.innerHTML = '<span>出題者として入る</span>'; }
+    const join = document.getElementById('join-quiz-btn');
+    if (join) join.textContent = '解答者として参加';
+    document.getElementById('qc-import-box')?.remove();
+};
+
 // ログインした人の番号（uid）を番組IDとして使い、メインメニューへ
 window.App.enterAsUser = function (u) {
     if (!u) return;
@@ -347,7 +359,7 @@ window.App.bindEvents = function () {
         if (msg) msg.textContent = '';
         if (!A || !A.available()) { window.App.Dialog.alert('ログインの準備ができていません。ページを読み込み直してください'); return; }
         try {
-            const u = await A.signInGoogle();
+            const u = await A.signInHost();
             if (u) window.App.enterAsUser(u);
         } catch (e) {
             const t = A.errorText(e);
@@ -1150,7 +1162,7 @@ window.App.Dashboard = {
         const sid = encodeURIComponent(window.App.State.currentShowId || '');
         const hostUrl = `${baseUrl}?${isSet ? 'testHost' : 'testProg'}=${testId}&tp=${count}&sid=${sid}`;
         // 新しいタブは開かず、この画面のままテストに入る（スマホでどのタブか分からなくならないように）
-        const dbPath = isSet ? `saved_sets/${testId}` : `saved_programs/${testId}`;
+        const dbPath = isSet ? `test_sets/${testId}` : `test_programs/${testId}`;
         window.App.Ui.showToast('テストを準備しています');
         window.db.ref(dbPath).set(data).then(() => { window.location.href = hostUrl; }).catch(err => {
             window.App.Dialog.alert('テストを準備できませんでした: ' + err.message);

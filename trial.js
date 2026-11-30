@@ -61,7 +61,7 @@ App.Trial = {
         this.store = window.LocalDb.createStore();
         window.__trialStore = this.store;
         this.db = window.LocalDb.client(this.store);
-        this.db.ref(`saved_sets/${this.id}`).set({ title: 'お試し', config: conf, questions });
+        this.db.ref(`test_sets/${this.id}`).set({ title: 'お試し', config: conf, questions });
         this.render();
         this.start();
     },

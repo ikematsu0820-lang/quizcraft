@@ -5,34 +5,47 @@
 
     "rooms": {
       "$roomId": {
-        ".read": true,
-        ".write": true
+        ".read": "auth != null",
+        ".write": "auth != null"
       }
     },
 
     "saved_sets": {
-      "$showId": {
-        ".read": true,
-        ".write": true
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || $uid.length < 20)",
+        ".write": "auth != null && auth.uid === $uid"
       }
     },
     "saved_sets_meta": {
-      "$showId": {
-        ".read": true,
-        ".write": true
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || $uid.length < 20)",
+        ".write": "auth != null && auth.uid === $uid"
       }
     },
     "saved_programs": {
-      "$showId": {
-        ".read": true,
-        ".write": true
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || $uid.length < 20)",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+
+    "test_sets": {
+      "$testId": {
+        ".read": "auth != null",
+        ".write": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous'"
+      }
+    },
+    "test_programs": {
+      "$testId": {
+        ".read": "auth != null",
+        ".write": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous'"
       }
     },
 
     "sound_library": {
-      ".read": true,
+      ".read": "auth != null",
       "$category": {
-        ".write": true
+        ".write": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous'"
       }
     },
 
