@@ -43,7 +43,7 @@ h2 { font-size: 1.12rem; font-weight: 800; margin: 0 0 4px; }
 <div class="wrap">
   <header>
     <h1>QuizCraft 残りの課題</h1>
-    <p class="lead">これまでのテストの報告と、話し合いで「あとで」にしたものを全部まとめた。2026年11月29日時点。直したものは入れていない。</p>
+    <p class="lead">これまでのテストの報告と、話し合いで「あとで」にしたものを全部まとめた。2026年11月30日時点。直したものは消して、残っているものだけにした。</p>
   </header>
 
   <div class="legend">
@@ -53,56 +53,23 @@ h2 { font-size: 1.12rem; font-weight: 800; margin: 0 0 4px; }
     <span><span class="tag t-hold">保留</span> あとでやると決めた</span>
   </div>
   <div class="counts">
-    <span><b>16</b>出題中の動き</span><span><b>11</b>画面の見た目</span><span><b>9</b>作成画面</span><span><b>9</b>決めること</span><span><b>12</b>大きな宿題</span>
+    <span><b>3</b>出題中の動き</span><span><b>5</b>作成画面</span><span><b>9</b>決めること</span><span><b>12</b>大きな宿題</span>
   </div>
 
   <section>
     <h2>A 出題中の動き（不具合）</h2>
     <p class="sub">出題者・モニター・解答者のスマホで、遊ぶ時に起きる物</p>
     <div class="list">
-      <div class="item"><span class="no">A1</span><div class="what"><b>多答で、1つ正解したあと「不正解」を付けられない</b><span>2人目以降の解答に✕を付ける手段がなくなる</span></div><span class="tag t-done">直した</span></div>
-      <div class="item"><span class="no">A2</span><div class="what"><b>順番を確定したあとの「第1問 開始」が1回目に反応しない</b><span>多答・ダウト・数字予想で同じ</span></div><span class="tag t-done">直した</span></div>
-      <div class="item"><span class="no">A3</span><div class="what"><b>早押しで正解しても、モニターに答えが出ない</b><span>「正解者：◯◯」に切り替わるだけ（例: 神様が会場に出ない）</span></div><span class="tag t-done">直した</span></div>
-      <div class="item"><span class="no">A4</span><div class="what"><b>不正解にした人が、同じ問題でまた押せる</b><span>手入力の一問一答（早押し）</span></div><span class="tag t-done">直した</span></div>
-      <div class="item"><span class="no">A5</span><div class="what"><b>ダウトで、司会者の画面に選んだ選択肢が出ない</b><span>代わりに「口頭の解答を聞いて〇×」と出る（判定は自動で正しい）</span></div><span class="tag t-done">直した</span></div>
-      <div class="item"><span class="no">A6</span><div class="what"><b>パネルクイズで、指名する前に〇✕を押しても何も起きない</b><span>案内も出ず、参加者のカードが「指名中」のまま</span></div><span class="tag t-done">直した</span></div>
-      <div class="item"><span class="no">A7</span><div class="what"><b>多答の結果で、2つ正解した人に「あなたの答え：（未解答）」</b></div><span class="tag t-done">直した</span></div>
       <div class="item"><span class="no">A8</span><div class="what"><b>陣取りパネルの最終結果に順位も点数も出ない</b><span>「最終結果 おめでとうございます」だけ</span></div><span class="tag t-mid">直す</span></div>
-      <div class="item"><span class="no">A9</span><div class="what"><b>数字予想で、司会者が結果発表を押す前に解答者のスマホに結果が出る</b></div><span class="tag t-done">直した</span></div>
-      <div class="item"><span class="no">A10</span><div class="what"><b>解答時間が前の問題の値のまま出ている疑い</b><span>第2問と第3問が同じ5.63秒。手で判定した問題で「正解者の中で◯位」も出ない</span></div><span class="tag t-done">直した</span></div>
-      <div class="item"><span class="no">A11</span><div class="what"><b>正解表示・解答オープンのあと、司会者の中央が「解答待ち」に戻る</b><span>参加者0人で正解を出した時も同じ</span></div><span class="tag t-done">直した</span></div>
-      <div class="item"><span class="no">A12</span><div class="what"><b>選択式で選んだあと「解答しました」が出ず、選び直しもできない</b><span>ほかの選択肢が暗くなるだけ</span></div><span class="tag t-done">直した</span></div>
-      <div class="item"><span class="no">A13</span><div class="what"><b>同点の人が1位・2位・3位と並ぶ</b><span>最終結果で、同じ点なら同じ順位にする</span></div><span class="tag t-done">直した</span></div>
       <div class="item"><span class="no">A14</span><div class="what"><b>並べ替えの正解データ</b><span>テストの報告で触れられたが症状が書かれていない。どの画面で何がおかしいかの確認待ち</span></div><span class="tag t-wait">決め待ち</span></div>
       <div class="item"><span class="no">A15</span><div class="what"><b>「同じ部屋で次へ」「もう一度出題」の直しの確認</b><span>テストで再現できていない。テスト版で一度試してほしい</span></div><span class="tag t-wait">決め待ち</span></div>
-      <div class="item"><span class="no">A16</span><div class="what"><b>早押しで押したあとの解答者の画面（解答権・2番目・解答中）</b><span>見本は決まった（docs/mock_player_buzz.html）。「判定中…」が薄いのもここで直す</span></div><span class="tag t-done">直した</span></div>
     </div>
   </section>
 
-  <section>
-    <h2>B 画面の見た目</h2>
-    <div class="list">
-      <div class="item"><span class="no">B1</span><div class="what"><b>陣取りパネルの解答者画面で、盤面が問題の欄に重なって崩れる</b><span>モニターも25マスのうち16マスが空のまま残る</span></div><span class="tag t-done">直した</span></div>
-      <div class="item"><span class="no">B2</span><div class="what"><b>不正解の結果で「5.63秒 不正解」の札が文字に重なる・「不正解」が緑色</b></div><span class="tag t-done">直した</span></div>
-      <div class="item"><span class="no">B3</span><div class="what"><b>一問一答デモのモニターの文字の縁取りが太すぎて、漢字がつぶれる</b></div><span class="tag t-done">直した</span></div>
-      <div class="item"><span class="no">B4</span><div class="what"><b>横幅の広い画面で、部屋コードが途中で改行される</b><span>「ランダム」ボタン、長いセット名も切れる。数字予想の司会者画面で名前が「テ…」まで</span></div><span class="tag t-done">直した</span></div>
-      <div class="item"><span class="no">B5</span><div class="what"><b>色の意味がそろっていない</b><span>陣取りは正解＝赤・不正解＝青、連想は開いたヒントが緑＋✓（正解と同じ見た目）、数字予想の「勝ち：なし」が緑</span></div><span class="tag t-done">直した</span></div>
-      <div class="item"><span class="no">B6</span><div class="what"><b>ボタンの呼び名が画面ごとに違う</b><span>「解答オープン／結果発表へ」、「1つ戻る（○○）」の括弧の中が問題によって違う、連想の「1つ戻る（答えを開く）」がヒントのこと</span></div><span class="tag t-done">直した</span></div>
-      <div class="item"><span class="no">B7</span><div class="what"><b>「解答オープン」と「正解を表示」の押す順番が分かりにくい</b><span>押したあとの呼び名も「結果を表示中」などに変わる</span></div><span class="tag t-done">直した</span></div>
-      <div class="item"><span class="no">B8</span><div class="what"><b>待合室の「スタート準備中…」やお知らせが、遊び方や問題文の上に重なる</b></div><span class="tag t-done">直した</span></div>
-      <div class="item"><span class="no">B9</span><div class="what"><b>出題中の画面を下まで動かすと、背景が途中で切れて黒い帯になる</b></div><span class="tag t-done">直した</span></div>
-      <div class="item"><span class="no">B10</span><div class="what"><b>解答者の入室画面だけ紫と英語（Entry）で、ほかと雰囲気が違う</b><span>右上の「ホーム」ボタンが背景に溶けて見えない</span></div><span class="tag t-done">直した</span></div>
-      <div class="item"><span class="no">B11</span><div class="what"><b>解答者のスマホの画面の4つの帯（②問題・③今の状態・④操作）</b><span>①時計だけ作った。問題文と操作の間の大きな空白もここで直す</span></div><span class="tag t-done">直した</span></div>
-    </div>
-  </section>
 
   <section>
     <h2>C 作成画面</h2>
     <div class="list">
-      <div class="item"><span class="no">C1</span><div class="what"><b>パネルクイズ: 盤面の入力が狭い枠の中でスクロールしないと見えない</b><span>上の「ここに問題文を入力」が何の欄か分からない。Tab で点数の欄に止まって「10」が消える</span></div><span class="tag t-done">直した</span></div>
-      <div class="item"><span class="no">C2</span><div class="what"><b>陣取りパネル: マスを選ぶと、入力欄が盤面の下に隠れる</b><span>スクロールすると盤面が見えず、何番を書いているか分からない。まとめて入力の説明が一問一答のまま</span></div><span class="tag t-done">直した</span></div>
-      <div class="item"><span class="no">C3</span><div class="what"><b>数字予想: 項目名の欄が狭く「槍ヶ岳」などが切れる。遊び方の説明がない</b></div><span class="tag t-done">直した</span></div>
-      <div class="item"><span class="no">C4</span><div class="what"><b>数字予想: 「近づけた人が勝ち」なのにモニターに「（超えたら脱落）」</b></div><span class="tag t-done">直した</span></div>
       <div class="item"><span class="no">C5</span><div class="what"><b>ルール設定の画面が、形式によって出たり出なかったりする</b><span>パネルクイズとダウトは飛ばし、陣取りは出る</span></div><span class="tag t-mid">直す</span></div>
       <div class="item"><span class="no">C6</span><div class="what"><b>セット名が残らないことがある</b><span>こちらでは再現しない。保存後もセットを開いたままにしたので直った可能性あり。再発したら操作の順番を</span></div><span class="tag t-wait">決め待ち</span></div>
       <div class="item"><span class="no">C7</span><div class="what"><b>形式を選んだ直後に、形式選択とルール設定の画面が重なる</b><span>PC では再現しない。スマホで起きたなら画面がほしい</span></div><span class="tag t-wait">決め待ち</span></div>
