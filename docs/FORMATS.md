@@ -12,7 +12,7 @@
 | 誤答 | 早押し: `buzzWrongAction` `next` / `end`、`buzzPenalty` `none` / `otetski` / `time_ban` / `rest`、他の人の押し順（引き継ぐ／全員押し直し）。順番: `turnWrongAction` `next` / `end`。減点（`wrongLoss` 系） | 継続／終了、誤答者、他の人の押し順、減点 |
 | 勝敗 | `gameType`: `score` / `survival`（`survivalLives`, `survivalEndCount`）/ `winthrough`（`winTarget`, `winBy`, `winQuota`）/ `timerace` / `territory` / `panel` | 得点制／サバイバル／勝ち抜け／タイムレース |
 | 時間 | `timeLimitEnabled` `on`、`timerKind` `per_q` / `pool` / `personal`、`timeLimitSeconds`、`answerSec`（押してから◯秒） | ① 制限時間 ② 解答時間 |
-| スピード勝負 | 早い順に高得点（`scoreRanked`）、タイムレース、同点時は解答時間で順位（`tieBreak: 'time'`）、遅い人も脱落 | 時間のタブ |
+| スピード勝負 | 早い順に高得点（`scoreRanked`。一斉のボタン・一斉の手書き（1回だけ答える）・早押し×手書きで抜けて続ける時。手書きも司会者が〇を付けた順ではなく、答えを送った早さで点を決める。連想は配点のタブで「ヒント数で傾斜」も選べる）、タイムレース、同点時は解答時間で順位（`tieBreak: 'time'`）、遅い人も脱落 | 時間のタブ |
 | 結果発表 | `resultEachQ` `show` / `skip`、`playerScoreView` `score` / `score_rank` / `none` | 勝敗のタブ |
 | 正解表示 | 下の「正解表示」の節 | デザイン › 正解表示 |
 

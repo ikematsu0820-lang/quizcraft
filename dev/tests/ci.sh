@@ -23,6 +23,7 @@ run buzz_pass "after wrong: はなこ"
 run auto_close "+3.8s -> closed"
 run final_reveal "3 1 はなこ 8点"
 run switch_set "same room: true"
+run ranked_written "scores: A=5 B=10"
 run player_buzz_states "2番目に押しました"
 run player_correct
 run player_timer

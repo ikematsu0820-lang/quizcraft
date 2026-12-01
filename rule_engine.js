@@ -40,6 +40,8 @@ App.RuleEngine = {
         return {
             writtenBuzz,
             wbContinue: writtenBuzz && conf.wbAfterCorrect === 'continue',
+            // 一斉で何度でも答え直せる（司会者が判定するとすぐ点が入る）
+            multiAttempts: ((conf && conf.mode) || 'normal') === 'normal' && !!conf && conf.answerAttempts === 'multiple',
             wbQueue: writtenBuzz && conf.wbJudge === 'queue',
             wbPushFirst: writtenBuzz && conf.wbTiming === 'push_first',
             mode: (conf && conf.mode) || 'normal',
@@ -136,8 +138,10 @@ App.RuleEngine = {
     FEATURES: {
         // 配点：正解スピードに応じて傾斜（全員同時 × 自動判定だけ）
         scoreRanked: {
-            ok: (ctx) => (ctx.mode === 'normal' && ctx.autoJudge) || ctx.wbContinue,
-            why: '「正解スピードで傾斜」は、全員が同時に答える選択式・並べ替え・文字パネルと、早押し×手書きで「正解した人は抜けて続ける」時に使えます',
+            // 一斉の手書き・口頭も、司会者が〇を付けた順ではなく答えを送った早さで点を付ける（flushPendingResults）
+            //   口頭（答えを送らない）と、何度でも答え直せる手書き（判定ですぐ点が入る）は除く
+            ok: (ctx) => (ctx.mode === 'normal' && (ctx.autoJudge || (ctx.answerBy === 'written' && !ctx.multiAttempts))) || ctx.wbContinue,
+            why: '「正解スピードで傾斜」は、全員が同時に答える時と、早押し×手書きで「正解した人は抜けて続ける」時に使えます',
         },
         // 配点：ヒント数に応じて傾斜（連想クイズだけ）
         scoreHint: {
