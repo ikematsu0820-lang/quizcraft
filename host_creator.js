@@ -3138,6 +3138,8 @@ ${isTerritory ? '鮪\nまぐろ\n\n鯨\nくじら' : isDobon ? '日本にある�
             if (window.App.Dashboard && window.App.Dashboard.buildSetMeta) {
                 window.db.ref(`saved_sets_meta/${showId}/${ref.key}`).set(window.App.Dashboard.buildSetMeta(data));
             }
+            // 公開中のセットなら「みんなのセット」の写しも新しくする（public_sets.js）
+            if (setId && window.App.PublicSets) window.App.PublicSets.afterSave(ref.key);
             const savedBad = window.App.QuizCheck ? window.App.QuizCheck.incompleteIn(data.questions).length : 0;
             const nm = `「${data.title || title}」`;
             window.App.Ui.showToast(noQuestions ? `${nm}の設定を保存しました（問題はまだありません）` : savedBad ? `${nm}を保存しました（未完成の問題が${savedBad}問あるため、このままでは出題できません）` : `${nm}を保存しました（保存したセットの一覧にあります）`);

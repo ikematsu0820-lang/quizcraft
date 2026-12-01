@@ -231,6 +231,7 @@ App.Studio = {
     openMonitorTab: function () {
         if (this._monitorTabOpened) return;
         if (window.App.isUnifiedMode) return; // touch devices use the in-page toggle instead
+        if (window.__qcAutoHost) return; // 司会者なしで自動で進める時は、各自のスマホに問題が出るのでモニターは開かない
         const code = App.State.currentRoomId;
         if (!code) return;
         this._monitorTabOpened = true;

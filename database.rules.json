@@ -29,6 +29,22 @@
       }
     },
 
+    "public_sets": {
+      "$id": {
+        ".read": "auth != null",
+        ".write": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && (data.exists() ? data.child('owner').val() === auth.uid : newData.child('owner').val() === auth.uid)",
+        ".validate": "newData.child('owner').val() === auth.uid && $id.beginsWith(auth.uid + '_')"
+      }
+    },
+    "public_sets_meta": {
+      ".read": "auth != null",
+      ".indexOn": ["updatedAt"],
+      "$id": {
+        ".write": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && (data.exists() ? data.child('owner').val() === auth.uid : newData.child('owner').val() === auth.uid)",
+        ".validate": "newData.child('owner').val() === auth.uid && $id.beginsWith(auth.uid + '_')"
+      }
+    },
+
     "test_sets": {
       "$testId": {
         ".read": "auth != null",

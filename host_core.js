@@ -905,7 +905,7 @@ window.App.Dashboard = {
             div.innerHTML = `
                 <div class="item-main">
                     <div class="item-title">${this.esc(d.title || '名前なし')}</div>
-                    <div class="item-meta"><span class="item-kind">セット</span><span>${d.countLabel || `${qCount}問`}</span>${sizeStr}${dateStr ? `<span>${dateStr}</span>` : ''}</div>
+                    <div class="item-meta"><span class="item-kind">セット</span><span>${d.countLabel || `${qCount}問`}</span>${d.isPublic ? '<span class="pub-mine">公開中</span>' : ''}${sizeStr}${dateStr ? `<span>${dateStr}</span>` : ''}</div>
                 </div>
                 <span class="item-chev">${window.App.Icons.svg('chevron', 18)}</span>`;
             listEl.appendChild(div);
@@ -1069,6 +1069,9 @@ window.App.Dashboard = {
                         <button type="button" class="im-row" onclick="${editAction}; ${close}">${I('pencil')}<span>編集する</span></button>
                         <button type="button" class="im-row" onclick="${copyAction}; ${close}">${I('copy')}<span>複製する</span></button>
                         <button type="button" class="im-row" onclick="window.App.Dashboard.renameItem('${key}', '${type}')">${I('type')}<span>名前を変える</span></button>
+                        ${isSet && window.App.PublicSets && !window.__isTrial ? (data.isPublic
+                            ? `<button type="button" class="im-row" onclick="window.App.PublicSets.unpublish('${key}').then(() => window.App.Dashboard.loadItems()); ${close}">${I('globe')}<span>公開をやめる</span><small class="im-note">今「みんなのセット」に出ています</small></button>`
+                            : `<button type="button" class="im-row" onclick="window.App.PublicSets.publish('${key}').then(ok => ok && window.App.Dashboard.loadItems()); ${close}">${I('globe')}<span>公開する</span><small class="im-note">ほかの人が「みんなのセット」から遊べます</small></button>`) : ''}
                         <button type="button" class="im-row im-danger" onclick="${delAction}; ${close}">${I('trash')}<span>削除する</span></button>
                     </div>
                 </div>
@@ -1194,6 +1197,8 @@ window.App.Dashboard = {
             // Keep saved_sets_meta from accumulating orphaned entries for
             // sets that no longer exist.
             if (path === 'saved_sets') window.db.ref(`saved_sets_meta/${showId}/${key}`).remove();
+            // 公開中だったら「みんなのセット」からも消す
+            if (path === 'saved_sets' && window.App.PublicSets) window.App.PublicSets.unpublish(key, { silent: true });
             window.App.Ui.showToast("削除しました");
             this.loadItems();
         });

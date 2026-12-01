@@ -390,7 +390,7 @@ select option {
 }
 
 /* saved-items-view: account for view-header (~65px) + paddings + bottom nav (120px) */
-#saved-items-view .scroll-list {
+#saved-items-view .scroll-list, #public-sets-view .scroll-list {
     max-height: calc(100dvh - 230px);
 }
 
@@ -5577,7 +5577,7 @@ body:has(#host-control-view:not(.hidden)) .toast-msg { padding: 8px 18px; font-s
  * 放送卓（スイッチャー）風 — 回答者の画面・モニター以外
  *   共通の色の変数を、チャコール＋アンバーに（style_common.css の水色を上書き）
  * ======================================================= */
-#host-login-view, #host-main-menu-view, #sound-library-view, #saved-items-view, #select-type-view, #creator-view,
+#host-login-view, #host-main-menu-view, #sound-library-view, #saved-items-view, #public-sets-view, #select-type-view, #creator-view,
 #prog-config-view, #host-control-view, #ranking-view, #cm-sheet, #ps-overlay, #sm-overlay, .design-modal-overlay {
     --color-primary: #f59e0b;
     --border-active: 1px solid rgba(245, 158, 11, 0.5);
@@ -5766,13 +5766,13 @@ body:not(:has(#player-game-view:not(.hidden))) #toast-container { --color-primar
  * メニュー・形式選択・保存したセット・サウンド編集の見た目をそろえる
  *   見出し: 戻るは左上（入力画面の「形式選択に戻る」と同じ形）、題名はその右
  * ======================================================= */
-:is(#select-type-view, #saved-items-view, #sound-library-view) > .view-header {
+:is(#select-type-view, #saved-items-view, #public-sets-view, #sound-library-view) > .view-header {
     display: flex !important; flex-direction: row-reverse !important; justify-content: flex-end !important; align-items: center !important;
     gap: 12px !important; border-bottom: 1px solid #26262d !important; padding: 0 0 12px !important; margin: 0 0 18px !important; background: none !important;
 }
-:is(#select-type-view, #saved-items-view, #sound-library-view) > .view-header :is(h2, h3) { margin: 0 !important; font-size: 1.1rem !important; font-weight: 800 !important; color: #fff !important; }
+:is(#select-type-view, #saved-items-view, #public-sets-view, #sound-library-view) > .view-header :is(h2, h3) { margin: 0 !important; font-size: 1.1rem !important; font-weight: 800 !important; color: #fff !important; }
 #host-main-menu-view > .view-header { border-bottom: 1px solid #26262d !important; }
-:is(#host-main-menu-view, #select-type-view, #saved-items-view, #sound-library-view) .header-back-btn {
+:is(#host-main-menu-view, #select-type-view, #saved-items-view, #public-sets-view, #sound-library-view) .header-back-btn {
     flex: 0 0 auto; min-height: 40px; padding: 0 14px !important; border-radius: 10px !important; margin: 0 !important;
     background: transparent !important; border: 1px solid #2c2c33 !important; color: #e5e5e8 !important;
     font-size: 0.9rem !important; font-weight: 700 !important; cursor: pointer; box-shadow: none !important; width: auto !important;
@@ -5789,24 +5789,24 @@ body:not(:has(#player-game-view:not(.hidden))) #toast-container { --color-primar
 .qc-row-btn .ic { color: #8b8b95; flex: 0 0 auto; }
 
 /* 保存したセットの一覧 — 入れ子のカードをやめて、1行ずつ線で区切る */
-#saved-items-view .dashboard-list-area { background: none !important; border: none !important; box-shadow: none !important; padding: 0 !important; backdrop-filter: none !important; }
-#saved-items-view .scroll-list { display: flex; flex-direction: column; gap: 0 !important; padding: 0 !important; background: none !important; border: none !important; }
-#saved-items-view .dash-list-item {
+#saved-items-view .dashboard-list-area, #public-sets-view .dashboard-list-area { background: none !important; border: none !important; box-shadow: none !important; padding: 0 !important; backdrop-filter: none !important; }
+#saved-items-view .scroll-list, #public-sets-view .scroll-list { display: flex; flex-direction: column; gap: 0 !important; padding: 0 !important; background: none !important; border: none !important; }
+#saved-items-view .dash-list-item, #public-sets-view .dash-list-item {
     display: flex !important; align-items: center !important; gap: 10px !important; margin: 0 !important;
     padding: 14px 4px !important; border: none !important; border-bottom: 1px solid #1f1f25 !important; border-radius: 0 !important;
     background: transparent !important; box-shadow: none !important; transform: none !important; min-height: 0 !important;
 }
-#saved-items-view .dash-list-item::before, #saved-items-view .dash-list-item::after { display: none !important; }
-#saved-items-view .dash-list-item:active { background: #16161a !important; }
-#saved-items-view .item-main { flex: 1; min-width: 0; }
-#saved-items-view .item-title {
+#saved-items-view .dash-list-item::before, #saved-items-view .dash-list-item::after, #public-sets-view .dash-list-item::before, #public-sets-view .dash-list-item::after { display: none !important; }
+#saved-items-view .dash-list-item:active, #public-sets-view .dash-list-item:active { background: #16161a !important; }
+#saved-items-view .item-main, #public-sets-view .item-main { flex: 1; min-width: 0; }
+#saved-items-view .item-title, #public-sets-view .item-title {
     color: #fff !important; font-size: 1rem !important; font-weight: 800 !important; line-height: 1.4 !important; margin: 0 0 4px !important;
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
-#saved-items-view .item-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; color: #8b8b95 !important; font-size: 0.8rem !important; font-family: inherit !important; }
-#saved-items-view .item-kind { padding: 1px 7px; border-radius: 5px; background: #1b1b20; color: #c9c9cf; font-size: 0.72rem; font-weight: 700; }
-#saved-items-view .item-kind.is-prog { color: #f59e0b; }
-#saved-items-view .item-chev { flex: 0 0 auto; color: #4b4b55; display: flex; }
+#saved-items-view .item-meta, #public-sets-view .item-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; color: #8b8b95 !important; font-size: 0.8rem !important; font-family: inherit !important; }
+#saved-items-view .item-kind, #public-sets-view .item-kind { padding: 1px 7px; border-radius: 5px; background: #1b1b20; color: #c9c9cf; font-size: 0.72rem; font-weight: 700; }
+#saved-items-view .item-kind.is-prog, #public-sets-view .item-kind.is-prog { color: #f59e0b; }
+#saved-items-view .item-chev, #public-sets-view .item-chev { flex: 0 0 auto; color: #4b4b55; display: flex; }
 
 /* 保存したセットの操作シート（host_core.js openItemMenu）— 画面内ダイアログと同じ形 */
 .im-ov { position: fixed; inset: 0; z-index: 2147482000; background: rgba(0, 0, 0, 0.6); display: flex; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box; }
@@ -5826,9 +5826,9 @@ body:not(:has(#player-game-view:not(.hidden))) #toast-container { --color-primar
     .im-ov { align-items: flex-end; padding: 0; }
     .im-box { max-width: none; border-radius: 16px 16px 0 0; padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
 }
-#saved-items-view .dash-list-item { flex-direction: row !important; justify-content: flex-start !important; text-align: left !important; }
-#saved-items-view .item-main { display: block !important; text-align: left !important; }
-#saved-items-view .item-meta { justify-content: flex-start !important; }
+#saved-items-view .dash-list-item, #public-sets-view .dash-list-item { flex-direction: row !important; justify-content: flex-start !important; text-align: left !important; }
+#saved-items-view .item-main, #public-sets-view .item-main { display: block !important; text-align: left !important; }
+#saved-items-view .item-meta, #public-sets-view .item-meta { justify-content: flex-start !important; }
 
 /* =========================================================
  * 司会者: 多答の正解一覧 — 2列の大きなマス、「広げる」で画面いっぱい（host_studio.js renderUnifiedConsole）
@@ -6150,9 +6150,9 @@ body:has(#host-control-view:not(.hidden)) { overflow-x: clip !important; overflo
 
 /* 保存したセットの一覧: セット名と「◯問・◯KB・日付」の行が重ならないように（端末によって2行目の高さを読み違えていた）
    — 名前は普通の箱で2行まで、下の行とは間をあけて縦に並べる */
-#saved-items-view .item-main { display: flex !important; flex-direction: column !important; gap: 6px !important; }
-#saved-items-view .item-title { display: block !important; -webkit-line-clamp: unset !important; max-height: 2.8em !important; overflow: hidden !important; margin: 0 !important; word-break: break-word; }
-#saved-items-view .item-meta { margin: 0 !important; line-height: 1.5 !important; }
+#saved-items-view .item-main, #public-sets-view .item-main { display: flex !important; flex-direction: column !important; gap: 6px !important; }
+#saved-items-view .item-title, #public-sets-view .item-title { display: block !important; -webkit-line-clamp: unset !important; max-height: 2.8em !important; overflow: hidden !important; margin: 0 !important; word-break: break-word; }
+#saved-items-view .item-meta, #public-sets-view .item-meta { margin: 0 !important; line-height: 1.5 !important; }
 
 /* 入力画面の上の「ルール ◯◯ 見る」— 見出しが2行に折れず、中身が長い時は「…」で1行に（play_style.js updateChip） */
 #creator-playstyle-chip { display: inline-flex !important; align-items: center; gap: 6px; max-width: 100%; min-width: 0; flex-wrap: nowrap !important; }
@@ -6173,9 +6173,9 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
 #hc-mon-open button { padding: 6px 14px; border-radius: 999px; border: none; background: #f59e0b; color: #1b1300; font-weight: 800; cursor: pointer; }
 #hc-mon-open button.x { background: transparent; color: #a1a1aa; padding: 6px 8px; }
 /* 一覧の名前は、行を切り詰める特別な表示（-webkit-box）を使わず、普通の文字の箱で全部出す — 端末によって高さを読み違えて下の行に重なっていた */
-#saved-items-view .item-title { display: block !important; max-height: none !important; height: auto !important; position: static !important; line-height: 1.45 !important; overflow: visible !important; -webkit-box-orient: initial !important; }
-#saved-items-view .item-meta { position: static !important; height: auto !important; }
-#saved-items-view .dash-list-item { height: auto !important; align-items: center !important; }
+#saved-items-view .item-title, #public-sets-view .item-title { display: block !important; max-height: none !important; height: auto !important; position: static !important; line-height: 1.45 !important; overflow: visible !important; -webkit-box-orient: initial !important; }
+#saved-items-view .item-meta, #public-sets-view .item-meta { position: static !important; height: auto !important; }
+#saved-items-view .dash-list-item, #public-sets-view .dash-list-item { height: auto !important; align-items: center !important; }
 
 /* 下に固定した進行ボタンの帯: ぼかしの部分は押せるように（後ろの「順番を確定する」などの1回目のクリックを吸い取っていた） */
 #host-control-view .studio-bottom-bar { pointer-events: none; }
@@ -6204,3 +6204,32 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
 .hc-row .hc-switch { color: #c4b5fd; border-color: rgba(196,181,253,0.4); }
 .hc-row .hc-switch.hidden { display: none; }
 .hc-row { flex-wrap: wrap; }
+
+/* みんなのセット（public_sets.js） */
+#public-sets-view .pub-lead { margin: 0 0 12px; color: #8b8b95; font-size: 0.85rem; line-height: 1.6; }
+#public-sets-view .pub-search { width: 100%; box-sizing: border-box; margin-bottom: 12px; }
+#public-sets-view .ps-empty { color: #8b8b95; text-align: center; padding: 30px 0; }
+.item-meta .pub-auto { color: #34d399; font-weight: 700; }
+.item-meta .pub-mine { color: #f59e0b; font-weight: 700; }
+.im-row .im-note { margin-left: auto; color: #8b8b95; font-size: 0.72rem; font-weight: 400; text-align: right; }
+
+/* 司会者なしで自動で進める（auto_host.js） */
+#auto-host-view { padding: 16px; }
+#auto-host-view .ah-box { max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+#auto-host-view .ah-top { display: flex; justify-content: space-between; align-items: center; }
+#auto-host-view .ah-back { background: none; border: 1px solid #3a3a42; color: #c9c9cf; border-radius: 999px; padding: 6px 14px; font-weight: 700; cursor: pointer; }
+#auto-host-view .ah-tag { color: #34d399; font-weight: 800; font-size: 0.8rem; }
+#auto-host-view .ah-title { margin: 4px 0 0; font-size: 1.35rem; font-weight: 800; color: #fff; }
+#auto-host-view .ah-lead, #auto-host-view .ah-note { margin: 0; color: #8b8b95; font-size: 0.85rem; line-height: 1.6; }
+#auto-host-view .ah-join { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #141418; border: 1px solid #26262c; border-radius: 14px; padding: 14px; }
+#auto-host-view .ah-code { font-size: 2rem; font-weight: 800; letter-spacing: 0.08em; color: #f59e0b; }
+#auto-host-view .ah-qr { width: 120px; background: #fff; border-radius: 8px; padding: 4px; }
+#auto-host-view .ah-qr svg { display: block; width: 100%; height: auto; }
+#auto-host-view .ah-k { color: #8b8b95; font-size: 0.8rem; font-weight: 700; }
+#auto-host-view .ah-k b { color: #fff; }
+#auto-host-view .ah-players { display: flex; flex-wrap: wrap; gap: 6px; min-height: 8px; }
+#auto-host-view .ah-players span { background: #1b1b20; color: #e5e5e8; border-radius: 999px; padding: 3px 10px; font-size: 0.85rem; }
+#auto-host-view .ah-go { width: 100%; margin-top: 4px; }
+#ah-bar { position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 9000; display: flex; align-items: center; gap: 10px; background: rgba(20, 20, 24, 0.94); border: 1px solid #2c2c33; border-radius: 999px; padding: 5px 6px 5px 14px; font-size: 0.78rem; color: #c9c9cf; white-space: nowrap; }
+#ah-bar b { color: #f59e0b; }
+#ah-bar .ah-bar-quit { background: #26262c; color: #e5e5e8; border: none; border-radius: 999px; padding: 5px 12px; font-weight: 700; font-size: 0.78rem; cursor: pointer; }

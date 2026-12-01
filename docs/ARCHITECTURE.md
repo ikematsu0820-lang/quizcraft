@@ -39,6 +39,8 @@
 | 別のセットからの取り込み | `App.SetMerge` | set_merge.js |
 | 画面の中のダイアログ | `App.Dialog`（`confirm` / `alert` / `prompt` / `number`） | dialog.js |
 | お試し（プレビューの「お試し」— 1問をその場で遊ぶ） | `App.Trial` | trial.js |
+| 公開セット（みんなのセット）— 公開する・やめる、一覧、司会者として遊ぶ・複製 | `App.PublicSets` | public_sets.js |
+| 司会者なしで自動で進める（始めた人の端末が見えない所で司会者の画面を動かし、本人は解答者として参加） | `App.AutoHost` | auto_host.js |
 | 端末の中だけのデータベース（お試し用） | `LocalDb`（`createStore` / `client`） | local_db.js |
 | アイコン | `App.Icons.svg(name)` | icons.js |
 | タイマーの見た目 | `App.TimerView` | timer_view.js |
@@ -62,6 +64,8 @@ rooms/{roomId}/
   players/{pid} … name, periodScore, totalScore, lastAnswer, lastResult('win'|'lose'), buzzTime, isAlive …
 saved_sets/{showId}/{key}     … 保存したセット（title, config, questions, images）
 saved_sets_meta/{showId}      … 一覧用
+public_sets/{uid}_{key}       … 公開したセットの写し（owner, set, updatedAt）。直せるのは作った人だけ
+public_sets_meta/{uid}_{key}  … みんなのセットの一覧用（title, qCount, typeCat, auto＝司会者なしで進められるか）
 saved_programs/{showId}       … 番組（セットの並び）
 sound_library, app_defaults   … 音の候補・既定
 ```

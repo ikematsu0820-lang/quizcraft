@@ -20,7 +20,7 @@
     function qcCssRetry(l) { if (l.dataset.retried) return; l.dataset.retried = '1'; l.href = l.href.split('&r=')[0] + '&r=' + Date.now(); }
     </script>
     <link rel="stylesheet" href="style_common.css?v=125" onerror="qcCssRetry(this)">
-    <link rel="stylesheet" href="style_host.css?v=188" onerror="qcCssRetry(this)">
+    <link rel="stylesheet" href="style_host.css?v=189" onerror="qcCssRetry(this)">
     <link rel="stylesheet" href="style_player.css?v=128" onerror="qcCssRetry(this)">
     <link rel="stylesheet" href="style_viewer.css?v=118" onerror="qcCssRetry(this)">
     <link rel="stylesheet" href="choice_skin.css?v=5">
@@ -78,6 +78,10 @@
                     <span style="display:flex; margin-bottom:10px;"><svg class="ic ic-monitor" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span>
                     <span>問題を出す</span>
                 </button>
+                <button id="menu-btn-public" class="qc-row-btn qc-row-center" onclick="App.PublicSets.open()">
+                    <span style="display:flex;"><svg class="ic ic-users" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>
+                    <span>みんなのセット</span>
+                </button>
                 <div id="qc-import-box" class="qc-import hidden">
                     <div class="qc-import-t">以前の番組IDのセットを引き継ぐ</div>
                     <div class="qc-import-s">前に番組IDで作ったセット・番組を、このアカウントにコピーします（元の番組IDの中身は残ります）</div>
@@ -113,6 +117,19 @@
         </div>
         <div class="dashboard-list-area" style="padding:15px;">
             <div id="dash-set-list" class="scroll-list"></div>
+        </div>
+    </div>
+
+    <!-- みんなのセット — ほかの人が公開したセットを選んで遊ぶ（public_sets.js） -->
+    <div id="public-sets-view" class="view hidden">
+        <div class="view-header">
+            <h3>みんなのセット</h3>
+            <button class="header-back-btn" onclick="App.Dashboard.enter()">メニューに戻る</button>
+        </div>
+        <div class="dashboard-list-area" style="padding:15px;">
+            <p class="pub-lead">ほかの人が公開したセットです。選ぶと、司会者として遊ぶか、司会者なしで自動で進めるかを選べます。自分のセットは「保存したセット」で「公開する」を押すとここに出ます。</p>
+            <input type="search" id="public-set-search" class="modern-input pub-search" placeholder="セット名で探す" oninput="App.PublicSets.render()">
+            <div id="public-set-list" class="scroll-list"></div>
         </div>
     </div>
 
@@ -812,20 +829,20 @@
     <script src="firebase.js?v=7"></script>
     <script src="auth.js?v=6"></script>
     <script src="text_config.js?v=239"></script>
-    <script src="icons.js?v=2"></script>
+    <script src="icons.js?v=3"></script>
     <script src="qc_sfx.js?v=1"></script>
     <script src="dialog.js?v=3"></script>
-    <script src="host_core.js?v=280"></script>
+    <script src="host_core.js?v=281"></script>
     <script src="rule_engine.js?v=27"></script>
     <script src="host_sound_library.js?v=12"></script>
     <script src="theme_presets.js?v=16"></script>
     <script src="timer_view.js?v=4"></script>
     <script src="bridge_view.js?v=1"></script>
     <script src="host_design.js?v=307"></script>
-    <script src="host_creator.js?v=337"></script>
+    <script src="host_creator.js?v=338"></script>
     <script src="host_config.js?v=272"></script>
     <script src="host_prog_config.js?v=239"></script>
-    <script src="host_studio.js?v=294"></script>
+    <script src="host_studio.js?v=295"></script>
     <script src="player.js?v=279"></script>
     <script src="viewer.js?v=303"></script>
     <script src="creator_mobile.js?v=62"></script>
@@ -835,13 +852,15 @@
     <script src="rule_panel.js?v=32"></script>
     <script src="play_style.js?v=22"></script>
     <script src="set_merge.js?v=6"></script>
-    <script src="host_console.js?v=12"></script>
+    <script src="host_console.js?v=13"></script>
     <script src="host_lobby.js?v=5"></script>
     <script src="trial.js?v=6"></script>
     <script src="reveal.js?v=13"></script>
     <script src="territory.js?v=9"></script>
     <script src="item_image.js?v=2"></script>
     <script src="panel_board.js?v=25"></script>
+    <script src="public_sets.js?v=1"></script>
+    <script src="auto_host.js?v=1"></script>
     <script src="creator_desktop.js?v=11"></script>
 
 
