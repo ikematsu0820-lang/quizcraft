@@ -20,6 +20,7 @@ run() { # 試験の名前 [出てほしい文字]
   echo "OK  $t"
 }
 run buzz_pass "after wrong: はなこ"
+run buzz_late "after wrong: はなこ"
 run auto_close "+3.8s -> closed"
 run final_reveal "3 1 はなこ 8点"
 run switch_set "same room: true"

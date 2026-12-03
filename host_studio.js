@@ -2281,6 +2281,7 @@ App.Studio = {
             wbWinners: null       // 早押し×手書きの抜けた順
         });
         this._qWinners = {}; // この問題の正解者（結果発表で表示）
+        this._lastBuzzOrder = null;
         this._qGains = {};   // 正解者ごとに入った点（正解の発表で「+10」）
         this._wbWinners = [];
         this.wbClearAllTimers();
@@ -2672,7 +2673,8 @@ App.Studio = {
     checkBuzz: function (players) {
         // 早押し×手書きの「押した順に並べる」— 解答権は1人に絞らず、解答ボードに押した順で並べる
         if (this.wbOn('queue')) { this.clearBuzzWindow(); this.wbWatchTimers(players); return; }
-        if (this.currentStepId !== 2 || this.buzzWinner) { this.clearBuzzWindow(); return; }
+        if (this.currentStepId === 2 && this.buzzWinner) { this.clearBuzzWindow(); this.extendBuzzOrder(players); return; }
+        if (this.currentStepId !== 2) { this.clearBuzzWindow(); return; }
         // 受付時間中は最新の状態だけ覚えておき、締め切りでまとめて判定
         this._buzzWindowPlayers = players;
         if (this._buzzWindowTimer) return;
@@ -2683,6 +2685,20 @@ App.Studio = {
             this._buzzWindowPlayers = null;
             this.decideBuzz(latest);
         }, this.BUZZ_WINDOW_MS);
+    },
+
+    // 誰かが解答中に押した人も、押した順の後ろに並べる（「他の人の押し順：次の押し順へ」の時）
+    //   誤答したら、並んでいた次の人へすぐ解答権が移る（前は解答中は押せず、全員が押し直しになっていた）
+    extendBuzzOrder: function (players) {
+        if (this._requeueReset()) return;
+        const st = this._lastBuzzOrder || [];
+        const add = this.buzzCandidates(players)
+            .filter(([id]) => id !== this.buzzWinner && !st.includes(id))
+            .sort((a, b) => this.buzzEffectiveTime(a[1]) - this.buzzEffectiveTime(b[1]))
+            .map(c => c[0]);
+        if (!add.length) return;
+        this._lastBuzzOrder = st.concat(add);
+        window.db.ref(`rooms/${App.State.currentRoomId}/status`).update({ buzzOrder: this._lastBuzzOrder });
     },
 
     decideBuzz: function (players) {
@@ -2700,7 +2716,7 @@ App.Studio = {
             info.innerHTML = `<span style="color:orange; font-weight:bold;">早押し: ${name}</span>`;
             info.classList.add('anim-pop-in');
             setTimeout(() => info.classList.remove('anim-pop-in'), 400);
-            window.db.ref(`rooms/${App.State.currentRoomId}/status`).update({ currentAnswerer: this.buzzWinner, currentAnswererName: name, isBuzzActive: false, buzzOrder: candidates.map(c => c[0]) });
+            window.db.ref(`rooms/${App.State.currentRoomId}/status`).update({ currentAnswerer: this.buzzWinner, currentAnswererName: name, isBuzzActive: false, buzzOrder: (this._lastBuzzOrder = candidates.map(c => c[0])) });
             // 誰かが押したら時計を止める（ルール「制限時間」の詳細設定）
             if (this._timerConf().pauseOnBuzz) this.pauseTimer();
             this.startAnswerTimer(this.buzzWinner);

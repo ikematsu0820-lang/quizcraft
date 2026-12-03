@@ -97,9 +97,10 @@ App.AutoHost = {
         window.App.Ui.showView(v);
         v.querySelector('.ah-back').onclick = () => this.quit();
         v.querySelector('.ah-go').onclick = () => this.begin();
-        if (this._pl) this._pl.off();
+        if (this._pl) this._pl.off('value', this._plCb);
         this._pl = window.db.ref(`rooms/${code}/players`);
-        this._pl.on('value', s => {
+        // 外す時は自分の受け取り口だけ（off() だけだと、同じ端末の司会者の受け取り口まで外れる）
+        this._plCb = this._pl.on('value', s => {
             const names = [];
             s.forEach(c => { const p = c.val(); if (p && p.name) names.push(p.name); });
             const cnt = v.querySelector('.ah-count'); if (cnt) cnt.textContent = names.length;
@@ -160,10 +161,10 @@ App.AutoHost = {
     watchStatus: function () {
         const code = App.State.currentRoomId;
         if (this._stRef && this._stCode === code) return;
-        if (this._stRef) this._stRef.off();
+        if (this._stRef) this._stRef.off('value', this._stCb);
         this._stCode = code;
         this._stRef = window.db.ref(`rooms/${code}/status`);
-        this._stRef.on('value', s => { this._status = s.val() || {}; });
+        this._stCb = this._stRef.on('value', s => { this._status = s.val() || {}; });
     },
 
     renderBar: function () {
@@ -200,8 +201,8 @@ App.AutoHost = {
         this.started = false;
         window.__qcAutoHost = false;
         clearInterval(this._tick);
-        if (this._pl) { this._pl.off(); this._pl = null; }
-        if (this._stRef) { this._stRef.off(); this._stRef = null; }
+        if (this._pl) { this._pl.off('value', this._plCb); this._pl = null; }
+        if (this._stRef) { this._stRef.off('value', this._stCb); this._stRef = null; }
         document.getElementById('ah-bar')?.remove();
         try { this.S().clearTimeLimit(); } catch (e) { }
         if (code) window.db.ref(`rooms/${code}/status`).update({ step: 'host_ended', autoHost: null }).catch(() => { });
