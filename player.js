@@ -538,17 +538,19 @@ function joinRoom() {
 // データ（手書きの解答画像など）を問題中まで受け続けると重いので、待機
 // 画面を出している間だけ購読する（updateUI の standby 分岐から呼ぶ）。
 let _lobbyRosterRef = null;
+let _lobbyRosterCb = null;
 let _lobbyRoster = [];
 function watchLobbyRoster(on) {
     if (on && !_lobbyRosterRef && myRoomId) {
         _lobbyRosterRef = window.db.ref(`rooms/${myRoomId}/players`);
-        _lobbyRosterRef.on('value', snap => {
+        // 外す時は自分の受け取り口だけを外す（off() だけだと、同じ端末で動く司会者の受け取り口まで外れる — 司会者なしで遊ぶ時）
+        _lobbyRosterCb = _lobbyRosterRef.on('value', snap => {
             const val = snap.val() || {};
             _lobbyRoster = Object.keys(val).map(id => ({ id, name: (val[id] && val[id].name) || '---' }));
             renderLobbyRoster();
         });
     } else if (!on && _lobbyRosterRef) {
-        _lobbyRosterRef.off();
+        _lobbyRosterRef.off('value', _lobbyRosterCb);
         _lobbyRosterRef = null;
     }
 }
@@ -1130,11 +1132,28 @@ function updateUI() {
                 const order = Array.isArray(st.buzzOrder) ? st.buzzOrder : [];
                 const myNo = order.indexOf(myPlayerId) + 1;
                 const btn = document.getElementById('player-buzz-btn');
+                // 「他の人の押し順：次の押し順へ」の時は、解答中でも押して後ろに並べる（誤答したら順に解答権が移る）
+                const rc = roomConfig || {};
+                const canQueue = rc.buzzRequeue !== 'reset' && rc.buzzPenalty !== 'reset_all'
+                    && !p.lastResult && !p.buzzTime && !(p.buzzRest > 0) && !(p.buzzBannedUntil && p.buzzBannedUntil > Date.now())
+                    && p.otetskiQ !== st.qIndex;
                 if (btn) {
-                    btn.disabled = true;
-                    btn.textContent = myNo > 1 ? `${myNo}番目` : '解答中…';
-                    btn.classList.toggle('pl-lit', myNo > 1);
-                    btn.style.background = myNo > 1 ? 'radial-gradient(circle at 30% 30%, #ffe08a, #f39c12)' : '#4b4b55';
+                    if (myNo < 1 && canQueue) {
+                        btn.disabled = false;
+                        btn.textContent = 'PUSH!';
+                        btn.classList.remove('pl-lit');
+                        btn.style.background = 'radial-gradient(circle at 30% 30%, #ff6b6b, #c0392b)';
+                    } else if (myNo < 1 && p.buzzTime) {
+                        btn.disabled = true;
+                        btn.textContent = '押しました';
+                        btn.classList.add('pl-lit');
+                        btn.style.background = 'radial-gradient(circle at 30% 30%, #ffe08a, #f39c12)';
+                    } else {
+                        btn.disabled = true;
+                        btn.textContent = myNo > 1 ? `${myNo}番目` : '解答中…';
+                        btn.classList.toggle('pl-lit', myNo > 1);
+                        btn.style.background = myNo > 1 ? 'radial-gradient(circle at 30% 30%, #ffe08a, #f39c12)' : '#4b4b55';
+                    }
                 }
                 waitMsg.classList.add('hidden'); // 上の状態の帯（renderStateBanner）が「◯◯さんが解答中／◯番目に押しました」を出す
             }
@@ -1376,7 +1395,8 @@ function renderStateBanner(st, p) {
         } else if (st.currentAnswerer && st.currentAnswerer !== myPlayerId) {
             kind = 'other';
             title = `${esc(st.currentAnswererName || '他の人')} さんが解答中`;
-            sub = mode === 'buzz' ? (isWrittenBuzz() && !wbPushFirst() ? '書いておいて、次に押せる時に PUSH!' : roomConfig.buzzWrongAction === 'end' ? '' : '外れたら、もう一度押せます') : mode === 'turn' ? 'あなたの番まで待ちましょう' : '';
+            const queueOk = roomConfig.buzzRequeue !== 'reset' && roomConfig.buzzPenalty !== 'reset_all';
+            sub = mode === 'buzz' ? (isWrittenBuzz() && !wbPushFirst() ? '書いておいて、次に押せる時に PUSH!' : roomConfig.buzzWrongAction === 'end' ? '' : queueOk ? (p.buzzTime ? '外れたら、押した順に解答権が回ります' : '今押すと順番に並び、外れたら解答権が回ります') : '外れたら、もう一度押せます') : mode === 'turn' ? 'あなたの番まで待ちましょう' : '';
         } else if (st.isNominateMode && !st.currentAnswerer) {
             kind = 'other';
             title = '司会者の指名を待っています';
