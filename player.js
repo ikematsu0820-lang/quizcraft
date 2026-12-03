@@ -465,6 +465,12 @@ document.addEventListener('DOMContentLoaded', () => {
     // 前回の名前を入れておく／参加中のクイズがあれば戻れるようにする
     const nameInput = document.getElementById('player-name-input');
     if (nameInput && !nameInput.value) nameInput.value = PlayerSession.lastName();
+    // 前回の名前は、欄を押すと全部選んだ状態にする — そのまま打てば置き換わる
+    //   （前は後ろに足されて「ボブA」のようになっていた）
+    if (nameInput) {
+        nameInput.setAttribute('autocomplete', 'off');
+        nameInput.addEventListener('focus', () => { if (nameInput.value) setTimeout(() => nameInput.select(), 0); });
+    }
     setTimeout(offerResume, 600);
 });
 

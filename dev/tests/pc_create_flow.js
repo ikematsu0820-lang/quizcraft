@@ -34,7 +34,10 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await p.evaluate(() => document.getElementById('creator-inline-save-btn').click()); await p.waitForTimeout(1200);
   console.log('after save:', await p.evaluate(() => JSON.stringify({ q: window.App.Data.createdQuestions.length, setId: window.App.State.editingSetId, title: document.getElementById('creator-set-title').textContent.trim(), saved: Object.values(window.__fakeDb._get('saved_sets/S') || {}).map(s => s.title + ':' + (s.questions || []).length), toast: [...document.querySelectorAll('.toast, #toast, .qc-toast')].map(t => t.textContent).join('|') })));
   await p.screenshot({ path: `${OUT}/pcflow-2-saved.png` });
-  // 続けて1問足して保存 → 同じセットに上書き
+  // 「保存して完了」のあとは、保存したセットの一覧に移る
+  console.log('after save view:', await p.evaluate(() => { const v = document.getElementById('saved-items-view'); return v && !v.classList.contains('hidden') ? 'saved list' : 'creator'; }));
+  // 開き直して1問足して保存 → 同じセットに上書き
+  await p.evaluate(() => window.App.Dashboard.transitionToCreator(Object.keys(window.__fakeDb._get('saved_sets/S'))[0])); await p.waitForTimeout(1000);
   await p.evaluate(() => document.getElementById('cp-bulk-btn').click()); await p.waitForTimeout(200);
   await p.fill('#creator-bulk-input', '五十音順\nあ\nい\nう');
   await p.evaluate(() => document.getElementById('creator-bulk-add-btn').click()); await p.waitForTimeout(300);

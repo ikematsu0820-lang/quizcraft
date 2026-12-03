@@ -124,7 +124,15 @@ App.PublicSets = {
             this._items = {};
             items.forEach(it => { this._items[it.id] = it; });
             this.render();
-        }).catch(() => { list.innerHTML = '<p class="ps-empty">読み込めませんでした。少し待ってから開き直してください。</p>'; });
+        }).catch((e) => {
+            // 読む許可が無い（データベースの決まりに公開セットの決まりがまだ入っていない）時は、そう出す
+            //   — 前は何の時も「読み込めませんでした」だけで、原因が分からなかった
+            const denied = /permission/i.test(String((e && (e.code || e.message)) || ''));
+            list.innerHTML = denied
+                ? '<p class="ps-empty">みんなのセットを読む許可がありません。データベースの決まり（database.rules.json）を Firebase に貼り直すと見られるようになります。</p>'
+                : '<p class="ps-empty">読み込めませんでした。通信を確かめて、少し待ってから開き直してください。</p>';
+            console.warn('public sets load failed', e);
+        });
     },
 
     render: function () {

@@ -1911,7 +1911,8 @@ body.buzz-flash::after {
 /* 横持ち: 左に問題文、右半分を押し面に */
 @media (orientation: landscape) {
     .buzz-btn.buzz-round { left: auto; right: 12px; top: 72px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); width: 44vw; height: auto; }
-    #player-game-view:has(#player-buzz-area:not(.hidden) .buzz-btn.buzz-round) { padding-bottom: 0 !important; }
+    /* 問題文・連想のヒントは左側だけに（前はPCの横長で右の押し面とヒント3・4が重なっていた） */
+    #player-game-view:has(#player-buzz-area:not(.hidden) .buzz-btn.buzz-round) { padding-bottom: 0 !important; padding-right: calc(44vw + 24px) !important; }
     #global-buzz-overlay { bottom: 50%; left: auto !important; right: 22vw; }
 }
 
@@ -1981,6 +1982,8 @@ body.pl-mon #question-text-disp { display: none !important; }
     content: "このあたりを押してもOK" !important; top: 12px !important; bottom: auto !important;
     color: rgba(255, 255, 255, 0.55) !important; text-shadow: none;
 }
+/* 押した後（押せない間）は「このあたりを押してもOK」を出さない（前は下の !important に負けて薄く残っていた） */
+.buzz-btn.buzz-round:disabled::after { content: none !important; display: none !important; }
 /* 押した手応え: ボタンだけが沈む（範囲は動かさない） */
 .buzz-btn.buzz-round:active, .buzz-btn.buzz-round:disabled, .buzz-btn.buzz-round.buzz-pressed { transform: none !important; animation: none !important; padding-bottom: calc(var(--pushH) / 2 - 0.5em - 4px) !important; }
 .buzz-btn.buzz-round:active::before, .buzz-btn.buzz-round:disabled::before, .buzz-btn.buzz-round.buzz-pressed::before { transform: translateY(8px); border-bottom-width: 4px; }

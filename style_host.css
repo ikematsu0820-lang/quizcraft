@@ -390,7 +390,10 @@ select option {
 }
 
 /* saved-items-view: account for view-header (~65px) + paddings + bottom nav (120px) */
-#saved-items-view .scroll-list, #public-sets-view .scroll-list {
+#saved-items-view .scroll-list {
+    max-height: calc(100dvh - 110px);
+}
+#public-sets-view .scroll-list {
     max-height: calc(100dvh - 230px);
 }
 
@@ -5536,9 +5539,9 @@ body:has(> #unified-toggle-container:not([style*="none"])) #viewer-content {
 #console-card-question { font-size: 18px !important; line-height: 1.6 !important; }
 #console-card-correct { font-size: 20px !important; }
 
-/* 案内（トースト）は、出題者画面では下の進行ボタンの上に（上の情報に重ねない） */
-/* 画面の真ん中だと問題・正解・遊び方に重なるので、下の進行ボタンのすぐ上に小さく */
-body:has(#host-control-view:not(.hidden)) #toast-container { top: auto; bottom: max(200px, 27vh); }
+/* 案内（トースト）は、出題者画面では一番上（部屋コードの行）に小さく出す
+   — 下に出すと〇×の判定ボタンを数秒隠して押せなかった（テストの報告）。上の部屋コードは少しの間隠れても困らない */
+body:has(#host-control-view:not(.hidden)) #toast-container { top: calc(6px + env(safe-area-inset-top, 0px)); bottom: auto; }
 body:has(#host-control-view:not(.hidden)) .toast-msg { padding: 8px 18px; font-size: 0.9rem; }
 /* 4つの小さな札（番号表示・問題表示…）は「第1問／全10問・解答受付中」の1行にまとめたので出さない */
 #host-control-view #studio-monitor-status-row { display: none !important; }
@@ -6233,3 +6236,26 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
 #ah-bar { position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 9000; display: flex; align-items: center; gap: 10px; background: rgba(20, 20, 24, 0.94); border: 1px solid #2c2c33; border-radius: 999px; padding: 5px 6px 5px 14px; font-size: 0.78rem; color: #c9c9cf; white-space: nowrap; }
 #ah-bar b { color: #f59e0b; }
 #ah-bar .ah-bar-quit { background: #26262c; color: #e5e5e8; border: none; border-radius: 999px; padding: 5px 12px; font-weight: 700; font-size: 0.78rem; cursor: pointer; }
+
+/* 保存したセット・みんなのセットの一覧 — セットが多い時に行が縮んで、セット名が上の行の「セット・1問・日付」に重なっていた
+   （縦に並べる箱の高さが決まっていて、行が縮められていた）。行は縮めず、一覧の方をスクロールさせる */
+#saved-items-view .scroll-list > .dash-list-item, #public-sets-view .scroll-list > .dash-list-item { flex-shrink: 0 !important; min-height: 60px; height: auto !important; }
+
+/* 最終結果の発表中の司会者の画面 — 最後の問題の欄は隠し、順位を出す（host_studio.js _renderFinalBoard） */
+#host-control-view.hf-final .simple-player-section,
+#host-control-view.hf-final #console-participants-page,
+#host-control-view.hf-final .console-card-wrapper,
+#host-control-view.hf-final #studio-title-banner,
+#host-control-view.hf-final #hc-judge { display: none !important; }
+#host-final-board { width: 100%; max-width: 640px; margin: 0 auto 16px; padding: 14px 16px; box-sizing: border-box; background: #18181c; border: 1px solid #2c2c33; border-radius: 14px; color: #ececec; }
+#host-final-board .hf-head { font-size: 18px; font-weight: 900; margin-bottom: 10px; }
+#host-final-board .hf-head small { display: block; margin-top: 2px; font-size: 12px; font-weight: 600; color: #9a9aa3; }
+#host-final-board .hf-list { display: flex; flex-direction: column; gap: 6px; max-height: 60vh; overflow-y: auto; }
+#host-final-board .hf-row { display: grid; grid-template-columns: 2.4em minmax(0, 1fr) auto auto; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 10px; background: #222228; }
+#host-final-board .hf-top { background: #2a2210; }
+#host-final-board .hf-no { font-size: 18px; color: #fbbf24; text-align: center; font-variant-numeric: tabular-nums; }
+#host-final-board .hf-name { font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#host-final-board .hf-score { font-weight: 800; font-variant-numeric: tabular-nums; }
+#host-final-board .hf-tag { font-size: 11px; font-weight: 800; color: #93c5fd; border: 1px solid #3b5b8f; border-radius: 999px; padding: 1px 8px; }
+#host-final-board .hf-wait .hf-name, #host-final-board .hf-wait .hf-score { opacity: 0.75; }
+#host-final-board .hf-out, #host-final-board .hf-empty { margin-top: 10px; font-size: 12px; color: #9a9aa3; }

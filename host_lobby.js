@@ -66,6 +66,8 @@ App.HostLobby = {
         if (box && box.dataset.code === key) { this.renderPlayers(); this.renderHint(); return; }
         if (!box) { box = document.createElement('div'); box.id = 'host-lobby'; main.prepend(box); }
         box.dataset.code = key;
+        // 作り直したので参加者の欄も書き直す（前は名前が変わらないと書き直さず、「番組を開始」の後に 0人 のままになっていた）
+        box._names = null;
         const conf = this.conf();
         const pl0 = (App.Data.periodPlaylist || [])[0] || {};
         const title = conf.periodTitle || (this.started() ? '' : pl0.title) || '';
