@@ -27,6 +27,7 @@ App.Studio = {
     //   前は陣取りの盤面の進行や、前の問題（第2問・解答受付中・問題文）が残っていた
     resetForNewRoom: function () {
         this._zeroStartOk = false;
+        if (this._clearFinalBoard) this._clearFinalBoard();
         try {
             const T = App.Territory;
             if (T) { if (T.closeHost) T.closeHost(); T.tp = null; T.started = false; T.answers = null; }
@@ -140,7 +141,7 @@ App.Studio = {
             code = App.State.reuseRoomId;
             keepPlayers = true;
             App.State.reuseRoomId = null; // Consume flag
-            App.Ui.showToast(`既存のルーム(${code})で開始します (プレイヤー維持)`);
+            App.Ui.showToast(`同じ部屋（${code}）で始めます。参加者はそのまま`);
         } else {
             // 部屋コードには、口で伝える時に間違えやすい文字（0とO、1とIとL）を使わない
             const CH = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -1950,7 +1951,36 @@ App.Studio = {
         document.getElementById('hc-judge')?.classList.add('hidden');
         this._updateFinalButton();
     },
+    // 司会者の画面にも順位を出す（前は最後の問題のままで、順位が見えなかった）
+    //   司会者は全員の順位が見える。モニターでまだ発表していない上位には「まだ」と付ける
+    _renderFinalBoard: function () {
+        const view = document.getElementById('host-control-view');
+        const main = view && view.querySelector('.simple-studio-main');
+        if (!main) return;
+        view.classList.add('hf-final');
+        let box = document.getElementById('host-final-board');
+        if (!box) { box = document.createElement('div'); box.id = 'host-final-board'; main.prepend(box); }
+        const conf = App.Data.currentConfig || {};
+        const RE = window.App.RuleEngine;
+        const all = Object.values(App.Data.players || {});
+        const sorted = RE && RE.sortPlayers ? RE.sortPlayers(all, conf, 'periodScore') : all.slice().sort((a, b) => (b.periodScore || 0) - (a.periodScore || 0));
+        const alive = sorted.filter(p => p && p.isAlive !== false);
+        alive.forEach((p, i) => { const b = alive[i - 1]; p._rk = (b && (b.periodScore || 0) === (p.periodScore || 0) && b.periodCorrectTime === p.periodCorrectTime) ? b._rk : i + 1; });
+        const hiddenN = Math.max(0, (this._finalTop || 0) - (this._finalReveal || 0));
+        const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const unit = conf.gameType === 'timerace' ? '問正解' : '点';
+        const rows = alive.map((p, i) => `<div class="hf-row${i < hiddenN ? ' hf-wait' : ''}${p._rk <= 3 ? ' hf-top' : ''}"><b class="hf-no">${p._rk}</b><span class="hf-name">${esc(p.name || '---')}</span><span class="hf-score">${p.periodScore || 0}${unit}</span>${i < hiddenN ? '<span class="hf-tag">まだ</span>' : ''}</div>`).join('');
+        const out = sorted.filter(p => p && p.isAlive === false);
+        box.innerHTML = `<div class="hf-head">最終結果<small>${hiddenN ? `モニターでは ${hiddenN}位まで伏せています。下のボタンで1人ずつ発表` : 'モニターに全員の順位が出ています'}</small></div>
+            <div class="hf-list">${rows || '<div class="hf-empty">参加者がいません</div>'}</div>
+            ${out.length ? `<div class="hf-out">脱落: ${out.map(p => esc(p.name || '---')).join('、')}</div>` : ''}`;
+    },
+    _clearFinalBoard: function () {
+        document.getElementById('host-control-view')?.classList.remove('hf-final');
+        document.getElementById('host-final-board')?.remove();
+    },
     _updateFinalButton: function () {
+        try { this._renderFinalBoard(); } catch (e) { console.warn(e); }
         const btn = document.getElementById('btn-phase-main');
         if (!btn) { if (this._finalReveal >= this._finalTop) this._askAfterFinal(); return; }
         if (this._finalReveal < this._finalTop) {
@@ -1998,6 +2028,7 @@ App.Studio = {
             const currentCode = App.State.currentRoomId;
             const reuse = await window.App.Dialog.confirm(`同じ部屋コード（${currentCode}）のまま、次のクイズ（別のセットや番組）を行いますか？`, { title: 'すべて終了しました', ok: '同じ部屋で次へ', cancel: '終えてメニューへ' });
 
+            this._clearFinalBoard();
             if (reuse) {
                 await this._goNextSetSameRoom(currentCode);
             } else {
@@ -2871,12 +2902,21 @@ App.Studio = {
                     // 問題継続 (next): 誤答者はそのまま除外、他のプレイヤーは引き続きBuzz可能
                     this.buzzWinner = null;
                     document.getElementById('studio-sub-info').classList.add('hidden');
-                    window.db.ref(`rooms/${roomId}/status`).update({ currentAnswerer: null, isBuzzActive: true });
+                    window.db.ref(`rooms/${roomId}/status`).update({ currentAnswerer: null, currentAnswererName: null, isBuzzActive: true });
                     // もう押していた人（2番目以降）がいれば、その中で一番早い人に解答権を渡す
                     //   （前は受付を開き直すだけで、押していた人は「判定中…」のまま止まっていた）
                     const waiting = this.buzzCandidates(App.Data.players || {}).filter(([pid]) => pid !== snap.key);
                     App.Ui.showToast(waiting.length ? '誤答のため、次に押した人に解答権が移ります' : '誤答のため、ほかの人が押せます');
-                    setTimeout(() => this.checkBuzz(App.Data.players || {}), 250);
+                    // 手元の参加者の写しは誤答の書き込み前のことがある — 誤答した人を必ず外して、データベースから読み直して決める
+                    //   （前は、誤答した人にまた解答権が渡ることがあった）
+                    const wrongId = snap.key;
+                    setTimeout(() => {
+                        window.db.ref(`rooms/${roomId}/players`).once('value', ps => {
+                            const fresh = Object.assign({}, ps.val() || {});
+                            delete fresh[wrongId];
+                            this.checkBuzz(fresh);
+                        });
+                    }, 250);
                     this.resumeTimer();
                     // 正解した人が抜けていく時は、もう答えられる人がいなければ終える
                     if (this.wbOn('continue')) this.wbAfterJudge();
@@ -3812,6 +3852,16 @@ App.Studio = {
     // 名前を押すと中央の解答ボードにその人の解答、右の○×で判定できる。
     // 選ぶまでは「解答待ち」。
     _deskSelected: null,
+    // 並べ替えの解答（記号の並び "ADBC" など）を、項目名の並び「東海道 → 北陸 → …」にする
+    sortAnswerNames: function (q, ans) {
+        if (!q || !Array.isArray(q.c)) return '';
+        // 解答者の端末は、項目の元の並び（q.c）を A, B, C… として送る（player.js）
+        const marks = String(ans || '').split('');
+        const idxOf = (m) => { const k = m.toUpperCase().charCodeAt(0) - 65; return k >= 0 && k < q.c.length ? k : -1; };
+        const names = marks.map(m => { const i = idxOf(m); return i >= 0 ? String(q.c[i]) : m; });
+        return names.join(' → ');
+    },
+
     renderAnswerDesk: function (sortedPlayers) {
         const listEl = document.getElementById('console-player-horizontal-list');
         const board = document.getElementById('console-answer-board');
@@ -3842,7 +3892,10 @@ App.Studio = {
         const wbQ = mode === 'buzz' && this.wbOn('queue');
         const isWriting = (p) => wbQ && !!p.buzzTime && !hasAns(p) && !resultOf(p);
         // 左の欄は解答した人（と早押しで解答権を取った人）だけ — 全員は「参加者を見る」
-        const shown = sortedPlayers.filter(p => hasAns(p) || resultOf(p) || isWriting(p));
+        //   全員が端末で答える形式は、答えを送らなかった人を並べない（判定で✕が付いても「解答済み」に出ていた）
+        //   早押し・順番・指名や口頭の問題は、答えが届かなくても判定した人を並べる
+        const voiced = ['buzz', 'turn', 'solo', 'nominate'].includes(mode) || !!(q && typeof q.type === 'string' && q.type.endsWith('_oral'));
+        const shown = sortedPlayers.filter(p => hasAns(p) || (resultOf(p) && voiced) || isWriting(p));
         listEl.innerHTML = '';
         if (!shown.length) {
             listEl.innerHTML = '<div style="color:#666; font-size:12px; text-align:center; padding:10px 0;">まだ解答した人はいません</div>';
@@ -3907,6 +3960,9 @@ App.Studio = {
                 if (q && q.type === 'choice') {
                     const arr = Array.isArray(ans) ? ans : [ans];
                     txt = arr.map(a => { const i = parseInt(a); return isNaN(i) ? a : `${App.ChoiceLabel(i, (q.design || {}).cPrefixType)}${q.c && q.c[i] ? `：${q.c[i]}` : ''}`; }).join(' / ');
+                } else if (q && q.type === 'sort' && Array.isArray(q.c)) {
+                    // 並べ替え — 記号（ADBC）だけだと正解と見比べにくいので、項目名を並べた順に出す
+                    txt = this.sortAnswerNames(q, ans) || ans;
                 }
                 body = `<div style="color:#fff; font-size:22px; font-weight:900; word-break:break-all; text-align:center;">${this._esc(String(txt))}</div>`;
             }
@@ -5345,7 +5401,11 @@ document.addEventListener('DOMContentLoaded', () => {
         // session, and reset that state on OK so the next "問題を出す"
         // starts fresh and shows the selection screen again.
         if (App.State.currentRoomId) {
-            const ok = await window.App.Dialog.confirm('進行中のクイズを終えてメニューに戻りますか？\n（今回の部屋は閉じます。次は問題セットを選び直します）', { ok: '終えて戻る', danger: true });
+            // 第1問の前（待合室）は、まだ始まっていないので「進行中」とは言わない
+            const before = !!(App.HostLobby && App.HostLobby.isBefore && App.HostLobby.isBefore());
+            const ok = before
+                ? await window.App.Dialog.confirm('メニューに戻りますか？\n（今回の部屋は閉じます。入っている参加者は抜けます）', { ok: '戻る', danger: true })
+                : await window.App.Dialog.confirm('進行中のクイズを終えてメニューに戻りますか？\n（今回の部屋は閉じます。次は問題セットを選び直します）', { ok: '終えて戻る', danger: true });
             if (!ok) return;
             // Tell whatever's still showing the monitor/viewer screen (a
             // separate tab/device) that the host ended the session — it has

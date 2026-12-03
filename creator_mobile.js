@@ -301,6 +301,8 @@ App.CreatorMobile = {
             C.update();
             if (C.editingIndex !== null) return; // 入力不足
         }
+        // 「保存して完了」— 保存できたら作る画面を閉じて、保存したセットの一覧へ（前は作る画面のままだった）
+        C._leaveAfterSave = true;
         C.save();
     },
 

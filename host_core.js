@@ -1056,6 +1056,9 @@ window.App.Dashboard = {
         const I = (n) => window.App.Icons.svg(n, 20);
         const close = "document.getElementById('item-menu-modal')?.remove()";
         const kind = isSet ? `セット・${(data.questions || []).length}問` : `番組・${(data.playlist || []).length}セット`;
+        // 「同じ部屋で次へ」でセットを選んでいる間は、スタートだけ（テストプレイ・編集・削除は今は要らない）
+        const reuse = window.App.State.reuseRoomId;
+        const sameRoom = reuse && !/^TEST-/.test(String(reuse)) ? String(reuse).replace(/[<>&"']/g, '') : '';
         const html = `
             <div id="item-menu-modal" class="im-ov" onclick="if(event.target===this)this.remove()">
                 <div class="im-box" role="dialog" aria-label="${title}">
@@ -1064,13 +1067,14 @@ window.App.Dashboard = {
                         <button type="button" class="im-close" onclick="${close}" aria-label="閉じる">${window.App.Icons.svg('wrong', 18)}</button>
                     </div>
                     <button type="button" class="im-start" onclick="${startAction}; ${close}">${I('play')}<span>スタート</span></button>
+                    ${sameRoom ? `<p class="im-kind" style="margin:10px 2px 0;">同じ部屋（${sameRoom}）で次に出すセットを選んでいます。参加者は待っています</p>` : `
                     <div class="im-list">
                         <button type="button" class="im-row" onclick="${testAction}; ${close}">${I('flask')}<span>テストプレイ</span></button>
                         <button type="button" class="im-row" onclick="${editAction}; ${close}">${I('pencil')}<span>編集する</span></button>
                         <button type="button" class="im-row" onclick="${copyAction}; ${close}">${I('copy')}<span>複製する</span></button>
                         <button type="button" class="im-row" onclick="window.App.Dashboard.renameItem('${key}', '${type}')">${I('type')}<span>名前を変える</span></button>
                         <button type="button" class="im-row im-danger" onclick="${delAction}; ${close}">${I('trash')}<span>削除する</span></button>
-                    </div>
+                    </div>`}
                 </div>
             </div>
         `;

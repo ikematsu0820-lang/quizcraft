@@ -3026,11 +3026,13 @@ ${isTerritory ? '鮪\nまぐろ\n\n鯨\nくじら' : isDobon ? '日本にある�
         try {
             await this._saveInner();
         } catch (e) {
+            this._leaveAfterSave = false;
             console.error('save failed', e);
             window.App.Dialog.alert('保存できませんでした。\n原因: ' + ((e && (e.code || e.message)) || e));
         } finally {
             clearTimeout(slow);
             this._saving = false;
+            this._leaveAfterSave = false;
         }
     },
 
@@ -3144,6 +3146,7 @@ ${isTerritory ? '鮪\nまぐろ\n\n鯨\nくじら' : isDobon ? '日本にある�
             // 保存できたので端末の下書きは不要（creator_mobile.js App.CreatorDraft）
             if (window.App.CreatorDraft) window.App.CreatorDraft.clear();
             // 保存したセットを開いたまま続けられるようにする（続けて書けば、同じセットに上書き保存）
+            const leave = this._leaveAfterSave; this._leaveAfterSave = false;
             if (this.keepAfterSave !== false) {
                 window.App.State.editingSetId = ref.key;
                 this.resetForm();
@@ -3153,6 +3156,7 @@ ${isTerritory ? '鮪\nまぐろ\n\n鯨\nくじら' : isDobon ? '日本にある�
                 if (btnSave && typeof APP_TEXT !== 'undefined') btnSave.textContent = APP_TEXT.Creator.BtnUpdate;
                 if (window.App.CreatorMobile && window.App.CreatorMobile.isMobile()) window.App.CreatorMobile.showList();
                 if (window.App.CreatorDesktop && window.App.CreatorDesktop.renderList) window.App.CreatorDesktop.renderList();
+                if (leave && window.App.Dashboard && window.App.Dashboard.openSavedItems) window.App.Dashboard.openSavedItems();
                 return;
             }
             window.App.State.editingSetId = null;

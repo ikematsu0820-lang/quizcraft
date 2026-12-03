@@ -17,11 +17,12 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
       window.App.State.currentShowId = 'S';
       const now = Date.now();
       const sets = { a: { title: 'お試し：更新後チェック', createdAt: now, questions: [{ type: 'free_oral', q: 'Q', correct: ['A'] }], config: { mode: 'buzz' } }, b: { title: 'とても長いセットの名前が入った場合の見え方を確かめるためのセット', createdAt: now - 86400000, questions: [{ type: 'choice', q: 'Q', c: ['a', 'b'], correct: [0] }, { type: 'choice', q: 'Q2', c: ['a', 'b'], correct: [0] }], config: { mode: 'normal' } } };
+      for (let i = 0; i < 14; i++) sets['x' + i] = { title: `セット${i + 1}`, createdAt: now - i * 3600000, questions: [{ type: 'choice', q: 'Q', c: ['a', 'b'], correct: [0] }], config: { mode: 'normal' } };
       window.__fakeDb.ref('saved_sets/S').set(sets);
     });
     await p.evaluate(() => window.App.Dashboard.openSavedItems()); await p.waitForTimeout(900);
     await p.screenshot({ path: `${OUT}/saved-list-${tag}.png` });
-    console.log(tag, await p.evaluate(() => [...document.querySelectorAll('.dash-list-item.item-type-set')].map(el => { const t = el.querySelector('.item-title').getBoundingClientRect(), mm = el.querySelector('.item-meta').getBoundingClientRect(); return `title bottom=${Math.round(t.bottom)} meta top=${Math.round(mm.top)} overlap=${t.bottom > mm.top + 1}`; }).join(' | ')));
+    console.log(tag, await p.evaluate(() => [...document.querySelectorAll('.dash-list-item.item-type-set')].map(el => { const t = el.querySelector('.item-title').getBoundingClientRect(), mm = el.querySelector('.item-meta').getBoundingClientRect(); return `title bottom=${Math.round(t.bottom)} meta top=${Math.round(mm.top)} overlap=${t.bottom > mm.top + 1}`; }).filter(x => /true/.test(x)).length + ' overlaps of ' + document.querySelectorAll('.dash-list-item.item-type-set').length + ' / short rows=' + [...document.querySelectorAll('.dash-list-item.item-type-set')].filter(e => e.getBoundingClientRect().height < 50).length));
     await ctx.close();
   }
   await b.close();

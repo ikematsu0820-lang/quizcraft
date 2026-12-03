@@ -393,6 +393,15 @@ App.RuleEngine = {
         }
         if (ctx.mode === 'buzz') wrong.push(c.buzzWrongAction === 'end' ? '誤答時の問題終わり'
             : (c.buzzRequeue === 'reset' || c.buzzPenalty === 'reset_all') ? '誤答したら全員が押し直す' : '誤答したら次に押していた人へ');
+        // 誤答した本人がどうなるか（ルール「誤答した人」）— 書かないと「次の人へ」だけに見えて、本人がまた押せることが分からない
+        if (ctx.mode === 'buzz') {
+            const pen = c.buzzPenalty === 'reset_all' ? 'none' : (c.buzzPenalty || 'otetski');
+            const endQ = c.buzzWrongAction === 'end';
+            if (pen === 'rest') wrong.push(`誤答した人は${parseInt(c.buzzRestCount) || 1}問休み`);
+            else if (!endQ && pen === 'otetski') wrong.push('誤答した人はその問題でもう押せない');
+            else if (!endQ && pen === 'none') wrong.push('誤答した人ももう一度押せる');
+            else if (!endQ && pen === 'time_ban') wrong.push(`誤答した人は${parseFloat(c.buzzPenaltyTime) || 3}秒押せない`);
+        }
         if (ctx.mode === 'turn' && this.can('turnWrong', ctx).ok) wrong.push(c.turnWrongAction === 'next' ? '誤答したら次の人に解答権が移る' : '誤答したらその問題は終わり');
         const loss = this.wrongLoss(c, {});
         if (loss > 0) wrong.push(`${loss}点減点`);
