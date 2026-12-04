@@ -54,7 +54,7 @@ h2 { font-size: 1.12rem; font-weight: 800; margin: 0 0 4px; }
     <span><span class="tag t-mid">作る</span> 決めたので作るだけ</span>
   </div>
   <div class="counts">
-    <span><b>2</b>テストで確かめる</span><span><b>1</b>決めること</span><span><b>6</b>大きな宿題</span>
+    <span><b>2</b>テストで確かめる</span><span><b>1</b>決めること</span><span><b>4</b>大きな宿題</span>
   </div>
 
 
@@ -75,15 +75,13 @@ h2 { font-size: 1.12rem; font-weight: 800; margin: 0 0 4px; }
     <h2>D 決めること</h2>
     <p class="sub">詳しくは「クイズ内イベント一覧」「クイズの効果音の洗い出し」のページ</p>
     <div class="list">
-      <div class="item"><span class="no">D9</span><div class="what"><b>ほかの人が作ったセットを選んで遊べる（公開セット）</b><span>作った。開発用（…/quizcraft/dev/）で試してほしい: ①保存したセットを開いて「公開する」②メニューの「みんなのセット」→ 選ぶ →「司会者として遊ぶ」／「司会者なしで遊ぶ」（選択式・並べ替えなどボタンで答える形式だけ。始めた人のスマホで自動で進み、本人も解答者になる）。直せるのは作った人だけ、通報は今は作らない。先に開発用のデータベース（quizcraft-567e3）のルールに、リポジトリの database.rules.json の中身を貼り直してほしい（新しい決まりが無いと一覧が読めない）。よければ本番に出す</span></div><span class="tag t-wait">確かめる</span></div>
+      <div class="item"><span class="no">D9</span><div class="what"><b>ほかの人が作ったセットを選んで遊べる（公開セット）</b><span>作った。開発用（…/quizcraft/dev/）で試してほしい: ①保存したセットを開いて「公開する」②メニューの「みんなのセット」→ 選ぶ →「司会者として遊ぶ」／「司会者なしで遊ぶ」（選択式・並べ替えなどボタンで答える形式だけ。始めた人のスマホで自動で進み、本人も解答者になる）。直せるのは作った人だけ、通報は今は作らない。先に開発用のデータベース（quizcraft-567e3）のルールに、リポジトリの database.rules.json の中身を貼り直してほしい（新しい決まりが無いと一覧が読めない）。よければ本番に出す（その時は本番のデータベースのルールにも、新しい database.rules.json を貼り直してもらう）</span></div><span class="tag t-wait">確かめる</span></div>
     </div>
   </section>
 
   <section>
     <h2>E 大きな宿題</h2>
     <div class="list">
-      <div class="item"><span class="no">E1</span><div class="what"><b>本番のデータベースの決まりを Firebase で公開する（持ち主の作業）</b><span>手順: ①Firebase の画面で本番（quizcraft-56950）の Authentication → ログイン方法 → 「匿名」を有効にする ②Realtime Database → ルール に、リポジトリの database.rules.json の中身を貼って公開する（公開セットの決まりも入っている）。必ず①を先に（逆だと解答者が入れない）</span></div><span class="tag t-wait">持ち主の作業</span></div>
-      <div class="item"><span class="no">E2</span><div class="what"><b>本番の Google ログイン画面の名前を「QuizCraft」に（持ち主の作業）</b><span>手順: Firebase の画面で本番のプロジェクトの設定 → 全般 → 「一般公開名」を「QuizCraft」にする。今は「project-556267695492」と出る</span></div><span class="tag t-wait">持ち主の作業</span></div>
       <div class="item"><span class="no">E5</span><div class="what"><b>新しいゲーム「画像クイズ」（モザイク・ぼかし・拡大から全体へ など）</b><span>決めた: 今は作らない</span></div><span class="tag t-hold">保留</span></div>
       <div class="item"><span class="no">E8</span><div class="what"><b>画像を Storage に移す（通信量とお金の対策）</b><span>決めた: 大人数で使う前にやる（料金プランの確認から）</span></div><span class="tag t-hold">保留</span></div>
       <div class="item"><span class="no">E10</span><div class="what"><b>人数のテスト（30〜100人）・再接続の確認・エラーの把握</b><span>決めた: 当面は少人数なのであとで。有料で100人まで入れる前には必ずやる（E12）</span></div><span class="tag t-hold">保留</span></div>
