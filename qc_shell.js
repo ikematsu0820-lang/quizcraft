@@ -38,7 +38,7 @@
         const r = orig.apply(this, arguments);
         try {
             const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            if (!target || !cur || cur === target || reduce || window.innerWidth >= 1024) return r;
+            if (!target || !cur || cur === target || reduce || (App.Device ? App.Device.isPC() : window.innerWidth >= 768)) return r;
             const a = DEPTH[cur.id], b = DEPTH[target.id];
             if (a === undefined || b === undefined || a === b) return r;
             const dir = b > a ? 'qc-fwd' : 'qc-back';

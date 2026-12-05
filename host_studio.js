@@ -155,7 +155,7 @@ App.Studio = {
         // 映すものが何もないので、開くのは setupPeriod() 初回実行時
         // (「読み込む」ボタン経由) に遅らせる。isUnifiedMode の判定だけ
         // ここで済ませておく (タッチ端末はタブを開かず統一トグルUIを使う)。
-        const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone || /Mobi|Android|iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) || window.innerWidth <= 800;
+        const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone || /Mobi|Android|iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) || (window.App.Device && window.App.Device.isPhone());
 
         if (isStandalone) {
             window.App.isUnifiedMode = true;
@@ -382,7 +382,7 @@ App.Studio = {
                 if (this.selectedPlayerId) {
                     this.updatePlayerScore(this.selectedPlayerId, true);
                 } else {
-                    App.Ui.showToast("解答者を選択してください");
+                    App.Ui.showToast("解答者を選ぶ");
                 }
             };
         }
@@ -391,7 +391,7 @@ App.Studio = {
                 if (this.selectedPlayerId) {
                     this.updatePlayerScore(this.selectedPlayerId, false);
                 } else {
-                    App.Ui.showToast("解答者を選択してください");
+                    App.Ui.showToast("解答者を選ぶ");
                 }
             };
         }
@@ -678,7 +678,7 @@ App.Studio = {
         let win = null;
         try { win = window.open(`${window.location.origin}${window.location.pathname}?${params.toString()}`, `qc_host_${code}`); } catch (e) { win = null; }
         if (!win) {
-            App.Ui.showToast('別タブを開けなかったので、このタブで進めます（ポップアップを許可してください）');
+            App.Ui.showToast('別タブを開けなかったので、このタブで進めます（ポップアップが止められている）');
             return false;
         }
         // このタブはルームから手を離してメニューへ（host_ended は送らない —
@@ -1302,7 +1302,7 @@ App.Studio = {
                         isNominateMode: isNominate,
                         ...(isNominate ? { isTurnMode: true, currentAnswerer: null, currentAnswererName: null } : {})
                     });
-                    if (isNominate) App.Ui.showToast('「参加者リスト」で名前を押して解答者を指名してください');
+                    if (isNominate) App.Ui.showToast('「参加者リスト」で名前を押して解答者を指名');
                     // 受付開始のサーバー時刻を手元に控える（判定時に使う）
                     this._answerOpenAt = null;
                     const qIdxOpen = App.State.currentQIndex;
@@ -1757,7 +1757,7 @@ App.Studio = {
         let html = `
             <div style="text-align:center; padding:20px 0 10px;">
                 <div style="font-size:1.3em; font-weight:900; color:#ffaa00; margin-bottom:6px;">${container.title || '選択コンテナ'}</div>
-                <div style="font-size:0.85em; color:#aaa; margin-bottom:16px;">選択肢を選んでセットを開始してください</div>
+                
             </div>
             <div style="display:flex; flex-direction:column; gap:10px; padding:0 10px;">
         `;
@@ -2243,7 +2243,7 @@ App.Studio = {
         if (conf.mode === 'nominate') {
             this._nominatedId = null;
             window.db.ref(`rooms/${roomId}/status`).update({ currentAnswerer: null, currentAnswererName: null });
-            App.Ui.showToast(`${name} さんは時間切れ。次の人を指名してください`);
+            App.Ui.showToast(`${name} さんは時間切れ。次の人を指名`);
             return;
         }
         if (conf.mode === 'turn' && this.turnOrder && this.turnOrder.length) {
@@ -2282,7 +2282,7 @@ App.Studio = {
         this.clearAnswerTimer();
         this._deskSelected = null; // 新しい問題では解答ボードは「解答待ち」から
         // 1列の画面では、新しい問題に進んだら問題の欄（いちばん上）まで戻す（T9: 前の位置のままだと選択肢が下の帯に隠れた）
-        if (window.innerWidth < 1100) {
+        if (!(window.App.Device && window.App.Device.isWide())) {
             const hv = document.getElementById('host-control-view');
             if (hv) hv.scrollTop = 0;
             const sm = hv && hv.querySelector('.simple-studio-main'); if (sm) sm.scrollTop = 0;
@@ -2587,7 +2587,7 @@ App.Studio = {
                     const gain = this._correctPts(p, q);
                     snap.ref.update({ periodScore: (p.periodScore || 0) + gain, totalScore: (p.totalScore || 0) + gain, lastResult: 'win', ...this._resultFields(p, true) });
                     this.recordWinner(pid, p.name);
-                    App.Ui.showToast(`${p.name || '---'} さん正解（+${gain}点）。次の人を指名してください`);
+                    App.Ui.showToast(`${p.name || '---'} さん正解（+${gain}点）。次の人を指名`);
                 });
             }
             this.clearAnswerTimer();
@@ -3634,7 +3634,7 @@ App.Studio = {
         order.forEach(id => { this._ng.totals[id] = 0; });
         // 前のゲームの選択が残らないように
         order.forEach(id => window.db.ref(`rooms/${roomId}/players/${id}/ngPick`).remove());
-        if (!order.length) App.Ui.showToast('参加者がいません（入室を待ってから開始してください）');
+        if (!order.length) App.Ui.showToast('参加者 0人');
         this.pushNumGame();
         this.renderNumGameConsole();
     },
@@ -3963,7 +3963,7 @@ App.Studio = {
                 body = `<div style="color:#111; font-size:18px; font-weight:900; text-align:center;">選んでいます…<br><span style="font-size:13px; color:#555;">選ぶと自動で判定します</span></div>`;
             } else if (noData) {
                 // 口頭（早押し/順番）— 解答は声で聞いて判定
-                body = `<div style="color:#111; font-size:20px; font-weight:900; text-align:center;">${mode === 'buzz' ? '早押し' : '解答中'}<br><span style="font-size:14px; color:#555;">口頭の解答を聞いて〇✕を押してください</span></div>`;
+                body = `<div style="color:#111; font-size:20px; font-weight:900; text-align:center;">${mode === 'buzz' ? '早押し' : '解答中'}<br><span style="font-size:14px; color:#555;">口頭の解答を聞いて〇✕</span></div>`;
             } else if (typeof ans === 'string' && ans.startsWith('data:image')) {
                 body = `<img src="${ans}" style="max-width:100%; max-height:170px; border-radius:8px; background:#fff; display:block;">`;
             } else {
@@ -3998,7 +3998,7 @@ App.Studio = {
             b.onclick = () => {
                 if (!canJudge) {
                     // 押しても何も起きないと分からないので、何をすればよいかを出す
-                    if (mode === 'nominate' && !this._nominatedId) App.Ui.showToast('先に答える人を指名してください（参加者を見る → 名前を押す）');
+                    if (mode === 'nominate' && !this._nominatedId) App.Ui.showToast('先に答える人を指名（参加者を見る → 名前を押す）');
                     else if (mode === 'buzz' && !this.buzzWinner) App.Ui.showToast('まだだれも押していません');
                     else if (sel && resultOf(sel)) App.Ui.showToast('この人はもう判定しました');
                     else App.Ui.showToast('判定できる解答がまだありません');
@@ -4043,7 +4043,7 @@ App.Studio = {
     nominatePlayer: function (playerId) {
         const roomId = App.State.currentRoomId;
         if (!roomId || (App.Data.currentConfig || {}).mode !== 'nominate') return;
-        if (![2, 3].includes(this.currentStepId)) { App.Ui.showToast('問題を表示してから指名してください'); return; }
+        if (![2, 3].includes(this.currentStepId)) { App.Ui.showToast('問題を出してから指名'); return; }
         const p = (App.Data.players || {})[playerId];
         if (!p) return;
         this._nominatedId = playerId;
@@ -4912,7 +4912,7 @@ App.Studio = {
 
             cell.onclick = () => {
                 if (!this.selectedPanelColor) {
-                    window.App.Dialog.alert('色を選択してください');
+                    window.App.Dialog.alert('色を選ぶ');
                     return;
                 }
 
@@ -5061,7 +5061,7 @@ App.Studio = {
         if (playerIds.length === 0) {
             const emptyMsg = document.createElement('div');
             emptyMsg.style.cssText = 'color:#aaa; text-align:center; padding:20px; font-size:0.9em; background:rgba(0,0,0,0.3); border-radius:8px;';
-            emptyMsg.innerHTML = '参加者が入ると、ここに並びます。';
+            emptyMsg.innerHTML = '参加者 0人';
             container.appendChild(emptyMsg);
 
             // Insert before participant section

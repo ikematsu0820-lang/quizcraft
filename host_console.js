@@ -449,7 +449,7 @@ App.HostConsole = {
     autoMonitor: function () {
         const box = document.getElementById('hc-monitor');
         const frame = box && box.querySelector('.hc-monitor-frame');
-        if (!frame || window.App.isUnifiedMode || window.__isTrial || window.__qcAutoHost || window.innerWidth < 1100) return;
+        if (!frame || window.App.isUnifiedMode || window.__isTrial || window.__qcAutoHost || !(window.App.Device && window.App.Device.isWide())) return;
         const room = this.room();
         if (!room) return;
         if (frame.firstChild && frame.dataset.room === room) return;

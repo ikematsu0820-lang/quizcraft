@@ -192,7 +192,7 @@ App.Trial = {
             if (S && conf.mode === 'nominate' && mode !== 'dlg' && mode !== 'judge' && !S._nominatedId && ([2, 3].includes(S.currentStepId) || S._pb)) {
                 const players = Object.entries((W.App.Data && W.App.Data.players) || {}).filter(([, p]) => p && p.isAlive !== false);
                 players.forEach(([id, p]) => btns.push({ t: `${p.name || '---'} を指名`, cls: 'sub', run: () => S.nominatePlayer(id), k: 'nom' + id }));
-                if (players.length) hint = (hint ? hint + ' — ' : '') + '答える人を指名してください';
+                if (players.length) hint = (hint ? hint + ' — ' : '') + '答える人を指名';
             }
         } catch (e) { /* noop */ }
         // 「このボードを終える」は押し間違えると盤面が終わるので、目立たない色で一番うしろに（指名のボタンの隣に置かない）

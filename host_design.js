@@ -657,7 +657,7 @@ App.Design = {
                                 background:${cur === st.id ? 'rgba(201, 162, 74,0.12)' : '#1b1b20'}; border:1px solid ${cur === st.id ? '#c9a24a' : '#3a3a42'}; color:${cur === st.id ? '#c9a24a' : '#e5e5e8'};">${st.name}</button>
                         `).join('')}
                     </div>
-                    <p style="color:#555; font-size:0.62rem; margin:8px 0 0;">※押すとプレビューで動きを確認できます。帯や光の色はテーマのアクセント色です</p>`;
+`;
             },
         };
         const resultBody = {
@@ -1592,7 +1592,7 @@ App.Design = {
             const errEl = overlay.querySelector('#grid-modal-error');
 
             if ((rowsInp.value && !colsInp.value) || (!rowsInp.value && colsInp.value)) {
-                errEl.textContent = '行数・列数は両方入力してください';
+                errEl.textContent = '行数と列数が必要';
                 return;
             }
             if (rows > 0 && cols > 0 && choiceCount > 0 && rows * cols < choiceCount) {

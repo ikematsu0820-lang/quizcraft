@@ -413,7 +413,7 @@ window.App.bindEvents = function () {
         const roomIdInput = document.getElementById('room-id-input');
         const code = roomIdInput ? roomIdInput.value.trim().toUpperCase() : '';
         if (!code) {
-            if (typeof playerNotice === "function") playerNotice("部屋コードを入力してください", "error"); else window.App.Dialog.alert("部屋コードを入力してください");
+            if (typeof playerNotice === "function") playerNotice("部屋コード", "error"); else window.App.Dialog.alert("部屋コード");
             return;
         }
 
@@ -1124,7 +1124,7 @@ window.App.Dashboard = {
             const data = snap.val();
             if (!data) { window.App.Ui.showToast('エラー: セットデータが見つかりません'); return; }
             if (!window.App.Studio || !window.App.Studio.quickStart) { window.App.Ui.showToast('エラー: Studio未初期化'); return; }
-            if (!(data.questions || []).length) { window.App.Dialog.alert('このセットにはまだ問題がありません。「編集する」から問題を追加してください。'); return; }
+            if (!(data.questions || []).length) { window.App.Dialog.alert('問題が0問のセット'); return; }
             window.App.Studio.quickStart(data);
         }).catch(err => {
             window.App.Ui.showToast('Firebase読み込みエラー: ' + (err.message || err.code));
@@ -1199,7 +1199,7 @@ window.App.Dashboard = {
     testItem: async function (key, type) {
         const data = this.itemCache && this.itemCache[key];
         if (!data) return;
-        if (type === 'set' && !(data.questions || []).length) { window.App.Dialog.alert('このセットにはまだ問題がありません。「編集する」から問題を追加してください。'); return; }
+        if (type === 'set' && !(data.questions || []).length) { window.App.Dialog.alert('問題が0問のセット'); return; }
         // 未完成の問題があるセットはテストプレイもできない
         if (type === 'set' && data.questions && window.App.QuizCheck) {
             const bad = window.App.QuizCheck.incompleteIn(data.questions);
