@@ -2277,6 +2277,13 @@ App.Studio = {
         this._multiBy = {};
         this.clearAnswerTimer();
         this._deskSelected = null; // 新しい問題では解答ボードは「解答待ち」から
+        // 1列の画面では、新しい問題に進んだら問題の欄（いちばん上）まで戻す（T9: 前の位置のままだと選択肢が下の帯に隠れた）
+        if (window.innerWidth < 1100) {
+            const hv = document.getElementById('host-control-view');
+            if (hv) hv.scrollTop = 0;
+            const sm = hv && hv.querySelector('.simple-studio-main'); if (sm) sm.scrollTop = 0;
+            window.scrollTo(0, 0);
+        }
         const roomId = App.State.currentRoomId;
         this.revealedMultiIndices = {}; // Reset multi-answer reveal state
         this.turnAdvancedThisQ = false; // Reset turn flag for current question

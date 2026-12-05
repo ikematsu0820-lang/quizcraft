@@ -6227,3 +6227,28 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
 #host-final-board .hf-tag { font-size: 11px; font-weight: 800; color: #93c5fd; border: 1px solid #3b5b8f; border-radius: 999px; padding: 1px 8px; }
 #host-final-board .hf-wait .hf-name, #host-final-board .hf-wait .hf-score { opacity: 0.75; }
 #host-final-board .hf-out, #host-final-board .hf-empty { margin-top: 10px; font-size: 12px; color: #9a9aa3; }
+
+/* T9（2026-12）: 1列の時（PCの2列より狭い時）は、問題と選択肢を「解答済み」より上に。
+   前は問題の欄が下の帯の裏に隠れ、画面がいちばん上のまま次の問題に進むと選択肢が見えなかった */
+/*   PC（2列）でも右の列は「モニター → 問題 → 解答済み」の順に */
+#host-control-view .simple-studio-main > #studio-standby-panel,
+#host-control-view .simple-studio-main > #studio-loader-ui,
+#host-control-view .simple-studio-main > #host-final-board,
+#host-control-view .simple-studio-main > .hc-monitor { order: -3; }
+#host-control-view .simple-studio-main > #numgame-console,
+#host-control-view .simple-studio-main > .console-card-wrapper { order: -2; margin-bottom: 12px; }
+@media (max-width: 1099px) {
+    /* まだ誰も答えていない時の解答ボードは低く */
+    #host-control-view #console-answer-board { min-height: 96px !important; }
+    /* 「第1問 ／全3問」を折り返さない。段階の札は入りきらなければ下の行へ */
+    #host-control-view #studio-q-number-large { flex-wrap: wrap; row-gap: 4px; padding-top: 4px; padding-bottom: 4px; }
+    #host-control-view #studio-q-number-large > :not(.hc-phase) { white-space: nowrap; }
+}
+/*   PCは、モニターの縮小表示を左の列（参加者の上）に移し、右の列を「問題 → 解答済み」だけにする
+     — 右の列でモニターが高さを取り、問題の欄が下の帯に隠れていた */
+@media (min-width: 1100px) {
+    #host-control-view .simple-studio-main > .hc-monitor { grid-column: 1 !important; grid-row: 1; }
+    #host-control-view .simple-studio-main > #console-participants-page { grid-row: 2 / span 5 !important; top: 130px !important; }
+    #host-control-view .simple-studio-main > .console-card-wrapper { grid-row: 1; }
+    #host-control-view .hc-monitor.on .hc-monitor-frame { max-height: none; }
+}
