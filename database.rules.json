@@ -38,10 +38,14 @@
     },
     "public_sets_meta": {
       ".read": "auth != null",
-      ".indexOn": ["updatedAt"],
+      ".indexOn": ["updatedAt", "plays"],
       "$id": {
         ".write": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && (data.exists() ? data.child('owner').val() === auth.uid : newData.child('owner').val() === auth.uid)",
-        ".validate": "newData.child('owner').val() === auth.uid && $id.beginsWith(auth.uid + '_')"
+        ".validate": "newData.child('owner').val() === data.child('owner').val() || (newData.child('owner').val() === auth.uid && $id.beginsWith(auth.uid + '_'))",
+        "plays": {
+          ".write": "auth != null && root.child('public_sets_meta').child($id).child('owner').exists()",
+          ".validate": "newData.isNumber() && newData.val() === (data.exists() ? data.val() : 0) + 1"
+        }
       }
     },
 

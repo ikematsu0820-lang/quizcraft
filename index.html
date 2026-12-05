@@ -20,7 +20,7 @@
     function qcCssRetry(l) { if (l.dataset.retried) return; l.dataset.retried = '1'; l.href = l.href.split('&r=')[0] + '&r=' + Date.now(); }
     </script>
     <link rel="stylesheet" href="style_common.css?v=125" onerror="qcCssRetry(this)">
-    <link rel="stylesheet" href="style_host.css?v=190" onerror="qcCssRetry(this)">
+    <link rel="stylesheet" href="style_host.css?v=191" onerror="qcCssRetry(this)">
     <link rel="stylesheet" href="style_player.css?v=129" onerror="qcCssRetry(this)">
     <link rel="stylesheet" href="style_viewer.css?v=118" onerror="qcCssRetry(this)">
     <link rel="stylesheet" href="choice_skin.css?v=5">
@@ -129,8 +129,12 @@
             <button class="header-back-btn" onclick="App.Dashboard.enter()">メニューに戻る</button>
         </div>
         <div class="dashboard-list-area" style="padding:15px;">
-            <p class="pub-lead">ほかの人が公開したセットです。選ぶと、司会者として遊ぶか、司会者なしで自動で進めるかを選べます。自分のセットは「保存したセット」で「公開する」を押すとここに出ます。</p>
-            <input type="search" id="public-set-search" class="modern-input pub-search" placeholder="セット名で探す" oninput="App.PublicSets.render()">
+            <p class="pub-lead">ほかの人が公開した選択式・並べ替えのセット。司会者なしでも、すぐに遊べます。</p>
+            <input type="search" id="public-set-search" class="modern-input pub-search" placeholder="セット名・作った人で探す" oninput="App.PublicSets.render()">
+            <div id="public-set-sort" class="pub-sort" role="radiogroup" aria-label="並べ方">
+                <button type="button" role="radio" data-sort="new" class="on" aria-checked="true" onclick="App.PublicSets.setSort('new')">新しい順</button>
+                <button type="button" role="radio" data-sort="plays" aria-checked="false" onclick="App.PublicSets.setSort('plays')">よく遊ばれている順</button>
+            </div>
             <div id="public-set-list" class="scroll-list"></div>
         </div>
     </div>
@@ -834,7 +838,7 @@
     <script src="icons.js?v=3"></script>
     <script src="qc_sfx.js?v=1"></script>
     <script src="dialog.js?v=3"></script>
-    <script src="host_core.js?v=283"></script>
+    <script src="host_core.js?v=284"></script>
     <script src="rule_engine.js?v=28"></script>
     <script src="host_sound_library.js?v=12"></script>
     <script src="theme_presets.js?v=16"></script>
@@ -861,7 +865,7 @@
     <script src="territory.js?v=9"></script>
     <script src="item_image.js?v=2"></script>
     <script src="panel_board.js?v=25"></script>
-    <script src="public_sets.js?v=2"></script>
+    <script src="public_sets.js?v=3"></script>
     <script src="auto_host.js?v=2"></script>
     <script src="creator_desktop.js?v=11"></script>
 

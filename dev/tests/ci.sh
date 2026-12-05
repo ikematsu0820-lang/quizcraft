@@ -25,7 +25,7 @@ run auto_close "+3.8s -> closed"
 run final_reveal "3 1 はなこ 8点"
 run switch_set "same room: true"
 run ranked_written "scores: A=5 B=10"
-run public_sets "after unpublish: U1_b"
+run public_sets "plays after republish: 3"
 run auto_host "たろう=1"
 run player_buzz_states "2番目に押しました"
 run player_correct
