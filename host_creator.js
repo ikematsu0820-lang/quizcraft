@@ -2774,7 +2774,7 @@ ${isTerritory ? '鮪\nまぐろ\n\n鯨\nくじら' : isDobon ? '日本にある�
         const ta = document.getElementById('creator-bulk-input');
         if (!target || !ta) return;
         const { items, skipped } = this.parseBulkText(ta.value, target);
-        if (skipped) { window.App.Ui.showToast(`${skipped}件が読めません。書き方を直してください`); return; }
+        if (skipped) { window.App.Ui.showToast(`${skipped}件が読めません。書き方を確かめる`); return; }
         const mine = this._bulkMine(target);
         const qs = window.App.Data.createdQuestions;
         const removed = mine.slice(items.length);
@@ -2958,7 +2958,7 @@ ${isTerritory ? '鮪\nまぐろ\n\n鯨\nくじら' : isDobon ? '日本にある�
         if (!list) return;
         const questions = window.App.Data.createdQuestions;
         if (questions.length === 0) {
-            list.innerHTML = '<p style="color:#666; font-size:0.8rem; text-align:center; padding:20px 0;">まだ問題がありません。問題文を入力して、「' + this.btnNames().add + '」するとここに表示されます。</p>';
+            list.innerHTML = '<p style="color:#666; font-size:0.8rem; text-align:center; padding:20px 0;">0問</p>';
             return;
         }
 
@@ -2987,7 +2987,7 @@ ${isTerritory ? '鮪\nまぐろ\n\n鯨\nくじら' : isDobon ? '日本にある�
         const badCount = window.App.QuizCheck ? window.App.QuizCheck.incompleteIn(questions).length : 0;
         list.innerHTML = `
             <div style="color:#8b8b95; font-size:0.75rem; font-weight:bold; margin-bottom:6px;">作成済みの問題（クリックで編集） (${questions.length})</div>
-            ${badCount ? `<div style="color:#f87171; font-size:0.72rem; margin-bottom:6px;">未完成の問題が${badCount}問あります。保存はできますが、完成させるまでこのセットは出題できません</div>` : ''}
+            ${badCount ? `<div style="color:#f87171; font-size:0.72rem; margin-bottom:6px;">未完成の問題が${badCount}問あります。完成するまで出題できない</div>` : ''}
             ${rows}
         `;
 

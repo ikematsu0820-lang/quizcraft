@@ -10,7 +10,7 @@
  *   ・色はくすんだ真鍮の金（#C9A24A）。赤は早押しランプ専用なので、ここでは使わない
  *
  * データは今までと同じ: 隠れている今の入力欄に値を入れて App.Creator.add / update を呼ぶだけ。
- * 一問一答のセット・スマホ幅（1023px以下）の時だけ出る。ほかの形式は今の作成画面のまま。
+ * 一問一答のセット・スマホ（767px以下）の時だけ出る。ほかの形式は今の作成画面のまま。
  * =======================================================*/
 window.App = window.App || {};
 
@@ -156,7 +156,7 @@ App.CreatorScript = {
         if (!box) return;
         const qs = this.qs();
         if (!qs.length) {
-            box.innerHTML = `<p class="cs-empty">書いた問題は、ここに台本のように並びます</p>`;
+            box.innerHTML = '';
             return;
         }
         box.innerHTML = qs.map((q, i) => {
@@ -481,52 +481,4 @@ App.CreatorScript = {
     window.addEventListener('resize', () => S.apply());
 })();
 
-// ---------------------------------------------------------
-// 形式選び（新しいセットを作る時だけ通る）: 一問一答を大きく、最初から選んだ状態に。
-//   下の「一問一答で書き始める」で、遊び方は最初のおすすめのまま、すぐ書き始められる
-//   ほかの形式は今までどおり、カードを押すと遊び方を選ぶ
-// ---------------------------------------------------------
-// 形式選び: どのカードも同じ動き（押すとすぐ作り始める）・同じ形（名前と1行の説明）。一問一答だけ大きく先頭に
-(function formatList() {
-    const view = document.getElementById('select-type-view');
-    if (!view) return;
-    view.classList.add('ts-list');
-    const h = [...view.querySelectorAll('h3')].find(x => /形式を選んでください/.test(x.textContent));
-    if (h) h.remove(); // 「問題の形式」の見出しと続けて出ていた
-    // 保存したセットを開くのはメニューから（ここは新しく作る時だけ）
-    const past = document.getElementById('select-type-edit-past-btn');
-    if (past && past.parentElement) past.parentElement.remove();
-    view.querySelectorAll('.type-group-head span').forEach(x => x.remove());
-    const DESC = {
-        free: '問題と正解を、1問ずつ書く',
-        assoc_group: 'ヒントを1つずつ開いて当てる',
-        choice: '選択肢から選んで答える',
-        sort: '正しい順に並べ替える',
-        multi_group: '答えがたくさんある問題を、順に答える',
-        panel_quiz: 'ジャンル×点数の盤面から選んで答える',
-        dobon: '順に1つずつ選び、罠を引いたら脱落',
-        territory: '正解でマスを取り、挟んでひっくり返す',
-        num_group: '順に引いて、目標の数に近づける',
-    };
-    const I = (n) => window.App.Icons ? window.App.Icons.svg(n) : '';
-    view.querySelectorAll('.type-select-card').forEach(card => {
-        const name = (card.textContent || '').trim();
-        const d = DESC[card.dataset.type] || '';
-        card.removeAttribute('style');
-        card.innerHTML = `<span class="ts-text"><span class="ts-name">${name}</span>${d ? `<span class="ts-sub">${d}</span>` : ''}</span><span class="ts-go">${I('chevron')}</span>`;
-    });
-})();
-
-// メニューに「保存したセット」（形式選びの画面から移した）
-(function savedInMenu() {
-    const after = document.getElementById('menu-btn-host');
-    if (!after || document.getElementById('menu-btn-saved')) return;
-    const b = document.createElement('button');
-    b.id = 'menu-btn-saved';
-    b.type = 'button';
-    b.className = 'qc-row-btn qc-row-center';
-    const I = window.App.Icons ? window.App.Icons.svg('folder') : '';
-    b.innerHTML = `${I ? `<span style="display:flex;">${I}</span>` : ''}<span>保存したセット<span class="qc-count"></span></span>`;
-    b.onclick = () => window.App.Dashboard.openSavedItems();
-    after.insertAdjacentElement('afterend', b);
-})();
+// 形式選び・メニューの「保存したセット」は index.html に直接書いている（読み込み後に書き換えない）

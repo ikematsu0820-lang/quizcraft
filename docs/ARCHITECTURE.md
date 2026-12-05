@@ -43,6 +43,8 @@
 | 司会者なしで自動で進める（始めた人の端末が見えない所で司会者の画面を動かし、本人は解答者として参加） | `App.AutoHost` | auto_host.js |
 | 端末の中だけのデータベース（お試し用） | `LocalDb`（`createStore` / `client`） | local_db.js |
 | アイコン | `App.Icons.svg(name)` | icons.js |
+| スマホかPCかの判定（767px以下がスマホ・1100px以上が広いPC） | `App.Device.isPhone()`, `isWide()` | device.js |
+| 作る側・出す側の見た目（最後に読むCSS。旧 style_refine / style_script / style_shell をまとめた） | — | style_app.css |
 | タイマーの見た目 | `App.TimerView` | timer_view.js |
 | 第○問の演出 | `App.BridgeView` | bridge_view.js |
 

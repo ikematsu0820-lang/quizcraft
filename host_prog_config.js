@@ -192,7 +192,7 @@ window.App.ProgConfig = {
         const select = document.getElementById('prog-set-select');
         const key = select.value;
         if (!key) {
-            window.App.Dialog.alert("セットを選択してください");
+            window.App.Dialog.alert("セットを選ぶ");
             return;
         }
 
@@ -286,7 +286,7 @@ window.App.ProgConfig = {
             preview.innerHTML = `
                 <div style="text-align:center; padding:80px 20px; color:#666; cursor:pointer;" onclick="window.App.ProgConfig.openAddMenu()">
                     
-                    <p>リストが空です。<br>タップして追加してください。</p>
+                    <p>0件</p>
                 </div>`;
             return;
         }
@@ -617,7 +617,7 @@ window.App.ProgConfig = {
             title = await window.App.Dialog.prompt('番組の名前', '新しい番組', { ok: '保存する' });
             if (title === null) return Promise.reject(); // Cancel
             title = title.trim();
-            if (!title) { window.App.Dialog.alert("番組名を入力してください"); return Promise.reject(); }
+            if (!title) { window.App.Dialog.alert("番組名"); return Promise.reject(); }
         }
 
         const data = {

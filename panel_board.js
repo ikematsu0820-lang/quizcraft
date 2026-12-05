@@ -697,7 +697,7 @@ App.PanelBoard = {
             const pid = this.pbAnswerer();
             if (!pid) { App.Ui.showToast('解答者がいません'); return; }
             const idx = pb.sel;
-            if (idx === null && !timeout) { App.Ui.showToast('解答者が言ったパネルを押してから判定してください'); return; }
+            if (idx === null && !timeout) { App.Ui.showToast('解答者が言ったパネルを押してから判定'); return; }
             const roomId = App.State.currentRoomId;
             const conf = App.Data.currentConfig || {};
             const q = App.Data.studioQuestions[App.State.currentQIndex] || {};
@@ -820,7 +820,7 @@ App.PanelBoard = {
             const players = App.Data.players || {};
             const ansName = pid ? ((players[pid] && players[pid].name) || '---') : null;
             const who = pb.finished ? 'ボード終了' : ansName ? `解答者：<b style="color:#fbbf24;">${esc(ansName)}</b>`
-                : mode === 'buzz' ? '早押し受付中（押した人が答えます）' : mode === 'nominate' ? '参加者リストから解答者を指名してください' : '解答者待ち';
+                : mode === 'buzz' ? '早押し受付中（押した人が答えます）' : mode === 'nominate' ? '参加者リストから解答者を指名' : '解答者待ち';
             // モニターと同じ並びにする（配置が未設定なら自動）
             let cols = App.PanelBoard.gridCols(pb.design) || Math.min(5, App.PanelBoard.cols(pb.panels.length));
             const btn = (p, i) => {

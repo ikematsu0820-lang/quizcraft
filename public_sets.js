@@ -95,7 +95,7 @@ App.PublicSets = {
                 <div id="pub-form" class="im-ov">
                     <div class="im-box pf-box" role="dialog" aria-label="公開する">
                         <div class="im-head"><div class="im-title-wrap"><div class="im-title">公開する</div><div class="im-kind">${this.esc(title || '名前なし')}</div></div></div>
-                        <p class="pf-lead">ほかの人が「みんなのセット」から選んで遊べるようになります。直せるのはあなただけです。知らない人が遊んでも分かる問題か、確かめてから公開してください。</p>
+                        <p class="pf-lead">公開すると、ほかの人も遊べます。直せるのはあなただけ。</p>
                         <label class="pf-field"><span>作った人の名前</span><input type="text" class="modern-input pf-author" maxlength="20" placeholder="空なら「名前なし」"></label>
                         <label class="pf-field"><span>紹介文（1〜2行）</span><textarea class="modern-input pf-intro" maxlength="100" rows="2" placeholder="例: 日本の地理を4択で。小学生から遊べます"></textarea></label>
                         <label class="pf-check"><input type="checkbox" class="pf-copy"><span><b>複製を許す</b><small>ほかの人が自分のセットに写して、書き換えられます</small></span></label>

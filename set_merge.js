@@ -81,7 +81,7 @@ App.SetMerge = {
                 .sort((a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0));
             const body = ov.querySelector('.sm-body');
             if (!list.length) {
-                body.innerHTML = `<p class="sm-empty">取り込める${name}のセットがありません。<br>同じ形式で保存したセットが、ここに並びます。</p>`;
+                body.innerHTML = `<p class="sm-empty">${name}の保存したセットなし</p>`;
                 return;
             }
             body.innerHTML = `

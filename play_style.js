@@ -126,7 +126,7 @@ App.PlayStyle = {
             ov.innerHTML = `
                 <div class="ps-panel" role="dialog" aria-label="遊び方を選ぶ">
                     <div class="ps-head">
-                        <button type="button" class="ps-back">形式選択へ戻る</button>
+                        <button type="button" class="ps-back">形式選択</button>
                         <div class="ps-title"><span class="ps-format">${f.name}</span>ルール設定</div>
                     </div>
                     ${whoOk.length > 1 ? `<div class="ps-step">${step('解答権')}
@@ -141,7 +141,6 @@ App.PlayStyle = {
                     <div class="ps-foot">
                         <div class="ps-sum"><span>選択中</span><b>${built.label}</b></div>
                         <button type="button" class="ps-go">このルールで作成</button>
-                        <p class="ps-note">セットの設定でいつでも変更できます</p>
                     </div>
                 </div>`;
             ov.querySelector('.ps-back').onclick = () => this.close();

@@ -11,7 +11,7 @@ const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
   const b = await chromium.launch(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {});
   for (const sz of SIZES) {
     const [w, h] = sz.split('x').map(Number);
-    const dev = w < 600 ? 'sp' : 'pc';
+    const dev = w < 600 ? 'sp' : (w < 1100 ? 'pcn' : 'pc');
     const open = async () => {
       const ctx = await b.newContext({ viewport: { width: w, height: h } });
       await ctx.addInitScript({ path: FAKEFB });

@@ -1,0 +1,643 @@
+/* =========================================================
+ * style_app.css — 作る側・出す側の見た目（いちばん最後に読む）
+ *   これまで style_refine.css・style_script.css・style_shell.css の3つに分けて
+ *   上から重ねていたものを、1つにまとめた（順番はそのまま）。
+ *   新しく直す時は、ここに足して重ねるのではなく、該当する行を直す（DESIGN.md「7. 判断の基準」）。
+ *   スマホ = 767px以下 / PC = 768px以上 / 広いPC = 1100px以上（DESIGN.md「8. スマホとPC」・device.js）
+ * ======================================================= */
+
+/* ######## 1. 整理（旧 style_refine.css） ######## */
+/* =========================================================
+ * style_refine.css — 作る側・司会者側の見た目の整理（2026-12 持ち主と決めた）
+ *
+ * ほかのCSSの後に読み込み、上書きだけをする（外せば元の見た目に戻る）。
+ * 解答者のスマホ（#respondent-view / #player-game-view）とモニター（#viewer-main-view）には当てない
+ * — 解答者の背景のグラデーションと PUSH の立体の塗りは前に決めた見た目のまま。
+ *
+ * 【PC・スマホ共通（装飾）】
+ *   ・枠線とカードの入れ子を減らし、地の明るさの差と余白で区切る
+ *   ・選んだタブの上の線、左の縦線、破線、ボタン・見出しのグラデーションはやめる
+ *   ・戻る・閉じる・まとめて入力などの脇の操作は、枠の無い控えめなボタン（文字＋薄い地）に
+ *   ・強い塗りのボタンは、その場の主役1つだけ
+ * 【画面幅で切り替え（配置）】
+ *   ・スマホ（767px以下）だけ: 選ぶ物は縦に並べて、1〜2文字で折り返さないように
+ *   ・PC（768px以上）: 今の横並び・3列・中央のダイアログをそのまま使う（スマホの縦長を広げない）
+ * ======================================================= */
+:root {
+    --rf-bg: #0b0b0d;
+    --rf-s1: #151519;      /* 面（パネル） */
+    --rf-s2: #1d1d22;      /* 面の上の面・控えめなボタン */
+    --rf-s3: #26262d;      /* 押した時・選んだ物 */
+    --rf-text: #ececef;
+    --rf-sub: #9a9aa3;
+    --rf-accent: #c9a24a;
+    --rf-accent-ink: #1a1203;
+    --rf-accent-soft: rgba(201, 162, 74, 0.14);
+}
+
+/* ---------- 見出しの文字のグラデーション → 単色 ---------- */
+.view-header h2, .view-header h3, .landing-title, #creator-set-title {
+    background: none !important;
+    -webkit-background-clip: border-box !important; background-clip: border-box !important;
+    -webkit-text-fill-color: currentColor !important;
+    color: var(--rf-text) !important;
+}
+
+/* ---------- 主役のボタン: 平らな塗り（グラデーションと光る影をやめる） ---------- */
+#creator-inline-add-btn, #cm-next-btn, .im-start, .ps-go,
+#console-btn-phase-main, #host-control-view .btn-large-action,
+.ah-go, #auto-host-view .btn-primary {
+    background: var(--rf-accent) !important; background-image: none !important;
+    color: var(--rf-accent-ink) !important;
+    border: none !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+}
+#creator-inline-add-btn:hover, #cm-next-btn:hover, .im-start:hover, .ps-go:hover, #console-btn-phase-main:hover { filter: brightness(1.06); }
+#creator-inline-add-btn:active, #cm-next-btn:active, .im-start:active, .ps-go:active, #console-btn-phase-main:active { filter: brightness(0.94); transform: none; }
+
+/* 〇✕の判定ボタン — 色はそのまま（緑・赤）、グラデーションと立体の影だけやめる */
+.hc-judge-ok { background: #16a34a !important; }
+.hc-judge-ng { background: #dc2626 !important; }
+.hc-judge-btns button { box-shadow: none !important; }
+.hc-judge-btns button:active { transform: none; filter: brightness(0.92); }
+
+/* ---------- 下の帯・背景のグラデーション → 単色 ---------- */
+#host-control-view, #host-control-view.host-studio-layout { background: var(--rf-bg) !important; background-image: none !important; }
+#host-control-view .studio-bottom-bar {
+    background: var(--rf-s1) !important; background-image: none !important;
+    border-top: none !important; box-shadow: none !important;
+}
+#creator-bezel-topbar { background-image: none !important; }
+
+/* ---------- 形式選び・遊び方の選択 ---------- */
+#ps-overlay .ps-opt { border: none !important; background: var(--rf-s2) !important; background-image: none !important; box-shadow: none !important; }
+#ps-overlay .ps-opt.on { background: var(--rf-accent-soft) !important; color: var(--rf-text) !important; }
+
+/* ---------- 脇の操作: 枠を外して、文字＋薄い地に ---------- */
+.header-back-btn, .ps-back, .cm-ghost-btn, .sm-pc-btn, .cp-preview-btn,
+#creator-inline-save-btn, #cm-preview-btn, #cm-done-btn,
+.hc-back, .hc-btn, #console-participants-toggle, .hl-back, .hl-share, .ah-back {
+    border: none !important;
+    background: var(--rf-s2) !important; background-image: none !important;
+    box-shadow: none !important;
+    color: var(--rf-text);
+}
+.header-back-btn:hover, .ps-back:hover, .cm-ghost-btn:hover, .sm-pc-btn:hover, .cp-preview-btn:hover,
+#creator-inline-save-btn:hover, .hc-back:not(:disabled):hover, .hc-btn:hover { background: var(--rf-s3) !important; }
+/* 戻る・ログアウトは文字だけ（画面の上の端に置く物） */
+.header-back-btn { background: transparent !important; color: var(--rf-sub) !important; padding-left: 8px !important; padding-right: 8px !important; }
+.header-back-btn:hover { color: var(--rf-text) !important; background: var(--rf-s2) !important; }
+.header-back-btn.btn-logout { color: #f87171 !important; }
+/* 司会者の脇の操作（取り消す・スマホだけに切り替え・セットを切り替え・途中経過）— 色は文字だけに残す */
+.hc-row .hc-place, .hc-row .hc-switch, .hc-row .hc-mid { border: none !important; background: var(--rf-s2) !important; }
+.hc-row .hc-mid.on { background: var(--rf-accent-soft) !important; }
+/* 「先に正解を表示」など、主役の下の2番目のボタン */
+#host-control-view .studio-bottom-bar button:not(#console-btn-phase-main):not(.hc-back):not(.hc-btn) {
+    border: none !important; background: var(--rf-s2) !important; background-image: none !important; box-shadow: none !important;
+}
+/* スマホの下のバー: 主役は「追加して次へ」だけ。「保存して完了」は色を文字に */
+#cm-done-btn, #cm-edit-bar .cm-bar-btn.cm-done { color: var(--rf-accent) !important; border: none !important; background: var(--rf-s2) !important; }
+#cm-edit-bar .cm-bar-btn:not(.cm-primary) { border: none !important; background: var(--rf-s2) !important; }
+#creator-inline-save-btn { color: var(--rf-text) !important; }
+
+/* ---------- 破線 → 枠の無い控えめなボタン ---------- */
+.qimg-pick.qimg-add, #qimg-inline .qimg-add, .cimg-btn, #choice-add-btn, .ds-qbg-clear, .ds-qbg-pick {
+    border: none !important;
+    background: var(--rf-s2) !important;
+}
+.qimg-pick.qimg-add, #choice-add-btn { color: var(--rf-accent) !important; }
+.cimg-btn { background: rgba(255, 255, 255, 0.06) !important; }
+
+/* ---------- 枠の入れ子 → 面の明るさの差 ---------- */
+#cp-left, #cp-right { border: none !important; background: var(--rf-s1) !important; box-shadow: none !important; }
+#cp-right .cp-tabs { border: none !important; background: var(--rf-bg) !important; }
+#creator-playstyle-chip { border: none !important; background: var(--rf-accent-soft) !important; }
+#creator-view.cm-on label:has(> input[type=checkbox]), #creator-view.cm-on label:has(.cm-switch) { border: none !important; background: var(--rf-s1) !important; }
+.hc-monitor-frame { border: none !important; }
+#console-participants-grid > div { border: none !important; background: var(--rf-s1) !important; }
+#console-participants-grid > div.is-ans { background: rgba(239, 68, 68, 0.14) !important; }
+#console-participants-grid > div.is-nom { background: rgba(239, 68, 68, 0.25) !important; }
+.hc-score button { border: none !important; background: var(--rf-s2) !important; }
+#console-answer-board, #console-judge-panel { border: none !important; background: var(--rf-s1) !important; }
+#host-final-board { border: none !important; background: var(--rf-s1) !important; }
+#host-lobby .hl-join > * { border: none !important; }
+#host-lobby .hl-seg button { border: none !important; background: var(--rf-s1) !important; box-shadow: none !important; }
+#host-lobby .hl-seg button.on { background: var(--rf-accent-soft) !important; }
+#creator-inline-design .ds-obj { border: none !important; background: var(--rf-s2) !important; }
+#creator-inline-design .ds-obj.on { background: var(--rf-accent-soft) !important; color: var(--rf-accent) !important; }
+.view-dock-seg { border: none !important; }
+
+/* ---------- ルールの設定: 上の線・左の線をやめる（選んだ物は地の明るさと文字の色で） ---------- */
+#creator-rules-summary { padding-left: 12px !important; box-shadow: none !important; background: var(--rf-s2) !important; }
+#creator-rules-summary::before,
+#creator-rules-subtabs .creator-rules-subtab-btn.on::before,
+#creator-inline-rules .rp-tile.on::before,
+#creator-inline-rules .seg-ctl button.on::before { content: none !important; display: none !important; }
+#creator-rules-subtabs, #creator-inline-rules .seg-ctl { box-shadow: none !important; }
+#creator-inline-rules .rp-tile { box-shadow: none !important; }
+#creator-inline-rules .rp-tile.on { background: var(--rf-accent-soft) !important; }
+#creator-inline-rules .rp-tile.on > :first-child, #creator-inline-rules .rp-tile.on b { color: var(--rf-accent) !important; }
+#creator-rules-subtabs .creator-rules-subtab-btn.on, #creator-inline-rules .seg-ctl button.on { box-shadow: none !important; }
+
+/* ---------- 保存したセットの操作シート ---------- */
+.im-list .im-row { border: none !important; }
+
+/* =========================================================
+ * スマホ（767px以下）だけ: 縦に並べる・不自然な折り返しをなくす
+ * ======================================================= */
+@media (max-width: 767px) {
+    /* ルールの選択（一斉／順番／指名 など）は1行に1つ。名前と説明を横に */
+    #creator-inline-rules .rp-tiles { display: flex !important; flex-direction: column !important; grid-template-columns: none !important; }
+    #creator-inline-rules .rp-tile {
+        width: 100% !important; display: flex !important; flex-direction: row !important; align-items: baseline !important;
+        justify-content: flex-start !important; gap: 10px; text-align: left !important; padding: 12px 14px !important;
+    }
+    #creator-inline-rules .rp-tile .rp-tile-sub { margin: 0 !important; font-size: 0.78rem !important; white-space: normal; }
+    /* 待合室の「遊ぶ場所」も縦に */
+    #host-lobby .hl-seg { flex-direction: column !important; display: flex !important; }
+    #host-lobby .hl-seg button { width: 100% !important; text-align: left; }
+    /* 「第1問 ／全2問」を1〜2文字で折り返さない */
+    #studio-q-number-large, #studio-q-number-large * { white-space: nowrap; }
+}
+
+/* ---------- 遊び方の選択（形式のあと）: 上の線・左の線をやめる。選んだ印はチェックと地の色 ---------- */
+.ps-opt.on::before, .ps-sum::before { content: none !important; display: none !important; }
+.ps-sum { padding-left: 12px !important; box-shadow: none !important; background: var(--rf-s1) !important; }
+
+/* メニュー・保存したセット・形式選び の上の「メニューに戻る」「ログアウト」も枠を外す（style_host.css の強い指定を上書き） */
+:is(#host-main-menu-view, #select-type-view, #saved-items-view, #public-sets-view, #sound-library-view) .header-back-btn {
+    border: none !important; background: var(--rf-s2) !important;
+}
+
+/* ######## 2. スマホの台本の形（旧 style_script.css） ######## */
+/* =========================================================
+ * style_script.css — スマホの「台本のように書き溜める」問題作成（creator_script.js）の見た目（試作）
+ *   色: くすんだ真鍮の金（アプリの色）。赤は早押しランプ専用なので使わない
+ *   地: 真っ黒ではなく、少し暖かみのある黒
+ *   文字: Noto Sans JP（アプリの作る・出す側と同じ書体）。主役は問題文、ラベルは細く小さく
+ *   箱を重ねない: カードは地の明るさの差と区切り線だけ
+ * ======================================================= */
+:root {
+    --cs-bg: #12100d;
+    --cs-s1: #1b1814;
+    --cs-s2: #25211b;
+    --cs-line: #2e2921;
+    --cs-text: #efe9dd;
+    --cs-sub: #9b9283;
+    --cs-gold: #c9a24a;
+    --cs-gold-ink: #1a1408;
+    --cs-gold-soft: rgba(201, 162, 74, 0.14);
+    --cs-disp: 'Dela Gothic One', 'M PLUS 1p', 'Hiragino Kaku Gothic ProN', sans-serif;
+    --cs-body: 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic', sans-serif;
+}
+
+#cs-screen { display: none; }
+body.cs-on #cs-screen { display: block; }
+/* 今までのスマホの作成画面（一覧・入力・下のバー）は隠す。入力欄は裏で使うので消さない */
+body.cs-on #creator-view > :not(#cs-screen) { display: none !important; }
+body.cs-on #cm-edit-bar, body.cs-on #cm-list-bar { display: none !important; }
+body.cs-on #creator-view { background: var(--cs-bg) !important; padding: 0 !important; min-height: 100dvh; }
+
+#cs-screen { color: var(--cs-text); font-family: var(--cs-body); font-weight: 400; background: var(--cs-bg); min-height: 100dvh; }
+
+/* ---------- 上: 戻る・セット名・見る・保存 ---------- */
+.cs-head {
+    position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 4px;
+    padding: 8px 8px 4px; background: var(--cs-bg);
+}
+.cs-back { width: 44px; height: 44px; flex: none; display: grid; place-items: center; background: none; border: none; color: var(--cs-sub); transform: rotate(180deg); }
+.cs-back svg { width: 22px; height: 22px; }
+.cs-title {
+    flex: 1; min-width: 0; text-align: left; background: none; border: none; color: var(--cs-text);
+    font-family: var(--cs-disp); font-size: 1.15rem; font-weight: 400; padding: 0 4px; height: 44px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.cs-hbtn { height: 44px; padding: 0 12px; background: none; border: none; color: var(--cs-sub); font: 500 0.92rem var(--cs-body); }
+.cs-hbtn.cs-save { color: var(--cs-gold); font-weight: 700; }
+.cs-sub {
+    position: sticky; top: 56px; z-index: 5; display: flex; align-items: center; gap: 2px;
+    padding: 0 12px 10px 56px; background: var(--cs-bg); border-bottom: 1px solid var(--cs-line);
+}
+.cs-kind { flex: 1; min-width: 0; color: var(--cs-sub); font-size: 0.82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cs-link { min-height: 36px; padding: 0 10px; background: none; border: none; color: var(--cs-text); font: 500 0.82rem var(--cs-body); text-decoration: underline; text-decoration-color: var(--cs-line); text-underline-offset: 4px; }
+
+/* ---------- 書いた問題のカード ---------- */
+.cs-cards { padding: 4px 0 0; }
+.cs-empty { margin: 48px 24px; color: var(--cs-sub); font-size: 0.9rem; text-align: center; line-height: 1.8; }
+.cs-card { position: relative; overflow: hidden; border-bottom: 1px solid var(--cs-line); }
+.cs-card-in {
+    position: relative; z-index: 1; display: grid; grid-template-columns: 3.6em minmax(0, 1fr); gap: 10px;
+    padding: 14px 16px; background: var(--cs-bg); transition: transform 0.18s ease, background 0.2s;
+}
+.cs-card.open .cs-card-in { transform: translateX(-88px); }
+.cs-card.on .cs-card-in { background: var(--cs-gold-soft); }
+.cs-cno { font-family: var(--cs-disp); font-weight: 400; font-size: 1.15rem; color: var(--cs-gold); line-height: 1.5; letter-spacing: 0.02em; }
+.cs-cbody { min-width: 0; }
+.cs-ctitle { display: block; font-size: 0.72rem; color: var(--cs-sub); margin-bottom: 1px; }
+.cs-cq { margin: 0; font-size: 1rem; line-height: 1.6; font-weight: 500; word-break: break-word; }
+.cs-ctags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; align-items: center; }
+.cs-tag { display: inline-block; padding: 1px 10px; border-radius: 3px; background: var(--cs-gold); color: var(--cs-gold-ink); font-size: 0.84rem; font-weight: 700; }
+.cs-tag.alt { background: transparent; color: var(--cs-gold); box-shadow: inset 0 0 0 1px rgba(201, 162, 74, 0.55); font-weight: 500; }
+.cs-tag.none { background: transparent; color: var(--cs-sub); box-shadow: inset 0 0 0 1px var(--cs-line); font-weight: 400; }
+.cs-has { font-size: 0.72rem; color: var(--cs-sub); }
+.cs-del {
+    position: absolute; right: 0; top: 0; bottom: 0; width: 88px; border: none;
+    background: #3a2f25; color: var(--cs-text); font: 700 0.9rem var(--cs-body);
+}
+.cs-ghost .cs-card-in { opacity: 0.35; }
+.cs-chosen .cs-card-in { background: var(--cs-s2); }
+.cs-in .cs-card-in { animation: cs-fly 0.5s cubic-bezier(.2, .8, .2, 1); }
+.cs-flash .cs-card-in { animation: cs-flash 0.7s ease; }
+@keyframes cs-fly { from { transform: translateY(60px); opacity: 0; background: var(--cs-gold-soft); } to { transform: none; opacity: 1; } }
+@keyframes cs-flash { from { background: var(--cs-gold-soft); } to { background: var(--cs-bg); } }
+@media (prefers-reduced-motion: reduce) { .cs-in .cs-card-in, .cs-flash .cs-card-in { animation: none; } }
+
+.cs-undo {
+    position: fixed; left: 12px; right: 12px; z-index: 30; bottom: calc(var(--cs-comp-h, 210px) + 12px);
+    display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 14px; border-radius: 6px;
+    background: var(--cs-s2); color: var(--cs-text); font-size: 0.85rem;
+}
+.cs-undo span { flex: 1; min-width: 0; }
+.cs-undo button { min-height: 40px; padding: 0 12px; background: none; border: none; color: var(--cs-gold); font: 700 0.88rem var(--cs-body); }
+
+/* ---------- 下に固定した書く欄 ---------- */
+.cs-composer {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+    background: var(--cs-s1); border-top: 1px solid var(--cs-line);
+}
+body.cs-kb .cs-composer { padding-bottom: 8px; }
+.cs-crow { display: flex; align-items: baseline; gap: 6px; }
+.cs-no { font-family: var(--cs-disp); font-size: 1.05rem; color: var(--cs-gold); }
+.cs-mode { color: var(--cs-sub); font-size: 0.8rem; flex: 1; }
+.cs-cancel { margin-left: auto; min-height: 32px; background: none; border: none; color: var(--cs-sub); font: 500 0.82rem var(--cs-body); }
+.cs-titlechip { display: flex; gap: 10px; font-size: 0.75rem; color: var(--cs-sub); margin-top: 2px; }
+.cs-q {
+    display: block; width: 100%; box-sizing: border-box; margin: 4px 0 6px; padding: 4px 0;
+    background: transparent; border: none; resize: none; outline: none;
+    color: var(--cs-text); font: 500 1.1rem/1.55 var(--cs-body);
+}
+.cs-q::placeholder, .cs-a::placeholder, .cs-alt input::placeholder { color: #5f584c; }
+.cs-arow { display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--cs-line); padding-top: 6px; }
+.cs-albl { flex: none; font-size: 0.75rem; color: var(--cs-gold); font-weight: 700; letter-spacing: 0.08em; }
+.cs-a {
+    flex: 1; min-width: 0; height: 40px; padding: 0; background: transparent; border: none; outline: none;
+    color: var(--cs-text); font: 700 1.05rem var(--cs-body);
+}
+.cs-alts { display: flex; flex-wrap: wrap; gap: 6px; }
+.cs-alts:not(:empty) { margin-top: 4px; }
+.cs-alt { display: inline-flex; align-items: center; background: var(--cs-s2); border-radius: 3px; padding-left: 8px; }
+.cs-alt input { width: 7.5em; height: 34px; background: transparent; border: none; outline: none; color: var(--cs-text); font: 500 0.9rem var(--cs-body); }
+.cs-alt button { width: 34px; height: 34px; background: none; border: none; color: var(--cs-sub); font-size: 1rem; }
+.cs-brow { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+.cs-plus {
+    width: 44px; height: 44px; flex: none; border-radius: 50%; border: none;
+    background: var(--cs-s2); color: var(--cs-text); font-size: 1.35rem; line-height: 1;
+}
+.cs-addalt { height: 44px; padding: 0 12px; background: none; border: none; color: var(--cs-sub); font: 500 0.86rem var(--cs-body); }
+.cs-next {
+    margin-left: auto; height: 46px; min-width: 112px; padding: 0 22px; border: none; border-radius: 4px;
+    background: var(--cs-gold); color: var(--cs-gold-ink); font: 700 1rem var(--cs-body); letter-spacing: 0.06em;
+}
+.cs-next:active { filter: brightness(0.92); }
+.cs-shake { animation: cs-shake 0.32s; }
+@keyframes cs-shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+/* ---------- ＋ のパネル ---------- */
+.cs-sheet { position: fixed; inset: 0; z-index: 40; }
+.cs-sheet.hidden { display: none; }
+.cs-sheet-bg { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.55); }
+.cs-sheet-panel {
+    position: absolute; left: 0; right: 0; bottom: 0; display: grid; gap: 14px;
+    padding: 18px 16px calc(16px + env(safe-area-inset-bottom, 0px)); background: var(--cs-s1);
+    border-radius: 10px 10px 0 0;
+}
+.cs-field { display: grid; gap: 4px; }
+.cs-field span { font-size: 0.75rem; color: var(--cs-sub); }
+.cs-field input, .cs-field textarea {
+    width: 100%; box-sizing: border-box; padding: 10px 0; background: transparent; border: none;
+    border-bottom: 1px solid var(--cs-line); outline: none; color: var(--cs-text); font: 500 1rem var(--cs-body); resize: none;
+}
+.cs-field input:focus, .cs-field textarea:focus { border-bottom-color: var(--cs-gold); }
+.cs-bulk { justify-self: start; min-height: 44px; padding: 0; background: none; border: none; color: var(--cs-text); font: 500 0.92rem var(--cs-body); text-decoration: underline; text-decoration-color: var(--cs-line); text-underline-offset: 4px; }
+.cs-sheet-ok { height: 46px; border: none; border-radius: 4px; background: var(--cs-s2); color: var(--cs-text); font: 700 0.95rem var(--cs-body); }
+
+/* アプリ全体の入力欄の見た目（枠・地・光る縁）を、この画面では外す — 書く欄は線1本だけ */
+#cs-screen .cs-q, #cs-screen .cs-a, #cs-screen .cs-alt input, #cs-screen .cs-field input, #cs-screen .cs-field textarea {
+    border: none !important; background: transparent !important; box-shadow: none !important; outline: none !important; border-radius: 0 !important;
+}
+#cs-screen .cs-field input, #cs-screen .cs-field textarea { border-bottom: 1px solid var(--cs-line) !important; }
+#cs-screen .cs-field input:focus, #cs-screen .cs-field textarea:focus { border-bottom-color: var(--cs-gold) !important; }
+#cs-screen .cs-q, #cs-screen .cs-a { padding-left: 0 !important; padding-right: 0 !important; }
+/* 直しているカードは、裏の「削除」が透けないよう不透明な地に */
+#cs-screen .cs-card.on .cs-card-in { background: #2a2418; }
+#cs-screen .cs-title:empty::before { content: 'セット名'; color: var(--cs-sub); }
+#cs-screen .cs-a, #cs-screen .cs-q { margin-top: 0 !important; margin-bottom: 0 !important; } #cs-screen .cs-q { margin: 4px 0 6px !important; }
+
+
+/* ######## 3. 外枠（旧 style_shell.css） ######## */
+/* =========================================================
+ * style_shell.css — 作る側・出す側の画面の「外枠」をそろえる（いちばん最後に読む）
+ *   1. 幅: どの画面も同じ1列（--qc-col）。下に固定した帯も、中身は同じ幅に収める
+ *   2. 色: アクセントは真鍮の金1色（--qc-accent）。赤は早押しランプと、消す・ログアウトなど危ない操作だけ
+ *   3. 戻る: どの画面も左上・同じ形（‹ と行き先の名前）
+ *   モニター・回答者の画面には効かせない
+ * ======================================================= */
+:root {
+    --qc-col: 640px;      /* スマホの1列。PCは下で広げる */
+    --qc-gutter: 16px;
+    --qc-accent: #c9a24a;
+    --qc-accent-ink: #1a1408;
+    /* 固定した帯の左右の余白: 画面が広い時は、中身が1列の幅に収まるだけ空ける */
+    --qc-bar-pad: max(var(--qc-gutter), calc((100vw - var(--qc-col)) / 2 + var(--qc-gutter)));
+}
+
+/* ---------- 1. 幅: スマホは1列、PCは広げる（スマホの1列をPCに持ち込まない） ---------- */
+@media (min-width: 768px) { :root { --qc-col: 920px; } }
+#host-main-menu-view,
+#select-type-view,
+#saved-items-view,
+#public-sets-view,
+#sound-library-view {
+    max-width: calc(var(--qc-col) + var(--qc-gutter) * 2) !important;
+    width: 100%;
+    padding-left: var(--qc-gutter) !important;
+    padding-right: var(--qc-gutter) !important;
+}
+/* 中の箱が独自の幅・余白を持っていたのをやめる（外枠の1列に任せる） */
+#host-main-menu-view .landing-content,
+#sound-library-view > div:not(.view-header),
+#select-type-view > div:not(.view-header) {
+    max-width: none !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+}
+#saved-items-view .dashboard-list-area,
+#public-sets-view .dashboard-list-area {
+    padding: 0 !important;
+    background: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+/* スマホの作成画面（今までの形・台本の形）も同じ1列 */
+#creator-view.cm-on,
+body.cs-on #creator-view {
+    max-width: calc(var(--qc-col) + var(--qc-gutter) * 2) !important;
+}
+body.cs-on #cs-screen .cs-head,
+body.cs-on #cs-screen .cs-sub,
+body.cs-on #cs-screen .cs-cards,
+body.cs-on #cs-screen .cs-undo {
+    max-width: var(--qc-col);
+    margin-left: auto;
+    margin-right: auto;
+}
+/* 下に固定した帯: 帯は画面いっぱい、中身は1列の幅 */
+.cm-bottom-bar,
+.cs-composer {
+    padding-left: var(--qc-bar-pad) !important;
+    padding-right: var(--qc-bar-pad) !important;
+}
+.cs-sheet-in {
+    max-width: var(--qc-col);
+    margin: 0 auto;
+}
+
+/* ---------- 3. 戻る（左上・同じ形） ---------- */
+#host-main-menu-view .view-header,
+#select-type-view .view-header,
+#saved-items-view .view-header,
+#public-sets-view .view-header,
+#sound-library-view .view-header {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    flex-direction: row !important;
+    justify-content: flex-start !important;
+    align-items: center !important;
+    gap: 4px !important;
+    min-height: 52px;
+    padding: 4px 0 !important;
+    margin: 0 0 16px !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+#select-type-view .view-header .header-back-btn,
+#saved-items-view .view-header .header-back-btn,
+#public-sets-view .view-header .header-back-btn,
+#sound-library-view .view-header .header-back-btn {
+    order: -1;
+}
+#host-main-menu-view .view-header .btn-logout { margin-left: auto; }
+#host-main-menu-view .view-header h3 { flex: 1; min-width: 0; }
+.view-header h2,
+.view-header h3 {
+    font-size: 1.05rem !important;
+    font-weight: 700 !important;
+    color: #efe9dd !important;
+    background: none !important;
+    -webkit-text-fill-color: currentColor !important;
+    letter-spacing: 0 !important;
+}
+
+:is(#host-main-menu-view, #select-type-view, #saved-items-view, #public-sets-view, #sound-library-view, #creator-view, #host-control-view) .header-back-btn:not(.btn-logout),
+:is(#cs-screen, #cm-edit-head) .qc-back,
+#ps-overlay .ps-back {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 2px !important;
+    flex: none;
+    min-height: 44px !important;
+    height: auto !important;
+    padding: 0 10px 0 4px !important;
+    margin: 0 !important;
+    background: none !important;
+    border: none !important;
+    border-radius: 6px !important;
+    box-shadow: none !important;
+    color: #9b9283 !important;
+    font: 500 0.9rem 'Noto Sans JP', 'Hiragino Sans', sans-serif !important;
+    white-space: nowrap;
+    cursor: pointer;
+}
+:is(#host-main-menu-view, #select-type-view, #saved-items-view, #public-sets-view, #sound-library-view, #creator-view, #host-control-view) .header-back-btn:not(.btn-logout)::before,
+:is(#cs-screen, #cm-edit-head) .qc-back::before,
+#ps-overlay .ps-back::before {
+    content: '';
+    width: 20px;
+    height: 20px;
+    flex: none;
+    background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 18l-6-6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 18l-6-6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+:is(#host-main-menu-view, #select-type-view, #saved-items-view, #public-sets-view, #sound-library-view, #creator-view, #host-control-view) .header-back-btn:not(.btn-logout):hover,
+:is(#cs-screen, #cm-edit-head) .qc-back:hover {
+    color: #efe9dd !important;
+    background: rgba(255, 255, 255, 0.05) !important;
+}
+/* 台本の形の戻るも同じ形に（‹ と行き先の名前） */
+#cs-screen .cs-back {
+    width: auto !important;
+    transform: none !important;
+}
+#cs-screen .cs-back svg { display: none; }
+
+/* ログアウトは控えめに（危ない操作なので赤い文字だけ、箱にしない） */
+#host-main-menu-view .btn-logout {
+    background: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    color: #9b9283 !important;
+    font-size: 0.85rem !important;
+    padding: 0 8px !important;
+    min-height: 44px;
+}
+#host-main-menu-view .btn-logout:hover { color: #f87171 !important; }
+
+/* 作成画面: 戻るを左上へ（セット名の前） */
+#creator-view > .view-header { justify-content: flex-start !important; gap: 8px !important; }
+#creator-view > .view-header > .header-back-btn { order: -1; }
+#cm-edit-head { justify-content: flex-start; gap: 8px; }
+#cm-edit-head .qc-back { order: -1; }
+
+/* 問題を出す: 戻るを左上へ（部屋コードの前） */
+#host-control-view .simple-studio-header { justify-content: flex-start !important; gap: 12px; }
+#host-control-view .simple-studio-header > .header-back-btn { order: -1; }
+
+/* 押した直後の反応: 部屋を用意している間 */
+#menu-btn-host.is-busy { pointer-events: none; opacity: 0.75; }
+#menu-btn-host.is-busy .ic { animation: qc-busy 1s ease-in-out infinite; }
+@keyframes qc-busy { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+/* 読み込み直した時: ログイン済みかが分かるまで、ログイン画面を出さない（host_core.js） */
+body.qc-auth-wait #host-login-view { visibility: hidden; }
+
+/* ---------- 文字: 作る・出す側は1つの書体（台本の形だけ別の書体になっていた） ---------- */
+:root { --cs-disp: var(--cs-body); }
+#cs-screen .cs-title, #cs-screen .cs-no { font-weight: 700 !important; }
+:is(#host-login-view, #host-main-menu-view, #select-type-view, #saved-items-view, #public-sets-view, #sound-library-view, #creator-view, #host-control-view, #ps-overlay, .qd-box) {
+    font-family: 'Noto Sans JP', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif;
+}
+
+/* =========================================================
+ * 言葉と補足を減らした分を、見た目で伝える
+ * ======================================================= */
+/* 入力前の薄い文字は、入力した文字と見分けがつくよう薄く */
+:is(#creator-view, #cs-screen, #host-control-view, #public-sets-view, #cm-sheet) :is(input, textarea)::placeholder { color: #5d574d !important; opacity: 1 !important; }
+
+
+#menu-btn-saved .qc-count { margin-left: 6px; color: var(--qc-accent); font-weight: 700; }
+#menu-btn-saved .qc-count:empty { display: none; }
+/* 1行のボタンはどれも同じ明るさ（サウンド編集だけ押せないように見えていた） */
+#host-main-menu-view .qc-row-btn { opacity: 1 !important; color: #efe9dd !important; }
+
+/* 作成画面: セット名をいちばん目立つ文字に */
+#creator-view h2#creator-set-title { font-size: 1.2rem !important; font-weight: 700 !important; color: #efe9dd !important; }
+
+/* 連想のヒント: 空の行には × を出さない（消すものがない） */
+.assoc-row:has(.assoc-text-input:placeholder-shown) .btn-remove-assoc { visibility: hidden; }
+
+/* 正解の「＋別解」 */
+.qc-addalt {
+    flex: none; align-self: flex-end; height: 26px; padding: 0 8px; margin: 0; border: none; border-radius: 6px;
+    background: none; color: var(--qc-accent); font: 700 0.8rem inherit; cursor: pointer; white-space: nowrap;
+}
+.qc-addalt:hover { background: rgba(201, 162, 74, 0.12); }
+
+/* セットの設定（見る）: 下が透けない地、各行に › */
+#cm-sheet .cm-sheet-backdrop { background: rgba(0, 0, 0, 0.72) !important; }
+#cm-sheet .cm-sheet-panel { background: #1b1814 !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+.cm-set-row { position: relative; padding-right: 30px !important; }
+.cm-set-row::after {
+    content: ''; position: absolute; right: 10px; top: 50%; width: 16px; height: 16px; margin-top: -8px; background: #9b9283;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* 下のボタン: 主（追加して次へ）は金の地、それ以外は同じ控えめな形 */
+#cm-edit-bar .cm-bar-btn:not(.cm-primary) {
+    background: #25211b !important; border: none !important; color: #efe9dd !important; box-shadow: none !important;
+}
+#cm-edit-bar .cm-bar-btn.cm-primary { background: var(--qc-accent) !important; color: var(--qc-accent-ink) !important; border: none !important; box-shadow: none !important; background-image: none !important; }
+
+/* 問題を出す（読み込む前）: セットを選ぶまで部屋コードと参加者は出さない */
+#host-control-view:has(#studio-loader-ui:not(.hidden)) .simple-studio-header .room-info { display: none !important; }
+#studio-loader-ui {
+    background: #1b1814 !important; border: none !important; box-shadow: none !important; border-radius: 12px !important;
+}
+#studio-loader-ui > div:first-child { color: #efe9dd !important; text-align: left !important; font-size: 1.05rem !important; }
+#studio-load-program-btn { background: var(--qc-accent) !important; background-image: none !important; color: var(--qc-accent-ink) !important; border: none !important; box-shadow: none !important; border-radius: 10px !important; }
+#studio-program-select {
+    -webkit-appearance: none; appearance: none; height: 48px; padding: 0 40px 0 14px !important; border-radius: 10px !important;
+    background: #25211b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239b9283' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 12px center / 18px no-repeat !important;
+    border: 1px solid #2e2921 !important; color: #efe9dd !important; font-size: 1rem !important;
+}
+.studio-mode-note { margin: -6px 2px 14px; color: #9b9283; font-size: 0.82rem; line-height: 1.5; }
+/* 2つのチェックは、押せる範囲の広い行に（チェックの箱は金） */
+#studio-loader-ui label { min-height: 40px; }
+#studio-loader-ui input[type="checkbox"] { width: 20px; height: 20px; transform: none !important; accent-color: var(--qc-accent); }
+#creator-view #creator-back-btn.header-back-btn { font-size: 0.9rem !important; padding: 0 10px 0 4px !important; background: none !important; border: none !important; }
+
+
+/* ######## 4. メニューと形式選び（2026-12-05 作り直し。HTMLに直接書いた形に当てる） ######## */
+:root {
+    --qc-s1: #1b1814;   /* 面 */
+    --qc-s2: #25211b;   /* 面の上の面・押した時 */
+    --qc-text: #efe9dd;
+    --qc-sub: #9b9283;
+}
+.qc-page .view-header h3 #dashboard-show-id { color: var(--qc-sub); font-weight: 500; font-size: 0.9rem; }
+
+/* メニュー: 大きい2つが主役。スマホは縦、PCは横に並べる */
+.qc-menu { display: flex; flex-direction: column; gap: 12px; padding: 0; max-width: none; }
+.qc-menu-main { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.qc-menu-big {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+    min-height: 132px; padding: 24px 16px; border: none; border-radius: 16px; cursor: pointer;
+    background: var(--qc-s1); color: var(--qc-text); font: 700 1.3rem 'Noto Sans JP', sans-serif;
+    transition: background 0.15s;
+}
+.qc-menu-big .ic { color: var(--qc-accent); }
+.qc-menu-big:hover { background: var(--qc-s2); }
+#menu-btn-create { background: var(--qc-accent); color: var(--qc-accent-ink); }
+#menu-btn-create .ic { color: var(--qc-accent-ink); }
+#menu-btn-create:hover { background: #d4ae58; }
+.qc-menu-sub { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 8px; }
+.qc-menu-sub .qc-row-btn { background: var(--qc-s1) !important; border: none !important; box-shadow: none !important; color: var(--qc-text) !important; gap: 10px; }
+.qc-menu-sub .qc-row-btn .ic { color: var(--qc-sub); }
+@media (min-width: 768px) {
+    .qc-menu-main { grid-template-columns: 1fr 1fr; gap: 16px; }
+    .qc-menu-big { min-height: 220px; font-size: 1.5rem; }
+    .qc-menu-sub { grid-template-columns: repeat(3, 1fr); gap: 12px; }
+}
+
+/* 形式選び: 名前と小さな絵のタイル。説明文は付けない */
+#select-type-view .view-header h2 { flex: 1; }
+.ts-wrap .type-group-head { margin: 4px 2px 10px; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; color: var(--qc-sub); text-align: left; }
+.ts-wrap .type-group-head ~ .type-group-head { margin-top: 28px; }
+.ts-grid { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ts-grid .type-select-card {
+    display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 14px;
+    min-height: 104px; padding: 16px; border: none; border-radius: 14px; cursor: pointer; text-align: left;
+    background: var(--qc-s1); color: var(--qc-text); transition: background 0.15s;
+}
+.ts-grid .type-select-card:hover { background: var(--qc-s2); }
+.ts-pic { width: 30px; height: 30px; color: var(--qc-sub); }
+.ts-pic .ts-fill { fill: var(--qc-accent); stroke: var(--qc-accent); }
+.ts-pic .ts-hl { stroke: var(--qc-accent); }
+.ts-name { font: 700 1.05rem 'Noto Sans JP', sans-serif; }
+/* 一問一答: いちばん使うので横いっぱい・大きく */
+.ts-grid .ts-main { grid-column: 1 / -1; min-height: 120px; background: rgba(201, 162, 74, 0.12); box-shadow: inset 0 0 0 1px rgba(201, 162, 74, 0.45); }
+.ts-grid .ts-main:hover { background: rgba(201, 162, 74, 0.2); }
+.ts-grid .ts-main .ts-pic { color: var(--qc-accent); }
+.ts-grid .ts-main .ts-name { font-size: 1.4rem; }
+@media (min-width: 768px) {
+    .ts-formats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .ts-formats .ts-main { grid-column: span 2; }
+    .ts-games { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .ts-grid .type-select-card { min-height: 140px; padding: 20px; }
+    .ts-grid .ts-main { min-height: 140px; }
+    .ts-pic { width: 36px; height: 36px; }
+}

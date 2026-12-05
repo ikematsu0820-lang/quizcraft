@@ -92,7 +92,7 @@ App.AutoHost = {
                 <div class="ah-k">あなたの名前</div>
                 <input type="text" id="ah-name" class="modern-input" placeholder="ニックネーム" maxlength="20" value="${this.esc(name)}">
                 <button type="button" class="ah-go landing-btn btn-player-modern">参加して始める</button>
-                <p class="ah-note">全員がそろったら押してください。1問ごとに${this.sec}秒、全員が答えたらすぐ次へ進みます。進行はこの画面で動くので、終わるまで閉じないでください。</p>
+                <p class="ah-note">1問${this.sec}秒・全員が答えたら次へ。終わるまでこの画面を閉じない</p>
             </div>`;
         window.App.Ui.showView(v);
         v.querySelector('.ah-back').onclick = () => this.quit();

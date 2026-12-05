@@ -1,7 +1,7 @@
 /* =========================================================
  * creator_mobile.js — スマホ版の問題作成
  *
- * 画面幅が狭い時（1023px以下）だけ、問題作成を次の流れに切り替える。
+ * スマホ（767px以下・App.Device）だけ、問題作成を次の流れに切り替える。
  *   ① 問題一覧 … 問題カードの一覧（並べ替え・追加・削除）。
  *                 セット全体の設定（見た目・ルール）はここから開く
  *   ② 問題編集 … 1問の入力に集中。下に「見る」「次の問題へ」を固定
@@ -15,7 +15,7 @@
 window.App = window.App || {};
 
 App.CreatorMobile = {
-    MEDIA: '(max-width: 1023px)',
+    MEDIA: '(max-width: 767px)', // App.Device.PHONE と同じ
     screen: 'list',     // 'list' | 'edit'
     _sheet: null,       // 開いている下からのパネル（'design' | 'rules' | 'bulk'）
     _moved: null,       // パネルに移したDOM（閉じる時に元の場所へ戻す）
@@ -414,7 +414,7 @@ App.CreatorMobile = {
         const warn = document.getElementById('cm-warn');
         if (warn) {
             warn.classList.toggle('hidden', !bad);
-            warn.textContent = bad ? `未完成の問題が${bad}問あります。保存はできますが、完成させるまで出題できません` : '';
+            warn.textContent = bad ? `未完成の問題が${bad}問あります。完成するまで出題できない` : '';
         }
 
         if (!qs.length) {
