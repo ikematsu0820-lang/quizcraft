@@ -186,6 +186,7 @@ window.App.Ui = {
             viewerLogin: document.getElementById('viewer-login-view'),
             viewerMain: document.getElementById('viewer-main-view'),
             savedItems: document.getElementById('saved-items-view'),
+            publicSets: document.getElementById('public-sets-view'), // 前は入っておらず、一度開くとほかの画面の上に残っていた
             soundLibrary: document.getElementById('sound-library-view')
         };
     },

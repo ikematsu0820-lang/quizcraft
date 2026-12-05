@@ -1,0 +1,179 @@
+/* =========================================================
+ * style_script.css — スマホの「台本のように書き溜める」問題作成（creator_script.js）の見た目（試作）
+ *   色: くすんだ真鍮の金（アプリの色）。赤は早押しランプ専用なので使わない
+ *   地: 真っ黒ではなく、少し暖かみのある黒
+ *   文字: 見出しと番号は Dela Gothic One、本文は Noto Sans JP。主役は問題文、ラベルは細く小さく
+ *   箱を重ねない: カードは地の明るさの差と区切り線だけ
+ * ======================================================= */
+:root {
+    --cs-bg: #12100d;
+    --cs-s1: #1b1814;
+    --cs-s2: #25211b;
+    --cs-line: #2e2921;
+    --cs-text: #efe9dd;
+    --cs-sub: #9b9283;
+    --cs-gold: #c9a24a;
+    --cs-gold-ink: #1a1408;
+    --cs-gold-soft: rgba(201, 162, 74, 0.14);
+    --cs-disp: 'Dela Gothic One', 'M PLUS 1p', 'Hiragino Kaku Gothic ProN', sans-serif;
+    --cs-body: 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic', sans-serif;
+}
+
+#cs-screen { display: none; }
+body.cs-on #cs-screen { display: block; }
+/* 今までのスマホの作成画面（一覧・入力・下のバー）は隠す。入力欄は裏で使うので消さない */
+body.cs-on #creator-view > :not(#cs-screen) { display: none !important; }
+body.cs-on #cm-edit-bar, body.cs-on #cm-list-bar { display: none !important; }
+body.cs-on #creator-view { background: var(--cs-bg) !important; padding: 0 !important; min-height: 100dvh; }
+
+#cs-screen { color: var(--cs-text); font-family: var(--cs-body); font-weight: 400; background: var(--cs-bg); min-height: 100dvh; }
+
+/* ---------- 上: 戻る・セット名・見る・保存 ---------- */
+.cs-head {
+    position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 4px;
+    padding: 8px 8px 4px; background: var(--cs-bg);
+}
+.cs-back { width: 44px; height: 44px; flex: none; display: grid; place-items: center; background: none; border: none; color: var(--cs-sub); transform: rotate(180deg); }
+.cs-back svg { width: 22px; height: 22px; }
+.cs-title {
+    flex: 1; min-width: 0; text-align: left; background: none; border: none; color: var(--cs-text);
+    font-family: var(--cs-disp); font-size: 1.15rem; font-weight: 400; padding: 0 4px; height: 44px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.cs-hbtn { height: 44px; padding: 0 12px; background: none; border: none; color: var(--cs-sub); font: 500 0.92rem var(--cs-body); }
+.cs-hbtn.cs-save { color: var(--cs-gold); font-weight: 700; }
+.cs-sub {
+    position: sticky; top: 56px; z-index: 5; display: flex; align-items: center; gap: 2px;
+    padding: 0 12px 10px 56px; background: var(--cs-bg); border-bottom: 1px solid var(--cs-line);
+}
+.cs-kind { flex: 1; min-width: 0; color: var(--cs-sub); font-size: 0.82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cs-link { min-height: 36px; padding: 0 10px; background: none; border: none; color: var(--cs-text); font: 500 0.82rem var(--cs-body); text-decoration: underline; text-decoration-color: var(--cs-line); text-underline-offset: 4px; }
+
+/* ---------- 書いた問題のカード ---------- */
+.cs-cards { padding: 4px 0 0; }
+.cs-empty { margin: 48px 24px; color: var(--cs-sub); font-size: 0.9rem; text-align: center; line-height: 1.8; }
+.cs-card { position: relative; overflow: hidden; border-bottom: 1px solid var(--cs-line); }
+.cs-card-in {
+    position: relative; z-index: 1; display: grid; grid-template-columns: 3.6em minmax(0, 1fr); gap: 10px;
+    padding: 14px 16px; background: var(--cs-bg); transition: transform 0.18s ease, background 0.2s;
+}
+.cs-card.open .cs-card-in { transform: translateX(-88px); }
+.cs-card.on .cs-card-in { background: var(--cs-gold-soft); }
+.cs-cno { font-family: var(--cs-disp); font-weight: 400; font-size: 1.15rem; color: var(--cs-gold); line-height: 1.5; letter-spacing: 0.02em; }
+.cs-cbody { min-width: 0; }
+.cs-ctitle { display: block; font-size: 0.72rem; color: var(--cs-sub); margin-bottom: 1px; }
+.cs-cq { margin: 0; font-size: 1rem; line-height: 1.6; font-weight: 500; word-break: break-word; }
+.cs-ctags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; align-items: center; }
+.cs-tag { display: inline-block; padding: 1px 10px; border-radius: 3px; background: var(--cs-gold); color: var(--cs-gold-ink); font-size: 0.84rem; font-weight: 700; }
+.cs-tag.alt { background: transparent; color: var(--cs-gold); box-shadow: inset 0 0 0 1px rgba(201, 162, 74, 0.55); font-weight: 500; }
+.cs-tag.none { background: transparent; color: var(--cs-sub); box-shadow: inset 0 0 0 1px var(--cs-line); font-weight: 400; }
+.cs-has { font-size: 0.72rem; color: var(--cs-sub); }
+.cs-del {
+    position: absolute; right: 0; top: 0; bottom: 0; width: 88px; border: none;
+    background: #3a2f25; color: var(--cs-text); font: 700 0.9rem var(--cs-body);
+}
+.cs-ghost .cs-card-in { opacity: 0.35; }
+.cs-chosen .cs-card-in { background: var(--cs-s2); }
+.cs-in .cs-card-in { animation: cs-fly 0.5s cubic-bezier(.2, .8, .2, 1); }
+.cs-flash .cs-card-in { animation: cs-flash 0.7s ease; }
+@keyframes cs-fly { from { transform: translateY(60px); opacity: 0; background: var(--cs-gold-soft); } to { transform: none; opacity: 1; } }
+@keyframes cs-flash { from { background: var(--cs-gold-soft); } to { background: var(--cs-bg); } }
+@media (prefers-reduced-motion: reduce) { .cs-in .cs-card-in, .cs-flash .cs-card-in { animation: none; } }
+
+.cs-undo {
+    position: fixed; left: 12px; right: 12px; z-index: 30; bottom: calc(var(--cs-comp-h, 210px) + 12px);
+    display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 14px; border-radius: 6px;
+    background: var(--cs-s2); color: var(--cs-text); font-size: 0.85rem;
+}
+.cs-undo span { flex: 1; min-width: 0; }
+.cs-undo button { min-height: 40px; padding: 0 12px; background: none; border: none; color: var(--cs-gold); font: 700 0.88rem var(--cs-body); }
+
+/* ---------- 下に固定した書く欄 ---------- */
+.cs-composer {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+    background: var(--cs-s1); border-top: 1px solid var(--cs-line);
+}
+body.cs-kb .cs-composer { padding-bottom: 8px; }
+.cs-crow { display: flex; align-items: baseline; gap: 6px; }
+.cs-no { font-family: var(--cs-disp); font-size: 1.05rem; color: var(--cs-gold); }
+.cs-mode { color: var(--cs-sub); font-size: 0.8rem; flex: 1; }
+.cs-cancel { margin-left: auto; min-height: 32px; background: none; border: none; color: var(--cs-sub); font: 500 0.82rem var(--cs-body); }
+.cs-titlechip { display: flex; gap: 10px; font-size: 0.75rem; color: var(--cs-sub); margin-top: 2px; }
+.cs-q {
+    display: block; width: 100%; box-sizing: border-box; margin: 4px 0 6px; padding: 4px 0;
+    background: transparent; border: none; resize: none; outline: none;
+    color: var(--cs-text); font: 500 1.1rem/1.55 var(--cs-body);
+}
+.cs-q::placeholder, .cs-a::placeholder, .cs-alt input::placeholder { color: #5f584c; }
+.cs-arow { display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--cs-line); padding-top: 6px; }
+.cs-albl { flex: none; font-size: 0.75rem; color: var(--cs-gold); font-weight: 700; letter-spacing: 0.08em; }
+.cs-a {
+    flex: 1; min-width: 0; height: 40px; padding: 0; background: transparent; border: none; outline: none;
+    color: var(--cs-text); font: 700 1.05rem var(--cs-body);
+}
+.cs-alts { display: flex; flex-wrap: wrap; gap: 6px; }
+.cs-alts:not(:empty) { margin-top: 4px; }
+.cs-alt { display: inline-flex; align-items: center; background: var(--cs-s2); border-radius: 3px; padding-left: 8px; }
+.cs-alt input { width: 7.5em; height: 34px; background: transparent; border: none; outline: none; color: var(--cs-text); font: 500 0.9rem var(--cs-body); }
+.cs-alt button { width: 34px; height: 34px; background: none; border: none; color: var(--cs-sub); font-size: 1rem; }
+.cs-brow { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+.cs-plus {
+    width: 44px; height: 44px; flex: none; border-radius: 50%; border: none;
+    background: var(--cs-s2); color: var(--cs-text); font-size: 1.35rem; line-height: 1;
+}
+.cs-addalt { height: 44px; padding: 0 12px; background: none; border: none; color: var(--cs-sub); font: 500 0.86rem var(--cs-body); }
+.cs-next {
+    margin-left: auto; height: 46px; min-width: 112px; padding: 0 22px; border: none; border-radius: 4px;
+    background: var(--cs-gold); color: var(--cs-gold-ink); font: 700 1rem var(--cs-body); letter-spacing: 0.06em;
+}
+.cs-next:active { filter: brightness(0.92); }
+.cs-shake { animation: cs-shake 0.32s; }
+@keyframes cs-shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+/* ---------- ＋ のパネル ---------- */
+.cs-sheet { position: fixed; inset: 0; z-index: 40; }
+.cs-sheet.hidden { display: none; }
+.cs-sheet-bg { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.55); }
+.cs-sheet-panel {
+    position: absolute; left: 0; right: 0; bottom: 0; display: grid; gap: 14px;
+    padding: 18px 16px calc(16px + env(safe-area-inset-bottom, 0px)); background: var(--cs-s1);
+    border-radius: 10px 10px 0 0;
+}
+.cs-field { display: grid; gap: 4px; }
+.cs-field span { font-size: 0.75rem; color: var(--cs-sub); }
+.cs-field input, .cs-field textarea {
+    width: 100%; box-sizing: border-box; padding: 10px 0; background: transparent; border: none;
+    border-bottom: 1px solid var(--cs-line); outline: none; color: var(--cs-text); font: 500 1rem var(--cs-body); resize: none;
+}
+.cs-field input:focus, .cs-field textarea:focus { border-bottom-color: var(--cs-gold); }
+.cs-bulk { justify-self: start; min-height: 44px; padding: 0; background: none; border: none; color: var(--cs-text); font: 500 0.92rem var(--cs-body); text-decoration: underline; text-decoration-color: var(--cs-line); text-underline-offset: 4px; }
+.cs-sheet-ok { height: 46px; border: none; border-radius: 4px; background: var(--cs-s2); color: var(--cs-text); font: 700 0.95rem var(--cs-body); }
+
+/* アプリ全体の入力欄の見た目（枠・地・光る縁）を、この画面では外す — 書く欄は線1本だけ */
+#cs-screen .cs-q, #cs-screen .cs-a, #cs-screen .cs-alt input, #cs-screen .cs-field input, #cs-screen .cs-field textarea {
+    border: none !important; background: transparent !important; box-shadow: none !important; outline: none !important; border-radius: 0 !important;
+}
+#cs-screen .cs-field input, #cs-screen .cs-field textarea { border-bottom: 1px solid var(--cs-line) !important; }
+#cs-screen .cs-field input:focus, #cs-screen .cs-field textarea:focus { border-bottom-color: var(--cs-gold) !important; }
+#cs-screen .cs-q, #cs-screen .cs-a { padding-left: 0 !important; padding-right: 0 !important; }
+/* 直しているカードは、裏の「削除」が透けないよう不透明な地に */
+#cs-screen .cs-card.on .cs-card-in { background: #2a2418; }
+#cs-screen .cs-title:empty::before { content: 'セット名'; color: var(--cs-sub); }
+#cs-screen .cs-a, #cs-screen .cs-q { margin-top: 0 !important; margin-bottom: 0 !important; } #cs-screen .cs-q { margin: 4px 0 6px !important; }
+
+/* ---------- 形式選び: 一問一答を大きく、選んだ状態に ---------- */
+#select-type-view.ts-quick { padding-bottom: 96px; }
+#select-type-view.ts-quick .type-select-card[data-type="free"] {
+    grid-column: 1 / -1; flex-direction: column !important; align-items: flex-start !important; gap: 4px;
+    padding: 22px 22px !important; background: rgba(201, 162, 74, 0.10) !important;
+    box-shadow: inset 0 0 0 2px var(--cs-gold) !important;
+}
+#select-type-view.ts-quick .type-select-card[data-type="free"] > div:first-child { font-family: var(--cs-disp); font-weight: 400 !important; font-size: 1.5rem !important; color: var(--cs-text) !important; }
+#select-type-view .ts-sub { font-size: 0.85rem; color: var(--cs-sub); font-family: var(--cs-body); }
+.ts-start { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(to top, var(--cs-bg) 70%, transparent); display: flex; justify-content: center; }
+#select-type-view.hidden .ts-start, #select-type-view.hidden ~ .ts-start { display: none; }
+.ts-start button {
+    width: 100%; max-width: 480px; height: 52px; border: none; border-radius: 4px;
+    background: var(--cs-gold); color: var(--cs-gold-ink); font: 700 1.02rem var(--cs-body); letter-spacing: 0.06em;
+}
