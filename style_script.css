@@ -185,3 +185,39 @@ body.cs-kb .cs-composer { padding-bottom: 8px; }
 }
 #select-type-view.ts-list .type-select-card[data-type="free"] .ts-name { font-size: 1.3rem !important; }
 #select-type-view.ts-list .type-select-card[data-type="free"] .ts-go { color: var(--cs-gold); }
+
+/* ---------- キーボードが出ている間（body.cs-kb）: 見えている範囲にぴったり ----------
+ *   画面を見えている範囲（visualViewport）に固定し、上は書いた問題（ここだけスクロール）、下は書く欄。
+ *   書く欄は流れの一番下に置くので、キーボードと ＾˅✓ の帯の真上から動かない。
+ *   上の行（セット名・保存）とルールの行は隠して、書いた問題を多く見せる */
+body.cs-on.cs-kb { overflow: hidden; }
+body.cs-on.cs-kb #cs-screen {
+    position: fixed; left: 0; right: 0; top: var(--cs-vv-top, 0px); height: var(--cs-vv-h, 100dvh); min-height: 0;
+    display: flex; flex-direction: column; overflow: hidden; z-index: 30;
+}
+body.cs-kb #cs-screen .cs-head, body.cs-kb #cs-screen .cs-sub, body.cs-kb #cs-screen .cs-pad { display: none; }
+body.cs-kb #cs-screen .cs-cards { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; width: 100%; }
+body.cs-kb #cs-screen .cs-undo { flex: none; }
+body.cs-kb #cs-screen .cs-composer {
+    position: static; flex: none; bottom: auto !important; padding-top: 6px; padding-bottom: 6px !important;
+}
+/* 書く欄を詰める: 番号の行を小さく、問題文は1行から */
+body.cs-kb #cs-screen .cs-crow { font-size: 0.8rem; }
+body.cs-kb #cs-screen .cs-no { font-size: 0.9rem; }
+body.cs-kb #cs-screen .cs-q { margin: 2px 0 4px !important; font-size: 1.02rem; }
+body.cs-kb #cs-screen .cs-a { height: 36px; }
+body.cs-kb #cs-screen .cs-brow { margin-top: 4px; }
+body.cs-kb #cs-screen .cs-plus { width: 40px; height: 40px; }
+body.cs-kb #cs-screen .cs-next { height: 42px; }
+body.cs-kb #cs-screen .cs-empty { margin: 16px; }
+body.cs-kb #cs-screen .cs-paste { display: none; }
+
+/* ---------- 空のセット: メモから貼り付け ---------- */
+.cs-empty { display: grid; gap: 18px; margin: 32px 16px !important; text-align: left !important; }
+.cs-empty > p { margin: 0; text-align: center; }
+.cs-paste { display: grid; gap: 8px; padding: 16px; background: var(--cs-s1); border-radius: 10px; color: var(--cs-sub); font-size: 0.82rem; line-height: 1.6; }
+.cs-paste b { color: var(--cs-text); font-size: 0.92rem; }
+.cs-paste pre { margin: 0; padding: 10px 12px; background: var(--cs-bg); border-radius: 6px; color: var(--cs-text); font: 400 0.85rem/1.6 var(--cs-body); white-space: pre-wrap; }
+.cs-paste-btn { height: 46px; margin-top: 4px; border: none; border-radius: 8px; background: var(--cs-s2); color: var(--cs-text); font: 700 0.95rem var(--cs-body); }
+/* 追加した直後の飛んでくる動きの間は、裏の「削除」を見せない */
+#cs-screen .cs-in .cs-del { visibility: hidden; }

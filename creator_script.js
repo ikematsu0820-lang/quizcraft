@@ -67,10 +67,10 @@ App.CreatorScript = {
                     <button type="button" class="cs-cancel hidden">やめる</button>
                 </div>
                 <div class="cs-titlechip hidden"></div>
-                <textarea class="cs-q" rows="2" enterkeyhint="next" placeholder="日本一高い山は？"></textarea>
+                <textarea class="cs-q" rows="1" enterkeyhint="next" placeholder="問題文"></textarea>
                 <div class="cs-arow">
                     <span class="cs-albl">正解</span>
-                    <input class="cs-a" type="text" enterkeyhint="next" placeholder="富士山" autocomplete="off">
+                    <input class="cs-a" type="text" enterkeyhint="next" placeholder="" autocomplete="off">
                 </div>
                 <div class="cs-alts"></div>
                 <div class="cs-brow">
@@ -117,16 +117,27 @@ App.CreatorScript = {
         $('.cs-a').addEventListener('keydown', (e) => {
             if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); this.next(); }
         });
-        // キーボードが出ている間は、書く欄をキーボードのすぐ上に
+        // キーボードが出ている間は、画面全体を「見えている範囲」（visualViewport）にぴったり合わせる。
+        //   上: 書いた問題（ここだけスクロール）／下: 書く欄 — 書く欄は常にキーボード（と上の ＾˅✓ の帯）の真上。
+        //   以前は書く欄の bottom だけを後から合わせていたので、欄を移るたびに上下に跳ね、帯に隠れることがあった
         const vv = window.visualViewport;
         if (vv) {
+            const root = document.documentElement;
             const place = () => {
-                const comp = $('.cs-composer');
-                const off = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
-                comp.style.bottom = off + 'px';
-                document.body.classList.toggle('cs-kb', off > 80);
+                const kb = (window.innerHeight - vv.height) > 120 && el.contains(document.activeElement);
+                const was = document.body.classList.contains('cs-kb');
+                document.body.classList.toggle('cs-kb', kb);
+                root.style.setProperty('--cs-vv-top', vv.offsetTop + 'px');
+                root.style.setProperty('--cs-vv-h', vv.height + 'px');
+                $('.cs-composer').style.bottom = '';
                 this.fitPad();
+                if (kb && !was) this.scrollCardsToFocus();
             };
+            // 欄を移った時は、ブラウザが画面を動かし終わるまで数回合わせ直す
+            const settle = () => { place(); requestAnimationFrame(place); setTimeout(place, 120); setTimeout(place, 300); };
+            el.addEventListener('focusin', settle);
+            el.addEventListener('focusout', () => setTimeout(place, 60));
+            this._place = place;
             vv.addEventListener('resize', place); vv.addEventListener('scroll', place);
         }
     },
@@ -155,8 +166,19 @@ App.CreatorScript = {
         const box = document.querySelector('#cs-screen .cs-cards');
         if (!box) return;
         const qs = this.qs();
+        this.placeholders();
         if (!qs.length) {
-            box.innerHTML = `<p class="cs-empty">書いた問題は、ここに台本のように並びます</p>`;
+            // 空のセット: 1問ずつ書くか、メモアプリにまとめて書いたものを貼るか
+            box.innerHTML = `<div class="cs-empty">
+                <p>下の欄に書くと、ここに1問ずつ並びます</p>
+                <div class="cs-paste">
+                    <b>メモにまとめて書いてある時は</b>
+                    <pre>日本一高い山は？\n富士山\n\n日本一長い川は？\n信濃川</pre>
+                    <span>1行目に問題、次の行に正解。問題の間は空けた行で区切る</span>
+                    <button type="button" class="cs-paste-btn">メモから貼り付け</button>
+                </div>
+            </div>`;
+            box.querySelector('.cs-paste-btn').onclick = () => { this.commitDraftSilently(); this.M().openSheet('bulk'); };
             return;
         }
         box.innerHTML = qs.map((q, i) => {
@@ -252,6 +274,21 @@ App.CreatorScript = {
     },
 
     // 下に固定した書く欄の高さぶん、カードの下に余白をとる
+    // 入力前の薄い文字: 1問目だけ「例：」を見せ、あとは欄の名前だけ（見本が入力済みに見えていた）
+    placeholders: function () {
+        const el = document.getElementById('cs-screen');
+        if (!el) return;
+        const first = !this.qs().length;
+        el.querySelector('.cs-q').placeholder = first ? '問題文　例：日本一高い山は？' : '問題文';
+        el.querySelector('.cs-a').placeholder = first ? '例：富士山' : ''; // 「正解」は左の見出しで分かる
+    },
+    // キーボードが出た時、直している問題（なければ最後の問題）が見えるように
+    scrollCardsToFocus: function () {
+        const box = document.querySelector('#cs-screen .cs-cards');
+        if (!box) return;
+        const on = box.querySelector('.cs-card.on');
+        if (on) on.scrollIntoView({ block: 'nearest' }); else box.scrollTop = box.scrollHeight;
+    },
     fitPad: function () {
         const comp = document.querySelector('#cs-screen .cs-composer');
         const pad = document.querySelector('#cs-screen .cs-pad');

@@ -242,3 +242,38 @@ body.qc-auth-wait #host-login-view { visibility: hidden; }
 #studio-loader-ui label { min-height: 40px; }
 #studio-loader-ui input[type="checkbox"] { width: 20px; height: 20px; transform: none !important; accent-color: var(--qc-accent); }
 #creator-view #creator-back-btn.header-back-btn { font-size: 0.9rem !important; padding: 0 10px 0 4px !important; background: none !important; border: none !important; }
+
+/* =========================================================
+ * 戻るは「‹」だけ（行き先は画面の動きで分かる — qc_shell.js）
+ *   文字はボタンの中に残す（読み上げ用）が、見せない
+ * ======================================================= */
+:is(#host-main-menu-view, #select-type-view, #saved-items-view, #public-sets-view, #sound-library-view, #creator-view, #host-control-view) .header-back-btn:not(.btn-logout),
+#creator-view #creator-back-btn.header-back-btn,
+:is(#cs-screen, #cm-edit-head) .qc-back {
+    width: 44px !important; min-width: 44px; height: 44px !important; padding: 0 !important; justify-content: center !important;
+    font-size: 0 !important; color: #efe9dd !important; margin-left: -8px !important;
+}
+:is(#host-main-menu-view, #select-type-view, #saved-items-view, #public-sets-view, #sound-library-view, #creator-view, #host-control-view) .header-back-btn:not(.btn-logout)::before,
+:is(#cs-screen, #cm-edit-head) .qc-back::before { width: 26px !important; height: 26px !important; }
+
+/* ---------- 画面の切り替えの動き（スマホ） ---------- */
+html.qc-anim, html.qc-anim body { overflow-x: hidden !important; }
+.view.hidden.qc-leave {
+    display: block !important; position: fixed !important; top: var(--qc-leave-top, 0px); left: 0; right: 0;
+    margin: 0 auto !important; pointer-events: none; will-change: transform;
+}
+.view.qc-enter { will-change: transform; position: relative; }
+/* 奥へ: 新しい画面が右から上に重なって入る。前の画面は少し左へずれて暗く */
+.view.qc-enter.qc-fwd { z-index: 2; animation: qc-in-right 0.32s cubic-bezier(.2, .8, .2, 1) both; box-shadow: -12px 0 24px rgba(0, 0, 0, 0.35); background: var(--cs-bg, #12100d) !important; }
+.view.qc-leave.qc-fwd { z-index: 1; animation: qc-out-left 0.32s cubic-bezier(.2, .8, .2, 1) both; }
+/* 戻る: 今の画面が右へ抜け、下から前の画面が戻ってくる */
+.view.qc-leave.qc-back { z-index: 2; animation: qc-out-right 0.32s cubic-bezier(.2, .8, .2, 1) both; box-shadow: -12px 0 24px rgba(0, 0, 0, 0.35); background: var(--cs-bg, #12100d) !important; }
+.view.qc-enter.qc-back { z-index: 1; animation: qc-in-left 0.32s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes qc-in-right { from { transform: translateX(100%); } to { transform: none; } }
+@keyframes qc-out-left { from { transform: none; opacity: 1; } to { transform: translateX(-28%); opacity: 0.5; } }
+@keyframes qc-out-right { from { transform: none; } to { transform: translateX(100%); } }
+@keyframes qc-in-left { from { transform: translateX(-28%); opacity: 0.5; } to { transform: none; opacity: 1; } }
+
+/* ---------- キーボードが出ている間は、下に固定した帯を隠す（一問一答以外の作成画面） ---------- */
+body.qc-kb:not(.cs-on) .cm-bottom-bar { display: none !important; }
+body.qc-kb:not(.cs-on) #creator-view.cm-on { padding-bottom: 24px !important; }

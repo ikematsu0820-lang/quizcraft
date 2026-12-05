@@ -1,0 +1,68 @@
+/* =========================================================
+ * qc_shell.js — 作る・出す側の画面の「動き」をそろえる
+ *   1. 画面の切り替えに動きを付ける（スマホ）
+ *      奥へ進む: 新しい画面が右から入る／戻る: 今の画面が右へ抜けて、前の画面が見える
+ *      → 戻るボタンは「‹」だけでも、どこへ行くかが動きで分かる
+ *   2. キーボードが出ている間は、下に固定した帯を隠す（一問一答以外の作成画面）
+ *      帯がキーボードの上で跳ねたり、入力欄に重なったりしていた
+ * =======================================================*/
+(function () {
+    const App = window.App;
+    if (!App || !App.Ui || !App.Ui.showView) return;
+
+    // 画面の深さ（数が大きいほど奥）。ここに無い画面（モニター・解答者など）には動きを付けない
+    const DEPTH = {
+        'host-login-view': 0,
+        'host-main-menu-view': 1,
+        'select-type-view': 2, 'saved-items-view': 2, 'public-sets-view': 2, 'sound-library-view': 2, 'host-control-view': 2,
+        'creator-view': 3,
+    };
+    const DUR = 320;
+    const U = App.Ui;
+    const orig = U.showView;
+    let timer = null;
+
+    const visibleView = () => [...document.querySelectorAll('.view')].find(v => !v.classList.contains('hidden') && DEPTH[v.id] !== undefined);
+    const cleanup = () => {
+        document.querySelectorAll('.qc-leave, .qc-enter').forEach(v => {
+            v.classList.remove('qc-leave', 'qc-enter', 'qc-fwd', 'qc-back');
+            v.style.removeProperty('--qc-leave-top');
+        });
+        document.documentElement.classList.remove('qc-anim');
+    };
+
+    U.showView = function (targetId) {
+        const target = typeof targetId === 'string' ? document.getElementById(targetId) : targetId;
+        const cur = visibleView();
+        const y = window.scrollY;
+        const r = orig.apply(this, arguments);
+        try {
+            const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (!target || !cur || cur === target || reduce || window.innerWidth >= 1024) return r;
+            const a = DEPTH[cur.id], b = DEPTH[target.id];
+            if (a === undefined || b === undefined || a === b) return r;
+            const dir = b > a ? 'qc-fwd' : 'qc-back';
+            if (timer) { clearTimeout(timer); cleanup(); }
+            document.documentElement.classList.add('qc-anim');
+            // 離れる画面: 隠れた後も、動きが終わるまで同じ位置に見せておく
+            cur.style.setProperty('--qc-leave-top', (-y) + 'px');
+            cur.classList.add('qc-leave', dir);
+            target.classList.add('qc-enter', dir);
+            timer = setTimeout(() => { timer = null; cleanup(); }, DUR + 40);
+        } catch (e) { cleanup(); }
+        return r;
+    };
+
+    // ---------- キーボード ----------
+    const vv = window.visualViewport;
+    if (vv) {
+        const typing = () => {
+            const a = document.activeElement;
+            return !!(a && a.matches && a.matches('textarea, [contenteditable="true"], input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]):not([type=button])'));
+        };
+        const upd = () => document.body.classList.toggle('qc-kb', typing() && (window.innerHeight - vv.height) > 120);
+        vv.addEventListener('resize', upd);
+        document.addEventListener('focusin', () => { upd(); setTimeout(upd, 150); setTimeout(upd, 400); });
+        document.addEventListener('focusout', () => setTimeout(upd, 80));
+    }
+})();
