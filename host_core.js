@@ -610,7 +610,7 @@ window.App._showTestNavBar = function (testId, playerCount) {
         <option value="viewer">モニター</option>
         ${Array.from({ length: playerCount }, (_, i) => `<option value="player-${i + 1}">解答者：テスト${i + 1}</option>`).join('')}
         <option value="dashboard">テストを終える</option>`;
-    select.style.cssText = 'flex:0 0 150px; width:150px !important; max-width:150px; height:auto; min-height:36px; padding:0 10px; border-radius:12px; font-size:14px; font-weight:bold; cursor:pointer; background:#1a0800 !important; color:#ffb27a !important; border:2px solid #ff6600 !important; margin:0;';
+    select.style.cssText = 'flex:0 0 150px; width:150px !important; max-width:150px; height:auto; min-height:36px; padding:0 10px; border-radius:12px; font-size:var(--fs-sm); font-weight:400; cursor:pointer; background:#1a0800 !important; color:#ffb27a !important; border:2px solid #ff6600 !important; margin:0;';
 
     // 出題者画面では進行ボタンの右横、それ以外は右下に浮かせる
     const dock = document.createElement('div');

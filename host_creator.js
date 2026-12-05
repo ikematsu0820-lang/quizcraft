@@ -427,7 +427,7 @@ window.App.Creator = {
         };
         const outsideCheck = (id, label, checked, onChange) => {
             const lbl = document.createElement('label');
-            lbl.style.cssText = 'display:flex; align-items:center; gap:6px; cursor:pointer; color:#c9c9cf; font-size:0.8rem; white-space:nowrap;';
+            lbl.style.cssText = 'display:flex; align-items:center; gap:6px; cursor:pointer; color:#c9c9cf; font-size:var(--fs-sm); white-space:nowrap;';
             lbl.innerHTML = `<input type="checkbox" id="${id}" ${checked ? 'checked' : ''} style="accent-color:#c9a24a; cursor:pointer;"><span>${label}</span>`;
             lbl.querySelector('input').onchange = (e) => onChange(e.target.checked);
             addOutside(lbl);
@@ -435,14 +435,14 @@ window.App.Creator = {
         // 正解の入力欄（一問一答・連想クイズ）— プレビュー直下の行に置く
         const outsideAnswerInput = (id, value) => {
             const wrap = document.createElement('label');
-            wrap.style.cssText = 'display:flex; align-items:center; gap:6px; color:#c9c9cf; font-size:0.8rem; white-space:nowrap; flex:1; min-width:180px;';
+            wrap.style.cssText = 'display:flex; align-items:center; gap:6px; color:#c9c9cf; font-size:var(--fs-sm); white-space:nowrap; flex:1; min-width:180px;';
             wrap.innerHTML = `<span>正解</span>`;
             const inp = document.createElement('input');
             inp.type = 'text';
             inp.id = id;
             inp.placeholder = '';
             inp.value = value || '';
-            inp.style.cssText = 'flex:1; min-width:0; height:26px; min-height:0; margin:0; padding:0 8px; background:#1b1b20; border:1px solid #3a3a42; border-radius:6px; color:#fff; font-size:0.85rem; box-sizing:border-box;';
+            inp.style.cssText = 'flex:1; min-width:0; height:26px; min-height:0; margin:0; padding:0 8px; background:#1b1b20; border:1px solid #3a3a42; border-radius:6px; color:#fff; font-size:var(--fs-sm); box-sizing:border-box;';
             wrap.appendChild(inp);
             // 別解は「、」で区切って書く — 説明文の代わりに、区切りを入れるボタン
             const alt = document.createElement('button');
@@ -464,7 +464,7 @@ window.App.Creator = {
         // 形式ごとの案内文もプレビューの外に出して、行の高さを広く取る
         const outsideHint = (text) => {
             const hint = document.createElement('span');
-            hint.style.cssText = 'color:#6b6b74; font-size:0.75rem; white-space:nowrap;';
+            hint.style.cssText = 'color:#6b6b74; font-size:var(--fs-sm); white-space:nowrap;';
             hint.textContent = text;
             addOutside(hint);
         };
@@ -473,7 +473,7 @@ window.App.Creator = {
             btn.type = 'button';
             btn.id = id;
             btn.textContent = label;
-            btn.style.cssText = 'margin-left:auto; background:rgba(201, 162, 74,0.08); border:none; border-radius:8px; color:#c9a24a; padding:5px 12px; cursor:pointer; font-size:0.8rem;';
+            btn.style.cssText = 'margin-left:auto; background:rgba(201, 162, 74,0.08); border:none; border-radius:8px; color:#c9a24a; padding:5px 12px; cursor:pointer; font-size:var(--fs-sm);';
             btn.onclick = onClick;
             addOutside(btn);
         };
@@ -607,7 +607,7 @@ window.App.Creator = {
             if (optionsExtra) {
                 optionsExtra.innerHTML = `
                     <div style="margin-bottom:14px;">
-                        <label style="display:flex; align-items:center; gap:6px; cursor:pointer; color:#8b8b95; font-size:0.85rem;">
+                        <label style="display:flex; align-items:center; gap:6px; cursor:pointer; color:#8b8b95; font-size:var(--fs-sm);">
                             <input type="checkbox" id="choice-shuffle-chk" ${data?.shuffle !== false ? 'checked' : ''}>
                             <span>選択肢をシャッフル</span>
                         </label>
@@ -625,7 +625,7 @@ window.App.Creator = {
             }
 
             container.innerHTML = `
-                <div style="text-align:center; color:#6b6b74; font-size:0.8rem; margin-bottom:10px;">1文字ずつ正解とダミーを設定</div>
+                <div style="text-align:center; color:#6b6b74; font-size:var(--fs-sm); margin-bottom:10px;">1文字ずつ正解とダミーを設定</div>
                 <div id="letter-step-container" class="letter-step-list"></div>
             `;
             this.renderLetterStepList();
@@ -672,7 +672,7 @@ window.App.Creator = {
                 // appendChild would strip that element's JS-attached listeners)
                 optionsExtra.innerHTML = `
                     <div style="margin-bottom:12px;">
-                        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:#8b8b95; font-size:0.9rem;">
+                        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:#8b8b95; font-size:var(--fs-sm);">
                             <input type="checkbox" id="sort-shuffle-chk" ${data?.shuffle !== false ? 'checked' : ''}>
                             <span>選択肢をシャッフル</span>
                         </label>
@@ -683,7 +683,7 @@ window.App.Creator = {
                 addBtnDiv.style.cssText = 'margin-bottom:14px;';
                 const addBtn = document.createElement('button');
                 addBtn.textContent = '＋ 項目を追加';
-                addBtn.style.cssText = 'background:rgba(201, 162, 74,0.08); border:none; border-radius:8px; color:#c9a24a; padding:8px 20px; cursor:pointer; font-size:0.9rem; width:100%;';
+                addBtn.style.cssText = 'background:rgba(201, 162, 74,0.08); border:none; border-radius:8px; color:#c9a24a; padding:8px 20px; cursor:pointer; font-size:var(--fs-sm); width:100%;';
                 addBtn.onclick = () => this.addSortInput(sortDiv);
                 addBtnDiv.appendChild(addBtn);
                 optionsExtra.insertBefore(addBtnDiv, optionsExtra.firstChild);
@@ -807,7 +807,7 @@ window.App.Creator = {
             unit.type = 'text'; unit.id = 'ng-unit'; unit.placeholder = '単位（例: 店舗）';
             unit.value = (data && data.unit) || '';
             unit.style.cssText = 'width:110px; height:26px; min-height:0; margin:0; padding:0 6px;';
-            const wrap = (label, el) => { const l = document.createElement('label'); l.style.cssText = 'display:flex; align-items:center; gap:4px; color:#fff; font-size:0.8rem; white-space:nowrap;'; l.append(label, el); return l; };
+            const wrap = (label, el) => { const l = document.createElement('label'); l.style.cssText = 'display:flex; align-items:center; gap:4px; color:#fff; font-size:var(--fs-sm); white-space:nowrap;'; l.append(label, el); return l; };
             addOutside(wrap('ルール', ruleSel));
             addOutside(wrap('目標', target));
             addOutside(wrap('単位', unit));
@@ -824,12 +824,12 @@ window.App.Creator = {
             const targetVal = data ? data.target : 21;
             container.innerHTML = `
                 <div style="padding:10px;">
-                    <div style="text-align:center; color:#6b6b74; font-size:0.8rem; margin-bottom:10px;">目標数字を設定してカードを追加</div>
+                    <div style="text-align:center; color:#6b6b74; font-size:var(--fs-sm); margin-bottom:10px;">目標数字を設定してカードを追加</div>
                     <div style="display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom:14px;">
                         <span style="color:#8b8b95;">ターゲット:</span>
                         <input type="number" id="bj-target" value="${targetVal}" min="1" max="999" style="
                             width:80px; padding:8px; background:#0c0c0f; border:1px solid #3a3a42;
-                            border-radius:8px; color:#dcc078; font-size:1.2rem; font-weight:bold; text-align:center;
+                            border-radius:8px; color:#dcc078; font-size:var(--fs-lg); font-weight:400; text-align:center;
                         ">
                     </div>
                 </div>
@@ -849,7 +849,7 @@ window.App.Creator = {
             addBtnWrap.style.cssText = 'text-align:center; margin-top:10px;';
             const addBtn = document.createElement('button');
             addBtn.textContent = '＋ カードを追加';
-            addBtn.style.cssText = 'background:rgba(201, 162, 74,0.1); border:none; border-radius:8px; color:#c9a24a; padding:8px 20px; cursor:pointer; font-size:0.9rem;';
+            addBtn.style.cssText = 'background:rgba(201, 162, 74,0.1); border:none; border-radius:8px; color:#c9a24a; padding:8px 20px; cursor:pointer; font-size:var(--fs-sm);';
             addBtn.onclick = () => this.addBjCardInput(bjDiv, undefined, '', '');
             addBtnWrap.appendChild(addBtn);
             container.appendChild(addBtnWrap);
@@ -1590,7 +1590,7 @@ window.App.Creator = {
         // Delete button
         const delBtn = document.createElement('button');
         delBtn.textContent = '×';
-        delBtn.style.cssText = 'background:none; border:none; color:rgba(255,255,255,0.25); font-size:0.9rem; cursor:pointer; padding:2px 4px; margin-left:4px; flex-shrink:0;';
+        delBtn.style.cssText = 'background:none; border:none; color:rgba(255,255,255,0.25); font-size:var(--fs-sm); cursor:pointer; padding:2px 4px; margin-left:4px; flex-shrink:0;';
         delBtn.title = '削除';
         delBtn.onclick = (e) => { e.stopPropagation(); row.remove(); this.updateLabels(parent); this.updateRowSizes(parent); };
 
@@ -1658,7 +1658,7 @@ window.App.Creator = {
                 ${rank || ''}
             </div>
             <input type="hidden" class="sort-order-input" value="${rank || ''}">
-            <button class="btn-remove-sort" style="background:none;border:none;color:rgba(255,255,255,0.25);font-size:0.9rem;cursor:pointer;padding:2px 4px;margin-left:4px;flex-shrink:0;">×</button>
+            <button class="btn-remove-sort" style="background:none;border:none;color:rgba(255,255,255,0.25);font-size:var(--fs-sm);cursor:pointer;padding:2px 4px;margin-left:4px;flex-shrink:0;">×</button>
         `;
         this._frameRow(row);
 
@@ -1723,7 +1723,7 @@ window.App.Creator = {
         row.innerHTML = `
             ${isRanking ? `<span class="multi-label row-label" style="color:#00e5ff;font-weight:900;font-family:'Arial Black',sans-serif;margin-right:min(16px,3vw);font-size:min(1.1rem,3vw);min-width:min(22px,4vw);text-shadow:0 0 8px rgba(0,229,255,0.4);">${labelText}</span>` : ''}
             <textarea rows="1" class="multi-text-input row-input grow-ta" placeholder="${placeholder}" style="flex:1;background:transparent;border:none;color:#ddd;font-size:min(1rem,2.8vw);outline:none;padding:2px 0;">${String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</textarea>
-            <button class="btn-remove-multi" style="background:none;border:none;color:rgba(255,255,255,0.25);font-size:0.9rem;cursor:pointer;padding:2px 4px;margin-left:4px;flex-shrink:0;">×</button>
+            <button class="btn-remove-multi" style="background:none;border:none;color:rgba(255,255,255,0.25);font-size:var(--fs-sm);cursor:pointer;padding:2px 4px;margin-left:4px;flex-shrink:0;">×</button>
         `;
         this._frameRow(row);
         row.querySelector('.btn-remove-multi').onclick = () => {
@@ -1758,7 +1758,7 @@ window.App.Creator = {
         row.innerHTML = `
             <span class="assoc-label row-label" style="color:#00e5ff;font-weight:900;font-family:'Arial Black',sans-serif;margin-right:min(16px,3vw);font-size:min(1.1rem,3vw);min-width:min(22px,4vw);text-shadow:0 0 8px rgba(0,229,255,0.4);">ヒント${idx + 1}</span>
             <textarea rows="1" class="assoc-text-input row-input grow-ta" placeholder=" " style="flex:1;background:transparent;border:none;color:#ddd;font-size:min(1rem,2.8vw);outline:none;padding:2px 0;">${String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</textarea>
-            <button class="btn-remove-assoc" style="background:none;border:none;color:rgba(255,255,255,0.25);font-size:0.9rem;cursor:pointer;padding:2px 4px;margin-left:4px;flex-shrink:0;">×</button>
+            <button class="btn-remove-assoc" style="background:none;border:none;color:rgba(255,255,255,0.25);font-size:var(--fs-sm);cursor:pointer;padding:2px 4px;margin-left:4px;flex-shrink:0;">×</button>
         `;
         this._frameRow(row);
         row.querySelector('.btn-remove-assoc').onclick = () => {
@@ -1781,9 +1781,9 @@ window.App.Creator = {
         row.style.cssText = 'display:flex; align-items:center; gap:4px; min-width:0;';
         const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
         row.innerHTML = `
-            <span class="ng-no" style="flex:0 0 1.8em; color:#6b6b74; font-size:0.7rem; text-align:right;"></span>
-            <input type="text" class="ng-name row-input" placeholder="項目名" value="${esc(name)}" style="flex:1; min-width:0; height:24px !important; min-height:0; margin:0; padding:0 6px !important; background:rgba(255,255,255,0.06) !important; border:1px solid #2c2c33 !important; border-radius:4px; color:#fff; font-size:0.78rem;">
-            <input type="number" class="ng-value" placeholder="数" value="${esc(value)}" style="flex:0 0 70px; width:70px; height:24px; min-height:0; margin:0; padding:0 6px; background:rgba(255,255,255,0.06) !important; border:1px solid #2c2c33 !important; border-radius:4px; color:#dcc078 !important; font-size:0.78rem; text-align:right !important;">
+            <span class="ng-no" style="flex:0 0 1.8em; color:#6b6b74; font-size:var(--fs-sm); text-align:right;"></span>
+            <input type="text" class="ng-name row-input" placeholder="項目名" value="${esc(name)}" style="flex:1; min-width:0; height:24px !important; min-height:0; margin:0; padding:0 6px !important; background:rgba(255,255,255,0.06) !important; border:1px solid #2c2c33 !important; border-radius:4px; color:#fff; font-size:var(--fs-sm);">
+            <input type="number" class="ng-value" placeholder="数" value="${esc(value)}" style="flex:0 0 70px; width:70px; height:24px; min-height:0; margin:0; padding:0 6px; background:rgba(255,255,255,0.06) !important; border:1px solid #2c2c33 !important; border-radius:4px; color:#dcc078 !important; font-size:var(--fs-sm); text-align:right !important;">
             <button type="button" class="ng-del" title="削除" style="flex:0 0 auto; background:none; border:none; color:rgba(255,255,255,0.35); cursor:pointer; padding:0 4px;">×</button>`;
         row.querySelector('.ng-del').onclick = () => { row.remove(); this.renumberNumGame(list); };
         list.appendChild(row);
@@ -1813,14 +1813,14 @@ window.App.Creator = {
         overlay.className = 'design-modal-overlay';
         overlay.innerHTML = `
             <div class="design-modal-content" style="max-width:420px; padding:20px !important;">
-                <h3 class="modal-title" style="font-size:1rem; margin-bottom:8px;">項目をまとめて貼り付け</h3>
-                <p style="color:#8b8b95; font-size:0.75rem; margin:0 0 8px;">1行に1項目。項目名[タブ]数 の形で、表計算ソフトの2列をそのまま貼り付けられます（数のカンマは無視します）</p>
+                <h3 class="modal-title" style="font-size:var(--fs-md); margin-bottom:8px;">項目をまとめて貼り付け</h3>
+                <p style="color:#8b8b95; font-size:var(--fs-sm); margin:0 0 8px;">1行に1項目。項目名[タブ]数 の形で、表計算ソフトの2列をそのまま貼り付けられます（数のカンマは無視します）</p>
                 <textarea id="ng-paste-text" placeholder="マクドナルド	2900
-スターバックス	1900" style="width:100%; height:180px !important; min-height:180px !important; padding:8px; box-sizing:border-box; font-family:monospace; font-size:0.8rem; background:#0c0c0f; color:#fff; border:1px solid #3a3a42; border-radius:8px; resize:vertical;"></textarea>
-                <label style="display:flex; align-items:center; gap:6px; color:#c9c9cf; font-size:0.78rem; margin:8px 0;"><input type="checkbox" id="ng-paste-replace"> 今の一覧を置き換える（外すと末尾に追加）</label>
+スターバックス	1900" style="width:100%; height:180px !important; min-height:180px !important; padding:8px; box-sizing:border-box; font-family:monospace; font-size:var(--fs-sm); background:#0c0c0f; color:#fff; border:1px solid #3a3a42; border-radius:8px; resize:vertical;"></textarea>
+                <label style="display:flex; align-items:center; gap:6px; color:#c9c9cf; font-size:var(--fs-sm); margin:8px 0;"><input type="checkbox" id="ng-paste-replace"> 今の一覧を置き換える（外すと末尾に追加）</label>
                 <div style="display:flex; gap:8px;">
                     <button type="button" id="ng-paste-cancel" style="flex:1; padding:9px; border-radius:8px; background:#333; border:none; color:#ccc; cursor:pointer;">閉じる</button>
-                    <button type="button" id="ng-paste-ok" style="flex:2; padding:9px; border-radius:8px; background:linear-gradient(135deg,#c9a24a,#a8863a); border:none; color:#fff; font-weight:bold; cursor:pointer;">追加する</button>
+                    <button type="button" id="ng-paste-ok" style="flex:2; padding:9px; border-radius:8px; background:linear-gradient(135deg,#c9a24a,#a8863a); border:none; color:#fff; font-weight:400; cursor:pointer;">追加する</button>
                 </div>
             </div>`;
         document.body.appendChild(overlay);
@@ -1882,11 +1882,11 @@ window.App.Creator = {
                 <span style="color:#c9a24a; font-weight:900; font-size:0.85rem; min-width:18px; text-align:center;">${i + 1}</span>
                 <input type="text" class="letter-step-correct" maxlength="2" value="${step.correct || ''}" placeholder="正解" style="
                     width:42px; padding:6px 2px; text-align:center; background:#0c0c0f; border:1px solid #3a3a42;
-                    border-radius:6px; color:#00ff88; font-weight:bold; font-size:0.9rem; flex-shrink:0;
+                    border-radius:6px; color:#00ff88; font-weight:400; font-size:var(--fs-sm); flex-shrink:0;
                 ">
                 <div class="letter-step-dummies" style="display:flex; gap:4px; flex-wrap:wrap; flex:1; align-items:center;"></div>
                 <button type="button" class="letter-step-del-btn" title="この文字を削除" style="
-                    background:none; border:none; color:rgba(255,255,255,0.3); font-size:1rem; cursor:pointer; flex-shrink:0;
+                    background:none; border:none; color:rgba(255,255,255,0.3); font-size:var(--fs-md); cursor:pointer; flex-shrink:0;
                 ">×</button>
             `;
 
@@ -1897,7 +1897,7 @@ window.App.Creator = {
                 dInp.maxLength = 2;
                 dInp.value = d;
                 dInp.placeholder = 'ダミー';
-                dInp.style.cssText = 'width:36px; padding:5px 2px; text-align:center; background:#0c0c0f; border:1px dashed #3a3a42; border-radius:6px; color:#ff8888; font-size:0.8rem;';
+                dInp.style.cssText = 'width:36px; padding:5px 2px; text-align:center; background:#0c0c0f; border:1px dashed #3a3a42; border-radius:6px; color:#ff8888; font-size:var(--fs-sm);';
                 dInp.oninput = () => { step.dummies[di] = dInp.value; };
                 dummiesWrap.appendChild(dInp);
             });
@@ -1905,7 +1905,7 @@ window.App.Creator = {
             addDummyBtn.type = 'button';
             addDummyBtn.textContent = '+';
             addDummyBtn.title = 'ダミー文字を追加';
-            addDummyBtn.style.cssText = 'width:26px; height:26px; background:rgba(201, 162, 74,0.08); border:none; border-radius:6px; color:#c9a24a; cursor:pointer; font-size:0.85rem; flex-shrink:0;';
+            addDummyBtn.style.cssText = 'width:26px; height:26px; background:rgba(201, 162, 74,0.08); border:none; border-radius:6px; color:#c9a24a; cursor:pointer; font-size:var(--fs-sm); flex-shrink:0;';
             addDummyBtn.onclick = () => { step.dummies.push(''); this.renderLetterStepList(); };
             dummiesWrap.appendChild(addDummyBtn);
 
@@ -1920,7 +1920,7 @@ window.App.Creator = {
         const addBtn = document.createElement('button');
         addBtn.type = 'button';
         addBtn.textContent = '＋ 文字を追加';
-        addBtn.style.cssText = 'background:rgba(201, 162, 74,0.08); border:none; border-radius:8px; color:#c9a24a; padding:8px 20px; cursor:pointer; font-size:0.9rem; width:100%; margin-top:2px;';
+        addBtn.style.cssText = 'background:rgba(201, 162, 74,0.08); border:none; border-radius:8px; color:#c9a24a; padding:8px 20px; cursor:pointer; font-size:var(--fs-sm); width:100%; margin-top:2px;';
         addBtn.onclick = () => {
             this.currentLetterSteps.push({ correct: '', dummies: [] });
             this.renderLetterStepList();
@@ -2640,16 +2640,16 @@ window.App.Creator = {
             const pcClose0 = document.getElementById('creator-view')?.classList.contains('cp-on')
                 ? `<div class="bulk-pc-head"><b>まとめて貼り付け</b><button type="button" id="bulk-pc-close">閉じる</button></div>` : '';
             panel.innerHTML = `${pcClose0}
-                <p style="color:#c9c9cf; font-size:0.85rem; line-height:1.6; margin:0 0 8px;">パネルクイズは、盤面の下の「まとめて貼り付け」で入れます。</p>
+                <p style="color:#c9c9cf; font-size:var(--fs-sm); line-height:1.6; margin:0 0 8px;">パネルクイズは、盤面の下の「まとめて貼り付け」で入れます。</p>
                 <div class="bulk-guide"><span class="bg-q"><b>1行に1問</b>ジャンル［タブ］点［タブ］問題文［タブ］答え</span></div>
-                <p style="color:#6b6b74; font-size:0.72rem; line-height:1.5; margin:6px 0 10px;">表計算ソフトの4列をそのまま貼り付けられます。カンマ区切りでもOK。同じジャンルは同じ列にまとまります。</p>
-                <button type="button" id="bulk-open-board-paste" style="display:block; width:100%; padding:10px 4px; font-size:0.9rem; font-weight:bold; background:rgba(201, 162, 74,0.08); border:none; border-radius:8px; color:#c9a24a; cursor:pointer;">盤面のまとめて貼り付けを開く</button>`;
+                <p style="color:#6b6b74; font-size:var(--fs-sm); line-height:1.5; margin:6px 0 10px;">表計算ソフトの4列をそのまま貼り付けられます。カンマ区切りでもOK。同じジャンルは同じ列にまとまります。</p>
+                <button type="button" id="bulk-open-board-paste" style="display:block; width:100%; padding:10px 4px; font-size:var(--fs-sm); font-weight:400; background:rgba(201, 162, 74,0.08); border:none; border-radius:8px; color:#c9a24a; cursor:pointer;">盤面のまとめて貼り付けを開く</button>`;
             panel.querySelector('#bulk-pc-close')?.addEventListener('click', () => document.getElementById('creator-edit-subtab-home-btn')?.click());
             panel.querySelector('#bulk-open-board-paste').onclick = () => { const b = document.getElementById('pbq-board'); if (b) PB.openBoardPaste(b); };
             return;
         }
         if (!target) {
-            panel.innerHTML = `<p style="color:#666; font-size:0.8rem; text-align:center; padding:30px 0;">この形式では一括追加はご利用いただけません</p>`;
+            panel.innerHTML = `<p style="color:#666; font-size:var(--fs-sm); text-align:center; padding:30px 0;">この形式では一括追加はご利用いただけません</p>`;
             return;
         }
         const spec = this._bulkSpecs[target.specKey];
@@ -2680,18 +2680,18 @@ window.App.Creator = {
             ? `<div class="bulk-pc-head"><b>まとめて貼り付け</b><button type="button" id="bulk-pc-close">閉じる</button></div>` : '';
         panel.innerHTML = `${pcClose}
             ${mine.length ? `<div class="bulk-mode">${segBtn('add', '追加')}${segBtn('edit', 'まとめて編集')}</div>` : ''}
-            <div style="color:#8b8b95; font-size:0.75rem; font-weight:bold; margin-bottom:4px;">${editMode ? `今の問題（${mine.length}問）をメモの形で直す` : 'メモのように書いて、まとめて追加'}</div>
+            <div style="color:#8b8b95; font-size:var(--fs-sm); font-weight:400; margin-bottom:4px;">${editMode ? `今の問題（${mine.length}問）をメモの形で直す` : 'メモのように書いて、まとめて追加'}</div>
             ${guideHtml}
-            <div style="color:#6b6b74; font-size:0.7rem; line-height:1.5; margin-bottom:6px;">${memoHint}。問題と問題の間は空行で区切ります。${editMode ? '上から順に Q1、Q2… に入ります。画像・この問題のデザインなどはそのまま残ります。' : `表計算ソフトからのコピペ（${isDobon ? '問題文<span style="color:#c9a24a;">[タブ]</span>選択肢<span style="color:#c9a24a;">[タブ]</span>選択肢…。ダウトの前に「*」' : spec.hint}）もそのまま使えます。`}</div>
+            <div style="color:#6b6b74; font-size:var(--fs-sm); line-height:1.5; margin-bottom:6px;">${memoHint}。問題と問題の間は空行で区切ります。${editMode ? '上から順に Q1、Q2… に入ります。画像・この問題のデザインなどはそのまま残ります。' : `表計算ソフトからのコピペ（${isDobon ? '問題文<span style="color:#c9a24a;">[タブ]</span>選択肢<span style="color:#c9a24a;">[タブ]</span>選択肢…。ダウトの前に「*」' : spec.hint}）もそのまま使えます。`}</div>
             <textarea id="creator-bulk-input" placeholder="例:
 ${isTerritory ? '鮪\nまぐろ\n\n鯨\nくじら' : isDobon ? '日本にある山は？\n富士山\n北岳\n*エベレスト\n槍ヶ岳\n\n果物は？\nりんご\n*にんじん\nみかん' : spec.memo}" style="
                 display:block; width:100%; flex:1; height:auto !important; min-height:${editMode ? '50vh' : '140px'} !important; padding:10px; background:#0c0c0f; border:1px dashed rgba(255,255,255,0.25);
-                border-radius:8px; color:#fff; font-size:0.85rem; line-height:1.6; resize:vertical; box-sizing:border-box;
+                border-radius:8px; color:#fff; font-size:var(--fs-sm); line-height:1.6; resize:vertical; box-sizing:border-box;
                 outline:none; margin:0 0 6px;
             "></textarea>
-            <div id="creator-bulk-preview" style="color:#8b8b95; font-size:0.72rem; min-height:1.2em; margin:0 0 6px;"></div>
+            <div id="creator-bulk-preview" style="color:#8b8b95; font-size:var(--fs-sm); min-height:1.2em; margin:0 0 6px;"></div>
             <button id="creator-bulk-add-btn" style="
-                display:block; width:100%; padding:10px 4px; font-size:0.9rem; font-weight:bold;
+                display:block; width:100%; padding:10px 4px; font-size:var(--fs-sm); font-weight:400;
                 background:rgba(201, 162, 74,0.08); border:none;
                 border-radius:8px; color:#c9a24a; cursor:pointer; margin:0;
             ">${editMode ? 'この内容で置き換える' : '＋ まとめて追加'}</button>
@@ -2946,7 +2946,7 @@ ${isTerritory ? '鮪\nまぐろ\n\n鯨\nくじら' : isDobon ? '日本にある�
         if (!list) return;
         const questions = window.App.Data.createdQuestions;
         if (questions.length === 0) {
-            list.innerHTML = '<p style="color:#666; font-size:0.8rem; text-align:center; padding:20px 0;">0問</p>';
+            list.innerHTML = '<p style="color:#666; font-size:var(--fs-sm); text-align:center; padding:20px 0;">0問</p>';
             return;
         }
 
@@ -2966,7 +2966,7 @@ ${isTerritory ? '鮪\nまぐろ\n\n鯨\nくじら' : isDobon ? '日本にある�
                 ">
                     <span style="flex:1; min-width:0; font-size:0.8rem; color:${isEditing ? '#c9a24a' : bad ? '#fca5a5' : '#ddd'};">Q${i + 1}. ${displayQ}${shuffleIcon}${bad ? `<span style="margin-left:8px; font-size:0.7rem; color:#f87171; font-weight:bold;">未完成：${missing.join('・')}</span>` : ''}</span>
                     <button class="creator-qlist-del" data-idx="${i}" title="削除" style="
-                        background:none; border:none; color:rgba(255,255,255,0.35); font-size:0.9rem; cursor:pointer; padding:2px 6px; flex-shrink:0;
+                        background:none; border:none; color:rgba(255,255,255,0.35); font-size:var(--fs-sm); cursor:pointer; padding:2px 6px; flex-shrink:0;
                     ">×</button>
                 </div>
             `;
@@ -2974,7 +2974,7 @@ ${isTerritory ? '鮪\nまぐろ\n\n鯨\nくじら' : isDobon ? '日本にある�
 
         const badCount = window.App.QuizCheck ? window.App.QuizCheck.incompleteIn(questions).length : 0;
         list.innerHTML = `
-            <div style="color:#8b8b95; font-size:0.75rem; font-weight:bold; margin-bottom:6px;">作成済みの問題（クリックで編集） (${questions.length})</div>
+            <div style="color:#8b8b95; font-size:var(--fs-sm); font-weight:400; margin-bottom:6px;">作成済みの問題（クリックで編集） (${questions.length})</div>
             ${badCount ? `<div style="color:#f87171; font-size:0.72rem; margin-bottom:6px;">未完成の問題が${badCount}問あります。完成するまで出題できない</div>` : ''}
             ${rows}
         `;

@@ -245,7 +245,7 @@ App.Design = {
                     width:100%; height:32px; box-sizing:border-box; padding:0; border:1px solid #3a3a42; border-radius:6px; cursor:pointer;
                     background:${design[key] || 'transparent'};
                 "></button>
-                <span style="font-size:0.58rem; color:#8b8b95; white-space:nowrap;">${label}</span>
+                <span style="font-size:var(--fs-sm); color:#8b8b95; white-space:nowrap;">${label}</span>
                 ${extraHtml}
             </div>
         `;
@@ -267,20 +267,20 @@ App.Design = {
             <div style="display:flex; flex-direction:column; align-items:center; gap:3px; flex:1; min-width:0;">
                 <input type="text" data-key="${key}" value="${design[key] ?? ''}" style="
                     width:100%; height:${CONTROL_HEIGHT}; min-height:${CONTROL_HEIGHT}; margin:0; padding:0 4px; background:#1b1b20; border:1px solid #3a3a42;
-                    border-radius:6px; color:#fff; font-size:0.72rem; text-align:center; box-sizing:border-box;
+                    border-radius:6px; color:#fff; font-size:var(--fs-sm); text-align:center; box-sizing:border-box;
                 ">
-                <span style="font-size:0.58rem; color:#8b8b95; white-space:nowrap;">${label}</span>
+                <span style="font-size:var(--fs-sm); color:#8b8b95; white-space:nowrap;">${label}</span>
             </div>
         `;
         const miniSelect = (label, key, options) => `
             <div style="display:flex; flex-direction:column; align-items:center; gap:3px; flex:1; min-width:0;">
                 <select data-key="${key}" style="
                     width:100%; height:${CONTROL_HEIGHT}; min-height:${CONTROL_HEIGHT}; margin:0; padding:0 2px; background:#1b1b20; border:1px solid #3a3a42;
-                    border-radius:6px; color:#fff; font-size:0.66rem; box-sizing:border-box;
+                    border-radius:6px; color:#fff; font-size:var(--fs-sm); box-sizing:border-box;
                 ">
                     ${options.map(o => `<option value="${o.v}" ${(design[key] ?? '') === o.v ? 'selected' : ''}>${o.t}</option>`).join('')}
                 </select>
-                <span style="font-size:0.58rem; color:#8b8b95; white-space:nowrap;">${label}</span>
+                <span style="font-size:var(--fs-sm); color:#8b8b95; white-space:nowrap;">${label}</span>
             </div>
         `;
         const ALIGN_OPTS = [{ v: 'left', t: '左寄せ' }, { v: 'center', t: '中央' }, { v: 'right', t: '右寄せ' }];
@@ -318,7 +318,7 @@ App.Design = {
         // vertically against their (control + caption) height.
         const rowLabel = (text) => `
             <div class="ds-rowlabel" style="flex:0 0 34px; display:flex; align-items:center; justify-content:center;">
-                <span style="font-size:0.66rem; color:#8b8b95; font-weight:bold; white-space:nowrap;">${text}</span>
+                <span style="font-size:var(--fs-sm); color:#8b8b95; font-weight:400; white-space:nowrap;">${text}</span>
             </div>
         `;
 
@@ -339,7 +339,7 @@ App.Design = {
             if (!(c && c.titleEnabled && (c.currentType || '').startsWith('free'))) return '';
             return `<button type="button" data-select-object="qtitle" style="
                 width:100%; margin:0 0 8px; padding:5px 8px; background:rgba(255,215,0,0.08); border:1px dashed rgba(255,215,0,0.5);
-                border-radius:6px; color:#ffd700; font-size:0.7rem; cursor:pointer;">タイトルの文字・枠・背景を変える</button>`;
+                border-radius:6px; color:#ffd700; font-size:var(--fs-sm); cursor:pointer;">タイトルの文字・枠・背景を変える</button>`;
         };
         const OBJECT_TITLES = { question: '問題文', qtitle: 'タイトル', choices: choicesLabel, background: '全体背景', reveal: '正解表示' };
         // 何を編集するかの切り替え（プレビューを押して選ぶのと同じ。スマホの下から出るパネルでも選べるように）
@@ -364,7 +364,7 @@ App.Design = {
                             ${miniSelect('サイズ', 'qTitleFontSize', Q_TITLE_SIZE_OPTS)}
                             ${miniSelect('左右', 'qTitleAlign', ALIGN_OPTS)}
                         </div>
-                        <p style="color:#555; font-size:0.62rem; margin:4px 0 0;">※タイトルの文言はプレビューのタイトル欄に直接入力します</p>
+                        <p style="color:#555; font-size:var(--fs-sm); margin:4px 0 0;">※タイトルの文言はプレビューのタイトル欄に直接入力します</p>
                     `;
                 }
                 if (sel === 'choices') {
@@ -388,7 +388,7 @@ App.Design = {
                     if (!this._revealColorApplies()) {
                         return `
                             ${selectionHeader(sel)}
-                            <p style="color:#666; font-size:0.78rem; text-align:center; padding:20px 0;">この問題形式の正解表示は、色が決まった専用の演出のため変更できません</p>
+                            <p style="color:#666; font-size:var(--fs-sm); text-align:center; padding:20px 0;">この問題形式の正解表示は、色が決まった専用の演出のため変更できません</p>
                         `;
                     }
                     return `
@@ -399,13 +399,13 @@ App.Design = {
                             ${miniSelect('サイズ', 'revealFontSize', REVEAL_SIZE_OPTS)}
                             ${miniSelect('左右', 'revealAlign', ALIGN_OPTS)}
                         </div>
-                        <p style="color:#555; font-size:0.62rem; margin:4px 0 0;">※未設定の間は問題文の文字色がそのまま使われます</p>
+                        <p style="color:#555; font-size:var(--fs-sm); margin:4px 0 0;">※未設定の間は問題文の文字色がそのまま使われます</p>
                     `;
                 }
                 if (sel === 'background') {
                     return `
                         ${selectionHeader(sel)}
-                        <p style="color:#666; font-size:0.78rem; text-align:center; padding:20px 0;">全体背景に文字設定はありません</p>
+                        <p style="color:#666; font-size:var(--fs-sm); text-align:center; padding:20px 0;">全体背景に文字設定はありません</p>
                     `;
                 }
                 return `
@@ -429,7 +429,7 @@ App.Design = {
                             ${colorSwatch('タイトル枠', 'qTitleBorderColor')}
                             ${colorSwatch('タイトル背景', 'qTitleBgColor')}
                         </div>
-                        <p style="color:#555; font-size:0.62rem; margin:4px 0 0;">※未設定の間は枠・背景なし（文字だけ）で表示されます</p>
+                        <p style="color:#555; font-size:var(--fs-sm); margin:4px 0 0;">※未設定の間は枠・背景なし（文字だけ）で表示されます</p>
                     `;
                 }
 
@@ -443,11 +443,11 @@ App.Design = {
                         <div style="display:flex; gap:6px; margin-top:8px;">
                             <button type="button" id="design-grid-config-btn" style="
                                 flex:1; min-width:0; padding:6px 6px; background:#1b1b20; border:1px solid #3a3a42;
-                                border-radius:8px; color:#fff; font-size:0.72rem; cursor:pointer;
+                                border-radius:8px; color:#fff; font-size:var(--fs-sm); cursor:pointer;
                                 display:flex; flex-direction:row; align-items:center; justify-content:center; gap:5px;
                             ">
                                 <span>${choicesLabel}の配置</span>
-                                <span id="design-grid-summary" style="color:#c9a24a; font-weight:bold;">${gridSummary()}</span>
+                                <span id="design-grid-summary" style="color:#c9a24a; font-weight:400;">${gridSummary()}</span>
                             </button>
                         </div>
                         ${isPanel ? '' : `<div style="display:flex; gap:6px; margin-top:8px;">
@@ -458,9 +458,9 @@ App.Design = {
                             ${miniSelect('画像の見せ方', 'cImgMode', [{ v: '', t: '画像と文字' }, { v: 'only', t: '画像だけ' }])}
                             ${miniSelect('画像の大きさ', 'cImgSize', [{ v: 'small', t: '小' }, { v: '', t: '中' }, { v: 'large', t: '大' }])}
                         </div>
-                        <p style="color:#555; font-size:0.62rem; margin:4px 0 0;">※画像は問題を書く画面で、${choicesLabel}の行の画像ボタンから入れます（文字は正解発表で使うので必要です）</p>
+                        <p style="color:#555; font-size:var(--fs-sm); margin:4px 0 0;">※画像は問題を書く画面で、${choicesLabel}の行の画像ボタンから入れます（文字は正解発表で使うので必要です）</p>
                         <label class="ds-flag"><input type="checkbox" data-design-flag="playerImages" ${design.playerImages === 'off' ? '' : 'checked'}><span>解答者のスマホにも画像</span></label>
-                        <p style="color:#555; font-size:0.62rem; margin:2px 0 0;">※外すと解答者のスマホは画像を読み込まず、文字だけになります（画像が多い時に軽くなります。モニターには出ます）</p>` : ''}
+                        <p style="color:#555; font-size:var(--fs-sm); margin:2px 0 0;">※外すと解答者のスマホは画像を読み込まず、文字だけになります（画像が多い時に軽くなります。モニターには出ます）</p>` : ''}
                     `;
                 }
 
@@ -481,13 +481,13 @@ App.Design = {
                                         flex:1; min-width:0; height:32px; box-sizing:border-box; padding:0; border-radius:6px; cursor:pointer;
                                         border:1px ${hasBgImg ? 'solid #c9a24a' : 'dashed #3a3a42'};
                                         background:${hasBgImg ? `center/cover no-repeat url(${bgImg})` : '#1b1b20'};
-                                        color:#8b8b95; font-size:0.66rem;
+                                        color:#8b8b95; font-size:var(--fs-sm);
                                     ">${hasBgImg ? '' : `<span style="display:inline-flex; align-items:center; gap:4px;">${window.App.Icons.svg('image', 14)}画像を選ぶ</span>`}</button>
                                     ${hasBgImg ? `<button type="button" data-bgimg-clear title="画像を外す" style="
                                         flex:0 0 auto; width:28px; height:32px; padding:0; border:1px dashed #ff8888; border-radius:6px;
                                         background:none; color:#ff8888; cursor:pointer;">×</button>` : ''}
                                 </div>
-                                <span style="font-size:0.58rem; color:#8b8b95; white-space:nowrap;">背景画像</span>
+                                <span style="font-size:var(--fs-sm); color:#8b8b95; white-space:nowrap;">背景画像</span>
                                 <input type="file" accept="image/*" data-bgimg-input style="display:none;">
                             </div>
                         </div>
@@ -502,7 +502,7 @@ App.Design = {
                             <button type="button" data-qbg-pick class="ds-qbg-pick${qb ? ' has' : ''}" style="${qb ? `background:center/cover no-repeat url(${qb});` : ''}">${qb ? '' : `${window.App.Icons.svg('image', 14)}<span>画像を選ぶ</span>`}</button>
                             ${qb ? '<button type="button" data-qbg-clear class="ds-qbg-clear" title="外す">×</button>' : ''}
                         </div>
-                        <p style="color:#555; font-size:0.62rem; margin:4px 0 0;">※選ぶと、今書いている問題だけ背景が変わります（ほかの問題はセット全体の背景のまま）</p>`;
+                        <p style="color:#555; font-size:var(--fs-sm); margin:4px 0 0;">※選ぶと、今書いている問題だけ背景が変わります（ほかの問題はセット全体の背景のまま）</p>`;
                         })()}
                     `;
                 }
@@ -511,7 +511,7 @@ App.Design = {
                     if (!this._revealColorApplies()) {
                         return `
                             ${selectionHeader(sel)}
-                            <p style="color:#666; font-size:0.78rem; text-align:center; padding:20px 0;">この問題形式の正解表示は、色が決まった専用の演出のため変更できません</p>
+                            <p style="color:#666; font-size:var(--fs-sm); text-align:center; padding:20px 0;">この問題形式の正解表示は、色が決まった専用の演出のため変更できません</p>
                         `;
                     }
                     // 正解の位置は中央に大きく出す正解表示だけ（並べ替えは
@@ -525,7 +525,7 @@ App.Design = {
                             ${colorSwatch('正解背景', 'revealBgColor')}
                             ${isSortType ? '' : miniSelect('正解の位置', 'revealLayout', REVEAL_LAYOUT_OPTS)}
                         </div>
-                        <p style="color:#555; font-size:0.62rem; margin:4px 0 0;">※未設定の間は問題枠・問題背景の色がそのまま使われます</p>
+                        <p style="color:#555; font-size:var(--fs-sm); margin:4px 0 0;">※未設定の間は問題枠・問題背景の色がそのまま使われます</p>
                     `;
                 }
 
@@ -544,7 +544,7 @@ App.Design = {
                         ${miniSelect('画像の置き方', 'qImgLayout', [{ v: '', t: '文字の上' }, { v: 'side', t: '文字の横' }, { v: 'big', t: '大きく' }])}
                         ${miniSelect('画像の大きさ', 'qImgSize', [{ v: 'small', t: '小' }, { v: '', t: '中' }, { v: 'large', t: '大' }])}
                     </div>
-                    <p style="color:#555; font-size:0.62rem; margin:4px 0 0;">※画像そのものは、問題を書く画面で問題文の欄に入れます（問題ごと）</p>
+                    <p style="color:#555; font-size:var(--fs-sm); margin:4px 0 0;">※画像そのものは、問題を書く画面で問題文の欄に入れます（問題ごと）</p>
                         <label class="ds-flag"><input type="checkbox" data-design-flag="playerImages" ${design.playerImages === 'off' ? '' : 'checked'}><span>解答者のスマホにも画像</span></label>` : ''}
                 `;
             },
@@ -563,8 +563,8 @@ App.Design = {
                             border-radius:8px; color:#fff; cursor:pointer;
                         ">
                             <span style="display:flex; line-height:1;">${icon}</span>
-                            <span style="font-size:0.56rem; color:#8b8b95; white-space:nowrap;">${label}</span>
-                            <span style="font-size:0.52rem; color:${isSet ? '#c9a24a' : '#555'};">${isSet ? (hasFile ? 'あり' : 'URL') : '未設定'}</span>
+                            <span style="font-size:var(--fs-sm); color:#8b8b95; white-space:nowrap;">${label}</span>
+                            <span style="font-size:var(--fs-sm); color:${isSet ? '#c9a24a' : '#555'};">${isSet ? (hasFile ? 'あり' : 'URL') : '未設定'}</span>
                         </button>
                     `;
                 };
@@ -577,7 +577,7 @@ App.Design = {
                     </div>
                 `;
             },
-            animation: () => `<p style="color:#666; font-size:0.8rem; text-align:center; padding:30px 0;">モーションは準備中です</p>`,
+            animation: () => `<p style="color:#666; font-size:var(--fs-sm); text-align:center; padding:30px 0;">モーションは準備中です</p>`,
         };
 
         // プレビューで「ブリッジ」「結果」を選んでいる間は、同じ4タブの
@@ -596,13 +596,13 @@ App.Design = {
                     border-radius:8px; color:#fff; cursor:pointer;
                 ">
                     <span style="display:flex; line-height:1;">${icon}</span>
-                    <span style="font-size:0.56rem; color:#8b8b95; white-space:nowrap;">${label}</span>
-                    <span style="font-size:0.52rem; color:${isSet ? '#c9a24a' : '#555'};">${isSet ? 'あり' : '未設定'}</span>
+                    <span style="font-size:var(--fs-sm); color:#8b8b95; white-space:nowrap;">${label}</span>
+                    <span style="font-size:var(--fs-sm); color:${isSet ? '#c9a24a' : '#555'};">${isSet ? 'あり' : '未設定'}</span>
                 </button>
             `;
         };
         const bgImageCheck = (key, checked) => `
-            <label style="display:flex; align-items:center; gap:6px; margin-top:8px; color:#c9c9cf; font-size:0.72rem; cursor:pointer;">
+            <label style="display:flex; align-items:center; gap:6px; margin-top:8px; color:#c9c9cf; font-size:var(--fs-sm); cursor:pointer;">
                 <input type="checkbox" data-check-key="${key}" ${checked ? 'checked' : ''} style="accent-color:#c9a24a; cursor:pointer;">全体背景の画像を使う
             </label>
         `;
@@ -641,7 +641,7 @@ App.Design = {
             sound: () => `
                 ${slideHeader('ブリッジスライド')}
                 <div style="display:flex; gap:6px;">${slideSoundTile('問題番号音', 'seQNum', window.App.Icons.svg('hash'))}</div>
-                <p style="color:#555; font-size:0.62rem; margin:6px 0 0;">※「第○問」がモニターに出た瞬間に、モニター画面で鳴ります</p>
+                <p style="color:#555; font-size:var(--fs-sm); margin:6px 0 0;">※「第○問」がモニターに出た瞬間に、モニター画面で鳴ります</p>
             `,
             animation: bodyHtml.animation,
             // 演出 — ブリッジの見せ方の型
@@ -653,7 +653,7 @@ App.Design = {
                     ${slideHeader('ブリッジスライド')}
                     <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px;">
                         ${BV.STYLES.map(st => `
-                            <button type="button" data-bridge-style="${st.id}" style="padding:10px 4px; border-radius:8px; cursor:pointer; font-size:0.72rem; font-weight:bold;
+                            <button type="button" data-bridge-style="${st.id}" style="padding:10px 4px; border-radius:8px; cursor:pointer; font-size:var(--fs-sm); font-weight:400;
                                 background:${cur === st.id ? 'rgba(201, 162, 74,0.12)' : '#1b1b20'}; border:1px solid ${cur === st.id ? '#c9a24a' : '#3a3a42'}; color:${cur === st.id ? '#c9a24a' : '#e5e5e8'};">${st.name}</button>
                         `).join('')}
                     </div>
@@ -668,7 +668,7 @@ App.Design = {
                     ${colorSwatch('正解者の色', 'resultNameColor')}
                     ${miniSelect('正解者のサイズ', 'resultNameSize', RESULT_SIZE_OPTS)}
                 </div>
-                <p style="color:#555; font-size:0.62rem; margin:6px 0 0;">※早押し・順番などで出る「正解者」の画面の文字です</p>
+                <p style="color:#555; font-size:var(--fs-sm); margin:6px 0 0;">※早押し・順番などで出る「正解者」の画面の文字です</p>
             `,
             object: () => `
                 ${slideHeader('結果表示')}
@@ -676,12 +676,12 @@ App.Design = {
                     ${colorSwatch('背景色', 'resultBgColor')}
                 </div>
                 ${bgImageCheck('resultUseBgImage', design.resultUseBgImage !== false)}
-                <p style="color:#555; font-size:0.62rem; margin:6px 0 0;">※背景色が未設定の間は全体背景の色が使われます</p>
+                <p style="color:#555; font-size:var(--fs-sm); margin:6px 0 0;">※背景色が未設定の間は全体背景の色が使われます</p>
             `,
             sound: () => `
                 ${slideHeader('結果表示')}
                 <div style="display:flex; gap:6px;">${slideSoundTile('結果発表音', 'seResult', window.App.Icons.svg('trophy'))}</div>
-                <p style="color:#555; font-size:0.62rem; margin:6px 0 0;">※結果発表の画面に切り替わった瞬間に、モニター画面で鳴ります</p>
+                <p style="color:#555; font-size:var(--fs-sm); margin:6px 0 0;">※結果発表の画面に切り替わった瞬間に、モニター画面で鳴ります</p>
             `,
             animation: bodyHtml.animation,
         };
@@ -714,7 +714,7 @@ App.Design = {
             `,
             sound: () => `
                 ${slideHeader('タイトル画面')}
-                <p style="color:#666; font-size:0.78rem; text-align:center; padding:20px 0;">タイトル画面のサウンドは準備中です</p>
+                <p style="color:#666; font-size:var(--fs-sm); text-align:center; padding:20px 0;">タイトル画面のサウンドは準備中です</p>
             `,
             animation: bodyHtml.animation,
         };
@@ -741,12 +741,12 @@ App.Design = {
                             ${window.App.ChoiceSkin ? window.App.ChoiceSkin.miniHtml(t) : ''}
                         </div>
                         <span style="font-size:0.68rem; font-weight:bold; color:${on ? '#c9a24a' : '#e5e5e8'};">${t.name}${on && modified ? '<span style="color:#8b8b95; font-weight:normal;">（カスタム）</span>' : ''}</span>
-                        <span style="font-size:0.56rem; color:#8b8b95; line-height:1.3;">${t.desc}</span>
+                        <span style="font-size:var(--fs-sm); color:#8b8b95; line-height:1.3;">${t.desc}</span>
                     </button>
                 `;
             };
             // 段の見出し
-            const head = (t) => `<div style="margin:14px 0 6px; color:#8b8b95; font-size:0.7rem; font-weight:bold;">${t}</div>`;
+            const head = (t) => `<div style="margin:14px 0 6px; color:#8b8b95; font-size:var(--fs-sm); font-weight:400;">${t}</div>`;
             const chipBase = 'min-width:0; padding:8px 4px; border-radius:6px; cursor:pointer; text-align:center; box-sizing:border-box;';
             const chip = (on) => `${chipBase} background:${on ? '#26262d' : '#1b1b20'}; border:1px solid ${on ? '#c9a24a' : '#2c2c33'}; color:#e5e5e8;`;
             // 書体 — 名前をその書体で見せる
@@ -762,10 +762,10 @@ App.Design = {
                 const fx = Object.assign({}, f, { shadowColor: f.shadowColor || design.accentColor || '#00e5ff' });
                 return `<button type="button" data-tfx="${k}" style="${chip(curFx === k)} padding:6px 4px;">
                     <span style="display:block; padding:6px 0; border-radius:4px; background:${sampleBg}; color:${design.qTextColor || '#ffffff'}; font-family:${Themes.fontCss(curFont) || 'inherit'}; font-weight:900; font-size:1.15rem; ${Themes.fxInline(fx)}">第1問</span>
-                    <span style="display:block; margin-top:4px; font-size:0.62rem; color:${curFx === k ? '#c9a24a' : '#8b8b95'};">${f.name}</span>
+                    <span style="display:block; margin-top:4px; font-size:var(--fs-sm); color:${curFx === k ? '#c9a24a' : '#8b8b95'};">${f.name}</span>
                 </button>`;
             }).join('');
-            const flag = (k, label) => `<label style="display:flex; align-items:center; gap:6px; color:#e5e5e8; font-size:0.72rem; cursor:pointer;">
+            const flag = (k, label) => `<label style="display:flex; align-items:center; gap:6px; color:#e5e5e8; font-size:var(--fs-sm); cursor:pointer;">
                 <input type="checkbox" data-design-flag="${k}" ${design[k] !== 'off' ? 'checked' : ''} style="width:auto; margin:0; accent-color:#c9a24a;">${label}</label>`;
             const FX_STROKE = [{ v: '', t: 'テーマ標準' }, { v: 'none', t: 'なし' }, { v: 'thin', t: '細い' }, { v: 'thick', t: '太い' }];
             const FX_SHADOW = [{ v: '', t: 'テーマ標準' }, { v: 'none', t: 'なし' }, { v: 'drop', t: 'ふんわり' }, { v: 'offset', t: 'ずらし' }, { v: 'glow', t: '光る' }, { v: 'solid', t: '立体' }];
@@ -785,30 +785,30 @@ App.Design = {
                 <div style="display:flex; gap:6px; align-items:flex-start; flex-wrap:wrap;">
                     ${colorSwatch('アクセント', 'accentColor')}${colorSwatch('全体の背景', 'mainBgColor')}${colorSwatch('正解の色', 'revealBgColor')}${colorSwatch('外れの色', 'wrongColor')}
                 </div>
-                <p style="color:#555; font-size:0.62rem; margin:6px 0 0;">正解の色・外れの色は、正解の発表・解答の表示・ダウト・脱落などの画面で使います</p>
+                <p style="color:#555; font-size:var(--fs-sm); margin:6px 0 0;">正解の色・外れの色は、正解の発表・解答の表示・ダウト・脱落などの画面で使います</p>
                 ${head('ロゴ・飾り')}
                 ${(() => {
                     const POS = [{ v: 'tl', t: '左上' }, { v: 'tr', t: '右上' }, { v: 'bl', t: '左下' }, { v: 'br', t: '右下' }];
-                    const posChips = (key, def) => POS.map(o => `<button type="button" data-decor="${key}" data-val="${o.v}" style="${chip((design[key] || def) === o.v)} padding:6px 2px; font-size:0.72rem;">${o.t}</button>`).join('');
+                    const posChips = (key, def) => POS.map(o => `<button type="button" data-decor="${key}" data-val="${o.v}" style="${chip((design[key] || def) === o.v)} padding:6px 2px; font-size:var(--fs-sm);">${o.t}</button>`).join('');
                     const logo = design.logoImage || '';
                     const hasLogo = /^(data:|http)/.test(logo);
                     return `
                     <div class="ds-decor">
                         <div style="display:flex; gap:8px; align-items:center;">
-                            <button type="button" data-logo-pick style="flex:0 0 72px; height:48px; border-radius:8px; cursor:pointer; border:1px ${hasLogo ? 'solid #c9a24a' : 'dashed #3a3a42'}; background:${hasLogo ? `#1b1b20 center/contain no-repeat url(${logo})` : '#1b1b20'}; color:#8b8b95; font-size:0.66rem;">${hasLogo ? '' : 'ロゴ画像'}</button>
+                            <button type="button" data-logo-pick style="flex:0 0 72px; height:48px; border-radius:8px; cursor:pointer; border:1px ${hasLogo ? 'solid #c9a24a' : 'dashed #3a3a42'}; background:${hasLogo ? `#1b1b20 center/contain no-repeat url(${logo})` : '#1b1b20'}; color:#8b8b95; font-size:var(--fs-sm);">${hasLogo ? '' : 'ロゴ画像'}</button>
                             ${hasLogo ? '<button type="button" data-logo-clear style="flex:0 0 auto; height:48px; padding:0 10px; border:1px dashed #ff8888; border-radius:8px; background:none; color:#ff8888; cursor:pointer; font-size:0.72rem;">外す</button>' : '<span style="color:#6f6f78; font-size:0.66rem; line-height:1.4;">番組ロゴやスポンサーの画像（透明なPNGもそのまま使えます）</span>'}
                             <input type="file" accept="image/*" data-logo-input style="display:none;">
                         </div>
                         ${hasLogo ? `<div style="display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:4px; margin-top:6px;">${posChips('logoPos', 'tr')}</div>
                         <div style="display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:4px; margin-top:4px;">${[{ v: 's', t: '小' }, { v: 'm', t: '中' }, { v: 'l', t: '大' }].map(o => `<button type="button" data-decor="logoSize" data-val="${o.v}" style="${chip((design.logoSize || 'm') === o.v)} padding:6px 2px; font-size:0.72rem;">${o.t}</button>`).join('')}</div>` : ''}
-                        <input type="text" data-decor-text value="${String(design.cornerText || '').replace(/"/g, '&quot;')}" placeholder="すみに出す文字（例: 第3回 社内クイズ大会）" style="width:100%; box-sizing:border-box; margin:10px 0 0; padding:8px 10px; background:#1b1b20; border:1px solid #3a3a42; border-radius:8px; color:#fff; font-size:0.85rem;">
+                        <input type="text" data-decor-text value="${String(design.cornerText || '').replace(/"/g, '&quot;')}" placeholder="すみに出す文字（例: 第3回 社内クイズ大会）" style="width:100%; box-sizing:border-box; margin:10px 0 0; padding:8px 10px; background:#1b1b20; border:1px solid #3a3a42; border-radius:8px; color:#fff; font-size:var(--fs-sm);">
                         ${design.cornerText ? `<div style="display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:4px; margin-top:6px;">${posChips('cornerPos', 'tl')}</div>` : ''}
                     </div>`;
                 })()}
                 ${head('解答者のスマホ')}
                 ${flag('playerTheme', '解答者のスマホにもテーマ色')}
                 <details id="design-look-details" ${detailsOpen} style="margin-top:16px; border-top:1px solid #26262d; padding-top:10px;">
-                    <summary style="cursor:pointer; color:#e5e5e8; font-size:0.8rem; font-weight:bold; padding:6px 0;">詳細設定</summary>
+                    <summary style="cursor:pointer; color:#e5e5e8; font-size:var(--fs-sm); font-weight:400; padding:6px 0;">詳細設定</summary>
                     ${head('文字の飾り（詳細）')}
                     <div style="display:flex; gap:6px; align-items:flex-start;">
                         ${miniSelect('縁の太さ', 'tfx_stroke', FX_STROKE)}${fxSwatch('縁の色', 'tfx_strokeColor', eff.strokeColor)}
@@ -819,7 +819,7 @@ App.Design = {
                     <div style="display:flex; gap:14px; flex-wrap:wrap; margin-top:10px;">
                         ${flag('tfxQ', '問題文')}${flag('tfxC', '選択肢・パネル')}${flag('tfxB', '第◯問')}
                     </div>
-                    <p style="color:#555; font-size:0.62rem; margin:6px 0 0;">空欄でテーマ標準の色</p>
+                    <p style="color:#555; font-size:var(--fs-sm); margin:6px 0 0;">空欄でテーマ標準の色</p>
                     ${isPanel ? `${head('パネルの色')}
                     <div style="display:flex; gap:6px; flex-wrap:wrap;">
                         ${colorSwatch('パネル', 'pbBg')}${colorSwatch('数字', 'pbText')}${colorSwatch('枠', 'pbBorder')}
@@ -832,17 +832,17 @@ App.Design = {
                         // 問題の枠と解答の枠の割合（プレビューの境目をドラッグしても変えられる）
                         const r = Number(design.splitRatio) || 0;
                         return `
-                            <div style="margin:14px 0 6px; color:#8b8b95; font-size:0.7rem; font-weight:bold; display:flex; justify-content:space-between;">
+                            <div style="margin:14px 0 6px; color:#8b8b95; font-size:var(--fs-sm); font-weight:400; display:flex; justify-content:space-between;">
                                 <span>問題枠・解答枠の大きさ</span>
                                 <span id="split-ratio-val" style="color:#e5e5e8;">${r ? `問題 ${r}％` : '自動'}</span>
                             </div>
                             <div style="display:flex; gap:8px; align-items:center;">
                                 <input type="range" id="split-ratio-range" min="15" max="80" step="1" value="${r || 40}" style="flex:1; height:auto !important; min-height:0 !important; margin:0; accent-color:#c9a24a;">
-                                <button type="button" id="split-ratio-auto" style="flex:0 0 auto; padding:5px 10px; border-radius:6px; background:${r ? '#1b1b20' : 'rgba(201, 162, 74,0.12)'}; border:1px solid ${r ? '#3a3a42' : '#c9a24a'}; color:${r ? '#e5e5e8' : '#c9a24a'}; font-size:0.7rem; cursor:pointer;">自動</button>
+                                <button type="button" id="split-ratio-auto" style="flex:0 0 auto; padding:5px 10px; border-radius:6px; background:${r ? '#1b1b20' : 'rgba(201, 162, 74,0.12)'}; border:1px solid ${r ? '#3a3a42' : '#c9a24a'}; color:${r ? '#e5e5e8' : '#c9a24a'}; font-size:var(--fs-sm); cursor:pointer;">自動</button>
                             </div>
-                            <p style="color:#555; font-size:0.62rem; margin:6px 0 0;">プレビューの点線をドラッグしても変えられます</p>`;
+                            <p style="color:#555; font-size:var(--fs-sm); margin:6px 0 0;">プレビューの点線をドラッグしても変えられます</p>`;
                     })()}
-                    <p style="color:#555; font-size:0.62rem; margin:10px 0 0;">部品ごとの文字・色・形は「文字」「部品」で変えられます</p>
+                    <p style="color:#555; font-size:var(--fs-sm); margin:10px 0 0;">部品ごとの文字・色・形は「文字」「部品」で変えられます</p>
                 </details>
             `;
         };
@@ -855,10 +855,10 @@ App.Design = {
             // 時間の制限が「なし」の時はタイマーが出ないので、見た目の設定もしない
             if ((window.App.Data.currentConfig || {}).timeLimitEnabled !== 'on') {
                 return `
-                    <div style="padding:14px 12px; border-radius:10px; background:#17171b; border:1px solid #2a2a30; color:#c9c9cf; font-size:0.78rem; line-height:1.6;">
-                        <div style="color:#e5e5e8; font-weight:bold; margin-bottom:4px;">タイマー</div>
+                    <div style="padding:14px 12px; border-radius:10px; background:#17171b; border:1px solid #2a2a30; color:#c9c9cf; font-size:var(--fs-sm); line-height:1.6;">
+                        <div style="color:#e5e5e8; font-weight:400; margin-bottom:4px;">タイマー</div>
                         時間の制限が「なし」なので、タイマーは出ません。
-                        <button type="button" data-goto-rules-time style="display:block; width:100%; margin-top:10px; padding:10px; border-radius:8px; background:#1b1b20; border:1px solid #3a3a42; color:#fff; font-weight:bold; cursor:pointer;">ルールの「時間」で制限時間を決める</button>
+                        <button type="button" data-goto-rules-time style="display:block; width:100%; margin-top:10px; padding:10px; border-radius:8px; background:#1b1b20; border:1px solid #3a3a42; color:#fff; font-weight:400; cursor:pointer;">ルールの「時間」で制限時間を決める</button>
                     </div>
                     ${liveSection()}
                 `;
@@ -868,16 +868,16 @@ App.Design = {
             const warnSec = design.timerWarnSec !== undefined && design.timerWarnSec !== '' ? Number(design.timerWarnSec) : 5;
             const chk = (key, label, def) => {
                 const on = design[key] === undefined ? def : !!design[key];
-                return `<label style="display:flex; align-items:center; gap:6px; color:#c9c9cf; font-size:0.72rem; cursor:pointer;">
+                return `<label style="display:flex; align-items:center; gap:6px; color:#c9c9cf; font-size:var(--fs-sm); cursor:pointer;">
                     <input type="checkbox" data-timer-chk="${key}" ${on ? 'checked' : ''} style="width:auto; height:auto; min-height:0; margin:0; accent-color:#c9a24a;">${label}</label>`;
             };
             return `
-                <div id="design-timer-demo" style="margin-bottom:10px; padding:8px 10px; border-radius:8px; background:rgba(201, 162, 74,0.08); border:1px solid rgba(201, 162, 74,0.3); color:#7dd3fc; font-size:0.7rem; line-height:1.5;">
+                <div id="design-timer-demo" style="margin-bottom:10px; padding:8px 10px; border-radius:8px; background:rgba(201, 162, 74,0.08); border:1px solid rgba(201, 162, 74,0.3); color:#7dd3fc; font-size:var(--fs-sm); line-height:1.5;">
                     プレビューの問題の画面で、本番と同じ位置・大きさでタイマーが動きます。秒数はルールの「時間」で決めます。
                 </div>
                 <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin-bottom:10px;">
                     ${TV.STYLES.map(st => `
-                        <button type="button" data-timer-style="${st.id}" style="padding:8px 4px; border-radius:8px; cursor:pointer; font-size:0.72rem; font-weight:bold;
+                        <button type="button" data-timer-style="${st.id}" style="padding:8px 4px; border-radius:8px; cursor:pointer; font-size:var(--fs-sm); font-weight:400;
                             background:${cur === st.id ? 'rgba(201, 162, 74,0.12)' : '#1b1b20'}; border:1px solid ${cur === st.id ? '#c9a24a' : '#3a3a42'}; color:${cur === st.id ? '#c9a24a' : '#e5e5e8'};">${st.name}</button>
                     `).join('')}
                 </div>
@@ -890,7 +890,7 @@ App.Design = {
                     ${chk('timerWarnEdge', '残りわずかで画面のふちを赤く光らせる', false)}
                     ${chk('timerTickSound', '残りわずかで秒読み音を鳴らす（モニター）', false)}
                 </div>
-                <p style="color:#555; font-size:0.62rem; margin:8px 0 0;">※秒数や「1問ごと／セット全体」はルールの「制限時間」で決めます</p>
+                <p style="color:#555; font-size:var(--fs-sm); margin:8px 0 0;">※秒数や「1問ごと／セット全体」はルールの「制限時間」で決めます</p>
                 ${liveSection()}
             `;
         };
@@ -899,9 +899,9 @@ App.Design = {
         const liveSection = () => {
             const RE = window.App.RuleEngine;
             const ctx = (window.App.Config && window.App.Config._ruleContext) ? window.App.Config._ruleContext(window.App.Data.currentConfig || {}) : { mode: 'normal', autoJudge: true };
-            const head = `<div style="margin:14px 0 6px; padding-top:10px; border-top:1px solid #2a2a30; color:#e5e5e8; font-size:0.75rem; font-weight:bold;">解答状況の表示（モニター）</div>`;
+            const head = `<div style="margin:14px 0 6px; padding-top:10px; border-top:1px solid #2a2a30; color:#e5e5e8; font-size:var(--fs-sm); font-weight:400;">解答状況の表示（モニター）</div>`;
             if (ctx.mode !== 'normal') {
-                return head + `<p style="color:#6b6b74; font-size:0.66rem; margin:0;">全員が同時に答える時に設定できます。早押し・順番などは、〇×を判定した瞬間にモニターへ出ます。</p>`;
+                return head + `<p style="color:#6b6b74; font-size:var(--fs-sm); margin:0;">全員が同時に答える時に設定できます。早押し・順番などは、〇×を判定した瞬間にモニターへ出ます。</p>`;
             }
             if (!design.liveAnswerView) design.liveAnswerView = 'none';
             if (!design.speedReveal) design.speedReveal = 'none';
@@ -920,8 +920,8 @@ App.Design = {
                         { v: 'top', t: '正解者 早い順10人' },
                         { v: 'countup', t: '下位から順に発表' },
                     ])}
-                </div>` : `<p style="color:#6b6b74; font-size:0.66rem; margin:4px 0 0;">「正解者の早い順」は、選択式・並べ替え・文字パネルで使えます。</p>`}
-                <p style="color:#555; font-size:0.62rem; margin:6px 0 0;">※答えている間は正誤を伏せて表示します（まだ答えていない人に答えがばれないように）</p>`;
+                </div>` : `<p style="color:#6b6b74; font-size:var(--fs-sm); margin:4px 0 0;">「正解者の早い順」は、選択式・並べ替え・文字パネルで使えます。</p>`}
+                <p style="color:#555; font-size:var(--fs-sm); margin:6px 0 0;">※答えている間は正誤を伏せて表示します（まだ答えていない人に答えがばれないように）</p>`;
         };
         if (!activeBody.timer) activeBody.timer = timerBody;
         // 正解表示 — 判定演出・正解の出し方・併せて表示（reveal.js）
@@ -1161,7 +1161,7 @@ App.Design = {
             <div style="display:flex; gap:0; margin:-4px -4px 14px; border-radius:8px; overflow:hidden; border:1px solid #333;">
                 ${tabs.map(t => `
                     <button type="button" class="design-subtab-btn" data-tab="${t.key}" style="
-                        flex:1; height:32px; box-sizing:border-box; padding:0 2px; font-size:0.72rem; font-weight:bold; border:none; cursor:pointer;
+                        flex:1; height:32px; box-sizing:border-box; padding:0 2px; font-size:var(--fs-sm); font-weight:400; border:none; cursor:pointer;
                         display:flex; align-items:center; justify-content:center;
                         background:${this._activeDesignTab === t.key ? '#26262d' : '#1f1f24'}; color:${this._activeDesignTab === t.key ? '#e5e5e8' : '#8b8b95'};
                     ">${t.label}</button>
@@ -1209,20 +1209,20 @@ App.Design = {
             box-shadow:0 12px 30px rgba(0,0,0,0.6); padding:10px;
         `;
         pop.innerHTML = `
-            <div style="font-size:0.72rem; color:#ccc; font-weight:bold; margin-bottom:6px;">${label}</div>
+            <div style="font-size:var(--fs-sm); color:#ccc; font-weight:400; margin-bottom:6px;">${label}</div>
             <select id="color-popover-palette-select" style="
                 width:100%; padding:5px 6px; margin-bottom:6px; background:#1a1a1a; border:1px solid #333;
-                border-radius:6px; color:#ccc; font-size:0.68rem; font-weight:bold; box-sizing:border-box; cursor:pointer;
+                border-radius:6px; color:#ccc; font-size:var(--fs-sm); font-weight:400; box-sizing:border-box; cursor:pointer;
             ">
                 ${this._colorPalettes.map((p, i) => `<option value="${i}">${p.name}</option>`).join('')}
                 <option value="transparent">透明</option>
             </select>
             <div id="color-popover-grid" style="display:grid; grid-template-columns: repeat(5, 1fr); gap:4px; padding:2px 0 4px;"></div>
             <div style="display:flex; align-items:center; gap:6px; margin-top:2px;">
-                <label style="font-size:0.62rem; color:#8b8b95; flex:0 0 auto;">HEX</label>
+                <label style="font-size:var(--fs-sm); color:#8b8b95; flex:0 0 auto;">HEX</label>
                 <input type="text" id="color-popover-hex" value="${isHex(design[key]) ? design[key] : ''}" placeholder="#RRGGBB" style="
                     flex:1; min-width:0; padding:4px 6px; background:#0c0c0f; border:1px solid #3a3a42;
-                    border-radius:5px; color:#fff; font-size:0.72rem;
+                    border-radius:5px; color:#fff; font-size:var(--fs-sm);
                 ">
                 <input type="color" id="color-popover-native" title="詳細カスタム" value="${this._toHexOrDefault(design[key])}" style="
                     flex:0 0 24px; width:24px; height:24px; padding:0; border:1px solid #3a3a42; border-radius:5px; background:none; cursor:pointer;
@@ -1328,12 +1328,12 @@ App.Design = {
             bgImgEl.innerHTML = `
                 <div style="display:flex; align-items:center; gap:6px; margin-top:8px; padding-top:8px; border-top:1px dashed #333;">
                     <button type="button" id="color-popover-bgimg-file-btn" title="全体背景に画像を使う" style="
-                        flex:1; min-width:0; padding:5px 6px; font-size:0.68rem; background:none;
+                        flex:1; min-width:0; padding:5px 6px; font-size:var(--fs-sm); background:none;
                         border:1px dashed ${hasBgImg ? '#00ff88' : '#3a3a42'}; border-radius:5px;
                         color:${hasBgImg ? '#00ff88' : '#8b8b95'}; cursor:pointer;
                     ">画像を使う${hasBgImg ? '（設定済み）' : ''}</button>
                     ${hasBgImg ? `<button type="button" id="color-popover-bgimg-clear-btn" title="画像をクリア" style="
-                        flex:0 0 auto; padding:5px 8px; font-size:0.62rem; background:none; border:1px dashed #ff8888;
+                        flex:0 0 auto; padding:5px 8px; font-size:var(--fs-sm); background:none; border:1px dashed #ff8888;
                         border-radius:5px; color:#ff8888; cursor:pointer;
                     ">×</button>` : ''}
                     <input type="file" accept="image/*" id="color-popover-bgimg-file-input" style="display:none;">
@@ -1403,24 +1403,24 @@ App.Design = {
                     <button type="button" data-pick="" style="
                         display:flex; align-items:center; padding:9px 10px; text-align:left;
                         background:${!currentVal ? 'rgba(201, 162, 74,0.14)' : '#1b1b20'}; border:1px solid ${!currentVal ? '#c9a24a' : '#3a3a42'};
-                        border-radius:8px; color:#fff; cursor:pointer; font-size:0.85rem;
+                        border-radius:8px; color:#fff; cursor:pointer; font-size:var(--fs-sm);
                     ">未設定にする</button>
                     ${items.map(it => `
                         <div style="display:flex; align-items:center; gap:6px;">
                             <button type="button" data-pick="${it.id}" style="
                                 flex:1; min-width:0; display:flex; align-items:center; padding:9px 10px; text-align:left;
                                 background:${currentVal === it.data ? 'rgba(201, 162, 74,0.14)' : '#1b1b20'}; border:1px solid ${currentVal === it.data ? '#c9a24a' : '#3a3a42'};
-                                border-radius:8px; color:#fff; cursor:pointer; font-size:0.85rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+                                border-radius:8px; color:#fff; cursor:pointer; font-size:var(--fs-sm); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
                             ">${it.name}</button>
                             <button type="button" data-preview="${it.id}" title="再生して確認" style="flex:0 0 auto; display:flex; align-items:center; padding:8px 10px; background:#d97706; border:none; border-radius:6px; color:#fff; cursor:pointer;">${window.App.Icons.svg('play', 14)}</button>
                         </div>
                     `).join('')}
                     ${items.length === 0 ? '<p style="color:#666; font-size:0.78rem; text-align:center; margin:8px 0;">まだ音源が登録されていません</p>' : ''}
                 </div>
-                <label style="display:block; position:relative; overflow:hidden; box-sizing:border-box; width:100%; margin:0 0 8px; padding:9px; border-radius:8px; background:rgba(201, 162, 74,0.08); border:1px dashed rgba(201, 162, 74,0.4); color:#c9a24a; cursor:pointer; font-size:0.85rem; text-align:center;">＋ ファイルから追加（MP3など）
+                <label style="display:block; position:relative; overflow:hidden; box-sizing:border-box; width:100%; margin:0 0 8px; padding:9px; border-radius:8px; background:rgba(201, 162, 74,0.08); border:1px dashed rgba(201, 162, 74,0.4); color:#c9a24a; cursor:pointer; font-size:var(--fs-sm); text-align:center;">＋ ファイルから追加（MP3など）
                     <input type="file" accept="audio/*,.mp3,.m4a,.wav,.aac,.ogg" id="sound-modal-file-input" style="position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; height:100%;">
                 </label>
-                <p style="color:#666; font-size:0.66rem; margin:0 0 12px; line-height:1.4;">※追加した音源はサウンド編集の一覧にも入り、他のセットでも使えます</p>
+                <p style="color:#666; font-size:var(--fs-sm); margin:0 0 12px; line-height:1.4;">※追加した音源はサウンド編集の一覧にも入り、他のセットでも使えます</p>
                 <button type="button" id="sound-modal-close-btn" style="width:100%; padding:10px; border-radius:8px; background:#333; border:none; color:#ccc; cursor:pointer;">閉じる</button>
             </div>
         `;
@@ -1479,7 +1479,7 @@ App.Design = {
     gridLayoutButton: function (itemWord) {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.style.cssText = 'background:#1b1b20; border:1px solid #3a3a42; border-radius:8px; color:#fff; padding:5px 12px; cursor:pointer; font-size:0.8rem; white-space:nowrap;';
+        btn.style.cssText = 'background:#1b1b20; border:1px solid #3a3a42; border-radius:8px; color:#fff; padding:5px 12px; cursor:pointer; font-size:var(--fs-sm); white-space:nowrap;';
         const label = () => {
             const d = window.App.Data.currentDesign || {};
             const r = parseInt(d.gridRows) || 0, c = parseInt(d.gridCols) || 0;
@@ -1520,12 +1520,12 @@ App.Design = {
         overlay.innerHTML = `
             <div class="design-modal-content" style="max-width:300px; padding:22px !important;">
                 <h3 class="modal-title" style="font-size:1.05em; margin-bottom:6px;">${gridLabel}</h3>
-                <p style="color:#888; font-size:0.75rem; text-align:center; margin:0 0 16px;">
+                <p style="color:#888; font-size:var(--fs-sm); text-align:center; margin:0 0 16px;">
                     左上から順に敷き詰められ、余ったマスは空欄になります${choiceCount ? `（現在 ${choiceCount} 個）` : ''}
                 </p>
                 <div style="display:flex; gap:12px; margin-bottom:6px;">
                     <div style="flex:1;">
-                        <label style="color:#8b8b95; font-size:0.75rem; display:block; margin-bottom:4px; text-align:center;">行数</label>
+                        <label style="color:#8b8b95; font-size:var(--fs-sm); display:block; margin-bottom:4px; text-align:center;">行数</label>
                         <div class="gm-step">
                             <button type="button" class="gm-btn" data-gm="grid-modal-rows" data-d="-1" aria-label="1つ減らす">−</button>
                             <input type="number" id="grid-modal-rows" min="1" max="10" value="${design.gridRows || ''}" placeholder="自動" readonly>
@@ -1533,7 +1533,7 @@ App.Design = {
                         </div>
                     </div>
                     <div style="flex:1;">
-                        <label style="color:#8b8b95; font-size:0.75rem; display:block; margin-bottom:4px; text-align:center;">列数</label>
+                        <label style="color:#8b8b95; font-size:var(--fs-sm); display:block; margin-bottom:4px; text-align:center;">列数</label>
                         <div class="gm-step">
                             <button type="button" class="gm-btn" data-gm="grid-modal-cols" data-d="-1" aria-label="1つ減らす">−</button>
                             <input type="number" id="grid-modal-cols" min="1" max="10" value="${design.gridCols || ''}" placeholder="自動" readonly>
@@ -1541,11 +1541,11 @@ App.Design = {
                         </div>
                     </div>
                 </div>
-                <div id="grid-modal-error" style="color:#ff5555; font-size:0.75rem; text-align:center; min-height:1.2em; margin-bottom:6px;"></div>
+                <div id="grid-modal-error" style="color:#ff5555; font-size:var(--fs-sm); text-align:center; min-height:1.2em; margin-bottom:6px;"></div>
                 <div style="display:flex; gap:10px; margin-top:10px;">
                     <button type="button" id="grid-modal-cancel" style="flex:1; padding:10px; border-radius:8px; background:#333; border:none; color:#ccc; cursor:pointer;">キャンセル</button>
                     <button type="button" id="grid-modal-clear" style="flex:1; padding:10px; border-radius:8px; background:#333; border:none; color:#ccc; cursor:pointer;">自動に戻す</button>
-                    <button type="button" id="grid-modal-ok" style="flex:1; padding:10px; border-radius:8px; background:#c9a24a; border:none; color:#000; font-weight:bold; cursor:pointer;">決定</button>
+                    <button type="button" id="grid-modal-ok" style="flex:1; padding:10px; border-radius:8px; background:#c9a24a; border:none; color:#000; font-weight:400; cursor:pointer;">決定</button>
                 </div>
             </div>
         `;

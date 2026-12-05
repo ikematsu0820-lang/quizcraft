@@ -20,15 +20,15 @@
     function qcCssRetry(l) { if (l.dataset.retried) return; l.dataset.retried = '1'; l.href = l.href.split('&r=')[0] + '&r=' + Date.now(); }
     </script>
     <link rel="stylesheet" href="style_common.css?v=126" onerror="qcCssRetry(this)">
-    <link rel="stylesheet" href="style_host.css?v=197" onerror="qcCssRetry(this)">
+    <link rel="stylesheet" href="style_host.css?v=198" onerror="qcCssRetry(this)">
     <link rel="stylesheet" href="style_player.css?v=129" onerror="qcCssRetry(this)">
     <link rel="stylesheet" href="style_viewer.css?v=118" onerror="qcCssRetry(this)">
     <link rel="stylesheet" href="choice_skin.css?v=5">
-    <link rel="stylesheet" href="rule_panel.css?v=13">
-    <link rel="stylesheet" href="panel_board.css?v=16">
+    <link rel="stylesheet" href="rule_panel.css?v=14">
+    <link rel="stylesheet" href="panel_board.css?v=17">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap">
     <!-- 作る側・出す側の見た目（いちばん最後に読む） -->
-    <link rel="stylesheet" href="style_app.css?v=5" onerror="qcCssRetry(this)">
+    <link rel="stylesheet" href="style_app.css?v=6" onerror="qcCssRetry(this)">
 </head>
 
 <body>
@@ -52,7 +52,7 @@
             <!-- 区切り線 -->
             <div style="display:flex; align-items:center; gap:12px; margin:30px 0 20px 0;">
                 <div style="flex:1; height:1px; background:rgba(255,255,255,0.15);"></div>
-                <span style="color:#6b6b74; font-size:0.85rem; white-space:nowrap;">または</span>
+                <span style="color:#6b6b74; font-size:var(--fs-sm); white-space:nowrap;">または</span>
                 <div style="flex:1; height:1px; background:rgba(255,255,255,0.15);"></div>
             </div>
 
@@ -96,7 +96,7 @@
             <button class="header-back-btn back-to-menu">メニュー</button>
         </div>
         <div style="max-width:600px; margin:0 auto; width:100%; padding:0 16px 30px; box-sizing:border-box;">
-            <p style="color:#888; font-size:0.8rem; margin:0 0 16px;">ここでアップロードした音源が、問題作成の「デザイン」の「サウンド」タブで選べるようになります。</p>
+            <p style="color:#888; font-size:var(--fs-sm); margin:0 0 16px;">ここでアップロードした音源が、問題作成の「デザイン」の「サウンド」タブで選べるようになります。</p>
             <div id="sound-library-body"></div>
         </div>
     </div>
@@ -158,7 +158,7 @@
         <div class="view-header" style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #333; padding-bottom:12px; margin-bottom:16px;">
             <div style="min-width:0; flex:1; margin-right:12px;">
                 <!-- セット名（長い時は…で省略）— タップで名前を変更（App.Creator.editSetTitle） -->
-                <h2 id="creator-set-title" title="タップしてセット名を変更" style="margin:0; font-size:1.3rem; cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%;">問題作成</h2>
+                <h2 id="creator-set-title" title="タップしてセット名を変更" style="margin:0; font-size:var(--fs-lg); cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%;">問題作成</h2>
                 <!-- 番組IDの表示は不要（要素はスクリプトが値を入れるので残して非表示） -->
                 <div style="display:none;">ID: <span id="creator-show-id">---</span></div>
                 <!-- 今の遊び方（play_style.js）— 押すとルールを開く -->
@@ -194,11 +194,11 @@
                     <!-- プレビューに出す画面の切替（タイトル→ブリッジ→問題→正解→結果。最初は問題）—
                          App.Creator.setPreviewSlide() -->
                     <div id="creator-preview-slide-tabs" style="margin-left:auto; display:flex; gap:0; border:1px solid #333; border-radius:6px; overflow:hidden;">
-                        <button type="button" data-preview-slide="title" style="padding:3px 8px; font-size:0.66rem; font-weight:bold; border:none; cursor:pointer; color:#fff; background:#1b1b20;">タイトル</button>
-                        <button type="button" data-preview-slide="bridge" style="padding:3px 8px; font-size:0.66rem; font-weight:bold; border:none; cursor:pointer; color:#fff; background:#1b1b20;">第○問</button>
-                        <button type="button" data-preview-slide="question" style="padding:3px 8px; font-size:0.66rem; font-weight:bold; border:none; cursor:pointer; color:#fff; background:#1b1b20;">問題</button>
-                        <button type="button" data-preview-slide="answer" style="padding:3px 8px; font-size:0.66rem; font-weight:bold; border:none; cursor:pointer; color:#fff; background:#1b1b20;">正解</button>
-                        <button type="button" data-preview-slide="result" style="padding:3px 8px; font-size:0.66rem; font-weight:bold; border:none; cursor:pointer; color:#fff; background:#1b1b20;">結果</button>
+                        <button type="button" data-preview-slide="title" style="padding:3px 8px; font-size:var(--fs-sm); font-weight:400; border:none; cursor:pointer; color:#fff; background:#1b1b20;">タイトル</button>
+                        <button type="button" data-preview-slide="bridge" style="padding:3px 8px; font-size:var(--fs-sm); font-weight:400; border:none; cursor:pointer; color:#fff; background:#1b1b20;">第○問</button>
+                        <button type="button" data-preview-slide="question" style="padding:3px 8px; font-size:var(--fs-sm); font-weight:400; border:none; cursor:pointer; color:#fff; background:#1b1b20;">問題</button>
+                        <button type="button" data-preview-slide="answer" style="padding:3px 8px; font-size:var(--fs-sm); font-weight:400; border:none; cursor:pointer; color:#fff; background:#1b1b20;">正解</button>
+                        <button type="button" data-preview-slide="result" style="padding:3px 8px; font-size:var(--fs-sm); font-weight:400; border:none; cursor:pointer; color:#fff; background:#1b1b20;">結果</button>
                     </div>
                 </div>
 
@@ -273,10 +273,10 @@
                          with #creator-options-extra by toggleInlinePanel). -->
                     <div id="creator-edit-subtabs" class="hidden" style="display:flex; gap:0; margin:-4px -4px 10px; border-radius:8px; overflow:hidden; border:1px solid #333;">
                         <button type="button" id="creator-edit-subtab-home-btn" class="creator-edit-subtab-btn" style="
-                            flex:1; padding:8px 2px; font-size:0.8rem; font-weight:bold; border:none; cursor:pointer; color:#fff;
+                            flex:1; padding:8px 2px; font-size:var(--fs-sm); font-weight:400; border:none; cursor:pointer; color:#fff;
                         ">この問題の設定</button>
                         <button type="button" id="creator-edit-subtab-bulk-btn" class="creator-edit-subtab-btn" style="
-                            flex:1; padding:8px 2px; font-size:0.8rem; font-weight:bold; border:none; cursor:pointer; color:#fff;
+                            flex:1; padding:8px 2px; font-size:var(--fs-sm); font-weight:400; border:none; cursor:pointer; color:#fff;
                         ">まとめて貼り付け</button>
                     </div>
 
@@ -299,11 +299,11 @@
                     <div id="creator-inline-rules" class="hidden">
                         <div id="creator-rules-summary"></div>
                         <div id="creator-rules-subtabs" style="display:flex; gap:0; margin:0 -4px 10px; border-radius:8px; overflow:hidden; border:1px solid #333;">
-                            <button type="button" data-rules-subtab="format" class="creator-rules-subtab-btn" style="flex:1; padding:8px 2px; font-size:0.8rem; font-weight:bold; border:none; cursor:pointer; color:#fff;">解答</button>
-                            <button type="button" data-rules-subtab="correct" class="creator-rules-subtab-btn" style="flex:1; padding:8px 2px; font-size:0.8rem; font-weight:bold; border:none; cursor:pointer; color:#fff;">配点</button>
-                            <button type="button" data-rules-subtab="wrong" class="creator-rules-subtab-btn" style="flex:1; padding:8px 2px; font-size:0.8rem; font-weight:bold; border:none; cursor:pointer; color:#fff;">誤答</button>
-                            <button type="button" data-rules-subtab="win" class="creator-rules-subtab-btn" style="flex:1; padding:8px 2px; font-size:0.8rem; font-weight:bold; border:none; cursor:pointer; color:#fff;">勝敗</button>
-                            <button type="button" data-rules-subtab="time" class="creator-rules-subtab-btn" style="flex:1; padding:8px 2px; font-size:0.8rem; font-weight:bold; border:none; cursor:pointer; color:#fff;">時間</button>
+                            <button type="button" data-rules-subtab="format" class="creator-rules-subtab-btn" style="flex:1; padding:8px 2px; font-size:var(--fs-sm); font-weight:400; border:none; cursor:pointer; color:#fff;">解答</button>
+                            <button type="button" data-rules-subtab="correct" class="creator-rules-subtab-btn" style="flex:1; padding:8px 2px; font-size:var(--fs-sm); font-weight:400; border:none; cursor:pointer; color:#fff;">配点</button>
+                            <button type="button" data-rules-subtab="wrong" class="creator-rules-subtab-btn" style="flex:1; padding:8px 2px; font-size:var(--fs-sm); font-weight:400; border:none; cursor:pointer; color:#fff;">誤答</button>
+                            <button type="button" data-rules-subtab="win" class="creator-rules-subtab-btn" style="flex:1; padding:8px 2px; font-size:var(--fs-sm); font-weight:400; border:none; cursor:pointer; color:#fff;">勝敗</button>
+                            <button type="button" data-rules-subtab="time" class="creator-rules-subtab-btn" style="flex:1; padding:8px 2px; font-size:var(--fs-sm); font-weight:400; border:none; cursor:pointer; color:#fff;">時間</button>
                         </div>
                         <div id="creator-rules-sub-format">
                             <!-- 解答形式 (subtype, e.g. 口頭/手書き) and 解答権
@@ -314,16 +314,16 @@
                                 <div id="creator-opt-subtype-area" class="hidden" style="flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; gap:3px;">
                                     <select id="creator-opt-subtype" style="
                                         width:100%; margin:0; padding:6px 8px; background:#1b1b20; border:1px solid #3a3a42;
-                                        border-radius:8px; color:#fff; font-size:0.85rem;
+                                        border-radius:8px; color:#fff; font-size:var(--fs-sm);
                                     "></select>
-                                    <span style="font-size:0.58rem; color:#8b8b95; white-space:nowrap;">解答形式</span>
+                                    <span style="font-size:var(--fs-sm); color:#8b8b95; white-space:nowrap;">解答形式</span>
                                 </div>
                                 <div style="flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; gap:3px;">
                                     <select id="creator-mode-select" style="
                                         width:100%; margin:0; padding:6px 8px; background:#1b1b20; border:1px solid #3a3a42;
-                                        border-radius:8px; color:#fff; font-size:0.85rem;
+                                        border-radius:8px; color:#fff; font-size:var(--fs-sm);
                                     "></select>
-                                    <span style="font-size:0.58rem; color:#8b8b95; white-space:nowrap;">解答権</span>
+                                    <span style="font-size:var(--fs-sm); color:#8b8b95; white-space:nowrap;">解答権</span>
                                 </div>
                             </div>
                             <div id="creator-inline-mode-body"></div>
@@ -350,25 +350,25 @@
                      it's the same width and visually attached, no gap. ===== -->
                 <div id="creator-action-bar" style="display:flex; border-top:1px solid #2a2a2a;">
                     <button id="creator-rule-list-btn" class="creator-rule-btn" style="
-                        flex:1; height:32px; box-sizing:border-box; padding:0 4px; font-size:0.8rem; font-weight:bold;
+                        flex:1; height:32px; box-sizing:border-box; padding:0 4px; font-size:var(--fs-sm); font-weight:400;
                         display:flex; align-items:center; justify-content:center;
                         background:#1f1f24; border:none;
                         color:#fff; cursor:pointer;
                     ">問題リスト</button>
                     <button id="creator-rule-design-btn" class="creator-rule-btn" style="
-                        flex:1; height:32px; box-sizing:border-box; padding:0 4px; font-size:0.8rem; font-weight:bold;
+                        flex:1; height:32px; box-sizing:border-box; padding:0 4px; font-size:var(--fs-sm); font-weight:400;
                         display:flex; align-items:center; justify-content:center;
                         background:#1f1f24; border:none; border-left:1px solid rgba(255,255,255,0.15);
                         color:#fff; cursor:pointer;
                     ">デザイン</button>
             <button id="creator-rule-settings-btn" class="creator-rule-btn" style="
-                flex:1; height:32px; box-sizing:border-box; padding:0 4px; font-size:0.8rem; font-weight:bold;
+                flex:1; height:32px; box-sizing:border-box; padding:0 4px; font-size:var(--fs-sm); font-weight:400;
                 display:flex; align-items:center; justify-content:center;
                 background:#1f1f24; border:none; border-left:1px solid rgba(255,255,255,0.15);
                 color:#fff; cursor:pointer;
             ">ルール設定</button>
             <button id="creator-inline-edit-toggle" class="creator-rule-btn" style="
-                flex:1; height:32px; box-sizing:border-box; padding:0 4px; font-size:0.8rem; font-weight:bold;
+                flex:1; height:32px; box-sizing:border-box; padding:0 4px; font-size:var(--fs-sm); font-weight:400;
                 display:flex; align-items:center; justify-content:center;
                 background:#1f1f24; border:none; border-left:1px solid rgba(255,255,255,0.15);
                 color:#fff; cursor:pointer;
@@ -385,13 +385,13 @@
                  an intentional gap, not just leftover slack. -->
             <div id="creator-inline-listactions" class="hidden" style="display:flex; gap:8px; margin-top:3px;">
                 <button id="creator-inline-add-btn" style="
-                    flex:1; height:32px; box-sizing:border-box; padding:0 4px; font-size:0.85rem; font-weight:bold;
+                    flex:1; height:32px; box-sizing:border-box; padding:0 4px; font-size:var(--fs-sm); font-weight:400;
                     display:flex; align-items:center; justify-content:center;
                     background:linear-gradient(135deg, #c9a24a 0%, #a8863a 100%);
                     border:none; border-radius:10px; color:#fff; cursor:pointer;
                 ">追加して次へ</button>
                 <button id="creator-inline-save-btn" style="
-                    flex:1; height:32px; box-sizing:border-box; padding:0 4px; font-size:0.85rem; font-weight:bold;
+                    flex:1; height:32px; box-sizing:border-box; padding:0 4px; font-size:var(--fs-sm); font-weight:400;
                     display:flex; align-items:center; justify-content:center;
                     background:#1b1b20; border:1px solid #3a3a42;
                     border-radius:10px; color:#fff; cursor:pointer;
@@ -416,7 +416,7 @@
 
         <div class="fixed-bottom-action-area" style="padding:20px; background:#111; border-top:1px solid #333;">
             <button id="prog-add-set-btn" class="btn-primary btn-block mb-10"
-                style="padding:15px; font-size:1.1em; font-weight:bold;">+ 追加</button>
+                style="padding:15px; font-size:1.1em; font-weight:400;">+ 追加</button>
             <select id="prog-set-select" class="btn-block config-select mb-20"></select>
 
             <button id="prog-open-load-modal-btn" class="btn-dark btn-block" style="opacity:0.7;">
@@ -447,14 +447,14 @@
                 style="display:flex; justify-content:space-between; align-items:center; padding:8px 20px; background:#111; border-bottom:1px solid #333; flex-shrink:0;">
                 <div style="display:flex; gap:20px; align-items:center;">
                     <div class="room-info">
-                        <span style="color:#888; font-size:12px; display:block;">部屋コード</span>
+                        <span style="color:#888; font-size:var(--fs-sm); display:block;">部屋コード</span>
                         <span id="studio-header-room-id"
-                            style="color:#dcc078; font-size:24px; font-family:monospace; font-weight:bold; white-space:nowrap;">---</span>
+                            style="color:#dcc078; font-size:24px; font-family:monospace; font-weight:400; white-space:nowrap;">---</span>
                     </div>
                     <div class="room-info">
-                        <span style="color:#888; font-size:12px; display:block;">参加者</span>
+                        <span style="color:#888; font-size:var(--fs-sm); display:block;">参加者</span>
                         <span id="studio-player-count-display"
-                            style="color:#fff; font-size:24px; font-weight:bold;">0</span>
+                            style="color:#fff; font-size:24px; font-weight:400;">0</span>
                     </div>
                 </div>
                 <button id="host-close-studio-btn-simple" class="header-back-btn back-to-menu">メニュー</button>
@@ -468,7 +468,7 @@
                 <div style="display:flex; gap:12px; align-items:stretch; width:100%; max-width:600px; margin-bottom:10px;">
                 <div id="studio-status-wrapper" style="flex:1; min-width:0;">
                     <div id="studio-q-number-large"
-                        style="background:#e0e0e0; color:#111; font-size:14px; font-weight:800; display:flex; align-items:center; justify-content:center; margin-bottom:8px; border-radius:8px; box-shadow:0 4px 10px rgba(0,0,0,0.3); border-bottom:2px solid #bbb; text-align:center;">
+                        style="background:#e0e0e0; color:#111; font-size:var(--fs-sm); font-weight:400; display:flex; align-items:center; justify-content:center; margin-bottom:8px; border-radius:8px; box-shadow:0 4px 10px rgba(0,0,0,0.3); border-bottom:2px solid #bbb; text-align:center;">
                         ---</div>
                     <div id="studio-monitor-status-row" style="display:flex; justify-content:space-between; gap:8px;">
                         <div class="studio-status-indicator" id="status-ind-qnum">番号表示</div>
@@ -479,12 +479,12 @@
                 </div>
                 <button type="button" id="console-participants-toggle" style="
                     flex:0 0 auto; min-width:130px; padding:0 14px; border-radius:12px; cursor:pointer;
-                    background:#26262d; color:#e5e5e8; border:1px solid #3a3a42; font-size:15px; font-weight:bold;
+                    background:#26262d; color:#e5e5e8; border:1px solid #3a3a42; font-size:var(--fs-sm); font-weight:400;
                 ">参加者リスト</button>
                 </div>
 
                 <div id="studio-step-display"
-                    style="display:none; color:#888; margin-bottom:10px; font-size:14px; letter-spacing:1px;">
+                    style="display:none; color:#888; margin-bottom:10px; font-size:var(--fs-sm); letter-spacing:1px;">
                     WAITING</div>
 
 
@@ -500,17 +500,17 @@
 
             <div id="studio-loader-ui" class="hidden"
                 style="width:100%; max-width:500px; margin-bottom:20px; background:#222; border:1px solid #444; border-radius:12px; padding:20px; box-shadow:0 10px 30px rgba(0,0,0,0.5);">
-                <div style="color:#dcc078; font-size:1.2em; font-weight:bold; margin-bottom:15px; text-align:center;">
+                <div style="color:#dcc078; font-size:1.2em; font-weight:400; margin-bottom:15px; text-align:center;">
                     出題するセット</div>
                 <select id="studio-program-select" class="btn-block config-select mb-15" style="padding:10px;"></select>
 
                 <div style="display:flex; gap:8px; margin-bottom:15px;">
                     <button type="button" id="studio-mode-normal-btn" style="
-                        flex:1; padding:10px 4px; border-radius:10px; font-weight:bold; cursor:pointer;
+                        flex:1; padding:10px 4px; border-radius:10px; font-weight:400; cursor:pointer;
                         border:2px solid #c9a24a; background:rgba(201, 162, 74,0.1); color:#c9a24a;
                     ">通常</button>
                     <button type="button" id="studio-mode-solo-btn" style="
-                        flex:1; padding:10px 4px; border-radius:10px; font-weight:bold; cursor:pointer;
+                        flex:1; padding:10px 4px; border-radius:10px; font-weight:400; cursor:pointer;
                         border:2px solid #333; background:#1a1a1a; color:#ccc;
                     ">ソロ挑戦</button>
                 </div>
@@ -529,7 +529,7 @@
                 </div>
 
                 <button id="studio-load-program-btn" class="btn-primary btn-block"
-                    style="padding:12px; font-weight:bold; font-size:1.1em;">この内容で始める</button>
+                    style="padding:12px; font-weight:400; font-size:1.1em;">この内容で始める</button>
             </div>
 
             <!-- 参加者と解答ボード: 左に参加者（解答を送った人は赤く光る）、名前を
@@ -537,7 +537,7 @@
                  （App.Studio.renderAnswerDesk） -->
             <div class="simple-player-section" style="width:100%; max-width:600px; margin:0 0 12px;">
                 <div
-                    style="color:#666; font-size:12px; margin-bottom:10px; border-bottom:1px solid #333; padding-bottom:5px;">
+                    style="color:#666; font-size:var(--fs-sm); margin-bottom:10px; border-bottom:1px solid #333; padding-bottom:5px;">
                     解答済み</div>
                 <div id="console-answer-desk" style="display:flex; gap:10px; align-items:stretch;">
                     <div id="console-player-horizontal-list"
@@ -551,7 +551,7 @@
 
             <!-- 参加者のページ（「参加者を見る」で解答ボードと切り替え）— 全員の名前と得点 -->
             <div id="console-participants-page" class="hidden" style="width:100%; max-width:600px; margin:0 0 12px;">
-                <div id="console-participants-title" style="color:#666; font-size:12px; margin-bottom:10px; border-bottom:1px solid #333; padding-bottom:5px;">参加者</div>
+                <div id="console-participants-title" style="color:#666; font-size:var(--fs-sm); margin-bottom:10px; border-bottom:1px solid #333; padding-bottom:5px;">参加者</div>
                 <div id="console-participants-grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(130px, 1fr)); gap:8px;"></div>
             </div>
 
@@ -561,15 +561,15 @@
 
                 <!-- 1. Question Text -->
                 <div style="background:#333; padding:10px 15px; border-bottom:1px solid #444;">
-                    <div style="font-size:10px; color:#888; margin-bottom:4px;">問題</div>
-                    <div id="console-card-question" style="color:#fff; font-size:14px; line-height:1.4;">---</div>
+                    <div style="font-size:var(--fs-sm); color:#888; margin-bottom:4px;">問題</div>
+                    <div id="console-card-question" style="color:#fff; font-size:var(--fs-sm); line-height:1.4;">---</div>
                 </div>
 
                 <!-- 2. Correct Answer -->
                 <div
                     style="background:#2a2a2a; padding:8px 15px; border-bottom:1px solid #444; display:flex; justify-content:space-between; align-items:center;">
-                    <div style="font-size:10px; color:#888;">正解</div>
-                    <div id="console-card-correct" style="color:#2ecc71; font-weight:bold; font-size:14px;">---</div>
+                    <div style="font-size:var(--fs-sm); color:#888;">正解</div>
+                    <div id="console-card-correct" style="color:#2ecc71; font-weight:400; font-size:var(--fs-sm);">---</div>
                 </div>
 
             </div>
@@ -582,8 +582,8 @@
                     width: 100%;
                     max-width: 400px;
                     height: 45px;
-                    font-size: 20px;
-                    font-weight: bold;
+                    font-size: var(--fs-lg);
+                    font-weight: 400;
                     border-radius: 12px;
                     background: linear-gradient(135deg, #c9a24a 0%, #a8863a 100%);
                     border: none;
@@ -599,12 +599,12 @@
                          後でも、出題者が押す順番を選べる）— host_studio.js が表示を制御 -->
                     <button id="console-btn-open-answers" class="hidden" style="
                         width:100%; max-width:400px; height:40px; margin-top:8px;
-                        font-size:17px; font-weight:bold; border-radius:12px;
+                        font-size:var(--fs-md); font-weight:400; border-radius:12px;
                         background:linear-gradient(135deg, #9b59b6 0%, #6c3483 100%);
                         border:none; color:#fff; cursor:pointer;
                         box-shadow:0 4px 15px rgba(155, 89, 182, 0.35);
                     ">先に解答を表示</button>
-                    <div id="studio-mode-display" style="display:none; margin-top:2px; color:#555; font-size:12px;"></div>
+                    <div id="studio-mode-display" style="display:none; margin-top:2px; color:#555; font-size:var(--fs-sm);"></div>
         </div>
     </div>
 
@@ -781,16 +781,16 @@
     <script src="icons.js?v=4"></script>
     <script src="qc_sfx.js?v=1"></script>
     <script src="dialog.js?v=3"></script>
-    <script src="host_core.js?v=288"></script>
+    <script src="host_core.js?v=289"></script>
     <script src="qc_shell.js?v=1"></script>
     <script src="rule_engine.js?v=29"></script>
     <script src="host_sound_library.js?v=13"></script>
     <script src="theme_presets.js?v=16"></script>
     <script src="timer_view.js?v=4"></script>
     <script src="bridge_view.js?v=1"></script>
-    <script src="host_design.js?v=309"></script>
-    <script src="host_creator.js?v=343"></script>
-    <script src="host_config.js?v=274"></script>
+    <script src="host_design.js?v=310"></script>
+    <script src="host_creator.js?v=344"></script>
+    <script src="host_config.js?v=275"></script>
     <script src="host_prog_config.js?v=241"></script>
     <script src="host_studio.js?v=301"></script>
     <script src="player.js?v=281"></script>
@@ -799,7 +799,7 @@
     <script src="variety_frame.js?v=7"></script>
     <script src="layout_editor.js?v=4"></script>
     <script src="choice_skin.js?v=6"></script>
-    <script src="rule_panel.js?v=34"></script>
+    <script src="rule_panel.js?v=35"></script>
     <script src="play_style.js?v=24"></script>
     <script src="creator_script.js?v=5"></script>
     <script src="set_merge.js?v=7"></script>
@@ -809,7 +809,7 @@
     <script src="reveal.js?v=15"></script>
     <script src="territory.js?v=10"></script>
     <script src="item_image.js?v=2"></script>
-    <script src="panel_board.js?v=28"></script>
+    <script src="panel_board.js?v=29"></script>
     <script src="public_sets.js?v=4"></script>
     <script src="auto_host.js?v=3"></script>
     <script src="creator_desktop.js?v=14"></script>

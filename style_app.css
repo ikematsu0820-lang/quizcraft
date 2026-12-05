@@ -171,7 +171,7 @@
         width: 100% !important; display: flex !important; flex-direction: row !important; align-items: baseline !important;
         justify-content: flex-start !important; gap: 10px; text-align: left !important; padding: 12px 14px !important;
     }
-    #creator-inline-rules .rp-tile .rp-tile-sub { margin: 0 !important; font-size: 0.78rem !important; white-space: normal; }
+    #creator-inline-rules .rp-tile .rp-tile-sub { margin: 0 !important; font-size: var(--fs-sm) !important; white-space: normal; }
     /* 待合室の「遊ぶ場所」も縦に */
     #host-lobby .hl-seg { flex-direction: column !important; display: flex !important; }
     #host-lobby .hl-seg button { width: 100% !important; text-align: left; }
@@ -228,21 +228,21 @@ body.cs-on #creator-view { background: var(--cs-bg) !important; padding: 0 !impo
 .cs-back svg { width: 22px; height: 22px; }
 .cs-title {
     flex: 1; min-width: 0; text-align: left; background: none; border: none; color: var(--cs-text);
-    font-family: var(--cs-disp); font-size: 1.15rem; font-weight: 400; padding: 0 4px; height: 44px;
+    font-family: var(--cs-disp); font-size: var(--fs-lg); font-weight: 400; padding: 0 4px; height: 44px;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .cs-hbtn { height: 44px; padding: 0 12px; background: none; border: none; color: var(--cs-sub); font: 500 0.92rem var(--cs-body); }
-.cs-hbtn.cs-save { color: var(--cs-gold); font-weight: 700; }
+.cs-hbtn.cs-save { color: var(--cs-gold); font-weight: 400; }
 .cs-sub {
     position: sticky; top: 56px; z-index: 5; display: flex; align-items: center; gap: 2px;
     padding: 0 12px 10px 56px; background: var(--cs-bg); border-bottom: 1px solid var(--cs-line);
 }
-.cs-kind { flex: 1; min-width: 0; color: var(--cs-sub); font-size: 0.82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cs-kind { flex: 1; min-width: 0; color: var(--cs-sub); font-size: var(--fs-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cs-link { min-height: 36px; padding: 0 10px; background: none; border: none; color: var(--cs-text); font: 500 0.82rem var(--cs-body); text-decoration: underline; text-decoration-color: var(--cs-line); text-underline-offset: 4px; }
 
 /* ---------- 書いた問題のカード ---------- */
 .cs-cards { padding: 4px 0 0; }
-.cs-empty { margin: 48px 24px; color: var(--cs-sub); font-size: 0.9rem; text-align: center; line-height: 1.8; }
+.cs-empty { margin: 48px 24px; color: var(--cs-sub); font-size: var(--fs-sm); text-align: center; line-height: 1.8; }
 .cs-card { position: relative; overflow: hidden; border-bottom: 1px solid var(--cs-line); }
 .cs-card-in {
     position: relative; z-index: 1; display: grid; grid-template-columns: 3.6em minmax(0, 1fr); gap: 10px;
@@ -250,15 +250,15 @@ body.cs-on #creator-view { background: var(--cs-bg) !important; padding: 0 !impo
 }
 .cs-card.open .cs-card-in { transform: translateX(-88px); }
 .cs-card.on .cs-card-in { background: var(--cs-gold-soft); }
-.cs-cno { font-family: var(--cs-disp); font-weight: 400; font-size: 1.15rem; color: var(--cs-gold); line-height: 1.5; letter-spacing: 0.02em; }
+.cs-cno { font-family: var(--cs-disp); font-weight: 400; font-size: var(--fs-lg); color: var(--cs-gold); line-height: 1.5; letter-spacing: 0.02em; }
 .cs-cbody { min-width: 0; }
-.cs-ctitle { display: block; font-size: 0.72rem; color: var(--cs-sub); margin-bottom: 1px; }
-.cs-cq { margin: 0; font-size: 1rem; line-height: 1.6; font-weight: 500; word-break: break-word; }
+.cs-ctitle { display: block; font-size: var(--fs-sm); color: var(--cs-sub); margin-bottom: 1px; }
+.cs-cq { margin: 0; font-size: var(--fs-md); line-height: 1.6; font-weight: 400; word-break: break-word; }
 .cs-ctags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; align-items: center; }
-.cs-tag { display: inline-block; padding: 1px 10px; border-radius: 3px; background: var(--cs-gold); color: var(--cs-gold-ink); font-size: 0.84rem; font-weight: 700; }
-.cs-tag.alt { background: transparent; color: var(--cs-gold); box-shadow: inset 0 0 0 1px rgba(201, 162, 74, 0.55); font-weight: 500; }
+.cs-tag { display: inline-block; padding: 1px 10px; border-radius: 3px; background: var(--cs-gold); color: var(--cs-gold-ink); font-size: var(--fs-sm); font-weight: 400; }
+.cs-tag.alt { background: transparent; color: var(--cs-gold); box-shadow: inset 0 0 0 1px rgba(201, 162, 74, 0.55); font-weight: 400; }
 .cs-tag.none { background: transparent; color: var(--cs-sub); box-shadow: inset 0 0 0 1px var(--cs-line); font-weight: 400; }
-.cs-has { font-size: 0.72rem; color: var(--cs-sub); }
+.cs-has { font-size: var(--fs-sm); color: var(--cs-sub); }
 .cs-del {
     position: absolute; right: 0; top: 0; bottom: 0; width: 88px; border: none;
     background: #3a2f25; color: var(--cs-text); font: 700 0.9rem var(--cs-body);
@@ -274,7 +274,7 @@ body.cs-on #creator-view { background: var(--cs-bg) !important; padding: 0 !impo
 .cs-undo {
     position: fixed; left: 12px; right: 12px; z-index: 30; bottom: calc(var(--cs-comp-h, 210px) + 12px);
     display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 14px; border-radius: 6px;
-    background: var(--cs-s2); color: var(--cs-text); font-size: 0.85rem;
+    background: var(--cs-s2); color: var(--cs-text); font-size: var(--fs-sm);
 }
 .cs-undo span { flex: 1; min-width: 0; }
 .cs-undo button { min-height: 40px; padding: 0 12px; background: none; border: none; color: var(--cs-gold); font: 700 0.88rem var(--cs-body); }
@@ -287,10 +287,10 @@ body.cs-on #creator-view { background: var(--cs-bg) !important; padding: 0 !impo
 }
 body.cs-kb .cs-composer { padding-bottom: 8px; }
 .cs-crow { display: flex; align-items: baseline; gap: 6px; }
-.cs-no { font-family: var(--cs-disp); font-size: 1.05rem; color: var(--cs-gold); }
-.cs-mode { color: var(--cs-sub); font-size: 0.8rem; flex: 1; }
+.cs-no { font-family: var(--cs-disp); font-size: var(--fs-md); color: var(--cs-gold); }
+.cs-mode { color: var(--cs-sub); font-size: var(--fs-sm); flex: 1; }
 .cs-cancel { margin-left: auto; min-height: 32px; background: none; border: none; color: var(--cs-sub); font: 500 0.82rem var(--cs-body); }
-.cs-titlechip { display: flex; gap: 10px; font-size: 0.75rem; color: var(--cs-sub); margin-top: 2px; }
+.cs-titlechip { display: flex; gap: 10px; font-size: var(--fs-sm); color: var(--cs-sub); margin-top: 2px; }
 .cs-q {
     display: block; width: 100%; box-sizing: border-box; margin: 4px 0 6px; padding: 4px 0;
     background: transparent; border: none; resize: none; outline: none;
@@ -298,7 +298,7 @@ body.cs-kb .cs-composer { padding-bottom: 8px; }
 }
 .cs-q::placeholder, .cs-a::placeholder, .cs-alt input::placeholder { color: #5f584c; }
 .cs-arow { display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--cs-line); padding-top: 6px; }
-.cs-albl { flex: none; font-size: 0.75rem; color: var(--cs-gold); font-weight: 700; letter-spacing: 0.08em; }
+.cs-albl { flex: none; font-size: var(--fs-sm); color: var(--cs-gold); font-weight: 400; letter-spacing: 0.08em; }
 .cs-a {
     flex: 1; min-width: 0; height: 40px; padding: 0; background: transparent; border: none; outline: none;
     color: var(--cs-text); font: 700 1.05rem var(--cs-body);
@@ -307,11 +307,11 @@ body.cs-kb .cs-composer { padding-bottom: 8px; }
 .cs-alts:not(:empty) { margin-top: 4px; }
 .cs-alt { display: inline-flex; align-items: center; background: var(--cs-s2); border-radius: 3px; padding-left: 8px; }
 .cs-alt input { width: 7.5em; height: 34px; background: transparent; border: none; outline: none; color: var(--cs-text); font: 500 0.9rem var(--cs-body); }
-.cs-alt button { width: 34px; height: 34px; background: none; border: none; color: var(--cs-sub); font-size: 1rem; }
+.cs-alt button { width: 34px; height: 34px; background: none; border: none; color: var(--cs-sub); font-size: var(--fs-md); }
 .cs-brow { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
 .cs-plus {
     width: 44px; height: 44px; flex: none; border-radius: 50%; border: none;
-    background: var(--cs-s2); color: var(--cs-text); font-size: 1.35rem; line-height: 1;
+    background: var(--cs-s2); color: var(--cs-text); font-size: var(--fs-lg); line-height: 1;
 }
 .cs-addalt { height: 44px; padding: 0 12px; background: none; border: none; color: var(--cs-sub); font: 500 0.86rem var(--cs-body); }
 .cs-next {
@@ -332,7 +332,7 @@ body.cs-kb .cs-composer { padding-bottom: 8px; }
     border-radius: 10px 10px 0 0;
 }
 .cs-field { display: grid; gap: 4px; }
-.cs-field span { font-size: 0.75rem; color: var(--cs-sub); }
+.cs-field span { font-size: var(--fs-sm); color: var(--cs-sub); }
 .cs-field input, .cs-field textarea {
     width: 100%; box-sizing: border-box; padding: 10px 0; background: transparent; border: none;
     border-bottom: 1px solid var(--cs-line); outline: none; color: var(--cs-text); font: 500 1rem var(--cs-body); resize: none;
@@ -508,7 +508,7 @@ body.cs-on #cs-screen .cs-undo {
     border: none !important;
     box-shadow: none !important;
     color: var(--qc-sub) !important;
-    font-size: 0.85rem !important;
+    font-size: var(--fs-sm) !important;
     padding: 0 8px !important;
     min-height: 44px;
 }
@@ -534,7 +534,7 @@ body.qc-auth-wait #host-login-view { visibility: hidden; }
 
 /* ---------- 文字: 作る・出す側は1つの書体（台本の形だけ別の書体になっていた） ---------- */
 :root { --cs-disp: var(--cs-body); }
-#cs-screen .cs-title, #cs-screen .cs-no { font-weight: 700 !important; }
+#cs-screen .cs-title, #cs-screen .cs-no { font-weight: 400 !important; }
 :is(#host-login-view, #host-main-menu-view, #select-type-view, #saved-items-view, #public-sets-view, #sound-library-view, #creator-view, #host-control-view, #ps-overlay, .qd-box) {
     font-family: 'Noto Sans JP', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif;
 }
@@ -546,13 +546,13 @@ body.qc-auth-wait #host-login-view { visibility: hidden; }
 :is(#creator-view, #cs-screen, #host-control-view, #public-sets-view, #cm-sheet) :is(input, textarea)::placeholder { color: var(--qc-dim) !important; opacity: 1 !important; }
 
 
-#menu-btn-saved .qc-count { margin-left: 6px; color: var(--qc-accent); font-weight: 700; }
+#menu-btn-saved .qc-count { margin-left: 6px; color: var(--qc-accent); font-weight: 400; }
 #menu-btn-saved .qc-count:empty { display: none; }
 /* 1行のボタンはどれも同じ明るさ（サウンド編集だけ押せないように見えていた） */
 #host-main-menu-view .qc-row-btn { opacity: 1 !important; color: var(--qc-text) !important; }
 
 /* 作成画面: セット名をいちばん目立つ文字に */
-#creator-view h2#creator-set-title { font-size: 1.2rem !important; font-weight: 700 !important; color: var(--qc-text) !important; }
+#creator-view h2#creator-set-title { font-size: var(--fs-lg) !important; font-weight: 400 !important; color: var(--qc-text) !important; }
 
 /* 連想のヒント: 空の行には × を出さない（消すものがない） */
 .assoc-row:has(.assoc-text-input:placeholder-shown) .btn-remove-assoc { visibility: hidden; }
@@ -596,11 +596,11 @@ body.qc-auth-wait #host-login-view { visibility: hidden; }
 /* 2つのチェックは、押せる範囲の広い行に（チェックの箱は金） */
 #studio-loader-ui label { min-height: 40px; }
 #studio-loader-ui input[type="checkbox"] { width: 20px; height: 20px; transform: none !important; accent-color: var(--qc-accent); }
-#creator-view #creator-back-btn.header-back-btn { font-size: 0.9rem !important; padding: 0 10px 0 4px !important; background: none !important; border: none !important; }
+#creator-view #creator-back-btn.header-back-btn { font-size: var(--fs-sm) !important; padding: 0 10px 0 4px !important; background: none !important; border: none !important; }
 
 
 /* ######## 4. メニューと形式選び（2026-12-05 作り直し。HTMLに直接書いた形に当てる） ######## */
-.qc-page .view-header h3 #dashboard-show-id { color: var(--qc-sub); font-weight: 500; font-size: 0.9rem; }
+.qc-page .view-header h3 #dashboard-show-id { color: var(--qc-sub); font-weight: 400; font-size: var(--fs-sm); }
 
 /* メニュー: 大きい2つが主役。スマホは縦、PCは横に並べる */
 .qc-menu { display: flex; flex-direction: column; gap: 12px; padding: 0; max-width: none; }
@@ -627,7 +627,7 @@ body.qc-auth-wait #host-login-view { visibility: hidden; }
 
 /* 形式選び: 名前と小さな絵のタイル。説明文は付けない */
 #select-type-view .view-header h2 { flex: 1; }
-.ts-wrap .type-group-head { margin: 4px 2px 10px; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; color: var(--qc-sub); text-align: left; }
+.ts-wrap .type-group-head { margin: 4px 2px 10px; font-size: var(--fs-sm); font-weight: 400; letter-spacing: 0.08em; color: var(--qc-sub); text-align: left; }
 .ts-wrap .type-group-head ~ .type-group-head { margin-top: 28px; }
 .ts-grid { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .ts-grid .type-select-card {
@@ -644,7 +644,7 @@ body.qc-auth-wait #host-login-view { visibility: hidden; }
 .ts-grid .ts-main { grid-column: 1 / -1; min-height: 120px; background: rgba(201, 162, 74, 0.12); box-shadow: inset 0 0 0 1px rgba(201, 162, 74, 0.45); }
 .ts-grid .ts-main:hover { background: rgba(201, 162, 74, 0.2); }
 .ts-grid .ts-main .ts-pic { color: var(--qc-accent); }
-.ts-grid .ts-main .ts-name { font-size: 1.4rem; }
+.ts-grid .ts-main .ts-name { font-size: var(--fs-lg); }
 @media (min-width: 768px) {
     .ts-formats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
     .ts-formats .ts-main { grid-column: span 2; }
@@ -673,9 +673,9 @@ body.cs-kb #cs-screen .cs-composer {
     position: static; flex: none; bottom: auto !important; padding-top: 6px; padding-bottom: 6px !important;
 }
 /* 書く欄を詰める: 番号の行を小さく、問題文は1行から */
-body.cs-kb #cs-screen .cs-crow { font-size: 0.8rem; }
-body.cs-kb #cs-screen .cs-no { font-size: 0.9rem; }
-body.cs-kb #cs-screen .cs-q { margin: 2px 0 4px !important; font-size: 1.02rem; }
+body.cs-kb #cs-screen .cs-crow { font-size: var(--fs-sm); }
+body.cs-kb #cs-screen .cs-no { font-size: var(--fs-sm); }
+body.cs-kb #cs-screen .cs-q { margin: 2px 0 4px !important; font-size: var(--fs-md); }
 body.cs-kb #cs-screen .cs-a { height: 36px; }
 body.cs-kb #cs-screen .cs-brow { margin-top: 4px; }
 body.cs-kb #cs-screen .cs-plus { width: 40px; height: 40px; }
@@ -686,8 +686,8 @@ body.cs-kb #cs-screen .cs-paste { display: none; }
 /* ---------- 空のセット: メモから貼り付け ---------- */
 .cs-empty { display: grid; gap: 18px; margin: 32px 16px !important; text-align: left !important; }
 .cs-empty > p { margin: 0; text-align: center; }
-.cs-paste { display: grid; gap: 8px; padding: 16px; background: var(--cs-s1); border-radius: 10px; color: var(--cs-sub); font-size: 0.82rem; line-height: 1.6; }
-.cs-paste b { color: var(--cs-text); font-size: 0.92rem; }
+.cs-paste { display: grid; gap: 8px; padding: 16px; background: var(--cs-s1); border-radius: 10px; color: var(--cs-sub); font-size: var(--fs-sm); line-height: 1.6; }
+.cs-paste b { color: var(--cs-text); font-size: var(--fs-sm); }
 .cs-paste pre { margin: 0; padding: 10px 12px; background: var(--cs-bg); border-radius: 6px; color: var(--cs-text); font: 400 0.85rem/1.6 var(--cs-body); white-space: pre-wrap; }
 .cs-paste-btn { height: 46px; margin-top: 4px; border: none; border-radius: 8px; background: var(--cs-s2); color: var(--cs-text); font: 700 0.95rem var(--cs-body); }
 /* 追加した直後の飛んでくる動きの間は、裏の「削除」を見せない */
@@ -737,7 +737,8 @@ body.qc-kb:not(.cs-on) #creator-view.cm-on { padding-bottom: 24px !important; }
  *   文字は4段（12 / 14 / 16 / 20px）。太さは2つ（400 ふつう・500 見出し・主役・選んでいる物）。700以上は使わない。
  *   角は2つ（部品 8px・カード 14px）と丸い札だけ。チェックボックスはスイッチに。余白は広めに。
  *   PCのモニターのプレビュー（#creator-monitor-preview）はテーマで描くので、ここの決まりは当てない（スマホではそこが入力の形になるので当てる）。
- *   ※ 古いCSSの値を上書きしている。古い側の行は、画面ごとに作り直す時に消していく（TODO）。 */
+ *   元の行（style_host.css・rule_panel.css・各JSの style=）の大きさ・太さは、この決まりの値に直してある（tools/normalize.py）。
+ *   「範囲の中の全部を14pxにする」ような押さえ方はしない。新しく書く時も、決まりの変数（--fs-*）を元の行で使う。 */
 :root {
     --fs-xs: 12px;
     --fs-sm: 14px;
@@ -746,16 +747,24 @@ body.qc-kb:not(.cs-on) #creator-view.cm-on { padding-bottom: 24px !important; }
     --r-ctl: 8px;
     --r-card: 14px;
 }
-/* ふつうの文字: 14px・400（戻るボタンの文字は見せないので除く） */
-:is(#cp-left, #cp-right, #cp-center-head, #creator-outside-opts, #creator-inline-listactions, .cp-shortcuts, #creator-view > .view-header, #cm-sheet, #cs-screen, #creator-view.cm-on, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) :not(#creator-view:not(.cm-on) #creator-monitor-preview, #creator-view:not(.cm-on) #creator-monitor-preview *, svg, svg *, .header-back-btn, .qc-back) {
-    font-weight: 400 !important;
-    font-size: var(--fs-sm) !important;
-    letter-spacing: 0 !important;
-}
+/* 土台: ブラウザ標準・全体の CSS が持ち込む太字と 13.33px をやめる。
+ * 詳しさ 0 の :where だけで書く（!important なし）。どの部品の指定にも負けるので、部品ごとに大きさ・太さを書けば必ずそちらが効く */
+:where(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay)
+    :where(label, b, strong, h4, h5, h6, th, legend, summary, button, input, select, textarea, small) { font-weight: 400; }
+:where(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay)
+    :where(button, input, select, textarea) { font-family: inherit; font-size: var(--fs-sm); }
+:where(#creator-view.cm-on, #cm-sheet, #cs-screen) :where(input, select, textarea) { font-size: var(--fs-md); }
+
 /* 見出し・主役・選んでいる物だけ 500 */
 :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) :is(h1, h2, h3, .on, .active, .ps-opt.on *, .rp-tile.on *, b, strong, .cp-col-head > span:first-child):not(#creator-view:not(.cm-on) #creator-monitor-preview *) { font-weight: 500 !important; }
 :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) :is(#creator-set-title, .cs-title):not(#creator-view:not(.cm-on) #creator-monitor-preview *) { font-size: var(--fs-lg) !important; font-weight: 500 !important; }
 :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) .view-header :is(h2, h3):not(#creator-view:not(.cm-on) #creator-monitor-preview *) { font-size: var(--fs-md) !important; font-weight: 500 !important; }
+/* 入力欄の文字はふつうの太さ（全体の CSS が 500、スマホの問題文は JS がテーマの太さを直に付ける） */
+:is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) :is(input, textarea, select):not(#creator-view:not(.cm-on) #creator-monitor-preview *) { font-weight: 400 !important; }
+#creator-view.cm-on #question-text { font-weight: 400 !important; }
+/* 数字の欄・±・〇×の行の文字 */
+:is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) :is(.rp-step, #creator-outside-opts label, #creator-outside-opts small, #creator-options-extra label, #creator-options-extra small):not(#creator-view:not(.cm-on) #creator-monitor-preview *) { font-weight: 400 !important; }
+#cm-sheet .rp-num input { font-size: var(--fs-md) !important; }
 /* 主役のボタン: 16px・500 */
 :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) :is(#creator-inline-add-btn, #cm-next-btn, .cs-next, .ps-go, #creator-inline-save-btn, #cm-done-btn, .ts-name):not(#creator-view:not(.cm-on) #creator-monitor-preview *),
 :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) :is(#creator-inline-add-btn, #cm-next-btn, .cs-next, .ps-go, #creator-inline-save-btn, #cm-done-btn) *:not(#creator-view:not(.cm-on) #creator-monitor-preview *) { font-size: var(--fs-md) !important; font-weight: 500 !important; }

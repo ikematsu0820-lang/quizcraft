@@ -19,6 +19,7 @@ run() { # 試験の名前 [出てほしい文字]
   if [ -n "$want" ] && ! echo "$out" | grep -q "$want"; then echo "NG  $t（「$want」が出ない）"; echo "$out" | tail -5; fail=1; return; fi
   echo "OK  $t"
 }
+run style_guard
 run buzz_pass "after wrong: はなこ"
 run buzz_late "after wrong: はなこ"
 run auto_close "+3.8s -> closed"
