@@ -32,6 +32,9 @@ App.CreatorScript = {
         const view = document.getElementById('creator-view');
         if (!M || !view || view.classList.contains('hidden') || !M.isMobile()) return false;
         if (M.isBoardSet && M.isBoardSet()) return false;
+        // 陣取りは盤面のマスごとに書くので、台本の形にしない（一問一答の画面が出ていた）
+        const T = window.App.Territory;
+        if (T && T.isOn && T.isOn(window.App.Data.currentConfig || {})) return false;
         const t = window.App.Creator && window.App.Creator.currentType || '';
         const sel = document.getElementById('creator-q-type');
         return /^free/.test(t) || (sel && sel.value === 'free');

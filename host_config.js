@@ -209,10 +209,10 @@ App.Config = {
                     </div>
                 </div>
                 ${buzzAction === 'next' ? `<div style="display:flex; gap:8px; align-items:center; margin-bottom:10px;">
-                    ${rowHead('他の人の押し順')}
+                    ${rowHead('ほかの人')}
                     ${col(`<select id="config-buzz-requeue" class="btn-block config-select" style="margin:0; padding:4px;">
-                        <option value="keep" ${conf.buzzRequeue !== 'reset' ? 'selected' : ''}>次の押し順へ</option>
-                        <option value="reset" ${conf.buzzRequeue === 'reset' ? 'selected' : ''}>全員押し直し</option>
+                        <option value="keep" ${conf.buzzRequeue !== 'reset' ? 'selected' : ''}>2番目に押した人が答える</option>
+                        <option value="reset" ${conf.buzzRequeue === 'reset' ? 'selected' : ''}>全員もう一度押す</option>
                     </select>`, '')}
                 </div>` : ''}
                 <div id="config-buzz-deduct-row" style="display:flex; gap:8px; align-items:center;">
@@ -413,9 +413,9 @@ App.Config = {
         const clear = Number(conf.soloClearCount) || 0;
         const row = (label, inner) => `<div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;"><span style="flex:0 0 96px; color:#8b8b95; font-size:0.72rem; font-weight:bold;">${label}</span><div style="flex:1; min-width:0;">${inner}</div></div>`;
         const inner = `
-            ${row('ライフ', `<span class="rp-num"><input type="number" id="conf-solo-life" value="${life}" min="0" step="1" inputmode="numeric"><span class="rp-num-unit">回までミス可</span><span class="rp-num-hint">0＝無制限</span></span>`)}
-            ${row('クリア条件', `<span class="rp-num"><input type="number" id="conf-solo-clear" value="${clear}" min="0" step="1" inputmode="numeric"><span class="rp-num-unit">問正解でクリア</span><span class="rp-num-hint">0＝最後まで</span></span>`)}`;
-        box.innerHTML = this.advancedBlock('solo', inner, null, 'ソロ挑戦の時');
+            ${row('ミスできる回数', `<span class="rp-num"><input type="number" id="conf-solo-life" value="${life || ''}" min="0" step="1" inputmode="numeric" placeholder="何回でも"><span class="rp-num-unit">回</span></span>`)}
+            ${row('クリア', `<span class="rp-num"><input type="number" id="conf-solo-clear" value="${clear || ''}" min="0" step="1" inputmode="numeric" placeholder="最後まで"><span class="rp-num-unit">問正解</span></span>`)}`;
+        box.innerHTML = this.advancedBlock('solo', inner, null, '1人で遊ぶ時');
         this.wireAdvancedBlocks(box);
         const l = box.querySelector('#conf-solo-life');
         if (l) l.onchange = () => { conf.soloLife = parseInt(l.value) || 0; if (onChange) onChange(); };
@@ -680,7 +680,7 @@ App.Config = {
             html += `</div>
             <button id="add-rank-btn" style="margin-bottom:14px; padding:7px 14px; background:rgba(255,255,255,0.06); border:1px solid #444; color:#aaa; border-radius:6px; font-size:0.85em; cursor:pointer;">＋ 順位を追加</button>
             <div style="display:flex; align-items:center; gap:10px; border-top:1px dashed #333; padding-top:12px;">
-                <span style="color:#888; font-size:0.85em;">上記以降は一律</span>
+                <span style="color:#888; font-size:0.85em;">${ranks.length + 1}位から下</span>
                 <input type="number" id="conf-score-rank-other" style="width:65px; text-align:center; padding:8px; background:#222; border:1px solid #555; color:#fff; border-radius:6px;" value="${otherPts}" min="0">
                 <span style="color:#888; font-size:0.85em;">点</span>
             </div>`;

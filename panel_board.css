@@ -182,11 +182,11 @@
 .pbq-gname { flex: 1; min-width: 0; font-weight: bold; }
 .pbq-items { display: flex; flex-direction: column; gap: 4px; }
 .pbq-item { display: flex; align-items: center; gap: 4px; }
-#pbq-board .pbq-pts { flex: 0 0 56px; width: 56px; text-align: right; color: #fbbf24 !important; }
+#pbq-board .pbq-pts { flex: 0 0 56px; width: 56px; text-align: right; color: var(--qc-accent) !important; }
 .pbq-q { flex: 2; min-width: 0; }
 #pbq-board .pbq-a { flex: 1; min-width: 0; color: #86efac !important; }
 .pbq-del, .pbq-gdel { flex: 0 0 auto; background: none; border: none; color: rgba(255,255,255,0.35); cursor: pointer; padding: 0 6px; font-size: 1rem; }
-.pbq-add { align-self: flex-start; background: rgba(0,229,255,0.08); border: 1px dashed rgba(0,229,255,0.4); border-radius: 8px; color: #00e5ff; padding: 4px 12px; cursor: pointer; font-size: 0.78rem; }
+.pbq-add { align-self: flex-start; background: var(--qc-accent-soft); border: none; border-radius: 8px; color: var(--qc-accent); padding: 4px 12px; cursor: pointer; font-size: 0.78rem; }
 /* スマホ: 1問ずつ 点＋問題文 の段と、答え の段 */
 #creator-view.cm-on .pbq-item { display: grid; grid-template-columns: 64px minmax(0, 1fr) 28px; grid-template-areas: "pts q del" ". a ."; gap: 6px; padding: 6px 0; border-top: 1px solid #1f2733; }
 #creator-view.cm-on .pbq-item .pbq-pts { grid-area: pts; width: auto; }
@@ -230,7 +230,7 @@ textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
 }
 .pbq-tab i { flex: 0 0 10px; width: 10px; height: 10px; border-radius: 3px; }
 .pbq-tab small { color: #8b8b95; font-size: 0.72rem; font-weight: 600; }
-.pbq-tab.on { border-color: #f59e0b; background: #26262c; color: #fff; }
-.pbq-tab.on small { color: #f59e0b; }
-.pbq-tab-add { padding: 0 14px; color: #f59e0b; font-size: 1.1rem; }
+.pbq-tab.on { border-color: var(--qc-accent); background: var(--qc-s3); color: var(--qc-text); }
+.pbq-tab.on small { color: var(--qc-accent); }
+.pbq-tab-add { padding: 0 14px; color: var(--qc-accent); font-size: 1.1rem; }
 #creator-view.cm-on .pbq-genre:not(.pbq-on) { display: none; }

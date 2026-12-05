@@ -465,7 +465,7 @@ window.App.Creator = {
         const outsideHint = (text) => {
             const hint = document.createElement('span');
             hint.style.cssText = 'color:#6b6b74; font-size:0.75rem; white-space:nowrap;';
-            hint.textContent = `※${text}`;
+            hint.textContent = text;
             addOutside(hint);
         };
         const outsideButton = (id, label, onClick) => {
@@ -473,7 +473,7 @@ window.App.Creator = {
             btn.type = 'button';
             btn.id = id;
             btn.textContent = label;
-            btn.style.cssText = 'margin-left:auto; background:rgba(201, 162, 74,0.08); border:1px dashed rgba(201, 162, 74,0.4); border-radius:8px; color:#c9a24a; padding:5px 12px; cursor:pointer; font-size:0.8rem;';
+            btn.style.cssText = 'margin-left:auto; background:rgba(201, 162, 74,0.08); border:none; border-radius:8px; color:#c9a24a; padding:5px 12px; cursor:pointer; font-size:0.8rem;';
             btn.onclick = onClick;
             addOutside(btn);
         };
@@ -683,7 +683,7 @@ window.App.Creator = {
                 addBtnDiv.style.cssText = 'margin-bottom:14px;';
                 const addBtn = document.createElement('button');
                 addBtn.textContent = '＋ 項目を追加';
-                addBtn.style.cssText = 'background:rgba(201, 162, 74,0.08); border:1px dashed rgba(201, 162, 74,0.4); border-radius:8px; color:#c9a24a; padding:8px 20px; cursor:pointer; font-size:0.9rem; width:100%;';
+                addBtn.style.cssText = 'background:rgba(201, 162, 74,0.08); border:none; border-radius:8px; color:#c9a24a; padding:8px 20px; cursor:pointer; font-size:0.9rem; width:100%;';
                 addBtn.onclick = () => this.addSortInput(sortDiv);
                 addBtnDiv.appendChild(addBtn);
                 optionsExtra.insertBefore(addBtnDiv, optionsExtra.firstChild);
@@ -811,19 +811,7 @@ window.App.Creator = {
             addOutside(wrap('ルール', ruleSel));
             addOutside(wrap('目標', target));
             addOutside(wrap('単位', unit));
-            // 遊び方の説明（ルールを変えると書き換える）
-            const note = document.createElement('div');
-            note.id = 'ng-rule-note';
-            note.style.cssText = 'flex-basis:100%; color:#a1a1aa; font-size:0.75rem; line-height:1.5; margin-top:2px;';
-            const ruleText = () => {
-                const t = target.value || '目標', u = unit.value || '';
-                note.textContent = ruleSel.value === 'burst'
-                    ? `遊び方: 順番に項目を1つずつ選び、その数を全員で足していきます。合計が ${t}${u} を超えさせた人の負け。`
-                    : `遊び方: 順番に項目を選び、自分の合計に足していきます。${t}${u} に一番近い人が勝ち。超えたらアウト。途中でストップもできます。`;
-            };
-            ruleSel.addEventListener('change', ruleText); target.addEventListener('input', ruleText); unit.addEventListener('input', ruleText);
-            ruleText();
-            addOutside(note);
+            // 遊び方の説明文は出さない（ルールの選択肢の名前で分かる）
             // モニターの項目の盤面の並び（行数×列数）
             if (window.App.Design && window.App.Design.gridLayoutButton) addOutside(window.App.Design.gridLayoutButton('項目'));
             outsideButton('ng-paste-btn', 'まとめて貼り付け', () => this.openNumGamePaste(list));
@@ -861,7 +849,7 @@ window.App.Creator = {
             addBtnWrap.style.cssText = 'text-align:center; margin-top:10px;';
             const addBtn = document.createElement('button');
             addBtn.textContent = '＋ カードを追加';
-            addBtn.style.cssText = 'background:rgba(201, 162, 74,0.1); border:1px dashed rgba(201, 162, 74,0.4); border-radius:8px; color:#c9a24a; padding:8px 20px; cursor:pointer; font-size:0.9rem;';
+            addBtn.style.cssText = 'background:rgba(201, 162, 74,0.1); border:none; border-radius:8px; color:#c9a24a; padding:8px 20px; cursor:pointer; font-size:0.9rem;';
             addBtn.onclick = () => this.addBjCardInput(bjDiv, undefined, '', '');
             addBtnWrap.appendChild(addBtn);
             container.appendChild(addBtnWrap);
@@ -1917,7 +1905,7 @@ window.App.Creator = {
             addDummyBtn.type = 'button';
             addDummyBtn.textContent = '+';
             addDummyBtn.title = 'ダミー文字を追加';
-            addDummyBtn.style.cssText = 'width:26px; height:26px; background:rgba(201, 162, 74,0.08); border:1px dashed rgba(201, 162, 74,0.4); border-radius:6px; color:#c9a24a; cursor:pointer; font-size:0.85rem; flex-shrink:0;';
+            addDummyBtn.style.cssText = 'width:26px; height:26px; background:rgba(201, 162, 74,0.08); border:none; border-radius:6px; color:#c9a24a; cursor:pointer; font-size:0.85rem; flex-shrink:0;';
             addDummyBtn.onclick = () => { step.dummies.push(''); this.renderLetterStepList(); };
             dummiesWrap.appendChild(addDummyBtn);
 
@@ -1932,7 +1920,7 @@ window.App.Creator = {
         const addBtn = document.createElement('button');
         addBtn.type = 'button';
         addBtn.textContent = '＋ 文字を追加';
-        addBtn.style.cssText = 'background:rgba(201, 162, 74,0.08); border:1px dashed rgba(201, 162, 74,0.4); border-radius:8px; color:#c9a24a; padding:8px 20px; cursor:pointer; font-size:0.9rem; width:100%; margin-top:2px;';
+        addBtn.style.cssText = 'background:rgba(201, 162, 74,0.08); border:none; border-radius:8px; color:#c9a24a; padding:8px 20px; cursor:pointer; font-size:0.9rem; width:100%; margin-top:2px;';
         addBtn.onclick = () => {
             this.currentLetterSteps.push({ correct: '', dummies: [] });
             this.renderLetterStepList();
@@ -2655,7 +2643,7 @@ window.App.Creator = {
                 <p style="color:#c9c9cf; font-size:0.85rem; line-height:1.6; margin:0 0 8px;">パネルクイズは、盤面の下の「まとめて貼り付け」で入れます。</p>
                 <div class="bulk-guide"><span class="bg-q"><b>1行に1問</b>ジャンル［タブ］点［タブ］問題文［タブ］答え</span></div>
                 <p style="color:#6b6b74; font-size:0.72rem; line-height:1.5; margin:6px 0 10px;">表計算ソフトの4列をそのまま貼り付けられます。カンマ区切りでもOK。同じジャンルは同じ列にまとまります。</p>
-                <button type="button" id="bulk-open-board-paste" style="display:block; width:100%; padding:10px 4px; font-size:0.9rem; font-weight:bold; background:rgba(201, 162, 74,0.08); border:1px dashed rgba(201, 162, 74,0.4); border-radius:8px; color:#c9a24a; cursor:pointer;">盤面のまとめて貼り付けを開く</button>`;
+                <button type="button" id="bulk-open-board-paste" style="display:block; width:100%; padding:10px 4px; font-size:0.9rem; font-weight:bold; background:rgba(201, 162, 74,0.08); border:none; border-radius:8px; color:#c9a24a; cursor:pointer;">盤面のまとめて貼り付けを開く</button>`;
             panel.querySelector('#bulk-pc-close')?.addEventListener('click', () => document.getElementById('creator-edit-subtab-home-btn')?.click());
             panel.querySelector('#bulk-open-board-paste').onclick = () => { const b = document.getElementById('pbq-board'); if (b) PB.openBoardPaste(b); };
             return;
@@ -2704,7 +2692,7 @@ ${isTerritory ? '鮪\nまぐろ\n\n鯨\nくじら' : isDobon ? '日本にある�
             <div id="creator-bulk-preview" style="color:#8b8b95; font-size:0.72rem; min-height:1.2em; margin:0 0 6px;"></div>
             <button id="creator-bulk-add-btn" style="
                 display:block; width:100%; padding:10px 4px; font-size:0.9rem; font-weight:bold;
-                background:rgba(201, 162, 74,0.08); border:1px dashed rgba(201, 162, 74,0.4);
+                background:rgba(201, 162, 74,0.08); border:none;
                 border-radius:8px; color:#c9a24a; cursor:pointer; margin:0;
             ">${editMode ? 'この内容で置き換える' : '＋ まとめて追加'}</button>
         `;

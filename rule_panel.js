@@ -45,8 +45,11 @@ App.RulePanel = {
     // 数字は選ばせずに自由に入れる — unit は単位、zero は「0 の時の意味」（例: なし）
     num: function (id, val, unit, opt) {
         const o = opt || {};
-        const v = (val === undefined || val === null || val === '') ? '' : val;
-        return `<span class="rp-num"><span class="rp-num-box"><button type="button" class="rp-step" data-step="-1" aria-label="1つ減らす">−</button><input type="number" id="${id}" value="${v}" ${o.min !== undefined ? `min="${o.min}"` : 'min="0"'} ${o.max !== undefined ? `max="${o.max}"` : ''} step="${o.step || 1}" inputmode="${o.step && o.step < 1 ? 'decimal' : 'numeric'}" placeholder="${o.placeholder || ''}"><button type="button" class="rp-step" data-step="1" aria-label="1つ増やす">＋</button></span><span class="rp-num-unit">${unit || ''}</span>${o.zero ? `<span class="rp-num-hint">0＝${o.zero}</span>` : ''}</span>`;
+        let v = (val === undefined || val === null || val === '') ? '' : val;
+        // 0 に意味がある欄（なし・しない など）は、0 の時は空にして、その意味を欄の中に薄く出す（「0＝なし」と書かない）
+        if (o.zero && Number(v) === 0) v = '';
+        const ph = o.zero || o.placeholder || '';
+        return `<span class="rp-num"><span class="rp-num-box"><button type="button" class="rp-step" data-step="-1" aria-label="1つ減らす">−</button><input type="number" id="${id}" value="${v}" ${o.min !== undefined ? `min="${o.min}"` : 'min="0"'} ${o.max !== undefined ? `max="${o.max}"` : ''} step="${o.step || 1}" inputmode="${o.step && o.step < 1 ? 'decimal' : 'numeric'}" placeholder="${ph}" ${o.zero ? 'data-zero="1"' : ''}><button type="button" class="rp-step" data-step="1" aria-label="1つ増やす">＋</button></span><span class="rp-num-unit">${unit || ''}</span></span>`;
     },
     // 入れた数字を読む（空や変な値は既定に）
     readNum: function (el, def, min, max) {
@@ -57,6 +60,8 @@ App.RulePanel = {
         return n;
     },
     note: function (t) { return t ? `<p class="rule-adv-note">${t}</p>` : ''; },
+    // 名前だけでは何が起きるか分からない物を選んだ時だけ、結果を1行で（説明ではなく「こうなる」）
+    result: function (t) { return t ? `<p class="rp-result">${t}</p>` : ''; },
 
     // ---------------------------------------------------------
     // 全体
@@ -99,7 +104,7 @@ App.RulePanel = {
         out.push([who, ctx.isPanel ? '口頭' : how].filter(Boolean).join('・'));
         if (!['timerace', 'territory', 'survival'].includes(c.gameType)) {
             const st = c.scoreType;
-            out.push(st === 'ranked' ? '早い順に高得点' : st === 'hint' ? 'ヒント数で傾斜'
+            out.push(st === 'ranked' ? '早い順に高得点' : st === 'hint' ? 'ヒントが少ないほど高得点'
                 : st === 'first' ? `先着${parseInt(c.firstN) || 1}人` : `${(c.uniformPts !== undefined && c.uniformPts !== '') ? c.uniformPts : 1}点`);
         }
         const loss = Number(c.wrongDeduct) || (c.mode === 'buzz' ? Number(c.buzzDeduct) || 0 : 0);
@@ -244,7 +249,7 @@ App.RulePanel = {
             ], conf.wbTiming === 'push_first' ? 'push_first' : 'write_first'))}
             ${this.row('判定は', this.select('rp-wb-judge', [
                 { v: 'one', t: '1人ずつ' },
-                { v: 'queue', t: '押した順に並べる' },
+                { v: 'queue', t: '答えを並べて上から判定' },
             ], conf.wbJudge === 'queue' ? 'queue' : 'one'))}
             ${this.row('正解した人が出たら', this.select('rp-wb-after', [
                 { v: 'end', t: '問題終了' },
@@ -278,7 +283,7 @@ App.RulePanel = {
         const types = [{ value: 'uniform', label: '同じ点' }]
             .concat(canRanked.ok ? [{ value: 'ranked', label: '早い順に高得点' }] : [])
             .concat((conf.mode === 'normal' || ctx.wbContinue) ? [{ value: 'first', label: '先着' }] : [])
-            .concat(canHint.ok ? [{ value: 'hint', label: 'ヒント数で傾斜' }] : []);
+            .concat(canHint.ok ? [{ value: 'hint', label: 'ヒントが少ないほど高得点' }] : []);
         const isRanked = conf.scoreType === 'ranked' && canRanked.ok;
         const st = isRanked ? 'ranked' : (types.some(t => t.value === conf.scoreType) ? conf.scoreType : 'uniform');
         conf.scoreType = st;
@@ -404,10 +409,11 @@ App.RulePanel = {
         if (gt === 'score') {
             if (RE.can('tieBreakTime', ctx).ok) basic = check('rp-sp-tie', '同点は解答時間の合計で順位', conf.tieBreak === 'time');
         } else if (gt === 'survival') {
-            basic = this.row('脱落', this.num('rp-lives', conf.survivalLives || 1, '回ミスで脱落', { min: 1 }));
+            basic = this.row('脱落', this.num('rp-lives', conf.survivalLives || 1, '回ミスで脱落', { min: 1 }))
+                + this.result(conf.mode === 'normal' ? '誤答と無解答がミス' : '誤答がミス');
             const endN = Number(conf.survivalEndCount) || 0;
             adv = this.row('終了', this.num('rp-surv-end', endN, '人残ったら終了', { zero: '最後まで' }));
-            if (RE.can('survivalSlowDrop', ctx).ok) adv += this.row('遅い人も脱落', this.num('rp-sp-slow', parseInt(conf.survivalSlowDrop) || 0, '人（毎問・正解者の遅い順）', { zero: 'しない' }));
+            if (RE.can('survivalSlowDrop', ctx).ok) adv += this.row('正解が遅い人も脱落', this.num('rp-sp-slow', parseInt(conf.survivalSlowDrop) || 0, '人（毎問）', { zero: 'しない' }));
         } else if (gt === 'winthrough') {
             const by = conf.winBy === 'correct' ? 'correct' : 'score';
             basic = this.row('勝ち抜け', `<div style="display:flex; gap:6px;">
@@ -415,6 +421,8 @@ App.RulePanel = {
                     ${this.select('rp-win-by', [{ v: 'score', t: '点で勝ち抜け' }, { v: 'correct', t: '問正解で勝ち抜け' }], by)}
                 </div>`);
             adv = this.row('終了', this.num('rp-win-quota', Number(conf.winQuota) || 0, '人勝ち抜けたら終了', { zero: '最後まで' }));
+        } else if (gt === 'timerace') {
+            basic = this.result('正解数で競う。同じ数なら合計時間が短い人が上');
         }
 
         box.innerHTML = `
@@ -458,7 +466,7 @@ App.RulePanel = {
         const tiles = [
             { value: 'off', label: 'なし' },
             { value: 'per_q', label: '1問ごと' },
-            { value: 'pool', label: 'セット全体' },
+            { value: 'pool', label: '全部で' },
         ].concat(oneByOne ? [{ value: 'personal', label: '1人ずつの持ち時間' }] : []);
         const secs = parseFloat(conf.timeLimitSeconds) || (kind === 'per_q' ? 10 : 60);
         const canSec = RE.can('answerSec', ctx).ok;
@@ -474,6 +482,7 @@ App.RulePanel = {
             ].concat(oneByOne && conf.mode !== 'buzz' ? [{ v: 'bomb', t: '番の人が脱落（爆弾）' }] : []);
             const cur = opts.some(o => o.v === conf.timerOnExpire) ? conf.timerOnExpire : 'close';
             expire += this.row('問題の時計が0', this.select('rp-t-expire', opts, cur));
+            if (cur === 'bomb') expire += this.result('時計は次の人へ回っても止まらない。0の時の番の人が脱落');
         } else if (on && kind === 'pool') {
             expire += this.row('全体の時計が0', '<p class="rp-fixed"><b>セット終了</b></p>');
         } else if (on && kind === 'personal') {
@@ -485,7 +494,7 @@ App.RulePanel = {
             const ae = conf.answerSecOnExpire === 'pass' ? 'pass' : 'wrong';
             expire += this.row('答える人の時計が0', this.select('rp-t-ans-expire', [
                 { v: 'wrong', t: '誤答にする' },
-                { v: 'pass', t: conf.mode === 'buzz' ? '誤答にせず再開' : conf.mode === 'nominate' ? '誤答にせず指名し直す' : '誤答にせず次の人へ' },
+                { v: 'pass', t: conf.mode === 'buzz' ? 'もう一度押せるように戻す' : conf.mode === 'nominate' ? '誤答にせず指名し直す' : '誤答にせず次の人へ' },
             ], ae));
         }
 
@@ -501,10 +510,11 @@ App.RulePanel = {
 
         const hd = (t) => this.head(t);
         box.innerHTML = `
-            ${hd('制限時間')}
+            ${hd('問題の時間')}
             ${this.tiles('tclock', tiles, clock)}
-            ${on ? this.row(kind === 'personal' ? '1人の持ち時間' : kind === 'pool' ? 'セット全体で' : '1問', this.num('rp-t-secs', secs, '秒', { min: 1 })) : ''}
-            ${canSec ? `${hd('解答時間')}${this.row(whoLabel, this.num('rp-answer-sec', ansSec, '秒', { zero: 'なし' }))}` : ''}
+            ${on ? this.row(kind === 'personal' ? '1人の持ち時間' : kind === 'pool' ? '全部で' : '1問', this.num('rp-t-secs', secs, '秒', { min: 1 })) : ''}
+            ${on && kind === 'personal' ? this.result('答える番の間だけ減る。0で脱落') : ''}
+            ${canSec ? `${hd('答える時間')}${this.row(whoLabel, this.num('rp-answer-sec', ansSec, '秒', { zero: 'なし' }))}` : ''}
             ${expire ? `${hd('時間が来たら')}${expire}` : ''}
             ${adv ? this.Cfg().advancedBlock('time', adv) : ''}`;
         this.Cfg().wireAdvancedBlocks(box);
@@ -545,6 +555,6 @@ document.addEventListener('click', (e) => {
     const cur = parseFloat(input.value) || 0;
     const next = Math.min(max, Math.max(min, Math.round((cur + step * Number(b.dataset.step)) * 100) / 100));
     if (next === cur) return;
-    input.value = next;
+    input.value = (next === 0 && input.dataset.zero) ? '' : next;
     input.dispatchEvent(new Event('change', { bubbles: true }));
 });

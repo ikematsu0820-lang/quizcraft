@@ -4680,7 +4680,7 @@ input:checked+.pro-slider:before {
     min-height: 56px;
     margin: 0;
     background: rgba(201, 162, 74, 0.05);
-    border: 1.5px dashed rgba(201, 162, 74, 0.55);
+    border: none;
     border-radius: 12px;
     color: #c9a24a;
     font-size: 1rem;
@@ -4932,7 +4932,7 @@ body.cm-noscroll { overflow: hidden; }
     min-height: 44px;
     margin: 4px 0 0;
     background: rgba(201, 162, 74, 0.05);
-    border: 1.5px dashed rgba(201, 162, 74, 0.55);
+    border: none;
     border-radius: 10px;
     color: #c9a24a;
     font-size: 0.85rem;
@@ -5331,7 +5331,7 @@ body:has(> #unified-toggle-container:not([style*="none"])) #viewer-content {
     display: inline-flex; align-items: center; gap: 4px; margin: 0; padding: 3px 8px; border-radius: 6px; cursor: pointer;
     background: rgba(13, 13, 16, 0.85); border: 1px solid #3a3a42; color: #e5e5e8; font-size: 0.7rem; font-weight: bold; line-height: 1.2; min-height: 0;
 }
-#qimg-inline .qimg-add { background: rgba(201, 162, 74, 0.08); border: 1px dashed rgba(201, 162, 74, 0.45); color: #c9a24a; }
+#qimg-inline .qimg-add { background: var(--qc-accent-soft); border: none; color: var(--qc-accent); }
 /* 写真＋字幕のテーマ: 画像が枠の主役、文字は下の白い帯 */
 #creator-monitor-preview.qskin-caption #qimg-inline.has-img { flex: 1 1 auto; min-height: 0; align-items: center; }
 #creator-monitor-preview.qskin-caption #qimg-inline .qimg-img { max-height: 100%; max-width: 80%; }
@@ -5434,11 +5434,7 @@ body:has(> #unified-toggle-container:not([style*="none"])) #viewer-content {
 .ps-chip-v { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .ps-chip-go { color: #8b8b95; font-size: 0.72rem; white-space: nowrap; }
 
-/* 「問題ごとの設定」（旧ホーム）— 何も無い形式では空白にせず、そう伝える */
-#creator-options-extra:empty::before {
-    content: 'この形式には、問題ごとの設定はありません（選択式・並べ替えでは、選択肢のシャッフルなどをここで決めます）。';
-    display: block; padding: 8px 2px; font-size: 0.8rem; line-height: 1.6; color: #6b6b74;
-}
+/* 「問題ごとの設定」（旧ホーム）— 何も無い形式では何も出さない（案内文は置かない） */
 
 /* ---------- 別のセットから問題を取り込む（set_merge.js）— 遊び方の画面と同じ重ね方 ---------- */
 #sm-overlay {
@@ -5490,7 +5486,7 @@ body:has(> #unified-toggle-container:not([style*="none"])) #viewer-content {
 .hc-clock-main.warn .hc-clock-bar i { background: #ef4444; }
 .hc-clock-main.paused .hc-clock-v { color: #dcc078; }
 .hc-clock-ans { border-color: #c9a24a; }
-.hc-clock-ans .hc-clock-k { color: #fcd34d; }
+.hc-clock-ans .hc-clock-k { color: var(--qc-accent); }
 .hc-clock-btns { display: flex; gap: 6px; }
 .hc-btn { padding: 6px 12px; border-radius: 8px; border: 1px solid #3a3a42; background: #1b1b20; color: #e5e5e8; font-size: 13px; font-weight: 700; cursor: pointer; }
 

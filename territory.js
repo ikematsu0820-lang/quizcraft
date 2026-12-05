@@ -523,8 +523,7 @@ App.Territory.creatorGuide = function () {
     }
     el.innerHTML = `<div class="tpg-head"><b>陣取りの盤面（${rows}×${cols}）</b><span>${Object.keys(byCell).length} / ${n}マスに問題</span></div>
         <div class="tpg-grid" style="grid-template-columns:repeat(${cols}, minmax(0, 1fr));">${cells}</div>
-        <label class="tpg-prompt"><span>お題（任意）</span><input type="text" data-tp-prompt value="${this.esc(conf.tpPrompt || '')}" placeholder="例: 魚へんの漢字の読み"></label>
-        <p class="tpg-note">マスを押して、問題文の欄に<b>表の字</b>（モニターに見せる。例: 鮪）、正解の欄に<b>答え</b>（例: まぐろ）を書きます。出題では盤面全体を出し、「13番、まぐろ」と言って正解したマスを取ります。表の字が無いマスは使いません。</p>`;
+        <label class="tpg-prompt"><span>お題（任意）</span><input type="text" data-tp-prompt value="${this.esc(conf.tpPrompt || '')}" placeholder="例: 魚へんの漢字の読み"></label>`;
     el.querySelectorAll('.tpg-cell').forEach(b => {
         b.onclick = () => this.openCell(parseInt(b.dataset.c));
     });

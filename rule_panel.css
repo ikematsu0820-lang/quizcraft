@@ -9,6 +9,8 @@
     color: #e8d3a0; font-size: 0.75rem; font-weight: 700; line-height: 1.4; white-space: nowrap;
 }
 .rp-fixed b { font-weight: 700; }
+/* 選んだ時だけ出す「こうなる」の1行 */
+.rp-result { margin: 2px 0 10px; color: #c9b88a; font-size: 0.78rem; line-height: 1.5; }
 .rp-head { margin: 4px 0 6px; color: #8b8b95; font-size: 0.7rem; font-weight: bold; }
 .rp-head ~ .rp-head { margin-top: 12px; }
 .rp-tiles { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
@@ -19,7 +21,7 @@
     background: #1b1b20; border: 1px solid #3a3a42; color: #e5e5e8;
     font-family: inherit; margin: 0; min-height: 0;
 }
-.rp-tile.on { background: rgba(245, 158, 11, 0.12); border-color: #f59e0b; color: #f59e0b; }
+.rp-tile.on { background: rgba(201, 162, 74, 0.12); border-color: var(--qc-accent); color: var(--qc-accent); }
 .rp-tile:disabled { opacity: 0.35; cursor: not-allowed; }
 .rp-tile-label { font-size: 0.8rem; font-weight: bold; white-space: nowrap; }
 .rp-tile-sub { font-size: 0.58rem; opacity: 0.75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
@@ -39,7 +41,7 @@
 
 /* 答え方が形式で決まっている時（rule_panel.js answerByHtml）— タイルの代わりに1行 */
 .rp-fixed { display: flex; align-items: baseline; gap: 10px; margin: 2px 0 6px; font-size: 0.85rem; color: #8b8b95; }
-.rp-fixed b { flex: none; padding: 2px 10px; border-radius: 6px; border: 1px solid rgba(245, 158, 11, 0.45); color: #fbbf24; font-weight: 700; }
+.rp-fixed b { flex: none; padding: 2px 10px; border-radius: 6px; border: 1px solid rgba(201, 162, 74, 0.45); color: var(--qc-accent); font-weight: 700; }
 
 /* 数字の自由入力（rule_panel.js num）— 選ばせずに好きな数を入れる */
 .rp-num { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; }
@@ -47,7 +49,7 @@
     width: 84px; padding: 6px 8px; text-align: center; font-size: 0.95rem; font-weight: 700;
     background: #1b1b20; border: 1px solid #3a3a42; border-radius: 8px; color: #fff;
 }
-.rp-num input:focus { outline: none; border-color: #f59e0b; }
+.rp-num input:focus { outline: none; border-color: var(--qc-accent); }
 .rp-num-unit { color: #c9c9cf; font-size: 0.82rem; }
 .rp-num-hint { color: #6b6b74; font-size: 0.72rem; }
 
@@ -59,15 +61,15 @@
  *   ・数字は等幅で、凹んだ黒い窓に
  * ======================================================= */
 :root {
-    --sw-bg: #111114;        /* パネルの地 */
-    --sw-raise: #1b1b20;     /* 一段上がった部品 */
-    --sw-raise-on: #26262d;  /* 押されている部品 */
-    --sw-inset: #09090b;     /* 凹んだ窓 */
-    --sw-text: #ececef;
-    --sw-sub: #8b8b95;
-    --sw-dim: #5e5e67;
-    --sw-led: #f59e0b;       /* アンバーのLED */
-    --sw-led-glow: rgba(245, 158, 11, 0.55);
+    --sw-bg: var(--qc-s1);
+    --sw-raise: var(--qc-s2);
+    --sw-raise-on: var(--qc-s3);
+    --sw-inset: var(--qc-bg);
+    --sw-text: var(--qc-text);
+    --sw-sub: var(--qc-sub);
+    --sw-dim: var(--qc-dim);
+    --sw-led: var(--qc-accent);   /* 前はアンバー。アクセントは真鍮の金1色 */
+    --sw-led-glow: rgba(201, 162, 74, 0.45);
     --sw-mono: ui-monospace, "SF Mono", "Menlo", "Consolas", "Roboto Mono", monospace;
 }
 
