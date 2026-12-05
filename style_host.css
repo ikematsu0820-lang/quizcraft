@@ -4702,15 +4702,26 @@ input:checked+.pro-slider:before {
 #cm-edit-head {
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    margin: 0 0 10px;
+    gap: 4px;
+    margin: 0 0 8px;
 }
+/* 上は1行: ‹・セット名（下に何問目）・ルール・プレビュー */
+.cm-head-name {
+    flex: 1; min-width: 0; display: grid; gap: 2px; justify-items: start; text-align: left;
+    padding: 4px 6px; margin: 0; background: none; border: none; border-radius: var(--r-ctl, 8px); color: #ececef; cursor: pointer;
+}
+.cm-head-name b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-md); font-weight: 500; }
+.cm-head-name b.empty { color: #8b8b95; font-weight: 400; }
+.cm-head-ic {
+    flex: none; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; margin: 0;
+    background: none; border: none; border-radius: var(--r-ctl, 8px); color: #c9c9cf; cursor: pointer;
+}
+.cm-head-ic:active, .cm-head-name:active { background: #1f1f24; }
 #cm-edit-title {
-    flex: 1;
     min-width: 0;
-    text-align: center;
-    color: #e5e5e8;
-    font-size: var(--fs-sm);
+    text-align: left;
+    color: #8b8b95;
+    font-size: var(--fs-xs);
     font-weight: 400;
     white-space: nowrap;
     overflow: hidden;
@@ -5039,8 +5050,14 @@ details.rule-adv[open] > summary { border-bottom: 1px solid #2a2a30; }
 /* スマホの問題編集 — 16:9の小さな枠ではなく、縦に伸びる入力フォームにする
    （本番の見え方は「見る」で確認）。文字は16px以上（iPhoneの自動ズーム防止） */
 #creator-view.cm-on.cm-edit #creator-monitor-preview { padding-top: 0 !important; height: auto !important; }
-#creator-view.cm-on.cm-edit #creator-monitor-flexwrap { position: relative !important; inset: auto !important; padding: 14px 12px !important; gap: 10px; }
+#creator-view.cm-on.cm-edit #creator-monitor-flexwrap { position: relative !important; inset: auto !important; padding: 4px 0 8px !important; gap: 10px; }
 #creator-view.cm-on.cm-edit #creator-monitor-q-area { padding: 10px 12px !important; margin-bottom: 4px !important; }
+/* 入力画面の上は #cm-edit-head の1行だけ（セット名・ルールの札の段は出さない） */
+#creator-view.cm-on.cm-edit > .view-header { display: none !important; }
+/* 問題文の「画像を入れる」は、欄の中ではなく「問題文」の見出しの右に小さく */
+#creator-view.cm-on.cm-edit #creator-monitor-q-area { position: relative; }
+#creator-view.cm-on.cm-edit #qimg-inline.no-img { position: absolute; right: 0; top: -36px; margin: 0; }
+#creator-view.cm-on.cm-edit #qimg-inline.no-img .qimg-add { background: transparent; color: #c9c9cf; }
 #creator-view.cm-on.cm-edit #question-text { max-height: none !important; min-height: 2.6em !important; font-size: var(--fs-lg) !important; line-height: 1.4 !important; }
 #creator-view.cm-on.cm-edit #creator-choices-list { height: auto !important; grid-template-rows: none !important; }
 #creator-view.cm-on.cm-edit .choice-row, #creator-view.cm-on.cm-edit .sort-row, #creator-view.cm-on.cm-edit .multi-row, #creator-view.cm-on.cm-edit .assoc-row { height: auto !important; min-height: 52px; }
@@ -5156,7 +5173,7 @@ details.rule-adv[open] > summary { border-bottom: 1px solid #2a2a30; }
 }
 #creator-view.cm-on.cm-edit #creator-outside-opts {
     display: flex !important; flex-direction: row !important; flex-wrap: wrap !important; align-items: stretch !important;
-    gap: 10px !important; padding: 14px 12px 16px !important; background: #17171b !important; border-top: 1px solid #26262c;
+    gap: 10px !important; padding: 8px 0 16px !important; background: transparent !important; border-top: none;
 }
 #creator-view.cm-on.cm-edit #creator-outside-opts * { font-size: var(--fs-sm) !important; }
 #creator-view.cm-on.cm-edit #creator-outside-opts > * { margin: 0 !important; box-sizing: border-box; }
@@ -5219,7 +5236,7 @@ details.rule-adv[open] > summary { border-bottom: 1px solid #2a2a30; }
 /* 「この問題の設定」（シャッフル・並べ替えの＋項目を追加 など）は詳細を開かなくても出す */
 #creator-view.cm-on.cm-edit #creator-inline-edit-area:has(#creator-options-extra > *) {
     display: block !important; height: auto !important; max-height: none !important; overflow: visible !important;
-    padding: 4px 12px 12px !important; background: #17171b !important; border-top: none !important;
+    padding: 0 0 12px !important; background: transparent !important; border-top: none !important;
 }
 #creator-view.cm-on.cm-edit #creator-inline-edit-area #creator-edit-subtabs,
 #creator-view.cm-on.cm-edit #creator-inline-edit-area > #creator-bulk-panel,
@@ -5310,7 +5327,7 @@ body:has(> #unified-toggle-container:not([style*="none"])) #viewer-content {
 /* 入力画面の「まとめて入力」への入口（スマホ） */
 #cm-edit-bulk { display: none; }
 #creator-view.cm-on.cm-edit #cm-edit-bulk:not(.hidden) { display: block; margin: 12px 0 0; }
-#cm-edit-bulk .cm-ghost-btn { width: 100%; min-height: 44px; }
+#cm-edit-bulk .cm-ghost-btn { width: auto; min-height: 44px; padding: 0 4px; border: none; color: var(--rf-accent, #c9a24a); }
 .rp-check { display: flex; align-items: center; gap: 8px; margin: 4px 0; color: #e5e5e8; font-size: var(--fs-sm); cursor: pointer; }
 
 /* ---------- 問題文の欄の中の画像（作成画面 — variety_frame.js App.QuestionImage） ---------- */
@@ -5341,7 +5358,7 @@ body:has(> #unified-toggle-container:not([style*="none"])) #viewer-content {
 #creator-view.cm-on.cm-edit #qimg-inline.has-img { flex-direction: column; align-items: stretch; gap: 6px; margin-bottom: 6px; max-width: none !important; }
 #creator-view.cm-on.cm-edit #qimg-inline .qimg-img { max-height: 180px; margin: 0 auto !important; }
 #creator-view.cm-on.cm-edit #qimg-inline .qimg-tools { position: static; justify-content: flex-end; }
-#creator-view.cm-on.cm-edit #qimg-inline button { font-size: var(--fs-sm) !important; padding: 8px 12px !important; min-height: 38px; }
+#creator-view.cm-on.cm-edit #qimg-inline button { font-size: var(--fs-sm) !important; padding: 0 8px !important; min-height: 32px; }
 #creator-view.cm-on.cm-edit #creator-monitor-q-area.qimg-big { min-height: 0 !important; }
 
 /* ---------- 選択肢などの行の画像ボタン（item_image.js） ---------- */
@@ -5636,9 +5653,6 @@ body:not(:has(#player-game-view:not(.hidden))) #toast-container { --color-primar
 #creator-view.cm-on.cm-edit #creator-form-container,
 #creator-view.cm-on.cm-edit #creator-form-container *,
 #creator-view.cm-on.cm-edit #creator-monitor-q-area { outline: none !important; }
-/* 外側のカード */
-#creator-view.cm-on.cm-edit #creator-monitor-preview,
-#creator-view.cm-on.cm-edit #creator-monitor-flexwrap { border-color: transparent !important; background: #141417 !important; box-shadow: none !important; }
 /* 問題文の欄 — 凹んだ黒い窓。入力中だけ下にアンバーの線 */
 #creator-view.cm-on.cm-edit #creator-monitor-q-area {
     border: none !important; background: #09090b !important; border-radius: 10px !important;
@@ -5676,8 +5690,8 @@ body:not(:has(#player-game-view:not(.hidden))) #toast-container { --color-primar
 #creator-view.cm-on.cm-edit :is(#multi-add-btn, #choice-add-btn, #sort-add-btn, #assoc-add-btn),
 #creator-view.cm-on.cm-edit #creator-form-container button[id$="-add-btn"],
 #creator-view.cm-on.cm-edit #creator-outside-opts button[id$="-add-btn"] {
-    border: none !important; background: #1b1b20 !important; color: #c9c9cf !important;
-    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset !important;
+    border: none !important; background: transparent !important; color: var(--rf-accent, #c9a24a) !important;
+    box-shadow: none !important; justify-content: flex-start; text-align: left; padding-left: 4px; width: auto; min-height: 40px;
 }
 /* 形式の切り替え（通常／ランキング…）— 選んだ物はアンバーの塗りではなく、明るさ＋上のLED */
 #creator-view.cm-on.cm-edit .seg-ctl { border: none !important; background: #09090b !important; box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.8) !important; }
@@ -5694,7 +5708,7 @@ body:not(:has(#player-game-view:not(.hidden))) #toast-container { --color-primar
 /* 入力画面: 行のカード・水色の番号・外枠を消す（枠は入力欄の凹みだけ） */
 #creator-view.cm-on.cm-edit :is(.multi-row, .choice-row, .sort-row, .assoc-row) { border: none !important; background: transparent !important; box-shadow: none !important; }
 #creator-view.cm-on.cm-edit :is(.multi-row, .choice-row, .sort-row, .assoc-row)::before { color: #6b6b75 !important; text-shadow: none !important; font-family: ui-monospace, Menlo, monospace !important; background: transparent !important; border: none !important; box-shadow: none !important; }
-#creator-view.cm-on.cm-edit #creator-editor-wrap > div { border-color: transparent !important; box-shadow: none !important; }
+#creator-view.cm-on.cm-edit #creator-editor-wrap > div { border: none !important; box-shadow: none !important; background: transparent !important; border-radius: 0; }
 /* まるばつモードの切り替え — 問題文のすぐ下（creator_mobile.js sectionLabels） */
 #creator-view.cm-on.cm-edit #cm-above-list > label.cm-ox-row {
     width: 100%; box-sizing: border-box; flex-basis: 100% !important;
@@ -5878,9 +5892,9 @@ body.mans-open #unified-toggle-container, body.mans-open #test-view-dock { displ
 /* 確認・入力のダイアログや操作のシートを開いている間は、下の「司会者／モニター」とテストの切り替えを隠す（ボタンが隠れないように） */
 body:has(.qd-ov, .im-ov) :is(#unified-toggle-container, #test-view-dock) { display: none !important; }
 /* 入力画面の下のバー: 見る／セット設定／追加して完了（アンバーの縁）／追加して次の問題へ */
-#cm-edit-bar .cm-bar-btn.cm-done { flex: 1.7; flex-direction: row; background: #1b1b20 !important; border: 1px solid rgba(201, 162, 74, 0.6) !important; color: #dcc078 !important; font-size: var(--fs-sm); line-height: 1.25; padding: 0 6px; }
+#cm-edit-bar .cm-bar-btn.cm-done { flex: 1; min-height: 48px; flex-direction: row; background: #1b1b20 !important; border: 1px solid rgba(201, 162, 74, 0.6) !important; color: #dcc078 !important; font-size: var(--fs-sm); line-height: 1.25; padding: 0 6px; }
 #cm-edit-bar .cm-bar-btn.cm-done.hidden { display: none; }
-#cm-edit-bar .cm-bar-btn.cm-primary { flex: 2.3 !important; font-size: var(--fs-sm); line-height: 1.25; padding: 0 6px; }
+#cm-edit-bar .cm-bar-btn.cm-primary { flex: 2 !important; min-height: 48px; border-radius: var(--r-ctl, 8px); font-size: var(--fs-md); font-weight: 500; line-height: 1.25; padding: 0 6px; }
 #cm-edit-bar .cm-bar-btn:not(.cm-primary):not(.cm-done) { flex: 0 0 58px; }
 #cm-edit-bar .cm-bar-btn:not(.cm-primary):not(.cm-done) { flex: 0 0 64px; }
 #cm-edit-bar .cm-bar-btn:not(.cm-primary):not(.cm-done) span { font-size: var(--fs-sm); white-space: nowrap; }
@@ -6004,9 +6018,10 @@ body:has(.qd-ov, .im-ov) :is(#unified-toggle-container, #test-view-dock) { displ
  *   ・入力例（placeholder）は細く小さく — 見出しに見えないように
  *   ・欄の名前（問題文・ヒント・正解）は明るく
  * ======================================================= */
+/* 外側のカードは無し — 画面の地にそのまま置き、左右は画面の余白（16px）だけ */
 #creator-view.cm-on.cm-edit #creator-monitor-preview,
 #creator-view.cm-on.cm-edit #creator-monitor-flexwrap,
-#creator-view.cm-on.cm-edit #creator-outside-opts { background: #17171b !important; border-top: none !important; }
+#creator-view.cm-on.cm-edit #creator-outside-opts { background: transparent !important; border: none !important; box-shadow: none !important; }
 #creator-view.cm-on.cm-edit #creator-monitor-q-area,
 #creator-view.cm-on.cm-edit #creator-form-container :is(.row-input, .choice-text-input, .multi-text-input, .sort-text-input, .assoc-text-input, input[type="text"]),
 #creator-view.cm-on.cm-edit #creator-outside-opts :is(input[type="text"], input[type="number"]) {
@@ -6025,7 +6040,7 @@ body:has(.qd-ov, .im-ov) :is(#unified-toggle-container, #test-view-dock) { displ
 #creator-view.cm-on.cm-edit .cimg-btn,
 #creator-view.cm-on.cm-edit :is(#multi-add-btn, #choice-add-btn, #sort-add-btn, #assoc-add-btn),
 #creator-view.cm-on.cm-edit #creator-form-container button[id$="-add-btn"],
-#creator-view.cm-on.cm-edit #creator-outside-opts button[id$="-add-btn"] { background: #26262c !important; border: none !important; }
+#creator-view.cm-on.cm-edit #creator-outside-opts button[id$="-add-btn"] { background: transparent !important; border: none !important; }
 #creator-view.cm-on.cm-edit .cm-sec,
 #creator-view.cm-on.cm-edit #creator-outside-opts > label > span { color: #c9c9cf !important; }
 #creator-view.cm-on.cm-edit .rv-qbox { background: #222228 !important; }

@@ -96,9 +96,24 @@ App.CreatorMobile = {
         head.id = 'cm-edit-head';
         head.innerHTML = `
             <button type="button" id="cm-back-btn" class="cm-ghost-btn qc-back">問題一覧</button>
-            <span id="cm-edit-title"></span>
+            <button type="button" id="cm-head-name" class="cm-head-name" aria-label="セット名を変える"><b></b><span id="cm-edit-title"></span></button>
+            <button type="button" id="cm-head-rules" class="cm-head-ic" aria-label="ルール・デザイン">${window.App.Icons.svg('sliders')}</button>
+            <button type="button" id="cm-head-preview" class="cm-head-ic" aria-label="プレビュー">${window.App.Icons.svg('monitor')}</button>
         `;
         view.insertBefore(head, wrap);
+        // 上は1行に: 戻る・セット名（その下に何問目）・ルール・プレビュー（セット全体と問題の2段に分かれていた）
+        const setTitle = document.getElementById('creator-set-title');
+        const syncName = () => {
+            const t = (setTitle && setTitle.textContent || '').trim();
+            const b = head.querySelector('#cm-head-name b');
+            b.textContent = t && t !== 'セット名を入力' && t !== '問題作成' ? t : 'セット名';
+            b.classList.toggle('empty', b.textContent === 'セット名');
+        };
+        syncName();
+        if (setTitle) new MutationObserver(syncName).observe(setTitle, { childList: true, characterData: true, subtree: true });
+        head.querySelector('#cm-head-name').onclick = () => setTitle && setTitle.click();
+        head.querySelector('#cm-head-rules').onclick = () => this.openSheet('menu');
+        head.querySelector('#cm-head-preview').onclick = () => this.openPreview();
 
         // 入力画面からも「まとめて貼り付け」へ（新しいセットは一覧を通らずにここから始まるので）
         const bulkEdit = document.createElement('div');
@@ -110,7 +125,6 @@ App.CreatorMobile = {
         editBar.id = 'cm-edit-bar';
         editBar.className = 'cm-bottom-bar';
         editBar.innerHTML = `
-            <button type="button" id="cm-preview-btn" class="cm-bar-btn">${window.App.Icons.svg('monitor')}<span>プレビュー</span></button>
             <button type="button" id="cm-done-btn" class="cm-bar-btn cm-done">保存して完了</button>
             <button type="button" id="cm-next-btn" class="cm-bar-btn cm-primary">次の問題へ</button>
         `;
@@ -162,7 +176,6 @@ App.CreatorMobile = {
         document.getElementById('cm-back-btn').onclick = () => this.backToList();
         document.getElementById('cm-next-btn').onclick = () => this.next();
         document.getElementById('cm-done-btn').onclick = () => this.finish();
-        document.getElementById('cm-preview-btn').onclick = () => this.openPreview();
         // セットの設定の入口は、入力画面の上の札（ルール・デザイン）にまとめた（play_style.js updateChip）
         document.getElementById('cm-preview-list-btn').onclick = () => this.openPreview();
         document.getElementById('cm-preview-close').onclick = () => this.closePreview();
@@ -915,7 +928,7 @@ App.CreatorInput = {
         const set = (el, props) => { if (el) Object.entries(props).forEach(([k, v]) => el.style.setProperty(k, v, 'important')); };
         const preview = document.getElementById('creator-monitor-preview');
         if (preview) {
-            set(preview, { 'background-image': 'none', 'background-color': '#111' });
+            set(preview, { 'background-image': 'none', 'background-color': 'transparent' }); // スマホは外側のカードを作らない（画面の地のまま）
             [...preview.classList].forEach(c => { if (/^(qskin-|cskin|cpal-|cs-framed$|cvf$)/.test(c)) preview.classList.remove(c); });
             preview.removeAttribute('data-frame-title');
         }

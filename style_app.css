@@ -95,8 +95,8 @@
 #ps-overlay .ps-opt.on { background: var(--rf-accent-soft) !important; color: var(--rf-text) !important; }
 
 /* ---------- 脇の操作: 枠を外して、文字＋薄い地に ---------- */
-.header-back-btn, .ps-back, .cm-ghost-btn, .sm-pc-btn, .cp-preview-btn,
-#creator-inline-save-btn, #cm-preview-btn, #cm-done-btn,
+.header-back-btn, .ps-back, .sm-pc-btn, .cp-preview-btn,
+#creator-inline-save-btn,
 .hc-back, .hc-btn, #console-participants-toggle, .hl-back, .hl-share, .ah-back {
     border: none !important;
     background: var(--rf-s2) !important; background-image: none !important;
@@ -116,9 +116,8 @@
 #host-control-view .studio-bottom-bar button:not(#console-btn-phase-main):not(.hc-back):not(.hc-btn) {
     border: none !important; background: var(--rf-s2) !important; background-image: none !important; box-shadow: none !important;
 }
-/* スマホの下のバー: 主役は「追加して次へ」だけ。「保存して完了」は色を文字に */
-#cm-done-btn, #cm-edit-bar .cm-bar-btn.cm-done { color: var(--rf-accent) !important; border: none !important; background: var(--rf-s2) !important; }
-#cm-edit-bar .cm-bar-btn:not(.cm-primary) { border: none !important; background: var(--rf-s2) !important; }
+/* スマホの下のバー: 主役は「追加して次へ」だけ。「保存して完了」は塗りなしの文字。プレビューは上の行へ */
+#cm-done-btn, #cm-edit-bar .cm-bar-btn.cm-done { color: var(--rf-text) !important; border: none !important; background: transparent !important; }
 #creator-inline-save-btn { color: var(--rf-text) !important; }
 
 /* ---------- 破線 → 枠の無い控えめなボタン ---------- */
@@ -574,9 +573,9 @@ body.qc-auth-wait #host-login-view { visibility: hidden; }
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
-/* 下のボタン: 主（追加して次へ）は金の地、それ以外は同じ控えめな形 */
+/* 下のボタン: 主（追加して次へ）は金の地、それ以外は塗りなしの文字 */
 #cm-edit-bar .cm-bar-btn:not(.cm-primary) {
-    background: var(--qc-s2) !important; border: none !important; color: var(--qc-text) !important; box-shadow: none !important;
+    background: transparent !important; border: none !important; color: var(--qc-text) !important; box-shadow: none !important;
 }
 #cm-edit-bar .cm-bar-btn.cm-primary { background: var(--qc-accent) !important; color: var(--qc-accent-ink) !important; border: none !important; box-shadow: none !important; background-image: none !important; }
 
