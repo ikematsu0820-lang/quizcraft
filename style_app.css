@@ -732,3 +732,94 @@ html.qc-anim, html.qc-anim body { overflow-x: hidden !important; }
 /* ---------- キーボードが出ている間は、下に固定した帯を隠す（一問一答以外の作成画面） ---------- */
 body.qc-kb:not(.cs-on) .cm-bottom-bar { display: none !important; }
 body.qc-kb:not(.cs-on) #creator-view.cm-on { padding-bottom: 24px !important; }
+
+/* ######## 5. 部品の決まり — 静かで道具っぽく（2026-12-05 持ち主と決めた。DESIGN.md「9. 文字と部品」） ########
+ *   文字は4段（12 / 14 / 16 / 20px）。太さは2つ（400 ふつう・500 見出し・主役・選んでいる物）。700以上は使わない。
+ *   角は2つ（部品 8px・カード 14px）と丸い札だけ。チェックボックスはスイッチに。余白は広めに。
+ *   PCのモニターのプレビュー（#creator-monitor-preview）はテーマで描くので、ここの決まりは当てない（スマホではそこが入力の形になるので当てる）。
+ *   ※ 古いCSSの値を上書きしている。古い側の行は、画面ごとに作り直す時に消していく（TODO）。 */
+:root {
+    --fs-xs: 12px;
+    --fs-sm: 14px;
+    --fs-md: 16px;
+    --fs-lg: 20px;
+    --r-ctl: 8px;
+    --r-card: 14px;
+}
+/* ふつうの文字: 14px・400（戻るボタンの文字は見せないので除く） */
+:is(#cp-left, #cp-right, #cp-center-head, #creator-outside-opts, #creator-inline-listactions, .cp-shortcuts, #creator-view > .view-header, #cm-sheet, #cs-screen, #creator-view.cm-on, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) :not(#creator-view:not(.cm-on) #creator-monitor-preview, #creator-view:not(.cm-on) #creator-monitor-preview *, svg, svg *, .header-back-btn, .qc-back) {
+    font-weight: 400 !important;
+    font-size: var(--fs-sm) !important;
+    letter-spacing: 0 !important;
+}
+/* 見出し・主役・選んでいる物だけ 500 */
+:is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) :is(h1, h2, h3, .on, .active, .ps-opt.on *, .rp-tile.on *, b, strong, .cp-col-head > span:first-child):not(#creator-view:not(.cm-on) #creator-monitor-preview *) { font-weight: 500 !important; }
+:is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) :is(#creator-set-title, .cs-title):not(#creator-view:not(.cm-on) #creator-monitor-preview *) { font-size: var(--fs-lg) !important; font-weight: 500 !important; }
+:is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) .view-header :is(h2, h3):not(#creator-view:not(.cm-on) #creator-monitor-preview *) { font-size: var(--fs-md) !important; font-weight: 500 !important; }
+/* 主役のボタン: 16px・500 */
+:is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) :is(#creator-inline-add-btn, #cm-next-btn, .cs-next, .ps-go, #creator-inline-save-btn, #cm-done-btn, .ts-name):not(#creator-view:not(.cm-on) #creator-monitor-preview *),
+:is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) :is(#creator-inline-add-btn, #cm-next-btn, .cs-next, .ps-go, #creator-inline-save-btn, #cm-done-btn) *:not(#creator-view:not(.cm-on) #creator-monitor-preview *) { font-size: var(--fs-md) !important; font-weight: 500 !important; }
+:is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) :is(.qc-menu-big, .qc-menu-big *, .ts-main .ts-name):not(#creator-view:not(.cm-on) #creator-monitor-preview *) { font-size: var(--fs-lg) !important; font-weight: 500 !important; }
+/* 小さい文字（12px）: 札・区切りの見出し・補足 */
+:is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) :is(.rp-head, .type-group-head, .cp-shortcuts, .cp-shortcuts *, .cp-scope, .rp-chip, #cp-type-chip, #creator-playstyle-chip, #creator-playstyle-chip *, .cp-empty, .rp-num-unit, .rp-result, .ps-step-k, .cm-chip, .qc-count, #creator-outside-opts > span):not(#creator-view:not(.cm-on) #creator-monitor-preview *) { font-size: var(--fs-xs) !important; }
+:is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) :is(.rp-head, .type-group-head, .ps-step-k):not(#creator-view:not(.cm-on) #creator-monitor-preview *) { color: var(--qc-sub) !important; font-weight: 500 !important; }
+/* スマホの入力欄は16px（iOS が勝手に拡大しないように） */
+:is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) :is(#creator-view.cm-on, #cs-screen, #cm-sheet) :is(input, textarea, select):not(#creator-view:not(.cm-on) #creator-monitor-preview *),
+#creator-view.cm-on :is(input, textarea, select):not(#creator-view:not(.cm-on) #creator-monitor-preview *) { font-size: var(--fs-md) !important; }
+
+/* 角: 部品 8px・カード 14px・札は丸く */
+:is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) :is(button, input:not([type=checkbox]):not([type=radio]), select, textarea, .rp-tile, .ps-opt, .cp-tab, .creator-rules-subtab-btn, .qc-row-btn):not(.header-back-btn):not(#creator-view:not(.cm-on) #creator-monitor-preview *) { border-radius: var(--r-ctl) !important; }
+:is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) :is(#cp-left, #cp-right, .type-select-card, .qc-menu-big, .cm-set-group):not(#creator-view:not(.cm-on) #creator-monitor-preview *) { border-radius: var(--r-card) !important; }
+:is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) :is(.rp-chip, #cp-type-chip, #creator-playstyle-chip):not(#creator-view:not(.cm-on) #creator-monitor-preview *) { border-radius: 99px !important; }
+
+/* 余白: PCの3列はゆったり */
+#creator-view.cp-on #cp-layout { gap: 24px !important; }
+#creator-view #cp-left, #creator-view #cp-right { padding: 16px !important; border: none !important; background: var(--qc-s1) !important; }
+:is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) :is(#cp-left, #cp-right, #ps-overlay, #select-type-view, #host-main-menu-view) button:not(.rp-step):not(.cimg-btn):not(.header-back-btn):not(#creator-view:not(.cm-on) #creator-monitor-preview *) { min-height: 40px; }
+#creator-view #creator-inline-listactions { gap: 12px !important; margin-top: 12px !important; }
+#creator-view #creator-inline-listactions button { min-height: 48px !important; }
+#creator-view .cp-col-head { margin-bottom: 14px !important; }
+#creator-view #cp-center-head { margin-bottom: 10px !important; }
+
+/* 入力欄・セレクト: 地の明るさと細い線だけ。セレクトはブラウザ標準の見た目をやめる */
+:is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) :is(#cp-left, #cp-right, #cm-sheet, #ps-overlay) :is(input:not([type=checkbox]):not([type=radio]), textarea, select):not(#creator-view:not(.cm-on) #creator-monitor-preview *),
+#creator-view.cm-on :is(input:not([type=checkbox]):not([type=radio]), textarea:not(#question-text), select):not(#creator-view:not(.cm-on) #creator-monitor-preview *) {
+    background-color: var(--qc-bg) !important; border: 1px solid var(--qc-line) !important; box-shadow: none !important; color: var(--qc-text) !important;
+}
+:is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) :is(input, textarea, select):not(#creator-view:not(.cm-on) #creator-monitor-preview *):focus { border-color: var(--qc-accent) !important; outline: none !important; }
+:is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) :is(#cp-right, #cm-sheet) select:not(#creator-view:not(.cm-on) #creator-monitor-preview *), #creator-view.cm-on select:not(#creator-view:not(.cm-on) #creator-monitor-preview *) {
+    -webkit-appearance: none; appearance: none; min-height: 40px; padding: 0 36px 0 12px !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239a9aa3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important; background-position: right 10px center !important; background-size: 16px !important;
+}
+
+/* チェックボックス → スイッチ（PCもスマホも同じ大きさの1つの部品に。40×24） */
+html body :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) input[type="checkbox"]:not(.choice-correct-chk):not(#creator-view:not(.cm-on) #creator-monitor-preview *) {
+    -webkit-appearance: none !important; appearance: none !important; position: relative !important; flex: 0 0 40px !important;
+    width: 40px !important; height: 24px !important; min-width: 40px !important; min-height: 0 !important; max-height: 24px !important; padding: 0 !important;
+    margin: 0 !important; border-radius: 99px !important; background: rgba(255, 255, 255, 0.16) !important; border: none !important; box-shadow: none !important;
+    cursor: pointer; transition: background 0.15s; transform: none !important; vertical-align: middle;
+}
+html body :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) input[type="checkbox"]:not(.choice-correct-chk):not(#creator-view:not(.cm-on) #creator-monitor-preview *)::before {
+    content: '' !important; position: absolute !important; top: 3px !important; left: 3px !important; right: auto !important; bottom: auto !important;
+    width: 18px !important; height: 18px !important; margin: 0 !important; border-radius: 50% !important; box-shadow: none !important;
+    background: var(--qc-text) !important; transform: none !important; transition: transform 0.15s, background 0.15s;
+}
+html body :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) input[type="checkbox"]:not(.choice-correct-chk):not(#creator-view:not(.cm-on) #creator-monitor-preview *)::after { content: none !important; }
+html body :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) input[type="checkbox"]:not(.choice-correct-chk):not(#creator-view:not(.cm-on) #creator-monitor-preview *):checked { background: var(--qc-accent) !important; }
+html body :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) input[type="checkbox"]:not(.choice-correct-chk):not(#creator-view:not(.cm-on) #creator-monitor-preview *):checked::before { transform: translateX(16px) !important; background: var(--qc-accent-ink) !important; }
+html body :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) :is(#cp-right, #creator-outside-opts, #creator-inline-rules) label:has(> input[type="checkbox"]):not(#creator-view:not(.cm-on) #creator-monitor-preview *) { display: inline-flex !important; align-items: center; gap: 10px !important; cursor: pointer; }
+
+/* 選択肢の正解: 四角のチェックをやめ、A・B・C の記号を押すと金に（行を押しても切り替わる） */
+#creator-view .choice-row .choice-correct-chk { position: absolute !important; opacity: 0 !important; width: 1px !important; height: 1px !important; pointer-events: none; }
+#creator-view .choice-row .choice-label-text { cursor: pointer; border-radius: 6px; padding: 0 0.35em; transition: background 0.15s, color 0.15s; }
+#creator-view .choice-row:has(.choice-correct-chk:checked) .choice-label-text { background: var(--qc-accent) !important; color: var(--qc-accent-ink) !important; text-shadow: none !important; }
+/* PC: 行の画像・× は、行に乗せた時と書いている時だけ */
+@media (hover: hover) and (min-width: 768px) {
+    #creator-view.cp-on :is(.choice-row, .sort-row, .multi-row, .assoc-row) :is(.cimg-btn:not(.has), .choice-frame > button, [class^="btn-remove"]) { opacity: 0; transition: opacity 0.12s; }
+    #creator-view.cp-on :is(.choice-row, .sort-row, .multi-row, .assoc-row):is(:hover, :focus-within) :is(.cimg-btn, .choice-frame > button, [class^="btn-remove"]) { opacity: 1; }
+}
+
+/* ルール設定の画面の見出し */
+:is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) .ps-title { font-size: var(--fs-lg) !important; font-weight: 500 !important; }
+:is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) .ps-title .ps-format { display: block; font-size: var(--fs-xs) !important; color: var(--qc-accent) !important; font-weight: 500 !important; margin-bottom: 2px; }
