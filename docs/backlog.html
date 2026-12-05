@@ -1,4 +1,4 @@
-<title>QuizCraft 残りの課題</title>
+<title>QuizCraft ノート</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@400;700;800&display=swap">
 <style>
@@ -38,12 +38,29 @@ h2 { font-size: 1.12rem; font-weight: 800; margin: 0 0 4px; }
 .t-hold { background: var(--hold-soft); color: var(--hold); }
 .t-done { background: rgba(34,197,94,0.14); color: #16a34a; }
 @media (max-width: 560px) { .item { grid-template-columns: 2.6em minmax(0, 1fr); } .item .tag { grid-column: 2; justify-self: start; } }
+.jump { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.jump a { padding: 6px 14px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); color: var(--fg); text-decoration: none; font-weight: 700; font-size: 0.88rem; }
+.jump a:hover, .jump a:focus-visible { border-color: var(--muted); }
+section { scroll-margin-top: 12px; }
+.cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
+@media (max-width: 720px) { .cols { grid-template-columns: minmax(0, 1fr); } }
+.env { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; display: grid; gap: 10px; min-width: 0; }
+.env.prod { border-top: 4px solid #d97706; } .env.dev { border-top: 4px solid #9333ea; }
+.env .tag { background: var(--hold-soft); color: var(--fg); }
+.env h3 { margin: 4px 0 0; font-size: 1.05rem; font-weight: 800; }
+.meta { margin: 0; color: var(--muted); font-size: 0.82rem; }
+.links { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.links li { display: grid; gap: 1px; min-width: 0; }
+.links .k { font-size: 0.8rem; font-weight: 700; color: var(--muted); }
+.links a { font-size: 0.78rem; color: var(--fg); word-break: break-all; text-underline-offset: 3px; }
+.rules { margin: 0; padding: 14px 16px 14px 34px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; display: grid; gap: 6px; }
 </style>
 
 <div class="wrap">
   <header>
-    <h1>QuizCraft 残りの課題</h1>
-    <p class="lead">これまでのテストの報告と、話し合いで「あとで」にしたものをまとめた。2026年11月30日時点。解決したものは消して、残っているものだけにしている。</p>
+    <h1>QuizCraft ノート</h1>
+    <p class="lead">残りの課題・アドレスと管理画面・言葉の決まりを1枚にまとめた（前は7枚に分かれていた）。2026年12月5日時点。解決したものは消して、残っているものだけにしている。</p>
+    <nav class="jump"><a href="#todo">残りの課題</a><a href="#env">アドレス・管理画面</a><a href="#words">言葉の決まり</a></nav>
   </header>
 
   <div class="legend">
@@ -53,30 +70,16 @@ h2 { font-size: 1.12rem; font-weight: 800; margin: 0 0 4px; }
     <span><span class="tag t-hold">保留</span> あとでやると決めた</span>
     <span><span class="tag t-mid">作る</span> 決めたので作るだけ</span>
   </div>
-  <div class="counts">
-    <span><b>2</b>テストで確かめる</span><span><b>2</b>決めること</span><span><b>4</b>大きな宿題</span>
-  </div>
+  <div class="counts"><span><b>4</b>決めること・確かめること</span><span><b>4</b>大きな宿題</span></div>
 
-
-
-
-
-
-  <section>
-    <h2>T テストで確かめてほしいこと</h2>
-    <p class="sub">こちらで再現できなかったもの。手順のとおりに試して、起きたら画面の写真と操作の順番を教えてほしい</p>
-    <div class="list">
-      <div class="item"><span class="no">T4</span><div class="what"><b>形式を選んだ直後に、形式選択とルール設定の画面が重なる（スマホ）</b><span>今はルール設定の画面を出さないので、起きないはず。スマホで形式を選んで確かめる</span></div><span class="tag t-wait">確かめる</span></div>
-      <div class="item"><span class="no">T9</span><div class="what"><b>選択式の司会者の画面で、最後の選択肢（D）が下の帯に隠れる</b><span>スマホ（375・390幅）とPC（1280・1440幅）、選択肢4つと長い6つ、解答受付中〜正解発表まで試したが、下まで動かすと見えた。起きた時の画面の写真と、端末・画面の大きさを教えてほしい</span></div><span class="tag t-wait">確かめる</span></div>
-    </div>
-  </section>
-
-  <section>
-    <h2>D 決めること</h2>
-    <p class="sub">詳しくは「クイズ内イベント一覧」「クイズの効果音の洗い出し」のページ</p>
+  <section id="todo">
+    <h2>D 決めること・確かめること</h2>
+    <p class="sub">D11・D12 は、前の「クイズ内イベント一覧」「クイズの効果音の洗い出し」から、まだ作っていない物だけを残した</p>
     <div class="list">
       <div class="item"><span class="no">D10</span><div class="what"><b>作る側・司会者側の見た目の整理（AIっぽい飾りを減らす）</b><span>開発用（…/quizcraft/dev/）に出した。PCとスマホの両方で、メニュー・保存したセット・形式選び・作る画面・ルール・待合室・司会者の画面を見てほしい。気になる所があれば教えてもらって直す。よければ本番に出す。元に戻す時は style_refine.css を外すだけ</span></div><span class="tag t-wait">確かめる</span></div>
       <div class="item"><span class="no">D9</span><div class="what"><b>ほかの人が作ったセットを選んで遊べる（みんなのセット）</b><span>決めた形に作り直した。開発用（…/quizcraft/dev/）で試してほしい。公開できるのは選択式・並べ替えで画像の無いセットだけ（ほかは「公開する」の代わりに理由が出る）。公開する時に「作った人の名前」「紹介文」「複製を許すか（最初は許さない）」を決める。一覧はタブ無し1つで、検索と「新しい順／よく遊ばれている順」、作った人と遊ばれた回数を出す。選ぶと紹介文とルール →「司会者なしで遊ぶ」（主役）／「司会者として遊ぶ」／複製（許した物だけ）。通報は今は作らない。遊ばれた回数を数える決まりを足したので、先に開発用のデータベース（quizcraft-567e3）のルールに、dev ブランチの database.rules.json の中身を貼り直してほしい。よければ本番に出す（本番のデータベースのルールにも貼り直す）</span></div><span class="tag t-wait">確かめる</span></div>
+      <div class="item"><span class="no">D11</span><div class="what"><b>脱落・勝ち抜けした人と、途中から入った人の扱い</b><span>脱落・勝ち抜けした人のスマホに何を出すか（おすすめ: 問題は見えるが押せない「観戦中」）。途中から入った人の得点と解答権（おすすめ: 0点から、次の問題から参加）</span></div><span class="tag t-wait">決め待ち</span></div>
+      <div class="item"><span class="no">D12</span><div class="what"><b>残りの効果音</b><span>ピンポン・正解・不正解・ドラムロール・ファンファーレは最初から鳴る。残り: 解答オープンのめくる音、脱落・勝ち抜けの音、BGMと効果音の音量を別々に、「音のセット」（番組風／ポップ／シンプル／音なし）で全部の音をまとめて選ぶ形にするか</span></div><span class="tag t-wait">決め待ち</span></div>
     </div>
   </section>
 
@@ -88,5 +91,44 @@ h2 { font-size: 1.12rem; font-weight: 800; margin: 0 0 4px; }
       <div class="item"><span class="no">E10</span><div class="what"><b>人数のテスト（30〜100人）・再接続の確認・エラーの把握</b><span>決めた: 当面は少人数なのであとで。有料で100人まで入れる前には必ずやる（E12）</span></div><span class="tag t-hold">保留</span></div>
       <div class="item"><span class="no">E12</span><div class="what"><b>お金を取る準備: 利用規約・プライバシーポリシー・料金と決済・人数の上限・問い合わせ</b><span>決めた: 月額980円。無料＝1部屋10人まで・画像なし。有料＝1部屋100人まで・画像を使える・テーマを全部使える。100人に上げる前に人数のテスト（E10）が要る。まだ決めること: 支払いを受け取る名義（決まるまで利用規約・プライバシーポリシーの下書きは作らない）</span></div><span class="tag t-wait">決め待ち</span></div>
     </div>
+  </section>
+  <section id="env">
+    <h2>アドレス・管理画面</h2>
+    <p class="sub">大きな変更は先に dev（開発用）に入れ、1〜2分で開発用のサイトに出る。試してよければ main に入れ、1〜2分で本番に出る。データベースの決まりは、Firebase の管理画面に手で貼る（開発用 → 本番の順）</p>
+    <div class="cols">
+<article class="env prod"><div><span class="tag">本番</span><h3>お客さんが使うサイト</h3><p class="meta">ブランチ main ・ データベース quizcraft-56950</p></div><ul class="links">
+<li><span class="k">サイト（作る人・司会者の入口）</span><a href="https://ikematsu0820-lang.github.io/quizcraft/" target="_blank" rel="noopener">https://ikematsu0820-lang.github.io/quizcraft/</a></li>
+<li><span class="k">解答者として参加（ABCD を部屋コードに）</span><a href="https://ikematsu0820-lang.github.io/quizcraft/?room=ABCD" target="_blank" rel="noopener">https://ikematsu0820-lang.github.io/quizcraft/?room=ABCD</a></li>
+<li><span class="k">モニター（ABCD を部屋コードに）</span><a href="https://ikematsu0820-lang.github.io/quizcraft/?vcode=ABCD" target="_blank" rel="noopener">https://ikematsu0820-lang.github.io/quizcraft/?vcode=ABCD</a></li>
+<li><span class="k">データベースの中身</span><a href="https://console.firebase.google.com/project/quizcraft-56950/database/quizcraft-56950-default-rtdb/data" target="_blank" rel="noopener">https://console.firebase.google.com/project/quizcraft-56950/database/quizcraft-56950-default-rtdb/data</a></li>
+<li><span class="k">データベースの決まり（ルール）</span><a href="https://console.firebase.google.com/project/quizcraft-56950/database/quizcraft-56950-default-rtdb/rules" target="_blank" rel="noopener">https://console.firebase.google.com/project/quizcraft-56950/database/quizcraft-56950-default-rtdb/rules</a></li>
+<li><span class="k">ログイン方法</span><a href="https://console.firebase.google.com/project/quizcraft-56950/authentication/providers" target="_blank" rel="noopener">https://console.firebase.google.com/project/quizcraft-56950/authentication/providers</a></li>
+</ul></article>
+<article class="env dev"><div><span class="tag">開発用</span><h3>新しい作りを先に試すサイト</h3><p class="meta">ブランチ dev ・ データベース quizcraft-567e3 ・ 紫のふちと「テスト版」の札</p></div><ul class="links">
+<li><span class="k">サイト（作る人・司会者の入口）</span><a href="https://ikematsu0820-lang.github.io/quizcraft/dev/" target="_blank" rel="noopener">https://ikematsu0820-lang.github.io/quizcraft/dev/</a></li>
+<li><span class="k">解答者として参加（ABCD を部屋コードに）</span><a href="https://ikematsu0820-lang.github.io/quizcraft/dev/?room=ABCD" target="_blank" rel="noopener">https://ikematsu0820-lang.github.io/quizcraft/dev/?room=ABCD</a></li>
+<li><span class="k">モニター（ABCD を部屋コードに）</span><a href="https://ikematsu0820-lang.github.io/quizcraft/dev/?vcode=ABCD" target="_blank" rel="noopener">https://ikematsu0820-lang.github.io/quizcraft/dev/?vcode=ABCD</a></li>
+<li><span class="k">データベースの中身</span><a href="https://console.firebase.google.com/project/quizcraft-567e3/database/quizcraft-567e3-default-rtdb/data" target="_blank" rel="noopener">https://console.firebase.google.com/project/quizcraft-567e3/database/quizcraft-567e3-default-rtdb/data</a></li>
+<li><span class="k">データベースの決まり（ルール）</span><a href="https://console.firebase.google.com/project/quizcraft-567e3/database/quizcraft-567e3-default-rtdb/rules" target="_blank" rel="noopener">https://console.firebase.google.com/project/quizcraft-567e3/database/quizcraft-567e3-default-rtdb/rules</a></li>
+<li><span class="k">ログイン方法</span><a href="https://console.firebase.google.com/project/quizcraft-567e3/authentication/providers" target="_blank" rel="noopener">https://console.firebase.google.com/project/quizcraft-567e3/authentication/providers</a></li>
+</ul></article>
+    </div>
+    <div class="env"><h3>GitHub</h3><ul class="links">
+<li><span class="k">リポジトリ</span><a href="https://github.com/ikematsu0820-lang/quizcraft" target="_blank" rel="noopener">https://github.com/ikematsu0820-lang/quizcraft</a></li>
+<li><span class="k">公開の実行状況（サイトの公開が終わったか）</span><a href="https://github.com/ikematsu0820-lang/quizcraft/actions" target="_blank" rel="noopener">https://github.com/ikematsu0820-lang/quizcraft/actions</a></li>
+<li><span class="k">ページの公開設定</span><a href="https://github.com/ikematsu0820-lang/quizcraft/settings/pages" target="_blank" rel="noopener">https://github.com/ikematsu0820-lang/quizcraft/settings/pages</a></li>
+</ul></div>
+  </section>
+
+  <section id="words">
+    <h2>言葉の決まり</h2>
+    <p class="sub">画面の言葉の細かい一覧は、リポジトリの docs/DESIGN.md にある</p>
+    <ul class="rules">
+      <li>見出し・ボタン・選択肢は名詞で止める（「〜で」「〜に」「〜して」で終えない）</li>
+      <li>クイズ番組の用語を使う：解答権・誤答・一斉・指名・勝ち抜け など。「回答」ではなく「解答」</li>
+      <li>「〜してください」はやめる</li>
+      <li>ただし難しくしすぎない：熟語を重ねすぎず、説明文はふつうの文で</li>
+      <li>絵文字とブラウザ標準のポップアップは使わない。選べない物は出さない</li>
+    </ul>
   </section>
 </div>
