@@ -1004,7 +1004,7 @@ if (window.App.Viewer) Object.assign(window.App.Viewer, App.PanelBoard.viewer);
     }
     wrap('initWithType', function () { PB.active = false; PB.board = false; });
     // 保存したセットを開く時も、前に開いたパネルクイズの印を消してから読む
-    // （消さないと、ふつうのセットまで「パネルクイズ」扱いになり、＋ 新しい問題・まとめて入力が消えていた）
+    // （消さないと、ふつうのセットまで「パネルクイズ」扱いになり、＋ 新しい問題・まとめて貼り付けが消えていた）
     const origLoad = C.loadSet;
     if (typeof origLoad === 'function') {
         C.loadSet = function () { PB.active = false; PB.board = false; return origLoad.apply(this, arguments); };

@@ -21,9 +21,9 @@
     --rf-s3: #26262d;      /* 押した時・選んだ物 */
     --rf-text: #ececef;
     --rf-sub: #9a9aa3;
-    --rf-accent: #f59e0b;
+    --rf-accent: #c9a24a;
     --rf-accent-ink: #1a1203;
-    --rf-accent-soft: rgba(245, 158, 11, 0.14);
+    --rf-accent-soft: rgba(201, 162, 74, 0.14);
 }
 
 /* ---------- 見出しの文字のグラデーション → 単色 ---------- */

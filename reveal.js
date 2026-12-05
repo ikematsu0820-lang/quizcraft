@@ -458,7 +458,7 @@ App.Reveal = {
         // 解説 — 正解表示の時に添える（答えが文字・選択式・並べ替え）
         if (['text', 'choice', 'sort'].includes(kind)) {
             // 閉じたままでも中身が分かるように、入れた解説の頭を出す（「解説」の見出しは1回だけ）
-            const noteSum = () => (s.commentary ? (String(s.commentary).length > 14 ? String(s.commentary).slice(0, 14) + '…' : String(s.commentary)) : '未入力（押して書く）');
+            const noteSum = () => (s.commentary ? (String(s.commentary).length > 14 ? String(s.commentary).slice(0, 14) + '…' : String(s.commentary)) : '＋追加');
             const note = document.createElement('details');
             note.className = 'rv-qbox rv-notebox';
             note.open = !!s.commentary || !!this._noteOpen;

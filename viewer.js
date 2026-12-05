@@ -488,7 +488,7 @@ window.App.Viewer = {
                 const tbg = td.titleBgColor || td.mainBgColor || '#0a0a0a';
                 this.applyDefaultDesign(viewContainer, { mainBgColor: tbg, bgImage: td.titleUseBgImage ? td.bgImage : '' });
                 if (window.App.ChoiceSkin && td.bgFx === 'studio' && !(td.titleUseBgImage && td.bgImage)) viewContainer.style.backgroundImage = window.App.ChoiceSkin.studioBg(tbg);
-                const title = (td.titleText || '').trim() || st.programTitle || this.config.periodTitle || "Quiz Studio";
+                const title = (td.titleText || '').trim() || st.programTitle || this.config.periodTitle || "QuizCraft";
                 const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
                 // 左右・上下（問題作成のプレビュー「タイトル」で設定。既定は中央）
                 const tAlign = td.titleAlign || 'center';
@@ -1040,7 +1040,7 @@ window.App.Viewer = {
 
         let html = '';
         if (type === 'title') {
-            const title = st.programTitle || this.config.periodTitle || "Quiz Studio";
+            const title = st.programTitle || this.config.periodTitle || "QuizCraft";
             const displayTitle = (s.titleText || title).replace(/\\n/g, '<br>');
 
             container.style.backgroundColor = s.titleBgColor || '#000';

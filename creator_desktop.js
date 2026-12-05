@@ -39,7 +39,7 @@ App.CreatorDesktop = {
                 <div id="cp-warn" class="cm-warn hidden"></div>
                 <div id="cp-qlist"></div>
                 <button type="button" id="cp-new-btn" class="cp-new-btn">＋ 新しい問題</button>
-                <button type="button" id="cp-bulk-btn" class="sm-pc-btn">まとめて入力</button>
+                <button type="button" id="cp-bulk-btn" class="sm-pc-btn">まとめて貼り付け</button>
             </aside>
             <section id="cp-center">
                 <div id="cp-center-head">
@@ -65,7 +65,7 @@ App.CreatorDesktop = {
         view.insertBefore(layout, anchor ? anchor.nextSibling : view.firstChild);
 
         document.getElementById('cp-new-btn').onclick = () => this.newQuestion();
-        // まとめて入力: 右の「この問題」の中の「まとめて入力」を開く（見つけにくいので一覧の下にも入口）
+        // まとめて貼り付け: 右の「この問題」の中の「まとめて貼り付け」を開く（見つけにくいので一覧の下にも入口）
         document.getElementById('cp-bulk-btn').onclick = () => this.openBulk();
         // モニターと同じ描画で、ブリッジ・問題・正解を確認する（creator_mobile.js の確認画面）
         document.getElementById('cp-preview-btn').onclick = () => window.App.CreatorMobile && window.App.CreatorMobile.openPreview();
@@ -153,7 +153,7 @@ App.CreatorDesktop = {
 
     openBulk: function () {
         const C = this.C();
-        if (C._bulkTarget && !C._bulkTarget()) { window.App.Ui.showToast('この形式ではまとめて入力は使えません'); return; }
+        if (C._bulkTarget && !C._bulkTarget()) { window.App.Ui.showToast('この形式ではまとめて貼り付けは使えません'); return; }
         if (C.activeInlinePanel !== 'edit') C.toggleInlinePanel('edit');
         document.getElementById('creator-edit-subtab-bulk-btn')?.click();
         setTimeout(() => document.getElementById('creator-bulk-input')?.focus(), 50);

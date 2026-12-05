@@ -447,7 +447,7 @@ App.Design = {
                                 display:flex; flex-direction:row; align-items:center; justify-content:center; gap:5px;
                             ">
                                 <span>${choicesLabel}の配置</span>
-                                <span id="design-grid-summary" style="color:#f59e0b; font-weight:bold;">${gridSummary()}</span>
+                                <span id="design-grid-summary" style="color:#c9a24a; font-weight:bold;">${gridSummary()}</span>
                             </button>
                         </div>
                         ${isPanel ? '' : `<div style="display:flex; gap:6px; margin-top:8px;">
@@ -479,7 +479,7 @@ App.Design = {
                                 <div style="display:flex; width:100%; gap:4px;">
                                     <button type="button" data-bgimg-pick title="背景に画像を使う" style="
                                         flex:1; min-width:0; height:32px; box-sizing:border-box; padding:0; border-radius:6px; cursor:pointer;
-                                        border:1px ${hasBgImg ? 'solid #f59e0b' : 'dashed #3a3a42'};
+                                        border:1px ${hasBgImg ? 'solid #c9a24a' : 'dashed #3a3a42'};
                                         background:${hasBgImg ? `center/cover no-repeat url(${bgImg})` : '#1b1b20'};
                                         color:#8b8b95; font-size:0.66rem;
                                     ">${hasBgImg ? '' : `<span style="display:inline-flex; align-items:center; gap:4px;">${window.App.Icons.svg('image', 14)}画像を選ぶ</span>`}</button>
@@ -559,12 +559,12 @@ App.Design = {
                     return `
                         <button type="button" data-sound-tile="${key}" data-sound-label="${label}" style="
                             flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; gap:2px;
-                            padding:7px 2px; background:#1b1b20; border:1px solid ${isSet ? '#f59e0b' : '#3a3a42'};
+                            padding:7px 2px; background:#1b1b20; border:1px solid ${isSet ? '#c9a24a' : '#3a3a42'};
                             border-radius:8px; color:#fff; cursor:pointer;
                         ">
                             <span style="display:flex; line-height:1;">${icon}</span>
                             <span style="font-size:0.56rem; color:#8b8b95; white-space:nowrap;">${label}</span>
-                            <span style="font-size:0.52rem; color:${isSet ? '#f59e0b' : '#555'};">${isSet ? (hasFile ? 'あり' : 'URL') : '未設定'}</span>
+                            <span style="font-size:0.52rem; color:${isSet ? '#c9a24a' : '#555'};">${isSet ? (hasFile ? 'あり' : 'URL') : '未設定'}</span>
                         </button>
                     `;
                 };
@@ -592,18 +592,18 @@ App.Design = {
             return `
                 <button type="button" data-sound-tile="${key}" data-sound-label="${label}" style="
                     flex:0 0 auto; min-width:90px; display:flex; flex-direction:column; align-items:center; gap:2px;
-                    padding:7px 10px; background:#1b1b20; border:1px solid ${isSet ? '#f59e0b' : '#3a3a42'};
+                    padding:7px 10px; background:#1b1b20; border:1px solid ${isSet ? '#c9a24a' : '#3a3a42'};
                     border-radius:8px; color:#fff; cursor:pointer;
                 ">
                     <span style="display:flex; line-height:1;">${icon}</span>
                     <span style="font-size:0.56rem; color:#8b8b95; white-space:nowrap;">${label}</span>
-                    <span style="font-size:0.52rem; color:${isSet ? '#f59e0b' : '#555'};">${isSet ? 'あり' : '未設定'}</span>
+                    <span style="font-size:0.52rem; color:${isSet ? '#c9a24a' : '#555'};">${isSet ? 'あり' : '未設定'}</span>
                 </button>
             `;
         };
         const bgImageCheck = (key, checked) => `
             <label style="display:flex; align-items:center; gap:6px; margin-top:8px; color:#c9c9cf; font-size:0.72rem; cursor:pointer;">
-                <input type="checkbox" data-check-key="${key}" ${checked ? 'checked' : ''} style="accent-color:#f59e0b; cursor:pointer;">全体背景の画像を使う
+                <input type="checkbox" data-check-key="${key}" ${checked ? 'checked' : ''} style="accent-color:#c9a24a; cursor:pointer;">全体背景の画像を使う
             </label>
         `;
         const esc = (v) => String(v || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
@@ -654,7 +654,7 @@ App.Design = {
                     <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px;">
                         ${BV.STYLES.map(st => `
                             <button type="button" data-bridge-style="${st.id}" style="padding:10px 4px; border-radius:8px; cursor:pointer; font-size:0.72rem; font-weight:bold;
-                                background:${cur === st.id ? 'rgba(245, 158, 11,0.12)' : '#1b1b20'}; border:1px solid ${cur === st.id ? '#f59e0b' : '#3a3a42'}; color:${cur === st.id ? '#f59e0b' : '#e5e5e8'};">${st.name}</button>
+                                background:${cur === st.id ? 'rgba(201, 162, 74,0.12)' : '#1b1b20'}; border:1px solid ${cur === st.id ? '#c9a24a' : '#3a3a42'}; color:${cur === st.id ? '#c9a24a' : '#e5e5e8'};">${st.name}</button>
                         `).join('')}
                     </div>
                     <p style="color:#555; font-size:0.62rem; margin:8px 0 0;">※押すとプレビューで動きを確認できます。帯や光の色はテーマのアクセント色です</p>`;
@@ -735,12 +735,12 @@ App.Design = {
                 return `
                     <button type="button" data-theme-id="${t.id}" style="
                         display:flex; flex-direction:column; gap:4px; padding:6px; min-width:0;
-                        background:#1b1b20; border:2px solid ${on ? '#f59e0b' : '#2c2c33'}; border-radius:8px; cursor:pointer; text-align:left;">
+                        background:#1b1b20; border:2px solid ${on ? '#c9a24a' : '#2c2c33'}; border-radius:8px; cursor:pointer; text-align:left;">
                         <div style="width:100%; aspect-ratio:16/9; box-sizing:border-box; border-radius:4px; background:${c.mainBgColor}; font-family:${font};
                             display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; padding:4px; overflow:hidden;">
                             ${window.App.ChoiceSkin ? window.App.ChoiceSkin.miniHtml(t) : ''}
                         </div>
-                        <span style="font-size:0.68rem; font-weight:bold; color:${on ? '#f59e0b' : '#e5e5e8'};">${t.name}${on && modified ? '<span style="color:#8b8b95; font-weight:normal;">（カスタム）</span>' : ''}</span>
+                        <span style="font-size:0.68rem; font-weight:bold; color:${on ? '#c9a24a' : '#e5e5e8'};">${t.name}${on && modified ? '<span style="color:#8b8b95; font-weight:normal;">（カスタム）</span>' : ''}</span>
                         <span style="font-size:0.56rem; color:#8b8b95; line-height:1.3;">${t.desc}</span>
                     </button>
                 `;
@@ -748,7 +748,7 @@ App.Design = {
             // 段の見出し
             const head = (t) => `<div style="margin:14px 0 6px; color:#8b8b95; font-size:0.7rem; font-weight:bold;">${t}</div>`;
             const chipBase = 'min-width:0; padding:8px 4px; border-radius:6px; cursor:pointer; text-align:center; box-sizing:border-box;';
-            const chip = (on) => `${chipBase} background:${on ? '#26262d' : '#1b1b20'}; border:1px solid ${on ? '#f59e0b' : '#2c2c33'}; color:#e5e5e8;`;
+            const chip = (on) => `${chipBase} background:${on ? '#26262d' : '#1b1b20'}; border:1px solid ${on ? '#c9a24a' : '#2c2c33'}; color:#e5e5e8;`;
             // 書体 — 名前をその書体で見せる
             const curFont = design.fontFamily || '';
             const fontChips = Object.entries(Themes.FONTS).map(([k, f]) => {
@@ -762,11 +762,11 @@ App.Design = {
                 const fx = Object.assign({}, f, { shadowColor: f.shadowColor || design.accentColor || '#00e5ff' });
                 return `<button type="button" data-tfx="${k}" style="${chip(curFx === k)} padding:6px 4px;">
                     <span style="display:block; padding:6px 0; border-radius:4px; background:${sampleBg}; color:${design.qTextColor || '#ffffff'}; font-family:${Themes.fontCss(curFont) || 'inherit'}; font-weight:900; font-size:1.15rem; ${Themes.fxInline(fx)}">第1問</span>
-                    <span style="display:block; margin-top:4px; font-size:0.62rem; color:${curFx === k ? '#f59e0b' : '#8b8b95'};">${f.name}</span>
+                    <span style="display:block; margin-top:4px; font-size:0.62rem; color:${curFx === k ? '#c9a24a' : '#8b8b95'};">${f.name}</span>
                 </button>`;
             }).join('');
             const flag = (k, label) => `<label style="display:flex; align-items:center; gap:6px; color:#e5e5e8; font-size:0.72rem; cursor:pointer;">
-                <input type="checkbox" data-design-flag="${k}" ${design[k] !== 'off' ? 'checked' : ''} style="width:auto; margin:0; accent-color:#f59e0b;">${label}</label>`;
+                <input type="checkbox" data-design-flag="${k}" ${design[k] !== 'off' ? 'checked' : ''} style="width:auto; margin:0; accent-color:#c9a24a;">${label}</label>`;
             const FX_STROKE = [{ v: '', t: 'テーマ標準' }, { v: 'none', t: 'なし' }, { v: 'thin', t: '細い' }, { v: 'thick', t: '太い' }];
             const FX_SHADOW = [{ v: '', t: 'テーマ標準' }, { v: 'none', t: 'なし' }, { v: 'drop', t: 'ふんわり' }, { v: 'offset', t: 'ずらし' }, { v: 'glow', t: '光る' }, { v: 'solid', t: '立体' }];
             const detailsOpen = this._lookDetailsOpen ? 'open' : '';
@@ -795,7 +795,7 @@ App.Design = {
                     return `
                     <div class="ds-decor">
                         <div style="display:flex; gap:8px; align-items:center;">
-                            <button type="button" data-logo-pick style="flex:0 0 72px; height:48px; border-radius:8px; cursor:pointer; border:1px ${hasLogo ? 'solid #f59e0b' : 'dashed #3a3a42'}; background:${hasLogo ? `#1b1b20 center/contain no-repeat url(${logo})` : '#1b1b20'}; color:#8b8b95; font-size:0.66rem;">${hasLogo ? '' : 'ロゴ画像'}</button>
+                            <button type="button" data-logo-pick style="flex:0 0 72px; height:48px; border-radius:8px; cursor:pointer; border:1px ${hasLogo ? 'solid #c9a24a' : 'dashed #3a3a42'}; background:${hasLogo ? `#1b1b20 center/contain no-repeat url(${logo})` : '#1b1b20'}; color:#8b8b95; font-size:0.66rem;">${hasLogo ? '' : 'ロゴ画像'}</button>
                             ${hasLogo ? '<button type="button" data-logo-clear style="flex:0 0 auto; height:48px; padding:0 10px; border:1px dashed #ff8888; border-radius:8px; background:none; color:#ff8888; cursor:pointer; font-size:0.72rem;">外す</button>' : '<span style="color:#6f6f78; font-size:0.66rem; line-height:1.4;">番組ロゴやスポンサーの画像（透明なPNGもそのまま使えます）</span>'}
                             <input type="file" accept="image/*" data-logo-input style="display:none;">
                         </div>
@@ -837,8 +837,8 @@ App.Design = {
                                 <span id="split-ratio-val" style="color:#e5e5e8;">${r ? `問題 ${r}％` : '自動'}</span>
                             </div>
                             <div style="display:flex; gap:8px; align-items:center;">
-                                <input type="range" id="split-ratio-range" min="15" max="80" step="1" value="${r || 40}" style="flex:1; height:auto !important; min-height:0 !important; margin:0; accent-color:#f59e0b;">
-                                <button type="button" id="split-ratio-auto" style="flex:0 0 auto; padding:5px 10px; border-radius:6px; background:${r ? '#1b1b20' : 'rgba(245, 158, 11,0.12)'}; border:1px solid ${r ? '#3a3a42' : '#f59e0b'}; color:${r ? '#e5e5e8' : '#f59e0b'}; font-size:0.7rem; cursor:pointer;">自動</button>
+                                <input type="range" id="split-ratio-range" min="15" max="80" step="1" value="${r || 40}" style="flex:1; height:auto !important; min-height:0 !important; margin:0; accent-color:#c9a24a;">
+                                <button type="button" id="split-ratio-auto" style="flex:0 0 auto; padding:5px 10px; border-radius:6px; background:${r ? '#1b1b20' : 'rgba(201, 162, 74,0.12)'}; border:1px solid ${r ? '#3a3a42' : '#c9a24a'}; color:${r ? '#e5e5e8' : '#c9a24a'}; font-size:0.7rem; cursor:pointer;">自動</button>
                             </div>
                             <p style="color:#555; font-size:0.62rem; margin:6px 0 0;">プレビューの点線をドラッグしても変えられます</p>`;
                     })()}
@@ -869,16 +869,16 @@ App.Design = {
             const chk = (key, label, def) => {
                 const on = design[key] === undefined ? def : !!design[key];
                 return `<label style="display:flex; align-items:center; gap:6px; color:#c9c9cf; font-size:0.72rem; cursor:pointer;">
-                    <input type="checkbox" data-timer-chk="${key}" ${on ? 'checked' : ''} style="width:auto; height:auto; min-height:0; margin:0; accent-color:#f59e0b;">${label}</label>`;
+                    <input type="checkbox" data-timer-chk="${key}" ${on ? 'checked' : ''} style="width:auto; height:auto; min-height:0; margin:0; accent-color:#c9a24a;">${label}</label>`;
             };
             return `
-                <div id="design-timer-demo" style="margin-bottom:10px; padding:8px 10px; border-radius:8px; background:rgba(245, 158, 11,0.08); border:1px solid rgba(245, 158, 11,0.3); color:#7dd3fc; font-size:0.7rem; line-height:1.5;">
+                <div id="design-timer-demo" style="margin-bottom:10px; padding:8px 10px; border-radius:8px; background:rgba(201, 162, 74,0.08); border:1px solid rgba(201, 162, 74,0.3); color:#7dd3fc; font-size:0.7rem; line-height:1.5;">
                     プレビューの問題の画面で、本番と同じ位置・大きさでタイマーが動きます。秒数はルールの「時間」で決めます。
                 </div>
                 <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin-bottom:10px;">
                     ${TV.STYLES.map(st => `
                         <button type="button" data-timer-style="${st.id}" style="padding:8px 4px; border-radius:8px; cursor:pointer; font-size:0.72rem; font-weight:bold;
-                            background:${cur === st.id ? 'rgba(245, 158, 11,0.12)' : '#1b1b20'}; border:1px solid ${cur === st.id ? '#f59e0b' : '#3a3a42'}; color:${cur === st.id ? '#f59e0b' : '#e5e5e8'};">${st.name}</button>
+                            background:${cur === st.id ? 'rgba(201, 162, 74,0.12)' : '#1b1b20'}; border:1px solid ${cur === st.id ? '#c9a24a' : '#3a3a42'}; color:${cur === st.id ? '#c9a24a' : '#e5e5e8'};">${st.name}</button>
                     `).join('')}
                 </div>
                 <div style="display:flex; align-items:center; gap:6px; margin-bottom:8px;">
@@ -1263,8 +1263,8 @@ App.Design = {
             grid.innerHTML = p.colors.map(c => `
                 <button type="button" class="color-palette-tile" data-color="${c}" title="${c}" style="
                     aspect-ratio:1; background:${c}; border-radius:3px; cursor:pointer;
-                    border:${sameColor(c, design[key]) ? '2px solid #f59e0b' : '1px solid rgba(255,255,255,0.15)'};
-                    box-shadow:${sameColor(c, design[key]) ? '0 0 5px rgba(245, 158, 11,0.7)' : 'none'};
+                    border:${sameColor(c, design[key]) ? '2px solid #c9a24a' : '1px solid rgba(255,255,255,0.15)'};
+                    box-shadow:${sameColor(c, design[key]) ? '0 0 5px rgba(201, 162, 74,0.7)' : 'none'};
                 "></button>
             `).join('');
             grid.querySelectorAll('.color-palette-tile').forEach(tbtn => {
@@ -1402,14 +1402,14 @@ App.Design = {
                 <div id="sound-picker-list" style="display:flex; flex-direction:column; gap:6px; max-height:260px; overflow-y:auto; margin-bottom:12px;">
                     <button type="button" data-pick="" style="
                         display:flex; align-items:center; padding:9px 10px; text-align:left;
-                        background:${!currentVal ? 'rgba(245, 158, 11,0.14)' : '#1b1b20'}; border:1px solid ${!currentVal ? '#f59e0b' : '#3a3a42'};
+                        background:${!currentVal ? 'rgba(201, 162, 74,0.14)' : '#1b1b20'}; border:1px solid ${!currentVal ? '#c9a24a' : '#3a3a42'};
                         border-radius:8px; color:#fff; cursor:pointer; font-size:0.85rem;
                     ">未設定にする</button>
                     ${items.map(it => `
                         <div style="display:flex; align-items:center; gap:6px;">
                             <button type="button" data-pick="${it.id}" style="
                                 flex:1; min-width:0; display:flex; align-items:center; padding:9px 10px; text-align:left;
-                                background:${currentVal === it.data ? 'rgba(245, 158, 11,0.14)' : '#1b1b20'}; border:1px solid ${currentVal === it.data ? '#f59e0b' : '#3a3a42'};
+                                background:${currentVal === it.data ? 'rgba(201, 162, 74,0.14)' : '#1b1b20'}; border:1px solid ${currentVal === it.data ? '#c9a24a' : '#3a3a42'};
                                 border-radius:8px; color:#fff; cursor:pointer; font-size:0.85rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
                             ">${it.name}</button>
                             <button type="button" data-preview="${it.id}" title="再生して確認" style="flex:0 0 auto; display:flex; align-items:center; padding:8px 10px; background:#d97706; border:none; border-radius:6px; color:#fff; cursor:pointer;">${window.App.Icons.svg('play', 14)}</button>
@@ -1417,7 +1417,7 @@ App.Design = {
                     `).join('')}
                     ${items.length === 0 ? '<p style="color:#666; font-size:0.78rem; text-align:center; margin:8px 0;">まだ音源が登録されていません</p>' : ''}
                 </div>
-                <label style="display:block; position:relative; overflow:hidden; box-sizing:border-box; width:100%; margin:0 0 8px; padding:9px; border-radius:8px; background:rgba(245, 158, 11,0.08); border:1px dashed rgba(245, 158, 11,0.4); color:#f59e0b; cursor:pointer; font-size:0.85rem; text-align:center;">＋ ファイルから追加（MP3など）
+                <label style="display:block; position:relative; overflow:hidden; box-sizing:border-box; width:100%; margin:0 0 8px; padding:9px; border-radius:8px; background:rgba(201, 162, 74,0.08); border:1px dashed rgba(201, 162, 74,0.4); color:#c9a24a; cursor:pointer; font-size:0.85rem; text-align:center;">＋ ファイルから追加（MP3など）
                     <input type="file" accept="audio/*,.mp3,.m4a,.wav,.aac,.ogg" id="sound-modal-file-input" style="position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; height:100%;">
                 </label>
                 <p style="color:#666; font-size:0.66rem; margin:0 0 12px; line-height:1.4;">※追加した音源はサウンド編集の一覧にも入り、他のセットでも使えます</p>
@@ -1483,7 +1483,7 @@ App.Design = {
         const label = () => {
             const d = window.App.Data.currentDesign || {};
             const r = parseInt(d.gridRows) || 0, c = parseInt(d.gridCols) || 0;
-            btn.innerHTML = `${itemWord}の配置 <b style="color:#f59e0b;">${(r > 0 && c > 0) ? `${r}行×${c}列` : '自動'}</b>`;
+            btn.innerHTML = `${itemWord}の配置 <b style="color:#c9a24a;">${(r > 0 && c > 0) ? `${r}行×${c}列` : '自動'}</b>`;
         };
         label();
         btn.onclick = () => this._openGridModal(window.App.Data.currentDesign, () => {
@@ -1545,7 +1545,7 @@ App.Design = {
                 <div style="display:flex; gap:10px; margin-top:10px;">
                     <button type="button" id="grid-modal-cancel" style="flex:1; padding:10px; border-radius:8px; background:#333; border:none; color:#ccc; cursor:pointer;">キャンセル</button>
                     <button type="button" id="grid-modal-clear" style="flex:1; padding:10px; border-radius:8px; background:#333; border:none; color:#ccc; cursor:pointer;">自動に戻す</button>
-                    <button type="button" id="grid-modal-ok" style="flex:1; padding:10px; border-radius:8px; background:#f59e0b; border:none; color:#000; font-weight:bold; cursor:pointer;">決定</button>
+                    <button type="button" id="grid-modal-ok" style="flex:1; padding:10px; border-radius:8px; background:#c9a24a; border:none; color:#000; font-weight:bold; cursor:pointer;">決定</button>
                 </div>
             </div>
         `;

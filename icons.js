@@ -38,6 +38,7 @@ App.Icons = {
         type: '<path d="M4 7V4h16v3M9 20h6M12 4v16"/>',
         chevron: '<path d="m9 6 6 6-6 6"/>',
         play: '<path d="M6 4l14 8-14 8z"/>',
+        folder: '<path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
     },
 
     svg: function (name, size) {

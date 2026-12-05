@@ -5,7 +5,7 @@
  *   ・1つの画面に、書いた問題のカード（上）と、書く欄（下に固定）
  *   ・問題文 →（キーボードの「次へ」）→ 正解 →（「次へ」）→ 追加して次の問題へ。指を止めずに書ける
  *   ・カードはタップでその場で直す／長押しで並べ替え／左にずらすと削除
- *   ・見出し・解説・まとめて入力は「＋」から下に出るパネルで（いつもは問題文と正解だけ）
+ *   ・見出し・解説・まとめて貼り付けは「＋」から下に出るパネルで（いつもは問題文と正解だけ）
  *   ・見た目の確認は「見る」で全画面（横向き）— 書いている間は見た目を気にしない
  *   ・色はくすんだ真鍮の金（#C9A24A）。赤は早押しランプ専用なので、ここでは使わない
  *
@@ -47,7 +47,7 @@ App.CreatorScript = {
         el.id = 'cs-screen';
         el.innerHTML = `
             <header class="cs-head">
-                <button type="button" class="cs-back" aria-label="戻る">${I('chevron')}</button>
+                <button type="button" class="cs-back qc-back" aria-label="形式選択へ戻る">形式選択</button>
                 <button type="button" class="cs-title"></button>
                 <button type="button" class="cs-hbtn cs-look">見る</button>
                 <button type="button" class="cs-hbtn cs-save">保存</button>
@@ -84,7 +84,7 @@ App.CreatorScript = {
                 <div class="cs-sheet-panel">
                     <label class="cs-field"><span>見出し</span><input class="cs-in-title" type="text" placeholder="日本史"></label>
                     <label class="cs-field"><span>解説</span><textarea class="cs-in-note" rows="3" placeholder="標高は3776m。静岡県と山梨県にまたがる"></textarea></label>
-                    <button type="button" class="cs-bulk">まとめて入力</button>
+                    <button type="button" class="cs-bulk">まとめて貼り付け</button>
                     <button type="button" class="cs-sheet-ok">閉じる</button>
                 </div>
             </div>
@@ -407,7 +407,7 @@ App.CreatorScript = {
         this.render();
     },
 
-    // ＋ — 見出し・解説・まとめて入力
+    // ＋ — 見出し・解説・まとめて貼り付け
     openSheet: function () {
         const el = document.getElementById('cs-screen');
         el.querySelector('.cs-in-title').value = this._title;
@@ -465,7 +465,7 @@ App.CreatorScript = {
         const orig = M.apply;
         M.apply = function () { const r = orig.apply(this, arguments); try { S.apply(); } catch (e) { console.warn('creator_script', e); } return r; };
     }
-    // ほかの所（まとめて入力・取り込み・保存したセットを開く）で問題が変わったら、カードを描き直す
+    // ほかの所（まとめて貼り付け・取り込み・保存したセットを開く）で問題が変わったら、カードを描き直す
     if (C && C.renderList) {
         const orig = C.renderList;
         C.renderList = function () { const r = orig.apply(this, arguments); if (document.body.classList.contains('cs-on')) { try { S.renderCards(); S.renderComposerHead(); } catch (e) { /* noop */ } } return r; };
@@ -486,20 +486,47 @@ App.CreatorScript = {
 //   下の「一問一答で書き始める」で、遊び方は最初のおすすめのまま、すぐ書き始められる
 //   ほかの形式は今までどおり、カードを押すと遊び方を選ぶ
 // ---------------------------------------------------------
-(function quickStart() {
+// 形式選び: どのカードも同じ動き（押すとすぐ作り始める）・同じ形（名前と1行の説明）。一問一答だけ大きく先頭に
+(function formatList() {
     const view = document.getElementById('select-type-view');
     if (!view) return;
-    view.classList.add('ts-quick');
+    view.classList.add('ts-list');
     const h = [...view.querySelectorAll('h3')].find(x => /形式を選んでください/.test(x.textContent));
     if (h) h.remove(); // 「問題の形式」の見出しと続けて出ていた
-    const free = view.querySelector('.type-select-card[data-type="free"]');
-    if (free && !free.querySelector('.ts-sub')) free.insertAdjacentHTML('beforeend', '<div class="ts-sub">問題と正解を、1問ずつ書いていく</div>');
-    const bar = document.createElement('div');
-    bar.className = 'ts-start';
-    bar.innerHTML = '<button type="button">一問一答で書き始める</button>';
-    view.appendChild(bar);
-    bar.querySelector('button').onclick = () => {
-        free?.click();
-        setTimeout(() => document.querySelector('#ps-overlay .ps-go')?.click(), 30);
+    // 保存したセットを開くのはメニューから（ここは新しく作る時だけ）
+    const past = document.getElementById('select-type-edit-past-btn');
+    if (past && past.parentElement) past.parentElement.remove();
+    view.querySelectorAll('.type-group-head span').forEach(x => x.remove());
+    const DESC = {
+        free: '問題と正解を、1問ずつ書く',
+        assoc_group: 'ヒントを1つずつ開いて当てる',
+        choice: '選択肢から選んで答える',
+        sort: '正しい順に並べ替える',
+        multi_group: '答えがたくさんある問題を、順に答える',
+        panel_quiz: 'ジャンル×点数の盤面から選んで答える',
+        dobon: '順に1つずつ選び、罠を引いたら脱落',
+        territory: '正解でマスを取り、挟んでひっくり返す',
+        num_group: '順に引いて、目標の数に近づける',
     };
+    const I = (n) => window.App.Icons ? window.App.Icons.svg(n) : '';
+    view.querySelectorAll('.type-select-card').forEach(card => {
+        const name = (card.textContent || '').trim();
+        const d = DESC[card.dataset.type] || '';
+        card.removeAttribute('style');
+        card.innerHTML = `<span class="ts-text"><span class="ts-name">${name}</span>${d ? `<span class="ts-sub">${d}</span>` : ''}</span><span class="ts-go">${I('chevron')}</span>`;
+    });
+})();
+
+// メニューに「保存したセット」（形式選びの画面から移した）
+(function savedInMenu() {
+    const after = document.getElementById('menu-btn-host');
+    if (!after || document.getElementById('menu-btn-saved')) return;
+    const b = document.createElement('button');
+    b.id = 'menu-btn-saved';
+    b.type = 'button';
+    b.className = 'qc-row-btn qc-row-center';
+    const I = window.App.Icons ? window.App.Icons.svg('folder') : '';
+    b.innerHTML = `${I ? `<span style="display:flex;">${I}</span>` : ''}<span>保存したセット<span class="qc-count"></span></span>`;
+    b.onclick = () => window.App.Dashboard.openSavedItems();
+    after.insertAdjacentElement('afterend', b);
 })();

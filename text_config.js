@@ -3,7 +3,7 @@
  * =======================================================*/
 
 const APP_TEXT = {
-    AppTitle: "Quiz Studio",
+    AppTitle: "QuizCraft",
     Version: "v67",
 
     Main: { HostBtn: "クイズを作る", PlayerBtn: "クイズに答える" },

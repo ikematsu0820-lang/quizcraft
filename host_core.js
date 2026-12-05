@@ -328,7 +328,12 @@ window.App.init = function () {
     const A = window.App.Auth;
     if (A && A.available()) {
         this.Ui.showView(this.Ui.views.hostLogin);
+        // ログイン済みかが分かるまで（ふつう1秒以内）ログイン画面を見せない — 読み込み直すたびに一瞬出ていた
+        document.body.classList.add('qc-auth-wait');
+        const unwait = () => document.body.classList.remove('qc-auth-wait');
+        setTimeout(unwait, 2500);
         A.ready().then(u => {
+            unwait();
             if (A.isHostUser(u)) window.App.enterAsUser(u);
             else { sessionStorage.removeItem('qs_show_id'); window.App.State.currentShowId = null; }
         });
@@ -476,7 +481,22 @@ window.App.bindEvents = function () {
         });
     });
 
-    document.getElementById('menu-btn-host')?.addEventListener('click', () => {
+    document.getElementById('menu-btn-host')?.addEventListener('click', (ev) => {
+        // 部屋を作るまで1〜2秒かかる — 押したことがすぐ分かるよう、ボタンを「用意しています」にする
+        const btn = ev.currentTarget, label = btn.querySelector('span:last-child');
+        if (btn.classList.contains('is-busy')) return;
+        const was = label ? label.textContent : '';
+        btn.classList.add('is-busy'); btn.setAttribute('aria-busy', 'true');
+        if (label) label.textContent = '部屋を用意しています';
+        const started = Date.now();
+        const tick = setInterval(() => {
+            const hv = document.getElementById('host-control-view');
+            if ((hv && !hv.classList.contains('hidden')) || Date.now() - started > 15000) {
+                clearInterval(tick);
+                btn.classList.remove('is-busy'); btn.removeAttribute('aria-busy');
+                if (label) label.textContent = was;
+            }
+        }, 150);
         if (window.App.Studio && window.App.Studio.open) {
             window.App.Studio.open();
         } else {
@@ -682,6 +702,14 @@ window.App.Dashboard = {
             }
         }
         this.updateFlowProgress();
+        // 保存したセットの数をメニューに
+        const sid2 = window.App.State.currentShowId;
+        if (sid2 && window.db) {
+            window.db.ref(`saved_sets_meta/${sid2}`).once('value').then(s => {
+                const c = document.querySelector('#menu-btn-saved .qc-count');
+                if (c) { const n = s.exists() ? Object.keys(s.val() || {}).length : 0; c.textContent = n ? String(n) : ''; }
+            }).catch(() => {});
+        }
     },
 
     openSavedItems: function () {
@@ -968,7 +996,7 @@ window.App.Dashboard = {
         const originalOnclick = el.onclick;
         el.onclick = null; // Disable click while editing to prevent re-triggering
 
-        el.innerHTML = `<input type="text" id="inline-title-input" value="${oldTitle}" style="width:100%; box-sizing:border-box; padding:6px; border-radius:4px; border:1px solid #f59e0b; background:#222; color:#fff; font-size:1em; outline:none;">`;
+        el.innerHTML = `<input type="text" id="inline-title-input" value="${oldTitle}" style="width:100%; box-sizing:border-box; padding:6px; border-radius:4px; border:1px solid #c9a24a; background:#222; color:#fff; font-size:1em; outline:none;">`;
         const input = document.getElementById('inline-title-input');
 
         // Prevent click bubble bubbling up to overlay close
@@ -1233,7 +1261,7 @@ window.App.Dashboard = {
 
         // Update Title with Back Button
         titleEl.innerHTML = `
-            <button onclick="window.App.Dashboard.openItemMenu('${key}', 'set')" style="background:none; border:none; color:#f59e0b; font-size:0.8em; cursor:pointer; padding:0 10px 0 0; display:flex; align-items:center; opacity:0.8; transition:0.2s; flex-shrink:0;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.8'">戻る</button>
+            <button onclick="window.App.Dashboard.openItemMenu('${key}', 'set')" style="background:none; border:none; color:#c9a24a; font-size:0.8em; cursor:pointer; padding:0 10px 0 0; display:flex; align-items:center; opacity:0.8; transition:0.2s; flex-shrink:0;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.8'">戻る</button>
             <span>編集メニュー</span>
         `;
         titleEl.onclick = null;
