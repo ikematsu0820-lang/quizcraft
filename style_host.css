@@ -4977,6 +4977,7 @@ body.cm-noscroll { overflow: hidden; }
 .cp-tab + .cp-tab { border-left: 1px solid rgba(255, 255, 255, 0.1); }
 .cp-tab.cp-tab-on { background: #2c2c33; color: #f2f2f4; }
 .cp-scope { margin: 0 0 10px; color: #6b6b74; font-size: 0.72rem; }
+.cp-scope:empty { display: none; }
 #creator-view.cp-on #creator-inline-edit-area {
     height: auto !important;
     overflow: visible !important;

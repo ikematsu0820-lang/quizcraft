@@ -177,15 +177,12 @@ App.Config = {
                         <span class="label">複数解答可</span>
                     </button>
                 </div>
-                <p style="color:#888; font-size:0.72em; margin:0; line-height:1.3;" id="ans-attempt-desc">
-                    ${single ? '正解表示ボタンを押した時に全員に結果が一斉に届きます' : '採点の都度結果が届き、不正解でも再解答できます'}
-                </p>`;
+`;
             const oneTap = conf.oneTapSubmit !== false;
             const advTap = `
                 <label style="display:flex; align-items:center; gap:8px; margin-top:12px; color:#c9c9cf; font-size:0.8em; cursor:pointer;">
                     <input type="checkbox" id="config-one-tap" ${oneTap ? 'checked' : ''} style="width:auto; height:auto; min-height:0; margin:0;">選択式はタップで即確定
-                </label>
-                <p style="color:#888; font-size:0.72em; margin:4px 0 0; line-height:1.3;">オフにすると、選んでから「決定」を押す形になります（選び直しができます）</p>`;
+                </label>`;
             return `<p class="rule-basic-note">全員が手元の端末で同時に答えます。</p>${this.advancedBlock('normal', adv + advTap)}`;
         } else if (mode === 'buzz') {
             const buzzAction = conf.buzzWrongAction || 'next';
@@ -234,7 +231,7 @@ App.Config = {
                 <div style="display:flex; gap:8px; align-items:center; margin-bottom:6px;">
                     ${rowHead('誤答時の問題')}
                     ${col(`<select id="config-buzz-wrong-action" class="btn-block config-select" style="margin:0; padding:4px;">
-                        <option value="next" ${buzzAction === 'next' ? 'selected' : ''}>問題を続ける（ほかの人が答えられる）</option>
+                        <option value="next" ${buzzAction === 'next' ? 'selected' : ''}>ほかの人が答える</option>
                         <option value="end" ${buzzAction === 'end' ? 'selected' : ''}>その問題は終わり</option>
                     </select>`, '')}
                 </div>
@@ -251,8 +248,8 @@ App.Config = {
             return `
                 <label class="config-label" style="font-size:0.8em;">解答者の回し方</label>
                 <select id="config-turn-rotate-mode" class="btn-block config-select" style="margin-top:4px; padding:4px;">
-                    <option value="per_q" ${currentRotate === 'per_q' ? 'selected' : ''}>問題ごとに変える（毎問、次の人が最初）</option>
-                    <option value="until_end" ${currentRotate === 'until_end' ? 'selected' : ''}>ダウトが出るまで回す（全員解答まで繰り返し）</option>
+                    <option value="per_q" ${currentRotate === 'per_q' ? 'selected' : ''}>毎問、次の人から</option>
+                    <option value="until_end" ${currentRotate === 'until_end' ? 'selected' : ''}>ダウトが出るまで回す</option>
                 </select>
             `;
         } else if (mode === 'solo') {
@@ -417,9 +414,8 @@ App.Config = {
         const row = (label, inner) => `<div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;"><span style="flex:0 0 96px; color:#8b8b95; font-size:0.72rem; font-weight:bold;">${label}</span><div style="flex:1; min-width:0;">${inner}</div></div>`;
         const inner = `
             ${row('ライフ', `<span class="rp-num"><input type="number" id="conf-solo-life" value="${life}" min="0" step="1" inputmode="numeric"><span class="rp-num-unit">回までミス可</span><span class="rp-num-hint">0＝無制限</span></span>`)}
-            ${row('クリア条件', `<span class="rp-num"><input type="number" id="conf-solo-clear" value="${clear}" min="0" step="1" inputmode="numeric"><span class="rp-num-unit">問正解でクリア</span><span class="rp-num-hint">0＝最後まで</span></span>`)}
-            <p class="rule-adv-note" style="margin:0;">出題の時に「ソロ挑戦」を選んだ時だけ使います。</p>`;
-        box.innerHTML = this.advancedBlock('solo', inner, null, 'ソロ挑戦');
+            ${row('クリア条件', `<span class="rp-num"><input type="number" id="conf-solo-clear" value="${clear}" min="0" step="1" inputmode="numeric"><span class="rp-num-unit">問正解でクリア</span><span class="rp-num-hint">0＝最後まで</span></span>`)}`;
+        box.innerHTML = this.advancedBlock('solo', inner, null, 'ソロ挑戦の時');
         this.wireAdvancedBlocks(box);
         const l = box.querySelector('#conf-solo-life');
         if (l) l.onchange = () => { conf.soloLife = parseInt(l.value) || 0; if (onChange) onChange(); };

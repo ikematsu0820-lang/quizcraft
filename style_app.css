@@ -129,8 +129,6 @@
 .view-dock-seg { border: none !important; }
 
 /* ---------- ルールの設定: 上の線・左の線をやめる（選んだ物は地の明るさと文字の色で） ---------- */
-#creator-rules-summary { padding-left: 12px !important; box-shadow: none !important; background: var(--rf-s2) !important; }
-#creator-rules-summary::before,
 #creator-rules-subtabs .creator-rules-subtab-btn.on::before,
 #creator-inline-rules .rp-tile.on::before,
 #creator-inline-rules .seg-ctl button.on::before { content: none !important; display: none !important; }
@@ -368,7 +366,7 @@ body.cs-kb .cs-composer { padding-bottom: 8px; }
 /* 中の箱が独自の幅・余白を持っていたのをやめる（外枠の1列に任せる） */
 #host-main-menu-view .landing-content,
 #sound-library-view > div:not(.view-header),
-#select-type-view > div:not(.view-header) {
+#select-type-view > div:not(.view-header):not(#ps-overlay) {
     max-width: none !important;
     padding-left: 0 !important;
     padding-right: 0 !important;

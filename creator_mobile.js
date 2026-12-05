@@ -573,7 +573,7 @@ App.CreatorMobile = {
             return;
         }
         const ids = { design: 'creator-inline-design', rules: 'creator-inline-rules', bulk: 'creator-bulk-panel' };
-        const titles = { design: sub === 'fx' ? '音・演出（セット全体）' : 'デザイン（セット全体）', rules: 'ルール（セット全体）', bulk: 'まとめて貼り付け' };
+        const titles = { design: sub === 'fx' ? '音・演出' : 'デザイン', rules: 'ルール', bulk: 'まとめて貼り付け' };
         // タブを切り替えても題名がずれないよう、ルールは「ルール」のまま（どの設定かはタブで分かる）
         const node = document.getElementById(ids[kind]);
         if (!node) return;

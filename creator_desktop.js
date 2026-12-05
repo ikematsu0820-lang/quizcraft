@@ -137,9 +137,9 @@ App.CreatorDesktop = {
         const scope = document.getElementById('cp-scope');
         if (scope) {
             const k = C.activeInlinePanel;
-            scope.textContent = (k === 'design' || k === 'rules')
-                ? 'セット全体に効く設定です'
-                : (C.editingIndex === null ? '新しい問題の設定' : `Q${C.editingIndex + 1} だけの設定`);
+            // デザイン・ルールはセット全体なので何も書かない。問題ごとの時だけ、どの問題かを出す
+            scope.textContent = (k === 'design' || k === 'rules') ? ''
+                : (C.editingIndex === null ? '' : `Q${C.editingIndex + 1}`);
         }
     },
 

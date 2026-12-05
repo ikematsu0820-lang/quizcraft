@@ -102,7 +102,7 @@ App.PlayStyle = {
             this.markSeen();
             const preset = this.build(cardType, sel);
             startFn(preset);
-            if (first) setTimeout(() => window.App.Ui && window.App.Ui.showToast(`ルールはおすすめ（${preset.label}）で始めました。左上の「ルールを見る」から変えられます`), 300);
+            if (first) setTimeout(() => window.App.Ui && window.App.Ui.showToast(`ルール：${preset.label}`), 300);
             return;
         }
         const ov = document.createElement('div');
@@ -110,7 +110,7 @@ App.PlayStyle = {
         view.appendChild(ov);
         const opts = (key, list, cur, disabled) => `<div class="ps-opts" data-n="${list.length}">${list.map(([v, o]) => `
             <button type="button" class="ps-opt${cur === v ? ' on' : ''}" data-k="${key}" data-v="${v}" ${disabled && disabled(v) ? 'disabled' : ''}>
-                <span class="ps-opt-label">${o.label}</span><span class="ps-opt-sub">${o.sub}</span>
+                <span class="ps-opt-label">${o.label}</span>
             </button>`).join('')}</div>`;
         const render = () => {
             const howLocked = f.how && sel.who === 'all';
@@ -121,8 +121,7 @@ App.PlayStyle = {
             const built = this.build(cardType, sel);
             const whoOk = ws.filter(w => w.ok);
             // 選べるのが1つだけの段は出さない（下の「この遊び方」に出る）— 段の番号は出した順に振る
-            let no = 0;
-            const step = (title) => `<div class="ps-step-k"><b>${++no}</b>${title}</div>`;
+            const step = (title) => `<div class="ps-step-k">${title}</div>`;
             ov.innerHTML = `
                 <div class="ps-panel" role="dialog" aria-label="遊び方を選ぶ">
                     <div class="ps-head">
@@ -133,13 +132,11 @@ App.PlayStyle = {
                         ${opts('who', whoOk.map(w => [w.k, this.WHO[w.k]]), sel.who)}</div>` : ''}
                     ${f.how && !howLocked ? `<div class="ps-step">${step('解答形式')}
                         ${opts('how', Object.entries(this.HOW), sel.how)}</div>` : ''}
-                    ${f.fixedHow ? `<p class="ps-step-note">${f.howNote}</p>` : ''}
                     ${showAfter ? `<div class="ps-step">${step('正解が出たら')}
                         ${opts('after', Object.entries(this.AFTER), sel.after)}</div>` : ''}
                     ${showScore ? `<div class="ps-step">${step('配点')}
                         ${opts('score', Object.entries(this.SCORE), sel.score)}</div>` : ''}
                     <div class="ps-foot">
-                        <div class="ps-sum"><span>選択中</span><b>${built.label}</b></div>
                         <button type="button" class="ps-go">このルールで作成</button>
                     </div>
                 </div>`;
