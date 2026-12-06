@@ -5683,7 +5683,7 @@ body:not(:has(#player-game-view:not(.hidden))) #toast-container { --color-primar
 #creator-view.cm-on.cm-edit .choice-label-text,
 #creator-view.cm-on.cm-edit .ng-no { color: #8b8b95 !important; text-shadow: none !important; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace !important; font-weight: 400 !important; }
 /* 画像・削除のボタン — 点線をやめ、目立たない無彩色に */
-#creator-view.cm-on.cm-edit .cimg-btn { border: none !important; background: #1b1b20 !important; color: #8b8b95 !important; }
+#creator-view.cm-on.cm-edit .cimg-btn { border: none !important; background: transparent !important; color: #5a5a63 !important; }
 #creator-view.cm-on.cm-edit .cimg-btn.has { background: transparent !important; }
 #creator-view.cm-on.cm-edit :is([class^="btn-remove"], [class*=" btn-remove"]) { color: #5e5e67 !important; }
 /* ＋ 追加 — 点線とアンバーをやめ、静かなボタンに */
@@ -6043,7 +6043,8 @@ body:has(.qd-ov, .im-ov) :is(#unified-toggle-container, #test-view-dock) { displ
 #creator-view.cm-on.cm-edit #creator-outside-opts button[id$="-add-btn"] { background: transparent !important; border: none !important; }
 #creator-view.cm-on.cm-edit .cm-sec,
 #creator-view.cm-on.cm-edit #creator-outside-opts > label > span { color: #c9c9cf !important; }
-#creator-view.cm-on.cm-edit .rv-qbox { background: #222228 !important; }
+#creator-view.cm-on.cm-edit .rv-qbox { background: transparent !important; border-radius: 0; box-shadow: inset 0 1px 0 #26262c; margin-top: 0; }
+#creator-view.cm-on.cm-edit .rv-qbox > summary { min-height: 44px; padding: 0 2px; font-size: var(--fs-sm); font-weight: 400; }
 #creator-view.cm-on.cm-edit .rv-qbox > summary small::after { content: "\203A"; margin-left: 8px; color: #8b8b95; font-size: var(--fs-md); }
 #creator-view.cm-on.cm-edit .rv-qbox > summary small::after { display: inline-block; transition: transform .15s; }
 #creator-view.cm-on.cm-edit .rv-qbox[open] > summary small::after { transform: rotate(90deg); }

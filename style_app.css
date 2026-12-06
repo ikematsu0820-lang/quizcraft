@@ -132,7 +132,7 @@
 #cp-left, #cp-right { border: none !important; background: var(--rf-s1) !important; box-shadow: none !important; }
 #cp-right .cp-tabs { border: none !important; background: var(--rf-bg) !important; }
 #creator-playstyle-chip { border: none !important; background: var(--rf-accent-soft) !important; }
-#creator-view.cm-on label:has(> input[type=checkbox]), #creator-view.cm-on label:has(.cm-switch) { border: none !important; background: var(--rf-s1) !important; }
+#creator-view.cm-on label:has(> input[type=checkbox]), #creator-view.cm-on label:has(.cm-switch) { border: none !important; background: transparent !important; box-shadow: inset 0 1px 0 #26262c; border-radius: 0; }
 .hc-monitor-frame { border: none !important; }
 #console-participants-grid > div { border: none !important; background: var(--rf-s1) !important; }
 #console-participants-grid > div.is-ans { background: rgba(239, 68, 68, 0.14) !important; }
