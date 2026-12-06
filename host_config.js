@@ -164,7 +164,7 @@ App.Config = {
                 ${inner}
                 ${caption ? `<span style="font-size:0.58rem; color:#8b8b95; white-space:nowrap;">${caption}</span>` : ''}
             </div>`;
-        const rowHead = (t) => `<div style="flex:0 0 72px; color:#8b8b95; font-size:0.72rem; font-weight:bold; line-height:1.3; align-self:flex-start; padding-top:6px;">${t}</div>`;
+        const rowHead = (t) => `<div style="flex:0 0 72px; color:#8b8b95; font-size:var(--fs-sm); font-weight:400; line-height:1.3; align-self:flex-start; padding-top:6px;">${t}</div>`;
         if (mode === 'normal') {
             const single = (conf.answerAttempts || 'single') === 'single';
             const adv = `
@@ -177,15 +177,12 @@ App.Config = {
                         <span class="label">複数解答可</span>
                     </button>
                 </div>
-                <p style="color:#888; font-size:0.72em; margin:0; line-height:1.3;" id="ans-attempt-desc">
-                    ${single ? '正解表示ボタンを押した時に全員に結果が一斉に届きます' : '採点の都度結果が届き、不正解でも再解答できます'}
-                </p>`;
+`;
             const oneTap = conf.oneTapSubmit !== false;
             const advTap = `
                 <label style="display:flex; align-items:center; gap:8px; margin-top:12px; color:#c9c9cf; font-size:0.8em; cursor:pointer;">
                     <input type="checkbox" id="config-one-tap" ${oneTap ? 'checked' : ''} style="width:auto; height:auto; min-height:0; margin:0;">選択式はタップで即確定
-                </label>
-                <p style="color:#888; font-size:0.72em; margin:4px 0 0; line-height:1.3;">オフにすると、選んでから「決定」を押す形になります（選び直しができます）</p>`;
+                </label>`;
             return `<p class="rule-basic-note">全員が手元の端末で同時に答えます。</p>${this.advancedBlock('normal', adv + advTap)}`;
         } else if (mode === 'buzz') {
             const buzzAction = conf.buzzWrongAction || 'next';
@@ -212,10 +209,10 @@ App.Config = {
                     </div>
                 </div>
                 ${buzzAction === 'next' ? `<div style="display:flex; gap:8px; align-items:center; margin-bottom:10px;">
-                    ${rowHead('他の人の押し順')}
+                    ${rowHead('ほかの人')}
                     ${col(`<select id="config-buzz-requeue" class="btn-block config-select" style="margin:0; padding:4px;">
-                        <option value="keep" ${conf.buzzRequeue !== 'reset' ? 'selected' : ''}>次の押し順へ</option>
-                        <option value="reset" ${conf.buzzRequeue === 'reset' ? 'selected' : ''}>全員押し直し</option>
+                        <option value="keep" ${conf.buzzRequeue !== 'reset' ? 'selected' : ''}>2番目に押した人が答える</option>
+                        <option value="reset" ${conf.buzzRequeue === 'reset' ? 'selected' : ''}>全員もう一度押す</option>
                     </select>`, '')}
                 </div>` : ''}
                 <div id="config-buzz-deduct-row" style="display:flex; gap:8px; align-items:center;">
@@ -234,7 +231,7 @@ App.Config = {
                 <div style="display:flex; gap:8px; align-items:center; margin-bottom:6px;">
                     ${rowHead('誤答時の問題')}
                     ${col(`<select id="config-buzz-wrong-action" class="btn-block config-select" style="margin:0; padding:4px;">
-                        <option value="next" ${buzzAction === 'next' ? 'selected' : ''}>問題を続ける（ほかの人が答えられる）</option>
+                        <option value="next" ${buzzAction === 'next' ? 'selected' : ''}>ほかの人が答える</option>
                         <option value="end" ${buzzAction === 'end' ? 'selected' : ''}>その問題は終わり</option>
                     </select>`, '')}
                 </div>
@@ -251,8 +248,8 @@ App.Config = {
             return `
                 <label class="config-label" style="font-size:0.8em;">解答者の回し方</label>
                 <select id="config-turn-rotate-mode" class="btn-block config-select" style="margin-top:4px; padding:4px;">
-                    <option value="per_q" ${currentRotate === 'per_q' ? 'selected' : ''}>問題ごとに変える（毎問、次の人が最初）</option>
-                    <option value="until_end" ${currentRotate === 'until_end' ? 'selected' : ''}>ダウトが出るまで回す（全員解答まで繰り返し）</option>
+                    <option value="per_q" ${currentRotate === 'per_q' ? 'selected' : ''}>毎問、次の人から</option>
+                    <option value="until_end" ${currentRotate === 'until_end' ? 'selected' : ''}>ダウトが出るまで回す</option>
                 </select>
             `;
         } else if (mode === 'solo') {
@@ -411,15 +408,14 @@ App.Config = {
     // タイムショック風なら、制限時間を「セット全体の持ち時間」にする。
     _renderSoloRules: function (box, conf, onChange) {
         if (!box) return;
-        const selStyle = 'width:100%; margin:0; padding:6px 8px; background:#1b1b20; border:1px solid #3a3a42; border-radius:8px; color:#fff; font-size:0.85rem;';
+        const selStyle = 'width:100%; margin:0; padding:6px 8px; background:#1b1b20; border:1px solid #3a3a42; border-radius:8px; color:#fff; font-size:var(--fs-sm);';
         const life = conf.soloLife === undefined ? 3 : Number(conf.soloLife);
         const clear = Number(conf.soloClearCount) || 0;
-        const row = (label, inner) => `<div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;"><span style="flex:0 0 96px; color:#8b8b95; font-size:0.72rem; font-weight:bold;">${label}</span><div style="flex:1; min-width:0;">${inner}</div></div>`;
+        const row = (label, inner) => `<div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;"><span style="flex:0 0 96px; color:#8b8b95; font-size:var(--fs-sm); font-weight:400;">${label}</span><div style="flex:1; min-width:0;">${inner}</div></div>`;
         const inner = `
-            ${row('ライフ', `<span class="rp-num"><input type="number" id="conf-solo-life" value="${life}" min="0" step="1" inputmode="numeric"><span class="rp-num-unit">回までミス可</span><span class="rp-num-hint">0＝無制限</span></span>`)}
-            ${row('クリア条件', `<span class="rp-num"><input type="number" id="conf-solo-clear" value="${clear}" min="0" step="1" inputmode="numeric"><span class="rp-num-unit">問正解でクリア</span><span class="rp-num-hint">0＝最後まで</span></span>`)}
-            <p class="rule-adv-note" style="margin:0;">出題の時に「ソロ挑戦」を選んだ時だけ使います。</p>`;
-        box.innerHTML = this.advancedBlock('solo', inner, null, 'ソロ挑戦');
+            ${row('ミスできる回数', `<span class="rp-num"><input type="number" id="conf-solo-life" value="${life || ''}" min="0" step="1" inputmode="numeric" placeholder="何回でも"><span class="rp-num-unit">回</span></span>`)}
+            ${row('クリア', `<span class="rp-num"><input type="number" id="conf-solo-clear" value="${clear || ''}" min="0" step="1" inputmode="numeric" placeholder="最後まで"><span class="rp-num-unit">問正解</span></span>`)}`;
+        box.innerHTML = this.advancedBlock('solo', inner, null, '1人で遊ぶ時');
         this.wireAdvancedBlocks(box);
         const l = box.querySelector('#conf-solo-life');
         if (l) l.onchange = () => { conf.soloLife = parseInt(l.value) || 0; if (onChange) onChange(); };
@@ -449,10 +445,10 @@ App.Config = {
         const col = (inner, caption) => `
             <div style="flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; gap:3px;">
                 ${inner}
-                <span style="font-size:0.58rem; color:#8b8b95; white-space:nowrap;">${caption}</span>
+                <span style="font-size:var(--fs-sm); color:#8b8b95; white-space:nowrap;">${caption}</span>
             </div>
         `;
-        const selStyle = 'width:100%; margin:0; padding:6px 8px; background:#1b1b20; border:1px solid #3a3a42; border-radius:8px; color:#fff; font-size:0.85rem;';
+        const selStyle = 'width:100%; margin:0; padding:6px 8px; background:#1b1b20; border:1px solid #3a3a42; border-radius:8px; color:#fff; font-size:var(--fs-sm);';
 
         const renderDetail = () => {
             const side = container.querySelector('#gametype-chooser-side');
@@ -476,13 +472,13 @@ App.Config = {
                 const tie = conf.tieBreak || 'none';
                 const tieHtml = canTie.ok ? `
                     <div style="display:flex; align-items:center; gap:8px; margin-top:10px;">
-                        <span style="flex:0 0 72px; color:#8b8b95; font-size:0.72rem; font-weight:bold;">同点のとき</span>
+                        <span style="flex:0 0 72px; color:#8b8b95; font-size:var(--fs-sm); font-weight:400;">同点のとき</span>
                         <select id="conf-tie-break" style="${selStyle}">
                             <option value="none" ${tie === 'none' ? 'selected' : ''}>同じ順位にする</option>
                             <option value="time" ${tie === 'time' ? 'selected' : ''}>正解した問題の解答時間の合計が短い人が上</option>
                         </select>
                     </div>
-                    <p style="color:#777; font-size:0.68rem; margin:4px 0 0; line-height:1.4;">順位発表と、番組の足切りの並び順に使います。</p>` : '';
+                    <p style="color:#777; font-size:var(--fs-sm); margin:4px 0 0; line-height:1.4;">順位発表と、番組の足切りの並び順に使います。</p>` : '';
                 area.innerHTML = this.advancedBlock('score', `
                     <div id="score-type-sheet-detail" style="background:rgba(0,0,0,0.3); padding:8px; border-radius:6px; border:1px solid rgba(255,255,255,0.06);"></div>
                     ${tieHtml}`, [!canRanked.ok ? canRanked.why : '', !canTie.ok ? canTie.why : '']);
@@ -512,12 +508,12 @@ App.Config = {
                 const slow = parseInt(conf.survivalSlowDrop) || 0;
                 const slowHtml = canSlow.ok ? `
                     <div style="display:flex; align-items:center; gap:8px;">
-                        <span style="flex:0 0 96px; color:#8b8b95; font-size:0.72rem; font-weight:bold;">遅い人も脱落</span>
+                        <span style="flex:0 0 96px; color:#8b8b95; font-size:var(--fs-sm); font-weight:400;">遅い人も脱落</span>
                         <select id="conf-survival-slow" style="${selStyle}">
                             ${[0, 1, 2, 3].map(n => `<option value="${n}" ${slow === n ? 'selected' : ''}>${n ? `毎問、正解者のうち遅い${n}人が脱落` : 'しない'}</option>`).join('')}
                         </select>
                     </div>
-                    <p style="color:#777; font-size:0.68rem; margin:4px 0 0; line-height:1.4;">正解しても、解答時間が遅い人から脱落します（一番速い人は必ず残ります）。</p>` : '';
+                    <p style="color:#777; font-size:var(--fs-sm); margin:4px 0 0; line-height:1.4;">正解しても、解答時間が遅い人から脱落します（一番速い人は必ず残ります）。</p>` : '';
                 area.innerHTML = `<p style="color:#666; font-size:0.72em; margin:6px 0 0;">※不正解・無解答がミスになります（1問につき1回まで）。脱落した人は以降の問題に答えられません</p>`
                     + this.advancedBlock('survival', slowHtml);
                 this.wireAdvancedBlocks(area);
@@ -575,13 +571,13 @@ App.Config = {
             const kindBtn = (v, label, sub) => `
                 <button type="button" class="tl-kind-btn" data-kind="${v}" style="flex:1; padding:8px 4px; border-radius:10px; cursor:pointer; text-align:center;
                     border:2px solid ${current === v ? '#f39c12' : '#333'}; background:${current === v ? 'rgba(243,156,18,0.1)' : '#1a1a1a'}; color:${current === v ? '#f39c12' : '#ccc'};">
-                    <div style="font-weight:bold; font-size:0.85em;">${label}</div>
+                    <div style="font-weight:400; font-size:0.85em;">${label}</div>
                     <div style="font-size:0.66em; opacity:0.8; margin-top:2px;">${sub}</div>
                 </button>`;
             const onExpire = conf.timerOnExpire === 'skip' ? 'skip' : 'close';
             const pauseOnBuzz = conf.timerPauseOnBuzz !== false;
             const sel = (id, opts, val) => `<select id="${id}" class="btn-block config-select" style="margin:0; padding:4px;">${opts.map(o => `<option value="${o.v}" ${String(val) === String(o.v) ? 'selected' : ''}>${o.t}</option>`).join('')}</select>`;
-            const row = (label, inner) => `<div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;"><span style="flex:0 0 96px; color:#8b8b95; font-size:0.72rem; font-weight:bold;">${label}</span><div style="flex:1; min-width:0;">${inner}</div></div>`;
+            const row = (label, inner) => `<div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;"><span style="flex:0 0 96px; color:#8b8b95; font-size:var(--fs-sm); font-weight:400;">${label}</span><div style="flex:1; min-width:0;">${inner}</div></div>`;
             let adv = '';
             if (enabled) {
                 if (kind === 'per_q') {
@@ -604,14 +600,14 @@ App.Config = {
                 <div id="tl-seconds-area" style="${enabled ? '' : 'display:none;'}">
                     <div style="display:flex; align-items:center; gap:12px; margin-bottom:8px;">
                         <input type="number" id="tl-seconds-input" value="${seconds}" min="1" max="1800" step="1" style="
-                            flex:1; text-align:center; font-size:1.4em; font-weight:800;
+                            flex:1; text-align:center; font-size:1.4em; font-weight:400;
                             background:rgba(243,156,18,0.1); border:2px solid #f39c12; border-radius:12px; color:#f39c12; padding:6px;">
                         <span style="color:#aaa;">秒${kind === 'pool' ? '（セット全体）' : '（1問あたり）'}</span>
                     </div>
                     <div style="display:flex; gap:6px; flex-wrap:wrap;">
                         ${presets.map(sec => `
                             <button type="button" class="tl-preset-btn" data-sec="${sec}" style="
-                                flex:1; min-width:46px; padding:6px 4px; border-radius:8px; font-size:0.8em; font-weight:bold; cursor:pointer;
+                                flex:1; min-width:46px; padding:6px 4px; border-radius:8px; font-size:0.8em; font-weight:400; cursor:pointer;
                                 background:${seconds === sec ? 'rgba(243,156,18,0.2)' : '#222'};
                                 border:1px solid ${seconds === sec ? '#f39c12' : '#444'};
                                 color:${seconds === sec ? '#f39c12' : '#aaa'};">${sec >= 60 && sec % 60 === 0 ? `${sec / 60}分` : `${sec}秒`}</button>
@@ -684,7 +680,7 @@ App.Config = {
             html += `</div>
             <button id="add-rank-btn" style="margin-bottom:14px; padding:7px 14px; background:rgba(255,255,255,0.06); border:1px solid #444; color:#aaa; border-radius:6px; font-size:0.85em; cursor:pointer;">＋ 順位を追加</button>
             <div style="display:flex; align-items:center; gap:10px; border-top:1px dashed #333; padding-top:12px;">
-                <span style="color:#888; font-size:0.85em;">上記以降は一律</span>
+                <span style="color:#888; font-size:0.85em;">${ranks.length + 1}位から下</span>
                 <input type="number" id="conf-score-rank-other" style="width:65px; text-align:center; padding:8px; background:#222; border:1px solid #555; color:#fff; border-radius:6px;" value="${otherPts}" min="0">
                 <span style="color:#888; font-size:0.85em;">点</span>
             </div>`;

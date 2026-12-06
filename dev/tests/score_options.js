@@ -22,7 +22,7 @@ const TYPES = (process.env.TYPES || 'choice,sort,free,assoc_group,multi_group,nu
     const txt = await p.evaluate(() => ['creator-inline-rules','creator-inline-correct','creator-inline-timelimit'].map(i => document.getElementById(i)?.textContent || '').join(' ').replace(/\s+/g, ' '));
     const cfg = await p.evaluate(() => { const c = window.App.Data.currentConfig; return `${c.mode}/${c.answerBy || ''}`; });
     console.log(t, cfg, '| ranked:', /早い順に高得点/.test(txt), '| hint:', /ヒント数で傾斜/.test(txt), '| presets:', presets);
-    if (process.env.SHOT) { await p.evaluate(() => { const b = [...document.querySelectorAll('#creator-inline-rules button, .creator-inline-tabs button, [data-panel]')].find(x => x.textContent.trim() === '時間'); b && b.click(); }); await p.waitForTimeout(500); await p.evaluate(() => document.getElementById('rp-sp-ranked')?.click()); await p.waitForTimeout(500); const el = await p.$('#creator-inline-timelimit'); if (el) await el.screenshot({ path: `${OUT}/score-${t}.png` }); }
+    if (process.env.SHOT) { await p.evaluate(() => { const b = [...document.querySelectorAll('#creator-inline-rules button, .creator-inline-tabs button, [data-panel]')].find(x => x.textContent.trim() === '時間'); b && b.click(); }); await p.waitForTimeout(500); await p.evaluate(() => document.querySelector('[data-rp="scoreType"][data-val="ranked"]')?.click()); await p.waitForTimeout(500); const el = await p.$('#creator-inline-timelimit'); if (el) await el.screenshot({ path: `${OUT}/score-${t}.png` }); }
     if (process.env.DUMP === t) console.log(txt);
     await p.close();
   }

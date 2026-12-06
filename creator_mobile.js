@@ -1,7 +1,7 @@
 /* =========================================================
  * creator_mobile.js — スマホ版の問題作成
  *
- * 画面幅が狭い時（1023px以下）だけ、問題作成を次の流れに切り替える。
+ * スマホ（767px以下・App.Device）だけ、問題作成を次の流れに切り替える。
  *   ① 問題一覧 … 問題カードの一覧（並べ替え・追加・削除）。
  *                 セット全体の設定（見た目・ルール）はここから開く
  *   ② 問題編集 … 1問の入力に集中。下に「見る」「次の問題へ」を固定
@@ -15,7 +15,7 @@
 window.App = window.App || {};
 
 App.CreatorMobile = {
-    MEDIA: '(max-width: 1023px)',
+    MEDIA: '(max-width: 767px)', // App.Device.PHONE と同じ
     screen: 'list',     // 'list' | 'edit'
     _sheet: null,       // 開いている下からのパネル（'design' | 'rules' | 'bulk'）
     _moved: null,       // パネルに移したDOM（閉じる時に元の場所へ戻す）
@@ -78,7 +78,7 @@ App.CreatorMobile = {
             <div id="cm-qcards"></div>
             <div class="cm-add-row">
                 <button type="button" id="cm-add-btn" class="cm-add-card">＋ 新しい問題</button>
-                <button type="button" id="cm-bulk-btn" class="cm-ghost-btn">まとめて入力</button>
+                <button type="button" id="cm-bulk-btn" class="cm-ghost-btn">まとめて貼り付け</button>
             </div>
             <div class="cm-section-head cm-set-head">セットの設定<span>タップで変更</span></div>
             <div id="cm-settings"></div>
@@ -95,22 +95,36 @@ App.CreatorMobile = {
         const head = document.createElement('div');
         head.id = 'cm-edit-head';
         head.innerHTML = `
-            <button type="button" id="cm-back-btn" class="cm-ghost-btn">問題一覧へ戻る</button>
-            <span id="cm-edit-title"></span>
+            <button type="button" id="cm-back-btn" class="cm-ghost-btn qc-back">問題一覧</button>
+            <button type="button" id="cm-head-name" class="cm-head-name" aria-label="セット名を変える"><b></b><span id="cm-edit-title"></span></button>
+            <button type="button" id="cm-head-rules" class="cm-head-ic" aria-label="ルール・デザイン">${window.App.Icons.svg('sliders')}</button>
+            <button type="button" id="cm-head-preview" class="cm-head-ic" aria-label="プレビュー">${window.App.Icons.svg('monitor')}</button>
         `;
         view.insertBefore(head, wrap);
+        // 上は1行に: 戻る・セット名（その下に何問目）・ルール・プレビュー（セット全体と問題の2段に分かれていた）
+        const setTitle = document.getElementById('creator-set-title');
+        const syncName = () => {
+            const t = (setTitle && setTitle.textContent || '').trim();
+            const b = head.querySelector('#cm-head-name b');
+            b.textContent = t && t !== 'セット名を入力' && t !== '問題作成' ? t : 'セット名';
+            b.classList.toggle('empty', b.textContent === 'セット名');
+        };
+        syncName();
+        if (setTitle) new MutationObserver(syncName).observe(setTitle, { childList: true, characterData: true, subtree: true });
+        head.querySelector('#cm-head-name').onclick = () => setTitle && setTitle.click();
+        head.querySelector('#cm-head-rules').onclick = () => this.openSheet('menu');
+        head.querySelector('#cm-head-preview').onclick = () => this.openPreview();
 
-        // 入力画面からも「まとめて入力」へ（新しいセットは一覧を通らずにここから始まるので）
+        // 入力画面からも「まとめて貼り付け」へ（新しいセットは一覧を通らずにここから始まるので）
         const bulkEdit = document.createElement('div');
         bulkEdit.id = 'cm-edit-bulk';
-        bulkEdit.innerHTML = `<button type="button" id="cm-edit-bulk-btn" class="cm-ghost-btn">まとめて入力</button>`;
+        bulkEdit.innerHTML = `<button type="button" id="cm-edit-bulk-btn" class="cm-ghost-btn">まとめて貼り付け</button>`;
         view.insertBefore(bulkEdit, wrap.nextSibling);
 
         const editBar = document.createElement('div');
         editBar.id = 'cm-edit-bar';
         editBar.className = 'cm-bottom-bar';
         editBar.innerHTML = `
-            <button type="button" id="cm-preview-btn" class="cm-bar-btn">${window.App.Icons.svg('monitor')}<span>プレビュー</span></button>
             <button type="button" id="cm-done-btn" class="cm-bar-btn cm-done">保存して完了</button>
             <button type="button" id="cm-next-btn" class="cm-bar-btn cm-primary">次の問題へ</button>
         `;
@@ -162,7 +176,6 @@ App.CreatorMobile = {
         document.getElementById('cm-back-btn').onclick = () => this.backToList();
         document.getElementById('cm-next-btn').onclick = () => this.next();
         document.getElementById('cm-done-btn').onclick = () => this.finish();
-        document.getElementById('cm-preview-btn').onclick = () => this.openPreview();
         // セットの設定の入口は、入力画面の上の札（ルール・デザイン）にまとめた（play_style.js updateChip）
         document.getElementById('cm-preview-list-btn').onclick = () => this.openPreview();
         document.getElementById('cm-preview-close').onclick = () => this.closePreview();
@@ -258,7 +271,7 @@ App.CreatorMobile = {
         const nextBtn = document.getElementById('cm-next-btn');
         // 左上のボタン — 押すと戻る先をそのまま書く（「戻る」は来た画面に戻る時だけ）
         const back = document.getElementById('cm-back-btn');
-        if (back) back.textContent = (!this._fromSelect || qs.length) ? '問題一覧へ戻る' : '形式選択へ戻る'; // 呼び名は「◯◯へ戻る」にそろえる
+        if (back) back.textContent = (!this._fromSelect || qs.length) ? '問題一覧' : '形式選択'; // 呼び名は「◯◯へ戻る」にそろえる
         const board = !!(window.App.PanelBoard && window.App.PanelBoard.board);
         document.getElementById('cm-edit-bulk')?.classList.toggle('hidden', C.editingIndex !== null || board);
         const doneBtn = document.getElementById('cm-done-btn');
@@ -398,7 +411,7 @@ App.CreatorMobile = {
         const chip = document.getElementById('cm-type-chip');
         const boardSet = this.isBoardSet();
         if (chip) chip.textContent = this.formatLabel().name;
-        // パネルクイズは1セット1盤面 — 盤面ができたら「追加」「まとめて入力」は出さない
+        // パネルクイズは1セット1盤面 — 盤面ができたら「追加」「まとめて貼り付け」は出さない
         const hasBoard = boardSet && qs.length > 0;
         document.getElementById('cm-add-btn')?.classList.toggle('hidden', hasBoard);
         document.getElementById('cm-bulk-btn')?.classList.toggle('hidden', boardSet);
@@ -414,14 +427,14 @@ App.CreatorMobile = {
         const warn = document.getElementById('cm-warn');
         if (warn) {
             warn.classList.toggle('hidden', !bad);
-            warn.textContent = bad ? `未完成の問題が${bad}問あります。保存はできますが、完成させるまで出題できません` : '';
+            warn.textContent = bad ? `未完成の問題が${bad}問あります。完成するまで出題できない` : '';
         }
 
         if (!qs.length) {
             box.innerHTML = `
                 <div class="cm-empty">
                     <div class="cm-empty-title">最初の問題を作りましょう</div>
-                    <div class="cm-empty-sub">「＋ 新しい問題」から1問ずつ、または「まとめて入力」で一気に入れられます。</div>
+                    <div class="cm-empty-sub">「＋ 新しい問題」から1問ずつ、または「まとめて貼り付け」で一気に入れられます。</div>
                 </div>`;
             return;
         }
@@ -573,7 +586,7 @@ App.CreatorMobile = {
             return;
         }
         const ids = { design: 'creator-inline-design', rules: 'creator-inline-rules', bulk: 'creator-bulk-panel' };
-        const titles = { design: sub === 'fx' ? '音・演出（セット全体）' : 'デザイン（セット全体）', rules: 'ルール（セット全体）', bulk: 'まとめて入力' };
+        const titles = { design: sub === 'fx' ? '音・演出' : 'デザイン', rules: 'ルール', bulk: 'まとめて貼り付け' };
         // タブを切り替えても題名がずれないよう、ルールは「ルール」のまま（どの設定かはタブで分かる）
         const node = document.getElementById(ids[kind]);
         if (!node) return;
@@ -625,7 +638,7 @@ App.CreatorMobile = {
         if (kind === 'bulk' || kind === 'rules' || kind === 'design') this.renderList();
         // 上の札（ルール・デザイン）も合わせる
         try { window.App.PlayStyle && window.App.PlayStyle.updateChip(); } catch (e) { /* 次の描き直しで */ }
-        // まとめて入力で問題が増えたら、入った問題が見える一覧へ
+        // まとめて貼り付けで問題が増えたら、入った問題が見える一覧へ
         if (kind === 'bulk' && this.screen === 'edit' && (window.App.Data.createdQuestions || []).length > (this._bulkBefore || 0)) this.showList();
     },
 
@@ -915,7 +928,7 @@ App.CreatorInput = {
         const set = (el, props) => { if (el) Object.entries(props).forEach(([k, v]) => el.style.setProperty(k, v, 'important')); };
         const preview = document.getElementById('creator-monitor-preview');
         if (preview) {
-            set(preview, { 'background-image': 'none', 'background-color': '#111' });
+            set(preview, { 'background-image': 'none', 'background-color': 'transparent' }); // スマホは外側のカードを作らない（画面の地のまま）
             [...preview.classList].forEach(c => { if (/^(qskin-|cskin|cpal-|cs-framed$|cvf$)/.test(c)) preview.classList.remove(c); });
             preview.removeAttribute('data-frame-title');
         }
@@ -1332,7 +1345,7 @@ App.CreatorDraft = {
         }, 0);
     });
     after('renderRulesSection', function () { App.CreatorDraft.saveSoon(); });
-    // まとめて入力で追加できたら、パネルを閉じて一覧で見せる（増えていなければ直す所があるので開いたまま）
+    // まとめて貼り付けで追加できたら、パネルを閉じて一覧で見せる（増えていなければ直す所があるので開いたまま）
     after('runBulkAdd', function () {
         const M = App.CreatorMobile;
         if (M._sheet === 'bulk' && (window.App.Data.createdQuestions || []).length > (M._bulkBefore || 0)) M.closeSheet();

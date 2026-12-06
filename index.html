@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport"
         content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Quiz Studio</title>
+    <title>QuizCraft</title>
     <!-- 多答問題のモニター表示用の極太ゴシック（テロップ風） -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,13 +19,16 @@
     // デザインのファイルが読み込めなかった時（通信の途切れなど）、1回だけ読み直す
     function qcCssRetry(l) { if (l.dataset.retried) return; l.dataset.retried = '1'; l.href = l.href.split('&r=')[0] + '&r=' + Date.now(); }
     </script>
-    <link rel="stylesheet" href="style_common.css?v=125" onerror="qcCssRetry(this)">
-    <link rel="stylesheet" href="style_host.css?v=190" onerror="qcCssRetry(this)">
+    <link rel="stylesheet" href="style_common.css?v=126" onerror="qcCssRetry(this)">
+    <link rel="stylesheet" href="style_host.css?v=200" onerror="qcCssRetry(this)">
     <link rel="stylesheet" href="style_player.css?v=129" onerror="qcCssRetry(this)">
     <link rel="stylesheet" href="style_viewer.css?v=118" onerror="qcCssRetry(this)">
     <link rel="stylesheet" href="choice_skin.css?v=5">
-    <link rel="stylesheet" href="rule_panel.css?v=11">
-    <link rel="stylesheet" href="panel_board.css?v=15">
+    <link rel="stylesheet" href="rule_panel.css?v=14">
+    <link rel="stylesheet" href="panel_board.css?v=17">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap">
+    <!-- 作る側・出す側の見た目（いちばん最後に読む） -->
+    <link rel="stylesheet" href="style_app.css?v=8" onerror="qcCssRetry(this)">
 </head>
 
 <body>
@@ -35,7 +38,7 @@
     <div id="host-login-view" class="view landing-view">
         <div class="landing-content">
             <div class="landing-logo-area">
-                <h1 class="landing-title">Quiz Studio</h1>
+                <h1 class="landing-title">QuizCraft</h1>
                 <p class="landing-subtitle">問題を作る・出す人はログイン</p>
             </div>
             <div class="login-form-area" style="margin: 0 auto;">
@@ -49,7 +52,7 @@
             <!-- 区切り線 -->
             <div style="display:flex; align-items:center; gap:12px; margin:30px 0 20px 0;">
                 <div style="flex:1; height:1px; background:rgba(255,255,255,0.15);"></div>
-                <span style="color:#6b6b74; font-size:0.85rem; white-space:nowrap;">または</span>
+                <span style="color:#6b6b74; font-size:var(--fs-sm); white-space:nowrap;">または</span>
                 <div style="flex:1; height:1px; background:rgba(255,255,255,0.15);"></div>
             </div>
 
@@ -61,32 +64,25 @@
         </div>
     </div>
 
-    <div id="host-main-menu-view" class="view hidden">
-        <div class="view-header" style="display:flex; justify-content:space-between; align-items:center; width:100%; border-bottom:1px solid #333; padding-bottom:12px; margin-bottom:30px;">
-            <h3 style="margin:0; font-size:0.95rem; color:#8b8b95; font-weight:700; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"><span id="dashboard-show-id" class="accent-text" style="color:#e5e5e8; font-weight:700;">---</span></h3>
+    <div id="host-main-menu-view" class="view hidden qc-page">
+        <div class="view-header">
+            <h3><span id="dashboard-show-id">---</span></h3>
             <button class="header-back-btn btn-logout">ログアウト</button>
         </div>
 
-        <div class="landing-content" style="max-width:550px; margin:0 auto; width:100%; padding:20px; box-sizing:border-box;">
-            <h2 style="text-align:center; font-size:1.5rem; margin-bottom:30px; color:#fff;">メニュー</h2>
-            <div style="display:flex; flex-direction:column; gap:25px;">
-                <button id="menu-btn-create" style="display:flex; flex-direction:column; align-items:center; justify-content:center; padding:35px 20px; font-size:1.4rem; font-weight:bold; background:linear-gradient(135deg, #f59e0b 0%, #b45309 100%); border:none; border-radius:18px; box-shadow:0 8px 25px rgba(0,114,255,0.35); color:#fff; cursor:pointer; transition:transform 0.2s;">
-                    <span style="display:flex; margin-bottom:10px;"><svg class="ic ic-edit" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span>
-                    <span>問題を作る</span>
-                </button>
-                <button id="menu-btn-host" style="display:flex; flex-direction:column; align-items:center; justify-content:center; padding:35px 20px; font-size:1.4rem; font-weight:bold; background:linear-gradient(135deg, #11998e 0%, #38ef7d 100%); border:none; border-radius:18px; box-shadow:0 8px 25px rgba(56,239,125,0.35); color:#fff; cursor:pointer; transition:transform 0.2s;">
-                    <span style="display:flex; margin-bottom:10px;"><svg class="ic ic-monitor" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span>
-                    <span>問題を出す</span>
-                </button>
-                <div id="qc-import-box" class="qc-import hidden">
-                    <div class="qc-import-t">以前の番組IDのセットを引き継ぐ</div>
-                    <div class="qc-import-s">前に番組IDで作ったセット・番組を、このアカウントにコピーします（元の番組IDの中身は残ります）</div>
+        <div class="landing-content qc-menu">
+            <div class="qc-menu-main">
+                <button id="menu-btn-create" class="qc-menu-big" type="button"><svg class="ic" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>問題を作る</span></button>
+                <button id="menu-btn-host" class="qc-menu-big" type="button"><svg class="ic" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span>問題を出す</span></button>
+            </div>
+            <div class="qc-menu-sub">
+                <button id="menu-btn-saved" class="qc-row-btn qc-row-center" type="button" onclick="App.Dashboard.openSavedItems()"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg><span>保存したセット<span class="qc-count"></span></span></button>
+                <button id="menu-btn-public" class="qc-row-btn qc-row-center" type="button" onclick="App.PublicSets.open()"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg><span>みんなのセット</span></button>
+                <button id="menu-btn-sound-library" class="qc-row-btn qc-row-center" type="button"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg><span>サウンド編集</span></button>
+            </div>
+            <div id="qc-import-box" class="qc-import hidden">
+                    <div class="qc-import-t">以前の番組IDから引き継ぐ</div>
                     <div class="qc-import-row"><input type="text" id="qc-import-id" class="modern-input" placeholder="以前の番組ID" autocapitalize="characters"><button type="button" id="qc-import-btn" class="qc-import-go">引き継ぐ</button></div>
-                </div>
-                <button id="menu-btn-sound-library" class="qc-row-btn qc-row-center">
-                    <span style="display:flex;"><svg class="ic ic-speaker" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg></span>
-                    <span>サウンド編集</span>
-                </button>
             </div>
         </div>
     </div>
@@ -97,10 +93,10 @@
     <div id="sound-library-view" class="view hidden">
         <div class="view-header" style="display:flex; justify-content:space-between; align-items:center; width:100%; border-bottom:1px solid #333; padding-bottom:12px; margin-bottom:20px;">
             <h3 style="margin:0;">サウンド編集</h3>
-            <button class="header-back-btn back-to-menu">メニューに戻る</button>
+            <button class="header-back-btn back-to-menu">メニュー</button>
         </div>
         <div style="max-width:600px; margin:0 auto; width:100%; padding:0 16px 30px; box-sizing:border-box;">
-            <p style="color:#888; font-size:0.8rem; margin:0 0 16px;">ここでアップロードした音源が、問題作成の「デザイン」の「サウンド」タブで選べるようになります。</p>
+            <p style="color:#888; font-size:var(--fs-sm); margin:0 0 16px;">ここでアップロードした音源が、問題作成の「デザイン」の「サウンド」タブで選べるようになります。</p>
             <div id="sound-library-body"></div>
         </div>
     </div>
@@ -109,83 +105,51 @@
     <div id="saved-items-view" class="view hidden">
         <div class="view-header">
             <h3>保存したセット</h3>
-            <button class="header-back-btn" onclick="App.Dashboard.enter()">メニューに戻る</button>
+            <button class="header-back-btn" onclick="App.Dashboard.enter()">メニュー</button>
         </div>
         <div class="dashboard-list-area" style="padding:15px;">
             <div id="dash-set-list" class="scroll-list"></div>
         </div>
     </div>
 
-    <div id="select-type-view" class="view hidden" style="max-width:850px;">
-        <div class="view-header" style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #333; padding-bottom:12px; margin-bottom:20px;">
-            <div>
-                <h2 style="margin:0;">問題形式の選択</h2>
-                <!-- 番組IDの表示は不要（要素はスクリプトが値を入れるので残して非表示） -->
-                <div style="display:none;">ID: <span id="select-type-show-id">---</span></div>
+    <!-- みんなのセット — ほかの人が公開したセットを選んで遊ぶ（public_sets.js） -->
+    <div id="public-sets-view" class="view hidden">
+        <div class="view-header">
+            <h3>みんなのセット</h3>
+            <button class="header-back-btn" onclick="App.Dashboard.enter()">メニュー</button>
+        </div>
+        <div class="dashboard-list-area" style="padding:15px;">
+            <p class="pub-lead">ほかの人が公開した選択式・並べ替えのセット。司会者なしでも、すぐに遊べます。</p>
+            <input type="search" id="public-set-search" class="modern-input pub-search" placeholder="セット名・作った人で探す" oninput="App.PublicSets.render()">
+            <div id="public-set-sort" class="pub-sort" role="radiogroup" aria-label="並べ方">
+                <button type="button" role="radio" data-sort="new" class="on" aria-checked="true" onclick="App.PublicSets.setSort('new')">新しい順</button>
+                <button type="button" role="radio" data-sort="plays" aria-checked="false" onclick="App.PublicSets.setSort('plays')">よく遊ばれている順</button>
             </div>
-            <button class="header-back-btn back-to-menu">メニューに戻る</button>
+            <div id="public-set-list" class="scroll-list"></div>
         </div>
+    </div>
 
-        <div style="max-width:100%; padding:0 10px; margin-bottom:20px;">
-            <button id="select-type-edit-past-btn" class="qc-row-btn">
-                <span>保存したセットを編集</span>
-                <svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
-            </button>
+    <div id="select-type-view" class="view hidden qc-page">
+        <div class="view-header">
+            <button class="header-back-btn back-to-menu">メニュー</button>
+            <h2>新しいセット</h2>
+            <span id="select-type-show-id" hidden>---</span>
         </div>
-
-        <div class="landing-content" style="max-width:100%; margin:0 auto; width:100%; padding:10px; box-sizing:border-box;">
-            <h3 style="text-align:center; font-size:1.3rem; margin-bottom:25px; color:#fff;">問題の形式を選んでください</h3>
-
-            <!-- 問題の形式 — 選んだ次に遊び方を選ぶ（play_style.js）／ゲーム — 遊び方が決まっている -->
+        <div class="ts-wrap">
             <div class="type-group-head">問題の形式</div>
-            <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:16px;">
-                <!-- 一問一答 -->
-                <button class="type-select-card" data-type="free" style="display:flex; align-items:center; justify-content:center; padding:20px 24px; background:linear-gradient(135deg, #1b1b20 0%, #0d0d10 100%); border:1px solid rgba(255,255,255,0.15); border-radius:14px; color:#fff; cursor:pointer; text-align:center; transition:all 0.2s;">
-                    <div style="font-size:1.25rem; font-weight:bold; color:#fff;">一問一答</div>
-                </button>
-
-                <!-- 連想クイズ -->
-                <button class="type-select-card" data-type="assoc_group" style="display:flex; align-items:center; justify-content:center; padding:20px 24px; background:linear-gradient(135deg, #1b1b20 0%, #0d0d10 100%); border:1px solid rgba(255,255,255,0.15); border-radius:14px; color:#fff; cursor:pointer; text-align:center; transition:all 0.2s;">
-                    <div style="font-size:1.25rem; font-weight:bold; color:#fff;">連想クイズ</div>
-                </button>
-
-                <!-- 選択式 -->
-                <button class="type-select-card" data-type="choice" style="display:flex; align-items:center; justify-content:center; padding:20px 24px; background:linear-gradient(135deg, #1b1b20 0%, #0d0d10 100%); border:1px solid rgba(255,255,255,0.15); border-radius:14px; color:#fff; cursor:pointer; text-align:center; transition:all 0.2s;">
-                    <div style="font-size:1.25rem; font-weight:bold; color:#fff;">選択式</div>
-                </button>
-
-                <!-- 並べ替え -->
-                <button class="type-select-card" data-type="sort" style="display:flex; align-items:center; justify-content:center; padding:20px 24px; background:linear-gradient(135deg, #1b1b20 0%, #0d0d10 100%); border:1px solid rgba(255,255,255,0.15); border-radius:14px; color:#fff; cursor:pointer; text-align:center; transition:all 0.2s;">
-                    <div style="font-size:1.25rem; font-weight:bold; color:#fff;">並べ替え</div>
-                </button>
-
-                <!-- 多答クイズ -->
-                <button class="type-select-card" data-type="multi_group" style="display:flex; align-items:center; justify-content:center; padding:20px 24px; background:linear-gradient(135deg, #1b1b20 0%, #0d0d10 100%); border:1px solid rgba(255,255,255,0.15); border-radius:14px; color:#fff; cursor:pointer; text-align:center; transition:all 0.2s;">
-                    <div style="font-size:1.25rem; font-weight:bold; color:#fff;">多答クイズ</div>
-                </button>
-
+            <div class="ts-grid ts-formats">
+                <button class="type-select-card ts-main" data-type="free" type="button"><svg class="ts-pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h11"/><path d="M4 17h6" class="ts-hl"/></svg><span class="ts-name">一問一答</span></button>
+                <button class="type-select-card" data-type="assoc_group" type="button"><svg class="ts-pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="7" width="5.5" height="10" rx="1"/><rect x="9.25" y="7" width="5.5" height="10" rx="1"/><rect x="16" y="7" width="5.5" height="10" rx="1" class="ts-fill"/></svg><span class="ts-name">連想クイズ</span></button>
+                <button class="type-select-card" data-type="choice" type="button"><svg class="ts-pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="8" height="7" rx="1.5"/><rect x="13" y="4" width="8" height="7" rx="1.5" class="ts-fill"/><rect x="3" y="13" width="8" height="7" rx="1.5"/><rect x="13" y="13" width="8" height="7" rx="1.5"/></svg><span class="ts-name">選択式</span></button>
+                <button class="type-select-card" data-type="sort" type="button"><svg class="ts-pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h7M4 12h12M4 18h9"/><path d="m18 4 2 2-2 2M20 6h-2" class="ts-hl"/></svg><span class="ts-name">並べ替え</span></button>
+                <button class="type-select-card" data-type="multi_group" type="button"><svg class="ts-pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="6" r="1.2" class="ts-fill"/><circle cx="5" cy="12" r="1.2" class="ts-fill"/><circle cx="5" cy="18" r="1.2"/><path d="M9 6h11M9 12h11M9 18h11"/></svg><span class="ts-name">多答クイズ</span></button>
             </div>
-            <div class="type-group-head">ゲーム<span>専用の進行があるゲーム</span></div>
-            <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:16px;">
-<!-- パネルクイズ（ジャンル×点数の盤面。中身は多答のパネル指名の仕組み — panel_board.js） -->
-                <button class="type-select-card" data-type="panel_quiz" style="display:flex; align-items:center; justify-content:center; padding:20px 24px; background:linear-gradient(135deg, #1b1b20 0%, #0d0d10 100%); border:1px solid rgba(255,255,255,0.15); border-radius:14px; color:#fff; cursor:pointer; text-align:center; transition:all 0.2s;">
-                    <div style="font-size:1.25rem; font-weight:bold; color:#fff;">パネルクイズ</div>
-                </button>
-
-                                <!-- ダウト（選択式から独立） -->
-                <button class="type-select-card" data-type="dobon" style="display:flex; align-items:center; justify-content:center; padding:20px 24px; background:linear-gradient(135deg, #1b1b20 0%, #0d0d10 100%); border:1px solid rgba(255,255,255,0.15); border-radius:14px; color:#fff; cursor:pointer; text-align:center; transition:all 0.2s;">
-                    <div style="font-size:1.25rem; font-weight:bold; color:#fff;">ダウト</div>
-                </button>
-
-                <!-- 陣取りパネル（オセロ風）— territory.js -->
-                <button class="type-select-card" data-type="territory" style="display:flex; align-items:center; justify-content:center; padding:20px 24px; background:linear-gradient(135deg, #1b1b20 0%, #0d0d10 100%); border:1px solid rgba(255,255,255,0.15); border-radius:14px; color:#fff; cursor:pointer; text-align:center; transition:all 0.2s;">
-                    <div style="font-size:1.25rem; font-weight:bold; color:#fff;">陣取りパネル</div>
-                </button>
-
-                <!-- 数字予想 -->
-                <button class="type-select-card" data-type="num_group" style="display:flex; align-items:center; justify-content:center; padding:20px 24px; background:linear-gradient(135deg, #1b1b20 0%, #0d0d10 100%); border:1px solid rgba(255,255,255,0.15); border-radius:14px; color:#fff; cursor:pointer; text-align:center; transition:all 0.2s;">
-                    <div style="font-size:1.25rem; font-weight:bold; color:#fff;">数字予想</div>
-                </button>
+            <div class="type-group-head">ゲーム</div>
+            <div class="ts-grid ts-games">
+                <button class="type-select-card" data-type="panel_quiz" type="button"><svg class="ts-pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="9.5" y="3" width="5" height="5" rx="1"/><rect x="16" y="3" width="5" height="5" rx="1" class="ts-fill"/><rect x="3" y="9.5" width="5" height="5" rx="1"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><rect x="16" y="9.5" width="5" height="5" rx="1"/><rect x="3" y="16" width="5" height="5" rx="1" class="ts-fill"/><rect x="9.5" y="16" width="5" height="5" rx="1"/><rect x="16" y="16" width="5" height="5" rx="1"/></svg><span class="ts-name">パネルクイズ</span></button>
+                <button class="type-select-card" data-type="dobon" type="button"><svg class="ts-pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="5.5" height="12" rx="1"/><rect x="9.25" y="6" width="5.5" height="12" rx="1"/><rect x="16" y="6" width="5.5" height="12" rx="1"/><path d="m10.8 10 2.4 4M13.2 10l-2.4 4" class="ts-hl"/></svg><span class="ts-name">ダウト</span></button>
+                <button class="type-select-card" data-type="territory" type="button"><svg class="ts-pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="1.5"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/><rect x="3" y="3" width="6" height="6" class="ts-fill"/><rect x="9" y="9" width="6" height="6" class="ts-fill"/><rect x="15" y="15" width="6" height="6" class="ts-fill"/></svg><span class="ts-name">陣取りパネル</span></button>
+                <button class="type-select-card" data-type="num_group" type="button"><svg class="ts-pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16h18M6 14v4M12 14v4M18 14v4"/><path d="m14 6 1.5 4 1.5-4Z" class="ts-fill"/></svg><span class="ts-name">数字予想</span></button>
             </div>
         </div>
     </div>
@@ -194,13 +158,13 @@
         <div class="view-header" style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #333; padding-bottom:12px; margin-bottom:16px;">
             <div style="min-width:0; flex:1; margin-right:12px;">
                 <!-- セット名（長い時は…で省略）— タップで名前を変更（App.Creator.editSetTitle） -->
-                <h2 id="creator-set-title" title="タップしてセット名を変更" style="margin:0; font-size:1.3rem; cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%;">問題作成</h2>
+                <h2 id="creator-set-title" title="タップしてセット名を変更" style="margin:0; font-size:var(--fs-lg); cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%;">問題作成</h2>
                 <!-- 番組IDの表示は不要（要素はスクリプトが値を入れるので残して非表示） -->
                 <div style="display:none;">ID: <span id="creator-show-id">---</span></div>
                 <!-- 今の遊び方（play_style.js）— 押すとルールを開く -->
                 <button type="button" id="creator-playstyle-chip" class="hidden"></button>
             </div>
-            <button id="creator-back-btn" class="header-back-btn back-to-select-type" style="background:rgba(255,255,255,0.1); border:1px solid #555; color:#fff; padding:8px 16px; border-radius:8px; cursor:pointer;">形式選択へ戻る</button>
+            <button id="creator-back-btn" class="header-back-btn back-to-select-type" style="background:rgba(255,255,255,0.1); border:1px solid #555; color:#fff; padding:8px 16px; border-radius:8px; cursor:pointer;">形式選択</button>
         </div>
 
         <!-- Hidden selectors (managed by JS, not visible to user) -->
@@ -230,11 +194,11 @@
                     <!-- プレビューに出す画面の切替（タイトル→ブリッジ→問題→正解→結果。最初は問題）—
                          App.Creator.setPreviewSlide() -->
                     <div id="creator-preview-slide-tabs" style="margin-left:auto; display:flex; gap:0; border:1px solid #333; border-radius:6px; overflow:hidden;">
-                        <button type="button" data-preview-slide="title" style="padding:3px 8px; font-size:0.66rem; font-weight:bold; border:none; cursor:pointer; color:#fff; background:#1b1b20;">タイトル</button>
-                        <button type="button" data-preview-slide="bridge" style="padding:3px 8px; font-size:0.66rem; font-weight:bold; border:none; cursor:pointer; color:#fff; background:#1b1b20;">第○問</button>
-                        <button type="button" data-preview-slide="question" style="padding:3px 8px; font-size:0.66rem; font-weight:bold; border:none; cursor:pointer; color:#fff; background:#1b1b20;">問題</button>
-                        <button type="button" data-preview-slide="answer" style="padding:3px 8px; font-size:0.66rem; font-weight:bold; border:none; cursor:pointer; color:#fff; background:#1b1b20;">正解</button>
-                        <button type="button" data-preview-slide="result" style="padding:3px 8px; font-size:0.66rem; font-weight:bold; border:none; cursor:pointer; color:#fff; background:#1b1b20;">結果</button>
+                        <button type="button" data-preview-slide="title" style="padding:3px 8px; font-size:var(--fs-sm); font-weight:400; border:none; cursor:pointer; color:#fff; background:#1b1b20;">タイトル</button>
+                        <button type="button" data-preview-slide="bridge" style="padding:3px 8px; font-size:var(--fs-sm); font-weight:400; border:none; cursor:pointer; color:#fff; background:#1b1b20;">第○問</button>
+                        <button type="button" data-preview-slide="question" style="padding:3px 8px; font-size:var(--fs-sm); font-weight:400; border:none; cursor:pointer; color:#fff; background:#1b1b20;">問題</button>
+                        <button type="button" data-preview-slide="answer" style="padding:3px 8px; font-size:var(--fs-sm); font-weight:400; border:none; cursor:pointer; color:#fff; background:#1b1b20;">正解</button>
+                        <button type="button" data-preview-slide="result" style="padding:3px 8px; font-size:var(--fs-sm); font-weight:400; border:none; cursor:pointer; color:#fff; background:#1b1b20;">結果</button>
                     </div>
                 </div>
 
@@ -256,16 +220,16 @@
                         <input type="text" id="question-title" class="hidden" placeholder="見出し（例: 日本史）" style="
                             width:100%; align-self:center; margin-bottom:0.8%;
                             background:rgba(0,0,0,0.45); border:1px dashed rgba(255,215,0,0.6); border-radius:6px;
-                            color:#ffd700; font-size:clamp(0.65rem,1.3vw,0.95rem); font-weight:900;
+                            color:#dcc078; font-size:clamp(0.65rem,1.3vw,0.95rem); font-weight:900;
                             text-align:center; padding:0.4% 2%; outline:none; box-sizing:border-box; font-family:inherit;
                         ">
                         <!-- Question Area (compact, shrinks to fit its text) -->
                         <div id="creator-monitor-q-area" style="
                             width:100%; align-self:center;
-                            border:3px solid #f59e0b;
+                            border:3px solid #c9a24a;
                             background:rgba(0,0,0,0.5); border-radius:10px;
                             padding:1.2% 4%;
-                            box-shadow:0 0 20px rgba(245, 158, 11,0.2);
+                            box-shadow:0 0 20px rgba(201, 162, 74,0.2);
                             flex-shrink:0; margin-bottom:1.2%;
                         ">
                             <textarea id="question-text" placeholder="ここに問題文を入力" style="
@@ -309,11 +273,11 @@
                          with #creator-options-extra by toggleInlinePanel). -->
                     <div id="creator-edit-subtabs" class="hidden" style="display:flex; gap:0; margin:-4px -4px 10px; border-radius:8px; overflow:hidden; border:1px solid #333;">
                         <button type="button" id="creator-edit-subtab-home-btn" class="creator-edit-subtab-btn" style="
-                            flex:1; padding:8px 2px; font-size:0.8rem; font-weight:bold; border:none; cursor:pointer; color:#fff;
+                            flex:1; padding:8px 2px; font-size:var(--fs-sm); font-weight:400; border:none; cursor:pointer; color:#fff;
                         ">この問題の設定</button>
                         <button type="button" id="creator-edit-subtab-bulk-btn" class="creator-edit-subtab-btn" style="
-                            flex:1; padding:8px 2px; font-size:0.8rem; font-weight:bold; border:none; cursor:pointer; color:#fff;
-                        ">まとめて入力</button>
+                            flex:1; padding:8px 2px; font-size:var(--fs-sm); font-weight:400; border:none; cursor:pointer; color:#fff;
+                        ">まとめて貼り付け</button>
                     </div>
 
                     <div id="creator-edit-home-panel">
@@ -335,11 +299,11 @@
                     <div id="creator-inline-rules" class="hidden">
                         <div id="creator-rules-summary"></div>
                         <div id="creator-rules-subtabs" style="display:flex; gap:0; margin:0 -4px 10px; border-radius:8px; overflow:hidden; border:1px solid #333;">
-                            <button type="button" data-rules-subtab="format" class="creator-rules-subtab-btn" style="flex:1; padding:8px 2px; font-size:0.8rem; font-weight:bold; border:none; cursor:pointer; color:#fff;">解答</button>
-                            <button type="button" data-rules-subtab="correct" class="creator-rules-subtab-btn" style="flex:1; padding:8px 2px; font-size:0.8rem; font-weight:bold; border:none; cursor:pointer; color:#fff;">配点</button>
-                            <button type="button" data-rules-subtab="wrong" class="creator-rules-subtab-btn" style="flex:1; padding:8px 2px; font-size:0.8rem; font-weight:bold; border:none; cursor:pointer; color:#fff;">誤答</button>
-                            <button type="button" data-rules-subtab="win" class="creator-rules-subtab-btn" style="flex:1; padding:8px 2px; font-size:0.8rem; font-weight:bold; border:none; cursor:pointer; color:#fff;">勝敗</button>
-                            <button type="button" data-rules-subtab="time" class="creator-rules-subtab-btn" style="flex:1; padding:8px 2px; font-size:0.8rem; font-weight:bold; border:none; cursor:pointer; color:#fff;">時間</button>
+                            <button type="button" data-rules-subtab="format" class="creator-rules-subtab-btn" style="flex:1; padding:8px 2px; font-size:var(--fs-sm); font-weight:400; border:none; cursor:pointer; color:#fff;">解答</button>
+                            <button type="button" data-rules-subtab="correct" class="creator-rules-subtab-btn" style="flex:1; padding:8px 2px; font-size:var(--fs-sm); font-weight:400; border:none; cursor:pointer; color:#fff;">配点</button>
+                            <button type="button" data-rules-subtab="wrong" class="creator-rules-subtab-btn" style="flex:1; padding:8px 2px; font-size:var(--fs-sm); font-weight:400; border:none; cursor:pointer; color:#fff;">誤答</button>
+                            <button type="button" data-rules-subtab="win" class="creator-rules-subtab-btn" style="flex:1; padding:8px 2px; font-size:var(--fs-sm); font-weight:400; border:none; cursor:pointer; color:#fff;">勝敗</button>
+                            <button type="button" data-rules-subtab="time" class="creator-rules-subtab-btn" style="flex:1; padding:8px 2px; font-size:var(--fs-sm); font-weight:400; border:none; cursor:pointer; color:#fff;">時間</button>
                         </div>
                         <div id="creator-rules-sub-format">
                             <!-- 解答形式 (subtype, e.g. 口頭/手書き) and 解答権
@@ -350,16 +314,16 @@
                                 <div id="creator-opt-subtype-area" class="hidden" style="flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; gap:3px;">
                                     <select id="creator-opt-subtype" style="
                                         width:100%; margin:0; padding:6px 8px; background:#1b1b20; border:1px solid #3a3a42;
-                                        border-radius:8px; color:#fff; font-size:0.85rem;
+                                        border-radius:8px; color:#fff; font-size:var(--fs-sm);
                                     "></select>
-                                    <span style="font-size:0.58rem; color:#8b8b95; white-space:nowrap;">解答形式</span>
+                                    <span style="font-size:var(--fs-sm); color:#8b8b95; white-space:nowrap;">解答形式</span>
                                 </div>
                                 <div style="flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; gap:3px;">
                                     <select id="creator-mode-select" style="
                                         width:100%; margin:0; padding:6px 8px; background:#1b1b20; border:1px solid #3a3a42;
-                                        border-radius:8px; color:#fff; font-size:0.85rem;
+                                        border-radius:8px; color:#fff; font-size:var(--fs-sm);
                                     "></select>
-                                    <span style="font-size:0.58rem; color:#8b8b95; white-space:nowrap;">解答権</span>
+                                    <span style="font-size:var(--fs-sm); color:#8b8b95; white-space:nowrap;">解答権</span>
                                 </div>
                             </div>
                             <div id="creator-inline-mode-body"></div>
@@ -386,25 +350,25 @@
                      it's the same width and visually attached, no gap. ===== -->
                 <div id="creator-action-bar" style="display:flex; border-top:1px solid #2a2a2a;">
                     <button id="creator-rule-list-btn" class="creator-rule-btn" style="
-                        flex:1; height:32px; box-sizing:border-box; padding:0 4px; font-size:0.8rem; font-weight:bold;
+                        flex:1; height:32px; box-sizing:border-box; padding:0 4px; font-size:var(--fs-sm); font-weight:400;
                         display:flex; align-items:center; justify-content:center;
                         background:#1f1f24; border:none;
                         color:#fff; cursor:pointer;
                     ">問題リスト</button>
                     <button id="creator-rule-design-btn" class="creator-rule-btn" style="
-                        flex:1; height:32px; box-sizing:border-box; padding:0 4px; font-size:0.8rem; font-weight:bold;
+                        flex:1; height:32px; box-sizing:border-box; padding:0 4px; font-size:var(--fs-sm); font-weight:400;
                         display:flex; align-items:center; justify-content:center;
                         background:#1f1f24; border:none; border-left:1px solid rgba(255,255,255,0.15);
                         color:#fff; cursor:pointer;
                     ">デザイン</button>
             <button id="creator-rule-settings-btn" class="creator-rule-btn" style="
-                flex:1; height:32px; box-sizing:border-box; padding:0 4px; font-size:0.8rem; font-weight:bold;
+                flex:1; height:32px; box-sizing:border-box; padding:0 4px; font-size:var(--fs-sm); font-weight:400;
                 display:flex; align-items:center; justify-content:center;
                 background:#1f1f24; border:none; border-left:1px solid rgba(255,255,255,0.15);
                 color:#fff; cursor:pointer;
             ">ルール設定</button>
             <button id="creator-inline-edit-toggle" class="creator-rule-btn" style="
-                flex:1; height:32px; box-sizing:border-box; padding:0 4px; font-size:0.8rem; font-weight:bold;
+                flex:1; height:32px; box-sizing:border-box; padding:0 4px; font-size:var(--fs-sm); font-weight:400;
                 display:flex; align-items:center; justify-content:center;
                 background:#1f1f24; border:none; border-left:1px solid rgba(255,255,255,0.15);
                 color:#fff; cursor:pointer;
@@ -421,13 +385,13 @@
                  an intentional gap, not just leftover slack. -->
             <div id="creator-inline-listactions" class="hidden" style="display:flex; gap:8px; margin-top:3px;">
                 <button id="creator-inline-add-btn" style="
-                    flex:1; height:32px; box-sizing:border-box; padding:0 4px; font-size:0.85rem; font-weight:bold;
+                    flex:1; height:32px; box-sizing:border-box; padding:0 4px; font-size:var(--fs-sm); font-weight:400;
                     display:flex; align-items:center; justify-content:center;
-                    background:linear-gradient(135deg, #f59e0b 0%, #b45309 100%);
+                    background:linear-gradient(135deg, #c9a24a 0%, #a8863a 100%);
                     border:none; border-radius:10px; color:#fff; cursor:pointer;
                 ">追加して次へ</button>
                 <button id="creator-inline-save-btn" style="
-                    flex:1; height:32px; box-sizing:border-box; padding:0 4px; font-size:0.85rem; font-weight:bold;
+                    flex:1; height:32px; box-sizing:border-box; padding:0 4px; font-size:var(--fs-sm); font-weight:400;
                     display:flex; align-items:center; justify-content:center;
                     background:#1b1b20; border:1px solid #3a3a42;
                     border-radius:10px; color:#fff; cursor:pointer;
@@ -444,7 +408,7 @@
         </div>
 
         <div class="config-playlist-area" style="flex:1; overflow-y:auto; padding-bottom:120px;">
-            <h4 class="section-title" style="color:#f59e0b;">番組セットリスト</h4>
+            <h4 class="section-title" style="color:#c9a24a;">番組セットリスト</h4>
             <div id="prog-playlist-preview" class="scroll-list-dark" style="min-height:200px;">
                 <p class="empty-msg">まだ追加されていません</p>
             </div>
@@ -452,7 +416,7 @@
 
         <div class="fixed-bottom-action-area" style="padding:20px; background:#111; border-top:1px solid #333;">
             <button id="prog-add-set-btn" class="btn-primary btn-block mb-10"
-                style="padding:15px; font-size:1.1em; font-weight:bold;">+ 追加</button>
+                style="padding:15px; font-size:1.1em; font-weight:400;">+ 追加</button>
             <select id="prog-set-select" class="btn-block config-select mb-20"></select>
 
             <button id="prog-open-load-modal-btn" class="btn-dark btn-block" style="opacity:0.7;">
@@ -483,17 +447,17 @@
                 style="display:flex; justify-content:space-between; align-items:center; padding:8px 20px; background:#111; border-bottom:1px solid #333; flex-shrink:0;">
                 <div style="display:flex; gap:20px; align-items:center;">
                     <div class="room-info">
-                        <span style="color:#888; font-size:12px; display:block;">部屋コード</span>
+                        <span style="color:#888; font-size:var(--fs-sm); display:block;">部屋コード</span>
                         <span id="studio-header-room-id"
-                            style="color:#ffd700; font-size:24px; font-family:monospace; font-weight:bold; white-space:nowrap;">---</span>
+                            style="color:#dcc078; font-size:24px; font-family:monospace; font-weight:400; white-space:nowrap;">---</span>
                     </div>
                     <div class="room-info">
-                        <span style="color:#888; font-size:12px; display:block;">参加者</span>
+                        <span style="color:#888; font-size:var(--fs-sm); display:block;">参加者</span>
                         <span id="studio-player-count-display"
-                            style="color:#fff; font-size:24px; font-weight:bold;">0</span>
+                            style="color:#fff; font-size:24px; font-weight:400;">0</span>
                     </div>
                 </div>
-                <button id="host-close-studio-btn-simple" class="header-back-btn back-to-menu">メニューに戻る</button>
+                <button id="host-close-studio-btn-simple" class="header-back-btn back-to-menu">メニュー</button>
             </div>
 
             <!-- Fixed Top Controls Area -->
@@ -504,7 +468,7 @@
                 <div style="display:flex; gap:12px; align-items:stretch; width:100%; max-width:600px; margin-bottom:10px;">
                 <div id="studio-status-wrapper" style="flex:1; min-width:0;">
                     <div id="studio-q-number-large"
-                        style="background:#e0e0e0; color:#111; font-size:14px; font-weight:800; display:flex; align-items:center; justify-content:center; margin-bottom:8px; border-radius:8px; box-shadow:0 4px 10px rgba(0,0,0,0.3); border-bottom:2px solid #bbb; text-align:center;">
+                        style="background:#e0e0e0; color:#111; font-size:var(--fs-sm); font-weight:400; display:flex; align-items:center; justify-content:center; margin-bottom:8px; border-radius:8px; box-shadow:0 4px 10px rgba(0,0,0,0.3); border-bottom:2px solid #bbb; text-align:center;">
                         ---</div>
                     <div id="studio-monitor-status-row" style="display:flex; justify-content:space-between; gap:8px;">
                         <div class="studio-status-indicator" id="status-ind-qnum">番号表示</div>
@@ -515,12 +479,12 @@
                 </div>
                 <button type="button" id="console-participants-toggle" style="
                     flex:0 0 auto; min-width:130px; padding:0 14px; border-radius:12px; cursor:pointer;
-                    background:#26262d; color:#e5e5e8; border:1px solid #3a3a42; font-size:15px; font-weight:bold;
+                    background:#26262d; color:#e5e5e8; border:1px solid #3a3a42; font-size:var(--fs-sm); font-weight:400;
                 ">参加者リスト</button>
                 </div>
 
                 <div id="studio-step-display"
-                    style="display:none; color:#888; margin-bottom:10px; font-size:14px; letter-spacing:1px;">
+                    style="display:none; color:#888; margin-bottom:10px; font-size:var(--fs-sm); letter-spacing:1px;">
                     WAITING</div>
 
 
@@ -536,35 +500,36 @@
 
             <div id="studio-loader-ui" class="hidden"
                 style="width:100%; max-width:500px; margin-bottom:20px; background:#222; border:1px solid #444; border-radius:12px; padding:20px; box-shadow:0 10px 30px rgba(0,0,0,0.5);">
-                <div style="color:#ffd700; font-size:1.2em; font-weight:bold; margin-bottom:15px; text-align:center;">
+                <div style="color:#dcc078; font-size:1.2em; font-weight:400; margin-bottom:15px; text-align:center;">
                     出題するセット</div>
                 <select id="studio-program-select" class="btn-block config-select mb-15" style="padding:10px;"></select>
 
                 <div style="display:flex; gap:8px; margin-bottom:15px;">
                     <button type="button" id="studio-mode-normal-btn" style="
-                        flex:1; padding:10px 4px; border-radius:10px; font-weight:bold; cursor:pointer;
-                        border:2px solid #f59e0b; background:rgba(245, 158, 11,0.1); color:#f59e0b;
+                        flex:1; padding:10px 4px; border-radius:10px; font-weight:400; cursor:pointer;
+                        border:2px solid #c9a24a; background:rgba(201, 162, 74,0.1); color:#c9a24a;
                     ">通常</button>
                     <button type="button" id="studio-mode-solo-btn" style="
-                        flex:1; padding:10px 4px; border-radius:10px; font-weight:bold; cursor:pointer;
+                        flex:1; padding:10px 4px; border-radius:10px; font-weight:400; cursor:pointer;
                         border:2px solid #333; background:#1a1a1a; color:#ccc;
                     ">ソロ挑戦</button>
                 </div>
+                <p id="studio-mode-note" class="studio-mode-note"></p>
 
                 <!-- 出題の進め方（このセッションだけの設定） -->
                 <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:15px; padding:10px 12px; background:#1a1a1a; border:1px solid #333; border-radius:10px;">
                     <label style="display:flex; align-items:center; gap:8px; color:#ddd; font-size:0.9em; cursor:pointer;">
-                        <input type="checkbox" id="studio-opt-show-bridge" checked style="transform:scale(1.2); accent-color:#f59e0b;">
-                        問題の前の「第○問」の画面
+                        <input type="checkbox" id="studio-opt-show-bridge" checked style="transform:scale(1.2); accent-color:#c9a24a;">
+                        第○問のタイトルを出す
                     </label>
                     <label style="display:flex; align-items:center; gap:8px; color:#ddd; font-size:0.9em; cursor:pointer;">
-                        <input type="checkbox" id="studio-opt-shuffle" style="transform:scale(1.2); accent-color:#f59e0b;">
-                        出題順のシャッフル
+                        <input type="checkbox" id="studio-opt-shuffle" style="transform:scale(1.2); accent-color:#c9a24a;">
+                        出題順をシャッフル
                     </label>
                 </div>
 
                 <button id="studio-load-program-btn" class="btn-primary btn-block"
-                    style="padding:12px; font-weight:bold; font-size:1.1em;">読み込む</button>
+                    style="padding:12px; font-weight:400; font-size:1.1em;">この内容で始める</button>
             </div>
 
             <!-- 参加者と解答ボード: 左に参加者（解答を送った人は赤く光る）、名前を
@@ -572,7 +537,7 @@
                  （App.Studio.renderAnswerDesk） -->
             <div class="simple-player-section" style="width:100%; max-width:600px; margin:0 0 12px;">
                 <div
-                    style="color:#666; font-size:12px; margin-bottom:10px; border-bottom:1px solid #333; padding-bottom:5px;">
+                    style="color:#666; font-size:var(--fs-sm); margin-bottom:10px; border-bottom:1px solid #333; padding-bottom:5px;">
                     解答済み</div>
                 <div id="console-answer-desk" style="display:flex; gap:10px; align-items:stretch;">
                     <div id="console-player-horizontal-list"
@@ -586,7 +551,7 @@
 
             <!-- 参加者のページ（「参加者を見る」で解答ボードと切り替え）— 全員の名前と得点 -->
             <div id="console-participants-page" class="hidden" style="width:100%; max-width:600px; margin:0 0 12px;">
-                <div id="console-participants-title" style="color:#666; font-size:12px; margin-bottom:10px; border-bottom:1px solid #333; padding-bottom:5px;">参加者</div>
+                <div id="console-participants-title" style="color:#666; font-size:var(--fs-sm); margin-bottom:10px; border-bottom:1px solid #333; padding-bottom:5px;">参加者</div>
                 <div id="console-participants-grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(130px, 1fr)); gap:8px;"></div>
             </div>
 
@@ -596,15 +561,15 @@
 
                 <!-- 1. Question Text -->
                 <div style="background:#333; padding:10px 15px; border-bottom:1px solid #444;">
-                    <div style="font-size:10px; color:#888; margin-bottom:4px;">問題</div>
-                    <div id="console-card-question" style="color:#fff; font-size:14px; line-height:1.4;">---</div>
+                    <div style="font-size:var(--fs-sm); color:#888; margin-bottom:4px;">問題</div>
+                    <div id="console-card-question" style="color:#fff; font-size:var(--fs-sm); line-height:1.4;">---</div>
                 </div>
 
                 <!-- 2. Correct Answer -->
                 <div
                     style="background:#2a2a2a; padding:8px 15px; border-bottom:1px solid #444; display:flex; justify-content:space-between; align-items:center;">
-                    <div style="font-size:10px; color:#888;">正解</div>
-                    <div id="console-card-correct" style="color:#2ecc71; font-weight:bold; font-size:14px;">---</div>
+                    <div style="font-size:var(--fs-sm); color:#888;">正解</div>
+                    <div id="console-card-correct" style="color:#2ecc71; font-weight:400; font-size:var(--fs-sm);">---</div>
                 </div>
 
             </div>
@@ -617,13 +582,13 @@
                     width: 100%;
                     max-width: 400px;
                     height: 45px;
-                    font-size: 20px;
-                    font-weight: bold;
+                    font-size: var(--fs-lg);
+                    font-weight: 400;
                     border-radius: 12px;
-                    background: linear-gradient(135deg, #f59e0b 0%, #b45309 100%);
+                    background: linear-gradient(135deg, #c9a24a 0%, #a8863a 100%);
                     border: none;
                     color: white;
-                    box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+                    box-shadow: 0 4px 15px rgba(201, 162, 74, 0.3);
                     transition: transform 0.1s;
                     position: relative;
                     overflow: hidden;
@@ -634,12 +599,12 @@
                          後でも、出題者が押す順番を選べる）— host_studio.js が表示を制御 -->
                     <button id="console-btn-open-answers" class="hidden" style="
                         width:100%; max-width:400px; height:40px; margin-top:8px;
-                        font-size:17px; font-weight:bold; border-radius:12px;
+                        font-size:var(--fs-md); font-weight:400; border-radius:12px;
                         background:linear-gradient(135deg, #9b59b6 0%, #6c3483 100%);
                         border:none; color:#fff; cursor:pointer;
                         box-shadow:0 4px 15px rgba(155, 89, 182, 0.35);
                     ">先に解答を表示</button>
-                    <div id="studio-mode-display" style="display:none; margin-top:2px; color:#555; font-size:12px;"></div>
+                    <div id="studio-mode-display" style="display:none; margin-top:2px; color:#555; font-size:var(--fs-sm);"></div>
         </div>
     </div>
 
@@ -811,38 +776,43 @@
     <script src="local_db.js?v=2"></script>
     <script src="firebase.js?v=7"></script>
     <script src="auth.js?v=6"></script>
-    <script src="text_config.js?v=239"></script>
-    <script src="icons.js?v=2"></script>
+    <script src="text_config.js?v=241"></script>
+    <script src="device.js?v=1"></script>
+    <script src="icons.js?v=4"></script>
     <script src="qc_sfx.js?v=1"></script>
     <script src="dialog.js?v=3"></script>
-    <script src="host_core.js?v=282"></script>
-    <script src="rule_engine.js?v=28"></script>
-    <script src="host_sound_library.js?v=12"></script>
+    <script src="host_core.js?v=289"></script>
+    <script src="qc_shell.js?v=1"></script>
+    <script src="rule_engine.js?v=29"></script>
+    <script src="host_sound_library.js?v=13"></script>
     <script src="theme_presets.js?v=16"></script>
     <script src="timer_view.js?v=4"></script>
     <script src="bridge_view.js?v=1"></script>
-    <script src="host_design.js?v=307"></script>
-    <script src="host_creator.js?v=338"></script>
-    <script src="host_config.js?v=272"></script>
-    <script src="host_prog_config.js?v=239"></script>
-    <script src="host_studio.js?v=297"></script>
+    <script src="host_design.js?v=310"></script>
+    <script src="host_creator.js?v=344"></script>
+    <script src="host_config.js?v=275"></script>
+    <script src="host_prog_config.js?v=241"></script>
+    <script src="host_studio.js?v=301"></script>
     <script src="player.js?v=281"></script>
-    <script src="viewer.js?v=303"></script>
-    <script src="creator_mobile.js?v=63"></script>
+    <script src="viewer.js?v=304"></script>
+    <script src="creator_mobile.js?v=67"></script>
     <script src="variety_frame.js?v=7"></script>
     <script src="layout_editor.js?v=4"></script>
     <script src="choice_skin.js?v=6"></script>
-    <script src="rule_panel.js?v=32"></script>
-    <script src="play_style.js?v=22"></script>
-    <script src="set_merge.js?v=6"></script>
-    <script src="host_console.js?v=12"></script>
+    <script src="rule_panel.js?v=35"></script>
+    <script src="play_style.js?v=24"></script>
+    <script src="creator_script.js?v=5"></script>
+    <script src="set_merge.js?v=7"></script>
+    <script src="host_console.js?v=14"></script>
     <script src="host_lobby.js?v=6"></script>
-    <script src="trial.js?v=6"></script>
-    <script src="reveal.js?v=13"></script>
-    <script src="territory.js?v=9"></script>
+    <script src="trial.js?v=7"></script>
+    <script src="reveal.js?v=15"></script>
+    <script src="territory.js?v=10"></script>
     <script src="item_image.js?v=2"></script>
-    <script src="panel_board.js?v=25"></script>
-    <script src="creator_desktop.js?v=11"></script>
+    <script src="panel_board.js?v=29"></script>
+    <script src="public_sets.js?v=4"></script>
+    <script src="auto_host.js?v=3"></script>
+    <script src="creator_desktop.js?v=14"></script>
 
 
     <!-- Edit Menu Modal -->

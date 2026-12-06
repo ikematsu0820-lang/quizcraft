@@ -19,12 +19,16 @@ run() { # 試験の名前 [出てほしい文字]
   if [ -n "$want" ] && ! echo "$out" | grep -q "$want"; then echo "NG  $t（「$want」が出ない）"; echo "$out" | tail -5; fail=1; return; fi
   echo "OK  $t"
 }
+run style_guard
 run buzz_pass "after wrong: はなこ"
 run buzz_late "after wrong: はなこ"
 run auto_close "+3.8s -> closed"
 run final_reveal "3 1 はなこ 8点"
 run switch_set "same room: true"
 run ranked_written "scores: A=5 B=10"
+run public_sets "plays after republish: 3"
+run creator_script "saved: 日本一クイズ:4"
+run auto_host "たろう=1"
 run player_buzz_states "2番目に押しました"
 run player_correct
 run player_timer

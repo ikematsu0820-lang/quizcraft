@@ -186,6 +186,7 @@ window.App.Ui = {
             viewerLogin: document.getElementById('viewer-login-view'),
             viewerMain: document.getElementById('viewer-main-view'),
             savedItems: document.getElementById('saved-items-view'),
+            publicSets: document.getElementById('public-sets-view'), // 前は入っておらず、一度開くとほかの画面の上に残っていた
             soundLibrary: document.getElementById('sound-library-view')
         };
     },
@@ -327,7 +328,12 @@ window.App.init = function () {
     const A = window.App.Auth;
     if (A && A.available()) {
         this.Ui.showView(this.Ui.views.hostLogin);
+        // ログイン済みかが分かるまで（ふつう1秒以内）ログイン画面を見せない — 読み込み直すたびに一瞬出ていた
+        document.body.classList.add('qc-auth-wait');
+        const unwait = () => document.body.classList.remove('qc-auth-wait');
+        setTimeout(unwait, 2500);
         A.ready().then(u => {
+            unwait();
             if (A.isHostUser(u)) window.App.enterAsUser(u);
             else { sessionStorage.removeItem('qs_show_id'); window.App.State.currentShowId = null; }
         });
@@ -407,7 +413,7 @@ window.App.bindEvents = function () {
         const roomIdInput = document.getElementById('room-id-input');
         const code = roomIdInput ? roomIdInput.value.trim().toUpperCase() : '';
         if (!code) {
-            if (typeof playerNotice === "function") playerNotice("部屋コードを入力してください", "error"); else window.App.Dialog.alert("部屋コードを入力してください");
+            if (typeof playerNotice === "function") playerNotice("部屋コード", "error"); else window.App.Dialog.alert("部屋コード");
             return;
         }
 
@@ -475,7 +481,22 @@ window.App.bindEvents = function () {
         });
     });
 
-    document.getElementById('menu-btn-host')?.addEventListener('click', () => {
+    document.getElementById('menu-btn-host')?.addEventListener('click', (ev) => {
+        // 部屋を作るまで1〜2秒かかる — 押したことがすぐ分かるよう、ボタンを「用意しています」にする
+        const btn = ev.currentTarget, label = btn.querySelector('span:last-child');
+        if (btn.classList.contains('is-busy')) return;
+        const was = label ? label.textContent : '';
+        btn.classList.add('is-busy'); btn.setAttribute('aria-busy', 'true');
+        if (label) label.textContent = '部屋を用意しています';
+        const started = Date.now();
+        const tick = setInterval(() => {
+            const hv = document.getElementById('host-control-view');
+            if ((hv && !hv.classList.contains('hidden')) || Date.now() - started > 15000) {
+                clearInterval(tick);
+                btn.classList.remove('is-busy'); btn.removeAttribute('aria-busy');
+                if (label) label.textContent = was;
+            }
+        }, 150);
         if (window.App.Studio && window.App.Studio.open) {
             window.App.Studio.open();
         } else {
@@ -589,7 +610,7 @@ window.App._showTestNavBar = function (testId, playerCount) {
         <option value="viewer">モニター</option>
         ${Array.from({ length: playerCount }, (_, i) => `<option value="player-${i + 1}">解答者：テスト${i + 1}</option>`).join('')}
         <option value="dashboard">テストを終える</option>`;
-    select.style.cssText = 'flex:0 0 150px; width:150px !important; max-width:150px; height:auto; min-height:36px; padding:0 10px; border-radius:12px; font-size:14px; font-weight:bold; cursor:pointer; background:#1a0800 !important; color:#ffb27a !important; border:2px solid #ff6600 !important; margin:0;';
+    select.style.cssText = 'flex:0 0 150px; width:150px !important; max-width:150px; height:auto; min-height:36px; padding:0 10px; border-radius:12px; font-size:var(--fs-sm); font-weight:400; cursor:pointer; background:#1a0800 !important; color:#ffb27a !important; border:2px solid #ff6600 !important; margin:0;';
 
     // 出題者画面では進行ボタンの右横、それ以外は右下に浮かせる
     const dock = document.createElement('div');
@@ -681,6 +702,14 @@ window.App.Dashboard = {
             }
         }
         this.updateFlowProgress();
+        // 保存したセットの数をメニューに
+        const sid2 = window.App.State.currentShowId;
+        if (sid2 && window.db) {
+            window.db.ref(`saved_sets_meta/${sid2}`).once('value').then(s => {
+                const c = document.querySelector('#menu-btn-saved .qc-count');
+                if (c) { const n = s.exists() ? Object.keys(s.val() || {}).length : 0; c.textContent = n ? String(n) : ''; }
+            }).catch(() => {});
+        }
     },
 
     openSavedItems: function () {
@@ -905,7 +934,7 @@ window.App.Dashboard = {
             div.innerHTML = `
                 <div class="item-main">
                     <div class="item-title">${this.esc(d.title || '名前なし')}</div>
-                    <div class="item-meta"><span class="item-kind">セット</span><span>${d.countLabel || `${qCount}問`}</span>${sizeStr}${dateStr ? `<span>${dateStr}</span>` : ''}</div>
+                    <div class="item-meta"><span class="item-kind">セット</span><span>${d.countLabel || `${qCount}問`}</span>${d.isPublic ? '<span class="pub-mine">公開中</span>' : ''}${sizeStr}${dateStr ? `<span>${dateStr}</span>` : ''}</div>
                 </div>
                 <span class="item-chev">${window.App.Icons.svg('chevron', 18)}</span>`;
             listEl.appendChild(div);
@@ -967,7 +996,7 @@ window.App.Dashboard = {
         const originalOnclick = el.onclick;
         el.onclick = null; // Disable click while editing to prevent re-triggering
 
-        el.innerHTML = `<input type="text" id="inline-title-input" value="${oldTitle}" style="width:100%; box-sizing:border-box; padding:6px; border-radius:4px; border:1px solid #f59e0b; background:#222; color:#fff; font-size:1em; outline:none;">`;
+        el.innerHTML = `<input type="text" id="inline-title-input" value="${oldTitle}" style="width:100%; box-sizing:border-box; padding:6px; border-radius:4px; border:1px solid #c9a24a; background:#222; color:#fff; font-size:1em; outline:none;">`;
         const input = document.getElementById('inline-title-input');
 
         // Prevent click bubble bubbling up to overlay close
@@ -1073,6 +1102,11 @@ window.App.Dashboard = {
                         <button type="button" class="im-row" onclick="${editAction}; ${close}">${I('pencil')}<span>編集する</span></button>
                         <button type="button" class="im-row" onclick="${copyAction}; ${close}">${I('copy')}<span>複製する</span></button>
                         <button type="button" class="im-row" onclick="window.App.Dashboard.renameItem('${key}', '${type}')">${I('type')}<span>名前を変える</span></button>
+                        ${isSet && window.App.PublicSets && !window.__isTrial ? (data.isPublic
+                            ? `<button type="button" class="im-row" onclick="window.App.PublicSets.unpublish('${key}').then(() => window.App.Dashboard.loadItems()); ${close}">${I('globe')}<span>公開をやめる</span><small class="im-note">今「みんなのセット」に出ています</small></button>`
+                            : (['choice', 'sort'].includes(data.typeCat || (((data.questions || [])[0] || {}).type) || '')
+                                ? `<button type="button" class="im-row" onclick="${close}; window.App.PublicSets.publish('${key}').then(ok => ok && window.App.Dashboard.loadItems())">${I('globe')}<span>公開する</span><small class="im-note">ほかの人が「みんなのセット」から遊べます</small></button>`
+                                : `<p class="im-kind" style="margin:8px 4px 2px;">「みんなのセット」に公開できるのは、選択式・並べ替えのセットです</p>`)) : ''}
                         <button type="button" class="im-row im-danger" onclick="${delAction}; ${close}">${I('trash')}<span>削除する</span></button>
                     </div>`}
                 </div>
@@ -1090,7 +1124,7 @@ window.App.Dashboard = {
             const data = snap.val();
             if (!data) { window.App.Ui.showToast('エラー: セットデータが見つかりません'); return; }
             if (!window.App.Studio || !window.App.Studio.quickStart) { window.App.Ui.showToast('エラー: Studio未初期化'); return; }
-            if (!(data.questions || []).length) { window.App.Dialog.alert('このセットにはまだ問題がありません。「編集する」から問題を追加してください。'); return; }
+            if (!(data.questions || []).length) { window.App.Dialog.alert('問題が0問のセット'); return; }
             window.App.Studio.quickStart(data);
         }).catch(err => {
             window.App.Ui.showToast('Firebase読み込みエラー: ' + (err.message || err.code));
@@ -1165,7 +1199,7 @@ window.App.Dashboard = {
     testItem: async function (key, type) {
         const data = this.itemCache && this.itemCache[key];
         if (!data) return;
-        if (type === 'set' && !(data.questions || []).length) { window.App.Dialog.alert('このセットにはまだ問題がありません。「編集する」から問題を追加してください。'); return; }
+        if (type === 'set' && !(data.questions || []).length) { window.App.Dialog.alert('問題が0問のセット'); return; }
         // 未完成の問題があるセットはテストプレイもできない
         if (type === 'set' && data.questions && window.App.QuizCheck) {
             const bad = window.App.QuizCheck.incompleteIn(data.questions);
@@ -1198,6 +1232,8 @@ window.App.Dashboard = {
             // Keep saved_sets_meta from accumulating orphaned entries for
             // sets that no longer exist.
             if (path === 'saved_sets') window.db.ref(`saved_sets_meta/${showId}/${key}`).remove();
+            // 公開中だったら「みんなのセット」からも消す
+            if (path === 'saved_sets' && window.App.PublicSets) window.App.PublicSets.unpublish(key, { silent: true });
             window.App.Ui.showToast("削除しました");
             this.loadItems();
         });
@@ -1225,7 +1261,7 @@ window.App.Dashboard = {
 
         // Update Title with Back Button
         titleEl.innerHTML = `
-            <button onclick="window.App.Dashboard.openItemMenu('${key}', 'set')" style="background:none; border:none; color:#f59e0b; font-size:0.8em; cursor:pointer; padding:0 10px 0 0; display:flex; align-items:center; opacity:0.8; transition:0.2s; flex-shrink:0;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.8'">戻る</button>
+            <button onclick="window.App.Dashboard.openItemMenu('${key}', 'set')" style="background:none; border:none; color:#c9a24a; font-size:0.8em; cursor:pointer; padding:0 10px 0 0; display:flex; align-items:center; opacity:0.8; transition:0.2s; flex-shrink:0;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.8'">戻る</button>
             <span>編集メニュー</span>
         `;
         titleEl.onclick = null;

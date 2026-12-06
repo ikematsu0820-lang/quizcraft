@@ -211,21 +211,21 @@ App.PanelBoard = {
 
         const outside = document.getElementById('creator-outside-opts');
         const mk = (html) => { const d = document.createElement('span'); d.innerHTML = html; return d.firstElementChild; };
-        const wrongSel = mk(`<label class="pb-wrong-wrap" style="display:flex; align-items:center; gap:4px; color:#fff; font-size:0.8rem; white-space:nowrap;">誤答したパネル
+        const wrongSel = mk(`<label class="pb-wrong-wrap" style="display:flex; align-items:center; gap:4px; color:#fff; font-size:var(--fs-sm); white-space:nowrap;">誤答したパネル
             <select id="pb-wrong" style="height:26px; min-height:0; margin:0; padding:0 6px; width:auto;">
                 <option value="keep">そのまま残す（他の人が答えられる）</option>
                 <option value="close">閉じて答えを見せる</option>
             </select></label>`);
         wrongSel.querySelector('select').value = (data && data.panelWrong === 'close') ? 'close' : 'keep';
-        const paste = mk(`<button type="button" id="pb-paste-btn" style="margin-left:auto; background:rgba(0,229,255,0.08); border:1px dashed rgba(0,229,255,0.4); border-radius:8px; color:#00e5ff; padding:5px 12px; cursor:pointer; font-size:0.8rem;">まとめて貼り付け</button>`);
-        const add = mk(`<button type="button" id="pb-add-btn" style="margin-left:4px; background:rgba(0,229,255,0.08); border:1px dashed rgba(0,229,255,0.4); border-radius:8px; color:#00e5ff; padding:5px 12px; cursor:pointer; font-size:0.8rem;">＋ パネルを追加</button>`);
+        const paste = mk(`<button type="button" id="pb-paste-btn" style="margin-left:auto; background:var(--qc-accent-soft); border:none; border-radius:8px; color:var(--qc-accent); padding:5px 12px; cursor:pointer; font-size:var(--fs-sm);">まとめて貼り付け</button>`);
+        const add = mk(`<button type="button" id="pb-add-btn" style="margin-left:4px; background:var(--qc-accent-soft); border:none; border-radius:8px; color:var(--qc-accent); padding:5px 12px; cursor:pointer; font-size:var(--fs-sm);">＋ パネルを追加</button>`);
         // パネルごとに問題を出す（表＝ジャンル → 選ぶと問題 → 正解で答えに裏返る）
-        const qmodeChk = mk(`<label class="pb-qmode-wrap" style="display:flex; align-items:center; gap:6px; cursor:pointer; color:#cbd5e1; font-size:0.8rem; white-space:nowrap;"><input type="checkbox" id="pb-qmode-chk" ${this.panelQ ? 'checked' : ''} style="accent-color:#00e5ff; cursor:pointer;"><span>パネルごとに問題を出す</span></label>`);
+        const qmodeChk = mk(`<label class="pb-qmode-wrap" style="display:flex; align-items:center; gap:6px; cursor:pointer; color:#cbd5e1; font-size:var(--fs-sm); white-space:nowrap;"><input type="checkbox" id="pb-qmode-chk" ${this.panelQ ? 'checked' : ''} style="accent-color:#00e5ff; cursor:pointer;"><span>パネルごとに問題を出す</span></label>`);
         qmodeChk.querySelector('input').onchange = (e) => {
             const cur = C._readFormDataForPreview();
             C.renderForm('multi_oral', { ...cur, type: 'multi_oral', panel: true, panelQ: e.target.checked });
         };
-        const hint = mk(`<span class="pb-hint" style="color:#64748b; font-size:0.75rem; white-space:nowrap;">${this.panelQ
+        const hint = mk(`<span class="pb-hint" style="color:#64748b; font-size:var(--fs-sm); white-space:nowrap;">${this.panelQ
             ? '※パネルを選ぶと問題が出て、正解すると答えに裏返ります。答えは口頭・点が空欄ならルールの配点'
             : '※答えは口頭。表（問題）が空欄なら番号だけ出す・点が空欄ならルールの配点'}</span>`);
         // パネルの配置（行数×列数）— 見た目の「パネルの配置」と同じ設定
@@ -283,14 +283,14 @@ App.PanelBoard = {
 
         const outside = document.getElementById('creator-outside-opts');
         const mk = (html) => { const d = document.createElement('span'); d.innerHTML = html; return d.firstElementChild; };
-        const hint = mk(`<span class="pb-hint" style="color:#64748b; font-size:0.75rem; white-space:nowrap;">※ジャンルが列、点の小さい順に並びます。パネルを選ぶと問題が出て、正解すると答えに裏返り、そのパネルの点が入ります</span>`);
-        const wrongSel = mk(`<label class="pb-wrong-wrap" style="display:flex; align-items:center; gap:4px; color:#fff; font-size:0.8rem; white-space:nowrap;">誤答したパネル
+        const hint = mk(`<span class="pb-hint" style="color:#64748b; font-size:var(--fs-sm); white-space:nowrap;">※ジャンルが列、点の小さい順に並びます。パネルを選ぶと問題が出て、正解すると答えに裏返り、そのパネルの点が入ります</span>`);
+        const wrongSel = mk(`<label class="pb-wrong-wrap" style="display:flex; align-items:center; gap:4px; color:#fff; font-size:var(--fs-sm); white-space:nowrap;">誤答したパネル
             <select id="pb-wrong" style="height:26px; min-height:0; margin:0; padding:0 6px; width:auto;">
                 <option value="keep">そのまま残す（他の人が答えられる）</option>
                 <option value="close">閉じて答えを見せる</option>
             </select></label>`);
         wrongSel.querySelector('select').value = (data && data.panelWrong === 'close') ? 'close' : 'keep';
-        const btn = (id, text) => mk(`<button type="button" id="${id}" style="margin-left:4px; background:rgba(0,229,255,0.08); border:1px dashed rgba(0,229,255,0.4); border-radius:8px; color:#00e5ff; padding:5px 12px; cursor:pointer; font-size:0.8rem;">${text}</button>`);
+        const btn = (id, text) => mk(`<button type="button" id="${id}" style="margin-left:4px; background:var(--qc-accent-soft); border:none; border-radius:8px; color:var(--qc-accent); padding:5px 12px; cursor:pointer; font-size:var(--fs-sm);">${text}</button>`);
         const addG = btn('pbq-add-genre', '＋ ジャンルを追加');
         const paste = btn('pb-paste-btn', 'まとめて貼り付け');
         if (outside) { [hint, wrongSel, addG, paste].forEach(el => outside.appendChild(el)); outside.classList.remove('hidden'); }
@@ -437,13 +437,13 @@ App.PanelBoard = {
         overlay.className = 'design-modal-overlay';
         overlay.innerHTML = `
             <div class="design-modal-content" style="max-width:460px; padding:20px !important;">
-                <h3 class="modal-title" style="font-size:1rem; margin-bottom:8px;">盤面をまとめて貼り付け</h3>
-                <p style="color:#94a3b8; font-size:0.75rem; margin:0 0 8px;">1行に1問。ジャンル[タブ]点[タブ]問題文[タブ]答え。カンマ区切りでもOK。同じジャンルは同じ列にまとまります</p>
-                <textarea id="pb-paste-text" placeholder="文学	10	『こころ』の作者は？	夏目漱石\n科学	10	水の化学式は？	H2O" style="width:100%; height:180px !important; min-height:180px !important; padding:8px; box-sizing:border-box; font-family:monospace; font-size:0.8rem; background:#0d1b2a; color:#fff; border:1px solid #475569; border-radius:8px; resize:vertical;"></textarea>
-                <label style="display:flex; align-items:center; gap:6px; color:#cbd5e1; font-size:0.78rem; margin:8px 0;"><input type="checkbox" id="pb-paste-replace" checked> 今の盤面を置き換える（外すと足す）</label>
+                <h3 class="modal-title" style="font-size:var(--fs-md); margin-bottom:8px;">盤面をまとめて貼り付け</h3>
+                <p style="color:#94a3b8; font-size:var(--fs-sm); margin:0 0 8px;">1行に1問。ジャンル[タブ]点[タブ]問題文[タブ]答え。カンマ区切りでもOK。同じジャンルは同じ列にまとまります</p>
+                <textarea id="pb-paste-text" placeholder="文学	10	『こころ』の作者は？	夏目漱石\n科学	10	水の化学式は？	H2O" style="width:100%; height:180px !important; min-height:180px !important; padding:8px; box-sizing:border-box; font-family:monospace; font-size:var(--fs-sm); background:#0d1b2a; color:#fff; border:1px solid #475569; border-radius:8px; resize:vertical;"></textarea>
+                <label style="display:flex; align-items:center; gap:6px; color:#cbd5e1; font-size:var(--fs-sm); margin:8px 0;"><input type="checkbox" id="pb-paste-replace" checked> 今の盤面を置き換える（外すと足す）</label>
                 <div style="display:flex; gap:8px;">
                     <button type="button" id="pb-paste-cancel" style="flex:1; padding:9px; border-radius:8px; background:#333; border:none; color:#ccc; cursor:pointer;">閉じる</button>
-                    <button type="button" id="pb-paste-ok" style="flex:2; padding:9px; border-radius:8px; background:linear-gradient(135deg,#00c6ff,#0072ff); border:none; color:#fff; font-weight:bold; cursor:pointer;">追加する</button>
+                    <button type="button" id="pb-paste-ok" style="flex:2; padding:9px; border-radius:8px; background:linear-gradient(135deg,#00c6ff,#0072ff); border:none; color:#fff; font-weight:400; cursor:pointer;">追加する</button>
                 </div>
             </div>`;
         document.body.appendChild(overlay);
@@ -474,9 +474,9 @@ App.PanelBoard = {
         const row = document.createElement('div');
         row.className = 'pb-row';
         row.style.cssText = 'display:flex; align-items:center; gap:4px; min-width:0;';
-        const inp = 'height:24px !important; min-height:0; margin:0; padding:0 6px !important; background:rgba(255,255,255,0.06) !important; border:1px solid #334155 !important; border-radius:4px; color:#fff; font-size:0.78rem;';
+        const inp = 'height:24px !important; min-height:0; margin:0; padding:0 6px !important; background:rgba(255,255,255,0.06) !important; border:1px solid #334155 !important; border-radius:4px; color:#fff; font-size:var(--fs-sm);';
         row.innerHTML = `
-            <span class="pb-no" style="flex:0 0 1.8em; color:#fbbf24; font-weight:900; font-size:0.75rem; text-align:right;"></span>
+            <span class="pb-no" style="flex:0 0 1.8em; color:var(--qc-accent); font-weight:900; font-size:0.75rem; text-align:right;"></span>
             ${this.panelQ ? `
             <span class="pb-tag pb-tag-front">表</span>
             <textarea rows="1" class="pb-label grow-ta" placeholder="表：ジャンルなど（例: 果物）" style="flex:1; min-width:0; ${inp}">${e(p.label)}</textarea>
@@ -488,7 +488,7 @@ App.PanelBoard = {
             <textarea rows="1" class="pb-label grow-ta" placeholder="表：問題（任意）" style="flex:1; min-width:0; ${inp}">${e(p.label)}</textarea>
             <span class="pb-tag pb-tag-back">裏</span>
             <textarea rows="1" class="pb-answer grow-ta" placeholder="裏：答え" style="flex:1; min-width:0; ${inp} color:#86efac !important;">${e(p.answer)}</textarea>`}
-            <input type="number" class="pb-pts" placeholder="点" value="${e(p.pts)}" style="flex:0 0 46px; width:46px; ${inp} text-align:right !important; color:#fbbf24 !important;">
+            <input type="number" class="pb-pts" placeholder="点" value="${e(p.pts)}" style="flex:0 0 46px; width:46px; ${inp} text-align:right !important; color:var(--qc-accent) !important;">
             <button type="button" class="pb-del" title="削除" style="flex:0 0 auto; background:none; border:none; color:rgba(255,255,255,0.35); cursor:pointer; padding:0 4px;">×</button>`;
         // 問題付きをオフにしても、書いた問題は行に持っておく（オンに戻した時に消えないように）
         row.dataset.pq = p.pq || '';
@@ -529,15 +529,15 @@ App.PanelBoard = {
         overlay.className = 'design-modal-overlay';
         overlay.innerHTML = `
             <div class="design-modal-content" style="max-width:440px; padding:20px !important;">
-                <h3 class="modal-title" style="font-size:1rem; margin-bottom:8px;">パネルをまとめて貼り付け</h3>
-                <p style="color:#94a3b8; font-size:0.75rem; margin:0 0 8px;">${this.panelQ
+                <h3 class="modal-title" style="font-size:var(--fs-md); margin-bottom:8px;">パネルをまとめて貼り付け</h3>
+                <p style="color:#94a3b8; font-size:var(--fs-sm); margin:0 0 8px;">${this.panelQ
                     ? '1行に1枚。表[タブ]問題文[タブ]答え（[タブ]点）。カンマ区切りでもOK'
                     : '1行に1枚。表の問題[タブ]答え（[タブ]点）。答えだけの行（1列）なら、パネルは番号だけになります。カンマ区切りでもOK'}</p>
-                <textarea id="pb-paste-text" placeholder="${this.panelQ ? '果物	りんごの生産量日本一の都道府県は？	青森県\n野菜	ねぎの生産量日本一の都道府県は？	埼玉県	2' : '青森	青森市\n岩手	盛岡市	2'}" style="width:100%; height:180px !important; min-height:180px !important; padding:8px; box-sizing:border-box; font-family:monospace; font-size:0.8rem; background:#0d1b2a; color:#fff; border:1px solid #475569; border-radius:8px; resize:vertical;"></textarea>
-                <label style="display:flex; align-items:center; gap:6px; color:#cbd5e1; font-size:0.78rem; margin:8px 0;"><input type="checkbox" id="pb-paste-replace" checked> 今のパネルを置き換える（外すと末尾に追加）</label>
+                <textarea id="pb-paste-text" placeholder="${this.panelQ ? '果物	りんごの生産量日本一の都道府県は？	青森県\n野菜	ねぎの生産量日本一の都道府県は？	埼玉県	2' : '青森	青森市\n岩手	盛岡市	2'}" style="width:100%; height:180px !important; min-height:180px !important; padding:8px; box-sizing:border-box; font-family:monospace; font-size:var(--fs-sm); background:#0d1b2a; color:#fff; border:1px solid #475569; border-radius:8px; resize:vertical;"></textarea>
+                <label style="display:flex; align-items:center; gap:6px; color:#cbd5e1; font-size:var(--fs-sm); margin:8px 0;"><input type="checkbox" id="pb-paste-replace" checked> 今のパネルを置き換える（外すと末尾に追加）</label>
                 <div style="display:flex; gap:8px;">
                     <button type="button" id="pb-paste-cancel" style="flex:1; padding:9px; border-radius:8px; background:#333; border:none; color:#ccc; cursor:pointer;">閉じる</button>
-                    <button type="button" id="pb-paste-ok" style="flex:2; padding:9px; border-radius:8px; background:linear-gradient(135deg,#00c6ff,#0072ff); border:none; color:#fff; font-weight:bold; cursor:pointer;">追加する</button>
+                    <button type="button" id="pb-paste-ok" style="flex:2; padding:9px; border-radius:8px; background:linear-gradient(135deg,#00c6ff,#0072ff); border:none; color:#fff; font-weight:400; cursor:pointer;">追加する</button>
                 </div>
             </div>`;
         document.body.appendChild(overlay);
@@ -697,7 +697,7 @@ App.PanelBoard = {
             const pid = this.pbAnswerer();
             if (!pid) { App.Ui.showToast('解答者がいません'); return; }
             const idx = pb.sel;
-            if (idx === null && !timeout) { App.Ui.showToast('解答者が言ったパネルを押してから判定してください'); return; }
+            if (idx === null && !timeout) { App.Ui.showToast('解答者が言ったパネルを押してから判定'); return; }
             const roomId = App.State.currentRoomId;
             const conf = App.Data.currentConfig || {};
             const q = App.Data.studioQuestions[App.State.currentQIndex] || {};
@@ -819,20 +819,20 @@ App.PanelBoard = {
             const pid = this.pbAnswerer();
             const players = App.Data.players || {};
             const ansName = pid ? ((players[pid] && players[pid].name) || '---') : null;
-            const who = pb.finished ? 'ボード終了' : ansName ? `解答者：<b style="color:#fbbf24;">${esc(ansName)}</b>`
-                : mode === 'buzz' ? '早押し受付中（押した人が答えます）' : mode === 'nominate' ? '参加者リストから解答者を指名してください' : '解答者待ち';
+            const who = pb.finished ? 'ボード終了' : ansName ? `解答者：<b style="color:var(--qc-accent);">${esc(ansName)}</b>`
+                : mode === 'buzz' ? '早押し受付中（押した人が答えます）' : mode === 'nominate' ? '参加者リストから解答者を指名' : '解答者待ち';
             // モニターと同じ並びにする（配置が未設定なら自動）
             let cols = App.PanelBoard.gridCols(pb.design) || Math.min(5, App.PanelBoard.cols(pb.panels.length));
             const btn = (p, i) => {
                 const s = pb.status[i] || {};
                 const done = s.r === 'ok' || s.r === 'closed';
                 const sel = pb.sel === i;
-                const bg = s.r === 'ok' ? 'rgba(34,197,94,0.25)' : s.r === 'closed' ? '#111' : sel ? 'rgba(251,191,36,0.25)' : '#1f2937';
-                const bd = s.r === 'ok' ? '#22c55e' : sel ? '#fbbf24' : '#475569';
+                const bg = s.r === 'ok' ? 'rgba(34,197,94,0.25)' : s.r === 'closed' ? '#111' : sel ? 'var(--qc-accent-soft)' : 'var(--qc-s2)';
+                const bd = s.r === 'ok' ? 'var(--qc-good)' : sel ? 'var(--qc-accent)' : 'var(--qc-line)';
                 // パネルクイズは表に点を大きく（ジャンルは上の帯）
                 const face = pb.board
-                    ? `<div style="font-size:18px; color:#fbbf24; font-weight:900;">${esc(p.pts ?? '')}</div>`
-                    : `<div style="font-size:11px; color:#fbbf24; font-weight:900;">${i + 1}</div>
+                    ? `<div style="font-size:18px; color:var(--qc-accent); font-weight:900;">${esc(p.pts ?? '')}</div>`
+                    : `<div style="font-size:11px; color:var(--qc-accent); font-weight:900;">${i + 1}</div>
                     <div style="font-size:13px; font-weight:bold; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(p.label) || '&nbsp;'}</div>`;
                 return `<button type="button" data-pb-idx="${i}" ${done || pb.finished ? 'disabled' : ''} style="padding:6px 4px; border-radius:8px; text-align:center; cursor:${done || pb.finished ? 'default' : 'pointer'};
                     background:${bg}; border:2px solid ${bd}; color:#e2e8f0; min-width:0;">
@@ -860,7 +860,7 @@ App.PanelBoard = {
                 <div style="display:grid; grid-template-columns:repeat(${cols}, 1fr); gap:5px; margin-bottom:8px;">${grid}</div>
                 <div style="display:flex; gap:8px; align-items:center;">
                     <div style="flex:1; min-width:0; color:#e2e8f0; font-size:14px; padding:8px 10px; background:#1a1a1a; border-radius:8px;">
-                        ${selPanel ? `<b style="color:#fbbf24;">${pb.board ? `${esc(selPanel.label)} ${esc(selPanel.pts ?? '')}点` : `${pb.sel + 1}番`}</b> ${pb.board ? '' : esc(selPanel.label)}${pb.panelQ && selPanel.pq ? `<div style="font-size:16px; font-weight:bold; margin:4px 0;">${esc(selPanel.pq)}</div>` : ' → '}答え <b style="color:#86efac;">${esc(selPanel.answer)}</b>` : '<span style="color:#64748b;">パネル未選択</span>'}
+                        ${selPanel ? `<b style="color:var(--qc-accent);">${pb.board ? `${esc(selPanel.label)} ${esc(selPanel.pts ?? '')}点` : `${pb.sel + 1}番`}</b> ${pb.board ? '' : esc(selPanel.label)}${pb.panelQ && selPanel.pq ? `<div style="font-size:16px; font-weight:bold; margin:4px 0;">${esc(selPanel.pq)}</div>` : ' → '}答え <b style="color:#86efac;">${esc(selPanel.answer)}</b>` : '<span style="color:var(--qc-dim);">パネル未選択</span>'}
                     </div>
                     <button type="button" id="pb-ok" ${canJudge ? '' : 'disabled'} style="flex:0 0 64px; height:48px; border-radius:10px; font-size:24px; font-weight:900; border:none; cursor:pointer; background:${canJudge ? '#16a34a' : '#333'}; color:#fff;">〇</button>
                     <button type="button" id="pb-ng" ${canJudge ? '' : 'disabled'} style="flex:0 0 64px; height:48px; border-radius:10px; font-size:24px; font-weight:900; border:none; cursor:pointer; background:${canJudge ? '#dc2626' : '#333'}; color:#fff;">✕</button>
@@ -1004,7 +1004,7 @@ if (window.App.Viewer) Object.assign(window.App.Viewer, App.PanelBoard.viewer);
     }
     wrap('initWithType', function () { PB.active = false; PB.board = false; });
     // 保存したセットを開く時も、前に開いたパネルクイズの印を消してから読む
-    // （消さないと、ふつうのセットまで「パネルクイズ」扱いになり、＋ 新しい問題・まとめて入力が消えていた）
+    // （消さないと、ふつうのセットまで「パネルクイズ」扱いになり、＋ 新しい問題・まとめて貼り付けが消えていた）
     const origLoad = C.loadSet;
     if (typeof origLoad === 'function') {
         C.loadSet = function () { PB.active = false; PB.board = false; return origLoad.apply(this, arguments); };

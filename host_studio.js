@@ -155,7 +155,7 @@ App.Studio = {
         // 映すものが何もないので、開くのは setupPeriod() 初回実行時
         // (「読み込む」ボタン経由) に遅らせる。isUnifiedMode の判定だけ
         // ここで済ませておく (タッチ端末はタブを開かず統一トグルUIを使う)。
-        const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone || /Mobi|Android|iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) || window.innerWidth <= 800;
+        const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone || /Mobi|Android|iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) || (window.App.Device && window.App.Device.isPhone());
 
         if (isStandalone) {
             window.App.isUnifiedMode = true;
@@ -232,6 +232,7 @@ App.Studio = {
     openMonitorTab: function () {
         if (this._monitorTabOpened) return;
         if (window.App.isUnifiedMode) return; // touch devices use the in-page toggle instead
+        if (window.__qcAutoHost) return; // 司会者なしで自動で進める時は、各自のスマホに問題が出るのでモニターは開かない
         const code = App.State.currentRoomId;
         if (!code) return;
         this._monitorTabOpened = true;
@@ -283,11 +284,11 @@ App.Studio = {
                 el.textContent = code;
                 el.onclick = () => {
                     const shareUrl = `${window.location.origin}${window.location.pathname}?room=${code}`;
-                    const shareText = `Quiz Studioに参加してください！\n部屋コード: ${code}\nURL: ${shareUrl}`;
+                    const shareText = `QuizCraftに参加してください！\n部屋コード: ${code}\nURL: ${shareUrl}`;
 
                     if (navigator.share) {
                         navigator.share({
-                            title: 'Quiz Studio',
+                            title: 'QuizCraft',
                             text: shareText,
                             url: shareUrl
                         }).catch(() => {
@@ -381,7 +382,7 @@ App.Studio = {
                 if (this.selectedPlayerId) {
                     this.updatePlayerScore(this.selectedPlayerId, true);
                 } else {
-                    App.Ui.showToast("解答者を選択してください");
+                    App.Ui.showToast("解答者を選ぶ");
                 }
             };
         }
@@ -390,7 +391,7 @@ App.Studio = {
                 if (this.selectedPlayerId) {
                     this.updatePlayerScore(this.selectedPlayerId, false);
                 } else {
-                    App.Ui.showToast("解答者を選択してください");
+                    App.Ui.showToast("解答者を選ぶ");
                 }
             };
         }
@@ -495,8 +496,8 @@ App.Studio = {
             // Apply Dynamic Gradient based on class
             // 色は1つ（アンバー）にそろえる — 止める操作だけ赤、押せない時は暗く
             const stop = pcBtn.classList.contains('action-stop');
-            mobBtn.style.background = stop ? '#b91c1c' : 'linear-gradient(180deg, #fbbf24 0%, #f59e0b 100%)';
-            mobBtn.style.boxShadow = stop ? 'none' : '0 6px 18px rgba(245, 158, 11, 0.25), inset 0 1px 0 rgba(255,255,255,0.35)';
+            mobBtn.style.background = stop ? '#b91c1c' : 'linear-gradient(180deg, #dcc078 0%, #c9a24a 100%)';
+            mobBtn.style.boxShadow = stop ? 'none' : '0 6px 18px rgba(201, 162, 74, 0.25), inset 0 1px 0 rgba(255,255,255,0.35)';
             mobBtn.style.color = stop ? '#fff' : '#1b1300';
 
             // Sync disabled state
@@ -539,15 +540,18 @@ App.Studio = {
         const paintModeBtns = () => {
             const isSolo = (this._forcedMode === 'solo');
             if (normalBtn) {
-                normalBtn.style.borderColor = isSolo ? '#333' : '#f59e0b';
-                normalBtn.style.background = isSolo ? '#1a1a1a' : 'rgba(245, 158, 11,0.1)';
-                normalBtn.style.color = isSolo ? '#ccc' : '#f59e0b';
+                normalBtn.style.borderColor = isSolo ? '#333' : '#c9a24a';
+                normalBtn.style.background = isSolo ? '#1a1a1a' : 'rgba(201, 162, 74,0.1)';
+                normalBtn.style.color = isSolo ? '#ccc' : '#c9a24a';
             }
             if (soloBtn) {
-                soloBtn.style.borderColor = isSolo ? '#f59e0b' : '#333';
-                soloBtn.style.background = isSolo ? 'rgba(245, 158, 11,0.1)' : '#1a1a1a';
-                soloBtn.style.color = isSolo ? '#f59e0b' : '#ccc';
+                soloBtn.style.borderColor = isSolo ? '#c9a24a' : '#333';
+                soloBtn.style.background = isSolo ? 'rgba(201, 162, 74,0.1)' : '#1a1a1a';
+                soloBtn.style.color = isSolo ? '#c9a24a' : '#ccc';
             }
+            // 2つの違いを1行で（選んでいる方の説明）
+            const note = document.getElementById('studio-mode-note');
+            if (note) note.textContent = isSolo ? '1人ずつ挑戦する。ライフとクリア条件はセットのルールのとおり' : 'セットのルールのとおり、みんなで答える';
         };
         if (normalBtn) normalBtn.onclick = () => { this._forcedMode = null; paintModeBtns(); };
         if (soloBtn) soloBtn.onclick = () => { this._forcedMode = 'solo'; paintModeBtns(); };
@@ -569,13 +573,13 @@ App.Studio = {
             select.innerHTML = '';
             const def = document.createElement('option');
             def.value = "";
-            def.textContent = "-- セットを選ぶ --";
+            def.textContent = "セットを選ぶ";
             select.appendChild(def);
 
             // 個別セット
             if (setsData) {
                 const setGroup = document.createElement('optgroup');
-                setGroup.label = "── 個別セット ──";
+                setGroup.label = "セット";
                 select.appendChild(setGroup);
 
                 const sortedSets = Object.keys(setsData).map(k => ({ ...setsData[k], key: k }))
@@ -597,7 +601,7 @@ App.Studio = {
             // プログラム
             if (progData) {
                 const progGroup = document.createElement('optgroup');
-                progGroup.label = "── 番組（複数のセットをまとめたもの）──";
+                progGroup.label = "番組（セットのまとめ）";
                 select.appendChild(progGroup);
 
                 const sortedProgs = Object.keys(progData).map(k => ({ ...progData[k], key: k }))
@@ -674,7 +678,7 @@ App.Studio = {
         let win = null;
         try { win = window.open(`${window.location.origin}${window.location.pathname}?${params.toString()}`, `qc_host_${code}`); } catch (e) { win = null; }
         if (!win) {
-            App.Ui.showToast('別タブを開けなかったので、このタブで進めます（ポップアップを許可してください）');
+            App.Ui.showToast('別タブを開けなかったので、このタブで進めます（ポップアップが止められている）');
             return false;
         }
         // このタブはルームから手を離してメニューへ（host_ended は送らない —
@@ -902,7 +906,7 @@ App.Studio = {
         this.syncRoomQuestions(roomId);
         // The viewer only re-renders on a `status` change (its `config`
         // listener just updates a local copy silently) — without this, it
-        // keeps showing the generic "Quiz Studio" placeholder from room
+        // keeps showing the generic "QuizCraft" placeholder from room
         // creation until 開始する next touches `status`, so the real title
         // only appears one step later than it should.
         window.db.ref(`rooms/${roomId}/status/programTitle`).set(App.Data.currentConfig.periodTitle);
@@ -1223,10 +1227,10 @@ App.Studio = {
 
                     if (isSolo) {
                         syncBadge.textContent = `チャレンジャー: ${turnPlayerName}`;
-                        syncBadge.style.background = "#f59e0b"; // Solid purple
+                        syncBadge.style.background = "#c9a24a"; // Solid purple
                     } else {
                         syncBadge.textContent = `解答者: ${turnPlayerName}`;
-                        syncBadge.style.background = "rgba(245,158,11, 0.3)";
+                        syncBadge.style.background = "rgba(201, 162, 74, 0.3)";
                     }
 
                     // Show turn info on sub-info area
@@ -1234,9 +1238,9 @@ App.Studio = {
                     if (info) {
                         info.classList.remove('hidden');
                         if (isSolo) {
-                            info.innerHTML = `<span style="color:#f59e0b; font-weight:bold;"><i class="fas fa-crown"></i> ソロチャレンジ中: ${turnPlayerName}</span>`;
+                            info.innerHTML = `<span style="color:#c9a24a; font-weight:bold;"><i class="fas fa-crown"></i> ソロチャレンジ中: ${turnPlayerName}</span>`;
                         } else {
-                            info.innerHTML = `<span style="color:#f59e0b; font-weight:bold;">順番: ${turnPlayerName}（${this.turnIndex + 1}/${this.turnOrder.length}）</span>`;
+                            info.innerHTML = `<span style="color:#c9a24a; font-weight:bold;">順番: ${turnPlayerName}（${this.turnIndex + 1}/${this.turnOrder.length}）</span>`;
                         }
                     }
 
@@ -1298,7 +1302,7 @@ App.Studio = {
                         isNominateMode: isNominate,
                         ...(isNominate ? { isTurnMode: true, currentAnswerer: null, currentAnswererName: null } : {})
                     });
-                    if (isNominate) App.Ui.showToast('「参加者リスト」で名前を押して解答者を指名してください');
+                    if (isNominate) App.Ui.showToast('「参加者リスト」で名前を押して解答者を指名');
                     // 受付開始のサーバー時刻を手元に控える（判定時に使う）
                     this._answerOpenAt = null;
                     const qIdxOpen = App.State.currentQIndex;
@@ -1344,7 +1348,7 @@ App.Studio = {
                 }
 
                 syncBadge.textContent = "REVEAL";
-                syncBadge.style.background = "#f59e0b"; // Purple
+                syncBadge.style.background = "#c9a24a"; // Purple
 
                 if (App.Data.currentConfig.mode === 'normal') {
                     window.db.ref(`rooms/${roomId}/status`).update({
@@ -1753,7 +1757,7 @@ App.Studio = {
         let html = `
             <div style="text-align:center; padding:20px 0 10px;">
                 <div style="font-size:1.3em; font-weight:900; color:#ffaa00; margin-bottom:6px;">${container.title || '選択コンテナ'}</div>
-                <div style="font-size:0.85em; color:#aaa; margin-bottom:16px;">選択肢を選んでセットを開始してください</div>
+                
             </div>
             <div style="display:flex; flex-direction:column; gap:10px; padding:0 10px;">
         `;
@@ -2239,7 +2243,7 @@ App.Studio = {
         if (conf.mode === 'nominate') {
             this._nominatedId = null;
             window.db.ref(`rooms/${roomId}/status`).update({ currentAnswerer: null, currentAnswererName: null });
-            App.Ui.showToast(`${name} さんは時間切れ。次の人を指名してください`);
+            App.Ui.showToast(`${name} さんは時間切れ。次の人を指名`);
             return;
         }
         if (conf.mode === 'turn' && this.turnOrder && this.turnOrder.length) {
@@ -2278,7 +2282,7 @@ App.Studio = {
         this.clearAnswerTimer();
         this._deskSelected = null; // 新しい問題では解答ボードは「解答待ち」から
         // 1列の画面では、新しい問題に進んだら問題の欄（いちばん上）まで戻す（T9: 前の位置のままだと選択肢が下の帯に隠れた）
-        if (window.innerWidth < 1100) {
+        if (!(window.App.Device && window.App.Device.isWide())) {
             const hv = document.getElementById('host-control-view');
             if (hv) hv.scrollTop = 0;
             const sm = hv && hv.querySelector('.simple-studio-main'); if (sm) sm.scrollTop = 0;
@@ -2356,7 +2360,7 @@ App.Studio = {
             if (qEl) {
                 qEl.innerHTML = `
                     <div style="display:flex; justify-content:center; align-items:center; height:100%; width:100%;">
-                        <div style="font-size:2.5em; color:#ffd700; font-weight:bold; text-shadow:0 0 10px rgba(0,0,0,0.5); text-align:center; padding:0 30px;">
+                        <div style="font-size:2.5em; color:#dcc078; font-weight:bold; text-shadow:0 0 10px rgba(0,0,0,0.5); text-align:center; padding:0 30px;">
                             ${text}
                         </div>
                     </div>
@@ -2564,7 +2568,7 @@ App.Studio = {
                 });
                 const info = document.getElementById('studio-sub-info');
                 if (info) {
-                    info.innerHTML = `<span style="color:#f59e0b; font-weight:bold;">順番: ${nextPlayerName}（${this.turnIndex + 1}/${this.turnOrder.length}）</span>`;
+                    info.innerHTML = `<span style="color:#c9a24a; font-weight:bold;">順番: ${nextPlayerName}（${this.turnIndex + 1}/${this.turnOrder.length}）</span>`;
                 }
                 App.Ui.showToast(`正解！次は ${nextPlayerName} さんの番です`);
                 this.startAnswerTimer(nextPlayerId); // 次の人の時計（答える人の時計・持ち時間）
@@ -2583,7 +2587,7 @@ App.Studio = {
                     const gain = this._correctPts(p, q);
                     snap.ref.update({ periodScore: (p.periodScore || 0) + gain, totalScore: (p.totalScore || 0) + gain, lastResult: 'win', ...this._resultFields(p, true) });
                     this.recordWinner(pid, p.name);
-                    App.Ui.showToast(`${p.name || '---'} さん正解（+${gain}点）。次の人を指名してください`);
+                    App.Ui.showToast(`${p.name || '---'} さん正解（+${gain}点）。次の人を指名`);
                 });
             }
             this.clearAnswerTimer();
@@ -3630,7 +3634,7 @@ App.Studio = {
         order.forEach(id => { this._ng.totals[id] = 0; });
         // 前のゲームの選択が残らないように
         order.forEach(id => window.db.ref(`rooms/${roomId}/players/${id}/ngPick`).remove());
-        if (!order.length) App.Ui.showToast('参加者がいません（入室を待ってから開始してください）');
+        if (!order.length) App.Ui.showToast('参加者 0人');
         this.pushNumGame();
         this.renderNumGameConsole();
     },
@@ -3814,23 +3818,23 @@ App.Studio = {
         const players = ng.order.map(id => {
             const out = ng.out[id];
             const t = ng.totals[id] || 0;
-            return `<div style="display:flex; align-items:center; gap:8px; padding:6px 10px; border-radius:8px; background:${id === cur && !ng.finished ? 'rgba(251,191,36,0.2)' : '#1f2430'}; border:1px solid ${id === cur && !ng.finished ? '#fbbf24' : '#333'};">
+            return `<div style="display:flex; align-items:center; gap:8px; padding:6px 10px; border-radius:8px; background:${id === cur && !ng.finished ? 'rgba(220, 192, 120,0.2)' : '#1f2430'}; border:1px solid ${id === cur && !ng.finished ? '#dcc078' : '#333'};">
                 <span style="flex:1 1 auto; min-width:4em; color:#fff; font-weight:bold; word-break:break-word; line-height:1.3;">${esc(ng.names[id])}${id === cur && !ng.finished ? '（番）' : ''}</span>
-                ${isBJ ? `<span style="color:${out === 'bust' ? '#f87171' : '#fbbf24'}; font-weight:900;">${t}${unit}</span>` : ''}
+                ${isBJ ? `<span style="color:${out === 'bust' ? '#f87171' : '#dcc078'}; font-weight:900;">${t}${unit}</span>` : ''}
                 ${out === 'bust' ? '<span style="color:#f87171; font-size:11px;">超えた</span>' : out === 'stand' ? '<span style="color:#8b8b95; font-size:11px;">ストップ</span>' : ''}
             </div>`;
         }).join('');
         const last = ng.last;
         const lastHtml = last ? (last.stand
             ? `<b>${esc(last.name)}</b> さんがストップ（合計 ${last.total}${unit}）`
-            : `<b>${esc(last.name)}</b>：${esc(last.item)} ＝ <b style="color:#fbbf24;">${last.value}${unit}</b>（${isBJ ? '合計' : '全体'} ${last.total}${unit}）${last.bust ? ' <b style="color:#f87171;">超えた！</b>' : ''}`)
+            : `<b>${esc(last.name)}</b>：${esc(last.item)} ＝ <b style="color:#dcc078;">${last.value}${unit}</b>（${isBJ ? '合計' : '全体'} ${last.total}${unit}）${last.bust ? ' <b style="color:#f87171;">超えた！</b>' : ''}`)
             : 'まだ誰も選んでいません';
         const canHostPick = !ng.finished && !ng.resolved && !!cur;
         const grid = ng.items.map((it, i) => {
             const used = ng.used.includes(i);
             return `<button type="button" data-ng-idx="${i}" ${used || !canHostPick ? 'disabled' : ''} style="padding:6px 4px; border-radius:6px; font-size:12px; cursor:${used || !canHostPick ? 'default' : 'pointer'};
                 background:${used ? '#111' : '#1f1f24'}; color:${used ? '#6b6b74' : '#e5e5e8'}; border:1px solid ${used ? '#222' : '#3a3a42'}; overflow:hidden; word-break:break-word; line-height:1.3;">
-                ${esc(it.name)}<br><span style="color:${used ? '#fbbf24' : '#6b6b74'}; font-weight:bold;">${used ? `${it.value}${unit}` : `(${it.value})`}</span></button>`;
+                ${esc(it.name)}<br><span style="color:${used ? '#dcc078' : '#6b6b74'}; font-weight:bold;">${used ? `${it.value}${unit}` : `(${it.value})`}</span></button>`;
         }).join('');
         const ngHasWin = !!ng.result && (isBJ ? (ng.result.winners || []).length > 0 : !!ng.result.loser);
         const resultHtml = ng.finished ? `<div style="margin-top:8px; padding:10px; border-radius:8px; background:${ngHasWin ? 'rgba(34,197,94,0.15)' : 'rgba(148,163,184,0.12)'}; border:1px solid ${ngHasWin ? '#22c55e' : '#64748b'}; color:#fff;">
@@ -3840,7 +3844,7 @@ App.Studio = {
         box.innerHTML = `
             <div style="color:#8b8b95; font-size:12px; margin-bottom:6px; border-bottom:1px solid #333; padding-bottom:5px;">
                 数字予想 ／ ${isBJ ? `${ng.target}${unit} に一番近い人が勝ち（超えたらアウト）` : `超えたら負け（${ng.target}${unit} を超えさせた人の負け）`}
-                ${!isBJ ? `<span style="float:right; color:#fbbf24; font-weight:bold;">いまの合計 ${ng.shared}${unit}</span>` : ''}
+                ${!isBJ ? `<span style="float:right; color:#dcc078; font-weight:bold;">いまの合計 ${ng.shared}${unit}</span>` : ''}
             </div>
             <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap:6px; margin-bottom:8px;">${players}</div>
             <div style="color:#e5e5e8; font-size:14px; padding:8px 10px; background:#1a1a1a; border-radius:8px; margin-bottom:8px;">${lastHtml}</div>
@@ -3917,9 +3921,9 @@ App.Studio = {
             btn.style.cssText = `
                 width:100%; padding:12px 8px; border-radius:10px; cursor:pointer; font-weight:800; font-size:15px; border:none;
                 overflow:hidden; text-overflow:ellipsis; white-space:nowrap; transition:all 0.2s; text-align:left;
-                color:${glow ? '#fbbf24' : res === 'win' ? '#86efac' : res === 'lose' ? '#6b6b74' : '#c9c9cf'};
+                color:${glow ? '#dcc078' : res === 'win' ? '#86efac' : res === 'lose' ? '#6b6b74' : '#c9c9cf'};
                 background:${glow ? '#2a1d05' : res === 'win' ? 'rgba(34,197,94,0.12)' : '#1b1b20'};
-                box-shadow:${selected ? 'inset 0 0 0 2px #f59e0b' : glow ? 'inset 0 0 0 1px rgba(245,158,11,0.5)' : 'none'};
+                box-shadow:${selected ? 'inset 0 0 0 2px #c9a24a' : glow ? 'inset 0 0 0 1px rgba(201, 162, 74,0.5)' : 'none'};
             `;
             btn.textContent = (res === 'win' ? '〇 ' : res === 'lose' ? '✕ ' : '') + (p.name || '---');
             if (isWriting(p)) {
@@ -3959,7 +3963,7 @@ App.Studio = {
                 body = `<div style="color:#111; font-size:18px; font-weight:900; text-align:center;">選んでいます…<br><span style="font-size:13px; color:#555;">選ぶと自動で判定します</span></div>`;
             } else if (noData) {
                 // 口頭（早押し/順番）— 解答は声で聞いて判定
-                body = `<div style="color:#111; font-size:20px; font-weight:900; text-align:center;">${mode === 'buzz' ? '早押し' : '解答中'}<br><span style="font-size:14px; color:#555;">口頭の解答を聞いて〇✕を押してください</span></div>`;
+                body = `<div style="color:#111; font-size:20px; font-weight:900; text-align:center;">${mode === 'buzz' ? '早押し' : '解答中'}<br><span style="font-size:14px; color:#555;">口頭の解答を聞いて〇✕</span></div>`;
             } else if (typeof ans === 'string' && ans.startsWith('data:image')) {
                 body = `<img src="${ans}" style="max-width:100%; max-height:170px; border-radius:8px; background:#fff; display:block;">`;
             } else {
@@ -3994,7 +3998,7 @@ App.Studio = {
             b.onclick = () => {
                 if (!canJudge) {
                     // 押しても何も起きないと分からないので、何をすればよいかを出す
-                    if (mode === 'nominate' && !this._nominatedId) App.Ui.showToast('先に答える人を指名してください（参加者を見る → 名前を押す）');
+                    if (mode === 'nominate' && !this._nominatedId) App.Ui.showToast('先に答える人を指名（参加者を見る → 名前を押す）');
                     else if (mode === 'buzz' && !this.buzzWinner) App.Ui.showToast('まだだれも押していません');
                     else if (sel && resultOf(sel)) App.Ui.showToast('この人はもう判定しました');
                     else App.Ui.showToast('判定できる解答がまだありません');
@@ -4025,7 +4029,7 @@ App.Studio = {
             const out = p.isAlive === false;
             const canNominate = (App.Data.currentConfig || {}).mode === 'nominate' && [2, 3].includes(this.currentStepId) && !out;
             const nominated = this._nominatedId === p.id;
-            return `<div ${canNominate ? `data-nominate="${p.id}"` : ''} style="padding:10px 8px; border-radius:10px; background:${nominated ? 'rgba(239,68,68,0.25)' : '#222'}; border:1px solid ${nominated ? '#ef4444' : answered ? '#ef4444' : '#444'}; text-align:center; opacity:${out ? 0.45 : 1}; cursor:${canNominate ? 'pointer' : 'default'};">
+            return `<div class="${answered ? 'is-ans' : ''}${nominated ? ' is-nom' : ''}" ${canNominate ? `data-nominate="${p.id}"` : ''} style="padding:10px 8px; border-radius:10px; background:${nominated ? 'rgba(239,68,68,0.25)' : '#222'}; border:1px solid ${nominated ? '#ef4444' : answered ? '#ef4444' : '#444'}; text-align:center; opacity:${out ? 0.45 : 1}; cursor:${canNominate ? 'pointer' : 'default'};">
                 <div style="color:#fff; font-weight:900; font-size:15px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${this._esc(p.name || '---')}</div>
                 <div style="color:#8b8b95; font-size:11px; margin-top:4px;">${p.periodScore || 0}点${out ? '・脱落' : ''}${answered ? '・解答済み' : ''}${nominated ? '・指名中' : canNominate ? '・押して指名' : ''}</div>
             </div>`;
@@ -4039,7 +4043,7 @@ App.Studio = {
     nominatePlayer: function (playerId) {
         const roomId = App.State.currentRoomId;
         if (!roomId || (App.Data.currentConfig || {}).mode !== 'nominate') return;
-        if (![2, 3].includes(this.currentStepId)) { App.Ui.showToast('問題を表示してから指名してください'); return; }
+        if (![2, 3].includes(this.currentStepId)) { App.Ui.showToast('問題を出してから指名'); return; }
         const p = (App.Data.players || {})[playerId];
         if (!p) return;
         this._nominatedId = playerId;
@@ -4321,7 +4325,7 @@ App.Studio = {
                     // Update sub-info UI
                     const info = document.getElementById('studio-sub-info');
                     if (info) {
-                        info.innerHTML = `<span style="color:#f59e0b; font-weight:bold;">順番: ${nextPlayerName}（${this.turnIndex + 1}/${this.turnOrder.length}）</span>`;
+                        info.innerHTML = `<span style="color:#c9a24a; font-weight:bold;">順番: ${nextPlayerName}（${this.turnIndex + 1}/${this.turnOrder.length}）</span>`;
                     }
 
                     // Reset current player's lastResult/lastAnswer so the UI/Console card clears for the next turn
@@ -4342,7 +4346,7 @@ App.Studio = {
                         const nextName = (App.Data.players && App.Data.players[nextId] && App.Data.players[nextId].name) || '---';
                         window.db.ref(`rooms/${roomId}/status`).update({ currentAnswerer: nextId, currentAnswererName: nextName, turnIndex: this.turnIndex });
                         const info = document.getElementById('studio-sub-info');
-                        if (info) info.innerHTML = `<span style="color:#f59e0b; font-weight:bold;">順番: ${nextName}（誤答のため解答権が移りました）</span>`;
+                        if (info) info.innerHTML = `<span style="color:#c9a24a; font-weight:bold;">順番: ${nextName}（誤答のため解答権が移りました）</span>`;
                         App.Ui.showToast(`不正解… 次は ${nextName} さんが答えます`);
                         this.startAnswerTimer(nextId);
                     } else {
@@ -4529,8 +4533,8 @@ App.Studio = {
                 chip.textContent = p.name || 'Guest';
                 chip.style.cursor = 'pointer';
                 if (this.selectedPlayerId === p.id) {
-                    chip.style.borderColor = '#f59e0b';
-                    chip.style.background = 'rgba(245, 158, 11, 0.2)';
+                    chip.style.borderColor = '#c9a24a';
+                    chip.style.background = 'rgba(201, 162, 74, 0.2)';
                 }
                 chip.onclick = () => {
                     this.selectedPlayerId = p.id;
@@ -4908,7 +4912,7 @@ App.Studio = {
 
             cell.onclick = () => {
                 if (!this.selectedPanelColor) {
-                    window.App.Dialog.alert('色を選択してください');
+                    window.App.Dialog.alert('色を選ぶ');
                     return;
                 }
 
@@ -5057,7 +5061,7 @@ App.Studio = {
         if (playerIds.length === 0) {
             const emptyMsg = document.createElement('div');
             emptyMsg.style.cssText = 'color:#aaa; text-align:center; padding:20px; font-size:0.9em; background:rgba(0,0,0,0.3); border-radius:8px;';
-            emptyMsg.innerHTML = '参加者が入ると、ここに並びます。';
+            emptyMsg.innerHTML = '参加者 0人';
             container.appendChild(emptyMsg);
 
             // Insert before participant section
@@ -5104,8 +5108,8 @@ App.Studio = {
                 // Styling
                 if (isSolo) {
                     const isSelected = (this.turnOrder[0] === pid);
-                    const bg = isSelected ? 'rgba(245,158,11,0.3)' : 'rgba(255,255,255,0.05)';
-                    const border = isSelected ? '1px solid #f59e0b' : '1px solid rgba(255,255,255,0.1)';
+                    const bg = isSelected ? 'rgba(201, 162, 74,0.3)' : 'rgba(255,255,255,0.05)';
+                    const border = isSelected ? '1px solid #c9a24a' : '1px solid rgba(255,255,255,0.1)';
                     row.style.cssText = `display:flex; align-items:center; gap:10px; background:${bg}; border:${border}; border-radius:8px; padding:10px 12px; transition:all 0.2s; cursor:pointer;`;
 
                     // In solo mode, clicking a player makes them the challenger and enables the Start button
@@ -5159,10 +5163,10 @@ App.Studio = {
                 const numBadge = document.createElement('div');
                 if (isSolo) {
                     const isSelected = (this.turnOrder[0] === pid);
-                    numBadge.style.cssText = `width:24px; height:24px; border-radius:50%; border:2px solid ${isSelected ? '#f59e0b' : '#666'}; background:${isSelected ? '#f59e0b' : 'transparent'}; display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:all 0.2s;`;
+                    numBadge.style.cssText = `width:24px; height:24px; border-radius:50%; border:2px solid ${isSelected ? '#c9a24a' : '#666'}; background:${isSelected ? '#c9a24a' : 'transparent'}; display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:all 0.2s;`;
                     if (isSelected) numBadge.innerHTML = '<i class="fas fa-check" style="font-size:0.7em; color:#fff;"></i>';
                 } else {
-                    numBadge.style.cssText = 'width:28px; height:28px; border-radius:50%; background:#f59e0b; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:0.9em; flex-shrink:0; box-shadow:0 2px 4px rgba(0,0,0,0.3);';
+                    numBadge.style.cssText = 'width:28px; height:28px; border-radius:50%; background:#c9a24a; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:0.9em; flex-shrink:0; box-shadow:0 2px 4px rgba(0,0,0,0.3);';
                     numBadge.textContent = idx + 1;
                 }
 
@@ -5235,15 +5239,15 @@ App.Studio = {
 
             // Shuffle button
             const shuffleBtn = document.createElement('button');
-            shuffleBtn.style.cssText = 'flex:0 0 auto; white-space:nowrap; padding:10px 16px; border:1px solid rgba(245,158,11,0.4); border-radius:8px; background:rgba(245,158,11,0.15); color:#f59e0b; cursor:pointer; font-size:0.9em; font-weight:bold; transition:all 0.2s;';
+            shuffleBtn.style.cssText = 'flex:0 0 auto; white-space:nowrap; padding:10px 16px; border:1px solid rgba(201, 162, 74,0.4); border-radius:8px; background:rgba(201, 162, 74,0.15); color:#c9a24a; cursor:pointer; font-size:0.9em; font-weight:bold; transition:all 0.2s;';
             shuffleBtn.innerHTML = '<i class="fas fa-random"></i> ランダム';
             shuffleBtn.disabled = isConfirmed;
             if (isConfirmed) {
                 shuffleBtn.style.opacity = '0.3';
                 shuffleBtn.style.cursor = 'default';
             } else {
-                shuffleBtn.onmouseover = () => shuffleBtn.style.background = 'rgba(245,158,11,0.25)';
-                shuffleBtn.onmouseout = () => shuffleBtn.style.background = 'rgba(245,158,11,0.15)';
+                shuffleBtn.onmouseover = () => shuffleBtn.style.background = 'rgba(201, 162, 74,0.25)';
+                shuffleBtn.onmouseout = () => shuffleBtn.style.background = 'rgba(201, 162, 74,0.15)';
             }
             shuffleBtn.onclick = () => {
                 if (isConfirmed) return;
@@ -5258,7 +5262,7 @@ App.Studio = {
 
             // Confirm Button
             const confirmBtn = document.createElement('button');
-            confirmBtn.style.cssText = 'flex:2; padding:12px; border:none; border-radius:8px; background:linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color:#1b1300; cursor:pointer; font-size:1.0em; font-weight:bold; box-shadow:0 4px 12px rgba(245,158,11,0.4); transition:all 0.2s;';
+            confirmBtn.style.cssText = 'flex:2; padding:12px; border:none; border-radius:8px; background:linear-gradient(135deg, #c9a24a 0%, #a8863a 100%); color:#1b1300; cursor:pointer; font-size:1.0em; font-weight:bold; box-shadow:0 4px 12px rgba(201, 162, 74,0.4); transition:all 0.2s;';
 
             if (isConfirmed) {
                 confirmBtn.disabled = true;

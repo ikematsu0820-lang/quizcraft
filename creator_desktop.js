@@ -1,7 +1,7 @@
 /* =========================================================
  * creator_desktop.js — PC版の問題作成（3列レイアウト）
  *
- * 画面幅が広い時（1024px以上）だけ、問題作成を3列に並べる。
+ * PC（768px以上・App.Device）で、問題作成を横に並べる（1100px以上は3列、それより狭いと設定をプレビューの下に）。
  *   左   … 問題一覧（クリックで編集・ドラッグで並べ替え・削除）
  *   中央 … 本番と同じ16:9のプレビューに直接入力（従来の作成画面）
  *   右   … 設定パネル（この問題／見た目／ルール）
@@ -13,7 +13,7 @@
 window.App = window.App || {};
 
 App.CreatorDesktop = {
-    MEDIA: '(min-width: 1024px)',
+    MEDIA: '(min-width: 768px)', // App.Device.PC と同じ
     _home: null, // 移す前の場所 { node: {parent, next} }
 
     isDesktop: function () {
@@ -39,7 +39,7 @@ App.CreatorDesktop = {
                 <div id="cp-warn" class="cm-warn hidden"></div>
                 <div id="cp-qlist"></div>
                 <button type="button" id="cp-new-btn" class="cp-new-btn">＋ 新しい問題</button>
-                <button type="button" id="cp-bulk-btn" class="sm-pc-btn">まとめて入力</button>
+                <button type="button" id="cp-bulk-btn" class="sm-pc-btn">まとめて貼り付け</button>
             </aside>
             <section id="cp-center">
                 <div id="cp-center-head">
@@ -65,7 +65,7 @@ App.CreatorDesktop = {
         view.insertBefore(layout, anchor ? anchor.nextSibling : view.firstChild);
 
         document.getElementById('cp-new-btn').onclick = () => this.newQuestion();
-        // まとめて入力: 右の「この問題」の中の「まとめて入力」を開く（見つけにくいので一覧の下にも入口）
+        // まとめて貼り付け: 右の「この問題」の中の「まとめて貼り付け」を開く（見つけにくいので一覧の下にも入口）
         document.getElementById('cp-bulk-btn').onclick = () => this.openBulk();
         // モニターと同じ描画で、ブリッジ・問題・正解を確認する（creator_mobile.js の確認画面）
         document.getElementById('cp-preview-btn').onclick = () => window.App.CreatorMobile && window.App.CreatorMobile.openPreview();
@@ -137,9 +137,9 @@ App.CreatorDesktop = {
         const scope = document.getElementById('cp-scope');
         if (scope) {
             const k = C.activeInlinePanel;
-            scope.textContent = (k === 'design' || k === 'rules')
-                ? 'セット全体に効く設定です'
-                : (C.editingIndex === null ? '新しい問題の設定' : `Q${C.editingIndex + 1} だけの設定`);
+            // デザイン・ルールはセット全体なので何も書かない。問題ごとの時だけ、どの問題かを出す
+            scope.textContent = (k === 'design' || k === 'rules') ? ''
+                : (C.editingIndex === null ? '' : `Q${C.editingIndex + 1}`);
         }
     },
 
@@ -153,7 +153,7 @@ App.CreatorDesktop = {
 
     openBulk: function () {
         const C = this.C();
-        if (C._bulkTarget && !C._bulkTarget()) { window.App.Ui.showToast('この形式ではまとめて入力は使えません'); return; }
+        if (C._bulkTarget && !C._bulkTarget()) { window.App.Ui.showToast('この形式ではまとめて貼り付けは使えません'); return; }
         if (C.activeInlinePanel !== 'edit') C.toggleInlinePanel('edit');
         document.getElementById('creator-edit-subtab-bulk-btn')?.click();
         setTimeout(() => document.getElementById('creator-bulk-input')?.focus(), 50);
@@ -183,7 +183,7 @@ App.CreatorDesktop = {
         }
 
         if (!qs.length) {
-            box.innerHTML = '<div class="cp-empty">まだ問題がありません。<br>中央に入力して<br>「追加して次へ」を押してください。</div>';
+            box.innerHTML = '<div class="cp-empty">0問</div>';
         } else {
             box.innerHTML = qs.map((q, i) => {
                 const missing = check ? check.missing(q) : [];
