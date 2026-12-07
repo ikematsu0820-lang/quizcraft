@@ -853,9 +853,13 @@ body.cs-kb .cs-epage { top: var(--cs-vv-top, 0px); height: var(--cs-vv-h, 100dvh
 .cs-ebody .cs-q { min-height: 120px; }
 .cs-mv { min-height: 44px; padding: 0 10px; background: none; border: none; color: var(--cs-text); font: 400 var(--fs-sm) var(--cs-body); }
 .cs-mv:disabled { color: var(--cs-line); }
-/* 書く欄の「保存」: 下まで書き進めても押せるように、次へ の左に文字だけで */
-.cs-bsave { margin-left: auto; height: 44px; padding: 0 14px; background: none; border: none; color: var(--cs-gold); font: 400 var(--fs-md) var(--cs-body); }
-.cs-bsave + .cs-next { margin-left: 4px; }
+/* 入力画面の下: 「次へ」「完了」だけ（保存は一覧の下で）。キーボードが出ている時はその真上 */
+.cs-ebar {
+    flex: none; display: flex; padding: 10px var(--qc-bar-pad, 16px) calc(10px + env(safe-area-inset-bottom, 0px));
+    background: var(--cs-s1); border-top: 1px solid var(--cs-line);
+}
+body.cs-kb .cs-ebar { padding-bottom: 8px; }
+.cs-ebar .cs-next { flex: 1; margin-left: 0; height: 48px; border-radius: var(--r-ctl, 8px); }
 /* 一覧の下: 「新しい問題」（押すと右から書く画面）と「保存」だけ。書く欄は一覧の下に置かない */
 .cs-newbar {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; align-items: center; gap: 8px;
@@ -878,6 +882,8 @@ body.cs-kb #cs-screen .cs-newbar { display: none; }
 .cm-head-no { display: none; flex: 1; font-family: var(--cs-disp, inherit); font-weight: 400; font-size: var(--fs-lg); color: var(--qc-accent, #c9a24a); }
 #creator-view.cm-lt .cm-head-no { display: block; }
 #creator-view.cm-lt #cm-head-name, #creator-view.cm-lt #cm-head-rules { display: none; }
+/* 入力画面の下は「次へ」「完了」だけ（保存は一覧の下で） */
+#creator-view.cm-lt #cm-done-btn { display: none !important; }
 .cm-mv { min-height: 44px; padding: 0 10px; background: none; border: none; color: var(--qc-text, #ececef); font-size: var(--fs-sm); font-weight: 400; }
 .cm-mv:disabled { color: #3a3a42; }
 .cm-mv.hidden { display: none; }

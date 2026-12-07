@@ -53,7 +53,6 @@ App.CreatorScript = {
                 <button type="button" class="cs-back qc-back" aria-label="形式選択へ戻る">形式選択</button>
                 <button type="button" class="cs-title"></button>
                 <button type="button" class="cs-hbtn cs-look">見る</button>
-                <button type="button" class="cs-hbtn cs-save">保存</button>
             </header>
             <div class="cs-sub">
                 <span class="cs-kind"></span>
@@ -79,7 +78,6 @@ App.CreatorScript = {
                 <div class="cs-brow">
                     <button type="button" class="cs-plus" aria-label="見出し・解説など">＋</button>
                     <button type="button" class="cs-addalt">＋ 別解</button>
-                    <button type="button" class="cs-bsave">保存</button>
                     <button type="button" class="cs-next">次へ</button>
                 </div>
             </section>
@@ -95,6 +93,7 @@ App.CreatorScript = {
                     <button type="button" class="cs-mv" data-d="1">下へ</button>
                 </header>
                 <div class="cs-ebody"></div>
+                <div class="cs-ebar"></div>
             </div>
             <div class="cs-sheet hidden">
                 <div class="cs-sheet-bg"></div>
@@ -116,8 +115,6 @@ App.CreatorScript = {
         $('.cs-back').onclick = () => this.back();
         $('.cs-title').onclick = () => document.getElementById('creator-set-title')?.click();
         $('.cs-look').onclick = () => this.look();
-        $('.cs-save').onclick = () => this.save();
-        $('.cs-bsave').onclick = () => this.save(); // 下まで書き進めると上の「保存」が見えないので、書く欄にも置く
         el.querySelectorAll('.cs-link').forEach(b => { b.onclick = () => this.M().openSheet(b.dataset.sheet); });
         $('.cs-next').onclick = () => this.next();
         $('.cs-cancel').onclick = () => this.stopEdit();
@@ -125,6 +122,8 @@ App.CreatorScript = {
         $('.cs-new').onclick = () => this.openNew();
         $('.cs-barsave').onclick = () => this.save();
         $('.cs-ebody').appendChild($('.cs-composer')); // 書く欄は、右から入る画面の中だけに置く
+        // 「次へ」「完了」は画面の下に（親指が届く所。キーボードが出ている時はその真上）。保存は一覧の下の「保存」だけ
+        $('.cs-ebar').appendChild($('.cs-next'));
         // 上へ・下へ: 押しても入力欄からフォーカスを外さない（キーボードを閉じない）
         el.querySelectorAll('.cs-mv').forEach(b => {
             b.addEventListener('mousedown', (e) => e.preventDefault());

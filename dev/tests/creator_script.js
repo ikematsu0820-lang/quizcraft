@@ -56,7 +56,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   console.log('undone:', await p.evaluate(() => window.App.Data.createdQuestions.map(q => q.q.slice(0, 4)).join(',')));
   // 保存
   await p.evaluate(() => { window.App.Creator.editingTitle = '日本一クイズ'; });
-  await p.click('#cs-screen .cs-save'); await p.waitForTimeout(1200);
+  await p.click('#cs-screen .cs-barsave'); await p.waitForTimeout(1200);
   await p.evaluate(() => document.querySelector('.qd-ok')?.click()); await p.waitForTimeout(800);
   console.log('saved:', await p.evaluate(() => { const s = window.__fakeDb._get('saved_sets/U1') || {}; return Object.values(s).map(v => `${v.title}:${(v.questions || []).length}`).join(','); }));
   // PC幅では今までの作成画面
