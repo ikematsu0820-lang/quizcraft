@@ -304,10 +304,10 @@ App.CreatorMobile = {
             b.disabled = to < 0 || to >= qs.length;
         });
         if (lt) {
-            // 一問一答と同じ呼び名: 新しい問題は「次へ」（続けて書く）、直す時は「直す」（一覧へ戻る）
+            // 一問一答と同じ呼び名: 新しい問題は「次へ」（続けて書く）、直す時は「完了」（一覧へ戻る）
             if (back) back.textContent = '問題一覧';
             if (doneBtn) doneBtn.textContent = '保存';
-            if (nextBtn) nextBtn.textContent = C.editingIndex === null ? '次へ' : '直す';
+            if (nextBtn) nextBtn.textContent = C.editingIndex === null ? '次へ' : '完了';
         } else if (C.editingIndex === null) {
             if (el) el.textContent = `新しい問題（Q${qs.length + 1}）`;
             if (nextBtn) nextBtn.textContent = '追加して次へ';

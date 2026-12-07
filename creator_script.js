@@ -358,7 +358,7 @@ App.CreatorScript = {
             b.classList.toggle('hidden', this.editIdx === null); // 新しい問題には、上へ・下へは無い
             b.disabled = to < 0 || to >= this.qs().length;
         });
-        el.querySelector('.cs-next').textContent = this.editIdx === null ? '次へ' : '直す';
+        el.querySelector('.cs-next').textContent = this.editIdx === null ? '次へ' : '完了';
         const tc = el.querySelector('.cs-titlechip');
         tc.classList.toggle('hidden', !this._title && !this._note);
         tc.innerHTML = [this._title ? `<span>見出し ${this.esc(this._title)}</span>` : '', this._note ? '<span>解説あり</span>' : ''].join('');
