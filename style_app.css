@@ -873,7 +873,7 @@ body.cs-kb #cs-screen .cs-newbar { display: none; }
 
 /* ---------- 選択式・並べ替え・多答・連想（スマホ）: 一問一答と同じ形 ----------
  *   一覧は #cs-screen（creator_script.js）。入力画面は右から入り、戻ると右へ抜ける。上は ‹・Q番号・上へ・下へ・プレビュー */
-#creator-view.cm-slide-in, #creator-view.cm-slide-out { position: relative; z-index: 1; background: var(--qc-bg, #0b0b0d); box-shadow: -10px 0 28px rgba(0, 0, 0, 0.45); }
+#creator-view.cm-slide-in, #creator-view.cm-slide-out, #creator-view.cm-drag { position: relative; z-index: 1; background: var(--qc-bg, #0b0b0d); box-shadow: -10px 0 28px rgba(0, 0, 0, 0.45); }
 #creator-view.cm-slide-in { animation: cmSlideIn 0.3s cubic-bezier(.2, .8, .2, 1); }
 #creator-view.cm-slide-out { animation: cmSlideOut 0.3s cubic-bezier(.4, 0, .6, 1) forwards; }
 @keyframes cmSlideIn { from { transform: translateX(100%); } to { transform: none; } }

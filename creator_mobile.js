@@ -182,6 +182,21 @@ App.CreatorMobile = {
         document.getElementById('cm-edit-bulk-btn').onclick = () => this.openSheet('bulk');
         document.getElementById('cm-save-btn').onclick = () => C().save();
         document.getElementById('cm-back-btn').onclick = () => this.backToList();
+        // 選択式・並べ替え・多答・連想: 右へスワイプで一覧へ（‹ と同じ）
+        if (window.App.SwipeBack) {
+            const view = this.view();
+            window.App.SwipeBack.attach(view, {
+                can: () => this.screen === 'edit' && this.listType() && !document.body.classList.contains('cm-noscroll')
+                    && document.getElementById('cm-sheet')?.classList.contains('hidden') !== false,
+                target: () => view,
+                start: () => {
+                    this._swipeGhost = this.listGhost(this._listY || 0);
+                    view.classList.add('cm-drag');
+                },
+                back: (x) => { this._swipeX = x; this.backToList(); this.endSwipe(); },
+                cancel: () => this.endSwipe(true)
+            });
+        }
         document.getElementById('cm-next-btn').onclick = () => this.next();
         document.getElementById('cm-done-btn').onclick = () => this.finish();
         // セットの設定の入口は、入力画面の上の札（ルール・デザイン）にまとめた（play_style.js updateChip）
@@ -452,11 +467,38 @@ App.CreatorMobile = {
             window.scrollTo(0, y);
             if (flashIdx !== undefined && S) S.flyIn(flashIdx, false);
         };
+        // スワイプで戻る時: 指を離した位置から右へ抜ける
+        if (this._swipeX !== undefined && this._swipeGhost) {
+            const view = this.view(), ghost = this._swipeGhost;
+            this._swipeGhost = null; this._swipeX = undefined;
+            document.activeElement && document.activeElement.blur && document.activeElement.blur();
+            view.style.transition = 'transform 0.22s ease-out';
+            view.style.transform = 'translateX(100%)';
+            clearTimeout(this._slideT);
+            this._slideT = setTimeout(() => {
+                view.style.transition = ''; view.style.transform = '';
+                view.classList.remove('cm-drag');
+                ghost.remove();
+                done();
+            }, 230);
+            return;
+        }
         if (reduce) return done();
         if (S) S.renderCards();
         const ghost = this.listGhost(y);
         document.activeElement && document.activeElement.blur && document.activeElement.blur();
         this.runSlide('cm-slide-out', ghost, done);
+    },
+    // スワイプの後片付け（戻れなかった時・やめた時は元の位置へ）
+    endSwipe: function (cancelled) {
+        this._swipeX = undefined;
+        const g = this._swipeGhost;
+        if (!g) return; // slideBack が使った
+        this._swipeGhost = null;
+        const view = this.view();
+        view.style.transition = 'transform 0.2s ease-out';
+        view.style.transform = '';
+        setTimeout(() => { view.style.transition = ''; view.classList.remove('cm-drag'); g.remove(); }, 220);
     },
     // 動いている間だけ下に見せる一覧の写し（押せない）
     listGhost: function (y) {
