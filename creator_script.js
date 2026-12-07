@@ -81,6 +81,7 @@ App.CreatorScript = {
                 <div class="cs-brow">
                     <button type="button" class="cs-plus" aria-label="見出し・解説など">＋</button>
                     <button type="button" class="cs-addalt">＋ 別解</button>
+                    <button type="button" class="cs-bsave">保存</button>
                     <button type="button" class="cs-next">次へ</button>
                 </div>
             </section>
@@ -105,6 +106,7 @@ App.CreatorScript = {
         $('.cs-title').onclick = () => document.getElementById('creator-set-title')?.click();
         $('.cs-look').onclick = () => this.look();
         $('.cs-save').onclick = () => this.save();
+        $('.cs-bsave').onclick = () => this.save(); // 下まで書き進めると上の「保存」が見えないので、書く欄にも置く
         el.querySelectorAll('.cs-link').forEach(b => { b.onclick = () => this.M().openSheet(b.dataset.sheet); });
         $('.cs-next').onclick = () => this.next();
         $('.cs-cancel').onclick = () => this.stopEdit();

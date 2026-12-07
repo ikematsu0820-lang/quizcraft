@@ -839,3 +839,6 @@ html body :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-mai
 .cs-mv { min-height: 32px; padding: 0 8px; background: none; border: none; color: var(--cs-text); font: 400 var(--fs-sm) var(--cs-body); }
 .cs-mv:disabled { color: var(--cs-line); }
 .cs-mv + .cs-cancel { margin-left: 4px; }
+/* 書く欄の「保存」: 下まで書き進めても押せるように、次へ の左に文字だけで */
+.cs-bsave { margin-left: auto; height: 44px; padding: 0 14px; background: none; border: none; color: var(--cs-gold); font: 400 var(--fs-md) var(--cs-body); }
+.cs-bsave + .cs-next { margin-left: 4px; }
