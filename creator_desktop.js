@@ -38,6 +38,7 @@ App.CreatorDesktop = {
                 </div>
                 <div id="cp-warn" class="cm-warn hidden"></div>
                 <div id="cp-qlist"></div>
+                <div id="cp-undo" class="cp-undo hidden"><span></span><button type="button">元に戻す</button></div>
                 <button type="button" id="cp-new-btn" class="cp-new-btn">＋ 新しい問題</button>
                 <button type="button" id="cp-bulk-btn" class="sm-pc-btn">まとめて貼り付け</button>
             </aside>
@@ -47,7 +48,7 @@ App.CreatorDesktop = {
                     <button type="button" id="cp-preview-btn" class="cp-preview-btn">プレビュー</button>
                 </div>
                 <div id="cp-center-slot"></div>
-                <div class="cp-shortcuts">Ctrl / ⌘ + Enter：追加して次へ（直して次へ）　　Ctrl / ⌘ + S：保存して完了</div>
+                <div class="cp-shortcuts">Enter：次の欄へ・最後の欄で追加　　Shift + Enter：改行　　Ctrl / ⌘ + S：保存</div>
             </section>
             <aside id="cp-right">
                 <div class="cp-tabs" role="tablist">
@@ -65,6 +66,7 @@ App.CreatorDesktop = {
         view.insertBefore(layout, anchor ? anchor.nextSibling : view.firstChild);
 
         document.getElementById('cp-new-btn').onclick = () => this.newQuestion();
+        document.querySelector('#cp-undo button').onclick = () => this.undoDelete();
         // まとめて貼り付け: 右の「この問題」の中の「まとめて貼り付け」を開く（見つけにくいので一覧の下にも入口）
         document.getElementById('cp-bulk-btn').onclick = () => this.openBulk();
         // モニターと同じ描画で、ブリッジ・問題・正解を確認する（creator_mobile.js の確認画面）
@@ -192,7 +194,7 @@ App.CreatorDesktop = {
                     <div class="cp-qrow${on ? ' cp-on-row' : ''}${missing.length ? ' cm-bad' : ''}" data-idx="${i}" title="${this.esc(q.q)}">
                         <span class="cm-handle" aria-label="ドラッグで並べ替え">⋮⋮</span>
                         <span class="cp-qnum">Q${i + 1}</span>
-                        <span class="cp-qtext">${this.esc(q.q || '（問題文なし）')}${missing.length ? `<small>未完成：${this.esc(missing.join('・'))}</small>` : ''}</span>
+                        <span class="cp-qtext">${this.rowBody(q, missing)}</span>
                         <button type="button" class="cm-qdel" data-idx="${i}" aria-label="Q${i + 1}を削除">×</button>
                     </div>`;
             }).join('');
@@ -203,7 +205,7 @@ App.CreatorDesktop = {
                 };
             });
             box.querySelectorAll('.cm-qdel').forEach(btn => {
-                btn.onclick = (e) => { e.stopPropagation(); C.delete(parseInt(btn.dataset.idx, 10)); };
+                btn.onclick = (e) => { e.stopPropagation(); this.remove(parseInt(btn.dataset.idx, 10)); };
             });
         }
 
@@ -223,6 +225,53 @@ App.CreatorDesktop = {
         }
         this.renderEditTitle();
         this.renderTabs();
+    },
+
+    // 一覧の1行: 問題文（2行まで）と正解の札（スマホのカードと同じ）
+    rowBody: function (q, missing) {
+        const S = window.App.CreatorScript;
+        let tags = [];
+        try { tags = S && S.tagsOf ? S.tagsOf(q).filter(x => String(x.s ?? '').trim()) : []; } catch (e) { tags = []; }
+        const MAX = 4;
+        const tagHtml = missing.length ? `<small class="cp-qmiss">未完成：${this.esc(missing.join('・'))}</small>`
+            : (tags.length ? `<span class="cp-qtags">${tags.slice(0, MAX).map(x => `<span class="cp-qtag${x.on ? '' : ' alt'}">${this.esc(x.s)}</span>`).join('')}${tags.length > MAX ? `<span class="cp-qmore">+${tags.length - MAX}</span>` : ''}</span>` : '');
+        return `${q.title ? `<span class="cp-qtitle">${this.esc(q.title)}</span>` : ''}<span class="cp-qq">${this.esc(q.q || '（問題文なし）')}</span>${tagHtml}`;
+    },
+
+    // 削除は確かめずにすぐ消し、「元に戻す」を出す（スマホと同じ）
+    remove: function (i) {
+        const C = this.C();
+        const qs = window.App.Data.createdQuestions;
+        const [q] = qs.splice(i, 1);
+        if (!q) return;
+        this._undo = { q, i };
+        if (C.editingIndex === i) C.resetForm();
+        else if (C.editingIndex !== null && C.editingIndex > i) C.editingIndex--;
+        C.renderList();
+        if (!qs.length) {
+            const sel = document.getElementById('creator-q-type');
+            if (sel) { sel.disabled = false; C.renderForm(sel.value); }
+            document.getElementById('creator-type-locked-msg')?.classList.add('hidden');
+        }
+        window.App.CreatorDraft && window.App.CreatorDraft.saveSoon();
+        const u = document.getElementById('cp-undo');
+        const t = String(q.q || '');
+        u.querySelector('span').textContent = `Q${i + 1}「${t.slice(0, 7)}${t.length > 7 ? '…' : ''}」を削除`;
+        u.classList.remove('hidden');
+        clearTimeout(this._undoT);
+        this._undoT = setTimeout(() => u.classList.add('hidden'), 6000);
+    },
+
+    undoDelete: function () {
+        if (!this._undo) return;
+        const C = this.C();
+        const { q, i } = this._undo;
+        this._undo = null;
+        window.App.Data.createdQuestions.splice(i, 0, q);
+        if (C.editingIndex !== null && C.editingIndex >= i) C.editingIndex++;
+        document.getElementById('cp-undo').classList.add('hidden');
+        C.renderList();
+        window.App.CreatorDraft && window.App.CreatorDraft.saveSoon();
     },
 
     // 書きかけの新しい問題があれば、移る前に追加するか確認する。
@@ -282,7 +331,7 @@ App.CreatorDesktop = {
         if (!row) return;
         row.classList.toggle('cm-bad', missing.length > 0);
         const t = row.querySelector('.cp-qtext');
-        if (t) t.innerHTML = `${this.esc(draft.q || '（問題文なし）')}${missing.length ? `<small>未完成：${this.esc(missing.join('・'))}</small>` : ''}`;
+        if (t) t.innerHTML = this.rowBody(draft, missing);
     },
 
     // ---------------------------------------------------------

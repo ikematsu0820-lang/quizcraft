@@ -41,6 +41,7 @@ run bulk_edit
 run panel_paste_reopen "reopened: 3 rows"
 run saved_list "sp 0 overlaps of 16 / short rows=0"
 run host_laptop "visible=true"
+run pc_list_tags "undo 1"
 PENS=otetski run buzz_wrong_self "otetski 並びなし: answerer=undefined | 自分のボタン: (ボタンなし)"
 LOADER=1 run lobby_count "after start: 2"
 SIZES=1440x900 run assoc_wide "重なり=なし"

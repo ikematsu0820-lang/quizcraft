@@ -4864,14 +4864,14 @@ body.cm-noscroll { overflow: hidden; }
 }
 #creator-view.cp-on #cp-layout {
     display: grid;
-    grid-template-columns: 260px minmax(0, 1fr) 360px;
+    grid-template-columns: 300px minmax(0, 1fr) 360px;
     gap: 18px;
     align-items: start;
 }
 /* 右の設定パネルと重複する従来のタブは使わない */
 /* 広くないPC（768〜1099px）: 一覧とプレビューの2列。設定はプレビューの下 */
 @media (max-width: 1099px) {
-    #creator-view.cp-on #cp-layout { grid-template-columns: 220px minmax(0, 1fr); }
+    #creator-view.cp-on #cp-layout { grid-template-columns: 260px minmax(0, 1fr); }
     #creator-view.cp-on #cp-right { grid-column: 2; position: static; max-height: none; }
 }
 #creator-view.cp-on #creator-action-bar,
@@ -4914,6 +4914,20 @@ body.cm-noscroll { overflow: hidden; }
     border-radius: 10px;
     cursor: pointer;
 }
+.cp-undo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 8px;
+    padding: 4px 4px 4px 12px;
+    border-radius: 10px;
+    background: #1d2430;
+    color: #e5e5e8;
+    font-size: var(--fs-sm);
+}
+.cp-undo.hidden { display: none; }
+.cp-undo span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cp-undo button { padding: 0 10px; background: none; border: none; color: var(--qc-accent, #c9a24a); font-size: var(--fs-sm); font-weight: 500; cursor: pointer; }
 .cp-qrow:hover { border-color: #3b4658; }
 .cp-qrow.cp-on-row { border-color: #c9a24a; background: rgba(201, 162, 74, 0.08); }
 .cp-qrow.cm-bad { border-color: #ef4444; background: rgba(239, 68, 68, 0.1); }
@@ -4924,13 +4938,38 @@ body.cm-noscroll { overflow: hidden; }
 .cp-qtext {
     flex: 1;
     min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 4px 0;
     color: #e5e5e8;
     font-size: var(--fs-sm);
-    white-space: nowrap;
+}
+.cp-qq {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    line-height: 1.45;
+    word-break: break-all;
+}
+.cp-qtitle { color: var(--qc-sub, #9aa3b2); font-size: var(--fs-xs); }
+.cp-qtags { display: flex; flex-wrap: wrap; gap: 4px; }
+.cp-qtag {
+    max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
+    white-space: nowrap;
+    padding: 0 8px;
+    border-radius: 3px;
+    background: var(--qc-accent, #c9a24a);
+    color: var(--qc-accent-ink, #1a1a1a);
+    font-size: var(--fs-xs);
+    line-height: 1.6;
 }
-.cp-qtext small { display: block; color: #f87171; font-size: var(--fs-sm); }
+.cp-qtag.alt { background: transparent; color: var(--qc-accent, #c9a24a); box-shadow: inset 0 0 0 1px rgba(201, 162, 74, 0.55); }
+.cp-qmore { color: var(--qc-sub, #9aa3b2); font-size: var(--fs-xs); line-height: 1.6; }
+.cp-qtext .cp-qmiss { display: block; color: #f87171; font-size: var(--fs-xs); }
 .cp-empty {
     padding: 18px 8px;
     color: #8b8b95;

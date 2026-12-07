@@ -303,7 +303,15 @@ App.CreatorScript = {
     },
 
     // 選択式・並べ替え・多答・連想のカード: 金の札 = 正解（並べ替えは正しい順）、枠だけの札 = ほかの選択肢・ヒント
-    cardHtml: function (q, i, missing) {
+    // 問題の札（PCの問題一覧でも使う）: [{ s: 文字, on: 正解なら true }]
+    tagsOf: function (q) {
+        const arr = (v) => Array.isArray(v) ? v : (v === undefined || v === null || v === '' ? [] : (typeof v === 'object' ? Object.values(v) : [v]));
+        const t = q.type || '';
+        if (/^(choice|sort|assoc|multi)/.test(t)) return this.listTags(q);
+        return arr(q.correct).map((a, k) => ({ s: a, on: !k }));
+    },
+
+    listTags: function (q) {
         const arr = (v) => Array.isArray(v) ? v : (v === undefined || v === null || v === '' ? [] : (typeof v === 'object' ? Object.values(v) : [v]));
         const c = arr(q.c).map(x => (x && typeof x === 'object') ? (x.text ?? x.t ?? '') : x);
         const t = q.type || '';
@@ -319,6 +327,11 @@ App.CreatorScript = {
         } else {
             tags = c.map(x => ({ s: x, on: true }));
         }
+        return tags;
+    },
+
+    cardHtml: function (q, i, missing) {
+        const tags = this.listTags(q);
         const tagHtml = missing.length ? `<span class="cs-tag none">未完成：${this.esc(missing.join('・'))}</span>`
             : tags.filter(x => String(x.s ?? '').trim()).map(x => `<span class="cs-tag${x.on ? '' : ' alt'}">${this.esc(x.s)}</span>`).join('');
         return `<div class="cs-card${missing.length ? ' bad' : ''}" data-i="${i}">
