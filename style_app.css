@@ -832,13 +832,28 @@ html body :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-mai
 :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) .ps-title { font-size: var(--fs-lg) !important; font-weight: 500 !important; }
 :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) .ps-title .ps-format { display: block; font-size: var(--fs-xs) !important; color: var(--qc-accent) !important; font-weight: 500 !important; margin-bottom: 2px; }
 
-/* ---------- 一問一答: 直す時は、書く欄をそのカードの場所に開く ----------
- *   下の帯で直すと、キーボードが出た時に書く欄だけで画面が埋まり、問題の前後が見えなかった */
-#cs-screen.cs-inline .cs-card.on { display: none; }
-#cs-screen.cs-inline .cs-cards .cs-composer { position: static; z-index: auto; border-top: none; border-bottom: 1px solid var(--cs-line); background: var(--cs-gold-soft); scroll-margin-top: 8px; }
-.cs-mv { min-height: 32px; padding: 0 8px; background: none; border: none; color: var(--cs-text); font: 400 var(--fs-sm) var(--cs-body); }
+/* ---------- 一問一答: 直す時は、右から入る画面で ----------
+ *   上に問題、その下に正解。キーボードは下から出るだけで、書く欄が押しつぶされない。戻ると右へ抜けて一覧が見える */
+.cs-epage {
+    position: fixed; left: 0; right: 0; top: 0; height: 100dvh; z-index: 35;
+    display: flex; flex-direction: column; background: var(--cs-bg);
+    transform: translateX(100%); visibility: hidden;
+    transition: transform 0.3s cubic-bezier(.2, .8, .2, 1), visibility 0s linear 0.3s;
+}
+.cs-epage.open { transform: none; visibility: visible; transition: transform 0.3s cubic-bezier(.2, .8, .2, 1); }
+body.cs-kb .cs-epage { top: var(--cs-vv-top, 0px); height: var(--cs-vv-h, 100dvh); }
+@media (prefers-reduced-motion: reduce) { .cs-epage, .cs-epage.open { transition: none; } }
+.cs-ehead {
+    flex: none; display: flex; align-items: center; gap: 4px; min-height: 52px; box-sizing: border-box;
+    padding: env(safe-area-inset-top, 0px) 8px 0; border-bottom: 1px solid var(--cs-line);
+}
+.cs-eno { flex: 1; font-family: var(--cs-disp); font-weight: 400; font-size: var(--fs-lg); color: var(--cs-gold); }
+.cs-ebody { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+.cs-ebody .cs-composer { position: static; z-index: auto; border-top: none; background: transparent; padding-top: 16px; padding-bottom: 24px; }
+.cs-ebody .cs-crow { display: none; }
+.cs-ebody .cs-q { min-height: 120px; }
+.cs-mv { min-height: 44px; padding: 0 10px; background: none; border: none; color: var(--cs-text); font: 400 var(--fs-sm) var(--cs-body); }
 .cs-mv:disabled { color: var(--cs-line); }
-.cs-mv + .cs-cancel { margin-left: 4px; }
 /* 書く欄の「保存」: 下まで書き進めても押せるように、次へ の左に文字だけで */
 .cs-bsave { margin-left: auto; height: 44px; padding: 0 14px; background: none; border: none; color: var(--cs-gold); font: 400 var(--fs-md) var(--cs-body); }
 .cs-bsave + .cs-next { margin-left: 4px; }

@@ -67,8 +67,6 @@ App.CreatorScript = {
                 <div class="cs-crow">
                     <span class="cs-no"></span>
                     <span class="cs-mode"></span>
-                    <button type="button" class="cs-mv hidden" data-d="-1">上へ</button>
-                    <button type="button" class="cs-mv hidden" data-d="1">下へ</button>
                     <button type="button" class="cs-cancel hidden">やめる</button>
                 </div>
                 <div class="cs-titlechip hidden"></div>
@@ -85,6 +83,15 @@ App.CreatorScript = {
                     <button type="button" class="cs-next">次へ</button>
                 </div>
             </section>
+            <div class="cs-epage" aria-hidden="true">
+                <header class="cs-ehead">
+                    <button type="button" class="cs-eback qc-back" aria-label="問題一覧へ戻る">問題一覧</button>
+                    <b class="cs-eno"></b>
+                    <button type="button" class="cs-mv" data-d="-1">上へ</button>
+                    <button type="button" class="cs-mv" data-d="1">下へ</button>
+                </header>
+                <div class="cs-ebody"></div>
+            </div>
             <div class="cs-sheet hidden">
                 <div class="cs-sheet-bg"></div>
                 <div class="cs-sheet-panel">
@@ -110,6 +117,7 @@ App.CreatorScript = {
         el.querySelectorAll('.cs-link').forEach(b => { b.onclick = () => this.M().openSheet(b.dataset.sheet); });
         $('.cs-next').onclick = () => this.next();
         $('.cs-cancel').onclick = () => this.stopEdit();
+        $('.cs-eback').onclick = () => this.stopEdit();
         // 上へ・下へ: 押しても入力欄からフォーカスを外さない（キーボードを閉じない）
         el.querySelectorAll('.cs-mv').forEach(b => {
             b.addEventListener('mousedown', (e) => e.preventDefault());
@@ -182,11 +190,17 @@ App.CreatorScript = {
         this.placeholders();
         const scr = document.getElementById('cs-screen');
         const comp = scr.querySelector('.cs-composer');
-        // 直している時は、書く欄をそのカードの場所に開く（下の帯にしない）。書く欄の要素は動かさず、カードをその前後に並べ直す
+        // 直している時は、右から入る「直す」の画面に書く欄を移す（上に問題、下からキーボード）
         const inList = this.editIdx !== null && this.editIdx < qs.length;
-        scr.classList.toggle('cs-inline', inList);
-        [...box.children].forEach(c => { if (c !== comp) c.remove(); });
-        if (!inList && comp.parentNode !== scr) scr.insertBefore(comp, scr.querySelector('.cs-sheet'));
+        const page = scr.querySelector('.cs-epage');
+        if (inList && comp.parentNode !== page.querySelector('.cs-ebody')) page.querySelector('.cs-ebody').appendChild(comp);
+        if (!inList && comp.parentNode !== scr) scr.insertBefore(comp, page);
+        if (page.classList.contains('open') !== inList) {
+            page.classList.toggle('open', inList);
+            page.setAttribute('aria-hidden', inList ? 'false' : 'true');
+            document.body.classList.toggle('cs-editing', inList);
+        }
+        box.innerHTML = '';
         if (!qs.length) {
             // 空のセット: 1問ずつ書くか、メモアプリにまとめて書いたものを貼るか
             box.insertAdjacentHTML('afterbegin', `<div class="cs-empty">
@@ -216,12 +230,7 @@ App.CreatorScript = {
             </div>`;
         }).join('');
         const cards = [...tpl.content.children];
-        if (inList) {
-            if (comp.parentNode !== box) box.appendChild(comp);
-            cards.forEach((c, i) => box.insertBefore(c, i <= this.editIdx ? comp : null));
-        } else {
-            cards.forEach(c => box.appendChild(c));
-        }
+        cards.forEach(c => box.appendChild(c));
         box.querySelectorAll('.cs-card').forEach(card => {
             const i = parseInt(card.dataset.i, 10);
             card.querySelector('.cs-card-in').onclick = () => {
@@ -280,9 +289,9 @@ App.CreatorScript = {
         el.querySelector('.cs-no').textContent = `Q.${n}`;
         el.querySelector('.cs-mode').textContent = this.editIdx === null ? '' : 'を直す';
         el.querySelector('.cs-cancel').classList.toggle('hidden', this.editIdx === null);
+        el.querySelector('.cs-eno').textContent = this.editIdx === null ? '' : `Q.${this.editIdx + 1}`;
         el.querySelectorAll('.cs-mv').forEach(b => {
             const to = this.editIdx === null ? -1 : this.editIdx + (+b.dataset.d);
-            b.classList.toggle('hidden', this.editIdx === null);
             b.disabled = to < 0 || to >= this.qs().length;
         });
         el.querySelector('.cs-next').textContent = this.editIdx === null ? '次へ' : '直す';
@@ -318,15 +327,14 @@ App.CreatorScript = {
     scrollCardsToFocus: function () {
         const box = document.querySelector('#cs-screen .cs-cards');
         if (!box) return;
-        const comp = box.querySelector('.cs-composer');
-        if (comp) { comp.scrollIntoView({ block: 'start' }); return; }
+        if (this.editIdx !== null) return; // 直す画面では、問題は上に出ている
         const on = box.querySelector('.cs-card.on');
         if (on) on.scrollIntoView({ block: 'nearest' }); else box.scrollTop = box.scrollHeight;
     },
     fitPad: function () {
         const comp = document.querySelector('#cs-screen .cs-composer');
         const pad = document.querySelector('#cs-screen .cs-pad');
-        const fixed = comp && !comp.closest('.cs-cards');
+        const fixed = comp && comp.parentNode && comp.parentNode.id === 'cs-screen';
         if (comp && pad) pad.style.height = ((fixed ? comp.offsetHeight : 0) + 24) + 'px';
         if (comp) document.documentElement.style.setProperty('--cs-comp-h', (fixed ? comp.offsetHeight : 0) + 'px');
     },
@@ -334,7 +342,7 @@ App.CreatorScript = {
         const t = document.querySelector('#cs-screen .cs-q');
         if (!t) return;
         t.style.height = 'auto';
-        t.style.height = Math.min(t.scrollHeight, 140) + 'px';
+        t.style.height = Math.min(t.scrollHeight, this.editIdx === null ? 140 : 320) + 'px';
         this.fitPad();
     },
 
@@ -369,11 +377,12 @@ App.CreatorScript = {
         this.commitDraftSilently();
         this.editIdx = i;
         this.fill(this.qs()[i]);
+        this._fromY = window.scrollY;
+        document.activeElement && document.activeElement.blur && document.activeElement.blur();
         this.renderCards();
         this.fitPad();
-        const q = document.querySelector('#cs-screen .cs-q');
-        if (q) { q.focus({ preventScroll: true }); q.setSelectionRange(q.value.length, q.value.length); }
-        this.scrollCardsToFocus();
+        this.autoGrow();
+        const b = document.querySelector('#cs-screen .cs-ebody'); if (b) b.scrollTop = 0;
     },
 
     // やめる: 直すのをやめて一覧へ（キーボードを閉じる）
@@ -409,7 +418,6 @@ App.CreatorScript = {
         this.renderCards();
         this.renderComposerHead();
         C.renderList && C.renderList();
-        this.scrollCardsToFocus();
         window.App.CreatorDraft && window.App.CreatorDraft.saveSoon();
     },
 
