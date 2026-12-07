@@ -170,9 +170,24 @@ App.CreatorScript = {
         }
     },
 
+    // 選択式・並べ替え・多答・連想（スマホ）: 一覧はこの画面と同じ。書く・直すのは今までの入力画面が右から入る
+    listType: function () {
+        const M = this.M();
+        const view = document.getElementById('creator-view');
+        if (!M || !view || view.classList.contains('hidden') || !M.isMobile()) return false;
+        if (M.isBoardSet && M.isBoardSet()) return false;
+        const T = window.App.Territory;
+        if (T && T.isOn && T.isOn(window.App.Data.currentConfig || {})) return false;
+        const t = window.App.Creator && window.App.Creator.currentType || '';
+        return /^(choice_single|sort|multi|assoc)/.test(t);
+    },
+    listOnly: function () { return this.listType() && this.M().screen === 'list'; },
+
     apply: function () {
-        const on = this.active();
+        const lo = !this.active() && this.listOnly();
+        const on = this.active() || lo;
         document.body.classList.toggle('cs-on', on);
+        document.body.classList.toggle('cs-lo', lo);
         if (!on) { this.closeSheet(); return; }
         this.ensureDom();
         this.render();
@@ -184,7 +199,8 @@ App.CreatorScript = {
         const $ = (s) => el.querySelector(s);
         $('.cs-title').textContent = (document.getElementById('creator-set-title')?.textContent || '').trim() || 'セット名';
         const chip = window.App.PlayStyle && window.App.PlayStyle.shortLabel ? window.App.PlayStyle.shortLabel() : '';
-        $('.cs-kind').textContent = '一問一答' + (chip ? ` ・ ${chip}` : '');
+        const name = this.listType() ? this.M().formatLabel().name : '一問一答';
+        $('.cs-kind').textContent = name + (chip ? ` ・ ${chip}` : '');
         this.renderCards();
         this.renderComposerHead();
         this.fitPad();
@@ -208,6 +224,12 @@ App.CreatorScript = {
             document.body.classList.toggle('cs-editing', inList);
         }
         box.innerHTML = '';
+        const lo = this.listType();
+        if (!qs.length && lo) {
+            box.insertAdjacentHTML('afterbegin', `<div class="cs-empty"><button type="button" class="cs-paste-btn">まとめて貼り付け</button></div>`);
+            box.querySelector('.cs-paste-btn').onclick = () => this.M().openSheet('bulk');
+            return;
+        }
         if (!qs.length) {
             // 空のセット: 1問ずつ書くか、メモアプリにまとめて書いたものを貼るか
             box.insertAdjacentHTML('afterbegin', `<div class="cs-empty">
@@ -222,7 +244,9 @@ App.CreatorScript = {
             return;
         }
         const tpl = document.createElement('template');
+        const check = window.App.QuizCheck;
         tpl.innerHTML = qs.map((q, i) => {
+            if (lo) return this.cardHtml(q, i, check ? check.missing(q) : []);
             const ans = Array.isArray(q.correct) ? q.correct : (q.correct ? [q.correct] : []);
             return `<div class="cs-card${i === this.editIdx ? ' on' : ''}${ans.length ? '' : ' bad'}" data-i="${i}">
                 <div class="cs-card-in">
@@ -265,6 +289,38 @@ App.CreatorScript = {
                 },
             });
         }
+    },
+
+    // 選択式・並べ替え・多答・連想のカード: 金の札 = 正解（並べ替えは正しい順）、枠だけの札 = ほかの選択肢・ヒント
+    cardHtml: function (q, i, missing) {
+        const arr = (v) => Array.isArray(v) ? v : (v === undefined || v === null || v === '' ? [] : (typeof v === 'object' ? Object.values(v) : [v]));
+        const c = arr(q.c).map(x => (x && typeof x === 'object') ? (x.text ?? x.t ?? '') : x);
+        const t = q.type || '';
+        let tags = [];
+        if (t === 'choice') {
+            const ok = new Set(arr(q.correct).map(Number));
+            tags = c.map((x, k) => ({ s: x, on: ok.has(k) }));
+        } else if (t === 'sort') {
+            const order = typeof q.correct === 'string' ? q.correct.split('') : [];
+            tags = (order.length === c.length ? order.map(ch => c[ch.charCodeAt(0) - 65]) : c).map((x, k) => ({ s: `${k + 1}. ${x}`, on: true }));
+        } else if (t.startsWith('assoc')) {
+            tags = arr(q.correct).map(x => ({ s: x, on: true })).concat(c.map(x => ({ s: x, on: false })));
+        } else {
+            tags = c.map(x => ({ s: x, on: true }));
+        }
+        const tagHtml = missing.length ? `<span class="cs-tag none">未完成：${this.esc(missing.join('・'))}</span>`
+            : tags.filter(x => String(x.s ?? '').trim()).map(x => `<span class="cs-tag${x.on ? '' : ' alt'}">${this.esc(x.s)}</span>`).join('');
+        return `<div class="cs-card${missing.length ? ' bad' : ''}" data-i="${i}">
+            <div class="cs-card-in">
+                <b class="cs-cno">Q.${i + 1}</b>
+                <div class="cs-cbody">
+                    ${q.title ? `<span class="cs-ctitle">${this.esc(q.title)}</span>` : ''}
+                    <p class="cs-cq">${this.esc(q.q || '')}</p>
+                    <div class="cs-ctags">${tagHtml}</div>
+                </div>
+            </div>
+            <button type="button" class="cs-del">削除</button>
+        </div>`;
     },
 
     // 左にずらすと「削除」が出る
@@ -378,6 +434,7 @@ App.CreatorScript = {
     },
 
     startEdit: function (i) {
+        if (this.listType()) return this.M().slideTo(i);
         if (this.editIdx === null) { // 書きかけの新しい問題（正解がまだ）は、直し終わったら書く欄に戻す
             const v = this.read();
             this._newDraft = (v.q && v.ans.length) ? null : v;
@@ -396,6 +453,7 @@ App.CreatorScript = {
     // やめる: 直すのをやめて一覧へ（キーボードを閉じる）
     // 新しい問題: 右から書く画面を出して、すぐ書ける
     openNew: function () {
+        if (this.listType()) return this.M().slideTo(null);
         this.editIdx = null;
         this.pageOpen = true;
         this.renderComposerHead();
@@ -603,7 +661,7 @@ App.CreatorScript = {
         this.M().screen = 'edit';
     },
     look: function () {
-        this.prepPreview();
+        if (!this.listType()) this.prepPreview();
         this.M().openPreview();
     },
 

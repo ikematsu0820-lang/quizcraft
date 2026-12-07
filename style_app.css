@@ -866,3 +866,18 @@ body.cs-kb .cs-epage { top: var(--cs-vv-top, 0px); height: var(--cs-vv-h, 100dvh
 .cs-new { flex: 1; height: 48px; border: none; border-radius: var(--r-ctl, 8px); background: var(--cs-gold); color: var(--cs-gold-ink); font: 500 var(--fs-md) var(--cs-body); }
 .cs-new:active { filter: brightness(0.92); }
 body.cs-kb #cs-screen .cs-newbar { display: none; }
+
+/* ---------- 選択式・並べ替え・多答・連想（スマホ）: 一問一答と同じ形 ----------
+ *   一覧は #cs-screen（creator_script.js）。入力画面は右から入り、戻ると右へ抜ける。上は ‹・Q番号・上へ・下へ・プレビュー */
+#creator-view.cm-slide-in, #creator-view.cm-slide-out { position: relative; z-index: 1; background: var(--qc-bg, #0b0b0d); box-shadow: -10px 0 28px rgba(0, 0, 0, 0.45); }
+#creator-view.cm-slide-in { animation: cmSlideIn 0.3s cubic-bezier(.2, .8, .2, 1); }
+#creator-view.cm-slide-out { animation: cmSlideOut 0.3s cubic-bezier(.4, 0, .6, 1) forwards; }
+@keyframes cmSlideIn { from { transform: translateX(100%); } to { transform: none; } }
+@keyframes cmSlideOut { from { transform: none; } to { transform: translateX(100%); } }
+.cs-ghost-list .cs-epage { display: none; }
+.cm-head-no { display: none; flex: 1; font-family: var(--cs-disp, inherit); font-weight: 400; font-size: var(--fs-lg); color: var(--qc-accent, #c9a24a); }
+#creator-view.cm-lt .cm-head-no { display: block; }
+#creator-view.cm-lt #cm-head-name, #creator-view.cm-lt #cm-head-rules { display: none; }
+.cm-mv { min-height: 44px; padding: 0 10px; background: none; border: none; color: var(--qc-text, #ececef); font-size: var(--fs-sm); font-weight: 400; }
+.cm-mv:disabled { color: #3a3a42; }
+.cm-mv.hidden { display: none; }
