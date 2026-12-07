@@ -5,6 +5,7 @@
  *   App.Dialog.alert('保存しました')                                       → Promise（待たなくてよい）
  *   await App.Dialog.prompt('セット名', '初期値', { placeholder })          → 文字 / null（やめた）
  *   await App.Dialog.number('得点', 10, { min, max })                       → 数 / null
+ *   await App.Dialog.choose('…', [{ label, value, kind: 'ok'|'danger'|'plain' }]) → 押したボタンの value / null（外を押した）
  *
  * 見た目は放送卓風（黒×アンバー）。スマホでは下から出る。
  * =======================================================*/
@@ -29,6 +30,9 @@ App.Dialog = {
 .qd-cancel { background:#26262d; color:#e5e5e8; }
 .qd-ok { background:linear-gradient(180deg,#fbbf24,#f59e0b); color:#1b1300; }
 .qd-ok.qd-danger { background:#b91c1c; color:#fff; }
+.qd-btns.qd-col { flex-direction:column; }
+.qd-btn.qd-plain { background:none; color:#c9c9cf; }
+.qd-btn.qd-text-danger { background:none; color:#f87171; }
 @keyframes qdFade { from { opacity:0; } }
 @keyframes qdUp { from { transform:translateY(10px); opacity:0; } }
 @media (max-width:600px) {
@@ -74,6 +78,29 @@ App.Dialog = {
             ov.onclick = (e) => { if (e.target === ov && cancelLabel) done(cancelVal); };
             document.body.appendChild(ov);
             setTimeout(() => { if (inp) { inp.focus(); inp.select(); } else ov.querySelector('.qd-ok').focus(); }, 30);
+        });
+    },
+
+    // 3つ以上から選ぶ（縦に並べる）。外を押す・Esc は null
+    choose: function (message, buttons, opts = {}) {
+        this.style();
+        return new Promise(resolve => {
+            const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            const cls = { ok: 'qd-ok', danger: 'qd-text-danger', plain: 'qd-plain' };
+            const ov = document.createElement('div');
+            ov.className = 'qd-ov';
+            ov.innerHTML = `
+                <div class="qd-box" role="dialog" aria-modal="true">
+                    ${opts.title ? `<p class="qd-title">${esc(opts.title)}</p>` : ''}
+                    ${message ? `<div class="qd-msg">${esc(message)}</div>` : ''}
+                    <div class="qd-btns qd-col">${buttons.map((b, i) => `<button type="button" class="qd-btn ${cls[b.kind] || 'qd-plain'}" data-i="${i}">${esc(b.label)}</button>`).join('')}</div>
+                </div>`;
+            const done = (v) => { document.removeEventListener('keydown', onKey, true); ov.remove(); resolve(v); };
+            const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); done(null); } };
+            document.addEventListener('keydown', onKey, true);
+            ov.querySelectorAll('.qd-btn').forEach(b => { b.onclick = () => done(buttons[+b.dataset.i].value); });
+            ov.onclick = (e) => { if (e.target === ov) done(null); };
+            document.body.appendChild(ov);
         });
     },
 

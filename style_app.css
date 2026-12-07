@@ -816,7 +816,7 @@ html body :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-mai
 html body :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) input[type="checkbox"]:not(.choice-correct-chk):not(#creator-view:not(.cm-on) #creator-monitor-preview *)::after { content: none !important; }
 html body :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) input[type="checkbox"]:not(.choice-correct-chk):not(#creator-view:not(.cm-on) #creator-monitor-preview *):checked { background: var(--qc-accent) !important; }
 html body :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) input[type="checkbox"]:not(.choice-correct-chk):not(#creator-view:not(.cm-on) #creator-monitor-preview *):checked::before { transform: translateX(16px) !important; background: var(--qc-accent-ink) !important; }
-html body :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) :is(#cp-right, #creator-outside-opts, #creator-inline-rules) label:has(> input[type="checkbox"]):not(#creator-view:not(.cm-on) #creator-monitor-preview *) { display: inline-flex !important; align-items: center; gap: 10px !important; cursor: pointer; }
+html body :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) :is(#cp-right, #creator-outside-opts, #creator-inline-rules) label:not(.ctl-hidden):has(> input[type="checkbox"]):not(#creator-view:not(.cm-on) #creator-monitor-preview *) { display: inline-flex !important; align-items: center; gap: 10px !important; cursor: pointer; }
 
 /* 選択肢の正解: 四角のチェックをやめ、A・B・C の記号を押すと金に（行を押しても切り替わる） */
 #creator-view .choice-row .choice-correct-chk { position: absolute !important; opacity: 0 !important; width: 1px !important; height: 1px !important; pointer-events: none; }
@@ -883,7 +883,6 @@ body.cs-kb #cs-screen .cs-newbar { display: none; }
 #creator-view.cm-lt .cm-head-no { display: block; }
 #creator-view.cm-lt #cm-head-name, #creator-view.cm-lt #cm-head-rules { display: none; }
 /* 入力画面の下は「次へ」「完了」だけ（保存は一覧の下で） */
-#creator-view.cm-lt #cm-done-btn { display: none !important; }
 .cm-mv { min-height: 44px; padding: 0 10px; background: none; border: none; color: var(--qc-text, #ececef); font-size: var(--fs-sm); font-weight: 400; }
 .cm-mv:disabled { color: #3a3a42; }
 .cm-mv.hidden { display: none; }

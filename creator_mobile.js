@@ -301,7 +301,7 @@ App.CreatorMobile = {
         document.getElementById('cm-edit-bulk')?.classList.toggle('hidden', C.editingIndex !== null || board);
         const doneBtn = document.getElementById('cm-done-btn');
         if (doneBtn) {
-            doneBtn.classList.toggle('hidden', board);
+            doneBtn.classList.toggle('hidden', board || this.listType()); // 選択式などは下の「完了」だけ（保存は一覧で）
             doneBtn.textContent = '保存して完了'; // 一覧の画面・PCと同じ呼び名（書いている問題も入れて保存する）
         }
         if (board) {

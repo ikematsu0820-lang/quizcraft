@@ -518,8 +518,18 @@ window.App.bindEvents = function () {
             const creatorView = document.getElementById('creator-view');
             if (creatorView && !creatorView.classList.contains('hidden')
                 && window.App.Creator && window.App.Creator.hasUnsavedWork && window.App.Creator.hasUnsavedWork()) {
-                if (!(await window.App.Dialog.confirm(`保存していない変更があります（セット名・問題・ルール・デザイン）。このまま離れると、変更は元に戻ります。\n（「${window.App.Creator.btnNames().save}」を押すと保存されます）`, { ok: '保存せずに離れる', cancel: '画面に残る', danger: true }))) {
-                    return;
+                // 選ぶのは「保存する」（保存してから離れる）・「保存せずに戻る」・「やめる」（この画面のまま）
+                const pick = await window.App.Dialog.choose('保存していない変更があります', [
+                    { label: '保存する', value: 'save', kind: 'ok' },
+                    { label: '保存せずに戻る', value: 'discard', kind: 'danger' },
+                    { label: 'やめる', value: null, kind: 'plain' },
+                ]);
+                if (!pick) return;
+                if (pick === 'save') {
+                    const C = window.App.Creator;
+                    try { if (window.App.CreatorScript && window.App.CreatorScript.commitDraftSilently) window.App.CreatorScript.commitDraftSilently(); } catch (e) { /* noop */ }
+                    await C.save();
+                    if (C.hasUnsavedWork()) return; // 保存できなかった・名前を決めずにやめた時は、この画面のまま
                 }
             }
             if (btn.classList.contains('btn-logout')) {
@@ -530,7 +540,10 @@ window.App.bindEvents = function () {
                 if (inputEl) inputEl.value = '';
                 U.showView(V.hostLogin);
             } else if (btn.classList.contains('back-to-select-type')) {
-                U.showView(V.selectType);
+                const from = btn.id === 'creator-back-btn' ? window.App._creatorFrom : null;
+                if (from === 'saved-items-view' && window.App.Dashboard && window.App.Dashboard.openSavedItems) window.App.Dashboard.openSavedItems();
+                else if (from === 'public-sets-view' && document.getElementById('public-sets-view')) U.showView('public-sets-view');
+                else U.showView(V.selectType);
             } else if (btn.classList.contains('back-to-menu')) {
                 if (!window.App.State.currentShowId) {
                     U.showView(V.hostLogin);

@@ -35,6 +35,8 @@
         const target = typeof targetId === 'string' ? document.getElementById(targetId) : targetId;
         const cur = visibleView();
         const y = window.scrollY;
+        // 作る画面の ‹ は、来た画面へ戻す（保存したセット・みんなのセットから開いた時に、形式選択へ戻っていた）
+        if (target && target.id === 'creator-view' && cur && ['select-type-view', 'saved-items-view', 'public-sets-view'].includes(cur.id)) App._creatorFrom = cur.id;
         const r = orig.apply(this, arguments);
         try {
             const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
