@@ -16,6 +16,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await p.evaluate(() => document.querySelector('#select-type-view .type-select-card[data-type="free"]').click()); await p.waitForTimeout(300);
   await p.evaluate(() => document.querySelector('#ps-overlay .ps-go').click()); await p.waitForTimeout(700);
   // スマホの一問一答は「台本のように書く」画面（creator_script.js）で書く。お試しは書いている問題で
+  await p.evaluate(() => window.App.CreatorScript.openNew()); await p.waitForTimeout(400);
   await p.fill('#cs-screen .cs-q', '2026年クイズ用');
   await p.fill('#cs-screen .cs-a', 'あ');
   await p.evaluate(() => window.App.CreatorScript.prepPreview());

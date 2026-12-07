@@ -83,7 +83,11 @@ App.CreatorScript = {
                     <button type="button" class="cs-next">次へ</button>
                 </div>
             </section>
-            <div class="cs-epage" aria-hidden="true">
+            <div class="cs-newbar">
+                <button type="button" class="cs-barsave">保存</button>
+                <button type="button" class="cs-new">新しい問題</button>
+            </div>
+            <div class="cs-epage" aria-hidden="true" inert>
                 <header class="cs-ehead">
                     <button type="button" class="cs-eback qc-back" aria-label="問題一覧へ戻る">問題一覧</button>
                     <b class="cs-eno"></b>
@@ -117,7 +121,10 @@ App.CreatorScript = {
         el.querySelectorAll('.cs-link').forEach(b => { b.onclick = () => this.M().openSheet(b.dataset.sheet); });
         $('.cs-next').onclick = () => this.next();
         $('.cs-cancel').onclick = () => this.stopEdit();
-        $('.cs-eback').onclick = () => this.stopEdit();
+        $('.cs-eback').onclick = () => this.closePage();
+        $('.cs-new').onclick = () => this.openNew();
+        $('.cs-barsave').onclick = () => this.save();
+        $('.cs-ebody').appendChild($('.cs-composer')); // 書く欄は、右から入る画面の中だけに置く
         // 上へ・下へ: 押しても入力欄からフォーカスを外さない（キーボードを閉じない）
         el.querySelectorAll('.cs-mv').forEach(b => {
             b.addEventListener('mousedown', (e) => e.preventDefault());
@@ -190,14 +197,14 @@ App.CreatorScript = {
         this.placeholders();
         const scr = document.getElementById('cs-screen');
         const comp = scr.querySelector('.cs-composer');
-        // 直している時は、右から入る「直す」の画面に書く欄を移す（上に問題、下からキーボード）
-        const inList = this.editIdx !== null && this.editIdx < qs.length;
+        // 新しい問題・直す時は、右から入る画面で書く（上に問題、下からキーボード）。一覧の下には「新しい問題」のボタンだけ
+        if (this.editIdx !== null && this.editIdx >= qs.length) this.editIdx = null;
+        const inList = !!this.pageOpen;
         const page = scr.querySelector('.cs-epage');
-        if (inList && comp.parentNode !== page.querySelector('.cs-ebody')) page.querySelector('.cs-ebody').appendChild(comp);
-        if (!inList && comp.parentNode !== scr) scr.insertBefore(comp, page);
         if (page.classList.contains('open') !== inList) {
             page.classList.toggle('open', inList);
             page.setAttribute('aria-hidden', inList ? 'false' : 'true');
+            page.inert = !inList; // 閉じている間は押せない・入れない
             document.body.classList.toggle('cs-editing', inList);
         }
         box.innerHTML = '';
@@ -289,9 +296,10 @@ App.CreatorScript = {
         el.querySelector('.cs-no').textContent = `Q.${n}`;
         el.querySelector('.cs-mode').textContent = this.editIdx === null ? '' : 'を直す';
         el.querySelector('.cs-cancel').classList.toggle('hidden', this.editIdx === null);
-        el.querySelector('.cs-eno').textContent = this.editIdx === null ? '' : `Q.${this.editIdx + 1}`;
+        el.querySelector('.cs-eno').textContent = `Q.${n}`;
         el.querySelectorAll('.cs-mv').forEach(b => {
             const to = this.editIdx === null ? -1 : this.editIdx + (+b.dataset.d);
+            b.classList.toggle('hidden', this.editIdx === null); // 新しい問題には、上へ・下へは無い
             b.disabled = to < 0 || to >= this.qs().length;
         });
         el.querySelector('.cs-next').textContent = this.editIdx === null ? '次へ' : '直す';
@@ -327,16 +335,16 @@ App.CreatorScript = {
     scrollCardsToFocus: function () {
         const box = document.querySelector('#cs-screen .cs-cards');
         if (!box) return;
-        if (this.editIdx !== null) return; // 直す画面では、問題は上に出ている
+        if (this.pageOpen) return; // 書く画面では、問題は上に出ている
         const on = box.querySelector('.cs-card.on');
         if (on) on.scrollIntoView({ block: 'nearest' }); else box.scrollTop = box.scrollHeight;
     },
     fitPad: function () {
-        const comp = document.querySelector('#cs-screen .cs-composer');
+        const bar = document.querySelector('#cs-screen .cs-newbar');
         const pad = document.querySelector('#cs-screen .cs-pad');
-        const fixed = comp && comp.parentNode && comp.parentNode.id === 'cs-screen';
-        if (comp && pad) pad.style.height = ((fixed ? comp.offsetHeight : 0) + 24) + 'px';
-        if (comp) document.documentElement.style.setProperty('--cs-comp-h', (fixed ? comp.offsetHeight : 0) + 'px');
+        const h = bar ? bar.offsetHeight : 0;
+        if (pad) pad.style.height = (h + 24) + 'px';
+        document.documentElement.style.setProperty('--cs-comp-h', h + 'px');
     },
     autoGrow: function () {
         const t = document.querySelector('#cs-screen .cs-q');
@@ -376,8 +384,8 @@ App.CreatorScript = {
         }
         this.commitDraftSilently();
         this.editIdx = i;
+        this.pageOpen = true;
         this.fill(this.qs()[i]);
-        this._fromY = window.scrollY;
         document.activeElement && document.activeElement.blur && document.activeElement.blur();
         this.renderCards();
         this.fitPad();
@@ -386,9 +394,32 @@ App.CreatorScript = {
     },
 
     // やめる: 直すのをやめて一覧へ（キーボードを閉じる）
+    // 新しい問題: 右から書く画面を出して、すぐ書ける
+    openNew: function () {
+        this.editIdx = null;
+        this.pageOpen = true;
+        this.renderComposerHead();
+        this.renderCards();
+        const q = document.querySelector('#cs-screen .cs-q');
+        if (q) { q.focus({ preventScroll: true }); q.setSelectionRange(q.value.length, q.value.length); }
+        const b = document.querySelector('#cs-screen .cs-ebody'); if (b) b.scrollTop = 0;
+    },
+    // ‹ : 一覧へ。新しい問題は、正解まで書いてあれば入れる（書きかけは次に開いた時に残っている）
+    closePage: function () {
+        if (this.editIdx !== null) return this.stopEdit();
+        document.activeElement && document.activeElement.blur && document.activeElement.blur();
+        const before = this.qs().length;
+        this.commitDraftSilently();
+        this.pageOpen = false;
+        this.renderCards();
+        this.renderComposerHead();
+        if (this.qs().length > before) this.flyIn(this.qs().length - 1, true);
+    },
+
     stopEdit: function () {
         const i = this.editIdx;
         this.editIdx = null;
+        this.pageOpen = false;
         this.restoreNewDraft();
         this.renderCards();
         this.fitPad();
@@ -458,12 +489,12 @@ App.CreatorScript = {
         const added = this.editIdx === null ? this.qs().length - 1 : this.editIdx;
         const wasNew = this.editIdx === null;
         this.editIdx = null;
-        if (wasNew) this.fill(null); else this.restoreNewDraft();
+        if (wasNew) this.fill(null); else { this.restoreNewDraft(); this.pageOpen = false; }
         this.renderCards();
         this.fitPad();
         this.flyIn(added, wasNew);
         // 新しい問題は続けて次を書く。直した時は一覧に戻る（キーボードを閉じる）
-        if (wasNew) el.querySelector('.cs-q').focus();
+        if (wasNew) { el.querySelector('.cs-q').focus(); this.renderComposerHead(); }
         else { document.activeElement && document.activeElement.blur && document.activeElement.blur(); document.querySelector(`#cs-screen .cs-card[data-i="${added}"]`)?.scrollIntoView({ block: 'nearest' }); }
     },
 
@@ -493,7 +524,13 @@ App.CreatorScript = {
         const v = this.read();
         if (!v.q) return;
         if (this.editIdx === null && !v.ans.length) return; // 正解がまだの新しい問題は、書く欄に残したまま
-        if (this.commit(v)) { this.editIdx = null; this.fill(null); this.renderCards(); }
+        if (this.commit(v)) {
+            const wasEdit = this.editIdx !== null;
+            this.editIdx = null;
+            if (wasEdit) { this.pageOpen = false; this.restoreNewDraft(); } else this.fill(null);
+            this.renderCards();
+            this.renderComposerHead();
+        }
     },
 
     shake: function (node) {
@@ -598,11 +635,11 @@ App.CreatorScript = {
     }
     if (C && C.initWithType) {
         const orig = C.initWithType;
-        C.initWithType = function () { const r = orig.apply(this, arguments); S.editIdx = null; S._newDraft = null; setTimeout(() => { S.apply(); if (S.active()) { S.fill(null); document.querySelector('#cs-screen .cs-q')?.focus(); } }, 60); return r; };
+        C.initWithType = function () { const r = orig.apply(this, arguments); S.editIdx = null; S._newDraft = null; S.pageOpen = false; setTimeout(() => { S.apply(); if (S.active()) S.fill(null); }, 60); return r; };
     }
     if (C && C.loadSet) {
         const orig = C.loadSet;
-        C.loadSet = function () { const r = orig.apply(this, arguments); S.editIdx = null; S._newDraft = null; Promise.resolve(r).then(() => setTimeout(() => { S.apply(); if (S.active()) S.fill(null); }, 0)); return r; };
+        C.loadSet = function () { const r = orig.apply(this, arguments); S.editIdx = null; S._newDraft = null; S.pageOpen = false; Promise.resolve(r).then(() => setTimeout(() => { S.apply(); if (S.active()) S.fill(null); }, 0)); return r; };
     }
     window.addEventListener('resize', () => S.apply());
 })();

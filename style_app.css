@@ -837,10 +837,9 @@ html body :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-mai
 .cs-epage {
     position: fixed; left: 0; right: 0; top: 0; height: 100dvh; z-index: 35;
     display: flex; flex-direction: column; background: var(--cs-bg);
-    transform: translateX(100%); visibility: hidden;
-    transition: transform 0.3s cubic-bezier(.2, .8, .2, 1), visibility 0s linear 0.3s;
+    transform: translateX(100%); transition: transform 0.3s cubic-bezier(.2, .8, .2, 1);
 }
-.cs-epage.open { transform: none; visibility: visible; transition: transform 0.3s cubic-bezier(.2, .8, .2, 1); }
+.cs-epage.open { transform: none; }
 body.cs-kb .cs-epage { top: var(--cs-vv-top, 0px); height: var(--cs-vv-h, 100dvh); }
 @media (prefers-reduced-motion: reduce) { .cs-epage, .cs-epage.open { transition: none; } }
 .cs-ehead {
@@ -857,3 +856,13 @@ body.cs-kb .cs-epage { top: var(--cs-vv-top, 0px); height: var(--cs-vv-h, 100dvh
 /* 書く欄の「保存」: 下まで書き進めても押せるように、次へ の左に文字だけで */
 .cs-bsave { margin-left: auto; height: 44px; padding: 0 14px; background: none; border: none; color: var(--cs-gold); font: 400 var(--fs-md) var(--cs-body); }
 .cs-bsave + .cs-next { margin-left: 4px; }
+/* 一覧の下: 「新しい問題」（押すと右から書く画面）と「保存」だけ。書く欄は一覧の下に置かない */
+.cs-newbar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; align-items: center; gap: 8px;
+    padding: 10px var(--qc-bar-pad, 16px) calc(10px + env(safe-area-inset-bottom, 0px));
+    background: var(--cs-s1); border-top: 1px solid var(--cs-line);
+}
+.cs-barsave { height: 48px; padding: 0 16px; background: none; border: none; color: var(--cs-gold); font: 400 var(--fs-md) var(--cs-body); }
+.cs-new { flex: 1; height: 48px; border: none; border-radius: var(--r-ctl, 8px); background: var(--cs-gold); color: var(--cs-gold-ink); font: 500 var(--fs-md) var(--cs-body); }
+.cs-new:active { filter: brightness(0.92); }
+body.cs-kb #cs-screen .cs-newbar { display: none; }
