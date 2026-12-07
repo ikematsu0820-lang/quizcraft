@@ -67,6 +67,8 @@ App.CreatorScript = {
                 <div class="cs-crow">
                     <span class="cs-no"></span>
                     <span class="cs-mode"></span>
+                    <button type="button" class="cs-mv hidden" data-d="-1">上へ</button>
+                    <button type="button" class="cs-mv hidden" data-d="1">下へ</button>
                     <button type="button" class="cs-cancel hidden">やめる</button>
                 </div>
                 <div class="cs-titlechip hidden"></div>
@@ -105,7 +107,13 @@ App.CreatorScript = {
         $('.cs-save').onclick = () => this.save();
         el.querySelectorAll('.cs-link').forEach(b => { b.onclick = () => this.M().openSheet(b.dataset.sheet); });
         $('.cs-next').onclick = () => this.next();
-        $('.cs-cancel').onclick = () => this.startNew();
+        $('.cs-cancel').onclick = () => this.stopEdit();
+        // 上へ・下へ: 押しても入力欄からフォーカスを外さない（キーボードを閉じない）
+        el.querySelectorAll('.cs-mv').forEach(b => {
+            b.addEventListener('mousedown', (e) => e.preventDefault());
+            b.addEventListener('touchend', (e) => { e.preventDefault(); this.move(+b.dataset.d); });
+            b.onclick = () => this.move(+b.dataset.d);
+        });
         $('.cs-addalt').onclick = () => { this.readAlts(); this._alts.push(''); this.renderAlts(true); };
         $('.cs-plus').onclick = () => this.openSheet();
         $('.cs-sheet-bg').onclick = () => this.closeSheet();
@@ -170,20 +178,28 @@ App.CreatorScript = {
         if (!box) return;
         const qs = this.qs();
         this.placeholders();
+        const scr = document.getElementById('cs-screen');
+        const comp = scr.querySelector('.cs-composer');
+        // 直している時は、書く欄をそのカードの場所に開く（下の帯にしない）。書く欄の要素は動かさず、カードをその前後に並べ直す
+        const inList = this.editIdx !== null && this.editIdx < qs.length;
+        scr.classList.toggle('cs-inline', inList);
+        [...box.children].forEach(c => { if (c !== comp) c.remove(); });
+        if (!inList && comp.parentNode !== scr) scr.insertBefore(comp, scr.querySelector('.cs-sheet'));
         if (!qs.length) {
             // 空のセット: 1問ずつ書くか、メモアプリにまとめて書いたものを貼るか
-            box.innerHTML = `<div class="cs-empty">
+            box.insertAdjacentHTML('afterbegin', `<div class="cs-empty">
                 <div class="cs-paste">
                     <b>メモにまとめて書いてある時は</b>
                     <pre>日本一高い山は？\n富士山\n\n日本一長い川は？\n信濃川</pre>
                     <span>1行目に問題、次の行に正解。問題の間は空けた行で区切る</span>
                     <button type="button" class="cs-paste-btn">メモから貼り付け</button>
                 </div>
-            </div>`;
+            </div>`);
             box.querySelector('.cs-paste-btn').onclick = () => { this.commitDraftSilently(); this.M().openSheet('bulk'); };
             return;
         }
-        box.innerHTML = qs.map((q, i) => {
+        const tpl = document.createElement('template');
+        tpl.innerHTML = qs.map((q, i) => {
             const ans = Array.isArray(q.correct) ? q.correct : (q.correct ? [q.correct] : []);
             return `<div class="cs-card${i === this.editIdx ? ' on' : ''}${ans.length ? '' : ' bad'}" data-i="${i}">
                 <div class="cs-card-in">
@@ -197,6 +213,13 @@ App.CreatorScript = {
                 <button type="button" class="cs-del">削除</button>
             </div>`;
         }).join('');
+        const cards = [...tpl.content.children];
+        if (inList) {
+            if (comp.parentNode !== box) box.appendChild(comp);
+            cards.forEach((c, i) => box.insertBefore(c, i <= this.editIdx ? comp : null));
+        } else {
+            cards.forEach(c => box.appendChild(c));
+        }
         box.querySelectorAll('.cs-card').forEach(card => {
             const i = parseInt(card.dataset.i, 10);
             card.querySelector('.cs-card-in').onclick = () => {
@@ -210,7 +233,7 @@ App.CreatorScript = {
         if (window.Sortable) {
             if (box._csSort) box._csSort.destroy();
             box._csSort = window.Sortable.create(box, {
-                delay: 350, delayOnTouchOnly: true, animation: 150, draggable: '.cs-card',
+                delay: 350, delayOnTouchOnly: true, animation: 150, draggable: '.cs-card', disabled: inList,
                 ghostClass: 'cs-ghost', chosenClass: 'cs-chosen',
                 onEnd: (evt) => {
                     if (evt.oldIndex === evt.newIndex) return;
@@ -255,6 +278,11 @@ App.CreatorScript = {
         el.querySelector('.cs-no').textContent = `Q.${n}`;
         el.querySelector('.cs-mode').textContent = this.editIdx === null ? '' : 'を直す';
         el.querySelector('.cs-cancel').classList.toggle('hidden', this.editIdx === null);
+        el.querySelectorAll('.cs-mv').forEach(b => {
+            const to = this.editIdx === null ? -1 : this.editIdx + (+b.dataset.d);
+            b.classList.toggle('hidden', this.editIdx === null);
+            b.disabled = to < 0 || to >= this.qs().length;
+        });
         el.querySelector('.cs-next').textContent = this.editIdx === null ? '次へ' : '直す';
         const tc = el.querySelector('.cs-titlechip');
         tc.classList.toggle('hidden', !this._title && !this._note);
@@ -288,14 +316,17 @@ App.CreatorScript = {
     scrollCardsToFocus: function () {
         const box = document.querySelector('#cs-screen .cs-cards');
         if (!box) return;
+        const comp = box.querySelector('.cs-composer');
+        if (comp) { comp.scrollIntoView({ block: 'start' }); return; }
         const on = box.querySelector('.cs-card.on');
         if (on) on.scrollIntoView({ block: 'nearest' }); else box.scrollTop = box.scrollHeight;
     },
     fitPad: function () {
         const comp = document.querySelector('#cs-screen .cs-composer');
         const pad = document.querySelector('#cs-screen .cs-pad');
-        if (comp && pad) pad.style.height = (comp.offsetHeight + 24) + 'px';
-        if (comp) document.documentElement.style.setProperty('--cs-comp-h', comp.offsetHeight + 'px');
+        const fixed = comp && !comp.closest('.cs-cards');
+        if (comp && pad) pad.style.height = ((fixed ? comp.offsetHeight : 0) + 24) + 'px';
+        if (comp) document.documentElement.style.setProperty('--cs-comp-h', (fixed ? comp.offsetHeight : 0) + 'px');
     },
     autoGrow: function () {
         const t = document.querySelector('#cs-screen .cs-q');
@@ -329,12 +360,55 @@ App.CreatorScript = {
     },
 
     startEdit: function (i) {
+        if (this.editIdx === null) { // 書きかけの新しい問題（正解がまだ）は、直し終わったら書く欄に戻す
+            const v = this.read();
+            this._newDraft = (v.q && v.ans.length) ? null : v;
+        }
         this.commitDraftSilently();
         this.editIdx = i;
         this.fill(this.qs()[i]);
         this.renderCards();
+        this.fitPad();
         const q = document.querySelector('#cs-screen .cs-q');
-        if (q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
+        if (q) { q.focus({ preventScroll: true }); q.setSelectionRange(q.value.length, q.value.length); }
+        this.scrollCardsToFocus();
+    },
+
+    // やめる: 直すのをやめて一覧へ（キーボードを閉じる）
+    stopEdit: function () {
+        const i = this.editIdx;
+        this.editIdx = null;
+        this.restoreNewDraft();
+        this.renderCards();
+        this.fitPad();
+        document.activeElement && document.activeElement.blur && document.activeElement.blur();
+        const card = i === null ? null : document.querySelector(`#cs-screen .cs-card[data-i="${i}"]`);
+        if (card) card.scrollIntoView({ block: 'nearest' });
+    },
+    restoreNewDraft: function () {
+        const d = this._newDraft; this._newDraft = null;
+        this.fill(null);
+        if (d && (d.q || d.ans.length)) {
+            const el = document.getElementById('cs-screen');
+            el.querySelector('.cs-q').value = d.q;
+            el.querySelector('.cs-a').value = d.ans[0] || '';
+            this._alts = d.ans.slice(1); this.renderAlts(); this.autoGrow();
+        }
+    },
+
+    // 上へ・下へ: 直している問題を1つずらす（書く欄はそのまま、前後のカードを入れ替える）
+    move: function (d) {
+        const qs = this.qs(), i = this.editIdx, j = i === null ? -1 : i + d;
+        if (i === null || j < 0 || j >= qs.length) return;
+        const C = this.C();
+        if (C.editingIndex !== null && C.editingIndex !== undefined) this.quiet(() => C.resetForm());
+        [qs[i], qs[j]] = [qs[j], qs[i]];
+        this.editIdx = j;
+        this.renderCards();
+        this.renderComposerHead();
+        C.renderList && C.renderList();
+        this.scrollCardsToFocus();
+        window.App.CreatorDraft && window.App.CreatorDraft.saveSoon();
     },
 
     read: function () {
@@ -374,10 +448,13 @@ App.CreatorScript = {
         const added = this.editIdx === null ? this.qs().length - 1 : this.editIdx;
         const wasNew = this.editIdx === null;
         this.editIdx = null;
-        this.fill(null);
+        if (wasNew) this.fill(null); else this.restoreNewDraft();
         this.renderCards();
+        this.fitPad();
         this.flyIn(added, wasNew);
-        el.querySelector('.cs-q').focus();
+        // 新しい問題は続けて次を書く。直した時は一覧に戻る（キーボードを閉じる）
+        if (wasNew) el.querySelector('.cs-q').focus();
+        else { document.activeElement && document.activeElement.blur && document.activeElement.blur(); document.querySelector(`#cs-screen .cs-card[data-i="${added}"]`)?.scrollIntoView({ block: 'nearest' }); }
     },
 
     commit: function (v) {
@@ -426,7 +503,7 @@ App.CreatorScript = {
         const qs = this.qs();
         const [q] = qs.splice(i, 1);
         this._undo = { q, i };
-        if (this.editIdx === i) { this.editIdx = null; this.fill(null); }
+        if (this.editIdx === i) { this.editIdx = null; this.restoreNewDraft(); }
         else if (this.editIdx !== null && this.editIdx > i) this.editIdx--;
         this.C().renderList && this.C().renderList();
         this.render();
@@ -511,11 +588,11 @@ App.CreatorScript = {
     }
     if (C && C.initWithType) {
         const orig = C.initWithType;
-        C.initWithType = function () { const r = orig.apply(this, arguments); S.editIdx = null; setTimeout(() => { S.apply(); if (S.active()) { S.fill(null); document.querySelector('#cs-screen .cs-q')?.focus(); } }, 60); return r; };
+        C.initWithType = function () { const r = orig.apply(this, arguments); S.editIdx = null; S._newDraft = null; setTimeout(() => { S.apply(); if (S.active()) { S.fill(null); document.querySelector('#cs-screen .cs-q')?.focus(); } }, 60); return r; };
     }
     if (C && C.loadSet) {
         const orig = C.loadSet;
-        C.loadSet = function () { const r = orig.apply(this, arguments); S.editIdx = null; Promise.resolve(r).then(() => setTimeout(() => { S.apply(); if (S.active()) S.fill(null); }, 0)); return r; };
+        C.loadSet = function () { const r = orig.apply(this, arguments); S.editIdx = null; S._newDraft = null; Promise.resolve(r).then(() => setTimeout(() => { S.apply(); if (S.active()) S.fill(null); }, 0)); return r; };
     }
     window.addEventListener('resize', () => S.apply());
 })();

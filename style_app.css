@@ -248,7 +248,7 @@ body.cs-on #creator-view { background: var(--cs-bg) !important; padding: 0 !impo
     padding: 14px 16px; background: var(--cs-bg); transition: transform 0.18s ease, background 0.2s;
 }
 .cs-card.open .cs-card-in { transform: translateX(-88px); }
-.cs-card.on .cs-card-in { background: var(--cs-gold-soft); }
+.cs-card.on .cs-card-in { background: linear-gradient(var(--cs-gold-soft), var(--cs-gold-soft)) var(--cs-bg); }
 .cs-cno { font-family: var(--cs-disp); font-weight: 400; font-size: var(--fs-lg); color: var(--cs-gold); line-height: 1.5; letter-spacing: 0.02em; }
 .cs-cbody { min-width: 0; }
 .cs-ctitle { display: block; font-size: var(--fs-sm); color: var(--cs-sub); margin-bottom: 1px; }
@@ -266,8 +266,8 @@ body.cs-on #creator-view { background: var(--cs-bg) !important; padding: 0 !impo
 .cs-chosen .cs-card-in { background: var(--cs-s2); }
 .cs-in .cs-card-in { animation: cs-fly 0.5s cubic-bezier(.2, .8, .2, 1); }
 .cs-flash .cs-card-in { animation: cs-flash 0.7s ease; }
-@keyframes cs-fly { from { transform: translateY(60px); opacity: 0; background: var(--cs-gold-soft); } to { transform: none; opacity: 1; } }
-@keyframes cs-flash { from { background: var(--cs-gold-soft); } to { background: var(--cs-bg); } }
+@keyframes cs-fly { from { transform: translateY(60px); opacity: 0; background: linear-gradient(var(--cs-gold-soft), var(--cs-gold-soft)) var(--cs-bg); } to { transform: none; opacity: 1; } }
+@keyframes cs-flash { from { background: linear-gradient(var(--cs-gold-soft), var(--cs-gold-soft)) var(--cs-bg); } to { background: var(--cs-bg); } }
 @media (prefers-reduced-motion: reduce) { .cs-in .cs-card-in, .cs-flash .cs-card-in { animation: none; } }
 
 .cs-undo {
@@ -831,3 +831,11 @@ html body :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-mai
 /* ルール設定の画面の見出し */
 :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) .ps-title { font-size: var(--fs-lg) !important; font-weight: 500 !important; }
 :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) .ps-title .ps-format { display: block; font-size: var(--fs-xs) !important; color: var(--qc-accent) !important; font-weight: 500 !important; margin-bottom: 2px; }
+
+/* ---------- 一問一答: 直す時は、書く欄をそのカードの場所に開く ----------
+ *   下の帯で直すと、キーボードが出た時に書く欄だけで画面が埋まり、問題の前後が見えなかった */
+#cs-screen.cs-inline .cs-card.on { display: none; }
+#cs-screen.cs-inline .cs-cards .cs-composer { position: static; z-index: auto; border-top: none; border-bottom: 1px solid var(--cs-line); background: var(--cs-gold-soft); scroll-margin-top: 8px; }
+.cs-mv { min-height: 32px; padding: 0 8px; background: none; border: none; color: var(--cs-text); font: 400 var(--fs-sm) var(--cs-body); }
+.cs-mv:disabled { color: var(--cs-line); }
+.cs-mv + .cs-cancel { margin-left: 4px; }
