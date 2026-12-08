@@ -964,12 +964,14 @@ window.App.Dashboard = {
             div.setAttribute('onclick', `window.App.Dashboard.openItemMenu('${k}', 'set')`);
             div.style.cursor = 'pointer';
 
-            div.innerHTML = `
+            div.innerHTML = `<div class="item-slide">
                 <div class="item-main">
                     <div class="item-title">${this.esc(d.title || '名前なし')}</div>
                     <div class="item-meta"><span class="item-kind">セット</span><span>${d.countLabel || `${qCount}問`}</span>${d.isPublic ? '<span class="pub-mine">公開中</span>' : ''}${sizeStr}${dateStr ? `<span>${dateStr}</span>` : ''}</div>
                 </div>
-                <span class="item-chev">${window.App.Icons.svg('chevron', 18)}</span>`;
+                <span class="item-chev">${window.App.Icons.svg('chevron', 18)}</span></div>
+                <button type="button" class="item-del" tabindex="-1">削除</button>`;
+            this.swipeDelete(div, () => this.delWithUndo('saved_sets', k));
             listEl.appendChild(div);
         });
 
@@ -985,12 +987,14 @@ window.App.Dashboard = {
                 div.setAttribute('onclick', `window.App.Dashboard.openItemMenu('${k}', 'prog')`);
                 div.style.cursor = 'pointer';
 
-                div.innerHTML = `
+                div.innerHTML = `<div class="item-slide">
                     <div class="item-main">
                         <div class="item-title">${this.esc(item.title || '名前なし')}</div>
                         <div class="item-meta"><span class="item-kind is-prog">番組</span><span>${item.playlist ? item.playlist.length : 0}セット</span>${item.createdAt ? `<span>${new Date(item.createdAt).toLocaleDateString()}</span>` : ''}</div>
                     </div>
-                    <span class="item-chev">${window.App.Icons.svg('chevron', 18)}</span>`;
+                    <span class="item-chev">${window.App.Icons.svg('chevron', 18)}</span></div>
+                    <button type="button" class="item-del" tabindex="-1">削除</button>`;
+                this.swipeDelete(div, () => this.delWithUndo('saved_programs', k));
                 listEl.appendChild(div);
             });
         }
@@ -1256,6 +1260,85 @@ window.App.Dashboard = {
         window.db.ref(dbPath).set(data).then(() => { window.location.href = hostUrl; }).catch(err => {
             window.App.Dialog.alert('テストを準備できませんでした: ' + err.message);
         });
+    },
+
+    // 一覧の行を左へずらすと「削除」が出る（問題の一覧と同じ）。押すとすぐ消して「元に戻す」
+    swipeDelete: function (row, onDelete) {
+        const slide = row.querySelector('.item-slide');
+        const btn = row.querySelector('.item-del');
+        if (!slide || !btn) return;
+        const W = 88;
+        let x0 = null, y0 = 0, dx = 0, lock = null, base = 0;
+        const set = (x, anim) => {
+            slide.style.transition = btn.style.transition = anim ? 'transform 0.2s ease-out, width 0.2s ease-out' : 'none';
+            slide.style.transform = x ? `translateX(${-x}px)` : '';
+            btn.style.width = x + 'px';
+        };
+        const close = () => { row.classList.remove('item-open'); set(0, true); };
+        row._closeSwipe = close;
+        slide.addEventListener('touchstart', (e) => {
+            const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; dx = 0; lock = null;
+            base = row.classList.contains('item-open') ? W : 0;
+            // ほかの行で開いている「削除」は閉じる
+            document.querySelectorAll('.dash-list-item.item-open').forEach(r => { if (r !== row && r._closeSwipe) r._closeSwipe(); });
+        }, { passive: true });
+        slide.addEventListener('touchmove', (e) => {
+            if (x0 === null) return;
+            const t = e.touches[0]; dx = t.clientX - x0;
+            if (lock === null && (Math.abs(dx) > 8 || Math.abs(t.clientY - y0) > 8)) lock = Math.abs(dx) > Math.abs(t.clientY - y0) ? 'x' : 'y';
+            if (lock !== 'x') return;
+            e.preventDefault();
+            set(Math.max(0, Math.min(W * 1.4, base - dx)), false);
+        }, { passive: false });
+        slide.addEventListener('touchend', () => {
+            if (x0 === null) return;
+            x0 = null;
+            if (lock !== 'x') return;
+            const open = base - dx > W / 2;
+            row.classList.toggle('item-open', open);
+            set(open ? W : 0, true);
+            row._swiped = Date.now(); // ずらした直後のタップで操作シートを開かない
+        });
+        // 開いている時に行を押したら閉じるだけ
+        row.addEventListener('click', (e) => {
+            if (e.target.closest('.item-del')) return;
+            if (row.classList.contains('item-open') || Date.now() - (row._swiped || 0) < 400) { e.stopImmediatePropagation(); e.preventDefault(); close(); }
+        }, true);
+        btn.addEventListener('click', (e) => { e.stopPropagation(); e.preventDefault(); onDelete(); });
+    },
+
+    // すぐ消して、6秒「元に戻す」を出す（公開中のセットは「みんなのセット」も消えるので、今までどおり確かめる）
+    delWithUndo: async function (path, key) {
+        const showId = window.App.State.currentShowId;
+        const item = this.itemCache && this.itemCache[key];
+        if (path === 'saved_sets' && item && item.isPublic) { this.del(path, key); return; }
+        const snap = await window.db.ref(`${path}/${showId}/${key}`).once('value');
+        const data = snap.val();
+        if (!data) return;
+        const meta = path === 'saved_sets' ? (await window.db.ref(`saved_sets_meta/${showId}/${key}`).once('value')).val() : null;
+        await window.db.ref(`${path}/${showId}/${key}`).remove();
+        if (path === 'saved_sets') window.db.ref(`saved_sets_meta/${showId}/${key}`).remove();
+        this.loadItems();
+        let bar = document.getElementById('sv-undo');
+        if (!bar) {
+            bar = document.createElement('div');
+            bar.id = 'sv-undo';
+            bar.className = 'sv-undo hidden';
+            bar.innerHTML = '<span></span><button type="button">元に戻す</button>';
+            document.body.appendChild(bar);
+        }
+        const t = String(data.title || '名前なし');
+        bar.querySelector('span').textContent = `「${t.slice(0, 12)}${t.length > 12 ? '…' : ''}」を削除`;
+        bar.classList.remove('hidden');
+        clearTimeout(this._svUndoT);
+        this._svUndoT = setTimeout(() => bar.classList.add('hidden'), 6000);
+        bar.querySelector('button').onclick = async () => {
+            bar.classList.add('hidden');
+            clearTimeout(this._svUndoT);
+            await window.db.ref(`${path}/${showId}/${key}`).set(data);
+            if (meta) await window.db.ref(`saved_sets_meta/${showId}/${key}`).set(meta);
+            this.loadItems();
+        };
     },
 
     del: async function (path, key) {
