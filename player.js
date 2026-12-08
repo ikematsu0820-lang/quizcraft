@@ -772,10 +772,8 @@ function updateUI() {
         window.App.TimerView.answerChip(document.getElementById('player-game-view'), at, at && at.personal ? '持ち時間' : 'あと', () => Date.now() + _serverTimeOffset);
     }
 
-    if (p.periodScore !== undefined) {
-        document.getElementById('score-display-area').classList.remove('hidden');
-        document.getElementById('current-score-value').textContent = p.periodScore;
-    }
+    // 点の欄はいつも renderScoreHeader で書く（サバイバルで点の欄が無く、ここで止まっていた）
+    renderScoreHeader(p);
 
     const turnHeaderBadge = document.getElementById('current-turn-header-disp');
     if (turnHeaderBadge) {
