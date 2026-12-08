@@ -84,7 +84,6 @@ section { scroll-margin-top: 12px; }
       <div class="item"><span class="no">D13</span><div class="what"><b>スマホの「台本のように書き溜める」問題作成（試作・一問一答だけ）</b><span>開発用（…/quizcraft/dev/）のスマホで、一問一答のセットを作って試してほしい。問題文 → キーボードの「次へ」→ 正解 →「次へ」で追加。書いた問題はカードで上に並び、タップで直す・長押しで並べ替え・左にずらすと削除（元に戻せる）。見出し・解説・まとめて入力は「＋」から。「見る」で全画面の見本。色はくすんだ真鍮の金（#C9A24A）、書体は Noto Sans JP（アプリ全体と同じ）。形式選びは一問一答を大きく先頭に。よければ、この見た目をほかの形式・ほかの画面へ広げる（メモの進め方の2）</span></div><span class="tag t-wait">確かめる</span></div>
       <div class="item"><span class="no">D10</span><div class="what"><b>作る側・司会者側の見た目の整理（AIっぽい飾りを減らす）</b><span>開発用（…/quizcraft/dev/）に出した。PCとスマホの両方で、メニュー・保存したセット・形式選び・作る画面・ルール・待合室・司会者の画面を見てほしい。気になる所があれば教えてもらって直す。よければ本番に出す。元に戻す時は style_refine.css を外すだけ</span></div><span class="tag t-wait">確かめる</span></div>
       <div class="item"><span class="no">D9</span><div class="what"><b>ほかの人が作ったセットを選んで遊べる（みんなのセット）</b><span>決めた形に作り直した。開発用（…/quizcraft/dev/）で試してほしい。公開できるのは選択式・並べ替えで画像の無いセットだけ（ほかは「公開する」の代わりに理由が出る）。公開する時に「作った人の名前」「紹介文」「複製を許すか（最初は許さない）」を決める。一覧はタブ無し1つで、検索と「新しい順／よく遊ばれている順」、作った人と遊ばれた回数を出す。選ぶと紹介文とルール →「司会者なしで遊ぶ」（主役）／「司会者として遊ぶ」／複製（許した物だけ）。通報は今は作らない。遊ばれた回数を数える決まりを足したので、先に開発用のデータベース（quizcraft-567e3）のルールに、dev ブランチの database.rules.json の中身を貼り直してほしい。よければ本番に出す（本番のデータベースのルールにも貼り直す）</span></div><span class="tag t-wait">確かめる</span></div>
-      <div class="item"><span class="no">D11</span><div class="what"><b>脱落・勝ち抜けした人と、途中から入った人の扱い</b><span>脱落・勝ち抜けした人のスマホに何を出すか（おすすめ: 問題は見えるが押せない「観戦中」）。途中から入った人の得点と解答権（おすすめ: 0点から、次の問題から参加）。決めた: 抜けた人は「観戦中」（問題と結果は見えるが押せない・上に「勝ち抜け 2位」「失格」の札）。途中から入った人は0点で次の問題から</span></div><span class="tag t-done">済み</span></div>
       <div class="item"><span class="no">D12</span><div class="what"><b>残りの効果音</b><span>ピンポン・正解・不正解・ドラムロール・ファンファーレは最初から鳴る。残り: 解答オープンのめくる音、脱落・勝ち抜けの音、BGMと効果音の音量を別々に、「音のセット」（番組風／ポップ／シンプル／音なし）で全部の音をまとめて選ぶ形にするか。決めた: 解答オープンのめくる音と、BGM・効果音の音量を別々に。脱落・勝ち抜けの音と音のセットは作らない</span></div><span class="tag t-wait">決め待ち</span></div>
     </div>
   </section>
@@ -93,16 +92,11 @@ section { scroll-margin-top: 12px; }
     <h2>F 遊んでみての指摘（2026-12-08）</h2>
     <p class="sub">PCとスマホの差・遊んでみて気になった所。陣取りパネル・数字予想は問題なし</p>
     <div class="list">
-      <div class="item"><span class="no">F1</span><div class="what"><b>PCの問題一覧に全文と正解</b><span>PCは1行8文字ほどで正解も見えない。スマホのカード（問題文＋正解の札）のように、2行まで＋正解の札、列を少し広く</span></div><span class="tag t-done">済み</span></div>
-      <div class="item"><span class="no">F2</span><div class="what"><b>PCもEnterで次の欄へ</b><span>問題文→Enter→正解→Enter＝追加して次へ。改行はShift+Enter</span></div><span class="tag t-done">済み</span></div>
-      <div class="item"><span class="no">F3</span><div class="what"><b>PCの削除も「元に戻す」に</b><span>毎回の「削除しますか」をやめ、すぐ消して「元に戻す」を出す（スマホと同じ）</span></div><span class="tag t-done">済み</span></div>
       <div class="item"><span class="no">F4</span><div class="what"><b>PCの見出し・解説を1か所に</b><span>見出し（下の帯のスイッチ）と解説（右の「この問題」）を右にまとめる。入力例（日本史・標高は3776m…）も</span></div><span class="tag t-mid">直す</span></div>
       <div class="item"><span class="no">F5</span><div class="what"><b>PCの項目に見出しと番号</b><span>「ヒント」「並べる項目」「正解（すべて）」と番号。多答は全部「正解」だけになっている</span></div><span class="tag t-mid">直す</span></div>
       <div class="item"><span class="no">F6</span><div class="what"><b>PCの「＋追加」を項目のすぐ下に</b><span>並べ替えだけ右、ほかは下の帯とばらばら</span></div><span class="tag t-mid">直す</span></div>
       <div class="item"><span class="no">F7</span><div class="what"><b>PCの空のセットに書き方の見本</b><span>スマホは「1行目に問題、次の行に正解」と例付き</span></div><span class="tag t-mid">直す</span></div>
       <div class="item"><span class="no">F8</span><div class="what"><b>スマホとPCの言葉をそろえる</b><span>Q.1／Q1、見る／プレビュー、メモから貼り付け／まとめて貼り付け、保存／保存して完了。PCの上の「ルール」が3回。決めた: Q1・プレビュー・まとめて貼り付け・保存にそろえる。PCの「ルール」は1回</span></div><span class="tag t-mid">直す</span></div>
-      <div class="item"><span class="no">F9</span><div class="what"><b>同点の順位発表</b><span>「2位を発表」で1位が出る・全員0点で「3位を発表」で1位が出る。同率をまとめて発表</span></div><span class="tag t-done">済み</span></div>
-      <div class="item"><span class="no">F10</span><div class="what"><b>司会: 判定中の「正解を表示」</b><span>〇✕のすぐ下に大きく出て押し間違いが心配。判定まで隠すか押せなく。〇✕の色も分ける（お試しは赤と青）</span></div><span class="tag t-done">済み</span></div>
       <div class="item"><span class="no">F11</span><div class="what"><b>解答者のスマホの色</b><span>紫〜ピンクのグラデーションがモニター・作る画面とつながらない</span></div><span class="tag t-mid">直す</span></div>
       <div class="item"><span class="no">F12</span><div class="what"><b>司会の言葉</b><span>「取り消す：問題を表示」が分かりにくい・早押しで押した人の一覧が「解答済み」・PCで参加者一覧が下の帯に隠れる。決めた: 戻すボタンは「1つ戻る」だけ（押した後のお知らせで「◯◯を取り消しました」）。押した人の一覧は「押した順」</span></div><span class="tag t-mid">直す</span></div>
       <div class="item"><span class="no">F13</span><div class="what"><b>一問一答（早押し）のモニターと解答者</b><span>「解答中」の札が問題文に重なる・押した後の下3分の2が空き（名前を大きく）・判定後も「口頭で解答してください」・正解発表で「正解」が3回</span></div><span class="tag t-mid">直す</span></div>
@@ -110,11 +104,8 @@ section { scroll-margin-top: 12px; }
       <div class="item"><span class="no">F15</span><div class="what"><b>連想クイズ</b><span>開いていないヒントが明るく光る・司会のヒントがジグザグ・お試しにヒントを開くボタンが無い</span></div><span class="tag t-mid">直す</span></div>
       <div class="item"><span class="no">F16</span><div class="what"><b>選択式</b><span>司会に回答人数と選んだ記号を・司会の画面の左半分が空く</span></div><span class="tag t-mid">直す</span></div>
       <div class="item"><span class="no">F17</span><div class="what"><b>並べ替え</b><span>解答者の上の枠が記号だけ・結果が言葉の途中で改行・モニターの番号の丸が4色</span></div><span class="tag t-mid">直す</span></div>
-      <div class="item"><span class="no">F18</span><div class="what"><b>多答の司会の操作</b><span>〇とマスを開くの2回に分かれ、〇だけだとマスが開かず終わらない。マスを押す＝正解にまとめ、〇は別解の時だけ</span></div><span class="tag t-done">済み</span></div>
       <div class="item"><span class="no">F19</span><div class="what"><b>ダウト</b><span>自動判定なのに司会に〇✕・判定の欄が狭く1文字ずつ折り返す・6択で最後が「決定」の下に隠れる。決めた: 自動で判定するので司会者の〇✕は出さない</span></div><span class="tag t-mid">直す</span></div>
       <div class="item"><span class="no">F20</span><div class="what"><b>パネルクイズ</b><span>取ったパネルが誰のか見分けにくい。陣取りのような色の見本と点数を。決めた: 人ごとの色で塗り、横に色・名前・枚数の一覧</span></div><span class="tag t-mid">直す</span></div>
-      <div class="item"><span class="no">F22</span><div class="what"><b>スマホの問題一覧のルール・デザイン</b><span>右下に浮かぶボタンに（新しい問題の帯の上）</span></div><span class="tag t-done">済み</span></div>
-      <div class="item"><span class="no">F21</span><div class="what"><b>スマホのスワイプ</b><span>問題一覧は右へずらすと前の画面（未保存なら確かめ）。保存したセット・番組は左へずらすと削除、6秒「元に戻す」</span></div><span class="tag t-done">済み</span></div>
     </div>
   </section>
 
@@ -125,7 +116,6 @@ section { scroll-margin-top: 12px; }
       <div class="item"><span class="no">H1</span><div class="what"><b>モニターの崩れ（答えのカード・人数の札・16人の順位）</b><span>文字の答えがカードからはみ出し名前を隠す・人数の札が問題文に重なる・長い問題文で4つ目の選択肢が切れる・16人の途中経過が見出しごと切れる・短い問題文が上に小さく出る</span></div><span class="tag t-hot">急ぎ</span></div>
       <div class="item"><span class="no">H2</span><div class="what"><b>早押しのカットインと正誤の演出</b><span>プレイヤーごとの色。判定の〇が名前に重ならない。正解は光る・不正解は揺れる。0.5秒の遅れ</span></div><span class="tag t-mid">作る</span></div>
       <div class="item"><span class="no">H3</span><div class="what"><b>司会者が1枚ずつめくる・回答済みの伏せ表示</b><span>解答オープンを「全員一度に／1人ずつ」（G5とまとめて）。決めた: 伏せた札を司会者が押した物からめくる。「次をめくる」で席順にも進める</span></div><span class="tag t-mid">作る</span></div>
-      <div class="item"><span class="no">H4</span><div class="what"><b>休み・リーチ・勝ち抜けの見た目</b><span>モニターに参加者の状態を出す（G2とまとめて）</span></div><span class="tag t-done">済み</span></div>
       <div class="item"><span class="no">H5</span><div class="what"><b>得点のカウントアップと順位の追い抜き</b><span></span></div><span class="tag t-mid">作る</span></div>
       <div class="item"><span class="no">H6</span><div class="what"><b>残り時間: 50%の段階・0秒のタイムアップ演出</b><span>デザインの「ルールの『制限時間』」を「時間」に</span></div><span class="tag t-mid">作る</span></div>
       <div class="item"><span class="no">H7</span><div class="what"><b>問題文の文字送りと押した位置の「／」</b><span>押した位置を記録する仕組みから。大きめ。決めた: 今回まとめて作る</span></div><span class="tag t-wait">決め待ち</span></div>
@@ -137,17 +127,9 @@ section { scroll-margin-top: 12px; }
     <h2>G 10個のルールを組んでみて（2026-12-08）</h2>
     <p class="sub">完全に作れるのは2つ（リバウンド・多答リレー）、一部だけ5つ、作れない3つ</p>
     <div class="list">
-      <div class="item"><span class="no">G1</span><div class="what"><b>サバイバルで解答者のスマホが止まる</b><span>点の欄が無いのに書こうとしてエラー。開発用・本番とも直した</span></div><span class="tag t-done">済み</span></div>
-      <div class="item"><span class="no">G2</span><div class="what"><b>勝ち抜けと失格を同時に（5○2×）</b><span>勝ち方が「どれか1つ」の札。勝ち抜けの中に「◯回ミスで失格」。司会者・モニターに×の数と休み中を出す</span></div><span class="tag t-done">済み</span></div>
-      <div class="item"><span class="no">G3</span><div class="what"><b>全員誤答で問題を締め切る</b><span>押し直しの形で全員が誤答しても時計が進むだけ。自動で締め切る（司会者に「全員誤答」）</span></div><span class="tag t-done">済み</span></div>
-      <div class="item"><span class="no">G4</span><div class="what"><b>一番早い正解者に+◯点</b><span>「早い順に高得点」の言い換えが要る。同じ点の下にボーナスの欄。残り秒数×1点も。決めた: 3つとも作る（一番早い正解者に+◯点・早い順に段々 例3・2・1点・残り秒数×1点）</span></div><span class="tag t-done">済み</span></div>
       <div class="item"><span class="no">G5</span><div class="what"><b>一斉・文字で打つ答え</b><span>答え方に「キーボード」。解答オープンを「全員一度に／1人ずつ」。一覧に〇✕を並べて判定。〇のカードで答えが見えなくなる・並びが変わる</span></div><span class="tag t-mid">作る</span></div>
-      <div class="item"><span class="no">G6</span><div class="what"><b>連想のヒントを時間で自動で開く</b><span>「司会者が開く／◯秒ごとに自動」。ヒントの欄が最初4つ。決めた: 1つ目は問題を出したらすぐ開き、その後◯秒ごと</span></div><span class="tag t-done">済み</span></div>
-      <div class="item"><span class="no">G7</span><div class="what"><b>並べ替えの部分点</b><span>「正しい位置が◯個以上で◯点」。決めた: 「合った数×◯点」と「◯個以上で◯点」をルールで選べる</span></div><span class="tag t-done">済み</span></div>
       <div class="item"><span class="no">G8</span><div class="what"><b>ニアピン（数字予想の遊び方の1つ）</b><span>数字予想を「順番に引く／一斉に近い数」の2つに。ピタリ／一番近い人に得点、同じ差は全員</span></div><span class="tag t-mid">作る</span></div>
       <div class="item"><span class="no">G9</span><div class="what"><b>ベット（配点「賭ける」）</b><span>問題の前に見出し（ジャンル）だけ見せ、持ち点まで賭ける（0点の人は◯点まで）。一斉の答え方だけ。決めた: 見出しが無い問題は「第◯問」だけ見せて賭ける</span></div><span class="tag t-mid">作る</span></div>
-      <div class="item"><span class="no">G10</span><div class="what"><b>多答リレー: 既出と開いたマス</b><span>「既出」ボタン（✕と同じ扱い）。開いたマスを押しても閉じない</span></div><span class="tag t-done">済み</span></div>
-      <div class="item"><span class="no">G11</span><div class="what"><b>コンボ</b><span>連続正解ボーナスを「毎回同じ／1問ごとに増える」。全問正解で+◯点。正解したら自動で次へ。決めた: 1問ごとに増える＋全問正解で+◯点＋正解したら自動で次へ（司会者なしの時）</span></div><span class="tag t-done">済み</span></div>
       <div class="item"><span class="no">G12</span><div class="what"><b>大事な設定が詳細設定に隠れる</b><span>休み・押し直し・終了人数。「答える時間が0の時」は秒数を入れて初めて出る</span></div><span class="tag t-mid">直す</span></div>
     </div>
   </section>
