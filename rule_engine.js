@@ -416,7 +416,8 @@ App.RuleEngine = {
         } else if (gt === 'winthrough') {
             const target = Number(c.winTarget) || 5;
             const quota = Number(c.winQuota) || 0;
-            parts.push(`${target}${c.winBy === 'correct' ? '問正解' : '点'}で勝ち抜け${quota ? `、${quota}人勝ち抜けたら終了` : ''}。`);
+            const dq = Number(c.winDqMisses) || 0;
+            parts.push(`${target}${c.winBy === 'correct' ? '問正解' : '点'}で勝ち抜け${dq ? `、${dq}回ミスで失格` : ''}${quota ? `、${quota}人勝ち抜けたら終了` : ''}。`);
         } else if (gt === 'territory') {
             parts.push('挟んだパネルはひっくり返り、パネルが多い人が勝ち。');
         } else if (gt === 'timerace') {
@@ -453,6 +454,8 @@ App.RuleEngine = {
                 const ca = a.cleared ? (Number(a.clearedRank) || 999) : Infinity;
                 const cb = b.cleared ? (Number(b.clearedRank) || 999) : Infinity;
                 if (ca !== cb) return ca - cb;
+                const oa = a.isAlive === false ? 1 : 0, ob = b.isAlive === false ? 1 : 0;
+                if (oa !== ob) return oa - ob; // 失格した人は残っている人より下
             }
             const d = (Number(b[f]) || 0) - (Number(a[f]) || 0);
             if (d !== 0) return d;
@@ -463,6 +466,28 @@ App.RuleEngine = {
             }
             return 0;
         };
+    },
+
+    // 参加者の今の状態（司会者・モニターの名前の横に出す）
+    //   tags … [{ t: '勝ち抜け 1位' | '失格' | '脱落' | '休み' | 'リーチ', k: 'win'|'out'|'rest'|'reach' }]
+    //   miss / missMax … ✕の数と、何回で抜けるか（数えない遊び方は missMax=0）
+    statusOf: function (p, conf) {
+        const c = conf || {}, tags = [];
+        if (!p) return { tags, miss: 0, missMax: 0 };
+        const gt = c.gameType;
+        const missMax = gt === 'survival' ? (parseInt(c.survivalLives) || 1) : gt === 'winthrough' ? (parseInt(c.winDqMisses) || 0) : 0;
+        if (p.cleared) tags.push({ t: `勝ち抜け${p.clearedRank ? ` ${p.clearedRank}位` : ''}`, k: 'win' });
+        else if (p.isAlive === false) tags.push({ t: gt === 'winthrough' ? '失格' : '脱落', k: 'out' });
+        else {
+            if (p.buzzRest > 0) tags.push({ t: '休み', k: 'rest' });
+            if (gt === 'winthrough') {
+                const target = Number(c.winTarget) || 5;
+                const left = c.winBy === 'correct' ? target - (Number(p.periodCorrect) || 0) : target - (Number(p.periodScore) || 0);
+                const step = c.winBy === 'correct' ? 1 : Math.max(1, this.pointsForCorrect(c, null, 0));
+                if (left > 0 && left <= step) tags.push({ t: 'リーチ', k: 'reach' });
+            }
+        }
+        return { tags, miss: missMax ? Math.min(missMax, parseInt(p.survivalMisses) || 0) : 0, missMax };
     },
 
     sortPlayers: function (players, conf, field) {

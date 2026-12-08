@@ -332,7 +332,7 @@ window.App.Viewer = {
         Object.entries(now || {}).forEach(([id, p]) => {
             const b = prev[id] || {};
             let msg = '';
-            if (p && p.isAlive === false && b.isAlive !== false) msg = `<b>${esc(p.name)}</b><span>脱落</span>`;
+            if (p && p.isAlive === false && b.isAlive !== false) msg = `<b>${esc(p.name)}</b><span>${(this.config || {}).gameType === 'winthrough' ? '失格' : '脱落'}</span>`;
             else if (p && p.cleared && !b.cleared) msg = `<b>${esc(p.name)}</b><span>勝ち抜け！</span>`;
             if (!msg) return;
             const el = document.createElement('div');
@@ -364,8 +364,35 @@ window.App.Viewer = {
     },
 
     // 一斉解答の受付中は「解答 3/8人」を右上に（司会もしやすく、会場も盛り上がる）
+    // 問題の間、下に参加者の状態（✕の数・休み・リーチ・勝ち抜け・失格）を並べる。
+    // ✕を数える遊び方（サバイバル・勝ち抜けの失格）か、休みの人がいる時だけ
+    updateRoster: function () {
+        const stage = document.getElementById('viewer-content');
+        const st = this._st || {};
+        const conf = this.config || {};
+        const RE = window.App.RuleEngine;
+        let box = document.getElementById('viewer-roster');
+        const ps = Object.values(this._lobbyPlayers || {}).filter(p => p && p.name);
+        const counts = conf.gameType === 'survival' || (conf.gameType === 'winthrough' && Number(conf.winDqMisses) > 0);
+        const on = stage && RE && ps.length && ['question', 'answering', 'reveal_q', 'closed'].includes(st.step)
+            && (counts || conf.gameType === 'winthrough' || ps.some(p => p.buzzRest > 0));
+        if (!on) { box?.remove(); return; }
+        const esc = (v) => String(v || '').replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+        const list = RE.sortPlayers(ps, conf, 'periodScore');
+        if (!box) { box = document.createElement('div'); box.id = 'viewer-roster'; stage.appendChild(box); }
+        box.classList.toggle('many', list.length > 8);
+        box.innerHTML = list.map(p => {
+            const s = RE.statusOf(p, conf);
+            const k = s.tags.length ? s.tags[0].k : '';
+            const marks = s.missMax && !p.cleared ? `<span class="vr-x">${Array.from({ length: s.missMax }, (_, i) => `<i class="${i < s.miss ? 'on' : ''}"></i>`).join('')}</span>` : '';
+            const tag = s.tags.map(t => `<em>${t.t}</em>`).join('');
+            return `<div class="vr-p${k ? ' vr-' + k : ''}"><b>${esc(p.name)}</b><span class="vr-sc">${Number(p.periodScore) || 0}</span>${marks}${tag}</div>`;
+        }).join('');
+    },
+
     updateAnsweredChip: function () {
         try { this.updateGameChip(); } catch (e) { /* noop */ }
+        try { this.updateRoster(); } catch (e) { /* noop */ }
         const stage = document.getElementById('viewer-content');
         const st = this._st || {};
         let chip = document.getElementById('viewer-answered-chip');

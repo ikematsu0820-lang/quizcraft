@@ -430,12 +430,20 @@ App.HostConsole = {
     updateTop3: function (players) {
         const el = document.getElementById('hc-top3');
         if (!el) return;
-        const list = Object.values(players || {}).filter(p => p && p.name).sort((a, b) => (Number(b.periodScore) || 0) - (Number(a.periodScore) || 0));
+        const conf = window.App.Data.currentConfig || {};
+        const RE = window.App.RuleEngine;
+        const list = RE.sortPlayers(Object.values(players || {}).filter(p => p && p.name), conf, 'periodScore');
         const S = this.S();
         const show = list.length > 0 && S && S.currentStepId > 0;
         el.classList.toggle('hidden', !show);
         if (!show) return;
-        el.innerHTML = list.slice(0, 3).map((p, i) => `<span><i>${i + 1}</i>${this.esc(p.name)}<b>${Number(p.periodScore) || 0}</b></span>`).join('') + (list.length > 3 ? `<em>ほか${list.length - 3}人</em>` : '');
+        el.innerHTML = list.slice(0, 3).map((p, i) => `<span><i>${i + 1}</i>${this.esc(p.name)}<b>${Number(p.periodScore) || 0}</b>${this.statusHtml(p, conf)}</span>`).join('') + (list.length > 3 ? `<em>ほか${list.length - 3}人</em>` : '');
+    },
+    // 名前の横の小さな札（✕の数・休み・リーチ・勝ち抜け・失格）
+    statusHtml: function (p, conf) {
+        const s = window.App.RuleEngine.statusOf(p, conf);
+        const miss = s.missMax && s.miss ? `<em class="st-miss">✕${s.miss}/${s.missMax}</em>` : '';
+        return miss + s.tags.map(t => `<em class="st-tag st-${t.k}">${t.t}</em>`).join('');
     },
 
     // ---------------------------------------------------------

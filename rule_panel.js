@@ -419,7 +419,8 @@ App.RulePanel = {
             basic = this.row('勝ち抜け', `<div style="display:flex; gap:6px;">
                     ${this.num('rp-win-target', Number(conf.winTarget) || 5, '', { min: 1 })}
                     ${this.select('rp-win-by', [{ v: 'score', t: '点で勝ち抜け' }, { v: 'correct', t: '問正解で勝ち抜け' }], by)}
-                </div>`);
+                </div>`)
+                + this.row('失格', this.num('rp-win-dq', Number(conf.winDqMisses) || 0, '回ミスで失格', { zero: 'なし' }));
             adv = this.row('終了', this.num('rp-win-quota', Number(conf.winQuota) || 0, '人勝ち抜けたら終了', { zero: '最後まで' }));
         } else if (gt === 'timerace') {
             basic = this.result('正解数で競う。同じ数なら合計時間が短い人が上');
@@ -446,6 +447,7 @@ App.RulePanel = {
         bind('rp-surv-end', v => { conf.survivalEndCount = Math.max(0, parseInt(v) || 0); });
         bind('rp-win-target', v => { conf.winTarget = Math.max(1, parseFloat(v) || 5); });
         bind('rp-win-by', v => { conf.winBy = v; });
+        bind('rp-win-dq', v => { conf.winDqMisses = Math.max(0, parseInt(v) || 0); });
         bind('rp-win-quota', v => { conf.winQuota = Math.max(0, parseInt(v) || 0); });
         bind('rp-sp-slow', v => { conf.survivalSlowDrop = Math.max(0, parseInt(v) || 0); });
         const tie = box.querySelector('#rp-sp-tie');

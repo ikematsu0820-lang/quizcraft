@@ -2073,12 +2073,14 @@ App.Studio = {
     _survivalCounted: {},
     checkSurvival: function (players) {
         const conf = App.Data.currentConfig || {};
-        if (conf.gameType !== 'survival') return;
+        // 勝ち抜けの「◯回ミスで失格」も同じ数え方
+        const dq = conf.gameType === 'winthrough' ? (Number(conf.winDqMisses) || 0) : 0;
+        if (conf.gameType !== 'survival' && !dq) return;
         const roomId = App.State.currentRoomId;
-        const lives = conf.survivalLives || 1;
+        const lives = dq || conf.survivalLives || 1;
         const qKey = App.State.currentQIndex;
         Object.entries(players || {}).forEach(([pid, p]) => {
-            if (!p || p.isAlive === false || p.lastResult !== 'lose') return;
+            if (!p || p.isAlive === false || p.cleared || p.lastResult !== 'lose') return;
             const key = `${qKey}:${pid}`;
             if (this._survivalCounted[key]) return;
             this._survivalCounted[key] = true;
@@ -2086,7 +2088,7 @@ App.Studio = {
             const update = { survivalMisses: misses };
             if (misses >= lives) {
                 update.isAlive = false;
-                App.Ui.showToast(`${p.name || '---'} さんが脱落しました`);
+                App.Ui.showToast(`${p.name || '---'} さんが${dq ? '失格' : '脱落'}しました`);
             }
             window.db.ref(`rooms/${roomId}/players/${pid}`).update(update);
         });
@@ -2159,7 +2161,7 @@ App.Studio = {
             const quota = Number(conf.winQuota) || 0;
             const cleared = players.filter(p => p.cleared).length;
             if (quota && cleared >= quota) return `${quota}人が勝ち抜けたので、セットを終了します`;
-            if (players.every(p => p.cleared || p.isAlive === false)) return '全員が勝ち抜けたので、セットを終了します';
+            if (players.every(p => p.cleared || p.isAlive === false)) return players.some(p => p.isAlive === false) ? '残っている人がいないので、セットを終了します' : '全員が勝ち抜けたので、セットを終了します';
         }
         if (conf.gameType === 'survival') {
             const endN = Number(conf.survivalEndCount) || 0;
@@ -4119,7 +4121,8 @@ App.Studio = {
             const nominated = this._nominatedId === p.id;
             return `<div class="${answered ? 'is-ans' : ''}${nominated ? ' is-nom' : ''}" ${canNominate ? `data-nominate="${p.id}"` : ''} style="padding:10px 8px; border-radius:10px; background:${nominated ? 'rgba(239,68,68,0.25)' : '#222'}; border:1px solid ${nominated ? '#ef4444' : answered ? '#ef4444' : '#444'}; text-align:center; opacity:${out ? 0.45 : 1}; cursor:${canNominate ? 'pointer' : 'default'};">
                 <div style="color:#fff; font-weight:900; font-size:15px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${this._esc(p.name || '---')}</div>
-                <div style="color:#8b8b95; font-size:11px; margin-top:4px;">${p.periodScore || 0}点${out ? '・脱落' : ''}${answered ? '・解答済み' : ''}${nominated ? '・指名中' : canNominate ? '・押して指名' : ''}</div>
+                <div style="color:#8b8b95; font-size:11px; margin-top:4px;">${p.periodScore || 0}点${answered && !out ? '・解答済み' : ''}${nominated ? '・指名中' : canNominate ? '・押して指名' : ''}</div>
+                <div class="st-line">${App.HostConsole ? App.HostConsole.statusHtml(p, App.Data.currentConfig || {}) : ''}</div>
             </div>`;
         }).join('') : '<div style="color:#666; font-size:12px;">まだ参加者がいません</div>';
         grid.querySelectorAll('[data-nominate]').forEach(el => {

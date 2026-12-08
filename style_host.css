@@ -5554,6 +5554,11 @@ body:has(> #unified-toggle-container:not([style*="none"])) #viewer-content {
 .hc-top3 i { font-style: normal; color: #dcc078; font-weight: 900; }
 .hc-top3 b { color: #fff; }
 .hc-top3 em { font-style: normal; color: #6b6b74; align-self: center; }
+.hc-top3 span em, .st-line em { font-style: normal; font-size: var(--fs-xs); padding: 0 5px; border-radius: 4px; background: #2a2a31; color: #c9c9cf; }
+.st-line { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-top: 4px; }
+.st-line:empty { display: none; }
+.hc-top3 .st-miss, .st-line .st-miss { color: #fca5a5; }
+.hc-top3 .st-reach, .hc-top3 .st-win, .st-line .st-reach, .st-line .st-win { background: #c9a24a; color: #111; }
 
 /* 判定（下に大きく） */
 .hc-judge { width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }

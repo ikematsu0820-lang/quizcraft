@@ -726,15 +726,18 @@ function updateUI() {
         const ov = document.getElementById('player-dead-overlay');
         ov.classList.remove('hidden');
         ov.classList.add('overlay-cleared');
-        ov.querySelector('.dead-title').textContent = '勝ち抜け！';
+        ov.querySelector('.dead-title').textContent = p.clearedRank ? `勝ち抜け ${p.clearedRank}位` : '勝ち抜け';
         const body = ov.querySelector('p');
         if (body) body.textContent = `${p.clearedRank || ''}番目に勝ち抜けました。最後まで見守ってください`;
     } else if (p.isAlive) {
         if (badge) { badge.textContent = "ENTRY"; badge.style.background = "#00bfff"; badge.style.color = "#000"; }
         document.getElementById('player-dead-overlay').classList.add('hidden');
     } else {
-        if (badge) { badge.textContent = "脱落"; badge.style.background = "#555"; badge.style.color = "#aaa"; }
-        document.getElementById('player-dead-overlay').classList.remove('hidden');
+        const dqOut = roomConfig.gameType === 'winthrough';
+        if (badge) { badge.textContent = dqOut ? "失格" : "脱落"; badge.style.background = "#555"; badge.style.color = "#aaa"; }
+        const ov = document.getElementById('player-dead-overlay');
+        ov.classList.remove('hidden');
+        if (dqOut) ov.querySelector('.dead-title').textContent = '失格';
     }
 
     // 脱落・勝ち抜けのあとは「見学中」— 大きな知らせを少し見せたら、下の細い帯にして問題・正解・順位を見られるように
@@ -749,7 +752,7 @@ function updateUI() {
                 ov.classList.toggle('pl-watch', watch);
                 let w = ov.querySelector('.dead-watch');
                 if (!w) { w = document.createElement('span'); w.className = 'dead-watch'; ov.appendChild(w); }
-                w.textContent = '見学中 — 問題と結果は見られます';
+                w.textContent = '観戦中';
             }
         } else {
             window._plOutAt = null;
@@ -1455,7 +1458,10 @@ function renderScoreHeader(p) {
         area.innerHTML = `<span id="current-score-value">${p.periodScore || 0}</span>問正解${rankTxt}`;
         return;
     }
-    area.innerHTML = `<span id="current-score-value">${p.periodScore}</span>点${rankTxt}`;
+    // 勝ち抜けの「◯回ミスで失格」: 点の横に ✕の数
+    const dq = roomConfig.gameType === 'winthrough' ? (parseInt(roomConfig.winDqMisses) || 0) : 0;
+    const miss = dq ? `<span class="score-rank">✕${parseInt(p.survivalMisses) || 0}/${dq}</span>` : '';
+    area.innerHTML = `<span id="current-score-value">${p.periodScore}</span>点${rankTxt}${miss}`;
 }
 
 let playerTimeLimitTimerId = null;
