@@ -3619,8 +3619,9 @@ input:checked+.pro-slider:before {
     height: 64px !important;
     font-size: 1.4em !important;
     letter-spacing: 2px;
-    display: block !important;
 }
+/* 1人の答えを判定している間は出さない（hc-judging-one） */
+#host-control-view:not(.hc-judging-one) #console-btn-phase-main { display: block !important; }
 
 .console-player-list-area {
     width: 100%;
@@ -5567,10 +5568,11 @@ body:has(> #unified-toggle-container:not([style*="none"])) #viewer-content {
 }
 .hc-judge-btns button small { font-size: 14px; font-weight: 700; }
 .hc-judge-btns button:active { transform: translateY(3px); box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35); }
-.hc-judge-ok { background: linear-gradient(180deg, #22c55e, #15803d); }
-.hc-judge-ng { background: linear-gradient(180deg, #ef4444, #b91c1c); }
+.hc-judge-ok { background: linear-gradient(180deg, #dc2626, #b91c1c); }
+.hc-judge-ng { background: linear-gradient(180deg, #2563eb, #1d4ed8); }
 /* 判定の間は、進行ボタンを控えめに（押し間違えないように） */
 #host-control-view.hc-judging #console-btn-phase-main { height: 38px !important; font-size: 15px !important; opacity: 0.75; }
+#host-control-view.hc-judging-one #console-btn-phase-main, #host-control-view.hc-judging-one #hc-next { display: none; }
 
 /* 1つ戻る・押すと何が起きるか */
 .hc-row { width: 100%; max-width: 400px; display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }

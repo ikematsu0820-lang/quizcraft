@@ -164,6 +164,9 @@ App.HostConsole = {
         const show = can && [2, 3].includes(step) && !(S && S._ng) && !auto && !(S && S._pb && S._pb.finished);
         bar.classList.toggle('hidden', !show);
         document.getElementById('host-control-view')?.classList.toggle('hc-judging', show);
+        // 1人の答えを判定している間は「正解を表示」を出さない（〇✕のすぐ下にあり、押し間違えやすかった）
+        const one = show && !!(S && S.buzzWinner) && !(S.wbOn && S.wbOn('queue'));
+        document.getElementById('host-control-view')?.classList.toggle('hc-judging-one', one);
         if (!show) return;
         const nameEl = document.querySelector('#console-answer-board > div:first-child');
         const who = nameEl && nameEl.children.length === 0 ? nameEl.textContent : '';

@@ -1516,18 +1516,21 @@ window.App.Viewer = {
             const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
             let rows = '';
             // 同じ点（時間で決める時は時間も同じ）なら同じ順位
+            const aliveSorted = sorted.filter(p => p.isAlive !== false);
+            const rks = RE && RE.ranksOf ? RE.ranksOf(aliveSorted, conf, 'periodScore') : null;
             const alive = arr.filter(p => p.isAlive);
-            alive.forEach((p, i) => { const b = alive[i - 1]; p.rank = (b && b.score === p.score && b.time === p.time) ? b.rank : i + 1; });
+            alive.forEach((p, i) => { const b = alive[i - 1]; p.rank = rks ? rks[i] : ((b && b.score === p.score && b.time === p.time) ? b.rank : i + 1); });
             // 最終結果を1人ずつ: 上位 finalTop 人のうち、まだ発表していない人は伏せる（3位 → 2位 → 1位 の順に開く）
             const fTop = st && typeof st.finalTop === 'number' ? st.finalTop : 0;
             const fRev = st && typeof st.finalReveal === 'number' ? st.finalReveal : fTop;
             const hiddenN = Math.max(0, fTop - fRev);
             alive.slice(0, 10).forEach((p, i) => {
                 if (i < hiddenN) {
-                    rows += `<div class="th-rank-row th-rank-hidden"><div class="th-rank-no">${i + 1}</div><div class="th-rank-name">？？？</div><div class="th-rank-score">—</div></div>`;
+                    rows += `<div class="th-rank-row th-rank-hidden"><div class="th-rank-no">${p.rank}</div><div class="th-rank-name">？？？</div><div class="th-rank-score">—</div></div>`;
                     return;
                 }
-                const justOpened = fTop && i === hiddenN && i < fTop;
+                // 同じ順位の人はまとめて開く
+                const justOpened = fTop && i < fTop && alive[hiddenN] && p.rank === alive[hiddenN].rank;
                 rows += `<div class="th-rank-row${p.rank <= 3 ? ` th-rank-top th-rank-${p.rank}` : ''}${justOpened ? ' th-rank-open' : ''}" style="animation-delay:${justOpened ? '0.1' : (0.2 + i * 0.12).toFixed(2)}s">
                         <div class="th-rank-no">${p.rank}</div>
                         <div class="th-rank-name">${esc(p.name)}</div>

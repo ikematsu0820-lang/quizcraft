@@ -469,6 +469,15 @@ App.RuleEngine = {
         return players.slice().sort(this.comparator(conf, field));
     },
 
+    // 並べた順に順位を付ける（同点は同じ順位。「同点は解答時間の合計で順位」の時は時間も同じなら同じ順位）
+    //   sorted … sortPlayers の結果。返り値は同じ並びの順位の配列
+    ranksOf: function (sorted, conf, field) {
+        const cmp = this.comparator(conf, field);
+        const out = [];
+        sorted.forEach((p, i) => { out.push(i > 0 && cmp(sorted[i - 1], p) === 0 ? out[i - 1] : i + 1); });
+        return out;
+    },
+
     // ---------------------------------------------------------
     // 番組の足切り — 並べた順に「残る人」と「落ちる人」に分ける
     //   mode: 'survive'（上位N人が残る）/ 'dropout'（下位N人が脱落）

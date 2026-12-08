@@ -1942,8 +1942,9 @@ App.Studio = {
     // 最終結果は 3位 → 2位 → 1位 と、押すたびに1人ずつ発表する（持ち主と決めた）
     //   status.finalReveal … 上位のうち何人を見せたか（下から）。上位の数 finalTop まで来たら全員
     _revealFinalRanking: function () {
-        const alive = Object.values(App.Data.players || {}).filter(p => p && p.isAlive !== false).length;
-        const top = Math.min(3, alive);
+        // 上位は3位まで。同じ順位の人はまとめて発表するので、3位が同点なら3人より多くなる
+        const ranks = this._finalRanks();
+        const top = ranks.filter(r => r <= 3).length;
         this._finalTop = top;
         this._finalReveal = top > 1 ? 0 : top;
         window.db.ref(`rooms/${App.State.currentRoomId}/status`).update({ step: 'final_ranking', finalTop: top, finalReveal: this._finalReveal });
@@ -1954,6 +1955,22 @@ App.Studio = {
         if (H) { H.history = []; if (H.updateBack) H.updateBack(); }
         document.getElementById('hc-judge')?.classList.add('hidden');
         this._updateFinalButton();
+    },
+    // 残っている人の順位（得点の高い順。同点の扱いはルールの「同点は解答時間の合計で順位」どおり）
+    _finalRanks: function () {
+        const conf = App.Data.currentConfig || {};
+        const RE = window.App.RuleEngine;
+        const alive = Object.values(App.Data.players || {}).filter(p => p && p.isAlive !== false);
+        const sorted = RE.sortPlayers(alive, conf, 'periodScore');
+        return RE.ranksOf(sorted, conf, 'periodScore');
+    },
+    // 次に発表する順位と人数（伏せている中で一番下の順位の人たち）
+    _finalNextGroup: function () {
+        const ranks = this._finalRanks();
+        const i = (this._finalTop || 0) - (this._finalReveal || 0) - 1;
+        if (i < 0) return null;
+        const rank = ranks[i];
+        return { rank, n: ranks.slice(0, i + 1).filter(r => r === rank).length };
     },
     // 司会者の画面にも順位を出す（前は最後の問題のままで、順位が見えなかった）
     //   司会者は全員の順位が見える。モニターでまだ発表していない上位には「まだ」と付ける
@@ -1969,7 +1986,8 @@ App.Studio = {
         const all = Object.values(App.Data.players || {});
         const sorted = RE && RE.sortPlayers ? RE.sortPlayers(all, conf, 'periodScore') : all.slice().sort((a, b) => (b.periodScore || 0) - (a.periodScore || 0));
         const alive = sorted.filter(p => p && p.isAlive !== false);
-        alive.forEach((p, i) => { const b = alive[i - 1]; p._rk = (b && (b.periodScore || 0) === (p.periodScore || 0) && b.periodCorrectTime === p.periodCorrectTime) ? b._rk : i + 1; });
+        const rks = RE && RE.ranksOf ? RE.ranksOf(alive, conf, 'periodScore') : alive.map((p, i) => i + 1);
+        alive.forEach((p, i) => { p._rk = rks[i]; });
         const hiddenN = Math.max(0, (this._finalTop || 0) - (this._finalReveal || 0));
         const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         const unit = conf.gameType === 'timerace' ? '問正解' : '点';
@@ -1987,10 +2005,12 @@ App.Studio = {
         try { this._renderFinalBoard(); } catch (e) { console.warn(e); }
         const btn = document.getElementById('btn-phase-main');
         if (!btn) { if (this._finalReveal >= this._finalTop) this._askAfterFinal(); return; }
-        if (this._finalReveal < this._finalTop) {
-            btn.textContent = `${this._finalTop - this._finalReveal}位を発表`;
+        const g = this._finalReveal < this._finalTop ? this._finalNextGroup() : null;
+        if (g) {
+            btn.textContent = g.n > 1 ? `${g.rank}位を発表（${g.n}人）` : `${g.rank}位を発表`;
             btn.onclick = () => {
-                this._finalReveal++;
+                const now = this._finalNextGroup();
+                this._finalReveal = Math.min(this._finalTop, this._finalReveal + (now ? now.n : 1));
                 window.db.ref(`rooms/${App.State.currentRoomId}/status`).update({ finalReveal: this._finalReveal });
                 this._updateFinalButton();
             };
@@ -2705,6 +2725,18 @@ App.Studio = {
         );
     },
 
+    // この問題で、まだ押せる人がいるか（誤答で「この問題はもう押せない」「◯問休み」になった人は数えない）
+    anyoneCanBuzz: function (players, wrongId) {
+        const penalty = (App.Data.currentConfig || {}).buzzPenalty || 'otetski';
+        const stuck = penalty === 'otetski' || penalty === 'rest';
+        return Object.entries(players || {}).some(([pid, p]) => {
+            if (!p || !p.name || p.isAlive === false || p.cleared || p.lastResult === 'win') return false;
+            if (p.buzzRest && p.buzzRest > 0 && pid !== wrongId) return false;
+            if (pid === wrongId || p.lastResult === 'lose') return !stuck;
+            return true;
+        });
+    },
+
     clearBuzzWindow: function () {
         if (this._buzzWindowTimer) clearTimeout(this._buzzWindowTimer);
         this._buzzWindowTimer = null;
@@ -2924,6 +2956,14 @@ App.Studio = {
                     setTimeout(() => {
                         window.db.ref(`rooms/${roomId}/players`).once('value', ps => {
                             const fresh = Object.assign({}, ps.val() || {});
+                            // 全員が誤答して、もう押せる人がいなければ問題を終える（前は時計が進むだけで止まっていた）
+                            if (!this.wbOn() && this.currentStepId === 2 && !this.buzzWinner && !this.anyoneCanBuzz(fresh, wrongId)) {
+                                window.db.ref(`rooms/${roomId}/status`).update({ currentAnswerer: null, currentAnswererName: null, isBuzzActive: false, allWrongAt: Date.now() });
+                                App.Ui.showToast('全員誤答のため、この問題を終えます');
+                                this.clearAnswerTimer();
+                                this.setStep(4);
+                                return;
+                            }
                             delete fresh[wrongId];
                             this.checkBuzz(fresh);
                         });

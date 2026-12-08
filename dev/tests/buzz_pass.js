@@ -24,5 +24,8 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   console.log('first answerer:', await ans());
   await h.evaluate(() => window.App.Studio.judgeBuzz(false)); await h.waitForTimeout(1200);
   console.log('after wrong:', await ans());
+  // 2人とも誤答したら、押せる人がいないので問題を終える（正解の発表へ）
+  await h.evaluate(() => window.App.Studio.judgeBuzz(false)); await h.waitForTimeout(1200);
+  console.log('all wrong -> step', await h.evaluate(() => window.App.Studio.currentStepId));
   await b.close();
 })();

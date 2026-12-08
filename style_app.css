@@ -77,8 +77,8 @@
 #creator-inline-add-btn:active, #cm-next-btn:active, .im-start:active, .ps-go:active, #console-btn-phase-main:active { filter: brightness(0.94); transform: none; }
 
 /* 〇✕の判定ボタン — 色はそのまま（緑・赤）、グラデーションと立体の影だけやめる */
-.hc-judge-ok { background: #16a34a !important; }
-.hc-judge-ng { background: #dc2626 !important; }
+.hc-judge-ok { background: #b91c1c !important; }
+.hc-judge-ng { background: #1d4ed8 !important; }
 .hc-judge-btns button { box-shadow: none !important; }
 .hc-judge-btns button:active { transform: none; filter: brightness(0.92); }
 
@@ -113,7 +113,7 @@
 .hc-row .hc-place, .hc-row .hc-switch, .hc-row .hc-mid { border: none !important; background: var(--rf-s2) !important; }
 .hc-row .hc-mid.on { background: var(--rf-accent-soft) !important; }
 /* 「先に正解を表示」など、主役の下の2番目のボタン */
-#host-control-view .studio-bottom-bar button:not(#console-btn-phase-main):not(.hc-back):not(.hc-btn) {
+#host-control-view .studio-bottom-bar button:not(#console-btn-phase-main):not(.hc-back):not(.hc-btn):not(.hc-judge-btns button) {
     border: none !important; background: var(--rf-s2) !important; background-image: none !important; box-shadow: none !important;
 }
 /* スマホの下のバー: 主役は「追加して次へ」だけ。「保存して完了」は塗りなしの文字。プレビューは上の行へ */
@@ -865,7 +865,13 @@ body.cs-kb .cs-ebar { padding-bottom: 8px; }
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; align-items: center; gap: 8px;
     padding: 10px var(--qc-bar-pad, 16px) calc(10px + env(safe-area-inset-bottom, 0px));
     background: var(--cs-s1); border-top: 1px solid var(--cs-line);
+    flex-wrap: wrap;
 }
+/* 保存・新しい問題の下に、横いっぱいの「まとめて貼り付け」 */
+.cs-barpaste { flex: 1 0 100%; height: 44px; border: none; border-radius: var(--r-ctl, 8px); background: var(--cs-s2); color: var(--cs-text); font: 400 var(--fs-sm) var(--cs-body); }
+.cs-barpaste:active { filter: brightness(0.92); }
+/* 空のセット: 一覧の真ん中に浮かべる */
+.cs-none { position: fixed; left: 0; right: 0; top: 50%; transform: translateY(-50%); color: var(--cs-sub); font-size: var(--fs-md); text-align: center; pointer-events: none; }
 .cs-barsave { height: 48px; padding: 0 16px; background: none; border: none; color: var(--cs-gold); font: 400 var(--fs-md) var(--cs-body); }
 .cs-new { flex: 1; height: 48px; border: none; border-radius: var(--r-ctl, 8px); background: var(--cs-gold); color: var(--cs-gold-ink); font: 500 var(--fs-md) var(--cs-body); }
 .cs-new:active { filter: brightness(0.92); }

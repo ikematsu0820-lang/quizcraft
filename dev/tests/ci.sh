@@ -20,10 +20,11 @@ run() { # 試験の名前 [出てほしい文字]
   echo "OK  $t"
 }
 run style_guard
-run buzz_pass "after wrong: はなこ"
+run buzz_pass "all wrong -> step 4"
 run buzz_late "after wrong: はなこ"
 run auto_close "+3.8s -> closed"
 run final_reveal "3 1 はなこ 8点"
+run final_ties "third_tie 3位を発表（2人） > 2位を発表 > 1位を発表 > 終える"
 run switch_set "same room: true"
 run ranked_written "scores: A=5 B=10"
 run public_sets "plays after republish: 3"

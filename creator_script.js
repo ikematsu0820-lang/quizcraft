@@ -84,6 +84,7 @@ App.CreatorScript = {
             <div class="cs-newbar">
                 <button type="button" class="cs-barsave">保存</button>
                 <button type="button" class="cs-new">新しい問題</button>
+                <button type="button" class="cs-barpaste">まとめて貼り付け</button>
             </div>
             <div class="cs-epage" aria-hidden="true" inert>
                 <header class="cs-ehead">
@@ -121,6 +122,7 @@ App.CreatorScript = {
         $('.cs-eback').onclick = () => this.closePage();
         $('.cs-new').onclick = () => this.openNew();
         $('.cs-barsave').onclick = () => this.save();
+        $('.cs-barpaste').onclick = () => { this.commitDraftSilently(); this.M().openSheet('bulk'); };
         $('.cs-ebody').appendChild($('.cs-composer')); // 書く欄は、右から入る画面の中だけに置く
         // 「次へ」「完了」は画面の下に（親指が届く所。キーボードが出ている時はその真上）。保存は一覧の下の「保存」だけ
         $('.cs-ebar').appendChild($('.cs-next'));
@@ -236,22 +238,9 @@ App.CreatorScript = {
         }
         box.innerHTML = '';
         const lo = this.listType();
-        if (!qs.length && lo) {
-            box.insertAdjacentHTML('afterbegin', `<div class="cs-empty"><button type="button" class="cs-paste-btn">まとめて貼り付け</button></div>`);
-            box.querySelector('.cs-paste-btn').onclick = () => this.M().openSheet('bulk');
-            return;
-        }
         if (!qs.length) {
-            // 空のセット: 1問ずつ書くか、メモアプリにまとめて書いたものを貼るか
-            box.insertAdjacentHTML('afterbegin', `<div class="cs-empty">
-                <div class="cs-paste">
-                    <b>メモにまとめて書いてある時は</b>
-                    <pre>日本一高い山は？\n富士山\n\n日本一長い川は？\n信濃川</pre>
-                    <span>1行目に問題、次の行に正解。問題の間は空けた行で区切る</span>
-                    <button type="button" class="cs-paste-btn">メモから貼り付け</button>
-                </div>
-            </div>`);
-            box.querySelector('.cs-paste-btn').onclick = () => { this.commitDraftSilently(); this.M().openSheet('bulk'); };
+            // 空のセット: 真ん中に「問題はまだありません」だけ。まとめて貼り付けは下の帯
+            box.insertAdjacentHTML('afterbegin', '<div class="cs-none">問題はまだありません</div>');
             return;
         }
         const tpl = document.createElement('template');
