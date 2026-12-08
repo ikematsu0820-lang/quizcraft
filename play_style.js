@@ -42,7 +42,7 @@ App.PlayStyle = {
     },
     SCORE: {
         same: { label: '同じ点', sub: '正解者は全員同じ点' },
-        speed: { label: '早い順に高得点', sub: '1位から順に点が下がる' },
+        speed: { label: '早い順に段々', sub: '1位から順に点が下がる' },
     },
     // 後から PRESETS[形式] を見て「遊び方を選ぶ一手があるか」を判定している所のため
     get PRESETS() { return this.FORMATS; },
@@ -81,7 +81,7 @@ App.PlayStyle = {
         const parts = [who.label];
         if (f.how || f.fixedHow) parts.push(how === 'written' ? '手書き' : '口頭');
         if (conf.wbAfterCorrect) parts.push(conf.wbAfterCorrect === 'continue' ? '正解した人は抜けて続ける' : '正解が出たら終わり');
-        if (f.score && sel.who === 'all') parts.push(sel.score === 'speed' ? '早い順に高得点' : '同じ点');
+        if (f.score && sel.who === 'all') parts.push(sel.score === 'speed' ? '早い順に段々' : '同じ点');
         if (f.game === 'territory') parts.push('陣取り');
         return { id: [sel.who, how, sel.after, sel.score].filter(Boolean).join('_'), type, conf, label: parts.join('・') };
     },
@@ -210,11 +210,11 @@ App.PlayStyle = {
         const by = (RE.HOW[ctx.answerBy] || {}).label || '';
         // ボタンで答える形式（選択式・並べ替え）は「ボタン」と書かず、遊び方を選ぶ画面と同じ「同じ点／早い順に高得点」
         const isButton = ctx.answerBy === 'button' || by === 'ボタン';
-        let s = isButton ? `${who}・${conf.scoreType === 'ranked' ? '早い順に高得点' : '同じ点'}` : `${who}・${by}`;
+        let s = isButton ? `${who}・${conf.scoreType === 'ranked' ? '早い順に段々' : '同じ点'}` : `${who}・${by}`;
         if (conf.gameType === 'territory') s += '・陣取り';
         if (ctx.writtenBuzz && ctx.wbContinue) s = '早押し・手書き・抜けて続ける';
         if (ctx.isPanel) s = `パネル・${who}`;
-        if (!isButton && conf.scoreType === 'ranked' && RE.can('scoreRanked', ctx).ok) s += '・早い順に高得点';
+        if (!isButton && conf.scoreType === 'ranked' && RE.can('scoreRanked', ctx).ok) s += '・早い順に段々';
         if (conf.gameType === 'timerace' && RE.can('timeRace', ctx).ok) s += '・タイムレース';
         return s;
     },

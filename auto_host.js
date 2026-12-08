@@ -151,7 +151,9 @@ App.AutoHost = {
             const st = this._status || {};
             if (st.step !== 'closed') { this.watchStatus(); return; }
         }
-        const wait = step === 0 ? 300 : (this.WAIT[step] || this.WAIT.other);
+        let wait = step === 0 ? 300 : (this.WAIT[step] || this.WAIT.other);
+        // 「正解したらすぐ次へ」: 正解を見せる段階は短く
+        if ((App.Data.currentConfig || {}).autoNextOnCorrect && (step === 4 || step === 5)) wait = 900;
         if (Date.now() - this._last.at < wait) return;
         if (btn.disabled || btn.classList.contains('hidden')) return;
         this._last.at = Date.now() + 600; // 押した直後に重ねて押さない

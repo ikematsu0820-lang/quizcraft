@@ -632,7 +632,7 @@ App.CreatorMobile = {
         const conf = window.App.Data.currentConfig || {};
         const d = window.App.Data.currentDesign || {};
         const MODE = { normal: '全員が同時に手元で答える', buzz: '早押しで答える', nominate: '指名された人が答える', turn: '順番に答える' };
-        const SCORE = { uniform: '全員同じ点', ranked: '早い順に高得点', hint: 'ヒントが少ないほど高得点', first: `先着${parseInt(conf.firstN) || 1}人だけ得点` };
+        const SCORE = { uniform: '全員同じ点', ranked: '早い順に段々', time: '残り秒数', hint: 'ヒントが少ないほど高得点', first: `先着${parseInt(conf.firstN) || 1}人だけ得点` };
         // 入力画面の上の「遊び方：◯◯」と同じ呼び名（rule_engine.js の WHO・HOW）
         const PS = window.App.PlayStyle;
         const playLabel = PS && PS.shortLabel ? PS.shortLabel() : '';

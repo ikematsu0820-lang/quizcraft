@@ -104,7 +104,7 @@ App.RulePanel = {
         out.push([who, ctx.isPanel ? '口頭' : how].filter(Boolean).join('・'));
         if (!['timerace', 'territory', 'survival'].includes(c.gameType)) {
             const st = c.scoreType;
-            out.push(st === 'ranked' ? '早い順に高得点' : st === 'hint' ? 'ヒントが少ないほど高得点'
+            out.push(st === 'ranked' ? '早い順に段々' : st === 'time' ? '残り秒数' : st === 'hint' ? 'ヒントが少ないほど高得点'
                 : st === 'first' ? `先着${parseInt(c.firstN) || 1}人` : `${(c.uniformPts !== undefined && c.uniformPts !== '') ? c.uniformPts : 1}点`);
         }
         const loss = Number(c.wrongDeduct) || (c.mode === 'buzz' ? Number(c.buzzDeduct) || 0 : 0);
@@ -281,11 +281,12 @@ App.RulePanel = {
         const canRanked = RE.can('scoreRanked', ctx), canHint = RE.can('scoreHint', ctx);
         // 配点は全部ここで選ぶ（早い順に高得点もここ。前は「時間」のタブにあった）
         const types = [{ value: 'uniform', label: '同じ点' }]
-            .concat(canRanked.ok ? [{ value: 'ranked', label: '早い順に高得点' }] : [])
+            .concat(canRanked.ok ? [{ value: 'ranked', label: '早い順に段々' }] : [])
+            .concat(canRanked.ok && RE.can('scoreTime', ctx, conf).ok ? [{ value: 'time', label: '残り秒数' }] : [])
             .concat((conf.mode === 'normal' || ctx.wbContinue) ? [{ value: 'first', label: '先着' }] : [])
             .concat(canHint.ok ? [{ value: 'hint', label: 'ヒントが少ないほど高得点' }] : []);
-        const isRanked = conf.scoreType === 'ranked' && canRanked.ok;
-        const st = isRanked ? 'ranked' : (types.some(t => t.value === conf.scoreType) ? conf.scoreType : 'uniform');
+        const isRanked = ['ranked', 'time'].includes(conf.scoreType) && types.some(t => t.value === conf.scoreType);
+        const st = isRanked ? conf.scoreType : (types.some(t => t.value === conf.scoreType) ? conf.scoreType : 'uniform');
         conf.scoreType = st;
         const numSel = (id, list, val, unit) => this.select(id, list.map(n => ({ v: n, t: `${n}${unit}` })), val);
 
@@ -297,19 +298,25 @@ App.RulePanel = {
             const n = parseInt(conf.firstN) || 1;
             const pts = conf.firstPts !== undefined && conf.firstPts !== '' ? conf.firstPts : 1;
             basic = this.row('先着', `<div style="display:flex; gap:10px; flex-wrap:wrap;">${this.num('rp-first-n', n, '人まで', { min: 1 })}${this.num('rp-first-pts', pts, '点')}</div>`);
+        } else if (st === 'time') {
+            basic = this.row('残り1秒につき', this.num('rp-time-per', Number(conf.timePtsPer) || 1, '点', { min: 1 }));
         } else {
             basic = '<div id="score-type-sheet-detail"></div>';
         }
 
+        // ボーナス — 一番早い正解者・連続正解（毎回同じ／1問ごとに増える）・全問正解・正解したら待たずに次へ（司会者なし）
         const streak = Number(conf.streakBonus) || 0;
-        const adv = `
-            ${this.row('連続正解ボーナス', this.num('rp-streak', streak, '点', { zero: 'なし' }))}`;
+        let adv = '';
+        if (canRanked.ok) adv += this.row('一番乗り', this.num('rp-fast', Number(conf.fastBonus) || 0, '点', { zero: 'なし' }));
+        adv += this.row('連続正解', `<div style="display:flex; gap:6px; flex-wrap:wrap;">${this.num('rp-streak', streak, '点', { zero: 'なし' })}${streak > 0 ? this.select('rp-streak-grow', [{ v: 'same', t: '毎回同じ' }, { v: 'grow', t: '1問ごとに増える' }], conf.streakGrow ? 'grow' : 'same') : ''}</div>`);
+        adv += this.row('全問正解', this.num('rp-allcor', Number(conf.allCorrectBonus) || 0, '点', { zero: 'なし' }));
+        adv += this.row('司会者なしの時', this.select('rp-auto-next', [{ v: 'wait', t: '正解を見せて次へ' }, { v: 'next', t: '正解の後すぐ次へ' }], conf.autoNextOnCorrect ? 'next' : 'wait'));
 
         box.innerHTML = `
             ${this.head('配点')}
             ${this.tiles('scoreType', types, st)}
             ${basic}
-            ${this.Cfg().advancedBlock('correct', adv)}`;
+            ${this.Cfg().advancedBlock('correct', adv, null, 'ボーナス')}`;
         this.Cfg().wireAdvancedBlocks(box);
         if (st === 'hint' || st === 'ranked') {
             this.Cfg().renderScoreDetailInSheet(st, conf);
@@ -327,7 +334,13 @@ App.RulePanel = {
         const fp = box.querySelector('#rp-first-pts');
         if (fp) fp.oninput = () => { conf.firstPts = Math.max(0, parseInt(fp.value) || 0); this.soft(); };
         const sk = box.querySelector('#rp-streak');
-        if (sk) sk.onchange = () => { conf.streakBonus = parseFloat(sk.value) || 0; this.soft(); };
+        if (sk) sk.onchange = () => { const was = Number(conf.streakBonus) > 0; conf.streakBonus = parseFloat(sk.value) || 0; if (was !== conf.streakBonus > 0) this.changed(); else this.soft(); };
+        const on = (id, fn) => { const el = box.querySelector('#' + id); if (el) el.onchange = () => { fn(el.value); this.soft(); }; };
+        on('rp-streak-grow', v => { conf.streakGrow = v === 'grow'; });
+        on('rp-time-per', v => { conf.timePtsPer = Math.max(1, parseInt(v) || 1); });
+        on('rp-fast', v => { conf.fastBonus = Math.max(0, parseInt(v) || 0); });
+        on('rp-allcor', v => { conf.allCorrectBonus = Math.max(0, parseInt(v) || 0); });
+        on('rp-auto-next', v => { conf.autoNextOnCorrect = v === 'next'; });
     },
 
     // ---------------------------------------------------------

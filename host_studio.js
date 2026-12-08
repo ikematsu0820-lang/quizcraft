@@ -1933,6 +1933,24 @@ App.Studio = {
         return last && !hasNextSet ? '最終結果へ' : '次の問題へ';
     },
 
+    // 全問正解ボーナス — 最終結果の前に1回だけ（セットの問題を全部正解した人に+◯点）
+    _applyAllCorrectBonus: function () {
+        const conf = App.Data.currentConfig || {};
+        const bonus = Number(conf.allCorrectBonus) || 0;
+        const n = (App.Data.studioQuestions || []).length;
+        if (!bonus || !n || this._allCorrectDone === App.State.currentRoomId + ':' + this.currentSetIndex) return;
+        this._allCorrectDone = App.State.currentRoomId + ':' + this.currentSetIndex;
+        const names = [];
+        Object.entries(App.Data.players || {}).forEach(([pid, p]) => {
+            if (!p || (Number(p.periodCorrect) || 0) < n) return;
+            p.periodScore = (Number(p.periodScore) || 0) + bonus;
+            p.totalScore = (Number(p.totalScore) || 0) + bonus;
+            names.push(p.name || '---');
+            window.db.ref(`rooms/${App.State.currentRoomId}/players/${pid}`).update({ periodScore: p.periodScore, totalScore: p.totalScore });
+        });
+        if (names.length) App.Ui.showToast(`全問正解 +${bonus}点：${names.join('、')}`);
+    },
+
     // 最後の問題のあと: 司会者が「最終結果を発表」を押すまで、モニター・解答者には順位を出さない
     //   （前は最後の「次の問題へ」で、すぐ解答者に順位が出ていた）
     showFinalRankingOption: function () {
@@ -1942,6 +1960,7 @@ App.Studio = {
     // 最終結果は 3位 → 2位 → 1位 と、押すたびに1人ずつ発表する（持ち主と決めた）
     //   status.finalReveal … 上位のうち何人を見せたか（下から）。上位の数 finalTop まで来たら全員
     _revealFinalRanking: function () {
+        this._applyAllCorrectBonus();
         // 上位は3位まで。同じ順位の人はまとめて発表するので、3位が同点なら3人より多くなる
         const ranks = this._finalRanks();
         const top = ranks.filter(r => r <= 3).length;
@@ -2824,7 +2843,7 @@ App.Studio = {
         const RE = window.App.RuleEngine;
         const conf = App.Data.currentConfig || {};
         const rank = Object.keys(this._qWinners || {}).length;
-        const info = { rank, streak: ((p && p.streak) || 0) + 1 };
+        const info = { rank, streak: ((p && p.streak) || 0) + 1, ms: window.App.RuleEngine ? window.App.RuleEngine.answerElapsedMs(p, this._answerOpenAt) : null };
         if (q && q.type && q.type.startsWith('assoc')) {
             info.hint = Math.max(1, Object.values(this.revealedMultiIndices || {}).filter(Boolean).length);
         }
@@ -3335,7 +3354,7 @@ App.Studio = {
                 // 正解者を速い順に（時間が分からない人は最後）
                 correct.sort((x, y) => (x.ms === null ? Infinity : x.ms) - (y.ms === null ? Infinity : y.ms));
                 correct.forEach((c, i) => {
-                    const pts = RE.correctPoints(conf, q, { rank: c.ms === null ? null : i, streak: (c.p.streak || 0) + 1 });
+                    const pts = RE.correctPoints(conf, q, { rank: c.ms === null ? null : i, ms: c.ms, streak: (c.p.streak || 0) + 1 });
                     const upd = {
                         periodScore: (c.p.periodScore || 0) + pts,
                         totalScore: (c.p.totalScore || 0) + pts,
@@ -4467,12 +4486,12 @@ App.Studio = {
             const conf = App.Data.currentConfig || {};
             const RE = window.App.RuleEngine;
             const repts = {};
-            if (RE && ['first', 'ranked'].includes(conf.scoreType)) {
+            if (RE && (['first', 'ranked', 'time'].includes(conf.scoreType) || Number(conf.fastBonus) > 0)) {
                 const openAt = this._answerOpenAt || null;
                 const wins = [];
                 snap.forEach(ps => { const p = ps.val(); if (p && !p.lastResult && p.pendingResult === 'win') wins.push({ key: ps.key, p, ms: RE.answerElapsedMs(p, openAt) }); });
                 wins.sort((a, b) => (a.ms === null ? Infinity : a.ms) - (b.ms === null ? Infinity : b.ms));
-                wins.forEach((w, i) => { repts[w.key] = RE.correctPoints(conf, q, { rank: i, streak: (w.p.streak || 0) + 1 }); });
+                wins.forEach((w, i) => { repts[w.key] = RE.correctPoints(conf, q, { rank: w.ms === null ? null : i, ms: w.ms, streak: (w.p.streak || 0) + 1 }); });
             }
             snap.forEach(pSnap => {
                 const p = pSnap.val();

@@ -77,7 +77,7 @@ App.RuleEngine = {
         const multiWhy = '多答は順番か指名で1人ずつ答えて、答えを開けていく形式です';
         const buzzWhy = turnOnly ? turnOnlyWhy
             : multiTurnOnly ? multiWhy
-            : allOnly ? (isSort ? '並べ替えは並べる速さで競う形式なので、全員で並べて早い順に高得点にします' : '選択式は選択肢が見えているので、全員で答えて早い順に高得点にします') : '';
+            : allOnly ? (isSort ? '並べ替えは並べる速さで競う形式なので、全員で並べて早い順に点を付けます' : '選択式は選択肢が見えているので、全員で答えて早い順に点を付けます') : '';
         const turnWhy = '';
         return [
             { value: 'normal', label: '全員が同時に手元で解答', disabled: !!normalWhy, reason: normalWhy },
@@ -141,7 +141,12 @@ App.RuleEngine = {
             // 一斉の手書き・口頭も、司会者が〇を付けた順ではなく答えを送った早さで点を付ける（flushPendingResults）
             //   口頭（答えを送らない）と、何度でも答え直せる手書き（判定ですぐ点が入る）は除く
             ok: (ctx) => (ctx.mode === 'normal' && (ctx.autoJudge || (ctx.answerBy === 'written' && !ctx.multiAttempts))) || ctx.wbContinue,
-            why: '「正解スピードで傾斜」は、全員が同時に答える時と、早押し×手書きで「正解した人は抜けて続ける」時に使えます',
+            why: '「早い順に段々」は、全員が同時に答える時と、早押し×手書きで「正解した人は抜けて続ける」時に使えます',
+        },
+        // 配点：残り秒数×◯点 — 1問ごとの制限時間がある時だけ
+        scoreTime: {
+            ok: (ctx, conf) => conf.timeLimitEnabled === 'on' && (parseFloat(conf.timeLimitSeconds) || 0) > 0 && (conf.timerKind || 'per_q') === 'per_q',
+            why: '「残り秒数」は、1問ごとの制限時間がある時に使えます',
         },
         // 配点：ヒント数に応じて傾斜（連想クイズだけ）
         scoreHint: {
@@ -201,9 +206,11 @@ App.RuleEngine = {
         if (!conf) return [];
         const ctx = this.context(conf, questions);
         const changed = [];
+        if (conf.scoreType === 'time' && !(this.can('scoreRanked', ctx).ok && this.can('scoreTime', ctx, conf).ok)) conf.scoreType = 'uniform';
+        if (Number(conf.fastBonus) > 0 && !this.can('scoreRanked', ctx).ok) conf.fastBonus = 0;
         if (conf.scoreType === 'ranked' && !this.can('scoreRanked', ctx).ok) {
             conf.scoreType = 'uniform';
-            changed.push('今の解答権に合わない配点「正解スピードで傾斜」を「一律」に戻しました');
+            changed.push('今の解答権に合わない配点「早い順に段々」を「同じ点」に戻しました');
         }
         if (conf.scoreType === 'hint' && !this.can('scoreHint', ctx).ok) {
             conf.scoreType = 'uniform';
@@ -301,12 +308,20 @@ App.RuleEngine = {
         if (c.scoreType === 'hint' && info.hint) {
             const table = Array.isArray(c.hintPts) ? c.hintPts : [];
             pts = Number(table[info.hint - 1] !== undefined ? table[info.hint - 1] : table[table.length - 1]) || 0;
+        } else if (c.scoreType === 'time') {
+            // 残り秒数×◯点（答えた時刻が分からない時は0点）
+            const limit = parseFloat(c.timeLimitSeconds) || 0;
+            const ms = info.ms === undefined || info.ms === null ? null : Number(info.ms);
+            pts = ms === null ? 0 : Math.max(0, Math.ceil(limit - ms / 1000)) * (Number(c.timePtsPer) || 1);
         } else {
             pts = this.pointsForCorrect(c, q, info.rank === undefined ? null : info.rank);
         }
-        // 連続正解ボーナス（2問連続から）
+        // 一番早い正解者に+◯点
+        const fast = Number(c.fastBonus) || 0;
+        if (fast > 0 && info.rank === 0) pts += fast;
+        // 連続正解ボーナス（2問連続から）。「1問ごとに増える」は 2連続で+1倍、3連続で+2倍…
         const bonus = Number(c.streakBonus) || 0;
-        if (bonus > 0 && (info.streak || 0) >= 2) pts += bonus;
+        if (bonus > 0 && (info.streak || 0) >= 2) pts += c.streakGrow ? bonus * (info.streak - 1) : bonus;
         return pts;
     },
 
@@ -344,7 +359,7 @@ App.RuleEngine = {
             if (ctx.wbContinue) parts.push('正解した人は抜けて、問題は続きます。早く正解するほど高い点です。');
         } else if (ctx.mode === 'normal') {
             parts.push(ctx.answerBy === 'written' ? '全員が手元に答えを書いて送ります。' : '全員が手元のボタンで答えます。');
-            if (c.scoreType === 'ranked' && this.can('scoreRanked', ctx).ok) parts.push('早く正解するほど高い点です。');
+            if (['ranked', 'time'].includes(c.scoreType) && this.can('scoreRanked', ctx).ok) parts.push('早く正解するほど高い点です。');
         } else if (ctx.mode === 'turn') {
             parts.push(ctx.isMulti ? '順番に1人ずつ、答えを1つ言います。' : '順番に1人ずつ答えます。');
         } else if (ctx.mode === 'nominate') {
@@ -376,11 +391,16 @@ App.RuleEngine = {
         else if (c.gameType === 'timerace') gain = '正解した数を数える';
         else if (c.gameType === 'territory') gain = '開いたマスの問題に正解すると、そのマスを取れる（マスの枚数が得点）';
         else if (st === 'ranked') gain = '正解すると速い順に傾斜した点';
+        else if (st === 'time') gain = `正解すると残り秒数×${Number(c.timePtsPer) || 1}点`;
         else if (st === 'hint') gain = '正解すると少ないヒントほど高い点';
         else if (st === 'first') gain = `先着${parseInt(c.firstN) || 1}人だけ得点`;
         else if (c.gameType === 'survival') gain = '';
         else gain = `正解すると${c.uniformPts !== undefined && c.uniformPts !== '' ? Number(c.uniformPts) : 1}点`;
-        if (Number(c.streakBonus) > 0) gain += `（連続正解で+${Number(c.streakBonus)}点）`;
+        const extra = [];
+        if (Number(c.fastBonus) > 0) extra.push(`一番乗りに+${Number(c.fastBonus)}点`);
+        if (Number(c.streakBonus) > 0) extra.push(c.streakGrow ? `連続正解で+${Number(c.streakBonus)}点ずつ増える` : `連続正解で+${Number(c.streakBonus)}点`);
+        if (Number(c.allCorrectBonus) > 0) extra.push(`全問正解で+${Number(c.allCorrectBonus)}点`);
+        if (extra.length) gain += `（${extra.join('・')}）`;
         if (gain) parts.push(gain + '。');
         // 誤答
         const wrong = [];
