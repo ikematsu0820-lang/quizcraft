@@ -57,10 +57,12 @@ App.HostConsole = {
                 <div class="hc-judge-btns">
                     <button type="button" class="hc-judge-ok" aria-label="正解">〇<small>正解</small></button>
                     <button type="button" class="hc-judge-ng" aria-label="不正解">✕<small>不正解</small></button>
+                    <button type="button" class="hc-judge-dup hidden" aria-label="既出">既出</button>
                 </div>`;
             bar.insertBefore(judge, main);
             judge.querySelector('.hc-judge-ok').onclick = () => this.clickDesk('1');
             judge.querySelector('.hc-judge-ng').onclick = () => this.clickDesk('0');
+            judge.querySelector('.hc-judge-dup').onclick = () => { const S = this.S(); if (S && S.judgeDuplicate) S.judgeDuplicate(); else this.clickDesk('0'); };
 
             const row = document.createElement('div');
             row.id = 'hc-row';
@@ -163,6 +165,13 @@ App.HostConsole = {
         // パネルを全部開いた（ボードが終わった）あとは〇✕を出さない（押しても何も起きなかった）
         const show = can && [2, 3].includes(step) && !(S && S._ng) && !auto && !(S && S._pb && S._pb.finished);
         bar.classList.toggle('hidden', !show);
+        // 多答は「既出」も（✕と同じ扱い。モニターに「既出」と出る）
+        const dup = /^(multi|ranking)/.test(q.type || '');
+        bar.querySelector('.hc-judge-dup')?.classList.toggle('hidden', !dup);
+        bar.querySelector('.hc-judge-btns')?.classList.toggle('hc-judge-3', dup);
+        // 多答の〇は、一覧にない別解の時だけ（一覧の答えはマスを押すと正解）
+        const okSmall = bar.querySelector('.hc-judge-ok small');
+        if (okSmall) okSmall.textContent = dup ? '別解' : '正解';
         document.getElementById('host-control-view')?.classList.toggle('hc-judging', show);
         // 1人の答えを判定している間は「正解を表示」を出さない（〇✕のすぐ下にあり、押し間違えやすかった）
         const one = show && !!(S && S.buzzWinner) && !(S.wbOn && S.wbOn('queue'));

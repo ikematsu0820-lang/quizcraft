@@ -2531,6 +2531,12 @@ App.Studio = {
         if (!q || !(q.type.startsWith('multi') || q.type.startsWith('ranking') || q.type.startsWith('assoc'))) return;
 
         this.revealedMultiIndices = this.revealedMultiIndices || {};
+        const isMultiAns = !q.type.startsWith('assoc');
+        // 多答: 出題中に開いたマスは、押しても閉じない（既出の時に押し間違えて閉じていた）。戻す時は「1つ戻す」
+        if (isMultiAns && this.revealedMultiIndices[index] && [2, 3].includes(this.currentStepId)) {
+            App.Ui.showToast('もう開いている答え（既出なら「既出」）');
+            return;
+        }
         const nowRevealed = !this.revealedMultiIndices[index];
         this.revealedMultiIndices[index] = nowRevealed;
 
@@ -2615,10 +2621,19 @@ App.Studio = {
             window.db.ref(`rooms/${roomId}/status`).update({ currentAnswerer: null, currentAnswererName: null });
         }
 
+        // 早押し（多答）: 答えた人がいる時にマスを押したら、その人の正解（前は〇も別に押す必要があった。〇は別解の時だけ）
+        if (nowRevealed && isMultiType && config.mode === 'buzz' && this.buzzWinner && [2, 3].includes(this.currentStepId)) {
+            this.judgeBuzz(true);
+        }
+
         // Re-render simplified host view (if any)
         this.renderQuestionMonitor(q);
         // Re-render controls
         this.renderMultiAnswerControls(q);
+        if (nowRevealed && isMultiType && [2, 3].includes(this.currentStepId)) {
+            const list = Array.isArray(q.correct) ? q.correct : [q.correct];
+            this._multiAllOpenCheck(q, list.length);
+        }
     },
 
     renderMultiAnswerControls: function (q) {
@@ -2905,6 +2920,13 @@ App.Studio = {
                 // パネルモードの場合はパネル選択へ
                 if (App.Data.currentConfig.gameType === 'panel') {
                     this.showPanelSelection(winnerId);
+                } else if (/^(multi|ranking)/.test((App.Data.studioQuestions[App.State.currentQIndex] || {}).type || '')) {
+                    // 多答の早押し: 1つ答えたら、問題はそのまま続けて全員がもう一度押せる（答えが全部出たら終わる）
+                    this.buzzWinner = null;
+                    window.db.ref(`rooms/${roomId}/status`).update({ currentAnswerer: null, currentAnswererName: null, isBuzzActive: true });
+                    this.requeueAfterWrong();
+                    window.db.ref(`rooms/${roomId}/players`).once('value', all => { all.forEach(c => { if (c.val() && c.val().lastResult === 'win') c.ref.update({ lastResult: null }); }); });
+                    this.resumeTimer();
                 } else if (this.wbOn('continue')) {
                     // 早押し×手書き: 正解した人は抜けて、問題を続ける
                     this.buzzWinner = null;
@@ -3143,9 +3165,33 @@ App.Studio = {
     // 判定の合図（ルール › 発表）— 〇✕を大きく出す時だけ、判定した瞬間をモニターへ
     sendJudgeCue: function (ok, name) {
         const conf = App.Data.currentConfig || {};
+        // 多答の「既出」— 次の✕の合図に「既出」を添える（一度だけ）
+        const label = !ok && this._dupNext ? '既出' : '';
+        this._dupNext = false;
         if (!conf.judgeCue || conf.judgeCue === 'sound') return;
         const roomId = App.State.currentRoomId;
-        if (roomId) window.db.ref(`rooms/${roomId}/status`).update({ judgeCue: { ok: !!ok, name: name || '', at: Date.now() } });
+        if (roomId) window.db.ref(`rooms/${roomId}/status`).update({ judgeCue: { ok: !!ok, name: name || '', label, at: Date.now() } });
+    },
+    // 多答: 今の答えは「既出」（✕と同じ扱いで、モニターに「既出」と出す）
+    judgeDuplicate: function () {
+        this._dupNext = true;
+        const H = window.App.HostConsole;
+        if (H && H.clickDesk) H.clickDesk('0');
+        setTimeout(() => { this._dupNext = false; }, 500);
+    },
+    // 多答: 答えを全部開けたら、その問題を終える（前は開け切っても次へ進まなかった）
+    _multiAllOpenCheck: function (q, n) {
+        if (!q || q.type.startsWith('assoc')) return;
+        const open = Object.values(this.revealedMultiIndices || {}).filter(Boolean).length;
+        if (open < n) return;
+        const qAt = App.State.currentQIndex;
+        setTimeout(() => {
+            if (App.State.currentQIndex !== qAt || ![2, 3].includes(this.currentStepId)) return;
+            window.db.ref(`rooms/${App.State.currentRoomId}/status`).update({ currentAnswerer: null, currentAnswererName: null, isBuzzActive: false });
+            this.clearAnswerTimer();
+            App.Ui.showToast('答えが全部出たので、この問題を終えます');
+            this.setStep(this.stepAfterCorrect());
+        }, 600);
     },
     // 正解が出たら: 司会者のボタンで（正解者の発表へ）／すぐ正解を出す
     stepAfterCorrect: function () {
@@ -3585,8 +3631,10 @@ App.Studio = {
                     const foot = document.createElement('div');
                     foot.className = 'mans-foot';
                     const who = (App.Data.players || {})[this.turnOrder && this.turnOrder[this.turnIndex]] || null;
-                    foot.innerHTML = `<span class="mans-who">${who ? `${String(who.name || '').replace(/</g, '&lt;')} さんの番 ／ ` : ''}${(App.Data.currentConfig || {}).mode === 'turn' ? '言った答えを押すと正解' : '出た答えを押して開ける'}</span><button type="button" class="mans-ng">✕ 一覧にない</button>`;
-                    foot.querySelector('.mans-ng').onclick = (e) => {
+                    foot.innerHTML = `<span class="mans-who">${who ? `${String(who.name || '').replace(/</g, '&lt;')} さんの番 ／ ` : ''}${(App.Data.currentConfig || {}).mode === 'turn' ? '言った答えを押すと正解' : '出た答えを押して開ける'}</span><button type="button" class="mans-ng">✕ 一覧にない</button>${isAssoc ? '' : '<button type="button" class="mans-ng mans-dup">既出</button>'}`;
+                    const dupB = foot.querySelector('.mans-dup');
+                    if (dupB) dupB.onclick = (e) => { e.stopPropagation(); this.judgeDuplicate(); };
+                    foot.querySelector('.mans-ng:not(.mans-dup)').onclick = (e) => {
                         e.stopPropagation();
                         const ng = document.querySelector('#hc-judge .hc-judge-ng') || document.querySelector('[data-desk-judge="0"]');
                         if (ng) ng.click(); else App.Ui.showToast('今は判定できません');

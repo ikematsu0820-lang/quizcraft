@@ -601,12 +601,14 @@ window.App._showTestNavBar = function (testId, playerCount) {
     // 解答者の画面を出している間は、プルダウンを右下に浮かせて戻れるようにする。
     const iframeOverlay = document.createElement('div');
     iframeOverlay.id = 'test-iframe-overlay';
-    iframeOverlay.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100vh;z-index:99998;display:none;background:#000;';
+    // 高さは見えている範囲（上下0）— 100vh だと iPhone の Safari で下のバーの裏まで入り、解答者の画面の下が切れていた
+    iframeOverlay.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:99998;display:none;background:#000;';
     document.body.appendChild(iframeOverlay);
 
     const makeIframe = () => {
         const f = document.createElement('iframe');
-        f.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100%;border:none;';
+        // 下の56pxは画面の切り替えの帯（解答者の画面の上に浮かせると、答えや正解に重なっていた）
+        f.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:calc(100% - 56px - env(safe-area-inset-bottom, 0px));border:none;';
         iframeOverlay.appendChild(f);
         return f;
     };
@@ -628,7 +630,10 @@ window.App._showTestNavBar = function (testId, playerCount) {
     // 出題者画面では進行ボタンの右横、それ以外は右下に浮かせる
     const dock = document.createElement('div');
     dock.id = 'test-view-dock';
-    dock.style.cssText = 'position:fixed; right:12px; bottom:12px; z-index:99999; display:none;';
+    const DOCK_FLOAT = 'position:fixed; right:12px; bottom:12px; z-index:99999; display:none;';
+    // モニター・解答者の画面の時は、画面の下の帯に置く（画面の上には重ねない）
+    const DOCK_STRIP = 'position:fixed; left:0; right:0; bottom:0; height:calc(56px + env(safe-area-inset-bottom, 0px)); padding:0 12px env(safe-area-inset-bottom, 0px); box-sizing:border-box; z-index:99999; display:none; align-items:center; justify-content:flex-end; background:#000;';
+    dock.style.cssText = DOCK_FLOAT;
     document.body.appendChild(dock);
     const placeBesideMainButton = () => {
         const mainBtn = document.getElementById('console-btn-phase-main');
@@ -665,13 +670,14 @@ window.App._showTestNavBar = function (testId, playerCount) {
         }
         if (tabId === 'host') {
             iframeOverlay.style.display = 'none';
-            dock.style.display = 'none';
+            dock.style.cssText = DOCK_FLOAT;
             if (!placeBesideMainButton()) { dock.appendChild(select); dock.style.display = 'block'; }
             return;
         }
         iframeOverlay.style.display = 'block';
         dock.appendChild(select);
-        dock.style.display = 'block';
+        dock.style.cssText = DOCK_STRIP;
+        dock.style.display = 'flex';
         viewerIframe.style.display = 'none';
         playerIframes.forEach(f => f.style.display = 'none');
         if (tabId === 'viewer') {

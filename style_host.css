@@ -5562,6 +5562,8 @@ body:has(> #unified-toggle-container:not([style*="none"])) #viewer-content {
 .hc-judge-who b { font-size: 20px; }
 .hc-judge-who span { color: #c9c9cf; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hc-judge-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.hc-judge-btns.hc-judge-3 { grid-template-columns: 1fr 1fr 0.7fr; }
+.hc-judge-btns .hidden { display: none; }
 .hc-judge-btns button {
     height: 72px; border: none; border-radius: 14px; color: #fff; font-size: 34px; font-weight: 900; cursor: pointer;
     display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 6px 0 rgba(0, 0, 0, 0.35);
@@ -5570,6 +5572,7 @@ body:has(> #unified-toggle-container:not([style*="none"])) #viewer-content {
 .hc-judge-btns button:active { transform: translateY(3px); box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35); }
 .hc-judge-ok { background: linear-gradient(180deg, #dc2626, #b91c1c); }
 .hc-judge-ng { background: linear-gradient(180deg, #2563eb, #1d4ed8); }
+.hc-judge-btns .hc-judge-dup { background: #3f3f46; font-size: var(--fs-md); font-weight: 500; }
 /* 判定の間は、進行ボタンを控えめに（押し間違えないように） */
 #host-control-view.hc-judging #console-btn-phase-main { height: 38px !important; font-size: 15px !important; opacity: 0.75; }
 #host-control-view.hc-judging-one #console-btn-phase-main, #host-control-view.hc-judging-one #hc-next { display: none; }

@@ -324,7 +324,9 @@ App.Reveal = {
         stage.querySelectorAll('.rv-judge').forEach(e => e.remove());
         const el = document.createElement('div');
         el.className = `rv-judge ${cue.ok ? 'ok' : 'ng'}`;
-        el.innerHTML = `<div class="rv-judge-mark"></div>${mode === 'big_name' && cue.name ? `<div class="rv-judge-name">${this.esc(cue.name)}</div>` : ''}`;
+        // 多答の「既出」は✕に「既出」を添える
+        const nm = [mode === 'big_name' ? cue.name : '', cue.label].filter(Boolean).join('　');
+        el.innerHTML = `<div class="rv-judge-mark"></div>${nm ? `<div class="rv-judge-name">${this.esc(nm)}</div>` : ''}`;
         stage.appendChild(el);
         setTimeout(() => el.remove(), 1400);
     },
