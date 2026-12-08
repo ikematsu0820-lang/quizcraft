@@ -32,6 +32,7 @@ run auto_host "たろう=1"
 run player_buzz_states "2番目に押しました"
 run player_correct
 run player_timer
+run player_survival "score: あと2回ミスで脱落"
 run host_lobby
 run host_reveal
 run viewer_reveal

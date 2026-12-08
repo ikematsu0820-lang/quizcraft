@@ -772,10 +772,9 @@ function updateUI() {
         window.App.TimerView.answerChip(document.getElementById('player-game-view'), at, at && at.personal ? '持ち時間' : 'あと', () => Date.now() + _serverTimeOffset);
     }
 
-    if (p.periodScore !== undefined) {
-        document.getElementById('score-display-area').classList.remove('hidden');
-        document.getElementById('current-score-value').textContent = p.periodScore;
-    }
+    // 点の欄はいつも renderScoreHeader で書く（サバイバルは点の欄を「あと◯回ミスで脱落」に置き換えていて、
+    // ここで点の欄に書こうとしてエラーで止まり、解答者のスマホが「始まるまで」から進まなかった）
+    renderScoreHeader(p);
 
     const turnHeaderBadge = document.getElementById('current-turn-header-disp');
     if (turnHeaderBadge) {
