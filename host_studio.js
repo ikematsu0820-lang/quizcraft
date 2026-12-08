@@ -32,7 +32,9 @@ App.Studio = {
             const T = App.Territory;
             if (T) { if (T.closeHost) T.closeHost(); T.tp = null; T.started = false; T.answers = null; }
         } catch (e) { /* noop */ }
+        // パネルのボードも消す（前は _pb だけ消してボードの表示が残り、次のセットの画面の下に出ていた）
         this._pb = null;
+        try { this.renderPanelConsole(); } catch (e) { /* noop */ }
         if (this._ng) { this._ng = null; try { this.renderNumGameConsole(); } catch (e) { /* noop */ } }
         this.currentStepId = 0;
         this.buzzWinner = null;
@@ -306,7 +308,11 @@ App.Studio = {
 
         this.toggleUIForStandby(true);
 
-        window.db.ref(`rooms/${code}/players`).on('value', snap => {
+        // 同じ部屋で次のセットを始めた時に、前のセットの見張りを外す
+        //   （前は2重に付き、ダウトの順番が1回で2人分進んで、2人だと同じ人にばかり回っていた）
+        if (this._playersWatch) { try { this._playersWatch.ref.off('value', this._playersWatch.cb); } catch (e) { /* noop */ } this._playersWatch = null; }
+        const playersRef = window.db.ref(`rooms/${code}/players`);
+        const playersCb = playersRef.on('value', snap => {
             const players = snap.val() || {};
             App.Data.players = players; // Store globally for access in setStep
             this.syncRanks(players);
@@ -371,6 +377,7 @@ App.Studio = {
                 }
             }
         });
+        this._playersWatch = { ref: playersRef, cb: playersCb };
 
         // --- Mobile/Unified Console Button Sync ---
         const mobBtnMain = document.getElementById('console-btn-phase-main');
@@ -2112,6 +2119,8 @@ App.Studio = {
         App.State.reuseResetScores = !carry;
         // 出題の途中の時計・解答権を片づけ、解答者の画面は「次のクイズを準備しています」の待機に
         try { this.clearTimeLimit(); this.clearAnswerTimer(); } catch (e) { /* noop */ }
+        // パネルのボード・数字予想の表示も片づける（前は次のセットの画面の下に、前のボードが残っていた）
+        try { this._pb = null; this.renderPanelConsole(); if (this._ng) { this._ng = null; this.renderNumGameConsole(); } } catch (e) { /* noop */ }
         if (currentCode) window.db.ref(`rooms/${currentCode}/status`).update({ step: 'standby', qIndex: 0, currentAnswerer: null, currentAnswererName: null, isBuzzActive: false, programTitle: '次のクイズを準備しています', pb: null, ng: null, tp: null, timer: null, answerTimer: null });
         // Reuse Room: Store ID and go to selection
         //   currentRoomId を空にして、次に「問題を出す」を開いた時に必ず出題の準備からやり直す
@@ -4589,7 +4598,7 @@ App.Studio = {
                         currentAnswererName: nextPlayerName
                     });
 
-                    const msg = isCorrect ? "正解！" : "不正解...";
+                    const msg = isDobon ? 'セーフ。' : isCorrect ? "正解！" : "不正解...";
                     App.Ui.showToast(`${msg} 次は ${nextPlayerName} さんの番です`);
                     this.startAnswerTimer(nextPlayerId); // 次の人の時計（答える人の時計・持ち時間）
 

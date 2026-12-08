@@ -6374,3 +6374,15 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
 #hc-bet { width: 100%; max-width: 600px; margin: 0 auto 10px; padding: 10px 14px; border-radius: 10px; background: #141418; border: 1px solid #26262d; display: flex; justify-content: space-between; align-items: center; color: #8b8b95; font-size: var(--fs-sm); }
 #hc-bet b { color: #fff; font-size: var(--fs-md); font-weight: 500; }
 #creator-view.cm-on .cr-outside-hint { display: none; } /* スマホは欄の見出しに同じ案内を出す（2回出ていた・別のスイッチの説明に見えた） */
+
+/* パネルクイズ（panel_board.js renderPanelConsole）: ボードを出している間は、多答の答えの一覧を隠してボードを右の列に
+   — 前は「0 / 16 開けた」と番号付きの答えの一覧が出て、ボードが下の帯の裏に隠れていた（テストの報告） */
+#host-control-view.pb-active .console-card-wrapper { display: none; }
+#host-control-view .simple-studio-main > #panel-console { order: -2; }
+@media (min-width: 1100px) {
+    #host-control-view .simple-studio-main > #panel-console { grid-column: 2; grid-row: 1; }
+}
+.pb-nom { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; }
+.pb-nom-h { color: #8b8b95; font-size: var(--fs-xs); margin-right: 2px; }
+.pb-nom-b { min-height: 40px; padding: 0 14px; border: 1px solid #3a3a42; border-radius: 8px; background: #1b1b20; color: #e5e5e8; font-family: inherit; font-size: var(--fs-sm); font-weight: 500; cursor: pointer; }
+.pb-nom-b.on { border-color: var(--qc-accent); background: var(--qc-accent-soft); color: #fff; }

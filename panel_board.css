@@ -79,6 +79,9 @@
 .pbp-q { background: #0f1d44; border: 2px solid #fbbf24; color: #fff; border-radius: 12px; padding: 8px 12px; font-weight: 900; font-size: 1.05em; line-height: 1.4; }
 .pbp-q b { display: block; color: #fbbf24; font-size: 0.8em; margin-bottom: 2px; }
 .pbp-status.mine { background: #fbbf24; color: #1f2937; }
+.pbp-res { text-align: center; font-weight: 500; font-size: 1.3em; color: #fff; padding: 8px 10px; border-radius: 12px; margin-bottom: 6px; }
+.pbp-res.ok { background: #b91c1c; }
+.pbp-res.ng { background: #1d4ed8; }
 .pbp-buzz { width: 100%; padding: 10px; border: none; border-radius: 999px; font-size: 1.3em; font-weight: 900; color: #fff; background: radial-gradient(circle at 30% 30%, #ff6b6b, #c0392b); box-shadow: 0 5px 0 #7f1d1d; cursor: pointer; }
 .pbp-grid { flex: 1; min-height: 0; overflow-y: auto; display: grid; gap: 6px; align-content: start; padding-bottom: 8px; }
 .pbp-panel {

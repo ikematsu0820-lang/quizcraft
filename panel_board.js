@@ -716,7 +716,7 @@ App.PanelBoard = {
                 if (idx !== null && pb.wrongMode === 'close') pb.status[idx] = { r: 'closed', by: name };
             }
             pb.seq += 1;
-            pb.last = { idx, ok: !!ok, name, timeout: !!timeout, pts: delta };
+            pb.last = { idx, ok: !!ok, name, pid, timeout: !!timeout, pts: delta };
             // 問題付きで誤答してもパネルが残る時は、同じ問題のまま次の人が答える
             if (ok || !pb.panelQ || pb.wrongMode === 'close') pb.sel = null;
             // 得点（パネルの問題は1問の中で何度も答えるので lastResult は付けない）
@@ -731,7 +731,8 @@ App.PanelBoard = {
                 }
                 snap.ref.update(upd);
             });
-            App.Ui.showToast(ok ? `〇 ${name}：${idx + 1}番「${panel.answer}」` : (timeout ? `${name} さんは時間切れ` : `✕ ${name}：${idx + 1}番`));
+            const where = panel ? (pb.board ? `${panel.label || ''} ${panel.pts ?? ''}点` : `${idx + 1}番`) : '';
+            App.Ui.showToast(ok ? `〇 ${name}：${where}「${panel.answer}」` : (timeout ? `${name} さんは時間切れ` : `✕ ${name}：${where}`));
             // 全部開いたら終わり
             const remain = pb.panels.filter((_, i) => !pb.status[i] || pb.status[i].r !== 'ok' && pb.status[i].r !== 'closed').length;
             if (!remain) pb.finished = true;
@@ -805,11 +806,13 @@ App.PanelBoard = {
             let box = document.getElementById('panel-console');
             const pb = this._pb;
             if (view) view.classList.toggle('numgame-active', !!pb || !!this._ng);
+            // ボードを出している間は、多答の答えの一覧（問題・正解のカード）を隠し、ボードを代わりに出す
+            if (view) view.classList.toggle('pb-active', !!pb);
             if (!pb) { if (box) box.remove(); return; }
             if (!box) {
                 box = document.createElement('div');
                 box.id = 'panel-console';
-                box.style.cssText = 'width:100%; max-width:600px; margin:0 0 12px;';
+                box.style.cssText = 'width:100%; margin:0 0 12px;';
                 const main = document.querySelector('#host-control-view .simple-studio-main');
                 const card = document.querySelector('#host-control-view .console-card-wrapper');
                 if (main) main.insertBefore(box, card || null);
@@ -820,7 +823,7 @@ App.PanelBoard = {
             const players = App.Data.players || {};
             const ansName = pid ? ((players[pid] && players[pid].name) || '---') : null;
             const who = pb.finished ? 'ボード終了' : ansName ? `解答者：<b style="color:var(--qc-accent);">${esc(ansName)}</b>`
-                : mode === 'buzz' ? '早押し受付中（押した人が答えます）' : mode === 'nominate' ? '参加者リストから解答者を指名' : '解答者待ち';
+                : mode === 'buzz' ? '早押し受付中（押した人が答えます）' : mode === 'nominate' ? '名前を押して指名' : '解答者待ち';
             // モニターと同じ並びにする（配置が未設定なら自動）
             let cols = App.PanelBoard.gridCols(pb.design) || Math.min(5, App.PanelBoard.cols(pb.panels.length));
             const btn = (p, i) => {
@@ -852,21 +855,28 @@ App.PanelBoard = {
             }
             const selPanel = pb.sel !== null ? pb.panels[pb.sel] : null;
             const canJudge = !pb.finished && pid && selPanel;
+            // 指名: 名前を押して解答者を決める（前は参加者リストを開いて名前のカードを押す必要があった）
+            const nomRow = (mode === 'nominate' && !pb.finished) ? `<div class="pb-nom">
+                    <span class="pb-nom-h">${pid ? '解答者' : '解答者を指名'}</span>
+                    ${Object.entries(players).filter(([, p]) => p && p.isAlive !== false).map(([id, p]) => `<button type="button" class="pb-nom-b${id === pid ? ' on' : ''}" data-pb-nom="${esc(id)}">${esc(p.name || '---')}</button>`).join('') || '<span class="pb-nom-h">参加者がいません</span>'}
+                </div>` : '';
             box.innerHTML = `
                 <div style="color:#94a3b8; font-size:12px; margin-bottom:6px; border-bottom:1px solid #333; padding-bottom:5px; display:flex; justify-content:space-between; gap:8px;">
-                    <span>${pb.panelQ ? 'パネルを押すと問題がモニターに出ます。読み上げて〇✕（グレーの小さな文字が答え）' : 'パネル指名 ／ 解答者が言ったパネルを押して〇✕（グレーの小さな文字が答え）'}</span>
+                    <span>${pb.panelQ ? '解答者が選んだパネルを押すと、問題がモニターに出ます。読み上げて〇✕（小さな文字が答え）' : '解答者が言ったパネルを押して〇✕（小さな文字が答え）'}</span>
                     <span style="color:#e2e8f0; white-space:nowrap;">${who}</span>
                 </div>
+                ${nomRow}
                 <div style="display:grid; grid-template-columns:repeat(${cols}, 1fr); gap:5px; margin-bottom:8px;">${grid}</div>
                 <div style="display:flex; gap:8px; align-items:center;">
                     <div style="flex:1; min-width:0; color:#e2e8f0; font-size:14px; padding:8px 10px; background:#1a1a1a; border-radius:8px;">
                         ${selPanel ? `<b style="color:var(--qc-accent);">${pb.board ? `${esc(selPanel.label)} ${esc(selPanel.pts ?? '')}点` : `${pb.sel + 1}番`}</b> ${pb.board ? '' : esc(selPanel.label)}${pb.panelQ && selPanel.pq ? `<div style="font-size:16px; font-weight:bold; margin:4px 0;">${esc(selPanel.pq)}</div>` : ' → '}答え <b style="color:#86efac;">${esc(selPanel.answer)}</b>` : '<span style="color:var(--qc-dim);">パネル未選択</span>'}
                     </div>
-                    <button type="button" id="pb-ok" ${canJudge ? '' : 'disabled'} style="flex:0 0 64px; height:48px; border-radius:10px; font-size:24px; font-weight:900; border:none; cursor:pointer; background:${canJudge ? '#16a34a' : '#333'}; color:#fff;">〇</button>
-                    <button type="button" id="pb-ng" ${canJudge ? '' : 'disabled'} style="flex:0 0 64px; height:48px; border-radius:10px; font-size:24px; font-weight:900; border:none; cursor:pointer; background:${canJudge ? '#dc2626' : '#333'}; color:#fff;">✕</button>
+                    <button type="button" id="pb-ok" ${canJudge ? '' : 'disabled'} style="flex:0 0 64px; height:48px; border-radius:10px; font-size:24px; font-weight:900; border:none; cursor:pointer; background:${canJudge ? '#b91c1c' : '#333'}; color:#fff;">〇</button>
+                    <button type="button" id="pb-ng" ${canJudge ? '' : 'disabled'} style="flex:0 0 64px; height:48px; border-radius:10px; font-size:24px; font-weight:900; border:none; cursor:pointer; background:${canJudge ? '#1d4ed8' : '#333'}; color:#fff;">✕</button>
                     <button type="button" id="pb-pass" ${!pb.finished && pid ? '' : 'disabled'} style="flex:0 0 auto; height:48px; padding:0 12px; border-radius:10px; border:1px solid #475569; background:#1f2937; color:#cbd5e1; cursor:pointer;">パス</button>
                 </div>`;
             box.querySelectorAll('[data-pb-idx]').forEach(b => { b.onclick = () => this.pbSelect(parseInt(b.dataset.pbIdx)); });
+            box.querySelectorAll('[data-pb-nom]').forEach(b => { b.onclick = () => this.nominatePlayer(b.dataset.pbNom); });
             box.querySelector('#pb-ok').onclick = () => this.pbJudge(true);
             box.querySelector('#pb-ng').onclick = () => this.pbJudge(false);
             box.querySelector('#pb-pass').onclick = () => this.pbPass();
@@ -1053,9 +1063,23 @@ function renderPlayerPanelBoard(st, p) {
     const out = p.isAlive === false || p.cleared;
     let status;
     if (pb.finished) status = '<div class="pbp-status">このボードは終了しました</div>';
-    else if (mine) status = `<div class="pbp-status mine">あなたの番です！ 「◯番、答え」と言ってください${pb.sel !== null && pb.sel !== undefined ? `<small>${pb.sel + 1}番を選択中</small>` : '<small>番号を押して伝えることもできます</small>'}</div>`;
+    else if (mine) {
+        // パネルクイズ（ボード）は番号がないので、ジャンルと点で伝える
+        const selName = (i) => pb.board ? `${(panels[i] && panels[i].label) || ''} ${(panels[i] && panels[i].pts) ?? ''}点` : `${i + 1}番`;
+        const hasSel = pb.sel !== null && pb.sel !== undefined;
+        status = pb.board
+            ? `<div class="pbp-status mine">あなたの番です！ パネルを押してください${hasSel ? `<small>${esc(selName(pb.sel))}を選択中・答えを言ってください</small>` : '<small>ジャンルと点を言っても選べます</small>'}</div>`
+            : `<div class="pbp-status mine">あなたの番です！ 「◯番、答え」と言ってください${hasSel ? `<small>${pb.sel + 1}番を選択中</small>` : '<small>番号を押して伝えることもできます</small>'}</div>`;
+    }
     else if (st.isBuzzActive && !out) status = '<div class="pbp-status"><button type="button" class="pbp-buzz">PUSH!</button></div>';
     else status = `<div class="pbp-status">${st.currentAnswererName ? `${esc(st.currentAnswererName)} さんが解答中` : '解答者を待っています'}</div>`;
+    // 自分の判定の結果（前は不正解でも何も出なかった）
+    const last = pb.last || {};
+    if (last.pid === myPlayerId && !pb.finished) {
+        const res = last.ok ? `<div class="pbp-res ok">正解　+${esc(last.pts ?? 0)}点</div>`
+            : `<div class="pbp-res ng">${last.timeout ? '時間切れ' : '不正解'}${last.pts ? `　${esc(last.pts)}点` : ''}</div>`;
+        status = res + status;
+    }
     const selP = pb.selQ && pb.sel !== null && pb.sel !== undefined ? panels[pb.sel] : null;
     const btn = (pp, i) => {
         const done = pp.r === 'ok' || pp.r === 'closed';
@@ -1077,7 +1101,7 @@ function renderPlayerPanelBoard(st, p) {
     box.innerHTML = `
         <div class="pbp-theme">${esc(pb.theme || '')}</div>
         ${status}
-        ${selP ? `<div class="pbp-q"><b>${pb.sel + 1}. ${esc(selP.label || '')}</b>${esc(pb.selQ)}</div>` : ''}
+        ${selP ? `<div class="pbp-q"><b>${pb.board ? `${esc(selP.label || '')} ${esc(selP.pts ?? '')}点` : `${pb.sel + 1}. ${esc(selP.label || '')}`}</b>${esc(pb.selQ)}</div>` : ''}
         ${gridHtml}`;
     box.querySelectorAll('.pbp-panel:not([disabled])').forEach(b => {
         b.onclick = () => {
