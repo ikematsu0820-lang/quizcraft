@@ -967,6 +967,32 @@ App.Studio = {
         }
     },
 
+    // 連想: ヒントを◯秒ごとに自動で開く（1つ目は問題を出したらすぐ）。押した人が答えている間は待つ
+    _hintAuto: function (stepId) {
+        clearInterval(this._hintTimer);
+        this._hintTimer = null;
+        const sec = Number((App.Data.currentConfig || {}).hintAutoSec) || 0;
+        const q = (App.Data.studioQuestions || [])[App.State.currentQIndex];
+        if (!sec || stepId !== 2 || !q || !String(q.type || '').startsWith('assoc')) return;
+        const total = (q.c || []).length;
+        const openNext = () => {
+            if (this.currentStepId !== 2) { clearInterval(this._hintTimer); return; }
+            const open = this.revealedMultiIndices || {};
+            const i = Array.from({ length: total }, (_, k) => k).find(k => !open[k]);
+            if (i === undefined) { clearInterval(this._hintTimer); return; }
+            this.toggleMultiAnswer(i);
+        };
+        setTimeout(() => { if (this.currentStepId === 2 && !Object.values(this.revealedMultiIndices || {}).some(Boolean)) openNext(); }, 300);
+        let left = sec;
+        this._hintTimer = setInterval(() => {
+            if (this.buzzWinner) return; // 答えている間は止める
+            left -= 1;
+            if (left > 0) return;
+            left = sec;
+            openNext();
+        }, 1000);
+    },
+
     setStep: function (stepId) {
         // 参加者が0人のまま第1問を始めようとした時は、確かめてから（お試し・テストは仮の参加者が後から入るので聞かない）
         if (stepId === 1 && (App.State.currentQIndex || 0) === 0 && !this._zeroStartOk && !window.__isTrial && !window.__qcSkipZeroCheck
@@ -976,6 +1002,7 @@ App.Studio = {
             return;
         }
         this.currentStepId = stepId;
+        this._hintAuto(stepId);
         this.setOpenAnswersButton(null); // 解答オープンは一斉解答の出題中/正解表示後だけ
         this.clearTimeLimit(); // Always clear any running time limit timer on step change
         document.getElementById('turn-order-setup')?.remove(); // Cleanup turn setup UI

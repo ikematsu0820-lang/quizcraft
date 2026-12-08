@@ -546,8 +546,11 @@ App.RulePanel = {
             ${on && kind === 'personal' ? this.result('答える番の間だけ減る。0で脱落') : ''}
             ${canSec ? `${hd('答える時間')}${this.row(whoLabel, this.num('rp-answer-sec', ansSec, '秒', { zero: 'なし' }))}` : ''}
             ${expire ? `${hd('時間が来たら')}${expire}` : ''}
+            ${ctx.isAssoc ? `${hd('ヒント')}${this.row('ヒントを開く', this.num('rp-hint-sec', Number(conf.hintAutoSec) || 0, '秒ごとに自動', { zero: '司会者が開く' }))}` : ''}
             ${adv ? this.Cfg().advancedBlock('time', adv) : ''}`;
         this.Cfg().wireAdvancedBlocks(box);
+        const hs = box.querySelector('#rp-hint-sec');
+        if (hs) hs.onchange = () => { conf.hintAutoSec = Math.max(0, parseInt(hs.value) || 0); this.soft(); };
         box.querySelectorAll('[data-rp="tclock"]').forEach(b => {
             b.onclick = () => {
                 const v = b.dataset.val;
