@@ -330,6 +330,7 @@ let localOptimisticResult = null;
 
 let localStatus = { step: 'standby' };
 let localPlayerData = { isAlive: true, lastResult: null };
+let _lastLoseDelta = 0;
 let _lastPlayedResult = null; // 正解/不正解 SE — only fire on an actual transition
 
 function playSound(url) {
@@ -513,6 +514,17 @@ function joinRoom() {
         const currentPlayers = val.players || {};
         const count = Object.keys(currentPlayers).length;
 
+        // この端末で同じ部屋に参加したことがあれば、同じ参加者として戻る
+        //   （ページを開き直して「参加する」を押すと、別の人が増えていた）
+        const sess = PlayerSession.read();
+        if (sess && sess.room === code && currentPlayers[sess.id]) {
+            const done = () => enterGame(code, sess.id, name);
+            if (currentPlayers[sess.id].name !== name) {
+                window.db.ref(`rooms/${code}/players/${sess.id}`).update({ name }).then(done, done);
+            } else done();
+            return;
+        }
+
         if (count >= 8) {
             playerNotice("この部屋は満員です（定員8名）", 'error');
             btn.disabled = false;
@@ -601,6 +613,12 @@ function startPlayerListener(roomId, playerId) {
             playResultSeOnce(val);
         }
 
+        // 不正解で減った点（「不正解 −1点」と出す）— 判定と点は同じ更新で届くので、その時の差を覚えておく
+        const prevP = localPlayerData || {};
+        if (val.lastResult === 'lose' && prevP.lastResult !== 'lose') {
+            const d = (Number(val.periodScore) || 0) - (Number(prevP.periodScore) || 0);
+            _lastLoseDelta = d < 0 ? d : 0;
+        } else if (!val.lastResult) _lastLoseDelta = 0;
         localPlayerData = val;
         updateUI();
     });
@@ -744,12 +762,14 @@ function updateUI() {
     {
         const ov = document.getElementById('player-dead-overlay');
         const out = !!p.cleared || p.isAlive === false;
+        document.getElementById('player-game-view')?.classList.toggle('pl-out', out); // 下の「観戦中」の帯の分だけ空ける
         if (out) {
             if (!window._plOutAt) window._plOutAt = Date.now();
             const watch = Date.now() - window._plOutAt > 2500;
             if (!watch && !window._plOutTimer) window._plOutTimer = setTimeout(() => { window._plOutTimer = null; updateUI(); }, 2600);
             if (ov) {
                 ov.classList.toggle('pl-watch', watch);
+                if (st.step === 'final_ranking') ov.classList.add('hidden'); // 最終結果では帯を出さない（順位の欄に「脱落」と出る）
                 let w = ov.querySelector('.dead-watch');
                 if (!w) { w = document.createElement('span'); w.className = 'dead-watch'; ov.appendChild(w); }
                 w.textContent = '観戦中';
@@ -805,6 +825,7 @@ function updateUI() {
     const lobby = document.getElementById('player-lobby-msg');
     const quizArea = document.getElementById('player-quiz-area');
     const waitMsg = document.getElementById('player-wait-msg');
+    if (waitMsg) waitMsg.dataset.tone = ''; // 不正解の時だけ下で 'lose' にする
     const resultOverlay = document.getElementById('player-result-overlay');
     const buzzArea = document.getElementById('player-buzz-area');
     const oralArea = document.getElementById('player-oral-done-area');
@@ -933,7 +954,7 @@ function updateUI() {
             const changeArea = document.getElementById('change-btn-area');
             if (changeArea) changeArea.innerHTML = '';
             waitMsg.classList.remove('hidden');
-            waitMsg.style.background = ''; waitMsg.style.color = ''; waitMsg.style.border = ''; waitMsg.style.padding = '';
+            waitMsg.style.background = ''; waitMsg.style.color = ''; waitMsg.dataset.tone = ''; waitMsg.style.border = ''; waitMsg.style.padding = '';
             waitMsg.innerHTML = st.currentAnswerer ? `${st.currentAnswererName || '他のプレイヤー'} さんが解答中です` : '司会者の指名を待っています';
         } else if (st.isTurnMode && st.currentAnswerer && st.currentAnswerer !== myPlayerId) {
             buzzArea.classList.add('hidden');
@@ -948,7 +969,7 @@ function updateUI() {
             const changeArea = document.getElementById('change-btn-area');
             if (changeArea) changeArea.innerHTML = '';
             waitMsg.classList.remove('hidden');
-            waitMsg.style.background = ''; waitMsg.style.color = ''; waitMsg.style.border = ''; waitMsg.style.padding = '';
+            waitMsg.style.background = ''; waitMsg.style.color = ''; waitMsg.dataset.tone = ''; waitMsg.style.border = ''; waitMsg.style.padding = '';
             waitMsg.innerHTML = '解答しました。正解の発表を待っています';
         } else if (p.lastResult === 'win') {
             toggleInputEnabled(false);
@@ -957,7 +978,7 @@ function updateUI() {
 
             waitMsg.classList.remove('hidden');
             waitMsg.style.background = "rgba(46, 204, 113, 0.2)";
-            waitMsg.style.color = "#2ecc71";
+            waitMsg.style.color = "#2ecc71"; waitMsg.dataset.tone = '';
             waitMsg.style.border = "1px solid #2ecc71";
             waitMsg.style.padding = "20px";
             waitMsg.innerHTML = winMessageHtml(p, st);
@@ -970,7 +991,7 @@ function updateUI() {
 
                 waitMsg.classList.remove('hidden');
                 waitMsg.style.background = "rgba(231, 76, 60, 0.2)";
-                waitMsg.style.color = "#e74c3c";
+                waitMsg.style.color = "#e74c3c"; waitMsg.dataset.tone = 'lose';
                 waitMsg.style.border = "1px solid #e74c3c";
                 waitMsg.style.padding = "20px";
                 waitMsg.innerHTML = `<p style="margin-top:10px; font-weight:bold; font-size:1.2em;">不正解...</p><p style="margin-top:5px; font-size:0.9em; color:#aaa;">もう一度解答できます</p>`;
@@ -981,10 +1002,10 @@ function updateUI() {
 
                 waitMsg.classList.remove('hidden');
                 waitMsg.style.background = "rgba(231, 76, 60, 0.2)";
-                waitMsg.style.color = "#e74c3c";
+                waitMsg.style.color = "#e74c3c"; waitMsg.dataset.tone = 'lose';
                 waitMsg.style.border = "1px solid #e74c3c";
                 waitMsg.style.padding = "20px";
-                waitMsg.innerHTML = p.partialHits ? `<p style="margin-top:10px; font-weight:bold; font-size:1.5em;">部分点</p><p style="margin-top:5px; color:#e5e7eb;">${p.partialHits}個正しい位置・+${p.lastGain}点</p>` : `<p style="margin-top:10px; font-weight:bold; font-size:1.5em;">不正解...</p>`;
+                waitMsg.innerHTML = p.partialHits ? `<p style="margin-top:10px; font-weight:bold; font-size:1.5em;">部分点</p><p style="margin-top:5px; color:#e5e7eb;">${p.partialHits}個正しい位置・+${p.lastGain}点</p>` : `<p style="margin-top:10px; font-weight:bold; font-size:1.5em;">不正解${loseDeltaText()}</p>`;
             }
         } else if (st.bjCards && currentQuestion && currentQuestion.type === 'blackjack') {
             // Blackjack turn: show card selection buttons
@@ -1019,7 +1040,7 @@ function updateUI() {
 
                 waitMsg.classList.remove('hidden');
                 waitMsg.style.background = "rgba(46, 204, 113, 0.2)";
-                waitMsg.style.color = "#2ecc71";
+                waitMsg.style.color = "#2ecc71"; waitMsg.dataset.tone = '';
                 waitMsg.style.border = "1px solid #2ecc71";
                 waitMsg.style.padding = "20px";
                 waitMsg.innerHTML = winMessageHtml(p, st);
@@ -1195,7 +1216,7 @@ function updateUI() {
 
                 waitMsg.classList.remove('hidden');
                 waitMsg.style.background = "rgba(46, 204, 113, 0.2)";
-                waitMsg.style.color = "#2ecc71";
+                waitMsg.style.color = "#2ecc71"; waitMsg.dataset.tone = '';
                 waitMsg.style.border = "1px solid #2ecc71";
                 waitMsg.style.padding = "20px";
                 waitMsg.innerHTML = winMessageHtml(p, st);
@@ -1207,7 +1228,7 @@ function updateUI() {
 
                     waitMsg.classList.remove('hidden');
                     waitMsg.style.background = "rgba(231, 76, 60, 0.2)";
-                    waitMsg.style.color = "#e74c3c";
+                    waitMsg.style.color = "#e74c3c"; waitMsg.dataset.tone = 'lose';
                     waitMsg.style.border = "1px solid #e74c3c";
                     waitMsg.style.padding = "20px";
                     waitMsg.innerHTML = `<p style="margin-top:10px; font-weight:bold; font-size:1.2em;">不正解...</p><p style="margin-top:5px; font-size:0.9em; color:#aaa;">もう一度解答できます</p>`;
@@ -1218,10 +1239,10 @@ function updateUI() {
 
                     waitMsg.classList.remove('hidden');
                     waitMsg.style.background = "rgba(231, 76, 60, 0.2)";
-                    waitMsg.style.color = "#e74c3c";
+                    waitMsg.style.color = "#e74c3c"; waitMsg.dataset.tone = 'lose';
                     waitMsg.style.border = "1px solid #e74c3c";
                     waitMsg.style.padding = "20px";
-                    waitMsg.innerHTML = p.partialHits ? `<p style="margin-top:10px; font-weight:bold; font-size:1.5em;">部分点</p><p style="margin-top:5px; color:#e5e7eb;">${p.partialHits}個正しい位置・+${p.lastGain}点</p>` : `<p style="margin-top:10px; font-weight:bold; font-size:1.5em;">不正解...</p>`;
+                    waitMsg.innerHTML = p.partialHits ? `<p style="margin-top:10px; font-weight:bold; font-size:1.5em;">部分点</p><p style="margin-top:5px; color:#e5e7eb;">${p.partialHits}個正しい位置・+${p.lastGain}点</p>` : `<p style="margin-top:10px; font-weight:bold; font-size:1.5em;">不正解${loseDeltaText()}</p>`;
                 }
             } else {
                 handleNormalResponseUI(p, quizArea, waitMsg);
@@ -1251,19 +1272,19 @@ function updateUI() {
 
         if (p.lastResult === 'win') {
             waitMsg.style.background = "rgba(46, 204, 113, 0.2)";
-            waitMsg.style.color = "#2ecc71";
+            waitMsg.style.color = "#2ecc71"; waitMsg.dataset.tone = '';
             waitMsg.style.border = "1px solid #2ecc71";
             waitMsg.style.padding = "20px";
             waitMsg.innerHTML = winMessageHtml(p, st);
         } else if (p.lastResult === 'lose') {
             waitMsg.style.background = "rgba(231, 76, 60, 0.2)";
-            waitMsg.style.color = "#e74c3c";
+            waitMsg.style.color = "#e74c3c"; waitMsg.dataset.tone = 'lose';
             waitMsg.style.border = "1px solid #e74c3c";
             waitMsg.style.padding = "20px";
-            waitMsg.innerHTML = `<p style="margin-top:10px; font-weight:bold; font-size:1.5em;">不正解...</p>`;
+            waitMsg.innerHTML = `<p style="margin-top:10px; font-weight:bold; font-size:1.5em;">不正解${loseDeltaText()}</p>`;
         } else {
             // 一斉は「みんなの解答をモニターで見ています」、早押し・順番などは正解者の発表中（前は英語の札と一斉の文が残っていた）
-            waitMsg.style.background = ''; waitMsg.style.color = ''; waitMsg.style.border = ''; waitMsg.style.padding = '';
+            waitMsg.style.background = ''; waitMsg.style.color = ''; waitMsg.dataset.tone = ''; waitMsg.style.border = ''; waitMsg.style.padding = '';
             waitMsg.innerHTML = roomConfig.mode === 'normal' ? 'みんなの解答をモニターに出しています' : '正解者を発表しています';
         }
     }
@@ -1356,9 +1377,11 @@ function updateUI() {
     // 見学中は答えられない（押し面・入力欄を出さない）
     if (p.cleared || p.isAlive === false) {
         document.getElementById('player-buzz-area')?.classList.add('hidden');
-        document.getElementById('player-input-container')?.classList.add('pl-hide');
+        // 正解の発表の間は、その問題の結果（〇✕・正解・自分の答え）は見せる — 脱落した問題の結果が出ていなかった
+        const showingResult = ['reveal_correct', 'judging'].includes(st.step) && !!document.querySelector('#player-input-container .result-wrap');
+        if (!showingResult) document.getElementById('player-input-container')?.classList.add('pl-hide');
         document.getElementById('player-oral-done-area')?.classList.add('hidden');
-        toggleInputEnabled(false);
+        if (!showingResult) toggleInputEnabled(false);
     }
 }
 
@@ -1400,6 +1423,7 @@ function renderStateBanner(st, p) {
             const multiTurn = !!(q && /^(multi|ranking)/.test(q.type || '') && ['turn', 'nominate'].includes(mode));
             sub = multiTurn ? (st.currentAnswerer === myPlayerId ? 'もう一度あなたの番です' : 'あなたの番が来たら、また答えられます')
                 : mode === 'buzz' && pen === 'none' && roomConfig.buzzWrongAction !== 'end' ? 'まもなく、もう一度押せます' : 'この問題はもう答えられません';
+            if (_lastLoseDelta < 0 && roomConfig.playerScoreView !== 'none') sub = `${_lastLoseDelta}点`.replace('-', '−') + (sub ? `　${sub}` : '');
         } else if (st.currentAnswerer === myPlayerId && mode !== 'normal') {
             kind = 'me';
             title = mode === 'buzz' ? 'あなたの解答権！' : 'あなたの番です';
@@ -1680,7 +1704,7 @@ function describeMyAnswer(ans) {
         const arr = Array.isArray(ans) ? ans : [ans];
         return arr.map(a => { const i = parseInt(a); return isNaN(i) ? esc(a) : `${App.ChoiceLabel(i, (q.design || {}).cPrefixType)} ${esc((q.c || [])[i] || '')}`; }).join(' / ');
     }
-    if (q.type === 'sort' && typeof ans === 'string') return ans.split('').map(ch => esc((q.c || [])[ch.charCodeAt(0) - 65] || ch)).map((x, i) => `${i + 1}. ${x}`).join('　');
+    if (q.type === 'sort' && typeof ans === 'string') return sortOrderText(ans);
     return esc(ans);
 }
 
@@ -1856,6 +1880,20 @@ function renderBlackjackCards(st, p) {
     }
 }
 
+// 並べ替えの順番を「A 平安 → B 鎌倉 → …」の形に（前は「1. 1　2. 2」のように番号と項目が混ざって読みにくかった）
+// 「不正解」に添える減点（「 −1点」）。減っていなければ空
+function loseDeltaText() {
+    return _lastLoseDelta < 0 && roomConfig.playerScoreView !== 'none' ? `　${_lastLoseDelta}点`.replace('-', '−') : '';
+}
+function sortOrderText(letters) {
+    const esc = (t) => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    const c = (currentQuestion && currentQuestion.c) || [];
+    return String(letters || '').split('').filter(ch => /[A-Z]/.test(ch)).map(ch => {
+        const txt = c[ch.charCodeAt(0) - 65];
+        return `<span class="sort-res-item"><b>${ch}</b>${esc(txt)}</span>`;
+    }).join('<i class="sort-res-arrow">→</i>');
+}
+
 function renderResultScreen(p) {
     const gameView = document.getElementById('player-game-view');
     if (gameView) gameView.classList.remove('multi-layout-active');
@@ -1875,8 +1913,8 @@ function renderResultScreen(p) {
     } else if (currentQuestion.type === 'letter_select' && currentQuestion.steps) {
         correctText = currentQuestion.steps.map(s => s.correct).join('');
     } else if (currentQuestion.type === 'sort') {
-        const correctStr = Array.isArray(currentQuestion.correct) ? currentQuestion.correct.map(idx => String.fromCharCode(65 + idx)).join('') : currentQuestion.correct;
-        correctText = correctStr.split('').map(char => currentQuestion.c[char.charCodeAt(0) - 65]).map((x, i) => `${i + 1}. ${x}`).join('　');
+        const correctStr = Array.isArray(currentQuestion.correct) ? currentQuestion.correct.map(idx => String.fromCharCode(65 + Number(idx))).join('') : String(currentQuestion.correct || '');
+        correctText = sortOrderText(correctStr);
     } else if (currentQuestion.type && (currentQuestion.type.startsWith('multi') || currentQuestion.type.startsWith('ranking') || currentQuestion.type.startsWith('assoc'))) {
         const isRanking = currentQuestion.type.startsWith('ranking');
         const isAssoc = currentQuestion.type.startsWith('assoc');
@@ -1915,7 +1953,7 @@ function renderResultScreen(p) {
                 myAnsText = `[${App.ChoiceLabel(idx, (currentQuestion.design || {}).cPrefixType)}] ${currentQuestion.c[idx]}`;
             }
         } else if (currentQuestion.type === 'sort') {
-            myAnsText = p.lastAnswer.split('').map(char => currentQuestion.c[char.charCodeAt(0) - 65]).map((x, i) => `${i + 1}. ${x}`).join('　');
+            myAnsText = sortOrderText(String(p.lastAnswer));
         } else if (typeof p.lastAnswer === 'string' && p.lastAnswer.startsWith('data:image')) {
             // 手書き（記述式）— 描いた画像をそのまま表示。
             myAnsText = `<img src="${p.lastAnswer}" style="max-width:100%; max-height:140px; border-radius:8px; background:#fff;">`;
@@ -1951,7 +1989,7 @@ function renderResultScreen(p) {
             <div style="font-size:0.8em; letter-spacing:1px; margin-bottom:8px; color:var(--color-text-sub);">
                 ${(currentQuestion.mode === 'dobon' || currentQuestion.mode === 'multi' || currentQuestion.multi || roomConfig.mode === 'dobon') ? "ダウト（選んではいけない答え）" : "正解"}
             </div>
-            <div style="font-size:${isMultiResult ? '1.0em' : '1.8em'}; line-height:1.4;">${correctText}</div>
+            <div style="font-size:${isMultiResult || currentQuestion.type === 'sort' ? '1.0em' : '1.8em'}; line-height:1.4;">${correctText}</div>
         </div>
         ${hideMyAns ? '' : `<div style="background:rgba(0,0,0,0.05); color:var(--color-text); padding:12px; border-radius:12px; font-weight:bold; text-align:center; margin-top:12px;">
             <div style="font-size:0.7em; color:var(--color-text-sub); margin-bottom:4px; letter-spacing:1px;">あなたの答え</div>
@@ -1971,13 +2009,24 @@ function showFinalResult(roomId, myId, st) {
 
     window.db.ref(`rooms/${roomId}/players`).once('value', snap => {
         const players = snap.val() || {};
-        const arr = Object.keys(players).map(k => ({
-            id: k,
-            name: players[k].name,
-            score: players[k].periodScore || 0
-        })).sort((a, b) => b.score - a.score);
-        // 同じ点なら同じ順位（1位・1位・3位）
-        arr.forEach((p, i) => { p.rank = (i > 0 && arr[i - 1].score === p.score) ? arr[i - 1].rank : i + 1; });
+        // 並べ方・順位は司会者・モニターと同じ（ルールの同点の扱い・脱落した人は順位を付けず後ろへ）
+        //   前は点だけで並べていて、サバイバルで脱落した人が「2位 0点」のように出ていた
+        const RE = window.App && window.App.RuleEngine;
+        const all = Object.keys(players).map(k => ({ id: k, ...players[k] })).filter(p => p.name);
+        const sorted = RE ? RE.sortPlayers(all, roomConfig, 'periodScore') : all.sort((a, b) => (b.periodScore || 0) - (a.periodScore || 0));
+        const aliveSorted = sorted.filter(p => p.isAlive !== false);
+        const rks = RE && RE.ranksOf ? RE.ranksOf(aliveSorted, roomConfig, 'periodScore') : null;
+        const arr = sorted.map(p => ({ id: p.id, name: p.name, score: p.periodScore || 0, out: p.isAlive === false }));
+        let ai = 0;
+        arr.forEach((p, i) => {
+            if (p.out) return;
+            const b = arr[i - 1];
+            p.rank = rks ? rks[ai] : ((b && !b.out && b.score === p.score) ? b.rank : ai + 1);
+            ai++;
+        });
+        const surv = roomConfig.gameType === 'survival';
+        const outWord = roomConfig.gameType === 'winthrough' ? '失格' : '脱落';
+        const unit = roomConfig.gameType === 'timerace' ? '問正解' : '点';
 
         const myRankIdx = arr.findIndex(p => p.id === myId);
         const myData = arr[myRankIdx];
@@ -1988,8 +2037,8 @@ function showFinalResult(roomId, myId, st) {
 
         if (myData) {
             const mine = myRankIdx < hiddenN;
-            document.getElementById('player-my-rank').textContent = mine ? '？' : `${myData.rank}位`;
-            document.getElementById('player-my-score').textContent = mine ? 'まもなく発表' : `${myData.score}${roomConfig.gameType === 'timerace' ? '問正解' : '点'}`;
+            document.getElementById('player-my-rank').textContent = mine ? '？' : myData.out ? outWord : `${myData.rank}位`;
+            document.getElementById('player-my-score').textContent = mine ? 'まもなく発表' : surv ? (myData.out ? `${myData.score}${unit}` : '勝ち残り') : `${myData.score}${unit}`;
         }
 
         const list = document.getElementById('player-leaderboard');
@@ -2006,7 +2055,7 @@ function showFinalResult(roomId, myId, st) {
             div.className = "lb-row" + (p.id === myId ? " me" : ""); div.removeAttribute("style");
             div.innerHTML = i < hiddenN
                 ? `<span class="lb-rank">${i + 1}</span><span class="lb-name">？？？</span><span class="lb-score">—</span>`
-                : `<span class="lb-rank">${p.rank}</span><span class="lb-name">${String(p.name || "").replace(/</g, "&lt;")}</span><span class="lb-score">${p.score}${roomConfig.gameType === 'timerace' ? '問正解' : '点'}</span>`;
+                : `<span class="lb-rank">${p.out ? '—' : p.rank}</span><span class="lb-name">${String(p.name || "").replace(/</g, "&lt;")}</span><span class="lb-score">${p.out ? outWord : surv ? '勝ち残り' : `${p.score}${unit}`}</span>`;
             list.appendChild(div);
         });
     });
@@ -2459,11 +2508,17 @@ function renderPlayerQuestion(q, roomId, playerId) {
                     // Visual disable
                     btn.style.opacity = '0.3';
                     btn.style.pointerEvents = 'none';
+                    // 残りが1つなら、それは最後に決まる — 自動で入れる
+                    if (currentSelection.length === n - 1) {
+                        const last = zipped.find(d => !currentSelection.includes(d.label));
+                        if (last) { currentSelection.push(last.label); if (last.btnEl) { last.btnEl.style.opacity = '0.3'; last.btnEl.style.pointerEvents = 'none'; } }
+                    }
                     updateSlots();
-
-                    // Auto-submit if last item? No, user requested "last triggers confirm" implies explicit or auto?
-                    // "押した順で最後に確定" -> "Pressed order, confirm at end" usually means explicit submit or auto-submit on completion.
-                    // Let's safe side: explicit submit button which becomes active.
+                    // 全部そろったら、そのまま送る（前は全部選んでも「決定」を押す必要があった）
+                    if (currentSelection.length === n) {
+                        const ans = currentSelection.join('');
+                        setTimeout(() => { if (currentSelection.join('') === ans) submitAnswer(roomId, playerId, ans); }, 350);
+                    }
                 };
                 btnContainer.appendChild(btn);
 
@@ -2491,6 +2546,7 @@ function renderPlayerQuestion(q, roomId, playerId) {
             submitBtn.textContent = '決定';
             submitBtn.disabled = true;
             submitBtn.style.marginTop = '10px';
+            submitBtn.style.display = 'none'; // 全部そろうと自動で送るので出さない
             submitBtn.onclick = () => {
                 if (currentSelection.length !== n) return;
                 submitAnswer(roomId, playerId, currentSelection.join(''));

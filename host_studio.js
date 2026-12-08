@@ -312,6 +312,11 @@ App.Studio = {
             this.syncRanks(players);
             this.checkSurvival(players);
             this.checkWinThrough(players);
+            // 脱落・勝ち抜けで終わりが決まったら、進行のボタンをその場で「最終結果へ」に
+            {
+                const bm = document.getElementById('btn-phase-main');
+                if (bm && bm.textContent === '次の問題へ' && this._nextLabel() !== '次の問題へ') { bm.textContent = this._nextLabel(); if (this.syncMainButton) this.syncMainButton(); }
+            }
             if (this._ng) this.processNumGamePick(players);
             if (this._pb) this.processPanelPick(players);
             if (this.currentStepId === 1) this.renderBetCount();
@@ -1988,6 +1993,8 @@ App.Studio = {
         const n = (App.Data.studioQuestions || []).length;
         const last = App.State.currentQIndex >= n - 1;
         const hasNextSet = (this.playlist && this.currentSetIndex !== undefined) ? (this.currentSetIndex < (this.playlist.length || 0) - 1) : false;
+        // 勝ち抜け・サバイバルで終わりが決まった時も（前は残り1人でも「次の問題へ」のままだった）
+        if (this.checkSetEnd()) return hasNextSet ? '次のセットへ' : '最終結果へ';
         return last && !hasNextSet ? '最終結果へ' : '次の問題へ';
     },
 
@@ -2245,6 +2252,8 @@ App.Studio = {
             const alive = players.filter(p => p.isAlive !== false).length;
             if (alive === 0) return '全員が脱落したので、セットを終了します'; // 前は全員脱落しても次の問題へ進んでいた
             if (endN && alive <= endN) return `残り${alive}人になったので、セットを終了します`;
+            // 「最後の1人」まで（既定）: 2人以上で始めて1人だけ残ったら、その人の勝ち残り
+            if (!endN && alive === 1 && players.length > 1) return '勝ち残りが決まったので、セットを終了します';
         }
         return '';
     },

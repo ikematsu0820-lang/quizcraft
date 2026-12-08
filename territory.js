@@ -441,16 +441,17 @@ App.Territory = {
         const playerOn = !document.getElementById('player-game-view')?.classList.contains('hidden');
         const room = viewerOn ? (window.App.Viewer && window.App.Viewer.roomId) : playerOn ? (typeof myRoomId !== 'undefined' ? myRoomId : null) : null;
         if (room !== this._watchRoom) {
-            if (this._watchRefs) this._watchRefs.forEach(r => r.off());
+            // 自分の受け取り口だけ外す（off() だけだと、同じ画面の司会者の「参加者」の受け取り口まで外れていた）
+            if (this._watchRefs) this._watchRefs.forEach(([r, cb]) => r.off('value', cb));
             this._watchRefs = null;
             this._watchRoom = room;
             this._remote = {};
             if (room && window.db) {
                 const tpRef = window.db.ref(`rooms/${room}/status/tp`);
                 const plRef = window.db.ref(`rooms/${room}/players`);
-                tpRef.on('value', s => { this._remote.tp = s.val(); this.renderRemote(); });
-                plRef.on('value', s => { this._remote.players = s.val() || {}; this.renderRemote(); });
-                this._watchRefs = [tpRef, plRef];
+                const tpCb = tpRef.on('value', s => { this._remote.tp = s.val(); this.renderRemote(); });
+                const plCb = plRef.on('value', s => { this._remote.players = s.val() || {}; this.renderRemote(); });
+                this._watchRefs = [[tpRef, tpCb], [plRef, plCb]];
             }
         }
         this._role = viewerOn ? 'viewer' : playerOn ? 'player' : null;

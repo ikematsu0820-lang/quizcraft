@@ -326,6 +326,8 @@ window.App.Viewer = {
                 this._lobbyPlayers = snap.val() || {};
                 this.announceOut(prev, this._lobbyPlayers);
                 paint();
+                // ✕の数・残り人数も、その場で描き直す（前は次の問題に進むまで古いままだった）
+                try { this.updateAnsweredChip(); } catch (e) { /* noop */ }
             };
             this._lobbyRef.on('value', this._lobbyCb);
         }
@@ -382,7 +384,7 @@ window.App.Viewer = {
         let box = document.getElementById('viewer-roster');
         const ps = Object.values(this._lobbyPlayers || {}).filter(p => p && p.name);
         const counts = conf.gameType === 'survival' || (conf.gameType === 'winthrough' && Number(conf.winDqMisses) > 0);
-        const on = stage && RE && ps.length && ['question', 'answering', 'reveal_q', 'closed'].includes(st.step)
+        const on = stage && RE && ps.length && ['question', 'answering', 'reveal_q', 'closed', 'reveal_player', 'reveal_correct'].includes(st.step)
             && (counts || conf.gameType === 'winthrough' || ps.some(p => p.buzzRest > 0));
         if (!on) { box?.remove(); return; }
         const esc = (v) => String(v || '').replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));

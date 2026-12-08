@@ -468,7 +468,7 @@ App.RulePanel = {
             basic = this.row('脱落', this.num('rp-lives', conf.survivalLives || 1, '回ミスで脱落', { min: 1 }))
                 + this.result(conf.mode === 'normal' ? '誤答と無解答がミス' : '誤答がミス');
             const endN = Number(conf.survivalEndCount) || 0;
-            adv = this.row('終了', this.num('rp-surv-end', endN, '人残ったら終了', { zero: '最後まで' }));
+            adv = this.row('終了', this.num('rp-surv-end', endN, '人残ったら終了', { zero: '最後の1人' }));
             if (RE.can('survivalSlowDrop', ctx).ok) adv += this.row('正解が遅い人も脱落', this.num('rp-sp-slow', parseInt(conf.survivalSlowDrop) || 0, '人（毎問）', { zero: 'しない' }));
         } else if (gt === 'winthrough') {
             const by = conf.winBy === 'correct' ? 'correct' : 'score';

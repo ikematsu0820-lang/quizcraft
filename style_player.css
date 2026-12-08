@@ -1399,7 +1399,7 @@
 }
 #player-game-view .player-name { color: #4338ca !important; text-shadow: none !important; }
 #player-game-view .score-header { color: #1f2937 !important; }
-#player-game-view .score-header span { color: #f59e0b !important; }
+#player-game-view .score-header span:not(.score-rank) { color: #f59e0b !important; }
 /* 「○○の番です」— 読みやすい黄色の札に */
 #player-game-view .turn-header-badge {
     background: #fbbf24 !important;
@@ -1419,9 +1419,9 @@
 }
 
 /* 待機・案内メッセージ */
+#player-game-view .wait-msg:not([data-tone="lose"]) { color: #047857 !important; } /* 不正解は赤のまま（前は緑で出ていた） */
 #player-game-view .wait-msg {
     background: rgba(255, 255, 255, 0.95) !important;
-    color: #047857 !important;
     border: none !important;
     box-shadow: 0 8px 22px rgba(30, 27, 75, 0.3) !important;
 }
@@ -1795,6 +1795,7 @@ body.buzz-flash::after {
 
 /* 上の帯の順位 */
 .score-rank { margin-left: 8px; padding: 1px 8px; border-radius: 99px; background: #fbbf24; color: #1f2937; font-weight: 900; font-size: 0.9em; }
+.score-header .score-rank { color: #1f2937; font-size: 0.9em; margin: 0 0 0 8px; }
 
 /* 縦持ちの早押し×手書き: 下の PUSH! の分をあけて、手書き欄に重ならないように */
 @media (orientation: portrait) {
@@ -2081,3 +2082,8 @@ body.pl-venue #question-text-disp { white-space: normal !important; }
 .bet-unit { font-size: 16px; }
 .bet-box .bet-row .bet-go { flex: 0 0 auto; width: auto; min-width: 96px; height: 52px; margin: 0; padding: 0 16px; border-radius: 10px; font-size: 16px; }
 .bet-done { min-height: 1.4em; font-size: 15px; color: #6ee7b7; }
+/* 並べ替えの結果: A 平安 → B 鎌倉 → … */
+.sort-res-item { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.sort-res-item b { display: inline-flex; align-items: center; justify-content: center; width: 1.6em; height: 1.6em; border-radius: 6px; background: #2979ff; color: #fff; font-size: var(--fs-sm, 0.8em); }
+.sort-res-arrow { margin: 0 6px; font-style: normal; color: var(--color-text-sub); }
+#player-game-view.pl-out #player-quiz-area { padding-bottom: 72px; }

@@ -217,12 +217,17 @@ App.PlayStyle = {
         const by = (RE.HOW[ctx.answerBy] || {}).label || '';
         // ボタンで答える形式（選択式・並べ替え）は「ボタン」と書かず、遊び方を選ぶ画面と同じ「同じ点／早い順に高得点」
         const isButton = ctx.answerBy === 'button' || by === 'ボタン';
-        let s = isButton ? `${who}・${conf.scoreType === 'ranked' ? '早い順に段々' : '同じ点'}` : `${who}・${by}`;
+        // サバイバル・勝ち抜けは点の付け方より勝ち方を出す（前はサバイバルでも「一斉・同じ点」と出ていた）
+        const gameTxt = conf.gameType === 'survival' ? `サバイバル（${parseInt(conf.survivalLives) || 1}回ミスで脱落）`
+            : conf.gameType === 'winthrough' ? `${Number(conf.winTarget) || 5}${conf.winBy === 'correct' ? '問正解' : '点'}で勝ち抜け` : '';
+        let s = gameTxt ? `${who}・${gameTxt}` : isButton ? `${who}・${conf.scoreType === 'ranked' ? '早い順に段々' : '同じ点'}` : `${who}・${by}`;
         if (conf.gameType === 'territory') s += '・陣取り';
         if (ctx.writtenBuzz && ctx.wbContinue) s = '早押し・手書き・抜けて続ける';
         if (ctx.isPanel) s = `パネル・${who}`;
         if (!isButton && conf.scoreType === 'ranked' && RE.can('scoreRanked', ctx).ok) s += '・早い順に段々';
         if (conf.gameType === 'timerace' && RE.can('timeRace', ctx).ok) s += '・タイムレース';
+        // 制限時間（前は要約に出ていなかった）
+        if (conf.timeLimitEnabled === 'on') s += `・${conf.timerKind === 'personal' ? '持ち時間' : conf.timerKind === 'pool' ? '全体で' : '1問'}${parseFloat(conf.timeLimitSeconds) || 30}秒`;
         return s;
     },
 
