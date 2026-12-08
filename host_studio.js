@@ -314,6 +314,7 @@ App.Studio = {
             this.checkWinThrough(players);
             if (this._ng) this.processNumGamePick(players);
             if (this._pb) this.processPanelPick(players);
+            if (this.currentStepId === 1) this.renderBetCount();
             const count = Object.keys(players).length;
             document.getElementById('studio-player-count-display').textContent = count;
             this.updatePlayerList(players);
@@ -827,6 +828,27 @@ App.Studio = {
     },
 
     // ブリッジスライド（第○問）の文言 — 問題ごとの文言が無ければ「第N問」
+    // 配点「賭ける」が使える今のルールか
+    isBetting: function () {
+        const RE = window.App.RuleEngine, conf = App.Data.currentConfig || {};
+        return !!RE && conf.scoreType === 'bet' && RE.can('scoreBet', RE.context(conf, App.Data.studioQuestions)).ok;
+    },
+    // この問題で賭けた点（players/{id}/bet = { q: 問題の番号, v: 点 }。前の問題の分は数えない）
+    betOf: function (p) {
+        const b = p && p.bet;
+        return b && typeof b === 'object' && b.q === App.State.currentQIndex ? (Number(b.v) || 0) : null;
+    },
+    // 賭ける時間: 何人が賭けたかを主ボタンの上に出す
+    renderBetCount: function () {
+        const btn = document.getElementById('console-btn-phase-main') || document.getElementById('btn-phase-main');
+        if (!btn || this.currentStepId !== 1 || !this.isBetting()) { document.getElementById('hc-bet')?.remove(); return; }
+        let box = document.getElementById('hc-bet');
+        if (!box) { box = document.createElement('div'); box.id = 'hc-bet'; btn.parentNode.insertBefore(box, btn); }
+        const ps = Object.values(App.Data.players || {}).filter(p => p && p.isAlive !== false && !p.cleared);
+        const done = ps.filter(p => this.betOf(p) !== null);
+        box.innerHTML = `<span>賭けた人</span><b>${done.length} / ${ps.length}</b>`;
+    },
+
     qNumLabel: function (q) {
         return (q && q.qNumText) || `第${App.State.currentQIndex + 1}問`;
     },
@@ -1004,6 +1026,7 @@ App.Studio = {
         this.currentStepId = stepId;
         this._hintAuto(stepId);
         if (stepId !== 4) document.getElementById('hc-flip')?.remove();
+        if (stepId !== 1) document.getElementById('hc-bet')?.remove();
         this.setOpenAnswersButton(null); // 解答オープンは一斉解答の出題中/正解表示後だけ
         this.clearTimeLimit(); // Always clear any running time limit timer on step change
         document.getElementById('turn-order-setup')?.remove(); // Cleanup turn setup UI
@@ -1154,8 +1177,10 @@ App.Studio = {
                 break;
 
             case 1: // 出題準備 (Question Number Slide)
+                // 配点「賭ける」— 見出し（無ければ第◯問）だけ見せて、解答者が賭ける。この段は飛ばさない
+                const betting = this.isBetting();
                 // 読込画面で「第○問を表示する」を外した時も飛ばす
-                if (q.isQNumHidden || this._showBridge === false) {
+                if (!betting && (q.isQNumHidden || this._showBridge === false)) {
                     this.setStep(2);
                     return;
                 }
@@ -1177,10 +1202,13 @@ App.Studio = {
                     this.renderMonitorMessage("", this.qNumLabel(q));
                 }
 
+                if (betting) { syncBadge.textContent = "賭ける時間"; this.renderBetCount(); }
                 window.db.ref(`rooms/${roomId}/status`).update({
                     step: 'reveal_q_num',
                     qIndex: App.State.currentQIndex,
                     qNumLabel: this.qNumLabel(q),
+                    bet: betting || null,
+                    betTitle: betting ? (q.title || null) : null,
                     turnIndex: (App.Data.currentConfig.mode === 'turn' || App.Data.currentConfig.mode === 'solo') ? this.turnIndex : null
                 });
                 break;
@@ -2874,15 +2902,16 @@ App.Studio = {
         const RE = window.App.RuleEngine;
         const conf = App.Data.currentConfig || {};
         const rank = Object.keys(this._qWinners || {}).length;
-        const info = { rank, streak: ((p && p.streak) || 0) + 1, ms: window.App.RuleEngine ? window.App.RuleEngine.answerElapsedMs(p, this._answerOpenAt) : null };
+        const info = { rank, bet: this.betOf(p), streak: ((p && p.streak) || 0) + 1, ms: window.App.RuleEngine ? window.App.RuleEngine.answerElapsedMs(p, this._answerOpenAt) : null };
+        if (RE && RE.isNear(conf, q)) info.exact = RE.nearDiff(q, p && p.lastAnswer) === 0;
         if (q && q.type && q.type.startsWith('assoc')) {
             info.hint = Math.max(1, Object.values(this.revealedMultiIndices || {}).filter(Boolean).length);
         }
         return RE ? RE.correctPoints(conf, q, info) : ((q && q.points) || 1);
     },
-    _wrongLoss: function (q) {
+    _wrongLoss: function (q, p) {
         const RE = window.App.RuleEngine;
-        return RE ? RE.wrongLoss(App.Data.currentConfig || {}, q) : ((q && q.loss) || 0);
+        return RE ? RE.wrongLoss(App.Data.currentConfig || {}, q, this.betOf(p)) : ((q && q.loss) || 0);
     },
     // 正解・誤答と一緒に書く値（連続正解の数・このセットの正解数）
     _resultFields: function (p, isCorrect) {
@@ -3374,7 +3403,7 @@ App.Studio = {
                     } else {
                         // 並べ替えの部分点（合った位置の数）— 点が付く時は減点しない
                         const part = answered && RE.can('sortPartial', RE.context(conf, App.Data.studioQuestions)).ok ? RE.sortPartial(conf, q, p.lastAnswer) : { hits: 0, pts: 0 };
-                        const loss = part.pts > 0 ? -part.pts : this._wrongLoss(q);
+                        const loss = part.pts > 0 ? -part.pts : this._wrongLoss(q, p);
                         pSnap.ref.update({
                             periodScore: (p.periodScore || 0) - loss,
                             totalScore: (p.totalScore || 0) - loss,
@@ -4051,9 +4080,21 @@ App.Studio = {
         this._kbAuto = this._kbAuto || {};
         const has = (p) => typeof p.lastAnswer === 'string' && p.lastAnswer.trim() !== '';
         const res = (p) => p.lastResult || p.pendingResult || null;
-        const list = players.filter(has).sort((a, b) => (Number(a.answerTime) || 0) - (Number(b.answerTime) || 0) || String(a.id).localeCompare(String(b.id)));
+        const near = RE.isNear(App.Data.currentConfig || {}, q);
+        const diff = (p) => { const d = near ? RE.nearDiff(q, p.lastAnswer) : null; return d === null ? Infinity : d; };
+        const byTime = (a, b) => (Number(a.answerTime) || 0) - (Number(b.answerTime) || 0) || String(a.id).localeCompare(String(b.id));
+        // ニアピンは近い順に並べる
+        const list = players.filter(has).sort(near ? ((a, b) => (diff(a) - diff(b)) || byTime(a, b)) : byTime);
+        // ニアピン: 全員が答えたか、締め切ったら、一番近い人（同じ差は全員）に〇・ほかは✕（あとで司会者が変えられる）
+        const waitingN = players.filter(p => !has(p) && p.isAlive !== false && !p.cleared).length;
+        //   答えが増えたら付け直す。司会者が手で変えたら、その問題はもう自動で付けない
+        const nk = `${qi}:near`;
+        if (near && !this._kbAuto[nk] && list.length && (waitingN === 0 || [3, 4].includes(this.currentStepId)) && this.currentStepId < 5) {
+            const wins = new Set(RE.nearWinners(q, list));
+            list.forEach(p => { const want = wins.has(p.id) ? 'win' : 'lose'; if (res(p) !== want) this.updatePlayerScore(p.id, want === 'win', true); });
+        }
         // 正解と同じ文字は、先に〇を付ける（あとで司会者が変えられる）
-        if (single && [2, 3].includes(this.currentStepId)) list.forEach(p => {
+        if (!near && single && [2, 3].includes(this.currentStepId)) list.forEach(p => {
             const k = `${qi}:${p.id}`;
             if (this._kbAuto[k] || res(p)) return;
             this._kbAuto[k] = true;
@@ -4069,7 +4110,7 @@ App.Studio = {
                 const locked = !single && !!p.lastResult;
                 return `<div class="kbj-row${r === 'win' ? ' ok' : r === 'lose' ? ' ng' : ''}">
                     <span class="kbj-name">${esc(p.name || '---')}</span>
-                    <span class="kbj-ans">${esc(p.lastAnswer)}</span>
+                    <span class="kbj-ans">${esc(p.lastAnswer)}${near && diff(p) !== Infinity ? `<small class="kbj-diff">差 ${esc(+diff(p).toFixed(4))}</small>` : ''}</span>
                     <button type="button" class="kbj-b kbj-ok${r === 'win' ? ' on' : ''}" data-kbj="${p.id}" data-ok="1" ${locked ? 'disabled' : ''}>〇</button>
                     <button type="button" class="kbj-b kbj-ng${r === 'lose' ? ' on' : ''}" data-kbj="${p.id}" data-ok="0" ${locked ? 'disabled' : ''}>✕</button>
                 </div>`;
@@ -4079,6 +4120,7 @@ App.Studio = {
                 const ok = b.dataset.ok === '1';
                 const p = list.find(x => x.id === b.dataset.kbj);
                 if (!p || res(p) === (ok ? 'win' : 'lose')) return;
+                if (near) this._kbAuto[nk] = true;
                 this.updatePlayerScore(p.id, ok, true);
             };
         });
@@ -4111,7 +4153,7 @@ App.Studio = {
         this.renderParticipantsPage(sortedPlayers);
 
         // 一斉 × キーボード: 全員の答えを一覧にして、1行ずつ〇✕（正解と同じ文字は先に〇）
-        const kb = mode === 'normal' && q && q.type === 'free_written' && (App.Data.currentConfig || {}).writeBy === 'keyboard';
+        const kb = mode === 'normal' && q && q.type === 'free_written' && ((App.Data.currentConfig || {}).writeBy === 'keyboard' || (App.Data.currentConfig || {}).nearPin);
         listEl.style.display = kb ? 'none' : '';
         judge.style.display = kb ? 'none' : '';
         board.classList.toggle('kb-board', kb);
@@ -4328,7 +4370,7 @@ App.Studio = {
         window.db.ref(`rooms/${roomId}/players/${playerId}`).once('value', snap => {
             const p = snap.val();
             if (!p) return;
-            const loss = this._wrongLoss(q);
+            const loss = this._wrongLoss(q, p);
             const pts = isCorrect ? this._correctPts(p, q) : -loss;
             const result = isCorrect ? 'win' : 'lose';
             const extra = this._resultFields(p, isCorrect);
@@ -4619,7 +4661,7 @@ App.Studio = {
                     });
                 } else {
                     // No answer submitted → incorrect
-                    const loss = this._wrongLoss(q);
+                    const loss = this._wrongLoss(q, p);
                     pSnap.ref.update({
                         periodScore: (p.periodScore || 0) - loss,
                         totalScore: (p.totalScore || 0) - loss,

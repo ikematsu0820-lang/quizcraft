@@ -419,8 +419,11 @@ App.CreatorScript = {
         const el = document.getElementById('cs-screen');
         if (!el) return;
         const first = !this.qs().length;
-        el.querySelector('.cs-q').placeholder = first ? '問題文　例：日本一高い山は？' : '問題文';
-        el.querySelector('.cs-a').placeholder = first ? '例：富士山' : ''; // 「正解」は左の見出しで分かる
+        // ニアピン（数字予想の一斉に近い数）は、答えが数と単位。別解は無い
+        const near = !!(window.App.Data.currentConfig || {}).nearPin;
+        el.querySelector('.cs-q').placeholder = first ? (near ? '問題文　例：富士山の高さは？' : '問題文　例：日本一高い山は？') : '問題文';
+        el.querySelector('.cs-a').placeholder = first || near ? (near ? '例：3776m' : '例：富士山') : ''; // 「正解」は左の見出しで分かる
+        el.querySelector('.cs-addalt')?.classList.toggle('hidden', near);
     },
     // キーボードが出た時、直している問題（なければ最後の問題）が見えるように
     scrollCardsToFocus: function () {

@@ -6354,6 +6354,7 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
 .kbj-row { display: grid; grid-template-columns: minmax(0, 7em) minmax(0, 1fr) 48px 48px; align-items: center; gap: 8px; padding: 6px 6px 6px 10px; border-radius: 8px; background: #1b1b20; }
 .kbj-name { color: #8b8b95; font-size: var(--fs-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .kbj-ans { color: #fff; font-size: var(--fs-md); font-weight: 500; overflow-wrap: anywhere; }
+.kbj-diff { display: block; color: #8b8b95; font-size: var(--fs-xs); font-weight: 400; }
 .kbj-b { height: 44px; border: none; border-radius: 8px; background: #26262d; color: #6b6b74; font-size: var(--fs-lg); font-weight: 500; cursor: pointer; }
 .kbj-ok.on { background: #b91c1c; color: #fff; }
 .kbj-ng.on { background: #1d4ed8; color: #fff; }
@@ -6369,3 +6370,6 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
 .hcf-chip.on { background: #2a2a31; color: #6b6b74; border-color: #2a2a31; }
 .hcf-next { min-height: 44px; border: 1px solid #c9a24a; border-radius: 8px; background: transparent; color: #c9a24a; font-family: inherit; font-size: var(--fs-md); cursor: pointer; }
 .hcf-next:disabled { border-color: #3a3a42; color: #6b6b74; cursor: default; }
+/* 配点「賭ける」: 賭けた人の数（host_studio.js renderBetCount） */
+#hc-bet { width: 100%; max-width: 600px; margin: 0 auto 10px; padding: 10px 14px; border-radius: 10px; background: #141418; border: 1px solid #26262d; display: flex; justify-content: space-between; align-items: center; color: #8b8b95; font-size: var(--fs-sm); }
+#hc-bet b { color: #fff; font-size: var(--fs-md); font-weight: 500; }

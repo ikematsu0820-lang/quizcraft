@@ -876,6 +876,15 @@ function updateUI() {
         isReanswering = false;
         if (changeArea) changeArea.innerHTML = '';
     }
+    else if (st.step === 'reveal_q_num' && st.bet) {
+        // 配点「賭ける」: 見出し（無ければ第◯問）だけ見て、持ち点まで賭ける
+        watchLobbyRoster(false);
+        lobby.classList.remove('hidden');
+        quizArea.classList.add('hidden');
+        isReanswering = false;
+        if (changeArea) changeArea.innerHTML = '';
+        renderBetLobby(lobby, st, p);
+    }
     else if (st.step === 'standby' || st.step === 'reveal_q_num') {
         lobby.classList.remove('hidden');
         const score = p.periodScore || 0;
@@ -2597,7 +2606,11 @@ function renderPlayerQuestion(q, roomId, playerId) {
         helpText.innerHTML = '口頭で解答してください。<br>判定は司会者が行います。';
         inputCont.appendChild(helpText);
     }
-    else if (q.type === 'free_written' && roomConfig.mode === 'normal' && roomConfig.writeBy === 'keyboard') {
+    else if (q.type === 'free_written' && roomConfig.mode === 'normal' && (roomConfig.writeBy === 'keyboard' || roomConfig.nearPin)) {
+        // ニアピンは数だけを打つ（単位は正解の後ろの文字を横に出す）
+        const RE = window.App && window.App.RuleEngine;
+        const near = !!roomConfig.nearPin;
+        const unit = near && RE ? RE.nearUnit(q) : '';
         // 一斉 × キーボード — 打って送る（司会者が一覧で〇✕。正解と同じ文字は先に〇が付く）
         const nameTag = document.createElement('div');
         nameTag.className = 'player-input-name-tag';
@@ -2612,7 +2625,8 @@ function renderPlayerQuestion(q, roomId, playerId) {
         inp.maxLength = 40;
         inp.autocomplete = 'off';
         inp.enterKeyHint = 'send';
-        inp.placeholder = '答え';
+        inp.placeholder = near ? '数' : '答え';
+        if (near) inp.inputMode = 'decimal';
         const sub = document.createElement('button');
         sub.id = 'written-submit-btn';
         sub.className = 'btn-primary';
@@ -2620,12 +2634,18 @@ function renderPlayerQuestion(q, roomId, playerId) {
         const send = () => {
             const v = inp.value.trim();
             if (!v) return;
+            if (near && RE && RE.nearValue(v) === null) { inp.focus(); return; }
             inp.blur();
-            submitAnswer(roomId, playerId, v);
+            submitAnswer(roomId, playerId, near && unit && !v.endsWith(unit) ? `${v}${unit}` : v);
         };
         sub.onclick = send;
         inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); send(); } });
-        row.append(inp, sub);
+        if (unit) {
+            const u = document.createElement('span');
+            u.className = 'kb-answer-unit';
+            u.textContent = unit;
+            row.append(inp, u, sub);
+        } else row.append(inp, sub);
         inputCont.appendChild(row);
         _currentPad = null;
     }
@@ -2810,6 +2830,44 @@ function createHandwritingCanvas() {
         getDataUrl: () => canvas.toDataURL('image/png'),
         clear: () => clearBtn.onclick(),
     };
+}
+
+// 配点「賭ける」の画面（打っている途中で描き直さないよう、変わった時だけ書く）
+function renderBetLobby(box, st, p) {
+    const RE = window.App && window.App.RuleEngine;
+    const score = Number(p.periodScore) || 0;
+    const max = RE ? RE.betMax(roomConfig, score) : 0;
+    const mine = p.bet && typeof p.bet === 'object' && p.bet.q === st.qIndex ? (Number(p.bet.v) || 0) : null;
+    const key = `${st.qIndex}|${max}|${mine}|${st.betTitle || ''}`;
+    if (box.dataset.betKey === key && box.querySelector('.bet-box')) return;
+    const prev = box.querySelector('.bet-input');
+    const keep = prev && box.dataset.betKey && box.dataset.betKey.split('|')[0] === String(st.qIndex) ? prev.value : '';
+    box.dataset.betKey = key;
+    const esc = (t) => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const qn = st.qNumLabel || `第${(st.qIndex || 0) + 1}問`;
+    box.innerHTML = `
+        <div class="bet-box">
+            <div class="bet-q">${esc(qn)}</div>
+            ${st.betTitle ? `<div class="bet-title">${esc(st.betTitle)}</div>` : ''}
+            <div class="bet-max">持ち点 ${score}点・${max}点まで</div>
+            <div class="bet-row">
+                <input type="number" class="bet-input" inputmode="numeric" min="0" max="${max}" placeholder="0" value="${esc(keep)}">
+                <span class="bet-unit">点</span>
+                <button type="button" class="btn-primary bet-go">賭ける</button>
+            </div>
+            <div class="bet-done">${mine !== null ? `${mine}点 賭けました` : ''}</div>
+        </div>`;
+    const inp = box.querySelector('.bet-input');
+    const go = () => {
+        let v = parseInt(inp.value, 10);
+        if (isNaN(v)) v = 0;
+        v = Math.max(0, Math.min(max, v));
+        inp.value = v;
+        inp.blur();
+        window.db.ref(`rooms/${myRoomId}/players/${myPlayerId}/bet`).set({ q: st.qIndex, v });
+    };
+    box.querySelector('.bet-go').onclick = go;
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); go(); } });
 }
 
 function submitAnswer(roomId, playerId, answer) {

@@ -466,6 +466,17 @@ window.App.bindEvents = function () {
                 window.App.Creator.renderList(); // 左上の札を「パネルクイズ」に
                 return;
             }
+            // 数字予想は「順番に引く」と「一斉に近い数（ニアピン）」の2つ — 問題の書き方が違うので先に選ぶ
+            if (type === 'num_group' && window.App.Dialog && window.App.PlayStyle && window.App.Creator) {
+                window.App.Dialog.choose('', [
+                    { label: '順番に引く', value: 'turn' },
+                    { label: '一斉に近い数', value: 'near' },
+                ], { title: '数字予想' }).then(v => {
+                    if (v === 'turn') window.App.Creator.initWithType('num_group');
+                    else if (v === 'near') window.App.PlayStyle.startNear();
+                });
+                return;
+            }
             // 問題の形式は、次に遊び方を選んでから入力画面へ（play_style.js）
             if (window.App.PlayStyle && window.App.PlayStyle.PRESETS[type] && window.App.Creator) {
                 window.App.PlayStyle.open(type, (preset) => window.App.PlayStyle.start(type, preset));

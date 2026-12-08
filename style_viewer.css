@@ -751,3 +751,7 @@ img.q-photo.rv-img-zoom { transform: scale(3.2); }
 #viewer-main-text:has(.rv-band) .c-area { flex-shrink: 1 !important; min-height: 0 !important; }
 #viewer-main-text:has(.rv-band) .c-area { display: flex !important; flex-direction: column !important; overflow: hidden !important; }
 #viewer-main-text:has(.rv-band) .c-area > .choice-item { flex: 1 1 0 !important; min-height: 0 !important; height: auto !important; margin-bottom: 0.8cqh !important; }
+/* 上の札・下の帯の分だけ内側に（viewer.js syncChipSpace） */
+#viewer-content.vc-top #viewer-main-text, #viewer-content.vc-bottom #viewer-main-text { box-sizing: border-box; min-height: 0; }
+#viewer-content.vc-top #viewer-main-text { padding-top: 11cqh; }
+#viewer-content.vc-bottom #viewer-main-text { padding-bottom: calc(var(--vr-h, 6cqh) + 2.5cqh); }

@@ -196,6 +196,12 @@ App.PlayStyle = {
         this.updateChip();
     },
 
+    // 数字予想の「一斉に近い数」（ニアピン）— 一問一答の手書きを一斉で、答えは数（conf.nearPin）
+    startNear: function () {
+        this.start('free', { type: 'free_written', id: 'near', label: '一斉・ニアピン',
+            conf: { mode: 'normal', scoreType: 'uniform', nearPin: true, writeBy: null } });
+    },
+
     // 入力画面の上の「遊び方：◯◯」
     shortLabel: function () {
         const conf = (window.App.Data && window.App.Data.currentConfig) || {};
@@ -206,6 +212,7 @@ App.PlayStyle = {
         const ctx = RE.context(conf, qs);
         if (ctx.isDobon) return 'ダウト（順番に回す）';
         if (ctx.isBlackjack) return '数字予想（順番に回す）';
+        if (ctx.nearPin) return '数字予想（一斉に近い数）';
         const who = ctx.mode === 'solo' ? '1人で' : ((RE.WHO[ctx.mode] || {}).label || '');
         const by = (RE.HOW[ctx.answerBy] || {}).label || '';
         // ボタンで答える形式（選択式・並べ替え）は「ボタン」と書かず、遊び方を選ぶ画面と同じ「同じ点／早い順に高得点」

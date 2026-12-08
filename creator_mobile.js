@@ -43,6 +43,7 @@ App.CreatorMobile = {
         try { info = (window.App.Config && window.App.Config.deriveTypeInfo) ? window.App.Config.deriveTypeInfo(qs) : {}; } catch (e) { info = {}; }
         if ((sel && sel.value === 'dobon') || info.isDobon) return { name: 'ダウト', count: `${qs.length}問` };
         const t = C.currentType || (qs[0] && qs[0].type) || (sel && sel.value) || '';
+        if (conf.nearPin && /^free/.test(t)) return { name: '数字予想', count: `${qs.length}問` };
         const name = /^free/.test(t) ? '一問一答' : /^assoc/.test(t) ? '連想クイズ' : /^choice/.test(t) ? '選択式' : t === 'sort' ? '並べ替え'
             : /^(multi|ranking)/.test(t) ? '多答クイズ' : /numgame|num_group/.test(t) ? '数字予想' : (this.TYPE_LABELS[sel && sel.value] || '問題');
         return { name, count: `${qs.length}問` };

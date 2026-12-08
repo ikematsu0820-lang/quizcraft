@@ -99,16 +99,16 @@ App.RulePanel = {
     chips: function () {
         const c = this._conf, RE = this.RE(), ctx = this.ctx();
         const out = [];
-        const who = ctx.isDobon ? 'ダウト' : ctx.isBlackjack ? '数字予想' : (RE.WHO[c.mode] || {}).label;
-        const how = (RE.ANSWER_BY.find(a => a.value === ctx.answerBy) || {}).label;
+        const who = ctx.isDobon ? 'ダウト' : ctx.isBlackjack ? '数字予想' : ctx.nearPin ? '数字予想・一斉' : (RE.WHO[c.mode] || {}).label;
+        const how = ctx.nearPin ? '' : (RE.ANSWER_BY.find(a => a.value === ctx.answerBy) || {}).label;
         out.push([who, ctx.isPanel ? '口頭' : how].filter(Boolean).join('・'));
         if (!['timerace', 'territory', 'survival'].includes(c.gameType)) {
             const st = c.scoreType;
-            out.push(st === 'ranked' ? '早い順に段々' : st === 'time' ? '残り秒数' : st === 'hint' ? 'ヒントが少ないほど高得点'
+            out.push(st === 'bet' ? '賭ける' : st === 'ranked' ? '早い順に段々' : st === 'time' ? '残り秒数' : st === 'hint' ? 'ヒントが少ないほど高得点'
                 : st === 'first' ? `先着${parseInt(c.firstN) || 1}人` : `${(c.uniformPts !== undefined && c.uniformPts !== '') ? c.uniformPts : 1}点`);
         }
         const loss = Number(c.wrongDeduct) || (c.mode === 'buzz' ? Number(c.buzzDeduct) || 0 : 0);
-        if (loss > 0 && c.gameType !== 'survival' && c.gameType !== 'timerace') out.push(`誤答 −${loss}点`);
+        if (loss > 0 && c.scoreType !== 'bet' && c.gameType !== 'survival' && c.gameType !== 'timerace') out.push(`誤答 −${loss}点`);
         const win = {
             score: '得点制',
             survival: `サバイバル ${c.survivalLives || 1}回で脱落`,
@@ -156,6 +156,18 @@ App.RulePanel = {
         // 説明は付けない。一斉を選ぶと手書きに切り替わる時だけ、それを札に添える
         const modeTiles = RE.WHO_ORDER.map(m => ({ value: m, label: RE.WHO[m].label, sub: viaWritten(m) ? '手書きになる' : '', disabled: !allowed(m) && !viaWritten(m), why: whyOf(m) }));
 
+        // ニアピン（数字予想の一斉に近い数）— 一斉に数を打つだけ。めくり方だけ選べる
+        if (ctx.nearPin) {
+            box.innerHTML = `
+                ${this.head('解答権')}
+                <p class="rp-fixed"><b>一斉</b></p>
+                ${this.head('解答形式')}
+                <p class="rp-fixed"><b>数を打つ</b></p>
+                ${this.head('解答オープン')}${this.row('めくり方', this.select('rp-open-style', [{ v: 'all', t: '全員一度に' }, { v: 'one', t: '1人ずつ' }], conf.openStyle === 'one' ? 'one' : 'all'))}`;
+            const os1 = box.querySelector('#rp-open-style');
+            if (os1) os1.onchange = () => { conf.openStyle = os1.value === 'one' ? 'one' : null; this.soft(); };
+            return;
+        }
         // ゲーム（ダウト・数字予想）は進め方が決まっている — 選ぶものは出さず、進め方だけ
         if (ctx.isDobon || ctx.isBlackjack) {
             box.innerHTML = `
@@ -290,7 +302,8 @@ App.RulePanel = {
             .concat(canRanked.ok ? [{ value: 'ranked', label: '早い順に段々' }] : [])
             .concat(canRanked.ok && RE.can('scoreTime', ctx, conf).ok ? [{ value: 'time', label: '残り秒数' }] : [])
             .concat((conf.mode === 'normal' || ctx.wbContinue) ? [{ value: 'first', label: '先着' }] : [])
-            .concat(canHint.ok ? [{ value: 'hint', label: 'ヒントが少ないほど高得点' }] : []);
+            .concat(canHint.ok ? [{ value: 'hint', label: 'ヒントが少ないほど高得点' }] : [])
+            .concat(RE.can('scoreBet', ctx).ok && !ctx.nearPin ? [{ value: 'bet', label: '賭ける' }] : []);
         const isRanked = ['ranked', 'time'].includes(conf.scoreType) && types.some(t => t.value === conf.scoreType);
         const st = isRanked ? conf.scoreType : (types.some(t => t.value === conf.scoreType) ? conf.scoreType : 'uniform');
         conf.scoreType = st;
@@ -299,11 +312,14 @@ App.RulePanel = {
         let basic = '';
         if (st === 'uniform') {
             const v = conf.uniformPts !== undefined && conf.uniformPts !== '' ? conf.uniformPts : '';
-            basic = this.row('正解したら', `<div style="display:flex; align-items:center; gap:6px;"><input type="number" id="rp-uniform" value="${v}" placeholder="1" min="0" style="${this.SEL} width:90px; text-align:center;"><span style="color:#8b8b95; font-size:var(--fs-sm);">点</span></div>`);
+            basic = this.row('正解したら', this.num('rp-uniform', v === '' ? 1 : v, '点'));
         } else if (st === 'first') {
             const n = parseInt(conf.firstN) || 1;
             const pts = conf.firstPts !== undefined && conf.firstPts !== '' ? conf.firstPts : 1;
             basic = this.row('先着', `<div style="display:flex; gap:10px; flex-wrap:wrap;">${this.num('rp-first-n', n, '人まで', { min: 1 })}${this.num('rp-first-pts', pts, '点')}</div>`);
+        } else if (st === 'bet') {
+            // 持ち点まで賭ける。0点の人が賭けられる点
+            basic = this.result('正解で賭けた点が増え、誤答で減る') + this.row('0点の人', this.num('rp-bet-zero', RE.betMax(conf, 0), '点まで', { min: 1 }));
         } else if (st === 'time') {
             basic = this.row('残り1秒につき', this.num('rp-time-per', Number(conf.timePtsPer) || 1, '点', { min: 1 }));
         } else {
@@ -319,6 +335,9 @@ App.RulePanel = {
             if (sp === 'per') basic += this.row('1つにつき', this.num('rp-sort-pts', Number(conf.sortPartPts) || 1, '点', { min: 1 }));
             if (sp === 'min') basic += this.row('部分点の条件', `<div style="display:flex; gap:10px; flex-wrap:wrap;">${this.num('rp-sort-min', Number(conf.sortPartMin) || 2, '個以上', { min: 1 })}${this.num('rp-sort-minpts', Number(conf.sortPartMinPts) || 1, '点', { min: 1 })}</div>`);
         }
+
+        // ニアピン: ぴったり当てた人に上乗せ
+        if (ctx.nearPin) basic += this.row('ピタリ賞', this.num('rp-near-exact', Number(conf.nearExactBonus) || 0, '点', { zero: 'なし' }));
 
         // ボーナス — 一番早い正解者・連続正解（毎回同じ／1問ごとに増える）・全問正解・正解したら待たずに次へ（司会者なし）
         const streak = Number(conf.streakBonus) || 0;
@@ -344,7 +363,7 @@ App.RulePanel = {
             b.onclick = () => { conf.scoreType = b.dataset.val; this.changed(); };
         });
         const u = box.querySelector('#rp-uniform');
-        if (u) u.oninput = () => { conf.uniformPts = u.value === '' ? '' : Math.max(0, parseInt(u.value) || 0); this.soft(); };
+        if (u) u.oninput = u.onchange = () => { conf.uniformPts = u.value === '' ? '' : Math.max(0, parseInt(u.value) || 0); this.soft(); };
         const fn = box.querySelector('#rp-first-n');
         if (fn) fn.onchange = () => { conf.firstN = Math.max(1, parseInt(fn.value) || 1); this.soft(); };
         const fp = box.querySelector('#rp-first-pts');
@@ -359,6 +378,8 @@ App.RulePanel = {
         on('rp-sort-min', v => { conf.sortPartMin = Math.max(1, parseInt(v) || 1); });
         on('rp-sort-minpts', v => { conf.sortPartMinPts = Math.max(1, parseInt(v) || 1); });
         on('rp-time-per', v => { conf.timePtsPer = Math.max(1, parseInt(v) || 1); });
+        on('rp-bet-zero', v => { conf.betZeroMax = Math.max(1, parseInt(v) || 1); });
+        on('rp-near-exact', v => { conf.nearExactBonus = Math.max(0, parseInt(v) || 0); });
         on('rp-fast', v => { conf.fastBonus = Math.max(0, parseInt(v) || 0); });
         on('rp-allcor', v => { conf.allCorrectBonus = Math.max(0, parseInt(v) || 0); });
         on('rp-auto-next', v => { conf.autoNextOnCorrect = v === 'next'; });
@@ -389,7 +410,8 @@ App.RulePanel = {
             : (conf.mode === 'buzz' && Number(conf.buzzDeduct) > 0 ? Number(conf.buzzDeduct) : 0);
         // サバイバル（ミスの回数で競う）・タイムレース（正解数で競う）は点を引かないので、減点の欄は出さない（選べない物は出さない）
         const noLoss = conf.gameType === 'survival' || conf.gameType === 'timerace';
-        const deduct = noLoss ? '' : this.row('減点', this.num('rp-deduct', loss, '点', { zero: 'しない' }));
+        // 賭ける時は、賭けた点がそのまま減る（減点の欄は出さない）
+        const deduct = noLoss || conf.scoreType === 'bet' ? '' : this.row('減点', this.num('rp-deduct', loss, '点', { zero: 'しない' }));
         const survival = conf.gameType === 'survival' ? this.row('誤答者', `<p class="rp-fixed"><b>ミス1回</b></p>`) : '';
 
         box.innerHTML = `

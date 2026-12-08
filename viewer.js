@@ -399,6 +399,20 @@ window.App.Viewer = {
     },
 
     updateAnsweredChip: function () {
+        try { this._updateAnsweredChip(); } finally { this.syncChipSpace(); }
+    },
+    // 上の札（解答 ◯/◯人・勝ち抜けなど）と下の参加者の帯がある時は、問題文・選択肢をその分だけ内側に
+    //   （前は札が問題文の枠に重なり、帯が選択肢の下を隠していた）
+    syncChipSpace: function () {
+        const stage = document.getElementById('viewer-content');
+        if (!stage) return;
+        const top = !!(document.getElementById('viewer-answered-chip') || document.getElementById('viewer-game-chip'));
+        const roster = document.getElementById('viewer-roster');
+        stage.classList.toggle('vc-top', top);
+        stage.classList.toggle('vc-bottom', !!roster);
+        if (roster) stage.style.setProperty('--vr-h', `${roster.offsetHeight}px`);
+    },
+    _updateAnsweredChip: function () {
         try { this.updateGameChip(); } catch (e) { /* noop */ }
         try { this.updateRoster(); } catch (e) { /* noop */ }
         const stage = document.getElementById('viewer-content');
@@ -568,7 +582,8 @@ window.App.Viewer = {
                     bgImage: d.bridgeUseBgImage ? d.bgImage : ''
                 };
                 this.applyDefaultDesign(viewContainer, bridgeDesign);
-                const label = st.qNumLabel || `第 ${st.qIndex + 1} 問`;
+                // 配点「賭ける」は見出し（ジャンル）も一緒に出す
+                const label = (st.qNumLabel || `第 ${st.qIndex + 1} 問`) + (st.bet && st.betTitle ? `　${st.betTitle}` : '');
                 if (window.App.VarietyFrame && window.App.VarietyFrame.applies(q)) {
                     // バラエティ枠 — ブリッジも枠の中に「Q1」と出す
                     window.App.VarietyFrame.render(viewContainer, mainText, q, st, 'bridge', { label: st.qNumLabel || `Q${st.qIndex + 1}` });
@@ -1697,8 +1712,15 @@ window.App.Viewer = {
             // against the tags (no surrounding template indentation) since
             // .q-area now uses white-space:pre-wrap, which would otherwise
             // render that indentation as stray blank lines/leading spaces.
-            const qSizeStyle = isRow ? (q.title ? ` width:100%; height:70vh;${qVAlignStyle}` : rowQStyle) : ` width:${q.title ? '100%' : '96%'};${qBoxSizeStyle}`;
-            const qAreaHtml = `<div class="q-area" style="color:${textColor}; border-color:${borderColor}; background-color:${d.qBgColor || ''}; text-align:${align}; font-size:${d.qFontSize || '6vh'};${qSizeStyle}${qWritingStyle}${qBackdropStyle}${qTextShadowStyle}">${q.q}</div>`;
+            // 枠の大きさも文字の大きさも決めていない時は、作る画面の最初の見た目と同じ「大きな枠の真ん中に大きく」
+            //   （前は短い問題文が上に小さく出て、下が空いていた）
+            const autoBig = !isRow && !d.qBoxSize && !d.qFontSize;
+            const qSizeStyle = isRow ? (q.title ? ` width:100%; height:70vh;${qVAlignStyle}` : rowQStyle)
+                : autoBig ? ` width:${q.title ? '100%' : '96%'}; min-height:${q.title ? '50vh' : '60vh'}; display:flex; flex-direction:column; justify-content:center;`
+                : ` width:${q.title ? '100%' : '96%'};${qBoxSizeStyle}`;
+            const qFont = d.qFontSize || (autoBig ? (String(q.q || '').length > 40 ? '6.5vh' : '9vh') : '6vh');
+            if (autoBig) contentBox.style.justifyContent = 'center';
+            const qAreaHtml = `<div class="q-area" style="color:${textColor}; border-color:${borderColor}; background-color:${d.qBgColor || ''}; text-align:${align}; font-size:${qFont};${qSizeStyle}${qWritingStyle}${qBackdropStyle}${qTextShadowStyle}">${q.q}</div>`;
             if (q.title) {
                 // タイトル（一問一答で「タイトルを追加」した時）— 問題文の上に出す
                 const titleColor = (textColor === 'transparent') ? 'transparent' : (d.qTitleColor || '#ffd700');

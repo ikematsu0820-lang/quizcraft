@@ -37,7 +37,9 @@ App.RuleEngine = {
         const answerBy = (isOral || isPanel) ? 'oral' : (autoJudge || isDobon || isBlackjack) ? 'button' : 'written';
         // 早押し × 手書き（一問一答）— 押す順番・判定の仕方・正解後に続けるかを選べる
         const writtenBuzz = ((conf && conf.mode) || 'normal') === 'buzz' && firstType === 'free_written';
+        const nearPin = !!(conf && conf.nearPin) && firstType === 'free_written';
         return {
+            nearPin,
             writtenBuzz,
             wbContinue: writtenBuzz && conf.wbAfterCorrect === 'continue',
             // 一斉で何度でも答え直せる（司会者が判定するとすぐ点が入る）
@@ -62,6 +64,15 @@ App.RuleEngine = {
         // 順番に回して遊ぶ形式（ダウト・数字予想）
         const turnOnly = ctx.isBlackjack || ctx.isDobon;
         const turnOnlyWhy = ctx.isDobon ? 'ダウトは順番に回して遊ぶ形式です' : '数字予想は順番に回して遊ぶ形式です';
+        if (ctx.nearPin) {
+            const why = 'ニアピンは全員が同時に数を答える形式です';
+            return [
+                { value: 'normal', label: '全員が同時に手元で解答', disabled: false, reason: '' },
+                { value: 'buzz', label: '早く押した人から解答', disabled: true, reason: why },
+                { value: 'nominate', label: '指名された人のみ解答', disabled: true, reason: why },
+                { value: 'turn', label: '特定の人や順番で解答', disabled: true, reason: why },
+            ];
+        }
         let normalWhy = '';
         if (turnOnly) normalWhy = turnOnlyWhy;
         else if (ctx.isPanel) normalWhy = 'パネルは1人ずつ選んで答える形式です';
@@ -148,6 +159,11 @@ App.RuleEngine = {
             ok: (ctx) => ctx.firstType === 'sort' && ctx.mode === 'normal' && ['score', 'winthrough'].includes(ctx.gameType),
             why: '部分点は、並べ替えを全員で答える時に使えます',
         },
+        // 配点：賭ける — 問題の前に見出し（無ければ第◯問）だけ見せ、持ち点まで賭ける。全員が同時に答える時だけ
+        scoreBet: {
+            ok: (ctx) => ctx.mode === 'normal' && ['score', 'winthrough'].includes(ctx.gameType) && !ctx.isDobon && !ctx.isBlackjack && !ctx.isMulti && !ctx.isPanel,
+            why: '「賭ける」は、全員が同時に答える時に使えます',
+        },
         // 配点：残り秒数×◯点 — 1問ごとの制限時間がある時だけ
         scoreTime: {
             ok: (ctx, conf) => conf.timeLimitEnabled === 'on' && (parseFloat(conf.timeLimitSeconds) || 0) > 0 && (conf.timerKind || 'per_q') === 'per_q',
@@ -217,6 +233,10 @@ App.RuleEngine = {
         if (conf.scoreType === 'ranked' && !this.can('scoreRanked', ctx).ok) {
             conf.scoreType = 'uniform';
             changed.push('今の解答権に合わない配点「早い順に段々」を「同じ点」に戻しました');
+        }
+        if (conf.scoreType === 'bet' && !this.can('scoreBet', ctx).ok) {
+            conf.scoreType = 'uniform';
+            changed.push('今の解答権では配点「賭ける」が使えないので「同じ点」に戻しました');
         }
         if (conf.scoreType === 'hint' && !this.can('scoreHint', ctx).ok) {
             conf.scoreType = 'uniform';
@@ -319,6 +339,9 @@ App.RuleEngine = {
             const limit = parseFloat(c.timeLimitSeconds) || 0;
             const ms = info.ms === undefined || info.ms === null ? null : Number(info.ms);
             pts = ms === null ? 0 : Math.max(0, Math.ceil(limit - ms / 1000)) * (Number(c.timePtsPer) || 1);
+        } else if (c.scoreType === 'bet') {
+            // 賭けた点がそのまま入る（賭けなかった人は0点）
+            pts = Math.max(0, Number(info.bet) || 0);
         } else if (c.sortPartial === 'per' && q && q.type === 'sort' && (c.scoreType || 'uniform') === 'uniform') {
             // 並べ替えの「合った数×点」— 全部合えば 項目の数×点（部分点より必ず多い）
             const n = Array.isArray(q.correct) ? q.correct.length : String(q.correct || '').length;
@@ -326,6 +349,9 @@ App.RuleEngine = {
         } else {
             pts = this.pointsForCorrect(c, q, info.rank === undefined ? null : info.rank);
         }
+        // ニアピンのピタリ賞
+        const exact = Number(c.nearExactBonus) || 0;
+        if (exact > 0 && info.exact) pts += exact;
         // 一番早い正解者に+◯点
         const fast = Number(c.fastBonus) || 0;
         if (fast > 0 && info.rank === 0) pts += fast;
@@ -333,6 +359,47 @@ App.RuleEngine = {
         const bonus = Number(c.streakBonus) || 0;
         if (bonus > 0 && (info.streak || 0) >= 2) pts += c.streakGrow ? bonus * (info.streak - 1) : bonus;
         return pts;
+    },
+
+    // 賭けられる点の上限 — 持ち点まで。0点以下の人は conf.betZeroMax（既定3）まで
+    betMax: function (conf, score) {
+        const sc = Number(score) || 0;
+        const z = conf && conf.betZeroMax !== undefined && conf.betZeroMax !== '' ? Number(conf.betZeroMax) : 3;
+        return sc > 0 ? sc : Math.max(0, z || 0);
+    },
+
+    // ニアピン（数字予想の「一斉に近い数」）— 一斉 × 手書きの問題に conf.nearPin を付けた物
+    isNear: function (conf, q) {
+        return !!(conf && conf.nearPin) && ((conf.mode || 'normal') === 'normal') && !!q && q.type === 'free_written';
+    },
+    // 「3,776m」「約 1.5万」→ 数（読めなければ null）。万・億は掛ける
+    nearValue: function (t) {
+        if (t === null || t === undefined) return null;
+        const s = String(Array.isArray(t) ? t[0] : t).normalize('NFKC').replace(/[\s,]/g, '');
+        const m = s.match(/-?\d+(?:\.\d+)?/);
+        if (!m) return null;
+        let v = parseFloat(m[0]);
+        const rest = s.slice(m.index + m[0].length);
+        if (/^億/.test(rest)) v *= 1e8; else if (/^万/.test(rest)) v *= 1e4;
+        return isFinite(v) ? v : null;
+    },
+    // 正解の後ろの文字を単位に（「3776m」→「m」）
+    nearUnit: function (q) {
+        const s = String(Array.isArray(q && q.correct) ? q.correct[0] : (q && q.correct) || '').normalize('NFKC').trim();
+        const m = s.match(/-?[\d,]+(?:\.\d+)?\s*(.*)$/);
+        return m ? m[1].trim() : '';
+    },
+    // 正解との差（読めなければ null）
+    nearDiff: function (q, ans) {
+        const a = this.nearValue(ans), c = this.nearValue(q && q.correct);
+        return a === null || c === null ? null : Math.abs(a - c);
+    },
+    // 一番近い人たち（同じ差は全員）。list は { id, lastAnswer }
+    nearWinners: function (q, list) {
+        const ds = (list || []).map(p => ({ id: p.id, d: this.nearDiff(q, p.lastAnswer) })).filter(x => x.d !== null);
+        if (!ds.length) return [];
+        const best = Math.min(...ds.map(x => x.d));
+        return ds.filter(x => x.d === best).map(x => x.id);
     },
 
     // キーボードで打った答えが正解と同じか（空白・全角半角・大文字小文字・カタカナひらがなの違いは見ない）
@@ -362,8 +429,10 @@ App.RuleEngine = {
     },
 
     // 間違えた時に引く点（どの解答権でも同じ。未設定の保存済みセットは問題ごとの減点）
-    wrongLoss: function (conf, q) {
+    wrongLoss: function (conf, q, bet) {
         const c = conf || {};
+        // 賭けた点を失う（減点の設定は使わない）
+        if (c.scoreType === 'bet' && c.gameType !== 'survival' && c.gameType !== 'timerace') return Math.max(0, Number(bet) || 0);
         // タイムレース（正解数で競う）・サバイバル（ミスの回数で競う）は点を引かない — 引くと「0点」など勝ち方と違う数が出ていた
         if (c.gameType === 'timerace' || c.gameType === 'survival') return 0;
         const d = c.mode === 'buzz' && (c.wrongDeduct === undefined || c.wrongDeduct === null || c.wrongDeduct === '') ? c.buzzDeduct : c.wrongDeduct;
@@ -394,7 +463,7 @@ App.RuleEngine = {
             else parts.push('分かったら PUSH! を押して、手元で答えます。');
             if (ctx.wbContinue) parts.push('正解した人は抜けて、問題は続きます。早く正解するほど高い点です。');
         } else if (ctx.mode === 'normal') {
-            parts.push(ctx.answerBy === 'written' ? '全員が手元に答えを書いて送ります。' : '全員が手元のボタンで答えます。');
+            parts.push(ctx.nearPin ? '全員が手元で数を打って送ります。正解に一番近い人が正解です。' : ctx.answerBy === 'written' ? '全員が手元に答えを書いて送ります。' : '全員が手元のボタンで答えます。');
             if (['ranked', 'time'].includes(c.scoreType) && this.can('scoreRanked', ctx).ok) parts.push('早く正解するほど高い点です。');
         } else if (ctx.mode === 'turn') {
             parts.push(ctx.isMulti ? '順番に1人ずつ、答えを1つ言います。' : '順番に1人ずつ答えます。');
@@ -418,7 +487,7 @@ App.RuleEngine = {
         const parts = [];
         const by = { oral: '口頭で答え、司会者が〇×を判定', written: '手書きで答え、司会者が〇×を判定', button: 'ボタンで答え、自動で判定' }[ctx.answerBy];
         const who = { normal: '全員が手元で同時に', buzz: '早押しで押した人が', turn: '順番に1人ずつ', nominate: '司会者に指名された人が', solo: '1人で' }[ctx.mode] || '';
-        parts.push(`${who}${by}。`);
+        parts.push(ctx.nearPin ? '全員が手元で同時に数を打ち、正解に一番近い人が正解（同じ差なら全員）。' : `${who}${by}。`);
         if (this.readAloud(c, ctx)) parts.push('問題文は画面に出さず司会者が読み上げ、モニターには得点だけ。');
         // 正解
         const st = c.scoreType || 'uniform';
@@ -429,10 +498,12 @@ App.RuleEngine = {
         else if (st === 'ranked') gain = '正解すると速い順に傾斜した点';
         else if (st === 'time') gain = `正解すると残り秒数×${Number(c.timePtsPer) || 1}点`;
         else if (st === 'hint') gain = '正解すると少ないヒントほど高い点';
+        else if (st === 'bet' && this.can('scoreBet', ctx).ok) gain = `問題の前に見出しだけ見て持ち点まで賭け（0点の人は${this.betMax(c, 0)}点まで）、正解なら賭けた点が増え、誤答なら減る`
         else if (st === 'first') gain = `先着${parseInt(c.firstN) || 1}人だけ得点`;
         else if (c.gameType === 'survival') gain = '';
         else gain = `正解すると${c.uniformPts !== undefined && c.uniformPts !== '' ? Number(c.uniformPts) : 1}点`;
         const extra = [];
+        if (ctx.nearPin && Number(c.nearExactBonus) > 0) extra.push(`ピタリ賞+${Number(c.nearExactBonus)}点`);
         if (Number(c.fastBonus) > 0) extra.push(`一番乗りに+${Number(c.fastBonus)}点`);
         if (Number(c.streakBonus) > 0) extra.push(c.streakGrow ? `連続正解で+${Number(c.streakBonus)}点ずつ増える` : `連続正解で+${Number(c.streakBonus)}点`);
         if (Number(c.allCorrectBonus) > 0) extra.push(`全問正解で+${Number(c.allCorrectBonus)}点`);

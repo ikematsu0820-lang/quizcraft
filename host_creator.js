@@ -2109,7 +2109,7 @@ window.App.Creator = {
             newQ.initialOrder = doShuffle ? 'random' : 'fixed';
             newQ.shuffle = doShuffle;
         } else if (normalizedType.startsWith('free')) {
-            const ans = document.getElementById('creator-text-answer').value.trim();
+            const ans = document.getElementById('creator-text-answer').value.trim().replace(/(\d)[,，](?=\d{3}(?!\d))/g, '$1'); // 「3,776」の桁区切りは別解の区切りにしない
             newQ.correct = ans ? ans.split(/[,、，]/).map(s => s.trim()).filter(s => s) : [];
         } else if (normalizedType.startsWith('assoc')) {
             const ans = document.getElementById('creator-assoc-answer').value.trim();
@@ -2198,7 +2198,7 @@ window.App.Creator = {
             items.sort((a, b) => a.rank - b.rank);
             data.correct = items.map(o => o.label).join('');
         } else if (type.startsWith('free')) {
-            const ans = ((document.getElementById('creator-text-answer') || {}).value || '').trim();
+            const ans = ((document.getElementById('creator-text-answer') || {}).value || '').trim().replace(/(\d)[,，](?=\d{3}(?!\d))/g, '$1'); // 「3,776」の桁区切りは別解の区切りにしない
             data.correct = ans ? ans.split(/[,、，]/).map(s => s.trim()).filter(s => s) : [];
         } else if (type.startsWith('assoc')) {
             const ans = ((document.getElementById('creator-assoc-answer') || {}).value || '').trim();
