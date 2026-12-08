@@ -143,6 +143,11 @@ App.RuleEngine = {
             ok: (ctx) => (ctx.mode === 'normal' && (ctx.autoJudge || (ctx.answerBy === 'written' && !ctx.multiAttempts))) || ctx.wbContinue,
             why: '「早い順に段々」は、全員が同時に答える時と、早押し×手書きで「正解した人は抜けて続ける」時に使えます',
         },
+        // 並べ替えの部分点 — 全員で答えて自動で判定する時（勝ち方が得点の時）
+        sortPartial: {
+            ok: (ctx) => ctx.firstType === 'sort' && ctx.mode === 'normal' && ['score', 'winthrough'].includes(ctx.gameType),
+            why: '部分点は、並べ替えを全員で答える時に使えます',
+        },
         // 配点：残り秒数×◯点 — 1問ごとの制限時間がある時だけ
         scoreTime: {
             ok: (ctx, conf) => conf.timeLimitEnabled === 'on' && (parseFloat(conf.timeLimitSeconds) || 0) > 0 && (conf.timerKind || 'per_q') === 'per_q',
@@ -208,6 +213,7 @@ App.RuleEngine = {
         const changed = [];
         if (conf.scoreType === 'time' && !(this.can('scoreRanked', ctx).ok && this.can('scoreTime', ctx, conf).ok)) conf.scoreType = 'uniform';
         if (Number(conf.fastBonus) > 0 && !this.can('scoreRanked', ctx).ok) conf.fastBonus = 0;
+        if (conf.sortPartial && conf.sortPartial !== 'none' && !this.can('sortPartial', ctx).ok) conf.sortPartial = 'none';
         if (conf.scoreType === 'ranked' && !this.can('scoreRanked', ctx).ok) {
             conf.scoreType = 'uniform';
             changed.push('今の解答権に合わない配点「早い順に段々」を「同じ点」に戻しました');
@@ -313,6 +319,10 @@ App.RuleEngine = {
             const limit = parseFloat(c.timeLimitSeconds) || 0;
             const ms = info.ms === undefined || info.ms === null ? null : Number(info.ms);
             pts = ms === null ? 0 : Math.max(0, Math.ceil(limit - ms / 1000)) * (Number(c.timePtsPer) || 1);
+        } else if (c.sortPartial === 'per' && q && q.type === 'sort' && (c.scoreType || 'uniform') === 'uniform') {
+            // 並べ替えの「合った数×点」— 全部合えば 項目の数×点（部分点より必ず多い）
+            const n = Array.isArray(q.correct) ? q.correct.length : String(q.correct || '').length;
+            pts = n * (Number(c.sortPartPts) || 1);
         } else {
             pts = this.pointsForCorrect(c, q, info.rank === undefined ? null : info.rank);
         }
@@ -323,6 +333,22 @@ App.RuleEngine = {
         const bonus = Number(c.streakBonus) || 0;
         if (bonus > 0 && (info.streak || 0) >= 2) pts += c.streakGrow ? bonus * (info.streak - 1) : bonus;
         return pts;
+    },
+
+    // 並べ替えの部分点 — 正しい位置にある項目の数で点を付ける（全部合っていれば普通の正解）
+    //   conf.sortPartial: 'per'（合った数×◯点）／'min'（◯個以上で◯点）
+    //   ans … 'BADC' のような答え。戻り値 { hits, pts }
+    sortPartial: function (conf, q, ans) {
+        const c = conf || {};
+        if (!q || q.type !== 'sort' || !c.sortPartial || c.sortPartial === 'none') return { hits: 0, pts: 0 };
+        const right = Array.isArray(q.correct) ? q.correct.map(i => String.fromCharCode(65 + i)).join('') : String(q.correct || '');
+        const a = String(ans || '');
+        let hits = 0;
+        for (let i = 0; i < right.length; i++) if (a[i] && a[i] === right[i]) hits++;
+        let pts = 0;
+        if (c.sortPartial === 'per') pts = hits * (Number(c.sortPartPts) || 1);
+        else if (c.sortPartial === 'min') pts = hits >= (Number(c.sortPartMin) || 2) ? (Number(c.sortPartMinPts) || 1) : 0;
+        return { hits, pts };
     },
 
     // 間違えた時に引く点（どの解答権でも同じ。未設定の保存済みセットは問題ごとの減点）
@@ -400,6 +426,8 @@ App.RuleEngine = {
         if (Number(c.fastBonus) > 0) extra.push(`一番乗りに+${Number(c.fastBonus)}点`);
         if (Number(c.streakBonus) > 0) extra.push(c.streakGrow ? `連続正解で+${Number(c.streakBonus)}点ずつ増える` : `連続正解で+${Number(c.streakBonus)}点`);
         if (Number(c.allCorrectBonus) > 0) extra.push(`全問正解で+${Number(c.allCorrectBonus)}点`);
+        if (c.sortPartial === 'per' && this.can('sortPartial', ctx).ok) extra.push(`正しい位置1つにつき${Number(c.sortPartPts) || 1}点の部分点`);
+        if (c.sortPartial === 'min' && this.can('sortPartial', ctx).ok) extra.push(`${Number(c.sortPartMin) || 2}個以上正しい位置なら${Number(c.sortPartMinPts) || 1}点の部分点`);
         if (extra.length) gain += `（${extra.join('・')}）`;
         if (gain) parts.push(gain + '。');
         // 誤答

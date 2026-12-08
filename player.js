@@ -975,7 +975,7 @@ function updateUI() {
                 waitMsg.style.color = "#e74c3c";
                 waitMsg.style.border = "1px solid #e74c3c";
                 waitMsg.style.padding = "20px";
-                waitMsg.innerHTML = `<p style="margin-top:10px; font-weight:bold; font-size:1.5em;">不正解...</p>`;
+                waitMsg.innerHTML = p.partialHits ? `<p style="margin-top:10px; font-weight:bold; font-size:1.5em;">部分点</p><p style="margin-top:5px; color:#e5e7eb;">${p.partialHits}個正しい位置・+${p.lastGain}点</p>` : `<p style="margin-top:10px; font-weight:bold; font-size:1.5em;">不正解...</p>`;
             }
         } else if (st.bjCards && currentQuestion && currentQuestion.type === 'blackjack') {
             // Blackjack turn: show card selection buttons
@@ -1212,7 +1212,7 @@ function updateUI() {
                     waitMsg.style.color = "#e74c3c";
                     waitMsg.style.border = "1px solid #e74c3c";
                     waitMsg.style.padding = "20px";
-                    waitMsg.innerHTML = `<p style="margin-top:10px; font-weight:bold; font-size:1.5em;">不正解...</p>`;
+                    waitMsg.innerHTML = p.partialHits ? `<p style="margin-top:10px; font-weight:bold; font-size:1.5em;">部分点</p><p style="margin-top:5px; color:#e5e7eb;">${p.partialHits}個正しい位置・+${p.lastGain}点</p>` : `<p style="margin-top:10px; font-weight:bold; font-size:1.5em;">不正解...</p>`;
                 }
             } else {
                 handleNormalResponseUI(p, quizArea, waitMsg);

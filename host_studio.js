@@ -210,7 +210,7 @@ App.Studio = {
                 snap.forEach(ps => {
                     ['periodScore', 'totalScore', 'periodCorrectTime', 'totalCorrectTime', 'periodCorrect', 'streak'].forEach(k => { upd[`${ps.key}/${k}`] = 0; });
                     upd[`${ps.key}/isAlive`] = true;
-                    ['survivalMisses', 'cleared', 'lastResult', 'lastAnswer', 'pendingResult', 'pendingScore', 'winRank', 'lastGain', 'buzzTime', 'buzzRest', 'otetskiQ', 'lastElapsedMs', 'lastCorrectRank'].forEach(k => { upd[`${ps.key}/${k}`] = null; });
+                    ['survivalMisses', 'cleared', 'lastResult', 'lastAnswer', 'pendingResult', 'pendingScore', 'winRank', 'lastGain', 'partialHits', 'buzzTime', 'buzzRest', 'otetskiQ', 'lastElapsedMs', 'lastCorrectRank'].forEach(k => { upd[`${ps.key}/${k}`] = null; });
                 });
                 return Object.keys(upd).length ? window.db.ref(`rooms/${code}/players`).update(upd) : null;
             });
@@ -2381,6 +2381,7 @@ App.Studio = {
                     buzzBannedUntil: null,
                     winRank: null,
                     lastGain: null,
+                    partialHits: null,
                     wbDeadline: null,
                     lastElapsedMs: null,   // 前の問題の解答時間・順位を残さない
                     lastCorrectRank: null
@@ -3341,11 +3342,15 @@ App.Studio = {
                     if (isCor) {
                         correct.push({ ref: pSnap.ref, p, ms: RE.answerElapsedMs(p, openAt) });
                     } else {
-                        const loss = this._wrongLoss(q);
+                        // 並べ替えの部分点（合った位置の数）— 点が付く時は減点しない
+                        const part = answered && RE.can('sortPartial', RE.context(conf, App.Data.studioQuestions)).ok ? RE.sortPartial(conf, q, p.lastAnswer) : { hits: 0, pts: 0 };
+                        const loss = part.pts > 0 ? -part.pts : this._wrongLoss(q);
                         pSnap.ref.update({
                             periodScore: (p.periodScore || 0) - loss,
                             totalScore: (p.totalScore || 0) - loss,
                             lastResult: 'lose',
+                            lastGain: part.pts > 0 ? part.pts : null,
+                            partialHits: part.pts > 0 ? part.hits : null,
                             lastElapsedMs: answered ? RE.answerElapsedMs(p, openAt) : null,
                             ...this._resultFields(p, false)
                         });

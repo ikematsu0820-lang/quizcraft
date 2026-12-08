@@ -304,6 +304,16 @@ App.RulePanel = {
             basic = '<div id="score-type-sheet-detail"></div>';
         }
 
+        // 並べ替えの部分点 — 正しい位置の数で（全員で答える時だけ）
+        if (RE.can('sortPartial', ctx).ok) {
+            const sp = ['per', 'min'].includes(conf.sortPartial) ? conf.sortPartial : 'none';
+            // 「合った数×点」の時は、全部合った時も 項目の数×点（同じ点の欄は使わない）
+            if (sp === 'per' && st === 'uniform') basic = this.result(`全部合えば 項目の数×${Number(conf.sortPartPts) || 1}点`);
+            basic += this.row('部分点', this.select('rp-sort-part', [{ v: 'none', t: 'なし' }, { v: 'per', t: '合った数×点' }, { v: 'min', t: '◯個以上で点' }], sp));
+            if (sp === 'per') basic += this.row('1つにつき', this.num('rp-sort-pts', Number(conf.sortPartPts) || 1, '点', { min: 1 }));
+            if (sp === 'min') basic += this.row('部分点の条件', `<div style="display:flex; gap:10px; flex-wrap:wrap;">${this.num('rp-sort-min', Number(conf.sortPartMin) || 2, '個以上', { min: 1 })}${this.num('rp-sort-minpts', Number(conf.sortPartMinPts) || 1, '点', { min: 1 })}</div>`);
+        }
+
         // ボーナス — 一番早い正解者・連続正解（毎回同じ／1問ごとに増える）・全問正解・正解したら待たずに次へ（司会者なし）
         const streak = Number(conf.streakBonus) || 0;
         let adv = '';
@@ -337,6 +347,11 @@ App.RulePanel = {
         if (sk) sk.onchange = () => { const was = Number(conf.streakBonus) > 0; conf.streakBonus = parseFloat(sk.value) || 0; if (was !== conf.streakBonus > 0) this.changed(); else this.soft(); };
         const on = (id, fn) => { const el = box.querySelector('#' + id); if (el) el.onchange = () => { fn(el.value); this.soft(); }; };
         on('rp-streak-grow', v => { conf.streakGrow = v === 'grow'; });
+        const spSel = box.querySelector('#rp-sort-part');
+        if (spSel) spSel.onchange = () => { conf.sortPartial = spSel.value; this.changed(); };
+        on('rp-sort-pts', v => { conf.sortPartPts = Math.max(1, parseInt(v) || 1); });
+        on('rp-sort-min', v => { conf.sortPartMin = Math.max(1, parseInt(v) || 1); });
+        on('rp-sort-minpts', v => { conf.sortPartMinPts = Math.max(1, parseInt(v) || 1); });
         on('rp-time-per', v => { conf.timePtsPer = Math.max(1, parseInt(v) || 1); });
         on('rp-fast', v => { conf.fastBonus = Math.max(0, parseInt(v) || 0); });
         on('rp-allcor', v => { conf.allCorrectBonus = Math.max(0, parseInt(v) || 0); });
