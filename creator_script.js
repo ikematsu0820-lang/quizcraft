@@ -126,6 +126,26 @@ App.CreatorScript = {
         $('.cs-ebody').appendChild($('.cs-composer')); // 書く欄は、右から入る画面の中だけに置く
         // 「次へ」「完了」は画面の下に（親指が届く所。キーボードが出ている時はその真上）。保存は一覧の下の「保存」だけ
         $('.cs-ebar').appendChild($('.cs-next'));
+        // 一覧でも右へスワイプで前の画面へ（‹ と同じ。保存していない変更があれば、いつもの確かめが出る）
+        App.SwipeBack.attach(el, {
+            can: () => !this.pageOpen && document.body.classList.contains('cs-on') && $('.cs-sheet').classList.contains('hidden')
+                && !document.querySelector('.qd-ov, #cm-sheet:not(.hidden)'),
+            target: () => el,
+            back: () => {
+                this.commitDraftSilently();
+                const C = this.C();
+                const dirty = !!(C && C.hasUnsavedWork && C.hasUnsavedWork());
+                if (dirty) {
+                    // 確かめのダイアログを出すので、画面は元の位置に戻しておく（「やめる」でそのまま続けられる）
+                    el.style.transition = 'transform 0.2s ease-out'; el.style.transform = '';
+                    setTimeout(() => { el.style.transition = ''; }, 220);
+                    this.back();
+                    return;
+                }
+                el.style.transition = 'transform 0.22s ease-out'; el.style.transform = 'translateX(100%)';
+                setTimeout(() => { this.back(); el.style.transition = ''; el.style.transform = ''; }, 220);
+            },
+        });
         // 右へスワイプで一覧へ（‹ と同じ）
         App.SwipeBack.attach($('.cs-epage'), {
             can: () => !!this.pageOpen && $('.cs-sheet').classList.contains('hidden'),
