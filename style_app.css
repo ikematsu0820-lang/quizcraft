@@ -236,10 +236,11 @@ body.cs-on #creator-view { background: var(--cs-bg) !important; padding: 0 !impo
     position: sticky; top: 56px; z-index: 5; display: flex; align-items: center; gap: 2px;
     padding: 0 12px 10px 56px; background: var(--cs-bg); border-bottom: 1px solid var(--cs-line);
 }
-.cs-kind { flex: 1; min-width: 0; color: var(--cs-sub); font-size: var(--fs-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cs-sub { padding-bottom: 0; }
+.cs-kind { display: none; flex: 1; min-width: 0; color: var(--cs-sub); font-size: var(--fs-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* ルール・デザインは一覧の右下に浮かせる（新しい問題の帯の上） */
 .cs-fabs { position: absolute; right: var(--qc-bar-pad, 16px); bottom: calc(100% + 12px); display: flex; flex-direction: column; align-items: flex-end; gap: 10px; pointer-events: none; }
-.cs-fab { pointer-events: auto; display: inline-flex; align-items: center; gap: 10px; width: 128px; height: 48px; padding: 0 14px; border: 1px solid var(--cs-line); background: var(--cs-s2); color: var(--cs-text); font: 500 var(--fs-sm) var(--cs-body); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45); }
+.cs-fab { pointer-events: auto; display: inline-flex; align-items: center; gap: 10px; width: 128px; height: 48px; padding: 0 14px; border: 1px solid color-mix(in srgb, var(--cs-gold) 60%, transparent); background: color-mix(in srgb, var(--cs-gold) 16%, var(--cs-s2)); color: var(--cs-text); font: 500 var(--fs-sm) var(--cs-body); box-shadow: 0 8px 22px rgba(0, 0, 0, 0.6); }
 .cs-fab svg { width: 20px; height: 20px; color: var(--cs-gold); }
 .cs-fab:active { filter: brightness(0.92); }
 .cs-link { min-height: 36px; padding: 0 10px; background: none; border: none; color: var(--cs-text); font: 500 0.82rem var(--cs-body); text-decoration: underline; text-decoration-color: var(--cs-line); text-underline-offset: 4px; }

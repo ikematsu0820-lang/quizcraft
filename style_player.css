@@ -2065,3 +2065,8 @@ body.pl-venue #question-text-disp { white-space: pre-line; text-align: center; a
     body.pl-venue #player-game-view .answer-btn { min-height: max(64px, 11vh); font-size: 1.2em; }
 }
 body.pl-venue #question-text-disp { white-space: normal !important; }
+
+/* 一斉 × キーボードの答え（player.js） */
+.kb-answer { display: flex; gap: 8px; align-items: stretch; }
+.kb-answer-input { flex: 1; min-width: 0; height: 52px; padding: 0 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.08); color: #fff; font-family: inherit; font-size: 18px; }
+.kb-answer .btn-primary { flex: 0 0 auto; width: auto; min-width: 88px; margin: 0; }

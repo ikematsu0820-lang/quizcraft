@@ -263,6 +263,14 @@ window.App.Viewer = {
         refs.status.on('value', snap => {
             const st = snap.val();
             if (!st) return;
+            // 解答オープンを1人ずつ: めくった札が増えただけなら、描き直さずにその札だけめくる
+            const prev = this._st;
+            const same = (a, b) => JSON.stringify(Object.assign({}, a, { openedAns: null })) === JSON.stringify(Object.assign({}, b, { openedAns: null }));
+            if (prev && st.step === 'reveal_player' && prev.step === 'reveal_player' && same(st, prev)) {
+                this._st = st;
+                this.flipOpened(st.openedAns);
+                return;
+            }
             this.render(st);
         });
 
@@ -1347,6 +1355,8 @@ window.App.Viewer = {
 
         container.innerHTML = '';
         this._answerWallBacks = {}; // プレイヤー → カード裏面（正解判定で赤くする）
+        this._answerCards = {};
+        const oneByOne = (this.config || {}).openStyle === 'one';
         const grid = document.createElement('div');
         grid.style.cssText = `display:grid; grid-template-columns:repeat(${cols}, 1fr); grid-template-rows:repeat(${rows}, 1fr);
             gap:1.5cqh; width:96%; height:92%; box-sizing:border-box; perspective:2000px;`;
@@ -1389,7 +1399,7 @@ window.App.Viewer = {
                 font-size:${Math.min(5, cardH * 0.16)}cqh; padding:0.6cqh 1.2cqh; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-align:center;`; // 誰の解答か会場から見えるよう大きく
             nameBar.textContent = p.name || '---';
             const body = document.createElement('div');
-            body.style.cssText = 'flex:1; min-height:0; display:flex; align-items:center; justify-content:center; padding:1cqh; box-sizing:border-box;';
+            body.style.cssText = 'flex:1; min-height:0; overflow:hidden; display:flex; align-items:center; justify-content:center; padding:1cqh; box-sizing:border-box;';
             if (isImage) {
                 const img = document.createElement('img');
                 img.src = ans;
@@ -1400,7 +1410,9 @@ window.App.Viewer = {
                 // 長い解答ほど小さく（カードの高さ基準）
                 const base = cardH * 0.4;
                 const size = txt.length > 12 ? base * 0.45 : txt.length > 6 ? base * 0.65 : base;
-                body.innerHTML = `<div style="font-size:${size}cqh; font-weight:900; color:#111; text-align:center; line-height:1.15; word-break:break-all;"></div>`;
+                // 横幅にも収める（人数が少ないとカードが縦長になり、はみ出していた）
+                const sizeW = (88 / cols) / Math.max(1, Math.min(txt.length, 6));
+                body.innerHTML = `<div style="font-size:min(${size}cqh, ${sizeW.toFixed(2)}cqw); font-weight:900; color:#111; text-align:center; line-height:1.15; word-break:break-all;"></div>`;
                 body.firstChild.textContent = txt;
             }
             back.append(nameBar, body);
@@ -1410,10 +1422,17 @@ window.App.Viewer = {
             card.append(front, back);
             grid.appendChild(card);
 
-            // 1枚ずつめくる
-            setTimeout(() => { card.style.transform = 'rotateY(180deg)'; }, 800 + (i * 150));
+            if (p._key) this._answerCards[p._key] = card;
+            // 1枚ずつめくる（「1人ずつ」の時は司会者がめくる）
+            if (!oneByOne) setTimeout(() => { card.style.transform = 'rotateY(180deg)'; }, 800 + (i * 150));
         });
         container.appendChild(grid);
+        if (oneByOne) this.flipOpened((this._st || {}).openedAns);
+    },
+    // 司会者がめくった札だけ表に
+    flipOpened: function (opened) {
+        const cards = this._answerCards || {};
+        Object.keys(opened || {}).forEach(k => { if (opened[k] && cards[k] && cards[k].style.transform !== 'rotateY(180deg)') cards[k].style.transform = 'rotateY(180deg)'; });
     },
 
     // 正解と判定されたカードだけ背景を赤に（不正解・未判定は白のまま）

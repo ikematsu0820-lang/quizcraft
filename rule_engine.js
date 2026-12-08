@@ -335,6 +335,16 @@ App.RuleEngine = {
         return pts;
     },
 
+    // キーボードで打った答えが正解と同じか（空白・全角半角・大文字小文字・カタカナひらがなの違いは見ない）
+    textMatches: function (q, ans) {
+        if (!q || typeof ans !== 'string' || !ans.trim() || ans.startsWith('data:')) return false;
+        const norm = (t) => String(t || '').normalize('NFKC').replace(/\s+/g, '').toLowerCase()
+            .replace(/[\u30a1-\u30f6]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60));
+        const list = (Array.isArray(q.correct) ? q.correct : [q.correct]).concat(Array.isArray(q.alts) ? q.alts : []);
+        const a = norm(ans);
+        return list.some(c => c !== null && c !== undefined && String(c).trim() && norm(c) === a);
+    },
+
     // 並べ替えの部分点 — 正しい位置にある項目の数で点を付ける（全部合っていれば普通の正解）
     //   conf.sortPartial: 'per'（合った数×◯点）／'min'（◯個以上で◯点）
     //   ans … 'BADC' のような答え。戻り値 { hits, pts }

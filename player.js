@@ -2597,6 +2597,38 @@ function renderPlayerQuestion(q, roomId, playerId) {
         helpText.innerHTML = '口頭で解答してください。<br>判定は司会者が行います。';
         inputCont.appendChild(helpText);
     }
+    else if (q.type === 'free_written' && roomConfig.mode === 'normal' && roomConfig.writeBy === 'keyboard') {
+        // 一斉 × キーボード — 打って送る（司会者が一覧で〇✕。正解と同じ文字は先に〇が付く）
+        const nameTag = document.createElement('div');
+        nameTag.className = 'player-input-name-tag';
+        nameTag.textContent = `${myName} さんの解答`;
+        nameTag.style.cssText = 'text-align:center; font-size:0.85em; color:#94a3b8; margin-bottom:8px; font-weight:600;';
+        inputCont.appendChild(nameTag);
+        const row = document.createElement('div');
+        row.className = 'kb-answer';
+        const inp = document.createElement('input');
+        inp.type = 'text';
+        inp.className = 'kb-answer-input';
+        inp.maxLength = 40;
+        inp.autocomplete = 'off';
+        inp.enterKeyHint = 'send';
+        inp.placeholder = '答え';
+        const sub = document.createElement('button');
+        sub.id = 'written-submit-btn';
+        sub.className = 'btn-primary';
+        sub.textContent = '送信';
+        const send = () => {
+            const v = inp.value.trim();
+            if (!v) return;
+            inp.blur();
+            submitAnswer(roomId, playerId, v);
+        };
+        sub.onclick = send;
+        inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); send(); } });
+        row.append(inp, sub);
+        inputCont.appendChild(row);
+        _currentPad = null;
+    }
     else {
         // デフォルト: 記述式 — 指で画面に書いて答える手書きキャンバス
         // （キーボード入力ではない）。手書きなので文字列比較の自動採点は

@@ -177,7 +177,9 @@ App.RulePanel = {
             ${this.head('解答権')}
             ${this.tiles('mode', modeTiles.filter(t => !t.disabled || t.value === conf.mode), conf.mode)}
             ${answerHtml}
+            ${conf.mode === 'normal' && ctx.firstType === 'free_written' ? this.row('書き方', this.select('rp-write-by', [{ v: 'hand', t: '手書き' }, { v: 'keyboard', t: 'キーボード' }], conf.writeBy === 'keyboard' ? 'keyboard' : 'hand')) : ''}
             <div id="rp-mode-detail"></div>
+            ${conf.mode === 'normal' && !ctx.isDobon && !ctx.isBlackjack ? `${this.head('解答オープン')}${this.row('めくり方', this.select('rp-open-style', [{ v: 'all', t: '全員一度に' }, { v: 'one', t: '1人ずつ' }], conf.openStyle === 'one' ? 'one' : 'all'))}` : ''}
             ${ctx.writtenBuzz ? this.writtenBuzzHtml(conf) : ''}
             ${/^free/.test((window.App.Creator && window.App.Creator.currentType) || ctx.firstType || '') ? `
             ${this.head('問題文')}
@@ -191,6 +193,10 @@ App.RulePanel = {
         }
 
         if (ctx.writtenBuzz) this.wireWrittenBuzz(box, conf);
+        const wb = box.querySelector('#rp-write-by');
+        if (wb) wb.onchange = () => { conf.writeBy = wb.value === 'keyboard' ? 'keyboard' : null; this.soft(); };
+        const os = box.querySelector('#rp-open-style');
+        if (os) os.onchange = () => { conf.openStyle = os.value === 'one' ? 'one' : null; this.soft(); };
         const ra = box.querySelector('#rp-read-aloud');
         if (ra) ra.onchange = () => { conf.readAloud = ra.checked || null; this.changed(); };
         box.querySelectorAll('[data-rp="answerBy"]').forEach(b => {

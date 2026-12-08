@@ -1003,6 +1003,7 @@ App.Studio = {
         }
         this.currentStepId = stepId;
         this._hintAuto(stepId);
+        if (stepId !== 4) document.getElementById('hc-flip')?.remove();
         this.setOpenAnswersButton(null); // 解答オープンは一斉解答の出題中/正解表示後だけ
         this.clearTimeLimit(); // Always clear any running time limit timer on step change
         document.getElementById('turn-order-setup')?.remove(); // Cleanup turn setup UI
@@ -1382,8 +1383,10 @@ App.Studio = {
                         step: 'reveal_player',
                         qIndex: App.State.currentQIndex,
                         resultShowWinners: null,
-                        resultWinners: null
+                        resultWinners: null,
+                        openedAns: null
                     });
+                    if (App.Data.currentConfig.openStyle === 'one') this.renderFlipPanel();
                 } else {
                     // 早押し・順番などは各自の解答カードに意味がないので、
                     // 正解者（または正解者なし）をモニターに出す
@@ -4014,6 +4017,73 @@ App.Studio = {
         return names.join(' → ');
     },
 
+    // 解答オープンを「1人ずつ」: 名前の札を押すとモニターのその人の答えがめくれる。「次をめくる」は席順
+    renderFlipPanel: function () {
+        const roomId = App.State.currentRoomId;
+        const main = document.getElementById('console-btn-phase-main');
+        if (!main || !roomId) return;
+        let box = document.getElementById('hc-flip');
+        if (!box) { box = document.createElement('div'); box.id = 'hc-flip'; main.parentElement.insertBefore(box, main); }
+        this._opened = {};
+        const paint = () => {
+            const ps = Object.entries(App.Data.players || {}).filter(([, p]) => p && p.name && p.lastAnswer !== null && p.lastAnswer !== undefined && p.lastAnswer !== '');
+            const next = ps.find(([k]) => !this._opened[k]);
+            box.innerHTML = `<div class="hcf-head"><span>めくる</span><b>${Object.keys(this._opened).length} / ${ps.length}</b></div>
+                <div class="hcf-chips">${ps.map(([k, p]) => `<button type="button" class="hcf-chip${this._opened[k] ? ' on' : ''}" data-k="${k}">${this._esc(p.name)}</button>`).join('')}</div>
+                <button type="button" class="hcf-next" ${next ? '' : 'disabled'}>${next ? '次をめくる' : '全員めくった'}</button>`;
+            const open = (k) => {
+                if (!k || this._opened[k]) return;
+                this._opened[k] = true;
+                window.db.ref(`rooms/${roomId}/status/openedAns/${k}`).set(true);
+                paint();
+            };
+            box.querySelectorAll('.hcf-chip').forEach(b => { b.onclick = () => open(b.dataset.k); });
+            box.querySelector('.hcf-next').onclick = () => next && open(next[0]);
+        };
+        paint();
+    },
+
+    // 一斉 × キーボードの判定一覧 — 答えが届いた順に並べ、並びは判定しても変えない
+    renderKeyboardJudge: function (board, players, q) {
+        const RE = window.App.RuleEngine;
+        const single = ((App.Data.currentConfig || {}).answerAttempts || 'single') === 'single';
+        const qi = App.State.currentQIndex;
+        this._kbAuto = this._kbAuto || {};
+        const has = (p) => typeof p.lastAnswer === 'string' && p.lastAnswer.trim() !== '';
+        const res = (p) => p.lastResult || p.pendingResult || null;
+        const list = players.filter(has).sort((a, b) => (Number(a.answerTime) || 0) - (Number(b.answerTime) || 0) || String(a.id).localeCompare(String(b.id)));
+        // 正解と同じ文字は、先に〇を付ける（あとで司会者が変えられる）
+        if (single && [2, 3].includes(this.currentStepId)) list.forEach(p => {
+            const k = `${qi}:${p.id}`;
+            if (this._kbAuto[k] || res(p)) return;
+            this._kbAuto[k] = true;
+            if (RE.textMatches(q, p.lastAnswer)) this.updatePlayerScore(p.id, true, true);
+        });
+        const esc = (t) => this._esc(String(t));
+        const waiting = players.filter(p => !has(p) && p.isAlive !== false && !p.cleared).length;
+        const nOk = list.filter(p => res(p) === 'win').length;
+        board.innerHTML = `
+            <div class="kbj-head"><span>解答 ${list.length}人${waiting ? `・まだ ${waiting}人` : ''}</span><span>正解 ${nOk}人</span></div>
+            <div class="kbj-list">${list.length ? list.map(p => {
+                const r = res(p);
+                const locked = !single && !!p.lastResult;
+                return `<div class="kbj-row${r === 'win' ? ' ok' : r === 'lose' ? ' ng' : ''}">
+                    <span class="kbj-name">${esc(p.name || '---')}</span>
+                    <span class="kbj-ans">${esc(p.lastAnswer)}</span>
+                    <button type="button" class="kbj-b kbj-ok${r === 'win' ? ' on' : ''}" data-kbj="${p.id}" data-ok="1" ${locked ? 'disabled' : ''}>〇</button>
+                    <button type="button" class="kbj-b kbj-ng${r === 'lose' ? ' on' : ''}" data-kbj="${p.id}" data-ok="0" ${locked ? 'disabled' : ''}>✕</button>
+                </div>`;
+            }).join('') : '<div class="kbj-none">解答待ち</div>'}</div>`;
+        board.querySelectorAll('[data-kbj]').forEach(b => {
+            b.onclick = () => {
+                const ok = b.dataset.ok === '1';
+                const p = list.find(x => x.id === b.dataset.kbj);
+                if (!p || res(p) === (ok ? 'win' : 'lose')) return;
+                this.updatePlayerScore(p.id, ok, true);
+            };
+        });
+    },
+
     renderAnswerDesk: function (sortedPlayers) {
         const listEl = document.getElementById('console-player-horizontal-list');
         const board = document.getElementById('console-answer-board');
@@ -4039,6 +4109,13 @@ App.Studio = {
         if (activeId && isActive(sortedPlayers.find(p => p.id === activeId))) this._deskSelected = activeId;
 
         this.renderParticipantsPage(sortedPlayers);
+
+        // 一斉 × キーボード: 全員の答えを一覧にして、1行ずつ〇✕（正解と同じ文字は先に〇）
+        const kb = mode === 'normal' && q && q.type === 'free_written' && (App.Data.currentConfig || {}).writeBy === 'keyboard';
+        listEl.style.display = kb ? 'none' : '';
+        judge.style.display = kb ? 'none' : '';
+        board.classList.toggle('kb-board', kb);
+        if (kb) { this.renderKeyboardJudge(board, sortedPlayers, q); return; }
 
         // 押してから書く × 押した順 — 押してまだ書いている人も、押した順の列に先に並べる
         const wbQ = mode === 'buzz' && this.wbOn('queue');
@@ -4238,7 +4315,7 @@ App.Studio = {
         }
     },
 
-    updatePlayerScore: function (playerId, isCorrect) {
+    updatePlayerScore: function (playerId, isCorrect, quiet) {
         const roomId = App.State.currentRoomId;
         if ((App.Data.currentConfig || {}).mode !== 'normal') this.adjustTimer(isCorrect);
         const q = App.Data.studioQuestions[App.State.currentQIndex];
@@ -4263,6 +4340,7 @@ App.Studio = {
                 setTimeout(() => this._fillCorrectRanks(), 400);
             }
             if (isCorrect) this.recordWinner(playerId, p.name, pts);
+            else if (this._qWinners && this._qWinners[playerId]) delete this._qWinners[playerId]; // 〇を✕に付け直した
             if (config.mode !== 'normal') { this.clearAnswerTimer(); this.sendJudgeCue(isCorrect, p.name); }
 
             if (isNormalFreeWritten && answerAttempts === 'single') {
@@ -4273,7 +4351,7 @@ App.Studio = {
                     lastElapsedMs: extra.lastElapsedMs === undefined ? null : extra.lastElapsedMs
                 });
                 // 連続正解・正解数は結果を出す時（flushPendingResults）に反映
-                App.Ui.showToast(`${p.name}：${isCorrect ? '〇' : '✖'}（正解表示時に反映）`);
+                if (!quiet) App.Ui.showToast(`${p.name}：${isCorrect ? '〇' : '✖'}（正解表示時に反映）`);
 
             } else if (isNormalFreeWritten && answerAttempts === 'multiple') {
                 // ★ Multiple attempts mode: apply immediately
