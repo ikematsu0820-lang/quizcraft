@@ -630,7 +630,7 @@ body.qc-auth-wait #host-login-view { visibility: hidden; }
     .qc-menu-sub { grid-template-columns: repeat(3, 1fr); gap: 12px; }
 }
 
-/* 形式選び: 名前と小さな絵のタイル。説明文は付けない */
+/* 形式選び: 名前と小さな絵のタイル。説明文はゲームの4つだけ */
 #select-type-view .view-header h2 { flex: 1; }
 .ts-wrap .type-group-head { margin: 4px 2px 10px; font-size: var(--fs-sm); font-weight: 400; letter-spacing: 0.08em; color: var(--qc-sub); text-align: left; }
 .ts-wrap .type-group-head ~ .type-group-head { margin-top: 28px; }
@@ -645,6 +645,9 @@ body.qc-auth-wait #host-login-view { visibility: hidden; }
 .ts-pic .ts-fill { fill: var(--qc-accent); stroke: var(--qc-accent); }
 .ts-pic .ts-hl { stroke: var(--qc-accent); }
 .ts-name { font: 700 1.05rem 'Noto Sans JP', sans-serif; }
+/* ゲームは名前だけでは遊び方が分からないので、1行だけ説明（テストの報告） */
+.ts-txt { display: flex; flex-direction: column; gap: 4px; }
+.ts-desc { font-size: var(--fs-xs); font-weight: 400; color: var(--qc-sub); line-height: 1.5; }
 /* 一問一答: いちばん使うので横いっぱい・大きく */
 .ts-grid .ts-main { grid-column: 1 / -1; min-height: 120px; background: rgba(201, 162, 74, 0.12); box-shadow: inset 0 0 0 1px rgba(201, 162, 74, 0.45); }
 .ts-grid .ts-main:hover { background: rgba(201, 162, 74, 0.2); }

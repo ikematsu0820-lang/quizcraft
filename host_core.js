@@ -468,9 +468,11 @@ window.App.bindEvents = function () {
             }
             // 数字予想は「順番に引く」と「一斉に近い数（ニアピン）」の2つ — 問題の書き方が違うので先に選ぶ
             if (type === 'num_group' && window.App.Dialog && window.App.PlayStyle && window.App.Creator) {
-                window.App.Dialog.choose('', [
-                    { label: '順番に引く', value: 'turn' },
-                    { label: '一斉に近い数', value: 'near' },
+                // 2つの違いを1行ずつ。外を押さなくてもやめられるように「やめる」も（テストの報告）
+                window.App.Dialog.choose('順番に引く … 1人ずつ項目を引いて、合計を目標の数に近づける\n一斉に近い数 … 全員が数を書き、正解に一番近い人の勝ち', [
+                    { label: '順番に引く', value: 'turn', kind: 'ok' },
+                    { label: '一斉に近い数', value: 'near', kind: 'ok' },
+                    { label: 'やめる', value: null, kind: 'plain' },
                 ], { title: '数字予想' }).then(v => {
                     if (v === 'turn') window.App.Creator.initWithType('num_group');
                     else if (v === 'near') window.App.PlayStyle.startNear();

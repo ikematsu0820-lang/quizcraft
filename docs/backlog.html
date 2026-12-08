@@ -59,8 +59,8 @@ section { scroll-margin-top: 12px; }
 <div class="wrap">
   <header>
     <h1>QuizCraft ノート</h1>
-    <p class="lead">残りの課題・アドレスと管理画面・言葉の決まりを1枚にまとめた（前は7枚に分かれていた）。2026年12月5日時点。解決したものは消して、残っているものだけにしている。</p>
-    <nav class="jump"><a href="#todo">残りの課題</a><a href="#env">アドレス・管理画面</a><a href="#words">言葉の決まり</a></nav>
+    <p class="lead">残りの課題・アドレスと管理画面・言葉の決まりを1枚にまとめた（前は7枚に分かれていた）。2026年12月8日時点。いちばん上の「いまの状況」に、終わった物と残りをまとめた。</p>
+    <nav class="jump"><a href="#now">いまの状況</a><a href="#todo">残りの課題</a><a href="#env">アドレス・管理画面</a><a href="#words">言葉の決まり</a></nav>
   </header>
 
   <div class="legend">
@@ -69,8 +69,40 @@ section { scroll-margin-top: 12px; }
     <span><span class="tag t-wait">決め待ち</span> 持ち主が決める・確かめる</span>
     <span><span class="tag t-hold">保留</span> あとでやると決めた</span>
     <span><span class="tag t-mid">作る</span> 決めたので作るだけ</span>
+    <span><span class="tag t-done">終わり</span> 開発用に入れた（本番はまだ）</span>
   </div>
-  <div class="counts"><span><b>8</b>モニターの演出</span><span><b>12</b>ルールを組んでみて</span><span><b>20</b>遊んでみての指摘</span><span><b>10</b>決めること・確かめること</span><span><b>4</b>大きな宿題</span></div>
+  <div class="counts"><span><b>8</b>終わり</span><span><b>9</b>ゲームの形式のテスト</span><span><b>8</b>モニターの演出</span><span><b>12</b>ルールを組んでみて</span><span><b>19</b>遊んでみての指摘</span><span><b>10</b>決めること・確かめること</span><span><b>4</b>大きな宿題</span></div>
+
+  <section id="now">
+    <h2>いまの状況（2026-12-08）</h2>
+    <p class="sub">終わった物は開発用（…/quizcraft/dev/）に入っていて、本番にはまだ出していない。残りは「ゲームの形式のテスト」の報告から</p>
+    <div class="list">
+      <div class="item"><span class="no">済1</span><div class="what"><b>パネルクイズの司会者画面</b><span>多答の答えの一覧と下の「別解」の〇✕をやめて、ボードを出す。選んだパネルは「地理 20点」と問題・答え。〇は赤・✕は青</span></div><span class="tag t-done">終わり</span></div>
+      <div class="item"><span class="no">済2</span><div class="what"><b>パネルクイズの指名</b><span>ボードの上の名前を押して指名（参加者リストを開かなくてよい）</span></div><span class="tag t-done">終わり</span></div>
+      <div class="item"><span class="no">済3</span><div class="what"><b>パネルクイズの回答者</b><span>「パネルを押してください」（番号なし）。自分の判定に「不正解」「正解 +20点」</span></div><span class="tag t-done">終わり</span></div>
+      <div class="item"><span class="no">済4</span><div class="what"><b>ダウトの順番が回らない</b><span>「セットを切り替え」の後、見張りが2重になり1回で2人分進んでいた。1人ずつ回るように。司会者に〇✕と「正解：横浜」を出さない。安全な答えは「セーフ」</span></div><span class="tag t-done">終わり</span></div>
+      <div class="item"><span class="no">済5</span><div class="what"><b>セットを切り替えても前のゲームの画面が残る</b><span>パネルのボードと数字予想の表示を消す</span></div><span class="tag t-done">終わり</span></div>
+      <div class="item"><span class="no">済6</span><div class="what"><b>遊んでみての不具合（一問一答・選択式・並べ替え）</b><span>入り直しても同じ人・サバイバルの✕と残り人数・残り1人で「最終結果へ」・「あと◯回ミスで脱落」が読める・不正解に「−1点」・並べ替えは残り1つで自動で送る など（D19）</span></div><span class="tag t-done">終わり</span></div>
+      <div class="item"><span class="no">済7</span><div class="what"><b>色と入力のそろえ</b><span>確認の小窓の主ボタンを金1色・「保存せずに戻る」は枠だけ・「追加しました」も金・一問一答の文字を枠から離す・選択式と並べ替えの案内・PCのルールのタブで位置が飛ばない</span></div><span class="tag t-done">終わり</span></div>
+      <div class="item"><span class="no">済8</span><div class="what"><b>ゲームの4つのカードに1行の説明・数字予想の小窓に説明と「やめる」</b><span>ゲームは名前だけでは遊び方が分からないので、ゲームの4つだけに説明</span></div><span class="tag t-done">終わり</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>T ゲームの形式のテスト（残り）</h2>
+    <p class="sub">パネルクイズ・ダウト・陣取り・数字予想を遊んでみての指摘のうち、まだ直していない物</p>
+    <div class="list">
+      <div class="item"><span class="no">T1</span><div class="what"><b>パネルクイズを作る画面</b><span>2つ目のボードが作れる（「追加して次へ」）・下の文字が右で切れる・見出しが「問題一／覧」で折れる・16枚なのに保存一覧で「1問」・色が多い</span></div><span class="tag t-mid">直す</span></div>
+      <div class="item"><span class="no">T2</span><div class="what"><b>ダウトを作る画面</b><span>ダウトの印が正解と同じ金色（×らしく）・8択でA〜Hの記号が小さい</span></div><span class="tag t-mid">直す</span></div>
+      <div class="item"><span class="no">T3</span><div class="what"><b>陣取りを作る画面</b><span>盤の大きさが「ルール › 勝敗」の奥で最初が5×5・マスを押すと画面が下に飛ぶ・見本の文字「ここに問題文を入力」・番号が大きく文字が小さい・左上の札が「一問一答・0問」</span></div><span class="tag t-mid">直す</span></div>
+      <div class="item"><span class="no">T4</span><div class="what"><b>数字予想を作る画面</b><span>「自動」の札が問題文に重なる・「ルール」が2か所</span></div><span class="tag t-mid">直す</span></div>
+      <div class="item"><span class="no">T5</span><div class="what"><b>回答者の画面</b><span>答えの決め方が形式ごとに違う・陣取りの盤が名前と得点を隠す（文字も小さい）・数字予想のボタンが上に小さく寄る・白い「第1問・問題はモニターで」の箱が大きい・答えた順の一覧で自分の行が薄い</span></div><span class="tag t-mid">直す</span></div>
+      <div class="item"><span class="no">T6</span><div class="what"><b>色のそろえ</b><span>陣取りの司会者の〇✕が緑と赤（ほかは〇赤・✕青、チームの色ともぶつかる）・「途中経過で終える → 結果発表へ」が赤・陣取りの「次へ」がオレンジ</span></div><span class="tag t-mid">直す</span></div>
+      <div class="item"><span class="no">T7</span><div class="what"><b>開発用に残った【テスト】のセット</b><span>パネルクイズ・ダウト・陣取り・数字予想の4つ</span></div><span class="tag t-mid">直す</span></div>
+      <div class="item"><span class="no">T8</span><div class="what"><b>こちらでは同じ症状が出なかった物</b><span>脱落した人の画面に並べ替えの項目と「決定」が残る・選択式で選んだのに「答えは送られていません」・司会者の画面を下に送ると問題カードの上が隠れる・早押しの「あと5秒」が時計のバーに重なる。実機でもう一度見てほしい</span></div><span class="tag t-wait">確かめる</span></div>
+      <div class="item"><span class="no">T9</span><div class="what"><b>本番に出す</b><span>ここまで直した分は開発用だけ。開発用で確かめてから、まとめて本番へ</span></div><span class="tag t-wait">決め待ち</span></div>
+    </div>
+  </section>
 
   <section id="todo">
     <h2>D 決めること・確かめること</h2>
@@ -106,7 +138,6 @@ section { scroll-margin-top: 12px; }
       <div class="item"><span class="no">F15</span><div class="what"><b>連想クイズ</b><span>開いていないヒントが明るく光る・司会のヒントがジグザグ・お試しにヒントを開くボタンが無い</span></div><span class="tag t-mid">直す</span></div>
       <div class="item"><span class="no">F16</span><div class="what"><b>選択式</b><span>司会に回答人数と選んだ記号を・司会の画面の左半分が空く</span></div><span class="tag t-mid">直す</span></div>
       <div class="item"><span class="no">F17</span><div class="what"><b>並べ替え</b><span>解答者の上の枠が記号だけ・結果が言葉の途中で改行・モニターの番号の丸が4色</span></div><span class="tag t-mid">直す</span></div>
-      <div class="item"><span class="no">F19</span><div class="what"><b>ダウト</b><span>自動判定なのに司会に〇✕・判定の欄が狭く1文字ずつ折り返す・6択で最後が「決定」の下に隠れる。決めた: 自動で判定するので司会者の〇✕は出さない</span></div><span class="tag t-mid">直す</span></div>
       <div class="item"><span class="no">F20</span><div class="what"><b>パネルクイズ</b><span>取ったパネルが誰のか見分けにくい。陣取りのような色の見本と点数を。決めた: 人ごとの色で塗り、横に色・名前・枚数の一覧</span></div><span class="tag t-mid">直す</span></div>
     </div>
   </section>
