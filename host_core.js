@@ -607,8 +607,8 @@ window.App._showTestNavBar = function (testId, playerCount) {
 
     const makeIframe = () => {
         const f = document.createElement('iframe');
-        // 下の56pxは画面の切り替えの帯（解答者の画面の上に浮かせると、答えや正解に重なっていた）
-        f.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:calc(100% - 56px - env(safe-area-inset-bottom, 0px));border:none;';
+        // 下の64pxは画面の切り替えの帯（解答者の画面の上に浮かせると、答えや正解に重なっていた）
+        f.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:calc(100% - 64px - env(safe-area-inset-bottom, 0px));border:none;';
         iframeOverlay.appendChild(f);
         return f;
     };
@@ -625,14 +625,24 @@ window.App._showTestNavBar = function (testId, playerCount) {
         <option value="viewer">モニター</option>
         ${Array.from({ length: playerCount }, (_, i) => `<option value="player-${i + 1}">解答者：テスト${i + 1}</option>`).join('')}
         <option value="dashboard">テストを終える</option>`;
-    select.style.cssText = 'flex:0 0 150px; width:150px !important; max-width:150px; height:auto; min-height:36px; padding:0 10px; border-radius:12px; font-size:var(--fs-sm); font-weight:400; cursor:pointer; background:#1a0800 !important; color:#ffb27a !important; border:2px solid #ff6600 !important; margin:0;';
+    // 書体はアプリと同じ（前は端末の標準の書体で、浮いて見えた）
+    const SELECT_SIDE = 'flex:0 0 150px; width:150px !important; max-width:150px; height:auto; min-height:36px; padding:0 10px; border-radius:12px; font-family:inherit; font-size:var(--fs-sm); font-weight:400; cursor:pointer; background:#1a0800 !important; color:#ffb27a !important; border:2px solid #ff6600 !important; margin:0;';
+    // 下の帯では大きく（指で押しやすく。iPhone で拡大されないよう16px）
+    const SELECT_STRIP = 'flex:1 1 auto; min-width:0; width:auto; max-width:none; height:48px; padding:0 12px; border-radius:12px; font-family:inherit; font-size:16px; font-weight:400; cursor:pointer; background:#1a0800; color:#ffb27a; border:2px solid #ff6600; margin:0;';
+    select.style.cssText = SELECT_SIDE;
+    // 下の帯の「司会者へ」— 一番よく使う戻り先を1回で
+    const backBtn = document.createElement('button');
+    backBtn.type = 'button';
+    backBtn.textContent = '司会者へ';
+    backBtn.style.cssText = 'flex:0 0 auto; height:48px; padding:0 18px; border:none; border-radius:12px; background:#ff6600; color:#1a0800; font-family:inherit; font-size:16px; font-weight:500; cursor:pointer;';
+    backBtn.onclick = () => { select.value = 'host'; switchTo('host'); };
 
     // 出題者画面では進行ボタンの右横、それ以外は右下に浮かせる
     const dock = document.createElement('div');
     dock.id = 'test-view-dock';
     const DOCK_FLOAT = 'position:fixed; right:12px; bottom:12px; z-index:99999; display:none;';
     // モニター・解答者の画面の時は、画面の下の帯に置く（画面の上には重ねない）
-    const DOCK_STRIP = 'position:fixed; left:0; right:0; bottom:0; height:calc(56px + env(safe-area-inset-bottom, 0px)); padding:0 12px env(safe-area-inset-bottom, 0px); box-sizing:border-box; z-index:99999; display:none; align-items:center; justify-content:flex-end; background:#000;';
+    const DOCK_STRIP = 'position:fixed; left:0; right:0; bottom:0; height:calc(64px + env(safe-area-inset-bottom, 0px)); padding:0 12px env(safe-area-inset-bottom, 0px); box-sizing:border-box; z-index:99999; display:none; align-items:center; gap:8px; background:#000; font-family:inherit;';
     dock.style.cssText = DOCK_FLOAT;
     document.body.appendChild(dock);
     const placeBesideMainButton = () => {
@@ -671,11 +681,15 @@ window.App._showTestNavBar = function (testId, playerCount) {
         if (tabId === 'host') {
             iframeOverlay.style.display = 'none';
             dock.style.cssText = DOCK_FLOAT;
+            select.style.cssText = SELECT_SIDE;
+            backBtn.remove();
             if (!placeBesideMainButton()) { dock.appendChild(select); dock.style.display = 'block'; }
             return;
         }
         iframeOverlay.style.display = 'block';
+        dock.appendChild(backBtn);
         dock.appendChild(select);
+        select.style.cssText = SELECT_STRIP;
         dock.style.cssText = DOCK_STRIP;
         dock.style.display = 'flex';
         viewerIframe.style.display = 'none';
