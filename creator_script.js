@@ -56,8 +56,6 @@ App.CreatorScript = {
             </header>
             <div class="cs-sub">
                 <span class="cs-kind"></span>
-                <button type="button" class="cs-link" data-sheet="rules">ルール</button>
-                <button type="button" class="cs-link" data-sheet="design">デザイン</button>
             </div>
             <div class="cs-cards"></div>
             <div class="cs-undo hidden"><span></span><button type="button">元に戻す</button></div>
@@ -82,6 +80,10 @@ App.CreatorScript = {
                 </div>
             </section>
             <div class="cs-newbar">
+                <div class="cs-fabs">
+                    <button type="button" class="cs-fab" data-sheet="rules">${I('sliders')}<span>ルール</span></button>
+                    <button type="button" class="cs-fab" data-sheet="design">${I('palette')}<span>デザイン</span></button>
+                </div>
                 <button type="button" class="cs-barsave">保存</button>
                 <button type="button" class="cs-new">新しい問題</button>
                 <button type="button" class="cs-barpaste">まとめて貼り付け</button>
@@ -116,7 +118,7 @@ App.CreatorScript = {
         $('.cs-back').onclick = () => this.back();
         $('.cs-title').onclick = () => document.getElementById('creator-set-title')?.click();
         $('.cs-look').onclick = () => this.look();
-        el.querySelectorAll('.cs-link').forEach(b => { b.onclick = () => this.M().openSheet(b.dataset.sheet); });
+        el.querySelectorAll(".cs-link, .cs-fab").forEach(b => { b.onclick = () => this.M().openSheet(b.dataset.sheet); });
         $('.cs-next').onclick = () => this.next();
         $('.cs-cancel').onclick = () => this.stopEdit();
         $('.cs-eback').onclick = () => this.closePage();
@@ -432,7 +434,8 @@ App.CreatorScript = {
         const bar = document.querySelector('#cs-screen .cs-newbar');
         const pad = document.querySelector('#cs-screen .cs-pad');
         const h = bar ? bar.offsetHeight : 0;
-        if (pad) pad.style.height = (h + 24) + 'px';
+        const fabs = bar && bar.querySelector('.cs-fabs');
+        if (pad) pad.style.height = (h + 24 + (fabs ? fabs.offsetHeight + 12 : 0)) + 'px';
         document.documentElement.style.setProperty('--cs-comp-h', h + 'px');
     },
     autoGrow: function () {
