@@ -4155,6 +4155,9 @@ App.Studio = {
         // 早押しで解答権を取った人／順番で今答えている人 — 口頭だと解答データが
         // 届かないので、この人は「解答中」として判定できるようにする
         const mode = (App.Data.currentConfig || {}).mode;
+        // 早押しは押した人を押した順に並べるので、見出しも「押した順」に（前は「解答済み」）
+        const deskHead = document.getElementById('console-desk-head');
+        if (deskHead) deskHead.textContent = mode === 'buzz' ? '押した順' : '解答済み';
         let activeId = null;
         if (mode === 'buzz') activeId = this.buzzWinner || null;
         else if (mode === 'nominate') activeId = this._nominatedId || null;

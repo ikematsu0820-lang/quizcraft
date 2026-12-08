@@ -20,9 +20,9 @@
     function qcCssRetry(l) { if (l.dataset.retried) return; l.dataset.retried = '1'; l.href = l.href.split('&r=')[0] + '&r=' + Date.now(); }
     </script>
     <link rel="stylesheet" href="style_common.css?v=127" onerror="qcCssRetry(this)">
-    <link rel="stylesheet" href="style_host.css?v=209" onerror="qcCssRetry(this)">
-    <link rel="stylesheet" href="style_player.css?v=132" onerror="qcCssRetry(this)">
-    <link rel="stylesheet" href="style_viewer.css?v=120" onerror="qcCssRetry(this)">
+    <link rel="stylesheet" href="style_host.css?v=210" onerror="qcCssRetry(this)">
+    <link rel="stylesheet" href="style_player.css?v=133" onerror="qcCssRetry(this)">
+    <link rel="stylesheet" href="style_viewer.css?v=121" onerror="qcCssRetry(this)">
     <link rel="stylesheet" href="choice_skin.css?v=5">
     <link rel="stylesheet" href="rule_panel.css?v=14">
     <link rel="stylesheet" href="panel_board.css?v=18">
@@ -537,7 +537,7 @@
                  （App.Studio.renderAnswerDesk） -->
             <div class="simple-player-section" style="width:100%; max-width:600px; margin:0 0 12px;">
                 <div
-                    style="color:#666; font-size:var(--fs-sm); margin-bottom:10px; border-bottom:1px solid #333; padding-bottom:5px;">
+                    id="console-desk-head" style="color:#666; font-size:var(--fs-sm); margin-bottom:10px; border-bottom:1px solid #333; padding-bottom:5px;">
                     解答済み</div>
                 <div id="console-answer-desk" style="display:flex; gap:10px; align-items:stretch;">
                     <div id="console-player-horizontal-list"
@@ -793,9 +793,9 @@
     <script src="host_creator.js?v=346"></script>
     <script src="host_config.js?v=275"></script>
     <script src="host_prog_config.js?v=241"></script>
-    <script src="host_studio.js?v=312"></script>
-    <script src="player.js?v=287"></script>
-    <script src="viewer.js?v=309"></script>
+    <script src="host_studio.js?v=313"></script>
+    <script src="player.js?v=288"></script>
+    <script src="viewer.js?v=310"></script>
     <script src="creator_mobile.js?v=74"></script>
     <script src="variety_frame.js?v=7"></script>
     <script src="layout_editor.js?v=4"></script>
@@ -804,7 +804,7 @@
     <script src="play_style.js?v=27"></script>
     <script src="creator_script.js?v=19"></script>
     <script src="set_merge.js?v=7"></script>
-    <script src="host_console.js?v=18"></script>
+    <script src="host_console.js?v=19"></script>
     <script src="host_lobby.js?v=6"></script>
     <script src="trial.js?v=7"></script>
     <script src="reveal.js?v=16"></script>

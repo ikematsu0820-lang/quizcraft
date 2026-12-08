@@ -6386,3 +6386,7 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
 .pb-nom-h { color: #8b8b95; font-size: var(--fs-xs); margin-right: 2px; }
 .pb-nom-b { min-height: 40px; padding: 0 14px; border: 1px solid #3a3a42; border-radius: 8px; background: #1b1b20; color: #e5e5e8; font-family: inherit; font-size: var(--fs-sm); font-weight: 500; cursor: pointer; }
 .pb-nom-b.on { border-color: var(--qc-accent); background: var(--qc-accent-soft); color: #fff; }
+/* F12: PCの参加者の列は、画面に収まる高さで中だけ送る（前は人数が多いと下の帯の裏に隠れた） */
+@media (min-width: 1100px) {
+    #host-control-view .simple-studio-main > #console-participants-page { max-height: calc(100vh - 130px - 240px); overflow-y: auto; overscroll-behavior: contain; }
+}

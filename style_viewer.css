@@ -755,3 +755,7 @@ img.q-photo.rv-img-zoom { transform: scale(3.2); }
 #viewer-content.vc-top #viewer-main-text, #viewer-content.vc-bottom #viewer-main-text { box-sizing: border-box; min-height: 0; }
 #viewer-content.vc-top #viewer-main-text { padding-top: 11cqh; }
 #viewer-content.vc-bottom #viewer-main-text { padding-bottom: calc(var(--vr-h, 6cqh) + 2.5cqh); }
+/* F13: 一問一答の早押しは、解答中の人を問題の下に大きく（前は右上に小さく、下が空いていた） */
+#viewer-answerer-chip.vw-chip-big { top: auto; right: auto; bottom: 3cqh; left: 50%; transform: translateX(-50%); gap: 2.4cqw; padding: 1.6cqh 4cqw; }
+#viewer-answerer-chip.vw-chip-big span { font-size: 3.6cqh; }
+#viewer-answerer-chip.vw-chip-big b { font-size: 7cqh; }

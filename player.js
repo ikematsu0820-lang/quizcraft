@@ -1427,7 +1427,7 @@ function renderStateBanner(st, p) {
         } else if (st.currentAnswerer === myPlayerId && mode !== 'normal') {
             kind = 'me';
             title = mode === 'buzz' ? 'あなたの解答権！' : 'あなたの番です';
-            sub = by === 'oral' ? '口で答えてください（司会者が判定します）' : by === 'written' ? '書いて「送信」を押してください' : '答えを選んでください';
+            sub = by === 'oral' ? '答えは口で（司会者が判定）' : by === 'written' ? '書いて「送信」を押してください' : '答えを選んでください';
         } else if (mode === 'buzz' && st.currentAnswerer && Array.isArray(st.buzzOrder) && st.buzzOrder.indexOf(myPlayerId) > 0) {
             // 早押し: 押したが2番目以降 — 押し面は沈んだまま
             kind = 'queued';
@@ -1453,7 +1453,10 @@ function renderStateBanner(st, p) {
             sub = 'もう一度押せます';
         }
     }
-    el.className = kind ? `psb psb-${kind}` : 'psb hidden';
+    // 口で答える自分の番は、帯を画面の真ん中に大きく（前は上に小さく出て、下の3分の2が空いていた）
+    el.className = kind ? `psb psb-${kind}${kind === 'me' && by === 'oral' ? ' psb-big' : ''}` : 'psb hidden';
+    // 「口頭で解答してください」は、帯が同じことを言う早押し・順番・指名では出さない。判定の後も出さない
+    document.querySelectorAll('#player-input-container .oral-help').forEach(e => e.classList.toggle('hidden', mode !== 'normal' || !!p.lastResult));
     el.innerHTML = kind ? `<b>${title}</b>${sub ? `<span>${sub}</span>` : ''}` : '';
     if (kind) {
         // 同じことを言っている小さな表示は隠す
@@ -1987,7 +1990,7 @@ function renderResultScreen(p) {
         <div class="result-answers">
         <div class="result-correct-box" style="background:rgba(0,0,0,0.03); color:var(--color-text); padding:20px; border-radius:12px; font-weight:900; text-align:center; border: 1px solid rgba(0,0,0,0.05);">
             <div style="font-size:0.8em; letter-spacing:1px; margin-bottom:8px; color:var(--color-text-sub);">
-                ${(currentQuestion.mode === 'dobon' || currentQuestion.mode === 'multi' || currentQuestion.multi || roomConfig.mode === 'dobon') ? "ダウト（選んではいけない答え）" : "正解"}
+                ${(currentQuestion.mode === 'dobon' || currentQuestion.mode === 'multi' || currentQuestion.multi || roomConfig.mode === 'dobon') ? "ダウト（選んではいけない答え）" : "答え"}
             </div>
             <div style="font-size:${isMultiResult || currentQuestion.type === 'sort' ? '1.0em' : '1.8em'}; line-height:1.4;">${correctText}</div>
         </div>

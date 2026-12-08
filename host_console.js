@@ -285,7 +285,7 @@ App.HostConsole = {
                 }
                 if (S._deskPlayers && S.renderAnswerDesk) S.renderAnswerDesk(S._deskPlayers);
                 this._restoring = false;
-                window.App.Ui.showToast(`1つ戻しました（${h.label}の前）`);
+                window.App.Ui.showToast(`「${h.label}」を取り消しました`);
             }, 60);
         } catch (e) {
             this._restoring = false;
@@ -355,8 +355,8 @@ App.HostConsole = {
         const h = this.history[this.history.length - 1];
         b.disabled = !h;
         b.title = h ? `「${h.label}」の前に戻す` : '';
-        // 「1つ戻る（番号表示）」だと、何に戻るのか分かりにくかった — 取り消すものを書く
-        b.textContent = h ? `取り消す：${h.label}` : '1つ戻る';
+        // ボタンは「1つ戻る」だけ。何を取り消したかは押した後のお知らせで（「取り消す：問題を表示」が分かりにくかった・持ち主と決めた）
+        b.textContent = '1つ戻る';
     },
 
     // ---------------------------------------------------------

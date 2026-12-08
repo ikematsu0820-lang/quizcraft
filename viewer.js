@@ -449,6 +449,9 @@ window.App.Viewer = {
             setTimeout(() => el.remove(), 1800);
         }
         if (!chip) { chip = document.createElement('div'); chip.id = 'viewer-answerer-chip'; stage.appendChild(chip); }
+        // 一問一答は問題の下が空くので、解答中の人を問題の下に大きく（F13）。選択肢などが下にある形式は右上に小さく
+        const q = (this.questions || [])[st.qIndex] || {};
+        chip.classList.toggle('vw-chip-big', /^free/.test(q.type || ''));
         chip.innerHTML = `<span>解答中</span><b>${esc(name)}</b>`;
     },
 
