@@ -352,7 +352,7 @@ body.cs-kb .cs-composer { padding-bottom: 8px; }
 }
 #cs-screen .cs-field input, #cs-screen .cs-field textarea { border-bottom: 1px solid var(--cs-line) !important; }
 #cs-screen .cs-field input:focus, #cs-screen .cs-field textarea:focus { border-bottom-color: var(--cs-gold) !important; }
-#cs-screen .cs-q, #cs-screen .cs-a { padding-left: 0 !important; padding-right: 0 !important; }
+#cs-screen .cs-q, #cs-screen .cs-a { padding-left: var(--cs-in-pad, 0) !important; padding-right: var(--cs-in-pad, 0) !important; }
 /* 直しているカードは、裏の「削除」が透けないよう不透明な地に */
 #cs-screen .cs-card.on .cs-card-in { background: var(--qc-s3); }
 #cs-screen .cs-title:empty::before { content: 'セット名'; color: var(--cs-sub); }
@@ -898,3 +898,9 @@ body.cs-kb #cs-screen .cs-newbar { display: none; }
 .cm-mv { min-height: 44px; padding: 0 10px; background: none; border: none; color: var(--qc-text, #ececef); font-size: var(--fs-sm); font-weight: 400; }
 .cm-mv:disabled { color: #3a3a42; }
 .cm-mv.hidden { display: none; }
+/* 直す画面（右から入る画面）の書く欄は枠があるので、文字を枠から離す（前は左端にくっついていた） */
+.cs-ebody { --cs-in-pad: 12px; }
+.cs-ebody .cs-q { padding: 10px var(--cs-in-pad); }
+.cs-ebody .cs-a { padding: 0 var(--cs-in-pad); }
+/* 一覧の最後の問題が、浮いている「ルール」「デザイン」の下に隠れないよう、その分だけ下を空ける */
+body:not(.cs-kb) #cs-screen .cs-cards:has(.cs-card) { padding-bottom: 128px; }

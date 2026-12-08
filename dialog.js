@@ -20,19 +20,19 @@ App.Dialog = {
         s.textContent = `
 .qd-ov { position:fixed; inset:0; z-index:2147483647; background:rgba(0,0,0,0.6); display:flex; align-items:center; justify-content:center; padding:16px; box-sizing:border-box; animation:qdFade .12s ease-out; }
 .qd-box { width:100%; max-width:380px; background:#16161a; border-radius:14px; box-shadow:0 20px 60px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.05); padding:20px 18px 16px; box-sizing:border-box; color:#e5e5e8; font-family:inherit; animation:qdUp .16s ease-out; }
-.qd-title { font-size:1rem; font-weight:800; margin:0 0 8px; color:#fff; }
+.qd-title { font-size:1rem; font-weight:500; margin:0 0 8px; color:#fff; }
 .qd-msg { font-size:0.9rem; line-height:1.6; color:#c9c9cf; white-space:pre-wrap; word-break:break-word; max-height:50vh; overflow:auto; }
 .qd-input { width:100%; box-sizing:border-box; margin:12px 0 0; height:46px; padding:0 12px; border:none; border-radius:8px; background:#09090b; box-shadow:inset 0 1px 4px rgba(0,0,0,0.85); color:#fff; font-size:16px; font-family:inherit; outline:none; }
 .qd-ov .qd-input, .qd-ov .qd-input:focus { border:none !important; outline:none !important; background:#09090b !important; color:#fff !important; height:46px !important; min-height:0 !important; }
-.qd-ov .qd-input:focus { box-shadow:inset 0 1px 4px rgba(0,0,0,0.85), 0 0 0 2px rgba(245,158,11,0.6) !important; }
+.qd-ov .qd-input:focus { box-shadow:inset 0 1px 4px rgba(0,0,0,0.85), 0 0 0 2px rgba(201,162,74,0.6) !important; }
 .qd-btns { display:flex; gap:8px; margin-top:16px; }
-.qd-btn { flex:1; min-height:46px; border:none; border-radius:10px; font-size:0.95rem; font-weight:800; cursor:pointer; font-family:inherit; }
+.qd-btn { flex:1; min-height:46px; border:none; border-radius:10px; font-size:0.95rem; font-weight:500; cursor:pointer; font-family:inherit; }
 .qd-cancel { background:#26262d; color:#e5e5e8; }
-.qd-ok { background:linear-gradient(180deg,#fbbf24,#f59e0b); color:#1b1300; }
+.qd-ok { background:var(--qc-accent, #c9a24a); color:#111; } /* 決めた金1色（前は明るいオレンジのグラデーション） */
 .qd-ok.qd-danger { background:#b91c1c; color:#fff; }
 .qd-btns.qd-col { flex-direction:column; }
 .qd-btn.qd-plain { background:none; color:#c9c9cf; }
-.qd-btn.qd-text-danger { background:none; color:#f87171; }
+.qd-btn.qd-text-danger { background:none; color:#e5e5e8; box-shadow:inset 0 0 0 1px rgba(255,255,255,0.16); } /* 消える方の選択も色は付けず、枠だけ（前は赤字） */
 @keyframes qdFade { from { opacity:0; } }
 @keyframes qdUp { from { transform:translateY(10px); opacity:0; } }
 @media (max-width:600px) {

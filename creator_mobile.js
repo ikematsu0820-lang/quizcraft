@@ -1266,7 +1266,7 @@ App.CreatorInput = {
             : t.startsWith('multi') ? '正解（すべて）'
             : t.startsWith('assoc') ? 'ヒント'
             : t === 'sort' ? '並べる項目（正しい順に右の四角をタップ）'
-            : t.startsWith('choice') ? ((C && C.oxMode) ? '〇か×（正解をタップ）' : '選択肢')
+            : t.startsWith('choice') ? ((C && C.oxMode) ? '〇か×（正解をタップ）' : (C && C.choiceSubtype === 'multi') ? '選択肢（ダウトの記号を押す）' : '選択肢（正解の記号を押す）')
             : '';
         label('cm-sec-q', qArea, (PB && PB.board) ? '盤面のタイトル（空欄なら「パネルクイズ」）' : '問題文');
         // 一問一答の「見出し」— 問題文の上に出す小さな見出し（ジャンル名など）。

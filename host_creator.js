@@ -464,6 +464,7 @@ window.App.Creator = {
         // 形式ごとの案内文もプレビューの外に出して、行の高さを広く取る
         const outsideHint = (text) => {
             const hint = document.createElement('span');
+            hint.className = 'cr-outside-hint'; // スマホでは欄の見出しに同じ案内があるので出さない（creator_mobile.js）
             hint.style.cssText = 'color:#6b6b74; font-size:var(--fs-sm); white-space:nowrap;';
             hint.textContent = text;
             addOutside(hint);
@@ -674,7 +675,7 @@ window.App.Creator = {
                     <div style="margin-bottom:12px;">
                         <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:#8b8b95; font-size:var(--fs-sm);">
                             <input type="checkbox" id="sort-shuffle-chk" ${data?.shuffle !== false ? 'checked' : ''}>
-                            <span>選択肢をシャッフル</span>
+                            <span>項目をシャッフル</span>
                         </label>
                     </div>
                 `;
@@ -1126,8 +1127,16 @@ window.App.Creator = {
             btn.style.color = '';
             btn.classList.toggle('on', this.rulesSubTab === k); // 見た目は rule_panel.css（選んだタブの上に光る線）
             btn.onclick = () => {
+                // タブの位置を画面上で動かさない（PCで、中身の長さが変わるたびにページの位置が飛んでいた）
+                const beforeTop = btn.getBoundingClientRect().top;
+                let sp = btn.parentElement;
+                while (sp && sp !== document.body && !(sp.scrollHeight > sp.clientHeight && /(auto|scroll)/.test(getComputedStyle(sp).overflowY))) sp = sp.parentElement;
                 this.rulesSubTab = k;
                 this.renderRulesSubtabs();
+                const d = btn.getBoundingClientRect().top - beforeTop;
+                if (d && !btn.closest('.cm-sheet-panel')) {
+                    if (sp && sp !== document.body) sp.scrollTop += d; else window.scrollBy(0, d);
+                }
                 // スマホの下から出るパネル: 下までスクロールしていたら、新しいタブの頭から見せる
                 const panel = btn.closest('.cm-sheet-panel');
                 // タブ自体は貼り付いているので、すぐ上の「遊び方」の下端で本来の位置を測る
