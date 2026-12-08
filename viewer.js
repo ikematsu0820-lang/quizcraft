@@ -1397,9 +1397,9 @@ window.App.Viewer = {
                 ans = `${corr ? (String(ans) === corr ? '〇 ' : '✕ ') : ''}${items.join(' → ')}`;
             } else if (typeof ans === 'string' && ans.startsWith('data:image')) {
                 isImage = true;
-            } else if (ans === null || ans === undefined || ans === "") {
-                ans = "---";
             }
+            // 答えていない人は、目立たない灰色の「未解答」（前は大きな「– – –」が目立っていた）
+            const noAns = !isImage && (ans === null || ans === undefined || ans === "");
 
             const card = document.createElement('div');
             card.style.cssText = `position:relative; min-width:0; min-height:0; transform-style:preserve-3d;
@@ -1425,9 +1425,11 @@ window.App.Viewer = {
                 img.src = ans;
                 img.style.cssText = 'max-width:100%; max-height:100%; object-fit:contain; display:block;';
                 body.appendChild(img);
+            } else if (noAns) {
+                body.innerHTML = `<div style="font-size:${Math.min(4, cardH * 0.14)}cqh; font-weight:500; color:#9ca3af;">未解答</div>`;
             } else {
                 const txt = String(ans);
-                // 長い解答ほど小さく（カードの高さ基準）
+                // 長い解答ほど小さく（カードの高さ基準）— 下で実際の大きさに合わせて直す（fitAnswerText）
                 const base = cardH * 0.4;
                 const size = txt.length > 12 ? base * 0.45 : txt.length > 6 ? base * 0.65 : base;
                 // 横幅にも収める（人数が少ないとカードが縦長になり、はみ出していた）
@@ -1436,7 +1438,7 @@ window.App.Viewer = {
                 body.firstChild.textContent = txt;
             }
             back.append(nameBar, body);
-            back._textEl = body.firstChild && !isImage ? body.firstChild : null;
+            back._textEl = body.firstChild && !isImage && !noAns ? body.firstChild : null;
             if (p._key) this._answerWallBacks[p._key] = back;
             this.paintAnswerCard(back, p);
             card.append(front, back);
@@ -1447,7 +1449,46 @@ window.App.Viewer = {
             if (!oneByOne) setTimeout(() => { card.style.transform = 'rotateY(180deg)'; }, 800 + (i * 150));
         });
         container.appendChild(grid);
+        requestAnimationFrame(() => { try { this.fitAnswerText(grid); } catch (e) { /* noop */ } });
+        // 裏で描いた時（司会者とモニターを切り替える端末）は大きさが0で測れないので、見えて大きさが決まった時にも測り直す
+        if (window.ResizeObserver) {
+            let lastW = 0;
+            const ro = new ResizeObserver(() => {
+                if (!grid.isConnected) { ro.disconnect(); return; }
+                const wNow = grid.clientWidth;
+                if (wNow && wNow !== lastW) { lastW = wNow; try { this.fitAnswerText(grid); } catch (e) { /* noop */ } }
+            });
+            ro.observe(grid);
+        }
         if (oneByOne) this.flipOpened((this._st || {}).openedAns);
+    },
+    // 解答のカードの文字を、カードに収まる大きさに（F14）
+    //   まず1行で収める。1行だと小さくなりすぎる長い答えだけ折り返す（前は「ふじさ／ん」と途中で折れ、はみ出していた）
+    fitAnswerText: function (grid) {
+        const stage = document.getElementById('viewer-content');
+        const unit = stage && stage.clientHeight ? stage.clientHeight / 100 : 0; // 1cqh の px
+        if (!unit) return;
+        Object.values(this._answerWallBacks || {}).forEach(back => {
+            const el = back._textEl;
+            const box = el && el.parentElement;
+            if (!el || !box || !grid.contains(box) || !box.clientWidth || !box.clientHeight) return;
+            const W = box.clientWidth * 0.92, H = box.clientHeight * 0.9;
+            el.style.wordBreak = 'normal';
+            el.style.overflowWrap = 'anywhere';
+            el.style.whiteSpace = 'nowrap';
+            let px = H * 0.75;
+            const minOne = H * 0.3;
+            el.style.fontSize = px + 'px';
+            for (let i = 0; i < 40 && el.scrollWidth > W && px > minOne; i++) { px *= 0.92; el.style.fontSize = px + 'px'; }
+            if (el.scrollWidth > W) {
+                // 長い答え: 折り返して、高さに収まるまで小さく
+                el.style.whiteSpace = 'normal';
+                el.style.width = W + 'px';
+                px = H * 0.45; el.style.fontSize = px + 'px';
+                for (let i = 0; i < 40 && (el.scrollHeight > H || el.scrollWidth > W + 1) && px > 6; i++) { px *= 0.92; el.style.fontSize = px + 'px'; }
+            }
+            el.style.fontSize = (px / unit).toFixed(2) + 'cqh'; // 画面の大きさが変わっても同じ割合
+        });
     },
     // 司会者がめくった札だけ表に
     flipOpened: function (opened) {
