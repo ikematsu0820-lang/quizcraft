@@ -1755,7 +1755,7 @@ body.buzz-flash::after {
 .wait-answerer b { font-size: 1.6rem; color: #ffd700; }
 
 /* 数字予想：1回目のタップで選択中 */
-.ng-item.ng-armed, .ng-stand-btn.ng-armed { outline: 3px solid #ffd700; outline-offset: 2px; }
+.ng-item.ng-armed, .ng-stand-btn.ng-armed, .answer-btn[data-armed="1"] { outline: 3px solid #ffd700; outline-offset: 2px; }
 
 /* 縦向きの「横向きにしてください」はもう出さない */
 #player-rotate-overlay { display: none !important; }

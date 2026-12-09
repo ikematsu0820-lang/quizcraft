@@ -484,8 +484,18 @@ App.Territory = {
         else if (tp.phase === 'judge') msg = `${nm(tp.picking)} さん　${tp.cur + 1}番「${this.esc((tp.labels || [])[tp.cur] || '')}」`;
         else if (tp.phase === 'result' && tp.last) msg = tp.last.wrong ? `${nm(tp.last.by)} さん　${tp.last.idx + 1}番は不正解` : `${nm(tp.last.by)} さんが ${tp.last.idx + 1}番を取りました${(tp.last.flips || []).length ? `（${tp.last.flips.length}枚ひっくり返し）` : ''}`;
         ov.innerHTML = `${tp.prompt ? `<div class="tp-prompt">${this.esc(tp.prompt)}</div>` : ''}<div class="tp-msg">${msg}</div><div class="tp-board">${this.boardHtml(tp, players, { pickable: mine, fresh, names: this._role === 'viewer' })}</div>`;
+        // 取ったマスは取り直せないので、同じマスを2回タップで決める（T5 — 数字予想・ダウトと同じ）
         if (mine) ov.querySelectorAll('.tp-cell.can').forEach(c => {
-            c.onclick = () => window.db.ref(`rooms/${this._watchRoom}/players/${me}/tpPick`).set(parseInt(c.dataset.tp));
+            c.onclick = () => {
+                if (!c.classList.contains('tp-armed')) {
+                    ov.querySelectorAll('.tp-armed').forEach(x => x.classList.remove('tp-armed'));
+                    c.classList.add('tp-armed');
+                    const m = ov.querySelector('.tp-msg');
+                    if (m) m.textContent = `もう一度押すと ${parseInt(c.dataset.tp) + 1}番に決定`;
+                    return;
+                }
+                window.db.ref(`rooms/${this._watchRoom}/players/${me}/tpPick`).set(parseInt(c.dataset.tp));
+            };
         });
     },
 };

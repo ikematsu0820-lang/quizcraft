@@ -51,7 +51,7 @@ const MODE = process.argv[2] || 'buzz';
     let b2 = await bar();
     if (/あなた/.test(b2) && /答えます|あなたの番/.test(b2)) {
       // 自分のスマホの盤面からマスを選ぶ
-      await pf().evaluate(() => { const c = document.querySelector('#tp-remote .tp-cell.can'); c && c.click(); }).catch(() => {});
+      await pf().evaluate(() => { const c = document.querySelector('#tp-remote .tp-cell.can'); c && (c.click(), c.click()); }).catch(() => {});
       await p.waitForTimeout(1200);
     } else if (/答えます/.test(b2)) {
       await p.waitForTimeout(2200); // 仮の参加者が選ぶのを待つ

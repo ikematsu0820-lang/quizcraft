@@ -1435,7 +1435,7 @@ function renderStateBanner(st, p) {
         } else if (st.currentAnswerer === myPlayerId && mode !== 'normal') {
             kind = 'me';
             title = mode === 'buzz' ? 'あなたの解答権！' : 'あなたの番です';
-            sub = by === 'oral' ? '答えは口で（司会者が判定）' : by === 'written' ? '書いて「送信」を押してください' : '答えを選んでください';
+            sub = by === 'oral' ? '答えは口で（司会者が判定）' : by === 'written' ? '書いて「送信」' : '答えを選んでください';
         } else if (mode === 'buzz' && st.currentAnswerer && Array.isArray(st.buzzOrder) && st.buzzOrder.indexOf(myPlayerId) > 0) {
             // 早押し: 押したが2番目以降 — 押し面は沈んだまま
             kind = 'queued';
@@ -2256,7 +2256,7 @@ function renderPlayerQuestion(q, roomId, playerId) {
 
         const submitBtn = document.createElement('button');
         submitBtn.className = 'btn-primary btn-block';
-        submitBtn.textContent = '決定';
+        submitBtn.textContent = '送信';
         submitBtn.disabled = true;
         submitBtn.style.cssText = 'opacity:0.38;cursor:not-allowed;transition:opacity 0.2s,background 0.2s;';
         submitBtn.onclick = () => {
@@ -2268,7 +2268,9 @@ function renderPlayerQuestion(q, roomId, playerId) {
             else submitAnswer(roomId, playerId, ansArray[0]);
         };
         submitFooter.appendChild(submitBtn);
-        if (!oneTap) document.body.appendChild(submitFooter);
+        // 答えの決め方（T5）: 1つ選ぶ → タップで送る／作って出す → 下の「送信」／取り直せない（ダウト）→ 同じ所を2回タップ
+        const twoTap = isDobonMode;
+        if (!oneTap && !twoTap) document.body.appendChild(submitFooter);
 
         // Helper: refresh submit button enabled state
         const refreshSubmit = () => {
@@ -2281,7 +2283,7 @@ function renderPlayerQuestion(q, roomId, playerId) {
         // Scrollable choice list — bottom padding so last item clears the fixed footer
         const choiceList = document.createElement('div');
         choiceList.className = 'player-choice-list';
-        choiceList.style.paddingBottom = oneTap ? '12px' : 'calc(72px + env(safe-area-inset-bottom, 0px))';
+        choiceList.style.paddingBottom = oneTap || twoTap ? '12px' : 'calc(72px + env(safe-area-inset-bottom, 0px))';
         // 〇×形式: ○ と × を左右に大きく並べる
         const isOx = !!q.ox && !isDobonMode;
         if (isOx) choiceList.style.cssText += 'display:grid; grid-template-columns:1fr 1fr; gap:12px;';
@@ -2348,7 +2350,13 @@ function renderPlayerQuestion(q, roomId, playerId) {
                     btn.classList.add('btn-selected');
                     btn.style.opacity = '1';
                     btn.style.filter = '';
-                    if (oneTap) {
+                    if (twoTap && btn.dataset.armed !== '1') {
+                        btns.forEach(b => { delete b.dataset.armed; });
+                        btn.dataset.armed = '1';
+                        playerNotice(`もう一度押すと「${String(item.text).replace(/<[^>]*>/g, '')}」に決定`);
+                        return;
+                    }
+                    if (oneTap || twoTap) {
                         try { if (navigator.vibrate) navigator.vibrate(30); } catch (e) { /* noop */ }
                         btns.forEach(b => { b.disabled = true; });
                         submitBtn.disabled = false;
@@ -2399,10 +2407,10 @@ function renderPlayerQuestion(q, roomId, playerId) {
         const controlRow = document.createElement('div');
         controlRow.className = 'player-control-row';
         const clearBtn = document.createElement('button');
-        clearBtn.textContent = "Clear"; clearBtn.className = "btn-confirm-no btn-block";
+        clearBtn.textContent = '消す'; clearBtn.className = "btn-confirm-no btn-block";
         clearBtn.onclick = () => { displayBox.textContent = ""; };
         const submitBtn = document.createElement('button');
-        submitBtn.textContent = "OK"; submitBtn.className = "btn-primary btn-block";
+        submitBtn.textContent = '送信'; submitBtn.className = "btn-primary btn-block";
         submitBtn.onclick = () => {
             if (displayBox.textContent.length === 0) return;
             submitAnswer(roomId, playerId, displayBox.textContent);
@@ -2578,13 +2586,13 @@ function renderPlayerQuestion(q, roomId, playerId) {
 
             const submitBtn = document.createElement('button');
             submitBtn.className = 'btn-primary btn-block';
-            submitBtn.textContent = '順序を確定して送信';
+            submitBtn.textContent = '送信';
             submitBtn.style.marginTop = '20px';
             submitBtn.onclick = () => {
                 const sortedItems = sortList.querySelectorAll('.sortable-item');
                 let answer = "";
                 sortedItems.forEach(el => answer += el.dataset.label);
-                if (answer.length !== n) { playerNotice("すべての項目を並べてから送信してください"); return; }
+                if (answer.length !== n) { playerNotice('全部並べてから送信'); return; }
                 submitAnswer(roomId, playerId, answer);
             };
             inputCont.appendChild(submitBtn);

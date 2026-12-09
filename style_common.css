@@ -1204,6 +1204,7 @@ button.btn-player-hero:hover {
 .tp-cell.own { background: var(--c); color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.45); }
 .tp-cell.can { cursor: pointer; box-shadow: inset 0 0 0 2px rgba(245,158,11,0.55); color: #e5e5e8; }
 .tp-cell.can:active { transform: scale(0.96); }
+.tp-cell.can.tp-armed { box-shadow: inset 0 0 0 4px #ffd700, 0 0 12px rgba(255,215,0,0.6); }
 .tp-cell.just { animation: tpJust 0.9s ease-out; box-shadow: 0 0 0 3px #fff; z-index: 2; }
 .tp-cell.flip { animation: tpFlip 0.8s ease-in-out; }
 @keyframes tpJust { 0% { transform: scale(1.25); } 100% { transform: scale(1); } }
