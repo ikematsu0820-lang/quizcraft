@@ -381,7 +381,7 @@ App.Territory = {
                 else if (k === 'finish') this.finish();
                 else if (k === 'finish-early') {
                     // 進行のボタンと間違えて押すと1マスも取らずに終わるので、確かめてから
-                    window.App.Dialog.confirm(`まだ${this.remaining().length}マス残っています。ここで終えて結果発表に進みますか？`, { title: '途中で終える', ok: '結果発表へ', cancel: '続ける', danger: true }).then(yes => { if (yes) this.finish(); });
+                    window.App.Dialog.confirm(`まだ${this.remaining().length}マス残っています。ここで終えて結果発表に進みますか？`, { title: '途中で終える', ok: '結果発表へ', cancel: '続ける' }).then(yes => { if (yes) this.finish(); });
                 }
                 else if (k.startsWith('nom:')) this.askPlayer(k.slice(4));
             };
