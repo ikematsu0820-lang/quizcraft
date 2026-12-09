@@ -6399,3 +6399,12 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
 }
 /* F15: 連想のヒントは1列（.multi-ans-container の2列から外す） */
 .multi-ans-container.mans-assoc { gap: 6px; max-height: 44vh; padding: 0; }
+
+/* PCの「＋ ○○を追加」は項目のすぐ下（F6）・「見出しを付ける」は右の「この問題」（F4） */
+#cp-add-row { display: flex; gap: 8px; flex: none; padding-top: 6px; }
+#cp-add-row > button { padding: 6px 14px; }
+#creator-options-extra .cp-title-row { display: flex; align-items: center; justify-content: space-between; flex-direction: row-reverse; width: 100%; flex-basis: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 10px; background: #16161a; color: #e5e5e8; font-weight: 500; }
+.cp-empty b { display: block; color: #e5e5e8; font-weight: 500; }
+.cp-empty > span { display: block; }
+.cp-empty .cp-empty-k { margin-top: 10px; color: #6b6b74; }
+.cp-empty .cp-empty-ex { margin: 4px auto 0; padding: 8px 12px; text-align: left; width: fit-content; max-width: 100%; box-sizing: border-box; background: #0c0c0f; border: 1px dashed rgba(255,255,255,0.2); border-radius: 8px; color: #a1a1aa; font: inherit; line-height: 1.6; white-space: pre-wrap; }

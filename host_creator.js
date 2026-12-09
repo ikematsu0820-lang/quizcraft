@@ -686,6 +686,8 @@ window.App.Creator = {
                 const addBtnDiv = document.createElement('div');
                 addBtnDiv.style.cssText = 'margin-bottom:14px;';
                 const addBtn = document.createElement('button');
+                addBtn.type = 'button';
+                addBtn.id = 'sort-add-btn';
                 addBtn.textContent = '＋ 項目を追加';
                 addBtn.style.cssText = 'background:rgba(201, 162, 74,0.08); border:none; border-radius:8px; color:#c9a24a; padding:8px 20px; cursor:pointer; font-size:var(--fs-sm); width:100%;';
                 addBtn.onclick = () => this.addSortInput(sortDiv);
@@ -1666,7 +1668,7 @@ window.App.Creator = {
 
         row.innerHTML = `
             <span class="sort-label row-label" style="color:#00e5ff;font-weight:900;font-family:'Arial Black',sans-serif;margin-right:min(16px,3vw);font-size:min(1.1rem,3vw);min-width:min(22px,4vw);text-shadow:0 0 8px rgba(0,229,255,0.4);">${String.fromCharCode(65 + index)}</span>
-            <textarea rows="1" class="sort-text-input row-input grow-ta" placeholder="項目を入力" style="flex:1;background:transparent;border:none;color:#ddd;font-size:min(1rem,2.8vw);outline:none;padding:2px 0;">${String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</textarea>
+            <textarea rows="1" class="sort-text-input row-input grow-ta" placeholder="並べる項目" style="flex:1;background:transparent;border:none;color:#ddd;font-size:min(1rem,2.8vw);outline:none;padding:2px 0;">${String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</textarea>
             <div class="sort-rank-box" style="width:min(36px,5vw);height:min(36px,5vw);border:2px solid #444;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-weight:900;font-size:min(1rem,2.5vw);color:#c9a24a;background:rgba(0,0,0,0.3);margin-left:8px;flex-shrink:0;">
                 ${rank || ''}
             </div>
@@ -1732,7 +1734,7 @@ window.App.Creator = {
         `;
         // 多答は順番が関係ないので番号は付けない（ランキングだけ「○位」）
         const labelText = `${idx + 1}位`;
-        const placeholder = isRanking ? `${idx + 1}位の答え` : '正解';
+        const placeholder = isRanking ? `${idx + 1}位の答え` : `正解${idx + 1}`; // 番号付き（ヒント1・ヒント2 と同じ）
         row.innerHTML = `
             ${isRanking ? `<span class="multi-label row-label" style="color:#00e5ff;font-weight:900;font-family:'Arial Black',sans-serif;margin-right:min(16px,3vw);font-size:min(1.1rem,3vw);min-width:min(22px,4vw);text-shadow:0 0 8px rgba(0,229,255,0.4);">${labelText}</span>` : ''}
             <textarea rows="1" class="multi-text-input row-input grow-ta" placeholder="${placeholder}" style="flex:1;background:transparent;border:none;color:#ddd;font-size:min(1rem,2.8vw);outline:none;padding:2px 0;">${String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</textarea>
@@ -1747,7 +1749,7 @@ window.App.Creator = {
                 if (lbl) lbl.textContent = isRanking ? `${i + 1}位` : `${i + 1}`;
                 // 入力欄の見本の文字（○位の答え）も番号に合わせて振り直す
                 const inp = r.querySelector('.multi-text-input');
-                if (inp) inp.placeholder = isRanking ? `${i + 1}位の答え` : '正解';
+                if (inp) inp.placeholder = isRanking ? `${i + 1}位の答え` : `正解${i + 1}`;
             });
             this.updateRowSizes(parent);
         };
@@ -3012,7 +3014,7 @@ ${isTerritory ? '鮪\nまぐろ\n\n鯨\nくじら' : isDobon ? '日本にある�
     // 画面にあるボタンの名前（案内の文で使う）— PCとスマホで同じ（スマホの一覧の保存だけ「保存して完了」）
     btnNames: function () {
         const M = window.App.CreatorMobile;
-        return { add: '追加して次へ', save: '保存して完了' };
+        return { add: '追加して次へ', save: '保存' };
     },
     // PCの下の2つのボタンの名前（スマホの入力画面の下のバーと同じ）
     syncActionLabels: function () {
@@ -3021,7 +3023,7 @@ ${isTerritory ? '鮪\nまぐろ\n\n鯨\nくじら' : isDobon ? '日本にある�
         if (add) add.textContent = editing ? '直して次へ' : '追加して次へ';
         const save = document.getElementById('creator-inline-save-btn');
         if (save) {
-            const label = '保存して完了';
+            const label = '保存';
             const span = save.querySelector('span');
             if (span) span.textContent = label; else save.lastChild.textContent = label;
         }

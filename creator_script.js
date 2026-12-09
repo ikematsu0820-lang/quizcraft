@@ -52,7 +52,7 @@ App.CreatorScript = {
             <header class="cs-head">
                 <button type="button" class="cs-back qc-back" aria-label="形式選択へ戻る">形式選択</button>
                 <button type="button" class="cs-title"></button>
-                <button type="button" class="cs-hbtn cs-look">見る</button>
+                <button type="button" class="cs-hbtn cs-look">プレビュー</button>
             </header>
             <div class="cs-sub">
                 <span class="cs-kind"></span>
@@ -262,7 +262,7 @@ App.CreatorScript = {
         const lo = this.listType();
         if (!qs.length) {
             // 空のセット: 真ん中に「問題はまだありません」だけ。まとめて貼り付けは下の帯
-            box.insertAdjacentHTML('afterbegin', '<div class="cs-none">問題はまだありません</div>');
+            box.insertAdjacentHTML('afterbegin', '<div class="cs-none">まだ問題がない<small>「新しい問題」から1問ずつ。まとめて入れる時は「まとめて貼り付け」</small></div>');
             return;
         }
         const tpl = document.createElement('template');
@@ -272,7 +272,7 @@ App.CreatorScript = {
             const ans = Array.isArray(q.correct) ? q.correct : (q.correct ? [q.correct] : []);
             return `<div class="cs-card${i === this.editIdx ? ' on' : ''}${ans.length ? '' : ' bad'}" data-i="${i}">
                 <div class="cs-card-in">
-                    <b class="cs-cno">Q.${i + 1}</b>
+                    <b class="cs-cno">Q${i + 1}</b>
                     <div class="cs-cbody">
                         ${q.title ? `<span class="cs-ctitle">${this.esc(q.title)}</span>` : ''}
                         <p class="cs-cq">${this.esc(q.q)}</p>
@@ -347,7 +347,7 @@ App.CreatorScript = {
             : tags.filter(x => String(x.s ?? '').trim()).map(x => `<span class="cs-tag${x.on ? '' : ' alt'}">${this.esc(x.s)}</span>`).join('');
         return `<div class="cs-card${missing.length ? ' bad' : ''}" data-i="${i}">
             <div class="cs-card-in">
-                <b class="cs-cno">Q.${i + 1}</b>
+                <b class="cs-cno">Q${i + 1}</b>
                 <div class="cs-cbody">
                     ${q.title ? `<span class="cs-ctitle">${this.esc(q.title)}</span>` : ''}
                     <p class="cs-cq">${this.esc(q.q || '')}</p>
@@ -384,10 +384,10 @@ App.CreatorScript = {
         const el = document.getElementById('cs-screen');
         if (!el) return;
         const n = this.editIdx === null ? this.qs().length + 1 : this.editIdx + 1;
-        el.querySelector('.cs-no').textContent = `Q.${n}`;
+        el.querySelector('.cs-no').textContent = `Q${n}`;
         el.querySelector('.cs-mode').textContent = this.editIdx === null ? '' : 'を直す';
         el.querySelector('.cs-cancel').classList.toggle('hidden', this.editIdx === null);
-        el.querySelector('.cs-eno').textContent = `Q.${n}`;
+        el.querySelector('.cs-eno').textContent = `Q${n}`;
         el.querySelectorAll('.cs-mv').forEach(b => {
             const to = this.editIdx === null ? -1 : this.editIdx + (+b.dataset.d);
             b.classList.toggle('hidden', this.editIdx === null); // 新しい問題には、上へ・下へは無い
@@ -653,7 +653,7 @@ App.CreatorScript = {
         this.render();
         window.App.CreatorDraft && window.App.CreatorDraft.saveSoon();
         const u = document.querySelector('#cs-screen .cs-undo');
-        u.querySelector('span').textContent = `Q.${i + 1}「${String(q.q).slice(0, 14)}${String(q.q).length > 14 ? '…' : ''}」を削除しました`;
+        u.querySelector('span').textContent = `Q${i + 1}「${String(q.q).slice(0, 14)}${String(q.q).length > 14 ? '…' : ''}」を削除しました`;
         u.classList.remove('hidden');
         clearTimeout(this._undoT);
         this._undoT = setTimeout(() => u.classList.add('hidden'), 6000);

@@ -239,9 +239,11 @@ App.PlayStyle = {
         const M = window.App.CreatorMobile;
         const mobile = !!(M && M.isMobile && M.isMobile() && M.openSheet);
         // スマホ: 押すとセットの設定（ルール・デザイン）が開く
-        chip.innerHTML = `<span class="ps-chip-k">ルール</span><span class="ps-chip-v">${t}</span>`
-            // スマホは狭いので、デザインは出さない（下のボタンのデザインから開ける）— 1行にまとめる
-            + `<span class="ps-chip-go">${mobile ? '見る' : 'ルールを見る'}</span>`;
+        // PCは右の「ルール」のタブがあるので、ここでは「ルール」と書かない（上に3回並んでいた）
+        chip.innerHTML = mobile
+            ? `<span class="ps-chip-k">ルール</span><span class="ps-chip-v">${t}</span><span class="ps-chip-go">見る</span>`
+            : `<span class="ps-chip-v">${t}</span>`;
+        chip.title = 'ルールを変える';
         chip.onclick = () => {
             if (mobile) { M.openSheet('menu'); return; }
             const D = window.App.CreatorDesktop;

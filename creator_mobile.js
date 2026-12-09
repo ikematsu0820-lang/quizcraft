@@ -87,7 +87,7 @@ App.CreatorMobile = {
                 <button type="button" data-cm-sheet="design" class="cm-bar-btn">${window.App.Icons.svg('palette')}<span>デザイン</span></button>
                 <button type="button" data-cm-sheet="rules" class="cm-bar-btn">${window.App.Icons.svg('sliders')}<span>ルール</span></button>
                 <button type="button" id="cm-preview-list-btn" class="cm-bar-btn">${window.App.Icons.svg('monitor')}<span>プレビュー</span></button>
-                <button type="button" id="cm-save-btn" class="cm-bar-btn cm-primary">保存して完了</button>
+                <button type="button" id="cm-save-btn" class="cm-bar-btn cm-primary">保存</button>
             </div>
         `;
         view.insertBefore(list, wrap);
@@ -134,7 +134,7 @@ App.CreatorMobile = {
         editBar.id = 'cm-edit-bar';
         editBar.className = 'cm-bottom-bar';
         editBar.innerHTML = `
-            <button type="button" id="cm-done-btn" class="cm-bar-btn cm-done">保存して完了</button>
+            <button type="button" id="cm-done-btn" class="cm-bar-btn cm-done">保存</button>
             <button type="button" id="cm-next-btn" class="cm-bar-btn cm-primary">次の問題へ</button>
         `;
         view.appendChild(editBar);
@@ -303,7 +303,7 @@ App.CreatorMobile = {
         const doneBtn = document.getElementById('cm-done-btn');
         if (doneBtn) {
             doneBtn.classList.toggle('hidden', board || this.listType()); // 選択式などは下の「完了」だけ（保存は一覧で）
-            doneBtn.textContent = '保存して完了'; // 一覧の画面・PCと同じ呼び名（書いている問題も入れて保存する）
+            doneBtn.textContent = '保存'; // 一覧の画面・PCと同じ呼び名（書いている問題も入れて保存する）
         }
         if (board) {
             if (el) el.textContent = 'パネルクイズの盤面';
@@ -313,7 +313,7 @@ App.CreatorMobile = {
         const lt = this.listType();
         document.getElementById('creator-view')?.classList.toggle('cm-lt', lt);
         const no = document.getElementById('cm-head-no');
-        if (no) no.textContent = `Q.${C.editingIndex === null ? qs.length + 1 : C.editingIndex + 1}`;
+        if (no) no.textContent = `Q${C.editingIndex === null ? qs.length + 1 : C.editingIndex + 1}`;
         document.querySelectorAll('#cm-edit-head .cm-mv').forEach(b => {
             const to = C.editingIndex === null ? -1 : C.editingIndex + (+b.dataset.d);
             b.classList.toggle('hidden', !lt || C.editingIndex === null); // 新しい問題には、上へ・下へは無い

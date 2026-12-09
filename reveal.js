@@ -466,7 +466,7 @@ App.Reveal = {
             note.open = !!s.commentary || !!this._noteOpen;
             note.innerHTML = `<summary><span>解説</span><small>${this.esc(noteSum())}</small></summary>
                 <div class="rv-qgrid">
-                    <label><textarea rows="2" data-rvq="commentary" placeholder="正解のあとに添えるひとこと">${this.esc(s.commentary || '')}</textarea></label>
+                    <label><textarea rows="2" data-rvq="commentary" placeholder="正解のあとに添えるひとこと（例: 標高は3776m）">${this.esc(s.commentary || '')}</textarea></label>
                 </div>`;
             note.addEventListener('toggle', () => { this._noteOpen = note.open; });
             boxes.push([note, noteSum]);

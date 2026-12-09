@@ -16,6 +16,37 @@ App.CreatorDesktop = {
     MEDIA: '(min-width: 768px)', // App.Device.PC と同じ
     _home: null, // 移す前の場所 { node: {parent, next} }
 
+    // PCの入力欄の並び（F4・F6）— スマホと同じ考え方で、意味の近い所に置く
+    //   ・「＋ ○○を追加」は項目のすぐ下（並べ替えだけ右、ほかは下の帯とばらばらだった）
+    //   ・一問一答の「見出しを付ける」は右の「この問題」（解説と1か所に）
+    ADD_IDS: ['choice-add-btn', 'assoc-add-btn', 'multi-add-btn', 'sort-add-btn', 'ng-add-btn'],
+    arrangeForm: function () {
+        if (!this.isDesktop()) return;
+        const M = window.App.CreatorMobile;
+        if (M && M.isMobile && M.isMobile()) return;
+        const list = document.getElementById('creator-choices-list') || document.getElementById('ng-items-list');
+        const btns = this.ADD_IDS.map(id => document.getElementById(id)).filter(Boolean);
+        document.getElementById('cp-add-row')?.remove();
+        if (list && btns.length) {
+            const row = document.createElement('div');
+            row.id = 'cp-add-row';
+            btns.forEach(b => { b.style.marginLeft = '0'; b.style.width = 'auto'; row.appendChild(b); });
+            if (list.id === 'creator-choices-list') list.style.flex = '0 1 auto';
+            list.after(row);
+        }
+        const outside = document.getElementById('creator-outside-opts');
+        if (outside && !outside.children.length) outside.classList.add('hidden');
+        // 見出しを付ける → 右の「この問題」の一番上
+        const chk = document.getElementById('free-title-chk');
+        const extra = document.getElementById('creator-options-extra');
+        const lb = chk && chk.closest('label');
+        if (lb && extra) {
+            lb.classList.add('cp-title-row');
+            lb.style.borderLeft = 'none'; lb.style.paddingLeft = '';
+            extra.prepend(lb);
+            if (outside && !outside.children.length) outside.classList.add('hidden');
+        }
+    },
     isDesktop: function () {
         return !!(window.matchMedia && window.matchMedia(this.MEDIA).matches);
     },
@@ -185,7 +216,13 @@ App.CreatorDesktop = {
         }
 
         if (!qs.length) {
-            box.innerHTML = '<div class="cp-empty">0問</div>';
+            // 空のセット: スマホと同じく書き方の見本を出す（F7）
+            let memo = '';
+            try { const t = C._bulkTarget && C._bulkTarget(); const sp = t && C._bulkSpecs && C._bulkSpecs[t.specKey]; memo = (sp && sp.memo) || ''; } catch (e) { /* 見本なし */ }
+            const board = !!(window.App.CreatorMobile && window.App.CreatorMobile.isBoardSet && window.App.CreatorMobile.isBoardSet());
+            box.innerHTML = `<div class="cp-empty"><b>${board ? 'まだ盤面がない' : 'まだ問題がない'}</b>
+                <span>${board ? '真ん中の表にジャンルと点ごとの問題を入れる' : '真ん中の画面で1問ずつ。まとめて入れる時は下の「まとめて貼り付け」'}</span>
+                ${memo && !board ? `<span class="cp-empty-k">まとめて貼り付けの見本（空行で次の問題）</span><pre class="cp-empty-ex">${this.esc(memo.split('\n\n')[0])}\n\n${this.esc(memo.split('\n\n')[1] || '')}</pre>` : ''}</div>`;
         } else {
             box.innerHTML = qs.map((q, i) => {
                 const missing = check ? check.missing(q) : [];
@@ -383,4 +420,5 @@ App.CreatorDesktop = {
     // 入力欄を作り直した直後は文字サイズ（小/中/大）が未反映で小さいまま
     // だったので、作り直すたびにデザインを当て直す（PC・スマホ共通）
     after('renderForm', function () { setTimeout(() => { try { C.applyDesignToPreview(); } catch (e) { /* noop */ } }, 0); });
+    after('renderForm', function () { try { App.CreatorDesktop.arrangeForm(); } catch (e) { console.warn(e); } });
 })();

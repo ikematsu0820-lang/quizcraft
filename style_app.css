@@ -883,6 +883,7 @@ body.cs-kb .cs-ebar { padding-bottom: 8px; }
 .cs-barpaste:active { filter: brightness(0.92); }
 /* 空のセット: 一覧の真ん中に浮かべる */
 .cs-none { position: fixed; left: 0; right: 0; top: 50%; transform: translateY(-50%); color: var(--cs-sub); font-size: var(--fs-md); text-align: center; pointer-events: none; }
+.cs-none small { display: block; margin: 6px auto 0; max-width: 280px; font-size: var(--fs-sm); line-height: 1.6; }
 .cs-barsave { height: 48px; padding: 0 16px; background: none; border: none; color: var(--cs-gold); font: 400 var(--fs-md) var(--cs-body); }
 .cs-new { flex: 1; height: 48px; border: none; border-radius: var(--r-ctl, 8px); background: var(--cs-gold); color: var(--cs-gold-ink); font: 500 var(--fs-md) var(--cs-body); }
 .cs-new:active { filter: brightness(0.92); }
