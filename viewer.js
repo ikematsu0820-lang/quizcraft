@@ -1644,7 +1644,8 @@ window.App.Viewer = {
                         <div class="th-rank-score">${p.score}<span>${conf.gameType === 'timerace' ? '問正解' : '点'}</span>${p.time !== null ? `<small>${(p.time / 1000).toFixed(2)}秒</small>` : ''}</div>
                     </div>`;
             });
-            container.innerHTML = `<div class="th-rank">
+            // 7人以上は行を詰める（10人で見出しと下の行が画面から切れていた）
+            container.innerHTML = `<div class="th-rank${Math.min(alive.length, 10) > 6 ? ' th-rank-many' : ''}">
                     <div class="th-rank-title">${isFinal ? '最終結果' : '途中経過'}</div>
                     <div class="th-rank-list">${rows || '<div class="th-rank-empty">参加者がいません</div>'}</div>
                     ${isFinal && hiddenN === 0 ? '<div class="th-rank-foot">おめでとうございます</div>' : ''}
@@ -1798,8 +1799,12 @@ window.App.Viewer = {
             contentBox.style.alignItems = 'center';
 
             const qAreaStyle = isRow ? rowQStyle : ` width:96%;${qBoxSizeStyle}`;
+            // 文字の大きさを決めていない時、長い問題文は小さめに（選択肢の4つ目が下で切れていた）
+            const qLen = String(q.q || '').replace(/<[^>]*>/g, '').length;
+            const nC = Array.isArray(q.c) ? q.c.length : 0;
+            const cQFont = isRow ? '6vh' : qLen > 70 || (qLen > 40 && nC > 4) ? '4.4vh' : qLen > 40 ? '5.2vh' : '6vh';
             // ${q.q} sits directly against the tags — see the note above.
-            html += `<div class="q-area" style="color:${textColor}; border-color:${borderColor}; background-color:${d.qBgColor || ''}; text-align:${align}; font-size:${d.qFontSize || '6vh'};${qAreaStyle}${qWritingStyle}${qBackdropStyle}${qTextShadowStyle}">${q.q}</div>`;
+            html += `<div class="q-area" style="color:${textColor}; border-color:${borderColor}; background-color:${d.qBgColor || ''}; text-align:${align}; font-size:${d.qFontSize || cQFont};${qAreaStyle}${qWritingStyle}${qBackdropStyle}${qTextShadowStyle}">${q.q}</div>`;
 
             if (q.c) {
                 const rows = parseInt(d.gridRows) || 0;
