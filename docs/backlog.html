@@ -70,13 +70,12 @@ section { scroll-margin-top: 12px; }
     <span><span class="tag t-hold">保留</span> あとでやると決めた</span>
     <span><span class="tag t-mid">作る</span> 決めたので作るだけ</span>
   </div>
-  <div class="counts"><span><b>4</b>ゲームの形式のテスト</span><span><b>5</b>モニターの演出</span><span><b>8</b>ルールを組んでみて</span><span><b>11</b>決めること・確かめること</span><span><b>4</b>大きな宿題</span></div>
+  <div class="counts"><span><b>3</b>ゲームの形式のテスト</span><span><b>1</b>モニターの演出</span><span><b>11</b>決めること・確かめること</span><span><b>4</b>大きな宿題</span></div>
 
   <section>
     <h2>T ゲームの形式のテスト（残り）</h2>
     <p class="sub">パネルクイズ・ダウト・陣取り・数字予想を遊んでみての指摘のうち、まだ直していない物</p>
     <div class="list">
-      <div class="item"><span class="no">T5</span><div class="what"><b>答えの決め方が形式ごとに違う（回答者の画面）</b><span>形式によって答えを決める操作がそろっていない。どうそろえるかを決める</span></div><span class="tag t-wait">決め待ち</span></div>
       <div class="item"><span class="no">T7</span><div class="what"><b>開発用に残った【テスト】のセット</b><span>パネルクイズ・ダウト・陣取り・数字予想の4つ。こちらからは開発用のデータベースに入れないので、保存したセットの一覧から消してほしい</span></div><span class="tag t-wait">お願い</span></div>
       <div class="item"><span class="no">T8</span><div class="what"><b>こちらでは同じ症状が出なかった物</b><span>脱落した人の画面に並べ替えの項目と「決定」が残る・選択式で選んだのに「答えは送られていません」・司会者の画面を下に送ると問題カードの上が隠れる・早押しの「あと5秒」が時計のバーに重なる。実機でもう一度見てほしい</span></div><span class="tag t-wait">確かめる</span></div>
       <div class="item"><span class="no">T9</span><div class="what"><b>本番に出す</b><span>ここまで直した分は開発用だけ。開発用で確かめてから、まとめて本番へ</span></div><span class="tag t-wait">決め待ち</span></div>
@@ -85,9 +84,10 @@ section { scroll-margin-top: 12px; }
 
   <section id="todo">
     <h2>D 決めること・確かめること</h2>
-    <p class="sub">D11・D12 は、前の「クイズ内イベント一覧」「クイズの効果音の洗い出し」から、まだ作っていない物だけを残した</p>
+    <p class="sub">開発用（…/quizcraft/dev/）で確かめてほしい物と、持ち主が決める物</p>
     <div class="list">
-      <div class="item"><span class="no">D20</span><div class="what"><b>ゲームの形式のテスト：パネルクイズの司会者・ダウトの順番を直した（開発用で確かめる）</b><span>パネルクイズは司会者の画面にボードを出し、名前を押して指名・〇赤✕青。回答者に「パネルを押す」案内と不正解の表示。セットを切り替えたら前のボードを消す。ダウトは切り替えた後も1人ずつ順番に回る（見張りが2重だった）。作る画面・回答者の画面・色のそろえも直した（2026-12-09）。残り: 答えの決め方（T5）、開発用に残った【テスト】セット（T7）</span></div><span class="tag t-wait">確かめる</span></div>
+      <div class="item"><span class="no">D21</span><div class="what"><b>作る・決め待ちを全部作った（開発用で確かめる）</b><span>ルール: サドンデス（1位同点の人だけで最後の◯問）・時限爆弾の時間を隠す／減点・1人で何個でも答える多答・スルーで全員減点・指名で外したら横取り・ほかの人の正解で連続が切れる。パネル: 前に正解した人が次のパネルを選ぶ・縦横斜めに1列そろえたら+◯点。モニター: 押した人の色のカットイン、〇✕は0.5秒ためて正解は光る・不正解は揺れる、得点の数え上げと順位の追い抜き、時計の半分で色が変わり0秒で「タイムアップ」、問題文の文字送りと押した所の「／」。音: めくる音、BGMと効果音の音量を別々に。解答者: 答えの決め方を3つに（1つ選ぶ→タップ・作って出す→「送信」・取り直せない→2回タップ）</span></div><span class="tag t-wait">確かめる</span></div>
+      <div class="item"><span class="no">D20</span><div class="what"><b>ゲームの形式のテスト：パネルクイズの司会者・ダウトの順番を直した（開発用で確かめる）</b><span>パネルクイズは司会者の画面にボードを出し、名前を押して指名・〇赤✕青。回答者に「パネルを押す」案内と不正解の表示。セットを切り替えたら前のボードを消す。ダウトは切り替えた後も1人ずつ順番に回る（見張りが2重だった）。作る画面・回答者の画面・色のそろえも直した（2026-12-09）。残り: 開発用に残った【テスト】セット（T7）</span></div><span class="tag t-wait">確かめる</span></div>
       <div class="item"><span class="no">D19</span><div class="what"><b>遊んでみての不具合（一問一答・選択式・並べ替え）を直した（開発用で確かめる）</b><span>開き直して入り直しても同じ人に戻る・サバイバルの✕がその場で増える・残り1人で「最終結果へ」・「あと◯回ミスで脱落」が読める・脱落した問題の結果が出る・解答者の最終結果が勝ち残り／脱落・不正解に「−1点」・並べ替えは残り1つで自動で送る。再現できなかった物: 脱落した人の画面に並べ替えの項目と「決定」が残る（こちらでは隠れた）、選択式で選んだのに「答えは送られていません」。実機でもう一度見てほしい</span></div><span class="tag t-wait">確かめる</span></div>
       <div class="item"><span class="no">D16</span><div class="what"><b>スマホの入力画面（一問一答以外）の詰まり（開発用で確かめる）</b><span>外側のカードをやめて画面の幅を使う。上は1行（‹・セット名と何問目・ルール・プレビュー）。下は「保存して完了」（文字だけ）と「追加して次へ」の2つ。＋追加・画像を入れる・まとめて貼り付けは塗りなしで軽く。スイッチと解説の行は箱をやめて細い線で区切る（指摘の5つ目は届かなかったので主旨から判断）。本番に出した</span></div><span class="tag t-wait">確かめる</span></div>
       <div class="item"><span class="no">D17</span><div class="what"><b>一問一答（スマホ）: 入れた問題を直す・並べ替える（開発用で確かめる）</b><span>一覧の下は「保存」と「新しい問題」だけ。新しい問題も直す時も右から入る画面で（上に ‹・Q番号・上へ・下へ、その下に問題文と正解）。キーボードは下から出るだけ。直したら一覧に戻り、書きかけの新しい問題は残る。書く欄の「次へ」の左に「保存」</span></div><span class="tag t-wait">確かめる</span></div>
@@ -97,35 +97,15 @@ section { scroll-margin-top: 12px; }
       <div class="item"><span class="no">D13</span><div class="what"><b>スマホの「台本のように書き溜める」問題作成（試作・一問一答だけ）</b><span>開発用（…/quizcraft/dev/）のスマホで、一問一答のセットを作って試してほしい。問題文 → キーボードの「次へ」→ 正解 →「次へ」で追加。書いた問題はカードで上に並び、タップで直す・長押しで並べ替え・左にずらすと削除（元に戻せる）。見出し・解説・まとめて入力は「＋」から。「見る」で全画面の見本。色はくすんだ真鍮の金（#C9A24A）、書体は Noto Sans JP（アプリ全体と同じ）。形式選びは一問一答を大きく先頭に。よければ、この見た目をほかの形式・ほかの画面へ広げる（メモの進め方の2）</span></div><span class="tag t-wait">確かめる</span></div>
       <div class="item"><span class="no">D10</span><div class="what"><b>作る側・司会者側の見た目の整理（AIっぽい飾りを減らす）</b><span>開発用（…/quizcraft/dev/）に出した。PCとスマホの両方で、メニュー・保存したセット・形式選び・作る画面・ルール・待合室・司会者の画面を見てほしい。気になる所があれば教えてもらって直す。よければ本番に出す。元に戻す時は style_refine.css を外すだけ</span></div><span class="tag t-wait">確かめる</span></div>
       <div class="item"><span class="no">D9</span><div class="what"><b>ほかの人が作ったセットを選んで遊べる（みんなのセット）</b><span>決めた形に作り直した。開発用（…/quizcraft/dev/）で試してほしい。公開できるのは選択式・並べ替えで画像の無いセットだけ（ほかは「公開する」の代わりに理由が出る）。公開する時に「作った人の名前」「紹介文」「複製を許すか（最初は許さない）」を決める。一覧はタブ無し1つで、検索と「新しい順／よく遊ばれている順」、作った人と遊ばれた回数を出す。選ぶと紹介文とルール →「司会者なしで遊ぶ」（主役）／「司会者として遊ぶ」／複製（許した物だけ）。通報は今は作らない。遊ばれた回数を数える決まりを足したので、先に開発用のデータベース（quizcraft-567e3）のルールに、dev ブランチの database.rules.json の中身を貼り直してほしい。よければ本番に出す（本番のデータベースのルールにも貼り直す）</span></div><span class="tag t-wait">確かめる</span></div>
-      <div class="item"><span class="no">D12</span><div class="what"><b>残りの効果音</b><span>ピンポン・正解・不正解・ドラムロール・ファンファーレは最初から鳴る。残り: 解答オープンのめくる音、脱落・勝ち抜けの音、BGMと効果音の音量を別々に、「音のセット」（番組風／ポップ／シンプル／音なし）で全部の音をまとめて選ぶ形にするか。決めた: 解答オープンのめくる音と、BGM・効果音の音量を別々に。脱落・勝ち抜けの音と音のセットは作らない</span></div><span class="tag t-wait">決め待ち</span></div>
     </div>
   </section>
 
 
   <section>
     <h2>H モニターの演出（2026-12-08）</h2>
-    <p class="sub">10個のうち、そのままできるのはタイマーだけ。一部だけ7つ、まだ無い2つ</p>
+    <p class="sub">カットイン・得点の数え上げ・時計の段階・問題文の文字送りは作った。残りは画像だけ</p>
     <div class="list">
-      <div class="item"><span class="no">H2</span><div class="what"><b>早押しのカットインと正誤の演出</b><span>プレイヤーごとの色。判定の〇が名前に重ならない。正解は光る・不正解は揺れる。0.5秒の遅れ</span></div><span class="tag t-mid">作る</span></div>
-      <div class="item"><span class="no">H5</span><div class="what"><b>得点のカウントアップと順位の追い抜き</b><span></span></div><span class="tag t-mid">作る</span></div>
-      <div class="item"><span class="no">H6</span><div class="what"><b>残り時間: 50%の段階・0秒のタイムアップ演出</b><span>デザインの「ルールの『制限時間』」を「時間」に</span></div><span class="tag t-mid">作る</span></div>
-      <div class="item"><span class="no">H7</span><div class="what"><b>問題文の文字送りと押した位置の「／」</b><span>押した位置を記録する仕組みから。大きめ。決めた: 今回まとめて作る</span></div><span class="tag t-wait">決め待ち</span></div>
       <div class="item"><span class="no">H8</span><div class="what"><b>画像の段階的開示</b><span>画像クイズとしてまとめて作る</span></div><span class="tag t-hold">保留</span></div>
-    </div>
-  </section>
-
-  <section>
-    <h2>G 10個のルールを組んでみて（2026-12-08）</h2>
-    <p class="sub">完全に作れるのは2つ（リバウンド・多答リレー）、一部だけ5つ、作れない3つ</p>
-    <div class="list">
-      <div class="item"><span class="no">G13</span><div class="what"><b>サドンデス</b><span>同点の人だけが答えられる出題（対象を絞って出題する仕組み）</span></div><span class="tag t-mid">作る</span></div>
-      <div class="item"><span class="no">G14</span><div class="what"><b>ボード選択の流れ</b><span>パネルクイズで、前の問題の正解者が次のマスを選ぶ・使ったマスは選べない（確かめから）</span></div><span class="tag t-mid">作る</span></div>
-      <div class="item"><span class="no">G15</span><div class="what"><b>3×3で1列そろえたらボーナス</b><span>陣取りパネルとは別の、マスを取って並びで加点する遊び方</span></div><span class="tag t-mid">作る</span></div>
-      <div class="item"><span class="no">G16</span><div class="what"><b>時限爆弾の時間を隠す・罰を減点に</b><span>今は決めた秒数で、罰は脱落だけ</span></div><span class="tag t-mid">作る</span></div>
-      <div class="item"><span class="no">G17</span><div class="what"><b>1人で時間内に何個でも答える多答</b><span>30秒の間に正解するたび+1点、同じ答えははじく</span></div><span class="tag t-mid">作る</span></div>
-      <div class="item"><span class="no">G18</span><div class="what"><b>スルーで全員−1点</b><span>時計が0でスルーした時に、全員から点を引く</span></div><span class="tag t-mid">作る</span></div>
-      <div class="item"><span class="no">G19</span><div class="what"><b>指名で外したら早押しで横取り</b><span>指名の人が外したら全員の早押しに切り替え、横取りは+◯点</span></div><span class="tag t-mid">作る</span></div>
-      <div class="item"><span class="no">G20</span><div class="what"><b>連答権</b><span>他の人が正解したら連続正解が切れる（今は自分の誤答でだけ切れる）</span></div><span class="tag t-mid">作る</span></div>
     </div>
   </section>
 
