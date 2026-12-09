@@ -1340,3 +1340,11 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 #np-ov .np-k.np-sub { font-size: var(--fs-sm); color: #b5b5bd; }
 #np-ov .np-k:active, #np-ov .np-ok:active { filter: brightness(1.25); }
 #np-ov .np-ok { height: 52px; margin: 0; border: none; border-radius: 10px; background: var(--qc-accent, #c9a24a); color: #111; font-family: inherit; font-size: var(--fs-md); font-weight: 500; }
+
+/* 残り時間の段階とタイムアップ（timer_view.js — H6） */
+.tv-root.tv-half-pulse { animation: tvHalfPulse 0.7s ease-out 1; }
+@keyframes tvHalfPulse { 0% { filter: brightness(1); } 35% { filter: brightness(1.8) drop-shadow(0 0 1.5cqh #ff9f0a); } 100% { filter: brightness(1); } }
+.tv-timeup { position: absolute; inset: 0; z-index: 1950; display: flex; align-items: center; justify-content: center; pointer-events: none; background: radial-gradient(circle, rgba(0,0,0,0.2), rgba(0,0,0,0.6)); animation: tvUpBg 1.8s ease both; }
+.tv-timeup b { padding: 2.4cqh 6cqw; border-radius: 2cqh; background: #ff3b30; color: #fff; border: 0.6cqh solid #fff; font-size: 11cqh; font-weight: 900; letter-spacing: 0.08em; box-shadow: 0 2cqh 6cqh rgba(0,0,0,0.5); animation: tvUpIn 0.5s cubic-bezier(0.2, 1.5, 0.4, 1) both; }
+@keyframes tvUpIn { 0% { transform: scale(2.2); opacity: 0; } 60% { transform: scale(0.94); opacity: 1; } 100% { transform: none; } }
+@keyframes tvUpBg { 0% { opacity: 0; } 10% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }

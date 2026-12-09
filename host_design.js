@@ -854,7 +854,7 @@ App.Design = {
         };
         activeBody.theme = themeBody;
 
-        // タイマーの見た目 — 動き（何秒・1問ごとか全体か）はルールの「制限時間」
+        // タイマーの見た目 — 動き（何秒・1問ごとか全体か）はルールの「時間」
         const TV = window.App.TimerView;
         const timerBody = () => {
             if (!TV) return '';
@@ -896,7 +896,7 @@ App.Design = {
                     ${chk('timerWarnEdge', '残りわずかで画面のふちを赤く光らせる', false)}
                     ${chk('timerTickSound', '残りわずかで秒読み音を鳴らす（モニター）', false)}
                 </div>
-                <p style="color:#555; font-size:var(--fs-sm); margin:8px 0 0;">※秒数や「1問ごと／セット全体」はルールの「制限時間」で決めます</p>
+                <p style="color:#555; font-size:var(--fs-sm); margin:8px 0 0;">秒数や「1問ごと／セット全体」はルールの「時間」で決める</p>
                 ${liveSection()}
             `;
         };

@@ -40,6 +40,7 @@ App.TimerView = {
             tick: !!d.timerTickSound,
             accent: d.accentColor || '#ffd700',
             warn: '#ff3b30',
+            half: '#ff9f0a',
         };
     },
 
@@ -63,12 +64,27 @@ App.TimerView = {
         const secs = Math.ceil(remain / 1000);
         const warn = remain > 0 && remain <= s.warnSec * 1000;
         const expired = remain <= 0;
-        const color = warn || expired ? s.warn : s.accent;
+        // 半分を切ったら1段階目（だいだい）、残り◯秒で2段階目（赤）— H6
+        const half = !warn && !expired && frac <= 0.5;
+        const color = warn || expired ? s.warn : half ? s.half : s.accent;
         root.style.setProperty('--tv-color', color);
         root.style.setProperty('--tv-frac', frac);
         root.classList.toggle('tv-warn', warn);
         root.classList.toggle('tv-blink', warn && s.blink);
         root.classList.toggle('tv-expired', expired);
+        root.classList.toggle('tv-half', half);
+        if (half && !root._halfShown) { root._halfShown = true; root.classList.remove('tv-half-pulse'); void root.offsetWidth; root.classList.add('tv-half-pulse'); }
+        if (frac > 0.5) root._halfShown = false;
+        // 0秒になった瞬間、モニターに「タイムアップ」を大きく（モニターだけ — opts.sound）
+        if (expired && opts.sound && root._sawLive && !root._upShown && total > 1) {
+            root._upShown = true;
+            const up = document.createElement('div');
+            up.className = 'tv-timeup';
+            up.innerHTML = '<b>タイムアップ</b>';
+            container.appendChild(up);
+            setTimeout(() => up.remove(), 1800);
+        }
+        if (!expired) { root._upShown = false; root._sawLive = true; }
         container.classList.toggle('tv-edge-warn', warn && s.edge);
         const num = root.querySelector('.tv-num');
         if (num) num.textContent = String(secs);
