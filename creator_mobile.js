@@ -571,10 +571,11 @@ App.CreatorMobile = {
         }
 
         if (!qs.length) {
+            const isBoardSet = boardSet;
             box.innerHTML = `
                 <div class="cm-empty">
-                    <div class="cm-empty-title">最初の問題を作りましょう</div>
-                    <div class="cm-empty-sub">「＋ 新しい問題」から1問ずつ、または「まとめて貼り付け」で一気に入れられます。</div>
+                    <div class="cm-empty-title">${isBoardSet ? 'まだ盤面がない' : 'まだ問題がない'}</div>
+                    <div class="cm-empty-sub">${isBoardSet ? '「＋ 盤面を作る」からジャンルと点のパネルを入れる' : '「＋ 新しい問題」から1問ずつ。まとめて入れる時は「まとめて貼り付け」'}</div>
                 </div>`;
             return;
         }
@@ -1275,7 +1276,7 @@ App.CreatorInput = {
         const secQ = document.getElementById('cm-sec-q');
         if (secQ && chk && t.startsWith('free')) {
             const on = chk.checked;
-            secQ.innerHTML = `<span>問題文</span><button type="button" class="cm-title-chip${on ? ' on' : ''}">${on ? '見出しを外す' : '＋ 見出し（ジャンル名など）'}</button>`;
+            secQ.innerHTML = `<span>問題文</span><button type="button" class="cm-title-chip${on ? ' on' : ''}">${on ? '見出しを外す' : '＋ 見出し'}</button>`;
             secQ.querySelector('.cm-title-chip').onclick = () => { chk.click(); this.sectionLabels(); };
             const lb = chk.closest('label'); if (lb) { lb.classList.add('cm-title-moved'); lb.style.setProperty('display', 'none', 'important'); }
         }

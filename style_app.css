@@ -830,7 +830,9 @@ html body :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-mai
 /* 選択肢の正解: 四角のチェックをやめ、A・B・C の記号を押すと金に（行を押しても切り替わる） */
 #creator-view .choice-row .choice-correct-chk { position: absolute !important; opacity: 0 !important; width: 1px !important; height: 1px !important; pointer-events: none; }
 #creator-view .choice-row .choice-label-text { cursor: pointer; border-radius: 6px; padding: 0 0.35em; transition: background 0.15s, color 0.15s; }
-#creator-view .choice-row:has(.choice-correct-chk:checked) .choice-label-text { background: var(--qc-accent) !important; color: var(--qc-accent-ink) !important; text-shadow: none !important; }
+#creator-view .choice-row:has(.choice-correct-chk:checked) .choice-label-text { background: var(--mark-bg, var(--qc-accent)) !important; color: var(--mark-ink, var(--qc-accent-ink)) !important; text-shadow: none !important; }
+/* ダウトの印は赤（正解の金と分ける） */
+#creator-form-container.cf-dobon { --mark-bg: #dc2626; --mark-ink: #fff; }
 /* PC: 行の画像・× は、行に乗せた時と書いている時だけ */
 @media (hover: hover) and (min-width: 768px) {
     #creator-view.cp-on :is(.choice-row, .sort-row, .multi-row, .assoc-row) :is(.cimg-btn:not(.has), .choice-frame > button, [class^="btn-remove"]) { opacity: 0; transition: opacity 0.12s; }

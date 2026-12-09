@@ -4903,6 +4903,9 @@ body.cm-noscroll { overflow: hidden; }
     font-size: var(--fs-sm);
     font-weight: 400;
 }
+/* 見出しは折らない（「問題一／覧」と折れていた）。札が長い時は札の中で折る */
+.cp-col-head > span:first-child { flex: none; white-space: nowrap; }
+.cp-col-head > #cp-type-chip { min-width: 0; text-align: right; }
 .cp-qrow {
     display: flex;
     align-items: center;
@@ -5098,6 +5101,8 @@ details.rule-adv[open] > summary { border-bottom: 1px solid #2a2a30; }
 #creator-view.cm-on.cm-edit #creator-monitor-q-area { position: relative; }
 #creator-view.cm-on.cm-edit #qimg-inline.no-img { position: absolute; right: 0; top: -36px; margin: 0; }
 #creator-view.cm-on.cm-edit #qimg-inline.no-img .qimg-add { background: transparent; color: #c9c9cf; }
+/* 一問一答は右に「＋ 見出し」があるので、「画像を入れる」は「問題文」のすぐ右に（2つが重なっていた） */
+#creator-view.cm-on.cm-edit:has(.cm-title-chip) #qimg-inline.no-img { right: auto; left: 64px; }
 #creator-view.cm-on.cm-edit #question-text { max-height: none !important; min-height: 2.6em !important; font-size: var(--fs-lg) !important; line-height: 1.4 !important; }
 #creator-view.cm-on.cm-edit #creator-choices-list { height: auto !important; grid-template-rows: none !important; }
 #creator-view.cm-on.cm-edit .choice-row, #creator-view.cm-on.cm-edit .sort-row, #creator-view.cm-on.cm-edit .multi-row, #creator-view.cm-on.cm-edit .assoc-row { height: auto !important; min-height: 52px; }

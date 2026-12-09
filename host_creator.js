@@ -387,6 +387,7 @@ window.App.Creator = {
         const optSubArea = document.getElementById('creator-opt-subtype-area');
         const optSubSel = document.getElementById('creator-opt-subtype');
         if (!container) return;
+        container.classList.remove('cf-dobon');
 
         // 正解表示プレビュー is per-question-instance state — any fresh
         // render (new type picked, a different question loaded for edit,
@@ -532,6 +533,8 @@ window.App.Creator = {
             const subtype = this.choiceSubtype || 'single';
             const isDobon = (this.choiceSubtype === 'multi');
             const msg = isDobon ? "ダウトの記号を押す" : "正解の記号を押す";
+            // ダウトの印は正解（金）と分けて赤（style_app.css .cf-dobon）
+            container.classList.toggle('cf-dobon', isDobon);
 
             // 選択式は最初から正解を複数選べる（2つ以上選んだら、すべて
             // 選んだ時だけ正解 — 保存時に multiCorrect を付ける）。
@@ -1497,7 +1500,8 @@ window.App.Creator = {
     },
     rowBackground: function (checked) {
         const c = this.plainEditing() ? '' : (window.App.Data.currentDesign || {}).cBgColor;
-        if (checked) return c ? `linear-gradient(90deg, rgba(201, 162, 74,0.35) 0%, ${c} 100%)` : 'linear-gradient(90deg,rgba(201, 162, 74,0.12) 0%,transparent 100%)';
+        const rgb = this.choiceSubtype === 'multi' ? '220, 38, 38' : '201, 162, 74'; // ダウトは赤
+        if (checked) return c ? `linear-gradient(90deg, rgba(${rgb},0.35) 0%, ${c} 100%)` : `linear-gradient(90deg,rgba(${rgb},0.16) 0%,transparent 100%)`;
         return c || 'linear-gradient(90deg, rgba(255,255,255,0.04) 0%, transparent 100%)';
     },
     rowHoverBackground: function (checked) {
@@ -1976,7 +1980,8 @@ window.App.Creator = {
             // Scale label and input fonts — use generic selectors
             const label = row.querySelector('.choice-label-text, .row-label');
             const inp   = row.querySelector('.choice-text-input, .row-input');
-            if (label) label.style.fontSize = `${Math.max(10, fs)}px`;
+            // 記号は小さくしすぎない（8択でA〜Hが10pxになり読めなかった）
+            if (label) label.style.fontSize = `${Math.max(14, fs)}px`;
             if (inp)   inp.style.fontSize   = `${Math.max(9, fs - 1)}px`;
             // Scale rank boxes for sort
             const rankBox = row.querySelector('.sort-rank-box');
@@ -3063,7 +3068,7 @@ ${isTerritory ? '鮪\nまぐろ\n\n鯨\nくじら' : isDobon ? '日本にある�
         // 名前が無い時だけ入れてもらう
         let title = (this.editingTitle || '').trim();
         if (!title) {
-            title = ((await window.App.Dialog.prompt('セット名を入れてください', '', { ok: '保存する' })) || '').trim();
+            title = ((await window.App.Dialog.prompt('セット名', '', { ok: '保存する' })) || '').trim();
             if (!title) return;
             this.editingTitle = title;
             this.renderSetTitle();

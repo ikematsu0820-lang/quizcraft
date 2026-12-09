@@ -522,12 +522,38 @@ App.Territory.creatorGuide = function () {
         const q = qi !== undefined ? qs[qi] : null;
         cells += `<button type="button" class="tpg-cell${q ? ' has' : ''}${editing === c ? ' on' : ''}" data-c="${c}"><b>${c + 1}</b><span>${q ? this.esc((q.q || '').slice(0, 14)) : '＋'}</span></button>`;
     }
-    el.innerHTML = `<div class="tpg-head"><b>陣取りの盤面（${rows}×${cols}）</b><span>${Object.keys(byCell).length} / ${n}マスに問題</span></div>
+    // 盤の大きさは盤面の見出しで選ぶ（前は「ルール › 勝敗」の奥にあり、最初は5×5のまま）
+    const sizes = [3, 4, 5, 6, 7, 8];
+    const sizeSel = `<button type="button" class="tpg-size" data-tp-size>${rows}×${cols}</button>`;
+    el.innerHTML = `<div class="tpg-head"><b>陣取りの盤面${sizeSel}</b><span>${Object.keys(byCell).length} / ${n}マスに問題</span></div>
         <div class="tpg-grid" style="grid-template-columns:repeat(${cols}, minmax(0, 1fr));">${cells}</div>
         <label class="tpg-prompt"><span>お題（任意）</span><input type="text" data-tp-prompt value="${this.esc(conf.tpPrompt || '')}" placeholder="例: 魚へんの漢字の読み"></label>`;
     el.querySelectorAll('.tpg-cell').forEach(b => {
         b.onclick = () => this.openCell(parseInt(b.dataset.c));
     });
+    const ss = el.querySelector('[data-tp-size]');
+    if (ss) ss.onclick = async () => {
+        const D = window.App.Dialog;
+        if (!D || !D.choose) return;
+        const k = await D.choose('', [...sizes.map(v => ({ label: `${v}×${v}（${v * v}マス）`, value: v, kind: v === rows && v === cols ? 'ok' : 'plain' })), { label: 'やめる', value: null, kind: 'plain' }], { title: '盤の大きさ' });
+        if (!k) return;
+        conf.tpRows = k; conf.tpCols = k;
+        el._key = null;
+        this.creatorGuide();
+    };
+    // 左上の札（「一問一答・0問」と出ていた）と問題文の見本を陣取りに合わせる
+    const M = window.App.CreatorMobile;
+    if (M && M.formatLabel) {
+        const FL = M.formatLabel();
+        const cp = document.getElementById('cp-type-chip');
+        if (cp && cp.textContent !== `${FL.name}・${FL.count}`) cp.textContent = `${FL.name}・${FL.count}`;
+        const cm = document.getElementById('cm-type-chip');
+        if (cm && cm.textContent !== FL.name) cm.textContent = FL.name;
+    }
+    const qt0 = document.getElementById('question-text');
+    if (qt0 && editing >= 0) qt0.placeholder = `${editing + 1}番のマスに出す字・問題`;
+    const tag0 = document.getElementById('tp-editing-tag');
+    if (tag0 && editing >= 0) { const b = tag0.querySelector('b'); if (b && b.textContent !== `${editing + 1}番`) b.textContent = `${editing + 1}番`; }
     const pin = el.querySelector('[data-tp-prompt]');
     if (pin) pin.oninput = () => { conf.tpPrompt = pin.value; };
 };
@@ -556,7 +582,8 @@ App.Territory.openCell = function (c) {
         const area = qt.closest('#creator-monitor-q-area') || qt.parentElement;
         if (area && tag.parentNode !== area.parentNode) area.parentNode.insertBefore(tag, area);
         tag.innerHTML = `<b>${c + 1}番</b>のマスを書いています　<span>上の欄＝マスに出す字・下の欄＝答え</span>`;
-        qt.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        // 入力欄が見えていない時だけ、少しだけ動かす（大きく下に飛んでいた）
+        qt.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
         qt.focus({ preventScroll: true });
     }, 60);
 };

@@ -122,6 +122,9 @@ App.PanelBoard = {
         // パネルクイズの盤面を書いている間の印（PCで盤面を16:9の小さな枠に閉じ込めない・上の欄の説明）
         const markBoard = (on) => {
             document.getElementById('creator-view')?.classList.toggle('pbq-edit', !!on);
+            // パネルクイズは1セット1盤面 — 「追加して次へ」は出さない（押すと2つ目の盤面ができていた）
+            const addB = document.getElementById('creator-inline-add-btn');
+            if (addB) addB.style.display = on ? 'none' : 'flex';
             const qt = document.getElementById('question-text');
             if (qt) {
                 if (on) { if (!qt.dataset.ph0) qt.dataset.ph0 = qt.placeholder; qt.placeholder = '題名（任意）'; qt.style.setProperty('font-size', '16px', 'important'); qt.style.setProperty('text-align', 'left', 'important'); }
@@ -291,7 +294,7 @@ App.PanelBoard = {
 
         const outside = document.getElementById('creator-outside-opts');
         const mk = (html) => { const d = document.createElement('span'); d.innerHTML = html; return d.firstElementChild; };
-        const hint = mk(`<span class="pb-hint" style="color:#64748b; font-size:var(--fs-sm); white-space:nowrap;">※ジャンルが列、点の小さい順に並びます。パネルを選ぶと問題が出て、正解すると答えに裏返り、そのパネルの点が入ります</span>`);
+        const hint = mk(`<span class="pb-hint" style="flex:1 1 100%; color:#64748b; font-size:var(--fs-sm); white-space:normal;">ジャンルが列、点の小さい順に並ぶ。正解するとパネルが答えに裏返り、そのパネルの点が入る</span>`);
         const wrongSel = mk(`<label class="pb-wrong-wrap" style="display:flex; align-items:center; gap:4px; color:#fff; font-size:var(--fs-sm); white-space:nowrap;">誤答したパネル
             <select id="pb-wrong" style="height:26px; min-height:0; margin:0; padding:0 6px; width:auto;">
                 <option value="keep">そのまま残す（他の人が答えられる）</option>
@@ -1056,7 +1059,17 @@ if (window.App.Viewer) Object.assign(window.App.Viewer, App.PanelBoard.viewer);
                 return;
             }
             fillTitle();
-            return origAdd.apply(this, arguments);
+            const r = origAdd.apply(this, arguments);
+            // PCは追加の後に新しい空の盤面（Q2）が開いていた — 盤面は1つなので、作った盤面を開いたままにする
+            const CM = window.App.CreatorMobile;
+            if (PB.board && !(CM && CM.isMobile && CM.isMobile())) {
+                setTimeout(() => {
+                    const list = window.App.Data.createdQuestions || [];
+                    const i = list.findIndex(q => PB.isBoard(q));
+                    if (i >= 0 && this.editingIndex === null && typeof this.edit === 'function') this.edit(i);
+                }, 0);
+            }
+            return r;
         };
     }
     const origUpdate = C.update;

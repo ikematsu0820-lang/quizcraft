@@ -1261,8 +1261,13 @@ body.tp-open :is(#unified-toggle-container, #test-view-dock) { display: none !im
 #tp-guide .tpg-head span { color: #8b8b95; font-size: 0.78rem; }
 #tp-guide .tpg-grid { display: grid; gap: 5px; margin-top: 8px; }
 #tp-guide .tpg-cell { aspect-ratio: 1 / 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 2px; border: none; border-radius: 8px; background: #09090b; box-shadow: inset 0 1px 4px rgba(0,0,0,0.85); color: #55555e; cursor: pointer; overflow: hidden; }
-#tp-guide .tpg-cell b { font-family: ui-monospace, Menlo, monospace; font-size: 0.8rem; color: #8b8b95; }
+#tp-guide .tpg-cell b { font-family: ui-monospace, Menlo, monospace; font-size: var(--fs-xs); color: #8b8b95; }
+/* 問題が入ったマスは、番号を左上に小さく・字を大きく（番号が大きく字が小さかった） */
+#tp-guide .tpg-cell.has { position: relative; }
+#tp-guide .tpg-cell.has b { position: absolute; top: 3px; left: 5px; font-size: 10px; }
 #tp-guide .tpg-cell span { font-size: 0.58rem; line-height: 1.2; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#tp-guide .tpg-cell.has span { font-size: var(--fs-md); white-space: normal; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+#tp-guide .tpg-size { margin-left: 6px; padding: 2px 6px; border: 1px solid #3a3a42; border-radius: 6px; background: #1b1b20; color: #e5e5e8; font-size: var(--fs-sm); }
 #tp-guide .tpg-cell.has { background: #1b1b20; color: #e5e5e8; box-shadow: none; }
 #tp-guide .tpg-cell.has b { color: var(--qc-accent, #c9a24a); }
 #tp-guide .tpg-cell.on { box-shadow: inset 0 0 0 2px var(--qc-accent, #c9a24a); }
