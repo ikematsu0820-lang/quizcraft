@@ -66,5 +66,6 @@ run typewriter "押した後: 13 日本で一番高い山は富士山／"
 run survival_undo "脱落: false,true,false"
 run survival_all_miss "全員外れ: true,true"
 run timer_reopen "再開: closed answering 解答受付中"
+run out_banner "脱落の知らせ: 1 0"
 SIZES=390x844 run host_final "ボタン「終える」 問題の欄: 隠れる"
 exit $fail

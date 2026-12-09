@@ -553,6 +553,10 @@ window.App.Viewer = {
         this._renderSeq = (this._renderSeq || 0) + 1;
         try { this.playSfx(st, this._st); } catch (e) { console.warn('sfx', e); }
         try { this.buzzFlash(st, this._st); } catch (e) { console.warn('buzz flash', e); }
+        // 脱落・勝ち抜けの知らせは、次の問題に移ったら消す（前の問題の「◯◯ 脱落」が問題文に重なっていた）
+        if (this._st && (this._st.qIndex !== st.qIndex || ['standby', 'reveal_q_num', 'question'].includes(st.step) && this._st.step !== st.step)) {
+            viewContainer?.querySelectorAll('.vw-out').forEach(e => e.remove());
+        }
         setTimeout(() => { try { this.updateAnsweredChip(); } catch (e) { /* noop */ } }, 0);
         this._st = st;
         // 正解の発表（reveal.js）: 正解の画面を離れたら次の発表に備える・判定の合図（〇✕を大きく）

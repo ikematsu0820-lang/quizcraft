@@ -758,7 +758,8 @@ img.q-photo.rv-img-zoom { transform: scale(3.2); }
 #viewer-roster .vr-win { border-color: #c9a24a; background: rgba(201,162,74,0.25); }
 #viewer-roster .vr-rest, #viewer-roster .vr-out { opacity: 0.5; }
 /* 脱落・勝ち抜けの知らせ（viewer.js announceOut） */
-.vw-out { position: absolute; left: 50%; bottom: 14cqh; transform: translateX(-50%); z-index: 1950; display: flex; align-items: baseline; gap: 2cqw; padding: 2cqh 5cqw; border-radius: 2cqh; background: rgba(127, 29, 29, 0.92); border: 0.4cqh solid #f87171; color: #fff; pointer-events: none; animation: vwBuzzPop 0.35s cubic-bezier(0.2, 1.5, 0.4, 1) both; }
+.vw-out { position: absolute; left: 0; right: 0; margin: 0 auto; width: fit-content; bottom: 14cqh; z-index: 1950; display: flex; align-items: baseline; gap: 2cqw; padding: 2cqh 5cqw; border-radius: 2cqh; background: rgba(127, 29, 29, 0.92); border: 0.4cqh solid #f87171; color: #fff; pointer-events: none; animation: vwBuzzPop 0.35s cubic-bezier(0.2, 1.5, 0.4, 1) both, vwOutFade 0.4s ease-in 2.2s forwards; }
+@keyframes vwOutFade { to { opacity: 0; visibility: hidden; } }
 .vw-out.win { background: rgba(120, 83, 9, 0.92); border-color: #fbbf24; }
 .vw-out b { font-size: 7cqh; font-weight: 900; }
 .vw-out span { font-size: 5cqh; font-weight: 900; }
