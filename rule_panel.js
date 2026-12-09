@@ -613,9 +613,12 @@ App.RulePanel = {
             ${on && kind === 'personal' ? this.result('答える番の間だけ減る。0で脱落') : ''}
             ${canSec ? `${hd('答える時間')}${this.row(whoLabel, this.num('rp-answer-sec', ansSec, '秒', { zero: 'なし' }))}${ansExpire}` : ''}
             ${expire ? `${hd('時間が来たら')}${expire}` : ''}
+            ${conf.mode === 'buzz' && /^free/.test(ctx.firstType || '') ? `${hd('問題文')}${this.row('文字送り', this.select('rp-type-cps', [{ v: '0', t: 'なし（全部出す）' }, { v: '5', t: 'ゆっくり' }, { v: '8', t: 'ふつう' }, { v: '12', t: '速い' }], String(Number(conf.typeCps) || 0)))}${Number(conf.typeCps) ? this.result('モニターの問題文を1文字ずつ出し、押した所に「／」') : ''}` : ''}
             ${ctx.isAssoc ? `${hd('ヒント')}${this.row('ヒントを開く', this.num('rp-hint-sec', Number(conf.hintAutoSec) || 0, '秒ごとに自動', { zero: '司会者が開く' }))}` : ''}
             ${adv ? this.Cfg().advancedBlock('time', adv) : ''}`;
         this.Cfg().wireAdvancedBlocks(box);
+        const tc = box.querySelector('#rp-type-cps');
+        if (tc) tc.onchange = () => { conf.typeCps = parseInt(tc.value) || 0; this.changed(); };
         const hs = box.querySelector('#rp-hint-sec');
         if (hs) hs.onchange = () => { conf.hintAutoSec = Math.max(0, parseInt(hs.value) || 0); this.soft(); };
         box.querySelectorAll('[data-rp="tclock"]').forEach(b => {

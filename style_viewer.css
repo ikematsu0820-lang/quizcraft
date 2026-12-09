@@ -783,3 +783,10 @@ img.q-photo.rv-img-zoom { transform: scale(3.2); }
 .th-rank-no { position: relative; }
 .th-rank-arrow { position: absolute; left: 50%; top: -1.4cqh; transform: translateX(-50%); padding: 0 0.6cqw; border-radius: 99px; background: #fbbf24; color: #1b1300; font-size: 2.2cqh; font-style: normal; font-weight: 900; line-height: 1.5; white-space: nowrap; }
 #viewer-roster .vr-p.vw-overtake { box-shadow: 0 0 0 0.3cqh #fbbf24, 0 0 2cqh rgba(251,191,36,0.6); }
+
+/* 問題文の文字送り（viewer.js applyTypewriter — H7） */
+.q-area .tw-rest { visibility: hidden; }
+.q-area .tw-slash { color: #ef4444; font-weight: 900; margin: 0 0.05em; }
+.q-area .tw-slash.now { animation: twSlash 0.8s ease-in-out infinite alternate; }
+@keyframes twSlash { from { opacity: 1; } to { opacity: 0.35; } }
+.q-area.tw-on { text-wrap-style: auto; word-break: normal; line-break: strict; }

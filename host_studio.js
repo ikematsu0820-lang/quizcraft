@@ -1270,7 +1270,10 @@ App.Studio = {
                         step: 'answering',
                         qIndex: App.State.currentQIndex,
                         qText: this.roomQText(currentQ),
-                        isBuzzActive: true // Active immediately
+                        isBuzzActive: true, // Active immediately
+                        // 問題文の文字送り（H7）— モニターがこの時刻から1文字ずつ出し、押した所で止めて「／」
+                        typeAt: Number(App.Data.currentConfig.typeCps) > 0 && /^free/.test(currentQ.type || '') ? firebase.database.ServerValue.TIMESTAMP : null,
+                        typeCps: Number(App.Data.currentConfig.typeCps) > 0 && /^free/.test(currentQ.type || '') ? Number(App.Data.currentConfig.typeCps) : null,
                     });
 
                     // Start time limit for buzz mode too

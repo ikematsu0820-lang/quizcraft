@@ -62,5 +62,6 @@ run multi_keep "時間後: win,"
 run sudden_death "同点なし: q=1 only=null"
 run panel_pick "選んだ後: 2,,true"
 run panel_line "そろった: 3,0-4-8,10,13"
+run typewriter "押した後: 13 日本で一番高い山は富士山／"
 SIZES=390x844 run host_final "ボタン「終える」 問題の欄: 隠れる"
 exit $fail

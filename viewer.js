@@ -442,6 +442,55 @@ window.App.Viewer = {
         chip.innerHTML = `<span>解答</span><b>${done}</b><i>/ ${ps.length}人</i>`;
     },
 
+    // 問題文の文字送り（H7）— status.typeAt（サーバー時刻）から typeCps 文字/秒で出す。
+    //   早押しで解答者がいる間は止め、押した位置（押した人の buzzTime から計算）に「／」を入れる。
+    //   残りの文字は見えないまま場所を取る（行の折り返しが途中で変わらないように）
+    applyTypewriter: function (st) {
+        const q = (this.questions || [])[st.qIndex] || {};
+        const on = st.typeAt && st.typeCps && (this.config || {}).mode === 'buzz' && /^free/.test(q.type || '');
+        const key = on ? `${this.roomId}|${st.qIndex}|${st.typeAt}` : null;
+        if (!on) { if (this._twTimer) { clearInterval(this._twTimer); this._twTimer = null; } return; }
+        const now = () => Date.now() + (this._serverOffset || 0);
+        if (!this._tw || this._tw.key !== key) this._tw = { key, pauses: 0, pausedAt: null, pid: null, marks: [] };
+        const tw = this._tw, cps = Number(st.typeCps);
+        const posAt = (t) => Math.max(0, Math.floor((t - Number(st.typeAt) - tw.pauses) / 1000 * cps));
+        const live = ['question', 'answering', 'reveal_q'].includes(st.step);
+        if (live && st.currentAnswerer && tw.pid !== st.currentAnswerer) {
+            const p = (this._lobbyPlayers || {})[st.currentAnswerer] || {};
+            const at = Number(p.buzzTime) > Number(st.typeAt) ? Number(p.buzzTime) : now();
+            if (tw.pausedAt === null) tw.pausedAt = at;
+            tw.pid = st.currentAnswerer;
+            const pos = posAt(tw.pausedAt);
+            if (!tw.marks.includes(pos)) tw.marks.push(pos);
+        } else if (live && !st.currentAnswerer && tw.pausedAt !== null) {
+            tw.pauses += now() - tw.pausedAt;
+            tw.pausedAt = null; tw.pid = null;
+        }
+        const area = document.querySelector('#viewer-main-text .q-area');
+        if (!area) return;
+        if (!area.dataset.twFull) area.dataset.twFull = area.textContent;
+        area.classList.add('tw-on');
+        const full = area.dataset.twFull;
+        const esc = (v) => v.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+        const paint = () => {
+            if (!area.isConnected) return false;
+            // 発表など問題が終わった後は全部出して、押した所の「／」だけ残す
+            const n = live ? Math.min(full.length, posAt(tw.pausedAt !== null ? tw.pausedAt : now())) : full.length;
+            let html = '', last = 0;
+            tw.marks.filter(m => m <= n).sort((a, b) => a - b).forEach((m, i, arr) => {
+                html += esc(full.slice(last, m)) + `<span class="tw-slash${i === arr.length - 1 && tw.pausedAt !== null ? ' now' : ''}">／</span>`;
+                last = m;
+            });
+            html += esc(full.slice(last, n));
+            if (n < full.length) html += `<span class="tw-rest">${esc(full.slice(n))}</span>`;
+            // 枠が縦並び（flex）の時に文字と「／」が別々の行にならないよう、1つの中に入れる
+            area.innerHTML = `<span class="tw-in">${html}</span>`;
+            return live && n < full.length && tw.pausedAt === null;
+        };
+        if (this._twTimer) { clearInterval(this._twTimer); this._twTimer = null; }
+        if (paint()) this._twTimer = setInterval(() => { if (!paint()) { clearInterval(this._twTimer); this._twTimer = null; } }, Math.max(40, Math.round(1000 / cps / 2)));
+    },
+
     // 参加者ごとの色（参加した順。パネルの色と同じ並び）— 早押しのカットイン・判定の名前に使う
     PLAYER_COLORS: ['#ef4444', '#3b82f6', '#22c55e', '#eab308', '#a855f7', '#f97316', '#06b6d4', '#ec4899'],
     playerColor: function (pid, name) {
@@ -525,6 +574,7 @@ window.App.Viewer = {
         this.renderWbWinners(viewContainer, ['question', 'answering', 'reveal_q', 'closed'].includes(st.step) ? st.wbWinners : null);
         // 解答の見せ方（演出）は描画のあとに重ねる
         setTimeout(() => { this.updateLiveAnswers(); this.updateSpeedReveal(); this.updateSoloResult(); }, 0);
+        setTimeout(() => { try { this.applyTypewriter(st); } catch (e) { console.warn('typewriter', e); } }, 0);
         // テーマのフォント・アクセント色（セット共通なので先頭の問題から取る）
         if (window.App.Themes) {
             const themeQ = this.questions[st.qIndex] || this.questions[0] || {};
