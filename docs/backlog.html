@@ -59,8 +59,8 @@ section { scroll-margin-top: 12px; }
 <div class="wrap">
   <header>
     <h1>QuizCraft ノート</h1>
-    <p class="lead">残りの課題・アドレスと管理画面・言葉の決まりを1枚にまとめた（前は7枚に分かれていた）。2026年12月8日時点。いちばん上の「いまの状況」に、終わった物と残りをまとめた。</p>
-    <nav class="jump"><a href="#now">いまの状況</a><a href="#todo">残りの課題</a><a href="#env">アドレス・管理画面</a><a href="#words">言葉の決まり</a></nav>
+    <p class="lead">残りの課題・アドレスと管理画面・言葉の決まりを1枚にまとめた（前は7枚に分かれていた）。2026年12月9日時点。残りだけを載せる（終わった物は消す）。</p>
+    <nav class="jump"><a href="#todo">残りの課題</a><a href="#env">アドレス・管理画面</a><a href="#words">言葉の決まり</a></nav>
   </header>
 
   <div class="legend">
@@ -69,30 +69,8 @@ section { scroll-margin-top: 12px; }
     <span><span class="tag t-wait">決め待ち</span> 持ち主が決める・確かめる</span>
     <span><span class="tag t-hold">保留</span> あとでやると決めた</span>
     <span><span class="tag t-mid">作る</span> 決めたので作るだけ</span>
-    <span><span class="tag t-done">終わり</span> 開発用に入れた（本番はまだ）</span>
   </div>
-  <div class="counts"><span><b>14</b>終わり</span><span><b>9</b>ゲームの形式のテスト</span><span><b>8</b>モニターの演出</span><span><b>12</b>ルールを組んでみて</span><span><b>12</b>遊んでみての指摘</span><span><b>10</b>決めること・確かめること</span><span><b>4</b>大きな宿題</span></div>
-
-  <section id="now">
-    <h2>いまの状況（2026-12-09）</h2>
-    <p class="sub">終わった物は開発用（…/quizcraft/dev/）に入っていて、本番にはまだ出していない。残りは「ゲームの形式のテスト」の報告から</p>
-    <div class="list">
-      <div class="item"><span class="no">済1</span><div class="what"><b>パネルクイズの司会者画面</b><span>多答の答えの一覧と下の「別解」の〇✕をやめて、ボードを出す。選んだパネルは「地理 20点」と問題・答え。〇は赤・✕は青</span></div><span class="tag t-done">終わり</span></div>
-      <div class="item"><span class="no">済2</span><div class="what"><b>パネルクイズの指名</b><span>ボードの上の名前を押して指名（参加者リストを開かなくてよい）</span></div><span class="tag t-done">終わり</span></div>
-      <div class="item"><span class="no">済3</span><div class="what"><b>パネルクイズの回答者</b><span>「パネルを押してください」（番号なし）。自分の判定に「不正解」「正解 +20点」</span></div><span class="tag t-done">終わり</span></div>
-      <div class="item"><span class="no">済4</span><div class="what"><b>ダウトの順番が回らない</b><span>「セットを切り替え」の後、見張りが2重になり1回で2人分進んでいた。1人ずつ回るように。司会者に〇✕と「正解：横浜」を出さない。安全な答えは「セーフ」</span></div><span class="tag t-done">終わり</span></div>
-      <div class="item"><span class="no">済5</span><div class="what"><b>セットを切り替えても前のゲームの画面が残る</b><span>パネルのボードと数字予想の表示を消す</span></div><span class="tag t-done">終わり</span></div>
-      <div class="item"><span class="no">済6</span><div class="what"><b>遊んでみての不具合（一問一答・選択式・並べ替え）</b><span>入り直しても同じ人・サバイバルの✕と残り人数・残り1人で「最終結果へ」・「あと◯回ミスで脱落」が読める・不正解に「−1点」・並べ替えは残り1つで自動で送る など（D19）</span></div><span class="tag t-done">終わり</span></div>
-      <div class="item"><span class="no">済7</span><div class="what"><b>色と入力のそろえ</b><span>確認の小窓の主ボタンを金1色・「保存せずに戻る」は枠だけ・「追加しました」も金・一問一答の文字を枠から離す・選択式と並べ替えの案内・PCのルールのタブで位置が飛ばない</span></div><span class="tag t-done">終わり</span></div>
-      <div class="item"><span class="no">済8</span><div class="what"><b>ゲームの4つのカードに1行の説明・数字予想の小窓に説明と「やめる」</b><span>ゲームは名前だけでは遊び方が分からないので、ゲームの4つだけに説明</span></div><span class="tag t-done">終わり</span></div>
-      <div class="item"><span class="no">済9</span><div class="what"><b>司会の言葉と一問一答の早押し（F12・F13）</b><span>戻すボタンは「1つ戻る」だけ・押した人の一覧は「押した順」・PCの参加者の列は画面に収まる高さ・解答者は自分の番を大きく・モニターは解答中の人を問題の下に大きく</span></div><span class="tag t-done">終わり</span></div>
-      <div class="item"><span class="no">済10</span><div class="what"><b>手書きの解答オープン（F14）</b><span>答えをカードに収まる大きさに（まず1行、長い答えだけ折り返す）・答えていない人は灰色の小さな「未解答」</span></div><span class="tag t-done">終わり</span></div>
-      <div class="item"><span class="no">済11</span><div class="what"><b>連想クイズ（F15）</b><span>開いていないヒントは暗く・司会のヒントは上から1列・お試しに「ヒント◯を開く」</span></div><span class="tag t-done">終わり</span></div>
-      <div class="item"><span class="no">済12</span><div class="what"><b>選択式の司会（F16）</b><span>A〜Dを横いっぱいに並べ、それぞれ何人が選んだか・名前の横に選んだ記号・「解答済み 4 / 5人」</span></div><span class="tag t-done">終わり</span></div>
-      <div class="item"><span class="no">済13</span><div class="what"><b>並べ替え（F17）</b><span>解答者の上の枠は「1 C 鎌倉幕府」のように番号・記号・項目名・結果は1行に1つ・モニターの番号の丸は1色</span></div><span class="tag t-done">終わり</span></div>
-      <div class="item"><span class="no">済14</span><div class="what"><b>パネルクイズの人ごとの色（F20）</b><span>取ったパネルを人ごとの色で塗る（モニター・司会・解答者）。下に色・名前・枚数の一覧</span></div><span class="tag t-done">終わり</span></div>
-    </div>
-  </section>
+  <div class="counts"><span><b>9</b>ゲームの形式のテスト</span><span><b>8</b>モニターの演出</span><span><b>12</b>ルールを組んでみて</span><span><b>12</b>遊んでみての指摘</span><span><b>10</b>決めること・確かめること</span><span><b>4</b>大きな宿題</span></div>
 
   <section>
     <h2>T ゲームの形式のテスト（残り）</h2>
