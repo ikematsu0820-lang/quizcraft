@@ -639,15 +639,15 @@ window.App._showTestNavBar = function (testId, playerCount) {
         ${Array.from({ length: playerCount }, (_, i) => `<option value="player-${i + 1}">解答者：テスト${i + 1}</option>`).join('')}
         <option value="dashboard">テストを終える</option>`;
     // 書体はアプリと同じ（前は端末の標準の書体で、浮いて見えた）
-    const SELECT_SIDE = 'flex:0 0 150px; width:150px !important; max-width:150px; height:auto; min-height:36px; padding:0 10px; border-radius:12px; font-family:inherit; font-size:var(--fs-sm); font-weight:400; cursor:pointer; background:#1a0800 !important; color:#ffb27a !important; border:2px solid #ff6600 !important; margin:0;';
+    const SELECT_SIDE = 'flex:0 0 150px; width:150px !important; max-width:150px; height:auto; min-height:36px; padding:0 10px; border-radius:12px; font-family:inherit; font-size:var(--fs-sm); font-weight:400; cursor:pointer; background:#1b1b20 !important; color:#e5e5e8 !important; border:1px solid #3a3a42 !important; margin:0;';
     // 下の帯では大きく（指で押しやすく。iPhone で拡大されないよう16px）
-    const SELECT_STRIP = 'flex:1 1 auto; min-width:0; width:auto; max-width:none; height:48px; padding:0 12px; border-radius:12px; font-family:inherit; font-size:16px; font-weight:400; cursor:pointer; background:#1a0800; color:#ffb27a; border:2px solid #ff6600; margin:0;';
+    const SELECT_STRIP = 'flex:1 1 auto; min-width:0; width:auto; max-width:none; height:48px; padding:0 12px; border-radius:12px; font-family:inherit; font-size:16px; font-weight:400; cursor:pointer; background:#1b1b20; color:#e5e5e8; border:1px solid #3a3a42; margin:0;';
     select.style.cssText = SELECT_SIDE;
     // 下の帯の「司会者へ」— 一番よく使う戻り先を1回で
     const backBtn = document.createElement('button');
     backBtn.type = 'button';
     backBtn.textContent = '司会者へ';
-    backBtn.style.cssText = 'flex:0 0 auto; height:48px; padding:0 18px; border:none; border-radius:12px; background:#ff6600; color:#1a0800; font-family:inherit; font-size:16px; font-weight:500; cursor:pointer;';
+    backBtn.style.cssText = 'flex:0 0 auto; height:48px; padding:0 18px; border:none; border-radius:12px; background:#c9a24a; color:#1b1300; font-family:inherit; font-size:16px; font-weight:500; cursor:pointer;';
     backBtn.onclick = () => { select.value = 'host'; switchTo('host'); };
 
     // 出題者画面では進行ボタンの右横、それ以外は右下に浮かせる
