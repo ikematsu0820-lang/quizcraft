@@ -5881,7 +5881,7 @@ body:not(:has(#player-game-view:not(.hidden))) #toast-container { --color-primar
 .mans-q { flex: 1; min-width: 0; color: #e5e5e8; font-weight: 800; font-size: 0.95rem; line-height: 1.4; }
 .mans-count { flex: 0 0 auto; color: #8b8b95; font-size: 0.8rem; font-family: ui-monospace, Menlo, monospace; }
 .mans-expand { flex: 0 0 auto; min-height: 36px; padding: 0 14px; border: none; border-radius: 8px; background: #26262d; color: #e5e5e8; font-weight: 800; font-size: 0.85rem; cursor: pointer; }
-.multi-ans-container { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 6px !important; max-height: 44vh !important; padding: 0 !important; }
+.multi-ans-container:not(.mans-assoc) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 6px !important; max-height: 44vh !important; padding: 0 !important; }
 .multi-ans-item { min-height: 48px; padding: 8px 10px !important; border-radius: 8px !important; background: #222228 !important; border: none !important; color: #e5e5e8 !important; font-size: var(--fs-sm) !important; transform: none !important; }
 .multi-ans-item .multi-ans-idx { width: auto !important; min-width: 24px; height: 22px !important; padding: 0 5px; border-radius: 5px !important; margin-right: 8px !important; font-size: var(--fs-sm) !important; color: #8b8b95 !important; }
 .multi-ans-item.revealed { background: #15803d !important; box-shadow: none !important; }
@@ -6390,3 +6390,5 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
 @media (min-width: 1100px) {
     #host-control-view .simple-studio-main > #console-participants-page { max-height: calc(100vh - 130px - 240px); overflow-y: auto; overscroll-behavior: contain; }
 }
+/* F15: 連想のヒントは1列（.multi-ans-container の2列から外す） */
+.multi-ans-container.mans-assoc { gap: 6px; max-height: 44vh; padding: 0; }

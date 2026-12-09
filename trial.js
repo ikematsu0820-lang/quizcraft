@@ -195,6 +195,17 @@ App.Trial = {
                 if (players.length) hint = (hint ? hint + ' — ' : '') + '答える人を指名';
             }
         } catch (e) { /* noop */ }
+        // 連想: 本番は司会者の画面でヒントを押して開く。お試しは司会者の画面が見えないので「次のヒントを開く」をここに（F15）
+        try {
+            const W = this.ov.querySelector('.tr-f-host').contentWindow;
+            const S = W && W.App && W.App.Studio;
+            const qq = S && (W.App.Data.studioQuestions || [])[W.App.State.currentQIndex];
+            if (S && qq && /^assoc/.test(qq.type || '') && Array.isArray(qq.c) && [2, 3].includes(S.currentStepId) && mode !== 'dlg') {
+                const opened = S.revealedMultiIndices || {};
+                const next = qq.c.findIndex((_, i) => !opened[i]);
+                if (next >= 0) btns.unshift({ t: `ヒント${next + 1}を開く`, cls: 'sub', run: () => S.toggleMultiAnswer(next), k: 'hint' + next });
+            }
+        } catch (e) { /* noop */ }
         // 「このボードを終える」は押し間違えると盤面が終わるので、目立たない色で一番うしろに（指名のボタンの隣に置かない）
         const endIdx = btns.findIndex(b => /このボードを終える|途中で終える/.test(b.t));
         if (endIdx >= 0 && btns.length > 1) { const [e] = btns.splice(endIdx, 1); e.cls = 'sub tr-end'; btns.push(e); }

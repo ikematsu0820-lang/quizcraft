@@ -1895,7 +1895,7 @@ window.App.Viewer = {
                     }
 
                     html += `<div class="choice-item" style="${colorStyle} ${bgStyle} ${bStyle} ${transformStyle} font-size:${d.cFontSize || '6vh'}; transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);">
-                        <span class="choice-prefix${q.type === 'choice' && !d.cPrefixColor && !q.ox ? ' cp-colored' : ''}" style="${q.type === 'choice' && !d.cPrefixColor && !q.ox ? `--cp:${['#2563eb', '#e11d48', '#059669', '#f59e0b', '#7c3aed', '#0d9488'][i % 6]};` : ''} color:${isRevealed || isMissed ? '#fff' : (q.type === 'choice' && d.cPrefixColor ? d.cPrefixColor : 'var(--color-primary, #00e5ff)')}; ${isMultiType && !q.type.startsWith('ranking') && !isAssoc ? 'display:none;' : ''}">${prefixLabel}</span>
+                        <span class="choice-prefix${q.type === 'choice' && !d.cPrefixColor && !q.ox ? ' cp-colored' : ''}" style="${q.type === 'choice' && !d.cPrefixColor && !q.ox ? `--cp:${['#2563eb', '#e11d48', '#059669', '#f59e0b', '#7c3aed', '#0d9488'][i % 6]};` : ''} color:${isRevealed || isMissed ? '#fff' : isAssoc && isHidden ? 'rgba(255,255,255,0.32); text-shadow:none' : (q.type === 'choice' && d.cPrefixColor ? d.cPrefixColor : 'var(--color-primary, #00e5ff)')}; ${isMultiType && !q.type.startsWith('ranking') && !isAssoc ? 'display:none;' : ''}">${prefixLabel}</span>
                         <span style="flex:1; text-align:${d.cAlign || 'left'}; ${isHidden ? 'visibility:hidden;' : ''}">${c}</span>
                     </div>`;
                 });

@@ -3685,6 +3685,8 @@ App.Studio = {
                 const container = document.createElement('div');
                 container.className = 'multi-ans-container';
 
+                // 連想のヒントは開く順に上から1列（前は2列で、答えの行が1マス取ってジグザグに並んでいた）
+                if (isAssoc) container.classList.add('mans-assoc');
                 if (isAssoc) {
                     // 連想の答えは、ヒントのタイルと見間違えないよう、押せる箱にせず1行の文字で（押しても何も起きない）
                     const ansHeader = document.createElement('div');
