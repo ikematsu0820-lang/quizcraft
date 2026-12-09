@@ -3758,7 +3758,16 @@ App.Studio = {
                 const corr = Array.isArray(q.correct) ? q.correct.map(Number) : [Number(q.correctIndex)];
                 const trap = q.mode === 'dobon' || q.mode === 'multi' || q.multi;
                 const lab = (i) => (App.ChoiceLabel ? App.ChoiceLabel(i, (q.design || {}).cPrefixType) : String.fromCharCode(65 + i));
-                cardCorrect.innerHTML = `<div class="hc-choices">${q.c.map((c, i) => `<div class="hc-choice${corr.includes(i) ? (trap ? ' trap' : ' ok') : ''}"><b>${lab(i)}</b><span>${this._esc(c)}</span>${corr.includes(i) ? `<i>${trap ? 'ダウト' : '正解'}</i>` : ''}</div>`).join('')}</div>`;
+                // それぞれを何人が選んだか（左に寄せて横いっぱいに並べる）
+                const cnt = q.c.map(() => 0);
+                Object.values(players || {}).forEach(p => {
+                    const a = p && p.lastAnswer;
+                    if (a === null || a === undefined || a === '') return;
+                    (Array.isArray(a) ? a : [a]).forEach(x => { const i = parseInt(x); if (!isNaN(i) && i >= 0 && i < cnt.length) cnt[i]++; });
+                });
+                cardCorrect.innerHTML = `<div class="hc-choices">${q.c.map((c, i) => `<div class="hc-choice${corr.includes(i) ? (trap ? ' trap' : ' ok') : ''}"><b>${lab(i)}</b><span>${this._esc(c)}</span>${corr.includes(i) ? `<i>${trap ? 'ダウト' : '正解'}</i>` : ''}<em class="${cnt[i] ? '' : 'zero'}">${cnt[i]}人</em></div>`).join('')}</div>`;
+                cardCorrect.parentNode.style.flexDirection = 'column';
+                cardCorrect.parentNode.style.alignItems = 'stretch';
             } else {
                 // Single Answer (Normal)
                 cardCorrect.textContent = this.getAnswerString(q) || "---";
@@ -4159,7 +4168,6 @@ App.Studio = {
         const mode = (App.Data.currentConfig || {}).mode;
         // 早押しは押した人を押した順に並べるので、見出しも「押した順」に（前は「解答済み」）
         const deskHead = document.getElementById('console-desk-head');
-        if (deskHead) deskHead.textContent = mode === 'buzz' ? '押した順' : '解答済み';
         let activeId = null;
         if (mode === 'buzz') activeId = this.buzzWinner || null;
         else if (mode === 'nominate') activeId = this._nominatedId || null;
@@ -4172,6 +4180,12 @@ App.Studio = {
         const isActive = (p) => !!(p && activeId && p.id === activeId && (multiTurnQ || !resultOf(p)));
         const hasAns = (p) => p && ((p.lastAnswer !== null && p.lastAnswer !== undefined && p.lastAnswer !== '') || isActive(p));
         if (activeId && isActive(sortedPlayers.find(p => p.id === activeId))) this._deskSelected = activeId;
+        if (deskHead) {
+            // 一斉に答える形式は「何人中何人」を添える
+            const done = sortedPlayers.filter(p => hasAns(p)).length;
+            deskHead.textContent = mode === 'buzz' ? '押した順'
+                : mode === 'normal' && sortedPlayers.length ? `解答済み ${done} / ${sortedPlayers.length}人` : '解答済み';
+        }
 
         this.renderParticipantsPage(sortedPlayers);
 
@@ -4209,6 +4223,15 @@ App.Studio = {
                 box-shadow:${selected ? 'inset 0 0 0 2px #c9a24a' : glow ? 'inset 0 0 0 1px rgba(201, 162, 74,0.5)' : 'none'};
             `;
             btn.textContent = (res === 'win' ? '〇 ' : res === 'lose' ? '✕ ' : '') + (p.name || '---');
+            // 選択式 — 名前の横に選んだ記号
+            if (answered && q && q.type === 'choice' && p.lastAnswer !== null && p.lastAnswer !== undefined && p.lastAnswer !== '') {
+                const arr = Array.isArray(p.lastAnswer) ? p.lastAnswer : [p.lastAnswer];
+                const sym = arr.map(a => { const i = parseInt(a); return isNaN(i) ? a : App.ChoiceLabel(i, (q.design || {}).cPrefixType); }).join('・');
+                const t = document.createElement('span');
+                t.textContent = sym;
+                t.style.cssText = 'float:right; margin-left:6px; padding:0 8px; border-radius:6px; background:rgba(255,255,255,0.1); color:#fff; font-size:14px;';
+                btn.prepend(t);
+            }
             if (isWriting(p)) {
                 const w = document.createElement('span');
                 w.textContent = '書いています';

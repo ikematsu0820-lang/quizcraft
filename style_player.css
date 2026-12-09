@@ -2083,8 +2083,11 @@ body.pl-venue #question-text-disp { white-space: normal !important; }
 .bet-box .bet-row .bet-go { flex: 0 0 auto; width: auto; min-width: 96px; height: 52px; margin: 0; padding: 0 16px; border-radius: 10px; font-size: 16px; }
 .bet-done { min-height: 1.4em; font-size: 15px; color: #6ee7b7; }
 /* 並べ替えの結果: A 平安 → B 鎌倉 → … */
-.sort-res-item { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
-.sort-res-item b { display: inline-flex; align-items: center; justify-content: center; width: 1.6em; height: 1.6em; border-radius: 6px; background: #2979ff; color: #fff; font-size: var(--fs-sm, 0.8em); }
+.sort-res-list { display: grid; gap: 4px; width: fit-content; max-width: 100%; margin: 4px auto; text-align: left; }
+.sort-res-item { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.sort-res-item > i { flex: none; width: 1.2em; font-style: normal; text-align: right; opacity: 0.6; }
+.sort-res-item > span { min-width: 0; overflow-wrap: anywhere; }
+.sort-res-item b { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 1.6em; height: 1.6em; border-radius: 6px; background: #2979ff; color: #fff; font-size: var(--fs-sm, 0.8em); }
 .sort-res-arrow { margin: 0 6px; font-style: normal; color: var(--color-text-sub); }
 #player-game-view.pl-out #player-quiz-area { padding-bottom: 72px; }
 /* F13: 口で答える自分の番は、帯を画面の真ん中に大きく */
@@ -2092,3 +2095,12 @@ body.pl-venue #question-text-disp { white-space: normal !important; }
 .psb.psb-big b { font-size: 2.2em; }
 .psb.psb-big span { font-size: 1em; }
 #player-input-container .oral-help.hidden { display: none; }
+
+/* 並べ替え — 選んだ順の一覧（番号・記号・項目名） */
+.sort-seq-list { display: grid; gap: 6px; margin-bottom: 16px; }
+.sort-seq-slot { display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 4px 12px; border-radius: 10px; border: 2px dashed rgba(255, 255, 255, 0.35); background: rgba(0, 0, 0, 0.18); color: #fff; font-size: var(--fs-md); font-weight: 500; }
+.sort-seq-slot i { flex: none; width: 1.4em; font-style: normal; text-align: center; color: rgba(255, 255, 255, 0.7); }
+.sort-seq-slot b { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 7px; background: #2979ff; color: #fff; font-size: var(--fs-sm); font-weight: 500; }
+.sort-seq-slot span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sort-seq-slot.on { border-style: solid; border-color: #fff; background: rgba(255, 255, 255, 0.95); color: #1a1a2e; }
+.sort-seq-slot.on i { color: #1a1a2e; }

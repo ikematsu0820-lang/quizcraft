@@ -6159,6 +6159,8 @@ body:has(.qd-ov, .im-ov) :is(#unified-toggle-container, #test-view-dock) { displ
 .hc-choice.ok i { background: #16a34a; color: #fff; }
 .hc-choice.trap { background: rgba(239, 68, 68, 0.16); color: #fff; }
 .hc-choice.trap i { background: #dc2626; color: #fff; }
+.hc-choice em { flex: 0 0 auto; font-style: normal; font-size: var(--fs-xs); color: #fff; min-width: 2.6em; text-align: right; }
+.hc-choice em.zero { color: #55555e; }
 
 /* 連想のヒント: 開いたヒントは「見せている」だけ — 正解の緑ではなく、ヒントの色（青）で */
 .multi-ans-item.hint.revealed { background: #1e3a8a !important; border-color: #3b82f6 !important; }

@@ -1891,10 +1891,12 @@ function loseDeltaText() {
 function sortOrderText(letters) {
     const esc = (t) => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
     const c = (currentQuestion && currentQuestion.c) || [];
-    return String(letters || '').split('').filter(ch => /[A-Z]/.test(ch)).map(ch => {
+    // 1行に1つ、上から順に（矢印でつなぐと、行の切れ目で矢印だけが残って読みにくかった）
+    const rows = String(letters || '').split('').filter(ch => /[A-Z]/.test(ch)).map((ch, i) => {
         const txt = c[ch.charCodeAt(0) - 65];
-        return `<span class="sort-res-item"><b>${ch}</b>${esc(txt)}</span>`;
-    }).join('<i class="sort-res-arrow">→</i>');
+        return `<span class="sort-res-item"><i>${i + 1}</i><b>${ch}</b><span>${esc(txt)}</span></span>`;
+    }).join('');
+    return `<span class="sort-res-list">${rows}</span>`;
 }
 
 function renderResultScreen(p) {
@@ -2413,37 +2415,21 @@ function renderPlayerQuestion(q, roomId, playerId) {
             // --- Click Order Mode (<= 5 items) ---
             const helpText = document.createElement('div');
             helpText.className = 'player-sort-help';
-            helpText.innerHTML = '正しい順に項目をタップしてください';
+            helpText.innerHTML = '正しい順にタップ';
             inputCont.appendChild(helpText);
 
-            // Container for sequence display
+            // 選んだ順の一覧 — 記号だけでなく項目名も並べる（記号だけだと、どれを選んだか見返せなかった）
             const seqContainer = document.createElement('div');
-            seqContainer.className = 'sort-seq-container';
-            seqContainer.style.display = 'flex';
-            seqContainer.style.gap = '10px';
-            seqContainer.style.marginBottom = '20px';
-            seqContainer.style.justifyContent = 'center';
+            seqContainer.className = 'sort-seq-container sort-seq-list';
             inputCont.appendChild(seqContainer);
 
-            // Create slots for the sequence
             const slots = [];
             for (let i = 0; i < n; i++) {
                 const slot = document.createElement('div');
                 slot.className = 'sort-seq-slot';
-                slot.textContent = (i + 1);
-                slot.style.width = '40px';
-                slot.style.height = '40px';
-                slot.style.border = '2px solid #555';
-                slot.style.borderRadius = '8px';
-                slot.style.display = 'flex';
-                slot.style.alignItems = 'center';
-                slot.style.justifyContent = 'center';
-                slot.style.fontSize = '1.2em';
-                slot.style.fontWeight = 'bold';
-                slot.style.background = '#222';
-                slot.style.color = '#777';
-                slots.push(slot);
+                slot.innerHTML = `<i>${i + 1}</i><span></span>`;
                 seqContainer.appendChild(slot);
+                slots.push(slot);
             }
 
             // Buttons Container
@@ -2456,17 +2442,10 @@ function renderPlayerQuestion(q, roomId, playerId) {
 
             const updateSlots = () => {
                 slots.forEach((slot, i) => {
-                    if (i < currentSelection.length) {
-                        slot.textContent = currentSelection[i];
-                        slot.style.borderColor = '#00bfff';
-                        slot.style.color = 'var(--color-text)';
-                        slot.style.background = '#00bfff33';
-                    } else {
-                        slot.textContent = (i + 1);
-                        slot.style.borderColor = '#555';
-                        slot.style.color = '#777';
-                        slot.style.background = '#222';
-                    }
+                    const lab = currentSelection[i];
+                    const d = lab ? zipped.find(z => z.label === lab) : null;
+                    slot.classList.toggle('on', !!d);
+                    slot.innerHTML = `<i>${i + 1}</i>${d ? `<b>${d.label}</b><span>${d.txt}</span>` : '<span></span>'}`;
                 });
 
                 // Check completion

@@ -79,6 +79,14 @@ App.PanelBoard = {
         return { cats, cols: Math.max(cats.length, 1), rows, cells };
     },
     // ジャンルの帯の色（左から順に）
+    // 取ったパネルを人ごとに塗る色（陣取りと同じ並び）
+    OWN_COLORS: ['#ef4444', '#3b82f6', '#22c55e', '#eab308', '#a855f7', '#f97316', '#06b6d4', '#ec4899'],
+    // 色・名前・枚数の一覧（多い順）— モニターと解答者の端末で使う
+    legendHtml: function (pb, esc, cls) {
+        const own = pb.owners || [];
+        if (!own.length) return '';
+        return `<div class="${cls}">${own.map(o => `<span><i style="background:${o.c}"></i>${esc(o.name)}<b>${o.n}</b></span>`).join('')}</div>`;
+    },
     CAT_COLORS: ['#e5484d', '#f76b15', '#30a46c', '#8e4ec6', '#0090ff', '#d6409f', '#12a594', '#ffb224'],
     isBoard: function (q) { return !!(q && q.panelStyle === 'board'); },
 
@@ -600,6 +608,7 @@ App.PanelBoard = {
                 panelQ: !!q.panelQ,
                 board: q.panelStyle === 'board',
                 status: {},
+                colors: {},
                 sel: null,
                 seq: 0,
                 last: null,
@@ -626,6 +635,8 @@ App.PanelBoard = {
             const mode = (App.Data.currentConfig || {}).mode;
             const ans = pb.finished ? null : this.pbAnswerer();
             const players = App.Data.players || {};
+            const OC = App.PanelBoard.OWN_COLORS;
+            const ownColor = (id) => (id && pb.colors && pb.colors[id] !== undefined) ? OC[pb.colors[id] % OC.length] : null;
             window.db.ref(`rooms/${roomId}/status`).update({
                 step: 'panelboard',
                 qIndex: App.State.currentQIndex,
@@ -641,8 +652,14 @@ App.PanelBoard = {
                     panels: pb.panels.map((p, i) => {
                         const s = pb.status[i] || {};
                         const open = s.r === 'ok' || s.r === 'closed' || pb.revealAll;
-                        return { label: p.label, pts: p.pts ?? null, r: s.r || null, by: s.by || null, answer: open ? p.answer : null };
+                        return { label: p.label, pts: p.pts ?? null, r: s.r || null, by: s.by || null, c: s.r === 'ok' ? ownColor(s.pid) : null, answer: open ? p.answer : null };
                     }),
+                    // 色・名前・枚数（多い順）
+                    owners: Object.keys(pb.colors || {}).map(id => ({
+                        name: (players[id] && players[id].name) || (Object.values(pb.status).find(x => x.pid === id) || {}).by || '---',
+                        c: ownColor(id),
+                        n: Object.values(pb.status).filter(x => x.r === 'ok' && x.pid === id).length,
+                    })).sort((a, b) => b.n - a.n),
                     sel: pb.sel,
                     // 問題付き: 選んだパネルの問題だけ送る（答えは送らない）
                     selQ: pb.panelQ && pb.sel !== null && pb.panels[pb.sel] ? (pb.panels[pb.sel].pq || null) : null,
@@ -709,7 +726,9 @@ App.PanelBoard = {
             if (ok) {
                 const fixed = panel && panel.pts !== '' && panel.pts !== null && panel.pts !== undefined && !isNaN(Number(panel.pts));
                 delta = fixed ? Number(panel.pts) : window.App.RuleEngine.correctPoints(conf, q, { streak: (player.streak || 0) + 1 });
-                pb.status[idx] = { r: 'ok', by: name };
+                pb.status[idx] = { r: 'ok', by: name, pid };
+                if (!pb.colors) pb.colors = {};
+                if (pb.colors[pid] === undefined) pb.colors[pid] = Object.keys(pb.colors).length;
                 this.recordWinner(pid, name);
             } else {
                 delta = -this._wrongLoss(q);
@@ -830,8 +849,9 @@ App.PanelBoard = {
                 const s = pb.status[i] || {};
                 const done = s.r === 'ok' || s.r === 'closed';
                 const sel = pb.sel === i;
-                const bg = s.r === 'ok' ? 'rgba(34,197,94,0.25)' : s.r === 'closed' ? '#111' : sel ? 'var(--qc-accent-soft)' : 'var(--qc-s2)';
-                const bd = s.r === 'ok' ? 'var(--qc-good)' : sel ? 'var(--qc-accent)' : 'var(--qc-line)';
+                const oc = s.r === 'ok' && s.pid && pb.colors && pb.colors[s.pid] !== undefined ? App.PanelBoard.OWN_COLORS[pb.colors[s.pid] % App.PanelBoard.OWN_COLORS.length] : null;
+                const bg = oc ? `color-mix(in srgb, ${oc} 45%, #111)` : s.r === 'ok' ? 'rgba(34,197,94,0.25)' : s.r === 'closed' ? '#111' : sel ? 'var(--qc-accent-soft)' : 'var(--qc-s2)';
+                const bd = oc || (s.r === 'ok' ? 'var(--qc-good)' : sel ? 'var(--qc-accent)' : 'var(--qc-line)');
                 // パネルクイズは表に点を大きく（ジャンルは上の帯）
                 const face = pb.board
                     ? `<div style="font-size:18px; color:var(--qc-accent); font-weight:900;">${esc(p.pts ?? '')}</div>`
@@ -921,7 +941,7 @@ App.PanelBoard = {
                             const cls = p.r === 'ok' ? 'ok' : p.r === 'closed' ? 'closed' : (p.answer ? 'revealed' : '');
                             const isSel = pb.sel === i && !p.r;
                             const anim = fresh && last.idx === i ? (last.ok ? ' pbv-flip' : ' pbv-shake') : '';
-                            return `<div class="pbv-panel ${cls}${isSel ? ' sel' : ''}${anim}">
+                            return `<div class="pbv-panel ${cls}${p.c ? ' own' : ''}${isSel ? ' sel' : ''}${anim}"${p.c ? ` style="--own:${p.c}"` : ''}>
                                 ${p.label || (p.answer !== null && p.answer !== undefined) ? `<span class="pbv-no">${i + 1}</span>` : ''}
                                 ${p.answer !== null && p.answer !== undefined
                                     ? `${(q.panels && q.panels[i] && q.panels[i].img) ? `<img class="pbv-img" src="${q.panels[i].img}" alt="">` : ''}<span class="pbv-ans">${esc(p.answer)}</span><span class="pbv-sub">${[p.label, p.by && p.r === 'ok' ? p.by : ''].filter(Boolean).map(esc).join('・')}</span>`
@@ -936,6 +956,7 @@ App.PanelBoard = {
                         ${q.panels && q.panels[pb.sel] && q.panels[pb.sel].img ? `<img class="pbv-qimg" src="${q.panels[pb.sel].img}" alt="">` : ''}
                         <div class="pbv-qtext">${esc(pb.selQ)}</div>
                     </div>` : ''}
+                    ${App.PanelBoard.legendHtml(pb, esc, 'pbv-legend')}
                     <div class="pbv-foot">${pb.finished ? (pb.revealAll ? '答え' : 'ボード終了') : st.currentAnswererName ? `解答者 <b>${esc(st.currentAnswererName)}</b>` : st.isBuzzActive ? '早押し受付中' : ''}</div>
                 </div>`;
         },
@@ -958,7 +979,7 @@ App.PanelBoard = {
                     // 長い答えは小さく（パネルの横幅に収まるように）
                     const len = String(p.answer).length;
                     const ansSize = len <= 3 ? 0.8 : len <= 5 ? 0.6 : len <= 8 ? 0.45 : 0.36;
-                    return `<div class="pbv-panel bq-done${p.r === 'ok' ? ' bq-ok' : ''}${flip}"><span class="bq-ans" style="font-size:${ansSize}em;">${esc(p.answer)}</span>${p.by && p.r === 'ok' ? `<span class="bq-by">${esc(p.by)}</span>` : ''}${x}</div>`;
+                    return `<div class="pbv-panel bq-done${p.r === 'ok' ? ' bq-ok' : ''}${p.c ? ' own' : ''}${flip}"${p.c ? ` style="--own:${p.c}"` : ''}><span class="bq-ans" style="font-size:${ansSize}em;">${esc(p.answer)}</span>${p.by && p.r === 'ok' ? `<span class="bq-by">${esc(p.by)}</span>` : ''}${x}</div>`;
                 }
                 return `<div class="pbv-panel bq-face${isSel ? ' sel' : ''}${flip}"><span class="bq-pts">${esc(p.pts ?? '')}</span>${x}</div>`;
             };
@@ -976,6 +997,7 @@ App.PanelBoard = {
                         ${q.panels && q.panels[pb.sel] && q.panels[pb.sel].img ? `<img class="pbv-qimg" src="${q.panels[pb.sel].img}" alt="">` : ''}
                         <div class="pbv-qtext">${esc(pb.selQ)}</div>
                     </div>` : ''}
+                    ${App.PanelBoard.legendHtml(pb, esc, 'pbv-legend')}
                     <div class="pbv-foot">${pb.finished ? (pb.revealAll ? '答え' : 'ボード終了') : st.currentAnswererName ? `解答者 <b>${esc(st.currentAnswererName)}</b>` : st.isBuzzActive ? '早押し受付中' : ''}</div>
                 </div>`;
         },
@@ -1085,7 +1107,7 @@ function renderPlayerPanelBoard(st, p) {
         const done = pp.r === 'ok' || pp.r === 'closed';
         const sel = pb.sel === i && !done;
         const face = pp.answer !== null && pp.answer !== undefined ? esc(pp.answer) : pb.board ? esc(pp.pts ?? '') : (pp.label ? esc(pp.label) : '？');
-        return `<button type="button" class="pbp-panel ${pp.r || ''} ${sel ? 'sel' : ''}" data-i="${i}" ${!mine || done ? 'disabled' : ''}>
+        return `<button type="button" class="pbp-panel ${pp.r || ''} ${pp.c ? 'own' : ''} ${sel ? 'sel' : ''}" data-i="${i}" ${!mine || done ? 'disabled' : ''}${pp.c ? ` style="--own:${pp.c}"` : ''}>
             ${pb.board ? '' : `<span class="pbp-no">${i + 1}</span>`}
             <span class="pbp-label">${face}</span>
         </button>`;
@@ -1102,7 +1124,8 @@ function renderPlayerPanelBoard(st, p) {
         <div class="pbp-theme">${esc(pb.theme || '')}</div>
         ${status}
         ${selP ? `<div class="pbp-q"><b>${pb.board ? `${esc(selP.label || '')} ${esc(selP.pts ?? '')}点` : `${pb.sel + 1}. ${esc(selP.label || '')}`}</b>${esc(pb.selQ)}</div>` : ''}
-        ${gridHtml}`;
+        ${gridHtml}
+        ${App.PanelBoard.legendHtml(pb, esc, 'pbp-legend')}`;
     box.querySelectorAll('.pbp-panel:not([disabled])').forEach(b => {
         b.onclick = () => {
             window.db.ref(`rooms/${myRoomId}/players/${myPlayerId}/pbPick`).set({ idx: parseInt(b.dataset.i), t: firebase.database.ServerValue.TIMESTAMP });

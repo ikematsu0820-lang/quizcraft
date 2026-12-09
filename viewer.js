@@ -2085,14 +2085,13 @@ window.App.Viewer = {
             correctOrder = q.correct.split('').map(c => c.charCodeAt(0) - 65);
         }
 
-        // Badge colors per letter (A=blue, B=red, C=green, D=yellow, E=purple, F=pink, G=teal, H=orange)
-        const badgeColors = ['#3498db', '#e74c3c', '#2ecc71', '#f39c12', '#9b59b6', '#e91e63', '#1abc9c', '#e67e22', '#16a085', '#c0392b'];
 
         const rows = correctOrder.map((origIdx, rank) => {
             const label = String.fromCharCode(65 + origIdx);
             const text = (q.c && q.c[origIdx] !== undefined) ? q.c[origIdx] : label;
             const itemImg = Array.isArray(q.cImg) && q.cImg[origIdx] ? `<img src="${q.cImg[origIdx]}" alt="" style="height:6vh; max-width:12vw; object-fit:contain; border-radius:6px; flex:0 0 auto;">` : '';
-            const color = badgeColors[origIdx % badgeColors.length];
+            // 丸の中は順番の数字なので、色は1つにそろえる（記号ごとの4色だと、色に意味があるように見えた）
+            const color = revealBorder;
             // 1つずつ並べる（ルール › 発表 › 並べ方）は間をあけて1行ずつ
             const gap = window.App.Reveal ? window.App.Reveal.sortDelay(q) : 0.07;
             const anim = gap > 0.5 ? `slideInLeft 0.5s ease-out ${(0.3 + rank * gap).toFixed(2)}s both` : `slideInLeft ${0.2 + rank * 0.07}s ease-out both`;
@@ -2100,7 +2099,7 @@ window.App.Viewer = {
             const n = correctOrder.length;
             const fs = n <= 4 ? 7 : n <= 6 ? 5.5 : n <= 8 ? 4.2 : 3.2;
             return `<div style="flex:1 1 0;min-height:0;display:flex;align-items:center;gap:2vw;padding:0 2vw;animation:${anim};border-bottom:1px solid rgba(255,255,255,0.08);">
-                <div style="width:${fs * 1.4}vh;height:${fs * 1.4}vh;min-width:${fs * 1.4}vh;border-radius:50%;background:${color};border:3px solid rgba(255,255,255,0.85);display:flex;align-items:center;justify-content:center;font-size:${fs * 0.8}vh;font-weight:900;color:#fff;flex-shrink:0;box-shadow:0 2px 10px ${color}88;">${rank + 1}</div>
+                <div style="width:${fs * 1.4}vh;height:${fs * 1.4}vh;min-width:${fs * 1.4}vh;border-radius:50%;background:${color};border:3px solid rgba(255,255,255,0.85);display:flex;align-items:center;justify-content:center;font-size:${fs * 0.8}vh;font-weight:900;color:#fff;flex-shrink:0;box-shadow:0 2px 10px rgba(0,0,0,0.35);">${rank + 1}</div>
                 ${itemImg}<div style="font-size:${fs}vh;font-weight:900;color:${revealText};line-height:1.2;">${text}</div>
             </div>`;
         }).join('');

@@ -237,3 +237,13 @@ textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
 .pbq-tab.on small { color: var(--qc-accent); }
 .pbq-tab-add { padding: 0 14px; color: var(--qc-accent); font-size: var(--fs-md); }
 #creator-view.cm-on .pbq-genre:not(.pbq-on) { display: none; }
+
+/* 取ったパネルは人ごとの色で塗る（陣取りと同じ見え方）。下に色・名前・枚数 */
+.pbv-panel.own { background-color: var(--own); background-image: none; color: #fff; border-color: rgba(255, 255, 255, 0.85); filter: none; }
+.pbv-panel.own .pbv-sub, .pbv-panel.own .bq-by { color: rgba(255, 255, 255, 0.85); }
+.pbv-legend { flex: 0 0 auto; display: flex; flex-wrap: wrap; justify-content: center; gap: 1cqh 3cqh; color: #e2e8f0; font-size: 3cqh; }
+.pbv-legend span, .pbp-legend span { display: inline-flex; align-items: center; gap: 0.4em; white-space: nowrap; }
+.pbv-legend i, .pbp-legend i { width: 1em; height: 1em; border-radius: 0.25em; border: 1px solid rgba(255, 255, 255, 0.7); }
+.pbv-legend b, .pbp-legend b { color: #fbbf24; font-weight: 500; }
+.pbp-panel.own { background: var(--own); color: #fff; }
+.pbp-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; padding: 6px 0; color: #fff; font-size: var(--fs-sm); }
