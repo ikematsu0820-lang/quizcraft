@@ -61,5 +61,6 @@ run nominate_steal "次の問題: nominate,nominate"
 run multi_keep "時間後: win,"
 run sudden_death "同点なし: q=1 only=null"
 run panel_pick "選んだ後: 2,,true"
+run panel_line "そろった: 3,0-4-8,10,13"
 SIZES=390x844 run host_final "ボタン「終える」 問題の欄: 隠れる"
 exit $fail
