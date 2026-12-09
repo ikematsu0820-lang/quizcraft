@@ -601,7 +601,12 @@ img.q-photo.rv-img-zoom { transform: scale(3.2); }
 .rv-judge.ng .rv-judge-mark::before, .rv-judge.ng .rv-judge-mark::after { content: ''; position: absolute; left: 50%; top: 50%; width: 60cqh; height: 6.5cqh; margin: -3.25cqh 0 0 -30cqh; border-radius: 1cqh; background: #3b82f6; filter: drop-shadow(0 0 3cqh rgba(59,130,246,0.6)); }
 .rv-judge.ng .rv-judge-mark::before { transform: rotate(45deg); }
 .rv-judge.ng .rv-judge-mark::after { transform: rotate(-45deg); }
-.rv-judge-name { padding: 1cqh 4cqw; border-radius: 1cqh; background: rgba(0,0,0,0.75); color: #fff; font-size: 6cqh; font-weight: 900; }
+.rv-judge-name { margin-top: 5cqh; padding: 1cqh 4cqw; border-radius: 1cqh; background: rgba(0,0,0,0.75); border-bottom: 0.8cqh solid var(--pc, transparent); color: #fff; font-size: 6cqh; font-weight: 900; }
+/* 正解は光る・不正解は揺れる（H2） */
+.rv-judge.ok .rv-judge-mark { animation: rvPop 0.3s cubic-bezier(0.2, 1.4, 0.4, 1) both, rvGlow 0.9s 0.3s ease-in-out both; }
+.rv-judge.ng .rv-judge-mark { animation: rvPop 0.25s ease-out both, rvShake 0.5s 0.2s ease-in-out both; }
+@keyframes rvGlow { 0% { filter: drop-shadow(0 0 3cqh rgba(239,68,68,0.6)); } 45% { filter: drop-shadow(0 0 9cqh rgba(255,120,120,1)) brightness(1.35); } 100% { filter: drop-shadow(0 0 3cqh rgba(239,68,68,0.6)); } }
+@keyframes rvShake { 0%, 100% { transform: translateX(0); } 15%, 55% { transform: translateX(-3cqh); } 35%, 75% { transform: translateX(3cqh); } }
 @keyframes rvJudge { 0% { opacity: 0; } 8% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
 #viewer-main-text > .rv-tame { position: absolute !important; left: 0 !important; right: 0 !important; bottom: 8cqh !important; top: auto !important; width: auto !important; max-width: none !important; margin: 0 !important; }
 
@@ -706,10 +711,14 @@ img.q-photo.rv-img-zoom { transform: scale(3.2); }
 
 /* 早押しで押した人（viewer.js buzzFlash）— 名前を大きく → 右上に「解答中」 */
 .vw-buzz { position: absolute; inset: 0; z-index: 1900; display: flex; align-items: center; justify-content: center; pointer-events: none; background: radial-gradient(circle, rgba(0,0,0,0.25), rgba(0,0,0,0.65)); animation: vwBuzzBg 1.8s ease both; }
-.vw-buzz b { padding: 3cqh 7cqw; border-radius: 3cqh; background: var(--th-accent, #f59e0b); color: var(--th-on-accent, #1b1300); font-size: 12cqh; font-weight: 900; letter-spacing: 0.04em; box-shadow: 0 2cqh 6cqh rgba(0,0,0,0.5); animation: vwBuzzPop 0.35s cubic-bezier(0.2, 1.5, 0.4, 1) both; }
+.vw-buzz b { position: relative; padding: 3cqh 7cqw; border-radius: 3cqh; background: var(--pc, var(--th-accent, #f59e0b)); color: #fff; text-shadow: 0 0.4cqh 1cqh rgba(0,0,0,0.55); border: 0.6cqh solid #fff; font-size: 12cqh; font-weight: 900; letter-spacing: 0.04em; box-shadow: 0 2cqh 6cqh rgba(0,0,0,0.5); animation: vwBuzzIn 0.42s cubic-bezier(0.2, 1.3, 0.4, 1) both; }
+/* カットイン: その人の色の帯が斜めに横切る */
+.vw-buzz i { position: absolute; left: -10%; right: -10%; top: 50%; height: 30cqh; margin-top: -15cqh; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--pc, #f59e0b) 75%, transparent) 20%, color-mix(in srgb, var(--pc, #f59e0b) 75%, transparent) 80%, transparent); transform: skewY(-6deg); animation: vwBuzzBand 0.5s cubic-bezier(0.2, 1, 0.3, 1) both; }
+@keyframes vwBuzzIn { 0% { transform: translateX(-70cqw) skewX(-14deg); opacity: 0; } 70% { transform: translateX(2cqw) skewX(-4deg); opacity: 1; } 100% { transform: none; opacity: 1; } }
+@keyframes vwBuzzBand { from { transform: skewY(-6deg) scaleX(0); transform-origin: left; } to { transform: skewY(-6deg) scaleX(1); transform-origin: left; } }
 @keyframes vwBuzzPop { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 @keyframes vwBuzzBg { 0% { opacity: 0; } 10% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
-#viewer-answerer-chip { position: absolute; top: 2.5cqh; right: 2.5cqw; z-index: 1800; display: flex; align-items: center; gap: 1.2cqw; padding: 1cqh 2cqw; border-radius: 999px; background: rgba(0,0,0,0.72); border: 0.3cqh solid var(--th-accent, #f59e0b); color: #fff; pointer-events: none; }
+#viewer-answerer-chip { position: absolute; top: 2.5cqh; right: 2.5cqw; z-index: 1800; display: flex; align-items: center; gap: 1.2cqw; padding: 1cqh 2cqw; border-radius: 999px; background: rgba(0,0,0,0.72); border: 0.3cqh solid var(--pc, var(--th-accent, #f59e0b)); color: #fff; pointer-events: none; }
 #viewer-answerer-chip span { font-size: 2.4cqh; color: var(--th-accent, #f59e0b); font-weight: 800; }
 #viewer-answerer-chip b { font-size: 3.6cqh; font-weight: 900; }
 

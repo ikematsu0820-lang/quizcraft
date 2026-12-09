@@ -436,6 +436,16 @@ window.App.Viewer = {
         chip.innerHTML = `<span>解答</span><b>${done}</b><i>/ ${ps.length}人</i>`;
     },
 
+    // 参加者ごとの色（参加した順。パネルの色と同じ並び）— 早押しのカットイン・判定の名前に使う
+    PLAYER_COLORS: ['#ef4444', '#3b82f6', '#22c55e', '#eab308', '#a855f7', '#f97316', '#06b6d4', '#ec4899'],
+    playerColor: function (pid, name) {
+        const lp = this._lobbyPlayers || {};
+        const ids = Object.keys(lp).sort((a, b) => ((lp[a] && lp[a].joinedAt) || 0) - ((lp[b] && lp[b].joinedAt) || 0) || (a < b ? -1 : 1));
+        let i = pid ? ids.indexOf(pid) : -1;
+        if (i < 0 && name) i = ids.findIndex(id => lp[id] && lp[id].name === name);
+        return i < 0 ? null : this.PLAYER_COLORS[i % this.PLAYER_COLORS.length];
+    },
+
     // 早押しで押した人が決まった瞬間、名前を大きく出す（テレビの「〇〇さん！」）。そのあとは右上に小さく「解答中」
     buzzFlash: function (st, prev) {
         const stage = document.getElementById('viewer-content');
@@ -450,7 +460,10 @@ window.App.Viewer = {
             stage.querySelectorAll('.vw-buzz').forEach(e => e.remove());
             const el = document.createElement('div');
             el.className = 'vw-buzz';
-            el.innerHTML = `<b>${esc(name)}</b>`;
+            // カットイン: その人の色の帯が横切って、名前が飛び込む
+            const pc = this.playerColor(st.currentAnswerer, name);
+            if (pc) el.style.setProperty('--pc', pc);
+            el.innerHTML = `<i></i><b>${esc(name)}</b>`;
             stage.appendChild(el);
             setTimeout(() => el.remove(), 1800);
         }
@@ -458,6 +471,8 @@ window.App.Viewer = {
         // 一問一答は問題の下が空くので、解答中の人を問題の下に大きく（F13）。選択肢などが下にある形式は右上に小さく
         const q = (this.questions || [])[st.qIndex] || {};
         chip.classList.toggle('vw-chip-big', /^free/.test(q.type || ''));
+        const cc = this.playerColor(st.currentAnswerer, name);
+        if (cc) chip.style.setProperty('--pc', cc); else chip.style.removeProperty('--pc');
         chip.innerHTML = `<span>解答中</span><b>${esc(name)}</b>`;
     },
 

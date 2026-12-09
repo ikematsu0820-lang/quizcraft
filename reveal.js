@@ -326,9 +326,14 @@ App.Reveal = {
         el.className = `rv-judge ${cue.ok ? 'ok' : 'ng'}`;
         // 多答の「既出」は✕に「既出」を添える
         const nm = [mode === 'big_name' ? cue.name : '', cue.label].filter(Boolean).join('　');
+        const V = window.App.Viewer;
+        const pc = cue.name && V && V.playerColor ? V.playerColor(null, cue.name) : null;
+        if (pc) el.style.setProperty('--pc', pc);
+        // 名前は印の下に離して置く（〇✕と重ならないように）
         el.innerHTML = `<div class="rv-judge-mark"></div>${nm ? `<div class="rv-judge-name">${this.esc(nm)}</div>` : ''}`;
-        stage.appendChild(el);
-        setTimeout(() => el.remove(), 1400);
+        // 0.5秒ためてから出す（判定の間）
+        const t = setTimeout(() => { stage.appendChild(el); setTimeout(() => el.remove(), 1600); }, 500);
+        this._cueTimer = t;
     },
 
     // ---------------------------------------------------------
