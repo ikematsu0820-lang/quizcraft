@@ -1620,6 +1620,8 @@ App.Studio = {
         this._turnPassed = false;
         let nextIdx = App.State.currentQIndex + 1;
         const questions = App.Data.studioQuestions;
+        // サドンデス（G13）: 最後の◯問は取っておき、1位が同点の時だけ、同点の人だけに出す
+        if (this._suddenGate(nextIdx, questions)) return;
 
         console.log("goNext called. Current:", App.State.currentQIndex, "Total:", questions.length);
 
@@ -1675,7 +1677,37 @@ App.Studio = {
         this.handleSetCompletion();
     },
 
+    // サドンデス（G13）— 次に出すのが取っておいた問題なら、同点かどうかで出すか終えるかを決める（終えたら true）
+    topTied: function () {
+        const ps = Object.entries(App.Data.players || {}).filter(([, p]) => p && p.name && p.isAlive !== false && !p.isHost);
+        if (!ps.length) return [];
+        const pool = this._sudden ? ps.filter(([id]) => this._sudden[id]) : ps;
+        const max = Math.max(...pool.map(([, p]) => Number(p.periodScore) || 0));
+        return pool.filter(([, p]) => (Number(p.periodScore) || 0) === max).map(([id]) => id);
+    },
+    _suddenGate: function (nextIdx, questions) {
+        const conf = App.Data.currentConfig || {};
+        const n = conf.tieBreak === 'sudden' && conf.gameType === 'score' ? Math.max(0, parseInt(conf.suddenCount) || 0) : 0;
+        if (!n || nextIdx >= questions.length) return false;
+        const from = Math.max(1, questions.length - n);
+        if (nextIdx < from) return false;
+        const tied = this.topTied();
+        const roomId = App.State.currentRoomId;
+        if (tied.length < 2) {
+            App.Ui.showToast(this._sudden ? 'サドンデス決着' : '同点なし。サドンデスの問題は出さずに終える');
+            this.handleSetCompletion();
+            return true;
+        }
+        const map = {}; tied.forEach(id => { map[id] = true; });
+        const first = !this._sudden;
+        this._sudden = map;
+        if (roomId) window.db.ref(`rooms/${roomId}/status`).update({ onlyPlayers: map });
+        if (first) App.Ui.showToast(`サドンデス — ${tied.map(id => ((App.Data.players || {})[id] || {}).name || '---').join('・')} さんだけが答える`);
+        return false;
+    },
+
     handleSetCompletion: function () {
+        if (this._sudden) { this._sudden = null; const r = App.State.currentRoomId; if (r) window.db.ref(`rooms/${r}/status`).update({ onlyPlayers: null }); }
         this.closeSteal();
         console.log("Set complete.");
 
@@ -2219,7 +2251,7 @@ App.Studio = {
         for (let k = includeSelf ? 0 : 1; k <= n; k++) {
             const i = (from + k) % n;
             const p = players[order[i]];
-            if (!p || p.isAlive === false || p.cleared || tried[order[i]]) continue;
+            if (!p || p.isAlive === false || p.cleared || tried[order[i]] || (this._sudden && !this._sudden[order[i]])) continue;
             return i;
         }
         return includeSelf ? from : null;
@@ -2884,7 +2916,8 @@ App.Studio = {
     },
 
     buzzCandidates: function (players) {
-        return Object.entries(players || {}).filter(([_, p]) =>
+        const only = this._sudden; // サドンデス（G13）は同点の人だけ
+        return Object.entries(players || {}).filter(([id, p]) => (!only || only[id]) &&
             p && p.buzzTime && !p.lastResult && !p.cleared && p.isAlive !== false &&
             !(p.buzzRest && p.buzzRest > 0) &&
             !(p.buzzBannedUntil && p.buzzBannedUntil > Date.now())

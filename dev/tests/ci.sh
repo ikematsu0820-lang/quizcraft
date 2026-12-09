@@ -59,5 +59,6 @@ LOADER=1 run lobby_count "after start: 2"
 SIZES=1440x900 run assoc_wide "重なり=なし"
 run nominate_steal "次の問題: nominate,nominate"
 run multi_keep "時間後: win,"
+run sudden_death "同点なし: q=1 only=null"
 SIZES=390x844 run host_final "ボタン「終える」 問題の欄: 隠れる"
 exit $fail

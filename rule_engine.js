@@ -554,7 +554,7 @@ App.RuleEngine = {
         } else if (gt === 'timerace') {
             parts.push('正解数が多い人が勝ち、同じなら解答時間の合計が短い人が上。');
         } else {
-            parts.push(`最高得点で勝利${c.tieBreak === 'time' ? '（同点は解答時間が短い人が上）' : ''}。`);
+            parts.push(`最高得点で勝利${c.tieBreak === 'time' ? '（同点は解答時間が短い人が上）' : c.tieBreak === 'sudden' ? `（1位が同点なら最後の${Math.max(1, parseInt(c.suddenCount) || 1)}問でサドンデス）` : ''}。`);
         }
         // 時間
         const tparts = [];

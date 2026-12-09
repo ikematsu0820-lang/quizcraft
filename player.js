@@ -1379,8 +1379,8 @@ function updateUI() {
     updateTimeLimitDisplay(st);
     renderStateBanner(st, p);
     renderScoreHeader(p);
-    // 見学中は答えられない（押し面・入力欄を出さない）
-    if (p.cleared || p.isAlive === false) {
+    // 見学中は答えられない（押し面・入力欄を出さない）— サドンデスで同点でない人も（G13）
+    if (p.cleared || p.isAlive === false || (st.onlyPlayers && !st.onlyPlayers[myPlayerId])) {
         document.getElementById('player-buzz-area')?.classList.add('hidden');
         // 正解の発表の間は、その問題の結果（〇✕・正解・自分の答え）は見せる — 脱落した問題の結果が出ていなかった
         const showingResult = ['reveal_correct', 'judging'].includes(st.step) && !!document.querySelector('#player-input-container .result-wrap');
@@ -1408,7 +1408,10 @@ function renderStateBanner(st, p) {
     const esc = (t) => String(t || '').replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
     const by = !q ? '' : (/_oral$/.test(q.type || '') || q.panel) ? 'oral' : /_written$/.test(q.type || '') ? 'written' : 'button';
     let kind = '', title = '', sub = '';
-    if (open && p.isAlive !== false && !p.cleared) {
+    // サドンデス（G13）: 同点の人だけが答える — ほかの人は見ているだけ
+    if (open && st.onlyPlayers && !st.onlyPlayers[myPlayerId]) {
+        kind = 'other'; title = 'サドンデス'; sub = '同点の人だけが答える問題';
+    } else if (open && p.isAlive !== false && !p.cleared) {
         if (p.lastResult === 'win' && mode !== 'normal') {
             kind = 'win';
             const cont = isWrittenBuzz() && roomConfig.wbAfterCorrect === 'continue';

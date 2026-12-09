@@ -484,7 +484,12 @@ App.RulePanel = {
 
         const check = (id, label, on) => `<label class="rp-check"><input type="checkbox" id="${id}" ${on ? 'checked' : ''}><span>${label}</span></label>`;
         if (gt === 'score') {
-            if (RE.can('tieBreakTime', ctx).ok) basic = check('rp-sp-tie', '同点は解答時間の合計で順位', conf.tieBreak === 'time');
+            // 同点の扱い — 同じ順位／解答時間の合計／サドンデス（G13: 最後の◯問を取っておき、1位が同点の時だけ同点の人に出す）
+            const tieOpts = [{ v: 'none', t: '同じ順位' }].concat(RE.can('tieBreakTime', ctx).ok ? [{ v: 'time', t: '解答時間の合計で順位' }] : []).concat([{ v: 'sudden', t: 'サドンデス' }]);
+            const tb = tieOpts.some(o => o.v === conf.tieBreak) ? conf.tieBreak : 'none';
+            basic = this.row('1位が同点', this.select('rp-tie', tieOpts, tb));
+            if (tb === 'sudden') basic += this.row('サドンデス用', this.num('rp-sudden-n', Math.max(1, parseInt(conf.suddenCount) || 1), '問（セットの最後）', { min: 1 }))
+                + this.result('最後の問題は取っておき、1位が同点の時だけ同点の人に出す。同点でなければ出さずに終わる');
         } else if (gt === 'survival') {
             basic = this.row('脱落', this.num('rp-lives', conf.survivalLives || 1, '回ミスで脱落', { min: 1 }))
                 + this.result(conf.mode === 'normal' ? '誤答と無解答がミス' : '誤答がミス');
@@ -529,6 +534,9 @@ App.RulePanel = {
         bind('rp-sp-slow', v => { conf.survivalSlowDrop = Math.max(0, parseInt(v) || 0); });
         const tie = box.querySelector('#rp-sp-tie');
         if (tie) tie.onchange = () => { conf.tieBreak = tie.checked ? 'time' : 'none'; this.soft(); };
+        const tsel = box.querySelector('#rp-tie');
+        if (tsel) tsel.onchange = () => { conf.tieBreak = tsel.value; if (tsel.value === 'sudden' && !(parseInt(conf.suddenCount) > 0)) conf.suddenCount = 1; this.changed(); };
+        bind('rp-sudden-n', v => { conf.suddenCount = Math.max(1, parseInt(v) || 1); });
     },
 
     // ---------------------------------------------------------
