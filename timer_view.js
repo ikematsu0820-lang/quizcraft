@@ -127,7 +127,8 @@ App.TimerView = {
             container.appendChild(chip);
         }
         const tick = () => {
-            const remain = Math.max(0, Number(at.ms) - ((nowFn ? nowFn() : Date.now()) - Number(at.startAt)));
+            // 時計のずれで決めた秒数より多く出ないように（5秒なのに「あと6秒」と出ていた）
+            const remain = Math.min(Number(at.ms), Math.max(0, Number(at.ms) - ((nowFn ? nowFn() : Date.now()) - Number(at.startAt))));
             const sec = Math.ceil(remain / 1000);
             chip.innerHTML = `<span class="tv-answer-label">${label || '解答'}</span><b>${sec}</b><span class="tv-answer-unit">秒</span>`;
             chip.classList.toggle('tv-answer-warn', sec <= 3);

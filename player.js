@@ -797,7 +797,12 @@ function updateUI() {
     // 自分が答える番の持ち時間
     if (window.App && window.App.TimerView) {
         const at = st.answerTimer && st.answerTimer.pid === myPlayerId && ['question', 'answering', 'reveal_q'].includes(st.step) ? st.answerTimer : null;
-        window.App.TimerView.answerChip(document.getElementById('player-game-view'), at, at && at.personal ? '持ち時間' : 'あと', () => Date.now() + _serverTimeOffset);
+        // 問題の時計の帯がある時は、帯の場所に「あと◯秒」を出す（右上に重ねると帯の秒数が透けていた）
+        const tdisp = document.getElementById('answer-timer-disp');
+        const inBand = at && tdisp && tdisp.classList.contains('pl-clock-wrap') && !tdisp.classList.contains('hidden');
+        const other = document.querySelector(inBand ? '#player-game-view > .tv-answer-chip' : '#answer-timer-disp > .tv-answer-chip');
+        if (other) { if (other._iv) clearInterval(other._iv); other.remove(); }
+        window.App.TimerView.answerChip(inBand ? tdisp : document.getElementById('player-game-view'), at, at && at.personal ? '持ち時間' : 'あと', () => Date.now() + _serverTimeOffset);
     }
 
     // 点の欄はいつも renderScoreHeader で書く（サバイバルは点の欄を「あと◯回ミスで脱落」に置き換えていて、

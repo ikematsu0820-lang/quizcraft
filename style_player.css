@@ -2110,3 +2110,6 @@ body.pl-venue #question-text-disp { white-space: normal !important; }
 .sort-seq-slot span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sort-seq-slot.on { border-style: solid; border-color: #fff; background: rgba(255, 255, 255, 0.95); color: #1a1a2e; }
 .sort-seq-slot.on i { color: #1a1a2e; }
+/* 問題の時計の帯がある時は、その場所に「あと◯秒」（player.js — 帯に重ならないように） */
+#answer-timer-disp > .tv-answer-chip { position: static; justify-content: center; box-sizing: border-box; width: 100%; font-size: 18px; padding: 6px 14px; border-width: 3px; }
+#answer-timer-disp:has(> .tv-answer-chip) #pl-clock { display: none; }
