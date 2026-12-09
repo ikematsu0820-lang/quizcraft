@@ -2698,42 +2698,31 @@ window.App.Creator = {
             multi: '1行目に問題、次の行から答え',
             assoc: '「*」を付けた行が答え、ほかの行がヒント',
         }[target.specKey] || '';
-        const GUIDE = isTerritory ? [['1行目', 'マスに出す字（例: 鮪）', 'q'], ['2行目', '答え（別解は「、」で区切る）', 'a']] : isDobon ? [['1行目', '問題', 'q'], ['2行目から', '選択肢。ダウト（引いたら外れ）の前に「*」', 'c']] : {
-            free_written: [['1行目', '問題', 'q'], ['2行目', '正解（別解は「、」で区切る）', 'a']],
-            choice: [['1行目', '問題', 'q'], ['2行目から', '選択肢。正解の前に「*」', 'c']],
-            sort: [['1行目', '問題', 'q'], ['2行目から', '項目（正しい順に）', 'c']],
-            multi: [['1行目', '問題', 'q'], ['2行目から', '答え（全部が正解）', 'a']],
-            assoc: [['「*」の行', '答え', 'a'], ['ほかの行', 'ヒント（上から順に開く）', 'c']],
-        }[target.specKey] || [];
-        const guideHtml = GUIDE.length ? `<div class="bulk-guide">${GUIDE.map(([k, v, cls]) => `<span class="bg-${cls}"><b>${k}</b>${v}</span>`).join('')}<span class="bg-sep"><b>空行</b>次の問題</span></div>` : '';
         const segBtn = (m, label) => `<button type="button" class="bulk-mode-btn${this._bulkMode === m || (m === 'add' && !editMode) ? ' on' : ''}" data-mode="${m}">${label}</button>`;
         const pcClose = document.getElementById('creator-view')?.classList.contains('cp-on')
             ? `<div class="bulk-pc-head"><b>まとめて貼り付け</b><button type="button" id="bulk-pc-close">閉じる</button></div>` : '';
+        // 説明は1行だけ。書き方は書く欄の見本で見せる（札や長い説明は重ねない）
+        const note = editMode
+            ? `${memoHint}。上から順に Q1、Q2… に入ります（画像やデザインはそのまま）`
+            : `${memoHint}。空行で次の問題へ（表計算ソフトからのコピペも可）`;
         panel.innerHTML = `${pcClose}
             ${mine.length ? `<div class="bulk-mode">${segBtn('add', '追加')}${segBtn('edit', 'まとめて編集')}</div>` : ''}
-            <div style="color:#8b8b95; font-size:var(--fs-sm); font-weight:400; margin-bottom:4px;">${editMode ? `今の問題（${mine.length}問）をメモの形で直す` : 'メモのように書いて、まとめて追加'}</div>
-            ${guideHtml}
-            <div style="color:#6b6b74; font-size:var(--fs-sm); line-height:1.5; margin-bottom:6px;">${memoHint}。問題と問題の間は空行で区切ります。${editMode ? '上から順に Q1、Q2… に入ります。画像・この問題のデザインなどはそのまま残ります。' : `表計算ソフトからのコピペ（${isDobon ? '問題文<span style="color:#c9a24a;">[タブ]</span>選択肢<span style="color:#c9a24a;">[タブ]</span>選択肢…。ダウトの前に「*」' : spec.hint}）もそのまま使えます。`}</div>
-            <textarea id="creator-bulk-input" placeholder="例:
-${isTerritory ? '鮪\nまぐろ\n\n鯨\nくじら' : isDobon ? '日本にある山は？\n富士山\n北岳\n*エベレスト\n槍ヶ岳\n\n果物は？\nりんご\n*にんじん\nみかん' : spec.memo}" style="
-                display:block; width:100%; flex:1; height:auto !important; min-height:${editMode ? '50vh' : '140px'} !important; padding:10px; background:#0c0c0f; border:1px dashed rgba(255,255,255,0.25);
-                border-radius:8px; color:#fff; font-size:var(--fs-sm); line-height:1.6; resize:vertical; box-sizing:border-box;
-                outline:none; margin:0 0 6px;
-            "></textarea>
-            <div id="creator-bulk-preview" style="color:#8b8b95; font-size:var(--fs-sm); min-height:1.2em; margin:0 0 6px;"></div>
-            <button id="creator-bulk-add-btn" style="
-                display:block; width:100%; padding:10px 4px; font-size:var(--fs-sm); font-weight:400;
-                background:rgba(201, 162, 74,0.08); border:none;
-                border-radius:8px; color:#c9a24a; cursor:pointer; margin:0;
-            ">${editMode ? 'この内容で置き換える' : '＋ まとめて追加'}</button>
+            <p class="bulk-note">${note}</p>
+            <textarea id="creator-bulk-input" class="bulk-input${editMode ? ' is-edit' : ''}" placeholder="例:
+${isTerritory ? '鮪\nまぐろ\n\n鯨\nくじら' : isDobon ? '日本にある山は？\n富士山\n北岳\n*エベレスト\n槍ヶ岳\n\n果物は？\nりんご\n*にんじん\nみかん' : spec.memo}"></textarea>
+            <div id="creator-bulk-preview" class="bulk-preview"></div>
+            <button type="button" id="creator-bulk-add-btn" class="bulk-add" disabled>${editMode ? 'この内容で置き換える' : '追加'}</button>
         `;
         panel.querySelector('#bulk-pc-close')?.addEventListener('click', () => document.getElementById('creator-edit-subtab-home-btn')?.click());
         panel.querySelectorAll('.bulk-mode-btn').forEach(b => { b.onclick = () => { this._bulkMode = b.dataset.mode; this.renderBulkPanel(); }; });
         // 書いている間に「何問として読めるか」を出す
         const ta = panel.querySelector('#creator-bulk-input');
         const pv = panel.querySelector('#creator-bulk-preview');
+        const addBtn = panel.querySelector('#creator-bulk-add-btn');
         ta.oninput = () => {
             const r = this.parseBulkText(ta.value, target);
+            addBtn.disabled = !r.items.length;
+            if (!editMode) addBtn.textContent = r.items.length ? `${r.items.length}問を追加` : '追加';
             pv.textContent = ta.value.trim() ? `${r.items.length}問として読めます${r.skipped ? `（${r.skipped}件は読めません）` : ''}${r.noAnswer ? `／正解が無い問題 ${r.noAnswer}問` : ''}` : '';
             // 1問目がどう読めたか（書き方の取り違えに、追加する前に気づけるように）
             const it = r.items[0];

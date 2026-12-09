@@ -910,3 +910,26 @@ body.cs-kb #cs-screen .cs-newbar { display: none; }
 .cs-ebody .cs-a { padding: 0 var(--cs-in-pad); }
 /* 一覧の最後の問題が、浮いている「ルール」「デザイン」の下に隠れないよう、その分だけ下を空ける */
 body:not(.cs-kb) #cs-screen .cs-cards:has(.cs-card) { padding-bottom: 128px; }
+
+/* 下からのパネルの上の行: 地と同じ色、「閉じる」は文字だけ（ほかの画面の戻ると同じ軽さ） */
+#cm-sheet .cm-sheet-head { background: var(--qc-s1); }
+#cm-sheet .cm-sheet-head .cm-ghost-btn { border: none; padding: 0 4px; color: var(--qc-sub, #8b8b95); }
+
+/* まとめて貼り付け: 説明は1行、書く欄は枠なしで広く、下に金のボタン1つ */
+.bulk-note { margin: 0 0 10px; color: var(--qc-sub, #8b8b95); font-size: var(--fs-sm); line-height: 1.6; }
+#creator-bulk-input.bulk-input {
+    display: block; width: 100%; flex: 1 1 auto; min-height: 160px; margin: 0 0 8px; padding: 12px;
+    background: rgba(0, 0, 0, 0.28); border: none; border-radius: var(--r-ctl, 8px); outline: none;
+    color: #f2f2f4; font-size: var(--fs-md); line-height: 1.7; resize: none; box-sizing: border-box;
+}
+#creator-bulk-input.bulk-input::placeholder { color: #5c5c66; }
+#creator-bulk-input.bulk-input.is-edit { min-height: 50vh; }
+#cm-sheet-body #creator-bulk-input.bulk-input { min-height: 52vh !important; min-height: 52dvh !important; }
+.bulk-preview { min-height: 1.2em; margin: 0 0 8px; color: var(--qc-sub, #8b8b95); font-size: var(--fs-sm); line-height: 1.5; }
+.bulk-preview .bulk-first { margin: 2px 0 0; padding: 0; background: none; color: #c9c9cf; font-size: var(--fs-sm); }
+.bulk-add {
+    display: block; width: 100%; min-height: 48px; margin: 0; border: none; border-radius: var(--r-ctl, 8px);
+    background: linear-gradient(135deg, #c9a24a 0%, #a8863a 100%); color: #fff;
+    font-size: var(--fs-md); font-weight: 500; cursor: pointer;
+}
+.bulk-add:disabled { opacity: 0.35; cursor: default; }
