@@ -397,13 +397,19 @@ window.App.Viewer = {
         const list = RE.sortPlayers(ps, conf, 'periodScore');
         if (!box) { box = document.createElement('div'); box.id = 'viewer-roster'; stage.appendChild(box); }
         box.classList.toggle('many', list.length > 8);
+        const before = this.tops(box, '.vr-p');
+        const prevSc = this._vrPrev || {};
+        this._vrPrev = {};
         box.innerHTML = list.map(p => {
             const s = RE.statusOf(p, conf);
             const k = s.tags.length ? s.tags[0].k : '';
             const marks = s.missMax && !p.cleared ? `<span class="vr-x">${Array.from({ length: s.missMax }, (_, i) => `<i class="${i < s.miss ? 'on' : ''}"></i>`).join('')}</span>` : '';
             const tag = s.tags.map(t => `<em>${t.t}</em>`).join('');
-            return `<div class="vr-p${k ? ' vr-' + k : ''}"><b>${esc(p.name)}</b><span class="vr-sc">${Number(p.periodScore) || 0}</span>${marks}${tag}</div>`;
+            this._vrPrev[p.name] = Number(p.periodScore) || 0;
+            return `<div class="vr-p${k ? ' vr-' + k : ''}" data-k="${esc(p.name)}"><b>${esc(p.name)}</b><span class="vr-sc">${Number(p.periodScore) || 0}</span>${marks}${tag}</div>`;
         }).join('');
+        this.flipRows(box, '.vr-p', before);
+        box.querySelectorAll('.vr-p').forEach(el => { const k = el.dataset.k; if (prevSc[k] !== undefined) this.countUp(el.querySelector('.vr-sc'), prevSc[k], this._vrPrev[k], 700); });
     },
 
     updateAnsweredChip: function () {
@@ -1593,6 +1599,38 @@ window.App.Viewer = {
         return !!(RE && RE.readAloud && q && RE.readAloud(this.config || {}, { qType: q.type }));
     },
     // players を渡すと（作成画面のプレビュー）その人たちで描く。写真がある問題は得点の上に写真
+    // 得点を前の値から数え上げる（H5）
+    countUp: function (el, from, to, ms) {
+        if (!el || from === to || typeof from !== 'number' || typeof to !== 'number') return;
+        const t0 = performance.now(), dur = ms || 900;
+        const step = (now) => {
+            if (!el.isConnected) return;
+            const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+            el.firstChild.nodeValue = String(Math.round(from + (to - from) * e));
+            if (k < 1) requestAnimationFrame(step);
+        };
+        el.firstChild.nodeValue = String(from);
+        requestAnimationFrame(step);
+    },
+    // 並びが変わった行を、前の場所から今の場所へ動かす（順位の追い抜き — H5）
+    //   before: { key: top(px) } を描く前に取って、描いた後に渡す
+    flipRows: function (box, sel, before) {
+        if (!box || !before) return;
+        box.querySelectorAll(sel).forEach(el => {
+            const k = el.dataset.k, was = before[k];
+            if (was === undefined) return;
+            const dy = was - el.offsetTop;
+            if (Math.abs(dy) < 2) return;
+            el.animate([{ transform: `translateY(${dy}px)` }, { transform: 'translateY(0)' }], { duration: 700, easing: 'cubic-bezier(0.2, 0.9, 0.3, 1)' });
+            if (dy > 0) { el.classList.add('vw-overtake'); setTimeout(() => el.classList.remove('vw-overtake'), 1400); }
+        });
+    },
+    tops: function (box, sel) {
+        const o = {};
+        if (box) box.querySelectorAll(sel).forEach(el => { if (el.dataset.k) o[el.dataset.k] = el.offsetTop; });
+        return o;
+    },
+
     renderScoreBoard: function (mainText, st, players, image) {
         this._scoreBoardSt = players ? null : st;
         mainText.style.flexDirection = 'column';
@@ -1616,14 +1654,17 @@ window.App.Viewer = {
         grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
         grid.style.fontSize = `${Math.max(3, Math.min(10, 40 / Math.ceil(Math.max(n, 1) / cols)))}cqh`;
         const answering = st.currentAnswerer || null;
+        const counts = [];
         grid.innerHTML = list.map(([id, p]) => {
             const score = p.periodScore || 0;
             const changed = this._sbPrev[id] !== undefined && this._sbPrev[id] !== score;
             const up = changed && score > this._sbPrev[id];
+            if (changed) counts.push([id, this._sbPrev[id], score]);
             this._sbPrev[id] = score;
             const cls = [id === answering ? 'sb-now' : '', p.isAlive === false ? 'sb-out' : '', changed ? (up ? 'sb-up' : 'sb-down') : ''].join(' ');
-            return `<div class="sb-card ${cls}"><div class="sb-name">${esc(p.name)}</div><div class="sb-score">${score}</div></div>`;
+            return `<div class="sb-card ${cls}" data-k="${esc(id)}"><div class="sb-name">${esc(p.name)}</div><div class="sb-score">${score}</div></div>`;
         }).join('') || '<div class="sb-empty">参加者を待っています</div>';
+        counts.forEach(([id, a, b]) => { const c = grid.querySelector(`.sb-card[data-k="${CSS.escape(id)}"] .sb-score`); this.countUp(c, a, b); });
     },
 
     renderRanking: function (container, isFinal, st) {
@@ -1654,6 +1695,7 @@ window.App.Viewer = {
             const fTop = st && typeof st.finalTop === 'number' ? st.finalTop : 0;
             const fRev = st && typeof st.finalReveal === 'number' ? st.finalReveal : fTop;
             const hiddenN = Math.max(0, fTop - fRev);
+            const prevRank = this._rankPrev || {}, prevScore = this._rankPrevScore || {};
             alive.slice(0, 10).forEach((p, i) => {
                 if (i < hiddenN) {
                     rows += `<div class="th-rank-row th-rank-hidden"><div class="th-rank-no">${p.rank}</div><div class="th-rank-name">？？？</div><div class="th-rank-score">—</div></div>`;
@@ -1661,8 +1703,11 @@ window.App.Viewer = {
                 }
                 // 同じ順位の人はまとめて開く
                 const justOpened = fTop && i < fTop && alive[hiddenN] && p.rank === alive[hiddenN].rank;
-                rows += `<div class="th-rank-row${p.rank <= 3 ? ` th-rank-top th-rank-${p.rank}` : ''}${justOpened ? ' th-rank-open' : ''}" style="animation-delay:${justOpened ? '0.1' : (0.2 + i * 0.12).toFixed(2)}s">
-                        <div class="th-rank-no">${p.rank}</div>
+                // 前の途中経過より上がった人は「↑」と、前の場所からせり上がる（H5）
+                const was = prevRank[p.name];
+                const upN = !fTop && was !== undefined && was > i ? was - i : 0;
+                rows += `<div class="th-rank-row${p.rank <= 3 ? ` th-rank-top th-rank-${p.rank}` : ''}${justOpened ? ' th-rank-open' : ''}${upN ? ' th-rank-up' : ''}" data-k="${esc(p.name)}" style="animation-delay:${justOpened ? '0.1' : (0.2 + i * 0.12).toFixed(2)}s">
+                        <div class="th-rank-no">${p.rank}${upN ? `<i class="th-rank-arrow">↑${upN}</i>` : ''}</div>
                         <div class="th-rank-name">${esc(p.name)}</div>
                         <div class="th-rank-score">${p.score}<span>${conf.gameType === 'timerace' ? '問正解' : '点'}</span>${p.time !== null ? `<small>${(p.time / 1000).toFixed(2)}秒</small>` : ''}</div>
                     </div>`;
@@ -1673,6 +1718,15 @@ window.App.Viewer = {
                     <div class="th-rank-list">${rows || '<div class="th-rank-empty">参加者がいません</div>'}</div>
                     ${isFinal && hiddenN === 0 ? '<div class="th-rank-foot">おめでとうございます</div>' : ''}
                 </div>`;
+            // 点を前の途中経過の値から数え上げる
+            if (!fTop) {
+                container.querySelectorAll('.th-rank-row[data-k]').forEach(el => {
+                    const k = el.dataset.k, cur = alive.find(a => a.name === k);
+                    if (cur && prevScore[k] !== undefined && prevScore[k] !== cur.score) setTimeout(() => this.countUp(el.querySelector('.th-rank-score'), prevScore[k], cur.score, 1000), 400);
+                });
+            }
+            this._rankPrev = {}; this._rankPrevScore = {};
+            alive.forEach((p, i) => { this._rankPrev[p.name] = i; this._rankPrevScore[p.name] = p.score; });
         });
     },
 

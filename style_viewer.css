@@ -776,3 +776,10 @@ img.q-photo.rv-img-zoom { transform: scale(3.2); }
 #viewer-answerer-chip.vw-chip-big { top: auto; right: auto; bottom: 3cqh; left: 50%; transform: translateX(-50%); gap: 2.4cqw; padding: 1.6cqh 4cqw; }
 #viewer-answerer-chip.vw-chip-big span { font-size: 3.6cqh; }
 #viewer-answerer-chip.vw-chip-big b { font-size: 7cqh; }
+
+/* 得点のカウントアップと順位の追い抜き（viewer.js countUp / flipRows — H5） */
+.th-rank .th-rank-row.th-rank-up { animation: thRankUp 0.9s cubic-bezier(0.2, 1, 0.3, 1) both; box-shadow: 0 0 0 0.35cqh #fbbf24, 0 0 3cqh rgba(251,191,36,0.45); }
+@keyframes thRankUp { 0% { transform: translateY(160%); opacity: 0; } 60% { transform: translateY(-8%); opacity: 1; } 100% { transform: none; opacity: 1; } }
+.th-rank-no { position: relative; }
+.th-rank-arrow { position: absolute; left: 50%; top: -1.4cqh; transform: translateX(-50%); padding: 0 0.6cqw; border-radius: 99px; background: #fbbf24; color: #1b1300; font-size: 2.2cqh; font-style: normal; font-weight: 900; line-height: 1.5; white-space: nowrap; }
+#viewer-roster .vr-p.vw-overtake { box-shadow: 0 0 0 0.3cqh #fbbf24, 0 0 2cqh rgba(251,191,36,0.6); }
