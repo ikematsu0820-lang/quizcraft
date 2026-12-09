@@ -228,6 +228,12 @@ App.PanelBoard = {
                 <option value="close">閉じて答えを見せる</option>
             </select></label>`);
         wrongSel.querySelector('select').value = (data && data.panelWrong === 'close') ? 'close' : 'keep';
+        const pickSel = mk(`<label class="pb-pick-wrap" style="display:flex; align-items:center; gap:4px; color:#fff; font-size:var(--fs-sm); white-space:nowrap;">次のパネル
+            <select id="pb-pick" style="height:26px; min-height:0; margin:0; padding:0 6px; width:auto;">
+                <option value="answerer">答える人が選ぶ</option>
+                <option value="winner">前に正解した人が選ぶ（早押し・指名）</option>
+            </select></label>`);
+        pickSel.querySelector('select').value = (data && data.panelPick === 'winner') ? 'winner' : 'answerer';
         const paste = mk(`<button type="button" id="pb-paste-btn" style="margin-left:auto; background:var(--qc-accent-soft); border:none; border-radius:8px; color:var(--qc-accent); padding:5px 12px; cursor:pointer; font-size:var(--fs-sm);">まとめて貼り付け</button>`);
         const add = mk(`<button type="button" id="pb-add-btn" style="margin-left:4px; background:var(--qc-accent-soft); border:none; border-radius:8px; color:var(--qc-accent); padding:5px 12px; cursor:pointer; font-size:var(--fs-sm);">＋ パネルを追加</button>`);
         // パネルごとに問題を出す（表＝ジャンル → 選ぶと問題 → 正解で答えに裏返る）
@@ -241,7 +247,7 @@ App.PanelBoard = {
             : '※答えは口頭。表（問題）が空欄なら番号だけ出す・点が空欄ならルールの配点'}</span>`);
         // パネルの配置（行数×列数）— 見た目の「パネルの配置」と同じ設定
         const layoutBtn = window.App.Design && window.App.Design.gridLayoutButton ? window.App.Design.gridLayoutButton('パネル') : null;
-        if (outside) { [qmodeChk, hint, wrongSel, layoutBtn, paste, add].filter(Boolean).forEach(el => outside.appendChild(el)); outside.classList.remove('hidden'); }
+        if (outside) { [qmodeChk, hint, wrongSel, pickSel, layoutBtn, paste, add].filter(Boolean).forEach(el => outside.appendChild(el)); outside.classList.remove('hidden'); }
         paste.onclick = () => this.openPaste(list);
         add.onclick = () => this.addRow(list, { label: '', answer: '', pts: '' });
     },
@@ -301,10 +307,16 @@ App.PanelBoard = {
                 <option value="close">閉じて答えを見せる</option>
             </select></label>`);
         wrongSel.querySelector('select').value = (data && data.panelWrong === 'close') ? 'close' : 'keep';
+        const pickSel = mk(`<label class="pb-pick-wrap" style="display:flex; align-items:center; gap:4px; color:#fff; font-size:var(--fs-sm); white-space:nowrap;">次のパネル
+            <select id="pb-pick" style="height:26px; min-height:0; margin:0; padding:0 6px; width:auto;">
+                <option value="answerer">答える人が選ぶ</option>
+                <option value="winner">前に正解した人が選ぶ（早押し・指名）</option>
+            </select></label>`);
+        pickSel.querySelector('select').value = (data && data.panelPick === 'winner') ? 'winner' : 'answerer';
         const btn = (id, text) => mk(`<button type="button" id="${id}" style="margin-left:4px; background:var(--qc-accent-soft); border:none; border-radius:8px; color:var(--qc-accent); padding:5px 12px; cursor:pointer; font-size:var(--fs-sm);">${text}</button>`);
         const addG = btn('pbq-add-genre', '＋ ジャンルを追加');
         const paste = btn('pb-paste-btn', 'まとめて貼り付け');
-        if (outside) { [hint, wrongSel, addG, paste].forEach(el => outside.appendChild(el)); outside.classList.remove('hidden'); }
+        if (outside) { [hint, wrongSel, pickSel, addG, paste].forEach(el => outside.appendChild(el)); outside.classList.remove('hidden'); }
         addG.onclick = () => this.addNewGenre(board);
         paste.onclick = () => this.openBoardPaste(board);
     },
@@ -584,6 +596,7 @@ App.PanelBoard = {
         // 盤面の上に出す題（問題文の欄）。空ならパネルクイズ
         if (this.board && !String(q.q || '').trim()) q.q = 'パネルクイズ';
         q.panelWrong = document.getElementById('pb-wrong')?.value === 'close' ? 'close' : 'keep';
+        q.panelPick = document.getElementById('pb-pick')?.value === 'winner' ? 'winner' : null;
         // 多答として読む所（一覧・未完成の判定など）のために答えも c/correct に
         q.c = panels.map(p => p.answer);
         q.correct = q.c.slice();
@@ -618,6 +631,9 @@ App.PanelBoard = {
                 finished: false,
                 revealAll: false,
                 wrongMode: q.panelWrong === 'close' ? 'close' : 'keep',
+                // 前に正解した人が次のパネルを選ぶ（早押し・指名で、解答者がまだいない時）
+                pickWinner: q.panelPick === 'winner',
+                chooser: null,
                 theme: q.q || '',
                 design: q.design || {},
             };
@@ -640,12 +656,13 @@ App.PanelBoard = {
             const players = App.Data.players || {};
             const OC = App.PanelBoard.OWN_COLORS;
             const ownColor = (id) => (id && pb.colors && pb.colors[id] !== undefined) ? OC[pb.colors[id] % OC.length] : null;
+            const chooser = this.pbChooser();
             window.db.ref(`rooms/${roomId}/status`).update({
                 step: 'panelboard',
                 qIndex: App.State.currentQIndex,
                 currentAnswerer: ans,
                 currentAnswererName: ans ? ((players[ans] && players[ans].name) || '---') : null,
-                isBuzzActive: mode === 'buzz' && !ans && !pb.finished,
+                isBuzzActive: mode === 'buzz' && !ans && !pb.finished && !chooser,
                 isTurnMode: mode !== 'buzz',
                 isNominateMode: mode === 'nominate' ? true : null,
                 pb: {
@@ -664,6 +681,8 @@ App.PanelBoard = {
                         n: Object.values(pb.status).filter(x => x.r === 'ok' && x.pid === id).length,
                     })).sort((a, b) => b.n - a.n),
                     sel: pb.sel,
+                    chooser: chooser,
+                    chooserName: chooser ? ((players[chooser] && players[chooser].name) || '---') : null,
                     // 問題付き: 選んだパネルの問題だけ送る（答えは送らない）
                     selQ: pb.panelQ && pb.sel !== null && pb.panels[pb.sel] ? (pb.panels[pb.sel].pq || null) : null,
                     seq: pb.seq,
@@ -693,11 +712,20 @@ App.PanelBoard = {
             this.renderPanelConsole();
         },
 
+        // 次のパネルを選ぶ人（解答者がいなくて、まだパネルが選ばれていない時だけ）
+        pbChooser: function () {
+            const pb = this._pb;
+            if (!pb || pb.finished || !pb.pickWinner || !pb.chooser) return null;
+            if (pb.sel !== null || this.pbAnswerer()) return null;
+            const pl = (App.Data.players || {})[pb.chooser];
+            return pl && pl.isAlive !== false ? pb.chooser : null;
+        },
+
         // 解答者が自分の端末で番号を押した（players/{id}/pbPick）
         processPanelPick: function (players) {
             const pb = this._pb;
             if (!pb || pb.finished) return;
-            const cur = this.pbAnswerer();
+            const cur = this.pbAnswerer() || this.pbChooser();
             const pick = cur && players && players[cur] && players[cur].pbPick;
             if (!pick) return;
             window.db.ref(`rooms/${App.State.currentRoomId}/players/${cur}/pbPick`).remove();
@@ -732,6 +760,7 @@ App.PanelBoard = {
                 pb.status[idx] = { r: 'ok', by: name, pid };
                 if (!pb.colors) pb.colors = {};
                 if (pb.colors[pid] === undefined) pb.colors[pid] = Object.keys(pb.colors).length;
+                pb.chooser = pid;
                 this.recordWinner(pid, name);
             } else {
                 delta = -this._wrongLoss(q);
@@ -844,7 +873,9 @@ App.PanelBoard = {
             const pid = this.pbAnswerer();
             const players = App.Data.players || {};
             const ansName = pid ? ((players[pid] && players[pid].name) || '---') : null;
+            const chooser = this.pbChooser();
             const who = pb.finished ? 'ボード終了' : ansName ? `解答者：<b style="color:var(--qc-accent);">${esc(ansName)}</b>`
+                : chooser ? `次のパネル：<b style="color:var(--qc-accent);">${esc((players[chooser] && players[chooser].name) || '---')}</b> さんが選択中`
                 : mode === 'buzz' ? '早押し受付中（押した人が答えます）' : mode === 'nominate' ? '名前を押して指名' : '解答者待ち';
             // モニターと同じ並びにする（配置が未設定なら自動）
             let cols = App.PanelBoard.gridCols(pb.design) || Math.min(5, App.PanelBoard.cols(pb.panels.length));
@@ -1094,10 +1125,13 @@ function renderPlayerPanelBoard(st, p) {
     box.classList.remove('hidden');
     const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     const panels = pb.panels || [];
-    const mine = st.currentAnswerer === myPlayerId && !pb.finished;
+    const picker = !pb.finished && pb.chooser === myPlayerId && (pb.sel === null || pb.sel === undefined);
+    const mine = (st.currentAnswerer === myPlayerId || picker) && !pb.finished;
     const out = p.isAlive === false || p.cleared;
     let status;
     if (pb.finished) status = '<div class="pbp-status">このボードは終了しました</div>';
+    else if (picker) status = '<div class="pbp-status mine">次のパネルを選ぶ<small>前の問題の正解者の特典</small></div>';
+    else if (pb.chooser && (pb.sel === null || pb.sel === undefined)) status = `<div class="pbp-status">${esc(pb.chooserName || '---')} さんが次のパネルを選択中</div>`;
     else if (mine) {
         // パネルクイズ（ボード）は番号がないので、ジャンルと点で伝える
         const selName = (i) => pb.board ? `${(panels[i] && panels[i].label) || ''} ${(panels[i] && panels[i].pts) ?? ''}点` : `${i + 1}番`;
