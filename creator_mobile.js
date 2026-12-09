@@ -1386,6 +1386,9 @@ App.CreatorDraft = {
         bar.classList.add('hidden');
         if (!d || !Array.isArray(d.questions) || !d.questions.length) return;
         if ((d.setId || null) !== (setId || null)) return;
+        // 新しく作る時は、同じ形式の下書きだけ勧める（一問一答の下書きが選択式を開いた時に出ていた）
+        const sel = document.getElementById('creator-q-type');
+        if (!setId && d.groupType && sel && sel.value && d.groupType !== sel.value) return;
         const when = new Date(d.savedAt);
         const hhmm = `${when.getMonth() + 1}/${when.getDate()} ${String(when.getHours()).padStart(2, '0')}:${String(when.getMinutes()).padStart(2, '0')}`;
         bar.querySelector('.cm-draft-text').textContent =
@@ -1462,6 +1465,8 @@ App.CreatorDraft = {
         };
     };
     after('init', function () { App.CreatorDraft.offer(null); });
+    // 形式を決めて開いた時は、形式が決まってから勧め直す（違う形式の下書きは出さない）
+    after('initWithType', function () { App.CreatorDraft.offer(null); });
     after('initWithType', function () { App.CreatorMobile.onOpen({ fresh: true }); });
     after('loadSet', function (key) { App.CreatorMobile.onOpen({ fresh: false }); App.CreatorDraft.offer(key); });
     after('renderList', function () {

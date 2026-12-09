@@ -538,6 +538,8 @@ window.App.bindEvents = function () {
                     { label: 'やめる', value: null, kind: 'plain' },
                 ]);
                 if (!pick) return;
+                // 「保存せずに戻る」は下書きも捨てる（次に別の形式を開いた時に「保存していない下書き」と出ていた）
+                if (pick === 'discard' && window.App.CreatorDraft) { clearTimeout(window.App.CreatorDraft._soon); window.App.CreatorDraft.clear(); }
                 if (pick === 'save') {
                     const C = window.App.Creator;
                     try { if (window.App.CreatorScript && window.App.CreatorScript.commitDraftSilently) window.App.CreatorScript.commitDraftSilently(); } catch (e) { /* noop */ }
