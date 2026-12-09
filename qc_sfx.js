@@ -7,6 +7,7 @@
  *     wrong    … 不正解のブブー
  *     drumroll … 発表前のドラムロール（最終結果の順位を開く前）
  *     fanfare  … 最後のファンファーレ（1位の発表）
+ *     flip     … 解答オープンのめくる音（D12）
  *   セットのデザインで音を選んでいる時はそちらが優先（player.js の playSound）。
  *   モニターの埋め込み（解答者のスマホの上・司会者の PC の縮小表示）では鳴らさない。
  * =======================================================*/
@@ -14,6 +15,16 @@ window.App = window.App || {};
 
 App.Sfx = {
     _ctx: null,
+    // 効果音の音量（0〜1）— セットのデザインの「効果音の音量」（D12。BGMの音量とは別）
+    vol: 1,
+    // デザイン（q.design）から音量を読む: sfxVol・bgmVol は 0〜100、空は100
+    volOf: function (design, key) {
+        const v = design && design[key];
+        if (v === undefined || v === null || v === '') return 1;
+        const n = Number(v);
+        return isNaN(n) ? 1 : Math.max(0, Math.min(1, n / 100));
+    },
+    setFromDesign: function (design) { this.vol = this.volOf(design, 'sfxVol'); },
     muted: function () {
         try {
             const q = new URLSearchParams(location.search);
@@ -69,8 +80,9 @@ App.Sfx = {
         const c = this.ctx();
         if (!c) return false;
         if (c.state === 'suspended') c.resume().catch(() => {});
+        if (!(this.vol > 0)) return true; // 音量0: 鳴らさない
         const out = c.createGain();
-        out.gain.value = 0.8;
+        out.gain.value = 0.8 * this.vol;
         out.connect(c.destination);
         const t = c.currentTime + 0.02;
         if (name === 'buzz') {
@@ -88,6 +100,21 @@ App.Sfx = {
         } else if (name === 'fanfare') {
             const n = [[523.3, 0, 0.14], [523.3, 0.16, 0.14], [523.3, 0.32, 0.14], [659.3, 0.48, 0.3], [784, 0.82, 0.18], [659.3, 1.02, 0.14], [784, 1.18, 0.9]];
             n.forEach(([f, dt, d]) => { this._tone(c, out, f, t + dt, d, 'triangle', 0.32); this._tone(c, out, f * 2, t + dt, d, 'sine', 0.08); });
+        } else if (name === 'flip') {
+            // 解答オープンのめくる音（紙をめくる「パサッ」）— D12
+            const len = Math.floor(c.sampleRate * 0.12);
+            const buf = c.createBuffer(1, len, c.sampleRate);
+            const data = buf.getChannelData(0);
+            for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2);
+            const src = c.createBufferSource();
+            src.buffer = buf;
+            const f = c.createBiquadFilter();
+            f.type = 'highpass'; f.frequency.value = 1800;
+            const g = c.createGain();
+            g.gain.value = 0.5;
+            src.connect(f); f.connect(g); g.connect(out);
+            src.start(t);
+            this._tone(c, out, 660, t + 0.02, 0.06, 'triangle', 0.06);
         } else return false;
         return true;
     },

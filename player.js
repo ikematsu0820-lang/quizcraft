@@ -342,7 +342,10 @@ function playSound(url) {
             if (ctx.state === 'suspended') ctx.resume().catch(() => {});
             const src = ctx.createBufferSource();
             src.buffer = buf;
-            src.connect(ctx.destination);
+            // 効果音の音量（デザインの「効果音の音量」）— D12
+            const g = ctx.createGain();
+            g.gain.value = (window.App && window.App.Sfx) ? window.App.Sfx.vol : 1;
+            src.connect(g); g.connect(ctx.destination);
             src.start(0);
             return;
         } catch (e) { /* 下の HTMLAudio にフォールバック */ }
@@ -350,6 +353,7 @@ function playSound(url) {
     // まだデコードできていない時だけ従来の方法で鳴らし、次回用にデコードする
     try {
         const audio = new Audio(url);
+        audio.volume = (window.App && window.App.Sfx) ? window.App.Sfx.vol : 1;
         audio.play().catch(() => {}); // ignore autoplay-block errors
     } catch (e) { /* noop */ }
     decodeSound(url);
@@ -671,6 +675,7 @@ function startPlayerListener(roomId, playerId) {
                         if (pv) pv.classList.toggle('pth', useColor && !!(qd.themeId || qd.accentColor));
                     }
                     resolvePlayerSounds(q, roomId);
+                    if (window.App && window.App.Sfx) window.App.Sfx.setFromDesign(q.design);
                     renderPlayerQuestion(q, roomId, playerId);
                     updateUI();
                 }

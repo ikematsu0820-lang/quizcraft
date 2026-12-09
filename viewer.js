@@ -71,6 +71,7 @@ window.App.Viewer = {
         const audio = this.getSeAudio(data);
         const start = () => {
             audio.currentTime = 0;
+            audio.volume = window.App.Sfx ? window.App.Sfx.vol : 1;
             audio.play().catch(err => {
                 if (err && err.name === 'NotAllowedError') this.showSoundUnlock();
             });
@@ -107,6 +108,10 @@ window.App.Viewer = {
 
     updateThinkingBgm: function (st, q) {
         const d = (q && q.design) || {};
+        // 音量はBGMと効果音で別々（D12）
+        if (window.App.Sfx) window.App.Sfx.setFromDesign(d);
+        const bgmVol = window.App.Sfx ? window.App.Sfx.volOf(d, 'bgmVol') : 1;
+        if (this._bgmAudio) this._bgmAudio.volume = bgmVol;
         const want = (d.bgmThinking && d.bgmThinking.startsWith('data:')) ? d.bgmThinking : null;
         // 早押しで誰かが押した（ピンポン）瞬間は BGM を止める。誤答で
         // 早押し受付に戻ったら、止めた所から続きを流す。
@@ -123,6 +128,7 @@ window.App.Viewer = {
             }
             this._bgmUrl = want;
             this._bgmAudio = this.getBgmAudio(want);
+            this._bgmAudio.volume = bgmVol;
             if (this._bgmAudio.paused) {
                 const entry = this._bgmCache[want];
                 const start = () => {
@@ -1446,7 +1452,7 @@ window.App.Viewer = {
 
             if (p._key) this._answerCards[p._key] = card;
             // 1枚ずつめくる（「1人ずつ」の時は司会者がめくる）
-            if (!oneByOne) setTimeout(() => { card.style.transform = 'rotateY(180deg)'; }, 800 + (i * 150));
+            if (!oneByOne) setTimeout(() => { card.style.transform = 'rotateY(180deg)'; if (i < 6 && window.App.Sfx) window.App.Sfx.play('flip'); }, 800 + (i * 150));
         });
         container.appendChild(grid);
         requestAnimationFrame(() => { try { this.fitAnswerText(grid); } catch (e) { /* noop */ } });
@@ -1493,7 +1499,9 @@ window.App.Viewer = {
     // 司会者がめくった札だけ表に
     flipOpened: function (opened) {
         const cards = this._answerCards || {};
-        Object.keys(opened || {}).forEach(k => { if (opened[k] && cards[k] && cards[k].style.transform !== 'rotateY(180deg)') cards[k].style.transform = 'rotateY(180deg)'; });
+        let n = 0;
+        Object.keys(opened || {}).forEach(k => { if (opened[k] && cards[k] && cards[k].style.transform !== 'rotateY(180deg)') { cards[k].style.transform = 'rotateY(180deg)'; n++; } });
+        if (n && window.App.Sfx) window.App.Sfx.play('flip'); // めくる音（D12）
     },
 
     // 正解と判定されたカードだけ背景を赤に（不正解・未判定は白のまま）

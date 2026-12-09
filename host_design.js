@@ -283,6 +283,8 @@ App.Design = {
                 <span style="font-size:var(--fs-sm); color:#8b8b95; white-space:nowrap;">${label}</span>
             </div>
         `;
+        // 音量（D12）— BGMと効果音を別々に。空は100
+        const VOL_OPTS = [{ v: '', t: '100' }, { v: '75', t: '75' }, { v: '50', t: '50' }, { v: '25', t: '25' }, { v: '0', t: '消す' }];
         const ALIGN_OPTS = [{ v: 'left', t: '左寄せ' }, { v: 'center', t: '中央' }, { v: 'right', t: '右寄せ' }];
         // 問題文の文字サイズ — px の自由入力だと大きさを毎回手探りする
         // ことになるので、Wordのフォントサイズのように選ぶだけのプリ
@@ -574,6 +576,10 @@ App.Design = {
                         ${soundTile('ボタン音', 'seButton', window.App.Icons.svg('button'))}
                         ${soundTile('正解音', 'seCorrect', window.App.Icons.svg('correct'))}
                         ${soundTile('不正解音', 'seWrong', window.App.Icons.svg('wrong'))}
+                    </div>
+                    <div style="display:flex; gap:6px; margin-bottom:8px;">
+                        ${miniSelect('BGMの音量', 'bgmVol', VOL_OPTS)}
+                        ${miniSelect('効果音の音量', 'sfxVol', VOL_OPTS)}
                     </div>
                 `;
             },
@@ -1161,7 +1167,7 @@ App.Design = {
             <div style="display:flex; gap:0; margin:-4px -4px 14px; border-radius:8px; overflow:hidden; border:1px solid #333;">
                 ${tabs.map(t => `
                     <button type="button" class="design-subtab-btn" data-tab="${t.key}" style="
-                        flex:1; height:32px; box-sizing:border-box; padding:0 2px; font-size:var(--fs-sm); font-weight:400; border:none; cursor:pointer;
+                        flex:1 1 auto; height:32px; box-sizing:border-box; padding:0 4px; white-space:nowrap; letter-spacing:0; font-size:var(--fs-sm); font-weight:400; border:none; cursor:pointer;
                         display:flex; align-items:center; justify-content:center;
                         background:${this._activeDesignTab === t.key ? '#26262d' : '#1f1f24'}; color:${this._activeDesignTab === t.key ? '#e5e5e8' : '#8b8b95'};
                     ">${t.label}</button>
