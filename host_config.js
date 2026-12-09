@@ -235,8 +235,8 @@ App.Config = {
                         <option value="end" ${buzzAction === 'end' ? 'selected' : ''}>その問題は終わり</option>
                     </select>`, '')}
                 </div>
-                ${this.advancedBlock('buzzWrong', adv)}
-            `;
+                ${adv}
+            `; // 休み・押し直しは大事なので詳細設定に入れない（G12）
         } else if (mode === 'turn') {
             // 回し方（ダウトが出るまで回す）はダウトの時だけ — 多答では毎問次の人から
             const showRotateMode = isDobon;

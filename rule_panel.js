@@ -412,7 +412,7 @@ App.RulePanel = {
         const noLoss = conf.gameType === 'survival' || conf.gameType === 'timerace';
         // 賭ける時は、賭けた点がそのまま減る（減点の欄は出さない）
         const deduct = noLoss || conf.scoreType === 'bet' ? '' : this.row('減点', this.num('rp-deduct', loss, '点', { zero: 'しない' }));
-        const survival = conf.gameType === 'survival' ? this.row('誤答者', `<p class="rp-fixed"><b>ミス1回</b></p>`) : '';
+        const survival = conf.gameType === 'survival' ? this.row('サバイバル', `<p class="rp-fixed"><b>ミス1回</b></p>`) : '';
 
         box.innerHTML = `
             ${this.head('誤答')}
@@ -468,7 +468,7 @@ App.RulePanel = {
             basic = this.row('脱落', this.num('rp-lives', conf.survivalLives || 1, '回ミスで脱落', { min: 1 }))
                 + this.result(conf.mode === 'normal' ? '誤答と無解答がミス' : '誤答がミス');
             const endN = Number(conf.survivalEndCount) || 0;
-            adv = this.row('終了', this.num('rp-surv-end', endN, '人残ったら終了', { zero: '最後の1人' }));
+            basic += this.row('終了', this.num('rp-surv-end', endN, '人残ったら終了', { zero: '1' })); // 大事なので詳細設定に入れない（G12）
             if (RE.can('survivalSlowDrop', ctx).ok) adv += this.row('正解が遅い人も脱落', this.num('rp-sp-slow', parseInt(conf.survivalSlowDrop) || 0, '人（毎問）', { zero: 'しない' }));
         } else if (gt === 'winthrough') {
             const by = conf.winBy === 'correct' ? 'correct' : 'score';
@@ -477,7 +477,7 @@ App.RulePanel = {
                     ${this.select('rp-win-by', [{ v: 'score', t: '点で勝ち抜け' }, { v: 'correct', t: '問正解で勝ち抜け' }], by)}
                 </div>`)
                 + this.row('失格', this.num('rp-win-dq', Number(conf.winDqMisses) || 0, '回ミスで失格', { zero: 'なし' }));
-            adv = this.row('終了', this.num('rp-win-quota', Number(conf.winQuota) || 0, '人勝ち抜けたら終了', { zero: '最後まで' }));
+            basic += this.row('終了', this.num('rp-win-quota', Number(conf.winQuota) || 0, '人勝ち抜けたら終了', { zero: '最後まで' }));
         } else if (gt === 'timerace') {
             basic = this.result('正解数で競う。同じ数なら合計時間が短い人が上');
         }
@@ -546,11 +546,13 @@ App.RulePanel = {
         } else if (on && kind === 'personal') {
             expire += this.row('持ち時間が0', '<p class="rp-fixed"><b>脱落</b></p>');
         }
+        // 答える人の時計が0 — 「答える時間」のすぐ下に（G12。離れた所にあって見つけにくかった）
+        let ansExpire = '';
         if (canSec && ansSec > 0 && ctx.isPanel) {
-            expire += this.row('答える人の時計が0', '<p class="rp-fixed"><b>誤答</b></p>');
+            ansExpire += this.row('時計が0', '<p class="rp-fixed"><b>誤答</b></p>');
         } else if (canSec && ansSec > 0) {
             const ae = conf.answerSecOnExpire === 'pass' ? 'pass' : 'wrong';
-            expire += this.row('答える人の時計が0', this.select('rp-t-ans-expire', [
+            ansExpire += this.row('時計が0', this.select('rp-t-ans-expire', [
                 { v: 'wrong', t: '誤答にする' },
                 { v: 'pass', t: conf.mode === 'buzz' ? 'もう一度押せるように戻す' : conf.mode === 'nominate' ? '誤答にせず指名し直す' : '誤答にせず次の人へ' },
             ], ae));
@@ -572,7 +574,7 @@ App.RulePanel = {
             ${this.tiles('tclock', tiles, clock)}
             ${on ? this.row(kind === 'personal' ? '1人の持ち時間' : kind === 'pool' ? '全部で' : '1問', this.num('rp-t-secs', secs, '秒', { min: 1 })) : ''}
             ${on && kind === 'personal' ? this.result('答える番の間だけ減る。0で脱落') : ''}
-            ${canSec ? `${hd('答える時間')}${this.row(whoLabel, this.num('rp-answer-sec', ansSec, '秒', { zero: 'なし' }))}` : ''}
+            ${canSec ? `${hd('答える時間')}${this.row(whoLabel, this.num('rp-answer-sec', ansSec, '秒', { zero: 'なし' }))}${ansExpire}` : ''}
             ${expire ? `${hd('時間が来たら')}${expire}` : ''}
             ${ctx.isAssoc ? `${hd('ヒント')}${this.row('ヒントを開く', this.num('rp-hint-sec', Number(conf.hintAutoSec) || 0, '秒ごとに自動', { zero: '司会者が開く' }))}` : ''}
             ${adv ? this.Cfg().advancedBlock('time', adv) : ''}`;
