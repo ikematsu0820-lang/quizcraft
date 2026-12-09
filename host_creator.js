@@ -812,7 +812,7 @@ window.App.Creator = {
             unit.value = (data && data.unit) || '';
             unit.style.cssText = 'width:110px; height:26px; min-height:0; margin:0; padding:0 6px;';
             const wrap = (label, el) => { const l = document.createElement('label'); l.style.cssText = 'display:flex; align-items:center; gap:4px; color:#fff; font-size:var(--fs-sm); white-space:nowrap;'; l.append(label, el); return l; };
-            addOutside(wrap('ルール', ruleSel));
+            addOutside(wrap('勝ち方', ruleSel));
             addOutside(wrap('目標', target));
             addOutside(wrap('単位', unit));
             // 遊び方の説明文は出さない（ルールの選択肢の名前で分かる）

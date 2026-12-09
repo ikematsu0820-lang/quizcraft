@@ -1648,7 +1648,7 @@ function renderPlayerNumGame(st, p) {
     } else if (isMyTurn && ng.resolved) {
         status = `<div class="ng-status">選びました。次の人を待っています</div>`;
     } else if (isMyTurn) {
-        status = `<div class="ng-status mine">あなたの番です！ 項目を選んでください</div>`;
+        status = `<div class="ng-status mine">あなたの番 — 項目を選ぶ</div>`;
     } else if (out[myPlayerId]) {
         status = `<div class="ng-status">${out[myPlayerId] === 'bust' ? '目標を超えました…' : 'ストップしました'}（${myTotal}${unit}）</div>`;
     } else {

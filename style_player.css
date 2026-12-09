@@ -814,8 +814,9 @@
 }
 
 .turn-order-item.is-me {
-    border: 1px solid #9b59b6;
-    background: rgba(155, 89, 182, 0.05);
+    border: 2px solid #7c3aed;
+    background: #ede9fe;
+    font-weight: 500;
 }
 
 .turn-order-item.is-active {
@@ -1641,6 +1642,10 @@ body.written-buzz #player-game-view .hw-actions { justify-content: flex-end; }
 #player-numgame .ng-item:disabled:not(.used) { opacity: 0.55; cursor: default; }
 #player-numgame .ng-item.used { background: rgba(255, 255, 255, 0.12); color: rgba(255, 255, 255, 0.6); box-shadow: none; }
 #player-numgame .ng-item.used b { color: #fbbf24; }
+/* 項目が少ない時は2列で大きく、画面の真ん中に（上に小さく寄っていた） */
+#player-numgame .ng-grid:not(.ng-dense) { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(72px, 120px); align-content: center; gap: 10px; }
+#player-numgame .ng-grid:not(.ng-dense) .ng-item { font-size: 1.15em; }
+#player-numgame .ng-stand-btn { order: 9; padding: 12px 28px; }
 @media (orientation: landscape) {
     #player-numgame .ng-grid { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); }
 }

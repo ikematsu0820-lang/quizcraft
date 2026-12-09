@@ -1232,7 +1232,7 @@ body.tp-open :is(#unified-toggle-container, #test-view-dock) { display: none !im
 #tp-remote.tp-mon .tp-grid { flex: 1; min-height: 0; gap: 1vh; }
 #tp-remote.tp-pl { background: #140c2c; padding: calc(16px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom)); color: #fff; }
 #tp-remote.tp-pl .tp-msg { text-align: center; font-weight: 800; margin-bottom: 12px; }
-#tp-remote.tp-pl .tp-board { flex: 1; min-height: 0; display: flex; flex-direction: column; font-size: 16px; }
+#tp-remote.tp-pl .tp-board { flex: 1; min-height: 0; display: flex; flex-direction: column; font-size: 20px; }
 #tp-remote.tp-pl .tp-grid { flex: 1; min-height: 0; max-height: 70vh; }
 /* マスはほぼ正方形に（盤面の縦横比 = 列:行）— 入る大きさの中で一番大きく */
 #tp-host .tp-board, #tp-remote .tp-board { align-items: center; justify-content: center; }
@@ -1280,7 +1280,7 @@ body.tp-open :is(#unified-toggle-container, #test-view-dock) { display: none !im
 .tp-cell.cur { box-shadow: inset 0 0 0 3px #fbbf24; }
 /* 陣取り: マスの表の字・司会者だけに見える答え・お題 */
 .tp-cell .tp-lb { font-size: 0.95em; font-weight: 900; color: #e5e5e8; line-height: 1.15; max-width: 94%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tp-cell .tp-no { font-size: 0.7em; opacity: 0.75; }
+.tp-cell:has(.tp-lb) .tp-no { font-size: 0.7em; opacity: 0.75; }
 .tp-cell.own .tp-lb { color: #fff; opacity: 0.85; }
 .tp-cell .tp-ans { font-size: 0.6em; font-weight: 700; color: #fbbf24; max-width: 94%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tp-cell.cur { box-shadow: 0 0 0 3px #fbbf24, 0 0 18px rgba(251,191,36,0.6); z-index: 2; }

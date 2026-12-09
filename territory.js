@@ -468,6 +468,10 @@ App.Territory = {
         if (ov.parentNode !== parent) parent.appendChild(ov);
         const me = typeof myPlayerId !== 'undefined' ? myPlayerId : null;
         // 解答者の早押しの間は、下の押し面をあけておく
+        // 解答者は上の名前・得点の帯を隠さないよう、その下から盤を出す
+        const bar = this._role === 'player' ? document.getElementById('player-status-bar') : null;
+        const barB = bar && bar.offsetParent ? Math.round(bar.getBoundingClientRect().bottom) : 0;
+        ov.style.top = barB ? `${barB + 4}px` : '';
         ov.className = (this._role === 'viewer' ? 'tp-mon' : 'tp-pl') + (this._role === 'player' && tp.phase === 'open' && tp.mode === 'buzz' ? ' tp-pad' : '');
         const players = this._remote.players || {};
         const mine = this._role === 'player' && tp.phase === 'pick' && tp.picking && tp.picking === me;
