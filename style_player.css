@@ -1375,7 +1375,8 @@
  * =======================================================*/
 #player-game-view,
 #respondent-view {
-    background: linear-gradient(135deg, #4338ca 0%, #7c3aed 48%, #db2777 100%) !important;
+    /* モニター・作る画面と同じ、黒に金のあかり（前は紫〜ピンクで、ほかの画面とつながらなかった） */
+    background: radial-gradient(120% 70% at 50% 0%, #2b2516 0%, #141417 55%, #0a0a0c 100%) !important;
     background-attachment: fixed !important;
     color: #fff !important;
 }
@@ -1387,9 +1388,9 @@
     box-shadow: 0 12px 32px rgba(30, 27, 75, 0.35) !important;
 }
 #respondent-view #join-room-btn {
-    background: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%) !important;
+    background: linear-gradient(135deg, #c9a24a 0%, #a8863a 100%) !important;
     color: #fff !important;
-    box-shadow: 0 8px 20px rgba(239, 68, 68, 0.4) !important;
+    box-shadow: 0 8px 20px rgba(201, 162, 74, 0.35) !important;
 }
 
 /* ヘッダー（名前・得点） */
@@ -1398,7 +1399,7 @@
     border: none !important;
     box-shadow: 0 6px 18px rgba(30, 27, 75, 0.3) !important;
 }
-#player-game-view .player-name { color: #4338ca !important; text-shadow: none !important; }
+#player-game-view .player-name { color: #8a6d2c !important; text-shadow: none !important; }
 #player-game-view .score-header { color: #1f2937 !important; }
 #player-game-view .score-header span:not(.score-rank) { color: #f59e0b !important; }
 /* 「○○の番です」— 読みやすい黄色の札に */
@@ -1625,7 +1626,7 @@ body.written-buzz #player-game-view .hw-actions { justify-content: flex-end; }
 #player-numgame .ng-status.lose { background: rgba(225, 29, 72, 0.8); font-size: 1.2em; }
 #player-numgame .ng-stand-btn {
     align-self: center; padding: 8px 22px; border-radius: 999px; border: none; font-weight: 900;
-    background: #fff; color: #7c3aed; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2); cursor: pointer;
+    background: #fff; color: #8a6d2c; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2); cursor: pointer;
 }
 #player-numgame .ng-grid {
     flex: 1; min-height: 0; overflow-y: auto;
@@ -1635,7 +1636,7 @@ body.written-buzz #player-game-view .hw-actions { justify-content: flex-end; }
 #player-numgame .ng-item {
     min-height: 52px; padding: 6px; border: none; border-radius: 10px; cursor: pointer;
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-    background: linear-gradient(135deg, #2563eb, #7c3aed); color: #fff; font-weight: bold; font-size: 0.85em;
+    background: linear-gradient(135deg, #c9a24a, #a8863a); color: #fff; font-weight: bold; font-size: 0.85em;
     box-shadow: 0 4px 0 rgba(0, 0, 0, 0.22);
 }
 #player-numgame .ng-item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
