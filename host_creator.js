@@ -573,17 +573,19 @@ window.App.Creator = {
                 // まるばつ: ○ と × の2つ固定（文字は変えられない・消せない）
                 const corr = (data && Array.isArray(data.correct)) ? data.correct : [];
                 ['○', '×'].forEach((mark, i) => this.addChoiceInput(choicesDiv, i, mark, corr.includes(i)));
+                // 〇×は大きなタイル2つ。選んだ方は金の枠と「正解」（周りの金のトーンに合わせる）
+                choicesDiv.classList.add('cf-ox');
                 choicesDiv.querySelectorAll('.choice-row').forEach((row, i) => {
                     const inp = row.querySelector('.choice-text-input');
-                    if (inp) {
-                        inp.readOnly = true;
-                        inp.style.setProperty('text-align', 'center', 'important');
-                        inp.style.setProperty('font-weight', '900', 'important');
-                        inp.style.setProperty('color', i === 0 ? '#ff4d4d' : '#3b82f6', 'important');
-                    }
+                    if (inp) { inp.readOnly = true; inp.tabIndex = -1; inp.style.setProperty('display', 'none', 'important'); } // 値（○/×）は保存のために残す
                     row.querySelector('.choice-label-text')?.remove();
                     row.querySelectorAll('.choice-frame > button').forEach(b => b.remove()); // ×（削除）ボタン
+                    const face = document.createElement('div');
+                    face.className = 'cf-ox-face';
+                    face.innerHTML = `<b style="font-size:48px; line-height:1;">${i === 0 ? '○' : '×'}</b><span class="cf-ox-tag">正解</span>`;
+                    row.querySelector('.choice-frame')?.prepend(face);
                 });
+                this.paintOx(choicesDiv);
             } else if (data && data.c && data.c.length > 0) {
                 if (data.multi) this.choiceSubtype = 'multi';
                 else this.choiceSubtype = 'single';
@@ -608,7 +610,9 @@ window.App.Creator = {
                     if (window.App.Data.currentConfig) window.App.Data.currentConfig.sameChoices = on;
                 });
             }
-            if (optionsExtra) {
+            // 〇×は2つだけで並びを混ぜる意味がないので、シャッフルは出さない（保存時は混ぜない）
+            if (optionsExtra && this.oxMode) optionsExtra.innerHTML = '';
+            else if (optionsExtra) {
                 optionsExtra.innerHTML = `
                     <div style="margin-bottom:14px;">
                         <label style="display:flex; align-items:center; gap:6px; cursor:pointer; color:#8b8b95; font-size:var(--fs-sm);">
@@ -904,7 +908,7 @@ window.App.Creator = {
         const shuffleChk = document.getElementById('choice-shuffle-chk');
         return {
             c, correct, multi: false,
-            shuffle: shuffleChk ? shuffleChk.checked : true,
+            shuffle: this.oxMode ? false : (shuffleChk ? shuffleChk.checked : true),
             qNumText: this.qNumText || ''
         };
     },
@@ -1500,6 +1504,16 @@ window.App.Creator = {
         const M = window.App.CreatorMobile;
         return !!(M && M.isMobile());
     },
+    // 〇×のタイル: 選んだ方だけ金の枠・明るい印・「正解」。選んでいない方は沈める
+    paintOx: function (parent) {
+        parent.querySelectorAll('.choice-row').forEach(r => {
+            const on = !!r.querySelector('.choice-correct-chk')?.checked;
+            r.classList.toggle('is-correct', on);
+            // 枠は外して、中のタイル（.cf-ox-face）だけで見せる（色は style_host.css）
+            const f = r.querySelector('.choice-frame');
+            if (f) { f.style.background = 'transparent'; f.style.border = 'none'; f.style.padding = '0'; }
+        });
+    },
     rowBackground: function (checked) {
         const c = this.plainEditing() ? '' : (window.App.Data.currentDesign || {}).cBgColor;
         const rgb = this.choiceSubtype === 'multi' ? '220, 38, 38' : '201, 162, 74'; // ダウトは赤
@@ -1593,6 +1607,7 @@ window.App.Creator = {
                 const c = r.querySelector('.choice-correct-chk');
                 if (f && c) f.style.background = this.rowBackground(c.checked);
             });
+            if (this.oxMode) this.paintOx(parent);
         };
 
         // Click row body to toggle correct
@@ -2087,7 +2102,7 @@ window.App.Creator = {
 
             // Save shuffle setting
             const shuffleChk = document.getElementById('choice-shuffle-chk');
-            newQ.shuffle = shuffleChk ? shuffleChk.checked : true;
+            newQ.shuffle = this.oxMode ? false : (shuffleChk ? shuffleChk.checked : true);
 
         }
         else if (normalizedType === 'letter_select') {

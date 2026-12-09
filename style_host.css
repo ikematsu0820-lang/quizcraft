@@ -6408,3 +6408,10 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
 .cp-empty > span { display: block; }
 .cp-empty .cp-empty-k { margin-top: 10px; color: #6b6b74; }
 .cp-empty .cp-empty-ex { margin: 4px auto 0; padding: 8px 12px; text-align: left; width: fit-content; max-width: 100%; box-sizing: border-box; background: #0c0c0f; border: 1px dashed rgba(255,255,255,0.2); border-radius: 8px; color: #a1a1aa; font: inherit; line-height: 1.6; white-space: pre-wrap; }
+
+/* 〇×のタイル（host_creator.js paintOx）— 選んだ方は金の枠と「正解」。周りの入力欄と同じ暗い地と細い線 */
+#creator-choices-list.cf-ox .choice-correct-chk { position: absolute; opacity: 0; pointer-events: none; }
+.cf-ox-face { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; min-height: 104px; border-radius: 12px; border: 1px solid #3d3d46; background: #0b0b0e; color: #5e5e67; transition: border-color 0.15s, background 0.15s, color 0.15s; }
+.is-correct > .choice-frame > .cf-ox-face { border: 2px solid #c9a24a; background: rgba(201, 162, 74, 0.14); color: #f3e6c4; }
+.cf-ox-tag { display: none; position: absolute; top: 8px; right: 8px; padding: 1px 8px; border-radius: 99px; background: #c9a24a; color: #1b1300; font-size: var(--fs-xs); font-weight: 500; }
+.is-correct .cf-ox-tag { display: inline-block; }

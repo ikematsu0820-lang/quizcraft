@@ -124,11 +124,7 @@ App.CreatorMobile = {
             b.onclick = () => this.move(+b.dataset.d);
         });
 
-        // 入力画面からも「まとめて貼り付け」へ（新しいセットは一覧を通らずにここから始まるので）
-        const bulkEdit = document.createElement('div');
-        bulkEdit.id = 'cm-edit-bulk';
-        bulkEdit.innerHTML = `<button type="button" id="cm-edit-bulk-btn" class="cm-ghost-btn">まとめて貼り付け</button>`;
-        view.insertBefore(bulkEdit, wrap.nextSibling);
+        // 「まとめて貼り付け」は一覧の画面だけ（入力画面には出さない — 持ち主と決めた 2026-12-09）
 
         const editBar = document.createElement('div');
         editBar.id = 'cm-edit-bar';
@@ -180,7 +176,7 @@ App.CreatorMobile = {
         const C = () => this.C();
         document.getElementById('cm-add-btn').onclick = () => this.showEdit(null);
         document.getElementById('cm-bulk-btn').onclick = () => this.openSheet('bulk');
-        document.getElementById('cm-edit-bulk-btn').onclick = () => this.openSheet('bulk');
+        
         document.getElementById('cm-save-btn').onclick = () => C().save();
         document.getElementById('cm-back-btn').onclick = () => this.backToList();
         // 選択式・並べ替え・多答・連想: 右へスワイプで一覧へ（‹ と同じ）
