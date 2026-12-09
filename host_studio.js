@@ -2208,6 +2208,9 @@ App.Studio = {
         const roomId = App.State.currentRoomId;
         const lives = dq || conf.survivalLives || 1;
         const qKey = App.State.currentQIndex;
+        // 残っている人の数（この問題で脱落させた分は、下で引いていく）
+        let aliveLeft = Object.values(players || {}).filter(p => p && p.isAlive !== false && !p.cleared).length;
+        this._survivalOutQ = this._survivalOutQ || {};
         Object.entries(players || {}).forEach(([pid, p]) => {
             if (!p || p.isAlive === false || p.cleared || p.lastResult !== 'lose') return;
             const key = `${qKey}:${pid}`;
@@ -2216,7 +2219,19 @@ App.Studio = {
             const misses = (p.survivalMisses || 0) + 1;
             const update = { survivalMisses: misses };
             if (misses >= lives) {
+                // サバイバルで全員が脱落になる時は、この問題で外した人をみんな残す
+                //   （最後の問題で残りが全員外れると、勝った人がいなくなっていた）
+                if (!dq && aliveLeft <= 1) {
+                    const back = (this._survivalOutQ[qKey] || []).concat(pid);
+                    back.forEach(id => window.db.ref(`rooms/${roomId}/players/${id}`).update({ isAlive: true, survivalMisses: lives - 1 }));
+                    this._survivalOutQ[qKey] = [];
+                    aliveLeft = back.length;
+                    App.Ui.showToast('全員が脱落になるので、この問題で外した人は残ります');
+                    return;
+                }
                 update.isAlive = false;
+                aliveLeft -= 1;
+                this._survivalOutQ[qKey] = (this._survivalOutQ[qKey] || []).concat(pid);
                 App.Ui.showToast(`${p.name || '---'} さんが${dq ? '失格' : '脱落'}しました`);
             }
             window.db.ref(`rooms/${roomId}/players/${pid}`).update(update);
@@ -2227,6 +2242,7 @@ App.Studio = {
     // 足切りで isAlive:false の人はそのまま）
     resetSurvival: function () {
         this._survivalCounted = {};
+        this._survivalOutQ = {};
         this._clearedCount = 0;
         this._turnQStart = null;
         const roomId = App.State.currentRoomId;
@@ -5137,6 +5153,18 @@ App.Studio = {
         t.startLocal = Date.now();
         this._writeTimer();
         this._armTimer();
+        this._reopenAfterExpire();
+    },
+
+    // 時間切れで締め切った問題を、時計を足して再開した時に受付へ戻す
+    //   （前は時計だけ動いて「締め切り」のまま、解答者は答えられなかった）
+    _reopenAfterExpire: function () {
+        const e = this._expiredOpen;
+        this._expiredOpen = null;
+        if (!e || e.q !== App.State.currentQIndex || this.currentStepId !== 2) return;
+        window.db.ref(`rooms/${App.State.currentRoomId}/status`).update({ step: e.step });
+        const ph = document.querySelector('#studio-q-number-large .hc-phase');
+        if (ph) ph.textContent = '解答受付中';
     },
 
     // 司会者が問題の時計を延ばす（司会者画面の「+10秒」）
@@ -5196,6 +5224,9 @@ App.Studio = {
         if (kind === 'pool') this._poolRemaining = 0;
         this._writeTimer();
         const stepAtExpire = this.currentStepId;
+        // 時間切れのあとに「+10秒」→「再開」で、また答えを受け付けられるように覚えておく
+        this._expiredOpen = stepAtExpire === 2 && kind !== 'pool'
+            ? { q: App.State.currentQIndex, step: (App.Data.currentConfig || {}).mode === 'buzz' ? 'answering' : 'reveal_q' } : null;
 
         window.db.ref(`rooms/${roomId}/status`).update({ step: 'closed' });
         // 司会者の上の進み具合も「締め切り」に（前は「解答受付中」のままだった）
@@ -5266,6 +5297,7 @@ App.Studio = {
             this._poolRemaining = this._timerRemaining();
         }
         const had = !!this._timer;
+        this._expiredOpen = null;
         this._timer = null;
         this.timeLimitEndTime = null;
         if (had) this._writeTimer();
