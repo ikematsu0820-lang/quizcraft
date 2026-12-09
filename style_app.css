@@ -933,3 +933,25 @@ body:not(.cs-kb) #cs-screen .cs-cards:has(.cs-card) { padding-bottom: 128px; }
     font-size: var(--fs-md); font-weight: 500; cursor: pointer;
 }
 .bulk-add:disabled { opacity: 0.35; cursor: default; }
+
+/* 待合室: ほかの画面にそろえる（戻るは「‹ 行き先」の文字だけ、太字を減らす、はみ出さない部屋コード、スイッチ） */
+#host-lobby .hl-back { min-height: 40px; padding: 0 2px !important; background: none !important; color: var(--qc-sub, #8b8b95) !important; font-weight: 400 !important; font-size: var(--fs-sm) !important; }
+#host-lobby .hl-title { font-weight: 500; }
+#host-lobby .hl-tag { background: none; color: var(--qc-accent, #c9a24a); padding: 0; margin-right: 8px; font-weight: 500; font-size: 0.8rem; }
+#host-lobby .hl-join { background: var(--qc-s1, #16161a); box-shadow: none; align-items: center; }
+#host-lobby .hl-code { font-weight: 600; font-size: clamp(1.3rem, 6.4vw, 2.4rem); letter-spacing: 0.04em; overflow-wrap: anywhere; line-height: 1.15; }
+#host-lobby .hl-share { font-weight: 400 !important; }
+#host-lobby .hl-k { font-weight: 400; }
+#host-lobby .hl-k b { font-weight: 500; }
+#host-lobby .hl-p { font-weight: 400; }
+#host-lobby .hl-seg button b, #host-lobby .hl-pmon b { font-weight: 500; }
+#host-lobby .hl-pmon input.hl-sfx-chk {
+    -webkit-appearance: none; appearance: none; position: relative; flex: 0 0 46px; width: 46px; height: 28px; margin: 0; padding: 0;
+    border: none !important; border-radius: 99px; background: #2c2c33 !important; box-shadow: none !important; cursor: pointer; transform: none; transition: background 0.18s;
+}
+#host-lobby .hl-pmon input.hl-sfx-chk::before {
+    content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%;
+    background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4); transition: transform 0.18s;
+}
+#host-lobby .hl-pmon input.hl-sfx-chk:checked { background: #a8863a !important; }
+#host-lobby .hl-pmon input.hl-sfx-chk:checked::before { transform: translateX(18px); }

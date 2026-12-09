@@ -74,7 +74,7 @@ App.HostLobby = {
         const guide = conf.playerGuide || '';
         box.innerHTML = `
             <div class="hl-top">
-                <button type="button" class="hl-back">${this.isTest() ? 'テストを終える' : '戻る'}</button>
+                <button type="button" class="hl-back">‹ ${this.isTest() ? 'テストを終える' : '戻る'}</button>
                 <div class="hl-title">${this.isTest() ? '<span class="hl-tag">テスト</span>' : ''}${this.esc(title)}</div>
             </div>
             <div class="hl-join">
