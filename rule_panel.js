@@ -344,6 +344,8 @@ App.RulePanel = {
         let adv = '';
         if (canRanked.ok) adv += this.row('一番乗り', this.num('rp-fast', Number(conf.fastBonus) || 0, '点', { zero: 'なし' }));
         adv += this.row('連続正解', `<div style="display:flex; gap:6px; flex-wrap:wrap;">${this.num('rp-streak', streak, '点', { zero: 'なし' })}${streak > 0 ? this.select('rp-streak-grow', [{ v: 'same', t: '毎回同じ' }, { v: 'grow', t: '1問ごとに増える' }], conf.streakGrow ? 'grow' : 'same') : ''}</div>`);
+        // 連答権（G20）— 連続が切れるのは自分の誤答だけか、ほかの人の正解でも切れるか
+        if (streak > 0) adv += this.row('連続が切れる', this.select('rp-streak-break', [{ v: 'self', t: '自分が間違えた時' }, { v: 'others', t: 'ほかの人が正解した時も' }], conf.streakBreak === 'others' ? 'others' : 'self'));
         adv += this.row('全問正解', this.num('rp-allcor', Number(conf.allCorrectBonus) || 0, '点', { zero: 'なし' }));
         adv += this.row('司会者なしの時', this.select('rp-auto-next', [{ v: 'wait', t: '正解を見せて次へ' }, { v: 'next', t: '正解の後すぐ次へ' }], conf.autoNextOnCorrect ? 'next' : 'wait'));
 
@@ -372,6 +374,7 @@ App.RulePanel = {
         if (sk) sk.onchange = () => { const was = Number(conf.streakBonus) > 0; conf.streakBonus = parseFloat(sk.value) || 0; if (was !== conf.streakBonus > 0) this.changed(); else this.soft(); };
         const on = (id, fn) => { const el = box.querySelector('#' + id); if (el) el.onchange = () => { fn(el.value); this.soft(); }; };
         on('rp-streak-grow', v => { conf.streakGrow = v === 'grow'; });
+        on('rp-streak-break', v => { conf.streakBreak = v; });
         const spSel = box.querySelector('#rp-sort-part');
         if (spSel) spSel.onchange = () => { conf.sortPartial = spSel.value; this.changed(); };
         on('rp-sort-pts', v => { conf.sortPartPts = Math.max(1, parseInt(v) || 1); });
@@ -405,6 +408,18 @@ App.RulePanel = {
             basic = `<p class="rp-fixed"><b>${ctx.isDobon ? 'その問題は終わり' : '次の人へ'}</b></p>`;
         }
 
+        // 指名で外したら早押しで横取り（G19）— 指名の1問1答（パネル・多答・ダウトは除く）
+        if (conf.mode === 'nominate' && !ctx.isPanel && !ctx.isMulti && !ctx.isDobon) {
+            basic += this.row('外したら', this.select('rp-steal', [{ v: 'off', t: '次の人を指名' }, { v: 'on', t: '早押しで横取り' }], conf.stealOnMiss ? 'on' : 'off'));
+            if (conf.stealOnMiss) basic += this.row('横取り', this.num('rp-steal-bonus', Number(conf.stealBonus) || 0, '点上乗せ', { zero: 'なし' }));
+        }
+
+        // 1人で時間内に何個でも（G17）— 指名の多答。時間は「答える時間」（オンにした時に0なら30秒にする）
+        if (conf.mode === 'nominate' && ctx.isMulti && !ctx.isPanel) {
+            basic += this.row('指名した人', this.select('rp-multi-keep', [{ v: 'off', t: '1つ答えたら交代' }, { v: 'on', t: '時間内に何個でも' }], conf.multiKeep ? 'on' : 'off'));
+            if (conf.multiKeep) basic += this.result(`${Number(conf.answerSec) || 30}秒の間、正解するたびに点。同じ答えは数えない`);
+        }
+
         // 減点（どの解答権でも共通）
         const loss = conf.wrongDeduct !== undefined && conf.wrongDeduct !== '' ? Number(conf.wrongDeduct)
             : (conf.mode === 'buzz' && Number(conf.buzzDeduct) > 0 ? Number(conf.buzzDeduct) : 0);
@@ -425,6 +440,12 @@ App.RulePanel = {
         if (adv) box.appendChild(adv);
         // 早押しの欄の中の古い「減点」は、共通の減点にまとめたので出さない
         box.querySelectorAll('#config-buzz-deduct-row').forEach(r => r.remove());
+        const mk = box.querySelector('#rp-multi-keep');
+        if (mk) mk.onchange = () => { conf.multiKeep = mk.value === 'on'; if (conf.multiKeep && !(Number(conf.answerSec) > 0)) conf.answerSec = 30; this.changed(); };
+        const stl = box.querySelector('#rp-steal');
+        if (stl) stl.onchange = () => { conf.stealOnMiss = stl.value === 'on'; this.changed(); };
+        const stb = box.querySelector('#rp-steal-bonus');
+        if (stb) stb.onchange = () => { conf.stealBonus = this.readNum(stb, 0, 0, 999); this.soft(); };
         const tw = box.querySelector('#rp-turn-wrong');
         if (tw) tw.onchange = () => { conf.turnWrongAction = tw.value; this.soft(); };
         const dd = box.querySelector('#rp-deduct');
@@ -540,7 +561,15 @@ App.RulePanel = {
             ].concat(oneByOne && conf.mode !== 'buzz' ? [{ v: 'bomb', t: '番の人が脱落（爆弾）' }] : []);
             const cur = opts.some(o => o.v === conf.timerOnExpire) ? conf.timerOnExpire : 'close';
             expire += this.row('問題の時計が0', this.select('rp-t-expire', opts, cur));
-            if (cur === 'bomb') expire += this.result('時計は次の人へ回っても止まらない。0の時の番の人が脱落');
+            if (cur === 'bomb') {
+                // 時限爆弾: 時間を隠す・罰を減点に（G16）
+                const surv = conf.gameType === 'survival';
+                expire += this.result(`時計は次の人へ回っても止まらない。0の時の番の人が${surv ? 'ミス1回' : Number(conf.bombDeduct) > 0 ? conf.bombDeduct + '点減点' : '脱落'}`);
+                if (!surv && conf.gameType !== 'timerace') expire += this.row('爆発した人', this.num('rp-bomb-deduct', Number(conf.bombDeduct) || 0, '点減点', { zero: '脱落' }));
+                expire += `<label class="rp-check"><input type="checkbox" id="rp-bomb-hide" ${conf.bombHide ? 'checked' : ''}><span>残り時間をモニターと解答者に見せない</span></label>`;
+            }
+            // スルーで全員から点を引く（G18）— 点で競う時だけ
+            if (cur === 'skip' && !['survival', 'timerace', 'territory'].includes(conf.gameType)) expire += this.row('スルーで全員', this.num('rp-skip-deduct', Number(conf.skipDeduct) || 0, '点減らす', { zero: '減らさない' }));
         } else if (on && kind === 'pool') {
             expire += this.row('全体の時計が0', '<p class="rp-fixed"><b>セット終了</b></p>');
         } else if (on && kind === 'personal') {
@@ -598,6 +627,9 @@ App.RulePanel = {
         if (q('rp-t-secs')) q('rp-t-secs').onchange = (e) => { conf.timeLimitSeconds = this.readNum(e.target, 10, 1, 3600); this.soft(); };
         if (q('rp-answer-sec')) q('rp-answer-sec').onchange = (e) => { conf.answerSec = this.readNum(e.target, 0, 0, 600); this.changed(); };
         if (q('rp-t-expire')) q('rp-t-expire').onchange = (e) => { conf.timerOnExpire = e.target.value; this.changed(); };
+        if (q('rp-bomb-deduct')) q('rp-bomb-deduct').onchange = (e) => { conf.bombDeduct = this.readNum(e.target, 0, 0, 999); this.changed(); };
+        if (q('rp-bomb-hide')) q('rp-bomb-hide').onchange = (e) => { conf.bombHide = e.target.checked; this.soft(); };
+        if (q('rp-skip-deduct')) q('rp-skip-deduct').onchange = (e) => { conf.skipDeduct = this.readNum(e.target, 0, 0, 999); this.soft(); };
         if (q('rp-t-ans-expire')) q('rp-t-ans-expire').onchange = (e) => { conf.answerSecOnExpire = e.target.value; this.changed(); };
         if (q('rp-t-pause')) q('rp-t-pause').onchange = (e) => { conf.timerPauseOnBuzz = e.target.checked; this.soft(); };
         if (q('rp-t-bonus')) q('rp-t-bonus').onchange = (e) => { conf.timerBonusCorrect = this.readNum(e.target, 0, 0, 600); this.soft(); };

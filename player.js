@@ -1519,7 +1519,7 @@ function updateTimeLimitDisplay(st) {
     // タイマーの動きは status.timer。見た目はスマホ用に決めた形（モニターのデザインは使わない）:
     //   いつも上の帯（名前・得点）のすぐ下に、細い棒と残り秒数。形式が変わっても場所を変えない
     const t = st.timer;
-    if (!t || !['question', 'answering', 'reveal_q', 'closed'].includes(st.step) || !window.App || !window.App.TimerView) {
+    if (!t || t.hidden || !['question', 'answering', 'reveal_q', 'closed'].includes(st.step) || !window.App || !window.App.TimerView) { // hidden: 時限爆弾の時間を隠す（G16）
         timerDisp.innerHTML = '';
         timerDisp.classList.add('hidden');
         return;

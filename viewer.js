@@ -1078,7 +1078,7 @@ window.App.Viewer = {
         }
         const t = st.timer;
         const show = t && ['question', 'answering', 'reveal_q', 'closed'].includes(st.step);
-        if (!show || !window.App.TimerView) {
+        if (!show || t.hidden || !window.App.TimerView) { // hidden: 時限爆弾の時間を隠す（G16）
             window.App.TimerView && window.App.TimerView.clear(stage);
             return;
         }

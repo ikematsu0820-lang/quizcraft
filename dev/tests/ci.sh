@@ -57,5 +57,7 @@ run bet "lobby 日本史 / 持ち点 0点・3点まで | 3点 賭けました | 
 PENS=otetski run buzz_wrong_self "otetski 並びなし: answerer=undefined | 自分のボタン: (ボタンなし)"
 LOADER=1 run lobby_count "after start: 2"
 SIZES=1440x900 run assoc_wide "重なり=なし"
+run nominate_steal "次の問題: nominate,nominate"
+run multi_keep "時間後: win,"
 SIZES=390x844 run host_final "ボタン「終える」 問題の欄: 隠れる"
 exit $fail

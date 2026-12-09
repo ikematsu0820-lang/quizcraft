@@ -505,7 +505,7 @@ App.RuleEngine = {
         const extra = [];
         if (ctx.nearPin && Number(c.nearExactBonus) > 0) extra.push(`ピタリ賞+${Number(c.nearExactBonus)}点`);
         if (Number(c.fastBonus) > 0) extra.push(`一番乗りに+${Number(c.fastBonus)}点`);
-        if (Number(c.streakBonus) > 0) extra.push(c.streakGrow ? `連続正解で+${Number(c.streakBonus)}点ずつ増える` : `連続正解で+${Number(c.streakBonus)}点`);
+        if (Number(c.streakBonus) > 0) extra.push((c.streakGrow ? `連続正解で+${Number(c.streakBonus)}点ずつ増える` : `連続正解で+${Number(c.streakBonus)}点`) + (c.streakBreak === 'others' ? '（ほかの人が正解したら切れる）' : ''));
         if (Number(c.allCorrectBonus) > 0) extra.push(`全問正解で+${Number(c.allCorrectBonus)}点`);
         if (c.sortPartial === 'per' && this.can('sortPartial', ctx).ok) extra.push(`正しい位置1つにつき${Number(c.sortPartPts) || 1}点の部分点`);
         if (c.sortPartial === 'min' && this.can('sortPartial', ctx).ok) extra.push(`${Number(c.sortPartMin) || 2}個以上正しい位置なら${Number(c.sortPartMinPts) || 1}点の部分点`);
@@ -531,6 +531,8 @@ App.RuleEngine = {
             else if (!endQ && pen === 'none') wrong.push('誤答した人ももう一度押せる');
             else if (!endQ && pen === 'time_ban') wrong.push(`誤答した人は${parseFloat(c.buzzPenaltyTime) || 3}秒押せない`);
         }
+        if (ctx.mode === 'nominate' && c.multiKeep && ctx.isMulti) wrong.push(`指名した人は${Number(c.answerSec) || 30}秒の間に何個でも答えられる（同じ答えは数えない）`);
+        if (ctx.mode === 'nominate' && c.stealOnMiss) wrong.push(`指名の人が外したら早押しで横取り${Number(c.stealBonus) > 0 ? `（正解で+${c.stealBonus}点）` : ''}`);
         if (ctx.mode === 'turn' && this.can('turnWrong', ctx).ok) wrong.push(c.turnWrongAction === 'next' ? '誤答したら次の人に解答権が移る' : '誤答したらその問題は終わり');
         const loss = this.wrongLoss(c, {});
         if (loss > 0) wrong.push(`${loss}点減点`);
@@ -561,7 +563,8 @@ App.RuleEngine = {
             const kind = c.timerKind === 'pool' ? 'pool' : (c.timerKind === 'personal' && ['buzz', 'turn', 'nominate'].includes(ctx.mode)) ? 'personal' : 'per_q';
             if (kind === 'pool') tparts.push(`セット全体で${sec}秒（0になったら終了）`);
             else if (kind === 'personal') tparts.push(`持ち時間は1人${sec}秒（0になったら脱落）`);
-            else tparts.push(c.timerOnExpire === 'bomb' ? `1問${sec}秒の時限爆弾（0の時に答える番の人が脱落）` : `1問${sec}秒`);
+            else tparts.push(c.timerOnExpire === 'bomb' ? `1問${c.bombHide ? '' : sec + '秒'}の時限爆弾（${c.bombHide ? '残り時間は見せない。' : ''}0の時に答える番の人が${Number(c.bombDeduct) > 0 ? c.bombDeduct + '点減点' : '脱落'}）`
+                : `1問${sec}秒${c.timerOnExpire === 'skip' && Number(c.skipDeduct) > 0 ? `（スルーで全員−${c.skipDeduct}点）` : ''}`);
         }
         if (Number(c.answerSec) > 0 && this.can('answerSec', ctx).ok) tparts.push(`答える人は${c.answerSec}秒以内${c.answerSecOnExpire === 'pass' ? '（過ぎたら誤答にせず次へ）' : '（過ぎたら誤答）'}`);
         if (tparts.length) parts.push(tparts.join('・') + '。');

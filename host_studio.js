@@ -1676,6 +1676,7 @@ App.Studio = {
     },
 
     handleSetCompletion: function () {
+        this.closeSteal();
         console.log("Set complete.");
 
         // Blackjack: announce winner based on bjTotal closest to target
@@ -2308,6 +2309,16 @@ App.Studio = {
             if (this._pb) { this.pbJudge(false, true); return; } // パネル指名は時間切れ＝誤答
             const p = (App.Data.players || {})[playerId];
             if (p && p.lastResult) return; // もう判定済み
+            // 1人で時間内に何個でも（G17）: 時間が来たら誤答にせず交代
+            const qNow = App.Data.studioQuestions[App.State.currentQIndex];
+            if (conf.mode === 'nominate' && conf.multiKeep && qNow && /^(multi|ranking)/.test(qNow.type || '')) {
+                const n = Number(p && p.multiHits) || 0;
+                window.db.ref(`rooms/${App.State.currentRoomId}/players/${playerId}`).update({ lastResult: n > 0 ? 'win' : 'lose' });
+                this._nominatedId = null;
+                window.db.ref(`rooms/${App.State.currentRoomId}/status`).update({ currentAnswerer: null, currentAnswererName: null });
+                App.Ui.showToast(`時間です。${(p && p.name) || '---'} さんは${n}個。次の人を指名`);
+                return;
+            }
             if (conf.answerSecOnExpire === 'pass') { this.passOnTimeout(playerId); return; }
             App.Ui.showToast(`${(p && p.name) || '---'} さんは時間切れ（誤答）`);
             const mode = conf.mode;
@@ -2390,7 +2401,36 @@ App.Studio = {
         }
     },
 
+    // 横取り（G19）: 指名の人が外したら、全員の早押しに切り替える（次の問題で指名に戻す）
+    openSteal: function () {
+        const roomId = App.State.currentRoomId;
+        const conf = App.Data.currentConfig || {};
+        if (!roomId || conf.mode !== 'nominate') return;
+        this._stealFrom = 'nominate';
+        this._nominatedId = null;
+        this.buzzWinner = null;
+        conf.mode = 'buzz';
+        window.db.ref(`rooms/${roomId}/config`).update({ mode: 'buzz', stealOpen: true });
+        window.db.ref(`rooms/${roomId}/status`).update({ currentAnswerer: null, currentAnswererName: null, isTurnMode: null, isBuzzActive: true, stealOpen: true });
+        if (this.currentStepId !== 2) this.currentStepId = 2;
+        const bonus = Number(conf.stealBonus) || 0;
+        App.Ui.showToast(`横取りチャンス — 早押しで答えられます${bonus > 0 ? `（正解で+${bonus}点）` : ''}`);
+    },
+    closeSteal: function () {
+        if (!this._stealFrom) return;
+        const roomId = App.State.currentRoomId;
+        const conf = App.Data.currentConfig || {};
+        conf.mode = this._stealFrom;
+        this._stealFrom = null;
+        this.buzzWinner = null;
+        if (roomId) {
+            window.db.ref(`rooms/${roomId}/config`).update({ mode: conf.mode, stealOpen: null });
+            window.db.ref(`rooms/${roomId}/status`).update({ stealOpen: null, isBuzzActive: false });
+        }
+    },
+
     resetPlayerStatus: function () {
+        this.closeSteal();
         if (this._ng) { this._ng = null; this.renderNumGameConsole(); }
         if (this._pb) { this._pb = null; this.renderPanelConsole(); }
         this._nominatedId = null;
@@ -2458,6 +2498,7 @@ App.Studio = {
                     winRank: null,
                     lastGain: null,
                     partialHits: null,
+                    multiHits: null, // 1人で何個でも（G17）の数
                     wbDeadline: null,
                     lastElapsedMs: null,   // 前の問題の解答時間・順位を残さない
                     lastCorrectRank: null
@@ -2701,7 +2742,19 @@ App.Studio = {
 
         // 指名（多答/ランキング）: 指名した人が言った答えを開けたら、その人の正解にして指名を外す
         //   （解答ボードの〇で先に判定していたら、点は重ねて入れない）
-        if (nowRevealed && isMultiType && config.mode === 'nominate' && this._nominatedId) {
+        // 1人で時間内に何個でも（G17）: 開けるたびに点を足し、指名はそのまま（同じ答えは開いているので数えない）。答える時間が来たら交代
+        if (nowRevealed && isMultiType && config.mode === 'nominate' && this._nominatedId && config.multiKeep) {
+            const pid = this._nominatedId;
+            window.db.ref(`rooms/${roomId}/players/${pid}`).once('value', snap => {
+                const p = snap.val();
+                if (!p) return;
+                const gain = this._correctPts(p, q);
+                const hits = (Number(p.multiHits) || 0) + 1;
+                snap.ref.update({ periodScore: (p.periodScore || 0) + gain, totalScore: (p.totalScore || 0) + gain, multiHits: hits, lastGain: gain, ...(hits === 1 ? { periodCorrect: (p.periodCorrect || 0) + 1 } : {}) });
+                this.recordWinner(pid, p.name);
+                App.Ui.showToast(`${p.name || '---'} さん ${hits}個目（+${gain}点）`);
+            });
+        } else if (nowRevealed && isMultiType && config.mode === 'nominate' && this._nominatedId) {
             const pid = this._nominatedId;
             const cur = (App.Data.players || {})[pid];
             if (cur && !cur.lastResult) {
@@ -2922,6 +2975,8 @@ App.Studio = {
         const rank = Object.keys(this._qWinners || {}).length;
         const info = { rank, bet: this.betOf(p), streak: ((p && p.streak) || 0) + 1, ms: window.App.RuleEngine ? window.App.RuleEngine.answerElapsedMs(p, this._answerOpenAt) : null };
         if (RE && RE.isNear(conf, q)) info.exact = RE.nearDiff(q, p && p.lastAnswer) === 0;
+        // 横取りで正解したら +◯点（G19）
+        if (this._stealFrom && Number(conf.stealBonus) > 0) return (RE ? RE.correctPoints(conf, q, info) : ((q && q.points) || 1)) + Number(conf.stealBonus);
         if (q && q.type && q.type.startsWith('assoc')) {
             info.hint = Math.max(1, Object.values(this.revealedMultiIndices || {}).filter(Boolean).length);
         }
@@ -3255,6 +3310,12 @@ App.Studio = {
         if (!playerId) return;
         if (!this._qWinners) this._qWinners = {};
         this._qWinners[playerId] = name || '---';
+        // 連答権（G20）: ほかの人が正解したら、その人たちの連続正解は切れる
+        if ((App.Data.currentConfig || {}).streakBreak === 'others' && App.State.currentRoomId) {
+            const upd = {};
+            Object.entries(App.Data.players || {}).forEach(([pid, p]) => { if (pid !== playerId && !this._qWinners[pid] && p && Number(p.streak) > 0) upd[`${pid}/streak`] = 0; });
+            if (Object.keys(upd).length) window.db.ref(`rooms/${App.State.currentRoomId}/players`).update(upd);
+        }
         if (gain !== undefined && gain !== null) {
             if (!this._qGains) this._qGains = {};
             this._qGains[name || '---'] = gain;
@@ -4496,6 +4557,11 @@ App.Studio = {
                 }
             }
 
+            // 指名で外したら早押しで横取り（G19）— その問題の間だけ早押しに切り替える
+            if (!isCorrect && config.mode === 'nominate' && config.stealOnMiss && !this._pb && [2, 3].includes(this.currentStepId)) {
+                setTimeout(() => this.openSteal(), 900);
+            }
+
             // BUZZ MODE LOGIC
             if (App.Data.currentConfig.mode === 'buzz') {
                 const buzzAction = App.Data.currentConfig.buzzWrongAction || 'next';
@@ -4984,7 +5050,9 @@ App.Studio = {
                 totalMs: t.totalMs,
                 remainMs: Math.round(t.running ? this._timerRemaining() : t.remainMs),
                 running: !!t.running,
-                startAt: t.running ? firebase.database.ServerValue.TIMESTAMP : null
+                startAt: t.running ? firebase.database.ServerValue.TIMESTAMP : null,
+                // 時限爆弾の時間を隠す（G16）— モニターと解答者には出さない（司会者には出す）
+                hidden: !!(t.kind === 'per_q' && (App.Data.currentConfig || {}).timerOnExpire === 'bomb' && (App.Data.currentConfig || {}).bombHide)
             } : null,
             // 旧形式の表示用（使わなくなったので消しておく）
             timeLimit: null,
@@ -5116,15 +5184,34 @@ App.Studio = {
                 const hp = (App.Data.players || {})[holder] || {};
                 // サバイバルはミス1回として数える（ライフが残っていれば続けられる）。それ以外は脱落
                 const surv = (App.Data.currentConfig || {}).gameType === 'survival';
+                // 罰を減点にもできる（G16）— サバイバルはミス1回のまま
+                const loss = surv ? 0 : (Number((App.Data.currentConfig || {}).bombDeduct) || 0);
+                if (loss > 0) {
+                    window.db.ref(`rooms/${roomId}/players/${holder}`).update({ lastResult: 'lose', lastGain: -loss, periodScore: (Number(hp.periodScore) || 0) - loss, totalScore: (Number(hp.totalScore) || 0) - loss });
+                    App.Ui.showToast(`時間切れ！ ${hp.name || '---'} さんは−${loss}点`);
+                } else {
                 window.db.ref(`rooms/${roomId}/players/${holder}`).update(surv ? { lastResult: 'lose' } : { isAlive: false, lastResult: 'lose' });
                 App.Ui.showToast(surv ? `時間切れ！ ${hp.name || '---'} さんはミス1回` : `時間切れ！ ${hp.name || '---'} さんが脱落`);
+                }
             } else {
                 App.Ui.showToast('時間切れ！');
             }
             // 時間切れは締め切るだけ — 正解の表示は司会者が押す（持ち主と決めた: 話す間を取れるように）
             return;
         }
-        App.Ui.showToast(tc.onExpire === 'skip' ? `制限時間（${tc.totalMs / 1000}秒）終了！ 次の問題へ` : `制限時間（${tc.totalMs / 1000}秒）終了！ 締め切りました`);
+        // スルーで全員から点を引く（G18）
+        const skipLoss = tc.onExpire === 'skip' ? (Number((App.Data.currentConfig || {}).skipDeduct) || 0) : 0;
+        if (skipLoss > 0 && !['survival', 'timerace', 'territory'].includes((App.Data.currentConfig || {}).gameType)) {
+            const upd = {};
+            Object.entries(App.Data.players || {}).forEach(([pid, p]) => {
+                if (!p || p.isAlive === false) return;
+                upd[`${pid}/periodScore`] = (Number(p.periodScore) || 0) - skipLoss;
+                upd[`${pid}/totalScore`] = (Number(p.totalScore) || 0) - skipLoss;
+                upd[`${pid}/lastGain`] = -skipLoss;
+            });
+            if (Object.keys(upd).length) window.db.ref(`rooms/${roomId}/players`).update(upd);
+        }
+        App.Ui.showToast(tc.onExpire === 'skip' ? `制限時間（${tc.totalMs / 1000}秒）終了！ ${skipLoss > 0 ? `スルーで全員−${skipLoss}点。` : ''}次の問題へ` : `制限時間（${tc.totalMs / 1000}秒）終了！ 締め切りました`);
         // ルール「時間が来たら次の問題へ」の時だけ自動で進む。ほかは締め切るだけ
         if (tc.onExpire === 'skip') setTimeout(() => {
             if (this.currentStepId !== stepAtExpire || stepAtExpire !== 2) return;
