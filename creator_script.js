@@ -52,7 +52,6 @@ App.CreatorScript = {
             <header class="cs-head">
                 <button type="button" class="cs-back qc-back" aria-label="形式選択へ戻る">形式選択</button>
                 <button type="button" class="cs-title"></button>
-                <button type="button" class="cs-hbtn cs-look">プレビュー</button>
             </header>
             <div class="cs-sub">
                 <span class="cs-kind"></span>
@@ -80,12 +79,18 @@ App.CreatorScript = {
                 </div>
             </section>
             <div class="cs-newbar">
+                <!-- 見る・決める物（プレビュー・ルール・デザイン）は丸いボタン1つにまとめ、押すと上に開く。親指に近い順に プレビュー・ルール・デザイン -->
                 <div class="cs-fabs">
-                    <button type="button" class="cs-fab" data-sheet="rules">${I('sliders')}<span>ルール</span></button>
-                    <button type="button" class="cs-fab" data-sheet="design">${I('palette')}<span>デザイン</span></button>
+                    <div class="cs-dial">
+                        <button type="button" class="cs-fab" data-sheet="design"><span>デザイン</span><i>${I('palette')}</i></button>
+                        <button type="button" class="cs-fab" data-sheet="rules"><span>ルール</span><i>${I('sliders')}</i></button>
+                        <button type="button" class="cs-fab cs-look"><span>プレビュー</span><i>${I('monitor')}</i></button>
+                    </div>
+                    <button type="button" class="cs-dialbtn" aria-label="プレビュー・ルール・デザイン" aria-expanded="false"><b class="cs-dial-o">${I('dots')}</b><b class="cs-dial-x">${I('wrong')}</b></button>
                 </div>
-                <button type="button" class="cs-barsave">保存</button>
+                <!-- 作る物と保存は下の帯: 上の段は 問題作成（左）・保存（右）、下の段は まとめ作成 -->
                 <button type="button" class="cs-new">問題作成</button>
+                <button type="button" class="cs-barsave">保存</button>
                 <button type="button" class="cs-barpaste">まとめ作成</button>
             </div>
             <div class="cs-epage" aria-hidden="true" inert>
@@ -117,8 +122,12 @@ App.CreatorScript = {
         const $ = (s) => el.querySelector(s);
         $('.cs-back').onclick = () => this.back();
         $('.cs-title').onclick = () => document.getElementById('creator-set-title')?.click();
-        $('.cs-look').onclick = () => this.look();
-        el.querySelectorAll(".cs-link, .cs-fab").forEach(b => { b.onclick = () => this.M().openSheet(b.dataset.sheet); });
+        // 丸いボタン: 押すと3つが開く。どれかを押すか、まわりを押すと閉じる
+        const dial = (on) => { el.classList.toggle('cs-dial-on', on); $('.cs-dialbtn').setAttribute('aria-expanded', on ? 'true' : 'false'); };
+        $('.cs-dialbtn').onclick = (e) => { e.stopPropagation(); dial(!el.classList.contains('cs-dial-on')); };
+        el.addEventListener('click', (e) => { if (el.classList.contains('cs-dial-on') && !e.target.closest('.cs-dial')) dial(false); });
+        $('.cs-look').onclick = () => { dial(false); this.look(); };
+        el.querySelectorAll(".cs-link, .cs-fab[data-sheet]").forEach(b => { b.onclick = () => { dial(false); this.M().openSheet(b.dataset.sheet); }; });
         $('.cs-next').onclick = () => this.next();
         $('.cs-cancel').onclick = () => this.stopEdit();
         $('.cs-eback').onclick = () => this.closePage();
@@ -437,8 +446,8 @@ App.CreatorScript = {
         const bar = document.querySelector('#cs-screen .cs-newbar');
         const pad = document.querySelector('#cs-screen .cs-pad');
         const h = bar ? bar.offsetHeight : 0;
-        const fabs = bar && bar.querySelector('.cs-fabs');
-        if (pad) pad.style.height = (h + 24 + (fabs ? fabs.offsetHeight + 12 : 0)) + 'px';
+        const fab = bar && bar.querySelector('.cs-dialbtn'); // 閉じている時に見えるのは丸いボタンだけ
+        if (pad) pad.style.height = (h + 24 + (fab ? fab.offsetHeight + 14 : 0)) + 'px';
         document.documentElement.style.setProperty('--cs-comp-h', h + 'px');
     },
     autoGrow: function () {

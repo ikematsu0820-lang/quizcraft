@@ -238,11 +238,27 @@ body.cs-on #creator-view { background: var(--cs-bg) !important; padding: 0 !impo
 }
 .cs-sub { padding-bottom: 0; }
 .cs-kind { display: none; flex: 1; min-width: 0; color: var(--cs-sub); font-size: var(--fs-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-/* ルール・デザインは一覧の右下に浮かせる（新しい問題の帯の上） */
-.cs-fabs { position: absolute; right: var(--qc-bar-pad, 16px); bottom: calc(100% + 12px); display: flex; flex-direction: column; align-items: flex-end; gap: 10px; pointer-events: none; }
-.cs-fab { pointer-events: auto; display: inline-flex; align-items: center; gap: 10px; width: 128px; height: 48px; padding: 0 14px; border: 1px solid color-mix(in srgb, var(--cs-gold) 60%, transparent); background: color-mix(in srgb, var(--cs-gold) 16%, var(--cs-s2)); color: var(--cs-text); font: 500 var(--fs-sm) var(--cs-body); box-shadow: 0 8px 22px rgba(0, 0, 0, 0.6); }
+/* プレビュー・ルール・デザインは右下の丸いボタン1つ。押すと上に3つ開く（新しい問題の帯の上） */
+.cs-fabs { position: absolute; right: var(--qc-bar-pad, 16px); bottom: calc(100% + 14px); display: flex; flex-direction: column; align-items: flex-end; gap: 12px; pointer-events: none; }
+.cs-dialbtn { pointer-events: auto; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; border: 1px solid color-mix(in srgb, var(--cs-gold) 70%, transparent); background: color-mix(in srgb, var(--cs-gold) 16%, var(--cs-s2)); color: var(--cs-gold); box-shadow: 0 8px 22px rgba(0, 0, 0, 0.6); }
+.cs-dialbtn svg { width: 24px; height: 24px; }
+.cs-dialbtn b { display: grid; font-weight: 400; }
+.cs-dialbtn .cs-dial-x, .cs-dial-on .cs-dialbtn .cs-dial-o { display: none; }
+.cs-dial-on .cs-dialbtn .cs-dial-x { display: grid; }
+.cs-dial { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+.cs-fab { display: inline-flex; align-items: center; gap: 10px; height: 48px; padding: 0 0 0 12px; background: none; border: none; color: var(--cs-text); font: 500 var(--fs-sm) var(--cs-body); opacity: 0; transform: translateY(12px); transition: opacity 0.16s, transform 0.16s; }
+.cs-fab span { padding: 5px 10px; border-radius: 6px; background: var(--cs-s2); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5); }
+.cs-fab i { width: 48px; height: 48px; margin-right: 4px; border-radius: 50%; display: grid; place-items: center; border: 1px solid color-mix(in srgb, var(--cs-gold) 60%, transparent); background: color-mix(in srgb, var(--cs-gold) 16%, var(--cs-s2)); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55); }
 .cs-fab svg { width: 20px; height: 20px; color: var(--cs-gold); }
-.cs-fab:active { filter: brightness(0.92); }
+.cs-fab.cs-look i { background: var(--cs-gold); }
+.cs-fab.cs-look svg { color: var(--cs-gold-ink); }
+.cs-dial-on .cs-fab { opacity: 1; transform: none; pointer-events: auto; }
+.cs-dial-on .cs-fab:nth-child(2) { transition-delay: 0.03s; }
+.cs-dial-on .cs-fab:nth-child(1) { transition-delay: 0.06s; }
+.cs-fab:active i { filter: brightness(0.92); }
+/* 開いている間は一覧を暗く */
+#cs-screen::after { content: ''; position: fixed; inset: 0; z-index: 19; background: rgba(0, 0, 0, 0.55); opacity: 0; pointer-events: none; transition: opacity 0.16s; }
+#cs-screen.cs-dial-on::after { opacity: 1; pointer-events: auto; }
 .cs-link { min-height: 36px; padding: 0 10px; background: none; border: none; color: var(--cs-text); font: 500 0.82rem var(--cs-body); text-decoration: underline; text-decoration-color: var(--cs-line); text-underline-offset: 4px; }
 
 /* ---------- 書いた問題のカード ---------- */
@@ -787,7 +803,7 @@ body.qc-kb:not(.cs-on) #creator-view.cm-on { padding-bottom: 24px !important; }
 /* 角: 部品 8px・カード 14px・札は丸く */
 :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) :is(button, input:not([type=checkbox]):not([type=radio]), select, textarea, .rp-tile, .ps-opt, .cp-tab, .creator-rules-subtab-btn, .qc-row-btn):not(.header-back-btn):not(#creator-view:not(.cm-on) #creator-monitor-preview *) { border-radius: var(--r-ctl) !important; }
 :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) :is(#cp-left, #cp-right, .type-select-card, .qc-menu-big, .cm-set-group):not(#creator-view:not(.cm-on) #creator-monitor-preview *) { border-radius: var(--r-card) !important; }
-:is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) :is(.rp-chip, #cp-type-chip, #creator-playstyle-chip):not(#creator-view:not(.cm-on) #creator-monitor-preview *) { border-radius: 99px !important; }
+:is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) :is(.rp-chip, #cp-type-chip, #creator-playstyle-chip, .cs-dialbtn):not(#creator-view:not(.cm-on) #creator-monitor-preview *) { border-radius: 99px !important; }
 
 /* 余白: PCの3列はゆったり */
 #creator-view.cp-on #cp-layout { gap: 24px !important; }
