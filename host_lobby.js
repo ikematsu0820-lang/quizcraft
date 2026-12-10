@@ -102,6 +102,7 @@ App.HostLobby = {
         box.querySelector('.hl-back').onclick = () => this.back();
         box.querySelector('.hl-code').onclick = () => this.copy(code, '部屋コードをコピーしました');
         box.querySelector('.hl-share').onclick = () => this.share();
+        box.querySelector('.hl-players').onclick = (e) => { if (e.target.closest('.hl-how')) this.howToJoin(); };
         // 遊ぶ場所: 会場（モニターあり）／スマホだけ — 出題のたびに待合室で選ぶ（持ち主と決めた）
         //   status.playMode … 'phone' ならスマホだけ（解答者のスマホにモニターと同じ画面・音もスマホ）。無ければ会場
         //   status.playerMonitor … 前からある「スマホにモニターを映す」の印（スマホだけの時に付ける）
@@ -140,8 +141,19 @@ App.HostLobby = {
         box.querySelector('.hl-count').textContent = ps.length;
         box.querySelector('.hl-players').innerHTML = ps.length
             ? names.map(n => `<span class="hl-p">${this.esc(n)}</span>`).join('')
-            : '<span class="hl-empty">まだ参加者がいません。部屋コードかQRコードを共有してください</span>';
+            : '<span class="hl-empty">まだ参加者がいません。<button type="button" class="hl-how">参加方法</button></span>';
         this.renderHint();
+    },
+
+    // 参加者向けの説明（ロビーをすっきりさせるため、押したときだけ出す）
+    howToJoin() {
+        window.App.Dialog.alert(
+            '参加者は、次のどれかで参加できます。\n\n' +
+            '・スマホのカメラでQRコードを読み取る\n' +
+            '・参加画面を開いて部屋コードを入力する\n' +
+            '・「招待リンクを送る」で届いたリンクを開く\n\n' +
+            '参加すると、ここに名前が並びます。',
+            { title: '参加方法' });
     },
 
     // 「番組を開始」を押したか（押す前は読み込んだセットの設定を見る — 前のセットの設定が残っていることがある）
