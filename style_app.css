@@ -959,3 +959,5 @@ body:not(.cs-kb) #cs-screen .cs-cards:has(.cs-card) { padding-bottom: 128px; }
 /* スマホの一覧: 上の帯（‹・セット名・プレビュー）を、下に送っても上に残す
    （body と画面が overflow-x:hidden だとそれ自体がスクロールの箱になり、sticky が効かずに上が見切れていた） */
 body.cs-on, body.cs-on #creator-view { overflow-x: clip; overflow-y: visible; }
+/* スマホの一覧: 上下に引っぱった時に画面ごと伸び縮みしない（iPhone の跳ね返りで上の帯ごと下がっていた） */
+html:has(body.cs-on), body.cs-on { overscroll-behavior-y: none; }
