@@ -394,6 +394,8 @@ App.HostConsole = {
             el.textContent = '▲ 先に「順番を確定する」を押すと、「' + t + '」が押せます';
             return;
         }
+        // 番組を開始の前は、言い切りの1文だけ（待合室の案内と重ねない）
+        if (/番組を開始/.test(t)) { el.textContent = '開始するとモニターにタイトルが表示され、参加待機画面になります'; return; }
         const hit = this.NEXT.find(([re]) => re.test(t));
         el.textContent = hit ? `▼ 「${t}」を押すと、${hit[1]}` : '';
     },

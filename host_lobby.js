@@ -91,12 +91,12 @@ App.HostLobby = {
             </div>
             ${guide ? `<div class="hl-sec"><div class="hl-k">今回の遊び方</div><p class="hl-guide">${this.esc(guide)}</p></div>` : ''}
             <div class="hl-sec hl-place">
-                <div class="hl-k">遊ぶ場所</div>
+                <div class="hl-k">プレイ環境</div>
                 <div class="hl-seg" role="radiogroup">
-                    <button type="button" role="radio" data-place="venue"><b>会場（モニターあり）</b><small>問題はモニターに。スマホは押す・選ぶ・書くだけ</small></button>
-                    <button type="button" role="radio" data-place="phone"><b>スマホだけ</b><small>各自のスマホにモニターと同じ画面。音もスマホから</small></button>
+                    <button type="button" role="radio" data-place="venue"><b>会場（モニターあり）</b><small>問題はモニターに表示し、スマホは回答に使います</small></button>
+                    <button type="button" role="radio" data-place="phone"><b>スマホだけ</b><small>各自のスマホに問題を表示し、音もスマホから鳴ります</small></button>
                 </div>
-                <label class="hl-pmon hl-sfx"><span><b>モニターから効果音を鳴らす</b><small>早押し・正解・不正解・最終結果の音。会場のスピーカーで鳴らす時に</small></span><input type="checkbox" class="hl-sfx-chk" checked></label>
+                <label class="hl-pmon hl-sfx"><span><b>モニターから効果音を鳴らす</b><small>早押しや正誤などの効果音を、モニター側から鳴らします</small></span><input type="checkbox" class="hl-sfx-chk" checked></label>
             </div>
             <p class="hl-hint"></p>`;
         box.querySelector('.hl-back').onclick = () => this.back();
@@ -140,7 +140,7 @@ App.HostLobby = {
         box.querySelector('.hl-count').textContent = ps.length;
         box.querySelector('.hl-players').innerHTML = ps.length
             ? names.map(n => `<span class="hl-p">${this.esc(n)}</span>`).join('')
-            : '<span class="hl-empty">まだ誰もいません。部屋コードかQRで入ってもらいます</span>';
+            : '<span class="hl-empty">まだ参加者がいません。部屋コードかQRコードを共有してください</span>';
         this.renderHint();
     },
 
@@ -151,7 +151,9 @@ App.HostLobby = {
     renderHint: function () {
         const el = document.querySelector('#host-lobby .hl-hint');
         if (!el) return;
-        if (!this.started()) { el.textContent = '人が集まったら、下の「番組を開始」を押します（モニターにタイトルが出ます）'; return; }
+        // 始める前の案内はボタンの真上（host_console.js updateNext）だけ — ここに同じ事を重ねない
+        el.classList.toggle('hidden', !this.started());
+        if (!this.started()) { el.textContent = ''; return; }
         const mode = (App.Data.currentConfig || {}).mode;
         const n = Object.keys(App.Data.players || {}).length;
         el.textContent = (mode === 'turn' || mode === 'solo')
