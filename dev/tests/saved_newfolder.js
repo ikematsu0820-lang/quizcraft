@@ -31,7 +31,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await p.screenshot({ path: `${OUT}/newfolder-pick.png` });
   await tap('2セットを入れる'); await p.waitForTimeout(500);
   await p.screenshot({ path: `${OUT}/newfolder-done.png` });
-  const top = await p.evaluate(() => [...document.querySelectorAll('#dash-set-list > *')].map(e => e.classList.contains('dash-folder') ? '[' + e.querySelector('.df-name').textContent + ' ' + (e.querySelector('.item-bad') ? '未完成あり ' : '') + e.querySelector('small').textContent + ']' : e.classList.contains('dash-sec') ? '/' : e.querySelector('.item-title')?.textContent).join(' '));
+  const top = await p.evaluate(() => [...document.querySelectorAll('#dash-set-list > :not(.dash-gap)')].map(e => e.classList.contains('dash-folder') ? '[' + e.querySelector('.df-name').textContent + ' ' + (e.querySelector('.item-bad') ? '未完成あり ' : '') + e.querySelector('small').textContent + ']' : e.classList.contains('dash-sec') ? '/' : e.querySelector('.item-title')?.textContent).join(' '));
   const meta = await p.evaluate(() => { const m = window.__fakeDb._get('saved_sets_meta/S') || {}; return ['k0', 'k1', 'k2'].map(k => (m[k] || {}).bad).join(','); });
   console.log('新しいフォルダ:', bad, '|', top, '| meta:', meta);
   await b.close();

@@ -6452,3 +6452,6 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
 .dash-pick .dp-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #e5e5e8; }
 .dash-pick .dp-row small { flex: 0 0 auto; color: #8b8b95; font-size: var(--fs-sm); }
 .dash-pick .qd-btn:disabled { opacity: 0.4; cursor: default; }
+#dash-new-folder { margin-left: auto; padding: 8px 0 8px 8px; background: none; border: none; color: #c9a24a; font: inherit; font-size: var(--fs-sm); white-space: nowrap; cursor: pointer; }
+#dash-new-folder[hidden] { display: none; }
+#saved-items-view .dash-gap { height: 20px; }

@@ -1008,7 +1008,8 @@ window.App.Dashboard = {
                     row.onclick = () => { this._folder = n; this.runFilter(); window.scrollTo(0, 0); };
                     listEl.appendChild(row);
                 });
-                if (this.setsData.some(it => !it.folder) || this.progsData.length) sec('フォルダに入っていないセット');
+                // フォルダの下のセットは見れば分かるので、見出しは付けず区切りの余白だけ
+                if (this.setsData.some(it => !it.folder) || this.progsData.length) { const g = document.createElement('div'); g.className = 'dash-gap'; listEl.appendChild(g); }
             }
         }
 
@@ -1095,20 +1096,26 @@ window.App.Dashboard = {
             // フォルダの中では「保存したセット」へ戻る（ほかの戻るの動き＝メニューへ、は止める）
             back.onclick = name ? (e) => { e.stopImmediatePropagation(); this._folder = null; this.runFilter(); } : () => this.enter();
         }
+        // 「＋ フォルダを作る」は見出しの右横（一番上でセットがある時だけ）
+        let nf = document.getElementById('dash-new-folder');
+        const head = view.querySelector('.view-header');
+        if (!nf && head) {
+            nf = document.createElement('button');
+            nf.type = 'button';
+            nf.id = 'dash-new-folder';
+            nf.textContent = '＋ フォルダを作る';
+            nf.onclick = () => this.createFolder();
+            head.appendChild(nf);
+        }
+        if (nf) nf.hidden = !!name || !(this.setsData || []).length;
         let bar = document.getElementById('dash-folder-bar');
         if (!bar) {
             bar = document.createElement('div');
             bar.id = 'dash-folder-bar';
             document.getElementById('dash-set-list')?.before(bar);
         }
-        // 一番上: フォルダを作る入口（セットが無い時は出さない）。フォルダの中: 名前を変える・なくす
-        if (!name) {
-            const any = (this.setsData || []).length > 0;
-            bar.hidden = !any;
-            bar.innerHTML = `<button type="button" data-f="new">＋ フォルダを作る</button>`;
-            bar.querySelector('[data-f="new"]').onclick = () => this.createFolder();
-            return;
-        }
+        // フォルダの中だけ: 名前を変える・なくす
+        if (!name) { bar.hidden = true; return; }
         bar.hidden = false;
         bar.innerHTML = `<button type="button" data-f="rename">フォルダの名前を変える</button><button type="button" data-f="remove">フォルダをなくす</button>`;
         bar.querySelector('[data-f="rename"]').onclick = () => this.renameFolder(this._folder);
