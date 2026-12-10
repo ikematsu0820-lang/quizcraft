@@ -444,8 +444,8 @@ App.CreatorScript = {
         // ニアピン（数字予想の一斉に近い数）は、答えが数と単位。別解は無い
         const near = !!(window.App.Data.currentConfig || {}).nearPin;
         el.querySelector('.cs-q').placeholder = first ? (near ? '問題文　例：富士山の高さは？' : '問題文　例：日本一高い山は？') : '問題文';
-        // 別解は「、」で区切る（＋別解のボタンはやめた）— 1問目は例で、2問目からは短い案内で
-        el.querySelector('.cs-a').placeholder = near ? (first ? '例：3776m' : '') : (first ? '例：富士山、ふじさん' : '別解は「、」で区切る');
+        // 別解はわざわざ知らせない（判定は司会者に任せる）。1問目だけ例を出す
+        el.querySelector('.cs-a').placeholder = first ? (near ? '例：3776m' : '例：富士山') : '';
     },
     // キーボードが出た時、直している問題（なければ最後の問題）が見えるように
     scrollCardsToFocus: function () {
