@@ -220,7 +220,7 @@ App.CreatorDesktop = {
             let memo = '';
             try { const t = C._bulkTarget && C._bulkTarget(); const sp = t && C._bulkSpecs && C._bulkSpecs[t.specKey]; memo = (sp && sp.memo) || ''; } catch (e) { /* 見本なし */ }
             const board = !!(window.App.CreatorMobile && window.App.CreatorMobile.isBoardSet && window.App.CreatorMobile.isBoardSet());
-            box.innerHTML = `<div class="cp-empty"><b>${board ? 'まだ盤面がない' : 'まだ問題がない'}</b>
+            box.innerHTML = `<div class="cp-empty"><b>${board ? 'まだ盤面がない' : 'まだ問題がありません'}</b>
                 <span>${board ? '真ん中の表にジャンルと点ごとの問題を入れる' : '真ん中の画面で1問ずつ。まとめて入れる時は下の「まとめ作成」'}</span>
                 ${memo && !board ? `<span class="cp-empty-k">まとめ作成の見本（空行で次の問題）</span><pre class="cp-empty-ex">${this.esc(memo.split('\n\n')[0])}\n\n${this.esc(memo.split('\n\n')[1] || '')}</pre>` : ''}</div>`;
         } else {

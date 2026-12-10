@@ -2693,7 +2693,7 @@ window.App.Creator = {
         const isTerritory = !!(window.App.Territory && window.App.Territory.isOn && window.App.Territory.isOn(window.App.Data.currentConfig || {}));
         const memoHint = isTerritory ? '1行目にマスに出す字（例: 鮪）、次の行に答え。空いているマスに番号の順で入ります' : isDobon ? '1行目に問題、次の行から選択肢。ダウト（引いたら外れ）の前に「*」' : {
             choice: '1行目に問題、次の行から選択肢。正解の前に「*」',
-            free_written: '1行目に問題、次の行に答え（別解は「、」で区切る）',
+            free_written: '1行目に問題、2行目に答えを入力します（別解は「、」区切り）',
             sort: '1行目に問題、次の行から正しい順に項目',
             multi: '1行目に問題、次の行から答え',
             assoc: '「*」を付けた行が答え、ほかの行がヒント',
@@ -2703,8 +2703,8 @@ window.App.Creator = {
             ? `<div class="bulk-pc-head"><b>まとめ作成</b><button type="button" id="bulk-pc-close">閉じる</button></div>` : '';
         // 説明は1行だけ。書き方は書く欄の見本で見せる（札や長い説明は重ねない）
         const note = editMode
-            ? `${memoHint}。上から順に Q1、Q2… に入ります（画像やデザインはそのまま）`
-            : `${memoHint}。空行で次の問題へ（表計算ソフトからのコピペも可）`;
+            ? `${memoHint}。上から順にQ1・Q2…へ反映され、設定済みの画像やデザインは維持されます`
+            : `${memoHint}。空行で次の問題になり、Excelなどからの貼り付けにも対応しています`;
         panel.innerHTML = `${pcClose}
             ${mine.length ? `<div class="bulk-mode">${segBtn('add', 'まとめて追加')}${segBtn('edit', 'まとめて編集')}</div>` : ''}
             <p class="bulk-note">${note}</p>
@@ -2723,7 +2723,7 @@ ${isTerritory ? '鮪\nまぐろ\n\n鯨\nくじら' : isDobon ? '日本にある�
             const r = this.parseBulkText(ta.value, target);
             addBtn.disabled = !r.items.length;
             if (!editMode) addBtn.textContent = 'まとめて追加';
-            pv.textContent = ta.value.trim() ? `${r.items.length}問として読めます${r.skipped ? `（${r.skipped}件は読めません）` : ''}${r.noAnswer ? `／正解が無い問題 ${r.noAnswer}問` : ''}` : '';
+            pv.textContent = ta.value.trim() ? `${r.items.length}問を認識しました${r.skipped ? `（${r.skipped}件は読めません）` : ''}${r.noAnswer ? `／正解が無い問題 ${r.noAnswer}問` : ''}` : '';
             // 1問目がどう読めたか（書き方の取り違えに、追加する前に気づけるように）
             const it = r.items[0];
             if (it) {
@@ -2737,7 +2737,7 @@ ${isTerritory ? '鮪\nまぐろ\n\n鯨\nくじら' : isDobon ? '日本にある�
                 else if (k === 'assoc') line = `答え「${corr.join('、')}」 ヒント${(it.c || []).length}つ「${(it.c || []).join('、')}」`;
                 const d = document.createElement('div');
                 d.className = 'bulk-first';
-                d.textContent = `Q1 の読み取り: ${line}`;
+                d.textContent = `Q1 プレビュー: ${line}`;
                 pv.appendChild(d);
             }
         };

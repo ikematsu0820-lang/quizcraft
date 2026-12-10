@@ -570,8 +570,8 @@ App.CreatorMobile = {
             const isBoardSet = boardSet;
             box.innerHTML = `
                 <div class="cm-empty">
-                    <div class="cm-empty-title">${isBoardSet ? 'まだ盤面がない' : 'まだ問題がない'}</div>
-                    <div class="cm-empty-sub">${isBoardSet ? '「＋ 盤面を作る」からジャンルと点のパネルを入れる' : '「＋ 問題作成」から1問ずつ。まとめて入れる時は「まとめ作成」'}</div>
+                    <div class="cm-empty-title">${isBoardSet ? 'まだ盤面がない' : 'まだ問題がありません'}</div>
+                    <div class="cm-empty-sub">${isBoardSet ? '「＋ 盤面を作る」からジャンルと点のパネルを入れる' : '下のボタンから1問ずつ、またはまとめて追加できます'}</div>
                 </div>`;
             return;
         }

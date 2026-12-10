@@ -1283,7 +1283,7 @@ window.App.Dashboard = {
                             ? `<button type="button" class="im-row" onclick="window.App.PublicSets.unpublish('${key}').then(() => window.App.Dashboard.loadItems()); ${close}">${I('globe')}<span>公開をやめる</span><small class="im-note">今「みんなのセット」に出ています</small></button>`
                             : (['choice', 'sort'].includes(data.typeCat || (((data.questions || [])[0] || {}).type) || '')
                                 ? `<button type="button" class="im-row" onclick="${close}; window.App.PublicSets.publish('${key}').then(ok => ok && window.App.Dashboard.loadItems())">${I('globe')}<span>公開する</span><small class="im-note">ほかの人が「みんなのセット」から遊べます</small></button>`
-                                : `<p class="im-kind" style="margin:8px 4px 2px;">「みんなのセット」に公開できるのは、選択式・並べ替えのセットです</p>`)) : ''}
+                                : `<p class="im-kind" style="margin:8px 4px 2px;">「みんなのセット」に公開できるのは、選択式・並べ替え形式のみです</p>`)) : ''}
                         <button type="button" class="im-row im-danger" onclick="${delAction}; ${close}">${I('trash')}<span>削除する</span></button>
                     </div>`}
                 </div>

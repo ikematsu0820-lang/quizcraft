@@ -271,7 +271,7 @@ App.CreatorScript = {
         const lo = this.listType();
         if (!qs.length) {
             // 空のセット: 真ん中に「問題はまだありません」だけ。まとめて貼り付けは下の帯
-            box.insertAdjacentHTML('afterbegin', '<div class="cs-none">まだ問題がない<small>「問題作成」から1問ずつ。まとめて入れる時は「まとめ作成」</small></div>');
+            box.insertAdjacentHTML('afterbegin', '<div class="cs-none">まだ問題がありません<small>下のボタンから1問ずつ、またはまとめて追加できます</small></div>');
             return;
         }
         const tpl = document.createElement('template');
