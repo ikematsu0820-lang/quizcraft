@@ -5109,7 +5109,7 @@ details.rule-adv[open] > summary { border-bottom: 1px solid #2a2a30; }
 #creator-view.cm-on.cm-edit .choice-text-input, #creator-view.cm-on.cm-edit .row-input { font-size: var(--fs-md) !important; min-height: 40px !important; }
 #creator-view.cm-on input, #creator-view.cm-on textarea, #creator-view.cm-on select,
 #cm-sheet-body input[type="text"], #cm-sheet-body input[type="number"], #cm-sheet-body textarea, #cm-sheet-body select { font-size: var(--fs-md) !important; }
-#cm-sheet-body #creator-bulk-input { min-height: 40vh !important; }
+#cm-sheet-body #creator-bulk-input { min-height: 52dvh !important; }
 
 /* PCの「本番の見え方」ボタン */
 #cp-center-head { position: relative; }

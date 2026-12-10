@@ -97,7 +97,7 @@
 /* ---------- 脇の操作: 枠を外して、文字＋薄い地に ---------- */
 .header-back-btn, .ps-back, .sm-pc-btn, .cp-preview-btn,
 #creator-inline-save-btn,
-.hc-back, .hc-btn, #console-participants-toggle, .hl-back, .hl-share, .ah-back {
+.hc-back, .hc-btn, #console-participants-toggle, .ah-back {
     border: none !important;
     background: var(--rf-s2) !important; background-image: none !important;
     box-shadow: none !important;
@@ -827,20 +827,20 @@ body.qc-kb:not(.cs-on) #creator-view.cm-on { padding-bottom: 24px !important; }
 }
 
 /* チェックボックス → スイッチ（PCもスマホも同じ大きさの1つの部品に。40×24） */
-html body :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) input[type="checkbox"]:not(.choice-correct-chk):not(#creator-view:not(.cm-on) #creator-monitor-preview *) {
+html body :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay, #host-lobby) input[type="checkbox"]:not(.choice-correct-chk):not(#creator-view:not(.cm-on) #creator-monitor-preview *) {
     -webkit-appearance: none !important; appearance: none !important; position: relative !important; flex: 0 0 40px !important;
     width: 40px !important; height: 24px !important; min-width: 40px !important; min-height: 0 !important; max-height: 24px !important; padding: 0 !important;
     margin: 0 !important; border-radius: 99px !important; background: rgba(255, 255, 255, 0.16) !important; border: none !important; box-shadow: none !important;
     cursor: pointer; transition: background 0.15s; transform: none !important; vertical-align: middle;
 }
-html body :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) input[type="checkbox"]:not(.choice-correct-chk):not(#creator-view:not(.cm-on) #creator-monitor-preview *)::before {
+html body :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay, #host-lobby) input[type="checkbox"]:not(.choice-correct-chk):not(#creator-view:not(.cm-on) #creator-monitor-preview *)::before {
     content: '' !important; position: absolute !important; top: 3px !important; left: 3px !important; right: auto !important; bottom: auto !important;
     width: 18px !important; height: 18px !important; margin: 0 !important; border-radius: 50% !important; box-shadow: none !important;
     background: var(--qc-text) !important; transform: none !important; transition: transform 0.15s, background 0.15s;
 }
-html body :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) input[type="checkbox"]:not(.choice-correct-chk):not(#creator-view:not(.cm-on) #creator-monitor-preview *)::after { content: none !important; }
-html body :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) input[type="checkbox"]:not(.choice-correct-chk):not(#creator-view:not(.cm-on) #creator-monitor-preview *):checked { background: var(--qc-accent) !important; }
-html body :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) input[type="checkbox"]:not(.choice-correct-chk):not(#creator-view:not(.cm-on) #creator-monitor-preview *):checked::before { transform: translateX(16px) !important; background: var(--qc-accent-ink) !important; }
+html body :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay, #host-lobby) input[type="checkbox"]:not(.choice-correct-chk):not(#creator-view:not(.cm-on) #creator-monitor-preview *)::after { content: none !important; }
+html body :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay, #host-lobby) input[type="checkbox"]:not(.choice-correct-chk):not(#creator-view:not(.cm-on) #creator-monitor-preview *):checked { background: var(--qc-accent) !important; }
+html body :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay, #host-lobby) input[type="checkbox"]:not(.choice-correct-chk):not(#creator-view:not(.cm-on) #creator-monitor-preview *):checked::before { transform: translateX(16px) !important; background: var(--qc-accent-ink) !important; }
 html body :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) :is(#cp-right, #creator-outside-opts, #creator-inline-rules) label:not(.ctl-hidden):has(> input[type="checkbox"]):not(#creator-view:not(.cm-on) #creator-monitor-preview *) { display: inline-flex !important; align-items: center; gap: 10px !important; cursor: pointer; }
 
 /* 選択肢の正解: 四角のチェックをやめ、A・B・C の記号を押すと金に（行を押しても切り替わる） */
@@ -940,7 +940,6 @@ body:not(.cs-kb) #cs-screen .cs-cards:has(.cs-card) { padding-bottom: 128px; }
 }
 #creator-bulk-input.bulk-input::placeholder { color: #5c5c66; }
 #creator-bulk-input.bulk-input.is-edit { min-height: 50vh; }
-#cm-sheet-body #creator-bulk-input.bulk-input { min-height: 52vh !important; min-height: 52dvh !important; }
 .bulk-preview { min-height: 1.2em; margin: 0 0 8px; color: var(--qc-sub, #8b8b95); font-size: var(--fs-sm); line-height: 1.5; }
 .bulk-preview .bulk-first { margin: 2px 0 0; padding: 0; background: none; color: #c9c9cf; font-size: var(--fs-sm); }
 .bulk-add {
@@ -951,26 +950,16 @@ body:not(.cs-kb) #cs-screen .cs-cards:has(.cs-card) { padding-bottom: 128px; }
 .bulk-add:disabled { opacity: 0.35; cursor: default; }
 
 /* 待合室: ほかの画面にそろえる（戻るは「‹ 行き先」の文字だけ、太字を減らす、はみ出さない部屋コード、スイッチ） */
-#host-lobby .hl-back { min-height: 40px; padding: 0 2px !important; background: none !important; color: var(--qc-sub, #8b8b95) !important; font-weight: 400 !important; font-size: var(--fs-sm) !important; }
+#host-lobby .hl-back { min-height: 40px; padding: 0 2px; border: none; background: none; box-shadow: none; color: var(--qc-sub, #8b8b95); font-weight: 400; font-size: var(--fs-sm); }
 #host-lobby .hl-title { font-weight: 500; }
-#host-lobby .hl-tag { background: none; color: var(--qc-accent, #c9a24a); padding: 0; margin-right: 8px; font-weight: 500; font-size: 0.8rem; }
+#host-lobby .hl-tag { background: none; color: var(--qc-accent, #c9a24a); padding: 0; margin-right: 8px; font-weight: 500; font-size: var(--fs-xs); }
 #host-lobby .hl-join { background: var(--qc-s1, #16161a); box-shadow: none; align-items: center; }
-#host-lobby .hl-code { font-weight: 600; font-size: clamp(1.3rem, 6.4vw, 2.4rem); letter-spacing: 0.04em; overflow-wrap: anywhere; line-height: 1.15; }
-#host-lobby .hl-share { font-weight: 400 !important; }
+#host-lobby .hl-code { font-weight: 500; font-size: clamp(1.3rem, 6.4vw, 2.4rem); letter-spacing: 0.04em; overflow-wrap: anywhere; line-height: 1.15; }
+#host-lobby .hl-share { border: none; background: var(--rf-s2); background-image: none; box-shadow: none; color: var(--rf-text); font-weight: 400; }
 #host-lobby .hl-k { font-weight: 400; }
 #host-lobby .hl-k b { font-weight: 500; }
 #host-lobby .hl-p { font-weight: 400; }
 #host-lobby .hl-seg button b, #host-lobby .hl-pmon b { font-weight: 500; }
-#host-lobby .hl-pmon input.hl-sfx-chk {
-    -webkit-appearance: none; appearance: none; position: relative; flex: 0 0 46px; width: 46px; height: 28px; margin: 0; padding: 0;
-    border: none !important; border-radius: 99px; background: #2c2c33 !important; box-shadow: none !important; cursor: pointer; transform: none; transition: background 0.18s;
-}
-#host-lobby .hl-pmon input.hl-sfx-chk::before {
-    content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%;
-    background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4); transition: transform 0.18s;
-}
-#host-lobby .hl-pmon input.hl-sfx-chk:checked { background: #a8863a !important; }
-#host-lobby .hl-pmon input.hl-sfx-chk:checked::before { transform: translateX(18px); }
 
 /* スマホの一覧: 上の帯（‹・セット名・プレビュー）を、下に送っても上に残す
    （body と画面が overflow-x:hidden だとそれ自体がスクロールの箱になり、sticky が効かずに上が見切れていた） */
