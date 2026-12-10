@@ -93,8 +93,8 @@ App.HostLobby = {
             <div class="hl-sec hl-place">
                 <div class="hl-k">プレイ環境</div>
                 <div class="hl-seg" role="radiogroup">
-                    <button type="button" role="radio" data-place="venue"><b>会場（モニターあり）</b><small>問題はモニターに表示し、スマホは回答に使います</small></button>
-                    <button type="button" role="radio" data-place="phone"><b>スマホだけ</b><small>各自のスマホに問題を表示し、音もスマホから鳴ります</small></button>
+                    <button type="button" role="radio" data-place="venue"><b>モニターあり</b><small>問題はモニターに表示し、スマホは回答に使います</small></button>
+                    <button type="button" role="radio" data-place="phone"><b>スマホのみ</b><small>各自のスマホに問題を表示し、音もスマホから鳴ります</small></button>
                 </div>
                 <label class="hl-pmon hl-sfx"><span><b>モニターから効果音を鳴らす</b><small>早押しや正誤などの効果音を、モニター側から鳴らします</small></span><input type="checkbox" class="hl-sfx-chk" checked></label>
             </div>

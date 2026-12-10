@@ -319,7 +319,7 @@ App.HostConsole = {
         const phone = this.isPhone();
         window.db.ref(`rooms/${room}/status`).update({ playMode: phone ? null : 'phone', playerMonitor: phone ? null : true });
         if (this._status) { this._status.playMode = phone ? null : 'phone'; this._status.playerMonitor = phone ? null : true; }
-        window.App.Ui.showToast(phone ? '会場（モニターあり）に切り替えました' : 'スマホだけに切り替えました（各自のスマホにモニターと同じ画面）');
+        window.App.Ui.showToast(phone ? 'モニターありに切り替えました' : 'スマホのみに切り替えました（各自のスマホに問題を表示）');
         this.updatePlace();
     },
     isPhone: function () { const st = this._status || {}; return st.playMode === 'phone' || !!st.playerMonitor; },
@@ -329,7 +329,7 @@ App.HostConsole = {
         const S = this.S();
         const started = !!(window.App.Data.studioQuestions || []).length && !(window.App.HostLobby && window.App.HostLobby.isBefore && window.App.HostLobby.isBefore());
         b.classList.toggle('hidden', !this.room() || !started || !S);
-        b.textContent = this.isPhone() ? '会場に切り替え' : 'スマホだけに切り替え';
+        b.textContent = this.isPhone() ? 'モニターありに切り替え' : 'スマホのみに切り替え';
         // 別のセットに切り替え — 出題が始まってから（待合室では「戻る」で選び直せる）。お試しでは出さない
         const sw = document.getElementById('hc-switch');
         if (sw) sw.classList.toggle('hidden', !this.room() || !started || !!window.__isTrial);
