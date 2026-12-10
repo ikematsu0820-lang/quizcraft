@@ -868,6 +868,24 @@ window.App.Dashboard = {
     // loadItems()'s fast path has everything runFilter()/the list row
     // needs, without embedding .questions (and its per-question design
     // audio) at all.
+    // セットの形式の名前（保存したセットの一覧の札）— 中身から決める
+    formatOf: function (setData) {
+        const qs = Array.isArray(setData.questions) ? setData.questions
+            : (setData.questions ? Object.values(setData.questions) : []);
+        const conf = setData.config || {};
+        if (qs.some(q => q && q.panelStyle === 'board')) return 'パネルクイズ';
+        if (conf.gameType === 'territory') return '陣取りパネル';
+        if (qs.some(q => q && (q.mode === 'dobon' || (q.type === 'choice' && q.mode === 'multi')))) return 'ダウト';
+        const t = String((qs[0] || {}).type || '');
+        if (t === 'numgame' || (conf.nearPin && /^free/.test(t))) return '数字予想';
+        if (/^free|^letter_select/.test(t)) return '一問一答';
+        if (/^choice/.test(t)) return '選択式';
+        if (t === 'sort') return '並べ替え';
+        if (/^(multi|ranking)/.test(t)) return '多答クイズ';
+        if (/^assoc/.test(t)) return '連想クイズ';
+        return '';
+    },
+
     buildSetMeta: function (setData) {
         const questions = Array.isArray(setData.questions) ? setData.questions
             : (setData.questions ? Object.values(setData.questions) : []);
@@ -886,6 +904,7 @@ window.App.Dashboard = {
             qCount: questions.length,
             config: { mode: (setData.config && setData.config.mode) || 'normal' },
             typeCat: getQCategory(questions),
+            format: this.formatOf(setData),
             size: this.dataSize(setData),
         };
         // 中身の量の書き方をそろえる（パネルクイズは盤面1つで「1問」、陣取りはマスの数で数えていた）
@@ -917,9 +936,14 @@ window.App.Dashboard = {
             Object.keys(sets).forEach(k => {
                 if (!existing[k]) {
                     updates[k] = this.buildSetMeta(sets[k]);
-                } else if (existing[k].size !== sets[k].size) {
-                    // 容量表示を追加する前の meta / 容量が変わったセットの size を更新
-                    updates[`${k}/size`] = sets[k].size;
+                } else {
+                    if (existing[k].size !== sets[k].size) {
+                        // 容量表示を追加する前の meta / 容量が変わったセットの size を更新
+                        updates[`${k}/size`] = sets[k].size;
+                    }
+                    // 形式の名前を足す前の meta（一覧の札が「セット」だった）
+                    const f = this.formatOf(sets[k]);
+                    if (existing[k].format !== f) updates[`${k}/format`] = f;
                 }
             });
             if (Object.keys(updates).length > 0) {
@@ -974,6 +998,8 @@ window.App.Dashboard = {
             const sizeColor = !d.size ? '#888' : d.size >= 1024 * 1024 ? '#ff6b6b' : d.size >= 300 * 1024 ? '#ffb74d' : '#888';
             const sizeStr = d.size ? `<span style="color:${sizeColor};">${this.formatSize(d.size)}</span>` : '';
 
+            // 札は形式の名前（一問一答・選択式…）。前は全部「セット」で見分けがつかなかった
+            const kind = d.questions ? this.formatOf(d) : (d.format || '');
             const div = document.createElement('div');
             div.className = 'dash-list-item item-type-set';
             div.setAttribute('onclick', `window.App.Dashboard.openItemMenu('${k}', 'set')`);
@@ -982,7 +1008,7 @@ window.App.Dashboard = {
             div.innerHTML = `<div class="item-slide">
                 <div class="item-main">
                     <div class="item-title">${this.esc(d.title || '名前なし')}</div>
-                    <div class="item-meta"><span class="item-kind">セット</span><span>${d.countLabel || `${qCount}問`}</span>${d.isPublic ? '<span class="pub-mine">公開中</span>' : ''}${sizeStr}${dateStr ? `<span>${dateStr}</span>` : ''}</div>
+                    <div class="item-meta">${kind ? `<span class="item-kind">${this.esc(kind)}</span>` : ''}<span>${d.countLabel || `${qCount}問`}</span>${d.isPublic ? '<span class="pub-mine">公開中</span>' : ''}${sizeStr}${dateStr ? `<span>${dateStr}</span>` : ''}</div>
                 </div>
                 <span class="item-chev">${window.App.Icons.svg('chevron', 18)}</span></div>
                 <button type="button" class="item-del" tabindex="-1">削除</button>`;
