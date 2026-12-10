@@ -469,10 +469,10 @@ App.CreatorMobile = {
 
     // 入力画面の「＋」（選択式など）— 一問一答の「＋」と同じく、いつもは隠しておく物をここから
     //   解説（正解表示に添える・答えが文字／選択式／並べ替え）と、問題文の画像（入っていない時の入口）
+    //   解説はいつも見える欄（noteRow）にしたので、「＋」には入れない
     plusItems: function () {
         const items = [];
         if (document.getElementById('free-title-chk')?.closest('label') && /^free/.test((this.C() && this.C().currentType) || '')) items.push('title');
-        if (document.querySelector('#creator-outside-opts [data-rvq="commentary"]')) items.push('note');
         const qi = document.getElementById('qimg-inline');
         if (qi && qi.classList.contains('no-img')) items.push('img');
         return items;
@@ -482,10 +482,33 @@ App.CreatorMobile = {
         if (!b) {
             b = document.createElement('button');
             b.type = 'button'; b.id = 'cm-plus-btn'; b.className = 'cs-plus';
-            b.setAttribute('aria-label', '画像・解説'); b.textContent = '＋';
             b.onclick = () => this.openPlus();
         }
+        // 中身を書いて出す（「＋」だけだと何が入っているか分からなかった）
+        const items = this.plusItems();
+        const names = { title: '見出し', img: '画像' };
+        b.textContent = '＋ ' + items.map(k => names[k]).filter(Boolean).join('・');
         return b;
+    },
+    // 解説の欄（いつも見える）— 書いた物は今までの欄（#creator-outside-opts の解説）にそのまま写す
+    noteRow: function () {
+        const src = document.querySelector('#creator-outside-opts [data-rvq="commentary"]');
+        if (!src) return null;
+        let row = document.getElementById('cm-note-row');
+        if (!row) {
+            row = document.createElement('label');
+            row.id = 'cm-note-row';
+            row.innerHTML = '<span>解説</span><input type="text" class="cm-note-in" placeholder="なくてもよい" autocomplete="off" enterkeyhint="done">';
+            row.querySelector('input').addEventListener('input', (e) => {
+                const s = document.querySelector('#creator-outside-opts [data-rvq="commentary"]');
+                if (!s) return;
+                s.value = e.target.value;
+                s.dispatchEvent(new Event('input', { bubbles: true }));
+            });
+        }
+        const inp = row.querySelector('input');
+        if (document.activeElement !== inp) inp.value = src.value;
+        return row;
     },
     openPlus: function () {
         let sh = document.getElementById('cm-plus-sheet');
@@ -518,8 +541,7 @@ App.CreatorMobile = {
         const items = this.plusItems();
         const src = document.querySelector('#creator-outside-opts [data-rvq="commentary"]');
         const note = sh.querySelector('.cm-plus-note');
-        note.classList.toggle('hidden', !items.includes('note'));
-        note.querySelector('textarea').value = src ? src.value : '';
+        note.classList.add('hidden'); // 解説は画面の欄（noteRow）で書く
         sh.querySelector('.cm-plus-img').classList.toggle('hidden', !items.includes('img'));
         const tb = sh.querySelector('.cm-plus-title');
         tb.classList.toggle('hidden', !items.includes('title'));
@@ -1354,9 +1376,15 @@ App.CreatorInput = {
         const extraAdd = below.querySelector('[data-cm-from="extra"]')
             || [...document.querySelectorAll('#creator-options-extra button')].find(b => b.textContent.trim().startsWith('＋'));
         if (extraAdd) { extraAdd.dataset.cmFrom = 'extra'; want.unshift(extraAdd); }
-        if (plus) want.unshift(plus);
+        if (plus) want.push(plus); // 項目の「＋ ◯◯を追加」と並べると紛らわしいので、右の端に
         [...below.children].forEach(el => { if (!want.includes(el)) el.remove(); });
-        want.forEach(el => below.appendChild(el)); // ＋ → 追加 → 貼り付け → その他 の順に並べ直す
+        want.forEach(el => below.appendChild(el)); // 追加 → 貼り付け → その他 → ＋ の順に並べ直す
+        // 解説の欄は、一覧の下の段の下に1行で（答えの欄があればその下）
+        const note = M && M.plainForm() ? M.noteRow() : null;
+        if (note) {
+            const anchor = document.getElementById('creator-outside-opts');
+            if (anchor && anchor.parentNode && (note.previousElementSibling !== anchor)) anchor.after(note);
+        } else document.getElementById('cm-note-row')?.remove();
     },
 
     // 何を書く欄かが分かるよう、問題文・答えの欄の上に小さな見出し（スマホだけ表示）

@@ -8,7 +8,7 @@
 /* Body styles inherited from style_common.css */
 
 /* Input Override for Host Specifics（スタート画面の部屋コード .qs-code は自前の見た目） */
-input:not(.qs-code),
+input:not(.qs-code):not(.cm-note-in),
 select,
 textarea,
 .config-select {
@@ -31,7 +31,7 @@ textarea,
     vertical-align: middle;
 }
 
-input:not(.qs-code):focus,
+input:not(.qs-code):not(.cm-note-in):focus,
 select:focus,
 textarea:focus {
     border-color: var(--color-primary) !important;

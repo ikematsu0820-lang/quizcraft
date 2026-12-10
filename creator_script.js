@@ -72,9 +72,13 @@ App.CreatorScript = {
                     <input class="cs-a" type="text" enterkeyhint="next" placeholder="" autocomplete="off">
                 </div>
                 <div class="cs-alts"></div>
+                <!-- 解説はいつも見える欄に（「＋」の中だと気づけなかった）。別解は正解の欄に「、」で区切って書く -->
+                <div class="cs-arow cs-nrow">
+                    <span class="cs-albl">解説</span>
+                    <input class="cs-n" type="text" enterkeyhint="next" placeholder="なくてもよい" autocomplete="off">
+                </div>
                 <div class="cs-brow">
-                    <button type="button" class="cs-plus" aria-label="見出し・解説など">＋</button>
-                    <button type="button" class="cs-addalt">＋ 別解</button>
+                    <button type="button" class="cs-plus">＋ 見出し</button>
                     <button type="button" class="cs-next">次へ</button>
                 </div>
             </section>
@@ -108,8 +112,6 @@ App.CreatorScript = {
                 <div class="cs-sheet-bg"></div>
                 <div class="cs-sheet-panel">
                     <label class="cs-field"><span>見出し</span><input class="cs-in-title" type="text" placeholder="日本史"></label>
-                    <label class="cs-field"><span>解説</span><textarea class="cs-in-note" rows="3" placeholder="標高は3776m。静岡県と山梨県にまたがる"></textarea></label>
-                    <button type="button" class="cs-bulk">まとめ作成</button>
                     <button type="button" class="cs-sheet-ok">閉じる</button>
                 </div>
             </div>
@@ -177,17 +179,19 @@ App.CreatorScript = {
             b.addEventListener('touchend', (e) => { e.preventDefault(); this.move(+b.dataset.d); });
             b.onclick = () => this.move(+b.dataset.d);
         });
-        $('.cs-addalt').onclick = () => { this.readAlts(); this._alts.push(''); this.renderAlts(true); };
         $('.cs-plus').onclick = () => this.openSheet();
         $('.cs-sheet-bg').onclick = () => this.closeSheet();
         $('.cs-sheet-ok').onclick = () => this.closeSheet();
-        $('.cs-bulk').onclick = () => { this.closeSheet(); this.M().openSheet('bulk'); };
         $('.cs-undo button').onclick = () => this.undoDelete();
         // キーボードの「次へ」: 問題文 → 正解 → 追加して次の問題へ
         $('.cs-q').addEventListener('keydown', (e) => {
             if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('.cs-a').focus(); }
         });
         $('.cs-q').addEventListener('input', () => this.autoGrow());
+        $('.cs-n').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); this.next(); }
+        });
+        $('.cs-n').addEventListener('input', (e) => { this._note = e.target.value.trim(); });
         $('.cs-a').addEventListener('keydown', (e) => {
             if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); this.next(); }
         });
@@ -411,9 +415,11 @@ App.CreatorScript = {
         });
         el.querySelector('.cs-next').textContent = this.editIdx === null ? '次へ' : '完了';
         const tc = el.querySelector('.cs-titlechip');
-        tc.classList.toggle('hidden', !this._title && !this._note);
-        tc.innerHTML = [this._title ? `<span>見出し ${this.esc(this._title)}</span>` : '', this._note ? '<span>解説あり</span>' : ''].join('');
+        tc.classList.toggle('hidden', !this._title);
+        tc.innerHTML = this._title ? `<span>見出し ${this.esc(this._title)}</span>` : '';
         tc.onclick = () => this.openSheet();
+        const pl = el.querySelector('.cs-plus');
+        if (pl) pl.textContent = this._title ? '見出しを直す' : '＋ 見出し';
     },
 
     renderAlts: function (focusLast) {
@@ -438,8 +444,8 @@ App.CreatorScript = {
         // ニアピン（数字予想の一斉に近い数）は、答えが数と単位。別解は無い
         const near = !!(window.App.Data.currentConfig || {}).nearPin;
         el.querySelector('.cs-q').placeholder = first ? (near ? '問題文　例：富士山の高さは？' : '問題文　例：日本一高い山は？') : '問題文';
-        el.querySelector('.cs-a').placeholder = first || near ? (near ? '例：3776m' : '例：富士山') : ''; // 「正解」は左の見出しで分かる
-        el.querySelector('.cs-addalt')?.classList.toggle('hidden', near);
+        // 別解は「、」で区切る（＋別解のボタンはやめた）— 1問目は例で、2問目からは短い案内で
+        el.querySelector('.cs-a').placeholder = near ? (first ? '例：3776m' : '') : (first ? '例：富士山、ふじさん' : '別解は「、」で区切る');
     },
     // キーボードが出た時、直している問題（なければ最後の問題）が見えるように
     scrollCardsToFocus: function () {
@@ -472,10 +478,11 @@ App.CreatorScript = {
         const el = document.getElementById('cs-screen');
         const ans = q ? (Array.isArray(q.correct) ? q.correct : (q.correct ? [q.correct] : [])) : [];
         el.querySelector('.cs-q').value = q ? q.q || '' : '';
-        el.querySelector('.cs-a').value = ans[0] || '';
-        this._alts = ans.slice(1);
+        el.querySelector('.cs-a').value = ans.join('、');
+        this._alts = [];
         this._title = q && q.title || '';
         this._note = q && q.commentary || '';
+        el.querySelector('.cs-n').value = this._note;
         this.renderAlts();
         this.renderComposerHead();
         this.autoGrow();
@@ -546,8 +553,8 @@ App.CreatorScript = {
         if (d && (d.q || d.ans.length)) {
             const el = document.getElementById('cs-screen');
             el.querySelector('.cs-q').value = d.q;
-            el.querySelector('.cs-a').value = d.ans[0] || '';
-            this._alts = d.ans.slice(1); this.renderAlts(); this.autoGrow();
+            el.querySelector('.cs-a').value = d.ans.join('、');
+            this._alts = []; this.renderAlts(); this.autoGrow();
         }
     },
 
@@ -569,7 +576,11 @@ App.CreatorScript = {
         const el = document.getElementById('cs-screen');
         this.readAlts();
         const q = el.querySelector('.cs-q').value.trim();
-        const ans = [el.querySelector('.cs-a').value, ...this._alts].map(s => s.trim()).filter(Boolean);
+        // 別解は「、」で区切る（「3,776」の桁区切りは区切りにしない）。ニアピンは数なので区切らない
+        const near = !!(window.App.Data.currentConfig || {}).nearPin;
+        const raw = el.querySelector('.cs-a').value.trim().replace(/(\d)[,，](?=\d{3}(?!\d))/g, '$1');
+        const ans = (near ? [raw] : raw.split(/[、,，]/)).concat(this._alts).map(s => s.trim()).filter(Boolean);
+        this._note = el.querySelector('.cs-n').value.trim();
         return { q, ans };
     },
 
@@ -687,8 +698,8 @@ App.CreatorScript = {
     openSheet: function () {
         const el = document.getElementById('cs-screen');
         el.querySelector('.cs-in-title').value = this._title;
-        el.querySelector('.cs-in-note').value = this._note;
         el.querySelector('.cs-sheet').classList.remove('hidden');
+        setTimeout(() => el.querySelector('.cs-in-title').focus(), 50);
     },
     closeSheet: function () {
         const el = document.getElementById('cs-screen');
@@ -696,7 +707,6 @@ App.CreatorScript = {
         const sh = el.querySelector('.cs-sheet');
         if (sh.classList.contains('hidden')) return;
         this._title = el.querySelector('.cs-in-title').value.trim();
-        this._note = el.querySelector('.cs-in-note').value.trim();
         sh.classList.add('hidden');
         this.renderComposerHead();
         this.fitPad();

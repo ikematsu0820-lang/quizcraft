@@ -27,8 +27,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   }
   // 別解つき
   await p.keyboard.type('「ふじさん」を漢字で書くと？');
-  await p.keyboard.press('Enter'); await p.keyboard.type('富士山');
-  await p.click('#cs-screen .cs-addalt'); await p.keyboard.type('不二山'); await p.keyboard.press('Enter'); await p.waitForTimeout(300);
+  await p.keyboard.press('Enter'); await p.keyboard.type('富士山、不二山'); await p.keyboard.press('Enter'); await p.waitForTimeout(300);
   const data = () => p.evaluate(() => JSON.stringify(window.App.Data.createdQuestions.map(q => [q.type, q.q, (q.correct || []).join('/'), q.title || '', q.commentary || ''])));
   console.log('data:', await data());
   // 正解が無いと進まない
@@ -41,7 +40,8 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await p.click('#cs-screen .cs-card[data-i="1"] .cs-card-in'); await p.waitForTimeout(400);
   console.log('edit head:', await p.evaluate(() => document.querySelector('#cs-screen .cs-ehead').innerText.replace(/\s+/g, ' ')), '| q:', await p.inputValue('#cs-screen .cs-q'));
   await p.fill('#cs-screen .cs-a', '信濃川（千曲川）');
-  await p.click('#cs-screen .cs-plus'); await p.fill('#cs-screen .cs-in-title', '地理'); await p.fill('#cs-screen .cs-in-note', '長さは367km');
+  await p.fill('#cs-screen .cs-n', '長さは367km');
+  await p.click('#cs-screen .cs-plus'); await p.fill('#cs-screen .cs-in-title', '地理');
   await p.screenshot({ path: `${OUT}/script-sheet.png` });
   await p.click('#cs-screen .cs-sheet-ok'); await p.waitForTimeout(100);
   await p.screenshot({ path: `${OUT}/script-edit.png` });

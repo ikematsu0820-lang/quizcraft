@@ -441,25 +441,11 @@ window.App.Creator = {
             const inp = document.createElement('input');
             inp.type = 'text';
             inp.id = id;
-            inp.placeholder = '';
+            inp.placeholder = '別解は「、」で区切る';
             inp.value = value || '';
             inp.style.cssText = 'flex:1; min-width:0; height:26px; min-height:0; margin:0; padding:0 8px; background:#1b1b20; border:1px solid #3a3a42; border-radius:6px; color:#fff; font-size:var(--fs-sm); box-sizing:border-box;';
             wrap.appendChild(inp);
-            // 別解は「、」で区切って書く — 説明文の代わりに、区切りを入れるボタン
-            const alt = document.createElement('button');
-            alt.type = 'button';
-            alt.className = 'qc-addalt';
-            alt.textContent = '＋別解';
-            alt.onclick = (e) => {
-                e.preventDefault();
-                const v = inp.value.replace(/[、,\s]+$/, '');
-                if (!v) { inp.focus(); return; }
-                inp.value = v + '、';
-                inp.dispatchEvent(new Event('input', { bubbles: true }));
-                inp.focus();
-                inp.setSelectionRange(inp.value.length, inp.value.length);
-            };
-            wrap.appendChild(alt);
+            // 別解は「、」で区切って書く（「＋別解」のボタンはやめ、欄の中の薄い文字で知らせる）
             addOutside(wrap);
         };
         // 形式ごとの案内文もプレビューの外に出して、行の高さを広く取る

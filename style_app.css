@@ -330,10 +330,18 @@ body.cs-kb .cs-composer { padding-bottom: 8px; }
 .cs-alt input { width: 7.5em; height: 34px; background: transparent; border: none; outline: none; color: var(--cs-text); font: 500 0.9rem var(--cs-body); }
 .cs-alt button { width: 34px; height: 34px; background: none; border: none; color: var(--cs-sub); font-size: var(--fs-md); }
 .cs-brow { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
-.cs-plus {
-    width: 44px; height: 44px; flex: none; border-radius: 50%; border: none;
-    background: var(--cs-s2); color: var(--cs-text); font-size: var(--fs-lg); line-height: 1;
-}
+/* 「＋ 見出し」「＋ 画像」— 中身を書いた文字のボタン（「＋」だけだと何が入っているか分からなかった） */
+.cs-plus { height: 44px; flex: none; padding: 0 4px; background: none; border: none; color: var(--cs-sub); font: 500 0.86rem var(--cs-body); white-space: nowrap; }
+.cs-nrow { border-top: none; padding-top: 0; margin-top: 8px; }
+.cs-nrow .cs-n { margin: 0; }
+.cs-nrow .cs-albl { color: var(--qc-sub, #8b8b95); }
+.cs-n { flex: 1; min-width: 0; height: 36px; padding: 0; background: transparent; border: none; outline: none; color: var(--cs-text); font: 400 0.95rem var(--cs-body); }
+.cs-n::placeholder { color: #5f584c; }
+/* 選択式などの書く画面の解説の欄（creator_mobile.js noteRow） */
+#cm-note-row { display: flex; align-items: center; gap: 10px; margin: 10px 0 0; padding-top: 8px; border-top: 1px solid var(--cs-line, #26262c); }
+#cm-note-row > span { flex: none; color: var(--qc-sub, #8b8b95); font-size: var(--fs-sm); }
+#cm-note-row input { flex: 1; min-width: 0; height: 40px; margin: 0; padding: 0 10px; background: #0b0b0e; border: 1px solid #2a2a30; border-radius: 8px; color: #fff; font-size: var(--fs-md); box-sizing: border-box; }
+#cm-note-row input:focus { border-color: #c9a24a; outline: none; }
 .cs-addalt { height: 44px; padding: 0 12px; background: none; border: none; color: var(--cs-sub); font: 500 0.86rem var(--cs-body); }
 .cs-next {
     margin-left: auto; height: 46px; min-width: 112px; padding: 0 22px; border: none; border-radius: 4px;
@@ -363,7 +371,7 @@ body.cs-kb .cs-composer { padding-bottom: 8px; }
 .cs-sheet-ok { height: 46px; border: none; border-radius: 4px; background: var(--cs-s2); color: var(--cs-text); font: 700 0.95rem var(--cs-body); }
 
 /* アプリ全体の入力欄の見た目（枠・地・光る縁）を、この画面では外す — 書く欄は線1本だけ */
-#cs-screen .cs-q, #cs-screen .cs-a, #cs-screen .cs-alt input, :is(#cs-screen, #cm-plus-sheet) .cs-field input, :is(#cs-screen, #cm-plus-sheet) .cs-field textarea {
+#cs-screen .cs-q, #cs-screen .cs-a, #cs-screen .cs-n, #cs-screen .cs-alt input, :is(#cs-screen, #cm-plus-sheet) .cs-field input, :is(#cs-screen, #cm-plus-sheet) .cs-field textarea {
     border: none !important; background: transparent !important; box-shadow: none !important; outline: none !important; border-radius: 0 !important;
 }
 :is(#cs-screen, #cm-plus-sheet) .cs-field input, :is(#cs-screen, #cm-plus-sheet) .cs-field textarea { border-bottom: 1px solid var(--cs-line) !important; }
@@ -988,3 +996,4 @@ html:has(body.cs-on), body.cs-on { overscroll-behavior-y: none; }
 #creator-view.cm-on.cm-list #cm-list-screen > .cm-section-head:not(.cm-set-head) { display: none; }
 #cm-list-bar.cs-newbar { z-index: 900; }
 #cm-list-bar .hidden { display: none; }
+#creator-view.cm-on.cm-edit #cm-below-list > #cm-plus-btn { margin-left: auto; color: var(--qc-sub, #8b8b95); }
