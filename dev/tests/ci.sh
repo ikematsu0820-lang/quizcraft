@@ -71,5 +71,6 @@ run timer_reopen "再開: closed answering 解答受付中"
 run out_banner "脱落の知らせ: 1 0"
 run draft_type "結果: なし なし"
 run sort_rows "並べ替え: 帯 true,true | 空: - | 光る: 4 | …: true"
+run saved_newfolder "新しいフォルダ: なんとかクイズ:-,作りかけ:未完成2問,練習:未完成1問 | / [年末 未完成あり 2セット] / なんとかクイズ | meta: 0,2,1"
 SIZES=390x844 run host_final "ボタン「終える」 問題の欄: 隠れる"
 exit $fail

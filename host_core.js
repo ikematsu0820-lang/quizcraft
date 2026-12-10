@@ -914,6 +914,7 @@ window.App.Dashboard = {
         else if (setData.config && setData.config.gameType === 'territory') meta.countLabel = `${questions.length}マス`;
         if (typeof setData.createdAt === 'number') meta.createdAt = setData.createdAt;
         if (setData.folder) meta.folder = setData.folder; // 入っているフォルダ（保存したセットの一覧）
+        meta.bad = window.App.QuizCheck.incompleteIn(questions).length; // 未完成の問題の数（一覧で知らせる）
         return meta;
     },
 
@@ -947,6 +948,9 @@ window.App.Dashboard = {
                     const f = this.formatOf(sets[k]);
                     if (existing[k].format !== f) updates[`${k}/format`] = f;
                     if ((existing[k].folder || null) !== (sets[k].folder || null)) updates[`${k}/folder`] = sets[k].folder || null;
+                    // 未完成の数を足す前の meta
+                    const bad = window.App.QuizCheck.incompleteIn(sets[k].questions).length;
+                    if (existing[k].bad !== bad) updates[`${k}/bad`] = bad;
                 }
             });
             if (Object.keys(updates).length > 0) {
@@ -984,7 +988,13 @@ window.App.Dashboard = {
         let hasData = false;
         if (!inFolder) {
             const counts = {};
-            this.setsData.forEach(it => { if (it.folder) counts[it.folder] = (counts[it.folder] || 0) + 1; });
+            const badIn = {};
+            this.setsData.forEach(it => {
+                if (!it.folder) return;
+                counts[it.folder] = (counts[it.folder] || 0) + 1;
+                const b = it.questions ? window.App.QuizCheck.incompleteIn(it.questions).length : (it.bad || 0);
+                if (b) badIn[it.folder] = (badIn[it.folder] || 0) + 1;
+            });
             const names = Object.keys(counts).sort((a, b) => a.localeCompare(b, 'ja'));
             if (names.length) {
                 hasData = true;
@@ -994,7 +1004,7 @@ window.App.Dashboard = {
                     const row = document.createElement('button');
                     row.type = 'button';
                     row.className = 'dash-folder';
-                    row.innerHTML = `${window.App.Icons.svg('folder', 22)}<span class="df-name">${this.esc(n)}</span><small>${counts[n]}セット</small><span class="item-chev">${window.App.Icons.svg('chevron', 18)}</span>`;
+                    row.innerHTML = `${window.App.Icons.svg('folder', 22)}<span class="df-name">${this.esc(n)}</span>${badIn[n] ? `<span class="item-bad">未完成あり</span>` : ''}<small>${counts[n]}セット</small><span class="item-chev">${window.App.Icons.svg('chevron', 18)}</span>`;
                     row.onclick = () => { this._folder = n; this.runFilter(); window.scrollTo(0, 0); };
                     listEl.appendChild(row);
                 });
@@ -1027,6 +1037,7 @@ window.App.Dashboard = {
 
             // 札は形式の名前（一問一答・選択式…）。前は全部「セット」で見分けがつかなかった
             const kind = d.questions ? this.formatOf(d) : (d.format || '');
+            const bad = d.questions ? window.App.QuizCheck.incompleteIn(d.questions).length : (d.bad || 0);
             const div = document.createElement('div');
             div.className = 'dash-list-item item-type-set';
             div.setAttribute('onclick', `window.App.Dashboard.openItemMenu('${k}', 'set')`);
@@ -1035,7 +1046,7 @@ window.App.Dashboard = {
             div.innerHTML = `<div class="item-slide">
                 <div class="item-main">
                     <div class="item-title">${this.esc(d.title || '名前なし')}</div>
-                    <div class="item-meta">${kind ? `<span class="item-kind">${this.esc(kind)}</span>` : ''}<span>${d.countLabel || `${qCount}問`}</span>${d.isPublic ? '<span class="pub-mine">公開中</span>' : ''}${sizeStr}${dateStr ? `<span>${dateStr}</span>` : ''}</div>
+                    <div class="item-meta">${kind ? `<span class="item-kind">${this.esc(kind)}</span>` : ''}<span>${d.countLabel || `${qCount}問`}</span>${bad ? `<span class="item-bad">未完成${bad}問</span>` : ''}${d.isPublic ? '<span class="pub-mine">公開中</span>' : ''}${sizeStr}${dateStr ? `<span>${dateStr}</span>` : ''}</div>
                 </div>
                 <span class="item-chev">${window.App.Icons.svg('chevron', 18)}</span></div>
                 <button type="button" class="item-del" tabindex="-1">削除</button>`;
@@ -1085,13 +1096,21 @@ window.App.Dashboard = {
             back.onclick = name ? (e) => { e.stopImmediatePropagation(); this._folder = null; this.runFilter(); } : () => this.enter();
         }
         let bar = document.getElementById('dash-folder-bar');
-        if (!name) { bar?.remove(); return; }
         if (!bar) {
             bar = document.createElement('div');
             bar.id = 'dash-folder-bar';
-            bar.innerHTML = `<button type="button" data-f="rename">フォルダの名前を変える</button><button type="button" data-f="remove">フォルダをなくす</button>`;
             document.getElementById('dash-set-list')?.before(bar);
         }
+        // 一番上: フォルダを作る入口（セットが無い時は出さない）。フォルダの中: 名前を変える・なくす
+        if (!name) {
+            const any = (this.setsData || []).length > 0;
+            bar.hidden = !any;
+            bar.innerHTML = `<button type="button" data-f="new">＋ フォルダを作る</button>`;
+            bar.querySelector('[data-f="new"]').onclick = () => this.createFolder();
+            return;
+        }
+        bar.hidden = false;
+        bar.innerHTML = `<button type="button" data-f="rename">フォルダの名前を変える</button><button type="button" data-f="remove">フォルダをなくす</button>`;
         bar.querySelector('[data-f="rename"]').onclick = () => this.renameFolder(this._folder);
         bar.querySelector('[data-f="remove"]').onclick = () => this.removeFolder(this._folder);
     },
@@ -1124,6 +1143,43 @@ window.App.Dashboard = {
         } else if (pick.startsWith('f:')) name = pick.slice(2);
         await this._setFolders([key], name);
         window.App.Ui.showToast(name ? `「${name}」に入れました` : 'フォルダから出しました');
+    },
+    // 一番上の「＋ フォルダを作る」: 名前 → 入れるセットを選ぶ（空のフォルダは持てないので、1つ以上選ぶ）
+    createFolder: async function () {
+        const name = String(await window.App.Dialog.prompt('新しいフォルダの名前', '') || '').trim().slice(0, 40);
+        if (!name) return;
+        const keys = await this.pickSets(name);
+        if (!keys || !keys.length) return;
+        await this._setFolders(keys, name);
+        window.App.Ui.showToast(`フォルダ「${name}」を作り、${keys.length}セットを入れました`);
+    },
+    // 入れるセットを選ぶ（チェックして決める）→ キーの配列 / null（やめた）
+    pickSets: function (name) {
+        const D = window.App.Dialog;
+        D.style();
+        const sets = (this.setsData || []).filter(it => (it.folder || '') !== name);
+        return new Promise(resolve => {
+            const ov = document.createElement('div');
+            ov.className = 'qd-ov';
+            ov.innerHTML = `
+                <div class="qd-box dash-pick" role="dialog" aria-modal="true">
+                    <p class="qd-title">「${this.esc(name)}」に入れるセット</p>
+                    <div class="dp-list">${sets.map(it => `
+                        <label class="dp-row"><input type="checkbox" value="${this.esc(it.key)}">
+                            <span class="dp-name">${this.esc(it.title || '名前なし')}</span>
+                            <small>${this.esc(it.folder ? `今「${it.folder}」` : (it.format || ''))}</small></label>`).join('')}</div>
+                    <div class="qd-btns"><button type="button" class="qd-btn qd-cancel" data-v="no">やめる</button><button type="button" class="qd-btn qd-ok" data-v="ok" disabled>入れる</button></div>
+                </div>`;
+            const ok = ov.querySelector('[data-v="ok"]');
+            const picked = () => [...ov.querySelectorAll('.dp-row input:checked')].map(c => c.value);
+            const sync = () => { const n = picked().length; ok.disabled = !n; ok.textContent = n ? `${n}セットを入れる` : '入れる'; };
+            ov.querySelectorAll('.dp-row input').forEach(c => { c.onchange = sync; });
+            const done = (v) => { ov.remove(); resolve(v); };
+            ok.onclick = () => done(picked());
+            ov.querySelector('[data-v="no"]').onclick = () => done(null);
+            ov.onclick = (e) => { if (e.target === ov) done(null); };
+            document.body.appendChild(ov);
+        });
     },
     renameFolder: async function (old) {
         if (!old) return;

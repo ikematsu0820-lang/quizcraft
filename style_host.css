@@ -6441,3 +6441,14 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
 .sort-rank-box.sort-next { box-shadow: 0 0 0 3px rgba(201, 162, 74, 0.22); animation: sortNextPulse 1.6s ease-in-out infinite; }
 @keyframes sortNextPulse { 50% { box-shadow: 0 0 0 5px rgba(201, 162, 74, 0.08); } }
 @media (prefers-reduced-motion: reduce) { .sort-rank-box.sort-next { animation: none; } }
+
+/* 保存したセット: 未完成の問題がある印・フォルダを作る時のセットの選び方（host_core.js） */
+#saved-items-view .item-bad { color: #f0a0a0; }
+#saved-items-view .dash-folder .item-bad { font-size: var(--fs-sm); }
+#dash-folder-bar[hidden] { display: none; }
+.dash-pick .dp-list { max-height: 50vh; overflow: auto; margin: 4px -4px 0; }
+.dash-pick .dp-row { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 4px; border-bottom: 1px solid #1f1f25; cursor: pointer; }
+.dash-pick .dp-row input { flex: 0 0 auto; width: 20px; height: 20px; margin: 0; accent-color: #c9a24a; }
+.dash-pick .dp-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #e5e5e8; }
+.dash-pick .dp-row small { flex: 0 0 auto; color: #8b8b95; font-size: var(--fs-sm); }
+.dash-pick .qd-btn:disabled { opacity: 0.4; cursor: default; }
