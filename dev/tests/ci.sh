@@ -70,5 +70,6 @@ run survival_all_miss "全員外れ: true,true"
 run timer_reopen "再開: closed answering 解答受付中"
 run out_banner "脱落の知らせ: 1 0"
 run draft_type "結果: なし なし"
+run sort_rows "並べ替え: 帯 true,true | 空: - | 光る: 4 | …: true"
 SIZES=390x844 run host_final "ボタン「終える」 問題の欄: 隠れる"
 exit $fail

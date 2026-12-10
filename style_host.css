@@ -5421,7 +5421,7 @@ body:has(> #unified-toggle-container:not([style*="none"])) #viewer-content {
 #creator-view.cm-on.cm-edit .cimg-btn { width: 40px; height: 40px; }
 #creator-view.cm-on.cm-edit .cimg-x { width: 20px; height: 20px; font-size: var(--fs-sm); }
 /* スマホのカード型の行（多答・パネル）では、画像ボタンも列に入れる */
-#creator-view.cm-on.cm-edit .multi-row { grid-template-columns: 2.4em minmax(0, 1fr) 40px 28px !important; }
+#creator-view.cm-on.cm-edit .multi-row { grid-template-columns: 2.4em minmax(0, 1fr) auto auto !important; }
 #creator-view.cm-on.cm-edit .pb-row { grid-template-areas: "no front label label del" ". back answer pts img" !important; }
 #creator-view.cm-on.cm-edit #pb-list.pb-qmode .pb-row { grid-template-areas: "no front label label del" ". qt pq pq ." ". at answer pts img" !important; }
 #creator-view.cm-on.cm-edit .pb-row .cimg-btn { grid-area: img; }
@@ -6427,3 +6427,17 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
 #dash-folder-bar { display: flex; gap: 16px; padding: 4px 4px 8px; }
 #dash-folder-bar button { padding: 6px 0; background: none; border: none; color: #c9a24a; font: inherit; font-size: var(--fs-sm); cursor: pointer; }
 #dash-folder-bar button[data-f="remove"] { color: #8b8b95; }
+
+/* スマホの入力画面: 行の 画像・× は「…」1つにまとめる（item_image.js moreButton）。画像があれば縮小画像だけ残し、押すと同じメニュー */
+#creator-view.cm-on.cm-edit :is(.choice-row, .sort-row, .multi-row, .assoc-row) :is(.cimg-btn:not(.has), .cimg-x, .btn-remove-choice, .btn-remove-sort, .btn-remove-multi, .btn-remove-assoc) { display: none; }
+.row-more { display: none; }
+#creator-view.cm-on.cm-edit .row-more {
+    display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
+    width: 40px; height: 40px; min-height: 0; margin: 0 -6px 0 4px; padding: 0;
+    background: transparent; border: none; border-radius: 8px; color: #8b8b95; cursor: pointer;
+}
+#creator-view.cm-on.cm-edit .row-more:active { background: #1f1f24; }
+/* 並べ替え: 次に押せる四角を金の枠で光らせる（host_creator.js paintSortNext） */
+.sort-rank-box.sort-next { box-shadow: 0 0 0 3px rgba(201, 162, 74, 0.22); animation: sortNextPulse 1.6s ease-in-out infinite; }
+@keyframes sortNextPulse { 50% { box-shadow: 0 0 0 5px rgba(201, 162, 74, 0.08); } }
+@media (prefers-reduced-motion: reduce) { .sort-rank-box.sort-next { animation: none; } }

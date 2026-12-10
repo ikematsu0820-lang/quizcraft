@@ -62,7 +62,22 @@
             const a = document.activeElement;
             return !!(a && a.matches && a.matches('textarea, [contenteditable="true"], input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]):not([type=button])'));
         };
-        const upd = () => document.body.classList.toggle('qc-kb', typing() && (window.innerHeight - vv.height) > 120);
+        // キーボードを閉じた後、iPhone は画面の位置を戻さないことがある（上の行が外に出たまま・下の帯の下にすき間）。
+        //   閉じた時に、はみ出したスクロールを内容の下の端までに戻し、少し動かして固定の帯の位置を測り直させる
+        let kbWas = false;
+        const settle = () => {
+            if (document.body.classList.contains('qc-kb') || document.body.classList.contains('cs-on')) return;
+            const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+            const y = Math.min(window.scrollY, max);
+            window.scrollTo(window.scrollX, y + 1);
+            window.scrollTo(window.scrollX, y);
+        };
+        const upd = () => {
+            const kb = typing() && (window.innerHeight - vv.height) > 120;
+            document.body.classList.toggle('qc-kb', kb);
+            if (kbWas && !kb) { setTimeout(settle, 60); setTimeout(settle, 350); }
+            kbWas = kb;
+        };
         vv.addEventListener('resize', upd);
         document.addEventListener('focusin', () => { upd(); setTimeout(upd, 150); setTimeout(upd, 400); });
         document.addEventListener('focusout', () => setTimeout(upd, 80));

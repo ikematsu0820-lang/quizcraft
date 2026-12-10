@@ -79,6 +79,7 @@ App.ItemImage = {
             btn.className = 'cimg-btn';
             btn.onclick = (e) => {
                 e.stopPropagation();
+                if (this.phoneEdit()) { this.rowMenu(row); return; } // スマホは「…」と同じメニュー
                 this.pick((url) => { row._img = url; this.decorateRow(row); this.changed(); });
             };
             const host = before ? before.parentNode : (frame || row);
@@ -94,8 +95,50 @@ App.ItemImage = {
         if (x) x.onclick = (e) => { e.stopPropagation(); row._img = null; this.decorateRow(row); this.changed(); };
     },
 
+    // スマホの入力画面か（行の 画像・× を「…」1つにまとめる）
+    phoneEdit: function () {
+        const M = window.App.CreatorMobile;
+        return !!(M && M.isMobile() && M.screen === 'edit');
+    },
+
+    // スマホ: 行の終わりの「…」— 画像と消すをここにまとめる（小さいボタンが並んで押し間違えていた）
+    moreButton: function (row) {
+        const C = window.App.Creator;
+        if (C && C.oxMode) return;
+        const frame = row.querySelector('.choice-frame, .row-frame') || row;
+        let b = frame.querySelector(':scope > .row-more');
+        if (!b) {
+            b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'row-more';
+            b.setAttribute('aria-label', 'この項目の操作');
+            b.innerHTML = window.App.Icons ? window.App.Icons.svg('dots', 20) : '…';
+            b.onclick = (e) => { e.stopPropagation(); this.rowMenu(row); };
+        }
+        if (b.parentNode !== frame || frame.lastElementChild !== b) frame.appendChild(b);
+    },
+
+    rowMenu: async function (row) {
+        const can = this.supports();
+        const has = !!row._img;
+        const btns = [];
+        if (can) btns.push({ label: has ? '画像を変える' : '画像を入れる', value: 'img', kind: 'plain' });
+        if (can && has) btns.push({ label: '画像を外す', value: 'unimg', kind: 'plain' });
+        btns.push({ label: 'この項目を消す', value: 'del', kind: 'danger' });
+        btns.push({ label: 'やめる', value: null, kind: 'plain' });
+        const txt = (row.querySelector('textarea, input[type="text"]')?.value || '').trim();
+        const pick = await window.App.Dialog.choose(txt ? `「${txt.length > 24 ? txt.slice(0, 24) + '…' : txt}」` : '', btns);
+        if (pick === 'img') this.pick((url) => { row._img = url; this.decorateRow(row); this.changed(); });
+        else if (pick === 'unimg') { row._img = null; this.decorateRow(row); this.changed(); }
+        else if (pick === 'del') row.querySelector('.btn-remove-choice, [class^="btn-remove"]')?.click();
+    },
+
     // 選択肢などの行の、正解のチェックや × の前に置く
     decorateAll: function () {
+        const phone = this.phoneEdit();
+        document.querySelectorAll('#creator-form-container :is(.choice-row, .sort-row, .multi-row, .assoc-row)').forEach(row => {
+            if (phone) this.moreButton(row); else row.querySelector('.row-more')?.remove();
+        });
         // 使えない時（まるばつ等）は行の画像ボタンを外す（パネルの行のボタンは panel_board.js が持つので触らない）
         if (!this.supports()) { document.querySelectorAll('#creator-form-container :is(.choice-row, .sort-row, .multi-row, .assoc-row) .cimg-btn').forEach(b => b.remove()); return; }
         this.rows().forEach(row => {

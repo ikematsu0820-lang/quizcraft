@@ -1,0 +1,37 @@
+const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
+// 確認用（スマホ）: 並べ替えの空の項目に番号が付かない・リセット後に次の四角が光る・行の操作は「…」1つ・画面が入る間の下の帯の位置
+const path = require('path');
+(async () => {
+  const b = await chromium.launch();
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  await ctx.addInitScript({ path: path.resolve(__dirname, '../fakefb.js') });
+  const p = await ctx.newPage();
+  p.on('pageerror', e => console.log('ERR', e.message));
+  await ctx.route(/gstatic|googleapis\.com\/(?!css)|jsdelivr/, r => r.abort());
+  await p.goto('file://' + path.resolve(__dirname, '../../index.html')); await p.waitForTimeout(900);
+  await p.evaluate(() => { window.App.State.currentShowId = 'S'; window.App.Ui.showView(window.App.Ui.views.selectType); }); await p.waitForTimeout(300);
+  await p.evaluate(() => document.querySelector('#select-type-view .type-select-card[data-type="sort"]').click()); await p.waitForTimeout(600);
+  await p.evaluate(() => { const g = document.querySelector('#ps-overlay .ps-go'); g && g.click(); }); await p.waitForTimeout(800);
+  const r = await p.evaluate(async () => {
+    const w = t => new Promise(res => setTimeout(res, t));
+    const M = window.App.CreatorMobile;
+    window.App.Data.createdQuestions = [{ type: 'sort', q: '並べて', c: ['い', 'ろ', 'は', 'に'], correct: 'ABCD' }];
+    M.showList(); await w(300);
+    M.slideTo(0); await w(60);
+    // 動いている間、下の帯は見えている下の端に合わせて置く
+    const bar = document.getElementById('cm-edit-bar');
+    const mid = bar.style.bottom === 'auto' && Math.round(bar.getBoundingClientRect().bottom) === window.innerHeight;
+    await w(500);
+    const after = bar.style.top === '' && bar.style.bottom === '';
+    document.getElementById('sort-add-btn').click(); await w(200);
+    const rows = [...document.querySelectorAll('.sort-row')];
+    rows[4].querySelector('.sort-rank-box').click(); await w(50);
+    const empty = rows[4].querySelector('.sort-order-input').value || '-';
+    document.getElementById('btn-reset-sort-ranks').click(); await w(100);
+    const glow = document.querySelectorAll('.sort-rank-box.sort-next').length;
+    const more = rows.every(row => [...row.querySelectorAll('button')].filter(x => x.offsetParent).map(x => x.className).join() === 'row-more');
+    return `帯 ${mid},${after} | 空: ${empty} | 光る: ${glow} | …: ${more}`;
+  });
+  console.log('並べ替え:', r);
+  await b.close();
+})();

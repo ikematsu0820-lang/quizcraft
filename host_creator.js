@@ -669,6 +669,7 @@ window.App.Creator = {
                     this.addSortInput(sortDiv, i, txt, rank || "");
                 });
                 this.nextSortRank = maxR + 1;
+                this.paintSortNext(sortDiv);
             } else {
                 this.nextSortRank = 1;
                 for (let i = 0; i < 4; i++) this.addSortInput(sortDiv, i);
@@ -1620,6 +1621,7 @@ window.App.Creator = {
         // Delete button
         const delBtn = document.createElement('button');
         delBtn.textContent = '×';
+        delBtn.className = 'btn-remove-choice';
         delBtn.style.cssText = 'background:none; border:none; color:rgba(255,255,255,0.25); font-size:var(--fs-sm); cursor:pointer; padding:2px 4px; margin-left:4px; flex-shrink:0;';
         delBtn.title = '削除';
         delBtn.onclick = (e) => { e.stopPropagation(); row.remove(); this.updateLabels(parent); this.updateRowSizes(parent); };
@@ -1695,13 +1697,21 @@ window.App.Creator = {
         // Bind events
         const rankBox = row.querySelector('.sort-rank-box');
         const hidden = row.querySelector('.sort-order-input');
-        rankBox.onclick = () => {
+        rankBox.onclick = (e) => {
+            e.stopPropagation();
             if (hidden.value) return;
+            // 中身のない項目には番号を付けない（足したばかりの空の行に番号が付いていた）
+            if (!row.querySelector('.sort-text-input').value.trim()) {
+                if (window.App.Ui) window.App.Ui.showToast('先に項目を書いてください');
+                return;
+            }
             hidden.value = this.nextSortRank;
             rankBox.textContent = this.nextSortRank;
-            rankBox.style.borderColor = 'var(--color-primary)';
             this.nextSortRank++;
+            this.paintSortNext(parent);
         };
+        // 書いた・消した時に、次に押せる四角の光り方を合わせる
+        row.querySelector('.sort-text-input').addEventListener('input', () => this.paintSortNext(parent));
 
         row.querySelector('.btn-remove-sort').onclick = () => {
             row.remove();
@@ -1713,6 +1723,26 @@ window.App.Creator = {
         this.updateSortLabels(parent);
         this.updateRowSizes(parent);
         this.applyDesignToPreview();
+        this.paintSortNext(parent);
+    },
+
+    // 並べ替え: 番号の付いた四角は青、次に押せる四角（中身があって番号がまだ）は金の枠で光らせる。
+    //   スマホは見出しに「次は◯番目」を出す（リセットした後に何を押すか分かるように）
+    paintSortNext: function (parent) {
+        if (!parent) return;
+        let open = 0;
+        parent.querySelectorAll('.sort-row').forEach(row => {
+            const box = row.querySelector('.sort-rank-box');
+            const val = row.querySelector('.sort-order-input').value;
+            const has = !!row.querySelector('.sort-text-input').value.trim();
+            const next = !val && has;
+            if (next) open++;
+            box.classList.toggle('sort-next', next);
+            box.style.borderColor = val ? '#3a3a42' : next ? '#c9a24a' : '#2a2a30'; // 付けた番号は文字の金で見せ、枠は静かに
+        });
+        this.sortOpenCount = open;
+        const CI = window.App.CreatorInput;
+        if (CI && CI.sectionLabels) CI.sectionLabels();
     },
 
     updateSortLabels: function (parent) {
@@ -1731,8 +1761,8 @@ window.App.Creator = {
             row.querySelector('.sort-order-input').value = "";
             const box = row.querySelector('.sort-rank-box');
             box.textContent = "";
-            box.style.borderColor = "#444";
         });
+        this.paintSortNext(parent);
     },
 
     addMultiInput: function (parent, index, text = "", isRanking = false) {

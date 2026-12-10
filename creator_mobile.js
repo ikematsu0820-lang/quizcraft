@@ -189,6 +189,7 @@ App.CreatorMobile = {
                 start: () => {
                     this._swipeGhost = this.listGhost(this._listY || 0);
                     view.classList.add('cm-drag');
+                    this.pinBars(true);
                 },
                 back: (x) => { this._swipeX = x; this.backToList(); this.endSwipe(); },
                 cancel: () => this.endSwipe(true)
@@ -277,6 +278,7 @@ App.CreatorMobile = {
         }
         this.screen = 'edit';
         this.apply();
+        if (window.App.ItemImage) window.App.ItemImage.decorateAll(); // 行の「…」は入力画面になってから付ける
         window.scrollTo(0, 0);
         if (index === null || index === undefined) this.focusQuestion();
     },
@@ -475,6 +477,7 @@ App.CreatorMobile = {
             this._slideT = setTimeout(() => {
                 view.style.transition = ''; view.style.transform = '';
                 view.classList.remove('cm-drag');
+                this.pinBars(false);
                 ghost.remove();
                 done();
             }, 230);
@@ -495,7 +498,7 @@ App.CreatorMobile = {
         const view = this.view();
         view.style.transition = 'transform 0.2s ease-out';
         view.style.transform = '';
-        setTimeout(() => { view.style.transition = ''; view.classList.remove('cm-drag'); g.remove(); }, 220);
+        setTimeout(() => { view.style.transition = ''; view.classList.remove('cm-drag'); this.pinBars(false); g.remove(); }, 220);
     },
     // 動いている間だけ下に見せる一覧の写し（押せない）
     listGhost: function (y) {
@@ -511,14 +514,33 @@ App.CreatorMobile = {
         document.body.appendChild(g);
         return g;
     },
+    // 画面が横に動いている間（transform が付いている間）は、下の帯の position:fixed が画面ではなく
+    //   #creator-view を基準にしてしまう。iPhone では view の高さ（100vh）が見えている高さより大きいので、
+    //   帯が下で半分切れ、動き終わってから上がって見えていた → 動いている間だけ、見えている下の端に合わせて置く
+    pinBars: function (on) {
+        const view = this.view();
+        if (!view) return;
+        const bars = view.querySelectorAll('.cm-bottom-bar');
+        if (!on) { bars.forEach(b => { b.style.top = ''; b.style.bottom = ''; }); return; }
+        const vv = window.visualViewport;
+        const visBottom = vv ? vv.height + vv.offsetTop : window.innerHeight;
+        const top = view.getBoundingClientRect().top;
+        bars.forEach(b => {
+            if (!b.offsetHeight) return;
+            b.style.top = (visBottom - b.offsetHeight - top) + 'px';
+            b.style.bottom = 'auto';
+        });
+    },
     runSlide: function (cls, ghost, after) {
         const view = this.view();
         clearTimeout(this._slideT);
         view.classList.remove('cm-slide-in', 'cm-slide-out');
         void view.offsetWidth;
         view.classList.add(cls);
+        this.pinBars(true);
         this._slideT = setTimeout(() => {
             view.classList.remove(cls);
+            this.pinBars(false);
             ghost && ghost.remove();
             after && after();
         }, 300);
@@ -1262,7 +1284,8 @@ App.CreatorInput = {
             : t.startsWith('ranking') ? '順位と答え'
             : t.startsWith('multi') ? '正解（すべて）'
             : t.startsWith('assoc') ? 'ヒント'
-            : t === 'sort' ? '並べる項目（正しい順に右の四角をタップ）'
+            : t === 'sort' ? (C && C.sortOpenCount === 0 && C.nextSortRank > 1 ? '並べる項目（順番を決めました）'
+                : `並べる項目（${(C && C.nextSortRank) || 1}番目になる項目の四角をタップ）`)
             : t.startsWith('choice') ? ((C && C.oxMode) ? '〇か×（正解をタップ）' : (C && C.choiceSubtype === 'multi') ? '選択肢（ダウトの記号を押す）' : '選択肢（正解の記号を押す）')
             : '';
         label('cm-sec-q', qArea, (PB && PB.board) ? '盤面のタイトル（空欄なら「パネルクイズ」）' : '問題文');
