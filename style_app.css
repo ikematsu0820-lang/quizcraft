@@ -955,3 +955,7 @@ body:not(.cs-kb) #cs-screen .cs-cards:has(.cs-card) { padding-bottom: 128px; }
 }
 #host-lobby .hl-pmon input.hl-sfx-chk:checked { background: #a8863a !important; }
 #host-lobby .hl-pmon input.hl-sfx-chk:checked::before { transform: translateX(18px); }
+
+/* スマホの一覧: 上の帯（‹・セット名・プレビュー）を、下に送っても上に残す
+   （body と画面が overflow-x:hidden だとそれ自体がスクロールの箱になり、sticky が効かずに上が見切れていた） */
+body.cs-on, body.cs-on #creator-view { overflow-x: clip; overflow-y: visible; }

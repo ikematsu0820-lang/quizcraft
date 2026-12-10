@@ -85,8 +85,8 @@ App.CreatorScript = {
                     <button type="button" class="cs-fab" data-sheet="design">${I('palette')}<span>デザイン</span></button>
                 </div>
                 <button type="button" class="cs-barsave">保存</button>
-                <button type="button" class="cs-new">新しい問題</button>
-                <button type="button" class="cs-barpaste">まとめて貼り付け</button>
+                <button type="button" class="cs-new">問題作成</button>
+                <button type="button" class="cs-barpaste">まとめ作成</button>
             </div>
             <div class="cs-epage" aria-hidden="true" inert>
                 <header class="cs-ehead">
@@ -103,7 +103,7 @@ App.CreatorScript = {
                 <div class="cs-sheet-panel">
                     <label class="cs-field"><span>見出し</span><input class="cs-in-title" type="text" placeholder="日本史"></label>
                     <label class="cs-field"><span>解説</span><textarea class="cs-in-note" rows="3" placeholder="標高は3776m。静岡県と山梨県にまたがる"></textarea></label>
-                    <button type="button" class="cs-bulk">まとめて貼り付け</button>
+                    <button type="button" class="cs-bulk">まとめ作成</button>
                     <button type="button" class="cs-sheet-ok">閉じる</button>
                 </div>
             </div>
@@ -262,7 +262,7 @@ App.CreatorScript = {
         const lo = this.listType();
         if (!qs.length) {
             // 空のセット: 真ん中に「問題はまだありません」だけ。まとめて貼り付けは下の帯
-            box.insertAdjacentHTML('afterbegin', '<div class="cs-none">まだ問題がない<small>「新しい問題」から1問ずつ。まとめて入れる時は「まとめて貼り付け」</small></div>');
+            box.insertAdjacentHTML('afterbegin', '<div class="cs-none">まだ問題がない<small>「問題作成」から1問ずつ。まとめて入れる時は「まとめ作成」</small></div>');
             return;
         }
         const tpl = document.createElement('template');

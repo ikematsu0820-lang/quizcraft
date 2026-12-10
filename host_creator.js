@@ -824,7 +824,7 @@ window.App.Creator = {
             // 遊び方の説明文は出さない（ルールの選択肢の名前で分かる）
             // モニターの項目の盤面の並び（行数×列数）
             if (window.App.Design && window.App.Design.gridLayoutButton) addOutside(window.App.Design.gridLayoutButton('項目'));
-            outsideButton('ng-paste-btn', 'まとめて貼り付け', () => this.openNumGamePaste(list));
+            outsideButton('ng-paste-btn', 'まとめ作成', () => this.openNumGamePaste(list));
             const addBtn = document.getElementById('ng-paste-btn');
             outsideButton('ng-add-btn', '＋ 項目を追加', () => this.addNumGameRow(list, '', ''));
             const add2 = document.getElementById('ng-add-btn');
@@ -1843,7 +1843,7 @@ window.App.Creator = {
         overlay.className = 'design-modal-overlay';
         overlay.innerHTML = `
             <div class="design-modal-content" style="max-width:420px; padding:20px !important;">
-                <h3 class="modal-title" style="font-size:var(--fs-md); margin-bottom:8px;">項目をまとめて貼り付け</h3>
+                <h3 class="modal-title" style="font-size:var(--fs-md); margin-bottom:8px;">項目のまとめ作成</h3>
                 <p style="color:#8b8b95; font-size:var(--fs-sm); margin:0 0 8px;">1行に1項目。項目名[タブ]数 の形で、表計算ソフトの2列をそのまま貼り付けられます（数のカンマは無視します）</p>
                 <textarea id="ng-paste-text" placeholder="マクドナルド	2900
 スターバックス	1900" style="width:100%; height:180px !important; min-height:180px !important; padding:8px; box-sizing:border-box; font-family:monospace; font-size:var(--fs-sm); background:#0c0c0f; color:#fff; border:1px solid #3a3a42; border-radius:8px; resize:vertical;"></textarea>
@@ -2669,12 +2669,12 @@ window.App.Creator = {
         const PB = window.App.PanelBoard;
         if (PB && PB.board && PB.active) {
             const pcClose0 = document.getElementById('creator-view')?.classList.contains('cp-on')
-                ? `<div class="bulk-pc-head"><b>まとめて貼り付け</b><button type="button" id="bulk-pc-close">閉じる</button></div>` : '';
+                ? `<div class="bulk-pc-head"><b>まとめ作成</b><button type="button" id="bulk-pc-close">閉じる</button></div>` : '';
             panel.innerHTML = `${pcClose0}
-                <p style="color:#c9c9cf; font-size:var(--fs-sm); line-height:1.6; margin:0 0 8px;">パネルクイズは、盤面の下の「まとめて貼り付け」で入れます。</p>
+                <p style="color:#c9c9cf; font-size:var(--fs-sm); line-height:1.6; margin:0 0 8px;">パネルクイズは、盤面の下の「まとめ作成」で入れます。</p>
                 <div class="bulk-guide"><span class="bg-q"><b>1行に1問</b>ジャンル［タブ］点［タブ］問題文［タブ］答え</span></div>
                 <p style="color:#6b6b74; font-size:var(--fs-sm); line-height:1.5; margin:6px 0 10px;">表計算ソフトの4列をそのまま貼り付けられます。カンマ区切りでもOK。同じジャンルは同じ列にまとまります。</p>
-                <button type="button" id="bulk-open-board-paste" style="display:block; width:100%; padding:10px 4px; font-size:var(--fs-sm); font-weight:400; background:rgba(201, 162, 74,0.08); border:none; border-radius:8px; color:#c9a24a; cursor:pointer;">盤面のまとめて貼り付けを開く</button>`;
+                <button type="button" id="bulk-open-board-paste" style="display:block; width:100%; padding:10px 4px; font-size:var(--fs-sm); font-weight:400; background:rgba(201, 162, 74,0.08); border:none; border-radius:8px; color:#c9a24a; cursor:pointer;">盤面のまとめ作成を開く</button>`;
             panel.querySelector('#bulk-pc-close')?.addEventListener('click', () => document.getElementById('creator-edit-subtab-home-btn')?.click());
             panel.querySelector('#bulk-open-board-paste').onclick = () => { const b = document.getElementById('pbq-board'); if (b) PB.openBoardPaste(b); };
             return;
@@ -2700,18 +2700,18 @@ window.App.Creator = {
         }[target.specKey] || '';
         const segBtn = (m, label) => `<button type="button" class="bulk-mode-btn${this._bulkMode === m || (m === 'add' && !editMode) ? ' on' : ''}" data-mode="${m}">${label}</button>`;
         const pcClose = document.getElementById('creator-view')?.classList.contains('cp-on')
-            ? `<div class="bulk-pc-head"><b>まとめて貼り付け</b><button type="button" id="bulk-pc-close">閉じる</button></div>` : '';
+            ? `<div class="bulk-pc-head"><b>まとめ作成</b><button type="button" id="bulk-pc-close">閉じる</button></div>` : '';
         // 説明は1行だけ。書き方は書く欄の見本で見せる（札や長い説明は重ねない）
         const note = editMode
             ? `${memoHint}。上から順に Q1、Q2… に入ります（画像やデザインはそのまま）`
             : `${memoHint}。空行で次の問題へ（表計算ソフトからのコピペも可）`;
         panel.innerHTML = `${pcClose}
-            ${mine.length ? `<div class="bulk-mode">${segBtn('add', '追加')}${segBtn('edit', 'まとめて編集')}</div>` : ''}
+            ${mine.length ? `<div class="bulk-mode">${segBtn('add', 'まとめて追加')}${segBtn('edit', 'まとめて編集')}</div>` : ''}
             <p class="bulk-note">${note}</p>
             <textarea id="creator-bulk-input" class="bulk-input${editMode ? ' is-edit' : ''}" placeholder="例:
 ${isTerritory ? '鮪\nまぐろ\n\n鯨\nくじら' : isDobon ? '日本にある山は？\n富士山\n北岳\n*エベレスト\n槍ヶ岳\n\n果物は？\nりんご\n*にんじん\nみかん' : spec.memo}"></textarea>
             <div id="creator-bulk-preview" class="bulk-preview"></div>
-            <button type="button" id="creator-bulk-add-btn" class="bulk-add" disabled>${editMode ? 'この内容で置き換える' : '追加'}</button>
+            <button type="button" id="creator-bulk-add-btn" class="bulk-add" disabled>${editMode ? 'この内容で置き換える' : 'まとめて追加'}</button>
         `;
         panel.querySelector('#bulk-pc-close')?.addEventListener('click', () => document.getElementById('creator-edit-subtab-home-btn')?.click());
         panel.querySelectorAll('.bulk-mode-btn').forEach(b => { b.onclick = () => { this._bulkMode = b.dataset.mode; this.renderBulkPanel(); }; });
@@ -2722,7 +2722,7 @@ ${isTerritory ? '鮪\nまぐろ\n\n鯨\nくじら' : isDobon ? '日本にある�
         ta.oninput = () => {
             const r = this.parseBulkText(ta.value, target);
             addBtn.disabled = !r.items.length;
-            if (!editMode) addBtn.textContent = r.items.length ? `${r.items.length}問を追加` : '追加';
+            if (!editMode) addBtn.textContent = 'まとめて追加';
             pv.textContent = ta.value.trim() ? `${r.items.length}問として読めます${r.skipped ? `（${r.skipped}件は読めません）` : ''}${r.noAnswer ? `／正解が無い問題 ${r.noAnswer}問` : ''}` : '';
             // 1問目がどう読めたか（書き方の取り違えに、追加する前に気づけるように）
             const it = r.items[0];

@@ -78,8 +78,8 @@ App.CreatorMobile = {
             <div class="cm-section-head">問題一覧</div>
             <div id="cm-qcards"></div>
             <div class="cm-add-row">
-                <button type="button" id="cm-add-btn" class="cm-add-card">＋ 新しい問題</button>
-                <button type="button" id="cm-bulk-btn" class="cm-ghost-btn">まとめて貼り付け</button>
+                <button type="button" id="cm-add-btn" class="cm-add-card">＋ 問題作成</button>
+                <button type="button" id="cm-bulk-btn" class="cm-ghost-btn">まとめ作成</button>
             </div>
             <div class="cm-section-head cm-set-head">セットの設定<span>タップで変更</span></div>
             <div id="cm-settings"></div>
@@ -552,7 +552,7 @@ App.CreatorMobile = {
         document.getElementById('cm-add-btn')?.classList.toggle('hidden', hasBoard);
         document.getElementById('cm-bulk-btn')?.classList.toggle('hidden', boardSet);
         const addBtn = document.getElementById('cm-add-btn');
-        if (addBtn) addBtn.textContent = boardSet ? '＋ 盤面を作る' : '＋ 新しい問題';
+        if (addBtn) addBtn.textContent = boardSet ? '＋ 盤面を作る' : '＋ 問題作成';
         const count = document.getElementById('cm-count');
         if (count) count.textContent = this.formatLabel().count;
 
@@ -571,7 +571,7 @@ App.CreatorMobile = {
             box.innerHTML = `
                 <div class="cm-empty">
                     <div class="cm-empty-title">${isBoardSet ? 'まだ盤面がない' : 'まだ問題がない'}</div>
-                    <div class="cm-empty-sub">${isBoardSet ? '「＋ 盤面を作る」からジャンルと点のパネルを入れる' : '「＋ 新しい問題」から1問ずつ。まとめて入れる時は「まとめて貼り付け」'}</div>
+                    <div class="cm-empty-sub">${isBoardSet ? '「＋ 盤面を作る」からジャンルと点のパネルを入れる' : '「＋ 問題作成」から1問ずつ。まとめて入れる時は「まとめ作成」'}</div>
                 </div>`;
             return;
         }
@@ -723,7 +723,7 @@ App.CreatorMobile = {
             return;
         }
         const ids = { design: 'creator-inline-design', rules: 'creator-inline-rules', bulk: 'creator-bulk-panel' };
-        const titles = { design: sub === 'fx' ? '音・演出' : 'デザイン', rules: 'ルール', bulk: 'まとめて貼り付け' };
+        const titles = { design: sub === 'fx' ? '音・演出' : 'デザイン', rules: 'ルール', bulk: 'まとめ作成' };
         // タブを切り替えても題名がずれないよう、ルールは「ルール」のまま（どの設定かはタブで分かる）
         const node = document.getElementById(ids[kind]);
         if (!node) return;

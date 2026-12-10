@@ -70,8 +70,8 @@ App.CreatorDesktop = {
                 <div id="cp-warn" class="cm-warn hidden"></div>
                 <div id="cp-qlist"></div>
                 <div id="cp-undo" class="cp-undo hidden"><span></span><button type="button">元に戻す</button></div>
-                <button type="button" id="cp-new-btn" class="cp-new-btn">＋ 新しい問題</button>
-                <button type="button" id="cp-bulk-btn" class="sm-pc-btn">まとめて貼り付け</button>
+                <button type="button" id="cp-new-btn" class="cp-new-btn">＋ 問題作成</button>
+                <button type="button" id="cp-bulk-btn" class="sm-pc-btn">まとめ作成</button>
             </aside>
             <section id="cp-center">
                 <div id="cp-center-head">
@@ -186,7 +186,7 @@ App.CreatorDesktop = {
 
     openBulk: function () {
         const C = this.C();
-        if (C._bulkTarget && !C._bulkTarget()) { window.App.Ui.showToast('この形式ではまとめて貼り付けは使えません'); return; }
+        if (C._bulkTarget && !C._bulkTarget()) { window.App.Ui.showToast('この形式ではまとめ作成は使えません'); return; }
         if (C.activeInlinePanel !== 'edit') C.toggleInlinePanel('edit');
         document.getElementById('creator-edit-subtab-bulk-btn')?.click();
         setTimeout(() => document.getElementById('creator-bulk-input')?.focus(), 50);
@@ -221,8 +221,8 @@ App.CreatorDesktop = {
             try { const t = C._bulkTarget && C._bulkTarget(); const sp = t && C._bulkSpecs && C._bulkSpecs[t.specKey]; memo = (sp && sp.memo) || ''; } catch (e) { /* 見本なし */ }
             const board = !!(window.App.CreatorMobile && window.App.CreatorMobile.isBoardSet && window.App.CreatorMobile.isBoardSet());
             box.innerHTML = `<div class="cp-empty"><b>${board ? 'まだ盤面がない' : 'まだ問題がない'}</b>
-                <span>${board ? '真ん中の表にジャンルと点ごとの問題を入れる' : '真ん中の画面で1問ずつ。まとめて入れる時は下の「まとめて貼り付け」'}</span>
-                ${memo && !board ? `<span class="cp-empty-k">まとめて貼り付けの見本（空行で次の問題）</span><pre class="cp-empty-ex">${this.esc(memo.split('\n\n')[0])}\n\n${this.esc(memo.split('\n\n')[1] || '')}</pre>` : ''}</div>`;
+                <span>${board ? '真ん中の表にジャンルと点ごとの問題を入れる' : '真ん中の画面で1問ずつ。まとめて入れる時は下の「まとめ作成」'}</span>
+                ${memo && !board ? `<span class="cp-empty-k">まとめ作成の見本（空行で次の問題）</span><pre class="cp-empty-ex">${this.esc(memo.split('\n\n')[0])}\n\n${this.esc(memo.split('\n\n')[1] || '')}</pre>` : ''}</div>`;
         } else {
             box.innerHTML = qs.map((q, i) => {
                 const missing = check ? check.missing(q) : [];
