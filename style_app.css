@@ -363,11 +363,11 @@ body.cs-kb .cs-composer { padding-bottom: 8px; }
 .cs-sheet-ok { height: 46px; border: none; border-radius: 4px; background: var(--cs-s2); color: var(--cs-text); font: 700 0.95rem var(--cs-body); }
 
 /* アプリ全体の入力欄の見た目（枠・地・光る縁）を、この画面では外す — 書く欄は線1本だけ */
-#cs-screen .cs-q, #cs-screen .cs-a, #cs-screen .cs-alt input, #cs-screen .cs-field input, #cs-screen .cs-field textarea {
+#cs-screen .cs-q, #cs-screen .cs-a, #cs-screen .cs-alt input, :is(#cs-screen, #cm-plus-sheet) .cs-field input, :is(#cs-screen, #cm-plus-sheet) .cs-field textarea {
     border: none !important; background: transparent !important; box-shadow: none !important; outline: none !important; border-radius: 0 !important;
 }
-#cs-screen .cs-field input, #cs-screen .cs-field textarea { border-bottom: 1px solid var(--cs-line) !important; }
-#cs-screen .cs-field input:focus, #cs-screen .cs-field textarea:focus { border-bottom-color: var(--cs-gold) !important; }
+:is(#cs-screen, #cm-plus-sheet) .cs-field input, :is(#cs-screen, #cm-plus-sheet) .cs-field textarea { border-bottom: 1px solid var(--cs-line) !important; }
+:is(#cs-screen, #cm-plus-sheet) .cs-field input:focus, :is(#cs-screen, #cm-plus-sheet) .cs-field textarea:focus { border-bottom-color: var(--cs-gold) !important; }
 #cs-screen .cs-q, #cs-screen .cs-a { padding-left: var(--cs-in-pad, 0) !important; padding-right: var(--cs-in-pad, 0) !important; }
 /* 直しているカードは、裏の「削除」が透けないよう不透明な地に */
 #cs-screen .cs-card.on .cs-card-in { background: var(--qc-s3); }
@@ -914,8 +914,8 @@ body.cs-kb #cs-screen .cs-newbar { display: none; }
 @keyframes cmSlideOut { from { transform: none; } to { transform: translateX(100%); } }
 .cs-ghost-list .cs-epage { display: none; }
 .cm-head-no { display: none; flex: 1; font-family: var(--cs-disp, inherit); font-weight: 400; font-size: var(--fs-lg); color: var(--qc-accent, #c9a24a); }
-#creator-view.cm-lt .cm-head-no { display: block; }
-#creator-view.cm-lt #cm-head-name, #creator-view.cm-lt #cm-head-rules { display: none; }
+#creator-view:is(.cm-lt, .cm-hq) .cm-head-no { display: block; }
+#creator-view:is(.cm-lt, .cm-hq) #cm-head-name, #creator-view:is(.cm-lt, .cm-hq) #cm-head-rules { display: none; }
 /* 入力画面の下は「次へ」「完了」だけ（保存は一覧の下で） */
 .cm-mv { min-height: 44px; padding: 0 10px; background: none; border: none; color: var(--qc-text, #ececef); font-size: var(--fs-sm); font-weight: 400; }
 .cm-mv:disabled { color: #3a3a42; }
@@ -966,3 +966,25 @@ body:not(.cs-kb) #cs-screen .cs-cards:has(.cs-card) { padding-bottom: 128px; }
 body.cs-on, body.cs-on #creator-view { overflow-x: clip; overflow-y: visible; }
 /* スマホの一覧: 上下に引っぱった時に画面ごと伸び縮みしない（iPhone の跳ね返りで上の帯ごと下がっていた） */
 html:has(body.cs-on), body.cs-on { overscroll-behavior-y: none; }
+
+/* 形式の作る画面を一問一答にそろえる（スマホ・一覧の流れの形式 = #creator-view.cm-lt）
+ *   ・問題文の見出しは出さない（欄の中に「問題文」）。画像と解説は「＋」から（creator_mobile.js openPlus）
+ *   ・〇×形式・多答の答え方は、書く欄の下の設定の行に */
+#creator-view.cm-plain.cm-edit #creator-outside-opts .rv-notebox,
+#creator-view.cm-plain.cm-edit #qimg-inline.no-img { display: none; }
+#cm-plus-sheet { z-index: 100000; }
+#cm-plus-sheet .hidden { display: none; }
+#creator-view.cm-on.cm-edit #cm-below-list { align-items: center; }
+#creator-view.cm-on.cm-edit #cm-below-list { flex-wrap: nowrap; }
+#creator-view.cm-on.cm-edit #cm-below-list > :is(#btn-reset-sort-ranks, #ng-paste-btn) { margin-left: auto; }
+#creator-view.cm-plain.cm-edit .ng-row .ng-del { display: none; }
+#cm-mode-lbl { flex: 1 1 100%; color: var(--qc-sub); font-size: var(--fs-sm); margin-top: 4px; }
+#creator-view.cm-on.cm-edit #cm-above-list:not(:empty) { margin-top: 8px; }
+.cs-tag .cs-tn { font-style: normal; margin-right: 6px; opacity: 0.6; font-size: var(--fs-xs); }
+.cs-ehead .cs-elook { flex: none; }
+/* 陣取り・パネルクイズの一覧（#cm-list-screen）も、一問一答の一覧と同じ下の帯・同じ並びに */
+#creator-view.cm-on.cm-list #cm-list-screen .cm-add-row,
+#creator-view.cm-on.cm-list #cm-list-screen .cm-list-meta,
+#creator-view.cm-on.cm-list #cm-list-screen > .cm-section-head:not(.cm-set-head) { display: none; }
+#cm-list-bar.cs-newbar { z-index: 900; }
+#cm-list-bar .hidden { display: none; }

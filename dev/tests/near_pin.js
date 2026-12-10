@@ -21,7 +21,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await c.evaluate(() => [...document.querySelectorAll('.qd-btn')].find(x => x.textContent === '一斉に近い数').click()); await c.waitForTimeout(800);
   const made = await c.evaluate(() => { const c = window.App.Data.currentConfig; const F = window.App.CreatorMobile.formatLabel(); return `${F.name}/${c.mode}/${c.nearPin}/${window.App.Creator.currentType}`; });
   await c.screenshot({ path: `${OUT}/near-create.png` });
-  await c.click('.cs-dialbtn'); await c.waitForTimeout(300); await c.click('.cs-fab[data-sheet="rules"]'); await c.waitForTimeout(600);
+  await c.click('#cs-screen .cs-dialbtn'); await c.waitForTimeout(300); await c.click('.cs-fab[data-sheet="rules"]'); await c.waitForTimeout(600);
   await c.screenshot({ path: `${OUT}/near-rules.png` });
   const exactRow = await c.evaluate(() => !!document.getElementById('rp-near-exact'));
   await c.evaluate(() => [...document.querySelectorAll('button')].find(x => x.textContent.trim() === '閉じる' && x.offsetParent).click()); await c.waitForTimeout(400);

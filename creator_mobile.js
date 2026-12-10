@@ -83,11 +83,19 @@ App.CreatorMobile = {
             </div>
             <div class="cm-section-head cm-set-head">セットの設定<span>タップで変更</span></div>
             <div id="cm-settings"></div>
-            <div id="cm-list-bar" class="cm-bottom-bar">
-                <button type="button" data-cm-sheet="design" class="cm-bar-btn">${window.App.Icons.svg('palette')}<span>デザイン</span></button>
-                <button type="button" data-cm-sheet="rules" class="cm-bar-btn">${window.App.Icons.svg('sliders')}<span>ルール</span></button>
-                <button type="button" id="cm-preview-list-btn" class="cm-bar-btn">${window.App.Icons.svg('monitor')}<span>プレビュー</span></button>
-                <button type="button" id="cm-save-btn" class="cm-bar-btn cm-primary">保存</button>
+            <!-- 下の帯は一問一答の一覧と同じ: 問題作成（盤面を作る）・保存／まとめ作成。プレビュー・ルール・デザインは右下の丸いボタン -->
+            <div id="cm-list-bar" class="cm-bottom-bar cs-newbar">
+                <div class="cs-fabs">
+                    <div class="cs-dial">
+                        <button type="button" class="cs-fab" data-cm-sheet="design"><span>デザイン</span><i>${window.App.Icons.svg('palette')}</i></button>
+                        <button type="button" class="cs-fab" data-cm-sheet="rules"><span>ルール</span><i>${window.App.Icons.svg('sliders')}</i></button>
+                        <button type="button" class="cs-fab cs-look" id="cm-preview-list-btn"><span>プレビュー</span><i>${window.App.Icons.svg('monitor')}</i></button>
+                    </div>
+                    <button type="button" class="cs-dialbtn" id="cm-dialbtn" aria-label="プレビュー・ルール・デザイン" aria-expanded="false"><b class="cs-dial-o">${window.App.Icons.svg('dots')}</b><b class="cs-dial-x">${window.App.Icons.svg('wrong')}</b></button>
+                </div>
+                <button type="button" id="cm-bar-new" class="cs-new">問題作成</button>
+                <button type="button" id="cm-save-btn" class="cs-barsave">保存</button>
+                <button type="button" id="cm-bar-paste" class="cs-barpaste">まとめ作成</button>
             </div>
         `;
         view.insertBefore(list, wrap);
@@ -198,7 +206,14 @@ App.CreatorMobile = {
         document.getElementById('cm-next-btn').onclick = () => this.next();
         document.getElementById('cm-done-btn').onclick = () => this.finish();
         // セットの設定の入口は、入力画面の上の札（ルール・デザイン）にまとめた（play_style.js updateChip）
-        document.getElementById('cm-preview-list-btn').onclick = () => this.openPreview();
+        document.getElementById('cm-preview-list-btn').onclick = () => { dial(false); this.openPreview(); };
+        // 丸いボタン（一問一答の一覧と同じ）: 押すと3つが開く。どれかを押すと閉じる
+        const listBar = document.getElementById('cm-list-bar');
+        const dial = (on) => { listBar.classList.toggle('cs-dial-on', on); document.getElementById('cm-dialbtn').setAttribute('aria-expanded', on ? 'true' : 'false'); };
+        document.getElementById('cm-dialbtn').onclick = (e) => { e.stopPropagation(); dial(!listBar.classList.contains('cs-dial-on')); };
+        listBar.querySelectorAll('[data-cm-sheet]').forEach(b => b.addEventListener('click', () => dial(false)));
+        document.getElementById('cm-bar-new').onclick = () => document.getElementById('cm-add-btn')?.click();
+        document.getElementById('cm-bar-paste').onclick = () => document.getElementById('cm-bulk-btn')?.click();
         document.getElementById('cm-preview-close').onclick = () => this.closePreview();
         // お試し — この1問をその場で遊ぶ（trial.js）
         document.getElementById('cm-preview-try').onclick = () => { this.closePreview(); if (window.App.Trial) window.App.Trial.open(); };
@@ -303,14 +318,20 @@ App.CreatorMobile = {
             doneBtn.classList.toggle('hidden', board || this.listType()); // 選択式などは下の「完了」だけ（保存は一覧で）
             doneBtn.textContent = '保存'; // 一覧の画面・PCと同じ呼び名（書いている問題も入れて保存する）
         }
+        // 上の行は、どの形式も一問一答と同じ「‹・何問目（盤面）・プレビュー」（陣取り・パネルも。セット名とルールは一覧で）
+        const lt = this.listType();
+        const view = document.getElementById('creator-view');
+        view?.classList.toggle('cm-lt', lt && !board);
+        view?.classList.toggle('cm-hq', true);
+        view?.classList.toggle('cm-plain', this.plainForm());
+        const no = document.getElementById('cm-head-no');
         if (board) {
             if (el) el.textContent = 'パネルクイズの盤面';
+            if (no) no.textContent = '盤面';
+            document.querySelectorAll('#cm-edit-head .cm-mv').forEach(b => b.classList.add('hidden'));
             if (nextBtn) nextBtn.textContent = '盤面を保存';
             return;
         }
-        const lt = this.listType();
-        document.getElementById('creator-view')?.classList.toggle('cm-lt', lt);
-        const no = document.getElementById('cm-head-no');
         if (no) no.textContent = `Q${C.editingIndex === null ? qs.length + 1 : C.editingIndex + 1}`;
         document.querySelectorAll('#cm-edit-head .cm-mv').forEach(b => {
             const to = C.editingIndex === null ? -1 : C.editingIndex + (+b.dataset.d);
@@ -322,12 +343,10 @@ App.CreatorMobile = {
             if (back) back.textContent = '問題一覧';
             if (doneBtn) doneBtn.textContent = '保存';
             if (nextBtn) nextBtn.textContent = C.editingIndex === null ? '次へ' : '完了';
-        } else if (C.editingIndex === null) {
-            if (el) el.textContent = `新しい問題（Q${qs.length + 1}）`;
-            if (nextBtn) nextBtn.textContent = '追加して次へ';
         } else {
-            if (el) el.textContent = `Q${C.editingIndex + 1} を編集`;
-            if (nextBtn) nextBtn.textContent = '直して次へ';
+            // 陣取り: 一覧が無いので「保存」は残し、進むボタンは一問一答と同じ「次へ」
+            if (el) el.textContent = C.editingIndex === null ? `新しい問題（Q${qs.length + 1}）` : `Q${C.editingIndex + 1} を編集`;
+            if (nextBtn) nextBtn.textContent = '次へ';
         }
     },
 
@@ -441,7 +460,74 @@ App.CreatorMobile = {
         this.showList();
     },
 
-    // 選択式・並べ替え・多答・連想か（一覧は一問一答と同じ画面 creator_script.js）
+    // 書く欄を一問一答と同じ形にする形式か（一覧の流れの形式と陣取り。パネルの盤面は除く）
+    plainForm: function () {
+        if (!this.isMobile() || (window.App.PanelBoard && window.App.PanelBoard.board)) return false;
+        const T = window.App.Territory;
+        return this.listType() || !!(T && T.isOn && T.isOn(window.App.Data.currentConfig || {}));
+    },
+
+    // 入力画面の「＋」（選択式など）— 一問一答の「＋」と同じく、いつもは隠しておく物をここから
+    //   解説（正解表示に添える・答えが文字／選択式／並べ替え）と、問題文の画像（入っていない時の入口）
+    plusItems: function () {
+        const items = [];
+        if (document.getElementById('free-title-chk')?.closest('label') && /^free/.test((this.C() && this.C().currentType) || '')) items.push('title');
+        if (document.querySelector('#creator-outside-opts [data-rvq="commentary"]')) items.push('note');
+        const qi = document.getElementById('qimg-inline');
+        if (qi && qi.classList.contains('no-img')) items.push('img');
+        return items;
+    },
+    plusButton: function () {
+        let b = document.getElementById('cm-plus-btn');
+        if (!b) {
+            b = document.createElement('button');
+            b.type = 'button'; b.id = 'cm-plus-btn'; b.className = 'cs-plus';
+            b.setAttribute('aria-label', '画像・解説'); b.textContent = '＋';
+            b.onclick = () => this.openPlus();
+        }
+        return b;
+    },
+    openPlus: function () {
+        let sh = document.getElementById('cm-plus-sheet');
+        if (!sh) {
+            sh = document.createElement('div');
+            sh.id = 'cm-plus-sheet';
+            sh.className = 'cs-sheet hidden';
+            sh.innerHTML = `<div class="cs-sheet-bg"></div>
+                <div class="cs-sheet-panel">
+                    <label class="cs-field cm-plus-note"><span>解説</span><textarea rows="3" placeholder="標高は3776m。静岡県と山梨県にまたがる"></textarea></label>
+                    <button type="button" class="cs-bulk cm-plus-title">見出しを付ける</button>
+                    <button type="button" class="cs-bulk cm-plus-img">画像を入れる</button>
+                    <button type="button" class="cs-sheet-ok">閉じる</button>
+                </div>`;
+            document.body.appendChild(sh);
+            const close = () => { sh.classList.add('hidden'); App.CreatorInput.arrangeListControls(true); };
+            sh.querySelector('.cs-sheet-bg').onclick = close;
+            sh.querySelector('.cs-sheet-ok').onclick = close;
+            // 解説は今までの欄（#creator-outside-opts の解説）にそのまま書き写す — 保存の流れは今までどおり
+            sh.querySelector('.cm-plus-note textarea').addEventListener('input', (e) => {
+                const src = document.querySelector('#creator-outside-opts [data-rvq="commentary"]');
+                if (!src) return;
+                src.value = e.target.value;
+                src.dispatchEvent(new Event('input', { bubbles: true }));
+            });
+            sh.querySelector('.cm-plus-img').onclick = () => { close(); document.querySelector('#qimg-inline .qimg-pick')?.click(); };
+            // 見出し（陣取りなど答えが文字の形式）: 問題文の上の小さな見出しを付ける・外す
+            sh.querySelector('.cm-plus-title').onclick = () => { document.getElementById('free-title-chk')?.click(); App.CreatorInput.sectionLabels(); close(); };
+        }
+        const items = this.plusItems();
+        const src = document.querySelector('#creator-outside-opts [data-rvq="commentary"]');
+        const note = sh.querySelector('.cm-plus-note');
+        note.classList.toggle('hidden', !items.includes('note'));
+        note.querySelector('textarea').value = src ? src.value : '';
+        sh.querySelector('.cm-plus-img').classList.toggle('hidden', !items.includes('img'));
+        const tb = sh.querySelector('.cm-plus-title');
+        tb.classList.toggle('hidden', !items.includes('title'));
+        tb.textContent = document.getElementById('free-title-chk')?.checked ? '見出しを外す' : '見出しを付ける';
+        sh.classList.remove('hidden');
+    },
+
+    // 選択式・並べ替え・多答・連想・ダウト・数字予想か（一覧は一問一答と同じ画面 creator_script.js）
     listType: function () {
         const S = window.App.CreatorScript;
         return !!(S && S.listType && S.listType());
@@ -575,6 +661,10 @@ App.CreatorMobile = {
         document.getElementById('cm-bulk-btn')?.classList.toggle('hidden', boardSet);
         const addBtn = document.getElementById('cm-add-btn');
         if (addBtn) addBtn.textContent = boardSet ? '＋ 盤面を作る' : '＋ 問題作成';
+        // 下の帯のボタンを、一覧の中の「追加」「まとめ作成」に合わせる（一覧の中のボタンは帯に出すので隠す）
+        const barNew = document.getElementById('cm-bar-new');
+        if (barNew) { barNew.textContent = boardSet ? '盤面を作る' : '問題作成'; barNew.classList.toggle('hidden', hasBoard); }
+        document.getElementById('cm-bar-paste')?.classList.toggle('hidden', boardSet);
         const count = document.getElementById('cm-count');
         if (count) count.textContent = this.formatLabel().count;
 
@@ -1236,30 +1326,37 @@ App.CreatorInput = {
             if (el.parentNode !== flex || el.nextSibling !== before) flex.insertBefore(el, before);
             return el;
         };
-        const above = slot('cm-above-list', document.getElementById('cm-sec-form') || form);
         const below = slot('cm-below-list', form.nextSibling);
+        // 〇×形式・多答の答え方は、書く欄の下の設定の行に（一問一答と同じく、書く流れの途中に切り替えを挟まない）
+        const above = slot('cm-above-list', null);
         if (!on) {
+            document.getElementById('cm-mode-lbl')?.remove();
+            document.getElementById('cm-plus-btn')?.remove();
             [...above.children, ...below.children].forEach(el => {
                 if (el.dataset.cmFrom === 'extra') document.getElementById('creator-options-extra')?.prepend(el);
                 else outside.appendChild(el);
             });
             return;
         }
-        // 一覧の上: 多答の「通常／ランキング／パネル指名」、選択式の「〇×形式」
-        //   （まるばつは下の設定の中だと、押した時に選択肢が縮んで目線が迷うので、問題文のすぐ下に）
+        // 設定の行の頭: 選択式の「〇×形式」、多答の「答え方」（通常／ランキング／パネル指名）
         const seg = document.getElementById('multi-mode-seg');
         const oxRow = document.getElementById('choice-ox-chk')?.closest('label');
         if (oxRow) oxRow.classList.add('cm-ox-row');
-        const top = [seg, oxRow].filter(Boolean);
+        let segLbl = document.getElementById('cm-mode-lbl');
+        if (seg && !segLbl) { segLbl = document.createElement('span'); segLbl.id = 'cm-mode-lbl'; segLbl.textContent = '答え方'; }
+        const top = [oxRow, seg ? segLbl : null, seg].filter(Boolean);
         [...above.children].forEach(el => { if (!top.includes(el)) el.remove(); });
         top.forEach(el => { if (el.parentNode !== above) above.appendChild(el); });
         const want = this.LIST_ADD_IDS.map(id => document.getElementById(id)).filter(Boolean);
+        // 「＋」— 一問一答と同じく、画像・解説はここから（いつもは問題文と答えだけ）
+        const plus = M && M.plainForm() && M.plusItems().length ? M.plusButton() : null;
         // 並べ替えの「＋ 項目を追加」は ID が無く、この問題の設定（#creator-options-extra）にある
         const extraAdd = below.querySelector('[data-cm-from="extra"]')
             || [...document.querySelectorAll('#creator-options-extra button')].find(b => b.textContent.trim().startsWith('＋'));
         if (extraAdd) { extraAdd.dataset.cmFrom = 'extra'; want.unshift(extraAdd); }
+        if (plus) want.unshift(plus);
         [...below.children].forEach(el => { if (!want.includes(el)) el.remove(); });
-        want.forEach(el => below.appendChild(el)); // 追加 → 貼り付け → その他 の順に並べ直す
+        want.forEach(el => below.appendChild(el)); // ＋ → 追加 → 貼り付け → その他 の順に並べ直す
     },
 
     // 何を書く欄かが分かるよう、問題文・答えの欄の上に小さな見出し（スマホだけ表示）
@@ -1288,12 +1385,21 @@ App.CreatorInput = {
                 : `並べる項目（${(C && C.nextSortRank) || 1}番目になる項目の四角をタップ）`)
             : t.startsWith('choice') ? ((C && C.oxMode) ? '〇か×（正解をタップ）' : (C && C.choiceSubtype === 'multi') ? '選択肢（ダウトの記号を押す）' : '選択肢（正解の記号を押す）')
             : '';
-        label('cm-sec-q', qArea, (PB && PB.board) ? '盤面のタイトル（空欄なら「パネルクイズ」）' : '問題文');
+        // 選択式など（一覧の流れの形式）は一問一答と同じく見出しを出さず、欄の中に「問題文」
+        const Mo = window.App.CreatorMobile;
+        const lt = !!(Mo && Mo.plainForm());
+        label('cm-sec-q', qArea, (PB && PB.board) ? '盤面のタイトル（空欄なら「パネルクイズ」）' : lt ? '' : '問題文');
+        const qt = document.getElementById('question-text');
+        if (qt) qt.placeholder = lt ? '問題文' : 'ここに問題文を入力';
         // 一問一答の「見出し」— 問題文の上に出す小さな見出し（ジャンル名など）。
         //   切り替えを「問題文」の横に置き、オンにしても下の欄が押し出されないように
         const chk = document.getElementById('free-title-chk');
         const secQ = document.getElementById('cm-sec-q');
-        if (secQ && chk && t.startsWith('free')) {
+        if (secQ && chk && t.startsWith('free') && lt) {
+            // 陣取りなど: 見出しの切り替えは「＋」の中へ（一問一答と同じ）。元の切り替えは隠したまま
+            secQ.innerHTML = '';
+            const lb = chk.closest('label'); if (lb) { lb.classList.add('cm-title-moved'); lb.style.setProperty('display', 'none', 'important'); }
+        } else if (secQ && chk && t.startsWith('free')) {
             const on = chk.checked;
             secQ.innerHTML = `<span>問題文</span><button type="button" class="cm-title-chip${on ? ' on' : ''}">${on ? '見出しを外す' : '＋ 見出し'}</button>`;
             secQ.querySelector('.cm-title-chip').onclick = () => { chk.click(); this.sectionLabels(); };

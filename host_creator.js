@@ -1842,8 +1842,8 @@ window.App.Creator = {
         const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
         row.innerHTML = `
             <span class="ng-no" style="flex:0 0 1.8em; color:#6b6b74; font-size:var(--fs-sm); text-align:right;"></span>
-            <input type="text" class="ng-name row-input" placeholder="項目名" value="${esc(name)}" style="flex:1; min-width:0; height:24px !important; min-height:0; margin:0; padding:0 6px !important; background:rgba(255,255,255,0.06) !important; border:1px solid #2c2c33 !important; border-radius:4px; color:#fff; font-size:var(--fs-sm);">
-            <input type="number" class="ng-value" placeholder="数" value="${esc(value)}" style="flex:0 0 70px; width:70px; height:24px; min-height:0; margin:0; padding:0 6px; background:rgba(255,255,255,0.06) !important; border:1px solid #2c2c33 !important; border-radius:4px; color:#dcc078 !important; font-size:var(--fs-sm); text-align:right !important;">
+            <input type="text" class="ng-name row-input" placeholder="項目名" value="${esc(name)}" style="flex:1; min-width:0; height:24px !important; min-height:0; margin:0; padding:0 6px !important; background:#0b0b0d !important; border:1px solid #2c2c33 !important; border-radius:4px; color:#fff; font-size:var(--fs-sm);">
+            <input type="number" class="ng-value" placeholder="数" value="${esc(value)}" style="flex:0 0 70px; width:70px; height:24px; min-height:0; margin:0; padding:0 6px; background:#0b0b0d !important; border:1px solid #2c2c33 !important; border-radius:4px; color:#dcc078 !important; font-size:var(--fs-sm); text-align:right !important;">
             <button type="button" class="ng-del" title="削除" style="flex:0 0 auto; background:none; border:none; color:rgba(255,255,255,0.35); cursor:pointer; padding:0 4px;">×</button>`;
         row.querySelector('.ng-del').onclick = () => { row.remove(); this.renumberNumGame(list); };
         list.appendChild(row);

@@ -130,13 +130,13 @@ App.ItemImage = {
         const pick = await window.App.Dialog.choose(txt ? `「${txt.length > 24 ? txt.slice(0, 24) + '…' : txt}」` : '', btns);
         if (pick === 'img') this.pick((url) => { row._img = url; this.decorateRow(row); this.changed(); });
         else if (pick === 'unimg') { row._img = null; this.decorateRow(row); this.changed(); }
-        else if (pick === 'del') row.querySelector('.btn-remove-choice, [class^="btn-remove"]')?.click();
+        else if (pick === 'del') row.querySelector('.btn-remove-choice, [class^="btn-remove"], .ng-del')?.click();
     },
 
     // 選択肢などの行の、正解のチェックや × の前に置く
     decorateAll: function () {
         const phone = this.phoneEdit();
-        document.querySelectorAll('#creator-form-container :is(.choice-row, .sort-row, .multi-row, .assoc-row)').forEach(row => {
+        document.querySelectorAll('#creator-form-container :is(.choice-row, .sort-row, .multi-row, .assoc-row, .ng-row)').forEach(row => {
             if (phone) this.moreButton(row); else row.querySelector('.row-more')?.remove();
         });
         // 使えない時（まるばつ等）は行の画像ボタンを外す（パネルの行のボタンは panel_board.js が持つので触らない）
@@ -192,7 +192,7 @@ App.ItemImage = {
         };
     };
     after('renderForm', function (_, args) { II.restore(args[1]); II.decorateAll(); });
-    ['addChoiceInput', 'addSortInput', 'addMultiInput', 'addAssocInput'].forEach(n => after(n, function () { II.decorateAll(); }));
+    ['addChoiceInput', 'addSortInput', 'addMultiInput', 'addAssocInput', 'addNumGameRow'].forEach(n => after(n, function () { II.decorateAll(); }));
     after('getData', function (q) {
         if (!q || II.kind(q.type) !== II.kind(C.currentType)) return q;
         q.cImg = II.collect(false);

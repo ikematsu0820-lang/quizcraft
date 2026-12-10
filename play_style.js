@@ -235,9 +235,10 @@ App.PlayStyle = {
         const chip = document.getElementById('creator-playstyle-chip');
         if (!chip) return;
         const t = this.shortLabel();
-        chip.classList.toggle('hidden', !t);
         const M = window.App.CreatorMobile;
         const mobile = !!(M && M.isMobile && M.isMobile() && M.openSheet);
+        // スマホは出さない: ルールは一覧の右下の丸いボタン・セットの設定の行から（一問一答の一覧と同じ並び）
+        chip.classList.toggle('hidden', !t || mobile);
         // スマホ: 押すとセットの設定（ルール・デザイン）が開く
         // PCは右の「ルール」のタブがあるので、ここでは「ルール」と書かない（上に3回並んでいた）
         chip.innerHTML = mobile

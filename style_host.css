@@ -5332,9 +5332,9 @@ select.seg-src { display: none !important; }
 #creator-view.cm-on.cm-edit .cm-list-slot:not(:empty) { display: flex; flex-wrap: wrap; gap: 8px; }
 #creator-view.cm-on.cm-edit #cm-above-list .seg-ctl { flex: 1 1 100%; display: flex; }
 #creator-view.cm-on.cm-edit #cm-above-list .seg-ctl button { min-height: 40px; font-size: var(--fs-sm) !important; }
-#creator-view.cm-on.cm-edit #cm-below-list > button {
-    flex: 1 1 40%; min-height: 44px !important; margin: 0 !important; padding: 8px 10px !important; border-radius: 10px !important;
-    font-size: var(--fs-sm) !important; white-space: nowrap; display: flex; align-items: center; justify-content: center;
+#creator-view.cm-on.cm-edit #cm-below-list > button:not(.cs-plus) {
+    flex: 0 1 auto; min-height: 44px !important; margin: 0 !important; padding: 8px 10px !important; border-radius: 10px !important;
+    font-size: var(--fs-sm) !important; white-space: nowrap; display: flex; align-items: center; justify-content: flex-start;
 }
 
 /* 見た目のパネル（スマホ）: 何の設定かを見出し（パネル・記号など）にして、色やサイズは1行ずつ名前を左に */
@@ -5743,13 +5743,14 @@ body:not(:has(#player-game-view:not(.hidden))) #toast-container { --color-primar
 /* ＋ 追加 — 点線とアンバーをやめ、静かなボタンに */
 #creator-view.cm-on.cm-edit :is(#multi-add-btn, #choice-add-btn, #sort-add-btn, #assoc-add-btn),
 #creator-view.cm-on.cm-edit #creator-form-container button[id$="-add-btn"],
-#creator-view.cm-on.cm-edit #creator-outside-opts button[id$="-add-btn"] {
+#creator-view.cm-on.cm-edit #creator-outside-opts button[id$="-add-btn"],
+#creator-view.cm-on.cm-edit #cm-below-list > button[id$="-add-btn"] {
     border: none !important; background: transparent !important; color: var(--rf-accent, #c9a24a) !important;
     box-shadow: none !important; justify-content: flex-start; text-align: left; padding-left: 4px; width: auto; min-height: 40px;
 }
 /* 形式の切り替え（通常／ランキング…）— 選んだ物はアンバーの塗りではなく、明るさ＋上のLED */
 #creator-view.cm-on.cm-edit .seg-ctl { border: none !important; background: #09090b !important; box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.8) !important; }
-#creator-view.cm-on.cm-edit .seg-ctl button { position: relative; color: #8b8b95 !important; background: transparent !important; box-shadow: none !important; border: none !important; }
+#creator-view.cm-on.cm-edit .seg-ctl button, #creator-view.cm-on.cm-edit #cm-below-list > :is(#btn-reset-sort-ranks, #ng-paste-btn) { position: relative; color: #8b8b95 !important; background: transparent !important; box-shadow: none !important; border: none !important; }
 #creator-view.cm-on.cm-edit .seg-ctl button.on { background: #26262d !important; color: #fff !important; }
 #creator-view.cm-on.cm-edit .seg-ctl button.on::before {
     content: ""; position: absolute; left: 18%; right: 18%; top: 0; height: 2px; border-radius: 0 0 2px 2px;

@@ -99,6 +99,7 @@ App.CreatorScript = {
                     <b class="cs-eno"></b>
                     <button type="button" class="cs-mv" data-d="-1">上へ</button>
                     <button type="button" class="cs-mv" data-d="1">下へ</button>
+                    <button type="button" class="cs-elook cm-head-ic" aria-label="プレビュー">${I('monitor')}</button>
                 </header>
                 <div class="cs-ebody"></div>
                 <div class="cs-ebar"></div>
@@ -127,6 +128,7 @@ App.CreatorScript = {
         $('.cs-dialbtn').onclick = (e) => { e.stopPropagation(); dial(!el.classList.contains('cs-dial-on')); };
         el.addEventListener('click', (e) => { if (el.classList.contains('cs-dial-on') && !e.target.closest('.cs-dial')) dial(false); });
         $('.cs-look').onclick = () => { dial(false); this.look(); };
+        $('.cs-elook').onclick = () => this.look();
         el.querySelectorAll(".cs-link, .cs-fab[data-sheet]").forEach(b => { b.onclick = () => { dial(false); this.M().openSheet(b.dataset.sheet); }; });
         $('.cs-next').onclick = () => this.next();
         $('.cs-cancel').onclick = () => this.stopEdit();
@@ -214,7 +216,7 @@ App.CreatorScript = {
         }
     },
 
-    // 選択式・並べ替え・多答・連想（スマホ）: 一覧はこの画面と同じ。書く・直すのは今までの入力画面が右から入る
+    // 選択式・並べ替え・多答・連想・ダウト・数字予想（スマホ）: 一覧はこの画面と同じ。書く・直すのは今までの入力画面が右から入る
     listType: function () {
         const M = this.M();
         const view = document.getElementById('creator-view');
@@ -223,7 +225,7 @@ App.CreatorScript = {
         const T = window.App.Territory;
         if (T && T.isOn && T.isOn(window.App.Data.currentConfig || {})) return false;
         const t = window.App.Creator && window.App.Creator.currentType || '';
-        return /^(choice_single|sort|multi|assoc)/.test(t);
+        return /^(choice_single|choice_multi|sort|multi|assoc|numgame)/.test(t);
     },
     listOnly: function () { return this.listType() && this.M().screen === 'list'; },
 
@@ -341,7 +343,12 @@ App.CreatorScript = {
             tags = c.map((x, k) => ({ s: x, on: ok.has(k) }));
         } else if (t === 'sort') {
             const order = typeof q.correct === 'string' ? q.correct.split('') : [];
-            tags = (order.length === c.length ? order.map(ch => c[ch.charCodeAt(0) - 65]) : c).map((x, k) => ({ s: `${k + 1}. ${x}`, on: true }));
+            tags = (order.length === c.length ? order.map(ch => c[ch.charCodeAt(0) - 65]) : c).map((x, k) => ({ s: x, n: k + 1, on: true }));
+        } else if (t === 'numgame') {
+            // 数字予想: 目標（金）と、項目と数（枠だけ）
+            const u = q.unit || '';
+            tags = (q.target !== undefined && q.target !== '' ? [{ s: `目標 ${q.target}${u}`, on: true }] : [])
+                .concat(arr(q.items).map(it => ({ s: `${(it && it.name) || ''} ${(it && it.value !== undefined) ? it.value + u : ''}`.trim(), on: false })));
         } else if (t.startsWith('assoc')) {
             tags = arr(q.correct).map(x => ({ s: x, on: true })).concat(c.map(x => ({ s: x, on: false })));
         } else {
@@ -353,7 +360,7 @@ App.CreatorScript = {
     cardHtml: function (q, i, missing) {
         const tags = this.listTags(q);
         const tagHtml = missing.length ? `<span class="cs-tag none">未完成：${this.esc(missing.join('・'))}</span>`
-            : tags.filter(x => String(x.s ?? '').trim()).map(x => `<span class="cs-tag${x.on ? '' : ' alt'}">${this.esc(x.s)}</span>`).join('');
+            : tags.filter(x => String(x.s ?? '').trim()).map(x => `<span class="cs-tag${x.on ? '' : ' alt'}">${x.n ? `<i class="cs-tn">${x.n}</i>` : ''}${this.esc(x.s)}</span>`).join('');
         return `<div class="cs-card${missing.length ? ' bad' : ''}" data-i="${i}">
             <div class="cs-card-in">
                 <b class="cs-cno">Q${i + 1}</b>
