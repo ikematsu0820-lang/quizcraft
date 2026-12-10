@@ -7,8 +7,8 @@
    --------------------------------------------------- */
 /* Body styles inherited from style_common.css */
 
-/* Input Override for Host Specifics */
-input,
+/* Input Override for Host Specifics（スタート画面の部屋コード .qs-code は自前の見た目） */
+input:not(.qs-code),
 select,
 textarea,
 .config-select {
@@ -31,7 +31,7 @@ textarea,
     vertical-align: middle;
 }
 
-input:focus,
+input:not(.qs-code):focus,
 select:focus,
 textarea:focus {
     border-color: var(--color-primary) !important;
@@ -6456,3 +6456,31 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
 #dash-new-folder { margin-left: auto; padding: 8px 0 8px 8px; background: none; border: none; color: #c9a24a; font: inherit; font-size: var(--fs-sm); white-space: nowrap; cursor: pointer; }
 #dash-new-folder[hidden] { display: none; }
 #saved-items-view .dash-gap { height: 20px; }
+
+/* ---------- スタート画面（参加が主、作る人のログインは下に控えめに） ---------- */
+#host-login-view .qc-start { width: 100%; max-width: 400px; margin: 0 auto; padding: 10vh 0 32px; display: flex; flex-direction: column; box-sizing: border-box; }
+#host-login-view .qc-start .landing-title { margin: 0 0 40px; text-align: center; }
+#host-login-view .qs-join { display: flex; flex-direction: column; gap: 12px; }
+#host-login-view .qs-label { margin: 0; color: #a1a1aa; font-size: var(--fs-sm); text-align: center; }
+#host-login-view .qs-code {
+    width: 100%; height: 60px; box-sizing: border-box; margin: 0; padding: 0 12px;
+    background: #1b1b20; border: 1px solid #3a3a42; border-radius: 10px; outline: none;
+    color: #fff; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: calc(var(--fs-lg) * 1.3);
+    text-align: center; letter-spacing: 0.3em; text-transform: uppercase;
+}
+#host-login-view .qs-code::placeholder { color: #6b6b74; font-family: inherit; font-size: var(--fs-md); letter-spacing: 0.04em; text-transform: none; }
+#host-login-view .qs-code:focus { border-color: #c9a24a; box-shadow: none; }
+#host-login-view .qs-join-btn {
+    width: 100%; height: 50px; margin: 0; border: none; border-radius: 10px; cursor: pointer;
+    background: #c9a24a; color: #111; font: inherit; font-size: var(--fs-md); font-weight: 500;
+}
+#host-login-view .qs-join-btn:active { background: #b38e3c; }
+#host-login-view .qs-host { margin-top: 56px; padding-top: 28px; border-top: 1px solid #1f1f25; display: flex; flex-direction: column; gap: 10px; }
+#host-login-view .qs-host-btn {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    width: 100%; height: 48px; margin: 0; cursor: pointer;
+    background: transparent; border: 1px solid #3a3a42; border-radius: 10px;
+    color: #e5e5e8; font: inherit; font-size: var(--fs-md); font-weight: 400;
+}
+#host-login-view .qs-host-btn:active { background: #16161a; }
+#host-login-view .qc-login-msg { margin: 0; }

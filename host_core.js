@@ -349,12 +349,10 @@ window.App.init = function () {
 
 // テスト版の入口: Google を使わず、共有アカウント1つで出題者に入る（auth.js DEV_HOST）
 window.App.devEntrance = function () {
-    const sub = document.querySelector('#host-login-view .landing-subtitle');
-    if (sub) sub.textContent = 'テスト版はログインなし';
+    const sub = document.getElementById('qs-host-label');
+    if (sub) sub.textContent = '問題を作る・出題する人（テスト版はログインなし）';
     const btn = document.getElementById('host-login-submit-btn');
-    if (btn) { btn.classList.remove('qc-google-btn'); btn.innerHTML = '<span>出題者として入る</span>'; }
-    const join = document.getElementById('join-quiz-btn');
-    if (join) join.textContent = '解答者として参加';
+    if (btn) btn.innerHTML = '<span>出題者として入る</span>';
     document.getElementById('qc-import-box')?.remove();
 };
 
@@ -413,7 +411,8 @@ window.App.bindEvents = function () {
         const roomIdInput = document.getElementById('room-id-input');
         const code = roomIdInput ? roomIdInput.value.trim().toUpperCase() : '';
         if (!code) {
-            if (typeof playerNotice === "function") playerNotice("部屋コード", "error"); else window.App.Dialog.alert("部屋コード");
+            if (typeof playerNotice === "function") playerNotice("部屋コードを入れてください", "error"); else window.App.Ui.showToast("部屋コードを入れてください");
+            roomIdInput?.focus();
             return;
         }
 
