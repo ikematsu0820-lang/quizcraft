@@ -6415,3 +6415,14 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
 .is-correct > .choice-frame > .cf-ox-face { border: 2px solid #c9a24a; background: rgba(201, 162, 74, 0.14); color: #f3e6c4; }
 .cf-ox-tag { display: none; position: absolute; top: 8px; right: 8px; padding: 1px 8px; border-radius: 99px; background: #c9a24a; color: #1b1300; font-size: var(--fs-xs); font-weight: 500; }
 .is-correct .cf-ox-tag { display: inline-block; }
+
+/* 保存したセットのフォルダ（host_core.js runFilter・_folderHead）— 一番上にフォルダの行、押すと中に入る */
+#saved-items-view .dash-sec { padding: 16px 4px 6px; color: #8b8b95; font-size: var(--fs-sm); }
+#saved-items-view .dash-folder { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 4px; background: none; border: none; border-bottom: 1px solid #1f1f25; border-radius: 0; color: #fff; font: inherit; font-size: var(--fs-md); text-align: left; cursor: pointer; }
+#saved-items-view .dash-folder:active { background: #16161a; }
+#saved-items-view .dash-folder svg:first-child { flex: 0 0 auto; color: #c9a24a; }
+#saved-items-view .dash-folder .df-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#saved-items-view .dash-folder small { color: #8b8b95; font-size: var(--fs-sm); }
+#dash-folder-bar { display: flex; gap: 16px; padding: 4px 4px 8px; }
+#dash-folder-bar button { padding: 6px 0; background: none; border: none; color: #c9a24a; font: inherit; font-size: var(--fs-sm); cursor: pointer; }
+#dash-folder-bar button[data-f="remove"] { color: #8b8b95; }

@@ -3161,7 +3161,10 @@ ${isTerritory ? '鮪\nまぐろ\n\n鯨\nくじら' : isDobon ? '日本にある�
             // every saved set's full content just to show titles — see
             // App.Dashboard.buildSetMeta/loadItems (host_core.js).
             if (window.App.Dashboard && window.App.Dashboard.buildSetMeta) {
-                window.db.ref(`saved_sets_meta/${showId}/${ref.key}`).set(window.App.Dashboard.buildSetMeta(data));
+                // 直した時は update — フォルダ（folder）や公開中（isPublic）など、ここで作らない印を消さない
+                const m = window.App.Dashboard.buildSetMeta(data);
+                if (setId) { m.countLabel = m.countLabel || null; window.db.ref(`saved_sets_meta/${showId}/${ref.key}`).update(m); }
+                else window.db.ref(`saved_sets_meta/${showId}/${ref.key}`).set(m);
             }
             // 公開中のセットなら「みんなのセット」の写しも新しくする（public_sets.js）
             if (setId && window.App.PublicSets) window.App.PublicSets.afterSave(ref.key);

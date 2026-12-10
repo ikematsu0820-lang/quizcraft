@@ -735,6 +735,7 @@ window.App._showTestNavBar = function (testId, playerCount) {
 
 window.App.Dashboard = {
     enter: function () {
+        this._folder = null; // メニューに戻ったら、次に開く保存したセットは一番上から
         window.App.Ui.showView(window.App.Ui.views.dashboard);
         const idEl = document.getElementById('dashboard-show-id');
         const A = window.App.Auth;
@@ -912,6 +913,7 @@ window.App.Dashboard = {
         if (board) meta.countLabel = `パネル${(board.panels || []).length}枚`;
         else if (setData.config && setData.config.gameType === 'territory') meta.countLabel = `${questions.length}マス`;
         if (typeof setData.createdAt === 'number') meta.createdAt = setData.createdAt;
+        if (setData.folder) meta.folder = setData.folder; // 入っているフォルダ（保存したセットの一覧）
         return meta;
     },
 
@@ -944,6 +946,7 @@ window.App.Dashboard = {
                     // 形式の名前を足す前の meta（一覧の札が「セット」だった）
                     const f = this.formatOf(sets[k]);
                     if (existing[k].format !== f) updates[`${k}/format`] = f;
+                    if ((existing[k].folder || null) !== (sets[k].folder || null)) updates[`${k}/folder`] = sets[k].folder || null;
                 }
             });
             if (Object.keys(updates).length > 0) {
@@ -975,9 +978,33 @@ window.App.Dashboard = {
             return 'unknown';
         };
 
-        // Render Sets
+        // フォルダ — 一番上ではフォルダの行と、フォルダに入っていないセット。フォルダの中ではそのセットだけ
+        const inFolder = this._folder || '';
+        this._folderHead(inFolder);
         let hasData = false;
+        if (!inFolder) {
+            const counts = {};
+            this.setsData.forEach(it => { if (it.folder) counts[it.folder] = (counts[it.folder] || 0) + 1; });
+            const names = Object.keys(counts).sort((a, b) => a.localeCompare(b, 'ja'));
+            if (names.length) {
+                hasData = true;
+                const sec = (t) => { const h = document.createElement('div'); h.className = 'dash-sec'; h.textContent = t; listEl.appendChild(h); };
+                sec('フォルダ');
+                names.forEach(n => {
+                    const row = document.createElement('button');
+                    row.type = 'button';
+                    row.className = 'dash-folder';
+                    row.innerHTML = `${window.App.Icons.svg('folder', 22)}<span class="df-name">${this.esc(n)}</span><small>${counts[n]}セット</small><span class="item-chev">${window.App.Icons.svg('chevron', 18)}</span>`;
+                    row.onclick = () => { this._folder = n; this.runFilter(); window.scrollTo(0, 0); };
+                    listEl.appendChild(row);
+                });
+                if (this.setsData.some(it => !it.folder) || this.progsData.length) sec('フォルダに入っていないセット');
+            }
+        }
+
+        // Render Sets
         this.setsData.forEach(item => {
+            if ((item.folder || '') !== inFolder) return;
             const itemMode = (item.config && item.config.mode) ? item.config.mode : 'normal';
             const itemTypeCat = getQCategory(item);
 
@@ -1018,7 +1045,7 @@ window.App.Dashboard = {
 
         // Programs - Show only if filters are effectively "All" to avoid confusion, 
         // OR standard behavior: Programs don't have these properties so hide them if filter is active.
-        if (mode === 'all' && type === 'all') {
+        if (mode === 'all' && type === 'all' && !inFolder) {
             this.progsData.forEach(item => {
                 hasData = true;
                 const k = item.key;
@@ -1043,6 +1070,77 @@ window.App.Dashboard = {
         if (!hasData) {
             listEl.innerHTML = '<p style="text-align:center; padding:20px; color:#666;">該当するデータがありません</p>';
         }
+    },
+
+    // ---- フォルダ（保存したセットの一覧）— 名前だけをセットに持たせる。中身の無いフォルダは作らない ----
+    _folderHead: function (name) {
+        const view = document.getElementById('saved-items-view');
+        if (!view) return;
+        const h = view.querySelector('.view-header h3');
+        const back = view.querySelector('.view-header .header-back-btn');
+        if (h) h.textContent = name || '保存したセット';
+        if (back) {
+            back.textContent = name ? '保存したセット' : 'メニュー';
+            // フォルダの中では「保存したセット」へ戻る（ほかの戻るの動き＝メニューへ、は止める）
+            back.onclick = name ? (e) => { e.stopImmediatePropagation(); this._folder = null; this.runFilter(); } : () => this.enter();
+        }
+        let bar = document.getElementById('dash-folder-bar');
+        if (!name) { bar?.remove(); return; }
+        if (!bar) {
+            bar = document.createElement('div');
+            bar.id = 'dash-folder-bar';
+            bar.innerHTML = `<button type="button" data-f="rename">フォルダの名前を変える</button><button type="button" data-f="remove">フォルダをなくす</button>`;
+            document.getElementById('dash-set-list')?.before(bar);
+        }
+        bar.querySelector('[data-f="rename"]').onclick = () => this.renameFolder(this._folder);
+        bar.querySelector('[data-f="remove"]').onclick = () => this.removeFolder(this._folder);
+    },
+    folderNames: function () {
+        return [...new Set((this.setsData || []).map(it => it.folder).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ja'));
+    },
+    _setFolders: async function (keys, name) {
+        const showId = window.App.State.currentShowId;
+        const v = name || null;
+        await Promise.all(keys.flatMap(k => [
+            window.db.ref(`saved_sets/${showId}/${k}/folder`).set(v),
+            window.db.ref(`saved_sets_meta/${showId}/${k}/folder`).set(v),
+        ]));
+        (this.setsData || []).forEach(it => { if (keys.includes(it.key)) { if (v) it.folder = v; else delete it.folder; } });
+        this.runFilter();
+    },
+    pickFolder: async function (key) {
+        const data = (this.itemCache || {})[key] || {};
+        const now = data.folder || '';
+        const btns = this.folderNames().filter(n => n !== now).map(n => ({ label: n, value: 'f:' + n, kind: 'plain' }));
+        btns.push({ label: '＋ 新しいフォルダ', value: 'new', kind: 'ok' });
+        if (now) btns.push({ label: 'フォルダから出す', value: 'out', kind: 'plain' });
+        btns.push({ label: 'やめる', value: null, kind: 'plain' });
+        const pick = await window.App.Dialog.choose(`「${data.title || '名前なし'}」をフォルダに入れる`, btns);
+        if (!pick) return;
+        let name = '';
+        if (pick === 'new') {
+            name = String(await window.App.Dialog.prompt('新しいフォルダの名前', '') || '').trim().slice(0, 40);
+            if (!name) return;
+        } else if (pick.startsWith('f:')) name = pick.slice(2);
+        await this._setFolders([key], name);
+        window.App.Ui.showToast(name ? `「${name}」に入れました` : 'フォルダから出しました');
+    },
+    renameFolder: async function (old) {
+        if (!old) return;
+        const name = String(await window.App.Dialog.prompt('フォルダの新しい名前', old) || '').trim().slice(0, 40);
+        if (!name || name === old) return;
+        const keys = this.setsData.filter(it => it.folder === old).map(it => it.key);
+        this._folder = name;
+        await this._setFolders(keys, name);
+        window.App.Ui.showToast('フォルダの名前を変えました');
+    },
+    removeFolder: async function (name) {
+        if (!name) return;
+        if (!(await window.App.Dialog.confirm(`フォルダ「${name}」をなくしますか？（中のセットは消えず、フォルダの外に出ます）`, { ok: 'なくす', danger: true }))) return;
+        const keys = this.setsData.filter(it => it.folder === name).map(it => it.key);
+        this._folder = null;
+        await this._setFolders(keys, '');
+        window.App.Ui.showToast('フォルダをなくしました');
     },
 
     renameItem: async function (key, type) {
@@ -1180,6 +1278,7 @@ window.App.Dashboard = {
                         <button type="button" class="im-row" onclick="${editAction}; ${close}">${I('pencil')}<span>編集する</span></button>
                         <button type="button" class="im-row" onclick="${copyAction}; ${close}">${I('copy')}<span>複製する</span></button>
                         <button type="button" class="im-row" onclick="window.App.Dashboard.renameItem('${key}', '${type}')">${I('type')}<span>名前を変える</span></button>
+                        ${isSet ? `<button type="button" class="im-row" onclick="${close}; window.App.Dashboard.pickFolder('${key}')">${I('folder')}<span>フォルダに入れる</span>${data.folder ? `<small class="im-note">今「${this.esc(data.folder)}」</small>` : ''}</button>` : ''}
                         ${isSet && window.App.PublicSets && !window.__isTrial ? (data.isPublic
                             ? `<button type="button" class="im-row" onclick="window.App.PublicSets.unpublish('${key}').then(() => window.App.Dashboard.loadItems()); ${close}">${I('globe')}<span>公開をやめる</span><small class="im-note">今「みんなのセット」に出ています</small></button>`
                             : (['choice', 'sort'].includes(data.typeCat || (((data.questions || [])[0] || {}).type) || '')

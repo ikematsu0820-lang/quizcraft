@@ -44,6 +44,7 @@ run bulk_edit
 run panel_paste_reopen "reopened: 3 rows"
 run saved_list "sp 0 overlaps of 16 / short rows=0"
 run saved_kinds "札: 一問一答,選択式,ダウト,パネルクイズ,陣取りパネル,数字予想,並べ替え,多答クイズ,連想クイズ"
+run saved_folders "結果: 本番 -,本番,本番,- | meta: 本番 | 戻る: 保存したセット | なくす: 0 -,-,-,- / -,-,-,- / 保存したセット"
 run host_laptop "visible=true"
 run pc_list_tags "undo 1"
 run win_dq "miss1=1/true miss2=2/false"
