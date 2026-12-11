@@ -2,8 +2,7 @@
  * rule_panel.css — 作成画面の「ルール」パネル（rule_panel.js）
  * =======================================================*/
 /* 今のルール: 短い札を並べる（文章にしない） */
-#creator-rules-summary { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
-#creator-rules-summary:empty { display: none; }
+#creator-rules-summary { height: 0; margin: 0; } /* 札は出さない（タブの位置を測る目印） */
 .rp-chip {
     padding: 4px 10px; border-radius: 99px; background: rgba(201, 162, 74, 0.12);
     color: #e8d3a0; font-size: var(--fs-sm); font-weight: 400; line-height: 1.4; white-space: nowrap;

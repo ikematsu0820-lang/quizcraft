@@ -92,7 +92,7 @@ App.RulePanel = {
     renderSummary: function () {
         const box = document.getElementById('creator-rules-summary');
         if (!box) return;
-        box.innerHTML = this.chips().map(t => `<span class="rp-chip">${t}</span>`).join('');
+        box.innerHTML = ''; // 上の札（早押し・口頭／1点…）は下のタブと同じことなので出さない。箱はタブの位置を測る目印に残す
     },
 
     // 今のルールを短い札に（解答権・解答形式 ／ 配点 ／ 誤答 ／ 勝敗 ／ 時間）
