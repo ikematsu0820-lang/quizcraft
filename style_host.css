@@ -6484,3 +6484,9 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
 }
 #host-login-view .qs-host-btn:active { background: #16161a; }
 #host-login-view .qc-login-msg { margin: 0; }
+/* 保存したセット: 並び順（一覧の上の右端） */
+#dash-sort { display: flex; justify-content: flex-end; padding: 0 4px 4px; }
+#dash-sort[hidden] { display: none; }
+#dash-sort button { display: inline-flex; align-items: center; gap: 6px; padding: 6px 0 6px 8px; background: none; border: none; color: #8b8b95; font: inherit; font-size: var(--fs-sm); cursor: pointer; }
+#dash-sort b { color: #c9a24a; font-weight: 400; }
+#dash-sort svg { transform: rotate(90deg); color: #c9a24a; }

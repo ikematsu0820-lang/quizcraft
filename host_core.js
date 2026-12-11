@@ -1012,9 +1012,23 @@ window.App.Dashboard = {
             }
         }
 
+        // 並び順（新しい順・古い順・名前順・形式順）— 選んだ物はこの端末に覚えておく
+        const shown = this.setsData.filter(item => (item.folder || '') === inFolder);
+        this._sortBar(shown.length);
+        const order = this._sortKey();
+        const ts = (d) => (typeof d.createdAt === 'number') ? d.createdAt : Infinity;
+        const byNew = (a, b) => ts(b) - ts(a);
+        const byName = (a, b) => String(a.title || '').localeCompare(String(b.title || ''), 'ja', { numeric: true }) || byNew(a, b);
+        const fmt = (d) => d.questions ? this.formatOf(d) : (d.format || '');
+        const FMT = ['一問一答', '選択式', '並べ替え', '多答クイズ', '連想クイズ', '数字予想', 'パネルクイズ', '陣取りパネル', 'ダウト'];
+        const fmtRank = (d) => { const i = FMT.indexOf(fmt(d)); return i < 0 ? FMT.length : i; };
+        const cmp = order === 'old' ? (a, b) => -byNew(a, b)
+            : order === 'name' ? byName
+            : order === 'format' ? (a, b) => (fmtRank(a) - fmtRank(b)) || byNew(a, b)
+            : byNew;
+
         // Render Sets
-        this.setsData.forEach(item => {
-            if ((item.folder || '') !== inFolder) return;
+        shown.slice().sort(cmp).forEach(item => {
             const itemMode = (item.config && item.config.mode) ? item.config.mode : 'normal';
             const itemTypeCat = getQCategory(item);
 
@@ -1084,6 +1098,36 @@ window.App.Dashboard = {
     },
 
     // ---- フォルダ（保存したセットの一覧）— 名前だけをセットに持たせる。中身の無いフォルダは作らない ----
+    SORTS: [['new', '新しい順'], ['old', '古い順'], ['name', '名前順'], ['format', '形式順']],
+    _sortKey: function () {
+        let k = this._sort;
+        if (!k) { try { k = localStorage.getItem('qc_set_sort'); } catch (e) { } }
+        return this.SORTS.some(s => s[0] === k) ? k : 'new';
+    },
+    // 一覧の上の右端に「並び順 新しい順」— タップで選ぶ（2セット以上ある時だけ）
+    _sortBar: function (count) {
+        let bar = document.getElementById('dash-sort');
+        if (!bar) {
+            bar = document.createElement('div');
+            bar.id = 'dash-sort';
+            document.getElementById('dash-set-list')?.before(bar);
+        }
+        bar.hidden = count < 2;
+        const key = this._sortKey();
+        const label = this.SORTS.find(s => s[0] === key)[1];
+        bar.innerHTML = `<button type="button">並び順<b>${label}</b>${window.App.Icons.svg('chevron', 14)}</button>`;
+        bar.querySelector('button').onclick = async () => {
+            const v = await window.App.Dialog.choose('並び順', [
+                ...this.SORTS.map(([value, l]) => ({ label: l + (value === key ? '（いま）' : ''), value })),
+                { label: 'やめる', value: null, kind: 'plain' }
+            ]);
+            if (!v) return;
+            this._sort = v;
+            try { localStorage.setItem('qc_set_sort', v); } catch (e) { }
+            this.runFilter();
+        };
+    },
+
     _folderHead: function (name) {
         const view = document.getElementById('saved-items-view');
         if (!view) return;
