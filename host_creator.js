@@ -594,7 +594,7 @@ window.App.Creator = {
                 data.c.forEach((txt, i) => this.addChoiceInput(choicesDiv, i, txt, data.correct.includes(i)));
             }
             else {
-                // 「次の問題も同じ選択肢」— 直前の問題の選択肢を入れた状態で始める
+                // 「次の問題も同じ選択肢」（このセットではいつも写す と決めた時）— 直前の問題の選択肢を入れた状態で始める
                 // （「吸ってる／吸ってない」のように全問で同じ選択肢を使う時）
                 const qsNow = window.App.Data.createdQuestions || [];
                 const last = qsNow[qsNow.length - 1];
@@ -607,11 +607,7 @@ window.App.Creator = {
 
             // ＋選択肢を追加 はタブの外（プレビュー直下）、シャッフルは その他 タブ
             if (!this.oxMode) outsideButton('choice-add-btn', '＋ 選択肢を追加', () => this.addChoiceInput(choicesDiv));
-            if (!this.oxMode && this.choiceSubtype !== 'multi') {
-                outsideCheck('choice-same-chk', '次の問題にこの選択肢を写す', !!(window.App.Data.currentConfig || {}).sameChoices, (on) => {
-                    if (window.App.Data.currentConfig) window.App.Data.currentConfig.sameChoices = on;
-                });
-            }
+            // 「次の問題も同じ選択肢」は、追加した時に聞く（_askSameChoices）
             // 〇×は2つだけで並びを混ぜる意味がないので、シャッフルは出さない（保存時は混ぜない）
             if (optionsExtra && this.oxMode) optionsExtra.innerHTML = '';
             else if (optionsExtra) {
@@ -2619,7 +2615,32 @@ window.App.Creator = {
             document.getElementById('creator-q-type').disabled = true;
             document.getElementById('creator-q-subtype').disabled = true;
             document.getElementById('creator-type-locked-msg').classList.remove('hidden');
+            this._askSameChoices(q);
         }
+    },
+
+    // 選択式を追加した時、次の問題にも同じ選択肢を入れるか聞く。
+    //   「このセットでは次から聞かない」を付けると、その答えをセットに覚える（currentConfig.sameChoices / sameChoicesAsked）
+    _askSameChoices: async function (q) {
+        const cfg = window.App.Data.currentConfig;
+        if (!cfg || cfg.sameChoices || cfg.sameChoicesAsked) return;
+        if (!q || q.type !== 'choice' || q.ox || q.multi || !Array.isArray(q.c)) return;
+        const texts = q.c.map(t => String(t || '').trim());
+        if (texts.filter(Boolean).length < 2) return;
+        const r = await window.App.Dialog.choose('次の問題も同じ選択肢で始めますか？', [
+            { label: '同じ選択肢で始める', value: 'copy', kind: 'ok' },
+            { label: '空の選択肢で始める', value: 'blank' }
+        ], { check: 'このセットでは次から聞かない' });
+        if (!r || !r.value) return;
+        if (r.checked) { cfg.sameChoicesAsked = true; cfg.sameChoices = (r.value === 'copy'); }
+        if (r.value !== 'copy') return;
+        // まだ何も書いていない新しい選択式の欄なら、選択肢を入れる
+        const list = document.getElementById('creator-choices-list');
+        if (!list || this.editingIndex !== null || this.oxMode || this.choiceSubtype === 'multi') return;
+        const typed = [...list.querySelectorAll('.choice-text-input')].some(i => i.value.trim());
+        if (typed) return;
+        list.innerHTML = '';
+        texts.forEach((t, i) => this.addChoiceInput(list, i, t, false));
     },
 
     // 一括編集: paste multiple whole questions at once (問題編集's own

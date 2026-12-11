@@ -31,6 +31,8 @@ App.Dialog = {
 .qd-ok { background:var(--qc-accent, #c9a24a); color:#111; } /* 決めた金1色（前は明るいオレンジのグラデーション） */
 .qd-ok.qd-danger { background:#b91c1c; color:#fff; }
 .qd-btns.qd-col { flex-direction:column; }
+.qd-check { display:flex; align-items:center; gap:10px; margin-top:14px; font-size:0.9rem; color:#c9c9cf; cursor:pointer; }
+.qd-check input { width:20px; height:20px; margin:0; accent-color:var(--qc-accent, #c9a24a); }
 .qd-btn.qd-plain { background:none; color:#c9c9cf; }
 .qd-btn.qd-text-danger { background:none; color:#e5e5e8; box-shadow:inset 0 0 0 1px rgba(255,255,255,0.16); } /* 消える方の選択も色は付けず、枠だけ（前は赤字） */
 @keyframes qdFade { from { opacity:0; } }
@@ -93,9 +95,16 @@ App.Dialog = {
                 <div class="qd-box" role="dialog" aria-modal="true">
                     ${opts.title ? `<p class="qd-title">${esc(opts.title)}</p>` : ''}
                     ${message ? `<div class="qd-msg">${esc(message)}</div>` : ''}
+                    ${opts.check ? `<label class="qd-check"><input type="checkbox" class="qd-check-in"><span>${esc(opts.check)}</span></label>` : ''}
                     <div class="qd-btns qd-col">${buttons.map((b, i) => `<button type="button" class="qd-btn ${cls[b.kind] || 'qd-plain'}" data-i="${i}">${esc(b.label)}</button>`).join('')}</div>
                 </div>`;
-            const done = (v) => { document.removeEventListener('keydown', onKey, true); ov.remove(); resolve(v); };
+            // opts.check があれば { value, checked } を返す（「次から聞かない」など）
+            const done = (v) => {
+                document.removeEventListener('keydown', onKey, true);
+                const checked = !!ov.querySelector('.qd-check-in')?.checked;
+                ov.remove();
+                resolve(opts.check ? { value: v, checked } : v);
+            };
             const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); done(null); } };
             document.addEventListener('keydown', onKey, true);
             ov.querySelectorAll('.qd-btn').forEach(b => { b.onclick = () => done(buttons[+b.dataset.i].value); });

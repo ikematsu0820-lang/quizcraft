@@ -498,7 +498,7 @@ App.CreatorMobile = {
         if (!row) {
             row = document.createElement('label');
             row.id = 'cm-note-row';
-            row.innerHTML = '<span>解説</span><input type="text" class="cm-note-in" placeholder="なくてもよい" autocomplete="off" enterkeyhint="done">';
+            row.innerHTML = '<span>解説</span><input type="text" class="cm-note-in" placeholder="正解のあとに見せる説明" autocomplete="off" enterkeyhint="done">';
             row.querySelector('input').addEventListener('input', (e) => {
                 const s = document.querySelector('#creator-outside-opts [data-rvq="commentary"]');
                 if (!s) return;

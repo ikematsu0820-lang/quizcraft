@@ -75,7 +75,7 @@ App.CreatorScript = {
                 <!-- 解説はいつも見える欄に（「＋」の中だと気づけなかった）。別解は正解の欄に「、」で区切って書く -->
                 <div class="cs-arow cs-nrow">
                     <span class="cs-albl">解説</span>
-                    <input class="cs-n" type="text" enterkeyhint="next" placeholder="なくてもよい" autocomplete="off">
+                    <input class="cs-n" type="text" enterkeyhint="next" placeholder="正解のあとに見せる説明" autocomplete="off">
                 </div>
                 <div class="cs-brow">
                     <button type="button" class="cs-plus">＋ 見出し</button>
