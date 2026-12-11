@@ -1019,3 +1019,18 @@ html:has(body.cs-on), body.cs-on { overscroll-behavior-y: none; }
 #creator-view.cm-on.cm-edit #cm-mode-slot > label.pb-qmode-wrap { border: none; padding: 8px 0 0; }
 /* 設定のスイッチの行: 空きと線をそろえる（解説・次の問題も同じ選択肢・シャッフル — 1行44px、上に細い線1本） */
 #creator-view.cm-on.cm-edit #cm-note-row { margin-top: 12px; padding: 6px 0; }
+
+/* スマホの入力画面: キーボードの真上に出る書く欄（creator_mobile.js App.EditDock）— 2026-12-11 */
+#edit-dock { position: fixed; left: 0; right: 0; top: 0; z-index: 9000; box-sizing: border-box; padding: 8px 12px 10px; background: #16161a; border-top: 1px solid #2c2c33; box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.5); }
+#edit-dock.hidden { display: none; }
+#edit-dock.ed-wait { opacity: 0; }
+#edit-dock .ed-lbl { margin: 0 2px 6px; color: var(--qc-accent, #c9a24a); font-size: var(--fs-sm); }
+#edit-dock .ed-row { display: flex; align-items: center; gap: 8px; }
+#edit-dock .ed-in { flex: 1; min-width: 0; height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid #3a3a42; border-radius: 10px; background: #09090b; color: #fff; font-family: inherit; font-size: var(--fs-md); outline: none; }
+#edit-dock .ed-in:focus { border-color: var(--qc-accent, #c9a24a); background: #09090b; box-shadow: none; }
+#edit-dock button { flex: none; height: 44px; padding: 0 12px; border: none; border-radius: 10px; font-family: inherit; font-size: var(--fs-sm); cursor: pointer; }
+#edit-dock .ed-next { background: #26262d; color: #e5e5e8; }
+#edit-dock .ed-done { background: var(--qc-accent, #c9a24a); color: #111; }
+#edit-dock button.hidden { display: none; }
+/* 書いている欄に印（どの欄を書いているか分かるように） */
+#creator-view.cm-on.cm-edit .ed-editing :is(textarea, input[type="text"]) { box-shadow: 0 0 0 1px var(--qc-accent, #c9a24a); }

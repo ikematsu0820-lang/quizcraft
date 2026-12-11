@@ -1735,3 +1735,138 @@ document.addEventListener('DOMContentLoaded', () => {
         ui._cmHooked = true;
     }
 });
+
+/* ---------------------------------------------------------
+ * スマホの入力画面: 選択肢などの欄を押したら、画面は動かさず、
+ * 書く欄だけをキーボードの真上に出す（2026-12-11 持ち主の希望。前は欄が見える所まで画面ごと上がっていた）
+ *   書いた文字は元の欄にそのまま写す（input を流すので、ほかの動きは今まで通り）
+ *   最初は画面の一番上に出して入力を始め（端末が画面を動かさない）、キーボードが出たらその真上へ移す
+ * ------------------------------------------------------- */
+window.App.EditDock = {
+    SEL: '#creator-view.cm-on.cm-edit :is(#creator-form-container textarea.choice-text-input, #creator-form-container textarea.row-input, #creator-form-container .pb-row input[type="text"], #cm-note-row input, #creator-outside-opts input[type="text"][id$="-answer"])',
+    target: null,
+
+    init: function () {
+        if (this._on) return;
+        this._on = true;
+        let sx = 0, sy = 0, moved = false;
+        document.addEventListener('touchstart', (e) => { const t = e.touches[0]; sx = t.clientX; sy = t.clientY; moved = false; }, { passive: true, capture: true });
+        document.addEventListener('touchmove', (e) => { const t = e.touches[0]; if (Math.abs(t.clientX - sx) > 10 || Math.abs(t.clientY - sy) > 10) moved = true; }, { passive: true, capture: true });
+        document.addEventListener('touchend', (e) => {
+            if (moved) return;
+            const el = e.target.closest && e.target.closest(this.SEL);
+            if (!el || el.readOnly || el.disabled) return;
+            e.preventDefault(); // 元の欄には入らない（入ると端末が画面を動かす）
+            this.open(el);
+        }, { capture: true });
+        if (window.visualViewport) {
+            const pl = () => this.place();
+            window.visualViewport.addEventListener('resize', pl);
+            window.visualViewport.addEventListener('scroll', pl);
+        }
+    },
+
+    fields: function () {
+        return [...document.querySelectorAll(this.SEL)].filter(el => el.offsetParent && !el.readOnly && !el.disabled);
+    },
+
+    labelOf: function (el) {
+        const lbl = el.closest('label');
+        if (lbl && !el.closest('.choice-row, .sort-row, .multi-row, .assoc-row, .pb-row')) return (lbl.querySelector('span')?.textContent || '').trim();
+        const row = el.closest('.choice-row, .sort-row, .multi-row, .assoc-row, .pb-row');
+        const letter = (row?.querySelector('.choice-label-text, .row-label')?.textContent || '').trim();
+        const kind = row?.classList.contains('choice-row') ? '選択肢'
+            : row?.classList.contains('sort-row') ? '並べる項目'
+            : row?.classList.contains('assoc-row') ? 'ヒント'
+            : row?.classList.contains('pb-row') ? (el.placeholder || 'パネル') : '答え';
+        return `${kind} ${letter}`.trim();
+    },
+
+    build: function () {
+        let d = document.getElementById('edit-dock');
+        if (d) return d;
+        d = document.createElement('div');
+        d.id = 'edit-dock';
+        d.className = 'hidden';
+        d.innerHTML = `<div class="ed-lbl"></div>
+            <div class="ed-row"><input type="text" class="ed-in" autocomplete="off" enterkeyhint="next"><button type="button" class="ed-next">次へ</button><button type="button" class="ed-done">完了</button></div>`;
+        document.body.appendChild(d);
+        const inp = d.querySelector('.ed-in');
+        inp.addEventListener('input', () => {
+            const t = this.target;
+            if (!t) return;
+            t.value = inp.value;
+            t.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+        inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); this.next(); } });
+        inp.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== inp) this.close(); }, 120));
+        // ボタンを押しても書く欄からフォーカスを外さない（キーボードを閉じない）
+        d.querySelectorAll('button').forEach(b => b.addEventListener('mousedown', (e) => e.preventDefault()));
+        d.querySelector('.ed-next').addEventListener('touchend', (e) => { e.preventDefault(); this.next(); });
+        d.querySelector('.ed-next').onclick = () => this.next();
+        d.querySelector('.ed-done').addEventListener('touchend', (e) => { e.preventDefault(); inp.blur(); });
+        d.querySelector('.ed-done').onclick = () => inp.blur();
+        return d;
+    },
+
+    open: function (el) {
+        const d = this.build();
+        const inp = d.querySelector('.ed-in');
+        if (this.target && this.target !== el) this.finish(this.target);
+        this.target = el;
+        el.closest('.choice-row, .sort-row, .multi-row, .assoc-row, .pb-row, label')?.classList.add('ed-editing');
+        d.querySelector('.ed-lbl').textContent = this.labelOf(el);
+        inp.value = el.value;
+        inp.placeholder = (el.placeholder || '').trim();
+        const list = this.fields();
+        const last = list.indexOf(el) === list.length - 1;
+        d.querySelector('.ed-next').classList.toggle('hidden', last);
+        inp.setAttribute('enterkeyhint', last ? 'done' : 'next');
+        const wasOpen = !d.classList.contains('hidden');
+        d.classList.remove('hidden');
+        if (!wasOpen) { d.classList.add('ed-wait'); d.style.transform = 'translateY(0)'; }
+        inp.focus();
+        const len = inp.value.length;
+        try { inp.setSelectionRange(len, len); } catch (e) { /* noop */ }
+        clearTimeout(this._t);
+        // キーボードが出たら真上へ（出ない端末・PCは少し待って画面の下へ）
+        this._t = setTimeout(() => this.place(true), 450);
+        this.place();
+    },
+
+    place: function (force) {
+        const d = document.getElementById('edit-dock');
+        if (!d || d.classList.contains('hidden')) return;
+        const vv = window.visualViewport;
+        const h = vv ? vv.height : window.innerHeight;
+        const top = vv ? vv.offsetTop : 0;
+        const kb = vv && vv.height < window.innerHeight * 0.85;
+        if (!kb && !force && d.classList.contains('ed-wait')) return;
+        d.style.transform = `translateY(${Math.max(0, top + h - d.offsetHeight)}px)`;
+        d.classList.remove('ed-wait');
+    },
+
+    finish: function (el) {
+        el.closest('.ed-editing')?.classList.remove('ed-editing');
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+        el.dispatchEvent(new Event('blur'));
+    },
+
+    next: function () {
+        const list = this.fields();
+        const i = list.indexOf(this.target);
+        const n = list[i + 1];
+        if (n) this.open(n);
+        else document.querySelector('#edit-dock .ed-in')?.blur();
+    },
+
+    close: function () {
+        const d = document.getElementById('edit-dock');
+        if (!d || d.classList.contains('hidden')) return;
+        d.classList.add('hidden');
+        clearTimeout(this._t);
+        if (this.target) this.finish(this.target);
+        this.target = null;
+    },
+};
+document.addEventListener('DOMContentLoaded', () => window.App.EditDock.init());
