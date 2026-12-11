@@ -1912,7 +1912,7 @@ body.buzz-flash::after {
 .buzz-ripple { position: absolute; width: 24px; height: 24px; margin: -12px 0 0 -12px; border-radius: 50%; background: rgba(255, 255, 255, 0.55); pointer-events: none; animation: buzzRipple 0.6s ease-out forwards; }
 @keyframes buzzRipple { to { transform: scale(28); opacity: 0; } }
 /* 押し面の分だけ下をあけて、問題文と重ならないように */
-#player-game-view:has(#player-buzz-area:not(.hidden) .buzz-btn.buzz-round) { padding-bottom: calc(clamp(170px, 36vh, 320px) + 40px) !important; }
+#player-game-view:has(#player-buzz-area:not(.hidden) .buzz-btn.buzz-round) { padding-bottom: calc(clamp(108px, 16vh, 150px) + 40px) !important; }
 /* ほかの人が押した時の知らせは、押し面の上に重ねる（問題文を隠さない） */
 #global-buzz-overlay { top: auto !important; bottom: calc(clamp(170px, 36vh, 320px) / 2 + 12px); }
 /* 横持ち: 左に問題文、右半分を押し面に */
@@ -1960,12 +1960,13 @@ body.pl-mon #question-text-disp { display: none !important; }
 
 /* =========================================================
  * 早押しの PUSH: 見た目は「横長のボタン」（持ち主と決めた案B）
- *   押したことになる範囲は、今まで通り画面の下の大きな範囲（反応の速さは変えない）。
- *   その中の下のほうに、横いっぱい・高さ控えめのボタンを描く（::before）。
+ *   押したことになる範囲は、赤いボタンの所だけ（2026-12-11 持ち主と決めた。前は画面の下の大きな範囲）。
+ *   横いっぱい・高さ控えめのボタン（::before）。
  * ======================================================= */
 .buzz-btn.buzz-round {
     --pushH: clamp(108px, 16vh, 150px);
-    background: rgba(255, 255, 255, 0.05) !important;
+    height: var(--pushH);
+    background: transparent !important;
     border: none !important;
     border-radius: 24px !important;
     box-shadow: none !important;
@@ -1986,10 +1987,8 @@ body.pl-mon #question-text-disp { display: none !important; }
     transition: transform 0.06s ease-out, border-bottom-width 0.06s ease-out;
 }
 .buzz-btn.buzz-round::after {
-    content: "このあたりを押してもOK" !important; top: 12px !important; bottom: auto !important;
-    color: rgba(255, 255, 255, 0.55) !important; text-shadow: none;
+    content: none !important;
 }
-/* 押した後（押せない間）は「このあたりを押してもOK」を出さない（前は下の !important に負けて薄く残っていた） */
 .buzz-btn.buzz-round:disabled::after { content: none !important; display: none !important; }
 /* 押した手応え: ボタンだけが沈む（範囲は動かさない） */
 .buzz-btn.buzz-round:active, .buzz-btn.buzz-round:disabled, .buzz-btn.buzz-round.buzz-pressed { transform: none !important; animation: none !important; padding-bottom: calc(var(--pushH) / 2 - 0.5em - 4px) !important; }
@@ -2000,7 +1999,7 @@ body.pl-mon #question-text-disp { display: none !important; }
 .buzz-btn.buzz-round:disabled::before { filter: saturate(0.55) brightness(0.85); }
 /* 横持ち: 右半分の範囲の下に、ボタンを少し高めに */
 @media (orientation: landscape) {
-    .buzz-btn.buzz-round { --pushH: clamp(96px, 36vh, 160px); }
+    .buzz-btn.buzz-round { --pushH: clamp(96px, 36vh, 160px); top: auto; height: var(--pushH); }
 }
 
 /* 最終結果（解答者のスマホ）— 前はデザインが当たらず、小さい文字が左上に並ぶだけだった */
