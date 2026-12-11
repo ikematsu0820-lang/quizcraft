@@ -669,8 +669,14 @@ window.App._showTestNavBar = function (testId, playerCount) {
             row.style.cssText = 'display:flex; gap:8px; align-items:stretch; width:100%; max-width:560px;';
             mainBtn.parentNode.insertBefore(row, mainBtn);
             row.appendChild(mainBtn);
-            mainBtn.style.flex = '1';
+            mainBtn.style.flex = '1 1 0';
         }
+        // 「第1問 開始」と同じ大きさに（前は開始ボタンの下の余白ぶん、切り替えだけ縦に長く、幅も違った）
+        const mcs = getComputedStyle(mainBtn);
+        row.style.marginBottom = mcs.marginBottom;
+        mainBtn.style.margin = '0';
+        mainBtn.style.minWidth = '0';
+        select.style.cssText = SELECT_SIDE.replace(/flex:0 0 150px;[^;]*;[^;]*;/, 'flex:1 1 0; width:auto; max-width:none; min-width:0;');
         row.appendChild(select);
         return true;
     };

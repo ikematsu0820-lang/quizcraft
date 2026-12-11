@@ -89,7 +89,7 @@ App.HostLobby = {
                 <div class="hl-k">参加者 <b class="hl-count">0</b>人</div>
                 <div class="hl-players"></div>
             </div>
-            ${guide ? `<div class="hl-sec"><div class="hl-k">今回の遊び方</div><p class="hl-guide">${this.esc(guide)}</p></div>` : ''}
+            ${guide ? `<div class="hl-sec"><button type="button" class="hl-guide-link">今回の遊び方を見る</button></div>` : ''}
             <div class="hl-sec hl-place">
                 <div class="hl-k">プレイ環境</div>
                 <div class="hl-seg" role="radiogroup">
@@ -102,6 +102,9 @@ App.HostLobby = {
         box.querySelector('.hl-back').onclick = () => this.back();
         box.querySelector('.hl-code').onclick = () => this.copy(code, '部屋コードをコピーしました');
         box.querySelector('.hl-share').onclick = () => this.share();
+        // 遊び方は長い文なので、押した時だけ出す（2026-12-11 持ち主の希望）
+        const gl = box.querySelector('.hl-guide-link');
+        if (gl) gl.onclick = () => window.App.Dialog.alert(guide, { title: '今回の遊び方', ok: '閉じる' });
         box.querySelector('.hl-players').onclick = (e) => { if (e.target.closest('.hl-how')) this.howToJoin(); };
         // 遊ぶ場所: 会場（モニターあり）／スマホだけ — 出題のたびに待合室で選ぶ（持ち主と決めた）
         //   status.playMode … 'phone' ならスマホだけ（解答者のスマホにモニターと同じ画面・音もスマホ）。無ければ会場
