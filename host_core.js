@@ -634,6 +634,8 @@ window.App._showTestNavBar = function (testId, playerCount) {
     const select = document.createElement('select');
     select.id = 'test-view-select';
     select.title = 'テストプレイの画面を切り替え';
+    select.dataset.sheetTitle = '見る画面';
+    if (window.App.SelectSheet) window.App.SelectSheet.attach(select); // 端末の選ぶ部品ではなく、下から出るシート
     select.innerHTML = `
         <option value="host">司会者の画面</option>
         <option value="viewer">モニター</option>

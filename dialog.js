@@ -31,6 +31,12 @@ App.Dialog = {
 .qd-ok { background:var(--qc-accent, #c9a24a); color:#111; } /* 決めた金1色（前は明るいオレンジのグラデーション） */
 .qd-ok.qd-danger { background:#b91c1c; color:#fff; }
 .qd-btns.qd-col { flex-direction:column; }
+.qd-list { max-height:60vh; overflow-y:auto; margin:0 -8px; -webkit-overflow-scrolling:touch; }
+.qd-opt { display:block; width:100%; box-sizing:border-box; text-align:left; padding:12px 10px; border:none; border-radius:10px; background:none; color:#e5e5e8; font-family:inherit; font-size:0.95rem; line-height:1.4; cursor:pointer; }
+.qd-opt small { display:block; margin-top:2px; color:#8b8b95; font-size:0.78rem; }
+.qd-opt:active { background:rgba(255,255,255,0.05); }
+.qd-opt.on { background:rgba(201,162,74,0.12); color:var(--qc-accent, #c9a24a); }
+.qd-grp { padding:10px 10px 4px; color:#8b8b95; font-size:0.75rem; letter-spacing:0.06em; }
 .qd-check { display:flex; align-items:center; gap:10px; margin-top:14px; font-size:0.9rem; color:#c9c9cf; cursor:pointer; }
 .qd-check input { width:20px; height:20px; margin:0; accent-color:var(--qc-accent, #c9a24a); }
 .qd-btn.qd-plain { background:none; color:#c9c9cf; }
@@ -132,5 +138,69 @@ App.Dialog = {
                 if (opts.max !== undefined) n = Math.min(opts.max, n);
                 return n;
             });
+    },
+};
+
+/* ---------------------------------------------------------
+ * 端末の選ぶ部品（<select>）の代わりに、下から出るシートで選ぶ（2026-12-11 持ち主と決めた）
+ *   <select> はそのまま残して値と change を使う。押した時だけシートを出す。
+ *   option の data-main / data-sub があれば、1行目（大きく）・2行目（小さく）に分けて出す
+ * ------------------------------------------------------- */
+window.App.SelectSheet = {
+    attach: function (select) {
+        if (!select || select._sheet) return;
+        select._sheet = true;
+        const open = (e) => {
+            if (select.disabled) return;
+            e.preventDefault();
+            e.stopPropagation();
+            this.open(select);
+        };
+        select.addEventListener('mousedown', open);
+        select.addEventListener('touchend', open);
+        select.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') open(e); });
+    },
+    open: function (select) {
+        const D = window.App.Dialog;
+        D.style();
+        const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const opts = [];
+        let html = '';
+        const row = (o) => {
+            if (o.disabled || o.hidden) return;
+            const i = opts.push(o) - 1;
+            const main = o.dataset.main || o.textContent;
+            const sub = o.dataset.sub || '';
+            html += `<button type="button" class="qd-opt${o.value === select.value && o.value !== '' ? ' on' : ''}" data-i="${i}"><span>${esc(main)}</span>${sub ? `<small>${esc(sub)}</small>` : ''}</button>`;
+        };
+        [...select.children].forEach(c => {
+            if (c.tagName === 'OPTGROUP') {
+                const kids = [...c.children].filter(o => !o.disabled && !o.hidden);
+                if (!kids.length) return;
+                html += `<div class="qd-grp">${esc(c.label)}</div>`;
+                kids.forEach(row);
+            } else if (c.value !== '') row(c); // 「セットを選ぶ」のような空の案内は出さない
+        });
+        const title = select.dataset.sheetTitle || select.title || '';
+        const ov = document.createElement('div');
+        ov.className = 'qd-ov';
+        ov.innerHTML = `<div class="qd-box qd-sheet" role="dialog" aria-modal="true">
+            ${title ? `<p class="qd-title">${esc(title)}</p>` : ''}
+            <div class="qd-list">${html || '<p class="qd-msg">選べる物がありません</p>'}</div>
+        </div>`;
+        const done = (o) => {
+            document.removeEventListener('keydown', onKey, true);
+            ov.remove();
+            if (o && select.value !== o.value) {
+                select.value = o.value;
+                select.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+        };
+        const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); done(null); } };
+        document.addEventListener('keydown', onKey, true);
+        ov.onclick = (e) => { if (e.target === ov) done(null); };
+        ov.querySelectorAll('.qd-opt').forEach(b => { b.onclick = () => done(opts[+b.dataset.i]); });
+        document.body.appendChild(ov);
+        ov.querySelector('.qd-opt.on')?.scrollIntoView({ block: 'nearest' });
     },
 };

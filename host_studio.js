@@ -607,6 +607,10 @@ App.Studio = {
                     const badN = App.QuizCheck ? App.QuizCheck.incompleteIn(set.questions || []).length : 0;
                     const qn = Array.isArray(set.questions) ? set.questions.length : Object.keys(set.questions || {}).length;
                     opt.textContent = `${badN ? '［未完成］' : ''}${set.title}（${qn}問）`;
+                    // 下から出るシートでは、名前と「形式・問題数」を2行に（App.SelectSheet）
+                    const fmt = App.Dashboard && App.Dashboard.formatOf ? App.Dashboard.formatOf(set) : '';
+                    opt.dataset.main = set.title || '';
+                    opt.dataset.sub = [fmt, `${qn}問`, badN ? '未完成' : ''].filter(Boolean).join('・');
                     setGroup.appendChild(opt);
                 });
             }
@@ -625,6 +629,8 @@ App.Studio = {
                     const opt = document.createElement('option');
                     opt.value = `prog:${prog.key}`;
                     opt.textContent = `${prog.title} (${prog.playlist?.length || 0}セット)`;
+                    opt.dataset.main = prog.title || '';
+                    opt.dataset.sub = `${prog.playlist?.length || 0}セット`;
                     progGroup.appendChild(opt);
                 });
             }
@@ -636,6 +642,8 @@ App.Studio = {
             }
 
             select.disabled = false;
+            select.dataset.sheetTitle = '出題するセット';
+            if (App.SelectSheet) App.SelectSheet.attach(select);
         });
 
         // シャッフルの初期値は、選んだセットの作成時の設定に合わせる
