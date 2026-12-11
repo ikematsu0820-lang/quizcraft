@@ -211,6 +211,30 @@ App.QuestionImage = {
         pv.style.backgroundPosition = 'center';
     },
 
+    // 問題文の横の「…」— 問題の画像（と、見出しを付けられる形式なら見出し）はここから（2026-12-11 全形式でそろえた）
+    //   setImg が無ければ画像は出さない（画像を出す所が無い形式）。title = { on, run }
+    menu: async function ({ img, setImg, title }) {
+        const btns = [];
+        if (title) btns.push({ label: title.on ? '見出しを直す' : '見出しを付ける', value: 'title', kind: 'plain' });
+        if (setImg) {
+            btns.push({ label: img ? '問題の画像を変える' : '問題の画像を入れる', value: 'img', kind: 'plain' });
+            if (img) btns.push({ label: '問題の画像を外す', value: 'unimg', kind: 'plain' });
+        }
+        btns.push({ label: 'やめる', value: null, kind: 'plain' });
+        const pick = await window.App.Dialog.choose('問題文', btns);
+        if (pick === 'title') title.run();
+        else if (pick === 'img') window.App.ItemImage.pick((url) => setImg(url), 1000, 1000);
+        else if (pick === 'unimg') setImg(null);
+    },
+    moreButton: function (cls) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = cls;
+        b.setAttribute('aria-label', '問題文の画像・見出し');
+        b.innerHTML = window.App.Icons ? window.App.Icons.svg('dots', 20) : '…';
+        return b;
+    },
+
     supports: function () {
         const t = (window.App.Creator && window.App.Creator.currentType) || '';
         // パネル指名・パネルクイズは問題文の画像を出す所が無い（パネルの画像は別に用意する）

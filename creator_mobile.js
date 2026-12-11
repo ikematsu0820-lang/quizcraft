@@ -477,6 +477,33 @@ App.CreatorMobile = {
         if (qi && qi.classList.contains('no-img')) items.push('img');
         return items;
     },
+    // 問題文の横の「…」— 問題の画像・見出し（App.QuestionImage.menu）
+    qMore: function () {
+        const qa = document.getElementById('creator-monitor-q-area');
+        const QI = window.App.QuestionImage;
+        if (!qa || !QI) return;
+        const chk = () => document.getElementById('free-title-chk');
+        const titleOk = () => !!(chk() && chk().closest('label') && /^free/.test((this.C() && this.C().currentType) || ''));
+        let b = document.getElementById('cm-qmore');
+        if (!QI.supports() && !titleOk()) { b?.remove(); return; }
+        const open = () => QI.menu({
+            img: QI.current,
+            setImg: QI.supports() ? (url) => { QI.current = url || null; QI.renderControl(); window.App.CreatorDraft && window.App.CreatorDraft.saveSoon && window.App.CreatorDraft.saveSoon(); } : null,
+            title: titleOk() ? { on: !!chk().checked, run: () => { chk().click(); this.sectionLabels(); } } : null
+        });
+        if (!b) { b = QI.moreButton('q-more'); b.id = 'cm-qmore'; }
+        b.onclick = (e) => { e.stopPropagation(); open(); };
+        if (b.parentNode !== qa) qa.appendChild(b);
+        // 入れた画像を押しても同じメニュー
+        if (!qa._qmoreBound) {
+            qa._qmoreBound = true;
+            qa.addEventListener('click', (e) => {
+                if (!e.target.closest('#qimg-inline .qimg-img')) return;
+                const v = document.getElementById('creator-view');
+                if (v && v.classList.contains('cm-on') && v.classList.contains('cm-edit')) document.getElementById('cm-qmore')?.click();
+            });
+        }
+    },
     plusButton: function () {
         let b = document.getElementById('cm-plus-btn');
         if (!b) {
@@ -1354,6 +1381,7 @@ App.CreatorInput = {
         if (!on) {
             document.getElementById('cm-mode-lbl')?.remove();
             document.getElementById('cm-plus-btn')?.remove();
+            document.getElementById('cm-qmore')?.remove();
             const ms = document.getElementById('cm-mode-slot');
             [...above.children, ...below.children, ...(ms ? ms.children : [])].forEach(el => {
                 if (el.dataset.cmFrom === 'extra') document.getElementById('creator-options-extra')?.prepend(el);
@@ -1380,7 +1408,10 @@ App.CreatorInput = {
         }
         const want = this.LIST_ADD_IDS.map(id => document.getElementById(id)).filter(Boolean);
         // 「＋」— 一問一答と同じく、画像・解説はここから（いつもは問題文と答えだけ）
-        const plus = M && M.plainForm() && M.plusItems().length ? M.plusButton() : null;
+        // 画像・見出しは問題文の横の「…」へ移した（下の「＋ 画像」はやめた）
+        document.getElementById('cm-plus-btn')?.remove();
+        const plus = null;
+        if (M) M.qMore();
         // 並べ替えの「＋ 項目を追加」は ID が無く、この問題の設定（#creator-options-extra）にある
         const extraAdd = below.querySelector('[data-cm-from="extra"]')
             || [...document.querySelectorAll('#creator-options-extra button')].find(b => b.textContent.trim().startsWith('＋'));

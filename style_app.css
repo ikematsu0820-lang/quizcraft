@@ -376,7 +376,18 @@ body.cs-kb .cs-composer { padding-bottom: 8px; }
 }
 :is(#cs-screen, #cm-plus-sheet) .cs-field input, :is(#cs-screen, #cm-plus-sheet) .cs-field textarea { border-bottom: 1px solid var(--cs-line) !important; }
 :is(#cs-screen, #cm-plus-sheet) .cs-field input:focus, :is(#cs-screen, #cm-plus-sheet) .cs-field textarea:focus { border-bottom-color: var(--cs-gold) !important; }
-#cs-screen .cs-q, #cs-screen .cs-a { padding-left: var(--cs-in-pad, 0) !important; padding-right: var(--cs-in-pad, 0) !important; }
+#cs-screen .cs-q, #cs-screen .cs-a { padding-left: var(--cs-in-pad, 0) !important; padding-right: var(--cs-pad-r, var(--cs-in-pad, 0)) !important; }
+/* 問題文の横の「…」（問題の画像・見出し）— 2026-12-11 全形式でそろえた */
+.cs-qwrap { position: relative; }
+#cs-screen .cs-qwrap .cs-q { --cs-pad-r: calc(var(--cs-in-pad, 0px) + 38px); }
+.cs-qmore { position: absolute; top: 4px; right: 0; width: 40px; height: 40px; min-height: 0; padding: 0; display: flex; align-items: center; justify-content: center; background: none; border: none; border-radius: 8px; color: var(--cs-sub); cursor: pointer; }
+.cs-qmore:active { background: rgba(255, 255, 255, 0.06); }
+.cs-qimg img { display: block; max-width: 100%; max-height: 160px; margin: 2px 0 8px; border-radius: 6px; object-fit: contain; cursor: pointer; }
+.q-more { display: none; }
+#creator-view.cm-on.cm-edit #creator-monitor-q-area { position: relative; }
+#creator-view.cm-on.cm-edit #cm-qmore { position: absolute; top: 6px; right: 6px; z-index: 2; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; min-height: 0; padding: 0; background: transparent; border: none; border-radius: 8px; color: #8b8b95; cursor: pointer; }
+#creator-view.cm-on.cm-edit #cm-qmore:active { background: #1f1f24; }
+html body #creator-view.cm-on.cm-edit #qimg-inline.no-img, html body #creator-view.cm-on.cm-edit #qimg-inline .qimg-tools { display: none; }
 /* 直しているカードは、裏の「削除」が透けないよう不透明な地に */
 #cs-screen .cs-card.on .cs-card-in { background: var(--qc-s3); }
 #cs-screen .cs-title:empty::before { content: 'セット名'; color: var(--cs-sub); }

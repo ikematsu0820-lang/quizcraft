@@ -66,7 +66,12 @@ App.CreatorScript = {
                     <button type="button" class="cs-cancel hidden">やめる</button>
                 </div>
                 <div class="cs-titlechip hidden"></div>
-                <textarea class="cs-q" rows="1" enterkeyhint="next" placeholder="問題文"></textarea>
+                <div class="cs-qwrap">
+                    <textarea class="cs-q" rows="1" enterkeyhint="next" placeholder="問題文"></textarea>
+                    <!-- 問題の画像・見出しは問題文の横の「…」から（2026-12-11 全形式でそろえた） -->
+                    <button type="button" class="cs-qmore" aria-label="問題文の画像・見出し">${I('dots')}</button>
+                </div>
+                <div class="cs-qimg hidden"></div>
                 <div class="cs-arow">
                     <span class="cs-albl">正解</span>
                     <input class="cs-a" type="text" enterkeyhint="next" placeholder="" autocomplete="off">
@@ -78,7 +83,6 @@ App.CreatorScript = {
                     <input class="cs-n" type="text" enterkeyhint="next" placeholder="正解のあとに見せる説明" autocomplete="off">
                 </div>
                 <div class="cs-brow">
-                    <button type="button" class="cs-plus">＋ 見出し</button>
                     <button type="button" class="cs-next">次へ</button>
                 </div>
             </section>
@@ -179,7 +183,7 @@ App.CreatorScript = {
             b.addEventListener('touchend', (e) => { e.preventDefault(); this.move(+b.dataset.d); });
             b.onclick = () => this.move(+b.dataset.d);
         });
-        $('.cs-plus').onclick = () => this.openSheet();
+        $('.cs-qmore').onclick = () => this.qMenu();
         $('.cs-sheet-bg').onclick = () => this.closeSheet();
         $('.cs-sheet-ok').onclick = () => this.closeSheet();
         $('.cs-undo button').onclick = () => this.undoDelete();
@@ -482,10 +486,29 @@ App.CreatorScript = {
         this._alts = [];
         this._title = q && q.title || '';
         this._note = q && q.commentary || '';
+        this._img = q && q.image || null;
+        this.renderQImg();
         el.querySelector('.cs-n').value = this._note;
         this.renderAlts();
         this.renderComposerHead();
         this.autoGrow();
+    },
+
+    // 問題文の横の「…」— 問題の画像・見出し
+    qMenu: function () {
+        window.App.QuestionImage.menu({
+            img: this._img,
+            setImg: (url) => { this._img = url || null; this.renderQImg(); },
+            title: { on: !!this._title, run: () => this.openSheet() }
+        });
+    },
+    renderQImg: function () {
+        const box = document.querySelector('#cs-screen .cs-qimg');
+        if (!box) return;
+        box.classList.toggle('hidden', !this._img);
+        box.innerHTML = this._img ? `<img src="${this._img}" alt="">` : '';
+        const im = box.querySelector('img');
+        if (im) im.onclick = () => this.qMenu();
     },
 
     startNew: function () {
@@ -550,8 +573,9 @@ App.CreatorScript = {
     restoreNewDraft: function () {
         const d = this._newDraft; this._newDraft = null;
         this.fill(null);
-        if (d && (d.q || d.ans.length)) {
+        if (d && (d.q || d.ans.length || d.img)) {
             const el = document.getElementById('cs-screen');
+            this._img = d.img || null; this.renderQImg();
             el.querySelector('.cs-q').value = d.q;
             el.querySelector('.cs-a').value = d.ans.join('、');
             this._alts = []; this.renderAlts(); this.autoGrow();
@@ -581,7 +605,7 @@ App.CreatorScript = {
         const raw = el.querySelector('.cs-a').value.trim().replace(/(\d)[,，](?=\d{3}(?!\d))/g, '$1');
         const ans = (near ? [raw] : raw.split(/[、,，]/)).concat(this._alts).map(s => s.trim()).filter(Boolean);
         this._note = el.querySelector('.cs-n').value.trim();
-        return { q, ans };
+        return { q, ans, img: this._img || null };
     },
 
     // 隠れている今の入力欄に入れて、App.Creator の追加・更新をそのまま使う
@@ -593,6 +617,7 @@ App.CreatorScript = {
         const t = document.getElementById('question-title');
         if (t) t.value = this._title;
         C.titleEnabled = !!this._title;
+        if (window.App.QuestionImage) window.App.QuestionImage.current = this._img || null;
         C.qReveal = Object.assign({}, C.qReveal || {}, { commentary: this._note || null });
     },
 

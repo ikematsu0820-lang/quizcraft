@@ -41,7 +41,8 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   console.log('edit head:', await p.evaluate(() => document.querySelector('#cs-screen .cs-ehead').innerText.replace(/\s+/g, ' ')), '| q:', await p.inputValue('#cs-screen .cs-q'));
   await p.fill('#cs-screen .cs-a', '信濃川（千曲川）');
   await p.fill('#cs-screen .cs-n', '長さは367km');
-  await p.click('#cs-screen .cs-plus'); await p.fill('#cs-screen .cs-in-title', '地理');
+  // 見出しは問題文の横の「…」から
+  await p.click('#cs-screen .cs-qmore'); await p.click('.qd-btn:has-text("見出しを付ける")'); await p.fill('#cs-screen .cs-in-title', '地理');
   await p.screenshot({ path: `${OUT}/script-sheet.png` });
   await p.click('#cs-screen .cs-sheet-ok'); await p.waitForTimeout(100);
   await p.screenshot({ path: `${OUT}/script-edit.png` });
