@@ -805,13 +805,24 @@ window.App.Dashboard = {
         const listEl = document.getElementById('dash-set-list');
         if (!listEl) return;
 
-        listEl.innerHTML = '';
-        this.itemCache = {}; // Initialize cache
         this._fullSetDataLoaded = false;
         let showId = window.App.State.currentShowId;
         if (showId) showId = showId.trim();
 
-        if (!showId) return;
+        if (!showId) { listEl.innerHTML = ''; this.itemCache = {}; return; }
+
+        // 前に見た一覧をすぐ出す（空の画面で待たせない）。届いた中身が同じなら描き直さない
+        this._sig = null;
+        if (this._listShow !== showId) {
+            this._listShow = showId;
+            this.setsData = null; this.progsData = null;
+            try {
+                const c = JSON.parse(localStorage.getItem('qc_list_' + showId) || 'null');
+                if (c) { this.setsData = c.sets || []; this.progsData = c.progs || []; }
+            } catch (e) { }
+        }
+        if (this.setsData) { this._ensureFilterUi(listEl); this._render(); }
+        else { listEl.innerHTML = ''; this.itemCache = {}; }
 
         const getTs = (d) => {
             if (typeof d.createdAt === 'number') return d.createdAt;
@@ -829,7 +840,12 @@ window.App.Dashboard = {
             this.setsData = Object.keys(meta).map(k => ({ ...meta[k], key: k })).sort((a, b) => getTs(b) - getTs(a));
             this.progsData = Object.keys(progs).map(k => ({ ...progs[k], key: k })).sort((a, b) => getTs(b) - getTs(a));
             this._ensureFilterUi(listEl);
-            this.runFilter();
+            this._render();
+            // 次に開いた時にすぐ出せるよう、一覧の分だけ（中身の問題は入れない）この端末に覚えておく
+            try {
+                const slim = (a) => a.map(({ questions, design, ...rest }) => rest);
+                localStorage.setItem('qc_list_' + showId, JSON.stringify({ sets: slim(this.setsData), progs: slim(this.progsData) }));
+            } catch (e) { }
         });
 
         // Slow path — full data, needed for 編集/複製/テスト (which read
@@ -852,7 +868,7 @@ window.App.Dashboard = {
             this._fullSetDataLoaded = true;
 
             this._ensureFilterUi(listEl);
-            this.runFilter();
+            this._render();
 
             this._backfillMissingSetMeta(showId, sets);
         });
@@ -947,6 +963,8 @@ window.App.Dashboard = {
                     const f = this.formatOf(sets[k]);
                     if (existing[k].format !== f) updates[`${k}/format`] = f;
                     if ((existing[k].folder || null) !== (sets[k].folder || null)) updates[`${k}/folder`] = sets[k].folder || null;
+                    // 作った日が meta に無いと、一覧が先頭に置いてから後で並べ替わる
+                    if (typeof sets[k].createdAt === 'number' && existing[k].createdAt !== sets[k].createdAt) updates[`${k}/createdAt`] = sets[k].createdAt;
                     // 未完成の数を足す前の meta
                     const bad = window.App.QuizCheck.incompleteIn(sets[k].questions).length;
                     if (existing[k].bad !== bad) updates[`${k}/bad`] = bad;
@@ -958,7 +976,23 @@ window.App.Dashboard = {
         });
     },
 
+    // 一覧の見え方が前と同じなら描き直さない（並びが入れ替わってカクッとするのを防ぐ）。
+    // 中身（編集・複製で使う .questions）だけは新しい物に差し替える
+    _render: function () {
+        const pick = (d) => [d.key, d.title, d.format || '', d.qCount, d.countLabel || '', d.bad || 0, !!d.isPublic, d.size ? this.formatSize(d.size) : '', d.createdAt || 0, d.folder || ''];
+        const sig = JSON.stringify([(this.setsData || []).map(pick), (this.progsData || []).map(d => [d.key, d.title, d.createdAt || 0])]);
+        if (sig === this._sig && document.getElementById('dash-set-list')?.children.length) {
+            this.itemCache = this.itemCache || {};
+            [...(this.setsData || []), ...(this.progsData || [])].forEach(d => { if (this.itemCache[d.key]) this.itemCache[d.key] = d; });
+            return;
+        }
+        this._rendering = true;
+        try { this.runFilter(); } finally { this._rendering = false; }
+        this._sig = sig;
+    },
+
     runFilter: function () {
+        if (!this._rendering) this._sig = null; // 消す・戻す・フォルダの出入りなどで描いた時は、次の読み込みで必ず描き直す
         const mode = this.filterState.mode;
         const type = this.filterState.type;
         const listEl = document.getElementById('dash-set-list');
