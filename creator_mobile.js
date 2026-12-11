@@ -1363,22 +1363,18 @@ App.CreatorInput = {
             return;
         }
         // 設定の行の頭: 選択式の「〇×形式」、多答の「答え方」（通常／ランキング／パネル指名）
-        const seg = document.getElementById('multi-mode-seg');
-        const oxRow = document.getElementById('choice-ox-chk')?.closest('label');
-        if (oxRow) oxRow.classList.add('cm-ox-row');
+        const seg = document.querySelector('#creator-view #multi-mode-seg, #creator-view #choice-ox-seg');
         let segLbl = document.getElementById('cm-mode-lbl');
         if (seg && !segLbl) { segLbl = document.createElement('span'); segLbl.id = 'cm-mode-lbl'; segLbl.textContent = '答え方'; }
-        const top = [oxRow].filter(Boolean);
-        [...above.children].forEach(el => { if (!top.includes(el)) el.remove(); });
-        top.forEach(el => { if (el.parentNode !== above) above.appendChild(el); });
-        // 多答の答え方（通常／ランキング／パネル指名）は、書く欄そのものが変わるので問題文のすぐ下に
-        //   （前は一番下にあって、書いてから切り替えると上が入れ替わっていた — 持ち主と決めた 2026-12-11）
-        //   パネル指名の「パネルごとに問題を出す」も、パネルの書き方が変わるのでここに
-        const modeSlot = seg ? slot('cm-mode-slot', document.getElementById('cm-sec-form') || form) : document.getElementById('cm-mode-slot');
+        [...above.children].forEach(el => el.remove()); // 前は〇×形式をここ（一番下）に置いていた
+        // 書く欄そのものが変わる切り替えは、問題文のすぐ下に（2026-12-11 持ち主と決めた）
+        //   多答の答え方（通常／ランキング／パネル指名）と「パネルごとに問題を出す」、選択式の「通常／〇×」
+        const wantSlot = !!seg;
+        const modeSlot = wantSlot ? slot('cm-mode-slot', document.getElementById('cm-sec-form') || form) : document.getElementById('cm-mode-slot');
         if (modeSlot) {
             const qm = document.querySelector('#creator-outside-opts .pb-qmode-wrap, #cm-mode-slot .pb-qmode-wrap');
-            const items = [seg ? segLbl : null, seg, seg ? qm : null].filter(Boolean);
-            [...modeSlot.children].forEach(el => { if (!items.includes(el)) { if (el.classList.contains('pb-qmode-wrap') || el.id === 'multi-mode-seg') outside.appendChild(el); else el.remove(); } });
+            const items = [seg ? segLbl : null, seg, seg && seg.id === 'multi-mode-seg' ? qm : null].filter(Boolean);
+            [...modeSlot.children].forEach(el => { if (!items.includes(el)) { if (el.classList.contains('pb-qmode-wrap') || el.id === 'multi-mode-seg' || el.id === 'choice-ox-seg') outside.appendChild(el); else el.remove(); } });
             items.forEach(el => { if (el.parentNode !== modeSlot) modeSlot.appendChild(el); });
             if (!items.length) modeSlot.remove();
         }
@@ -1394,9 +1390,15 @@ App.CreatorInput = {
         want.forEach(el => below.appendChild(el)); // 追加 → 貼り付け → その他 → ＋ の順に並べ直す
         // 解説の欄は、一覧の下の段の下に1行で（答えの欄があればその下）
         const note = M && M.plainForm() ? M.noteRow() : null;
+        // どの形式も「書く欄 → 解説 → 設定のスイッチ」の順（2026-12-11 統一）。
+        //   正解の欄が下の行にある形式（連想など）はその下、ほかは設定の行の上
         if (note) {
             const anchor = document.getElementById('creator-outside-opts');
-            if (anchor && anchor.parentNode && (note.previousElementSibling !== anchor)) anchor.after(note);
+            const hasAnswer = !!(anchor && anchor.querySelector('input[type="text"][id$="-answer"]'));
+            if (anchor && anchor.parentNode) {
+                if (hasAnswer) { if (note.previousElementSibling !== anchor) anchor.after(note); }
+                else if (note.nextElementSibling !== anchor) anchor.before(note);
+            }
         } else document.getElementById('cm-note-row')?.remove();
     },
 
@@ -1424,7 +1426,7 @@ App.CreatorInput = {
             : t.startsWith('assoc') ? 'ヒント'
             : t === 'sort' ? (C && C.sortOpenCount === 0 && C.nextSortRank > 1 ? '並べる項目（順番を決めました）'
                 : `並べる項目（${(C && C.nextSortRank) || 1}番目になる項目の四角をタップ）`)
-            : t.startsWith('choice') ? ((C && C.oxMode) ? '〇か×（正解をタップ）' : (C && C.choiceSubtype === 'multi') ? '選択肢（ダウトの記号を押す）' : '選択肢（正解の記号を押す）')
+            : t.startsWith('choice') ? ((C && C.oxMode) ? '〇か×（正解をタップ）' : (C && C.choiceSubtype === 'multi') ? '選択肢（ダウトの四角をタップ）' : '選択肢（正解の四角をタップ）')
             : '';
         // 選択式など（一覧の流れの形式）は一問一答と同じく見出しを出さず、欄の中に「問題文」
         const Mo = window.App.CreatorMobile;

@@ -5218,7 +5218,7 @@ details.rule-adv[open] > summary { border-bottom: 1px solid #2a2a30; }
 }
 #creator-view.cm-on.cm-edit #creator-outside-opts {
     display: flex !important; flex-direction: row !important; flex-wrap: wrap !important; align-items: stretch !important;
-    gap: 10px !important; padding: 8px 0 16px !important; background: transparent !important; border-top: none;
+    gap: 10px !important; padding: 0 !important; background: transparent !important; border-top: none;
 }
 #creator-view.cm-on.cm-edit #creator-outside-opts * { font-size: var(--fs-sm) !important; }
 #creator-view.cm-on.cm-edit #creator-outside-opts > * { margin: 0 !important; box-sizing: border-box; }
@@ -5764,13 +5764,6 @@ body:not(:has(#player-game-view:not(.hidden))) #toast-container { --color-primar
 #creator-view.cm-on.cm-edit :is(.multi-row, .choice-row, .sort-row, .assoc-row) { border: none !important; background: transparent !important; box-shadow: none !important; }
 #creator-view.cm-on.cm-edit :is(.multi-row, .choice-row, .sort-row, .assoc-row)::before { color: #6b6b75 !important; text-shadow: none !important; font-family: ui-monospace, Menlo, monospace !important; background: transparent !important; border: none !important; box-shadow: none !important; }
 #creator-view.cm-on.cm-edit #creator-editor-wrap > div { border: none !important; box-shadow: none !important; background: transparent !important; border-radius: 0; }
-/* まるばつモードの切り替え — 問題文のすぐ下（creator_mobile.js sectionLabels） */
-#creator-view.cm-on.cm-edit #cm-above-list > label.cm-ox-row {
-    width: 100%; box-sizing: border-box; flex-basis: 100% !important;
-    flex: 0 0 auto !important; display: flex !important; flex-direction: row-reverse !important; justify-content: space-between !important;
-    align-items: center !important; min-height: 44px; margin: 4px 0 0; padding: 0 2px; color: #e5e5e8 !important; cursor: pointer;
-}
-#creator-view.cm-on.cm-edit #cm-above-list > label.cm-ox-row span { color: #e5e5e8 !important; font-size: var(--fs-sm) !important; }
 /* スイッチの見た目は style_app.css「5. 部品の決まり」の1つにまとめた */
 
 /* =========================================================

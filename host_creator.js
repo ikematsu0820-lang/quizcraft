@@ -518,7 +518,7 @@ window.App.Creator = {
         if (type === 'choice') {
             const subtype = this.choiceSubtype || 'single';
             const isDobon = (this.choiceSubtype === 'multi');
-            const msg = isDobon ? "ダウトの記号を押す" : "正解の記号を押す";
+            const msg = isDobon ? "ダウトの四角を押す" : "正解の四角を押す";
             // ダウトの印は正解（金）と分けて赤（style_app.css .cf-dobon）
             container.classList.toggle('cf-dobon', isDobon);
 
@@ -528,13 +528,29 @@ window.App.Creator = {
             this.multiCorrect = false;
             if (!isDobon) {
                 if (data) this.oxMode = !!data.ox;
-                outsideCheck('choice-ox-chk', '〇×形式', !!this.oxMode, (on) => {
+                const setOx = (on) => {
+                    if (!!this.oxMode === on) return;
                     this.oxMode = on;
                     const cur = this.readChoiceRows();
                     this.renderForm('choice_single', on
                         ? { ...cur, ox: true, c: ['○', '×'], correct: [] }
                         : { ...cur, ox: false, c: [], correct: [] });
-                });
+                };
+                outsideCheck('choice-ox-chk', '〇×形式', !!this.oxMode, setOx);
+                // 見せるのは「通常／〇×」の切り替え（多答の答え方と同じ形）。状態はチェックが持つ
+                const oxLbl = document.getElementById('choice-ox-chk')?.closest('label');
+                if (oxLbl) {
+                    oxLbl.classList.add('ctl-hidden');
+                    document.querySelectorAll('#choice-ox-seg').forEach(el => el.remove());
+                    const seg = document.createElement('div');
+                    seg.className = 'seg-ctl';
+                    seg.id = 'choice-ox-seg';
+                    seg.setAttribute('role', 'radiogroup');
+                    seg.innerHTML = [[false, '通常'], [true, '〇×']].map(([v, t]) =>
+                        `<button type="button" role="radio" aria-checked="${v === !!this.oxMode}" data-ox="${v ? 1 : 0}" class="${v === !!this.oxMode ? 'on' : ''}">${t}</button>`).join('');
+                    oxLbl.before(seg);
+                    seg.querySelectorAll('button').forEach(b => { b.onclick = () => setOx(b.dataset.ox === '1'); });
+                }
             } else {
                 this.oxMode = false;
             }
@@ -592,7 +608,7 @@ window.App.Creator = {
             // ＋選択肢を追加 はタブの外（プレビュー直下）、シャッフルは その他 タブ
             if (!this.oxMode) outsideButton('choice-add-btn', '＋ 選択肢を追加', () => this.addChoiceInput(choicesDiv));
             if (!this.oxMode && this.choiceSubtype !== 'multi') {
-                outsideCheck('choice-same-chk', '次の問題も同じ選択肢', !!(window.App.Data.currentConfig || {}).sameChoices, (on) => {
+                outsideCheck('choice-same-chk', '次の問題にこの選択肢を写す', !!(window.App.Data.currentConfig || {}).sameChoices, (on) => {
                     if (window.App.Data.currentConfig) window.App.Data.currentConfig.sameChoices = on;
                 });
             }
@@ -1587,6 +1603,12 @@ window.App.Creator = {
         chk.title = '正解に設定';
         chk.style.cssText = 'transform:scale(1.3); cursor:pointer; margin-left:8px; flex-shrink:0;';
 
+        // 正解の印は右の四角（並べ替えの順番の四角と同じ形 — 2026-12-11 持ち主の希望）
+        const markBox = document.createElement('div');
+        markBox.className = 'choice-mark-box';
+        markBox.title = '正解に設定';
+        markBox.innerHTML = '<svg viewBox="0 0 24 24" width="60%" height="60%" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
         chk.onchange = () => {
             // 単一解答（radio）は他の行の選択が外れるので、全行を塗り直す
             parent.querySelectorAll('.choice-row').forEach(r => {
@@ -1599,7 +1621,7 @@ window.App.Creator = {
 
         // Click row body to toggle correct
         row.onclick = (e) => {
-            if (e.target === inp || e.target === delBtn || e.target === chk) return;
+            if (e.target === inp || e.target === delBtn || e.target === chk || (e.target.closest && e.target.closest('.row-more, .cimg-btn, .cimg-x'))) return;
             chk.checked = (inputType === 'radio') ? true : !chk.checked;
             chk.dispatchEvent(new Event('change'));
         };
@@ -1614,6 +1636,7 @@ window.App.Creator = {
 
         frame.appendChild(inp);
         frame.appendChild(chk);
+        if (!this.oxMode) frame.appendChild(markBox);
         frame.appendChild(delBtn);
         row.appendChild(labelSpan);
         row.appendChild(frame);

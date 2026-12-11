@@ -851,10 +851,12 @@ html body :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-mai
 html body :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay, #host-lobby) input[type="checkbox"]:not(.choice-correct-chk):not(#creator-view:not(.cm-on) #creator-monitor-preview *):checked::before { transform: translateX(16px) !important; background: var(--qc-accent-ink) !important; }
 html body :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) :is(#cp-right, #creator-outside-opts, #creator-inline-rules) label:not(.ctl-hidden):has(> input[type="checkbox"]):not(#creator-view:not(.cm-on) #creator-monitor-preview *) { display: inline-flex !important; align-items: center; gap: 10px !important; cursor: pointer; }
 
-/* 選択肢の正解: 四角のチェックをやめ、A・B・C の記号を押すと金に（行を押しても切り替わる） */
+/* 選択肢の正解: 右の四角（並べ替えの順番の四角と同じ形）。行を押しても切り替わる（2026-12-11 記号を押す形から戻した） */
 #creator-view .choice-row .choice-correct-chk { position: absolute !important; opacity: 0 !important; width: 1px !important; height: 1px !important; pointer-events: none; }
 #creator-view .choice-row .choice-label-text { cursor: pointer; border-radius: 6px; padding: 0 0.35em; transition: background 0.15s, color 0.15s; }
-#creator-view .choice-row:has(.choice-correct-chk:checked) .choice-label-text { background: var(--mark-bg, var(--qc-accent)) !important; color: var(--mark-ink, var(--qc-accent-ink)) !important; text-shadow: none !important; }
+#creator-view .choice-mark-box { flex: 0 0 auto; width: min(36px, 5vw); height: min(36px, 5vw); margin-left: 8px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border: 2px solid #444; border-radius: 8px; background: rgba(0, 0, 0, 0.3); color: transparent; cursor: pointer; transition: background 0.15s, border-color 0.15s, color 0.15s; }
+#creator-view.cm-on.cm-edit .choice-mark-box { width: 34px; height: 34px; border-color: #2a2a30; }
+#creator-view .choice-row:has(.choice-correct-chk:checked) .choice-mark-box { background: var(--mark-bg, var(--qc-accent)); border-color: var(--mark-bg, var(--qc-accent)); color: var(--mark-ink, var(--qc-accent-ink)); }
 /* ダウトの印は赤（正解の金と分ける） */
 #creator-form-container.cf-dobon { --mark-bg: #dc2626; --mark-ink: #fff; }
 /* PC: 行の画像・× は、行に乗せた時と書いている時だけ */
@@ -1004,3 +1006,5 @@ html:has(body.cs-on), body.cs-on { overscroll-behavior-y: none; }
 #creator-view.cm-on.cm-edit #cm-mode-slot .seg-ctl button { min-height: 40px; font-size: var(--fs-sm); }
 #creator-view.cm-on.cm-edit #cm-mode-slot .pb-qmode-wrap { flex: 1 1 100%; display: flex; flex-direction: row-reverse; justify-content: space-between; margin-top: 4px; }
 #creator-view.cm-on.cm-edit #cm-mode-slot > label.pb-qmode-wrap { border: none; padding: 8px 0 0; }
+/* 設定のスイッチの行: 空きと線をそろえる（解説・次の問題も同じ選択肢・シャッフル — 1行44px、上に細い線1本） */
+#creator-view.cm-on.cm-edit #cm-note-row { margin-top: 12px; padding: 6px 0; }
