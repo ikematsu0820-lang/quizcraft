@@ -1349,15 +1349,17 @@ App.CreatorInput = {
             return el;
         };
         const below = slot('cm-below-list', form.nextSibling);
-        // 〇×形式・多答の答え方は、書く欄の下の設定の行に（一問一答と同じく、書く流れの途中に切り替えを挟まない）
+        // 〇×形式は、書く欄の下の設定の行に（多答の答え方は問題文のすぐ下 — cm-mode-slot）
         const above = slot('cm-above-list', null);
         if (!on) {
             document.getElementById('cm-mode-lbl')?.remove();
             document.getElementById('cm-plus-btn')?.remove();
-            [...above.children, ...below.children].forEach(el => {
+            const ms = document.getElementById('cm-mode-slot');
+            [...above.children, ...below.children, ...(ms ? ms.children : [])].forEach(el => {
                 if (el.dataset.cmFrom === 'extra') document.getElementById('creator-options-extra')?.prepend(el);
-                else outside.appendChild(el);
+                else if (el.id !== 'cm-mode-lbl') outside.appendChild(el);
             });
+            ms?.remove();
             return;
         }
         // 設定の行の頭: 選択式の「〇×形式」、多答の「答え方」（通常／ランキング／パネル指名）
@@ -1366,9 +1368,20 @@ App.CreatorInput = {
         if (oxRow) oxRow.classList.add('cm-ox-row');
         let segLbl = document.getElementById('cm-mode-lbl');
         if (seg && !segLbl) { segLbl = document.createElement('span'); segLbl.id = 'cm-mode-lbl'; segLbl.textContent = '答え方'; }
-        const top = [oxRow, seg ? segLbl : null, seg].filter(Boolean);
+        const top = [oxRow].filter(Boolean);
         [...above.children].forEach(el => { if (!top.includes(el)) el.remove(); });
         top.forEach(el => { if (el.parentNode !== above) above.appendChild(el); });
+        // 多答の答え方（通常／ランキング／パネル指名）は、書く欄そのものが変わるので問題文のすぐ下に
+        //   （前は一番下にあって、書いてから切り替えると上が入れ替わっていた — 持ち主と決めた 2026-12-11）
+        //   パネル指名の「パネルごとに問題を出す」も、パネルの書き方が変わるのでここに
+        const modeSlot = seg ? slot('cm-mode-slot', document.getElementById('cm-sec-form') || form) : document.getElementById('cm-mode-slot');
+        if (modeSlot) {
+            const qm = document.querySelector('#creator-outside-opts .pb-qmode-wrap, #cm-mode-slot .pb-qmode-wrap');
+            const items = [seg ? segLbl : null, seg, seg ? qm : null].filter(Boolean);
+            [...modeSlot.children].forEach(el => { if (!items.includes(el)) { if (el.classList.contains('pb-qmode-wrap') || el.id === 'multi-mode-seg') outside.appendChild(el); else el.remove(); } });
+            items.forEach(el => { if (el.parentNode !== modeSlot) modeSlot.appendChild(el); });
+            if (!items.length) modeSlot.remove();
+        }
         const want = this.LIST_ADD_IDS.map(id => document.getElementById(id)).filter(Boolean);
         // 「＋」— 一問一答と同じく、画像・解説はここから（いつもは問題文と答えだけ）
         const plus = M && M.plainForm() && M.plusItems().length ? M.plusButton() : null;

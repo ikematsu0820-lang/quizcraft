@@ -997,3 +997,10 @@ html:has(body.cs-on), body.cs-on { overscroll-behavior-y: none; }
 #cm-list-bar.cs-newbar { z-index: 900; }
 #cm-list-bar .hidden { display: none; }
 #creator-view.cm-on.cm-edit #cm-below-list > #cm-plus-btn { margin-left: auto; color: var(--qc-sub, #8b8b95); }
+/* 多答の答え方（通常／ランキング／パネル指名）— 問題文のすぐ下（2026-12-11） */
+#creator-view.cm-on.cm-edit #cm-mode-slot { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; }
+#creator-view.cm-on.cm-edit #cm-mode-slot #cm-mode-lbl { margin-top: 0; }
+#creator-view.cm-on.cm-edit #cm-mode-slot .seg-ctl { flex: 1 1 100%; display: flex; }
+#creator-view.cm-on.cm-edit #cm-mode-slot .seg-ctl button { min-height: 40px; font-size: var(--fs-sm); }
+#creator-view.cm-on.cm-edit #cm-mode-slot .pb-qmode-wrap { flex: 1 1 100%; display: flex; flex-direction: row-reverse; justify-content: space-between; margin-top: 4px; }
+#creator-view.cm-on.cm-edit #cm-mode-slot > label.pb-qmode-wrap { border: none; padding: 8px 0 0; }

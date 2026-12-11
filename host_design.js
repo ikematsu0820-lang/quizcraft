@@ -1519,6 +1519,7 @@ App.Design = {
         const isAssoc = ((window.App.Creator && window.App.Creator.currentType) || '').startsWith('assoc');
         const itemWord = isPanel ? 'パネル' : isNumGame ? '項目' : isAssoc ? 'ヒント' : '選択肢';
         const gridLabel = `${itemWord}の配置`;
+        const unit = isPanel ? '枚' : '個'; // パネルは「枚」で数える
 
         const overlay = document.createElement('div');
         overlay.id = 'design-grid-modal';
@@ -1527,7 +1528,7 @@ App.Design = {
             <div class="design-modal-content" style="max-width:300px; padding:22px !important;">
                 <h3 class="modal-title" style="font-size:1.05em; margin-bottom:6px;">${gridLabel}</h3>
                 <p style="color:#888; font-size:var(--fs-sm); text-align:center; margin:0 0 16px;">
-                    左上から順に敷き詰められ、余ったマスは空欄になります${choiceCount ? `（現在 ${choiceCount} 個）` : ''}
+                    左上から順に並び、余ったマスは空欄${choiceCount ? `（いま${choiceCount}${unit}）` : ''}
                 </p>
                 <div style="display:flex; gap:12px; margin-bottom:6px;">
                     <div style="flex:1;">
@@ -1550,7 +1551,6 @@ App.Design = {
                 <div id="grid-modal-error" style="color:#ff5555; font-size:var(--fs-sm); text-align:center; min-height:1.2em; margin-bottom:6px;"></div>
                 <div style="display:flex; gap:10px; margin-top:10px;">
                     <button type="button" id="grid-modal-cancel" style="flex:1; padding:10px; border-radius:8px; background:#333; border:none; color:#ccc; cursor:pointer;">キャンセル</button>
-                    <button type="button" id="grid-modal-clear" style="flex:1; padding:10px; border-radius:8px; background:#333; border:none; color:#ccc; cursor:pointer;">自動に戻す</button>
                     <button type="button" id="grid-modal-ok" style="flex:1; padding:10px; border-radius:8px; background:#c9a24a; border:none; color:#000; font-weight:400; cursor:pointer;">決定</button>
                 </div>
             </div>
@@ -1565,7 +1565,7 @@ App.Design = {
         const showHint = () => {
             const r = parseInt(rowsEl.value) || 0, c = parseInt(colsEl.value) || 0;
             hint.style.color = r && c && choiceCount && r * c < choiceCount ? '#ff5555' : '#8b8b95';
-            hint.textContent = r && c ? `${r}行 × ${c}列 ＝ ${r * c}マス${choiceCount && r * c < choiceCount ? `（${itemWord}${choiceCount}個に足りません）` : ''}` : '自動で並べます';
+            hint.textContent = r && c ? `${r}行 × ${c}列 ＝ ${r * c}マス${choiceCount && r * c < choiceCount ? `（${itemWord}${choiceCount}${unit}に足りません）` : ''}` : '自動で並べます';
         };
         overlay.querySelectorAll('.gm-btn').forEach(btn => {
             btn.onclick = () => {
@@ -1575,21 +1575,14 @@ App.Design = {
                     rowsEl.value = Math.max(1, Math.ceil((choiceCount || 2) / c0));
                 }
                 const el = overlay.querySelector('#' + btn.dataset.gm);
+                // 1 から − を押すと「自動」に戻る（前は「自動に戻す」ボタンが別にあった）
+                if (parseInt(btn.dataset.d) < 0 && (parseInt(el.value) || 0) <= 1) { rowsEl.value = ''; colsEl.value = ''; showHint(); return; }
                 el.value = Math.max(1, Math.min(10, (parseInt(el.value) || 1) + parseInt(btn.dataset.d)));
                 showHint();
             };
         });
         showHint();
         overlay.querySelector('#grid-modal-cancel').onclick = close;
-        overlay.querySelector('#grid-modal-clear').onclick = () => {
-            design.gridRows = '';
-            design.gridCols = '';
-            close();
-            if (window.App.Creator) window.App.Creator.applyDesignToPreview();
-            const summary = document.getElementById('design-grid-summary');
-            if (summary) summary.textContent = '自動';
-            if (onChange) onChange();
-        };
         overlay.querySelector('#grid-modal-ok').onclick = () => {
             const rowsInp = overlay.querySelector('#grid-modal-rows');
             const colsInp = overlay.querySelector('#grid-modal-cols');
@@ -1602,7 +1595,7 @@ App.Design = {
                 return;
             }
             if (rows > 0 && cols > 0 && choiceCount > 0 && rows * cols < choiceCount) {
-                errEl.textContent = `行列が足りません（${itemWord}は${choiceCount}個あります）`;
+                errEl.textContent = `行列が足りません（${itemWord}は${choiceCount}${unit}あります）`;
                 return;
             }
 

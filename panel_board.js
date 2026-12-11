@@ -153,6 +153,7 @@ App.PanelBoard = {
         };
         markBoard(false);
         this.fitBoardBox(false);
+        document.querySelectorAll('#cm-mode-slot .pb-qmode-wrap').forEach(el => el.remove()); // 前の描画の「パネルごとに問題を出す」
         if (!isMultiFamily) { this.active = false; return; }
         if (isRanking) this.active = false;
         else if (data && typeof data.panel === 'boolean') this.active = data.panel;
@@ -180,6 +181,8 @@ App.PanelBoard = {
         if (!outside || !rkLabel) return;
         rkLabel.classList.add('ctl-hidden'); // 状態はこのチェックが持ったまま、見せるのは切り替えだけ
         const cur = isRanking ? 'ranking' : this.active ? 'panel' : 'normal';
+        // 描き直しのたびに作るので、前の切り替え（スマホでは問題文の下に移してある）は消す
+        document.querySelectorAll('#multi-mode-seg').forEach(el => el.remove());
         const seg = document.createElement('div');
         seg.className = 'seg-ctl';
         seg.id = 'multi-mode-seg';
@@ -242,20 +245,7 @@ App.PanelBoard = {
 
         const outside = document.getElementById('creator-outside-opts');
         const mk = (html) => { const d = document.createElement('span'); d.innerHTML = html; return d.firstElementChild; };
-        const wrongSel = mk(`<label class="pb-wrong-wrap" style="display:flex; align-items:center; gap:4px; color:#fff; font-size:var(--fs-sm); white-space:nowrap;">誤答したパネル
-            <select id="pb-wrong" style="height:26px; min-height:0; margin:0; padding:0 6px; width:auto;">
-                <option value="keep">そのまま残す（他の人が答えられる）</option>
-                <option value="close">閉じて答えを見せる</option>
-            </select></label>`);
-        wrongSel.querySelector('select').value = (data && data.panelWrong === 'close') ? 'close' : 'keep';
-        const pickSel = mk(`<label class="pb-pick-wrap" style="display:flex; align-items:center; gap:4px; color:#fff; font-size:var(--fs-sm); white-space:nowrap;">次のパネル
-            <select id="pb-pick" style="height:26px; min-height:0; margin:0; padding:0 6px; width:auto;">
-                <option value="answerer">答える人が選ぶ</option>
-                <option value="winner">前に正解した人が選ぶ（早押し・指名）</option>
-            </select></label>`);
-        pickSel.querySelector('select').value = (data && data.panelPick === 'winner') ? 'winner' : 'answerer';
-        // 順番・1人で答える遊び方では次の解答者が決まっているので出さない（選べない物は出さない）
-        { const md = (App.Data.currentConfig || {}).mode; if (md && md !== 'buzz' && md !== 'nominate' && pickSel.querySelector('select').value !== 'winner') pickSel.style.display = 'none'; }
+        this.seedRules(data);
         const paste = mk(`<button type="button" id="pb-paste-btn" style="margin-left:auto; background:var(--qc-accent-soft); border:none; border-radius:8px; color:var(--qc-accent); padding:5px 12px; cursor:pointer; font-size:var(--fs-sm);">まとめて貼り付け</button>`);
         const add = mk(`<button type="button" id="pb-add-btn" style="margin-left:4px; background:var(--qc-accent-soft); border:none; border-radius:8px; color:var(--qc-accent); padding:5px 12px; cursor:pointer; font-size:var(--fs-sm);">＋ パネルを追加</button>`);
         // パネルごとに問題を出す（表＝ジャンル → 選ぶと問題 → 正解で答えに裏返る）
@@ -264,18 +254,13 @@ App.PanelBoard = {
             const cur = C._readFormDataForPreview();
             C.renderForm('multi_oral', { ...cur, type: 'multi_oral', panel: true, panelQ: e.target.checked });
         };
-        const hint = mk(`<span class="pb-hint" style="color:#64748b; font-size:var(--fs-sm); white-space:nowrap;">${this.panelQ
-            ? '※パネルを選ぶと問題が出て、正解すると答えに裏返ります。答えは口頭・点が空欄ならルールの配点'
-            : '※答えは口頭。表（問題）が空欄なら番号だけ出す・点が空欄ならルールの配点'}</span>`);
+        // 書き方の補足は短く2行に（前は1行に詰め込んでいて読みにくかった）
+        const hint = mk(`<span class="pb-hint" style="flex:1 1 100%; color:#64748b; font-size:var(--fs-sm); white-space:normal; line-height:1.6;">${this.panelQ
+            ? 'パネルを選ぶと問題を表示、正解で答えに裏返る<br>点が空欄ならルールの配点'
+            : '表が空欄なら番号を表示<br>点が空欄ならルールの配点'}</span>`);
         // パネルの配置（行数×列数）— 見た目の「パネルの配置」と同じ設定
         const layoutBtn = window.App.Design && window.App.Design.gridLayoutButton ? window.App.Design.gridLayoutButton('パネル') : null;
-        const lineSel = mk(`<label class="pb-line-wrap" style="display:flex; align-items:center; gap:4px; color:#fff; font-size:var(--fs-sm); white-space:nowrap;">縦・横・斜めに1列そろったら
-            <select id="pb-line" style="height:26px; min-height:0; margin:0; padding:0 6px; width:auto;">
-                <option value="0">なし</option>
-                ${[3, 5, 10, 20].map(v => `<option value="${v}">+${v}点</option>`).join('')}
-            </select></label>`);
-        lineSel.querySelector('select').value = String((data && data.panelLine) || 0);
-        if (outside) { [qmodeChk, hint, wrongSel, pickSel, lineSel, layoutBtn, paste, add].filter(Boolean).forEach(el => outside.appendChild(el)); outside.classList.remove('hidden'); }
+        if (outside) { [qmodeChk, layoutBtn, paste, add, hint].filter(Boolean).forEach(el => outside.appendChild(el)); outside.classList.remove('hidden'); }
         paste.onclick = () => this.openPaste(list);
         add.onclick = () => this.addRow(list, { label: '', answer: '', pts: '' });
     },
@@ -329,24 +314,11 @@ App.PanelBoard = {
         const outside = document.getElementById('creator-outside-opts');
         const mk = (html) => { const d = document.createElement('span'); d.innerHTML = html; return d.firstElementChild; };
         const hint = mk(`<span class="pb-hint" style="flex:1 1 100%; color:#64748b; font-size:var(--fs-sm); white-space:normal;">ジャンルが列、点の小さい順に並ぶ。正解するとパネルが答えに裏返り、そのパネルの点が入る</span>`);
-        const wrongSel = mk(`<label class="pb-wrong-wrap" style="display:flex; align-items:center; gap:4px; color:#fff; font-size:var(--fs-sm); white-space:nowrap;">誤答したパネル
-            <select id="pb-wrong" style="height:26px; min-height:0; margin:0; padding:0 6px; width:auto;">
-                <option value="keep">そのまま残す（他の人が答えられる）</option>
-                <option value="close">閉じて答えを見せる</option>
-            </select></label>`);
-        wrongSel.querySelector('select').value = (data && data.panelWrong === 'close') ? 'close' : 'keep';
-        const pickSel = mk(`<label class="pb-pick-wrap" style="display:flex; align-items:center; gap:4px; color:#fff; font-size:var(--fs-sm); white-space:nowrap;">次のパネル
-            <select id="pb-pick" style="height:26px; min-height:0; margin:0; padding:0 6px; width:auto;">
-                <option value="answerer">答える人が選ぶ</option>
-                <option value="winner">前に正解した人が選ぶ（早押し・指名）</option>
-            </select></label>`);
-        pickSel.querySelector('select').value = (data && data.panelPick === 'winner') ? 'winner' : 'answerer';
-        // 順番・1人で答える遊び方では次の解答者が決まっているので出さない（選べない物は出さない）
-        { const md = (App.Data.currentConfig || {}).mode; if (md && md !== 'buzz' && md !== 'nominate' && pickSel.querySelector('select').value !== 'winner') pickSel.style.display = 'none'; }
+        this.seedRules(data);
         const btn = (id, text) => mk(`<button type="button" id="${id}" style="margin-left:4px; background:var(--qc-accent-soft); border:none; border-radius:8px; color:var(--qc-accent); padding:5px 12px; cursor:pointer; font-size:var(--fs-sm);">${text}</button>`);
         const addG = btn('pbq-add-genre', '＋ ジャンルを追加');
         const paste = btn('pb-paste-btn', 'まとめて貼り付け');
-        if (outside) { [hint, wrongSel, pickSel, addG, paste].forEach(el => outside.appendChild(el)); outside.classList.remove('hidden'); }
+        if (outside) { [hint, addG, paste].forEach(el => outside.appendChild(el)); outside.classList.remove('hidden'); }
         addG.onclick = () => this.addNewGenre(board);
         paste.onclick = () => this.openBoardPaste(board);
     },
@@ -550,6 +522,8 @@ App.PanelBoard = {
         if (window.App.ItemImage) window.App.ItemImage.decorateRow(row, row.querySelector('.pb-del'));
         row.querySelector('.pb-del').onclick = () => { row.remove(); this.renumber(list); };
         list.appendChild(row);
+        // スマホの入力画面: 行の 画像・× は「…」1つに（ほかの形式と同じ）
+        if (window.App.ItemImage && window.App.ItemImage.phoneEdit()) window.App.ItemImage.moreButton(row);
         this.renumber(list);
         return row;
     },
@@ -614,6 +588,16 @@ App.PanelBoard = {
         };
     },
 
+    // パネルの遊び方（誤答したパネル・次のパネル・1列そろったら）はルールに移した（セット全体で1つ）。
+    //   前に問題ごとに入れていたセットを開いた時は、その値をルールへ写す
+    seedRules: function (data) {
+        const conf = App.Data.currentConfig;
+        if (!conf || !data) return;
+        if (conf.panelWrong === undefined && data.panelWrong) conf.panelWrong = data.panelWrong;
+        if (conf.panelPick === undefined && data.panelPick) conf.panelPick = data.panelPick;
+        if (conf.panelLine === undefined && data.panelLine) conf.panelLine = parseInt(data.panelLine) || 0;
+    },
+
     // 保存する問題データに入れる
     fillData: function (q, keepEmpty) {
         if (!q || !/^multi/.test(q.type || '')) return q;
@@ -625,9 +609,8 @@ App.PanelBoard = {
         q.panelStyle = this.board ? 'board' : null;
         // 盤面の上に出す題（問題文の欄）。空ならパネルクイズ
         if (this.board && !String(q.q || '').trim()) q.q = 'パネルクイズ';
-        q.panelWrong = document.getElementById('pb-wrong')?.value === 'close' ? 'close' : 'keep';
-        q.panelPick = document.getElementById('pb-pick')?.value === 'winner' ? 'winner' : null;
-        q.panelLine = this.board ? null : (parseInt(document.getElementById('pb-line')?.value) || null);
+        // 誤答したパネル・次のパネル・1列そろったら はルール（currentConfig）に。問題には持たせない
+        q.panelWrong = null; q.panelPick = null; q.panelLine = null;
         // 多答として読む所（一覧・未完成の判定など）のために答えも c/correct に
         q.c = panels.map(p => p.answer);
         q.correct = q.c.slice();
@@ -649,7 +632,11 @@ App.PanelBoard = {
         },
 
         startPanelBoard: function (q) {
-            const mode = (App.Data.currentConfig || {}).mode;
+            const conf = App.Data.currentConfig || {};
+            const mode = conf.mode;
+            // ルールの値を先に（前に問題ごとに入れていたセットは、問題の値）
+            const pWrong = conf.panelWrong || q.panelWrong, pPick = conf.panelPick || q.panelPick;
+            const pLine = conf.panelLine !== undefined && conf.panelLine !== null ? conf.panelLine : q.panelLine;
             this._pb = {
                 panels: (q.panels || []).map(p => ({ label: String(p.label || ''), answer: String(p.answer || ''), pts: p.pts, pq: String(p.pq || '') })),
                 panelQ: !!q.panelQ,
@@ -661,12 +648,12 @@ App.PanelBoard = {
                 last: null,
                 finished: false,
                 revealAll: false,
-                wrongMode: q.panelWrong === 'close' ? 'close' : 'keep',
+                wrongMode: pWrong === 'close' ? 'close' : 'keep',
                 // 前に正解した人が次のパネルを選ぶ（早押し・指名で、解答者がまだいない時）
-                pickWinner: q.panelPick === 'winner',
+                pickWinner: pPick === 'winner',
                 // 1列そろったら +◯点（9枚なら3×3に並べる）
-                lineBonus: q.panelStyle === 'board' ? 0 : (parseInt(q.panelLine) || 0),
-                lineCols: q.panelStyle !== 'board' && parseInt(q.panelLine) ? App.PanelBoard.lineCols(q.design || {}, (q.panels || []).length) : null,
+                lineBonus: q.panelStyle === 'board' ? 0 : (parseInt(pLine) || 0),
+                lineCols: q.panelStyle !== 'board' && parseInt(pLine) ? App.PanelBoard.lineCols(q.design || {}, (q.panels || []).length) : null,
                 linesDone: [],
                 chooser: null,
                 theme: q.q || '',

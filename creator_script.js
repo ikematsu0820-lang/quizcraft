@@ -229,7 +229,7 @@ App.CreatorScript = {
         const T = window.App.Territory;
         if (T && T.isOn && T.isOn(window.App.Data.currentConfig || {})) return false;
         const t = window.App.Creator && window.App.Creator.currentType || '';
-        return /^(choice_single|choice_multi|sort|multi|assoc|numgame)/.test(t);
+        return /^(choice_single|choice_multi|sort|multi|ranking|assoc|numgame)/.test(t);
     },
     listOnly: function () { return this.listType() && this.M().screen === 'list'; },
 

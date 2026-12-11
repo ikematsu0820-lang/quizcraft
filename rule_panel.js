@@ -77,6 +77,7 @@ App.RulePanel = {
         this.renderFormat(document.getElementById('creator-inline-mode-body'));
         this.renderCorrect(document.getElementById('creator-inline-correct'));
         this.renderWrong(document.getElementById('creator-inline-wrong-body'));
+        this.renderPanel();
         this.renderWin(document.getElementById('creator-inline-gametype'));
         this.renderTime(document.getElementById('creator-inline-timelimit'));
     },
@@ -450,6 +451,50 @@ App.RulePanel = {
         if (tw) tw.onchange = () => { conf.turnWrongAction = tw.value; this.soft(); };
         const dd = box.querySelector('#rp-deduct');
         if (dd) dd.onchange = () => { conf.wrongDeduct = Math.abs(parseFloat(dd.value) || 0); conf.buzzDeduct = conf.wrongDeduct; this.soft(); };
+    },
+
+    // ---------------------------------------------------------
+    // パネル指名・パネルクイズの遊び方（前は問題を書く画面にあった — 2026-12-11 ルールへ）
+    //   次のパネル → 解答、1列そろったら → 配点、誤答したパネル → 誤答 の各タブの下に
+    // ---------------------------------------------------------
+    renderPanel: function () {
+        const conf = this._conf, ctx = this.ctx();
+        const PB = window.App.PanelBoard;
+        document.querySelectorAll('.rp-panel-block').forEach(el => el.remove());
+        if (!ctx.isPanel) return;
+        const board = !!(PB && PB.board);
+        const add = (boxId, html, wire) => {
+            const box = document.getElementById(boxId);
+            if (!box || !html) return;
+            const d = document.createElement('div');
+            d.className = 'rp-panel-block';
+            d.innerHTML = html;
+            box.appendChild(d);
+            wire(d);
+        };
+        // 次のパネル — 早押し・指名の時だけ（順番などは次に答える人が決まっている）
+        if (conf.mode === 'buzz' || conf.mode === 'nominate') {
+            add('creator-inline-mode-body', this.head('パネル') + this.row('次のパネル', this.select('rp-pb-pick', [
+                { v: 'answerer', t: '答える人が選ぶ' },
+                { v: 'winner', t: '前に正解した人が選ぶ' },
+            ], conf.panelPick === 'winner' ? 'winner' : 'answerer')), (d) => {
+                d.querySelector('#rp-pb-pick').onchange = (e) => { conf.panelPick = e.target.value === 'winner' ? 'winner' : null; this.soft(); };
+            });
+        }
+        // 1列そろったら（パネルクイズの盤面にはない）
+        if (!board) {
+            add('creator-inline-correct', this.head('パネル') + this.row('1列そろったら', this.num('rp-pb-line', Number(conf.panelLine) || 0, '点', { zero: 'なし' }))
+                + this.result(Number(conf.panelLine) ? '縦・横・斜めに1列取った人に上乗せ' : ''), (d) => {
+                d.querySelector('#rp-pb-line').onchange = (e) => { conf.panelLine = this.readNum(e.target, 0, 0, 999); this.changed(); };
+            });
+        }
+        // 誤答したパネル
+        add('creator-inline-wrong-body', this.head('パネル') + this.row('誤答したら', this.select('rp-pb-wrong', [
+            { v: 'keep', t: 'そのまま残す' },
+            { v: 'close', t: '閉じて答えを見せる' },
+        ], conf.panelWrong === 'close' ? 'close' : 'keep')) + this.result(conf.panelWrong === 'close' ? '' : 'ほかの人がまた選べる'), (d) => {
+            d.querySelector('#rp-pb-wrong').onchange = (e) => { conf.panelWrong = e.target.value === 'close' ? 'close' : 'keep'; this.changed(); };
+        });
     },
 
     // ---------------------------------------------------------
