@@ -1719,9 +1719,21 @@ window.App.Creator = {
         row.querySelector('.sort-text-input').addEventListener('input', () => this.paintSortNext(parent));
 
         row.querySelector('.btn-remove-sort').onclick = () => {
+            // 消した項目の番号だけ抜いて、残りの順番は詰めて残す（前は全部の番号が消えていた）
+            const gone = parseInt(hidden.value) || 0;
             row.remove();
             this.updateSortLabels(parent);
-            this.resetSortRanks(parent);
+            let max = 0;
+            parent.querySelectorAll('.sort-row').forEach(r => {
+                const h = r.querySelector('.sort-order-input');
+                let n = parseInt(h.value) || 0;
+                if (gone && n > gone) n--;
+                h.value = n ? n : '';
+                r.querySelector('.sort-rank-box').textContent = n ? n : '';
+                max = Math.max(max, n);
+            });
+            this.nextSortRank = max + 1;
+            this.paintSortNext(parent);
             this.updateRowSizes(parent);
         };
         parent.appendChild(row);

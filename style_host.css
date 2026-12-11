@@ -6433,9 +6433,7 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
 }
 #creator-view.cm-on.cm-edit .row-more:active { background: #1f1f24; }
 /* 並べ替え: 次に押せる四角を金の枠で光らせる（host_creator.js paintSortNext） */
-.sort-rank-box.sort-next { box-shadow: 0 0 0 3px rgba(201, 162, 74, 0.22); animation: sortNextPulse 1.6s ease-in-out infinite; }
-@keyframes sortNextPulse { 50% { box-shadow: 0 0 0 5px rgba(201, 162, 74, 0.08); } }
-@media (prefers-reduced-motion: reduce) { .sort-rank-box.sort-next { animation: none; } }
+/* 枠は金にするだけ（前は外側に光がふくらむ動きで、枠が大きくなって見えた — 2026-12-11 やめた） */
 
 /* 保存したセット: 未完成の問題がある印・フォルダを作る時のセットの選び方（host_core.js） */
 #saved-items-view .item-bad { color: #f0a0a0; }
