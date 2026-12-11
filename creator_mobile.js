@@ -1391,7 +1391,9 @@ App.CreatorInput = {
             return;
         }
         // 設定の行の頭: 選択式の「〇×形式」、多答の「答え方」（通常／ランキング／パネル指名）
-        const seg = document.querySelector('#creator-view #multi-mode-seg, #creator-view #choice-ox-seg');
+        // 今の形式の切り替えだけ（選択式は 〇×形式 のチェックがある時だけ）
+        if (!document.getElementById('choice-ox-chk')) document.querySelectorAll('#choice-ox-seg').forEach(el => el.remove());
+        const seg = document.querySelector('#creator-view #multi-mode-seg') || document.querySelector('#creator-view #choice-ox-seg');
         let segLbl = document.getElementById('cm-mode-lbl');
         if (seg && !segLbl) { segLbl = document.createElement('span'); segLbl.id = 'cm-mode-lbl'; segLbl.textContent = '答え方'; }
         [...above.children].forEach(el => el.remove()); // 前は〇×形式をここ（一番下）に置いていた

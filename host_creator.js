@@ -387,6 +387,9 @@ window.App.Creator = {
         const optSubArea = document.getElementById('creator-opt-subtype-area');
         const optSubSel = document.getElementById('creator-opt-subtype');
         if (!container) return;
+        // 書く欄の切り替え（選択式の「通常／〇×」・多答の「答え方」）は描き直すたびに作り直す。
+        //   スマホでは問題文の下に移してあるので、前の形式の物が残らないよう先に消す（多答に選択式の切り替えが出ていた）
+        document.querySelectorAll('#choice-ox-seg, #multi-mode-seg').forEach(el => el.remove());
         container.classList.remove('cf-dobon');
 
         // 正解表示プレビュー is per-question-instance state — any fresh
