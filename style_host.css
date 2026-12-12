@@ -6557,3 +6557,12 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
     body:has(#creator-view.cp-on:not(.hidden)) #toast-container { left: auto; right: 24px; bottom: 24px; transform: none; width: auto; max-width: 340px; }
 }
 #creator-view [data-theme-id] span { word-break: auto-phrase; text-wrap: pretty; }
+/* PCの一覧: 並べ替えのつまみと×は、触れた時だけ行の端に重ねて出す（文の幅を取っていた） */
+#creator-view.cp-on .cp-qrow { position: relative; }
+#creator-view.cp-on .cp-qrow .cm-handle { position: absolute; left: 0; top: 0; bottom: 0; width: 14px; display: flex; align-items: center; justify-content: center; padding: 0; }
+#creator-view.cp-on .cp-qrow .cm-qdel { position: absolute; right: 2px; top: 4px; opacity: 0; transition: opacity 0.15s; }
+#creator-view.cp-on .cp-qrow:hover .cm-qdel, #creator-view.cp-on .cp-qrow .cm-qdel:focus-visible { opacity: 1; }
+#creator-view.cp-on .cp-qnum { padding-left: 14px; flex-basis: 40px; box-sizing: border-box; }
+#creator-view.cp-on .cp-qtext { padding-right: 8px; }
+#creator-view.cp-on .cp-qrow:hover .cm-qdel { background: #1a2130; }
+#creator-view.cp-on #cp-left > button { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
