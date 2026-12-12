@@ -1476,10 +1476,31 @@ App.CreatorInput = {
             || [...document.querySelectorAll('#creator-options-extra button')].find(b => b.textContent.trim().startsWith('＋'));
         if (extraAdd) { extraAdd.dataset.cmFrom = 'extra'; want.unshift(extraAdd); }
         if (plus) want.push(plus); // 項目の「＋ ◯◯を追加」と並べると紛らわしいので、右の端に
+        // 解説は、書いてある時・書いている時だけ欄を出す。ほかは「＋ ◯◯を追加」の横に「＋ 解説を追加」（2026-12-12 持ち主の案）
+        let note = M && M.plainForm() ? M.noteRow() : null;
+        const noteIn = note && note.querySelector('input');
+        const showNote = !!(note && (noteIn.value.trim() || M._noteOpen || document.activeElement === noteIn || (window.App.EditDock && window.App.EditDock.target === noteIn)));
+        if (note && !showNote) {
+            let nb = document.getElementById('cm-note-add-btn');
+            if (!nb) {
+                nb = document.createElement('button');
+                nb.type = 'button';
+                nb.id = 'cm-note-add-btn';
+                nb.textContent = '＋ 解説を追加';
+                nb.onclick = () => {
+                    M._noteOpen = true;
+                    this.arrangeListControls(true);
+                    const inp = document.querySelector('#cm-note-row input');
+                    if (!inp) return;
+                    if (window.App.EditDock && window.App.EditDock.open) window.App.EditDock.open(inp); else inp.focus();
+                };
+            }
+            want.splice(want.length && want[0].id !== 'btn-reset-sort-ranks' ? 1 : 0, 0, nb); // 「＋ ◯◯を追加」のすぐ右
+            note = null;
+        }
         [...below.children].forEach(el => { if (!want.includes(el)) el.remove(); });
-        want.forEach(el => below.appendChild(el)); // 追加 → 貼り付け → その他 → ＋ の順に並べ直す
+        want.forEach(el => below.appendChild(el)); // 追加 → 解説 → 貼り付け → その他 → ＋ の順に並べ直す
         // 解説の欄は、一覧の下の段の下に1行で（答えの欄があればその下）
-        const note = M && M.plainForm() ? M.noteRow() : null;
         // どの形式も「書く欄 → 解説 → 設定のスイッチ」の順（2026-12-11 統一）。
         //   正解の欄が下の行にある形式（連想など）はその下、ほかは設定の行の上
         if (note) {
@@ -1944,8 +1965,16 @@ window.App.EditDock = {
         if (!d || d.classList.contains('hidden')) return;
         d.classList.add('hidden');
         clearTimeout(this._t);
-        if (this.target) this.finish(this.target);
+        const t = this.target;
+        if (t) this.finish(t);
         this.target = null;
+        // 解説を開いたが何も書かずに閉じた時は、欄をしまって「＋ 解説を追加」に戻す
+        //   （書いた時は中身があるので欄のまま。次の問題では空なので、また「＋ 解説を追加」）
+        if (t && t.closest('#cm-note-row')) {
+            const M = window.App.CreatorMobile;
+            if (M) M._noteOpen = false;
+            if (!t.value.trim()) window.App.CreatorInput && window.App.CreatorInput.arrangeListControls(true);
+        }
     },
 };
 document.addEventListener('DOMContentLoaded', () => window.App.EditDock.init());
