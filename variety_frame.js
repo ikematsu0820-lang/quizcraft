@@ -258,7 +258,7 @@ App.QuestionImage = {
         box.innerHTML = has
             ? `<img class="q-photo qimg-img" src="${this.current}" alt="">
                <div class="qimg-tools"><button type="button" class="qimg-pick">${icon}<span>画像を変える</span></button><button type="button" class="qimg-clear">外す</button></div>`
-            : `<button type="button" class="qimg-pick qimg-add">${icon}<span>画像を入れる</span></button>`;
+            : `<button type="button" class="qimg-pick qimg-add" title="画像を入れる" aria-label="画像を入れる">${icon}<span>画像を入れる</span></button>`;
         box.insertAdjacentHTML('beforeend', '<input type="file" accept="image/*" class="qimg-input" style="display:none !important;">');
         // 画像は文字の上、「画像を入れる」は文字の下
         if (has) qa.insertBefore(box, qt); else qt.after(box);

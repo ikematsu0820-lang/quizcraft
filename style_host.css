@@ -5192,9 +5192,11 @@ details.rule-adv[open] > summary { border-bottom: 1px solid #2a2a30; }
 #layout-divider.ld-row { top: 3% !important; bottom: 3%; left: auto; right: auto; width: 14px; height: auto; margin: 0 0 0 -7px; cursor: col-resize; }
 #layout-divider .ld-grip { position: absolute; left: 0; right: 0; top: 6px; border-top: 2px dashed rgba(201, 162, 74, 0.0); transition: border-color 0.15s; }
 #layout-divider.ld-row .ld-grip { left: 6px; right: auto; top: 0; bottom: 0; border-top: none; border-left: 2px dashed rgba(201, 162, 74, 0.0); }
-#creator-monitor-preview:hover #layout-divider .ld-grip, #layout-divider.ld-active .ld-grip { border-color: rgba(201, 162, 74, 0.85); }
+#creator-monitor-preview:hover #layout-divider .ld-grip { border-color: rgba(201, 162, 74, 0.3); }
+#layout-divider:hover .ld-grip, #layout-divider.ld-active .ld-grip { border-color: rgba(201, 162, 74, 0.85); }
 #layout-divider .ld-tip { position: relative; padding: 1px 8px; border-radius: 99px; background: #c9a24a; color: #001018; font-size: 0.62rem; font-weight: bold; opacity: 0; transition: opacity 0.15s; pointer-events: none; }
-#creator-monitor-preview:hover #layout-divider .ld-tip, #layout-divider.ld-active .ld-tip { opacity: 1; }
+/* 「自動」の札はつまみに触れた時だけ（プレビューに触れるたびに問題文へ重なっていた） */
+#layout-divider:hover .ld-tip, #layout-divider.ld-active .ld-tip { opacity: 1; }
 
 /* プレビュー上部の「標準／バラエティ枠」 */
 #creator-bezel-topbar { display: flex; justify-content: flex-start; }
@@ -6518,3 +6520,15 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
 #dash-sort button { display: inline-flex; align-items: center; gap: 6px; padding: 6px 0 6px 8px; background: none; border: none; color: #8b8b95; font: inherit; font-size: var(--fs-sm); cursor: pointer; }
 #dash-sort b { color: #c9a24a; font-weight: 400; }
 #dash-sort svg { transform: rotate(90deg); color: #c9a24a; }
+
+/* 問題文の欄: 高さの上限はここで（インラインだとPCで変えられなかった）。PCは3行まで広げ、スクロールの線は出さない */
+#question-text { max-height: 2.8em; }
+#creator-view:not(.cm-on) #question-text { max-height: 4em; scrollbar-width: none; }
+/* PC: 「画像を入れる」は問題文の枠の右端に小さく固定（文字の長さで位置が動いていた） */
+#creator-view:not(.cm-on) #creator-monitor-q-area:has(#qimg-inline.no-img) { position: relative; padding-left: 40px; padding-right: 40px; }
+#creator-view:not(.cm-on) #qimg-inline.no-img { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); margin: 0; }
+#creator-view:not(.cm-on) #qimg-inline.no-img .qimg-add span { display: none; }
+/* PC: 数字予想の項目の行と下の帯 — 高さを他の入力欄（32px）にそろえ、細い線の箱をやめる */
+#creator-view:not(.cm-on) #ng-items-list { --ng-h: 32px; --ng-bd: 1px solid transparent; --ng-r: 6px; --ng-fs: var(--fs-md); gap: 6px 12px; }
+#creator-view:not(.cm-on) #creator-outside-opts { --ng-ctl-h: 32px; --sel-minh: 32px; --glb-bd: none; --btn-minh: 32px; row-gap: 8px; padding-top: 8px; padding-bottom: 8px; }
+#creator-view:not(.cm-on) #creator-outside-opts:has(#ng-rule) .grid-layout-btn { margin-right: auto; }

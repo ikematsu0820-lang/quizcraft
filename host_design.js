@@ -1478,7 +1478,8 @@ App.Design = {
     gridLayoutButton: function (itemWord) {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.style.cssText = 'background:#1b1b20; border:1px solid #3a3a42; border-radius:8px; color:#fff; padding:5px 12px; cursor:pointer; font-size:var(--fs-sm); white-space:nowrap;';
+        btn.className = 'grid-layout-btn';
+        btn.style.cssText = 'background:#1b1b20; border:var(--glb-bd, 1px solid #3a3a42); border-radius:8px; color:#fff; padding:5px 12px; cursor:pointer; font-size:var(--fs-sm); white-space:nowrap;';
         const label = () => {
             const d = window.App.Data.currentDesign || {};
             const r = parseInt(d.gridRows) || 0, c = parseInt(d.gridCols) || 0;

@@ -810,15 +810,15 @@ window.App.Creator = {
             ruleSel.innerHTML = `<option value="blackjack">近づけた人が勝ち</option><option value="burst">超えたら負け</option>`;
             ruleSel.value = (data && data.ngRule === 'burst') ? 'burst' : 'blackjack';
             ruleSel.title = '近づけた人が勝ち: 各自の合計を目標に近づける（超えたら脱落・ストップ可）／超えたら負け: 全員で足していき、目標を超えさせた人の負け';
-            ruleSel.style.cssText = 'height:26px; min-height:0; margin:0; padding:0 6px; width:auto;';
+            ruleSel.style.cssText = 'height:var(--ng-ctl-h, 26px); min-height:0; margin:0; padding:0 6px; width:auto;';
             const target = document.createElement('input');
             target.type = 'number'; target.id = 'ng-target'; target.min = '1';
             target.value = (data && data.target) || 100;
-            target.style.cssText = 'width:80px; height:26px; min-height:0; margin:0; padding:0 6px;';
+            target.style.cssText = 'width:80px; height:var(--ng-ctl-h, 26px); min-height:0; margin:0; padding:0 6px;';
             const unit = document.createElement('input');
-            unit.type = 'text'; unit.id = 'ng-unit'; unit.placeholder = '単位（例: 店舗）';
+            unit.type = 'text'; unit.id = 'ng-unit'; unit.placeholder = '例: 店舗';
             unit.value = (data && data.unit) || '';
-            unit.style.cssText = 'width:110px; height:26px; min-height:0; margin:0; padding:0 6px;';
+            unit.style.cssText = 'width:var(--ng-unit-w, 110px); height:var(--ng-ctl-h, 26px); min-height:0; margin:0; padding:0 6px;';
             const wrap = (label, el) => { const l = document.createElement('label'); l.style.cssText = 'display:flex; align-items:center; gap:4px; color:#fff; font-size:var(--fs-sm); white-space:nowrap;'; l.append(label, el); return l; };
             addOutside(wrap('勝ち方', ruleSel));
             addOutside(wrap('目標', target));
@@ -1006,12 +1006,14 @@ window.App.Creator = {
         if (!window.App.Design) return;
         const sel = window.App.Design._normalizedSelection();
         const SELECTED = '2px solid #c9a24a';
+        const cv = document.getElementById('creator-view');
+        const off = !!(cv && cv.classList.contains('cp-on') && !cv.classList.contains('cp-design'));
         const qAreaEl = document.getElementById('creator-monitor-q-area');
         const formContainerEl = document.getElementById('creator-form-container');
-        if (qAreaEl) qAreaEl.style.outline = (sel === 'question') ? SELECTED : 'none';
+        if (qAreaEl) qAreaEl.style.outline = (!off && sel === 'question') ? SELECTED : 'none';
         const qTitleEl = document.getElementById('question-title');
-        if (qTitleEl) qTitleEl.style.outline = (sel === 'qtitle') ? SELECTED : 'none';
-        if (formContainerEl) formContainerEl.style.outline = (sel === 'choices' || sel === 'reveal') ? SELECTED : 'none';
+        if (qTitleEl) qTitleEl.style.outline = (!off && sel === 'qtitle') ? SELECTED : 'none';
+        if (formContainerEl) formContainerEl.style.outline = (!off && (sel === 'choices' || sel === 'reveal')) ? SELECTED : 'none';
     },
 
     // Rules (win condition / time limit / scoring etc.) used to live on a
@@ -1862,8 +1864,8 @@ window.App.Creator = {
         const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
         row.innerHTML = `
             <span class="ng-no" style="flex:0 0 1.8em; color:#6b6b74; font-size:var(--fs-sm); text-align:right;"></span>
-            <input type="text" class="ng-name row-input" placeholder="項目名" value="${esc(name)}" style="flex:1; min-width:0; height:24px !important; min-height:0; margin:0; padding:0 6px !important; background:#0b0b0d !important; border:1px solid #2c2c33 !important; border-radius:4px; color:#fff; font-size:var(--fs-sm);">
-            <input type="number" class="ng-value" placeholder="数" value="${esc(value)}" style="flex:0 0 70px; width:70px; height:24px; min-height:0; margin:0; padding:0 6px; background:#0b0b0d !important; border:1px solid #2c2c33 !important; border-radius:4px; color:#dcc078 !important; font-size:var(--fs-sm); text-align:right !important;">
+            <input type="text" class="ng-name row-input" placeholder="項目名" value="${esc(name)}" style="flex:1; min-width:0; height:var(--ng-h, 24px) !important; min-height:0; margin:0; padding:0 6px !important; background:#0b0b0d !important; border:var(--ng-bd, 1px solid #2c2c33) !important; border-radius:var(--ng-r, 4px); color:#fff; font-size:var(--ng-fs, var(--fs-sm));">
+            <input type="number" class="ng-value" placeholder="数" value="${esc(value)}" style="flex:0 0 70px; width:70px; height:var(--ng-h, 24px); min-height:0; margin:0; padding:0 6px; background:#0b0b0d !important; border:var(--ng-bd, 1px solid #2c2c33) !important; border-radius:var(--ng-r, 4px); color:#dcc078 !important; font-size:var(--ng-fs, var(--fs-sm)); text-align:right !important;">
             <button type="button" class="ng-del" title="削除" style="flex:0 0 auto; background:none; border:none; color:rgba(255,255,255,0.35); cursor:pointer; padding:0 4px;">×</button>`;
         row.querySelector('.ng-del').onclick = () => { row.remove(); this.renumberNumGame(list); };
         list.appendChild(row);
@@ -3321,7 +3323,11 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('save-to-cloud-btn')?.addEventListener('click', () => window.App.Creator.save());
 
     window.App.Creator.renderPreviewSlideTabs();
-    document.getElementById('question-text')?.addEventListener('input', () => window.App.Creator.fitQuestionTextHeight());
+    document.getElementById('question-text')?.addEventListener('input', () => {
+        window.App.Creator.fitQuestionTextHeight();
+        // 問題文の行が増えたら境目のつまみも付いて動く（問題文の真ん中に線が残っていた）
+        try { window.App.LayoutEditor && window.App.LayoutEditor.renderDivider(); } catch (e) { /* noop */ }
+    });
 });
 
 // タブを閉じる/リロードする場合も、保存されていない問題がある間はブラ

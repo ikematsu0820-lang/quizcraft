@@ -415,6 +415,8 @@ App.CreatorDesktop = {
         const v = document.getElementById('creator-view');
         const design = this.activeInlinePanel === 'design';
         if (v) v.classList.toggle('cp-design', design);
+        // デザインの選択枠（金の線）はデザインを開いている時だけ。問題を書く時に出ると枠が二重に見えた
+        try { C.highlightSelectedObject(); } catch (e) { /* noop */ }
         if (!design && this.previewSlide && this.previewSlide !== 'question' && App.CreatorDesktop.isDesktop()) this.setPreviewSlide('question');
     });
     // 入力欄を作り直した直後は文字サイズ（小/中/大）が未反映で小さいまま
