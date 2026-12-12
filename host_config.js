@@ -164,7 +164,7 @@ App.Config = {
                 ${inner}
                 ${caption ? `<span style="font-size:0.58rem; color:#8b8b95; white-space:nowrap;">${caption}</span>` : ''}
             </div>`;
-        const rowHead = (t) => `<div style="flex:0 0 72px; color:#8b8b95; font-size:var(--fs-sm); font-weight:400; line-height:1.3; align-self:flex-start; padding-top:6px;">${t}</div>`;
+        const rowHead = (t) => `<div class="cfg-row-head">${t}</div>`; // 見た目は rule_panel.css
         if (mode === 'normal') {
             const single = (conf.answerAttempts || 'single') === 'single';
             const adv = `
@@ -472,7 +472,7 @@ App.Config = {
                 const tie = conf.tieBreak || 'none';
                 const tieHtml = canTie.ok ? `
                     <div style="display:flex; align-items:center; gap:8px; margin-top:10px;">
-                        <span style="flex:0 0 72px; color:#8b8b95; font-size:var(--fs-sm); font-weight:400;">同点のとき</span>
+                        <span class="cfg-row-head cfg-row-head-mid">同点のとき</span>
                         <select id="conf-tie-break" style="${selStyle}">
                             <option value="none" ${tie === 'none' ? 'selected' : ''}>同じ順位にする</option>
                             <option value="time" ${tie === 'time' ? 'selected' : ''}>正解した問題の解答時間の合計が短い人が上</option>
@@ -693,7 +693,7 @@ App.Config = {
             conf.hintPts = pts;
             html = pts.map((p, i) => `
                 <div style="display:flex; align-items:center; gap:10px; margin-bottom:6px;">
-                    <span style="color:#aaa; font-size:0.85em; width:90px; text-align:right;">ヒント${i + 1}までで正解</span>
+                    <span class="cfg-hint-lbl">ヒント${i + 1}までで正解</span>
                     <input type="number" class="hint-pt-input" data-index="${i}" style="width:65px; text-align:center; padding:8px; background:#222; border:1px solid #555; color:#fff; border-radius:6px;" value="${p}" min="0">
                     <span style="color:#aaa; font-size:0.85em;">点</span>
                 </div>`).join('');
