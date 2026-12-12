@@ -1,0 +1,107 @@
+// 見張り: 画面の文言と部品が、持ち主と決めた形（DESIGN.md「4. 言葉の決まり」「5. 見た目の決まり」「7. 判断の基準」）から戻っていないか
+//
+//   大きく作り直す時に、つい「説明的な文」「線で囲んだボタン」「前の呼び名」に戻ってしまうので、数で止める。
+//   言われなくても守れるように、Claude Code の Stop フック（.claude/settings.json）と GitHub の試験（ci.sh）で毎回動く。
+//
+//   0 でないと失敗（例外なし）
+//     popup     … ブラウザ標準のポップアップ（alert / confirm / prompt）。App.Dialog を使う
+//     emoji     … 絵文字（絵の文字）。icons.js の線の図を使う
+//     oldWord   … 前の呼び名・やめた言葉（回答・見た目・SE・TOP10 など）。DESIGN.md の呼び名の表に合わせる
+//   前より増えると失敗（上限は ui_budget.json。減らしたら --write で下げる）
+//     please    … 「〜してください」「お試しください」
+//     can       … 「〜できます」「〜られます」で終わる説明
+//     polite    … 「〜します。」「〜ます。」で終わる文（画面は名詞か短い1文で）
+//     long      … 40文字以上の文（説明文。名前か並べ方で分かるようにする）
+//     lineBtn   … 線で囲んだボタン・札・タブ（border: 1px solid …）。区切りは塗りの濃淡で付ける
+//     dashed    … 破線・点線の枠
+//   使い方: node dev/tests/ui_guard.js   （--write で今の数を上限にする。増やす方向の --write は禁止）
+const fs = require('fs'), path = require('path');
+const ROOT = path.resolve(__dirname, '../..');
+const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+const files = fs.readdirSync(ROOT);
+const JS = files.filter(f => f.endsWith('.js') || f === 'index.html');
+const CSS = files.filter(f => f.endsWith('.css'));
+// 注記を外す（説明の注記は数えない）
+const strip = s => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/<!--[\s\S]*?-->/g, '').replace(/(^|[^:\\'"`])\/\/.*$/gm, '$1');
+const JA = /[぀-ヿ一-鿿]/;
+// 画面に出る日本語の切れ端（文字列・テンプレート・HTML の地の文）
+const pieces = [];
+for (const f of JS) {
+    strip(read(f)).split(/[`'"<>{}]|\$\{/).forEach(p => { p = p.trim(); if (JA.test(p)) pieces.push([f, p]); });
+}
+const hits = (re) => pieces.filter(([, p]) => re.test(p));
+const OLD_WORDS = [
+    [/回答/, '「解答」に統一'],
+    [/見た目/, '「デザイン」'],
+    [/(^|[^A-Za-z])SE([^A-Za-z]|$)/, '「ボタン音」「効果音」'],
+    [/TOP\s?\d/, '「早い順◯人」'],
+    [/解答方法|解答モード|回答方式/, '「解答形式」「解答権」'],
+    [/プレイヤー/, '「解答者」'],
+    [/タイムアップ/, '「時間切れ」'],
+    [/ターン/, '「番」'],
+    [/スコア|ポイント/, '「得点」「点」'],
+    [/ペナルティ/, '「誤答者」の設定名で'],
+    [/(^|[^A-Za-zァ-ヶー])(OK|NG)([^A-Za-z]|$)/, '「〇」「✕」「正解」「不正解」'],
+];
+const lists = {
+    popup: [], emoji: [], oldWord: [],
+    please: hits(/(ください|下さい)/),
+    can: hits(/(できます|られます)[。）)]?$/),
+    polite: hits(/(ます|ません)。/),
+    long: hits(/^[^\n]{40,}$/).filter(([, p]) => /[。、]/.test(p)),
+    lineBtn: [], dashed: [],
+};
+for (const [re, fix] of OLD_WORDS) hits(re).forEach(([f, p]) => lists.oldWord.push([f, `${p}  → ${fix}`]));
+for (const f of JS) {
+    const s = strip(read(f));
+    (s.match(/(^|[^.\w$])(alert|confirm|prompt)\s*\(/g) || []).forEach(m => lists.popup.push([f, m.trim()]));
+    (s.match(/<button[^>]*style="[^"]*border:\s*\d+px\s+(solid|dashed|dotted)[^"]*"/g) || []).forEach(m => lists.lineBtn.push([f, m.slice(0, 80)]));
+}
+for (const f of CSS.concat(JS)) {
+    const s = strip(read(f));
+    (s.match(/[\u{1F300}-\u{1FAFF}\u{1F000}-\u{1F2FF}]/gu) || []).forEach(m => lists.emoji.push([f, m]));
+}
+for (const f of CSS) {
+    const s = strip(read(f));
+    const re = /([^{}]+)\{([^}]*)\}/g; let m;
+    while ((m = re.exec(s))) {
+        const sel = m[1].trim(), body = m[2];
+        if (/button|btn|\bchip|-tab\b|\.tab|\.pill/.test(sel) && /border(-\w+)?\s*:\s*[^;]*\b\d+(\.\d+)?px\s+(solid|dashed|dotted)/.test(body)) lists.lineBtn.push([f, sel.slice(0, 80)]);
+        if (/(dashed|dotted)/.test(body)) lists.dashed.push([f, sel.slice(0, 80)]);
+    }
+}
+const HARD = ['popup', 'emoji', 'oldWord'];
+const now = Object.fromEntries(Object.entries(lists).map(([k, v]) => [k, v.length]));
+const budgetFile = path.join(__dirname, 'ui_budget.json');
+let budget = {};
+try { budget = JSON.parse(fs.readFileSync(budgetFile, 'utf8')); } catch (e) { /* 初回 */ }
+if (process.argv[2] === '--write') {
+    const up = Object.keys(now).filter(k => budget[k] !== undefined && now[k] > budget[k]);
+    if (up.length) { console.log(`ERR 上限は上げられない（${up.join('・')}）。増えた分を直してから --write`); process.exit(1); }
+    const out = Object.fromEntries(Object.keys(now).filter(k => !HARD.includes(k)).map(k => [k, now[k]]));
+    fs.writeFileSync(budgetFile, JSON.stringify(out, null, 2) + '\n'); console.log('wrote', out); process.exit(0);
+}
+let bad = false;
+const show = (k) => lists[k].slice(0, 8).forEach(([f, p]) => console.log(`    ${f}: ${p.replace(/\s+/g, ' ').slice(0, 90)}`));
+for (const k of Object.keys(now)) {
+    const lim = HARD.includes(k) ? 0 : budget[k];
+    const over = now[k] > lim;
+    console.log(`${over ? 'ERR ' : ''}${k}: ${now[k]}（上限 ${lim}）`);
+    if (over) { bad = true; show(k); }
+}
+if (bad) {
+    console.log('ERR 画面の文言・部品が決まりから外れた（DESIGN.md 4・5・7）。');
+    console.log('    説明文は足さずに名前か並べ方で分かるようにする／ボタンは塗りの濃淡で区切り線を付けない／呼び名は DESIGN.md の表に合わせる。');
+    process.exitCode = 1;
+} else if (Object.keys(now).some(k => !HARD.includes(k) && now[k] < budget[k])) console.log('減った。node dev/tests/ui_guard.js --write で上限を下げる');
+// 上限の数字そのものを上げて逃げていないか（前のコミットより上がっていたら失敗）
+try {
+    const { execSync } = require('child_process');
+    for (const f of ['ui_budget.json', 'style_budget.json']) {
+        let prev;
+        try { prev = JSON.parse(execSync(`git show HEAD:dev/tests/${f}`, { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'] }).toString()); } catch (e) { continue; }
+        const cur = JSON.parse(fs.readFileSync(path.join(__dirname, f), 'utf8'));
+        const up = Object.keys(cur).filter(k => prev[k] !== undefined && cur[k] > prev[k]);
+        if (up.length) { console.log(`ERR ${f} の上限が上がった（${up.map(k => `${k} ${prev[k]}→${cur[k]}`).join('・')}）。上限は下げる方向にだけ変える`); process.exitCode = 1; }
+    }
+} catch (e) { /* git が無い所では見ない */ }

@@ -5322,7 +5322,7 @@ App.Studio = {
             const winner = snap.val();
             if (!winner) return;
 
-            document.getElementById('panel-winner-name').textContent = winner.name || 'プレイヤー';
+            document.getElementById('panel-winner-name').textContent = winner.name || '解答者';
 
             // Get all players and assign colors
             window.db.ref(`rooms/${App.State.currentRoomId}/players`).once('value', playersSnap => {
@@ -5340,7 +5340,7 @@ App.Studio = {
                     btn.className = `panel-color-btn player-${colorIndex}`;
                     btn.dataset.playerId = pid;
                     btn.dataset.colorIndex = colorIndex;
-                    btn.title = player.name || `プレイヤー${index + 1}`;
+                    btn.title = player.name || `解答者${index + 1}`;
                     btn.textContent = (player.name || `P${index + 1}`).substring(0, 2);
 
                     if (pid === winnerId) {

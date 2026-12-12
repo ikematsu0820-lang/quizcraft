@@ -28,5 +28,6 @@ for (const k of Object.keys(now)) {
     console.log(`${over ? 'ERR ' : ''}${k}: ${now[k]}（上限 ${budget[k]}）`);
     if (over) bad = true;
 }
+if (bad) process.exitCode = 1;
 if (bad) console.log('ERR 見た目の上塗りが増えた。新しく足した !important・直書きの大きさ・太字を、決まりの変数（--fs-*・400/500）で元の行に書き直す');
 else if (Object.keys(now).some(k => now[k] < budget[k])) console.log('減った。node dev/tests/style_guard.js --write で上限を下げる');

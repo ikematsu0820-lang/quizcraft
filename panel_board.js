@@ -463,7 +463,7 @@ App.PanelBoard = {
         overlay.innerHTML = `
             <div class="design-modal-content" style="max-width:460px; padding:20px !important;">
                 <h3 class="modal-title" style="font-size:var(--fs-md); margin-bottom:8px;">盤面をまとめて貼り付け</h3>
-                <p style="color:#94a3b8; font-size:var(--fs-sm); margin:0 0 8px;">1行に1問。ジャンル[タブ]点[タブ]問題文[タブ]答え。カンマ区切りでもOK。同じジャンルは同じ列にまとまります</p>
+                <p style="color:#94a3b8; font-size:var(--fs-sm); margin:0 0 8px;">1行に1問：ジャンル・点・問題文・答え（タブかカンマ区切り）</p>
                 <textarea id="pb-paste-text" placeholder="文学	10	『こころ』の作者は？	夏目漱石\n科学	10	水の化学式は？	H2O" style="width:100%; height:180px !important; min-height:180px !important; padding:8px; box-sizing:border-box; font-family:monospace; font-size:var(--fs-sm); background:#0d1b2a; color:#fff; border:1px solid #475569; border-radius:8px; resize:vertical;"></textarea>
                 <label style="display:flex; align-items:center; gap:6px; color:#cbd5e1; font-size:var(--fs-sm); margin:8px 0;"><input type="checkbox" id="pb-paste-replace" checked> 今の盤面を置き換える（外すと足す）</label>
                 <div style="display:flex; gap:8px;">
@@ -558,8 +558,8 @@ App.PanelBoard = {
             <div class="design-modal-content" style="max-width:440px; padding:20px !important;">
                 <h3 class="modal-title" style="font-size:var(--fs-md); margin-bottom:8px;">パネルをまとめて貼り付け</h3>
                 <p style="color:#94a3b8; font-size:var(--fs-sm); margin:0 0 8px;">${this.panelQ
-                    ? '1行に1枚。表[タブ]問題文[タブ]答え（[タブ]点）。カンマ区切りでもOK'
-                    : '1行に1枚。表の問題[タブ]答え（[タブ]点）。答えだけの行（1列）なら、パネルは番号だけになります。カンマ区切りでもOK'}</p>
+                    ? '1行に1枚：表・問題文・答え（・点）（タブかカンマ区切り）'
+                    : '1行に1枚：表の問題・答え（・点）（タブかカンマ区切り。答えだけの行はパネルが番号だけ）'}</p>
                 <textarea id="pb-paste-text" placeholder="${this.panelQ ? '果物	りんごの生産量日本一の都道府県は？	青森県\n野菜	ねぎの生産量日本一の都道府県は？	埼玉県	2' : '青森	青森市\n岩手	盛岡市	2'}" style="width:100%; height:180px !important; min-height:180px !important; padding:8px; box-sizing:border-box; font-family:monospace; font-size:var(--fs-sm); background:#0d1b2a; color:#fff; border:1px solid #475569; border-radius:8px; resize:vertical;"></textarea>
                 <label style="display:flex; align-items:center; gap:6px; color:#cbd5e1; font-size:var(--fs-sm); margin:8px 0;"><input type="checkbox" id="pb-paste-replace" checked> 今のパネルを置き換える（外すと末尾に追加）</label>
                 <div style="display:flex; gap:8px;">

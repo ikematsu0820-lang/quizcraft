@@ -3428,11 +3428,6 @@ input:checked+.pro-slider:before {
     z-index: 6000;
 }
 
-#creator-view #save-to-cloud-btn::before {
-    content: '💾';
-    font-size: 30px;
-}
-
 .view {
     padding-bottom: 120px !important;
     /* Space for sticky bar */

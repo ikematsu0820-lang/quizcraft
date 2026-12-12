@@ -814,7 +814,7 @@ function updateUI() {
         if (st.currentAnswerer && (st.step === 'reveal_q' || st.step === 'question' || st.step === 'answering')) {
             turnHeaderBadge.classList.remove('hidden');
             const isMe = (st.currentAnswerer === myPlayerId);
-            const prefix = isMe ? 'あなた' : (st.currentAnswererName || '他のプレイヤー');
+            const prefix = isMe ? 'あなた' : (st.currentAnswererName || 'ほかの人');
             const suffix = (roomConfig && roomConfig.mode === 'solo') ? "が挑戦中！" : "の番です";
             turnHeaderBadge.textContent = `${prefix} ${suffix}`;
 
@@ -965,7 +965,7 @@ function updateUI() {
             if (changeArea) changeArea.innerHTML = '';
             waitMsg.classList.remove('hidden');
             waitMsg.style.background = ''; waitMsg.style.color = ''; waitMsg.dataset.tone = ''; waitMsg.style.border = ''; waitMsg.style.padding = '';
-            waitMsg.innerHTML = st.currentAnswerer ? `${st.currentAnswererName || '他のプレイヤー'} さんが解答中です` : '司会者の指名を待っています';
+            waitMsg.innerHTML = st.currentAnswerer ? `${st.currentAnswererName || 'ほかの人'} さんが解答中です` : '司会者の指名を待っています';
         } else if (st.isTurnMode && st.currentAnswerer && st.currentAnswerer !== myPlayerId) {
             buzzArea.classList.add('hidden');
             toggleInputEnabled(false);
@@ -1665,7 +1665,7 @@ function renderPlayerNumGame(st, p) {
     } else if (out[myPlayerId]) {
         status = `<div class="ng-status">${out[myPlayerId] === 'bust' ? '目標を超えました…' : 'ストップしました'}（${myTotal}${unit}）</div>`;
     } else {
-        status = `<div class="ng-status">${esc((ng.names || {})[ng.turn] || '他のプレイヤー')} さんの番です</div>`;
+        status = `<div class="ng-status">${esc((ng.names || {})[ng.turn] || 'ほかの人')} さんの番です</div>`;
     }
     const score = isBJ
         ? `あなたの合計 <b>${myTotal}${unit}</b> ／ 目標 ${ng.target}${unit}`
@@ -1875,7 +1875,7 @@ function renderBlackjackCards(st, p) {
             <!-- Not my turn -->
             <div style="text-align:center;padding:24px;color:#94a3b8;font-size:0.9em;background:#f8fafc;border-radius:14px;border:1.5px solid #e2e8f0;">
                 
-                ${st.currentAnswererName ? `<strong style="color:#64748b;">${st.currentAnswererName}</strong> さんのターンです` : '他のプレイヤーのターンです'}
+                ${st.currentAnswererName ? `<strong style="color:#64748b;">${st.currentAnswererName}</strong> さんの番` : 'ほかの人の番'}
             </div>`}
         </div>`;
 

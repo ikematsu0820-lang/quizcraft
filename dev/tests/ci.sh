@@ -20,6 +20,7 @@ run() { # 試験の名前 [出てほしい文字]
   echo "OK  $t"
 }
 run style_guard
+run ui_guard
 run buzz_pass "all wrong -> step 4"
 run buzz_late "after wrong: はなこ"
 run auto_close "+3.8s -> closed"

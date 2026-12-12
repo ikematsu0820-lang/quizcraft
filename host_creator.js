@@ -2421,19 +2421,19 @@ window.App.Creator = {
         overlay.onclick = () => { if (this.activeInlinePanel !== 'design') this.toggleInlinePanel('design'); };
         const mode = (window.App.Data.currentConfig && window.App.Data.currentConfig.mode) || 'normal';
         if (mode === 'normal') {
-            const cards = ['プレイヤーA', 'プレイヤーB', 'プレイヤーC', 'プレイヤーD'].map(name => `
+            const cards = ['解答者A', '解答者B', '解答者C', '解答者D'].map(name => `
                 <div style="background:#fff; color:#111; border-radius:1.5cqh; padding:2cqh 1cqw; text-align:center; box-shadow:0 1cqh 3cqh rgba(0,0,0,0.4);">
                     <div style="font-size:3cqh; color:#666; margin-bottom:1cqh;">${name}</div>
                     <div style="font-size:6cqh; font-weight:900;">解答</div>
                 </div>`).join('');
             overlay.innerHTML = `
                 <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:2cqw; width:85%;">${cards}</div>
-                <div style="margin-top:4cqh; font-size:2.6cqh; color:#94a3b8;">※本番では各プレイヤーの解答が表示されます</div>`;
+                <div style="margin-top:4cqh; font-size:2.6cqh; color:#94a3b8;">本番は各解答者の解答</div>`;
         } else {
             const nameSize = d.resultNameSize ? d.resultNameSize.replace('vh', 'cqh') : '12cqh';
             overlay.innerHTML = `
                 <div style="font-size:4cqh; color:${d.resultLabelColor || '#ccc'}; font-weight:bold; letter-spacing:0.3em; margin-bottom:3cqh;">正解者</div>
-                <div style="font-size:${nameSize}; font-weight:900; color:${d.resultNameColor || '#ffd700'}; text-shadow:0 0 30px rgba(0,0,0,0.5);">プレイヤー名</div>
+                <div style="font-size:${nameSize}; font-weight:900; color:${d.resultNameColor || '#ffd700'}; text-shadow:0 0 30px rgba(0,0,0,0.5);">解答者名</div>
                 <div style="margin-top:4cqh; font-size:2.6cqh; color:#94a3b8;">※正解者がいない時は「正解者なし」と表示されます</div>`;
         }
     },
@@ -2559,7 +2559,7 @@ window.App.Creator = {
                     <div style="text-align:center;">
                         <div style="font-size:0.62rem; color:#888; letter-spacing:1px; margin-bottom:4px;">TARGET</div>
                         <div style="font-size:clamp(1.4rem,5vw,2.4rem); font-weight:900; color:#ffd700;">${data.target || 21}</div>
-                        <p style="color:#666; font-size:0.62rem; margin-top:6px;">実際の判定はカードを引くプレイヤー次第です</p>
+                        <p style="color:#666; font-size:0.62rem; margin-top:6px;">判定は引いたカードしだい</p>
                     </div>
                 </div>
             `;
@@ -2748,7 +2748,7 @@ window.App.Creator = {
             panel.innerHTML = `${pcClose0}
                 <p style="color:#c9c9cf; font-size:var(--fs-sm); line-height:1.6; margin:0 0 8px;">パネルクイズは、盤面の下の「まとめ作成」で入れます。</p>
                 <div class="bulk-guide"><span class="bg-q"><b>1行に1問</b>ジャンル［タブ］点［タブ］問題文［タブ］答え</span></div>
-                <p style="color:#6b6b74; font-size:var(--fs-sm); line-height:1.5; margin:6px 0 10px;">表計算ソフトの4列をそのまま貼り付けられます。カンマ区切りでもOK。同じジャンルは同じ列にまとまります。</p>
+                <p style="color:#6b6b74; font-size:var(--fs-sm); line-height:1.5; margin:6px 0 10px;">ジャンル・点・問題文・答えの4列（表計算から貼り付け・カンマ区切りも可）</p>
                 <button type="button" id="bulk-open-board-paste" style="display:block; width:100%; padding:10px 4px; font-size:var(--fs-sm); font-weight:400; background:rgba(201, 162, 74,0.08); border:none; border-radius:8px; color:#c9a24a; cursor:pointer;">盤面のまとめ作成を開く</button>`;
             panel.querySelector('#bulk-pc-close')?.addEventListener('click', () => document.getElementById('creator-edit-subtab-home-btn')?.click());
             panel.querySelector('#bulk-open-board-paste').onclick = () => { const b = document.getElementById('pbq-board'); if (b) PB.openBoardPaste(b); };

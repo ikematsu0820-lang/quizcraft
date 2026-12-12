@@ -964,8 +964,8 @@ window.App.Viewer = {
             const isPerfect = (st.bjWinnerTotal === (st.bjTarget || 21));
             mainText.innerHTML = `
                 <div style="text-align:center;padding:4vh 2vw;font-family:sans-serif;">
-                    <div style="font-size:2.5vh;color:#888;letter-spacing:0.2em;margin-bottom:1.5vh;">🃏 NUMBER GAME — RESULT</div>
-                    <div style="font-size:2.2vh;color:#888;margin-bottom:1vh;">WINNER</div>
+                    <div style="font-size:2.5vh;color:#888;letter-spacing:0.2em;margin-bottom:1.5vh;">結果</div>
+                    <div style="font-size:2.2vh;color:#888;margin-bottom:1vh;">勝者</div>
                     <div style="font-size:9vh;font-weight:900;color:#2ecc71;text-shadow:0 0 50px #2ecc71aa;line-height:1.1;animation:popInCenter 0.6s cubic-bezier(0.175,0.885,0.32,1.275);">${st.bjWinner || '---'}</div>
                     <div style="margin-top:2.5vh;display:inline-flex;align-items:center;gap:2vw;background:rgba(255,255,255,0.04);border:2px solid rgba(255,255,255,0.1);border-radius:16px;padding:1.5vh 3vw;">
                         <div style="text-align:center;">

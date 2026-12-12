@@ -80,7 +80,7 @@ App.TimerView = {
             root._upShown = true;
             const up = document.createElement('div');
             up.className = 'tv-timeup';
-            up.innerHTML = '<b>タイムアップ</b>';
+            up.innerHTML = '<b>時間切れ</b>';
             container.appendChild(up);
             setTimeout(() => up.remove(), 1800);
         }
