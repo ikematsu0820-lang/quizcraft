@@ -261,7 +261,8 @@ App.PublicSets = {
             </div>`;
         document.body.insertAdjacentHTML('beforeend', html);
         const ov = document.getElementById('item-menu-modal');
-        const close = () => ov.remove();
+        window.App.BottomSheet.attach(ov);
+        const close = () => window.App.BottomSheet.close(ov);
         ov.onclick = (e) => {
             if (e.target === ov) return close();
             const b = e.target.closest('[data-act]');

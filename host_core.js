@@ -1407,13 +1407,13 @@ window.App.Dashboard = {
 
         // 下から出る操作のシート — 一番使う「スタート」だけ大きく、ほかは同じ形の行で
         const I = (n) => window.App.Icons.svg(n, 20);
-        const close = "document.getElementById('item-menu-modal')?.remove()";
+        const close = "window.App.BottomSheet.close(document.getElementById('item-menu-modal'))"; // 下へしまう動き
         const kind = isSet ? `セット・${(data.questions || []).length}問` : `番組・${(data.playlist || []).length}セット`;
         // 「同じ部屋で次へ」でセットを選んでいる間は、スタートだけ（テストプレイ・編集・削除は今は要らない）
         const reuse = window.App.State.reuseRoomId;
         const sameRoom = reuse && !/^TEST-/.test(String(reuse)) ? String(reuse).replace(/[<>&"']/g, '') : '';
         const html = `
-            <div id="item-menu-modal" class="im-ov" onclick="if(event.target===this)this.remove()">
+            <div id="item-menu-modal" class="im-ov" onclick="if(event.target===this)window.App.BottomSheet.close(this)">
                 <div class="im-box" role="dialog" aria-label="${title}">
                     <div class="im-head">
                         <div class="im-title-wrap"><div class="im-title">${title}</div><div class="im-kind">${kind}</div></div>
@@ -1438,6 +1438,7 @@ window.App.Dashboard = {
             </div>
         `;
         document.body.insertAdjacentHTML('beforeend', html);
+        window.App.BottomSheet.attach(document.getElementById('item-menu-modal'));
     },
 
     // Quick Start: セットを直接スタジオに送る

@@ -146,6 +146,55 @@ App.Dialog = {
  *   <select> はそのまま残して値と change を使う。押した時だけシートを出す。
  *   option の data-main / data-sub があれば、1行目（大きく）・2行目（小さく）に分けて出す
  * ------------------------------------------------------- */
+// 下から出るシート（保存したセット・みんなのセットの操作）: スマホでは下からせり上がり、
+//   下へスワイプ・×・外側を押すと下へしまう（2026-12-12）。ov はシートの外側（.im-ov）
+window.App.BottomSheet = {
+    mobile: function () { return window.matchMedia('(max-width: 600px)').matches; },
+    attach: function (ov) {
+        const box = ov && ov.firstElementChild;
+        if (!box || !this.mobile()) return;
+        ov.classList.add('bs-on');
+        box.classList.add('bs-in');
+        let y0 = null, dy = 0, t0 = 0, drag = false;
+        box.addEventListener('touchstart', (e) => {
+            const sc = e.target.closest('.im-list');
+            if (sc && sc.scrollTop > 0) { y0 = null; return; } // 中を上へ戻している時はスクロールを優先
+            y0 = e.touches[0].clientY; t0 = Date.now(); dy = 0; drag = false;
+        }, { passive: true });
+        box.addEventListener('touchmove', (e) => {
+            if (y0 === null) return;
+            dy = e.touches[0].clientY - y0;
+            if (!drag && dy > 8) { drag = true; box.classList.remove('bs-in'); box.classList.add('bs-drag'); }
+            if (!drag) return;
+            e.preventDefault();
+            box.style.transform = `translateY(${Math.max(0, dy)}px)`;
+        }, { passive: false });
+        const end = () => {
+            if (y0 === null) return;
+            y0 = null;
+            if (!drag) return;
+            box.classList.remove('bs-drag');
+            const fast = dy > 40 && dy / Math.max(1, Date.now() - t0) > 0.5;
+            if (dy > box.offsetHeight * 0.25 || fast) this.close(ov);
+            else box.style.transform = '';
+        };
+        box.addEventListener('touchend', end);
+        box.addEventListener('touchcancel', end);
+    },
+    close: function (ov) {
+        if (!ov || !ov.isConnected || ov._closing) return;
+        ov._closing = true;
+        const box = ov.firstElementChild;
+        if (!box || !ov.classList.contains('bs-on') || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { ov.remove(); return; }
+        box.classList.remove('bs-in', 'bs-drag');
+        void box.offsetHeight;
+        box.classList.add('bs-out');
+        box.style.transform = 'translateY(100%)';
+        ov.classList.add('bs-fade');
+        setTimeout(() => ov.remove(), 240);
+    },
+};
+
 window.App.SelectSheet = {
     attach: function (select) {
         if (!select || select._sheet) return;

@@ -5871,6 +5871,16 @@ body:not(:has(#player-game-view:not(.hidden))) #toast-container { --color-primar
     .im-ov { align-items: flex-end; padding: 0; }
     .im-box { max-width: none; border-radius: 16px 16px 0 0; padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
 }
+/* スマホ: 下からせり上がる・下へしまう（dialog.js App.BottomSheet） */
+.im-ov.bs-on { animation: bsFade 0.26s ease-out; transition: background-color 0.24s; }
+.im-ov.bs-fade { background-color: rgba(0, 0, 0, 0); }
+.im-box.bs-in { animation: bsUp 0.34s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.im-box.bs-out { transition: transform 0.24s cubic-bezier(0.4, 0, 1, 1); }
+.im-box:not(.bs-drag):not(.bs-out) { transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.im-ov.bs-on .im-box::before { content: ""; display: block; width: 36px; height: 4px; margin: -8px auto 10px; border-radius: 2px; background: #3a3a42; } /* 下へスワイプでしまえる印 */
+@keyframes bsUp { from { transform: translateY(100%); } }
+@keyframes bsFade { from { background-color: rgba(0, 0, 0, 0); } }
+@media (prefers-reduced-motion: reduce) { .im-ov.bs-on, .im-box.bs-in { animation: none; } }
 #saved-items-view .dash-list-item, #public-sets-view .dash-list-item { flex-direction: row !important; justify-content: flex-start !important; text-align: left !important; }
 #saved-items-view .item-main, #public-sets-view .item-main { display: block !important; text-align: left !important; }
 #saved-items-view .item-meta, #public-sets-view .item-meta { justify-content: flex-start !important; }
