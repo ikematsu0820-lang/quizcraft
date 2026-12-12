@@ -48,7 +48,10 @@ App.HostConsole = {
         // 判定・1つ戻る・次に起きること（進行ボタンの上）
         const bar = view.querySelector('.studio-bottom-bar');
         const main = document.getElementById('console-btn-phase-main');
-        if (bar && main) {
+        // テストプレイでは進行ボタンが「見る画面」の切り替えと横並びの枠に入るので、バー直下の枠の前に置く
+        let at = main;
+        while (at && at.parentNode !== bar) at = at.parentNode;
+        if (bar && main && at) {
             const judge = document.createElement('div');
             judge.id = 'hc-judge';
             judge.className = 'hc-judge hidden';
@@ -59,7 +62,7 @@ App.HostConsole = {
                     <button type="button" class="hc-judge-ng" aria-label="不正解">✕<small>不正解</small></button>
                     <button type="button" class="hc-judge-dup hidden" aria-label="既出">既出</button>
                 </div>`;
-            bar.insertBefore(judge, main);
+            bar.insertBefore(judge, at);
             judge.querySelector('.hc-judge-ok').onclick = () => this.clickDesk('1');
             judge.querySelector('.hc-judge-ng').onclick = () => this.clickDesk('0');
             judge.querySelector('.hc-judge-dup').onclick = () => { const S = this.S(); if (S && S.judgeDuplicate) S.judgeDuplicate(); else this.clickDesk('0'); };
@@ -68,12 +71,12 @@ App.HostConsole = {
             row.id = 'hc-row';
             row.className = 'hc-row';
             row.innerHTML = `<button type="button" id="hc-back" class="hc-back" disabled>1つ戻る</button><button type="button" id="hc-mid" class="hc-back hc-mid hidden">途中経過を出す</button><button type="button" id="hc-place" class="hc-back hc-place hidden"></button><button type="button" id="hc-switch" class="hc-back hc-switch hidden">セットを切り替え</button>`;
-            bar.insertBefore(row, main);
+            bar.insertBefore(row, at);
             // 「押すと何が起きるか」は進行ボタンのすぐ上に、矢印付きで（1つ戻るの説明と間違えないように）
             const next = document.createElement('div');
             next.id = 'hc-next';
             next.className = 'hc-next';
-            bar.insertBefore(next, main);
+            bar.insertBefore(next, at);
             row.querySelector('#hc-back').onclick = () => this.back();
             row.querySelector('#hc-mid').onclick = () => this.toggleMid();
             row.querySelector('#hc-place').onclick = () => this.togglePlace();
