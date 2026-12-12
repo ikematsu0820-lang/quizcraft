@@ -322,6 +322,8 @@ App.Studio = {
             {
                 const bm = document.getElementById('btn-phase-main');
                 if (bm && bm.textContent === '次の問題へ' && this._nextLabel() !== '次の問題へ') { bm.textContent = this._nextLabel(); if (this.syncMainButton) this.syncMainButton(); }
+                // 終わりでなくなった時も戻す（ボタンが「最終結果へ」のまま、押すと次の問題へ進んでいた）
+                else if (bm && ['最終結果へ', '次のセットへ'].includes(bm.textContent) && bm.classList.contains('action-next') && this._nextLabel() !== bm.textContent) { bm.textContent = this._nextLabel(); if (this.syncMainButton) this.syncMainButton(); }
             }
             if (this._ng) this.processNumGamePick(players);
             if (this._pb) this.processPanelPick(players);
@@ -2208,7 +2210,14 @@ App.Studio = {
     // 入る場所（早押し/一斉/手動/自動…）が多いので、個別に手を入れず
     // players の変化を見て一か所で数える。
     _survivalCounted: {},
+    // 判定は1人ずつ届くので、届くたびに数えると「残り◯人」が途中の数になり、脱落したり戻ったりが揺れていた。
+    //   最後の変化から少し待って、その問題の分をまとめて1回で決める
     checkSurvival: function (players) {
+        this._survPlayers = players;
+        clearTimeout(this._survT);
+        this._survT = setTimeout(() => this._checkSurvivalNow(this._survPlayers), 350);
+    },
+    _checkSurvivalNow: function (players) {
         const conf = App.Data.currentConfig || {};
         // 勝ち抜けの「◯回ミスで失格」も同じ数え方
         const dq = conf.gameType === 'winthrough' ? (Number(conf.winDqMisses) || 0) : 0;
@@ -2219,6 +2228,19 @@ App.Studio = {
         // 残っている人の数（この問題で脱落させた分は、下で引いていく）
         let aliveLeft = Object.values(players || {}).filter(p => p && p.isAlive !== false && !p.cleared).length;
         this._survivalOutQ = this._survivalOutQ || {};
+        // この問題で新しく外れた人のうち、今回で脱落になる人がまとめて全員なら、だれも脱落させない（勝つ人がいなくなるので）
+        if (!dq) {
+            const fresh = Object.entries(players || {}).filter(([pid, p]) => p && p.isAlive !== false && !p.cleared && p.lastResult === 'lose' && !this._survivalCounted[`${qKey}:${pid}`]);
+            const outNow = fresh.filter(([, p]) => (p.survivalMisses || 0) + 1 >= lives);
+            if (outNow.length && outNow.length >= aliveLeft) {
+                fresh.forEach(([pid, p]) => {
+                    this._survivalCounted[`${qKey}:${pid}`] = true;
+                    window.db.ref(`rooms/${roomId}/players/${pid}`).update({ survivalMisses: Math.min(lives - 1, (p.survivalMisses || 0) + 1) });
+                });
+                App.Ui.showToast('全員が脱落になるので、この問題で外した人は残ります');
+                return;
+            }
+        }
         Object.entries(players || {}).forEach(([pid, p]) => {
             if (!p || p.isAlive === false || p.cleared || p.lastResult !== 'lose') return;
             const key = `${qKey}:${pid}`;
@@ -4377,8 +4399,10 @@ App.Studio = {
             // 発表のあとも「解答待ち」に戻って見えないよう、判定が済んだ人がいれば結果の数を出す
             const nWin = sortedPlayers.filter(p => resultOf(p) === 'win').length;
             const nLose = sortedPlayers.filter(p => resultOf(p) === 'lose').length;
+            // 締め切ったあとの答えなかった人（正解表示で不正解になる。前は数に入らず「不正解 0人」と出ていた）
+            const nNone = this.currentStepId >= 3 ? sortedPlayers.filter(p => p.isAlive !== false && !p.cleared && !hasAns(p) && !resultOf(p)).length : 0;
             const msg = anyAnswered ? '光っている名前を押すと<br>解答が表示されます'
-                : (nWin + nLose) > 0 || this.currentStepId >= 4 ? `<span style="white-space:nowrap;">正解 ${nWin}人</span>・<span style="white-space:nowrap;">不正解 ${nLose}人</span>`
+                : (nWin + nLose) > 0 || this.currentStepId >= 4 ? `<span style="white-space:nowrap;">正解 ${nWin}人</span>・<span style="white-space:nowrap;">不正解 ${nLose}人</span>${nNone ? `・<span style="white-space:nowrap;">無解答 ${nNone}人</span>` : ''}`
                 : '解答待ち';
             board.innerHTML = `<div style="flex:1; display:flex; align-items:center; justify-content:center; color:#666; font-size:14px; text-align:center;">${msg}</div>`;
         } else {
