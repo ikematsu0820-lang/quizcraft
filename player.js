@@ -2493,10 +2493,11 @@ function renderPlayerQuestion(q, roomId, playerId) {
                 btn.style.display = 'flex';
                 btn.style.justifyContent = 'space-between';
                 btn.style.alignItems = 'center';
-                btn.style.border = '2.5px solid #d4d8e0';
+                // 色はCSSの値で（PCは暗い面 — style_player.css の --pls-*）
+                btn.style.border = 'var(--pls-line, 2.5px solid #d4d8e0)';
                 btn.style.borderLeft = '6px solid #2979ff';
-                btn.style.background = '#ffffff';
-                btn.style.color = '#1a1a2e';
+                btn.style.background = 'var(--pls-bg, #ffffff)';
+                btn.style.color = 'var(--pls-ink, #1a1a2e)';
                 btn.style.borderRadius = '12px';
                 btn.style.width = '100%';
                 btn.style.marginBottom = '0';
@@ -2523,11 +2524,7 @@ function renderPlayerQuestion(q, roomId, playerId) {
                         if (last) { currentSelection.push(last.label); if (last.btnEl) { last.btnEl.style.opacity = '0.3'; last.btnEl.style.pointerEvents = 'none'; } }
                     }
                     updateSlots();
-                    // 全部そろったら、そのまま送る（前は全部選んでも「決定」を押す必要があった）
-                    if (currentSelection.length === n) {
-                        const ans = currentSelection.join('');
-                        setTimeout(() => { if (currentSelection.join('') === ans) submitAnswer(roomId, playerId, ans); }, 350);
-                    }
+                    // 全部そろっても、すぐには送らない（押し間違いを直せるように「決定」で送る）
                 };
                 btnContainer.appendChild(btn);
 
@@ -2555,7 +2552,6 @@ function renderPlayerQuestion(q, roomId, playerId) {
             submitBtn.textContent = '決定';
             submitBtn.disabled = true;
             submitBtn.style.marginTop = '10px';
-            submitBtn.style.display = 'none'; // 全部そろうと自動で送るので出さない
             submitBtn.onclick = () => {
                 if (currentSelection.length !== n) return;
                 submitAnswer(roomId, playerId, currentSelection.join(''));

@@ -3137,13 +3137,18 @@ App.Studio = {
     judgeBuzz: function (isCorrect) {
         this.adjustTimer(isCorrect); // 持ち時間の増減（セット全体の持ち時間の時だけ）
         if (App.Data.currentConfig.mode === 'solo') { this.judgeSolo(isCorrect); return; }
-        if (!this.buzzWinner) return;
+        // 続けて押した時、黙って捨てない（前は1.5秒以内の2回目が何の反応もなかった）
+        //   次の人に解答権が移る前 … 「次に押した人を待っています」／同じ人の判定の書き込み中 … 「判定中」
+        if (!this.buzzWinner) { App.Ui.showToast('次に押した人を待っています'); return; }
+        if (this._buzzJudging === this.buzzWinner) { App.Ui.showToast('判定中'); return; }
+        this._buzzJudging = this.buzzWinner;
 
         const roomId = App.State.currentRoomId;
         const pts = App.Data.studioQuestions[App.State.currentQIndex].points || 1;
         const action = App.Data.currentConfig.buzzWrongAction || 'reset'; // ★設定確認
 
         window.db.ref(`rooms/${roomId}/players/${this.buzzWinner}`).once('value', snap => {
+            this._buzzJudging = null;
             const p = snap.val();
             if (isCorrect) {
                 // 正解時
@@ -4012,6 +4017,18 @@ App.Studio = {
         return ng.order[ng.turnIdx % ng.order.length] || null;
     },
 
+    // 1周が終わった時、残りの項目が引く人数より少なければ、そこで終える
+    //   （前は項目数が人数で割り切れないと、1人だけ多く引けた）
+    ngRoundShort: function (pid) {
+        const ng = this._ng;
+        ng.picks = ng.picks || {};
+        ng.picks[pid] = (ng.picks[pid] || 0) + 1;
+        const active = ng.rule === 'burst' ? ng.order : this.ngActiveIds();
+        if (!active.length) return false;
+        const counts = active.map(id => ng.picks[id] || 0);
+        const roundDone = counts.every(c => c === counts[0]);
+        return roundDone && (ng.items.length - ng.used.length) < active.length;
+    },
     ngActiveIds: function () {
         const ng = this._ng;
         return ng.order.filter(id => !ng.out[id]);
@@ -4079,6 +4096,7 @@ App.Studio = {
         if (ng.rule === 'burst' && bust) this.ngFinish({ loser: pid });
         else if (ng.used.length >= ng.items.length) this.ngFinish({});
         else if (ng.rule === 'blackjack' && !this.ngActiveIds().length) this.ngFinish({});
+        else if (this.ngRoundShort(pid)) this.ngFinish({});
         this.pushNumGame();
         this.renderNumGameConsole();
     },
@@ -4583,6 +4601,11 @@ App.Studio = {
         const config = App.Data.currentConfig || {};
         const isNormalFreeWritten = (config.mode === 'normal' && q.type === 'free_written');
         const answerAttempts = config.answerAttempts || 'single';
+        // 1人が正解して問題が終わる形（順番・指名で答えが1つ）は、正解したら時計を止める（前は動き続けた）
+        if (isCorrect && ['turn', 'nominate'].includes(config.mode) && !/^(multi|ranking|assoc)/.test(q.type || '') && !(q.type === 'choice' && (q.mode === 'dobon' || q.mode === 'multi' || q.multi))) {
+            this.clearAnswerTimer();
+            this.pauseTimer();
+        }
 
         window.db.ref(`rooms/${roomId}/players/${playerId}`).once('value', snap => {
             const p = snap.val();

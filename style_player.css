@@ -1395,12 +1395,12 @@
 
 /* ヘッダー（名前・得点） */
 #player-game-view .player-status-bar {
-    background: rgba(255, 255, 255, 0.96) !important;
+    background: var(--pl-card, rgba(255, 255, 255, 0.96)) !important;
     border: none !important;
     box-shadow: 0 6px 18px rgba(30, 27, 75, 0.3) !important;
 }
-#player-game-view .player-name { color: #8a6d2c !important; text-shadow: none !important; }
-#player-game-view .score-header { color: #1f2937 !important; }
+#player-game-view .player-name { color: var(--pl-name, #8a6d2c) !important; text-shadow: none !important; }
+#player-game-view .score-header { color: var(--pl-ink, #1f2937) !important; }
 #player-game-view .score-header span:not(.score-rank) { color: #f59e0b !important; }
 /* 「○○の番です」— 読みやすい黄色の札に */
 #player-game-view .turn-header-badge {
@@ -1412,8 +1412,8 @@
 
 /* 問題文 */
 #player-game-view .player-q-text {
-    background: #fff !important;
-    color: #1f2937 !important;
+    background: var(--pl-card, #fff) !important;
+    color: var(--pl-ink, #1f2937) !important;
     border: none !important;
     border-left: 6px solid #fbbf24 !important;
     border-radius: 16px !important;
@@ -2064,7 +2064,7 @@ body.pl-mon #player-input-container .player-multi-grid { display: none; }
 .overlay-dead.pl-watch .dead-watch { display: block; color: #e5e7eb; font-size: 0.85rem; font-weight: 700; }
 
 /* 会場（モニターあり）: 問題文の代わりに「第◯問・問題はモニターで」（player.js playerQText） */
-body.pl-venue #question-text-disp { white-space: pre-line; text-align: center; align-items: center; color: #475569 !important; font-weight: 800; line-height: 1.6 !important; }
+body.pl-venue #question-text-disp { white-space: pre-line; text-align: center; align-items: center; color: var(--pl-sub, #475569) !important; font-weight: 800; line-height: 1.6 !important; }
 
 /* 会場（モニターあり）: 「問題はモニターで」のカードは小さく、その分ボタンを大きく（中身の無い白いカードが大きかった） */
 @media (orientation: portrait) {
@@ -2117,3 +2117,8 @@ body.pl-venue #question-text-disp { white-space: normal !important; }
 /* 問題の時計の帯がある時は、その場所に「あと◯秒」（player.js — 帯に重ならないように） */
 #answer-timer-disp > .tv-answer-chip { position: static; justify-content: center; box-sizing: border-box; width: 100%; font-size: 18px; padding: 6px 14px; border-width: 3px; }
 #answer-timer-disp:has(> .tv-answer-chip) #pl-clock { display: none; }
+
+/* PC（広くて高い画面）の解答者: 白いカード・白い帯が暗い地から浮くので、暗い面に（スマホは今まで通り白） */
+@media (min-width: 768px) and (min-height: 600px) {
+    #player-game-view { --pl-card: #1b1b20; --pl-ink: #f4f4f5; --pl-name: #dcc078; --pl-sub: #a1a1aa; --pls-bg: #232329; --pls-line: none; --pls-ink: #f4f4f5; }
+}
