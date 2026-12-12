@@ -1434,7 +1434,7 @@ window.App.Creator = {
         });
         if (!this.oxMode) {
             document.querySelectorAll('#creator-form-container .choice-row .choice-text-input').forEach((inp, i) => {
-                inp.placeholder = `選択肢${window.App.ChoiceLabel(i, d.cPrefixType)}`;
+                inp.placeholder = ''; // 欄の中の見本の文字は出さない（左の記号で分かる）
             });
         }
 
@@ -1579,7 +1579,7 @@ window.App.Creator = {
         const inp = document.createElement('textarea');
         inp.rows = 1;
         inp.className = 'choice-text-input grow-ta';
-        inp.placeholder = `選択肢 ${label}`;
+        inp.placeholder = '';
         inp.value = text;
         const cTextC = (window.App.Data.currentDesign || {}).cTextColor;
         inp.style.cssText = `
@@ -1693,7 +1693,7 @@ window.App.Creator = {
 
         row.innerHTML = `
             <span class="sort-label row-label" style="color:#00e5ff;font-weight:900;font-family:'Arial Black',sans-serif;margin-right:min(16px,3vw);font-size:min(1.1rem,3vw);min-width:min(22px,4vw);text-shadow:0 0 8px rgba(0,229,255,0.4);">${String.fromCharCode(65 + index)}</span>
-            <textarea rows="1" class="sort-text-input row-input grow-ta" placeholder="並べる項目" style="flex:1;background:transparent;border:none;color:#ddd;font-size:min(1rem,2.8vw);outline:none;padding:2px 0;">${String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</textarea>
+            <textarea rows="1" class="sort-text-input row-input grow-ta" placeholder="" style="flex:1;background:transparent;border:none;color:#ddd;font-size:min(1rem,2.8vw);outline:none;padding:2px 0;">${String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</textarea>
             <div class="sort-rank-box" style="width:min(36px,5vw);height:min(36px,5vw);border:2px solid #444;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-weight:900;font-size:min(1rem,2.5vw);color:#c9a24a;background:rgba(0,0,0,0.3);margin-left:8px;flex-shrink:0;">
                 ${rank || ''}
             </div>
@@ -1799,7 +1799,7 @@ window.App.Creator = {
         `;
         // 多答は順番が関係ないので番号は付けない（ランキングだけ「○位」）
         const labelText = `${idx + 1}位`;
-        const placeholder = isRanking ? `${idx + 1}位の答え` : `正解${idx + 1}`; // 番号付き（ヒント1・ヒント2 と同じ）
+        const placeholder = ''; // 欄の中の見本の文字は出さない（左の番号で分かる。2026-12-11 全形式でそろえた）
         row.innerHTML = `
             ${isRanking ? `<span class="multi-label row-label" style="color:#00e5ff;font-weight:900;font-family:'Arial Black',sans-serif;margin-right:min(16px,3vw);font-size:min(1.1rem,3vw);min-width:min(22px,4vw);text-shadow:0 0 8px rgba(0,229,255,0.4);">${labelText}</span>` : ''}
             <textarea rows="1" class="multi-text-input row-input grow-ta" placeholder="${placeholder}" style="flex:1;background:transparent;border:none;color:#ddd;font-size:min(1rem,2.8vw);outline:none;padding:2px 0;">${String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</textarea>
@@ -1814,7 +1814,7 @@ window.App.Creator = {
                 if (lbl) lbl.textContent = isRanking ? `${i + 1}位` : `${i + 1}`;
                 // 入力欄の見本の文字（○位の答え）も番号に合わせて振り直す
                 const inp = r.querySelector('.multi-text-input');
-                if (inp) inp.placeholder = isRanking ? `${i + 1}位の答え` : `正解${i + 1}`;
+                if (inp) inp.placeholder = " ";
             });
             this.updateRowSizes(parent);
         };
@@ -1836,7 +1836,7 @@ window.App.Creator = {
             flex:1; min-height:0; overflow:hidden;
         `;
         row.innerHTML = `
-            <span class="assoc-label row-label" style="color:#00e5ff;font-weight:900;font-family:'Arial Black',sans-serif;margin-right:min(16px,3vw);font-size:min(1.1rem,3vw);min-width:min(22px,4vw);text-shadow:0 0 8px rgba(0,229,255,0.4);">ヒント${idx + 1}</span>
+            <span class="assoc-label row-label" style="color:#00e5ff;font-weight:900;font-family:'Arial Black',sans-serif;margin-right:min(16px,3vw);font-size:min(1.1rem,3vw);min-width:min(22px,4vw);text-shadow:0 0 8px rgba(0,229,255,0.4);">${idx + 1}</span>
             <textarea rows="1" class="assoc-text-input row-input grow-ta" placeholder=" " style="flex:1;background:transparent;border:none;color:#ddd;font-size:min(1rem,2.8vw);outline:none;padding:2px 0;">${String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</textarea>
             <button class="btn-remove-assoc" style="background:none;border:none;color:rgba(255,255,255,0.25);font-size:var(--fs-sm);cursor:pointer;padding:2px 4px;margin-left:4px;flex-shrink:0;">×</button>
         `;
@@ -1845,7 +1845,7 @@ window.App.Creator = {
             row.remove();
             parent.querySelectorAll('.assoc-row').forEach((r, i) => {
                 const lbl = r.querySelector('.assoc-label');
-                if (lbl) lbl.textContent = `ヒント${i + 1}`;
+                if (lbl) lbl.textContent = `${i + 1}`;
             });
             this.updateRowSizes(parent);
         };
@@ -2013,7 +2013,7 @@ window.App.Creator = {
         parent.querySelectorAll('.choice-label-text').forEach((el, i) => el.textContent = window.App.ChoiceLabel(i, pType));
         // Update placeholder text too
         parent.querySelectorAll('.choice-text-input').forEach((inp, i) => {
-            inp.placeholder = `選択肢${window.App.ChoiceLabel(i, pType)}`;
+            inp.placeholder = '';
         });
         this.updateRowSizes(parent);
     },

@@ -269,6 +269,20 @@ App.Reveal = {
         this._live = { q, st };
     },
 
+    // 多答: 全部の答えを開いたあと（正解の発表）に、解説だけを下の帯で添える
+    noteStrip: function (mainText, q, st, d, conf) {
+        d = d || {};
+        conf = conf || this.viewerConf();
+        mainText.querySelectorAll('.rv-strip').forEach(e => e.remove());
+        const note = st.commentary || q.commentary || '';
+        if (!note || !this.on('rvNote', conf, d, q)) return;
+        const strip = document.createElement('div');
+        strip.className = 'rv-strip' + (this.stillKey(st) ? ' rv-still' : '');
+        this.setVars(strip, this.colors(d));
+        strip.innerHTML = `<div class="rv-note rv-note-${this.esc(this.get('rvNoteSize', conf, d, q))}">${this.esc(note)}</div>`;
+        mainText.appendChild(strip);
+    },
+
     // 解答者の答え・判定が届いたら、人数だけ差し替える
     updateLive: function () {
         const L = this._live;
@@ -462,8 +476,8 @@ App.Reveal = {
             </div>`;
         look.addEventListener('toggle', () => { this._lookOpen = look.open; });
         if (lookSet()) boxes.push([look, lookSum]); // 前に設定した問題だけ（セットと同じに戻せるように）
-        // 解説 — 正解表示の時に添える（答えが文字・選択式・並べ替え）
-        if (['text', 'choice', 'sort'].includes(kind)) {
+        // 解説 — 正解表示の時に添える（答えが文字・選択式・並べ替え・多答。多答は全部の答えを開いたあと）
+        if (['text', 'choice', 'sort', 'multi'].includes(kind)) {
             // 閉じたままでも中身が分かるように、入れた解説の頭を出す（「解説」の見出しは1回だけ）
             const noteSum = () => (s.commentary ? (String(s.commentary).length > 14 ? String(s.commentary).slice(0, 14) + '…' : String(s.commentary)) : '＋追加');
             const note = document.createElement('details');

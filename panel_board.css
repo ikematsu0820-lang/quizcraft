@@ -135,10 +135,10 @@
  * スマホ: 多答の「通常／ランキング／パネル指名」を同じ形の行に揃える
  *   左に番号（同じ色・大きさ）→ 入力欄（同じ枠）→ 右端に ×
  * ======================================================= */
-#creator-view.cm-on.cm-edit #creator-choices-list:has(> .multi-row) { counter-reset: cmn; gap: 8px !important; }
+#creator-view.cm-on.cm-edit #creator-choices-list:has(> .multi-row) { counter-reset: cmn; gap: 0 !important; }
 #creator-view.cm-on.cm-edit .multi-row {
-    display: grid !important; grid-template-columns: 2.4em minmax(0, 1fr) 28px; align-items: center !important; gap: 6px !important;
-    height: auto !important; min-height: 0 !important; padding: 2px 0 !important;
+    display: grid !important; grid-template-columns: 22px minmax(0, 1fr) 28px; align-items: center !important; gap: 6px !important;
+    height: auto !important; min-height: 44px !important; padding: 0 !important;
     border: none !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important;
 }
 /* 枠の中の入力欄と × を、行の中に直接並べる */
@@ -148,12 +148,11 @@
 #creator-view.cm-on.cm-edit .multi-row::before,
 #creator-view.cm-on.cm-edit .multi-row .multi-label,
 #creator-view.cm-on.cm-edit .pb-row .pb-no {
-    color: #6b6b75 !important; font-family: ui-monospace, Menlo, monospace !important; font-weight: 400 !important; font-size: var(--fs-sm) !important;
+    color: #8b8b95 !important; font-family: ui-monospace, Menlo, monospace !important; font-weight: 400 !important; font-size: var(--fs-md) !important;
     text-shadow: none !important; text-align: center !important; min-width: 0 !important; margin: 0 !important;
 }
 #creator-view.cm-on.cm-edit .multi-row .multi-text-input {
-    width: 100% !important; min-height: 40px !important; padding: 0 10px !important; box-sizing: border-box;
-    background: rgba(255, 255, 255, 0.06) !important; border: 1px solid #334155 !important; border-radius: 4px !important;
+    width: calc(100% - 10px) !important; min-height: 40px !important; padding: 0 10px !important; box-sizing: border-box; justify-self: end; /* 選択式などと欄の左端をそろえる */
 }
 #creator-view.cm-on.cm-edit .multi-row .btn-remove-multi,
 #creator-view.cm-on.cm-edit .pb-row .pb-del { font-size: var(--fs-md) !important; color: rgba(255, 255, 255, 0.35) !important; margin: 0 !important; padding: 0 !important; text-align: center; }

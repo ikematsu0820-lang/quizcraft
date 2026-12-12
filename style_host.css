@@ -5223,18 +5223,18 @@ details.rule-adv[open] > summary { border-bottom: 1px solid #2a2a30; }
 #creator-view.cm-on.cm-edit #creator-outside-opts * { font-size: var(--fs-sm) !important; }
 #creator-view.cm-on.cm-edit #creator-outside-opts > * { margin: 0 !important; box-sizing: border-box; }
 /* 入力欄（正解・目標・単位・誤答したパネル など）: 名前を上、欄は横幅いっぱい */
-#creator-view.cm-on.cm-edit #creator-outside-opts > label:has(input[type="text"]),
+#creator-view.cm-on.cm-edit #creator-outside-opts > label:has(input[type="text"]:not([id$="-answer"])),
 #creator-view.cm-on.cm-edit #creator-outside-opts > label:has(input[type="number"]),
 #creator-view.cm-on.cm-edit #creator-outside-opts > label:has(select) {
     order: 1; flex: 1 1 100% !important; min-width: 0 !important; display: flex !important; flex-direction: column !important; flex-wrap: nowrap !important;
     align-items: stretch !important; gap: 6px !important; white-space: normal !important; color: #8b8b95 !important; font-weight: 400;
 }
-#creator-view.cm-on.cm-edit #creator-outside-opts > label > span { color: #8b8b95 !important; font-size: var(--fs-sm) !important; }
+#creator-view.cm-on.cm-edit #creator-outside-opts > label:not(:has(input[id$="-answer"])) > span { color: #8b8b95 !important; font-size: var(--fs-sm) !important; }
 #creator-view.cm-on.cm-edit #creator-outside-opts input[type="text"],
 #creator-view.cm-on.cm-edit #creator-outside-opts input[type="number"],
 #creator-view.cm-on.cm-edit #creator-outside-opts select {
-    width: 100% !important; height: 44px !important; min-height: 44px !important; padding: 0 12px !important; font-size: var(--fs-md) !important;
-    background: #0f141c !important; color: #fff !important; border: 1px solid #2c2c33 !important; border-radius: 10px !important;
+    width: 100% !important; height: 40px !important; min-height: 40px !important; padding: 0 10px !important; font-size: var(--fs-md) !important;
+    background: #0b0b0e !important; color: #fff !important; border: 1px solid #2a2a30 !important; border-radius: 8px !important;
 }
 #creator-view.cm-on.cm-edit #creator-outside-opts input[type="text"]::placeholder { color: #6b6b74 !important; }
 /* 2〜3択の切り替え */
@@ -5421,7 +5421,8 @@ body:has(> #unified-toggle-container:not([style*="none"])) #viewer-content {
 #creator-view.cm-on.cm-edit .cimg-btn { width: 40px; height: 40px; }
 #creator-view.cm-on.cm-edit .cimg-x { width: 20px; height: 20px; font-size: var(--fs-sm); }
 /* スマホのカード型の行（多答・パネル）では、画像ボタンも列に入れる */
-#creator-view.cm-on.cm-edit .multi-row { grid-template-columns: 2.4em minmax(0, 1fr) auto auto !important; }
+#creator-view.cm-on.cm-edit .multi-row { grid-template-columns: 22px minmax(0, 1fr) auto auto !important; }
+#creator-view.cm-on.cm-edit .multi-row:has(.multi-label) { grid-template-columns: 2.4em minmax(0, 1fr) auto auto !important; }
 #creator-view.cm-on.cm-edit .pb-row { grid-template-areas: "no front label label del" ". back answer pts img" !important; }
 #creator-view.cm-on.cm-edit #pb-list.pb-qmode .pb-row { grid-template-areas: "no front label label del" ". qt pq pq ." ". at answer pts img" !important; }
 #creator-view.cm-on.cm-edit .pb-row .cimg-btn { grid-area: img; }

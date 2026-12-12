@@ -1776,11 +1776,12 @@ window.App.EditDock = {
         const lbl = el.closest('label');
         if (lbl && !el.closest('.choice-row, .sort-row, .multi-row, .assoc-row, .pb-row')) return (lbl.querySelector('span')?.textContent || '').trim();
         const row = el.closest('.choice-row, .sort-row, .multi-row, .assoc-row, .pb-row');
-        const letter = (row?.querySelector('.choice-label-text, .row-label')?.textContent || '').trim();
+        let letter = (row?.querySelector('.choice-label-text, .row-label')?.textContent || '').trim();
+        if (!letter && row?.classList.contains('multi-row')) letter = String([...row.parentElement.children].filter(r => r.classList.contains('multi-row')).indexOf(row) + 1); // 多答の番号は見た目だけ（::before）
         const kind = row?.classList.contains('choice-row') ? '選択肢'
             : row?.classList.contains('sort-row') ? '並べる項目'
             : row?.classList.contains('assoc-row') ? 'ヒント'
-            : row?.classList.contains('pb-row') ? (el.placeholder || 'パネル') : '答え';
+            : row?.classList.contains('pb-row') ? (el.placeholder || 'パネル') : row?.classList.contains('multi-row') ? '正解' : '答え';
         return `${kind} ${letter}`.trim();
     },
 

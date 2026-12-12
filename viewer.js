@@ -818,7 +818,10 @@ window.App.Viewer = {
             if ((rvKind === 'text' || rvKind === 'choice') && window.App.Reveal.holding(mainText, q, st, q.design || {})) return;
 
             // Suppress popup for ANY multi type that has a grid layout (q.c)
-            if (q.type && (q.type.startsWith('multi') || q.type.startsWith('ranking')) && Array.isArray(q.c) && q.c.length > 0) return;
+            if (q.type && (q.type.startsWith('multi') || q.type.startsWith('ranking')) && Array.isArray(q.c) && q.c.length > 0) {
+                if (window.App.Reveal) window.App.Reveal.noteStrip(mainText, q, st, q.design || {}); // 全部開いたあとに解説
+                return;
+            }
 
             // Dobon answer reveal: color-code choice grid (trap=red, safe=green) like multi-answer
             const isDobon = (q.mode === 'dobon' || q.mode === 'multi' || q.multi);

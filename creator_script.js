@@ -440,16 +440,12 @@ App.CreatorScript = {
     },
 
     // 下に固定した書く欄の高さぶん、カードの下に余白をとる
-    // 入力前の薄い文字: 1問目だけ「例：」を見せ、あとは欄の名前だけ（見本が入力済みに見えていた）
+    // 入力前の薄い文字: 欄の名前だけ。見本の例は出さない（ほかの形式とそろえた。2026-12-12）
     placeholders: function () {
         const el = document.getElementById('cs-screen');
         if (!el) return;
-        const first = !this.qs().length;
-        // ニアピン（数字予想の一斉に近い数）は、答えが数と単位。別解は無い
-        const near = !!(window.App.Data.currentConfig || {}).nearPin;
-        el.querySelector('.cs-q').placeholder = first ? (near ? '問題文　例：富士山の高さは？' : '問題文　例：日本一高い山は？') : '問題文';
-        // 別解はわざわざ知らせない（判定は司会者に任せる）。1問目だけ例を出す
-        el.querySelector('.cs-a').placeholder = first ? (near ? '例：3776m' : '例：富士山') : '';
+        el.querySelector('.cs-q').placeholder = '問題文';
+        el.querySelector('.cs-a').placeholder = '';
     },
     // キーボードが出た時、直している問題（なければ最後の問題）が見えるように
     scrollCardsToFocus: function () {
