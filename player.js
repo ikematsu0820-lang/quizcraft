@@ -1295,7 +1295,7 @@ function updateUI() {
         } else {
             // 一斉は「みんなの解答をモニターで見ています」、早押し・順番などは正解者の発表中（前は英語の札と一斉の文が残っていた）
             waitMsg.style.background = ''; waitMsg.style.color = ''; waitMsg.dataset.tone = ''; waitMsg.style.border = ''; waitMsg.style.padding = '';
-            waitMsg.innerHTML = roomConfig.mode === 'normal' ? 'みんなの解答をモニターに出しています' : '正解者を発表しています';
+            waitMsg.innerHTML = roomConfig.mode === 'normal' ? (isPhoneOnly() ? 'みんなの解答を発表中' : 'みんなの解答をモニターに出しています') : '正解者を発表しています';
         }
     }
     else if (st.step === 'reveal_correct') {
@@ -1411,7 +1411,7 @@ function renderStateBanner(st, p) {
     const mode = roomConfig.mode;
     const open = ['question', 'answering', 'reveal_q'].includes(st.step) && q;
     const esc = (t) => String(t || '').replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
-    const by = !q ? '' : (/_oral$/.test(q.type || '') || q.panel) ? 'oral' : /_written$/.test(q.type || '') ? 'written' : 'button';
+    const by = !q ? '' : (/_oral$/.test(q.type || '') || /^(multi|ranking|assoc)$/.test(q.type || '') || q.panel) ? 'oral' : /_written$/.test(q.type || '') ? 'written' : 'button';
     let kind = '', title = '', sub = '';
     // サドンデス（G13）: 同点の人だけが答える — ほかの人は見ているだけ
     if (open && st.onlyPlayers && !st.onlyPlayers[myPlayerId]) {
@@ -1773,11 +1773,7 @@ function handleNormalResponseUI(p, quizArea, waitMsg) {
         const area = document.getElementById('change-btn-area');
         if (area) area.innerHTML = '';
 
-        // 多答の場合、解答ボタンを出す
-        const oralArea = document.getElementById('player-oral-done-area');
-        if (currentQuestion && currentQuestion.type === 'multi') {
-            if (oralArea) oralArea.classList.remove('hidden');
-        }
+        // 多答の「口頭で解答」の帯は押しても何も起きないので出さない（上の帯が同じことを言う）
     }
 }
 

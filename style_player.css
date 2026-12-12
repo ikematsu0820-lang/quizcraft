@@ -1934,7 +1934,11 @@ body.pl-mon #question-text-disp { display: none !important; }
 /* 横持ち: 左にモニター、右に操作（押し面は右半分のまま） */
 @media (orientation: landscape) {
     body.pl-mon #player-monitor { position: fixed; left: 12px; top: 72px; width: calc(52vw - 24px); margin: 0; z-index: 5; }
+    /* 操作は右半分へ（モニターの下に「あなたの番です」などが隠れていた） */
+    body.pl-mon #player-game-view > :not(#player-monitor):not(#player-status-bar) { margin-left: 52vw; }
 }
+/* モニターに答えの枠が出ているので、手元の答えの枠（同じもの）は出さない */
+body.pl-mon #player-input-container .player-multi-grid { display: none; }
 
 /* 口頭の問題で結果（正解です！など）が出たら、問題文のすぐ下に出す
    （問題の欄が画面いっぱいに伸びて、結果が一番下へ押し出され、端で切れていた）。
