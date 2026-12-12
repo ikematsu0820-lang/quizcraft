@@ -1038,7 +1038,8 @@ html:has(body.cs-on), body.cs-on { overscroll-behavior-y: none; }
 /* スマホの入力画面: キーボードの真上に出る書く欄（creator_mobile.js App.EditDock）— 2026-12-11 */
 #edit-dock { position: fixed; left: 0; right: 0; top: 0; z-index: 9000; box-sizing: border-box; padding: 8px 12px 10px; background: #16161a; border-top: 1px solid #2c2c33; box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.5); }
 #edit-dock.hidden { display: none; }
-#edit-dock.ed-rise { transition: transform 0.38s cubic-bezier(0.2, 0.8, 0.2, 1); }
+#edit-dock.ed-wait { opacity: 0; }
+#edit-dock.ed-rise { transition: transform 0.38s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s ease-out; }
 @media (prefers-reduced-motion: reduce) { #edit-dock.ed-rise { transition: none; } }
 #edit-dock .ed-lbl { margin: 0 2px 6px; color: var(--qc-accent, #c9a24a); font-size: var(--fs-sm); }
 #edit-dock .ed-row { display: flex; align-items: center; gap: 8px; }

@@ -1884,8 +1884,13 @@ window.App.EditDock = {
         inp.setAttribute('enterkeyhint', last ? 'done' : 'next');
         const wasOpen = !d.classList.contains('hidden');
         d.classList.remove('hidden');
-        // 最初は画面の下の外に置き、キーボードと一緒に下から上がってくる（先に真上へ出ると早すぎて見えた）
-        if (!wasOpen) { d.classList.remove('ed-rise'); d.classList.add('ed-wait'); d.style.transform = `translateY(${window.innerHeight}px)`; }
+        // 押した時は画面の上に透明で置く（画面の外に置くと、iPhone がそこを見せようとして画面ごと動かしてしまう）。
+        //   キーボードが出る合図で、下から上がってくる（place）
+        if (!wasOpen) {
+            d.classList.remove('ed-rise'); d.classList.add('ed-wait'); d.style.transform = 'translateY(0)';
+            const se = document.scrollingElement || document.documentElement;
+            this._sy = se.scrollTop; this._openAt = Date.now();
+        }
         inp.focus();
         const len = inp.value.length;
         try { inp.setSelectionRange(len, len); } catch (e) { /* noop */ }
@@ -1903,15 +1908,21 @@ window.App.EditDock = {
         const top = vv ? vv.offsetTop : 0;
         const kb = vv && vv.height < window.innerHeight * 0.85;
         if (!kb && !force && d.classList.contains('ed-wait')) return;
+        // 開いた直後に iPhone が画面を動かしても、元の位置に戻す（書く欄だけが動く）
+        const se = document.scrollingElement || document.documentElement;
+        if (this._openAt && Date.now() - this._openAt < 1200 && se.scrollTop !== this._sy) se.scrollTop = this._sy;
+        const y = Math.max(0, top + h - d.offsetHeight);
         if (d.classList.contains('ed-wait')) {
-            // iPhone は上がり始めた時点で最後の高さを知らせるので、キーボードが上がる速さに合わせて動かす
-            d.classList.remove('ed-wait');
+            // iPhone は上がり始めた時点で最後の高さを知らせるので、少し下（キーボードの裏）から上がってくる
+            d.classList.remove('ed-rise');
+            d.style.transform = `translateY(${y + d.offsetHeight + 24}px)`;
             void d.offsetHeight;
+            d.classList.remove('ed-wait');
             d.classList.add('ed-rise');
             clearTimeout(this._tr);
             this._tr = setTimeout(() => d.classList.remove('ed-rise'), 450);
         }
-        d.style.transform = `translateY(${Math.max(0, top + h - d.offsetHeight)}px)`;
+        d.style.transform = `translateY(${y}px)`;
     },
 
     finish: function (el) {
