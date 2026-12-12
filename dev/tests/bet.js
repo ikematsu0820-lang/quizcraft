@@ -23,8 +23,11 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   for (let i = 0; i < 4; i++) { const s = await h.evaluate(() => window.App.Studio.currentStepId); if (s === 1) break; await h.evaluate(() => document.getElementById('console-btn-phase-main').click()); await h.waitForTimeout(500); }
   await h.evaluate((room) => window.__fakeDb.ref(`rooms/${room}/status`).update({ t: Date.now() }), room); await h.waitForTimeout(700);
   const lobby = await h.evaluate(() => { const b = document.querySelector('.bet-box'); return b ? `${b.querySelector('.bet-title')?.textContent || '-'} / ${b.querySelector('.bet-max').textContent}` : 'none'; });
-  await h.fill('.bet-input', '5'); await h.click('.bet-go'); await h.waitForTimeout(600);
-  const done = await h.evaluate(() => document.querySelector('.bet-done').textContent);
+  // 上限を超えたら送らずに上限を出す → 上限内で賭け直す
+  await h.fill('.bet-input', '5'); await h.click('.bet-go'); await h.waitForTimeout(400);
+  const over = await h.evaluate(() => document.querySelector('.bet-done').textContent);
+  await h.fill('.bet-input', '3'); await h.click('.bet-go'); await h.waitForTimeout(600);
+  const done = over + ' > ' + await h.evaluate(() => document.querySelector('.bet-done').textContent);
   await h.screenshot({ path: `${OUT}/bet-player.png` });
   await h.evaluate((room) => window.__fakeDb.ref(`rooms/${room}/players/x1/bet`).set({ q: 0, v: 7 }), room); await h.waitForTimeout(600);
   await h.evaluate(() => window.App.Ui.showView(document.getElementById('host-control-view'))); await h.waitForTimeout(300);

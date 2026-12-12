@@ -2920,7 +2920,11 @@ function renderBetLobby(box, st, p) {
     const go = () => {
         let v = parseInt(inp.value, 10);
         if (isNaN(v)) v = 0;
-        v = Math.max(0, Math.min(max, v));
+        // 上限を超えたら黙って直さず、送らずに上限を出す（前は何も言わずに上限へ直していた）
+        const done = box.querySelector('.bet-done');
+        if (v > max) { if (done) { done.textContent = `${max}点まで`; done.classList.add('bet-over'); } inp.focus(); inp.select(); return; }
+        if (done) done.classList.remove('bet-over');
+        v = Math.max(0, v);
         inp.value = v;
         inp.blur();
         window.db.ref(`rooms/${myRoomId}/players/${myPlayerId}/bet`).set({ q: st.qIndex, v });

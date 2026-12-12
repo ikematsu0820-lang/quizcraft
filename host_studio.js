@@ -3557,7 +3557,7 @@ App.Studio = {
                 // 正解者を速い順に（時間が分からない人は最後）
                 correct.sort((x, y) => (x.ms === null ? Infinity : x.ms) - (y.ms === null ? Infinity : y.ms));
                 correct.forEach((c, i) => {
-                    const pts = RE.correctPoints(conf, q, { rank: c.ms === null ? null : i, ms: c.ms, streak: (c.p.streak || 0) + 1 });
+                    const pts = RE.correctPoints(conf, q, { rank: c.ms === null ? null : i, ms: c.ms, streak: (c.p.streak || 0) + 1, bet: this.betOf(c.p) }); // 賭ける: 賭けた点（前は渡しておらず、正解しても0点だった）
                     const upd = {
                         periodScore: (c.p.periodScore || 0) + pts,
                         totalScore: (c.p.totalScore || 0) + pts,
@@ -4817,7 +4817,7 @@ App.Studio = {
                 const wins = [];
                 snap.forEach(ps => { const p = ps.val(); if (p && !p.lastResult && p.pendingResult === 'win') wins.push({ key: ps.key, p, ms: RE.answerElapsedMs(p, openAt) }); });
                 wins.sort((a, b) => (a.ms === null ? Infinity : a.ms) - (b.ms === null ? Infinity : b.ms));
-                wins.forEach((w, i) => { repts[w.key] = RE.correctPoints(conf, q, { rank: w.ms === null ? null : i, ms: w.ms, streak: (w.p.streak || 0) + 1 }); });
+                wins.forEach((w, i) => { repts[w.key] = RE.correctPoints(conf, q, { rank: w.ms === null ? null : i, ms: w.ms, streak: (w.p.streak || 0) + 1, bet: this.betOf(w.p) }); });
             }
             snap.forEach(pSnap => {
                 const p = pSnap.val();
