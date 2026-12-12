@@ -4744,9 +4744,17 @@ input:checked+.pro-slider:before {
     background: #111114;
     border-radius: 18px 18px 0 0;
     box-sizing: border-box;
-    animation: cmSheetUp 0.22s ease-out;
+    animation: cmSheetUp 0.34s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-@keyframes cmSheetUp { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+/* 下からせり上がり、閉じる時は下へしまう。指で下へ引ける（creator_mobile.js dismissSheet・sheetSwipe） */
+@keyframes cmSheetUp { from { transform: translateY(100%); } }
+@keyframes cmSheetFade { from { opacity: 0; } }
+#cm-sheet:not(.hidden) .cm-sheet-backdrop { animation: cmSheetFade 0.26s ease-out; transition: opacity 0.24s; }
+#cm-sheet.cm-sheet-out .cm-sheet-backdrop { opacity: 0; }
+.cm-sheet-panel:not(.cm-drag) { transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.cm-sheet-panel.cm-out { animation: none; transition: transform 0.24s cubic-bezier(0.4, 0, 1, 1); }
+.cm-sheet-head::before { content: ""; position: absolute; left: 50%; top: 4px; width: 36px; height: 4px; margin-left: -18px; border-radius: 2px; background: #3a3a42; }
+@media (prefers-reduced-motion: reduce) { .cm-sheet-panel, #cm-sheet:not(.hidden) .cm-sheet-backdrop { animation: none; } }
 .cm-sheet-head {
     position: sticky;
     top: 0;

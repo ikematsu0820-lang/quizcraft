@@ -218,7 +218,8 @@ App.CreatorMobile = {
         // お試し — この1問をその場で遊ぶ（trial.js）
         document.getElementById('cm-preview-try').onclick = () => { this.closePreview(); if (window.App.Trial) window.App.Trial.open(); };
         document.querySelectorAll('[data-cm-sheet]').forEach(b => { b.onclick = () => this.openSheet(b.dataset.cmSheet); });
-        document.querySelectorAll('#cm-sheet [data-cm-close]').forEach(b => { b.onclick = () => this.closeSheet(); });
+        document.querySelectorAll('#cm-sheet [data-cm-close]').forEach(b => { b.onclick = () => this.dismissSheet(); });
+        this.sheetSwipe();
         document.querySelectorAll('#cm-preview [data-cm-step]').forEach(b => {
             b.onclick = () => { this._previewStep = b.dataset.cmStep; this.renderPreview(); };
         });
@@ -919,6 +920,62 @@ App.CreatorMobile = {
         if (kind === 'design') this.renderSheetStage();
         App.CreatorInput.watchSheet();
         App.CreatorInput.segmentSelects(document.getElementById('cm-sheet-body'));
+    },
+
+    // 閉じる・外側・下へスワイプ: 下へしまってから閉じる（2026-12-12。前はパッと消えていた）
+    dismissSheet: function () {
+        const sh = document.getElementById('cm-sheet');
+        const panel = sh && sh.querySelector('.cm-sheet-panel');
+        if (!sh || !panel || sh.classList.contains('hidden') || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return this.closeSheet();
+        if (sh._closing) return;
+        sh._closing = true;
+        panel.classList.remove('cm-drag');
+        panel.classList.add('cm-out');
+        panel.style.transform = 'translateY(100%)';
+        sh.classList.add('cm-sheet-out');
+        setTimeout(() => {
+            sh._closing = false;
+            this.closeSheet();
+            panel.classList.remove('cm-out');
+            panel.style.transform = '';
+            sh.classList.remove('cm-sheet-out');
+        }, 240);
+    },
+    // 下へスワイプでしまう。中を上へ戻している途中（スクロールが上でない）はスクロールを優先
+    sheetSwipe: function () {
+        const sh = document.getElementById('cm-sheet');
+        const panel = sh && sh.querySelector('.cm-sheet-panel');
+        if (!panel || panel._swipe) return;
+        panel._swipe = true;
+        let y0 = null, x0 = 0, dy = 0, t0 = 0, drag = false;
+        const scrolled = (el) => { for (; el && el !== sh; el = el.parentElement) if (el.scrollTop > 0) return true; return false; };
+        panel.addEventListener('touchstart', (e) => {
+            if (scrolled(e.target)) { y0 = null; return; }
+            y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; dy = 0; t0 = Date.now(); drag = false;
+        }, { passive: true });
+        panel.addEventListener('touchmove', (e) => {
+            if (y0 === null) return;
+            dy = e.touches[0].clientY - y0;
+            const dx = e.touches[0].clientX - x0;
+            if (!drag) {
+                if (Math.abs(dx) > Math.abs(dy) || dy < -4) { y0 = null; return; } // 横の動き・上へのスクロールはそのまま
+                if (dy > 8) { drag = true; panel.classList.add('cm-drag'); }
+            }
+            if (!drag) return;
+            e.preventDefault();
+            panel.style.transform = `translateY(${Math.max(0, dy)}px)`;
+        }, { passive: false });
+        const end = () => {
+            if (y0 === null) return;
+            y0 = null;
+            if (!drag) return;
+            panel.classList.remove('cm-drag');
+            const fast = dy > 40 && dy / Math.max(1, Date.now() - t0) > 0.5;
+            if (dy > Math.min(160, panel.offsetHeight * 0.25) || fast) this.dismissSheet();
+            else panel.style.transform = '';
+        };
+        panel.addEventListener('touchend', end);
+        panel.addEventListener('touchcancel', end);
     },
 
     closeSheet: function () {
