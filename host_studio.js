@@ -1646,9 +1646,9 @@ App.Studio = {
 
                 // ★ Turn Mode: advance turnIndex
                 if (App.Data.currentConfig.mode === 'turn' && this.turnOrder.length > 0) {
-                    if (!this.turnAdvancedThisQ) {
-                        this.turnIndex = (this.turnIndex + 1) % this.turnOrder.length;
-                    }
+                    // 先頭は1問ごとに1人ずつ回す（前の問題で誰まで答えたかに関わらず、前の問題の先頭の次の人から）
+                    const qStart = Number.isInteger(this._turnQStart) ? this._turnQStart : this.turnIndex;
+                    this.turnIndex = (qStart + 1) % this.turnOrder.length;
                     this.turnIndex = this._nextEligibleTurnIndex(this.turnIndex, true);
                     this.turnAdvancedThisQ = false; // Reset for next Q
                 }
@@ -1671,7 +1671,10 @@ App.Studio = {
 
                 // Turn/Solo: show player selection screen before each question
                 const mode = App.Data.currentConfig?.mode;
-                if (mode === 'turn' || mode === 'solo') {
+                // 順番制は、確定した順番をセットの終わりまで使う（毎問の確定はしない）
+                if (mode === 'turn' && this.isTurnOrderConfirmed && this.turnOrder.length) {
+                    this.setStep(nextStep);
+                } else if (mode === 'turn' || mode === 'solo') {
                     this.isTurnOrderConfirmed = false;
                     this.turnSetupDismissed = false;
                     if (mode === 'solo') {
@@ -5485,7 +5488,7 @@ App.Studio = {
             const pTitle = App.Data.currentConfig?.periodTitle || '';
             window.db.ref(`rooms/${roomId}/status`).update({
                 step: 'standby',
-                qIndex: 0,
+                qIndex: App.State.currentQIndex || 0, // 前は0に戻り、見出しが前の問題のままに見えた
                 programTitle: pTitle,
                 turnIndex: null,
                 isTurnMode: true
