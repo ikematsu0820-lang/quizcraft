@@ -950,7 +950,7 @@ App.PanelBoard = {
                 </div>` : '';
             box.innerHTML = `
                 <div style="color:#94a3b8; font-size:12px; margin-bottom:6px; border-bottom:1px solid #333; padding-bottom:5px; display:flex; justify-content:space-between; gap:8px;">
-                    <span>${pb.panelQ ? '解答者が選んだパネルを押すと、問題がモニターに出ます。読み上げて〇✕（小さな文字が答え）' : '解答者が言ったパネルを押して〇✕（小さな文字が答え）'}</span>
+                    <span>パネル</span>
                     <span style="color:#e2e8f0; white-space:nowrap;">${who}</span>
                 </div>
                 ${nomRow}
@@ -1020,7 +1020,7 @@ App.PanelBoard = {
                         }).join('')}
                     </div>
                     ${pb.selQ && pb.sel !== null && pb.sel !== undefined && panels[pb.sel] ? `
-                    <div class="pbv-qcard">
+                    <div class="pbv-qcard${last.ok === false && last.idx === pb.sel ? ' mini' : ''}">
                         <div class="pbv-qhead"><span class="pbv-qno">${pb.sel + 1}</span>${esc(panels[pb.sel].label || '')}</div>
                         ${q.panels && q.panels[pb.sel] && q.panels[pb.sel].img ? `<img class="pbv-qimg" src="${q.panels[pb.sel].img}" alt="">` : ''}
                         <div class="pbv-qtext">${esc(pb.selQ)}</div>
@@ -1062,7 +1062,7 @@ App.PanelBoard = {
                         ${L.cells.map(row => row.map(cell).join('')).join('')}
                     </div>
                     ${sel ? `
-                    <div class="pbv-qcard">
+                    <div class="pbv-qcard${o.last && o.last.ok === false && o.last.idx === pb.sel ? ' mini' : ''}">
                         <div class="pbv-qhead">${esc(sel.label || '')}<span class="pbv-qno">${esc(sel.pts ?? '')}</span></div>
                         ${q.panels && q.panels[pb.sel] && q.panels[pb.sel].img ? `<img class="pbv-qimg" src="${q.panels[pb.sel].img}" alt="">` : ''}
                         <div class="pbv-qtext">${esc(pb.selQ)}</div>

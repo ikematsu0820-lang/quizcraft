@@ -69,6 +69,11 @@
 .pbv-qhead { display: flex; align-items: center; gap: 1.5cqw; color: #fbbf24; font-weight: 900; font-size: 4.5cqh; }
 .pbv-qno { color: #1b1300; background: #fbbf24; border-radius: 99px; padding: 0.1em 0.55em; font-family: 'Arial Black', sans-serif; font-size: 0.8em; }
 .pbv-qtext { color: #fff; font-weight: 900; font-size: 7cqh; line-height: 1.35; text-align: center; text-shadow: 0 0.3cqh 0.6cqh rgba(0,0,0,0.6); word-break: break-word; }
+/* 不正解のあと（同じ問題で次の人が答える）は、盤面を隠さないよう上の題の帯に縮める */
+.pbv-qcard.mini { top: 3cqh; bottom: auto; left: 4%; right: 4%; flex-direction: row; align-items: center; gap: 2cqw; padding: 1.4cqh 2.4cqw; animation: none; background: rgba(10, 20, 48, 0.94); }
+.pbv-qcard.mini .pbv-qhead { font-size: 3cqh; flex: none; }
+.pbv-qcard.mini .pbv-qtext { font-size: 3.6cqh; text-align: left; }
+.pbv-qcard.mini .pbv-qimg { display: none; }
 
 /* ---------- 回答者画面 ---------- */
 #player-panelboard { display: flex; flex-direction: column; gap: 8px; flex: 1; min-height: 0; }
