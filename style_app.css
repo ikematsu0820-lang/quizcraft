@@ -700,6 +700,11 @@ body.qc-auth-wait #host-login-view { visibility: hidden; }
     .ts-games { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
     .ts-grid .type-select-card { min-height: 140px; padding: 20px; }
     .ts-grid .ts-main { min-height: 140px; }
+    /* PCは横に並ぶので、一問一答だけ金色だと選ばれているように見えた。大きさだけで目立たせる */
+    .ts-grid .ts-main { background: var(--qc-s1); box-shadow: none; }
+    .ts-grid .ts-main:hover { background: var(--qc-s2); }
+    /* 説明の最後の1文字だけが次の行に落ちない（「む」「る」） */
+    .ts-desc { text-wrap: pretty; word-break: auto-phrase; }
     .ts-pic { width: 36px; height: 36px; }
 }
 

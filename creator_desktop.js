@@ -218,7 +218,7 @@ App.CreatorDesktop = {
         if (!qs.length) {
             // 空のセット: スマホと同じく書き方の見本を出す（F7）
             let memo = '';
-            try { const t = C._bulkTarget && C._bulkTarget(); const sp = t && C._bulkSpecs && C._bulkSpecs[t.specKey]; memo = (sp && sp.memo) || ''; } catch (e) { /* 見本なし */ }
+            try { memo = C._bulkMemo ? C._bulkMemo() : ''; } catch (e) { /* 見本なし */ } // ダウトは「*」が外れ（選択式の見本だと意味が逆だった）
             const board = !!(window.App.CreatorMobile && window.App.CreatorMobile.isBoardSet && window.App.CreatorMobile.isBoardSet());
             box.innerHTML = `<div class="cp-empty"><b>${board ? 'まだ盤面がない' : 'まだ問題がありません'}</b>
                 <span>${board ? '真ん中の表にジャンルと点ごとの問題を入れる' : '真ん中の画面で1問ずつ。まとめて入れる時は下の「まとめ作成」'}</span>

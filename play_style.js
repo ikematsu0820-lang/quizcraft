@@ -211,7 +211,7 @@ App.PlayStyle = {
         const qs = C.effectiveQuestionsForRestrictions ? C.effectiveQuestionsForRestrictions() : (window.App.Data.createdQuestions || []);
         const ctx = RE.context(conf, qs);
         if (ctx.isDobon) return 'ダウト（順番に回す）';
-        if (ctx.isBlackjack) return '数字予想（順番に回す）';
+        if (ctx.isBlackjack) return '数字予想（順番に引く）';
         if (ctx.nearPin) return '数字予想（一斉に近い数）';
         const who = ctx.mode === 'solo' ? '1人で' : ((RE.WHO[ctx.mode] || {}).label || '');
         const by = (RE.HOW[ctx.answerBy] || {}).label || '';
@@ -220,7 +220,12 @@ App.PlayStyle = {
         // サバイバル・勝ち抜けは点の付け方より勝ち方を出す（前はサバイバルでも「一斉・同じ点」と出ていた）
         const gameTxt = conf.gameType === 'survival' ? `サバイバル（${parseInt(conf.survivalLives) || 1}回ミスで脱落）`
             : conf.gameType === 'winthrough' ? `${Number(conf.winTarget) || 5}${conf.winBy === 'correct' ? '問正解' : '点'}で勝ち抜け` : '';
-        let s = gameTxt ? `${who}・${gameTxt}` : isButton ? `${who}・${conf.scoreType === 'ranked' ? '早い順に段々' : '同じ点'}` : `${who}・${by}`;
+        // 点の付け方の名前はルールの「配点」と同じ言葉で（rule_panel.js chips）
+        const st = conf.scoreType;
+        const stTxt = st === 'bet' ? '賭ける' : st === 'ranked' ? '早い順に段々' : st === 'time' ? '残り秒数' : st === 'hint' ? 'ヒントが少ないほど高得点'
+            : st === 'first' ? `先着${parseInt(conf.firstN) || 1}人` : '同じ点';
+        let s = gameTxt ? `${who}・${gameTxt}` : isButton ? `${who}・${stTxt}` : `${who}・${by}`;
+        if (!gameTxt && !isButton && st && st !== 'uniform' && st !== 'ranked') s += `・${stTxt}`;
         if (conf.gameType === 'territory') s += '・陣取り';
         if (ctx.writtenBuzz && ctx.wbContinue) s = '早押し・手書き・抜けて続ける';
         if (ctx.isPanel) s = `パネル・${who}`;

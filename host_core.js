@@ -768,6 +768,23 @@ window.App.Dashboard = {
         }
     },
 
+    // 保存した直後に一覧へ戻る時、届くのを待たずにその行を出す（前は1〜2秒、黒い画面のままだった）
+    rememberSaved: function (showId, key, meta) {
+        if (!showId || !key || !meta) return;
+        if (this._listShow !== showId) {
+            this._listShow = showId;
+            try { const c = JSON.parse(localStorage.getItem('qc_list_' + showId) || 'null'); this.setsData = (c && c.sets) || []; this.progsData = (c && c.progs) || []; } catch (e) { this.setsData = []; this.progsData = []; }
+        }
+        const list = Array.isArray(this.setsData) ? this.setsData.filter(x => x.key !== key) : [];
+        list.unshift({ ...meta, key });
+        this.setsData = list;
+        if (!this.progsData) this.progsData = [];
+        try {
+            const slim = (a) => a.map(({ questions, design, ...rest }) => rest);
+            localStorage.setItem('qc_list_' + showId, JSON.stringify({ sets: slim(this.setsData), progs: slim(this.progsData) }));
+        } catch (e) { }
+    },
+
     openSavedItems: function () {
         window.App.Ui.showView(window.App.Ui.views.savedItems);
         this.loadItems();

@@ -37,6 +37,11 @@
         const y = window.scrollY;
         // 作る画面の ‹ は、来た画面へ戻す（保存したセット・みんなのセットから開いた時に、形式選択へ戻っていた）
         if (target && target.id === 'creator-view' && cur && ['select-type-view', 'saved-items-view', 'public-sets-view'].includes(cur.id)) App._creatorFrom = cur.id;
+        // 左上のボタンの名前は、押すと戻る先と同じに（保存したセットから開いても「形式選択」と書いてあった）
+        if (target && target.id === 'creator-view' && cur && cur.id !== 'creator-view') {
+            const back = document.getElementById('creator-back-btn');
+            if (back) back.textContent = { 'saved-items-view': '保存したセット', 'public-sets-view': 'みんなのセット' }[App._creatorFrom] || '形式選択';
+        }
         const r = orig.apply(this, arguments);
         try {
             const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;

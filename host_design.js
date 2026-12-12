@@ -732,9 +732,19 @@ App.Design = {
         const Themes = window.App.Themes;
         const themeBody = () => {
             if (!Themes) return '';
-            const modified = Themes.isModified(design);
+            // テーマを選んでいない新しいセットは、今の見た目にいちばん近いテーマを「選択中」に（どれも選ばれていないように見えた）
+            const near = () => {
+                let best = null, bestN = Infinity;
+                (Themes.list || []).forEach(t => {
+                    const n = Object.keys(t.colors || {}).filter(k => (design[k] || '') !== (t.colors[k] || '')).length;
+                    if (n < bestN) { best = t; bestN = n; }
+                });
+                return best ? best.id : null;
+            };
+            const curTheme = design.themeId || near();
+            const modified = design.themeId ? Themes.isModified(design) : true;
             const card = (t) => {
-                const on = design.themeId === t.id;
+                const on = curTheme === t.id;
                 const c = t.colors;
                 const font = Themes.fontCss(t.font) || 'inherit';
                 Themes.ensureFont(t.font);

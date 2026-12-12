@@ -6441,7 +6441,7 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
 .cp-empty b { display: block; color: #e5e5e8; font-weight: 500; }
 .cp-empty > span { display: block; }
 .cp-empty .cp-empty-k { margin-top: 10px; color: #6b6b74; }
-.cp-empty .cp-empty-ex { margin: 4px auto 0; padding: 8px 12px; text-align: left; width: fit-content; max-width: 100%; box-sizing: border-box; background: #0c0c0f; border: 1px dashed rgba(255,255,255,0.2); border-radius: 8px; color: #a1a1aa; font: inherit; line-height: 1.6; white-space: pre-wrap; }
+.cp-empty .cp-empty-ex { margin: 4px auto 0; padding: 8px 12px; text-align: left; width: 100%; max-width: 100%; box-sizing: border-box; background: #0c0c0f; border: none; border-radius: 8px; color: #a1a1aa; font: inherit; line-height: 1.6; white-space: pre-wrap; }
 
 /* 〇×のタイル（host_creator.js paintOx）— 選んだ方は金の枠と「正解」。周りの入力欄と同じ暗い地と細い線 */
 #creator-choices-list.cf-ox .choice-correct-chk { position: absolute; opacity: 0; pointer-events: none; }
@@ -6538,3 +6538,22 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
 #creator-view:not(.cm-on) .seg-ctl { border: none; padding: 3px; }
 #creator-view:not(.cm-on) .seg-ctl button.on { box-shadow: none; }
 #creator-view:not(.cm-on) .seg-ctl button { flex: 0 0 auto; }
+/* PCの問題一覧: 文は言葉の切れ目で折る（「これは何でしょ／う？」と折れていた）。行は線で囲まず色で分ける。
+   一覧だけをスクロールし、下の「問題作成」「まとめ作成」はいつも見える所に */
+#creator-view.cp-on #cp-left { display: flex; flex-direction: column; overflow: hidden; }
+#creator-view.cp-on #cp-qlist { flex: 1 1 auto; min-height: 0; overflow-y: auto; margin: 0 -4px; padding: 0 4px; }
+#creator-view.cp-on #cp-left > .cp-col-head, #creator-view.cp-on #cp-left > button, #creator-view.cp-on #cp-left > .cp-undo, #creator-view.cp-on #cp-left > .cm-warn { flex: 0 0 auto; }
+#creator-view.cp-on .cp-qq { word-break: normal; overflow-wrap: anywhere; word-break: auto-phrase; }
+#creator-view.cp-on .cp-qrow { border-color: transparent; gap: 4px; }
+#creator-view.cp-on .cp-qrow:hover { border-color: transparent; background: #1a2130; }
+#creator-view.cp-on .cp-qrow.cp-on-row { border-color: transparent; background: rgba(201, 162, 74, 0.14); }
+#creator-view.cp-on .cp-qrow.cm-bad { border-color: transparent; }
+#creator-view.cp-on .cp-qrow .cm-handle { flex-basis: 14px; opacity: 0; transition: opacity 0.15s; }
+#creator-view.cp-on .cp-qrow:hover .cm-handle { opacity: 1; }
+#creator-view.cp-on .cp-qnum { flex-basis: 28px; }
+#creator-view.cp-on .cp-qtag.alt { box-shadow: none; background: rgba(201, 162, 74, 0.14); }
+/* PCの作る画面: お知らせは右下の角（プレビューの真下に出て答えの欄に重なっていた） */
+@media (min-width: 768px) {
+    body:has(#creator-view.cp-on:not(.hidden)) #toast-container { left: auto; right: 24px; bottom: 24px; transform: none; width: auto; max-width: 340px; }
+}
+#creator-view [data-theme-id] span { word-break: auto-phrase; text-wrap: pretty; }

@@ -85,6 +85,8 @@ App.RulePanel = {
     changed: function () {
         if (this._onChange) this._onChange();
         else this.render(this._conf, this._questions, null);
+        // 上の遊び方の札も、変えたその場で合わせる（「賭ける」にしても「同じ点」のままだった）
+        try { window.App.PlayStyle && window.App.PlayStyle.updateChip(); } catch (e) { /* noop */ }
     },
 
     // 文字を打っている間は描き直さず、遊び方の文だけ更新する

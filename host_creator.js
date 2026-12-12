@@ -2741,6 +2741,17 @@ window.App.Creator = {
         return null;
     },
 
+    // まとめ作成の見本（書く欄の薄い文字・PCの空の一覧で同じ物）。ダウトは「*」が外れ、陣取りは字と答え
+    _bulkMemo: function (target) {
+        const t = target || this._bulkTarget();
+        if (!t) return '';
+        const isDobon = !!(window.App.CreatorMobile && window.App.CreatorMobile.formatLabel && window.App.CreatorMobile.formatLabel().name === 'ダウト');
+        const isTerritory = !!(window.App.Territory && window.App.Territory.isOn && window.App.Territory.isOn(window.App.Data.currentConfig || {}));
+        if (isTerritory) return '鮪\nまぐろ\n\n鯨\nくじら';
+        if (isDobon) return '日本にある山は？\n富士山\n北岳\n*エベレスト\n槍ヶ岳\n\n果物は？\nりんご\n*にんじん\nみかん';
+        return (this._bulkSpecs[t.specKey] || {}).memo || '';
+    },
+
     renderBulkPanel: function () {
         const panel = document.getElementById('creator-bulk-panel');
         if (!panel) return;
@@ -2788,7 +2799,7 @@ window.App.Creator = {
             ${mine.length ? `<div class="bulk-mode">${segBtn('add', 'まとめて追加')}${segBtn('edit', 'まとめて編集')}</div>` : ''}
             <p class="bulk-note">${note}</p>
             <textarea id="creator-bulk-input" class="bulk-input${editMode ? ' is-edit' : ''}" placeholder="例:
-${isTerritory ? '鮪\nまぐろ\n\n鯨\nくじら' : isDobon ? '日本にある山は？\n富士山\n北岳\n*エベレスト\n槍ヶ岳\n\n果物は？\nりんご\n*にんじん\nみかん' : spec.memo}"></textarea>
+${this._bulkMemo(target)}"></textarea>
             <div id="creator-bulk-preview" class="bulk-preview"></div>
             <button type="button" id="creator-bulk-add-btn" class="bulk-add" disabled>${editMode ? 'この内容で置き換える' : 'まとめて追加'}</button>
         `;
@@ -3244,6 +3255,7 @@ ${isTerritory ? '鮪\nまぐろ\n\n鯨\nくじら' : isDobon ? '日本にある�
                 const m = window.App.Dashboard.buildSetMeta(data);
                 if (setId) { m.countLabel = m.countLabel || null; window.db.ref(`saved_sets_meta/${showId}/${ref.key}`).update(m); }
                 else window.db.ref(`saved_sets_meta/${showId}/${ref.key}`).set(m);
+                if (window.App.Dashboard.rememberSaved) window.App.Dashboard.rememberSaved(showId, ref.key, { ...m, createdAt: Date.now() });
             }
             // 公開中のセットなら「みんなのセット」の写しも新しくする（public_sets.js）
             if (setId && window.App.PublicSets) window.App.PublicSets.afterSave(ref.key);
