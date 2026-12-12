@@ -4369,6 +4369,8 @@ App.Studio = {
         // 解答ボード — 口頭で答える形式は解答が画面に届かないので出さない
         const isOralQ = !!(q && typeof q.type === 'string' && q.type.endsWith('_oral'));
         board.style.display = isOralQ ? 'none' : 'flex';
+        // 口頭の問題は解答ボードが出ないので、空いた右側を判定に使い〇✕を大きく押しやすく
+        judge.style.flex = isOralQ ? '1 1 auto' : '0 0 auto';
         const sel = sortedPlayers.find(p => p.id === this._deskSelected) || null;
         if (!sel) {
             const anyAnswered = sortedPlayers.some(p => hasAns(p) && !resultOf(p));
@@ -4417,8 +4419,8 @@ App.Studio = {
         judge.innerHTML = `
             <div style="color:#8b8b95; font-size:11px; font-weight:800; letter-spacing:0.08em;">判定</div>
             <div style="display:flex; gap:8px;">
-                <button type="button" data-desk-judge="1" style="width:56px; height:64px; border:none; border-radius:10px; font-size:28px; font-weight:900; cursor:${canJudge ? 'pointer' : 'default'}; color:${canJudge ? '#fff' : '#3f3f46'}; background:${canJudge ? '#16a34a' : '#1b1b20'};">〇</button>
-                <button type="button" data-desk-judge="0" style="width:56px; height:64px; border:none; border-radius:10px; font-size:28px; font-weight:900; cursor:${canJudge ? 'pointer' : 'default'}; color:${canJudge ? '#fff' : '#3f3f46'}; background:${canJudge ? '#dc2626' : '#1b1b20'};">✕</button>
+                <button type="button" data-desk-judge="1" style="flex:1 1 0; min-width:56px; height:${isOralQ ? 88 : 64}px; border:none; border-radius:10px; font-size:28px; font-weight:900; cursor:${canJudge ? 'pointer' : 'default'}; color:${canJudge ? '#fff' : '#3f3f46'}; background:${canJudge ? '#16a34a' : '#1b1b20'};">〇</button>
+                <button type="button" data-desk-judge="0" style="flex:1 1 0; min-width:56px; height:${isOralQ ? 88 : 64}px; border:none; border-radius:10px; font-size:28px; font-weight:900; cursor:${canJudge ? 'pointer' : 'default'}; color:${canJudge ? '#fff' : '#3f3f46'}; background:${canJudge ? '#dc2626' : '#1b1b20'};">✕</button>
             </div>
             ${selRes ? `<div style="color:${selRes === 'win' ? '#4ade80' : '#f87171'}; font-size:12px; font-weight:bold; text-align:center;">${selRes === 'win' ? '正解にしました' : '不正解にしました'}</div>` : ''}`;
         judge.querySelectorAll('[data-desk-judge]').forEach(b => {
