@@ -1827,7 +1827,8 @@ window.App.EditDock = {
         inp.setAttribute('enterkeyhint', last ? 'done' : 'next');
         const wasOpen = !d.classList.contains('hidden');
         d.classList.remove('hidden');
-        if (!wasOpen) { d.classList.add('ed-wait'); d.style.transform = 'translateY(0)'; }
+        // 最初は画面の下の外に置き、キーボードと一緒に下から上がってくる（先に真上へ出ると早すぎて見えた）
+        if (!wasOpen) { d.classList.remove('ed-rise'); d.classList.add('ed-wait'); d.style.transform = `translateY(${window.innerHeight}px)`; }
         inp.focus();
         const len = inp.value.length;
         try { inp.setSelectionRange(len, len); } catch (e) { /* noop */ }
@@ -1845,8 +1846,15 @@ window.App.EditDock = {
         const top = vv ? vv.offsetTop : 0;
         const kb = vv && vv.height < window.innerHeight * 0.85;
         if (!kb && !force && d.classList.contains('ed-wait')) return;
+        if (d.classList.contains('ed-wait')) {
+            // iPhone は上がり始めた時点で最後の高さを知らせるので、キーボードが上がる速さに合わせて動かす
+            d.classList.remove('ed-wait');
+            void d.offsetHeight;
+            d.classList.add('ed-rise');
+            clearTimeout(this._tr);
+            this._tr = setTimeout(() => d.classList.remove('ed-rise'), 450);
+        }
         d.style.transform = `translateY(${Math.max(0, top + h - d.offsetHeight)}px)`;
-        d.classList.remove('ed-wait');
     },
 
     finish: function (el) {
