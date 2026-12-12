@@ -2514,6 +2514,7 @@ App.Studio = {
     },
 
     resetPlayerStatus: function () {
+        this._pressAt = null; // 押した順の記録も問題ごとに消す
         this.closeSteal();
         if (this._ng) { this._ng = null; this.renderNumGameConsole(); }
         if (this._pb) { this._pb = null; this.renderPanelConsole(); }
@@ -3817,11 +3818,13 @@ App.Studio = {
                 const restN = correctList.length - openN;
                 const openBtns = (!isAssoc && restN > 0)
                     ? `${q.type.startsWith('ranking') ? '<button type="button" class="mans-open" data-open="bottom">下から開く</button>' : ''}<button type="button" class="mans-open" data-open="rest">残りを開く</button>` : '';
-                head.innerHTML = `<span class="mans-q">${this._multiExpanded ? String(q.q || '').replace(/</g, '&lt;') : ''}</span><span class="mans-count">${openN} / ${correctList.length} 開けた</span>${openBtns}<button type="button" class="mans-expand">${this._multiExpanded ? '閉じる' : '広げる'}</button>`;
+                head.innerHTML = `<span class="mans-q">${this._multiExpanded ? String(q.q || '').replace(/</g, '&lt;') : ''}</span><span class="mans-count">${openN} / ${correctList.length} 開けた</span>${openBtns}${isAssoc ? '' : `<button type="button" class="mans-expand">${this._multiExpanded ? '閉じる' : '広げる'}</button>`}`;
                 head.querySelectorAll('.mans-open').forEach(b => {
                     b.onclick = (e) => { e.stopPropagation(); this.openMultiAnswers(correctList.length, b.dataset.open); };
                 });
-                head.querySelector('.mans-expand').onclick = (e) => {
+                // 連想はヒントが数個で広げる必要がない（広げると多答の画面と「一覧にない」が出ていた）
+                if (isAssoc && this._multiExpanded) this._multiExpanded = false;
+                if (!isAssoc) head.querySelector('.mans-expand').onclick = (e) => {
                     e.stopPropagation();
                     this._multiExpanded = !this._multiExpanded;
                     this.renderUnifiedConsole(App.Data.players || {});
@@ -3842,12 +3845,17 @@ App.Studio = {
                     container.appendChild(ansHeader);
                 }
 
+                // 連想のヒントは1から順に開ける（前は好きな順に開けられ、ヒント3だけ開けて正解すると5点になった）
+                //   押せるのは次のヒントと、直す時のための最後に開けたヒントだけ
+                const nextHint = isAssoc ? correctList.findIndex((_, i) => !(this.revealedMultiIndices && this.revealedMultiIndices[i])) : -1;
+                const lastHint = isAssoc ? (nextHint === -1 ? correctList.length - 1 : nextHint - 1) : -1;
                 correctList.forEach((ans, idx) => {
                     const item = document.createElement('div');
                     const isRevealed = !!(this.revealedMultiIndices && this.revealedMultiIndices[idx]);
+                    const hintLocked = isAssoc && idx !== nextHint && idx !== lastHint;
 
                     // 連想のヒントは「開いた」だけで正解ではない — 正解と同じ緑と✓にしない（.hint）
-                    item.className = 'multi-ans-item' + (isRevealed ? ' revealed' : '') + (isAssoc ? ' hint' : '');
+                    item.className = 'multi-ans-item' + (isRevealed ? ' revealed' : '') + (isAssoc ? ' hint' : '') + (hintLocked ? ' locked' : '');
 
                     const isRanking = q.type.startsWith('ranking');
                     const idxLabel = isRanking ? `${idx + 1}位` : (isAssoc ? `ヒント${idx + 1}` : `${idx + 1}`);
@@ -3859,9 +3867,12 @@ App.Studio = {
                         <div class="multi-ans-check">${isAssoc ? (isRevealed ? '公開中' : '') : '✓'}</div>
                     `;
 
+                    if (hintLocked) { if (!isRevealed) item.style.opacity = '0.45'; item.style.cursor = 'default'; }
                     item.onclick = (e) => {
                         e.stopPropagation();
+                        if (hintLocked) return;
                         this.toggleMultiAnswer(idx);
+                        if (isAssoc) { this.renderUnifiedConsole(App.Data.players || {}); return; }
 
                         // Local Toggle
                         const newStatus = !!(this.revealedMultiIndices && this.revealedMultiIndices[idx]);
@@ -3928,9 +3939,15 @@ App.Studio = {
             // .filter(p => p.lastAnswer !== null || p.buzzTime) // REMOVED: Show all players for manual judging
             .sort((a, b) => {
                 // 早押しは押した順（手書きの答えが届いた時刻ではなく）
+                //   判定すると押した時刻が消えるので、問題ごとに最初に押した時刻を覚えておき、それで並べる
+                //   （前は判定した人が後ろへ回り、新しい順やばらばらに見えた）
                 const isBuzzMode = (App.Data.currentConfig || {}).mode === 'buzz';
-                const t = (p) => (isBuzzMode && p.buzzTime) ? this.buzzEffectiveTime(p) : (p.answerTime || (p.buzzTime ? this.buzzEffectiveTime(p) : Infinity));
-                return t(a) - t(b);
+                const qk = App.State.currentQIndex;
+                if (!this._pressAt || this._pressAt.q !== qk) this._pressAt = { q: qk, t: {} };
+                const mem = this._pressAt.t;
+                [a, b].forEach(p => { if (p.buzzTime && mem[p.id] === undefined) mem[p.id] = this.buzzEffectiveTime(p); });
+                const t = (p) => isBuzzMode && mem[p.id] !== undefined ? mem[p.id] : (p.answerTime || (mem[p.id] !== undefined ? mem[p.id] : Infinity));
+                return t(a) - t(b) || String(a.id).localeCompare(String(b.id));
             });
 
         this.renderAnswerDesk(sortedPlayers);

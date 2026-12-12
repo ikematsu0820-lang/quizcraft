@@ -180,6 +180,15 @@ App.Territory = {
         if (S) S.currentStepId = 2;
         this.openRound();
         this.openHost();
+        this.syncMainLabel();
+    },
+    // 盤面に入ったら、メインのボタンは「盤面を開く」に（前は「第1問 開始」のまま残っていた）
+    syncMainLabel: function () {
+        const S = this.S();
+        const b = document.getElementById('btn-phase-main');
+        if (b) { b.textContent = '盤面を開く'; b.disabled = false; b.onclick = () => this.openHost(); }
+        if (S && S.syncMainButton) S.syncMainButton();
+        if (App.HostConsole && App.HostConsole.updateProgress) App.HostConsole.updateProgress(2);
     },
     // 新しい回 — 解答権を決めるところから
     openRound: function () {
@@ -428,7 +437,7 @@ App.Territory = {
         T._origNext = S.goNext;
         S.goNext = function () {
             if (!on() || !T.tp || T.tp.phase === 'done') return T._origNext.apply(this, arguments);
-            T.openRound(); T.openHost();
+            T.openRound(); T.openHost(); T.syncMainLabel();
         };
     },
 

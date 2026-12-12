@@ -373,7 +373,24 @@ App.HostConsole = {
         const qs = window.App.Data.studioQuestions || [];
         if (!el || !qs.length) return;
         const i = (window.App.State.currentQIndex || 0) + 1;
-        el.innerHTML = `<b>第${i}問</b><span class="hc-of">／全${qs.length}問</span><span class="hc-phase">${this.PHASE[stepId] || ''}</span>`;
+        el.innerHTML = `<b>第${i}問</b><span class="hc-of">／全${qs.length}問</span><span class="hc-phase">${this.phaseText(stepId)}</span>`;
+    },
+    // 状態の札は、実際の様子に合わせる（正解者がいないのに「正解者を表示中」、数字予想が終わったのに「解答受付中」と出ていた）
+    phaseText: function (stepId) {
+        const S = this.S();
+        const conf = window.App.Data.currentConfig || {};
+        const players = Object.values(window.App.Data.players || {});
+        if (S && S._ng && S._ng.finished) return '結果';
+        if (stepId === 4) {
+            if (conf.mode === 'normal') return players.some(p => p && p.lastResult === 'win') ? '解答・正解者を表示中' : '解答を表示中';
+            return players.some(p => p && p.lastResult === 'win') ? '正解者を表示中' : '正解者なし';
+        }
+        if (stepId === 2 && conf.mode === 'normal') {
+            const alive = players.filter(p => p && p.name && p.isAlive !== false);
+            const has = (p) => p.lastAnswer !== null && p.lastAnswer !== undefined && p.lastAnswer !== '';
+            if (alive.length && alive.every(has)) return '全員解答';
+        }
+        return this.PHASE[stepId] || '';
     },
     NEXT: [
         [/番組を開始/, 'モニターにタイトルを出し、参加者を待つ画面にします'],
@@ -445,10 +462,12 @@ App.HostConsole = {
         const RE = window.App.RuleEngine;
         const list = RE.sortPlayers(Object.values(players || {}).filter(p => p && p.name), conf, 'periodScore');
         const S = this.S();
+        if (S && typeof S.currentStepId === 'number') this.updateProgress(S.currentStepId); // 解答・判定が入ったら札も合わせる
         const show = list.length > 0 && S && S.currentStepId > 0;
         el.classList.toggle('hidden', !show);
         if (!show) return;
-        el.innerHTML = list.slice(0, 3).map((p, i) => `<span><i>${i + 1}</i>${this.esc(p.name)}<b>${Number(p.periodScore) || 0}</b>${this.statusHtml(p, conf)}</span>`).join('') + (list.length > 3 ? `<em>ほか${list.length - 3}人</em>` : '');
+        const rks = RE.ranksOf(list, conf, 'periodScore'); // 同点は同じ順位（1・1・3）
+        el.innerHTML = list.slice(0, 3).map((p, i) => `<span><i>${rks[i]}</i>${this.esc(p.name)}<b>${Number(p.periodScore) || 0}</b>${this.statusHtml(p, conf)}</span>`).join('') + (list.length > 3 ? `<em>ほか${list.length - 3}人</em>` : '');
     },
     // 名前の横の小さな札（✕の数・休み・リーチ・勝ち抜け・失格）
     statusHtml: function (p, conf) {

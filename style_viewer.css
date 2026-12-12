@@ -760,7 +760,9 @@ img.q-photo.rv-img-zoom { transform: scale(3.2); }
 /* 脱落・勝ち抜けの知らせ（viewer.js announceOut） */
 .vw-out { position: absolute; left: 0; right: 0; margin: 0 auto; width: fit-content; bottom: 14cqh; z-index: 1950; display: flex; align-items: baseline; gap: 2cqw; padding: 2cqh 5cqw; border-radius: 2cqh; background: rgba(127, 29, 29, 0.92); border: 0.4cqh solid #f87171; color: #fff; pointer-events: none; animation: vwBuzzPop 0.35s cubic-bezier(0.2, 1.5, 0.4, 1) both, vwOutFade 0.4s ease-in 2.2s forwards; }
 @keyframes vwOutFade { to { opacity: 0; visibility: hidden; } }
-.vw-out.win { background: rgba(120, 83, 9, 0.92); border-color: #fbbf24; }
+.vw-out.win { top: 0; bottom: 0; height: fit-content; flex-direction: column; align-items: center; gap: 1cqh; padding: 4cqh 10cqw; background: rgba(120, 83, 9, 0.95); border-color: #fbbf24; box-shadow: 0 0 8cqh rgba(251, 191, 36, 0.55); animation: vwBuzzPop 0.45s cubic-bezier(0.2, 1.5, 0.4, 1) both, vwOutFade 0.5s ease-in 3.5s forwards; }
+.vw-out.win b { font-size: 14cqh; }
+.vw-out.win span { color: #fde68a; }
 .vw-out b { font-size: 7cqh; font-weight: 900; }
 .vw-out span { font-size: 5cqh; font-weight: 900; }
 

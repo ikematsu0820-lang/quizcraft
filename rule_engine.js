@@ -356,9 +356,15 @@ App.RuleEngine = {
         const fast = Number(c.fastBonus) || 0;
         if (fast > 0 && info.rank === 0) pts += fast;
         // 連続正解ボーナス（2問連続から）。「1問ごとに増える」は 2連続で+1倍、3連続で+2倍…
-        const bonus = Number(c.streakBonus) || 0;
-        if (bonus > 0 && (info.streak || 0) >= 2) pts += c.streakGrow ? bonus * (info.streak - 1) : bonus;
+        pts += this.streakBonusOf(c, info.streak);
         return pts;
+    },
+    // 連続正解のボーナスだけ（解答者に「+6点（連続3問 +2）」と内訳を出す時にも使う）
+    streakBonusOf: function (conf, streak) {
+        const c = conf || {};
+        const bonus = Number(c.streakBonus) || 0;
+        if (!(bonus > 0) || (streak || 0) < 2) return 0;
+        return c.streakGrow ? bonus * (streak - 1) : bonus;
     },
 
     // 賭けられる点の上限 — 持ち点まで。0点以下の人は conf.betZeroMax（既定3）まで

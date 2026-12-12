@@ -349,13 +349,14 @@ window.App.Viewer = {
             const b = prev[id] || {};
             let msg = '';
             if (p && p.isAlive === false && b.isAlive !== false) msg = `<b>${esc(p.name)}</b><span>${(this.config || {}).gameType === 'winthrough' ? '失格' : '脱落'}</span>`;
-            else if (p && p.cleared && !b.cleared) msg = `<b>${esc(p.name)}</b><span>勝ち抜け！</span>`;
+            else if (p && p.cleared && !b.cleared) msg = `<span>${p.clearedRank ? `勝ち抜け ${p.clearedRank}位` : '勝ち抜け'}</span><b>${esc(p.name)}</b>`;
             if (!msg) return;
             const el = document.createElement('div');
+            // 勝ち抜けは画面の真ん中に大きく、長めに（前は脱落と同じ小さな帯で控えめだった）
             el.className = 'vw-out' + (p.cleared ? ' win' : '');
             el.innerHTML = msg;
             stage.appendChild(el);
-            setTimeout(() => el.remove(), 2600);
+            setTimeout(() => el.remove(), p.cleared ? 4000 : 2600);
         });
     },
     // 勝ち抜け・サバイバル・タイムレースの今の状況を左上に（モニターに何も出ていなかった）
@@ -1983,7 +1984,7 @@ window.App.Viewer = {
                 html += `<div class="c-area${isOx || isMultiQ ? '' : ' c-fit'}${fill ? ' c-stretch' : ''}" style="${isOx ? oxAreaStyle : isMultiQ ? multiAreaStyle : `${gridStyle} ${cAreaStyle} ${fitStyle}`}">`;
                 q.c.forEach((c, i) => {
                     if (isOx) {
-                        html += `<div class="choice-item" style="justify-content:center; align-items:center; font-size:30vh; font-weight:900; line-height:1; color:${i === 0 ? '#ff4d4d' : '#3b82f6'}; ${d.cBgColor ? `background:${d.cBgColor};` : ''} ${d.cBorderColor ? `border:1px solid ${d.cBorderColor};` : ''} transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);">
+                        html += `<div class="choice-item" style="justify-content:center; align-items:center; font-size:30vh; font-weight:900; line-height:1; color:${i === 0 ? '#22c55e' : '#ef4444'}; ${d.cBgColor ? `background:${d.cBgColor};` : ''} ${d.cBorderColor ? `border:1px solid ${d.cBorderColor};` : ''} transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);">
                             <span class="choice-prefix" style="display:none;"></span><span>${c}</span>
                         </div>`;
                         return;
@@ -1996,7 +1997,7 @@ window.App.Viewer = {
 
                     // 正解パネルの緑は背景に負けないよう深めの色
                     // 開いたヒント（連想）は正解の緑ではなく青。最後に出す「残りの答え」は不正解の赤ではなく灰色
-                    let bgStyle = isRevealed ? `background:${isAssoc ? '#1d4ed8' : isMultiQ ? '#15803d' : '#2ecc71'};` : (d.cBgColor ? `background:${d.cBgColor};` : '');
+                    let bgStyle = isRevealed ? `background:${isAssoc ? '#15803d' : isMultiQ ? '#15803d' : '#2ecc71'};` : (d.cBgColor ? `background:${d.cBgColor};` : '');
                     if (isMissed) bgStyle = 'background:#475569;';
                     // まだ開いていない多答の枠も見えるように（前はほとんど見えなかった）
                     if (isMultiQ && !isRevealed && !isMissed && (!d.cBgColor || d.cBgColor === 'transparent')) bgStyle = 'background:rgba(255,255,255,0.07);';

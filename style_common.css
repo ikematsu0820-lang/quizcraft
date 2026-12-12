@@ -1295,8 +1295,8 @@ body.tp-open :is(#unified-toggle-container, #test-view-dock) { display: none !im
 #tp-host .tp-hint .tp-answer { color: #fbbf24; font-size: 1.25em; }
 #tp-host .tp-acts { display: flex; flex-wrap: wrap; gap: 8px; }
 #tp-host .tp-acts button { min-height: 52px; font-size: 1rem; }
-#tp-host .tp-ok { background: linear-gradient(180deg, #dc2626, #b91c1c) !important; color: #fff !important; } /* 判定の色は司会者の画面と同じ 〇=赤・✕=青 */
-#tp-host .tp-ng { background: linear-gradient(180deg, #2563eb, #1d4ed8) !important; color: #fff !important; }
+#tp-host .tp-ok { background: #16a34a !important; color: #fff !important; } /* 判定の色は司会者の画面と同じ 〇=緑・✕=赤 */
+#tp-host .tp-ng { background: #dc2626 !important; color: #fff !important; }
 #tp-host .tp-main { background: linear-gradient(135deg, #c9a24a, #a8863a) !important; color: #fff !important; padding: 0 28px !important; }
 #tp-host .tp-nom { background: #26262d; }
 #tp-host .tp-sub { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }

@@ -290,6 +290,14 @@ let _pendingBuzzAnswer = null;
 function isWrittenBuzz() {
     return roomConfig.mode === 'buzz' && currentQuestion && currentQuestion.type === 'free_written';
 }
+// 入った点と、連続正解ボーナスの内訳（「+6点（連続3問 +2）」— 前は「+6点」だけで分からなかった）
+function gainText(p) {
+    const gain = Number(p && p.lastGain) || 0;
+    const RE = window.App && window.App.RuleEngine;
+    const streak = Number(p && p.streak) || 0;
+    const bonus = RE && RE.streakBonusOf ? RE.streakBonusOf(roomConfig, streak) : 0;
+    return bonus > 0 && bonus < gain ? `+${gain}点（連続${streak}問 +${bonus}）` : `+${gain}点`;
+}
 // 正解した時の表示 — 何番目に正解したか・何点入ったか
 // （早押し×手書きで「正解した人は抜けて続ける」時は、残りの様子も）
 function winMessageHtml(p, st) {
@@ -302,7 +310,7 @@ function winMessageHtml(p, st) {
         rest = limit ? `あと${Math.max(0, limit - done)}人正解で終わり` : '残りの人で続いています';
     }
     return `<p style="margin-top:4px; font-weight:bold; font-size:1.5em;">${rankTxt}</p>`
-        + (gain !== null && gain !== 0 ? `<p style="margin-top:4px; font-weight:900; font-size:1.3em;">+${gain}点</p>` : '')
+        + (gain !== null && gain !== 0 ? `<p style="margin-top:4px; font-weight:900; font-size:1.3em;">${gainText(p)}</p>` : '')
         + (rest ? `<p style="margin-top:8px; font-size:0.9em; opacity:0.85;">${rest}</p>` : '');
 }
 
@@ -1422,7 +1430,7 @@ function renderStateBanner(st, p) {
             const cont = isWrittenBuzz() && roomConfig.wbAfterCorrect === 'continue';
             title = p.winRank && (p.winRank > 1 || cont) ? `${p.winRank}番目に正解` : '正解';
             const parts = [];
-            if (roomConfig.playerScoreView !== 'none' && p.lastGain !== undefined && p.lastGain !== null && Number(p.lastGain) !== 0) parts.push(`+${p.lastGain}点`);
+            if (roomConfig.playerScoreView !== 'none' && p.lastGain !== undefined && p.lastGain !== null && Number(p.lastGain) !== 0) parts.push(gainText(p));
             if (cont) {
                 const limit = parseInt(roomConfig.wbWinCount) || 0;
                 parts.push(limit ? `あと${Math.max(0, limit - (st.wbWinners || []).length)}人正解で終わり` : '残りの人で続いています');
@@ -1435,7 +1443,9 @@ function renderStateBanner(st, p) {
             // 多答を順番に答える時は、外れても次の自分の番でまた答えられる（1人の時はすぐ自分の番）
             const multiTurn = !!(q && /^(multi|ranking)/.test(q.type || '') && ['turn', 'nominate'].includes(mode));
             sub = multiTurn ? (st.currentAnswerer === myPlayerId ? 'もう一度あなたの番です' : 'あなたの番が来たら、また答えられます')
-                : mode === 'buzz' && pen === 'none' && roomConfig.buzzWrongAction !== 'end' ? 'まもなく、もう一度押せます' : 'この問題はもう答えられません';
+                : mode === 'buzz' && pen === 'none' && roomConfig.buzzWrongAction !== 'end' ? 'まもなく、もう一度押せます'
+                : mode === 'buzz' && pen === 'rest' ? `次の${parseInt(roomConfig.buzzRestCount) || 1}問は休み` // 前は「もう答えられません」
+                : 'この問題はもう答えられません';
             if (_lastLoseDelta < 0 && roomConfig.playerScoreView !== 'none') sub = `${_lastLoseDelta}点`.replace('-', '−') + (sub ? `　${sub}` : '');
         } else if (st.currentAnswerer === myPlayerId && mode !== 'normal') {
             kind = 'me';
@@ -2315,7 +2325,7 @@ function renderPlayerQuestion(q, roomId, playerId) {
             }
             if (isOx) {
                 btn.innerHTML = item.text;
-                btn.style.cssText += `min-height:38vh; margin:0; font-size:22vh; font-weight:900; line-height:1; text-align:center; color:${item.text === '○' ? '#ff4d4d' : '#3b82f6'} !important;`;
+                btn.style.cssText += `min-height:38vh; margin:0; font-size:22vh; font-weight:900; line-height:1; text-align:center; color:${item.text === '○' ? '#22c55e' : '#ef4444'} !important;`;
             }
 
             const colorClasses = ['btn-blue', 'btn-red', 'btn-green', 'btn-yellow', 'btn-purple', 'btn-teal'];

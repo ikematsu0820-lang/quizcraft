@@ -77,8 +77,8 @@
 #creator-inline-add-btn:active, #cm-next-btn:active, .im-start:active, .ps-go:active, #console-btn-phase-main:active { filter: brightness(0.94); transform: none; }
 
 /* 〇✕の判定ボタン — 色はそのまま（緑・赤）、グラデーションと立体の影だけやめる */
-.hc-judge-ok { background: #b91c1c !important; }
-.hc-judge-ng { background: #1d4ed8 !important; }
+.hc-judge-ok { background: #16a34a !important; }
+.hc-judge-ng { background: #dc2626 !important; }
 .hc-judge-btns button { box-shadow: none !important; }
 .hc-judge-btns button:active { transform: none; filter: brightness(0.92); }
 

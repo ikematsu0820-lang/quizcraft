@@ -1479,7 +1479,7 @@ window.App.Creator = {
                 choicesList.style.flexDirection = '';
                 const ph = (document.getElementById('creator-monitor-preview') || {}).offsetHeight || 300;
                 choicesList.querySelectorAll('.choice-text-input').forEach((inp, i) => {
-                    inp.style.setProperty('color', i === 0 ? '#ff4d4d' : '#3b82f6', 'important');
+                    inp.style.setProperty('color', i === 0 ? '#22c55e' : '#ef4444', 'important');
                     // モニターの ○× と同じく大きく（プレビューの高さ基準）
                     inp.style.setProperty('font-size', `${Math.round(ph * 0.28)}px`, 'important');
                     inp.style.setProperty('line-height', '1', 'important');
