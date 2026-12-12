@@ -240,7 +240,7 @@ App.Design = {
         // tab to merge each field's 透明 toggle / 全体背景's image button
         // directly into its own swatch instead of a separate section.
         const colorSwatch = (label, key, extraHtml = '') => `
-            <div class="ds-swatch" style="display:flex; flex-direction:column; align-items:center; gap:3px; flex:1 1 38px; min-width:0;">
+            <div class="ds-swatch ds-cell" style="display:flex; flex-direction:column; align-items:center; gap:3px;">
                 <button type="button" data-color-swatch-key="${key}" data-color-swatch-label="${label}" title="${design[key] ?? ''}" style="
                     width:100%; height:32px; box-sizing:border-box; padding:0; border:1px solid #3a3a42; border-radius:6px; cursor:pointer;
                     background:${design[key] || 'transparent'};
@@ -264,7 +264,7 @@ App.Design = {
         // differently by default.
         const CONTROL_HEIGHT = '32px';
         const miniText = (label, key) => `
-            <div style="display:flex; flex-direction:column; align-items:center; gap:3px; flex:1; min-width:0;">
+            <div class="ds-mini ds-cell" style="display:flex; flex-direction:column; align-items:center; gap:3px;">
                 <input type="text" data-key="${key}" value="${design[key] ?? ''}" style="
                     width:100%; height:${CONTROL_HEIGHT}; min-height:${CONTROL_HEIGHT}; margin:0; padding:0 4px; background:#1b1b20; border:1px solid #3a3a42;
                     border-radius:6px; color:#fff; font-size:var(--fs-sm); text-align:center; box-sizing:border-box;
@@ -273,7 +273,7 @@ App.Design = {
             </div>
         `;
         const miniSelect = (label, key, options) => `
-            <div style="display:flex; flex-direction:column; align-items:center; gap:3px; flex:1; min-width:0;">
+            <div class="ds-mini ds-cell" style="display:flex; flex-direction:column; align-items:center; gap:3px;">
                 <select data-key="${key}" style="
                     width:100%; height:${CONTROL_HEIGHT}; min-height:${CONTROL_HEIGHT}; margin:0; padding:0 2px; background:#1b1b20; border:1px solid #3a3a42;
                     border-radius:6px; color:#fff; font-size:var(--fs-sm); box-sizing:border-box;
@@ -1164,13 +1164,9 @@ App.Design = {
         };
 
         container.innerHTML = `
-            <div style="display:flex; gap:0; margin:-4px -4px 14px; border-radius:8px; overflow:hidden; border:1px solid #333;">
+            <div class="ds-tabs">
                 ${tabs.map(t => `
-                    <button type="button" class="design-subtab-btn" data-tab="${t.key}" style="
-                        flex:1 1 auto; height:32px; box-sizing:border-box; padding:0 4px; white-space:nowrap; letter-spacing:0; font-size:var(--fs-sm); font-weight:400; border:none; cursor:pointer;
-                        display:flex; align-items:center; justify-content:center;
-                        background:${this._activeDesignTab === t.key ? '#26262d' : '#1f1f24'}; color:${this._activeDesignTab === t.key ? '#e5e5e8' : '#8b8b95'};
-                    ">${t.label}</button>
+                    <button type="button" class="design-subtab-btn${this._activeDesignTab === t.key ? ' on' : ''}" data-tab="${t.key}">${t.label}</button>
                 `).join('')}
             </div>
             <div id="design-subtab-body"></div>
@@ -1178,10 +1174,7 @@ App.Design = {
         container.querySelectorAll('.design-subtab-btn').forEach(btn => {
             btn.onclick = () => {
                 this._activeDesignTab = btn.dataset.tab;
-                container.querySelectorAll('.design-subtab-btn').forEach(b => {
-                    b.style.background = (b.dataset.tab === this._activeDesignTab) ? '#26262d' : '#1f1f24';
-                    b.style.color = (b.dataset.tab === this._activeDesignTab) ? '#e5e5e8' : '#8b8b95';
-                });
+                container.querySelectorAll('.design-subtab-btn').forEach(b => b.classList.toggle('on', b.dataset.tab === this._activeDesignTab));
                 renderBody();
             };
         });

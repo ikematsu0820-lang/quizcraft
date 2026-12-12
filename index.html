@@ -20,7 +20,7 @@
     function qcCssRetry(l) { if (l.dataset.retried) return; l.dataset.retried = '1'; l.href = l.href.split('&r=')[0] + '&r=' + Date.now(); }
     </script>
     <link rel="stylesheet" href="style_common.css?v=133" onerror="qcCssRetry(this)">
-    <link rel="stylesheet" href="style_host.css?v=235" onerror="qcCssRetry(this)">
+    <link rel="stylesheet" href="style_host.css?v=236" onerror="qcCssRetry(this)">
     <link rel="stylesheet" href="style_player.css?v=142" onerror="qcCssRetry(this)">
     <link rel="stylesheet" href="style_viewer.css?v=127" onerror="qcCssRetry(this)">
     <link rel="stylesheet" href="choice_skin.css?v=5">
@@ -28,7 +28,7 @@
     <link rel="stylesheet" href="panel_board.css?v=23">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap">
     <!-- 作る側・出す側の見た目（いちばん最後に読む） -->
-    <link rel="stylesheet" href="style_app.css?v=43" onerror="qcCssRetry(this)">
+    <link rel="stylesheet" href="style_app.css?v=44" onerror="qcCssRetry(this)">
 </head>
 
 <body>
@@ -181,7 +181,7 @@
             ">
                 <!-- Bezel top bar -->
                 <div id="creator-bezel-topbar" style="
-                    padding:5px 12px; display:flex; align-items:center; gap:6px;
+                    padding:5px 12px; align-items:center; gap:6px;
                     background:linear-gradient(180deg,#222 0%,#161616 100%);
                     border-bottom:1px solid #333;
                 ">
@@ -783,7 +783,7 @@
     <script src="theme_presets.js?v=16"></script>
     <script src="timer_view.js?v=7"></script>
     <script src="bridge_view.js?v=1"></script>
-    <script src="host_design.js?v=313"></script>
+    <script src="host_design.js?v=314"></script>
     <script src="host_creator.js?v=365"></script>
     <script src="host_config.js?v=277"></script>
     <script src="host_prog_config.js?v=241"></script>

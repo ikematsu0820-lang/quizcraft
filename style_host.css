@@ -4444,10 +4444,25 @@ input:checked+.pro-slider:before {
     box-sizing: border-box;
 }
 #creator-view #creator-rules-subtabs,
-#creator-view #creator-edit-subtabs,
-#creator-view #creator-inline-design > div:first-child {
+#creator-view #creator-edit-subtabs {
     margin: -4px -4px 10px !important;
 }
+/* デザインの小さいタブ（host_design.js renderInlineChooser）— ルールの小さいタブと同じ形
+   （前は線で囲み、左右に4pxはみ出し、選んだタブが薄かった） */
+/*   スマホ（下から出るシート）は前のまま */
+.ds-tabs { display: flex; gap: 0; margin: -4px -4px 14px; border-radius: 8px; overflow: hidden; border: 1px solid #333; }
+.ds-tabs .design-subtab-btn { flex: 1 1 auto; height: 32px; box-sizing: border-box; padding: 0 4px; white-space: nowrap; letter-spacing: 0; font-size: var(--fs-sm); font-weight: 400; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; background: #1f1f24; color: #8b8b95; }
+.ds-tabs .design-subtab-btn.on { background: #26262d; color: #e5e5e8; }
+/*   PC（#creator-view の中）は線なし・はみ出しなし・折り返し可 */
+#creator-view .ds-tabs { flex-wrap: wrap; gap: 2px; margin: 0 0 12px; padding: 3px; overflow: visible; border: none; border-radius: 10px; background: var(--rf-bg, #09090b); }
+#creator-view .ds-tabs .design-subtab-btn { padding: 0 6px; border-radius: 8px; background: transparent; }
+#creator-view .ds-tabs .design-subtab-btn.on { background: var(--rf-s2, #26262d); font-weight: 500; }
+#creator-view .ds-tabs { display: grid; grid-template-columns: repeat(3, 1fr); }
+/* 色・大きさ・配置の小さな欄（host_design.js）— スマホは前のまま。PCは同じ幅・同じ高さにそろえ、プルダウンの文字が見えるように */
+.ds-cell.ds-swatch { flex: 1 1 38px; min-width: 0; }
+.ds-cell.ds-mini { flex: 1; min-width: 0; }
+#creator-view .ds-cell.ds-swatch { flex: 1 1 0; --btn-minh: 32px; }
+#creator-view .ds-cell.ds-mini { --sel-minh: 32px; --sel-pad: 0 16px 0 4px; --sel-arrow: right 3px center; --sel-arrow-size: 12px; }
 
 /* 問題作成: プレビュー側（白枠の中の入力行）は明るめに — 文字ははっきり
    白、入力欄は薄いグレー。パネル側（下のタブ類）は暗めにして目立たせない */
@@ -4873,9 +4888,14 @@ body.cm-noscroll { overflow: hidden; }
     align-items: start;
 }
 /* 右の設定パネルと重複する従来のタブは使わない */
-/* 広くないPC（768〜1099px）: 一覧とプレビューの2列。設定はプレビューの下 */
-@media (max-width: 1099px) {
-    #creator-view.cp-on #cp-layout { grid-template-columns: 260px minmax(0, 1fr); }
+/* 少し狭いPC（960〜1099px）も3列。設定は右に固定（前は2列で設定が編集の下にあり、デザインを変えると見た目が画面の外に出た） */
+@media (min-width: 960px) and (max-width: 1099px) {
+    #creator-view.cp-on { padding-left: 14px; padding-right: 14px; }
+    #creator-view.cp-on #cp-layout { grid-template-columns: 232px minmax(0, 1fr) 300px; --cp-gap: 14px; }
+}
+/* 狭いPC（768〜959px）: 一覧とプレビューの2列。設定はプレビューの下 */
+@media (min-width: 768px) and (max-width: 959px) {
+    #creator-view.cp-on #cp-layout { grid-template-columns: 240px minmax(0, 1fr); }
     #creator-view.cp-on #cp-right { grid-column: 2; position: static; max-height: none; }
 }
 #creator-view.cp-on #creator-action-bar,
@@ -5177,7 +5197,9 @@ details.rule-adv[open] > summary { border-bottom: 1px solid #2a2a30; }
 #creator-monitor-preview:hover #layout-divider .ld-tip, #layout-divider.ld-active .ld-tip { opacity: 1; }
 
 /* プレビュー上部の「標準／バラエティ枠」 */
-#creator-bezel-topbar { justify-content: flex-start; }
+#creator-bezel-topbar { display: flex; justify-content: flex-start; }
+/* PC: 場面の切り替えはデザインを開いている時だけ — 帯ごと出さない（前はタブだけ消えて空の帯が残った） */
+#creator-view.cp-on:not(.cp-design) #creator-bezel-topbar { display: none; }
 #cvf-switch { display: flex; border: 1px solid #333; border-radius: 6px; overflow: hidden; }
 #cvf-switch button { padding: 3px 9px; font-size: 0.66rem; font-weight: bold; border: none; cursor: pointer; color: #c9c9cf; background: #1b1b20; margin: 0; min-height: 0; }
 #cvf-switch button.on { background: #c9a24a; color: #1a1000; }
