@@ -1466,7 +1466,7 @@ App.Studio = {
 
             case 5: // 正解表示 (Answer)
                 if (q.isAnsHidden) {
-                    if (App.Data.currentConfig.mode !== 'buzz' && ['choice', 'sort', 'letter_select'].includes(q.type)) {
+                    if (App.Data.currentConfig.mode !== 'buzz' && ['choice', 'sort', 'letter_select'].includes(q.type) && !this._isDoutQ(q)) { // ダウトは1人ずつ判定済み（前はここで全員を判定し、セーフの人・まだ選んでいない人まで✕になった）
                         this.judgeSimultaneous();
                     }
                     if (App.Data.currentConfig.mode === 'normal' && q.type === 'free_written' &&
@@ -1593,7 +1593,7 @@ App.Studio = {
                 });
 
                 // Automatic Judging for Choice / Sort / Letter Select (Skip for Buzz or Written)
-                if (App.Data.currentConfig.mode !== 'buzz' && ['choice', 'sort', 'letter_select'].includes(q.type)) {
+                if (App.Data.currentConfig.mode !== 'buzz' && ['choice', 'sort', 'letter_select'].includes(q.type) && !this._isDoutQ(q)) { // ダウトは1人ずつ判定済み（前はここで全員を判定し、セーフの人・まだ選んでいない人まで✕になった）
                     this.judgeSimultaneous();
                 }
 
@@ -3616,6 +3616,7 @@ App.Studio = {
         });
     },
 
+    _isDoutQ: function (q) { return !!(q && q.type === 'choice' && (q.mode === 'dobon' || q.mode === 'multi' || q.multi)); },
     judgeBuzzAuto: function (playerId, player, q) {
         if (!player || !q) return;
         let isCor = false;

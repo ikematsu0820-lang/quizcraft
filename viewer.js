@@ -830,9 +830,8 @@ window.App.Viewer = {
                 mainText.querySelectorAll('.choice-item').forEach((el, i) => {
                     const isTrap = trapSet.has(i);
                     el.style.background = isTrap ? 'var(--th-bad, #ff5555)' : 'var(--th-good, #2ecc71)';
-                    el.style.border = '3px solid #fff';
                     el.style.color = isTrap ? 'var(--th-bad-text, #fff)' : 'var(--th-good-text, #fff)';
-                    el.style.transform = isTrap ? 'scale(1.0)' : 'scale(1.05)';
+                    el.style.transform = 'none'; // 大きさは変えない（前はセーフだけ大きくして、ダウトの枠が縮んで並びがずれて見えた）
                     el.style.transition = 'all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
                     const prefix = el.querySelector('.choice-prefix');
                     if (prefix) { prefix.style.display = ''; prefix.style.color = '#fff'; }
@@ -1831,6 +1830,18 @@ window.App.Viewer = {
         if (window.App.LayoutEditor) window.App.LayoutEditor.applyToViewer(contentBox, q); // 問題と解答の枠の割合
         if (window.App.ChoiceSkin) window.App.ChoiceSkin.applyToViewer(container, contentBox, q, st); // ボタンの形・テロップ・外枠
         if (window.App.ItemImage) window.App.ItemImage.injectViewer(contentBox, q); // 選択肢などの小枠の画像
+        // ダウト: 選ばれてセーフだった選択肢に印（前はモニターで区別されなかった）
+        if (q && q.type === 'choice' && (q.mode === 'dobon' || q.mode === 'multi' || q.multi) && Array.isArray(st.takenChoices) && st.step !== 'reveal_correct') {
+            const trapSet = new Set(Array.isArray(q.correct) ? q.correct.map(Number) : [Number(q.correct)]);
+            contentBox.querySelectorAll('.choice-item').forEach((el, i) => {
+                const taken = st.takenChoices.map(Number).includes(i);
+                if (!taken) return;
+                const trap = trapSet.has(i);
+                el.classList.add(trap ? 'dt-trap' : 'dt-safe');
+                el.style.background = trap ? 'var(--th-bad, #dc2626)' : 'var(--th-good, #16a34a)';
+                el.style.color = trap ? 'var(--th-bad-text, #fff)' : 'var(--th-good-text, #fff)';
+            });
+        }
     },
 
     _renderQuestionLayoutInner: function (container, contentBox, q, st = {}, revealedMulti = {}) {
