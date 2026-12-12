@@ -655,7 +655,7 @@ window.App.Creator = {
             container.appendChild(sortDiv);
 
             // 順番をリセットはプレビューの外（行の高さを広く取るため）
-            outsideHint('右の四角を正しい順にタップ');
+            outsideHint('右の四角を正しい順に押す');
             outsideButton('btn-reset-sort-ranks', '順番をリセット', () => this.resetSortRanks(sortDiv));
 
             // See the choice branch's comment above re: data.c.length.
@@ -1799,11 +1799,11 @@ window.App.Creator = {
             cursor:pointer; transition:background 0.2s;
             flex:1; min-height:0; overflow:hidden;
         `;
-        // 多答は順番が関係ないので番号は付けない（ランキングだけ「○位」）
+        // 多答は順番が関係ないので番号は控えめに（いくつ書いたか数えられるように。PCだけ出す）。ランキングは「○位」
         const labelText = `${idx + 1}位`;
         const placeholder = ''; // 欄の中の見本の文字は出さない（左の番号で分かる。2026-12-11 全形式でそろえた）
         row.innerHTML = `
-            ${isRanking ? `<span class="multi-label row-label" style="color:#00e5ff;font-weight:900;font-family:'Arial Black',sans-serif;margin-right:min(16px,3vw);font-size:min(1.1rem,3vw);min-width:min(22px,4vw);text-shadow:0 0 8px rgba(0,229,255,0.4);">${labelText}</span>` : ''}
+            ${isRanking ? `<span class="multi-label row-label" style="color:#00e5ff;font-weight:900;font-family:'Arial Black',sans-serif;margin-right:min(16px,3vw);font-size:min(1.1rem,3vw);min-width:min(22px,4vw);text-shadow:0 0 8px rgba(0,229,255,0.4);">${labelText}</span>` : `<span class="multi-no">${idx + 1}</span>`}
             <textarea rows="1" class="multi-text-input row-input grow-ta" placeholder="${placeholder}" style="flex:1;background:transparent;border:none;color:#ddd;font-size:min(1rem,2.8vw);outline:none;padding:2px 0;">${String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</textarea>
             <button class="btn-remove-multi" style="background:none;border:none;color:rgba(255,255,255,0.25);font-size:var(--fs-sm);cursor:pointer;padding:2px 4px;margin-left:4px;flex-shrink:0;">×</button>
         `;
@@ -1814,6 +1814,8 @@ window.App.Creator = {
             parent.querySelectorAll('.multi-row').forEach((r, i) => {
                 const lbl = r.querySelector('.multi-label');
                 if (lbl) lbl.textContent = isRanking ? `${i + 1}位` : `${i + 1}`;
+                const no = r.querySelector('.multi-no');
+                if (no) no.textContent = i + 1;
                 // 入力欄の見本の文字（○位の答え）も番号に合わせて振り直す
                 const inp = r.querySelector('.multi-text-input');
                 if (inp) inp.placeholder = " ";

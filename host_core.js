@@ -1717,7 +1717,8 @@ window.App.GrowText = {
     oneLine: function (el) {
         const M = window.App.CreatorMobile;
         const mobile = M && M.isMobile && M.isMobile();
-        return !mobile && !!el.closest('#creator-monitor-preview');
+        // PCでも、連想のヒント・多答・並べ替えの行（.row-input）は長い文を折り返して全部見せる（切れて読めなかった）
+        return !mobile && !!el.closest('#creator-monitor-preview') && !el.classList.contains('row-input');
     },
     fit: function (el) {
         if (!el || !el.isConnected) return;
@@ -1731,6 +1732,10 @@ window.App.GrowText = {
         el.style.setProperty('height', 'auto', 'important');
         const h = el.scrollHeight;
         if (h > 0) el.style.setProperty('height', h + 'px', 'important');
+        // PCのプレビューの行は高さを分け合うので、折り返した行だけ文字の分まで広げる
+        const row = el.closest('#creator-monitor-preview .assoc-row, #creator-monitor-preview .multi-row, #creator-monitor-preview .sort-row');
+        const M = window.App.CreatorMobile;
+        if (row && !(M && M.isMobile && M.isMobile())) row.style.minHeight = h > 30 ? `${h + 10}px` : '';
     },
     fitAll: function (root) {
         (root || document).querySelectorAll('textarea.grow-ta').forEach(el => this.fit(el));

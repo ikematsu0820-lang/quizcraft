@@ -6532,3 +6532,9 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
 #creator-view:not(.cm-on) #ng-items-list { --ng-h: 32px; --ng-bd: 1px solid transparent; --ng-r: 6px; --ng-fs: var(--fs-md); gap: 6px 12px; }
 #creator-view:not(.cm-on) #creator-outside-opts { --ng-ctl-h: 32px; --sel-minh: 32px; --glb-bd: none; --btn-minh: 32px; row-gap: 8px; padding-top: 8px; padding-bottom: 8px; }
 #creator-view:not(.cm-on) #creator-outside-opts:has(#ng-rule) .grid-layout-btn { margin-right: auto; }
+.multi-no { display: none; }
+#creator-view:not(.cm-on) .multi-no { display: inline-block; flex: 0 0 auto; min-width: 22px; margin-right: 12px; color: #6b6b74; font-size: var(--fs-sm); font-family: var(--sw-mono); text-align: right; }
+/* PC: 切り替え（通常／ランキング など）は線で囲まない — 選んだ物は色だけで分かる */
+#creator-view:not(.cm-on) .seg-ctl { border: none; padding: 3px; }
+#creator-view:not(.cm-on) .seg-ctl button.on { box-shadow: none; }
+#creator-view:not(.cm-on) .seg-ctl button { flex: 0 0 auto; }
