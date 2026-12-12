@@ -4438,7 +4438,9 @@ App.Studio = {
         }
 
         // 判定（選んだ人が解答済み・未判定の時だけ押せる）
-        const canJudge = !!(sel && hasAns(sel) && (multiTurnQ ? sel.id === activeId : !resultOf(sel)));
+        // 正解を表示したあとは判定しない（前は押せて「不正解にしました」と出るのに、点は〇のままだった。直す時は「1つ戻る」）
+        const afterReveal = !!this._correctShown || this.currentStepId >= 5;
+        const canJudge = !afterReveal && !!(sel && hasAns(sel) && (multiTurnQ ? sel.id === activeId : !resultOf(sel)));
         const selRes = resultOf(sel);
         judge.innerHTML = `
             <div style="color:#8b8b95; font-size:11px; font-weight:800; letter-spacing:0.08em;">判定</div>
@@ -4451,7 +4453,8 @@ App.Studio = {
             b.onclick = () => {
                 if (!canJudge) {
                     // 押しても何も起きないと分からないので、何をすればよいかを出す
-                    if (mode === 'nominate' && !this._nominatedId) App.Ui.showToast('先に答える人を指名（参加者を見る → 名前を押す）');
+                    if (afterReveal) App.Ui.showToast('判定は正解表示の前まで（直す時は「1つ戻る」）');
+                    else if (mode === 'nominate' && !this._nominatedId) App.Ui.showToast('先に答える人を指名（参加者を見る → 名前を押す）');
                     else if (mode === 'buzz' && !this.buzzWinner) App.Ui.showToast('まだだれも押していません');
                     else if (sel && resultOf(sel)) App.Ui.showToast('この人はもう判定しました');
                     else App.Ui.showToast('判定できる解答がまだありません');
