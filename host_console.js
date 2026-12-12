@@ -168,7 +168,9 @@ App.HostConsole = {
         const auto = dout || (['choice', 'sort', 'letter_select'].includes(q.type) && ((window.App.Data.currentConfig || {}).mode === 'normal'));
         document.getElementById('console-judge-panel')?.classList.toggle('hc-auto-judge', auto);
         // パネルを全部開いた（ボードが終わった）あとは〇✕を出さない（押しても何も起きなかった）
-        const show = can && [2, 3].includes(step) && !(S && S._ng) && !auto && !(S && S._pb); // パネルはボードの横の〇✕で判定する（前は下にも〇✕が出て、〇が「別解」になっていた）
+        // 陣取りは盤面の画面の〇✕で判定する（下にも出すと、マスを選ぶ前から別の問題の「正解：◯◯」が出ていた）
+        const tpOn = !!(window.App.Territory && window.App.Territory.isOn && window.App.Territory.isOn(window.App.Data.currentConfig));
+        const show = can && [2, 3].includes(step) && !(S && S._ng) && !auto && !(S && S._pb) && !tpOn; // パネルはボードの横の〇✕で判定する（前は下にも〇✕が出て、〇が「別解」になっていた）
         bar.classList.toggle('hidden', !show);
         // 多答は「既出」も（✕と同じ扱い。モニターに「既出」と出る）
         const dup = /^(multi|ranking)/.test(q.type || '');

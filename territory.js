@@ -483,18 +483,30 @@ App.Territory = {
         else if (tp.phase === 'pick') msg = mine ? 'あなたの番 — マスを選んで、答えを言う' : `${nm(tp.picking)} さん、何番？`;
         else if (tp.phase === 'judge') msg = `${nm(tp.picking)} さん　${tp.cur + 1}番「${this.esc((tp.labels || [])[tp.cur] || '')}」`;
         else if (tp.phase === 'result' && tp.last) msg = tp.last.wrong ? `${nm(tp.last.by)} さん　${tp.last.idx + 1}番は不正解` : `${nm(tp.last.by)} さんが ${tp.last.idx + 1}番を取りました${(tp.last.flips || []).length ? `（${tp.last.flips.length}枚ひっくり返し）` : ''}`;
-        ov.innerHTML = `${tp.prompt ? `<div class="tp-prompt">${this.esc(tp.prompt)}</div>` : ''}<div class="tp-msg">${msg}</div><div class="tp-board">${this.boardHtml(tp, players, { pickable: mine, fresh, names: this._role === 'viewer' })}</div>`;
+        // 1回目のタップで光らせたマスは、描き直しても光らせたまま（前は0.7秒ごとの描き直しで消え、2回目が1回目に戻って選べなかった）
+        const armKey = `${tp.seq}|${tp.round}|${tp.picking}`;
+        if (!mine || this._armKey !== armKey) { this._armed = null; this._armKey = armKey; }
+        const html = `${tp.prompt ? `<div class="tp-prompt">${this.esc(tp.prompt)}</div>` : ''}<div class="tp-msg">${mine && this._armed !== null ? `もう一度押すと ${this._armed + 1}番に決定` : msg}</div><div class="tp-board">${this.boardHtml(tp, players, { pickable: mine, fresh, names: this._role === 'viewer' })}</div>`;
+        // 中身が同じなら書き直さない（押している最中に差し替わると、タップが消える）
+        if (ov._html === html && !fresh) return;
+        ov._html = html;
+        ov.innerHTML = html;
+        if (mine && this._armed !== null) ov.querySelector(`.tp-cell[data-tp="${this._armed}"]`)?.classList.add('tp-armed');
         // 取ったマスは取り直せないので、同じマスを2回タップで決める（T5 — 数字予想・ダウトと同じ）
         if (mine) ov.querySelectorAll('.tp-cell.can').forEach(c => {
             c.onclick = () => {
-                if (!c.classList.contains('tp-armed')) {
+                const idx = parseInt(c.dataset.tp);
+                if (this._armed !== idx) {
+                    this._armed = idx;
                     ov.querySelectorAll('.tp-armed').forEach(x => x.classList.remove('tp-armed'));
                     c.classList.add('tp-armed');
                     const m = ov.querySelector('.tp-msg');
-                    if (m) m.textContent = `もう一度押すと ${parseInt(c.dataset.tp) + 1}番に決定`;
+                    if (m) m.textContent = `もう一度押すと ${idx + 1}番に決定`;
+                    ov._html = null;
                     return;
                 }
-                window.db.ref(`rooms/${this._watchRoom}/players/${me}/tpPick`).set(parseInt(c.dataset.tp));
+                this._armed = null;
+                window.db.ref(`rooms/${this._watchRoom}/players/${me}/tpPick`).set(idx);
             };
         });
     },
