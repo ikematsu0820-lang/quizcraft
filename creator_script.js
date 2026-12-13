@@ -873,3 +873,23 @@ App.SwipeBack = {
         el.addEventListener('touchcancel', end);
     }
 };
+
+// 形式を選ぶ画面・サウンド編集: 右へスワイプでメニューへ（「メニュー」の ‹ と同じ。スマホだけ）
+(function () {
+    const hook = () => {
+        ['select-type-view', 'sound-library-view'].forEach(id => {
+            const v = document.getElementById(id);
+            const btn = v && v.querySelector('.back-to-menu');
+            if (!v || !btn) return;
+            App.SwipeBack.attach(v, {
+                can: () => window.innerWidth < 768 && !v.classList.contains('hidden') && !document.querySelector('.qd-ov'),
+                target: () => v,
+                back: () => {
+                    v.style.transition = 'transform 0.22s ease-out'; v.style.transform = 'translateX(100%)';
+                    setTimeout(() => { btn.click(); v.style.transition = ''; v.style.transform = ''; }, 220);
+                },
+            });
+        });
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hook); else hook();
+})();
