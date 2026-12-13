@@ -314,3 +314,18 @@ textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
 #cg-wrap .pbg-cell.cg-bad { background: rgba(220, 38, 38, 0.22); box-shadow: none; color: #fecaca; }
 #cg-wrap .pbg-cell.cg-bad b { color: #f87171; }
 #cg-wrap .pbg-cell.cg-bad.on { box-shadow: inset 0 0 0 2px var(--qc-accent, #c9a24a); }
+
+/* ジャンルと点数: 左の列は行ごとの点（入力）と、行を足す「＋」— panel_board.js renderGenreTabs
+   高さはマスと同じ 52px の箱で決める（入力欄の高さは作る画面の共通の決まりに任せて、箱の中で真ん中に） */
+.pbg-board .pbg-col { flex-basis: 52px; }
+.pbg-board .pbg-col-pts { flex: 0 0 44px; }
+.pbg-board .pbg-col-add { flex: 0 0 32px; }
+.pbg-pts-head { cursor: default; color: #8b8b95; }
+.pbg-ptcell { box-sizing: border-box; height: 52px; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: #1b1b20; cursor: text; }
+.pbg-rowpts {
+    box-sizing: border-box; width: 100%; margin: 0; padding: 0 2px; border: none; border-radius: 8px;
+    background: transparent; color: var(--qc-accent, #c9a24a); font-family: ui-monospace, Menlo, monospace; font-size: var(--fs-sm); text-align: center; -moz-appearance: textfield;
+}
+.pbg-rowpts::-webkit-outer-spin-button, .pbg-rowpts::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.pbg-ptcell:focus-within { box-shadow: inset 0 0 0 2px var(--qc-accent, #c9a24a); }
+.pbg-rowpts:focus { outline: none; }

@@ -519,8 +519,20 @@ App.PanelBoard = {
         });
         this.showGenre(board, this._gTab || 0);
     },
+    // 行ごとの点（行 j の点 = その行にマスがある最初のジャンルの点）
+    boardRowPts: function (board) {
+        const out = [];
+        board.querySelectorAll('.pbq-genre').forEach(sec => {
+            sec.querySelectorAll('.pbq-item').forEach((it, j) => {
+                if (out[j] === undefined || out[j] === '') out[j] = ((it.querySelector('.pbq-pts') || {}).value || '').trim();
+            });
+        });
+        return out;
+    },
     addNewGenre: function (board) {
-        const sec = this.addGenre(board, { name: '', items: [10, 20, 30, 40].map(pts => ({ pts, pq: '', answer: '' })) });
+        // 新しいジャンルは今の行の点で（行が無ければ 10〜40）
+        const rp = this.boardRowPts(board);
+        const sec = this.addGenre(board, { name: '', items: (rp.length ? rp : [10, 20, 30, 40]).map(pts => ({ pts, pq: '', answer: '' })) });
         this.showGenre(board, [...board.querySelectorAll('.pbq-genre')].indexOf(sec), 0);
         sec.querySelector('.pbq-gname')?.focus();
     },
@@ -565,29 +577,48 @@ App.PanelBoard = {
         sel.i = Math.max(0, Math.min(sel.i, selRows.length - 1));
         this._bSel = sel; this._gTab = sel.g;
         const val = (r, c) => ((r.querySelector(c) || {}).value || '').trim();
-        grid.innerHTML = secs.map((sec, k) => {
+        // 左の列は行ごとの点（その行の全ジャンルの点をまとめて変える）。下の「＋」で行ごと足す（2026-12-14 持ち主の指示）
+        const rowPts = this.boardRowPts(board);
+        const ptsCol = `<div class="pbg-col pbg-col-pts"><span class="pbg-head pbg-pts-head">点</span>${rowPts.map((v, j) =>
+            `<label class="pbg-ptcell"><input type="number" inputmode="numeric" class="pbg-rowpts" data-j="${j}" value="${this.esc(v)}" aria-label="${j + 1}行目の点"></label>`).join('')}<button type="button" class="pbg-cell pbg-add pbg-rowadd" aria-label="行を追加">＋</button></div>`;
+        grid.innerHTML = ptsCol + secs.map((sec, k) => {
             const name = sec.querySelector('.pbq-gname').value.trim() || String(k + 1);
             const cells = [...sec.querySelectorAll('.pbq-item')].map((r, j) => {
-                const q = val(r, '.pbq-q'), a = val(r, '.pbq-a');
+                const q = val(r, '.pbq-q'), a = val(r, '.pbq-a'), pt = val(r, '.pbq-pts');
                 const cls = (q && a ? ' has' : (q || a ? ' part' : '')) + (k === sel.g && j === sel.i ? ' on' : '');
-                return `<button type="button" class="pbg-cell${cls}" data-g="${k}" data-i="${j}"><b>${this.esc(val(r, '.pbq-pts') || '-')}</b><span>${this.esc(a.slice(0, 12))}</span></button>`;
+                // 点は左の列に出すので、行の点と違う時だけマスにも出す
+                const own = pt !== String(rowPts[j] ?? '') ? `<b>${this.esc(pt || '-')}</b>` : '';
+                return `<button type="button" class="pbg-cell${cls}" data-g="${k}" data-i="${j}">${own}<span>${this.esc(a.slice(0, 12))}</span></button>`;
             }).join('');
-            return `<div class="pbg-col"><button type="button" class="pbg-head${k === sel.g ? ' on' : ''}" data-g="${k}"><i style="background:${this.CAT_COLORS[k % this.CAT_COLORS.length]}"></i><span>${this.esc(name)}</span></button>${cells}<button type="button" class="pbg-cell pbg-add" data-g="${k}" aria-label="問題を追加">＋</button></div>`;
+            return `<div class="pbg-col"><button type="button" class="pbg-head${k === sel.g ? ' on' : ''}" data-g="${k}"><i style="background:${this.CAT_COLORS[k % this.CAT_COLORS.length]}"></i><span>${this.esc(name)}</span></button>${cells}</div>`;
         }).join('') + `<div class="pbg-col pbg-col-add"><button type="button" class="pbg-head pbg-gadd" aria-label="ジャンルを追加">＋</button></div>`;
         secs.forEach((sec, k) => sec.classList.toggle('pbq-on', k === sel.g));
         this.showOnly([...board.querySelectorAll('.pbq-item')], selRows[sel.i] || null);
         grid.querySelectorAll('.pbg-cell[data-i]').forEach(b => { b.onclick = (ev) => { ev.stopPropagation(); this.showGenre(board, Number(b.dataset.g), Number(b.dataset.i)); }; });
         grid.querySelectorAll('.pbg-head[data-g]').forEach(b => { b.onclick = (ev) => { ev.stopPropagation(); this.showGenre(board, Number(b.dataset.g)); secs[Number(b.dataset.g)]?.querySelector('.pbq-gname')?.focus(); }; });
-        grid.querySelectorAll('.pbg-add').forEach(b => {
-            b.onclick = (ev) => {
-                ev.stopPropagation();
-                const k = Number(b.dataset.g), items = secs[k].querySelector('.pbq-items');
-                const last = [...items.querySelectorAll('.pbq-pts')].map(x => Number(x.value)).filter(n => !isNaN(n) && n > 0).pop();
-                this.addBoardItem(items, { pts: last ? last + 10 : 10, pq: '', answer: '' });
-                this.showGenre(board, k, items.querySelectorAll('.pbq-item').length - 1);
-                board.querySelector('.pbq-item.pbg-sel .pbq-q')?.focus();
+        // 行の点を変える → その行の全ジャンルの点を同じにする
+        grid.querySelectorAll('.pbg-rowpts').forEach(inp => {
+            inp.onclick = (ev) => ev.stopPropagation();
+            inp.oninput = () => {
+                const j = Number(inp.dataset.j);
+                secs.forEach(sec => { const it = sec.querySelectorAll('.pbq-item')[j]; const f = it && it.querySelector('.pbq-pts'); if (f) f.value = inp.value; });
             };
+            inp.onchange = () => this.renderGenreTabs(board);
         });
+        // 行を足す — 全ジャンルに1マスずつ（点は前の行＋前の行との差。1行だけなら＋10）
+        grid.querySelector('.pbg-rowadd').onclick = (ev) => {
+            ev.stopPropagation();
+            const nums = rowPts.map(Number).filter(n => !isNaN(n));
+            const last = nums.length ? nums[nums.length - 1] : 0;
+            const step = nums.length > 1 ? (last - nums[nums.length - 2]) || 10 : 10;
+            const n = rowPts.length;
+            secs.forEach(sec => {
+                const items = sec.querySelector('.pbq-items');
+                while (items.querySelectorAll('.pbq-item').length < n) this.addBoardItem(items, { pts: '', pq: '', answer: '' });
+                this.addBoardItem(items, { pts: last + step, pq: '', answer: '' });
+            });
+            this.showGenre(board, sel.g, n);
+        };
         grid.querySelector('.pbg-gadd').onclick = (ev) => { ev.stopPropagation(); this.addNewGenre(board); };
     },
     addBoardItem: function (items, it) {
