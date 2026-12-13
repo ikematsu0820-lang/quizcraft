@@ -41,6 +41,13 @@ App.Dialog = {
 .qd-check input { width:20px; height:20px; margin:0; accent-color:var(--qc-accent, #c9a24a); }
 .qd-btn.qd-plain { background:none; color:#c9c9cf; }
 .qd-btn.qd-text-danger { background:none; color:#e5e5e8; box-shadow:inset 0 0 0 1px rgba(255,255,255,0.16); } /* 消える方の選択も色は付けず、枠だけ（前は赤字） */
+/* PCは文字の4段（--fs-*）にそろえる（スマホは今のまま） */
+@media (min-width: 768px) {
+  .qd-title { font-size:var(--fs-md, 16px); }
+  .qd-msg, .qd-check { font-size:var(--fs-sm, 14px); }
+  .qd-btn, .qd-opt { font-size:var(--fs-sm, 14px); }
+  .qd-opt small, .qd-grp { font-size:var(--fs-xs, 12px); }
+}
 @keyframes qdFade { from { opacity:0; } }
 @keyframes qdUp { from { transform:translateY(10px); opacity:0; } }
 @media (max-width:600px) {

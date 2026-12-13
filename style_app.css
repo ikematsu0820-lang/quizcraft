@@ -1127,6 +1127,15 @@ html:has(body.cs-on), body.cs-on { overscroll-behavior-y: none; }
     #creator-view.cp-on #cp-extra #creator-options-extra:empty { display: none; }
     #creator-view.cp-on #cp-extra #creator-bulk-panel:not(.hidden) { height: auto; min-height: 420px; }
     #cp-mode-slot { display: none; }
+    /* 問題ごとの欄（解説など）も文字の4段にそろえる（PCだけ。スマホは cm-edit 側で決めている） */
+    #creator-view.cp-on .rv-qbox > summary, #creator-view.cp-on .rv-qbox > summary small { font-size: var(--fs-sm); font-weight: 400; }
+    #creator-view.cp-on .rv-qgrid label { font-size: var(--fs-xs); font-weight: 500; }
+    #creator-view.cp-on .rv-qgrid select, #creator-view.cp-on .rv-qgrid textarea, #creator-view.cp-on .rv-qgrid input { font-size: var(--fs-sm); }
+    #creator-view.cp-on .rv-qgrid small { font-size: var(--fs-xs); font-weight: 400; }
+    #creator-view.cp-on .bulk-pc-head b { font-size: var(--fs-sm); font-weight: 500; }
+    #creator-view.cp-on .bulk-mode-btn { font-size: var(--fs-sm); font-weight: 400; }
+    #creator-view.cp-on .bulk-mode-btn.on { font-weight: 500; }
+    .sm-empty { font-size: var(--fs-sm); }
     #creator-view.cp-on #cp-mode-slot:not(.hidden) { display: flex; margin: 0 0 12px; }
 }
 
