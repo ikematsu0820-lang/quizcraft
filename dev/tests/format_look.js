@@ -4,7 +4,7 @@ const TAG = process.env.TAG || 'now';
 const OUT = path.join(__dirname, 'out', 'formats-' + TAG); fs.mkdirSync(OUT, { recursive: true });
 const APP = 'file://' + path.resolve(__dirname, '../../index.html');
 const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
-const TYPES = (process.env.TYPES || 'free,assoc_group,choice,sort,multi_group,panel_quiz,dobon,territory,num_group').split(',');
+const TYPES = (process.env.TYPES || 'free,assoc_group,choice,sort,multi_group,panel_quiz,card_game,territory,num_group').split(',');
 (async () => {
   const b = await chromium.launch(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {});
   for (const [w, h, dev] of [[1440, 900, 'pc'], [390, 844, 'sp']]) {

@@ -258,7 +258,7 @@ App.CreatorDesktop = {
         if (fmt) {
             const PB = window.App.PanelBoard, conf = window.App.Data.currentConfig || {};
             const sub = FL.name === 'パネルクイズ' && PB ? (PB.board ? 'ジャンルと点数' : conf.panelFlip ? '陣取り' : '番号を指名') : '';
-            fmt.textContent = sub ? `${FL.name} / ${sub}` : FL.name;
+            fmt.textContent = sub ? `${FL.name} / ${sub}` : FL.group ? `${FL.group} / ${FL.sub}` : FL.name;
         }
 
         const check = window.App.QuizCheck;

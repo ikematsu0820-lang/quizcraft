@@ -198,6 +198,34 @@ App.PlayStyle = {
         this.updateChip();
     },
 
+    // カードの作り方のタブ「ダウト／数字を足す」— どちらもカードを選び、ハズレを避けるか数字を足すか（2026-12-13 持ち主の指示）。
+    //   パネルクイズのタブ（panel_board.js renderStyleTabs）と同じ形・同じ所。中身の形が違うので、まだ何も保存していない時だけ
+    cardKind: function (C) {
+        const t = C && C.currentType;
+        return t === 'choice_multi' ? 'dobon' : t === 'numgame' ? 'sum' : null;
+    },
+    renderCardTabs: function (C) {
+        document.querySelectorAll('#card-style-tabs').forEach(el => el.remove());
+        const cur = this.cardKind(C);
+        if (!cur || (window.App.Data.createdQuestions || []).length || C.editingIndex !== null) return;
+        const area = document.getElementById('creator-monitor-q-area');
+        if (!area || !area.parentNode) return;
+        const tabs = document.createElement('div');
+        tabs.id = 'card-style-tabs';
+        tabs.className = 'pb-style-tabs';
+        tabs.setAttribute('role', 'tablist');
+        tabs.innerHTML = [['dobon', 'ダウト'], ['sum', '数字を足す']].map(([v, t]) =>
+            `<button type="button" role="tab" aria-selected="${v === cur}" data-style="${v}" class="${v === cur ? 'on' : ''}">${t}</button>`).join('');
+        area.parentNode.insertBefore(tabs, area);
+        tabs.querySelectorAll('button').forEach(b => {
+            b.onclick = () => {
+                if (b.dataset.style === cur) return;
+                if (b.dataset.style === 'sum') C.initWithType('num_group');
+                else this.open('dobon', (preset) => this.start('dobon', preset));
+            };
+        });
+    },
+
     // 数字予想の「一斉に近い数」（ニアピン）— 一問一答の手書きを一斉で、答えは数（conf.nearPin）
     startNear: function () {
         this.start('free', { type: 'free_written', id: 'near', label: '一斉・ニアピン',
@@ -256,4 +284,17 @@ App.PlayStyle = {
         try { App.PlayStyle.updateChip(); } catch (e) { console.warn('play_style chip', e); }
         return r;
     };
+})();
+
+// 書く画面を描くたびに、カードのタブも描き直す
+(function () {
+    const C = window.App && window.App.Creator;
+    if (!C || !C.renderForm || C.renderForm._cardTabs) return;
+    const orig = C.renderForm;
+    C.renderForm = function () {
+        const r = orig.apply(this, arguments);
+        try { window.App.PlayStyle.renderCardTabs(this); } catch (e) { /* noop */ }
+        return r;
+    };
+    C.renderForm._cardTabs = true;
 })();

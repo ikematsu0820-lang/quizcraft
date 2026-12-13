@@ -42,9 +42,11 @@ App.CreatorMobile = {
         if (T && T.isOn && T.isOn(conf)) return { name: '陣取りパネル', count: `${qs.length}マス` };
         let info = {};
         try { info = (window.App.Config && window.App.Config.deriveTypeInfo) ? window.App.Config.deriveTypeInfo(qs) : {}; } catch (e) { info = {}; }
-        if ((sel && sel.value === 'dobon') || info.isDobon) return { name: 'ダウト', count: `${qs.length}問` };
+        // カード（ダウト／数字を足す）— name は中の判定に使うので前のまま、見せる名前は group / sub
+        if ((sel && sel.value === 'dobon') || info.isDobon) return { name: 'ダウト', group: 'カード', sub: 'ダウト', count: `${qs.length}問` };
         const t = C.currentType || (qs[0] && qs[0].type) || (sel && sel.value) || '';
         if (conf.nearPin && /^free/.test(t)) return { name: '数字予想', count: `${qs.length}問` };
+        if (/numgame|num_group/.test(t)) return { name: '数字予想', group: 'カード', sub: '数字を足す', count: `${qs.length}問` };
         const name = /^free/.test(t) ? '一問一答' : /^assoc/.test(t) ? '連想クイズ' : /^choice/.test(t) ? '選択式' : t === 'sort' ? '並べ替え'
             : /^(multi|ranking)/.test(t) ? '多答クイズ' : /numgame|num_group/.test(t) ? '数字予想' : (this.TYPE_LABELS[sel && sel.value] || '問題');
         return { name, count: `${qs.length}問` };
@@ -705,7 +707,7 @@ App.CreatorMobile = {
         const sel = document.getElementById('creator-q-type');
         const chip = document.getElementById('cm-type-chip');
         const boardSet = this.isBoardSet();
-        if (chip) chip.textContent = this.formatLabel().name;
+        if (chip) { const F = this.formatLabel(); chip.textContent = F.group || F.name; }
         // パネルクイズは1セット1盤面 — 盤面ができたら「追加」「まとめて貼り付け」は出さない
         const hasBoard = boardSet && qs.length > 0;
         document.getElementById('cm-add-btn')?.classList.toggle('hidden', hasBoard);

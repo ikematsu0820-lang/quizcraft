@@ -14,11 +14,11 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await h.goto(APP); await h.waitForTimeout(800);
   const c = await ctx.newPage();
   await c.goto(APP); await c.waitForTimeout(800);
-  // 作る画面: 数字予想のカード → 「一斉に近い数」
+  // 作る画面: 数字予想のカード（一斉に近い数）
   await c.evaluate(() => { window.App.State.currentShowId = 'S'; window.App.Ui.showView(document.getElementById('select-type-view')); });
   await c.click('#select-type-view .type-select-card[data-type="num_group"]'); await c.waitForTimeout(300);
   await c.screenshot({ path: `${OUT}/near-pick.png` });
-  await c.evaluate(() => [...document.querySelectorAll('.qd-btn')].find(x => x.textContent === '一斉に近い数').click()); await c.waitForTimeout(800);
+  await c.waitForTimeout(500); // 数字予想は一斉に近い数だけ（順番に引くはカードへ）
   const made = await c.evaluate(() => { const c = window.App.Data.currentConfig; const F = window.App.CreatorMobile.formatLabel(); return `${F.name}/${c.mode}/${c.nearPin}/${window.App.Creator.currentType}`; });
   await c.screenshot({ path: `${OUT}/near-create.png` });
   await c.click('#cs-screen .cs-dialbtn'); await c.waitForTimeout(300); await c.click('.cs-fab[data-sheet="rules"]'); await c.waitForTimeout(600);

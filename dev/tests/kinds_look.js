@@ -12,7 +12,7 @@ const SAMPLES = {
 };
 (async () => {
   const b = await chromium.launch(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {});
-  for (const kind of ['free', 'choice', 'sort', 'multi_group', 'assoc_group', 'num_group', 'panel_quiz', 'dobon', 'territory']) {
+  for (const kind of ['free', 'choice', 'sort', 'multi_group', 'assoc_group', 'num_group', 'panel_quiz', 'card_game', 'territory']) {
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
     await ctx.addInitScript({ path: path.resolve(__dirname, '../fakefb.js') });
     const p = await ctx.newPage();

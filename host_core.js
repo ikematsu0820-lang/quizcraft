@@ -465,17 +465,14 @@ window.App.bindEvents = function () {
                 window.App.PanelBoard.setStyle(window.App.Creator, 'board');
                 return;
             }
-            // 数字予想は「順番に引く」と「一斉に近い数（ニアピン）」の2つ — 問題の書き方が違うので先に選ぶ
-            if (type === 'num_group' && window.App.Dialog && window.App.PlayStyle && window.App.Creator) {
-                // 2つの違いを1行ずつ。外を押さなくてもやめられるように「やめる」も（テストの報告）
-                window.App.Dialog.choose('順番に引く … 1人ずつ項目を引いて、合計を目標の数に近づける\n一斉に近い数 … 全員が数を書き、正解に一番近い人の勝ち', [
-                    { label: '順番に引く', value: 'turn', kind: 'ok' },
-                    { label: '一斉に近い数', value: 'near', kind: 'ok' },
-                    { label: 'やめる', value: null, kind: 'plain' },
-                ], { title: '数字予想' }).then(v => {
-                    if (v === 'turn') window.App.Creator.initWithType('num_group');
-                    else if (v === 'near') window.App.PlayStyle.startNear();
-                });
+            // カード（2026-12-13 持ち主の指示でダウトと数字予想の「順番に引く」を1つに）— まずダウトで開き、作り方は上のタブ（play_style.js renderCardTabs）
+            if (type === 'card_game' && window.App.PlayStyle && window.App.Creator) {
+                window.App.PlayStyle.open('dobon', (preset) => window.App.PlayStyle.start('dobon', preset));
+                return;
+            }
+            // 数字予想は「一斉に近い数（ニアピン）」だけ（順番に引くはカードへ移した）
+            if (type === 'num_group' && window.App.PlayStyle && window.App.Creator) {
+                window.App.PlayStyle.startNear();
                 return;
             }
             // 問題の形式は、次に遊び方を選んでから入力画面へ（play_style.js）
@@ -916,9 +913,10 @@ window.App.Dashboard = {
         const conf = setData.config || {};
         if (qs.some(q => q && (q.panelStyle === 'board' || (q.panel && Array.isArray(q.panels) && /^(multi|choice)/.test(String(q.type || '')))))) return 'パネルクイズ';
         if (conf.gameType === 'territory') return '陣取りパネル';
-        if (qs.some(q => q && (q.mode === 'dobon' || (q.type === 'choice' && q.mode === 'multi')))) return 'ダウト';
+        if (qs.some(q => q && (q.mode === 'dobon' || (q.type === 'choice' && q.mode === 'multi')))) return 'カード'; // ダウトと数字を足すは「カード」
         const t = String((qs[0] || {}).type || '');
-        if (t === 'numgame' || (conf.nearPin && /^free/.test(t))) return '数字予想';
+        if (t === 'numgame') return 'カード';
+        if (conf.nearPin && /^free/.test(t)) return '数字予想';
         if (/^free|^letter_select/.test(t)) return '一問一答';
         if (/^choice/.test(t)) return '選択式';
         if (t === 'sort') return '並べ替え';
@@ -1079,7 +1077,7 @@ window.App.Dashboard = {
         const byNew = (a, b) => ts(b) - ts(a);
         const byName = (a, b) => String(a.title || '').localeCompare(String(b.title || ''), 'ja', { numeric: true }) || byNew(a, b);
         const fmt = (d) => d.questions ? this.formatOf(d) : (d.format || '');
-        const FMT = ['一問一答', '選択式', '並べ替え', '多答クイズ', '連想クイズ', '数字予想', 'パネルクイズ', '陣取りパネル', 'ダウト'];
+        const FMT = ['一問一答', '選択式', '並べ替え', '多答クイズ', '連想クイズ', '数字予想', 'パネルクイズ', '陣取りパネル', 'カード'];
         const fmtRank = (d) => { const i = FMT.indexOf(fmt(d)); return i < 0 ? FMT.length : i; };
         const cmp = order === 'old' ? (a, b) => -byNew(a, b)
             : order === 'name' ? byName
