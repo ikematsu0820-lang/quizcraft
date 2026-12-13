@@ -277,7 +277,8 @@ App.Config = {
         this.wireAdvancedBlocks(area);
         area.querySelectorAll('.ans-attempt-btn').forEach(btn => {
             btn.onclick = () => {
-                area.querySelectorAll('.ans-attempt-btn').forEach(b => b.classList.remove('active', 'on'));
+                // 詳細設定の中へ移されている（rule_panel.js）ので、area ではなく同じ並びの中で外す（前は2つとも選ばれて見えた）
+                (btn.parentElement || area).querySelectorAll('.ans-attempt-btn').forEach(b => b.classList.remove('active', 'on'));
                 btn.classList.add('active', 'on');
                 conf.answerAttempts = btn.dataset.val;
                 const desc = area.querySelector('#ans-attempt-desc');
@@ -300,8 +301,8 @@ App.Config = {
         if (buzzPenaltySel) {
             buzzPenaltySel.onchange = () => {
                 conf.buzzPenalty = buzzPenaltySel.value;
-                const ban = area.querySelector('#config-buzz-ban-wrap');
-                const rest = area.querySelector('#config-buzz-rest-wrap');
+                const ban = area.querySelector('#config-buzz-ban-wrap') || document.getElementById('config-buzz-ban-wrap'); // 詳細設定へ移されていても
+                const rest = area.querySelector('#config-buzz-rest-wrap') || document.getElementById('config-buzz-rest-wrap');
                 if (ban) ban.style.display = conf.buzzPenalty === 'time_ban' ? 'flex' : 'none';
                 if (rest) rest.style.display = conf.buzzPenalty === 'rest' ? 'flex' : 'none';
                 if (conf.buzzPenalty === 'time_ban' && !conf.buzzPenaltyTime) conf.buzzPenaltyTime = 3;
