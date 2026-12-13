@@ -698,13 +698,17 @@ App.PanelBoard = {
     readPanels: function (keepEmpty) {
         if (this.board) return this.readBoard(keepEmpty);
         const out = [];
+        // 陣取り（はさんで裏返す）は場所に意味があるので、途中の空いたマスも詰めずに空きのまま残す（末尾の空きだけ落とす）— 2026-12-14 持ち主の指示
+        const keepHoles = !keepEmpty && !!(window.App.Data.currentConfig || {}).panelFlip;
+        let holes = 0;
         document.querySelectorAll('#pb-list .pb-row').forEach(row => {
             const label = (row.querySelector('.pb-label')?.value || '').trim();
             const answer = (row.querySelector('.pb-answer')?.value || '').trim();
             const raw = (row.querySelector('.pb-pts')?.value || '').trim();
             const pqEl = row.querySelector('.pb-pq');
             const pq = (pqEl ? pqEl.value : row.dataset.pq || '').trim();
-            if (!label && !answer && !(this.panelQ && pq) && !keepEmpty) return;
+            if (!label && !answer && !(this.panelQ && pq) && !keepEmpty) { if (keepHoles && out.length) holes++; return; }
+            for (; holes > 0; holes--) out.push({ label: '', answer: '', pts: '', blank: true });
             const p = { label, answer, pts: raw === '' ? '' : Number(raw) };
             if (pq) p.pq = pq;
             if (row._img) p.img = row._img;
@@ -803,7 +807,7 @@ App.PanelBoard = {
             const pWrong = conf.panelWrong || q.panelWrong, pPick = conf.panelPick || q.panelPick;
             const pLine = conf.panelLine !== undefined && conf.panelLine !== null ? conf.panelLine : q.panelLine;
             this._pb = {
-                panels: (q.panels || []).map(p => ({ label: String(p.label || ''), answer: String(p.answer || ''), pts: p.pts, pq: String(p.pq || '') })),
+                panels: (q.panels || []).map(p => ({ label: String(p.label || ''), answer: String(p.answer || ''), pts: p.pts, pq: String(p.pq || ''), blank: !!p.blank })),
                 panelQ: !!q.panelQ,
                 board: q.panelStyle === 'board',
                 status: {},
@@ -829,6 +833,8 @@ App.PanelBoard = {
                 theme: q.q || '',
                 design: q.design || {},
             };
+            // 空きのマス（陣取り）は最初から閉じた扱い（選べない・残りの枚数に数えない）
+            this._pb.panels.forEach((p, i) => { if (p.blank) this._pb.status[i] = { r: 'closed' }; });
             if (mode === 'turn') this.turnIndex = this._nextEligibleTurnIndex(this.turnIndex || 0, true);
             if (mode === 'buzz') { this.buzzWinner = null; this.clearBuzzWindow(); }
             this.pbPush();
@@ -868,6 +874,7 @@ App.PanelBoard = {
                         const stamp = done && !pb.revealAll && pb.openShow && pb.openShow !== 'answer'
                             ? (pb.openShow === 'ok' && s.r === 'ok' ? '正解' : '済') : null;
                         const open = (done && !stamp) || pb.revealAll;
+                        if (p.blank) return { blank: true, r: 'closed' }; // 空きのマス（陣取り）— 何も出さない
                         return { label: p.label, pts: p.pts ?? null, r: s.r || null, by: s.by || null, c: s.r === 'ok' ? ownColor(s.pid) : null, answer: open ? p.answer : null, stamp };
                     }),
                     // 色・名前・枚数（多い順）
@@ -1116,6 +1123,7 @@ App.PanelBoard = {
             // モニターと同じ並びにする（配置が未設定なら自動）
             let cols = pb.lineCols || App.PanelBoard.gridCols(pb.design) || Math.min(5, App.PanelBoard.cols(pb.panels.length));
             const btn = (p, i) => {
+                if (p.blank) return '<div></div>'; // 空きのマス
                 const s = pb.status[i] || {};
                 const done = s.r === 'ok' || s.r === 'closed';
                 const sel = pb.sel === i;
@@ -1208,6 +1216,7 @@ App.PanelBoard = {
                     <div class="pbv-theme">${esc(pb.theme || q.q || '')}</div>
                     <div class="pbv-grid" style="grid-template-columns:repeat(${cols}, 1fr); grid-template-rows:repeat(${rows}, 1fr); font-size:${fontPx}cqh;">
                         ${panels.map((p, i) => {
+                            if (p.blank) return '<div></div>'; // 空きのマス（陣取り）
                             const cls = p.r === 'ok' ? 'ok' : p.r === 'closed' ? 'closed' : (p.answer ? 'revealed' : '');
                             const isSel = pb.sel === i && !p.r;
                             const anim = fresh && last.idx === i ? (last.ok ? ' pbv-flip' : ' pbv-shake') : '';
@@ -1394,6 +1403,7 @@ function renderPlayerPanelBoard(st, p) {
     }
     const selP = pb.selQ && pb.sel !== null && pb.sel !== undefined ? panels[pb.sel] : null;
     const btn = (pp, i) => {
+        if (pp.blank) return '<div></div>'; // 空きのマス（陣取り）
         const done = pp.r === 'ok' || pp.r === 'closed';
         const sel = pb.sel === i && !done;
         const face = pp.stamp ? `${pp.label ? esc(pp.label) + ' ' : ''}${esc(pp.stamp)}` : pp.answer !== null && pp.answer !== undefined ? esc(pp.answer) : pb.board ? esc(pp.pts ?? '') : (pp.label ? esc(pp.label) : '？');

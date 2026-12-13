@@ -28,5 +28,6 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   console.log('lists', await p.evaluate(() => document.querySelectorAll('#pb-list').length + ' visible-sel ' + [...document.querySelectorAll('.pb-row.pbg-sel')].filter(x => x.offsetParent).length));
   console.log('rows', await p.evaluate(() => document.querySelectorAll('#pb-list .pb-row').length), await p.evaluate(() => document.querySelector('.pbg-num .pbg-cell.on b').textContent));
   await p.screenshot({ path: `${OUT}/panel-territory-grid.png`, fullPage: false });
+  console.log('saved', await p.evaluate(() => window.App.PanelBoard.readPanels().map(x => x.blank ? '_' : x.answer).join(',')));
   await b.close();
 })();

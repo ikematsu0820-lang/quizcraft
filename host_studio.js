@@ -3789,7 +3789,7 @@ App.Studio = {
 
     getAnswerString: function (q) {
         if (!q) return "";
-        if (window.App.PanelBoard && window.App.PanelBoard.is(q)) return `${q.panels.length}枚のパネル`;
+        if (window.App.PanelBoard && window.App.PanelBoard.is(q)) return `${q.panels.filter(p => !(p && p.blank)).length}枚のパネル`;
         if (q.type === 'numgame') return `${(q.items || []).length}項目・目標${q.target || 0}${q.unit || ''}`;
         if (q.type === 'choice' && q.c) {
             if (Array.isArray(q.correct)) return q.correct.map(i => q.c[i]).join(' / ');

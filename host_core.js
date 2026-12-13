@@ -44,7 +44,7 @@ window.App.QuizCheck = {
         if (q.panel && (t === 'choice' || t.startsWith('multi'))) {
             // パネル指名モード — パネルの文字と答えがそろっていること
             // 盤面（パネルクイズ）の、問題文も答えも空の欄は使わないパネル — 未完成に数えない
-            const panels = arr(q.panels).filter(p => !(q.panelStyle === 'board' && p && !String(p.pq || '').trim() && !String(p.answer || '').trim()));
+            const panels = arr(q.panels).filter(p => !(p && p.blank)).filter(p => !(q.panelStyle === 'board' && p && !String(p.pq || '').trim() && !String(p.answer || '').trim()));
             if (panels.length < 1) miss.push('パネル');
             if (panels.some(p => p && !String(p.answer || '').trim())) miss.push('答え（未入力のパネルあり）');
         } else if (t === 'choice') {

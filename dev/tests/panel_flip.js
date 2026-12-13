@@ -16,7 +16,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   const A = [...'あいうえおかきくけ'];
   const CONF = process.env.CONF ? JSON.parse(process.env.CONF) : { mode: 'buzz', panelScore: 'count', panelFlip: true, panelOpen: 'done' };
   const IMG = process.env.IMG ? 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="90"><rect width="160" height="90" fill="#6b7280"/><circle cx="80" cy="38" r="20" fill="#e5e7eb"/><rect x="45" y="62" width="70" height="28" rx="14" fill="#e5e7eb"/></svg>') : null;
-  const Q = { type: 'multi', q: 'パネル', c: A, correct: A, panel: true, panels: A.map((a) => ({ label: process.env.LABEL ? 'ジャンル' : '', answer: a, img: IMG || undefined })) };
+  const Q = { type: 'multi', q: 'パネル', c: A, correct: A, panel: true, panels: A.map((a, i) => (process.env.HOLE && i === 4 ? { label: '', answer: '', pts: '', blank: true } : { label: process.env.LABEL ? 'ジャンル' : '', answer: a, img: IMG || undefined })) };
   await h.evaluate(([Q, CONF]) => { window.open = () => null; window.App.State.currentShowId = 'S'; window.App.Studio.quickStart({ title: 'T', config: CONF, questions: [Q] }); }, [Q, CONF]);
   await h.waitForTimeout(1200);
   const room = await h.evaluate(() => window.App.State.currentRoomId);
