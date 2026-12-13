@@ -458,11 +458,19 @@ window.App.bindEvents = function () {
                 return;
             }
             const type = card.getAttribute('data-type');
-            // パネルクイズ: 作り方（ジャンルと点数／番号を指名／陣取り）は、書く画面の中の切り替えで選ぶ（panel_board.js renderStyleSwitch）
-            if (type === 'panel_quiz' && window.App.Creator && window.App.PanelBoard) {
-                window.App.Creator.initWithType('multi_group');
-                window.App.PanelBoard.startBoardSet(window.App.Creator);
-                window.App.Creator.renderList(); // 左上の札を「パネルクイズ」に
+            // パネルクイズの作り方（ジャンルと点数／番号を指名／陣取り）はセット全体の決まりで、ルールの中身も変わるので形式を選ぶ時に決める
+            //   （数字予想の「順番に引く／一斉に近い数」と同じ。書く画面の中の切り替えは2026-12-13にやめた）
+            if (type === 'panel_quiz' && window.App.Dialog && window.App.Creator && window.App.PanelBoard) {
+                window.App.Dialog.choose('ジャンルと点数 … ジャンル×点数の盤面\n番号を指名 … 番号のパネルを「4番」と指名\n陣取り … 取ったパネルの枚数', [
+                    { label: 'ジャンルと点数', value: 'board', kind: 'ok' },
+                    { label: '番号を指名', value: 'number', kind: 'ok' },
+                    { label: '陣取り', value: 'territory', kind: 'ok' },
+                    { label: 'やめる', value: null, kind: 'plain' },
+                ], { title: 'パネルクイズ' }).then(v => {
+                    if (!v) return;
+                    window.App.Creator.initWithType('multi_group');
+                    window.App.PanelBoard.setStyle(window.App.Creator, v);
+                });
                 return;
             }
             // 数字予想は「順番に引く」と「一斉に近い数（ニアピン）」の2つ — 問題の書き方が違うので先に選ぶ

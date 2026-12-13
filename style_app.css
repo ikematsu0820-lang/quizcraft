@@ -130,7 +130,7 @@
 
 /* ---------- 枠の入れ子 → 面の明るさの差 ---------- */
 #cp-left, #cp-right { box-shadow: none !important; }
-#cp-right .cp-tabs { border: none !important; background: var(--rf-bg) !important; }
+#cp-right .cp-tabs { border: none !important; background: transparent !important; }
 #creator-playstyle-chip { border: none !important; background: var(--rf-accent-soft) !important; }
 #creator-view.cm-on label:has(> input[type=checkbox]), #creator-view.cm-on label:has(.cm-switch) { border: none !important; background: transparent !important; box-shadow: inset 0 1px 0 #26262c; border-radius: 0; }
 .hc-monitor-frame { border: none !important; }
@@ -1087,6 +1087,7 @@ html:has(body.cs-on), body.cs-on { overscroll-behavior-y: none; }
 
     /* 上の帯の右: ?・プレビュー・保存（32〜36px） */
     #cp-top-actions { display: none; }
+#cp-format { display: none; }
     #creator-view.cp-on #cp-top-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; --save-flex: none; --save-pad: 0 14px; }
     #creator-view.cp-on #cp-top-actions :is(#cp-preview-btn, #creator-inline-save-btn) { position: static; transform: none; height: 34px; min-height: 34px; padding: 0 14px; font-size: var(--fs-sm); }
     #creator-view.cp-on #cp-top-actions #creator-inline-save-btn { --save-pad: 0 14px; }
@@ -1137,6 +1138,30 @@ html:has(body.cs-on), body.cs-on { overscroll-behavior-y: none; }
     #creator-view.cp-on .bulk-mode-btn.on { font-weight: 500; }
     .sm-empty { font-size: var(--fs-sm); }
     #creator-view.cp-on #cp-mode-slot:not(.hidden) { display: flex; margin: 0 0 12px; }
+    /* 静かな道具の見た目（2026-12-13）: 金色は主な操作（追加して次へ）だけ。選択中は白い文字と細い下線、角丸は小さく */
+    #creator-view.cp-on {
+        --qc-accent: #e5e5e8; --qc-accent-soft: #232329; --qc-accent-ink: #111114;
+        --rf-accent: #e5e5e8; --rf-accent-ink: #111114;
+        --seg-on-bg: transparent; --seg-on-c: #f2f2f4; --seg-on-sh: inset 0 -2px 0 #f2f2f4;
+        --slide-on-bg: transparent; --slide-bg: transparent; --slide-on-c: #f2f2f4; --slide-on-sh: none;
+        --slide-gap: 14px; --slide-bd: none; --slide-r: 0;
+        --r-ctl: 4px; --rf-accent-soft: #34343c; --sw-inset: transparent; --sw-led: transparent; --sw-led-glow: transparent;
+    }
+    /* タブはどれも塗らず、選んだ物だけ白い文字と下線（デザイン／ルール・ルールの5つ・シーン・答え方） */
+    #creator-view.cp-on :is(#creator-rules-subtabs .creator-rules-subtab-btn.on, #creator-preview-slide-tabs button.on, .cp-tab.cp-tab-on) { text-decoration: underline 2px; text-underline-offset: 8px; }
+    #creator-view.cp-on :is(#creator-rules-subtabs .creator-rules-subtab-btn.on, #creator-preview-slide-tabs button.on) { text-underline-offset: 4px; }
+    #creator-view.cp-on #creator-rules-subtabs .creator-rules-subtab-btn { overflow: visible; }
+    #creator-view.cp-on #creator-rules-subtabs { --sw-raise-on: transparent; justify-content: flex-start; gap: 18px; padding: 0; }
+    #creator-view.cp-on #creator-rules-subtabs .creator-rules-subtab-btn { flex: 0 0 auto; padding-left: 2px; padding-right: 2px; }
+    #creator-view.cp-on .cp-tab.cp-tab-on { box-shadow: none; }
+    #creator-view.cp-on #creator-inline-add-btn { --rf-accent: #c9a24a; --rf-accent-ink: #1a1408; }
+    #creator-view.cp-on #cp-mode-slot .seg-ctl { gap: 18px; padding: 0; background: none; border: none; border-radius: 0; }
+    #creator-view.cp-on #cp-mode-slot .seg-ctl button { flex: 0 0 auto; padding: 4px 2px; border-radius: 0; }
+    #creator-view.cp-on #cp-mode-slot .seg-ctl button.on { text-decoration: underline 2px; text-underline-offset: 8px; }
+    #creator-view.cp-on #creator-preview-slide-tabs button { padding: 3px 1px; border-radius: 0; }
+    #creator-view.cp-on .view-header > div:first-child { display: flex; align-items: baseline; gap: 14px; }
+    #creator-view.cp-on #creator-set-title { flex: 0 1 auto; min-width: 0; }
+    #creator-view.cp-on #cp-format { display: inline; flex: 0 0 auto; color: #8b8b95; font-size: var(--fs-sm); white-space: nowrap; }
 }
 
 /* PCの上の帯の右（キー・プレビュー・保存）はPCだけ。スマホでは出さない */

@@ -1005,8 +1005,9 @@ window.App.Creator = {
     highlightSelectedObject: function () {
         if (!window.App.Design) return;
         const sel = window.App.Design._normalizedSelection();
-        const SELECTED = '2px solid #c9a24a';
         const cv = document.getElementById('creator-view');
+        // PCは金色を主な操作だけにするので、選択中の枠は細い白（2026-12-13）
+        const SELECTED = cv && cv.classList.contains('cp-on') ? '1px solid rgba(242, 242, 244, 0.7)' : '2px solid #c9a24a';
         const off = !!(cv && cv.classList.contains('cp-on') && (!cv.classList.contains('cp-design') || cv.classList.contains('cp-rules')));
         const qAreaEl = document.getElementById('creator-monitor-q-area');
         const formContainerEl = document.getElementById('creator-form-container');
@@ -2345,8 +2346,12 @@ window.App.Creator = {
     renderPreviewSlideTabs: function () {
         document.querySelectorAll('#creator-preview-slide-tabs [data-preview-slide]').forEach(btn => {
             const on = btn.dataset.previewSlide === this.previewSlide;
-            btn.style.background = on ? '#a8863a' : '#1b1b20';
-            btn.style.color = on ? '#fff' : '#8b8b95';
+            // PCは塗らずに白い文字と細い下線（金色は主な操作だけ 2026-12-13）
+            //   色は変数で（PCに切り替わる前に描いても、PCの見た目になる — style_app.css）
+            btn.style.background = on ? 'var(--slide-on-bg, #a8863a)' : 'var(--slide-bg, #1b1b20)';
+            btn.style.color = on ? 'var(--slide-on-c, #fff)' : '#8b8b95';
+            btn.style.boxShadow = on ? 'var(--slide-on-sh, none)' : 'none';
+            btn.classList.toggle('on', on);
             btn.onclick = () => this.setPreviewSlide(btn.dataset.previewSlide);
         });
     },

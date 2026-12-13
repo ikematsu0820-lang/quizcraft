@@ -194,13 +194,11 @@ App.PanelBoard = {
             rk.closest('label')?.classList.add('ctl-hidden');
             document.getElementById('multi-add-btn')?.remove();
             this.renderBoardEditor(C, data);
-            this.renderStyleSwitch(C, rk);
             return;
         }
         if (this.active) {
             rk.closest('label')?.classList.add('ctl-hidden');
             document.querySelectorAll('#multi-mode-seg').forEach(el => el.remove());
-            this.renderStyleSwitch(C, rk);
         } else this.renderModeSwitch(C, rk, isRanking);
         if (!this.active) return;
         // 正解の追加は使わない（パネルの追加に置き換え）
@@ -208,28 +206,7 @@ App.PanelBoard = {
         this.renderEditor(C, data);
     },
 
-    // パネルクイズの作り方「ジャンルと点数／番号を指名／陣取り」— 前は形式を押した時のダイアログで選んでいた。
-    //   多答の「通常／ランキング」と同じ切り替えで、書く画面の中（問題文の上）で選ぶ。中身の形が違うので、まだ何も保存していない時だけ
-    styleNow: function () {
-        if (this.board) return 'board';
-        return (window.App.Data.currentConfig || {}).panelFlip ? 'territory' : 'number';
-    },
-    renderStyleSwitch: function (C, rk) {
-        document.querySelectorAll('#multi-mode-seg').forEach(el => el.remove());
-        const outside = document.getElementById('creator-outside-opts');
-        if (!outside || (window.App.Data.createdQuestions || []).length || C.editingIndex !== null) return;
-        const cur = this.styleNow();
-        const seg = document.createElement('div');
-        seg.className = 'seg-ctl';
-        seg.id = 'multi-mode-seg';
-        seg.dataset.panelStyle = '1';
-        seg.setAttribute('role', 'radiogroup');
-        seg.innerHTML = [['board', 'ジャンルと点数'], ['number', '番号を指名'], ['territory', '陣取り']].map(([v, t]) =>
-            `<button type="button" role="radio" aria-checked="${v === cur}" data-style="${v}" class="${v === cur ? 'on' : ''}">${t}</button>`).join('');
-        const anchor = rk && rk.closest('label');
-        if (anchor && anchor.parentNode === outside) outside.insertBefore(seg, anchor); else outside.prepend(seg);
-        seg.querySelectorAll('button').forEach(b => { b.onclick = () => { if (b.dataset.style !== cur) this.setStyle(C, b.dataset.style); }; });
-    },
+    // パネルクイズの作り方（形式を選ぶ時のダイアログ — host_core.js）
     setStyle: function (C, to) {
         const c = window.App.Data.currentConfig || (window.App.Data.currentConfig = {});
         // 切り替えの光る位置はルールから決めるので、ルールを先に

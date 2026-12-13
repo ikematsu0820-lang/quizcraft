@@ -1535,7 +1535,7 @@ App.Design = {
         const label = () => {
             const d = window.App.Data.currentDesign || {};
             const r = parseInt(d.gridRows) || 0, c = parseInt(d.gridCols) || 0;
-            btn.innerHTML = `${itemWord}の配置 <b style="color:#c9a24a;">${(r > 0 && c > 0) ? `${r}行×${c}列` : '自動'}</b>`;
+            btn.innerHTML = `${itemWord}の配置 <b style="color:var(--qc-accent, #c9a24a);">${(r > 0 && c > 0) ? `${r}行×${c}列` : '自動'}</b>`;
         };
         label();
         btn.onclick = () => this._openGridModal(window.App.Data.currentDesign, () => {

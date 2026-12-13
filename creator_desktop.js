@@ -72,7 +72,6 @@ App.CreatorDesktop = {
             <aside id="cp-left">
                 <div class="cp-col-head">
                     <span>問題一覧</span>
-                    <span id="cp-type-chip" class="cm-chip"></span>
                 </div>
                 <div id="cp-warn" class="cm-warn hidden"></div>
                 <div id="cp-qlist"></div>
@@ -230,7 +229,7 @@ App.CreatorDesktop = {
         const el = document.getElementById('cp-edit-title');
         if (!el) return;
         const qs = window.App.Data.createdQuestions || [];
-        el.textContent = C.editingIndex === null ? `新しい問題（Q${qs.length + 1}）` : `Q${C.editingIndex + 1} を編集`;
+        el.textContent = C.editingIndex === null ? `Q${qs.length + 1}` : `Q${C.editingIndex + 1}`; // 等幅の番号だけ（前は「新しい問題（Q1）」「Q1 を編集」 2026-12-13）
     },
 
     openBulk: function () {
@@ -251,9 +250,16 @@ App.CreatorDesktop = {
         const qs = window.App.Data.createdQuestions || [];
         const sel = document.getElementById('creator-q-type');
         const labels = (window.App.CreatorMobile && window.App.CreatorMobile.TYPE_LABELS) || {};
-        const chip = document.getElementById('cp-type-chip');
+        // 形式は上の帯のセット名の横に普通の文字で（前は一覧の上の金色の札で「・0問」まで出していた 2026-12-13）
         const FL = window.App.CreatorMobile && window.App.CreatorMobile.formatLabel ? window.App.CreatorMobile.formatLabel() : { name: labels[sel && sel.value] || '問題', count: `${qs.length}問` };
-        if (chip) chip.textContent = `${FL.name}・${FL.count}`;
+        const title = document.getElementById('creator-set-title');
+        let fmt = document.getElementById('cp-format');
+        if (!fmt && title) { fmt = document.createElement('span'); fmt.id = 'cp-format'; title.insertAdjacentElement('afterend', fmt); }
+        if (fmt) {
+            const PB = window.App.PanelBoard, conf = window.App.Data.currentConfig || {};
+            const sub = FL.name === 'パネルクイズ' && PB ? (PB.board ? 'ジャンルと点数' : conf.panelFlip ? '陣取り' : '番号を指名') : '';
+            fmt.textContent = sub ? `${FL.name} / ${sub}` : FL.name;
+        }
 
         const check = window.App.QuizCheck;
         const bad = check ? check.incompleteIn(qs).length : 0;
@@ -267,7 +273,11 @@ App.CreatorDesktop = {
         if (!qs.length) {
             // 空のセット: 一言だけ
             const board = !!(window.App.CreatorMobile && window.App.CreatorMobile.isBoardSet && window.App.CreatorMobile.isBoardSet());
-            box.innerHTML = `<div class="cp-empty"><b>${board ? 'まだ盤面がない' : 'まだ問題がありません'}</b></div>`;
+            box.innerHTML = `<div class="cp-empty"><button type="button" class="cp-empty-add">${board ? '＋ 盤面を作る' : '＋ 問題を追加'}</button></div>`;
+            box.querySelector('.cp-empty-add').onclick = () => {
+                if (C.editingIndex !== null) this.newQuestion();
+                setTimeout(() => (document.querySelector('#pbq-board .pbq-item.pbg-sel .pbq-q') || document.getElementById('question-text'))?.focus(), 0);
+            };
         } else {
             box.innerHTML = qs.map((q, i) => {
                 const missing = check ? check.missing(q) : [];

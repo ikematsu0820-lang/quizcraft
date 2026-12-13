@@ -4998,20 +4998,23 @@ body.cm-noscroll { overflow: hidden; }
 .cp-qmore { color: var(--qc-sub, #9aa3b2); font-size: var(--fs-xs); line-height: 1.6; }
 .cp-qtext .cp-qmiss { display: block; color: #f87171; font-size: var(--fs-xs); }
 .cp-empty {
-    padding: 18px 8px;
+    padding: 8px 0;
     color: #8b8b95;
     font-size: var(--fs-sm);
     line-height: 1.7;
-    text-align: center;
+    text-align: left;
 }
+/* 空の一覧は「＋ 問題を追加」の1行だけ（前は「まだ問題がありません」と札の「0問」で同じことを2回言っていた） */
+.cp-empty-add { display: block; width: 100%; min-height: 40px; padding: 0 8px; border: none; border-radius: 4px; background: transparent; color: #c9c9cf; font-size: var(--fs-sm); font-weight: 400; text-align: left; cursor: pointer; }
+.cp-empty-add:hover, .cp-new-btn:hover { background: #1f1f24; }
 .cp-new-btn {
     width: 100%;
-    min-height: 44px;
+    min-height: 40px;
     margin: 4px 0 0;
-    background: rgba(201, 162, 74, 0.05);
+    background: transparent;
     border: none;
-    border-radius: 10px;
-    color: #c9a24a;
+    border-radius: 4px;
+    color: #c9c9cf;
     font-size: var(--fs-sm);
     font-weight: 400;
     cursor: pointer;
@@ -5019,9 +5022,10 @@ body.cm-noscroll { overflow: hidden; }
 #cp-center-head {
     display: flex;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-start;
     margin: 0 0 8px;
-    color: #c9c9cf;
+    color: #8b8b95;
+    font-family: ui-monospace, Menlo, monospace;
     font-size: var(--fs-sm);
     font-weight: 400;
 }
@@ -5035,24 +5039,24 @@ body.cm-noscroll { overflow: hidden; }
 /* 右の設定パネル */
 .cp-tabs {
     display: flex;
-    margin-bottom: 8px;
-    border: 1px solid #333;
-    border-radius: 8px;
-    overflow: hidden;
+    gap: 20px;
+    margin-bottom: 12px;
+    box-shadow: inset 0 -1px 0 #2c2c33;
 }
 .cp-tab {
-    flex: 1;
+    flex: 0 0 auto;
     min-height: 36px;
     margin: 0;
-    background: #1f1f24;
+    padding: 0 2px;
+    background: transparent;
     border: none;
+    border-radius: 0;
     color: #8b8b95;
     font-size: var(--fs-sm);
     font-weight: 400;
     cursor: pointer;
 }
-.cp-tab + .cp-tab { border-left: 1px solid rgba(255, 255, 255, 0.1); }
-.cp-tab.cp-tab-on { background: #2c2c33; color: #f2f2f4; }
+.cp-tab.cp-tab-on { color: #f2f2f4; box-shadow: inset 0 -2px 0 #f2f2f4; }
 .cp-scope { margin: 0 0 10px; color: #6b6b74; font-size: var(--fs-sm); }
 .cp-scope:empty { display: none; }
 #creator-view.cp-on #creator-inline-edit-area {
@@ -5194,7 +5198,7 @@ details.rule-adv[open] > summary { border-bottom: 1px solid #2a2a30; }
 #layout-divider.ld-row .ld-grip { left: 6px; right: auto; top: 0; bottom: 0; border-top: none; border-left: 2px dashed rgba(201, 162, 74, 0.0); }
 #creator-monitor-preview:hover #layout-divider .ld-grip { border-color: rgba(201, 162, 74, 0.3); }
 #layout-divider:hover .ld-grip, #layout-divider.ld-active .ld-grip { border-color: rgba(201, 162, 74, 0.85); }
-#layout-divider .ld-tip { position: relative; padding: 1px 8px; border-radius: 99px; background: #c9a24a; color: #001018; font-size: 0.62rem; font-weight: bold; opacity: 0; transition: opacity 0.15s; pointer-events: none; }
+#layout-divider .ld-tip { position: relative; padding: 1px 8px; border-radius: 4px; background: #e5e5e8; color: #111114; font-size: 0.62rem; font-weight: bold; opacity: 0; transition: opacity 0.15s; pointer-events: none; }
 /* 「自動」の札はつまみに触れた時だけ（プレビューに触れるたびに問題文へ重なっていた） */
 #layout-divider:hover .ld-tip, #layout-divider.ld-active .ld-tip { opacity: 1; }
 
@@ -5234,7 +5238,7 @@ details.rule-adv[open] > summary { border-bottom: 1px solid #2a2a30; }
     flex: 1 1 0; min-width: 0; margin: 0; padding: 4px 12px !important; border: none; border-radius: 7px;
     background: transparent; color: #8b8b95; font-weight: 400; cursor: pointer; white-space: nowrap;
 }
-.seg-ctl button.on { background: #2e2414 !important; color: #c9a24a !important; box-shadow: inset 0 0 0 1px rgba(201, 162, 74, 0.5); }
+.seg-ctl button.on { background: var(--seg-on-bg, #2e2414) !important; color: var(--seg-on-c, #c9a24a) !important; box-shadow: var(--seg-on-sh, inset 0 0 0 1px rgba(201, 162, 74, 0.5)); }
 
 /* =========================================================
  * スマホの入力画面 — 見出し・入力欄・オン/オフ・ボタンを整理した縦の並びに
