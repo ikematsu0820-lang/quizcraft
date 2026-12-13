@@ -1548,7 +1548,7 @@ App.CreatorInput = {
             : t.startsWith('assoc') ? 'ヒント'
             : t === 'sort' ? (C && C.sortOpenCount === 0 && C.nextSortRank > 1 ? '並べる項目（順番決定）'
                 : '並べる項目（正しい順にチェック）')
-            : t.startsWith('choice') ? ((C && C.oxMode) ? '〇か×（正解をチェック）' : (C && C.choiceSubtype === 'multi') ? 'カード（ダウトをチェック）' : '選択肢')
+            : t.startsWith('choice') ? ((C && C.oxMode) ? '正解を選択' : (C && C.choiceSubtype === 'multi') ? 'カード（ダウトをチェック）' : '選択肢')
             : '';
         // 選択式など（一覧の流れの形式）は一問一答と同じく見出しを出さず、欄の中に「問題文」
         const Mo = window.App.CreatorMobile;
