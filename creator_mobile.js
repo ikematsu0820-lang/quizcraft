@@ -1548,7 +1548,7 @@ App.CreatorInput = {
             : t.startsWith('assoc') ? 'ヒント'
             : t === 'sort' ? (C && C.sortOpenCount === 0 && C.nextSortRank > 1 ? '並べる項目（順番決定）'
                 : '並べる項目（正しい順にチェック）')
-            : t.startsWith('choice') ? ((C && C.oxMode) ? '〇か×（正解をチェック）' : (C && C.choiceSubtype === 'multi') ? 'カード（ダウトをチェック）' : '選択肢（正解をチェック）')
+            : t.startsWith('choice') ? ((C && C.oxMode) ? '〇か×（正解をチェック）' : (C && C.choiceSubtype === 'multi') ? 'カード（ダウトをチェック）' : '選択肢')
             : '';
         // 選択式など（一覧の流れの形式）は一問一答と同じく見出しを出さず、欄の中に「問題文」
         const Mo = window.App.CreatorMobile;
@@ -1574,7 +1574,27 @@ App.CreatorInput = {
         const ti = document.getElementById('question-title');
         if (ti && secQ && window.App.CreatorMobile && window.App.CreatorMobile.isMobile() && secQ.nextElementSibling !== ti) flex.insertBefore(ti, qArea);
         label('cm-sec-form', form, form.children.length ? formText : '');
+        // 選択式: 見出しは「選択肢」、印の四角の上に「正解」（〇×・ダウトは四角の列が無いので出さない）
+        const secF = document.getElementById('cm-sec-form');
+        if (secF && !secF.hidden && formText === '選択肢') {
+            secF.innerHTML = `<span>${formText}</span><span class="cm-sec-right">正解</span>`;
+            requestAnimationFrame(() => this.alignSecRight());
+            if (!this._secResize) { this._secResize = true; window.addEventListener('resize', () => this.alignSecRight()); }
+        }
 
+    },
+
+    // 「正解」の文字を、1行目の印の四角の真上に置く
+    alignSecRight: function () {
+        const sec = document.getElementById('cm-sec-form');
+        const sp = sec && sec.querySelector('.cm-sec-right');
+        if (!sp) return;
+        const row = document.querySelector('#creator-form-container .choice-row');
+        const vis = b => b && b.getClientRects().length && b.getBoundingClientRect().width > 0 && getComputedStyle(b).opacity !== '0';
+        const box = row && [row.querySelector('.choice-mark-box'), row.querySelector('.choice-correct-chk')].find(vis);
+        if (!box) { sp.style.left = ''; return; }
+        const r = box.getBoundingClientRect(), sr = sec.getBoundingClientRect();
+        sp.style.left = (r.left + r.width / 2 - sr.left) + 'px';
     },
 
     init: function () {

@@ -5247,6 +5247,9 @@ details.rule-adv[open] > summary { border-bottom: 1px solid #2a2a30; }
 #creator-view.cm-on.cm-edit .cm-sec {
     display: block; margin: 2px 2px -4px; color: #8b8b95; font-size: var(--fs-sm); font-weight: 400; letter-spacing: 0.04em;
 }
+#creator-view.cm-on.cm-edit .cm-sec:has(.cm-sec-right) { position: relative; }
+#creator-view.cm-on.cm-edit .cm-sec-right { position: absolute; top: 0; right: 52px; transform: translateX(-50%); white-space: nowrap; }
+#creator-view.cm-on.cm-edit .cm-sec-right[style*="left"] { right: auto; }
 #creator-view.cm-on.cm-edit #creator-outside-opts {
     display: flex !important; flex-direction: row !important; flex-wrap: wrap !important; align-items: stretch !important;
     gap: 10px !important; padding: 0 !important; background: transparent !important; border-top: none;
