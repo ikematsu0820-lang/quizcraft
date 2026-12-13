@@ -167,17 +167,11 @@ App.Config = {
         const rowHead = (t) => `<div class="cfg-row-head">${t}</div>`; // 見た目は rule_panel.css
         if (mode === 'normal') {
             const single = (conf.answerAttempts || 'single') === 'single';
-            const adv = `
-                <label class="config-label" style="margin:0; font-size:0.8em;">解答回数</label>
-                <div style="display:flex; gap:6px; margin:6px 0 6px;">
-                    <button type="button" class="mode-segmented-btn ans-attempt-btn ${single ? 'active' : ''}" data-val="single" style="flex:1; padding:6px 4px; font-size:0.8em;">
-                        <span class="label">1回</span>
-                    </button>
-                    <button type="button" class="mode-segmented-btn ans-attempt-btn ${!single ? 'active' : ''}" data-val="multiple" style="flex:1; padding:6px 4px; font-size:0.8em;">
-                        <span class="label">複数回</span>
-                    </button>
-                </div>
-`;
+            // 解答回数 — ほかのルールの札と同じ形（選んでいる方が金。前は選んでいない方が白く見えた）
+            const RP = window.App.RulePanel;
+            const tile = (v, t, on) => `<button type="button" class="rp-tile ans-attempt-btn ${on ? 'on active' : ''}" data-val="${v}"><span class="rp-tile-label">${t}</span></button>`;
+            const adv = (RP ? RP.head('解答回数') : '<div class="rp-head">解答回数</div>')
+                + `<div class="rp-tiles" data-n="2">${tile('single', '1回', single)}${tile('multiple', '複数回', !single)}</div>`;
             const oneTap = conf.oneTapSubmit !== false;
             const advTap = `
                 <label style="display:flex; align-items:center; gap:8px; margin-top:12px; color:#c9c9cf; font-size:0.8em; cursor:pointer;">
@@ -283,8 +277,8 @@ App.Config = {
         this.wireAdvancedBlocks(area);
         area.querySelectorAll('.ans-attempt-btn').forEach(btn => {
             btn.onclick = () => {
-                area.querySelectorAll('.ans-attempt-btn').forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
+                area.querySelectorAll('.ans-attempt-btn').forEach(b => b.classList.remove('active', 'on'));
+                btn.classList.add('active', 'on');
                 conf.answerAttempts = btn.dataset.val;
                 const desc = area.querySelector('#ans-attempt-desc');
                 if (desc) desc.textContent = btn.dataset.val === 'single'
@@ -412,7 +406,11 @@ App.Config = {
         const life = conf.soloLife === undefined ? 3 : Number(conf.soloLife);
         const clear = Number(conf.soloClearCount) || 0;
         const row = (label, inner) => `<div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;"><span style="flex:0 0 96px; color:#8b8b95; font-size:var(--fs-sm); font-weight:400;">${label}</span><div style="flex:1; min-width:0;">${inner}</div></div>`;
-        const inner = `
+        // ルールのほかの欄と同じ形（− ＋ 付きの数）。RulePanel が無い画面では前の形
+        const RP = window.App.RulePanel;
+        const inner = RP
+            ? RP.row('ミス上限', RP.num('conf-solo-life', life, '回', { zero: '何回でも' })) + RP.row('クリア', RP.num('conf-solo-clear', clear, '問正解', { zero: '最後まで' }))
+            : `
             ${row('ミス上限', `<span class="rp-num"><input type="number" id="conf-solo-life" value="${life || ''}" min="0" step="1" inputmode="numeric" placeholder="何回でも"><span class="rp-num-unit">回</span></span>`)}
             ${row('クリア', `<span class="rp-num"><input type="number" id="conf-solo-clear" value="${clear || ''}" min="0" step="1" inputmode="numeric" placeholder="最後まで"><span class="rp-num-unit">問正解</span></span>`)}`;
         box.innerHTML = this.advancedBlock('solo', inner, null, '1人プレイ');

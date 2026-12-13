@@ -30,6 +30,8 @@ App.SetMerge = {
 
     // 一覧の軽い情報（saved_sets_meta.typeCat）での大まかな分類
     CAT_OF: { free: 'free', choice: 'choice', dobon: 'choice', sort: 'sort', multi: 'multi', panel: 'multi', assoc: 'assoc' },
+    // 一覧の札（saved_sets_meta.format）— 分類が分からない（unknown）セットも、札で形式が違えば出さない（並べ替えに数字予想が並んでいた）
+    FORMAT_OF: { free: '一問一答', choice: '選択式', dobon: 'ダウト', sort: '並べ替え', multi: '多答クイズ', panel: 'パネルクイズ', assoc: '連想クイズ' },
 
     currentFamily: function () {
         const real = (window.App.Data && window.App.Data.createdQuestions) || [];
@@ -77,7 +79,8 @@ App.SetMerge = {
         window.db.ref(`saved_sets_meta/${showId}`).once('value').then(snap => {
             const meta = snap.val() || {};
             const list = Object.entries(meta)
-                .filter(([k, m]) => k !== editing && m && (m.typeCat === this.CAT_OF[fam] || m.typeCat === 'unknown' || !m.typeCat))
+                .filter(([k, m]) => k !== editing && m && (m.typeCat === this.CAT_OF[fam] || m.typeCat === 'unknown' || !m.typeCat)
+                    && (!m.format || m.format === this.FORMAT_OF[fam]))
                 .sort((a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0));
             const body = ov.querySelector('.sm-body');
             if (!list.length) {

@@ -151,7 +151,8 @@ App.RuleEngine = {
         scoreRanked: {
             // 一斉の手書き・口頭も、司会者が〇を付けた順ではなく答えを送った早さで点を付ける（flushPendingResults）
             //   口頭（答えを送らない）と、何度でも答え直せる手書き（判定ですぐ点が入る）は除く
-            ok: (ctx) => (ctx.mode === 'normal' && (ctx.autoJudge || (ctx.answerBy === 'written' && !ctx.multiAttempts))) || ctx.wbContinue,
+            // 数字予想の「一斉に近い数」は近さで決まるので、早さの点は付けない
+            ok: (ctx) => !ctx.nearPin && ((ctx.mode === 'normal' && (ctx.autoJudge || (ctx.answerBy === 'written' && !ctx.multiAttempts))) || ctx.wbContinue),
             why: '「早い順に段々」は、全員が同時に答える時と、早押し×手書きで「正解した人は抜けて続ける」時に使えます',
         },
         // 並べ替えの部分点 — 全員で答えて自動で判定する時（勝ち方が得点の時）
@@ -201,6 +202,21 @@ App.RuleEngine = {
         },
         // 配点：先着◯人だけ得点
         scoreFirst: {
+            ok: (ctx) => !ctx.isBlackjack && !ctx.nearPin,
+            why: '',
+        },
+        // 減点 — 数字予想の「順番に引く」は外れが無い（超えたらその回の負け）ので出さない
+        wrongDeduct: {
+            ok: (ctx) => !ctx.isBlackjack,
+            why: '',
+        },
+        // 全問正解のボーナス — 数字予想の「順番に引く」は1問ごとの正解が無いので出さない
+        allCorrectBonus: {
+            ok: (ctx) => !ctx.isBlackjack,
+            why: '',
+        },
+        // 勝ち抜けの「◯問正解」— 数字予想の「順番に引く」は点だけ
+        winByCorrect: {
             ok: (ctx) => !ctx.isBlackjack,
             why: '',
         },
@@ -242,6 +258,10 @@ App.RuleEngine = {
             conf.scoreType = 'uniform';
         }
         if (conf.scoreType === 'first_come') conf.scoreType = 'uniform'; // 廃止済み
+        if (conf.scoreType === 'first' && !this.can('scoreFirst', ctx).ok) conf.scoreType = 'uniform';
+        if (!this.can('wrongDeduct', ctx).ok) { if (Number(conf.wrongDeduct) > 0) conf.wrongDeduct = 0; if (Number(conf.buzzDeduct) > 0) conf.buzzDeduct = 0; }
+        if (Number(conf.allCorrectBonus) > 0 && !this.can('allCorrectBonus', ctx).ok) conf.allCorrectBonus = 0;
+        if (conf.winBy === 'correct' && !this.can('winByCorrect', ctx).ok) conf.winBy = 'score';
         if (conf.buzzPenalty === 'reset_all') { conf.buzzPenalty = 'none'; conf.buzzRequeue = 'reset'; } // 2つの設定に分けた
         if (conf.gameType === 'timerace') {
             if (!this.can('timeRace', ctx).ok) {
