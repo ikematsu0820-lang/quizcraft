@@ -939,3 +939,37 @@ App.SwipeBack = {
     };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hook); else hook();
 })();
+
+// ルール・デザインのシート: 左右にスワイプで横のタブへ（左へ払うと右のタブ、右へ払うと左のタブ。端では止まる）
+(function () {
+    let sx = 0, sy = 0, st = 0, ok = false;
+    const TABS = '.creator-rules-subtab-btn, .design-subtab-btn';
+    const panelOf = (t) => t && t.closest && t.closest('#cm-sheet .cm-sheet-panel');
+    // 横に動かす部品（つまみ・横に流れる並び・プレビュー）の上では切り替えない
+    const skip = (t, panel) => {
+        if (t.closest('input[type="range"], #cm-sheet-stage-wrap, [data-noswipe]')) return true;
+        for (let e = t; e && e !== panel; e = e.parentElement) {
+            if (e.scrollWidth > e.clientWidth + 2 && /auto|scroll/.test(getComputedStyle(e).overflowX)) return true;
+        }
+        return false;
+    };
+    document.addEventListener('touchstart', (e) => {
+        ok = false;
+        if (e.touches.length !== 1) return;
+        const panel = panelOf(e.target);
+        if (!panel || skip(e.target, panel)) return;
+        ok = true; sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now();
+    }, { passive: true });
+    document.addEventListener('touchend', (e) => {
+        if (!ok) return;
+        ok = false;
+        const t = e.changedTouches[0];
+        const dx = t.clientX - sx, dy = t.clientY - sy;
+        if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5 || Date.now() - st > 800) return;
+        const tabs = [...document.querySelectorAll('#cm-sheet ' + TABS.split(', ').join(', #cm-sheet '))].filter(b => b.offsetParent && !b.disabled);
+        const cur = tabs.findIndex(b => b.classList.contains('on') || b.classList.contains('active'));
+        if (cur < 0) return;
+        const next = tabs[cur + (dx < 0 ? 1 : -1)];
+        if (next) next.click();
+    }, { passive: true });
+})();
