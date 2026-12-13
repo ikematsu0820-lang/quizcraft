@@ -1541,13 +1541,13 @@ App.CreatorInput = {
         const PB = window.App.PanelBoard;
         const formText = (PB && PB.board && document.getElementById('pbq-board')) ? 'ジャンルと問題'
             : (PB && PB.active && document.getElementById('pb-list')) ? 'パネル'
-            : t === 'numgame' ? '項目と数'
+            : t === 'numgame' ? 'カード'
             : t.startsWith('ranking') ? '順位と答え'
             : t.startsWith('multi') ? '正解（すべて）'
             : t.startsWith('assoc') ? 'ヒント'
             : t === 'sort' ? (C && C.sortOpenCount === 0 && C.nextSortRank > 1 ? '並べる項目（順番決定）'
                 : '並べる項目（正しい順にチェック）')
-            : t.startsWith('choice') ? ((C && C.oxMode) ? '〇か×（正解をチェック）' : (C && C.choiceSubtype === 'multi') ? '選択肢（ダウトをチェック）' : '選択肢（正解をチェック）')
+            : t.startsWith('choice') ? ((C && C.oxMode) ? '〇か×（正解をチェック）' : (C && C.choiceSubtype === 'multi') ? 'カード（ダウトをチェック）' : '選択肢（正解をチェック）')
             : '';
         // 選択式など（一覧の流れの形式）は一問一答と同じく見出しを出さず、欄の中に「問題文」
         const Mo = window.App.CreatorMobile;
