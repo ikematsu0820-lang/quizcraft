@@ -6415,6 +6415,7 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
 .kbj-ng.on { background: #dc2626; color: #fff; }
 .kbj-row.ok { box-shadow: inset 3px 0 0 #16a34a; }
 .kbj-none { color: #666; text-align: center; padding: 20px 0; font-size: var(--fs-sm); }
+.kbj-none.kbj-before { color: #c9a24a; }
 
 /* 解答オープンを1人ずつ（host_studio.js renderFlipPanel） */
 #hc-flip { width: 100%; max-width: 600px; margin: 0 auto 10px; padding: 10px; border-radius: 10px; background: #141418; border: 1px solid #26262d; display: flex; flex-direction: column; gap: 8px; }

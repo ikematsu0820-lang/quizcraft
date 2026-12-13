@@ -4443,7 +4443,7 @@ App.Studio = {
                     <button type="button" class="kbj-b kbj-ok${r === 'win' ? ' on' : ''}" data-kbj="${p.id}" data-ok="1" ${locked ? 'disabled' : ''}>〇</button>
                     <button type="button" class="kbj-b kbj-ng${r === 'lose' ? ' on' : ''}" data-kbj="${p.id}" data-ok="0" ${locked ? 'disabled' : ''}>✕</button>
                 </div>`;
-            }).join('') : '<div class="kbj-none">解答待ち</div>'}</div>`;
+            }).join('') : this.currentStepId < 2 ? '<div class="kbj-none kbj-before">問題は解答者に未表示</div>' : '<div class="kbj-none">解答待ち</div>'}</div>`;
         board.querySelectorAll('[data-kbj]').forEach(b => {
             b.onclick = () => {
                 const ok = b.dataset.ok === '1';
@@ -4560,6 +4560,7 @@ App.Studio = {
             const nNone = this.currentStepId >= 3 ? sortedPlayers.filter(p => p.isAlive !== false && !p.cleared && !hasAns(p) && !resultOf(p)).length : 0;
             const msg = anyAnswered ? '光っている名前を押すと<br>解答が表示されます'
                 : (nWin + nLose) > 0 || this.currentStepId >= 4 ? `<span style="white-space:nowrap;">正解 ${nWin}人</span>・<span style="white-space:nowrap;">不正解 ${nLose}人</span>${nNone ? `・<span style="white-space:nowrap;">無解答 ${nNone}人</span>` : ''}`
+                : this.currentStepId < 2 ? '<span style="color:#c9a24a;">問題は解答者に未表示</span>' // 番号を出しただけ（前は「解答待ち」で、解答者に出ていると思いやすかった）
                 : '解答待ち';
             board.innerHTML = `<div style="flex:1; display:flex; align-items:center; justify-content:center; color:#666; font-size:14px; text-align:center;">${msg}</div>`;
         } else {
