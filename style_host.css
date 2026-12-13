@@ -6591,3 +6591,10 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
 #creator-view.cp-on .cp-qtext { padding-right: 8px; }
 #creator-view.cp-on .cp-qrow:hover .cm-qdel { background: #1a2130; }
 #creator-view.cp-on #cp-left > button { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* スマホのみの時の司会者の画面（幅の狭い時）— モニターと同じ画面を上に（host_console.js phoneMonitor） */
+@media (max-width: 1099px) {
+    #host-control-view .hc-monitor.pm { display: block; align-self: stretch; width: auto; margin-bottom: 12px; }
+    #host-control-view .hc-monitor.pm .hc-monitor-head { display: none; }
+    #host-control-view .hc-monitor.pm .hc-monitor-frame { display: block; aspect-ratio: 16 / 9; width: 100%; border-radius: 12px; overflow: hidden; background: #000; }
+    #host-control-view .hc-monitor.pm iframe { width: 100%; height: 100%; border: 0; display: block; }
+}

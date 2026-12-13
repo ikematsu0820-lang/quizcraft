@@ -350,6 +350,7 @@ App.HostConsole = {
         const S = this.S();
         const started = !!(window.App.Data.studioQuestions || []).length && !(window.App.HostLobby && window.App.HostLobby.isBefore && window.App.HostLobby.isBefore());
         b.classList.toggle('hidden', !this.room() || !started || !S);
+        this.phoneMonitor(started);
         b.textContent = this.isPhone() ? 'モニターありに切り替え' : 'スマホのみに切り替え';
         // 別のセットに切り替え — 出題が始まってから（待合室では「戻る」で選び直せる）。お試しでは出さない
         const sw = document.getElementById('hc-switch');
@@ -509,6 +510,24 @@ App.HostConsole = {
         box.classList.add('on');
         btn.textContent = '隠す';
         this._monHidden = false;
+    },
+    // スマホのみ（モニターなし）の時は、幅の狭い司会者の画面にもモニターと同じ画面を上に出す（解答者と同じ。持ち主の指示）
+    //   PC（2列）は今まで通りの縮小表示。音は解答者のスマホで鳴るので、ここでは鳴らさない
+    phoneMonitor: function (started) {
+        const box = document.getElementById('hc-monitor');
+        const frame = box && box.querySelector('.hc-monitor-frame');
+        if (!frame) return;
+        const room = this.room();
+        const on = !!(room && started && this.isPhone() && !(window.App.Device && window.App.Device.isWide()));
+        if (!on) {
+            if (box.classList.contains('pm')) { frame.innerHTML = ''; box.classList.remove('on', 'pm'); }
+            return;
+        }
+        if (box.classList.contains('pm') && frame.firstChild && frame.dataset.room === room) return;
+        const local = new URLSearchParams(location.search).has('local') ? 'local=1&' : '';
+        frame.innerHTML = `<iframe src="${location.pathname}?${local}vcode=${encodeURIComponent(room)}&embed=1&mute=1" title="モニター" tabindex="-1"></iframe>`;
+        frame.dataset.room = room;
+        box.classList.add('on', 'pm');
     },
     // PC（幅の広い画面）は、最初からモニターの縮小表示を出す。部屋が変わったら新しい部屋に付け直す
     //   （前は毎回「表示する」を押す必要があり、閉じた部屋の「配信は終了しました」が残ることもあった）
