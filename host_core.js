@@ -647,8 +647,20 @@ window.App._showTestNavBar = function (testId, playerCount) {
     select.innerHTML = `
         <option value="host">司会者の画面</option>
         <option value="viewer">モニター</option>
-        ${Array.from({ length: playerCount }, (_, i) => `<option value="player-${i + 1}">解答者：テスト${i + 1}</option>`).join('')}
-        <option value="dashboard">テストを終える</option>`;
+        ${Array.from({ length: playerCount }, (_, i) => `<option value="player-${i + 1}">解答者：テスト${i + 1}</option>`).join('')}`;
+    // 「テストを終える」は見る画面の選択には入れず、司会者の画面の「1つ戻る」の並びに置く（持ち主の指示）
+    const endBtn = document.createElement('button');
+    endBtn.type = 'button';
+    endBtn.id = 'hc-test-end';
+    endBtn.className = 'hc-back';
+    endBtn.textContent = 'テストを終える';
+    endBtn.onclick = () => switchTo('dashboard');
+    const placeEndBtn = () => {
+        const row = document.getElementById('hc-row');
+        if (row && endBtn.parentNode !== row) row.appendChild(endBtn);
+        return !!row;
+    };
+    const endTimer = setInterval(() => { if (placeEndBtn() || !document.body.contains(dock)) clearInterval(endTimer); }, 500);
     // 書体はアプリと同じ（前は端末の標準の書体で、浮いて見えた）
     const SELECT_SIDE = 'flex:0 0 150px; width:150px !important; max-width:150px; height:auto; min-height:36px; padding:0 10px; border-radius:12px; font-family:inherit; font-size:var(--fs-sm); font-weight:400; cursor:pointer; background:#1b1b20 !important; color:#e5e5e8 !important; border:1px solid #3a3a42 !important; margin:0;';
     // 下の帯では大きく（指で押しやすく。iPhone で拡大されないよう16px）
@@ -698,6 +710,7 @@ window.App._showTestNavBar = function (testId, playerCount) {
                 try { window.db.ref(`rooms/${testId}/status`).update({ step: 'host_ended' }); } catch (e) { /* noop */ }
                 try { window.App.State.currentRoomId = null; } catch (e) { /* noop */ }
                 select.remove();
+                endBtn.remove();
                 dock.remove();
                 iframeOverlay.remove();
                 const tog = document.getElementById('unified-toggle-container');
@@ -713,6 +726,7 @@ window.App._showTestNavBar = function (testId, playerCount) {
             dock.style.cssText = DOCK_FLOAT;
             select.style.cssText = SELECT_SIDE;
             backBtn.remove();
+            placeEndBtn();
             if (!placeBesideMainButton()) { dock.appendChild(select); dock.style.display = 'block'; }
             return;
         }
