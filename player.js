@@ -2153,8 +2153,8 @@ function playerQText(q) {
     // 会場（モニターあり）では問題文はモニターで見てもらう（持ち主と決めた）
     if (!isPhoneOnly()) {
         document.body.classList.add('pl-venue');
-        const n = localStatus && typeof localStatus.qIndex === 'number' ? `第${localStatus.qIndex + 1}問・` : '';
-        return `${n}問題はモニターで`;
+        // 「問題はモニターで」の添え書きはやめた（持ち主の指示。番号だけ）
+        return localStatus && typeof localStatus.qIndex === 'number' ? `第${localStatus.qIndex + 1}問` : '';
     }
     document.body.classList.remove('pl-venue');
     const RE = window.App && window.App.RuleEngine;
