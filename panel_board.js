@@ -230,7 +230,7 @@ App.PanelBoard = {
         tabs.id = 'pb-style-tabs';
         tabs.className = 'pb-style-tabs';
         // 多答の「答え方」と同じ形（見出し＋切り替え）— 2026-12-14 持ち主の指示（前は下線のタブ）
-        tabs.innerHTML = `<span class="pb-style-lbl">作り方</span><div class="seg-ctl" role="radiogroup">${[['number', '番号を指名'], ['board', 'ジャンルと点数'], ['territory', '陣取り']].map(([v, t]) =>
+        tabs.innerHTML = `<div class="seg-ctl" role="radiogroup" aria-label="作り方">${[['number', '番号を指名'], ['board', 'ジャンルと点数'], ['territory', '陣取り']].map(([v, t]) =>
             `<button type="button" role="radio" aria-checked="${v === cur}" data-style="${v}" class="${v === cur ? 'on' : ''}">${t}</button>`).join('')}</div>`;
         area.parentNode.insertBefore(tabs, area);
         tabs.querySelectorAll('button').forEach(b => { b.onclick = () => { if (b.dataset.style !== cur) this.setStyle(C, b.dataset.style); }; });
@@ -446,10 +446,9 @@ App.PanelBoard = {
         const hint = mk(`<span class="pb-hint" style="flex:1 1 100%; color:#64748b; font-size:var(--fs-sm); white-space:normal;">ジャンルが列、点の小さい順に並ぶ。正解するとパネルが答えに裏返り、そのパネルの点が入る</span>`);
         this.seedRules(data);
         const btn = (id, text) => mk(`<button type="button" id="${id}" style="margin-left:4px; background:var(--qc-accent-soft); border:none; border-radius:8px; color:var(--qc-accent); padding:5px 12px; cursor:pointer; font-size:var(--fs-sm);">${text}</button>`);
-        const addG = btn('pbq-add-genre', '＋ ジャンルを追加');
+        // 「＋ ジャンルを追加」は盤面の上の「＋」と同じなので出さない（2026-12-14 持ち主の指示）
         const paste = btn('pb-paste-btn', 'まとめて貼り付け');
-        if (outside) { [hint, addG, paste].forEach(el => outside.appendChild(el)); outside.classList.remove('hidden'); }
-        addG.onclick = () => this.addNewGenre(board);
+        if (outside) { [hint, paste].forEach(el => outside.appendChild(el)); outside.classList.remove('hidden'); }
         paste.onclick = () => this.openBoardPaste(board);
     },
 

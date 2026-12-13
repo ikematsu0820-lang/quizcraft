@@ -1462,6 +1462,7 @@ App.CreatorInput = {
         let segLbl = document.getElementById('cm-mode-lbl');
         if (seg && !segLbl) { segLbl = document.createElement('span'); segLbl.id = 'cm-mode-lbl'; }
         if (segLbl) segLbl.textContent = seg && seg.dataset.panelStyle ? '作り方' : '答え方'; // パネルクイズはジャンルと点数／番号を指名／陣取り
+        if (seg) seg.setAttribute('aria-label', segLbl.textContent); // 見出し（答え方・作り方）は出さず、読み上げだけに（2026-12-14 持ち主の指示）
         [...above.children].forEach(el => el.remove()); // 前は〇×形式をここ（一番下）に置いていた
         // 書く欄そのものが変わる切り替えは、問題文の上に（2026-12-13 持ち主と決めた。前は問題文のすぐ下）
         //   多答の答え方（通常／ランキング／パネル指名）と「パネルごとに問題を出す」、選択式の「通常／〇×」
@@ -1470,7 +1471,7 @@ App.CreatorInput = {
         const modeSlot = wantSlot ? slot('cm-mode-slot', qTop && qTop.parentNode === flex ? qTop : (document.getElementById('cm-sec-form') || form)) : document.getElementById('cm-mode-slot');
         if (modeSlot) {
             const qm = document.querySelector('#creator-outside-opts .pb-qmode-wrap, #cm-mode-slot .pb-qmode-wrap');
-            const items = [seg ? segLbl : null, seg, seg && seg.id === 'multi-mode-seg' ? qm : null].filter(Boolean);
+            const items = [seg, seg && seg.id === 'multi-mode-seg' ? qm : null].filter(Boolean);
             [...modeSlot.children].forEach(el => { if (!items.includes(el)) { if (el.classList.contains('pb-qmode-wrap') || el.id === 'multi-mode-seg' || el.id === 'choice-ox-seg') outside.appendChild(el); else el.remove(); } });
             items.forEach(el => { if (el.parentNode !== modeSlot) modeSlot.appendChild(el); });
             if (!items.length) modeSlot.remove();
@@ -1541,13 +1542,13 @@ App.CreatorInput = {
         const PB = window.App.PanelBoard;
         const formText = (PB && PB.board && document.getElementById('pbq-board')) ? 'ジャンルと問題'
             : (PB && PB.active && document.getElementById('pb-list')) ? 'パネル'
-            : t === 'numgame' ? '項目と数'
+            : t === 'numgame' ? 'カード'
             : t.startsWith('ranking') ? '順位と答え'
             : t.startsWith('multi') ? '正解（すべて）'
             : t.startsWith('assoc') ? 'ヒント'
             : t === 'sort' ? (C && C.sortOpenCount === 0 && C.nextSortRank > 1 ? '並べる項目（順番決定）'
                 : '並べる項目（正しい順にチェック）')
-            : t.startsWith('choice') ? ((C && C.oxMode) ? '〇か×（正解をチェック）' : (C && C.choiceSubtype === 'multi') ? '選択肢（ダウトをチェック）' : '選択肢（正解をチェック）')
+            : t.startsWith('choice') ? ((C && C.oxMode) ? '〇か×（正解をチェック）' : (C && C.choiceSubtype === 'multi') ? 'カード（ダウトをチェック）' : '選択肢（正解をチェック）')
             : '';
         // 選択式など（一覧の流れの形式）は一問一答と同じく見出しを出さず、欄の中に「問題文」
         const Mo = window.App.CreatorMobile;
