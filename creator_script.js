@@ -874,15 +874,17 @@ App.SwipeBack = {
     }
 };
 
-// 形式を選ぶ画面・サウンド編集: 右へスワイプでメニューへ（「メニュー」の ‹ と同じ。スマホだけ）
+// 形式を選ぶ画面・サウンド編集・保存したセット: 右へスワイプで前の画面へ（上の左の ‹ と同じ。スマホだけ）
+//   保存したセットはフォルダの中なら一覧へ、一覧ならメニューへ（‹ の動きのまま）
 (function () {
     const hook = () => {
-        ['select-type-view', 'sound-library-view'].forEach(id => {
+        ['select-type-view', 'sound-library-view', 'saved-items-view'].forEach(id => {
             const v = document.getElementById(id);
-            const btn = v && v.querySelector('.back-to-menu');
+            const btn = v && v.querySelector('.view-header .header-back-btn');
             if (!v || !btn) return;
             App.SwipeBack.attach(v, {
-                can: () => window.innerWidth < 768 && !v.classList.contains('hidden') && !document.querySelector('.qd-ov'),
+                // 行を左にずらして削除を出している時は、戻らずに行を閉じる方を優先
+                can: () => window.innerWidth < 768 && !v.classList.contains('hidden') && !document.querySelector('.qd-ov') && !v.querySelector('.item-open'),
                 target: () => v,
                 back: () => {
                     v.style.transition = 'transform 0.22s ease-out'; v.style.transform = 'translateX(100%)';
