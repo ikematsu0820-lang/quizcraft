@@ -171,17 +171,17 @@ App.Config = {
                 <label class="config-label" style="margin:0; font-size:0.8em;">解答回数</label>
                 <div style="display:flex; gap:6px; margin:6px 0 6px;">
                     <button type="button" class="mode-segmented-btn ans-attempt-btn ${single ? 'active' : ''}" data-val="single" style="flex:1; padding:6px 4px; font-size:0.8em;">
-                        <span class="label">1回のみ</span>
+                        <span class="label">1回</span>
                     </button>
                     <button type="button" class="mode-segmented-btn ans-attempt-btn ${!single ? 'active' : ''}" data-val="multiple" style="flex:1; padding:6px 4px; font-size:0.8em;">
-                        <span class="label">複数解答可</span>
+                        <span class="label">複数回</span>
                     </button>
                 </div>
 `;
             const oneTap = conf.oneTapSubmit !== false;
             const advTap = `
                 <label style="display:flex; align-items:center; gap:8px; margin-top:12px; color:#c9c9cf; font-size:0.8em; cursor:pointer;">
-                    <input type="checkbox" id="config-one-tap" ${oneTap ? 'checked' : ''} style="width:auto; height:auto; min-height:0; margin:0;">選択式はタップで即確定
+                    <input type="checkbox" id="config-one-tap" ${oneTap ? 'checked' : ''} style="width:auto; height:auto; min-height:0; margin:0;">タップで確定
                 </label>`;
             return `<p class="rule-basic-note">全員が手元の端末で同時に答えます。</p>${this.advancedBlock('normal', adv + advTap)}`;
         } else if (mode === 'buzz') {
@@ -246,10 +246,10 @@ App.Config = {
             }
             const currentRotate = conf.turnRotateMode || 'per_q';
             return `
-                <label class="config-label" style="font-size:0.8em;">解答者の回し方</label>
+                <label class="config-label" style="font-size:0.8em;">回し方</label>
                 <select id="config-turn-rotate-mode" class="btn-block config-select" style="margin-top:4px; padding:4px;">
-                    <option value="per_q" ${currentRotate === 'per_q' ? 'selected' : ''}>毎問、次の人から</option>
-                    <option value="until_end" ${currentRotate === 'until_end' ? 'selected' : ''}>ダウトが出るまで回す</option>
+                    <option value="per_q" ${currentRotate === 'per_q' ? 'selected' : ''}>毎問交代</option>
+                    <option value="until_end" ${currentRotate === 'until_end' ? 'selected' : ''}>ダウトまで継続</option>
                 </select>
             `;
         } else if (mode === 'solo') {
@@ -413,9 +413,9 @@ App.Config = {
         const clear = Number(conf.soloClearCount) || 0;
         const row = (label, inner) => `<div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;"><span style="flex:0 0 96px; color:#8b8b95; font-size:var(--fs-sm); font-weight:400;">${label}</span><div style="flex:1; min-width:0;">${inner}</div></div>`;
         const inner = `
-            ${row('ミスできる回数', `<span class="rp-num"><input type="number" id="conf-solo-life" value="${life || ''}" min="0" step="1" inputmode="numeric" placeholder="何回でも"><span class="rp-num-unit">回</span></span>`)}
+            ${row('ミス上限', `<span class="rp-num"><input type="number" id="conf-solo-life" value="${life || ''}" min="0" step="1" inputmode="numeric" placeholder="何回でも"><span class="rp-num-unit">回</span></span>`)}
             ${row('クリア', `<span class="rp-num"><input type="number" id="conf-solo-clear" value="${clear || ''}" min="0" step="1" inputmode="numeric" placeholder="最後まで"><span class="rp-num-unit">問正解</span></span>`)}`;
-        box.innerHTML = this.advancedBlock('solo', inner, null, '1人で遊ぶ時');
+        box.innerHTML = this.advancedBlock('solo', inner, null, '1人用');
         this.wireAdvancedBlocks(box);
         const l = box.querySelector('#conf-solo-life');
         if (l) l.onchange = () => { conf.soloLife = parseInt(l.value) || 0; if (onChange) onChange(); };
@@ -693,7 +693,7 @@ App.Config = {
             conf.hintPts = pts;
             html = pts.map((p, i) => `
                 <div style="display:flex; align-items:center; gap:10px; margin-bottom:6px;">
-                    <span class="cfg-hint-lbl">ヒント${i + 1}までで正解</span>
+                    <span class="cfg-hint-lbl">ヒント${i + 1}</span>
                     <input type="number" class="hint-pt-input" data-index="${i}" style="width:65px; text-align:center; padding:8px; background:#222; border:1px solid #555; color:#fff; border-radius:6px;" value="${p}" min="0">
                     <span style="color:#aaa; font-size:0.85em;">点</span>
                 </div>`).join('');
