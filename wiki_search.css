@@ -27,3 +27,22 @@
 .cw-block .ws-item { min-height: 40px; padding: 6px 10px; font-size: var(--fs-sm, 14px); }
 .cw-block .ws-item.done { background: rgba(201,162,74,0.14); color: #c9a24a; }
 .cw-block .ws-desc { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+
+/* 解答者の文字の盤（search_pad.js）— 端末のキーボードの代わり。ひらがな・ABC・数字 */
+.ws-padded .ws-input { caret-color: transparent; }
+.ws-padded .ws-item { min-height: 36px; padding: 6px 12px; }
+.sp-pad { display: flex; flex-direction: column; gap: 6px; margin: 2px 0 8px; padding: 8px; border-radius: 12px; background: rgba(0,0,0,0.28); user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+.sp-pad.off { opacity: 0.4; pointer-events: none; }
+.sp-bar { display: flex; align-items: center; gap: 6px; }
+.sp-tabs { display: flex; gap: 2px; padding: 2px; border-radius: 8px; background: rgba(255,255,255,0.06); }
+.sp-tab { height: 32px; min-width: 48px; margin: 0; padding: 0 8px; border: none; border-radius: 6px; background: transparent; color: rgba(255,255,255,0.6); font-family: inherit; font-size: var(--fs-sm, 14px); font-weight: 400; }
+.sp-tab.on { background: rgba(255,255,255,0.16); color: #fff; }
+.sp-subs { flex: 1; display: flex; gap: 4px; justify-content: flex-end; }
+.sp-keys { display: flex; flex-direction: column; gap: 4px; height: 184px; }
+.sp-row { flex: 1; display: flex; gap: 4px; justify-content: center; }
+.sp-k { flex: 1 1 0; min-width: 0; max-width: 56px; margin: 0; padding: 0; border: none; border-radius: 6px; background: rgba(255,255,255,0.12); color: #fff; font-family: inherit; font-size: var(--fs-lg, 20px); font-weight: 400; }
+.sp-k:active { background: rgba(255,255,255,0.28); }
+.sp-gap { background: transparent; }
+.sp-num .sp-k { max-width: none; }
+.sp-bar .sp-sub { flex: 0 0 auto; max-width: none; height: 32px; min-width: 44px; padding: 0 10px; font-size: var(--fs-sm, 14px); color: rgba(255,255,255,0.85); }
+.sp-bar .sp-del { min-width: 56px; }

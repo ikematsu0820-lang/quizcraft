@@ -2693,6 +2693,11 @@ function renderPlayerQuestion(q, roomId, playerId) {
             pick: (x) => { _wikiPick = x || null; sub.disabled = !x; },
         });
         ws.el.classList.add('ws-player');
+        // スマホ・タブレットは端末のキーボードの代わりに、ひらがな・ABC・数字の盤（search_pad.js）
+        if (window.App.SearchPad && window.App.SearchPad.touch()) {
+            window.App.SearchPad.attach(ws.input, inputCont);
+            ws.el.classList.add('ws-padded');
+        }
         _wikiPick = null;
         sub.onclick = () => {
             const x = ws.selected();

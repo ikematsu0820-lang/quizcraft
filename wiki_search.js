@@ -49,8 +49,11 @@
             const j = await r.json();
             const pages = (j && j.query && j.query.pages) || [];
             const list = Array.isArray(pages) ? pages : Object.values(pages);
+            const seen = new Set();
+            // 読みの転送ページが同じ記事に行き着くと、同じ記事が何度も返ることがある → 1つにまとめる
             return list.filter(p => p && p.pageid && !p.missing)
                 .sort((a, b) => (a.index || 0) - (b.index || 0))
+                .filter(p => !seen.has(p.pageid) && seen.add(p.pageid))
                 .map((p, i) => ({
                     id: Number(p.pageid),
                     title: String(p.title || ''),
@@ -69,7 +72,9 @@
             const t = String(term || '').trim();
             const nt = this.norm(t);
             const noise = NOISE.filter(w => !t.includes(w));
-            const kept = list.filter(x => !x.dab && !noise.some(w => x.title.includes(w)));
+            const ids = new Set(), names = new Set();
+            const kept = list.filter(x => !x.dab && !noise.some(w => x.title.includes(w))
+                && !ids.has(x.id) && !names.has(x.title) && ids.add(x.id) && names.add(x.title));
             const keepDerived = /[(（の]/.test(t);
             const titles = kept.map(x => x.title);
             const score = (x) => {
@@ -91,15 +96,22 @@
             return kept.map(x => ({ x, s: score(x) })).sort((a, b) => b.s - a.s).map(o => o.x);
         },
 
+        // ひらがなだけの言葉はカタカナの形でも探す（「じゃいあんと」→「ジャイアント」）
+        kata: function (t) {
+            return /^[ぁ-ゖー]+$/.test(t) ? t.replace(/[ぁ-ゖ]/g, ch => String.fromCharCode(ch.charCodeAt(0) + 0x60)) : '';
+        },
+
         // 候補を探す: 前方一致で20件 → 残りが少なければ名前の部分一致で足す → 外して並べ替えて上の5件
+        //   ひらがなだけの時は、カタカナの形も同時に探して合わせる（同じ記事は1つに）
         search: async function (q, signal) {
             const term = String(q || '').trim();
             if (!this.ready(term)) return [];
-            let list = await this._pages('prefix', term, signal);
+            const terms = [term, this.kata(term)].filter(Boolean);
+            const list = [], seen = new Set();
+            const add = (got, off) => got.forEach(x => { if (!seen.has(x.id)) { seen.add(x.id); list.push({ ...x, rank: x.rank + off }); } });
+            (await Promise.all(terms.map(t => this._pages('prefix', t, signal)))).forEach((got, i) => add(got, i * FETCH));
             if (this.rank(term, list).length < LIMIT) {
-                const more = await this._pages('search', term, signal);
-                const seen = new Set(list.map(x => x.id));
-                more.forEach(x => { if (!seen.has(x.id)) { seen.add(x.id); list.push({ ...x, rank: x.rank + FETCH }); } });
+                (await Promise.all(terms.map(t => this._pages('search', t, signal)))).forEach((got, i) => add(got, (2 + i) * FETCH));
             }
             return this.rank(term, list).slice(0, LIMIT);
         },

@@ -27,7 +27,8 @@ const { fakeWiki } = require('./wiki_answer.js');
   // 選ばずに押す → 押せない
   await h.evaluate(() => document.getElementById('player-buzz-btn').click()); await h.waitForTimeout(300);
   const noBuzz = await h.evaluate((room) => !(window.__fakeDb._get(`rooms/${room}/players`) && Object.values(window.__fakeDb._get(`rooms/${room}/players`)).some(p => p.buzzTime)), room);
-  await h.fill('.ws-player .ws-input', '富士山'); await h.waitForTimeout(800);
+  // 欄は読むだけ（スマホは文字の盤で打つ）。漢字は盤にないので文字を直に入れる
+  await h.evaluate(() => { const i = document.querySelector('.ws-player .ws-input'); i.value = '富士山'; i.dispatchEvent(new Event('input', { bubbles: true })); }); await h.waitForTimeout(800);
   await h.evaluate(() => document.querySelectorAll('.ws-player .ws-item')[0].click()); await h.waitForTimeout(100);
   await h.screenshot({ path: `${OUT}/wiki-buzz-player.png` });
   await h.evaluate(() => document.getElementById('player-buzz-btn').click()); await h.waitForTimeout(1500);

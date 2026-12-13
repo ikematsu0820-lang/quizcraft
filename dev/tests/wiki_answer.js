@@ -19,6 +19,9 @@ const PAGES = [
   { pageid: 109, title: '富士山の自然', description: '', index: 9, pageviews: pv(200) },
   { pageid: 110, title: '富士フイルム', description: '日本の企業', index: 10, pageviews: pv(15000) },
   { pageid: 111, title: '富士見', description: '', index: 11, pageviews: pv(2) },
+  // 2026-12-13 文字の盤: ひらがなで打つとカタカナの形でも探す・同じ記事が重なって返っても1つ
+  { pageid: 120, title: 'ジャイアント馬場', description: '日本のプロレスラー', index: 12, pageviews: pv(5000) },
+  { pageid: 120, title: 'ジャイアント馬場', description: '日本のプロレスラー', index: 13, pageviews: pv(5000) },
 ];
 async function fakeWiki(ctx, log) {
   await ctx.route(/ja\.wikipedia\.org/, r => {
@@ -56,13 +59,28 @@ if (require.main !== module) return;
     send: document.getElementById('written-submit-btn')?.disabled === false,
   }));
   const s0 = await st();
-  await pl.fill('.ws-player .ws-input', '富'); await pl.waitForTimeout(150);
-  await pl.fill('.ws-player .ws-input', '富士'); await pl.waitForTimeout(800);
+  // 欄は読むだけ（端末のキーボードは出さない）。漢字は盤にないので、文字を直に入れて試す
+  const fill = (v) => pl.evaluate((v) => { const i = document.querySelector('.ws-player .ws-input'); i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })); }, v);
+  const pad = await pl.evaluate(() => ({ on: !!document.querySelector('.sp-pad'), ro: document.querySelector('.ws-player .ws-input').readOnly }));
+  // 盤で「じゃいあんと」: し → ゛゜ → や → 小 → い → あ → ん → と
+  const tap = async (sel) => { await pl.tap(sel); await pl.waitForTimeout(40); };
+  for (const k of ['し']) await tap(`.sp-k[data-k="${k}"]`);
+  await tap('.sp-k[data-op="daku"]'); await tap('.sp-k[data-k="や"]'); await tap('.sp-k[data-op="small"]');
+  for (const k of ['い', 'あ', 'ん', 'と']) await tap(`.sp-k[data-k="${k}"]`);
+  await pl.waitForTimeout(800);
+  const kana = await pl.evaluate(() => ({ v: document.querySelector('.ws-player .ws-input').value, items: [...document.querySelectorAll('.ws-player .ws-item .ws-title')].map(e => e.textContent).join(',') }));
+  await pl.screenshot({ path: `${OUT}/wiki-pad.png` });
+  await tap('.sp-tab[data-mode="abc"]'); await tap('.sp-k[data-k="Q"]'); await tap('.sp-k[data-op="del"]');
+  await tap('.sp-tab[data-mode="num"]'); await pl.screenshot({ path: `${OUT}/wiki-pad-num.png` }); await tap('.sp-tab[data-mode="kana"]');
+  for (let i = 0; i < 7; i++) await tap('.sp-k[data-op="del"]');
+  console.log(`pad ${JSON.stringify(pad)} | kana ${JSON.stringify(kana)} | cleared "${await pl.evaluate(() => document.querySelector('.ws-player .ws-input').value)}"`);
+  await fill('富'); await pl.waitForTimeout(150);
+  await fill('富士'); await pl.waitForTimeout(800);
   const s1 = await st();
   await pl.evaluate(() => document.querySelectorAll('.ws-player .ws-item')[0].click()); await pl.waitForTimeout(100);
   const s2 = await st();
   await pl.screenshot({ path: `${OUT}/wiki-player.png` });
-  await pl.fill('.ws-player .ws-input', '富士山'); await pl.waitForTimeout(800);
+  await fill('富士山'); await pl.waitForTimeout(800);
   const s3 = await st();
   await pl.evaluate(() => document.querySelectorAll('.ws-player .ws-item')[0].click()); await pl.waitForTimeout(100);
   await pl.evaluate(() => document.getElementById('written-submit-btn').click()); await pl.waitForTimeout(500);
