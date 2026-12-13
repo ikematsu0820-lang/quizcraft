@@ -333,6 +333,8 @@ body.cs-kb .cs-composer { padding-bottom: 8px; }
 /* 「＋ 見出し」「＋ 画像」— 中身を書いた文字のボタン（「＋」だけだと何が入っているか分からなかった） */
 .cs-plus { height: 44px; flex: none; padding: 0 4px; background: none; border: none; color: var(--cs-sub); font: 500 0.86rem var(--cs-body); white-space: nowrap; }
 .cs-nrow { border-top: none; padding-top: 0; margin-top: 8px; }
+.cs-nrow.hidden, .cs-note-add.hidden { display: none; }
+.cs-note-add { align-self: flex-start; margin: 6px 0 0; padding: 10px 0; background: none; border: none; color: var(--qc-accent, #c9a24a); font-size: var(--fs-sm); font-weight: 400; cursor: pointer; }
 .cs-nrow .cs-n { margin: 0; }
 .cs-nrow .cs-albl { color: var(--qc-sub, #8b8b95); }
 .cs-n { flex: 1; min-width: 0; height: 36px; padding: 0; background: transparent; border: none; outline: none; color: var(--cs-text); font: 400 0.95rem var(--cs-body); }

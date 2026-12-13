@@ -78,10 +78,12 @@ App.CreatorScript = {
                 </div>
                 <div class="cs-alts"></div>
                 <!-- 解説はいつも見える欄に（「＋」の中だと気づけなかった）。別解は正解の欄に「、」で区切って書く -->
-                <div class="cs-arow cs-nrow">
+                <div class="cs-arow cs-nrow hidden">
                     <span class="cs-albl">解説</span>
                     <input class="cs-n" type="text" enterkeyhint="next" placeholder="正解のあとに見せる説明" autocomplete="off">
                 </div>
+                <!-- 解説は、書いてある時・書いている時だけ欄を出す。ほかは「＋ 解説を追加」（ほかの形式とそろえた。2026-12-13） -->
+                <button type="button" class="cs-note-add">＋ 解説を追加</button>
                 <div class="cs-brow">
                     <button type="button" class="cs-next">次へ</button>
                 </div>
@@ -196,6 +198,9 @@ App.CreatorScript = {
             if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); this.next(); }
         });
         $('.cs-n').addEventListener('input', (e) => { this._note = e.target.value.trim(); });
+        $('.cs-note-add').addEventListener('click', () => { this._noteOpen = true; this.syncNote(); $('.cs-n').focus(); });
+        // 開いたが何も書かずに離れた時は、また「＋ 解説を追加」に戻す
+        $('.cs-n').addEventListener('blur', () => { setTimeout(() => { if (!$('.cs-n').value.trim()) { this._noteOpen = false; this.syncNote(); } }, 150); });
         $('.cs-a').addEventListener('keydown', (e) => {
             if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); this.next(); }
         });
@@ -485,6 +490,8 @@ App.CreatorScript = {
         this._img = q && q.image || null;
         this.renderQImg();
         el.querySelector('.cs-n').value = this._note;
+        this._noteOpen = false;
+        this.syncNote();
         this.renderAlts();
         this.renderComposerHead();
         this.autoGrow();
@@ -507,11 +514,21 @@ App.CreatorScript = {
         if (im) im.onclick = () => this.qMenu();
     },
 
+    // 解説の欄を出すか「＋ 解説を追加」を出すか
+    syncNote: function () {
+        const el = document.getElementById('cs-screen');
+        if (!el) return;
+        const inp = el.querySelector('.cs-n');
+        const show = !!(inp && (inp.value.trim() || this._noteOpen || document.activeElement === inp));
+        el.querySelector('.cs-nrow')?.classList.toggle('hidden', !show);
+        el.querySelector('.cs-note-add')?.classList.toggle('hidden', show);
+    },
+
+    // 「問題作成」で開いた時はキーボードを出さない（ほかの形式とそろえた。問題文を押してから書く）
     startNew: function () {
         this.editIdx = null;
         this.fill(null);
         this.renderCards();
-        document.querySelector('#cs-screen .cs-q')?.focus();
     },
 
     startEdit: function (i) {
@@ -532,15 +549,14 @@ App.CreatorScript = {
     },
 
     // やめる: 直すのをやめて一覧へ（キーボードを閉じる）
-    // 新しい問題: 右から書く画面を出して、すぐ書ける
+    // 新しい問題: 右から書く画面を出す（キーボードは出さない。ほかの形式とそろえる）
     openNew: function () {
         if (this.listType()) return this.M().slideTo(null);
         this.editIdx = null;
         this.pageOpen = true;
         this.renderComposerHead();
         this.renderCards();
-        const q = document.querySelector('#cs-screen .cs-q');
-        if (q) { q.focus({ preventScroll: true }); q.setSelectionRange(q.value.length, q.value.length); }
+        if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
         const b = document.querySelector('#cs-screen .cs-ebody'); if (b) b.scrollTop = 0;
     },
     // ‹ : 一覧へ。新しい問題は、正解まで書いてあれば入れる（書きかけは次に開いた時に残っている）
