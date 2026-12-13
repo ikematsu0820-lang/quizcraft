@@ -214,11 +214,11 @@ App.PanelBoard = {
         if (this.numbered) { markTitle(true); this.renderStyleTabs(C); }
     },
 
-    // 作り方のタブ「ジャンルと点数／番号を指名／陣取り」— 盤面の画面の一番上。
+    // 作り方のタブ「陣取り／ジャンルと点数」— 盤面の画面の一番上。
     //   中身の形が違うので、まだ盤面を保存していない時だけ（保存したあとは選べないので出さない）
+    //   番号を指名は陣取りと同じ盤面なので、陣取りにまとめた（2026-12-13 持ち主の指示。はさむ・枚数はルールで外せる）
     styleNow: function () {
-        if (this.board) return 'board';
-        return (window.App.Data.currentConfig || {}).panelFlip ? 'territory' : 'number';
+        return this.board ? 'board' : 'territory';
     },
     renderStyleTabs: function (C) {
         document.querySelectorAll('#pb-style-tabs').forEach(el => el.remove());
@@ -230,7 +230,7 @@ App.PanelBoard = {
         tabs.id = 'pb-style-tabs';
         tabs.className = 'pb-style-tabs';
         // 多答の「答え方」と同じ形（見出し＋切り替え）— 2026-12-14 持ち主の指示（前は下線のタブ）
-        tabs.innerHTML = `<div class="seg-ctl" role="radiogroup" aria-label="作り方">${[['number', '番号を指名'], ['board', 'ジャンルと点数'], ['territory', '陣取り']].map(([v, t]) =>
+        tabs.innerHTML = `<div class="seg-ctl" role="radiogroup" aria-label="作り方">${[['territory', '陣取り'], ['board', 'ジャンルと点数']].map(([v, t]) =>
             `<button type="button" role="radio" aria-checked="${v === cur}" data-style="${v}" class="${v === cur ? 'on' : ''}">${t}</button>`).join('')}</div>`;
         area.parentNode.insertBefore(tabs, area);
         tabs.querySelectorAll('button').forEach(b => { b.onclick = () => { if (b.dataset.style !== cur) this.setStyle(C, b.dataset.style); }; });

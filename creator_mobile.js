@@ -1461,7 +1461,7 @@ App.CreatorInput = {
         const seg = document.querySelector('#creator-view #multi-mode-seg') || document.querySelector('#creator-view #choice-ox-seg');
         let segLbl = document.getElementById('cm-mode-lbl');
         if (seg && !segLbl) { segLbl = document.createElement('span'); segLbl.id = 'cm-mode-lbl'; }
-        if (segLbl) segLbl.textContent = seg && seg.dataset.panelStyle ? '作り方' : '答え方'; // パネルクイズはジャンルと点数／番号を指名／陣取り
+        if (segLbl) segLbl.textContent = seg && seg.dataset.panelStyle ? '作り方' : '答え方'; // パネルクイズは陣取り／ジャンルと点数
         if (seg) seg.setAttribute('aria-label', segLbl.textContent); // 見出し（答え方・作り方）は出さず、読み上げだけに（2026-12-14 持ち主の指示）
         [...above.children].forEach(el => el.remove()); // 前は〇×形式をここ（一番下）に置いていた
         // 書く欄そのものが変わる切り替えは、問題文の上に（2026-12-13 持ち主と決めた。前は問題文のすぐ下）
