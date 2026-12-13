@@ -961,7 +961,7 @@ body.cs-kb #cs-screen .cs-newbar { display: none; }
 .cs-ebody .cs-a { padding: 0 var(--cs-in-pad); }
 /* 一問一答の書く画面を、選択式などの書く画面と同じ見た目に（2026-12-12）
  *   上の帯は線なしで同じ高さ・正解と解説は灰色の名前の1行・欄の高さ40・下の帯も同じ色 */
-.cs-epage { background: var(--bg-main, #050505); }
+.cs-epage { background: var(--bg-main, #050505); background-image: var(--grad-main); } /* 裏の紺のグラデーションも他の書く画面と同じに */
 .cs-epage .cs-ehead { border-bottom: none; min-height: 59px; gap: 8px; padding-top: calc(env(safe-area-inset-top, 0px) + 15px); padding-left: 16px; }
 .cs-epage .cs-arow { border-top: none; padding-top: 0; margin-top: 8px; }
 .cs-epage .cs-albl { color: var(--qc-sub, #8b8b95); letter-spacing: 0; }
