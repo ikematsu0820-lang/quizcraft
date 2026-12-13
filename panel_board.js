@@ -172,13 +172,17 @@ App.PanelBoard = {
             // パネルクイズは1セット1盤面 — 「追加して次へ」は出さない（押すと2つ目の盤面ができていた）
             const addB = document.getElementById('creator-inline-add-btn');
             if (addB) addB.style.display = on ? 'none' : 'flex';
+        };
+        // パネルクイズ（3つの作り方すべて）の上の欄は「タイトル」— 1行の高さ（2026-12-14 持ち主の指示。前は「問題文」「題名（任意）」で大きな欄だった）
+        const markTitle = (on) => {
+            document.getElementById('creator-view')?.classList.toggle('pbq-title', !!on);
             const qt = document.getElementById('question-text');
-            if (qt) {
-                if (on) { if (!qt.dataset.ph0) qt.dataset.ph0 = qt.placeholder; qt.placeholder = '題名（任意）'; qt.style.setProperty('font-size', '16px', 'important'); qt.style.setProperty('text-align', 'left', 'important'); }
-                else if (qt.dataset.ph0) { qt.placeholder = qt.dataset.ph0; delete qt.dataset.ph0; }
-            }
+            if (!qt) return;
+            if (on) { if (!qt.dataset.ph0) qt.dataset.ph0 = qt.placeholder; qt.placeholder = 'タイトル'; qt.rows = 1; qt.style.removeProperty('height'); }
+            else if (qt.dataset.ph0) { qt.placeholder = qt.dataset.ph0; delete qt.dataset.ph0; }
         };
         markBoard(false);
+        markTitle(false);
         this.fitBoardBox(false);
         document.querySelectorAll('#pb-style-tabs').forEach(el => el.remove());
         document.querySelectorAll('#cm-mode-slot .pb-qmode-wrap').forEach(el => el.remove()); // 前の描画の「パネルごとに問題を出す」
@@ -192,6 +196,7 @@ App.PanelBoard = {
         // パネルクイズは形式そのものなので、多答の「通常／ランキング」は出さない。代わりに作り方の切り替え
         if (this.board) {
             markBoard(true);
+            markTitle(true);
             rk.closest('label')?.classList.add('ctl-hidden');
             document.getElementById('multi-add-btn')?.remove();
             this.renderBoardEditor(C, data);
@@ -206,7 +211,7 @@ App.PanelBoard = {
         // 正解の追加は使わない（パネルの追加に置き換え）
         document.getElementById('multi-add-btn')?.remove();
         this.renderEditor(C, data);
-        if (this.numbered) this.renderStyleTabs(C);
+        if (this.numbered) { markTitle(true); this.renderStyleTabs(C); }
     },
 
     // 作り方のタブ「ジャンルと点数／番号を指名／陣取り」— 盤面の画面の一番上。

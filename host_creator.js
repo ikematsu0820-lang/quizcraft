@@ -1392,8 +1392,8 @@ window.App.Creator = {
             if (d.qTextColor) qText.style.setProperty('color', d.qTextColor, 'important');
             qText.style.setProperty('text-align', d.align || 'center', 'important');
             if (d.qFontSize) qText.style.setProperty('font-size', scalePreviewFontSize(d.qFontSize), 'important');
-            // パネルクイズの「題名（任意）」は小さな1行の欄（デザインの問題文の大きさを使わない）
-            if (document.getElementById('creator-view')?.classList.contains('pbq-edit')) {
+            // パネルクイズの「タイトル」は小さな1行の欄（デザインの問題文の大きさを使わない）
+            if (document.getElementById('creator-view')?.classList.contains('pbq-title')) {
                 qText.style.setProperty('font-size', '16px', 'important');
                 qText.style.setProperty('text-align', 'left', 'important');
             }
