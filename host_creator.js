@@ -1434,7 +1434,7 @@ window.App.Creator = {
         // 選択肢の記号 — 種類（A/a/1/I）と文字色（デザインのテキスト「記号」）
         const prefixColor = d.cPrefixColor || '#00e5ff';
         document.querySelectorAll('#creator-form-container .choice-label-text').forEach((el, i) => {
-            el.textContent = window.App.ChoiceLabel(i, d.cPrefixType);
+            el.textContent = window.App.ChoiceLabel(i, window.App.CreatorPrefix());
             el.style.color = prefixColor;
             el.style.textShadow = d.cPrefixColor ? 'none' : '0 0 8px rgba(0,229,255,0.4)';
         });
@@ -1540,7 +1540,7 @@ window.App.Creator = {
         if (parent.children.length >= limit) { window.App.Dialog.alert(`選択肢の上限は${limit}個までです`); return; }
 
         const idx = (index !== undefined) ? index : parent.children.length;
-        const label = window.App.ChoiceLabel(idx, (window.App.Data.currentDesign || {}).cPrefixType);
+        const label = window.App.ChoiceLabel(idx, window.App.CreatorPrefix());
 
         // .choice-row は「枠の左横の A/B/C/D ＋ 枠（.choice-frame）」の横並び。
         // 記号を枠の外に出して、枠の中は選択肢の文字だけに広く使う。
@@ -2017,7 +2017,7 @@ window.App.Creator = {
     },
 
     updateLabels: function (parent) {
-        const pType = (window.App.Data.currentDesign || {}).cPrefixType;
+        const pType = window.App.CreatorPrefix();
         parent.querySelectorAll('.choice-label-text').forEach((el, i) => el.textContent = window.App.ChoiceLabel(i, pType));
         // Update placeholder text too
         parent.querySelectorAll('.choice-text-input').forEach((inp, i) => {
@@ -2517,7 +2517,7 @@ window.App.Creator = {
             const correctIdx = data.correctIndex;
             const trapSet = new Set(Array.isArray(data.correct) ? data.correct.map(Number) : []);
             const rowsHtml = (data.c || []).map((c, i) => {
-                const label = window.App.ChoiceLabel(i, d.cPrefixType);
+                const label = window.App.ChoiceLabel(i, isDobon ? 'number' : d.cPrefixType);
                 let style;
                 if (isDobon) {
                     const isTrap = trapSet.has(i);

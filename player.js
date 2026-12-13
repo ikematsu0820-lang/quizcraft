@@ -1728,7 +1728,7 @@ function describeMyAnswer(ans) {
     if (typeof ans === 'string' && ans.startsWith('data:image')) return '手書きの解答';
     if (q.type === 'choice') {
         const arr = Array.isArray(ans) ? ans : [ans];
-        return arr.map(a => { const i = parseInt(a); return isNaN(i) ? esc(a) : `${App.ChoiceLabel(i, (q.design || {}).cPrefixType)} ${esc((q.c || [])[i] || '')}`; }).join(' / ');
+        return arr.map(a => { const i = parseInt(a); return isNaN(i) ? esc(a) : `${App.ChoiceLabel(i, App.PrefixOf(q))} ${esc((q.c || [])[i] || '')}`; }).join(' / ');
     }
     if (q.type === 'sort' && typeof ans === 'string') return sortOrderText(ans);
     return esc(ans);
@@ -1929,10 +1929,10 @@ function renderResultScreen(p) {
     let correctText = "";
     if (currentQuestion.type === 'choice') {
         if (Array.isArray(currentQuestion.correct)) {
-            correctText = currentQuestion.correct.map(i => `[${App.ChoiceLabel(i, (currentQuestion.design || {}).cPrefixType)}] ${currentQuestion.c[i]}`).join(' / ');
+            correctText = currentQuestion.correct.map(i => `[${App.ChoiceLabel(i, App.PrefixOf(currentQuestion))}] ${currentQuestion.c[i]}`).join(' / ');
         } else {
             const idx = currentQuestion.correctIndex !== undefined ? currentQuestion.correctIndex : currentQuestion.correct;
-            correctText = `[${App.ChoiceLabel(idx, (currentQuestion.design || {}).cPrefixType)}] ${currentQuestion.c[idx]}`;
+            correctText = `[${App.ChoiceLabel(idx, App.PrefixOf(currentQuestion))}] ${currentQuestion.c[idx]}`;
         }
     } else if (currentQuestion.type === 'letter_select' && currentQuestion.steps) {
         correctText = currentQuestion.steps.map(s => s.correct).join('');
@@ -1974,7 +1974,7 @@ function renderResultScreen(p) {
         if (currentQuestion.type === 'choice') {
             const idx = parseInt(p.lastAnswer);
             if (!isNaN(idx) && currentQuestion.c && currentQuestion.c[idx]) {
-                myAnsText = `[${App.ChoiceLabel(idx, (currentQuestion.design || {}).cPrefixType)}] ${currentQuestion.c[idx]}`;
+                myAnsText = `[${App.ChoiceLabel(idx, App.PrefixOf(currentQuestion))}] ${currentQuestion.c[idx]}`;
             }
         } else if (currentQuestion.type === 'sort') {
             myAnsText = sortOrderText(String(p.lastAnswer));
@@ -2316,7 +2316,7 @@ function renderPlayerQuestion(q, roomId, playerId) {
             }
 
             // Alphabet label based on display order (i), not originalIndex
-            btn.innerHTML = `<span class="choice-prefix" style="font-weight:900;margin-right:10px;font-family:monospace;font-size:0.95em;">${App.ChoiceLabel(i, (q.design || {}).cPrefixType)}</span>${item.text}`;
+            btn.innerHTML = `<span class="choice-prefix" style="font-weight:900;margin-right:10px;font-family:monospace;font-size:0.95em;">${App.ChoiceLabel(i, App.PrefixOf(q))}</span>${item.text}`;
             btn.dataset.ans = item.originalIndex;
             // 選択肢の画像（作成画面で行に入れたもの）
             const cImgRef = !isOx && !playerImagesOff(q) && Array.isArray(q.cImg) ? q.cImg[item.originalIndex] : null;

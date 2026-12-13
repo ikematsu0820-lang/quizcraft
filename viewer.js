@@ -1496,10 +1496,10 @@ window.App.Viewer = {
             let isImage = false;
             if (q.type === 'choice' && Array.isArray(ans)) {
                 // 複数解答モードは選んだ番号の配列
-                ans = ans.map(a => App.ChoiceLabel(parseInt(a), (q.design || {}).cPrefixType)).join(' ');
+                ans = ans.map(a => App.ChoiceLabel(parseInt(a), App.PrefixOf(q))).join(' ');
             } else if (q.type === 'choice' && ans !== null && ans !== undefined) {
                 const idx = parseInt(ans);
-                ans = isNaN(idx) ? ans : App.ChoiceLabel(idx, (q.design || {}).cPrefixType);
+                ans = isNaN(idx) ? ans : App.ChoiceLabel(idx, App.PrefixOf(q));
             } else if (q.type === 'sort' && ans !== null && ans !== undefined) {
                 // 記号（BDAC）ではなく項目の名前で、正しい並びなら〇、違えば✕（前は記号だけで比べられなかった）
                 const items = String(ans).split('').map(ch => (q.c || [])[ch.charCodeAt(0) - 65] || ch);
@@ -1649,7 +1649,7 @@ window.App.Viewer = {
 
             const label = document.createElement('div');
             label.className = 'dist-label';
-            label.textContent = App.ChoiceLabel(i, (q.design || {}).cPrefixType);
+            label.textContent = App.ChoiceLabel(i, App.PrefixOf(q));
 
             wrapper.appendChild(bar);
             wrapper.appendChild(label);
@@ -2040,7 +2040,7 @@ window.App.Viewer = {
                     // 連想は正解を出す時に、まだ開いていないヒントも全部見せる（前は最後まで開かないままだった）
                     const isHidden = isMultiType && !isRevealed && !isMissed && !(isAssoc && isAnswerPhase);
 
-                    const prefixLabel = q.type.startsWith('ranking') ? `${i + 1}位` : isAssoc ? `ヒント${i + 1}` : isMultiType ? `${i + 1}` : (q.type === 'choice' ? App.ChoiceLabel(i, d.cPrefixType) : String.fromCharCode(65 + i));
+                    const prefixLabel = q.type.startsWith('ranking') ? `${i + 1}位` : isAssoc ? `ヒント${i + 1}` : isMultiType ? `${i + 1}` : (q.type === 'choice' ? App.ChoiceLabel(i, App.PrefixOf(q)) : String.fromCharCode(65 + i));
                     const byName = isRevealed && !isAssoc && st.multiBy && st.multiBy[i] ? String(st.multiBy[i]).replace(/</g, '&lt;') : '';
 
                     if (isDense) {

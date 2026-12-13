@@ -34,7 +34,7 @@ App.CardGrid = {
                 after: () => { C.updateLabels(list); C.updateRowSizes(list); },
                 filled: (r) => !!(r.querySelector('.choice-text-input')?.value || '').trim(),
                 face: (r, k) => {
-                    const lab = (r.querySelector('.choice-label-text')?.textContent || '').trim() || window.App.ChoiceLabel(k, (window.App.Data.currentDesign || {}).cPrefixType);
+                    const lab = (r.querySelector('.choice-label-text')?.textContent || '').trim() || window.App.ChoiceLabel(k, window.App.CreatorPrefix());
                     const txt = (r.querySelector('.choice-text-input')?.value || '').trim();
                     const bad = !!r.querySelector('.choice-correct-chk')?.checked;
                     return { cls: (txt ? ' has' : '') + (bad ? ' cg-bad' : ''), html: `<b>${this.esc(lab)}</b><span>${this.esc(txt.slice(0, 12))}</span>` };

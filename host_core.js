@@ -86,6 +86,17 @@ window.App.QuizCheck = {
 // 選択肢の記号（A B C / a b c / 1 2 3）— 問題作成のデザイン
 // 「記号」の種類（design.cPrefixType）。作成画面・モニター・解答者・
 // 出題者画面のどこでも同じ記号になるよう、ここで作る。
+// 問題ごとの記号の種類。カード（ダウト）は枚数が26を超えるので、いつも数字（1 2 3）
+window.App.PrefixOf = function (q) {
+    if (q && (q.multi || q.mode === 'dobon' || q.mode === 'multi')) return 'number';
+    return ((q && q.design) || {}).cPrefixType;
+};
+// 作る画面での記号の種類（いまの形式とデザインから）
+window.App.CreatorPrefix = function () {
+    const C = window.App.Creator;
+    if (C && C.choiceSubtype === 'multi' && String(C.currentType || '').startsWith('choice')) return 'number';
+    return (window.App.Data.currentDesign || {}).cPrefixType;
+};
 window.App.ChoiceLabel = function (i, type) {
     const n = i + 1;
     if (type === 'lower') return String.fromCharCode(97 + i);

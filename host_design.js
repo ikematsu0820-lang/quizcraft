@@ -391,7 +391,7 @@ App.Design = {
                             ${miniSelect('サイズ', 'cFontSize', C_SIZE_OPTS)}
                             ${isPanel ? '' : miniSelect('左右', 'cAlign', ALIGN_OPTS)}
                         </div>
-                        ${(((window.App.Creator && window.App.Creator.currentType) || '').startsWith('choice') && !(window.App.Creator && window.App.Creator.oxMode)) ? `
+                        ${(((window.App.Creator && window.App.Creator.currentType) || '').startsWith('choice') && !(window.App.Creator && window.App.Creator.oxMode) && !(window.App.Creator && window.App.Creator.choiceSubtype === 'multi')) ? `
                         <div style="display:flex; gap:6px; margin-bottom:6px; align-items:center;">
                             ${rowLabel('記号')}
                             ${colorSwatch('文字色', 'cPrefixColor')}
