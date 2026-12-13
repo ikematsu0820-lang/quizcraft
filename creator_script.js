@@ -77,6 +77,7 @@ App.CreatorScript = {
                     <input class="cs-a" type="text" enterkeyhint="next" placeholder="" autocomplete="off">
                 </div>
                 <div class="cs-alts"></div>
+                <div class="cs-wiki"></div>
                 <!-- 解説はいつも見える欄に（「＋」の中だと気づけなかった）。別解は正解の欄に「、」で区切って書く -->
                 <div class="cs-arow cs-nrow hidden">
                     <span class="cs-albl">解説</span>
@@ -493,8 +494,23 @@ App.CreatorScript = {
         this._noteOpen = false;
         this.syncNote();
         this.renderAlts();
+        // Wiki検索の書き方 — 正解の記事
+        this._wiki = q && q.wiki ? JSON.parse(JSON.stringify(q.wiki)) : null;
+        this.renderWiki();
         this.renderComposerHead();
         this.autoGrow();
+    },
+
+    // 正解の記事（ルールの書き方が「Wiki検索」の時だけ）— 欄は host_creator.js buildWikiBox
+    renderWiki: function () {
+        const el = document.getElementById('cs-screen');
+        const slot = el && el.querySelector('.cs-wiki');
+        if (!slot) return;
+        slot.innerHTML = '';
+        const C = this.C();
+        if (!C || !C.wikiOn || !C.wikiOn()) return;
+        if (!this._wiki) this._wiki = { ids: [], titles: [], desc: false, dab: true };
+        slot.appendChild(C.buildWikiBox(this._wiki, el.querySelector('.cs-a')));
     },
 
     // 問題文の横の「…」— 問題の画像・見出し
@@ -631,6 +647,7 @@ App.CreatorScript = {
         C.titleEnabled = !!this._title;
         if (window.App.QuestionImage) window.App.QuestionImage.current = this._img || null;
         C.qReveal = Object.assign({}, C.qReveal || {}, { commentary: this._note || null });
+        C._wiki = this._wiki ? JSON.parse(JSON.stringify(this._wiki)) : null;
     },
 
     quiet: function (fn) {

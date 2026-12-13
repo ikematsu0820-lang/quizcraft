@@ -738,6 +738,9 @@ window.App.Creator = {
                 titleChkLabel.style.paddingLeft = '12px';
                 outsideOpts.appendChild(titleChkLabel);
             }
+            // Wiki検索の書き方 — 正解の記事（wiki_search.js）
+            this._wiki = (data && data.wiki) ? JSON.parse(JSON.stringify(data.wiki)) : null;
+            this.renderWikiBlock();
         }
         else if (type.startsWith('assoc')) {
 
@@ -2016,6 +2019,67 @@ window.App.Creator = {
         container.appendChild(addBtn);
     },
 
+    // ---------------------------------------------------------
+    // Wiki検索の書き方 — 正解の記事を検索してチェック（ルールの書き方が「Wiki検索」の時だけ出す）
+    //   this._wiki = { ids, titles, desc, dab }（保存は q.wiki）
+    // ---------------------------------------------------------
+    wikiOn: function () {
+        const RE = window.App.RuleEngine;
+        const conf = window.App.Data.currentConfig || {};
+        return !!(RE && RE.wikiOn(conf, { type: this.currentType })) && !!window.App.WikiSearch;
+    },
+    wikiData: function () {
+        const w = this._wiki;
+        if (!w || !Array.isArray(w.ids) || !w.ids.length) return null;
+        return { ids: w.ids.slice(), titles: (w.titles || []).slice(), desc: !!w.desc, dab: w.dab !== false };
+    },
+    // 正解の記事の欄を作る（PCの作る画面と、スマホの一問一答の書く欄 creator_script.js で同じ物）
+    //   w … { ids, titles, desc, dab }（この中を書き換える）、ansEl … 正解の欄（空なら1つ目の記事の名前を入れる）
+    buildWikiBox: function (w, ansEl) {
+        const WS = window.App.WikiSearch;
+        const box = document.createElement('div');
+        box.className = 'cw-block';
+        const esc = (t) => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+        const drawPicked = () => {
+            const list = box.querySelector('.cw-picked');
+            list.innerHTML = w.ids.length ? w.ids.map((id, i) => `<span class="cw-chip"><span>${esc(w.titles[i] || id)}</span><button type="button" class="cw-del" data-i="${i}" aria-label="外す">${window.App.Icons ? window.App.Icons.svg('wrong', 14) : '✕'}</button></span>`).join('') : '<span class="cw-none">正解の記事なし</span>';
+            list.querySelectorAll('.cw-del').forEach(b => {
+                b.onclick = () => { const i = Number(b.dataset.i); w.ids.splice(i, 1); w.titles.splice(i, 1); drawPicked(); };
+            });
+        };
+        box.innerHTML = `<div class="cw-head">正解の記事</div><div class="cw-picked"></div><div class="cw-search"></div>
+            <div class="cw-opts"><label><input type="checkbox" class="cw-desc" ${w.desc ? 'checked' : ''}><span>説明文</span></label><label><input type="checkbox" class="cw-dab" ${w.dab !== false ? 'checked' : ''}><span>カッコ書き</span></label></div>`;
+        WS.mount(box.querySelector('.cw-search'), {
+            desc: true, dab: true, placeholder: '記事を検索',
+            pick: (x) => {
+                if (!x || w.ids.includes(x.id)) return;
+                w.ids.push(x.id); w.titles.push(x.title);
+                // 正解の欄が空なら、1つ目の記事の名前を入れる（正解の発表に出る名前）
+                if (ansEl && !ansEl.value.trim()) { ansEl.value = WS.bare(x.title); ansEl.dispatchEvent(new Event('input', { bubbles: true })); }
+                drawPicked();
+            },
+        });
+        box.querySelector('.cw-desc').onchange = (e) => { w.desc = e.target.checked; };
+        box.querySelector('.cw-dab').onchange = (e) => { w.dab = e.target.checked; };
+        drawPicked();
+        return box;
+    },
+    renderWikiBlock: function () {
+        document.getElementById('creator-wiki-block')?.remove();
+        const CS = window.App.CreatorScript;
+        if (CS && CS.renderWiki) CS.renderWiki();
+        if (!this.wikiOn()) return;
+        const outside = document.getElementById('creator-outside-opts');
+        if (!outside) return;
+        if (!this._wiki) this._wiki = { ids: [], titles: [], desc: false, dab: true };
+        const box = this.buildWikiBox(this._wiki, document.getElementById('creator-text-answer'));
+        box.id = 'creator-wiki-block';
+        // 正解の欄と同じ行（#creator-outside-opts）の、正解の欄のすぐ後ろに1段で置く
+        const ansWrap = document.getElementById('creator-text-answer')?.closest('label');
+        if (ansWrap && ansWrap.parentNode === outside) ansWrap.after(box); else outside.appendChild(box);
+        outside.classList.remove('hidden');
+    },
+
     updateLabels: function (parent) {
         const pType = window.App.CreatorPrefix();
         parent.querySelectorAll('.choice-label-text').forEach((el, i) => el.textContent = window.App.ChoiceLabel(i, pType));
@@ -2200,6 +2264,8 @@ window.App.Creator = {
         } else if (normalizedType.startsWith('free')) {
             const ans = document.getElementById('creator-text-answer').value.trim().replace(/(\d)[,，](?=\d{3}(?!\d))/g, '$1'); // 「3,776」の桁区切りは別解の区切りにしない
             newQ.correct = ans ? ans.split(/[,、，]/).map(s => s.trim()).filter(s => s) : [];
+            const wk = this.wikiData();
+            if (wk) newQ.wiki = wk;
         } else if (normalizedType.startsWith('assoc')) {
             const ans = document.getElementById('creator-assoc-answer').value.trim();
             newQ.correct = ans ? ans.split(/[,、，]/).map(s => s.trim()).filter(s => s) : [];
@@ -2289,6 +2355,8 @@ window.App.Creator = {
         } else if (type.startsWith('free')) {
             const ans = ((document.getElementById('creator-text-answer') || {}).value || '').trim().replace(/(\d)[,，](?=\d{3}(?!\d))/g, '$1'); // 「3,776」の桁区切りは別解の区切りにしない
             data.correct = ans ? ans.split(/[,、，]/).map(s => s.trim()).filter(s => s) : [];
+            const wk = this.wikiData();
+            if (wk) data.wiki = wk;
         } else if (type.startsWith('assoc')) {
             const ans = ((document.getElementById('creator-assoc-answer') || {}).value || '').trim();
             data.correct = ans ? ans.split(/[,、，]/).map(s => s.trim()).filter(s => s) : [];

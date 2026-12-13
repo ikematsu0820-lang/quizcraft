@@ -38,8 +38,11 @@ App.RuleEngine = {
         // 早押し × 手書き（一問一答）— 押す順番・判定の仕方・正解後に続けるかを選べる
         const writtenBuzz = ((conf && conf.mode) || 'normal') === 'buzz' && firstType === 'free_written';
         const nearPin = !!(conf && conf.nearPin) && firstType === 'free_written';
+        // Wiki検索の書き方（一斉・早押し × 手書き）
+        const wikiSearch = !nearPin && !!conf && conf.writeBy === 'search' && firstType === 'free_written' && ['normal', 'buzz'].includes(conf.mode || 'normal');
         return {
             nearPin,
+            wikiSearch,
             writtenBuzz,
             wbContinue: writtenBuzz && conf.wbAfterCorrect === 'continue',
             // 一斉で何度でも答え直せる（司会者が判定するとすぐ点が入る）
@@ -436,6 +439,33 @@ App.RuleEngine = {
         const list = (Array.isArray(q.correct) ? q.correct : [q.correct]).concat(Array.isArray(q.alts) ? q.alts : []);
         const a = norm(ans);
         return list.some(c => c !== null && c !== undefined && String(c).trim() && norm(c) === a);
+    },
+
+    // Wiki検索の書き方（wiki_search.js）— 一問一答の手書きの問題を、一斉か早押しで
+    wikiOn: function (conf, q) {
+        const c = conf || {};
+        return c.writeBy === 'search' && ['normal', 'buzz'].includes(c.mode || 'normal') && !c.nearPin && !!q && q.type === 'free_written';
+    },
+    // 正解の記事が決めてあるか（あれば〇✕とも自動。無ければ名前が正解・別解と同じ時だけ〇）
+    wikiDecides: function (q) {
+        return !!(q && q.wiki && Array.isArray(q.wiki.ids) && q.wiki.ids.length);
+    },
+    // 選んだ記事が正解か — true / false / null（決められない。司会者が判定）
+    //   p.lastWikiId は、p.lastWikiTitle が今の答えと同じ時だけ使う（前の問題の番号を使わない）
+    wikiJudge: function (q, p) {
+        if (!q || !p || typeof p.lastAnswer !== 'string' || !p.lastAnswer.trim()) return null;
+        const w = q.wiki || {};
+        const ids = (Array.isArray(w.ids) ? w.ids : []).map(Number);
+        const id = p.lastWikiTitle === p.lastAnswer ? Number(p.lastWikiId) : NaN;
+        if (id && ids.includes(id)) return true;
+        // 記事がまとめられて番号が変わった時のために、名前でも見る（記号・空白・全角半角・大文字小文字の違いは見ない）
+        const norm = (t) => String(t || '').normalize('NFKC').toLowerCase().replace(/[\s\p{P}\p{S}]/gu, '')
+            .replace(/[ァ-ヶ]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60));
+        const a = norm(p.lastAnswer);
+        const names = (Array.isArray(w.titles) ? w.titles : []).concat(Array.isArray(q.correct) ? q.correct : [q.correct]);
+        if (a && names.some(t => t !== null && t !== undefined && norm(t) === a)) return true;
+        if (a && window.App.WikiSearch && names.some(t => t && norm(window.App.WikiSearch.bare(t)) === a)) return true;
+        return this.wikiDecides(q) ? false : null;
     },
 
     // 並べ替えの部分点 — 正しい位置にある項目の数で点を付ける（全部合っていれば普通の正解）

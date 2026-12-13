@@ -362,6 +362,13 @@ App.Studio = {
                         if (winner.lastAnswer !== null && winner.lastAnswer !== undefined && !winner.lastResult) {
                             if (q && ['choice', 'sort', 'letter_select'].includes(q.type)) {
                                 this.judgeBuzzAuto(this.buzzWinner, winner, q);
+                            } else if (q && window.App.RuleEngine.wikiOn(App.Data.currentConfig, q) && !this.wbOn('queue')) {
+                                // Wiki検索 × 早押し — 選んだ記事で〇✕（決められない時は司会者が判定）
+                                const j = window.App.RuleEngine.wikiJudge(q, winner);
+                                if (j !== null && this._wikiJudged !== `${App.State.currentQIndex}:${this.buzzWinner}:${winner.answerTime}`) {
+                                    this._wikiJudged = `${App.State.currentQIndex}:${this.buzzWinner}:${winner.answerTime}`;
+                                    this.judgeBuzz(j);
+                                }
                             }
                         }
                     }
@@ -4414,6 +4421,12 @@ App.Studio = {
             const k = `${qi}:${p.id}`;
             if (this._kbAuto[k] || res(p)) return;
             this._kbAuto[k] = true;
+            // Wiki検索 — 選んだ記事で決める（正解の記事が無い問題は、名前が正解と同じ時だけ〇）
+            if (RE.wikiOn(App.Data.currentConfig || {}, q)) {
+                const j = RE.wikiJudge(q, p);
+                if (j !== null) this.updatePlayerScore(p.id, j, true);
+                return;
+            }
             if (RE.textMatches(q, p.lastAnswer)) this.updatePlayerScore(p.id, true, true);
         });
         const esc = (t) => this._esc(String(t));
@@ -4477,7 +4490,7 @@ App.Studio = {
         this.renderParticipantsPage(sortedPlayers);
 
         // 一斉 × キーボード: 全員の答えを一覧にして、1行ずつ〇✕（正解と同じ文字は先に〇）
-        const kb = mode === 'normal' && q && q.type === 'free_written' && ((App.Data.currentConfig || {}).writeBy === 'keyboard' || (App.Data.currentConfig || {}).nearPin);
+        const kb = mode === 'normal' && q && q.type === 'free_written' && ((App.Data.currentConfig || {}).writeBy === 'keyboard' || (App.Data.currentConfig || {}).writeBy === 'search' || (App.Data.currentConfig || {}).nearPin);
         listEl.style.display = kb ? 'none' : '';
         judge.style.display = kb ? 'none' : '';
         board.classList.toggle('kb-board', kb);

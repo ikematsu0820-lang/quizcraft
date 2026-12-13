@@ -287,6 +287,7 @@ function offerResume() {
 
 let _currentPad = null;
 let _pendingBuzzAnswer = null;
+let _wikiPick = null; // Wiki検索で選んだ記事 { id, title }
 function isWrittenBuzz() {
     return roomConfig.mode === 'buzz' && currentQuestion && currentQuestion.type === 'free_written';
 }
@@ -431,7 +432,8 @@ document.addEventListener('DOMContentLoaded', () => {
             let sendNow = null;
             if (isWrittenBuzz() && !wbPushFirst()) {
                 if (!_currentPad || !_currentPad.hasDrawn()) {
-                    playerNotice('先に答えを書いてから PUSH! を押してください');
+                    const RE0 = window.App && window.App.RuleEngine;
+                    playerNotice(RE0 && RE0.wikiOn(roomConfig, currentQuestion) ? '先に答えを選んでから PUSH!' : '先に答えを書いてから PUSH! を押してください');
                     return;
                 }
                 // 押した順に並べる時は、押すと同時に答えも送る（解答権を待たない）
@@ -2672,6 +2674,35 @@ function renderPlayerQuestion(q, roomId, playerId) {
         helpText.innerHTML = '口頭で解答してください。<br>判定は司会者が行います。';
         inputCont.appendChild(helpText);
     }
+    else if (window.App && window.App.RuleEngine && window.App.RuleEngine.wikiOn(roomConfig, q) && window.App.WikiSearch) {
+        // Wiki検索 — 記事を検索して選び、「送信」で決める（押しただけでは送らない。文字を変えたら選び直し）
+        //   早押しの「書く→押す」は、選んだ記事を押した時に送る（_currentPad と同じ形）
+        const w = q.wiki || {};
+        const nameTag = document.createElement('div');
+        nameTag.className = 'player-input-name-tag';
+        nameTag.textContent = `${myName} さんの解答`;
+        nameTag.style.cssText = 'text-align:center; font-size:0.85em; color:#94a3b8; margin-bottom:8px; font-weight:600;';
+        inputCont.appendChild(nameTag);
+        const sub = document.createElement('button');
+        sub.id = 'written-submit-btn';
+        sub.className = 'btn-primary btn-block ws-send';
+        sub.textContent = '送信';
+        sub.disabled = true;
+        const ws = window.App.WikiSearch.mount(inputCont, {
+            desc: !!w.desc, dab: w.dab !== false, hold: true, placeholder: '答えを入力',
+            pick: (x) => { _wikiPick = x || null; sub.disabled = !x; },
+        });
+        ws.el.classList.add('ws-player');
+        _wikiPick = null;
+        sub.onclick = () => {
+            const x = ws.selected();
+            if (!x) return;
+            submitAnswer(roomId, playerId, x.title);
+        };
+        inputCont.appendChild(sub);
+        _currentPad = { hasDrawn: () => !!ws.selected(), getDataUrl: () => (ws.selected() || {}).title || '', initSize: () => {} };
+        _pendingBuzzAnswer = null;
+    }
     else if (q.type === 'free_written' && roomConfig.mode === 'normal' && (roomConfig.writeBy === 'keyboard' || roomConfig.nearPin)) {
         // ニアピンは数だけを打つ（単位は正解の後ろの文字を横に出す）
         const RE = window.App && window.App.RuleEngine;
@@ -2982,7 +3013,15 @@ function submitAnswer(roomId, playerId, answer) {
     }
 
     isReanswering = false;
+    // Wiki検索 — 送った名前が選んだ記事と同じ時だけ、記事の番号も送る（判定は rule_engine.js wikiJudge）
+    const wikiExtra = {};
+    if (window.App && window.App.RuleEngine && window.App.RuleEngine.wikiOn(roomConfig, currentQuestion)) {
+        const pk = _wikiPick && typeof answer === 'string' && _wikiPick.title === answer ? _wikiPick : null;
+        wikiExtra.lastWikiId = pk ? pk.id : null;
+        wikiExtra.lastWikiTitle = pk ? pk.title : null;
+    }
     window.db.ref(`rooms/${roomId}/players/${playerId}`).update({
+        ...wikiExtra,
         lastAnswer: answer,
         answerTime: firebase.database.ServerValue.TIMESTAMP,
         // 押した瞬間（サーバー時計に補正）— 解答時間の順位に使う（rule_engine.js）

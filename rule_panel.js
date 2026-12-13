@@ -227,7 +227,7 @@ App.RulePanel = {
             ${this.head('解答権')}
             ${this.tiles('mode', modeTiles.filter(t => !t.disabled || t.value === conf.mode), conf.mode)}
             ${answerHtml}
-            ${conf.mode === 'normal' && ctx.firstType === 'free_written' ? this.row('書き方', this.select('rp-write-by', [{ v: 'hand', t: '手書き' }, { v: 'keyboard', t: 'キーボード' }], conf.writeBy === 'keyboard' ? 'keyboard' : 'hand')) : ''}
+            ${(conf.mode === 'normal' || ctx.writtenBuzz) && ctx.firstType === 'free_written' && !ctx.nearPin ? this.row('書き方', this.select('rp-write-by', [{ v: 'hand', t: '手書き' }].concat(conf.mode === 'normal' ? [{ v: 'keyboard', t: 'キーボード' }] : [], [{ v: 'search', t: 'Wiki検索' }]), conf.writeBy === 'search' ? 'search' : conf.writeBy === 'keyboard' && conf.mode === 'normal' ? 'keyboard' : 'hand')) : ''}
             <div id="rp-mode-detail"></div>
             ${conf.mode === 'normal' && !ctx.isDobon && !ctx.isBlackjack ? this.adv(this.row('めくり方', this.select('rp-open-style', [{ v: 'all', t: '一斉' }, { v: 'one', t: '1人ずつ' }], conf.openStyle === 'one' ? 'one' : 'all'))) : ''}
             ${ctx.writtenBuzz ? this.writtenBuzzHtml(conf) : ''}
@@ -244,7 +244,12 @@ App.RulePanel = {
 
         if (ctx.writtenBuzz) this.wireWrittenBuzz(box, conf);
         const wb = box.querySelector('#rp-write-by');
-        if (wb) wb.onchange = () => { conf.writeBy = wb.value === 'keyboard' ? 'keyboard' : null; this.soft(); };
+        if (wb) wb.onchange = () => {
+            conf.writeBy = ['keyboard', 'search'].includes(wb.value) ? wb.value : null;
+            this.soft();
+            // 作る画面の「正解の記事」を出す・消す
+            if (window.App.Creator && window.App.Creator.renderWikiBlock) window.App.Creator.renderWikiBlock();
+        };
         const os = box.querySelector('#rp-open-style');
         if (os) os.onchange = () => { conf.openStyle = os.value === 'one' ? 'one' : null; this.soft(); };
         // 問題文を画面に表示（外すと司会者の読み上げだけ = conf.readAloud）
