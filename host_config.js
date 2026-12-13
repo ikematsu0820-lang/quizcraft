@@ -145,13 +145,13 @@ App.Config = {
     // 早押しの誤答者へのペナルティ — 「問題に対する処理」で選べるものが変わる
     BUZZ_PENALTIES: {
         next: [
-            { v: 'otetski', t: 'この問題はもう押せない' },
-            { v: 'none', t: 'もう一度押せる' },
-            { v: 'time_ban', t: '◯秒間押せない' },
+            { v: 'otetski', t: '再解答なし' },
+            { v: 'none', t: '再解答あり' },
+            { v: 'time_ban', t: '◯秒停止' },
             { v: 'rest', t: '◯問休み' },
         ],
         end: [
-            { v: 'none', t: '特になし' },
+            { v: 'none', t: 'なし' },
             { v: 'rest', t: '◯問休み' },
         ],
     },
@@ -209,10 +209,10 @@ App.Config = {
                     </div>
                 </div>
                 ${buzzAction === 'next' ? `<div style="display:flex; gap:8px; align-items:center; margin-bottom:10px;">
-                    ${rowHead('ほかの人')}
+                    ${rowHead('再開')}
                     ${col(`<select id="config-buzz-requeue" class="btn-block config-select" style="margin:0; padding:4px;">
-                        <option value="keep" ${conf.buzzRequeue !== 'reset' ? 'selected' : ''}>2番目に押した人が答える</option>
-                        <option value="reset" ${conf.buzzRequeue === 'reset' ? 'selected' : ''}>全員もう一度押す</option>
+                        <option value="keep" ${conf.buzzRequeue !== 'reset' ? 'selected' : ''}>押した順</option>
+                        <option value="reset" ${conf.buzzRequeue === 'reset' ? 'selected' : ''}>押し直し</option>
                     </select>`, '')}
                 </div>` : ''}
                 <div id="config-buzz-deduct-row" style="display:flex; gap:8px; align-items:center;">
@@ -229,10 +229,10 @@ App.Config = {
                 </div>`;
             return `
                 <div style="display:flex; gap:8px; align-items:center; margin-bottom:6px;">
-                    ${rowHead('誤答時の問題')}
+                    ${rowHead('誤答後')}
                     ${col(`<select id="config-buzz-wrong-action" class="btn-block config-select" style="margin:0; padding:4px;">
-                        <option value="next" ${buzzAction === 'next' ? 'selected' : ''}>ほかの人が答える</option>
-                        <option value="end" ${buzzAction === 'end' ? 'selected' : ''}>その問題は終わり</option>
+                        <option value="next" ${buzzAction === 'next' ? 'selected' : ''}>続行</option>
+                        <option value="end" ${buzzAction === 'end' ? 'selected' : ''}>終了</option>
                     </select>`, '')}
                 </div>
                 ${adv}

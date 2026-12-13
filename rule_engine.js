@@ -526,7 +526,7 @@ App.RuleEngine = {
                 parts.push(`正解した人は抜けて問題は続き、${n ? `${n}人正解したら` : '全員が答え終わるまで'}終わらない。`);
             }
         }
-        if (ctx.mode === 'buzz') wrong.push(c.buzzWrongAction === 'end' ? '誤答時の問題終わり'
+        if (ctx.mode === 'buzz') wrong.push(c.buzzWrongAction === 'end' ? '誤答でその問題は終わり'
             : (c.buzzRequeue === 'reset' || c.buzzPenalty === 'reset_all') ? '誤答したら全員が押し直す' : '誤答したら次に押していた人へ');
         // 誤答した本人がどうなるか（ルール「誤答した人」）— 書かないと「次の人へ」だけに見えて、本人がまた押せることが分からない
         if (ctx.mode === 'buzz') {

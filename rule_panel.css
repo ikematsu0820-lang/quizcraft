@@ -190,7 +190,7 @@
 #creator-view .cfg-row-head,
 #creator-view .rp-row-label { flex: 0 0 7em; white-space: nowrap; align-self: center; padding-top: 0; }
 #creator-view .rp-tile { justify-content: center; }
-#creator-view .rp-num:has(input:placeholder-shown) .rp-num-unit { display: none; }
+:is(#creator-view, #cm-sheet) .rp-num:has(input:placeholder-shown) .rp-num-unit { display: none; }
 #creator-view .rp-num input:placeholder-shown { --rp-in-w: 90px; }
 #creator-view .rp-num input::placeholder { font-size: var(--fs-sm); }
 .cfg-hint-lbl { color:#aaa; font-size:0.85em; width:90px; text-align:right; }

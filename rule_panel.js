@@ -157,7 +157,7 @@ App.RulePanel = {
         // 口頭の形式（一問一答・連想）は、手書きに切り替えれば一斉にできる
         const viaWritten = (m) => m === 'normal' && !allowed('normal') && ctx.isOral && hasWritten && !ctx.isMulti && !ctx.isPanel && !ctx.isDobon && !ctx.isBlackjack;
         // 説明は付けない。一斉を選ぶと手書きに切り替わる時だけ、それを札に添える
-        const modeTiles = RE.WHO_ORDER.map(m => ({ value: m, label: RE.WHO[m].label, sub: viaWritten(m) ? '手書きになる' : '', disabled: !allowed(m) && !viaWritten(m), why: whyOf(m) }));
+        const modeTiles = RE.WHO_ORDER.map(m => ({ value: m, label: RE.WHO[m].label, sub: viaWritten(m) ? '手書きのみ' : '', disabled: !allowed(m) && !viaWritten(m), why: whyOf(m) }));
 
         // ニアピン（数字予想の一斉に近い数）— 一斉に数を打つだけ。めくり方だけ選べる
         if (ctx.nearPin) {
@@ -198,7 +198,7 @@ App.RulePanel = {
             ${ctx.writtenBuzz ? this.writtenBuzzHtml(conf) : ''}
             ${/^free/.test((window.App.Creator && window.App.Creator.currentType) || ctx.firstType || '') ? `
             ${this.head('問題文')}
-            <label class="rp-check"><input type="checkbox" id="rp-read-aloud" ${conf.readAloud ? 'checked' : ''}><span>読み上げ（画面に出さない）</span></label>` : ''}`;
+            <label class="rp-check"><input type="checkbox" id="rp-q-show" ${conf.readAloud ? '' : 'checked'}><span>画面に表示</span></label>` : ''}`;
 
         // 解答権ごとの詳細（全員：解答回数・1タップ確定／順番：回し方）
         const detail = box.querySelector('#rp-mode-detail');
@@ -212,8 +212,9 @@ App.RulePanel = {
         if (wb) wb.onchange = () => { conf.writeBy = wb.value === 'keyboard' ? 'keyboard' : null; this.soft(); };
         const os = box.querySelector('#rp-open-style');
         if (os) os.onchange = () => { conf.openStyle = os.value === 'one' ? 'one' : null; this.soft(); };
-        const ra = box.querySelector('#rp-read-aloud');
-        if (ra) ra.onchange = () => { conf.readAloud = ra.checked || null; this.changed(); };
+        // 問題文を画面に表示（外すと司会者の読み上げだけ = conf.readAloud）
+        const qs = box.querySelector('#rp-q-show');
+        if (qs) qs.onchange = () => { conf.readAloud = !qs.checked || null; this.changed(); };
         box.querySelectorAll('[data-rp="answerBy"]').forEach(b => {
             b.onclick = () => {
                 const v = b.dataset.val;
@@ -403,12 +404,12 @@ App.RulePanel = {
             basic = this.Cfg()._modeDetailFieldsHtml('buzz', conf, ctx.qType, ctx.isDobon);
         } else if (RE.can('turnWrong', ctx).ok) {
             const a = conf.turnWrongAction === 'next' ? 'next' : 'end';
-            basic = this.row('誤答時の問題', this.select('rp-turn-wrong', [
-                { v: 'end', t: 'その問題は終わり' },
-                { v: 'next', t: '次の人が答える' },
+            basic = this.row('誤答後', this.select('rp-turn-wrong', [
+                { v: 'end', t: '終了' },
+                { v: 'next', t: '次の人へ' },
             ], a));
         } else if (conf.mode === 'turn' && (ctx.isMulti || ctx.isDobon)) {
-            basic = `<p class="rp-fixed"><b>${ctx.isDobon ? 'その問題は終わり' : '次の人へ'}</b></p>`;
+            basic = `<p class="rp-fixed"><b>${ctx.isDobon ? '終了' : '次の人へ'}</b></p>`;
         }
 
         // 指名で外したら早押しで横取り（G19）— 指名の1問1答（パネル・多答・ダウトは除く）
@@ -429,11 +430,10 @@ App.RulePanel = {
         // サバイバル（ミスの回数で競う）・タイムレース（正解数で競う）は点を引かないので、減点の欄は出さない（選べない物は出さない）
         const noLoss = conf.gameType === 'survival' || conf.gameType === 'timerace';
         // 賭ける時は、賭けた点がそのまま減る（減点の欄は出さない）
-        const deduct = noLoss || conf.scoreType === 'bet' ? '' : this.row('減点', this.num('rp-deduct', loss, '点', { zero: 'しない' }));
+        const deduct = noLoss || conf.scoreType === 'bet' ? '' : this.row('減点', this.num('rp-deduct', loss, '点', { zero: 'なし' }));
         const survival = conf.gameType === 'survival' ? this.row('サバイバル', `<p class="rp-fixed"><b>ミス1回</b></p>`) : '';
 
         box.innerHTML = `
-            ${this.head('誤答')}
             ${basic}
             ${deduct}
             ${survival}`;
