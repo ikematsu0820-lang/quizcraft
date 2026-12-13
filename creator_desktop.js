@@ -24,6 +24,13 @@ App.CreatorDesktop = {
         if (!this.isDesktop()) return;
         const M = window.App.CreatorMobile;
         if (M && M.isMobile && M.isMobile()) return;
+        const slot = document.getElementById('cp-mode-slot');
+        if (slot) {
+            const seg = document.querySelector('#creator-view #multi-mode-seg') || document.querySelector('#creator-view #choice-ox-seg');
+            [...slot.children].forEach(el => { if (el !== seg) document.getElementById('creator-outside-opts')?.appendChild(el); });
+            if (seg && seg.parentNode !== slot) slot.appendChild(seg);
+            slot.classList.toggle('hidden', !seg);
+        }
         const list = document.getElementById('creator-choices-list') || document.getElementById('ng-items-list');
         const btns = this.ADD_IDS.map(id => document.getElementById(id)).filter(Boolean);
         document.getElementById('cp-add-row')?.remove();
@@ -77,6 +84,8 @@ App.CreatorDesktop = {
                 <div id="cp-center-head">
                     <span id="cp-edit-title"></span>
                 </div>
+                <!-- 答え方の切り替え（通常／〇×・通常／ランキング・パネルの作り方）は問題文の上（スマホと同じ 2026-12-13） -->
+                <div id="cp-mode-slot"></div>
                 <div id="cp-center-slot"></div>
                 <!-- 問題ごとの設定（シャッフル・解説など）とまとめ作成は、書く欄の下（右の「問題」タブは無くした 2026-12-13） -->
                 <div id="cp-extra"></div>
@@ -181,6 +190,7 @@ App.CreatorDesktop = {
         this.renderList();
         this.renderTabs();
         this.renderEditTitle();
+        this.arrangeForm(); // 最初の描画は中央の枠ができる前なので、ここでも並べ直す
     },
 
     onOpen: function () { this.apply(); },

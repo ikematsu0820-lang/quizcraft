@@ -18,10 +18,10 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     App.Ui.showView(App.Ui.views.selectType); await w(300);
     // パネル指名はパネルクイズの「番号を指名」（2026-12-13 多答から移した）
     document.querySelector('#select-type-view .type-select-card[data-type="panel_quiz"]').click(); await w(500);
-    [...document.querySelectorAll('.qd-box button')].find(x => x.textContent.trim() === '番号を指名').click(); await w(800);
+    document.querySelector('#multi-mode-seg button[data-style="number"]').click(); await w(800);
     document.getElementById('cm-add-btn').click(); await w(800);
     const inEditor = ['pb-wrong', 'pb-pick', 'pb-line'].filter(id => document.getElementById(id)).length;
-    const top = document.getElementById('multi-mode-seg') ? 'seg' : 'none'; // 多答の「通常／ランキング」は出さない
+    const top = document.querySelector('#multi-mode-seg:not([data-panel-style])') ? 'seg' : 'none'; // 多答の「通常／ランキング」は出さない
     // 前に問題ごとに入れていた値 → ルールへ
     const conf = App.Data.currentConfig; delete conf.panelWrong; delete conf.panelLine; conf.mode = 'buzz';
     App.PanelBoard.seedRules({ panelWrong: 'close', panelLine: 5 });

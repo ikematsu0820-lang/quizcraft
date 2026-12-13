@@ -188,22 +188,58 @@ App.PanelBoard = {
         if (data && data.panelStyle === 'board') { this.board = true; this.active = true; this.panelQ = true; }
         // 番号を指名のセットは、どの問題もパネル（多答の切り替えは出さない）
         if (!this.board && this.panelSet()) { this.active = true; this.numbered = true; }
-        // パネルクイズは形式そのものなので、多答の「通常／ランキング／パネル指名」は出さない
+        // パネルクイズは形式そのものなので、多答の「通常／ランキング」は出さない。代わりに作り方の切り替え
         if (this.board) {
             markBoard(true);
             rk.closest('label')?.classList.add('ctl-hidden');
             document.getElementById('multi-add-btn')?.remove();
             this.renderBoardEditor(C, data);
+            this.renderStyleSwitch(C, rk);
             return;
         }
         if (this.active) {
             rk.closest('label')?.classList.add('ctl-hidden');
             document.querySelectorAll('#multi-mode-seg').forEach(el => el.remove());
+            this.renderStyleSwitch(C, rk);
         } else this.renderModeSwitch(C, rk, isRanking);
         if (!this.active) return;
         // 正解の追加は使わない（パネルの追加に置き換え）
         document.getElementById('multi-add-btn')?.remove();
         this.renderEditor(C, data);
+    },
+
+    // パネルクイズの作り方「ジャンルと点数／番号を指名／陣取り」— 前は形式を押した時のダイアログで選んでいた。
+    //   多答の「通常／ランキング」と同じ切り替えで、書く画面の中（問題文の上）で選ぶ。中身の形が違うので、まだ何も保存していない時だけ
+    styleNow: function () {
+        if (this.board) return 'board';
+        return (window.App.Data.currentConfig || {}).panelFlip ? 'territory' : 'number';
+    },
+    renderStyleSwitch: function (C, rk) {
+        document.querySelectorAll('#multi-mode-seg').forEach(el => el.remove());
+        const outside = document.getElementById('creator-outside-opts');
+        if (!outside || (window.App.Data.createdQuestions || []).length || C.editingIndex !== null) return;
+        const cur = this.styleNow();
+        const seg = document.createElement('div');
+        seg.className = 'seg-ctl';
+        seg.id = 'multi-mode-seg';
+        seg.dataset.panelStyle = '1';
+        seg.setAttribute('role', 'radiogroup');
+        seg.innerHTML = [['board', 'ジャンルと点数'], ['number', '番号を指名'], ['territory', '陣取り']].map(([v, t]) =>
+            `<button type="button" role="radio" aria-checked="${v === cur}" data-style="${v}" class="${v === cur ? 'on' : ''}">${t}</button>`).join('');
+        const anchor = rk && rk.closest('label');
+        if (anchor && anchor.parentNode === outside) outside.insertBefore(seg, anchor); else outside.prepend(seg);
+        seg.querySelectorAll('button').forEach(b => { b.onclick = () => { if (b.dataset.style !== cur) this.setStyle(C, b.dataset.style); }; });
+    },
+    setStyle: function (C, to) {
+        const c = window.App.Data.currentConfig || (window.App.Data.currentConfig = {});
+        // 切り替えの光る位置はルールから決めるので、ルールを先に
+        if (to === 'territory') Object.assign(c, { panelScore: 'count', panelFlip: true, panelOpen: 'done' });
+        else { delete c.panelScore; delete c.panelFlip; delete c.panelOpen; }
+        if (to === 'board') this.startBoardSet(C);
+        else this.startNumberSet(C);
+        try { C.renderRulesSection && C.renderRulesSection(); } catch (e) { /* noop */ }
+        try { C.renderList && C.renderList(); } catch (e) { /* noop */ }
+        try { window.App.PlayStyle && window.App.PlayStyle.updateChip(); } catch (e) { /* noop */ }
     },
 
     // 多答の形式「通常／ランキング」— どれか1つなので、チェックではなく1つの切り替えで選ぶ（パネル指名はパネルクイズへ移した）

@@ -1454,7 +1454,8 @@ App.CreatorInput = {
         if (!document.getElementById('choice-ox-chk')) document.querySelectorAll('#choice-ox-seg').forEach(el => el.remove());
         const seg = document.querySelector('#creator-view #multi-mode-seg') || document.querySelector('#creator-view #choice-ox-seg');
         let segLbl = document.getElementById('cm-mode-lbl');
-        if (seg && !segLbl) { segLbl = document.createElement('span'); segLbl.id = 'cm-mode-lbl'; segLbl.textContent = '答え方'; }
+        if (seg && !segLbl) { segLbl = document.createElement('span'); segLbl.id = 'cm-mode-lbl'; }
+        if (segLbl) segLbl.textContent = seg && seg.dataset.panelStyle ? '作り方' : '答え方'; // パネルクイズはジャンルと点数／番号を指名／陣取り
         [...above.children].forEach(el => el.remove()); // 前は〇×形式をここ（一番下）に置いていた
         // 書く欄そのものが変わる切り替えは、問題文の上に（2026-12-13 持ち主と決めた。前は問題文のすぐ下）
         //   多答の答え方（通常／ランキング／パネル指名）と「パネルごとに問題を出す」、選択式の「通常／〇×」
@@ -1545,9 +1546,9 @@ App.CreatorInput = {
         // 選択式など（一覧の流れの形式）は一問一答と同じく見出しを出さず、欄の中に「問題文」
         const Mo = window.App.CreatorMobile;
         const lt = !!(Mo && Mo.plainForm());
-        label('cm-sec-q', qArea, (PB && PB.board) ? '題名' : lt ? '' : '問題文');
+        label('cm-sec-q', qArea, (PB && PB.board) ? '' : lt ? '' : '問題文'); // 盤面の題名は欄の中に（PCと同じ）
         const qt = document.getElementById('question-text');
-        if (qt) qt.placeholder = '問題文'; // PCと同じ
+        if (qt) qt.placeholder = (PB && PB.board) ? '題名（任意）' : '問題文'; // PCと同じ
         // 一問一答の「見出し」— 問題文の上に出す小さな見出し（ジャンル名など）。
         //   切り替えを「問題文」の横に置き、オンにしても下の欄が押し出されないように
         const chk = document.getElementById('free-title-chk');

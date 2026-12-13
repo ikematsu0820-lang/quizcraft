@@ -239,23 +239,8 @@ App.PlayStyle = {
     updateChip: function () {
         const chip = document.getElementById('creator-playstyle-chip');
         if (!chip) return;
-        const t = this.shortLabel();
-        const M = window.App.CreatorMobile;
-        const mobile = !!(M && M.isMobile && M.isMobile() && M.openSheet);
-        // スマホは出さない: ルールは一覧の右下の丸いボタン・セットの設定の行から（一問一答の一覧と同じ並び）
-        chip.classList.toggle('hidden', !t || mobile);
-        // スマホ: 押すとセットの設定（ルール・デザイン）が開く
-        // PCは右の「ルール」のタブがあるので、ここでは「ルール」と書かない（上に3回並んでいた）
-        chip.innerHTML = mobile
-            ? `<span class="ps-chip-k">ルール</span><span class="ps-chip-v">${t}</span><span class="ps-chip-go">見る</span>`
-            : `<span class="ps-chip-v">${t}</span>`;
-        chip.title = 'ルールを変える';
-        chip.onclick = () => {
-            if (mobile) { M.openSheet('menu'); return; }
-            const D = window.App.CreatorDesktop;
-            if (D && D.isDesktop && D.isDesktop() && window.App.Creator) { window.App.Creator.toggleInlinePanel('rules'); return; }
-            document.getElementById('creator-rule-settings-btn')?.click();
-        };
+        // 題名の下の要約は出さない（持ち主の判断・2026-12-13）。ルールは右の「ルール」・スマホはセットの設定から
+        chip.classList.add('hidden');
     },
 };
 
