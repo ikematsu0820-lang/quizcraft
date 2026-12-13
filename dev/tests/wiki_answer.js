@@ -5,12 +5,20 @@ const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
 const APP = 'file://' + path.resolve(__dirname, '../../index.html');
 const FAKEFB = path.resolve(__dirname, '../fakefb.js');
 const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
+const pv = (n) => ({ '2026-12-07': n, '2026-12-08': null, '2026-12-09': n });
 const PAGES = [
-  { pageid: 101, title: '富士山', description: '静岡県と山梨県にまたがる山', index: 1 },
+  { pageid: 101, title: '富士山', description: '静岡県と山梨県にまたがる山', index: 1, pageviews: pv(40000) },
   { pageid: 102, title: '富士山 (曖昧さ回避)', description: 'ウィキメディアの曖昧さ回避ページ', pageprops: { disambiguation: '' }, index: 2 },
-  { pageid: 103, title: '富士山 (映画)', description: '日本の映画', index: 3 },
-  { pageid: 104, title: '富士山本宮浅間大社', description: '静岡県の神社', index: 4 },
+  { pageid: 103, title: '富士山 (映画)', description: '日本の映画', index: 3, pageviews: pv(300) },
+  { pageid: 104, title: '富士山本宮浅間大社', description: '静岡県の神社', index: 4, pageviews: pv(3000) },
   { pageid: 105, title: '日本の山の一覧', description: '', index: 5 },
+  // 2026-12-13 候補の絞り込み: 一覧・登場人物は外す、派生（富士山の…）は下げる、5件まで
+  { pageid: 106, title: '富士山の一覧', description: '', index: 6, pageviews: pv(50) },
+  { pageid: 107, title: '富士市', description: '静岡県の市', index: 7, pageviews: pv(9000) },
+  { pageid: 108, title: '富士急ハイランド', description: '山梨県の遊園地', index: 8, pageviews: pv(12000) },
+  { pageid: 109, title: '富士山の自然', description: '', index: 9, pageviews: pv(200) },
+  { pageid: 110, title: '富士フイルム', description: '日本の企業', index: 10, pageviews: pv(15000) },
+  { pageid: 111, title: '富士見', description: '', index: 11, pageviews: pv(2) },
 ];
 async function fakeWiki(ctx, log) {
   await ctx.route(/ja\.wikipedia\.org/, r => {

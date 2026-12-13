@@ -446,7 +446,7 @@ App.RuleEngine = {
         const c = conf || {};
         return c.writeBy === 'search' && ['normal', 'buzz'].includes(c.mode || 'normal') && !c.nearPin && !!q && q.type === 'free_written';
     },
-    // 正解の記事が決めてあるか（あれば〇✕とも自動。無ければ名前が正解・別解と同じ時だけ〇）
+    // 正解の記事が決めてあるか（記事を選ばなかった問題は、正解・別解の文字の一致で〇✕）
     wikiDecides: function (q) {
         return !!(q && q.wiki && Array.isArray(q.wiki.ids) && q.wiki.ids.length);
     },
@@ -465,7 +465,8 @@ App.RuleEngine = {
         const names = (Array.isArray(w.titles) ? w.titles : []).concat(Array.isArray(q.correct) ? q.correct : [q.correct]);
         if (a && names.some(t => t !== null && t !== undefined && norm(t) === a)) return true;
         if (a && window.App.WikiSearch && names.some(t => t && norm(window.App.WikiSearch.bare(t)) === a)) return true;
-        return this.wikiDecides(q) ? false : null;
+        // 記事を選んでいない問題も、正解・別解の文字があれば文字の一致で決める（司会者の判定を待たない）
+        return (this.wikiDecides(q) || names.some(t => t !== null && t !== undefined && norm(t))) ? false : null;
     },
 
     // 並べ替えの部分点 — 正しい位置にある項目の数で点を付ける（全部合っていれば普通の正解）

@@ -508,9 +508,10 @@ App.CreatorScript = {
         if (!slot) return;
         slot.innerHTML = '';
         const C = this.C();
-        if (!C || !C.wikiOn || !C.wikiOn()) return;
+        const ans = el.querySelector('.cs-a');
+        if (!C || !C.wikiOn || !C.wikiOn()) { if (ans && ans._wsAtt) { ans._wsAtt.destroy(); ans._wsAtt = null; } return; }
         if (!this._wiki) this._wiki = { ids: [], titles: [], desc: false, dab: true };
-        slot.appendChild(C.buildWikiBox(this._wiki, el.querySelector('.cs-a')));
+        slot.appendChild(C.buildWikiBox(this._wiki, ans));
     },
 
     // 問題文の横の「…」— 問題の画像・見出し

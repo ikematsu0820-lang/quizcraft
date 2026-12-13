@@ -2034,33 +2034,40 @@ window.App.Creator = {
         return { ids: w.ids.slice(), titles: (w.titles || []).slice(), desc: !!w.desc, dab: w.dab !== false };
     },
     // 正解の記事の欄を作る（PCの作る画面と、スマホの一問一答の書く欄 creator_script.js で同じ物）
-    //   w … { ids, titles, desc, dab }（この中を書き換える）、ansEl … 正解の欄（空なら1つ目の記事の名前を入れる）
+    //   正解の欄（ansEl）に打つと、その下に記事の候補が出る。押すと正解の記事に足す（いくつでも）。
+    //   選ばずに保存した問題は、正解の文字で判定する（表記の違いは見ない）。切り替えや説明文の設定は出さない
+    //   w … { ids, titles, desc, dab }（この中を書き換える）
     buildWikiBox: function (w, ansEl) {
         const WS = window.App.WikiSearch;
         const box = document.createElement('div');
         box.className = 'cw-block';
         const esc = (t) => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+        box.innerHTML = '<div class="cw-picked"></div><div class="cw-sugg"></div>';
+        let att = null;
         const drawPicked = () => {
             const list = box.querySelector('.cw-picked');
-            list.innerHTML = w.ids.length ? w.ids.map((id, i) => `<span class="cw-chip"><span>${esc(w.titles[i] || id)}</span><button type="button" class="cw-del" data-i="${i}" aria-label="外す">${window.App.Icons ? window.App.Icons.svg('wrong', 14) : '✕'}</button></span>`).join('') : '<span class="cw-none">正解の記事なし</span>';
+            list.hidden = !w.ids.length;
+            list.innerHTML = w.ids.map((id, i) => `<span class="cw-chip"><span>${esc(w.titles[i] || id)}</span><button type="button" class="cw-del" data-i="${i}" aria-label="外す">${window.App.Icons ? window.App.Icons.svg('wrong', 14) : '✕'}</button></span>`).join('');
             list.querySelectorAll('.cw-del').forEach(b => {
-                b.onclick = () => { const i = Number(b.dataset.i); w.ids.splice(i, 1); w.titles.splice(i, 1); drawPicked(); };
+                b.onclick = () => { const i = Number(b.dataset.i); w.ids.splice(i, 1); w.titles.splice(i, 1); drawPicked(); if (att) att.redraw(); };
             });
         };
-        box.innerHTML = `<div class="cw-head">正解の記事</div><div class="cw-picked"></div><div class="cw-search"></div>
-            <div class="cw-opts"><label><input type="checkbox" class="cw-desc" ${w.desc ? 'checked' : ''}><span>説明文</span></label><label><input type="checkbox" class="cw-dab" ${w.dab !== false ? 'checked' : ''}><span>カッコ書き</span></label></div>`;
-        WS.mount(box.querySelector('.cw-search'), {
-            desc: true, dab: true, placeholder: '記事を検索',
-            pick: (x) => {
-                if (!x || w.ids.includes(x.id)) return;
-                w.ids.push(x.id); w.titles.push(x.title);
-                // 正解の欄が空なら、1つ目の記事の名前を入れる（正解の発表に出る名前）
-                if (ansEl && !ansEl.value.trim()) { ansEl.value = WS.bare(x.title); ansEl.dispatchEvent(new Event('input', { bubbles: true })); }
-                drawPicked();
-            },
-        });
-        box.querySelector('.cw-desc').onchange = (e) => { w.desc = e.target.checked; };
-        box.querySelector('.cw-dab').onchange = (e) => { w.dab = e.target.checked; };
+        if (ansEl && WS) {
+            if (ansEl._wsAtt) ansEl._wsAtt.destroy(); // 描き直しで重ねない
+            att = WS.attach(ansEl, box.querySelector('.cw-sugg'), {
+                desc: true, dab: true, enterSearch: false, closeOnPick: true,
+                isPicked: (x) => w.ids.includes(x.id),
+                pick: (x) => {
+                    if (!x || w.ids.includes(x.id)) return;
+                    w.ids.push(x.id); w.titles.push(x.title);
+                    // 1つ目の記事を選んだら、正解の欄をその名前に（正解の発表に出る名前）
+                    //   2つ目からは、探すために打った文字を1つ目の名前に戻す（正解の文字が変わらないように）
+                    ansEl.value = WS.bare(w.titles[0]); ansEl.dispatchEvent(new Event('change', { bubbles: true }));
+                    drawPicked();
+                },
+            });
+            ansEl._wsAtt = att;
+        }
         drawPicked();
         return box;
     },
@@ -2068,7 +2075,8 @@ window.App.Creator = {
         document.getElementById('creator-wiki-block')?.remove();
         const CS = window.App.CreatorScript;
         if (CS && CS.renderWiki) CS.renderWiki();
-        if (!this.wikiOn()) return;
+        const ans = document.getElementById('creator-text-answer');
+        if (!this.wikiOn()) { if (ans && ans._wsAtt) { ans._wsAtt.destroy(); ans._wsAtt = null; } return; }
         const outside = document.getElementById('creator-outside-opts');
         if (!outside) return;
         if (!this._wiki) this._wiki = { ids: [], titles: [], desc: false, dab: true };
