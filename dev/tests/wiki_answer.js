@@ -7,7 +7,7 @@ const FAKEFB = path.resolve(__dirname, '../fakefb.js');
 const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
 const pv = (n) => ({ '2026-12-07': n, '2026-12-08': null, '2026-12-09': n });
 const PAGES = [
-  { pageid: 101, title: '富士山', description: '静岡県と山梨県にまたがる山', index: 1, pageviews: pv(40000) },
+  { pageid: 101, title: '富士山', description: '静岡県と山梨県にまたがる山', extract: '富士山（ふじさん）は、静岡県と山梨県にまたがる活火山である。', index: 1, pageviews: pv(40000) },
   { pageid: 102, title: '富士山 (曖昧さ回避)', description: 'ウィキメディアの曖昧さ回避ページ', pageprops: { disambiguation: '' }, index: 2 },
   { pageid: 103, title: '富士山 (映画)', description: '日本の映画', index: 3, pageviews: pv(300) },
   { pageid: 104, title: '富士山本宮浅間大社', description: '静岡県の神社', index: 4, pageviews: pv(3000) },
@@ -20,6 +20,9 @@ const PAGES = [
   { pageid: 110, title: '富士フイルム', description: '日本の企業', index: 10, pageviews: pv(15000) },
   { pageid: 111, title: '富士見', description: '', index: 11, pageviews: pv(2) },
   // 2026-12-13 文字の盤: ひらがなで打つとカタカナの形でも探す・同じ記事が重なって返っても1つ
+  // 2026-12-13 かなで打った時は本文も探し、書き出しの読みで漢字の記事を上に（「ふじさん」→ 富士山）
+  { pageid: 112, title: 'ふじさん', description: '', index: 14, pageviews: pv(30) },
+  { pageid: 113, title: 'ふじさん特急', description: '', extract: 'ふじさん特急（ふじさんとっきゅう）は、富士急行の列車。', index: 15, pageviews: pv(400) },
   { pageid: 120, title: 'ジャイアント馬場', description: '日本のプロレスラー', index: 12, pageviews: pv(5000) },
   { pageid: 120, title: 'ジャイアント馬場', description: '日本のプロレスラー', index: 13, pageviews: pv(5000) },
 ];
@@ -28,7 +31,8 @@ async function fakeWiki(ctx, log) {
     const u = new URL(r.request().url());
     const q = u.searchParams.get('gpssearch') || (u.searchParams.get('gsrsearch') || '').replace(/^intitle:/, '');
     if (log) log.push(`${u.searchParams.get('generator')}:${q}`);
-    const pages = PAGES.filter(p => p.title.includes(q.slice(0, 2)));
+    const text = u.searchParams.get('gsrsearch') && !/^intitle:/.test(u.searchParams.get('gsrsearch'));
+    const pages = PAGES.filter(p => text ? (p.extract || '').includes(q) : p.title.startsWith(q.slice(0, 2)) || p.title.includes(q.slice(0, 2)));
     r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ query: { pages } }) });
   });
 }
@@ -73,6 +77,14 @@ if (require.main !== module) return;
   await tap('.sp-tab[data-mode="abc"]'); await tap('.sp-k[data-k="Q"]'); await tap('.sp-k[data-op="del"]');
   await tap('.sp-tab[data-mode="num"]'); await pl.screenshot({ path: `${OUT}/wiki-pad-num.png` }); await tap('.sp-tab[data-mode="kana"]');
   for (let i = 0; i < 7; i++) await tap('.sp-k[data-op="del"]');
+  for (const k of ['ふ', 'し']) await tap(`.sp-k[data-k="${k}"]`);
+  await tap('.sp-k[data-op="daku"]');
+  for (const k of ['さ', 'ん']) await tap(`.sp-k[data-k="${k}"]`);
+  await pl.waitForTimeout(800);
+  const fuji = await pl.evaluate(() => [...document.querySelectorAll('.ws-player .ws-item .ws-title')].map(e => e.textContent).join(','));
+  await pl.screenshot({ path: `${OUT}/wiki-pad-fuji.png` });
+  for (let i = 0; i < 4; i++) await tap('.sp-k[data-op="del"]');
+  console.log(`ふじさん ${fuji}`);
   console.log(`pad ${JSON.stringify(pad)} | kana ${JSON.stringify(kana)} | cleared "${await pl.evaluate(() => document.querySelector('.ws-player .ws-input').value)}"`);
   await fill('富'); await pl.waitForTimeout(150);
   await fill('富士'); await pl.waitForTimeout(800);

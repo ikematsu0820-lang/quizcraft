@@ -33,13 +33,21 @@
                 .replace(/[ァ-ヶ]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60));
         },
 
+        // 記事の書き出し「富士山（ふじさん、…）は」の読み（かなだけの時）
+        yomi: function (ex) {
+            const m = String(ex || '').match(/^[^（(\n]{1,40}[（(]([^、,，;；:：)）]+)/);
+            const y = m ? m[1].replace(/\s/g, '') : '';
+            return /^[ぁ-ゖァ-ヺー・]+$/.test(y) ? y : '';
+        },
+
         _url: function (gen, q) {
             const p = new URLSearchParams({
                 action: 'query', format: 'json', formatversion: '2', origin: '*',
-                redirects: '1', prop: 'description|pageprops|pageviews', ppprop: 'disambiguation', pvipdays: '7',
+                redirects: '1', prop: 'description|pageprops|pageviews|extracts', ppprop: 'disambiguation', pvipdays: '7',
+                exintro: '1', explaintext: '1', exchars: '80', exlimit: String(FETCH),
             });
             if (gen === 'prefix') { p.set('generator', 'prefixsearch'); p.set('gpssearch', q); p.set('gpslimit', String(FETCH)); p.set('gpsnamespace', '0'); }
-            else { p.set('generator', 'search'); p.set('gsrsearch', `intitle:${q}`); p.set('gsrlimit', String(FETCH)); p.set('gsrnamespace', '0'); }
+            else { p.set('generator', 'search'); p.set('gsrsearch', gen === 'text' ? q : `intitle:${q}`); p.set('gsrlimit', String(FETCH)); p.set('gsrnamespace', '0'); }
             return `${this.endpoint}?${p.toString()}`;
         },
 
@@ -59,6 +67,7 @@
                     title: String(p.title || ''),
                     desc: String(p.description || ''),
                     dab: !!(p.pageprops && 'disambiguation' in p.pageprops) || /曖昧さ回避/.test(p.description || ''),
+                    yomi: WS.yomi(p.extract),
                     views: Object.values(p.pageviews || {}).reduce((a, v) => a + (Number(v) || 0), 0),
                     rank: i,
                 }));
@@ -80,9 +89,10 @@
             const score = (x) => {
                 let s = 0;
                 const nb = this.norm(this.bare(x.title));
-                if (this.norm(x.title) === nt) s += 1000;
+                const ny = x.yomi ? this.norm(x.yomi).replace(/・/g, '') : '';
+                if (this.norm(x.title) === nt || ny === nt) s += 1000; // 読みが同じ（「ふじさん」→ 富士山）も同じ名前と同じ扱い
                 else if (nb === nt) s += 150; // カッコを外すと同じ（「富士 (列車)」など）は完全一致ほど上げない
-                else if (nb.startsWith(nt)) s += 100;
+                else if (nb.startsWith(nt) || (ny && ny.startsWith(nt))) s += 100;
                 if (/[(（]/.test(x.title)) s -= 120;
                 s -= x.title.length * 3;
                 s += 25 * Math.log10(1 + (x.views || 0));
@@ -109,9 +119,13 @@
             const terms = [term, this.kata(term)].filter(Boolean);
             const list = [], seen = new Set();
             const add = (got, off) => got.forEach(x => { if (!seen.has(x.id)) { seen.add(x.id); list.push({ ...x, rank: x.rank + off }); } });
-            (await Promise.all(terms.map(t => this._pages('prefix', t, signal)))).forEach((got, i) => add(got, i * FETCH));
+            // かなだけの時は本文の検索も（漢字の記事は書き出しの読みで見つかる。「ふじさん」→ 富士山）
+            const kana = /^[ぁ-ゖァ-ヺー]+$/.test(term);
+            const jobs = terms.map(t => this._pages('prefix', t, signal));
+            if (kana) jobs.push(this._pages('text', term, signal));
+            (await Promise.all(jobs)).forEach((got, i) => add(got, i * FETCH));
             if (this.rank(term, list).length < LIMIT) {
-                (await Promise.all(terms.map(t => this._pages('search', t, signal)))).forEach((got, i) => add(got, (2 + i) * FETCH));
+                (await Promise.all(terms.map(t => this._pages('search', t, signal)))).forEach((got, i) => add(got, (jobs.length + i) * FETCH));
             }
             return this.rank(term, list).slice(0, LIMIT);
         },
