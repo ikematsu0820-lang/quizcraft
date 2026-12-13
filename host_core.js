@@ -678,7 +678,7 @@ window.App._showTestNavBar = function (testId, playerCount) {
     dock.id = 'test-view-dock';
     const DOCK_FLOAT = 'position:fixed; right:12px; bottom:12px; z-index:99999; display:none;';
     // モニター・解答者の画面の時は、画面の下の帯に置く（画面の上には重ねない）
-    const DOCK_STRIP = 'position:fixed; left:0; right:0; bottom:0; height:calc(64px + env(safe-area-inset-bottom, 0px)); padding:0 12px env(safe-area-inset-bottom, 0px); box-sizing:border-box; z-index:99999; display:none; align-items:center; gap:8px; background:#000; font-family:inherit;';
+    const DOCK_STRIP = 'position:fixed; left:0; right:0; bottom:0; height:calc(64px + env(safe-area-inset-bottom, 0px)); padding:0 12px env(safe-area-inset-bottom, 0px); box-sizing:border-box; z-index:99999; display:none; align-items:center; gap:8px; background:#000;';
     dock.style.cssText = DOCK_FLOAT;
     document.body.appendChild(dock);
     const placeBesideMainButton = () => {
