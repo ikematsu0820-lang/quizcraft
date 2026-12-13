@@ -213,15 +213,19 @@ App.PlayStyle = {
         const tabs = document.createElement('div');
         tabs.id = 'card-style-tabs';
         tabs.className = 'pb-style-tabs';
-        tabs.setAttribute('role', 'tablist');
-        tabs.innerHTML = [['dobon', 'ダウト'], ['sum', '数字を足す']].map(([v, t]) =>
-            `<button type="button" role="tab" aria-selected="${v === cur}" data-style="${v}" class="${v === cur ? 'on' : ''}">${t}</button>`).join('');
+        // 多答の「答え方」と同じ形（見出し＋切り替え）— 2026-12-14 持ち主の指示
+        tabs.innerHTML = `<span class="pb-style-lbl">遊び方</span><div class="seg-ctl" role="radiogroup">${[['dobon', 'ダウト'], ['sum', '数字を足す']].map(([v, t]) =>
+            `<button type="button" role="radio" aria-checked="${v === cur}" data-style="${v}" class="${v === cur ? 'on' : ''}">${t}</button>`).join('')}</div>`;
         area.parentNode.insertBefore(tabs, area);
         tabs.querySelectorAll('button').forEach(b => {
             b.onclick = () => {
                 if (b.dataset.style === cur) return;
-                if (b.dataset.style === 'sum') C.initWithType('num_group');
-                else this.open('dobon', (preset) => this.start('dobon', preset));
+                // スマホで書く画面から押した時は、書く画面のまま（ダウトは一覧から始める形式なので、一覧に戻っていた）
+                const M = window.App.CreatorMobile;
+                const wasEdit = !!(M && M.isMobile && M.isMobile() && M.screen === 'edit');
+                const stay = () => { if (wasEdit && M.screen !== 'edit') M.showEdit(); };
+                if (b.dataset.style === 'sum') { C.initWithType('num_group'); stay(); }
+                else this.open('dobon', (preset) => { this.start('dobon', preset); stay(); });
             };
         });
     },

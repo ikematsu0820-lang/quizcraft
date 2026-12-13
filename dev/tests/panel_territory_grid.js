@@ -1,0 +1,32 @@
+// 確認用: パネルクイズ（スマホ）— タブの順番・陣取りの 5×5 のマス・一覧に「セットの設定」を出さない
+const path = require('path'); const fs = require('fs');
+const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
+const APP = 'file://' + path.resolve(__dirname, '../../index.html');
+const FAKEFB = path.resolve(__dirname, '../fakefb.js');
+const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
+(async () => {
+  const b = await chromium.launch(require('fs').existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {});
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  await ctx.addInitScript({ path: FAKEFB });
+  const p = await ctx.newPage();
+  p.on('pageerror', e => console.log('ERR', e.message));
+  await p.route(/gstatic|googleapis\.com\/(?!css)|jsdelivr/, r => r.abort());
+  await p.goto(APP); await p.waitForTimeout(800);
+  await p.evaluate(() => window.App.Ui.showView(window.App.Ui.views.selectType));
+  await p.evaluate(() => document.querySelector('#select-type-view .type-select-card[data-type="panel_quiz"]').click()); await p.waitForTimeout(800);
+  console.log('list settings shown', await p.evaluate(() => { const e = document.getElementById('cm-settings'); return e && e.offsetParent !== null; }));
+  await p.screenshot({ path: `${OUT}/panel-list.png` });
+  await p.evaluate(() => [...document.querySelectorAll('button')].find(b => b.textContent.trim() === '問題作成')?.click()); await p.waitForTimeout(600);
+  console.log('tabs', await p.evaluate(() => [...document.querySelectorAll('#pb-style-tabs button')].map(b => b.textContent + (b.classList.contains('on') ? '*' : '')).join(' ')));
+  await p.evaluate(() => document.querySelector('#pb-style-tabs [data-style="territory"]').click()); await p.waitForTimeout(600);
+  await p.screenshot({ path: `${OUT}/panel-territory-grid.png`, fullPage: false });
+  console.log('rowinfo', await p.evaluate(() => [...document.querySelectorAll('.pb-row')].map(r => r.className + ':' + getComputedStyle(r).display + ':' + (r.closest('[id]')||{}).id).slice(0,4).join(' | ')));
+  console.log('cells', await p.evaluate(() => document.querySelectorAll('.pbg-num .pbg-cell').length));
+  await p.evaluate(() => { const t = [...document.querySelectorAll('#pb-list .pb-row.pbg-sel .pb-answer')].find(x => x.offsetParent); t.value = 'まぐろ'; t.dispatchEvent(new Event('input', { bubbles: true })); }); await p.waitForTimeout(200);
+  await p.evaluate(() => document.querySelector('.pbg-num .pbg-cell[data-k="12"]').click()); await p.waitForTimeout(200);
+  await p.evaluate(() => { const t = [...document.querySelectorAll('#pb-list .pb-row.pbg-sel .pb-answer')].find(x => x.offsetParent); t.value = 'さんま'; t.dispatchEvent(new Event('input', { bubbles: true })); }); await p.waitForTimeout(200);
+  console.log('lists', await p.evaluate(() => document.querySelectorAll('#pb-list').length + ' visible-sel ' + [...document.querySelectorAll('.pb-row.pbg-sel')].filter(x => x.offsetParent).length));
+  console.log('rows', await p.evaluate(() => document.querySelectorAll('#pb-list .pb-row').length), await p.evaluate(() => document.querySelector('.pbg-num .pbg-cell.on b').textContent));
+  await p.screenshot({ path: `${OUT}/panel-territory-grid.png`, fullPage: false });
+  await b.close();
+})();

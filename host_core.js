@@ -458,11 +458,11 @@ window.App.bindEvents = function () {
                 return;
             }
             const type = card.getAttribute('data-type');
-            // パネルクイズ: まずジャンルと点数で開き、作り方（ジャンルと点数／番号を指名／陣取り）は盤面の画面の上のタブで選ぶ
+            // パネルクイズ: まず番号を指名で開き、作り方（ジャンルと点数／番号を指名／陣取り）は盤面の画面の上のタブで選ぶ
             //   （2026-12-13 持ち主の指示で、形式を押した時のダイアログからタブへ戻した — panel_board.js renderStyleTabs）
             if (type === 'panel_quiz' && window.App.Creator && window.App.PanelBoard) {
                 window.App.Creator.initWithType('multi_group');
-                window.App.PanelBoard.setStyle(window.App.Creator, 'board');
+                window.App.PanelBoard.setStyle(window.App.Creator, 'number'); // 最初のタブ（番号を指名）で開く
                 return;
             }
             // カード（2026-12-13 持ち主の指示でダウトと数字予想の「順番に引く」を1つに）— まずダウトで開き、作り方は上のタブ（play_style.js renderCardTabs）

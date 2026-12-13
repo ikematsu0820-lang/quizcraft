@@ -722,6 +722,10 @@ App.CreatorMobile = {
         if (count) count.textContent = this.formatLabel().count;
 
         this.renderSettingsSummary(document.getElementById('cm-settings'));
+        // パネルクイズは、ルール・デザインを右下の丸いボタンから開くので、一覧の「セットの設定」は出さない（2026-12-14 持ち主の指示）
+        const panelSet = boardSet || !!(window.App.PanelBoard && window.App.PanelBoard.panelSet());
+        document.querySelector('#cm-list-screen .cm-set-head')?.classList.toggle('hidden', panelSet);
+        document.getElementById('cm-settings')?.classList.toggle('hidden', panelSet);
 
         const check = window.App.QuizCheck;
         const bad = check ? check.incompleteIn(qs).length : 0;

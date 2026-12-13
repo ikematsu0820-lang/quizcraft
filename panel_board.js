@@ -224,9 +224,9 @@ App.PanelBoard = {
         const tabs = document.createElement('div');
         tabs.id = 'pb-style-tabs';
         tabs.className = 'pb-style-tabs';
-        tabs.setAttribute('role', 'tablist');
-        tabs.innerHTML = [['board', 'ジャンルと点数'], ['number', '番号を指名'], ['territory', '陣取り']].map(([v, t]) =>
-            `<button type="button" role="tab" aria-selected="${v === cur}" data-style="${v}" class="${v === cur ? 'on' : ''}">${t}</button>`).join('');
+        // 多答の「答え方」と同じ形（見出し＋切り替え）— 2026-12-14 持ち主の指示（前は下線のタブ）
+        tabs.innerHTML = `<span class="pb-style-lbl">作り方</span><div class="seg-ctl" role="radiogroup">${[['number', '番号を指名'], ['board', 'ジャンルと点数'], ['territory', '陣取り']].map(([v, t]) =>
+            `<button type="button" role="radio" aria-checked="${v === cur}" data-style="${v}" class="${v === cur ? 'on' : ''}">${t}</button>`).join('')}</div>`;
         area.parentNode.insertBefore(tabs, area);
         tabs.querySelectorAll('button').forEach(b => { b.onclick = () => { if (b.dataset.style !== cur) this.setStyle(C, b.dataset.style); }; });
     },
@@ -356,7 +356,10 @@ App.PanelBoard = {
         const n = rows.length;
         this._nSel = Math.max(0, Math.min(this._nSel || 0, n - 1));
         const d = window.App.Data.currentDesign || {};
-        const lr = parseInt(d.gridRows) || 0, lc = this.gridCols(d);
+        let lr = parseInt(d.gridRows) || 0, lc = this.gridCols(d);
+        // 陣取りは、配置が無ければ 5×5 のマスを最初から並べる（ジャンルと点数の盤面と同じく、マスに書き込む形 — 2026-12-14 持ち主の指示）
+        const fiveByFive = !lc && !!(window.App.Data.currentConfig || {}).panelFlip;
+        if (fiveByFive) { lr = 5; lc = 5; }
         // 配置（行×列）があれば、その数だけマスを出す（空のマスを押すとそこまで足す）。無ければ書いた数＋「＋」
         const total = lc ? Math.max(n, lr * lc) : n;
         const phone = !!document.querySelector('#creator-view.cm-on');
@@ -366,7 +369,7 @@ App.PanelBoard = {
         let html = '';
         for (let k = 0; k < total; k++) {
             const r = rows[k];
-            if (!r) { html += `<button type="button" class="pbg-cell pbg-slot" data-k="${k}"><b>${k + 1}</b><span>＋</span></button>`; continue; }
+            if (!r) { html += `<button type="button" class="pbg-cell pbg-slot" data-k="${k}"><b>${k + 1}</b>${fiveByFive ? '' : '<span>＋</span>'}</button>`; continue; }
             const a = val(r, '.pb-answer'), lab = val(r, '.pb-label'), q = this.panelQ ? val(r, '.pb-pq') : a;
             const cls = (a && q ? ' has' : (a || q || lab ? ' part' : '')) + (k === this._nSel ? ' on' : '');
             html += `<button type="button" class="pbg-cell${cls}" data-k="${k}"><b>${k + 1}</b><span>${this.esc((lab || a).slice(0, 12))}</span></button>`;
