@@ -922,13 +922,18 @@ App.SwipeBack = {
                 window.App.CreatorMobile.openSheet(b.dataset.edSheet);
             };
         });
-        // キーボードが出ている間は隠す（欄に重ならないように）
+        // キーボードが出ている間は隠す（欄に重ならないように）。
+        //   欄にカーソルがあるだけでは隠さない（開いた時に問題文の欄へ自動で入るが、iPhone ではキーボードが出ないことがある）
         const typing = () => {
             const a = document.activeElement;
-            document.body.classList.toggle('ed-typing', !!(a && a.matches && a.matches('#creator-view input:not([type=checkbox]):not([type=radio]):not([type=range]), #creator-view textarea, #creator-view [contenteditable="true"]')));
+            const inField = !!(a && a.matches && a.matches('#creator-view input:not([type=checkbox]):not([type=radio]):not([type=range]), #creator-view textarea, #creator-view [contenteditable="true"]'));
+            const vv = window.visualViewport;
+            const kbShown = vv ? (window.innerHeight - vv.height) > 120 : true;
+            document.body.classList.toggle('ed-typing', inField && kbShown);
         };
-        document.addEventListener('focusin', typing);
+        document.addEventListener('focusin', () => setTimeout(typing, 0));
         document.addEventListener('focusout', () => setTimeout(typing, 0));
+        if (window.visualViewport) window.visualViewport.addEventListener('resize', typing);
     };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hook); else hook();
 })();
