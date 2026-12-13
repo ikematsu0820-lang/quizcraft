@@ -87,9 +87,9 @@ App.ItemImage = {
         }
         const has = !!row._img;
         btn.classList.toggle('has', has);
-        btn.title = has ? '画像を変える' : '画像を入れる';
+        btn.title = has ? '画像を変更' : '画像を入れる';
         btn.innerHTML = has
-            ? `<img src="${row._img}" alt=""><span class="cimg-x" title="画像を外す">×</span>`
+            ? `<img src="${row._img}" alt=""><span class="cimg-x" title="画像を削除">×</span>`
             : (window.App.Icons ? window.App.Icons.svg('image', 16) : '画像');
         const x = btn.querySelector('.cimg-x');
         if (x) x.onclick = (e) => { e.stopPropagation(); row._img = null; this.decorateRow(row); this.changed(); };
@@ -143,8 +143,8 @@ App.ItemImage = {
         const can = this.supports() || row.classList.contains('pb-row'); // パネルの行も画像を入れられる
         const has = !!row._img;
         const btns = [];
-        if (can) btns.push({ label: has ? '画像を変える' : '画像を入れる', value: 'img', kind: 'plain' });
-        if (can && has) btns.push({ label: '画像を外す', value: 'unimg', kind: 'plain' });
+        if (can) btns.push({ label: has ? '画像を変更' : '画像を入れる', value: 'img', kind: 'plain' });
+        if (can && has) btns.push({ label: '画像を削除', value: 'unimg', kind: 'plain' });
         if (!imgOnly) btns.push({ label: 'この項目を消す', value: 'del', kind: 'danger' });
         btns.push({ label: 'やめる', value: null, kind: 'plain' });
         const txt = (row.querySelector('textarea, input[type="text"]')?.value || '').trim();

@@ -232,11 +232,11 @@ App.RuleEngine = {
         if (conf.sortPartial && conf.sortPartial !== 'none' && !this.can('sortPartial', ctx).ok) conf.sortPartial = 'none';
         if (conf.scoreType === 'ranked' && !this.can('scoreRanked', ctx).ok) {
             conf.scoreType = 'uniform';
-            changed.push('今の解答権に合わない配点「早い順に段々」を「同じ点」に戻しました');
+            changed.push('今の解答権に合わない配点「早い順に段々」を「一律」に戻しました');
         }
         if (conf.scoreType === 'bet' && !this.can('scoreBet', ctx).ok) {
             conf.scoreType = 'uniform';
-            changed.push('今の解答権では配点「賭ける」が使えないので「同じ点」に戻しました');
+            changed.push('今の解答権では配点「賭ける」が使えないので「一律」に戻しました');
         }
         if (conf.scoreType === 'hint' && !this.can('scoreHint', ctx).ok) {
             conf.scoreType = 'uniform';
@@ -498,7 +498,7 @@ App.RuleEngine = {
         // 正解
         const st = c.scoreType || 'uniform';
         let gain;
-        if (ctx.isPanel) gain = '解答者は「◯番、答え」とパネルを指名し、正解したらそのパネルの点';
+        if (ctx.isPanel) gain = `解答者は「◯番、答え」とパネルを指名し、正解したら${c.panelScore === 'count' ? 'そのパネルを取る（取った枚数が得点）' : 'そのパネルの点'}${c.panelFlip ? '。縦・横・斜めではさんだ相手のパネルは自分の色に' : ''}`;
         else if (c.gameType === 'timerace') gain = '正解した数を数える';
         else if (c.gameType === 'territory') gain = '開いたマスの問題に正解すると、そのマスを取れる（マスの枚数が得点）';
         else if (st === 'ranked') gain = '正解すると速い順に傾斜した点';

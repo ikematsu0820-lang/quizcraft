@@ -521,7 +521,7 @@ window.App.Creator = {
         if (type === 'choice') {
             const subtype = this.choiceSubtype || 'single';
             const isDobon = (this.choiceSubtype === 'multi');
-            const msg = isDobon ? "ダウトの四角を押す" : "正解の四角を押す";
+            const msg = isDobon ? "ダウトをチェック" : "正解をチェック";
             // ダウトの印は正解（金）と分けて赤（style_app.css .cf-dobon）
             container.classList.toggle('cf-dobon', isDobon);
 
@@ -565,7 +565,7 @@ window.App.Creator = {
             // Choices list — flex column, each row gets flex:1 to auto-fill the container
             const choicesDiv = document.createElement('div');
             choicesDiv.id = 'creator-choices-list';
-            choicesDiv.style.cssText = 'display:flex; flex-direction:column; gap:1%; flex:1; min-height:0; width:100%;';
+            choicesDiv.style.cssText = 'display:flex; flex-direction:column; gap:var(--cl-gap, 1%); flex:1; min-height:0; width:100%;';
             container.appendChild(choicesDiv);
 
             // data.c.length check (not just truthiness) matters here — the
@@ -651,7 +651,7 @@ window.App.Creator = {
         else if (type === 'sort') {
             const sortDiv = document.createElement('div');
             sortDiv.id = 'creator-choices-list';
-            sortDiv.style.cssText = 'display:flex; flex-direction:column; gap:1%; flex:1; min-height:0; width:100%;';
+            sortDiv.style.cssText = 'display:flex; flex-direction:column; gap:var(--cl-gap, 1%); flex:1; min-height:0; width:100%;';
             container.appendChild(sortDiv);
 
             // 順番をリセットはプレビューの外（行の高さを広く取るため）
@@ -743,7 +743,7 @@ window.App.Creator = {
 
             const assocDiv = document.createElement('div');
             assocDiv.id = 'creator-choices-list';
-            assocDiv.style.cssText = 'display:flex; flex-direction:column; gap:1%; flex:1; min-height:0; width:100%;';
+            assocDiv.style.cssText = 'display:flex; flex-direction:column; gap:var(--cl-gap, 1%); flex:1; min-height:0; width:100%;';
             container.appendChild(assocDiv);
 
             if (data && data.c && data.c.length > 0) {
@@ -770,7 +770,7 @@ window.App.Creator = {
 
             const multiDiv = document.createElement('div');
             multiDiv.id = 'creator-choices-list';
-            multiDiv.style.cssText = 'display:flex; flex-direction:column; gap:1%; flex:1; min-height:0; width:100%;';
+            multiDiv.style.cssText = 'display:flex; flex-direction:column; gap:var(--cl-gap, 1%); flex:1; min-height:0; width:100%;';
             container.appendChild(multiDiv);
 
             if (data && data.c && data.c.length > 0) data.c.forEach((txt, i) => this.addMultiInput(multiDiv, i, txt, isRanking));
@@ -820,7 +820,7 @@ window.App.Creator = {
             unit.value = (data && data.unit) || '';
             unit.style.cssText = 'width:var(--ng-unit-w, 110px); height:var(--ng-ctl-h, 26px); min-height:0; margin:0; padding:0 6px;';
             const wrap = (label, el) => { const l = document.createElement('label'); l.style.cssText = 'display:flex; align-items:center; gap:4px; color:#fff; font-size:var(--fs-sm); white-space:nowrap;'; l.append(label, el); return l; };
-            addOutside(wrap('勝ち方', ruleSel));
+            addOutside(wrap('勝利条件', ruleSel));
             addOutside(wrap('目標', target));
             addOutside(wrap('単位', unit));
             // 遊び方の説明文は出さない（ルールの選択肢の名前で分かる）
@@ -1250,6 +1250,9 @@ window.App.Creator = {
         const previewHeightPx = screen ? screen.getBoundingClientRect().height : 0;
         const scalePreviewFontSize = (value) => {
             const vhMatch = /^([\d.]+)vh$/.exec(value || '');
+            // PCで問題を書く時は16:9の枠がないので、文字は決まった大きさ（CSS）に任せる
+            const cvx = document.getElementById('creator-view');
+            if (vhMatch && cvx && cvx.classList.contains('cp-on') && !cvx.classList.contains('cp-design')) return '';
             if (vhMatch && screen) {
                 if (!previewHeightPx) return '';
                 return `${(parseFloat(vhMatch[1]) / 100) * previewHeightPx}px`;

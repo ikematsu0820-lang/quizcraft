@@ -242,7 +242,7 @@ App.Design = {
         const colorSwatch = (label, key, extraHtml = '') => `
             <div class="ds-swatch ds-cell" style="display:flex; flex-direction:column; align-items:center; gap:3px;">
                 <button type="button" data-color-swatch-key="${key}" data-color-swatch-label="${label}" title="${design[key] ?? ''}" style="
-                    width:100%; height:32px; box-sizing:border-box; padding:0; border:1px solid #3a3a42; border-radius:6px; cursor:pointer;
+                    width:100%; height:32px; box-sizing:border-box; padding:0; border:var(--ds-sw-bd, 1px solid #3a3a42); border-radius:6px; cursor:pointer;
                     background:${design[key] || 'transparent'};
                 "></button>
                 <span style="font-size:var(--fs-sm); color:#8b8b95; white-space:nowrap;">${label}</span>
@@ -318,7 +318,7 @@ App.Design = {
         // A plain (non-interactive) label sized to sit in the same row as
         // colorSwatch/miniText/miniSelect — the row itself centers it
         // vertically against their (control + caption) height.
-        const rowLabel = (text) => `
+        const rowLabel = (text) => (secSel && OBJECT_TITLES[secSel] === text) ? '' : `
             <div class="ds-rowlabel" style="flex:0 0 34px; display:flex; align-items:center; justify-content:center;">
                 <span style="font-size:var(--fs-sm); color:#8b8b95; font-weight:400; white-space:nowrap;">${text}</span>
             </div>
@@ -345,7 +345,20 @@ App.Design = {
         };
         const OBJECT_TITLES = { question: '問題文', qtitle: 'タイトル', choices: choicesLabel, background: '全体背景', reveal: '正解表示' };
         // 何を編集するかの切り替え（プレビューを押して選ぶのと同じ。スマホの下から出るパネルでも選べるように）
+        // PC: 問題文・選択肢・全体背景をタブにせず、見出しつきで縦に並べる（secSel = いま描いている区切り）
+        let secSel = null;
+        const curSel = () => secSel || this._normalizedSelection();
+        const objList = () => {
+            const c = window.App.Creator;
+            const objs = [['question', OBJECT_TITLES.question]];
+            if (c && c.titleEnabled && (c.currentType || '').startsWith('free')) objs.push(['qtitle', OBJECT_TITLES.qtitle]);
+            if (this._hasChoicesObject()) objs.push(['choices', OBJECT_TITLES.choices]);
+            objs.push(['background', OBJECT_TITLES.background]);
+            if (this._normalizedSelection() === 'reveal') objs.push(['reveal', OBJECT_TITLES.reveal]);
+            return objs;
+        };
         const selectionHeader = (sel) => {
+            if (secSel) return '';
             const c = window.App.Creator;
             const objs = [['question', OBJECT_TITLES.question]];
             if (c && c.titleEnabled && (c.currentType || '').startsWith('free')) objs.push(['qtitle', OBJECT_TITLES.qtitle]);
@@ -357,7 +370,7 @@ App.Design = {
 
         const bodyHtml = {
             text: () => {
-                const sel = this._normalizedSelection();
+                const sel = curSel();
                 if (sel === 'qtitle') {
                     return `
                         ${selectionHeader(sel)}
@@ -423,7 +436,7 @@ App.Design = {
                 `;
             },
             object: () => {
-                const sel = this._normalizedSelection();
+                const sel = curSel();
                 if (sel === 'qtitle') {
                     return `
                         ${selectionHeader(sel)}
@@ -444,7 +457,7 @@ App.Design = {
                         ])}
                         <div style="display:flex; gap:6px; margin-top:8px;">
                             <button type="button" id="design-grid-config-btn" style="
-                                flex:1; min-width:0; padding:6px 6px; background:#1b1b20; border:1px solid #3a3a42;
+                                flex:1; min-width:0; padding:6px 6px; background:var(--ds-btn-bg, #1b1b20); border:var(--ds-bd, 1px solid #3a3a42);
                                 border-radius:8px; color:#fff; font-size:var(--fs-sm); cursor:pointer;
                                 display:flex; flex-direction:row; align-items:center; justify-content:center; gap:5px;
                             ">
@@ -461,7 +474,7 @@ App.Design = {
                             ${miniSelect('画像の大きさ', 'cImgSize', [{ v: 'small', t: '小' }, { v: '', t: '中' }, { v: 'large', t: '大' }])}
                         </div>
                         <p style="color:#555; font-size:var(--fs-sm); margin:4px 0 0;">※画像は問題を書く画面で、${choicesLabel}の行の画像ボタンから入れます（文字は正解発表で使うので必要です）</p>
-                        <label class="ds-flag"><input type="checkbox" data-design-flag="playerImages" ${design.playerImages === 'off' ? '' : 'checked'}><span>解答者のスマホにも画像</span></label>
+                        <label class="ds-flag"><input type="checkbox" data-design-flag="playerImages" ${design.playerImages === 'off' ? '' : 'checked'}><span>解答者画面にも画像</span></label>
                         <p style="color:#555; font-size:var(--fs-sm); margin:2px 0 0;">※外すと解答者のスマホは画像を読み込まず、文字だけになります（画像が多い時に軽くなります。モニターには出ます）</p>` : ''}
                     `;
                 }
@@ -485,7 +498,7 @@ App.Design = {
                                         background:${hasBgImg ? `center/cover no-repeat url(${bgImg})` : '#1b1b20'};
                                         color:#8b8b95; font-size:var(--fs-sm);
                                     ">${hasBgImg ? '' : `<span style="display:inline-flex; align-items:center; gap:4px;">${window.App.Icons.svg('image', 14)}画像を選ぶ</span>`}</button>
-                                    ${hasBgImg ? `<button type="button" data-bgimg-clear title="画像を外す" style="
+                                    ${hasBgImg ? `<button type="button" data-bgimg-clear title="画像を削除" style="
                                         flex:0 0 auto; width:28px; height:32px; padding:0; border:1px dashed #ff8888; border-radius:6px;
                                         background:none; color:#ff8888; cursor:pointer;">×</button>` : ''}
                                 </div>
@@ -502,7 +515,7 @@ App.Design = {
                         <div class="ds-qbg">
                             <span class="ds-qbg-label">この問題だけの背景</span>
                             <button type="button" data-qbg-pick class="ds-qbg-pick${qb ? ' has' : ''}" style="${qb ? `background:center/cover no-repeat url(${qb});` : ''}">${qb ? '' : `${window.App.Icons.svg('image', 14)}<span>画像を選ぶ</span>`}</button>
-                            ${qb ? '<button type="button" data-qbg-clear class="ds-qbg-clear" title="外す">×</button>' : ''}
+                            ${qb ? '<button type="button" data-qbg-clear class="ds-qbg-clear" title="削除">×</button>' : ''}
                         </div>
                         <p style="color:#555; font-size:var(--fs-sm); margin:4px 0 0;">※選ぶと、今書いている問題だけ背景が変わります（ほかの問題はセット全体の背景のまま）</p>`;
                         })()}
@@ -547,7 +560,7 @@ App.Design = {
                         ${miniSelect('画像の大きさ', 'qImgSize', [{ v: 'small', t: '小' }, { v: '', t: '中' }, { v: 'large', t: '大' }])}
                     </div>
                     <p style="color:#555; font-size:var(--fs-sm); margin:4px 0 0;">※画像そのものは、問題を書く画面で問題文の欄に入れます（問題ごと）</p>
-                        <label class="ds-flag"><input type="checkbox" data-design-flag="playerImages" ${design.playerImages === 'off' ? '' : 'checked'}><span>解答者のスマホにも画像</span></label>` : ''}
+                        <label class="ds-flag"><input type="checkbox" data-design-flag="playerImages" ${design.playerImages === 'off' ? '' : 'checked'}><span>解答者画面にも画像</span></label>` : ''}
                 `;
             },
             sound: () => {
@@ -812,7 +825,7 @@ App.Design = {
                     <div class="ds-decor">
                         <div style="display:flex; gap:8px; align-items:center;">
                             <button type="button" data-logo-pick style="flex:0 0 72px; height:48px; border-radius:8px; cursor:pointer; border:1px ${hasLogo ? 'solid #c9a24a' : 'dashed #3a3a42'}; background:${hasLogo ? `#1b1b20 center/contain no-repeat url(${logo})` : '#1b1b20'}; color:#8b8b95; font-size:var(--fs-sm);">${hasLogo ? '' : 'ロゴ画像'}</button>
-                            ${hasLogo ? '<button type="button" data-logo-clear style="flex:0 0 auto; height:48px; padding:0 10px; border:1px dashed #ff8888; border-radius:8px; background:none; color:#ff8888; cursor:pointer; font-size:0.72rem;">外す</button>' : '<span style="color:#6f6f78; font-size:0.66rem; line-height:1.4;">番組ロゴやスポンサーの画像（透明なPNGもそのまま使えます）</span>'}
+                            ${hasLogo ? '<button type="button" data-logo-clear style="flex:0 0 auto; height:48px; padding:0 10px; border:1px dashed #ff8888; border-radius:8px; background:none; color:#ff8888; cursor:pointer; font-size:0.72rem;">削除</button>' : '<span style="color:#6f6f78; font-size:0.66rem; line-height:1.4;">番組ロゴやスポンサーの画像（透明なPNGもそのまま使えます）</span>'}
                             <input type="file" accept="image/*" data-logo-input style="display:none;">
                         </div>
                         ${hasLogo ? `<div style="display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:4px; margin-top:6px;">${posChips('logoPos', 'tr')}</div>
@@ -821,8 +834,8 @@ App.Design = {
                         ${design.cornerText ? `<div style="display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:4px; margin-top:6px;">${posChips('cornerPos', 'tl')}</div>` : ''}
                     </div>`;
                 })()}
-                ${head('解答者のスマホ')}
-                ${flag('playerTheme', '解答者のスマホにもテーマ色')}
+                ${head('解答者画面')}
+                ${flag('playerTheme', '解答者画面にもテーマ色')}
                 <details id="design-look-details" ${detailsOpen} style="margin-top:16px; border-top:1px solid #26262d; padding-top:10px;">
                     <summary style="cursor:pointer; color:#e5e5e8; font-size:var(--fs-sm); font-weight:400; padding:6px 0;">詳細設定</summary>
                     ${head('文字の飾り（詳細）')}
@@ -874,7 +887,7 @@ App.Design = {
                     <div style="padding:14px 12px; border-radius:10px; background:#17171b; border:1px solid #2a2a30; color:#c9c9cf; font-size:var(--fs-sm); line-height:1.6;">
                         <div style="color:#e5e5e8; font-weight:400; margin-bottom:4px;">タイマー</div>
                         時間の制限が「なし」なので、タイマーは出ません。
-                        <button type="button" data-goto-rules-time style="display:block; width:100%; margin-top:10px; padding:10px; border-radius:8px; background:#1b1b20; border:1px solid #3a3a42; color:#fff; font-weight:400; cursor:pointer;">ルールの「時間」で制限時間を決める</button>
+                        <button type="button" data-goto-rules-time style="display:block; width:100%; margin-top:10px; padding:10px; border-radius:8px; background:#1b1b20; border:var(--ds-bd, 1px solid #3a3a42); color:#fff; font-weight:400; cursor:pointer;">ルールの「時間」で制限時間を決める</button>
                     </div>
                     ${liveSection()}
                 `;
@@ -947,7 +960,7 @@ App.Design = {
         const allTabs = [
             { key: 'theme', label: 'テーマ', g: 'look' },
             { key: 'text', label: '文字', g: 'look' },
-            { key: 'object', label: '部品', g: 'look' },
+            { key: 'object', label: 'パーツ', g: 'look' },
             { key: 'reveal', label: '正解表示', g: 'look' },
             { key: 'sound', label: 'サウンド', g: 'fx' },
             { key: 'timer', label: '演出', g: 'fx' },
@@ -1169,8 +1182,26 @@ App.Design = {
 
         const renderBody = () => {
             const body = container.querySelector('#design-subtab-body');
-            body.innerHTML = activeBody[this._activeDesignTab]();
+            const tab = this._activeDesignTab;
+            if (pcAcc && activeBody === bodyHtml && (tab === 'text' || tab === 'object')) {
+                body.innerHTML = objList().map(([k, t]) => {
+                    secSel = k;
+                    let h = '';
+                    try { h = bodyHtml[tab](); } finally { secSel = null; }
+                    if (/全体背景に文字設定はありません|専用の演出のため変更できません/.test(h)) return '';
+                    return `<section class="ds-sec"><div class="ds-sec-h">${t}</div>${h}</section>`;
+                }).join('');
+            } else {
+                body.innerHTML = activeBody[tab]();
+            }
             wireBody(body);
+            // PC: 開いている見出しの真下に中身（縦に開く形）
+            if (pcAcc) {
+                const on = container.querySelector(`.design-subtab-btn[data-tab="${tab}"]`);
+                if (on && on.nextElementSibling !== body) on.after(body);
+                body.classList.toggle('hidden', !!this._dsCollapsed);
+                if (on) on.classList.toggle('ds-closed', !!this._dsCollapsed);
+            }
         };
 
         container.innerHTML = `
@@ -1181,8 +1212,20 @@ App.Design = {
             </div>
             <div id="design-subtab-body"></div>
         `;
+        const pcAcc = !!(window.App.CreatorDesktop && window.App.CreatorDesktop.isDesktop() && container.closest('#cp-right'));
+        container.classList.toggle('ds-acc', pcAcc);
+        if (!pcAcc) this._dsCollapsed = false;
         container.querySelectorAll('.design-subtab-btn').forEach(btn => {
             btn.onclick = () => {
+                // PC: 開いている見出しをもう一度押すと閉じる
+                if (pcAcc && btn.dataset.tab === this._activeDesignTab) {
+                    this._dsCollapsed = !this._dsCollapsed;
+                    container.querySelector('#design-subtab-body')?.classList.toggle('hidden', this._dsCollapsed);
+                    btn.classList.toggle('ds-closed', this._dsCollapsed);
+                    return;
+                }
+                this._dsCollapsed = false;
+                container.querySelectorAll('.design-subtab-btn').forEach(b => b.classList.remove('ds-closed'));
                 this._activeDesignTab = btn.dataset.tab;
                 container.querySelectorAll('.design-subtab-btn').forEach(b => b.classList.toggle('on', b.dataset.tab === this._activeDesignTab));
                 renderBody();

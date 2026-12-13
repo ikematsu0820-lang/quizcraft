@@ -341,14 +341,14 @@ App.CreatorMobile = {
             b.disabled = to < 0 || to >= qs.length;
         });
         if (lt) {
-            // 一問一答と同じ呼び名: 新しい問題は「次へ」（続けて書く）、直す時は「完了」（一覧へ戻る）
+            // PCと同じ呼び名: 新しい問題は「追加して次へ」（続けて書く）、直す時は「完了」（一覧へ戻る）
             if (back) back.textContent = '問題一覧';
             if (doneBtn) doneBtn.textContent = '保存';
-            if (nextBtn) nextBtn.textContent = C.editingIndex === null ? '次へ' : '完了';
+            if (nextBtn) nextBtn.textContent = C.editingIndex === null ? '追加して次へ' : '完了'; // PCと同じ呼び名
         } else {
-            // 陣取り: 一覧が無いので「保存」は残し、進むボタンは一問一答と同じ「次へ」
+            // 陣取りなど: 一覧が無いので「保存」は残し、進むボタンはPCと同じ「追加して次へ／直して次へ」
             if (el) el.textContent = C.editingIndex === null ? `新しい問題（Q${qs.length + 1}）` : `Q${C.editingIndex + 1} を編集`;
-            if (nextBtn) nextBtn.textContent = '次へ';
+            if (nextBtn) nextBtn.textContent = C.editingIndex === null ? '追加して次へ' : '直して次へ'; // PCと同じ
         }
     },
 
@@ -734,7 +734,7 @@ App.CreatorMobile = {
             box.innerHTML = `
                 <div class="cm-empty">
                     <div class="cm-empty-title">${isBoardSet ? 'まだ盤面がない' : 'まだ問題がありません'}</div>
-                    <div class="cm-empty-sub">${isBoardSet ? '「＋ 盤面を作る」からジャンルと点のパネルを入れる' : '下のボタンから1問ずつ、またはまとめて追加できます'}</div>
+                    ${isBoardSet ? '<div class="cm-empty-sub">「＋ 盤面を作る」からジャンルと点のパネル</div>' : ''}
                 </div>`;
             return;
         }
@@ -792,17 +792,18 @@ App.CreatorMobile = {
     settingsRows: function () {
         const conf = window.App.Data.currentConfig || {};
         const d = window.App.Data.currentDesign || {};
-        const MODE = { normal: '全員が同時に手元で答える', buzz: '早押しで答える', nominate: '指名された人が答える', turn: '順番に答える' };
-        const SCORE = { uniform: '全員同じ点', ranked: '早い順に段々', time: '残り秒数', hint: 'ヒントが少ないほど高得点', first: `先着${parseInt(conf.firstN) || 1}人だけ得点` };
+        // ルール画面（rule_engine.js WHO）と同じ呼び名
+        const MODE = { normal: '一斉', buzz: '早押し', nominate: '指名', turn: '順番' };
+        const SCORE = { uniform: '一律', ranked: '早い順に段々', time: '残り秒数', hint: 'ヒントが少ないほど高得点', first: `先着${parseInt(conf.firstN) || 1}人だけ得点` };
         // 入力画面の上の「遊び方：◯◯」と同じ呼び名（rule_engine.js の WHO・HOW）
         const PS = window.App.PlayStyle;
         const playLabel = PS && PS.shortLabel ? PS.shortLabel() : '';
-        const rows = [{ key: 'format', label: '解答方式', value: playLabel || MODE[conf.mode] || MODE.normal }];
+        const rows = [{ key: 'format', label: '解答', value: playLabel || MODE[conf.mode] || MODE.normal }];
         rows.push({ key: 'correct', label: '正解時', value: conf.gameType === 'timerace' ? '1問1点（タイムレース）' : (SCORE[conf.scoreType] || SCORE.uniform) });
         const RE = window.App.RuleEngine;
         const loss = RE ? RE.wrongLoss(conf, {}) : 0;
-        let wrong = conf.mode === 'buzz' ? (conf.buzzWrongAction === 'end' ? '問題終了' : '他の人に解答権')
-            : conf.mode === 'turn' ? (conf.turnWrongAction === 'next' ? '次の人に回す' : '問題終了') : '減点';
+        let wrong = conf.mode === 'buzz' ? (conf.buzzWrongAction === 'end' ? '終了' : '続行')
+            : conf.mode === 'turn' ? (conf.turnWrongAction === 'next' ? '次の人へ' : '終了') : '減点';
         if (loss > 0) wrong += `・−${loss}点`;
         rows.push({ key: 'wrong', label: '誤答時', value: wrong });
         const WIN = {
@@ -824,7 +825,7 @@ App.CreatorMobile = {
         if (Number(conf.answerSec) > 0) time += `・答えは${Number(conf.answerSec)}秒以内`;
         rows.push({ key: 'time', label: '時間', value: time });
         // 結果発表（ルール › 勝敗）
-        rows.push({ key: 'result', label: '結果発表', value: conf.resultEachQ === 'skip' ? '毎問の発表なし' : '毎問発表' });
+        rows.push({ key: 'result', label: '結果発表', value: conf.resultEachQ === 'skip' ? '1問ごとなし' : '1問ごとあり' });
         const theme = window.App.Themes && window.App.Themes.get(d.themeId);
         // テーマを選んでいない時は、既定の見た目（スタジオ）
         const look = theme ? `${theme.name}${window.App.Themes.isModified(d) ? '（カスタム）' : ''}` : (d.themeId ? 'カスタム' : 'スタジオ（標準）');
@@ -1340,7 +1341,7 @@ App.CreatorInput = {
         preview.classList.toggle('cp-plain', on);
         if (!on) return;
         const set = (el, props) => { if (el) Object.entries(props).forEach(([k, v]) => el.style.setProperty(k, v, 'important')); };
-        set(preview, { 'background-image': 'none', 'background-color': '#111114' });
+        set(preview, { 'background-image': 'none', 'background-color': 'var(--pc-plain-bg, #111114)' });
         [...preview.classList].forEach(c => { if (/^(qskin-|cskin|cpal-|cs-framed$|cvf$)/.test(c)) preview.classList.remove(c); });
         preview.removeAttribute('data-frame-title');
         document.querySelector('#creator-monitor-q-area > .qs-num')?.remove();
@@ -1352,14 +1353,14 @@ App.CreatorInput = {
         while (p && p !== document.body) { p.classList.remove('theme-font', 'tfx-q', 'tfx-c', 'tfx-b', 'tfx-fill'); p = p.parentElement; }
         const qa = document.getElementById('creator-monitor-q-area');
         // 入力欄の形（枠・入力中のアンバー）は CSS に任せる。テーマが付けた色だけ消す
-        set(qa, { 'background-color': '#0b0b0e' });
+        set(qa, { 'background-color': 'var(--pc-q-bg, #0b0b0e)' });
         if (qa) { qa.style.removeProperty('border-color'); qa.style.removeProperty('box-shadow'); }
         const qText = document.getElementById('question-text');
         set(qText, { color: '#fff', 'text-shadow': 'none' });
         document.querySelectorAll('#creator-form-container .choice-text-input, #creator-form-container .row-input').forEach(el => set(el, { color: '#fff', 'text-shadow': 'none' }));
         document.querySelectorAll('#creator-form-container .choice-frame, #creator-form-container .row-frame').forEach(f => {
-            f.style.borderColor = 'rgba(255,255,255,0.12)';
-            f.style.background = '#16161a';
+            f.style.borderColor = 'var(--pc-row-line, rgba(255,255,255,0.12))';
+            f.style.background = 'var(--pc-row-bg, #16161a)';
         });
     },
 
@@ -1455,10 +1456,11 @@ App.CreatorInput = {
         let segLbl = document.getElementById('cm-mode-lbl');
         if (seg && !segLbl) { segLbl = document.createElement('span'); segLbl.id = 'cm-mode-lbl'; segLbl.textContent = '答え方'; }
         [...above.children].forEach(el => el.remove()); // 前は〇×形式をここ（一番下）に置いていた
-        // 書く欄そのものが変わる切り替えは、問題文のすぐ下に（2026-12-11 持ち主と決めた）
+        // 書く欄そのものが変わる切り替えは、問題文の上に（2026-12-13 持ち主と決めた。前は問題文のすぐ下）
         //   多答の答え方（通常／ランキング／パネル指名）と「パネルごとに問題を出す」、選択式の「通常／〇×」
         const wantSlot = !!seg;
-        const modeSlot = wantSlot ? slot('cm-mode-slot', document.getElementById('cm-sec-form') || form) : document.getElementById('cm-mode-slot');
+        const qTop = document.getElementById('cm-sec-q') || document.getElementById('creator-monitor-q-area');
+        const modeSlot = wantSlot ? slot('cm-mode-slot', qTop && qTop.parentNode === flex ? qTop : (document.getElementById('cm-sec-form') || form)) : document.getElementById('cm-mode-slot');
         if (modeSlot) {
             const qm = document.querySelector('#creator-outside-opts .pb-qmode-wrap, #cm-mode-slot .pb-qmode-wrap');
             const items = [seg ? segLbl : null, seg, seg && seg.id === 'multi-mode-seg' ? qm : null].filter(Boolean);
@@ -1538,7 +1540,7 @@ App.CreatorInput = {
             : t.startsWith('assoc') ? 'ヒント'
             : t === 'sort' ? (C && C.sortOpenCount === 0 && C.nextSortRank > 1 ? '並べる項目（順番を決めました）'
                 : `並べる項目（${(C && C.nextSortRank) || 1}番目になる項目の四角をタップ）`)
-            : t.startsWith('choice') ? ((C && C.oxMode) ? '〇か×（正解をタップ）' : (C && C.choiceSubtype === 'multi') ? '選択肢（ダウトの四角をタップ）' : '選択肢（正解の四角をタップ）')
+            : t.startsWith('choice') ? ((C && C.oxMode) ? '〇か×（正解をチェック）' : (C && C.choiceSubtype === 'multi') ? '選択肢（ダウトをチェック）' : '選択肢（正解をチェック）')
             : '';
         // 選択式など（一覧の流れの形式）は一問一答と同じく見出しを出さず、欄の中に「問題文」
         const Mo = window.App.CreatorMobile;

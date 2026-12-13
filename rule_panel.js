@@ -483,6 +483,35 @@ App.RulePanel = {
                 d.querySelector('#rp-pb-pick').onchange = (e) => { conf.panelPick = e.target.value === 'winner' ? 'winner' : null; this.soft(); };
             });
         }
+        // 番号のパネル: 正解後の表（答え／済／正解）・画像の位置（画像のあるパネルがある時だけ）
+        if (!board) {
+            const hasImg = [...document.querySelectorAll('.pb-row')].some(r => r._img);
+            add('creator-inline-mode-body', this.head('パネルの表') + this.row('正解後', this.select('rp-pb-open', [
+                { v: 'answer', t: '答え' },
+                { v: 'done', t: '済' },
+                { v: 'ok', t: '正解' },
+            ], ['done', 'ok'].includes(conf.panelOpen) ? conf.panelOpen : 'answer'))
+                + (hasImg ? this.row('画像', this.select('rp-pb-img', [
+                    { v: 'open', t: '開いた時' },
+                    { v: 'front', t: '表' },
+                ], conf.panelImgFront ? 'front' : 'open')) : ''), (d) => {
+                d.querySelector('#rp-pb-open').onchange = (e) => { conf.panelOpen = e.target.value === 'answer' ? null : e.target.value; this.soft(); };
+                const im = d.querySelector('#rp-pb-img');
+                if (im) im.onchange = (e) => { conf.panelImgFront = e.target.value === 'front' || null; this.soft(); };
+            });
+            add('creator-inline-correct', this.head('パネルの得点') + this.row('得点', this.select('rp-pb-score', [
+                { v: 'pts', t: 'パネルの点' },
+                { v: 'count', t: '枚数' },
+            ], conf.panelScore === 'count' ? 'count' : 'pts'))
+                + this.row('はさみ', this.select('rp-pb-flip', [
+                    { v: 'off', t: 'なし' },
+                    { v: 'on', t: '裏返す' },
+                ], conf.panelFlip ? 'on' : 'off'))
+                + this.result(conf.panelFlip ? '縦・横・斜めではさんだ相手のパネルが自分の色に' : ''), (d) => {
+                d.querySelector('#rp-pb-score').onchange = (e) => { conf.panelScore = e.target.value === 'count' ? 'count' : null; this.changed(); };
+                d.querySelector('#rp-pb-flip').onchange = (e) => { conf.panelFlip = e.target.value === 'on' || null; this.changed(); };
+            });
+        }
         // 1列そろったら（パネルクイズの盤面にはない）
         if (!board) {
             add('creator-inline-correct', this.head('パネル') + this.row('1列ボーナス', this.num('rp-pb-line', Number(conf.panelLine) || 0, '点', { zero: 'なし' }))
@@ -516,7 +545,7 @@ App.RulePanel = {
             const T = window.App.Territory;
             const sz = T ? T.size(conf) : { rows: 5, cols: 5 };
             box.innerHTML = `
-                ${this.head('勝ち方')}
+                ${this.head('勝利条件')}
                 <p class="rp-fixed"><b>パネルの枚数</b></p>
                 ${this.row('縦', this.num('rp-tp-rows', sz.rows, '行', { min: 2, max: 8 }))}
                 ${this.row('横', this.num('rp-tp-cols', sz.cols, '列', { min: 2, max: 8 }))}`;
@@ -556,7 +585,7 @@ App.RulePanel = {
         }
 
         box.innerHTML = `
-            ${this.head('勝ち方')}
+            ${this.head('勝利条件')}
             ${this.tiles('gameType', types, gt)}
             ${basic}
             ${this.Cfg().advancedBlock('win_' + gt, adv, notes)}

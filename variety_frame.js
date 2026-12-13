@@ -217,8 +217,8 @@ App.QuestionImage = {
         const btns = [];
         if (title) btns.push({ label: title.on ? '見出しを直す' : '見出しを付ける', value: 'title', kind: 'plain' });
         if (setImg) {
-            btns.push({ label: img ? '問題の画像を変える' : '問題の画像を入れる', value: 'img', kind: 'plain' });
-            if (img) btns.push({ label: '問題の画像を外す', value: 'unimg', kind: 'plain' });
+            btns.push({ label: img ? '問題の画像を変更' : '問題の画像を入れる', value: 'img', kind: 'plain' });
+            if (img) btns.push({ label: '問題の画像を削除', value: 'unimg', kind: 'plain' });
         }
         btns.push({ label: 'やめる', value: null, kind: 'plain' });
         const pick = await window.App.Dialog.choose('問題文', btns);
@@ -257,7 +257,7 @@ App.QuestionImage = {
         box.className = has ? 'has-img' : 'no-img';
         box.innerHTML = has
             ? `<img class="q-photo qimg-img" src="${this.current}" alt="">
-               <div class="qimg-tools"><button type="button" class="qimg-pick">${icon}<span>画像を変える</span></button><button type="button" class="qimg-clear">外す</button></div>`
+               <div class="qimg-tools"><button type="button" class="qimg-pick">${icon}<span>変更</span></button><button type="button" class="qimg-clear">削除</button></div>`
             : `<button type="button" class="qimg-pick qimg-add" title="画像を入れる" aria-label="画像を入れる">${icon}<span>画像を入れる</span></button>`;
         box.insertAdjacentHTML('beforeend', '<input type="file" accept="image/*" class="qimg-input" style="display:none !important;">');
         // 画像は文字の上、「画像を入れる」は文字の下

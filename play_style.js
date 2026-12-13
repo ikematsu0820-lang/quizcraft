@@ -41,7 +41,7 @@ App.PlayStyle = {
         continue: { label: '抜けて続ける', sub: '正解した人は抜け、早い順に高い点' },
     },
     SCORE: {
-        same: { label: '同じ点', sub: '正解者は全員同じ点' },
+        same: { label: '一律', sub: '正解者は全員同じ点' },
         speed: { label: '早い順に段々', sub: '1位から順に点が下がる' },
     },
     // 後から PRESETS[形式] を見て「遊び方を選ぶ一手があるか」を判定している所のため
@@ -81,7 +81,7 @@ App.PlayStyle = {
         const parts = [who.label];
         if (f.how || f.fixedHow) parts.push(how === 'written' ? '手書き' : '口頭');
         if (conf.wbAfterCorrect) parts.push(conf.wbAfterCorrect === 'continue' ? '正解した人は抜けて続ける' : '正解が出たら終わり');
-        if (f.score && sel.who === 'all') parts.push(sel.score === 'speed' ? '早い順に段々' : '同じ点');
+        if (f.score && sel.who === 'all') parts.push(sel.score === 'speed' ? '早い順に段々' : '一律');
         if (f.game === 'territory') parts.push('陣取り');
         return { id: [sel.who, how, sel.after, sel.score].filter(Boolean).join('_'), type, conf, label: parts.join('・') };
     },
@@ -223,12 +223,12 @@ App.PlayStyle = {
         // 点の付け方の名前はルールの「配点」と同じ言葉で（rule_panel.js chips）
         const st = conf.scoreType;
         const stTxt = st === 'bet' ? '賭ける' : st === 'ranked' ? '早い順に段々' : st === 'time' ? '残り秒数' : st === 'hint' ? 'ヒントが少ないほど高得点'
-            : st === 'first' ? `先着${parseInt(conf.firstN) || 1}人` : '同じ点';
+            : st === 'first' ? `先着${parseInt(conf.firstN) || 1}人` : '一律';
         let s = gameTxt ? `${who}・${gameTxt}` : isButton ? `${who}・${stTxt}` : `${who}・${by}`;
         if (!gameTxt && !isButton && st && st !== 'uniform' && st !== 'ranked') s += `・${stTxt}`;
         if (conf.gameType === 'territory') s += '・陣取り';
         if (ctx.writtenBuzz && ctx.wbContinue) s = '早押し・手書き・抜けて続ける';
-        if (ctx.isPanel) s = `パネル・${who}`;
+        if (ctx.isPanel) s = `パネル・${who}${conf.panelFlip ? '・陣取り' : conf.panelScore === 'count' ? '・枚数' : ''}`;
         if (!isButton && conf.scoreType === 'ranked' && RE.can('scoreRanked', ctx).ok) s += '・早い順に段々';
         if (conf.gameType === 'timerace' && RE.can('timeRace', ctx).ok) s += '・タイムレース';
         // 制限時間（前は要約に出ていなかった）

@@ -460,15 +460,22 @@ window.App.bindEvents = function () {
             const type = card.getAttribute('data-type');
             // パネルクイズは「ジャンルと点数」と「番号を指名」の2つ — 作り方が違うので先に選ぶ（番号を指名は前の多答のパネル指名）
             if (type === 'panel_quiz' && window.App.Dialog && window.App.Creator && window.App.PanelBoard) {
-                window.App.Dialog.choose('ジャンル×点数の盤面か、「4番」と番号で指名するパネルか', [
+                // 陣取り（前の「陣取りパネル」）は番号のパネル＋枚数の得点＋はさんで裏返す
+                window.App.Dialog.choose('ジャンル×点数の盤面・「4番」と番号で指名・はさんで裏返す陣取り', [
                     { label: 'ジャンルと点数', value: 'board', kind: 'ok' },
                     { label: '番号を指名', value: 'number', kind: 'ok' },
+                    { label: '陣取り', value: 'territory', kind: 'ok' },
                     { label: 'やめる', value: null, kind: 'plain' },
                 ], { title: 'パネルクイズ' }).then(v => {
                     if (!v) return;
                     window.App.Creator.initWithType('multi_group');
                     if (v === 'board') window.App.PanelBoard.startBoardSet(window.App.Creator);
                     else window.App.PanelBoard.startNumberSet(window.App.Creator);
+                    if (v === 'territory') {
+                        const c = window.App.Data.currentConfig || (window.App.Data.currentConfig = {});
+                        Object.assign(c, { panelScore: 'count', panelFlip: true, panelOpen: 'done' });
+                        if (window.App.Creator.renderRulesSection) window.App.Creator.renderRulesSection();
+                    }
                     window.App.Creator.renderList(); // 左上の札を「パネルクイズ」に
                 });
                 return;

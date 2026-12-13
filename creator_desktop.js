@@ -76,14 +76,12 @@ App.CreatorDesktop = {
             <section id="cp-center">
                 <div id="cp-center-head">
                     <span id="cp-edit-title"></span>
-                    <button type="button" id="cp-preview-btn" class="cp-preview-btn">プレビュー</button>
                 </div>
                 <div id="cp-center-slot"></div>
-                <div class="cp-shortcuts">Enter：次の欄へ・最後の欄で追加　　Shift + Enter：改行　　Ctrl / ⌘ + S：保存</div>
             </section>
             <aside id="cp-right">
                 <div class="cp-tabs" role="tablist">
-                    <button type="button" class="cp-tab" data-cp-panel="edit">この問題</button>
+                    <button type="button" class="cp-tab" data-cp-panel="edit">問題</button>
                     <button type="button" class="cp-tab" data-cp-panel="design">デザイン</button>
                     <button type="button" class="cp-tab" data-cp-panel="rules">ルール</button>
                 </div>
@@ -95,6 +93,13 @@ App.CreatorDesktop = {
         const banner = document.getElementById('cm-draft-banner');
         const anchor = (banner && banner.parentNode === view) ? banner : header;
         view.insertBefore(layout, anchor ? anchor.nextSibling : view.firstChild);
+        // 上の帯の右: キーの一覧（?）・プレビュー・保存（保存は move で入れる）
+        const top = document.createElement('div');
+        top.id = 'cp-top-actions';
+        top.innerHTML = `
+            <span class="cp-keys" tabindex="0" aria-label="キー操作">?<span class="cp-keys-tip" role="tooltip"><span>Enter：次の欄・最後の欄で追加</span><span>Shift + Enter：改行</span><span>Ctrl / ⌘ + S：保存</span></span></span>
+            <button type="button" id="cp-preview-btn" class="cp-preview-btn">プレビュー</button>`;
+        if (header) header.appendChild(top);
 
         document.getElementById('cp-new-btn').onclick = () => this.newQuestion();
         document.querySelector('#cp-undo button').onclick = () => this.undoDelete();
@@ -125,9 +130,11 @@ App.CreatorDesktop = {
     move: function (toDesktop) {
         const editor = document.getElementById('creator-editor-wrap');
         const panel = document.getElementById('creator-inline-edit-area');
+        const save = document.getElementById('creator-inline-save-btn');
         if (!editor || !panel) return;
         if (!this._home) {
             this._home = {
+                save: save ? { parent: save.parentNode, next: save.nextSibling } : null,
                 editor: { parent: editor.parentNode, next: editor.nextSibling },
                 panel: { parent: panel.parentNode, next: panel.nextSibling },
             };
@@ -137,8 +144,11 @@ App.CreatorDesktop = {
             const rs = document.getElementById('cp-right-slot');
             if (editor.parentNode !== cs) cs.appendChild(editor);
             if (panel.parentNode !== rs) rs.appendChild(panel);
+            const top = document.getElementById('cp-top-actions');
+            if (save && top && save.parentNode !== top) top.appendChild(save);
         } else {
             const h = this._home;
+            if (save && save.parentNode !== h.save.parent) h.save.parent.insertBefore(save, h.save.next);
             if (editor.parentNode !== h.editor.parent) h.editor.parent.insertBefore(editor, h.editor.next);
             if (panel.parentNode !== h.panel.parent) h.panel.parent.insertBefore(panel, h.panel.next);
         }
@@ -216,13 +226,9 @@ App.CreatorDesktop = {
         }
 
         if (!qs.length) {
-            // 空のセット: スマホと同じく書き方の見本を出す（F7）
-            let memo = '';
-            try { memo = C._bulkMemo ? C._bulkMemo() : ''; } catch (e) { /* 見本なし */ } // ダウトは「*」が外れ（選択式の見本だと意味が逆だった）
+            // 空のセット: 一言だけ
             const board = !!(window.App.CreatorMobile && window.App.CreatorMobile.isBoardSet && window.App.CreatorMobile.isBoardSet());
-            box.innerHTML = `<div class="cp-empty"><b>${board ? 'まだ盤面がない' : 'まだ問題がありません'}</b>
-                <span>${board ? '真ん中の表にジャンルと点ごとの問題を入れる' : '真ん中の画面で1問ずつ。まとめて入れる時は下の「まとめ作成」'}</span>
-                ${memo && !board ? `<span class="cp-empty-k">まとめ作成の見本（空行で次の問題）</span><pre class="cp-empty-ex">${this.esc(memo.split('\n\n')[0])}\n\n${this.esc(memo.split('\n\n')[1] || '')}</pre>` : ''}</div>`;
+            box.innerHTML = `<div class="cp-empty"><b>${board ? 'まだ盤面がない' : 'まだ問題がありません'}</b></div>`;
         } else {
             box.innerHTML = qs.map((q, i) => {
                 const missing = check ? check.missing(q) : [];
@@ -417,6 +423,8 @@ App.CreatorDesktop = {
         if (v) v.classList.toggle('cp-design', design);
         // デザインの選択枠（金の線）はデザインを開いている時だけ。問題を書く時に出ると枠が二重に見えた
         try { C.highlightSelectedObject(); } catch (e) { /* noop */ }
+        // 書く画面（枠なし）と見え方（16:9）で文字の大きさの決め方が変わるので、切り替えたら当て直す
+        if (v && v.classList.contains('cp-on') && v._cpDesign !== design) { v._cpDesign = design; setTimeout(() => { try { C.applyDesignToPreview(); } catch (e) { /* noop */ } }, 0); }
         if (!design && this.previewSlide && this.previewSlide !== 'question' && App.CreatorDesktop.isDesktop()) this.setPreviewSlide('question');
     });
     // 入力欄を作り直した直後は文字サイズ（小/中/大）が未反映で小さいまま

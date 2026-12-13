@@ -415,7 +415,7 @@ App.Config = {
         const inner = `
             ${row('ミス上限', `<span class="rp-num"><input type="number" id="conf-solo-life" value="${life || ''}" min="0" step="1" inputmode="numeric" placeholder="何回でも"><span class="rp-num-unit">回</span></span>`)}
             ${row('クリア', `<span class="rp-num"><input type="number" id="conf-solo-clear" value="${clear || ''}" min="0" step="1" inputmode="numeric" placeholder="最後まで"><span class="rp-num-unit">問正解</span></span>`)}`;
-        box.innerHTML = this.advancedBlock('solo', inner, null, '1人用');
+        box.innerHTML = this.advancedBlock('solo', inner, null, '1人プレイ');
         this.wireAdvancedBlocks(box);
         const l = box.querySelector('#conf-solo-life');
         if (l) l.onchange = () => { conf.soloLife = parseInt(l.value) || 0; if (onChange) onChange(); };
@@ -584,7 +584,7 @@ App.Config = {
                     adv += row('時間切れのとき', sel('tl-on-expire', [{ v: 'close', t: '締め切る（正解は司会者が出す）' }, { v: 'skip', t: '正解を出さずに次の問題へ' }], onExpire));
                 } else {
                     adv += `<p class="rule-adv-note" style="margin:0 0 8px;">持ち時間がなくなったら、残りの問題は出さずにセット終了します。時計は解答中だけ進みます。</p>`;
-                    adv += row('正解したら', sel('tl-bonus', [0, 1, 2, 3, 5].map(n => ({ v: n, t: n ? `+${n}秒` : '増減なし' })), parseFloat(conf.timerBonusCorrect) || 0));
+                    adv += row('正解時', sel('tl-bonus', [0, 1, 2, 3, 5].map(n => ({ v: n, t: n ? `+${n}秒` : '増減なし' })), parseFloat(conf.timerBonusCorrect) || 0));
                     adv += row('不正解なら', sel('tl-penalty', [0, 1, 2, 3, 5].map(n => ({ v: n, t: n ? `−${n}秒` : '増減なし' })), parseFloat(conf.timerPenaltyWrong) || 0));
                 }
                 if (isBuzz) {

@@ -118,6 +118,22 @@ App.PanelBoard = {
         const sq = Math.round(Math.sqrt(n));
         return sq >= 2 && sq <= 6 && sq * sq === n ? sq : this.cols(n);
     },
+    // はさんで裏返すパネル（n枚を c 列に並べた盤面。ownerOf(i) = 持ち主の id か null）
+    flipsFor: function (n, c, idx, ownerOf, me) {
+        const rows = Math.ceil(n / c), r0 = Math.floor(idx / c), c0 = idx % c, out = [];
+        [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]].forEach(([dr, dc]) => {
+            const run = [];
+            let r = r0 + dr, k = c0 + dc;
+            while (r >= 0 && r < rows && k >= 0 && k < c && r * c + k < n) {
+                const o = ownerOf(r * c + k);
+                if (!o) return;
+                if (o === me) { out.push(...run); return; }
+                run.push(r * c + k);
+                r += dr; k += dc;
+            }
+        });
+        return out;
+    },
     // 縦・横・斜め（正方形の時）の列。並びは左上から
     lines: function (n, c) {
         const rows = Math.ceil(n / c), out = [];
@@ -668,7 +684,12 @@ App.PanelBoard = {
                 pickWinner: pPick === 'winner',
                 // 1列そろったら +◯点（9枚なら3×3に並べる）
                 lineBonus: q.panelStyle === 'board' ? 0 : (parseInt(pLine) || 0),
-                lineCols: q.panelStyle !== 'board' && parseInt(pLine) ? App.PanelBoard.lineCols(q.design || {}, (q.panels || []).length) : null,
+                // 番号のパネル: 正解後の表（答え／済／正解）・画像を表に・得点（パネルの点／枚数）・はさんで裏返す（前の陣取りパネル）
+                openShow: q.panelStyle === 'board' ? 'answer' : (['done', 'ok'].includes(conf.panelOpen) ? conf.panelOpen : 'answer'),
+                imgFront: q.panelStyle !== 'board' && !!conf.panelImgFront,
+                countScore: q.panelStyle !== 'board' && conf.panelScore === 'count',
+                flip: q.panelStyle !== 'board' && !!conf.panelFlip,
+                lineCols: q.panelStyle !== 'board' && (parseInt(pLine) || conf.panelFlip) ? App.PanelBoard.lineCols(q.design || {}, (q.panels || []).length) : null,
                 linesDone: [],
                 chooser: null,
                 theme: q.q || '',
@@ -708,8 +729,12 @@ App.PanelBoard = {
                     // 答えは開いたパネルの分だけ送る（解答者の端末から見えないように）
                     panels: pb.panels.map((p, i) => {
                         const s = pb.status[i] || {};
-                        const open = s.r === 'ok' || s.r === 'closed' || pb.revealAll;
-                        return { label: p.label, pts: p.pts ?? null, r: s.r || null, by: s.by || null, c: s.r === 'ok' ? ownColor(s.pid) : null, answer: open ? p.answer : null };
+                        const done = s.r === 'ok' || s.r === 'closed';
+                        // 正解後の表を「済」「正解」にした時は、答えは最後まで送らない
+                        const stamp = done && !pb.revealAll && pb.openShow && pb.openShow !== 'answer'
+                            ? (pb.openShow === 'ok' && s.r === 'ok' ? '正解' : '済') : null;
+                        const open = (done && !stamp) || pb.revealAll;
+                        return { label: p.label, pts: p.pts ?? null, r: s.r || null, by: s.by || null, c: s.r === 'ok' ? ownColor(s.pid) : null, answer: open ? p.answer : null, stamp };
                     }),
                     // 色・名前・枚数（多い順）
                     owners: Object.keys(pb.colors || {}).map(id => ({
@@ -719,6 +744,9 @@ App.PanelBoard = {
                     })).sort((a, b) => b.n - a.n),
                     sel: pb.sel,
                     lineCols: pb.lineCols || null,
+                    openShow: pb.openShow && pb.openShow !== 'answer' ? pb.openShow : null,
+                    imgFront: pb.imgFront || null,
+                    countScore: pb.countScore || null,
                     lines: pb.linesDone && pb.linesDone.length ? pb.linesDone : null,
                     chooser: chooser,
                     chooserName: chooser ? ((players[chooser] && players[chooser].name) || '---') : null,
@@ -793,10 +821,35 @@ App.PanelBoard = {
             const panel = idx !== null ? pb.panels[idx] : null;
             this.clearAnswerTimer();
             let delta, lineHit = 0;
+            let flipped = [];
             if (ok) {
                 const fixed = panel && panel.pts !== '' && panel.pts !== null && panel.pts !== undefined && !isNaN(Number(panel.pts));
-                delta = fixed ? Number(panel.pts) : window.App.RuleEngine.correctPoints(conf, q, { streak: (player.streak || 0) + 1 });
+                delta = pb.countScore ? 1 : fixed ? Number(panel.pts) : window.App.RuleEngine.correctPoints(conf, q, { streak: (player.streak || 0) + 1 });
                 pb.status[idx] = { r: 'ok', by: name, pid };
+                // はさんで裏返す — 縦・横・斜めで、相手のパネルの先に自分のパネルがあれば、間を自分の色に
+                if (pb.flip && pb.lineCols) {
+                    flipped = App.PanelBoard.flipsFor(pb.panels.length, pb.lineCols, idx, (i) => {
+                        const st = pb.status[i];
+                        return st && st.r === 'ok' ? st.pid : null;
+                    }, pid);
+                    const valueOf = (i) => {
+                        if (pb.countScore) return 1;
+                        const pp = pb.panels[i] || {};
+                        const f = pp.pts !== '' && pp.pts !== null && pp.pts !== undefined && !isNaN(Number(pp.pts));
+                        return f ? Number(pp.pts) : window.App.RuleEngine.correctPoints(conf, q, {});
+                    };
+                    flipped.forEach(i => {
+                        const from = pb.status[i].pid;
+                        const v = valueOf(i);
+                        delta += v;
+                        pb.status[i] = { r: 'ok', by: name, pid };
+                        // 取られた人の得点を引く
+                        window.db.ref(`rooms/${roomId}/players/${from}`).once('value', sn => {
+                            const fp = sn.val();
+                            if (fp) sn.ref.update({ periodScore: (fp.periodScore || 0) - v, totalScore: (fp.totalScore || 0) - v });
+                        });
+                    });
+                }
                 if (!pb.colors) pb.colors = {};
                 if (pb.colors[pid] === undefined) pb.colors[pid] = Object.keys(pb.colors).length;
                 pb.chooser = pid;
@@ -816,7 +869,7 @@ App.PanelBoard = {
                 if (idx !== null && pb.wrongMode === 'close') pb.status[idx] = { r: 'closed', by: name };
             }
             pb.seq += 1;
-            pb.last = { idx, ok: !!ok, name, pid, timeout: !!timeout, pts: delta, line: lineHit || null, lineBonus: lineHit ? pb.lineBonus * lineHit : null };
+            pb.last = { idx, ok: !!ok, name, pid, timeout: !!timeout, pts: delta, line: lineHit || null, lineBonus: lineHit ? pb.lineBonus * lineHit : null, flips: flipped.length ? flipped : null };
             // 問題付きで誤答してもパネルが残る時は、同じ問題のまま次の人が答える
             if (ok || !pb.panelQ || pb.wrongMode === 'close') pb.sel = null;
             // 得点（パネルの問題は1問の中で何度も答えるので lastResult は付けない）
@@ -1025,11 +1078,16 @@ App.PanelBoard = {
                             const isSel = pb.sel === i && !p.r;
                             const anim = fresh && last.idx === i ? (last.ok ? ' pbv-flip' : ' pbv-shake') : '';
                             const inLine = (pb.lines || []).some(l => String(l).split('-').map(Number).includes(i));
-                            return `<div class="pbv-panel ${cls}${p.c ? ' own' : ''}${isSel ? ' sel' : ''}${inLine ? ' line' : ''}${anim}"${p.c ? ` style="--own:${p.c}"` : ''}>
-                                ${p.label || (p.answer !== null && p.answer !== undefined) ? `<span class="pbv-no">${i + 1}</span>` : ''}
-                                ${p.answer !== null && p.answer !== undefined
+                            const img = q.panels && q.panels[i] && q.panels[i].img;
+                            // 画像を表に: 開く前から画像。済・正解: 表のまま判を押す
+                            const faceImg = pb.imgFront && img ? `<img class="pbv-img pbv-face-img" src="${img}" alt="">` : '';
+                            const face = faceImg || (p.label ? `<span class="pbv-label">${esc(p.label)}</span>` : `<span class="pbv-big">${i + 1}</span>`);
+                            return `<div class="pbv-panel ${cls}${p.c ? ' own' : ''}${isSel ? ' sel' : ''}${inLine ? ' line' : ''}${p.stamp ? ' stamped' : ''}${faceImg ? ' imgface' : ''}${anim}"${p.c ? ` style="--own:${p.c}"` : ''}>
+                                ${p.label || faceImg || (p.answer !== null && p.answer !== undefined) ? `<span class="pbv-no">${i + 1}</span>` : ''}
+                                ${p.stamp ? `${faceImg || p.label ? face : ''}<span class="pbv-stamp">${esc(p.stamp)}</span>${p.by && p.r === 'ok' ? `<span class="pbv-sub">${esc(p.by)}</span>` : ''}`
+                                : p.answer !== null && p.answer !== undefined
                                     ? `${(q.panels && q.panels[i] && q.panels[i].img) ? `<img class="pbv-img" src="${q.panels[i].img}" alt="">` : ''}<span class="pbv-ans">${esc(p.answer)}</span><span class="pbv-sub">${[p.label, p.by && p.r === 'ok' ? p.by : ''].filter(Boolean).map(esc).join('・')}</span>`
-                                    : (p.label ? `<span class="pbv-label">${esc(p.label)}</span>` : `<span class="pbv-big">${i + 1}</span>`)}
+                                    : face}
                                 ${fresh && last.idx === i && !last.ok ? '<span class="pbv-x">✕</span>' : ''}
                             </div>`;
                         }).join('')}
@@ -1196,7 +1254,7 @@ function renderPlayerPanelBoard(st, p) {
     // 自分の判定の結果（前は不正解でも何も出なかった）
     const last = pb.last || {};
     if (last.pid === myPlayerId && !pb.finished) {
-        const res = last.ok ? `<div class="pbp-res ok">正解　+${esc(last.pts ?? 0)}点</div>`
+        const res = last.ok ? `<div class="pbp-res ok">正解　+${esc(last.pts ?? 0)}${pb.countScore ? '枚' : '点'}${last.flips ? `<small>${last.flips.length}枚裏返し</small>` : ''}</div>`
             : `<div class="pbp-res ng">${last.timeout ? '時間切れ' : '不正解'}${last.pts ? `　${esc(last.pts)}点` : ''}</div>`;
         status = res + status;
     }
@@ -1204,7 +1262,7 @@ function renderPlayerPanelBoard(st, p) {
     const btn = (pp, i) => {
         const done = pp.r === 'ok' || pp.r === 'closed';
         const sel = pb.sel === i && !done;
-        const face = pp.answer !== null && pp.answer !== undefined ? esc(pp.answer) : pb.board ? esc(pp.pts ?? '') : (pp.label ? esc(pp.label) : '？');
+        const face = pp.stamp ? `${pp.label ? esc(pp.label) + ' ' : ''}${esc(pp.stamp)}` : pp.answer !== null && pp.answer !== undefined ? esc(pp.answer) : pb.board ? esc(pp.pts ?? '') : (pp.label ? esc(pp.label) : '？');
         return `<button type="button" class="pbp-panel ${pp.r || ''} ${pp.c ? 'own' : ''} ${sel ? 'sel' : ''}" data-i="${i}" ${!mine || done ? 'disabled' : ''}${pp.c ? ` style="--own:${pp.c}"` : ''}>
             ${pb.board ? '' : `<span class="pbp-no">${i + 1}</span>`}
             <span class="pbp-label">${face}</span>

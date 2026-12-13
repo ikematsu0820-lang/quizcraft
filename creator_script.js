@@ -85,7 +85,7 @@ App.CreatorScript = {
                 <!-- 解説は、書いてある時・書いている時だけ欄を出す。ほかは「＋ 解説を追加」（ほかの形式とそろえた。2026-12-13） -->
                 <button type="button" class="cs-note-add">＋ 解説を追加</button>
                 <div class="cs-brow">
-                    <button type="button" class="cs-next">次へ</button>
+                    <button type="button" class="cs-next">追加して次へ</button>
                 </div>
             </section>
             <div class="cs-newbar">
@@ -422,7 +422,7 @@ App.CreatorScript = {
             b.classList.toggle('hidden', this.editIdx === null); // 新しい問題には、上へ・下へは無い
             b.disabled = to < 0 || to >= this.qs().length;
         });
-        el.querySelector('.cs-next').textContent = this.editIdx === null ? '次へ' : '完了';
+        el.querySelector('.cs-next').textContent = this.editIdx === null ? '追加して次へ' : '完了'; // PCと同じ呼び名
         const tc = el.querySelector('.cs-titlechip');
         tc.classList.toggle('hidden', !this._title);
         tc.innerHTML = this._title ? `<span>見出し ${this.esc(this._title)}</span>` : '';
