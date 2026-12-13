@@ -101,30 +101,51 @@ App.ItemImage = {
         return !!(M && M.isMobile() && M.screen === 'edit');
     },
 
-    // スマホ: 行の終わりの「…」— 画像と消すをここにまとめる（小さいボタンが並んで押し間違えていた）
+    // スマホ: 行の「…」— 画像はここから。選択肢・並べ替え・多答・連想は「…」を入力欄の中（問題文と同じ）、消すのは枠の外の ×（2026-12-13 持ち主の案）
+    //   パネル・数字予想の行は今までどおり、行の終わりの「…」に画像と消すをまとめる
     moreButton: function (row) {
         const C = window.App.Creator;
         if (C && C.oxMode) return;
         const frame = row.querySelector('.choice-frame, .row-frame') || row;
+        const inBox = row.matches('.choice-row, .sort-row, .multi-row, .assoc-row');
+        const input = inBox ? frame.querySelector(':scope > textarea:not(.sort-order-input), :scope > input[type="text"]:not(.sort-order-input)') : null;
         let b = frame.querySelector(':scope > .row-more');
-        if (!b) {
-            b = document.createElement('button');
-            b.type = 'button';
-            b.className = 'row-more';
-            b.setAttribute('aria-label', 'この項目の操作');
-            b.innerHTML = window.App.Icons ? window.App.Icons.svg('dots', 20) : '…';
-            b.onclick = (e) => { e.stopPropagation(); this.rowMenu(row); };
+        if (inBox && !this.supports()) { b?.remove(); input?.classList.remove('row-in-more'); }
+        else {
+            if (!b) {
+                b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'row-more';
+                b.setAttribute('aria-label', inBox ? '画像' : 'この項目の操作');
+                b.innerHTML = window.App.Icons ? window.App.Icons.svg('dots', 20) : '…';
+                b.onclick = (e) => { e.stopPropagation(); this.rowMenu(row, inBox); };
+            }
+            if (inBox && input) {
+                b.classList.add('in-box');
+                input.classList.add('row-in-more');
+                if (input.nextElementSibling !== b) input.after(b);
+            } else if (b.parentNode !== frame || frame.lastElementChild !== b) frame.appendChild(b);
         }
-        if (b.parentNode !== frame || frame.lastElementChild !== b) frame.appendChild(b);
+        if (!inBox) return;
+        let x = frame.querySelector(':scope > .row-del');
+        if (!x) {
+            x = document.createElement('button');
+            x.type = 'button';
+            x.className = 'row-del';
+            x.setAttribute('aria-label', 'この項目を消す');
+            x.innerHTML = window.App.Icons ? window.App.Icons.svg('wrong', 18) : '×';
+            x.onclick = (e) => { e.stopPropagation(); row.querySelector('.btn-remove-choice, [class^="btn-remove"]')?.click(); };
+        }
+        if (frame.lastElementChild !== x) frame.appendChild(x);
     },
 
-    rowMenu: async function (row) {
+    rowMenu: async function (row, imgOnly) {
         const can = this.supports() || row.classList.contains('pb-row'); // パネルの行も画像を入れられる
         const has = !!row._img;
         const btns = [];
         if (can) btns.push({ label: has ? '画像を変える' : '画像を入れる', value: 'img', kind: 'plain' });
         if (can && has) btns.push({ label: '画像を外す', value: 'unimg', kind: 'plain' });
-        btns.push({ label: 'この項目を消す', value: 'del', kind: 'danger' });
+        if (!imgOnly) btns.push({ label: 'この項目を消す', value: 'del', kind: 'danger' });
         btns.push({ label: 'やめる', value: null, kind: 'plain' });
         const txt = (row.querySelector('textarea, input[type="text"]')?.value || '').trim();
         const pick = await window.App.Dialog.choose(txt ? `「${txt.length > 24 ? txt.slice(0, 24) + '…' : txt}」` : '', btns);
@@ -137,7 +158,8 @@ App.ItemImage = {
     decorateAll: function () {
         const phone = this.phoneEdit();
         document.querySelectorAll('#creator-form-container :is(.choice-row, .sort-row, .multi-row, .assoc-row, .ng-row, .pb-row)').forEach(row => {
-            if (phone) this.moreButton(row); else row.querySelector('.row-more')?.remove();
+            if (phone) this.moreButton(row);
+            else { row.querySelectorAll('.row-more, .row-del').forEach(el => el.remove()); row.querySelector('.row-in-more')?.classList.remove('row-in-more'); }
         });
         // 使えない時（まるばつ等）は行の画像ボタンを外す（パネルの行のボタンは panel_board.js が持つので触らない）
         if (!this.supports()) { document.querySelectorAll('#creator-form-container :is(.choice-row, .sort-row, .multi-row, .assoc-row) .cimg-btn').forEach(b => b.remove()); return; }

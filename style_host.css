@@ -6476,6 +6476,16 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
     background: transparent; border: none; border-radius: 8px; color: #8b8b95; cursor: pointer;
 }
 #creator-view.cm-on.cm-edit .row-more:active { background: #1f1f24; }
+/* 選択肢・並べ替え・多答・連想: 「…」は入力欄の中の右上（問題文と同じ）、× は枠の外（item_image.js moreButton） */
+#creator-view.cm-on.cm-edit .row-more.in-box { align-self: flex-start; margin: 0 0 0 -42px; position: relative; z-index: 1; }
+#creator-view.cm-on.cm-edit .row-in-more { --row-in-pr: 40px; }
+.row-del { display: none; }
+#creator-view.cm-on.cm-edit .row-del {
+    display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
+    width: 36px; height: 40px; min-height: 0; margin: 0 -8px 0 2px; padding: 0;
+    background: transparent; border: none; border-radius: 8px; color: #5e5e67; cursor: pointer;
+}
+#creator-view.cm-on.cm-edit .row-del:active { background: #1f1f24; }
 /* 並べ替え: 次に押せる四角を金の枠で光らせる（host_creator.js paintSortNext） */
 /* 枠は金にするだけ（前は外側に光がふくらむ動きで、枠が大きくなって見えた — 2026-12-11 やめた） */
 

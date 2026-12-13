@@ -29,8 +29,9 @@ const path = require('path');
     const empty = rows[4].querySelector('.sort-order-input').value || '-';
     document.getElementById('btn-reset-sort-ranks').click(); await w(100);
     const glow = document.querySelectorAll('.sort-rank-box.sort-next').length;
-    const more = rows.every(row => [...row.querySelectorAll('button')].filter(x => x.offsetParent).map(x => x.className).join() === 'row-more');
-    return `帯 ${mid},${after} | 空: ${empty} | 光る: ${glow} | …: ${more}`;
+    const btns = rows.map(row => [...row.querySelectorAll('button')].filter(x => x.offsetParent).map(x => x.className).join());
+    const more = btns.every(s => s === 'row-more in-box,row-del'); // 「…」は入力欄の中、× は枠の外（2026-12-13）
+    return `帯 ${mid},${after} | 空: ${empty} | 光る: ${glow} | …: ${more}${more ? '' : ' ' + btns[0]}`;
   });
   console.log('並べ替え:', r);
   await b.close();

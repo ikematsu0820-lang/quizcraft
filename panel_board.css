@@ -219,7 +219,7 @@
 textarea.grow-ta { resize: none; overflow: hidden; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; display: block; }
 textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
 #creator-view.cm-on .pb-row textarea.grow-ta { padding: 9px 10px !important; }
-#creator-view.cm-on.cm-edit #creator-form-container textarea.grow-ta { padding: 9px 10px !important; }
+#creator-view.cm-on.cm-edit #creator-form-container textarea.grow-ta { padding: 9px var(--row-in-pr, 10px) 9px 10px !important; }
 
 /* パネルクイズの作成（スマホ）: ジャンルは上のタブで1つずつ切り替える。PCはタブを出さず全部並べる */
 .pbq-tabs { display: none; }
