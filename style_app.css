@@ -1166,3 +1166,14 @@ html:has(body.cs-on), body.cs-on { overscroll-behavior-y: none; }
 
 /* PCの上の帯の右（キー・プレビュー・保存）はPCだけ。スマホでは出さない */
 #cp-top-actions { display: none; }
+
+/* 問題を書く画面の右下の丸いボタン（ルール・デザイン）— 一覧の丸いボタンと同じ形・同じ位置（下の帯の上） */
+#ed-fab { display: none; position: fixed; right: 0; bottom: calc(68px + env(safe-area-inset-bottom, 0px)); z-index: 36; }
+#ed-fab .cs-fabs { position: static; padding: 0 var(--qc-bar-pad, 16px) 14px 0; }
+#ed-fab::before { content: ''; position: fixed; inset: 0; z-index: -1; background: rgba(0, 0, 0, 0.55); opacity: 0; pointer-events: none; transition: opacity 0.16s; }
+#ed-fab.cs-dial-on::before { opacity: 1; pointer-events: auto; }
+/*   書いている途中（キーボード）・シートを開いている間は出さない */
+body.cs-on:not(.ed-typing):not(.cs-kb):not(.cm-noscroll):has(#creator-view:not(.hidden) .cs-epage.open) > #ed-fab,
+body.is-phone:not(.cs-on):not(.ed-typing):not(.cm-noscroll):has(#creator-view.cm-on.cm-edit:not(.hidden):not(.cm-drag)) > #ed-fab { display: block; }
+/*   一番下の欄が丸いボタンに隠れないよう、書く画面の下に余白 */
+body.is-phone #creator-view.cm-on.cm-edit #creator-editor-wrap::after, body.cs-on .cs-ebody::after { content: ''; display: block; height: 72px; }

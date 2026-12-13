@@ -893,3 +893,42 @@ App.SwipeBack = {
     };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hook); else hook();
 })();
+
+// 問題を書く画面（一問一答・ほかの形式）の右下の丸いボタン: ルールとデザインを開く（一覧の丸いボタンと同じ形。プレビューは上の右にある）
+//   書いている途中（キーボードが出ている間）は隠す
+(function () {
+    const hook = () => {
+        const view = document.getElementById('creator-view');
+        if (!view || document.getElementById('ed-fab')) return;
+        const I = (n) => window.App.Icons.svg(n);
+        const el = document.createElement('div');
+        el.id = 'ed-fab';
+        el.innerHTML = `<div class="cs-fabs">
+                <div class="cs-dial">
+                    <button type="button" class="cs-fab" data-ed-sheet="design"><span>デザイン</span><i>${I('palette')}</i></button>
+                    <button type="button" class="cs-fab" data-ed-sheet="rules"><span>ルール</span><i>${I('sliders')}</i></button>
+                </div>
+                <button type="button" class="cs-dialbtn" aria-label="ルール・デザイン" aria-expanded="false"><b class="cs-dial-o">${I('dots')}</b><b class="cs-dial-x">${I('wrong')}</b></button>
+            </div>`;
+        document.body.appendChild(el); // #creator-view の中は一問一答の時にまとめて隠れるので、body の直下に
+        const btn = el.querySelector('.cs-dialbtn');
+        const dial = (on) => { el.classList.toggle('cs-dial-on', on); btn.setAttribute('aria-expanded', on ? 'true' : 'false'); };
+        btn.onclick = (e) => { e.stopPropagation(); dial(!el.classList.contains('cs-dial-on')); };
+        el.addEventListener('click', (e) => { if (el.classList.contains('cs-dial-on') && !e.target.closest('.cs-dial')) dial(false); });
+        el.querySelectorAll('[data-ed-sheet]').forEach(b => {
+            b.onclick = () => {
+                dial(false);
+                try { window.App.CreatorScript && window.App.CreatorScript.commitDraftSilently && window.App.CreatorScript.commitDraftSilently(); } catch (e) { /* noop */ }
+                window.App.CreatorMobile.openSheet(b.dataset.edSheet);
+            };
+        });
+        // キーボードが出ている間は隠す（欄に重ならないように）
+        const typing = () => {
+            const a = document.activeElement;
+            document.body.classList.toggle('ed-typing', !!(a && a.matches && a.matches('#creator-view input:not([type=checkbox]):not([type=radio]):not([type=range]), #creator-view textarea, #creator-view [contenteditable="true"]')));
+        };
+        document.addEventListener('focusin', typing);
+        document.addEventListener('focusout', () => setTimeout(typing, 0));
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hook); else hook();
+})();
