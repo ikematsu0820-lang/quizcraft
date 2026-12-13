@@ -12,7 +12,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await p.route(/gstatic|googleapis\.com\/(?!css)|jsdelivr/, r => r.abort());
   await p.goto(APP); await p.waitForTimeout(800);
   await p.evaluate(() => { window.App.State.currentShowId = 'S'; window.App.Ui.showView(window.App.Ui.views.selectType); });
-  await p.evaluate(() => document.querySelector('#select-type-view .type-select-card[data-type="panel_quiz"]').click()); await p.waitForTimeout(800); await p.evaluate(() => [...document.querySelectorAll('.qd-box button')].find(x => x.textContent.trim() === 'ジャンルと点数')?.click()); await p.waitForTimeout(600); 
+  await p.evaluate(() => document.querySelector('#select-type-view .type-select-card[data-type="panel_quiz"]').click()); await p.waitForTimeout(800);
   await p.evaluate(() => document.getElementById('pb-paste-btn').click()); await p.waitForTimeout(200);
   await p.fill('#pb-paste-text', '文学\t10\t『こころ』の作者は？\t夏目漱石\n科学\t10\t水の化学式は？\tH2O\n社会\t10\t日本の首都は？\t東京');
   console.log('replace checked:', await p.evaluate(() => document.getElementById('pb-paste-replace').checked));

@@ -180,6 +180,7 @@ App.PanelBoard = {
         };
         markBoard(false);
         this.fitBoardBox(false);
+        document.querySelectorAll('#pb-style-tabs').forEach(el => el.remove());
         document.querySelectorAll('#cm-mode-slot .pb-qmode-wrap').forEach(el => el.remove()); // 前の描画の「パネルごとに問題を出す」
         if (!isMultiFamily) { this.active = false; return; }
         if (isRanking) this.active = false;
@@ -194,6 +195,7 @@ App.PanelBoard = {
             rk.closest('label')?.classList.add('ctl-hidden');
             document.getElementById('multi-add-btn')?.remove();
             this.renderBoardEditor(C, data);
+            this.renderStyleTabs(C);
             return;
         }
         if (this.active) {
@@ -204,9 +206,32 @@ App.PanelBoard = {
         // 正解の追加は使わない（パネルの追加に置き換え）
         document.getElementById('multi-add-btn')?.remove();
         this.renderEditor(C, data);
+        if (this.numbered) this.renderStyleTabs(C);
     },
 
-    // パネルクイズの作り方（形式を選ぶ時のダイアログ — host_core.js）
+    // 作り方のタブ「ジャンルと点数／番号を指名／陣取り」— 盤面の画面の一番上。
+    //   中身の形が違うので、まだ盤面を保存していない時だけ（保存したあとは選べないので出さない）
+    styleNow: function () {
+        if (this.board) return 'board';
+        return (window.App.Data.currentConfig || {}).panelFlip ? 'territory' : 'number';
+    },
+    renderStyleTabs: function (C) {
+        document.querySelectorAll('#pb-style-tabs').forEach(el => el.remove());
+        if ((window.App.Data.createdQuestions || []).length || C.editingIndex !== null) return;
+        const area = document.getElementById('creator-monitor-q-area');
+        if (!area || !area.parentNode) return;
+        const cur = this.styleNow();
+        const tabs = document.createElement('div');
+        tabs.id = 'pb-style-tabs';
+        tabs.className = 'pb-style-tabs';
+        tabs.setAttribute('role', 'tablist');
+        tabs.innerHTML = [['board', 'ジャンルと点数'], ['number', '番号を指名'], ['territory', '陣取り']].map(([v, t]) =>
+            `<button type="button" role="tab" aria-selected="${v === cur}" data-style="${v}" class="${v === cur ? 'on' : ''}">${t}</button>`).join('');
+        area.parentNode.insertBefore(tabs, area);
+        tabs.querySelectorAll('button').forEach(b => { b.onclick = () => { if (b.dataset.style !== cur) this.setStyle(C, b.dataset.style); }; });
+    },
+
+    // パネルクイズの作り方を切り替える（上のタブ — renderStyleTabs）
     setStyle: function (C, to) {
         const c = window.App.Data.currentConfig || (window.App.Data.currentConfig = {});
         // 切り替えの光る位置はルールから決めるので、ルールを先に
