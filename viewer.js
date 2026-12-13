@@ -578,7 +578,7 @@ window.App.Viewer = {
         // 早押し×手書きで「正解した人は抜けて続ける」— 抜けた順（1抜け・2抜け…）
         this.renderWbWinners(viewContainer, ['question', 'answering', 'reveal_q', 'closed'].includes(st.step) ? st.wbWinners : null);
         // 解答の見せ方（演出）は描画のあとに重ねる
-        setTimeout(() => { this.updateLiveAnswers(); this.updateSpeedReveal(); this.updateSoloResult(); }, 0);
+        setTimeout(() => { this.updateLiveAnswers(); this.updateSpeedReveal(); this.updateSoloResult(); this.updateLadder(); }, 0);
         setTimeout(() => { try { this.applyTypewriter(st); } catch (e) { console.warn('typewriter', e); } }, 0);
         // テーマのフォント・アクセント色（セット共通なので先頭の問題から取る）
         if (window.App.Themes) {
@@ -1133,7 +1133,33 @@ window.App.Viewer = {
         box.dataset.result = st.soloResult;
         const clear = st.soloResult === 'clear';
         box.className = clear ? 'solo-clear' : 'solo-over';
-        box.innerHTML = `<div class="solo-big">${clear ? 'CLEAR!' : 'GAME OVER'}</div><div class="solo-sub">${st.soloCorrect || 0}問正解</div>`;
+        const big = clear ? 'CLEAR!' : st.soloResult === 'walk' ? '降りる' : 'GAME OVER';
+        if (st.soloResult === 'walk') box.className = 'solo-clear';
+        const sub = st.soloBank !== undefined && st.soloBank !== null ? `${Number(st.soloBank).toLocaleString()}` : `${st.soloCorrect || 0}問正解`;
+        box.innerHTML = `<div class="solo-big">${big}</div><div class="solo-sub">${sub}</div>`;
+    },
+
+    // 1人プレイの段 — 右に段の表（上ほど高い・今の段・保証ライン）。2つ消すで消した選択肢も隠す
+    updateLadder: function () {
+        const stage = document.getElementById('viewer-content');
+        if (!stage) return;
+        const st = this._st || {};
+        const L = st.ladder;
+        let box = document.getElementById('viewer-ladder');
+        const show = L && Array.isArray(L.v) && L.v.length && !['standby', 'final_ranking', 'ranking'].includes(st.step);
+        stage.classList.toggle('has-ladder', !!show);
+        if (!show) { if (box) box.remove(); }
+        else {
+            if (!box) { box = document.createElement('div'); box.id = 'viewer-ladder'; stage.appendChild(box); }
+            const safe = Array.isArray(L.safe) ? L.safe : [];
+            const at = Number(L.at) || 0;
+            box.innerHTML = L.v.map((v, i) => ({ v, n: i + 1 })).reverse().map(r =>
+                `<div class="vl-step${r.n === at + 1 && !st.soloResult ? ' next' : ''}${r.n === at && st.soloResult ? ' next' : ''}${r.n <= at ? ' done' : ''}${safe.includes(r.n) ? ' safe' : ''}"><span class="vl-n">${r.n}</span><span class="vl-v">${Number(r.v).toLocaleString()}</span></div>`).join('');
+        }
+        const h = st.hideChoices;
+        const hid = h && h.q === st.qIndex && Array.isArray(h.idx) ? h.idx.map(Number) : [];
+        const items = stage.querySelectorAll('#viewer-main-text .choice-item');
+        items.forEach((el, i) => { el.style.visibility = hid.includes(i) ? 'hidden' : ''; });
     },
 
     viewerTimeLimitTimerId: null,

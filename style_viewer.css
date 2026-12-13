@@ -481,6 +481,15 @@ body {
 .solo-over .solo-big { color: #ff3b30; text-shadow: 0 0 6cqh #ff3b30; }
 .solo-sub { margin-top: 2cqh; font-size: 5cqh; color: #fff; font-weight: bold; }
 
+/* 1人プレイの段（viewer.js updateLadder）— 右端に上ほど高い段。今挑む段を白、保証ラインは線の下 */
+#viewer-ladder { position: absolute; right: 1.5cqw; top: 50%; transform: translateY(-50%); z-index: 400; width: 15cqw; display: flex; flex-direction: column; gap: 0.4cqh; padding: 1cqh; background: rgba(0, 0, 0, 0.55); border-radius: 0.6cqh; font-variant-numeric: tabular-nums; }
+.vl-step { display: flex; justify-content: space-between; gap: 1cqw; padding: 0.4cqh 0.8cqw; border-radius: 0.4cqh; font-size: 2.6cqh; color: #8b8b95; }
+.vl-step.done { color: #e5e5e8; }
+.vl-step.safe { box-shadow: inset 0 -1px 0 #c9a24a; color: #c9a24a; }
+.vl-step.next { background: #e5e5e8; color: #111114; font-weight: bold; }
+.vl-n { opacity: 0.7; }
+#viewer-content.has-ladder #viewer-main-text { box-sizing: border-box; padding-right: 17cqw; }
+
 /* 一問一答の「読み上げ」— 問題文の代わりの得点の一覧（viewer.js renderScoreBoard） */
 .sb-wrap { width: 100%; height: 100%; padding: 4cqh 4cqw; box-sizing: border-box; display: flex; flex-direction: column; gap: 3cqh; }
 .sb-head { text-align: center; color: var(--color-primary, #00e5ff); font-weight: 900; font-size: 4cqh; letter-spacing: 0.4em; }

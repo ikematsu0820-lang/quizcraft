@@ -2280,7 +2280,11 @@ function renderPlayerQuestion(q, roomId, playerId) {
         };
         submitFooter.appendChild(submitBtn);
         // 答えの決め方（T5）: 1つ選ぶ → タップで送る／作って出す → 下の「送信」／取り直せない（ダウト）→ 同じ所を2回タップ
-        const twoTap = isDobonMode;
+        // 1人プレイの段は「決定の確認」で2回押す（ルール › 1人プレイ）
+        const twoTap = isDobonMode || (roomConfig.mode === 'solo' && !!roomConfig.soloLadder && roomConfig.ladderConfirm !== false);
+        // 2つ消す（司会者が押した時）— 消えた選択肢は出さない
+        const hc = localStatus && localStatus.hideChoices;
+        const hidden = hc && hc.q === localStatus.qIndex && Array.isArray(hc.idx) ? hc.idx.map(Number) : [];
         if (!oneTap && !twoTap) document.body.appendChild(submitFooter);
 
         // Helper: refresh submit button enabled state
@@ -2304,6 +2308,7 @@ function renderPlayerQuestion(q, roomId, playerId) {
             btn.className = 'answer-btn';
             btn.style.cssText = 'transition:all 0.15s;opacity:1;';
 
+            if (hidden.includes(item.originalIndex)) btn.style.visibility = 'hidden';
             // Check if taken
             if (isDobonMode && takenChoices.includes(item.originalIndex)) {
                 btn.classList.add('btn-disabled-choice');

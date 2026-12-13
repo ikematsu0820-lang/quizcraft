@@ -156,6 +156,7 @@ App.HostConsole = {
     syncJudge: function () {
         const bar = document.getElementById('hc-judge');
         if (!bar) return;
+        this.syncLadder();
         const ok = document.querySelector('#console-judge-panel [data-desk-judge="1"]');
         const can = !!(ok && ok.style.opacity !== '0.3' && ok.style.cursor === 'pointer');
         const S = this.S();
@@ -192,6 +193,21 @@ App.HostConsole = {
         const ansStr = S && S.getAnswerString ? String(S.getAnswerString(q) || '') : '';
         bar.querySelector('.hc-judge-who').innerHTML = `<b>${this.esc(who || '解答')}</b>${img ? '<span>手書きの答えは上の解答ボード</span>' : txt && txt !== who ? `<span>${this.esc(txt.slice(0, 40))}</span>` : ''}`
             + (ansStr ? `<em class="hc-judge-ans">正解：${this.esc(ansStr.slice(0, 40))}</em>` : '');
+    },
+
+    // 1人プレイの段 —「降りる・2つ消す・パス」を「1つ戻る」の並びに
+    syncLadder: function () {
+        const row = document.getElementById('hc-row');
+        const S = this.S();
+        if (!row || !S || !S.ladderControls) return;
+        const html = S.ladderControls(true);
+        let box = document.getElementById('hc-ladder');
+        if (!box && !html) return;
+        if (!box) { box = document.createElement('span'); box.id = 'hc-ladder'; box.style.display = 'contents'; row.appendChild(box); }
+        if (box.dataset.h === html) return;
+        box.dataset.h = html;
+        box.innerHTML = html;
+        box.querySelectorAll('[data-ladder]').forEach(b => { b.onclick = () => S.ladderAction(b.dataset.ladder); });
     },
 
     // ---------------------------------------------------------

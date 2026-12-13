@@ -413,12 +413,61 @@ App.Config = {
             : `
             ${row('ミス上限', `<span class="rp-num"><input type="number" id="conf-solo-life" value="${life || ''}" min="0" step="1" inputmode="numeric" placeholder="何回でも"><span class="rp-num-unit">回</span></span>`)}
             ${row('クリア', `<span class="rp-num"><input type="number" id="conf-solo-clear" value="${clear || ''}" min="0" step="1" inputmode="numeric" placeholder="最後まで"><span class="rp-num-unit">問正解</span></span>`)}`;
-        box.innerHTML = this.advancedBlock('solo', inner, null, '1人プレイ');
+        // 段を上がる（1問ごとに価値が上がる・保証ライン・降りる・助け）— RulePanel がある画面だけ
+        const ladder = RP ? this._ladderFields(conf) : '';
+        box.innerHTML = this.advancedBlock('solo', inner + ladder, null, '1人プレイ');
         this.wireAdvancedBlocks(box);
+        if (RP) this._wireLadder(box, conf, onChange);
         const l = box.querySelector('#conf-solo-life');
         if (l) l.onchange = () => { conf.soloLife = parseInt(l.value) || 0; if (onChange) onChange(); };
         const c = box.querySelector('#conf-solo-clear');
         if (c) c.onchange = () => { conf.soloClearCount = parseInt(c.value) || 0; if (onChange) onChange(); };
+    },
+
+    // 1人プレイの段 — 値は文字のまま持つ（「100,200,…」「5,10」）。読むのは host_studio.js ladderOf
+    LADDER_VALUES: '100,200,300,500,1000,2000,4000,8000,16000,32000',
+    _ladderFields: function (conf) {
+        const RP = window.App.RulePanel;
+        const on = !!conf.soloLadder;
+        const txt = (id, v, ph) => `<input type="text" id="${id}" value="${String(v || '').replace(/"/g, '&quot;')}" placeholder="${ph}" style="${RP.SEL}">`;
+        return RP.row('段', RP.select('conf-ladder', [{ v: '', t: 'なし' }, { v: '1', t: 'あり' }], on ? '1' : ''))
+            + `<div id="conf-ladder-body" style="display:${on ? 'block' : 'none'};">`
+            + RP.row('段ごとの価値', txt('conf-ladder-values', conf.ladderValues || this.LADDER_VALUES, this.LADDER_VALUES))
+            + RP.row('保証ライン', txt('conf-ladder-safe', conf.ladderSafe === undefined ? '5' : conf.ladderSafe, 'なし'))
+            + RP.row('間違えた時', RP.select('conf-ladder-miss', [{ v: 'end', t: '保証ラインで終わる' }, { v: 'safe', t: '保証ラインまで戻る' }, { v: 'zero', t: '0に戻る' }], conf.ladderMiss || 'end'))
+            + RP.row('降りる', RP.select('conf-ladder-walk', [{ v: '1', t: 'あり' }, { v: '', t: 'なし' }], conf.ladderWalk === false ? '' : '1'))
+            + RP.row('決定の確認', RP.select('conf-ladder-confirm', [{ v: '1', t: '2回押す' }, { v: '', t: 'なし' }], conf.ladderConfirm === false ? '' : '1'))
+            + RP.row('2つ消す', RP.num('conf-ladder-fifty', conf.ladderFifty === undefined ? 1 : conf.ladderFifty, '回', { zero: 'なし' }))
+            + RP.row('パス', RP.num('conf-ladder-pass', conf.ladderPass === undefined ? 1 : conf.ladderPass, '回', { zero: 'なし' }))
+            + `</div>`;
+    },
+    _wireLadder: function (box, conf, onChange) {
+        const $ = (id) => box.querySelector('#' + id);
+        const done = () => { if (onChange) onChange(); };
+        const on = $('conf-ladder');
+        const b = $('conf-ladder-body'); // 詳細設定へ移されたあとも同じ要素を使う（box からは探せなくなる）
+        if (on) on.onchange = () => {
+            conf.soloLadder = on.value === '1';
+            if (b) b.style.display = conf.soloLadder ? 'block' : 'none';
+            // 段の時は、最後まで行けばクリア・ミスは間違えた時の決まりで（前のクリア問題数は使わない）
+            if (conf.soloLadder && conf.ladderValues === undefined) conf.ladderValues = this.LADDER_VALUES;
+            done();
+        };
+        const clean = (v) => String(v || '').replace(/[、，\s]+/g, ',').replace(/[^0-9,]/g, '').replace(/,+/g, ',').replace(/^,|,$/g, '');
+        const v = $('conf-ladder-values');
+        if (v) v.onchange = () => { conf.ladderValues = clean(v.value) || this.LADDER_VALUES; v.value = conf.ladderValues; done(); };
+        const s = $('conf-ladder-safe');
+        if (s) s.onchange = () => { conf.ladderSafe = clean(s.value); s.value = conf.ladderSafe; done(); };
+        const m = $('conf-ladder-miss');
+        if (m) m.onchange = () => { conf.ladderMiss = m.value; done(); };
+        const w = $('conf-ladder-walk');
+        if (w) w.onchange = () => { conf.ladderWalk = w.value === '1'; done(); };
+        const c = $('conf-ladder-confirm');
+        if (c) c.onchange = () => { conf.ladderConfirm = c.value === '1'; done(); };
+        const f = $('conf-ladder-fifty');
+        if (f) f.onchange = () => { conf.ladderFifty = parseInt(f.value) || 0; done(); };
+        const p = $('conf-ladder-pass');
+        if (p) p.onchange = () => { conf.ladderPass = parseInt(p.value) || 0; done(); };
     },
 
     // 作成中のセットの問題（相性の判定に使う）

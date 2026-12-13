@@ -3457,6 +3457,12 @@ App.Studio = {
         this.soloState.lives = life > 0 ? life : Infinity;
         this.soloState.correct = 0;
         this.soloState.finished = false;
+        // 段を上がる（1人プレイの段）— level は上がった段の数
+        const L = this.ladderOf(c);
+        this.soloState.level = 0;
+        this.soloState.fifty = L ? L.fifty : 0;
+        this.soloState.pass = L ? L.pass : 0;
+        this.syncLadder(c);
         const lifeDisp = document.getElementById('studio-life-display');
         if (lifeDisp) lifeDisp.textContent = Number.isFinite(this.soloState.lives) ? this.soloState.lives : '∞';
         const roomId = App.State.currentRoomId;
@@ -3469,8 +3475,11 @@ App.Studio = {
         this.soloState.finished = true;
         const roomId = App.State.currentRoomId;
         this.clearTimeLimit();
-        window.db.ref(`rooms/${roomId}/status`).update({ soloResult: result, soloCorrect: this.soloState.correct || 0 });
-        App.Ui.showToast(result === 'clear' ? 'クリア！' : 'ゲームオーバー');
+        const L = this.ladderOf();
+        const bank = L ? this.ladderBank(L, this.soloState.level) : null;
+        window.db.ref(`rooms/${roomId}/status`).update({ soloResult: result, soloCorrect: this.soloState.correct || 0, soloBank: bank });
+        if (L) this.syncLadder();
+        App.Ui.showToast(result === 'clear' ? 'クリア！' : result === 'walk' ? `降りる（${bank}）` : 'ゲームオーバー');
         const btnMain = document.getElementById('btn-phase-main');
         if (btnMain) {
             btnMain.textContent = 'セットを終える';
@@ -3480,9 +3489,76 @@ App.Studio = {
         }
     },
 
+    // 1人プレイの段の決まり（なければ null）— 値はセットのルールに文字で持つ（host_config.js _ladderFields）
+    ladderOf: function (config) {
+        const c = config || App.Data.currentConfig || {};
+        if (c.mode !== 'solo' || !c.soloLadder) return null;
+        const nums = (t) => String(t || '').split(',').map(x => parseInt(x, 10)).filter(n => n > 0);
+        const v = nums(c.ladderValues || '100,200,300,500,1000,2000,4000,8000,16000,32000');
+        if (!v.length) return null;
+        const safe = nums(c.ladderSafe === undefined ? '5' : c.ladderSafe).filter(n => n <= v.length).sort((a, b) => a - b);
+        const cnt = (x, d) => x === undefined || x === null || x === '' ? d : Math.max(0, parseInt(x, 10) || 0);
+        return { v, safe, miss: c.ladderMiss || 'end', walk: c.ladderWalk !== false, fifty: cnt(c.ladderFifty, 1), pass: cnt(c.ladderPass, 1) };
+    },
+    ladderBank: function (L, level) { return level > 0 ? L.v[Math.min(level, L.v.length) - 1] : 0; },
+    // 今の段より下で一番上の保証ライン（段の数）
+    ladderSafeLevel: function (L, level) { return L.safe.filter(n => n <= level).pop() || 0; },
+    syncLadder: function (config) {
+        const L = this.ladderOf(config);
+        const roomId = App.State.currentRoomId;
+        if (!roomId) return;
+        const at = this.soloState.level || 0;
+        window.db.ref(`rooms/${roomId}/status`).update({ ladder: L ? { v: L.v, safe: L.safe, at, bank: this.ladderBank(L, at) } : null });
+        // 得点は「今の段の価値」にそろえる
+        if (L) {
+            const id = this.turnOrder[this.turnIndex] || this.turnOrder[0];
+            if (id) window.db.ref(`rooms/${roomId}/players/${id}`).update({ periodScore: this.ladderBank(L, at) });
+        }
+    },
+    // 司会者の判定の下に出す「降りる・2つ消す・パス」
+    //   row: 下の帯の「1つ戻る」の並び（host_console.js）に同じ形で出す
+    ladderControls: function (row) {
+        const L = this.ladderOf();
+        if (!L || this.soloState.finished || ![2, 3].includes(this.currentStepId)) return '';
+        const q = App.Data.studioQuestions[App.State.currentQIndex] || {};
+        const canFifty = this.soloState.fifty > 0 && q.type === 'choice' && Array.isArray(q.c) && q.c.length >= 3 && this._ladderHid !== App.State.currentQIndex;
+        const btn = (k, t, on) => row ? `<button type="button" class="hc-back" data-ladder="${k}" ${on ? '' : 'disabled'}>${t}</button>` : `<button type="button" data-ladder="${k}" ${on ? '' : 'disabled'} style="flex:1 1 0; height:36px; border:none; border-radius:6px; background:${on ? '#26262c' : '#151518'}; color:${on ? '#e5e5e8' : '#3f3f46'}; font-size:var(--fs-sm); font-weight:700; cursor:${on ? 'pointer' : 'default'};">${t}</button>`;
+        const all = `${L.walk ? btn('walk', `降りる ${this.ladderBank(L, this.soloState.level)}`, true) : ''}${L.fifty ? btn('fifty', `2つ消す ${this.soloState.fifty}`, canFifty) : ''}${L.pass ? btn('pass', `パス ${this.soloState.pass}`, this.soloState.pass > 0) : ''}`;
+        if (row) return all;
+        return `<div style="display:flex; gap:6px;">${L.walk ? btn('walk', `降りる ${this.ladderBank(L, this.soloState.level)}`, true) : ''}${L.fifty ? btn('fifty', `2つ消す ${this.soloState.fifty}`, canFifty) : ''}${L.pass ? btn('pass', `パス ${this.soloState.pass}`, this.soloState.pass > 0) : ''}</div>`;
+    },
+    ladderAction: function (k) {
+        const L = this.ladderOf();
+        if (!L || this.soloState.finished) return;
+        const roomId = App.State.currentRoomId;
+        if (k === 'walk') { this.finishSolo('walk'); if (this._deskPlayers) this.renderAnswerDesk(this._deskPlayers); return; }
+        if (k === 'pass' && this.soloState.pass > 0) {
+            this.soloState.pass--;
+            this.clearTimeLimit();
+            App.Ui.showToast(`パス（残り${this.soloState.pass}回）`);
+            this.goNext();
+            return;
+        }
+        if (k === 'fifty' && this.soloState.fifty > 0) {
+            const q = App.Data.studioQuestions[App.State.currentQIndex] || {};
+            if (q.type !== 'choice' || !Array.isArray(q.c)) return;
+            const cor = (Array.isArray(q.correct) ? q.correct : [q.correct]).map(Number);
+            const wrong = q.c.map((_, i) => i).filter(i => !cor.includes(i));
+            for (let i = wrong.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [wrong[i], wrong[j]] = [wrong[j], wrong[i]]; }
+            const hide = wrong.slice(0, Math.min(2, q.c.length - 2));
+            if (!hide.length) return;
+            this.soloState.fifty--;
+            this._ladderHid = App.State.currentQIndex;
+            window.db.ref(`rooms/${roomId}/status`).update({ hideChoices: { q: App.State.currentQIndex, idx: hide } });
+            if (this._deskPlayers) this.renderAnswerDesk(this._deskPlayers);
+        }
+    },
+
     judgeSolo: function (isCorrect) {
         const conf = App.Data.currentConfig || {};
         const roomId = App.State.currentRoomId;
+        const L = this.ladderOf(conf);
+        if (L) { this._ladderJudged = App.State.currentQIndex; this.judgeLadder(L, isCorrect); return; }
         if (isCorrect) {
             const soloId = this.turnOrder[this.turnIndex] || this.turnOrder[0];
             const soloP = soloId && App.Data.players && App.Data.players[soloId];
@@ -3498,6 +3574,30 @@ App.Studio = {
             window.db.ref(`rooms/${roomId}/status`).update({ soloLives: Number.isFinite(this.soloState.lives) ? Math.max(0, this.soloState.lives) : null });
             if (this.soloState.lives <= 0) this.finishSolo('gameover');
         }
+    },
+    // 段: 正解で1段上がる（一番上でクリア）。間違えたら 保証ラインで終わる／保証ラインまで戻る／0に戻る
+    judgeLadder: function (L, isCorrect) {
+        const roomId = App.State.currentRoomId;
+        const soloId = this.turnOrder[this.turnIndex] || this.turnOrder[0];
+        const soloP = soloId && App.Data.players && App.Data.players[soloId];
+        if (soloId) window.db.ref(`rooms/${roomId}/players/${soloId}`).update({ lastResult: isCorrect ? 'win' : 'lose' });
+        if (isCorrect) {
+            if (soloP) this.recordWinner(soloId, soloP.name);
+            this.soloState.correct = (this.soloState.correct || 0) + 1;
+            this.soloState.level = Math.min(L.v.length, (this.soloState.level || 0) + 1);
+            this.syncLadder();
+            if (this.soloState.level >= L.v.length) { this.finishSolo('clear'); return; }
+            this.setStep(5);
+            return;
+        }
+        const lv = this.soloState.level || 0;
+        this.soloState.level = L.miss === 'zero' ? 0 : this.ladderSafeLevel(L, lv);
+        this.syncLadder();
+        if (L.miss === 'end') { this.finishSolo('gameover'); return; }
+        this.soloState.lives--;
+        window.db.ref(`rooms/${roomId}/status`).update({ soloLives: Number.isFinite(this.soloState.lives) ? Math.max(0, this.soloState.lives) : null });
+        if (this.soloState.lives <= 0) { this.finishSolo('gameover'); return; }
+        this.setStep(5);
     },
 
     // 1人分の自動判定（選択式・並べ替え・文字パネル）。true/false を返す。
@@ -3675,6 +3775,11 @@ App.Studio = {
         // Apply judgement
         if (App.Data.currentConfig.mode === 'buzz') {
             this.buzzWinner = playerId;
+            this.judgeBuzz(isCor);
+        } else if (this.ladderOf()) {
+            // 1人プレイの段 — 選んだら段の決まりで判定（同じ問題で2回判定しない）
+            if (this._ladderJudged === App.State.currentQIndex) return;
+            this._ladderJudged = App.State.currentQIndex;
             this.judgeBuzz(isCor);
         } else {
             // Force update for Turn/Solo mode
@@ -4487,7 +4592,9 @@ App.Studio = {
                 <button type="button" data-desk-judge="1" style="flex:1 1 0; min-width:56px; height:${isOralQ ? 88 : 64}px; border:none; border-radius:10px; font-size:28px; font-weight:900; cursor:${canJudge ? 'pointer' : 'default'}; color:${canJudge ? '#fff' : '#3f3f46'}; background:${canJudge ? '#16a34a' : '#1b1b20'};">〇</button>
                 <button type="button" data-desk-judge="0" style="flex:1 1 0; min-width:56px; height:${isOralQ ? 88 : 64}px; border:none; border-radius:10px; font-size:28px; font-weight:900; cursor:${canJudge ? 'pointer' : 'default'}; color:${canJudge ? '#fff' : '#3f3f46'}; background:${canJudge ? '#dc2626' : '#1b1b20'};">✕</button>
             </div>
-            ${selRes ? `<div style="color:${selRes === 'win' ? '#4ade80' : '#f87171'}; font-size:12px; font-weight:bold; text-align:center;">${selRes === 'win' ? '正解にしました' : '不正解にしました'}</div>` : ''}`;
+            ${selRes ? `<div style="color:${selRes === 'win' ? '#4ade80' : '#f87171'}; font-size:12px; font-weight:bold; text-align:center;">${selRes === 'win' ? '正解にしました' : '不正解にしました'}</div>` : ''}
+            ${mode === 'solo' ? this.ladderControls() : ''}`;
+        judge.querySelectorAll('[data-ladder]').forEach(b => { b.onclick = () => this.ladderAction(b.dataset.ladder); });
         judge.querySelectorAll('[data-desk-judge]').forEach(b => {
             b.onclick = () => {
                 if (!canJudge) {
