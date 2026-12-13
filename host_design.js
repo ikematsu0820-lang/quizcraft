@@ -770,7 +770,6 @@ App.Design = {
                             ${window.App.ChoiceSkin ? window.App.ChoiceSkin.miniHtml(t) : ''}
                         </div>
                         <span style="font-size:0.68rem; font-weight:bold; color:${on ? '#c9a24a' : '#e5e5e8'};">${t.name}${on && modified ? '<span style="color:#8b8b95; font-weight:normal;">（カスタム）</span>' : ''}</span>
-                        <span style="font-size:var(--fs-sm); color:#8b8b95; line-height:1.3;">${t.desc}</span>
                     </button>
                 `;
             };

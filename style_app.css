@@ -1126,7 +1126,6 @@ html:has(body.cs-on), body.cs-on { overscroll-behavior-y: none; }
     #creator-view.cp-on #cp-extra { display: block; margin-top: 16px; }
     #creator-view.cp-on #cp-extra #creator-options-extra:empty { display: none; }
     #creator-view.cp-on #cp-extra #creator-bulk-panel:not(.hidden) { height: auto; min-height: 420px; }
-    #creator-view.cp-on.cp-rules #creator-bezel-topbar { display: none; }
     #cp-mode-slot { display: none; }
     #creator-view.cp-on #cp-mode-slot:not(.hidden) { display: flex; margin: 0 0 12px; }
 }

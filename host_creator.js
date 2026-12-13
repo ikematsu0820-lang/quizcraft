@@ -937,7 +937,7 @@ window.App.Creator = {
             overlay.id = 'creator-bridge-preview';
             overlay.style.cssText = 'position:absolute; inset:0; z-index:50; display:flex; align-items:center; justify-content:center; container-type:size; background-size:cover; background-position:center; cursor:pointer;';
             // タップでブリッジスライドの設定（デザインのパネル）を開く
-            overlay.onclick = () => { if (this.activeInlinePanel !== 'design') this.toggleInlinePanel('design'); };
+            overlay.onclick = () => { if (this.activeInlinePanel !== 'design' && !(this.activeInlinePanel === 'rules' && window.App.CreatorDesktop?.isDesktop?.())) this.toggleInlinePanel('design'); };
             preview.appendChild(overlay);
         }
         const d = window.App.Data.currentDesign || {};
@@ -2331,7 +2331,9 @@ window.App.Creator = {
         // ブリッジ/結果の画面は、デザインのパネル（テキスト/オブジェクト/
         // サウンド）がその画面用の設定に切り替わる（App.Design.renderInlineChooser）
         const isSlideEdit = (v) => v === 'bridge' || v === 'result' || v === 'title';
-        if (isSlideEdit(slide) || (isSlideEdit(prev) && this.activeInlinePanel === 'design')) {
+        // PCでルールを開いている時は、場面を変えてもルールのまま
+        const keepRules = this.activeInlinePanel === 'rules' && window.App.CreatorDesktop?.isDesktop?.();
+        if (!keepRules && (isSlideEdit(slide) || (isSlideEdit(prev) && this.activeInlinePanel === 'design'))) {
             this.toggleInlinePanel('design');
         }
         this.updateBridgePreview();
@@ -2363,7 +2365,7 @@ window.App.Creator = {
             overlay = document.createElement('div');
             overlay.id = 'creator-title-preview';
             overlay.style.cssText = 'position:absolute; inset:0; z-index:50; display:flex; flex-direction:column; align-items:center; justify-content:center; container-type:size; background-size:cover; background-position:center; cursor:pointer;';
-            overlay.onclick = () => { if (this.activeInlinePanel !== 'design') this.toggleInlinePanel('design'); };
+            overlay.onclick = () => { if (this.activeInlinePanel !== 'design' && !(this.activeInlinePanel === 'rules' && window.App.CreatorDesktop?.isDesktop?.())) this.toggleInlinePanel('design'); };
             preview.appendChild(overlay);
         }
         const d = window.App.Data.currentDesign || {};
@@ -2425,7 +2427,7 @@ window.App.Creator = {
         overlay.style.backgroundColor = d.resultBgColor || d.mainBgColor || '#0a0a0a';
         overlay.style.backgroundImage = (d.bgImage && d.resultUseBgImage !== false) ? `url(${d.bgImage})` : 'none';
         overlay.style.cursor = 'pointer';
-        overlay.onclick = () => { if (this.activeInlinePanel !== 'design') this.toggleInlinePanel('design'); };
+        overlay.onclick = () => { if (this.activeInlinePanel !== 'design' && !(this.activeInlinePanel === 'rules' && window.App.CreatorDesktop?.isDesktop?.())) this.toggleInlinePanel('design'); };
         const mode = (window.App.Data.currentConfig && window.App.Data.currentConfig.mode) || 'normal';
         if (mode === 'normal') {
             const cards = ['解答者A', '解答者B', '解答者C', '解答者D'].map(name => `

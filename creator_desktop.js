@@ -468,17 +468,16 @@ App.CreatorDesktop = {
         // 場面（タイトル・第○問・正解・結果）の切り替えは、右で「デザイン」を開いている時だけ出す。
         // 問題を書く時は、いつも「問題」の画面（ほかの場面はプレビューで見る）
         const v = document.getElementById('creator-view');
-        // ルールの時も、中央はデザインと同じ見え方（問題文と選択肢が写る）。場面の切り替え・選択枠はデザインだけ
+        // ルールの時も、中央はデザインと同じ見え方（問題文と選択肢・場面の切り替えも）。選択枠はデザインだけ
         const isPc = App.CreatorDesktop.isDesktop();
         const design = this.activeInlinePanel === 'design' || (isPc && this.activeInlinePanel === 'rules');
         if (v) v.classList.toggle('cp-design', design);
         if (v) v.classList.toggle('cp-rules', isPc && this.activeInlinePanel === 'rules');
-        document.getElementById('creator-preview-slide-tabs')?.classList.toggle('hidden', isPc && this.activeInlinePanel === 'rules');
         // デザインの選択枠（金の線）はデザインを開いている時だけ。問題を書く時に出ると枠が二重に見えた
         try { C.highlightSelectedObject(); } catch (e) { /* noop */ }
         // 書く画面（枠なし）と見え方（16:9）で文字の大きさの決め方が変わるので、切り替えたら当て直す
         if (v && v.classList.contains('cp-on') && v._cpDesign !== design) { v._cpDesign = design; setTimeout(() => { try { C.applyDesignToPreview(); } catch (e) { /* noop */ } }, 0); }
-        if ((!design || this.activeInlinePanel === 'rules') && this.previewSlide && this.previewSlide !== 'question' && App.CreatorDesktop.isDesktop()) this.setPreviewSlide('question');
+        if (!design && this.previewSlide && this.previewSlide !== 'question' && App.CreatorDesktop.isDesktop()) this.setPreviewSlide('question');
     });
     // 入力欄を作り直した直後は文字サイズ（小/中/大）が未反映で小さいまま
     // だったので、作り直すたびにデザインを当て直す（PC・スマホ共通）
