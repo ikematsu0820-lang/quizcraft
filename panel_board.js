@@ -89,6 +89,17 @@ App.PanelBoard = {
     },
     CAT_COLORS: ['#e5484d', '#f76b15', '#30a46c', '#8e4ec6', '#0090ff', '#d6409f', '#12a594', '#ffb224'],
     isBoard: function (q) { return !!(q && q.panelStyle === 'board'); },
+    // パネルクイズの「番号を指名」— 番号の付いたパネルを「4番、○○」と指名する（前は多答の「パネル指名」。2026-12-13 パネルクイズへ移した）
+    panelSet: function () {
+        return !!this.numbered || (window.App.Data.createdQuestions || []).some(q => this.is(q) && !this.isBoard(q));
+    },
+    startNumberSet: function (C) {
+        this.active = true;
+        this.board = false;
+        this.numbered = true;
+        this.panelQ = false;
+        C.renderForm('multi_oral', { type: 'multi_oral', panel: true, panels: [] });
+    },
 
     // 形式選択の「パネルクイズ」から始めた時
     startBoardSet: function (C) {
@@ -159,6 +170,8 @@ App.PanelBoard = {
         else if (data && typeof data.panel === 'boolean') this.active = data.panel;
         else if (data && data.panel) this.active = true;
         if (data && data.panelStyle === 'board') { this.board = true; this.active = true; this.panelQ = true; }
+        // 番号を指名のセットは、どの問題もパネル（多答の切り替えは出さない）
+        if (!this.board && this.panelSet()) { this.active = true; this.numbered = true; }
         // パネルクイズは形式そのものなので、多答の「通常／ランキング／パネル指名」は出さない
         if (this.board) {
             markBoard(true);
@@ -167,27 +180,30 @@ App.PanelBoard = {
             this.renderBoardEditor(C, data);
             return;
         }
-        this.renderModeSwitch(C, rk, isRanking);
+        if (this.active) {
+            rk.closest('label')?.classList.add('ctl-hidden');
+            document.querySelectorAll('#multi-mode-seg').forEach(el => el.remove());
+        } else this.renderModeSwitch(C, rk, isRanking);
         if (!this.active) return;
         // 正解の追加は使わない（パネルの追加に置き換え）
         document.getElementById('multi-add-btn')?.remove();
         this.renderEditor(C, data);
     },
 
-    // 多答の形式「通常／ランキング／パネル」— どれか1つなので、2つのチェックではなく1つの切り替えで選ぶ
+    // 多答の形式「通常／ランキング」— どれか1つなので、チェックではなく1つの切り替えで選ぶ（パネル指名はパネルクイズへ移した）
     renderModeSwitch: function (C, rk, isRanking) {
         const outside = document.getElementById('creator-outside-opts');
         const rkLabel = rk.closest('label');
         if (!outside || !rkLabel) return;
         rkLabel.classList.add('ctl-hidden'); // 状態はこのチェックが持ったまま、見せるのは切り替えだけ
-        const cur = isRanking ? 'ranking' : this.active ? 'panel' : 'normal';
+        const cur = isRanking ? 'ranking' : 'normal';
         // 描き直しのたびに作るので、前の切り替え（スマホでは問題文の下に移してある）は消す
         document.querySelectorAll('#multi-mode-seg').forEach(el => el.remove());
         const seg = document.createElement('div');
         seg.className = 'seg-ctl';
         seg.id = 'multi-mode-seg';
         seg.setAttribute('role', 'radiogroup');
-        seg.innerHTML = [['normal', '通常'], ['ranking', 'ランキング'], ['panel', 'パネル指名']].map(([v, t]) =>
+        seg.innerHTML = [['normal', '通常'], ['ranking', 'ランキング']].map(([v, t]) =>
             `<button type="button" role="radio" aria-checked="${v === cur}" data-mode="${v}" class="${v === cur ? 'on' : ''}">${t}</button>`).join('');
         outside.insertBefore(seg, rkLabel);
         const setRanking = (on) => {
@@ -200,10 +216,8 @@ App.PanelBoard = {
             b.onclick = () => {
                 const to = b.dataset.mode;
                 if (to === cur) return;
-                if (cur === 'panel') this.setPanel(C, false);
                 if (cur === 'ranking') setRanking(false);
                 if (to === 'ranking') setRanking(true);
-                if (to === 'panel') this.setPanel(C, true);
             };
         });
     },
@@ -605,6 +619,7 @@ App.PanelBoard = {
         const panels = this.readPanels(keepEmpty);
         q.panel = true;
         q.panels = panels;
+        if (q.type === 'multi_written') q.type = 'multi_oral'; // パネルは口で答える
         q.panelQ = this.panelQ || null;
         q.panelStyle = this.board ? 'board' : null;
         // 盤面の上に出す題（問題文の欄）。空ならパネルクイズ
@@ -1095,7 +1110,7 @@ if (window.App.Viewer) Object.assign(window.App.Viewer, App.PanelBoard.viewer);
     wrap('renderForm', function (_, args) { PB.afterRenderForm(this, args[0], args[1]); });
     wrap('getData', function (q) { return PB.fillData(q, false); });
     wrap('_readFormDataForPreview', function (q) { return PB.fillData(q, true); });
-    wrap('init', function () { PB.active = false; PB.board = false; });
+    wrap('init', function () { PB.active = false; PB.board = false; PB.numbered = false; });
     // 前に選択式で作ったパネル指名の問題は、開く前に多答へ置き換える
     const origEdit = C.edit;
     if (typeof origEdit === 'function') {
@@ -1104,12 +1119,12 @@ if (window.App.Viewer) Object.assign(window.App.Viewer, App.PanelBoard.viewer);
             return origEdit.apply(this, arguments);
         };
     }
-    wrap('initWithType', function () { PB.active = false; PB.board = false; });
+    wrap('initWithType', function () { PB.active = false; PB.board = false; PB.numbered = false; });
     // 保存したセットを開く時も、前に開いたパネルクイズの印を消してから読む
     // （消さないと、ふつうのセットまで「パネルクイズ」扱いになり、＋ 新しい問題・まとめて貼り付けが消えていた）
     const origLoad = C.loadSet;
     if (typeof origLoad === 'function') {
-        C.loadSet = function () { PB.active = false; PB.board = false; return origLoad.apply(this, arguments); };
+        C.loadSet = function () { PB.active = false; PB.board = false; PB.numbered = false; return origLoad.apply(this, arguments); };
     }
     // パネルクイズは1セット1盤面 — 盤面がもう有る時に「追加」はしない（直す時は一覧から開く）
     // 盤面のタイトル（問題文の欄）は空でもよい — 空なら「パネルクイズ」を入れてから保存する

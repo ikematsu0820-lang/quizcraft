@@ -458,11 +458,19 @@ window.App.bindEvents = function () {
                 return;
             }
             const type = card.getAttribute('data-type');
-            // パネルクイズは多答の形で作り、盤面（パネル指名・問題付き）で始める
-            if (type === 'panel_quiz' && window.App.Creator && window.App.PanelBoard) {
-                window.App.Creator.initWithType('multi_group');
-                window.App.PanelBoard.startBoardSet(window.App.Creator);
-                window.App.Creator.renderList(); // 左上の札を「パネルクイズ」に
+            // パネルクイズは「ジャンルと点数」と「番号を指名」の2つ — 作り方が違うので先に選ぶ（番号を指名は前の多答のパネル指名）
+            if (type === 'panel_quiz' && window.App.Dialog && window.App.Creator && window.App.PanelBoard) {
+                window.App.Dialog.choose('ジャンル×点数の盤面か、「4番」と番号で指名するパネルか', [
+                    { label: 'ジャンルと点数', value: 'board', kind: 'ok' },
+                    { label: '番号を指名', value: 'number', kind: 'ok' },
+                    { label: 'やめる', value: null, kind: 'plain' },
+                ], { title: 'パネルクイズ' }).then(v => {
+                    if (!v) return;
+                    window.App.Creator.initWithType('multi_group');
+                    if (v === 'board') window.App.PanelBoard.startBoardSet(window.App.Creator);
+                    else window.App.PanelBoard.startNumberSet(window.App.Creator);
+                    window.App.Creator.renderList(); // 左上の札を「パネルクイズ」に
+                });
                 return;
             }
             // 数字予想は「順番に引く」と「一斉に近い数（ニアピン）」の2つ — 問題の書き方が違うので先に選ぶ
@@ -914,7 +922,7 @@ window.App.Dashboard = {
         const qs = Array.isArray(setData.questions) ? setData.questions
             : (setData.questions ? Object.values(setData.questions) : []);
         const conf = setData.config || {};
-        if (qs.some(q => q && q.panelStyle === 'board')) return 'パネルクイズ';
+        if (qs.some(q => q && (q.panelStyle === 'board' || (q.panel && Array.isArray(q.panels) && /^(multi|choice)/.test(String(q.type || '')))))) return 'パネルクイズ';
         if (conf.gameType === 'territory') return '陣取りパネル';
         if (qs.some(q => q && (q.mode === 'dobon' || (q.type === 'choice' && q.mode === 'multi')))) return 'ダウト';
         const t = String((qs[0] || {}).type || '');

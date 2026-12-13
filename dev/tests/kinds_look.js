@@ -21,6 +21,7 @@ const SAMPLES = {
     await p.goto('file://' + path.resolve(__dirname, '../../index.html')); await p.waitForTimeout(900);
     await p.evaluate(() => { window.App.State.currentShowId = 'S'; window.App.Ui.showView(window.App.Ui.views.selectType); }); await p.waitForTimeout(300);
     await p.evaluate(k => document.querySelector(`#select-type-view .type-select-card[data-type="${k}"]`).click(), kind); await p.waitForTimeout(700);
+    if (kind === 'panel_quiz') { await p.evaluate(() => [...document.querySelectorAll('.qd-box button')].find(x => x.textContent.trim() === 'ジャンルと点数')?.click()); await p.waitForTimeout(900); }
     if (kind === 'num_group') { await p.evaluate(() => [...document.querySelectorAll('button')].find(x => x.offsetParent && x.textContent.trim() === '順番に引く')?.click()); await p.waitForTimeout(900); }
     await p.evaluate(() => { const g = document.querySelector('#ps-overlay .ps-go'); g && g.click(); }); await p.waitForTimeout(900);
     await p.screenshot({ path: `${OUT}/${kind}-1empty.png` });

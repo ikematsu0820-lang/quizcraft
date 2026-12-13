@@ -38,6 +38,7 @@ App.CreatorMobile = {
             const n = qs.reduce((a, q) => a + ((PB.isBoard && PB.isBoard(q) && q.panels) ? q.panels.length : 0), 0);
             return { name: 'パネルクイズ', count: `パネル${n}枚` };
         }
+        if (PB && PB.panelSet && PB.panelSet()) return { name: 'パネルクイズ', count: `${qs.length}問` };
         if (T && T.isOn && T.isOn(conf)) return { name: '陣取りパネル', count: `${qs.length}マス` };
         let info = {};
         try { info = (window.App.Config && window.App.Config.deriveTypeInfo) ? window.App.Config.deriveTypeInfo(qs) : {}; } catch (e) { info = {}; }

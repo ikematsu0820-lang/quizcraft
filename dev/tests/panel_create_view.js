@@ -14,7 +14,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     await p.route(/gstatic|googleapis\.com\/(?!css)|jsdelivr/, r => r.abort());
     await p.goto(APP); await p.waitForTimeout(800);
     await p.evaluate(() => { window.App.State.currentShowId = 'S'; window.App.Ui.showView(window.App.Ui.views.selectType); });
-    await p.evaluate(() => document.querySelector('#select-type-view .type-select-card[data-type="panel_quiz"]').click()); await p.waitForTimeout(400);
+    await p.evaluate(() => document.querySelector('#select-type-view .type-select-card[data-type="panel_quiz"]').click()); await p.waitForTimeout(400); await p.evaluate(() => [...document.querySelectorAll('.qd-box button')].find(x => x.textContent.trim() === 'ジャンルと点数')?.click()); await p.waitForTimeout(600); 
     await p.evaluate(() => document.querySelector('#ps-overlay .ps-go')?.click()); await p.waitForTimeout(900);
     await p.screenshot({ path: `${OUT}/panel-create-${tag}.png`, fullPage: true });
     console.log(tag, await p.evaluate(() => {
