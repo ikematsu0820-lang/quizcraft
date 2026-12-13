@@ -5773,8 +5773,14 @@ body:not(:has(#player-game-view:not(.hidden))) #toast-container { --color-primar
 #creator-view.cm-on.cm-edit #creator-form-container button[id$="-add-btn"],
 #creator-view.cm-on.cm-edit #creator-outside-opts button[id$="-add-btn"],
 #creator-view.cm-on.cm-edit #cm-below-list > button[id$="-add-btn"] {
-    border: none !important; background: transparent !important; color: var(--rf-accent, #c9a24a) !important;
+    border: none !important; background: var(--cm-add-bg, transparent) !important; color: var(--cm-add-fg, var(--rf-accent, #c9a24a)) !important;
     box-shadow: none !important; justify-content: flex-start; text-align: left; padding-left: 4px; width: auto; min-height: 40px;
+}
+/* 一覧の真下の「＋ ◯◯を追加」は、次へと同じ横長のボタンに（色は切り替えのグレー）。解説を追加はその下（2026-12-13 持ち主の案） */
+#creator-view.cm-on.cm-edit #cm-below-list:has(> button:is([id$="-add-btn"], [data-cm-from="extra"])) { flex-wrap: wrap; row-gap: 4px; }
+#creator-view.cm-on.cm-edit #cm-below-list > button:is([id$="-add-btn"], [data-cm-from="extra"]):not(#cm-note-add-btn) {
+    --cm-add-bg: #26262d; --cm-add-fg: #e5e5e8;
+    flex: 1 1 100%; width: 100%; min-height: 48px; border-radius: 12px; justify-content: center; text-align: center;
 }
 /* 形式の切り替え（通常／ランキング…）— 選んだ物はアンバーの塗りではなく、明るさ＋上のLED */
 #creator-view.cm-on.cm-edit .seg-ctl { border: none !important; background: #09090b !important; box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.8) !important; }
