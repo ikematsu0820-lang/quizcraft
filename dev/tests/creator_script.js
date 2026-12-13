@@ -40,6 +40,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await p.click('#cs-screen .cs-card[data-i="1"] .cs-card-in'); await p.waitForTimeout(400);
   console.log('edit head:', await p.evaluate(() => document.querySelector('#cs-screen .cs-ehead').innerText.replace(/\s+/g, ' ')), '| q:', await p.inputValue('#cs-screen .cs-q'));
   await p.fill('#cs-screen .cs-a', '信濃川（千曲川）');
+  if (await p.isVisible('#cs-screen .cs-note-add')) { await p.click('#cs-screen .cs-note-add'); await p.waitForTimeout(200); } // 解説は「＋ 解説を追加」から（2026-12-13）
   await p.fill('#cs-screen .cs-n', '長さは367km');
   // 見出しは問題文の横の「…」から
   await p.click('#cs-screen .cs-qmore'); await p.click('.qd-btn:has-text("見出しを付ける")'); await p.fill('#cs-screen .cs-in-title', '地理');
