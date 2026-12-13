@@ -947,10 +947,10 @@ function updateUI() {
                 <div class="prep-qnum">${displayQNum}</div>
             </div>
             ${turnOrderHtml}
-            <div class="standby-info" style="margin-top:20px; opacity:0.6;">
-                <p style="font-size:0.9em; margin:0;">${st.step === 'reveal_q_num' ? 'まもなく問題が出ます' : turnOrderHtml ? '準備が整うまでお待ちください' : '始まるまでお待ちください'}</p>
-            </div>
-            ${roomConfig.playerGuide && st.step !== 'reveal_q_num' ? `<div class="pl-guide"><span>今回の遊び方</span><p>${String(roomConfig.playerGuide).replace(/</g, '&lt;')}</p></div>` : ''}
+            ${st.step === 'reveal_q_num' ? `<div class="standby-info" style="margin-top:20px; opacity:0.6;">
+                <p style="font-size:0.9em; margin:0;">まもなく問題が出ます</p>
+            </div>` : ''}
+            ${roomConfig.playerGuide && st.step !== 'reveal_q_num' ? `<div class="pl-guide"><span>今回の遊び方</span>${String(roomConfig.playerGuide).replace(/</g, '&lt;').split(/(?<=。)/).map(t => t.trim()).filter(Boolean).map(t => `<p>${t}</p>`).join('')}</div>` : ''}
             <div id="player-lobby-roster"></div>
         `;
         renderLobbyRoster();
