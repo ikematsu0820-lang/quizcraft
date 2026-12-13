@@ -1119,4 +1119,15 @@ html:has(body.cs-on), body.cs-on { overscroll-behavior-y: none; }
     #creator-view.cp-on #cp-right div:has(> .ds-cell) { flex-wrap: wrap; row-gap: 10px; }
     #creator-view.cp-on #cp-right .ds-cell:is(.ds-swatch, .ds-mini) { flex: 0 0 calc((100% - 12px) / 3); }
     #creator-view.cp-on #cp-right { --ds-sw-bd: 1px solid rgba(255, 255, 255, 0.08); --ds-bd: none; --ds-btn-bg: #222228; }
+
+    /* 右は デザイン・ルールだけ。問題ごとの設定（シャッフル・解説など）とまとめ作成は中央の下 */
+    #creator-view.cp-on .cp-bulk-hide { display: none; }
+    #cp-extra { display: none; }
+    #creator-view.cp-on #cp-extra { display: block; margin-top: 16px; }
+    #creator-view.cp-on #cp-extra #creator-options-extra:empty { display: none; }
+    #creator-view.cp-on #cp-extra #creator-bulk-panel:not(.hidden) { height: auto; min-height: 420px; }
+    #creator-view.cp-on.cp-rules #creator-bezel-topbar { display: none; }
 }
+
+/* PCの上の帯の右（キー・プレビュー・保存）はPCだけ。スマホでは出さない */
+#cp-top-actions { display: none; }

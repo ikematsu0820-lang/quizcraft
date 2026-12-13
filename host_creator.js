@@ -655,7 +655,7 @@ window.App.Creator = {
             container.appendChild(sortDiv);
 
             // 順番をリセットはプレビューの外（行の高さを広く取るため）
-            outsideHint('右の四角を正しい順に押す');
+            outsideHint('正しい順にチェック');
             outsideButton('btn-reset-sort-ranks', '順番をリセット', () => this.resetSortRanks(sortDiv));
 
             // See the choice branch's comment above re: data.c.length.
@@ -1007,7 +1007,7 @@ window.App.Creator = {
         const sel = window.App.Design._normalizedSelection();
         const SELECTED = '2px solid #c9a24a';
         const cv = document.getElementById('creator-view');
-        const off = !!(cv && cv.classList.contains('cp-on') && !cv.classList.contains('cp-design'));
+        const off = !!(cv && cv.classList.contains('cp-on') && (!cv.classList.contains('cp-design') || cv.classList.contains('cp-rules')));
         const qAreaEl = document.getElementById('creator-monitor-q-area');
         const formContainerEl = document.getElementById('creator-form-container');
         if (qAreaEl) qAreaEl.style.outline = (!off && sel === 'question') ? SELECTED : 'none';

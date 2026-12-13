@@ -107,7 +107,7 @@ App.RulePanel = {
         out.push([who, ctx.isPanel ? '口頭' : how].filter(Boolean).join('・'));
         if (!['timerace', 'territory', 'survival'].includes(c.gameType)) {
             const st = c.scoreType;
-            out.push(st === 'bet' ? '賭ける' : st === 'ranked' ? '早い順に段々' : st === 'time' ? '残り秒数' : st === 'hint' ? 'ヒントが少ないほど高得点'
+            out.push(st === 'bet' ? '賭ける' : st === 'ranked' ? '早い順に段々' : st === 'time' ? '残り秒数' : st === 'hint' ? 'ヒント数で段々'
                 : st === 'first' ? `先着${parseInt(c.firstN) || 1}人` : `${(c.uniformPts !== undefined && c.uniformPts !== '') ? c.uniformPts : 1}点`);
         }
         const loss = Number(c.wrongDeduct) || (c.mode === 'buzz' ? Number(c.buzzDeduct) || 0 : 0);
@@ -302,7 +302,7 @@ App.RulePanel = {
         }
         const canRanked = RE.can('scoreRanked', ctx), canHint = RE.can('scoreHint', ctx);
         // 配点は全部ここで選ぶ（早い順に高得点もここ。前は「時間」のタブにあった）
-        const types = [{ value: 'uniform', label: '同じ点' }]
+        const types = [{ value: 'uniform', label: '一律' }]
             .concat(canRanked.ok ? [{ value: 'ranked', label: '早い順に段々' }] : [])
             .concat(canRanked.ok && RE.can('scoreTime', ctx, conf).ok ? [{ value: 'time', label: '残り秒数' }] : [])
             .concat((conf.mode === 'normal' || ctx.wbContinue) ? [{ value: 'first', label: '先着' }] : [])

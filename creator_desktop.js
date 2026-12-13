@@ -78,10 +78,11 @@ App.CreatorDesktop = {
                     <span id="cp-edit-title"></span>
                 </div>
                 <div id="cp-center-slot"></div>
+                <!-- 問題ごとの設定（シャッフル・解説など）とまとめ作成は、書く欄の下（右の「問題」タブは無くした 2026-12-13） -->
+                <div id="cp-extra"></div>
             </section>
             <aside id="cp-right">
                 <div class="cp-tabs" role="tablist">
-                    <button type="button" class="cp-tab" data-cp-panel="edit">問題</button>
                     <button type="button" class="cp-tab" data-cp-panel="design">デザイン</button>
                     <button type="button" class="cp-tab" data-cp-panel="rules">ルール</button>
                 </div>
@@ -131,10 +132,14 @@ App.CreatorDesktop = {
         const editor = document.getElementById('creator-editor-wrap');
         const panel = document.getElementById('creator-inline-edit-area');
         const save = document.getElementById('creator-inline-save-btn');
+        const home = document.getElementById('creator-edit-home-panel');
+        const bulk = document.getElementById('creator-bulk-panel');
         if (!editor || !panel) return;
         if (!this._home) {
             this._home = {
                 save: save ? { parent: save.parentNode, next: save.nextSibling } : null,
+                home: home ? { parent: home.parentNode, next: home.nextSibling } : null,
+                bulk: bulk ? { parent: bulk.parentNode, next: bulk.nextSibling } : null,
                 editor: { parent: editor.parentNode, next: editor.nextSibling },
                 panel: { parent: panel.parentNode, next: panel.nextSibling },
             };
@@ -146,8 +151,14 @@ App.CreatorDesktop = {
             if (panel.parentNode !== rs) rs.appendChild(panel);
             const top = document.getElementById('cp-top-actions');
             if (save && top && save.parentNode !== top) top.appendChild(save);
+            const ex = document.getElementById('cp-extra');
+            if (ex && home && home.parentNode !== ex) ex.appendChild(home);
+            if (ex && bulk && bulk.parentNode !== ex) ex.appendChild(bulk);
         } else {
             const h = this._home;
+            if (bulk && h.bulk && bulk.parentNode !== h.bulk.parent) h.bulk.parent.insertBefore(bulk, h.bulk.next);
+            if (home && h.home && home.parentNode !== h.home.parent) h.home.parent.insertBefore(home, h.home.next);
+            editor.classList.remove('cp-bulk-hide');
             if (save && save.parentNode !== h.save.parent) h.save.parent.insertBefore(save, h.save.next);
             if (editor.parentNode !== h.editor.parent) h.editor.parent.insertBefore(editor, h.editor.next);
             if (panel.parentNode !== h.panel.parent) h.panel.parent.insertBefore(panel, h.panel.next);
@@ -164,13 +175,31 @@ App.CreatorDesktop = {
         if (!on) return;
         const C = this.C();
         // 左の列が問題一覧なので、右の「問題リスト」パネルは使わない
-        if (!C.activeInlinePanel || C.activeInlinePanel === 'list') C.toggleInlinePanel('edit');
+        // 右はデザインとルールだけ（問題ごとの設定は中央の下）
+        // 右の列に移した後で描き直す（移す前に描いたデザインは、PCのたたみ方になっていない）
+        C.toggleInlinePanel(['design', 'rules'].includes(C.activeInlinePanel) ? C.activeInlinePanel : 'design');
         this.renderList();
         this.renderTabs();
         this.renderEditTitle();
     },
 
     onOpen: function () { this.apply(); },
+
+    // 中央の下の「問題ごとの設定」とまとめ作成を出す（まとめ作成の間は書く欄を隠す）
+    showExtra: function () {
+        if (!this.isDesktop()) return;
+        const C = this.C();
+        if (!C.editSubTab) C.editSubTab = 'home';
+        document.getElementById('creator-options-extra')?.classList.remove('hidden');
+        C.renderEditSubtabs();
+        C.renderEditPanelBody();
+    },
+    syncBulk: function () {
+        if (!this.isDesktop()) return;
+        const bulk = this.C().editSubTab === 'bulk';
+        document.getElementById('creator-editor-wrap')?.classList.toggle('cp-bulk-hide', bulk);
+        document.getElementById('cp-center-head')?.classList.toggle('cp-bulk-hide', bulk);
+    },
 
     renderTabs: function () {
         const C = this.C();
@@ -197,7 +226,7 @@ App.CreatorDesktop = {
     openBulk: function () {
         const C = this.C();
         if (C._bulkTarget && !C._bulkTarget()) { window.App.Ui.showToast('この形式ではまとめ作成は使えません'); return; }
-        if (C.activeInlinePanel !== 'edit') C.toggleInlinePanel('edit');
+        if (!this.isDesktop() && C.activeInlinePanel !== 'edit') C.toggleInlinePanel('edit');
         document.getElementById('creator-edit-subtab-bulk-btn')?.click();
         setTimeout(() => document.getElementById('creator-bulk-input')?.focus(), 50);
     },
@@ -414,18 +443,32 @@ App.CreatorDesktop = {
     after('renderList', function () { App.CreatorDesktop.renderList(); });
     after('edit', function () { App.CreatorDesktop.renderEditTitle(); App.CreatorDesktop.renderTabs(); });
     after('resetForm', function () { App.CreatorDesktop.renderEditTitle(); App.CreatorDesktop.renderTabs(); });
+    // PC: 右は「デザイン」「ルール」だけ。前の「問題」タブを開く呼び出しは、今のタブのままにする
+    const origToggle = C.toggleInlinePanel;
+    C.toggleInlinePanel = function (key) {
+        if (key === 'edit' && App.CreatorDesktop.isDesktop()) {
+            key = ['design', 'rules'].includes(this.activeInlinePanel) ? this.activeInlinePanel : 'design';
+        }
+        return origToggle.call(this, key);
+    };
+    after('renderEditPanelBody', function () { App.CreatorDesktop.syncBulk(); });
     after('toggleInlinePanel', function () {
         App.CreatorDesktop.renderTabs();
+        App.CreatorDesktop.showExtra();
         // 場面（タイトル・第○問・正解・結果）の切り替えは、右で「デザイン」を開いている時だけ出す。
         // 問題を書く時は、いつも「問題」の画面（ほかの場面はプレビューで見る）
         const v = document.getElementById('creator-view');
-        const design = this.activeInlinePanel === 'design';
+        // ルールの時も、中央はデザインと同じ見え方（問題文と選択肢が写る）。場面の切り替え・選択枠はデザインだけ
+        const isPc = App.CreatorDesktop.isDesktop();
+        const design = this.activeInlinePanel === 'design' || (isPc && this.activeInlinePanel === 'rules');
         if (v) v.classList.toggle('cp-design', design);
+        if (v) v.classList.toggle('cp-rules', isPc && this.activeInlinePanel === 'rules');
+        document.getElementById('creator-preview-slide-tabs')?.classList.toggle('hidden', isPc && this.activeInlinePanel === 'rules');
         // デザインの選択枠（金の線）はデザインを開いている時だけ。問題を書く時に出ると枠が二重に見えた
         try { C.highlightSelectedObject(); } catch (e) { /* noop */ }
         // 書く画面（枠なし）と見え方（16:9）で文字の大きさの決め方が変わるので、切り替えたら当て直す
         if (v && v.classList.contains('cp-on') && v._cpDesign !== design) { v._cpDesign = design; setTimeout(() => { try { C.applyDesignToPreview(); } catch (e) { /* noop */ } }, 0); }
-        if (!design && this.previewSlide && this.previewSlide !== 'question' && App.CreatorDesktop.isDesktop()) this.setPreviewSlide('question');
+        if ((!design || this.activeInlinePanel === 'rules') && this.previewSlide && this.previewSlide !== 'question' && App.CreatorDesktop.isDesktop()) this.setPreviewSlide('question');
     });
     // 入力欄を作り直した直後は文字サイズ（小/中/大）が未反映で小さいまま
     // だったので、作り直すたびにデザインを当て直す（PC・スマホ共通）

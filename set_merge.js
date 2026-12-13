@@ -72,7 +72,7 @@ App.SetMerge = {
         }
         const showId = window.App.State.currentShowId;
         if (!showId || !window.db) { window.App.Ui.showToast('保存済みのセットを読めません（番組IDが未設定です）'); return; }
-        const ov = this.overlay(`<span class="ps-format">${name}</span>別のセットから問題を取り込む`, '<p class="ps-note">読み込み中…</p>');
+        const ov = this.overlay(`<span class="ps-format">${name}</span>他セットから追加`, '<p class="ps-note">読み込み中…</p>');
         const editing = window.App.State.editingSetId;
         window.db.ref(`saved_sets_meta/${showId}`).once('value').then(snap => {
             const meta = snap.val() || {};
@@ -192,7 +192,7 @@ App.SetMerge = {
                     const b = document.createElement('button');
                     b.type = 'button';
                     b.className = 'cm-set-row sm-entry';
-                    b.innerHTML = '<span class="cm-set-label">取り込む</span><span class="cm-set-value">別のセットから問題を取り込む</span>';
+                    b.innerHTML = '<span class="cm-set-label">他セット</span><span class="cm-set-value">他セットから追加</span>';
                     b.onclick = () => { M.closeSheet && M.closeSheet(); App.SetMerge.open(); };
                     // 「問題」のまとまりとして区切る
                     const g = document.createElement('div');

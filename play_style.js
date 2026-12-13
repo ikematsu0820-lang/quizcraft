@@ -222,7 +222,7 @@ App.PlayStyle = {
             : conf.gameType === 'winthrough' ? `${Number(conf.winTarget) || 5}${conf.winBy === 'correct' ? '問正解' : '点'}で勝ち抜け` : '';
         // 点の付け方の名前はルールの「配点」と同じ言葉で（rule_panel.js chips）
         const st = conf.scoreType;
-        const stTxt = st === 'bet' ? '賭ける' : st === 'ranked' ? '早い順に段々' : st === 'time' ? '残り秒数' : st === 'hint' ? 'ヒントが少ないほど高得点'
+        const stTxt = st === 'bet' ? '賭ける' : st === 'ranked' ? '早い順に段々' : st === 'time' ? '残り秒数' : st === 'hint' ? 'ヒント数で段々'
             : st === 'first' ? `先着${parseInt(conf.firstN) || 1}人` : '一律';
         let s = gameTxt ? `${who}・${gameTxt}` : isButton ? `${who}・${stTxt}` : `${who}・${by}`;
         if (!gameTxt && !isButton && st && st !== 'uniform' && st !== 'ranked') s += `・${stTxt}`;

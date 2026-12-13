@@ -527,7 +527,7 @@ App.CreatorMobile = {
         if (!row) {
             row = document.createElement('label');
             row.id = 'cm-note-row';
-            row.innerHTML = '<span>解説</span><input type="text" class="cm-note-in" placeholder="正解のあとに見せる説明" autocomplete="off" enterkeyhint="done">';
+            row.innerHTML = '<span>解説</span><input type="text" class="cm-note-in" placeholder="" autocomplete="off" enterkeyhint="done">';
             row.querySelector('input').addEventListener('input', (e) => {
                 const s = document.querySelector('#creator-outside-opts [data-rvq="commentary"]');
                 if (!s) return;
@@ -547,7 +547,7 @@ App.CreatorMobile = {
             sh.className = 'cs-sheet hidden';
             sh.innerHTML = `<div class="cs-sheet-bg"></div>
                 <div class="cs-sheet-panel">
-                    <label class="cs-field cm-plus-note"><span>解説</span><textarea rows="3" placeholder="標高は3776m。静岡県と山梨県にまたがる"></textarea></label>
+                    <label class="cs-field cm-plus-note"><span>解説</span><textarea rows="3" placeholder=""></textarea></label>
                     <button type="button" class="cs-bulk cm-plus-title">見出しを付ける</button>
                     <button type="button" class="cs-bulk cm-plus-img">画像を入れる</button>
                     <button type="button" class="cs-sheet-ok">閉じる</button>
@@ -734,7 +734,7 @@ App.CreatorMobile = {
             box.innerHTML = `
                 <div class="cm-empty">
                     <div class="cm-empty-title">${isBoardSet ? 'まだ盤面がない' : 'まだ問題がありません'}</div>
-                    ${isBoardSet ? '<div class="cm-empty-sub">「＋ 盤面を作る」からジャンルと点のパネル</div>' : ''}
+                    
                 </div>`;
             return;
         }
@@ -794,7 +794,7 @@ App.CreatorMobile = {
         const d = window.App.Data.currentDesign || {};
         // ルール画面（rule_engine.js WHO）と同じ呼び名
         const MODE = { normal: '一斉', buzz: '早押し', nominate: '指名', turn: '順番' };
-        const SCORE = { uniform: '一律', ranked: '早い順に段々', time: '残り秒数', hint: 'ヒントが少ないほど高得点', first: `先着${parseInt(conf.firstN) || 1}人だけ得点` };
+        const SCORE = { uniform: '一律', ranked: '早い順に段々', time: '残り秒数', hint: 'ヒント数で段々', first: `先着${parseInt(conf.firstN) || 1}人だけ得点` };
         // 入力画面の上の「遊び方：◯◯」と同じ呼び名（rule_engine.js の WHO・HOW）
         const PS = window.App.PlayStyle;
         const playLabel = PS && PS.shortLabel ? PS.shortLabel() : '';
@@ -807,7 +807,7 @@ App.CreatorMobile = {
         if (loss > 0) wrong += `・−${loss}点`;
         rows.push({ key: 'wrong', label: '誤答時', value: wrong });
         const WIN = {
-            score: '得点順',
+            score: '得点制',
             survival: `サバイバル（${conf.survivalLives || 1}回ミスで脱落）`,
             winthrough: `勝ち抜け（${Number(conf.winTarget) || 5}${conf.winBy === 'correct' ? '問正解' : '点'}）`,
             timerace: 'タイムレース（正解数→合計時間）',
@@ -1532,22 +1532,22 @@ App.CreatorInput = {
         const C = window.App.Creator;
         const t = (C && C.currentType) || '';
         const PB = window.App.PanelBoard;
-        const formText = (PB && PB.board && document.getElementById('pbq-board')) ? 'ジャンルと問題（ジャンルが列、点の小さい順に並びます）'
+        const formText = (PB && PB.board && document.getElementById('pbq-board')) ? 'ジャンルと問題'
             : (PB && PB.active && document.getElementById('pb-list')) ? 'パネル'
             : t === 'numgame' ? '項目と数'
             : t.startsWith('ranking') ? '順位と答え'
             : t.startsWith('multi') ? '正解（すべて）'
             : t.startsWith('assoc') ? 'ヒント'
-            : t === 'sort' ? (C && C.sortOpenCount === 0 && C.nextSortRank > 1 ? '並べる項目（順番を決めました）'
-                : `並べる項目（${(C && C.nextSortRank) || 1}番目になる項目の四角をタップ）`)
+            : t === 'sort' ? (C && C.sortOpenCount === 0 && C.nextSortRank > 1 ? '並べる項目（順番決定）'
+                : '並べる項目（正しい順にチェック）')
             : t.startsWith('choice') ? ((C && C.oxMode) ? '〇か×（正解をチェック）' : (C && C.choiceSubtype === 'multi') ? '選択肢（ダウトをチェック）' : '選択肢（正解をチェック）')
             : '';
         // 選択式など（一覧の流れの形式）は一問一答と同じく見出しを出さず、欄の中に「問題文」
         const Mo = window.App.CreatorMobile;
         const lt = !!(Mo && Mo.plainForm());
-        label('cm-sec-q', qArea, (PB && PB.board) ? '盤面のタイトル（空欄なら「パネルクイズ」）' : lt ? '' : '問題文');
+        label('cm-sec-q', qArea, (PB && PB.board) ? '題名' : lt ? '' : '問題文');
         const qt = document.getElementById('question-text');
-        if (qt) qt.placeholder = lt ? '問題文' : 'ここに問題文を入力';
+        if (qt) qt.placeholder = '問題文'; // PCと同じ
         // 一問一答の「見出し」— 問題文の上に出す小さな見出し（ジャンル名など）。
         //   切り替えを「問題文」の横に置き、オンにしても下の欄が押し出されないように
         const chk = document.getElementById('free-title-chk');

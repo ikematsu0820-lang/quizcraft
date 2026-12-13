@@ -80,7 +80,7 @@ App.CreatorScript = {
                 <!-- 解説はいつも見える欄に（「＋」の中だと気づけなかった）。別解は正解の欄に「、」で区切って書く -->
                 <div class="cs-arow cs-nrow hidden">
                     <span class="cs-albl">解説</span>
-                    <input class="cs-n" type="text" enterkeyhint="next" placeholder="正解のあとに見せる説明" autocomplete="off">
+                    <input class="cs-n" type="text" enterkeyhint="next" placeholder="" autocomplete="off">
                 </div>
                 <!-- 解説は、書いてある時・書いている時だけ欄を出す。ほかは「＋ 解説を追加」（ほかの形式とそろえた。2026-12-13） -->
                 <button type="button" class="cs-note-add">＋ 解説を追加</button>
@@ -286,7 +286,7 @@ App.CreatorScript = {
         const lo = this.listType();
         if (!qs.length) {
             // 空のセット: 真ん中に「問題はまだありません」だけ。まとめて貼り付けは下の帯
-            box.insertAdjacentHTML('afterbegin', '<div class="cs-none">まだ問題がありません<small>下のボタンから1問ずつ、またはまとめて追加できます</small></div>');
+            box.insertAdjacentHTML('afterbegin', '<div class="cs-none">まだ問題がありません</div>');
             return;
         }
         const tpl = document.createElement('template');

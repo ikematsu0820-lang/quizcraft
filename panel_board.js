@@ -421,7 +421,7 @@ App.PanelBoard = {
     renumberGenres: function (board) {
         board.querySelectorAll('.pbq-genre').forEach((sec, i) => {
             sec.querySelector('.pbq-chip').style.background = this.CAT_COLORS[i % this.CAT_COLORS.length];
-            sec.querySelector('.pbq-gname').placeholder = `ジャンル${i + 1}（例: ${['文学', '社会', '科学', '芸能', 'ノンジャンル'][i % 5]}）`;
+            sec.querySelector('.pbq-gname').placeholder = `ジャンル${i + 1}`;
         });
         this.showGenre(board, this._gTab || 0);
     },
