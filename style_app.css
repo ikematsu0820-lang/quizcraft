@@ -642,6 +642,7 @@ body.qc-auth-wait::after { content: '読み込み中'; position: fixed; left: 0;
     border: 1px solid var(--qc-line) !important; color: var(--qc-text) !important; font-size: 1rem !important;
 }
 .studio-mode-note { margin: -6px 2px 14px; color: var(--qc-sub); font-size: 0.82rem; line-height: 1.5; }
+#studio-solo-rules { margin: 0 0 14px; }
 /* 2つのチェックは、押せる範囲の広い行に（チェックの箱は金） */
 #studio-loader-ui label { min-height: 40px; }
 #studio-loader-ui input[type="checkbox"] { width: 20px; height: 20px; transform: none !important; accent-color: var(--qc-accent); }

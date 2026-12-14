@@ -401,7 +401,7 @@ App.Config = {
     // 1人で挑戦するときのルール — 司会者が読み込み時に「ソロモード」を
     // 選んだ時だけ使う（ふだんはセットの解答権・勝利条件のまま）。
     // タイムショック風なら、制限時間を「セット全体の持ち時間」にする。
-    _renderSoloRules: function (box, conf, onChange) {
+    _renderSoloRules: function (box, conf, onChange, plain) {
         if (!box) return;
         const selStyle = 'width:100%; margin:0; padding:6px 8px; background:#1b1b20; border:1px solid #3a3a42; border-radius:8px; color:#fff; font-size:var(--fs-sm);';
         const life = conf.soloLife === undefined ? 3 : Number(conf.soloLife);
@@ -416,7 +416,7 @@ App.Config = {
             ${row('クリア', `<span class="rp-num"><input type="number" id="conf-solo-clear" value="${clear || ''}" min="0" step="1" inputmode="numeric" placeholder="最後まで"><span class="rp-num-unit">問正解</span></span>`)}`;
         // 段を上がる（1問ごとに価値が上がる・保証ライン・降りる・助け）— RulePanel がある画面だけ
         const ladder = RP ? this._ladderFields(conf) : '';
-        box.innerHTML = this.advancedBlock('solo', inner + ladder, null, '1人プレイ');
+        box.innerHTML = plain ? inner + ladder : this.advancedBlock('solo', inner + ladder, null, '1人プレイ');
         this.wireAdvancedBlocks(box);
         if (RP) this._wireLadder(box, conf, onChange);
         const l = box.querySelector('#conf-solo-life');

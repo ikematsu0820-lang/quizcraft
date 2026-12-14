@@ -425,7 +425,7 @@ App.RulePanel = {
         // ニアピン: ぴったり当てた人に上乗せ
         if (ctx.nearPin) basic += this.row('ピタリ賞', this.num('rp-near-exact', Number(conf.nearExactBonus) || 0, '点', { zero: 'なし' }));
 
-        // ボーナス — 一番早い正解者・連続正解（毎回同じ／1問ごとに増える）・全問正解・正解したら待たずに次へ（司会者なし）
+        // ボーナス — 一番早い正解者・連続正解（毎回同じ／1問ごとに増える）・全問正解（正解のあとすぐ次へは、司会者なしの待合室で選ぶ）
         const streak = Number(conf.streakBonus) || 0;
         let adv = '';
         if (canRanked.ok) adv += this.row('一番乗りボーナス', this.num('rp-fast', Number(conf.fastBonus) || 0, '点', { zero: 'なし' }));
@@ -433,7 +433,6 @@ App.RulePanel = {
         // 連答権（G20）— 連続が切れるのは自分の誤答だけか、ほかの人の正解でも切れるか
         if (streak > 0) adv += this.row('途切れ', this.select('rp-streak-break', [{ v: 'self', t: '自分の誤答' }, { v: 'others', t: '他人の正解も' }], conf.streakBreak === 'others' ? 'others' : 'self'));
         if (RE.can('allCorrectBonus', ctx).ok) adv += this.row('全問正解', this.num('rp-allcor', Number(conf.allCorrectBonus) || 0, '点', { zero: 'なし' }));
-        adv += this.row('自動進行', this.select('rp-auto-next', [{ v: 'wait', t: '正解表示' }, { v: 'next', t: 'すぐ次へ' }], conf.autoNextOnCorrect ? 'next' : 'wait'));
 
         box.innerHTML = `
             ${this.head('配点')}
@@ -470,7 +469,6 @@ App.RulePanel = {
         on('rp-near-exact', v => { conf.nearExactBonus = Math.max(0, parseInt(v) || 0); });
         on('rp-fast', v => { conf.fastBonus = Math.max(0, parseInt(v) || 0); });
         on('rp-allcor', v => { conf.allCorrectBonus = Math.max(0, parseInt(v) || 0); });
-        on('rp-auto-next', v => { conf.autoNextOnCorrect = v === 'next'; });
     },
 
     // ---------------------------------------------------------
@@ -646,7 +644,8 @@ App.RulePanel = {
             bindN('rp-tp-rows', 'tpRows'); bindN('rp-tp-cols', 'tpCols');
             return;
         }
-        const gt = (conf.gameType === 'timerace' && canRace.ok) ? 'timerace' : (types.some(t => t.value === conf.gameType) ? conf.gameType : 'score');
+        const fixed = RE.fixedWin(ctx, conf);
+        const gt = fixed ? 'score' : (conf.gameType === 'timerace' && canRace.ok) ? 'timerace' : (types.some(t => t.value === conf.gameType) ? conf.gameType : 'score');
         conf.gameType = gt;
         const numSel = (id, list, val, fmt) => this.select(id, list.map(n => ({ v: n, t: fmt(n) })), val);
         let basic = '', adv = '', notes = [];
@@ -679,14 +678,13 @@ App.RulePanel = {
 
         box.innerHTML = `
             ${this.head('勝利条件')}
-            ${this.tiles('gameType', types, gt)}
+            ${fixed ? '<p class="rp-fixed" id="rp-win-fixed"><b>得点の多い人</b></p>' : this.tiles('gameType', types, gt)}
             ${basic}
             ${this.adv(adv + `
             ${this.head('結果')}
             ${this.row('1問ごと', this.select('rp-result-each', [{ v: 'show', t: 'あり' }, { v: 'skip', t: 'なし' }], conf.resultEachQ === 'skip' ? 'skip' : 'show'))}
-            ${this.row('解答者の画面', this.select('rp-score-view', [{ v: 'score', t: '得点のみ' }, { v: 'score_rank', t: '得点と順位' }, { v: 'none', t: 'なし' }], conf.playerScoreView || 'score'))}`)}
-            <div id="gametype-solo"></div>`;
-        this.Cfg()._renderSoloRules(box.querySelector('#gametype-solo'), conf, () => this.soft());
+            ${this.row('解答者の画面', this.select('rp-score-view', [{ v: 'score', t: '得点のみ' }, { v: 'score_rank', t: '得点と順位' }, { v: 'none', t: 'なし' }], conf.playerScoreView || 'score'))}`)}`;
+        // 1人プレイの決まり（ミス上限・クリア・段）は、出題の時にソロ挑戦を選ぶ所へ移した（host_studio.js loadProgramList）
         box.querySelectorAll('[data-rp="gameType"]').forEach(b => {
             b.onclick = () => { if (conf.gameType !== b.dataset.val) { conf.gameType = b.dataset.val; this.changed(); } };
         });

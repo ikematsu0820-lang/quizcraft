@@ -28,6 +28,7 @@ App.AutoHost = {
         }
         data.config = conf;
         this.sec = parseInt(conf.timeLimitSeconds) || this.DEFAULT_SEC;
+        this.afterNext = !!conf.autoNextOnCorrect; // 前にセットへ保存した値があれば、それを最初に
         this.active = true;
         this.started = false;
         this.finished = false;
@@ -78,6 +79,8 @@ App.AutoHost = {
         const qr = L.qrSvg ? L.qrSvg(url) : '';
         let name = '';
         try { name = localStorage.getItem('qs_player_last_name') || ''; } catch (e) { }
+        // 正解のあと — 正解発表を見せる／すぐ次へ（2026-12-14 ルールの配点から、ここへ移した。この遊びの間だけ）
+        const afterNext = !!this.afterNext;
         v.innerHTML = `
             <div class="ah-box">
                 <div class="ah-top"><button type="button" class="ah-back">やめる</button><span class="ah-tag">司会者なし</span></div>
@@ -91,12 +94,21 @@ App.AutoHost = {
                 <div class="ah-players"></div>
                 <div class="ah-k">あなたの名前</div>
                 <input type="text" id="ah-name" class="modern-input" placeholder="ニックネーム" maxlength="20" value="${this.esc(name)}">
+                <div class="ah-k">正解のあと</div>
+                <div class="seg-ctl ah-seg" role="radiogroup" aria-label="正解のあと">${[['wait', '正解発表'], ['next', 'すぐ次へ']].map(([val, t]) =>
+                    `<button type="button" role="radio" data-v="${val}" aria-checked="${(val === 'next') === afterNext}" class="${(val === 'next') === afterNext ? 'on' : ''}">${t}</button>`).join('')}</div>
                 <button type="button" class="ah-go landing-btn btn-player-modern">参加して始める</button>
                 <p class="ah-note">1問${this.sec}秒・全員が答えたら次へ。終わるまでこの画面を閉じない</p>
             </div>`;
         window.App.Ui.showView(v);
         v.querySelector('.ah-back').onclick = () => this.quit();
         v.querySelector('.ah-go').onclick = () => this.begin();
+        v.querySelectorAll('.ah-seg button').forEach(b => {
+            b.onclick = () => {
+                this.afterNext = b.dataset.v === 'next';
+                v.querySelectorAll('.ah-seg button').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-checked', on); });
+            };
+        });
         if (this._pl) this._pl.off('value', this._plCb);
         this._pl = window.db.ref(`rooms/${code}/players`);
         // 外す時は自分の受け取り口だけ（off() だけだと、同じ端末の司会者の受け取り口まで外れる）
@@ -153,7 +165,7 @@ App.AutoHost = {
         }
         let wait = step === 0 ? 300 : (this.WAIT[step] || this.WAIT.other);
         // 「正解したらすぐ次へ」: 正解を見せる段階は短く
-        if ((App.Data.currentConfig || {}).autoNextOnCorrect && (step === 4 || step === 5)) wait = 900;
+        if (this.afterNext && (step === 4 || step === 5)) wait = 900;
         // 配点「賭ける」: 全員が賭けるまで待つ（最長15秒）
         if (step === 1 && S.isBetting && S.isBetting()) {
             const ps = Object.values(App.Data.players || {}).filter(p => p && p.isAlive !== false && !p.cleared);

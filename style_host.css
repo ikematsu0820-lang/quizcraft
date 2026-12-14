@@ -6328,6 +6328,8 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
 #auto-host-view .ah-players { display: flex; flex-wrap: wrap; gap: 6px; min-height: 8px; }
 #auto-host-view .ah-players span { background: #1b1b20; color: #e5e5e8; border-radius: 999px; padding: 3px 10px; font-size: 0.85rem; }
 #auto-host-view .ah-go { width: 100%; margin-top: 4px; }
+#auto-host-view .ah-seg { display: flex; }
+#auto-host-view .ah-seg button { flex: 1 1 0; min-height: 40px; cursor: pointer; }
 #ah-bar { position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 9000; display: flex; align-items: center; gap: 10px; background: rgba(20, 20, 24, 0.94); border: 1px solid #2c2c33; border-radius: 999px; padding: 5px 6px 5px 14px; font-size: 0.78rem; color: #c9c9cf; white-space: nowrap; }
 #ah-bar b { color: #c9a24a; }
 #ah-bar .ah-bar-quit { background: #26262c; color: #e5e5e8; border: none; border-radius: 999px; padding: 5px 12px; font-weight: 700; font-size: 0.78rem; cursor: pointer; }

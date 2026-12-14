@@ -106,13 +106,19 @@ App.RuleEngine = {
     // ルール画面の1画面に出す項目（2026-12-14 持ち主と決めた）— ほかは「詳細設定」の5タブだけに出す
     //   ゲームの性格を決める物（解答権・解答形式・配点・減点・勝ち方・時間）だけ。
     //   選べない物（決まった値の文字）は1画面に出さない。画面（rule_panel.js）はこの表だけを見て並べる
+    // 勝ち方が決まっている形式（パネル・ダウト・ブラックジャック）。陣取りは自分の勝ち方（パネルの枚数）を持つ
+    fixedWin: function (ctx, conf) {
+        if (conf && conf.gameType === 'territory') return false;
+        return !!(ctx && (ctx.isPanel || ctx.isDobon || ctx.isBlackjack));
+    },
+
     mainRules: function (ctx, conf) {
         const s = [
             '[data-rp="mode"]', '[data-rp="answerBy"]',
             '[data-rp="scoreType"]', '#rp-uniform', '#rp-first-n', '#rp-bet-zero', '#rp-time-per', '#score-type-sheet-detail',
             '#rp-sort-part', '#rp-sort-pts', '#rp-sort-min', '#rp-near-exact',
             '#rp-deduct',
-            '[data-rp="gameType"]', '#rp-lives', '#rp-win-target', '#rp-tp-rows', '#rp-tp-cols',
+            '[data-rp="gameType"]', '#rp-win-fixed', '#rp-lives', '#rp-win-target', '#rp-tp-rows', '#rp-tp-cols',
             '[data-rp="tclock"]', '#rp-t-secs',
         ];
         // パネル: 次のパネルの選び方と得点は遊びの中心
@@ -299,6 +305,8 @@ App.RuleEngine = {
             }
         }
         if (['panel', 'variable'].includes(conf.gameType)) conf.gameType = 'score';
+        // パネル（陣取り以外）とカードの形式は、得点の多い人が勝ち（勝ち方は選ばない）— 2026-12-14 持ち主と決めた
+        if (this.fixedWin(ctx, conf)) conf.gameType = 'score';
         if (Number(conf.answerSec) > 0 && !this.can('answerSec', ctx).ok) conf.answerSec = 0;
         // 1人ずつ答える解答権でない時は、1人ずつの持ち時間・時限爆弾は成り立たない
         const oneByOne = ['buzz', 'turn', 'nominate'].includes(ctx.mode) && !ctx.isBlackjack;

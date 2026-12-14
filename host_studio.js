@@ -534,9 +534,13 @@ App.Studio = {
 
     // 読込画面でホストが「ソロモード」を選んだ場合、セット側に保存されて
     // いる解答権を無視してこのセッション限定でソロ対戦に上書きする。
+    // 1人プレイの決まり — ソロ挑戦を選んだ所で、選んだセットの値から直せる（この出題の間だけ）
+    SOLO_KEYS: ['soloLife', 'soloClearCount', 'soloLadder', 'ladderValues', 'ladderSafe', 'ladderMiss', 'ladderWalk', 'ladderConfirm', 'ladderFifty', 'ladderPass'],
     applyForcedMode: function (config) {
         if (this._forcedMode !== 'solo') return config;
         config.mode = 'solo';
+        const sc = this._soloConf || {};
+        this.SOLO_KEYS.forEach(k => { if (sc[k] !== undefined) config[k] = sc[k]; });
         if (config.soloLife === undefined) config.soloLife = 3;
         if (config.soloStyle === undefined) config.soloStyle = 'manual';
         if (config.soloTimeType === undefined) config.soloTimeType = 'per_q';
@@ -573,7 +577,25 @@ App.Studio = {
             }
             // 2つの違いを1行で（選んでいる方の説明）
             const note = document.getElementById('studio-mode-note');
-            if (note) note.textContent = isSolo ? '1人ずつ挑戦する。ライフとクリア条件はセットのルールのとおり' : 'セットのルールのとおり、みんなで答える';
+            if (note) note.textContent = isSolo ? '1人ずつの挑戦' : 'セットのルールのとおり、みんなで答える';
+            // ソロ挑戦の決まり（ミス上限・クリア・段）— 2026-12-14 セットのルールの「勝敗」から、ここへ移した
+            const sb = document.getElementById('studio-solo-rules');
+            if (sb) {
+                sb.classList.toggle('hidden', !isSolo);
+                const Cfg = window.App.Config;
+                if (isSolo && Cfg && Cfg._renderSoloRules) Cfg._renderSoloRules(sb, this._soloConf, null, true);
+                else sb.innerHTML = '';
+            }
+        };
+        // 選んだセットの1人プレイの値（無ければ既定）
+        this._soloConf = {};
+        const pickSolo = () => {
+            const v = select.value || '';
+            const c = v.startsWith('set:') ? ((this.localSetsCache[v.slice(4)] || {}).config)
+                : v.startsWith('prog:') ? ((((this.localProgramsCache[v.slice(5)] || {}).playlist || [])[0] || {}).config) : null;
+            this._soloConf = {};
+            this.SOLO_KEYS.forEach(k => { if (c && c[k] !== undefined) this._soloConf[k] = c[k]; });
+            paintModeBtns();
         };
         if (normalBtn) normalBtn.onclick = () => { this._forcedMode = null; paintModeBtns(); };
         if (soloBtn) soloBtn.onclick = () => { this._forcedMode = 'solo'; paintModeBtns(); };
@@ -659,6 +681,7 @@ App.Studio = {
         const shuffleChk = document.getElementById('studio-opt-shuffle');
         select.onchange = () => {
             btn.disabled = (select.value === "");
+            pickSolo();
             if (shuffleChk && select.value.startsWith('set:')) {
                 const set = this.localSetsCache[select.value.slice(4)];
                 shuffleChk.checked = !!(set && set.config && set.config.shuffleQuestions === true);
@@ -670,7 +693,7 @@ App.Studio = {
             if (!val) return;
 
             if (this._forcedMode === 'solo') {
-                const ok = await window.App.Dialog.confirm('・1人ずつの挑戦になり、セットの「解答権」は使いません\n・ライフとクリア条件は、セットのルール「1人で挑戦するとき」の設定を使います\n・制限時間はセットの設定のままです', { title: 'ソロ挑戦で始めます', ok: '始める' });
+                const ok = await window.App.Dialog.confirm('・1人ずつの挑戦になり、セットの「解答権」は使いません\n・制限時間はセットの設定のままです', { title: 'ソロ挑戦で始めます', ok: '始める' });
                 if (!ok) return;
             }
 
