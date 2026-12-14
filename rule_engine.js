@@ -200,6 +200,11 @@ App.RuleEngine = {
             ok: (ctx, conf) => conf.timeLimitEnabled === 'on' && (parseFloat(conf.timeLimitSeconds) || 0) > 0 && (conf.timerKind || 'per_q') === 'per_q',
             why: '「残り秒数」は、1問ごとの制限時間がある時に使えます',
         },
+        // 配点：ニアピンの近い順（1位◯点・2位◯点…）
+        scoreNear: {
+            ok: (ctx) => ctx.nearPin,
+            why: '「近い順」は数字予想の一斉（ニアピン）で使えます',
+        },
         // 配点：ヒント数に応じて傾斜（連想クイズだけ）
         scoreHint: {
             ok: (ctx) => ctx.isAssoc,
@@ -287,6 +292,7 @@ App.RuleEngine = {
         if (conf.scoreType === 'hint' && !this.can('scoreHint', ctx).ok) {
             conf.scoreType = 'uniform';
         }
+        if (conf.scoreType === 'near' && !this.can('scoreNear', ctx).ok) conf.scoreType = 'uniform';
         if (conf.scoreType === 'first_come') conf.scoreType = 'uniform'; // 廃止済み
         if (conf.scoreType === 'first' && !this.can('scoreFirst', ctx).ok) conf.scoreType = 'uniform';
         if (!this.can('wrongDeduct', ctx).ok) { if (Number(conf.wrongDeduct) > 0) conf.wrongDeduct = 0; if (Number(conf.buzzDeduct) > 0) conf.buzzDeduct = 0; }
@@ -398,6 +404,8 @@ App.RuleEngine = {
             // 並べ替えの「合った数×点」— 全部合えば 項目の数×点（部分点より必ず多い）
             const n = Array.isArray(q.correct) ? q.correct.length : String(q.correct || '').length;
             pts = n * (Number(c.sortPartPts) || 1);
+        } else if (c.scoreType === 'near') {
+            pts = this.nearRankPts(c, info.nearRank);
         } else {
             pts = this.pointsForCorrect(c, q, info.rank === undefined ? null : info.rank);
         }
@@ -451,6 +459,27 @@ App.RuleEngine = {
     nearDiff: function (q, ans) {
         const a = this.nearValue(ans), c = this.nearValue(q && q.correct);
         return a === null || c === null ? null : Math.abs(a - c);
+    },
+    // 近い順の順位（0始まり。同じ差は同じ順位で、次の順位は人数分とばす）。list は { id, lastAnswer }
+    nearRanks: function (q, list) {
+        const ds = (list || []).map(p => ({ id: p.id, d: this.nearDiff(q, p.lastAnswer) })).filter(x => x.d !== null);
+        const out = {};
+        ds.forEach(x => { out[x.id] = ds.filter(y => y.d < x.d).length; });
+        return out;
+    },
+    // 近い順の点 — 1位・2位…の表（早い人ほど高得点と同じ rankPts）、それより下は rankOtherPts（無ければ0点）
+    nearRankPts: function (conf, rank) {
+        const c = conf || {};
+        const table = Array.isArray(c.rankPts) && c.rankPts.length ? c.rankPts : [10, 5, 3];
+        const other = c.rankOtherPts !== undefined && c.rankOtherPts !== '' ? Number(c.rankOtherPts) || 0 : 0;
+        if (rank === null || rank === undefined) return 0;
+        return rank < table.length ? (Number(table[rank]) || 0) : other;
+    },
+    // 〇を付ける人 — 一番近い人たち（同じ差は全員）。配点が「近い順」なら、点が入る順位の人みんな
+    nearWinIds: function (conf, q, list) {
+        if ((conf || {}).scoreType !== 'near') return this.nearWinners(q, list);
+        const rk = this.nearRanks(q, list);
+        return Object.keys(rk).filter(id => this.nearRankPts(conf, rk[id]) > 0);
     },
     // 一番近い人たち（同じ差は全員）。list は { id, lastAnswer }
     nearWinners: function (q, list) {
@@ -602,6 +631,7 @@ App.RuleEngine = {
         else if (st === 'ranked') gain = '正解すると速い順に傾斜した点';
         else if (st === 'time') gain = `正解すると残り秒数×${Number(c.timePtsPer) || 1}点`;
         else if (st === 'hint') gain = '正解すると少ないヒントほど高い点';
+        else if (st === 'near' && ctx.nearPin) gain = '正解に近い順に点（1位・2位…）';
         else if (st === 'bet' && this.can('scoreBet', ctx).ok) gain = `問題の前に見出しだけ見て持ち点まで賭け（0点の人は${this.betMax(c, 0)}点まで）、正解なら賭けた点が増え、誤答なら減る`
         else if (st === 'first') gain = `先着${parseInt(c.firstN) || 1}人だけ得点`;
         else if (c.gameType === 'survival') gain = '';

@@ -3099,7 +3099,11 @@ App.Studio = {
         const conf = App.Data.currentConfig || {};
         const rank = Object.keys(this._qWinners || {}).length;
         const info = { rank, bet: this.betOf(p), streak: ((p && p.streak) || 0) + 1, ms: window.App.RuleEngine ? window.App.RuleEngine.answerElapsedMs(p, this._answerOpenAt) : null };
-        if (RE && RE.isNear(conf, q)) info.exact = RE.nearDiff(q, p && p.lastAnswer) === 0;
+        if (RE && RE.isNear(conf, q)) {
+            info.exact = RE.nearDiff(q, p && p.lastAnswer) === 0;
+            const nr = this._nearRank;
+            if (nr && nr.qi === App.State.currentQIndex && p && p.id !== undefined) info.nearRank = nr.ranks[p.id];
+        }
         // 横取りで正解したら +◯点（G19）
         if (this._stealFrom && Number(conf.stealBonus) > 0) return (RE ? RE.correctPoints(conf, q, info) : ((q && q.points) || 1)) + Number(conf.stealBonus);
         if (q && q.type && q.type.startsWith('assoc')) {
@@ -4450,7 +4454,8 @@ App.Studio = {
         //   答えが増えたら付け直す。司会者が手で変えたら、その問題はもう自動で付けない
         const nk = `${qi}:near`;
         if (near && !this._kbAuto[nk] && list.length && (waitingN === 0 || [3, 4].includes(this.currentStepId)) && this.currentStepId < 5) {
-            const wins = new Set(RE.nearWinners(q, list));
+            const wins = new Set(RE.nearWinIds(App.Data.currentConfig || {}, q, list));
+            this._nearRank = { qi, ranks: RE.nearRanks(q, list) };
             list.forEach(p => { const want = wins.has(p.id) ? 'win' : 'lose'; if (res(p) !== want) this.updatePlayerScore(p.id, want === 'win', true); });
         }
         // 正解と同じ文字は、先に〇を付ける（あとで司会者が変えられる）
@@ -4771,7 +4776,7 @@ App.Studio = {
             // 答えを出していない人に✕を付けた時は「無回答」の扱い（最初は点を引かない）
             const noAns = p.lastAnswer === null || p.lastAnswer === undefined || p.lastAnswer === '';
             const loss = noAns && window.App.RuleEngine ? window.App.RuleEngine.noAnswerLoss(config, q, this.betOf(p)) : this._wrongLoss(q, p);
-            const pts = isCorrect ? this._correctPts(p, q) : -loss;
+            const pts = isCorrect ? this._correctPts(Object.assign({ id: playerId }, p), q) : -loss;
             const result = isCorrect ? 'win' : 'lose';
             const extra = this._resultFields(p, isCorrect);
             if (config.mode === 'normal') {
@@ -5043,7 +5048,13 @@ App.Studio = {
             const conf = App.Data.currentConfig || {};
             const RE = window.App.RuleEngine;
             const repts = {};
-            if (RE && (['first', 'ranked', 'time'].includes(conf.scoreType) || Number(conf.fastBonus) > 0)) {
+            if (RE && conf.scoreType === 'near' && RE.isNear(conf, q)) {
+                // ニアピンの近い順 — 答えた人みんなの中の順位で点を付け直す
+                const all = [];
+                snap.forEach(ps => { const p = ps.val(); if (p && p.lastAnswer !== null && p.lastAnswer !== undefined && p.lastAnswer !== '') all.push({ id: ps.key, lastAnswer: p.lastAnswer }); });
+                const rk = RE.nearRanks(q, all);
+                snap.forEach(ps => { const p = ps.val(); if (p && !p.lastResult && p.pendingResult === 'win') repts[ps.key] = RE.correctPoints(conf, q, { nearRank: rk[ps.key], exact: RE.nearDiff(q, p.lastAnswer) === 0, streak: (p.streak || 0) + 1 }); });
+            } else if (RE && (['first', 'ranked', 'time'].includes(conf.scoreType) || Number(conf.fastBonus) > 0)) {
                 const openAt = this._answerOpenAt || null;
                 const wins = [];
                 snap.forEach(ps => { const p = ps.val(); if (p && !p.lastResult && p.pendingResult === 'win') wins.push({ key: ps.key, p, ms: RE.answerElapsedMs(p, openAt) }); });

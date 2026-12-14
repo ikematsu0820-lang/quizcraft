@@ -173,7 +173,7 @@ App.RulePanel = {
         out.push([who, ctx.isPanel ? '口頭' : how].filter(Boolean).join('・'));
         if (!['timerace', 'territory', 'survival'].includes(c.gameType)) {
             const st = c.scoreType;
-            out.push(st === 'bet' ? '賭ける' : st === 'ranked' ? '早い人ほど高得点' : st === 'time' ? '残り秒数' : st === 'hint' ? '少ないヒントほど高得点'
+            out.push(st === 'bet' ? '賭ける' : st === 'ranked' ? '早い人ほど高得点' : st === 'near' ? '近い順' : st === 'time' ? '残り秒数' : st === 'hint' ? '少ないヒントほど高得点'
                 : st === 'first' ? `先着${parseInt(c.firstN) || 1}人` : `${(c.uniformPts !== undefined && c.uniformPts !== '') ? c.uniformPts : 1}点`);
         }
         const loss = Number(c.wrongDeduct) || (c.mode === 'buzz' ? Number(c.buzzDeduct) || 0 : 0);
@@ -389,6 +389,7 @@ App.RulePanel = {
             .concat(canRanked.ok && RE.can('scoreTime', ctx, conf).ok ? [{ value: 'time', label: '残り秒数' }] : [])
             .concat((conf.mode === 'normal' || ctx.wbContinue) && RE.can('scoreFirst', ctx).ok ? [{ value: 'first', label: '先着' }] : [])
             .concat(canHint.ok ? [{ value: 'hint', label: '少ないヒントほど高得点' }] : [])
+            .concat(RE.can('scoreNear', ctx).ok ? [{ value: 'near', label: '近い順' }] : [])
             .concat(RE.can('scoreBet', ctx).ok && !ctx.nearPin ? [{ value: 'bet', label: '賭ける' }] : []);
         const isRanked = ['ranked', 'time'].includes(conf.scoreType) && types.some(t => t.value === conf.scoreType);
         const st = isRanked ? conf.scoreType : (types.some(t => t.value === conf.scoreType) ? conf.scoreType : 'uniform');
@@ -439,14 +440,20 @@ App.RulePanel = {
             ${this.tiles('scoreType', types, st)}
             ${basic}
             ${this.adv(adv)}`;
-        if (st === 'hint' || st === 'ranked') {
-            this.Cfg().renderScoreDetailInSheet(st, conf);
+        if (st === 'hint' || st === 'ranked' || st === 'near') {
+            // 近い順は、早い人ほど高得点と同じ「1位・2位…の点」の表
+            this.Cfg().renderScoreDetailInSheet(st === 'near' ? 'ranked' : st, conf);
             box.querySelectorAll('#score-type-sheet-detail input').forEach(inp => {
                 inp.addEventListener('input', () => { this.Cfg()._collectScoreDetailFromSheet(conf); this.soft(); });
             });
         }
         box.querySelectorAll('[data-rp="scoreType"]').forEach(b => {
-            b.onclick = () => { conf.scoreType = b.dataset.val; this.changed(); };
+            b.onclick = () => {
+                conf.scoreType = b.dataset.val;
+                // 近い順は、表より下の人は0点から（〇は点が入る人だけ）。早い人ほど高得点とは同じ形式で並ばないので、表を共用する
+                if (conf.scoreType === 'near') conf.rankOtherPts = 0;
+                this.changed();
+            };
         });
         const u = box.querySelector('#rp-uniform');
         if (u) u.oninput = u.onchange = () => { conf.uniformPts = u.value === '' ? '' : Math.max(0, parseInt(u.value) || 0); this.soft(); };
