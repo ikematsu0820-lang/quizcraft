@@ -5344,7 +5344,7 @@ select.seg-src { display: none !important; }
 #cm-sheet-body #creator-inline-design div:has(> select.seg-src) > span { order: -1; flex: 0 0 5em; font-size: var(--fs-sm) !important; color: #8b8b95 !important; text-align: left; }
 #cm-sheet-body #creator-inline-design div:has(> select.seg-src) > .seg-ctl { flex: 1 1 auto; }
 /* 下から出るパネルのオン/オフもスイッチに（名前を左、スイッチを右） */
-#cm-sheet-body label:has(> input[type="checkbox"]) {
+#cm-sheet-body label:not(.hidden):has(> input[type="checkbox"]) {
     display: flex !important; flex-direction: row-reverse !important; justify-content: space-between !important;
     align-items: center !important; gap: 10px; min-height: 40px; font-size: var(--fs-sm) !important; color: #e5e5e8 !important;
 }

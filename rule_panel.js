@@ -67,11 +67,10 @@ App.RulePanel = {
         if (!box) return;
         const parts = [...box.querySelectorAll('.rp-adv-src, details.rule-adv')].filter(el => !el.parentElement.closest('.rp-adv-src, details.rule-adv'));
         if (!parts.length) return;
-        const html = this.Cfg().advancedBlock('rules_' + key, '<div class="rp-adv-in"></div>');
-        const tmp = document.createElement('div');
-        tmp.innerHTML = html;
-        const det = tmp.firstElementChild;
-        const body = det.querySelector('.rp-adv-in');
+        // 2026-12-14: 折りたたみはやめた。主な項目は1画面、全部は詳細設定の5タブ（applyView）なので、タブの中は全部並べる
+        const det = document.createElement('div');
+        det.className = 'rp-adv-in';
+        const body = det;
         parts.forEach(el => {
             if (el.matches('details')) {
                 const sum = el.querySelector(':scope > summary');
@@ -86,7 +85,6 @@ App.RulePanel = {
         });
         if (!body.textContent.trim() && !body.querySelector('input,select,button')) return;
         box.appendChild(det);
-        this.Cfg().wireAdvancedBlocks(box);
     },
     note: function (t) { return t ? `<p class="rule-adv-note">${t}</p>` : ''; },
     // 名前だけでは何が起きるか分からない物を選んだ時だけ、結果を1行で（説明ではなく「こうなる」）
@@ -111,6 +109,43 @@ App.RulePanel = {
         this.renderTime(document.getElementById('creator-inline-timelimit'));
         [['creator-inline-mode-body', 'fmt'], ['creator-inline-correct', 'correct'], ['creator-inline-wrong-body', 'wrong'], ['creator-inline-gametype', 'win'], ['creator-inline-timelimit', 'time']]
             .forEach(([id, k]) => this.gather(document.getElementById(id), k));
+        this.applyView();
+    },
+
+    // 1画面（主な項目だけ）と詳細設定（5タブで全部）の出し分け — 主な項目は rule_engine.js の mainRules
+    BODY_IDS: ['creator-inline-mode-body', 'creator-inline-correct', 'creator-inline-wrong-body', 'creator-inline-gametype', 'creator-inline-timelimit'],
+    isMainView: function () {
+        const C = window.App.Creator;
+        return !C || !C.rulesSubTab || C.rulesSubTab === 'main';
+    },
+    applyView: function () {
+        const root = document.getElementById('creator-inline-rules');
+        if (!root || !this._conf) return;
+        const main = this.isMainView();
+        root.classList.toggle('rp-main-view', main);
+        // 隠すのは .hidden で（行によっては display を直接書いているため）。自分で隠した物だけ戻す
+        root.querySelectorAll('.rp-off').forEach(el => el.classList.remove('rp-off', 'hidden'));
+        const off = (el) => { if (!el.classList.contains('hidden')) el.classList.add('rp-off', 'hidden'); };
+        const bodies = this.BODY_IDS.map(id => document.getElementById(id)).filter(Boolean);
+        // 詳細設定の5タブでは、各タブの折りたたみを開いたままにする（全部を並べる）
+        if (!main) { bodies.forEach(b => b.querySelectorAll('details.rule-adv').forEach(d => { d.open = true; })); return; }
+        const sels = this.RE().mainRules(this.ctx(), this._conf).join(',');
+        bodies.forEach(b => {
+            const items = new Set([...b.querySelectorAll(sels)].map(el => el.closest('.rp-row, .rp-tiles') || el));
+            // 札の並びは名前が無いので、すぐ上の見出しも残す
+            // 札の並びや「1人」のように名前だけでは分からない物は、すぐ上の見出しも残す
+            [...items].forEach(it => { const h = it.previousElementSibling; if (h && h.matches('.rp-head')) items.add(h); });
+            const list = [...items];
+            const prune = (el) => {
+                [...el.children].forEach(ch => {
+                    if (items.has(ch)) return;
+                    if (list.some(it => ch.contains(it))) { if (ch.tagName === 'DETAILS') ch.open = true; prune(ch); }
+                    else off(ch);
+                });
+            };
+            prune(b);
+            if (!list.length) off(b);
+        });
     },
 
     changed: function () {

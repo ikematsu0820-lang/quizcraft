@@ -103,6 +103,27 @@ App.RuleEngine = {
         ];
     },
 
+    // ルール画面の1画面に出す項目（2026-12-14 持ち主と決めた）— ほかは「詳細設定」の5タブだけに出す
+    //   ゲームの性格を決める物（解答権・解答形式・配点・減点・勝ち方・時間）だけ。
+    //   選べない物（決まった値の文字）は1画面に出さない。画面（rule_panel.js）はこの表だけを見て並べる
+    mainRules: function (ctx, conf) {
+        const s = [
+            '[data-rp="mode"]', '[data-rp="answerBy"]',
+            '[data-rp="scoreType"]', '#rp-uniform', '#rp-first-n', '#rp-bet-zero', '#rp-time-per', '#score-type-sheet-detail',
+            '#rp-sort-part', '#rp-sort-pts', '#rp-sort-min', '#rp-near-exact',
+            '#rp-deduct',
+            '[data-rp="gameType"]', '#rp-lives', '#rp-win-target', '#rp-tp-rows', '#rp-tp-cols',
+            '[data-rp="tclock"]', '#rp-t-secs',
+        ];
+        // パネル: 次のパネルの選び方と得点は遊びの中心
+        if (ctx.isPanel) s.push('#rp-pb-pick', '#rp-pb-score');
+        // 順番・指名: 1人◯秒が遊びの中心（多答のリレーなど）
+        if (['turn', 'nominate'].includes((conf && conf.mode) || '')) s.push('#rp-answer-sec');
+        // 連想: ヒントを開く間隔がテンポを決める
+        if (ctx.isAssoc) s.push('#rp-hint-sec');
+        return s;
+    },
+
     // 呼び名は全部ここから（遊び方を選ぶ画面・ルール画面・セット設定の一覧・入力画面の札で同じ名前）
     //   だれが答えるか（解答権）
     WHO: {

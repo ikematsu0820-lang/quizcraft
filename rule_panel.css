@@ -197,3 +197,11 @@
 #creator-view .cfg-hint-lbl { width:auto; flex:0 0 7em; white-space:nowrap; text-align:left; font-size:var(--fs-sm); color:#8b8b95; }
 #creator-view .rp-tile-label { white-space:normal; text-wrap:balance; }
 #creator-view #cp-right { --sel-pad: 0 26px 0 10px; --sel-arrow: right 6px center; }
+
+/* ルールの1画面（主な項目だけ）と詳細設定の行き来（rule_panel.js applyView・host_creator.js renderRulesSubtabs） */
+.rp-nav { display: flex; align-items: center; gap: 6px; width: 100%; margin: 6px 0 0; padding: 10px 2px; background: none; border: none; color: #8b8b95; font-size: var(--fs-sm); cursor: pointer; text-align: left; }
+#rp-to-detail { justify-content: space-between; margin-top: 14px; }
+#rp-to-main { margin: 0 0 6px; color: #e5e5e8; }
+.rp-main-view .rp-head ~ .rp-head { margin-top: 14px; }
+#creator-inline-rules.rp-main-view [id^="creator-rules-sub-"]:not(.hidden) + [id^="creator-rules-sub-"]:not(.hidden) { margin-top: 10px; }
+#creator-inline-rules .rp-adv-in { margin-top: 12px; }

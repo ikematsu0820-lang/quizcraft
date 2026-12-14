@@ -916,7 +916,7 @@ App.CreatorMobile = {
             }
             C.renderActivePanelContent('design');
         } else if (kind === 'rules') {
-            if (sub) C.rulesSubTab = sub; // 要約でタップした設定のタブを開く
+            if (sub) C.rulesSubTab = 'main'; // 要約でタップした時も、まず1画面（主な項目）から
             C.renderActivePanelContent('rules');
         } else if (kind === 'bulk') {
             this._bulkBefore = (window.App.Data.createdQuestions || []).length;

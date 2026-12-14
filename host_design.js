@@ -1008,7 +1008,7 @@ App.Design = {
             body.querySelector('[data-goto-rules-time]')?.addEventListener('click', () => {
                 const C = window.App.Creator, M = window.App.CreatorMobile;
                 if (!C) return;
-                C.rulesSubTab = 'time';
+                C.rulesSubTab = 'main'; // 時間は1画面にある
                 if (M && M.isMobile()) M.openSheet('rules', 'time');
                 else C.toggleInlinePanel('rules');
             });
