@@ -1,0 +1,36 @@
+// 確認用: スライドショー（2026-12-14）— ゲームのカードから選択式・一斉・タイムレース・1問ごとの時計で作り、出題は司会者なしの自動進行
+const path = require('path');
+const APP = 'file://' + path.resolve(__dirname, '../../index.html');
+const FAKEFB = path.resolve(__dirname, '../fakefb.js');
+const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
+(async () => {
+  const b = await chromium.launch(require('fs').existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {});
+  const page = async () => {
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
+    await ctx.addInitScript({ path: FAKEFB });
+    const p = await ctx.newPage();
+    p.on('pageerror', e => console.log('ERR', e.message));
+    await p.route(/gstatic|googleapis\.com\/(?!css)|jsdelivr/, r => r.abort());
+    await p.goto(APP); await p.waitForTimeout(700);
+    return p;
+  };
+  const p = await page();
+  await p.evaluate(() => { App.State.currentShowId = 'S'; App.Ui.showView(App.Ui.views.selectType); });
+  const groups = await p.evaluate(() => ['.ts-formats', '.ts-games'].map(s => [...document.querySelectorAll(`#select-type-view ${s} .ts-name`)].map(e => e.textContent).join(',')).join(' | '));
+  await p.click('#select-type-view .type-select-card[data-type="slideshow"]'); await p.waitForTimeout(900);
+  const made = await p.evaluate(() => { const c = App.Data.currentConfig; return [App.CreatorMobile.formatLabel().name, c.mode, c.gameType, c.timerKind, c.timeLimitSeconds, App.Creator.currentType].join('/'); });
+  await p.evaluate(() => App.CreatorMobile.openSheet('rules', 'format')); await p.waitForTimeout(500);
+  const main = await p.evaluate(() => [...document.querySelectorAll('#creator-inline-rules .rp-head, #creator-inline-rules .rp-row-label, #creator-inline-rules .rp-fixed')].filter(e => e.offsetParent).map(e => e.textContent.trim()).join(' / '));
+  const q = await page();
+  await q.evaluate(() => {
+    window.open = () => null; App.State.currentShowId = 'S'; App.isUnifiedMode = true;
+    window.__fakeDb.ref('saved_sets/S/k1').set({ title: '流れるクイズ', config: { mode: 'normal', slideshow: true, gameType: 'timerace', timeLimitEnabled: 'on', timerKind: 'per_q', timeLimitSeconds: 10 }, questions: [{ type: 'choice', q: '1+1', c: ['1', '2'], correct: [1] }] });
+    App.Studio.startRoom(false);
+  });
+  await q.waitForTimeout(1500);
+  await q.evaluate(() => { const s = document.getElementById('studio-program-select'); s.value = 'set:k1'; s.onchange(); document.getElementById('studio-load-program-btn').click(); });
+  await q.waitForTimeout(2500);
+  const play = await q.evaluate(() => { const v = document.getElementById('auto-host-view'); return v && !v.classList.contains('hidden') ? '司会者なし ' + v.querySelector('.ah-title').textContent : 'ちがう'; });
+  console.log(`形式: ${groups} | 作る: ${made} | ルール: ${main} | 出題: ${play}`);
+  await b.close();
+})();

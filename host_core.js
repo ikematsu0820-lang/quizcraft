@@ -497,6 +497,11 @@ window.App.bindEvents = function () {
                 window.App.RankPick.start();
                 return;
             }
+            // スライドショー（2026-12-14）— 選択式で作り、問題が自動で流れる（出題は司会者なしの自動進行）
+            if (type === 'slideshow' && window.App.PlayStyle && window.App.Creator) {
+                window.App.PlayStyle.startSlideshow();
+                return;
+            }
             // 数字予想は「一斉に近い数（ニアピン）」だけ（順番に引くはカードへ移した）
             if (type === 'num_group' && window.App.PlayStyle && window.App.Creator) {
                 window.App.PlayStyle.startNear();

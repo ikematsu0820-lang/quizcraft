@@ -241,6 +241,18 @@ App.PlayStyle = {
             conf: { mode: 'normal', scoreType: 'uniform', nearPin: true, writeBy: null } });
     },
 
+    // スライドショー — 選択式・一斉・1問10秒・タイムレース（正解数、同数なら合計時間）
+    startSlideshow: function () {
+        this.start('choice', { id: 'slideshow', label: 'スライドショー',
+            conf: { mode: 'normal', scoreType: 'uniform', slideshow: true, timeLimitEnabled: 'on', timerKind: 'per_q', timeLimitSeconds: 10 } });
+        const conf = window.App.Data.currentConfig || {};
+        conf.gameType = 'timerace'; // start() はタイムレースを外すので、あとから
+        const C = window.App.Creator;
+        if (C && C.renderRulesSection) C.renderRulesSection();
+        try { if (C && C.renderList) C.renderList(); } catch (e) { /* noop */ }
+        this.updateChip();
+    },
+
     // 入力画面の上の「遊び方：◯◯」
     shortLabel: function () {
         const conf = (window.App.Data && window.App.Data.currentConfig) || {};
@@ -252,6 +264,7 @@ App.PlayStyle = {
         if (ctx.isDobon) return 'ダウト（順番に回す）';
         if (ctx.isBlackjack) return '数字予想（順番に引く）';
         if (ctx.nearPin) return '数字予想（一斉に近い数）';
+        if (conf.slideshow) return conf.gameType === 'timerace' ? '自動で進む・タイムレース' : '自動で進む';
         const who = ctx.mode === 'solo' ? '1人で' : ((RE.WHO[ctx.mode] || {}).label || '');
         const by = (RE.HOW[ctx.answerBy] || {}).label || '';
         // ボタンで答える形式（選択式・並べ替え）は「ボタン」と書かず、遊び方を選ぶ画面と同じ「同じ点／早い順に高得点」

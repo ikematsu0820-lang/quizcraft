@@ -702,6 +702,13 @@ App.Studio = {
                 : ((this.localProgramsCache[val.slice(5)] || {}).playlist || []);
             if (!this.checkPlayable(cached)) return;
 
+            // スライドショーのセットは、問題が自動で流れる（司会者なしの自動進行 auto_host.js）
+            const one = val.startsWith('set:') ? this.localSetsCache[val.slice(4)] : null;
+            if (one && one.config && one.config.slideshow && window.App.AutoHost && (!window.App.PublicSets || window.App.PublicSets.canAuto(one))) {
+                window.App.AutoHost.start(JSON.parse(JSON.stringify(one)));
+                return;
+            }
+
             // 読込画面で選んだ出題の進め方（このセッションだけ有効）
             this._showBridge = document.getElementById('studio-opt-show-bridge')?.checked !== false;
             this._shuffleOverride = document.getElementById('studio-opt-shuffle')?.checked === true;

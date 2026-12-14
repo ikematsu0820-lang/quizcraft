@@ -119,10 +119,12 @@ App.RuleEngine = {
             '#rp-sort-part', '#rp-sort-pts', '#rp-sort-min', '#rp-near-exact',
             '#rp-deduct',
             '[data-rp="gameType"]', '#rp-win-fixed', '#rp-lives', '#rp-win-target', '#rp-tp-rows', '#rp-tp-cols',
-            '[data-rp="tclock"]', '#rp-t-secs',
+            '[data-rp="tclock"]', '#rp-slide-clock', '#rp-t-secs',
         ];
         // パネル: 次のパネルの選び方と得点は遊びの中心
         if (ctx.isPanel) s.push('#rp-pb-pick', '#rp-pb-score');
+        // スライドショー: 正解のあと（正解発表／すぐ次へ）がテンポを決める
+        if (conf && conf.slideshow) s.push('#rp-auto-next');
         // 順番・指名: 1人◯秒が遊びの中心（多答のリレーなど）
         if (['turn', 'nominate'].includes((conf && conf.mode) || '')) s.push('#rp-answer-sec');
         // 連想: ヒントを開く間隔がテンポを決める
@@ -293,6 +295,13 @@ App.RuleEngine = {
             conf.scoreType = 'uniform';
         }
         if (conf.scoreType === 'near' && !this.can('scoreNear', ctx).ok) conf.scoreType = 'uniform';
+        // スライドショーは一斉だけ・1問ごとの時計だけ（時間で次へ流れる。auto_host.js も同じ）
+        if (conf.slideshow) {
+            if (conf.mode !== 'normal') conf.mode = 'normal';
+            conf.timeLimitEnabled = 'on';
+            conf.timerKind = 'per_q';
+            if (!(parseFloat(conf.timeLimitSeconds) > 0)) conf.timeLimitSeconds = 10;
+        }
         if (conf.scoreType === 'first_come') conf.scoreType = 'uniform'; // 廃止済み
         if (conf.scoreType === 'first' && !this.can('scoreFirst', ctx).ok) conf.scoreType = 'uniform';
         if (!this.can('wrongDeduct', ctx).ok) { if (Number(conf.wrongDeduct) > 0) conf.wrongDeduct = 0; if (Number(conf.buzzDeduct) > 0) conf.buzzDeduct = 0; }

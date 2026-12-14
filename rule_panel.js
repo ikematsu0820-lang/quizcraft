@@ -241,6 +241,17 @@ App.RulePanel = {
             if (os1) os1.onchange = () => { conf.openStyle = os1.value === 'one' ? 'one' : null; this.soft(); };
             return;
         }
+        // スライドショー — 全員が一斉に答え、問題は自動で流れる。選ぶのは正解のあとだけ
+        if (conf.slideshow) {
+            box.innerHTML = `
+                ${this.head('解答権')}
+                <p class="rp-fixed"><b>一斉</b></p>
+                ${this.head('進め方')}
+                ${this.row('正解のあと', this.select('rp-auto-next', [{ v: 'wait', t: '正解発表' }, { v: 'next', t: 'すぐ次へ' }], conf.autoNextOnCorrect ? 'next' : 'wait'))}`;
+            const an = box.querySelector('#rp-auto-next');
+            if (an) an.onchange = () => { conf.autoNextOnCorrect = an.value === 'next'; this.soft(); };
+            return;
+        }
         // ゲーム（ダウト・数字予想）は進め方が決まっている — 選ぶものは出さず、進め方だけ
         if (ctx.isDobon || ctx.isBlackjack) {
             box.innerHTML = `
@@ -790,7 +801,7 @@ App.RulePanel = {
         const hd = (t) => this.head(t);
         box.innerHTML = `
             ${hd('問題の時間')}
-            ${this.tiles('tclock', tiles, clock)}
+            ${conf.slideshow ? '<p class="rp-fixed" id="rp-slide-clock"><b>1問ごと</b></p>' : this.tiles('tclock', tiles, clock)}
             ${on ? this.row(kind === 'personal' ? '1人' : kind === 'pool' ? '全体' : '1問', this.num('rp-t-secs', secs, '秒', { min: 1 })) : ''}
             ${on && kind === 'personal' ? this.result('自分の番だけ減る・0秒で脱落') : ''}
             ${this.adv(`
