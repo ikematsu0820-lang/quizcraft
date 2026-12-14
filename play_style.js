@@ -214,7 +214,7 @@ App.PlayStyle = {
         tabs.id = 'card-style-tabs';
         tabs.className = 'pb-style-tabs';
         // 多答の「答え方」と同じ形（見出し＋切り替え）— 2026-12-14 持ち主の指示
-        tabs.innerHTML = `<div class="seg-ctl" role="radiogroup" aria-label="遊び方">${[['dobon', 'ダウト'], ['sum', '数字を足す']].map(([v, t]) =>
+        tabs.innerHTML = `<div class="seg-ctl" role="radiogroup" aria-label="遊び方">${[['dobon', 'ドボンモード'], ['sum', '数字を足すモード']].map(([v, t]) =>
             `<button type="button" role="radio" aria-checked="${v === cur}" data-style="${v}" class="${v === cur ? 'on' : ''}">${t}</button>`).join('')}</div>`;
         area.parentNode.insertBefore(tabs, area);
         tabs.querySelectorAll('button').forEach(b => {
@@ -224,8 +224,13 @@ App.PlayStyle = {
                 const M = window.App.CreatorMobile;
                 const wasEdit = !!(M && M.isMobile && M.isMobile() && M.screen === 'edit');
                 const stay = () => { if (wasEdit && M.screen !== 'edit') M.showEdit(); };
-                if (b.dataset.style === 'sum') { C.initWithType('num_group'); stay(); }
-                else this.open('dobon', (preset) => { this.start('dobon', preset); stay(); });
+                const to = b.dataset.style;
+                const go = () => {
+                    if (to === 'sum') { C.initWithType('num_group'); stay(); }
+                    else this.open('dobon', (preset) => { this.start('dobon', preset); stay(); });
+                };
+                // 書きかけがあれば確かめてから（mode_tabs.js）
+                if (window.App.ModeTabs) window.App.ModeTabs.guard('card', cur, to, go); else go();
             };
         });
     },

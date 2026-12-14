@@ -230,10 +230,11 @@ App.PanelBoard = {
         tabs.id = 'pb-style-tabs';
         tabs.className = 'pb-style-tabs';
         // 多答の「答え方」と同じ形（見出し＋切り替え）— 2026-12-14 持ち主の指示（前は下線のタブ）
-        tabs.innerHTML = `<div class="seg-ctl" role="radiogroup" aria-label="作り方">${[['territory', '陣取り'], ['board', 'ジャンルと点数']].map(([v, t]) =>
+        tabs.innerHTML = `<div class="seg-ctl" role="radiogroup" aria-label="作り方">${[['territory', '陣取りモード'], ['board', 'ジャンル選択モード']].map(([v, t]) =>
             `<button type="button" role="radio" aria-checked="${v === cur}" data-style="${v}" class="${v === cur ? 'on' : ''}">${t}</button>`).join('')}</div>`;
         area.parentNode.insertBefore(tabs, area);
-        tabs.querySelectorAll('button').forEach(b => { b.onclick = () => { if (b.dataset.style !== cur) this.setStyle(C, b.dataset.style); }; });
+        // 書きかけがあれば確かめてから（mode_tabs.js）
+        tabs.querySelectorAll('button').forEach(b => { b.onclick = () => { if (b.dataset.style === cur) return; const to = b.dataset.style; const MT = window.App.ModeTabs; if (MT) MT.guard('panel', cur, to, () => this.setStyle(C, to)); else this.setStyle(C, to); }; });
     },
 
     // パネルクイズの作り方を切り替える（上のタブ — renderStyleTabs）
@@ -262,7 +263,7 @@ App.PanelBoard = {
         seg.className = 'seg-ctl';
         seg.id = 'multi-mode-seg';
         seg.setAttribute('role', 'radiogroup');
-        seg.innerHTML = [['normal', '通常'], ['ranking', 'ランキング']].map(([v, t]) =>
+        seg.innerHTML = [['normal', '通常モード'], ['ranking', 'ランキングモード']].map(([v, t]) =>
             `<button type="button" role="radio" aria-checked="${v === cur}" data-mode="${v}" class="${v === cur ? 'on' : ''}">${t}</button>`).join('');
         outside.insertBefore(seg, rkLabel);
         const setRanking = (on) => {
