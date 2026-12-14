@@ -422,7 +422,8 @@ App.PanelBoard = {
         if (!container) return;
         // 新しい盤面だけ 4ジャンル×10〜40点の空欄を用意する。保存した盤面を開き直す時は、書いたパネルだけ
         //   （前は開き直すたびに空のパネル・空のジャンルを足していて、置き換えて保存した盤面に空欄が戻り「未完成」になっていた）
-        const saved = (data && Array.isArray(data.panels) && data.panels.length) ? this.genresFrom(data.panels) : null;
+        //   2026-12-14 持ち主の指示: 開き直した時も、書いていない 10〜40点の行を空欄で戻す（行は全ジャンルで点をそろえる）。空欄は保存の時にまた抜ける
+        const saved = (data && Array.isArray(data.panels) && data.panels.length) ? this.alignRows(this.genresFrom(data.panels)) : null;
         const genres = saved || this.padGenres((data && Array.isArray(data.boardGenres)) ? data.boardGenres : []);
         container.innerHTML = '';
         container.style.overflowY = 'auto';
@@ -474,6 +475,35 @@ App.PanelBoard = {
         return out;
     },
 
+    // 行（点）を全ジャンルでそろえる — 10〜40点と書いた点のどれにも1行ずつ、点の小さい順。書いていない所は空欄
+    alignRows: function (genres) {
+        const num = (v) => (v === '' || v === null || v === undefined || isNaN(Number(v))) ? null : Number(v);
+        const all = new Set([10, 20, 30, 40]);
+        genres.forEach(g => g.items.forEach(it => { const n = num(it.pts); if (n !== null) all.add(n); }));
+        const rows = [...all].sort((a, b) => a - b);
+        return genres.map(g => {
+            const left = g.items.slice();
+            const items = [];
+            rows.forEach(pt => {
+                const k = left.findIndex(it => num(it.pts) === pt);
+                items.push(k >= 0 ? left.splice(k, 1)[0] : { pts: pt, pq: '', answer: '' });
+            });
+            // 同じ点が2つある・点が空欄の問題は、消さずに後ろへ
+            return Object.assign({}, g, { items: items.concat(left) });
+        });
+    },
+    // 行を点の小さい順に並べ直す（全ジャンルで同じ並びに。点が空欄の行は後ろ）。選んでいるマスはついていく
+    sortRows: function (board) {
+        const rp = this.boardRowPts(board).map(v => (v === '' || isNaN(Number(v))) ? Infinity : Number(v));
+        const order = rp.map((v, j) => j).sort((a, b) => (rp[a] - rp[b]) || (a - b));
+        if (order.every((j, k) => j === k)) return;
+        board.querySelectorAll('.pbq-genre .pbq-items').forEach(items => {
+            const rows = [...items.querySelectorAll(':scope > .pbq-item')];
+            order.forEach(j => { if (rows[j]) items.appendChild(rows[j]); });
+            rows.slice(order.length).forEach(r => items.appendChild(r));
+        });
+        if (this._bSel) this._bSel.i = Math.max(0, order.indexOf(this._bSel.i));
+    },
     // 保存済みのパネルを、ジャンルごとのまとまりに戻す（並びは書いた順）
     genresFrom: function (panels) {
         const out = [];
@@ -604,7 +634,7 @@ App.PanelBoard = {
                 const j = Number(inp.dataset.j);
                 secs.forEach(sec => { const it = sec.querySelectorAll('.pbq-item')[j]; const f = it && it.querySelector('.pbq-pts'); if (f) f.value = inp.value; });
             };
-            inp.onchange = () => this.renderGenreTabs(board);
+            inp.onchange = () => { this.sortRows(board); this.renderGenreTabs(board); }; // 10点を後から足しても上に並ぶ
         });
         // 行を足す — 全ジャンルに1マスずつ（点は前の行＋前の行との差。1行だけなら＋10）
         grid.querySelector('.pbg-rowadd').onclick = (ev) => {
