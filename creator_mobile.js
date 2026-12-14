@@ -46,7 +46,7 @@ App.CreatorMobile = {
         if ((sel && sel.value === 'dobon') || info.isDobon) return { name: 'ダウト', group: 'カード', sub: 'ダウト', count: `${qs.length}問` };
         const t = C.currentType || (qs[0] && qs[0].type) || (sel && sel.value) || '';
         if (conf.nearPin && /^free/.test(t)) return { name: '数字予想', count: `${qs.length}問` };
-        if (/numgame|num_group/.test(t)) return { name: '数字予想', group: 'カード', sub: '数字を足す', count: `${qs.length}問` };
+        if (/numgame|num_group/.test(t)) return { name: '数字予想', group: 'カード', sub: 'カウントアップ', count: `${qs.length}問` };
         const name = /^free/.test(t) ? '一問一答' : /^assoc/.test(t) ? '連想クイズ' : /^choice/.test(t) ? '選択式' : t === 'sort' ? '並べ替え'
             : /^(multi|ranking)/.test(t) ? '多答クイズ' : /numgame|num_group/.test(t) ? '数字予想' : (this.TYPE_LABELS[sel && sel.value] || '問題');
         return { name, count: `${qs.length}問` };

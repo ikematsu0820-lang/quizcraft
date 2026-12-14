@@ -214,7 +214,7 @@ App.PlayStyle = {
         tabs.id = 'card-style-tabs';
         tabs.className = 'pb-style-tabs';
         // 多答の「答え方」と同じ形（見出し＋切り替え）— 2026-12-14 持ち主の指示
-        tabs.innerHTML = `<div class="seg-ctl" role="radiogroup" aria-label="遊び方">${[['dobon', 'ドボンモード'], ['sum', '数字を足すモード']].map(([v, t]) =>
+        tabs.innerHTML = `<div class="seg-ctl" role="radiogroup" aria-label="遊び方">${[['dobon', 'ドボンモード'], ['sum', 'カウントアップモード']].map(([v, t]) =>
             `<button type="button" role="radio" aria-checked="${v === cur}" data-style="${v}" class="${v === cur ? 'on' : ''}">${t}</button>`).join('')}</div>`;
         area.parentNode.insertBefore(tabs, area);
         tabs.querySelectorAll('button').forEach(b => {
