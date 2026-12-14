@@ -53,7 +53,9 @@ window.App.QuizCheck = {
         } else if (t === 'sort') {
             if (c.length < 2) miss.push('項目（2つ以上）');
             if (q.rp) { // 順位予想: 当たり（上位）を1つ以上、候補より少なく
-                if (typeof q.correct !== 'string' || !q.correct.length) miss.push('当たりの順位');
+                // 当たりを本番で司会者が入れる時（ルール › 答え方）は、当たりは空でよい（ヒット＆ブローは除く）
+                const byHost = q.rp !== 'hb' && ((window.App.Data && window.App.Data.currentConfig) || {}).rpBy === 'host';
+                if (typeof q.correct !== 'string' || !q.correct.length) { if (!byHost) miss.push('当たりの順位'); }
                 else if (q.correct.length >= c.length) miss.push('当たりより多い候補');
             } else if (typeof q.correct !== 'string' || q.correct.length !== c.length) miss.push('並び順');
         } else if (t.startsWith('free')) {

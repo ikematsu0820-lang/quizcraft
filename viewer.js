@@ -2271,7 +2271,9 @@ window.App.Viewer = {
             const color = revealBorder;
             // 1つずつ並べる（ルール › 発表 › 並べ方）は間をあけて1行ずつ
             const gap = window.App.Reveal ? window.App.Reveal.sortDelay(q) : 0.07;
-            const anim = gap > 0.5 ? `slideInLeft 0.5s ease-out ${(0.3 + rank * gap).toFixed(2)}s both` : `slideInLeft ${0.2 + rank * 0.07}s ease-out both`;
+            let anim = gap > 0.5 ? `slideInLeft 0.5s ease-out ${(0.3 + rank * gap).toFixed(2)}s both` : `slideInLeft ${0.2 + rank * 0.07}s ease-out both`;
+            // 順位予想の「下の順位から1つずつ」（ルール › 正解 › 発表 — rank_pick.js）
+            if (q.rp && (this.config || {}).rpReveal === 'one') anim = `slideInLeft 0.5s ease-out ${(0.4 + (correctOrder.length - 1 - rank) * 1.2).toFixed(2)}s both`;
             // 枠の中に小さい文字が4行だけで空白が目立った — 行を枠いっぱいに広げ、項目の数に合わせて大きく。丸の中は順番の数字
             const n = correctOrder.length;
             const fs = n <= 4 ? 7 : n <= 6 ? 5.5 : n <= 8 ? 4.2 : 3.2;

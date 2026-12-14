@@ -1060,7 +1060,9 @@ window.App.Creator = {
         // 多答をパネル指名・パネルクイズにしている時は、パネルとして判定する
         const PB = window.App.PanelBoard;
         const panel = !!(PB && PB.active && /^multi/.test(type || '')) || undefined;
-        return [{ type, mode, panel }, ...real];
+        // 順位予想（rank_pick.js）は独自のルール（点・当たりの入れ方・発表）
+        const rp = (type === 'sort' && this.rankPick) || undefined;
+        return [{ type, mode, panel, rp }, ...real];
     },
 
     renderRulesSection: function () {

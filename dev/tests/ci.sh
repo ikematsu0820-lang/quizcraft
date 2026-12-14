@@ -83,7 +83,7 @@ run saved_newfolder "新しいフォルダ: なんとかクイズ:-,作りかけ
 run saved_sort "並び順: 新しい順:うえお,あいう,いろは | 古い順:いろは,あいう,うえお | 名前順:あいう,いろは,うえお | 形式順:うえお,あいう,いろは | 覚える:名前順"
 run saved_smooth "なめらか: 1回目 すぐ0件 並び\[新しい,古い\] | 日付を足す: number | 2回目 すぐ2件 並び\[新しい,古い\]"
 run card_grid "saved \[{\"c\":\[\"札1\",\"札2\",\"札3\",\"札4\",\"札5\"\],\"correct\":\[3\]}\]"
-run rank_pick "hb judge あなた:win/5/3回 外れ:lose/0 順違い:lose/0 早当て:win/10/1回"
+run rank_pick "hb judge あなた:win/6/3回 外れ:lose/0 順違い:lose/0 早当て:win/10/1回"
 run panel_board_rows "sorted rows\[5,10,20,30,40\] 5:_ 10:_ 20:_ 30:熊谷正寿 40:_"
 SIZES=390x844 run host_final "ボタン「終える」 問題の欄: 隠れる"
 run lite_pages "軽いページ: 全部同じ"

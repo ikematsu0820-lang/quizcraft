@@ -1051,6 +1051,14 @@ App.Studio = {
                 .then(yes => { if (yes) { this._zeroStartOk = true; this.setStep(1); } });
             return;
         }
+        // 順位予想で当たりを本番で入れる時は、正解を出す前に司会者が入れる（rank_pick.js）
+        if (stepId === 5 && window.App.RankPick && window.App.RankPick.needsResult) {
+            const rq = (App.Data.studioQuestions || [])[App.State.currentQIndex];
+            if (window.App.RankPick.needsResult(rq)) {
+                window.App.RankPick.askResult(rq, App.State.currentQIndex).then(ok => { if (ok) this.setStep(5); });
+                return;
+            }
+        }
         this.currentStepId = stepId;
         this._hintAuto(stepId);
         if (stepId !== 4) document.getElementById('hc-flip')?.remove();
@@ -3662,6 +3670,8 @@ App.Studio = {
     // 正解した問題の解答時間は合計しておき、同点時の順位に使う。
     judgeSimultaneous: function () {
         const q = App.Data.studioQuestions[App.State.currentQIndex];
+        // 順位予想は独自の点の入り方（rank_pick.js）
+        if (q && q.rp && window.App.RankPick && window.App.RankPick.judge) return window.App.RankPick.judge(this, q);
         const roomId = App.State.currentRoomId;
         const conf = App.Data.currentConfig || {};
         const RE = window.App.RuleEngine;

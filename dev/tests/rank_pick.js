@@ -73,7 +73,8 @@ const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isM
     const res = await p.evaluate(async ({ room, rp }) => {
       window.__fakeDb.ref(`rooms/${room}/players`).update({ x: { name: '外れ', periodScore: 0, lastAnswer: 'ABC', answerTime: Date.now() }, y: { name: '順違い', periodScore: 0, lastAnswer: 'DFA', answerTime: Date.now() }, ...(rp === 'hb' ? { z: { name: '早当て', periodScore: 0, lastAnswer: 'FAD', hbTries: 1, answerTime: Date.now() + 5000 } } : {}) });
       await new Promise(r => setTimeout(r, 300));
-      Object.assign(window.App.Data.currentConfig, { scoreType: 'ranked', rankPts: [10, 5, 3], rankOtherPts: 1 });
+      // 順位予想だけの点（ルール › 正解）
+      Object.assign(window.App.Data.currentConfig, { rpPts: 10, rpPart: 'per', rpPartPts: 2, rpSetBy: 'per', rpPerPts: 3, rpHbFirst: 10, rpHbStep: 2 });
       window.App.State.currentQIndex = 0;
       window.App.Studio.judgeSimultaneous();
       await new Promise(r => setTimeout(r, 600));
@@ -81,6 +82,36 @@ const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isM
       return Object.values(pl).map(x => `${x.name}:${x.lastResult}/${x.periodScore}${x.hbTries ? '/' + x.hbTries + '回' : ''}`).join(' ');
     }, { room, rp });
     console.log(rp, 'judge', res);
+    await p.close();
+  }
+  // 3. ルール（順位予想だけの項目）
+  {
+    const p = await page();
+    await p.evaluate(() => { window.App.State.currentShowId = 'S'; window.App.Ui.showView(window.App.Ui.views.selectType); });
+    await p.evaluate(() => document.querySelector('#select-type-view .type-select-card[data-type="rank_pick"]').click()); await p.waitForTimeout(800);
+    await p.evaluate(() => { window.App.Data.createdQuestions = [{ type: 'sort', rp: 'hb', q: 'x', c: ['a', 'b', 'c', 'd'], correct: 'AB' }]; });
+    await p.evaluate(() => [...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'ルール' && b.offsetParent)?.click()); await p.waitForTimeout(700);
+    const txt = () => p.evaluate(() => ['creator-inline-mode-body', 'creator-inline-correct', 'creator-inline-wrong-body'].map(id => (document.getElementById(id)?.innerText || '').replace(/\s+/g, ' ').trim()).join(' || '));
+    console.log('rules', await txt());
+    await p.screenshot({ path: `${OUT}/rank-rules.png`, fullPage: true });
+    await p.evaluate(() => document.querySelector('[data-rp="rpBy"][data-val="host"]')?.click()); await p.waitForTimeout(300);
+    await p.evaluate(() => { const s = document.getElementById('rp-part'); if (s) { s.value = 'per'; s.dispatchEvent(new Event('change')); } }); await p.waitForTimeout(300);
+    console.log('rules2', await txt());
+    console.log('conf', await p.evaluate(() => { const c = window.App.Data.currentConfig; return JSON.stringify({ mode: c.mode, rpBy: c.rpBy, rpPart: c.rpPart }); }));
+    console.log('desc', await p.evaluate(() => window.App.RuleEngine.describe(window.App.Data.currentConfig, window.App.Creator.effectiveQuestionsForRestrictions())));
+    console.log('hostmiss', await p.evaluate(() => JSON.stringify([window.App.QuizCheck.missing({ type: 'sort', rp: 'order', q: 'x', c: ['a', 'b', 'c'], correct: '' }), window.App.QuizCheck.missing({ type: 'sort', rp: 'hb', q: 'x', c: ['a', 'b', 'c'], correct: '' })])));
+    await p.screenshot({ path: `${OUT}/rank-rules-host.png`, fullPage: true });
+    // 本番で当たりを入れる（上の順位から選ぶ）
+    const r = await p.evaluate(async () => {
+      window.App.Data.currentConfig.rpN = 2;
+      const q = { type: 'sort', rp: 'order', q: 'x', c: ['a', 'b', 'c', 'd'], correct: '' };
+      const need = window.App.RankPick.needsResult(q);
+      const pr = window.App.RankPick.askResult(q, 0);
+      const pickBtn = async (t) => { await new Promise(r => setTimeout(r, 150)); [...document.querySelectorAll('.qd-btn')].find(b => b.textContent.includes(t)).click(); };
+      await pickBtn('c'); await pickBtn('a');
+      return `${need}/${await pr}/${q.correct}`;
+    });
+    console.log('host', r);
     await p.close();
   }
   await b.close();
