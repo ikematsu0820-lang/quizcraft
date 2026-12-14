@@ -164,6 +164,12 @@ window.App.Ui = {
         if (Object.keys(this.views).length === 0) this.cacheViews();
         Object.values(this.views).forEach(el => { if (el) el.classList.add('hidden'); });
         const target = typeof targetId === 'string' ? document.getElementById(targetId) : targetId;
+        // 軽いページ（?room= ・?vcode=。index.html の qcHost）は作る・出す側のファイルを持たないので、
+        // 解答者・モニター以外の画面へは、全部を読むページに開き直して移る
+        if (window.QC_LITE && target && !['respondent-view', 'player-game-view', 'viewer-login-view', 'viewer-main-view'].includes(target.id)) {
+            location.href = location.origin + location.pathname;
+            return;
+        }
         if (target) {
             target.classList.remove('hidden');
             window.scrollTo(0, 0);

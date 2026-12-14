@@ -10,6 +10,11 @@ const SETS = [
   { name: 'buzz', config: { mode: 'buzz' }, questions: [{ type: 'free_oral', q: '日本でいちばん長い川は？', correct: ['信濃川'] }] },
   { name: 'assoc', config: { mode: 'buzz' }, questions: [{ type: 'assoc_oral', q: '', c: ['笹', '上野動物園', '白と黒'], correct: ['パンダ'] }] },
   { name: 'sort', config: { mode: 'normal' }, questions: [{ type: 'sort', q: '小さい順に', c: ['1', '2', '3'], correct: [0, 1, 2] }] },
+  { name: 'rank', config: { mode: 'normal', scoreType: 'uniform' }, questions: [{ type: 'sort', q: '売上ランキング、上位3つは？', c: ['りんご', 'みかん', 'ぶどう', 'もも', 'なし', 'いちご'], correct: 'FAD', shuffle: false, initialOrder: 'fixed', rp: 'order' }] },
+  { name: 'panel', config: { mode: 'nominate' }, questions: [{ type: 'multi_oral', q: 'パネルクイズ', panel: true, panelStyle: 'board', panelQ: true, panels: [1, 2, 3, 4].map(i => ({ label: String(i), answer: '答' + i, q: '問題' + i })), c: ['答1', '答2', '答3', '答4'], correct: ['答1', '答2', '答3', '答4'] }] },
+  { name: 'dobon', config: { mode: 'turn' }, questions: [{ type: 'choice', multi: true, q: '関東の都県でないのは', c: ['東京', '横浜', '千葉', '埼玉'], correct: [1] }] },
+  { name: 'territory', config: { mode: 'buzz', gameType: 'territory', tpRows: 3, tpCols: 3, tpPrompt: '読み' }, questions: [1, 2, 3].map(i => ({ type: 'free_oral', q: '問' + i, correct: ['答' + i], tpCell: i - 1 })) },
+  { name: 'numgame', config: { mode: 'normal' }, questions: [{ type: 'free_written', q: '富士山の高さは？', correct: ['3,776m'] }] },
 ];
 const errs = [];
 (async () => {
@@ -61,10 +66,21 @@ const errs = [];
       out.push(txt);
     }
     // モニター（?vcode=）
+    await full.evaluate(() => { document.querySelectorAll('.view').forEach(v => v.classList.add('hidden')); document.getElementById('player-game-view').classList.remove('hidden'); });
+    await full.waitForTimeout(500); await full.screenshot({ path: `${OUT}/lite-${set.name}-full.png` });
     const mon = await page(`${APP}?vcode=${room}`, 1280, 720);
-    await load(mon, room, snaps[snaps.length - 1]); await mon.waitForTimeout(1200);
-    const monTxt = await mon.evaluate(() => [!!(window.App.Studio || window.App.Creator), (document.getElementById('viewer-main-view')?.innerText || '').replace(/\s+/g, ' ').slice(0, 50)]);
+    // 部屋は全部のページの中にしか無いので、写してからつなぎ直す
+    await mon.evaluate(() => document.querySelectorAll('.qd-ov').forEach(o => o.remove()));
+    await load(mon, room, snaps[snaps.length - 1]);
+    await mon.evaluate((room) => window.App.Viewer.connect(room), room); await mon.waitForTimeout(1500);
+    const monTxt = await mon.evaluate(() => [!!(window.App.Studio || window.App.Creator), (document.querySelector('.view:not(.hidden)')?.innerText || '').replace(/\s+/g, ' ').slice(0, 50)]);
     await mon.screenshot({ path: `${OUT}/lite-${set.name}-monitor.png` });
+    // 見比べ: 全部を読んだページのモニター（同じ中身）
+    const fm = await page(APP, 1280, 720);
+    await load(fm, room, snaps[snaps.length - 1]);
+    await fm.evaluate((room) => { window.App.Ui.showView(window.App.Ui.views.viewerMain); window.App.Viewer.connect(room); }, room); await fm.waitForTimeout(1500);
+    await fm.screenshot({ path: `${OUT}/lite-${set.name}-monitor-full.png` });
+    await fm.context().close();
     res.push(`${set.name}: 軽い=${liteHasHost[0]} 司会の部品=${liteHasHost[1]} | ${out.join(' / ')} | モニター 司会の部品=${monTxt[0]} 「${monTxt[1]}」`);
     await full.context().close(); await lite.context().close(); await mon.context().close();
   }
