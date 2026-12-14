@@ -16,11 +16,11 @@
     </script>
     <style>html.qc-direct #host-login-view { visibility: hidden; }</style>
     <script>
-    // 部屋コード付き（?room=）の解答者・?vcode= のモニターには、作る画面・司会者の画面のファイルを送らない（軽くする）。
+    // 部屋コード付き（?room=）の解答者・?vcode= のモニターには、作る画面・司会者の画面の動きのファイルを送らない（軽くする）。
+    // 見た目のファイル（style_host.css など）は解答者の画面の決まりも混ざっているので、今までどおり読む
     // 下の qcHost(...) の所は、それ以外の開き方では今までどおり同じ順番で読み込む
     window.QC_LITE = /[?&](room|vcode)=/.test(location.search);
     function qcHost(src) { if (!window.QC_LITE) document.write('<script src="' + src + '"><\/script>'); }
-    function qcHostCss(href) { if (!window.QC_LITE) document.write('<link rel="stylesheet" href="' + href + '" onerror="qcCssRetry(this)">'); }
     </script>
     <script>
     // デザインのファイルが読み込めなかった時（通信の途切れなど）、少し待って3回まで読み直す。
@@ -40,11 +40,11 @@
     </script>
     <style>html, body { background: #050505; color: #e5e5e5; }</style>
     <link rel="stylesheet" href="style_common.css?v=134" onerror="qcCssRetry(this)">
-    <script>qcHostCss("style_host.css?v=249")</script>
+    <link rel="stylesheet" href="style_host.css?v=249" onerror="qcCssRetry(this)">
     <link rel="stylesheet" href="style_player.css?v=144" onerror="qcCssRetry(this)">
     <link rel="stylesheet" href="style_viewer.css?v=128" onerror="qcCssRetry(this)">
     <link rel="stylesheet" href="choice_skin.css?v=5">
-    <script>qcHostCss("rule_panel.css?v=18")</script>
+    <link rel="stylesheet" href="rule_panel.css?v=18">
     <link rel="stylesheet" href="panel_board.css?v=31">
     <link rel="stylesheet" href="wiki_search.css?v=4">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap">

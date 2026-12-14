@@ -11,6 +11,7 @@
   for f in a.js b.css; do v=$(grep -o "$f?v=[0-9]*" index.html | head -1 | cut -d= -f2); sed -i "s/$f?v=$v\"/$f?v=$((v+1))\"/" index.html; done
   ```
 - **端末にしまう**（`sw.js`）: 一度読んだファイルを端末に置き、電波が弱くても画面が崩れないようにする。`?v=N` 付きはしまった物をすぐ使う（だから `?v=N` を上げ忘れると古いままになる）。画面（index.html）は先に取りに行き、4秒で来なければしまった物。Firebase などほかのサイトはさわらない。試験は `dev/tests/sw_offline.js`。
+- **軽いページ**（index.html の `qcHost`）: 部屋コード付き（`?room=`）の解答者と `?vcode=` のモニターには、作る画面・司会者の画面の動きのファイル（host_studio.js・host_creator.js など18個）を読まない（`window.QC_LITE`）。見た目のファイルは全部読む（style_host.css に解答者の画面の決まりも混ざっているため）。軽いページから解答者・モニター以外の画面へ移る時は、全部を読むページに開き直す（host_core.js `showView`）。新しいファイルを足す時、解答者・モニターで使わない物だけ `<script>qcHost("…")</script>` にする。試験は `dev/tests/lite_pages.js`（全部を読んだ時と画面が1画素も違わないか）。
 - **公開**: `main` に push すると、GitHub Actions（`.github/workflows/firebase-hosting-merge.yml`）が Firebase Hosting の本番に出す。プルリクエストでは、お試しのURLが出る。
 
 ## 2. 主なオブジェクトとファイル
