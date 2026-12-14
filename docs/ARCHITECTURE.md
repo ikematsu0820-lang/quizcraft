@@ -10,6 +10,7 @@
   ```
   for f in a.js b.css; do v=$(grep -o "$f?v=[0-9]*" index.html | head -1 | cut -d= -f2); sed -i "s/$f?v=$v\"/$f?v=$((v+1))\"/" index.html; done
   ```
+- **端末にしまう**（`sw.js`）: 一度読んだファイルを端末に置き、電波が弱くても画面が崩れないようにする。`?v=N` 付きはしまった物をすぐ使う（だから `?v=N` を上げ忘れると古いままになる）。画面（index.html）は先に取りに行き、4秒で来なければしまった物。Firebase などほかのサイトはさわらない。試験は `dev/tests/sw_offline.js`。
 - **公開**: `main` に push すると、GitHub Actions（`.github/workflows/firebase-hosting-merge.yml`）が Firebase Hosting の本番に出す。プルリクエストでは、お試しのURLが出る。
 
 ## 2. 主なオブジェクトとファイル

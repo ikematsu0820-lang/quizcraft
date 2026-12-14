@@ -579,6 +579,7 @@ body.cs-on #cs-screen .cs-undo {
 
 /* 読み込み直した時: ログイン済みかが分かるまで、ログイン画面を出さない（host_core.js） */
 body.qc-auth-wait #host-login-view { visibility: hidden; }
+body.qc-auth-wait::after { content: '読み込み中'; position: fixed; left: 0; right: 0; top: 45%; text-align: center; color: #8b8b95; font-size: var(--fs-sm); animation: qc-busy 1.2s ease-in-out infinite; }
 
 /* ---------- 文字: 作る・出す側は1つの書体（台本の形だけ別の書体になっていた） ---------- */
 :root { --cs-disp: var(--cs-body); }

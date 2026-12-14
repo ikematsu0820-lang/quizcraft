@@ -85,4 +85,5 @@ run saved_smooth "なめらか: 1回目 すぐ0件 並び\[新しい,古い\] | 
 run card_grid "saved \[{\"c\":\[\"札1\",\"札2\",\"札3\",\"札4\",\"札5\"\],\"correct\":\[3\]}\]"
 run rank_pick "hb judge あなた:win/5/3回 外れ:lose/0 順違い:lose/0 早当て:win/10/1回"
 SIZES=390x844 run host_final "ボタン「終える」 問題の欄: 隠れる"
+run sw_offline "電波なし: 見た目あり 動きあり"
 exit $fail

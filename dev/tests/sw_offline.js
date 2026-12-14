@@ -1,0 +1,23 @@
+// 確認用: sw.js — 一度開いたあと、電波が無くても画面（見た目・動き）が出るか
+const {chromium}=require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');const fs=require('fs');const path=require('path');
+const ROOT=path.resolve(__dirname,'../..');const types={'.html':'text/html','.js':'application/javascript','.css':'text/css','.png':'image/png','.svg':'image/svg+xml','.json':'application/json','.mp3':'audio/mpeg'};
+(async()=>{const b=await chromium.launch();
+const c=await b.newContext({viewport:{width:390,height:844},serviceWorkers:'allow'});await c.addInitScript({path:ROOT+'/dev/fakefb.js'});
+let offline=false, hits=0;
+await c.route('**/*', async r=>{const u=new URL(r.request().url());
+  if(u.hostname!=='qc.test') return r.abort();
+  hits++; if(offline) return r.abort();
+  const f=path.join(ROOT,decodeURIComponent(u.pathname==='/'?'/index.html':u.pathname));
+  if(!fs.existsSync(f)) return r.fulfill({status:404,body:''});
+  r.fulfill({status:200,body:fs.readFileSync(f),headers:{'content-type':types[path.extname(f)]||'application/octet-stream'}});});
+const p=await c.newPage();p.on('pageerror',e=>console.log('ERR',e.message));
+await p.goto('https://qc.test/index.html');await p.waitForTimeout(2500);
+console.log('sw', await p.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();return !!(r&&r.active)}));
+await p.reload();await p.waitForTimeout(2500);
+console.log('cached', await p.evaluate(async()=>{const c=await caches.open('qc-v1');return (await c.keys()).length}));
+offline=true; hits=0;
+await p.reload();await p.waitForTimeout(3000);
+const st=await p.evaluate(()=>[getComputedStyle(document.body).backgroundColor, getComputedStyle(document.querySelector('.landing-title')).fontSize, !!(window.App&&window.App.Creator)]);
+console.log('offline', hits, st.join(' '));
+console.log('電波なし: 見た目' + (st[0]==='rgb(5, 5, 5)'?'あり':'なし') + ' 動き' + (st[2]?'あり':'なし'));
+await p.screenshot({path:path.join(__dirname,'out','sw-offline.png')});await b.close();})();

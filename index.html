@@ -42,7 +42,7 @@
     <link rel="stylesheet" href="wiki_search.css?v=4">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap">
     <!-- 作る側・出す側の見た目（いちばん最後に読む） -->
-    <link rel="stylesheet" href="style_app.css?v=55" onerror="qcCssRetry(this)">
+    <link rel="stylesheet" href="style_app.css?v=56" onerror="qcCssRetry(this)">
 </head>
 
 <body>
@@ -855,8 +855,12 @@
             </div>
         </div>
     </div>
-</body>
-
+    <script>
+    // 一度読んだファイルを端末にしまっておく（sw.js。電波が弱くても画面が崩れないように）
+    if ('serviceWorker' in navigator && location.protocol === 'https:') {
+        window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+    }
+    </script>
 </body>
 
 </html>
