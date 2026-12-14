@@ -46,3 +46,12 @@
 .sp-num .sp-k { max-width: none; }
 .sp-bar .sp-sub { flex: 0 0 auto; max-width: none; height: 32px; min-width: 44px; padding: 0 10px; font-size: var(--fs-sm, 14px); color: rgba(255,255,255,0.85); }
 .sp-bar .sp-del { min-width: 56px; }
+/* 欄・盤・送信は画面の下に止める（player.js）— 候補は欄の上に出て、盤は動かない */
+.sp-dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; flex-direction: column; gap: 6px; padding: 8px 16px calc(8px + env(safe-area-inset-bottom, 0px)); background: #0b0b0e; box-shadow: 0 -8px 24px rgba(0,0,0,0.5); }
+.sp-dock .sp-pad { margin: 0; }
+.sp-dock .ws-input { caret-color: transparent; }
+.sp-dock .ws-send { margin: 0; }
+.sp-space { height: calc(var(--sp-dock-h, 360px) + 12px); }
+/* 早押しの「書く→押す」は PUSH! の上に止める */
+body.written-buzz .sp-dock { bottom: calc(124px + env(safe-area-inset-bottom, 0px)); background: transparent; box-shadow: none; }
+body.written-buzz .sp-space { height: calc(var(--sp-dock-h, 300px) + 24px); }

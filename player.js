@@ -901,6 +901,7 @@ function updateUI() {
             `;
         });
 
+        setPlayerQNo(''); // 待機の画面では上の帯の「第◯問」は出さない
         lobby.innerHTML = `
             <div style="text-align:center; padding:20px 0;">
                 <div style="font-size:1.2em; font-weight:900; color:#ffd700; margin-bottom:6px;">${cTitle}</div>
@@ -941,6 +942,7 @@ function updateUI() {
         // 順番が確定している場合のリスト作成
         let turnOrderHtml = getTurnOrderHtml(st, myName);
 
+        setPlayerQNo(''); // 待機の画面では上の帯の「第◯問」は出さない
         lobby.innerHTML = `
             <div class="prep-display-box">
                 <div class="prep-title">${displayTitle}</div>
@@ -2148,15 +2150,31 @@ function playFinalSfx(st, prev) {
 }
 
 // 遊ぶ場所（司会者が待合室で選ぶ）— スマホだけ（モニター無し）か
+// 上の帯（名前・点数）の中の「第◯問」
+function setPlayerQNo(t) {
+    let el = document.getElementById('player-qno');
+    if (!el) {
+        const name = document.getElementById('player-name-disp');
+        if (!name) return;
+        el = document.createElement('span');
+        el.id = 'player-qno';
+        el.className = 'player-qno';
+        name.after(el);
+    }
+    el.textContent = t || '';
+}
 function isPhoneOnly() { return !!(localStatus && (localStatus.playMode === 'phone' || localStatus.playerMonitor)); }
 function playerQText(q) {
     // 会場（モニターあり）では問題文はモニターで見てもらう（持ち主と決めた）
     if (!isPhoneOnly()) {
         document.body.classList.add('pl-venue');
-        // 「問題はモニターで」の添え書きはやめた（持ち主の指示。番号だけ）
-        return localStatus && typeof localStatus.qIndex === 'number' ? `第${localStatus.qIndex + 1}問` : '';
+        // 「問題はモニターで」の添え書きはやめた（持ち主の指示。番号だけ）。番号は上の名前・点数の帯に入れて1行に（2026-12-14）
+        const qno = localStatus && typeof localStatus.qIndex === 'number' ? `第${localStatus.qIndex + 1}問` : '';
+        setPlayerQNo(qno);
+        return '';
     }
     document.body.classList.remove('pl-venue');
+    setPlayerQNo('');
     const RE = window.App && window.App.RuleEngine;
     const readAloud = RE && RE.readAloud ? RE.readAloud(roomConfig, { qType: q && q.type }) : false;
     return readAloud && !(q && q.q) ? '問題は司会者が読み上げます' : ((q && q.q) || '');
@@ -2691,8 +2709,17 @@ function renderPlayerQuestion(q, roomId, playerId) {
         });
         ws.el.classList.add('ws-player');
         // スマホ・タブレットは端末のキーボードの代わりに、ひらがな・ABC・数字の盤（search_pad.js）
+        //   欄・盤・送信は画面の下に止める（候補が増えても盤が動かない。候補は欄の上に出る — 2026-12-14 持ち主の指示）
+        let dock = null;
         if (window.App.SearchPad && window.App.SearchPad.touch()) {
-            window.App.SearchPad.attach(ws.input, inputCont);
+            const space = document.createElement('div');
+            space.className = 'sp-space'; // 下に止めた分の空き（候補などが隠れないように）
+            inputCont.appendChild(space);
+            dock = document.createElement('div');
+            dock.className = 'sp-dock';
+            inputCont.appendChild(dock);
+            dock.appendChild(ws.input);
+            window.App.SearchPad.attach(ws.input, dock);
             ws.el.classList.add('ws-padded');
         }
         _wikiPick = null;
@@ -2701,7 +2728,9 @@ function renderPlayerQuestion(q, roomId, playerId) {
             if (!x) return;
             submitAnswer(roomId, playerId, x.title);
         };
-        inputCont.appendChild(sub);
+        (dock || inputCont).appendChild(sub);
+        // 下に止めた分だけ、上の中身（候補など）が隠れないように空ける
+        if (dock) requestAnimationFrame(() => document.documentElement.style.setProperty('--sp-dock-h', `${dock.offsetHeight}px`));
         _currentPad = { hasDrawn: () => !!ws.selected(), getDataUrl: () => (ws.selected() || {}).title || '', initSize: () => {} };
         _pendingBuzzAnswer = null;
     }

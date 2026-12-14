@@ -2074,7 +2074,8 @@ body.pl-venue #question-text-disp { white-space: pre-line; text-align: center; a
     body.pl-venue #player-game-view:not(.multi-layout-active) #player-quiz-area:not(.hidden) > #player-input-container { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: flex-end; }
     body.pl-venue #player-game-view .answer-btn { min-height: max(64px, 11vh); font-size: 1.2em; }
 }
-body.pl-venue #question-text-disp { white-space: normal !important; }
+/* 会場ではモニターで問題を見るので、問題の帯は出さない（番号は上の帯に。player.js setPlayerQNo） */
+body.pl-venue #question-text-disp { display: none !important; }
 
 /* 一斉 × キーボードの答え（player.js） */
 .kb-answer { display: flex; gap: 8px; align-items: stretch; }
@@ -2122,3 +2123,6 @@ body.pl-venue #question-text-disp { white-space: normal !important; }
 @media (min-width: 768px) and (min-height: 600px) {
     #player-game-view { --pl-card: #1b1b20; --pl-ink: #f4f4f5; --pl-name: #dcc078; --pl-sub: #a1a1aa; --pls-bg: #232329; --pls-line: none; --pls-ink: #f4f4f5; }
 }
+/* 上の帯: 名前・第◯問・点数を1行に（player.js setPlayerQNo。会場ではモニターで問題を見るので、問題の帯は出さない） */
+.player-qno { flex: 1 1 auto; min-width: 0; text-align: center; color: var(--pl-sub, #475569); font-size: var(--fs-md); font-weight: 500; white-space: nowrap; }
+.player-qno:empty { display: none; }

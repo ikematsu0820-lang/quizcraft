@@ -64,15 +64,15 @@ if (require.main !== module) return;
   }));
   const s0 = await st();
   // 欄は読むだけ（端末のキーボードは出さない）。漢字は盤にないので、文字を直に入れて試す
-  const fill = (v) => pl.evaluate((v) => { const i = document.querySelector('.ws-player .ws-input'); i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })); }, v);
-  const pad = await pl.evaluate(() => ({ on: !!document.querySelector('.sp-pad'), ro: document.querySelector('.ws-player .ws-input').readOnly }));
+  const fill = (v) => pl.evaluate((v) => { const i = document.querySelector('#player-input-container .ws-input'); i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })); }, v);
+  const pad = await pl.evaluate(() => ({ on: !!document.querySelector('.sp-pad'), ro: document.querySelector('#player-input-container .ws-input').readOnly }));
   // 盤で「じゃいあんと」: し → ゛゜ → や → 小 → い → あ → ん → と
   const tap = async (sel) => { await pl.tap(sel); await pl.waitForTimeout(40); };
   for (const k of ['し']) await tap(`.sp-k[data-k="${k}"]`);
   await tap('.sp-k[data-op="daku"]'); await tap('.sp-k[data-k="や"]'); await tap('.sp-k[data-op="small"]');
   for (const k of ['い', 'あ', 'ん', 'と']) await tap(`.sp-k[data-k="${k}"]`);
   await pl.waitForTimeout(800);
-  const kana = await pl.evaluate(() => ({ v: document.querySelector('.ws-player .ws-input').value, items: [...document.querySelectorAll('.ws-player .ws-item .ws-title')].map(e => e.textContent).join(',') }));
+  const kana = await pl.evaluate(() => ({ v: document.querySelector('#player-input-container .ws-input').value, items: [...document.querySelectorAll('.ws-player .ws-item .ws-title')].map(e => e.textContent).join(',') }));
   await pl.screenshot({ path: `${OUT}/wiki-pad.png` });
   await tap('.sp-tab[data-mode="abc"]'); await tap('.sp-k[data-k="Q"]'); await tap('.sp-k[data-op="del"]');
   await tap('.sp-tab[data-mode="num"]'); await pl.screenshot({ path: `${OUT}/wiki-pad-num.png` }); await tap('.sp-tab[data-mode="kana"]');
@@ -85,7 +85,7 @@ if (require.main !== module) return;
   await pl.screenshot({ path: `${OUT}/wiki-pad-fuji.png` });
   for (let i = 0; i < 4; i++) await tap('.sp-k[data-op="del"]');
   console.log(`ふじさん ${fuji}`);
-  console.log(`pad ${JSON.stringify(pad)} | kana ${JSON.stringify(kana)} | cleared "${await pl.evaluate(() => document.querySelector('.ws-player .ws-input').value)}"`);
+  console.log(`pad ${JSON.stringify(pad)} | kana ${JSON.stringify(kana)} | cleared "${await pl.evaluate(() => document.querySelector('#player-input-container .ws-input').value)}"`);
   await fill('富'); await pl.waitForTimeout(150);
   await fill('富士'); await pl.waitForTimeout(800);
   const s1 = await st();

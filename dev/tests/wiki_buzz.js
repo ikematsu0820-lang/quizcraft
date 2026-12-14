@@ -23,12 +23,12 @@ const { fakeWiki } = require('./wiki_answer.js');
   await h.evaluate((room) => { window.App.Ui.showView(document.getElementById('room-code-input').closest('.view')); document.getElementById('room-code-input').value = room; document.getElementById('player-name-input').value = 'あなた'; document.getElementById('join-room-btn').click(); }, room);
   await h.waitForTimeout(1500);
   await h.evaluate((room) => window.__fakeDb.ref(`rooms/${room}/status`).update({ t: Date.now() }), room); await h.waitForTimeout(600);
-  const hasSearch = await h.evaluate(() => !!document.querySelector('.ws-player .ws-input')?.getClientRects().length);
+  const hasSearch = await h.evaluate(() => !!document.querySelector('#player-input-container .ws-input')?.getClientRects().length);
   // 選ばずに押す → 押せない
   await h.evaluate(() => document.getElementById('player-buzz-btn').click()); await h.waitForTimeout(300);
   const noBuzz = await h.evaluate((room) => !(window.__fakeDb._get(`rooms/${room}/players`) && Object.values(window.__fakeDb._get(`rooms/${room}/players`)).some(p => p.buzzTime)), room);
   // 欄は読むだけ（スマホは文字の盤で打つ）。漢字は盤にないので文字を直に入れる
-  await h.evaluate(() => { const i = document.querySelector('.ws-player .ws-input'); i.value = '富士山'; i.dispatchEvent(new Event('input', { bubbles: true })); }); await h.waitForTimeout(800);
+  await h.evaluate(() => { const i = document.querySelector('#player-input-container .ws-input'); i.value = '富士山'; i.dispatchEvent(new Event('input', { bubbles: true })); }); await h.waitForTimeout(800);
   await h.evaluate(() => document.querySelectorAll('.ws-player .ws-item')[0].click()); await h.waitForTimeout(100);
   await h.screenshot({ path: `${OUT}/wiki-buzz-player.png` });
   await h.evaluate(() => document.getElementById('player-buzz-btn').click()); await h.waitForTimeout(1500);
