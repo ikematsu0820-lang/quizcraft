@@ -2247,7 +2247,7 @@ App.Studio = {
         this._survivalOutQ = this._survivalOutQ || {};
         // この問題で新しく外れた人のうち、今回で脱落になる人がまとめて全員なら、だれも脱落させない（勝つ人がいなくなるので）
         if (!dq) {
-            const fresh = Object.entries(players || {}).filter(([pid, p]) => p && p.isAlive !== false && !p.cleared && p.lastResult === 'lose' && !this._survivalCounted[`${qKey}:${pid}`]);
+            const fresh = Object.entries(players || {}).filter(([pid, p]) => p && p.isAlive !== false && !p.cleared && window.App.RuleEngine.isMiss(conf, p) && !this._survivalCounted[`${qKey}:${pid}`]);
             const outNow = fresh.filter(([, p]) => (p.survivalMisses || 0) + 1 >= lives);
             if (outNow.length && outNow.length >= aliveLeft) {
                 fresh.forEach(([pid, p]) => {
@@ -2259,7 +2259,8 @@ App.Studio = {
             }
         }
         Object.entries(players || {}).forEach(([pid, p]) => {
-            if (!p || p.isAlive === false || p.cleared || p.lastResult !== 'lose') return;
+            // 部分点の人は、最初はミスに数えない（ルールの誤答「部分点の人」）
+            if (!p || p.isAlive === false || p.cleared || !window.App.RuleEngine.isMiss(conf, p)) return;
             const key = `${qKey}:${pid}`;
             if (this._survivalCounted[key]) return;
             this._survivalCounted[key] = true;
@@ -3690,7 +3691,8 @@ App.Studio = {
                     } else {
                         // 並べ替えの部分点（合った位置の数）— 点が付く時は減点しない
                         const part = answered && RE.can('sortPartial', RE.context(conf, App.Data.studioQuestions)).ok ? RE.sortPartial(conf, q, p.lastAnswer) : { hits: 0, pts: 0 };
-                        const loss = part.pts > 0 ? -part.pts : this._wrongLoss(q, p);
+                        // 無回答は最初は点を引かない（ルールの誤答「無回答」）
+                        const loss = part.pts > 0 ? -part.pts : answered ? this._wrongLoss(q, p) : RE.noAnswerLoss(conf, q, this.betOf(p));
                         pSnap.ref.update({
                             periodScore: (p.periodScore || 0) - loss,
                             totalScore: (p.totalScore || 0) - loss,
@@ -4743,7 +4745,9 @@ App.Studio = {
         window.db.ref(`rooms/${roomId}/players/${playerId}`).once('value', snap => {
             const p = snap.val();
             if (!p) return;
-            const loss = this._wrongLoss(q, p);
+            // 答えを出していない人に✕を付けた時は「無回答」の扱い（最初は点を引かない）
+            const noAns = p.lastAnswer === null || p.lastAnswer === undefined || p.lastAnswer === '';
+            const loss = noAns && window.App.RuleEngine ? window.App.RuleEngine.noAnswerLoss(config, q, this.betOf(p)) : this._wrongLoss(q, p);
             const pts = isCorrect ? this._correctPts(p, q) : -loss;
             const result = isCorrect ? 'win' : 'lose';
             const extra = this._resultFields(p, isCorrect);
@@ -5038,8 +5042,9 @@ App.Studio = {
                         ...this._resultFields(p, p.pendingResult === 'win')
                     });
                 } else {
-                    // No answer submitted → incorrect
-                    const loss = this._wrongLoss(q, p);
+                    // 答えを出さなかった人 → 誤答。点は最初は引かない（ルールの誤答「無回答」）
+                    const RE = window.App.RuleEngine;
+                    const loss = RE ? RE.noAnswerLoss(App.Data.currentConfig || {}, q, this.betOf(p)) : this._wrongLoss(q, p);
                     pSnap.ref.update({
                         periodScore: (p.periodScore || 0) - loss,
                         totalScore: (p.totalScore || 0) - loss,

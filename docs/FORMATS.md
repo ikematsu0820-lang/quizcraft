@@ -9,7 +9,7 @@
 | 解答権 | `mode`: `buzz` / `normal` / `turn` / `nominate`（ほかに `solo`） | 早押し／一斉／順番／指名（ソロ挑戦） |
 | 解答形式 | 問題の type で決まる（`free_oral` / `free_written`、選択式などは自動判定） | 口頭／手書き／ボタン |
 | 配点 | `scoreType`: `uniform` / `ranked` / `hint` / `first`（`firstN`, `firstPts`）、`uniformPts`、連続正解ボーナス | 同じ点／早い順に高得点／ヒントが少ないほど高得点／先着 |
-| 誤答 | 早押し: `buzzWrongAction` `next` / `end`、`buzzPenalty` `none` / `otetski` / `time_ban` / `rest`、他の人の押し順（引き継ぐ／全員押し直し）。順番: `turnWrongAction` `next` / `end`。減点（`wrongLoss` 系） | 継続／終了、誤答者、他の人の押し順、減点 |
+| 誤答 | 早押し: `buzzWrongAction` `next` / `end`、`buzzPenalty` `none` / `otetski` / `time_ban` / `rest`、他の人の押し順（引き継ぐ／全員押し直し）。順番: `turnWrongAction` `next` / `end`。減点（`wrongLoss` 系）。判定の決まり（2026-12-14）: 無回答は `noAnswerLoss`（無し＝点を引かない・`same`＝誤答と同じ。賭ける時は賭けた点を失う）、部分点の人は `partialMiss`（無し＝ミスに数えない・`true`＝数える。連続正解はどちらでも切れる）。`RuleEngine.noAnswerLoss` / `isMiss` | 継続／終了、誤答者、他の人の押し順、減点 |
 | 勝敗 | `gameType`: `score` / `survival`（`survivalLives`, `survivalEndCount`）/ `winthrough`（`winTarget`, `winBy`, `winQuota`）/ `timerace` / `territory` / `panel` | 得点制／サバイバル／勝ち抜け／タイムレース |
 | 時間 | `timeLimitEnabled` `on`、`timerKind` `per_q` / `pool` / `personal`、`timeLimitSeconds`、`answerSec`（押してから◯秒） | ① 制限時間 ② 解答時間 |
 | スピード勝負 | 早い順に高得点（`scoreRanked`。一斉のボタン・一斉の手書き（1回だけ答える）・早押し×手書きで抜けて続ける時。手書きも司会者が〇を付けた順ではなく、答えを送った早さで点を決める。連想は配点のタブで「ヒント数で傾斜」も選べる）、タイムレース、同点時は解答時間で順位（`tieBreak: 'time'`）、遅い人も脱落 | 時間のタブ |

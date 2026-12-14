@@ -513,12 +513,18 @@ App.RulePanel = {
         // 賭ける時は、賭けた点がそのまま減る（減点の欄は出さない）
         const deduct = noLoss || conf.scoreType === 'bet' || !RE.can('wrongDeduct', ctx).ok ? '' : this.row('減点', this.num('rp-deduct', loss, '点', { zero: 'なし' }));
         const survival = conf.gameType === 'survival' ? this.row('サバイバル', `<p class="rp-fixed"><b>ミス1回</b></p>`) : '';
+        // 判定の決まり（2026-12-14）— 無回答の点（一斉で減点がある時だけ）・部分点の人をミスに数えるか（数える勝ち方の時だけ）
+        let judge = '';
+        if (deduct && loss > 0 && conf.mode === 'normal') judge += this.row('無回答', this.select('rp-noans', [{ v: 'none', t: '減点なし' }, { v: 'same', t: '誤答と同じ' }], conf.noAnswerLoss === 'same' ? 'same' : 'none'));
+        if (RE.partialMissMatters(conf, ctx)) judge += this.row('部分点の人', this.select('rp-part-miss', [{ v: 'no', t: 'ミスに数えない' }, { v: 'yes', t: 'ミスに数える' }], conf.partialMiss === true ? 'yes' : 'no'));
+        const judgeHtml = judge ? this.adv(judge) : '';
 
         // 何も決める物が無い時（数字予想の「順番に引く」など）は、空のタブにせず「なし」
-        box.innerHTML = (basic + deduct + survival).trim() ? `
+        box.innerHTML = (basic + deduct + survival + judgeHtml).trim() ? `
             ${basic}
             ${deduct}
-            ${survival}` : '<p class="rp-fixed"><b>なし</b></p>';
+            ${survival}
+            ${judgeHtml}` : '<p class="rp-fixed"><b>なし</b></p>';
         if (conf.mode === 'buzz') this.Cfg()._wireModeDetailFields(box, 'buzz', conf, () => this.changed());
         // 詳細設定は基本の設定（減点など）の下に
         const adv = box.querySelector('details.rule-adv');
@@ -534,7 +540,12 @@ App.RulePanel = {
         const tw = box.querySelector('#rp-turn-wrong');
         if (tw) tw.onchange = () => { conf.turnWrongAction = tw.value; this.soft(); };
         const dd = box.querySelector('#rp-deduct');
-        if (dd) dd.onchange = () => { conf.wrongDeduct = Math.abs(parseFloat(dd.value) || 0); conf.buzzDeduct = conf.wrongDeduct; this.soft(); };
+        // 0 と 0 以外をまたいだら描き直す（「無回答」の行を出し入れ）
+        if (dd) dd.onchange = () => { const was = loss > 0; conf.wrongDeduct = Math.abs(parseFloat(dd.value) || 0); conf.buzzDeduct = conf.wrongDeduct; if (was !== conf.wrongDeduct > 0) this.changed(); else this.soft(); };
+        const na = box.querySelector('#rp-noans');
+        if (na) na.onchange = () => { conf.noAnswerLoss = na.value === 'same' ? 'same' : null; this.soft(); };
+        const pm = box.querySelector('#rp-part-miss');
+        if (pm) pm.onchange = () => { conf.partialMiss = pm.value === 'yes' ? true : null; this.soft(); };
     },
 
     // ---------------------------------------------------------
@@ -686,7 +697,9 @@ App.RulePanel = {
         bind('rp-surv-end', v => { conf.survivalEndCount = Math.max(0, parseInt(v) || 0); });
         bind('rp-win-target', v => { conf.winTarget = Math.max(1, parseFloat(v) || 5); });
         bind('rp-win-by', v => { conf.winBy = v; });
-        bind('rp-win-dq', v => { conf.winDqMisses = Math.max(0, parseInt(v) || 0); });
+        // 失格の有無で誤答の「部分点の人」が出入りするので、0 をまたいだら描き直す
+        const wdq = box.querySelector('#rp-win-dq');
+        if (wdq) wdq.onchange = () => { const was = Number(conf.winDqMisses) > 0; conf.winDqMisses = Math.max(0, parseInt(wdq.value) || 0); if (was !== conf.winDqMisses > 0) this.changed(); else this.soft(); };
         bind('rp-win-quota', v => { conf.winQuota = Math.max(0, parseInt(v) || 0); });
         bind('rp-sp-slow', v => { conf.survivalSlowDrop = Math.max(0, parseInt(v) || 0); });
         const tie = box.querySelector('#rp-sp-tie');

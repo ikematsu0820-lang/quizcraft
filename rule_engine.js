@@ -507,6 +507,24 @@ App.RuleEngine = {
     },
 
     // 間違えた時に引く点（どの解答権でも同じ。未設定の保存済みセットは問題ごとの減点）
+    // 判定の決まり（2026-12-14 持ち主と決めた）
+    //   無回答: 最初は点を引かない（「誤答と同じ」を選んだ時だけ減点）。賭ける時は賭けた点を失う（賭けて答えないのを防ぐ）
+    noAnswerLoss: function (conf, q, bet) {
+        const c = conf || {};
+        if (c.scoreType === 'bet' || c.noAnswerLoss === 'same') return this.wrongLoss(c, q, bet);
+        return 0;
+    },
+    //   部分点の人（並べ替え・順位予想で一部合った人）: 最初はミスに数えない（連続正解だけ切れる）
+    isMiss: function (conf, p) {
+        if (!p || p.lastResult !== 'lose') return false;
+        return !(Number(p.partialHits) > 0 && (conf || {}).partialMiss !== true);
+    },
+    // 部分点の人の扱いを選べる時 — 部分点があり、ミスを数える勝ち方（勝ち抜けの「◯回ミスで失格」）の時だけ
+    partialMissMatters: function (conf, ctx) {
+        const c = conf || {};
+        return this.can('sortPartial', ctx).ok && ['per', 'min'].includes(c.sortPartial) && c.gameType === 'winthrough' && Number(c.winDqMisses) > 0;
+    },
+
     wrongLoss: function (conf, q, bet) {
         const c = conf || {};
         // 賭けた点を失う（減点の設定は使わない）
