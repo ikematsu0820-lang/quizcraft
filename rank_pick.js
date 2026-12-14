@@ -77,11 +77,12 @@ App.RankPick = {
         tabs.querySelectorAll('button').forEach(b => {
             b.onclick = () => {
                 if (b.dataset.style === C.rankPick) return;
-                // 書く欄の形は3つとも同じなので、書いた中身はそのまま（多答の切り替えと同じ）
-                const data = C._readFormDataForPreview ? C._readFormDataForPreview() : null;
+                // 書く欄の形は3つとも同じなので、描き直さずに印だけ変える
+                //   （前は書く画面を描き直していて、切り替えるたびに欄が縮んでから伸びていた — 2026-12-14 持ち主の指摘）
                 C.rankPick = b.dataset.style;
-                if (data) data.rp = C.rankPick; // 読んだ中身は前のモードの印を持っているので付け直す
-                C.renderForm('sort', data && data.c && data.c.length ? data : undefined);
+                tabs.querySelectorAll('button').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-checked', String(on)); });
+                const CI = window.App.CreatorInput;
+                if (CI && CI.sectionLabels) CI.sectionLabels();
             };
         });
     },
