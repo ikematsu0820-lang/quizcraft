@@ -41,7 +41,10 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await p.evaluate(() => document.querySelector('.qd-cancel').click()); await p.waitForTimeout(300);
   console.log('cancel', await st());
   // 数字を足す
-  await p.evaluate(() => document.querySelector('#card-style-tabs [data-style="sum"]').click()); await p.waitForTimeout(600);
+  await p.evaluate(() => document.querySelector('#card-style-tabs [data-style="sum"]').click()); await p.waitForTimeout(400);
+  // 書きかけがあるので切り替えの確かめが出る（mode_tabs.js）— 消して切り替え
+  console.log('switch dialog', await p.evaluate(() => [...document.querySelectorAll('.qd-ov .qd-btn')].map(b => b.textContent).join('/')));
+  await p.evaluate(() => [...document.querySelectorAll('.qd-ov .qd-btn')].find(b => b.textContent === '消して切り替え')?.click()); await p.waitForTimeout(600);
   console.log('sum open', await st());
   await p.evaluate(() => document.querySelector('#cg-wrap .cg-step[data-d="1"]').click()); await p.waitForTimeout(300);
   await p.evaluate(() => { const r = document.querySelector('#ng-items-list .ng-row.pbg-sel'); r.querySelector('.ng-name').value = 'ハート7'; r.querySelector('.ng-value').value = '7'; r.querySelector('.ng-value').dispatchEvent(new Event('input', { bubbles: true })); }); await p.waitForTimeout(300);
