@@ -1178,3 +1178,5 @@ body.cs-on:not(.ed-typing):not(.cs-kb):not(.cm-noscroll):has(#creator-view:not(.
 body.is-phone:not(.cs-on):not(.ed-typing):not(.cm-noscroll):has(#creator-view.cm-on.cm-edit:not(.hidden):not(.cm-drag)) > #ed-fab { display: block; }
 /*   一番下の欄が丸いボタンに隠れないよう、書く画面の下に余白 */
 body.is-phone #creator-view.cm-on.cm-edit #creator-editor-wrap::after, body.cs-on .cs-ebody::after { content: ''; display: block; height: 72px; }
+/* PCの作る画面: 解答権のタイルの下の小さな補足（「手書きのみ」）は出さない（押すと手書きに切り替わるのは画面で分かる） */
+#creator-view:not(.cm-on) #creator-inline-rules .rp-tile .rp-tile-sub { display: none; }
