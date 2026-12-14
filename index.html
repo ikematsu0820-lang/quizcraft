@@ -16,9 +16,22 @@
     </script>
     <style>html.qc-direct #host-login-view { visibility: hidden; }</style>
     <script>
-    // デザインのファイルが読み込めなかった時（通信の途切れなど）、1回だけ読み直す
-    function qcCssRetry(l) { if (l.dataset.retried) return; l.dataset.retried = '1'; l.href = l.href.split('&r=')[0] + '&r=' + Date.now(); }
+    // デザインのファイルが読み込めなかった時（通信の途切れなど）、少し待って3回まで読み直す。
+    // 失敗の知らせが来ない端末もあるので、読み込み後にも中身を確かめる（白い画面になっていた）
+    function qcCssRetry(l) {
+        var n = +(l.dataset.retried || 0); if (n >= 3) return; l.dataset.retried = n + 1;
+        setTimeout(function () { l.href = l.href.split('&r=')[0] + '&r=' + Date.now(); }, 400 * (n + 1));
+    }
+    function qcCssCheck() {
+        var ls = document.querySelectorAll('link[onerror^="qcCssRetry"]');
+        for (var i = 0; i < ls.length; i++) {
+            var ok = false; try { ok = !!(ls[i].sheet && ls[i].sheet.cssRules && ls[i].sheet.cssRules.length); } catch (e) { ok = true; }
+            if (!ok) qcCssRetry(ls[i]);
+        }
+    }
+    window.addEventListener('load', function () { qcCssCheck(); setTimeout(qcCssCheck, 3000); });
     </script>
+    <style>html, body { background: #050505; color: #e5e5e5; }</style>
     <link rel="stylesheet" href="style_common.css?v=134" onerror="qcCssRetry(this)">
     <link rel="stylesheet" href="style_host.css?v=249" onerror="qcCssRetry(this)">
     <link rel="stylesheet" href="style_player.css?v=144" onerror="qcCssRetry(this)">
