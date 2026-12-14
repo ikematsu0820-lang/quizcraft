@@ -5,6 +5,15 @@
 // ★ 安全装置
 window.App = window.App || {};
 
+// 連想の問題文: 空か正解と同じなら決まりの文（答えを先に見せない。モニター・解答者・司会者・作る画面で同じ文）
+window.App.ASSOC_Q = 'ヒントから連想されるものは？';
+window.App.assocQ = function (q) {
+    if (!q || !/^assoc/.test(q.type || '')) return q ? q.q : '';
+    const t = String(q.q || '').trim();
+    const corr = (Array.isArray(q.correct) ? q.correct : [q.correct]).map(v => String(v == null ? '' : v).trim());
+    return (!t || corr.includes(t)) ? window.App.ASSOC_Q : q.q;
+};
+
 window.App.Creator = {
     editingIndex: null,
     editingTitle: "",
@@ -2156,7 +2165,7 @@ window.App.Creator = {
         }
 
         const qText = document.getElementById('question-text').value.trim();
-        if (!qText) { window.App.Dialog.alert(APP_TEXT.Creator.AlertNoQ); return null; }
+        if (!qText && !/^assoc/.test(this.currentType || '')) { window.App.Dialog.alert(APP_TEXT.Creator.AlertNoQ); return null; }
         const sel = document.getElementById('creator-q-type');
         // NOTE: #creator-q-subtype is a legacy element that the card-based type
         // picker (initWithType) never populates — it stays empty. The subtype
@@ -2281,6 +2290,7 @@ window.App.Creator = {
             const opts = [];
             document.querySelectorAll('.assoc-text-input').forEach(inp => { if (inp.value.trim()) opts.push(inp.value.trim()); });
             newQ.c = opts;
+            newQ.q = window.App.assocQ(newQ);
         } else if (normalizedType.startsWith('multi') || normalizedType.startsWith('ranking')) {
             const opts = [];
             document.querySelectorAll('.multi-text-input').forEach(inp => { if (inp.value.trim()) opts.push(inp.value.trim()); });
@@ -3104,7 +3114,7 @@ ${this._bulkMemo(target)}"></textarea>
         document.getElementById('creator-form-title').textContent = APP_TEXT.Creator.HeadingEditQ;
         document.getElementById('add-question-btn')?.classList.add('hidden');
         this.syncActionLabels();
-        document.getElementById('question-text').value = q.q;
+        document.getElementById('question-text').value = window.App.assocQ(q);
         const titleEl = document.getElementById('question-title');
         if (titleEl) titleEl.value = q.title || '';
         this.qNumText = q.qNumText || '';

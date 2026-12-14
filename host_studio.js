@@ -830,8 +830,7 @@ App.Studio = {
     syncRoomQuestions: function (roomId) {
         const packed = App.SetImages.pack(App.Data.studioQuestions);
         packed.questions = packed.questions.map(q => this.readAloudOn(q) ? { ...q, q: '' } : q)
-            .map(q => (q && /^assoc/.test(q.type || '') && Array.isArray(q.correct) && q.correct.map(String).includes(String(q.q || '').trim()))
-                ? { ...q, q: 'ヒントから連想されるものは？' } : q);
+            .map(q => (q && /^assoc/.test(q.type || '')) ? { ...q, q: App.assocQ(q) } : q);
         window.db.ref(`rooms/${roomId}/images`).set(packed.images.length ? packed.images : null);
         // セットが変わると images の中身も入れ替わる — プレイヤー側の効果音
         // キャッシュ（player.js resolvePlayerSounds）を区別するための版番号
@@ -939,7 +938,7 @@ App.Studio = {
         if (this.shouldShuffleOrder(item.config)) {
             qs = this.shuffleArray([...qs]);
         }
-        App.Data.studioQuestions = App.SetImages.unpack(qs, media.images);
+        App.Data.studioQuestions = App.SetImages.unpack(qs, media.images).map(q => (q && /^assoc/.test(q.type || '')) ? { ...q, q: App.assocQ(q) } : q); // 連想の問題文をそろえる
         App.Data.currentConfig = this.applyForcedMode(item.config || { mode: 'normal' });
         App.Data.currentConfig.periodTitle = item.title || "Untitled";
         App.State.currentQIndex = 0;
@@ -1955,7 +1954,7 @@ App.Studio = {
         if (this.shouldShuffleOrder(child.config)) {
             qs = this.shuffleArray([...qs]);
         }
-        App.Data.studioQuestions = App.SetImages.unpack(qs, media.images);
+        App.Data.studioQuestions = App.SetImages.unpack(qs, media.images).map(q => (q && /^assoc/.test(q.type || '')) ? { ...q, q: App.assocQ(q) } : q); // 連想の問題文をそろえる
         App.Data.currentConfig = this.applyForcedMode(child.config || { mode: 'normal' });
         App.Data.currentConfig.periodTitle = child.title || "Untitled";
         App.State.currentQIndex = 0;

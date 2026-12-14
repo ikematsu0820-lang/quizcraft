@@ -1557,7 +1557,7 @@ App.CreatorInput = {
         const lt = !!(Mo && Mo.plainForm());
         label('cm-sec-q', qArea, (PB && PB.board) ? '' : lt ? '' : '問題文'); // 盤面の題名は欄の中に（PCと同じ）
         const qt = document.getElementById('question-text');
-        if (qt) qt.placeholder = (PB && (PB.board || PB.numbered)) ? 'タイトル' : '問題文'; // パネルクイズは1行の「タイトル」
+        if (qt) qt.placeholder = (PB && (PB.board || PB.numbered)) ? 'タイトル' : t.startsWith('assoc') ? window.App.ASSOC_Q : '問題文'; // 連想は空なら決まりの文 // パネルクイズは1行の「タイトル」
         // 一問一答の「見出し」— 問題文の上に出す小さな見出し（ジャンル名など）。
         //   切り替えを「問題文」の横に置き、オンにしても下の欄が押し出されないように
         const chk = document.getElementById('free-title-chk');
