@@ -26,6 +26,8 @@ App.NumPad = {
 
     open: function (input) {
         this.close(false);
+        const old = document.getElementById('np-ov');
+        if (old) old.remove();
         this._input = input;
         this._buf = input.value === '' ? '' : String(input.value);
         this._fresh = true;
@@ -81,7 +83,8 @@ App.NumPad = {
     close: function (apply) {
         const ov = document.getElementById('np-ov');
         const input = this._input;
-        if (ov) ov.remove();
+        // 下へ引っ込めてから消す（出る時は下から上へ。style_common.css）
+        if (ov && !ov.classList.contains('np-out')) { ov.classList.add('np-out'); setTimeout(() => ov.remove(), 200); }
         this._input = null;
         if (!apply || !input) return;
         let v = this._buf.replace(/\.$/, '');
