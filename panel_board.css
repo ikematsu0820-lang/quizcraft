@@ -329,3 +329,6 @@ textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
 .pbg-rowpts::-webkit-outer-spin-button, .pbg-rowpts::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .pbg-ptcell:focus-within { box-shadow: inset 0 0 0 2px var(--qc-accent, #c9a24a); }
 .pbg-rowpts:focus { outline: none; }
+
+/* 順位予想のモード（3つ）— 狭い画面では文字を少し小さく（rank_pick.js） */
+#rank-style-tabs .seg-ctl button { font-size: var(--fs-xs); padding-left: 2px; padding-right: 2px; }

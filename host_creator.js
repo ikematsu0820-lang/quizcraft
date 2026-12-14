@@ -664,7 +664,7 @@ window.App.Creator = {
             container.appendChild(sortDiv);
 
             // 順番をリセットはプレビューの外（行の高さを広く取るため）
-            outsideHint('正しい順にチェック');
+            outsideHint(this.rankPick ? '当たりを上から順にチェック' : '正しい順にチェック');
             outsideButton('btn-reset-sort-ranks', '順番をリセット', () => this.resetSortRanks(sortDiv));
 
             // See the choice branch's comment above re: data.c.length.
@@ -2266,8 +2266,12 @@ window.App.Creator = {
             });
 
             newQ.c = opts;
+            // 順位予想（rank_pick.js）: 番号を付けた候補だけが当たり（上位◯位）。残りはハズレの候補
+            if (this.rankPick) {
+                newQ.rp = this.rankPick;
+                newQ.correct = items.filter(o => o.rank).sort((a, b) => a.rank - b.rank).map(o => o.label).join('');
             // 並び順が全部決まっていない時は正解なし（未完成として保存できる）
-            if (allRanked) {
+            } else if (allRanked) {
                 items.sort((a, b) => a.rank - b.rank);
                 newQ.correct = items.map(o => o.label).join('');
             } else {
@@ -2368,8 +2372,20 @@ window.App.Creator = {
                 }
             });
             data.c = opts;
+            if (this.rankPick) {
+                // 順位予想: 番号を付けた候補だけ（付けていない候補は当たりにしない）
+                data.rp = this.rankPick;
+                const ranked = [];
+                document.querySelectorAll('.sort-row').forEach(row => {
+                    if (!((row.querySelector('.sort-text-input') || {}).value || '').trim()) return;
+                    const r = parseInt((row.querySelector('.sort-order-input') || {}).value);
+                    ranked.push(r || 0);
+                });
+                data.correct = items.map((o, k) => ({ label: o.label, r: ranked[k] })).filter(o => o.r).sort((a, b) => a.r - b.r).map(o => o.label).join('');
+            } else {
             items.sort((a, b) => a.rank - b.rank);
             data.correct = items.map(o => o.label).join('');
+            }
         } else if (type.startsWith('free')) {
             const ans = ((document.getElementById('creator-text-answer') || {}).value || '').trim().replace(/(\d)[,，](?=\d{3}(?!\d))/g, '$1'); // 「3,776」の桁区切りは別解の区切りにしない
             data.correct = ans ? ans.split(/[,、，]/).map(s => s.trim()).filter(s => s) : [];

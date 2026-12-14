@@ -2126,3 +2126,19 @@ body.pl-venue #question-text-disp { display: none !important; }
 /* 上の帯: 名前・第◯問・点数を1行に（player.js setPlayerQNo。会場ではモニターで問題を見るので、問題の帯は出さない） */
 .player-qno { flex: 1 1 auto; min-width: 0; text-align: center; color: var(--pl-sub, #475569); font-size: var(--fs-md); font-weight: 500; white-space: nowrap; }
 .player-qno:empty { display: none; }
+
+/* 順位予想（rank_pick.js）: 候補を押して上位◯位の枠を埋める。ヒット＆ブローは送った記録を上に */
+.rp-cands { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 10px 0; }
+.rp-cand {
+    display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 8px 10px; border: none; border-radius: 12px;
+    background: var(--pls-bg, #ffffff); color: var(--pls-ink, #1a1a2e); font-size: var(--fs-md); font-weight: 500; text-align: left; cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.07);
+}
+.rp-cand b { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 7px; background: #2979ff; color: #fff; font-size: var(--fs-sm); font-weight: 500; }
+.rp-cand span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rp-cand.rp-picked b { background: rgba(41, 121, 255, 0.4); }
+.rp-log { display: flex; flex-direction: column; gap: 4px; margin: 6px 0 10px; }
+.rp-log-row { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 10px; background: rgba(0, 0, 0, 0.25); color: #fff; font-size: var(--fs-sm); }
+.rp-log-row i { flex: none; width: 1.6em; font-style: normal; color: rgba(255, 255, 255, 0.6); }
+.rp-log-row span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rp-log-row b { flex: none; color: #fbbf24; font-weight: 500; }

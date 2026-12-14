@@ -21,11 +21,11 @@
     </script>
     <link rel="stylesheet" href="style_common.css?v=134" onerror="qcCssRetry(this)">
     <link rel="stylesheet" href="style_host.css?v=249" onerror="qcCssRetry(this)">
-    <link rel="stylesheet" href="style_player.css?v=143" onerror="qcCssRetry(this)">
+    <link rel="stylesheet" href="style_player.css?v=144" onerror="qcCssRetry(this)">
     <link rel="stylesheet" href="style_viewer.css?v=128" onerror="qcCssRetry(this)">
     <link rel="stylesheet" href="choice_skin.css?v=5">
     <link rel="stylesheet" href="rule_panel.css?v=18">
-    <link rel="stylesheet" href="panel_board.css?v=30">
+    <link rel="stylesheet" href="panel_board.css?v=31">
     <link rel="stylesheet" href="wiki_search.css?v=4">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap">
     <!-- 作る側・出す側の見た目（いちばん最後に読む） -->
@@ -137,6 +137,7 @@
                 <button class="type-select-card" data-type="assoc_group" type="button"><svg class="ts-pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6a5 5 0 0 0-3 9c.5.4.8 1 .8 1.6V18h4.4v-1.4c0-.6.3-1.2.8-1.6A5 5 0 0 0 12 6Z"/><path d="M10 21h4"/><path d="M12 2v1.5M5.6 4.6l1 1M18.4 4.6l-1 1M3 11h1.5M19.5 11H21" class="ts-hl"/></svg><span class="ts-txt"><span class="ts-name">連想クイズ</span><span class="ts-desc">少ないヒントで早く正解を当てる</span></span></button>
                 <button class="type-select-card" data-type="choice" type="button"><svg class="ts-pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="8" height="7" rx="1.5"/><rect x="13" y="4" width="8" height="7" rx="1.5" class="ts-hl"/><path d="m15 7.6 1.6 1.5 2.6-2.8" class="ts-hl"/><rect x="3" y="13" width="8" height="7" rx="1.5"/><rect x="13" y="13" width="8" height="7" rx="1.5"/></svg><span class="ts-txt"><span class="ts-name">選択式</span><span class="ts-desc">4択や〇✕から正解を選ぶ</span></span></button>
                 <button class="type-select-card" data-type="sort" type="button"><svg class="ts-pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="13" height="4" rx="1"/><rect x="3" y="10" width="13" height="4" rx="1"/><rect x="3" y="16" width="13" height="4" rx="1"/><path d="M20 5v14M18 7l2-2 2 2M18 17l2 2 2-2" class="ts-hl"/></svg><span class="ts-txt"><span class="ts-name">並べ替え</span><span class="ts-desc">項目を正しい順番に並び替える</span></span></button>
+                <button class="type-select-card" data-type="rank_pick" type="button"><svg class="ts-pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><rect x="9" y="6" width="6" height="14" rx="1" class="ts-hl"/><rect x="3" y="11" width="6" height="9" rx="1"/><rect x="15" y="14" width="6" height="6" rx="1"/></svg><span class="ts-txt"><span class="ts-name">順位予想</span><span class="ts-desc">上位の順位・顔ぶれを当てる</span></span></button>
                 <button class="type-select-card" data-type="multi_group" type="button"><svg class="ts-pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 1.5 1.5L7.5 4.5M3 12l1.5 1.5 3-3" class="ts-hl"/><path d="M10 6h11M10 12h11M10 18h11"/><path d="m3 18 1.5 1.5 3-3"/></svg><span class="ts-txt"><span class="ts-name">多答クイズ</span><span class="ts-desc">条件に合う答えを複数答える</span></span></button>
             </div>
             <div class="type-group-head">ゲーム</div>
@@ -776,24 +777,24 @@
     <script src="qc_sfx.js?v=2"></script>
     <script src="dialog.js?v=9"></script>
     <script src="numpad.js?v=2"></script>
-    <script src="host_core.js?v=324"></script>
+    <script src="host_core.js?v=325"></script>
     <script src="qc_shell.js?v=4"></script>
     <script src="rule_engine.js?v=44"></script>
     <script src="wiki_search.js?v=4"></script>
     <script src="search_pad.js?v=1"></script>
-    <script src="mode_tabs.js?v=3"></script>
+    <script src="mode_tabs.js?v=4"></script>
     <script src="host_sound_library.js?v=13"></script>
     <script src="theme_presets.js?v=16"></script>
     <script src="timer_view.js?v=7"></script>
     <script src="bridge_view.js?v=1"></script>
     <script src="host_design.js?v=320"></script>
-    <script src="host_creator.js?v=377"></script>
+    <script src="host_creator.js?v=378"></script>
     <script src="host_config.js?v=284"></script>
     <script src="host_prog_config.js?v=241"></script>
-    <script src="host_studio.js?v=335"></script>
-    <script src="player.js?v=308"></script>
+    <script src="host_studio.js?v=336"></script>
+    <script src="player.js?v=309"></script>
     <script src="viewer.js?v=326"></script>
-    <script src="creator_mobile.js?v=115"></script>
+    <script src="creator_mobile.js?v=116"></script>
     <script src="variety_frame.js?v=10"></script>
     <script src="layout_editor.js?v=4"></script>
     <script src="choice_skin.js?v=6"></script>
@@ -809,6 +810,7 @@
     <script src="item_image.js?v=7"></script>
     <script src="panel_board.js?v=53"></script>
     <script src="card_grid.js?v=2"></script>
+    <script src="rank_pick.js?v=1"></script>
     <script src="public_sets.js?v=5"></script>
     <script src="auto_host.js?v=5"></script>
     <script src="creator_desktop.js?v=27"></script>

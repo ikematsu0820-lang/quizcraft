@@ -2450,6 +2450,10 @@ function renderPlayerQuestion(q, roomId, playerId) {
         };
         controlRow.appendChild(clearBtn); controlRow.appendChild(submitBtn); inputCont.appendChild(controlRow);
     }
+    else if (q.type === 'sort' && q.rp && window.App.RankPick) {
+        // 順位予想（rank_pick.js）— 候補から上位◯位を選ぶ
+        window.App.RankPick.renderPlayer(inputCont, q, roomId, playerId);
+    }
     else if (q.type === 'sort') {
         const items = q.c || [];
         const n = items.length;

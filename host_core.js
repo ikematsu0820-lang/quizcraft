@@ -52,7 +52,10 @@ window.App.QuizCheck = {
             if (correct.length === 0) miss.push(q.multi ? 'ダウト（×の選択肢）' : '正解');
         } else if (t === 'sort') {
             if (c.length < 2) miss.push('項目（2つ以上）');
-            if (typeof q.correct !== 'string' || q.correct.length !== c.length) miss.push('並び順');
+            if (q.rp) { // 順位予想: 当たり（上位）を1つ以上、候補より少なく
+                if (typeof q.correct !== 'string' || !q.correct.length) miss.push('当たりの順位');
+                else if (q.correct.length >= c.length) miss.push('当たりより多い候補');
+            } else if (typeof q.correct !== 'string' || q.correct.length !== c.length) miss.push('並び順');
         } else if (t.startsWith('free')) {
             // 口頭でも手書きでも、正解が入っていなければ未完成
             if (correct.length === 0) miss.push('正解');
@@ -479,6 +482,11 @@ window.App.bindEvents = function () {
             // カード（2026-12-13 持ち主の指示でダウトと数字予想の「順番に引く」を1つに）— まずダウトで開き、作り方は上のタブ（play_style.js renderCardTabs）
             if (type === 'card_game' && window.App.PlayStyle && window.App.Creator) {
                 window.App.PlayStyle.open('dobon', (preset) => window.App.PlayStyle.start('dobon', preset));
+                return;
+            }
+            // 順位予想（rank_pick.js）— 一斉の並べ替えの形で始め、モードは書く画面の上の切り替え
+            if (type === 'rank_pick' && window.App.RankPick) {
+                window.App.RankPick.start();
                 return;
             }
             // 数字予想は「一斉に近い数（ニアピン）」だけ（順番に引くはカードへ移した）
@@ -945,7 +953,7 @@ window.App.Dashboard = {
         if (conf.nearPin && /^free/.test(t)) return '数字予想';
         if (/^free|^letter_select/.test(t)) return '一問一答';
         if (/^choice/.test(t)) return '選択式';
-        if (t === 'sort') return '並べ替え';
+        if (t === 'sort') return qs.some(q => q && q.rp) ? '順位予想' : '並べ替え'; // 順位予想は並べ替えの形（rank_pick.js）
         if (/^(multi|ranking)/.test(t)) return '多答クイズ';
         if (/^assoc/.test(t)) return '連想クイズ';
         return '';
@@ -1103,7 +1111,7 @@ window.App.Dashboard = {
         const byNew = (a, b) => ts(b) - ts(a);
         const byName = (a, b) => String(a.title || '').localeCompare(String(b.title || ''), 'ja', { numeric: true }) || byNew(a, b);
         const fmt = (d) => d.questions ? this.formatOf(d) : (d.format || '');
-        const FMT = ['一問一答', '選択式', '並べ替え', '多答クイズ', '連想クイズ', '数字予想', 'パネルクイズ', '陣取りパネル', 'カード'];
+        const FMT = ['一問一答', '選択式', '並べ替え', '順位予想', '多答クイズ', '連想クイズ', '数字予想', 'パネルクイズ', '陣取りパネル', 'カード'];
         const fmtRank = (d) => { const i = FMT.indexOf(fmt(d)); return i < 0 ? FMT.length : i; };
         const cmp = order === 'old' ? (a, b) => -byNew(a, b)
             : order === 'name' ? byName

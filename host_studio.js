@@ -2589,6 +2589,7 @@ App.Studio = {
                     winRank: null,
                     lastGain: null,
                     partialHits: null,
+                    hbTries: null, hbLog: null, // ヒット＆ブロー（rank_pick.js）の回数・記録
                     multiHits: null, // 1人で何個でも（G17）の数
                     wbDeadline: null,
                     lastElapsedMs: null,   // 前の問題の解答時間・順位を残さない
@@ -3647,7 +3648,7 @@ App.Studio = {
         } else if (q.type === 'sort') {
             // Normalize both to strings for comparison
             let correctStr = Array.isArray(q.correct) ? q.correct.map(idx => String.fromCharCode(65 + idx)).join('') : q.correct;
-            if (p.lastAnswer === correctStr) isCor = true;
+            if (window.App.RankPick ? window.App.RankPick.isCorrect(q, p.lastAnswer) : p.lastAnswer === correctStr) isCor = true;
         } else {
             // Simple equality
             if (p.lastAnswer == q.correct) isCor = true;
@@ -3693,6 +3694,8 @@ App.Studio = {
                 });
                 // 正解者を速い順に（時間が分からない人は最後）
                 correct.sort((x, y) => (x.ms === null ? Infinity : x.ms) - (y.ms === null ? Infinity : y.ms));
+                // ヒット＆ブロー（rank_pick.js）: 少ない回数で当てた人が上。同じ回数なら早い人
+                if (q && q.rp === 'hb') correct.sort((x, y) => ((x.p.hbTries || 99) - (y.p.hbTries || 99)) || ((x.ms === null ? Infinity : x.ms) - (y.ms === null ? Infinity : y.ms)));
                 correct.forEach((c, i) => {
                     const pts = RE.correctPoints(conf, q, { rank: c.ms === null ? null : i, ms: c.ms, streak: (c.p.streak || 0) + 1, bet: this.betOf(c.p) }); // 賭ける: 賭けた点（前は渡しておらず、正解しても0点だった）
                     const upd = {
@@ -3769,7 +3772,7 @@ App.Studio = {
             }
         } else if (q.type === 'sort') {
             let correctStr = Array.isArray(q.correct) ? q.correct.map(idx => String.fromCharCode(65 + idx)).join('') : q.correct;
-            if (ans === correctStr) isCor = true;
+            if (window.App.RankPick ? window.App.RankPick.isCorrect(q, ans) : ans === correctStr) isCor = true;
         } else if (q.type === 'letter_select') {
             let correctStr = q.steps ? q.steps.map(s => s.correct).join('') : q.correct;
             if (ans === correctStr) isCor = true;
@@ -5237,7 +5240,8 @@ App.Studio = {
                 //   （前は正解を「表示の順」にしていて、上から順に押せば正解になっていた）
                 const indices = qCopy.c.map((_, i) => i);
                 let shuffled = this.shuffleArray([...indices]);
-                const orig = typeof q.correct === 'string' && q.correct.length === q.c.length
+                // 順位予想（q.rp）は当たりの数だけ（候補より少ない）
+                const orig = typeof q.correct === 'string' && (q.correct.length === q.c.length || (q.rp && q.correct.length))
                     ? q.correct.split('').map(L => L.charCodeAt(0) - 65) : indices;
                 // 混ぜた結果がたまたま正しい並びと同じなら、もう一度混ぜる
                 for (let t = 0; t < 5 && shuffled.every((v, i) => v === orig[i]); t++) shuffled = this.shuffleArray([...indices]);
