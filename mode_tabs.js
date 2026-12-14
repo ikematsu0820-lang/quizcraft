@@ -64,12 +64,12 @@ App.ModeTabs = {
         }
     },
 
-    // スマホの書く画面のスワイプ。SwipeBack（右へ＝一覧へ）より先に、左のモードの右スワイプはこちらが受ける
+    // スマホの書く画面のスワイプ。SwipeBack（右へ＝一覧へ）より先に、右のモードの右スワイプはこちらが受ける（左のモードへ）
     takesRightSwipe: function () {
         const seg = this.seg();
         if (!seg) return false;
         const { bs, i } = this.index(seg);
-        return i === 0 && bs.length > 1;
+        return i > 0;
     },
     initSwipe: function () {
         let sx = 0, sy = 0, st = 0, ok = false;
@@ -100,7 +100,7 @@ App.ModeTabs = {
             const seg = this.seg();
             if (!seg) return;
             const { bs, i } = this.index(seg);
-            const next = dx > 0 ? i + 1 : i - 1;
+            const next = dx < 0 ? i + 1 : i - 1; // 左へ払う → 右のモード、右へ払う → 左のモード
             if (next < 0 || next >= bs.length || next === i) return;
             bs[next].click();
         }, { passive: true, capture: true });

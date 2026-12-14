@@ -194,7 +194,7 @@ App.CreatorMobile = {
         if (window.App.SwipeBack) {
             const view = this.view();
             window.App.SwipeBack.attach(view, {
-                // 左のモード（通常モードなど）の時の右スワイプは、右のモードへ（mode_tabs.js）
+                // 右のモード（ランキングモードなど）の時の右スワイプは、左のモードへ（mode_tabs.js）
                 can: () => this.screen === 'edit' && this.listType() && !document.body.classList.contains('cm-noscroll')
                     && !(window.App.ModeTabs && window.App.ModeTabs.takesRightSwipe())
                     && document.getElementById('cm-sheet')?.classList.contains('hidden') !== false,

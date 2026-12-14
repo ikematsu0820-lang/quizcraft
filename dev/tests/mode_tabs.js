@@ -30,23 +30,23 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
       await p.waitForTimeout(700);
     };
     const t0 = await tabs();
-    await swipe(160); const t1 = await tabs();
-    await swipe(-160); const t2 = await tabs();
-    // 書きかけ → 右へスワイプ → 確かめ → 保存して切り替え → 左へ戻ると書きかけが戻る
+    await swipe(-160); const t1 = await tabs();
+    await swipe(160); const t2 = await tabs();
+    // 書きかけ → 左へスワイプ → 確かめ → 保存して切り替え → 右へ払って戻ると書きかけが戻る
     const field = await p.evaluate(() => { const f = [...document.querySelectorAll('#creator-view textarea, #creator-view input[type="text"]')].find(e => e.getClientRects().length); if (!f) return ''; f.value = '書きかけテスト'; f.dispatchEvent(new Event('input', { bubbles: true })); return f.id || f.className; });
-    await swipe(160);
+    await swipe(-160);
     const dlg = await p.evaluate(() => [...document.querySelectorAll('.qd-ov .qd-btn')].map(b => b.textContent).join('/'));
     await p.screenshot({ path: `${OUT}/mode-tabs-${kind}-dlg.png` });
     await p.evaluate(() => [...document.querySelectorAll('.qd-ov .qd-btn')].find(b => b.textContent === '保存して切り替え')?.click()); await p.waitForTimeout(700);
     const t3 = await tabs();
     const cleared = await p.evaluate(() => ![...document.querySelectorAll('#creator-view textarea, #creator-view input[type="text"]')].some(e => e.value === '書きかけテスト' && e.getClientRects().length));
-    await swipe(-160);
+    await swipe(160);
     const dlg2 = await p.evaluate(() => !!document.querySelector('.qd-ov'));
     const t4 = await tabs();
     await p.waitForTimeout(300);
     const back = await p.evaluate(() => [...document.querySelectorAll('#creator-view textarea, #creator-view input[type="text"]')].some(e => e.value === '書きかけテスト' && e.getClientRects().length));
     await p.screenshot({ path: `${OUT}/mode-tabs-${kind}.png` });
-    console.log(`${kind}: ${t0} | 右へ ${t1} | 左へ ${t2} | 書いた ${field} | 確かめ ${dlg} | ${t3} 消えた ${cleared} | 戻す(確かめ ${dlg2}) ${t4} 戻った ${back}`);
+    console.log(`${kind}: ${t0} | 左へ払う ${t1} | 右へ払う ${t2} | 書いた ${field} | 確かめ ${dlg} | ${t3} 消えた ${cleared} | 戻す(確かめ ${dlg2}) ${t4} 戻った ${back}`);
     await ctx.close();
   }
   await b.close();
