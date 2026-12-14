@@ -42,7 +42,7 @@ run viewer_reveal
 run rules_tab
 run edit_fields
 run bulk_edit
-run panel_paste_reopen "reopened: 3 rows"
+run panel_paste_reopen "reopened: 3 filled"
 run panel_tabs "cell has pbg-cell has on"
 run solo_ladder "result: walk 200"
 run saved_list "sp 0 overlaps of 16 / short rows=0"

@@ -25,7 +25,8 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   console.log('saved panels:', q && q.panels && q.panels.length, '| missing:', await p.evaluate((q) => JSON.stringify(window.App.QuizCheck.missing(q)), q));
   // 開き直す
   await p.evaluate((q) => window.App.Creator.renderForm(q.type, q), q); await p.waitForTimeout(400);
-  console.log('reopened:', await rows());
+  // 開き直すと空の10〜40点の行も戻る（fd87c26）。入れた3問が残っているかを数える
+  console.log('reopened:', await p.evaluate(() => [...document.querySelectorAll('#pbq-board .pbq-item')].filter(it => [...it.querySelectorAll('input, textarea')].some(el => el.type !== 'number' && el.value.trim())).length + ' filled / ' + document.querySelectorAll('#pbq-board .pbq-item').length + ' rows'));
   const pv = await p.evaluate(() => window.App.Creator._readFormDataForPreview());
   console.log('preview-check missing:', await p.evaluate((q) => JSON.stringify(window.App.QuizCheck.missing(q)), pv));
   // 右のまとめて入力の説明
