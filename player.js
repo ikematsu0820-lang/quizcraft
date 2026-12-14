@@ -1091,7 +1091,7 @@ function updateUI() {
                 if (p.buzzRest && p.buzzRest > 0) {
                     // おてつき: 休み中
                     btn.disabled = true;
-                    btn.textContent = `${p.buzzRest}問休み`;
+                    btn.textContent = `${p.buzzRest}回休み`;
                     btn.style.background = "#333";
                 } else if (p.otetskiQ !== undefined && p.otetskiQ !== null && p.otetskiQ === localStatus.qIndex) {
                     // おてつき: 次の問題まで解答権なし
@@ -1473,7 +1473,7 @@ function renderStateBanner(st, p) {
         } else if (mode === 'buzz' && st.isBuzzActive && st.judgeCue && st.judgeCue.ok === false && st.judgeCue.name && st.judgeCue.name !== (p.name || '') && Date.now() - (st.judgeCue.at || 0) < 15000) {
             // ほかの人が誤答して、また押せるようになった
             kind = 'again';
-            title = `${esc(st.judgeCue.name)} さんが誤答`;
+            title = `${esc(st.judgeCue.name)} さんが不正解`;
             sub = 'もう一度押せます';
         }
     }

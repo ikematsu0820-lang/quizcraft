@@ -42,7 +42,7 @@ App.PlayStyle = {
     },
     SCORE: {
         same: { label: '一律', sub: '正解者は全員同じ点' },
-        speed: { label: '早い順に段々', sub: '1位から順に点が下がる' },
+        speed: { label: '早い人ほど高得点', sub: '1位から順に点が下がる' },
     },
     // 後から PRESETS[形式] を見て「遊び方を選ぶ一手があるか」を判定している所のため
     get PRESETS() { return this.FORMATS; },
@@ -81,7 +81,7 @@ App.PlayStyle = {
         const parts = [who.label];
         if (f.how || f.fixedHow) parts.push(how === 'written' ? '手書き' : '口頭');
         if (conf.wbAfterCorrect) parts.push(conf.wbAfterCorrect === 'continue' ? '正解した人は抜けて続ける' : '正解が出たら終わり');
-        if (f.score && sel.who === 'all') parts.push(sel.score === 'speed' ? '早い順に段々' : '一律');
+        if (f.score && sel.who === 'all') parts.push(sel.score === 'speed' ? '早い人ほど高得点' : '一律');
         if (f.game === 'territory') parts.push('陣取り');
         return { id: [sel.who, how, sel.after, sel.score].filter(Boolean).join('_'), type, conf, label: parts.join('・') };
     },
@@ -261,14 +261,14 @@ App.PlayStyle = {
             : conf.gameType === 'winthrough' ? `${Number(conf.winTarget) || 5}${conf.winBy === 'correct' ? '問正解' : '点'}で勝ち抜け` : '';
         // 点の付け方の名前はルールの「配点」と同じ言葉で（rule_panel.js chips）
         const st = conf.scoreType;
-        const stTxt = st === 'bet' ? '賭ける' : st === 'ranked' ? '早い順に段々' : st === 'time' ? '残り秒数' : st === 'hint' ? 'ヒント数で段々'
+        const stTxt = st === 'bet' ? '賭ける' : st === 'ranked' ? '早い人ほど高得点' : st === 'time' ? '残り秒数' : st === 'hint' ? '少ないヒントほど高得点'
             : st === 'first' ? `先着${parseInt(conf.firstN) || 1}人` : '一律';
         let s = gameTxt ? `${who}・${gameTxt}` : isButton ? `${who}・${stTxt}` : `${who}・${by}`;
         if (!gameTxt && !isButton && st && st !== 'uniform' && st !== 'ranked') s += `・${stTxt}`;
         if (conf.gameType === 'territory') s += '・陣取り';
         if (ctx.writtenBuzz && ctx.wbContinue) s = '早押し・手書き・抜けて続ける';
         if (ctx.isPanel) s = `パネル・${who}${conf.panelFlip ? '・陣取り' : conf.panelScore === 'count' ? '・枚数' : ''}`;
-        if (!isButton && conf.scoreType === 'ranked' && RE.can('scoreRanked', ctx).ok) s += '・早い順に段々';
+        if (!isButton && conf.scoreType === 'ranked' && RE.can('scoreRanked', ctx).ok) s += '・早い人ほど高得点';
         if (conf.gameType === 'timerace' && RE.can('timeRace', ctx).ok) s += '・タイムレース';
         // 制限時間（前は要約に出ていなかった）
         if (conf.timeLimitEnabled === 'on') s += `・${conf.timerKind === 'personal' ? '持ち時間' : conf.timerKind === 'pool' ? '全体で' : '1問'}${parseFloat(conf.timeLimitSeconds) || 30}秒`;

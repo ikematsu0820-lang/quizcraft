@@ -145,14 +145,14 @@ App.Config = {
     // 早押しの誤答者へのペナルティ — 「問題に対する処理」で選べるものが変わる
     BUZZ_PENALTIES: {
         next: [
-            { v: 'otetski', t: '再解答なし' },
-            { v: 'none', t: '再解答あり' },
+            { v: 'otetski', t: '答え直しなし' },
+            { v: 'none', t: '答え直しあり' },
             { v: 'time_ban', t: '◯秒停止' },
-            { v: 'rest', t: '◯問休み' },
+            { v: 'rest', t: '◯回休み' },
         ],
         end: [
             { v: 'none', t: 'なし' },
-            { v: 'rest', t: '◯問休み' },
+            { v: 'rest', t: '◯回休み' },
         ],
     },
 
@@ -206,7 +206,7 @@ App.Config = {
                     ${rowHead('再開')}
                     ${col(`<select id="config-buzz-requeue" class="btn-block config-select" style="margin:0; padding:4px;">
                         <option value="keep" ${conf.buzzRequeue !== 'reset' ? 'selected' : ''}>押した順</option>
-                        <option value="reset" ${conf.buzzRequeue === 'reset' ? 'selected' : ''}>押し直し</option>
+                        <option value="reset" ${conf.buzzRequeue === 'reset' ? 'selected' : ''}>全員もう一度押せる</option>
                     </select>`, '')}
                 </div>` : ''}
                 <div id="config-buzz-deduct-row" style="display:flex; gap:8px; align-items:center;">
@@ -243,7 +243,7 @@ App.Config = {
                 <label class="config-label" style="font-size:0.8em;">回し方</label>
                 <select id="config-turn-rotate-mode" class="btn-block config-select" style="margin-top:4px; padding:4px;">
                     <option value="per_q" ${currentRotate === 'per_q' ? 'selected' : ''}>毎問交代</option>
-                    <option value="until_end" ${currentRotate === 'until_end' ? 'selected' : ''}>ダウトまで継続</option>
+                    <option value="until_end" ${currentRotate === 'until_end' ? 'selected' : ''}>ダウトが出るまで続ける</option>
                 </select>
             `;
         } else if (mode === 'solo') {
@@ -284,7 +284,7 @@ App.Config = {
                 const desc = area.querySelector('#ans-attempt-desc');
                 if (desc) desc.textContent = btn.dataset.val === 'single'
                     ? '正解表示ボタンを押した時に全員に結果が一斉に届きます'
-                    : '採点の都度結果が届き、不正解でも再解答できます';
+                    : '採点の都度結果が届き、不正解でも答え直せます';
             };
         });
         const oneTapChk = area.querySelector('#config-one-tap');

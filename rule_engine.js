@@ -177,7 +177,7 @@ App.RuleEngine = {
             //   口頭（答えを送らない）と、何度でも答え直せる手書き（判定ですぐ点が入る）は除く
             // 数字予想の「一斉に近い数」は近さで決まるので、早さの点は付けない
             ok: (ctx) => !ctx.nearPin && ((ctx.mode === 'normal' && (ctx.autoJudge || (ctx.answerBy === 'written' && !ctx.multiAttempts))) || ctx.wbContinue),
-            why: '「早い順に段々」は、全員が同時に答える時と、早押し×手書きで「正解した人は抜けて続ける」時に使えます',
+            why: '「早い人ほど高得点」は、全員が同時に答える時と、早押し×手書きで「正解した人は抜けて続ける」時に使えます',
         },
         // 並べ替えの部分点 — 全員で答えて自動で判定する時（勝ち方が得点の時）
         sortPartial: {
@@ -197,7 +197,7 @@ App.RuleEngine = {
         // 配点：ヒント数に応じて傾斜（連想クイズだけ）
         scoreHint: {
             ok: (ctx) => ctx.isAssoc,
-            why: '「ヒント数で段々」は連想クイズで使えます',
+            why: '「少ないヒントほど高得点」は連想クイズで使えます',
         },
         // 勝利条件：同点のときは解答時間の合計で決める
         tieBreakTime: {
@@ -272,7 +272,7 @@ App.RuleEngine = {
         if (conf.sortPartial && conf.sortPartial !== 'none' && !this.can('sortPartial', ctx).ok) conf.sortPartial = 'none';
         if (conf.scoreType === 'ranked' && !this.can('scoreRanked', ctx).ok) {
             conf.scoreType = 'uniform';
-            changed.push('今の解答権に合わない配点「早い順に段々」を「一律」に戻しました');
+            changed.push('今の解答権に合わない配点「早い人ほど高得点」を「一律」に戻しました');
         }
         if (conf.scoreType === 'bet' && !this.can('scoreBet', ctx).ok) {
             conf.scoreType = 'uniform';
@@ -600,11 +600,11 @@ App.RuleEngine = {
         else gain = `正解すると${c.uniformPts !== undefined && c.uniformPts !== '' ? Number(c.uniformPts) : 1}点`;
         const extra = [];
         if (ctx.nearPin && Number(c.nearExactBonus) > 0) extra.push(`ピタリ賞+${Number(c.nearExactBonus)}点`);
-        if (Number(c.fastBonus) > 0) extra.push(`一番乗りに+${Number(c.fastBonus)}点`);
+        if (Number(c.fastBonus) > 0) extra.push(`一番乗りボーナス+${Number(c.fastBonus)}点`);
         if (Number(c.streakBonus) > 0) extra.push((c.streakGrow ? `連続正解で+${Number(c.streakBonus)}点ずつ増える` : `連続正解で+${Number(c.streakBonus)}点`) + (c.streakBreak === 'others' ? '（ほかの人が正解したら切れる）' : ''));
         if (Number(c.allCorrectBonus) > 0) extra.push(`全問正解で+${Number(c.allCorrectBonus)}点`);
         if (c.sortPartial === 'per' && this.can('sortPartial', ctx).ok) extra.push(`正しい位置1つにつき${Number(c.sortPartPts) || 1}点の部分点`);
-        if (c.sortPartial === 'min' && this.can('sortPartial', ctx).ok) extra.push(`${Number(c.sortPartMin) || 2}個以上正しい位置なら${Number(c.sortPartMinPts) || 1}点の部分点`);
+        if (c.sortPartial === 'min' && this.can('sortPartial', ctx).ok) extra.push(`${Number(c.sortPartMin) || 2}個合えば${Number(c.sortPartMinPts) || 1}点`);
         if (extra.length) gain += `（${extra.join('・')}）`;
         if (gain) parts.push(gain + '。');
         // 誤答
@@ -622,7 +622,7 @@ App.RuleEngine = {
         if (ctx.mode === 'buzz') {
             const pen = c.buzzPenalty === 'reset_all' ? 'none' : (c.buzzPenalty || 'otetski');
             const endQ = c.buzzWrongAction === 'end';
-            if (pen === 'rest') wrong.push(`誤答した人は${parseInt(c.buzzRestCount) || 1}問休み`);
+            if (pen === 'rest') wrong.push(`誤答した人は${parseInt(c.buzzRestCount) || 1}回休み`);
             else if (!endQ && pen === 'otetski') wrong.push('誤答した人はその問題でもう押せない');
             else if (!endQ && pen === 'none') wrong.push('誤答した人ももう一度押せる');
             else if (!endQ && pen === 'time_ban') wrong.push(`誤答した人は${parseFloat(c.buzzPenaltyTime) || 3}秒押せない`);

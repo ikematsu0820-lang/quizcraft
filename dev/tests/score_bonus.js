@@ -43,6 +43,6 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await p.evaluate(() => { const c = document.getElementById('creator-inline-correct'); c && c.querySelectorAll('details, .rule-adv').forEach(d => { d.open = true; d.classList.add('open'); }); c && c.querySelector('.rule-adv-toggle, .adv-toggle')?.click(); }); await p.waitForTimeout(300);
   const txt = await p.evaluate(() => (document.getElementById('creator-inline-correct')?.innerText || '').replace(/\s+/g, ' '));
   const el = await p.$('#creator-inline-correct'); if (el) await el.screenshot({ path: `${OUT}/score-bonus.png` });
-  console.log('panel', ['残り秒数', '早い順に段々', '一番乗り', '1問ごとに増える', '全問正解'].map(w => `${w}=${txt.includes(w)}`).join(' '));
+  console.log('panel', ['残り秒数', '早い人ほど高得点', '一番乗りボーナス', '1問ごとに増える', '全問正解'].map(w => `${w}=${txt.includes(w)}`).join(' '));
   await b.close();
 })();

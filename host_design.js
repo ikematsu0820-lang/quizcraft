@@ -343,7 +343,7 @@ App.Design = {
                 width:100%; margin:0 0 8px; padding:5px 8px; background:rgba(255,215,0,0.08); border:1px dashed rgba(255,215,0,0.5);
                 border-radius:6px; color:#ffd700; font-size:var(--fs-sm); cursor:pointer;">タイトルの文字・枠・背景を変える</button>`;
         };
-        const OBJECT_TITLES = { question: '問題文', qtitle: 'タイトル', choices: choicesLabel, background: '全体背景', reveal: '正解表示' };
+        const OBJECT_TITLES = { question: '問題文', qtitle: 'タイトル', choices: choicesLabel, background: '共通の背景', reveal: '正解発表' };
         // 何を編集するかの切り替え（プレビューを押して選ぶのと同じ。スマホの下から出るパネルでも選べるように）
         // PC: 問題文・選択肢・全体背景をタブにせず、見出しつきで縦に並べる（secSel = いま描いている区切り）
         let secSel = null;
@@ -414,13 +414,13 @@ App.Design = {
                             ${miniSelect('サイズ', 'revealFontSize', REVEAL_SIZE_OPTS)}
                             ${miniSelect('左右', 'revealAlign', ALIGN_OPTS)}
                         </div>
-                        <p style="color:#555; font-size:var(--fs-sm); margin:4px 0 0;">※未設定の間は問題文の文字色がそのまま使われます</p>
+                        <p style="color:#555; font-size:var(--fs-sm); margin:4px 0 0;">※空欄なら問題文と同じ色</p>
                     `;
                 }
                 if (sel === 'background') {
                     return `
                         ${selectionHeader(sel)}
-                        <p style="color:#666; font-size:var(--fs-sm); text-align:center; padding:20px 0;">全体背景に文字設定はありません</p>
+                        <p style="color:#666; font-size:var(--fs-sm); text-align:center; padding:20px 0;">共通の背景に文字の設定なし</p>
                     `;
                 }
                 return `
@@ -444,7 +444,7 @@ App.Design = {
                             ${colorSwatch('タイトル枠', 'qTitleBorderColor')}
                             ${colorSwatch('タイトル背景', 'qTitleBgColor')}
                         </div>
-                        <p style="color:#555; font-size:var(--fs-sm); margin:4px 0 0;">※未設定の間は枠・背景なし（文字だけ）で表示されます</p>
+                        <p style="color:#555; font-size:var(--fs-sm); margin:4px 0 0;">※空欄なら枠・背景なし</p>
                     `;
                 }
 
@@ -475,7 +475,7 @@ App.Design = {
                         </div>
                         <p style="color:#555; font-size:var(--fs-sm); margin:4px 0 0;">※画像は問題を書く画面で、${choicesLabel}の行の画像ボタンから入れます（文字は正解発表で使うので必要です）</p>
                         <label class="ds-flag"><input type="checkbox" data-design-flag="playerImages" ${design.playerImages === 'off' ? '' : 'checked'}><span>解答者画面にも画像</span></label>
-                        <p style="color:#555; font-size:var(--fs-sm); margin:2px 0 0;">※外すと解答者のスマホは画像を読み込まず、文字だけになります（画像が多い時に軽くなります。モニターには出ます）</p>` : ''}
+                        <p style="color:#555; font-size:var(--fs-sm); margin:2px 0 0;">※オフにすると、手元の画面は文字だけに（モニターには出ます）</p>` : ''}
                     `;
                 }
 
@@ -517,7 +517,7 @@ App.Design = {
                             <button type="button" data-qbg-pick class="ds-qbg-pick${qb ? ' has' : ''}" style="${qb ? `background:center/cover no-repeat url(${qb});` : ''}">${qb ? '' : `${window.App.Icons.svg('image', 14)}<span>画像を選ぶ</span>`}</button>
                             ${qb ? '<button type="button" data-qbg-clear class="ds-qbg-clear" title="削除">×</button>' : ''}
                         </div>
-                        <p style="color:#555; font-size:var(--fs-sm); margin:4px 0 0;">※選ぶと、今書いている問題だけ背景が変わります（ほかの問題はセット全体の背景のまま）</p>`;
+                        <p style="color:#555; font-size:var(--fs-sm); margin:4px 0 0;">※この問題だけの背景</p>`;
                         })()}
                     `;
                 }
@@ -540,7 +540,7 @@ App.Design = {
                             ${colorSwatch('正解背景', 'revealBgColor')}
                             ${isSortType ? '' : miniSelect('正解の位置', 'revealLayout', REVEAL_LAYOUT_OPTS)}
                         </div>
-                        <p style="color:#555; font-size:var(--fs-sm); margin:4px 0 0;">※未設定の間は問題枠・問題背景の色がそのまま使われます</p>
+                        <p style="color:#555; font-size:var(--fs-sm); margin:4px 0 0;">※空欄なら問題の枠・背景と同じ色</p>
                     `;
                 }
 
@@ -559,7 +559,7 @@ App.Design = {
                         ${miniSelect('画像の置き方', 'qImgLayout', [{ v: '', t: '文字の上' }, { v: 'side', t: '文字の横' }, { v: 'big', t: '大きく' }])}
                         ${miniSelect('画像の大きさ', 'qImgSize', [{ v: 'small', t: '小' }, { v: '', t: '中' }, { v: 'large', t: '大' }])}
                     </div>
-                    <p style="color:#555; font-size:var(--fs-sm); margin:4px 0 0;">※画像そのものは、問題を書く画面で問題文の欄に入れます（問題ごと）</p>
+                    <p style="color:#555; font-size:var(--fs-sm); margin:4px 0 0;">※画像は問題ごとに、問題文の欄から</p>
                         <label class="ds-flag"><input type="checkbox" data-design-flag="playerImages" ${design.playerImages === 'off' ? '' : 'checked'}><span>解答者画面にも画像</span></label>` : ''}
                 `;
             },
@@ -596,7 +596,7 @@ App.Design = {
                     </div>
                 `;
             },
-            animation: () => `<p style="color:#666; font-size:var(--fs-sm); text-align:center; padding:30px 0;">モーションは準備中です</p>`,
+            animation: () => `<p style="color:#666; font-size:var(--fs-sm); text-align:center; padding:30px 0;">準備中</p>`,
         };
 
         // プレビューで「ブリッジ」「結果」を選んでいる間は、同じ4タブの
@@ -622,7 +622,7 @@ App.Design = {
         };
         const bgImageCheck = (key, checked) => `
             <label style="display:flex; align-items:center; gap:6px; margin-top:8px; color:#c9c9cf; font-size:var(--fs-sm); cursor:pointer;">
-                <input type="checkbox" data-check-key="${key}" ${checked ? 'checked' : ''} style="accent-color:#c9a24a; cursor:pointer;">全体背景の画像を使う
+                <input type="checkbox" data-check-key="${key}" ${checked ? 'checked' : ''} style="accent-color:#c9a24a; cursor:pointer;">共通の背景の画像を使う
             </label>
         `;
         const esc = (v) => String(v || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
@@ -640,7 +640,7 @@ App.Design = {
         ];
         const bridgeBody = {
             text: () => `
-                ${slideHeader('ブリッジスライド')}
+                ${slideHeader('つなぎ画面')}
                 <input type="text" data-qnum-text value="${esc(window.App.Creator && window.App.Creator.qNumText)}" placeholder="空欄なら「第○問」（この問題だけの文言）" style="
                     width:100%; height:${CONTROL_HEIGHT}; min-height:${CONTROL_HEIGHT}; padding:0 8px; margin:0 0 8px; background:#1b1b20; border:1px solid #3a3a42;
                     border-radius:6px; color:#fff; box-sizing:border-box;
@@ -651,14 +651,14 @@ App.Design = {
                 </div>
             `,
             object: () => `
-                ${slideHeader('ブリッジスライド')}
+                ${slideHeader('つなぎ画面')}
                 <div style="display:flex; gap:6px;">
                     ${colorSwatch('背景色', 'bridgeBgColor')}
                 </div>
                 ${bgImageCheck('bridgeUseBgImage', !!design.bridgeUseBgImage)}
             `,
             sound: () => `
-                ${slideHeader('ブリッジスライド')}
+                ${slideHeader('つなぎ画面')}
                 <div style="display:flex; gap:6px;">${slideSoundTile('問題番号音', 'seQNum', window.App.Icons.svg('hash'))}</div>
                 <p style="color:#555; font-size:var(--fs-sm); margin:6px 0 0;">※「第○問」がモニターに出た瞬間に、モニター画面で鳴ります</p>
             `,
@@ -669,7 +669,7 @@ App.Design = {
                 if (!BV) return '';
                 const cur = design.bridgeStyle || 'plain';
                 return `
-                    ${slideHeader('ブリッジスライド')}
+                    ${slideHeader('つなぎ画面')}
                     <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px;">
                         ${BV.STYLES.map(st => `
                             <button type="button" data-bridge-style="${st.id}" style="padding:10px 4px; border-radius:8px; cursor:pointer; font-size:var(--fs-sm); font-weight:400;
@@ -681,7 +681,7 @@ App.Design = {
         };
         const resultBody = {
             text: () => `
-                ${slideHeader('結果表示')}
+                ${slideHeader('結果発表')}
                 <div style="display:flex; gap:6px; align-items:center;">
                     ${colorSwatch('見出しの色', 'resultLabelColor')}
                     ${colorSwatch('正解者の色', 'resultNameColor')}
@@ -690,15 +690,15 @@ App.Design = {
                 <p style="color:#555; font-size:var(--fs-sm); margin:6px 0 0;">※早押し・順番などで出る「正解者」の画面の文字です</p>
             `,
             object: () => `
-                ${slideHeader('結果表示')}
+                ${slideHeader('結果発表')}
                 <div style="display:flex; gap:6px;">
                     ${colorSwatch('背景色', 'resultBgColor')}
                 </div>
                 ${bgImageCheck('resultUseBgImage', design.resultUseBgImage !== false)}
-                <p style="color:#555; font-size:var(--fs-sm); margin:6px 0 0;">※背景色が未設定の間は全体背景の色が使われます</p>
+                <p style="color:#555; font-size:var(--fs-sm); margin:6px 0 0;">※空欄なら共通の背景</p>
             `,
             sound: () => `
-                ${slideHeader('結果表示')}
+                ${slideHeader('結果発表')}
                 <div style="display:flex; gap:6px;">${slideSoundTile('結果発表音', 'seResult', window.App.Icons.svg('trophy'))}</div>
                 <p style="color:#555; font-size:var(--fs-sm); margin:6px 0 0;">※結果発表の画面に切り替わった瞬間に、モニター画面で鳴ります</p>
             `,
@@ -733,7 +733,7 @@ App.Design = {
             `,
             sound: () => `
                 ${slideHeader('タイトル画面')}
-                <p style="color:#666; font-size:var(--fs-sm); text-align:center; padding:20px 0;">タイトル画面のサウンドは準備中です</p>
+                <p style="color:#666; font-size:var(--fs-sm); text-align:center; padding:20px 0;">準備中</p>
             `,
             animation: bodyHtml.animation,
         };
@@ -769,7 +769,7 @@ App.Design = {
                             display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; padding:4px; overflow:hidden;">
                             ${window.App.ChoiceSkin ? window.App.ChoiceSkin.miniHtml(t) : ''}
                         </div>
-                        <span style="font-size:0.68rem; font-weight:bold; color:${on ? '#c9a24a' : '#e5e5e8'};">${t.name}${on && modified ? '<span style="color:#8b8b95; font-weight:normal;">（カスタム）</span>' : ''}</span>
+                        <span style="font-size:0.68rem; font-weight:bold; color:${on ? '#c9a24a' : '#e5e5e8'};">${t.name}${on && modified ? '<span style="color:#8b8b95; font-weight:normal;">（オリジナル）</span>' : ''}</span>
                     </button>
                 `;
             };
@@ -811,9 +811,9 @@ App.Design = {
                 <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px;">${fxChips}</div>
                 ${head('色')}
                 <div style="display:flex; gap:6px; align-items:flex-start; flex-wrap:wrap;">
-                    ${colorSwatch('アクセント', 'accentColor')}${colorSwatch('全体の背景', 'mainBgColor')}${colorSwatch('正解の色', 'revealBgColor')}${colorSwatch('外れの色', 'wrongColor')}
+                    ${colorSwatch('アクセント', 'accentColor')}${colorSwatch('共通の背景', 'mainBgColor')}${colorSwatch('正解の色', 'revealBgColor')}${colorSwatch('不正解の色', 'wrongColor')}
                 </div>
-                <p style="color:#555; font-size:var(--fs-sm); margin:6px 0 0;">正解の色・外れの色は、正解の発表・解答の表示・ダウト・脱落などの画面で使います</p>
+                
                 ${head('ロゴ・飾り')}
                 ${(() => {
                     const POS = [{ v: 'tl', t: '左上' }, { v: 'tr', t: '右上' }, { v: 'bl', t: '左下' }, { v: 'br', t: '右下' }];
@@ -885,7 +885,7 @@ App.Design = {
                 return `
                     <div style="padding:14px 12px; border-radius:10px; background:#17171b; border:1px solid #2a2a30; color:#c9c9cf; font-size:var(--fs-sm); line-height:1.6;">
                         <div style="color:#e5e5e8; font-weight:400; margin-bottom:4px;">タイマー</div>
-                        時間の制限が「なし」なので、タイマーは出ません。
+                        制限時間なし
                         <button type="button" data-goto-rules-time style="display:block; width:100%; margin-top:10px; padding:10px; border-radius:8px; background:#1b1b20; border:var(--ds-bd, 1px solid #3a3a42); color:#fff; font-weight:400; cursor:pointer;">ルールの「時間」で制限時間を決める</button>
                     </div>
                     ${liveSection()}
@@ -927,7 +927,7 @@ App.Design = {
         const liveSection = () => {
             const RE = window.App.RuleEngine;
             const ctx = (window.App.Config && window.App.Config._ruleContext) ? window.App.Config._ruleContext(window.App.Data.currentConfig || {}) : { mode: 'normal', autoJudge: true };
-            const head = `<div style="margin:14px 0 6px; padding-top:10px; border-top:1px solid #2a2a30; color:#e5e5e8; font-size:var(--fs-sm); font-weight:400;">解答状況の表示（モニター）</div>`;
+            const head = `<div style="margin:14px 0 6px; padding-top:10px; border-top:1px solid #2a2a30; color:#e5e5e8; font-size:var(--fs-sm); font-weight:400;">解答の進み具合（モニター）</div>`;
             if (ctx.mode !== 'normal') {
                 return head + `<p style="color:#6b6b74; font-size:var(--fs-sm); margin:0;">全員が同時に答える時に設定できます。早押し・順番などは、〇×を判定した瞬間にモニターへ出ます。</p>`;
             }
@@ -939,7 +939,7 @@ App.Design = {
                     ${miniSelect('答えている間', 'liveAnswerView', [
                         { v: 'none', t: '表示なし' },
                         { v: 'count', t: '解答人数のみ' },
-                        { v: 'names', t: '解答順に名前と秒数' },
+                        { v: 'names', t: '答えた順に名前とタイム' },
                     ])}
                 </div>
                 ${speedOk ? `<div style="display:flex; gap:6px;">
@@ -949,7 +949,7 @@ App.Design = {
                         { v: 'countup', t: '下位から順に発表' },
                     ])}
                 </div>` : `<p style="color:#6b6b74; font-size:var(--fs-sm); margin:4px 0 0;">「正解者の早い順」は、選択式・並べ替え・文字パネルで使えます。</p>`}
-                <p style="color:#555; font-size:var(--fs-sm); margin:6px 0 0;">※答えている間は正誤を伏せて表示します（まだ答えていない人に答えがばれないように）</p>`;
+                <p style="color:#555; font-size:var(--fs-sm); margin:6px 0 0;">※解答中は正解・不正解を伏せます</p>`;
         };
         if (!activeBody.timer) activeBody.timer = timerBody;
         // 正解表示 — 判定演出・正解の出し方・併せて表示（reveal.js）
@@ -959,8 +959,8 @@ App.Design = {
         const allTabs = [
             { key: 'theme', label: 'テーマ', g: 'look' },
             { key: 'text', label: '文字', g: 'look' },
-            { key: 'object', label: 'パーツ', g: 'look' },
-            { key: 'reveal', label: '正解表示', g: 'look' },
+            { key: 'object', label: '枠・背景', g: 'look' },
+            { key: 'reveal', label: '正解発表', g: 'look' },
             { key: 'sound', label: 'サウンド', g: 'fx' },
             { key: 'timer', label: '演出', g: 'fx' },
         ];
@@ -1187,7 +1187,7 @@ App.Design = {
                     secSel = k;
                     let h = '';
                     try { h = bodyHtml[tab](); } finally { secSel = null; }
-                    if (/全体背景に文字設定はありません|専用の演出のため変更できません/.test(h)) return '';
+                    if (/共通の背景に文字の設定なし|専用の演出のため変更できません/.test(h)) return '';
                     return `<section class="ds-sec"><div class="ds-sec-h">${t}</div>${h}</section>`;
                 }).join('');
             } else {
@@ -1378,7 +1378,7 @@ App.Design = {
             const hasBgImg = bgImg.startsWith('data:') || bgImg.startsWith('http');
             bgImgEl.innerHTML = `
                 <div style="display:flex; align-items:center; gap:6px; margin-top:8px; padding-top:8px; border-top:1px dashed #333;">
-                    <button type="button" id="color-popover-bgimg-file-btn" title="全体背景に画像を使う" style="
+                    <button type="button" id="color-popover-bgimg-file-btn" title="共通の背景に画像" style="
                         flex:1; min-width:0; padding:5px 6px; font-size:var(--fs-sm); background:none;
                         border:1px dashed ${hasBgImg ? '#00ff88' : '#3a3a42'}; border-radius:5px;
                         color:${hasBgImg ? '#00ff88' : '#8b8b95'}; cursor:pointer;

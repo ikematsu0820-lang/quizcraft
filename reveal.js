@@ -377,20 +377,20 @@ App.Reveal = {
         let b = '';
         if (kind === 'text') b += R.head('表示方法') + tiles('revealStyle', this.STYLES);
         else if (kind === 'choice') b += R.note('選択式は、正解の選択肢が光ってほかが暗くなります。');
-        else if (kind === 'sort') b += R.head('並べ方') + tiles('revealSort', [{ v: 'all', t: '一括表示' }, { v: 'one', t: '1つずつ表示' }]);
+        else if (kind === 'sort') b += R.head('並べ方') + tiles('revealSort', [{ v: 'all', t: 'まとめて' }, { v: 'one', t: '1つずつ' }]);
         else if (kind === 'multi') b += R.note('答えは司会者の画面で1つずつ開く');
         else b += R.note('この形式は、盤面やゲームの画面のまま正解を見せます。');
         if (['text', 'choice', 'sort'].includes(kind)) {
-            b += R.head('表示タイミング') + tiles('revealPause', [{ v: 'now', t: '即表示' }, { v: 'tame', t: 'ため演出', sub: '「正解は…」をはさむ' }]);
+            b += R.head('表示タイミング') + tiles('revealPause', [{ v: 'now', t: 'すぐ出す' }, { v: 'tame', t: 'ためる', sub: '「正解は…」を入れる' }]);
             b += R.head('併せて表示');
             b += this.flagRow('rvWinners', '正解者名', conf);
             b += this.flagRow('rvGain', '正解者名に獲得点', conf, '例: 山田 +10');
             b += this.flagRow('rvCount', '正解者数', conf);
             if (kind === 'choice') b += this.flagRow('rvDist', '選択人数', conf, '選択肢ごと');
-            b += this.flagRow('rvNote', '解説', conf, '問題に入力した時');
+            b += this.flagRow('rvNote', '解説', conf, '解説があるとき');
             if (g('rvNote') !== 'off') b += R.head('解説の文字の大きさ') + tiles('rvNoteSize', [{ v: 'm', t: '中' }, { v: 'l', t: '大' }, { v: 'xl', t: '特大' }]);
         }
-        box.innerHTML = (judge ? sec('判定演出', '〇✕を判定した瞬間', a) : '') + sec('正解表示', 'モニターに正解を出す時', b);
+        box.innerHTML = (judge ? sec('判定演出', '〇✕を判定した瞬間', a) : '') + sec('正解発表', 'モニターに正解を出す時', b);
         box.querySelectorAll('.rp-tile[data-rp^="rv-"]').forEach(btn => {
             btn.onclick = () => { conf[btn.dataset.rp.slice(3)] = btn.dataset.val; this.renderDesign(box, conf, onSoft); if (onSoft) onSoft(); };
         });
@@ -411,17 +411,17 @@ App.Reveal = {
             rows.push({ key: 'judge', label: '判定演出', value: cue + (g('revealTiming') === 'auto' ? '・即正解表示' : '') });
         }
         let how = kind === 'text' ? (this.STYLES.find(o => o.v === g('revealStyle')) || this.STYLES[0]).t
-            : kind === 'choice' ? '正解が光る' : kind === 'sort' ? (g('revealSort') === 'one' ? '1つずつ表示' : '一括表示')
+            : kind === 'choice' ? '正解が光る' : kind === 'sort' ? (g('revealSort') === 'one' ? '1つずつ' : 'まとめて')
             : kind === 'multi' ? '1つずつ開く' : '盤面のまま';
         if (['text', 'choice', 'sort'].includes(kind)) {
-            if (g('revealPause') === 'tame') how += '・ため演出';
+            if (g('revealPause') === 'tame') how += '・ためる';
             const w = [];
             if (g('rvWinners') !== 'off') w.push('正解者');
             if (g('rvCount') !== 'off') w.push('人数');
             if (kind === 'choice' && g('rvDist') !== 'off') w.push('選んだ人数');
             if (w.length) how += '・' + w.join('と');
         }
-        rows.push({ key: 'reveal', label: '正解表示', value: how });
+        rows.push({ key: 'reveal', label: '正解発表', value: how });
         return rows;
     },
     // 以前の版（見た目の設定）の要約

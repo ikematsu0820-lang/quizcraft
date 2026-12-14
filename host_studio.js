@@ -2419,7 +2419,7 @@ App.Studio = {
                 return;
             }
             if (conf.answerSecOnExpire === 'pass') { this.passOnTimeout(playerId); return; }
-            App.Ui.showToast(`${(p && p.name) || '---'} さんは時間切れ（誤答）`);
+            App.Ui.showToast(`${(p && p.name) || '---'} さんは時間切れ（不正解）`);
             const mode = conf.mode;
             if (mode === 'buzz' && this.buzzWinner === playerId) this.judgeBuzz(false);
             else if (mode === 'turn' || mode === 'nominate') this.updatePlayerScore(playerId, false);
@@ -3222,7 +3222,7 @@ App.Studio = {
                         currentAnswerer: null,
                         isBuzzActive: false
                     });
-                    App.Ui.showToast("誤答のため、この問題を終了します");
+                    App.Ui.showToast("不正解のため、この問題を終了します");
                     this.setStep(4); // Go to reveal
                 } else {
                     // 問題継続 (next): 誤答者はそのまま除外、他のプレイヤーは引き続きBuzz可能
@@ -3232,7 +3232,7 @@ App.Studio = {
                     // もう押していた人（2番目以降）がいれば、その中で一番早い人に解答権を渡す
                     //   （前は受付を開き直すだけで、押していた人は「判定中…」のまま止まっていた）
                     const waiting = this.buzzCandidates(App.Data.players || {}).filter(([pid]) => pid !== snap.key);
-                    App.Ui.showToast(waiting.length ? '誤答のため、次に押した人に解答権が移ります' : '誤答のため、ほかの人が押せます');
+                    App.Ui.showToast(waiting.length ? '不正解のため、次に押した人に解答権が移ります' : '不正解のため、ほかの人が押せます');
                     // 手元の参加者の写しは誤答の書き込み前のことがある — 誤答した人を必ず外して、データベースから読み直して決める
                     //   （前は、誤答した人にまた解答権が渡ることがあった）
                     const wrongId = snap.key;
@@ -3242,7 +3242,7 @@ App.Studio = {
                             // 全員が誤答して、もう押せる人がいなければ問題を終える（前は時計が進むだけで止まっていた）
                             if (!this.wbOn() && this.currentStepId === 2 && !this.buzzWinner && !this.anyoneCanBuzz(fresh, wrongId)) {
                                 window.db.ref(`rooms/${roomId}/status`).update({ currentAnswerer: null, currentAnswererName: null, isBuzzActive: false, allWrongAt: Date.now() });
-                                App.Ui.showToast('全員誤答のため、この問題を終えます');
+                                App.Ui.showToast('全員不正解のため、この問題を終えます');
                                 this.clearAnswerTimer();
                                 this.setStep(4);
                                 return;
@@ -3351,7 +3351,7 @@ App.Studio = {
                     App.Ui.showToast(`${cur.name || '---'} さんは時間切れ（もう一度押せます）`);
                     return;
                 }
-                App.Ui.showToast(`${cur.name || '---'} さんは時間切れ（誤答）`);
+                App.Ui.showToast(`${cur.name || '---'} さんは時間切れ（不正解）`);
                 this.judgeWrittenQueue(pid, false);
             }, sec * 1000 + 300);
         });
@@ -3401,7 +3401,7 @@ App.Studio = {
                 this.applyBuzzPenalty(playerId, action);
                 if (action === 'end') {
                     window.db.ref(`rooms/${roomId}/status`).update({ isBuzzActive: false });
-                    App.Ui.showToast('誤答のため、この問題を終了します');
+                    App.Ui.showToast('不正解のため、この問題を終了します');
                     this.setStep(4);
                     return;
                 }
@@ -3874,7 +3874,7 @@ App.Studio = {
             let pendingBadge = '';
             let showJudgeBtns = isAnswered;
             if (p.buzzRest && p.buzzRest > 0) {
-                pendingBadge = `<span style="color:#ff9800; font-weight:bold; font-size:0.8em; margin-left:5px;">${p.buzzRest}問休み</span>`;
+                pendingBadge = `<span style="color:#ff9800; font-weight:bold; font-size:0.8em; margin-left:5px;">${p.buzzRest}回休み</span>`;
                 showJudgeBtns = false;
             } else if (p.pendingResult === 'win') {
                 pendingBadge = '<span style="color:#2ecc71; font-weight:bold; font-size:0.8em; margin-left:5px;">〇 済</span>';
@@ -4851,7 +4851,7 @@ App.Studio = {
                         const restCount = App.Data.currentConfig.buzzRestCount || 1;
                         // 次の問題の開始時に1つ減るので +1（以前は1問休みが効いていなかった）
                         snap.ref.update({ buzzRest: restCount + 1 });
-                        App.Ui.showToast(`不正解。問題終了（${restCount}問休み）`);
+                        App.Ui.showToast(`不正解。問題終了（${restCount}回休み）`);
                     } else {
                         App.Ui.showToast("不正解。問題終了");
                     }
@@ -4990,11 +4990,11 @@ App.Studio = {
                         const nextName = (App.Data.players && App.Data.players[nextId] && App.Data.players[nextId].name) || '---';
                         window.db.ref(`rooms/${roomId}/status`).update({ currentAnswerer: nextId, currentAnswererName: nextName, turnIndex: this.turnIndex });
                         const info = document.getElementById('studio-sub-info');
-                        if (info) info.innerHTML = `<span style="color:#c9a24a; font-weight:bold;">順番: ${nextName}（誤答のため解答権が移りました）</span>`;
+                        if (info) info.innerHTML = `<span style="color:#c9a24a; font-weight:bold;">順番: ${nextName}（不正解のため解答権が移りました）</span>`;
                         App.Ui.showToast(`不正解… 次は ${nextName} さんが答えます`);
                         this.startAnswerTimer(nextId);
                     } else {
-                        App.Ui.showToast('全員が誤答しました（正解発表へ）');
+                        App.Ui.showToast('全員が不正解（正解発表へ）');
                         setTimeout(() => { if (this.currentStepId === 2 || this.currentStepId === 3) this.setStep(5); }, 1200);
                     }
                 } else if (!this.turnAdvancedThisQ && !isDobon && !shouldAdvanceInQuestion) {

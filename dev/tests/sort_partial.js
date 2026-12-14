@@ -46,6 +46,6 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await p.evaluate(() => { Object.assign(window.App.Data.currentConfig, { mode: "normal", sortPartial: "min" }); window.App.Creator.toggleInlinePanel("rules"); }); await p.waitForTimeout(400);
   await p.evaluate(() => { document.querySelectorAll("[id^=creator-rules-sub-]").forEach(e => e.classList.add("hidden")); document.getElementById("creator-rules-sub-correct").classList.remove("hidden"); window.App.RulePanel.renderCorrect(document.getElementById("creator-inline-correct")); }); await p.waitForTimeout(300);
   const el = await p.$("#creator-inline-correct"); await el.screenshot({ path: `${OUT}/sort-partial.png` });
-  console.log("panel", await p.evaluate(() => ["部分点", "個以上"].map(w => document.getElementById("creator-inline-correct").innerText.includes(w)).join(",")));
+  console.log("panel", await p.evaluate(() => ["部分点", "個合えば"].map(w => document.getElementById("creator-inline-correct").innerText.includes(w)).join(",")));
   await b.close();
 })();

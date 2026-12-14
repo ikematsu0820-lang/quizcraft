@@ -802,7 +802,7 @@ App.CreatorMobile = {
         const d = window.App.Data.currentDesign || {};
         // ルール画面（rule_engine.js WHO）と同じ呼び名
         const MODE = { normal: '一斉', buzz: '早押し', nominate: '指名', turn: '順番' };
-        const SCORE = { uniform: '一律', ranked: '早い順に段々', time: '残り秒数', hint: 'ヒント数で段々', first: `先着${parseInt(conf.firstN) || 1}人だけ得点` };
+        const SCORE = { uniform: '一律', ranked: '早い人ほど高得点', time: '残り秒数', hint: '少ないヒントほど高得点', first: `先着${parseInt(conf.firstN) || 1}人だけ得点` };
         // 入力画面の上の「遊び方：◯◯」と同じ呼び名（rule_engine.js の WHO・HOW）
         const PS = window.App.PlayStyle;
         const playLabel = PS && PS.shortLabel ? PS.shortLabel() : '';
@@ -836,7 +836,7 @@ App.CreatorMobile = {
         rows.push({ key: 'result', label: '結果発表', value: conf.resultEachQ === 'skip' ? '1問ごとなし' : '1問ごとあり' });
         const theme = window.App.Themes && window.App.Themes.get(d.themeId);
         // テーマを選んでいない時は、既定の見た目（スタジオ）
-        const look = theme ? `${theme.name}${window.App.Themes.isModified(d) ? '（カスタム）' : ''}` : (d.themeId ? 'カスタム' : 'スタジオ（標準）');
+        const look = theme ? `${theme.name}${window.App.Themes.isModified(d) ? '（オリジナル）' : ''}` : (d.themeId ? 'オリジナル' : 'スタジオ（標準）');
         rows.push({ key: 'design', label: 'テーマ', value: look });
         // 判定演出・正解表示（デザイン › 正解表示）
         if (window.App.Reveal) window.App.Reveal.summaryRows(conf).forEach(r => rows.push(r));

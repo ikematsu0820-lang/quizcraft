@@ -366,10 +366,10 @@ App.RankPick = {
 App.RankPick.describe = function (c, ctx) {
     const v = (k) => this.val(c, k);
     const parts = ['全員が手元で同時に予想。'];
-    if (c.rpBy === 'host') parts.push(`当たりは本番で司会者が入れる（上位${v('rpN')}位）。`);
+    if (c.rpBy === 'host') parts.push(`正解は本番で入れる（上位${v('rpN')}位）。`);
     const m = ctx.rpModes || [];
-    if (m.includes('order')) parts.push(`順位モードは全部当たりで${v('rpPts')}点${c.rpPart === 'per' ? `、位置が合った数×${v('rpPartPts')}点の部分点` : ''}。`);
-    if (m.includes('set')) parts.push(c.rpSetBy === 'per' ? `顔ぶれモードは入った数×${v('rpPerPts')}点。` : `顔ぶれモードは全部当たりで${v('rpSetPts')}点。`);
+    if (m.includes('order')) parts.push(`順位モードは完全的中で${v('rpPts')}点${c.rpPart === 'per' ? `、位置が合った数×${v('rpPartPts')}点の部分点` : ''}。`);
+    if (m.includes('set')) parts.push(c.rpSetBy === 'per' ? `顔ぶれモードは入った数×${v('rpPerPts')}点。` : `顔ぶれモードは完全的中で${v('rpSetPts')}点。`);
     if (m.includes('hb')) parts.push(`ヒット＆ブローは1回目で当てて${v('rpHbFirst')}点、1回ごとに${v('rpHbStep')}点減る${v('rpHbMax') > 0 ? `（${v('rpHbMax')}回まで）` : ''}。`);
     parts.push(c.rpReveal === 'one' ? '当たりは下の順位から1つずつ発表。' : '');
     return parts.join('');
@@ -403,11 +403,11 @@ App.RankPick.describe = function (c, ctx) {
         const canHost = (ctx.rpModes || []).some(m => m !== 'hb');
         if (!canHost && c.rpBy === 'host') c.rpBy = 'create';
         const by = c.rpBy === 'host' ? 'host' : 'create';
-        const byItems = [{ value: 'create', label: '作る時に入れる' }].concat(canHost ? [{ value: 'host', label: '本番で司会者が入れる' }] : []);
+        const byItems = [{ value: 'create', label: '事前に入れる' }].concat(canHost ? [{ value: 'host', label: '本番で入れる' }] : []);
         box.innerHTML = `
             ${this.head('解答権')}
             <p class="rp-fixed"><b>一斉</b></p>
-            ${this.head('当たり')}
+            ${this.head('正解')}
             ${this.tiles('rpBy', byItems, by)}
             ${by === 'host' ? this.row('当てる数', this.num('rp-n', RPK.val(c, 'rpN'), '位まで', { min: 1 })) : ''}`;
         wireTiles(this, box, 'rpBy');
@@ -425,13 +425,13 @@ App.RankPick.describe = function (c, ctx) {
         modes.forEach(m => {
             html += this.head(many ? name[m] : '配点');
             if (m === 'order') {
-                html += this.row('全部当たり', this.num('rp-pts', v('rpPts'), '点'));
-                html += this.row('部分点', this.select('rp-part', [{ v: 'none', t: 'なし' }, { v: 'per', t: '合った数×点' }], c.rpPart === 'per' ? 'per' : 'none'));
+                html += this.row('完全的中', this.num('rp-pts', v('rpPts'), '点'));
+                html += this.row('部分点', this.select('rp-part', [{ v: 'none', t: 'なし' }, { v: 'per', t: '合った数だけ得点' }], c.rpPart === 'per' ? 'per' : 'none'));
                 if (c.rpPart === 'per') html += this.row('1つあたり', this.num('rp-part-pts', v('rpPartPts'), '点', { min: 1 }));
             } else if (m === 'set') {
-                html += this.row('点の入り方', this.select('rp-set-by', [{ v: 'all', t: '全部当たりで' }, { v: 'per', t: '入った数×点' }], c.rpSetBy === 'per' ? 'per' : 'all'));
+                html += this.row('点の入り方', this.select('rp-set-by', [{ v: 'all', t: '完全的中で' }, { v: 'per', t: '入った数×点' }], c.rpSetBy === 'per' ? 'per' : 'all'));
                 html += c.rpSetBy === 'per' ? this.row('1つあたり', this.num('rp-per-pts', v('rpPerPts'), '点', { min: 1 }))
-                    : this.row('全部当たり', this.num('rp-set-pts', v('rpSetPts'), '点'));
+                    : this.row('完全的中', this.num('rp-set-pts', v('rpSetPts'), '点'));
             } else if (m === 'hb') {
                 html += this.row('1回目で当たり', this.num('rp-hb-first', v('rpHbFirst'), '点', { min: 1 }));
                 html += this.row('1回ごとに', this.num('rp-hb-step', v('rpHbStep'), '点減る', { zero: '減らない' }));
