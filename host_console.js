@@ -78,6 +78,18 @@ App.HostConsole = {
             next.className = 'hc-next';
             bar.insertBefore(next, at);
             row.querySelector('#hc-back').onclick = () => this.back();
+            // 下のボタンを減らす（押し間違えが多かった。2026-12-14 持ち主の指示）— 場所の切り替え・セットの切り替え・テストを終えるは、上の「…」から
+            const tog = document.getElementById('console-participants-toggle');
+            if (tog && !document.getElementById('hc-more')) {
+                const more = document.createElement('button');
+                more.type = 'button';
+                more.id = 'hc-more';
+                more.className = 'hc-more hidden';
+                more.setAttribute('aria-label', 'メニュー');
+                more.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="19" cy="12" r="1.8" fill="currentColor"/></svg>';
+                tog.parentNode.insertBefore(more, tog.nextSibling);
+                more.onclick = () => this.openMore();
+            }
             row.querySelector('#hc-mid').onclick = () => this.toggleMid();
             row.querySelector('#hc-place').onclick = () => this.togglePlace();
             row.querySelector('#hc-switch').onclick = () => { const S = this.S(); if (S && S.switchSetMidShow) S.switchSetMidShow(); };
@@ -343,6 +355,20 @@ App.HostConsole = {
         window.App.Ui.showToast(phone ? 'モニターありに切り替えました' : 'スマホのみに切り替えました（各自のスマホに問題を表示）');
         this.updatePlace();
     },
+    // 上の「…」の中身（下の並びから外したボタン。見えている物だけ）
+    moreItems: function () {
+        return ['hc-place', 'hc-switch', 'hc-test-end'].map(id => document.getElementById(id)).filter(b => b && !b.classList.contains('hidden'));
+    },
+    openMore: async function () {
+        const items = this.moreItems();
+        if (!items.length) return;
+        const v = await window.App.Dialog.choose('', items.map((b, i) => ({ label: b.textContent, value: String(i), kind: b.id === 'hc-test-end' ? 'danger' : 'plain' })).concat([{ label: '閉じる', value: null, kind: 'plain' }]), { title: 'メニュー' });
+        if (v !== null && items[+v]) items[+v].click();
+    },
+    updateMore: function () {
+        const m = document.getElementById('hc-more');
+        if (m) m.classList.toggle('hidden', !this.moreItems().length);
+    },
     isPhone: function () { const st = this._status || {}; return st.playMode === 'phone' || !!st.playerMonitor; },
     updatePlace: function () {
         const b = document.getElementById('hc-place');
@@ -355,6 +381,7 @@ App.HostConsole = {
         // 別のセットに切り替え — 出題が始まってから（待合室では「戻る」で選び直せる）。お試しでは出さない
         const sw = document.getElementById('hc-switch');
         if (sw) sw.classList.toggle('hidden', !this.room() || !started || !!window.__isTrial);
+        this.updateMore();
     },
 
     updateMid: function (stepId) {

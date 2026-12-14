@@ -6598,3 +6598,7 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
     #host-control-view .hc-monitor.pm .hc-monitor-frame { display: block; aspect-ratio: 16 / 9; width: 100%; border-radius: 12px; overflow: hidden; background: #000; }
     #host-control-view .hc-monitor.pm iframe { width: 100%; height: 100%; border: 0; display: block; }
 }
+/* 司会者の画面: 下の並びは「1つ戻る・途中経過」だけ。場所の切り替え・セットの切り替え・テストを終えるは上の「…」（host_console.js openMore） */
+#hc-row #hc-place, #hc-row #hc-switch, #hc-row #hc-test-end { display: none; }
+#host-control-view .hc-more { flex: 0 0 44px; display: flex; align-items: center; justify-content: center; margin: 0; padding: 0; border: none; border-radius: 12px; background: #26262d; color: #e5e5e8; cursor: pointer; }
+#host-control-view .hc-more.hidden { display: none; }

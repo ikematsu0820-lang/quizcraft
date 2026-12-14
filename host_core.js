@@ -658,6 +658,7 @@ window.App._showTestNavBar = function (testId, playerCount) {
     const placeEndBtn = () => {
         const row = document.getElementById('hc-row');
         if (row && endBtn.parentNode !== row) row.appendChild(endBtn);
+        try { window.App.HostConsole && window.App.HostConsole.updateMore(); } catch (e) { /* noop */ }
         return !!row;
     };
     const endTimer = setInterval(() => { if (placeEndBtn() || !document.body.contains(dock)) clearInterval(endTimer); }, 500);
