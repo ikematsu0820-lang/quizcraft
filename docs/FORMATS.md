@@ -17,7 +17,7 @@
 | 正解表示 | 下の「正解表示」の節 | デザイン › 正解表示 |
 | 1人プレイ | 司会者が出題するセットを選ぶ所で「ソロ挑戦」を選んだ時だけ使う。値はセットの物を最初に出し、そこで直した値はその出題の間だけ（`Studio.SOLO_KEYS`・`_soloConf`）。`soloLife`（ミス上限）、`soloClearCount`（クリア）。段: `soloLadder`、`ladderValues`（段ごとの価値「100,200,…」）、`ladderSafe`（保証ラインの段「5,10」）、`ladderMiss` `end`（保証ラインで終わる）/ `safe`（保証ラインまで戻ってミス上限まで続ける）/ `zero`、`ladderWalk`（降りる）、`ladderConfirm`（2回押して決定）、`ladderFifty`・`ladderPass`（2つ消す・パスの回数）。正解で1段上がり、一番上でクリア。得点は今の段の価値。司会者は下の帯の「降りる・2つ消す・パス」、モニターは右に段の表 | 出題するセット › ソロ挑戦 |
 | 正解のあと（司会者なし） | `autoNextOnCorrect`（前にセットへ保存した値）を最初に出し、待合室の「正解のあと: 正解発表／すぐ次へ」で選ぶ（`AutoHost.afterNext`、その遊びの間だけ） | 司会者なしの待合室 |
-| スライドショー | `slideshow: true`（ゲームのカード「スライドショー」）。選択式で作り、`mode` は `normal`、時計は `per_q` に固定（`RuleEngine.normalize`）。最初は `gameType: timerace`・1問10秒。ルールの1画面は 正解のあと（`autoNextOnCorrect`）・勝利条件・問題の時間。出題の画面で選ぶと `AutoHost.start`（司会者なし）で流れる | ゲーム › スライドショー |
+| スライドショー | `slideshow: true`（ゲームのカード「スライドショー」）。選択式で作り、`mode` は `normal`、時計は `per_q` に固定（`RuleEngine.normalize`）。最初は `gameType: timerace`・1問10秒。ルールの1画面は 正解のあと（`autoNextOnCorrect`）・勝利条件・問題の時間。出し方は書く画面の上のタブ `slideKind`: 選択式（なし）／流れる4択 `pick`／してる・してない `yn`。流れる2つは選択肢（項目）が `flowSec` 秒（ルール「流れる間隔」・最初3秒）ごとに1つずつ流れ、流れた物はもう答えられない（`flow_quiz.js`）。時計は「項目の数×間隔」で、`status.timer.flow` から今の項目を出す（止めれば流れも止まる）。流れる4択は「これ」を1回だけ押す。してる・してないは正解の印＝してる、項目ごとの答えは `flowAns`、全部合えば正解（項目の数×点）、ほかは合った数×点の部分点（`RuleEngine.flowYn`）。出題の画面では2つのボタンが「司会者あり／司会者なし」になり、司会者なしは `AutoHost.start` | ゲーム › スライドショー |
 
 **組み合わせの大原則**
 - 指名と順番は「1人ずつ答える」同士なので、どの形式でも同じ扱い。

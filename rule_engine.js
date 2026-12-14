@@ -119,7 +119,7 @@ App.RuleEngine = {
             '#rp-sort-part', '#rp-sort-pts', '#rp-sort-min', '#rp-near-exact',
             '#rp-deduct',
             '[data-rp="gameType"]', '#rp-win-fixed', '#rp-lives', '#rp-win-target', '#rp-tp-rows', '#rp-tp-cols',
-            '[data-rp="tclock"]', '#rp-slide-clock', '#rp-t-secs',
+            '[data-rp="tclock"]', '#rp-slide-clock', '#rp-flow-sec', '#rp-t-secs',
         ];
         // パネル: 次のパネルの選び方と得点は遊びの中心
         if (ctx.isPanel) s.push('#rp-pb-pick', '#rp-pb-score');
@@ -413,6 +413,9 @@ App.RuleEngine = {
             // 並べ替えの「合った数×点」— 全部合えば 項目の数×点（部分点より必ず多い）
             const n = Array.isArray(q.correct) ? q.correct.length : String(q.correct || '').length;
             pts = n * (Number(c.sortPartPts) || 1);
+        } else if (this.flowKind(c, q) === 'yn') {
+            // してる・してない — 全部合えば 項目の数×点（合った数だけの部分点より必ず多い）
+            pts = this.flowYn(c, q, '').n * ((c.uniformPts !== undefined && c.uniformPts !== '') ? Number(c.uniformPts) || 0 : 1);
         } else if (c.scoreType === 'near') {
             pts = this.nearRankPts(c, info.nearRank);
         } else {
@@ -469,6 +472,25 @@ App.RuleEngine = {
         const a = this.nearValue(ans), c = this.nearValue(q && q.correct);
         return a === null || c === null ? null : Math.abs(a - c);
     },
+    // スライドショーの「流れる」問題 — 選択肢（項目）が1つずつ流れ、流れた物はもう答えられない（flow_quiz.js）
+    //   pick … 流れる4択（「これ」を1回だけ押す）／ yn … してる・してない（項目ごとに2択）
+    flowKind: function (conf, q) {
+        const c = conf || {};
+        if (!c.slideshow || !q || q.type !== 'choice' || !Array.isArray(q.c) || !q.c.length) return null;
+        return ['pick', 'yn'].includes(c.slideKind) ? c.slideKind : null;
+    },
+    flowSec: function (conf) { return Math.max(1, parseFloat((conf || {}).flowSec) || 3); },
+    // してる・してない — 項目ごとの答え（'1' してる／'0' してない／'_' まだ）と、正解（q.correct の番号が「してる」）の合った数
+    flowYn: function (conf, q, ans) {
+        const n = (q && Array.isArray(q.c)) ? q.c.length : 0;
+        const cor = new Set((Array.isArray(q && q.correct) ? q.correct : [q && q.correct]).map(Number));
+        const a = String(ans || '');
+        let hits = 0;
+        for (let i = 0; i < n; i++) if ((a[i] === '1' && cor.has(i)) || (a[i] === '0' && !cor.has(i))) hits++;
+        const per = (conf && conf.uniformPts !== undefined && conf.uniformPts !== '') ? Number(conf.uniformPts) || 0 : 1;
+        return { hits, n, pts: hits * per };
+    },
+
     // 近い順の順位（0始まり。同じ差は同じ順位で、次の順位は人数分とばす）。list は { id, lastAnswer }
     nearRanks: function (q, list) {
         const ds = (list || []).map(p => ({ id: p.id, d: this.nearDiff(q, p.lastAnswer) })).filter(x => x.d !== null);

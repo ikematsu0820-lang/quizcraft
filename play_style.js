@@ -235,6 +235,55 @@ App.PlayStyle = {
         });
     },
 
+    // スライドショーの出し方のタブ「選択式／流れる4択／してる・してない」（conf.slideKind）。
+    //   どれも選択式の問題のまま（してる・してないは、正解の印＝してる）。いつでも切り替えられる
+    SLIDE_KINDS: [['', '選択式'], ['pick', '流れる4択'], ['yn', 'してる・してない']],
+    renderSlideTabs: function (C) {
+        document.querySelectorAll('#slide-kind-tabs').forEach(el => el.remove());
+        const conf = window.App.Data.currentConfig || {};
+        if (!conf.slideshow || !C || !/^choice/.test(C.currentType || '') || C.currentType === 'choice_multi') return;
+        const area = document.getElementById('creator-monitor-q-area');
+        if (!area || !area.parentNode) return;
+        const cur = ['pick', 'yn'].includes(conf.slideKind) ? conf.slideKind : '';
+        const tabs = document.createElement('div');
+        tabs.id = 'slide-kind-tabs';
+        tabs.className = 'pb-style-tabs';
+        tabs.innerHTML = `<div class="seg-ctl" role="radiogroup" aria-label="出し方">${this.SLIDE_KINDS.map(([v, t]) =>
+            `<button type="button" role="radio" aria-checked="${v === cur}" data-kind="${v}" class="${v === cur ? 'on' : ''}">${t}</button>`).join('')}</div>`;
+        area.parentNode.insertBefore(tabs, area);
+        tabs.querySelectorAll('button').forEach(b => {
+            b.onclick = () => {
+                const v = b.dataset.kind;
+                if (v === cur) return;
+                if (v) conf.slideKind = v; else delete conf.slideKind;
+                if (v && !conf.flowSec) conf.flowSec = 3;
+                if (C.renderRulesSection) C.renderRulesSection();
+                this.renderSlideTabs(C);
+                this.slideCheckLabel();
+            };
+        });
+    },
+
+    // してる・してない では、選択肢の正解の印が「してる」の印
+    slideCheckLabel: function () {
+        const conf = window.App.Data.currentConfig || {};
+        const yn = !!conf.slideshow && conf.slideKind === 'yn';
+        document.querySelectorAll('.cr-outside-hint').forEach(el => {
+            if (!el.dataset.orig) el.dataset.orig = el.textContent;
+            if (el.dataset.orig !== '正解をチェック') return;
+            el.textContent = yn ? 'してる をチェック' : el.dataset.orig;
+        });
+        // スマホの選択肢の見出し（印の上の「正解」）
+        document.querySelectorAll('#cm-sec-form .cm-sec-right').forEach(el => { el.textContent = yn ? 'してる' : '正解'; });
+        // 流れる問題に〇×の形は使えない（選べない物は出さない）
+        const flow = !!conf.slideshow && ['pick', 'yn'].includes(conf.slideKind);
+        document.querySelectorAll('#choice-ox-seg').forEach(el => {
+            el.classList.toggle('hidden', flow);
+            const slot = el.parentElement;
+            if (slot && slot.id === 'cm-mode-slot' && slot.children.length === 1) slot.classList.toggle('hidden', flow);
+        });
+    },
+
     // 数字予想の「一斉に近い数」（ニアピン）— 一問一答の手書きを一斉で、答えは数（conf.nearPin）
     startNear: function () {
         this.start('free', { type: 'free_written', id: 'near', label: '一斉・ニアピン',
@@ -248,6 +297,7 @@ App.PlayStyle = {
         const conf = window.App.Data.currentConfig || {};
         conf.gameType = 'timerace'; // start() はタイムレースを外すので、あとから
         const C = window.App.Creator;
+        this.renderSlideTabs(C); // 書く画面は設定より先に描かれるので、出し方のタブはここで
         if (C && C.renderRulesSection) C.renderRulesSection();
         try { if (C && C.renderList) C.renderList(); } catch (e) { /* noop */ }
         this.updateChip();
@@ -316,6 +366,7 @@ App.PlayStyle = {
     C.renderForm = function () {
         const r = orig.apply(this, arguments);
         try { window.App.PlayStyle.renderCardTabs(this); } catch (e) { /* noop */ }
+        try { window.App.PlayStyle.renderSlideTabs(this); window.App.PlayStyle.slideCheckLabel(); requestAnimationFrame(() => window.App.PlayStyle.slideCheckLabel()); } catch (e) { /* noop */ }
         return r;
     };
     C.renderForm._cardTabs = true;

@@ -799,10 +799,13 @@ App.RulePanel = {
         }
 
         const hd = (t) => this.head(t);
+        // スライドショーの流れる問題（flow_quiz.js）— 時計は「項目の数×流れる間隔」
+        const flowOn = !!conf.slideshow && ['pick', 'yn'].includes(conf.slideKind);
         box.innerHTML = `
             ${hd('問題の時間')}
-            ${conf.slideshow ? '<p class="rp-fixed" id="rp-slide-clock"><b>1問ごと</b></p>' : this.tiles('tclock', tiles, clock)}
-            ${on ? this.row(kind === 'personal' ? '1人' : kind === 'pool' ? '全体' : '1問', this.num('rp-t-secs', secs, '秒', { min: 1 })) : ''}
+            ${conf.slideshow ? `<p class="rp-fixed" id="rp-slide-clock"><b>${flowOn ? '流れ終わるまで' : '1問ごと'}</b></p>` : this.tiles('tclock', tiles, clock)}
+            ${flowOn ? this.row('流れる間隔', this.num('rp-flow-sec', window.App.RuleEngine.flowSec(conf), '秒ごと', { min: 1, step: 0.5 })) : ''}
+            ${on && !flowOn ? this.row(kind === 'personal' ? '1人' : kind === 'pool' ? '全体' : '1問', this.num('rp-t-secs', secs, '秒', { min: 1 })) : ''}
             ${on && kind === 'personal' ? this.result('自分の番だけ減る・0秒で脱落') : ''}
             ${this.adv(`
             ${canSec ? `${hd('答える時間')}${this.row(whoLabel, this.num('rp-answer-sec', ansSec, '秒', { zero: 'なし' }))}${ansExpire}` : ''}
@@ -828,6 +831,7 @@ App.RulePanel = {
             };
         });
         const q = (id) => box.querySelector('#' + id);
+        if (q('rp-flow-sec')) q('rp-flow-sec').onchange = (e) => { conf.flowSec = this.readNum(e.target, 3, 1, 60); this.soft(); };
         if (q('rp-t-secs')) q('rp-t-secs').onchange = (e) => { conf.timeLimitSeconds = this.readNum(e.target, 10, 1, 3600); this.soft(); };
         if (q('rp-answer-sec')) q('rp-answer-sec').onchange = (e) => { conf.answerSec = this.readNum(e.target, 0, 0, 600); this.changed(); };
         if (q('rp-t-expire')) q('rp-t-expire').onchange = (e) => { conf.timerOnExpire = e.target.value; this.changed(); };

@@ -543,6 +543,15 @@ window.App.Viewer = {
         setTimeout(() => { if (window.App.Sfx.ready()) b.remove(); }, 1500);
     },
 
+    // スライドショーの流れる問題（flow_quiz.js）— 流れている項目を大きく。描いたら true
+    flowMonitor: function (mainText, q, st) {
+        const RE = window.App.RuleEngine;
+        const kind = window.App.Flow && RE ? RE.flowKind(this.config || {}, q) : null;
+        if (!kind) return false;
+        window.App.Flow.mountMonitor(mainText, q, st, kind, () => Date.now() + (this._serverOffset || 0));
+        return true;
+    },
+
     render: function (st) {
         this._scoreBoardSt = null; // 得点の一覧を出す段階なら renderScoreBoard がまた入れる
         const mainText = document.getElementById('viewer-main-text');
@@ -695,7 +704,7 @@ window.App.Viewer = {
                 this.renderScoreBoard(mainText, st);
             } else if (q.isHidden) {
                 mainText.innerHTML = '';
-            } else {
+            } else if (!this.flowMonitor(mainText, q, st)) {
                 this.renderQuestionLayout(viewContainer, mainText, q, st, st.revealedMulti);
             }
         }
@@ -708,7 +717,7 @@ window.App.Viewer = {
                 this.renderScoreBoard(mainText, st);
             } else if (q.isHidden) {
                 mainText.innerHTML = '';
-            } else {
+            } else if (!this.flowMonitor(mainText, q, st)) {
                 this.renderQuestionLayout(viewContainer, mainText, q, st, st.revealedMulti);
             }
 
@@ -718,7 +727,7 @@ window.App.Viewer = {
             statusDiv.textContent = "LOCKED";
             const q = this.questions[st.qIndex] || {};
             if (this.readAloud(q)) this.renderScoreBoard(mainText, st);
-            else this.renderQuestionLayout(viewContainer, mainText, q, st, st.revealedMulti);
+            else if (!this.flowMonitor(mainText, q, st)) this.renderQuestionLayout(viewContainer, mainText, q, st, st.revealedMulti);
             // 締め切りの札は問題文に重ねず、画面の下に帯で（「TIME UP!」が問題文の上に重なって読みにくかった）
             const msg = document.createElement('div');
             msg.style = "position:absolute; left:0; right:0; bottom:3cqh; margin:0 auto; width:max-content; padding:1cqh 4cqw; border-radius:999px; background:var(--th-bad, #dc2626); color:#fff; font-size:5cqh; font-weight:900; letter-spacing:0.1em; box-shadow:0 1cqh 3cqh rgba(0,0,0,0.5); z-index:500;";

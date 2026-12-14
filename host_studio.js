@@ -563,8 +563,17 @@ App.Studio = {
         this._forcedMode = null;
         const normalBtn = document.getElementById('studio-mode-normal-btn');
         const soloBtn = document.getElementById('studio-mode-solo-btn');
+        // スライドショーのセットは、2つのボタンが「司会者あり／司会者なし」（_forcedMode 'auto' ＝ 司会者なし auto_host.js）
+        const isSlide = () => {
+            const v = select.value || '';
+            const one = v.startsWith('set:') ? this.localSetsCache[v.slice(4)] : null;
+            return !!(one && one.config && one.config.slideshow && window.App.AutoHost && (!window.App.PublicSets || window.App.PublicSets.canAuto(one)));
+        };
         const paintModeBtns = () => {
-            const isSolo = (this._forcedMode === 'solo');
+            const slide = isSlide();
+            if (normalBtn) normalBtn.textContent = slide ? '司会者あり' : '通常';
+            if (soloBtn) soloBtn.textContent = slide ? '司会者なし' : 'ソロ挑戦';
+            const isSolo = (this._forcedMode === 'solo' || this._forcedMode === 'auto');
             if (normalBtn) {
                 normalBtn.style.borderColor = isSolo ? '#333' : '#c9a24a';
                 normalBtn.style.background = isSolo ? '#1a1a1a' : 'rgba(201, 162, 74,0.1)';
@@ -577,13 +586,15 @@ App.Studio = {
             }
             // 2つの違いを1行で（選んでいる方の説明）
             const note = document.getElementById('studio-mode-note');
-            if (note) note.textContent = isSolo ? '1人ずつの挑戦' : 'セットのルールのとおり、みんなで答える';
+            if (note) note.textContent = slide ? (isSolo ? '正解発表も次の問題も自動' : '流れは自動、止める・次へは司会者')
+                : isSolo ? '1人ずつの挑戦' : 'セットのルールのとおり、みんなで答える';
             // ソロ挑戦の決まり（ミス上限・クリア・段）— 2026-12-14 セットのルールの「勝敗」から、ここへ移した
             const sb = document.getElementById('studio-solo-rules');
             if (sb) {
-                sb.classList.toggle('hidden', !isSolo);
+                const solo = this._forcedMode === 'solo';
+                sb.classList.toggle('hidden', !solo);
                 const Cfg = window.App.Config;
-                if (isSolo && Cfg && Cfg._renderSoloRules) Cfg._renderSoloRules(sb, this._soloConf, null, true);
+                if (solo && Cfg && Cfg._renderSoloRules) Cfg._renderSoloRules(sb, this._soloConf, null, true);
                 else sb.innerHTML = '';
             }
         };
@@ -595,10 +606,13 @@ App.Studio = {
                 : v.startsWith('prog:') ? ((((this.localProgramsCache[v.slice(5)] || {}).playlist || [])[0] || {}).config) : null;
             this._soloConf = {};
             this.SOLO_KEYS.forEach(k => { if (c && c[k] !== undefined) this._soloConf[k] = c[k]; });
+            // スライドショーのセットは司会者なしを先に選んでおく（ソロ挑戦は無い）
+            if (isSlide()) this._forcedMode = 'auto';
+            else if (this._forcedMode === 'auto') this._forcedMode = null;
             paintModeBtns();
         };
         if (normalBtn) normalBtn.onclick = () => { this._forcedMode = null; paintModeBtns(); };
-        if (soloBtn) soloBtn.onclick = () => { this._forcedMode = 'solo'; paintModeBtns(); };
+        if (soloBtn) soloBtn.onclick = () => { this._forcedMode = isSlide() ? 'auto' : 'solo'; paintModeBtns(); };
         paintModeBtns();
 
         select.innerHTML = '<option>読込中...</option>';
@@ -675,6 +689,7 @@ App.Studio = {
             select.disabled = false;
             select.dataset.sheetTitle = '出題するセット';
             if (App.SelectSheet) App.SelectSheet.attach(select);
+            pickSolo(); // 最初に選ばれているセットがスライドショーなら「司会者あり／なし」に
         });
 
         // シャッフルの初期値は、選んだセットの作成時の設定に合わせる
@@ -704,7 +719,7 @@ App.Studio = {
 
             // スライドショーのセットは、問題が自動で流れる（司会者なしの自動進行 auto_host.js）
             const one = val.startsWith('set:') ? this.localSetsCache[val.slice(4)] : null;
-            if (one && one.config && one.config.slideshow && window.App.AutoHost && (!window.App.PublicSets || window.App.PublicSets.canAuto(one))) {
+            if (this._forcedMode === 'auto' && isSlide()) {
                 window.App.AutoHost.start(JSON.parse(JSON.stringify(one)));
                 return;
             }
@@ -2651,6 +2666,7 @@ App.Studio = {
                     winRank: null,
                     lastGain: null,
                     partialHits: null,
+                    flowAns: null, // スライドショー「してる・してない」の項目ごとの答え
                     hbTries: null, hbLog: null, // ヒット＆ブロー（rank_pick.js）の回数・記録
                     multiHits: null, // 1人で何個でも（G17）の数
                     wbDeadline: null,
@@ -3743,13 +3759,16 @@ App.Studio = {
                     const p = pSnap.val();
                     if (!p || p.lastResult) return; // 判定済み
                     if (p.cleared || p.isAlive === false) return; // 勝ち抜け・脱落した人は答えない
-                    const answered = !(p.lastAnswer === null || p.lastAnswer === undefined);
-                    const isCor = answered && this._isCorrectAnswer(q, p);
+                    // してる・してない — 項目の答え（flowAns）が1つでもあれば答えた人。全部合えば正解、ほかは合った数だけの部分点
+                    const yn = RE.flowKind(conf, q) === 'yn';
+                    const ynr = yn ? RE.flowYn(conf, q, p.flowAns) : null;
+                    const answered = yn ? /[01]/.test(String(p.flowAns || '')) : !(p.lastAnswer === null || p.lastAnswer === undefined);
+                    const isCor = yn ? ynr.hits === ynr.n : answered && this._isCorrectAnswer(q, p);
                     if (isCor) {
                         correct.push({ ref: pSnap.ref, p, ms: RE.answerElapsedMs(p, openAt) });
                     } else {
                         // 並べ替えの部分点（合った位置の数）— 点が付く時は減点しない
-                        const part = answered && RE.can('sortPartial', RE.context(conf, App.Data.studioQuestions)).ok ? RE.sortPartial(conf, q, p.lastAnswer) : { hits: 0, pts: 0 };
+                        const part = yn ? (answered ? ynr : { hits: 0, pts: 0 }) : answered && RE.can('sortPartial', RE.context(conf, App.Data.studioQuestions)).ok ? RE.sortPartial(conf, q, p.lastAnswer) : { hits: 0, pts: 0 };
                         // 無回答は最初は点を引かない（ルールの誤答「無回答」）
                         const loss = part.pts > 0 ? -part.pts : answered ? this._wrongLoss(q, p) : RE.noAnswerLoss(conf, q, this.betOf(p));
                         pSnap.ref.update({
@@ -3913,7 +3932,9 @@ App.Studio = {
                 // Usually host wants to see if they've answered, but maybe not the content until flip to keep it exciting?
                 // But for now let's keep showing the content as it was, but more prominent.
                 if (q && q.type === 'choice') {
-                    if (Array.isArray(p.lastAnswer)) {
+                    if (window.App.Flow && window.App.RuleEngine.flowKind(App.Data.currentConfig || {}, q) === 'yn') {
+                        ansText = window.App.Flow.ynText(App.Data.currentConfig || {}, q, p.flowAns || p.lastAnswer);
+                    } else if (Array.isArray(p.lastAnswer)) {
                         ansText = p.lastAnswer.map(i => App.ChoiceLabel(parseInt(i), App.PrefixOf(q))).join(', ');
                     } else {
                         const idx = parseInt(p.lastAnswer);
@@ -5390,7 +5411,8 @@ App.Studio = {
                 running: !!t.running,
                 startAt: t.running ? firebase.database.ServerValue.TIMESTAMP : null,
                 // 時限爆弾の時間を隠す（G16）— モニターと解答者には出さない（司会者には出す）
-                hidden: !!(t.kind === 'per_q' && (App.Data.currentConfig || {}).timerOnExpire === 'bomb' && (App.Data.currentConfig || {}).bombHide)
+                hidden: !!(t.kind === 'per_q' && (App.Data.currentConfig || {}).timerOnExpire === 'bomb' && (App.Data.currentConfig || {}).bombHide),
+                flow: t.flow || null
             } : null,
             // 旧形式の表示用（使わなくなったので消しておく）
             timeLimit: null,
@@ -5409,6 +5431,15 @@ App.Studio = {
     startTimeLimit: function (roomId) {
         this.clearTimeLimit(); // Clear any existing timer
         const tc = this._timerConf();
+        // スライドショーの流れる問題 — 時計は「項目の数×間隔」。流れる位置は時計から出す（止めれば流れも止まる）
+        const RE = window.App.RuleEngine;
+        const fq = App.Data.studioQuestions[App.State.currentQIndex];
+        const fk = RE && RE.flowKind ? RE.flowKind(App.Data.currentConfig || {}, fq) : null;
+        let flow = null;
+        if (fk) {
+            flow = { kind: fk, n: fq.c.length, ms: RE.flowSec(App.Data.currentConfig) * 1000 };
+            tc.on = true; tc.kind = 'per_q'; tc.totalMs = flow.n * flow.ms;
+        }
         if (!tc.on || tc.totalMs <= 0) return;
         if (tc.kind === 'personal') return; // 1人ずつの持ち時間は、答える人の時計（startAnswerTimer）で数える
         let remain = tc.totalMs;
@@ -5416,7 +5447,7 @@ App.Studio = {
             if (this._poolRemaining === null || this._poolRemaining === undefined) this._poolRemaining = tc.totalMs;
             remain = this._poolRemaining;
         }
-        this._timer = { kind: tc.kind, totalMs: tc.totalMs, remainMs: remain, running: true, startLocal: Date.now() };
+        this._timer = { kind: tc.kind, totalMs: tc.totalMs, remainMs: remain, running: true, startLocal: Date.now(), flow };
         this.timeLimitEndTime = Date.now() + remain;
         if (remain <= 0) { this._onTimerExpire(); return; }
         this._writeTimer();

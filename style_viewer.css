@@ -802,3 +802,14 @@ img.q-photo.rv-img-zoom { transform: scale(3.2); }
 .q-area .tw-slash.now { animation: twSlash 0.8s ease-in-out infinite alternate; }
 @keyframes twSlash { from { opacity: 1; } to { opacity: 0.35; } }
 .q-area.tw-on { text-wrap-style: auto; word-break: normal; line-break: strict; }
+
+/* スライドショーの流れる問題（flow_quiz.js）— 問題文の下に、流れている項目を大きく */
+.fl-q { font-size: 6cqh; font-weight: 800; text-align: center; line-height: 1.3; margin: 0 6cqw 4cqh; }
+.fl-monitor { display: flex; flex-direction: column; align-items: center; gap: 3cqh; width: 100%; }
+.fl-monitor .fl-now { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; width: 70cqw; min-height: 30cqh; padding: 3cqh 4cqw; border-radius: 3cqh; background: rgba(255, 255, 255, 0.95); color: #111; font-size: 10cqh; font-weight: 900; text-align: center; line-height: 1.2; box-sizing: border-box; }
+.fl-monitor .fl-bar { height: 1.2cqh; }
+.fl-monitor .fl-wait { font-size: 7cqh; color: #555; }
+.fl-monitor .fl-dots { display: flex; gap: 1.2cqw; }
+.fl-monitor .fl-dots i { width: 1.6cqh; height: 1.6cqh; border-radius: 50%; background: rgba(255, 255, 255, 0.3); }
+.fl-monitor .fl-dots i.fl-d-past { background: rgba(255, 255, 255, 0.12); }
+.fl-monitor .fl-dots i.fl-d-now { background: #fde047; }
