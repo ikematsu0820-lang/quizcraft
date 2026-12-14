@@ -1162,7 +1162,6 @@ html:has(body.cs-on), body.cs-on { overscroll-behavior-y: none; }
     #creator-view.cp-on #creator-preview-slide-tabs button { padding: 3px 1px; border-radius: 0; }
     #creator-view.cp-on .view-header > div:first-child { display: flex; align-items: baseline; gap: 14px; }
     #creator-view.cp-on #creator-set-title { flex: 0 1 auto; min-width: 0; }
-    #creator-view.cp-on #cp-format { display: inline; flex: 0 0 auto; color: #8b8b95; font-size: var(--fs-sm); white-space: nowrap; }
 }
 
 /* PCの上の帯の右（キー・プレビュー・保存）はPCだけ。スマホでは出さない */
@@ -1180,3 +1179,8 @@ body.is-phone:not(.cs-on):not(.ed-typing):not(.cm-noscroll):has(#creator-view.cm
 body.is-phone #creator-view.cm-on.cm-edit #creator-editor-wrap::after, body.cs-on .cs-ebody::after { content: ''; display: block; height: 72px; }
 /* PCの作る画面: 解答権のタイルの下の小さな補足（「手書きのみ」）は出さない（押すと手書きに切り替わるのは画面で分かる） */
 #creator-view:not(.cm-on) #creator-inline-rules .rp-tile .rp-tile-sub { display: none; }
+/* PC: 場面の切り替えは右の「デザイン」の真下（ルールの時は出さない）。プレビューの上の帯は空になるので出さない */
+#creator-view.cp-on #creator-bezel-topbar { display: none; }
+#creator-view.cp-on #cp-right #creator-preview-slide-tabs { margin: 0 0 14px; padding: 0 12px; gap: 0; justify-content: space-between; }
+#creator-view.cp-on.cp-design #cp-right #creator-preview-slide-tabs::before { content: none; }
+#creator-view.cp-on #cp-right #creator-preview-slide-tabs button { flex: 0 0 auto; white-space: nowrap; }

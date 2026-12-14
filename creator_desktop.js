@@ -180,6 +180,7 @@ App.CreatorDesktop = {
         const on = this.isDesktop();
         view.classList.toggle('cp-on', on);
         this.move(on);
+        this.placeSlideTabs(on);
         if (!on) return;
         const C = this.C();
         // 左の列が問題一覧なので、右の「問題リスト」パネルは使わない
@@ -190,6 +191,16 @@ App.CreatorDesktop = {
         this.renderTabs();
         this.renderEditTitle();
         this.arrangeForm(); // 最初の描画は中央の枠ができる前なので、ここでも並べ直す
+    },
+
+    // 場面の切り替え（タイトル〜結果）: PCは右の「デザイン」の真下。スマホは元の場所（プレビューの上）
+    placeSlideTabs: function (on) {
+        const tabs = document.getElementById('creator-preview-slide-tabs');
+        if (!tabs) return;
+        const dest = on ? document.querySelector('#cp-right .cp-tabs') : null;
+        if (dest) { if (tabs.previousElementSibling !== dest) dest.after(tabs); return; }
+        const bar = document.getElementById('creator-bezel-topbar');
+        if (bar && tabs.parentNode !== bar) bar.appendChild(tabs);
     },
 
     onOpen: function () { this.apply(); },
@@ -483,11 +494,15 @@ App.CreatorDesktop = {
         const design = this.activeInlinePanel === 'design' || (isPc && this.activeInlinePanel === 'rules');
         if (v) v.classList.toggle('cp-design', design);
         if (v) v.classList.toggle('cp-rules', isPc && this.activeInlinePanel === 'rules');
+        // 場面の切り替えはデザインの時だけ（ルールには出さない）。元の display が書き込みなので、ここで切り替える
+        const st = document.getElementById('creator-preview-slide-tabs');
+        if (st) st.style.display = (isPc && this.activeInlinePanel === 'rules') ? 'none' : 'flex';
         // デザインの選択枠（金の線）はデザインを開いている時だけ。問題を書く時に出ると枠が二重に見えた
         try { C.highlightSelectedObject(); } catch (e) { /* noop */ }
         // 書く画面（枠なし）と見え方（16:9）で文字の大きさの決め方が変わるので、切り替えたら当て直す
         if (v && v.classList.contains('cp-on') && v._cpDesign !== design) { v._cpDesign = design; setTimeout(() => { try { C.applyDesignToPreview(); } catch (e) { /* noop */ } }, 0); }
-        if (!design && this.previewSlide && this.previewSlide !== 'question' && App.CreatorDesktop.isDesktop()) this.setPreviewSlide('question');
+        // ルールの時は場面の切り替えを出さないので、中央は「問題」の画面に戻す
+        if ((!design || this.activeInlinePanel === 'rules') && this.previewSlide && this.previewSlide !== 'question' && isPc) this.setPreviewSlide('question');
     });
     // 入力欄を作り直した直後は文字サイズ（小/中/大）が未反映で小さいまま
     // だったので、作り直すたびにデザインを当て直す（PC・スマホ共通）
