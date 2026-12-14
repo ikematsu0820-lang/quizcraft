@@ -1332,6 +1332,8 @@ App.Studio = {
                     if (this.turnIndex >= this.turnOrder.length) this.turnIndex = 0;
                     // 脱落・勝ち抜けした人の番は飛ばす
                     if (isTurn) this.turnIndex = this._nextEligibleTurnIndex(this.turnIndex, true);
+                    // 回し方「最初の人: 点の低い人」— 毎問、点の一番低い人から（同じ点なら、いつもの順で先の人）
+                    if (isTurn && (App.Data.currentConfig || {}).turnFirst === 'low') this.turnIndex = this._lowestTurnIndex(this.turnIndex);
                     this._turnQStart = this.turnIndex;
 
                     const turnPlayerId = this.turnOrder[this.turnIndex];
@@ -1411,6 +1413,10 @@ App.Studio = {
                     // 指名された人のみ解答: 出題者が参加者リストから指名するまで誰も答えられない
                     const isNominate = App.Data.currentConfig.mode === 'nominate';
                     this._nominatedId = null;
+                    // 回し方「指名する人: 前の正解者」— まだ正解者がいない・抜けた人なら司会者が指名
+                    const lw = this._lastWinner;
+                    const lwp = lw && (App.Data.players || {})[lw.id];
+                    const nominator = isNominate && App.Data.currentConfig.nominateBy === 'winner' && lwp && lwp.isAlive !== false && !lwp.cleared ? lw : null;
                     window.db.ref(`rooms/${roomId}/status`).update({
                         step: 'reveal_q',
                         qIndex: App.State.currentQIndex,
@@ -1418,9 +1424,9 @@ App.Studio = {
                         // 解答の受付開始（サーバー時刻）— 解答時間＝押した時刻との差
                         answerOpenAt: firebase.database.ServerValue.TIMESTAMP,
                         isNominateMode: isNominate,
-                        ...(isNominate ? { isTurnMode: true, currentAnswerer: null, currentAnswererName: null } : {})
+                        ...(isNominate ? { isTurnMode: true, currentAnswerer: null, currentAnswererName: null, nominator: nominator ? nominator.id : null, nominatorName: nominator ? nominator.name : null } : {})
                     });
-                    if (isNominate) App.Ui.showToast('「参加者リスト」で名前を押して解答者を指名');
+                    if (isNominate) App.Ui.showToast(nominator ? `${nominator.name} さんの指名を聞いて、名前を押す` : '「参加者リスト」で名前を押して解答者を指名');
                     // 受付開始のサーバー時刻を手元に控える（判定時に使う）
                     this._answerOpenAt = null;
                     const qIdxOpen = App.State.currentQIndex;
@@ -2332,6 +2338,23 @@ App.Studio = {
 
     // 順番で次に答えられる人（脱落・勝ち抜け・この問題で誤答済みの人は飛ばす）
     //   includeSelf … from の人自身も候補に入れるか
+    // 答えられる人の中で点の一番低い人の番号（同じ点なら from から数えて先の人）
+    _lowestTurnIndex: function (from) {
+        const order = this.turnOrder || [];
+        const n = order.length;
+        const players = App.Data.players || {};
+        const tried = this._turnTried || {};
+        let best = null, bestScore = Infinity;
+        for (let k = 0; k < n; k++) {
+            const i = (from + k) % n;
+            const p = players[order[i]];
+            if (!p || p.isAlive === false || p.cleared || tried[order[i]] || (this._sudden && !this._sudden[order[i]])) continue;
+            const sc = Number(p.periodScore) || 0;
+            if (sc < bestScore) { best = i; bestScore = sc; }
+        }
+        return best === null ? from : best;
+    },
+
     _nextEligibleTurnIndex: function (from, includeSelf) {
         const order = this.turnOrder || [];
         const n = order.length;
@@ -3444,6 +3467,8 @@ App.Studio = {
         if (!playerId) return;
         if (!this._qWinners) this._qWinners = {};
         this._qWinners[playerId] = name || '---';
+        // 回し方「指名する人: 前の正解者」用に、最後に正解した人を控える
+        this._lastWinner = { id: playerId, name: name || '---' };
         // 連答権（G20）: ほかの人が正解したら、その人たちの連続正解は切れる
         if ((App.Data.currentConfig || {}).streakBreak === 'others' && App.State.currentRoomId) {
             const upd = {};

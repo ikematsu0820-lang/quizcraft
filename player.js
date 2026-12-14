@@ -8,6 +8,14 @@ let myName = "NoName";
 let roomConfig = { mode: 'normal', normalLimit: 'one' };
 let currentQuestion = null;
 
+// 指名を待つ間の一言 — 回し方「指名する人: 前の正解者」なら、その人の名前（本人には「あなたが指名する番」）
+function nominateWait(st) {
+    if (!st || !st.nominator) return '司会者の指名を待っています';
+    if (st.nominator === myPlayerId) return 'あなたが指名する番';
+    const n = String(st.nominatorName || 'ほかの人').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    return `${n} さんが指名中`;
+}
+
 // ===== 効果音 =====
 // 効果音は rooms/{id}/images に1回だけ送られ、各問題の design には
 // '@img:N' の参照だけが入っている（host_core.js の App.SetImages）。
@@ -974,7 +982,7 @@ function updateUI() {
             if (changeArea) changeArea.innerHTML = '';
             waitMsg.classList.remove('hidden');
             waitMsg.style.background = ''; waitMsg.style.color = ''; waitMsg.dataset.tone = ''; waitMsg.style.border = ''; waitMsg.style.padding = '';
-            waitMsg.innerHTML = st.currentAnswerer ? `${st.currentAnswererName || 'ほかの人'} さんが解答中です` : '司会者の指名を待っています';
+            waitMsg.innerHTML = st.currentAnswerer ? `${st.currentAnswererName || 'ほかの人'} さんが解答中です` : nominateWait(st);
         } else if (st.isTurnMode && st.currentAnswerer && st.currentAnswerer !== myPlayerId) {
             buzzArea.classList.add('hidden');
             toggleInputEnabled(false);
@@ -1464,7 +1472,7 @@ function renderStateBanner(st, p) {
             sub = mode === 'buzz' ? (isWrittenBuzz() && !wbPushFirst() ? '書いておいて、次に押せる時に PUSH!' : roomConfig.buzzWrongAction === 'end' ? '' : queueOk ? (p.buzzTime ? '外れたら、押した順に解答権が回ります' : '今押すと順番に並び、外れたら解答権が回ります') : '外れたら、もう一度押せます') : mode === 'turn' ? 'あなたの番まで待ちましょう' : '';
         } else if (st.isNominateMode && !st.currentAnswerer) {
             kind = 'other';
-            title = '司会者の指名を待っています';
+            title = nominateWait(st);
         } else if (mode === 'buzz' && st.isBuzzActive && p.buzzTime && !(isWrittenBuzz() && wbQueue())) {
             // 押した直後（解答権が決まるまでの一瞬）
             kind = 'judging';

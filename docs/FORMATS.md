@@ -6,7 +6,7 @@
 
 | 軸 | 値（config） | 画面の呼び名 |
 |---|---|---|
-| 解答権 | `mode`: `buzz` / `normal` / `turn` / `nominate`（ほかに `solo`） | 早押し／一斉／順番／指名（ソロ挑戦） |
+| 解答権 | `mode`: `buzz` / `normal` / `turn` / `nominate`（ほかに `solo`）。回し方: `nominateBy` `winner`（前の正解者が指名。まだいなければ司会者。status の `nominator`・`nominatorName`）、`turnFirst` `low`（毎問、点の一番低い人から） | 早押し／一斉／順番／指名（ソロ挑戦） |
 | 解答形式 | 問題の type で決まる（`free_oral` / `free_written`、選択式などは自動判定） | 口頭／手書き／ボタン |
 | 配点 | `scoreType`: `uniform` / `ranked` / `hint` / `first`（`firstN`, `firstPts`）/ `near`（ニアピンだけ。近い順の順位で `rankPts`、表より下は `rankOtherPts`（選んだ時に0）。同じ差は同じ順位、〇は点が入る人。`RuleEngine.nearRanks`・`nearRankPts`・`nearWinIds`）、`uniformPts`、連続正解ボーナス | 同じ点／早い順に高得点／ヒントが少ないほど高得点／先着／近い順 |
 | 誤答 | 早押し: `buzzWrongAction` `next` / `end`、`buzzPenalty` `none` / `otetski` / `time_ban` / `rest`、他の人の押し順（引き継ぐ／全員押し直し）。順番: `turnWrongAction` `next` / `end`。減点（`wrongLoss` 系）。判定の決まり（2026-12-14）: 無解答は `noAnswerLoss`（無し＝点を引かない・`same`＝誤答と同じ。賭ける時は賭けた点を失う）、部分点の人は `partialMiss`（無し＝ミスに数えない・`true`＝数える。連続正解はどちらでも切れる）。`RuleEngine.noAnswerLoss` / `isMiss` | 継続／終了、誤答者、他の人の押し順、減点 |

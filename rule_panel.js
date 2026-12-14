@@ -264,6 +264,8 @@ App.RulePanel = {
             ${answerHtml}
             ${(conf.mode === 'normal' || ctx.writtenBuzz) && ctx.firstType === 'free_written' && !ctx.nearPin ? this.row('書き方', this.select('rp-write-by', [{ v: 'hand', t: '手書き' }].concat(conf.mode === 'normal' ? [{ v: 'keyboard', t: 'キーボード' }] : [], [{ v: 'search', t: 'Wiki検索' }]), conf.writeBy === 'search' ? 'search' : conf.writeBy === 'keyboard' && conf.mode === 'normal' ? 'keyboard' : 'hand')) : ''}
             <div id="rp-mode-detail"></div>
+            ${conf.mode === 'nominate' && !ctx.isPanel ? this.adv(this.row('指名する人', this.select('rp-nom-by', [{ v: 'host', t: '司会者' }, { v: 'winner', t: '前の正解者' }], conf.nominateBy === 'winner' ? 'winner' : 'host'))) : ''}
+            ${conf.mode === 'turn' ? this.adv(this.row('最初の人', this.select('rp-turn-first', [{ v: 'seat', t: '順番どおり' }, { v: 'low', t: '点の低い人' }], conf.turnFirst === 'low' ? 'low' : 'seat'))) : ''}
             ${conf.mode === 'normal' && !ctx.isDobon && !ctx.isBlackjack ? this.adv(this.row('答えの見せ方', this.select('rp-open-style', [{ v: 'all', t: '一斉' }, { v: 'one', t: '1人ずつ' }], conf.openStyle === 'one' ? 'one' : 'all'))) : ''}
             ${ctx.writtenBuzz ? this.writtenBuzzHtml(conf) : ''}
             ${/^free/.test((window.App.Creator && window.App.Creator.currentType) || ctx.firstType || '') ? `
@@ -287,6 +289,11 @@ App.RulePanel = {
         };
         const os = box.querySelector('#rp-open-style');
         if (os) os.onchange = () => { conf.openStyle = os.value === 'one' ? 'one' : null; this.soft(); };
+        // 回し方 — 指名する人（司会者／前の正解者）・最初の人（順番どおり／点の低い人）
+        const nb = box.querySelector('#rp-nom-by');
+        if (nb) nb.onchange = () => { conf.nominateBy = nb.value === 'winner' ? 'winner' : null; this.soft(); };
+        const tf = box.querySelector('#rp-turn-first');
+        if (tf) tf.onchange = () => { conf.turnFirst = tf.value === 'low' ? 'low' : null; this.soft(); };
         // 問題文を画面に表示（外すと司会者の読み上げだけ = conf.readAloud）
         const qs = box.querySelector('#rp-q-show');
         if (qs) qs.onchange = () => { conf.readAloud = !qs.checked || null; this.changed(); };

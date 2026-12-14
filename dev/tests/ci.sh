@@ -63,6 +63,8 @@ run survival_flow "players シー | btn 最終結果へ | result 不正解 | fin
 run game_switch_flow "card none | msg あなたの番です！ パネルを押してくだ | res 不正解 | board false/false | dout アキラ>ベン>アキラ | judge hidden"
 run near_pin "make 数字予想/normal/true/free_written exact=true | unit m | auto 赤井:lose 青木:lose 黄田:lose あなた:win | order あなた,青木,黄田,赤井 | pts 赤井:0 青木:0 黄田:0 あなた:3"
 run near_rank "rules near/0/3/ | auto 赤井:lose 青木:win 黄田:win あなた:win | order あなた,青木,黄田,赤井 | pts 赤井:0 青木:3 黄田:3 あなた:7"
+run turn_rules "指名する人: 1問目 司会者 | 2問目 たろう | 解答者 あなたが指名する番/じろう さんが指名中/司会者の指名を待っています"
+run turn_rules "最初の人: 青木（順番 赤井・青木・黄田）"
 run bet "lobby 日本史 / 持ち点 0点・3点まで | 3点まで > 3点 賭けました | count 2 / 3 | pts あなた:3 赤井:3 青木:0 | q2 true/-/第2問 0 / 3"
 PENS=otetski run buzz_wrong_self "otetski 並びなし: answerer=undefined | 自分のボタン: (ボタンなし)"
 LOADER=1 run lobby_count "after start: 2"
