@@ -315,6 +315,8 @@ App.PanelBoard = {
         // 番号のマスを並べた盤面 — マスを押して、そのパネルだけを下で書く（陣取りの書き方と同じ）
         const grid = document.createElement('div');
         grid.className = 'pbg-grid pbg-num';
+        // マスの数（縦×横）— 盤面のすぐ上で決める（2026-12-15 持ち主の指示。5×5 だけでなく 5行×2列 なども）
+        container.appendChild(this.sizeRow(list));
         container.appendChild(grid);
         container.appendChild(list);
         panels.forEach(p => this.addRow(list, p));
@@ -342,11 +344,55 @@ App.PanelBoard = {
         const hint = mk(`<span class="pb-hint" style="flex:1 1 100%; color:#64748b; font-size:var(--fs-sm); white-space:normal; line-height:1.6;">${this.panelQ
             ? 'パネルを選ぶと問題を表示、正解で答えに裏返る<br>点が空欄ならルールの配点'
             : '表が空欄なら番号を表示<br>点が空欄ならルールの配点'}</span>`);
-        // パネルの配置（行数×列数）— 見た目の「パネルの配置」と同じ設定
-        const layoutBtn = window.App.Design && window.App.Design.gridLayoutButton ? window.App.Design.gridLayoutButton('パネル') : null;
-        if (outside) { [qmodeChk, layoutBtn, paste, add, hint].filter(Boolean).forEach(el => outside.appendChild(el)); outside.classList.remove('hidden'); }
+        // パネルの配置（行数×列数）は盤面の上の「縦×横」で決める（sizeRow）
+        if (outside) { [qmodeChk, paste, add, hint].filter(Boolean).forEach(el => outside.appendChild(el)); outside.classList.remove('hidden'); }
         paste.onclick = () => this.openPaste(list);
         add.onclick = () => this.addNumAt(list, list.querySelectorAll('.pb-row').length);
+    },
+    // 盤面の大きさ（見た目の gridRows・gridCols と同じ値）。陣取りは決めていなければ 5×5
+    boardSize: function () {
+        const d = window.App.Data.currentDesign || {};
+        const r = parseInt(d.gridRows) || 0, c = this.gridCols(d);
+        if (c) return { rows: r, cols: c, auto: false };
+        if ((window.App.Data.currentConfig || {}).panelFlip) return { rows: 5, cols: 5, auto: false };
+        return { rows: 0, cols: 0, auto: true };
+    },
+    sizeRow: function (list) {
+        const RP = window.App.RulePanel;
+        const sz = this.boardSize();
+        const row = document.createElement('div');
+        row.className = 'pbg-size';
+        const num = (id, v) => RP && RP.num ? RP.num(id, v || '', '', { min: 1, max: 10, zero: '自動' })
+            : `<input type="number" id="${id}" value="${v || ''}" min="1" max="10">`;
+        row.innerHTML = `<span class="pbg-size-k">縦</span>${num('pbg-rows', sz.rows)}<span class="pbg-size-k">×　横</span>${num('pbg-cols', sz.cols)}<span class="pbg-size-n"></span>`;
+        const count = () => {
+            const s = this.boardSize();
+            row.querySelector('.pbg-size-n').textContent = s.auto ? '' : `${s.rows * s.cols}マス`;
+        };
+        const apply = () => {
+            const d = window.App.Data.currentDesign || (window.App.Data.currentDesign = {});
+            const r = Math.min(10, parseInt(row.querySelector('#pbg-rows').value) || 0);
+            const c = Math.min(10, parseInt(row.querySelector('#pbg-cols').value) || 0);
+            if (r > 0 && c > 0) { d.gridRows = r; d.gridCols = c; }
+            else if (!r && !c) { delete d.gridRows; delete d.gridCols; }
+            else return; // 片方だけの時は、もう片方を入れるまで待つ
+            // 盤面より後ろの、何も書いていないパネルは消す（書いたパネルは消さない）
+            const max = this.boardSize().auto ? Infinity : this.boardSize().rows * this.boardSize().cols;
+            const rows = [...list.querySelectorAll('.pb-row')];
+            for (let k = rows.length - 1; k >= max; k--) {
+                const empty = !['.pb-label', '.pb-answer', '.pb-pq'].some(s => ((rows[k].querySelector(s) || {}).value || '').trim()) && !rows[k]._img;
+                if (!empty) break;
+                rows[k].remove();
+            }
+            this.renumber(list);
+            this.renderNumGrid(list);
+            count();
+            document.querySelectorAll('.grid-layout-btn b').forEach(b => { b.textContent = r && c ? `${r}行×${c}列` : '自動'; });
+            if (window.App.CreatorDraft) window.App.CreatorDraft.saveSoon();
+        };
+        row.querySelectorAll('input').forEach(i => { i.onchange = apply; });
+        count();
+        return row;
     },
     // k 番目のマスまでパネルを足して、そこを選ぶ
     addNumAt: function (list, k) {
@@ -361,16 +407,16 @@ App.PanelBoard = {
         const rows = [...list.querySelectorAll('.pb-row')];
         const n = rows.length;
         this._nSel = Math.max(0, Math.min(this._nSel || 0, n - 1));
-        const d = window.App.Data.currentDesign || {};
-        let lr = parseInt(d.gridRows) || 0, lc = this.gridCols(d);
         // 陣取りは、配置が無ければ 5×5 のマスを最初から並べる（ジャンルと点数の盤面と同じく、マスに書き込む形 — 2026-12-14 持ち主の指示）
-        const fiveByFive = !lc && !!(window.App.Data.currentConfig || {}).panelFlip;
-        if (fiveByFive) { lr = 5; lc = 5; }
+        const sz = this.boardSize();
+        const lr = sz.rows, lc = sz.cols;
+        const fiveByFive = !sz.auto;
         // 配置（行×列）があれば、その数だけマスを出す（空のマスを押すとそこまで足す）。無ければ書いた数＋「＋」
         const total = lc ? Math.max(n, lr * lc) : n;
         const phone = !!document.querySelector('#creator-view.cm-on');
         const cols = lc || Math.min(phone ? 5 : 8, Math.max(4, this.cols(n + 1)));
-        grid.style.gridTemplateColumns = `repeat(${cols}, minmax(0, ${phone ? '1fr' : '72px'}))`;
+        // スマホで列が少ない時（5行×2列など）は、マスが大きくなりすぎないように PC と同じ上限
+        grid.style.gridTemplateColumns = `repeat(${cols}, minmax(0, ${phone && cols >= 5 ? '1fr' : '72px'}))`;
         const val = (r, c) => ((r.querySelector(c) || {}).value || '').trim();
         let html = '';
         for (let k = 0; k < total; k++) {
@@ -780,6 +826,11 @@ App.PanelBoard = {
             if (row._img) p.img = row._img;
             out.push(p);
         });
+        // 陣取りは盤面の形（縦×横）のまま遊ぶので、末尾の空きも盤面の大きさまで残す
+        if (keepHoles && out.length) {
+            const sz = this.boardSize();
+            if (!sz.auto) while (out.length < sz.rows * sz.cols) out.push({ label: '', answer: '', pts: '', blank: true });
+        }
         return out;
     },
     // 表計算ソフトから（1行1枚: 表の問題[タブ]答え[タブ]点）

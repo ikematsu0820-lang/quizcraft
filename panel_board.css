@@ -332,3 +332,9 @@ textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
 
 /* 順位予想のモード（3つ）— 狭い画面では文字を少し小さく（rank_pick.js） */
 #rank-style-tabs .seg-ctl button { font-size: var(--fs-xs); padding-left: 2px; padding-right: 2px; }
+
+/* マスの数（縦×横）— 盤面のすぐ上（sizeRow） */
+.pbg-size { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; margin: 0 0 10px; }
+.pbg-size .pbg-size-k { color: #c9c9cf; font-size: var(--fs-sm); }
+.pbg-size .pbg-size-n { margin-left: auto; color: #8b8b94; font-size: var(--fs-sm); }
+#creator-view #creator-form-container .pbg-size .rp-num input { width: 44px; border: none; background: transparent; box-shadow: none; }
