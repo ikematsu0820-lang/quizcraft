@@ -1159,7 +1159,7 @@ html:has(body.cs-on), body.cs-on { overscroll-behavior-y: none; }
 #cp-top-actions { display: none; }
 
 /* 問題を書く画面の右下の丸いボタン（ルール・デザイン）— 一覧の丸いボタンと同じ形・同じ位置（下の帯の上） */
-#ed-fab { display: none; position: fixed; right: 0; bottom: calc(68px + env(safe-area-inset-bottom, 0px)); z-index: 36; }
+#ed-fab { display: none; position: fixed; right: 0; bottom: calc(68px + env(safe-area-inset-bottom, 0px)); z-index: 36; pointer-events: none; } /* 閉じている時の見えない3つが、下の設定（パネルごとに問題を出す など）の押す所を覆っていた。押せるのは丸いボタンと開いた3つだけ */
 #ed-fab .cs-fabs { position: static; padding: 0 var(--qc-bar-pad, 16px) 14px 0; }
 #ed-fab::before { content: ''; position: fixed; inset: 0; z-index: -1; background: rgba(0, 0, 0, 0.55); opacity: 0; pointer-events: none; transition: opacity 0.16s; }
 #ed-fab.cs-dial-on::before { opacity: 1; pointer-events: auto; }
