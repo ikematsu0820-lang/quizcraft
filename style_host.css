@@ -4462,6 +4462,18 @@ input:checked+.pro-slider:before {
 .ds-cell.ds-swatch { flex: 1 1 38px; min-width: 0; }
 .ds-cell.ds-mini { flex: 1; min-width: 0; }
 #creator-view .ds-cell.ds-swatch { flex: 1 1 0; --btn-minh: 32px; }
+/* PC の「文字」（host_design.js pcInspector）— 1行 32px の小さな操作。区切りは塗りの濃淡で */
+.ds-irow { display: flex; align-items: center; gap: 6px; min-height: 32px; margin-bottom: 6px; flex-wrap: wrap; --btn-minh: 28px; }
+.ds-ihead { margin: 8px 0 4px; color: #8b8b95; font-size: var(--fs-xs); }
+.ds-chip { flex: 0 0 28px; width: 28px; height: 28px; padding: 0; border: none; border-radius: 6px; cursor: pointer; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18); }
+.ds-seg { display: inline-flex; gap: 2px; padding: 2px; border-radius: 7px; background: #1d1d22; }
+.ds-seg button {
+    display: inline-flex; align-items: center; justify-content: center; min-width: 28px; height: 28px; padding: 0 8px; border: none; border-radius: 5px;
+    background: transparent; color: #8b8b95; font-size: var(--fs-xs); cursor: pointer;
+}
+.ds-seg button:hover { color: #e5e5e8; }
+.ds-seg button.on { background: #2c2c33; color: #ffffff; }
+.ds-seg button svg { display: block; }
 #creator-view .ds-cell.ds-mini { --sel-minh: 32px; --sel-pad: 0 16px 0 4px; --sel-arrow: right 3px center; --sel-arrow-size: 12px; }
 
 /* 問題作成: プレビュー側（白枠の中の入力行）は明るめに — 文字ははっきり

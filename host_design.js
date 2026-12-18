@@ -283,6 +283,31 @@ App.Design = {
                 <span style="font-size:var(--fs-sm); color:#8b8b95; white-space:nowrap;">${label}</span>
             </div>
         `;
+        // PC の「文字」— 小さな操作だけを1行に並べる（2026-12-18 持ち主の指示。Figma / Keynote の形）
+        //   色はチップ、サイズ・向きは切り替え、左右・上下は図の3連ボタン。名前は下に書かず、押す前に出る小さな札（title）で
+        const pcInspector = !document.getElementById('creator-view')?.classList.contains('cm-on');
+        const escA = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+        const chip = (label, key) => `<button type="button" class="ds-chip" data-color-swatch-key="${key}" data-color-swatch-label="${label}" title="${label}" aria-label="${label}" style="background:${escA(design[key] || 'transparent')};"></button>`;
+        const seg = (label, key, opts, def) => {
+            const v = design[key];
+            const cur = (v === undefined || v === null || v === '') && def !== undefined ? def : (v ?? ''); // 空は既定（左右の中央など）
+            return `<div class="ds-seg" role="radiogroup" title="${label}" aria-label="${label}">${opts.map(o =>
+                `<button type="button" role="radio" aria-checked="${cur === o.v}" class="${cur === o.v ? 'on' : ''}" data-ds-key="${key}" data-ds-val="${o.v}" ${o.tip ? `title="${o.tip}" aria-label="${o.tip}"` : ''}>${o.t}</button>`).join('')}</div>`;
+        };
+        const ico = (d) => `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">${d}</svg>`;
+        const H_ICONS = [
+            { v: 'left', tip: '左寄せ', t: ico('<path d="M2.5 4h11M2.5 8h7M2.5 12h9"/>') },
+            { v: 'center', tip: '中央', t: ico('<path d="M2.5 4h11M4.5 8h7M3.5 12h9"/>') },
+            { v: 'right', tip: '右寄せ', t: ico('<path d="M2.5 4h11M6.5 8h7M4.5 12h9"/>') },
+        ];
+        const V_ICONS = [
+            { v: '', tip: '上', t: ico('<path d="M2.5 2.5h11"/><rect x="5.5" y="5" width="5" height="5" rx="1"/>') },
+            { v: 'middle', tip: '上下の中央', t: ico('<path d="M2.5 8h2M11.5 8h2"/><rect x="5.5" y="5.5" width="5" height="5" rx="1"/>') },
+            { v: 'bottom', tip: '下', t: ico('<path d="M2.5 13.5h11"/><rect x="5.5" y="6" width="5" height="5" rx="1"/>') },
+        ];
+        const SIZE3 = this.FONT_SIZES.slice(0, 3);
+        const irow = (inner) => `<div class="ds-irow">${inner}</div>`;
+        const ihead = (t) => secSel && OBJECT_TITLES[secSel] === t ? '' : `<div class="ds-ihead">${t}</div>`;
         // 音量（D12）— BGMと効果音を別々に。空は100
         const VOL_OPTS = [{ v: '', t: '100' }, { v: '75', t: '75' }, { v: '50', t: '50' }, { v: '25', t: '25' }, { v: '0', t: '消す' }];
         const ALIGN_OPTS = [{ v: 'left', t: '左寄せ' }, { v: 'center', t: '中央' }, { v: 'right', t: '右寄せ' }];
@@ -371,6 +396,18 @@ App.Design = {
         const bodyHtml = {
             text: () => {
                 const sel = curSel();
+                if (sel === 'qtitle' && pcInspector) {
+                    return `${selectionHeader(sel)}${irow(chip('文字色', 'qTitleColor') + seg('サイズ', 'qTitleFontSize', SIZE3) + seg('左右', 'qTitleAlign', H_ICONS, 'center'))}`;
+                }
+                if (sel === 'choices' && pcInspector) {
+                    const C = window.App.Creator || {};
+                    const prefix = (C.currentType || '').startsWith('choice') && !C.oxMode && C.choiceSubtype !== 'multi';
+                    return `${selectionHeader(sel)}${ihead(choicesLabel)}${irow(chip('文字色', 'cTextColor') + seg('サイズ', 'cFontSize', SIZE3) + (isPanel ? '' : seg('左右', 'cAlign', H_ICONS, 'left')))}`
+                        + (prefix ? `${ihead('記号')}${irow(chip('記号の色', 'cPrefixColor') + seg('記号の種類', 'cPrefixType', [{ v: '', t: 'ABC' }, { v: 'lower', t: 'abc' }, { v: 'number', t: '123' }]))}` : '');
+                }
+                if (sel === 'reveal' && pcInspector && this._revealColorApplies()) {
+                    return `${selectionHeader(sel)}${irow(chip('文字色', 'revealTextColor') + seg('サイズ', 'revealFontSize', [{ v: '', t: '自動' }].concat(SIZE3)) + seg('左右', 'revealAlign', H_ICONS))}`;
+                }
                 if (sel === 'qtitle') {
                     return `
                         ${selectionHeader(sel)}
@@ -422,6 +459,11 @@ App.Design = {
                         ${selectionHeader(sel)}
                         <p style="color:#666; font-size:var(--fs-sm); text-align:center; padding:20px 0;">共通の背景に文字の設定なし</p>
                     `;
+                }
+                if (pcInspector) {
+                    return `${selectionHeader('question')}${qTitleJump()}`
+                        + irow(chip('文字色', 'qTextColor') + seg('サイズ', 'qFontSize', SIZE3) + seg('向き', 'qWritingMode', [{ v: '', t: '横' }, { v: 'vertical', t: '縦' }]))
+                        + irow(seg('左右', 'align', H_ICONS, 'center') + seg('上下', 'qVAlign', V_ICONS));
                 }
                 return `
                     ${selectionHeader('question')}
@@ -983,6 +1025,14 @@ App.Design = {
                     if (onChange) onChange();
                     renderBody();
                 });
+            });
+            // 文字の切り替え・図のボタン（PC の文字）— 押した物だけ印を付け替える（描き直さない）
+            body.querySelectorAll('button[data-ds-key]').forEach(btn => {
+                btn.onclick = () => {
+                    design[btn.dataset.dsKey] = btn.dataset.dsVal;
+                    btn.parentElement.querySelectorAll('button').forEach(b => { const on = b === btn; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
+                    if (onChange) onChange();
+                };
             });
             body.querySelectorAll('select[data-key]').forEach(sel => {
                 sel.onchange = () => {
