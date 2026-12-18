@@ -394,6 +394,94 @@ App.PanelBoard = {
         count();
         return row;
     },
+    // 盤面のマスを長押し（PCは押したまま）して別のマスへ動かすと、中身を入れ替える（2026-12-18 持ち主の指示: 問題の位置を変えるのが面倒）。
+    //   grid の中の .pbg-cell[data-k or data-i] が対象。onSwap(from, to) に、押したマスと離したマスの要素を渡す
+    cellDrag: function (grid, onSwap) {
+        if (!grid) return;
+        grid._onSwap = onSwap; // 盤面は描き直すたびに中身が変わるので、最新の入れ替え方を使う
+        if (grid._cellDrag) return;
+        grid._cellDrag = true;
+        const SEL = '.pbg-cell[data-k], .pbg-cell[data-i]';
+        let st = null;
+        const at = (x, y) => { const e = document.elementFromPoint(x, y); return e && e.closest ? e.closest(SEL) : null; };
+        const clear = () => {
+            if (!st) return;
+            clearTimeout(st.timer);
+            st.ghost?.remove();
+            st.src.classList.remove('pbg-drag-src');
+            grid.querySelectorAll('.pbg-drag-over').forEach(e => e.classList.remove('pbg-drag-over'));
+            document.removeEventListener('touchmove', block, { passive: false });
+            st = null;
+        };
+        const block = (e) => { if (st && st.on) e.preventDefault(); };
+        const begin = () => {
+            st.on = true;
+            st.src.classList.add('pbg-drag-src');
+            const r = st.src.getBoundingClientRect();
+            const g = st.src.cloneNode(true);
+            g.className = 'pbg-cell pbg-drag-ghost';
+            g.style.cssText = `position:fixed; left:${r.left}px; top:${r.top}px; width:${r.width}px; height:${r.height}px; pointer-events:none; z-index:9999;`;
+            document.body.appendChild(g);
+            st.ghost = g; st.dx = st.x - r.left; st.dy = st.y - r.top;
+            if (navigator.vibrate) try { navigator.vibrate(15); } catch (e) { /* noop */ }
+        };
+        const move = (x, y) => {
+            if (!st) return;
+            if (!st.on) {
+                // 長押しの前に指が動いたら、ふつうのスクロール
+                if (Math.hypot(x - st.x, y - st.y) > 8) { if (st.touch) clear(); else begin(); }
+                if (!st || !st.on) return;
+            }
+            st.ghost.style.left = `${x - st.dx}px`; st.ghost.style.top = `${y - st.dy}px`;
+            const over = at(x, y);
+            grid.querySelectorAll('.pbg-drag-over').forEach(e => { if (e !== over) e.classList.remove('pbg-drag-over'); });
+            if (over && over !== st.src && grid.contains(over)) over.classList.add('pbg-drag-over');
+        };
+        const end = (x, y) => {
+            if (!st) return;
+            const on = st.on, src = st.src;
+            const dst = on ? at(x, y) : null;
+            clear();
+            if (!on) return;
+            // 入れ替えた後の click（マスを選ぶ）は1回だけ止める
+            const eat = (e) => { e.stopPropagation(); e.preventDefault(); };
+            grid.addEventListener('click', eat, { capture: true, once: true });
+            setTimeout(() => grid.removeEventListener('click', eat, { capture: true }), 400); // click が来ない時は、次のタップを止めない
+            if (dst && dst !== src && grid.contains(dst)) grid._onSwap(src, dst);
+        };
+        const start = (e, x, y, touch) => {
+            const c = e.target.closest && e.target.closest(SEL);
+            if (!c || e.target.closest('input, textarea')) return;
+            clear();
+            st = { src: c, x, y, touch, on: false };
+            if (touch) {
+                document.addEventListener('touchmove', block, { passive: false });
+                st.timer = setTimeout(() => { if (st && !st.on) begin(); }, 350);
+            }
+        };
+        let lastTouch = 0;
+        grid.addEventListener('touchstart', (e) => { lastTouch = Date.now(); const t = e.touches[0]; if (e.touches.length === 1) start(e, t.clientX, t.clientY, true); }, { passive: true });
+        grid.addEventListener('touchmove', (e) => { const t = e.touches[0]; move(t.clientX, t.clientY); }, { passive: true });
+        grid.addEventListener('touchend', (e) => { const t = e.changedTouches[0]; end(t.clientX, t.clientY); });
+        grid.addEventListener('touchcancel', clear);
+        grid.addEventListener('mousedown', (e) => { if (e.button === 0 && Date.now() - lastTouch > 800) start(e, e.clientX, e.clientY, false); }); // タップの後に来るまねのマウスは無視
+        document.addEventListener('mousemove', (e) => { if (st && !st.touch) move(e.clientX, e.clientY); });
+        document.addEventListener('mouseup', (e) => { if (st && !st.touch) end(e.clientX, e.clientY); });
+        grid.addEventListener('contextmenu', (e) => { if (st) e.preventDefault(); });
+    },
+    // 2つの欄の中身（文字・画像）を入れ替える
+    swapFields: function (a, b, sels) {
+        sels.forEach(s => {
+            const x = a.querySelector(s), y = b.querySelector(s);
+            if (!x || !y) return;
+            const t = x.value; x.value = y.value; y.value = t;
+            [x, y].forEach(el => el.dispatchEvent(new Event('input', { bubbles: true })));
+        });
+        const ti = a._img; a._img = b._img; b._img = ti;
+        const tp = a.dataset.pq; a.dataset.pq = b.dataset.pq || ''; b.dataset.pq = tp || '';
+        if (window.App.ItemImage) [a, b].forEach(r => { try { window.App.ItemImage.decorateRow(r); } catch (e) { /* noop */ } });
+        if (window.App.CreatorDraft) window.App.CreatorDraft.saveSoon();
+    },
     // k 番目のマスまでパネルを足して、そこを選ぶ
     addNumAt: function (list, k) {
         while (list.querySelectorAll('.pb-row').length <= k) this.addRow(list, { label: '', answer: '', pts: '' });
@@ -428,6 +516,15 @@ App.PanelBoard = {
         }
         if (total === n) html += `<button type="button" class="pbg-cell pbg-add" data-k="${n}" aria-label="パネルを追加">＋</button>`;
         grid.innerHTML = html;
+        // 長押しで動かす — 空きのマスへ動かすと、そこまでパネルを足して移す
+        this.cellDrag(grid, (from, to) => {
+            const a = Number(from.dataset.k), b = Number(to.dataset.k);
+            if (Math.max(a, b) >= list.querySelectorAll('.pb-row').length) this.addNumAt(list, Math.max(a, b));
+            const rs = [...list.querySelectorAll('.pb-row')];
+            this.swapFields(rs[a], rs[b], ['.pb-label', '.pb-answer', '.pb-pts', '.pb-pq']);
+            this._nSel = b;
+            this.renderNumGrid(list);
+        });
         this.showOnly(rows, rows[this._nSel] || null);
         grid.querySelectorAll('.pbg-cell').forEach(b => {
             b.onclick = () => {
@@ -697,6 +794,14 @@ App.PanelBoard = {
             this.showGenre(board, sel.g, n);
         };
         grid.querySelector('.pbg-gadd').onclick = (ev) => { ev.stopPropagation(); this.addNewGenre(board); };
+        // 長押しで動かす — 問題文・答え・画像を入れ替える（点はマスの行のまま）
+        this.cellDrag(grid, (from, to) => {
+            const row = (b) => (secs[Number(b.dataset.g)]?.querySelectorAll('.pbq-item') || [])[Number(b.dataset.i)];
+            const a = row(from), b = row(to);
+            if (!a || !b) return;
+            this.swapFields(a, b, ['.pbq-q', '.pbq-a']);
+            this.showGenre(board, Number(to.dataset.g), Number(to.dataset.i));
+        });
     },
     addBoardItem: function (items, it) {
         const e = (v) => this.esc(v);
@@ -819,7 +924,7 @@ App.PanelBoard = {
             const raw = (row.querySelector('.pb-pts')?.value || '').trim();
             const pqEl = row.querySelector('.pb-pq');
             const pq = (pqEl ? pqEl.value : row.dataset.pq || '').trim();
-            if (!label && !answer && !(this.panelQ && pq) && !keepEmpty) { if (keepHoles && out.length) holes++; return; }
+            if (!label && !answer && !(this.panelQ && pq) && !keepEmpty) { if (keepHoles) holes++; return; } // 先頭の空きも残す（前は1枚目より前の空きが詰まり、盤面の位置がずれた）
             for (; holes > 0; holes--) out.push({ label: '', answer: '', pts: '', blank: true });
             const p = { label, answer, pts: raw === '' ? '' : Number(raw) };
             if (pq) p.pq = pq;

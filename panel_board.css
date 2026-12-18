@@ -338,3 +338,9 @@ textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
 .pbg-size .pbg-size-k { color: #c9c9cf; font-size: var(--fs-sm); }
 .pbg-size .pbg-size-n { margin-left: auto; color: #8b8b94; font-size: var(--fs-sm); }
 #creator-view #creator-form-container .pbg-size .rp-num input { width: 44px; border: none; background: transparent; box-shadow: none; }
+
+/* 長押しで動かす（cellDrag） */
+.pbg-cell[data-k], .pbg-cell[data-i] { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.pbg-cell.pbg-drag-src { opacity: 0.35; }
+.pbg-cell.pbg-drag-over { box-shadow: inset 0 0 0 2px var(--qc-accent, #c9a24a); }
+.pbg-drag-ghost { opacity: 0.9; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6); transform: scale(1.06); }
