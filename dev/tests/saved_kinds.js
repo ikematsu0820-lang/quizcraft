@@ -1,4 +1,4 @@
-// 確認用: 保存したセットの一覧の札が、形式の名前（一問一答・選択式・ダウト…）になる。札の無い古い meta は中身から足す
+// 確認用: 保存したセットの一覧の札が、形式の名前（一問一答・択一・ダウト…）になる。札の無い古い meta は中身から足す
 const path = require('path'); const fs = require('fs');
 const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
 const APP = 'file://' + path.resolve(__dirname, '../../index.html');
@@ -18,7 +18,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     const C = (q) => ({ type: 'choice', q, c: ['a', 'b'], correct: [0] });
     const sets = {
       a: { title: '一問一答', createdAt: now, questions: [{ type: 'free_oral', q: 'Q', correct: ['A'] }] },
-      b: { title: '選択式', createdAt: now - 1, questions: [C('Q')] },
+      b: { title: '択一', createdAt: now - 1, questions: [C('Q')] },
       c: { title: 'ダウト', createdAt: now - 2, questions: [{ ...C('Q'), mode: 'dobon' }] },
       d: { title: 'パネル', createdAt: now - 3, questions: [{ type: 'free_oral', q: '', panelStyle: 'board', panels: [] }] },
       e: { title: '陣取り', createdAt: now - 4, questions: [{ type: 'free_oral', q: 'Q', correct: ['A'] }], config: { gameType: 'territory' } },

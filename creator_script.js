@@ -230,7 +230,7 @@ App.CreatorScript = {
         }
     },
 
-    // 選択式・並べ替え・多答・連想・ダウト・数字予想（スマホ）: 一覧はこの画面と同じ。書く・直すのは今までの入力画面が右から入る
+    // 択一・並べ替え・多答・連想・ダウト・数字予想（スマホ）: 一覧はこの画面と同じ。書く・直すのは今までの入力画面が右から入る
     listType: function () {
         const M = this.M();
         const view = document.getElementById('creator-view');
@@ -339,7 +339,7 @@ App.CreatorScript = {
         }
     },
 
-    // 選択式・並べ替え・多答・連想のカード: 金の札 = 正解（並べ替えは正しい順）、枠だけの札 = ほかの選択肢・ヒント
+    // 択一・並べ替え・多答・連想のカード: 金の札 = 正解（並べ替えは正しい順）、枠だけの札 = ほかの選択肢・ヒント
     // 問題の札（PCの問題一覧でも使う）: [{ s: 文字, on: 正解なら true }]
     tagsOf: function (q) {
         const arr = (v) => Array.isArray(v) ? v : (v === undefined || v === null || v === '' ? [] : (typeof v === 'object' ? Object.values(v) : [v]));

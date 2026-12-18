@@ -1,5 +1,5 @@
 /* =========================================================
- * choice_skin.css — 選択式の見せ方（choice_skin.js）
+ * choice_skin.css — 択一の見せ方（choice_skin.js）
  *   モニター:   #viewer-main-text.cskin … .choice-item.cs-item
  *   作成画面:   #creator-monitor-preview.cskin … .choice-row > .choice-frame
  * モニターの大きさは cqh（16:9 のステージ基準）、作成画面は % と em。

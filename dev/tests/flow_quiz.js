@@ -1,4 +1,4 @@
-// 確認用: スライドショーの流れる問題（2026-12-14。2026-12-18 してる・してないは選択式にまとめた）— 流れる4択。流れた項目はもう答えられない
+// 確認用: スライドショーの流れる問題（2026-12-14。2026-12-18 してる・してないは択一にまとめた）— 流れる4択。流れた項目はもう答えられない
 const path = require('path'); const fs = require('fs');
 const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
 const APP = 'file://' + path.resolve(__dirname, '../../index.html');

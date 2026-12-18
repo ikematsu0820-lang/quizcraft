@@ -81,7 +81,7 @@ App.RuleEngine = {
         else if (ctx.isPanel) normalWhy = 'パネルは1人ずつ選んで答える形式です';
         else if (ctx.isMulti) normalWhy = '多答・ランキングは1人ずつ答えて、答えを開けていく形式です';
         else if (ctx.isOral) normalWhy = '口頭で答える時は、全員が同時には答えられません（手書きにすると選べます）';
-        // 選択式・並べ替え（パネル・ダウトを除く）は早押しだけ使わない
+        // 択一・並べ替え（パネル・ダウトを除く）は早押しだけ使わない
         //   早押し: 選択肢が見えている／並べる速さで競う形式なので、全員で答えて早い順に高得点にする方が合う
         //   順番・指名: 1問目はAさん、2問目はBさん、のように1問を1人が答える形なら成り立つ（2つは同じ扱い）
         const isSort = ctx.firstType === 'sort';
@@ -91,7 +91,7 @@ App.RuleEngine = {
         const multiWhy = '多答は順番か指名で1人ずつ答えて、答えを開けていく形式です';
         const buzzWhy = turnOnly ? turnOnlyWhy
             : multiTurnOnly ? multiWhy
-            : allOnly ? (isSort ? '並べ替えは並べる速さで競う形式なので、全員で並べて早い順に点を付けます' : '選択式は選択肢が見えているので、全員で答えて早い順に点を付けます') : '';
+            : allOnly ? (isSort ? '並べ替えは並べる速さで競う形式なので、全員で並べて早い順に点を付けます' : '択一は選択肢が見えているので、全員で答えて早い順に点を付けます') : '';
         const turnWhy = '';
         return [
             { value: 'normal', label: '全員が同時に手元で解答', disabled: !!normalWhy, reason: normalWhy },
@@ -215,12 +215,12 @@ App.RuleEngine = {
         // 勝利条件：同点のときは解答時間の合計で決める
         tieBreakTime: {
             ok: (ctx) => ctx.mode === 'normal' && ctx.autoJudge,
-            why: '「同点は解答時間で決める」は、全員が同時に答える選択式・並べ替え・文字パネルで使えます',
+            why: '「同点は解答時間で決める」は、全員が同時に答える択一・並べ替え・文字パネルで使えます',
         },
         // 勝利条件「最後まで残った人」：正解者のうち遅い人も脱落
         survivalSlowDrop: {
             ok: (ctx) => ctx.mode === 'normal' && ctx.autoJudge,
-            why: '「遅い人も脱落」は、全員が同時に答える選択式・並べ替え・文字パネルで使えます',
+            why: '「遅い人も脱落」は、全員が同時に答える択一・並べ替え・文字パネルで使えます',
         },
         // 解答回数（1回のみ／複数解答可）— 全員同時の時だけ意味がある
         answerAttempts: {
@@ -260,7 +260,7 @@ App.RuleEngine = {
         // 勝ち方：タイムレース（正解数→解答時間の合計）— 解答時間が測れる時だけ
         timeRace: {
             ok: (ctx) => ctx.mode === 'normal' && ctx.autoJudge,
-            why: '「タイムレース」は、全員が同時にボタンで答える形式（選択式・並べ替え・文字パネル）で使えます',
+            why: '「タイムレース」は、全員が同時にボタンで答える形式（択一・並べ替え・文字パネル）で使えます',
         },
         // 解答者の持ち時間（押してから／順番が来てから◯秒）
         answerSec: {
@@ -309,7 +309,7 @@ App.RuleEngine = {
             conf.wrongDeduct = 0; conf.buzzDeduct = 0;
             conf.gameType = 'score';
             const sk = this.slideKind(conf, ctx.firstType);
-            conf.slideKind = sk; // 選択式は流れる4択だけ（ふつうの選択式のタブはやめた）
+            conf.slideKind = sk; // 択一は流れる4択だけ（ふつうの択一のタブはやめた）
             if (sk === 'relay') {
                 conf.timeLimitEnabled = 'off';
                 if (!(Number(conf.answerSec) > 0)) conf.answerSec = 10;
@@ -496,7 +496,7 @@ App.RuleEngine = {
     flowKind: function (conf, q) {
         const c = conf || {};
         if (!c.slideshow || !q || q.type !== 'choice' || !Array.isArray(q.c) || !q.c.length) return null;
-        return 'pick'; // スライドショーの選択式は流れる4択だけ（2026-12-18）
+        return 'pick'; // スライドショーの択一は流れる4択だけ（2026-12-18）
     },
     // スライドショーの解答権 — ノンストップ: 全員（書く・一斉）か順番（口頭）／リレー: 口頭・順番／流れる4択: 一斉（早押しのタブは 2026-12-18 持ち主の指示でやめた）
     slideModes: function (ctx, conf) {

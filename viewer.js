@@ -571,7 +571,7 @@ window.App.Viewer = {
         this._st = st;
         // 正解の発表（reveal.js）: 正解の画面を離れたら次の発表に備える・判定の合図（〇✕を大きく）
         if (window.App.Reveal) { window.App.Reveal.resetFor(st); window.App.Reveal.judgeFlash(viewContainer, st); }
-        // 選択式の見せ方（choice_skin.js）の印は、問題の画面を描く時だけ付け直す
+        // 択一の見せ方（choice_skin.js）の印は、問題の画面を描く時だけ付け直す
         if (window.App.ChoiceSkin) window.App.ChoiceSkin.clear(mainText);
         // タイマーは出題中だけ（正解発表などの画面では消す — 途中で return する
         // 描画もあるので、ここで先に片づけておく）
@@ -1854,7 +1854,7 @@ window.App.Viewer = {
     },
 
     renderQuestionLayout: function (container, contentBox, q, st = {}, revealedMulti = {}) {
-        // バラエティ枠（variety_frame.js）— 選択式で、デザインの画面型が「枠」の時
+        // バラエティ枠（variety_frame.js）— 択一で、デザインの画面型が「枠」の時
         if (window.App.VarietyFrame && window.App.VarietyFrame.applies(q)) {
             const phase = (st.step === 'reveal_correct' || st.step === 'answer') ? 'answer' : 'question';
             window.App.VarietyFrame.render(container, contentBox, q, st, phase);
@@ -2013,7 +2013,7 @@ window.App.Viewer = {
                     ? `${gridStyle || 'display:flex; flex-direction:column;'} gap:1.5vh; flex:1; min-height:0; margin-bottom:2vh; ${cAreaStyle}${gridStyle ? ' grid-auto-rows:1fr;' : ''}`
                     : '';
 
-                // 選択式など: 問題文（写真付きなど）の下に残った高さに収める — 足りない時だけ行が縮む
+                // 択一など: 問題文（写真付きなど）の下に残った高さに収める — 足りない時だけ行が縮む
                 const fill = d.cHeight === 'fill' && !isOx && !isMultiQ;
                 const fitStyle = `flex:1 1 auto; min-height:0;${gridStyle ? (fill ? ' grid-auto-rows:minmax(0, 1fr);' : ' grid-auto-rows:minmax(0, max-content);') : ''}`;
                 html += `<div class="c-area${isOx || isMultiQ ? '' : ' c-fit'}${fill ? ' c-stretch' : ''}" style="${isOx ? oxAreaStyle : isMultiQ ? multiAreaStyle : `${gridStyle} ${cAreaStyle} ${fitStyle}`}">`;

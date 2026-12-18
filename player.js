@@ -1377,7 +1377,7 @@ function updateUI() {
         showFinalResult(myRoomId, myPlayerId, st);
     }
 
-    // 選択式の「決定」ボタン: 解答を受け付けている間（自分が答えられて、まだ
+    // 択一の「決定」ボタン: 解答を受け付けている間（自分が答えられて、まだ
     // 答えていない時）だけ出す — 正解発表の後や、解答済み・他の人の番の間に
     // 残っていると押せそうに見えて紛らわしい
     const choiceFooter = document.getElementById('choice-submit-footer');
@@ -2276,12 +2276,12 @@ function renderPlayerQuestion(q, roomId, playerId) {
 
         // Forced Single Selection for Dobon/Turn mode even if q.multi is true
         const isDobonMode = (q.mode === 'dobon' || q.mode === 'multi');
-        // 複数解答モード（選択式で正解が複数）の時だけ複数選んで「決定」
+        // 複数解答モード（択一で正解が複数）の時だけ複数選んで「決定」
         const isMulti = isDobonMode ? false : !!q.multiCorrect;
 
         const selected = new Set();
         const btns = [];
-        // 1つ選ぶ選択式は、タップした瞬間に確定（「決定」を押す手間をなくす）。
+        // 1つ選ぶ択一は、タップした瞬間に確定（「決定」を押す手間をなくす）。
         // ルール「答え方」の詳細設定でオフにすると、従来どおり「決定」を押す。
         const attemptsSingle = roomConfig.mode !== 'normal' || (roomConfig.answerAttempts || 'single') === 'single';
         const oneTap = !isMulti && !isDobonMode && attemptsSingle && roomConfig.oneTapSubmit !== false;

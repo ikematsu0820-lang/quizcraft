@@ -1,4 +1,4 @@
-// 確認用: スマホの問題入力画面で、入力欄がひと目で分かるか（一問一答・連想・選択式）。写真は dev/tests/out/edit-*.png
+// 確認用: スマホの問題入力画面で、入力欄がひと目で分かるか（一問一答・連想・択一）。写真は dev/tests/out/edit-*.png
 const path = require('path'); const fs = require('fs');
 const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
 const APP = 'file://' + path.resolve(__dirname, '../../index.html');

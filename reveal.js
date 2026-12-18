@@ -239,7 +239,7 @@ App.Reveal = {
     },
 
     // ---------------------------------------------------------
-    // 選択式・並べ替え: 選んだ人数を選択肢に・下に正解した人数などの帯
+    // 択一・並べ替え: 選んだ人数を選択肢に・下に正解した人数などの帯
     // ---------------------------------------------------------
     choiceExtras: function (mainText, q, st, d, conf) {
         d = d || {};
@@ -376,7 +376,7 @@ App.Reveal = {
         }
         let b = '';
         if (kind === 'text') b += R.head('表示方法') + tiles('revealStyle', this.STYLES);
-        else if (kind === 'choice') b += R.note('選択式は、正解の選択肢が光ってほかが暗くなります。');
+        else if (kind === 'choice') b += R.note('択一は、正解の選択肢が光ってほかが暗くなります。');
         else if (kind === 'sort') b += R.head('並べ方') + tiles('revealSort', [{ v: 'all', t: 'まとめて' }, { v: 'one', t: '1つずつ' }]);
         else if (kind === 'multi') b += R.note('答えは司会者の画面で1つずつ開く');
         else b += R.note('この形式は、盤面やゲームの画面のまま正解を見せます。');
@@ -476,7 +476,7 @@ App.Reveal = {
             </div>`;
         look.addEventListener('toggle', () => { this._lookOpen = look.open; });
         if (lookSet()) boxes.push([look, lookSum]); // 前に設定した問題だけ（セットと同じに戻せるように）
-        // 解説 — 正解表示の時に添える（答えが文字・選択式・並べ替え・多答。多答は全部の答えを開いたあと）
+        // 解説 — 正解表示の時に添える（答えが文字・択一・並べ替え・多答。多答は全部の答えを開いたあと）
         if (['text', 'choice', 'sort', 'multi'].includes(kind)) {
             // 閉じたままでも中身が分かるように、入れた解説の頭を出す（「解説」の見出しは1回だけ）
             const noteSum = () => (s.commentary ? (String(s.commentary).length > 14 ? String(s.commentary).slice(0, 14) + '…' : String(s.commentary)) : '＋ 解説を追加');

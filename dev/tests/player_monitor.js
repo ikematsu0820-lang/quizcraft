@@ -1,4 +1,4 @@
-// 確認用: 解答者のスマホの上にモニター（status.playerMonitor）。お試しの中で、選択式（一斉）と一問一答（早押し）を撮る。
+// 確認用: 解答者のスマホの上にモニター（status.playerMonitor）。お試しの中で、択一（一斉）と一問一答（早押し）を撮る。
 // http で開く（リポジトリの一番上で python3 -m http.server 8765）
 const path = require('path'); const fs = require('fs');
 const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });

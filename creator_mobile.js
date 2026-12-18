@@ -22,7 +22,7 @@ App.CreatorMobile = {
     _previewStep: 'question',
 
     TYPE_LABELS: {
-        free: '一問一答', assoc_group: '連想クイズ', choice: '選択式', sort: '並べ替え',
+        free: '一問一答', assoc_group: '連想クイズ', choice: '択一', sort: '並べ替え',
         multi_group: '多答クイズ', dobon: 'ダウト', num_group: '数字予想',
     },
 
@@ -48,7 +48,7 @@ App.CreatorMobile = {
         if (conf.nearPin && /^free/.test(t)) return { name: '数字予想', count: `${qs.length}問` };
         if (conf.slideshow) return { name: 'スライドショー', count: `${qs.length}問` };
         if (/numgame|num_group/.test(t)) return { name: '数字予想', group: 'カード', sub: 'カウントアップ', count: `${qs.length}問` };
-        const name = /^free/.test(t) ? '一問一答' : /^assoc/.test(t) ? '連想クイズ' : /^choice/.test(t) ? '選択式' : t === 'sort' ? (C.rankPick || qs.some(q => q && q.rp) ? '順位予想' : '並べ替え')
+        const name = /^free/.test(t) ? '一問一答' : /^assoc/.test(t) ? '連想クイズ' : /^choice/.test(t) ? '択一' : t === 'sort' ? (C.rankPick || qs.some(q => q && q.rp) ? '順位予想' : '並べ替え')
             : /^(multi|ranking)/.test(t) ? '多答クイズ' : /numgame|num_group/.test(t) ? '数字予想' : (this.TYPE_LABELS[sel && sel.value] || '問題');
         return { name, count: `${qs.length}問` };
     },
@@ -191,7 +191,7 @@ App.CreatorMobile = {
         
         document.getElementById('cm-save-btn').onclick = () => C().save();
         document.getElementById('cm-back-btn').onclick = () => this.backToList();
-        // 選択式・並べ替え・多答・連想: 右へスワイプで一覧へ（‹ と同じ）
+        // 択一・並べ替え・多答・連想: 右へスワイプで一覧へ（‹ と同じ）
         if (window.App.SwipeBack) {
             const view = this.view();
             window.App.SwipeBack.attach(view, {
@@ -328,7 +328,7 @@ App.CreatorMobile = {
         document.getElementById('cm-edit-bulk')?.classList.toggle('hidden', C.editingIndex !== null || board);
         const doneBtn = document.getElementById('cm-done-btn');
         if (doneBtn) {
-            doneBtn.classList.toggle('hidden', board || this.listType()); // 選択式などは下の「完了」だけ（保存は一覧で）
+            doneBtn.classList.toggle('hidden', board || this.listType()); // 択一などは下の「完了」だけ（保存は一覧で）
             doneBtn.textContent = '保存'; // 一覧の画面・PCと同じ呼び名（書いている問題も入れて保存する）
         }
         // 上の行は、どの形式も一問一答と同じ「‹・何問目（盤面）・プレビュー」（陣取り・パネルも。セット名とルールは一覧で）
@@ -385,7 +385,7 @@ App.CreatorMobile = {
             if (C.editingIndex !== null) return; // 入力不足
         }
         // 「保存して完了」— 保存できたら作る画面を閉じて、保存したセットの一覧へ（前は作る画面のままだった）
-        C._leaveAfterSave = !this.listType(); // 選択式などは一問一答と同じく、保存してもこの画面のまま
+        C._leaveAfterSave = !this.listType(); // 択一などは一問一答と同じく、保存してもこの画面のまま
         C.save();
         if (this.listType()) this.renderEditHead();
     },
@@ -482,8 +482,8 @@ App.CreatorMobile = {
         return this.listType() || !!(T && T.isOn && T.isOn(window.App.Data.currentConfig || {}));
     },
 
-    // 入力画面の「＋」（選択式など）— 一問一答の「＋」と同じく、いつもは隠しておく物をここから
-    //   解説（正解表示に添える・答えが文字／選択式／並べ替え）と、問題文の画像（入っていない時の入口）
+    // 入力画面の「＋」（択一など）— 一問一答の「＋」と同じく、いつもは隠しておく物をここから
+    //   解説（正解表示に添える・答えが文字／択一／並べ替え）と、問題文の画像（入っていない時の入口）
     //   解説はいつも見える欄（noteRow）にしたので、「＋」には入れない
     plusItems: function () {
         const items = [];
@@ -591,7 +591,7 @@ App.CreatorMobile = {
         sh.classList.remove('hidden');
     },
 
-    // 選択式・並べ替え・多答・連想・ダウト・数字予想か（一覧は一問一答と同じ画面 creator_script.js）
+    // 択一・並べ替え・多答・連想・ダウト・数字予想か（一覧は一問一答と同じ画面 creator_script.js）
     listType: function () {
         const S = window.App.CreatorScript;
         return !!(S && S.listType && S.listType());
@@ -1466,8 +1466,8 @@ App.CreatorInput = {
             ms?.remove();
             return;
         }
-        // 設定の行の頭: 選択式の「〇×形式」、多答の「答え方」（通常／ランキング／パネル指名）
-        // 今の形式の切り替えだけ（選択式は 〇×形式 のチェックがある時だけ）
+        // 設定の行の頭: 択一の「〇×形式」、多答の「答え方」（通常／ランキング／パネル指名）
+        // 今の形式の切り替えだけ（択一は 〇×形式 のチェックがある時だけ）
         if (!document.getElementById('choice-ox-chk')) document.querySelectorAll('#choice-ox-seg').forEach(el => el.remove());
         const seg = document.querySelector('#creator-view #multi-mode-seg') || document.querySelector('#creator-view #choice-ox-seg');
         let segLbl = document.getElementById('cm-mode-lbl');
@@ -1476,7 +1476,7 @@ App.CreatorInput = {
         if (seg) seg.setAttribute('aria-label', segLbl.textContent); // 見出し（答え方・作り方）は出さず、読み上げだけに（2026-12-14 持ち主の指示）
         [...above.children].forEach(el => el.remove()); // 前は〇×形式をここ（一番下）に置いていた
         // 書く欄そのものが変わる切り替えは、問題文の上に（2026-12-13 持ち主と決めた。前は問題文のすぐ下）
-        //   多答の答え方（通常／ランキング／パネル指名）と「パネルごとに問題を出す」、選択式の「通常／〇×」
+        //   多答の答え方（通常／ランキング／パネル指名）と「パネルごとに問題を出す」、択一の「通常／〇×」
         const wantSlot = !!seg;
         const qTop = document.getElementById('cm-sec-q') || document.getElementById('creator-monitor-q-area');
         const modeSlot = wantSlot ? slot('cm-mode-slot', qTop && qTop.parentNode === flex ? qTop : (document.getElementById('cm-sec-form') || form)) : document.getElementById('cm-mode-slot');
@@ -1562,7 +1562,7 @@ App.CreatorInput = {
                 : '並べる項目（正しい順にチェック）')
             : t.startsWith('choice') ? ((C && C.oxMode) ? '正解を選択' : (C && C.choiceSubtype === 'multi') ? 'カード（ダウトをチェック）' : '選択肢')
             : '';
-        // 選択式など（一覧の流れの形式）は一問一答と同じく見出しを出さず、欄の中に「問題文」
+        // 択一など（一覧の流れの形式）は一問一答と同じく見出しを出さず、欄の中に「問題文」
         const Mo = window.App.CreatorMobile;
         const lt = !!(Mo && Mo.plainForm());
         label('cm-sec-q', qArea, (PB && PB.board) ? '' : lt ? '' : '問題文'); // 盤面の題名は欄の中に（PCと同じ）
@@ -1586,7 +1586,7 @@ App.CreatorInput = {
         const ti = document.getElementById('question-title');
         if (ti && secQ && window.App.CreatorMobile && window.App.CreatorMobile.isMobile() && secQ.nextElementSibling !== ti) flex.insertBefore(ti, qArea);
         label('cm-sec-form', form, form.children.length ? formText : '');
-        // 選択式: 見出しは「選択肢」、印の四角の上に「正解」（〇×・ダウトは四角の列が無いので出さない）
+        // 択一: 見出しは「選択肢」、印の四角の上に「正解」（〇×・ダウトは四角の列が無いので出さない）
         const secF = document.getElementById('cm-sec-form');
         if (secF && !secF.hidden && formText === '選択肢') {
             secF.innerHTML = `<span>${formText}</span><span class="cm-sec-right">正解</span>`;
@@ -1712,7 +1712,7 @@ App.CreatorDraft = {
         bar.classList.add('hidden');
         if (!d || !Array.isArray(d.questions) || !d.questions.length) return;
         if ((d.setId || null) !== (setId || null)) return;
-        // 新しく作る時は、同じ形式の下書きだけ勧める（一問一答の下書きが選択式を開いた時に出ていた）
+        // 新しく作る時は、同じ形式の下書きだけ勧める（一問一答の下書きが択一を開いた時に出ていた）
         const sel = document.getElementById('creator-q-type');
         if (!setId && d.groupType && sel && sel.value && d.groupType !== sel.value) return;
         const when = new Date(d.savedAt);

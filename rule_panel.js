@@ -246,7 +246,7 @@ App.RulePanel = {
         const by = ctx.answerBy;
         const answerTiles = RE.ANSWER_BY.map(a => {
             let disabled = false, why = '';
-            if (a.value === 'button') { disabled = by !== 'button'; why = '選択式・並べ替えなど、ボタンで選ぶ形式の時です'; }
+            if (a.value === 'button') { disabled = by !== 'button'; why = '択一・並べ替えなど、ボタンで選ぶ形式の時です'; }
             else if (by === 'button') { disabled = true; why = '一問一答・多答・連想の時に選べます'; }
             else if (a.value === 'oral') { disabled = (!hasOral && by !== 'oral') || conf.mode === 'normal'; if (conf.mode === 'normal') why = '一斉は全員が同時に答えるので、手書きです'; }
             else if (a.value === 'written') {

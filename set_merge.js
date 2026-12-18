@@ -12,7 +12,7 @@
 window.App = window.App || {};
 
 App.SetMerge = {
-    NAMES: { free: '一問一答', choice: '選択式', dobon: 'ダウト', sort: '並べ替え', multi: '多答', panel: 'パネル指名', assoc: '連想' },
+    NAMES: { free: '一問一答', choice: '択一', dobon: 'ダウト', sort: '並べ替え', multi: '多答', panel: 'パネル指名', assoc: '連想' },
 
     // 問題の「形式」— これが同じセットどうしだけ取り込める
     family: function (q) {
@@ -31,7 +31,7 @@ App.SetMerge = {
     // 一覧の軽い情報（saved_sets_meta.typeCat）での大まかな分類
     CAT_OF: { free: 'free', choice: 'choice', dobon: 'choice', sort: 'sort', multi: 'multi', panel: 'multi', assoc: 'assoc' },
     // 一覧の札（saved_sets_meta.format）— 分類が分からない（unknown）セットも、札で形式が違えば出さない（並べ替えに数字予想が並んでいた）
-    FORMAT_OF: { free: '一問一答', choice: '選択式', dobon: 'ダウト', sort: '並べ替え', multi: '多答クイズ', panel: 'パネルクイズ', assoc: '連想クイズ' },
+    FORMAT_OF: { free: '一問一答', choice: '択一', dobon: 'ダウト', sort: '並べ替え', multi: '多答クイズ', panel: 'パネルクイズ', assoc: '連想クイズ' },
 
     currentFamily: function () {
         const real = (window.App.Data && window.App.Data.createdQuestions) || [];

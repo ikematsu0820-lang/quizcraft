@@ -20,7 +20,7 @@ const APP_TEXT = {
 
         LabelTypeFixed: "問題形式",
         TypeFree: "一問一答",
-        TypeChoice: "選択式",
+        TypeChoice: "択一",
         TypeLetterSelect: "1-3) 文字パネル",
         TypeSort: "並べ替え",
         TypeFreeOral: "1-2) 口頭で答える",

@@ -1,4 +1,4 @@
-// 確認用: スマホの入力画面を右へスワイプして一覧へ戻る（一問一答・選択式）。短いスワイプは元に戻る
+// 確認用: スマホの入力画面を右へスワイプして一覧へ戻る（一問一答・択一）。短いスワイプは元に戻る
 const path = require('path'); const fs = require('fs');
 const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
 const APP = 'file://' + path.resolve(__dirname, '../../index.html');

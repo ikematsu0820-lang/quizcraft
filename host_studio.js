@@ -3699,7 +3699,7 @@ App.Studio = {
         this.setStep(5);
     },
 
-    // 1人分の自動判定（選択式・並べ替え・文字パネル）。true/false を返す。
+    // 1人分の自動判定（択一・並べ替え・文字パネル）。true/false を返す。
     _isCorrectAnswer: function (q, p) {
         let isCor = false;
         if (q.type === 'choice') {
@@ -4133,7 +4133,7 @@ App.Studio = {
                 document.body.classList.toggle('mans-open', !!this._multiExpanded);
 
             } else if (q.type === 'choice' && Array.isArray(q.c) && q.c.length) {
-                // 選択式: 司会者にも A〜D に何が並んでいるかを見せ、正解（ダウトは当たり）に印を付ける
+                // 択一: 司会者にも A〜D に何が並んでいるかを見せ、正解（ダウトは当たり）に印を付ける
                 const corr = Array.isArray(q.correct) ? q.correct.map(Number) : [Number(q.correctIndex)];
                 const trap = q.mode === 'dobon' || q.mode === 'multi' || q.multi;
                 const lab = (i) => (App.ChoiceLabel ? App.ChoiceLabel(i, App.PrefixOf(q)) : String.fromCharCode(65 + i));
@@ -4628,7 +4628,7 @@ App.Studio = {
                 box-shadow:${selected ? 'inset 0 0 0 2px #c9a24a' : glow ? 'inset 0 0 0 1px rgba(201, 162, 74,0.5)' : 'none'};
             `;
             btn.textContent = (res === 'win' ? '〇 ' : res === 'lose' ? '✕ ' : '') + (p.name || '---');
-            // 選択式 — 名前の横に選んだ記号
+            // 択一 — 名前の横に選んだ記号
             if (answered && q && q.type === 'choice' && p.lastAnswer !== null && p.lastAnswer !== undefined && p.lastAnswer !== '') {
                 const arr = Array.isArray(p.lastAnswer) ? p.lastAnswer : [p.lastAnswer];
                 const sym = arr.map(a => { const i = parseInt(a); return isNaN(i) ? a : App.ChoiceLabel(i, App.PrefixOf(q)); }).join('・');
@@ -4675,7 +4675,7 @@ App.Studio = {
             if (!hasAns(sel)) {
                 body = '<div style="color:#666; font-size:14px;">解答待ち</div>';
             } else if (noData && q && ['choice', 'sort'].includes(q.type)) {
-                // ボタンで答える形式（選択式・ダウト・並べ替え）— まだ選んでいない。選べば自動で判定する
+                // ボタンで答える形式（択一・ダウト・並べ替え）— まだ選んでいない。選べば自動で判定する
                 body = `<div style="color:#111; font-size:18px; font-weight:900; text-align:center;">選んでいます…<br><span style="font-size:13px; color:#555;">選ぶと自動で判定します</span></div>`;
             } else if (noData) {
                 // 口頭（早押し/順番）— 解答は声で聞いて判定

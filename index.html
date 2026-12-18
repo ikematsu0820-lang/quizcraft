@@ -40,16 +40,16 @@
     </script>
     <style>html, body { background: #050505; color: #e5e5e5; }</style>
     <link rel="stylesheet" href="style_common.css?v=134" onerror="qcCssRetry(this)">
-    <link rel="stylesheet" href="style_host.css?v=252" onerror="qcCssRetry(this)">
-    <link rel="stylesheet" href="style_player.css?v=146" onerror="qcCssRetry(this)">
-    <link rel="stylesheet" href="style_viewer.css?v=129" onerror="qcCssRetry(this)">
-    <link rel="stylesheet" href="choice_skin.css?v=5">
+    <link rel="stylesheet" href="style_host.css?v=253" onerror="qcCssRetry(this)">
+    <link rel="stylesheet" href="style_player.css?v=147" onerror="qcCssRetry(this)">
+    <link rel="stylesheet" href="style_viewer.css?v=130" onerror="qcCssRetry(this)">
+    <link rel="stylesheet" href="choice_skin.css?v=6">
     <link rel="stylesheet" href="rule_panel.css?v=19">
-    <link rel="stylesheet" href="panel_board.css?v=33">
+    <link rel="stylesheet" href="panel_board.css?v=34">
     <link rel="stylesheet" href="wiki_search.css?v=4">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap">
     <!-- 作る側・出す側の見た目（いちばん最後に読む） -->
-    <link rel="stylesheet" href="style_app.css?v=62" onerror="qcCssRetry(this)">
+    <link rel="stylesheet" href="style_app.css?v=63" onerror="qcCssRetry(this)">
 </head>
 
 <body>
@@ -134,7 +134,7 @@
             <button class="header-back-btn" onclick="App.Dashboard.enter()">メニュー</button>
         </div>
         <div class="dashboard-list-area" style="padding:15px;">
-            <p class="pub-lead">ほかの人が公開した選択式・並べ替えのセット。司会者なしでも、すぐに遊べます。</p>
+            <p class="pub-lead">ほかの人が公開した択一・並べ替えのセット。司会者なしでも、すぐに遊べます。</p>
             <input type="search" id="public-set-search" class="modern-input pub-search" placeholder="セット名・作った人で探す" oninput="App.PublicSets.render()">
             <div id="public-set-sort" class="pub-sort" role="radiogroup" aria-label="並べ方">
                 <button type="button" role="radio" data-sort="new" class="on" aria-checked="true" onclick="App.PublicSets.setSort('new')">新しい順</button>
@@ -155,7 +155,7 @@
             <div class="ts-grid ts-formats">
                 <button class="type-select-card" data-type="free" type="button"><svg class="ts-pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3.5h10A1.5 1.5 0 0 1 15.5 5v6A1.5 1.5 0 0 1 14 12.5H8.5L5 15.5v-3H4A1.5 1.5 0 0 1 2.5 11V5A1.5 1.5 0 0 1 4 3.5Z"/><path d="M7.4 6.4a1.6 1.6 0 1 1 2.3 1.5c-.5.2-.7.6-.7 1.1M9 10.6v.01"/><path d="M18 9.5h2A1.5 1.5 0 0 1 21.5 11v5a1.5 1.5 0 0 1-1.5 1.5h-1v3l-3.5-3H12A1.5 1.5 0 0 1 10.5 16v-1" class="ts-hl"/></svg><span class="ts-txt"><span class="ts-name">一問一答</span><span class="ts-desc">1問ずつ答える定番のクイズ形式</span></span></button>
                 <button class="type-select-card" data-type="assoc_group" type="button"><svg class="ts-pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6a5 5 0 0 0-3 9c.5.4.8 1 .8 1.6V18h4.4v-1.4c0-.6.3-1.2.8-1.6A5 5 0 0 0 12 6Z"/><path d="M10 21h4"/><path d="M12 2v1.5M5.6 4.6l1 1M18.4 4.6l-1 1M3 11h1.5M19.5 11H21" class="ts-hl"/></svg><span class="ts-txt"><span class="ts-name">連想クイズ</span><span class="ts-desc">少ないヒントで早く正解を当てる</span></span></button>
-                <button class="type-select-card" data-type="choice" type="button"><svg class="ts-pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="8" height="7" rx="1.5"/><rect x="13" y="4" width="8" height="7" rx="1.5" class="ts-hl"/><path d="m15 7.6 1.6 1.5 2.6-2.8" class="ts-hl"/><rect x="3" y="13" width="8" height="7" rx="1.5"/><rect x="13" y="13" width="8" height="7" rx="1.5"/></svg><span class="ts-txt"><span class="ts-name">選択式</span><span class="ts-desc">4択や〇✕から正解を選ぶ</span></span></button>
+                <button class="type-select-card" data-type="choice" type="button"><svg class="ts-pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="8" height="7" rx="1.5"/><rect x="13" y="4" width="8" height="7" rx="1.5" class="ts-hl"/><path d="m15 7.6 1.6 1.5 2.6-2.8" class="ts-hl"/><rect x="3" y="13" width="8" height="7" rx="1.5"/><rect x="13" y="13" width="8" height="7" rx="1.5"/></svg><span class="ts-txt"><span class="ts-name">択一</span><span class="ts-desc">4択や〇✕から正解を選ぶ</span></span></button>
                 <button class="type-select-card" data-type="sort" type="button"><svg class="ts-pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="13" height="4" rx="1"/><rect x="3" y="10" width="13" height="4" rx="1"/><rect x="3" y="16" width="13" height="4" rx="1"/><path d="M20 5v14M18 7l2-2 2 2M18 17l2 2 2-2" class="ts-hl"/></svg><span class="ts-txt"><span class="ts-name">並べ替え</span><span class="ts-desc">項目を正しい順番に並び替える</span></span></button>
                 <button class="type-select-card" data-type="multi_group" type="button"><svg class="ts-pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 1.5 1.5L7.5 4.5M3 12l1.5 1.5 3-3" class="ts-hl"/><path d="M10 6h11M10 12h11M10 18h11"/><path d="m3 18 1.5 1.5 3-3"/></svg><span class="ts-txt"><span class="ts-name">多答クイズ</span><span class="ts-desc">条件に合う答えを複数答える</span></span></button>
                 <button class="type-select-card" data-type="num_group" type="button"><svg class="ts-pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18h18M5 16v4M9.5 16.5v3M14.5 16.5v3M19 16v4"/><circle cx="12" cy="8" r="4.5" class="ts-hl"/><circle cx="12" cy="8" r="1.4" class="ts-fill"/></svg><span class="ts-txt"><span class="ts-name">数字予想</span><span class="ts-desc">全員が数を書き、正解に一番近い人の勝ち</span></span></button>
@@ -793,15 +793,15 @@
     <script src="local_db.js?v=2"></script>
     <script src="firebase.js?v=7"></script>
     <script src="auth.js?v=6"></script>
-    <script src="text_config.js?v=241"></script>
+    <script src="text_config.js?v=242"></script>
     <script src="device.js?v=1"></script>
     <script src="icons.js?v=5"></script>
     <script src="qc_sfx.js?v=2"></script>
     <script src="dialog.js?v=9"></script>
     <script src="numpad.js?v=2"></script>
-    <script src="host_core.js?v=329"></script>
+    <script src="host_core.js?v=330"></script>
     <script src="qc_shell.js?v=4"></script>
-    <script src="rule_engine.js?v=54"></script>
+    <script src="rule_engine.js?v=55"></script>
     <script src="wiki_search.js?v=4"></script>
     <script src="search_pad.js?v=1"></script>
     <script>qcHost("mode_tabs.js?v=5")</script>
@@ -810,31 +810,31 @@
     <script src="timer_view.js?v=7"></script>
     <script src="flow_quiz.js?v=2"></script>
     <script src="bridge_view.js?v=1"></script>
-    <script src="host_design.js?v=322"></script>
-    <script>qcHost("host_creator.js?v=382")</script>
-    <script>qcHost("host_config.js?v=286")</script>
+    <script src="host_design.js?v=323"></script>
+    <script>qcHost("host_creator.js?v=383")</script>
+    <script>qcHost("host_config.js?v=287")</script>
     <script>qcHost("host_prog_config.js?v=241")</script>
-    <script>qcHost("host_studio.js?v=343")</script>
-    <script src="player.js?v=313"></script>
-    <script src="viewer.js?v=328"></script>
-    <script>qcHost("creator_mobile.js?v=122")</script>
-    <script src="variety_frame.js?v=10"></script>
-    <script src="layout_editor.js?v=4"></script>
-    <script src="choice_skin.js?v=6"></script>
-    <script>qcHost("rule_panel.js?v=66")</script>
-    <script>qcHost("play_style.js?v=46")</script>
-    <script>qcHost("creator_script.js?v=41")</script>
-    <script>qcHost("set_merge.js?v=11")</script>
-    <script>qcHost("host_console.js?v=30")</script>
+    <script>qcHost("host_studio.js?v=344")</script>
+    <script src="player.js?v=314"></script>
+    <script src="viewer.js?v=329"></script>
+    <script>qcHost("creator_mobile.js?v=123")</script>
+    <script src="variety_frame.js?v=11"></script>
+    <script src="layout_editor.js?v=5"></script>
+    <script src="choice_skin.js?v=7"></script>
+    <script>qcHost("rule_panel.js?v=67")</script>
+    <script>qcHost("play_style.js?v=47")</script>
+    <script>qcHost("creator_script.js?v=42")</script>
+    <script>qcHost("set_merge.js?v=12")</script>
+    <script>qcHost("host_console.js?v=31")</script>
     <script>qcHost("host_lobby.js?v=12")</script>
     <script>qcHost("trial.js?v=8")</script>
-    <script src="reveal.js?v=21"></script>
+    <script src="reveal.js?v=22"></script>
     <script src="territory.js?v=17"></script>
     <script src="item_image.js?v=7"></script>
-    <script src="panel_board.js?v=57"></script>
+    <script src="panel_board.js?v=58"></script>
     <script>qcHost("card_grid.js?v=2")</script>
     <script src="rank_pick.js?v=4"></script>
-    <script>qcHost("public_sets.js?v=5")</script>
+    <script>qcHost("public_sets.js?v=6")</script>
     <script>qcHost("auto_host.js?v=6")</script>
     <script>qcHost("creator_desktop.js?v=28")</script>
 

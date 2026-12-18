@@ -1,4 +1,4 @@
-// 確認用: スライドショー（2026-12-14）— ゲームのカードから選択式・一斉・タイムレース・1問ごとの時計で作り、出題は司会者なしの自動進行
+// 確認用: スライドショー（2026-12-14）— ゲームのカードから択一・一斉・タイムレース・1問ごとの時計で作り、出題は司会者なしの自動進行
 const path = require('path');
 const APP = 'file://' + path.resolve(__dirname, '../../index.html');
 const FAKEFB = path.resolve(__dirname, '../fakefb.js');

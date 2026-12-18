@@ -167,7 +167,7 @@
     text-shadow: none !important; text-align: center !important; min-width: 0 !important; margin: 0 !important;
 }
 #creator-view.cm-on.cm-edit .multi-row .multi-text-input {
-    width: calc(100% - 10px) !important; min-height: 40px !important; padding: 0 10px !important; box-sizing: border-box; justify-self: end; /* 選択式などと欄の左端をそろえる */
+    width: calc(100% - 10px) !important; min-height: 40px !important; padding: 0 10px !important; box-sizing: border-box; justify-self: end; /* 択一などと欄の左端をそろえる */
 }
 #creator-view.cm-on.cm-edit .multi-row .btn-remove-multi,
 #creator-view.cm-on.cm-edit .pb-row .pb-del { font-size: var(--fs-md) !important; color: rgba(255, 255, 255, 0.35) !important; margin: 0 !important; padding: 0 !important; text-align: center; }

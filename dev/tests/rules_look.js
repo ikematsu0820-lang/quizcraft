@@ -14,7 +14,7 @@ const TYPE = process.env.TYPE || 'free';
     await p.route(/gstatic|googleapis\.com\/(?!css)|jsdelivr/, r => r.abort());
     await p.goto(APP); await p.waitForTimeout(800);
     await p.evaluate(() => { window.App.State.currentShowId = 'S'; window.App.Ui.showView(window.App.Ui.views.selectType); });
-    // 一問一答は形式選びからすぐ書き始めるので、遊び方の画面は選択式で撮る
+    // 一問一答は形式選びからすぐ書き始めるので、遊び方の画面は択一で撮る
     await p.evaluate(() => document.querySelector('#select-type-view .type-select-card[data-type="choice"]').click());
     await p.waitForTimeout(500); await p.screenshot({ path: `${OUT}/${dev}-preset.png`, fullPage: true });
     await p.evaluate(() => document.querySelector('#ps-overlay .ps-close, #ps-overlay .ps-back')?.click());

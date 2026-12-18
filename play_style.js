@@ -13,11 +13,11 @@ window.App = window.App || {};
 
 App.PlayStyle = {
     // 遊び方は「軸」ごとに選ぶ（1列に混ぜない）
-    //   だれが答える → どう答える（一問一答・連想）→ 正解が出たら（早押し×手書き）／配点（選択式・並べ替えの全員）
+    //   だれが答える → どう答える（一問一答・連想）→ 正解が出たら（早押し×手書き）／配点（択一・並べ替えの全員）
     FORMATS: {
         free: { name: '一問一答', who: ['buzz', 'all', 'turn', 'nominate'], how: true, base: 'free' },
         assoc_group: { name: '連想クイズ', who: ['buzz', 'all', 'turn', 'nominate'], how: true, base: 'assoc' },
-        choice: { name: '選択式', who: ['all', 'turn', 'nominate', 'buzz'], score: true, q: { type: 'choice' } },
+        choice: { name: '択一', who: ['all', 'turn', 'nominate', 'buzz'], score: true, q: { type: 'choice' } },
         sort: { name: '並べ替え', who: ['all', 'turn', 'nominate', 'buzz'], score: true, q: { type: 'sort' } },
         territory: { name: '陣取りパネル', who: ['buzz', 'turn', 'nominate'], base: 'free', initType: 'free', game: 'territory', fixedHow: 'oral', howNote: '盤面全体を出し、「13番、まぐろ」のように番号と答えを言って、正解したマスを取ります' },
         multi_group: { name: '多答クイズ', who: ['turn', 'nominate'], how: true, base: 'multi' },
@@ -240,7 +240,7 @@ App.PlayStyle = {
     //   ルールはタブで決まる（rule_engine.js normalize）。変えられるのは点と秒数（ノンストップは答える人も）だけ
     //   ノンストップ … 答える人は 全員（スマホに打つ）／順番（口頭。1人1問、間違えても次の問題は次の人へ）
     //   リレー … 口頭で順番、間違い・時間切れで次の人へ（ファイブツアーズの形）
-    //   流れる4択 … 選択肢が1つずつ流れ、流れた物はもう選べない（ふつうの選択式・してる・してないはやめた）
+    //   流れる4択 … 選択肢が1つずつ流れ、流れた物はもう選べない（ふつうの択一・してる・してないはやめた）
     //   問題がある時は、ノンストップ⇔リレーの間だけ切り替えられる（流れる4択は形が違う）
     //   nonstop_turn はタブには出さない（ノンストップの「答える人: 順番」— rule_panel.js renderSlide から）
     SLIDE_KINDS: [['nonstop', 'ノンストップ', 'free_written', 'normal'], ['relay', 'リレー', 'free_oral', 'turn'], ['pick', '流れる4択', 'choice_single', 'normal'], ['nonstop_turn', '', 'free_oral', 'turn']],
@@ -282,7 +282,7 @@ App.PlayStyle = {
                 // ノンストップ⇔リレーは、入れた問題も同じ形に（中身は同じ — 問題文・正解・別解）
                 (window.App.Data.createdQuestions || []).forEach(q => { if (q && /^free_(written|oral)$/.test(q.type || '')) q.type = kind[2]; });
             }
-            // 見た目: 一問一答は問題文を真ん中に大きく（initWithType('free') と同じ）、流れる4択は選択式の並び（選択肢が潰れていた）
+            // 見た目: 一問一答は問題文を真ん中に大きく（initWithType('free') と同じ）、流れる4択は択一の並び（選択肢が潰れていた）
             if (!same) {
                 const d = window.App.Data.currentDesign || (window.App.Data.currentDesign = {});
                 if (this.slideGroup(to) === 'free') Object.assign(d, { layout: 'center', qBoxSize: '60vh', qFontSize: '9vh', qVAlign: 'middle' });
@@ -363,7 +363,7 @@ App.PlayStyle = {
                 : `${name}・${ctx.mode === 'turn' ? '順番' : '全員'}・1問${parseFloat(conf.timeLimitSeconds) || 10}秒`;
         }
         const by = (RE.HOW[ctx.answerBy] || {}).label || '';
-        // ボタンで答える形式（選択式・並べ替え）は「ボタン」と書かず、遊び方を選ぶ画面と同じ「同じ点／早い順に高得点」
+        // ボタンで答える形式（択一・並べ替え）は「ボタン」と書かず、遊び方を選ぶ画面と同じ「同じ点／早い順に高得点」
         const isButton = ctx.answerBy === 'button' || by === 'ボタン';
         // サバイバル・勝ち抜けは点の付け方より勝ち方を出す（前はサバイバルでも「一斉・同じ点」と出ていた）
         const gameTxt = conf.gameType === 'survival' ? `サバイバル（${parseInt(conf.survivalLives) || 1}回ミスで脱落）`

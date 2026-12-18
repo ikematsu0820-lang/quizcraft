@@ -497,7 +497,7 @@ window.App.bindEvents = function () {
                 window.App.RankPick.start();
                 return;
             }
-            // スライドショー（2026-12-14）— 選択式で作り、問題が自動で流れる（出題は司会者なしの自動進行）
+            // スライドショー（2026-12-14）— 択一で作り、問題が自動で流れる（出題は司会者なしの自動進行）
             if (type === 'slideshow' && window.App.PlayStyle && window.App.Creator) {
                 window.App.PlayStyle.startSlideshow();
                 return;
@@ -965,7 +965,7 @@ window.App.Dashboard = {
         if (t === 'numgame') return 'カード';
         if (conf.nearPin && /^free/.test(t)) return '数字予想';
         if (/^free|^letter_select/.test(t)) return '一問一答';
-        if (/^choice/.test(t)) return '選択式';
+        if (/^choice/.test(t)) return '択一';
         if (t === 'sort') return qs.some(q => q && q.rp) ? '順位予想' : '並べ替え'; // 順位予想は並べ替えの形（rank_pick.js）
         if (/^(multi|ranking)/.test(t)) return '多答クイズ';
         if (/^assoc/.test(t)) return '連想クイズ';
@@ -1124,7 +1124,7 @@ window.App.Dashboard = {
         const byNew = (a, b) => ts(b) - ts(a);
         const byName = (a, b) => String(a.title || '').localeCompare(String(b.title || ''), 'ja', { numeric: true }) || byNew(a, b);
         const fmt = (d) => d.questions ? this.formatOf(d) : (d.format || '');
-        const FMT = ['一問一答', '選択式', '並べ替え', '順位予想', '多答クイズ', '連想クイズ', '数字予想', 'パネルクイズ', '陣取りパネル', 'カード'];
+        const FMT = ['一問一答', '択一', '並べ替え', '順位予想', '多答クイズ', '連想クイズ', '数字予想', 'パネルクイズ', '陣取りパネル', 'カード'];
         const fmtRank = (d) => { const i = FMT.indexOf(fmt(d)); return i < 0 ? FMT.length : i; };
         const cmp = order === 'old' ? (a, b) => -byNew(a, b)
             : order === 'name' ? byName
@@ -1153,7 +1153,7 @@ window.App.Dashboard = {
             const sizeColor = !d.size ? '#888' : d.size >= 1024 * 1024 ? '#ff6b6b' : d.size >= 300 * 1024 ? '#ffb74d' : '#888';
             const sizeStr = d.size ? `<span style="color:${sizeColor};">${this.formatSize(d.size)}</span>` : '';
 
-            // 札は形式の名前（一問一答・選択式…）。前は全部「セット」で見分けがつかなかった
+            // 札は形式の名前（一問一答・択一…）。前は全部「セット」で見分けがつかなかった
             const kind = d.questions ? this.formatOf(d) : (d.format || '');
             const bad = d.questions ? window.App.QuizCheck.incompleteIn(d.questions).length : (d.bad || 0);
             const div = document.createElement('div');
@@ -1493,7 +1493,7 @@ window.App.Dashboard = {
                             ? `<button type="button" class="im-row" onclick="window.App.PublicSets.unpublish('${key}').then(() => window.App.Dashboard.loadItems()); ${close}">${I('globe')}<span>公開をやめる</span><small class="im-note">今「みんなのセット」に出ています</small></button>`
                             : (['choice', 'sort'].includes(data.typeCat || (((data.questions || [])[0] || {}).type) || '')
                                 ? `<button type="button" class="im-row" onclick="${close}; window.App.PublicSets.publish('${key}').then(ok => ok && window.App.Dashboard.loadItems())">${I('globe')}<span>公開する</span><small class="im-note">ほかの人が「みんなのセット」から遊べます</small></button>`
-                                : `<p class="im-kind" style="margin:8px 4px 2px;">「みんなのセット」に公開できるのは、選択式・並べ替え形式のみです</p>`)) : ''}
+                                : `<p class="im-kind" style="margin:8px 4px 2px;">「みんなのセット」に公開できるのは、択一・並べ替え形式のみです</p>`)) : ''}
                         <button type="button" class="im-row im-danger" onclick="${delAction}; ${close}">${I('trash')}<span>削除する</span></button>
                     </div>`}
                 </div>

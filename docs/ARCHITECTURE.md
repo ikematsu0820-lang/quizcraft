@@ -28,7 +28,7 @@
 | ルールの古い部品（早押しの細かい設定など） | `App.Config` | host_config.js |
 | デザインのシート | `App.Design` | host_design.js |
 | テーマ・書体・文字の飾り・テーマの値 | `App.Themes`（`apply`, `applyToElement`, `setTokens`, `forQuestion`, `FONTS`, `TEXT_FX`） | theme_presets.js |
-| 選択式の見せ方 | `App.ChoiceSkin` | choice_skin.js |
+| 択一の見せ方 | `App.ChoiceSkin` | choice_skin.js |
 | 正解表示・判定演出・問題ごとの欄 | `App.Reveal` | reveal.js |
 | 司会者の進行 | `App.Studio`（`setStep`, `judgeBuzz`, `goNext` …） | host_studio.js |
 | 司会者の本番中の部品（時計・判定・1つ戻る・得点） | `App.HostConsole` | host_console.js |
@@ -108,7 +108,7 @@ sound_library, app_defaults   … 音の候補・既定
 5. 5では、`status` に `step: 'reveal_correct'`, `correct`, `revealWinners`, `revealGains` を書く。
 6. モニターの `Viewer.render` は、`Reveal.resetFor` と `Reveal.judgeFlash` を通ってから、次のどれかで描く。
    - 答えが文字の形式: `Reveal.holding`（ため演出）→ `Reveal.render`
-   - 選択式: 光らせてから `Reveal.choiceExtras`
+   - 択一: 光らせてから `Reveal.choiceExtras`
    - 並べ替え: `renderSortReveal` → `choiceExtras`
 7. 解答者の答えが届くと、`Reveal.updateLive` が人数を差し替える。
 

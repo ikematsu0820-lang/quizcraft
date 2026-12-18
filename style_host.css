@@ -6201,7 +6201,7 @@ body:has(.qd-ov, .im-ov) :is(#unified-toggle-container, #test-view-dock) { displ
 .bulk-guide .bg-a2 { border-left-color: #86efac; opacity: 0.85; }
 .bulk-guide .bg-c { border-left-color: #dcc078; }
 .bulk-first { margin-top: 4px; padding: 6px 8px; border-radius: 6px; background: #17171b; color: #c9c9cf; font-size: 0.74rem; line-height: 1.5; }
-/* 司会者の画面: 選択式の選択肢の一覧（正解に印） */
+/* 司会者の画面: 択一の選択肢の一覧（正解に印） */
 .hc-choices { display: grid; gap: 4px; text-align: left; }
 .hc-choice { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px; background: rgba(255, 255, 255, 0.05); color: #c9c9cf; font-size: 0.92rem; font-weight: 700; }
 .hc-choice b { flex: 0 0 auto; min-width: 1.6em; text-align: center; color: #8b8b95; }
@@ -6282,7 +6282,7 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
 
 /* 判定欄の正解（host_console.js syncJudge） */
 #hc-judge .hc-judge-who .hc-judge-ans { display: block; font-style: normal; color: #86efac; font-weight: 800; font-size: 14px; margin-top: 2px; }
-/* 選択式・並べ替えの一斉は自動で判定 — 中央の〇✕は出さない */
+/* 択一・並べ替えの一斉は自動で判定 — 中央の〇✕は出さない */
 #console-judge-panel.hc-auto-judge { display: none !important; }
 /* 下に固定した帯は、上の端だけ短くぼかして、あとは地の色で塗る（後ろの文字やタイルが透けて重なって見えていた） */
 #host-control-view .studio-bottom-bar { background: linear-gradient(180deg, rgba(17,17,17,0) 0, #111 14px) !important; }

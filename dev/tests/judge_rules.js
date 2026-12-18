@@ -11,7 +11,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await p.route(/gstatic|googleapis\.com\/(?!css)|jsdelivr/, r => r.abort());
   await p.goto(APP); await p.waitForTimeout(800);
   const q = { type: 'choice', q: '1+1は？', c: ['1', '2', '3', '4'], correct: [1] };
-  // 一斉の選択式・減点2点: 誤答は −2、無解答は 0（「誤答と同じ」なら −2）
+  // 一斉の択一・減点2点: 誤答は −2、無解答は 0（「誤答と同じ」なら −2）
   const run = (extra) => p.evaluate(async ({ q, extra }) => {
     window.open = () => null; window.App.State.currentShowId = 'S';
     const conf = Object.assign({ mode: 'normal', wrongDeduct: 2 }, extra);

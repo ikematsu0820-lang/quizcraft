@@ -174,7 +174,7 @@ App.HostConsole = {
         const S = this.S();
         const step = S && S.currentStepId;
         // 数字予想は〇✕で判定しない（解答者が項目を選ぶと自動で進む）
-        //   選択式・並べ替えの一斉も、選べば自動で判定するので〇✕は出さない（早押し用に見えて紛らわしかった）
+        //   択一・並べ替えの一斉も、選べば自動で判定するので〇✕は出さない（早押し用に見えて紛らわしかった）
         const q = (window.App.Data.studioQuestions || [])[window.App.State.currentQIndex] || {};
         //   ダウトも、選んだ記号で自動で判定する（前は〇✕と「正解：横浜」（ダウトの答え）が出ていた）
         const dout = q.type === 'choice' && (q.mode === 'dobon' || q.mode === 'multi' || q.multi);

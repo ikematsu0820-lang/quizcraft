@@ -339,7 +339,7 @@ body.cs-kb .cs-composer { padding-bottom: 8px; }
 .cs-nrow .cs-albl { color: var(--qc-sub, #8b8b95); }
 .cs-n { flex: 1; min-width: 0; height: 36px; padding: 0; background: transparent; border: none; outline: none; color: var(--cs-text); font: 400 0.95rem var(--cs-body); }
 .cs-n::placeholder { color: #5f584c; }
-/* 選択式などの書く画面の解説の欄（creator_mobile.js noteRow） */
+/* 択一などの書く画面の解説の欄（creator_mobile.js noteRow） */
 #cm-note-row { display: flex; align-items: center; gap: 10px; margin: 10px 0 0; padding-top: 8px; border-top: 1px solid var(--cs-line, #26262c); }
 #cm-note-row > span { flex: none; color: var(--qc-sub, #8b8b95); font-size: var(--fs-sm); }
 #cm-note-row input { flex: 1; min-width: 0; height: 40px; margin: 0; padding: 0 10px; background: #0b0b0e; border: 1px solid #2a2a30; border-radius: 8px; color: #fff; font-size: var(--fs-md); box-sizing: border-box; }
@@ -932,7 +932,7 @@ body.cs-kb .cs-ebar { padding-bottom: 8px; }
 .cs-new:active { filter: brightness(0.92); }
 body.cs-kb #cs-screen .cs-newbar { display: none; }
 
-/* ---------- 選択式・並べ替え・多答・連想（スマホ）: 一問一答と同じ形 ----------
+/* ---------- 択一・並べ替え・多答・連想（スマホ）: 一問一答と同じ形 ----------
  *   一覧は #cs-screen（creator_script.js）。入力画面は右から入り、戻ると右へ抜ける。上は ‹・Q番号・上へ・下へ・プレビュー */
 #creator-view.cm-slide-in, #creator-view.cm-slide-out, #creator-view.cm-drag { position: relative; z-index: 1; background: var(--qc-bg, #0b0b0d); box-shadow: -10px 0 28px rgba(0, 0, 0, 0.45); }
 #creator-view.cm-slide-in { animation: cmSlideIn 0.3s cubic-bezier(.2, .8, .2, 1); }
@@ -951,7 +951,7 @@ body.cs-kb #cs-screen .cs-newbar { display: none; }
 .cs-ebody { --cs-in-pad: 12px; }
 .cs-ebody .cs-q { padding: 10px var(--cs-in-pad); }
 .cs-ebody .cs-a { padding: 0 var(--cs-in-pad); }
-/* 一問一答の書く画面を、選択式などの書く画面と同じ見た目に（2026-12-12）
+/* 一問一答の書く画面を、択一などの書く画面と同じ見た目に（2026-12-12）
  *   上の帯は線なしで同じ高さ・正解と解説は灰色の名前の1行・欄の高さ40・下の帯も同じ色 */
 .cs-epage { background: var(--bg-main, #050505); background-image: var(--grad-main); } /* 裏の紺のグラデーションも他の書く画面と同じに */
 .cs-epage .cs-ehead { border-bottom: none; min-height: 59px; gap: 8px; padding-top: calc(env(safe-area-inset-top, 0px) + 15px); padding-left: 16px; }

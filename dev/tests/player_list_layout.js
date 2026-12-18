@@ -1,5 +1,5 @@
 // 確認用（連想・多答の解答者の画面の作り）: 解答者のスマホ — 制限時間（時計）を付けた時に、時計がほかの物に重ならないか
-//   早押し・口頭 / 一斉・選択式 / 一斉・手書き を、出題中と押した後で撮る
+//   早押し・口頭 / 一斉・択一 / 一斉・手書き を、出題中と押した後で撮る
 const path = require('path'); const fs = require('fs');
 const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
 const APP = 'file://' + path.resolve(__dirname, '../../index.html');

@@ -59,7 +59,7 @@ App.Config = {
         const { qType, isDobon, isBlackjack, isOral } = this.deriveTypeInfo(questions);
         let mode = conf.mode || 'normal';
         const firstType = ((questions || [])[0] || {}).type || '';
-        // 選択式に「特定の人や順番で解答」は無い／指名は対応する形式だけ
+        // 択一に「特定の人や順番で解答」は無い／指名は対応する形式だけ
         const isPanelSet = (questions || []).some(q => q && q.panel && (q.type === 'choice' || String(q.type || '').startsWith('multi')));
         if (isPanelSet && mode === 'normal') mode = 'turn'; // パネル指名は1人ずつ答える
         if (mode === 'nominate' && (isBlackjack || isDobon)) mode = 'turn';

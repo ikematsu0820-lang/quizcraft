@@ -32,7 +32,7 @@ const IMG = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://
   // ため: 途中と後
   await shot('tame1', { mode: 'buzz', revealPause: 'tame' }, { ...free }, { step: 'reveal_correct', correct: '富士山', revealWinners: ['赤井'] }, pl, 500, 'newspaper');
   await m.waitForTimeout(1900); await m.screenshot({ path: `${OUT}/v-tame2.png` });
-  // 選択式: 選んだ人数・人数・正解率・解説
+  // 択一: 選んだ人数・人数・正解率・解説
   const ch = { type: 'choice', q: '2026年の干支は？', c: ['子', '午', '寅', '辰'], correct: [1], commentary: 'うま年です', publicRate: 81 };
   const chp = { a: { name: '赤井', lastAnswer: 1 }, b: { name: '青木', lastAnswer: 0 }, c: { name: '黄田', lastAnswer: 1 }, d: { name: '白石', lastAnswer: 3 } };
   await shot('choice', { mode: 'normal', rvDist: 'on', rvCount: 'on' }, ch, { step: 'reveal_correct', correct: '午' }, chp, 900);

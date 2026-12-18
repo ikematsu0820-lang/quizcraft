@@ -396,8 +396,8 @@ window.App.Creator = {
         const optSubArea = document.getElementById('creator-opt-subtype-area');
         const optSubSel = document.getElementById('creator-opt-subtype');
         if (!container) return;
-        // 書く欄の切り替え（選択式の「通常／〇×」・多答の「答え方」）は描き直すたびに作り直す。
-        //   スマホでは問題文の下に移してあるので、前の形式の物が残らないよう先に消す（多答に選択式の切り替えが出ていた）
+        // 書く欄の切り替え（択一の「通常／〇×」・多答の「答え方」）は描き直すたびに作り直す。
+        //   スマホでは問題文の下に移してあるので、前の形式の物が残らないよう先に消す（多答に択一の切り替えが出ていた）
         document.querySelectorAll('#choice-ox-seg, #multi-mode-seg').forEach(el => el.remove());
         container.classList.remove('cf-dobon');
 
@@ -491,7 +491,7 @@ window.App.Creator = {
         // restricts 解答権 immediately, even before the first question in
         // the set has been added (deriveTypeInfo() otherwise only looks at
         // already-added questions).
-        // ダウトは選択式から独立した形式カードになった（中身は従来の
+        // ダウトは択一から独立した形式カードになった（中身は従来の
         // choice + multi のまま）— 'dobon' は choice_multi の別名。
         if (type === 'dobon') type = 'choice_multi';
         // 保存済みの choice を編集で開いた時は、data からダウトかを判定
@@ -534,7 +534,7 @@ window.App.Creator = {
             // ダウトの印は正解（金）と分けて赤（style_app.css .cf-dobon）
             container.classList.toggle('cf-dobon', isDobon);
 
-            // 選択式は最初から正解を複数選べる（2つ以上選んだら、すべて
+            // 択一は最初から正解を複数選べる（2つ以上選んだら、すべて
             // 選んだ時だけ正解 — 保存時に multiCorrect を付ける）。
             // 〇×形式: 選択肢は ○ と × の2つだけ、左右半分ずつに並べる。
             this.multiCorrect = false;
@@ -611,7 +611,7 @@ window.App.Creator = {
                 const qsNow = window.App.Data.createdQuestions || [];
                 const last = qsNow[qsNow.length - 1];
                 const carry = (window.App.Data.currentConfig || {}).sameChoices && last && last.type === 'choice' && Array.isArray(last.c) && last.c.length ? last.c : null;
-                // 続けて作る時は、直前の選択式と同じ数の空欄で始める（3択のセットなら次も3択）
+                // 続けて作る時は、直前の択一と同じ数の空欄で始める（3択のセットなら次も3択）
                 const lastN = last && last.type === 'choice' && !last.ox && Array.isArray(last.c) && last.c.length >= 2 ? last.c.length : 4;
                 if (carry) carry.forEach((txt, i) => this.addChoiceInput(choicesDiv, i, txt, false));
                 else for (let i = 0; i < lastN; i++) this.addChoiceInput(choicesDiv, i);
@@ -767,7 +767,7 @@ window.App.Creator = {
             // 正解キーワードはプレビュー直下の行に（見つけやすいように）
             outsideAnswerInput('creator-assoc-answer', (data && data.correct) ? (Array.isArray(data.correct) ? data.correct.join('、') : data.correct) : '');
 
-            // ＋ヒントを追加も選択式と同じくプレビュー直下
+            // ＋ヒントを追加も択一と同じくプレビュー直下
             outsideButton('assoc-add-btn', '＋ ヒントを追加', () => this.addAssocInput(assocDiv, undefined, ''));
 
             // Sub-type
@@ -1514,7 +1514,7 @@ window.App.Creator = {
 
         // 選択肢/項目の配置（行数/列数）: mirrors viewer.js's .c-area grid,
         // which applies to any type with a .c list (choice/sort/multi/
-        // ranking/assoc) — not just 選択式, despite this being named after
+        // ranking/assoc) — not just 択一, despite this being named after
         // it. #creator-choices-list is reused as the wrapper id across all
         // of those types' renderForm branches (only one exists at a time),
         // so its presence alone is enough to gate this — no need to check
@@ -1646,7 +1646,7 @@ window.App.Creator = {
         inp.onblur  = () => inp.style.setProperty('color', (window.App.Data.currentDesign && window.App.Data.currentDesign.cTextColor) || '#ddd', 'important');
 
         // Correct-answer toggle
-        // 選択式は正解を複数選べる checkbox（まるばつだけは ○×どちらか1つの radio）
+        // 択一は正解を複数選べる checkbox（まるばつだけは ○×どちらか1つの radio）
         const inputType = this.oxMode ? 'radio' : 'checkbox';
         const chk = document.createElement('input');
         chk.type  = inputType;
@@ -1700,7 +1700,7 @@ window.App.Creator = {
         this.applyDesignToPreview();
     },
 
-    // 並べ替え/多答/連想の行を選択式と同じ「左横の記号 ＋ 枠」に組み替える
+    // 並べ替え/多答/連想の行を択一と同じ「左横の記号 ＋ 枠」に組み替える
     // — 記号（.row-label）を枠の外に出し、枠（.row-frame）の中は入力欄と
     // ボタンだけにして、文字の幅を広く取る。
     _frameRow: function (row) {
@@ -2165,7 +2165,7 @@ window.App.Creator = {
         const fs = Math.max(9, Math.min(16, rowH * 0.40));
 
         rows.forEach(row => {
-            // 選択式は枠（.choice-frame）の内側に余白を付ける（行は枠＋記号の並び）
+            // 択一は枠（.choice-frame）の内側に余白を付ける（行は枠＋記号の並び）
             const padEl = row.querySelector('.choice-frame, .row-frame');
             if (padEl) padEl.style.padding = '2px 10px'; // 上下は最小限（高さは文字に使う）
             else row.style.padding = `${vPad}px 10px`;
@@ -2217,7 +2217,7 @@ window.App.Creator = {
         const groupDefaults = { num_group: 'numgame' };
 
         // renderForm() が最後に描いた形式（choice_single/free_oral など）を
-        // 正とする — 選択式/ダウトは解答形式プルダウンを持たなくなったので、
+        // 正とする — 択一/ダウトは解答形式プルダウンを持たなくなったので、
         // #creator-opt-subtype には前の形式の値が残っていることがある。
         let rawType = this.currentType || ((sel && (['free', 'multi_group', 'choice', 'assoc_group', 'num_group'].includes(sel.value)))
             ? (subSel.value || groupDefaults[sel.value] || sel.value)
@@ -2371,7 +2371,7 @@ window.App.Creator = {
         const groupDefaults = { num_group: 'numgame' };
 
         // 今描いている形式（this.currentType）を最優先 — 読込用の形式プルダウン
-        // には前の形式が残っていることがあり、選択式の「正解」画面が一問一答
+        // には前の形式が残っていることがあり、択一の「正解」画面が一問一答
         // 扱いの「（未設定）」になっていた
         let rawType = this.currentType || ((sel && (['free', 'multi_group', 'choice', 'assoc_group', 'num_group'].includes(sel.value)))
             ? ((subSel && subSel.value) || groupDefaults[sel.value] || sel.value)
@@ -2788,7 +2788,7 @@ window.App.Creator = {
         }
     },
 
-    // 選択式を追加した時、次の問題にも同じ選択肢を入れるか聞く。
+    // 択一を追加した時、次の問題にも同じ選択肢を入れるか聞く。
     //   「このセットでは次から聞かない」を付けると、その答えをセットに覚える（currentConfig.sameChoices / sameChoicesAsked）
     _askSameChoices: async function (q) {
         const cfg = window.App.Data.currentConfig;
@@ -2803,7 +2803,7 @@ window.App.Creator = {
         if (!r || !r.value) return;
         if (r.checked) { cfg.sameChoicesAsked = true; cfg.sameChoices = (r.value === 'copy'); }
         if (r.value !== 'copy') return;
-        // まだ何も書いていない新しい選択式の欄なら、選択肢を入れる
+        // まだ何も書いていない新しい択一の欄なら、選択肢を入れる
         const list = document.getElementById('creator-choices-list');
         if (!list || this.editingIndex !== null || this.oxMode || this.choiceSubtype === 'multi') return;
         const typed = [...list.querySelectorAll('.choice-text-input')].some(i => i.value.trim());
@@ -2837,7 +2837,7 @@ window.App.Creator = {
                 const [q, ...raw] = cols;
                 if (!q || raw.length < 2 || !raw[0]) return null;
                 const mode = self.choiceSubtype === 'multi' ? 'multi' : 'single';
-                // 「*」を付けた選択肢が正解（ダウトではダウト）。印が無ければ、選択式は最初が正解
+                // 「*」を付けた選択肢が正解（ダウトではダウト）。印が無ければ、択一は最初が正解
                 const STAR = /^[*＊]\s*/;
                 const opts = raw.map(o => o.replace(STAR, ''));
                 const starred = raw.map((o, i) => STAR.test(o) ? i : -1).filter(i => i >= 0);
@@ -2927,7 +2927,7 @@ window.App.Creator = {
         const mine = this._bulkMine(target);
         if (!mine.length) this._bulkMode = 'add';
         const editMode = this._bulkMode === 'edit';
-        // ダウトは選択式の書き方を使うが、「*」の意味が逆（ダウト＝引いたら外れ）
+        // ダウトは択一の書き方を使うが、「*」の意味が逆（ダウト＝引いたら外れ）
         const isDobon = !!(window.App.CreatorMobile && window.App.CreatorMobile.formatLabel && window.App.CreatorMobile.formatLabel().name === 'ダウト');
         // 陣取りパネル: 1問＝1マス。問題文の欄は「マスに出す表の字」
         const isTerritory = !!(window.App.Territory && window.App.Territory.isOn && window.App.Territory.isOn(window.App.Data.currentConfig || {}));

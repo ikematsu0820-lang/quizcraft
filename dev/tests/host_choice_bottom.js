@@ -1,4 +1,4 @@
-// 確認用: 選択式の司会者画面 — 最後の選択肢（D）が下の帯に隠れないか
+// 確認用: 択一の司会者画面 — 最後の選択肢（D）が下の帯に隠れないか
 const path = require('path'); const fs = require('fs');
 const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
 const APP = 'file://' + path.resolve(__dirname, '../../index.html');

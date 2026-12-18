@@ -1,5 +1,5 @@
 /* =========================================================
- * choice_skin.js — 選択式の「見せ方」を組み合わせで作る
+ * choice_skin.js — 択一の「見せ方」を組み合わせで作る
  *
  * バラエティ枠のような番組らしい画面を、標準の画面型のままでも
  * 組み立てられるように、見た目を部品ごとの設定に分けている。
@@ -37,7 +37,7 @@ App.ChoiceSkin = {
         return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     },
 
-    // 選択肢の形の設定が効く問題か（選択式の4択など。まるばつ・ドボンは今の見た目）
+    // 選択肢の形の設定が効く問題か（択一の4択など。まるばつ・ドボンは今の見た目）
     appliesToChoices: function (q) {
         if (!q || q.type !== 'choice' || q.ox) return false;
         if (q.mode === 'dobon' || q.mode === 'multi' || q.multi) return false;
@@ -343,7 +343,7 @@ App.ChoiceSkin = {
                     <button type="button" data-color-swatch-key="frameColor" data-color-swatch-label="枠の色" style="flex:0 0 auto; padding:0 10px; border-radius:6px; background:#1b1b20; border:1px solid #3a3a42; color:#e5e5e8; font-size:0.7rem; cursor:pointer; display:flex; align-items:center; gap:6px;">
                         <span style="width:14px; height:14px; border-radius:3px; background:${design.frameColor || this.accent(design)}; border:1px solid #fff3;"></span>枠の色</button>
                 </div>` : ''}
-            <p style="color:#555; font-size:0.62rem; margin:6px 0 0;">ボタンの形は選択式のみ</p>`;
+            <p style="color:#555; font-size:0.62rem; margin:6px 0 0;">ボタンの形は択一のみ</p>`;
     },
 
     wirePanel: function (body, design, onChange, renderBody) {

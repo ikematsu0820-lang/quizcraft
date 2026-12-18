@@ -215,7 +215,7 @@ App.LayoutEditor = {
         });
     },
 
-    // プレビュー上部の「標準／バラエティ枠」切り替え（選択式の時だけ）
+    // プレビュー上部の「標準／バラエティ枠」切り替え（択一の時だけ）
     renderTemplateSwitch: function () {
         const bar = document.getElementById('creator-bezel-topbar');
         if (!bar) return;

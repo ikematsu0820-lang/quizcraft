@@ -19,8 +19,8 @@ const path = require('path');
   await open('free');
   await p.evaluate(() => { window.App.Data.createdQuestions = [{ type: 'free_oral', q: 'テスト', correct: ['A'] }]; window.App.CreatorDraft.saveNow(); });
   console.log('下書き:', await p.evaluate(() => (JSON.parse(localStorage.getItem('qs_draft_S')) || {}).groupType));
-  // 1) 下書きが残ったまま選択式を開く → 出さない
-  await open('choice'); const ch = await banner(); console.log('選択式:', ch);
+  // 1) 下書きが残ったまま択一を開く → 出さない
+  await open('choice'); const ch = await banner(); console.log('択一:', ch);
   // 2) 一問一答を開く → 出す
   await open('free'); console.log('一問一答:', await banner());
   // 3) 保存せずに戻る → 下書きが消える

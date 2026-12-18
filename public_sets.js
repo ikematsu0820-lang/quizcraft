@@ -8,7 +8,7 @@
  *   遊び方は2つ: 選んだ人が司会者になる／司会者なしで自動で進める（auto_host.js）
  *
  *   持ち主と決めたこと（2026-12）
- *     ・公開できるのは選択式・並べ替えのセットだけ（どれも司会者なしで遊べる）。ゲーム・ほかの形式は公開しない
+ *     ・公開できるのは択一・並べ替えのセットだけ（どれも司会者なしで遊べる）。ゲーム・ほかの形式は公開しない
  *     ・画像入りのセットは、画像を Storage に移す（E8）までは公開しない
  *     ・公開する時に「作った人の名前」「紹介文」「複製を許すか（初めは許さない）」を決める
  *     ・一覧は1本。題名で探す＋「新しい順／よく遊ばれている順」。遊んだ回数（plays）を数える
@@ -18,7 +18,7 @@
 window.App = window.App || {};
 
 App.PublicSets = {
-    TYPE_LABEL: { choice: '選択式', sort: '並べ替え', free: '一問一答', multi: '多答', assoc: '連想' },
+    TYPE_LABEL: { choice: '択一', sort: '並べ替え', free: '一問一答', multi: '多答', assoc: '連想' },
 
     uid: function () { return window.App.State.currentShowId; },
     idOf: function (key) { return `${this.uid()}_${key}`; },
@@ -40,7 +40,7 @@ App.PublicSets = {
     publishBlock: function (data) {
         const qs = Array.isArray(data && data.questions) ? data.questions : Object.values((data && data.questions) || {});
         if (!qs.length) return '問題が1つもないセットは公開できません';
-        if (!qs.every(q => q && ['choice', 'sort'].includes(q.type)) || !this.canAuto(data)) return '公開できるのは選択式・並べ替えのセットです';
+        if (!qs.every(q => q && ['choice', 'sort'].includes(q.type)) || !this.canAuto(data)) return '公開できるのは択一・並べ替えのセットです';
         if (this.hasImages(data)) return '画像の入ったセットは、今は公開できません';
         const bad = window.App.QuizCheck ? window.App.QuizCheck.incompleteIn(qs).length : 0;
         if (bad) return `未完成の問題が${bad}問あるため公開できません`;
@@ -49,7 +49,7 @@ App.PublicSets = {
     hasImages: function (data) {
         try { return /data:image\//.test(JSON.stringify(data)); } catch (e) { return false; }
     },
-    // 一覧に出す物 — 前に公開された、今の決まりに合わない物（選択式・並べ替え以外）は出さない
+    // 一覧に出す物 — 前に公開された、今の決まりに合わない物（択一・並べ替え以外）は出さない
     listable: function (meta) { return !!(meta && meta.auto && ['choice', 'sort'].includes(meta.typeCat)); },
 
     kindLabel: function (meta) {

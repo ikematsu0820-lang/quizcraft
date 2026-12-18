@@ -19,7 +19,7 @@ App.Design = {
     },
 
     // 正解表示の色（revealTextColor/revealBorderColor/revealBgColor）が
-    // 実際に効くタイプだけ — 選択式/ダウト（金色ハイライト）・多答/連想
+    // 実際に効くタイプだけ — 択一/ダウト（金色ハイライト）・多答/連想
     // （緑ハイライト）は状態ごとの決め打ち配色が"正解表示"の演出そのもの
     // なので対象外、数字予想（ブラックジャック）は固定の正解がなく色を
     // 塗る対象がない。一問一答/文字パネル/並べ替えだけ、シンプルな
@@ -325,7 +325,7 @@ App.Design = {
         `;
 
         // 連想クイズの項目は「選択肢」ではなく「ヒント」なので文言だけ
-        // 差し替える — グリッド設定自体は選択式/並べ替え/多答/連想の
+        // 差し替える — グリッド設定自体は択一/並べ替え/多答/連想の
         // どのタイプにも共通で効く（#creator-choices-list を使う全タイプ、
         // applyDesignToPreview 側）。
         const isAssoc = ((window.App.Creator && window.App.Creator.currentType) || '').startsWith('assoc');
@@ -948,7 +948,7 @@ App.Design = {
                         { v: 'top', t: '正解者 早い順10人' },
                         { v: 'countup', t: '下位から順に発表' },
                     ])}
-                </div>` : `<p style="color:#6b6b74; font-size:var(--fs-sm); margin:4px 0 0;">「正解者の早い順」は、選択式・並べ替え・文字パネルで使えます。</p>`}
+                </div>` : `<p style="color:#6b6b74; font-size:var(--fs-sm); margin:4px 0 0;">「正解者の早い順」は、択一・並べ替え・文字パネルで使えます。</p>`}
                 <p style="color:#555; font-size:var(--fs-sm); margin:6px 0 0;">※解答中は正解・不正解を伏せます</p>`;
         };
         if (!activeBody.timer) activeBody.timer = timerBody;

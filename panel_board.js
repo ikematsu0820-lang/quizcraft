@@ -41,12 +41,12 @@ App.PanelBoard = {
         return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     },
 
-    // 問題がパネル指名モードか（前に選択式で作ったものも同じに扱う）
+    // 問題がパネル指名モードか（前に択一で作ったものも同じに扱う）
     is: function (q) {
         return !!(q && q.panel && Array.isArray(q.panels) && (String(q.type || '').startsWith('multi') || q.type === 'choice'));
     },
 
-    // 選択式で作ったパネル指名の問題を、多答（口頭）のパネル指名に置き換える
+    // 択一で作ったパネル指名の問題を、多答（口頭）のパネル指名に置き換える
     migrate: function (q) {
         if (!q || q.type !== 'choice' || !q.panel) return q;
         q.type = 'multi_oral';
@@ -1534,7 +1534,7 @@ if (window.App.Viewer) Object.assign(window.App.Viewer, App.PanelBoard.viewer);
     wrap('getData', function (q) { return PB.fillData(q, false); });
     wrap('_readFormDataForPreview', function (q) { return PB.fillData(q, true); });
     wrap('init', function () { PB.active = false; PB.board = false; PB.numbered = false; });
-    // 前に選択式で作ったパネル指名の問題は、開く前に多答へ置き換える
+    // 前に択一で作ったパネル指名の問題は、開く前に多答へ置き換える
     const origEdit = C.edit;
     if (typeof origEdit === 'function') {
         C.edit = function (index) {
