@@ -1557,6 +1557,8 @@ App.Design = {
         fileInput.onchange = (e) => {
             const file = e.target.files[0];
             if (!file) return;
+            const SL = window.App.SoundLibrary;
+            if (SL && SL.tooBig(file)) { fileInput.value = ''; return; }
             const reader = new FileReader();
             reader.onload = (ev) => {
                 const data = ev.target.result;
@@ -1565,9 +1567,10 @@ App.Design = {
                 close();
                 if (onChange) onChange();
                 if (window.db) {
+                    if (window.App.Ui) window.App.Ui.showToast('追加中...');
                     window.db.ref(`sound_library/${key}`).push().set({ name, data })
                         .then(() => window.App.Ui && window.App.Ui.showToast('音源を追加して設定しました'))
-                        .catch(() => window.App.Ui && window.App.Ui.showToast('サウンド編集への登録に失敗しました（この問題には設定済み）'));
+                        .catch((err) => window.App.Ui && window.App.Ui.showToast(`サウンド編集への登録に失敗（${SL ? SL.failText(err) : '原因不明'}）・この問題には設定済み`));
                 }
             };
             reader.onerror = () => window.App.Ui && window.App.Ui.showToast('ファイルを読み込めませんでした');

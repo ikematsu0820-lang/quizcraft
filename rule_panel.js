@@ -797,12 +797,12 @@ App.RulePanel = {
         // ③ 時間が来たら — 今の時計に合う物だけ
         let expire = '';
         if (on && kind === 'per_q') {
-            const opts = [
-                { v: 'close', t: '締め切り' },
-                { v: 'skip', t: 'スルー' },
-            ].concat(oneByOne && conf.mode !== 'buzz' ? [{ v: 'bomb', t: '爆弾' }] : []);
+            // スルー・爆弾は1人ずつ答える時だけ（rule_engine.js normalize と同じ）。一斉は締め切りだけ
+            const opts = [{ v: 'close', t: '締め切り' }]
+                .concat(oneByOne ? [{ v: 'skip', t: 'スルー' }] : [])
+                .concat(oneByOne && conf.mode !== 'buzz' ? [{ v: 'bomb', t: '爆弾' }] : []);
             const cur = opts.some(o => o.v === conf.timerOnExpire) ? conf.timerOnExpire : 'close';
-            expire += this.row('問題', this.select('rp-t-expire', opts, cur));
+            expire += this.row('問題', opts.length > 1 ? this.select('rp-t-expire', opts, cur) : '<p class="rp-fixed"><b>締め切り</b></p>');
             if (cur === 'bomb') {
                 // 時限爆弾: 時間を隠す・罰を減点に（G16）
                 const surv = conf.gameType === 'survival';

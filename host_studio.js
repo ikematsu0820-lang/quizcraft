@@ -1694,6 +1694,13 @@ App.Studio = {
     goNext: function () {
         // 勝ち方の終了条件（勝ち抜けの人数・サバイバルの残り人数）
         const endMsg = this.checkSetEnd();
+        // 全体の持ち時間が0のまま次へ — 次の問題は出さずにセット終了（一斉で、最後の問題を判定し終えた後）
+        const tcNext = this._timerConf();
+        if (!endMsg && tcNext.on && tcNext.kind === 'pool' && this._poolRemaining === 0) {
+            this._timer = null;
+            this.handleSetCompletion();
+            return;
+        }
         if (endMsg) {
             App.Ui.showToast(endMsg);
             this.handleSetCompletion();
@@ -5560,6 +5567,12 @@ App.Studio = {
         const ph = document.querySelector('#studio-q-number-large .hc-phase');
         if (ph) ph.textContent = '締め切り';
 
+        // 一斉は全員がこの問題に答えている途中 — 締め切るだけにして、判定・正解発表のあとでセット終了（goNext）
+        //   （前はすぐセット終了にしていて、送った答えが判定されなかった。2026-12-18）
+        if (kind === 'pool' && (App.Data.currentConfig || {}).mode === 'normal' && stepAtExpire === 2) {
+            App.Ui.showToast('持ち時間がなくなりました（この問題で終わり）');
+            return;
+        }
         if (kind === 'pool') {
             App.Ui.showToast('持ち時間がなくなりました（残りの問題は出さずにセット終了）');
             setTimeout(() => {

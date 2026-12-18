@@ -351,7 +351,10 @@ App.RuleEngine = {
             conf.timerKind = 'per_q';
             if (conf.timeLimitEnabled === 'on') changed.push('今の解答権では「1人ずつの持ち時間」が使えないので、時計を「1問ごと」にしました');
         }
-        if (conf.timerOnExpire === 'bomb' && (!oneByOne || conf.timerKind === 'pool' || conf.timerKind === 'personal')) conf.timerOnExpire = 'close';
+        // 時限爆弾は順番・指名だけ（早押しは押した人が答えるので、時計を回す相手がいない。画面も出していない）
+        if (conf.timerOnExpire === 'bomb' && (!oneByOne || ctx.mode === 'buzz' || conf.timerKind === 'pool' || conf.timerKind === 'personal')) conf.timerOnExpire = 'close';
+        // スルー（時間切れで正解を出さずに次へ）は1人ずつ答える時だけ — 一斉では送った答えを判定せずに捨てていた（2026-12-18）
+        if (conf.timerOnExpire === 'skip' && !oneByOne) conf.timerOnExpire = 'close';
         // パネルは時間切れ＝誤答（パネルの決まり）なので「誤答にせず次へ」は使わない
         if (conf.answerSecOnExpire === 'pass' && ctx.isPanel) conf.answerSecOnExpire = 'wrong';
         // 正解した人は抜けて続けるのに、誤答で問題を終えると食い違う — 誤答は「他の人が押せる」に

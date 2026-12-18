@@ -19,6 +19,21 @@ window.App.SoundLibrary = {
     },
     _cache: { bgmThinking: [], seQNum: [], seResult: [], seButton: [], seCorrect: [], seWrong: [] },
 
+    // 音は文字（data URL・元の約1.33倍）でデータベースに入る。データベースは1つの値が10MBまで —
+    //   それより大きいファイルは2つ目以降で失敗していた（2026-12-18 持ち主の報告）。先に大きさで止める
+    MAX_MB: 7,
+    tooBig: function (file) {
+        if (!file || file.size <= this.MAX_MB * 1024 * 1024) return false;
+        if (window.App.Ui) window.App.Ui.showToast(`ファイルが大きすぎます（${(file.size / 1024 / 1024).toFixed(1)}MB・${this.MAX_MB}MBまで）`);
+        return true;
+    },
+    failText: function (err) {
+        const c = String((err && (err.code || err.message)) || '');
+        if (/PERMISSION|permission/.test(c)) return '追加できない設定（ログインを確認）';
+        if (/too large|max|size/i.test(c)) return `大きすぎる（${this.MAX_MB}MBまで）`;
+        return c || '原因不明';
+    },
+
     // 確認再生（▶ボタン）は常にこの1本の <audio> だけを使い回す —
     // 別々に `new Audio().play()` していると連打した分だけ同時に鳴って
     // 重なる。それに加えて、同じボタンをもう一度押したら「再生の次は
@@ -131,6 +146,7 @@ window.App.SoundLibrary = {
                 const key = inp.dataset.fileInput;
                 const file = e.target.files[0];
                 if (!file) return;
+                if (this.tooBig(file)) { inp.value = ''; return; }
                 const nameInput = container.querySelector(`[data-name-input="${key}"]`);
                 const name = (nameInput && nameInput.value.trim()) || (file.name || '無題').replace(/\.[^.]+$/, '');
                 if (window.App.Ui) window.App.Ui.showToast(`読み込み中...（${file.name}）`);
@@ -177,7 +193,7 @@ window.App.SoundLibrary = {
         }).catch((err) => {
             clearTimeout(slow);
             console.error('sound upload failed', err);
-            if (window.App.Ui) window.App.Ui.showToast(`追加に失敗しました（${(err && (err.code || err.message)) || '原因不明'}）`);
+            if (window.App.Ui) window.App.Ui.showToast(`追加に失敗しました（${this.failText(err)}）`);
         });
     },
 };
