@@ -235,18 +235,20 @@ App.PlayStyle = {
         });
     },
 
-    // スライドショーの出し方のタブ「書く／口頭／選択式／流れる4択」（2026-12-18 持ち主の指示で作り直し）
-    //   書く・口頭 … 一問一答（画像だけでもよい）。時間内に正解しないと不正解。解答権はルールで（一斉／早押し／順番）
-    //   選択式・流れる4択 … 選択式の問題（流れる4択は conf.slideKind 'pick'）。してる・してないは選択式にまとめた
-    //   問題がある時は、同じ形の間（書く⇔口頭、選択式⇔流れる4択）だけ切り替えられる
-    SLIDE_KINDS: [['write', '書く', 'free_written'], ['oral', '口頭', 'free_oral'], ['', '選択式', 'choice_single'], ['pick', '流れる4択', 'choice_single']],
-    slideGroup: function (k) { return k === 'write' || k === 'oral' ? 'free' : 'choice'; },
+    // スライドショーの遊び方のタブ「一斉／早押し／リレー／流れる4択」（2026-12-18 持ち主の指示で作り直し）
+    //   ルールはタブで決まる（rule_engine.js normalize）。変えられるのは点と秒数だけ
+    //   一斉 … 全員がスマホに打つ（画像だけの問題でもよい）。時間内に正解しないと不正解
+    //   早押し … 口頭で早押し／リレー … 口頭で順番、時間切れで次の人へ（ファイブツアーズの形）
+    //   流れる4択 … 選択肢が1つずつ流れ、流れた物はもう選べない（ふつうの選択式・してる・してないはやめた）
+    //   問題がある時は、一問一答の3つの間だけ切り替えられる（流れる4択は形が違う）
+    SLIDE_KINDS: [['all', '一斉', 'free_written', 'normal'], ['buzz', '早押し', 'free_oral', 'buzz'], ['relay', 'リレー', 'free_oral', 'turn'], ['pick', '流れる4択', 'choice_single', 'normal']],
+    slideGroup: function (k) { return k === 'pick' ? 'choice' : 'free'; },
     renderSlideTabs: function (C) {
         document.querySelectorAll('#slide-kind-tabs').forEach(el => el.remove());
         const conf = window.App.Data.currentConfig || {};
         const t = (C && C.currentType) || '';
         if (!conf.slideshow || !C || !(/^choice/.test(t) || /^free_(written|oral)$/.test(t)) || t === 'choice_multi') return;
-        // スマホの書く・口頭は台本の形（creator_script.js）— タブは問題文の欄の上に
+        // スマホの一問一答は台本の形（creator_script.js）— タブは問題文の欄の上に
         const CS = window.App.CreatorScript;
         const area = (CS && CS.active && CS.active() && document.querySelector('#cs-screen .cs-qwrap')) || document.getElementById('creator-monitor-q-area');
         if (!area || !area.parentNode) return;
@@ -256,7 +258,7 @@ App.PlayStyle = {
         const tabs = document.createElement('div');
         tabs.id = 'slide-kind-tabs';
         tabs.className = 'pb-style-tabs';
-        tabs.innerHTML = `<div class="seg-ctl" role="radiogroup" aria-label="出し方">${kinds.map(([v, label]) =>
+        tabs.innerHTML = `<div class="seg-ctl" role="radiogroup" aria-label="遊び方">${kinds.map(([v, label]) =>
             `<button type="button" role="radio" aria-checked="${v === cur}" data-kind="${v}" class="${v === cur ? 'on' : ''}">${label}</button>`).join('')}</div>`;
         area.parentNode.insertBefore(tabs, area);
         tabs.querySelectorAll('button').forEach(b => {
@@ -270,12 +272,18 @@ App.PlayStyle = {
         const go = () => {
             const conf = window.App.Data.currentConfig || (window.App.Data.currentConfig = {});
             if (to === 'pick') { conf.slideKind = 'pick'; if (!conf.flowSec) conf.flowSec = 3; } else delete conf.slideKind;
-            if (to === 'write') conf.writeBy = 'keyboard'; // 書く … スマホに打つ（同じ文字は先に〇）
+            if (to === 'all') conf.writeBy = 'keyboard'; // 一斉 … スマホに打つ（同じ文字は先に〇）
             else if (conf.writeBy) conf.writeBy = null;
-            if (this.slideGroup(to) === 'free' && conf.gameType === 'timerace') conf.gameType = 'score'; // タイムレースはボタンで答える形だけ
-            if (to === 'oral' || to === 'write') {
-                // 書く⇔口頭は、入れた問題も同じ形に（中身は同じ — 問題文・正解・別解）
+            conf.mode = kind[3];
+            if (this.slideGroup(to) === 'free') {
+                // 一斉⇔早押し・リレーは、入れた問題も同じ形に（中身は同じ — 問題文・正解・別解）
                 (window.App.Data.createdQuestions || []).forEach(q => { if (q && /^free_(written|oral)$/.test(q.type || '')) q.type = kind[2]; });
+            }
+            // 見た目: 一問一答は問題文を真ん中に大きく（initWithType('free') と同じ）、流れる4択は選択式の並び（選択肢が潰れていた）
+            if (!same) {
+                const d = window.App.Data.currentDesign || (window.App.Data.currentDesign = {});
+                if (this.slideGroup(to) === 'free') Object.assign(d, { layout: 'center', qBoxSize: '60vh', qFontSize: '9vh', qVAlign: 'middle' });
+                else { d.layout = 'standard'; ['qBoxSize', 'qFontSize', 'qVAlign'].forEach(k => delete d[k]); }
             }
             // 形式の選び（#creator-q-type）も同じ系統に — スマホの台本の形（creator_script.js active）はこれを見る
             const tsel = document.getElementById('creator-q-type');
@@ -291,7 +299,7 @@ App.PlayStyle = {
             if (C.renderRulesSection) C.renderRulesSection();
             try { if (C.renderList) C.renderList(); } catch (e) { /* noop */ }
             this.updateChip();
-            // スマホ: 書く・口頭（台本の形）と選択式（ふつうの書く画面）を入れ替える
+            // スマホ: 一問一答（台本の形）と流れる4択（ふつうの書く画面）を入れ替える
             const M = window.App.CreatorMobile, CS = window.App.CreatorScript;
             if (!same && M && M.isMobile && M.isMobile()) {
                 try {
@@ -321,8 +329,7 @@ App.PlayStyle = {
             conf: { mode: 'normal', scoreType: 'uniform', nearPin: true, writeBy: null } });
     },
 
-    // スライドショー — 最初は「書く」（画像を出して、スマホに打つ）・一斉・1問10秒（2026-12-18 持ち主の指示）
-    //   選択式・流れる4択にすると、タイムレース（正解数、同数なら合計時間）も選べる
+    // スライドショー — 最初は「一斉」（画像を出して、スマホに打つ）・1問10秒（2026-12-18 持ち主の指示）
     startSlideshow: function () {
         this.start('free', { type: 'free_written', id: 'slideshow', label: 'スライドショー',
             conf: { mode: 'normal', scoreType: 'uniform', slideshow: true, writeBy: 'keyboard', timeLimitEnabled: 'on', timerKind: 'per_q', timeLimitSeconds: 10 } });
@@ -346,8 +353,11 @@ App.PlayStyle = {
         if (ctx.nearPin) return '数字予想（一斉に近い数）';
         const who = ctx.mode === 'solo' ? '1人で' : ((RE.WHO[ctx.mode] || {}).label || '');
         // スライドショー — 解答権と時間（順番は1人ずつの時間・過ぎたら次の人へ）
-        if (conf.slideshow) return conf.gameType === 'timerace' ? `${who}・タイムレース`
-            : ctx.mode === 'turn' ? `${who}・1人${Number(conf.answerSec) || 10}秒` : `${who}・1問${parseFloat(conf.timeLimitSeconds) || 10}秒`;
+        if (conf.slideshow) {
+            const k = RE.slideKind(conf, ctx.firstType === 'choice' ? 'choice' : ctx.firstType);
+            const name = ((this.SLIDE_KINDS.find(x => x[0] === k)) || [])[1] || who;
+            return k === 'relay' ? `${name}・1人${Number(conf.answerSec) || 10}秒` : k === 'pick' ? `${name}・${RE.flowSec(conf)}秒ごと` : `${name}・1問${parseFloat(conf.timeLimitSeconds) || 10}秒`;
+        }
         const by = (RE.HOW[ctx.answerBy] || {}).label || '';
         // ボタンで答える形式（選択式・並べ替え）は「ボタン」と書かず、遊び方を選ぶ画面と同じ「同じ点／早い順に高得点」
         const isButton = ctx.answerBy === 'button' || by === 'ボタン';

@@ -1170,7 +1170,8 @@ window.App.Creator = {
                 root.appendChild(more);
             }
             back.classList.toggle('hidden', main);
-            more.classList.toggle('hidden', !main);
+            // スライドショーは点と秒数だけ — 詳細設定は無い（rule_panel.js renderSlide）
+            more.classList.toggle('hidden', !main || !!(window.App.Data.currentConfig || {}).slideshow);
             bar.classList.toggle('hidden', main);
             const go = (k) => {
                 this.rulesSubTab = k;

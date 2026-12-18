@@ -303,17 +303,22 @@ App.RuleEngine = {
         // スライドショーの時計（2026-12-18）
         //   順番 … 1人ずつ「答える時間」。過ぎたら次の人へ（ファイブツアーズの形）。問題の時計は無し
         //   一斉・早押し … 1問ごとの時計だけ。時間内に正解しないと不正解（auto_host.js も同じ）
+        //   ルールは遊び方（タブ）で決まる — 配点は一律・減点なし・得点制。変えられるのは点と秒数だけ（2026-12-18 持ち主の指示）
         if (conf.slideshow) {
+            conf.scoreType = 'uniform';
+            conf.wrongDeduct = 0; conf.buzzDeduct = 0;
+            conf.gameType = 'score';
+            if (ctx.firstType === 'choice') conf.slideKind = 'pick'; // 選択式は流れる4択だけ（ふつうの選択式のタブはやめた）
             if (conf.mode === 'turn') {
                 conf.timeLimitEnabled = 'off';
                 if (!(Number(conf.answerSec) > 0)) conf.answerSec = 10;
-                if (!conf.answerSecOnExpire) conf.answerSecOnExpire = 'pass';
-                if (!conf.turnWrongAction) conf.turnWrongAction = 'next';
+                conf.answerSecOnExpire = 'pass';
+                conf.turnWrongAction = 'next';
             } else {
                 conf.timeLimitEnabled = 'on';
                 conf.timerKind = 'per_q';
                 if (!(parseFloat(conf.timeLimitSeconds) > 0)) conf.timeLimitSeconds = 10;
-                if (conf.mode === 'normal') conf.answerSec = 0;
+                conf.answerSec = 0; // 一斉・早押しは1問の時計だけ
             }
         }
         if (conf.scoreType === 'first_come') conf.scoreType = 'uniform'; // 廃止済み
@@ -488,21 +493,21 @@ App.RuleEngine = {
     flowKind: function (conf, q) {
         const c = conf || {};
         if (!c.slideshow || !q || q.type !== 'choice' || !Array.isArray(q.c) || !q.c.length) return null;
-        return c.slideKind === 'pick' ? 'pick' : null; // してる・してないは選択式にまとめた（2026-12-18）
+        return 'pick'; // スライドショーの選択式は流れる4択だけ（2026-12-18）
     },
-    // スライドショーの解答権（最初の物が決まり）— 書く: 一斉・順番／口頭: 早押し・順番（口頭は一斉にできない）／選択式: 一斉
+    // スライドショーの解答権（最初の物が決まり）— 一斉: 書く／早押し・リレー: 口頭（リレーは順番）／流れる4択: 一斉
     slideModes: function (ctx, conf) {
         const t = (ctx && ctx.firstType) || '';
-        if (t === 'free_written') return ['normal', 'turn'];
         if (t === 'free_oral') return ['buzz', 'turn'];
         return ['normal'];
     },
-    // スライドショーの出し方（書く画面の上のタブ）— 問題の形と conf.slideKind から
+    // スライドショーの遊び方（書く画面の上のタブ）— 問題の形と解答権から
+    //   all 一斉（書く）／ buzz 早押し（口頭）／ relay リレー（口頭・順番・時間切れで次の人へ）／ pick 流れる4択
     slideKind: function (conf, type) {
         const t = String(type || '');
-        if (t === 'free_written') return 'write';
-        if (t === 'free_oral') return 'oral';
-        return (conf || {}).slideKind === 'pick' ? 'pick' : '';
+        if (t === 'free_written') return 'all';
+        if (t === 'free_oral') return (conf || {}).mode === 'turn' ? 'relay' : 'buzz';
+        return 'pick';
     },
     flowSec: function (conf) { return Math.max(1, parseFloat((conf || {}).flowSec) || 3); },
 

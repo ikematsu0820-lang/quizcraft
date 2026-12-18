@@ -101,6 +101,7 @@ App.RulePanel = {
         this._onChange = onChange;
         RE.normalize(conf, questions);
         this.renderSummary();
+        if (conf.slideshow) { this.renderSlide(); return; }
         this.renderFormat(document.getElementById('creator-inline-mode-body'));
         this.renderCorrect(document.getElementById('creator-inline-correct'));
         this.renderWrong(document.getElementById('creator-inline-wrong-body'));
@@ -146,6 +147,31 @@ App.RulePanel = {
             prune(b);
             if (!list.length) off(b);
         });
+    },
+
+    // スライドショー — ルールは遊び方（書く画面の上のタブ）で決まる。ここは点と秒数だけ（詳細設定も無い。2026-12-18 持ち主の指示）
+    renderSlide: function () {
+        const conf = this._conf, RE = this.RE(), ctx = this.ctx();
+        ['creator-inline-mode-body', 'creator-inline-wrong-body', 'creator-inline-gametype'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = ''; });
+        document.querySelectorAll('.rp-panel-block').forEach(el => el.remove());
+        const k = RE.slideKind(conf, ctx.firstType);
+        const pts = (conf.uniformPts !== undefined && conf.uniformPts !== '') ? Number(conf.uniformPts) || 0 : 1;
+        const cor = document.getElementById('creator-inline-correct');
+        if (cor) cor.innerHTML = `${this.head('配点')}${this.row('正解', this.num('rp-uniform', pts, '点', { min: 0 }))}`;
+        const tm = document.getElementById('creator-inline-timelimit');
+        if (tm) {
+            tm.innerHTML = `${this.head('時間')}${k === 'relay' ? this.row('1人', this.num('rp-answer-sec', Number(conf.answerSec) || 10, '秒', { min: 1 }))
+                : k === 'pick' ? this.row('流れる間隔', this.num('rp-flow-sec', RE.flowSec(conf), '秒ごと', { min: 1, step: 0.5 }))
+                : this.row('1問', this.num('rp-t-secs', parseFloat(conf.timeLimitSeconds) || 10, '秒', { min: 1 }))}`;
+        }
+        const on = (id, fn) => { const el = document.getElementById(id); if (el) el.onchange = (e) => { fn(e.target); this.soft(); try { window.App.PlayStyle && window.App.PlayStyle.updateChip(); } catch (er) { /* noop */ } }; };
+        on('rp-uniform', (el) => { conf.uniformPts = this.readNum(el, 1, 0, 999); });
+        on('rp-answer-sec', (el) => { conf.answerSec = this.readNum(el, 10, 1, 600); });
+        on('rp-flow-sec', (el) => { conf.flowSec = this.readNum(el, 3, 1, 60); });
+        on('rp-t-secs', (el) => { conf.timeLimitSeconds = this.readNum(el, 10, 1, 3600); });
+        const C = window.App.Creator;
+        if (C && C.rulesSubTab && C.rulesSubTab !== 'main') { C.rulesSubTab = 'main'; }
+        this.applyView();
     },
 
     changed: function () {
