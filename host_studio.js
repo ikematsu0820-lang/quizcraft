@@ -2558,16 +2558,20 @@ App.Studio = {
             return;
         }
         if (conf.mode === 'turn' && this.turnOrder && this.turnOrder.length) {
+            // 全員が1回ずつ時間切れになったら正解発表（前は問題の時計が無いと、ずっと回り続けた。2026-12-18 持ち主と決めた）
+            const qi = App.State.currentQIndex;
+            if (!this._passRound || this._passRound.q !== qi) this._passRound = { q: qi, ids: [] };
+            if (!this._passRound.ids.includes(playerId)) this._passRound.ids.push(playerId);
             const nextIdx = this._nextEligibleTurnIndex(this.turnIndex, false);
             const nextId = nextIdx === null ? null : this.turnOrder[nextIdx];
-            if (nextId && nextId !== playerId) {
+            if (nextId && nextId !== playerId && !this._passRound.ids.includes(nextId)) {
                 this.turnIndex = nextIdx;
                 const nextName = (App.Data.players && App.Data.players[nextId] && App.Data.players[nextId].name) || '---';
                 window.db.ref(`rooms/${roomId}/status`).update({ currentAnswerer: nextId, currentAnswererName: nextName, turnIndex: this.turnIndex });
                 App.Ui.showToast(`${name} さんは時間切れ。次は ${nextName} さん`);
                 this.startAnswerTimer(nextId);
             } else {
-                App.Ui.showToast('時間切れ（正解発表へ）');
+                App.Ui.showToast(this._passRound.ids.length > 1 ? '全員が時間切れ（正解発表へ）' : '時間切れ（正解発表へ）');
                 setTimeout(() => { if (this.currentStepId === 2 || this.currentStepId === 3) this.setStep(5); }, 1200);
             }
         }
@@ -3142,7 +3146,8 @@ App.Studio = {
             info.classList.add('anim-pop-in');
             setTimeout(() => info.classList.remove('anim-pop-in'), 400);
             window.db.ref(`rooms/${App.State.currentRoomId}/status`).update({ currentAnswerer: this.buzzWinner, currentAnswererName: name, isBuzzActive: false, buzzOrder: (this._lastBuzzOrder = candidates.map(c => c[0])) });
-            // 誰かが押したら時計を止める（ルール「制限時間」の詳細設定）
+            // 誰かが押したら時計を止める（ルール「制限時間」の詳細設定）。読み上げ中の待ちは、文字送りが止まるのでいつも止める
+            this._pauseRead();
             if (this._timerConf().pauseOnBuzz) this.pauseTimer();
             this.startAnswerTimer(this.buzzWinner);
             if (this._pb) this.pbRefresh();
@@ -5445,9 +5450,21 @@ App.Studio = {
         this.timeLimitTimer = setTimeout(() => this._onTimerExpire(), Math.max(0, remain));
     },
 
-    startTimeLimit: function (roomId) {
+    startTimeLimit: function (roomId, opt) {
         this.clearTimeLimit(); // Clear any existing timer
         const tc = this._timerConf();
+        // 早押し × 文字送り: 問題文を読み終わってから時計を動かす（2026-12-18 持ち主と決めた。テレビのクイズの形）
+        //   読む時間＝問題文の文字数÷1秒の文字数。押されて文字送りが止まっている間は、待ちも止める（_pauseRead / _resumeRead）
+        const rc = App.Data.currentConfig || {};
+        const rq = App.Data.studioQuestions[App.State.currentQIndex] || {};
+        if (!(opt && opt.afterRead) && tc.on && tc.kind !== 'personal' && rc.mode === 'buzz' && Number(rc.typeCps) > 0 && /^free/.test(rq.type || '')) {
+            const readMs = Math.ceil(String(rq.q || '').length / Number(rc.typeCps) * 1000);
+            if (readMs > 0) {
+                this._readWait = { roomId, remain: readMs, startLocal: Date.now(), running: true, q: App.State.currentQIndex };
+                this._armRead();
+                return;
+            }
+        }
         // スライドショーの流れる問題 — 時計は「項目の数×間隔」。流れる位置は時計から出す（止めれば流れも止まる）
         const RE = window.App.RuleEngine;
         const fq = App.Data.studioQuestions[App.State.currentQIndex];
@@ -5471,7 +5488,37 @@ App.Studio = {
         this._armTimer();
     },
 
+    // 読み終わるまでの待ち（早押し × 文字送り）
+    _readWait: null,
+    _armRead: function () {
+        if (this._readTimerId) { clearTimeout(this._readTimerId); this._readTimerId = null; }
+        const w = this._readWait;
+        if (!w || !w.running) return;
+        this._readTimerId = setTimeout(() => {
+            this._readTimerId = null;
+            const ww = this._readWait;
+            this._readWait = null;
+            if (!ww || ww.q !== App.State.currentQIndex || this.currentStepId !== 2) return;
+            this.startTimeLimit(ww.roomId, { afterRead: true });
+        }, Math.max(0, w.remain));
+    },
+    _pauseRead: function () {
+        const w = this._readWait;
+        if (!w || !w.running) return;
+        w.remain = Math.max(0, w.remain - (Date.now() - w.startLocal));
+        w.running = false;
+        if (this._readTimerId) { clearTimeout(this._readTimerId); this._readTimerId = null; }
+    },
+    _resumeRead: function () {
+        const w = this._readWait;
+        if (!w || w.running) return;
+        w.running = true;
+        w.startLocal = Date.now();
+        this._armRead();
+    },
+
     pauseTimer: function () {
+        this._pauseRead();
         const t = this._timer;
         if (!t || !t.running) return;
         t.remainMs = this._timerRemaining();
@@ -5481,6 +5528,7 @@ App.Studio = {
     },
 
     resumeTimer: function () {
+        this._resumeRead();
         const t = this._timer;
         if (!t || t.running || t.remainMs <= 0) return;
         t.running = true;
@@ -5628,6 +5676,8 @@ App.Studio = {
 
     // ★ Time Limit: Clear the countdown timer
     clearTimeLimit: function () {
+        if (this._readTimerId) { clearTimeout(this._readTimerId); this._readTimerId = null; }
+        this._readWait = null;
         if (this.timeLimitTimer) {
             clearTimeout(this.timeLimitTimer);
             this.timeLimitTimer = null;

@@ -35,7 +35,8 @@ const IMG = 'data:image/svg+xml;base64,' + Buffer.from('<svg xmlns="http://www.w
       const seen = [await who()];
       for (let i = 0; i < 14; i++) { await h.waitForTimeout(300); const w = await who(); if (w !== seen[seen.length - 1]) seen.push(w); }
       await h.screenshot({ path: `${OUT}/slide-turn-host.png` });
-      return seen.slice(0, 4).join('→');
+      // 全員が1回ずつ時間切れ → 正解発表（2026-12-18 から。前はずっと回り続けた）
+      return `${seen.slice(0, 4).join('→')} | 1周で発表 ${await h.evaluate(() => App.Studio.currentStepId === 5)}`;
     });
   // ノンストップ × 順番: 1問2秒。時間切れ・誤答でもその問題は終わり、次の問題は次の人へ（人も問題も変わる）
   const nonstop = await run(
