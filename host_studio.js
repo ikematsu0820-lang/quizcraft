@@ -2675,7 +2675,7 @@ App.Studio = {
                     winRank: null,
                     lastGain: null,
                     partialHits: null,
-                    hbTries: null, hbLog: null, // ヒット＆ブロー（rank_pick.js）の回数・記録
+                    hbTries: null, hbLog: null, rpBet: null, // ヒット＆ブロー（rank_pick.js）の回数・記録、馬券モードの券種
                     multiHits: null, // 1人で何個でも（G17）の数
                     wbDeadline: null,
                     lastElapsedMs: null,   // 前の問題の解答時間・順位を残さない
@@ -3740,7 +3740,7 @@ App.Studio = {
         } else if (q.type === 'sort') {
             // Normalize both to strings for comparison
             let correctStr = Array.isArray(q.correct) ? q.correct.map(idx => String.fromCharCode(65 + idx)).join('') : q.correct;
-            if (window.App.RankPick ? window.App.RankPick.isCorrect(q, p.lastAnswer) : p.lastAnswer === correctStr) isCor = true;
+            if (window.App.RankPick ? window.App.RankPick.isCorrect(q, p.lastAnswer, p.rpBet) : p.lastAnswer === correctStr) isCor = true;
         } else {
             // Simple equality
             if (p.lastAnswer == q.correct) isCor = true;

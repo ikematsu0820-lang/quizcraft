@@ -2307,6 +2307,7 @@ window.App.Creator = {
             // 順位予想（rank_pick.js）: 番号を付けた候補だけが当たり（上位◯位）。残りはハズレの候補
             if (this.rankPick) {
                 newQ.rp = this.rankPick;
+                if (this.rankPick === 'bet' && this.rankBet) newQ.bet = this.rankBet;
                 newQ.correct = items.filter(o => o.rank).sort((a, b) => a.rank - b.rank).map(o => o.label).join('');
             // 並び順が全部決まっていない時は正解なし（未完成として保存できる）
             } else if (allRanked) {
@@ -2413,6 +2414,7 @@ window.App.Creator = {
             if (this.rankPick) {
                 // 順位予想: 番号を付けた候補だけ（付けていない候補は当たりにしない）
                 data.rp = this.rankPick;
+                if (this.rankPick === 'bet' && this.rankBet) data.bet = this.rankBet;
                 const ranked = [];
                 document.querySelectorAll('.sort-row').forEach(row => {
                     if (!((row.querySelector('.sort-text-input') || {}).value || '').trim()) return;

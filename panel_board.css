@@ -295,6 +295,12 @@ textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
 .pb-style-lbl { color: var(--qc-sub, #8b8b95); font-size: var(--fs-sm); }
 .pb-style-tabs .seg-ctl { display: flex; }
 .pb-style-tabs .seg-ctl button { flex: 1 1 0; min-height: 40px; font-size: var(--fs-sm); cursor: pointer; }
+/* 順位予想の切り替えは4つ — 名前の長さに合わせて幅を分ける（「ヒット＆ブロー」が切れていた） */
+#creator-view #rank-style-tabs .rp-seg button { flex: 1 1 auto; }
+/* 順位予想の馬券モード: 券種（rank_pick.js renderBetPick）— 切り替えの下に縦に並べる */
+.pb-style-tabs .rp-bet-pick:not([hidden]) { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+.rp-bet-pick.pb-style-tabs[hidden] { display: none; }
+.rp-bet-pick.pb-style-tabs:not([hidden]) { margin: 0 0 12px; }
 
 /* カード（ダウト／数字を足す）の書く画面（スマホ）: 枚数 → その数の四角 → 押したカードの欄だけ下に — card_grid.js */
 #cg-wrap { width: 100%; }
@@ -330,7 +336,7 @@ textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
 .pbg-ptcell:focus-within { box-shadow: inset 0 0 0 2px var(--qc-accent, #c9a24a); }
 .pbg-rowpts:focus { outline: none; }
 
-/* 順位予想のモード（3つ）— 狭い画面では文字を少し小さく（rank_pick.js） */
+/* 順位予想のモード（4つ）— 狭い画面では文字を少し小さく（rank_pick.js） */
 #rank-style-tabs .seg-ctl button { font-size: var(--fs-xs); padding-left: 2px; padding-right: 2px; }
 
 /* マスの数（縦×横）— 盤面のすぐ上（sizeRow） */
