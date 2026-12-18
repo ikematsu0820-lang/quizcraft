@@ -235,13 +235,15 @@ App.PlayStyle = {
         });
     },
 
-    // スライドショーの遊び方のタブ「一斉／リレー／流れる4択」（2026-12-18 持ち主の指示で作り直し。早押しは一問一答と同じなのでやめた）
-    //   ルールはタブで決まる（rule_engine.js normalize）。変えられるのは点と秒数だけ
-    //   一斉 … 全員がスマホに打つ（画像だけの問題でもよい）。時間内に正解しないと不正解
-    //   リレー … 口頭で順番、時間切れで次の人へ（ファイブツアーズの形）
+    // スライドショーの遊び方のタブ「ノンストップ／リレー／流れる4択」（2026-12-18 持ち主の指示で作り直し。早押しは一問一答と同じなのでやめた）
+    //   違いは問題の進み方: ノンストップは正解でも不正解でも問題が次へ流れる、リレーは問題が残って人が変わる
+    //   ルールはタブで決まる（rule_engine.js normalize）。変えられるのは点と秒数（ノンストップは答える人も）だけ
+    //   ノンストップ … 答える人は 全員（スマホに打つ）／順番（口頭。1人1問、間違えても次の問題は次の人へ）
+    //   リレー … 口頭で順番、間違い・時間切れで次の人へ（ファイブツアーズの形）
     //   流れる4択 … 選択肢が1つずつ流れ、流れた物はもう選べない（ふつうの選択式・してる・してないはやめた）
-    //   問題がある時は、一斉⇔リレーの間だけ切り替えられる（流れる4択は形が違う）
-    SLIDE_KINDS: [['all', '一斉', 'free_written', 'normal'], ['relay', 'リレー', 'free_oral', 'turn'], ['pick', '流れる4択', 'choice_single', 'normal']],
+    //   問題がある時は、ノンストップ⇔リレーの間だけ切り替えられる（流れる4択は形が違う）
+    //   nonstop_turn はタブには出さない（ノンストップの「答える人: 順番」— rule_panel.js renderSlide から）
+    SLIDE_KINDS: [['nonstop', 'ノンストップ', 'free_written', 'normal'], ['relay', 'リレー', 'free_oral', 'turn'], ['pick', '流れる4択', 'choice_single', 'normal'], ['nonstop_turn', '', 'free_oral', 'turn']],
     slideGroup: function (k) { return k === 'pick' ? 'choice' : 'free'; },
     renderSlideTabs: function (C) {
         document.querySelectorAll('#slide-kind-tabs').forEach(el => el.remove());
@@ -254,7 +256,7 @@ App.PlayStyle = {
         if (!area || !area.parentNode) return;
         const cur = window.App.RuleEngine.slideKind(conf, t);
         const hasQs = (window.App.Data.createdQuestions || []).length > 0 || C.editingIndex !== null;
-        const kinds = this.SLIDE_KINDS.filter(([v]) => !hasQs || this.slideGroup(v) === this.slideGroup(cur));
+        const kinds = this.SLIDE_KINDS.filter(([v, label]) => label && (!hasQs || this.slideGroup(v) === this.slideGroup(cur)));
         const tabs = document.createElement('div');
         tabs.id = 'slide-kind-tabs';
         tabs.className = 'pb-style-tabs';
@@ -271,12 +273,13 @@ App.PlayStyle = {
         const same = this.slideGroup(from) === this.slideGroup(to);
         const go = () => {
             const conf = window.App.Data.currentConfig || (window.App.Data.currentConfig = {});
-            if (to === 'pick') { conf.slideKind = 'pick'; if (!conf.flowSec) conf.flowSec = 3; } else delete conf.slideKind;
-            if (to === 'all') conf.writeBy = 'keyboard'; // 一斉 … スマホに打つ（同じ文字は先に〇）
+            conf.slideKind = to === 'nonstop_turn' ? 'nonstop' : to;
+            if (to === 'pick' && !conf.flowSec) conf.flowSec = 3;
+            if (to === 'nonstop') conf.writeBy = 'keyboard'; // ノンストップの全員 … スマホに打つ（同じ文字は先に〇）
             else if (conf.writeBy) conf.writeBy = null;
             conf.mode = kind[3];
             if (this.slideGroup(to) === 'free') {
-                // 一斉⇔リレーは、入れた問題も同じ形に（中身は同じ — 問題文・正解・別解）
+                // ノンストップ⇔リレーは、入れた問題も同じ形に（中身は同じ — 問題文・正解・別解）
                 (window.App.Data.createdQuestions || []).forEach(q => { if (q && /^free_(written|oral)$/.test(q.type || '')) q.type = kind[2]; });
             }
             // 見た目: 一問一答は問題文を真ん中に大きく（initWithType('free') と同じ）、流れる4択は選択式の並び（選択肢が潰れていた）
@@ -329,10 +332,10 @@ App.PlayStyle = {
             conf: { mode: 'normal', scoreType: 'uniform', nearPin: true, writeBy: null } });
     },
 
-    // スライドショー — 最初は「一斉」（画像を出して、スマホに打つ）・1問10秒（2026-12-18 持ち主の指示）
+    // スライドショー — 最初は「ノンストップ」の全員（画像を出して、スマホに打つ）・1問10秒（2026-12-18 持ち主の指示）
     startSlideshow: function () {
         this.start('free', { type: 'free_written', id: 'slideshow', label: 'スライドショー',
-            conf: { mode: 'normal', scoreType: 'uniform', slideshow: true, writeBy: 'keyboard', timeLimitEnabled: 'on', timerKind: 'per_q', timeLimitSeconds: 10 } });
+            conf: { mode: 'normal', scoreType: 'uniform', slideshow: true, slideKind: 'nonstop', writeBy: 'keyboard', timeLimitEnabled: 'on', timerKind: 'per_q', timeLimitSeconds: 10 } });
         const C = window.App.Creator;
         this.renderSlideTabs(C); // 書く画面は設定より先に描かれるので、出し方のタブはここで
         if (C && C.renderRulesSection) C.renderRulesSection();
@@ -356,7 +359,8 @@ App.PlayStyle = {
         if (conf.slideshow) {
             const k = RE.slideKind(conf, ctx.firstType === 'choice' ? 'choice' : ctx.firstType);
             const name = ((this.SLIDE_KINDS.find(x => x[0] === k)) || [])[1] || who;
-            return k === 'relay' ? `${name}・1人${Number(conf.answerSec) || 10}秒` : k === 'pick' ? `${name}・${RE.flowSec(conf)}秒ごと` : `${name}・1問${parseFloat(conf.timeLimitSeconds) || 10}秒`;
+            return k === 'relay' ? `${name}・1人${Number(conf.answerSec) || 10}秒` : k === 'pick' ? `${name}・${RE.flowSec(conf)}秒ごと`
+                : `${name}・${ctx.mode === 'turn' ? '順番' : '全員'}・1問${parseFloat(conf.timeLimitSeconds) || 10}秒`;
         }
         const by = (RE.HOW[ctx.answerBy] || {}).label || '';
         // ボタンで答える形式（選択式・並べ替え）は「ボタン」と書かず、遊び方を選ぶ画面と同じ「同じ点／早い順に高得点」

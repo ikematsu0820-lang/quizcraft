@@ -156,6 +156,17 @@ App.RulePanel = {
         document.querySelectorAll('.rp-panel-block').forEach(el => el.remove());
         const k = RE.slideKind(conf, ctx.firstType);
         const pts = (conf.uniformPts !== undefined && conf.uniformPts !== '') ? Number(conf.uniformPts) || 0 : 1;
+        // ノンストップは答える人（全員＝スマホに打つ／順番＝口頭で1人1問）
+        const mb = document.getElementById('creator-inline-mode-body');
+        if (mb && k === 'nonstop') {
+            mb.innerHTML = `${this.head('答える人')}${this.tiles('slidewho', [{ value: 'all', label: '全員' }, { value: 'turn', label: '順番' }], conf.mode === 'turn' ? 'turn' : 'all')}`;
+            mb.querySelectorAll('[data-rp="slidewho"]').forEach(b => {
+                b.onclick = () => {
+                    const PS = window.App.PlayStyle, C = window.App.Creator;
+                    if (PS && C) PS.switchSlide(C, 'nonstop', b.dataset.val === 'turn' ? 'nonstop_turn' : 'nonstop');
+                };
+            });
+        }
         const cor = document.getElementById('creator-inline-correct');
         if (cor) cor.innerHTML = `${this.head('配点')}${this.row('正解', this.num('rp-uniform', pts, '点', { min: 0 }))}`;
         const tm = document.getElementById('creator-inline-timelimit');

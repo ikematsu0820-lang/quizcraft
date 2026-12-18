@@ -37,6 +37,21 @@ const IMG = 'data:image/svg+xml;base64,' + Buffer.from('<svg xmlns="http://www.w
       await h.screenshot({ path: `${OUT}/slide-turn-host.png` });
       return seen.slice(0, 4).join('→');
     });
+  // ノンストップ × 順番: 1問2秒。時間切れ・誤答でもその問題は終わり、次の問題は次の人へ（人も問題も変わる）
+  const nonstop = await run(
+    { mode: 'turn', slideshow: true, slideKind: 'nonstop', turnWrongAction: 'end', timeLimitEnabled: 'on', timerKind: 'per_q', timeLimitSeconds: 2, scoreType: 'uniform' },
+    [{ type: 'free_oral', q: 'Q1', correct: ['a'] }, { type: 'free_oral', q: 'Q2', correct: ['b'] }, { type: 'free_oral', q: 'Q3', correct: ['c'] }],
+    async (h, room) => {
+      await h.evaluate(() => [...document.querySelectorAll('button')].find(b => b.textContent.trim() === '順番を確定する' && b.offsetParent)?.click()); await h.waitForTimeout(500);
+      const toAnswering = async () => { for (let i = 0; i < 8; i++) { const s = await h.evaluate(() => App.Studio.currentStepId); if (s === 2) return; await h.evaluate(() => document.getElementById('console-btn-phase-main').click()); await h.waitForTimeout(400); } };
+      const who = () => h.evaluate((room) => { const st = window.__fakeDb._get(`rooms/${room}/status`) || {}; return `Q${(st.qIndex ?? App.State.currentQIndex) + 1}:${st.currentAnswererName || '-'}`; }, room);
+      const seen = [];
+      await toAnswering(); seen.push(await who());
+      await h.waitForTimeout(2600); seen.push(await who()); // 時間切れ — 同じ問題のまま、人は変わらない
+      for (let i = 0; i < 8; i++) { const s = await h.evaluate(() => App.Studio.currentStepId); if (s === 2 && (await who()).startsWith('Q2')) break; await h.evaluate(() => document.getElementById('console-btn-phase-main').click()); await h.waitForTimeout(400); }
+      seen.push(await who());
+      return seen.join(' ');
+    });
   // 書く × 一斉: 1問5秒。打った答えの一覧（正解と同じ文字は先に〇）
   const write = await run(
     { mode: 'normal', slideshow: true, writeBy: 'keyboard', timeLimitEnabled: 'on', timerKind: 'per_q', timeLimitSeconds: 5, scoreType: 'uniform' },
@@ -60,6 +75,6 @@ const IMG = 'data:image/svg+xml;base64,' + Buffer.from('<svg xmlns="http://www.w
       const himg = await h.evaluate(() => !!document.querySelector('#console-card-question img, .console-card-qimg'));
       return `${st} | 司会者の画像 ${himg} | 解答者の画像 ${pimg}`;
     });
-  console.log(`口頭×順番: ${turn} | 書く×一斉: ${write}`);
+  console.log(`口頭×順番: ${turn} | 書く×一斉: ${write} | ノンストップ×順番: ${nonstop}`);
   await b.close();
 })();

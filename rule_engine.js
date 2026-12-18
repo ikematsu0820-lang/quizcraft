@@ -119,7 +119,7 @@ App.RuleEngine = {
             '#rp-sort-part', '#rp-sort-pts', '#rp-sort-min', '#rp-near-exact',
             '#rp-deduct',
             '[data-rp="gameType"]', '#rp-win-fixed', '#rp-lives', '#rp-win-target', '#rp-tp-rows', '#rp-tp-cols',
-            '[data-rp="tclock"]', '#rp-slide-clock', '#rp-flow-sec', '#rp-t-secs',
+            '[data-rp="tclock"]', '[data-rp="slidewho"]', '#rp-slide-clock', '#rp-flow-sec', '#rp-t-secs',
         ];
         // パネル: 次のパネルの選び方と得点は遊びの中心
         if (ctx.isPanel) s.push('#rp-pb-pick', '#rp-pb-score');
@@ -308,8 +308,9 @@ App.RuleEngine = {
             conf.scoreType = 'uniform';
             conf.wrongDeduct = 0; conf.buzzDeduct = 0;
             conf.gameType = 'score';
-            if (ctx.firstType === 'choice') conf.slideKind = 'pick'; // 選択式は流れる4択だけ（ふつうの選択式のタブはやめた）
-            if (conf.mode === 'turn') {
+            const sk = this.slideKind(conf, ctx.firstType);
+            conf.slideKind = sk; // 選択式は流れる4択だけ（ふつうの選択式のタブはやめた）
+            if (sk === 'relay') {
                 conf.timeLimitEnabled = 'off';
                 if (!(Number(conf.answerSec) > 0)) conf.answerSec = 10;
                 conf.answerSecOnExpire = 'pass';
@@ -318,7 +319,9 @@ App.RuleEngine = {
                 conf.timeLimitEnabled = 'on';
                 conf.timerKind = 'per_q';
                 if (!(parseFloat(conf.timeLimitSeconds) > 0)) conf.timeLimitSeconds = 10;
-                conf.answerSec = 0; // 一斉は1問の時計だけ
+                conf.answerSec = 0; // ノンストップ・流れる4択は1問の時計だけ
+                // ノンストップの順番: 間違えてもその問題は終わり、次の問題は次の人へ（人も問題も変わる）
+                if (conf.mode === 'turn') conf.turnWrongAction = 'end';
             }
         }
         if (conf.scoreType === 'first_come') conf.scoreType = 'uniform'; // 廃止済み
@@ -495,18 +498,19 @@ App.RuleEngine = {
         if (!c.slideshow || !q || q.type !== 'choice' || !Array.isArray(q.c) || !q.c.length) return null;
         return 'pick'; // スライドショーの選択式は流れる4択だけ（2026-12-18）
     },
-    // スライドショーの解答権 — 一斉: 書く・一斉／リレー: 口頭・順番／流れる4択: 一斉（早押しのタブは 2026-12-18 持ち主の指示でやめた）
+    // スライドショーの解答権 — ノンストップ: 全員（書く・一斉）か順番（口頭）／リレー: 口頭・順番／流れる4択: 一斉（早押しのタブは 2026-12-18 持ち主の指示でやめた）
     slideModes: function (ctx, conf) {
         const t = (ctx && ctx.firstType) || '';
         if (t === 'free_oral') return ['turn'];
         return ['normal'];
     },
     // スライドショーの遊び方（書く画面の上のタブ）— 問題の形と解答権から
-    //   all 一斉（書く）／ relay リレー（口頭・順番・時間切れで次の人へ）／ pick 流れる4択
+    //   nonstop ノンストップ（正解でも不正解でも問題が次へ流れる。答える人は全員＝書く か 順番＝口頭）
+    //   relay リレー（問題は残り、間違い・時間切れで人が変わる）／ pick 流れる4択
     slideKind: function (conf, type) {
         const t = String(type || '');
-        if (t === 'free_written') return 'all';
-        if (t === 'free_oral') return 'relay';
+        if (t === 'free_written') return 'nonstop';
+        if (t === 'free_oral') return (conf || {}).slideKind === 'nonstop' ? 'nonstop' : 'relay';
         return 'pick';
     },
     flowSec: function (conf) { return Math.max(1, parseFloat((conf || {}).flowSec) || 3); },
