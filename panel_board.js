@@ -1553,7 +1553,7 @@ if (window.App.Viewer) Object.assign(window.App.Viewer, App.PanelBoard.viewer);
     // 盤面のタイトル（問題文の欄）は空でもよい — 空なら「パネルクイズ」を入れてから保存する
     const fillTitle = () => {
         const t = document.getElementById('question-text');
-        if (PB.board && t && !t.value.trim()) t.value = 'パネルクイズ';
+        if ((PB.board || (PB.numbered && PB.active)) && t && !t.value.trim()) t.value = 'パネルクイズ'; // 陣取りモードも（2026-12-18）
     };
     const origAdd = C.add;
     if (typeof origAdd === 'function') {

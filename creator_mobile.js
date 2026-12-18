@@ -260,6 +260,12 @@ App.CreatorMobile = {
         }
     },
 
+    // パネルクイズの盤面を書いているか（ジャンル選択モード・陣取りモード）— 下のボタンは「盤面を保存」
+    panelBoardEdit: function () {
+        const PB = window.App.PanelBoard;
+        return !!(PB && (PB.board || (PB.numbered && PB.active)));
+    },
+
     // パネルクイズのセット（1セット1盤面）か
     isBoardSet: function () {
         const PB = window.App.PanelBoard;
@@ -318,7 +324,7 @@ App.CreatorMobile = {
         // 左上のボタン — 押すと戻る先をそのまま書く（「戻る」は来た画面に戻る時だけ）
         const back = document.getElementById('cm-back-btn');
         if (back) back.textContent = (!this._fromSelect || qs.length) ? '問題一覧' : '形式選択'; // 呼び名は「◯◯へ戻る」にそろえる
-        const board = !!(window.App.PanelBoard && window.App.PanelBoard.board);
+        const board = this.panelBoardEdit();
         document.getElementById('cm-edit-bulk')?.classList.toggle('hidden', C.editingIndex !== null || board);
         const doneBtn = document.getElementById('cm-done-btn');
         if (doneBtn) {
@@ -388,12 +394,14 @@ App.CreatorMobile = {
     next: function () {
         const C = this.C();
         const qs = window.App.Data.createdQuestions;
-        // パネルクイズは盤面を保存して一覧へ（次の問題は無い）
-        if (window.App.PanelBoard && window.App.PanelBoard.board) {
+        // パネルクイズは盤面を入れて、そのままセットを保存して一覧へ（次の問題は無い）
+        //   （前は一覧へ戻るだけで、陣取りモードは「追加して次へ」— 保存のボタンが無かった。2026-12-18）
+        if (this.panelBoardEdit()) {
             const before = qs.length;
             if (C.editingIndex === null) { C.add(); if (qs.length === before) return; }
             else { C.update(); if (C.editingIndex !== null) return; }
             this.showList();
+            C.save();
             return;
         }
         let savedAt = -1, added = false;
