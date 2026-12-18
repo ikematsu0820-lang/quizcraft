@@ -263,6 +263,7 @@ App.CreatorScript = {
         $('.cs-kind').textContent = name + (chip ? ` ・ ${chip}` : '');
         this.renderCards();
         this.renderComposerHead();
+        try { window.App.PlayStyle.renderSlideTabs(this.C()); } catch (e) { /* noop */ } // スライドショーの出し方のタブ
         this.fitPad();
     },
 
@@ -552,7 +553,7 @@ App.CreatorScript = {
         if (this.listType()) return this.M().slideTo(i);
         if (this.editIdx === null) { // 書きかけの新しい問題（正解がまだ）は、直し終わったら書く欄に戻す
             const v = this.read();
-            this._newDraft = (v.q && v.ans.length) ? null : v;
+            this._newDraft = ((v.q || v.img) && v.ans.length) ? null : v;
         }
         this.commitDraftSilently();
         this.editIdx = i;
@@ -661,7 +662,7 @@ App.CreatorScript = {
     next: function () {
         const v = this.read();
         const el = document.getElementById('cs-screen');
-        if (!v.q) { el.querySelector('.cs-q').focus(); this.shake(el.querySelector('.cs-q')); return; }
+        if (!v.q && !v.img) { el.querySelector('.cs-q').focus(); this.shake(el.querySelector('.cs-q')); return; } // 画像だけの問題もよい
         if (!v.ans.length) { el.querySelector('.cs-a').focus(); this.shake(el.querySelector('.cs-a')); return; }
         const ok = this.commit(v);
         if (!ok) return;
@@ -701,7 +702,7 @@ App.CreatorScript = {
         const el = document.getElementById('cs-screen');
         if (!el) return;
         const v = this.read();
-        if (!v.q) return;
+        if (!v.q && !v.img) return;
         if (this.editIdx === null && !v.ans.length) return; // 正解がまだの新しい問題は、書く欄に残したまま
         if (this.commit(v)) {
             const wasEdit = this.editIdx !== null;

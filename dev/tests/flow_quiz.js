@@ -1,4 +1,4 @@
-// 確認用: スライドショーの流れる問題（2026-12-14）— してる・してない と 流れる4択。流れた項目はもう答えられない
+// 確認用: スライドショーの流れる問題（2026-12-14。2026-12-18 してる・してないは選択式にまとめた）— 流れる4択。流れた項目はもう答えられない
 const path = require('path'); const fs = require('fs');
 const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
 const APP = 'file://' + path.resolve(__dirname, '../../index.html');
@@ -17,8 +17,8 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await c.click('#select-type-view .type-select-card[data-type="slideshow"]'); await c.waitForTimeout(800);
   await c.click('#cs-screen .cs-dialbtn').catch(() => {}); await c.waitForTimeout(500);
   const tabs = await c.evaluate(() => [...document.querySelectorAll('#slide-kind-tabs button')].map(b => b.textContent).join('/'));
-  await c.evaluate(() => document.querySelector('#slide-kind-tabs [data-kind="yn"]').click()); await c.waitForTimeout(400);
-  const hint = await c.evaluate(() => [...document.querySelectorAll('.cr-outside-hint')].map(e => e.textContent).join(''));
+  await c.evaluate(() => document.querySelector('#slide-kind-tabs [data-kind="pick"]').click()); await c.waitForTimeout(400);
+  const hint = await c.evaluate(() => window.App.Creator.currentType);
   await c.evaluate(() => [...document.querySelectorAll('button')].find(b => b.textContent.trim() === '問題作成')?.click()); await c.waitForTimeout(600);
   await c.screenshot({ path: `${OUT}/flow-create.png` });
   await c.evaluate(() => window.App.CreatorMobile.openSheet('rules', 'format')); await c.waitForTimeout(500);
@@ -27,12 +27,12 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await c.screenshot({ path: `${OUT}/flow-rules.png` });
   await c.close();
 
-  // 遊ぶ: 1秒ごとに流れる してる・してない（してる＝ア・ウ）
+  // 遊ぶ: 1.5秒ごとに流れる 流れる4択（正解＝エジプト）— あなたはエジプト、赤井はブラジル、青木は答えない
   const h = await ctx.newPage();
   h.on('pageerror', e => console.log('ERR', e.message));
   await h.goto(APP); await h.waitForTimeout(800);
-  const conf = { mode: 'normal', slideshow: true, slideKind: 'yn', flowSec: 1.5, scoreType: 'uniform', uniformPts: 1, timeLimitEnabled: 'on', timerKind: 'per_q', timeLimitSeconds: 10 };
-  const qs = [{ type: 'choice', q: '行ったことがある国', c: ['フランス', 'ブラジル', 'エジプト', 'カナダ'], correct: [0, 2], shuffle: false }];
+  const conf = { mode: 'normal', slideshow: true, slideKind: 'pick', flowSec: 1.5, scoreType: 'uniform', uniformPts: 1, timeLimitEnabled: 'on', timerKind: 'per_q', timeLimitSeconds: 10 };
+  const qs = [{ type: 'choice', q: '行ったことがある国', c: ['フランス', 'ブラジル', 'エジプト', 'カナダ'], correct: [2], shuffle: false }];
   await h.evaluate(([c, qs]) => { window.open = () => null; window.__qcSkipZeroCheck = true; window.App.State.currentShowId = 'S'; window.App.Studio.quickStart({ title: 'T', config: c, questions: qs }); }, [conf, qs]);
   await h.waitForTimeout(1200);
   const room = await h.evaluate(() => window.App.State.currentRoomId);
@@ -46,23 +46,22 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   const press = async (a) => { await h.evaluate((a) => document.querySelector(`.fl-player .fl-go[data-a="${a}"]`).click(), a); };
   const now = () => h.evaluate(() => (document.querySelector('.fl-player .fl-now') || {}).textContent || '-');
   const seen = [];
-  await h.waitForTimeout(300); seen.push(await now()); await press('1');
-  await h.waitForTimeout(1500); seen.push(await now()); await press('0');
-  await h.screenshot({ path: `${OUT}/flow-player-yn.png` });
-  await h.waitForTimeout(1500); seen.push(await now()); await press('1');
-  await h.waitForTimeout(1500); seen.push(await now()); await press('0');
+  await h.waitForTimeout(300); seen.push(await now());
+  await h.waitForTimeout(1500); seen.push(await now());
+  await h.waitForTimeout(1500); seen.push(await now()); await press('pick');
+  await h.screenshot({ path: `${OUT}/flow-player-pick.png` });
+  await h.waitForTimeout(1500); seen.push(await now());
   await h.waitForTimeout(300);
-  const mine = await h.evaluate((room) => { const p = Object.values(window.__fakeDb._get(`rooms/${room}/players`)).find(p => p.name === 'あなた'); return `${p.flowAns}/${p.lastAnswer}`; }, room);
-  // ほかの人: 赤井は全部してる（2つ合う）・青木は途中まで（2つ合う）
-  await h.evaluate((room) => { window.__fakeDb.ref(`rooms/${room}/players/x1`).update({ flowAns: '1111', lastAnswer: '1111', answerTime: Date.now() }); window.__fakeDb.ref(`rooms/${room}/players/x2`).update({ flowAns: '10__' }); }, room);
+  const mine = await h.evaluate((room) => { const p = Object.values(window.__fakeDb._get(`rooms/${room}/players`)).find(p => p.name === 'あなた'); return `${p.lastAnswer}/${document.querySelectorAll('.fl-player .fl-go').length}`; }, room);
+  await h.evaluate((room) => { window.__fakeDb.ref(`rooms/${room}/players/x1`).update({ lastAnswer: 1, answerTime: Date.now() }); }, room);
   await h.waitForTimeout(1200);
   await h.evaluate(() => window.App.Ui.showView(document.getElementById('host-control-view'))); await h.waitForTimeout(300);
   await h.evaluate(() => window.App.Studio.setStep(3)); await h.waitForTimeout(800);
   await h.evaluate(() => window.App.Studio.setStep(4)); await h.waitForTimeout(400);
   await h.evaluate(() => window.App.Studio.setStep(5)); await h.waitForTimeout(800);
   const pts = await h.evaluate((room) => Object.values(window.__fakeDb._get(`rooms/${room}/players`)).map(p => `${p.name}:${p.lastResult || '-'}:${p.periodScore || 0}`).join(' '), room);
-  console.log(`作る: ${tabs} | 印 ${hint} | ルール: ${rules} | ${kind}`);
-  console.log(`してる・してない: 時計 ${flow} | 流れた ${seen.join(',')} | 答え ${mine} | 点 ${pts}`);
+  console.log(`作る: ${tabs} | 形 ${hint} | ルール: ${rules} | ${kind}`);
+  console.log(`流れる4択: 時計 ${flow} | 流れた ${seen.join(',')} | 答え ${mine} | 点 ${pts}`);
 
   // モニター（流れる4択の2つ目が流れている所）
   const m = await b.newPage({ viewport: { width: 1280, height: 720 } });

@@ -1589,9 +1589,7 @@ App.CreatorInput = {
         // 選択式: 見出しは「選択肢」、印の四角の上に「正解」（〇×・ダウトは四角の列が無いので出さない）
         const secF = document.getElementById('cm-sec-form');
         if (secF && !secF.hidden && formText === '選択肢') {
-            // スライドショーの「してる・してない」は、印が「してる」（play_style.js renderSlideTabs）
-            const cf = window.App.Data.currentConfig || {};
-            secF.innerHTML = `<span>${formText}</span><span class="cm-sec-right">${cf.slideshow && cf.slideKind === 'yn' ? 'してる' : '正解'}</span>`;
+            secF.innerHTML = `<span>${formText}</span><span class="cm-sec-right">正解</span>`;
             requestAnimationFrame(() => this.alignSecRight());
             if (!this._secResize) { this._secResize = true; window.addEventListener('resize', () => this.alignSecRight()); }
         }

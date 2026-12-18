@@ -1735,7 +1735,6 @@ function describeMyAnswer(ans) {
     const q = currentQuestion || {};
     const esc = (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     if (typeof ans === 'string' && ans.startsWith('data:image')) return '手書きの解答';
-    if (window.App.Flow && window.App.RuleEngine && window.App.RuleEngine.flowKind(roomConfig, q) === 'yn') return window.App.Flow.ynText(roomConfig, q, ans);
     if (q.type === 'choice') {
         const arr = Array.isArray(ans) ? ans : [ans];
         return arr.map(a => { const i = parseInt(a); return isNaN(i) ? esc(a) : `${App.ChoiceLabel(i, App.PrefixOf(q))} ${esc((q.c || [])[i] || '')}`; }).join(' / ');
@@ -1981,9 +1980,7 @@ function renderResultScreen(p) {
 
     let myAnsText = p.lastAnswer || "(未解答)";
     if (p.lastAnswer !== null) {
-        if (window.App.Flow && window.App.RuleEngine && window.App.RuleEngine.flowKind(roomConfig, currentQuestion) === 'yn') {
-            myAnsText = window.App.Flow.ynText(roomConfig, currentQuestion, p.flowAns);
-        } else if (currentQuestion.type === 'choice') {
+        if (currentQuestion.type === 'choice') {
             const idx = parseInt(p.lastAnswer);
             if (!isNaN(idx) && currentQuestion.c && currentQuestion.c[idx]) {
                 myAnsText = `[${App.ChoiceLabel(idx, App.PrefixOf(currentQuestion))}] ${currentQuestion.c[idx]}`;
@@ -2268,17 +2265,10 @@ function renderPlayerQuestion(q, roomId, playerId) {
         const has = () => localPlayerData.lastAnswer !== null && localPlayerData.lastAnswer !== undefined && localPlayerData.lastAnswer !== '';
         window.App.Flow.mountPlayer(inputCont, q, {
             kind: flowKind,
-            mine: localPlayerData.flowAns,
             status: () => localStatus,
             now: () => Date.now() + _serverTimeOffset,
             answered: has,
             onPick: (i) => submitAnswer(roomId, playerId, i),
-            onYn: (str) => {
-                if (!['answering', 'question', 'reveal_q'].includes(localStatus.step)) return;
-                window.db.ref(`rooms/${roomId}/players/${playerId}/flowAns`).set(str);
-                // 全部答えたら答えとして送る（途中で送ると、全員がそろったとして締め切られる）
-                if (!str.includes('_')) submitAnswer(roomId, playerId, str);
-            }
         });
     }
     else if (q.type === 'choice') {

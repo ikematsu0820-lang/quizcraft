@@ -2200,7 +2200,9 @@ window.App.Creator = {
         }
 
         const qText = document.getElementById('question-text').value.trim();
-        if (!qText && !/^assoc/.test(this.currentType || '')) { window.App.Dialog.alert(APP_TEXT.Creator.AlertNoQ); return null; }
+        // 問題の画像があれば、問題文は空でよい（画像だけの問題 — スライドショーのロゴなど。2026-12-18）
+        const qImg = !!(window.App.QuestionImage && window.App.QuestionImage.current && window.App.QuestionImage.supports());
+        if (!qText && !qImg && !/^assoc/.test(this.currentType || '')) { window.App.Dialog.alert(APP_TEXT.Creator.AlertNoQ); return null; }
         const sel = document.getElementById('creator-q-type');
         // NOTE: #creator-q-subtype is a legacy element that the card-based type
         // picker (initWithType) never populates — it stays empty. The subtype

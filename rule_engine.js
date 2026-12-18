@@ -124,7 +124,7 @@ App.RuleEngine = {
         // パネル: 次のパネルの選び方と得点は遊びの中心
         if (ctx.isPanel) s.push('#rp-pb-pick', '#rp-pb-score');
         // スライドショー: 正解のあと（正解発表／すぐ次へ）がテンポを決める
-        if (conf && conf.slideshow) s.push('#rp-auto-next');
+        if (conf && conf.slideshow) s.push('#rp-auto-next', '#rp-t-ans-expire'); // 順番は「時間切れ 次の人へ」も
         // 順番・指名: 1人◯秒が遊びの中心（多答のリレーなど）
         if (['turn', 'nominate'].includes((conf && conf.mode) || '')) s.push('#rp-answer-sec');
         // 連想: ヒントを開く間隔がテンポを決める
@@ -278,8 +278,13 @@ App.RuleEngine = {
     // 使えなくなった設定を既定に戻す。戻したものの説明を返す（画面で知らせる）。
     normalize: function (conf, questions) {
         if (!conf) return [];
-        const ctx = this.context(conf, questions);
+        let ctx = this.context(conf, questions);
         const changed = [];
+        // スライドショーの解答権は答え方で決まる（slideModes）— 合わなければ最初の物に。時計の決まりは下で
+        if (conf.slideshow) {
+            const ok = this.slideModes(ctx, conf);
+            if (!ok.includes(conf.mode || 'normal')) { conf.mode = ok[0]; ctx = this.context(conf, questions); }
+        }
         if (conf.scoreType === 'time' && !(this.can('scoreRanked', ctx).ok && this.can('scoreTime', ctx, conf).ok)) conf.scoreType = 'uniform';
         if (Number(conf.fastBonus) > 0 && !this.can('scoreRanked', ctx).ok) conf.fastBonus = 0;
         if (conf.sortPartial && conf.sortPartial !== 'none' && !this.can('sortPartial', ctx).ok) conf.sortPartial = 'none';
@@ -295,12 +300,21 @@ App.RuleEngine = {
             conf.scoreType = 'uniform';
         }
         if (conf.scoreType === 'near' && !this.can('scoreNear', ctx).ok) conf.scoreType = 'uniform';
-        // スライドショーは一斉だけ・1問ごとの時計だけ（時間で次へ流れる。auto_host.js も同じ）
+        // スライドショーの時計（2026-12-18）
+        //   順番 … 1人ずつ「答える時間」。過ぎたら次の人へ（ファイブツアーズの形）。問題の時計は無し
+        //   一斉・早押し … 1問ごとの時計だけ。時間内に正解しないと不正解（auto_host.js も同じ）
         if (conf.slideshow) {
-            if (conf.mode !== 'normal') conf.mode = 'normal';
-            conf.timeLimitEnabled = 'on';
-            conf.timerKind = 'per_q';
-            if (!(parseFloat(conf.timeLimitSeconds) > 0)) conf.timeLimitSeconds = 10;
+            if (conf.mode === 'turn') {
+                conf.timeLimitEnabled = 'off';
+                if (!(Number(conf.answerSec) > 0)) conf.answerSec = 10;
+                if (!conf.answerSecOnExpire) conf.answerSecOnExpire = 'pass';
+                if (!conf.turnWrongAction) conf.turnWrongAction = 'next';
+            } else {
+                conf.timeLimitEnabled = 'on';
+                conf.timerKind = 'per_q';
+                if (!(parseFloat(conf.timeLimitSeconds) > 0)) conf.timeLimitSeconds = 10;
+                if (conf.mode === 'normal') conf.answerSec = 0;
+            }
         }
         if (conf.scoreType === 'first_come') conf.scoreType = 'uniform'; // 廃止済み
         if (conf.scoreType === 'first' && !this.can('scoreFirst', ctx).ok) conf.scoreType = 'uniform';
@@ -413,9 +427,6 @@ App.RuleEngine = {
             // 並べ替えの「合った数×点」— 全部合えば 項目の数×点（部分点より必ず多い）
             const n = Array.isArray(q.correct) ? q.correct.length : String(q.correct || '').length;
             pts = n * (Number(c.sortPartPts) || 1);
-        } else if (this.flowKind(c, q) === 'yn') {
-            // してる・してない — 全部合えば 項目の数×点（合った数だけの部分点より必ず多い）
-            pts = this.flowYn(c, q, '').n * ((c.uniformPts !== undefined && c.uniformPts !== '') ? Number(c.uniformPts) || 0 : 1);
         } else if (c.scoreType === 'near') {
             pts = this.nearRankPts(c, info.nearRank);
         } else {
@@ -473,23 +484,27 @@ App.RuleEngine = {
         return a === null || c === null ? null : Math.abs(a - c);
     },
     // スライドショーの「流れる」問題 — 選択肢（項目）が1つずつ流れ、流れた物はもう答えられない（flow_quiz.js）
-    //   pick … 流れる4択（「これ」を1回だけ押す）／ yn … してる・してない（項目ごとに2択）
+    //   pick … 流れる4択（「これ」を1回だけ押す）
     flowKind: function (conf, q) {
         const c = conf || {};
         if (!c.slideshow || !q || q.type !== 'choice' || !Array.isArray(q.c) || !q.c.length) return null;
-        return ['pick', 'yn'].includes(c.slideKind) ? c.slideKind : null;
+        return c.slideKind === 'pick' ? 'pick' : null; // してる・してないは選択式にまとめた（2026-12-18）
+    },
+    // スライドショーの解答権（最初の物が決まり）— 書く: 一斉・順番／口頭: 早押し・順番（口頭は一斉にできない）／選択式: 一斉
+    slideModes: function (ctx, conf) {
+        const t = (ctx && ctx.firstType) || '';
+        if (t === 'free_written') return ['normal', 'turn'];
+        if (t === 'free_oral') return ['buzz', 'turn'];
+        return ['normal'];
+    },
+    // スライドショーの出し方（書く画面の上のタブ）— 問題の形と conf.slideKind から
+    slideKind: function (conf, type) {
+        const t = String(type || '');
+        if (t === 'free_written') return 'write';
+        if (t === 'free_oral') return 'oral';
+        return (conf || {}).slideKind === 'pick' ? 'pick' : '';
     },
     flowSec: function (conf) { return Math.max(1, parseFloat((conf || {}).flowSec) || 3); },
-    // してる・してない — 項目ごとの答え（'1' してる／'0' してない／'_' まだ）と、正解（q.correct の番号が「してる」）の合った数
-    flowYn: function (conf, q, ans) {
-        const n = (q && Array.isArray(q.c)) ? q.c.length : 0;
-        const cor = new Set((Array.isArray(q && q.correct) ? q.correct : [q && q.correct]).map(Number));
-        const a = String(ans || '');
-        let hits = 0;
-        for (let i = 0; i < n; i++) if ((a[i] === '1' && cor.has(i)) || (a[i] === '0' && !cor.has(i))) hits++;
-        const per = (conf && conf.uniformPts !== undefined && conf.uniformPts !== '') ? Number(conf.uniformPts) || 0 : 1;
-        return { hits, n, pts: hits * per };
-    },
 
     // 近い順の順位（0始まり。同じ差は同じ順位で、次の順位は人数分とばす）。list は { id, lastAnswer }
     nearRanks: function (q, list) {

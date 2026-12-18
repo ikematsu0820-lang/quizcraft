@@ -241,15 +241,19 @@ App.RulePanel = {
             if (os1) os1.onchange = () => { conf.openStyle = os1.value === 'one' ? 'one' : null; this.soft(); };
             return;
         }
-        // スライドショー — 全員が一斉に答え、問題は自動で流れる。選ぶのは正解のあとだけ
+        // スライドショー — 解答権は答え方で決まる物だけ（RuleEngine.slideModes）。答え方は書く画面の上のタブ
         if (conf.slideshow) {
+            const sm = RE.slideModes(ctx, conf);
             box.innerHTML = `
                 ${this.head('解答権')}
-                <p class="rp-fixed"><b>一斉</b></p>
+                ${this.tiles('mode', sm.map(m => ({ value: m, label: RE.WHO[m].label, sub: m === 'turn' ? '時間切れで次の人へ' : '' })), conf.mode || 'normal')}
                 ${this.head('進め方')}
                 ${this.row('正解のあと', this.select('rp-auto-next', [{ v: 'wait', t: '正解発表' }, { v: 'next', t: 'すぐ次へ' }], conf.autoNextOnCorrect ? 'next' : 'wait'))}`;
             const an = box.querySelector('#rp-auto-next');
             if (an) an.onchange = () => { conf.autoNextOnCorrect = an.value === 'next'; this.soft(); };
+            box.querySelectorAll('[data-rp="mode"]').forEach(b => {
+                b.onclick = () => { if (b.dataset.val === conf.mode) return; conf.mode = b.dataset.val; this.changed(); };
+            });
             return;
         }
         // ゲーム（ダウト・数字予想）は進め方が決まっている — 選ぶものは出さず、進め方だけ
@@ -800,7 +804,20 @@ App.RulePanel = {
 
         const hd = (t) => this.head(t);
         // スライドショーの流れる問題（flow_quiz.js）— 時計は「項目の数×流れる間隔」
-        const flowOn = !!conf.slideshow && ['pick', 'yn'].includes(conf.slideKind);
+        const flowOn = !!conf.slideshow && conf.slideKind === 'pick';
+        // スライドショーの順番 — 1人ずつの答える時間だけ（過ぎたら次の人へ。ファイブツアーズの形）
+        if (conf.slideshow && conf.mode === 'turn') {
+            const ae = conf.answerSecOnExpire === 'wrong' ? 'wrong' : 'pass';
+            box.innerHTML = `
+                ${hd('答える時間')}
+                ${this.row('1人', this.num('rp-answer-sec', Number(conf.answerSec) || 10, '秒', { min: 1 }))}
+                ${this.row('時間切れ', this.select('rp-t-ans-expire', [{ v: 'pass', t: '次の人へ' }, { v: 'wrong', t: '誤答' }], ae))}`;
+            const as = box.querySelector('#rp-answer-sec');
+            if (as) as.onchange = (e) => { conf.answerSec = this.readNum(e.target, 10, 1, 600); this.soft(); };
+            const ax = box.querySelector('#rp-t-ans-expire');
+            if (ax) ax.onchange = (e) => { conf.answerSecOnExpire = e.target.value; this.soft(); };
+            return;
+        }
         box.innerHTML = `
             ${hd('問題の時間')}
             ${conf.slideshow ? `<p class="rp-fixed" id="rp-slide-clock"><b>${flowOn ? '流れ終わるまで' : '1問ごと'}</b></p>` : this.tiles('tclock', tiles, clock)}

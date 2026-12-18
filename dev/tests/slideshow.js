@@ -21,6 +21,21 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   const made = await p.evaluate(() => { const c = App.Data.currentConfig; return [App.CreatorMobile.formatLabel().name, c.mode, c.gameType, c.timerKind, c.timeLimitSeconds, App.Creator.currentType].join('/'); });
   await p.evaluate(() => App.CreatorMobile.openSheet('rules', 'format')); await p.waitForTimeout(500);
   const main = await p.evaluate(() => [...document.querySelectorAll('#creator-inline-rules .rp-head, #creator-inline-rules .rp-row-label, #creator-inline-rules .rp-fixed')].filter(e => e.offsetParent).map(e => e.textContent.trim()).join(' / '));
+  // 出し方のタブ: 書く（最初）→ 口頭（早押し・順番）→ 順番（1人ずつの時間・過ぎたら次の人へ）→ 選択式
+  const tabs = await p.evaluate(() => [...document.querySelectorAll('#slide-kind-tabs button')].map(b => b.textContent + (b.classList.contains('on') ? '*' : '')).join('/'));
+  const rulesOf = () => p.evaluate(() => [...document.querySelectorAll('#creator-inline-rules .rp-tile-label, #creator-inline-rules .rp-fixed, #creator-inline-rules .rp-row-label')].filter(e => e.offsetParent).map(e => e.textContent.trim()).join(','));
+  const sw = async (k) => { await p.evaluate((k) => document.querySelector(`#slide-kind-tabs [data-kind="${k}"]`).click(), k); await p.waitForTimeout(500); await p.evaluate(() => App.CreatorMobile.openSheet('rules', 'format')); await p.waitForTimeout(400); };
+  await sw('oral');
+  const oral = `${await p.evaluate(() => App.Creator.currentType)}/${await p.evaluate(() => App.Data.currentConfig.mode)}: ${await rulesOf()}`;
+  await p.evaluate(() => document.querySelector('#creator-inline-rules [data-rp="mode"][data-val="turn"]').click()); await p.waitForTimeout(400);
+  await p.evaluate(() => App.CreatorMobile.openSheet('rules', 'time')); await p.waitForTimeout(400);
+  const turn = await p.evaluate(() => { const c = App.Data.currentConfig; return `${c.mode}/${c.timeLimitEnabled}/${c.answerSec}/${c.answerSecOnExpire}/${App.PlayStyle.shortLabel()}`; }) + ': ' + await rulesOf();
+  await sw('');
+  const choice = `${await p.evaluate(() => App.Creator.currentType)}/${await p.evaluate(() => App.Data.currentConfig.mode)}`;
+  // 画像だけの問題（問題文は空）も入れられる
+  await sw('write');
+  const imgOnly = await p.evaluate(() => { App.QuestionImage.current = 'data:image/png;base64,iVBORw0KGgo='; document.getElementById('creator-text-answer') && (document.getElementById('creator-text-answer').value = 'ロゴ'); App.Creator.add(); const q = App.Data.createdQuestions[0]; return q ? `${q.type}/${q.q === '' ? '空' : q.q}/${q.image ? '画像' : '-'}/${App.QuizCheck.missing(q).join('')}` : 'なし'; });
+  console.log(`タブ: ${tabs} | 口頭 ${oral} | 順番 ${turn} | 選択式 ${choice} | 画像だけ ${imgOnly}`);
   const q = await page();
   await q.evaluate(() => {
     window.open = () => null; App.State.currentShowId = 'S'; App.isUnifiedMode = true;

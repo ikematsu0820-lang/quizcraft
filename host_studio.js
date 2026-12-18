@@ -567,11 +567,20 @@ App.Studio = {
         const isSlide = () => {
             const v = select.value || '';
             const one = v.startsWith('set:') ? this.localSetsCache[v.slice(4)] : null;
-            return !!(one && one.config && one.config.slideshow && window.App.AutoHost && (!window.App.PublicSets || window.App.PublicSets.canAuto(one)));
+            return !!(one && one.config && one.config.slideshow && (one.config.mode || 'normal') === 'normal' && window.App.AutoHost && (!window.App.PublicSets || window.App.PublicSets.canAuto(one)));
+        };
+        // 司会者なしにできないスライドショー（書く・口頭・順番）— 司会者が〇✕を付けるので、2つ目のボタンは出さない
+        const slideHostOnly = () => {
+            const v = select.value || '';
+            const one = v.startsWith('set:') ? this.localSetsCache[v.slice(4)] : null;
+            return !!(one && one.config && one.config.slideshow) && !isSlide();
         };
         const paintModeBtns = () => {
             const slide = isSlide();
-            if (normalBtn) normalBtn.textContent = slide ? '司会者あり' : '通常';
+            const hostOnly = slideHostOnly();
+            if (hostOnly && this._forcedMode) this._forcedMode = null;
+            if (soloBtn) soloBtn.classList.toggle('hidden', hostOnly);
+            if (normalBtn) normalBtn.textContent = (slide || hostOnly) ? '司会者あり' : '通常';
             if (soloBtn) soloBtn.textContent = slide ? '司会者なし' : 'ソロ挑戦';
             const isSolo = (this._forcedMode === 'solo' || this._forcedMode === 'auto');
             if (normalBtn) {
@@ -2666,7 +2675,6 @@ App.Studio = {
                     winRank: null,
                     lastGain: null,
                     partialHits: null,
-                    flowAns: null, // スライドショー「してる・してない」の項目ごとの答え
                     hbTries: null, hbLog: null, // ヒット＆ブロー（rank_pick.js）の回数・記録
                     multiHits: null, // 1人で何個でも（G17）の数
                     wbDeadline: null,
@@ -3759,16 +3767,13 @@ App.Studio = {
                     const p = pSnap.val();
                     if (!p || p.lastResult) return; // 判定済み
                     if (p.cleared || p.isAlive === false) return; // 勝ち抜け・脱落した人は答えない
-                    // してる・してない — 項目の答え（flowAns）が1つでもあれば答えた人。全部合えば正解、ほかは合った数だけの部分点
-                    const yn = RE.flowKind(conf, q) === 'yn';
-                    const ynr = yn ? RE.flowYn(conf, q, p.flowAns) : null;
-                    const answered = yn ? /[01]/.test(String(p.flowAns || '')) : !(p.lastAnswer === null || p.lastAnswer === undefined);
-                    const isCor = yn ? ynr.hits === ynr.n : answered && this._isCorrectAnswer(q, p);
+                    const answered = !(p.lastAnswer === null || p.lastAnswer === undefined);
+                    const isCor = answered && this._isCorrectAnswer(q, p);
                     if (isCor) {
                         correct.push({ ref: pSnap.ref, p, ms: RE.answerElapsedMs(p, openAt) });
                     } else {
                         // 並べ替えの部分点（合った位置の数）— 点が付く時は減点しない
-                        const part = yn ? (answered ? ynr : { hits: 0, pts: 0 }) : answered && RE.can('sortPartial', RE.context(conf, App.Data.studioQuestions)).ok ? RE.sortPartial(conf, q, p.lastAnswer) : { hits: 0, pts: 0 };
+                        const part = answered && RE.can('sortPartial', RE.context(conf, App.Data.studioQuestions)).ok ? RE.sortPartial(conf, q, p.lastAnswer) : { hits: 0, pts: 0 };
                         // 無回答は最初は点を引かない（ルールの誤答「無回答」）
                         const loss = part.pts > 0 ? -part.pts : answered ? this._wrongLoss(q, p) : RE.noAnswerLoss(conf, q, this.betOf(p));
                         pSnap.ref.update({
@@ -3932,9 +3937,7 @@ App.Studio = {
                 // Usually host wants to see if they've answered, but maybe not the content until flip to keep it exciting?
                 // But for now let's keep showing the content as it was, but more prominent.
                 if (q && q.type === 'choice') {
-                    if (window.App.Flow && window.App.RuleEngine.flowKind(App.Data.currentConfig || {}, q) === 'yn') {
-                        ansText = window.App.Flow.ynText(App.Data.currentConfig || {}, q, p.flowAns || p.lastAnswer);
-                    } else if (Array.isArray(p.lastAnswer)) {
+                    if (Array.isArray(p.lastAnswer)) {
                         ansText = p.lastAnswer.map(i => App.ChoiceLabel(parseInt(i), App.PrefixOf(q))).join(', ');
                     } else {
                         const idx = parseInt(p.lastAnswer);
@@ -3997,7 +4000,14 @@ App.Studio = {
         const q = App.Data.studioQuestions[App.State.currentQIndex];
         if (q && cardQ) {
             // Truncate if too long?
-            cardQ.textContent = q.q || "(No Text)";
+            cardQ.textContent = q.q || (q.image ? '' : '(No Text)');
+            // 画像だけの問題（スライドショーのロゴなど）は、画像を小さく
+            if (!q.q && typeof q.image === 'string' && q.image.startsWith('data:')) {
+                const im = document.createElement('img');
+                im.src = q.image; im.alt = '';
+                im.className = 'console-card-qimg';
+                cardQ.appendChild(im);
+            }
         }
         if (q && cardCorrect) {
             // 参加者の更新のたびに描き直すので、正解一覧のスクロール位置を持っておく

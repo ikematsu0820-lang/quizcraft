@@ -6604,3 +6604,6 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
 #hc-row #hc-place, #hc-row #hc-switch, #hc-row #hc-test-end { display: none; }
 #host-control-view .hc-more { flex: 0 0 44px; display: flex; align-items: center; justify-content: center; margin: 0; padding: 0; border: none; border-radius: 12px; background: #26262d; color: #e5e5e8; cursor: pointer; }
 #host-control-view .hc-more.hidden { display: none; }
+
+/* 画像だけの問題（スライドショー）— 司会者のカードに小さく */
+.console-card-qimg { display: block; max-height: 72px; max-width: 100%; border-radius: 6px; }

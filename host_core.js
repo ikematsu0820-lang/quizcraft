@@ -36,7 +36,7 @@ window.App.QuizCheck = {
     missing: function (q) {
         const miss = [];
         if (!q) return ['問題'];
-        if (!String(q.q || '').trim()) miss.push('問題文');
+        if (!String(q.q || '').trim() && !q.image) miss.push('問題文'); // 画像だけの問題もよい（2026-12-18）
         const t = q.type || '';
         const arr = (v) => Array.isArray(v) ? v : (v === undefined || v === null || v === '' ? [] : (typeof v === 'object' ? Object.values(v) : [v]));
         const c = arr(q.c);

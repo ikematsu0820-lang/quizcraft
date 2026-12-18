@@ -12,7 +12,7 @@ window.App = window.App || {};
 
 App.ModeTabs = {
     _stash: {},
-    SEL: '#multi-mode-seg, #pb-style-tabs .seg-ctl, #card-style-tabs .seg-ctl, #rank-style-tabs .seg-ctl',
+    SEL: '#multi-mode-seg, #pb-style-tabs .seg-ctl, #card-style-tabs .seg-ctl, #rank-style-tabs .seg-ctl, #slide-kind-tabs .seg-ctl',
 
     // 今見えている切り替え（無ければ null）
     seg: function () {
