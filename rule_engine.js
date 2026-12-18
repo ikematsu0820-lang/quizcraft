@@ -318,7 +318,7 @@ App.RuleEngine = {
                 conf.timeLimitEnabled = 'on';
                 conf.timerKind = 'per_q';
                 if (!(parseFloat(conf.timeLimitSeconds) > 0)) conf.timeLimitSeconds = 10;
-                conf.answerSec = 0; // 一斉・早押しは1問の時計だけ
+                conf.answerSec = 0; // 一斉は1問の時計だけ
             }
         }
         if (conf.scoreType === 'first_come') conf.scoreType = 'uniform'; // 廃止済み
@@ -495,18 +495,18 @@ App.RuleEngine = {
         if (!c.slideshow || !q || q.type !== 'choice' || !Array.isArray(q.c) || !q.c.length) return null;
         return 'pick'; // スライドショーの選択式は流れる4択だけ（2026-12-18）
     },
-    // スライドショーの解答権（最初の物が決まり）— 一斉: 書く／早押し・リレー: 口頭（リレーは順番）／流れる4択: 一斉
+    // スライドショーの解答権 — 一斉: 書く・一斉／リレー: 口頭・順番／流れる4択: 一斉（早押しのタブは 2026-12-18 持ち主の指示でやめた）
     slideModes: function (ctx, conf) {
         const t = (ctx && ctx.firstType) || '';
-        if (t === 'free_oral') return ['buzz', 'turn'];
+        if (t === 'free_oral') return ['turn'];
         return ['normal'];
     },
     // スライドショーの遊び方（書く画面の上のタブ）— 問題の形と解答権から
-    //   all 一斉（書く）／ buzz 早押し（口頭）／ relay リレー（口頭・順番・時間切れで次の人へ）／ pick 流れる4択
+    //   all 一斉（書く）／ relay リレー（口頭・順番・時間切れで次の人へ）／ pick 流れる4択
     slideKind: function (conf, type) {
         const t = String(type || '');
         if (t === 'free_written') return 'all';
-        if (t === 'free_oral') return (conf || {}).mode === 'turn' ? 'relay' : 'buzz';
+        if (t === 'free_oral') return 'relay';
         return 'pick';
     },
     flowSec: function (conf) { return Math.max(1, parseFloat((conf || {}).flowSec) || 3); },

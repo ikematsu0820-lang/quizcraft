@@ -235,13 +235,13 @@ App.PlayStyle = {
         });
     },
 
-    // スライドショーの遊び方のタブ「一斉／早押し／リレー／流れる4択」（2026-12-18 持ち主の指示で作り直し）
+    // スライドショーの遊び方のタブ「一斉／リレー／流れる4択」（2026-12-18 持ち主の指示で作り直し。早押しは一問一答と同じなのでやめた）
     //   ルールはタブで決まる（rule_engine.js normalize）。変えられるのは点と秒数だけ
     //   一斉 … 全員がスマホに打つ（画像だけの問題でもよい）。時間内に正解しないと不正解
-    //   早押し … 口頭で早押し／リレー … 口頭で順番、時間切れで次の人へ（ファイブツアーズの形）
+    //   リレー … 口頭で順番、時間切れで次の人へ（ファイブツアーズの形）
     //   流れる4択 … 選択肢が1つずつ流れ、流れた物はもう選べない（ふつうの選択式・してる・してないはやめた）
-    //   問題がある時は、一問一答の3つの間だけ切り替えられる（流れる4択は形が違う）
-    SLIDE_KINDS: [['all', '一斉', 'free_written', 'normal'], ['buzz', '早押し', 'free_oral', 'buzz'], ['relay', 'リレー', 'free_oral', 'turn'], ['pick', '流れる4択', 'choice_single', 'normal']],
+    //   問題がある時は、一斉⇔リレーの間だけ切り替えられる（流れる4択は形が違う）
+    SLIDE_KINDS: [['all', '一斉', 'free_written', 'normal'], ['relay', 'リレー', 'free_oral', 'turn'], ['pick', '流れる4択', 'choice_single', 'normal']],
     slideGroup: function (k) { return k === 'pick' ? 'choice' : 'free'; },
     renderSlideTabs: function (C) {
         document.querySelectorAll('#slide-kind-tabs').forEach(el => el.remove());
@@ -276,7 +276,7 @@ App.PlayStyle = {
             else if (conf.writeBy) conf.writeBy = null;
             conf.mode = kind[3];
             if (this.slideGroup(to) === 'free') {
-                // 一斉⇔早押し・リレーは、入れた問題も同じ形に（中身は同じ — 問題文・正解・別解）
+                // 一斉⇔リレーは、入れた問題も同じ形に（中身は同じ — 問題文・正解・別解）
                 (window.App.Data.createdQuestions || []).forEach(q => { if (q && /^free_(written|oral)$/.test(q.type || '')) q.type = kind[2]; });
             }
             // 見た目: 一問一答は問題文を真ん中に大きく（initWithType('free') と同じ）、流れる4択は選択式の並び（選択肢が潰れていた）
