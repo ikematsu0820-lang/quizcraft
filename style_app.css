@@ -321,8 +321,8 @@ body.cs-kb .cs-composer { padding-bottom: 8px; }
 .cs-arow { display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--cs-line); padding-top: 6px; }
 .cs-albl { flex: none; font-size: var(--fs-sm); color: var(--cs-gold); font-weight: 400; letter-spacing: 0.08em; }
 .cs-a {
-    flex: 1; min-width: 0; height: 40px; padding: 0; background: transparent; border: none; outline: none;
-    color: var(--cs-text); font: 700 1.05rem var(--cs-body);
+    flex: 1; min-width: 0; min-height: 40px; padding: 8px 0; background: transparent; border: none; outline: none;
+    color: var(--cs-text); font: 700 1.05rem/1.45 var(--cs-body); resize: none; overflow: hidden; display: block; box-sizing: border-box;
 }
 .cs-alts { display: flex; flex-wrap: wrap; gap: 6px; }
 .cs-alts:not(:empty) { margin-top: 4px; }
@@ -345,9 +345,9 @@ body.cs-kb .cs-composer { padding-bottom: 8px; }
 #cm-note-row input { flex: 1; min-width: 0; height: 40px; margin: 0; padding: 0 10px; background: #0b0b0e; border: 1px solid #2a2a30; border-radius: 8px; color: #fff; font-size: var(--fs-md); box-sizing: border-box; }
 #cm-note-row input:focus { border-color: #c9a24a; outline: none; }
 /* 連想などの「正解」も、解説と同じ1行（名前が左・欄が右）。一覧との間に線、解説との間は線なし（2026-12-11） */
-#creator-view.cm-on.cm-edit #creator-outside-opts > label:has(input[id$="-answer"]) { order: 1; flex-basis: 100%; padding-top: 8px; border-top: 1px solid var(--cs-line, #26262c); }
-#creator-view.cm-on.cm-edit #creator-outside-opts > label:has(input[id$="-answer"]) > span { flex: none; margin-right: 4px; color: var(--qc-sub, #8b8b95); }
-#creator-outside-opts:has(input[id$="-answer"]) + #cm-note-row { margin-top: 4px; padding-top: 0; border-top: none; }
+#creator-view.cm-on.cm-edit #creator-outside-opts > label:has([id$="-answer"]) { order: 1; flex-basis: 100%; padding-top: 8px; border-top: 1px solid var(--cs-line, #26262c); }
+#creator-view.cm-on.cm-edit #creator-outside-opts > label:has([id$="-answer"]) > span { flex: none; margin-right: 4px; color: var(--qc-sub, #8b8b95); }
+#creator-outside-opts:has([id$="-answer"]) + #cm-note-row { margin-top: 4px; padding-top: 0; border-top: none; }
 /* 行の左の番号は、どの形式も同じ幅（A B C／1 2 3） */
 #creator-view.cm-on.cm-edit :is(.choice-row, .sort-row, .assoc-row) > :is(.choice-label-text, .row-label) { width: 22px; padding: 0; }
 .cs-addalt { height: 44px; padding: 0 12px; background: none; border: none; color: var(--cs-sub); font: 500 0.86rem var(--cs-body); }
@@ -724,7 +724,7 @@ body.cs-kb #cs-screen .cs-composer {
 body.cs-kb #cs-screen .cs-crow { font-size: var(--fs-sm); }
 body.cs-kb #cs-screen .cs-no { font-size: var(--fs-sm); }
 body.cs-kb #cs-screen .cs-q { margin: 2px 0 4px !important; font-size: var(--fs-md); }
-body.cs-kb #cs-screen .cs-a { height: 36px; }
+body.cs-kb #cs-screen .cs-a { min-height: 36px; }
 body.cs-kb #cs-screen .cs-brow { margin-top: 4px; }
 body.cs-kb #cs-screen .cs-plus { width: 40px; height: 40px; }
 body.cs-kb #cs-screen .cs-next { height: 42px; }
@@ -952,14 +952,15 @@ body.cs-kb #cs-screen .cs-newbar { display: none; }
 /* 直す画面（右から入る画面）の書く欄は枠があるので、文字を枠から離す（前は左端にくっついていた） */
 .cs-ebody { --cs-in-pad: 12px; }
 .cs-ebody .cs-q { padding: 10px var(--cs-in-pad); }
-.cs-ebody .cs-a { padding: 0 var(--cs-in-pad); }
+.cs-ebody .cs-a { padding: 8px var(--cs-in-pad); }
 /* 一問一答の書く画面を、択一などの書く画面と同じ見た目に（2026-12-12）
  *   上の帯は線なしで同じ高さ・正解と解説は灰色の名前の1行・欄の高さ40・下の帯も同じ色 */
 .cs-epage { background: var(--bg-main, #050505); background-image: var(--grad-main); } /* 裏の紺のグラデーションも他の書く画面と同じに */
 .cs-epage .cs-ehead { border-bottom: none; min-height: 59px; gap: 8px; padding-top: calc(env(safe-area-inset-top, 0px) + 15px); padding-left: 16px; }
 .cs-epage .cs-arow { border-top: none; padding-top: 0; margin-top: 8px; }
 .cs-epage .cs-albl { color: var(--qc-sub, #8b8b95); letter-spacing: 0; }
-#cs-screen .cs-epage :is(.cs-a, .cs-n) { height: 40px; min-height: 40px; }
+#cs-screen .cs-epage .cs-n { height: 40px; min-height: 40px; }
+#cs-screen .cs-epage .cs-a { min-height: 40px; }
 .cs-epage .cs-ebar { background: rgba(10, 12, 18, 0.96); border-top-color: #2a2f3a; }
 /* 一覧の最後の問題が、浮いている「ルール」「デザイン」の下に隠れないよう、その分だけ下を空ける */
 body:not(.cs-kb) #cs-screen .cs-cards:has(.cs-card) { padding-bottom: 128px; }

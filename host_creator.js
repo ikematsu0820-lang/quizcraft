@@ -460,12 +460,18 @@ window.App.Creator = {
             const wrap = document.createElement('label');
             wrap.style.cssText = 'display:flex; align-items:center; gap:6px; color:#c9c9cf; font-size:var(--fs-sm); white-space:nowrap; flex:1; min-width:180px;';
             wrap.innerHTML = `<span>正解</span>`;
-            const inp = document.createElement('input');
-            inp.type = 'text';
+            // 長い正解も折り返して全部見える欄（文字量で縦に伸びる。Enter は改行せず次へ — creator_mobile.js）
+            //   2026-12-19 持ち主: 前は1行の欄で、長い正解が横に切れていた
+            const inp = document.createElement('textarea');
+            inp.rows = 1;
+            inp.className = 'grow-ta ans-ta';
             inp.id = id;
             inp.placeholder = '';
             inp.value = value || '';
-            inp.style.cssText = 'flex:1; min-width:0; height:26px; min-height:0; margin:0; padding:0 8px; background:#1b1b20; border:1px solid #3a3a42; border-radius:6px; color:#fff; font-size:var(--fs-sm); box-sizing:border-box;';
+            inp.style.cssText = 'flex:1; min-width:0; min-height:26px; margin:0; background:#1b1b20; border:1px solid #3a3a42; border-radius:6px; color:#fff; font-size:var(--fs-sm); box-sizing:border-box; resize:none; overflow:hidden; line-height:1.45; font-family:inherit; white-space:pre-wrap;';
+            inp.style.setProperty('padding', '4px 8px', 'important');
+            // 貼り付けた改行は「、」に（正解は「、」で区切る）
+            inp.addEventListener('input', () => { if (/[\r\n]/.test(inp.value)) inp.value = inp.value.replace(/\s*[\r\n]+\s*/g, '、').replace(/^、|、$/g, ''); });
             wrap.appendChild(inp);
             // 別解は書かなくてよい（判定は司会者に任せる）。「、」で区切れば複数の正解として読む
             addOutside(wrap);

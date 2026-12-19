@@ -4488,12 +4488,12 @@ input:checked+.pro-slider:before {
 #creator-view #creator-outside-opts > span {
     color: #fff !important;
 }
-#creator-view #creator-outside-opts input[type="text"] {
+#creator-view #creator-outside-opts :is(input[type="text"], textarea.ans-ta) {
     background: #d9dde3 !important;
     color: #111 !important;
     border: 1px solid #b8bec8 !important;
 }
-#creator-view #creator-outside-opts input[type="text"]::placeholder {
+#creator-view #creator-outside-opts :is(input[type="text"], textarea.ans-ta)::placeholder {
     color: #6b7280 !important;
 }
 
@@ -5277,8 +5277,9 @@ details.rule-adv[open] > summary { border-bottom: 1px solid #2a2a30; }
     order: 1; flex: 1 1 100% !important; min-width: 0 !important; display: flex !important; flex-direction: column !important; flex-wrap: nowrap !important;
     align-items: stretch !important; gap: 6px !important; white-space: normal !important; color: #8b8b95 !important; font-weight: 400;
 }
-#creator-view.cm-on.cm-edit #creator-outside-opts > label:not(:has(input[id$="-answer"])) > span { color: #8b8b95 !important; font-size: var(--fs-sm) !important; }
+#creator-view.cm-on.cm-edit #creator-outside-opts > label:not(:has([id$="-answer"])) > span { color: #8b8b95 !important; font-size: var(--fs-sm) !important; }
 #creator-view.cm-on.cm-edit #creator-outside-opts input[type="text"],
+#creator-view.cm-on.cm-edit #creator-outside-opts textarea.ans-ta,
 #creator-view.cm-on.cm-edit #creator-outside-opts input[type="number"],
 #creator-view.cm-on.cm-edit #creator-outside-opts select {
     width: 100% !important; height: 40px !important; min-height: 40px !important; padding: 0 10px !important; font-size: var(--fs-md) !important;
@@ -6011,7 +6012,7 @@ body.mans-open #unified-toggle-container, body.mans-open #test-view-dock { displ
 /* PCの入力画面: 行の番号（ヒント1・A・1位）は落ち着いた色に（古い水色をやめる） */
 #creator-monitor-preview.cp-plain :is(.row-label, .choice-label-text, .multi-label) { color: #8b8b95 !important; text-shadow: none !important; }
 /* PCの入力画面の下の「正解」欄も、ほかの入力欄と同じ暗いへこみに */
-#creator-view:not(.cm-on) #creator-outside-opts input[type="text"] { background: var(--pc-in-bg, #09090b) !important; color: #fff !important; border: none !important; box-shadow: var(--pc-in-sh, inset 0 1px 4px rgba(0, 0, 0, 0.85)) !important; }
+#creator-view:not(.cm-on) #creator-outside-opts :is(input[type="text"], textarea.ans-ta) { background: var(--pc-in-bg, #09090b) !important; color: #fff !important; border: none !important; box-shadow: var(--pc-in-sh, inset 0 1px 4px rgba(0, 0, 0, 0.85)) !important; }
 /* 確認・入力のダイアログや操作のシートを開いている間は、下の「司会者／モニター」とテストの切り替えを隠す（ボタンが隠れないように） */
 body:has(.qd-ov, .im-ov) :is(#unified-toggle-container, #test-view-dock) { display: none !important; }
 /* 入力画面の下のバー: 見る／セット設定／追加して完了（アンバーの縁）／追加して次の問題へ */
@@ -6147,12 +6148,12 @@ body:has(.qd-ov, .im-ov) :is(#unified-toggle-container, #test-view-dock) { displ
 :is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) #creator-outside-opts { background: transparent !important; border: none !important; box-shadow: none !important; }
 #creator-view.cm-on.cm-edit #creator-monitor-q-area,
 #creator-view.cm-on.cm-edit #creator-form-container :is(.row-input, .choice-text-input, .multi-text-input, .sort-text-input, .assoc-text-input, input[type="text"]),
-#creator-view.cm-on.cm-edit #creator-outside-opts :is(input[type="text"], input[type="number"]) {
+#creator-view.cm-on.cm-edit #creator-outside-opts :is(input[type="text"], textarea.ans-ta, input[type="number"]) {
     background: #0b0b0e !important; border: 1px solid #3d3d46 !important; box-shadow: none !important;
 }
 #creator-view.cm-on.cm-edit #creator-monitor-q-area:focus-within,
 #creator-view.cm-on.cm-edit #creator-form-container :is(.row-input, .choice-text-input, .multi-text-input, .sort-text-input, .assoc-text-input, input[type="text"]):focus,
-#creator-view.cm-on.cm-edit #creator-outside-opts :is(input[type="text"], input[type="number"]):focus {
+#creator-view.cm-on.cm-edit #creator-outside-opts :is(input[type="text"], textarea.ans-ta, input[type="number"]):focus {
     border-color: #c9a24a !important; box-shadow: 0 0 0 2px rgba(201, 162, 74, 0.18) !important;
 }
 #creator-view.cm-on.cm-edit #question-text::placeholder,

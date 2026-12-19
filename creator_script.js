@@ -74,7 +74,7 @@ App.CreatorScript = {
                 <div class="cs-qimg hidden"></div>
                 <div class="cs-arow">
                     <span class="cs-albl">正解</span>
-                    <input class="cs-a" type="text" enterkeyhint="next" placeholder="" autocomplete="off">
+                    <textarea class="cs-a" rows="1" enterkeyhint="next" placeholder="" autocomplete="off"></textarea>
                 </div>
                 <div class="cs-alts"></div>
                 <div class="cs-wiki"></div>
@@ -195,6 +195,12 @@ App.CreatorScript = {
             if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('.cs-a').focus(); }
         });
         $('.cs-q').addEventListener('input', () => this.autoGrow());
+        // 正解も文字量で縦に伸びる（長い正解が横に切れていた 2026-12-19 持ち主）。貼り付けた改行は「、」に
+        $('.cs-a').addEventListener('input', (e) => {
+            const a = e.target;
+            if (/[\r\n]/.test(a.value)) a.value = a.value.replace(/\s*[\r\n]+\s*/g, '、').replace(/^、|、$/g, '');
+            this.autoGrow();
+        });
         $('.cs-n').addEventListener('keydown', (e) => {
             if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); this.next(); }
         });
@@ -475,6 +481,8 @@ App.CreatorScript = {
         if (!t) return;
         t.style.height = 'auto';
         t.style.height = Math.min(t.scrollHeight, this.editIdx === null ? 140 : 320) + 'px';
+        const a = document.querySelector('#cs-screen .cs-a');
+        if (a && a.offsetParent) { a.style.height = 'auto'; a.style.height = Math.min(a.scrollHeight, 200) + 'px'; }
         this.fitPad();
     },
 
