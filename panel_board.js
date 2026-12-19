@@ -923,7 +923,8 @@ App.PanelBoard = {
         if (this.board) return this.readBoard(keepEmpty);
         const out = [];
         // 陣取り（はさんで裏返す）は場所に意味があるので、途中の空いたマスも詰めずに空きのまま残す（末尾の空きだけ落とす）— 2026-12-14 持ち主の指示
-        const keepHoles = !keepEmpty && !!(window.App.Data.currentConfig || {}).panelFlip;
+        //   縦×横を決めた盤面も同じ（はさみを切っていても、盤面の形のまま — 2026-12-19 持ち主の通し試し。前は3×3で3枚だけ書くと横一列になった）
+        const keepHoles = !keepEmpty && (!!(window.App.Data.currentConfig || {}).panelFlip || !this.boardSize().auto);
         let holes = 0;
         document.querySelectorAll('#pb-list .pb-row').forEach(row => {
             const label = (row.querySelector('.pb-label')?.value || '').trim();
@@ -1036,7 +1037,13 @@ App.PanelBoard = {
             const pWrong = conf.panelWrong || q.panelWrong, pPick = conf.panelPick || q.panelPick;
             const pLine = conf.panelLine !== undefined && conf.panelLine !== null ? conf.panelLine : q.panelLine;
             this._pb = {
-                panels: (q.panels || []).map(p => ({ label: String(p.label || ''), answer: String(p.answer || ''), pts: p.pts, pq: String(p.pq || ''), blank: !!p.blank })),
+                panels: (() => {
+                    const l = (q.panels || []).map(p => ({ label: String(p.label || ''), answer: String(p.answer || ''), pts: p.pts, pq: String(p.pq || ''), blank: !!p.blank }));
+                    // 縦×横を決めた盤面で、空きのマスを詰めて保存していたセット（前の形）は、足りない分を空きで埋めて盤面の形にする
+                    const d = q.design || {}, gc = q.panelStyle !== 'board' ? App.PanelBoard.gridCols(d) : 0, gr = parseInt(d.gridRows) || 0;
+                    if (gc && gr) while (l.length < gc * gr) l.push({ label: '', answer: '', pts: '', pq: '', blank: true });
+                    return l;
+                })(),
                 panelQ: !!q.panelQ,
                 board: q.panelStyle === 'board',
                 status: {},
@@ -1056,7 +1063,7 @@ App.PanelBoard = {
                 imgFront: q.panelStyle !== 'board' && !!conf.panelImgFront,
                 countScore: q.panelStyle !== 'board' && conf.panelScore === 'count',
                 flip: q.panelStyle !== 'board' && !!conf.panelFlip,
-                lineCols: q.panelStyle !== 'board' && (parseInt(pLine) || conf.panelFlip) ? App.PanelBoard.lineCols(q.design || {}, (q.panels || []).length) : null,
+                lineCols: q.panelStyle !== 'board' && (parseInt(pLine) || conf.panelFlip || App.PanelBoard.gridCols(q.design || {})) ? App.PanelBoard.lineCols(q.design || {}, (q.panels || []).length) : null,
                 linesDone: [],
                 pts: {}, // この盤での点（モニターの下の欄。前は「パネルの点」でも取った枚数を出していた）
                 chooser: null,
@@ -1358,7 +1365,7 @@ App.PanelBoard = {
             // モニターと同じ並びにする（配置が未設定なら自動）
             let cols = pb.lineCols || App.PanelBoard.gridCols(pb.design) || Math.min(5, App.PanelBoard.cols(pb.panels.length));
             const btn = (p, i) => {
-                if (p.blank) return '<div></div>'; // 空きのマス
+                if (p.blank) return '<div class="pb-blank" style="border-radius:8px; background:rgba(255,255,255,0.04);"></div>'; // 空きのマス（前は何も描かず、盤面の形が見えなかった）
                 const s = pb.status[i] || {};
                 const done = s.r === 'ok' || s.r === 'closed';
                 const sel = pb.sel === i;
@@ -1455,7 +1462,7 @@ App.PanelBoard = {
                     <div class="pbv-theme">${esc(pb.theme || q.q || '')}</div>
                     <div class="pbv-grid" style="grid-template-columns:repeat(${cols}, 1fr); grid-template-rows:repeat(${rows}, 1fr); font-size:${fontPx}cqh;">
                         ${panels.map((p, i) => {
-                            if (p.blank) return '<div></div>'; // 空きのマス（陣取り）
+                            if (p.blank) return '<div class="pbv-blank"></div>'; // 空きのマス（陣取り）— 薄い四角で盤面の形を見せる（前は何も描かず、3×3で3枚だけ書くと横一列に見えた）
                             const cls = p.r === 'ok' ? 'ok' : p.r === 'closed' ? 'closed' : (p.answer ? 'revealed' : '');
                             const isSel = pb.sel === i && !p.r;
                             const anim = fresh && last.idx === i ? (last.ok ? ' pbv-flip' : ' pbv-shake') : '';
@@ -1643,7 +1650,7 @@ function renderPlayerPanelBoard(st, p) {
     }
     const selP = pb.selQ && pb.sel !== null && pb.sel !== undefined ? panels[pb.sel] : null;
     const btn = (pp, i) => {
-        if (pp.blank) return '<div></div>'; // 空きのマス（陣取り）
+        if (pp.blank) return '<div class="pbp-blank"></div>'; // 空きのマス（陣取り）— 薄い四角
         const done = pp.r === 'ok' || pp.r === 'closed';
         const sel = pb.sel === i && !done;
         const face = pp.stamp ? `${pp.label ? esc(pp.label) + ' ' : ''}${esc(pp.stamp)}` : pp.answer !== null && pp.answer !== undefined ? esc(pp.answer) : pb.board ? esc(pp.pts ?? '') : (pp.label ? esc(pp.label) : '？');
