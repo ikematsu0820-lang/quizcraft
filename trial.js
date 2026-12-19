@@ -166,6 +166,24 @@ App.Trial = {
                 { t: '〇 正解', cls: 'okj', el: judge.querySelector('.hc-judge-ok'), k: 'ok' },
                 { t: '✕ 不正解', cls: 'ngj', el: judge.querySelector('.hc-judge-ng'), k: 'ng' },
             ];
+            // 多答: 本番は司会者の机の答えの一覧を押して開く。お試しは見えないので、まだ開いていない答えを札で並べる
+            //   （前は〇だけで、答えが開かず・点だけ入り続け・全部出ても終わらなかった 2026-12-19 持ち主の通し試し）
+            try {
+                const W = this.ov.querySelector('.tr-f-host').contentWindow;
+                const S = W && W.App && W.App.Studio;
+                const qq = S && (W.App.Data.studioQuestions || [])[W.App.State.currentQIndex];
+                if (S && qq && /^(multi|ranking)/.test(qq.type || '') && !S._pb) {
+                    const list = Array.isArray(qq.correct) ? qq.correct : [qq.correct];
+                    const opened = S.revealedMultiIndices || {};
+                    const rank = /^ranking/.test(qq.type);
+                    const items = list.map((a, i) => ({ a, i })).filter(x => !opened[x.i] && x.a !== undefined && x.a !== '')
+                        .map(x => ({ t: `〇 ${rank ? `${x.i + 1}位 ` : ''}${x.a}`, cls: 'okj', run: () => S.toggleMultiAnswer(x.i), k: 'ma' + x.i }));
+                    btns = [...items,
+                        { t: '〇 一覧外', cls: 'sub', el: judge.querySelector('.hc-judge-ok'), k: 'ok' },
+                        { t: '既出', cls: 'sub', el: judge.querySelector('.hc-judge-dup'), k: 'dup' },
+                        { t: '✕ 不正解', cls: 'ngj', el: judge.querySelector('.hc-judge-ng'), k: 'ng' }];
+                }
+            } catch (e) { /* noop */ }
         } else if (main && main.offsetParent !== null) {
             mode = 'main';
             hint = (hd.getElementById('hc-next')?.innerText || '').replace(/\s+/g, ' ').replace(/^▼\s*/, '').trim();
@@ -306,7 +324,9 @@ App.Trial = {
             }
         }
         this.BOTS.forEach((b, i) => {
-            const key = `${b.id}:${st.qIndex}:${st.tpRound || 0}`;
+            // 多答の早押し: 答えが1つ開くたびに、もう一度押す（前は1問に1回だけで、2つ目から先に進まなかった）
+            const opened = /^(multi|ranking)/.test((q && q.type) || '') ? Object.values(st.revealedMulti || {}).filter(Boolean).length : 0;
+            const key = `${b.id}:${st.qIndex}:${st.tpRound || 0}:${opened}`;
             if (this._done[key]) return;
             if (mode === 'buzz') {
                 if (!st.isBuzzActive || st.currentAnswerer) return;

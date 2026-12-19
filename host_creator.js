@@ -2275,7 +2275,8 @@ window.App.Creator = {
             const opts = [], corr = [];
             rows.forEach((row, i) => {
                 const val = row.querySelector('.choice-text-input').value.trim();
-                if (val) {
+                // 画像だけの選択肢も残す（前は文字が空の行を捨て、画像も消えていた 2026-12-19 持ち主）
+                if (val || this.rowImg(row)) {
                     opts.push(val);
                     if (row.querySelector('.choice-correct-chk').checked) corr.push(opts.length - 1);
                 }
@@ -2307,7 +2308,7 @@ window.App.Creator = {
 
             document.querySelectorAll('.sort-row').forEach((row, i) => {
                 const txt = row.querySelector('.sort-text-input').value.trim();
-                if (txt) {
+                if (txt || this.rowImg(row)) {
                     opts.push(txt);
                     const label = String.fromCharCode(65 + i);
                     const rankVal = row.querySelector('.sort-order-input').value;
@@ -2404,7 +2405,7 @@ window.App.Creator = {
             const opts = [], corr = [];
             document.querySelectorAll('.choice-row').forEach((row, i) => {
                 const val = ((row.querySelector('.choice-text-input') || {}).value || '').trim();
-                if (val) {
+                if (val || this.rowImg(row)) {
                     opts.push(val);
                     if (row.querySelector('.choice-correct-chk')?.checked) corr.push(opts.length - 1);
                 }
@@ -2418,7 +2419,7 @@ window.App.Creator = {
             const opts = [], items = [];
             document.querySelectorAll('.sort-row').forEach((row, i) => {
                 const txt = ((row.querySelector('.sort-text-input') || {}).value || '').trim();
-                if (txt) {
+                if (txt || this.rowImg(row)) {
                     opts.push(txt);
                     const label = String.fromCharCode(65 + i);
                     // 番号を付けていない項目に、前は入力した順を補っていた — 正解の順を入れていないのに、入力した順が黙って正解になった（2026-12-19 持ち主の通し試し）
@@ -2433,7 +2434,7 @@ window.App.Creator = {
                 if (this.rankPick === 'bet') { data.bets = (this.rankBets || ['tri']).slice(); if (data.bets.length === 1) data.bet = data.bets[0]; else delete data.bet; }
                 const ranked = [];
                 document.querySelectorAll('.sort-row').forEach(row => {
-                    if (!((row.querySelector('.sort-text-input') || {}).value || '').trim()) return;
+                    if (!((row.querySelector('.sort-text-input') || {}).value || '').trim() && !this.rowImg(row)) return;
                     const r = parseInt((row.querySelector('.sort-order-input') || {}).value);
                     ranked.push(r || 0);
                 });
@@ -2471,6 +2472,11 @@ window.App.Creator = {
             data.c = cardTexts;
         }
         return data;
+    },
+
+    // 行に画像が入っているか（選択肢・並べ替えは画像だけの行も1つの項目に数える — item_image.js）
+    rowImg: function (row) {
+        return !!(row && row._img && window.App.ItemImage && window.App.ItemImage.supports());
     },
 
     // 正解表示 checkbox in the preview bezel — swaps #creator-form-container

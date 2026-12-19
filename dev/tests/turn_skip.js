@@ -10,6 +10,7 @@ const QS = {
   assoc: { type: 'assoc', q: 'これは何？', c: ['黄色い', '細長い', '猿が好き'], correct: ['バナナ'] },
   choice: { type: 'choice', q: '日本一大きい湖は？', c: ['琵琶湖', '霞ヶ浦', '浜名湖', '宍道湖'], correct: [0], correctIndex: 0 },
   free: { type: 'free_oral', q: '日本の首都は？', correct: ['東京'] },
+  multi: { type: 'multi_oral', q: '果物の名前', c: ['りんご', 'バナナ', 'ぶどう'], correct: ['りんご', 'バナナ', 'ぶどう'] },
   rank: { type: 'sort', rp: 'bet', bets: ['tri'], bet: 'tri', q: '売上ランキング', c: ['いちご', 'りんご', 'みかん', 'もも', 'ぶどう'], correct: '' },
 };
 (async () => {
@@ -32,6 +33,7 @@ const QS = {
     const t = await bar(); const s = await st();
     const pl = await (async () => { const f = p.frames().find(f => /autoName/.test(f.url())); return f ? f.evaluate(() => { const v = document.getElementById('player-game-view'); return v ? (v.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 70) : ''; }).catch(() => '') : ''; })();
     log.push(`${i} ${t} || ${s} || あなたの画面: ${pl}`);
+    if (process.env.SHOT && Number(process.env.SHOT) === i) await p.screenshot({ path: path.join(OUT, `turn-skip-${kind}.png`) });
     if (process.env.DBG) log.push('  DBG ' + await p.evaluate(() => { const W = document.querySelector('#trial-ov .tr-f-host').contentWindow; const q = W.App.Data.studioQuestions[W.App.State.currentQIndex]; return JSON.stringify({ rpBy: W.App.Data.currentConfig.rpBy, rpN: W.App.Data.currentConfig.rpN, corr: q && q.correct, need: W.App.RankPick.needsResult(q) }); }));
     if (/もう一度|結果発表|位を発表/.test(t)) break;
     const pf = p.frames().find(f => /autoName/.test(f.url()));
@@ -45,16 +47,20 @@ const QS = {
       }).catch(() => {});
       await p.waitForTimeout(800);
     }
-    const did = await p.evaluate((want) => {
+    const did = await p.evaluate(([want, hold]) => {
       const bs = [...document.querySelectorAll('#trial-ov .tr-b')];
-      const j = bs.find(x => want === 'ok' ? /〇 正解/.test(x.textContent) : /✕ 不正解/.test(x.textContent));
+      // a0・a1…: 多答の答えの札（〇 りんご など）を押す
+      const j = /^a\d+$/.test(want) ? bs.filter(x => /^〇 /.test(x.textContent) && !/一覧外|正解/.test(x.textContent))[0]
+        : want === 'dup' ? bs.find(x => /既出/.test(x.textContent))
+        : bs.find(x => want === 'ok' ? /〇 正解/.test(x.textContent) : /✕ 不正解/.test(x.textContent));
       if (j) { j.click(); return 'judge'; }
       const nom = bs.find(x => /あなた を指名/.test(x.textContent)) || bs.find(x => / を指名/.test(x.textContent));
       if (nom && !window.__nomDone) { window.__nomDone = true; nom.click(); return 'nom'; }
-      const main = bs.find(x => !/このボード|途中で|を指名|ヒント\d+を開く/.test(x.textContent));
+      // HOLD=n: 「正解を表示」を n 回まで押さずに待つ（早押しで仮の参加者が押すのを待つ）
+      const main = bs.find(x => !/このボード|途中で|を指名|ヒント\d+を開く/.test(x.textContent) && !(/正解を表示/.test(x.textContent) && (window.__hold = (window.__hold ?? hold) - 1) >= 0));
       if (main) { main.click(); return 'main'; }
       return '';
-    }, seq[k] || 'ok');
+    }, [seq[k] || 'ok', Number(process.env.HOLD || 0)]);
     if (did === 'judge') k++;
     await p.waitForTimeout(Number(process.env.WAIT || 1800));
   }
