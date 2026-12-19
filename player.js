@@ -1704,13 +1704,7 @@ function renderPlayerNumGame(st, p) {
         b.onclick = () => {
             if (!canPick) return;
             const i = parseInt(b.dataset.i);
-            // 1回目のタップで選んで、もう一度押すと決定（確認ダイアログを出さない）
-            if (!b.classList.contains('ng-armed')) {
-                box.querySelectorAll('.ng-armed').forEach(x => x.classList.remove('ng-armed'));
-                b.classList.add('ng-armed');
-                playerNotice(`もう一度押すと「${items[i]}」に決定`);
-                return;
-            }
+            // 1回タップで決定（2026-12-19 持ち主: 択一とそろえる。ストップだけは2回押す）
             _ngPendingSeq = ng.seq || 0;
             window.db.ref(`rooms/${myRoomId}/players/${myPlayerId}/ngPick`).set({ idx: i, t: firebase.database.ServerValue.TIMESTAMP });
             renderPlayerNumGame(st, p);
@@ -2302,7 +2296,8 @@ function renderPlayerQuestion(q, roomId, playerId) {
         // 1つ選ぶ択一は、タップした瞬間に確定（「決定」を押す手間をなくす）。
         // ルール「答え方」の詳細設定でオフにすると、従来どおり「決定」を押す。
         const attemptsSingle = roomConfig.mode !== 'normal' || (roomConfig.answerAttempts || 'single') === 'single';
-        const oneTap = !isMulti && !isDobonMode && attemptsSingle && roomConfig.oneTapSubmit !== false;
+        // ダウトも1回タップで決定（2026-12-19 持ち主: 確定のしかたを択一とそろえる。前は同じ所を2回タップ）
+        const oneTap = isDobonMode || (!isMulti && attemptsSingle && roomConfig.oneTapSubmit !== false);
 
         // Retrieve taken choices for Dobon/Turn
         const takenChoices = (localStatus && localStatus.takenChoices) ? localStatus.takenChoices : [];
@@ -2334,9 +2329,9 @@ function renderPlayerQuestion(q, roomId, playerId) {
             else submitAnswer(roomId, playerId, ansArray[0]);
         };
         submitFooter.appendChild(submitBtn);
-        // 答えの決め方（T5）: 1つ選ぶ → タップで送る／作って出す → 下の「送信」／取り直せない（ダウト）→ 同じ所を2回タップ
+        // 答えの決め方（T5）: 1つ選ぶ → タップで送る（ダウトも）／作って出す → 下の「送信」
         // 1人プレイの段は「決定の確認」で2回押す（ルール › 1人プレイ）
-        const twoTap = isDobonMode || (roomConfig.mode === 'solo' && !!roomConfig.soloLadder && roomConfig.ladderConfirm !== false);
+        const twoTap = !isDobonMode && roomConfig.mode === 'solo' && !!roomConfig.soloLadder && roomConfig.ladderConfirm !== false;
         // 2つ消す（司会者が押した時）— 消えた選択肢は出さない
         const hc = localStatus && localStatus.hideChoices;
         const hidden = hc && hc.q === localStatus.qIndex && Array.isArray(hc.idx) ? hc.idx.map(Number) : [];
