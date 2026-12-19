@@ -25,13 +25,13 @@ const QS = {
   p.on('pageerror', e => console.log('ERR', e.message));
   await ctx.route(/gstatic|googleapis\.com\/(?!css)|jsdelivr/, r => r.abort());
   await p.goto(APP); await p.waitForTimeout(800);
-  await p.evaluate(([conf, q, br]) => { if (br) window.__botRight = br === '1'; window.App.State.currentShowId = 'S'; window.App.Trial.begin(conf, [q]); }, [conf, QS[kind], process.env.BOTRIGHT || '']);
+  await p.evaluate(([conf, q, br, qn]) => { if (br) window.__botRight = br === '1'; window.App.State.currentShowId = 'S'; window.App.Trial.begin(conf, Array.from({ length: qn }, () => JSON.parse(JSON.stringify(q)))); }, [conf, QS[kind], process.env.BOTRIGHT || '', Number(process.env.QN) || 1]);
   await p.waitForTimeout(3000);
   const bar = () => p.evaluate(() => (document.querySelector('#trial-ov .tr-hint')?.textContent || '') + ' | ' + [...document.querySelectorAll('#trial-ov .tr-b')].map(x => x.textContent).join(' / '));
   const st = () => p.evaluate(() => { const s = window.__trialStore; const id = Object.keys(s.root.rooms)[0]; const r = s.root.rooms[id]; return `${r.status.step} 解答者=${r.status.currentAnswererName || '-'} ` + Object.values(r.players || {}).map(x => `${x.name}:${x.periodScore || 0}${x.isAlive === false ? '脱落' : ''}${x.lastResult ? '/' + x.lastResult : ''}${x.lastAnswer ? '[' + x.lastAnswer + ']' : ''}`).join(' '); });
   const seq = (process.env.SEQ || 'ng,ng,ok').split(','); let k = 0;
   const log = [];
-  for (let i = 0; i < 16; i++) {
+  for (let i = 0; i < (Number(process.env.STEPS) || 16); i++) {
     const t = await bar(); const s = await st();
     const pl = await (async () => { const f = p.frames().find(f => /autoName/.test(f.url())); return f ? f.evaluate(() => { const v = document.getElementById('player-game-view'); return v ? (v.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 70) : ''; }).catch(() => '') : ''; })();
     log.push(`${i} ${t} || ${s} || あなたの画面: ${pl}`);
@@ -62,6 +62,7 @@ const QS = {
       // a0・a1…: 多答の答えの札（〇 りんご など）を押す
       const j = /^a\d+$/.test(want) ? bs.filter(x => /^〇 /.test(x.textContent) && !/一覧外|正解/.test(x.textContent))[0]
         : want === 'dup' ? bs.find(x => /既出/.test(x.textContent))
+        : want === 'show' ? bs.find(x => x.textContent === '正解を表示')
         : bs.find(x => want === 'ok' ? /〇 正解/.test(x.textContent) : /✕ 不正解/.test(x.textContent));
       if (j) { j.click(); return 'judge'; }
       const nom = bs.find(x => /あなた を指名/.test(x.textContent)) || bs.find(x => / を指名/.test(x.textContent));

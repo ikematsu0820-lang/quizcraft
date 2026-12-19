@@ -1457,7 +1457,8 @@ function renderStateBanner(st, p) {
             const pen = roomConfig.buzzPenalty || 'none';
             // 多答を順番に答える時は、外れても次の自分の番でまた答えられる（1人の時はすぐ自分の番）
             const multiTurn = !!(q && /^(multi|ranking)/.test(q.type || '') && ['turn', 'nominate'].includes(mode));
-            sub = multiTurn ? (st.currentAnswerer === myPlayerId ? 'もう一度あなたの番です' : 'あなたの番が来たら、また答えられます')
+            sub = multiTurn && mode === 'nominate' && !roomConfig.multiKeep ? 'また指名されたら答えられます'
+                : multiTurn ? (st.currentAnswerer === myPlayerId ? 'もう一度あなたの番です' : 'あなたの番が来たら、また答えられます')
                 : mode === 'buzz' && pen === 'none' && roomConfig.buzzWrongAction !== 'end' ? 'まもなく、もう一度押せます'
                 : mode === 'buzz' && pen === 'rest' ? `次の${parseInt(roomConfig.buzzRestCount) || 1}問は休み` // 前は「もう答えられません」
                 : 'この問題はもう答えられません';

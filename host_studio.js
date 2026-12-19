@@ -2326,6 +2326,7 @@ App.Studio = {
                 return;
             }
         }
+        let killed = false;
         Object.entries(players || {}).forEach(([pid, p]) => {
             // 部分点の人は、最初はミスに数えない（ルールの誤答「部分点の人」）
             if (!p || p.isAlive === false || p.cleared || !window.App.RuleEngine.isMiss(conf, p)) return;
@@ -2347,11 +2348,18 @@ App.Studio = {
                 }
                 update.isAlive = false;
                 aliveLeft -= 1;
+                killed = true;
                 this._survivalOutQ[qKey] = (this._survivalOutQ[qKey] || []).concat(pid);
                 App.Ui.showToast(`${p.name || '---'} さんが${dq ? '失格' : '脱落'}しました`);
             }
             window.db.ref(`rooms/${roomId}/players/${pid}`).update(update);
         });
+        // 順番で同じ問題を回している間に残りが1人になったら、その問題を締めて正解発表へ（前は1人で回り続けた 2026-12-19 通し試し 7）
+        if (!dq && killed && aliveLeft <= 1 && conf.mode === 'turn' && [2, 3].includes(this.currentStepId)) {
+            App.Ui.showToast('残り1人（正解発表へ）');
+            window.db.ref(`rooms/${roomId}/status`).update({ currentAnswerer: null, currentAnswererName: null });
+            setTimeout(() => { if (this.currentStepId === 2 || this.currentStepId === 3) this.setStep(5); }, 1200);
+        }
     },
 
     // セット開始時: ミス回数を数え直す（前のセットの脱落者＝番組の
@@ -2912,7 +2920,9 @@ App.Studio = {
                     this.recordWinner(turnPlayerId, p.name, gain);
                 });
 
-                this.turnIndex = (this.turnIndex + 1) % this.turnOrder.length;
+                // 脱落した人・勝ち抜けた人は飛ばす（2026-12-19 通し試し 7）
+                { const tk = this._turnTried; this._turnTried = null; const nx = this._nextEligibleTurnIndex(this.turnIndex, false); this._turnTried = tk;
+                  this.turnIndex = nx === null ? (this.turnIndex + 1) % this.turnOrder.length : nx; }
                 const nextPlayerId = this.turnOrder[this.turnIndex];
                 const nextPlayerName = (App.Data.players && App.Data.players[nextPlayerId])
                     ? App.Data.players[nextPlayerId].name : '---';
@@ -5099,7 +5109,11 @@ App.Studio = {
 
                 if (shouldAdvanceInQuestion) {
                     // Dobon/Multi: move to next player within the same question
-                    this.turnIndex = (this.turnIndex + 1) % this.turnOrder.length;
+                    //   脱落した人・勝ち抜けた人は飛ばす（前は1つずつ回して、サバイバルで脱落した人にも番が回った 2026-12-19 通し試し 7）
+                    const triedKeep = this._turnTried; this._turnTried = null;
+                    const nx = this._nextEligibleTurnIndex(this.turnIndex, false);
+                    this._turnTried = triedKeep;
+                    this.turnIndex = nx === null ? (this.turnIndex + 1) % this.turnOrder.length : nx;
                     const nextPlayerId = this.turnOrder[this.turnIndex];
                     const nextPlayerName = (App.Data.players && App.Data.players[nextPlayerId])
                         ? App.Data.players[nextPlayerId].name : '---';

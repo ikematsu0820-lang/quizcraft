@@ -183,6 +183,8 @@ App.Trial = {
                         { t: '〇 一覧外', cls: 'sub', el: judge.querySelector('.hc-judge-ok'), k: 'ok' },
                         { t: '既出', cls: 'sub', el: judge.querySelector('.hc-judge-dup'), k: 'dup' },
                         { t: '✕ 不正解', cls: 'ngj', el: judge.querySelector('.hc-judge-ng'), k: 'ng' }];
+                    // 途中で打ち切る「正解を表示」も（本番は判定の下に出ている。前はお試しで押せず、全部当たるまで終われなかった）
+                    if (main && main.offsetParent !== null && /正解を表示/.test(main.textContent || '')) btns.push({ t: '正解を表示', cls: 'sub', el: main, k: 'main' });
                 }
             } catch (e) { /* noop */ }
         } else if (main && main.offsetParent !== null) {
