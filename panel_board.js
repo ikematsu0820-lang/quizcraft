@@ -1455,6 +1455,7 @@ App.PanelBoard = {
                             const face = faceImg || (p.label ? `<span class="pbv-label">${esc(p.label)}</span>` : `<span class="pbv-big">${i + 1}</span>`);
                             return `<div class="pbv-panel ${cls}${p.c ? ' own' : ''}${isSel ? ' sel' : ''}${inLine ? ' line' : ''}${p.stamp ? ' stamped' : ''}${faceImg ? ' imgface' : ''}${anim}"${p.c ? ` style="--own:${p.c}"` : ''}>
                                 ${p.label || faceImg || (p.answer !== null && p.answer !== undefined) ? `<span class="pbv-no">${i + 1}</span>` : ''}
+                                ${!pb.board && !pb.countScore && p.pts !== null && p.pts !== undefined && p.pts !== '' && !isNaN(Number(p.pts)) ? `<span class="pbv-pts">${esc(p.pts)}点</span>` : ''}
                                 ${p.stamp ? `${faceImg || p.label ? face : ''}<span class="pbv-stamp">${esc(p.stamp)}</span>${p.by && p.r === 'ok' ? `<span class="pbv-sub">${esc(p.by)}</span>` : ''}`
                                 : p.answer !== null && p.answer !== undefined
                                     ? `${(q.panels && q.panels[i] && q.panels[i].img) ? `<img class="pbv-img" src="${q.panels[i].img}" alt="">` : ''}<span class="pbv-ans">${esc(p.answer)}</span><span class="pbv-sub">${[p.label, p.by && p.r === 'ok' ? p.by : ''].filter(Boolean).map(esc).join('・')}</span>`
