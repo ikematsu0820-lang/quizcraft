@@ -20,12 +20,12 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     window.__fakeDb.ref('saved_sets/S').set(sets);
   });
   await p.evaluate(() => window.App.Dashboard.openSavedItems()); await p.waitForTimeout(1200);
-  const tap = async (label) => { await p.evaluate((l) => { const b = [...document.querySelectorAll('button')].filter(x => x.offsetParent && x.textContent.trim() === l).pop(); b && b.click(); }, label); await p.waitForTimeout(400); };
+  const tap = async (label) => { await p.evaluate((l) => { const b = [...document.querySelectorAll('button')].filter(x => x.offsetParent && (x.textContent.trim() === l || x.querySelector('.qd-lb')?.textContent.trim() === l)).pop(); b && b.click(); }, label); await p.waitForTimeout(400); };
   const typeIn = async (v) => { await p.evaluate((v) => { const i = [...document.querySelectorAll('input')].filter(x => x.offsetParent).pop(); i.value = v; }, v); await tap('決定'); };
   // 1つ目: 新しいフォルダ「本番用」
   p.evaluate(() => window.App.Dashboard.pickFolder('k1')); await p.waitForTimeout(400);
   await p.screenshot({ path: `${OUT}/folders-pick.png` });
-  await tap('＋ 新しいフォルダ'); await typeIn('本番用'); await p.waitForTimeout(500);
+  await tap('新しいフォルダ'); await typeIn('本番用'); await p.waitForTimeout(500);
   // 2つ目: 今ある「本番用」へ
   p.evaluate(() => window.App.Dashboard.pickFolder('k2')); await p.waitForTimeout(400);
   await tap('本番用'); await p.waitForTimeout(500);
