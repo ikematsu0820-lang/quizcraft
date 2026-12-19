@@ -176,8 +176,9 @@ App.Trial = {
                     const list = Array.isArray(qq.correct) ? qq.correct : [qq.correct];
                     const opened = S.revealedMultiIndices || {};
                     const rank = /^ranking/.test(qq.type);
-                    const items = list.map((a, i) => ({ a, i })).filter(x => !opened[x.i] && x.a !== undefined && x.a !== '')
-                        .map(x => ({ t: `〇 ${rank ? `${x.i + 1}位 ` : ''}${x.a}`, cls: 'okj', run: () => S.toggleMultiAnswer(x.i), k: 'ma' + x.i }));
+                    // 画像だけの答え（文字なし）は番号で
+                    const items = list.map((a, i) => ({ a, i })).filter(x => !opened[x.i] && x.a !== undefined && x.a !== null)
+                        .map(x => ({ t: `〇 ${rank ? `${x.i + 1}位 ` : ''}${String(x.a).trim() || (rank ? '' : `${x.i + 1}番`)}`.trim(), cls: 'okj', run: () => S.toggleMultiAnswer(x.i), k: 'ma' + x.i }));
                     btns = [...items,
                         { t: '〇 一覧外', cls: 'sub', el: judge.querySelector('.hc-judge-ok'), k: 'ok' },
                         { t: '既出', cls: 'sub', el: judge.querySelector('.hc-judge-dup'), k: 'dup' },

@@ -368,7 +368,7 @@ App.CreatorMobile = {
     finish: function () {
         const C = this.C();
         const qs = window.App.Data.createdQuestions;
-        const text = (document.getElementById('question-text')?.value || '').trim();
+        const text = C.hasDraftQ(); // 画像だけの問題も追加する
         // パネルの盤面は、問題文（盤面の題）が空でも、マスに書いてあれば追加してから保存する
         //   （前は題が空だと盤面を足さずに保存し、盤面が丸ごと消えていた）
         const PB = window.App.PanelBoard;
@@ -460,7 +460,7 @@ App.CreatorMobile = {
         const qs = window.App.Data.createdQuestions;
         // まだ1問も無いまま形式選択から来た時は、形式選択に戻る（書きかけがあれば確認が出る）
         if (this._fromSelect && !qs.length) { document.getElementById('creator-back-btn')?.click(); return; }
-        const text = (document.getElementById('question-text')?.value || '').trim();
+        const text = C.hasDraftQ(); // 画像だけの問題も追加する（前は一覧へ戻ると消えた）
         if (C.editingIndex === null) {
             if (text) {
                 const before = qs.length;

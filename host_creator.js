@@ -363,7 +363,7 @@ window.App.Creator = {
         const qTextEl = document.getElementById('question-text');
         const qText = qTextEl ? qTextEl.value.trim() : '';
         if (this.editingIndex === null) {
-            if (qText !== '') return true;
+            if (qText !== '' || this.hasDraftQ()) return true; // 画像だけの問題も書きかけ（離れる前に確かめる）
         } else {
             // 既存の問題を編集中 — 問題文が元のままなら書きかけではない
             const cur = qs[this.editingIndex];
@@ -2347,12 +2347,12 @@ window.App.Creator = {
             newQ.correct = ans ? ans.split(/[,、，]/).map(s => s.trim()).filter(s => s) : [];
 
             const opts = [];
-            document.querySelectorAll('.assoc-text-input').forEach(inp => { if (inp.value.trim()) opts.push(inp.value.trim()); });
+            document.querySelectorAll('.assoc-text-input').forEach(inp => { if (inp.value.trim() || this.rowImg(inp.closest('.assoc-row'))) opts.push(inp.value.trim()); });
             newQ.c = opts;
             newQ.q = window.App.assocQ(newQ);
         } else if (normalizedType.startsWith('multi') || normalizedType.startsWith('ranking')) {
             const opts = [];
-            document.querySelectorAll('.multi-text-input').forEach(inp => { if (inp.value.trim()) opts.push(inp.value.trim()); });
+            document.querySelectorAll('.multi-text-input').forEach(inp => { if (inp.value.trim() || this.rowImg(inp.closest('.multi-row'))) opts.push(inp.value.trim()); });
             newQ.c = opts; newQ.correct = opts;
         } else if (normalizedType === 'numgame') {
             newQ.items = this.readNumGameItems();
@@ -2454,11 +2454,11 @@ window.App.Creator = {
             const ans = ((document.getElementById('creator-assoc-answer') || {}).value || '').trim();
             data.correct = ans ? ans.split(/[,、，]/).map(s => s.trim()).filter(s => s) : [];
             const opts = [];
-            document.querySelectorAll('.assoc-text-input').forEach(inp => { if (inp.value.trim()) opts.push(inp.value.trim()); });
+            document.querySelectorAll('.assoc-text-input').forEach(inp => { if (inp.value.trim() || this.rowImg(inp.closest('.assoc-row'))) opts.push(inp.value.trim()); });
             data.c = opts;
         } else if (type.startsWith('multi') || type.startsWith('ranking')) {
             const opts = [];
-            document.querySelectorAll('.multi-text-input').forEach(inp => { if (inp.value.trim()) opts.push(inp.value.trim()); });
+            document.querySelectorAll('.multi-text-input').forEach(inp => { if (inp.value.trim() || this.rowImg(inp.closest('.multi-row'))) opts.push(inp.value.trim()); });
             data.c = opts; data.correct = opts;
         } else if (type === 'numgame') {
             data.items = this.readNumGameItems(true);
@@ -2474,7 +2474,13 @@ window.App.Creator = {
         return data;
     },
 
-    // 行に画像が入っているか（選択肢・並べ替えは画像だけの行も1つの項目に数える — item_image.js）
+    // 行に画像が入っているか — 画像を入れられる行は、文字が空でも画像だけの項目として残す（2026-12-19 持ち主: 画像を入れたら消えないように）
+    // 書いている問題があるか（問題文か、問題の画像）— 画像だけの問題も、一覧へ戻る・保存する時に追加する
+    hasDraftQ: function () {
+        const t = (document.getElementById('question-text')?.value || '').trim();
+        const QI = window.App.QuestionImage;
+        return !!(t || (QI && QI.current && QI.supports && QI.supports()));
+    },
     rowImg: function (row) {
         return !!(row && row._img && window.App.ItemImage && window.App.ItemImage.supports());
     },

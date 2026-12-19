@@ -6,7 +6,7 @@
  *             → q.cImg（q.c と同じ並び）。パネルは panel_board.js が panels[].img に入れる
  *   見せ方:   見た目の「選択肢」の「画像の見せ方（画像と文字／画像だけ）」「画像の大きさ」
  *             （design.cImgMode / cImgSize）。モニターは viewer.js の描画の後に足す
- * 選択肢・並べ替えは画像だけの行も項目にする（文字は空）。多答・連想は文字が必須（答えの判定に使う）。
+ * 画像だけの行も項目にする（文字は空。画像を入れたら消さない — 2026-12-19 持ち主）。
  * 「画像だけ」はモニターで文字を隠すだけ。
  * =======================================================*/
 
@@ -188,8 +188,8 @@ App.ItemImage = {
         const out = [];
         this.rows().forEach(row => {
             const txt = (row.querySelector(sel)?.value || '').trim();
-            // 選択肢・並べ替えは画像だけの行も項目に数える（host_creator.js の保存と同じ並び）
-            if (txt || keepEmpty || (row._img && (k === 'choice' || k === 'sort'))) out.push(row._img || null);
+            // 画像だけの行も項目に数える（host_creator.js の保存と同じ並び）
+            if (txt || keepEmpty || row._img) out.push(row._img || null);
         });
         return out.some(Boolean) ? out : null;
     },

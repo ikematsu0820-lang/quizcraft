@@ -834,7 +834,7 @@ App.PanelBoard = {
                 const raw = (row.querySelector('.pbq-pts')?.value || '').trim();
                 const pq = (row.querySelector('.pbq-q')?.value || '').trim();
                 const answer = (row.querySelector('.pbq-a')?.value || '').trim();
-                if (!pq && !answer && !keepEmpty) return;
+                if (!pq && !answer && !row._img && !keepEmpty) return; // 画像だけのマスも残す
                 const item = { label: name, pts: raw === '' ? '' : Number(raw), pq, answer };
                 if (row._img) item.img = row._img;
                 out.push(item);
@@ -932,7 +932,7 @@ App.PanelBoard = {
             const raw = (row.querySelector('.pb-pts')?.value || '').trim();
             const pqEl = row.querySelector('.pb-pq');
             const pq = (pqEl ? pqEl.value : row.dataset.pq || '').trim();
-            if (!label && !answer && !(this.panelQ && pq) && !keepEmpty) { if (keepHoles) holes++; return; } // 先頭の空きも残す（前は1枚目より前の空きが詰まり、盤面の位置がずれた）
+            if (!label && !answer && !(this.panelQ && pq) && !row._img && !keepEmpty) { if (keepHoles) holes++; return; } // 先頭の空きも残す（前は1枚目より前の空きが詰まり、盤面の位置がずれた）
             for (; holes > 0; holes--) out.push({ label: '', answer: '', pts: '', blank: true });
             const p = { label, answer, pts: raw === '' ? '' : Number(raw) };
             if (pq) p.pq = pq;

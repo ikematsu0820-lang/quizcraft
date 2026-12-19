@@ -383,8 +383,7 @@ App.CreatorDesktop = {
         const C = this.C();
         const qs = window.App.Data.createdQuestions;
         if (C.editingIndex !== null) return true; // 既存の問題は C.edit() が自動で反映する
-        const text = (document.getElementById('question-text')?.value || '').trim();
-        if (!text) return true;
+        if (!C.hasDraftQ()) return true; // 画像だけの問題も書きかけに数える
         if (!(await window.App.Dialog.confirm('書きかけの問題があります。追加してから移動しますか？\n（「追加しない」を選ぶと、書きかけの内容は消えます）', { ok: '追加して移動', cancel: '追加しない' }))) return true;
         const before = qs.length;
         C.add();
