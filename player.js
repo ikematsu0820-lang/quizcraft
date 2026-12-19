@@ -691,6 +691,12 @@ function startPlayerListener(roomId, playerId) {
                             ? { fontFamily: qd.fontFamily, accentColor: qd.accentColor || (window.App.Themes.faintColor(qd.qBorderColor) ? '' : qd.qBorderColor), mainBgColor: qd.mainBgColor, qTextColor: qd.qTextColor }
                             : { fontFamily: qd.fontFamily });
                         if (pv) pv.classList.toggle('pth', useColor && !!(qd.themeId || qd.accentColor));
+                        // セットの色（アクセント、無ければ問題枠の色）を、解答者の札・決定・PUSH・最終結果の色に（2026-12-19 持ち主の決定）
+                        const T = window.App.Themes;
+                        const setColor = useColor ? (qd.accentColor || (T.faintColor(qd.qBorderColor) ? '' : qd.qBorderColor) || '') : '';
+                        const ok = /^#[0-9a-f]{6}$/i.test(setColor);
+                        if (ok) { document.body.style.setProperty('--pl-accent', setColor); document.body.style.setProperty('--pl-on-accent', T.textOn(setColor)); if (pv) pv.style.setProperty('--grad-primary', setColor); }
+                        else { document.body.style.removeProperty('--pl-accent'); document.body.style.removeProperty('--pl-on-accent'); if (pv) pv.style.removeProperty('--grad-primary'); }
                     }
                     resolvePlayerSounds(q, roomId);
                     if (window.App && window.App.Sfx) window.App.Sfx.setFromDesign(q.design);
@@ -1334,7 +1340,7 @@ function updateUI() {
                         <div style="text-align:center;background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:14px;padding:14px;">
                             <div style="font-size:0.8em;color:#94a3b8;margin-bottom:6px;">${st.bjPickedPlayerName || ''} ${isStand ? 'がスタンド' : 'が引いたパネル'}</div>
                             ${isStand
-                                ? `<div style="font-size:1.6em;font-weight:900;color:#7c3aed;">スタンド</div>`
+                                ? `<div style="font-size:1.6em;font-weight:900;color:var(--pl-accent, #7c3aed);">スタンド</div>`
                                 : `<div style="font-size:2.5em;font-weight:900;color:#d97706;">${st.bjPickedCard || '?'}</div>
                                    <div style="font-size:0.85em;color:#94a3b8;margin-top:4px;">+${st.bjPickedValue || 0}pt</div>`}
                         </div>
@@ -1817,7 +1823,7 @@ function renderBlackjackCards(st, p) {
         container.innerHTML = `
             <div style="padding:20px 16px;font-family:sans-serif;display:flex;flex-direction:column;gap:14px;">
                 <div style="background:${isStandAnswer ? 'rgba(124,58,237,0.08)' : 'rgba(22,163,74,0.08)'};border:1.5px solid ${isStandAnswer ? 'rgba(124,58,237,0.3)' : 'rgba(22,163,74,0.3)'};border-radius:16px;padding:16px;text-align:center;">
-                    <div style="font-size:0.8em;font-weight:700;letter-spacing:0.1em;color:${isStandAnswer ? '#7c3aed' : '#16a34a'};margin-bottom:8px;">${isStandAnswer ? 'スタンドしました' : '✓ パネルを選択しました'}</div>
+                    <div style="font-size:0.8em;font-weight:700;letter-spacing:0.1em;color:${isStandAnswer ? 'var(--pl-accent, #7c3aed)' : '#16a34a'};margin-bottom:8px;">${isStandAnswer ? 'スタンドしました' : '✓ パネルを選択しました'}</div>
                     ${pickedName ? `<div style="font-size:2em;font-weight:900;color:#d97706;">${pickedName}</div>` : ''}
                 </div>
                 <div style="text-align:center;color:#9ca3af;font-size:0.85em;">発表を待っています...</div>
@@ -1877,7 +1883,7 @@ function renderBlackjackCards(st, p) {
             </div>
 
             <!-- Stand button -->
-            <button id="bj-stand-btn" style="width:100%;padding:16px;border-radius:14px;border:2px solid rgba(124,58,237,0.3);background:rgba(124,58,237,0.06);color:#7c3aed;font-size:1em;font-weight:700;cursor:pointer;letter-spacing:0.04em;transition:all 0.2s;">
+            <button id="bj-stand-btn" style="width:100%;padding:16px;border-radius:14px;border:2px solid color-mix(in srgb, var(--pl-accent, #7c3aed) 30%, transparent);background:color-mix(in srgb, var(--pl-accent, #7c3aed) 6%, transparent);color:var(--pl-accent, #7c3aed);font-size:1em;font-weight:700;cursor:pointer;letter-spacing:0.04em;transition:all 0.2s;">
                 スタンド（このまま勝負）
             </button>
             ` : `
@@ -2555,7 +2561,7 @@ function renderPlayerQuestion(q, roomId, playerId) {
                 btn.style.alignItems = 'center';
                 // 色はCSSの値で（PCは暗い面 — style_player.css の --pls-*）
                 btn.style.border = 'var(--pls-line, 2.5px solid #d4d8e0)';
-                btn.style.borderLeft = '6px solid #2979ff';
+                btn.style.borderLeft = '6px solid var(--pl-accent, #2979ff)';
                 btn.style.background = 'var(--pls-bg, #ffffff)';
                 btn.style.color = 'var(--pls-ink, #1a1a2e)';
                 btn.style.borderRadius = '12px';
@@ -2569,7 +2575,7 @@ function renderPlayerQuestion(q, roomId, playerId) {
                 btn.style.cursor = 'pointer';
 
                 // 上の枠に入る記号（A〜）を項目にも付ける — 枠に「B D A C」と出ても、どれがBか分かるように
-                btn.innerHTML = `<span style="display:flex; align-items:center; gap:10px;"><b style="flex:none; display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; border-radius:8px; background:#2979ff; color:#fff; font-size:0.9em;">${itemData.label}</b><span>${itemData.txt}</span></span>`;
+                btn.innerHTML = `<span style="display:flex; align-items:center; gap:10px;"><b style="flex:none; display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; border-radius:8px; background:var(--pl-accent, #2979ff); color:var(--pl-on-accent, #fff); font-size:0.9em;">${itemData.label}</b><span>${itemData.txt}</span></span>`;
 
                 btn.onclick = () => {
                     if (currentSelection.includes(itemData.label)) return; // Already selected

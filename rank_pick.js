@@ -365,7 +365,7 @@ App.RankPick = {
                 bets.querySelectorAll('button').forEach(b => {
                     const on = b.dataset.bet === hb.bet;
                     b.classList.toggle('on', on);
-                    if (on) { b.style.setProperty('background', '#2979ff', 'important'); b.style.setProperty('color', '#ffffff', 'important'); }
+                    if (on) { b.style.setProperty('background', 'var(--pl-accent, #2979ff)', 'important'); b.style.setProperty('color', 'var(--pl-on-accent, #ffffff)', 'important'); }
                     else { b.style.removeProperty('background'); b.style.removeProperty('color'); }
                 });
             }
