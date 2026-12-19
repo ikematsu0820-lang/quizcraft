@@ -276,6 +276,12 @@ App.RuleEngine = {
     },
 
     // 使えなくなった設定を既定に戻す。戻したものの説明を返す（画面で知らせる）。
+    // 順番で外した時に次の人へ回すか。決めていないセットは、連想だけ次の人へ（2026-12-19 持ち主の通し試し R3）
+    turnWrongNext: function (conf, qType) {
+        conf = conf || {};
+        if (conf.turnWrongAction) return conf.turnWrongAction === 'next';
+        return !conf.slideshow && String(qType || '').startsWith('assoc');
+    },
     normalize: function (conf, questions) {
         if (!conf) return [];
         let ctx = this.context(conf, questions);
@@ -363,6 +369,8 @@ App.RuleEngine = {
             changed.push('「正解した人は抜けて続ける」なので、誤答しても問題は継続（他の人が解答可）にしました');
         }
         if (conf.turnWrongAction && !this.can('turnWrong', ctx).ok) delete conf.turnWrongAction;
+        // 連想の順番は、外したら次の人へ（ヒントが増えた所で次の人が挑む）。初めの値だけ（「終了」を選んだセットはそのまま 2026-12-19 持ち主の通し試し R3）
+        if (ctx.mode === 'turn' && ctx.isAssoc && !conf.turnWrongAction && !conf.slideshow && this.can('turnWrong', ctx).ok) conf.turnWrongAction = 'next';
         if (conf.tieBreak === 'time' && !this.can('tieBreakTime', ctx).ok) {
             conf.tieBreak = 'none';
             changed.push('今の解答権に合わない「同点は解答時間で決める」をオフにしました');
@@ -725,7 +733,7 @@ App.RuleEngine = {
         }
         if (ctx.mode === 'nominate' && c.multiKeep && ctx.isMulti) wrong.push(`指名した人は${Number(c.answerSec) || 30}秒の間に何個でも答えられる（同じ答えは数えない）`);
         if (ctx.mode === 'nominate' && c.stealOnMiss) wrong.push(`指名の人が外したら早押しで横取り${Number(c.stealBonus) > 0 ? `（正解で+${c.stealBonus}点）` : ''}`);
-        if (ctx.mode === 'turn' && this.can('turnWrong', ctx).ok) wrong.push(c.turnWrongAction === 'next' ? '誤答したら次の人に解答権が移る' : '誤答したらその問題は終わり');
+        if (ctx.mode === 'turn' && this.can('turnWrong', ctx).ok) wrong.push(this.turnWrongNext(c, ctx.firstType) ? '誤答したら次の人に解答権が移る' : '誤答したらその問題は終わり');
         const loss = this.wrongLoss(c, {});
         if (loss > 0) wrong.push(`${loss}点減点`);
         if (wrong.length) parts.push(wrong.join('・') + '。');

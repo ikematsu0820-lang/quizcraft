@@ -201,6 +201,23 @@ App.Trial = {
                 return false;
             };
             btns = [{ t: main.innerText.replace(/\s+/g, ' ').trim(), cls: 'ok', el: main, k: 'main', off: main.disabled && !hd.getElementById('turn-order-setup'), pre }];
+            // 一斉の手書き・口頭: 本番は司会者の机で答えた人ごとに〇✕。お試しは見えないので、判定できる時はここに写す
+            //   （前は出ず、解答を表示 → そのまま正解表示で点が0だった 2026-12-19 持ち主の通し試し R4）
+            let dj = [...hd.querySelectorAll('button[data-desk-judge]')];
+            // 机で名前を選ぶまで〇✕は押せない — まだ判定していない人（光っている名前）を先に選ぶ
+            if (dj.length === 2 && dj[0].offsetParent !== null && dj[0].style.cursor !== 'pointer') {
+                const glow = [...(dj[0].closest('[id]')?.parentElement || hd).querySelectorAll('button')].find(x => x.offsetParent !== null && /220,\s*192,\s*120/.test(x.style.color));
+                if (glow) { glow.click(); dj = [...hd.querySelectorAll('button[data-desk-judge]')]; }
+            }
+            if (dj.length === 2 && dj[0].offsetParent !== null && dj[0].style.cursor === 'pointer') {
+                try {
+                    const W = this.ov.querySelector('.tr-f-host').contentWindow;
+                    const sid = W.App.Studio._deskSelected;
+                    const nm = (((W.App.Data.players || {})[sid]) || {}).name;
+                    if (nm) hint = `${nm} さんの解答を判定`;
+                } catch (e) { /* noop */ }
+                btns.unshift({ t: '〇 正解', cls: 'okj', el: dj[0], k: 'dok' }, { t: '✕ 不正解', cls: 'ngj', el: dj[1], k: 'dng' });
+            }
         }
         // 指名の遊び方: 本番は司会者が参加者の一覧で名前を押して指名する。お試しは司会者の画面が見えないので、
         //   誰にも解答権が無い間は「◯◯を指名」をここに並べる（パネルの指名も同じ）

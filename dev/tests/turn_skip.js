@@ -7,8 +7,10 @@ const FAKEFB = path.resolve(__dirname, '../fakefb.js');
 const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
 const QS = {
   sort: { type: 'sort', q: '北から順に', c: ['北海道', '東京', '大阪', '沖縄'], correct: 'ABCD' },
+  assocw: { type: 'assoc_written', q: 'これは何？', c: ['黄色い', '細長い', '猿が好き'], correct: ['バナナ'] },
   assoc: { type: 'assoc', q: 'これは何？', c: ['黄色い', '細長い', '猿が好き'], correct: ['バナナ'] },
   choice: { type: 'choice', q: '日本一大きい湖は？', c: ['琵琶湖', '霞ヶ浦', '浜名湖', '宍道湖'], correct: [0], correctIndex: 0 },
+  freew: { type: 'free_written', q: '日本の首都は？', correct: ['東京'] },
   free: { type: 'free_oral', q: '日本の首都は？', correct: ['東京'] },
   multi: { type: 'multi_oral', q: '果物の名前', c: ['りんご', 'バナナ', 'ぶどう'], correct: ['りんご', 'バナナ', 'ぶどう'] },
   rank: { type: 'sort', rp: 'bet', bets: ['tri'], bet: 'tri', q: '売上ランキング', c: ['いちご', 'りんご', 'みかん', 'もも', 'ぶどう'], correct: '' },
@@ -33,10 +35,18 @@ const QS = {
     const t = await bar(); const s = await st();
     const pl = await (async () => { const f = p.frames().find(f => /autoName/.test(f.url())); return f ? f.evaluate(() => { const v = document.getElementById('player-game-view'); return v ? (v.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 70) : ''; }).catch(() => '') : ''; })();
     log.push(`${i} ${t} || ${s} || あなたの画面: ${pl}`);
+    if (process.env.HOSTBTN && /reveal_player/.test(s)) log.push('  HOST ' + await p.evaluate(() => { const D = document.querySelector('#trial-ov .tr-f-host').contentDocument; return [...D.querySelectorAll('button[data-desk-judge]')].map(x => x.textContent + ' op=' + !!x.offsetParent + ' cur=' + x.style.cursor).join(' , '); }));
     if (process.env.SHOT && Number(process.env.SHOT) === i) await p.screenshot({ path: path.join(OUT, `turn-skip-${kind}.png`) });
     if (process.env.DBG) log.push('  DBG ' + await p.evaluate(() => { const W = document.querySelector('#trial-ov .tr-f-host').contentWindow; const q = W.App.Data.studioQuestions[W.App.State.currentQIndex]; return JSON.stringify({ rpBy: W.App.Data.currentConfig.rpBy, rpN: W.App.Data.currentConfig.rpN, corr: q && q.correct, need: W.App.RankPick.needsResult(q) }); }));
     if (/もう一度|結果発表|位を発表/.test(t)) break;
     const pf = p.frames().find(f => /autoName/.test(f.url()));
+    // WRITE=1: 一斉の手書きで、受付中に「あなた」が書いて送る
+    if (process.env.WRITE && pf && /^reveal_q /.test(s) && !globalThis.__wrote) {
+      const cv = await pf.$('#player-game-view canvas');
+      if (cv) { const bb = await cv.boundingBox(); const m = pf.page().mouse; await m.move(bb.x + 20, bb.y + 20); await m.down(); await m.move(bb.x + bb.width - 20, bb.y + bb.height - 20, { steps: 5 }); await m.up();
+        await pf.evaluate(() => { const sub = [...document.querySelectorAll('#player-game-view button')].find(x => x.offsetParent && /送信/.test(x.textContent) && !x.disabled); if (sub) sub.click(); });
+        globalThis.__wrote = true; await p.waitForTimeout(800); continue; }
+    }
     // 本物の解答者（あなた）の番なら、端末で答えを送る
     if (pf && /あなた/.test(s.match(/解答者=(\S+)/)?.[1] || '')) {
       await pf.evaluate(() => {

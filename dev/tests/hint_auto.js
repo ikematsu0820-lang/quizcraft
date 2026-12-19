@@ -21,6 +21,20 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await p.waitForTimeout(2500); const c = await n();
   await p.evaluate(() => { window.App.Studio.buzzWinner = null; });
   await p.waitForTimeout(2200); const d = await n();
-  console.log(`hints ${a} ${b2} paused=${c} ${d}`);
+  // 押した時のヒントの数で点（前は判定した時の数で、答えている間に開いた分だけ点が下がった 2026-12-19 R1）
+  const room = await p.evaluate(() => window.App.State.currentRoomId);
+  const pts = await p.evaluate(async (room) => {
+    const w = t => new Promise(r => setTimeout(r, t)); const S = window.App.Studio;
+    window.App.Data.currentConfig.scoreType = 'hint'; window.App.Data.currentConfig.hintPts = [5, 4, 3, 2];
+    S.revealedMultiIndices = { 0: true }; S.buzzWinner = null; S._buzzHint = null;
+    await window.__fakeDb.ref(`rooms/${room}/players/x`).set({ name: 'X', periodScore: 0, totalScore: 0 }); await w(300);
+    await window.__fakeDb.ref(`rooms/${room}/players/x`).update({ buzzTime: Date.now() }); await w(400);
+    const who = S.buzzWinner;
+    S.revealedMultiIndices = { 0: true, 1: true, 2: true }; // 答えている間にヒントが開いた
+    S.judgeBuzz(true); await w(600);
+    const v = (await window.__fakeDb.ref(`rooms/${room}/players/x`).once('value')).val();
+    return `押した人=${who} 点=${v.periodScore}`;
+  }, room);
+  console.log(`hints ${a} ${b2} paused=${c} ${d} | ${pts}`);
   await b.close();
 })();

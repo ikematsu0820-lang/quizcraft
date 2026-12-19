@@ -548,7 +548,7 @@ App.RulePanel = {
             // 早押し — 問題の扱いと、誤答した人の解答権（詳細）
             basic = this.Cfg()._modeDetailFieldsHtml('buzz', conf, ctx.qType, ctx.isDobon);
         } else if (RE.can('turnWrong', ctx).ok) {
-            const a = conf.turnWrongAction === 'next' ? 'next' : 'end';
+            const a = RE.turnWrongNext(conf, ctx.qType) ? 'next' : 'end';
             basic = this.row('誤答後', this.select('rp-turn-wrong', [
                 { v: 'end', t: '終了' },
                 { v: 'next', t: '次の人へ' },

@@ -1089,7 +1089,8 @@ App.Studio = {
         setTimeout(() => { if (this.currentStepId === 2 && !Object.values(this.revealedMultiIndices || {}).some(Boolean)) openNext(); }, 300);
         let left = sec;
         this._hintTimer = setInterval(() => {
-            if (this.buzzWinner) return; // 答えている間は止める
+            // 答えている間は止める。終わったら次のヒントまで、また最初から数える（前は解答中も数えていて、外した直後に開いた）
+            if (this.buzzWinner) { left = sec; return; }
             left -= 1;
             if (left > 0) return;
             left = sec;
@@ -3136,6 +3137,8 @@ App.Studio = {
             .sort((a, b) => this.buzzEffectiveTime(a[1]) - this.buzzEffectiveTime(b[1]));
         if (candidates.length > 0) {
             this.buzzWinner = candidates[0][0];
+            // 連想: 押した時に開いていたヒントの数で点を付ける（前は判定した時の数で、解答中に開いたヒントの分だけ点が下がった 2026-12-19 R1）
+            this._buzzHint = { qi: App.State.currentQIndex, pid: this.buzzWinner, n: Object.values(this.revealedMultiIndices || {}).filter(Boolean).length };
             const name = candidates[0][1].name;
             // 解答ボードに早押しの解答者を出して、すぐ〇✕判定できるように
             this._deskSelected = this.buzzWinner;
@@ -3173,7 +3176,9 @@ App.Studio = {
         // 横取りで正解したら +◯点（G19）
         if (this._stealFrom && Number(conf.stealBonus) > 0) return (RE ? RE.correctPoints(conf, q, info) : ((q && q.points) || 1)) + Number(conf.stealBonus);
         if (q && q.type && q.type.startsWith('assoc')) {
-            info.hint = Math.max(1, Object.values(this.revealedMultiIndices || {}).filter(Boolean).length);
+            const bh = this._buzzHint;
+            const atBuzz = bh && bh.qi === App.State.currentQIndex && p && (p.id === bh.pid || p.key === bh.pid) ? bh.n : null;
+            info.hint = Math.max(1, atBuzz !== null ? atBuzz : Object.values(this.revealedMultiIndices || {}).filter(Boolean).length);
         }
         return RE ? RE.correctPoints(conf, q, info) : ((q && q.points) || 1);
     },
@@ -3262,7 +3267,7 @@ App.Studio = {
             if (isCorrect) {
                 // 正解時
                 const winnerId = this.buzzWinner;
-                const gain = this._correctPts(p, App.Data.studioQuestions[App.State.currentQIndex]);
+                const gain = this._correctPts(Object.assign({ id: winnerId }, p), App.Data.studioQuestions[App.State.currentQIndex]);
                 const winRank = Object.keys(this._qWinners || {}).length + 1;
                 snap.ref.update({ periodScore: (p.periodScore || 0) + gain, totalScore: (p.totalScore || 0) + gain, lastResult: 'win', winRank, lastGain: gain, ...this._resultFields(p, true) });
                 this.recordWinner(winnerId, p.name, gain);
@@ -5120,7 +5125,7 @@ App.Studio = {
                         snap.ref.update({ lastAnswer: null, lastResult: null });
                     }, 1500);
 
-                } else if (!isCorrect && !isDobon && config.turnWrongAction === 'next') {
+                } else if (!isCorrect && !isDobon && window.App.RuleEngine.turnWrongNext(config, (window.App.Data.studioQuestions[window.App.State.currentQIndex] || {}).type)) {
                     // 誤答したら次の人に解答権が移る（ルール「誤答」）
                     this._turnTried = this._turnTried || {};
                     this._turnTried[playerId] = true;
