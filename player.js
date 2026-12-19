@@ -1699,7 +1699,7 @@ function renderPlayerNumGame(st, p) {
     box.innerHTML = `
         <div class="ng-head"><div class="ng-theme">${esc(ng.theme || '')}</div><div class="ng-score">${score}</div></div>
         ${status}
-        ${isBJ && canPick ? '<button type="button" class="ng-stand-btn">ここでストップ</button>' : ''}
+        ${isBJ && canPick && ng.canStop !== false ? '<button type="button" class="ng-stand-btn">ここでストップ</button>' : ''}
         <div class="ng-grid${items.length > 30 ? ' ng-dense' : ''}">${items.map((name, i) => {
             const u = used.has(i);
             const no = items.length > 30 ? `<i>No.${String(i + 1).padStart(items.length >= 100 ? 3 : 2, '0')}</i>` : '';
