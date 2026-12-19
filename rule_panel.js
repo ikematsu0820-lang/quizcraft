@@ -306,7 +306,7 @@ App.RulePanel = {
             }
             return;
         }
-        // パネル（パネル指名・パネルクイズ）は口頭で「◯番、答え」と言う形式 — 答え方は選ばない
+        // パネル（パネル指名・パネル）は口頭で「◯番、答え」と言う形式 — 答え方は選ばない
         const answerHtml = ctx.isPanel
             ? `${this.head('解答形式')}<p class="rp-fixed"><b>口頭</b></p>`
             : this.answerByHtml(answerTiles, by, ctx);
@@ -613,7 +613,7 @@ App.RulePanel = {
     },
 
     // ---------------------------------------------------------
-    // パネル指名・パネルクイズの遊び方（前は問題を書く画面にあった — 2026-12-11 ルールへ）
+    // パネル指名・パネルの遊び方（前は問題を書く画面にあった — 2026-12-11 ルールへ）
     //   次のパネル → 解答、1列そろったら → 配点、誤答したパネル → 誤答 の各タブの下に
     // ---------------------------------------------------------
     renderPanel: function () {
@@ -669,7 +669,7 @@ App.RulePanel = {
                 d.querySelector('#rp-pb-flip').onchange = (e) => { conf.panelFlip = e.target.value === 'on' || null; this.changed(); };
             });
         }
-        // 1列そろったら（パネルクイズの盤面にはない）
+        // 1列そろったら（パネルの盤面にはない）
         if (!board) {
             add('creator-inline-correct', this.head('パネル') + this.row('1列ボーナス', this.num('rp-pb-line', Number(conf.panelLine) || 0, '点', { zero: 'なし' }))
                 + this.result(Number(conf.panelLine) ? '縦・横・斜めの1列で上乗せ' : ''), (d) => {

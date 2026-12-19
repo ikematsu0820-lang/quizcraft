@@ -22,12 +22,12 @@ App.CreatorMobile = {
     _previewStep: 'question',
 
     TYPE_LABELS: {
-        free: '一問一答', assoc_group: '連想クイズ', choice: '択一', sort: '並べ替え',
-        multi_group: '多答クイズ', dobon: 'ダウト', num_group: '数字予想',
+        free: '一問一答', assoc_group: '連想', choice: '択一', sort: '並べ替え',
+        multi_group: '多答', dobon: 'ダウト', num_group: '数字予想',
     },
 
     // 作っている形式の名前と中身の量（左上・一覧の札）。形式の選び方の札（creator-q-type）だけでは
-    //   パネルクイズ・陣取り・ダウトが分からず「多答クイズ」「一問一答」と出ていたので、セットの中身から決める
+    //   パネル・陣取り・ダウトが分からず「多答」「一問一答」と出ていたので、セットの中身から決める
     formatLabel: function () {
         const qs = window.App.Data.createdQuestions || [];
         const conf = window.App.Data.currentConfig || {};
@@ -36,9 +36,9 @@ App.CreatorMobile = {
         const PB = window.App.PanelBoard, T = window.App.Territory;
         if (PB && (PB.board || qs.some(q => PB.isBoard && PB.isBoard(q)))) {
             const n = qs.reduce((a, q) => a + ((PB.isBoard && PB.isBoard(q) && q.panels) ? q.panels.length : 0), 0);
-            return { name: 'パネルクイズ', count: `パネル${n}枚` };
+            return { name: 'パネル', count: `パネル${n}枚` };
         }
-        if (PB && PB.panelSet && PB.panelSet()) return { name: 'パネルクイズ', count: `${qs.length}問` };
+        if (PB && PB.panelSet && PB.panelSet()) return { name: 'パネル', count: `${qs.length}問` };
         if (T && T.isOn && T.isOn(conf)) return { name: '陣取りパネル', count: `${qs.length}マス` };
         let info = {};
         try { info = (window.App.Config && window.App.Config.deriveTypeInfo) ? window.App.Config.deriveTypeInfo(qs) : {}; } catch (e) { info = {}; }
@@ -48,8 +48,8 @@ App.CreatorMobile = {
         if (conf.nearPin && /^free/.test(t)) return { name: '数字予想', count: `${qs.length}問` };
         if (conf.slideshow) return { name: 'スライドショー', count: `${qs.length}問` };
         if (/numgame|num_group/.test(t)) return { name: '数字予想', group: 'カード', sub: 'カウントアップ', count: `${qs.length}問` };
-        const name = /^free/.test(t) ? '一問一答' : /^assoc/.test(t) ? '連想クイズ' : /^choice/.test(t) ? '択一' : t === 'sort' ? (C.rankPick || qs.some(q => q && q.rp) ? '順位予想' : '並べ替え')
-            : /^(multi|ranking)/.test(t) ? '多答クイズ' : /numgame|num_group/.test(t) ? '数字予想' : (this.TYPE_LABELS[sel && sel.value] || '問題');
+        const name = /^free/.test(t) ? '一問一答' : /^assoc/.test(t) ? '連想' : /^choice/.test(t) ? '択一' : t === 'sort' ? (C.rankPick || qs.some(q => q && q.rp) ? '順位予想' : '並べ替え')
+            : /^(multi|ranking)/.test(t) ? '多答' : /numgame|num_group/.test(t) ? '数字予想' : (this.TYPE_LABELS[sel && sel.value] || '問題');
         return { name, count: `${qs.length}問` };
     },
 
@@ -260,13 +260,13 @@ App.CreatorMobile = {
         }
     },
 
-    // パネルクイズの盤面を書いているか（ジャンル選択モード・陣取りモード）— 下のボタンは「盤面を保存」
+    // パネルの盤面を書いているか（ジャンル選択モード・陣取りモード）— 下のボタンは「盤面を保存」
     panelBoardEdit: function () {
         const PB = window.App.PanelBoard;
         return !!(PB && (PB.board || (PB.numbered && PB.active)));
     },
 
-    // パネルクイズのセット（1セット1盤面）か
+    // パネルのセット（1セット1盤面）か
     isBoardSet: function () {
         const PB = window.App.PanelBoard;
         if (!PB) return false;
@@ -299,7 +299,7 @@ App.CreatorMobile = {
         if (index === null || index === undefined) {
             if (C.previewSlide !== 'question') C.setPreviewSlide('question');
             C.resetForm();
-            // パネルクイズの盤面がまだ無いセットは、盤面の入力から
+            // パネルの盤面がまだ無いセットは、盤面の入力から
             if (this.isBoardSet() && window.App.PanelBoard) window.App.PanelBoard.startBoardSet(C);
         } else {
             C.edit(index);
@@ -339,7 +339,7 @@ App.CreatorMobile = {
         view?.classList.toggle('cm-plain', this.plainForm());
         const no = document.getElementById('cm-head-no');
         if (board) {
-            if (el) el.textContent = 'パネルクイズの盤面';
+            if (el) el.textContent = 'パネルの盤面';
             if (no) no.textContent = '盤面';
             document.querySelectorAll('#cm-edit-head .cm-mv').forEach(b => b.classList.add('hidden'));
             if (nextBtn) nextBtn.textContent = '盤面を保存';
@@ -369,7 +369,7 @@ App.CreatorMobile = {
         const C = this.C();
         const qs = window.App.Data.createdQuestions;
         const text = (document.getElementById('question-text')?.value || '').trim();
-        // パネルクイズの盤面は、問題文（盤面の題）が空でも、マスに書いてあれば追加してから保存する
+        // パネルの盤面は、問題文（盤面の題）が空でも、マスに書いてあれば追加してから保存する
         //   （前は題が空だと盤面を足さずに保存し、盤面が丸ごと消えていた）
         const PB = window.App.PanelBoard;
         let boardDraft = false;
@@ -394,7 +394,7 @@ App.CreatorMobile = {
     next: function () {
         const C = this.C();
         const qs = window.App.Data.createdQuestions;
-        // パネルクイズは盤面を入れて、そのままセットを保存して一覧へ（次の問題は無い）
+        // パネルは盤面を入れて、そのままセットを保存して一覧へ（次の問題は無い）
         //   （前は一覧へ戻るだけで、陣取りモードは「追加して次へ」— 保存のボタンが無かった。2026-12-18）
         if (this.panelBoardEdit()) {
             const before = qs.length;
@@ -719,7 +719,7 @@ App.CreatorMobile = {
         const chip = document.getElementById('cm-type-chip');
         const boardSet = this.isBoardSet();
         if (chip) { const F = this.formatLabel(); chip.textContent = F.group || F.name; }
-        // パネルクイズは1セット1盤面 — 盤面ができたら「追加」「まとめて貼り付け」は出さない
+        // パネルは1セット1盤面 — 盤面ができたら「追加」「まとめて貼り付け」は出さない
         const hasBoard = boardSet && qs.length > 0;
         document.getElementById('cm-add-btn')?.classList.toggle('hidden', hasBoard);
         document.getElementById('cm-bulk-btn')?.classList.toggle('hidden', boardSet);
@@ -733,7 +733,7 @@ App.CreatorMobile = {
         if (count) count.textContent = this.formatLabel().count;
 
         this.renderSettingsSummary(document.getElementById('cm-settings'));
-        // パネルクイズは、ルール・デザインを右下の丸いボタンから開くので、一覧の「セットの設定」は出さない（2026-12-14 持ち主の指示）
+        // パネルは、ルール・デザインを右下の丸いボタンから開くので、一覧の「セットの設定」は出さない（2026-12-14 持ち主の指示）
         const panelSet = boardSet || !!(window.App.PanelBoard && window.App.PanelBoard.panelSet());
         document.querySelector('#cm-list-screen .cm-set-head')?.classList.toggle('hidden', panelSet);
         document.getElementById('cm-settings')?.classList.toggle('hidden', panelSet);
@@ -1472,7 +1472,7 @@ App.CreatorInput = {
         const seg = document.querySelector('#creator-view #multi-mode-seg') || document.querySelector('#creator-view #choice-ox-seg');
         let segLbl = document.getElementById('cm-mode-lbl');
         if (seg && !segLbl) { segLbl = document.createElement('span'); segLbl.id = 'cm-mode-lbl'; }
-        if (segLbl) segLbl.textContent = seg && seg.dataset.panelStyle ? '作り方' : '答え方'; // パネルクイズは陣取り／ジャンルと点数
+        if (segLbl) segLbl.textContent = seg && seg.dataset.panelStyle ? '作り方' : '答え方'; // パネルは陣取り／ジャンルと点数
         if (seg) seg.setAttribute('aria-label', segLbl.textContent); // 見出し（答え方・作り方）は出さず、読み上げだけに（2026-12-14 持ち主の指示）
         [...above.children].forEach(el => el.remove()); // 前は〇×形式をここ（一番下）に置いていた
         // 書く欄そのものが変わる切り替えは、問題文の上に（2026-12-13 持ち主と決めた。前は問題文のすぐ下）
@@ -1567,7 +1567,7 @@ App.CreatorInput = {
         const lt = !!(Mo && Mo.plainForm());
         label('cm-sec-q', qArea, (PB && PB.board) ? '' : lt ? '' : '問題文'); // 盤面の題名は欄の中に（PCと同じ）
         const qt = document.getElementById('question-text');
-        if (qt) qt.placeholder = (PB && (PB.board || PB.numbered)) ? 'タイトル' : t.startsWith('assoc') ? window.App.ASSOC_Q : '問題文'; // 連想は空なら決まりの文 // パネルクイズは1行の「タイトル」
+        if (qt) qt.placeholder = (PB && (PB.board || PB.numbered)) ? 'タイトル' : t.startsWith('assoc') ? window.App.ASSOC_Q : '問題文'; // 連想は空なら決まりの文 // パネルは1行の「タイトル」
         // 一問一答の「見出し」— 問題文の上に出す小さな見出し（ジャンル名など）。
         //   切り替えを「問題文」の横に置き、オンにしても下の欄が押し出されないように
         const chk = document.getElementById('free-title-chk');
@@ -1807,7 +1807,7 @@ App.CreatorDraft = {
         setTimeout(() => {
             App.CreatorInput.enforceMobileSize();
             App.CreatorInput.arrangeListControls(true);
-            // パネルクイズの盤面に切り替わった時など、見出しとボタンの文言を合わせ直す
+            // パネルの盤面に切り替わった時など、見出しとボタンの文言を合わせ直す
             const M = App.CreatorMobile;
             if (M.isMobile() && M.screen === 'edit') M.renderEditHead();
         }, 0);

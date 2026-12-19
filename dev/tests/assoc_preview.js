@@ -1,4 +1,4 @@
-// 確認用: 連想クイズのプレビューでヒントが見えるか
+// 確認用: 連想のプレビューでヒントが見えるか
 const path = require('path'); const fs = require('fs');
 const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
 const APP = 'file://' + path.resolve(__dirname, '../../index.html');

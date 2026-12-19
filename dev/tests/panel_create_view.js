@@ -1,4 +1,4 @@
-// 確認用: パネルクイズを作る画面の全体（スマホ・PC）— 盤面の入力が狭い枠に閉じ込められていないか、上の欄が何か分かるか、Tab の動き
+// 確認用: パネルを作る画面の全体（スマホ・PC）— 盤面の入力が狭い枠に閉じ込められていないか、上の欄が何か分かるか、Tab の動き
 const path = require('path'); const fs = require('fs');
 const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
 const APP = 'file://' + path.resolve(__dirname, '../../index.html');

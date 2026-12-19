@@ -268,7 +268,7 @@ App.CreatorDesktop = {
         if (!fmt && title) { fmt = document.createElement('span'); fmt.id = 'cp-format'; title.insertAdjacentElement('afterend', fmt); }
         if (fmt) {
             const PB = window.App.PanelBoard, conf = window.App.Data.currentConfig || {};
-            const sub = FL.name === 'パネルクイズ' && PB ? (PB.board ? 'ジャンルと点数' : '陣取り') : '';
+            const sub = FL.name === 'パネル' && PB ? (PB.board ? 'ジャンルと点数' : '陣取り') : '';
             fmt.textContent = sub ? `${FL.name} / ${sub}` : FL.group ? `${FL.group} / ${FL.sub}` : FL.name;
         }
 

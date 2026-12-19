@@ -1,4 +1,4 @@
-// 確認用: パネルクイズの作成（スマホ）— 盤面のマスを押して、そのパネルだけを書く
+// 確認用: パネルの作成（スマホ）— 盤面のマスを押して、そのパネルだけを書く
 const path = require('path'); const fs = require('fs');
 const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
 const APP = 'file://' + path.resolve(__dirname, '../../index.html');

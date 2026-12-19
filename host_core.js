@@ -43,7 +43,7 @@ window.App.QuizCheck = {
         const correct = arr(q.correct);
         if (q.panel && (t === 'choice' || t.startsWith('multi'))) {
             // パネル指名モード — パネルの文字と答えがそろっていること
-            // 盤面（パネルクイズ）の、問題文も答えも空の欄は使わないパネル — 未完成に数えない
+            // 盤面（パネル）の、問題文も答えも空の欄は使わないパネル — 未完成に数えない
             const panels = arr(q.panels).filter(p => !(p && p.blank)).filter(p => !(q.panelStyle === 'board' && p && !String(p.pq || '').trim() && !String(p.answer || '').trim()));
             if (panels.length < 1) miss.push('パネル');
             if (panels.some(p => p && !String(p.answer || '').trim())) miss.push('答え（未入力のパネルあり）');
@@ -481,7 +481,7 @@ window.App.bindEvents = function () {
                 return;
             }
             const type = card.getAttribute('data-type');
-            // パネルクイズ: まず陣取りで開き、作り方（陣取り／ジャンルと点数）は盤面の画面の上のタブで選ぶ
+            // パネル: まず陣取りで開き、作り方（陣取り／ジャンルと点数）は盤面の画面の上のタブで選ぶ
             //   （2026-12-13 持ち主の指示で、形式を押した時のダイアログからタブへ戻した — panel_board.js renderStyleTabs）
             if (type === 'panel_quiz' && window.App.Creator && window.App.PanelBoard) {
                 window.App.Creator.initWithType('multi_group');
@@ -955,11 +955,13 @@ window.App.Dashboard = {
     // needs, without embedding .questions (and its per-question design
     // audio) at all.
     // セットの形式の名前（保存したセットの一覧の札）— 中身から決める
+    // 前の名前で残っている一覧の札（saved_sets_meta.format）を今の名前に（2026-12-19 持ち主の指示で短く）
+    fmtName: function (f) { return String(f || '').replace(/^(多答|連想|パネル)クイズ$/, '$1'); },
     formatOf: function (setData) {
         const qs = Array.isArray(setData.questions) ? setData.questions
             : (setData.questions ? Object.values(setData.questions) : []);
         const conf = setData.config || {};
-        if (qs.some(q => q && (q.panelStyle === 'board' || (q.panel && Array.isArray(q.panels) && /^(multi|choice)/.test(String(q.type || '')))))) return 'パネルクイズ';
+        if (qs.some(q => q && (q.panelStyle === 'board' || (q.panel && Array.isArray(q.panels) && /^(multi|choice)/.test(String(q.type || '')))))) return 'パネル';
         if (conf.gameType === 'territory') return '陣取りパネル';
         if (conf.slideshow) return 'スライドショー'; // 前は中の形式（一問一答・択一）の名前が出ていた
         if (qs.some(q => q && (q.mode === 'dobon' || (q.type === 'choice' && q.mode === 'multi')))) return 'カード'; // ダウトと数字を足すは「カード」
@@ -969,8 +971,8 @@ window.App.Dashboard = {
         if (/^free|^letter_select/.test(t)) return '一問一答';
         if (/^choice/.test(t)) return '択一';
         if (t === 'sort') return qs.some(q => q && q.rp) ? '順位予想' : '並べ替え'; // 順位予想は並べ替えの形（rank_pick.js）
-        if (/^(multi|ranking)/.test(t)) return '多答クイズ';
-        if (/^assoc/.test(t)) return '連想クイズ';
+        if (/^(multi|ranking)/.test(t)) return '多答';
+        if (/^assoc/.test(t)) return '連想';
         return '';
     },
 
@@ -995,7 +997,7 @@ window.App.Dashboard = {
             format: this.formatOf(setData),
             size: this.dataSize(setData),
         };
-        // 中身の量の書き方をそろえる（パネルクイズは盤面1つで「1問」、陣取りはマスの数で数えていた）
+        // 中身の量の書き方をそろえる（パネルは盤面1つで「1問」、陣取りはマスの数で数えていた）
         const board = questions.find(q => q && q.panelStyle === 'board');
         if (board) meta.countLabel = `パネル${(board.panels || []).length}枚`;
         else if (setData.config && setData.config.gameType === 'territory') meta.countLabel = `${questions.length}マス`;
@@ -1051,7 +1053,7 @@ window.App.Dashboard = {
     // 一覧の見え方が前と同じなら描き直さない（並びが入れ替わってカクッとするのを防ぐ）。
     // 中身（編集・複製で使う .questions）だけは新しい物に差し替える
     _render: function () {
-        const pick = (d) => [d.key, d.title, d.format || '', d.qCount, d.countLabel || '', d.bad || 0, !!d.isPublic, d.size ? this.formatSize(d.size) : '', d.createdAt || 0, d.folder || ''];
+        const pick = (d) => [d.key, d.title, this.fmtName(d.format), d.qCount, d.countLabel || '', d.bad || 0, !!d.isPublic, d.size ? this.formatSize(d.size) : '', d.createdAt || 0, d.folder || ''];
         const sig = JSON.stringify([(this.setsData || []).map(pick), (this.progsData || []).map(d => [d.key, d.title, d.createdAt || 0])]);
         if (sig === this._sig && document.getElementById('dash-set-list')?.children.length) {
             this.itemCache = this.itemCache || {};
@@ -1125,8 +1127,8 @@ window.App.Dashboard = {
         const ts = (d) => (typeof d.createdAt === 'number') ? d.createdAt : Infinity;
         const byNew = (a, b) => ts(b) - ts(a);
         const byName = (a, b) => String(a.title || '').localeCompare(String(b.title || ''), 'ja', { numeric: true }) || byNew(a, b);
-        const fmt = (d) => d.questions ? this.formatOf(d) : (d.format || '');
-        const FMT = ['一問一答', '択一', '並べ替え', '順位予想', '多答クイズ', '連想クイズ', '数字予想', 'パネルクイズ', '陣取りパネル', 'カード', 'スライドショー'];
+        const fmt = (d) => d.questions ? this.formatOf(d) : (this.fmtName(d.format));
+        const FMT = ['一問一答', '択一', '並べ替え', '順位予想', '多答', '連想', '数字予想', 'パネル', '陣取りパネル', 'カード', 'スライドショー'];
         const fmtRank = (d) => { const i = FMT.indexOf(fmt(d)); return i < 0 ? FMT.length : i; };
         const cmp = order === 'old' ? (a, b) => -byNew(a, b)
             : order === 'name' ? byName
@@ -1156,7 +1158,7 @@ window.App.Dashboard = {
             const sizeStr = d.size ? `<span style="color:${sizeColor};">${this.formatSize(d.size)}</span>` : '';
 
             // 札は形式の名前（一問一答・択一…）。前は全部「セット」で見分けがつかなかった
-            const kind = d.questions ? this.formatOf(d) : (d.format || '');
+            const kind = d.questions ? this.formatOf(d) : (this.fmtName(d.format));
             const bad = d.questions ? window.App.QuizCheck.incompleteIn(d.questions).length : (d.bad || 0);
             const div = document.createElement('div');
             div.className = 'dash-list-item item-type-set';
@@ -1323,7 +1325,7 @@ window.App.Dashboard = {
                     <div class="dp-list">${sets.map(it => `
                         <label class="dp-row"><input type="checkbox" value="${this.esc(it.key)}">
                             <span class="dp-name">${this.esc(it.title || '名前なし')}</span>
-                            <small>${this.esc(it.folder ? `今「${it.folder}」` : (it.format || ''))}</small></label>`).join('')}</div>
+                            <small>${this.esc(it.folder ? `今「${it.folder}」` : this.fmtName(it.format))}</small></label>`).join('')}</div>
                     <div class="qd-btns"><button type="button" class="qd-btn qd-cancel" data-v="no">やめる</button><button type="button" class="qd-btn qd-ok" data-v="ok" disabled>入れる</button></div>
                 </div>`;
             const ok = ov.querySelector('[data-v="ok"]');

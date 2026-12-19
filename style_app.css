@@ -1017,7 +1017,7 @@ html:has(body.cs-on), body.cs-on { overscroll-behavior-y: none; }
 #creator-view.cm-on.cm-edit #cm-above-list:not(:empty) { margin-top: 8px; }
 .cs-tag .cs-tn { font-style: normal; margin-right: 6px; opacity: 0.6; font-size: var(--fs-xs); }
 .cs-ehead .cs-elook { flex: none; }
-/* 陣取り・パネルクイズの一覧（#cm-list-screen）も、一問一答の一覧と同じ下の帯・同じ並びに */
+/* 陣取り・パネルの一覧（#cm-list-screen）も、一問一答の一覧と同じ下の帯・同じ並びに */
 #creator-view.cm-on.cm-list #cm-list-screen .cm-add-row,
 #creator-view.cm-on.cm-list #cm-list-screen .cm-list-meta,
 #creator-view.cm-on.cm-list #cm-list-screen > .cm-section-head:not(.cm-set-head) { display: none; }

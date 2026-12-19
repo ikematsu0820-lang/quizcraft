@@ -732,7 +732,7 @@ App.Config = {
                 <span style="color:#888; font-size:0.85em;">点</span>
             </div>`;
         } else if (scoreType === 'hint') {
-            // ヒントの数は、問題作成のプレビューにある連想クイズのヒント欄の数
+            // ヒントの数は、問題作成のプレビューにある連想のヒント欄の数
             const n = Math.max(1, document.querySelectorAll('#creator-form-container .assoc-text-input').length
                 || (Array.isArray(conf.hintPts) ? conf.hintPts.length : 4));
             const saved = Array.isArray(conf.hintPts) ? conf.hintPts : [];

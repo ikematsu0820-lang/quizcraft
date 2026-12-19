@@ -35,7 +35,7 @@
 | 待合室 | `App.HostLobby` | host_lobby.js |
 | モニター | `App.Viewer`（`render(st)`, `renderQuestionLayout`, `renderDecor` …） | viewer.js |
 | 解答者 | 関数の集まり | player.js |
-| パネル指名・パネルクイズ | `App.PanelBoard` | panel_board.js |
+| パネル指名・パネル | `App.PanelBoard` | panel_board.js |
 | Wiki検索の書き方（一問一答） | `App.WikiSearch` | wiki_search.js・wiki_search.css |
 | 陣取りパネル | `App.Territory` | territory.js |
 | バラエティ枠 | `App.VarietyFrame` | variety_frame.js |

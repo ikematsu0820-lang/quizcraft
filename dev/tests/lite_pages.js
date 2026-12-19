@@ -11,7 +11,7 @@ const SETS = {
   assoc: { config: { mode: 'buzz' }, questions: [{ type: 'assoc_oral', q: '', c: ['笹', '上野動物園', '白と黒'], correct: ['パンダ'] }] },
   sort: { config: { mode: 'normal' }, questions: [{ type: 'sort', q: '小さい順に', c: ['1', '2', '3'], correct: [0, 1, 2] }] },
   rank: { config: { mode: 'normal', scoreType: 'uniform' }, questions: [{ type: 'sort', q: '売上ランキング、上位3つは？', c: ['りんご', 'みかん', 'ぶどう', 'もも', 'なし', 'いちご'], correct: 'FAD', shuffle: false, initialOrder: 'fixed', rp: 'order' }] },
-  panel: { config: { mode: 'nominate' }, questions: [{ type: 'multi_oral', q: 'パネルクイズ', panel: true, panelStyle: 'board', panelQ: true, panels: [1, 2, 3, 4].map(i => ({ label: String(i), answer: '答' + i, q: '問題' + i })), c: ['答1', '答2', '答3', '答4'], correct: ['答1', '答2', '答3', '答4'] }] },
+  panel: { config: { mode: 'nominate' }, questions: [{ type: 'multi_oral', q: 'パネル', panel: true, panelStyle: 'board', panelQ: true, panels: [1, 2, 3, 4].map(i => ({ label: String(i), answer: '答' + i, q: '問題' + i })), c: ['答1', '答2', '答3', '答4'], correct: ['答1', '答2', '答3', '答4'] }] },
   dobon: { config: { mode: 'turn' }, questions: [{ type: 'choice', multi: true, q: '関東の都県でないのは', c: ['東京', '横浜', '千葉', '埼玉'], correct: [1] }] },
   territory: { config: { mode: 'buzz', gameType: 'territory', tpRows: 3, tpCols: 3, tpPrompt: '読み' }, questions: [1, 2, 3].map(i => ({ type: 'free_oral', q: '問' + i, correct: ['答' + i], tpCell: i - 1 })) },
   written: { config: { mode: 'normal' }, questions: [{ type: 'free_written', q: '富士山の高さは？', correct: ['3,776m'] }] },

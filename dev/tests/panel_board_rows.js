@@ -1,4 +1,4 @@
-// 確認用: パネルクイズ（ジャンルと点数）— 開き直しても空の 10〜40点の行が戻る／行の点を変えると点の小さい順に並ぶ（スマホ）
+// 確認用: パネル（ジャンルと点数）— 開き直しても空の 10〜40点の行が戻る／行の点を変えると点の小さい順に並ぶ（スマホ）
 const path = require('path'); const fs = require('fs');
 const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
 const APP = 'file://' + path.resolve(__dirname, '../../index.html');

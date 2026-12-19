@@ -184,7 +184,7 @@ App.Trial = {
             btns = [{ t: main.innerText.replace(/\s+/g, ' ').trim(), cls: 'ok', el: main, k: 'main', off: main.disabled && !hd.getElementById('turn-order-setup'), pre }];
         }
         // 指名の遊び方: 本番は司会者が参加者の一覧で名前を押して指名する。お試しは司会者の画面が見えないので、
-        //   誰にも解答権が無い間は「◯◯を指名」をここに並べる（パネルクイズの指名も同じ）
+        //   誰にも解答権が無い間は「◯◯を指名」をここに並べる（パネルの指名も同じ）
         try {
             const W = this.ov.querySelector('.tr-f-host').contentWindow;
             const S = W && W.App && W.App.Studio;
@@ -264,7 +264,7 @@ App.Trial = {
             }
             return;
         }
-        // パネル指名・パネルクイズ: 仮の参加者が答える番で、まだパネルを選んでいなければ、開いていないパネルを1つ選ぶ
+        // パネル指名・パネル: 仮の参加者が答える番で、まだパネルを選んでいなければ、開いていないパネルを1つ選ぶ
         //   （前は仮の参加者の番で止まり、お試しが先に進まなかった）
         if (st.step === 'panelboard' && st.pb && !st.pb.finished && (st.pb.sel === null || st.pb.sel === undefined)) {
             const b = this.BOTS.find(x => x.id === st.currentAnswerer);

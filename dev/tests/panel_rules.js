@@ -16,7 +16,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     const w = (t) => new Promise(r => setTimeout(r, t));
     App.State.currentShowId = 'S';
     App.Ui.showView(App.Ui.views.selectType); await w(300);
-    // パネル指名はパネルクイズの「番号を指名」（2026-12-13 多答から移した）
+    // パネル指名はパネルの「番号を指名」（2026-12-13 多答から移した）
     document.querySelector('#select-type-view .type-select-card[data-type="panel_quiz"]').click(); await w(500);
     document.querySelector('#pb-style-tabs [data-style="territory"]').click(); await w(800); // 作り方は盤面の画面の上のタブ
     document.getElementById('cm-add-btn').click(); await w(800);

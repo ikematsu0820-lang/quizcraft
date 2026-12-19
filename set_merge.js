@@ -6,7 +6,7 @@
  *   → 今のセットの最後に足す。
  *   ルールと見た目は取り込み先のまま（保存する時にセットの見た目を全問にそろえる）。
  *   口頭／手書きは取り込み先に合わせる。
- *   パネルクイズ（1セット1盤面）と数字予想は、1セットで1つの遊びなので取り込まない。
+ *   パネル（1セット1盤面）と数字予想は、1セットで1つの遊びなので取り込まない。
  * =======================================================*/
 
 window.App = window.App || {};
@@ -31,7 +31,7 @@ App.SetMerge = {
     // 一覧の軽い情報（saved_sets_meta.typeCat）での大まかな分類
     CAT_OF: { free: 'free', choice: 'choice', dobon: 'choice', sort: 'sort', multi: 'multi', panel: 'multi', assoc: 'assoc' },
     // 一覧の札（saved_sets_meta.format）— 分類が分からない（unknown）セットも、札で形式が違えば出さない（並べ替えに数字予想が並んでいた）
-    FORMAT_OF: { free: '一問一答', choice: '択一', dobon: 'ダウト', sort: '並べ替え', multi: '多答クイズ', panel: 'パネルクイズ', assoc: '連想クイズ' },
+    FORMAT_OF: { free: '一問一答', choice: '択一', dobon: 'ダウト', sort: '並べ替え', multi: '多答', panel: 'パネル', assoc: '連想' },
 
     currentFamily: function () {
         const real = (window.App.Data && window.App.Data.createdQuestions) || [];
@@ -69,7 +69,7 @@ App.SetMerge = {
         const fam = this.currentFamily();
         const name = this.NAMES[fam];
         if (!fam || !name) {
-            window.App.Ui.showToast(fam === 'board' || fam === 'numgame' ? 'パネルクイズと数字予想は、1セットで1つの遊びなので取り込めません' : '先に形式を選んでください');
+            window.App.Ui.showToast(fam === 'board' || fam === 'numgame' ? 'パネルと数字予想は、1セットで1つの遊びなので取り込めません' : '先に形式を選んでください');
             return;
         }
         const showId = window.App.State.currentShowId;
@@ -80,7 +80,7 @@ App.SetMerge = {
             const meta = snap.val() || {};
             const list = Object.entries(meta)
                 .filter(([k, m]) => k !== editing && m && (m.typeCat === this.CAT_OF[fam] || m.typeCat === 'unknown' || !m.typeCat)
-                    && (!m.format || m.format === this.FORMAT_OF[fam]))
+                    && (!m.format || window.App.Dashboard?.fmtName?.(m.format) === this.FORMAT_OF[fam] || m.format === this.FORMAT_OF[fam]))
                 .sort((a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0));
             const body = ov.querySelector('.sm-body');
             if (!list.length) {

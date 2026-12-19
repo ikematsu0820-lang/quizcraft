@@ -1,4 +1,4 @@
-// 確認用: パネルクイズ（ボード・指名）の司会者と回答者、セットの切り替え後のダウト
+// 確認用: パネル（ボード・指名）の司会者と回答者、セットの切り替え後のダウト
 //   ・司会者: 多答の答えの一覧は出さず、ボードを出す。名前を押して指名できる
 //   ・回答者: 番号ではなく「パネルを押す」案内。不正解の時に「不正解」と出る
 //   ・セットを切り替えたらボードが消える。切り替えた後のダウトは1人ずつ順番に回る
@@ -18,7 +18,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   const w = (t) => h.waitForTimeout(t);
   const panels = [];
   ['地理', '歴史'].forEach(c => [10, 20].forEach(pt => panels.push({ label: c, pts: pt, pq: `${c}${pt}の問題`, answer: `${c}${pt}` })));
-  const pq = { type: 'multi_oral', q: 'パネルクイズ', panel: true, panelStyle: 'board', panelQ: true, panels, c: panels.map(p => p.answer), correct: panels.map(p => p.answer) };
+  const pq = { type: 'multi_oral', q: 'パネル', panel: true, panelStyle: 'board', panelQ: true, panels, c: panels.map(p => p.answer), correct: panels.map(p => p.answer) };
   await h.evaluate((q) => { window.open = () => null; window.App.State.currentShowId = 'S'; window.App.Studio.quickStart({ title: 'P', config: { mode: 'nominate' }, questions: [q] }); }, pq);
   await w(1200);
   const room = await h.evaluate(() => window.App.State.currentRoomId);

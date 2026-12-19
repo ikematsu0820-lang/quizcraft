@@ -1,5 +1,5 @@
 /* =========================================================
- * panel_board.js — 多答クイズの「パネル指名モード」
+ * panel_board.js — 多答の「パネル指名モード」
  *
  * プレッシャースタディ（Qさま）やファイブボンバー（ネプリーグ）のように、
  * 1問の中に番号の付いたパネルが複数並び、解答者が「4番、○○」と
@@ -35,7 +35,7 @@ App.PanelBoard = {
     },
     active: false, // 作成画面で編集中の問題がパネル指名モードか
     panelQ: false, // パネルごとに問題を出す（表＝ジャンル、選ぶと問題、正解で答えに裏返る）
-    board: false,  // パネルクイズ（ジャンル×点数の盤面。形式選択の「パネルクイズ」— 1セット1盤面）
+    board: false,  // パネル（ジャンル×点数の盤面。形式選択の「パネル」— 1セット1盤面）
 
     esc: function (v) {
         return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -62,7 +62,7 @@ App.PanelBoard = {
         return (r > 0 && c > 0) ? c : 0;
     },
 
-    // パネルクイズの盤面: ジャンル（パネルの label）ごとに列、列の中は点の小さい順。
+    // パネルの盤面: ジャンル（パネルの label）ごとに列、列の中は点の小さい順。
     // cells[行][列] = パネルの番号（無い所は null）。モニター・出題者画面・解答者画面・プレビューで共通
     boardLayout: function (panels) {
         const cats = [];
@@ -89,7 +89,7 @@ App.PanelBoard = {
     },
     CAT_COLORS: ['#e5484d', '#f76b15', '#30a46c', '#8e4ec6', '#0090ff', '#d6409f', '#12a594', '#ffb224'],
     isBoard: function (q) { return !!(q && q.panelStyle === 'board'); },
-    // パネルクイズの「番号を指名」— 番号の付いたパネルを「4番、○○」と指名する（前は多答の「パネル指名」。2026-12-13 パネルクイズへ移した）
+    // パネルの「番号を指名」— 番号の付いたパネルを「4番、○○」と指名する（前は多答の「パネル指名」。2026-12-13 パネルへ移した）
     panelSet: function () {
         return !!this.numbered || (window.App.Data.createdQuestions || []).some(q => this.is(q) && !this.isBoard(q));
     },
@@ -101,7 +101,7 @@ App.PanelBoard = {
         C.renderForm('multi_oral', { type: 'multi_oral', panel: true, panels: [] });
     },
 
-    // 形式選択の「パネルクイズ」から始めた時
+    // 形式選択の「パネル」から始めた時
     startBoardSet: function (C) {
         this.active = true;
         this.panelQ = true;
@@ -166,14 +166,14 @@ App.PanelBoard = {
         const rk = document.getElementById('multi-ranking-mode-chk');
         const isRanking = !!rk && rk.checked;
         const isMultiFamily = /^(multi|ranking)/.test(type || '') && !!rk;
-        // パネルクイズの盤面を書いている間の印（PCで盤面を16:9の小さな枠に閉じ込めない・上の欄の説明）
+        // パネルの盤面を書いている間の印（PCで盤面を16:9の小さな枠に閉じ込めない・上の欄の説明）
         const markBoard = (on) => {
             document.getElementById('creator-view')?.classList.toggle('pbq-edit', !!on);
-            // パネルクイズは1セット1盤面 — 「追加して次へ」は出さない（押すと2つ目の盤面ができていた）
+            // パネルは1セット1盤面 — 「追加して次へ」は出さない（押すと2つ目の盤面ができていた）
             const addB = document.getElementById('creator-inline-add-btn');
             if (addB) addB.style.display = on ? 'none' : 'flex';
         };
-        // パネルクイズ（3つの作り方すべて）の上の欄は「タイトル」— 1行の高さ（2026-12-14 持ち主の指示。前は「問題文」「題名（任意）」で大きな欄だった）
+        // パネル（3つの作り方すべて）の上の欄は「タイトル」— 1行の高さ（2026-12-14 持ち主の指示。前は「問題文」「題名（任意）」で大きな欄だった）
         const markTitle = (on) => {
             document.getElementById('creator-view')?.classList.toggle('pbq-title', !!on);
             const qt = document.getElementById('question-text');
@@ -193,7 +193,7 @@ App.PanelBoard = {
         if (data && data.panelStyle === 'board') { this.board = true; this.active = true; this.panelQ = true; }
         // 番号を指名のセットは、どの問題もパネル（多答の切り替えは出さない）
         if (!this.board && this.panelSet()) { this.active = true; this.numbered = true; }
-        // パネルクイズは形式そのものなので、多答の「通常／ランキング」は出さない。代わりに作り方の切り替え
+        // パネルは形式そのものなので、多答の「通常／ランキング」は出さない。代わりに作り方の切り替え
         if (this.board) {
             markBoard(true);
             markTitle(true);
@@ -237,7 +237,7 @@ App.PanelBoard = {
         tabs.querySelectorAll('button').forEach(b => { b.onclick = () => { if (b.dataset.style === cur) return; const to = b.dataset.style; const MT = window.App.ModeTabs; if (MT) MT.guard('panel', cur, to, () => this.setStyle(C, to)); else this.setStyle(C, to); }; });
     },
 
-    // パネルクイズの作り方を切り替える（上のタブ — renderStyleTabs）
+    // パネルの作り方を切り替える（上のタブ — renderStyleTabs）
     setStyle: function (C, to) {
         const c = window.App.Data.currentConfig || (window.App.Data.currentConfig = {});
         // 切り替えの光る位置はルールから決めるので、ルールを先に
@@ -250,7 +250,7 @@ App.PanelBoard = {
         try { window.App.PlayStyle && window.App.PlayStyle.updateChip(); } catch (e) { /* noop */ }
     },
 
-    // 多答の形式「通常／ランキング」— どれか1つなので、チェックではなく1つの切り替えで選ぶ（パネル指名はパネルクイズへ移した）
+    // 多答の形式「通常／ランキング」— どれか1つなので、チェックではなく1つの切り替えで選ぶ（パネル指名はパネルへ移した）
     renderModeSwitch: function (C, rk, isRanking) {
         const outside = document.getElementById('creator-outside-opts');
         const rkLabel = rk.closest('label');
@@ -544,7 +544,7 @@ App.PanelBoard = {
     },
 
     // ---------------------------------------------------------
-    // パネルクイズの作成画面 — ジャンルごとに 点・問題・答え を並べて書く
+    // パネルの作成画面 — ジャンルごとに 点・問題・答え を並べて書く
     // ---------------------------------------------------------
     // PC: 盤面を 16:9 の枠の中で小さくスクロールさせず、枠を下に伸ばして全部見せる
     fitBoardBox: function (on) {
@@ -1005,8 +1005,8 @@ App.PanelBoard = {
         if (q.type === 'multi_written') q.type = 'multi_oral'; // パネルは口で答える
         q.panelQ = this.panelQ || null;
         q.panelStyle = this.board ? 'board' : null;
-        // 盤面の上に出す題（問題文の欄）。空ならパネルクイズ
-        if (this.board && !String(q.q || '').trim()) q.q = 'パネルクイズ';
+        // 盤面の上に出す題（問題文の欄）。空ならパネル
+        if (this.board && !String(q.q || '').trim()) q.q = 'パネル';
         // 誤答したパネル・次のパネル・1列そろったら はルール（currentConfig）に。問題には持たせない
         q.panelWrong = null; q.panelPick = null; q.panelLine = null;
         // 多答として読む所（一覧・未完成の判定など）のために答えも c/correct に
@@ -1365,7 +1365,7 @@ App.PanelBoard = {
                 const oc = s.r === 'ok' && s.pid && pb.colors && pb.colors[s.pid] !== undefined ? App.PanelBoard.OWN_COLORS[pb.colors[s.pid] % App.PanelBoard.OWN_COLORS.length] : null;
                 const bg = oc ? `color-mix(in srgb, ${oc} 45%, #111)` : s.r === 'ok' ? 'rgba(34,197,94,0.25)' : s.r === 'closed' ? '#111' : sel ? 'var(--qc-accent-soft)' : 'var(--qc-s2)';
                 const bd = oc || (s.r === 'ok' ? 'var(--qc-good)' : sel ? 'var(--qc-accent)' : 'var(--qc-line)');
-                // パネルクイズは表に点を大きく（ジャンルは上の帯）
+                // パネルは表に点を大きく（ジャンルは上の帯）
                 const face = pb.board
                     ? `<div style="font-size:18px; color:var(--qc-accent); font-weight:900;">${esc(p.pts ?? '')}</div>`
                     : `<div style="font-size:11px; color:var(--qc-accent); font-weight:900;">${i + 1}</div>
@@ -1483,7 +1483,7 @@ App.PanelBoard = {
                 </div>`;
         },
 
-        // パネルクイズ: 上にジャンルの色の帯、パネルの表は点。開いたパネルは暗くして答えを薄く
+        // パネル: 上にジャンルの色の帯、パネルの表は点。開いたパネルは暗くして答えを薄く
         renderPanelQuizBoard: function (mainText, pb, st, q, o) {
             const PB = App.PanelBoard;
             const panels = pb.panels || [];
@@ -1557,24 +1557,24 @@ if (window.App.Viewer) Object.assign(window.App.Viewer, App.PanelBoard.viewer);
         };
     }
     wrap('initWithType', function () { PB.active = false; PB.board = false; PB.numbered = false; });
-    // 保存したセットを開く時も、前に開いたパネルクイズの印を消してから読む
-    // （消さないと、ふつうのセットまで「パネルクイズ」扱いになり、＋ 新しい問題・まとめて貼り付けが消えていた）
+    // 保存したセットを開く時も、前に開いたパネルの印を消してから読む
+    // （消さないと、ふつうのセットまで「パネル」扱いになり、＋ 新しい問題・まとめて貼り付けが消えていた）
     const origLoad = C.loadSet;
     if (typeof origLoad === 'function') {
         C.loadSet = function () { PB.active = false; PB.board = false; PB.numbered = false; return origLoad.apply(this, arguments); };
     }
-    // パネルクイズは1セット1盤面 — 盤面がもう有る時に「追加」はしない（直す時は一覧から開く）
-    // 盤面のタイトル（問題文の欄）は空でもよい — 空なら「パネルクイズ」を入れてから保存する
+    // パネルは1セット1盤面 — 盤面がもう有る時に「追加」はしない（直す時は一覧から開く）
+    // 盤面のタイトル（問題文の欄）は空でもよい — 空なら「パネル」を入れてから保存する
     const fillTitle = () => {
         const t = document.getElementById('question-text');
-        if ((PB.board || (PB.numbered && PB.active)) && t && !t.value.trim()) t.value = 'パネルクイズ'; // 陣取りモードも（2026-12-18）
+        if ((PB.board || (PB.numbered && PB.active)) && t && !t.value.trim()) t.value = 'パネル'; // 陣取りモードも（2026-12-18）
     };
     const origAdd = C.add;
     if (typeof origAdd === 'function') {
         C.add = function () {
             const qs = window.App.Data.createdQuestions || [];
             if (PB.board && this.editingIndex === null && qs.some(q => PB.isBoard(q))) {
-                window.App.Ui.showToast('パネルクイズは1セットに1つの盤面です。盤面を直す時は一覧から開いてください');
+                window.App.Ui.showToast('パネルは1セットに1つの盤面です。盤面を直す時は一覧から開いてください');
                 return;
             }
             fillTitle();
@@ -1621,7 +1621,7 @@ function renderPlayerPanelBoard(st, p) {
     else if (picker) status = '<div class="pbp-status mine">次のパネルを選ぶ<small>前の問題の正解者の特典</small></div>';
     else if (pb.chooser && (pb.sel === null || pb.sel === undefined)) status = `<div class="pbp-status">${esc(pb.chooserName || '---')} さんが次のパネルを選択中</div>`;
     else if (mine) {
-        // パネルクイズ（ボード）は番号がないので、ジャンルと点で伝える
+        // パネル（ボード）は番号がないので、ジャンルと点で伝える
         const selName = (i) => pb.board ? `${(panels[i] && panels[i].label) || ''} ${(panels[i] && panels[i].pts) ?? ''}点` : `${i + 1}番`;
         const hasSel = pb.sel !== null && pb.sel !== undefined;
         status = pb.board
@@ -1650,7 +1650,7 @@ function renderPlayerPanelBoard(st, p) {
     };
     let gridHtml;
     if (pb.board) {
-        // パネルクイズ: ジャンルの帯の下に、点の小さい順
+        // パネル: ジャンルの帯の下に、点の小さい順
         const L = App.PanelBoard.boardLayout(panels);
         gridHtml = `<div class="pbp-grid" style="grid-template-columns:repeat(${L.cols}, 1fr);">${L.cats.map((c, ci) => `<div class="pbp-cat" style="background:${App.PanelBoard.CAT_COLORS[ci % App.PanelBoard.CAT_COLORS.length]};">${esc(c)}</div>`).join('')}${L.cells.map(row => row.map(i => i === null ? '<div></div>' : btn(panels[i], i)).join('')).join('')}</div>`;
     } else {

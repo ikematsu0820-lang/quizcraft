@@ -1,4 +1,4 @@
-// 確認用: パネルクイズの陣取り（はさんで裏返す・枚数の得点・正解後は「済」）
+// 確認用: パネルの陣取り（はさんで裏返す・枚数の得点・正解後は「済」）
 //   3×3で たろう 0 → はなこ 1 → たろう 2。1 がたろうに裏返り、得点は枚数
 const path = require('path'); const fs = require('fs');
 const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });

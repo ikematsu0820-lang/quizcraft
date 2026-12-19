@@ -4,7 +4,7 @@
  *   形式選択のカード → 遊び方のカード（その形式で成り立つものだけ）→ 入力画面
  *   遊び方は、ルール一式（答え方・解答権・早押し×手書きの進め方・配点）に名前を
  *   付けたもの。選んだ後もルールのタブで細かく変えられる。
- *   ゲーム（パネルクイズ・ダウト・数字予想）は遊び方が決まっているので、この一手は無い。
+ *   ゲーム（パネル・ダウト・数字予想）は遊び方が決まっているので、この一手は無い。
  *
  *   入力画面の上には今の遊び方を短く出し（App.PlayStyle.updateChip）、押すとルールを開く。
  * =======================================================*/
@@ -16,11 +16,11 @@ App.PlayStyle = {
     //   だれが答える → どう答える（一問一答・連想）→ 正解が出たら（早押し×手書き）／配点（択一・並べ替えの全員）
     FORMATS: {
         free: { name: '一問一答', who: ['buzz', 'all', 'turn', 'nominate'], how: true, base: 'free' },
-        assoc_group: { name: '連想クイズ', who: ['buzz', 'all', 'turn', 'nominate'], how: true, base: 'assoc' },
+        assoc_group: { name: '連想', who: ['buzz', 'all', 'turn', 'nominate'], how: true, base: 'assoc' },
         choice: { name: '択一', who: ['all', 'turn', 'nominate', 'buzz'], score: true, q: { type: 'choice' } },
         sort: { name: '並べ替え', who: ['all', 'turn', 'nominate', 'buzz'], score: true, q: { type: 'sort' } },
         territory: { name: '陣取りパネル', who: ['buzz', 'turn', 'nominate'], base: 'free', initType: 'free', game: 'territory', fixedHow: 'oral', howNote: '盤面全体を出し、「13番、まぐろ」のように番号と答えを言って、正解したマスを取ります' },
-        multi_group: { name: '多答クイズ', who: ['turn', 'nominate'], how: true, base: 'multi' },
+        multi_group: { name: '多答', who: ['turn', 'nominate'], how: true, base: 'multi' },
     },
     // 呼び名は rule_engine.js（WHO・HOW）と同じ — ルール画面・セット設定の一覧とそろえる
     get WHO() {
@@ -184,7 +184,7 @@ App.PlayStyle = {
         const conf = window.App.Data.currentConfig || (window.App.Data.currentConfig = {});
         Object.assign(conf, JSON.parse(JSON.stringify(preset.conf || {})));
         if (conf.gameType === 'timerace') conf.gameType = 'score';
-        // 連想クイズは、早いヒントで当てるほど高い点を最初の設定に（何個目のヒントでも同じ+1点だと連想らしさが出なかった）
+        // 連想は、早いヒントで当てるほど高い点を最初の設定に（何個目のヒントでも同じ+1点だと連想らしさが出なかった）
         if ((this.FORMATS[cardType] || {}).base === 'assoc' && (!conf.scoreType || conf.scoreType === 'uniform')) {
             conf.scoreType = 'hint';
             if (!Array.isArray(conf.hintPts) || !conf.hintPts.length) conf.hintPts = [5, 4, 3, 2, 1];
@@ -199,7 +199,7 @@ App.PlayStyle = {
     },
 
     // カードの作り方のタブ「ダウト／数字を足す」— どちらもカードを選び、ハズレを避けるか数字を足すか（2026-12-13 持ち主の指示）。
-    //   パネルクイズのタブ（panel_board.js renderStyleTabs）と同じ形・同じ所。中身の形が違うので、まだ何も保存していない時だけ
+    //   パネルのタブ（panel_board.js renderStyleTabs）と同じ形・同じ所。中身の形が違うので、まだ何も保存していない時だけ
     cardKind: function (C) {
         const t = C && C.currentType;
         return t === 'choice_multi' ? 'dobon' : t === 'numgame' ? 'sum' : null;

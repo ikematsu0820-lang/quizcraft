@@ -455,7 +455,7 @@ window.App.Creator = {
             lbl.querySelector('input').onchange = (e) => onChange(e.target.checked);
             addOutside(lbl);
         };
-        // 正解の入力欄（一問一答・連想クイズ）— プレビュー直下の行に置く
+        // 正解の入力欄（一問一答・連想）— プレビュー直下の行に置く
         const outsideAnswerInput = (id, value) => {
             const wrap = document.createElement('label');
             wrap.style.cssText = 'display:flex; align-items:center; gap:6px; color:#c9c9cf; font-size:var(--fs-sm); white-space:nowrap; flex:1; min-width:180px;';
@@ -721,7 +721,7 @@ window.App.Creator = {
             }
         }
         else if (type.startsWith('free')) {
-            // 正解はプレビュー直下の行に（連想クイズと同じ）— プレビューには問題文だけ
+            // 正解はプレビュー直下の行に（連想と同じ）— プレビューには問題文だけ
             container.innerHTML = '';
             const freeAnsCorrect = (data && data.correct) ? (Array.isArray(data.correct) ? data.correct.join('、') : data.correct) : '';
 
@@ -1067,7 +1067,7 @@ window.App.Creator = {
         // 切り替えても「全員が同時に手元で解答」が選べてしまっていた）
         const mode = this.currentType === 'choice_multi' ? 'multi' : undefined;
         const type = (this.currentType === 'choice_single' || this.currentType === 'choice_multi') ? 'choice' : this.currentType;
-        // 多答をパネル指名・パネルクイズにしている時は、パネルとして判定する
+        // 多答をパネル指名・パネルにしている時は、パネルとして判定する
         const PB = window.App.PanelBoard;
         const panel = !!(PB && PB.active && /^multi/.test(type || '')) || undefined;
         // 順位予想（rank_pick.js）は独自のルール（点・当たりの入れ方・発表）
@@ -1451,7 +1451,7 @@ window.App.Creator = {
             if (d.qTextColor) qText.style.setProperty('color', d.qTextColor, 'important');
             qText.style.setProperty('text-align', d.align || 'center', 'important');
             if (d.qFontSize) qText.style.setProperty('font-size', scalePreviewFontSize(d.qFontSize), 'important');
-            // パネルクイズの「タイトル」は小さな1行の欄（デザインの問題文の大きさを使わない）
+            // パネルの「タイトル」は小さな1行の欄（デザインの問題文の大きさを使わない）
             if (document.getElementById('creator-view')?.classList.contains('pbq-title')) {
                 qText.style.setProperty('font-size', '16px', 'important');
                 qText.style.setProperty('text-align', 'left', 'important');
@@ -2695,7 +2695,7 @@ window.App.Creator = {
         }
 
         if (type.startsWith('multi') || type.startsWith('ranking')) {
-            // （連想クイズはモニターと同じく正解キーワードの箱を出すので、下の共通表示へ）
+            // （連想はモニターと同じく正解キーワードの箱を出すので、下の共通表示へ）
             // These are shown fully revealed (all green) — the real monitor
             // fills them in one at a time as players answer, which isn't
             // something a static preview can simulate.
@@ -2928,7 +2928,7 @@ window.App.Creator = {
             const pcClose0 = document.getElementById('creator-view')?.classList.contains('cp-on')
                 ? `<div class="bulk-pc-head"><b>まとめ作成</b><button type="button" id="bulk-pc-close">閉じる</button></div>` : '';
             panel.innerHTML = `${pcClose0}
-                <p style="color:#c9c9cf; font-size:var(--fs-sm); line-height:1.6; margin:0 0 8px;">パネルクイズは、盤面の下の「まとめ作成」で入れます。</p>
+                <p style="color:#c9c9cf; font-size:var(--fs-sm); line-height:1.6; margin:0 0 8px;">パネルは、盤面の下の「まとめ作成」で入れます。</p>
                 <div class="bulk-guide"><span class="bg-q"><b>1行に1問</b>ジャンル［タブ］点［タブ］問題文［タブ］答え</span></div>
                 <p style="color:#6b6b74; font-size:var(--fs-sm); line-height:1.5; margin:6px 0 10px;">ジャンル・点・問題文・答えの4列（表計算から貼り付け・カンマ区切りも可）</p>
                 <button type="button" id="bulk-open-board-paste" style="display:block; width:100%; padding:10px 4px; font-size:var(--fs-sm); font-weight:400; background:rgba(201, 162, 74,0.08); border:none; border-radius:8px; color:#c9a24a; cursor:pointer;">盤面のまとめ作成を開く</button>`;

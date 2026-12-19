@@ -1,4 +1,4 @@
-// 確認用: パネルクイズの盤面のマスを長押しして動かすと、中身を入れ替える（2026-12-18）
+// 確認用: パネルの盤面のマスを長押しして動かすと、中身を入れ替える（2026-12-18）
 //   スマホ（指で長押し → 動かす）はジャンル選択モード、PC（押したまま動かす）は陣取りモードで
 const path = require('path'); const fs = require('fs');
 const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });

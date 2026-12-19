@@ -78,7 +78,7 @@ App.Themes = {
         link.href = `https://fonts.googleapis.com/css2?family=${f.google}&text=${encodeURIComponent(f.name + '第1問')}&display=swap`;
         document.head.appendChild(link);
     },
-    // パネル（パネル指名・パネルクイズ）の色 — 古いデザインに無ければテーマの色
+    // パネル（パネル指名・パネル）の色 — 古いデザインに無ければテーマの色
     PANEL_KEYS: ['pbBg', 'pbText', 'pbBorder', 'pbOk', 'pbOkText', 'pbDone', 'pbDoneText', 'pbGloss'],
     panelColor: function (design, key) {
         const d = design || {};

@@ -6248,7 +6248,7 @@ body:has(.qd-ov, .im-ov) :is(#unified-toggle-container, #test-view-dock) { displ
 #host-lobby .hl-sfx.hidden { display: none; }
 @media (max-width: 420px) { #host-lobby .hl-seg { grid-template-columns: 1fr; } }
 
-/* パネルクイズ: 上の「タイトル」は小さな1行の欄に（問題文用の特大の文字で、エディタの上半分を使っていた）— panel_board.js pbq-edit */
+/* パネル: 上の「タイトル」は小さな1行の欄に（問題文用の特大の文字で、エディタの上半分を使っていた）— panel_board.js pbq-edit */
 /*   2026-12-14: 3つの作り方すべての「タイトル」を1行に（id を重ねて、作る画面の問題文の大きさの決まりより強く） */
 #creator-view#creator-view.pbq-title #question-text { font-size: var(--fs-md) !important; line-height: 1.4 !important; height: 40px !important; min-height: 0 !important; max-height: 40px !important; padding: 8px 12px !important; text-align: left !important; -webkit-text-stroke: 0 !important; text-shadow: none !important; overflow: hidden; white-space: nowrap; resize: none; }
 #creator-view#creator-view.pbq-title #creator-monitor-q-area { flex: 0 0 auto !important; height: auto !important; min-height: 0 !important; }
@@ -6447,7 +6447,7 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
 #hc-bet b { color: #fff; font-size: var(--fs-md); font-weight: 500; }
 #creator-view.cm-on .cr-outside-hint { display: none; } /* スマホは欄の見出しに同じ案内を出す（2回出ていた・別のスイッチの説明に見えた） */
 
-/* パネルクイズ（panel_board.js renderPanelConsole）: ボードを出している間は、多答の答えの一覧を隠してボードを右の列に
+/* パネル（panel_board.js renderPanelConsole）: ボードを出している間は、多答の答えの一覧を隠してボードを右の列に
    — 前は「0 / 16 開けた」と番号付きの答えの一覧が出て、ボードが下の帯の裏に隠れていた（テストの報告） */
 #host-control-view.pb-active .console-card-wrapper { display: none; }
 #host-control-view .simple-studio-main > #panel-console { order: -2; }

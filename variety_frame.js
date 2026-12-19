@@ -237,7 +237,7 @@ App.QuestionImage = {
 
     supports: function () {
         const t = (window.App.Creator && window.App.Creator.currentType) || '';
-        // パネル指名・パネルクイズは問題文の画像を出す所が無い（パネルの画像は別に用意する）
+        // パネル指名・パネルは問題文の画像を出す所が無い（パネルの画像は別に用意する）
         const PB = window.App.PanelBoard;
         if (PB && PB.active) return false;
         return !!t && t !== 'numgame' && t !== 'blackjack';

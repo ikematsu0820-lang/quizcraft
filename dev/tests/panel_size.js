@@ -1,4 +1,4 @@
-// 確認用: パネルクイズ（陣取りモード）のマスの数（縦×横）— 5×5 から 5行×2列 に変える（2026-12-15）
+// 確認用: パネル（陣取りモード）のマスの数（縦×横）— 5×5 から 5行×2列 に変える（2026-12-15）
 const path = require('path');
 const APP = 'file://' + path.resolve(__dirname, '../../index.html');
 const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');

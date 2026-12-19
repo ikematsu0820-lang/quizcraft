@@ -1,4 +1,4 @@
-// 確認用: パネルクイズ（スマホ）— タブの順番・陣取りの 5×5 のマス・一覧に「セットの設定」を出さない
+// 確認用: パネル（スマホ）— タブの順番・陣取りの 5×5 のマス・一覧に「セットの設定」を出さない
 const path = require('path'); const fs = require('fs');
 const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
 const APP = 'file://' + path.resolve(__dirname, '../../index.html');

@@ -1,4 +1,4 @@
-// 確認用: パネルクイズの点（2026-12-19 持ち主の通し試し）— モニターの下の欄は「パネルの点」なら点（前は枚数）。ボードを終えたら上の札は「ボード終了」、〇✕は出さない
+// 確認用: パネルの点（2026-12-19 持ち主の通し試し）— モニターの下の欄は「パネルの点」なら点（前は枚数）。ボードを終えたら上の札は「ボード終了」、〇✕は出さない
 const path = require('path'); const fs = require('fs');
 const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
 const APP = 'file://' + path.resolve(__dirname, '../../index.html');

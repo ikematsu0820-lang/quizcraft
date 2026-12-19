@@ -1,4 +1,4 @@
-// 確認用: パネルクイズで「今の盤面を置き換える」で3問を貼り付け → 保存の中身 → 開き直しても空のパネルが戻らないか
+// 確認用: パネルで「今の盤面を置き換える」で3問を貼り付け → 保存の中身 → 開き直しても空のパネルが戻らないか
 const path = require('path');
 const APP = 'file://' + path.resolve(__dirname, '../../index.html');
 const FAKEFB = path.resolve(__dirname, '../fakefb.js');
