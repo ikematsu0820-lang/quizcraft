@@ -4051,7 +4051,7 @@ App.Studio = {
                 const restN = correctList.length - openN;
                 const openBtns = (!isAssoc && restN > 0)
                     ? `${q.type.startsWith('ranking') ? '<button type="button" class="mans-open" data-open="bottom">下から開く</button>' : ''}<button type="button" class="mans-open" data-open="rest">残りを開く</button>` : '';
-                head.innerHTML = `<span class="mans-q">${this._multiExpanded ? String(q.q || '').replace(/</g, '&lt;') : ''}</span><span class="mans-count">${openN} / ${correctList.length} 開けた</span>${openBtns}${isAssoc ? '' : `<button type="button" class="mans-expand">${this._multiExpanded ? '閉じる' : '広げる'}</button>`}`;
+                head.innerHTML = `<span class="mans-q">${this._multiExpanded ? String(q.q || '').replace(/</g, '&lt;') : ''}</span><span class="mans-count">${openN} / ${correctList.length} 開けた${!isAssoc && restN > 0 && [2, 3].includes(this.currentStepId) ? '・押して正解' : ''}</span>${openBtns}${isAssoc ? '' : `<button type="button" class="mans-expand">${this._multiExpanded ? '閉じる' : '広げる'}</button>`}`;
                 head.querySelectorAll('.mans-open').forEach(b => {
                     b.onclick = (e) => { e.stopPropagation(); this.openMultiAnswers(correctList.length, b.dataset.open); };
                 });

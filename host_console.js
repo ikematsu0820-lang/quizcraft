@@ -189,9 +189,9 @@ App.HostConsole = {
         const dup = /^(multi|ranking)/.test(q.type || '');
         bar.querySelector('.hc-judge-dup')?.classList.toggle('hidden', !dup);
         bar.querySelector('.hc-judge-btns')?.classList.toggle('hc-judge-3', dup);
-        // 多答の〇は、一覧にない別解の時だけ（一覧の答えはマスを押すと正解）
+        // 多答の〇は、一覧にない答えを正解にする時だけ（一覧の答えはマスを押すと正解。前の名前「別解」は分かりにくかった 2026-12-19）
         const okSmall = bar.querySelector('.hc-judge-ok small');
-        if (okSmall) okSmall.textContent = dup ? '別解' : '正解';
+        if (okSmall) okSmall.textContent = dup ? '一覧外の正解' : '正解';
         document.getElementById('host-control-view')?.classList.toggle('hc-judging', show);
         // 1人の答えを判定している間は「正解を表示」を出さない（〇✕のすぐ下にあり、押し間違えやすかった）
         const one = show && !!(S && S.buzzWinner) && !(S.wbOn && S.wbOn('queue'));
