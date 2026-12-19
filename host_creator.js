@@ -20,7 +20,16 @@ window.App.Creator = {
     currentLetterSteps: [],
     nextSortRank: 1, // For interactive sorting
 
+    // 前に開いていたセットの画面の様子を残さない（まとめ作成の欄・ルールの詳細設定から始まっていた 2026-12-19 持ち主の通し試し）
+    resetPanels: function () {
+        this.editSubTab = 'home';
+        this.rulesSubTab = 'main';
+        const D = window.App.CreatorDesktop;
+        if (D && D.syncBulk) try { D.syncBulk(); } catch (e) { /* noop */ }
+    },
+
     init: function () {
+        this.resetPanels();
         this.previewSlide = 'question'; // プレビューは問題の画面から始める
         this.editingIndex = null;
         this.editingTitle = "";
@@ -193,6 +202,7 @@ window.App.Creator = {
     },
 
     loadSet: function (key, item) {
+        this.resetPanels();
         window.App.State.editingSetId = key;
         this.editingTitle = item.title || "";
         this.renderSetTitle();
