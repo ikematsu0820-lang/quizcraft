@@ -605,6 +605,15 @@
     border: 3px solid #fff;
     box-shadow: 0 10px 30px rgba(214, 48, 49, 0.4);
 }
+/* 部分点（並べ替え・順位予想で一部合った）— 不正解の赤にしない */
+.badge-partial {
+    background: #c9a24a;
+    color: #fff;
+}
+.result-partial-sub { margin-top: 8px; color: var(--color-text-sub); font-size: var(--fs-sm); }
+.sort-res-item.is-hit b { background: #00b894; }
+.sort-res-item.is-miss > span { text-decoration: line-through; color: #ff6b6b; }
+.sort-res-item.is-miss b { background: #8a8a92; }
 
 /* その他の要素 */
 /* Old buzz-btn styles removed */

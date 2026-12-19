@@ -1916,15 +1916,25 @@ function renderBlackjackCards(st, p) {
 function loseDeltaText() {
     return _lastLoseDelta < 0 && roomConfig.playerScoreView !== 'none' ? `　${_lastLoseDelta}点`.replace('-', '−') : '';
 }
-function sortOrderText(letters) {
+function sortOrderText(letters, mark) {
     const esc = (t) => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
     const c = (currentQuestion && currentQuestion.c) || [];
     // 1行に1つ、上から順に（矢印でつなぐと、行の切れ目で矢印だけが残って読みにくかった）
+    //   mark(ch, i) … 部分点の時に、合った物 'hit'・外れた物 'miss'（外れた物だけ取り消し線）
     const rows = String(letters || '').split('').filter(ch => /[A-Z]/.test(ch)).map((ch, i) => {
         const txt = c[ch.charCodeAt(0) - 65];
-        return `<span class="sort-res-item"><i>${i + 1}</i><b>${ch}</b><span>${esc(txt)}</span></span>`;
+        const m = mark ? mark(ch, i) : '';
+        return `<span class="sort-res-item${m ? ' is-' + m : ''}"><i>${i + 1}</i><b>${ch}</b><span>${esc(txt)}</span></span>`;
     }).join('');
     return `<span class="sort-res-list">${rows}</span>`;
+}
+
+// 並べ替え・順位予想の部分点で、自分の答えのどれが合ったか（順位予想の顔ぶれは上位に入っていれば合い、ほかは同じ位置なら合い）
+function sortHitMark(q) {
+    const RP = window.App && window.App.RankPick;
+    const right = q.rp && RP && RP.correctStr ? RP.correctStr(q)
+        : Array.isArray(q.correct) ? q.correct.map(i => String.fromCharCode(65 + Number(i))).join('') : String(q.correct || '');
+    return (ch, i) => (q.rp === 'set' ? right.includes(ch) : right[i] === ch) ? 'hit' : 'miss';
 }
 
 function renderResultScreen(p) {
@@ -1978,6 +1988,8 @@ function renderResultScreen(p) {
         correctText = currentQuestion.correct;
     }
 
+    // 部分点（並べ替え・順位予想で一部合った）— 「不正解」とは出さず、合った物は取り消し線にしない（2026-12-19 持ち主の通し試し）
+    const partial = p.lastResult === 'lose' && Number(p.partialHits) > 0;
     let myAnsText = p.lastAnswer || "(未解答)";
     if (p.lastAnswer !== null) {
         if (currentQuestion.type === 'choice') {
@@ -1986,7 +1998,7 @@ function renderResultScreen(p) {
                 myAnsText = `[${App.ChoiceLabel(idx, App.PrefixOf(currentQuestion))}] ${currentQuestion.c[idx]}`;
             }
         } else if (currentQuestion.type === 'sort') {
-            myAnsText = sortOrderText(String(p.lastAnswer));
+            myAnsText = sortOrderText(String(p.lastAnswer), partial ? sortHitMark(currentQuestion) : null);
         } else if (typeof p.lastAnswer === 'string' && p.lastAnswer.startsWith('data:image')) {
             // 手書き（記述式）— 描いた画像をそのまま表示。
             myAnsText = `<img src="${p.lastAnswer}" style="max-width:100%; max-height:140px; border-radius:8px; background:#fff;">`;
@@ -2000,6 +2012,12 @@ function renderResultScreen(p) {
             <div class="result-badge badge-correct">正解</div>
         `;
         // Removed flash effect
+    } else if (partial) {
+        const g = Number(p.lastGain) > 0 ? `+${Number(p.lastGain)}点` : '';
+        judgeHtml = `
+            <div class="result-badge badge-partial">部分点</div>
+            <div class="result-partial-sub">${Number(p.partialHits)}個合った${g ? '・' + g : ''}</div>
+        `;
     } else if (p.lastResult === 'lose') {
         judgeHtml = `
             <div class="result-symbol result-wrong-symbol"></div>
@@ -2026,7 +2044,7 @@ function renderResultScreen(p) {
         </div>
         ${hideMyAns ? '' : `<div style="background:rgba(0,0,0,0.05); color:var(--color-text); padding:12px; border-radius:12px; font-weight:bold; text-align:center; margin-top:12px;">
             <div style="font-size:0.7em; color:var(--color-text-sub); margin-bottom:4px; letter-spacing:1px;">あなたの答え</div>
-            <div style="font-size:1.2em; ${p.lastResult === 'lose' ? 'text-decoration:line-through; color:#ff6b6b;' : 'color:var(--color-text);'}">${myAnsText}</div>
+            <div style="font-size:1.2em; ${p.lastResult === 'lose' && !partial ? 'text-decoration:line-through; color:#ff6b6b;' : 'color:var(--color-text);'}">${myAnsText}</div>
         </div>`}
         </div>
         </div>
