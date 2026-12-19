@@ -517,6 +517,10 @@ body {
 .c-img { display: block; flex: 1 1 auto; min-height: 0; max-height: 22cqh; max-width: 100%; object-fit: contain; border-radius: 1cqh; }
 .c-img-small .c-img { max-height: 14cqh; }
 .c-img-large .c-img { max-height: 32cqh; }
+.c-has-img .choice-item.has-c-img > .c-txt-empty { display: none; }
+/* いっぱい: 枠の中で画像をできるだけ大きく（形は保つ） */
+.c-img-fill .choice-item.has-c-img { padding: 1cqh; }
+.c-img-fill .c-img { flex: 1 1 0; width: 100%; height: 100%; max-height: none; }
 .c-img-only .choice-item.has-c-img > :not(.choice-prefix):not(.c-img) { display: none !important; }
 .c-img-only .c-img { max-height: none; }
 /* 多答は横長の帯 — 画像は文字の左に、帯の高さに合わせる */

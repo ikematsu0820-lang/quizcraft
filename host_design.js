@@ -513,7 +513,7 @@ App.Design = {
                         ${window.App.ItemImage && window.App.ItemImage.supports() ? `
                         <div style="display:flex; gap:6px; margin-top:8px;">
                             ${miniSelect('画像の見せ方', 'cImgMode', [{ v: '', t: '画像と文字' }, { v: 'only', t: '画像だけ' }])}
-                            ${miniSelect('画像の大きさ', 'cImgSize', [{ v: 'small', t: '小' }, { v: '', t: '中' }, { v: 'large', t: '大' }])}
+                            ${miniSelect('画像の大きさ', 'cImgSize', [{ v: 'small', t: '小' }, { v: '', t: '中' }, { v: 'large', t: '大' }, { v: 'fill', t: 'いっぱい' }])}
                         </div>
                         <p style="color:#555; font-size:var(--fs-sm); margin:4px 0 0;">※画像は問題を書く画面で、${choicesLabel}の行の画像ボタンから入れます（文字は正解発表で使うので必要です）</p>
                         <label class="ds-flag"><input type="checkbox" data-design-flag="playerImages" ${design.playerImages === 'off' ? '' : 'checked'}><span>解答者画面にも画像</span></label>

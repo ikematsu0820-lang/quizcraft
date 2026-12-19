@@ -248,8 +248,8 @@ App.ItemImage.injectViewer = function (contentBox, q) {
     area.classList.add('c-has-img');
     area.classList.toggle('c-img-row', isMultiQ); // 多答は横長の帯なので、画像は文字の左に
     area.classList.toggle('c-img-only', d.cImgMode === 'only');
-    area.classList.remove('c-img-small', 'c-img-large');
-    if (d.cImgSize === 'small' || d.cImgSize === 'large') area.classList.add('c-img-' + d.cImgSize);
+    area.classList.remove('c-img-small', 'c-img-large', 'c-img-fill');
+    if (['small', 'large', 'fill'].includes(d.cImgSize)) area.classList.add('c-img-' + d.cImgSize); // fill … 枠いっぱい（2026-12-19 持ち主）
     // 配置が自動で縦に1列の時は、画像が並べやすいように横に並べる（4つまでは1行、それ以上は3〜4列）
     const rows = parseInt(d.gridRows) || 0, cols = parseInt(d.gridCols) || 0;
     if (!isMultiQ && !(rows > 0 && cols > 0) && area.style.display !== 'grid') {
@@ -273,5 +273,11 @@ App.ItemImage.injectViewer = function (contentBox, q) {
         if (text && text.style.visibility === 'hidden') img.style.visibility = 'hidden';
         el.insertBefore(img, text || null);
         el.classList.add('has-c-img');
+        // 画像を枠の真ん中に（前は文字の欄が残りの高さを取り、画像が上に寄っていた — 2026-12-19 持ち主）
+        //   文字が空なら文字の欄を消し、文字があれば欄を伸ばさず画像の下に
+        if (text && !isMultiQ) {
+            if (!(text.textContent || '').trim()) text.classList.add('c-txt-empty');
+            else text.style.flex = '0 0 auto';
+        }
     });
 };
