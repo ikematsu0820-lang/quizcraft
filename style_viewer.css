@@ -718,13 +718,14 @@ img.q-photo.rv-img-zoom { transform: scale(3.2); }
 .rv-note.rv-note-l { font-size: 4.4cqh !important; line-height: 1.45 !important; }
 .rv-note.rv-note-xl { font-size: 6cqh !important; line-height: 1.4 !important; }
 
-/* 早押しで押した人（viewer.js buzzFlash）— 名前を大きく → 右上に「解答中」 */
-.vw-buzz { position: absolute; inset: 0; z-index: 1900; display: flex; align-items: center; justify-content: center; pointer-events: none; background: radial-gradient(circle, rgba(0,0,0,0.25), rgba(0,0,0,0.65)); animation: vwBuzzBg 1.8s ease both; }
-.vw-buzz b { position: relative; padding: 3cqh 7cqw; border-radius: 3cqh; background: var(--pc, var(--th-accent, #f59e0b)); color: #fff; text-shadow: 0 0.4cqh 1cqh rgba(0,0,0,0.55); border: 0.6cqh solid #fff; font-size: 12cqh; font-weight: 900; letter-spacing: 0.04em; box-shadow: 0 2cqh 6cqh rgba(0,0,0,0.5); animation: vwBuzzIn 0.42s cubic-bezier(0.2, 1.3, 0.4, 1) both; }
+/* 早押しで押した人（viewer.js buzzFlash）— 名前を画面の下に → 右上に「解答中」
+   2026-12-19: 真ん中にかぶせると問題文・連想のヒントが読めなかったので、下の帯に（持ち主。いずれ位置を選べるように） */
+.vw-buzz { position: absolute; left: 0; right: 0; bottom: 0; height: 34cqh; z-index: 1900; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6cqh; box-sizing: border-box; pointer-events: none; background: linear-gradient(180deg, transparent, rgba(0,0,0,0.6)); animation: vwBuzzBg 1.8s ease both; }
+.vw-buzz b { position: relative; padding: 1.6cqh 6cqw; border-radius: 2.4cqh; background: var(--pc, var(--th-accent, #f59e0b)); color: #fff; text-shadow: 0 0.4cqh 1cqh rgba(0,0,0,0.55); border: 0.6cqh solid #fff; font-size: 8cqh; font-weight: 900; letter-spacing: 0.04em; box-shadow: 0 2cqh 6cqh rgba(0,0,0,0.5); animation: vwBuzzIn 0.42s cubic-bezier(0.2, 1.3, 0.4, 1) both; }
 /* カットイン: その人の色の帯が斜めに横切る */
-.vw-buzz i { position: absolute; left: -10%; right: -10%; top: 50%; height: 30cqh; margin-top: -15cqh; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--pc, #f59e0b) 75%, transparent) 20%, color-mix(in srgb, var(--pc, #f59e0b) 75%, transparent) 80%, transparent); transform: skewY(-6deg); animation: vwBuzzBand 0.5s cubic-bezier(0.2, 1, 0.3, 1) both; }
+.vw-buzz i { position: absolute; left: -10%; right: -10%; bottom: 4cqh; height: 15cqh; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--pc, #f59e0b) 75%, transparent) 20%, color-mix(in srgb, var(--pc, #f59e0b) 75%, transparent) 80%, transparent); transform: skewY(-2deg); animation: vwBuzzBand 0.5s cubic-bezier(0.2, 1, 0.3, 1) both; }
 @keyframes vwBuzzIn { 0% { transform: translateX(-70cqw) skewX(-14deg); opacity: 0; } 70% { transform: translateX(2cqw) skewX(-4deg); opacity: 1; } 100% { transform: none; opacity: 1; } }
-@keyframes vwBuzzBand { from { transform: skewY(-6deg) scaleX(0); transform-origin: left; } to { transform: skewY(-6deg) scaleX(1); transform-origin: left; } }
+@keyframes vwBuzzBand { from { transform: skewY(-2deg) scaleX(0); transform-origin: left; } to { transform: skewY(-2deg) scaleX(1); transform-origin: left; } }
 @keyframes vwBuzzPop { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 @keyframes vwBuzzBg { 0% { opacity: 0; } 10% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
 #viewer-answerer-chip { position: absolute; top: 2.5cqh; right: 2.5cqw; z-index: 1800; display: flex; align-items: center; gap: 1.2cqw; padding: 1cqh 2cqw; border-radius: 999px; background: rgba(0,0,0,0.72); border: 0.3cqh solid var(--pc, var(--th-accent, #f59e0b)); color: #fff; pointer-events: none; }
