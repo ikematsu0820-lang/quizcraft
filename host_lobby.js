@@ -171,10 +171,13 @@ App.HostLobby = {
         if (!this.started()) { el.textContent = ''; return; }
         const mode = (App.Data.currentConfig || {}).mode;
         const n = Object.keys(App.Data.players || {}).length;
-        el.textContent = (mode === 'turn' || mode === 'solo')
+        // 「全員そろったら…」の案内はやめた（言わなくても分かる 2026-12-19 持ち主）。順番を決める形だけ残す
+        const txt = (mode === 'turn' || mode === 'solo')
             ? (n ? (mode === 'solo' ? '下で挑戦する人を決めてから、「第1問 開始」を押します' : '下で答える順番を決めてから、「第1問 開始」を押します')
                 : '参加者が入るのを待っています')
-            : '全員そろったら、下の「第1問 開始」を押します';
+            : '';
+        el.textContent = txt;
+        if (!txt) el.classList.add('hidden');
     },
 
     copy: function (text, msg) {
