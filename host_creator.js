@@ -1597,7 +1597,7 @@ window.App.Creator = {
         row.style.cssText = `
             display:flex; align-items:stretch; gap:6px;
             margin:0; padding:0; border:none; background:none;
-            cursor:pointer; flex:1; min-height:0;
+            cursor:pointer; flex:1; min-height:var(--qc-row-min, 0px);
         `;
         const borderC = (window.App.Data.currentDesign || {}).cBorderColor;
         const frame = document.createElement('div');
@@ -1717,7 +1717,7 @@ window.App.Creator = {
         row.style.cssText = `
             display:flex; align-items:stretch; gap:6px;
             margin:0; padding:0; border:none; background:none;
-            cursor:pointer; flex:1; min-height:0;
+            cursor:pointer; flex:1; min-height:var(--qc-row-min, 0px);
         `;
         if (label) {
             label.style.marginRight = '0';

@@ -6625,3 +6625,7 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
 /* スライドショーの自動の進行（slide_flow.js）— 進行ボタンの下の小さな切り替え */
 #host-control-view .slide-flow-toggle { margin-top: 6px; background: none; border: none; color: #8a8a92; font-size: var(--fs-sm); padding: 4px 10px; cursor: pointer; }
 #host-control-view .slide-flow-toggle.on { color: #c9a24a; }
+
+/* PCの作る画面: 選択肢・候補の行は縮めず、収まらない時は一覧の中で送る（2026-12-19 持ち主の通し試し。
+   窓が小さいと行が17pxまで潰れ、順位予想は「＋ 候補を追加」が下の行に重なっていた） */
+#creator-view:not(.cm-on) #creator-monitor-preview:not(.cvf) #creator-choices-list { --qc-row-min: 30px; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
