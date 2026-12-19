@@ -346,15 +346,14 @@ App.PanelBoard = {
         const mk = (html) => { const d = document.createElement('span'); d.innerHTML = html; return d.firstElementChild; };
         this.seedRules(data);
         const paste = mk(`<button type="button" id="pb-paste-btn" style="margin-left:auto; background:var(--qc-accent-soft); border:none; border-radius:8px; color:var(--qc-accent); padding:5px 12px; cursor:pointer; font-size:var(--fs-sm);">まとめて貼り付け</button>`);
-        const add = mk(`<button type="button" id="pb-add-btn" style="margin-left:4px; background:var(--qc-accent-soft); border:none; border-radius:8px; color:var(--qc-accent); padding:5px 12px; cursor:pointer; font-size:var(--fs-sm);">＋ パネルを追加</button>`);
+        // 「＋ パネルを追加」はやめた — 盤面のすぐ下の「＋」（pbg-addout）と同じで、2つ並んでいた（2026-12-19）
         // 書き方の補足は短く2行に（前は1行に詰め込んでいて読みにくかった）
         const hint = mk(`<span class="pb-hint" style="flex:1 1 100%; color:#64748b; font-size:var(--fs-sm); white-space:normal; line-height:1.6;">${this.panelQ
             ? 'パネルを選ぶと問題を表示、正解で答えに裏返る<br>点が空欄ならルールの配点'
             : '表が空欄なら番号を表示<br>点が空欄ならルールの配点'}</span>`);
         // パネルの配置（行数×列数）は盤面の上の「縦×横」で決める（sizeRow）
-        if (outside) { [paste, add, hint].filter(Boolean).forEach(el => outside.appendChild(el)); outside.classList.remove('hidden'); }
+        if (outside) { [paste, hint].filter(Boolean).forEach(el => outside.appendChild(el)); outside.classList.remove('hidden'); }
         paste.onclick = () => this.openPaste(list);
-        add.onclick = () => this.addNumAt(list, list.querySelectorAll('.pb-row').length);
     },
     // 盤面の大きさ（見た目の gridRows・gridCols と同じ値）。陣取りは決めていなければ 5×5
     boardSize: function () {
@@ -510,8 +509,10 @@ App.PanelBoard = {
         const total = lc ? Math.max(n, lr * lc) : n;
         const phone = !!document.querySelector('#creator-view.cm-on');
         const cols = lc || Math.min(phone ? 5 : 8, Math.max(4, this.cols(n + 1)));
-        // スマホで列が少ない時（5行×2列など）は、マスが大きくなりすぎないように PC と同じ上限
-        grid.style.gridTemplateColumns = `repeat(${cols}, minmax(0, ${phone && cols >= 5 ? '1fr' : '72px'}))`;
+        // スマホはマスを横いっぱいに（2026-12-19 持ち主。前は 5行×2列 などで 72px までにして、左右が空いていた）。
+        //   列が少ない時は正方形だと縦に長くなりすぎるので、高さはそろえる（pbg-wide）
+        grid.style.gridTemplateColumns = `repeat(${cols}, minmax(0, ${phone ? '1fr' : '72px'}))`;
+        grid.classList.toggle('pbg-wide', phone && cols < 5);
         const val = (r, c) => ((r.querySelector(c) || {}).value || '').trim();
         let html = '';
         for (let k = 0; k < total; k++) {
@@ -521,8 +522,20 @@ App.PanelBoard = {
             const cls = (a && q ? ' has' : (a || q || lab ? ' part' : '')) + (k === this._nSel ? ' on' : '');
             html += `<button type="button" class="pbg-cell${cls}" data-k="${k}"><b>${k + 1}</b><span>${this.esc((lab || a).slice(0, 12))}</span></button>`;
         }
-        if (total === n) html += `<button type="button" class="pbg-cell pbg-add" data-k="${n}" aria-label="パネルを追加">＋</button>`;
         grid.innerHTML = html;
+        // 「＋」は盤面（グレーの地）の外の下に（2026-12-19 持ち主。前は盤面の中の1マスで、マスと紛れた）
+        let addOut = grid.nextElementSibling && grid.nextElementSibling.classList.contains('pbg-addout') ? grid.nextElementSibling : null;
+        if (total === n) {
+            if (!addOut) {
+                addOut = document.createElement('button');
+                addOut.type = 'button';
+                addOut.className = 'pbg-addout';
+                addOut.setAttribute('aria-label', 'パネルを追加');
+                addOut.textContent = '＋';
+                grid.after(addOut);
+            }
+            addOut.onclick = () => this.addNumAt(list, list.querySelectorAll('.pb-row').length);
+        } else if (addOut) addOut.remove();
         // 長押しで動かす — 空きのマスへ動かすと、そこまでパネルを足して移す
         this.cellDrag(grid, (from, to) => {
             const a = Number(from.dataset.k), b = Number(to.dataset.k);

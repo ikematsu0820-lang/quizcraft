@@ -269,6 +269,11 @@ textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
 .pbg-cell.pbg-slot span { color: #3a3a42; }
 .pbg-cell.pbg-add { min-height: 36px; background: transparent; box-shadow: none; color: var(--qc-accent, #c9a24a); font-size: var(--fs-md); }
 .pbg-num .pbg-cell.pbg-add { min-height: 0; background: #1b1b20; }
+/* スマホで列が少ない盤面（5行×2列など）: マスは横いっぱい、高さはそろえる */
+.pbg-num.pbg-wide .pbg-cell { aspect-ratio: auto; height: 72px; }
+/* 「＋」は盤面の外の下（マスと紛れないように） */
+.pbg-addout { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; margin: -4px 0 10px; border: none; border-radius: 10px; background: #1b1b20; color: var(--qc-accent, #c9a24a); font-size: var(--fs-md); cursor: pointer; }
+.pbg-addout:active { background: #26262d; }
 
 /* 取ったパネルは人ごとの色で塗る（陣取りと同じ見え方）。下に色・名前・枚数 */
 .pbv-panel.own { background-color: var(--own); background-image: none; color: #fff; border-color: rgba(255, 255, 255, 0.85); filter: none; }
