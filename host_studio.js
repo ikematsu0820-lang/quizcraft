@@ -4659,6 +4659,15 @@ App.Studio = {
                 t.style.cssText = 'float:right; margin-left:6px; padding:0 8px; border-radius:6px; background:rgba(255,255,255,0.1); color:#fff; font-size:14px;';
                 btn.prepend(t);
             }
+            // 順位予想で券種を解答者が選ぶ問題 — 名前の横に券種
+            const betName = answered && q && q.type === 'sort' && window.App.RankPick ? window.App.RankPick.betNameOf(q, p.rpBet) : '';
+            if (betName) {
+                const t = document.createElement('span');
+                t.textContent = betName;
+                t.className = 'desk-bet';
+                t.style.cssText = 'float:right; margin-left:6px; padding:0 8px; border-radius:6px; background:rgba(255,255,255,0.1); color:#fff; font-size:13px;';
+                btn.prepend(t);
+            }
             if (isWriting(p)) {
                 const w = document.createElement('span');
                 w.textContent = '書いています';
@@ -4712,6 +4721,9 @@ App.Studio = {
                 } else if (q && q.type === 'sort' && Array.isArray(q.c)) {
                     // 並べ替え — 記号（ADBC）だけだと正解と見比べにくいので、項目名を並べた順に出す
                     txt = this.sortAnswerNames(q, ans) || ans;
+                    // 順位予想で券種を解答者が選ぶ問題 — どの券種で予想したか
+                    const bn = window.App.RankPick ? window.App.RankPick.betNameOf(q, sel.rpBet) : '';
+                    if (bn) txt = `${bn}：${txt}`;
                 }
                 body = `<div style="color:#fff; font-size:22px; font-weight:900; word-break:break-all; text-align:center;">${this._esc(String(txt))}</div>`;
             }

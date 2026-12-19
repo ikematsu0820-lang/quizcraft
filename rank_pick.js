@@ -57,6 +57,13 @@ App.RankPick = {
         if (l.length === 1) return l[0];
         return l.includes(bet) ? bet : null;
     },
+    // 司会者の画面に出す券種の名前 — 解答者が選ぶ問題だけ（1つに決まっている問題は出さない）
+    betNameOf: function (q, bet) {
+        if (this.betsOf(q).length < 2) return '';
+        const k = this.betKeyOf(q, bet);
+        const b = k && this.BETS.find(x => x[0] === k);
+        return b ? b[1] : '';
+    },
     // 当たりに要る上位の数（決まった数の券種のうち一番多い物。順位・顔ぶれは1つから）
     betNeed: function (q) {
         const l = this.betsOf(q);
