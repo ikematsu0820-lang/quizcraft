@@ -41,6 +41,25 @@ App.Dialog = {
 .qd-check input { width:20px; height:20px; margin:0; accent-color:var(--qc-accent, #c9a24a); }
 .qd-btn.qd-plain { background:none; color:#c9c9cf; }
 .qd-btn.qd-text-danger { background:none; color:#e5e5e8; box-shadow:inset 0 0 0 1px rgba(255,255,255,0.16); } /* 消える方の選択も色は付けず、枠だけ（前は赤字） */
+/* 行から選ぶシート（フォルダに入れる など 2026-12-19 持ち主）: 選ぶ物は左揃えの行（アイコン・名前・件数・›）、
+   作るのは金の文字だけの控えめな行、やめるは一段下の灰色。見出しは操作の名前、2行目に対象 */
+.qd-ov.qd-pick { background:rgba(0,0,0,0.72); -webkit-backdrop-filter:blur(2px); backdrop-filter:blur(2px); }
+.qd-pick .qd-box { background:#1c1c22; box-shadow:0 -1px 0 rgba(255,255,255,0.1), 0 20px 60px rgba(0,0,0,0.6); }
+.qd-pick .qd-title { font-weight:700; margin:0 0 2px; }
+.qd-pick .qd-msg { color:#8b8b95; font-size:0.85em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.qd-pick .qd-btns { gap:6px; margin-top:14px; }
+.qd-btn.qd-row { display:flex; align-items:center; gap:12px; flex:none; min-height:54px; padding:0 12px; text-align:left; background:rgba(255,255,255,0.05); color:#e5e5e8; }
+.qd-btn.qd-row:active { background:rgba(255,255,255,0.1); }
+.qd-row .qd-ic { color:var(--qc-accent, #c9a24a); display:flex; flex:none; }
+.qd-row .qd-lb { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.qd-row .qd-sub { flex:none; color:#8b8b95; font-size:0.85em; }
+.qd-row .qd-chev { flex:none; color:#6b6b75; display:flex; }
+.qd-btn.qd-add { display:flex; align-items:center; gap:12px; flex:none; min-height:48px; padding:0 12px; text-align:left; background:none; color:var(--qc-accent, #c9a24a); }
+.qd-btn.qd-add .qd-ic { display:flex; }
+.qd-pick .qd-btn.qd-cancel { margin-top:8px; flex:none; background:none; color:#8b8b95; }
+@media (max-width:600px) {
+  .qd-pick .qd-box::before { content:''; display:block; width:36px; height:4px; border-radius:2px; background:rgba(255,255,255,0.2); margin:-10px auto 14px; }
+}
 /* PCは文字の4段（--fs-*）にそろえる（スマホは今のまま） */
 @media (min-width: 768px) {
   .qd-title { font-size:var(--fs-md, 16px); }
@@ -101,15 +120,20 @@ App.Dialog = {
         this.style();
         return new Promise(resolve => {
             const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-            const cls = { ok: 'qd-ok', danger: 'qd-text-danger', plain: 'qd-plain' };
+            // kind: 'row' … 選ぶ物の行（icon・sub）／'add' … 作る（金の文字だけ）／'cancel' … やめる（一段下の灰色）
+            const cls = { ok: 'qd-ok', danger: 'qd-text-danger', plain: 'qd-plain', row: 'qd-row', add: 'qd-add', cancel: 'qd-cancel' };
+            const svg = (n) => (window.App.Icons ? window.App.Icons.svg(n, 20) : '');
+            const inner = (b) => b.kind === 'row'
+                ? `<span class="qd-ic">${svg(b.icon || 'folder')}</span><span class="qd-lb">${esc(b.label)}</span>${b.sub ? `<span class="qd-sub">${esc(b.sub)}</span>` : ''}<span class="qd-chev">${svg('chevron')}</span>`
+                : b.kind === 'add' ? `<span class="qd-ic">${svg(b.icon || 'plus')}</span><span>${esc(b.label)}</span>` : esc(b.label);
             const ov = document.createElement('div');
-            ov.className = 'qd-ov';
+            ov.className = 'qd-ov' + (buttons.some(b => b.kind === 'row' || b.kind === 'add') ? ' qd-pick' : '');
             ov.innerHTML = `
                 <div class="qd-box" role="dialog" aria-modal="true">
                     ${opts.title ? `<p class="qd-title">${esc(opts.title)}</p>` : ''}
                     ${message ? `<div class="qd-msg">${esc(message)}</div>` : ''}
                     ${opts.check ? `<label class="qd-check"><input type="checkbox" class="qd-check-in"><span>${esc(opts.check)}</span></label>` : ''}
-                    <div class="qd-btns qd-col">${buttons.map((b, i) => `<button type="button" class="qd-btn ${cls[b.kind] || 'qd-plain'}" data-i="${i}">${esc(b.label)}</button>`).join('')}</div>
+                    <div class="qd-btns qd-col">${buttons.map((b, i) => `<button type="button" class="qd-btn ${cls[b.kind] || 'qd-plain'}" data-i="${i}">${inner(b)}</button>`).join('')}</div>
                 </div>`;
             // opts.check があれば { value, checked } を返す（「次から聞かない」など）
             const done = (v) => {

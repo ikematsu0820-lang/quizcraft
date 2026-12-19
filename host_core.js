@@ -1293,11 +1293,13 @@ window.App.Dashboard = {
     pickFolder: async function (key) {
         const data = (this.itemCache || {})[key] || {};
         const now = data.folder || '';
-        const btns = this.folderNames().filter(n => n !== now).map(n => ({ label: n, value: 'f:' + n, kind: 'plain' }));
-        btns.push({ label: '＋ 新しいフォルダ', value: 'new', kind: 'ok' });
+        // 選ぶ物（今あるフォルダ）は左揃えの行に件数つき、新しいフォルダは控えめな行、やめるは一段下（2026-12-19 持ち主 — 前は全部が同じ白文字で、金の「新しいフォルダ」だけ目立った）
+        const count = (n) => (this.setsData || []).filter(it => it.folder === n).length;
+        const btns = this.folderNames().filter(n => n !== now).map(n => ({ label: n, value: 'f:' + n, kind: 'row', icon: 'folder', sub: `${count(n)}セット` }));
+        btns.push({ label: '新しいフォルダ', value: 'new', kind: 'add' });
         if (now) btns.push({ label: 'フォルダから出す', value: 'out', kind: 'plain' });
-        btns.push({ label: 'やめる', value: null, kind: 'plain' });
-        const pick = await window.App.Dialog.choose(`「${data.title || '名前なし'}」をフォルダに入れる`, btns);
+        btns.push({ label: 'やめる', value: null, kind: 'cancel' });
+        const pick = await window.App.Dialog.choose(data.title || '名前なし', btns, { title: 'フォルダに入れる' });
         if (!pick) return;
         let name = '';
         if (pick === 'new') {
