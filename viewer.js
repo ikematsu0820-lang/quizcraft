@@ -804,6 +804,12 @@ window.App.Viewer = {
                 return;
             }
 
+            // 数字予想（ニアピン）: 正解の数と、近い順に答え・差。ピタリは光らせる（2026-12-19 持ち主の通し試し）
+            if ((this.config || {}).nearPin && /^free/.test(q.type || '') && window.App.RuleEngine) {
+                this.renderNearReveal(mainText, q);
+                return;
+            }
+
             // Sort answer reveal: replace entire content with ordered list (no choice grid behind it)
             if (q.type === 'sort') {
                 // ためてから: 問題の画面に「正解は…」を重ねてから並べる
@@ -1422,6 +1428,30 @@ window.App.Viewer = {
         };
         fit();
         window.addEventListener('resize', fit);
+    },
+
+    // 数字予想の正解発表 — 上に正解の数、下に近い順（上位5人）。差0は「ピタリ！」
+    renderNearReveal: function (container, q) {
+        const RE = window.App.RuleEngine;
+        const esc = (v) => String(v ?? '').replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+        const seq = this._renderSeq;
+        window.db.ref(`rooms/${this.roomId}/players`).once('value', snap => {
+            if (seq !== this._renderSeq) return;
+            const list = Object.values(snap.val() || {}).filter(p => p && p.name && p.lastAnswer !== null && p.lastAnswer !== undefined && p.lastAnswer !== '')
+                .map(p => ({ name: p.name, ans: p.lastAnswer, d: RE.nearDiff(q, p.lastAnswer) })).filter(x => x.d !== null)
+                .sort((a, b) => a.d - b.d);
+            const ranks = list.map(x => list.filter(y => y.d < x.d).length + 1);
+            const pin = list.some(x => x.d === 0);
+            const rows = list.slice(0, 5).map((x, i) => `<div class="vn-row${x.d === 0 ? ' pin' : ''}${ranks[i] === 1 ? ' top' : ''}">
+                <span class="vn-rank">${ranks[i]}位</span><b class="vn-name">${esc(x.name)}</b><span class="vn-ans">${esc(x.ans)}</span>
+                <span class="vn-diff">${x.d === 0 ? 'ピタリ！' : `差 ${esc(x.d)}`}</span></div>`).join('');
+            container.style.flexDirection = 'column'; container.style.justifyContent = 'center'; container.style.alignItems = 'center';
+            container.innerHTML = `<div class="vn${pin ? ' has-pin' : ''}">
+                <div class="vn-head"><span>正解</span><b>${esc(Array.isArray(q.correct) ? q.correct[0] : q.correct)}</b></div>
+                ${pin ? '<div class="vn-pin">ピタリ賞</div>' : ''}
+                <div class="vn-list">${rows || '<div class="vn-none">答えた人なし</div>'}</div></div>`;
+            if (pin && window.App.Sfx) try { window.App.Sfx.play('correct'); } catch (e) { /* noop */ }
+        });
     },
 
     renderResultWinners: function (container, winners, design) {

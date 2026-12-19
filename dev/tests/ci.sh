@@ -98,6 +98,7 @@ run saved_sort "並び順: 新しい順:うえお,あいう,いろは | 古い�
 run saved_smooth "なめらか: 1回目 すぐ0件 並び\[新しい,古い\] | 日付を足す: number | 2回目 すぐ2件 並び\[新しい,古い\]"
 run card_grid "saved \[{\"c\":\[\"札1\",\"札2\",\"札3\",\"札4\",\"札5\"\],\"correct\":\[3\]}\]"
 run card_one_tap "ダウト1回タップ: 送った 1 | 択一1回タップ: 送った 1"
+run near_reveal "正解 3776 | ピタリ賞あり | 1位 赤井 3776 ピタリ！ / 2位 青木 3800 差 24 / 3位 白石 3700 差 76 / 4位 緑川 4000 差 224 / 5位 黄田 3500 差 276"
 run rank_pick "hb judge あなた:win/6/3回 外れ:lose/0 順違い:lose/0 早当て:win/10/1回"
 run rank_bet "判定: あなた:umatan:win/24 x:umatan:lose/0 y:umatan:lose/0 z:fuku:win/1 w:fuku:win/1 v:tri:win/20"
 run time_rules "直し方: normal/skip→close buzz/skip→skip turn/skip→skip buzz/bomb→close turn/bomb→bomb nominate/bomb→bomb | 全体×一斉: closed/Q1 | 点 1 | 次へでセット終了 true | 文字送り: 無/answering → 無/answering → 時計/answering → 時計/closed | 画面: normal: 締め切り | nominate: 締め切り/スルー/爆弾"
