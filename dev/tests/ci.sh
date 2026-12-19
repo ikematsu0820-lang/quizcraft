@@ -65,6 +65,8 @@ run survival_flow "players シー | btn 最終結果へ | result 不正解 | fin
 run panel_holes "モニター: 3列 3行"
 run panel_holes "はさみなしの保存 まぐろ,_,_,_,さんま,_,_,_,いわし"
 run panel_judge "選んだ後: たろう 2番 L1 正解：い 〇 正解 ✕ 不正解 / 盤面の〇✕ 0 | 〇の後: たろう20,はなこ0"
+CASE=free run turn_skip "reveal_correct 解答者=- Aさん（仮）:0/lose Bさん（仮）:0 あなた:0"
+CASE=free CONF='{"turnWrongAction":"next"}' run turn_skip "4 あなた さんの解答を判定"
 KINDS=panel,pnom run trial_games "pnom 6 .*あなた:30"
 run game_switch_flow "card none | msg あなたの番です！ パネルを押してくだ | res 不正解 | board false/false | dout アキラ>ベン>アキラ | judge hidden"
 run near_pin "make 数字予想/normal/true/free_written exact=true | unit m | auto 赤井:lose 青木:lose 黄田:lose あなた:win | order あなた,青木,黄田,赤井 | pts 赤井:0 青木:0 黄田:0 あなた:3"

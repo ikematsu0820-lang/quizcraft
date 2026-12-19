@@ -5132,13 +5132,19 @@ App.Studio = {
                         App.Ui.showToast('全員が不正解（正解発表へ）');
                         setTimeout(() => { if (this.currentStepId === 2 || this.currentStepId === 3) this.setStep(5); }, 1200);
                     }
-                } else if (!this.turnAdvancedThisQ && !isDobon && !shouldAdvanceInQuestion) {
-                    // Normal question (Single Turn): mark as finished for this person
-                    // (The turn will pass to the next person for the NEXT question)
-                    this.turnIndex = (this.turnIndex + 1) % this.turnOrder.length;
-                    this.turnAdvancedThisQ = true;
-                    // Note: We don't advance currentAnswerer here automatically for the *current* Q, 
-                    // because the Q is done. The next Q will pick up the new turnIndex.
+                } else if (!isDobon && !shouldAdvanceInQuestion) {
+                    // 1問1人（誤答後「終了」）: 今の人が答えたらこの問題は終わり。次の問題は次の人から
+                    if (!this.turnAdvancedThisQ) {
+                        this.turnIndex = (this.turnIndex + 1) % this.turnOrder.length;
+                        this.turnAdvancedThisQ = true;
+                    }
+                    // 誤答ならここで締めて正解発表へ（前は締めずに、ほかの人の答えまで判定できてしまい、
+                    //   順番の3人目に回らないまま正解表示になった — 2026-12-19 持ち主の通し試し）
+                    if (!isCorrect) {
+                        window.db.ref(`rooms/${roomId}/status`).update({ currentAnswerer: null, currentAnswererName: null });
+                        App.Ui.showToast('不正解… この問題は終了（正解発表へ）');
+                        setTimeout(() => { if (this.currentStepId === 2 || this.currentStepId === 3) this.setStep(5); }, 1200);
+                    }
                 }
             }
         });
