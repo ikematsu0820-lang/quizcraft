@@ -23,10 +23,14 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   });
   await p.evaluate(() => window.App.Dashboard.openSavedItems()); await p.waitForTimeout(1200);
   const names = () => p.evaluate(() => [...document.querySelectorAll('#dash-set-list .item-title')].map(e => e.textContent).join(','));
+  // メニューが開ききる前に押すと空振りする — 選んだ名前が出るまでやり直す（たまに落ちていた 2026-12-19）
   const pick = async (label) => {
-    await p.click('#dash-sort button'); await p.waitForTimeout(300);
-    await p.evaluate((l) => { const b = [...document.querySelectorAll('button')].filter(x => x.offsetParent && x.textContent.trim().startsWith(l)).pop(); b && b.click(); }, label);
-    await p.waitForTimeout(300);
+    for (let t = 0; t < 3; t++) {
+      await p.click('#dash-sort button'); await p.waitForTimeout(300);
+      await p.evaluate((l) => { const b = [...document.querySelectorAll('button')].filter(x => x.offsetParent && x.textContent.trim().startsWith(l)).pop(); b && b.click(); }, label);
+      await p.waitForTimeout(300);
+      if (await p.evaluate((l) => (document.querySelector('#dash-sort b') || {}).textContent === l, label)) break;
+    }
   };
   const out = ['新しい順:' + await names()];
   for (const l of ['古い順', '名前順', '形式順']) { await pick(l); out.push(l + ':' + await names()); }
