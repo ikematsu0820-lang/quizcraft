@@ -316,6 +316,19 @@ App.PanelBoard = {
         const grid = document.createElement('div');
         grid.className = 'pbg-grid pbg-num';
         // マスの数（縦×横）— 盤面のすぐ上で決める（2026-12-15 持ち主の指示。5×5 だけでなく 5行×2列 なども）
+        // めくり方「表→答え／表→問題→答え」— 盤面のすぐ上（前は下の端のチェックで、スマホでは保存の下に隠れていた。2026-12-19 持ち主の指示）
+        const step = document.createElement('div');
+        step.id = 'pb-step-seg';
+        step.className = 'pb-step-seg';
+        step.innerHTML = `<div class="seg-ctl" role="radiogroup" aria-label="めくり方">${[[false, '表→答え'], [true, '表→問題→答え']].map(([v, t]) =>
+            `<button type="button" role="radio" aria-checked="${v === this.panelQ}" data-q="${v ? 1 : 0}" class="${v === this.panelQ ? 'on' : ''}">${t}</button>`).join('')}</div>`;
+        step.querySelectorAll('button').forEach(btn => { btn.onclick = () => {
+            const want = btn.dataset.q === '1';
+            if (want === this.panelQ) return;
+            const cur = C._readFormDataForPreview();
+            C.renderForm('multi_oral', { ...cur, type: 'multi_oral', panel: true, panelQ: want });
+        }; });
+        container.appendChild(step);
         container.appendChild(this.sizeRow(list));
         container.appendChild(grid);
         container.appendChild(list);
@@ -334,18 +347,12 @@ App.PanelBoard = {
         this.seedRules(data);
         const paste = mk(`<button type="button" id="pb-paste-btn" style="margin-left:auto; background:var(--qc-accent-soft); border:none; border-radius:8px; color:var(--qc-accent); padding:5px 12px; cursor:pointer; font-size:var(--fs-sm);">まとめて貼り付け</button>`);
         const add = mk(`<button type="button" id="pb-add-btn" style="margin-left:4px; background:var(--qc-accent-soft); border:none; border-radius:8px; color:var(--qc-accent); padding:5px 12px; cursor:pointer; font-size:var(--fs-sm);">＋ パネルを追加</button>`);
-        // パネルごとに問題を出す（表＝ジャンル → 選ぶと問題 → 正解で答えに裏返る）
-        const qmodeChk = mk(`<label class="pb-qmode-wrap" style="display:flex; align-items:center; gap:6px; cursor:pointer; color:#cbd5e1; font-size:var(--fs-sm); white-space:nowrap;"><input type="checkbox" id="pb-qmode-chk" ${this.panelQ ? 'checked' : ''} style="accent-color:#00e5ff; cursor:pointer;"><span>パネルごとに問題を出す</span></label>`);
-        qmodeChk.querySelector('input').onchange = (e) => {
-            const cur = C._readFormDataForPreview();
-            C.renderForm('multi_oral', { ...cur, type: 'multi_oral', panel: true, panelQ: e.target.checked });
-        };
         // 書き方の補足は短く2行に（前は1行に詰め込んでいて読みにくかった）
         const hint = mk(`<span class="pb-hint" style="flex:1 1 100%; color:#64748b; font-size:var(--fs-sm); white-space:normal; line-height:1.6;">${this.panelQ
             ? 'パネルを選ぶと問題を表示、正解で答えに裏返る<br>点が空欄ならルールの配点'
             : '表が空欄なら番号を表示<br>点が空欄ならルールの配点'}</span>`);
         // パネルの配置（行数×列数）は盤面の上の「縦×横」で決める（sizeRow）
-        if (outside) { [qmodeChk, paste, add, hint].filter(Boolean).forEach(el => outside.appendChild(el)); outside.classList.remove('hidden'); }
+        if (outside) { [paste, add, hint].filter(Boolean).forEach(el => outside.appendChild(el)); outside.classList.remove('hidden'); }
         paste.onclick = () => this.openPaste(list);
         add.onclick = () => this.addNumAt(list, list.querySelectorAll('.pb-row').length);
     },
