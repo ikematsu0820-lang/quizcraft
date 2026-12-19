@@ -1,0 +1,31 @@
+// 確認用: カード（ドボン）のモニター — 引いた札だけめくれる・ドボンの印・正解発表は引かなかった札を薄く（2026-12-19 持ち主の通し試し）
+const path = require('path'); const fs = require('fs');
+const R=__dirname;
+const OUT = path.join(__dirname,'out');
+const APP = 'file://' + path.resolve(R, '../../index.html');
+const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
+(async () => {
+  const b = await chromium.launch(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {});
+  const m = await b.newPage({ viewport: { width: 1280, height: 720 } });
+  await m.addInitScript({ path: path.resolve(R,'../fakefb.js') });
+  await m.route(/gstatic|googleapis|jsdelivr|qc\.test/, r => r.abort());
+  m.on('pageerror', e => console.log('ERR', e.message));
+  await m.goto(APP); await m.waitForTimeout(800);
+  const Q = { type: 'choice', mode:'dobon', q: '東京23区にある区は？', c: ['新宿区','渋谷区','横浜区','港区','目黒区','大宮区','品川区','中野区'], correct: [2,5] };
+  await m.evaluate((Q) => { const V = window.App.Viewer; window.App.Ui.showView(window.App.Ui.views.viewerMain); V.config = { mode: 'dobon' }; V.questions = [Q]; V.roomId = 'R'; window.__Q=Q;
+    V.render({ step: 'standby', qIndex: 0 }); V.render({ step: 'answering', qIndex: 0, takenChoices: [] }); }, Q);
+  await m.waitForTimeout(900); await m.screenshot({ path: `${OUT}/card-mon-0.png` });
+  await m.evaluate(() => window.App.Viewer.render({ step: 'answering', qIndex: 0, takenChoices: [0] }));
+  await m.waitForTimeout(250); await m.screenshot({ path: `${OUT}/card-mon-1a.png` });
+  const a1 = await m.evaluate(() => `めくれた ${document.querySelectorAll('.dt-new').length} 印 ${[...document.querySelectorAll('.dt-tag')].map(e=>e.textContent).join(',')} ドボン ${document.querySelectorAll('.dt-boom').length}`);
+  await m.waitForTimeout(900); await m.screenshot({ path: `${OUT}/card-mon-1.png` });
+  await m.evaluate(() => window.App.Viewer.render({ step: 'answering', qIndex: 0, takenChoices: [0,2] }));
+  await m.waitForTimeout(250); await m.screenshot({ path: `${OUT}/card-mon-2a.png` });
+  const a2 = await m.evaluate(() => `めくれた ${[...document.querySelectorAll('.dt-new')].map(e=>e.querySelector('.dt-tag').textContent).join(',')} ドボン ${document.querySelectorAll('.dt-boom').length}`);
+  await m.waitForTimeout(1200); await m.screenshot({ path: `${OUT}/card-mon-2.png` });
+  await m.evaluate(() => window.App.Viewer.render({ step: 'reveal_correct', qIndex: 0, takenChoices: [0,2] }));
+  await m.waitForTimeout(1200); await m.screenshot({ path: `${OUT}/card-mon-3.png` });
+  const r = await m.evaluate(() => { const it=[...document.querySelectorAll('.choice-item')]; const c=s=>it.filter(e=>e.matches(s)).length; return `濃い ${c('.dt-taken')} 薄い ${c('.dt-rest')} 薄いドボン ${c('.dt-rest.dt-trap')}`; });
+  console.log(`1枚目: ${a1} | 2枚目: ${a2} | 正解発表: ${r}`);
+  await b.close();
+})();

@@ -843,8 +843,16 @@ window.App.Viewer = {
             const isDobon = (q.mode === 'dobon' || q.mode === 'multi' || q.multi);
             if (isDobon && Array.isArray(q.c) && q.c.length > 0) {
                 const trapSet = new Set(Array.isArray(q.correct) ? q.correct.map(Number) : (q.correct !== undefined ? [Number(q.correct)] : []));
+                // 引いた札は濃いまま、引かなかった札は薄く（前は全部同じ光り方で区別できなかった）
+                const takenSet = new Set((st.takenChoices || []).map(Number));
                 mainText.querySelectorAll('.choice-item').forEach((el, i) => {
                     const isTrap = trapSet.has(i);
+                    el.classList.add(takenSet.has(i) ? 'dt-taken' : 'dt-rest', isTrap ? 'dt-trap' : 'dt-safe');
+                    if (takenSet.has(i) && !el.querySelector('.dt-tag')) {
+                        const tag = document.createElement('span');
+                        tag.className = 'dt-tag'; tag.textContent = isTrap ? 'ドボン' : 'セーフ';
+                        el.appendChild(tag);
+                    }
                     el.style.background = isTrap ? 'var(--th-bad, #ff5555)' : 'var(--th-good, #2ecc71)';
                     el.style.color = isTrap ? 'var(--th-bad-text, #fff)' : 'var(--th-good-text, #fff)';
                     el.style.transform = 'none'; // 大きさは変えない（前はセーフだけ大きくして、ダウトの枠が縮んで並びがずれて見えた）
@@ -1907,16 +1915,36 @@ window.App.Viewer = {
         if (window.App.ChoiceSkin) window.App.ChoiceSkin.applyToViewer(container, contentBox, q, st); // ボタンの形・テロップ・外枠
         if (window.App.ItemImage) window.App.ItemImage.injectViewer(contentBox, q); // 選択肢などの小枠の画像
         // ダウト: 選ばれてセーフだった選択肢に印（前はモニターで区別されなかった）
-        if (q && q.type === 'choice' && (q.mode === 'dobon' || q.mode === 'multi' || q.multi) && Array.isArray(st.takenChoices) && st.step !== 'reveal_correct') {
+        if (q && q.type === 'choice' && (q.mode === 'dobon' || q.mode === 'multi' || q.multi) && Array.isArray(q.c) && st.step !== 'reveal_correct') {
+            const takenList = Array.isArray(st.takenChoices) ? st.takenChoices.map(Number) : []; // 空の配列はデータベースに残らない
             const trapSet = new Set(Array.isArray(q.correct) ? q.correct.map(Number) : [Number(q.correct)]);
+            // 前の描き直しで見た札（新しく引いた札だけめくる）
+            const seenKey = String(st.qIndex);
+            if (this._dtSeenKey !== seenKey) { this._dtSeenKey = seenKey; this._dtSeen = null; }
+            const first = !this._dtSeen; // 開き直し・途中から見た時は動かさない
+            const seen = this._dtSeen || new Set();
+            let boom = false;
             contentBox.querySelectorAll('.choice-item').forEach((el, i) => {
-                const taken = st.takenChoices.map(Number).includes(i);
+                const taken = takenList.includes(i);
                 if (!taken) return;
                 const trap = trapSet.has(i);
-                el.classList.add(trap ? 'dt-trap' : 'dt-safe');
+                el.classList.add('dt-taken', trap ? 'dt-trap' : 'dt-safe');
                 el.style.background = trap ? 'var(--th-bad, #dc2626)' : 'var(--th-good, #16a34a)';
                 el.style.color = trap ? 'var(--th-bad-text, #fff)' : 'var(--th-good-text, #fff)';
+                const tag = document.createElement('span');
+                tag.className = 'dt-tag'; tag.textContent = trap ? 'ドボン' : 'セーフ';
+                el.appendChild(tag);
+                if (!first && !seen.has(i)) { el.classList.add('dt-new'); if (trap) boom = true; }
+                seen.add(i);
             });
+            this._dtSeen = seen;
+            if (boom) {
+                const s = document.createElement('div');
+                s.className = 'dt-boom'; s.innerHTML = '<b>ドボン</b>';
+                container.appendChild(s);
+                setTimeout(() => s.remove(), 1900);
+                if (window.App.Sfx) setTimeout(() => window.App.Sfx.play('wrong'), 450);
+            } else if (contentBox.querySelector('.dt-new') && window.App.Sfx) window.App.Sfx.play('flip');
         }
     },
 

@@ -832,3 +832,17 @@ img.q-photo.rv-img-zoom { transform: scale(3.2); }
 .vn-none { text-align: center; opacity: 0.7; font-size: 4cqh; }
 @keyframes vnPin { 0% { transform: scale(0.4); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
 @keyframes vnGlow { from { box-shadow: 0 0 2cqh rgba(251,191,36,0.4); } to { box-shadow: 0 0 6cqh rgba(251,191,36,0.9); } }
+
+/* カード（ドボン）: 引いた札はめくれて色が出る・ドボンは大きな印・正解発表は引かなかった札を薄く */
+.choice-item.dt-taken { position: relative; }
+.choice-item .dt-tag { margin-left: auto; padding: 0.2em 0.7em; border-radius: 999px; background: rgba(0, 0, 0, 0.28); color: #fff; font-size: 0.55em; font-weight: 700; letter-spacing: 0.1em; white-space: nowrap; }
+.choice-item.dt-new { animation: dtFlip 0.6s cubic-bezier(0.3, 0.7, 0.4, 1) both; }
+.choice-item.dt-new.dt-trap { animation: dtFlip 0.6s cubic-bezier(0.3, 0.7, 0.4, 1) both, dtShake 0.5s 0.6s ease both; }
+@keyframes dtFlip { 0% { transform: perspective(60cqw) rotateX(90deg); filter: brightness(2); } 60% { transform: perspective(60cqw) rotateX(-12deg); } 100% { transform: none; filter: none; } }
+@keyframes dtShake { 0%, 100% { translate: 0; } 20% { translate: -1.4cqw; } 40% { translate: 1.2cqw; } 60% { translate: -0.8cqw; } 80% { translate: 0.5cqw; } }
+.dt-boom { position: absolute; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; pointer-events: none; background: radial-gradient(circle, rgba(220, 38, 38, 0.55) 0%, rgba(0, 0, 0, 0) 70%); animation: dtBoomBg 1.9s ease both; }
+.dt-boom b { padding: 0.15em 0.6em; border-radius: 0.3em; background: #dc2626; color: #fff; font-size: 22cqh; font-weight: 900; letter-spacing: 0.08em; transform: rotate(-6deg); box-shadow: 0 2cqh 6cqh rgba(0, 0, 0, 0.6); animation: dtBoomStamp 1.9s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+@keyframes dtBoomBg { 0% { opacity: 0; } 25% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes dtBoomStamp { 0% { transform: rotate(-6deg) scale(2.6); opacity: 0; } 30% { transform: rotate(-6deg) scale(1); opacity: 1; } 80% { transform: rotate(-6deg) scale(1); opacity: 1; } 100% { transform: rotate(-6deg) scale(0.9); opacity: 0; } }
+.choice-item.dt-rest { opacity: 0.38; filter: saturate(0.6); }
+.choice-item.dt-rest.dt-trap { opacity: 0.6; }
