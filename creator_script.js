@@ -101,7 +101,7 @@ App.CreatorScript = {
                 </div>
                 <!-- 作る物と保存は下の帯: 上の段は 問題作成（左）・保存（右）、下の段は まとめ作成 -->
                 <button type="button" class="cs-new">問題作成</button>
-                <button type="button" class="cs-barsave">保存</button>
+                <button type="button" class="cs-barsave">${window.App.Icons ? window.App.Icons.svg('save', 18) : ''}<span>保存</span></button>
                 <button type="button" class="cs-barpaste">まとめ作成</button>
             </div>
             <div class="cs-epage" aria-hidden="true" inert>

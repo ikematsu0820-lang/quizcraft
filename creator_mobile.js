@@ -98,7 +98,7 @@ App.CreatorMobile = {
                     <button type="button" class="cs-dialbtn" id="cm-dialbtn" aria-label="プレビュー・ルール・デザイン" aria-expanded="false"><b class="cs-dial-o">${window.App.Icons.svg('dots')}</b><b class="cs-dial-x">${window.App.Icons.svg('wrong')}</b></button>
                 </div>
                 <button type="button" id="cm-bar-new" class="cs-new">問題作成</button>
-                <button type="button" id="cm-save-btn" class="cs-barsave">保存</button>
+                <button type="button" id="cm-save-btn" class="cs-barsave">${window.App.Icons.svg('save', 18)}<span>保存</span></button>
                 <button type="button" id="cm-bar-paste" class="cs-barpaste">まとめ作成</button>
             </div>
         `;
