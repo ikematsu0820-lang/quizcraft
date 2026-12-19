@@ -961,6 +961,7 @@ window.App.Dashboard = {
         const conf = setData.config || {};
         if (qs.some(q => q && (q.panelStyle === 'board' || (q.panel && Array.isArray(q.panels) && /^(multi|choice)/.test(String(q.type || '')))))) return 'パネルクイズ';
         if (conf.gameType === 'territory') return '陣取りパネル';
+        if (conf.slideshow) return 'スライドショー'; // 前は中の形式（一問一答・択一）の名前が出ていた
         if (qs.some(q => q && (q.mode === 'dobon' || (q.type === 'choice' && q.mode === 'multi')))) return 'カード'; // ダウトと数字を足すは「カード」
         const t = String((qs[0] || {}).type || '');
         if (t === 'numgame') return 'カード';
@@ -989,7 +990,7 @@ window.App.Dashboard = {
         const meta = {
             title: setData.title || 'Untitled Set',
             qCount: questions.length,
-            config: { mode: (setData.config && setData.config.mode) || 'normal' },
+            config: Object.assign({ mode: (setData.config && setData.config.mode) || 'normal' }, setData.config && setData.config.slideshow ? { slideshow: true } : {}),
             typeCat: getQCategory(questions),
             format: this.formatOf(setData),
             size: this.dataSize(setData),
@@ -1125,7 +1126,7 @@ window.App.Dashboard = {
         const byNew = (a, b) => ts(b) - ts(a);
         const byName = (a, b) => String(a.title || '').localeCompare(String(b.title || ''), 'ja', { numeric: true }) || byNew(a, b);
         const fmt = (d) => d.questions ? this.formatOf(d) : (d.format || '');
-        const FMT = ['一問一答', '択一', '並べ替え', '順位予想', '多答クイズ', '連想クイズ', '数字予想', 'パネルクイズ', '陣取りパネル', 'カード'];
+        const FMT = ['一問一答', '択一', '並べ替え', '順位予想', '多答クイズ', '連想クイズ', '数字予想', 'パネルクイズ', '陣取りパネル', 'カード', 'スライドショー'];
         const fmtRank = (d) => { const i = FMT.indexOf(fmt(d)); return i < 0 ? FMT.length : i; };
         const cmp = order === 'old' ? (a, b) => -byNew(a, b)
             : order === 'name' ? byName

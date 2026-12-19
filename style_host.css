@@ -389,9 +389,11 @@ select option {
     padding-right: 5px;
 }
 
-/* saved-items-view: account for view-header (~65px) + paddings + bottom nav (120px) */
+/* 保存したセット: 一覧の中だけで動かさず、画面ごと動かす（見出し・並び順の分だけ一覧の下が画面の外に出て、見えなかった。2026-12-19） */
 #saved-items-view .scroll-list {
-    max-height: calc(100dvh - 110px);
+    max-height: none;
+    overflow: visible;
+    padding-bottom: 48px;
 }
 #public-sets-view .scroll-list {
     max-height: calc(100dvh - 230px);
@@ -6619,3 +6621,7 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
 
 /* 画像だけの問題（スライドショー）— 司会者のカードに小さく */
 .console-card-qimg { display: block; max-height: 72px; max-width: 100%; border-radius: 6px; }
+
+/* スライドショーの自動の進行（slide_flow.js）— 進行ボタンの下の小さな切り替え */
+#host-control-view .slide-flow-toggle { margin-top: 6px; background: none; border: none; color: #8a8a92; font-size: var(--fs-sm); padding: 4px 10px; cursor: pointer; }
+#host-control-view .slide-flow-toggle.on { color: #c9a24a; }

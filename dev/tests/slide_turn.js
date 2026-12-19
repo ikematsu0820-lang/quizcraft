@@ -59,6 +59,7 @@ const IMG = 'data:image/svg+xml;base64,' + Buffer.from('<svg xmlns="http://www.w
     [{ type: 'free_written', q: '', image: IMG, correct: ['ロゴ', 'ろご'] }],
     async (h, room) => {
       for (let i = 0; i < 6; i++) { const s = await h.evaluate(() => App.Studio.currentStepId); if (s >= 2) break; await h.evaluate(() => document.getElementById('console-btn-phase-main').click()); await h.waitForTimeout(400); }
+      await h.evaluate(() => { App.SlideFlow.paused = true; }); // 締め切りの画面（打った答えの一覧）を見るので、自動の進行は止める（slide_flow.js）
       // 解答者のスマホ（同じページで部屋に入る — 偽のデータベースはページごと）
       await h.evaluate((room) => { App.Ui.showView(document.getElementById('room-code-input').closest('.view')); document.getElementById('room-code-input').value = room; document.getElementById('player-name-input').value = 'あなた'; document.getElementById('join-room-btn').click(); }, room);
       await h.waitForTimeout(1200);
