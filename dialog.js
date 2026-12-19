@@ -57,7 +57,10 @@ App.Dialog = {
 .qd-btn.qd-add { display:flex; align-items:center; gap:12px; flex:none; min-height:48px; padding:0 12px; text-align:left; background:none; color:var(--qc-accent, #c9a24a); }
 .qd-btn.qd-add .qd-ic { display:flex; }
 .qd-pick .qd-btn.qd-cancel { margin-top:8px; flex:none; background:none; color:#8b8b95; }
+/* 選ぶシートの見出しは押せる行と見分けがつく灰色の小さな字（前は行と同じ白い字で、押せそうに見えた 2026-12-19 持ち主） */
+.qd-sheet .qd-title { color:#8b8b95; font-size:var(--fs-xs, 12px); font-weight:400; letter-spacing:0.06em; margin:0 0 6px; padding:0 2px; }
 @media (max-width:600px) {
+  .qd-sheet::before { content:''; display:block; width:36px; height:4px; border-radius:2px; background:rgba(255,255,255,0.2); margin:-10px auto 14px; }
   .qd-pick .qd-box::before { content:''; display:block; width:36px; height:4px; border-radius:2px; background:rgba(255,255,255,0.2); margin:-10px auto 14px; }
 }
 /* PCは文字の4段（--fs-*）にそろえる（スマホは今のまま） */
