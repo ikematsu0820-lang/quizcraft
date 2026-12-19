@@ -2159,7 +2159,49 @@ window.App.Viewer = {
         contentBox.innerHTML = html;
         // 問題文の最後の1〜2文字だけが次の行に落ちる時は、文字を少しずつ小さくして収める
         const qa = contentBox.querySelector('.q-area');
-        if (qa) requestAnimationFrame(() => this.fixOrphan(qa));
+        // 文字の大きさを決めていない時は、下が空かないところまで文字を大きく（2026-12-19 通し試し「文字が小さく下が空く」）
+        const grow = contentBox.id === 'viewer-main-text' && !d.qFontSize && !d.cFontSize && d.cHeight !== 'fill' && q.type !== 'free_oral' && q.type !== 'free_written'
+            && !q.ox && !(q.type && (q.type.startsWith('multi') || q.type.startsWith('ranking') || q.type.startsWith('assoc')));
+        delete contentBox.dataset.grow;
+        if (qa) requestAnimationFrame(() => { if (grow) this.growToFill(contentBox); this.fixOrphan(qa); });
+        // 解答の人数の札などが少しあとで出て上が詰まるので、少し待ってもう一度合わせ直す
+        if (qa && grow) setTimeout(() => { if (qa.isConnected) this.growToFill(contentBox); }, 700);
+    },
+
+    // 問題文と選択肢の文字を、はみ出さない範囲で最大1.6倍まで大きくする
+    growToFill: function (box) {
+        if (!box || !box.isConnected || !box.clientHeight) return;
+        box.dataset.grow = '1';
+        const qa = box.querySelector('.q-area');
+        const area = box.querySelector('.c-area');
+        const items = area ? [...area.querySelectorAll(':scope > .choice-item')] : [];
+        if (!qa || !items.length) return;
+        // 最初の大きさを覚えておき、合わせ直す時はそこから
+        const base = [qa, ...items].map(e => { if (!e.dataset.fs0) e.dataset.fs0 = parseFloat(getComputedStyle(e).fontSize) || 0; return +e.dataset.fs0; });
+        if (base.some(v => !v)) return;
+        const set = (k) => [qa, ...items].forEach((e, i) => { e.style.fontSize = `${(base[i] * k).toFixed(1)}px`; });
+        // 行の transition（all）で文字の大きさがゆっくり変わり、測った値が古くなるので、測る間だけ止める
+        const trans = [qa, ...items].map(e => e.style.transition);
+        [qa, ...items].forEach(e => { e.style.transition = 'none'; });
+        set(1);
+        const done = () => requestAnimationFrame(() => [qa, ...items].forEach((e, i) => { e.style.transition = trans[i]; }));
+        const over = () => box.scrollHeight > box.clientHeight + 1 || area.scrollHeight > area.clientHeight + 1
+            || items.some(e => e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1)
+            || qa.scrollWidth > qa.clientWidth + 1;
+        if (over()) { done(); return; }
+        const lastBottom = () => Math.max(...items.map(e => e.getBoundingClientRect().bottom));
+        const room = box.getBoundingClientRect().bottom - lastBottom();
+        if (room < box.clientHeight * 0.06) { done(); return; } // ほとんど空いていない時は触らない
+        let ok = 1;
+        for (let k = 1.05; k <= 1.6001; k += 0.05) {
+            set(k);
+            const r = box.getBoundingClientRect().bottom - lastBottom();
+            if (over() || r < box.clientHeight * 0.03) break;
+            ok = k;
+        }
+        set(ok);
+        done();
+        box.dataset.grow = ok.toFixed(2);
     },
 
     // 最後の行が1〜2文字だけ（例:「す）」）になっていたら、文字を最大で2割まで小さくして収める
