@@ -49,7 +49,9 @@ const QS = {
       const bs = [...document.querySelectorAll('#trial-ov .tr-b')];
       const j = bs.find(x => want === 'ok' ? /〇 正解/.test(x.textContent) : /✕ 不正解/.test(x.textContent));
       if (j) { j.click(); return 'judge'; }
-      const main = bs.find(x => !/このボード|途中で/.test(x.textContent));
+      const nom = bs.find(x => /あなた を指名/.test(x.textContent)) || bs.find(x => / を指名/.test(x.textContent));
+      if (nom && !window.__nomDone) { window.__nomDone = true; nom.click(); return 'nom'; }
+      const main = bs.find(x => !/このボード|途中で|を指名|ヒント\d+を開く/.test(x.textContent));
       if (main) { main.click(); return 'main'; }
       return '';
     }, seq[k] || 'ok');

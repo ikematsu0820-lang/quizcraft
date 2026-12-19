@@ -4766,6 +4766,11 @@ App.Studio = {
                 else if (mode === 'buzz' && sel.id === this.buzzWinner) this.judgeBuzz(ok); // 早押しの判定（誤答時の処理も含む）
                 else if (mode === 'solo') this.judgeBuzz(ok);
                 else this.updatePlayerScore(sel.id, ok);
+                // 指名: 判定したら指名を外す — 外れたら別の人を指名し直せる（前は指名が残り、次の人を指名できなかった）
+                if (mode === 'nominate' && this._nominatedId === sel.id && !multiTurnQ) {
+                    this._nominatedId = null;
+                    window.db.ref(`rooms/${App.State.currentRoomId}/status`).update({ currentAnswerer: null, currentAnswererName: null });
+                }
                 // 次の未判定の人を自動で選ぶ
                 const next = sortedPlayers.find(p => p.id !== sel.id && hasAns(p) && !resultOf(p));
                 this._deskSelected = next ? next.id : sel.id;
@@ -4809,6 +4814,8 @@ App.Studio = {
         this.toggleParticipantsPage(false);
         this.startAnswerTimer(playerId);
         if (this._pb) this.pbRefresh();
+        // 解答ボードと〇✕を描き直す — 前は参加者の変化を待っていて、指名しても〇✕が出なかった（連想・口頭の問題。2026-12-19 持ち主の通し試し）
+        else if (this._deskPlayers) this.renderAnswerDesk(this._deskPlayers);
     },
 
     // 解答ボード ⇔ 参加者のページ

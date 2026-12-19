@@ -70,6 +70,8 @@ CASE=free CONF='{"turnWrongAction":"next"}' run turn_skip "4 あなた さんの
 BOTRIGHT=1 WAIT=6000 CASE=sort CONF='{"mode":"normal","gameType":"survival","survivalLives":1}' run turn_skip "win.* あなた:0脱落/lose"
 run sort_unranked "番号なし: 正解「」 未完成 Q1: 並び順 | 2つ: 正解「」 未完成 Q1: 並び順 | 全部: 正解「DABC」 未完成 なし"
 WAIT=4000 CASE=rank CONF='{"mode":"normal","rpBy":"host","rpN":3}' run turn_skip "当たり 1位 .*上位3位"
+SEQ=ng,ok CASE=assoc CONF='{"mode":"nominate"}' run turn_skip "3 あなた さんの解答を判定"
+SEQ=ng,ok CASE=assoc CONF='{"mode":"nominate"}' run turn_skip "4 .*答える人を指名"
 KINDS=panel,pnom run trial_games "pnom 6 .*あなた:30"
 run game_switch_flow "card none | msg あなたの番です！ パネルを押してくだ | res 不正解 | board false/false | dout アキラ>ベン>アキラ | judge hidden"
 run near_pin "make 数字予想/normal/true/free_written exact=true | unit m | auto 赤井:lose 青木:lose 黄田:lose あなた:win | order あなた,青木,黄田,赤井 | pts 赤井:0 青木:0 黄田:0 あなた:3"
