@@ -10,6 +10,7 @@ const QS = {
   assoc: { type: 'assoc', q: 'これは何？', c: ['黄色い', '細長い', '猿が好き'], correct: ['バナナ'] },
   choice: { type: 'choice', q: '日本一大きい湖は？', c: ['琵琶湖', '霞ヶ浦', '浜名湖', '宍道湖'], correct: [0], correctIndex: 0 },
   free: { type: 'free_oral', q: '日本の首都は？', correct: ['東京'] },
+  rank: { type: 'sort', rp: 'bet', bets: ['tri'], bet: 'tri', q: '売上ランキング', c: ['いちご', 'りんご', 'みかん', 'もも', 'ぶどう'], correct: '' },
 };
 (async () => {
   const b = await chromium.launch(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {});
@@ -31,6 +32,7 @@ const QS = {
     const t = await bar(); const s = await st();
     const pl = await (async () => { const f = p.frames().find(f => /autoName/.test(f.url())); return f ? f.evaluate(() => { const v = document.getElementById('player-game-view'); return v ? (v.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 70) : ''; }).catch(() => '') : ''; })();
     log.push(`${i} ${t} || ${s} || あなたの画面: ${pl}`);
+    if (process.env.DBG) log.push('  DBG ' + await p.evaluate(() => { const W = document.querySelector('#trial-ov .tr-f-host').contentWindow; const q = W.App.Data.studioQuestions[W.App.State.currentQIndex]; return JSON.stringify({ rpBy: W.App.Data.currentConfig.rpBy, rpN: W.App.Data.currentConfig.rpN, corr: q && q.correct, need: W.App.RankPick.needsResult(q) }); }));
     if (/もう一度|結果発表|位を発表/.test(t)) break;
     const pf = p.frames().find(f => /autoName/.test(f.url()));
     // 本物の解答者（あなた）の番なら、端末で答えを送る

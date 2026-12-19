@@ -5441,7 +5441,9 @@ App.Studio = {
                 // 混ぜた結果がたまたま正しい並びと同じなら、もう一度混ぜる
                 for (let t = 0; t < 5 && shuffled.every((v, i) => v === orig[i]); t++) shuffled = this.shuffleArray([...indices]);
                 qCopy.c = shuffled.map(i => q.c[i]);
-                qCopy.correct = orig.map(oldIdx => String.fromCharCode(65 + shuffled.indexOf(oldIdx))).join('');
+                // 正解が空（順位予想で当たりを本番で入れる・未完成）は空のまま — 前は入力した順が正解になり、司会者が当たりを入れる画面が出なかった（2026-12-19 持ち主の通し試し P4）
+                const hasCorr = typeof q.correct === 'string' ? !!q.correct.length : Array.isArray(q.correct) && q.correct.length > 0;
+                qCopy.correct = hasCorr ? orig.map(oldIdx => String.fromCharCode(65 + shuffled.indexOf(oldIdx))).join('') : '';
             }
             return qCopy;
         });

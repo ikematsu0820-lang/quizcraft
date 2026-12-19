@@ -2421,7 +2421,8 @@ window.App.Creator = {
                 if (txt) {
                     opts.push(txt);
                     const label = String.fromCharCode(65 + i);
-                    const rank = parseInt((row.querySelector('.sort-order-input') || {}).value) || (items.length + 1);
+                    // 番号を付けていない項目に、前は入力した順を補っていた — 正解の順を入れていないのに、入力した順が黙って正解になった（2026-12-19 持ち主の通し試し）
+                    const rank = parseInt((row.querySelector('.sort-order-input') || {}).value) || 0;
                     items.push({ label, rank });
                 }
             });
@@ -2437,9 +2438,11 @@ window.App.Creator = {
                     ranked.push(r || 0);
                 });
                 data.correct = items.map((o, k) => ({ label: o.label, r: ranked[k] })).filter(o => o.r).sort((a, b) => a.r - b.r).map(o => o.label).join('');
+            } else if (items.length && items.every(o => o.rank)) {
+                items.sort((a, b) => a.rank - b.rank);
+                data.correct = items.map(o => o.label).join('');
             } else {
-            items.sort((a, b) => a.rank - b.rank);
-            data.correct = items.map(o => o.label).join('');
+                data.correct = ''; // 並び順が全部決まっていない — 未完成（お試し・一覧の未完成の印で分かる）
             }
         } else if (type.startsWith('free')) {
             const ans = ((document.getElementById('creator-text-answer') || {}).value || '').trim().replace(/(\d)[,，](?=\d{3}(?!\d))/g, '$1'); // 「3,776」の桁区切りは別解の区切りにしない
