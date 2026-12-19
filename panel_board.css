@@ -98,8 +98,9 @@
 .pbp-q b { display: block; color: #fbbf24; font-size: 0.8em; margin-bottom: 2px; }
 .pbp-status.mine { background: #fbbf24; color: #1f2937; }
 .pbp-res { text-align: center; font-weight: 500; font-size: 1.3em; color: #fff; padding: 8px 10px; border-radius: 12px; margin-bottom: 6px; }
-.pbp-res.ok { background: #b91c1c; }
-.pbp-res.ng { background: #1d4ed8; }
+/* 正解は緑・不正解は赤（回答者の画面のほかの判定とそろえる。前は正解が赤で、不正解に見えた 2026-12-19） */
+.pbp-res.ok { background: #00b894; }
+.pbp-res.ng { background: #d63031; }
 .pbp-buzz { width: 100%; padding: 10px; border: none; border-radius: 999px; font-size: 1.3em; font-weight: 900; color: #fff; background: radial-gradient(circle at 30% 30%, #ff6b6b, #c0392b); box-shadow: 0 5px 0 #7f1d1d; cursor: pointer; }
 .pbp-grid { flex: 1; min-height: 0; overflow-y: auto; display: grid; gap: 6px; align-content: start; padding-bottom: 8px; }
 .pbp-panel {
