@@ -1928,8 +1928,11 @@ body.buzz-flash::after {
 @media (orientation: landscape) {
     .buzz-btn.buzz-round { left: auto; right: 12px; top: 72px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); width: 44vw; height: auto; }
     /* 問題文・連想のヒントは左側だけに（前はPCの横長で右の押し面とヒント3・4が重なっていた） */
-    #player-game-view:has(#player-buzz-area:not(.hidden) .buzz-btn.buzz-round) { padding-bottom: 0 !important; padding-right: calc(44vw + 24px) !important; }
+    body:not(.pl-venue) #player-game-view:has(#player-buzz-area:not(.hidden) .buzz-btn.buzz-round), body.pl-mon #player-game-view:has(#player-buzz-area:not(.hidden) .buzz-btn.buzz-round), body #player-game-view:has(#player-buzz-area:not(.hidden) .buzz-btn.buzz-round):not(:has(#player-input-container.pl-hide)) { padding-bottom: 0 !important; padding-right: calc(44vw + 24px) !important; }
     #global-buzz-overlay { bottom: 50%; left: auto !important; right: 22vw; }
+    /* 会場モードで手元に問題文も書く欄も無い時は、左半分が空くので、押し面を上の帯の下いっぱいに（PCの横長で右下に寄っていた） */
+    body.pl-venue:not(.pl-mon):has(#player-input-container.pl-hide) #player-game-view .buzz-btn.buzz-round { left: 12px; right: 12px; width: auto; top: 72px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); height: auto; }
+    body.pl-venue:not(.pl-mon):has(#player-input-container.pl-hide) #global-buzz-overlay { right: 0; }
 }
 
 /* =========================================================
@@ -2169,3 +2172,11 @@ body.pl-venue #question-text-disp { display: none !important; }
 .fl-player .fl-go { margin: 0; min-height: 72px; font-size: 22px; justify-content: center; text-align: center; }
 .fl-player .fl-past { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .fl-player .fl-past li { display: flex; justify-content: space-between; gap: 10px; padding: 8px 12px; border-radius: 10px; background: rgba(255, 255, 255, 0.08); color: rgba(255, 255, 255, 0.55); }
+
+/* 並べ替え（5つまで）の横長の画面: 左に順番の枠、右に項目。リセットと決定は下に横並び（PCで5つの時、決定が画面の外に出ていた） */
+@media (orientation: landscape) {
+    body #player-game-view:not(.multi-layout-active) #player-quiz-area:not(.hidden) > #player-input-container:has(> .sort-seq-list) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 16px; align-content: start; justify-content: stretch; }
+    #player-input-container:has(> .sort-seq-list) > .player-sort-help { grid-column: 1 / -1; }
+    #player-input-container:has(> .sort-seq-list) > .sort-seq-list { margin-bottom: 0; gap: 10px; grid-auto-rows: 1fr; align-self: stretch; }
+    #player-input-container:has(> .sort-seq-list) > .sort-reset, #player-input-container:has(> .sort-seq-list) > .sort-submit { margin-top: 14px; }
+}

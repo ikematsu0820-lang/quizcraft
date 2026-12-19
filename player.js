@@ -2520,6 +2520,7 @@ function renderPlayerQuestion(q, roomId, playerId) {
 
             // Buttons Container
             const btnContainer = document.createElement('div');
+            btnContainer.className = 'sort-pick-list'; // 横長の画面では枠の右に並べる（style_player.css）
             btnContainer.style.display = 'grid';
             btnContainer.style.gap = '10px';
             inputCont.appendChild(btnContainer);
@@ -2594,7 +2595,7 @@ function renderPlayerQuestion(q, roomId, playerId) {
             // Reset Button
             const resetBtn = document.createElement('button');
             resetBtn.textContent = '順序をリセット';
-            resetBtn.className = 'btn-dark btn-block';
+            resetBtn.className = 'btn-dark btn-block sort-reset';
             resetBtn.style.marginTop = '15px';
             resetBtn.onclick = () => {
                 currentSelection = [];
@@ -2607,7 +2608,7 @@ function renderPlayerQuestion(q, roomId, playerId) {
             inputCont.appendChild(resetBtn);
 
             const submitBtn = document.createElement('button');
-            submitBtn.className = 'btn-block btn-disabled';
+            submitBtn.className = 'btn-block btn-disabled sort-submit';
             submitBtn.textContent = '決定';
             submitBtn.disabled = true;
             submitBtn.style.marginTop = '10px';
