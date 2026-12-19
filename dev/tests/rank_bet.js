@@ -1,4 +1,4 @@
-// 確認用: 順位予想の馬券モード（rank_pick.js）— 券種の選び方（解答者が選ぶ／問題ごとに決める）・当たり方・券種ごとの点・配当
+// 確認用: 順位予想の予想（rank_pick.js）— 順位・顔ぶれ・馬券は1つのタブ。選べる券種を押して決める（1つなら決まり、2つ以上なら解答者が選ぶ）・当たり方・券種ごとの点・配当（2026-12-19 持ち主の指示でまとめた）
 const path = require('path'); const fs = require('fs');
 const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
 const APP = 'file://' + path.resolve(__dirname, '../../index.html');
@@ -33,11 +33,14 @@ const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isM
     await p.evaluate(() => { window.App.State.currentShowId = 'S'; window.App.Ui.showView(window.App.Ui.views.selectType); });
     await p.evaluate(() => document.querySelector('#select-type-view .type-select-card[data-type="rank_pick"]').click()); await p.waitForTimeout(800);
     await p.evaluate(() => [...document.querySelectorAll('button')].find(b => b.textContent.trim() === '問題作成' && b.offsetParent)?.click()); await p.waitForTimeout(700);
-    await p.evaluate(() => document.querySelector('#rank-style-tabs [data-style="bet"]').click()); await p.waitForTimeout(300);
-    const pick = () => p.evaluate(() => [...document.querySelectorAll('#rank-bet-pick button')].map(b => b.textContent + (b.classList.contains('on') ? '*' : '')).join(' '));
+    const pick = () => p.evaluate(() => (document.querySelector('#rank-bet-pick .pb-style-lbl')?.textContent || '') + ' ' + [...document.querySelectorAll('#rank-bet-pick button')].map(b => b.textContent + (b.classList.contains('on') ? '*' : '')).join(' '));
+    const tabs = await p.evaluate(() => [...document.querySelectorAll('#rank-style-tabs [data-style]')].map(b => b.textContent + (b.classList.contains('on') ? '*' : '')).join(' '));
     const p1 = await pick();
-    await p.evaluate(() => document.querySelector('#rank-bet-pick [data-who="fix"]').click()); await p.waitForTimeout(300);
+    // ワイドを足して（2つ → 解答者が選ぶ）、順位を外す（ワイドだけ → 決まり）
     await p.evaluate(() => document.querySelector('#rank-bet-pick [data-bet="wide"]').click()); await p.waitForTimeout(300);
+    const p2 = await pick();
+    await p.evaluate(() => document.getElementById('rank-style-tabs')?.scrollIntoView({ block: 'start' })); await p.screenshot({ path: path.join(OUT, `rank_bet_${nm}.png`) });
+    await p.evaluate(() => document.querySelector('#rank-bet-pick [data-bet="tri"]').click()); await p.waitForTimeout(300);
     await p.evaluate(() => {
       document.getElementById('question-text').value = '売上ランキング';
       const list = document.getElementById('creator-choices-list');
@@ -48,8 +51,8 @@ const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isM
     await p.waitForTimeout(300);
     const sec = await p.evaluate(() => window.App.RankPick.sectionText());
     await p.screenshot({ path: `${OUT}/rank-bet-create-${nm}.png` });
-    const q = await p.evaluate(() => window.App.Creator.getData ? (() => { const d = window.App.Creator.getData('sort'); return d ? { rp: d.rp, bet: d.bet, correct: d.correct, miss: window.App.QuizCheck.missing({ type: 'sort', q: 'x', ...d }) } : null; })() : null);
-    console.log(nm, '作る:', p1, '|', await pick(), '|', sec, '|', JSON.stringify(q));
+    const q = await p.evaluate(() => window.App.Creator.getData ? (() => { const d = window.App.Creator.getData('sort'); return d ? { rp: d.rp, bets: d.bets, bet: d.bet, correct: d.correct, miss: window.App.QuizCheck.missing({ type: 'sort', q: 'x', ...d }) } : null; })() : null);
+    console.log(nm, '作る:', tabs, '|', p1, '|', p2, '|', await pick(), '|', sec, '|', JSON.stringify(q));
     await p.close();
   }
   // 3. 解答者が券種を選んで予想 → 判定（配当あり）

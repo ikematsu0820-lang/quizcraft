@@ -1930,11 +1930,12 @@ function sortOrderText(letters, mark) {
 }
 
 // 並べ替え・順位予想の部分点で、自分の答えのどれが合ったか（順位予想の顔ぶれは上位に入っていれば合い、ほかは同じ位置なら合い）
-function sortHitMark(q) {
+function sortHitMark(q, bet) {
     const RP = window.App && window.App.RankPick;
     const right = q.rp && RP && RP.correctStr ? RP.correctStr(q)
         : Array.isArray(q.correct) ? q.correct.map(i => String.fromCharCode(65 + Number(i))).join('') : String(q.correct || '');
-    return (ch, i) => (q.rp === 'set' ? right.includes(ch) : right[i] === ch) ? 'hit' : 'miss';
+    const any = !!(q.rp && q.rp !== 'hb' && RP && RP.unorderedFor && RP.unorderedFor(q, bet)); // 顔ぶれなど順不同の券種
+    return (ch, i) => (any ? right.includes(ch) : right[i] === ch) ? 'hit' : 'miss';
 }
 
 function renderResultScreen(p) {
@@ -1998,7 +1999,7 @@ function renderResultScreen(p) {
                 myAnsText = `[${App.ChoiceLabel(idx, App.PrefixOf(currentQuestion))}] ${currentQuestion.c[idx]}`;
             }
         } else if (currentQuestion.type === 'sort') {
-            myAnsText = sortOrderText(String(p.lastAnswer), partial ? sortHitMark(currentQuestion) : null);
+            myAnsText = sortOrderText(String(p.lastAnswer), partial ? sortHitMark(currentQuestion, p.rpBet) : null);
         } else if (typeof p.lastAnswer === 'string' && p.lastAnswer.startsWith('data:image')) {
             // 手書き（記述式）— 描いた画像をそのまま表示。
             myAnsText = `<img src="${p.lastAnswer}" style="max-width:100%; max-height:140px; border-radius:8px; background:#fff;">`;

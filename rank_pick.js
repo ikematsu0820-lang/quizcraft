@@ -4,11 +4,13 @@
  *   中身は並べ替え（type: 'sort'）の形をそのまま使う。
  *     q.c       … 候補（混ぜて出す — host_studio.js shuffleQuestions）
  *     q.correct … 当たり（上位◯位）の記号を順位の順に（例 'CAD'）。候補より少ない
- *     q.rp      … 'order' 順位モード（上位◯位を順番通りに当てる。3連単・馬単・ランキング当て）
- *                 'set'   顔ぶれモード（上位◯位に入るものを順不同で当てる。3連複・馬連・複勝）
+ *     q.rp      … 'order' 前の順位モード（上位◯位を順番通りに当てる。3連単・馬単・ランキング当て）
+ *                 'set'   前の顔ぶれモード（上位◯位に入るものを順不同で当てる。3連複・馬連・複勝）
  *                 'hb'    ヒット＆ブローモード（位置まで合えばヒット、入っていればブロー。当てるまで何回でも）
- *                 'bet'   馬券モード（競馬の券種で予想。2026-12-18 持ち主の指示）
- *     q.bet     … 馬券モードの券種（BETS の key）。空なら解答者が券種を選ぶ（選んだ券種は players/…/rpBet）
+ *                 'bet'   予想（2026-12-19 持ち主の指示で 順位・顔ぶれ・馬券 を1つのタブに。違いは選べる券種だけ）
+ *     q.bets    … 予想で選べる券種（BETS の key の配列）。1つなら問題で決まり、2つ以上なら解答者が選ぶ（選んだ券種は players/…/rpBet）
+ *                 順位＝上位◯位を順番通り（3つなら3連単）、顔ぶれ＝順不同（3つなら3連複）。◯は当たりにチェックした数
+ *                 前の形: rp 'order' → 順位だけ、'set' → 顔ぶれだけ、'bet' で q.bet → その1つ、q.bet 無し → 全部（betsOf）
  *                 点は券種ごと（ルール › 正解）。配当（rpPay 'on'）なら、同じ券種で当たった人が少ないほど点が上がる
  *   作る画面: 候補を書き、当たりを上から順に右の四角でチェック（チェックした数が「上位◯位」）
  *   解答者: 候補を押して上位◯位の枠を埋めて「決定」。ヒット＆ブローは当てるまで送り直す（回数が少ない人が上）
@@ -17,26 +19,51 @@
 window.App = window.App || {};
 
 App.RankPick = {
-    MODES: [['order', '順位モード'], ['set', '顔ぶれモード'], ['hb', 'ヒット＆ブロー'], ['bet', '馬券モード']],
-    // 作る画面の切り替えの名前 — 4つ並ぶとスマホで切れるので「モード」を付けない
-    TAB: { order: '順位', set: '顔ぶれ', hb: 'ヒット＆ブロー', bet: '馬券' },
-    // 馬券の券種 — [key, 名前, 選ぶ数, 順番通りか, 当たりに要る上位の数, 中身]
+    // 遊び方（ルールの見出し・作る画面のタブ）。予想 は前の 順位・顔ぶれ・馬券 をまとめた物
+    MODES: [['bet', '予想'], ['hb', 'ヒット＆ブロー']],
+    TAB: { bet: '予想', hb: 'ヒット＆ブロー' },
+    // 券種 — [key, 名前, 選ぶ数, 順番通りか, 当たりに要る上位の数, 中身]。順位・顔ぶれの数（0）は当たりにチェックした数
     BETS: [
+        ['tri', '順位', 0, true, 0, ''],
+        ['trio', '顔ぶれ', 0, false, 0, ''],
         ['tan', '単勝', 1, true, 1, '1位'],
         ['fuku', '複勝', 1, false, 3, '3位以内'],
         ['wide', 'ワイド', 2, false, 3, '2つとも3位以内'],
         ['umaren', '馬連', 2, false, 2, '1・2位（順不同）'],
-        ['umatan', '馬単', 2, true, 2, '1・2位（順番通り）'],
-        ['trio', '3連複', 3, false, 3, '1〜3位（順不同）'],
-        ['tri', '3連単', 3, true, 3, '1〜3位（順番通り）']
+        ['umatan', '馬単', 2, true, 2, '1・2位（順番通り）']
     ],
-    bet: function (k) {
+    // N … 順位・顔ぶれで当てる数（当たりにチェックした数）
+    bet: function (k, N) {
         const b = this.BETS.find(x => x[0] === k);
-        return b ? { key: b[0], name: b[1], n: b[2], ordered: b[3], need: b[4], desc: b[5] } : null;
+        if (!b) return null;
+        const m = Math.max(1, Number(N) || 3);
+        const n = b[2] || m, need = b[4] || m;
+        const desc = b[5] || (b[3] ? (m === 3 ? '1〜3位（順番通り・3連単）' : `上位${m}位（順番通り）`) : (m === 3 ? '1〜3位（順不同・3連複）' : `上位${m}位（順不同）`));
+        return { key: b[0], name: b[1], n, ordered: b[3], need, desc };
     },
-    // 当たりに要る上位の数（券種を解答者が選ぶ時は 3）
-    betNeed: function (q) { const b = this.bet(q && q.bet); return b ? b.need : 3; },
-    betPtsKey: function (k) { return 'rpBet_' + k; },
+    // この問題で選べる券種（前の形もここで読み替える）
+    betsOf: function (q) {
+        if (!q || !q.rp || q.rp === 'hb') return [];
+        if (q.rp === 'order') return ['tri'];
+        if (q.rp === 'set') return ['trio'];
+        const keys = this.BETS.map(b => b[0]);
+        if (Array.isArray(q.bets) && q.bets.length) { const l = keys.filter(k => q.bets.includes(k)); if (l.length) return l; }
+        if (q.bet && keys.includes(q.bet)) return [q.bet];
+        return keys;
+    },
+    // 解答者が答えた券種（問題で1つに決まっていればそれ）
+    betKeyOf: function (q, bet) {
+        const l = this.betsOf(q);
+        if (l.length === 1) return l[0];
+        return l.includes(bet) ? bet : null;
+    },
+    // 当たりに要る上位の数（決まった数の券種のうち一番多い物。順位・顔ぶれは1つから）
+    betNeed: function (q) {
+        const l = this.betsOf(q);
+        return Math.max(1, ...l.map(k => { const b = this.BETS.find(x => x[0] === k); return b ? b[4] : 0; }));
+    },
+    // 券種の点の欄（順位・顔ぶれは前の順位モード・顔ぶれモードの欄をそのまま使う）
+    betPtsKey: function (k) { return k === 'tri' ? 'rpPts' : k === 'trio' ? 'rpSetPts' : 'rpBet_' + k; },
     _keep: false,
 
     // ---------------------------------------------------------
@@ -48,18 +75,19 @@ App.RankPick = {
     isCorrect: function (q, ans, bet) {
         if (ans === null || ans === undefined) return false;
         const c = this.correctStr(q), a = String(ans);
-        if (q && q.rp === 'bet') {
-            const b = this.bet(q.bet || bet);
+        if (q && q.rp && q.rp !== 'hb') {
+            const b = this.bet(this.betKeyOf(q, bet), c.length);
             if (!b || a.length !== b.n) return false;
             const top = c.slice(0, b.need), sorted = (x) => x.split('').sort().join('');
             if (b.ordered) return a === c.slice(0, b.n);
             if (b.need === b.n) return sorted(a) === sorted(top);
             return a.split('').every(ch => top.includes(ch)); // 複勝・ワイド
         }
-        if (q && q.rp === 'set') return a.length === c.length && a.split('').sort().join('') === c.split('').sort().join('');
         return a === c;
     },
     // ヒット（位置まで合う）・ブロー（入っているが位置が違う）
+    // 部分点の印で、上位に入っていれば合いにするか（順不同の券種）
+    unorderedFor: function (q, bet) { const b = this.bet(this.betKeyOf(q, bet)); return !!(b && !b.ordered); },
     hitBlow: function (q, ans) {
         const c = this.correctStr(q), a = String(ans || '');
         let hit = 0, blow = 0;
@@ -74,8 +102,12 @@ App.RankPick = {
     //   ヒット＆ブロー 1回目で rpHbFirst、1回ごとに rpHbStep 減る（1点より下にはしない）。rpHbMax 回まで（0＝上限なし）
     // ---------------------------------------------------------
     D: { rpPts: 10, rpPartPts: 2, rpSetPts: 10, rpPerPts: 3, rpHbFirst: 10, rpHbStep: 2, rpHbMax: 0, rpN: 3,
-        rpBet_tan: 3, rpBet_fuku: 1, rpBet_wide: 2, rpBet_umaren: 5, rpBet_umatan: 8, rpBet_trio: 10, rpBet_tri: 20 },
+        rpBet_tan: 3, rpBet_fuku: 1, rpBet_wide: 2, rpBet_umaren: 5, rpBet_umatan: 8 },
+    // 前の馬券モードの 3連単・3連複 の点は、順位・顔ぶれの点が無い時に使う
+    OLD_KEY: { rpPts: 'rpBet_tri', rpSetPts: 'rpBet_trio' },
     val: function (c, k) {
+        const blank = (x) => x === undefined || x === null || x === '' || isNaN(Number(x));
+        if (this.OLD_KEY[k] && blank((c || {})[k]) && !blank((c || {})[this.OLD_KEY[k]])) return Number(c[this.OLD_KEY[k]]);
         const v = (c || {})[k];
         return v === undefined || v === null || v === '' || isNaN(Number(v)) ? this.D[k] : Number(v);
     },
@@ -84,24 +116,23 @@ App.RankPick = {
         if (ans === null || ans === undefined || ans === '') return { win: false, pts: 0, hits: 0 };
         const right = this.correctStr(q), a = String(ans);
         const win = this.isCorrect(q, a, bet);
-        const mode = q.rp || 'order';
-        if (mode === 'bet') {
-            const b = this.bet(q.bet || bet);
-            return { win, pts: win && b ? this.val(c, this.betPtsKey(b.key)) : 0, hits: 0, bet: b ? b.key : null };
-        }
-        if (mode === 'hb') {
+        if (q.rp === 'hb') {
             const n = Math.max(1, Number(tries) || 1);
             return { win, pts: win ? Math.max(1, this.val(c, 'rpHbFirst') - this.val(c, 'rpHbStep') * (n - 1)) : 0, hits: 0 };
         }
-        if (mode === 'set') {
+        const key = this.betKeyOf(q, bet);
+        if (key === 'trio') {
             const hits = a.split('').filter(ch => right.includes(ch)).length;
-            if (c.rpSetBy === 'per') return { win, pts: hits * this.val(c, 'rpPerPts'), hits };
-            return { win, pts: win ? this.val(c, 'rpSetPts') : 0, hits };
+            if (c.rpSetBy === 'per') return { win, pts: hits * this.val(c, 'rpPerPts'), hits, bet: key };
+            return { win, pts: win ? this.val(c, 'rpSetPts') : 0, hits, bet: key };
         }
-        let hits = 0;
-        for (let i = 0; i < right.length; i++) if (a[i] && a[i] === right[i]) hits++;
-        if (win) return { win, pts: this.val(c, 'rpPts'), hits };
-        return { win, pts: c.rpPart === 'per' ? hits * this.val(c, 'rpPartPts') : 0, hits };
+        if (key === 'tri') {
+            let hits = 0;
+            for (let i = 0; i < right.length; i++) if (a[i] && a[i] === right[i]) hits++;
+            if (win) return { win, pts: this.val(c, 'rpPts'), hits, bet: key };
+            return { win, pts: c.rpPart === 'per' ? hits * this.val(c, 'rpPartPts') : 0, hits, bet: key };
+        }
+        return { win, pts: win && key ? this.val(c, this.betPtsKey(key)) : 0, hits: 0, bet: key };
     },
     // 一斉の判定（host_studio.js judgeSimultaneous から）— 当たった人も外れた人も、点が付けば入れる
     judge: function (studio, q) {
@@ -120,7 +151,7 @@ App.RankPick = {
                     rows.push({ pSnap, p, r: this.score(conf, q, p.lastAnswer, p.hbTries, p.rpBet) });
                 });
                 // 配当: 同じ券種で予想した人数 ÷ 当たった人数 を点に掛ける（当たった人が少ないほど高い）
-                if (q.rp === 'bet' && conf.rpPay === 'on') {
+                if (q.rp !== 'hb' && conf.rpPay === 'on') {
                     const bets = {}, hits = {};
                     rows.forEach(({ r }) => { if (!r.bet) return; bets[r.bet] = (bets[r.bet] || 0) + 1; if (r.win) hits[r.bet] = (hits[r.bet] || 0) + 1; });
                     rows.forEach(({ r }) => { if (r.win && r.bet) r.pts = Math.round(r.pts * bets[r.bet] / hits[r.bet]); });
@@ -160,7 +191,8 @@ App.RankPick = {
         if (!D) return false;
         const conf = App.Data.currentConfig || {};
         const items = (q.c || []).map((txt, i) => ({ txt, label: String.fromCharCode(65 + i) }));
-        const n = Math.min(Math.max(1, q.rp === 'bet' ? this.betNeed(q) : this.val(conf, 'rpN')), Math.max(1, items.length - 1));
+        const l = this.betsOf(q);
+        const n = Math.min(Math.max(1, l.includes('tri') || l.includes('trio') ? Math.max(this.val(conf, 'rpN'), this.betNeed(q)) : this.betNeed(q)), Math.max(1, items.length - 1));
         const pick = [];
         for (let i = 0; i < n; i++) {
             const left = items.filter(it => !pick.includes(it.label));
@@ -186,11 +218,11 @@ App.RankPick = {
         const C = window.App.Creator, PS = window.App.PlayStyle;
         if (!C || !PS) return;
         this._keep = true;
-        C.rankPick = 'order';
+        C.rankPick = 'bet'; C.rankBets = ['tri'];
         try {
             PS.start('sort', { id: 'all_same', conf: { mode: 'normal', scoreType: 'uniform' }, label: '一斉・一律' });
         } finally { this._keep = false; }
-        C.rankPick = 'order';
+        C.rankPick = 'bet'; C.rankBets = ['tri'];
         if (C.renderForm) C.renderForm('sort');
     },
     rankedCount: function () {
@@ -201,8 +233,8 @@ App.RankPick = {
         const n = this.rankedCount();
         const C = window.App.Creator;
         if (C && C.rankPick === 'bet') {
-            const need = this.betNeed({ bet: C.rankBet });
-            return n >= need ? `候補（当たり: 上位${n}位）` : need === 1 ? '候補（1位をチェック）' : `候補（1〜${need}位を上から順にチェック）`;
+            const need = this.betNeed({ rp: 'bet', bets: C.rankBets });
+            if (need > 1 && n < need) return `候補（1〜${need}位を上から順にチェック）`;
         }
         return n ? `候補（当たり: 上位${n}位）` : '候補（当たりを上から順にチェック）';
     },
@@ -211,7 +243,7 @@ App.RankPick = {
         if (!C || C.currentType !== 'sort' || !C.rankPick) return;
         const area = document.getElementById('creator-monitor-q-area');
         if (!area || !area.parentNode) return;
-        const cur = C.rankPick;
+        const cur = C.rankPick === 'hb' ? 'hb' : 'bet';
         const tabs = document.createElement('div');
         tabs.id = 'rank-style-tabs';
         tabs.className = 'pb-style-tabs';
@@ -229,38 +261,41 @@ App.RankPick = {
         this.renderBetPick(C, bp);
         // 並べ替えの「項目」は、順位予想では「候補」
         document.querySelectorAll('#sort-add-btn, #choice-add-btn').forEach(el => { if (/項目を追加/.test(el.textContent)) el.textContent = '＋ 候補を追加'; });
-        tabs.querySelectorAll('button').forEach(b => {
+        // 券種の札（スマホではタブの箱の中）は除く — 前は券種の札まで切り替えの動きで上書きしていた
+        tabs.querySelectorAll('button[data-style]').forEach(b => {
             b.onclick = () => {
-                if (b.dataset.style === C.rankPick) return;
+                if (b.dataset.style === (C.rankPick === 'hb' ? 'hb' : 'bet')) return;
                 // 書く欄の形は3つとも同じなので、描き直さずに印だけ変える
                 //   （前は書く画面を描き直していて、切り替えるたびに欄が縮んでから伸びていた — 2026-12-14 持ち主の指摘）
                 C.rankPick = b.dataset.style;
-                tabs.querySelectorAll('button').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-checked', String(on)); });
+                if (C.rankPick === 'bet' && !(C.rankBets || []).length) C.rankBets = ['tri'];
+                tabs.querySelectorAll('button[data-style]').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-checked', String(on)); });
                 this.renderBetPick(C, document.getElementById('rank-bet-pick'));
                 const CI = window.App.CreatorInput;
                 if (CI && CI.sectionLabels) CI.sectionLabels();
             };
         });
     },
-    // 馬券モードの券種 — 解答者が選ぶ／作る人が決める（決める時は券種を1つ）
+    // 予想の券種 — 選べる物を押して入れる・外す（1つなら問題で決まり、2つ以上なら解答者が選ぶ）
     renderBetPick: function (C, box) {
         if (!box) return;
         box.hidden = C.rankPick !== 'bet';
         if (box.hidden) { box.innerHTML = ''; return; }
-        const k = C.rankBet || '';
-        const seg = (items, cur, name) => `<div class="seg-ctl" role="radiogroup">${items.map(([v, t]) =>
-            `<button type="button" role="radio" aria-checked="${v === cur}" data-${name}="${v}" class="${v === cur ? 'on' : ''}">${t}</button>`).join('')}</div>`;
+        const keys = this.BETS.map(b => b[0]);
+        let on = (C.rankBets || []).filter(k => keys.includes(k));
+        if (!on.length) on = C.rankBets = ['tri'];
+        const btn = ([k, t]) => `<button type="button" role="checkbox" aria-checked="${on.includes(k)}" data-bet="${k}" class="${on.includes(k) ? 'on' : ''}">${t}</button>`;
         const B = this.BETS.map(b => [b[0], b[1]]);
-        box.innerHTML = `<span class="pb-style-lbl">券種</span>${seg([['', '解答者が選ぶ'], ['fix', '問題ごとに決める']], k ? 'fix' : '', 'who')}`
-            + (k ? seg(B.slice(0, 4), k, 'bet') + seg(B.slice(4), k, 'bet') : '');
-        box.querySelectorAll('[data-who]').forEach(b => { b.onclick = () => {
-            const v = b.dataset.who ? (C.rankBet || 'tri') : '';
-            if (v === (C.rankBet || '')) return;
-            C.rankBet = v; this.renderBetPick(C, box);
-            const CI = window.App.CreatorInput; if (CI && CI.sectionLabels) CI.sectionLabels();
-        }; });
+        box.innerHTML = `<span class="pb-style-lbl">券種${on.length > 1 ? '（解答者が選ぶ）' : ''}</span>`
+            + (box.classList.contains('pb-style-tabs') // PC は見本の枠の上 — 7つを1列に（2段だと枠が下がる）
+                ? `<div class="seg-ctl rp-bet-multi">${B.map(btn).join('')}</div>`
+                : `<div class="seg-ctl rp-bet-multi">${B.slice(0, 4).map(btn).join('')}</div><div class="seg-ctl rp-bet-multi">${B.slice(4).map(btn).join('')}</div>`);
         box.querySelectorAll('[data-bet]').forEach(b => { b.onclick = () => {
-            C.rankBet = b.dataset.bet; this.renderBetPick(C, box);
+            const k = b.dataset.bet;
+            const cur = (C.rankBets || []).filter(x => keys.includes(x));
+            const next = cur.includes(k) ? cur.filter(x => x !== k) : keys.filter(x => cur.includes(x) || x === k);
+            if (!next.length) return; // 1つは残す
+            C.rankBets = next; this.renderBetPick(C, box);
             const CI = window.App.CreatorInput; if (CI && CI.sectionLabels) CI.sectionLabels();
         }; });
     },
@@ -268,11 +303,12 @@ App.RankPick = {
     syncFrom: function (C, type, data) {
         if (this._keep) return;
         if (type !== 'sort') { if (type) C.rankPick = null; return; }
-        if (data && data.rp) { C.rankPick = data.rp; C.rankBet = data.bet || ''; return; }
+        const take = (q) => { C.rankPick = q.rp === 'hb' ? 'hb' : 'bet'; C.rankBets = q.rp === 'hb' ? ['tri'] : this.betsOf(q); };
+        if (data && data.rp) { take(data); return; }
         if (data && data.c && data.c.length && !data.rp && data.correct && String(data.correct).length === data.c.length) return; // 並べ替えの問題
         const qs = window.App.Data.createdQuestions || [];
         const rp = qs.find(q => q && q.rp);
-        if (rp && !C.rankPick) { C.rankPick = rp.rp; C.rankBet = rp.bet || ''; }
+        if (rp && !C.rankPick) take(rp);
     },
 
     // ---------------------------------------------------------
@@ -283,26 +319,29 @@ App.RankPick = {
         const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         const items = (q.c || []).map((txt, i) => ({ txt, label: String.fromCharCode(65 + i) }));
         const rc = (typeof roomConfig !== 'undefined' && roomConfig) || {};
-        const mode = q.rp || 'order';
-        let n = Math.max(1, Math.min(this.countOf(q, rc), (q.c || []).length || 1));
+        const mode = q.rp === 'hb' ? 'hb' : 'bet';
+        const N = Math.max(1, Math.min(this.countOf(q, rc), (q.c || []).length || 1)); // 順位・顔ぶれで当てる数
+        let n = N;
         const maxTries = mode === 'hb' ? this.val(rc, 'rpHbMax') : 0;
         const key = `${roomId}|${q.q || ''}|${(q.c || []).join('/')}`;
         if (!this._hb || this._hb.key !== key) this._hb = { key, log: [], done: false };
         const outOfTries = () => maxTries > 0 && this._hb.log.length >= maxTries;
         const hb = this._hb;
         let pick = [];
-        // 馬券モード: 券種（問題で決まっていなければ、解答者が選ぶ）
-        const fixedBet = mode === 'bet' ? this.bet(q.bet) : null;
-        const curBet = () => fixedBet || this.bet(hb.bet);
+        // 予想: 券種（問題で1つに決まっていなければ、解答者が選ぶ）
+        const allowed = this.betsOf(q);
+        const fixedBet = mode === 'bet' && allowed.length === 1 ? this.bet(allowed[0], N) : null;
+        const curBet = () => fixedBet || this.bet(allowed.includes(hb.bet) ? hb.bet : null, N);
         const setN = () => { const b = curBet(); n = b ? Math.min(b.n, items.length) : 0; };
         if (mode === 'bet') setN();
-        const ordered = () => mode === 'bet' ? !!(curBet() && curBet().ordered) : mode !== 'set';
-        const betHelp = () => { const b = curBet(); return b ? `${b.name}: ${b.desc}` : '券種を選ぶ'; };
+        const ordered = () => mode === 'bet' ? !!(curBet() && curBet().ordered) : true;
+        // 順位・顔ぶれだけの問題は、前の順位モード・顔ぶれモードと同じ案内
+        const betHelp = () => { const b = curBet(); if (!b) return '券種を選ぶ'; if (fixedBet && b.key === 'tri') return `上位${n}位を順にタップ`; if (fixedBet && b.key === 'trio') return `上位${n}位に入るものを${n}つ（順不同）`; return `${b.name}: ${b.desc}`; };
 
         box.innerHTML = '';
         const help = document.createElement('div');
         help.className = 'player-sort-help';
-        const baseHelp = mode === 'set' ? `上位${n}位に入るものを${n}つ（順不同）` : `上位${n}位を順にタップ`;
+        const baseHelp = `上位${n}位を順にタップ`;
         help.textContent = mode === 'bet' ? betHelp() : baseHelp;
         box.appendChild(help);
 
@@ -310,7 +349,7 @@ App.RankPick = {
         const bets = document.createElement('div');
         bets.className = 'rp-bets';
         if (mode === 'bet' && !fixedBet) {
-            bets.innerHTML = this.BETS.map(b => `<button type="button" class="rp-bet" data-bet="${b[0]}"><b>${b[1]}</b><span>${this.val(rc, this.betPtsKey(b[0]))}点</span></button>`).join('');
+            bets.innerHTML = allowed.map(k => { const b = this.bet(k, N); const pts = k === 'trio' && rc.rpSetBy === 'per' ? `1つ${this.val(rc, 'rpPerPts')}点` : `${this.val(rc, this.betPtsKey(k))}点`; return `<button type="button" class="rp-bet" data-bet="${k}"><b>${b.name}</b><span>${pts}</span></button>`; }).join('');
             box.appendChild(bets);
             bets.querySelectorAll('button').forEach(btn => { btn.onclick = () => {
                 if (hb.done || hb.bet === btn.dataset.bet) return;
@@ -428,7 +467,7 @@ App.RankPick = {
     if (!C || !C.renderForm || C.renderForm._rankPick) return;
     const origInit = C.initWithType;
     if (origInit) C.initWithType = function (type) {
-        if (!App.RankPick._keep) { this.rankPick = null; this.rankBet = ''; }
+        if (!App.RankPick._keep) { this.rankPick = null; this.rankBets = null; }
         return origInit.apply(this, arguments);
     };
     const orig = C.renderForm;
@@ -456,10 +495,10 @@ App.RankPick = {
         const ctx = origCtx.apply(this, arguments);
         const qs = (questions || []).filter(q => q && q.rp);
         ctx.isRankPick = qs.length > 0;
-        ctx.rpModes = RPK.MODES.map(m => m[0]).filter(m => qs.some(q => q.rp === m));
-        // 馬券モードで使う券種（解答者が選ぶ問題があれば全部）
-        const bq = qs.filter(q => q.rp === 'bet');
-        ctx.rpBets = bq.some(q => !RPK.bet(q.bet)) ? RPK.BETS.map(b => b[0]) : RPK.BETS.map(b => b[0]).filter(k => bq.some(q => q.bet === k));
+        ctx.rpModes = RPK.MODES.map(m => m[0]).filter(m => qs.some(q => (q.rp === 'hb' ? 'hb' : 'bet') === m));
+        // 予想で使う券種（どれかの問題で選べる物全部）
+        ctx.rpBets = RPK.BETS.map(b => b[0]).filter(k => qs.some(q => RPK.betsOf(q).includes(k)));
+        ctx.rpChoose = qs.some(q => RPK.betsOf(q).length > 1);
         return ctx;
     };
     RE.context._rankPick = true;
@@ -489,9 +528,13 @@ App.RankPick.describe = function (c, ctx) {
     const parts = ['全員が手元で同時に予想。'];
     if (c.rpBy === 'host') parts.push(`正解は本番で入れる（上位${v('rpN')}位）。`);
     const m = ctx.rpModes || [];
-    if (m.includes('order')) parts.push(`順位モードは完全的中で${v('rpPts')}点${c.rpPart === 'per' ? `、位置が合った数×${v('rpPartPts')}点の部分点` : ''}。`);
-    if (m.includes('set')) parts.push(c.rpSetBy === 'per' ? `顔ぶれモードは入った数×${v('rpPerPts')}点。` : `顔ぶれモードは完全的中で${v('rpSetPts')}点。`);
-    if (m.includes('bet')) parts.push(`馬券モードは${(ctx.rpBets || []).map(k => `${this.bet(k).name}${v(this.betPtsKey(k))}点`).join('・')}${c.rpPay === 'on' ? '、当たった人が少ないほど点が上がる配当つき' : ''}。`);
+    const bets = ctx.rpBets || [];
+    if (bets.includes('tri')) parts.push(`順位は完全的中で${v('rpPts')}点${c.rpPart === 'per' ? `、位置が合った数×${v('rpPartPts')}点の部分点` : ''}。`);
+    if (bets.includes('trio')) parts.push(c.rpSetBy === 'per' ? `顔ぶれは入った数×${v('rpPerPts')}点。` : `顔ぶれは完全的中で${v('rpSetPts')}点。`);
+    const horse = bets.filter(k => k !== 'tri' && k !== 'trio');
+    if (horse.length) parts.push(`${horse.map(k => `${this.bet(k).name}${v(this.betPtsKey(k))}点`).join('・')}。`);
+    if (m.includes('bet') && ctx.rpChoose) parts.push('券種は解答者が選ぶ。');
+    if (m.includes('bet') && c.rpPay === 'on') parts.push('当たった人が少ないほど点が上がる配当つき。');
     if (m.includes('hb')) parts.push(`ヒット＆ブローは1回目で当てて${v('rpHbFirst')}点、1回ごとに${v('rpHbStep')}点減る${v('rpHbMax') > 0 ? `（${v('rpHbMax')}回まで）` : ''}。`);
     parts.push(c.rpReveal === 'one' ? '当たりは下の順位から1つずつ発表。' : '');
     return parts.join('');
@@ -540,28 +583,31 @@ App.RankPick.describe = function (c, ctx) {
         const ctx = box && this.ctx();
         if (!ctx || !ctx.isRankPick) return origCorrect.apply(this, arguments);
         const c = this._conf, v = (k) => RPK.val(c, k);
-        const modes = ctx.rpModes && ctx.rpModes.length ? ctx.rpModes : ['order'];
+        const modes = ctx.rpModes && ctx.rpModes.length ? ctx.rpModes : ['bet'];
         const many = modes.length > 1;
         const name = Object.fromEntries(RPK.MODES);
         let html = '';
         modes.forEach(m => {
             html += this.head(many ? name[m] : '配点');
-            if (m === 'order') {
-                html += this.row('完全的中', this.num('rp-pts', v('rpPts'), '点'));
-                html += this.row('部分点', this.select('rp-part', [{ v: 'none', t: 'なし' }, { v: 'per', t: '合った数だけ得点' }], c.rpPart === 'per' ? 'per' : 'none'));
-                if (c.rpPart === 'per') html += this.row('1つあたり', this.num('rp-part-pts', v('rpPartPts'), '点', { min: 1 }));
-            } else if (m === 'set') {
-                html += this.row('点の入り方', this.select('rp-set-by', [{ v: 'all', t: '完全的中で' }, { v: 'per', t: '入った数×点' }], c.rpSetBy === 'per' ? 'per' : 'all'));
-                html += c.rpSetBy === 'per' ? this.row('1つあたり', this.num('rp-per-pts', v('rpPerPts'), '点', { min: 1 }))
-                    : this.row('完全的中', this.num('rp-set-pts', v('rpSetPts'), '点'));
+            if (m === 'bet') {
+                const bets = ctx.rpBets && ctx.rpBets.length ? ctx.rpBets : ['tri'];
+                // 順位・顔ぶれ（部分点の決まりつき）
+                if (bets.includes('tri')) {
+                    html += this.row('順位', this.num('rp-pts', v('rpPts'), '点'));
+                    html += this.row('順位の部分点', this.select('rp-part', [{ v: 'none', t: 'なし' }, { v: 'per', t: '合った数だけ得点' }], c.rpPart === 'per' ? 'per' : 'none'));
+                    if (c.rpPart === 'per') html += this.row('1つあたり', this.num('rp-part-pts', v('rpPartPts'), '点', { min: 1 }));
+                }
+                if (bets.includes('trio')) {
+                    html += this.row('顔ぶれ', this.select('rp-set-by', [{ v: 'all', t: '完全的中で' }, { v: 'per', t: '入った数×点' }], c.rpSetBy === 'per' ? 'per' : 'all'));
+                    html += c.rpSetBy === 'per' ? this.row('1つあたり', this.num('rp-per-pts', v('rpPerPts'), '点', { min: 1 }))
+                        : this.row('完全的中', this.num('rp-set-pts', v('rpSetPts'), '点'));
+                }
+                bets.filter(k => k !== 'tri' && k !== 'trio').forEach(k => { html += this.row(RPK.bet(k).name, this.num('rp-bet-' + k, v(RPK.betPtsKey(k)), '点', { min: 1 })); });
+                html += this.row('配当', this.select('rp-pay', [{ v: 'off', t: 'なし' }, { v: 'on', t: '当たりが少ないほど高い' }], c.rpPay === 'on' ? 'on' : 'off'));
             } else if (m === 'hb') {
                 html += this.row('1回目で当たり', this.num('rp-hb-first', v('rpHbFirst'), '点', { min: 1 }));
                 html += this.row('1回ごとに', this.num('rp-hb-step', v('rpHbStep'), '点減る', { zero: '減らない' }));
                 html += this.row('回数の上限', this.num('rp-hb-max', v('rpHbMax'), '回', { zero: 'なし' }));
-            } else if (m === 'bet') {
-                const bets = ctx.rpBets && ctx.rpBets.length ? ctx.rpBets : RPK.BETS.map(b => b[0]);
-                bets.forEach(k => { html += this.row(RPK.bet(k).name, this.num('rp-bet-' + k, v(RPK.betPtsKey(k)), '点', { min: 1 })); });
-                html += this.row('配当', this.select('rp-pay', [{ v: 'off', t: 'なし' }, { v: 'on', t: '当たりが少ないほど高い' }], c.rpPay === 'on' ? 'on' : 'off'));
             }
         });
         html += this.head('発表');
@@ -574,7 +620,7 @@ App.RankPick.describe = function (c, ctx) {
         wireNum(this, box, 'rp-hb-first', 'rpHbFirst', 1);
         wireNum(this, box, 'rp-hb-step', 'rpHbStep', 0);
         wireNum(this, box, 'rp-hb-max', 'rpHbMax', 0);
-        RPK.BETS.forEach(b => wireNum(this, box, 'rp-bet-' + b[0], RPK.betPtsKey(b[0]), 1));
+        RPK.BETS.filter(b => b[0] !== 'tri' && b[0] !== 'trio').forEach(b => wireNum(this, box, 'rp-bet-' + b[0], RPK.betPtsKey(b[0]), 1));
         wireSel(this, box, 'rp-pay', 'rpPay');
         wireSel(this, box, 'rp-part', 'rpPart');
         wireSel(this, box, 'rp-set-by', 'rpSetBy');

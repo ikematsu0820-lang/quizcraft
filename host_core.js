@@ -57,7 +57,7 @@ window.App.QuizCheck = {
                 const byHost = q.rp !== 'hb' && ((window.App.Data && window.App.Data.currentConfig) || {}).rpBy === 'host';
                 if (typeof q.correct !== 'string' || !q.correct.length) { if (!byHost) miss.push('当たりの順位'); }
                 else if (q.correct.length >= c.length) miss.push('当たりより多い候補');
-                else if (q.rp === 'bet' && window.App.RankPick && q.correct.length < window.App.RankPick.betNeed(q)) miss.push(`当たり（上位${window.App.RankPick.betNeed(q)}位まで）`);
+                else if (q.rp !== 'hb' && window.App.RankPick && q.correct.length < window.App.RankPick.betNeed(q)) miss.push(`当たり（上位${window.App.RankPick.betNeed(q)}位まで）`);
             } else if (typeof q.correct !== 'string' || q.correct.length !== c.length) miss.push('並び順');
         } else if (t.startsWith('free')) {
             // 口頭でも手書きでも、正解が入っていなければ未完成

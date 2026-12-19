@@ -1072,7 +1072,8 @@ window.App.Creator = {
         const panel = !!(PB && PB.active && /^multi/.test(type || '')) || undefined;
         // 順位予想（rank_pick.js）は独自のルール（点・当たりの入れ方・発表）
         const rp = (type === 'sort' && this.rankPick) || undefined;
-        return [{ type, mode, panel, rp }, ...real];
+        const bets = rp === 'bet' ? (this.rankBets || ['tri']).slice() : undefined; // 予想で選べる券種（ルールに出す点の欄）
+        return [{ type, mode, panel, rp, bets }, ...real];
     },
 
     renderRulesSection: function () {
@@ -2317,7 +2318,8 @@ window.App.Creator = {
             // 順位予想（rank_pick.js）: 番号を付けた候補だけが当たり（上位◯位）。残りはハズレの候補
             if (this.rankPick) {
                 newQ.rp = this.rankPick;
-                if (this.rankPick === 'bet' && this.rankBet) newQ.bet = this.rankBet;
+                // 予想は選べる券種（1つなら q.bet にも — 前の形を読む所のため）
+                if (this.rankPick === 'bet') { newQ.bets = (this.rankBets || ['tri']).slice(); if (newQ.bets.length === 1) newQ.bet = newQ.bets[0]; else delete newQ.bet; }
                 newQ.correct = items.filter(o => o.rank).sort((a, b) => a.rank - b.rank).map(o => o.label).join('');
             // 並び順が全部決まっていない時は正解なし（未完成として保存できる）
             } else if (allRanked) {
@@ -2424,7 +2426,7 @@ window.App.Creator = {
             if (this.rankPick) {
                 // 順位予想: 番号を付けた候補だけ（付けていない候補は当たりにしない）
                 data.rp = this.rankPick;
-                if (this.rankPick === 'bet' && this.rankBet) data.bet = this.rankBet;
+                if (this.rankPick === 'bet') { data.bets = (this.rankBets || ['tri']).slice(); if (data.bets.length === 1) data.bet = data.bets[0]; else delete data.bet; }
                 const ranked = [];
                 document.querySelectorAll('.sort-row').forEach(row => {
                     if (!((row.querySelector('.sort-text-input') || {}).value || '').trim()) return;

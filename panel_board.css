@@ -300,9 +300,9 @@ textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
 .pb-style-lbl { color: var(--qc-sub, #8b8b95); font-size: var(--fs-sm); }
 .pb-style-tabs .seg-ctl { display: flex; }
 .pb-style-tabs .seg-ctl button { flex: 1 1 0; min-height: 40px; font-size: var(--fs-sm); cursor: pointer; }
-/* 順位予想の切り替えは4つ — 名前の長さに合わせて幅を分ける（「ヒット＆ブロー」が切れていた） */
+/* 順位予想の切り替え — 名前の長さに合わせて幅を分ける（「ヒット＆ブロー」が切れていた） */
 #creator-view #rank-style-tabs .rp-seg button { flex: 1 1 auto; }
-/* 順位予想の馬券モード: 券種（rank_pick.js renderBetPick）— 切り替えの下に縦に並べる */
+/* 順位予想の予想: 券種（rank_pick.js renderBetPick）— 切り替えの下に縦に並べる */
 .pb-style-tabs .rp-bet-pick:not([hidden]) { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
 .rp-bet-pick.pb-style-tabs[hidden] { display: none; }
 .rp-bet-pick.pb-style-tabs:not([hidden]) { margin: 0 0 12px; }
