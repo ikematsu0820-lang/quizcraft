@@ -513,7 +513,7 @@ body {
 
 /* 選択肢などの小枠の画像（item_image.js）— 見た目の「画像の見せ方・大きさ」 */
 .c-has-img .choice-item.has-c-img { position: relative; flex-direction: column; justify-content: center; align-items: center; gap: 1cqh; text-align: center; min-height: 0; }
-.c-has-img .choice-item.has-c-img > .choice-prefix { position: absolute; top: 0.8cqh; left: 1cqh; margin: 0; }
+.c-has-img .choice-item.has-c-img > .choice-prefix { position: absolute; top: 0.8cqh; left: 1cqh; margin: 0; z-index: 2; } /* 札は画像より手前（いっぱいの時に画像で隠れていた） */
 .c-img { display: block; flex: 1 1 auto; min-height: 0; max-height: 22cqh; max-width: 100%; object-fit: contain; border-radius: 1cqh; }
 .c-img-small .c-img { max-height: 14cqh; }
 .c-img-large .c-img { max-height: 32cqh; }

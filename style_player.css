@@ -1533,7 +1533,7 @@ body.written-buzz #player-game-view .hw-actions { justify-content: flex-end; }
         flex: 1;
         min-height: 0;
         display: grid !important;
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: repeat(var(--pcl-cols, 2), minmax(0, 1fr));
         grid-auto-rows: 1fr;
         gap: 8px;
         padding-bottom: 0 !important;
@@ -1780,6 +1780,10 @@ body.buzz-flash::after {
 .player-q-photo.hidden { display: none; }
 /* 選択肢の画像 */
 .answer-btn.has-c-img { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+/* 選択肢をモニターと同じ列の数で（player.js の pcl-grid・--pcl-cols） */
+#player-game-view .player-choice-list.pcl-grid { display: grid; grid-template-columns: repeat(var(--pcl-cols, 2), minmax(0, 1fr)); grid-template-rows: repeat(var(--pcl-rows, 1), 1fr); grid-auto-rows: 1fr; gap: 10px; }
+#player-game-view .player-choice-list.pcl-grid .answer-btn { margin: 0; min-width: 0; height: 100%; min-height: max(9vh, calc(44vh / var(--pcl-rows, 1))); justify-content: center; text-align: center; }
+#player-game-view .player-choice-list.pcl-grid .answer-btn.has-c-img { padding: 10px 8px; }
 .answer-btn-img { display: block; max-height: 18vh; max-width: 100%; object-fit: contain; border-radius: 8px; }
 
 

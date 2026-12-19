@@ -104,6 +104,29 @@ window.App.CreatorPrefix = function () {
     return (window.App.Data.currentDesign || {}).cPrefixType;
 };
 // 選択肢の記号 — 〇✕の問題は記号（A/B）ではなく〇・✕そのもの（2026-12-19 持ち主の通し試し）
+// 択一の選択肢の列の数 — モニターと解答者の画面で同じ並びにする（2026-12-19 持ち主: スマホも横に並べる）
+//   見た目の配置（縦×横）を決めていればその列、画像があれば4つまでは1行（5〜6は3列、それ以上4列）、
+//   画像なしで5つ以上は2列、それ以外は1列。〇✕・ダウトは呼ぶ側で別に扱う（viewer.js・item_image.js と同じ決まり）
+window.App.ChoiceCols = function (q, opts) {
+    if (!q || !Array.isArray(q.c)) return 1;
+    const d = q.design || {};
+    const rows = parseInt(d.gridRows) || 0, cols = parseInt(d.gridCols) || 0;
+    if (rows > 0 && cols > 0) return cols;
+    const n = q.c.length;
+    const hasImg = !(opts && opts.noImg) && Array.isArray(q.cImg) && q.cImg.some(Boolean);
+    if (hasImg) return n <= 4 ? n : n <= 6 ? 3 : 4;
+    const pos = window.App.Design && window.App.Design.normalizeLayout ? window.App.Design.normalizeLayout(d.layout) : 'top';
+    if (q.type === 'choice' && !q.ox && n > 4 && pos !== 'left' && pos !== 'right') return 2;
+    return 1;
+};
+// 行の数 — 配置（縦×横）を決めていればその行、自動なら選択肢の数と列の数から
+window.App.ChoiceRows = function (q, opts) {
+    if (!q || !Array.isArray(q.c)) return 1;
+    const d = q.design || {};
+    const rows = parseInt(d.gridRows) || 0, cols = parseInt(d.gridCols) || 0;
+    if (rows > 0 && cols > 0) return Math.max(rows, Math.ceil(q.c.length / cols));
+    return Math.ceil(q.c.length / window.App.ChoiceCols(q, opts));
+};
 window.App.ChoiceTag = function (q, i) {
     if (q && q.ox) return String(((q.c || [])[i]) ?? '');
     return window.App.ChoiceLabel(i, window.App.PrefixOf(q));

@@ -2359,6 +2359,14 @@ function renderPlayerQuestion(q, roomId, playerId) {
         // 〇×形式: ○ と × を左右に大きく並べる
         const isOx = !!q.ox && !isDobonMode;
         if (isOx) choiceList.style.cssText += 'display:grid; grid-template-columns:1fr 1fr; gap:12px;';
+        // モニターと同じ列の数で並べる（2026-12-19 持ち主 — 前はスマホだけ縦1列）。画像を出さない設定なら画像なしの決まり
+        const pCols = !isOx && !isDobonMode && App.ChoiceCols ? App.ChoiceCols(q, { noImg: playerImagesOff(q) }) : 1;
+        //   行の数もモニターと同じ（--pcl-rows）。高さは行の数で分ける
+        if (pCols > 1) {
+            choiceList.classList.add('pcl-grid');
+            choiceList.style.setProperty('--pcl-cols', pCols);
+            choiceList.style.setProperty('--pcl-rows', App.ChoiceRows(q, { noImg: playerImagesOff(q) }));
+        }
 
         choices.forEach((item, i) => {
             const btn = document.createElement('button');

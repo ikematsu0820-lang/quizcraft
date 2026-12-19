@@ -255,7 +255,8 @@ App.ItemImage.injectViewer = function (contentBox, q) {
     if (!isMultiQ && !(rows > 0 && cols > 0) && area.style.display !== 'grid') {
         const n = items.length;
         area.style.display = 'grid';
-        area.style.gridTemplateColumns = `repeat(${n <= 4 ? n : n <= 6 ? 3 : 4}, 1fr)`;
+        // 列の数は解答者の画面と同じ決まり（App.ChoiceCols）
+        area.style.gridTemplateColumns = `repeat(${window.App.ChoiceCols ? window.App.ChoiceCols(q) : (n <= 4 ? n : n <= 6 ? 3 : 4)}, 1fr)`;
         area.style.gridAutoRows = 'minmax(0, 1fr)';
         area.style.flex = '1 1 auto';
         area.style.minHeight = '0';
@@ -273,6 +274,8 @@ App.ItemImage.injectViewer = function (contentBox, q) {
         if (text && text.style.visibility === 'hidden') img.style.visibility = 'hidden';
         el.insertBefore(img, text || null);
         el.classList.add('has-c-img');
+        // 札（A・B）は左上の角に。放送パネルの形は札を上下にはみ出させる余白があり、画像入りの枠では札が切れていた
+        if (pre) { pre.style.setProperty('margin', '0', 'important'); pre.style.padding = '0.15em 0.45em 0.15em 0.3em'; }
         // 画像を枠の真ん中に（前は文字の欄が残りの高さを取り、画像が上に寄っていた — 2026-12-19 持ち主）
         //   文字が空なら文字の欄を消し、文字があれば欄を伸ばさず画像の下に
         if (text && !isMultiQ) {
