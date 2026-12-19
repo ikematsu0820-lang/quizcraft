@@ -117,9 +117,14 @@ App.ItemImage = {
                 b = document.createElement('button');
                 b.type = 'button';
                 b.className = 'row-more';
-                b.setAttribute('aria-label', inBox ? '画像' : 'この項目の操作');
-                b.innerHTML = window.App.Icons ? window.App.Icons.svg('dots', 20) : '…';
-                b.onclick = (e) => { e.stopPropagation(); this.rowMenu(row, inBox); };
+                b.setAttribute('aria-label', inBox ? '画像を入れる' : 'この項目の操作');
+                // 入力欄の中は画像の印。画像がまだ無ければ、押すとすぐ写真を選ぶ（2026-12-19 持ち主 — 前は「…」→メニュー→画像を入れる）
+                b.innerHTML = window.App.Icons ? window.App.Icons.svg(inBox ? 'image' : 'dots', 20) : '…';
+                b.onclick = (e) => {
+                    e.stopPropagation();
+                    if (inBox && !row._img) { this.pick((url) => { row._img = url; this.decorateRow(row); this.changed(); }); return; }
+                    this.rowMenu(row, inBox);
+                };
             }
             if (inBox && input) {
                 b.classList.add('in-box');

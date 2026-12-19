@@ -507,7 +507,16 @@ App.CreatorMobile = {
             title: titleOk() ? { on: !!chk().checked, run: () => { chk().click(); this.sectionLabels(); } } : null
         });
         if (!b) { b = QI.moreButton('q-more'); b.id = 'cm-qmore'; }
-        b.onclick = (e) => { e.stopPropagation(); open(); };
+        // 画像の印。画像がまだ無ければ、押すとすぐ写真を選ぶ（2026-12-19 持ち主）。入れた後は 変更・削除 のメニュー
+        //   一問一答は見出しもここから付けるので、今までどおり「…」とメニュー
+        const direct = QI.supports() && !titleOk();
+        const ic = direct ? 'image' : 'dots';
+        if (b.dataset.ic !== ic && window.App.Icons) { b.innerHTML = window.App.Icons.svg(ic, 20); b.dataset.ic = ic; b.setAttribute('aria-label', direct ? '問題の画像' : '問題文の画像・見出し'); }
+        b.onclick = (e) => {
+            e.stopPropagation();
+            if (direct && !QI.current) { window.App.ItemImage.pick((url) => { QI.current = url || null; QI.renderControl(); window.App.CreatorMobile && window.App.CreatorMobile.renderSheetStage && window.App.CreatorMobile.renderSheetStage(); window.App.CreatorDraft && window.App.CreatorDraft.saveSoon && window.App.CreatorDraft.saveSoon(); }, 1000, 1000); return; }
+            open();
+        };
         if (b.parentNode !== qa) qa.appendChild(b);
         // 入れた画像を押しても同じメニュー
         if (!qa._qmoreBound) {

@@ -125,6 +125,7 @@ run rank_desk "選ぶ: 馬単あなた,複勝太郎,花子 | あなた 馬単：
 run ox_labels "モニター: 赤井 赤井 〇 青木 青木 ✕ | 司会者: 〇赤井,✕青木 | 青木 ✕"
 run choice_img_only "choice: c=.* 画像=有,有 正解=.0. 未完成=なし 開き直し=画像,画像 | sort: c=.* 画像=有,有 正解=.BA. 未完成=なし 開き直し=画像,画像 | multi_group: c=.* 画像=有,有 .* 未完成=なし 開き直し=画像,画像 | assoc_group: c=.* 画像=有,有 .* 未完成=なし 開き直し=画像,画像 | qimg: 書きかけ=あり 問題=1問 画像=有 未完成=なし | panel: 1枚に画像"
 run folder_pick "見出し: フォルダに入れる | 【コピー】お試し：連想クイズ || qd-row:【検証】形式別テスト 2026-12-19 2セット / qd-row:年末クイズ用 1セット / qd-add:新しいフォルダ / qd-cancel:やめる"
+run img_button "choice: 問題文=ic-image→写真 行=ic-image→写真 | free: 問題文=ic-dots→メニュー"
 run time_rules "直し方: normal/skip→close buzz/skip→skip turn/skip→skip buzz/bomb→close turn/bomb→bomb nominate/bomb→bomb | 全体×一斉: closed/Q1 | 点 1 | 次へでセット終了 true | 文字送り: 無/answering → 無/answering → 時計/answering → 時計/closed | 画面: normal: 締め切り | nominate: 締め切り/スルー/爆弾"
 run panel_board_rows "sorted rows\[5,10,20,30,40\] 5:_ 10:_ 20:_ 30:熊谷正寿 40:_"
 run card_rules "dobon play 赤井>青木(ドボン)>黄田>赤井>黄田 | 赤井:4 青木:0/脱落 黄田:4 step5"

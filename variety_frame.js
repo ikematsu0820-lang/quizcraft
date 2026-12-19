@@ -230,8 +230,8 @@ App.QuestionImage = {
         const b = document.createElement('button');
         b.type = 'button';
         b.className = cls;
-        b.setAttribute('aria-label', '問題文の画像・見出し');
-        b.innerHTML = window.App.Icons ? window.App.Icons.svg('dots', 20) : '…';
+        b.setAttribute('aria-label', '問題の画像');
+        b.innerHTML = window.App.Icons ? window.App.Icons.svg('image', 20) : '画像'; // 画像の印（前は「…」）
         return b;
     },
 
