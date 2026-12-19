@@ -195,6 +195,17 @@ App.Trial = {
                 if (players.length) hint = (hint ? hint + ' — ' : '') + '答える人を指名';
             }
         } catch (e) { /* noop */ }
+        // パネル: 解答者が決まってパネルを選ぶまでの間は、だれが選んでいるかを出す（前は案内が空で「このボードを終える」だけだった）
+        try {
+            const W = this.ov.querySelector('.tr-f-host').contentWindow;
+            const S = W && W.App && W.App.Studio;
+            const pb = S && S._pb;
+            if (pb && !pb.finished && (pb.sel === null || pb.sel === undefined) && mode !== 'dlg' && !hint && S.pbAnswerer) {
+                const pid = S.pbAnswerer();
+                const nm = pid && ((W.App.Data.players || {})[pid] || {}).name;
+                if (nm) hint = `${nm} さんがパネルを選択中`;
+            }
+        } catch (e) { /* noop */ }
         // 連想: 本番は司会者の画面でヒントを押して開く。お試しは司会者の画面が見えないので「次のヒントを開く」をここに（F15）
         try {
             const W = this.ov.querySelector('.tr-f-host').contentWindow;

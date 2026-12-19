@@ -162,6 +162,8 @@ App.HostConsole = {
     // 判定（下に大きく）— 解答ボードの〇✕と同じ動き
     // ---------------------------------------------------------
     clickDesk: function (v) {
+        const S = this.S();
+        if (S && S._pb && S.pbJudge) { S.pbJudge(v === '1'); return; } // パネル: 選んだパネルの判定
         const b = document.querySelector(`#console-judge-panel [data-desk-judge="${v}"]`);
         if (b) b.click();
     },
@@ -183,10 +185,15 @@ App.HostConsole = {
         // パネルを全部開いた（ボードが終わった）あとは〇✕を出さない（押しても何も起きなかった）
         // 陣取りは盤面の画面の〇✕で判定する（下にも出すと、マスを選ぶ前から別の問題の「正解：◯◯」が出ていた）
         const tpOn = !!(window.App.Territory && window.App.Territory.isOn && window.App.Territory.isOn(window.App.Data.currentConfig));
-        const show = can && [2, 3].includes(step) && !(S && S._ng) && !auto && !(S && S._pb) && !tpOn; // パネルはボードの横の〇✕で判定する（前は下にも〇✕が出て、〇が「別解」になっていた）
+        // パネル: 解答者がいてパネルを選んだら、下の大きな〇✕で判定する（2026-12-19 持ち主の通し試し — 前は盤面の横の小さな〇✕だけで、お試しでは「このボードを終える」しか出なかった）
+        const pb = S && S._pb;
+        const pbSel = pb && !pb.finished && pb.sel !== null && pb.sel !== undefined ? pb.panels[pb.sel] : null;
+        const pbWho = pbSel && S.pbAnswerer ? S.pbAnswerer() : null;
+        const show = pb ? !!(pbSel && pbWho)
+            : can && [2, 3].includes(step) && !(S && S._ng) && !auto && !tpOn;
         bar.classList.toggle('hidden', !show);
         // 多答は「既出」も（✕と同じ扱い。モニターに「既出」と出る）
-        const dup = /^(multi|ranking)/.test(q.type || '');
+        const dup = !pb && /^(multi|ranking)/.test(q.type || '');
         bar.querySelector('.hc-judge-dup')?.classList.toggle('hidden', !dup);
         bar.querySelector('.hc-judge-btns')?.classList.toggle('hc-judge-3', dup);
         // 多答の〇は、一覧にない答えを正解にする時だけ（一覧の答えはマスを押すと正解。前の名前「別解」は分かりにくかった 2026-12-19）
@@ -197,6 +204,13 @@ App.HostConsole = {
         const one = show && !!(S && S.buzzWinner) && !(S.wbOn && S.wbOn('queue'));
         document.getElementById('host-control-view')?.classList.toggle('hc-judging-one', one);
         if (!show) return;
+        if (pb) {
+            const nm = ((window.App.Data.players || {})[pbWho] || {}).name || '---';
+            const head = pb.board ? `${pbSel.label || ''} ${pbSel.pts ?? ''}点` : `${pb.sel + 1}番${pbSel.label ? ` ${pbSel.label}` : ''}`;
+            bar.querySelector('.hc-judge-who').innerHTML = `<b>${this.esc(nm)}</b><span>${this.esc(head.trim())}</span>`
+                + (pbSel.answer ? `<em class="hc-judge-ans">正解：${this.esc(String(pbSel.answer).slice(0, 40))}</em>` : '');
+            return;
+        }
         const nameEl = document.querySelector('#console-answer-board > div:first-child');
         const who = nameEl && nameEl.children.length === 0 ? nameEl.textContent : '';
         const img = document.querySelector('#console-answer-board img');

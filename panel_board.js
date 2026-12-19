@@ -1410,9 +1410,13 @@ App.PanelBoard = {
                 </div>`;
             box.querySelectorAll('[data-pb-idx]').forEach(b => { b.onclick = () => this.pbSelect(parseInt(b.dataset.pbIdx)); });
             box.querySelectorAll('[data-pb-nom]').forEach(b => { b.onclick = () => this.nominatePlayer(b.dataset.pbNom); });
+            // 下の大きな〇✕（host_console.js syncJudge）がある時は、盤面の横の〇✕は出さない（同じ判定が2か所に並ばないように）
+            if (document.getElementById('hc-judge')) box.querySelectorAll('#pb-ok, #pb-ng').forEach(x => { x.hidden = true; x.style.display = 'none'; });
             box.querySelector('#pb-ok').onclick = () => this.pbJudge(true);
             box.querySelector('#pb-ng').onclick = () => this.pbJudge(false);
             box.querySelector('#pb-pass').onclick = () => this.pbPass();
+            // パネルを選んだ・判定した時に、下の大きな〇✕を合わせる（host_console.js）
+            if (App.HostConsole && App.HostConsole.syncJudge) App.HostConsole.syncJudge();
         },
     },
 
