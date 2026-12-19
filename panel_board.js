@@ -85,7 +85,7 @@ App.PanelBoard = {
     legendHtml: function (pb, esc, cls) {
         const own = pb.owners || [];
         if (!own.length) return '';
-        return `<div class="${cls}">${own.map(o => `<span><i style="background:${o.c}"></i>${esc(o.name)}<b>${o.n}</b></span>`).join('')}</div>`;
+        return `<div class="${cls}">${own.map(o => `<span><i style="background:${o.c}"></i>${esc(o.name)}<b>${o.n}${o.u ? `<small>${esc(o.u)}</small>` : ''}</b></span>`).join('')}</div>`;
     },
     CAT_COLORS: ['#e5484d', '#f76b15', '#30a46c', '#8e4ec6', '#0090ff', '#d6409f', '#12a594', '#ffb224'],
     isBoard: function (q) { return !!(q && q.panelStyle === 'board'); },
@@ -1051,6 +1051,7 @@ App.PanelBoard = {
                 flip: q.panelStyle !== 'board' && !!conf.panelFlip,
                 lineCols: q.panelStyle !== 'board' && (parseInt(pLine) || conf.panelFlip) ? App.PanelBoard.lineCols(q.design || {}, (q.panels || []).length) : null,
                 linesDone: [],
+                pts: {}, // この盤での点（モニターの下の欄。前は「パネルの点」でも取った枚数を出していた）
                 chooser: null,
                 theme: q.q || '',
                 design: q.design || {},
@@ -1099,11 +1100,12 @@ App.PanelBoard = {
                         if (p.blank) return { blank: true, r: 'closed' }; // 空きのマス（陣取り）— 何も出さない
                         return { label: p.label, pts: p.pts ?? null, r: s.r || null, by: s.by || null, c: s.r === 'ok' ? ownColor(s.pid) : null, answer: open ? p.answer : null, stamp };
                     }),
-                    // 色・名前・枚数（多い順）
+                    // 色・名前・枚数か点（得点を「枚数」にした時は枚数、ほかはこの盤での点。多い順）
                     owners: Object.keys(pb.colors || {}).map(id => ({
                         name: (players[id] && players[id].name) || (Object.values(pb.status).find(x => x.pid === id) || {}).by || '---',
                         c: ownColor(id),
-                        n: Object.values(pb.status).filter(x => x.r === 'ok' && x.pid === id).length,
+                        n: pb.countScore ? Object.values(pb.status).filter(x => x.r === 'ok' && x.pid === id).length : ((pb.pts || {})[id] || 0),
+                        u: pb.countScore ? '枚' : '点',
                     })).sort((a, b) => b.n - a.n),
                     sel: pb.sel,
                     lineCols: pb.lineCols || null,
@@ -1122,6 +1124,7 @@ App.PanelBoard = {
                 },
             });
             this.pbMainButton();
+            if (App.HostConsole && App.HostConsole.updateProgress) App.HostConsole.updateProgress(this.currentStepId); // 終えたら上の札も「ボード終了」に
         },
 
         // 誰かが早押しした・指名した時に描き直す
@@ -1205,6 +1208,7 @@ App.PanelBoard = {
                         const from = pb.status[i].pid;
                         const v = valueOf(i);
                         delta += v;
+                        pb.pts[from] = (pb.pts[from] || 0) - v;
                         pb.status[i] = { r: 'ok', by: name, pid };
                         // 取られた人の得点を引く
                         window.db.ref(`rooms/${roomId}/players/${from}`).once('value', sn => {
@@ -1231,6 +1235,8 @@ App.PanelBoard = {
                 delta = -this._wrongLoss(q);
                 if (idx !== null && pb.wrongMode === 'close') pb.status[idx] = { r: 'closed', by: name };
             }
+            if (!pb.pts) pb.pts = {};
+            pb.pts[pid] = (pb.pts[pid] || 0) + delta;
             pb.seq += 1;
             pb.last = { idx, ok: !!ok, name, pid, timeout: !!timeout, pts: delta, line: lineHit || null, lineBonus: lineHit ? pb.lineBonus * lineHit : null, flips: flipped.length ? flipped : null };
             // 問題付きで誤答してもパネルが残る時は、同じ問題のまま次の人が答える
@@ -1387,7 +1393,7 @@ App.PanelBoard = {
                 </div>
                 ${nomRow}
                 <div style="display:grid; grid-template-columns:repeat(${cols}, 1fr); gap:5px; margin-bottom:8px;">${grid}</div>
-                <div style="display:flex; gap:8px; align-items:center;">
+                <div style="display:${pb.finished ? 'none' : 'flex'}; gap:8px; align-items:center;"><!-- ボードを終えたら判定の並びは出さない（前は灰色の〇✕が押せそうに残っていた） -->
                     <div style="flex:1; min-width:0; color:#e2e8f0; font-size:14px; padding:8px 10px; background:#1a1a1a; border-radius:8px;">
                         ${selPanel ? `<b style="color:var(--qc-accent);">${pb.board ? `${esc(selPanel.label)} ${esc(selPanel.pts ?? '')}点` : `${pb.sel + 1}番`}</b> ${pb.board ? '' : esc(selPanel.label)}${pb.panelQ && selPanel.pq ? `<div style="font-size:16px; font-weight:bold; margin:4px 0;">${esc(selPanel.pq)}</div>` : ' → '}答え <b style="color:#86efac;">${esc(selPanel.answer)}</b>` : '<span style="color:var(--qc-dim);">パネル未選択</span>'}
                     </div>

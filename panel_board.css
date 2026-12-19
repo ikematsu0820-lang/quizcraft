@@ -270,6 +270,7 @@ textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
 .pbv-legend span, .pbp-legend span { display: inline-flex; align-items: center; gap: 0.4em; white-space: nowrap; }
 .pbv-legend i, .pbp-legend i { width: 1em; height: 1em; border-radius: 0.25em; border: 1px solid rgba(255, 255, 255, 0.7); }
 .pbv-legend b, .pbp-legend b { color: #fbbf24; font-weight: 500; }
+.pbv-legend b small, .pbp-legend b small { font-size: 0.7em; margin-left: 0.1em; }
 .pbp-panel.own { background: var(--own); color: #fff; }
 .pbp-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; padding: 6px 0; color: #fff; font-size: var(--fs-sm); }
 

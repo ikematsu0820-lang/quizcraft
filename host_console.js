@@ -425,6 +425,7 @@ App.HostConsole = {
         const conf = window.App.Data.currentConfig || {};
         const players = Object.values(window.App.Data.players || {});
         if (S && S._ng && S._ng.finished) return '結果';
+        if (S && S._pb && S._pb.finished) return S._pb.revealAll ? '答え合わせ' : 'ボード終了'; // 前は終えた後も「解答受付中」
         if (stepId === 4) {
             if (conf.mode === 'normal') return players.some(p => p && p.lastResult === 'win') ? '解答・正解者を表示中' : '解答を表示中';
             return players.some(p => p && p.lastResult === 'win') ? '正解者を表示中' : '正解者なし';
