@@ -470,10 +470,9 @@ window.App.Creator = {
             inp.value = value || '';
             inp.style.cssText = 'flex:1; min-width:0; min-height:26px; margin:0; background:#1b1b20; border:1px solid #3a3a42; border-radius:6px; color:#fff; font-size:var(--fs-sm); box-sizing:border-box; resize:none; overflow:hidden; line-height:1.45; font-family:inherit; white-space:pre-wrap;';
             inp.style.setProperty('padding', '4px 8px', 'important');
-            // 貼り付けた改行は「、」に（正解は「、」で区切る）
+            // 貼り付けた改行は「、」に（正解は1つの文。別解の区切りはやめた 2026-12-19）
             inp.addEventListener('input', () => { if (/[\r\n]/.test(inp.value)) inp.value = inp.value.replace(/\s*[\r\n]+\s*/g, '、').replace(/^、|、$/g, ''); });
             wrap.appendChild(inp);
-            // 別解は書かなくてよい（判定は司会者に任せる）。「、」で区切れば複数の正解として読む
             addOutside(wrap);
         };
         // 形式ごとの案内文もプレビューの外に出して、行の高さを広く取る
@@ -2344,13 +2343,14 @@ window.App.Creator = {
             newQ.initialOrder = doShuffle ? 'random' : 'fixed';
             newQ.shuffle = doShuffle;
         } else if (normalizedType.startsWith('free')) {
-            const ans = document.getElementById('creator-text-answer').value.trim().replace(/(\d)[,，](?=\d{3}(?!\d))/g, '$1'); // 「3,776」の桁区切りは別解の区切りにしない
-            newQ.correct = ans ? ans.split(/[,、，]/).map(s => s.trim()).filter(s => s) : [];
+            // 正解は1つの文のまま（「、」で別解に分けるのはやめた 2026-12-19 — 長い正解が切れた）
+            const ans = document.getElementById('creator-text-answer').value.trim();
+            newQ.correct = ans ? [ans] : [];
             const wk = this.wikiData();
             if (wk) newQ.wiki = wk;
         } else if (normalizedType.startsWith('assoc')) {
             const ans = document.getElementById('creator-assoc-answer').value.trim();
-            newQ.correct = ans ? ans.split(/[,、，]/).map(s => s.trim()).filter(s => s) : [];
+            newQ.correct = ans ? [ans] : [];
 
             const opts = [];
             document.querySelectorAll('.assoc-text-input').forEach(inp => { if (inp.value.trim() || this.rowImg(inp.closest('.assoc-row'))) opts.push(inp.value.trim()); });
@@ -2452,13 +2452,13 @@ window.App.Creator = {
                 data.correct = ''; // 並び順が全部決まっていない — 未完成（お試し・一覧の未完成の印で分かる）
             }
         } else if (type.startsWith('free')) {
-            const ans = ((document.getElementById('creator-text-answer') || {}).value || '').trim().replace(/(\d)[,，](?=\d{3}(?!\d))/g, '$1'); // 「3,776」の桁区切りは別解の区切りにしない
-            data.correct = ans ? ans.split(/[,、，]/).map(s => s.trim()).filter(s => s) : [];
+            const ans = ((document.getElementById('creator-text-answer') || {}).value || '').trim();
+            data.correct = ans ? [ans] : [];
             const wk = this.wikiData();
             if (wk) data.wiki = wk;
         } else if (type.startsWith('assoc')) {
             const ans = ((document.getElementById('creator-assoc-answer') || {}).value || '').trim();
-            data.correct = ans ? ans.split(/[,、，]/).map(s => s.trim()).filter(s => s) : [];
+            data.correct = ans ? [ans] : [];
             const opts = [];
             document.querySelectorAll('.assoc-text-input').forEach(inp => { if (inp.value.trim() || this.rowImg(inp.closest('.assoc-row'))) opts.push(inp.value.trim()); });
             data.c = opts;
@@ -2859,12 +2859,12 @@ window.App.Creator = {
     _bulkSpecs: {
         free_written: {
             memo: '日本の首都は？\n東京\n\n富士山の標高は？\n3776',
-            hint: '問題文<span style="color:#c9a24a;">[タブ]</span>答え（別解は「、」で区切る）',
+            hint: '問題文<span style="color:#c9a24a;">[タブ]</span>答え',
             placeholder: '日本の首都は？\t東京\n富士山の標高は？\t3776',
             parseLine: (cols) => {
                 const [q, ans] = cols;
                 if (!q || !ans) return null;
-                return { q, correct: ans.split(/[、,，\/／]/).map(s => s.trim()).filter(s => s) };
+                return { q, correct: [ans.trim()] };
             },
         },
         choice: {
@@ -2971,7 +2971,7 @@ window.App.Creator = {
         const isTerritory = !!(window.App.Territory && window.App.Territory.isOn && window.App.Territory.isOn(window.App.Data.currentConfig || {}));
         const memoHint = isTerritory ? '1行目にマスに出す字（例: 鮪）、次の行に答え。空いているマスに番号の順で入ります' : isDobon ? '1行目に問題、次の行から選択肢。ダウト（引いたら外れ）の前に「*」' : {
             choice: '1行目に問題、次の行から選択肢。正解の前に「*」',
-            free_written: '1行目に問題、2行目に答えを入力します（別解は「、」区切り）',
+            free_written: '1行目に問題、2行目に答え',
             sort: '1行目に問題、次の行から正しい順に項目',
             multi: '1行目に問題、次の行から答え',
             assoc: '「*」を付けた行が答え、ほかの行がヒント',
@@ -3008,7 +3008,7 @@ ${this._bulkMemo(target)}"></textarea>
                 const k = target.specKey;
                 const corr = Array.isArray(it.correct) ? it.correct : [];
                 let line = '';
-                if (k === 'free_written') line = `問題「${it.q}」 正解「${corr[0] || '（なし）'}」${corr.length > 1 ? ` 別解「${corr.slice(1).join('、')}」` : ''}`;
+                if (k === 'free_written') line = `問題「${it.q}」 正解「${corr.join('、') || '（なし）'}」`;
                 else if (k === 'choice') line = `問題「${it.q}」 選択肢${(it.c || []).length}つ 正解「${corr.map(i => (it.c || [])[i]).join('、') || '（なし）'}」`;
                 else if (k === 'sort') line = `問題「${it.q}」 正しい順「${(it.c || []).join(' → ')}」`;
                 else if (k === 'multi') line = `問題「${it.q}」 答え${(it.c || []).length}つ「${(it.c || []).join('、')}」`;
@@ -3038,7 +3038,7 @@ ${this._bulkMemo(target)}"></textarea>
         return qs.map(q => {
             const c = (q.c || []).map(one);
             const corr = Array.isArray(q.correct) ? q.correct.map(one) : [];
-            if (k === 'free_written') return [one(q.q), corr.join('、')].join('\n'); // 別解は「、」で区切る（手入力と同じ）
+            if (k === 'free_written') return [one(q.q), corr.join('、')].join('\n'); // 前の別解つきの問題は「、」でつないで1つに
             if (k === 'choice') {
                 const ci = Array.isArray(q.correct) ? q.correct : (q.correctIndex != null ? [q.correctIndex] : []);
                 return [one(q.q), ...c.map((t, i) => (ci.includes(i) ? '*' : '') + t)].join('\n');
@@ -3135,9 +3135,9 @@ ${this._bulkMemo(target)}"></textarea>
                 } else if (key === 'multi') {
                     if (plain.length >= 1) parsed = { q, c: plain, correct: plain };
                 } else if (key === 'free_written') {
-                    // 別解は「、」で区切る（行を足しても別解として読む）
-                    const answers = plain.flatMap(l => l.split(/[、,，\/／]/)).map(s => s.trim()).filter(Boolean);
-                    if (answers.length >= 1) parsed = { q, correct: answers }; else { parsed = { q, correct: [] }; out.noAnswer++; }
+                    // 正解は1つの文（行が分かれていたら「、」でつなぐ。別解に分けるのはやめた）
+                    const ans = plain.map(s => s.trim()).filter(Boolean).join('、');
+                    if (ans) parsed = { q, correct: [ans] }; else { parsed = { q, correct: [] }; out.noAnswer++; }
                 }
             }
             if (parsed) out.items.push(parsed); else out.skipped++;

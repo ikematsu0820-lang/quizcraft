@@ -78,7 +78,7 @@ App.CreatorScript = {
                 </div>
                 <div class="cs-alts"></div>
                 <div class="cs-wiki"></div>
-                <!-- 解説はいつも見える欄に（「＋」の中だと気づけなかった）。別解は正解の欄に「、」で区切って書く -->
+                <!-- 解説はいつも見える欄に（「＋」の中だと気づけなかった） -->
                 <div class="cs-arow cs-nrow hidden">
                     <span class="cs-albl">解説</span>
                     <input class="cs-n" type="text" enterkeyhint="next" placeholder="" autocomplete="off">
@@ -638,10 +638,11 @@ App.CreatorScript = {
         const el = document.getElementById('cs-screen');
         this.readAlts();
         const q = el.querySelector('.cs-q').value.trim();
-        // 別解は「、」で区切る（「3,776」の桁区切りは区切りにしない）。ニアピンは数なので区切らない
+        // 正解は1つの文のまま（「、」で別解に分けるのはやめた 2026-12-19）。ニアピンは数なので「3,776」の桁区切りを外す
         const near = !!(window.App.Data.currentConfig || {}).nearPin;
-        const raw = el.querySelector('.cs-a').value.trim().replace(/(\d)[,，](?=\d{3}(?!\d))/g, '$1');
-        const ans = (near ? [raw] : raw.split(/[、,，]/)).concat(this._alts).map(s => s.trim()).filter(Boolean);
+        const raw0 = el.querySelector('.cs-a').value.trim();
+        const raw = near ? raw0.replace(/(\d)[,，](?=\d{3}(?!\d))/g, '$1') : raw0;
+        const ans = [raw].concat(this._alts).map(s => s.trim()).filter(Boolean);
         this._note = el.querySelector('.cs-n').value.trim();
         return { q, ans, img: this._img || null };
     },

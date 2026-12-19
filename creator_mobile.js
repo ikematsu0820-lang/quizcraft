@@ -1875,7 +1875,7 @@ document.addEventListener('DOMContentLoaded', () => {
  *   最初は画面の一番上に出して入力を始め（端末が画面を動かさない）、キーボードが出たらその真上へ移す
  * ------------------------------------------------------- */
 window.App.EditDock = {
-    SEL: '#creator-view.cm-on.cm-edit :is(#creator-form-container textarea.choice-text-input, #creator-form-container textarea.row-input, #creator-form-container .pb-row input[type="text"], #cm-note-row input, #creator-outside-opts input[type="text"][id$="-answer"])',
+    SEL: '#creator-view.cm-on.cm-edit :is(#creator-form-container textarea.choice-text-input, #creator-form-container textarea.row-input, #creator-form-container .pb-row input[type="text"], #cm-note-row input, #creator-outside-opts :is(input[type="text"], textarea)[id$="-answer"])',
     target: null,
 
     init: function () {

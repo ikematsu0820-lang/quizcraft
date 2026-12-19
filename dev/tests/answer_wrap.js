@@ -27,6 +27,18 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await p.screenshot({ path: `${OUT}/answer-wrap.png` });
   await p.keyboard.press('Enter'); await p.waitForTimeout(500);
   const q = await p.evaluate(() => { const q = (window.App.Data.createdQuestions || [])[0]; return q ? `追加=${JSON.stringify(q.correct)}` : '追加なし'; });
-  console.log(`${r} | ${q}`);
+  // 連想（スマホ）: 答えの欄を押すと、書く欄がキーボードの上に出る（欄を textarea にした時に外れていた）。「、」で分けない
+  const p2 = await ctx.newPage(); await p2.route(/gstatic|googleapis\.com\/(?!css)|jsdelivr/, r => r.abort());
+  await p2.goto(APP); await p2.waitForTimeout(800);
+  await p2.evaluate(() => { window.App.State.currentShowId = 'S'; window.App.Ui.showView(window.App.Ui.views.selectType); }); await p2.waitForTimeout(300);
+  await p2.evaluate(() => document.querySelector('#select-type-view .type-select-card[data-type="assoc_group"]')?.click()); await p2.waitForTimeout(600);
+  await p2.evaluate(() => document.querySelector('#ps-overlay .ps-go')?.click()); await p2.waitForTimeout(800);
+  await p2.evaluate(async () => { const M = window.App.CreatorMobile; window.App.Data.createdQuestions = [{ type: 'assoc', q: '', c: ['赤い', '丸い', '甘い'], correct: ['りんご'] }]; M.showList(); await new Promise(r => setTimeout(r, 300)); M.slideTo(0); });
+  await p2.waitForTimeout(700);
+  await p2.evaluate(() => document.querySelector('#creator-view [data-cm-step="answer"]')?.click()); await p2.waitForTimeout(500);
+  const box = await p2.$('#creator-assoc-answer:visible');
+  let dock = '欄なし';
+  if (box) { await box.scrollIntoViewIfNeeded(); await box.tap(); await p2.waitForTimeout(600); dock = await p2.evaluate(() => { const d = document.getElementById('edit-dock'); return d && !d.classList.contains('hidden') ? 'あり' : 'なし'; }); }
+  console.log(`${r} | ${q} | 連想: 書く欄=${dock}`);
   await b.close();
 })();

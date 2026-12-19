@@ -129,7 +129,7 @@ run img_button "choice: 問題文=ic-image→写真 行=ic-image→写真 | free
 run choice_img_place "normal: 中央 35%,中央 35% | fill: 中央 9[0-9]%,中央 9[0-9]% | reveal: 中央 [0-9]*%,中央 [0-9]*% | text: 中央 [0-9]*%,中央 [0-9]*% | panel: 中央 9[0-9]%,中央 9[0-9]%$"
 run player_cols "img2: モニター2×1 解答者2×1 | img4: モニター4×1 解答者4×1 | txt6: モニター2×3 解答者2×3 | txt4: モニター1×4 解答者1×4 | grid22: モニター2×2 解答者2×2"
 run save_btn "choice: 保存=保存 印=あり 地=あり | free: 保存=保存 印=あり 地=あり"
-run answer_wrap "欄=textarea 行=[3-9] 切れ=なし | 追加="
+run answer_wrap "欄=textarea 行=[3-9] 切れ=なし | 追加=..ナフサの影響を受けて、カルビー[^,]* | 連想: 書く欄=あり"
 run time_rules "直し方: normal/skip→close buzz/skip→skip turn/skip→skip buzz/bomb→close turn/bomb→bomb nominate/bomb→bomb | 全体×一斉: closed/Q1 | 点 1 | 次へでセット終了 true | 文字送り: 無/answering → 無/answering → 時計/answering → 時計/closed | 画面: normal: 締め切り | nominate: 締め切り/スルー/爆弾"
 run panel_board_rows "sorted rows\[5,10,20,30,40\] 5:_ 10:_ 20:_ 30:熊谷正寿 40:_"
 run card_rules "dobon play 赤井>青木(ドボン)>黄田>赤井>黄田 | 赤井:4 青木:0/脱落 黄田:4 step5"
