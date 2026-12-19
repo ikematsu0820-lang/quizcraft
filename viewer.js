@@ -1502,7 +1502,7 @@ window.App.Viewer = {
 
         players.forEach((p, i) => {
             let ans = p.lastAnswer;
-            let isImage = false;
+            let isImage = false, sortLines = false;
             if (q.type === 'choice' && Array.isArray(ans)) {
                 // 複数解答モードは選んだ番号の配列
                 ans = ans.map(a => App.ChoiceLabel(parseInt(a), App.PrefixOf(q))).join(' ');
@@ -1510,10 +1510,11 @@ window.App.Viewer = {
                 const idx = parseInt(ans);
                 ans = isNaN(idx) ? ans : App.ChoiceLabel(idx, App.PrefixOf(q));
             } else if (q.type === 'sort' && ans !== null && ans !== undefined) {
-                // 記号（BDAC）ではなく項目の名前で、正しい並びなら〇、違えば✕（前は記号だけで比べられなかった）
+                // 記号（BDAC）ではなく項目の名前で、1行に1つ（2026-12-19: 「平安時／代」と言葉の途中で折れていた。
+                //   正解を出す前に✕が出ていたので、〇✕は付けない — 合っていたかは正解の発表で）
                 const items = String(ans).split('').map(ch => (q.c || [])[ch.charCodeAt(0) - 65] || ch);
-                const corr = typeof q.correct === 'string' ? q.correct : '';
-                ans = `${corr ? (String(ans) === corr ? '〇 ' : '✕ ') : ''}${items.join(' → ')}`;
+                ans = items.map((t, k) => `${k + 1}  ${t}`).join('\n');
+                sortLines = true;
             } else if (typeof ans === 'string' && ans.startsWith('data:image')) {
                 isImage = true;
             }
@@ -1555,6 +1556,7 @@ window.App.Viewer = {
                 const sizeW = (88 / cols) / Math.max(1, Math.min(txt.length, 6));
                 body.innerHTML = `<div style="font-size:min(${size}cqh, ${sizeW.toFixed(2)}cqw); font-weight:900; color:#111; text-align:center; line-height:1.15; word-break:break-all;"></div>`;
                 body.firstChild.textContent = txt;
+                if (sortLines) { body.firstChild.dataset.lines = '1'; body.firstChild.style.textAlign = 'left'; }
             }
             back.append(nameBar, body);
             back._textEl = body.firstChild && !isImage && !noAns ? body.firstChild : null;
@@ -1594,6 +1596,14 @@ window.App.Viewer = {
             const W = box.clientWidth * 0.92, H = box.clientHeight * 0.9;
             el.style.wordBreak = 'normal';
             el.style.overflowWrap = 'anywhere';
+            // 1行に1つの答え（並べ替え・順位予想）は、行の途中で折らずに全部が収まるまで小さく
+            if (el.dataset.lines) {
+                el.style.whiteSpace = 'pre';
+                let lp = H * 0.4; el.style.fontSize = lp + 'px';
+                for (let i = 0; i < 60 && (el.scrollWidth > W || el.scrollHeight > H) && lp > 6; i++) { lp *= 0.92; el.style.fontSize = lp + 'px'; }
+                el.style.fontSize = (lp / unit).toFixed(2) + 'cqh';
+                return;
+            }
             el.style.whiteSpace = 'nowrap';
             let px = H * 0.75;
             const minOne = H * 0.3;
