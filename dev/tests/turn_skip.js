@@ -21,10 +21,10 @@ const QS = {
   p.on('pageerror', e => console.log('ERR', e.message));
   await ctx.route(/gstatic|googleapis\.com\/(?!css)|jsdelivr/, r => r.abort());
   await p.goto(APP); await p.waitForTimeout(800);
-  await p.evaluate(([conf, q]) => { window.App.State.currentShowId = 'S'; window.App.Trial.begin(conf, [q]); }, [conf, QS[kind]]);
+  await p.evaluate(([conf, q, br]) => { if (br) window.__botRight = br === '1'; window.App.State.currentShowId = 'S'; window.App.Trial.begin(conf, [q]); }, [conf, QS[kind], process.env.BOTRIGHT || '']);
   await p.waitForTimeout(3000);
   const bar = () => p.evaluate(() => (document.querySelector('#trial-ov .tr-hint')?.textContent || '') + ' | ' + [...document.querySelectorAll('#trial-ov .tr-b')].map(x => x.textContent).join(' / '));
-  const st = () => p.evaluate(() => { const s = window.__trialStore; const id = Object.keys(s.root.rooms)[0]; const r = s.root.rooms[id]; return `${r.status.step} 解答者=${r.status.currentAnswererName || '-'} ` + Object.values(r.players || {}).map(x => `${x.name}:${x.periodScore || 0}${x.isAlive === false ? '脱落' : ''}${x.lastResult ? '/' + x.lastResult : ''}`).join(' '); });
+  const st = () => p.evaluate(() => { const s = window.__trialStore; const id = Object.keys(s.root.rooms)[0]; const r = s.root.rooms[id]; return `${r.status.step} 解答者=${r.status.currentAnswererName || '-'} ` + Object.values(r.players || {}).map(x => `${x.name}:${x.periodScore || 0}${x.isAlive === false ? '脱落' : ''}${x.lastResult ? '/' + x.lastResult : ''}${x.lastAnswer ? '[' + x.lastAnswer + ']' : ''}`).join(' '); });
   const seq = (process.env.SEQ || 'ng,ng,ok').split(','); let k = 0;
   const log = [];
   for (let i = 0; i < 16; i++) {
@@ -52,7 +52,7 @@ const QS = {
       return '';
     }, seq[k] || 'ok');
     if (did === 'judge') k++;
-    await p.waitForTimeout(1800);
+    await p.waitForTimeout(Number(process.env.WAIT || 1800));
   }
   console.log(log.join('\n'));
   await b.close();

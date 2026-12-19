@@ -334,7 +334,13 @@ App.Trial = {
         if (!this.db || !this.bots) return;
         const st = (this.store.root.rooms || {})[this.id]?.status || {};
         if (!['reveal_q', 'answering'].includes(st.step)) return;
-        const right = Math.random() < 0.5;
+        // 司会者が実際に出した問題（項目を混ぜたあと）で答える — 前は混ぜる前の問題で答え、正しい順でも不正解になっていた
+        try {
+            const W = this.ov && this.ov.querySelector('.tr-f-host')?.contentWindow;
+            const live = W && W.App && W.App.Data && (W.App.Data.studioQuestions || [])[st.qIndex || 0];
+            if (live) q = live;
+        } catch (e) { /* noop */ }
+        const right = typeof window.__botRight === 'boolean' ? window.__botRight : Math.random() < 0.5; // 試験では正誤を決められる
         const t = String(q.type || '');
         let ans = null;
         if (t === 'choice' && Array.isArray(q.c)) {
@@ -342,10 +348,24 @@ App.Trial = {
             const n = q.c.length;
             if (q.multiCorrect) ans = right ? corr : [Math.floor(Math.random() * n)];
             else { const wrong = [...Array(n).keys()].filter(x => !corr.includes(x)); ans = right || !wrong.length ? corr[0] : wrong[Math.floor(Math.random() * wrong.length)]; }
-        } else if (t === 'sort' && Array.isArray(q.correct)) {
-            const order = q.correct.map(Number);
-            const arr = right ? order : order.slice().sort(() => Math.random() - 0.5);
-            ans = arr.map(i => String.fromCharCode(65 + i)).join('');
+        } else if (t === 'sort' && Array.isArray(q.c)) {
+            // 並べ替え・順位予想 — 正解は記号の並び（'BDAC'）。前は数の並びだけ読んでいて、仮の参加者が答えなかった（2026-12-19 持ち主の通し試し）
+            const letters = q.c.map((_, i) => String.fromCharCode(65 + i));
+            const corr = Array.isArray(q.correct) ? q.correct.map(n => String.fromCharCode(65 + Number(n))).join('') : String(q.correct || '');
+            const shuffled = () => letters.slice().sort(() => Math.random() - 0.5);
+            const RP = window.App.RankPick;
+            if (q.rp && q.rp !== 'hb' && RP) {
+                // 順位予想: 選べる券種から1つ選び、その券種の数だけ候補を選ぶ
+                const bets = RP.betsOf(q);
+                const k = bets[Math.floor(Math.random() * bets.length)];
+                const bt = RP.bet(k, corr.length) || { n: corr.length };
+                ans = (right ? corr.split('') : shuffled()).slice(0, bt.n).join('');
+                if (bets.length > 1) this.db.ref(`rooms/${this.id}/players/${b.id}/rpBet`).set(k);
+            } else if (q.rp === 'hb') {
+                ans = right ? corr : shuffled().slice(0, corr.length).join('');
+            } else {
+                ans = right && corr.length === letters.length ? corr : shuffled().join('');
+            }
         } else if (/^(free|assoc)/.test(t)) {
             ans = right ? String(Array.isArray(q.correct) ? q.correct[0] : (q.correct || '')) : 'わからない';
         } else if (t === 'letter_select') {
