@@ -3950,10 +3950,10 @@ App.Studio = {
                 // But for now let's keep showing the content as it was, but more prominent.
                 if (q && q.type === 'choice') {
                     if (Array.isArray(p.lastAnswer)) {
-                        ansText = p.lastAnswer.map(i => App.ChoiceLabel(parseInt(i), App.PrefixOf(q))).join(', ');
+                        ansText = p.lastAnswer.map(i => App.ChoiceTag(q, parseInt(i))).join(', ');
                     } else {
                         const idx = parseInt(p.lastAnswer);
-                        ansText = isNaN(idx) ? p.lastAnswer : App.ChoiceLabel(idx, App.PrefixOf(q));
+                        ansText = isNaN(idx) ? p.lastAnswer : App.ChoiceTag(q, idx);
                     }
                 } else if (typeof p.lastAnswer === 'string' && p.lastAnswer.startsWith('data:image')) {
                     // 手書き（記述式）の解答画像。
@@ -4148,7 +4148,7 @@ App.Studio = {
                 // 択一: 司会者にも A〜D に何が並んでいるかを見せ、正解（ダウトは当たり）に印を付ける
                 const corr = Array.isArray(q.correct) ? q.correct.map(Number) : [Number(q.correctIndex)];
                 const trap = q.mode === 'dobon' || q.mode === 'multi' || q.multi;
-                const lab = (i) => (App.ChoiceLabel ? App.ChoiceLabel(i, App.PrefixOf(q)) : String.fromCharCode(65 + i));
+                const lab = (i) => (q.ox ? '' : App.ChoiceLabel(i, App.PrefixOf(q))); // 〇✕は記号を付けない（中身が〇・✕）
                 // それぞれを何人が選んだか（左に寄せて横いっぱいに並べる）
                 const cnt = q.c.map(() => 0);
                 Object.values(players || {}).forEach(p => {
@@ -4653,7 +4653,7 @@ App.Studio = {
             // 択一 — 名前の横に選んだ記号
             if (answered && q && q.type === 'choice' && p.lastAnswer !== null && p.lastAnswer !== undefined && p.lastAnswer !== '') {
                 const arr = Array.isArray(p.lastAnswer) ? p.lastAnswer : [p.lastAnswer];
-                const sym = arr.map(a => { const i = parseInt(a); return isNaN(i) ? a : App.ChoiceLabel(i, App.PrefixOf(q)); }).join('・');
+                const sym = arr.map(a => { const i = parseInt(a); return isNaN(i) ? a : App.ChoiceTag(q, i); }).join('・');
                 const t = document.createElement('span');
                 t.textContent = sym;
                 t.style.cssText = 'float:right; margin-left:6px; padding:0 8px; border-radius:6px; background:rgba(255,255,255,0.1); color:#fff; font-size:14px;';
@@ -4717,7 +4717,7 @@ App.Studio = {
                 let txt = ans;
                 if (q && q.type === 'choice') {
                     const arr = Array.isArray(ans) ? ans : [ans];
-                    txt = arr.map(a => { const i = parseInt(a); return isNaN(i) ? a : `${App.ChoiceLabel(i, App.PrefixOf(q))}${q.c && q.c[i] ? `：${q.c[i]}` : ''}`; }).join(' / ');
+                    txt = arr.map(a => { const i = parseInt(a); return isNaN(i) ? a : q.ox ? App.ChoiceTag(q, i) : `${App.ChoiceLabel(i, App.PrefixOf(q))}${q.c && q.c[i] ? `：${q.c[i]}` : ''}`; }).join(' / ');
                 } else if (q && q.type === 'sort' && Array.isArray(q.c)) {
                     // 並べ替え — 記号（ADBC）だけだと正解と見比べにくいので、項目名を並べた順に出す
                     txt = this.sortAnswerNames(q, ans) || ans;

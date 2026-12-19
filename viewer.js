@@ -1543,10 +1543,11 @@ window.App.Viewer = {
             let isImage = false, sortLines = false;
             if (q.type === 'choice' && Array.isArray(ans)) {
                 // 複数解答モードは選んだ番号の配列
-                ans = ans.map(a => App.ChoiceLabel(parseInt(a), App.PrefixOf(q))).join(' ');
+                ans = ans.map(a => q.ox ? (q.c || [])[parseInt(a)] : App.ChoiceLabel(parseInt(a), App.PrefixOf(q))).join(' ');
             } else if (q.type === 'choice' && ans !== null && ans !== undefined) {
                 const idx = parseInt(ans);
-                ans = isNaN(idx) ? ans : App.ChoiceLabel(idx, App.PrefixOf(q));
+                // 〇✕は記号（A/B）ではなく〇・✕そのもの（前は解答の発表が「A」と出た — 2026-12-19 持ち主の通し試し）
+                ans = isNaN(idx) ? ans : q.ox ? ((q.c || [])[idx] ?? ans) : App.ChoiceLabel(idx, App.PrefixOf(q));
             } else if (q.type === 'sort' && ans !== null && ans !== undefined) {
                 // 記号（BDAC）ではなく項目の名前で、1行に1つ（2026-12-19: 「平安時／代」と言葉の途中で折れていた。
                 //   正解を出す前に✕が出ていたので、〇✕は付けない — 合っていたかは正解の発表で）

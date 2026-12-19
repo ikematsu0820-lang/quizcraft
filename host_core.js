@@ -103,6 +103,11 @@ window.App.CreatorPrefix = function () {
     if (C && C.choiceSubtype === 'multi' && String(C.currentType || '').startsWith('choice')) return 'number';
     return (window.App.Data.currentDesign || {}).cPrefixType;
 };
+// 選択肢の記号 — 〇✕の問題は記号（A/B）ではなく〇・✕そのもの（2026-12-19 持ち主の通し試し）
+window.App.ChoiceTag = function (q, i) {
+    if (q && q.ox) return String(((q.c || [])[i]) ?? '');
+    return window.App.ChoiceLabel(i, window.App.PrefixOf(q));
+};
 window.App.ChoiceLabel = function (i, type) {
     const n = i + 1;
     if (type === 'lower') return String.fromCharCode(97 + i);

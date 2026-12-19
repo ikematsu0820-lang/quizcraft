@@ -1737,7 +1737,7 @@ function describeMyAnswer(ans) {
     if (typeof ans === 'string' && ans.startsWith('data:image')) return '手書きの解答';
     if (q.type === 'choice') {
         const arr = Array.isArray(ans) ? ans : [ans];
-        return arr.map(a => { const i = parseInt(a); return isNaN(i) ? esc(a) : `${App.ChoiceLabel(i, App.PrefixOf(q))} ${esc((q.c || [])[i] || '')}`; }).join(' / ');
+        return arr.map(a => { const i = parseInt(a); return isNaN(i) ? esc(a) : q.ox ? esc((q.c || [])[i] || '') : `${App.ChoiceLabel(i, App.PrefixOf(q))} ${esc((q.c || [])[i] || '')}`; }).join(' / '); // 〇✕は記号（A/B）を付けない
     }
     if (q.type === 'sort' && typeof ans === 'string') return sortOrderText(ans);
     return esc(ans);
@@ -1949,10 +1949,10 @@ function renderResultScreen(p) {
     let correctText = "";
     if (currentQuestion.type === 'choice') {
         if (Array.isArray(currentQuestion.correct)) {
-            correctText = currentQuestion.correct.map(i => `[${App.ChoiceLabel(i, App.PrefixOf(currentQuestion))}] ${currentQuestion.c[i]}`).join(' / ');
+            correctText = currentQuestion.correct.map(i => currentQuestion.ox ? `${currentQuestion.c[i]}` : `[${App.ChoiceLabel(i, App.PrefixOf(currentQuestion))}] ${currentQuestion.c[i]}`).join(' / ');
         } else {
             const idx = currentQuestion.correctIndex !== undefined ? currentQuestion.correctIndex : currentQuestion.correct;
-            correctText = `[${App.ChoiceLabel(idx, App.PrefixOf(currentQuestion))}] ${currentQuestion.c[idx]}`;
+            correctText = currentQuestion.ox ? `${currentQuestion.c[idx]}` : `[${App.ChoiceLabel(idx, App.PrefixOf(currentQuestion))}] ${currentQuestion.c[idx]}`; // 〇✕は記号を付けない（前は「[A] 〇」）
         }
     } else if (currentQuestion.type === 'letter_select' && currentQuestion.steps) {
         correctText = currentQuestion.steps.map(s => s.correct).join('');
@@ -1996,7 +1996,7 @@ function renderResultScreen(p) {
         if (currentQuestion.type === 'choice') {
             const idx = parseInt(p.lastAnswer);
             if (!isNaN(idx) && currentQuestion.c && currentQuestion.c[idx]) {
-                myAnsText = `[${App.ChoiceLabel(idx, App.PrefixOf(currentQuestion))}] ${currentQuestion.c[idx]}`;
+                myAnsText = currentQuestion.ox ? `${currentQuestion.c[idx]}` : `[${App.ChoiceLabel(idx, App.PrefixOf(currentQuestion))}] ${currentQuestion.c[idx]}`;
             }
         } else if (currentQuestion.type === 'sort') {
             myAnsText = sortOrderText(String(p.lastAnswer), partial ? sortHitMark(currentQuestion, p.rpBet) : null);
