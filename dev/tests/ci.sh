@@ -107,6 +107,7 @@ run rank_pick "hb judge あなた:win/6/3回 外れ:lose/0 順違い:lose/0 早�
 run rank_bet "判定: あなた:umatan:win/24 x:umatan:lose/0 y:umatan:lose/0 z:fuku:win/1 w:fuku:win/1 v:tri:win/20"
 run time_rules "直し方: normal/skip→close buzz/skip→skip turn/skip→skip buzz/bomb→close turn/bomb→bomb nominate/bomb→bomb | 全体×一斉: closed/Q1 | 点 1 | 次へでセット終了 true | 文字送り: 無/answering → 無/answering → 時計/answering → 時計/closed | 画面: normal: 締め切り | nominate: 締め切り/スルー/爆弾"
 run panel_board_rows "sorted rows\[5,10,20,30,40\] 5:_ 10:_ 20:_ 30:熊谷正寿 40:_"
+run card_rules "dobon play 赤井>青木(ドボン)>黄田>赤井>黄田 | 赤井:4 青木:0/脱落 黄田:4 step5"
 SIZES=390x844 run host_final "ボタン「終える」 問題の欄: 隠れる"
 run lite_pages "軽いページ: 全部同じ"
 run sw_offline "電波なし: 見た目あり 動きあり"

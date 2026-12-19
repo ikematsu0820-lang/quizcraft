@@ -4205,11 +4205,16 @@ App.Studio = {
         const players = App.Data.players || {};
         let order = (this.turnOrder && this.turnOrder.length) ? this.turnOrder.filter(id => players[id]) : Object.keys(players);
         order = order.filter(id => (players[id] || {}).isAlive !== false);
+        // カードのルール（card_rules.js）— 引く順番「点の低い人から」・勝ち方・超えたら・ストップ
+        const conf = App.Data.currentConfig || {};
+        if (conf.turnFirst === 'low') order = order.map((id, i) => ({ id, i, s: Number((players[id] || {}).periodScore) || 0 })).sort((a, b) => (a.s - b.s) || (a.i - b.i)).map(x => x.id);
         const names = {};
         order.forEach(id => { names[id] = (players[id] && players[id].name) || '---'; });
         const items = (q.items || []).map(it => ({ name: String(it.name || ''), value: Number(it.value) || 0 }));
         this._ng = {
-            rule: q.ngRule === 'burst' ? 'burst' : 'blackjack',
+            rule: (conf.ngWin || (q.ngRule === 'burst' ? 'burst' : 'near')) === 'burst' ? 'burst' : 'blackjack',
+            bustReset: conf.ngBust === 'reset', // 超えたら0に戻って続ける（前は脱落だけ）
+            canStop: conf.ngStop !== 'off',
             target: Number(q.target) || 100,
             unit: q.unit || '',
             theme: q.q || '',
@@ -4277,7 +4282,7 @@ App.Studio = {
                 rule: ng.rule, target: ng.target, unit: ng.unit, theme: ng.theme,
                 items: ng.items.map(it => it.name),
                 values: ng.values, used: ng.used.length ? ng.used : null,
-                order: ng.order, names: ng.names, totals: ng.totals, shared: ng.shared,
+                order: ng.order, names: ng.names, totals: ng.totals, shared: ng.shared, canStop: ng.canStop,
                 out: Object.keys(ng.out).length ? ng.out : null,
                 turn: cur, resolved: ng.resolved, last: ng.last, seq: ng.seq,
                 finished: ng.finished, result: ng.result, showResult: ng.showResult,
@@ -4315,7 +4320,8 @@ App.Studio = {
             ng.totals[pid] = (ng.totals[pid] || 0) + item.value;
             total = ng.totals[pid];
             bust = total > ng.target;
-            if (bust) ng.out[pid] = 'bust';
+            if (bust && ng.bustReset) ng.totals[pid] = 0;
+            else if (bust) ng.out[pid] = 'bust';
         }
         ng.seq += 1;
         ng.last = { pid, name: ng.names[pid], idx, item: item.name, value: item.value, total, bust };
@@ -4332,7 +4338,7 @@ App.Studio = {
     // 近づけた人が勝ち: この人はここで止める
     ngStand: function (pid) {
         const ng = this._ng;
-        if (!ng || ng.finished || ng.rule !== 'blackjack' || pid !== this.ngCurrentId()) return;
+        if (!ng || ng.finished || ng.rule !== 'blackjack' || ng.canStop === false || pid !== this.ngCurrentId()) return;
         ng.out[pid] = 'stand';
         ng.seq += 1;
         ng.last = { pid, name: ng.names[pid], stand: true, total: ng.totals[pid] || 0 };
@@ -4369,18 +4375,22 @@ App.Studio = {
             const winners = best < 0 ? [] : ng.order.filter(id => (ng.totals[id] || 0) === best).map(id => ng.names[id]);
             ng.result = { winners, best, text: winners.length ? `${ng.target}${ng.unit} に一番近い ${best}${ng.unit}` : '全員が目標を超えました' };
         }
-        // 勝った人に得点（問題の配点）
+        // 勝った人に得点（ルール › 正解 › 勝った人。前は問題の配点）・負けた人は減点（ルール › 誤答）
         const q = App.Data.studioQuestions[App.State.currentQIndex] || {};
-        const pts = q.points || 1;
+        const cf = App.Data.currentConfig || {};
+        const pts = cf.uniformPts !== undefined && cf.uniformPts !== '' ? Number(cf.uniformPts) || 0 : (q.points || 1);
+        const loss = Math.max(0, Number(cf.ngLoss) || 0);
+        // 超えさせた人の負け: 負けは超えさせた人だけ。近い人が勝ち: 勝った人のほかは全員負け
         const roomId = App.State.currentRoomId;
         ng.order.forEach(id => {
             const win = (ng.result.winners || []).includes(ng.names[id]);
             window.db.ref(`rooms/${roomId}/players/${id}`).once('value', snap => {
                 const p = snap.val();
                 if (!p) return;
+                const lost = !win && (ng.rule === 'burst' ? (ng.result.loser === ng.names[id]) : true);
                 snap.ref.update(win
                     ? { lastResult: 'win', periodScore: (p.periodScore || 0) + pts, totalScore: (p.totalScore || 0) + pts }
-                    : { lastResult: 'lose' });
+                    : { lastResult: 'lose', periodScore: (p.periodScore || 0) - (lost ? loss : 0), totalScore: (p.totalScore || 0) - (lost ? loss : 0) });
             });
         });
     },
@@ -4461,7 +4471,7 @@ App.Studio = {
             <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap:6px; margin-bottom:8px;">${players}</div>
             <div style="color:#e5e5e8; font-size:14px; padding:8px 10px; background:#1a1a1a; border-radius:8px; margin-bottom:8px;">${lastHtml}</div>
             ${resultHtml}
-            ${isBJ && canHostPick ? `<button type="button" id="ng-host-stand" style="margin:0 0 8px; padding:6px 14px; border-radius:8px; background:#2c2c33; color:#e5e5e8; border:1px solid #3a3a42; cursor:pointer;">${esc(ng.names[cur])} さんをストップにする</button>` : ''}
+            ${isBJ && canHostPick && ng.canStop !== false ? `<button type="button" id="ng-host-stand" style="margin:0 0 8px; padding:6px 14px; border-radius:8px; background:#2c2c33; color:#e5e5e8; border:1px solid #3a3a42; cursor:pointer;">${esc(ng.names[cur])} さんをストップにする</button>` : ''}
             <div style="color:#6b6b74; font-size:11px; margin-bottom:4px;">項目（押すと今の番の人の代わりに選べます・かっこ内は出題者だけに見える数）</div>
             <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(92px, 1fr)); gap:4px; max-height:240px; overflow-y:auto;">${grid}</div>`;
         box.querySelectorAll('[data-ng-idx]').forEach(b => {
@@ -5037,6 +5047,16 @@ App.Studio = {
                 // 2. It is Dobon mode AND Correct (Safe) - (If Wrong/Bomb, we stop/wait)
 
                 // ★ User Request: "End quiz (question) when someone gets it wrong in Sequence Dobon"
+                // カードのルール（card_rules.js）— ドボンした人「脱落」・終わり方「セーフが無くなるまで」
+                if (isDobon && !isCorrect && config.cdHit === 'out') snap.ref.update({ isAlive: false });
+                if (isDobon && !isCorrect && config.cdEnd === 'all') {
+                    this._dobonContinue(q, playerId, snap, true);
+                    return;
+                }
+                if (isDobon && isCorrect) {
+                    this._dobonContinue(q, playerId, snap, false);
+                    return;
+                }
                 if (isDobon && !isCorrect) {
                     App.Ui.showToast("不正解... ダウト！(終了)");
 
@@ -5109,6 +5129,39 @@ App.Studio = {
                     // because the Q is done. The next Q will pick up the new turnIndex.
                 }
             }
+        });
+    },
+
+    // ダウトで次の人へ（脱落した人は飛ばす）。セーフのカードが無い・引ける人がいない時は正解表示へ
+    _dobonContinue: function (q, playerId, snap, wasDobon) {
+        const roomId = App.State.currentRoomId;
+        window.db.ref(`rooms/${roomId}/status/takenChoices`).once('value', tSnap => {
+            const taken = new Set(Object.values(tSnap.val() || {}).map(Number));
+            const mine = snap && snap.val ? (snap.val() || {}).lastAnswer : null;
+            if (mine !== null && mine !== undefined && mine !== '') taken.add(Number(mine)); // 今引いたカード（記録が届く前でも）
+            const traps = new Set((Array.isArray(q.correct) ? q.correct : [q.correct]).map(Number));
+            const safeLeft = (q.c || []).some((_, i) => !taken.has(i) && !traps.has(i));
+            // 脱落を書いた直後でも飛ばせるように、今の人は手元でも外す
+            const tried = this._turnTried;
+            if (wasDobon && (App.Data.currentConfig || {}).cdHit === 'out' && App.Data.players && App.Data.players[playerId]) App.Data.players[playerId].isAlive = false;
+            this._turnTried = null;
+            const nextIdx = this._nextEligibleTurnIndex(this.turnIndex, false);
+            this._turnTried = tried;
+            if (!safeLeft || nextIdx === null) {
+                App.Ui.showToast(wasDobon ? 'ドボン！（終了）' : 'セーフのカードがもうありません（終了）');
+                window.db.ref(`rooms/${roomId}/status`).update({ currentAnswerer: null, currentAnswererName: null });
+                setTimeout(() => { if (this.currentStepId === 2 || this.currentStepId === 3) this.setStep(5); }, wasDobon ? 0 : 1200);
+                return;
+            }
+            this.turnIndex = nextIdx;
+            const nextPlayerId = this.turnOrder[nextIdx];
+            const nextPlayerName = (App.Data.players && App.Data.players[nextPlayerId]) ? App.Data.players[nextPlayerId].name : '---';
+            window.db.ref(`rooms/${roomId}/status`).update({ currentAnswerer: nextPlayerId, currentAnswererName: nextPlayerName });
+            App.Ui.showToast(`${wasDobon ? 'ドボン！' : 'セーフ。'} 次は ${nextPlayerName} さんの番です`);
+            this.startAnswerTimer(nextPlayerId);
+            const info = document.getElementById('studio-sub-info');
+            if (info) info.innerHTML = `<span style="color:#c9a24a; font-weight:bold;">順番: ${nextPlayerName}（${this.turnIndex + 1}/${this.turnOrder.length}）</span>`;
+            setTimeout(() => { snap.ref.update({ lastAnswer: null, lastResult: null }); }, 1500);
         });
     },
 
