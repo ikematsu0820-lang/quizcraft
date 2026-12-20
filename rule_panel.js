@@ -561,6 +561,11 @@ App.RulePanel = {
             basic = `<p class="rp-fixed"><b>${ctx.isDobon ? '終了' : '次の人へ'}</b></p>`;
         }
 
+        // 連想の早押しで外した人（W3 2026-12-20 持ち主: ルールで選べる）
+        if (conf.mode === 'buzz' && ctx.isAssoc) {
+            basic += this.row('外した人', this.select('rp-assoc-retry', [{ v: 'end', t: 'その問題は終わり' }, { v: 'hint', t: '次のヒントで復活' }], conf.assocRetry === 'hint' ? 'hint' : 'end'));
+        }
+
         // 指名で外したら早押しで横取り（G19）— 指名の1問1答（パネル・多答・ダウトは除く）
         if (conf.mode === 'nominate' && !ctx.isPanel && !ctx.isMulti && !ctx.isDobon) {
             basic += this.row('外したら', this.select('rp-steal', [{ v: 'off', t: '次の指名' }, { v: 'on', t: '早押しで横取り' }], conf.stealOnMiss ? 'on' : 'off'));
@@ -601,6 +606,8 @@ App.RulePanel = {
         box.querySelectorAll('#config-buzz-deduct-row').forEach(r => r.remove());
         const mk = box.querySelector('#rp-multi-keep');
         if (mk) mk.onchange = () => { conf.multiKeep = mk.value === 'on'; if (conf.multiKeep && !(Number(conf.answerSec) > 0)) conf.answerSec = 30; this.changed(); };
+        const asr = box.querySelector('#rp-assoc-retry');
+        if (asr) asr.onchange = () => { conf.assocRetry = asr.value === 'hint' ? 'hint' : 'end'; this.soft(); };
         const stl = box.querySelector('#rp-steal');
         if (stl) stl.onchange = () => { conf.stealOnMiss = stl.value === 'on'; this.changed(); };
         const stb = box.querySelector('#rp-steal-bonus');
@@ -733,6 +740,8 @@ App.RulePanel = {
                 + this.result(conf.mode === 'normal' ? '不正解・無解答でミス1回' : '不正解でミス1回');
             const endN = Number(conf.survivalEndCount) || 0;
             adv += this.row('終了', this.num('rp-surv-end', endN, '人残り', { zero: '1' })); // 2026-12-13 詳細設定へ（表は勝ち方の大枠だけ）
+            // 残りの全員が同じ問題で外した時（W1 2026-12-20 持ち主: ルールで選べる）
+            adv += this.row('全員ミス', this.select('rp-surv-all', [{ v: 'keep', t: 'だれも脱落しない' }, { v: 'out', t: '全員脱落' }], conf.survivalAllOut === 'out' ? 'out' : 'keep'));
             if (RE.can('survivalSlowDrop', ctx).ok) adv += this.row('遅い人の脱落', this.num('rp-sp-slow', parseInt(conf.survivalSlowDrop) || 0, '人／問', { zero: 'なし' }));
         } else if (gt === 'winthrough') {
             const by = conf.winBy === 'correct' ? 'correct' : 'score';
@@ -763,6 +772,7 @@ App.RulePanel = {
         bind('rp-score-view', v => { conf.playerScoreView = v; });
         bind('rp-result-each', v => { conf.resultEachQ = v; });
         bind('rp-surv-end', v => { conf.survivalEndCount = Math.max(0, parseInt(v) || 0); });
+        bind('rp-surv-all', v => { conf.survivalAllOut = v === 'out' ? 'out' : 'keep'; });
         bind('rp-win-target', v => { conf.winTarget = Math.max(1, parseFloat(v) || 5); });
         bind('rp-win-by', v => { conf.winBy = v; });
         // 失格の有無で誤答の「部分点の人」が出入りするので、0 をまたいだら描き直す

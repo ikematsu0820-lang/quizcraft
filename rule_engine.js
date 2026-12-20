@@ -743,6 +743,8 @@ App.RuleEngine = {
             else if (!endQ && pen === 'otetski') wrong.push('誤答した人はその問題でもう押せない');
             else if (!endQ && pen === 'none') wrong.push('誤答した人ももう一度押せる');
             else if (!endQ && pen === 'time_ban') wrong.push(`誤答した人は${parseFloat(c.buzzPenaltyTime) || 3}秒押せない`);
+            if (ctx.isAssoc && c.assocRetry === 'hint') wrong.push('外した人も次のヒントが開くとまた押せる');
+            if (ctx.isAssoc) wrong.push('ヒントが開くまでは押せない');
         }
         if (ctx.mode === 'nominate' && c.multiKeep && ctx.isMulti) wrong.push(`指名した人は${Number(c.answerSec) || 30}秒の間に何個でも答えられる（同じ答えは数えない）`);
         if (ctx.mode === 'nominate' && c.stealOnMiss) wrong.push(`指名の人が外したら早押しで横取り${Number(c.stealBonus) > 0 ? `（正解で+${c.stealBonus}点）` : ''}`);
@@ -756,6 +758,7 @@ App.RuleEngine = {
         if (gt === 'survival') {
             let t = `${c.survivalLives || 1}回ミスしたら脱落し、最後まで残った人が勝ち`;
             if (Number(c.survivalEndCount) > 0) t += `（残り${Number(c.survivalEndCount)}人になったら終了）`;
+            t += c.survivalAllOut === 'out' ? '。残りの全員が外したら全員脱落' : '。残りの全員が外した問題では、だれも脱落しない';
             parts.push(t + '。');
         } else if (gt === 'winthrough') {
             const target = Number(c.winTarget) || 5;

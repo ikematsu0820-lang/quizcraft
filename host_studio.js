@@ -2332,7 +2332,9 @@ App.Studio = {
         let aliveLeft = Object.values(players || {}).filter(p => p && p.isAlive !== false && !p.cleared).length;
         this._survivalOutQ = this._survivalOutQ || {};
         // この問題で新しく外れた人のうち、今回で脱落になる人がまとめて全員なら、だれも脱落させない（勝つ人がいなくなるので）
-        if (!dq) {
+        //   ルール「全員ミス：全員脱落」なら決まりどおり全員脱落（W1 2026-12-20）
+        const keepAll = !dq && conf.survivalAllOut !== 'out';
+        if (keepAll) {
             const fresh = Object.entries(players || {}).filter(([pid, p]) => p && p.isAlive !== false && !p.cleared && window.App.RuleEngine.isMiss(conf, p) && !this._survivalCounted[`${qKey}:${pid}`]);
             const outNow = fresh.filter(([, p]) => (p.survivalMisses || 0) + 1 >= lives);
             if (outNow.length && outNow.length >= aliveLeft) {
@@ -2356,7 +2358,7 @@ App.Studio = {
             if (misses >= lives) {
                 // サバイバルで全員が脱落になる時は、この問題で外した人をみんな残す
                 //   （最後の問題で残りが全員外れると、勝った人がいなくなっていた）
-                if (!dq && aliveLeft <= 1) {
+                if (keepAll && aliveLeft <= 1) {
                     const back = (this._survivalOutQ[qKey] || []).concat(pid);
                     back.forEach(id => window.db.ref(`rooms/${roomId}/players/${id}`).update({ isAlive: true, survivalMisses: lives - 1 }));
                     this._survivalOutQ[qKey] = [];
@@ -2909,6 +2911,15 @@ App.Studio = {
             if (nowRevealed && nm && [2, 3].includes(this.currentStepId)) this._multiBy[index] = nm; else if (!nowRevealed) delete this._multiBy[index];
         }
 
+        // 連想「外した人：次のヒントで復活」: ヒントが開いたら、外した人がまた押せる（W3 2026-12-20 持ち主）
+        const rconf = App.Data.currentConfig || {};
+        if (!isMultiAns && nowRevealed && rconf.assocRetry === 'hint' && rconf.mode === 'buzz' && [2, 3].includes(this.currentStepId)) {
+            Object.entries(App.Data.players || {}).forEach(([pid, p]) => {
+                if (!p || p.isAlive === false || p.lastResult !== 'lose' || pid === this.buzzWinner) return;
+                window.db.ref(`rooms/${roomId}/players/${pid}`).update({ lastResult: null, lastAnswer: null, buzzTime: null, otetskiQ: null, buzzBannedUntil: null });
+            });
+        }
+
         // Update Firebase
         window.db.ref(`rooms/${roomId}/status`).update({
             revealedMulti: this.revealedMultiIndices,
@@ -3116,6 +3127,15 @@ App.Studio = {
     },
 
     // この問題で、まだ押せる人がいるか（誤答で「この問題はもう押せない」「◯問休み」になった人は数えない）
+    // 連想の「外した人：次のヒントで復活」— まだ開いていないヒントが残っているか
+    _assocRetryLeft: function () {
+        const conf = App.Data.currentConfig || {};
+        const q = (App.Data.studioQuestions || [])[App.State.currentQIndex];
+        if (conf.assocRetry !== 'hint' || conf.mode !== 'buzz' || !q || !/^assoc/.test(q.type || '')) return false;
+        const open = this.revealedMultiIndices || {};
+        return (q.c || []).some((_, i) => !open[i]);
+    },
+
     anyoneCanBuzz: function (players, wrongId) {
         const penalty = (App.Data.currentConfig || {}).buzzPenalty || 'otetski';
         const stuck = penalty === 'otetski' || penalty === 'rest';
@@ -3389,7 +3409,8 @@ App.Studio = {
                         window.db.ref(`rooms/${roomId}/players`).once('value', ps => {
                             const fresh = Object.assign({}, ps.val() || {});
                             // 全員が誤答して、もう押せる人がいなければ問題を終える（前は時計が進むだけで止まっていた）
-                            if (!this.wbOn() && this.currentStepId === 2 && !this.buzzWinner && !this.anyoneCanBuzz(fresh, wrongId)) {
+                            // 連想「外した人：次のヒントで復活」で、まだ開いていないヒントがあれば終えずに待つ（W3 2026-12-20）
+                            if (!this.wbOn() && this.currentStepId === 2 && !this.buzzWinner && !this.anyoneCanBuzz(fresh, wrongId) && !this._assocRetryLeft()) {
                                 window.db.ref(`rooms/${roomId}/status`).update({ currentAnswerer: null, currentAnswererName: null, isBuzzActive: false, allWrongAt: Date.now() });
                                 App.Ui.showToast('全員不正解のため、この問題を終えます');
                                 this.clearAnswerTimer();

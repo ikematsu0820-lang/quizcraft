@@ -12,7 +12,8 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   h.on('pageerror', e => console.log('ERR', e.message));
   await h.route(/gstatic|googleapis\.com\/(?!css)|jsdelivr/, r => r.abort());
   await h.goto(APP); await h.waitForTimeout(800);
-  await h.evaluate(() => { window.open = () => null; window.App.State.currentShowId = 'S'; window.App.Studio.quickStart({ title: 'T', config: { mode: 'buzz', gameType: 'survival', survivalLives: 1 }, questions: [{ type: 'free_oral', q: 'Q1', correct: ['A'] }, { type: 'free_oral', q: 'Q2', correct: ['B'] }] }); });
+  if (process.env.ALLOUT) await h.evaluate(() => { window.__allOut = true; });
+  await h.evaluate(() => { window.open = () => null; window.App.State.currentShowId = 'S'; window.App.Studio.quickStart({ title: 'T', config: Object.assign({ mode: 'buzz', gameType: 'survival', survivalLives: 1 }, window.__allOut ? { survivalAllOut: 'out' } : {}), questions: [{ type: 'free_oral', q: 'Q1', correct: ['A'] }, { type: 'free_oral', q: 'Q2', correct: ['B'] }] }); });
   await h.waitForTimeout(1200);
   const room = await h.evaluate(() => window.App.State.currentRoomId);
   await h.evaluate((room) => { const r = window.__fakeDb.ref(`rooms/${room}/players`); r.child('p0').set({ name: 'たろう', periodScore: 0, isAlive: true }); r.child('p1').set({ name: 'はなこ', periodScore: 0, isAlive: true }); }, room);

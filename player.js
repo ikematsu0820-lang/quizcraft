@@ -1178,6 +1178,11 @@ function updateUI() {
                         window._wbCountdown = setInterval(tick, 250);
                     }
                     btn.style.background = "radial-gradient(circle at 30% 30%, #ffe08a, #f39c12)";
+                } else if (currentQuestion && /^assoc/.test(currentQuestion.type || '') && !Object.values(localStatus.revealedMulti || {}).some(Boolean)) {
+                    // 連想: ヒントが1つも開く前は押せない（当てずっぽうを防ぐ W4 2026-12-20 持ち主）
+                    btn.disabled = true;
+                    btn.textContent = 'ヒント待ち';
+                    btn.style.background = '#333';
                 } else {
                     btn.disabled = false;
                     btn.textContent = "PUSH!";
