@@ -1654,6 +1654,10 @@ function getTurnOrderHtml(st, myName) {
 function toggleInputEnabled(enabled) {
     const cont = document.getElementById('player-input-container');
     if (!cont) return;
+    if (cont.classList.contains('pl-pick-dim')) {
+        cont.classList.remove('pl-pick-dim');
+        cont.querySelectorAll('.answer-btn').forEach(b => { b.style.opacity = ''; b.style.filter = ''; });
+    }
 
     if (enabled) {
         cont.style.opacity = "1";
@@ -1666,6 +1670,12 @@ function toggleInputEnabled(enabled) {
         [...cont.children].forEach(ch => { if (!ch.classList.contains('player-multi-grid')) ch.style.opacity = '0.4'; });
         cont.style.pointerEvents = "auto";
         cont.classList.add('input-disabled-safe');
+    } else if (cont.querySelector('.answer-btn.btn-selected')) {
+        // 選んだ札は明るいまま、ほかだけ暗く（順番で答えた後、全部同じに暗くなり選んだ物が分からなかった — テスター60）
+        cont.style.opacity = "1";
+        cont.style.pointerEvents = "auto";
+        cont.classList.add('input-disabled-safe', 'pl-pick-dim');
+        cont.querySelectorAll('.answer-btn:not(.btn-selected)').forEach(b => { b.style.opacity = '0.35'; b.style.filter = 'grayscale(70%) brightness(0.5)'; });
     } else {
         cont.style.opacity = "0.4"; // 薄くする
         cont.style.pointerEvents = "auto"; // スクロールは可能にする
@@ -2446,7 +2456,8 @@ function renderPlayerQuestion(q, roomId, playerId) {
             }
             if (isOx) {
                 btn.innerHTML = item.text;
-                btn.style.cssText += `min-height:38vh; margin:0; font-size:22vh; font-weight:900; line-height:1; text-align:center; color:${item.text === '○' ? '#22c55e' : '#ef4444'} !important;`;
+                // 地の色の上で見えるよう白い記号を真ん中に（前は赤地に赤の✕で見えず、〇が端に寄った — テスター55）
+                btn.style.cssText += 'min-height:38vh; margin:0; padding:0; display:flex; align-items:center; justify-content:center; font-size:22vh; font-weight:900; line-height:1; text-align:center; color:#fff;';
             }
 
             const colorClasses = ['btn-blue', 'btn-red', 'btn-green', 'btn-yellow', 'btn-purple', 'btn-teal'];

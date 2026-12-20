@@ -880,13 +880,14 @@ window.App.Viewer = {
                         el.style.color = 'var(--th-good-text, #1a1000)';
                         el.style.border = '3px solid #fff';
                         el.style.boxShadow = '0 0 24px var(--th-good, rgba(255,215,0,0.95)), 0 0 60px rgba(255,215,0,0.35)';
-                        el.style.transform = 'scale(1.01)'; // 横幅いっぱいなので控えめに（画面端に接しないよう）
+                        el.style.transform = q.ox ? 'none' : 'scale(1.01)'; // 横幅いっぱいなので控えめに（〇✕は右の✕が画面からはみ出したので大きくしない）
                         el.style.zIndex = '10';
                         el.style.fontWeight = '900';
                         el.style.opacity = '1';
                         el.style.filter = '';
                         const prefix = el.querySelector('.choice-prefix');
-                        if (prefix) { prefix.style.color = 'var(--th-good-text, #1a1000)'; prefix.style.display = ''; }
+                        // 記号の色札は正解の地の色とぶつかる（水色の正解にオレンジのD — テスター61）ので、地の色を抜いた字の色に
+                        if (prefix) { prefix.style.color = 'var(--th-good-text, #1a1000)'; prefix.style.setProperty('--cp', 'var(--th-good-text, #1a1000)'); prefix.style.display = ''; }
                     } else {
                         el.style.opacity = '0.32';
                         el.style.background = 'rgba(20,20,20,0.85)';
@@ -2074,7 +2075,8 @@ window.App.Viewer = {
                 const cAreaStyle = isRow ? `width:${92 - rowQW}vw; box-sizing:border-box;` : '';
                 // 〇×形式: ○ を左半分、× を右半分に大きく
                 const isOx = !!q.ox && q.type === 'choice';
-                const oxAreaStyle = isOx ? 'display:grid; grid-template-columns:1fr 1fr; gap:3vh; flex:1; min-height:45vh; width:96%;' : '';
+                // 高さは残りに収める（前は min-height:45vh で、正解発表の✕のカードが下の帯や得点に重なった — テスター56）
+                const oxAreaStyle = isOx ? 'display:grid; grid-template-columns:1fr 1fr; grid-template-rows:minmax(0, 1fr); gap:3vh; flex:1 1 auto; min-height:0; width:96%;' : '';
                 // 多答・ランキング: 残りの高さいっぱいにパネルを並べ、文字はパネルの
                 // 高さの約8割の極太ゴシックで中央揃え（テロップ風）
                 const isMultiQ = !!(q.type && (q.type.startsWith('multi') || q.type.startsWith('ranking')));
@@ -2093,7 +2095,7 @@ window.App.Viewer = {
                 // 択一など: 問題文（写真付きなど）の下に残った高さに収める — 足りない時だけ行が縮む
                 const fill = d.cHeight === 'fill' && !isOx && !isMultiQ;
                 const fitStyle = `flex:1 1 auto; min-height:0;${gridStyle ? (fill ? ' grid-auto-rows:minmax(0, 1fr);' : ' grid-auto-rows:minmax(0, max-content);') : ''}`;
-                html += `<div class="c-area${isOx || isMultiQ ? '' : ' c-fit'}${fill ? ' c-stretch' : ''}" style="${isOx ? oxAreaStyle : isMultiQ ? multiAreaStyle : `${gridStyle} ${cAreaStyle} ${fitStyle}`}">`;
+                html += `<div class="c-area${isOx ? ' c-ox' : ''}${isOx || isMultiQ ? '' : ' c-fit'}${fill ? ' c-stretch' : ''}" style="${isOx ? oxAreaStyle : isMultiQ ? multiAreaStyle : `${gridStyle} ${cAreaStyle} ${fitStyle}`}">`;
                 q.c.forEach((c, i) => {
                     if (isOx) {
                         html += `<div class="choice-item" style="justify-content:center; align-items:center; font-size:30vh; font-weight:900; line-height:1; color:${i === 0 ? '#22c55e' : '#ef4444'}; ${d.cBgColor ? `background:${d.cBgColor};` : ''} ${d.cBorderColor ? `border:1px solid ${d.cBorderColor};` : ''} transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);">

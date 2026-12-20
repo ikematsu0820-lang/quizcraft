@@ -6302,7 +6302,9 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
 #host-control-view .studio-bottom-bar > #hc-next { pointer-events: none; }
 
 /* 判定欄の正解（host_console.js syncJudge） */
-#hc-judge .hc-judge-who .hc-judge-ans { display: block; font-style: normal; color: #86efac; font-weight: 800; font-size: 14px; margin-top: 2px; }
+/* 正解は名前の下の行に1行で（「富士／山」と1文字ずつ折り返した — テスター64） */
+#hc-judge .hc-judge-who { flex-wrap: wrap; }
+#hc-judge .hc-judge-who .hc-judge-ans { display: block; flex: 0 0 100%; min-width: 0; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-style: normal; color: #86efac; font-weight: 800; font-size: 14px; margin-top: 2px; }
 #hc-judge .hc-judge-who:has(.hc-judge-img) { flex-wrap: wrap; align-items: center; }
 #hc-judge .hc-judge-who .hc-judge-img { order: 3; flex: 0 0 100%; height: 88px; object-fit: contain; background: #fff; border-radius: 8px; }
 /* 択一・並べ替えの一斉は自動で判定 — 中央の〇✕は出さない */

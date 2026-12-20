@@ -596,6 +596,10 @@ body {
 .rv-num { font-variant-numeric: tabular-nums; }
 /* 択一: 選んだ人数・下の帯 */
 .rv-dist { position: absolute; top: 50%; right: 1.2cqw; transform: translateY(-50%); z-index: 12; padding: 0.4cqh 1.2cqw; border-radius: 999px; background: rgba(0,0,0,0.72); color: #fff; font-size: 3cqh; font-weight: 900; font-family: inherit; animation: rvPop 0.35s 0.3s ease-out both; pointer-events: none; }
+/* 〇✕の人数は札の上の真ん中に。下の帯の分だけ札を上げる（テスター56） */
+.c-ox .choice-item { overflow: hidden; }
+.c-ox .rv-dist { top: 2cqh; right: 0; left: 0; margin: 0 auto; width: max-content; transform: none; font-size: 4cqh; }
+#viewer-main-text:has(.rv-strip:not(.rv-flow)) .c-ox { margin-bottom: 14cqh; }
 .rv-strip { position: absolute; left: 50%; bottom: 1.5cqh; transform: translateX(-50%); z-index: 20; display: flex; flex-direction: column; align-items: center; gap: 0.8cqh; max-width: 92%; padding: 1.2cqh 3cqw; border-radius: 1.2cqh; background: rgba(0,0,0,0.78); color: #fff; animation: rvPop 0.35s ease-out both; text-align: center; }
 .rv-strip .rv-who { font-weight: 800; font-size: 3.2cqh; }
 .rv-strip .rv-note { font-size: 2.6cqh; opacity: 0.85; }
