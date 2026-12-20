@@ -6302,6 +6302,8 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
 
 /* 判定欄の正解（host_console.js syncJudge） */
 #hc-judge .hc-judge-who .hc-judge-ans { display: block; font-style: normal; color: #86efac; font-weight: 800; font-size: 14px; margin-top: 2px; }
+#hc-judge .hc-judge-who:has(.hc-judge-img) { flex-wrap: wrap; align-items: center; }
+#hc-judge .hc-judge-who .hc-judge-img { order: 3; flex: 0 0 100%; height: 88px; object-fit: contain; background: #fff; border-radius: 8px; }
 /* 択一・並べ替えの一斉は自動で判定 — 中央の〇✕は出さない */
 #console-judge-panel.hc-auto-judge { display: none !important; }
 /* 下に固定した帯は、上の端だけ短くぼかして、あとは地の色で塗る（後ろの文字やタイルが透けて重なって見えていた） */

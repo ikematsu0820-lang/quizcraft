@@ -211,6 +211,7 @@ App.HostConsole = {
         if (pb) {
             const nm = ((window.App.Data.players || {})[pbWho] || {}).name || '---';
             const head = pb.board ? `${pbSel.label || ''} ${pbSel.pts ?? ''}点` : `${pb.sel + 1}番${pbSel.label ? ` ${pbSel.label}` : ''}`;
+            bar.querySelector('.hc-judge-who')._h = null;
             bar.querySelector('.hc-judge-who').innerHTML = `<b>${this.esc(nm)}</b><span>${this.esc(head.trim())}</span>`
                 + (pbSel.answer ? `<em class="hc-judge-ans">正解：${this.esc(String(pbSel.answer).slice(0, 40))}</em>` : '');
             return;
@@ -222,8 +223,11 @@ App.HostConsole = {
         if (/口頭の解答を聞いて/.test(txt)) txt = '口頭の答えを聞いて判定';
         else if (/書いています/.test(txt)) txt = '書いています'; // 説明は付けない（「書いています（送ると解答ボー…」と切れた 2026-12-20 16時）
         const ansStr = S && S.getAnswerString ? String(S.getAnswerString(q) || '') : '';
-        bar.querySelector('.hc-judge-who').innerHTML = `<b>${this.esc(who || '解答')}</b>${img ? '<span>手書きの答えは解答ボード</span>' : txt && txt !== who ? `<span>${this.esc(txt.slice(0, 40))}</span>` : ''}`
+        // 手書きは判定の帯に小さく写す（帯が解答ボードに重なって、司会者から見えなかった F1）
+        const whoEl = bar.querySelector('.hc-judge-who');
+        const whoHtml = `<b>${this.esc(who || '解答')}</b>${img ? `<img class="hc-judge-img" src="${img.getAttribute('src') || ''}" alt="手書きの答え">` : txt && txt !== who ? `<span>${this.esc(txt.slice(0, 40))}</span>` : ''}`
             + (ansStr ? `<em class="hc-judge-ans">正解：${this.esc(ansStr.slice(0, 40))}</em>` : '');
+        if (whoEl._h !== whoHtml) { whoEl._h = whoHtml; whoEl.innerHTML = whoHtml; } // 同じ中身なら描き直さない（手書きの画像がちらつかないように）
     },
 
     // 1人プレイの段 —「降りる・2つ消す・パス」を「1つ戻る」の並びに

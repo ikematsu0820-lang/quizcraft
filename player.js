@@ -1807,7 +1807,7 @@ function handleNormalResponseUI(p, quizArea, waitMsg) {
                 let area = document.getElementById('change-btn-area');
                 if (!area) { area = document.createElement('div'); area.id = 'change-btn-area'; area.style.textAlign = 'center'; waitMsg.insertAdjacentElement('afterend', area); }
                 if (!area.querySelector('.pl-change-btn')) {
-                    area.innerHTML = '<button type="button" class="pl-change-btn" style="margin-top:10px; padding:12px 22px; border-radius:999px; border:none; background:rgba(0,184,148,0.18); color:#00b894; font-weight:800; font-size:15px;">選び直す</button>';
+                    area.innerHTML = `<button type="button" class="pl-change-btn" style="margin-top:10px; padding:12px 22px; border-radius:999px; border:none; background:rgba(0,184,148,0.18); color:#00b894; font-weight:800; font-size:15px;">${/written/.test((currentQuestion && currentQuestion.type) || '') ? '書き直す' : '選び直す'}</button>`;
                     area.querySelector('.pl-change-btn').onclick = () => { isReanswering = true; updateUI(); };
                 }
             }
@@ -2778,7 +2778,7 @@ function renderPlayerQuestion(q, roomId, playerId) {
 
             const text = document.createElement('div');
             text.className = 'multi-text-hidden';
-            text.textContent = isRankingType ? `?位` : (isAssocType ? `ヒント${i + 1}` : '?????');
+            text.textContent = isAssocType ? `ヒント${i + 1}` : '?????'; // ランキングも「?????」（前は「1位 ?位」と並び、どこに答えるか分からなかった F1）
 
             item.appendChild(idx);
             item.appendChild(text);

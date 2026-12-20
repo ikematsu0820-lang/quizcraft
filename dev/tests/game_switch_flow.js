@@ -62,6 +62,6 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   }
   const judgeBar = await h.evaluate(() => { const j = document.getElementById('hc-judge'); return j && !j.classList.contains('hidden') ? 'shown' : 'hidden'; });
   await h.screenshot({ path: `${OUT}/game_switch_flow-dout.png` });
-  console.log(`card ${card} | msg ${msg.slice(0, 18)} | res ${res.trim()} | board ${board} | dout ${order.join('>')} | judge ${judgeBar}`);
+  console.log(`card ${card} | msg ${msg.slice(0, 19)} | res ${res.trim()} | board ${board} | dout ${order.join('>')} | judge ${judgeBar}`);
   await b.close();
 })();
