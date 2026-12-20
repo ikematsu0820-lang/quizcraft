@@ -4683,7 +4683,7 @@ App.Studio = {
                 : mode === 'normal' && living.length ? `解答済み ${done} / ${living.length}人` : '解答済み';
         }
 
-        this.renderParticipantsPage(sortedPlayers);
+        this.renderParticipantsPage(this._byScore(sortedPlayers)); // 参加者の並びは点の順（同点は入った順）— 指名ボタンと同じ並び
 
         // 一斉 × キーボード: 全員の答えを一覧にして、1行ずつ〇✕（正解と同じ文字は先に〇）
         const kb = mode === 'normal' && q && q.type === 'free_written' && ((App.Data.currentConfig || {}).writeBy === 'keyboard' || (App.Data.currentConfig || {}).writeBy === 'search' || (App.Data.currentConfig || {}).nearPin);
@@ -4854,6 +4854,15 @@ App.Studio = {
                 this._deskSelected = next ? next.id : sel.id;
             };
         });
+    },
+
+    // 参加者を点の順に並べる（同点は入った順）。参加者のページとパネルの指名ボタンで同じ並びにする（2026-12-20 持ち主）
+    _byScore: function (list) {
+        const keys = Object.keys(App.Data.players || {});
+        const at = (p) => { const i = keys.indexOf(p.id); return i < 0 ? keys.length : i; };
+        const base = list.slice().sort((a, b) => at(a) - at(b));
+        const RE = App.RuleEngine;
+        return RE && RE.sortPlayers ? RE.sortPlayers(base, App.Data.currentConfig || {}, 'periodScore') : base.sort((a, b) => (Number(b.periodScore) || 0) - (Number(a.periodScore) || 0));
     },
 
     // 「参加者を見る」のページ — 全員の名前と得点（解答済みは印付き）

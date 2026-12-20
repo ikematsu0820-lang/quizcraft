@@ -1414,7 +1414,7 @@ App.PanelBoard = {
             // 指名: 名前を押して解答者を決める（前は参加者リストを開いて名前のカードを押す必要があった）
             const nomRow = (mode === 'nominate' && !pb.finished) ? `<div class="pb-nom">
                     <span class="pb-nom-h">${pid ? '解答者' : '解答者を指名'}</span>
-                    ${Object.entries(players).filter(([, p]) => p && p.isAlive !== false).map(([id, p]) => `<button type="button" class="pb-nom-b${id === pid ? ' on' : ''}" data-pb-nom="${esc(id)}">${esc(p.name || '---')}</button>`).join('') || '<span class="pb-nom-h">参加者がいません</span>'}
+                    ${(() => { const ls = Object.entries(players).filter(([, p]) => p && p.isAlive !== false).map(([id, p]) => ({ ...p, id })); return this._byScore ? this._byScore(ls) : ls; })().map((p) => { const id = p.id; return `<button type="button" class="pb-nom-b${id === pid ? ' on' : ''}" data-pb-nom="${esc(id)}">${esc(p.name || '---')}</button>`; }).join('') || '<span class="pb-nom-h">参加者がいません</span>'}
                 </div>` : '';
             box.innerHTML = `
                 <div style="color:#94a3b8; font-size:12px; margin-bottom:6px; border-bottom:1px solid #333; padding-bottom:5px; display:flex; justify-content:space-between; gap:8px;">
