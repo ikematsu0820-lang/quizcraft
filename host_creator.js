@@ -2424,6 +2424,8 @@ window.App.Creator = {
             data.correct = (this.currentLetterSteps || []).map(s => s.correct).join('');
         } else if (type === 'sort') {
             const opts = [], items = [];
+            const shChk = document.getElementById('sort-shuffle-chk');
+            data.shuffle = shChk ? shChk.checked : true; // 見本でも混ぜて見せる（creator_mobile.js renderStage）
             document.querySelectorAll('.sort-row').forEach((row, i) => {
                 const txt = ((row.querySelector('.sort-text-input') || {}).value || '').trim();
                 if (txt || this.rowImg(row)) {

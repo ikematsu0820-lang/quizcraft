@@ -1172,6 +1172,21 @@ App.CreatorMobile = {
             } else {
                 // 連想: プレビューでは、ヒントを全部開いた見え方にする（本番は司会者が1つずつ開く）
                 const allOpen = /^assoc/.test(q.type || '') ? Object.fromEntries((q.c || []).map((_, i) => [i, true])) : {};
+                // 並べ替え: シャッフルがオンなら、見本でも混ぜた順で出す（本番と同じ見え方 — 前は正解の順のまま 2026-12-20 持ち主 4）
+                //   打つたびに並びが変わらないよう、項目の数で決まった混ぜ方にする
+                if (q.type === 'sort' && q.shuffle !== false && q.initialOrder !== 'fixed' && Array.isArray(q.c) && q.c.length > 1) {
+                    const n = q.c.length;
+                    let seed = n * 7919 + 17, order = q.c.map((_, i) => i);
+                    const rnd = () => { seed = (seed * 48271) % 2147483647; return seed / 2147483647; };
+                    // ほとんどの項目が元の位置から動く並びにする（2つだけ入れ替わると混ざって見えない）
+                    for (let t = 0; t < 30; t++) {
+                        order = q.c.map((_, i) => i);
+                        for (let i = n - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+                        if (order.filter((v, i) => v === i).length <= Math.floor(n / 4)) break;
+                    }
+                    q = { ...q, c: order.map(i => q.c[i]) };
+                    if (Array.isArray(q.cImg)) q.cImg = order.map(i => q.cImg[i]);
+                }
                 V.renderQuestionLayout(stage, main, q, st, allOpen);
             }
         } catch (e) {
@@ -1274,7 +1289,15 @@ App.CreatorInput = {
             if (window.App.Ui) window.App.Ui.showToast('この欄を入れてから Enter で追加します（空のまま追加する時は「追加して次へ」）');
             return;
         }
+        // 未完成（並べ替えの正解の順がまだ など）は Enter では追加しない — 前は未完成のまま追加され、
+        //   直後に打った字も消えた（2026-12-20 持ち主 5）。空のまま足す時は「追加して次へ」
         const M = window.App.CreatorMobile;
+        const QC = window.App.QuizCheck;
+        try {
+            const pq = M && M.previewQuestion ? M.previewQuestion() : null;
+            const miss = pq && QC ? QC.missing(pq) : [];
+            if (miss.length) { if (window.App.Ui) window.App.Ui.showToast(`未完成: ${miss.join('・')}`); return; }
+        } catch (err) { /* 見本が作れない時はそのまま */ }
         if (M && M.isMobile() && M.screen === 'edit') { M.next(); return; }
         const C = window.App.Creator;
         const qs = window.App.Data.createdQuestions || [];
@@ -1286,7 +1309,9 @@ App.CreatorInput = {
             C.update();
             if (C.editingIndex !== null) return;
         }
-        setTimeout(() => document.getElementById('question-text')?.focus(), 30);
+        // すぐ問題文へ（前は少し待ってから移していて、その間に打った字が消えた）
+        document.getElementById('question-text')?.focus();
+        setTimeout(() => { const qt = document.getElementById('question-text'); if (qt && document.activeElement !== qt && !document.querySelector('.qd-ok')) qt.focus(); }, 30);
     },
 
     // スマホ幅の時、入力欄の文字が16px未満なら16pxにする（ズーム防止）

@@ -2582,6 +2582,9 @@ App.Studio = {
                 window.db.ref(`rooms/${roomId}/status`).update({ currentAnswerer: nextId, currentAnswererName: nextName, turnIndex: this.turnIndex });
                 App.Ui.showToast(`${name} さんは時間切れ。次は ${nextName} さん`);
                 this.startAnswerTimer(nextId);
+                // 〇✕も次の人へ — 参加者の記録は変わらないので描き直しが来ない（前は時間切れの人のまま点が入った S2 2026-12-20）
+                this._deskSelected = nextId;
+                if (this._deskPlayers) this.renderAnswerDesk(this._deskPlayers);
             } else {
                 App.Ui.showToast(this._passRound.ids.length > 1 ? '全員が時間切れ（正解発表へ）' : '時間切れ（正解発表へ）');
                 setTimeout(() => { if (this.currentStepId === 2 || this.currentStepId === 3) this.setStep(5); }, 1200);
@@ -5192,6 +5195,12 @@ App.Studio = {
                     }
                     // 誤答ならここで締めて正解発表へ（前は締めずに、ほかの人の答えまで判定できてしまい、
                     //   順番の3人目に回らないまま正解表示になった — 2026-12-19 持ち主の通し試し）
+                    // スライドショーのリレー: 〇でこの問題は終わり、正解発表へ（前は〇の後も答える人の時計が残り、自動で進まなかった S2 2026-12-20）
+                    if (isCorrect && config.slideshow) {
+                        this.clearAnswerTimer();
+                        window.db.ref(`rooms/${roomId}/status`).update({ currentAnswerer: null, currentAnswererName: null });
+                        setTimeout(() => { if (this.currentStepId === 2 || this.currentStepId === 3) this.setStep(5); }, 1200);
+                    }
                     if (!isCorrect) {
                         window.db.ref(`rooms/${roomId}/status`).update({ currentAnswerer: null, currentAnswererName: null });
                         App.Ui.showToast('不正解… この問題は終了（正解発表へ）');
@@ -5475,6 +5484,7 @@ App.Studio = {
                 const indices = qCopy.c.map((_, i) => i);
                 const shuffled = this.shuffleArray([...indices]);
                 qCopy.c = shuffled.map(i => q.c[i]);
+                if (Array.isArray(q.cImg)) qCopy.cImg = shuffled.map(i => q.cImg[i] || null); // 選択肢の画像も一緒に（前は文字だけ混ざり、画像が別の選択肢に付いた 2026-12-20）
                 if (Array.isArray(qCopy.correct)) {
                     qCopy.correct = qCopy.correct.map(oldIdx => shuffled.indexOf(oldIdx));
                 } else {
@@ -5493,6 +5503,7 @@ App.Studio = {
                 // 混ぜた結果がたまたま正しい並びと同じなら、もう一度混ぜる
                 for (let t = 0; t < 5 && shuffled.every((v, i) => v === orig[i]); t++) shuffled = this.shuffleArray([...indices]);
                 qCopy.c = shuffled.map(i => q.c[i]);
+                if (Array.isArray(q.cImg)) qCopy.cImg = shuffled.map(i => q.cImg[i] || null); // 項目の画像も一緒に
                 // 正解が空（順位予想で当たりを本番で入れる・未完成）は空のまま — 前は入力した順が正解になり、司会者が当たりを入れる画面が出なかった（2026-12-19 持ち主の通し試し P4）
                 const hasCorr = typeof q.correct === 'string' ? !!q.correct.length : Array.isArray(q.correct) && q.correct.length > 0;
                 qCopy.correct = hasCorr ? orig.map(oldIdx => String.fromCharCode(65 + shuffled.indexOf(oldIdx))).join('') : '';
