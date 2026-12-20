@@ -119,7 +119,7 @@ App.RuleEngine = {
             '#rp-sort-part', '#rp-sort-pts', '#rp-sort-min', '#rp-near-exact',
             '#rp-deduct',
             '[data-rp="gameType"]', '#rp-win-fixed', '#rp-lives', '#rp-win-target', '#rp-tp-rows', '#rp-tp-cols',
-            '[data-rp="tclock"]', '[data-rp="slidewho"]', '#rp-slide-clock', '#rp-flow-sec', '#rp-t-secs',
+            '[data-rp="tclock"]', '[data-rp="slidewho"]', '[data-rp="slidestyle"]', '#rp-slide-clock', '#rp-flow-sec', '#rp-t-secs',
         ];
         // パネル: 次のパネルの選び方と得点は遊びの中心
         if (ctx.isPanel) s.push('#rp-pb-pick', '#rp-pb-score');
