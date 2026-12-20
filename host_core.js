@@ -131,6 +131,10 @@ window.App.ChoiceTag = function (q, i) {
     if (q && q.ox) return String(((q.c || [])[i]) ?? '');
     return window.App.ChoiceLabel(i, window.App.PrefixOf(q));
 };
+// 記号（A/B）を見せない択一 — 〇✕と、スライドショーの流れる4択（記号は一度も見せないので、発表も選択肢の文字だけ — テスター69）
+window.App.NoChoiceTag = function (q, conf) {
+    return !!(q && (q.ox || (conf && conf.slideshow && q.type === 'choice')));
+};
 window.App.ChoiceLabel = function (i, type) {
     const n = i + 1;
     if (type === 'lower') return String.fromCharCode(97 + i);

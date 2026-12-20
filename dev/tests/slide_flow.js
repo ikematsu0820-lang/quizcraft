@@ -22,7 +22,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   const before = await h.evaluate(() => !!document.getElementById('slide-flow-toggle'));
   await h.evaluate(() => document.getElementById('console-btn-phase-main').click());
   const seen = [];
-  for (let i = 0; i < 70; i++) {
+  for (let i = 0; i < 100; i++) {
     const s = await h.evaluate((room) => { const b = document.getElementById('console-btn-phase-main'); const st = window.__fakeDb._get(`rooms/${room}/status`) || {}; return { q: App.State.currentQIndex, label: b ? b.textContent.trim() : '', step: st.step }; }, room);
     if (s.step === 'reveal_q') await h.evaluate((room) => { const p = window.__fakeDb._get(`rooms/${room}/players/x1`) || {}; if (!p.lastAnswer) window.__fakeDb.ref(`rooms/${room}/players/x1`).update({ lastAnswer: App.State.currentQIndex === 0 ? 'a' : 'b' }); }, room);
     const k = `Q${s.q + 1}:${s.label}`;

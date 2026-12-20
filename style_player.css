@@ -2178,8 +2178,6 @@ body.pl-venue #question-text-disp { display: none !important; }
 .fl-player .fl-now.fl-wait { background: rgba(255, 255, 255, 0.12); color: rgba(255, 255, 255, 0.8); font-size: 20px; }
 .fl-player .fl-bar, .fl-monitor .fl-bar { position: absolute; left: 0; bottom: 0; height: 5px; width: calc((1 - var(--fl-frac, 0)) * 100%); background: #fde047; }
 .fl-player .fl-go { margin: 0; min-height: 72px; font-size: 22px; justify-content: center; text-align: center; }
-.fl-player .fl-past { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
-.fl-player .fl-past li { display: flex; justify-content: space-between; gap: 10px; padding: 8px 12px; border-radius: 10px; background: rgba(255, 255, 255, 0.08); color: rgba(255, 255, 255, 0.55); }
 
 /* 並べ替え（5つまで）の横長の画面: 左に順番の枠、右に項目。リセットと決定は下に横並び（PCで5つの時、決定が画面の外に出ていた） */
 @media (orientation: landscape) {

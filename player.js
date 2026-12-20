@@ -4,6 +4,7 @@
 
 let myRoomId = null;
 let myPlayerId = null;
+let _kbAutoSend = null; // キーボードの答えを時間切れの直前に送る（startTimeLimit の tick）
 let myName = "NoName";
 let roomConfig = { mode: 'normal', normalLimit: 'one' };
 let currentQuestion = null;
@@ -1615,6 +1616,11 @@ function updateTimeLimitDisplay(st) {
         box.classList.toggle('pl-clock-warn', remain > 0 && sec <= warnSec);
         box.classList.toggle('pl-clock-over', remain <= 0);
         box.classList.toggle('pl-clock-stop', !t.running);
+        if (t.running && remain <= 400 && _kbAutoSend) {
+            const f = _kbAutoSend; _kbAutoSend = null;
+            const la = localPlayerData && localPlayerData.lastAnswer;
+            if (la === null || la === undefined || la === '') f();
+        }
         if (remain <= 0 && playerTimeLimitTimerId) {
             clearInterval(playerTimeLimitTimerId);
             playerTimeLimitTimerId = null;
@@ -1780,7 +1786,7 @@ function describeMyAnswer(ans) {
     if (typeof ans === 'string' && ans.startsWith('data:image')) return '手書きの解答';
     if (q.type === 'choice') {
         const arr = Array.isArray(ans) ? ans : [ans];
-        return arr.map(a => { const i = parseInt(a); return isNaN(i) ? esc(a) : q.ox ? esc((q.c || [])[i] || '') : `${App.ChoiceLabel(i, App.PrefixOf(q))} ${esc((q.c || [])[i] || '')}`; }).join(' / '); // 〇✕は記号（A/B）を付けない
+        return arr.map(a => { const i = parseInt(a); return isNaN(i) ? esc(a) : App.NoChoiceTag(q, roomConfig) ? esc((q.c || [])[i] || '') : `${App.ChoiceLabel(i, App.PrefixOf(q))} ${esc((q.c || [])[i] || '')}`; }).join(' / '); // 〇✕は記号（A/B）を付けない
     }
     if (q.type === 'sort' && typeof ans === 'string') return sortOrderText(ans);
     return esc(ans);
@@ -2008,10 +2014,10 @@ function renderResultScreen(p) {
     let correctText = "";
     if (currentQuestion.type === 'choice') {
         if (Array.isArray(currentQuestion.correct)) {
-            correctText = currentQuestion.correct.map(i => currentQuestion.ox ? `${currentQuestion.c[i]}` : `[${App.ChoiceLabel(i, App.PrefixOf(currentQuestion))}] ${currentQuestion.c[i]}`).join(' / ');
+            correctText = currentQuestion.correct.map(i => App.NoChoiceTag(currentQuestion, roomConfig) ? `${currentQuestion.c[i]}` : `[${App.ChoiceLabel(i, App.PrefixOf(currentQuestion))}] ${currentQuestion.c[i]}`).join(' / ');
         } else {
             const idx = currentQuestion.correctIndex !== undefined ? currentQuestion.correctIndex : currentQuestion.correct;
-            correctText = currentQuestion.ox ? `${currentQuestion.c[idx]}` : `[${App.ChoiceLabel(idx, App.PrefixOf(currentQuestion))}] ${currentQuestion.c[idx]}`; // 〇✕は記号を付けない（前は「[A] 〇」）
+            correctText = App.NoChoiceTag(currentQuestion, roomConfig) ? `${currentQuestion.c[idx]}` : `[${App.ChoiceLabel(idx, App.PrefixOf(currentQuestion))}] ${currentQuestion.c[idx]}`; // 〇✕は記号を付けない（前は「[A] 〇」）
         }
     } else if (currentQuestion.type === 'letter_select' && currentQuestion.steps) {
         correctText = currentQuestion.steps.map(s => s.correct).join('');
@@ -2056,7 +2062,7 @@ function renderResultScreen(p) {
         if (currentQuestion.type === 'choice') {
             const idx = parseInt(p.lastAnswer);
             if (!isNaN(idx) && currentQuestion.c && currentQuestion.c[idx]) {
-                myAnsText = currentQuestion.ox ? `${currentQuestion.c[idx]}` : `[${App.ChoiceLabel(idx, App.PrefixOf(currentQuestion))}] ${currentQuestion.c[idx]}`;
+                myAnsText = App.NoChoiceTag(currentQuestion, roomConfig) ? `${currentQuestion.c[idx]}` : `[${App.ChoiceLabel(idx, App.PrefixOf(currentQuestion))}] ${currentQuestion.c[idx]}`;
             }
         } else if (currentQuestion.type === 'sort') {
             myAnsText = sortOrderText(String(p.lastAnswer), p.lastResult === 'lose' ? sortHitMark(currentQuestion, p.rpBet) : null); // 外れた時は、外れた物だけ取り消し線（部分点なしでも合った物まで赤い線にしない F4）
@@ -2888,6 +2894,8 @@ function renderPlayerQuestion(q, roomId, playerId) {
             submitAnswer(roomId, playerId, near && unit && !v.endsWith(unit) ? `${v}${unit}` : v);
         };
         sub.onclick = send;
+        // 時間切れの直前に、打ちかけの答えを送る（ノンストップの10秒で書きかけが消えた — テスター67）
+        _kbAutoSend = () => { if (inp.isConnected && !inp.disabled && inp.value.trim()) send(); };
         inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); send(); } });
         if (unit) {
             const u = document.createElement('span');
@@ -3186,6 +3194,8 @@ function submitAnswer(roomId, playerId, answer) {
     }
     window.db.ref(`rooms/${roomId}/players/${playerId}`).update({
         ...wikiExtra,
+        // 連想: 送った時に開いていたヒントの数（一斉で、どのヒントの点か分からなかった — テスター74）
+        answerHint: currentQuestion && /^assoc/.test(currentQuestion.type || '') ? Object.values(localStatus.revealedMulti || {}).filter(Boolean).length : null,
         lastAnswer: answer,
         answerTime: firebase.database.ServerValue.TIMESTAMP,
         // 押した瞬間（サーバー時計に補正）— 解答時間の順位に使う（rule_engine.js）

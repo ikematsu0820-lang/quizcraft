@@ -635,6 +635,10 @@ App.HostConsole = {
     after('enterHostMode', function () { H.mount(); setTimeout(() => H.autoMonitor(), 300); });
     after('updateStudioStatus', function (stepId) { H.mount(); H.updateProgress(stepId); H.updateNext(); H.syncJudge(); H._midOn = false; H.updateMid(stepId); H.watchStatus(); setTimeout(() => H.updatePlace(), 300); });
     after('renderAnswerDesk', function () { H.mount(); H.syncJudge(); });
+    after('renderUnifiedConsole', function () {
+        const v = document.getElementById('host-control-view');
+        if (v) v.classList.toggle('hc-hint-first', S.currentStepId === 2 && !!v.querySelector('.mans-hint-next'));
+    });
     after('renderParticipantsPage', function (players) { H.addScoreControls(players); });
     after('updatePlayerList', function (players) { H.mount(); H.watchStatus(); H.updateTop3(players); });
     after('setupUnifiedToggle', function () { H.mount(); });

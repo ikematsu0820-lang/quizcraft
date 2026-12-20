@@ -3249,7 +3249,8 @@ App.Studio = {
         if (q && q.type && q.type.startsWith('assoc')) {
             const bh = this._buzzHint;
             const atBuzz = bh && bh.qi === App.State.currentQIndex && p && (p.id === bh.pid || p.key === bh.pid) ? bh.n : null;
-            info.hint = Math.max(1, atBuzz !== null ? atBuzz : Object.values(this.revealedMultiIndices || {}).filter(Boolean).length);
+            const atSend = p && Number(p.answerHint) > 0 ? Number(p.answerHint) : null; // 一斉: 送った時のヒントの数（player.js submitAnswer）
+            info.hint = Math.max(1, atBuzz !== null ? atBuzz : atSend !== null ? atSend : Object.values(this.revealedMultiIndices || {}).filter(Boolean).length);
         }
         return RE ? RE.correctPoints(conf, q, info) : ((q && q.points) || 1);
     },
@@ -4139,7 +4140,13 @@ App.Studio = {
                 const hintBtn = isAssoc && hintNext >= 0 ? `<button type="button" class="mans-open mans-hint-next">ヒント${hintNext + 1}を開く</button>` : '';
                 head.innerHTML = `<span class="mans-q">${this._multiExpanded ? String(q.q || '').replace(/</g, '&lt;') : ''}</span><span class="mans-count">${isAssoc ? `ヒント ${openN} / ${correctList.length}` : `${openN} / ${correctList.length} 開けた`}${!isAssoc && restN > 0 && [2, 3].includes(this.currentStepId) ? '・押して正解' : ''}</span>${openBtns}${hintBtn}${isAssoc ? '' : `<button type="button" class="mans-expand">${this._multiExpanded ? '閉じる' : '広げる'}</button>`}`;
                 const hb = head.querySelector('.mans-hint-next');
-                if (hb) hb.onclick = (e) => { e.stopPropagation(); this.toggleMultiAnswer(hintNext); this.renderUnifiedConsole(App.Data.players || {}); };
+                // 押した時に次のヒントを数え直す（素早く続けて押すと、同じヒントを開いて閉じ、5回で3つしか開かなかった — テスター83）
+                if (hb) hb.onclick = (e) => {
+                    e.stopPropagation();
+                    const nx = correctList.findIndex((_, i) => !(this.revealedMultiIndices && this.revealedMultiIndices[i]));
+                    if (nx >= 0) this.toggleMultiAnswer(nx);
+                    this.renderUnifiedConsole(App.Data.players || {});
+                };
                 head.querySelectorAll('.mans-open:not(.mans-hint-next)').forEach(b => {
                     b.onclick = (e) => { e.stopPropagation(); this.openMultiAnswers(correctList.length, b.dataset.open); };
                 });
@@ -5687,7 +5694,8 @@ App.Studio = {
         let flow = null;
         if (fk) {
             flow = { kind: fk, n: fq.c.length, ms: RE.flowSec(App.Data.currentConfig) * 1000 };
-            tc.on = true; tc.kind = 'per_q'; tc.totalMs = flow.n * flow.ms;
+            // 最後の項目は1秒長く見せる（流れ終わってすぐ締め切りで、最後のはほぼ見えなかった — テスター69。位置は最後の項目のまま）
+            tc.on = true; tc.kind = 'per_q'; tc.totalMs = flow.n * flow.ms + 1000;
         }
         if (!tc.on || tc.totalMs <= 0) return;
         if (tc.kind === 'personal') return; // 1人ずつの持ち時間は、答える人の時計（startAnswerTimer）で数える

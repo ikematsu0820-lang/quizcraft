@@ -21,12 +21,13 @@ App.Flow = {
         const n = (q && Array.isArray(q.c)) ? q.c.length : 0;
         const t = st && st.timer;
         const f = t && t.flow;
-        if (!f || !window.App.TimerView) return { i: -1, n, ended: !!(st && st.step === 'closed') };
+        // 時計が無いのは、流れる前か締め切った後（解答の発表の間に「まもなく」と出ていた）
+        if (!f || !window.App.TimerView) return { i: -1, n, ended: !!(st && st.step && !['standby', 'question', 'answering', 'reveal_q'].includes(st.step)) };
         const remain = window.App.TimerView.remainingMs(t, serverNow);
         const elapsed = Math.max(0, (Number(t.totalMs) || 0) - remain);
         const ms = Number(f.ms) || 3000;
         const ended = remain <= 0 || st.step === 'closed';
-        return { i: ended ? n : Math.min(n - 1, Math.floor(elapsed / ms)), n, ended, frac: ended ? 1 : (elapsed % ms) / ms };
+        return { i: ended ? n : Math.min(n - 1, Math.floor(elapsed / ms)), n, ended, frac: ended || elapsed >= n * ms ? 1 : (elapsed % ms) / ms };
     },
 
     // 要素が画面から外れたら止まる繰り返し
@@ -64,12 +65,7 @@ App.Flow = {
                 html += `<div class="fl-now"><span class="fl-text">${this.esc(q.c[cur])}</span><i class="fl-bar"></i></div>`;
                 if (!done) html += '<button type="button" class="answer-btn btn-blue fl-go" data-a="pick">これ</button>';
             }
-            // 流れた項目（もう答えられない）
-            const past = [];
-            for (let k = Math.min(pos.ended ? n : pos.i, n) - 1; k >= 0; k--) {
-                past.push(`<li><span>${this.esc(q.c[k])}</span></li>`);
-            }
-            if (past.length) html += `<ul class="fl-past">${past.join('')}</ul>`;
+            // 流れた項目は出さない（下に一覧で残ると、後からも選べるように見えた — テスター69）
             box.innerHTML = html;
             box.querySelectorAll('.fl-go').forEach(b => {
                 b.onclick = () => {

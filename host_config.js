@@ -733,7 +733,9 @@ App.Config = {
             </div>`;
         } else if (scoreType === 'hint') {
             // ヒントの数は、問題作成のプレビューにある連想のヒント欄の数
-            const n = Math.max(1, document.querySelectorAll('#creator-form-container .assoc-text-input').length
+            //   セットの中で一番多いヒントの数まで（今の問題だけだと、ほかの問題の5つ目が裏で最後の段の点になった — テスター75）
+            const most = (window.App.Data.createdQuestions || []).reduce((m, q) => /^assoc/.test((q && q.type) || '') && Array.isArray(q.c) ? Math.max(m, q.c.length) : m, 0);
+            const n = Math.max(1, most, document.querySelectorAll('#creator-form-container .assoc-text-input').length
                 || (Array.isArray(conf.hintPts) ? conf.hintPts.length : 4));
             const saved = Array.isArray(conf.hintPts) ? conf.hintPts : [];
             // 未入力の段は、少ないヒントで当てるほど高得点になる初期値

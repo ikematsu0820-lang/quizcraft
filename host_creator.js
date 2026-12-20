@@ -783,7 +783,11 @@ window.App.Creator = {
             outsideAnswerInput('creator-assoc-answer', (data && data.correct) ? (Array.isArray(data.correct) ? data.correct.join('、') : data.correct) : '');
 
             // ＋ヒントを追加も択一と同じくプレビュー直下
-            outsideButton('assoc-add-btn', '＋ ヒントを追加', () => this.addAssocInput(assocDiv, undefined, ''));
+            outsideButton('assoc-add-btn', '＋ ヒントを追加', () => {
+                this.addAssocInput(assocDiv, undefined, '');
+                // 配点の「ヒントごとの点」の欄を、ヒントの数に合わせて足す（5つ目を足しても欄が4つのままだった — テスター75）
+                if ((window.App.Data.currentConfig || {}).scoreType === 'hint' && this.renderRulesSection) this.renderRulesSection();
+            });
 
             // Sub-type
             setupOptSubtype([

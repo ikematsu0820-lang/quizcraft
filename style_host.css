@@ -5638,7 +5638,9 @@ body:has(> #unified-toggle-container:not([style*="none"])) #viewer-content {
 .hc-judge-ng { background: #dc2626; }
 .hc-judge-btns .hc-judge-dup { background: #3f3f46; font-size: var(--fs-md); font-weight: 500; }
 /* 判定の間は、進行ボタンを控えめに（押し間違えないように） */
-#host-control-view.hc-judging #console-btn-phase-main { height: 38px !important; font-size: 15px !important; opacity: 0.75; }
+/* 連想でヒントが残る間は「ヒントを開く」を主に、「正解を表示」は控えめに（押し間違えて終わった — テスター81） */
+#host-control-view.hc-hint-first .mans-hint-next { min-height: 48px; padding: 0 22px; background: #c9a24a; color: #1a1406; font-size: var(--fs-md); }
+#host-control-view:is(.hc-judging, .hc-hint-first) #console-btn-phase-main { height: 38px !important; font-size: 15px !important; opacity: 0.75; }
 #host-control-view.hc-judging-one #console-btn-phase-main, #host-control-view.hc-judging-one #hc-next { display: none; }
 
 /* 1つ戻る・押すと何が起きるか */
@@ -6573,9 +6575,10 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
 #dash-sort b { color: #c9a24a; font-weight: 400; }
 #dash-sort svg { transform: rotate(90deg); color: #c9a24a; }
 
-/* 問題文の欄: 高さの上限はここで（インラインだとPCで変えられなかった）。PCは3行まで広げ、スクロールの線は出さない */
+/* 問題文の欄: 高さの上限はここで（インラインだとPCで変えられなかった）。
+   PCは上限なしで全文を見せる（3行で切れて、続きが見えなかった 2026-12-20 持ち主）。スクロールの線は出さない */
 #question-text { max-height: 2.8em; }
-#creator-view:not(.cm-on) #question-text { max-height: 4em; scrollbar-width: none; }
+#creator-view:not(.cm-on) #question-text { max-height: none; scrollbar-width: none; }
 /* PC: 「画像を入れる」は問題文の枠の右端に小さく固定（文字の長さで位置が動いていた） */
 #creator-view:not(.cm-on) #creator-monitor-q-area:has(#qimg-inline.no-img) { position: relative; padding-left: 40px; padding-right: 40px; }
 #creator-view:not(.cm-on) #qimg-inline.no-img { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); margin: 0; }

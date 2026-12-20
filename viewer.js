@@ -510,7 +510,8 @@ window.App.Viewer = {
         const mode = (this.config || {}).mode;
         const name = st && st.currentAnswerer ? (st.currentAnswererName || '') : '';
         let chip = document.getElementById('viewer-answerer-chip');
-        const live = mode === 'buzz' && name && ['question', 'answering', 'reveal_q', 'closed'].includes(st.step);
+        // 順番・指名（リレーも）でも、今だれの番かを大きく（右下の小さな時計だけだった — テスター70・95）
+        const live = ['buzz', 'turn', 'nominate'].includes(mode) && name && ['question', 'answering', 'reveal_q', 'closed'].includes(st.step);
         if (!live) { chip?.remove(); return; }
         const esc = (v) => String(v).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
         if (!prev || prev.currentAnswerer !== st.currentAnswerer) {
@@ -887,7 +888,7 @@ window.App.Viewer = {
                         el.style.filter = '';
                         const prefix = el.querySelector('.choice-prefix');
                         // 記号の色札は正解の地の色とぶつかる（水色の正解にオレンジのD — テスター61）ので、地の色を抜いた字の色に
-                        if (prefix) { prefix.style.color = 'var(--th-good-text, #1a1000)'; prefix.style.setProperty('--cp', 'var(--th-good-text, #1a1000)'); prefix.style.display = ''; }
+                        if (prefix) { prefix.style.color = 'var(--th-good-text, #1a1000)'; prefix.style.setProperty('--cp', 'rgba(0, 0, 0, 0.55)'); if (!App.NoChoiceTag(q, App.Viewer.config)) prefix.style.display = ''; }
                     } else {
                         el.style.opacity = '0.32';
                         el.style.background = 'rgba(20,20,20,0.85)';
@@ -1546,14 +1547,14 @@ window.App.Viewer = {
             let isImage = false, sortLines = false, choiceLines = false;
             if (q.type === 'choice' && Array.isArray(ans)) {
                 // 複数解答モードは選んだ番号の配列
-                ans = ans.map(a => q.ox ? (q.c || [])[parseInt(a)] : App.ChoiceLabel(parseInt(a), App.PrefixOf(q))).join(' ');
+                ans = ans.map(a => App.NoChoiceTag(q, this.config) ? (q.c || [])[parseInt(a)] : App.ChoiceLabel(parseInt(a), App.PrefixOf(q))).join(' ');
             } else if (q.type === 'choice' && ans !== null && ans !== undefined) {
                 const idx = parseInt(ans);
                 // 〇✕は記号（A/B）ではなく〇・✕そのもの（前は解答の発表が「A」と出た — 2026-12-19 持ち主の通し試し）
                 // 記号だけでなく選択肢の文字も（前は「D」だけで、どれを選んだか会場で分からなかった 2026-12-20）
                 const ct = isNaN(idx) ? '' : String((q.c || [])[idx] ?? '').trim();
-                const withText = !isNaN(idx) && !q.ox && ct && !/^data:/.test(ct);
-                ans = isNaN(idx) ? ans : q.ox ? ((q.c || [])[idx] ?? ans) : withText ? `${App.ChoiceLabel(idx, App.PrefixOf(q))}\n${ct}` : App.ChoiceLabel(idx, App.PrefixOf(q));
+                const withText = !isNaN(idx) && !App.NoChoiceTag(q, this.config) && ct && !/^data:/.test(ct);
+                ans = isNaN(idx) ? ans : App.NoChoiceTag(q, this.config) ? ((q.c || [])[idx] ?? ans) : withText ? `${App.ChoiceLabel(idx, App.PrefixOf(q))}\n${ct}` : App.ChoiceLabel(idx, App.PrefixOf(q));
                 if (withText) choiceLines = true; // 記号の下に選択肢の文字（1行ずつ、言葉の途中で折らない）
             } else if (q.type === 'sort' && ans !== null && ans !== undefined) {
                 // 記号（BDAC）ではなく項目の名前で、1行に1つ（2026-12-19: 「平安時／代」と言葉の途中で折れていた。
@@ -2121,6 +2122,8 @@ window.App.Viewer = {
 
                     let colorStyle = isRevealed ? 'color:#fff;' : `color:${d.cTextColor || '#ddd'};`;
                     if (isMissed) colorStyle = 'color:#fff;';
+                    // 連想で開かなかったヒントは、正解を見せる時に灰色で（選択肢の色のピンクが不正解に見えた — テスター78）
+                    if (isAssoc && isAnswerPhase && !isRevealed) { bgStyle = 'background:#3f3f46;'; colorStyle = 'color:#e5e7eb;'; }
 
                     let transformStyle = isRevealed ? (isAssoc ? 'transform: scale(1.01); z-index:10;' : 'transform: scale(1.05); z-index:10;') : ''; // 連想のヒントは横いっぱいなので、開いても画面の端からはみ出さない
                     if (isMissed) transformStyle = 'transform: scale(1.0); z-index:5; opacity:1;';
@@ -2160,7 +2163,7 @@ window.App.Viewer = {
                     }
 
                     html += `<div class="choice-item" style="${colorStyle} ${bgStyle} ${bStyle} ${transformStyle} font-size:${d.cFontSize || '6vh'}; transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);">
-                        <span class="choice-prefix${q.type === 'choice' && !d.cPrefixColor && !q.ox ? ' cp-colored' : ''}" style="${q.type === 'choice' && !d.cPrefixColor && !q.ox ? `--cp:${['#2563eb', '#e11d48', '#059669', '#f59e0b', '#7c3aed', '#0d9488'][i % 6]};` : ''} color:${isRevealed || isMissed ? '#fff' : isAssoc && isHidden ? 'rgba(255,255,255,0.32); text-shadow:none' : (q.type === 'choice' && d.cPrefixColor ? d.cPrefixColor : 'var(--color-primary, #00e5ff)')}; ${isMultiType && !q.type.startsWith('ranking') && !isAssoc ? 'display:none;' : ''}${isAssoc ? ' font-size:0.7em; opacity:0.85;' : ''}">${prefixLabel}</span>
+                        <span class="choice-prefix${q.type === 'choice' && !d.cPrefixColor && !q.ox ? ' cp-colored' : ''}" style="${q.type === 'choice' && !d.cPrefixColor && !q.ox ? `--cp:${['#2563eb', '#e11d48', '#059669', '#f59e0b', '#7c3aed', '#0d9488'][i % 6]};` : ''} color:${isRevealed || isMissed ? '#fff' : isAssoc && isHidden ? 'rgba(255,255,255,0.32); text-shadow:none' : (q.type === 'choice' && d.cPrefixColor ? d.cPrefixColor : 'var(--color-primary, #00e5ff)')}; ${(isMultiType && !q.type.startsWith('ranking') && !isAssoc) || (q.type === 'choice' && App.NoChoiceTag(q, App.Viewer.config)) ? 'display:none;' : ''}${isAssoc ? ' font-size:0.7em; opacity:0.85;' : ''}">${prefixLabel}</span>
                         <span style="flex:1; text-align:${d.cAlign || 'left'}; ${isHidden ? 'visibility:hidden;' : ''}">${c}</span>
                     </div>`;
                 });

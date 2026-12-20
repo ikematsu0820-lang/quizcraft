@@ -8,7 +8,7 @@
 window.App = window.App || {};
 
 App.SlideFlow = {
-    WAIT: { 1: 1500, 2: 1500, 4: 2500, 5: 3500 },
+    WAIT: { 1: 1500, 2: 1500, 4: 3000, 5: 5000 }, // 正解の発表はゆっくり見せる（すぐ次へ飛んだ — テスター69）
     paused: false,
     _t: null,
     _last: { key: null, at: 0 },
