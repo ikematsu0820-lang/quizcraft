@@ -3430,9 +3430,9 @@ input:checked+.pro-slider:before {
     z-index: 6000;
 }
 
-.view:not(#host-control-view) {
+.view:not(#host-control-view):not(#creator-view.cp-on) {
     padding-bottom: 120px !important;
-    /* Space for sticky bar（司会者の画面は除く — 帯の下に黒い帯が残った） */
+    /* Space for sticky bar（司会者の画面は除く — 帯の下に黒い帯が残った。PCの作る画面も除く F7） */
 }
 
 /* Hide flow nav */
@@ -3494,8 +3494,9 @@ input:checked+.pro-slider:before {
 }
 
 /* Ensure views have space for the flow-nav
-   司会者の画面は除く — 下の余白の上で進行のボタンの帯が止まり、帯の下に黒い帯が残っていた（2026-12-19 試した人） */
-.view:not(#host-control-view) {
+   司会者の画面は除く — 下の余白の上で進行のボタンの帯が止まり、帯の下に黒い帯が残っていた（2026-12-19 試した人）
+   PCの作る画面（cp-on）も除く — 3列が画面の高さぴったりなので、この余白の分だけ下にずれて黒い余白が出ていた（F7・F14） */
+.view:not(#host-control-view):not(#creator-view.cp-on) {
     padding-bottom: 110px !important;
 }
 

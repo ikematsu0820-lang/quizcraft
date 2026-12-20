@@ -29,8 +29,10 @@
 #ranking-view .header-back-btn {
     background: rgba(0, 0, 0, 0.05) !important;
     color: #666 !important;
-    border: 1px solid rgba(0, 0, 0, 0.1) !important;
+    border: none !important;
 }
+/* 参加画面:「ホーム」を見出しに重ねない — 上の帯は場所を取る（前は浮かせていて、スマホで「クイズに参加」に重なった F7） */
+#respondent-view .view-header { position: static; width: 100%; margin: 0 0 8px; }
 
 /* Custom scrollbar for light theme */
 #player-game-view ::-webkit-scrollbar-thumb,

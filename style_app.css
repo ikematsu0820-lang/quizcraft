@@ -1068,7 +1068,7 @@ html:has(body.cs-on), body.cs-on { overscroll-behavior-y: none; }
     #creator-view.cp-on {
         --cp-line: rgba(255, 255, 255, 0.08);
         --cv-head-line: var(--cp-line);
-        max-width: none; padding-left: 0; padding-right: 0; padding-top: 0; background: #0E0E11; min-height: 100vh;
+        max-width: none; padding-left: 0; padding-right: 0; padding-top: 0; padding-bottom: 0; background: #0E0E11; min-height: 100vh; /* 下の余白なし — 3列が画面の高さぴったり（F7） */
     }
     #creator-view.cp-on { --cv-head-pb: 0; --cv-head-mb: 0; }
     #creator-view.cp-on > .view-header { height: 64px; box-sizing: border-box; padding: 0 16px; margin: 0; }
@@ -1180,3 +1180,10 @@ body.is-phone #creator-view.cm-on.cm-edit #creator-editor-wrap::after, body.cs-o
 #creator-view.cp-on #cp-right #creator-preview-slide-tabs { margin: 0 0 14px; padding: 0 12px; gap: 0; justify-content: space-between; }
 #creator-view.cp-on.cp-design #cp-right #creator-preview-slide-tabs::before { content: none; }
 #creator-view.cp-on #cp-right #creator-preview-slide-tabs button { flex: 0 0 auto; white-space: nowrap; }
+
+/* PCの作る画面（3列の時）: 画面ごとは動かさず、真ん中の列だけを送る（前は画面ごと動き、左右の列の下に黒い帯が出た F14）。
+   768〜959px は設定がプレビューの下に来るので、今のまま画面ごと送る */
+@media (min-width: 960px) {
+    #creator-view.cp-on:not(.hidden) #cp-layout { height: calc(100vh - 64px); }
+    #creator-view.cp-on #cp-center { overflow-y: auto; overscroll-behavior: contain; }
+}
