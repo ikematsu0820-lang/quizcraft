@@ -19,8 +19,8 @@ one() { # 試験の名前 [出てほしい文字]
   local out; out=$(timeout 300 node "dev/tests/$t.js" 2>&1)
   local code=$?
   if echo "$out" | grep -q "^ERR "; then echo "NG  $t（画面のエラー）"; echo "$out" | grep "^ERR " | head -5; return; fi
-  if [ $code -ne 0 ]; then echo "NG  $t（止まった: $code）"; echo "$out" | tail -5; return; fi
-  if [ -n "$want" ] && ! echo "$out" | grep -q "$want"; then echo "NG  $t（「$want」が出ない）"; echo "$out" | tail -5; return; fi
+  if [ $code -ne 0 ]; then echo "NG  $t（止まった: $code）"; echo "$out" | tail -25; return; fi
+  if [ -n "$want" ] && ! echo "$out" | grep -q "$want"; then echo "NG  $t（「$want」が出ない）"; echo "$out" | tail -25; return; fi
   echo "OK  $t"
 }
 run() { # 前に付けた CASE=… などは、そのまま同時に流す試験へ渡る

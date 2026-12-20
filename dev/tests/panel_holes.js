@@ -10,7 +10,8 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await ctx.addInitScript({ path: FAKEFB });
   const p = await ctx.newPage();
   p.on('pageerror', e => console.log('ERR', e.message));
-  await p.route(/gstatic|googleapis\.com\/(?!css)|jsdelivr/, r => r.abort());
+  // 外の読み込みは、この中の全部のページで止める — 2つ目のページで止めておらず、外につながる GitHub だけ本物のデータベースの部品が入って落ちていた
+  await ctx.route(/gstatic|googleapis\.com\/(?!css)|jsdelivr/, r => r.abort());
   await p.goto(APP); await p.waitForTimeout(800);
   await p.evaluate(() => { window.App.State.currentShowId = 'S'; window.App.Ui.showView(window.App.Ui.views.selectType); });
   await p.evaluate(() => document.querySelector('#select-type-view .type-select-card[data-type="panel_quiz"]').click()); await p.waitForTimeout(800);
@@ -47,6 +48,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   const pbs = st.pb || {};
   console.log(`前の形: パネル ${(pbs.panels || []).map(x => x.blank ? '_' : 'o').join('')} 列 ${pbs.lineCols}`);
   const m = await b.newPage({ viewport: { width: 1280, height: 720 } });
+  await m.route(/gstatic|googleapis\.com\/(?!css)|jsdelivr/, r => r.abort());
   await m.goto(APP); await m.waitForTimeout(800);
   await m.evaluate(([st, Q]) => { const V = window.App.Viewer; window.App.Ui.showView(window.App.Ui.views.viewerMain); V.config = { mode: 'nominate' }; V.questions = [Q]; V.roomId = 'R'; V.render({ step: 'standby', qIndex: 0 }); V.render(st); }, [st, Q]);
   await m.waitForTimeout(800);
