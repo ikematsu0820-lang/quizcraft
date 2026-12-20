@@ -14,7 +14,7 @@
 window.App = window.App || {};
 
 App.Trial = {
-    BOTS: [{ id: 'botA', name: 'Aさん（仮）' }, { id: 'botB', name: 'Bさん（仮）' }],
+    BOTS: [{ id: 'botA', name: 'A（仮）' }, { id: 'botB', name: 'B（仮）' }],
     bots: true,
 
     esc: function (v) { return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); },

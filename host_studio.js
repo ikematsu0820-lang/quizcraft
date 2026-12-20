@@ -1073,13 +1073,15 @@ App.Studio = {
         }
     },
 
-    // 連想: ヒントを◯秒ごとに自動で開く（1つ目は問題を出したらすぐ）。押した人が答えている間は待つ
+    // 連想: ヒントを◯秒ごとに自動で開く（1つ目は問題を出して少し後）。押した人が答えている間は待つ
     _hintAuto: function (stepId) {
         clearInterval(this._hintTimer);
         this._hintTimer = null;
         const sec = Number((App.Data.currentConfig || {}).hintAutoSec) || 0;
         const q = (App.Data.studioQuestions || [])[App.State.currentQIndex];
-        if (!sec || stepId !== 2 || !q || !String(q.type || '').startsWith('assoc')) return;
+        // 順番は、ヒント自動でなくても1つ目を開いて始める（前は1人目がヒント0で答えることになった 2026-12-20 F11）
+        const turnFirst = (App.Data.currentConfig || {}).mode === 'turn';
+        if ((!sec && !turnFirst) || stepId !== 2 || !q || !String(q.type || '').startsWith('assoc')) return;
         const total = (q.c || []).length;
         const openNext = () => {
             if (this.currentStepId !== 2) { clearInterval(this._hintTimer); return; }
@@ -1088,7 +1090,10 @@ App.Studio = {
             if (i === undefined) { clearInterval(this._hintTimer); return; }
             this.toggleMultiAnswer(i);
         };
-        setTimeout(() => { if (this.currentStepId === 2 && !Object.values(this.revealedMultiIndices || {}).some(Boolean)) openNext(); }, 300);
+        // 1つ目は問題を読んでから（前は問題と同時に開いた 2026-12-20 F11）
+        const qAt = App.State.currentQIndex;
+        setTimeout(() => { if (this.currentStepId === 2 && App.State.currentQIndex === qAt && !Object.values(this.revealedMultiIndices || {}).some(Boolean)) openNext(); }, 1500);
+        if (!sec) return;
         let left = sec;
         this._hintTimer = setInterval(() => {
             // 答えている間は止める。終わったら次のヒントまで、また最初から数える（前は解答中も数えていて、外した直後に開いた）
@@ -2434,7 +2439,7 @@ App.Studio = {
             if (v < target) return;
             this._clearedCount += 1;
             p.cleared = true; // 同じ通知の中で二重に数えない
-            window.db.ref(`rooms/${roomId}/players/${pid}`).update({ cleared: true, clearedRank: this._clearedCount });
+            window.db.ref(`rooms/${roomId}/players/${pid}`).update({ cleared: true, clearedRank: this._clearedCount, clearedQ: App.State.currentQIndex || 0 }); // clearedQ: 本人の端末は、この問題の正解発表まで知らせない（player.js）
             App.Ui.showToast(`${p.name || '---'} さんが${this._clearedCount}番目に勝ち抜け！`);
             const quota = Number(conf.winQuota) || 0;
             if (quota && this._clearedCount >= quota) App.Ui.showToast(`${quota}人が勝ち抜けました。この問題でセット終了です`);
@@ -2586,6 +2591,7 @@ App.Studio = {
                 this._deskSelected = nextId;
                 if (this._deskPlayers) this.renderAnswerDesk(this._deskPlayers);
             } else {
+                this.clearAnswerTimer(); // 答える人の時計を消す（前は正解発表の間も0のまま出ていた）
                 App.Ui.showToast(this._passRound.ids.length > 1 ? '全員が時間切れ（正解発表へ）' : '時間切れ（正解発表へ）');
                 setTimeout(() => { if (this.currentStepId === 2 || this.currentStepId === 3) this.setStep(5); }, 1200);
             }
@@ -3917,6 +3923,12 @@ App.Studio = {
             } else {
                 if (ans == q.correct) isCor = true;
             }
+            // 順番・早押し・指名で外れた選択肢は、次に答える人が選べないようにする（前はまた選べた 2026-12-20 F8）
+            const md = (App.Data.currentConfig || {}).mode;
+            const ai = parseInt(ans);
+            if (!isCor && roomId && ['turn', 'buzz', 'nominate'].includes(md) && !isNaN(ai)) {
+                window.db.ref(`rooms/${roomId}/status/takenChoices`).transaction((cur) => { const l = cur || []; if (!l.includes(ai)) l.push(ai); return l; });
+            }
         } else if (q.type === 'sort') {
             let correctStr = Array.isArray(q.correct) ? q.correct.map(idx => String.fromCharCode(65 + idx)).join('') : q.correct;
             if (window.App.RankPick ? window.App.RankPick.isCorrect(q, ans) : ans === correctStr) isCor = true;
@@ -4649,9 +4661,11 @@ App.Studio = {
         if (activeId && isActive(sortedPlayers.find(p => p.id === activeId))) this._deskSelected = activeId;
         if (deskHead) {
             // 一斉に答える形式は「何人中何人」を添える
-            const done = sortedPlayers.filter(p => hasAns(p)).length;
+            // 脱落した人は数えない（前は脱落した人がいても「0 / 3人」 2026-12-20 F8）
+            const living = sortedPlayers.filter(p => p.isAlive !== false);
+            const done = living.filter(p => hasAns(p)).length;
             deskHead.textContent = mode === 'buzz' ? '押した順'
-                : mode === 'normal' && sortedPlayers.length ? `解答済み ${done} / ${sortedPlayers.length}人` : '解答済み';
+                : mode === 'normal' && living.length ? `解答済み ${done} / ${living.length}人` : '解答済み';
         }
 
         this.renderParticipantsPage(sortedPlayers);

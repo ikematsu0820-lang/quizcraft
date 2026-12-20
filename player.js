@@ -612,7 +612,7 @@ function renderLobbyRoster() {
             <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:8px;">
                 ${_lobbyRoster.map(p => `<span style="padding:6px 14px; border-radius:999px; font-weight:bold; font-size:0.9em;
                     background:${p.id === myPlayerId ? '#0984e3' : '#fff'}; color:${p.id === myPlayerId ? '#fff' : '#2d3436'};
-                    border:1px solid ${p.id === myPlayerId ? '#0984e3' : 'rgba(0,0,0,0.12)'};">${esc(p.name)}${p.id === myPlayerId ? '（あなた）' : ''}</span>`).join('')}
+                    border:1px solid ${p.id === myPlayerId ? '#0984e3' : 'rgba(0,0,0,0.12)'};">${esc(p.name)}${p.id === myPlayerId && p.name !== 'あなた' ? '（あなた）' : ''}</span>`).join('')}
             </div>
         </div>` : '';
 }
@@ -770,12 +770,25 @@ function updateUI() {
     document.getElementById('player-input-container')?.classList.remove('pl-hide', 'pl-hide-input');
     document.getElementById('player-buzz-btn')?.classList.remove('pl-lit'); // 押した後の点いたまま（押した人だけ付け直す）
     clearInterval(window._wbCountdown); // 書く持ち時間の表示は、必要な時だけ下で付け直す
+    // 外れた選択肢・引いた札を、出ているボタンにもすぐ反映（ボタンは問題ごとに1回だけ作るため 2026-12-20 F8）
+    if (st && Array.isArray(st.takenChoices) && currentQuestion && currentQuestion.type === 'choice') {
+        const tk = st.takenChoices.map(Number);
+        const isDob = currentQuestion.mode === 'dobon' || currentQuestion.mode === 'multi';
+        if (isDob || ['turn', 'buzz', 'nominate'].includes((roomConfig || {}).mode)) {
+            document.querySelectorAll('#player-game-view .answer-btn[data-ans]').forEach(b => {
+                if (tk.includes(Number(b.dataset.ans)) && !b.disabled) { b.classList.add('btn-disabled-choice'); b.disabled = true; }
+            });
+        }
+    }
     updateSpeedBadge(st, p);
     // 入室者の名前の購読は待機画面の間だけ
     if (st.step !== 'standby' && st.step !== 'reveal_q_num') watchLobbyRoster(false);
 
     const badge = document.getElementById('alive-badge');
-    if (p.cleared) {
+    // 勝ち抜けた問題の正解発表までは、本人にも知らせない（前は順番で正解した瞬間に「勝ち抜け1位」が出た 2026-12-20 F8）
+    const clearHold = !!p.cleared && p.clearedQ !== undefined && Number(p.clearedQ) === Number(st.qIndex)
+        && ['reveal_q', 'answering', 'closed', 'judging'].includes(st.step);
+    if (p.cleared && !clearHold) {
         // 勝ち抜け — 以降の問題には答えない
         if (badge) { badge.textContent = `${p.clearedRank || ''}位 勝ち抜け`; badge.style.background = "#fbbf24"; badge.style.color = "#1f2937"; }
         const ov = document.getElementById('player-dead-overlay');
@@ -784,7 +797,7 @@ function updateUI() {
         ov.querySelector('.dead-title').textContent = p.clearedRank ? `勝ち抜け ${p.clearedRank}位` : '勝ち抜け';
         const body = ov.querySelector('p');
         if (body) body.textContent = `${p.clearedRank || ''}番目に勝ち抜けました。最後まで見守ってください`;
-    } else if (p.isAlive) {
+    } else if (p.isAlive || clearHold) {
         if (badge) { badge.textContent = "ENTRY"; badge.style.background = "#00bfff"; badge.style.color = "#000"; }
         document.getElementById('player-dead-overlay').classList.add('hidden');
     } else {
@@ -798,7 +811,7 @@ function updateUI() {
     // 脱落・勝ち抜けのあとは「見学中」— 大きな知らせを少し見せたら、下の細い帯にして問題・正解・順位を見られるように
     {
         const ov = document.getElementById('player-dead-overlay');
-        const out = !!p.cleared || p.isAlive === false;
+        const out = (!!p.cleared && !clearHold) || p.isAlive === false;
         document.getElementById('player-game-view')?.classList.toggle('pl-out', out); // 下の「観戦中」の帯の分だけ空ける
         if (out) {
             if (!window._plOutAt) window._plOutAt = Date.now();
@@ -1616,7 +1629,7 @@ function getTurnOrderHtml(st, myName) {
         itemsHtml += `
             <div class="turn-order-item ${isMe ? 'is-me' : ''} ${isActive ? 'is-active' : ''}">
                 <div class="turn-order-num">${idx + 1}</div>
-                <div class="turn-order-name">${name} ${isMe ? '(あなた)' : ''}</div>
+                <div class="turn-order-name">${name} ${isMe && name !== 'あなた' ? '（あなた）' : ''}</div>
             </div>
         `;
     });
@@ -2394,7 +2407,8 @@ function renderPlayerQuestion(q, roomId, playerId) {
 
             if (hidden.includes(item.originalIndex)) btn.style.visibility = 'hidden';
             // Check if taken
-            if (isDobonMode && takenChoices.includes(item.originalIndex)) {
+            // ダウトで引いた札・順番などで外れた選択肢（host_studio.js judgeBuzzAuto）
+            if ((isDobonMode || ['turn', 'buzz', 'nominate'].includes(roomConfig.mode)) && takenChoices.map(Number).includes(item.originalIndex)) {
                 btn.classList.add('btn-disabled-choice');
                 btn.disabled = true;
             }

@@ -605,7 +605,7 @@ App.RankPick.describe = function (c, ctx) {
                     if (c.rpPart === 'per') html += this.row('1つあたり', this.num('rp-part-pts', v('rpPartPts'), '点', { min: 1 }));
                 }
                 if (bets.includes('trio')) {
-                    html += this.row('顔ぶれ', this.select('rp-set-by', [{ v: 'all', t: '完全的中で' }, { v: 'per', t: '入った数×点' }], c.rpSetBy === 'per' ? 'per' : 'all'));
+                    html += this.row('顔ぶれ', this.select('rp-set-by', [{ v: 'all', t: '完全的中のみ' }, { v: 'per', t: '入った数×点' }], c.rpSetBy === 'per' ? 'per' : 'all'));
                     html += c.rpSetBy === 'per' ? this.row('1つあたり', this.num('rp-per-pts', v('rpPerPts'), '点', { min: 1 }))
                         : this.row('完全的中', this.num('rp-set-pts', v('rpSetPts'), '点'));
                 }

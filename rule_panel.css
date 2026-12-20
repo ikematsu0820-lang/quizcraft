@@ -205,3 +205,9 @@
 .rp-main-view .rp-head ~ .rp-head { margin-top: 14px; }
 #creator-inline-rules.rp-main-view [id^="creator-rules-sub-"]:not(.hidden) + [id^="creator-rules-sub-"]:not(.hidden) { margin-top: 10px; }
 #creator-inline-rules .rp-adv-in { margin-top: 12px; }
+
+/* PC: 単位を数字の下に落とさない（「先着 1 人まで」が2行になった 2026-12-20 F14） */
+@media (min-width: 768px) {
+    .rp-num { flex-wrap: nowrap; }
+    .rp-num-unit { white-space: nowrap; }
+}
