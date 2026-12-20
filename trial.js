@@ -356,6 +356,8 @@ App.Trial = {
             if (this._done[key]) return;
             if (mode === 'buzz') {
                 if (!st.isBuzzActive || st.currentAnswerer) return;
+                // 連想はヒントが開いてから数える（ヒント1が開いた瞬間に押して、モニターにヒントが映る間が無かった — テスター80）
+                if (/^assoc/.test((q && q.type) || '') && !Object.values(st.revealedMulti || {}).some(Boolean)) return;
                 this._done[key] = true;
                 // 「あなた」が先に押して答える側を試せるよう、仮の参加者は少し待ってから押す
                 const wait = 5500 + Math.random() * 4000 + i * 900;

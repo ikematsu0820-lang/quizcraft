@@ -1097,15 +1097,32 @@ App.Studio = {
         setTimeout(() => { if (this.currentStepId === 2 && App.State.currentQIndex === qAt && !Object.values(this.revealedMultiIndices || {}).some(Boolean)) openNext(); }, 1500);
         if (!sec) return;
         let left = sec;
+        // 次のヒントまでの残りを、司会者のボタンとモニターに出す（出ていなかった — テスター79）
+        const roomId = App.State.currentRoomId;
+        let lastAt;
+        const show = (on) => {
+            const btn = document.querySelector('#host-control-view .mans-hint-next');
+            if (btn) btn.textContent = btn.textContent.replace(/（あと\d+秒）$/, '') + (on ? `（あと${left}秒）` : '');
+            const at = on ? Date.now() + left * 1000 : null;
+            const was = lastAt !== null && lastAt !== undefined;
+            if (roomId && (on !== was || (on && Math.abs(at - lastAt) > 1500))) {
+                lastAt = at;
+                window.db.ref(`rooms/${roomId}/status/hintNextAt`).set(at);
+            }
+        };
         this._hintTimer = setInterval(() => {
+            if (this.currentStepId !== 2) { show(false); return; }
             // 答えている間は止める。終わったら次のヒントまで、また最初から数える（前は解答中も数えていて、外した直後に開いた）
-            if (this.buzzWinner) { left = sec; return; }
+            if (this.buzzWinner) { left = sec; show(false); return; }
             // 1つ目が開くまでは数えない（2つ目が1つ目のすぐ後に開かないように）
             if (!Object.values(this.revealedMultiIndices || {}).some(Boolean)) { left = sec; return; }
+            const open = this.revealedMultiIndices || {};
+            if (Array.from({ length: total }, (_, k) => k).every(k => open[k])) { show(false); return; }
             left -= 1;
-            if (left > 0) return;
+            if (left > 0) { show(true); return; }
             left = sec;
             openNext();
+            show(true);
         }, 1000);
     },
 

@@ -534,6 +534,23 @@ window.App.Viewer = {
         chip.innerHTML = `<span>解答中</span><b>${esc(name)}</b>`;
     },
 
+    // 連想のヒント自動: 次のヒントまでの残り（host_studio.js _hintAuto が status.hintNextAt を書く — テスター79）
+    hintNext: function (st) {
+        const stage = document.getElementById('viewer-content');
+        if (!stage) return;
+        let el = document.getElementById('viewer-hint-next');
+        const at = st && ['question', 'answering', 'reveal_q'].includes(st.step) && !st.currentAnswerer ? Number(st.hintNextAt) || 0 : 0;
+        if (!at) { if (el) { clearInterval(el._iv); el.remove(); } return; }
+        if (!el) { el = document.createElement('div'); el.id = 'viewer-hint-next'; stage.appendChild(el); }
+        clearInterval(el._iv);
+        const tick = () => {
+            const sec = Math.max(0, Math.ceil((at - (Date.now() + (this._serverOffset || 0))) / 1000));
+            el.innerHTML = `<span>次のヒントまで</span><b>${sec}</b><i>秒</i>`;
+        };
+        tick();
+        el._iv = setInterval(tick, 250);
+    },
+
     showSoundHint: function () {
         if (document.getElementById('viewer-sound-hint')) return;
         const b = document.createElement('button');
@@ -565,6 +582,7 @@ window.App.Viewer = {
         this._renderSeq = (this._renderSeq || 0) + 1;
         try { this.playSfx(st, this._st); } catch (e) { console.warn('sfx', e); }
         try { this.buzzFlash(st, this._st); } catch (e) { console.warn('buzz flash', e); }
+        try { this.hintNext(st); } catch (e) { console.warn('hint next', e); }
         // 脱落・勝ち抜けの知らせは、次の問題に移ったら消す（前の問題の「◯◯ 脱落」が問題文に重なっていた）
         if (this._st && (this._st.qIndex !== st.qIndex || ['standby', 'reveal_q_num', 'question'].includes(st.step) && this._st.step !== st.step)) {
             viewContainer?.querySelectorAll('.vw-out').forEach(e => e.remove());

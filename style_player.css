@@ -2188,3 +2188,6 @@ body.pl-venue #question-text-disp { display: none !important; }
 }
 /* セットの色の上の文字（明るい色なら黒い字） */
 #player-game-view .btn-primary { color: var(--pl-on-accent, #fff); }
+
+/* 解答済みに出す自分の手書き（describeMyAnswer） */
+.pl-my-hw { display: block; max-width: 100%; max-height: 18vh; margin: 6px auto 0; background: #fff; border-radius: 8px; }

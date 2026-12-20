@@ -1783,7 +1783,8 @@ function describeMyAnswer(ans) {
     if (ans === null || ans === undefined || ans === '') return '';
     const q = currentQuestion || {};
     const esc = (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    if (typeof ans === 'string' && ans.startsWith('data:image')) return '手書きの解答';
+    // 手書きは書いた絵をそのまま小さく（「手書きの解答」の字だけで、何を書いたか分からなかった — テスター88）
+    if (typeof ans === 'string' && ans.startsWith('data:image')) return `<img class="pl-my-hw" src="${ans}" alt="手書きの解答">`;
     if (q.type === 'choice') {
         const arr = Array.isArray(ans) ? ans : [ans];
         return arr.map(a => { const i = parseInt(a); return isNaN(i) ? esc(a) : App.NoChoiceTag(q, roomConfig) ? esc((q.c || [])[i] || '') : `${App.ChoiceLabel(i, App.PrefixOf(q))} ${esc((q.c || [])[i] || '')}`; }).join(' / '); // 〇✕は記号（A/B）を付けない
@@ -2814,7 +2815,8 @@ function renderPlayerQuestion(q, roomId, playerId) {
             item.appendChild(text);
             grid.appendChild(item);
         });
-        inputCont.appendChild(grid);
+        // 連想はヒントを上に（手書きの欄が上で、スマホだとヒントを見るのにスクロールした — テスター88）
+        if (isAssocType) inputCont.insertBefore(grid, inputCont.firstChild); else inputCont.appendChild(grid);
     }
     else if (q.type === 'free_oral') {
         const helpText = document.createElement('div');

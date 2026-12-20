@@ -937,7 +937,8 @@ document.addEventListener('click', (e) => {
     const dir = Number(b.dataset.step);
     // PC（#creator-view の中）の秒の欄は5秒ずつ（前は1秒ずつで、5秒にするのに5回押した）。スマホは前のまま
     const unit = b.closest('.rp-num') && b.closest('.rp-num').querySelector('.rp-num-unit');
-    const bySec = step === 1 && unit && /^秒/.test(unit.textContent.trim()) && b.closest('#creator-view');
+    // ヒントの「秒ごと」は1秒ずつ（手動の次がいきなり5秒だった — テスター87）
+    const bySec = step === 1 && unit && unit.textContent.trim() === '秒' && b.closest('#creator-view');
     const raw = bySec ? (dir > 0 ? Math.floor(cur / 5) * 5 + 5 : Math.ceil(cur / 5) * 5 - 5) : cur + step * dir;
     const next = Math.min(max, Math.max(min, Math.round(raw * 100) / 100));
     if (next === cur) return;
