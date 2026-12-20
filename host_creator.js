@@ -489,7 +489,7 @@ window.App.Creator = {
             btn.id = id;
             btn.textContent = label;
             btn.style.cssText = 'margin-left:auto; background:rgba(201, 162, 74,0.08); border:none; border-radius:8px; color:#c9a24a; padding:5px 12px; cursor:pointer; font-size:var(--fs-sm);';
-            btn.onclick = onClick;
+            btn.onclick = /-add-btn$/.test(id) ? () => this.focusAdded(onClick) : onClick;
             addOutside(btn);
         };
         // タイトル入力欄は一問一答のときだけ（下の free 分岐で表示を決める）
@@ -720,7 +720,7 @@ window.App.Creator = {
                 addBtn.id = 'sort-add-btn';
                 addBtn.textContent = '＋ 項目を追加';
                 addBtn.style.cssText = 'background:rgba(201, 162, 74,0.08); border:none; border-radius:8px; color:#c9a24a; padding:8px 20px; cursor:pointer; font-size:var(--fs-sm); width:100%;';
-                addBtn.onclick = () => this.addSortInput(sortDiv);
+                addBtn.onclick = () => this.focusAdded(() => this.addSortInput(sortDiv));
                 addBtnDiv.appendChild(addBtn);
                 optionsExtra.insertBefore(addBtnDiv, optionsExtra.firstChild);
             }
@@ -1251,6 +1251,17 @@ window.App.Creator = {
         if (homePanel) homePanel.classList.toggle('hidden', this.editSubTab !== 'home');
         if (bulkPanel) bulkPanel.classList.toggle('hidden', this.editSubTab !== 'bulk');
         if (this.editSubTab === 'bulk') this.renderBulkPanel();
+    },
+
+    // 「＋ ◯◯を追加」— 足した欄に入力を移す（前は押しても欄が増えるだけで、もう一度押して選んでいた F6）
+    focusAdded: function (add) {
+        const SEL = '#creator-view input[type="text"], #creator-view input:not([type]), #creator-view textarea';
+        if (document.getElementById('creator-view')?.classList.contains('cm-on')) { add(); return; } // スマホは今のまま
+        const before = new Set(document.querySelectorAll(SEL));
+        add();
+        const fresh = [...document.querySelectorAll(SEL)].filter(el => !before.has(el) && el.offsetParent !== null);
+        const el = fresh[0];
+        if (el) { el.focus({ preventScroll: true }); el.scrollIntoView({ block: 'nearest' }); }
     },
 
     // Renders the given panel's content. Called on open (toggleInlinePanel)
@@ -2831,7 +2842,7 @@ window.App.Creator = {
     },
 
     // 択一を追加した時、次の問題にも同じ選択肢を入れるか聞く。
-    //   「このセットでは次から聞かない」を付けると、その答えをセットに覚える（currentConfig.sameChoices / sameChoicesAsked）
+    //   聞くのはセットで1回だけ。答えをセットに覚える（currentConfig.sameChoices / sameChoicesAsked）
     _askSameChoices: async function (q) {
         const cfg = window.App.Data.currentConfig;
         if (!cfg || cfg.sameChoices || cfg.sameChoicesAsked) return;
@@ -2841,10 +2852,11 @@ window.App.Creator = {
         const r = await window.App.Dialog.choose('次の問題も同じ選択肢で始めますか？', [
             { label: '同じ選択肢で始める', value: 'copy', kind: 'ok' },
             { label: '空の選択肢で始める', value: 'blank' }
-        ], { check: 'このセットでは次から聞かない' });
-        if (!r || !r.value) return;
-        if (r.checked) { cfg.sameChoicesAsked = true; cfg.sameChoices = (r.value === 'copy'); }
-        if (r.value !== 'copy') return;
+        ]);
+        if (!r) { cfg.sameChoicesAsked = true; return; } // 閉じた時も、もう聞かない
+        // 聞くのはセットで1回だけ — 答えを覚える（前は「次から聞かない」を付けないと、足すたびに聞いていた F6）
+        cfg.sameChoicesAsked = true; cfg.sameChoices = (r === 'copy');
+        if (r !== 'copy') return;
         // まだ何も書いていない新しい択一の欄なら、選択肢を入れる
         const list = document.getElementById('creator-choices-list');
         if (!list || this.editingIndex !== null || this.oxMode || this.choiceSubtype === 'multi') return;

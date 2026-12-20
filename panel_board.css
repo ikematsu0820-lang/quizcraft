@@ -325,6 +325,9 @@ textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
 .pb-style-tabs .rp-bet-pick:not([hidden]) { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
 .rp-bet-pick.pb-style-tabs[hidden] { display: none; }
 .rp-bet-pick.pb-style-tabs:not([hidden]) { margin: 0 0 12px; }
+/* PC: 券種は何個でも選べるので、選んでいる物を塗って分かるように（前は字の色だけで差が弱かった F6） */
+#creator-view:not(.cm-on) .rp-bet-multi { --seg-on-bg: #34343c; --seg-on-c: #ffffff; }
+#creator-view:not(.cm-on) .rp-bet-multi button { border-radius: 7px; }
 
 /* カード（ダウト／数字を足す）の書く画面（スマホ）: 枚数 → その数の四角 → 押したカードの欄だけ下に — card_grid.js */
 #cg-wrap { width: 100%; }

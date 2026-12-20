@@ -6636,7 +6636,8 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
 
 /* PCの作る画面: 選択肢・候補の行は縮めず、収まらない時は一覧の中で送る（2026-12-19 持ち主の通し試し。
    窓が小さいと行が17pxまで潰れ、順位予想は「＋ 候補を追加」が下の行に重なっていた） */
-#creator-view:not(.cm-on) #creator-monitor-preview:not(.cvf) #creator-choices-list { --qc-row-min: 30px; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+#creator-view:not(.cm-on) #creator-monitor-preview:not(.cvf) #creator-choices-list { --qc-row-min: 30px; --cl-gap: 6px; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+/*   行の間の 1% は一覧の高さに数えられず、余白があるのに最後の行が送りの中で切れていた（F6）— 決まった間に */
 
 /* 押せない間の進行ボタン（順番を確定する前など）は薄く — 前は金色のままで押せそうに見えた（2026-12-19 S4） */
 #host-control-view #console-btn-phase-main:disabled { opacity: 0.35; filter: saturate(0.3); cursor: default; }
