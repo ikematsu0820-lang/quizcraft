@@ -3128,7 +3128,8 @@ function renderBetLobby(box, st, p) {
     const score = Number(p.periodScore) || 0;
     const max = RE ? RE.betMax(roomConfig, score) : 0;
     const mine = p.bet && typeof p.bet === 'object' && p.bet.q === st.qIndex ? (Number(p.bet.v) || 0) : null;
-    const key = `${st.qIndex}|${max}|${mine}|${st.betTitle || ''}`;
+    // 持ち点も鍵に入れる（0点→1点では上限が3点のまま変わらず、「持ち点 0点」が残っていた）
+    const key = `${st.qIndex}|${score}|${max}|${mine}|${st.betTitle || ''}`;
     if (box.dataset.betKey === key && box.querySelector('.bet-box')) return;
     const prev = box.querySelector('.bet-input');
     const keep = prev && box.dataset.betKey && box.dataset.betKey.split('|')[0] === String(st.qIndex) ? prev.value : '';
