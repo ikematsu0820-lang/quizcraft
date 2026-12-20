@@ -211,6 +211,7 @@ const PlayerSession = {
 };
 
 function enterGame(code, playerId, name) {
+    joinRoom._busy = false;
     myRoomId = code;
     myPlayerId = playerId;
     myName = name;
@@ -521,13 +522,16 @@ function joinRoom() {
     requestLandscape();
 
     const btn = document.getElementById('join-room-btn');
+    // 参加の途中・参加したあとは、もう一度は入らない（お試しで自動の参加と「参加する」が重なり、同じ名前が2人入っていた 2026-12-19）
+    if (joinRoom._busy || myPlayerId) return;
+    joinRoom._busy = true;
     btn.disabled = true;
     btn.textContent = "接続中...";
 
     window.db.ref(`rooms/${code}`).once('value', snap => {
         if (!snap.exists()) {
             playerNotice("その部屋コードは見つかりませんでした", 'error');
-            btn.disabled = false;
+            btn.disabled = false; joinRoom._busy = false;
             btn.textContent = "参加する";
             return;
         }
@@ -549,7 +553,7 @@ function joinRoom() {
 
         if (count >= 8) {
             playerNotice("この部屋は満員です（定員8名）", 'error');
-            btn.disabled = false;
+            btn.disabled = false; joinRoom._busy = false;
             btn.textContent = "参加する";
             return;
         }
@@ -568,7 +572,7 @@ function joinRoom() {
             enterGame(code, newPlayerRef.key, name);
         }).catch(e => {
             playerNotice("参加できませんでした。通信状態を確かめて、もう一度お試しください", 'error');
-            btn.disabled = false;
+            btn.disabled = false; joinRoom._busy = false;
             btn.textContent = "参加する";
         });
     });
@@ -952,6 +956,9 @@ function updateUI() {
         if (st.step === 'reveal_q_num' && !displayQNum) {
             displayQNum = `第${(st.qIndex || 0) + 1}問`;
         }
+
+        // 番組を始める前（題名も第◯問も無い）は、名前の一覧だけで寂しかった — 始まる前の一言（2026-12-19 試した人）
+        if (!displayTitle && !displayQNum) displayQNum = 'まもなく開始';
 
         // 順番が確定している場合のリスト作成
         let turnOrderHtml = getTurnOrderHtml(st, myName);
@@ -1747,7 +1754,9 @@ function describeMyAnswer(ans) {
 function handleNormalResponseUI(p, quizArea, waitMsg) {
     // 既に解答済みなら待機表示
     if (p.lastAnswer != null) {
-        if (roomConfig.normalLimit === 'unlimited') {
+        // 選び直せるのは受付中だけ（解答を表示・締め切りのあとも「選び直す」が出たままで、押しても何も起きなかった 2026-12-19）
+        const stillOpen = ['question', 'answering', 'reveal_q'].includes(localStatus.step);
+        if (roomConfig.normalLimit === 'unlimited' && stillOpen) {
             if (isReanswering) {
                 unlockChoices();
                 const area = document.getElementById('change-btn-area');
@@ -2107,7 +2116,7 @@ function showFinalResult(roomId, myId, st) {
 
             div.className = "lb-row" + (p.id === myId ? " me" : ""); div.removeAttribute("style");
             div.innerHTML = i < hiddenN
-                ? `<span class="lb-rank">${i + 1}</span><span class="lb-name">？？？</span><span class="lb-score">—</span>`
+                ? `<span class="lb-rank">${p.out ? '—' : p.rank}</span><span class="lb-name">？？？</span><span class="lb-score">—</span>`
                 : `<span class="lb-rank">${p.out ? '—' : p.rank}</span><span class="lb-name">${String(p.name || "").replace(/</g, "&lt;")}</span><span class="lb-score">${p.out ? outWord : surv ? '勝ち残り' : `${p.score}${unit}`}</span>`;
             list.appendChild(div);
         });

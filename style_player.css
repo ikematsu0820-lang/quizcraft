@@ -1474,7 +1474,7 @@
 #player-game-view .answer-btn.btn-selected {
     outline: 4px solid #fff;
     outline-offset: -4px;
-    transform: scale(1.02);
+    transform: none; /* 大きくすると右の列の札が画面の端からはみ出した（2026-12-19 試した人）— 白い枠で分かる */
     filter: none !important;
 }
 #player-game-view .btn-disabled-choice { background: rgba(255, 255, 255, 0.25) !important; color: rgba(255, 255, 255, 0.7) !important; }

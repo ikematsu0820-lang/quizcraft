@@ -93,7 +93,7 @@ App.Dialog = {
                     ${input ? `<input class="qd-input" type="${input.type || 'text'}" ${input.type === 'number' ? 'inputmode="decimal"' : ''} placeholder="${esc(input.placeholder || '')}" value="${esc(input.value ?? '')}">` : ''}
                     <div class="qd-btns">
                         ${cancelLabel ? `<button type="button" class="qd-btn qd-cancel">${esc(cancelLabel)}</button>` : ''}
-                        <button type="button" class="qd-btn qd-ok${danger ? ' qd-danger' : ''}">${esc(okLabel || 'OK')}</button>
+                        <button type="button" class="qd-btn qd-ok${danger ? ' qd-danger' : ''}">${esc(okLabel || '閉じる')}</button>
                     </div>
                 </div>`;
             const inp = ov.querySelector('.qd-input');
@@ -154,10 +154,10 @@ App.Dialog = {
     },
 
     alert: function (message, opts = {}) {
-        return this._open({ title: opts.title, message, okLabel: opts.ok || 'OK' });
+        return this._open({ title: opts.title, message, okLabel: opts.ok || '閉じる' });
     },
     confirm: function (message, opts = {}) {
-        return this._open({ title: opts.title, message, okLabel: opts.ok || 'OK', cancelLabel: opts.cancel || 'やめる', danger: !!opts.danger });
+        return this._open({ title: opts.title, message, okLabel: opts.ok || '決定', cancelLabel: opts.cancel || 'やめる', danger: !!opts.danger });
     },
     prompt: function (message, value = '', opts = {}) {
         return this._open({ title: opts.title, message, input: { value, placeholder: opts.placeholder }, okLabel: opts.ok || '決定', cancelLabel: opts.cancel || 'やめる' });

@@ -5215,6 +5215,8 @@ details.rule-adv[open] > summary { border-bottom: 1px solid #2a2a30; }
 #layout-divider .ld-tip { position: relative; padding: 1px 8px; border-radius: 4px; background: #e5e5e8; color: #111114; font-size: 0.62rem; font-weight: bold; opacity: 0; transition: opacity 0.15s; pointer-events: none; }
 /* 「自動」の札はつまみに触れた時だけ（プレビューに触れるたびに問題文へ重なっていた） */
 #layout-divider:hover .ld-tip, #layout-divider.ld-active .ld-tip { opacity: 1; }
+/* パネルの上の欄（1行のタイトル）は大きさを変えない — つまみが欄に重なり、押しても書けなかった（2026-12-19 持ち主） */
+@media (min-width: 768px) { #creator-view.pbq-title #layout-divider { display: none; } }
 
 /* プレビュー上部の「標準／バラエティ枠」 */
 #creator-bezel-topbar { display: flex; justify-content: flex-start; }

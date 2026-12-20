@@ -22,9 +22,12 @@ App.Trial = {
     open: function () {
         const M = window.App.CreatorMobile;
         if (!M || !window.LocalDb) return;
+        if (this.ov) return; // 続けて押しても、お試しは1つだけ（前は2つ目が重なって始まった）
         // 陣取りパネルは盤面ごとで1問 — セットの盤面全体で遊ぶ
         if (window.App.Territory && window.App.Territory.isOn(window.App.Data.currentConfig)) { this.openBoard(); return; }
         let q = M.previewQuestion();
+        // パネルの上の欄はタイトル（なくても遊べる）— 空欄なら仮の名前で試す（前は「問題文を入れてから」と出て、どこか分からなかった）
+        if (q && (q.panel || q.panelStyle === 'board') && (!q.q || /^（ここに問題文/.test(q.q))) q = Object.assign({}, q, { q: 'パネル' });
         if (!q || !q.q || /^（ここに問題文/.test(q.q)) { window.App.Dialog.alert('問題文を入れてから試せます。'); return; }
         const QC = window.App.QuizCheck;
         if (QC) {
@@ -202,7 +205,10 @@ App.Trial = {
                 }
                 return false;
             };
-            btns = [{ t: main.innerText.replace(/\s+/g, ' ').trim(), cls: 'ok', el: main, k: 'main', off: main.disabled && !hd.getElementById('turn-order-setup'), pre }];
+            // 司会者の画面がセットを読み込むまでは押せない（素早く押すと「最初にセットか番組を読み込んで」と出ていた 2026-12-19）
+            let loaded = true;
+            try { loaded = !!((this.ov.querySelector('.tr-f-host').contentWindow.App.Data.studioQuestions || []).length); } catch (e) { loaded = false; }
+            btns = [{ t: main.innerText.replace(/\s+/g, ' ').trim(), cls: 'ok', el: main, k: 'main', off: !loaded || (main.disabled && !hd.getElementById('turn-order-setup')), pre }];
             // 一斉の手書き・口頭: 本番は司会者の机で答えた人ごとに〇✕。お試しは見えないので、判定できる時はここに写す
             //   （前は出ず、解答を表示 → そのまま正解表示で点が0だった 2026-12-19 持ち主の通し試し R4）
             let dj = [...hd.querySelectorAll('button[data-desk-judge]')];

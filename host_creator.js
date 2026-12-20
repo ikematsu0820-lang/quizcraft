@@ -806,7 +806,8 @@ window.App.Creator = {
             // ランキングモードのチェックと＋正解を追加はタブの外（プレビュー直下）
             outsideCheck('multi-ranking-mode-chk', 'ランキングモード', isRanking, (on) => {
                 const newType = (on ? 'ranking' : 'multi') + (isOral ? '_oral' : '_written');
-                this.renderForm(newType);
+                // 書いた答えは引き継ぐ（前は切り替えると全部消えていた 2026-12-19 持ち主の通し試し）
+                this.renderForm(newType, this._readFormDataForPreview());
             });
             outsideButton('multi-add-btn', isRanking ? '＋ ランキングを追加' : '＋ 正解を追加',
                 () => this.addMultiInput(multiDiv, undefined, '', isRanking));

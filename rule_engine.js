@@ -262,6 +262,11 @@ App.RuleEngine = {
             ok: (ctx) => ctx.mode === 'normal' && ctx.autoJudge,
             why: '「タイムレース」は、全員が同時にボタンで答える形式（択一・並べ替え・文字パネル）で使えます',
         },
+        // 勝ち方：サバイバル（ミスで脱落）— 順位予想は外れの罰が無い（当たった分だけ点）ので出さない
+        winSurvival: {
+            ok: (ctx) => !ctx.isRankPick,
+            why: '順位予想は外れても減点・脱落が無い形式です',
+        },
         // 解答者の持ち時間（押してから／順番が来てから◯秒）
         answerSec: {
             ok: (ctx) => ['buzz', 'turn', 'nominate'].includes(ctx.mode) && !ctx.isBlackjack && !(ctx.wbQueue && !ctx.wbPushFirst),
@@ -348,6 +353,7 @@ App.RuleEngine = {
             }
         }
         if (['panel', 'variable'].includes(conf.gameType)) conf.gameType = 'score';
+        if (conf.gameType === 'survival' && !this.can('winSurvival', ctx).ok) conf.gameType = 'score';
         // パネル（陣取り以外）とカードの形式は、得点の多い人が勝ち（勝ち方は選ばない）— 2026-12-14 持ち主と決めた
         if (this.fixedWin(ctx, conf)) conf.gameType = 'score';
         if (Number(conf.answerSec) > 0 && !this.can('answerSec', ctx).ok) conf.answerSec = 0;

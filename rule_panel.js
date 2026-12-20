@@ -696,7 +696,7 @@ App.RulePanel = {
             { value: 'score', label: '得点制' },
             { value: 'survival', label: 'サバイバル' },
             { value: 'winthrough', label: '勝ち抜け' },
-        ].concat(canRace.ok ? [{ value: 'timerace', label: 'タイムレース' }] : []);
+        ].filter(t => t.value !== 'survival' || RE.can('winSurvival', ctx).ok).concat(canRace.ok ? [{ value: 'timerace', label: 'タイムレース' }] : []);
         // 陣取りパネルは、パネルの多い人が勝ち（勝ち方は変えない）— 盤面の大きさだけ
         if (conf.gameType === 'territory') {
             const T = window.App.Territory;

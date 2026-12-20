@@ -810,7 +810,7 @@ App.Studio = {
         const setBusy = (busy) => {
             if (!btn) return;
             btn.disabled = busy;
-            btn.textContent = busy ? '読込中...' : '読み込む';
+            btn.textContent = busy ? '読み込み中' : 'この内容で始める';
         };
         const isHandoff = !!this._handoff;
 
