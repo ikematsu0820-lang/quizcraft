@@ -7,17 +7,26 @@ set -u
 cd "$(dirname "$0")/../.."
 python3 -m http.server 8765 >/dev/null 2>&1 &
 SERVER=$!
-trap 'kill $SERVER 2>/dev/null' EXIT
+disown $SERVER 2>/dev/null # 試験の数え方・最後の wait に入れない
 sleep 1
 fail=0
-run() { # 試験の名前 [出てほしい文字]
+# 同時に流す数（CI_JOBS で変えられる。既定は CPU の数、多くても4）— 1本ずつだと40分かかっていた
+JOBS=${CI_JOBS:-$(nproc 2>/dev/null || echo 2)}; [ "$JOBS" -gt 4 ] && JOBS=4
+OUT=$(mktemp -d); n=0
+trap 'kill $SERVER 2>/dev/null; rm -rf "$OUT"' EXIT
+one() { # 試験の名前 [出てほしい文字]
   local t=$1; local want=${2:-}
   local out; out=$(timeout 300 node "dev/tests/$t.js" 2>&1)
   local code=$?
-  if echo "$out" | grep -q "^ERR "; then echo "NG  $t（画面のエラー）"; echo "$out" | grep "^ERR " | head -5; fail=1; return; fi
-  if [ $code -ne 0 ]; then echo "NG  $t（止まった: $code）"; echo "$out" | tail -5; fail=1; return; fi
-  if [ -n "$want" ] && ! echo "$out" | grep -q "$want"; then echo "NG  $t（「$want」が出ない）"; echo "$out" | tail -5; fail=1; return; fi
+  if echo "$out" | grep -q "^ERR "; then echo "NG  $t（画面のエラー）"; echo "$out" | grep "^ERR " | head -5; return; fi
+  if [ $code -ne 0 ]; then echo "NG  $t（止まった: $code）"; echo "$out" | tail -5; return; fi
+  if [ -n "$want" ] && ! echo "$out" | grep -q "$want"; then echo "NG  $t（「$want」が出ない）"; echo "$out" | tail -5; return; fi
   echo "OK  $t"
+}
+run() { # 前に付けた CASE=… などは、そのまま同時に流す試験へ渡る
+  n=$((n+1))
+  while [ "$(jobs -rp | wc -l)" -ge "$JOBS" ]; do wait -n 2>/dev/null || sleep 0.2; done
+  one "$@" > "$OUT/$(printf %04d $n)" &
 }
 run style_guard
 run ui_guard
@@ -157,4 +166,6 @@ run card_rules "dobon play 赤井>青木(ドボン)>黄田>赤井>黄田 | 赤�
 SIZES=390x844 run host_final "ボタン「終える」 問題の欄: 隠れる"
 run lite_pages "軽いページ: 全部同じ"
 run sw_offline "電波なし: 見た目あり 動きあり"
+wait
+for f in "$OUT"/*; do cat "$f"; grep -q "^NG" "$f" && fail=1; done
 exit $fail

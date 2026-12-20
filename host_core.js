@@ -1832,9 +1832,15 @@ window.App.GrowText = {
         }
         el.removeAttribute('wrap');
         if (!el.offsetParent) return; // 見えていない時は、見えた時に合わせる
+        // 測る間に欄が一瞬縮むと、外側の巻き位置がずれて書くたびに画面が動いていた — 位置を覚えて戻す
+        const keep = [];
+        for (let p = el.parentElement; p; p = p.parentElement) if (p.scrollTop) keep.push([p, p.scrollTop]);
+        const wy = window.scrollY;
         el.style.setProperty('height', 'auto', 'important');
         const h = el.scrollHeight;
         if (h > 0) el.style.setProperty('height', h + 'px', 'important');
+        keep.forEach(([p, y]) => { if (p.scrollTop !== y) p.scrollTop = y; });
+        if (window.scrollY !== wy) window.scrollTo(window.scrollX, wy);
         // PCのプレビューの行は高さを分け合うので、折り返した行だけ文字の分まで広げる
         const row = el.closest('#creator-monitor-preview .assoc-row, #creator-monitor-preview .multi-row, #creator-monitor-preview .sort-row');
         const M = window.App.CreatorMobile;
