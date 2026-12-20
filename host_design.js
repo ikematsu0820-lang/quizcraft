@@ -561,6 +561,7 @@ App.Design = {
                         </div>
                         <p style="color:#555; font-size:var(--fs-sm); margin:4px 0 0;">※この問題だけの背景</p>`;
                         })()}
+                        ${window.App.ChoiceSkin && window.App.ChoiceSkin.frameHtml ? window.App.ChoiceSkin.frameHtml(design, colorSwatch) : ''}
                     `;
                 }
 
@@ -908,11 +909,9 @@ App.Design = {
                             </div>
                             <div style="display:flex; gap:8px; align-items:center;">
                                 <input type="range" id="split-ratio-range" min="15" max="80" step="1" value="${r || 40}" style="flex:1; height:auto !important; min-height:0 !important; margin:0; accent-color:#c9a24a;">
-                                <button type="button" id="split-ratio-auto" style="flex:0 0 auto; padding:5px 10px; border-radius:6px; background:${r ? '#1b1b20' : 'rgba(201, 162, 74,0.12)'}; border:1px solid ${r ? '#3a3a42' : '#c9a24a'}; color:${r ? '#e5e5e8' : '#c9a24a'}; font-size:var(--fs-sm); cursor:pointer;">自動</button>
-                            </div>
-                            <p style="color:#555; font-size:var(--fs-sm); margin:6px 0 0;">プレビューの点線をドラッグしても変えられます</p>`;
+                                <div class="ds-seg"><button type="button" id="split-ratio-auto" class="${r ? '' : 'on'}" aria-pressed="${!r}">自動</button></div>
+                            </div>`;
                     })()}
-                    <p style="color:#555; font-size:var(--fs-sm); margin:10px 0 0;">部品ごとの文字・色・形は「文字」「部品」で変えられます</p>
                 </details>
             `;
         };
@@ -1068,6 +1067,7 @@ App.Design = {
             if (splitRange) splitRange.oninput = () => {
                 design.splitRatio = parseInt(splitRange.value);
                 const v = body.querySelector('#split-ratio-val'); if (v) v.textContent = `問題 ${design.splitRatio}％`;
+                body.querySelector('#split-ratio-auto')?.classList.remove('on');
                 if (onChange) onChange();
             };
             body.querySelector('#split-ratio-auto')?.addEventListener('click', () => { delete design.splitRatio; if (onChange) onChange(); renderBody(); });
