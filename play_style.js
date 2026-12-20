@@ -235,7 +235,7 @@ App.PlayStyle = {
         });
     },
 
-    // スライドショーの遊び方のタブ「ノンストップ／リレー／流れる4択」（2026-12-18 持ち主の指示で作り直し。早押しは一問一答と同じなのでやめた）
+    // スライドショーの遊び方「ノンストップ／リレー／流れる4択」（2026-12-18 持ち主の指示で作り直し。早押しは一問一答と同じなのでやめた）
     //   違いは問題の進み方: ノンストップは正解でも不正解でも問題が次へ流れる、リレーは問題が残って人が変わる
     //   ルールはタブで決まる（rule_engine.js normalize）。変えられるのは点と秒数（ノンストップは答える人も）だけ
     //   ノンストップ … 答える人は 全員（スマホに打つ）／順番（口頭。1人1問、間違えても次の問題は次の人へ）
@@ -243,7 +243,10 @@ App.PlayStyle = {
     //   流れる4択 … 選択肢が1つずつ流れ、流れた物はもう選べない（ふつうの択一・してる・してないはやめた）
     //   問題がある時は、ノンストップ⇔リレーの間だけ切り替えられる（流れる4択は形が違う）
     //   nonstop_turn はタブには出さない（ノンストップの「答える人: 順番」— rule_panel.js renderSlide から）
+    //   2026-12-20 持ち主の指示: ノンストップとリレーはやることが同じなので、タブは「一問一答」1つにまとめ、
+    //   どちらにするかはルールの「ゲームスタイル」で決める（rule_panel.js renderSlide）。タブは 一問一答／流れる4択
     SLIDE_KINDS: [['nonstop', 'ノンストップ', 'free_written', 'normal'], ['relay', 'リレー', 'free_oral', 'turn'], ['pick', '流れる4択', 'choice_single', 'normal'], ['nonstop_turn', '', 'free_oral', 'turn']],
+    SLIDE_TABS: [['free', '一問一答'], ['choice', '流れる4択']],
     slideGroup: function (k) { return k === 'pick' ? 'choice' : 'free'; },
     renderSlideTabs: function (C) {
         document.querySelectorAll('#slide-kind-tabs').forEach(el => el.remove());
@@ -255,16 +258,20 @@ App.PlayStyle = {
         const area = (CS && CS.active && CS.active() && document.querySelector('#cs-screen .cs-qwrap')) || document.getElementById('creator-monitor-q-area');
         if (!area || !area.parentNode) return;
         const cur = window.App.RuleEngine.slideKind(conf, t);
+        const curGroup = this.slideGroup(cur);
         const hasQs = (window.App.Data.createdQuestions || []).length > 0 || C.editingIndex !== null;
-        const kinds = this.SLIDE_KINDS.filter(([v, label]) => label && (!hasQs || this.slideGroup(v) === this.slideGroup(cur)));
+        // タブは問題の形で2つ（一問一答／流れる4択）。問題がある時は形を変えられないので、タブは出さない（選べない物は出さない）
+        const kinds = this.SLIDE_TABS.filter(([g]) => !hasQs || g === curGroup);
+        if (kinds.length < 2) return;
         const tabs = document.createElement('div');
         tabs.id = 'slide-kind-tabs';
         tabs.className = 'pb-style-tabs';
-        tabs.innerHTML = `<div class="seg-ctl" role="radiogroup" aria-label="遊び方">${kinds.map(([v, label]) =>
-            `<button type="button" role="radio" aria-checked="${v === cur}" data-kind="${v}" class="${v === cur ? 'on' : ''}">${label}</button>`).join('')}</div>`;
+        tabs.innerHTML = `<div class="seg-ctl" role="radiogroup" aria-label="遊び方">${kinds.map(([g, label]) =>
+            `<button type="button" role="radio" aria-checked="${g === curGroup}" data-kind="${g}" class="${g === curGroup ? 'on' : ''}">${label}</button>`).join('')}</div>`;
         area.parentNode.insertBefore(tabs, area);
         tabs.querySelectorAll('button').forEach(b => {
-            b.onclick = () => { if (b.dataset.kind !== cur) this.switchSlide(C, cur, b.dataset.kind); };
+            // 一問一答に切り替えた時はノンストップ（最初の遊び方）から
+            b.onclick = () => { if (b.dataset.kind !== curGroup) this.switchSlide(C, cur, b.dataset.kind === 'free' ? 'nonstop' : 'pick'); };
         });
     },
     switchSlide: function (C, from, to) {
@@ -312,7 +319,7 @@ App.PlayStyle = {
                 } catch (e) { /* noop */ }
             }
         };
-        if (same || !window.App.ModeTabs) go(); else window.App.ModeTabs.guard('slide', from, to, go);
+        if (same || !window.App.ModeTabs) go(); else window.App.ModeTabs.guard('slide', this.slideGroup(from), this.slideGroup(to), go);
     },
 
     // 流れる4択に〇×の形は使えない（選べない物は出さない）

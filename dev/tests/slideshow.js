@@ -21,10 +21,17 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   const made = await p.evaluate(() => { const c = App.Data.currentConfig; return [App.CreatorMobile.formatLabel().name, c.mode, c.gameType, c.timerKind, c.timeLimitSeconds, App.Creator.currentType].join('/'); });
   await p.evaluate(() => App.CreatorMobile.openSheet('rules', 'format')); await p.waitForTimeout(500);
   const main = await p.evaluate(() => [...document.querySelectorAll('#creator-inline-rules .rp-head, #creator-inline-rules .rp-row-label, #creator-inline-rules .rp-fixed')].filter(e => e.offsetParent).map(e => e.textContent.trim()).join(' / '));
-  // 遊び方のタブ: ノンストップ（最初・全員）→ ノンストップの順番 → リレー（順番・1人ずつの時間・過ぎたら次の人へ）→ 流れる4択。ルールは点と秒数だけ
+  // 遊び方のタブ（一問一答／流れる4択）: ノンストップ（最初・全員）→ ノンストップの順番 → リレー（順番・1人ずつの時間・過ぎたら次の人へ）→ 流れる4択。ルールは点と秒数だけ
   const tabs = await p.evaluate(() => [...document.querySelectorAll('#slide-kind-tabs button')].map(b => b.textContent + (b.classList.contains('on') ? '*' : '')).join('/'));
   const rulesOf = () => p.evaluate(() => [...document.querySelectorAll('#creator-inline-rules .rp-head, #creator-inline-rules .rp-row-label, #creator-inline-rules .rp-nav')].filter(e => e.offsetParent).map(e => e.textContent.trim()).join(','));
-  const sw = async (k) => { await p.evaluate((k) => document.querySelector(`#slide-kind-tabs [data-kind="${k}"]`).click(), k); await p.waitForTimeout(500); await p.evaluate(() => App.CreatorMobile.openSheet('rules', 'format')); await p.waitForTimeout(400); };
+  // 2026-12-20: タブは 一問一答／流れる4択。ノンストップ⇔リレーはルールのゲームスタイル
+  const sw = async (k) => {
+    if (k === 'relay') {
+      await p.evaluate(() => App.CreatorMobile.openSheet('rules', 'format')); await p.waitForTimeout(400);
+      await p.evaluate(() => document.querySelector('#creator-inline-rules [data-rp="slidestyle"][data-val="relay"]').click());
+    } else await p.evaluate((k) => document.querySelector(`#slide-kind-tabs [data-kind="${k === 'pick' ? 'choice' : 'free'}"]`).click(), k);
+    await p.waitForTimeout(500); await p.evaluate(() => App.CreatorMobile.openSheet('rules', 'format')); await p.waitForTimeout(400);
+  };
   const st = () => p.evaluate(() => { const c = App.Data.currentConfig; return `${App.Creator.currentType}/${c.mode}/${c.timeLimitEnabled}/${c.answerSec || 0}/${c.answerSecOnExpire || '-'}/${App.PlayStyle.shortLabel()}`; });
   const kinds = [];
   // ノンストップの答える人: 順番（口頭で1人1問）
