@@ -469,7 +469,7 @@ App.RulePanel = {
             basic = this.row('先着', `<div style="display:flex; gap:10px; flex-wrap:wrap;">${this.num('rp-first-n', n, '人まで', { min: 1 })}${this.num('rp-first-pts', pts, '点')}</div>`);
         } else if (st === 'bet') {
             // 持ち点まで賭ける。0点の人が賭けられる点
-            basic = this.result('正解で＋賭け点・誤答で−賭け点') + this.row('0点の人', this.num('rp-bet-zero', RE.betMax(conf, 0), '点まで', { min: 1 }));
+            basic = this.result('正解で＋賭け点・誤答で−賭け点') + this.row('0点の人の賭け', this.num('rp-bet-zero', RE.betMax(conf, 0), '点まで', { min: 1 }));
         } else if (st === 'time') {
             basic = this.row('1秒あたり', this.num('rp-time-per', Number(conf.timePtsPer) || 1, '点', { min: 1 }));
         } else {
@@ -749,6 +749,14 @@ App.RulePanel = {
                     ${this.num('rp-win-target', Number(conf.winTarget) || 5, '', { min: 1 })}
                     ${RE.can('winByCorrect', ctx).ok ? this.select('rp-win-by', [{ v: 'score', t: '点' }, { v: 'correct', t: '問正解' }], by) : '<span class="rp-num-unit">点</span>'}
                 </div>`);
+            // 問題の数×点で届かない目標は知らせる（4問×1点で5点の勝ち抜けにしていた F8）— 一律の配点の時だけ数えられる
+            const nQ = ((window.App.Data && window.App.Data.createdQuestions) || []).length;
+            const tgt = Number(conf.winTarget) || 5;
+            if (nQ > 0 && by === 'correct' && nQ < tgt) basic += this.result(`${nQ}問では届かない`);
+            else if (nQ > 0 && by === 'score' && (conf.scoreType || 'uniform') === 'uniform') {
+                const per = conf.uniformPts !== undefined && conf.uniformPts !== '' ? Number(conf.uniformPts) || 0 : 1;
+                if (nQ * per < tgt) basic += this.result(`${nQ}問×${per}点では届かない`);
+            }
             adv = this.row('失格', this.num('rp-win-dq', Number(conf.winDqMisses) || 0, '回ミス', { zero: 'なし' }));
             adv += this.row('終了', this.num('rp-win-quota', Number(conf.winQuota) || 0, '人勝ち抜け', { zero: '最後まで' }));
         } else if (gt === 'timerace') {
@@ -773,8 +781,10 @@ App.RulePanel = {
         bind('rp-result-each', v => { conf.resultEachQ = v; });
         bind('rp-surv-end', v => { conf.survivalEndCount = Math.max(0, parseInt(v) || 0); });
         bind('rp-surv-all', v => { conf.survivalAllOut = v === 'out' ? 'out' : 'keep'; });
-        bind('rp-win-target', v => { conf.winTarget = Math.max(1, parseFloat(v) || 5); });
-        bind('rp-win-by', v => { conf.winBy = v; });
+        // 目標を変えたら「届かない」の知らせを出し直す
+        const rebind = (id, fn) => { const el = box.querySelector('#' + id); if (el) el.onchange = () => { fn(el.value); this.changed(); }; };
+        rebind('rp-win-target', v => { conf.winTarget = Math.max(1, parseFloat(v) || 5); });
+        rebind('rp-win-by', v => { conf.winBy = v; });
         // 失格の有無で誤答の「部分点の人」が出入りするので、0 をまたいだら描き直す
         const wdq = box.querySelector('#rp-win-dq');
         if (wdq) wdq.onchange = () => { const was = Number(conf.winDqMisses) > 0; conf.winDqMisses = Math.max(0, parseInt(wdq.value) || 0); if (was !== conf.winDqMisses > 0) this.changed(); else this.soft(); };

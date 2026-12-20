@@ -301,11 +301,11 @@ App.RuleEngine = {
         if (conf.sortPartial && conf.sortPartial !== 'none' && !this.can('sortPartial', ctx).ok) conf.sortPartial = 'none';
         if (conf.scoreType === 'ranked' && !this.can('scoreRanked', ctx).ok) {
             conf.scoreType = 'uniform';
-            changed.push('今の解答権に合わない配点「早い人ほど高得点」を「一律」に戻しました');
+            changed.push('配点「早い人ほど高得点」→「一律」（今の解答権に合わない）');
         }
         if (conf.scoreType === 'bet' && !this.can('scoreBet', ctx).ok) {
             conf.scoreType = 'uniform';
-            changed.push('今の解答権では配点「賭ける」が使えないので「一律」に戻しました');
+            changed.push('配点「賭ける」→「一律」（今の解答権に合わない）');
         }
         if (conf.scoreType === 'hint' && !this.can('scoreHint', ctx).ok) {
             conf.scoreType = 'uniform';
@@ -344,7 +344,7 @@ App.RuleEngine = {
         if (conf.gameType === 'timerace') {
             if (!this.can('timeRace', ctx).ok) {
                 conf.gameType = 'score';
-                changed.push('今の解答権・答え方では「タイムレース」が使えないので「最高得点で勝利」に戻しました');
+                changed.push('勝敗「タイムレース」→「得点制」（今の解答権に合わない）');
             } else {
                 // 正解数で競い、同じなら速い人が上 — 配点は1問1点に固定
                 conf.scoreType = 'uniform';
