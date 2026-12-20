@@ -80,19 +80,19 @@
 
 /* 問題付き: 選んだパネルの問題を盤面の上に大きく */
 .pbv-qcard {
-    position: absolute; left: 8%; right: 8%; top: 24%; z-index: 5;
-    display: flex; flex-direction: column; gap: 2cqh; padding: 3cqh 4cqw; border-radius: 2cqh;
+    position: absolute; left: 6%; right: 6%; top: 20%; bottom: 12%; z-index: 5; /* 盤面の上いっぱいに（前は帯ほどで小さかった F2） */
+    display: flex; flex-direction: column; justify-content: center; gap: 3cqh; padding: 3cqh 4cqw; border-radius: 2cqh;
     background: linear-gradient(180deg, #0f1d44 0%, #0a1430 100%); border: 0.6cqh solid #fbbf24;
     box-shadow: 0 2cqh 6cqh rgba(0,0,0,0.7), 0 0 4cqh rgba(251,191,36,0.35);
     animation: pbvQIn 0.35s cubic-bezier(0.2, 1.3, 0.4, 1) both;
 }
 @keyframes pbvQIn { from { transform: scale(0.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-.pbv-qhead { display: flex; align-items: center; gap: 1.5cqw; color: #fbbf24; font-weight: 900; font-size: 4.5cqh; }
+.pbv-qhead { display: flex; align-items: center; justify-content: center; gap: 1.5cqw; color: #fbbf24; font-weight: 900; font-size: 6cqh; }
 .pbv-qno { color: #1b1300; background: #fbbf24; border-radius: 99px; padding: 0.1em 0.55em; font-family: 'Arial Black', sans-serif; font-size: 0.8em; }
-.pbv-qtext { color: #fff; font-weight: 900; font-size: 7cqh; line-height: 1.35; text-align: center; text-shadow: 0 0.3cqh 0.6cqh rgba(0,0,0,0.6); word-break: break-word; }
+.pbv-qtext { color: #fff; font-weight: 900; font-size: 9.5cqh; line-height: 1.35; text-align: center; text-shadow: 0 0.3cqh 0.6cqh rgba(0,0,0,0.6); word-break: break-word; }
 /* 不正解のあと（同じ問題で次の人が答える）は、盤面を隠さないよう上の題の帯に縮める */
-.pbv-qcard.mini { top: 3cqh; bottom: auto; left: 4%; right: 4%; flex-direction: row; align-items: center; gap: 2cqw; padding: 1.4cqh 2.4cqw; animation: none; background: rgba(10, 20, 48, 0.94); }
-.pbv-qcard.mini .pbv-qhead { font-size: 3cqh; flex: none; }
+.pbv-qcard.mini { top: 3cqh; bottom: auto; left: 4%; right: 4%; flex-direction: row; justify-content: flex-start; align-items: center; gap: 2cqw; padding: 1.4cqh 2.4cqw; animation: none; background: rgba(10, 20, 48, 0.94); }
+.pbv-qcard.mini .pbv-qhead { font-size: 3cqh; flex: none; justify-content: flex-start; }
 .pbv-qcard.mini .pbv-qtext { font-size: 3.6cqh; text-align: left; }
 .pbv-qcard.mini .pbv-qimg { display: none; }
 

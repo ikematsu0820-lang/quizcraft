@@ -138,6 +138,7 @@ run monitor_grow "2択 1.60倍 切れ0 | 4択 1.10倍 切れ0 | カード8枚 1.
 run player_pc "早押し: 上の帯 97% 押せる所 横98% 左12 | 並べ替え5つ: 上の帯 97% 送信 画面の中"
 run player_color "金の早押し: PUSH 金 | 金の並べ替え: 札 rgb(212, 175, 55) 決定 rgb(212, 175, 55) 字 rgb(17, 17, 17) | 標準のセットの早押し: PUSH 水色"
 run rank_pick "hb judge あなた:win/6/3回 外れ:lose/0 順違い:lose/0 早当て:win/10/1回"
+run rank_rules_live "券種を足す=欄あり ヒット＆ブロー=欄あり"
 run rank_bet "判定: あなた:umatan:win/24 x:umatan:lose/0 y:umatan:lose/0 z:fuku:win/1 w:fuku:win/1 v:tri:win/10"
 run rank_bet "作る: 予想\* ヒット＆ブロー | 券種 順位\* 顔ぶれ 単勝"
 run rank_desk "選ぶ: 馬単あなた,複勝太郎,花子 | あなた 馬単：メロン → いちご"

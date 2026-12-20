@@ -280,6 +280,7 @@ App.RankPick = {
                 this.renderBetPick(C, document.getElementById('rank-bet-pick'));
                 const CI = window.App.CreatorInput;
                 if (CI && CI.sectionLabels) CI.sectionLabels();
+                if (C.renderRulesSection) C.renderRulesSection(); // ヒット＆ブローの設定欄もすぐ出す（F3）
             };
         });
     },
@@ -304,6 +305,7 @@ App.RankPick = {
             if (!next.length) return; // 1つは残す
             C.rankBets = next; this.renderBetPick(C, box);
             const CI = window.App.CreatorInput; if (CI && CI.sectionLabels) CI.sectionLabels();
+            if (C.renderRulesSection) C.renderRulesSection(); // ルールの点の欄も今の券種に（前は保存するまで変わらなかった F3）
         }; });
     },
     // 開いた問題・セットから、順位予想かを決める

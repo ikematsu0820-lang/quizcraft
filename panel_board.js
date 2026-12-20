@@ -520,7 +520,7 @@ App.PanelBoard = {
             if (!r) { html += `<button type="button" class="pbg-cell pbg-slot" data-k="${k}"><b>${k + 1}</b>${fiveByFive ? '' : '<span>＋</span>'}</button>`; continue; }
             const a = val(r, '.pb-answer'), lab = val(r, '.pb-label'), q = this.panelQ ? val(r, '.pb-pq') : a;
             const cls = (a && q ? ' has' : (a || q || lab ? ' part' : '')) + (k === this._nSel ? ' on' : '');
-            html += `<button type="button" class="pbg-cell${cls}" data-k="${k}"><b>${k + 1}</b><span>${this.esc((lab || a).slice(0, 12))}</span></button>`;
+            html += `<button type="button" class="pbg-cell${cls}" data-k="${k}"><b>${k + 1}</b><span>${this.esc(lab.slice(0, 12))}</span></button>`; // 表が空なら番号だけ（モニターと同じ。前は答えが出ていた F2）
         }
         grid.innerHTML = html;
         // 「＋」は盤面（グレーの地）の外の下に（2026-12-19 持ち主。前は盤面の中の1マスで、マスと紛れた）
@@ -564,7 +564,8 @@ App.PanelBoard = {
         const pv = document.getElementById('creator-monitor-preview');
         if (this._fitRO) { this._fitRO.disconnect(); this._fitRO = null; }
         if (!pv) return;
-        if (!on) { if (pv.dataset.pbFit) { pv.style.paddingTop = '56.25%'; delete pv.dataset.pbFit; } return; }
+        if (!on) { const f0 = document.getElementById('creator-form-container'); if (f0) f0.style.rowGap = '';
+            if (pv.dataset.pbFit) { pv.style.paddingTop = '56.25%'; delete pv.dataset.pbFit; } return; }
         const fc = document.getElementById('creator-form-container');
         // 番号の盤面（25マスなど）も、枠の中で切れないように
         const board = document.getElementById('pbq-board') || document.getElementById('pb-list');
@@ -573,6 +574,8 @@ App.PanelBoard = {
             if (!pv.isConnected || !board.isConnected) return;
             pv.style.paddingTop = '56.25%';
             fc.style.overflowY = 'auto';
+            // PC: 欄の間の 1% は高さに数えられず、下の行が切れて1行しか見えなかった（F2）— 盤面の時は決まった間に
+            if (!document.getElementById('creator-view')?.classList.contains('cm-on')) fc.style.rowGap = '6px';
             const extra = fc.scrollHeight - fc.clientHeight;
             if (extra > 0) { pv.style.paddingTop = `${pv.offsetHeight + extra + 8}px`; pv.dataset.pbFit = '1'; pv.style.paddingTop = `${pv.offsetHeight + 40}px`; fc.style.overflowY = 'visible'; } // 盤面の下の余白の分も足し、枠の中ではスクロールさせない
         };
@@ -1547,7 +1550,7 @@ App.PanelBoard = {
                     <div class="pbv-qcard${o.last && o.last.ok === false && o.last.idx === pb.sel ? ' mini' : ''}">
                         <div class="pbv-qhead">${esc(sel.label || '')}<span class="pbv-qno">${esc(sel.pts ?? '')}</span></div>
                         ${q.panels && q.panels[pb.sel] && q.panels[pb.sel].img ? `<img class="pbv-qimg" src="${q.panels[pb.sel].img}" alt="">` : ''}
-                        <div class="pbv-qtext">${esc(pb.selQ)}</div>
+                        <div class="pbv-qtext"${(() => { if (o.last && o.last.ok === false && o.last.idx === pb.sel) return ''; const n = String(pb.selQ || '').length + (q.panels && q.panels[pb.sel] && q.panels[pb.sel].img ? 30 : 0); return n > 20 ? ` style="font-size:${n <= 36 ? 7.5 : n <= 60 ? 6.5 : n <= 100 ? 5.2 : 4.5}cqh;"` : ''; })()}>${esc(pb.selQ)}</div>
                     </div>` : ''}
                     ${App.PanelBoard.legendHtml(pb, esc, 'pbv-legend')}
                     <div class="pbv-foot">${pb.finished ? (pb.revealAll ? '答え' : 'ボード終了') : st.currentAnswererName ? `解答者 <b>${esc(st.currentAnswererName)}</b>` : st.isBuzzActive ? '早押し受付中' : ''}</div>
