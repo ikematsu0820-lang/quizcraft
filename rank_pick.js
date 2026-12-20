@@ -426,6 +426,8 @@ App.RankPick = {
             send.classList.toggle('btn-primary', full);
             paintLog();
         };
+        // 「選び直す」で同じ欄に戻った時 — 券種で決定した印を外して、また選べるように（前は戻っても押せなかった 2026-12-20 17時）
+        this._reopen = () => { if (mode !== 'hb' && hb.done) { hb.done = false; paint(); } };
         items.forEach(it => {
             const b = document.createElement('button');
             b.type = 'button';

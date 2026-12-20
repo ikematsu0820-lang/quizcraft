@@ -1783,6 +1783,7 @@ function handleNormalResponseUI(p, quizArea, waitMsg) {
             const keepInPlace = !!currentQuestion && (currentQuestion.type === 'choice' || /^(multi|ranking)/.test(currentQuestion.type || ''));
             if (isReanswering) {
                 quizArea.classList.remove('hidden');
+                if (currentQuestion && currentQuestion.rp && window.App.RankPick && window.App.RankPick._reopen) window.App.RankPick._reopen();
                 unlockChoices();
                 const area = document.getElementById('change-btn-area');
                 if (area) area.innerHTML = '';
