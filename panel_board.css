@@ -16,7 +16,7 @@
 .pbp-blank { border-radius: 10px; background: rgba(255,255,255,0.05); min-height: 44px; }
 .pbv-panel {
     position: relative; min-width: 0; min-height: 0; overflow: hidden;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.4em;
+    display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 0.4em; /* safe: 中身が多くても上へはみ出さない（番号・点の札に重なった 2026-12-19 試した人） */
     border-radius: 1.4cqh; padding: 1.5em 0.6em 0.6em; /* 上は番号と点の分をあける（前は番号が問題文に重なった 2026-12-19） */
     /* パネルの色はテーマから（--pb-bg など。panel_board.js vars）— 光沢は上にかぶせる */
     background-color: var(--pb-bg, #1b2f63);
@@ -34,6 +34,10 @@
 .pbv-pts { position: absolute; top: 0.4em; right: 0.5em; font-size: 0.6em; line-height: 1; color: #fbbf24; background: rgba(0,0,0,0.45); border-radius: 99px; padding: 0.2em 0.5em; }
 .pbv-big { font-size: 2em; line-height: 1; opacity: 0.9; font-family: 'Arial Black', sans-serif; text-shadow: 0 0.1em 0.2em rgba(0,0,0,0.6); }
 .pbv-label { font-size: 1em; line-height: 1.2; text-shadow: 0 0.2em 0.4em rgba(0,0,0,0.6); word-break: break-all; }
+/* 長い表の字は小さく・3行まで（済のマスは2行まで） */
+.pbv-label.pbv-long { font-size: 0.7em; }
+.pbv-label { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; max-width: 100%; }
+.pbv-panel.stamped .pbv-label { -webkit-line-clamp: 2; }
 .pbv-ans { font-size: 1.05em; line-height: 1.15; word-break: break-all; }
 .pbv-sub { font-size: 0.5em; opacity: 0.85; }
 .pbv-panel.sel {
@@ -105,7 +109,8 @@
 .pbp-res.ok { background: #00b894; }
 .pbp-res.ng { background: #d63031; }
 .pbp-buzz { width: 100%; padding: 10px; border: none; border-radius: 999px; font-size: 1.3em; font-weight: 900; color: #fff; background: radial-gradient(circle at 30% 30%, #ff6b6b, #c0392b); box-shadow: 0 5px 0 #7f1d1d; cursor: pointer; }
-.pbp-grid { flex: 1; min-height: 0; overflow-y: auto; display: grid; gap: 6px; align-content: start; padding-bottom: 8px; }
+.pbp-grid { flex: 1; min-height: 0; overflow-y: auto; display: grid; gap: 6px; align-content: stretch; grid-auto-rows: minmax(54px, 1fr); padding-bottom: 8px; } /* マスは下まで広げる（前は上半分だけ 2026-12-19 試した人） */
+.pbp-pts { position: absolute; top: 3px; right: 6px; font-size: 0.75em; color: #fbbf24; font-weight: 900; }
 .pbp-panel {
     position: relative; min-height: 54px; padding: 6px; border: none; border-radius: 10px; cursor: pointer;
     display: flex; flex-direction: column; align-items: center; justify-content: center;

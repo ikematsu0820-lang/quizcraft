@@ -196,6 +196,7 @@ const PlayerSession = {
     save(room, id, name) {
         if (this.isTest(room)) return;
         try { localStorage.setItem(PLAYER_SESSION_KEY, JSON.stringify({ room, id, name, at: Date.now() })); } catch (e) { /* noop */ }
+        try { sessionStorage.setItem(PLAYER_SESSION_KEY, id); } catch (e) { /* noop */ } // このタブで入った人
         try { localStorage.setItem('qs_player_last_name', name); } catch (e) { /* noop */ }
     },
     read() {
@@ -206,6 +207,9 @@ const PlayerSession = {
             return s;
         } catch (e) { return null; }
     },
+    // 覚えた参加者に戻ってよいか — 同じ名前か、このタブで入った人の時だけ
+    //   （同じブラウザの別のタブで別の名前で入ると、前の人と入れ替わっていた 2026-12-19 試した人）
+    sameTab(id) { try { return sessionStorage.getItem(PLAYER_SESSION_KEY) === id; } catch (e) { return false; } },
     clear() { try { localStorage.removeItem(PLAYER_SESSION_KEY); } catch (e) { /* noop */ } },
     lastName() { try { return localStorage.getItem('qs_player_last_name') || ''; } catch (e) { return ''; } },
 };
@@ -543,7 +547,7 @@ function joinRoom() {
         // この端末で同じ部屋に参加したことがあれば、同じ参加者として戻る
         //   （ページを開き直して「参加する」を押すと、別の人が増えていた）
         const sess = PlayerSession.read();
-        if (sess && sess.room === code && currentPlayers[sess.id]) {
+        if (sess && sess.room === code && currentPlayers[sess.id] && (currentPlayers[sess.id].name === name || PlayerSession.sameTab(sess.id))) {
             const done = () => enterGame(code, sess.id, name);
             if (currentPlayers[sess.id].name !== name) {
                 window.db.ref(`rooms/${code}/players/${sess.id}`).update({ name }).then(done, done);
@@ -1780,7 +1784,8 @@ function handleNormalResponseUI(p, quizArea, waitMsg) {
             }
         } else {
             // 解答済み＆修正不可
-            const isMulti = currentQuestion && currentQuestion.type === 'multi';
+            // 多答・ランキングは答えのマスを見せたまま（前は形式の名前 multi_written などで外れ、送るとマスが隠れた 2026-12-19 試した人）
+            const isMulti = !!currentQuestion && /^(multi|ranking)/.test(currentQuestion.type || '');
             if (!isMulti) quizArea.classList.add('hidden');
 
             waitMsg.classList.remove('hidden');
@@ -1795,10 +1800,14 @@ function handleNormalResponseUI(p, quizArea, waitMsg) {
                 const oralArea = document.getElementById('player-oral-done-area');
                 if (oralArea) oralArea.classList.add('hidden');
                 waitMsg.style.marginTop = "10px";
+                // 書く欄と送信は隠し、答えのマスだけ見せる（判定を待つ間）
+                quizArea.querySelectorAll('.pm-input').forEach(e => e.classList.add('hidden'));
+                waitMsg.innerHTML = `<b>解答しました</b><br>${mine ? `あなたの解答：${mine}<br>` : ''}判定を待っています`;
             }
         }
     } else {
         unlockChoices();
+        quizArea.querySelectorAll('.pm-input').forEach(e => e.classList.remove('hidden'));
         const area = document.getElementById('change-btn-area');
         if (area) area.innerHTML = '';
 
@@ -2700,11 +2709,12 @@ function renderPlayerQuestion(q, roomId, playerId) {
         // next one (repeated single-entry, same shape as before).
         if (q.type === 'multi_written' || q.type === 'ranking_written' || q.type === 'assoc_written') {
             const pad = createHandwritingCanvas();
+            pad.el.classList.add('pm-input');
             inputCont.appendChild(pad.el);
             requestAnimationFrame(() => pad.initSize());
 
             const sub = document.createElement('button');
-            sub.className = 'btn-primary btn-block';
+            sub.className = 'btn-primary btn-block pm-input';
             sub.textContent = '送信';
             sub.style.marginBottom = '20px'; // Space before grid
             sub.onclick = () => {

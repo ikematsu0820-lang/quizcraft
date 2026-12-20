@@ -80,6 +80,8 @@ WRITE=1 SEQ=ok,ok,ok CASE=assocw CONF='{"mode":"normal"}' run turn_skip "あな�
 STEPS=14 SEQ=ng,a0,a0,ng,a0 CASE=multi CONF='{"gameType":"survival","survivalLives":1}' run turn_skip "6 「正解者を表示」を押すと.*Aさん（仮）:0脱落 Bさん（仮）:1脱落"
 STEPS=6 SEQ=ng,a0 CASE=multi CONF='{"mode":"nominate"}' run turn_skip "不正解 また指名されたら答えられます"
 STEPS=6 SEQ=a0,show CASE=multi CONF='{"mode":"turn"}' run turn_skip "4 「正解者を表示」を押すと.*reveal_correct 解答者=Bさん"
+NOBOTS=1 WRITE=1 STEPS=5 SEQ=a0,a0 CASE=multiw run turn_skip "4 あなた さんの解答を判定.*あなた:1 .*あなたの番です 書いて"
+NOBOTS=1 WRITE=1 STEPS=4 SEQ=a0,a0 CASE=multiw run turn_skip "^3 .*あなたの画面: .* 1 ????? 2 ????? 3 ????? 解答しました"
 SEQ=ng,ok CASE=assoc CONF='{"mode":"nominate"}' run turn_skip "4 .*答える人を指名"
 SEQ=a0,a0,ng,a0 CASE=multi run turn_skip "reveal_player 解答者=- Aさん（仮）:2/win Bさん（仮）:1/win あなた:0"
 HOLD=30 WAIT=2600 SEQ=a0,dup,a0 CASE=multi CONF='{"mode":"buzz"}' run turn_skip "answering 解答者=- .*/lose.* 1 りんご 2 "

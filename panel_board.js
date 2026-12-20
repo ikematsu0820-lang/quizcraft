@@ -1483,7 +1483,7 @@ App.PanelBoard = {
                             const img = q.panels && q.panels[i] && q.panels[i].img;
                             // 画像を表に: 開く前から画像。済・正解: 表のまま判を押す
                             const faceImg = pb.imgFront && img ? `<img class="pbv-img pbv-face-img" src="${img}" alt="">` : '';
-                            const face = faceImg || (p.label ? `<span class="pbv-label">${esc(p.label)}</span>` : `<span class="pbv-big">${i + 1}</span>`);
+                            const face = faceImg || (p.label ? `<span class="pbv-label${String(p.label).length > 8 ? ' pbv-long' : ''}">${esc(p.label)}</span>` : `<span class="pbv-big">${i + 1}</span>`);
                             return `<div class="pbv-panel ${cls}${p.c ? ' own' : ''}${isSel ? ' sel' : ''}${inLine ? ' line' : ''}${p.stamp ? ' stamped' : ''}${faceImg ? ' imgface' : ''}${anim}"${p.c ? ` style="--own:${p.c}"` : ''}>
                                 ${p.label || faceImg || (p.answer !== null && p.answer !== undefined) ? `<span class="pbv-no">${i + 1}</span>` : ''}
                                 ${!pb.board && !pb.countScore && p.pts !== null && p.pts !== undefined && p.pts !== '' && !isNaN(Number(p.pts)) ? `<span class="pbv-pts">${esc(p.pts)}点</span>` : ''}
@@ -1669,6 +1669,7 @@ function renderPlayerPanelBoard(st, p) {
         const face = pp.stamp ? `${pp.label ? esc(pp.label) + ' ' : ''}${esc(pp.stamp)}` : pp.answer !== null && pp.answer !== undefined ? esc(pp.answer) : pb.board ? esc(pp.pts ?? '') : (pp.label ? esc(pp.label) : '？');
         return `<button type="button" class="pbp-panel ${pp.r || ''} ${pp.c ? 'own' : ''} ${sel ? 'sel' : ''}" data-i="${i}" ${!mine || done ? 'disabled' : ''}${pp.c ? ` style="--own:${pp.c}"` : ''}>
             ${pb.board ? '' : `<span class="pbp-no">${i + 1}</span>`}
+            ${!pb.board && !pb.countScore && pp.pts !== null && pp.pts !== undefined && pp.pts !== '' && !isNaN(Number(pp.pts)) ? `<span class="pbp-pts">${esc(pp.pts)}点</span>` : ''}
             <span class="pbp-label">${face}</span>
         </button>`;
     };

@@ -2937,6 +2937,7 @@ App.Studio = {
                 }
                 App.Ui.showToast(`正解！次は ${nextPlayerName} さんの番です`);
                 this.startAnswerTimer(nextPlayerId); // 次の人の時計（答える人の時計・持ち時間）
+                this._freshTurn(roomId, nextPlayerId, nextPlayerId === turnPlayerId);
             }
         }
 
@@ -3173,6 +3174,24 @@ App.Studio = {
     // 得点の計算はどの解答権でも rule_engine.js の同じ式で
     // ---------------------------------------------------------
     // この問題で何番目の正解者か（先着・傾斜用）と、連続正解・連想のヒント数
+    // 多答を順番に: 番が回ってきた人の前の答え・結果を消して、書く欄（答える画面）に戻す
+    //   前は残ったままで、1人の時や2周目に「正解」のまま止まり、書く欄が戻らなかった（2026-12-19 試した人）
+    //   同じ人に戻る時は、正解・不正解の表示を少し見せてから
+    _freshTurn: function (roomId, pid, same) {
+        if (!pid) return;
+        const qi = App.State.currentQIndex;
+        const run = () => {
+            if (App.State.currentQIndex !== qi || ![2, 3].includes(this.currentStepId)) return;
+            // 答えが全部開いた（この問題は終わり）なら消さない — 最後に答えた人の「正解」を残す
+            const q = (App.Data.studioQuestions || [])[qi] || {};
+            const list = Array.isArray(q.correct) ? q.correct : [q.correct];
+            const open = this.revealedMultiIndices || {};
+            if (list.length && list.every((_, i) => open[i])) return;
+            window.db.ref(`rooms/${roomId}/players/${pid}`).update({ lastAnswer: null, lastResult: null });
+        };
+        if (same) setTimeout(run, 1500); else run();
+    },
+
     _correctPts: function (p, q) {
         const RE = window.App.RuleEngine;
         const conf = App.Data.currentConfig || {};
@@ -4723,6 +4742,9 @@ App.Studio = {
             } else if (noData && q && ['choice', 'sort'].includes(q.type)) {
                 // ボタンで答える形式（択一・ダウト・並べ替え）— まだ選んでいない。選べば自動で判定する
                 body = `<div style="color:#111; font-size:18px; font-weight:900; text-align:center;">選んでいます…<br><span style="font-size:13px; color:#555;">選ぶと自動で判定します</span></div>`;
+            } else if (noData && q && /_written$/.test(q.type || '')) {
+                // 手書き — まだ送っていない（前は手書きでも「口頭の解答を聞いて」と出た 2026-12-19 試した人）
+                body = `<div style="color:#111; font-size:20px; font-weight:900; text-align:center;">書いています…<br><span style="font-size:14px; color:#555;">送ると、ここに出ます</span></div>`;
             } else if (noData) {
                 // 口頭（早押し/順番）— 解答は声で聞いて判定
                 body = `<div style="color:#111; font-size:20px; font-weight:900; text-align:center;">${mode === 'buzz' ? '早押し' : '解答中'}<br><span style="font-size:14px; color:#555;">口頭の解答を聞いて〇✕</span></div>`;
@@ -5126,6 +5148,7 @@ App.Studio = {
                     const msg = isDobon ? 'セーフ。' : isCorrect ? "正解！" : "不正解...";
                     App.Ui.showToast(`${msg} 次は ${nextPlayerName} さんの番です`);
                     this.startAnswerTimer(nextPlayerId); // 次の人の時計（答える人の時計・持ち時間）
+                    if (isMulti) this._freshTurn(roomId, nextPlayerId, nextPlayerId === playerId);
 
                     // Update sub-info UI
                     const info = document.getElementById('studio-sub-info');

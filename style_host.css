@@ -3430,9 +3430,9 @@ input:checked+.pro-slider:before {
     z-index: 6000;
 }
 
-.view {
+.view:not(#host-control-view) {
     padding-bottom: 120px !important;
-    /* Space for sticky bar */
+    /* Space for sticky bar（司会者の画面は除く — 帯の下に黒い帯が残った） */
 }
 
 /* Hide flow nav */
@@ -3493,8 +3493,9 @@ input:checked+.pro-slider:before {
     color: #fff;
 }
 
-/* Ensure views have space for the flow-nav */
-.view {
+/* Ensure views have space for the flow-nav
+   司会者の画面は除く — 下の余白の上で進行のボタンの帯が止まり、帯の下に黒い帯が残っていた（2026-12-19 試した人） */
+.view:not(#host-control-view) {
     padding-bottom: 110px !important;
 }
 

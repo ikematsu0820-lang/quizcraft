@@ -12,6 +12,7 @@ const QS = {
   choice: { type: 'choice', q: '日本一大きい湖は？', c: ['琵琶湖', '霞ヶ浦', '浜名湖', '宍道湖'], correct: [0], correctIndex: 0 },
   freew: { type: 'free_written', q: '日本の首都は？', correct: ['東京'] },
   free: { type: 'free_oral', q: '日本の首都は？', correct: ['東京'] },
+  multiw: { type: 'multi_written', q: '果物の名前', c: ['りんご', 'バナナ', 'ぶどう'], correct: ['りんご', 'バナナ', 'ぶどう'] },
   multi: { type: 'multi_oral', q: '果物の名前', c: ['りんご', 'バナナ', 'ぶどう'], correct: ['りんご', 'バナナ', 'ぶどう'] },
   rank: { type: 'sort', rp: 'bet', bets: ['tri'], bet: 'tri', q: '売上ランキング', c: ['いちご', 'りんご', 'みかん', 'もも', 'ぶどう'], correct: '' },
 };
@@ -25,7 +26,7 @@ const QS = {
   p.on('pageerror', e => console.log('ERR', e.message));
   await ctx.route(/gstatic|googleapis\.com\/(?!css)|jsdelivr/, r => r.abort());
   await p.goto(APP); await p.waitForTimeout(800);
-  await p.evaluate(([conf, q, br, qn]) => { if (br) window.__botRight = br === '1'; window.App.State.currentShowId = 'S'; window.App.Trial.begin(conf, Array.from({ length: qn }, () => JSON.parse(JSON.stringify(q)))); }, [conf, QS[kind], process.env.BOTRIGHT || '', Number(process.env.QN) || 1]);
+  await p.evaluate(([conf, q, br, qn, nob]) => { if (br) window.__botRight = br === '1'; window.App.State.currentShowId = 'S'; if (nob) window.App.Trial.bots = false; window.App.Trial.begin(conf, Array.from({ length: qn }, () => JSON.parse(JSON.stringify(q)))); }, [conf, QS[kind], process.env.BOTRIGHT || '', Number(process.env.QN) || 1, !!process.env.NOBOTS]);
   await p.waitForTimeout(3000);
   const bar = () => p.evaluate(() => (document.querySelector('#trial-ov .tr-hint')?.textContent || '') + ' | ' + [...document.querySelectorAll('#trial-ov .tr-b')].map(x => x.textContent).join(' / '));
   const st = () => p.evaluate(() => { const s = window.__trialStore; const id = Object.keys(s.root.rooms)[0]; const r = s.root.rooms[id]; return `${r.status.step} 解答者=${r.status.currentAnswererName || '-'} ` + Object.values(r.players || {}).map(x => `${x.name}:${x.periodScore || 0}${x.isAlive === false ? '脱落' : ''}${x.lastResult ? '/' + x.lastResult : ''}${x.lastAnswer ? '[' + x.lastAnswer + ']' : ''}`).join(' '); });
