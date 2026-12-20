@@ -118,7 +118,7 @@ App.RuleEngine = {
             '[data-rp="scoreType"]', '#rp-uniform', '#rp-first-n', '#rp-bet-zero', '#rp-time-per', '#score-type-sheet-detail', '[id^="rp-pos-"]',
             '#rp-sort-part', '#rp-sort-pts', '#rp-sort-min', '#rp-near-exact',
             '#rp-deduct',
-            '[data-rp="gameType"]', '#rp-win-fixed', '#rp-lives', '#rp-win-target', '#rp-tp-rows', '#rp-tp-cols',
+            '[data-rp="gameType"]', '#rp-win-fixed', '#rp-lives', '#rp-win-target', '#rp-win-short', '#rp-tp-rows', '#rp-tp-cols',
             '[data-rp="tclock"]', '[data-rp="slidewho"]', '[data-rp="slidestyle"]', '#rp-slide-clock', '#rp-flow-sec', '#rp-t-secs',
         ];
         // パネル: 次のパネルの選び方と得点は遊びの中心
@@ -494,11 +494,13 @@ App.RuleEngine = {
         return c.streakGrow ? bonus * (streak - 1) : bonus;
     },
 
-    // 賭けられる点の上限 — 持ち点まで。0点以下の人は conf.betZeroMax（既定3）まで
+    // 賭けられる点の上限 — 持ち点まで。持ち点が conf.betZeroMax（既定3）より少ない人も、その点までは賭けられる
+    //   前は 0点の人だけが3点まで・1点の人は1点までで、持ち点のある人の方が少なくしか賭けられなかった（2026-12-20 夜）
+    //   外しても持ち点より多くは失わない（wrongLoss の have）ので、0点にはなってもマイナスにはならない
     betMax: function (conf, score) {
         const sc = Number(score) || 0;
         const z = conf && conf.betZeroMax !== undefined && conf.betZeroMax !== '' ? Number(conf.betZeroMax) : 3;
-        return sc > 0 ? sc : Math.max(0, z || 0);
+        return Math.max(sc, Math.max(0, z || 0));
     },
 
     // ニアピン（数字予想の「一斉に近い数」）— 一斉 × 手書きの問題に conf.nearPin を付けた物
@@ -727,7 +729,7 @@ App.RuleEngine = {
         else if (st === 'hint') gain = '正解すると少ないヒントほど高い点';
         else if (st === 'pos') gain = `上の順位の答えほど高い点（1位の答え${Number((c.posPts || [])[0]) || 1}点）`;
         else if (st === 'near' && ctx.nearPin) gain = '正解に近い順に点（1位・2位…）';
-        else if (st === 'bet' && this.can('scoreBet', ctx).ok) gain = `問題の前に見出しだけ見て持ち点まで賭け（0点の人は${this.betMax(c, 0)}点まで）、正解なら賭けた点が増え、誤答なら減る`
+        else if (st === 'bet' && this.can('scoreBet', ctx).ok) gain = `問題の前に見出しだけ見て持ち点まで賭け（持ち点が少なくても${this.betMax(c, 0)}点まで）、正解なら賭けた点が増え、誤答なら減る`
         else if (st === 'first') gain = `先着${parseInt(c.firstN) || 1}人だけ得点`;
         else if (c.gameType === 'survival') gain = '';
         // 並べ替えの「合った数だけ得点」は、全部合っても位置の数×点（前は「正解すると1点」と書いて、全部合うと5点入っていた 2026-12-20 17時）

@@ -197,7 +197,35 @@ App.RulePanel = {
     },
 
     // 文字を打っている間は描き直さず、遊び方の文だけ更新する
-    soft: function () { this.renderSummary(); },
+    soft: function () { this.renderSummary(); this.refreshWinShort(); },
+
+    // 勝ち抜けの目標が「問題の数×点」で届かない時の知らせ — 一律の配点の時だけ数えられる（届く時は空）
+    winShort: function (conf) {
+        if (!conf || conf.gameType !== 'winthrough') return '';
+        const nQ = ((window.App.Data && window.App.Data.createdQuestions) || []).length;
+        if (!nQ) return '';
+        const tgt = Number(conf.winTarget) || 5;
+        if (conf.winBy === 'correct') return nQ < tgt ? `${nQ}問では届かない` : '';
+        if ((conf.scoreType || 'uniform') !== 'uniform') return '';
+        const per = conf.uniformPts !== undefined && conf.uniformPts !== '' ? Number(conf.uniformPts) || 0 : 1;
+        return nQ * per < tgt ? `${nQ}問×${per}点では届かない` : '';
+    },
+    // 正解の点を打ち変えた時（描き直さない時）も、知らせを出し入れする
+    refreshWinShort: function () {
+        const box = document.getElementById('creator-inline-gametype');
+        const target = box && box.querySelector('#rp-win-target');
+        if (!target) return;
+        const t = this.winShort(this._conf);
+        let p = box.querySelector('#rp-win-short');
+        if (!t) { if (p) p.remove(); return; }
+        if (!p) {
+            const row = target.closest('.rp-row');
+            if (!row) return;
+            p = document.createElement('p'); p.className = 'rp-result'; p.id = 'rp-win-short';
+            row.after(p);
+        }
+        p.textContent = t;
+    },
 
     renderSummary: function () {
         const box = document.getElementById('creator-rules-summary');
@@ -469,8 +497,8 @@ App.RulePanel = {
             const pts = conf.firstPts !== undefined && conf.firstPts !== '' ? conf.firstPts : 1;
             basic = this.row('先着', `<div style="display:flex; gap:10px; flex-wrap:wrap;">${this.num('rp-first-n', n, '人まで', { min: 1 })}${this.num('rp-first-pts', pts, '点')}</div>`);
         } else if (st === 'bet') {
-            // 持ち点まで賭ける。0点の人が賭けられる点
-            basic = this.result('正解で＋賭け点・誤答で−賭け点') + this.row('0点の人の賭け', this.num('rp-bet-zero', RE.betMax(conf, 0), '点まで', { min: 1 }));
+            // 持ち点まで賭ける。持ち点が少ない人（0点の人も）が賭けられる点
+            basic = this.result('正解で＋賭け点・誤答で−賭け点') + this.row('少ない人の賭け', this.num('rp-bet-zero', RE.betMax(conf, 0), '点まで', { min: 1 }));
         } else if (st === 'pos') {
             // ランキングの答えの数まで（セットで一番多い数）。初めは上の順位ほど高い点
             const lens = (this._questions || window.App.Data.createdQuestions || []).filter(q => q && /^ranking/.test(q.type || '')).map(q => Math.max((q.c || []).length, Array.isArray(q.correct) ? q.correct.length : 0));
@@ -759,14 +787,10 @@ App.RulePanel = {
                     ${this.num('rp-win-target', Number(conf.winTarget) || 5, '', { min: 1 })}
                     ${RE.can('winByCorrect', ctx).ok ? this.select('rp-win-by', [{ v: 'score', t: '点' }, { v: 'correct', t: '問正解' }], by) : '<span class="rp-num-unit">点</span>'}
                 </div>`);
-            // 問題の数×点で届かない目標は知らせる（4問×1点で5点の勝ち抜けにしていた F8）— 一律の配点の時だけ数えられる
-            const nQ = ((window.App.Data && window.App.Data.createdQuestions) || []).length;
-            const tgt = Number(conf.winTarget) || 5;
-            if (nQ > 0 && by === 'correct' && nQ < tgt) basic += this.result(`${nQ}問では届かない`);
-            else if (nQ > 0 && by === 'score' && (conf.scoreType || 'uniform') === 'uniform') {
-                const per = conf.uniformPts !== undefined && conf.uniformPts !== '' ? Number(conf.uniformPts) || 0 : 1;
-                if (nQ * per < tgt) basic += this.result(`${nQ}問×${per}点では届かない`);
-            }
+            // 問題の数×点で届かない目標は知らせる（4問×1点で5点の勝ち抜けにしていた F8）
+            // ふだんのルール画面（主な項目だけ）にも出す — 詳細設定の「勝敗」にしか出ていなかった（2026-12-20 夜）
+            const short = this.winShort(conf);
+            if (short) basic += `<p class="rp-result" id="rp-win-short">${short}</p>`;
             adv = this.row('失格', this.num('rp-win-dq', Number(conf.winDqMisses) || 0, '回ミス', { zero: 'なし' }));
             adv += this.row('終了', this.num('rp-win-quota', Number(conf.winQuota) || 0, '人勝ち抜け', { zero: '最後まで' }));
         } else if (gt === 'timerace') {
