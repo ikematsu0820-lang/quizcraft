@@ -290,6 +290,7 @@ window.App.Viewer = {
             if (window.App.VarietyFrame && this._st) window.App.VarietyFrame.updateLive(this._st, this._players, this.questions[this._st.qIndex]);
             if (window.App.ChoiceSkin && this._st) window.App.ChoiceSkin.updateLive(this._st, this._players, this.questions[this._st.qIndex]);
             if (window.App.Reveal) window.App.Reveal.updateLive();
+            try { this.betStrip(); } catch (e) { console.warn('bet strip', e); }
         });
     },
 
@@ -551,6 +552,21 @@ window.App.Viewer = {
         el._iv = setInterval(tick, 250);
     },
 
+    // 配点「賭ける」— 番号の画面で、だれが賭け終えたか（点は伏せる F13）
+    betStrip: function (st) {
+        st = st || this._st;
+        const stage = document.getElementById('viewer-content');
+        if (!stage) return;
+        let el = document.getElementById('viewer-bet-strip');
+        if (!(st && st.step === 'reveal_q_num' && st.bet)) { if (el) el.remove(); return; }
+        const esc = (t) => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+        const ps = Object.values(this._players || {}).filter(p => p && p.name && p.isAlive !== false);
+        const done = (p) => !!(p.bet && typeof p.bet === 'object' && p.bet.q === st.qIndex);
+        const n = ps.filter(done).length;
+        if (!el) { el = document.createElement('div'); el.id = 'viewer-bet-strip'; stage.appendChild(el); }
+        el.innerHTML = `<div class="vb-n">賭け終えた人 <b>${n}</b> / ${ps.length}</div><div class="vb-list">${ps.map(p => `<span class="${done(p) ? 'on' : ''}">${esc(p.name)}</span>`).join('')}</div>`;
+    },
+
     showSoundHint: function () {
         if (document.getElementById('viewer-sound-hint')) return;
         const b = document.createElement('button');
@@ -583,6 +599,7 @@ window.App.Viewer = {
         try { this.playSfx(st, this._st); } catch (e) { console.warn('sfx', e); }
         try { this.buzzFlash(st, this._st); } catch (e) { console.warn('buzz flash', e); }
         try { this.hintNext(st); } catch (e) { console.warn('hint next', e); }
+        try { this.betStrip(st); } catch (e) { console.warn('bet strip', e); }
         // 脱落・勝ち抜けの知らせは、次の問題に移ったら消す（前の問題の「◯◯ 脱落」が問題文に重なっていた）
         if (this._st && (this._st.qIndex !== st.qIndex || ['standby', 'reveal_q_num', 'question'].includes(st.step) && this._st.step !== st.step)) {
             viewContainer?.querySelectorAll('.vw-out').forEach(e => e.remove());
@@ -700,7 +717,7 @@ window.App.Viewer = {
                 };
                 this.applyDefaultDesign(viewContainer, bridgeDesign);
                 // 配点「賭ける」は見出し（ジャンル）も一緒に出す
-                const label = (st.qNumLabel || `第 ${st.qIndex + 1} 問`) + (st.bet && st.betTitle ? `　${st.betTitle}` : '');
+                const label = (st.qNumLabel || `第 ${st.qIndex + 1} 問`) + (st.bet ? `　${st.betTitle || '賭け'}` : ''); // 見出しが無い時も賭ける問題と分かるように（前は「第1問」だけ）
                 if (window.App.VarietyFrame && window.App.VarietyFrame.applies(q)) {
                     // バラエティ枠 — ブリッジも枠の中に「Q1」と出す
                     window.App.VarietyFrame.render(viewContainer, mainText, q, st, 'bridge', { label: st.qNumLabel || `Q${st.qIndex + 1}` });

@@ -51,7 +51,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await m.addInitScript({ path: FAKEFB });
   await m.route(/gstatic|googleapis|jsdelivr/, r => r.abort());
   await m.goto(APP); await m.waitForTimeout(800);
-  await m.evaluate(() => { const V = window.App.Viewer; window.App.Ui.showView(window.App.Ui.views.viewerMain); V.config = { mode: 'normal', scoreType: 'bet' }; V.questions = [{ type: 'free_written', title: '日本史', q: 'Q', correct: ['x'] }]; V.roomId = 'R'; V.render({ step: 'standby', qIndex: 0 }); V.render({ step: 'reveal_q_num', qIndex: 0, qNumLabel: '第1問', bet: true, betTitle: '日本史' }); });
+  await m.evaluate(() => { const V = window.App.Viewer; window.App.Ui.showView(window.App.Ui.views.viewerMain); V.config = { mode: 'normal', scoreType: 'bet' }; V.questions = [{ type: 'free_written', title: '日本史', q: 'Q', correct: ['x'] }]; V.roomId = 'R'; V._players = { a: { name: '赤井', bet: { q: 0, v: 3 } }, b: { name: '青木' }, c: { name: '黄田', bet: { q: 0, v: 1 } } }; V.render({ step: 'standby', qIndex: 0 }); V.render({ step: 'reveal_q_num', qIndex: 0, qNumLabel: '第1問', bet: true, betTitle: '日本史' }); });
   await m.waitForTimeout(1500);
   await m.screenshot({ path: `${OUT}/bet-monitor.png` });
   console.log(`lobby ${lobby} | ${done} | count ${count} | pts ${pts} | q2 ${st2} ${count2}`);

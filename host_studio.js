@@ -372,11 +372,14 @@ App.Studio = {
                             }
                         }
                     }
-                } else if (isTurn || (App.Data.currentConfig?.mode === 'solo')) {
+                } else if (isTurn || ['solo', 'nominate'].includes(App.Data.currentConfig?.mode)) {
                     // Auto Judge for Turn/Solo Mode (Iterate all to find pending answer)
+                    //   指名も、指名した人が端末で選んだら自動で判定する（前は答えが届いても司会者が手で〇✕ F13）
                     const q = App.Data.studioQuestions[App.State.currentQIndex];
+                    const nom = App.Data.currentConfig?.mode === 'nominate';
                     if (q && ['choice', 'sort', 'letter_select'].includes(q.type)) {
                         Object.entries(players).forEach(([pid, p]) => {
+                            if (nom && pid !== this._nominatedId) return;
                             if (p.lastAnswer !== null && p.lastAnswer !== undefined && !p.lastResult) {
                                 // Found a player with pending answer - pass ID and Player Object
                                 this.judgeBuzzAuto(pid, p, q);

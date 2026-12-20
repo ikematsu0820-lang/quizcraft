@@ -3143,6 +3143,7 @@ function renderBetLobby(box, st, p) {
                 <span class="bet-unit">点</span>
                 <button type="button" class="btn-primary bet-go">賭ける</button>
             </div>
+            ${max > 0 ? `<div class="bet-quick">${[1, 2, 3].filter(v => v < max).map(v => `<button type="button" data-v="${v}">${v}</button>`).join('')}<button type="button" data-v="${max}">${max === score ? '全額' : max}</button></div>` : ''}
             <div class="bet-done">${mine !== null ? `${mine}点 賭けました` : ''}</div>
         </div>`;
     const inp = box.querySelector('.bet-input');
@@ -3159,6 +3160,8 @@ function renderBetLobby(box, st, p) {
         window.db.ref(`rooms/${myRoomId}/players/${myPlayerId}/bet`).set({ q: st.qIndex, v });
     };
     box.querySelector('.bet-go').onclick = go;
+    // 1・2・3・全額は押すとすぐ賭ける（打つより速い F13）
+    box.querySelectorAll('.bet-quick button').forEach(b => { b.onclick = () => { inp.value = b.dataset.v; go(); }; });
     inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); go(); } });
 }
 
