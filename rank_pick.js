@@ -419,8 +419,9 @@ App.RankPick = {
             }
             // 予想の券種で決定した後は候補・券種・ボタンをたたむ（前は決定後も押せるまま残っていた 2026-12-20 16時）
             //   順位・顔ぶれで送った後は、解答者の画面が入力の欄ごと隠して「解答済み」を出す（選び直すと同じ欄に戻る 2026-12-20 17時）
-            const locked = hb.done && mode === 'bet';
-            grid.hidden = locked; row.hidden = locked; bets.hidden = locked || !(mode === 'bet' && !fixedBet);
+            //   ヒット＆ブローも当たった後（回数切れも）はたたみ、記録だけ残す（前は欄が押せそうなまま残っていた F4）
+            const locked = hb.done;
+            grid.hidden = locked; row.hidden = locked; if (mode === 'hb') slots.hidden = locked; bets.hidden = locked || !(mode === 'bet' && !fixedBet);
             const full = n > 0 && pick.length === n && !hb.done && !outOfTries();
             if (mode === 'hb' && maxTries > 0) help.textContent = hb.done ? baseHelp : outOfTries() ? '回数切れ' : `${baseHelp}（残り${maxTries - hb.log.length}回）`;
             send.disabled = !full;

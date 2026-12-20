@@ -747,7 +747,8 @@ function updateSpeedBadge(st, p) {
     let badge = document.getElementById('player-speed-badge');
     const show = roomConfig && roomConfig.mode === 'normal' &&
         ['reveal_correct', 'answer', 'reveal_player'].includes(st.step) &&
-        p && p.lastElapsedMs !== undefined && p.lastElapsedMs !== null;
+        p && p.lastElapsedMs !== undefined && p.lastElapsedMs !== null &&
+        !(currentQuestion && currentQuestion.rp); // 順位予想は速さを競わないので、解答時間は出さない（F4）
     if (!show) { if (badge) badge.remove(); return; }
     if (!badge) {
         badge = document.createElement('div');
@@ -2048,7 +2049,7 @@ function renderResultScreen(p) {
                 myAnsText = currentQuestion.ox ? `${currentQuestion.c[idx]}` : `[${App.ChoiceLabel(idx, App.PrefixOf(currentQuestion))}] ${currentQuestion.c[idx]}`;
             }
         } else if (currentQuestion.type === 'sort') {
-            myAnsText = sortOrderText(String(p.lastAnswer), partial ? sortHitMark(currentQuestion, p.rpBet) : null);
+            myAnsText = sortOrderText(String(p.lastAnswer), p.lastResult === 'lose' ? sortHitMark(currentQuestion, p.rpBet) : null); // 外れた時は、外れた物だけ取り消し線（部分点なしでも合った物まで赤い線にしない F4）
         } else if (typeof p.lastAnswer === 'string' && p.lastAnswer.startsWith('data:image')) {
             // 手書き（記述式）— 描いた画像をそのまま表示。
             myAnsText = `<img src="${p.lastAnswer}" style="max-width:100%; max-height:140px; border-radius:8px; background:#fff;">`;
@@ -2094,7 +2095,7 @@ function renderResultScreen(p) {
         </div>
         ${hideMyAns ? '' : `<div style="background:rgba(0,0,0,0.05); color:var(--color-text); padding:12px; border-radius:12px; font-weight:bold; text-align:center; margin-top:12px;">
             <div style="font-size:0.7em; color:var(--color-text-sub); margin-bottom:4px; letter-spacing:1px;">あなたの答え</div>
-            <div style="font-size:1.2em; ${p.lastResult === 'lose' && !partial ? 'text-decoration:line-through; color:#ff6b6b;' : 'color:var(--color-text);'}">${myAnsText}</div>
+            <div style="font-size:1.2em; ${p.lastResult === 'lose' && !partial && currentQuestion.type !== 'sort' ? 'text-decoration:line-through; color:#ff6b6b;' : 'color:var(--color-text);'}">${myAnsText}</div>
         </div>`}
         </div>
         </div>
@@ -2575,6 +2576,12 @@ function renderPlayerQuestion(q, roomId, playerId) {
                 const slot = document.createElement('div');
                 slot.className = 'sort-seq-slot';
                 slot.innerHTML = `<i>${i + 1}</i><span></span>`;
+                // 入った枠を押すと、そこから後ろを選び直せる（前は1つ間違えたら「やり直す」で全部やり直しだった F4）
+                slot.onclick = () => {
+                    if (i >= currentSelection.length) return;
+                    currentSelection.splice(i).forEach(lab => { const d = zipped.find(z => z.label === lab); if (d && d.btnEl) { d.btnEl.style.opacity = '1'; d.btnEl.style.pointerEvents = 'auto'; } });
+                    updateSlots();
+                };
                 seqContainer.appendChild(slot);
                 slots.push(slot);
             }
