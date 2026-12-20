@@ -110,12 +110,21 @@ App.Reveal = {
     extrasHtml: function (q, st, d, conf) {
         const parts = [];
         const t = this.tally(q, st);
-        if (this.on('rvWinners', conf, d, q) && t.winners.length) {
+        // 連想: 何個目のヒントで当てたか・何点入ったか（一番の見せ場なので、出し方の設定にかかわらず出す F5）
+        const hints = {};
+        (st.revealHints || []).forEach(x => { if (x && x.n) hints[x.n] = x.h; });
+        if (/^assoc/.test(q.type || '') && t.winners.length && Object.keys(hints).length) {
+            const g = {};
+            (st.revealGains || []).forEach(x => { if (x && x.n) g[x.n] = x.g; });
+            parts.push(`<div class="rv-who rv-hint">${t.winners.map(n => `<span class="rv-name">${this.esc(n)}${hints[n] ? `<i class="rv-hint-n">ヒント${hints[n]}つ目</i>` : ''}${g[n] ? `<b class="rv-gain">+${g[n]}</b>` : ''}</span>`).join('')}</div>`);
+        } else if (this.on('rvWinners', conf, d, q) && t.winners.length) {
             const gains = {};
             if (this.on('rvGain', conf, d, q)) (st.revealGains || []).forEach(x => { if (x && x.n) gains[x.n] = x.g; });
             parts.push(`<div class="rv-who">正解者${t.winners.map(n => `<span class="rv-name">${this.esc(n)}${gains[n] ? `<b class="rv-gain">+${gains[n]}</b>` : ''}</span>`).join('')}</div>`);
         }
         const stats = [];
+        // 順位予想の配当（rank_pick.js judge）— 券種ごとに何倍になったか
+        (st.rpPayout || []).forEach(x => { if (x && x.k) stats.push(`<span class="rv-stat">${this.esc(x.k)} <b class="rv-count">${x.x}</b>倍</span>`); });
         if (this.on('rvCount', conf, d, q) && t.total) stats.push(`<span class="rv-stat">正解 <b class="rv-count">${t.right}</b>人 / ${t.total}人</span>`);
         if (stats.length) parts.push(`<div class="rv-stats">${stats.join('')}</div>`);
         const note = st.commentary || q.commentary || '';

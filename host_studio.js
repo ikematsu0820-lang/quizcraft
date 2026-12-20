@@ -1711,7 +1711,8 @@ App.Studio = {
                     // 正解の出し方の「正解者の名前」用（早押し・順番・指名で正解した人）
                     revealWinners: Object.values(this._qWinners || {}).length ? Object.values(this._qWinners || {}) : null,
                     // 正解者の名前に添える点（ルール › 発表 › 結果・得点）
-                    revealGains: Object.keys(this._qGains || {}).length ? Object.entries(this._qGains).map(([n, g]) => ({ n, g })) : null
+                    revealGains: Object.keys(this._qGains || {}).length ? Object.entries(this._qGains).map(([n, g]) => ({ n, g })) : null,
+                    revealHints: Object.keys(this._qHints || {}).length ? Object.entries(this._qHints).map(([n, h]) => ({ n, h })) : null
                 });
 
                 // Automatic Judging for Choice / Sort / Letter Select (Skip for Buzz or Written)
@@ -2733,11 +2734,13 @@ App.Studio = {
             judgeCue: null,
             buzzOrder: null,      // 早押しで押した順（解答者の「2番目に押しました」）
             multiBy: null,        // 多答の開いた答えを答えた人
-            wbWinners: null       // 早押し×手書きの抜けた順
+            wbWinners: null,      // 早押し×手書きの抜けた順
+            rpPayout: null, rpShown: null, rpLen: null, revealHints: null // 順位予想の配当・下から開いた数、連想のヒントの数
         });
         this._qWinners = {}; // この問題の正解者（結果発表で表示）
         this._lastBuzzOrder = null;
         this._qGains = {};   // 正解者ごとに入った点（正解の発表で「+10」）
+        this._qHints = {};   // 連想で正解者が当てた時のヒントの数
         this._wbWinners = [];
         this.wbClearAllTimers();
 
@@ -3287,6 +3290,9 @@ App.Studio = {
             const atBuzz = bh && bh.qi === App.State.currentQIndex && p && (p.id === bh.pid || p.key === bh.pid) ? bh.n : null;
             const atSend = p && Number(p.answerHint) > 0 ? Number(p.answerHint) : null; // 一斉: 送った時のヒントの数（player.js submitAnswer）
             info.hint = Math.max(1, atBuzz !== null ? atBuzz : atSend !== null ? atSend : Object.values(this.revealedMultiIndices || {}).filter(Boolean).length);
+            // 正解の発表に「ヒント◯つ目」（モニター reveal.js — 連想の一番の見せ場 F5）
+            if (!this._qHints) this._qHints = {};
+            this._qHints[(p && p.name) || '---'] = info.hint;
         }
         return RE ? RE.correctPoints(conf, q, info) : ((q && q.points) || 1);
     },

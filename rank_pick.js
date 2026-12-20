@@ -172,6 +172,7 @@ App.RankPick = {
             window.db.ref(`rooms/${roomId}/players`).once('value', snap => {
                 const wins = [];
                 const rows = [];
+                let payout = null;
                 snap.forEach(pSnap => {
                     const p = pSnap.val();
                     if (!p || p.lastResult) return;
@@ -183,6 +184,8 @@ App.RankPick = {
                     const bets = {}, hits = {};
                     rows.forEach(({ r }) => { if (!r.bet) return; bets[r.bet] = (bets[r.bet] || 0) + 1; if (r.win) hits[r.bet] = (hits[r.bet] || 0) + 1; });
                     rows.forEach(({ r }) => { if (r.win && r.bet) r.pts = Math.round(r.pts * bets[r.bet] / hits[r.bet]); });
+                    // モニターに何倍になったかを出す（reveal.js extrasHtml F5）
+                    payout = Object.keys(hits).map(k => ({ k: (this.BETS.find(x => x[0] === k) || [])[1] || k, x: Math.round(bets[k] / hits[k] * 10) / 10 }));
                 }
                 rows.forEach(({ pSnap, p, r }) => {
                     const answered = !(p.lastAnswer === null || p.lastAnswer === undefined);
@@ -202,7 +205,8 @@ App.RankPick = {
                 wins.sort((x, y) => (y.pts - x.pts) || ((x.ms === null ? Infinity : x.ms) - (y.ms === null ? Infinity : y.ms)));
                 wins.forEach(w => studio.recordWinner(w.key, w.p.name, w.pts));
                 window.db.ref(`rooms/${roomId}/status`).update({
-                    speedRanking: wins.slice(0, 10).map((w, i) => ({ name: w.p.name || '---', ms: w.ms, rank: i + 1 }))
+                    speedRanking: wins.slice(0, 10).map((w, i) => ({ name: w.p.name || '---', ms: w.ms, rank: i + 1 })),
+                    rpPayout: payout && payout.length ? payout : null
                 });
             });
         });

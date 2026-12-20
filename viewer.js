@@ -291,6 +291,7 @@ window.App.Viewer = {
             if (window.App.ChoiceSkin && this._st) window.App.ChoiceSkin.updateLive(this._st, this._players, this.questions[this._st.qIndex]);
             if (window.App.Reveal) window.App.Reveal.updateLive();
             try { this.betStrip(); } catch (e) { console.warn('bet strip', e); }
+            try { this.hbBoard(); } catch (e) { console.warn('hb board', e); }
         });
     },
 
@@ -567,6 +568,26 @@ window.App.Viewer = {
         el.innerHTML = `<div class="vb-n">賭け終えた人 <b>${n}</b> / ${ps.length}</div><div class="vb-list">${ps.map(p => `<span class="${done(p) ? 'on' : ''}">${esc(p.name)}</span>`).join('')}</div>`;
     },
 
+    // 順位予想のヒット＆ブロー — 解いている間、だれが何回目で何ヒットか（F5）
+    hbBoard: function (st) {
+        st = st || this._st;
+        const stage = document.getElementById('viewer-content');
+        if (!stage) return;
+        let el = document.getElementById('viewer-hb-board');
+        const q = st ? (this.questions || [])[st.qIndex] : null;
+        const RPK = window.App.RankPick;
+        if (!(RPK && q && q.rp === 'hb' && ['question', 'answering', 'reveal_q', 'closed'].includes(st.step))) { if (el) el.remove(); return; }
+        const esc = (t) => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+        const rows = Object.values(this._players || {}).filter(p => p && p.name && Array.isArray(p.hbLog) && p.hbLog.length).map(p => {
+            const [, hit, blow] = String(p.hbLog[p.hbLog.length - 1]).split(':').map(Number);
+            const win = p.lastAnswer !== null && p.lastAnswer !== undefined && RPK.isCorrect(q, p.lastAnswer);
+            return { name: p.name, n: p.hbLog.length, hit: hit || 0, blow: blow || 0, win };
+        }).sort((a, b) => (b.win - a.win) || (a.win ? a.n - b.n : (b.hit - a.hit) || (b.blow - a.blow)) || (a.n - b.n)).slice(0, 8);
+        if (!rows.length) { if (el) el.remove(); return; }
+        if (!el) { el = document.createElement('div'); el.id = 'viewer-hb-board'; stage.appendChild(el); }
+        el.innerHTML = rows.map(r => `<div class="${r.win ? 'win' : ''}"><span>${esc(r.name)}</span><i>${r.n}回目</i><b>${r.win ? '当たり' : `${r.hit}ヒット ${r.blow}ブロー`}</b></div>`).join('');
+    },
+
     showSoundHint: function () {
         if (document.getElementById('viewer-sound-hint')) return;
         const b = document.createElement('button');
@@ -600,6 +621,7 @@ window.App.Viewer = {
         try { this.buzzFlash(st, this._st); } catch (e) { console.warn('buzz flash', e); }
         try { this.hintNext(st); } catch (e) { console.warn('hint next', e); }
         try { this.betStrip(st); } catch (e) { console.warn('bet strip', e); }
+        try { this.hbBoard(st); } catch (e) { console.warn('hb board', e); }
         // 脱落・勝ち抜けの知らせは、次の問題に移ったら消す（前の問題の「◯◯ 脱落」が問題文に重なっていた）
         if (this._st && (this._st.qIndex !== st.qIndex || ['standby', 'reveal_q_num', 'question'].includes(st.step) && this._st.step !== st.step)) {
             viewContainer?.querySelectorAll('.vw-out').forEach(e => e.remove());
@@ -1595,7 +1617,12 @@ window.App.Viewer = {
                 // 記号（BDAC）ではなく項目の名前で、1行に1つ（2026-12-19: 「平安時／代」と言葉の途中で折れていた。
                 //   正解を出す前に✕が出ていたので、〇✕は付けない — 合っていたかは正解の発表で）
                 const items = String(ans).split('').map(ch => (q.c || [])[ch.charCodeAt(0) - 65] || ch);
-                ans = items.map((t, k) => `${k + 1}  ${t}`).join('\n');
+                // 順位予想: 券種を上に、順不同の券種は番号を付けない（馬券の見せ方 F5）
+                const RPK = q.rp && q.rp !== 'hb' && window.App.RankPick;
+                const key = RPK ? RPK.betKeyOf(q, p.rpBet) : null;
+                const b = key ? RPK.bet(key) : null;
+                const showBet = b && (RPK.betsOf(q).length > 1 || !['tri', 'trio'].includes(key));
+                ans = (showBet ? `${b.name}\n` : '') + items.map((t, k) => b && !b.ordered ? `・${t}` : `${k + 1}  ${t}`).join('\n');
                 sortLines = true;
             } else if (typeof ans === 'string' && ans.startsWith('data:image')) {
                 isImage = true;
