@@ -2256,9 +2256,10 @@ App.Studio = {
     },
     // 同じ部屋のまま、次のセットを選びに行く（最後の問題のあとの「同じ部屋で次へ」と、途中の「別のセットに切り替える」で共通）
     //   解答者は部屋に残ったまま。点数を引き継ぐか、0点から始めるかを聞く
-    _goNextSetSameRoom: async function (currentCode) {
-        // 点数を引き継ぐか、0点から始めるか（大会のように続ける時と、毎回やり直す時）
-        const carry = await window.App.Dialog.confirm('次のクイズで、今の点数を引き継ぎますか？', { title: '点数', ok: '点数を引き継ぐ', cancel: '0点から始める' });
+    _goNextSetSameRoom: async function (currentCode, carryPicked) {
+        // 点数を引き継ぐか、0点から始めるか（大会のように続ける時と、毎回やり直す時）— 先に聞いた時は聞き直さない
+        const carry = carryPicked !== undefined ? carryPicked
+            : await window.App.Dialog.confirm('次のクイズで、今の点数を引き継ぎますか？', { title: '点数', ok: '点数を引き継ぐ', cancel: '0点から始める' });
         App.State.reuseResetScores = !carry;
         // 出題の途中の時計・解答権を片づけ、解答者の画面は「次のクイズを準備しています」の待機に
         try { this.clearTimeLimit(); this.clearAnswerTimer(); } catch (e) { /* noop */ }
@@ -2278,9 +2279,14 @@ App.Studio = {
     switchSetMidShow: async function () {
         const code = App.State.currentRoomId;
         if (!code) return;
-        const ok = await window.App.Dialog.confirm('今のセットをここで終えて、同じ部屋のまま別のセットに切り替えますか？\n解答者は部屋に残ったまま待ちます。', { title: '別のセットに切り替える', ok: '切り替える', cancel: 'やめる' });
-        if (!ok) return;
-        await this._goNextSetSameRoom(code);
+        // 確かめるのは1回だけ（前は「切り替える」のあとに点数の確かめがもう1回出た 2026-12-20 16時）
+        const pick = await window.App.Dialog.choose('同じ部屋のまま、別のセットへ', [
+            { label: '点数を引き継ぐ', value: 'carry', kind: 'ok' },
+            { label: '0点から', value: 'reset', kind: 'plain' },
+            { label: 'やめる', value: null, kind: 'cancel' },
+        ], { title: '別のセットに切り替える' });
+        if (!pick) return;
+        await this._goNextSetSameRoom(code, pick === 'carry');
     },
 
     _askAfterFinal: function () {

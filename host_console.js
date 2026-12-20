@@ -220,7 +220,7 @@ App.HostConsole = {
         const img = document.querySelector('#console-answer-board img');
         let txt = !img ? (document.querySelector('#console-answer-board > div:last-child')?.innerText || '').trim() : '';
         if (/口頭の解答を聞いて/.test(txt)) txt = '口頭の答えを聞いて判定';
-        else if (/書いています/.test(txt)) txt = '書いています（送ると解答ボードに）';
+        else if (/書いています/.test(txt)) txt = '書いています'; // 説明は付けない（「書いています（送ると解答ボー…」と切れた 2026-12-20 16時）
         const ansStr = S && S.getAnswerString ? String(S.getAnswerString(q) || '') : '';
         bar.querySelector('.hc-judge-who').innerHTML = `<b>${this.esc(who || '解答')}</b>${img ? '<span>手書きの答えは解答ボード</span>' : txt && txt !== who ? `<span>${this.esc(txt.slice(0, 40))}</span>` : ''}`
             + (ansStr ? `<em class="hc-judge-ans">正解：${this.esc(ansStr.slice(0, 40))}</em>` : '');

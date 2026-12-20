@@ -1294,7 +1294,8 @@ window.App.Dashboard = {
             document.getElementById('dash-set-list')?.before(bar);
         }
         // フォルダの中だけ: 名前を変える・なくす
-        if (!name) { bar.hidden = true; return; }
+        // 同じ部屋で次のセットを選んでいる間は出さない（出題中にフォルダを変えることはない 2026-12-20 16時）
+        if (!name || window.App.State.reuseRoomId) { bar.hidden = true; return; }
         bar.hidden = false;
         bar.innerHTML = `<button type="button" data-f="rename">フォルダの名前を変える</button><button type="button" data-f="remove">フォルダをなくす</button>`;
         bar.querySelector('[data-f="rename"]').onclick = () => this.renameFolder(this._folder);
@@ -1507,7 +1508,8 @@ window.App.Dashboard = {
         const kind = isSet ? `セット・${(data.questions || []).length}問` : `番組・${(data.playlist || []).length}セット`;
         // 「同じ部屋で次へ」でセットを選んでいる間は、スタートだけ（テストプレイ・編集・削除は今は要らない）
         const reuse = window.App.State.reuseRoomId;
-        const sameRoom = reuse && !/^TEST-/.test(String(reuse)) ? String(reuse).replace(/[<>&"']/g, '') : '';
+        //   テストプレイの部屋（TEST-…）でも同じ（前はテストの時だけ編集・削除まで並んだ 2026-12-20 16時）
+        const sameRoom = reuse ? String(reuse).replace(/[<>&"']/g, '') : '';
         const html = `
             <div id="item-menu-modal" class="im-ov" onclick="if(event.target===this)window.App.BottomSheet.close(this)">
                 <div class="im-box" role="dialog" aria-label="${title}">
@@ -1516,7 +1518,7 @@ window.App.Dashboard = {
                         <button type="button" class="im-close" onclick="${close}" aria-label="閉じる">${window.App.Icons.svg('wrong', 18)}</button>
                     </div>
                     <button type="button" class="im-start" onclick="${startAction}; ${close}">${I('play')}<span>スタート</span></button>
-                    ${sameRoom ? `<p class="im-kind" style="margin:10px 2px 0;">同じ部屋（${sameRoom}）で次に出すセットを選んでいます。参加者は待っています</p>` : `
+                    ${sameRoom ? '' : `
                     <div class="im-list">
                         <button type="button" class="im-row" onclick="${testAction}; ${close}">${I('flask')}<span>テストプレイ</span></button>
                         <button type="button" class="im-row" onclick="${editAction}; ${close}">${I('pencil')}<span>編集する</span></button>
@@ -1652,6 +1654,7 @@ window.App.Dashboard = {
         const slide = row.querySelector('.item-slide');
         const btn = row.querySelector('.item-del');
         if (!slide || !btn) return;
+        if (window.App.State.reuseRoomId) { btn.remove(); return; } // 同じ部屋で次のセットを選んでいる間は削除を出さない
         const W = 88;
         let x0 = null, y0 = 0, dx = 0, lock = null, base = 0;
         const set = (x, anim) => {

@@ -5622,7 +5622,7 @@ body:has(> #unified-toggle-container:not([style*="none"])) #viewer-content {
 .hc-judge { width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
 .hc-judge.hidden { display: none; }
 .hc-judge-who { display: flex; align-items: baseline; justify-content: center; gap: 10px; color: #fff; }
-.hc-judge-who b { font-size: 20px; }
+.hc-judge-who b { font-size: 20px; white-space: nowrap; flex: none; } /* 名前は折り返さない（「テスト／2」と2行に割れた 2026-12-20 16時） */
 .hc-judge-who span { color: #c9c9cf; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hc-judge-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .hc-judge-btns.hc-judge-3 { grid-template-columns: 1fr 1fr 0.7fr; }
