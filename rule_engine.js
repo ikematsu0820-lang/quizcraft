@@ -624,9 +624,9 @@ App.RuleEngine = {
     // 間違えた時に引く点（どの解答権でも同じ。未設定の保存済みセットは問題ごとの減点）
     // 判定の決まり（2026-12-14 持ち主と決めた）
     //   無回答: 最初は点を引かない（「誤答と同じ」を選んだ時だけ減点）。賭ける時は賭けた点を失う（賭けて答えないのを防ぐ）
-    noAnswerLoss: function (conf, q, bet) {
+    noAnswerLoss: function (conf, q, bet, have) {
         const c = conf || {};
-        if (c.scoreType === 'bet' || c.noAnswerLoss === 'same') return this.wrongLoss(c, q, bet);
+        if (c.scoreType === 'bet' || c.noAnswerLoss === 'same') return this.wrongLoss(c, q, bet, have);
         return 0;
     },
     //   部分点の人（並べ替え・順位予想で一部合った人）: 最初はミスに数えない（連続正解だけ切れる）
@@ -640,10 +640,14 @@ App.RuleEngine = {
         return this.can('sortPartial', ctx).ok && ['per', 'min'].includes(c.sortPartial) && c.gameType === 'winthrough' && Number(c.winDqMisses) > 0;
     },
 
-    wrongLoss: function (conf, q, bet) {
+    //   have … その人の今の点（賭ける時、持っている点より多くは失わない — 0点の人の賭けでマイナスになった テスター97）
+    wrongLoss: function (conf, q, bet, have) {
         const c = conf || {};
         // 賭けた点を失う（減点の設定は使わない）
-        if (c.scoreType === 'bet' && c.gameType !== 'survival' && c.gameType !== 'timerace') return Math.max(0, Number(bet) || 0);
+        if (c.scoreType === 'bet' && c.gameType !== 'survival' && c.gameType !== 'timerace') {
+            const b = Math.max(0, Number(bet) || 0);
+            return have === undefined || have === null || isNaN(Number(have)) ? b : Math.min(b, Math.max(0, Number(have)));
+        }
         // タイムレース（正解数で競う）・サバイバル（ミスの回数で競う）は点を引かない — 引くと「0点」など勝ち方と違う数が出ていた
         if (c.gameType === 'timerace' || c.gameType === 'survival') return 0;
         const d = c.mode === 'buzz' && (c.wrongDeduct === undefined || c.wrongDeduct === null || c.wrongDeduct === '') ? c.buzzDeduct : c.wrongDeduct;

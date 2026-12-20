@@ -709,7 +709,7 @@ App.Config = {
             const uniformPts = conf.uniformPts !== undefined ? conf.uniformPts : 1;
             html = `<div style="display:flex; align-items:center; gap:10px;">
                 <span style="color:#aaa; font-size:0.9em;">正解者に一律</span>
-                <input type="number" id="conf-score-uniform" style="width:70px; text-align:center; padding:8px; background:#222; border:1px solid #555; color:#fff; border-radius:6px; font-size:1em;" value="${uniformPts}" min="0">
+                <input type="number" id="conf-score-uniform" style="width:70px; text-align:center; padding:8px; background:#2a2a30; border:none; color:#fff; border-radius:6px; font-size:1em;" value="${uniformPts}" min="0">
                 <span style="color:#aaa; font-size:0.9em;">点</span>
             </div>`;
         } else if (scoreType === 'ranked') {
@@ -719,16 +719,16 @@ App.Config = {
             ranks.forEach((pts, i) => {
                 html += `<div class="ranked-row" style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
                     <span style="color:#aaa; font-size:0.85em; width:32px; text-align:right;">${i + 1}位</span>
-                    <input type="number" class="rank-pt-input" data-index="${i}" style="width:65px; text-align:center; padding:8px; background:#222; border:1px solid #555; color:#fff; border-radius:6px;" value="${pts}" min="0">
+                    <input type="number" class="rank-pt-input" data-index="${i}" style="width:65px; text-align:center; padding:8px; background:#2a2a30; border:none; color:#fff; border-radius:6px;" value="${pts}" min="0">
                     <span style="color:#aaa; font-size:0.85em;">点</span>
-                    <button class="remove-rank-btn" data-index="${i}" style="background:#5c0000; border:1px solid #ff4444; color:#ff4444; border-radius:6px; padding:4px 10px; font-size:0.8em; cursor:pointer;">✕</button>
+                    <button class="remove-rank-btn" data-index="${i}" aria-label="この順位を消す" style="background:none; border:none; color:#8b8b95; border-radius:6px; padding:4px 10px; font-size:0.8em; cursor:pointer;">✕</button>
                 </div>`;
             });
             html += `</div>
-            <button id="add-rank-btn" style="margin-bottom:14px; padding:7px 14px; background:rgba(255,255,255,0.06); border:1px solid #444; color:#aaa; border-radius:6px; font-size:0.85em; cursor:pointer;">＋ 順位を追加</button>
-            <div style="display:flex; align-items:center; gap:10px; border-top:1px dashed #333; padding-top:12px;">
+            <button id="add-rank-btn" style="margin-bottom:14px; padding:7px 14px; background:#2a2a30; border:none; color:#ddd; border-radius:6px; font-size:0.85em; cursor:pointer;">＋ 順位を追加</button>
+            <div style="display:flex; align-items:center; gap:10px; padding-top:8px;">
                 <span style="color:#888; font-size:0.85em;">${ranks.length + 1}位から下</span>
-                <input type="number" id="conf-score-rank-other" style="width:65px; text-align:center; padding:8px; background:#222; border:1px solid #555; color:#fff; border-radius:6px;" value="${otherPts}" min="0">
+                <input type="number" id="conf-score-rank-other" style="width:65px; text-align:center; padding:8px; background:#2a2a30; border:none; color:#fff; border-radius:6px;" value="${otherPts}" min="0">
                 <span style="color:#888; font-size:0.85em;">点</span>
             </div>`;
         } else if (scoreType === 'hint') {
@@ -744,7 +744,7 @@ App.Config = {
             html = pts.map((p, i) => `
                 <div style="display:flex; align-items:center; gap:10px; margin-bottom:6px;">
                     <span class="cfg-hint-lbl">ヒント${i + 1}</span>
-                    <input type="number" class="hint-pt-input" data-index="${i}" style="width:65px; text-align:center; padding:8px; background:#222; border:1px solid #555; color:#fff; border-radius:6px;" value="${p}" min="0">
+                    <input type="number" class="hint-pt-input" data-index="${i}" style="width:65px; text-align:center; padding:8px; background:#2a2a30; border:none; color:#fff; border-radius:6px;" value="${p}" min="0">
                     <span style="color:#aaa; font-size:0.85em;">点</span>
                 </div>`).join('');
         } else if (scoreType === 'first_come') {
@@ -752,9 +752,9 @@ App.Config = {
             const fcPts = conf.firstComePts !== undefined ? conf.firstComePts : 10;
             html = `<div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
                 <span style="color:#aaa; font-size:0.9em;">先着</span>
-                <input type="number" id="conf-score-fc-count" style="width:65px; text-align:center; padding:8px; background:#222; border:1px solid #555; color:#fff; border-radius:6px;" value="${fcCount}" min="1">
+                <input type="number" id="conf-score-fc-count" style="width:65px; text-align:center; padding:8px; background:#2a2a30; border:none; color:#fff; border-radius:6px;" value="${fcCount}" min="1">
                 <span style="color:#aaa; font-size:0.9em;">名に</span>
-                <input type="number" id="conf-score-fc-pts" style="width:65px; text-align:center; padding:8px; background:#222; border:1px solid #555; color:#fff; border-radius:6px;" value="${fcPts}" min="0">
+                <input type="number" id="conf-score-fc-pts" style="width:65px; text-align:center; padding:8px; background:#2a2a30; border:none; color:#fff; border-radius:6px;" value="${fcPts}" min="0">
                 <span style="color:#aaa; font-size:0.9em;">点</span>
             </div>`;
         }

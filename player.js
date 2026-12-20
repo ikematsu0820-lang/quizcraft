@@ -1788,7 +1788,10 @@ function describeMyAnswer(ans) {
         const arr = Array.isArray(ans) ? ans : [ans];
         return arr.map(a => { const i = parseInt(a); return isNaN(i) ? esc(a) : App.NoChoiceTag(q, roomConfig) ? esc((q.c || [])[i] || '') : `${App.ChoiceLabel(i, App.PrefixOf(q))} ${esc((q.c || [])[i] || '')}`; }).join(' / '); // 〇✕は記号（A/B）を付けない
     }
-    if (q.type === 'sort' && typeof ans === 'string') return sortOrderText(ans);
+    if (q.type === 'sort' && typeof ans === 'string') {
+        const RPk = window.App.RankPick;
+        return sortOrderText(ans, null, !!(q.rp && q.rp !== 'hb' && RPk && RPk.unorderedFor && RPk.unorderedFor(q, localPlayerData && localPlayerData.rpBet)));
+    }
     return esc(ans);
 }
 
@@ -1981,7 +1984,7 @@ function renderBlackjackCards(st, p) {
 function loseDeltaText() {
     return _lastLoseDelta < 0 && roomConfig.playerScoreView !== 'none' ? `　${_lastLoseDelta}点`.replace('-', '−') : '';
 }
-function sortOrderText(letters, mark) {
+function sortOrderText(letters, mark, unordered) {
     const esc = (t) => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
     const c = (currentQuestion && currentQuestion.c) || [];
     // 1行に1つ、上から順に（矢印でつなぐと、行の切れ目で矢印だけが残って読みにくかった）
@@ -1989,7 +1992,8 @@ function sortOrderText(letters, mark) {
     const rows = String(letters || '').split('').filter(ch => /[A-Z]/.test(ch)).map((ch, i) => {
         const txt = c[ch.charCodeAt(0) - 65];
         const m = mark ? mark(ch, i) : '';
-        return `<span class="sort-res-item${m ? ' is-' + m : ''}"><i>${i + 1}</i><b>${ch}</b><span>${esc(txt)}</span></span>`;
+        // 順不同の券種（顔ぶれ）は順位の番号を付けない（1・2と付き、順番も当てる形に見えた — テスター92）
+        return `<span class="sort-res-item${m ? ' is-' + m : ''}">${unordered ? '' : `<i>${i + 1}</i>`}<b>${ch}</b><span>${esc(txt)}</span></span>`;
     }).join('');
     return `<span class="sort-res-list">${rows}</span>`;
 }
@@ -2065,7 +2069,9 @@ function renderResultScreen(p) {
                 myAnsText = App.NoChoiceTag(currentQuestion, roomConfig) ? `${currentQuestion.c[idx]}` : `[${App.ChoiceLabel(idx, App.PrefixOf(currentQuestion))}] ${currentQuestion.c[idx]}`;
             }
         } else if (currentQuestion.type === 'sort') {
-            myAnsText = sortOrderText(String(p.lastAnswer), p.lastResult === 'lose' ? sortHitMark(currentQuestion, p.rpBet) : null); // 外れた時は、外れた物だけ取り消し線（部分点なしでも合った物まで赤い線にしない F4）
+            const RPk = window.App.RankPick;
+            const unord = !!(currentQuestion.rp && currentQuestion.rp !== 'hb' && RPk && RPk.unorderedFor && RPk.unorderedFor(currentQuestion, p.rpBet));
+            myAnsText = sortOrderText(String(p.lastAnswer), p.lastResult === 'lose' ? sortHitMark(currentQuestion, p.rpBet) : null, unord); // 外れた時は、外れた物だけ取り消し線（部分点なしでも合った物まで赤い線にしない F4）
         } else if (typeof p.lastAnswer === 'string' && p.lastAnswer.startsWith('data:image')) {
             // 手書き（記述式）— 描いた画像をそのまま表示。
             myAnsText = `<img src="${p.lastAnswer}" style="max-width:100%; max-height:140px; border-radius:8px; background:#fff;">`;

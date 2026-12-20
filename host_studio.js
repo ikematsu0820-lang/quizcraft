@@ -3256,7 +3256,7 @@ App.Studio = {
     },
     _wrongLoss: function (q, p) {
         const RE = window.App.RuleEngine;
-        return RE ? RE.wrongLoss(App.Data.currentConfig || {}, q, this.betOf(p)) : ((q && q.loss) || 0);
+        return RE ? RE.wrongLoss(App.Data.currentConfig || {}, q, this.betOf(p), p ? (p.periodScore || 0) : null) : ((q && q.loss) || 0);
     },
     // 正解・誤答と一緒に書く値（連続正解の数・このセットの正解数）
     _resultFields: function (p, isCorrect) {
@@ -3865,7 +3865,7 @@ App.Studio = {
                         // 並べ替えの部分点（合った位置の数）— 点が付く時は減点しない
                         const part = answered && RE.can('sortPartial', RE.context(conf, App.Data.studioQuestions)).ok ? RE.sortPartial(conf, q, p.lastAnswer) : { hits: 0, pts: 0 };
                         // 無回答は最初は点を引かない（ルールの誤答「無回答」）
-                        const loss = part.pts > 0 ? -part.pts : answered ? this._wrongLoss(q, p) : RE.noAnswerLoss(conf, q, this.betOf(p));
+                        const loss = part.pts > 0 ? -part.pts : answered ? this._wrongLoss(q, p) : RE.noAnswerLoss(conf, q, this.betOf(p), p.periodScore || 0);
                         pSnap.ref.update({
                             periodScore: (p.periodScore || 0) - loss,
                             totalScore: (p.totalScore || 0) - loss,
@@ -5001,7 +5001,7 @@ App.Studio = {
             if (!p) return;
             // 答えを出していない人に✕を付けた時は「無回答」の扱い（最初は点を引かない）
             const noAns = p.lastAnswer === null || p.lastAnswer === undefined || p.lastAnswer === '';
-            const loss = noAns && window.App.RuleEngine ? window.App.RuleEngine.noAnswerLoss(config, q, this.betOf(p)) : this._wrongLoss(q, p);
+            const loss = noAns && window.App.RuleEngine ? window.App.RuleEngine.noAnswerLoss(config, q, this.betOf(p), p.periodScore || 0) : this._wrongLoss(q, p);
             const pts = isCorrect ? this._correctPts(Object.assign({ id: playerId }, p), q) : -loss;
             const result = isCorrect ? 'win' : 'lose';
             const extra = this._resultFields(p, isCorrect);
@@ -5371,7 +5371,7 @@ App.Studio = {
                 } else {
                     // 答えを出さなかった人 → 誤答。点は最初は引かない（ルールの誤答「無回答」）
                     const RE = window.App.RuleEngine;
-                    const loss = RE ? RE.noAnswerLoss(App.Data.currentConfig || {}, q, this.betOf(p)) : this._wrongLoss(q, p);
+                    const loss = RE ? RE.noAnswerLoss(App.Data.currentConfig || {}, q, this.betOf(p), p.periodScore || 0) : this._wrongLoss(q, p);
                     pSnap.ref.update({
                         periodScore: (p.periodScore || 0) - loss,
                         totalScore: (p.totalScore || 0) - loss,
