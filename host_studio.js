@@ -5264,12 +5264,15 @@ App.Studio = {
             this.turnIndex = nextIdx;
             const nextPlayerId = this.turnOrder[nextIdx];
             const nextPlayerName = (App.Data.players && App.Data.players[nextPlayerId]) ? App.Data.players[nextPlayerId].name : '---';
+            // 引いた人の答えは残す（前は1.5秒後に消して、司会者の集計・解答済み・正解者と、本人の結果「あなたの答え」から
+            //   セーフの人が消えていた 2026-12-20 16時の形式別テスト）。次の人が前の周で引いた答えだけを消して、引き直せるようにする
+            const clearNext = () => window.db.ref(`rooms/${roomId}/players/${nextPlayerId}`).update({ lastAnswer: null, lastResult: null });
+            if (nextPlayerId === playerId) setTimeout(clearNext, 1500); else clearNext();
             window.db.ref(`rooms/${roomId}/status`).update({ currentAnswerer: nextPlayerId, currentAnswererName: nextPlayerName });
             App.Ui.showToast(`${wasDobon ? 'ドボン！' : 'セーフ。'} 次は ${nextPlayerName} さんの番です`);
             this.startAnswerTimer(nextPlayerId);
             const info = document.getElementById('studio-sub-info');
             if (info) info.innerHTML = `<span style="color:#c9a24a; font-weight:bold;">順番: ${nextPlayerName}（${this.turnIndex + 1}/${this.turnOrder.length}）</span>`;
-            setTimeout(() => { snap.ref.update({ lastAnswer: null, lastResult: null }); }, 1500);
         });
     },
 

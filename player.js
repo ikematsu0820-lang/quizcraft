@@ -1775,7 +1775,9 @@ function handleNormalResponseUI(p, quizArea, waitMsg) {
     if (p.lastAnswer != null) {
         // 選び直せるのは受付中だけ（解答を表示・締め切りのあとも「選び直す」が出たままで、押しても何も起きなかった 2026-12-19）
         const stillOpen = ['question', 'answering', 'reveal_q'].includes(localStatus.step);
-        if (roomConfig.normalLimit === 'unlimited' && stillOpen) {
+        // 判定が済んだ答え・順番や早押しで答えた答えは選び直せない（カードで自動判定の後も「選び直す」が出ていた 2026-12-20 16時）
+        const canChange = (p.lastResult === null || p.lastResult === undefined) && !['turn', 'buzz', 'nominate'].includes(roomConfig.mode);
+        if (roomConfig.normalLimit === 'unlimited' && stillOpen && canChange) {
             if (isReanswering) {
                 unlockChoices();
                 const area = document.getElementById('change-btn-area');
@@ -2021,7 +2023,8 @@ function renderResultScreen(p) {
             correctText = gridHtml;
         }
     } else {
-        correctText = currentQuestion.correct;
+        // 別解は「 / 」で区切る（モニターと同じ。前は「竹,笹」とカンマで出ていた 2026-12-20 16時）
+        correctText = Array.isArray(currentQuestion.correct) ? currentQuestion.correct.join(' / ') : currentQuestion.correct;
     }
 
     // 部分点（並べ替え・順位予想で一部合った）— 「不正解」とは出さず、合った物は取り消し線にしない（2026-12-19 持ち主の通し試し）
@@ -2738,6 +2741,7 @@ function renderPlayerQuestion(q, roomId, playerId) {
                 pad.clear(); // Ready for the next answer
             };
             inputCont.appendChild(sub);
+            bindDrawSend(pad, sub);
         } else {
             // multi_oral
             const helpText = document.createElement('div');
@@ -2891,6 +2895,7 @@ function renderPlayerQuestion(q, roomId, playerId) {
             if (!pad.hasDrawn()) return;
             submitAnswer(roomId, playerId, pad.getDataUrl());
         };
+        bindDrawSend(pad, sub);
         // クリアと送信は1行に並べて、手書き欄の高さをできるだけ広く取る
         const actions = document.createElement('div');
         actions.className = 'hw-actions';
@@ -2934,6 +2939,13 @@ function updateMultiAnswers() {
 // 入力ではなく、描いた内容を画像（data URL）として送信し、司会者側が
 // 目で見て手動判定する（記述式の解答はもともと手動判定）。
 // free_written / multi_written / ranking_written / assoc_written 共通で使う。
+// 手書きの送信ボタン: 何も書いていない間は押せない形に（前は押しても何も起きなかった 2026-12-20 16時）
+function bindDrawSend(pad, btn) {
+    const sync = () => { const ok = pad.hasDrawn(); btn.disabled = !ok; btn.classList.toggle('btn-disabled', !ok); btn.classList.toggle('btn-primary', ok); };
+    pad.onChange(sync);
+    sync();
+}
+
 function createHandwritingCanvas() {
     const CANVAS_H = 180;
     const wrap = document.createElement('div');
@@ -2954,6 +2966,7 @@ function createHandwritingCanvas() {
 
     const ctx = canvas.getContext('2d');
     let hasDrawn = false;
+    const listeners = []; // 書いた・消した時に知らせる（送信ボタンを書くまで押せない形にする）
     let drawing = false;
     let lastX = 0, lastY = 0;
 
@@ -3016,7 +3029,9 @@ function createHandwritingCanvas() {
         e.preventDefault();
         fitToDisplay();
         drawing = true;
+        const was = hasDrawn;
         hasDrawn = true;
+        if (!was) listeners.forEach(f => f());
         const p = getPos(e);
         lastX = p.x; lastY = p.y;
     };
@@ -3037,12 +3052,13 @@ function createHandwritingCanvas() {
     window.addEventListener('pointerup', end);
     canvas.addEventListener('pointerleave', end);
 
-    clearBtn.onclick = () => { paintBlank(); hasDrawn = false; };
+    clearBtn.onclick = () => { paintBlank(); hasDrawn = false; listeners.forEach(f => f()); };
 
     return {
         el: wrap,
         initSize,
         hasDrawn: () => hasDrawn,
+        onChange: (f) => listeners.push(f),
         getDataUrl: () => canvas.toDataURL('image/png'),
         clear: () => clearBtn.onclick(),
     };

@@ -1390,8 +1390,9 @@ App.PanelBoard = {
                 // パネルは表に点を大きく（ジャンルは上の帯）
                 const face = pb.board
                     ? `<div style="font-size:18px; color:var(--qc-accent); font-weight:900;">${esc(p.pts ?? '')}</div>`
-                    : `<div style="font-size:11px; color:var(--qc-accent); font-weight:900;">${i + 1}</div>
-                    <div style="font-size:13px; font-weight:bold; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(p.label) || '&nbsp;'}</div>`;
+                    // 番号の横に点、問題文は2行まで折り返す（前は点が無く、スマホ幅で問題文が「…」で切れた 2026-12-20 16時）
+                    : `<div style="font-size:11px; color:var(--qc-accent); font-weight:900;">${i + 1}${!pb.countScore && p.pts !== null && p.pts !== undefined && p.pts !== '' && !isNaN(Number(p.pts)) ? `<span style="color:#94a3b8; margin-left:6px;">${esc(p.pts)}点</span>` : ''}</div>
+                    <div style="font-size:13px; font-weight:bold; overflow:hidden; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; word-break:break-all;">${esc(p.label) || '&nbsp;'}</div>`;
                 return `<button type="button" data-pb-idx="${i}" ${done || pb.finished ? 'disabled' : ''} style="padding:6px 4px; border-radius:8px; text-align:center; cursor:${done || pb.finished ? 'default' : 'pointer'};
                     background:${bg}; border:2px solid ${bd}; color:#e2e8f0; min-width:0;">
                     ${face}
@@ -1506,7 +1507,7 @@ App.PanelBoard = {
                         ${q.panels && q.panels[pb.sel] && q.panels[pb.sel].img ? `<img class="pbv-qimg" src="${q.panels[pb.sel].img}" alt="">` : ''}
                         <div class="pbv-qtext">${esc(pb.selQ)}</div>
                     </div>` : ''}
-                    ${App.PanelBoard.legendHtml(pb, esc, 'pbv-legend')}
+                    ${App.PanelBoard.legendHtml(pb, esc, 'pbv-legend') || '<div class="pbv-legend"></div>'}
                     <div class="pbv-foot">${pb.finished ? (pb.revealAll ? '答え' : 'ボード終了') : st.currentAnswererName ? `解答者 <b>${esc(st.currentAnswererName)}</b>` : st.isBuzzActive ? '早押し受付中' : pb.chooser ? `次のパネル <b>${esc(pb.chooserName || '')}</b>` : ''}</div>
                     ${fresh && last.line ? `<div class="pbv-line"><span>1列そろった</span><b>+${esc(last.lineBonus)}点</b><small>${esc(last.name)}</small></div>` : ''}
                 </div>`;
@@ -1654,8 +1655,8 @@ function renderPlayerPanelBoard(st, p) {
         const selName = (i) => pb.board ? `${(panels[i] && panels[i].label) || ''} ${(panels[i] && panels[i].pts) ?? ''}点` : `${i + 1}番`;
         const hasSel = pb.sel !== null && pb.sel !== undefined;
         status = pb.board
-            ? `<div class="pbp-status mine">あなたの番${hasSel ? `<small>${esc(selName(pb.sel))}を選択中</small>` : '<small>ジャンルと点、答えを口頭で</small>'}</div>`
-            : `<div class="pbp-status mine">あなたの番${hasSel ? `<small>${pb.sel + 1}番を選択中</small>` : '<small>番号と答えを口頭で</small>'}</div>`;
+            ? `<div class="pbp-status mine">あなたの番${hasSel ? `<small>${esc(selName(pb.sel))}を選択中</small>` : '<small>パネルを押して、答えは口頭で</small>'}</div>`
+            : `<div class="pbp-status mine">あなたの番${hasSel ? `<small>${pb.sel + 1}番を選択中</small>` : '<small>パネルを押して、答えは口頭で</small>'}</div>`;
     }
     else if (st.isBuzzActive && !out) status = '<div class="pbp-status"><button type="button" class="pbp-buzz">PUSH!</button></div>';
     else status = `<div class="pbp-status">${st.currentAnswererName ? `${esc(st.currentAnswererName)} さんが解答中` : '解答者を待っています'}</div>`;

@@ -335,6 +335,7 @@ App.RankPick = {
         const outOfTries = () => maxTries > 0 && this._hb.log.length >= maxTries;
         const hb = this._hb;
         let pick = [];
+        let sent = false; // この画面で決定を押した
         // 予想: 券種（問題で1つに決まっていなければ、解答者が選ぶ）
         const allowed = this.betsOf(q);
         const fixedBet = mode === 'bet' && allowed.length === 1 ? this.bet(allowed[0], N) : null;
@@ -415,6 +416,9 @@ App.RankPick = {
                     else { b.style.removeProperty('background'); b.style.removeProperty('color'); }
                 });
             }
+            // 決定した後は候補・券種・ボタンをたたむ（前は決定後も押せるまま残っていた 2026-12-20 16時）
+            const locked = sent || (hb.done && mode === 'bet');
+            grid.hidden = locked; row.hidden = locked; bets.hidden = locked || !(mode === 'bet' && !fixedBet);
             const full = n > 0 && pick.length === n && !hb.done && !outOfTries();
             if (mode === 'hb' && maxTries > 0) help.textContent = hb.done ? baseHelp : outOfTries() ? '回数切れ' : `${baseHelp}（残り${maxTries - hb.log.length}回）`;
             send.disabled = !full;
@@ -445,11 +449,12 @@ App.RankPick = {
                 // 選んだ券種を先に書いてから答える（判定で使う）
                 hb.done = true;
                 const ref = window.db && roomId && playerId ? window.db.ref(`rooms/${roomId}/players/${playerId}`) : null;
+                paint();
                 const go = () => submitRank(ans);
                 if (ref) ref.update({ rpBet: curBet().key }).then(go, go); else go();
                 return;
             }
-            if (mode !== 'hb') { submitRank(ans); return; }
+            if (mode !== 'hb') { sent = true; paint(); submitRank(ans); return; }
             const r = this.hitBlow(q, ans);
             hb.log.push({ ans, hit: r.hit, blow: r.blow });
             const solved = r.hit === n;
