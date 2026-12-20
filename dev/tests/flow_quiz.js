@@ -17,7 +17,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await c.click('#select-type-view .type-select-card[data-type="slideshow"]'); await c.waitForTimeout(800);
   await c.click('#cs-screen .cs-dialbtn').catch(() => {}); await c.waitForTimeout(500);
   const tabs = await c.evaluate(() => [...document.querySelectorAll('#slide-kind-tabs button')].map(b => b.textContent).join('/'));
-  await c.evaluate(() => document.querySelector('#slide-kind-tabs [data-kind="pick"]').click()); await c.waitForTimeout(400);
+  await c.evaluate(() => document.querySelector('#slide-kind-tabs [data-kind="choice"]').click()); await c.waitForTimeout(400);
   const hint = await c.evaluate(() => window.App.Creator.currentType);
   await c.evaluate(() => [...document.querySelectorAll('button')].find(b => b.textContent.trim() === '問題作成')?.click()); await c.waitForTimeout(600);
   await c.screenshot({ path: `${OUT}/flow-create.png` });

@@ -94,7 +94,7 @@ run near_rank "rules near/0/3/ | auto 赤井:lose 青木:win 黄田:win あな�
 run turn_rules "指名する人: 1問目 司会者 | 2問目 たろう | 解答者 あなたが指名する番/じろう さんが指名中/司会者の指名を待っています"
 run turn_rules "最初の人: 青木（順番 赤井・青木・黄田）"
 run flow_quiz "流れた フランス,ブラジル,エジプト,カナダ | 答え 2/0 | 点 赤井:lose:0 青木:lose:0 あなた:win:1"
-run slideshow "nonstop順番 free_oral/turn/on/0/-/ノンストップ・順番・1問10秒/end: 答える人,配点,正解,時間,1問 | relay free_oral/turn/off/10/pass/リレー・1人10秒: 配点,正解,時間,1人"
+run slideshow "タブ: 一問一答\*/流れる4択 | nonstop順番 free_oral/turn/on/0/-/ノンストップ・順番・1問10秒/end: ゲームスタイル,答える人,配点,正解,時間,1問 | relay free_oral/turn/off/10/pass/リレー・1人10秒: ゲームスタイル,配点,正解,時間,1人"
 run slide_turn "口頭×順番: 赤井→青木→黄田 | 1周で発表 true | 書く×一斉: closed | 司会者の画像 true | 解答者の画像 1 | ノンストップ×順番: Q1:赤井 Q1:赤井 Q2:青木"
 run slide_relay_judge "時間切れ 時計=青木 判定=青木 点=0,0,0 step=2 . 〇 時計=- .* 点=0,1,0 step=5"
 run sort_preview_enter "見本 混ぜる=混ざる 混ぜない=北海道,東京,大阪,沖縄 . Enter 未完成: 増えた=0 値=.*x.* . 完成: 増えた=1 欄=question-text 値=y . 画像の組=true"
