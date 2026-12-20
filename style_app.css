@@ -1186,4 +1186,6 @@ body.is-phone #creator-view.cm-on.cm-edit #creator-editor-wrap::after, body.cs-o
 @media (min-width: 960px) {
     #creator-view.cp-on:not(.hidden) #cp-layout { height: calc(100vh - 64px); }
     #creator-view.cp-on #cp-center { overflow-y: auto; overscroll-behavior: contain; }
+    /* 答え方の切り替え（通常／〇×など）は、中央を下に送っても上に残す（ノートPCで隠れた W5 2026-12-20） */
+    #creator-view.cp-on #cp-mode-slot:not(.hidden) { position: sticky; top: -16px; z-index: 6; margin: 0 -28px 12px; padding: 10px 28px 8px; background: rgb(14, 14, 17); }
 }
