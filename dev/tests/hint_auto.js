@@ -1,4 +1,4 @@
-// 確認用: 連想のヒントを◯秒ごとに自動で開く（1つ目はすぐ）・押した人が答えている間は止まる
+// 確認用: 連想のヒントを◯秒ごとに自動で開く（1つ目は約1.5秒後）・押した人が答えている間は止まる
 const path = require('path');
 const APP = 'file://' + path.resolve(__dirname, '../../index.html');
 const FAKEFB = path.resolve(__dirname, '../fakefb.js');
@@ -15,7 +15,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await p.evaluate(() => { window.App.Data.currentConfig.hintAutoSec = 2; });
   for (let i = 0; i < 4; i++) { const s = await p.evaluate(() => window.App.Studio.currentStepId); if (s === 2) break; await p.evaluate(() => document.getElementById('console-btn-phase-main').click()); await p.waitForTimeout(400); }
   const n = () => p.evaluate(() => Object.values(window.App.Studio.revealedMultiIndices || {}).filter(Boolean).length);
-  await p.waitForTimeout(600); const a = await n();
+  await p.waitForTimeout(1800); const a = await n();
   await p.waitForTimeout(2200); const b2 = await n();
   await p.evaluate(() => { window.App.Studio.buzzWinner = 'x'; });
   await p.waitForTimeout(2500); const c = await n();

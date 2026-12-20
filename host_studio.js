@@ -1098,6 +1098,8 @@ App.Studio = {
         this._hintTimer = setInterval(() => {
             // 答えている間は止める。終わったら次のヒントまで、また最初から数える（前は解答中も数えていて、外した直後に開いた）
             if (this.buzzWinner) { left = sec; return; }
+            // 1つ目が開くまでは数えない（2つ目が1つ目のすぐ後に開かないように）
+            if (!Object.values(this.revealedMultiIndices || {}).some(Boolean)) { left = sec; return; }
             left -= 1;
             if (left > 0) return;
             left = sec;
