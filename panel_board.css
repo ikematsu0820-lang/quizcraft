@@ -192,6 +192,9 @@
     color: #fff; font-weight: 900; font-size: 0.62em; line-height: 1.2; text-align: center; min-width: 0;
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-shadow: 0 0.2cqh 0.4cqh rgba(0,0,0,0.35);
 }
+/* ジャンル×点のパネルは番号の札が無い — 上の余白は要らない（あると点が下に切れた 2026-12-20 持ち主） */
+.pbv-panel.bq-face, .pbv-panel.bq-done { padding: 0.3em; }
+.bq-cat { min-height: calc(1.2em + 0.7em); box-sizing: border-box; } /* ジャンルの帯は縮めない（スマホで字が上下に切れた） */
 .bq-face .bq-pts { color: var(--pb-text, #ffd23f); font-family: 'Arial Black', 'M PLUS 1p', sans-serif; font-size: 1.5em; line-height: 1; text-shadow: 0 0.3cqh 0.6cqh rgba(0,0,0,0.5); }
 .pbv-panel.bq-done { background-color: var(--pb-done, #121a33); background-image: none; border-color: color-mix(in srgb, var(--pb-done-text, #4b5a80) 35%, transparent); box-shadow: none; filter: none; color: var(--pb-done-text, #4b5a80); }
 .bq-done .bq-ans { font-size: 0.72em; font-weight: 900; line-height: 1.2; word-break: break-all; }

@@ -163,6 +163,9 @@ App.HostConsole = {
     // ---------------------------------------------------------
     clickDesk: function (v) {
         const S = this.S();
+        // 〇✕が出た直後・段が変わった直後（0.4秒）は受けない — 進行ボタンの2度押しが〇に当たって正解になっていた（2026-12-19 S3）
+        const ev = window.event;
+        if (ev && ev.isTrusted && (Date.now() - (this._judgeShownAt || 0) < 400 || Date.now() - ((S && S._stepAt) || 0) < 400)) return;
         if (S && S._pb && S.pbJudge) { S.pbJudge(v === '1'); return; } // パネル: 選んだパネルの判定
         const b = document.querySelector(`#console-judge-panel [data-desk-judge="${v}"]`);
         if (b) b.click();
@@ -191,6 +194,7 @@ App.HostConsole = {
         const pbWho = pbSel && S.pbAnswerer ? S.pbAnswerer() : null;
         const show = pb ? !!(pbSel && pbWho)
             : can && [2, 3].includes(step) && !(S && S._ng) && !auto && !tpOn;
+        if (show && bar.classList.contains('hidden')) this._judgeShownAt = Date.now();
         bar.classList.toggle('hidden', !show);
         // 多答は「既出」も（✕と同じ扱い。モニターに「既出」と出る）
         const dup = !pb && /^(multi|ranking)/.test(q.type || '');

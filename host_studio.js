@@ -497,6 +497,8 @@ App.Studio = {
             // Sync onclick handler safely
             mobBtn.onclick = (e) => {
                 e.preventDefault();
+                // 段が変わった直後（0.4秒）の指の2度押しは受けない — 次の段のボタンを続けて押していた（2026-12-19 S3）
+                if (e && e.isTrusted && Date.now() - (this._stepAt || 0) < 400) return;
                 if (pcBtn.onclick) {
                     pcBtn.onclick(e);
                 } else {
@@ -1099,6 +1101,7 @@ App.Studio = {
     },
 
     setStep: function (stepId) {
+        this._stepAt = Date.now(); // 段が変わった時刻 — 直後の2度押しを止める（syncMainButton・hc-judge）
         // 参加者が0人のまま第1問を始めようとした時は、確かめてから（お試し・テストは仮の参加者が後から入るので聞かない）
         if (stepId === 1 && (App.State.currentQIndex || 0) === 0 && !this._zeroStartOk && !window.__isTrial && !window.__qcSkipZeroCheck
             && Object.keys(App.Data.players || {}).length === 0 && window.App.Dialog) {
@@ -5950,6 +5953,11 @@ App.Studio = {
             btnMain.onclick = () => {
                 this.inPreSetup = false;
                 this.setStep(nextStep);
+                // ボタンは「第1問 開始」— タイトルの段で止まらず、そのまま第1問へ（前は2回押さないと始まらなかった 2026-12-19 S4）
+                if (nextStep === 0 && this.currentStepId === 0) {
+                    const b = document.getElementById('btn-phase-main');
+                    if (b && b.onclick && !b.onclick.isTurnSetupWrapper) b.onclick(); else this.setStep(1);
+                }
             };
         }
 
