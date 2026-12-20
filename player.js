@@ -758,10 +758,12 @@ function updateSpeedBadge(st, p) {
     if (anchor && anchor.parentNode === view) { if (anchor.nextSibling !== badge) view.insertBefore(badge, anchor.nextSibling); }
     else if (badge.parentNode !== view) view.appendChild(badge);
     const sec = (p.lastElapsedMs / 1000).toFixed(2);
-    badge.className = p.lastResult === 'win' ? 'win' : 'lose';
+    // 部分点が付いた並べ替えは「不正解」と出さない（前は結果のカードの「部分点」と食い違った 2026-12-20）
+    const partial = p.lastResult === 'lose' && Number(p.partialHits) > 0;
+    badge.className = p.lastResult === 'win' ? 'win' : partial ? 'partial' : 'lose';
     badge.innerHTML = p.lastResult === 'win' && p.lastCorrectRank
         ? `<b>${sec}秒</b><span>正解者の中で ${p.lastCorrectRank}位</span>`
-        : `<b>${sec}秒</b>${p.lastResult === 'lose' ? '<span>不正解</span>' : ''}`;
+        : `<b>${sec}秒</b>${partial ? '<span>部分点</span>' : p.lastResult === 'lose' ? '<span>不正解</span>' : ''}`;
 }
 
 function updateUI() {
@@ -1027,7 +1029,7 @@ function updateUI() {
             if (changeArea) changeArea.innerHTML = '';
             waitMsg.classList.remove('hidden');
             waitMsg.style.background = ''; waitMsg.style.color = ''; waitMsg.dataset.tone = ''; waitMsg.style.border = ''; waitMsg.style.padding = '';
-            waitMsg.innerHTML = '解答しました。正解の発表を待っています';
+            waitMsg.innerHTML = '<b>解答済み</b>';
         } else if (p.lastResult === 'win') {
             toggleInputEnabled(false);
             const changeArea = document.getElementById('change-btn-area');
@@ -1489,18 +1491,18 @@ function renderStateBanner(st, p) {
             if (_lastLoseDelta < 0 && roomConfig.playerScoreView !== 'none') sub = `${_lastLoseDelta}点`.replace('-', '−') + (sub ? `　${sub}` : '');
         } else if (st.currentAnswerer === myPlayerId && mode !== 'normal') {
             kind = 'me';
-            title = mode === 'buzz' ? 'あなたの解答権！' : 'あなたの番です';
-            sub = by === 'oral' ? '答えは口で（司会者が判定）' : by === 'written' ? '書いて「送信」' : '答えを選んでください';
+            title = mode === 'buzz' ? 'あなたの解答権！' : 'あなたの番';
+            sub = by === 'oral' ? '答えは口頭で' : ''; // 書く・選ぶは画面を見れば分かるので案内なし（2026-12-20）
         } else if (mode === 'buzz' && st.currentAnswerer && Array.isArray(st.buzzOrder) && st.buzzOrder.indexOf(myPlayerId) > 0) {
             // 早押し: 押したが2番目以降 — 押し面は沈んだまま
             kind = 'queued';
             title = `${st.buzzOrder.indexOf(myPlayerId) + 1}番目に押しました`;
-            sub = `${esc(st.currentAnswererName || '他の人')} さんが外れたら、あなたの番です`;
+            sub = '';
         } else if (st.currentAnswerer && st.currentAnswerer !== myPlayerId) {
             kind = 'other';
             title = `${esc(st.currentAnswererName || '他の人')} さんが解答中`;
-            const queueOk = roomConfig.buzzRequeue !== 'reset' && roomConfig.buzzPenalty !== 'reset_all';
-            sub = mode === 'buzz' ? (isWrittenBuzz() && !wbPushFirst() ? '書いておいて、次に押せる時に PUSH!' : roomConfig.buzzWrongAction === 'end' ? '' : queueOk ? (p.buzzTime ? '外れたら、押した順に解答権が回ります' : '今押すと順番に並び、外れたら解答権が回ります') : '外れたら、もう一度押せます') : mode === 'turn' ? 'あなたの番まで待ちましょう' : '';
+            // 解答中の案内は最小限（前は解答権の回り方まで説明していた 2026-12-20）
+            sub = mode === 'buzz' && isWrittenBuzz() && !wbPushFirst() ? '書いておいて、次に押せる時に PUSH!' : '';
         } else if (st.isNominateMode && !st.currentAnswerer) {
             kind = 'other';
             title = nominateWait(st);
@@ -1508,7 +1510,7 @@ function renderStateBanner(st, p) {
             // 押した直後（解答権が決まるまでの一瞬）
             kind = 'judging';
             title = '押しました';
-            sub = '解答権を確かめています…';
+            sub = '';
         } else if (mode === 'buzz' && st.isBuzzActive && st.judgeCue && st.judgeCue.ok === false && st.judgeCue.name && st.judgeCue.name !== (p.name || '') && Date.now() - (st.judgeCue.at || 0) < 15000) {
             // ほかの人が誤答して、また押せるようになった
             kind = 'again';
@@ -1787,11 +1789,12 @@ function handleNormalResponseUI(p, quizArea, waitMsg) {
                 waitMsg.style.color = '#00b894';
                 waitMsg.style.border = '1px solid #00b894';
                 waitMsg.style.padding = '12px';
-                waitMsg.innerHTML = `<b>解答しました</b><br>${mine ? `あなたの解答：${mine}<br>` : ''}<span style="font-size:0.85em;">締め切りまでは選び直せます</span>`;
+                waitMsg.style.border = 'none';
+                waitMsg.innerHTML = `<b>解答済み</b>${mine ? `<br>${mine}` : ''}`;
                 let area = document.getElementById('change-btn-area');
                 if (!area) { area = document.createElement('div'); area.id = 'change-btn-area'; area.style.textAlign = 'center'; waitMsg.insertAdjacentElement('afterend', area); }
                 if (!area.querySelector('.pl-change-btn')) {
-                    area.innerHTML = '<button type="button" class="pl-change-btn" style="margin-top:10px; padding:12px 22px; border-radius:999px; border:1px solid #00b894; background:transparent; color:#00b894; font-weight:800; font-size:15px;">選び直す</button>';
+                    area.innerHTML = '<button type="button" class="pl-change-btn" style="margin-top:10px; padding:12px 22px; border-radius:999px; border:none; background:rgba(0,184,148,0.18); color:#00b894; font-weight:800; font-size:15px;">選び直す</button>';
                     area.querySelector('.pl-change-btn').onclick = () => { isReanswering = true; updateUI(); };
                 }
             }
@@ -1804,10 +1807,10 @@ function handleNormalResponseUI(p, quizArea, waitMsg) {
             waitMsg.classList.remove('hidden');
             waitMsg.style.background = "rgba(0, 184, 148, 0.2)";
             waitMsg.style.color = "#00b894";
-            waitMsg.style.border = "1px solid #00b894";
+            waitMsg.style.border = "none";
             waitMsg.style.padding = "15px";
             const mine = describeMyAnswer(p.lastAnswer);
-            waitMsg.innerHTML = `<b>解答しました</b><br>${mine ? `あなたの解答：${mine}<br>` : ''}発表を待っています...`;
+            waitMsg.innerHTML = `<b>解答済み</b>${mine ? `<br>${mine}` : ''}`;
 
             if (isMulti) {
                 const oralArea = document.getElementById('player-oral-done-area');
@@ -1815,7 +1818,7 @@ function handleNormalResponseUI(p, quizArea, waitMsg) {
                 waitMsg.style.marginTop = "10px";
                 // 書く欄と送信は隠し、答えのマスだけ見せる（判定を待つ間）
                 quizArea.querySelectorAll('.pm-input').forEach(e => e.classList.add('hidden'));
-                waitMsg.innerHTML = `<b>解答しました</b><br>${mine ? `あなたの解答：${mine}<br>` : ''}判定を待っています`;
+                waitMsg.innerHTML = `<b>解答済み</b>${mine ? `<br>${mine}` : ''}`;
             }
         }
     } else {
@@ -2547,11 +2550,7 @@ function renderPlayerQuestion(q, roomId, playerId) {
 
         if (n <= 5) {
             // --- Click Order Mode (<= 5 items) ---
-            const helpText = document.createElement('div');
-            helpText.className = 'player-sort-help';
-            helpText.innerHTML = '正しい順にタップ';
-            inputCont.appendChild(helpText);
-
+            // 「正しい順にタップ」の見出しはやめた（番号の枠で分かる 2026-12-20）
             // 選んだ順の一覧 — 記号だけでなく項目名も並べる（記号だけだと、どれを選んだか見返せなかった）
             const seqContainer = document.createElement('div');
             seqContainer.className = 'sort-seq-container sort-seq-list';
@@ -2583,6 +2582,8 @@ function renderPlayerQuestion(q, roomId, playerId) {
                     slot.innerHTML = `<i>${i + 1}</i>${d ? `<b>${d.label}</b><span>${d.txt}</span>` : '<span></span>'}`;
                 });
 
+                // 全部選んだら候補の一覧をたたみ、「送信」を画面の中に上げる（前は下に隠れて押せなかった 2026-12-20）
+                btnContainer.style.display = currentSelection.length === n ? 'none' : 'grid';
                 // Check completion
                 if (currentSelection.length === n) {
                     submitBtn.disabled = false;
@@ -2632,7 +2633,7 @@ function renderPlayerQuestion(q, roomId, playerId) {
                         if (last) { currentSelection.push(last.label); if (last.btnEl) { last.btnEl.style.opacity = '0.3'; last.btnEl.style.pointerEvents = 'none'; } }
                     }
                     updateSlots();
-                    // 全部そろっても、すぐには送らない（押し間違いを直せるように「決定」で送る）
+                    // 全部そろっても、すぐには送らない（押し間違いを直せるように「送信」で送る）
                 };
                 btnContainer.appendChild(btn);
 
@@ -2642,7 +2643,7 @@ function renderPlayerQuestion(q, roomId, playerId) {
 
             // Reset Button
             const resetBtn = document.createElement('button');
-            resetBtn.textContent = '順序をリセット';
+            resetBtn.textContent = 'やり直す';
             resetBtn.className = 'btn-dark btn-block sort-reset';
             resetBtn.style.marginTop = '15px';
             resetBtn.onclick = () => {
@@ -2657,7 +2658,7 @@ function renderPlayerQuestion(q, roomId, playerId) {
 
             const submitBtn = document.createElement('button');
             submitBtn.className = 'btn-block btn-disabled sort-submit';
-            submitBtn.textContent = '決定';
+            submitBtn.textContent = '送信';
             submitBtn.disabled = true;
             submitBtn.style.marginTop = '10px';
             submitBtn.onclick = () => {

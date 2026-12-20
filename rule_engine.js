@@ -666,10 +666,9 @@ App.RuleEngine = {
             if (ctx.writtenBuzz) parts.push(c.wbTiming === 'push_first' ? '分かったら PUSH! を押してから、答えを書いて送ります。' : '答えを書いてから PUSH! を押します（答えも一緒に届きます）。');
             else if (ctx.answerBy === 'oral') parts.push('分かったら PUSH! を押して、口で答えます。');
             else parts.push('分かったら PUSH! を押して、手元で答えます。');
-            if (ctx.wbContinue) parts.push('正解した人は抜けて、問題は続きます。早く正解するほど高い点です。');
         } else if (ctx.mode === 'normal') {
             parts.push(ctx.nearPin ? '全員が手元で数を打って送ります。正解に一番近い人が正解です。' : ctx.answerBy === 'written' ? '全員が手元に答えを書いて送ります。' : '全員が手元のボタンで答えます。');
-            if (['ranked', 'time'].includes(c.scoreType) && this.can('scoreRanked', ctx).ok) parts.push('早く正解するほど高い点です。');
+            // 点の入り方は下の describe() の文で伝える（前はここでも足して2回出ていた 2026-12-20）
         } else if (ctx.mode === 'turn') {
             parts.push(ctx.isMulti ? '順番に1人ずつ、答えを1つ言います。' : '順番に1人ずつ答えます。');
         } else if (ctx.mode === 'nominate') {
@@ -700,7 +699,7 @@ App.RuleEngine = {
         if (ctx.isPanel) gain = `解答者は「◯番、答え」とパネルを指名し、正解したら${c.panelScore === 'count' ? 'そのパネルを取る（取った枚数が得点）' : 'そのパネルの点'}${c.panelFlip ? '。縦・横・斜めではさんだ相手のパネルは自分の色に' : ''}`;
         else if (c.gameType === 'timerace') gain = '正解した数を数える';
         else if (c.gameType === 'territory') gain = '開いたマスの問題に正解すると、そのマスを取れる（マスの枚数が得点）';
-        else if (st === 'ranked') gain = '正解すると速い順に傾斜した点';
+        else if (st === 'ranked') gain = '早く正解するほど高い点';
         else if (st === 'time') gain = `正解すると残り秒数×${Number(c.timePtsPer) || 1}点`;
         else if (st === 'hint') gain = '正解すると少ないヒントほど高い点';
         else if (st === 'near' && ctx.nearPin) gain = '正解に近い順に点（1位・2位…）';

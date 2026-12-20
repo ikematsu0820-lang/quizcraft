@@ -5994,6 +5994,8 @@ body.mans-open #unified-toggle-container, body.mans-open #test-view-dock { displ
 #host-control-view .console-card-wrapper > div > div:first-child:not([id]) { color: #8b8b95 !important; font-size: 11px !important; font-weight: 800; letter-spacing: 0.08em; }
 #host-control-view #console-card-question { font-size: 16px !important; font-weight: 700; line-height: 1.55 !important; color: #fff !important; }
 #host-control-view #console-card-correct { color: #dcc078 !important; font-size: 16px !important; }
+/* 「正解」の見出しは縮めない（並べ替えの長い正解で「正／解」と縦に割れていた 2026-12-20） */
+#host-control-view div:has(> #console-card-correct) > div:first-child { flex: none; white-space: nowrap; margin-right: 10px; }
 #host-control-view .multi-ans-wrapper { padding: 0 !important; background: transparent !important; }
 #host-control-view #console-btn-phase-main { border: none !important; border-radius: 14px !important; letter-spacing: 0.04em; }
 #test-view-select { background: #16161a !important; color: #e5e5e8 !important; border: none !important; box-shadow: inset 0 0 0 1px #2c2c33 !important; border-radius: 14px !important; }

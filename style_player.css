@@ -962,7 +962,7 @@
     background: rgba(0, 229, 255, 0.12);
     border: 2px solid var(--color-primary);
     box-shadow: 0 0 15px rgba(0, 229, 255, 0.25);
-    transform: scale(1.02);
+    /* 拡大はやめた（画面の左端で切れていた 2026-12-20） */
 }
 
 .player-multi-item.is-missed {
@@ -2125,7 +2125,7 @@ body.pl-venue #question-text-disp { display: none !important; }
 
 /* 並べ替え — 選んだ順の一覧（番号・記号・項目名） */
 .sort-seq-list { display: grid; gap: 6px; margin-bottom: 16px; }
-.sort-seq-slot { display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 4px 12px; border-radius: 10px; border: 2px dashed rgba(255, 255, 255, 0.35); background: rgba(0, 0, 0, 0.18); color: #fff; font-size: var(--fs-md); font-weight: 500; }
+.sort-seq-slot { display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 4px 12px; border-radius: 10px; border: 2px solid transparent; background: rgba(0, 0, 0, 0.18); color: #fff; font-size: var(--fs-md); font-weight: 500; }
 .sort-seq-slot i { flex: none; width: 1.4em; font-style: normal; text-align: center; color: rgba(255, 255, 255, 0.7); }
 .sort-seq-slot b { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 7px; background: var(--pl-accent, #2979ff); color: var(--pl-on-accent, #fff); font-size: var(--fs-sm); font-weight: 500; }
 .sort-seq-slot span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

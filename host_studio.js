@@ -511,7 +511,7 @@ App.Studio = {
             else mobBtn.classList.remove('hidden');
 
             // Sync feedback classes & update styles for Giant Button
-            const syncClasses = ['action-stop', 'action-ready', 'action-next', 'anim-beat'];
+            const syncClasses = ['action-stop', 'action-ready', 'action-next', 'action-quiet', 'anim-beat'];
             syncClasses.forEach(cls => {
                 if (pcBtn.classList.contains(cls)) mobBtn.classList.add(cls);
                 else mobBtn.classList.remove(cls);
@@ -520,9 +520,11 @@ App.Studio = {
             // Apply Dynamic Gradient based on class
             // 色は1つ（アンバー）にそろえる — 止める操作だけ赤、押せない時は暗く
             const stop = pcBtn.classList.contains('action-stop');
-            mobBtn.style.background = stop ? '#b91c1c' : 'linear-gradient(180deg, #dcc078 0%, #c9a24a 100%)';
-            mobBtn.style.boxShadow = stop ? 'none' : '0 6px 18px rgba(201, 162, 74, 0.25), inset 0 1px 0 rgba(255,255,255,0.35)';
-            mobBtn.style.color = stop ? '#fff' : '#1b1300';
+            const quiet = pcBtn.classList.contains('action-quiet'); // 途中で終えるなど、主役でない操作は暗い面
+            if (quiet) mobBtn.classList.remove('anim-beat');
+            mobBtn.style.background = stop ? '#b91c1c' : quiet ? '#26262d' : 'linear-gradient(180deg, #dcc078 0%, #c9a24a 100%)';
+            mobBtn.style.boxShadow = stop || quiet ? 'none' : '0 6px 18px rgba(201, 162, 74, 0.25), inset 0 1px 0 rgba(255,255,255,0.35)';
+            mobBtn.style.color = stop ? '#fff' : quiet ? '#d4d4d8' : '#1b1300';
 
             // Sync disabled state
             mobBtn.disabled = pcBtn.disabled;
@@ -4105,8 +4107,13 @@ App.Studio = {
                 const restN = correctList.length - openN;
                 const openBtns = (!isAssoc && restN > 0)
                     ? `${q.type.startsWith('ranking') ? '<button type="button" class="mans-open" data-open="bottom">下から開く</button>' : ''}<button type="button" class="mans-open" data-open="rest">残りを開く</button>` : '';
-                head.innerHTML = `<span class="mans-q">${this._multiExpanded ? String(q.q || '').replace(/</g, '&lt;') : ''}</span><span class="mans-count">${openN} / ${correctList.length} 開けた${!isAssoc && restN > 0 && [2, 3].includes(this.currentStepId) ? '・押して正解' : ''}</span>${openBtns}${isAssoc ? '' : `<button type="button" class="mans-expand">${this._multiExpanded ? '閉じる' : '広げる'}</button>`}`;
-                head.querySelectorAll('.mans-open').forEach(b => {
+                // 連想は「次のヒントを開く」をはっきり置く（前はヒントの行を押すしかなく、開け方が分からなかった 2026-12-20）
+                const hintNext = isAssoc ? correctList.findIndex((_, i) => !(this.revealedMultiIndices && this.revealedMultiIndices[i])) : -1;
+                const hintBtn = isAssoc && hintNext >= 0 ? `<button type="button" class="mans-open mans-hint-next">ヒント${hintNext + 1}を開く</button>` : '';
+                head.innerHTML = `<span class="mans-q">${this._multiExpanded ? String(q.q || '').replace(/</g, '&lt;') : ''}</span><span class="mans-count">${isAssoc ? `ヒント ${openN} / ${correctList.length}` : `${openN} / ${correctList.length} 開けた`}${!isAssoc && restN > 0 && [2, 3].includes(this.currentStepId) ? '・押して正解' : ''}</span>${openBtns}${hintBtn}${isAssoc ? '' : `<button type="button" class="mans-expand">${this._multiExpanded ? '閉じる' : '広げる'}</button>`}`;
+                const hb = head.querySelector('.mans-hint-next');
+                if (hb) hb.onclick = (e) => { e.stopPropagation(); this.toggleMultiAnswer(hintNext); this.renderUnifiedConsole(App.Data.players || {}); };
+                head.querySelectorAll('.mans-open:not(.mans-hint-next)').forEach(b => {
                     b.onclick = (e) => { e.stopPropagation(); this.openMultiAnswers(correctList.length, b.dataset.open); };
                 });
                 // 連想はヒントが数個で広げる必要がない（広げると多答の画面と「一覧にない」が出ていた）
@@ -4689,7 +4696,7 @@ App.Studio = {
         const shown = sortedPlayers.filter(p => hasAns(p) || (resultOf(p) && voiced) || isWriting(p));
         listEl.innerHTML = '';
         if (!shown.length) {
-            listEl.innerHTML = '<div style="color:#666; font-size:12px; text-align:center; padding:10px 0;">まだ解答した人はいません</div>';
+            listEl.innerHTML = '<div style="color:#666; font-size:12px; text-align:center; padding:10px 0;">まだ解答なし</div>';
         }
         shown.forEach(p => {
             const btn = document.createElement('button');
@@ -4698,14 +4705,15 @@ App.Studio = {
             const res = resultOf(p);
             const selected = this._deskSelected === p.id;
             const glow = answered && !res;
+            const part = res === 'lose' && Number(p.partialHits) > 0; // 部分点は✕でなく「△」（前は不正解と同じ✕だった 2026-12-20）
             btn.style.cssText = `
                 width:100%; padding:12px 8px; border-radius:10px; cursor:pointer; font-weight:800; font-size:15px; border:none;
                 overflow:hidden; text-overflow:ellipsis; white-space:nowrap; transition:all 0.2s; text-align:left;
-                color:${glow ? '#dcc078' : res === 'win' ? '#86efac' : res === 'lose' ? '#6b6b74' : '#c9c9cf'};
+                color:${glow ? '#dcc078' : res === 'win' || part ? '#86efac' : res === 'lose' ? '#6b6b74' : '#c9c9cf'};
                 background:${glow ? '#2a1d05' : res === 'win' ? 'rgba(34,197,94,0.12)' : '#1b1b20'};
                 box-shadow:${selected ? 'inset 0 0 0 2px #c9a24a' : glow ? 'inset 0 0 0 1px rgba(201, 162, 74,0.5)' : 'none'};
             `;
-            btn.textContent = (res === 'win' ? '〇 ' : res === 'lose' ? '✕ ' : '') + (p.name || '---');
+            btn.textContent = (res === 'win' ? '〇 ' : part ? '△ ' : res === 'lose' ? '✕ ' : '') + (p.name || '---');
             // 択一 — 名前の横に選んだ記号
             if (answered && q && q.type === 'choice' && p.lastAnswer !== null && p.lastAnswer !== undefined && p.lastAnswer !== '') {
                 const arr = Array.isArray(p.lastAnswer) ? p.lastAnswer : [p.lastAnswer];
@@ -4747,14 +4755,19 @@ App.Studio = {
             const anyAnswered = sortedPlayers.some(p => hasAns(p) && !resultOf(p));
             // 発表のあとも「解答待ち」に戻って見えないよう、判定が済んだ人がいれば結果の数を出す
             const nWin = sortedPlayers.filter(p => resultOf(p) === 'win').length;
-            const nLose = sortedPlayers.filter(p => resultOf(p) === 'lose').length;
-            // 締め切ったあとの答えなかった人（正解表示で不正解になる。前は数に入らず「不正解 0人」と出ていた）
-            const nNone = this.currentStepId >= 3 ? sortedPlayers.filter(p => p.isAlive !== false && !p.cleared && !hasAns(p) && !resultOf(p)).length : 0;
-            const msg = anyAnswered ? '光っている名前を押すと<br>解答が表示されます'
-                : (nWin + nLose) > 0 || this.currentStepId >= 4 ? `<span style="white-space:nowrap;">正解 ${nWin}人</span>・<span style="white-space:nowrap;">不正解 ${nLose}人</span>${nNone ? `・<span style="white-space:nowrap;">無解答 ${nNone}人</span>` : ''}`
+            // 部分点（並べ替え）は不正解と分けて数える（前は✕の数に入っていた 2026-12-20）
+            const isPart = (p) => resultOf(p) === 'lose' && Number(p.partialHits) > 0;
+            const nPart = sortedPlayers.filter(isPart).length;
+            // 答えを送らなかった人は「無解答」— 正解の発表で✕が付いても不正解には数えない（前は不正解に入っていた 2026-12-20）
+            const silent = (p) => this.currentStepId >= 3 && !voiced && p.isAlive !== false && !p.cleared && !hasAns(p);
+            const nLose = sortedPlayers.filter(p => resultOf(p) === 'lose' && !isPart(p) && !silent(p)).length;
+            const nNone = sortedPlayers.filter(silent).length;
+            const msg = anyAnswered ? '名前を押すと解答を表示'
+                : (nWin + nLose + nPart) > 0 || this.currentStepId >= 4 ? `<span style="white-space:nowrap;">正解 ${nWin}人</span>${nPart ? `・<span style="white-space:nowrap;">部分点 ${nPart}人</span>` : ''}・<span style="white-space:nowrap;">不正解 ${nLose}人</span>${nNone ? `・<span style="white-space:nowrap;">無解答 ${nNone}人</span>` : ''}`
                 : this.currentStepId < 2 ? '<span style="color:#c9a24a;">問題は解答者に未表示</span>' // 番号を出しただけ（前は「解答待ち」で、解答者に出ていると思いやすかった）
                 : '解答待ち';
-            board.innerHTML = `<div style="flex:1; display:flex; align-items:center; justify-content:center; color:#666; font-size:14px; text-align:center;">${msg}</div>`;
+            // 中身を1つの箱に入れて折り返せるように（前は「正解・部分点・不正解・無解答」が1行のまま、左右にはみ出した 2026-12-20）
+            board.innerHTML = `<div style="flex:1; display:flex; align-items:center; justify-content:center; color:#666; font-size:14px; text-align:center;"><div>${msg}</div></div>`;
         } else {
             const ans = sel.lastAnswer;
             const noData = (ans === null || ans === undefined || ans === '');

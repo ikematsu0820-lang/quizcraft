@@ -469,6 +469,10 @@ App.HostConsole = {
         [/位を発表/, 'モニターにその順位の人を出します（上位は1人ずつ）'],
         [/^終える$/, '次のクイズに進むか、終えるかを選びます'],
     ],
+    // お試し（はじめての人向けの体験。親の画面に案内の帯がある）の中か
+    inTutorial: function () {
+        try { return !!(window.__isTrial && window.parent !== window && window.parent.document.getElementById('trial-ov')); } catch (e) { return false; }
+    },
     updateNext: function () {
         const main = document.getElementById('console-btn-phase-main');
         const el = document.getElementById('hc-next');
@@ -476,10 +480,13 @@ App.HostConsole = {
         const t = (main.textContent || '').trim();
         // 順番を決める前は「第1問 開始」が押せない — その理由をボタンのすぐ上に（前は画面の下の方にしか無かった）
         const S = this.S();
+        const tutorial = this.inTutorial();
         if (document.getElementById('turn-order-setup') && S && !S.isTurnOrderConfirmed) {
-            el.textContent = '▲ 先に「順番を確定する」を押すと、「' + t + '」が押せます';
+            el.textContent = tutorial ? '▲ 先に「順番を確定する」を押すと、「' + t + '」が押せます' : '先に順番の確定';
             return;
         }
+        // 「▼◯◯を押すと…」の案内は、はじめての人向けのお試しだけ（本番の画面ではボタンの名前で分かる 2026-12-20 持ち主）
+        if (!tutorial) { el.textContent = ''; return; }
         // 番組を開始の前は、言い切りの1文だけ（待合室の案内と重ねない）
         if (/番組を開始/.test(t)) { el.textContent = '開始するとモニターにタイトルが表示され、参加待機画面になります'; return; }
         const hit = this.NEXT.find(([re]) => re.test(t));

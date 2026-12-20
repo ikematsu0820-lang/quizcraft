@@ -65,7 +65,7 @@
 
 /* ---------- 主役のボタン: 平らな塗り（グラデーションと光る影をやめる） ---------- */
 #creator-inline-add-btn, #cm-next-btn, .im-start, .ps-go,
-#console-btn-phase-main, #host-control-view .btn-large-action,
+#console-btn-phase-main:not(.action-quiet), #host-control-view .btn-large-action:not(.action-quiet),
 .ah-go, #auto-host-view .btn-primary {
     background: var(--rf-accent) !important; background-image: none !important;
     color: var(--rf-accent-ink) !important;
@@ -75,6 +75,8 @@
 }
 #creator-inline-add-btn:hover, #cm-next-btn:hover, .im-start:hover, .ps-go:hover, #console-btn-phase-main:hover { filter: brightness(1.06); }
 #creator-inline-add-btn:active, #cm-next-btn:active, .im-start:active, .ps-go:active, #console-btn-phase-main:active { filter: brightness(0.94); transform: none; }
+/* 主役でない操作（パネルの「このボードを終える」など）は暗い面 — スマホは host_studio.js の syncMainButton が色を付ける（2026-12-20） */
+#host-control-view .btn-large-action.action-quiet { background: #26262d; color: #d4d4d8; border: none; box-shadow: none; }
 
 /* 〇✕の判定ボタン — 色はそのまま（緑・赤）、グラデーションと立体の影だけやめる */
 .hc-judge-ok { background: #16a34a !important; }

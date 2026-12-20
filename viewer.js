@@ -215,7 +215,8 @@ window.App.Viewer = {
 
         window.db.ref(`rooms/${this.roomId}`).once('value', snap => {
             if (snap.exists()) {
-                if (window.App.Ui && window.App.Ui.setTabTitle) window.App.Ui.setTabTitle('viewer-main-view');
+                // 司会者の画面の中のモニター（同じタブ）では、タブの名前を「モニター」にしない（前はセットを替えると司会者のタブが「モニター TEST-…」になった 2026-12-20）
+                if (window.App.Ui && window.App.Ui.setTabTitle && !window.App.isUnifiedMode) window.App.Ui.setTabTitle('viewer-main-view');
                 document.getElementById('viewer-login-view').classList.add('hidden');
                 if (!window.App.isUnifiedMode) {
                     document.getElementById('viewer-main-view').classList.remove('hidden');
@@ -1541,14 +1542,18 @@ window.App.Viewer = {
 
         players.forEach((p, i) => {
             let ans = p.lastAnswer;
-            let isImage = false, sortLines = false;
+            let isImage = false, sortLines = false, choiceLines = false;
             if (q.type === 'choice' && Array.isArray(ans)) {
                 // 複数解答モードは選んだ番号の配列
                 ans = ans.map(a => q.ox ? (q.c || [])[parseInt(a)] : App.ChoiceLabel(parseInt(a), App.PrefixOf(q))).join(' ');
             } else if (q.type === 'choice' && ans !== null && ans !== undefined) {
                 const idx = parseInt(ans);
                 // 〇✕は記号（A/B）ではなく〇・✕そのもの（前は解答の発表が「A」と出た — 2026-12-19 持ち主の通し試し）
-                ans = isNaN(idx) ? ans : q.ox ? ((q.c || [])[idx] ?? ans) : App.ChoiceLabel(idx, App.PrefixOf(q));
+                // 記号だけでなく選択肢の文字も（前は「D」だけで、どれを選んだか会場で分からなかった 2026-12-20）
+                const ct = isNaN(idx) ? '' : String((q.c || [])[idx] ?? '').trim();
+                const withText = !isNaN(idx) && !q.ox && ct && !/^data:/.test(ct);
+                ans = isNaN(idx) ? ans : q.ox ? ((q.c || [])[idx] ?? ans) : withText ? `${App.ChoiceLabel(idx, App.PrefixOf(q))}\n${ct}` : App.ChoiceLabel(idx, App.PrefixOf(q));
+                if (withText) choiceLines = true; // 記号の下に選択肢の文字（1行ずつ、言葉の途中で折らない）
             } else if (q.type === 'sort' && ans !== null && ans !== undefined) {
                 // 記号（BDAC）ではなく項目の名前で、1行に1つ（2026-12-19: 「平安時／代」と言葉の途中で折れていた。
                 //   正解を出す前に✕が出ていたので、〇✕は付けない — 合っていたかは正解の発表で）
@@ -1597,6 +1602,7 @@ window.App.Viewer = {
                 body.innerHTML = `<div style="font-size:min(${size}cqh, ${sizeW.toFixed(2)}cqw); font-weight:900; color:#111; text-align:center; line-height:1.15; word-break:break-all;"></div>`;
                 body.firstChild.textContent = txt;
                 if (sortLines) { body.firstChild.dataset.lines = '1'; body.firstChild.style.textAlign = 'left'; }
+                if (choiceLines) body.firstChild.dataset.lines = '1';
             }
             back.append(nameBar, body);
             back._textEl = body.firstChild && !isImage && !noAns ? body.firstChild : null;
@@ -2151,7 +2157,7 @@ window.App.Viewer = {
                     }
 
                     html += `<div class="choice-item" style="${colorStyle} ${bgStyle} ${bStyle} ${transformStyle} font-size:${d.cFontSize || '6vh'}; transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);">
-                        <span class="choice-prefix${q.type === 'choice' && !d.cPrefixColor && !q.ox ? ' cp-colored' : ''}" style="${q.type === 'choice' && !d.cPrefixColor && !q.ox ? `--cp:${['#2563eb', '#e11d48', '#059669', '#f59e0b', '#7c3aed', '#0d9488'][i % 6]};` : ''} color:${isRevealed || isMissed ? '#fff' : isAssoc && isHidden ? 'rgba(255,255,255,0.32); text-shadow:none' : (q.type === 'choice' && d.cPrefixColor ? d.cPrefixColor : 'var(--color-primary, #00e5ff)')}; ${isMultiType && !q.type.startsWith('ranking') && !isAssoc ? 'display:none;' : ''}">${prefixLabel}</span>
+                        <span class="choice-prefix${q.type === 'choice' && !d.cPrefixColor && !q.ox ? ' cp-colored' : ''}" style="${q.type === 'choice' && !d.cPrefixColor && !q.ox ? `--cp:${['#2563eb', '#e11d48', '#059669', '#f59e0b', '#7c3aed', '#0d9488'][i % 6]};` : ''} color:${isRevealed || isMissed ? '#fff' : isAssoc && isHidden ? 'rgba(255,255,255,0.32); text-shadow:none' : (q.type === 'choice' && d.cPrefixColor ? d.cPrefixColor : 'var(--color-primary, #00e5ff)')}; ${isMultiType && !q.type.startsWith('ranking') && !isAssoc ? 'display:none;' : ''}${isAssoc ? ' font-size:0.7em; opacity:0.85;' : ''}">${prefixLabel}</span>
                         <span style="flex:1; text-align:${d.cAlign || 'left'}; ${isHidden ? 'visibility:hidden;' : ''}">${c}</span>
                     </div>`;
                 });

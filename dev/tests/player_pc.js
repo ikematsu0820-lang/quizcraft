@@ -32,8 +32,8 @@ const CASES = {
       const s = [`上の帯 ${Math.round(bar.width / W * 100)}%`];
       const pad = document.getElementById('player-buzz-btn');
       if (pad && pad.getClientRects().length) { const r = pad.getBoundingClientRect(); s.push(`押せる所 横${Math.round(r.width / W * 100)}% 左${Math.round(r.left)}`); }
-      const sub = [...document.querySelectorAll('#player-input-container button')].find(e => e.textContent.trim() === '決定');
-      if (sub) { const r = sub.getBoundingClientRect(); s.push(`決定 ${r.bottom <= H ? '画面の中' : '画面の外'}`); }
+      const sub = [...document.querySelectorAll('#player-input-container button')].find(e => e.textContent.trim() === '送信');
+      if (sub) { const r = sub.getBoundingClientRect(); s.push(`送信 ${r.bottom <= H ? '画面の中' : '画面の外'}`); }
       return s.join(' ');
     }));
     await ctx.close();

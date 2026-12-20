@@ -1332,6 +1332,8 @@ App.PanelBoard = {
             if (!pb || !btnMain || this.currentStepId !== 2) return;
             btnMain.classList.remove('action-ready');
             btnMain.classList.add('action-next');
+            // 途中で終えるのは目立たせない（主役は盤の操作。前は金色の大きなボタンで、押したくなった 2026-12-20）
+            btnMain.classList.toggle('action-quiet', !pb.revealAll && !pb.finished);
             if (pb.revealAll) {
                 btnMain.textContent = '次の問題へ';
                 btnMain.onclick = () => { this._pb = null; this.renderPanelConsole(); this.clearTimeLimit(); this.goNext(); };
@@ -1470,6 +1472,9 @@ App.PanelBoard = {
                 this.renderPanelQuizBoard(mainText, pb, st, q, { accent, fresh, last, sizeRate, esc });
                 return;
             }
+            // 文字の大きさは盤の全部のパネルでそろえる（一番長い問題文に合わせる。前は長いパネルだけ小さく、ばらついた 2026-12-20）
+            const maxLen = Math.max(0, ...panels.map(p => (p && p.label ? String(p.label).length : 0)));
+            const labelCls = maxLen > 12 ? ' pbv-long pbv-xlong' : maxLen > 8 ? ' pbv-long' : '';
             mainText.innerHTML = `
                 <div class="pbv" style="--pb-accent:${accent}; --pb-text:${d.cTextColor || '#fff'}; ${App.PanelBoard.vars(d)}">
                     <div class="pbv-theme">${esc(pb.theme || q.q || '')}</div>
@@ -1483,7 +1488,7 @@ App.PanelBoard = {
                             const img = q.panels && q.panels[i] && q.panels[i].img;
                             // 画像を表に: 開く前から画像。済・正解: 表のまま判を押す
                             const faceImg = pb.imgFront && img ? `<img class="pbv-img pbv-face-img" src="${img}" alt="">` : '';
-                            const face = faceImg || (p.label ? `<span class="pbv-label${String(p.label).length > 8 ? ' pbv-long' : ''}">${esc(p.label)}</span>` : `<span class="pbv-big">${i + 1}</span>`);
+                            const face = faceImg || (p.label ? `<span class="pbv-label${labelCls}">${esc(p.label)}</span>` : `<span class="pbv-big">${i + 1}</span>`);
                             return `<div class="pbv-panel ${cls}${p.c ? ' own' : ''}${isSel ? ' sel' : ''}${inLine ? ' line' : ''}${p.stamp ? ' stamped' : ''}${faceImg ? ' imgface' : ''}${anim}"${p.c ? ` style="--own:${p.c}"` : ''}>
                                 ${p.label || faceImg || (p.answer !== null && p.answer !== undefined) ? `<span class="pbv-no">${i + 1}</span>` : ''}
                                 ${!pb.board && !pb.countScore && p.pts !== null && p.pts !== undefined && p.pts !== '' && !isNaN(Number(p.pts)) ? `<span class="pbv-pts">${esc(p.pts)}点</span>` : ''}
@@ -1649,8 +1654,8 @@ function renderPlayerPanelBoard(st, p) {
         const selName = (i) => pb.board ? `${(panels[i] && panels[i].label) || ''} ${(panels[i] && panels[i].pts) ?? ''}点` : `${i + 1}番`;
         const hasSel = pb.sel !== null && pb.sel !== undefined;
         status = pb.board
-            ? `<div class="pbp-status mine">あなたの番です！ パネルを押してください${hasSel ? `<small>${esc(selName(pb.sel))}を選択中・答えを言ってください</small>` : '<small>ジャンルと点を言っても選べます</small>'}</div>`
-            : `<div class="pbp-status mine">あなたの番です！ 「◯番、答え」と言ってください${hasSel ? `<small>${pb.sel + 1}番を選択中</small>` : '<small>番号を押して伝えることもできます</small>'}</div>`;
+            ? `<div class="pbp-status mine">あなたの番${hasSel ? `<small>${esc(selName(pb.sel))}を選択中</small>` : '<small>ジャンルと点、答えを口頭で</small>'}</div>`
+            : `<div class="pbp-status mine">あなたの番${hasSel ? `<small>${pb.sel + 1}番を選択中</small>` : '<small>番号と答えを口頭で</small>'}</div>`;
     }
     else if (st.isBuzzActive && !out) status = '<div class="pbp-status"><button type="button" class="pbp-buzz">PUSH!</button></div>';
     else status = `<div class="pbp-status">${st.currentAnswererName ? `${esc(st.currentAnswererName)} さんが解答中` : '解答者を待っています'}</div>`;
@@ -1677,9 +1682,9 @@ function renderPlayerPanelBoard(st, p) {
     if (pb.board) {
         // パネル: ジャンルの帯の下に、点の小さい順
         const L = App.PanelBoard.boardLayout(panels);
-        gridHtml = `<div class="pbp-grid" style="grid-template-columns:repeat(${L.cols}, 1fr);">${L.cats.map((c, ci) => `<div class="pbp-cat" style="background:${App.PanelBoard.CAT_COLORS[ci % App.PanelBoard.CAT_COLORS.length]};">${esc(c)}</div>`).join('')}${L.cells.map(row => row.map(i => i === null ? '<div></div>' : btn(panels[i], i)).join('')).join('')}</div>`;
+        gridHtml = `<div class="pbp-grid" style="grid-template-columns:repeat(${L.cols}, minmax(0, 1fr));">${L.cats.map((c, ci) => `<div class="pbp-cat" style="background:${App.PanelBoard.CAT_COLORS[ci % App.PanelBoard.CAT_COLORS.length]};">${esc(c)}</div>`).join('')}${L.cells.map(row => row.map(i => i === null ? '<div></div>' : btn(panels[i], i)).join('')).join('')}</div>`;
     } else {
-        gridHtml = `<div class="pbp-grid" style="grid-template-columns:repeat(${pb.lineCols || Math.min(6, App.PanelBoard.cols(panels.length))}, 1fr);">${panels.map((pp, i) => btn(pp, i)).join('')}</div>`;
+        gridHtml = `<div class="pbp-grid" style="grid-template-columns:repeat(${pb.lineCols || Math.min(6, App.PanelBoard.cols(panels.length))}, minmax(0, 1fr));">${panels.map((pp, i) => btn(pp, i)).join('')}</div>`;
     }
     box.innerHTML = `
         <div class="pbp-theme">${esc(pb.theme || '')}</div>
