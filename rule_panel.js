@@ -214,7 +214,7 @@ App.RulePanel = {
         out.push([who, ctx.isPanel ? '口頭' : how].filter(Boolean).join('・'));
         if (!['timerace', 'territory', 'survival'].includes(c.gameType)) {
             const st = c.scoreType;
-            out.push(st === 'bet' ? '賭ける' : st === 'ranked' ? '早い人ほど高得点' : st === 'near' ? '近い順' : st === 'time' ? '残り秒数' : st === 'hint' ? '少ないヒントほど高得点'
+            out.push(st === 'bet' ? '賭ける' : st === 'ranked' ? '早い人ほど高得点' : st === 'near' ? '近い順' : st === 'time' ? '残り秒数' : st === 'hint' ? '少ないヒントほど高得点' : st === 'pos' ? '順位ごとの点'
                 : st === 'first' ? `先着${parseInt(c.firstN) || 1}人` : `${(c.uniformPts !== undefined && c.uniformPts !== '') ? c.uniformPts : 1}点`);
         }
         const loss = Number(c.wrongDeduct) || (c.mode === 'buzz' ? Number(c.buzzDeduct) || 0 : 0);
@@ -452,6 +452,7 @@ App.RulePanel = {
             .concat(canRanked.ok && RE.can('scoreTime', ctx, conf).ok ? [{ value: 'time', label: '残り秒数' }] : [])
             .concat((conf.mode === 'normal' || ctx.wbContinue) && RE.can('scoreFirst', ctx).ok ? [{ value: 'first', label: '先着' }] : [])
             .concat(canHint.ok ? [{ value: 'hint', label: '少ないヒントほど高得点' }] : [])
+            .concat(RE.can('scorePos', ctx).ok ? [{ value: 'pos', label: '順位ごと' }] : [])
             .concat(RE.can('scoreNear', ctx).ok ? [{ value: 'near', label: '近い順' }] : [])
             .concat(RE.can('scoreBet', ctx).ok && !ctx.nearPin ? [{ value: 'bet', label: '賭ける' }] : []);
         const isRanked = ['ranked', 'time'].includes(conf.scoreType) && types.some(t => t.value === conf.scoreType);
@@ -470,6 +471,14 @@ App.RulePanel = {
         } else if (st === 'bet') {
             // 持ち点まで賭ける。0点の人が賭けられる点
             basic = this.result('正解で＋賭け点・誤答で−賭け点') + this.row('0点の人の賭け', this.num('rp-bet-zero', RE.betMax(conf, 0), '点まで', { min: 1 }));
+        } else if (st === 'pos') {
+            // ランキングの答えの数まで（セットで一番多い数）。初めは上の順位ほど高い点
+            const lens = (this._questions || window.App.Data.createdQuestions || []).filter(q => q && /^ranking/.test(q.type || '')).map(q => Math.max((q.c || []).length, Array.isArray(q.correct) ? q.correct.length : 0));
+            const formN = document.querySelectorAll('#creator-view .multi-text-input').length;
+            const saved = Array.isArray(conf.posPts) ? conf.posPts : [];
+            const n = Math.max(1, formN, ...lens, saved.length || 0) || 5;
+            conf.posPts = Array.from({ length: n }, (_, i) => (saved[i] !== undefined ? Number(saved[i]) : Math.max(1, n - i)));
+            basic = conf.posPts.map((v, i) => this.row(`${i + 1}位の答え`, this.num(`rp-pos-${i}`, v, '点'))).join('');
         } else if (st === 'time') {
             basic = this.row('1秒あたり', this.num('rp-time-per', Number(conf.timePtsPer) || 1, '点', { min: 1 }));
         } else {
@@ -535,6 +544,7 @@ App.RulePanel = {
         on('rp-sort-min', v => { conf.sortPartMin = Math.max(1, parseInt(v) || 1); });
         on('rp-sort-minpts', v => { conf.sortPartMinPts = Math.max(1, parseInt(v) || 1); });
         on('rp-time-per', v => { conf.timePtsPer = Math.max(1, parseInt(v) || 1); });
+        box.querySelectorAll('[id^="rp-pos-"]').forEach(el => { el.oninput = el.onchange = () => { const i = Number(el.id.slice(7)); conf.posPts[i] = Math.max(0, parseInt(el.value) || 0); this.soft(); }; });
         on('rp-bet-zero', v => { conf.betZeroMax = Math.max(1, parseInt(v) || 1); });
         on('rp-near-exact', v => { conf.nearExactBonus = Math.max(0, parseInt(v) || 0); });
         on('rp-fast', v => { conf.fastBonus = Math.max(0, parseInt(v) || 0); });

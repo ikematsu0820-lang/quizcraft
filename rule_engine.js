@@ -115,7 +115,7 @@ App.RuleEngine = {
     mainRules: function (ctx, conf) {
         const s = [
             '[data-rp="mode"]', '[data-rp="answerBy"]',
-            '[data-rp="scoreType"]', '#rp-uniform', '#rp-first-n', '#rp-bet-zero', '#rp-time-per', '#score-type-sheet-detail',
+            '[data-rp="scoreType"]', '#rp-uniform', '#rp-first-n', '#rp-bet-zero', '#rp-time-per', '#score-type-sheet-detail', '[id^="rp-pos-"]',
             '#rp-sort-part', '#rp-sort-pts', '#rp-sort-min', '#rp-near-exact',
             '#rp-deduct',
             '[data-rp="gameType"]', '#rp-win-fixed', '#rp-lives', '#rp-win-target', '#rp-tp-rows', '#rp-tp-cols',
@@ -211,6 +211,11 @@ App.RuleEngine = {
         scoreHint: {
             ok: (ctx) => ctx.isAssoc,
             why: '「少ないヒントほど高得点」は連想で使えます',
+        },
+        // 配点：ランキングの答えの順位ごと（1位の答えほど高い — W12 2026-12-20 持ち主）
+        scorePos: {
+            ok: (ctx) => !!(ctx.qType && ctx.qType.startsWith('ranking')) && !ctx.isPanel,
+            why: '「順位ごとの点」はランキングで使えます',
         },
         // 勝利条件：同点のときは解答時間の合計で決める
         tieBreakTime: {
@@ -311,6 +316,7 @@ App.RuleEngine = {
             conf.scoreType = 'uniform';
         }
         if (conf.scoreType === 'near' && !this.can('scoreNear', ctx).ok) conf.scoreType = 'uniform';
+        if (conf.scoreType === 'pos' && !this.can('scorePos', ctx).ok) conf.scoreType = 'uniform';
         // スライドショーの時計（2026-12-18）
         //   順番 … 1人ずつ「答える時間」。過ぎたら次の人へ（ファイブツアーズの形）。問題の時計は無し
         //   一斉・早押し … 1問ごとの時計だけ。時間内に正解しないと不正解（auto_host.js も同じ）
@@ -443,7 +449,14 @@ App.RuleEngine = {
         // タイムレースは正解した数を数える — 1問1点（配点・ボーナスは使わない）
         if (c.gameType === 'timerace') return 1;
         let pts;
-        if (c.scoreType === 'hint' && info.hint) {
+        if (c.scoreType === 'pos' && info.pos !== undefined && info.pos !== null) {
+            // ランキングの答えの順位ごとの点（表より下の順位・一覧外の正解は表の最後の点）
+            const table = Array.isArray(c.posPts) && c.posPts.length ? c.posPts : [1];
+            pts = Number(table[Math.min(info.pos, table.length - 1)]) || 0;
+        } else if (c.scoreType === 'pos') {
+            const table = Array.isArray(c.posPts) && c.posPts.length ? c.posPts : [1];
+            pts = Number(table[table.length - 1]) || 0;
+        } else if (c.scoreType === 'hint' && info.hint) {
             const table = Array.isArray(c.hintPts) ? c.hintPts : [];
             pts = Number(table[info.hint - 1] !== undefined ? table[info.hint - 1] : table[table.length - 1]) || 0;
         } else if (c.scoreType === 'time') {
@@ -712,6 +725,7 @@ App.RuleEngine = {
         else if (st === 'ranked') gain = '早く正解するほど高い点';
         else if (st === 'time') gain = `正解すると残り秒数×${Number(c.timePtsPer) || 1}点`;
         else if (st === 'hint') gain = '正解すると少ないヒントほど高い点';
+        else if (st === 'pos') gain = `上の順位の答えほど高い点（1位の答え${Number((c.posPts || [])[0]) || 1}点）`;
         else if (st === 'near' && ctx.nearPin) gain = '正解に近い順に点（1位・2位…）';
         else if (st === 'bet' && this.can('scoreBet', ctx).ok) gain = `問題の前に見出しだけ見て持ち点まで賭け（0点の人は${this.betMax(c, 0)}点まで）、正解なら賭けた点が増え、誤答なら減る`
         else if (st === 'first') gain = `先着${parseInt(c.firstN) || 1}人だけ得点`;

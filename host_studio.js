@@ -2939,6 +2939,8 @@ App.Studio = {
         }
         const nowRevealed = !this.revealedMultiIndices[index];
         this.revealedMultiIndices[index] = nowRevealed;
+        // ランキングの「順位ごとの点」— 開けた答えの順位（すぐ後の判定で使う。〇の一覧外の正解には使わない）
+        this._multiPos = nowRevealed ? { qi: App.State.currentQIndex, idx: index, at: Date.now() } : null;
 
         // 多答: 開いた答えに、答えた人の名前を付けてモニターに出す（連想は答えでなくヒントなので付けない）
         this._multiBy = this._multiBy || {};
@@ -3285,6 +3287,10 @@ App.Studio = {
         }
         // 横取りで正解したら +◯点（G19）
         if (this._stealFrom && Number(conf.stealBonus) > 0) return (RE ? RE.correctPoints(conf, q, info) : ((q && q.points) || 1)) + Number(conf.stealBonus);
+        if (q && /^ranking/.test(q.type || '') && conf.scoreType === 'pos') {
+            const mp = this._multiPos;
+            info.pos = mp && mp.qi === App.State.currentQIndex && Date.now() - mp.at < 5000 ? mp.idx : null;
+        }
         if (q && q.type && q.type.startsWith('assoc')) {
             const bh = this._buzzHint;
             const atBuzz = bh && bh.qi === App.State.currentQIndex && p && (p.id === bh.pid || p.key === bh.pid) ? bh.n : null;
