@@ -1,7 +1,8 @@
 // 確認用: 保存したセットの「並び順」（新しい順・古い順・名前順・形式順）。選んだ物は覚えておく
 const path = require('path'); const fs = require('fs');
 const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
-const APP = 'file://' + path.resolve(__dirname, '../../index.html');
+// http で開く（python3 -m http.server 8765）— ファイルから開くと、覚えた並び順が開き直しでたまに消えて見えた
+const APP = process.env.APP_URL || 'http://127.0.0.1:8765/index.html';
 const FAKEFB = path.resolve(__dirname, '../fakefb.js');
 const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
 (async () => {
