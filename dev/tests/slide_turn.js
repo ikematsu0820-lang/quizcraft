@@ -10,6 +10,8 @@ const IMG = 'data:image/svg+xml;base64,' + Buffer.from('<svg xmlns="http://www.w
   const run = async (conf, qs, after) => {
     const ctx = await b.newContext({ viewport: { width: 1280, height: 800 } });
     await ctx.addInitScript({ path: FAKEFB });
+    // 画面いっぱいの表示に入ると、GitHub のブラウザでは大きさを変えられず止まった — 試験では入らない
+    await ctx.addInitScript(() => { Element.prototype.requestFullscreen = function () { return Promise.resolve(); }; });
     await ctx.route(/gstatic|googleapis\.com\/(?!css)|jsdelivr/, r => r.abort());
     const h = await ctx.newPage();
     h.on('pageerror', e => console.log('ERR', e.message));
