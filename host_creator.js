@@ -2197,8 +2197,9 @@ window.App.Creator = {
             if (rankBox) {
                 // スマホの書く画面は見本の枠の高さが中身で決まるので、枠から割り出すと
                 // 上の切り替え（券種など）を出し入れするたびに四角と行が伸び縮みしていた — 決まった大きさにする（2026-12-19 持ち主の指摘）
+                //   大きさは選択式の正解の四角（style_app.css の .choice-mark-box、スマホは 34px）と同じ — 前は 56px で並べ替えだけ大きく、入力欄が狭かった（2026-12-20 持ち主の指摘）
                 const mob = document.getElementById('creator-view')?.classList.contains('cm-on');
-                const boxSize = mob ? 56 : Math.max(16, rowH * 0.6);
+                const boxSize = mob ? 34 : Math.max(16, rowH * 0.6);
                 rankBox.style.width = `${boxSize}px`;
                 rankBox.style.height = `${boxSize}px`;
                 rankBox.style.fontSize = `${Math.max(8, fs - 2)}px`;

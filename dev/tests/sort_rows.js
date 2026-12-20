@@ -31,7 +31,12 @@ const path = require('path');
     const glow = document.querySelectorAll('.sort-rank-box.sort-next').length;
     const btns = rows.map(row => [...row.querySelectorAll('button')].filter(x => x.offsetParent).map(x => x.className).join());
     const more = btns.every(s => s === 'row-more in-box,row-del'); // 「…」は入力欄の中、× は枠の外（2026-12-13）
-    return `帯 ${mid},${after} | 空: ${empty} | 光る: ${glow} | …: ${more}${more ? '' : ' ' + btns[0]}`;
+    // 番号の四角は選択式の正解の四角と同じ大きさ（2026-12-20 — 前は並べ替えだけ 56px で大きかった）
+    const box = rows[0].querySelector('.sort-rank-box').getBoundingClientRect();
+    const probe = document.createElement('div'); probe.className = 'choice-mark-box'; rows[0].appendChild(probe);
+    const pr = probe.getBoundingClientRect(); probe.remove();
+    const same = Math.round(box.width) === Math.round(pr.width) && Math.round(box.height) === Math.round(pr.height);
+    return `帯 ${mid},${after} | 空: ${empty} | 光る: ${glow} | …: ${more}${more ? '' : ' ' + btns[0]} | 四角: ${same}${same ? '' : ` ${Math.round(box.width)}x${Math.round(box.height)} / ${Math.round(pr.width)}x${Math.round(pr.height)}`}`;
   });
   console.log('並べ替え:', r);
   await b.close();
