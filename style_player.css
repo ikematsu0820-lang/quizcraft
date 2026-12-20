@@ -2145,6 +2145,8 @@ body.pl-venue #question-text-disp { display: none !important; }
 
 /* 順位予想（rank_pick.js）: 候補を押して上位◯位の枠を埋める。ヒット＆ブローは送った記録を上に */
 .rp-cands { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 10px 0; }
+/* たたむ時は隠す（display の決まりが hidden に勝って、決定後も候補が残っていた 2026-12-20 17時） */
+.rp-cands[hidden], .rp-bets[hidden], .player-control-row[hidden] { display: none; }
 .rp-cand {
     display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 8px 10px; border: none; border-radius: 12px;
     background: var(--pls-bg, #ffffff); color: var(--pls-ink, #1a1a2e); font-size: var(--fs-md); font-weight: 500; text-align: left; cursor: pointer;

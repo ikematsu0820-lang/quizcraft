@@ -1778,12 +1778,17 @@ function handleNormalResponseUI(p, quizArea, waitMsg) {
         // 判定が済んだ答え・順番や早押しで答えた答えは選び直せない（カードで自動判定の後も「選び直す」が出ていた 2026-12-20 16時）
         const canChange = (p.lastResult === null || p.lastResult === undefined) && !['turn', 'buzz', 'nominate'].includes(roomConfig.mode);
         if (roomConfig.normalLimit === 'unlimited' && stillOpen && canChange) {
+            // 択一は選んだ札に印を付けてその場に残す。並べ替え・順位予想・書く形式は入力の欄を隠して「解答済み」だけ
+            //   （前は送った後も並びとボタンが残り、下に同じ並びの「解答済み」が出て2回並んでいた 2026-12-20 17時）
+            const keepInPlace = !!currentQuestion && (currentQuestion.type === 'choice' || /^(multi|ranking)/.test(currentQuestion.type || ''));
             if (isReanswering) {
+                quizArea.classList.remove('hidden');
                 unlockChoices();
                 const area = document.getElementById('change-btn-area');
                 if (area) area.innerHTML = '';
             } else {
                 lockChoices(p.lastAnswer);
+                if (!keepInPlace) quizArea.classList.add('hidden');
                 // 選んだことが分かるように — 締め切りまでは選び直せる
                 const mine = describeMyAnswer(p.lastAnswer);
                 waitMsg.classList.remove('hidden');

@@ -400,7 +400,13 @@ App.RuleEngine = {
         const pressed = Number(p.answerPressAt);
         let at = arrived;
         if (pressed) at = Math.min(arrived, Math.max(pressed, arrived - this.MAX_CORRECTION_MS));
-        return Math.max(0, at - Number(openAt));
+        // 司会者が時計を止めていた間は数えない（pauseLog は司会者の画面が控える。止めたままなら今まで）
+        let stopped = 0;
+        ((this.pauseLog || {})[String(openAt)] || []).forEach(([from, to]) => {
+            const end = Math.min(to || at, at);
+            if (end > from) stopped += end - from;
+        });
+        return Math.max(0, at - Number(openAt) - stopped);
     },
 
     // ---------------------------------------------------------
@@ -706,13 +712,15 @@ App.RuleEngine = {
         else if (st === 'bet' && this.can('scoreBet', ctx).ok) gain = `問題の前に見出しだけ見て持ち点まで賭け（0点の人は${this.betMax(c, 0)}点まで）、正解なら賭けた点が増え、誤答なら減る`
         else if (st === 'first') gain = `先着${parseInt(c.firstN) || 1}人だけ得点`;
         else if (c.gameType === 'survival') gain = '';
+        // 並べ替えの「合った数だけ得点」は、全部合っても位置の数×点（前は「正解すると1点」と書いて、全部合うと5点入っていた 2026-12-20 17時）
+        else if (st === 'uniform' && c.sortPartial === 'per' && this.can('sortPartial', ctx).ok) gain = `正しい位置1つにつき${Number(c.sortPartPts) || 1}点`;
         else gain = `正解すると${c.uniformPts !== undefined && c.uniformPts !== '' ? Number(c.uniformPts) : 1}点`;
         const extra = [];
         if (ctx.nearPin && Number(c.nearExactBonus) > 0) extra.push(`ピタリ賞+${Number(c.nearExactBonus)}点`);
         if (Number(c.fastBonus) > 0) extra.push(`一番乗りボーナス+${Number(c.fastBonus)}点`);
         if (Number(c.streakBonus) > 0) extra.push((c.streakGrow ? `連続正解で+${Number(c.streakBonus)}点ずつ増える` : `連続正解で+${Number(c.streakBonus)}点`) + (c.streakBreak === 'others' ? '（ほかの人が正解したら切れる）' : ''));
         if (Number(c.allCorrectBonus) > 0) extra.push(`全問正解で+${Number(c.allCorrectBonus)}点`);
-        if (c.sortPartial === 'per' && this.can('sortPartial', ctx).ok) extra.push(`正しい位置1つにつき${Number(c.sortPartPts) || 1}点の部分点`);
+        if (c.sortPartial === 'per' && st !== 'uniform' && this.can('sortPartial', ctx).ok) extra.push(`正しい位置1つにつき${Number(c.sortPartPts) || 1}点の部分点`);
         if (c.sortPartial === 'min' && this.can('sortPartial', ctx).ok) extra.push(`${Number(c.sortPartMin) || 2}個合えば${Number(c.sortPartMinPts) || 1}点`);
         if (extra.length) gain += `（${extra.join('・')}）`;
         if (gain) parts.push(gain + '。');

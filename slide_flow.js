@@ -36,8 +36,11 @@ App.SlideFlow = {
             el.id = 'slide-flow-toggle';
             el.className = 'slide-flow-toggle';
             el.onclick = () => { this.paused = !this.paused; this._last = { key: null, at: Date.now() }; this.renderToggle(true); };
-            main.insertAdjacentElement('afterend', el);
         }
+        // テストプレイでは進行ボタンが見る画面の選択と横に並ぶので、その並びの下に置く
+        //   （前は横に入り込んで、スマホの幅で「問題を表示する」が2行に折れていた 2026-12-20 17時）
+        const anchor = main.parentElement && main.parentElement.id === 'test-main-row' ? main.parentElement : main;
+        if (el.previousElementSibling !== anchor) anchor.insertAdjacentElement('afterend', el);
         const t = this.paused ? '自動 停止中・再開' : '自動で進行中・止める';
         if (el.textContent !== t) el.textContent = t;
         el.classList.toggle('on', !this.paused);

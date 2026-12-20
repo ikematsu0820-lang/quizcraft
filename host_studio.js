@@ -212,7 +212,7 @@ App.Studio = {
                 snap.forEach(ps => {
                     ['periodScore', 'totalScore', 'periodCorrectTime', 'totalCorrectTime', 'periodCorrect', 'streak'].forEach(k => { upd[`${ps.key}/${k}`] = 0; });
                     upd[`${ps.key}/isAlive`] = true;
-                    ['survivalMisses', 'cleared', 'lastResult', 'lastAnswer', 'pendingResult', 'pendingScore', 'winRank', 'lastGain', 'partialHits', 'buzzTime', 'buzzRest', 'otetskiQ', 'lastElapsedMs', 'lastCorrectRank'].forEach(k => { upd[`${ps.key}/${k}`] = null; });
+                    ['survivalMisses', 'cleared', 'lastResult', 'lastAnswer', 'pendingResult', 'pendingScore', 'winRank', 'lastGain', 'partialHits', 'buzzTime', 'buzzRest', 'otetskiQ', 'lastElapsedMs', 'lastCorrectRank', 'autoJudged'].forEach(k => { upd[`${ps.key}/${k}`] = null; });
                 });
                 return Object.keys(upd).length ? window.db.ref(`rooms/${code}/players`).update(upd) : null;
             });
@@ -4679,8 +4679,10 @@ App.Studio = {
             // 脱落した人は数えない（前は脱落した人がいても「0 / 3人」 2026-12-20 F8）
             const living = sortedPlayers.filter(p => p.isAlive !== false);
             const done = living.filter(p => hasAns(p)).length;
+            // 順番・指名は、今の番の人（まだ答えていない）も並ぶので「解答済み」と言わない（2026-12-20 17時）
             deskHead.textContent = mode === 'buzz' ? '押した順'
-                : mode === 'normal' && living.length ? `解答済み ${done} / ${living.length}人` : '解答済み';
+                : mode === 'normal' && living.length ? `解答済み ${done} / ${living.length}人`
+                : ['turn', 'solo', 'nominate'].includes(mode) ? '解答' : '解答済み';
         }
 
         this.renderParticipantsPage(this._byScore(sortedPlayers)); // 参加者の並びは点の順（同点は入った順）— 指名ボタンと同じ並び
@@ -4738,9 +4740,11 @@ App.Studio = {
                 t.style.cssText = 'float:right; margin-left:6px; padding:0 8px; border-radius:6px; background:rgba(255,255,255,0.1); color:#fff; font-size:13px;';
                 btn.prepend(t);
             }
-            if (isWriting(p)) {
+            // 今の番でまだ答えていない人は「解答中」（答えた人と見分ける）
+            const waiting = isActive(p) && (p.lastAnswer === null || p.lastAnswer === undefined || p.lastAnswer === '');
+            if (isWriting(p) || waiting) {
                 const w = document.createElement('span');
-                w.textContent = '書いています';
+                w.textContent = isWriting(p) ? '書いています' : '解答中';
                 w.style.cssText = 'display:block; font-size:11px; font-weight:700; color:#8b8b95;';
                 btn.appendChild(w);
             }
@@ -4876,7 +4880,10 @@ App.Studio = {
             const out = p.isAlive === false;
             const canNominate = (App.Data.currentConfig || {}).mode === 'nominate' && [2, 3].includes(this.currentStepId) && !out;
             const nominated = this._nominatedId === p.id;
-            return `<div class="${answered ? 'is-ans' : ''}${nominated ? ' is-nom' : ''}" ${canNominate ? `data-nominate="${p.id}"` : ''} style="padding:10px 8px; border-radius:10px; background:${nominated ? 'rgba(239,68,68,0.25)' : '#222'}; border:1px solid ${nominated ? '#ef4444' : answered ? '#ef4444' : '#444'}; text-align:center; opacity:${out ? 0.45 : 1}; cursor:${canNominate ? 'pointer' : 'default'};">
+            // 判定の色（正解は緑・部分点は黄・不正解は赤。判定の前は金）
+            const res = p.lastResult || p.pendingResult;
+            const tint = res === 'win' ? 'rgba(16, 185, 129, 0.18)' : res === 'lose' ? (Number(p.partialHits) > 0 ? 'rgba(245, 158, 11, 0.16)' : 'rgba(239, 68, 68, 0.14)') : '';
+            return `<div class="${answered ? 'is-ans' : ''}${nominated ? ' is-nom' : ''}" ${canNominate ? `data-nominate="${p.id}"` : ''} style="${tint ? `--pc-tint:${tint}; ` : ''}padding:10px 8px; border-radius:10px; background:${nominated ? 'rgba(239,68,68,0.25)' : '#222'}; border:1px solid ${nominated ? '#ef4444' : answered ? '#ef4444' : '#444'}; text-align:center; opacity:${out ? 0.45 : 1}; cursor:${canNominate ? 'pointer' : 'default'};">
                 <div style="color:#fff; font-weight:900; font-size:15px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${this._esc(p.name || '---')}</div>
                 <div style="color:#8b8b95; font-size:11px; margin-top:4px;">${p.periodScore || 0}点${answered && !out ? '・解答済み' : ''}${nominated ? '・指名中' : canNominate ? '・押して指名' : ''}</div>
                 <div class="st-line">${App.HostConsole ? App.HostConsole.statusHtml(p, App.Data.currentConfig || {}) : ''}</div>
@@ -4970,6 +4977,8 @@ App.Studio = {
             const pts = isCorrect ? this._correctPts(Object.assign({ id: playerId }, p), q) : -loss;
             const result = isCorrect ? 'win' : 'lose';
             const extra = this._resultFields(p, isCorrect);
+            // 自動で判定した印（モニターの解答オープンで、正解の発表より先に正解者のカードが色づかないように 2026-12-20 17時）
+            extra.autoJudged = quiet ? true : null;
             if (config.mode === 'normal') {
                 // 一斉: 手で判定した時も解答時間を残す（解答者の画面の「◯秒・正解者の中で◯位」）
                 const RE = window.App.RuleEngine;
@@ -4986,6 +4995,7 @@ App.Studio = {
                 snap.ref.update({
                     pendingScore: pts,
                     pendingResult: result,
+                    autoJudged: extra.autoJudged,
                     lastElapsedMs: extra.lastElapsedMs === undefined ? null : extra.lastElapsedMs
                 });
                 // 連続正解・正解数は結果を出す時（flushPendingResults）に反映
@@ -5327,6 +5337,7 @@ App.Studio = {
                         lastResult: p.pendingResult,
                         pendingResult: null,
                         pendingScore: null,
+                        autoJudged: null, // 正解を出したので、モニターのカードにも色を付けてよい
                         ...this._resultFields(p, p.pendingResult === 'win')
                     });
                 } else {
@@ -5706,14 +5717,34 @@ App.Studio = {
         if (!t || !t.running) return;
         t.remainMs = this._timerRemaining();
         t.running = false;
+        // 止めていた間は解答時間に数えない（前は止めた時間も入り、10秒の問題で「49.60秒」と出た 2026-12-20 17時）
+        this._logPause(true);
         if (this.timeLimitTimer) { clearTimeout(this.timeLimitTimer); this.timeLimitTimer = null; }
         this._writeTimer();
+    },
+
+    // 時計を止めた・再開した時刻（サーバー時刻）を、受付の始まりごとに控える — 解答時間から止めていた分を引く
+    _logPause: function (stop) {
+        const RE = window.App.RuleEngine;
+        const openAt = this._answerOpenAt;
+        if (!RE || !openAt) return;
+        if (this._srvOff === undefined) {
+            this._srvOff = 0;
+            try { window.db.ref('.info/serverTimeOffset').once('value', s => { this._srvOff = Number(s && s.val()) || 0; }); } catch (e) { /* noop */ }
+        }
+        const now = Date.now() + (this._srvOff || 0);
+        const log = (RE.pauseLog = RE.pauseLog || {});
+        const list = (log[String(openAt)] = log[String(openAt)] || []);
+        const last = list[list.length - 1];
+        if (stop) { if (!last || last[1]) list.push([now, null]); }
+        else if (last && !last[1]) last[1] = now;
     },
 
     resumeTimer: function () {
         this._resumeRead();
         const t = this._timer;
         if (!t || t.running || t.remainMs <= 0) return;
+        this._logPause(false);
         t.running = true;
         t.startLocal = Date.now();
         this._writeTimer();

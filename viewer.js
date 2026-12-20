@@ -1675,7 +1675,8 @@ window.App.Viewer = {
 
     // 正解と判定されたカードだけ背景を赤に（不正解・未判定は白のまま）
     paintAnswerCard: function (back, p) {
-        const isCorrect = !!p && (p.lastResult === 'win' || p.pendingResult === 'win');
+        // 自動で判定した正解は、正解の発表まで色を付けない（解答オープンで答えが先に分かっていた 2026-12-20 17時）
+        const isCorrect = !!p && !p.autoJudged && (p.lastResult === 'win' || p.pendingResult === 'win');
         back.style.background = isCorrect ? 'var(--th-good, #e11d2e)' : '#fff';
         if (back._textEl) back._textEl.style.color = isCorrect ? 'var(--th-good-text, #fff)' : '#111';
     },
