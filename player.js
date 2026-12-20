@@ -1354,6 +1354,17 @@ function updateUI() {
             waitMsg.innerHTML = roomConfig.mode === 'normal' ? (isPhoneOnly() ? 'みんなの解答を発表中' : 'みんなの解答をモニターに出しています') : '正解者を発表しています';
         }
     }
+    else if (st.step === 'reveal_correct' && currentQuestion && currentQuestion.rp && st.rpLen && Number(st.rpShown || 0) < st.rpLen) {
+        // 順位予想の「下の順位から1つずつ」— 全部開くまでは正解を出さない（前はモニターより先に手元に全順位が出た）
+        quizArea.classList.remove('hidden');
+        toggleInputEnabled(false);
+        waitMsg.classList.remove('hidden');
+        waitMsg.style.background = "rgba(255, 255, 255, 0.08)";
+        waitMsg.style.color = "#fff"; waitMsg.dataset.tone = '';
+        waitMsg.style.border = "none";
+        const a = p.lastAnswer;
+        waitMsg.innerHTML = "<b>当たりの発表中</b>" + (a === null || a === undefined || a === '' ? '' : `<br><span style="font-size:0.9em;">あなたの解答：${describeMyAnswer(a)}</span>`);
+    }
     else if (st.step === 'reveal_correct') {
         playResultSeOnce(p); // 一斉で出題中に判定された時の正解音・不正解音は、ここで鳴らす
         if (currentQuestion && currentQuestion.type === 'blackjack') {
@@ -2028,7 +2039,7 @@ function renderResultScreen(p) {
         correctText = currentQuestion.steps.map(s => s.correct).join('');
     } else if (currentQuestion.type === 'sort') {
         const correctStr = Array.isArray(currentQuestion.correct) ? currentQuestion.correct.map(idx => String.fromCharCode(65 + Number(idx))).join('') : String(currentQuestion.correct || '');
-        correctText = sortOrderText(correctStr);
+        correctText = sortOrderText(currentQuestion.rp && App.RankPick ? correctStr.slice(0, App.RankPick.revealLen(currentQuestion, roomConfig)) : correctStr);
     } else if (currentQuestion.type && (currentQuestion.type.startsWith('multi') || currentQuestion.type.startsWith('ranking') || currentQuestion.type.startsWith('assoc'))) {
         const isRanking = currentQuestion.type.startsWith('ranking');
         const isAssoc = currentQuestion.type.startsWith('assoc');

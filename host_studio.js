@@ -1135,6 +1135,7 @@ App.Studio = {
                 .then(yes => { if (yes) { this._zeroStartOk = true; this.setStep(1); } });
             return;
         }
+        if (stepId === 1 || stepId === 2) this._rpShownQ = null; // 順位予想の「下から1つずつ」の開いた数は問題ごと
         // 順位予想で当たりを本番で入れる時は、正解を出す前に司会者が入れる（rank_pick.js）
         if (stepId === 5 && window.App.RankPick && window.App.RankPick.needsResult) {
             const rq = (App.Data.studioQuestions || [])[App.State.currentQIndex];
@@ -1685,7 +1686,21 @@ App.Studio = {
                     break;
                 }
 
+                // 順位予想の「下の順位から1つずつ」— 司会者が押すたびに1つ開く。全部開くまで判定しない（解答者の端末に先に正解が出ないように）
+                const RPK = window.App.RankPick;
+                const rpOne = !!(RPK && q.rp && q.rp !== 'hb' && App.Data.currentConfig.rpReveal === 'one');
+                const rpLen = rpOne ? RPK.revealLen(q) : 0;
+                if (rpOne && this._rpShownQ !== App.State.currentQIndex) { this._rpShownQ = App.State.currentQIndex; this._rpShown = 1; }
+                const rpWait = rpOne && this._rpShown < rpLen;
+                if (rpWait) {
+                    btnMain.textContent = `${rpLen - this._rpShown}位を発表`;
+                    btnMain.classList.remove('action-next');
+                    btnMain.classList.add('action-ready');
+                    btnMain.onclick = () => { this._rpShown++; this.setStep(5); };
+                }
                 window.db.ref(`rooms/${roomId}/status`).update({
+                    rpShown: rpOne ? Math.min(this._rpShown, rpLen) : null,
+                    rpLen: rpOne ? rpLen : null,
                     step: 'reveal_correct',
                     qIndex: App.State.currentQIndex,
                     correct: this.getAnswerString(q),
@@ -1697,6 +1712,7 @@ App.Studio = {
                 });
 
                 // Automatic Judging for Choice / Sort / Letter Select (Skip for Buzz or Written)
+                if (rpWait) break;
                 if (App.Data.currentConfig.mode !== 'buzz' && ['choice', 'sort', 'letter_select'].includes(q.type) && !this._isDoutQ(q)) { // ダウトは1人ずつ判定済み（前はここで全員を判定し、セーフの人・まだ選んでいない人まで✕になった）
                     this.judgeSimultaneous();
                 }
@@ -4016,7 +4032,7 @@ App.Studio = {
         if (q.type === 'letter_select') return q.steps ? q.steps.map(s => s.correct).join('') : q.correct;
         if (q.type === 'sort') {
             if (Array.isArray(q.correct)) return q.correct.map(idx => q.c[idx]).map((x, i) => `${i + 1}. ${x}`).join('　');
-            if (typeof q.correct === 'string') return q.correct.split('').map(char => q.c[char.charCodeAt(0) - 65]).map((x, i) => `${i + 1}. ${x}`).join('　');
+            if (typeof q.correct === 'string') return (q.rp && window.App.RankPick ? q.correct.slice(0, window.App.RankPick.revealLen(q)) : q.correct).split('').map(char => q.c[char.charCodeAt(0) - 65]).map((x, i) => `${i + 1}. ${x}`).join('　');
         }
         return Array.isArray(q.correct) ? q.correct.join(' / ') : q.correct;
     },

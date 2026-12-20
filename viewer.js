@@ -2389,7 +2389,7 @@ window.App.Viewer = {
         if (q.type === 'letter_select') return q.steps ? q.steps.map(s => s.correct).join('') : q.correct;
         if (q.type === 'sort') {
             if (Array.isArray(q.correct)) return q.correct.map(idx => q.c[idx]).map((x, i) => `${i + 1}. ${x}`).join('　');
-            if (typeof q.correct === 'string') return q.correct.split('').map(char => q.c[char.charCodeAt(0) - 65]).map((x, i) => `${i + 1}. ${x}`).join('　');
+            if (typeof q.correct === 'string') return (q.rp && window.App.RankPick ? q.correct.slice(0, window.App.RankPick.revealLen(q, this.config || {})) : q.correct).split('').map(char => q.c[char.charCodeAt(0) - 65]).map((x, i) => `${i + 1}. ${x}`).join('　');
         }
         return Array.isArray(q.correct) ? q.correct.join(' / ') : q.correct;
     },
@@ -2412,6 +2412,11 @@ window.App.Viewer = {
         } else if (typeof q.correct === 'string') {
             correctOrder = q.correct.split('').map(c => c.charCodeAt(0) - 65);
         }
+        // 順位予想: 発表するのは当てる数まで。「下の順位から1つずつ」は司会者が押した数だけ下から開く（status.rpShown）
+        const RPK = q.rp && window.App.RankPick;
+        if (RPK) correctOrder = correctOrder.slice(0, RPK.revealLen(q, this.config || {}));
+        const oneByOne = !!(RPK && (this.config || {}).rpReveal === 'one' && st && st.rpShown !== undefined && st.rpShown !== null);
+        const shownFrom = oneByOne ? correctOrder.length - Number(st.rpShown || 0) : 0; // この順位から下が開いている
 
 
         const rows = correctOrder.map((origIdx, rank) => {
@@ -2424,13 +2429,15 @@ window.App.Viewer = {
             const gap = window.App.Reveal ? window.App.Reveal.sortDelay(q) : 0.07;
             let anim = gap > 0.5 ? `slideInLeft 0.5s ease-out ${(0.3 + rank * gap).toFixed(2)}s both` : `slideInLeft ${0.2 + rank * 0.07}s ease-out both`;
             // 順位予想の「下の順位から1つずつ」（ルール › 正解 › 発表 — rank_pick.js）
-            if (q.rp && (this.config || {}).rpReveal === 'one') anim = `slideInLeft 0.5s ease-out ${(0.4 + (correctOrder.length - 1 - rank) * 1.2).toFixed(2)}s both`;
+            if (oneByOne) anim = rank === shownFrom ? 'slideInLeft 0.5s ease-out both' : 'none';
+            else if (q.rp && (this.config || {}).rpReveal === 'one') anim = `slideInLeft 0.5s ease-out ${(0.4 + (correctOrder.length - 1 - rank) * 1.2).toFixed(2)}s both`;
+            const hide = oneByOne && rank < shownFrom;
             // 枠の中に小さい文字が4行だけで空白が目立った — 行を枠いっぱいに広げ、項目の数に合わせて大きく。丸の中は順番の数字
             const n = correctOrder.length;
             const fs = n <= 4 ? 7 : n <= 6 ? 5.5 : n <= 8 ? 4.2 : 3.2;
             return `<div style="flex:1 1 0;min-height:0;display:flex;align-items:center;gap:2vw;padding:0 2vw;animation:${anim};border-bottom:1px solid rgba(255,255,255,0.08);">
                 <div style="width:${fs * 1.4}vh;height:${fs * 1.4}vh;min-width:${fs * 1.4}vh;border-radius:50%;background:${color};border:3px solid rgba(255,255,255,0.85);display:flex;align-items:center;justify-content:center;font-size:${fs * 0.8}vh;font-weight:900;color:#fff;flex-shrink:0;box-shadow:0 2px 10px rgba(0,0,0,0.35);">${rank + 1}</div>
-                ${itemImg}<div style="font-size:${fs}vh;font-weight:900;color:${revealText};line-height:1.2;">${text}</div>
+                ${hide ? '' : itemImg}<div style="font-size:${fs}vh;font-weight:900;color:${revealText};line-height:1.2;">${hide ? '' : text}</div>
             </div>`;
         }).join('');
 

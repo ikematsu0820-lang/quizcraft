@@ -79,11 +79,31 @@ App.RankPick = {
     correctStr: function (q) {
         return Array.isArray(q.correct) ? q.correct.map(i => String.fromCharCode(65 + Number(i))).join('') : String(q.correct || '');
     },
+    // 今のルール（司会者の画面は App.Data、解答者の画面は roomConfig）
+    cfg: function () {
+        return (App.Data && App.Data.currentConfig) || (typeof roomConfig !== 'undefined' && roomConfig) || {};
+    },
+    // 順位・顔ぶれで当てる数 — 本番で入れる時は「当てる数」、事前に入れる時はチェックした数
+    //   候補を全部選べば必ず当たる形にしないよう、候補の数より1つ少なくまで（並べ替えも上位◯位が決まれば残りは決まる）
+    topN: function (q, conf) {
+        const c = conf || this.cfg();
+        const L = this.correctStr(q).length;
+        const N = c.rpBy === 'host' ? this.val(c, 'rpN') : (L || this.val(c, 'rpN'));
+        const cands = (q && q.c || []).length;
+        return Math.max(1, cands > 1 ? Math.min(N, cands - 1) : N);
+    },
+    // 発表する当たりの数（順位・顔ぶれの数と、決まった数の券種に要る上位の数の多い方。入れた当たりより多くはしない）
+    revealLen: function (q, conf) {
+        const l = this.betsOf(q), L = this.correctStr(q).length;
+        if (!l.length) return L;
+        const m = l.includes('tri') || l.includes('trio') ? this.topN(q, conf) : 0;
+        return Math.min(L, Math.max(m, this.betNeed(q)));
+    },
     isCorrect: function (q, ans, bet) {
         if (ans === null || ans === undefined) return false;
         const c = this.correctStr(q), a = String(ans);
         if (q && q.rp && q.rp !== 'hb') {
-            const b = this.bet(this.betKeyOf(q, bet), c.length);
+            const b = this.bet(this.betKeyOf(q, bet), this.topN(q));
             if (!b || a.length !== b.n) return false;
             const top = c.slice(0, b.need), sorted = (x) => x.split('').sort().join('');
             if (b.ordered) return a === c.slice(0, b.n);
@@ -128,14 +148,15 @@ App.RankPick = {
             return { win, pts: win ? Math.max(1, this.val(c, 'rpHbFirst') - this.val(c, 'rpHbStep') * (n - 1)) : 0, hits: 0 };
         }
         const key = this.betKeyOf(q, bet);
+        const N = this.topN(q, c), top = right.slice(0, N);
         if (key === 'trio') {
-            const hits = a.split('').filter(ch => right.includes(ch)).length;
+            const hits = a.split('').filter(ch => top.includes(ch)).length;
             if (c.rpSetBy === 'per') return { win, pts: hits * this.val(c, 'rpPerPts'), hits, bet: key };
             return { win, pts: win ? this.val(c, 'rpSetPts') : 0, hits, bet: key };
         }
         if (key === 'tri') {
             let hits = 0;
-            for (let i = 0; i < right.length; i++) if (a[i] && a[i] === right[i]) hits++;
+            for (let i = 0; i < top.length; i++) if (a[i] && a[i] === top[i]) hits++;
             if (win) return { win, pts: this.val(c, 'rpPts'), hits, bet: key };
             return { win, pts: c.rpPart === 'per' ? hits * this.val(c, 'rpPartPts') : 0, hits, bet: key };
         }
@@ -199,7 +220,7 @@ App.RankPick = {
         const conf = App.Data.currentConfig || {};
         const items = (q.c || []).map((txt, i) => ({ txt, label: String.fromCharCode(65 + i) }));
         const l = this.betsOf(q);
-        const n = Math.min(Math.max(1, l.includes('tri') || l.includes('trio') ? Math.max(this.val(conf, 'rpN'), this.betNeed(q)) : this.betNeed(q)), Math.max(1, items.length - 1));
+        const n = Math.min(Math.max(1, l.includes('tri') || l.includes('trio') ? Math.max(this.topN(q, conf), this.betNeed(q)) : this.betNeed(q)), Math.max(1, items.length - 1));
         const pick = [];
         for (let i = 0; i < n; i++) {
             const left = items.filter(it => !pick.includes(it.label));
@@ -214,7 +235,7 @@ App.RankPick = {
     },
     // 当てる数（解答者の枠の数）— 当たりが入っていれば、その数
     countOf: function (q, conf) {
-        return this.correctStr(q).length || this.val(conf, 'rpN');
+        return this.topN(q, conf);
     },
 
     // ---------------------------------------------------------
