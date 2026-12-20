@@ -3056,6 +3056,8 @@ App.Studio = {
         this.renderQuestionMonitor(q);
         // Re-render controls
         this.renderMultiAnswerControls(q);
+        // 司会者の「ヒント ◯ / ◯」も描き直す（順番でヒント1を開いても0のままだった C17 — 2026-12-20 試した人）
+        this.renderUnifiedConsole(App.Data.players || {});
         if (nowRevealed && isMultiType && [2, 3].includes(this.currentStepId)) {
             const list = Array.isArray(q.correct) ? q.correct : [q.correct];
             this._multiAllOpenCheck(q, list.length);

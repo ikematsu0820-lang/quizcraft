@@ -891,6 +891,8 @@ function updateUI() {
     const changeArea = document.getElementById('change-btn-area');
     const rankingOverlay = document.getElementById('player-ranking-overlay');
 
+    // 「選び直す」は受付中だけ（締め切り・解答の表示・正解の発表に進んでも残っていた C15 — 2026-12-20 試した人）
+    if (changeArea && !['question', 'answering', 'reveal_q'].includes(st.step)) changeArea.innerHTML = '';
     // 基本リセット
     lobby.classList.add('hidden');
     waitMsg.classList.add('hidden');

@@ -192,8 +192,10 @@
 .bq-cat {
     display: flex; align-items: center; justify-content: center; padding: 0.35em 0.4em; border-radius: 1.2cqh;
     color: #fff; font-weight: 900; font-size: 0.62em; line-height: 1.2; text-align: center; min-width: 0;
-    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-shadow: 0 0.2cqh 0.4cqh rgba(0,0,0,0.35);
+    overflow: hidden; overflow-wrap: anywhere; text-shadow: 0 0.2cqh 0.4cqh rgba(0,0,0,0.35);
 }
+/* 長いジャンル名は2行まで折り返す（1行のまま真ん中に寄せると左右とも切れた 2026-12-20 試した人） */
+.bq-cat span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 /* ジャンル×点のパネルは番号の札が無い — 上の余白は要らない（あると点が下に切れた 2026-12-20 持ち主） */
 .pbv-panel.bq-face, .pbv-panel.bq-done { padding: 0.3em; }
 .bq-cat { min-height: calc(1.2em + 0.7em); box-sizing: border-box; } /* ジャンルの帯は縮めない（スマホで字が上下に切れた） */
@@ -281,6 +283,7 @@ textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
 .pbg-num .pbg-cell.pbg-add { min-height: 0; background: #1b1b20; }
 /* スマホで列が少ない盤面（5行×2列など）: マスは横いっぱい、高さはそろえる */
 .pbg-num.pbg-wide .pbg-cell { aspect-ratio: auto; height: 72px; }
+#creator-view:not(.cm-on) .pbg-num .pbg-cell { aspect-ratio: auto; height: 40px; gap: 0; padding: 2px 6px; }
 /* 「＋」は盤面の外の下（マスと紛れないように） */
 .pbg-addout { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; margin: -4px 0 10px; border: none; border-radius: 10px; background: #1b1b20; color: var(--qc-accent, #c9a24a); font-size: var(--fs-md); cursor: pointer; }
 .pbg-addout:active { background: #26262d; }

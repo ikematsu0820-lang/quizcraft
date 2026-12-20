@@ -511,7 +511,8 @@ App.PanelBoard = {
         const cols = lc || Math.min(phone ? 5 : 8, Math.max(4, this.cols(n + 1)));
         // スマホはマスを横いっぱいに（2026-12-19 持ち主。前は 5行×2列 などで 72px までにして、左右が空いていた）。
         //   列が少ない時は正方形だと縦に長くなりすぎるので、高さはそろえる（pbg-wide）
-        grid.style.gridTemplateColumns = `repeat(${cols}, minmax(0, ${phone ? '1fr' : '72px'}))`;
+        // PC は横長の低いマス（正方形だと盤面だけで枠が埋まり、下の書く行が見えなかった 2026-12-20 持ち主）
+        grid.style.gridTemplateColumns = `repeat(${cols}, minmax(0, ${phone ? '1fr' : '104px'}))`;
         grid.classList.toggle('pbg-wide', phone && cols < 5);
         const val = (r, c) => ((r.querySelector(c) || {}).value || '').trim();
         let html = '';
@@ -1543,7 +1544,7 @@ App.PanelBoard = {
                 <div class="pbv" style="--pb-accent:${o.accent}; --pb-text:${(q.design || {}).cTextColor || '#ffd23f'}; ${App.PanelBoard.vars(q.design || {})}">
                     <div class="pbv-theme">${esc(pb.theme || q.q || '')}</div>
                     <div class="pbv-grid bq-grid" style="grid-template-columns:repeat(${L.cols}, 1fr); grid-template-rows:auto repeat(${L.rows}, 1fr); font-size:${fontPx}cqh;">
-                        ${L.cats.map((c, ci) => `<div class="bq-cat" style="background:${PB.CAT_COLORS[ci % PB.CAT_COLORS.length]};">${esc(c)}</div>`).join('')}
+                        ${L.cats.map((c, ci) => { const n = String(c || '').length * Math.max(1, L.cols / 5); const fs = n <= 6 ? '' : n <= 10 ? 'font-size:0.54em;' : n <= 16 ? 'font-size:0.46em;' : 'font-size:0.4em;'; return `<div class="bq-cat" style="background:${PB.CAT_COLORS[ci % PB.CAT_COLORS.length]};${fs}"><span>${esc(c)}</span></div>`; }).join('')}
                         ${L.cells.map(row => row.map(cell).join('')).join('')}
                     </div>
                     ${sel ? `
