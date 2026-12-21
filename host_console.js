@@ -45,7 +45,7 @@ App.HostConsole = {
             top.className = 'hc-top3 hidden';
             controls.appendChild(top);
         }
-        // 判定・1つ戻る・次に起きること（進行ボタンの上）
+        // 判定・次に起きること（進行ボタンの上）と、1つ戻るの並び（上の帯）
         const bar = view.querySelector('.studio-bottom-bar');
         const main = document.getElementById('console-btn-phase-main');
         // テストプレイでは進行ボタンが「見る画面」の切り替えと横並びの枠に入るので、バー直下の枠の前に置く
@@ -71,7 +71,9 @@ App.HostConsole = {
             row.id = 'hc-row';
             row.className = 'hc-row';
             row.innerHTML = `<button type="button" id="hc-back" class="hc-back" disabled>1つ戻る</button><button type="button" id="hc-mid" class="hc-back hc-mid hidden">途中経過を出す</button><button type="button" id="hc-place" class="hc-back hc-place hidden"></button><button type="button" id="hc-switch" class="hc-back hc-switch hidden">セットを切り替え</button>`;
-            bar.insertBefore(row, at);
+            // 下の進行ボタンの上ではなく、上の帯の「第○問・参加者リスト」のすぐ下（問題との間）に置く（2026-12-22 持ち主の指示）
+            const head = document.getElementById('studio-status-wrapper');
+            if (head) head.parentNode.insertAdjacentElement('afterend', row); else bar.insertBefore(row, at);
             // 「先に正解を表示」は進行ボタンの下ではなく、この小さな並びに（2026-12-21 持ち主の報告）
             //   — 進行ボタンの下に出すと、問題を表示した直後に進行ボタンが上へずれ、同じ所をもう1回押すと
             //     「先に正解を表示」を押してしまい、誰も答えていないのに正解が出た。これは絶対にあってはいけない

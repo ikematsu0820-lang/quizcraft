@@ -4519,6 +4519,7 @@ input:checked+.pro-slider:before {
 
 /* 出題者画面の「参加者リスト」ページ: 参加者の一覧だけを見せる */
 #host-control-view.show-participants .simple-studio-main > *:not(#console-participants-page),
+#host-control-view.show-participants .hc-row,
 #host-control-view.show-participants .studio-bottom-bar {
     display: none !important;
 }
@@ -5697,7 +5698,7 @@ body:has(#host-control-view:not(.hidden)) .toast-msg { padding: 8px 18px; font-s
     .hc-monitor.on .hc-monitor-frame { display: block; aspect-ratio: 16 / 9; width: 100%; max-height: 42vh; border-radius: 10px; overflow: hidden; border: 1px solid #2c2c33; background: #000; }
     .hc-monitor-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
     #host-control-view .simple-studio-controls > div:first-child,
-    .hc-clock, .hc-top3 { max-width: 1280px !important; }
+    .hc-row, .hc-clock, .hc-top3 { max-width: 1280px !important; }
     .hc-top3 { display: none !important; }
 }
 
@@ -5865,7 +5866,6 @@ body:not(:has(#player-game-view:not(.hidden))) #toast-container { --color-primar
 #host-lobby .hl-guide-link { min-height: 44px; padding: 0; background: none; border: 0; font: inherit; font-size: var(--fs-sm); color: var(--gold, #d4af37); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 #host-lobby .hl-guide { margin: 6px 0 0; color: #c9c9cf; font-size: 0.88rem; line-height: 1.6; }
 #host-lobby .hl-hint { margin: 16px 0 0; padding-top: 12px; border-top: 1px solid #26262d; color: #8b8b95; font-size: 0.85rem; }
-#host-control-view.hl-before #hc-back { visibility: hidden; }
 
 /* =========================================================
  * メニュー・形式選択・保存したセット・サウンド編集の見た目をそろえる
@@ -6050,7 +6050,7 @@ body:has(.qd-ov, .im-ov) :is(#unified-toggle-container, #test-nav, #test-subnav)
 #cm-edit-bar .cm-bar-btn { min-width: 0 !important; overflow: hidden; text-overflow: ellipsis; }
 #cm-edit-bar .cm-bar-btn.cm-primary, #cm-edit-bar .cm-bar-btn.cm-done { font-size: clamp(0.78rem, 3.6vw, 0.9rem) !important; }
 /* 1つ戻るは左に1つだけ。進行ボタンの説明はボタンのすぐ上に中央寄せ（どのボタンの説明か分かるように） */
-.hc-row { justify-content: flex-start; margin-bottom: 8px; }
+.hc-row { justify-content: flex-start; margin-bottom: 8px; max-width: 600px; }
 #hc-next.hc-next { flex: none; width: 100%; max-width: 400px; text-align: center; margin: 0 0 4px; color: #a1a1aa; font-size: 12px; line-height: 1.4; }
 #hc-next.hc-next:empty { display: none; }
 /* セットの設定: まとまりごとに区切る（遊び方とルール／モニターの見せ方／問題） */
@@ -6246,7 +6246,7 @@ body:has(.qd-ov, .im-ov) :is(#unified-toggle-container, #test-nav, #test-subnav)
 .multi-ans-item.hint.revealed { background: #15803d !important; border-color: #22c55e !important; } /* ヒントの色はモニター・スマホと同じ緑 */
 .multi-ans-item.hint.revealed .multi-ans-check { color: #bbf7d0 !important; font-size: var(--fs-sm) !important; width: auto !important; white-space: nowrap; }
 
-/* 途中経過を出す（host_console.js toggleMid）— 1つ戻るの右に */
+/* 途中経過を出す（host_console.js toggleMid）— 1つ戻ると同じ並びの右端に */
 .hc-row .hc-mid { margin-left: auto; color: #dcc078; border-color: rgba(220, 192, 120, 0.45); }
 .hc-row .hc-mid.on { background: rgba(220, 192, 120, 0.16); }
 .hc-row .hc-mid.hidden { display: none; }
