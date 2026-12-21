@@ -2938,9 +2938,9 @@ App.Studio = {
 
         this.revealedMultiIndices = this.revealedMultiIndices || {};
         const isMultiAns = !q.type.startsWith('assoc');
-        // 多答: 出題中に開いたマスは、押しても閉じない（既出の時に押し間違えて閉じていた）。戻す時は「1つ戻す」
+        // 多答: 出題中に開いたマスは、押しても閉じない（もう出た答えを押し間違えて閉じていた）。戻す時は「1つ戻す」
         if (isMultiAns && this.revealedMultiIndices[index] && [2, 3].includes(this.currentStepId)) {
-            App.Ui.showToast('もう開いている答え（既出なら「既出」）');
+            App.Ui.showToast('もう開いている答え');
             return;
         }
         const nowRevealed = !this.revealedMultiIndices[index];
@@ -3661,19 +3661,9 @@ App.Studio = {
     // 判定の合図（ルール › 発表）— 〇✕を大きく出す時だけ、判定した瞬間をモニターへ
     sendJudgeCue: function (ok, name) {
         const conf = App.Data.currentConfig || {};
-        // 多答の「既出」— 次の✕の合図に「既出」を添える（一度だけ）
-        const label = !ok && this._dupNext ? '既出' : '';
-        this._dupNext = false;
         if (!conf.judgeCue || conf.judgeCue === 'sound') return;
         const roomId = App.State.currentRoomId;
-        if (roomId) window.db.ref(`rooms/${roomId}/status`).update({ judgeCue: { ok: !!ok, name: name || '', label, at: Date.now() } });
-    },
-    // 多答: 今の答えは「既出」（✕と同じ扱いで、モニターに「既出」と出す）
-    judgeDuplicate: function () {
-        this._dupNext = true;
-        const H = window.App.HostConsole;
-        if (H && H.clickDesk) H.clickDesk('0');
-        setTimeout(() => { this._dupNext = false; }, 500);
+        if (roomId) window.db.ref(`rooms/${roomId}/status`).update({ judgeCue: { ok: !!ok, name: name || '', at: Date.now() } });
     },
     // 多答: 答えを全部開けたら、その問題を終える（前は開け切っても次へ進まなかった）
     _multiAllOpenCheck: function (q, n) {
@@ -4194,7 +4184,7 @@ App.Studio = {
                 // 連想は「次のヒントを開く」をはっきり置く（前はヒントの行を押すしかなく、開け方が分からなかった 2026-12-20）
                 const hintNext = isAssoc ? correctList.findIndex((_, i) => !(this.revealedMultiIndices && this.revealedMultiIndices[i])) : -1;
                 const hintBtn = isAssoc && hintNext >= 0 ? `<button type="button" class="mans-open mans-hint-next">ヒント${hintNext + 1}を開く</button>` : '';
-                head.innerHTML = `<span class="mans-q">${this._multiExpanded ? String(q.q || '').replace(/</g, '&lt;') : ''}</span><span class="mans-count">${isAssoc ? `ヒント ${openN} / ${correctList.length}` : `${openN} / ${correctList.length} 開けた`}${!isAssoc && restN > 0 && [2, 3].includes(this.currentStepId) ? '・押して正解' : ''}</span>${openBtns}${hintBtn}${isAssoc ? '' : `<button type="button" class="mans-expand">${this._multiExpanded ? '閉じる' : '広げる'}</button>`}`;
+                head.innerHTML = `<span class="mans-q">${this._multiExpanded ? String(q.q || '').replace(/</g, '&lt;') : ''}</span><span class="mans-count">${isAssoc ? `ヒント ${openN} / ${correctList.length}` : `${openN} / ${correctList.length}`}${!isAssoc && restN > 0 && [2, 3].includes(this.currentStepId) ? '・押して正解' : ''}</span>${openBtns}${hintBtn}${isAssoc ? '' : `<button type="button" class="mans-expand">${this._multiExpanded ? '閉じる' : '広げる'}</button>`}`;
                 const hb = head.querySelector('.mans-hint-next');
                 // 押した時に次のヒントを数え直す（素早く続けて押すと、同じヒントを開いて閉じ、5回で3つしか開かなかった — テスター83）
                 if (hb) hb.onclick = (e) => {
@@ -4267,7 +4257,7 @@ App.Studio = {
                         }
                         const n = container.querySelectorAll('.multi-ans-item.revealed').length;
                         const c = wrapper.querySelector('.mans-count');
-                        if (c) c.textContent = `${n} / ${correctList.length} 開けた`;
+                        if (c) c.textContent = `${n} / ${correctList.length}`;
                     };
                     container.appendChild(item);
                 });
@@ -4278,10 +4268,8 @@ App.Studio = {
                     const foot = document.createElement('div');
                     foot.className = 'mans-foot';
                     const who = (App.Data.players || {})[this.turnOrder && this.turnOrder[this.turnIndex]] || null;
-                    foot.innerHTML = `<span class="mans-who">${who ? `${String(who.name || '').replace(/</g, '&lt;')} さんの番 ／ ` : ''}${(App.Data.currentConfig || {}).mode === 'turn' ? '言った答えを押すと正解' : '出た答えを押して開ける'}</span><button type="button" class="mans-ng">✕ 一覧にない</button>${isAssoc ? '' : '<button type="button" class="mans-ng mans-dup">既出</button>'}`;
-                    const dupB = foot.querySelector('.mans-dup');
-                    if (dupB) dupB.onclick = (e) => { e.stopPropagation(); this.judgeDuplicate(); };
-                    foot.querySelector('.mans-ng:not(.mans-dup)').onclick = (e) => {
+                    foot.innerHTML = `<span class="mans-who">${who ? `${String(who.name || '').replace(/</g, '&lt;')} さんの番 ／ ` : ''}${(App.Data.currentConfig || {}).mode === 'turn' ? '言った答えを押すと正解' : '出た答えを押して開ける'}</span><button type="button" class="mans-ng" aria-label="不正解">✕</button>`;
+                    foot.querySelector('.mans-ng').onclick = (e) => {
                         e.stopPropagation();
                         const ng = document.querySelector('#hc-judge .hc-judge-ng') || document.querySelector('[data-desk-judge="0"]');
                         if (ng) ng.click(); else App.Ui.showToast('今は判定できません');

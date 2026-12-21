@@ -259,15 +259,10 @@
     gap: 20px;
 }
 
-.prep-title {
-    font-size: 2.5em;
-    font-weight: 900;
-    color: var(--color-text);
-    letter-spacing: 2px;
-}
 
 .prep-qnum {
-    font-size: 3.5em;
+    font-size: clamp(2em, 11vw, 3.5em);
+    white-space: nowrap;
     font-weight: 900;
     color: var(--color-text);
     letter-spacing: 4px;
@@ -1445,7 +1440,6 @@
     border: none !important;
     color: #fff !important;
 }
-#player-game-view .prep-title,
 #player-game-view .prep-qnum { color: #fff !important; text-shadow: 0 4px 16px rgba(30, 27, 75, 0.45); }
 #player-game-view .standby-info {
     background: rgba(255, 255, 255, 0.16) !important;
@@ -1590,7 +1584,6 @@ body.written-buzz #player-game-view .hw-actions { justify-content: flex-end; }
 
     /* 待機画面: タイトルを詰めて、入室した人の名前も画面内に */
     #player-game-view .prep-display-box { margin: 6px auto !important; gap: 4px !important; }
-    #player-game-view .prep-title { font-size: 1.7em !important; }
     #player-game-view .prep-qnum { font-size: 2.4em !important; }
     #player-game-view .standby-info { margin: 8px 0 !important; padding: 8px !important; }
     #player-lobby-roster > div { margin-top: 6px !important; }
@@ -1831,7 +1824,7 @@ body.buzz-flash::after {
 
 /* 縦持ちの早押し×手書き: 下の PUSH! の分をあけて、手書き欄に重ならないように */
 @media (orientation: portrait) {
-    body.written-buzz #player-game-view { padding-bottom: 116px !important; }
+    body.written-buzz #player-game-view:has(#player-buzz-area:not(.hidden)) { padding-bottom: 116px !important; }
 }
 /* 状態の帯が出ている時は、同じことを言う「口頭で解答してください」は出さない */
 #player-state-banner:not(.hidden) ~ #player-quiz-area .oral-help { display: none; }
@@ -2204,3 +2197,7 @@ body.pl-venue #question-text-disp { display: none !important; }
 
 /* 解答済みに出す自分の手書き（describeMyAnswer） */
 .pl-my-hw { display: block; max-width: 100%; max-height: 18vh; margin: 6px auto 0; background: #fff; border-radius: 8px; }
+
+/* 書いて答える問題: 押すボタンが出ていない時は、下をあけない。多答の答えの一覧を、残りいっぱいに（2026-12-22 持ち主の報告） */
+#player-game-view:has(.hw-pad, .multi-mode-container):not(:has(#player-buzz-area:not(.hidden))) { padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important; }
+#player-game-view .multi-mode-container:has(> .hw-pad) > .player-multi-grid:not(.pm-dense) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-content: start; }

@@ -1,4 +1,4 @@
-// 確認用: 多答の司会者の操作 — マスを押す＝正解（早押しも）、開いたマスは閉じない、全部開いたら終わる、「既出」
+// 確認用: 多答の司会者の操作 — マスを押す＝正解（早押しも）、開いたマスは閉じない、全部開いたら終わる。判定は〇✕だけ
 const path = require('path'); const fs = require('fs');
 const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
 const APP = 'file://' + path.resolve(__dirname, '../../index.html');
@@ -28,7 +28,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     const buzz = async (k) => { if (mode !== 'buzz') return; await h.evaluate(([room, k]) => window.__fakeDb.ref(`rooms/${room}/players/${k}`).update({ buzzTime: Date.now(), buzzPressAt: Date.now(), lastResult: null }), [room, k]); await h.waitForTimeout(900); };
     await buzz('p0');
     if (mode === 'buzz') await h.screenshot({ path: `${OUT}/multi-host-${mode}.png` });
-    const dupShown = await h.evaluate(() => { const d = document.querySelector('#hc-judge .hc-judge-dup'); return !!(d && d.offsetParent); });
+    const btns = await h.evaluate(() => [...document.querySelectorAll('#hc-judge .hc-judge-btns button')].map(x => x.textContent.trim()).join(''));
     await h.evaluate(() => window.App.Studio.toggleMultiAnswer(0)); await h.waitForTimeout(700);
     const s1 = await score();
     await h.evaluate(() => window.App.Studio.toggleMultiAnswer(0)); await h.waitForTimeout(300);
@@ -38,7 +38,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     await buzz('p0');
     await h.evaluate(() => window.App.Studio.toggleMultiAnswer(2)); await h.waitForTimeout(1200);
     if (mode === 'turn') await h.screenshot({ path: `${OUT}/multi-host-${mode}.png` });
-    console.log(mode, `dup=${dupShown} first=${s1} stillOpen=${stillOpen} final=${await score()} step=${await h.evaluate(() => window.App.Studio.currentStepId)}`);
+    console.log(mode, `btns=${btns} first=${s1} stillOpen=${stillOpen} final=${await score()} step=${await h.evaluate(() => window.App.Studio.currentStepId)}`);
     await ctx.close();
   }
   await b.close();

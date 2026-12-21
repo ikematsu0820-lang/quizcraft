@@ -975,7 +975,7 @@ function updateUI() {
         lobby.classList.remove('hidden');
         const score = p.periodScore || 0;
 
-        let displayTitle = st.programTitle || "";
+        // セットの題名はモニターに出るので、手元には出さない（2026-12-22 持ち主の指示）
         let displayQNum = st.qNumLabel || "";
 
         // フォールバック: QNumLabelがない場合はインデックスから生成
@@ -984,7 +984,7 @@ function updateUI() {
         }
 
         // 番組を始める前（題名も第◯問も無い）は、名前の一覧だけで寂しかった — 始まる前の一言（2026-12-19 試した人）
-        if (!displayTitle && !displayQNum) displayQNum = 'まもなく開始';
+        if (!displayQNum) displayQNum = 'まもなく開始';
 
         // 順番が確定している場合のリスト作成
         let turnOrderHtml = getTurnOrderHtml(st, myName);
@@ -992,7 +992,6 @@ function updateUI() {
         setPlayerQNo(''); // 待機の画面では上の帯の「第◯問」は出さない
         lobby.innerHTML = `
             <div class="prep-display-box">
-                <div class="prep-title">${displayTitle}</div>
                 <div class="prep-qnum">${displayQNum}</div>
             </div>
             ${turnOrderHtml}
@@ -2801,15 +2800,20 @@ function renderPlayerQuestion(q, roomId, playerId) {
             requestAnimationFrame(() => pad.initSize());
 
             const sub = document.createElement('button');
-            sub.className = 'btn-primary btn-block pm-input';
+            sub.className = 'btn-primary btn-block';
             sub.textContent = '送信';
-            sub.style.marginBottom = '20px'; // Space before grid
             sub.onclick = () => {
                 if (!pad.hasDrawn()) return;
                 submitAnswer(roomId, playerId, pad.getDataUrl());
                 pad.clear(); // Ready for the next answer
             };
-            inputCont.appendChild(sub);
+            // クリアと送信は1行に（下の答えの一覧を広く）
+            const actions = document.createElement('div');
+            actions.className = 'hw-actions pm-input';
+            const clearBtn = pad.el.querySelector('button');
+            if (clearBtn) actions.appendChild(clearBtn);
+            actions.appendChild(sub);
+            inputCont.appendChild(actions);
             bindDrawSend(pad, sub);
         } else {
             // multi_oral

@@ -62,7 +62,6 @@ const QS = {
       const bs = [...document.querySelectorAll('#trial-ov .tr-b')];
       // a0・a1…: 多答の答えの札（〇 りんご など）を押す
       const j = /^a\d+$/.test(want) ? bs.filter(x => /^〇 /.test(x.textContent) && !/一覧外|正解/.test(x.textContent))[0]
-        : want === 'dup' ? bs.find(x => /既出/.test(x.textContent))
         : want === 'show' ? bs.find(x => x.textContent === '正解を表示')
         : bs.find(x => want === 'ok' ? /〇 正解/.test(x.textContent) : /✕ 不正解/.test(x.textContent));
       if (j) { j.click(); return 'judge'; }

@@ -58,14 +58,12 @@ App.HostConsole = {
             judge.innerHTML = `
                 <div class="hc-judge-who"></div>
                 <div class="hc-judge-btns">
-                    <button type="button" class="hc-judge-ok" aria-label="正解">〇<small>正解</small></button>
-                    <button type="button" class="hc-judge-ng" aria-label="不正解">✕<small>不正解</small></button>
-                    <button type="button" class="hc-judge-dup hidden" aria-label="既出">既出</button>
+                    <button type="button" class="hc-judge-ok" aria-label="正解">〇</button>
+                    <button type="button" class="hc-judge-ng" aria-label="不正解">✕</button>
                 </div>`;
             bar.insertBefore(judge, at);
             judge.querySelector('.hc-judge-ok').onclick = () => this.clickDesk('1');
             judge.querySelector('.hc-judge-ng').onclick = () => this.clickDesk('0');
-            judge.querySelector('.hc-judge-dup').onclick = () => { const S = this.S(); if (S && S.judgeDuplicate) S.judgeDuplicate(); else this.clickDesk('0'); };
 
             const row = document.createElement('div');
             row.id = 'hc-row';
@@ -209,13 +207,11 @@ App.HostConsole = {
             : can && [2, 3].includes(step) && !(S && S._ng) && !auto && !tpOn;
         if (show && bar.classList.contains('hidden')) this._judgeShownAt = Date.now();
         bar.classList.toggle('hidden', !show);
-        // 多答は「既出」も（✕と同じ扱い。モニターに「既出」と出る）
-        const dup = !pb && /^(multi|ranking)/.test(q.type || '');
-        bar.querySelector('.hc-judge-dup')?.classList.toggle('hidden', !dup);
-        bar.querySelector('.hc-judge-btns')?.classList.toggle('hc-judge-3', dup);
-        // 多答の〇は、一覧にない答えを正解にする時だけ（一覧の答えはマスを押すと正解。前の名前「別解」は分かりにくかった 2026-12-19）
-        const okSmall = bar.querySelector('.hc-judge-ok small');
-        if (okSmall) okSmall.textContent = dup ? '一覧外の正解' : '正解';
+        // 〇✕だけ。「一覧外の正解」の文字と「既出」のボタンはやめた（司会者が分かっている 2026-12-22 持ち主の指示）
+        const multi = !pb && /^(multi|ranking)/.test(q.type || '');
+        // 書いて答える問題は、すぐ上の解答ボードに名前と答えが出ているので、下では繰り返さない（2026-12-22 持ち主の指示）
+        const board = !pb && /written/.test(q.type || '');
+        bar.classList.toggle('hc-judge-board', board);
         document.getElementById('host-control-view')?.classList.toggle('hc-judging', show);
         // 1人の答えを判定している間は「正解を表示」を出さない（〇✕のすぐ下にあり、押し間違えやすかった）
         const one = show && !!(S && S.buzzWinner) && !(S.wbOn && S.wbOn('queue'));
@@ -235,12 +231,28 @@ App.HostConsole = {
         let txt = !img ? (document.querySelector('#console-answer-board > div:last-child')?.innerText || '').trim() : '';
         if (/口頭の解答を聞いて/.test(txt)) txt = '口頭の答えを聞いて判定';
         else if (/書いています/.test(txt)) txt = '書いています'; // 説明は付けない（「書いています（送ると解答ボー…」と切れた 2026-12-20 16時）
-        const ansStr = S && S.getAnswerString ? String(S.getAnswerString(q) || '') : '';
-        // 手書きは判定の帯に小さく写す（帯が解答ボードに重なって、司会者から見えなかった F1）
+        // 多答の正解は上の一覧に並んでいるので、下には出さない
+        const ansStr = !multi && S && S.getAnswerString ? String(S.getAnswerString(q) || '') : '';
         const whoEl = bar.querySelector('.hc-judge-who');
-        const whoHtml = `<b>${this.esc(who || '解答')}</b>${img ? `<img class="hc-judge-img" src="${img.getAttribute('src') || ''}" alt="手書きの答え">` : txt && txt !== who ? `<span>${this.esc(txt.slice(0, 40))}</span>` : ''}`
+        const whoHtml = `<b>${this.esc(who || '解答')}</b>${!img && txt && txt !== who ? `<span>${this.esc(txt.slice(0, 40))}</span>` : ''}`
             + (ansStr ? `<em class="hc-judge-ans">正解：${this.esc(ansStr.slice(0, 40))}</em>` : '');
-        if (whoEl._h !== whoHtml) { whoEl._h = whoHtml; whoEl.innerHTML = whoHtml; } // 同じ中身なら描き直さない（手書きの画像がちらつかないように）
+        if (whoEl._h !== whoHtml) { whoEl._h = whoHtml; whoEl.innerHTML = whoHtml; } // 同じ中身なら描き直さない
+        // 解答ボードが下の帯か上の帯に隠れていたら、見える所まで画面を動かす（新しい答えが来た時だけ）
+        const seen = board ? `${window.App.State.currentQIndex}|${who}|${img ? img.src.length : txt}` : '';
+        if (board && seen !== this._boardSeen) requestAnimationFrame(() => this.showBoard());
+        this._boardSeen = seen;
+    },
+
+    showBoard: function () {
+        const b = document.getElementById('console-answer-board');
+        const bar = document.querySelector('#host-control-view .studio-bottom-bar');
+        const head = document.querySelector('#host-control-view .simple-studio-controls');
+        if (!b || !bar || !head || !b.offsetParent) return;
+        const r = b.getBoundingClientRect();
+        const under = r.bottom + 8 - bar.getBoundingClientRect().top;
+        const over = r.top - 8 - head.getBoundingClientRect().bottom;
+        if (under > 0) window.scrollBy({ top: Math.min(under, Math.max(over, 0)), behavior: 'smooth' });
+        else if (over < 0) window.scrollBy({ top: over, behavior: 'smooth' });
     },
 
     // 1人プレイの段 —「降りる・2つ消す・パス」を「1つ戻る」の並びに

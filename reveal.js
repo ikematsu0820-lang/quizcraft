@@ -348,8 +348,7 @@ App.Reveal = {
         stage.querySelectorAll('.rv-judge').forEach(e => e.remove());
         const el = document.createElement('div');
         el.className = `rv-judge ${cue.ok ? 'ok' : 'ng'}`;
-        // 多答の「既出」は✕に「既出」を添える
-        const nm = [mode === 'big_name' ? cue.name : '', cue.label].filter(Boolean).join('　');
+        const nm = mode === 'big_name' ? cue.name || '' : '';
         const V = window.App.Viewer;
         const pc = cue.name && V && V.playerColor ? V.playerColor(null, cue.name) : null;
         if (pc) el.style.setProperty('--pc', pc);
