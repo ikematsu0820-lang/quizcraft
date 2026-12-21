@@ -1929,7 +1929,6 @@ window.App.Viewer = {
             container.innerHTML = `<div class="th-rank${Math.min(alive.length, 10) > 6 ? ' th-rank-many' : ''}">
                     <div class="th-rank-title">${isFinal ? '最終結果' : '途中経過'}</div>
                     <div class="th-rank-list">${rows || '<div class="th-rank-empty">参加者がいません</div>'}</div>
-                    ${isFinal && hiddenN === 0 ? '<div class="th-rank-foot">おめでとうございます</div>' : ''}
                 </div>`;
             // 点を前の途中経過の値から数え上げる
             if (!fTop) {

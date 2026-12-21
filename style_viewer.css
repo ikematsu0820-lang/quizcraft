@@ -666,7 +666,7 @@ img.q-photo.rv-img-zoom { transform: scale(3.2); }
 .th-rank-top { font-size: 4.6cqh; }
 .th-rank-1 { font-size: 5.6cqh; background: var(--th-accent, #ffd700); color: var(--th-on-accent, #1a1000); border-color: transparent; }
 .th-rank-2 .th-rank-no, .th-rank-3 .th-rank-no { color: var(--th-accent, #ffd700); }
-.th-rank-empty, .th-rank-foot { text-align: center; font-size: 3cqh; opacity: 0.7; }
+.th-rank-empty { text-align: center; font-size: 3cqh; opacity: 0.7; }
 .th-rank { justify-content: safe center; }
 .th-rank-title { flex: none; }
 .th-rank-many { gap: 2cqh; padding: 3cqh 6cqw; }
