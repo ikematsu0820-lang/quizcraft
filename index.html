@@ -40,7 +40,7 @@
     </script>
     <style>html, body { background: #050505; color: #e5e5e5; }</style>
     <link rel="stylesheet" href="style_common.css?v=135" onerror="qcCssRetry(this)">
-    <link rel="stylesheet" href="style_host.css?v=271" onerror="qcCssRetry(this)">
+    <link rel="stylesheet" href="style_host.css?v=272" onerror="qcCssRetry(this)">
     <link rel="stylesheet" href="style_player.css?v=163" onerror="qcCssRetry(this)">
     <link rel="stylesheet" href="style_viewer.css?v=141" onerror="qcCssRetry(this)">
     <link rel="stylesheet" href="choice_skin.css?v=7">
@@ -593,7 +593,7 @@
         </div>
 
         <!-- 進行ボタン（番組を開始/次へ/結果発表へ…）は画面の一番下に固定 -->
-        <div class="studio-bottom-bar" style="position:sticky; bottom:0; z-index:900; display:flex; flex-direction:column; align-items:center; padding:10px 20px calc(10px + env(safe-area-inset-bottom, 0px)); background:linear-gradient(180deg, rgba(17,17,17,0) 0%, #111 30%);">
+        <div class="studio-bottom-bar" style="position:sticky; bottom:0; z-index:900; display:flex; flex-direction:column; align-items:center; padding:10px 20px calc(10px + var(--bb-safe, env(safe-area-inset-bottom, 0px))); background:linear-gradient(180deg, rgba(17,17,17,0) 0%, #111 30%);">
                 <!-- The Giant Button -->
                     <button id="console-btn-phase-main" class="btn-giant-action" style="
                     width: 100%;
@@ -814,7 +814,7 @@
     <script>qcHost("host_creator.js?v=399")</script>
     <script>qcHost("host_config.js?v=290")</script>
     <script>qcHost("host_prog_config.js?v=241")</script>
-    <script>qcHost("host_studio.js?v=379")</script>
+    <script>qcHost("host_studio.js?v=380")</script>
     <script src="player.js?v=344"></script>
     <script src="viewer.js?v=343"></script>
     <script>qcHost("creator_mobile.js?v=130")</script>
@@ -825,7 +825,7 @@
     <script>qcHost("play_style.js?v=49")</script>
     <script>qcHost("creator_script.js?v=45")</script>
     <script>qcHost("set_merge.js?v=13")</script>
-    <script>qcHost("host_console.js?v=43")</script>
+    <script>qcHost("host_console.js?v=44")</script>
     <script>qcHost("host_lobby.js?v=17")</script>
     <script>qcHost("trial.js?v=18")</script>
     <script src="reveal.js?v=24"></script>

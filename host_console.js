@@ -72,6 +72,16 @@ App.HostConsole = {
             row.className = 'hc-row';
             row.innerHTML = `<button type="button" id="hc-back" class="hc-back" disabled>1つ戻る</button><button type="button" id="hc-mid" class="hc-back hc-mid hidden">途中経過を出す</button><button type="button" id="hc-place" class="hc-back hc-place hidden"></button><button type="button" id="hc-switch" class="hc-back hc-switch hidden">セットを切り替え</button>`;
             bar.insertBefore(row, at);
+            // 「先に正解を表示」は進行ボタンの下ではなく、この小さな並びに（2026-12-21 持ち主の報告）
+            //   — 進行ボタンの下に出すと、問題を表示した直後に進行ボタンが上へずれ、同じ所をもう1回押すと
+            //     「先に正解を表示」を押してしまい、誰も答えていないのに正解が出た。これは絶対にあってはいけない
+            const early = document.getElementById('console-btn-open-answers');
+            if (early) {
+                early.removeAttribute('style');
+                early.type = 'button';
+                early.classList.add('hc-back', 'hc-early');
+                row.insertBefore(early, row.querySelector('#hc-mid'));
+            }
             // 「押すと何が起きるか」は進行ボタンのすぐ上に、矢印付きで（1つ戻るの説明と間違えないように）
             const next = document.createElement('div');
             next.id = 'hc-next';

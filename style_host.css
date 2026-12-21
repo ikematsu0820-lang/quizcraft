@@ -5416,6 +5416,9 @@ select.seg-src { display: none !important; }
     min-height: 40px; font-size: 0.95rem;
 }
 body:is(:has(> #unified-toggle-container:not([style*="none"])), .tn-on) #host-control-view { padding-bottom: var(--view-dock-h) !important; }
+/* 下の帯が出ている間は、画面の下の端のぶんの余白は帯の側だけ（進行ボタンと帯の間が空きすぎていた 2026-12-21 持ち主の報告） */
+body:is(:has(> #unified-toggle-container:not([style*="none"])), .tn-on) #host-control-view .studio-bottom-bar { --bb-safe: 0px; }
+body:is(:has(> #unified-toggle-container:not([style*="none"])), .tn-on) #host-control-view .studio-bottom-bar > #console-btn-phase-main { margin-bottom: 0; }
 body:is(:has(> #unified-toggle-container:not([style*="none"])), .tn-on) #host-control-view .studio-bottom-bar { bottom: var(--view-dock-h) !important; }
 body:has(> #unified-toggle-container:not([style*="none"])) #viewer-main-view { min-height: 0 !important; height: calc(100vh - var(--view-dock-h)) !important; height: calc(100dvh - var(--view-dock-h)) !important; }
 body:has(> #unified-toggle-container:not([style*="none"])) #viewer-content {
@@ -6005,11 +6008,10 @@ body.mans-open :is(#unified-toggle-container, #test-nav, #test-subnav) { display
 #host-control-view div:has(> #console-card-correct) > div:first-child { flex: none; white-space: nowrap; margin-right: 10px; }
 #host-control-view .multi-ans-wrapper { padding: 0 !important; background: transparent !important; }
 #host-control-view #console-btn-phase-main { border: none !important; border-radius: 14px !important; letter-spacing: 0.04em; }
-/* 解答オープンは2番目の操作 — 紫をやめて、暗い面にアンバーの文字 */
-#host-control-view #console-btn-open-answers {
-    background: #1b1b20 !important; color: #dcc078 !important; border: none !important; box-shadow: inset 0 0 0 1px rgba(201, 162, 74, 0.45) !important;
-    border-radius: 14px !important; font-weight: 800 !important;
-}
+/* 「先に正解を表示」は進行ボタンから離して、上の小さな並び（1つ戻るの右）に置く（host_console.js） */
+.hc-row .hc-early { margin-left: auto; color: #dcc078; }
+.hc-row .hc-early.hidden { display: none; }
+.hc-row .hc-early:not(.hidden) ~ .hc-mid { margin-left: 0; }
 /* 下に大きな〇✕が出ている間は、上の小さな判定は出さない（同じボタンが2組にならないように） */
 #host-control-view.hc-judging #console-judge-panel { display: none !important; }
 /* 解答ボードの名前の札 */

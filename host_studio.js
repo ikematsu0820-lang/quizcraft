@@ -909,8 +909,10 @@ App.Studio = {
         const btn = document.getElementById('console-btn-open-answers');
         if (!btn) return;
         if (onClick) btn.textContent = label || '先に解答を表示';
+        // 出た直後の1.2秒は押しても何もしない（進行ボタンの続けての押し間違いで、先に正解が出ないように）
+        if (onClick && btn.classList.contains('hidden')) btn._shownAt = Date.now();
         btn.classList.toggle('hidden', !onClick);
-        btn.onclick = onClick ? (e) => { e.preventDefault(); onClick(); } : null;
+        btn.onclick = onClick ? (e) => { e.preventDefault(); if (Date.now() - (btn._shownAt || 0) < 1200) return; onClick(); } : null;
     },
 
     // 問題の順番をシャッフルするか — 読込画面で選んだ値があればそれ、
