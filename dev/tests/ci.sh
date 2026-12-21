@@ -166,6 +166,8 @@ run panel_board_rows "sorted rows\[5,10,20,30,40\] 5:_ 10:_ 20:_ 30:熊谷正寿
 run card_rules "dobon play 赤井>青木(ドボン)>黄田>赤井>黄田 | 赤井:4 青木:0/脱落 黄田:4 step5"
 SIZES=390x844 run host_final "ボタン「終える」 問題の欄: 隠れる"
 run lite_pages "軽いページ: 全部同じ"
+run choice_change_btn "answered .*change=1/1 . next0 .*reveal_player .*change=0/0 . next1 .*change=0/0"
+run turn_back_auto "back: step=2 turn=人a host=\([0-9.]*\) player=\1 .*re-answer correct: .*\"a\":\[[0-9],\"win\"\]"
 run sw_offline "電波なし: 見た目あり 動きあり"
 wait
 for f in "$OUT"/*; do cat "$f"; grep -q "^NG" "$f" && fail=1; done

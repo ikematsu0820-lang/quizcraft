@@ -292,7 +292,11 @@ App.HostConsole = {
             const autoAfterJudge = !isJudge && self._lastJudgeAt && Date.now() - self._lastJudgeAt < 2500;
             // 控えるのに失敗しても、進行・判定は止めない
             if (self._depth === 0 && !self._restoring && !autoAfterJudge) {
-                try { self.snapshot(typeof label === 'function' ? label.apply(this, arguments) : label); } catch (e) { console.warn('host_console snapshot', e); }
+                try {
+                    self.snapshot(typeof label === 'function' ? label.apply(this, arguments) : label);
+                    // 自動の判定は、戻したら答えも消して選び直してもらう — 答えが残ると、すぐまた同じ判定が走った（2026-12-21 試した人）
+                    if (name === 'judgeBuzzAuto' && self.history.length) self.history[self.history.length - 1].clearAnswer = arguments[0];
+                } catch (e) { console.warn('host_console snapshot', e); }
             }
             if (isJudge && self._depth === 0) self._lastJudgeAt = Date.now();
             self._depth++;
@@ -324,6 +328,7 @@ App.HostConsole = {
                 const now = window.App.Data.players || {};
                 const updates = {};
                 Object.keys(now).forEach(pid => { if (h.players[pid]) updates[pid] = h.players[pid]; });
+                if (h.clearAnswer && updates[h.clearAnswer]) updates[h.clearAnswer] = Object.assign({}, updates[h.clearAnswer], { lastAnswer: null, answerTime: null, lastResult: null });
                 Object.keys(updates).forEach(pid => window.db.ref(`rooms/${room}/players/${pid}`).set(updates[pid]));
                 const st = Object.assign({}, h.status);
                 delete st.timer; delete st.answerTimer;
@@ -626,6 +631,8 @@ App.HostConsole = {
     H.wrap('judgeBuzz', function (ok) { return ok ? '〇の判定' : '✕の判定'; });
     H.wrap('judgeWrittenQueue', function (_, ok) { return ok ? '〇の判定' : '✕の判定'; });
     H.wrap('updatePlayerScore', function (_, ok) { return ok ? '〇の判定' : '✕の判定'; });
+    // 択一・並べ替えなどの自動の判定 — 判定が答えや順番を書きかえる前に控える（後で控えると、戻しても✕と「順番の人なし」が残り、すぐ全員✕で締め切られた）
+    H.wrap('judgeBuzzAuto', '自動の判定');
     H.wrap('toggleMultiAnswer', function () {
         const q = (window.App.Data.studioQuestions || [])[window.App.State.currentQIndex] || {};
         return /^assoc/.test(q.type || '') ? 'ヒントを開く' : '答えを開く';
