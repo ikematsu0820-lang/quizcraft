@@ -613,6 +613,8 @@
     color: #fff;
 }
 .result-partial-sub { margin-top: 8px; color: var(--color-text-sub); font-size: var(--fs-sm); }
+/* 遊ぶ画面（暗い地）では、入った点・差を読める明るさと大きさに（灰色で小さく、+5点が読みにくかった 2026-12-21） */
+#player-game-view .result-judge .result-partial-sub { color: rgba(255, 255, 255, 0.92); font-size: 1.15rem; font-weight: 700; }
 .sort-res-item.is-hit b { background: #00b894; }
 .sort-res-item.is-miss > span { text-decoration: line-through; color: #ff6b6b; }
 .sort-res-item.is-miss b { background: #8a8a92; }

@@ -577,8 +577,8 @@ body {
 .rv-who .rv-name { display: inline-flex; align-items: baseline; gap: 0.6cqw; }
 .rv-who .rv-hint-n { font-style: normal; font-size: 0.75em; opacity: 0.85; }
 .rv-who .rv-gain { font-size: 0.8em; padding: 0.1em 0.45em; border-radius: 0.4em; background: var(--rv-accent); color: var(--rv-on-accent, #111); animation: rvGain 0.6s 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
-/* 全画面の正解発表は地の色が強調色と同じになるので、札は地と文字を入れ替えて浮かせる（2026-12-21 朝。+5 が見えなかった） */
-.rv-full .rv-who .rv-gain { background: var(--rv-fg); color: var(--rv-bg); }
+/* 全画面・帯の正解発表は地の色が強調色と同じになるので、札は地と文字を入れ替えて浮かせる（2026-12-21 朝。+5 が見えなかった） */
+.rv-full .rv-who .rv-gain, .rv-band .rv-who .rv-gain { background: var(--rv-fg); color: var(--rv-bg); }
 @keyframes rvGain { from { transform: translateY(60%) scale(0.6); opacity: 0; } to { transform: none; opacity: 1; } }
 .rv-stats { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6cqh 3cqw; font-size: 3.2cqh; font-weight: 700; }
 .rv-stats b { font-size: 1.3em; font-weight: 900; }
