@@ -471,6 +471,26 @@ App.HostConsole = {
         if (!el || !qs.length) return;
         const i = (window.App.State.currentQIndex || 0) + 1;
         el.innerHTML = `<b>第${i}問</b><span class="hc-of">／全${qs.length}問</span><span class="hc-phase">${this.phaseText(stepId)}</span>`;
+        this.paintShown(stepId);
+    },
+    // 問題・正解の見出しに「未公開／公開中」の札 — 番号を表示中なのに、司会者の画面の問題と正解が
+    //   モニターに映っている気がした（2026-12-21 持ち主の報告）。司会者だけが見ている間は、札と少し暗い面で分ける
+    paintShown: function (stepId) {
+        const view = document.getElementById('host-control-view');
+        if (!view) return;
+        const S = this.S();
+        const qOn = stepId >= 2;
+        const cOn = !!(S && S._correctShown) || stepId === 5 || stepId === 7;
+        [['console-card-question', qOn], ['console-card-correct', cOn]].forEach(([id, on]) => {
+            const body = document.getElementById(id);
+            const head = body && body.previousElementSibling;
+            if (!head) return;
+            let tag = head.querySelector('.hc-shown');
+            if (!tag) { tag = document.createElement('span'); tag.className = 'hc-shown'; head.appendChild(tag); }
+            tag.textContent = on ? '公開中' : '未公開';
+            tag.classList.toggle('on', on);
+            head.parentElement.classList.toggle('hc-secret', !on);
+        });
     },
     // 状態の札は、実際の様子に合わせる（正解者がいないのに「正解者を表示中」、数字予想が終わったのに「解答受付中」と出ていた）
     phaseText: function (stepId) {
