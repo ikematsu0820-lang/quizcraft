@@ -5,7 +5,7 @@
  *   部屋コード（大きく）・QR・招待リンク・入ってきた参加者・今回の遊び方・戻る
  * だけを出し、判定ボタン・解答ボード・問題／正解の枠・上の帯は隠す
  * （#host-control-view.hl-before — style_host.css）。
- * テストプレイ（部屋コードが TEST-…）でも同じ画面で、本物のスマホからも入れる。
+ * テストプレイ（部屋コードが TEST-…）でも同じ画面。ただし部屋コード・招待リンク・QR は出さない（2026-12-21 持ち主の指示）。
  * =======================================================*/
 window.App = window.App || {};
 
@@ -77,14 +77,14 @@ App.HostLobby = {
                 <button type="button" class="hl-back">‹ ${this.isTest() ? 'テストを終える' : '戻る'}</button>
                 <div class="hl-title">${this.isTest() ? '<span class="hl-tag">テスト</span>' : ''}${this.esc(title)}</div>
             </div>
-            <div class="hl-join">
+            ${this.isTest() ? '' : `<div class="hl-join">
                 <div class="hl-code-wrap">
                     <div class="hl-k">部屋コード</div>
                     <button type="button" class="hl-code" title="押すとコピー">${this.esc(code)}</button>
                     <button type="button" class="hl-share">招待リンクを送る</button>
                 </div>
                 <div class="hl-qr">${this.qrSvg(this.joinUrl())}</div>
-            </div>
+            </div>`}
             <div class="hl-sec">
                 <div class="hl-k">参加者 <b class="hl-count">0</b>人</div>
                 <div class="hl-players"></div>
@@ -100,8 +100,11 @@ App.HostLobby = {
             </div>
             <p class="hl-hint"></p>`;
         box.querySelector('.hl-back').onclick = () => this.back();
-        box.querySelector('.hl-code').onclick = () => this.copy(code, '部屋コードをコピーしました');
-        box.querySelector('.hl-share').onclick = () => this.share();
+        // テストは仮の参加者で試すので、部屋コード・招待リンク・QR は出さない（2026-12-21 持ち主の指示）
+        const codeBtn = box.querySelector('.hl-code');
+        if (codeBtn) codeBtn.onclick = () => this.copy(code, '部屋コードをコピーしました');
+        const shareBtn = box.querySelector('.hl-share');
+        if (shareBtn) shareBtn.onclick = () => this.share();
         // 遊び方は長い文なので、押した時だけ出す（2026-12-11 持ち主の希望）
         const gl = box.querySelector('.hl-guide-link');
         if (gl) gl.onclick = () => window.App.Dialog.alert(guide, { title: '今回の遊び方', ok: '閉じる' });
@@ -144,7 +147,7 @@ App.HostLobby = {
         box.querySelector('.hl-count').textContent = ps.length;
         box.querySelector('.hl-players').innerHTML = ps.length
             ? names.map(n => `<span class="hl-p">${this.esc(n)}</span>`).join('')
-            : '<span class="hl-empty">まだ参加者がいません。<button type="button" class="hl-how">参加方法</button></span>';
+            : `<span class="hl-empty">まだ参加者がいません。${this.isTest() ? '' : '<button type="button" class="hl-how">参加方法</button>'}</span>`;
         this.renderHint();
     },
 
