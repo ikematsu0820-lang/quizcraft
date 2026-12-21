@@ -5640,6 +5640,8 @@ body:has(> #unified-toggle-container:not([style*="none"])) #viewer-content {
 /* 判定の間は、進行ボタンを控えめに（押し間違えないように） */
 /* 連想でヒントが残る間は「ヒントを開く」を主に、「正解を表示」は控えめに（押し間違えて終わった — テスター81） */
 #host-control-view.hc-hint-first .mans-hint-next { min-height: 48px; padding: 0 22px; background: #c9a24a; color: #1a1406; font-size: var(--fs-md); }
+/* だれかが解答中（判定の間）は、ヒントのボタンも控えめに（金色のままで押し間違えやすかった 2026-12-21 朝） */
+#host-control-view.hc-judging-one .mans-hint-next { background: #3f3f46; color: #d4d4d8; opacity: 0.75; }
 #host-control-view:is(.hc-judging, .hc-hint-first) #console-btn-phase-main { height: 38px !important; font-size: 15px !important; opacity: 0.75; }
 #host-control-view.hc-judging-one #console-btn-phase-main, #host-control-view.hc-judging-one #hc-next { display: none; }
 
@@ -5661,6 +5663,8 @@ body:has(> #unified-toggle-container:not([style*="none"])) #viewer-content {
    — 下に出すと〇×の判定ボタンを数秒隠して押せなかった（テストの報告）。上の部屋コードは少しの間隠れても困らない */
 body:has(#host-control-view:not(.hidden)) #toast-container { top: calc(6px + env(safe-area-inset-top, 0px)); bottom: auto; }
 body:has(#host-control-view:not(.hidden)) .toast-msg { padding: 8px 18px; font-size: 0.9rem; }
+/* 広い画面では上の帯（第1問／全2問・テストを終える）の下に出す（帯の文字に重なっていた 2026-12-21 朝。判定ボタンは下なので隠れない） */
+@media (min-width: 768px) { body:has(#host-control-view:not(.hidden)) #toast-container { top: calc(64px + env(safe-area-inset-top, 0px)); } }
 /* 4つの小さな札（番号表示・問題表示…）は「第1問／全10問・解答受付中」の1行にまとめたので出さない */
 #host-control-view #studio-monitor-status-row { display: none !important; }
 #host-control-view #studio-q-number-large { margin-bottom: 0 !important; min-height: 36px; }

@@ -749,7 +749,11 @@ function updateSpeedBadge(st, p) {
     const show = roomConfig && roomConfig.mode === 'normal' &&
         ['reveal_correct', 'answer', 'reveal_player'].includes(st.step) &&
         p && p.lastElapsedMs !== undefined && p.lastElapsedMs !== null &&
-        !(currentQuestion && currentQuestion.rp); // 順位予想は速さを競わないので、解答時間は出さない（F4）
+        !(currentQuestion && currentQuestion.rp) && // 順位予想は速さを競わないので、解答時間は出さない（F4）
+        // 秒は正解した人にだけ（外れた人・部分点の人に秒を出すと、下の結果の「不正解」「部分点」と重なっていた 2026-12-21 朝）
+        // 並べ替え・数字予想は速さを競わないので出さない
+        p.lastResult === 'win' && !(currentQuestion && currentQuestion.type === 'sort') &&
+        !(window.App.RuleEngine && window.App.RuleEngine.isNear && window.App.RuleEngine.isNear(roomConfig, currentQuestion));
     if (!show) { if (badge) badge.remove(); return; }
     if (!badge) {
         badge = document.createElement('div');
@@ -760,12 +764,8 @@ function updateSpeedBadge(st, p) {
     if (anchor && anchor.parentNode === view) { if (anchor.nextSibling !== badge) view.insertBefore(badge, anchor.nextSibling); }
     else if (badge.parentNode !== view) view.appendChild(badge);
     const sec = (p.lastElapsedMs / 1000).toFixed(2);
-    // 部分点が付いた並べ替えは「不正解」と出さない（前は結果のカードの「部分点」と食い違った 2026-12-20）
-    const partial = p.lastResult === 'lose' && Number(p.partialHits) > 0;
-    badge.className = p.lastResult === 'win' ? 'win' : partial ? 'partial' : 'lose';
-    badge.innerHTML = p.lastResult === 'win' && p.lastCorrectRank
-        ? `<b>${sec}秒</b><span>正解者の中で ${p.lastCorrectRank}位</span>`
-        : `<b>${sec}秒</b>${partial ? '<span>部分点</span>' : p.lastResult === 'lose' ? '<span>不正解</span>' : ''}`;
+    badge.className = 'win';
+    badge.innerHTML = p.lastCorrectRank ? `<b>${sec}秒</b><span>正解者の中で ${p.lastCorrectRank}位</span>` : `<b>${sec}秒</b>`;
 }
 
 function updateUI() {
@@ -1486,10 +1486,12 @@ function renderStateBanner(st, p) {
     if (open && st.onlyPlayers && !st.onlyPlayers[myPlayerId]) {
         kind = 'other'; title = 'サドンデス'; sub = '同点の人だけが答える問題';
     } else if (open && p.isAlive !== false && !p.cleared) {
+        // カードのドボン: 引いて大丈夫だった時は「セーフ」、当たりを引いた時は「ドボン」（2026-12-21 持ち主: 3画面ともセーフ／ドボンにそろえる）
+        const isDobQ = !!(q && (q.mode === 'dobon' || q.mode === 'multi' || mode === 'dobon'));
         if (p.lastResult === 'win' && mode !== 'normal') {
             kind = 'win';
             const cont = isWrittenBuzz() && roomConfig.wbAfterCorrect === 'continue';
-            title = p.winRank && (p.winRank > 1 || cont) ? `${p.winRank}番目に正解` : '正解';
+            title = isDobQ ? 'セーフ' : p.winRank && (p.winRank > 1 || cont) ? `${p.winRank}番目に正解` : '正解';
             const parts = [];
             if (roomConfig.playerScoreView !== 'none' && p.lastGain !== undefined && p.lastGain !== null && Number(p.lastGain) !== 0) parts.push(gainText(p));
             if (cont) {
@@ -1499,7 +1501,7 @@ function renderStateBanner(st, p) {
             sub = parts.join('　');
         } else if (p.lastResult === 'lose' && mode !== 'normal') {
             kind = 'lose';
-            title = '不正解';
+            title = isDobQ ? 'ドボン' : '不正解';
             const pen = roomConfig.buzzPenalty || 'none';
             // 多答を順番に答える時は、外れても次の自分の番でまた答えられる（1人の時はすぐ自分の番）
             const multiTurn = !!(q && /^(multi|ranking)/.test(q.type || '') && ['turn', 'nominate'].includes(mode));
@@ -2048,23 +2050,19 @@ function renderResultScreen(p) {
         const revealed = localStatus.revealedMulti || {};
         const choices = currentQuestion.c || [];
 
-        let gridHtml = '<div class="player-multi-grid" style="animation:none; margin-top:10px; max-height:none; overflow:visible; display:grid; grid-template-columns:1fr; gap:8px; width:100%;">';
+        // 白い答えの札の中に出すので、遊ぶ画面の一覧（紫の背景用の白い字）とは別の部品にする
+        // （前は開いていないヒントが白地に白字で読めなかった 2026-12-21 朝）
+        let gridHtml = '<div class="result-list">';
         choices.forEach((choice, i) => {
             const isRevealed = revealed[i];
-            const itemClass = isRevealed ? 'player-multi-item is-revealed' : 'player-multi-item is-missed';
             const indexLabel = isRanking ? `${i + 1}位` : `${i + 1}`;
-
-            gridHtml += `
-                <div class="${itemClass}" style="min-height:44px; padding:10px 15px;">
-                    <div class="multi-index">${indexLabel}</div>
-                    <div class="multi-text-revealed" style="font-size:1em;">${choice}</div>
-                </div>
-            `;
+            gridHtml += `<div class="result-list-item${isRevealed ? ' is-revealed' : ''}"><span class="result-list-index">${indexLabel}</span><span class="result-list-text">${choice}</span></div>`;
         });
         gridHtml += '</div>';
 
         if (isAssoc) {
-            correctText = `[正解] ${currentQuestion.correct}<br>${gridHtml}`;
+            // 答えを大きく、ヒントはその下に小さく（前は「[正解] すし」と札が付いていた）
+            correctText = `<div class="result-assoc-answer">${currentQuestion.correct}</div>${gridHtml}`;
         } else {
             correctText = gridHtml;
         }
@@ -2093,12 +2091,25 @@ function renderResultScreen(p) {
     }
 
     let judgeHtml = '';
+    // 数字予想（近い数）は正解との差で決まるので、「不正解」の✕ではなく差を出す。差0は「ピタリ！」（2026-12-21 朝。モニターの「2位 差276」と食い違っていた）
+    const REn = window.App && window.App.RuleEngine;
+    const isNearQ = !!(REn && REn.isNear && REn.isNear(roomConfig, currentQuestion));
+    const nearD = isNearQ && p.lastAnswer !== null && p.lastAnswer !== undefined ? REn.nearDiff(currentQuestion, p.lastAnswer) : null;
+    const isDobR = currentQuestion.mode === 'dobon' || currentQuestion.mode === 'multi' || roomConfig.mode === 'dobon';
+    // 入った点（前は正解しても何点入ったか出なかった）
+    const gainLine = roomConfig.playerScoreView !== 'none' && Number(p.lastGain) > 0 ? `<div class="result-partial-sub">${gainText(p)}</div>` : '';
     if (p.lastResult === 'win') {
         judgeHtml = `
             <div class="result-symbol result-correct-symbol"></div>
-            <div class="result-badge badge-correct">正解</div>
+            <div class="result-badge badge-correct">${isDobR ? 'セーフ' : nearD === 0 ? 'ピタリ！' : '正解'}</div>
+            ${gainLine}
         `;
         // Removed flash effect
+    } else if (isNearQ && nearD !== null) {
+        judgeHtml = `
+            <div class="result-badge badge-partial">差 ${nearD}</div>
+            ${gainLine}
+        `;
     } else if (partial) {
         const g = Number(p.lastGain) > 0 ? `+${Number(p.lastGain)}点` : '';
         judgeHtml = `
@@ -2108,7 +2119,7 @@ function renderResultScreen(p) {
     } else if (p.lastResult === 'lose') {
         judgeHtml = `
             <div class="result-symbol result-wrong-symbol"></div>
-            <div class="result-badge badge-wrong">不正解</div>
+            <div class="result-badge badge-wrong">${isDobR ? 'ドボン' : '不正解'}</div>
         `;
         // Removed flash effect
     }
@@ -2125,7 +2136,7 @@ function renderResultScreen(p) {
         <div class="result-answers">
         <div class="result-correct-box" style="background:rgba(0,0,0,0.03); color:var(--color-text); padding:20px; border-radius:12px; font-weight:900; text-align:center; border: 1px solid rgba(0,0,0,0.05);">
             <div style="font-size:0.8em; letter-spacing:1px; margin-bottom:8px; color:var(--color-text-sub);">
-                ${(currentQuestion.mode === 'dobon' || currentQuestion.mode === 'multi' || currentQuestion.multi || roomConfig.mode === 'dobon') ? "ダウト（選んではいけない答え）" : "答え"}
+                ${isDobR ? "ドボン" : currentQuestion.multi ? "ダウト（選んではいけない答え）" : "答え"}
             </div>
             <div style="font-size:${isMultiResult || currentQuestion.type === 'sort' ? '1.0em' : '1.8em'}; line-height:1.4;">${correctText}</div>
         </div>

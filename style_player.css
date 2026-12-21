@@ -1520,6 +1520,15 @@ body.written-buzz #player-game-view .hw-actions { justify-content: flex-end; }
 }
 #player-game-view .result-answers > div + div { margin-top: 8px; }
 
+/* 結果の札の中の一覧（多答・ランキングの答え、連想のヒント）。白い札の上なので濃い字（2026-12-21 朝） */
+.result-assoc-answer { font-size: 1.6em; line-height: 1.3; margin-bottom: 10px; }
+.result-list { display: grid; gap: 6px; width: 100%; margin-top: 6px; font-size: 0.85rem; text-align: left; }
+.result-list-item { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 10px; background: #f3f4f6; color: #6b7280; font-weight: 500; }
+.result-list-item.is-revealed { background: #d1fae5; color: #065f46; font-weight: 700; }
+.result-list-index { flex-shrink: 0; min-width: 24px; height: 24px; padding: 0 6px; box-sizing: border-box; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: #e5e7eb; color: #374151; font-size: 0.75rem; }
+.result-list-item.is-revealed .result-list-index { background: #059669; color: #fff; }
+.result-list-text { min-width: 0; overflow-wrap: anywhere; }
+
 @media (orientation: landscape) {
     /* 早押しボタン用の下の余白は横向きでは不要（ボタンは右端／左下に出る） */
     #player-game-view { padding-bottom: 10px !important; }

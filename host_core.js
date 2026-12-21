@@ -340,6 +340,7 @@ window.App.init = function () {
         const tp = parseInt(urlParams.get('tp') || '2');
         this.Ui.showView(this.Ui.views.hostControl);
         window.App.State.reuseRoomId = testHost;
+        window.App.State.reuseQuiet = true; // テストの部屋の始まりは「同じ部屋で始めます」と出さない（初めて立てた部屋なのに出ていた 2026-12-21 朝）
         // Ensure currentShowId is set for cross-browser compatibility (sessionStorage not always inherited in new tabs)
         if (!window.App.State.currentShowId) {
             window.App.State.currentShowId = urlParams.get('sid') || 'TEST';
@@ -362,6 +363,7 @@ window.App.init = function () {
         const tp = parseInt(urlParams.get('tp') || '2');
         this.Ui.showView(this.Ui.views.hostControl);
         window.App.State.reuseRoomId = testProg;
+        window.App.State.reuseQuiet = true; // テストの部屋の始まりは「同じ部屋で始めます」と出さない（初めて立てた部屋なのに出ていた 2026-12-21 朝）
         // Ensure currentShowId is set for cross-browser compatibility
         if (!window.App.State.currentShowId) {
             window.App.State.currentShowId = urlParams.get('sid') || 'TEST';

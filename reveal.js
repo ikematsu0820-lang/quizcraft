@@ -74,6 +74,7 @@ App.Reveal = {
         el.style.setProperty('--rv-fg', c.fg);
         el.style.setProperty('--rv-line', c.line);
         el.style.setProperty('--rv-accent', c.accent);
+        el.style.setProperty('--rv-on-accent', this.textOn(c.accent)); // 獲得点の札の字（前は #111 固定で、暗い色の時に見えなかった 2026-12-21 朝）
         el.style.setProperty('--rv-qfg', c.qfg);
     },
     viewerConf: function () { return (window.App.Viewer && window.App.Viewer.config) || {}; },

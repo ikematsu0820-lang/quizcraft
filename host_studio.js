@@ -143,7 +143,8 @@ App.Studio = {
             code = App.State.reuseRoomId;
             keepPlayers = true;
             App.State.reuseRoomId = null; // Consume flag
-            App.Ui.showToast(`同じ部屋（${code}）で始めます。参加者はそのまま`);
+            if (!App.State.reuseQuiet) App.Ui.showToast(`同じ部屋（${code}）で始めます。参加者はそのまま`);
+            App.State.reuseQuiet = false;
         } else {
             // 部屋コードには、口で伝える時に間違えやすい文字（0とO、1とIとL）を使わない
             const CH = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -2901,7 +2902,7 @@ App.Studio = {
             ansLabel.className = 'label';
             ansLabel.style.fontSize = '0.8em';
             ansLabel.style.color = '#888';
-            ansLabel.textContent = (q.mode === 'dobon' || q.mode === 'multi' || q.multi) ? "トラップ (不正解)" : "正解";
+            ansLabel.textContent = (q.mode === 'dobon' || q.mode === 'multi') ? "ドボン" : q.multi ? "トラップ (不正解)" : "正解"; // カードはセーフ／ドボンにそろえる（2026-12-21 持ち主）
 
             const ansText = document.createElement('div');
             ansText.id = 'studio-correct-text';
@@ -3988,7 +3989,7 @@ App.Studio = {
             }
             // 司会者に、だれが何を選んだかを知らせる（前は「口頭の解答を聞いて〇✕」と出ていた）
             const lab = App.ChoiceLabel ? App.ChoiceLabel(ansIdx, App.PrefixOf(q)) : String.fromCharCode(65 + ansIdx);
-            App.Ui.showToast(`${player.name || '---'} さんが ${lab}「${(q.c || [])[ansIdx] ?? ''}」を選択 — ${isCor ? 'セーフ' : 'ダウト！'}`);
+            App.Ui.showToast(`${player.name || '---'} さんが ${lab}「${(q.c || [])[ansIdx] ?? ''}」を選択 — ${isCor ? 'セーフ' : 'ドボン'}`);
 
             // Add to taken choices (fire and forget update for speed + consistency via queue order)
             if (roomId) {
@@ -4301,7 +4302,7 @@ App.Studio = {
                     if (a === null || a === undefined || a === '') return;
                     (Array.isArray(a) ? a : [a]).forEach(x => { const i = parseInt(x); if (!isNaN(i) && i >= 0 && i < cnt.length) cnt[i]++; });
                 });
-                cardCorrect.innerHTML = `<div class="hc-choices">${q.c.map((c, i) => `<div class="hc-choice${corr.includes(i) ? (trap ? ' trap' : ' ok') : ''}"><b>${lab(i)}</b><span>${this._esc(c)}</span>${corr.includes(i) ? `<i>${trap ? 'ダウト' : '正解'}</i>` : ''}<em class="${cnt[i] ? '' : 'zero'}">${cnt[i]}人</em></div>`).join('')}</div>`;
+                cardCorrect.innerHTML = `<div class="hc-choices">${q.c.map((c, i) => `<div class="hc-choice${corr.includes(i) ? (trap ? ' trap' : ' ok') : ''}"><b>${lab(i)}</b><span>${this._esc(c)}</span>${corr.includes(i) ? `<i>${trap ? 'ドボン' : '正解'}</i>` : ''}<em class="${cnt[i] ? '' : 'zero'}">${cnt[i]}人</em></div>`).join('')}</div>`;
                 cardCorrect.parentNode.style.flexDirection = 'column';
                 cardCorrect.parentNode.style.alignItems = 'stretch';
             } else {
@@ -4850,8 +4851,9 @@ App.Studio = {
             const silent = (p) => this.currentStepId >= 3 && !voiced && p.isAlive !== false && !p.cleared && !hasAns(p);
             const nLose = sortedPlayers.filter(p => resultOf(p) === 'lose' && !isPart(p) && !silent(p)).length;
             const nNone = sortedPlayers.filter(silent).length;
+            const dobT = this._isDoutQ(q) && !q.multi; // カードのドボン: 「セーフ／ドボン」で数える（2026-12-21 持ち主）
             const msg = anyAnswered ? '名前を押すと解答を表示'
-                : (nWin + nLose + nPart) > 0 || this.currentStepId >= 4 ? `<span style="white-space:nowrap;">正解 ${nWin}人</span>${nPart ? `・<span style="white-space:nowrap;">部分点 ${nPart}人</span>` : ''}・<span style="white-space:nowrap;">不正解 ${nLose}人</span>${nNone ? `・<span style="white-space:nowrap;">無解答 ${nNone}人</span>` : ''}`
+                : (nWin + nLose + nPart) > 0 || this.currentStepId >= 4 ? `<span style="white-space:nowrap;">${dobT ? 'セーフ' : '正解'} ${nWin}人</span>${nPart ? `・<span style="white-space:nowrap;">部分点 ${nPart}人</span>` : ''}・<span style="white-space:nowrap;">${dobT ? 'ドボン' : '不正解'} ${nLose}人</span>${nNone ? `・<span style="white-space:nowrap;">無解答 ${nNone}人</span>` : ''}`
                 : this.currentStepId < 2 ? '<span style="color:#c9a24a;">問題は解答者に未表示</span>' // 番号を出しただけ（前は「解答待ち」で、解答者に出ていると思いやすかった）
                 : '解答待ち';
             // 中身を1つの箱に入れて折り返せるように（前は「正解・部分点・不正解・無解答」が1行のまま、左右にはみ出した 2026-12-20）
@@ -5252,7 +5254,7 @@ App.Studio = {
                     return;
                 }
                 if (isDobon && !isCorrect) {
-                    App.Ui.showToast("不正解... ダウト！(終了)");
+                    App.Ui.showToast(`${(snap.val() && snap.val().name) || '---'} さんがドボン`); // 前は「不正解... ダウト！(終了)」（2026-12-21 持ち主: セーフ／ドボンにそろえる）
 
                     // Stop the current answerer
                     window.db.ref(`rooms/${roomId}/status`).update({

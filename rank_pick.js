@@ -484,7 +484,8 @@ App.RankPick = {
                 if (ref) ref.update({ rpBet: curBet().key }).then(go, go); else go();
                 return;
             }
-            if (mode !== 'hb') { submitRank(ans); return; }
+            // 押したらすぐたたむ（前は「解答済み」が出るまで1〜3秒そのままで、押せたか分からなかった 2026-12-21 朝）。選び直すと _reopen で戻る
+            if (mode !== 'hb') { hb.done = true; paint(); submitRank(ans); return; }
             const r = this.hitBlow(q, ans);
             hb.log.push({ ans, hit: r.hit, blow: r.blow });
             const solved = r.hit === n;
