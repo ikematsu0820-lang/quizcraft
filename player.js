@@ -566,7 +566,10 @@ function joinRoom() {
         const playersRef = window.db.ref(`rooms/${code}/players`);
         const newPlayerRef = playersRef.push();
 
+        // 本人の番号 — データベースの決まりで、自分の欄（答え・早押し）だけ書ける
+        const myUid = window.App.Auth && window.App.Auth.uid ? window.App.Auth.uid() : null;
         newPlayerRef.set({
+            ...(myUid ? { uid: myUid } : {}),
             name: name,
             isAlive: true,
             periodScore: 0,

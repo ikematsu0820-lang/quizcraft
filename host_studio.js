@@ -169,6 +169,9 @@ App.Studio = {
             status: { step: 'standby', qIndex: 0, panels: this.panelState },
             config: { mode: 'normal' }
         };
+        // 部屋を作った人の番号 — データベースの決まりで、進行（status）などはこの人だけが書ける
+        const hostUid = window.App.Auth && window.App.Auth.uid ? window.App.Auth.uid() : null;
+        if (hostUid) roomData.host = hostUid;
 
         const onRoomReady = () => {
             const box = document.getElementById('big-room-id-box');

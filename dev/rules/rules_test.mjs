@@ -1,0 +1,61 @@
+// データベースの決まり（database.rules.json）の部屋の所を、Firebase の試験用データベース（エミュレーター）で確かめる
+//   司会者（部屋を作った人）だけが進行を書ける・解答者は自分の欄の決まった項目だけ・ほかの人は書けない
+//   使い方（リポジトリの一番上で）:
+//     npm install --prefix dev/rules --no-save firebase-tools@13 @firebase/rules-unit-testing@3 firebase@10
+//     cd dev/rules && npx firebase emulators:exec --only database --project demo-qc "node rules_test.mjs"
+import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
+import { readFileSync } from 'fs';
+import { ref, set, update, remove, get, serverTimestamp } from 'firebase/database';
+const env = await initializeTestEnvironment({ projectId: 'demo-qc', database: { rules: readFileSync(new URL('../../database.rules.json', import.meta.url), 'utf8'), host: '127.0.0.1', port: 9000 } });
+const db = (uid) => uid ? env.authenticatedContext(uid).database() : env.unauthenticatedContext().database();
+const H = db('host1'), A = db('pa'), B = db('pb'), X = db('evil');
+const R = 'ABC234';
+let ok = 0, ng = 0;
+const t = async (name, p, want) => { try { await (want ? assertSucceeds(p) : assertFails(p)); ok++; } catch (e) { ng++; console.log('NG', name, String(e.message).slice(0, 160)); } };
+await t('host creates room', set(ref(H, `rooms/${R}`), { host: 'host1', questions: [], status: { step: 'standby', qIndex: 0 }, config: { mode: 'normal' }, players: {} }), true);
+await t('other overwrites room', set(ref(X, `rooms/${R}`), { host: 'evil', status: { step: 'x' } }), false);
+await t('other writes status', update(ref(X, `rooms/${R}/status`), { step: 'final_ranking' }), false);
+await t('other writes config', set(ref(X, `rooms/${R}/config/mode`), 'buzz'), false);
+await t('host writes status', update(ref(H, `rooms/${R}/status`), { step: 'reveal_q', qIndex: 0, timer: { startAt: serverTimestamp(), remainMs: 1000 } }), true);
+await t('host reuse room update', update(ref(H, `rooms/${R}`), { questions: [{ q: 'a' }], status: { step: 'standby' }, config: { mode: 'buzz' }, host: 'host1' }), true);
+await t('host hands room to other', update(ref(X, `rooms/${R}`), { host: 'evil' }), false);
+await t('unauth read', get(ref(db(null), `rooms/${R}`)), false);
+await t('anon monitor read', get(ref(db('mon'), `rooms/${R}`)), true);
+// 解答者
+await t('A joins', set(ref(A, `rooms/${R}/players/pA`), { name: 'あか', uid: 'pa', isAlive: true, periodScore: 0, periodTime: 0, lastResult: null, buzzTime: null }), true);
+await t('B joins', set(ref(B, `rooms/${R}/players/pB`), { name: 'あお', uid: 'pb', isAlive: true, periodScore: 0, periodTime: 0 }), true);
+await t('X joins as A uid', set(ref(X, `rooms/${R}/players/pX`), { name: 'x', uid: 'pa', isAlive: true, periodScore: 0, periodTime: 0 }), false);
+await t('X joins with score', set(ref(X, `rooms/${R}/players/pX`), { name: 'x', uid: 'evil', isAlive: true, periodScore: 100, periodTime: 0 }), false);
+await t('X joins with extra', set(ref(X, `rooms/${R}/players/pX`), { name: 'x', uid: 'evil', isAlive: true, periodScore: 0, periodTime: 0, totalScore: 50 }), false);
+await t('X overwrites A record', set(ref(X, `rooms/${R}/players/pA`), { name: 'x', uid: 'evil', isAlive: true, periodScore: 0, periodTime: 0 }), false);
+await t('A buzz', update(ref(A, `rooms/${R}/players/pA`), { buzzTime: serverTimestamp(), buzzPressAt: Date.now() }), true);
+await t('A fake early buzz', update(ref(A, `rooms/${R}/players/pA`), { buzzTime: 1000 }), false);
+await t('A answers', update(ref(A, `rooms/${R}/players/pA`), { lastAnswer: 2, answerTime: serverTimestamp(), answerPressAt: Date.now(), answerHint: null, lastWikiId: null, lastWikiTitle: null }), true);
+await t('A answers text', update(ref(A, `rooms/${R}/players/pA`), { lastAnswer: 'りんご', answerTime: serverTimestamp(), answerPressAt: Date.now(), answerHint: 2, lastWikiId: 123, lastWikiTitle: 'りんご' }), true);
+await t('A answers object', update(ref(A, `rooms/${R}/players/pA`), { lastAnswer: { 0: 'a', 1: 'b' }, answerTime: serverTimestamp(), answerPressAt: Date.now() }), true);
+await t('A sets own score', update(ref(A, `rooms/${R}/players/pA`), { periodScore: 99 }), false);
+await t('A sets own result', set(ref(A, `rooms/${R}/players/pA/lastResult`), 'win'), false);
+await t('A revives', set(ref(A, `rooms/${R}/players/pA/isAlive`), true), false);
+await t('A uid change', set(ref(A, `rooms/${R}/players/pA/uid`), 'pb'), false);
+await t('A renames', update(ref(A, `rooms/${R}/players/pA`), { name: 'あかね' }), true);
+await t('A picks', set(ref(A, `rooms/${R}/players/pA/ngPick`), { idx: 1, t: serverTimestamp() }), true);
+await t('A pbPick', set(ref(A, `rooms/${R}/players/pA/pbPick`), { idx: 3, t: serverTimestamp() }), true);
+await t('A tpPick', set(ref(A, `rooms/${R}/players/pA/tpPick`), 7), true);
+await t('A bet', set(ref(A, `rooms/${R}/players/pA/bet`), { q: 0, v: 3 }), true);
+await t('A rpBet', update(ref(A, `rooms/${R}/players/pA`), { rpBet: 'umaren' }), true);
+await t('A hb', update(ref(A, `rooms/${R}/players/pA`), { hbTries: 2, hbLog: ['ABC:1:1', 'ACB:3:0'] }), true);
+await t('A writes B answer', update(ref(A, `rooms/${R}/players/pB`), { lastAnswer: 1 }), false);
+await t('A writes status', update(ref(A, `rooms/${R}/status`), { step: 'reveal_correct' }), false);
+await t('A removes B', remove(ref(A, `rooms/${R}/players/pB`)), false);
+// 司会者は解答者の欄も
+await t('host scores A', update(ref(H, `rooms/${R}/players/pA`), { periodScore: 10, lastResult: 'win', isAlive: false, buzzTime: null, lastAnswer: null, answerTime: null, totalScore: 10 }), true);
+await t('host bulk reset', update(ref(H, `rooms/${R}/players`), { 'pA/periodScore': 0, 'pB/lastAnswer': null, 'pB/isAlive': true }), true);
+await t('host removes B', remove(ref(H, `rooms/${R}/players/pB`)), true);
+await t('A leaves', remove(ref(A, `rooms/${R}/players/pA`)), true);
+// 前からある部屋（host なし）は、司会者が host を足すと使える
+await env.withSecurityRulesDisabled(async (c) => { await set(ref(c.database(), 'rooms/OLD234'), { status: { step: 'standby' } }); });
+await t('claim legacy room', update(ref(H, 'rooms/OLD234'), { host: 'host1', status: { step: 'standby' } }), true);
+await t('other on claimed', update(ref(X, 'rooms/OLD234/status'), { step: 'x' }), false);
+console.log(`ok=${ok} ng=${ng}`);
+await env.cleanup();
+process.exit(ng ? 1 : 0);

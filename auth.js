@@ -98,6 +98,11 @@ window.App.Auth = {
         try { const res = await firebase.auth().signInAnonymously(); this.user = res.user; } catch (e) { /* 次の操作で */ }
     },
 
+    // ログインしている人の番号（部屋の司会者・解答者の本人の印。データベースの決まりで使う）
+    uid: function () {
+        try { return (this.user && this.user.uid) || (this.available() && firebase.auth().currentUser && firebase.auth().currentUser.uid) || null; } catch (e) { return null; }
+    },
+
     // 起動の前のログイン（下の startGate）が済んだら解決する
     signedIn: function () {
         return this._gate || Promise.resolve(this.user);
