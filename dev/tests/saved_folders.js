@@ -37,7 +37,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   const inside = await p.evaluate(() => document.querySelector('#saved-items-view .view-header h3').textContent + ': ' + [...document.querySelectorAll('#dash-set-list .item-title')].map(e => e.textContent).join(','));
   console.log('中:', inside);
   // 名前を変える
-  await tap('フォルダの名前を変える'); await typeIn('本番'); await p.waitForTimeout(500);
+  await tap('名前を変える'); await typeIn('本番'); await p.waitForTimeout(500);
   const renamed = await p.evaluate(() => document.querySelector('#saved-items-view .view-header h3').textContent + ' ' + Object.values(window.__fakeDb._get('saved_sets/S')).map(s => s.folder || '-').join(','));
   // 保存し直しても meta にフォルダが残る（作る画面の保存と同じく update）
   const kept = await p.evaluate(() => { const D = window.App.Dashboard; const m = D.buildSetMeta(window.__fakeDb._get('saved_sets/S/k1')); return m.folder; });

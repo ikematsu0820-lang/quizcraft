@@ -1089,14 +1089,16 @@ window.App.Dashboard = {
         const inFolder = this._folder || '';
         this._folderHead(inFolder);
         let hasData = false;
-        if (!inFolder) {
+        {
             const counts = {};
             const badIn = {};
             this.setsData.forEach(it => {
-                if (!it.folder) return;
-                counts[it.folder] = (counts[it.folder] || 0) + 1;
+                // この場所のすぐ下のフォルダごとに数える（もっと奥のセットも、そのフォルダの数に入れる）
+                const sub = this._childOf(it.folder, inFolder);
+                if (!sub) return;
+                counts[sub] = (counts[sub] || 0) + 1;
                 const b = it.questions ? window.App.QuizCheck.incompleteIn(it.questions).length : (it.bad || 0);
-                if (b) badIn[it.folder] = (badIn[it.folder] || 0) + 1;
+                if (b) badIn[sub] = (badIn[sub] || 0) + 1;
             });
             const names = Object.keys(counts).sort((a, b) => a.localeCompare(b, 'ja'));
             if (names.length) {
@@ -1107,12 +1109,12 @@ window.App.Dashboard = {
                     const row = document.createElement('button');
                     row.type = 'button';
                     row.className = 'dash-folder';
-                    row.innerHTML = `${window.App.Icons.svg('folder', 22)}<span class="df-name">${this.esc(n)}</span>${badIn[n] ? `<span class="item-bad">未完成あり</span>` : ''}<small>${counts[n]}セット</small><span class="item-chev">${window.App.Icons.svg('chevron', 18)}</span>`;
+                    row.innerHTML = `${window.App.Icons.svg('folder', 22)}<span class="df-name">${this.esc(this._leaf(n))}</span>${badIn[n] ? `<span class="item-bad">未完成あり</span>` : ''}<small>${counts[n]}セット</small><span class="item-chev">${window.App.Icons.svg('chevron', 18)}</span>`;
                     row.onclick = () => { this._folder = n; this.runFilter(); window.scrollTo(0, 0); };
                     listEl.appendChild(row);
                 });
                 // フォルダの下のセットは見れば分かるので、見出しは付けず区切りの余白だけ
-                if (this.setsData.some(it => !it.folder) || this.progsData.length) { const g = document.createElement('div'); g.className = 'dash-gap'; listEl.appendChild(g); }
+                if (this.setsData.some(it => (it.folder || '') === inFolder) || (!inFolder && this.progsData.length)) { const g = document.createElement('div'); g.className = 'dash-gap'; listEl.appendChild(g); }
             }
         }
 
@@ -1202,6 +1204,23 @@ window.App.Dashboard = {
     },
 
     // ---- フォルダ（保存したセットの一覧）— 名前だけをセットに持たせる。中身の無いフォルダは作らない ----
+    //   フォルダの中のフォルダは「年末›予選」のように、› でつないだ道のりで持つ（2026-12-22 持ち主の指示）
+    FSEP: '›',
+    _leaf: function (path) { return String(path || '').split(this.FSEP).pop(); },
+    _parent: function (path) { return String(path || '').split(this.FSEP).slice(0, -1).join(this.FSEP); },
+    _join: function (parent, name) { return parent ? parent + this.FSEP + name : name; },
+    _pathText: function (path) { return String(path || '').split(this.FSEP).join(' › '); },
+    _under: function (path, folder) { return path === folder || String(path || '').startsWith(folder + this.FSEP); },
+    // parent のすぐ下で、path が入っているフォルダ（無ければ空）
+    _childOf: function (path, parent) {
+        if (!path || path === parent || (parent && !this._under(path, parent))) return '';
+        const rest = parent ? path.slice(parent.length + this.FSEP.length) : path;
+        return this._join(parent, rest.split(this.FSEP)[0]);
+    },
+    _askFolderName: async function (message, value) {
+        const v = await window.App.Dialog.prompt(message, value || '');
+        return String(v || '').split(this.FSEP).join(' ').trim().slice(0, 40);
+    },
     SORTS: [['new', '新しい順'], ['old', '古い順'], ['name', '名前順'], ['format', '形式順']],
     _sortKey: function () {
         let k = this._sort;
@@ -1237,13 +1256,14 @@ window.App.Dashboard = {
         if (!view) return;
         const h = view.querySelector('.view-header h3');
         const back = view.querySelector('.view-header .header-back-btn');
-        if (h) h.textContent = name || '保存したセット';
+        if (h) h.textContent = this._leaf(name) || '保存したセット';
+        const up = this._parent(name);
         if (back) {
-            back.textContent = name ? '保存したセット' : 'メニュー';
-            // フォルダの中では「保存したセット」へ戻る（ほかの戻るの動き＝メニューへ、は止める）
-            back.onclick = name ? (e) => { e.stopImmediatePropagation(); this._folder = null; this.runFilter(); } : () => this.enter();
+            back.textContent = name ? (this._leaf(up) || '保存したセット') : 'メニュー';
+            // フォルダの中では1つ上（上のフォルダか「保存したセット」）へ戻る（ほかの戻るの動き＝メニューへ、は止める）
+            back.onclick = name ? (e) => { e.stopImmediatePropagation(); this._folder = up || null; this.runFilter(); } : () => this.enter();
         }
-        // 「＋ フォルダを作る」は見出しの右横（一番上でセットがある時だけ）
+        // 「＋ フォルダを作る」は見出しの右横（セットがある時だけ。フォルダの中なら、その中に作る）
         let nf = document.getElementById('dash-new-folder');
         const head = view.querySelector('.view-header');
         if (!nf && head) {
@@ -1254,77 +1274,106 @@ window.App.Dashboard = {
             nf.onclick = () => this.createFolder();
             head.appendChild(nf);
         }
-        if (nf) nf.hidden = !!name || !(this.setsData || []).length;
+        if (nf) nf.hidden = !(this.setsData || []).length || !!(name && window.App.State.reuseRoomId);
         let bar = document.getElementById('dash-folder-bar');
         if (!bar) {
             bar = document.createElement('div');
             bar.id = 'dash-folder-bar';
             document.getElementById('dash-set-list')?.before(bar);
         }
-        // フォルダの中だけ: 名前を変える・なくす
+        // フォルダの中だけ: 名前を変える・移す・なくす
         // 同じ部屋で次のセットを選んでいる間は出さない（出題中にフォルダを変えることはない 2026-12-20 16時）
         if (!name || window.App.State.reuseRoomId) { bar.hidden = true; return; }
         bar.hidden = false;
-        bar.innerHTML = `<button type="button" data-f="rename">フォルダの名前を変える</button><button type="button" data-f="remove">フォルダをなくす</button>`;
+        bar.innerHTML = `<button type="button" data-f="rename">名前を変える</button><button type="button" data-f="move">フォルダを移す</button><button type="button" data-f="remove">フォルダをなくす</button>`;
         bar.querySelector('[data-f="rename"]').onclick = () => this.renameFolder(this._folder);
+        bar.querySelector('[data-f="move"]').onclick = () => this.moveFolder(this._folder);
         bar.querySelector('[data-f="remove"]').onclick = () => this.removeFolder(this._folder);
     },
     folderNames: function () {
-        return [...new Set((this.setsData || []).map(it => it.folder).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ja'));
+        // 途中のフォルダ（中にフォルダだけがある物）も入れる。並びは親のすぐ下に子
+        const all = new Set();
+        (this.setsData || []).forEach(it => { for (let p = it.folder || ''; p; p = this._parent(p)) all.add(p); });
+        const seg = (p) => p.split(this.FSEP);
+        return [...all].sort((a, b) => {
+            const x = seg(a), y = seg(b);
+            for (let i = 0; i < Math.min(x.length, y.length); i++) { const c = x[i].localeCompare(y[i], 'ja'); if (c) return c; }
+            return x.length - y.length;
+        });
     },
-    _setFolders: async function (keys, name) {
+    _setFolders: function (keys, name) {
+        return this._moveSets(Object.fromEntries(keys.map(k => [k, name || ''])));
+    },
+    // { セットのキー: 入れるフォルダ（空なら一番上） }
+    _moveSets: async function (map) {
         const showId = window.App.State.currentShowId;
-        const v = name || null;
-        await Promise.all(keys.flatMap(k => [
-            window.db.ref(`saved_sets/${showId}/${k}/folder`).set(v),
-            window.db.ref(`saved_sets_meta/${showId}/${k}/folder`).set(v),
+        await Promise.all(Object.entries(map).flatMap(([k, f]) => [
+            window.db.ref(`saved_sets/${showId}/${k}/folder`).set(f || null),
+            window.db.ref(`saved_sets_meta/${showId}/${k}/folder`).set(f || null),
         ]));
-        (this.setsData || []).forEach(it => { if (keys.includes(it.key)) { if (v) it.folder = v; else delete it.folder; } });
+        (this.setsData || []).forEach(it => { if (it.key in map) { if (map[it.key]) it.folder = map[it.key]; else delete it.folder; } });
         this.runFilter();
+    },
+    // フォルダ old の中身（中のフォルダも）を、道のりごと to に付け替える
+    _repath: function (old, to) {
+        const map = {};
+        (this.setsData || []).forEach(it => {
+            if (!this._under(it.folder, old)) return;
+            const rest = it.folder.slice(old.length + this.FSEP.length);
+            map[it.key] = rest ? this._join(to, rest) : to;
+        });
+        return this._moveSets(map);
     },
     pickFolder: async function (key) {
         const data = (this.itemCache || {})[key] || {};
         const now = data.folder || '';
         // 選ぶ物（今あるフォルダ）は左揃えの行に件数つき、新しいフォルダは控えめな行、やめるは一段下（2026-12-19 持ち主 — 前は全部が同じ白文字で、金の「新しいフォルダ」だけ目立った）
-        const count = (n) => (this.setsData || []).filter(it => it.folder === n).length;
-        const btns = this.folderNames().filter(n => n !== now).map(n => ({ label: n, value: 'f:' + n, kind: 'row', icon: 'folder', sub: `${count(n)}セット` }));
+        const count = (n) => (this.setsData || []).filter(it => this._under(it.folder, n)).length;
+        const btns = this.folderNames().filter(n => n !== now).map(n => ({ label: this._pathText(n), value: 'f:' + n, kind: 'row', icon: 'folder', sub: `${count(n)}セット` }));
+        if (now) btns.push({ label: `「${this._leaf(now)}」の中に新しいフォルダ`, value: 'sub', kind: 'add' });
         btns.push({ label: '新しいフォルダ', value: 'new', kind: 'add' });
         if (now) btns.push({ label: 'フォルダから出す', value: 'out', kind: 'plain' });
         btns.push({ label: 'やめる', value: null, kind: 'cancel' });
         const pick = await window.App.Dialog.choose(data.title || '名前なし', btns, { title: 'フォルダに入れる' });
         if (!pick) return;
         let name = '';
-        if (pick === 'new') {
-            name = String(await window.App.Dialog.prompt('新しいフォルダの名前', '') || '').trim().slice(0, 40);
+        if (pick === 'new' || pick === 'sub') {
+            name = await this._askFolderName('新しいフォルダの名前');
             if (!name) return;
+            if (pick === 'sub') name = this._join(now, name);
         } else if (pick.startsWith('f:')) name = pick.slice(2);
         await this._setFolders([key], name);
-        window.App.Ui.showToast(name ? `「${name}」に入れました` : 'フォルダから出しました');
+        window.App.Ui.showToast(name ? `「${this._leaf(name)}」に入れました` : 'フォルダから出しました');
     },
-    // 一番上の「＋ フォルダを作る」: 名前 → 入れるセットを選ぶ（空のフォルダは持てないので、1つ以上選ぶ）
+    // 「＋ フォルダを作る」（フォルダの中で押したら、その中に）: 名前 → 入れるセットを選ぶ（空のフォルダは持てないので、1つ以上選ぶ）
     createFolder: async function () {
-        const name = String(await window.App.Dialog.prompt('新しいフォルダの名前', '') || '').trim().slice(0, 40);
+        const here = this._folder || '';
+        const name = await this._askFolderName('新しいフォルダの名前');
         if (!name) return;
-        const keys = await this.pickSets(name);
+        const path = this._join(here, name);
+        const keys = await this.pickSets(path);
         if (!keys || !keys.length) return;
-        await this._setFolders(keys, name);
+        await this._setFolders(keys, path);
         window.App.Ui.showToast(`フォルダ「${name}」を作り、${keys.length}セットを入れました`);
     },
     // 入れるセットを選ぶ（チェックして決める）→ キーの配列 / null（やめた）
     pickSets: function (name) {
         const D = window.App.Dialog;
         D.style();
-        const sets = (this.setsData || []).filter(it => (it.folder || '') !== name);
+        // いま見ている場所のセットを先に
+        const here = this._folder || '';
+        const away = (it) => ((it.folder || '') === here ? 0 : 1);
+        const sets = (this.setsData || []).filter(it => (it.folder || '') !== name).sort((a, b) => away(a) - away(b));
         return new Promise(resolve => {
             const ov = document.createElement('div');
             ov.className = 'qd-ov';
             ov.innerHTML = `
                 <div class="qd-box dash-pick" role="dialog" aria-modal="true">
-                    <p class="qd-title">「${this.esc(name)}」に入れるセット</p>
+                    <p class="qd-title">「${this.esc(this._leaf(name))}」に入れるセット</p>
                     <div class="dp-list">${sets.map(it => `
                         <label class="dp-row"><input type="checkbox" value="${this.esc(it.key)}">
                             <span class="dp-name">${this.esc(it.title || '名前なし')}</span>
-                            <small>${this.esc(it.folder ? `今「${it.folder}」` : this.fmtName(it.format))}</small></label>`).join('')}</div>
+                            <small>${this.esc(it.folder ? `今「${this._leaf(it.folder)}」` : this.fmtName(it.format))}</small></label>`).join('')}</div>
                     <div class="qd-btns"><button type="button" class="qd-btn qd-cancel" data-v="no">やめる</button><button type="button" class="qd-btn qd-ok" data-v="ok" disabled>入れる</button></div>
                 </div>`;
             const ok = ov.querySelector('[data-v="ok"]');
@@ -1340,19 +1389,44 @@ window.App.Dashboard = {
     },
     renameFolder: async function (old) {
         if (!old) return;
-        const name = String(await window.App.Dialog.prompt('フォルダの新しい名前', old) || '').trim().slice(0, 40);
-        if (!name || name === old) return;
-        const keys = this.setsData.filter(it => it.folder === old).map(it => it.key);
-        this._folder = name;
-        await this._setFolders(keys, name);
+        const name = await this._askFolderName('フォルダの新しい名前', this._leaf(old));
+        if (!name || name === this._leaf(old)) return;
+        const path = this._join(this._parent(old), name);
+        this._folder = path;
+        await this._repath(old, path);
         window.App.Ui.showToast('フォルダの名前を変えました');
+    },
+    // フォルダを中身ごと、別のフォルダの中か一番上へ
+    moveFolder: async function (old) {
+        if (!old) return;
+        const up = this._parent(old);
+        const names = this.folderNames();
+        const count = (n) => (this.setsData || []).filter(it => this._under(it.folder, n)).length;
+        const btns = names.filter(n => n !== up && !this._under(n, old)).map(n => ({ label: this._pathText(n), value: 'f:' + n, kind: 'row', icon: 'folder', sub: `${count(n)}セット` }));
+        btns.push({ label: '新しいフォルダ', value: 'new', kind: 'add' });
+        if (up) btns.push({ label: '一番上へ出す', value: 'out', kind: 'plain' });
+        btns.push({ label: 'やめる', value: null, kind: 'cancel' });
+        const pick = await window.App.Dialog.choose(this._leaf(old), btns, { title: 'フォルダを移す' });
+        if (!pick) return;
+        let to = '';
+        if (pick === 'new') {
+            to = await this._askFolderName('新しいフォルダの名前');
+            if (!to) return;
+            if (this._under(to, old)) { window.App.Ui.showToast('同じ名前のフォルダがあります'); return; }
+        } else if (pick.startsWith('f:')) to = pick.slice(2);
+        const path = this._join(to, this._leaf(old));
+        // 移す先に同じ名前があると中身が混ざるので、移さない
+        if (names.includes(path)) { window.App.Ui.showToast('移す先に同じ名前のフォルダがあります'); return; }
+        this._folder = path;
+        await this._repath(old, path);
+        window.App.Ui.showToast(to ? `「${this._leaf(to)}」に移しました` : '一番上に移しました');
     },
     removeFolder: async function (name) {
         if (!name) return;
-        if (!(await window.App.Dialog.confirm(`フォルダ「${name}」をなくしますか？（中のセットは消えず、フォルダの外に出ます）`, { ok: 'なくす', danger: true }))) return;
-        const keys = this.setsData.filter(it => it.folder === name).map(it => it.key);
-        this._folder = null;
-        await this._setFolders(keys, '');
+        if (!(await window.App.Dialog.confirm(`フォルダ「${this._leaf(name)}」をなくしますか？（中のセットは消えず、1つ上に出ます）`, { ok: 'なくす', danger: true }))) return;
+        const up = this._parent(name);
+        this._folder = up || null;
+        await this._repath(name, up);
         window.App.Ui.showToast('フォルダをなくしました');
     },
 
