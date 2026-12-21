@@ -674,19 +674,16 @@ window.App._showTestNavBar = function (testId, playerCount) {
     const unifiedToggle = document.getElementById('unified-toggle-container');
     if (unifiedToggle) unifiedToggle.style.display = 'none';
 
-    // 画面の切り替え（モニター/出題者/テスト解答者）は、画面下のバーではなく
-    // 進行ボタン（問題を表示する 等）の右横のプルダウンで選ぶ。モニターや
-    // 解答者の画面を出している間は、プルダウンを右下に浮かせて戻れるようにする。
+    // テストの見る画面の切り替えは、画面の一番下に固定した帯（司会・モニター・解答者の3つ）。
+    // 進行ボタン（第1問 開始 等）とは並べない — 押し間違い・迷いを減らす（持ち主の指示 2026-12-21）。
+    // 解答者を選んでいる間だけ、帯のすぐ上にテスト1・テスト2…の並び（多い時は横に送る）。見た目は style_host.css「テストの見る画面」
+    document.body.classList.add('tn-on');
     const iframeOverlay = document.createElement('div');
     iframeOverlay.id = 'test-iframe-overlay';
-    // 高さは見えている範囲（上下0）— 100vh だと iPhone の Safari で下のバーの裏まで入り、解答者の画面の下が切れていた
-    iframeOverlay.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:99998;display:none;background:#000;';
     document.body.appendChild(iframeOverlay);
 
     const makeIframe = () => {
         const f = document.createElement('iframe');
-        // 下の64pxは画面の切り替えの帯（解答者の画面の上に浮かせると、答えや正解に重なっていた）
-        f.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:calc(100% - 64px - env(safe-area-inset-bottom, 0px));border:none;';
         iframeOverlay.appendChild(f);
         return f;
     };
@@ -694,131 +691,96 @@ window.App._showTestNavBar = function (testId, playerCount) {
     const playerIframes = Array.from({ length: playerCount }, () => makeIframe());
     let viewerLoaded = false;
     const playerLoaded = Array(playerCount).fill(false);
+    const loadPlayer = (idx) => {
+        if (playerLoaded[idx]) return;
+        playerIframes[idx].src = `${baseUrl}?room=${testId}&autoName=${encodeURIComponent('テスト' + (idx + 1))}`;
+        playerLoaded[idx] = true;
+    };
 
-    const select = document.createElement('select');
-    select.id = 'test-view-select';
-    select.title = 'テストプレイの画面を切り替え';
-    select.dataset.sheetTitle = '見る画面';
-    if (window.App.SelectSheet) window.App.SelectSheet.attach(select); // 端末の選ぶ部品ではなく、下から出るシート
-    select.innerHTML = `
-        <option value="host">司会者の画面</option>
-        <option value="viewer">モニター</option>
-        ${Array.from({ length: playerCount }, (_, i) => `<option value="player-${i + 1}">解答者：テスト${i + 1}</option>`).join('')}`;
-    // 「テストを終える」は見る画面の選択には入れず、司会者の画面の「1つ戻る」の並びに置く（持ち主の指示）
+    const ic = (n) => (window.App.Icons ? window.App.Icons.svg(n, 18) : '');
+    const nav = document.createElement('div');
+    nav.id = 'test-nav';
+    nav.setAttribute('role', 'tablist');
+    nav.innerHTML = `<div class="seg-ctl view-dock-seg">
+        <button type="button" role="tab" data-tab="host">${ic('sliders')}<span>司会</span></button>
+        <button type="button" role="tab" data-tab="viewer">${ic('monitor')}<span>モニター</span></button>
+        <button type="button" role="tab" data-tab="player">${ic('users')}<span>解答者</span></button>
+    </div>`;
+    const sub = document.createElement('div');
+    sub.id = 'test-subnav';
+    sub.innerHTML = Array.from({ length: playerCount }, (_, i) => `<button type="button" data-p="${i}">テスト${i + 1}</button>`).join('');
+    document.body.appendChild(sub);
+    document.body.appendChild(nav);
+
+    // 「テストを終える」は司会者の画面の上の「…」に置く（持ち主の指示）
     const endBtn = document.createElement('button');
     endBtn.type = 'button';
     endBtn.id = 'hc-test-end';
     endBtn.className = 'hc-back';
     endBtn.textContent = 'テストを終える';
-    endBtn.onclick = () => switchTo('dashboard');
     const placeEndBtn = () => {
         const row = document.getElementById('hc-row');
         if (row && endBtn.parentNode !== row) row.appendChild(endBtn);
         try { window.App.HostConsole && window.App.HostConsole.updateMore(); } catch (e) { /* noop */ }
         return !!row;
     };
-    const endTimer = setInterval(() => { if (placeEndBtn() || !document.body.contains(dock)) clearInterval(endTimer); }, 500);
-    // 書体はアプリと同じ（前は端末の標準の書体で、浮いて見えた）
-    const SELECT_SIDE = 'flex:0 0 150px; width:150px !important; max-width:150px; height:auto; min-height:36px; padding:0 10px; border-radius:12px; font-family:inherit; font-size:var(--fs-sm); font-weight:400; cursor:pointer; background:#1b1b20 !important; color:#e5e5e8 !important; border:1px solid #3a3a42 !important; margin:0;';
-    // 下の帯では大きく（指で押しやすく。iPhone で拡大されないよう16px）
-    const SELECT_STRIP = 'flex:1 1 auto; min-width:0; width:auto; max-width:none; height:48px; padding:0 12px; border-radius:12px; font-family:inherit; font-size:16px; font-weight:400; cursor:pointer; background:#1b1b20; color:#e5e5e8; border:1px solid #3a3a42; margin:0;';
-    select.style.cssText = SELECT_SIDE;
-    // 下の帯の「司会者へ」— 一番よく使う戻り先を1回で
-    const backBtn = document.createElement('button');
-    backBtn.type = 'button';
-    backBtn.textContent = '司会者へ';
-    backBtn.style.cssText = 'flex:0 0 auto; height:48px; padding:0 18px; border:none; border-radius:12px; background:#c9a24a; color:#1b1300; font-family:inherit; font-size:16px; font-weight:500; cursor:pointer;';
-    backBtn.onclick = () => { select.value = 'host'; switchTo('host'); };
+    const endTimer = setInterval(() => { if (placeEndBtn() || !document.body.contains(nav)) clearInterval(endTimer); }, 500);
 
-    // 出題者画面では進行ボタンの右横、それ以外は右下に浮かせる
-    const dock = document.createElement('div');
-    dock.id = 'test-view-dock';
-    const DOCK_FLOAT = 'position:fixed; right:12px; bottom:12px; z-index:99999; display:none;';
-    // モニター・解答者の画面の時は、画面の下の帯に置く（画面の上には重ねない）
-    const DOCK_STRIP = 'position:fixed; left:0; right:0; bottom:0; height:calc(64px + env(safe-area-inset-bottom, 0px)); padding:0 12px env(safe-area-inset-bottom, 0px); box-sizing:border-box; z-index:99999; display:none; align-items:center; gap:8px; background:#000;';
-    dock.style.cssText = DOCK_FLOAT;
-    document.body.appendChild(dock);
-    const placeBesideMainButton = () => {
-        const mainBtn = document.getElementById('console-btn-phase-main');
-        if (!mainBtn) return false;
-        let row = document.getElementById('test-main-row');
-        if (!row) {
-            row = document.createElement('div');
-            row.id = 'test-main-row';
-            row.style.cssText = 'display:flex; gap:8px; align-items:stretch; width:100%; max-width:560px;';
-            mainBtn.parentNode.insertBefore(row, mainBtn);
-            row.appendChild(mainBtn);
-            mainBtn.style.flex = '1 1 0';
-        }
-        // 「第1問 開始」と同じ大きさに（前は開始ボタンの下の余白ぶん、切り替えだけ縦に長く、幅も違った）
-        const mcs = getComputedStyle(mainBtn);
-        row.style.marginBottom = mcs.marginBottom;
-        mainBtn.style.margin = '0';
-        mainBtn.style.minWidth = '0';
-        select.style.cssText = SELECT_SIDE.replace(/flex:0 0 150px;[^;]*;[^;]*;/, 'flex:1 1 0; width:auto; max-width:none; min-width:0;');
-        row.appendChild(select);
-        return true;
+    let cur = 'host';
+    let lastPlayer = 0; // 司会・モニターから戻った時は、直前に見ていた解答者
+    const paint = () => {
+        nav.querySelectorAll('[data-tab]').forEach(b => {
+            const on = b.dataset.tab === cur;
+            b.classList.toggle('on', on);
+            b.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+        sub.querySelectorAll('[data-p]').forEach(b => b.classList.toggle('on', +b.dataset.p === lastPlayer));
+        document.body.classList.toggle('tn-sub', cur === 'player');
     };
 
-    const switchTo = async (tabId) => {
-        if (tabId === 'dashboard') {
-            select.value = 'host';
-            if (await window.App.Dialog.confirm('テストを終えてメニューに戻りますか？', { ok: 'テストを終える' })) {
-                try { window.db.ref(`rooms/${testId}/status`).update({ step: 'host_ended' }); } catch (e) { /* noop */ }
-                try { window.App.State.currentRoomId = null; } catch (e) { /* noop */ }
-                select.remove();
-                endBtn.remove();
-                dock.remove();
-                iframeOverlay.remove();
-                const tog = document.getElementById('unified-toggle-container');
-                if (tog) tog.style.display = 'flex';
-                if (window.App.Dashboard) window.App.Dashboard.enter();
-            } else {
-                switchTo('host');
-            }
-            return;
-        }
-        if (tabId === 'host') {
+    const end = async () => {
+        if (!await window.App.Dialog.confirm('テストを終えてメニューに戻りますか？', { ok: 'テストを終える' })) return;
+        try { window.db.ref(`rooms/${testId}/status`).update({ step: 'host_ended' }); } catch (e) { /* noop */ }
+        try { window.App.State.currentRoomId = null; } catch (e) { /* noop */ }
+        clearInterval(endTimer);
+        [endBtn, nav, sub, iframeOverlay].forEach(el => el.remove());
+        document.body.classList.remove('tn-on', 'tn-sub');
+        window.App.TestNav = null;
+        const tog = document.getElementById('unified-toggle-container');
+        if (tog) tog.style.display = 'flex';
+        if (window.App.Dashboard) window.App.Dashboard.enter();
+    };
+
+    const switchTo = (tab, idx) => {
+        if (tab === 'player' && typeof idx === 'number' && idx >= 0 && idx < playerCount) lastPlayer = idx;
+        cur = tab;
+        paint();
+        if (tab === 'host') {
             iframeOverlay.style.display = 'none';
-            dock.style.cssText = DOCK_FLOAT;
-            select.style.cssText = SELECT_SIDE;
-            backBtn.remove();
             placeEndBtn();
-            if (!placeBesideMainButton()) { dock.appendChild(select); dock.style.display = 'block'; }
             return;
         }
         iframeOverlay.style.display = 'block';
-        dock.appendChild(backBtn);
-        dock.appendChild(select);
-        select.style.cssText = SELECT_STRIP;
-        dock.style.cssText = DOCK_STRIP;
-        dock.style.display = 'flex';
         viewerIframe.style.display = 'none';
-        playerIframes.forEach(f => f.style.display = 'none');
-        if (tabId === 'viewer') {
+        playerIframes.forEach(f => { f.style.display = 'none'; });
+        if (tab === 'viewer') {
             if (!viewerLoaded) { viewerIframe.src = `${baseUrl}?vcode=${testId}`; viewerLoaded = true; }
             viewerIframe.style.display = 'block';
-        } else if (tabId.startsWith('player-')) {
-            const idx = parseInt(tabId.split('-')[1]) - 1;
-            if (!playerLoaded[idx]) {
-                playerIframes[idx].src = `${baseUrl}?room=${testId}&autoName=${encodeURIComponent('テスト' + (idx + 1))}`;
-                playerLoaded[idx] = true;
-            }
-            if (playerIframes[idx]) playerIframes[idx].style.display = 'block';
+        } else {
+            loadPlayer(lastPlayer);
+            playerIframes[lastPlayer].style.display = 'block';
+            const chip = sub.querySelector(`[data-p="${lastPlayer}"]`);
+            if (chip && chip.scrollIntoView) chip.scrollIntoView({ block: 'nearest', inline: 'nearest' });
         }
     };
-    select.onchange = () => switchTo(select.value);
+    nav.querySelectorAll('[data-tab]').forEach(b => { b.onclick = () => switchTo(b.dataset.tab); });
+    sub.querySelectorAll('[data-p]').forEach(b => { b.onclick = () => switchTo('player', +b.dataset.p); });
+    endBtn.onclick = end;
+    window.App.TestNav = { switchTo, end, current: () => (cur === 'player' ? `player-${lastPlayer + 1}` : cur) };
     switchTo('host');
     // テストの解答者は最初から全員入っておく（切り替えるまで誰もいないと、順番も決められず始められない）
-    setTimeout(() => {
-        playerIframes.forEach((f, idx) => {
-            if (playerLoaded[idx]) return;
-            f.src = `${baseUrl}?room=${testId}&autoName=${encodeURIComponent('テスト' + (idx + 1))}`;
-            playerLoaded[idx] = true;
-        });
-    }, 300);
+    setTimeout(() => { playerIframes.forEach((f, idx) => loadPlayer(idx)); }, 300);
 };
-
 window.App.Dashboard = {
     enter: function () {
         this._folder = null; // メニューに戻ったら、次に開く保存したセットは一番上から

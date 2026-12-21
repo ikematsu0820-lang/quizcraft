@@ -1222,7 +1222,7 @@ button.btn-player-hero:hover {
 #tp-host .tp-board .tp-grid { flex: 1; min-height: 0; }
 #tp-host .tp-foot span { flex: 1; color: #8b8b95; font-size: 0.85rem; }
 #tp-host button { min-height: 44px; padding: 0 14px; border: none; border-radius: 10px; background: #26262d; color: #e5e5e8; font-weight: 800; cursor: pointer; }
-body.tp-open :is(#unified-toggle-container, #test-view-dock) { display: none !important; }
+body.tp-open :is(#unified-toggle-container, #test-nav, #test-subnav) { display: none !important; }
 #tp-host-btn { position: fixed; right: 14px; bottom: calc(150px + env(safe-area-inset-bottom)); z-index: 2147482000; min-height: 44px; padding: 0 16px; border: none; border-radius: 99px; background: #26262d; color: #fbbf24; font-weight: 800; box-shadow: 0 6px 18px rgba(0,0,0,0.5); cursor: pointer; }
 
 /* モニター・回答者: 盤面を出す間だけ上に重ねる */

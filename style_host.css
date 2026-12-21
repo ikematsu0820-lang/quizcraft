@@ -5415,8 +5415,8 @@ select.seg-src { display: none !important; }
     display: flex; align-items: center; justify-content: center; gap: 6px;
     min-height: 40px; font-size: 0.95rem;
 }
-body:has(> #unified-toggle-container:not([style*="none"])) #host-control-view { padding-bottom: var(--view-dock-h) !important; }
-body:has(> #unified-toggle-container:not([style*="none"])) #host-control-view .studio-bottom-bar { bottom: var(--view-dock-h) !important; }
+body:is(:has(> #unified-toggle-container:not([style*="none"])), .tn-on) #host-control-view { padding-bottom: var(--view-dock-h) !important; }
+body:is(:has(> #unified-toggle-container:not([style*="none"])), .tn-on) #host-control-view .studio-bottom-bar { bottom: var(--view-dock-h) !important; }
 body:has(> #unified-toggle-container:not([style*="none"])) #viewer-main-view { min-height: 0 !important; height: calc(100vh - var(--view-dock-h)) !important; height: calc(100dvh - var(--view-dock-h)) !important; }
 body:has(> #unified-toggle-container:not([style*="none"])) #viewer-content {
     width: min(100vw, calc((100dvh - var(--view-dock-h)) * 16 / 9)) !important;
@@ -5977,7 +5977,7 @@ body.mans-open { overflow: hidden; }
 .mans-who { flex: 1; min-width: 0; color: #8b8b95; font-size: 0.85rem; }
 .mans-ng { flex: 0 0 auto; min-height: 52px; padding: 0 18px; border: none; border-radius: 12px; background: #b91c1c; color: #fff; font-weight: 900; font-size: 1rem; cursor: pointer; }
 /* 一覧を広げている間は、下の「司会者／モニター」の切り替えとテストの切り替えを隠す */
-body.mans-open #unified-toggle-container, body.mans-open #test-view-dock { display: none !important; }
+body.mans-open :is(#unified-toggle-container, #test-nav, #test-subnav) { display: none !important; }
 #mans-full-ov .multi-ans-item { font-weight: 400; }
 
 
@@ -6005,7 +6005,6 @@ body.mans-open #unified-toggle-container, body.mans-open #test-view-dock { displ
 #host-control-view div:has(> #console-card-correct) > div:first-child { flex: none; white-space: nowrap; margin-right: 10px; }
 #host-control-view .multi-ans-wrapper { padding: 0 !important; background: transparent !important; }
 #host-control-view #console-btn-phase-main { border: none !important; border-radius: 14px !important; letter-spacing: 0.04em; }
-#test-view-select { background: #16161a !important; color: #e5e5e8 !important; border: none !important; box-shadow: inset 0 0 0 1px #2c2c33 !important; border-radius: 14px !important; }
 /* 解答オープンは2番目の操作 — 紫をやめて、暗い面にアンバーの文字 */
 #host-control-view #console-btn-open-answers {
     background: #1b1b20 !important; color: #dcc078 !important; border: none !important; box-shadow: inset 0 0 0 1px rgba(201, 162, 74, 0.45) !important;
@@ -6026,7 +6025,7 @@ body.mans-open #unified-toggle-container, body.mans-open #test-view-dock { displ
 /* PCの入力画面の下の「正解」欄も、ほかの入力欄と同じ暗いへこみに */
 #creator-view:not(.cm-on) #creator-outside-opts :is(input[type="text"], textarea.ans-ta) { background: var(--pc-in-bg, #09090b) !important; color: #fff !important; border: none !important; box-shadow: var(--pc-in-sh, inset 0 1px 4px rgba(0, 0, 0, 0.85)) !important; }
 /* 確認・入力のダイアログや操作のシートを開いている間は、下の「司会者／モニター」とテストの切り替えを隠す（ボタンが隠れないように） */
-body:has(.qd-ov, .im-ov) :is(#unified-toggle-container, #test-view-dock) { display: none !important; }
+body:has(.qd-ov, .im-ov) :is(#unified-toggle-container, #test-nav, #test-subnav) { display: none !important; }
 /* 入力画面の下のバー: 見る／セット設定／追加して完了（アンバーの縁）／追加して次の問題へ */
 #cm-edit-bar .cm-bar-btn.cm-done { flex: 1; min-height: 48px; flex-direction: row; background: #1b1b20 !important; border: 1px solid rgba(201, 162, 74, 0.6) !important; color: #dcc078 !important; font-size: var(--fs-sm); line-height: 1.25; padding: 0 6px; }
 #cm-edit-bar .cm-bar-btn.cm-done.hidden { display: none; }
@@ -6651,3 +6650,35 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
 
 /* 押せない間の進行ボタン（順番を確定する前など）は薄く — 前は金色のままで押せそうに見えた（2026-12-19 S4） */
 #host-control-view #console-btn-phase-main:disabled { opacity: 0.35; filter: saturate(0.3); cursor: default; }
+
+/* =========================================================
+ * テストの見る画面（host_core.js _showTestNavBar）— 一番下の帯に 司会・モニター・解答者 の3つ
+ * 帯の高さ・幅は「司会者／モニター」の帯（#unified-toggle-container）と同じ。選んだ物は紫（進行の黄色と分ける）
+ * 解答者を選んでいる間だけ、帯のすぐ上にテスト1・テスト2…（多い時は横に送る）
+ * ======================================================= */
+:root { --tn-sub-h: 52px; --tn-on-bg: rgba(139, 92, 246, 0.24); --tn-on-c: #c4b5fd; }
+#test-nav {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 2147483647;
+    display: flex; justify-content: center; align-items: center;
+    height: var(--view-dock-h); padding: 0 12px env(safe-area-inset-bottom, 0px); box-sizing: border-box;
+    background: #0e0c14; border-top: 1px solid #2a2438;
+    --seg-on-bg: var(--tn-on-bg); --seg-on-c: var(--tn-on-c); --seg-on-sh: none;
+}
+#test-nav .view-dock-seg { display: flex; width: 100%; max-width: 420px; }
+#test-nav .view-dock-seg button { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; font-size: var(--fs-sm); }
+#test-subnav {
+    position: fixed; left: 0; right: 0; bottom: var(--view-dock-h); z-index: 2147483647;
+    display: none; align-items: center; gap: 8px; height: var(--tn-sub-h); padding: 0 12px; box-sizing: border-box;
+    overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; background: #0e0c14;
+}
+#test-subnav::-webkit-scrollbar { display: none; }
+body.tn-sub #test-subnav { display: flex; }
+@media (min-width: 768px) { body.tn-sub #test-subnav { justify-content: safe center; } }
+#test-subnav button {
+    flex: 0 0 auto; height: 36px; padding: 0 14px; border: none; border-radius: 18px;
+    background: #1b1b20; color: #b5b5bd; font-family: inherit; font-size: var(--fs-sm); cursor: pointer; white-space: nowrap;
+}
+#test-subnav button.on { background: var(--tn-on-bg); color: var(--tn-on-c); }
+#test-iframe-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: var(--view-dock-h); z-index: 99998; display: none; background: #000; }
+body.tn-sub #test-iframe-overlay { bottom: calc(var(--view-dock-h) + var(--tn-sub-h)); }
+#test-iframe-overlay iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }

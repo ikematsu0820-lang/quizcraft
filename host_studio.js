@@ -74,8 +74,8 @@ App.Studio = {
     soloState: { lives: 3, timeBank: 60, challengerIndex: 0 },
 
     setupUnifiedToggle: function() {
-        // テストプレイの画面切替（プルダウン）がある間は unified-toggle を表示しない
-        if (document.getElementById('test-view-select')) return;
+        // テストの見る画面の帯（#test-nav）がある間は unified-toggle を表示しない
+        if (document.getElementById('test-nav')) return;
 
         const mark = (container, view) => {
             container.dataset.view = view;

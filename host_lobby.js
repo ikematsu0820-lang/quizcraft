@@ -198,8 +198,8 @@ App.HostLobby = {
 
     back: function () {
         if (this.isTest()) {
-            const sel = document.getElementById('test-view-select');
-            if (sel) { sel.value = 'dashboard'; sel.dispatchEvent(new Event('change')); return; }
+            const T = window.App.TestNav;
+            if (T) { T.end(); return; }
         }
         document.getElementById('host-close-studio-btn-simple')?.click();
     },
