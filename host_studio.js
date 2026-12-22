@@ -3725,7 +3725,11 @@ App.Studio = {
     },
     // 正解が出たら: 司会者のボタンで（正解者の発表へ）／すぐ正解を出す
     stepAfterCorrect: function () {
-        return 5; // 正解者の名前だけの画面はやめた（2026-12-23 持ち主）— 正解の帯に正解者と獲得点
+        // 答えが文字・択一・並べ替えの問題は、正解者の名前だけの画面をはさまず正解へ（2026-12-23 持ち主 — 正解の帯に正解者と獲得点）
+        //   多答・パネルなどは、その形式の結果の画面（盤面）を今まで通りはさむ
+        const q = (App.Data.studioQuestions || [])[App.State.currentQIndex];
+        if (this._skipWinnerScreen(q)) return 5;
+        return (App.Data.currentConfig || {}).revealTiming === 'auto' ? 5 : 4;
     },
     // 正解者の名前だけの画面をはさまない問題（早押し・順番・指名で、答えが文字か択一・並べ替えの物）
     //   カード（ドボン）・パネル・多答・数字予想などは、その形式の結果の画面を残す
