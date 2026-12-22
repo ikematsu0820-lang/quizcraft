@@ -1553,7 +1553,7 @@ App.PanelBoard = {
                 const [a, sub] = App.PanelBoard.splitAns(ans);
                 const full = fitAns(a, cellH);
                 const withSub = sub ? fitAns(a, cellH - 2.8) : 0;
-                const showSub = sub && withSub >= full * 0.7;
+                const showSub = sub && withSub >= 2.4; // 入る時は順位なども出す（短い答えだけ消えるとそろわない）
                 const f = showSub ? withSub : full;
                 return `<span class="pbv-ans" style="font-size:${f.toFixed(2)}cqh">${esc(a)}</span>${showSub ? `<span class="pbv-sub" style="font-size:${Math.min(2.4, f * 0.6).toFixed(2)}cqh">${esc(sub)}</span>` : ''}`;
             };
