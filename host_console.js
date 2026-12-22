@@ -480,7 +480,8 @@ App.HostConsole = {
         if (!view) return;
         const S = this.S();
         const qOn = stepId >= 2;
-        const cOn = !!(S && S._correctShown) || stepId === 5 || stepId === 7;
+        // 番号を表示中（第2問の前など）は、前の問題の「正解を表示した」印が残っていても未公開（前は第2問の番号の時に「公開中」と出ていた）
+        const cOn = stepId >= 2 && (!!(S && S._correctShown) || stepId === 5 || stepId === 7);
         [['console-card-question', qOn], ['console-card-correct', cOn]].forEach(([id, on]) => {
             const body = document.getElementById(id);
             const head = body && body.previousElementSibling;
