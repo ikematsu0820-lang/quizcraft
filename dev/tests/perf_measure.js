@@ -9,7 +9,7 @@ const APP = 'file://' + path.resolve(__dirname, '../../index.html');
 const FAKEFB = path.resolve(__dirname, '../fakefb.js');
 const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
 const THROTTLE = Number(process.env.T || 4);
-const NP = Number(process.env.NP || 20);
+const NP = Number(process.env.NP || 8); // 部屋の定員は8人
 const out = [];
 const log = (s) => { console.log(s); out.push(s); };
 (async () => {
@@ -93,6 +93,8 @@ const log = (s) => { console.log(s); out.push(s); };
   v.images = [wav(400 * 1024), wav(120 * 1024), wav(120 * 1024)];
   (Array.isArray(v.questions) ? v.questions : Object.values(v.questions)).forEach(q => { q.design = Object.assign({}, q.design, { bgmThinking: '@img:0', seQNum: '@img:1', seResult: '@img:2' }); });
   v.status = Object.assign({}, v.status, { playerMonitor: true, playMode: 'phone' });
+  // 定員（8人）なので、1人抜いて「あなた」が入れるようにする
+  if (v.players) delete v.players['p' + (NP - 1)];
   const pl = await mk(`${APP}?room=${room}`, 390, 844); await pl.waitForTimeout(800);
   const loadRoom = (f) => f.evaluate((d) => window.__fakeDb.ref(`rooms/${d.room}`).set(d.v), { room, v });
   await loadRoom(pl);
