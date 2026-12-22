@@ -11,6 +11,12 @@
  *     tick     … 残りわずかの秒読み（opts.last で最後の1秒の高い音）
  *     timeup   … 時間切れのブー
  *     click    … 押した時のクリック（解答者のスマホ）
+ *   音のファイルで持つ道具の音（sfx/ の mp3。2026-12-22 持ち主と決めた。録音素材 CC0 と合成で作った）:
+ *     chime    … 呼び鈴のチャイム（ピン・ポーン）
+ *     bell     … 電気ベル（ジリリリン）
+ *     buzzer   … 電気ブザー（ブッ・ブー）
+ *     kachi    … メトロノームのカチ
+ *     longbuzz … 長い電気ブザー（ブーーッ）
  *   どの場面でどれを鳴らすかは sound_scenes.js（App.Sound）が決める。
  *   セットのデザインで音を選んでいる時はそちらが優先（player.js の playSound）。
  *   モニターの埋め込み（解答者のスマホの上・司会者の PC の縮小表示）では鳴らさない。
@@ -46,6 +52,7 @@ App.Sfx = {
     unlock: function () {
         const c = this.ctx();
         if (c && c.state === 'suspended') c.resume().catch(() => {});
+        this.loadFiles();
     },
     ready: function () {
         const c = this.ctx();
@@ -79,8 +86,53 @@ App.Sfx = {
         src.start(t);
     },
 
+    // 音のファイルで持つ道具の音 — 最初のタップで読み込み、次からはすぐ鳴らす
+    FILES: { chime: 'sfx/chime.mp3?v=1', bell: 'sfx/bell.mp3?v=1', buzzer: 'sfx/buzzer.mp3?v=1', kachi: 'sfx/kachi.mp3?v=1', longbuzz: 'sfx/longbuzz.mp3?v=1' },
+    // ファイルの音は大きく作ってあるので、合成の音とそろえて下げる
+    FILE_GAIN: 0.45,
+    _bufs: {},
+    _loading: {},
+    _loadFile: function (name) {
+        const url = this.FILES[name];
+        const c = this.ctx();
+        if (!url || !c || this._bufs[name] || this._loading[name]) return;
+        this._loading[name] = true;
+        fetch(url).then(r => r.ok ? r.arrayBuffer() : Promise.reject())
+            .then(ab => new Promise((ok, ng) => c.decodeAudioData(ab, ok, ng)))
+            .then(buf => { this._bufs[name] = buf; })
+            .catch(() => { /* 読めない時は Audio で鳴らす */ })
+            .finally(() => { this._loading[name] = false; });
+    },
+    loadFiles: function () { Object.keys(this.FILES).forEach(n => this._loadFile(n)); },
+    _playFile: function (name, vol) {
+        const c = this.ctx();
+        const buf = this._bufs[name];
+        if (c && buf) {
+            if (c.state === 'suspended') c.resume().catch(() => {});
+            const src = c.createBufferSource();
+            src.buffer = buf;
+            const g = c.createGain();
+            g.gain.value = vol;
+            src.connect(g); g.connect(c.destination);
+            src.start(0);
+            return true;
+        }
+        try {
+            const a = new Audio(this.FILES[name]);
+            a.volume = Math.max(0, Math.min(1, vol));
+            a.play().catch(() => {});
+        } catch (e) { /* noop */ }
+        this._loadFile(name);
+        return true;
+    },
+
     play: function (name, opts = {}) {
         if (this.muted()) return false;
+        if (this.FILES[name]) {
+            const fv = opts.vol === undefined ? this.vol : opts.vol;
+            if (!(fv > 0)) return true; // 音量0: 鳴らさない
+            return this._playFile(name, fv * this.FILE_GAIN);
+        }
         const c = this.ctx();
         if (!c) return false;
         if (c.state === 'suspended') c.resume().catch(() => {});

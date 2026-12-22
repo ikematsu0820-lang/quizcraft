@@ -31,6 +31,7 @@ App.Sound = {
     ],
     // 最初からある音（qc_sfx.js の名前 → 画面の名前）
     BUILTINS: [
+        ['chime', 'チャイム'], ['bell', '電気ベル'], ['buzzer', '電気ブザー'], ['kachi', 'メトロノーム'], ['longbuzz', '長いブザー'],
         ['buzz', 'ピンポン'], ['correct', 'ピンポンピンポン'], ['wrong', 'ブブー'], ['flip', 'めくる'],
         ['tick', 'ピッ'], ['timeup', 'ブー'], ['drumroll', 'ドラムロール'], ['fanfare', 'ファンファーレ'], ['click', 'クリック'],
     ],
