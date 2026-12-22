@@ -43,7 +43,7 @@ const MODE = process.argv[2] || 'buzz';
   await p.screenshot({ path: `${OUT}/tpt-1.png` });
   for (let round = 0; round < Number(process.env.ROUNDS || 6); round++) {
     const bt = await bar();
-    if (/お試しが終わりました/.test(bt)) break;
+    if (/再生の終わり/.test(bt)) break;
     if (/早押し受付中/.test(bt)) {
       await pf().evaluate(() => { const x = document.getElementById('player-buzz-btn'); if (x && !x.disabled && x.getBoundingClientRect().height > 0) x.click(); }).catch(() => {});
       await p.waitForTimeout(1500);

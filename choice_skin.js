@@ -434,8 +434,8 @@ App.ChoiceSkin = {
                 <span style="width:9cqh; height:9cqh; box-sizing:border-box; border-radius:${v.chipRadius}; ${chip} display:flex; align-items:center; justify-content:center; font-size:6cqh; font-weight:bold;">${'ABCD'[i]}</span>
                 <span style="flex:1; height:2.4cqh; border-radius:1cqh; background:${i === 1 ? v.goodText : v.cText}; opacity:${i === 1 ? 0.7 : 0.45};"></span></div>`;
         };
-        return `<div style="--th-accent:${accent}; container-type:size; position:relative; width:100%; height:100%; box-sizing:border-box; background:${light}${bg};
-            display:flex; flex-direction:column; justify-content:center; align-items:center; gap:5cqh; padding:0 6cqw;">
+        return `<div style="--th-accent:${accent}; container-type:size; position:absolute; inset:0; box-sizing:border-box; background:${light}${bg};
+            display:flex; flex-direction:column; justify-content:center; align-items:center; gap:5cqh; padding:0 6%;">
             <div style="position:relative; width:100%; height:24cqh; box-sizing:border-box; background:${v.telop}; border-top:0.6cqh solid ${v.telopLine}; border-bottom:0.6cqh solid ${v.telopLine}; ${cut}
                 display:flex; align-items:center;">
                 <span style="height:100%; padding:0 3cqw; display:flex; align-items:center; background:${v.numBg}; color:${v.numText}; font-size:8cqh; font-weight:bold;">第1問</span>

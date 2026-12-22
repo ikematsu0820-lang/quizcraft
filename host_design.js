@@ -772,7 +772,7 @@ App.Design = {
                     <button type="button" class="ds-theme" data-theme-id="${t.id}" aria-pressed="${on}" style="
                         display:flex; flex-direction:column; gap:6px; padding:0; min-width:0;
                         background:none; border:none; cursor:pointer; text-align:left;">
-                        <div style="width:100%; aspect-ratio:16/9; box-sizing:border-box; border-radius:6px; background:${bg}; font-family:${font};
+                        <div style="position:relative; width:100%; aspect-ratio:16/9; box-sizing:border-box; border-radius:6px; background:${bg}; font-family:${font};
                             outline:2px solid ${on ? '#c9a24a' : 'transparent'}; outline-offset:2px;
                             display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; padding:${pad}; overflow:hidden;">
                             ${window.App.ChoiceSkin ? window.App.ChoiceSkin.miniHtml(t, on && design.themeId === t.id ? design : null) : ''}

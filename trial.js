@@ -32,7 +32,7 @@ App.Trial = {
         const QC = window.App.QuizCheck;
         if (QC) {
             const bad = QC.incompleteIn([q]);
-            if (bad.length) { window.App.Dialog.alert(`この問題はまだ完成していません。\n${QC.describe(bad)}`, { title: 'お試し' }); return; }
+            if (bad.length) { window.App.Dialog.alert(`この問題はまだ完成していません。\n${QC.describe(bad)}`, { title: '再生' }); return; }
         }
         q = JSON.parse(JSON.stringify(q)); // undefined を落とす
         const conf = JSON.parse(JSON.stringify(window.App.Data.currentConfig || {}));
@@ -52,7 +52,7 @@ App.Trial = {
             if (at >= 0 && qs[at]) qs[at] = Object.assign({}, qs[at], pq); else qs.push(pq);
         }
         const usable = qs.filter(x => x && String(x.q || '').trim() && x.tpCell !== null && x.tpCell !== undefined);
-        if (!usable.length) { window.App.Dialog.alert('盤面のマスに、表の字と答えを入れてから試せます。', { title: 'お試し' }); return; }
+        if (!usable.length) { window.App.Dialog.alert('盤面のマスに、表の字と答えを入れてから試せます。', { title: '再生' }); return; }
         const conf = JSON.parse(JSON.stringify(window.App.Data.currentConfig || {}));
         this.begin(conf, usable);
     },
@@ -64,7 +64,7 @@ App.Trial = {
         this.store = window.LocalDb.createStore();
         window.__trialStore = this.store;
         this.db = window.LocalDb.client(this.store);
-        this.db.ref(`test_sets/${this.id}`).set({ title: 'お試し', config: conf, questions });
+        this.db.ref(`test_sets/${this.id}`).set({ title: '再生', config: conf, questions });
         this.render();
         this.start();
     },
@@ -75,7 +75,7 @@ App.Trial = {
         ov.id = 'trial-ov';
         ov.innerHTML = `
             <div class="tr-head">
-                <div class="tr-title"><b>お試し</b><span>${this.board ? 'この盤面をその場で遊べます' : 'この1問をその場で遊べます'}。保存はしません</span></div>
+                <div class="tr-title"><b>再生</b></div>
                 <label class="tr-bots"><input type="checkbox" ${this.bots ? 'checked' : ''}><span>仮の参加者</span></label>
                 <button type="button" class="tr-close">閉じる</button>
             </div>
@@ -152,7 +152,7 @@ App.Trial = {
         } else if (dlg && /すべて終了/.test(dlg.textContent || '')) {
             // 1問で終わり — セットの終わりの案内の代わりに「もう一度」「問題に戻る」
             mode = 'end';
-            hint = 'お試しが終わりました';
+            hint = '再生の終わり';
             btns = [
                 { t: 'もう一度', cls: 'sub', run: () => { this.close(); this.open(); }, k: 'again' },
                 { t: '問題に戻る', cls: 'ok', run: () => this.close(), k: 'back' },
