@@ -462,6 +462,26 @@ let localPlayerData = { isAlive: true, lastResult: null };
 let _lastLoseDelta = 0;
 let _lastWinDelta = 0; // 正解で増えた点（lastGain を書かない判定でも「+1点」を出す 2026-12-22）
 let _lastPlayedResult = null; // 正解/不正解 SE — only fire on an actual transition
+// この問題の中での判定の記録（多答・ランキング・連想を順番・指名で答えると、番が回るたびに
+//   lastResult が消える — 正解の発表で「正解 +1点」が2つ重なったり、外れた人に✕が出なかった 2026-12-22 夜）
+let _qRec = { qi: null, start: 0, win: 0, lose: 0 };
+function plQRecReset(qi) { _qRec = { qi, start: Number(localPlayerData && localPlayerData.periodScore) || 0, win: 0, lose: 0 }; }
+function plNoteQResult(val, prevP) {
+    const qi = localStatus && localStatus.qIndex;
+    if (_qRec.qi !== qi) plQRecReset(qi);
+    if (val.lastResult && val.lastResult !== prevP.lastResult) _qRec[val.lastResult === 'win' ? 'win' : 'lose']++;
+}
+function plIsMultiQ() { return !!(currentQuestion && /^(multi|ranking|assoc)/.test(currentQuestion.type || '')); }
+// 多答などは、この問題の中の判定をまとめた結果（1回でも〇なら〇、点はこの問題で増えた分）
+function plQOutcome(p) {
+    if (!p || !plIsMultiQ() || _qRec.qi !== (localStatus && localStatus.qIndex)) return p;
+    const res = p.lastResult || (_qRec.win ? 'win' : _qRec.lose ? 'lose' : null);
+    if (!res) return p;
+    const got = (Number(p.periodScore) || 0) - _qRec.start;
+    const out = Object.assign({}, p, { lastResult: res });
+    if (res === 'win' && got > (Number(p.lastGain) || 0)) out.lastGain = got;
+    return out;
+}
 
 function playSound(url) {
     if (!url) return;
@@ -754,6 +774,7 @@ function startPlayerListener(roomId, playerId) {
             if (prevP.lastResult !== 'win') _lastWinDelta = d > 0 ? d : 0;
             else if (d > 0) _lastWinDelta += d;
         } else if (!val.lastResult) _lastWinDelta = 0;
+        plNoteQResult(val, prevP);
         localPlayerData = val;
         updateUI();
     });
@@ -785,6 +806,7 @@ function startPlayerListener(roomId, playerId) {
             playFinalSfx(st, localStatus);
         }
 
+        if (st.qIndex !== _qRec.qi && ['reveal_q_num', 'reveal_q', 'question', 'answering'].includes(st.step)) { localStatus = st; plQRecReset(st.qIndex); }
         localStatus = st;
         syncPlayerMonitor(roomId, !!st.playerMonitor);
 
@@ -1387,6 +1409,10 @@ function updateUI() {
         if (currentQuestion && currentQuestion.type && !/_oral$/.test(currentQuestion.type)) plMine(waitMsg, p.lastAnswer);
         else waitMsg.classList.add('hidden');
     }
+    else if (st.step === 'reveal_player' && currentQuestion && document.querySelector('#player-input-container .result-wrap')) {
+        // 多答・ランキング・連想は「正解を表示」のあとに「正解者を表示」— 結果はもう出ているので描き直すだけ（前は下にもう1つ重なった）
+        renderResultScreen(p);
+    }
     else if (st.step === 'reveal_player') {
         playResultSeOnce(p); // 一斉で出題中に判定された時の正解音・不正解音は、ここで鳴らす
         // 択一・多答は選んだキーや答えのマスを残す。数・並べ替え・手書きは入力の欄をたたみ、自分の答えの札だけ（欄と札が重なった 2026-12-22）
@@ -1533,7 +1559,9 @@ function renderStateBanner(st, p) {
     } else if (open && p.isAlive !== false && !p.cleared) {
         // カードのドボン: 引いて大丈夫だった時は「セーフ」、当たりを引いた時は「ドボン」（2026-12-21 持ち主: 3画面ともセーフ／ドボンにそろえる）
         const isDobQ = !!(q && (q.mode === 'dobon' || q.mode === 'multi' || mode === 'dobon'));
-        if (p.lastResult === 'win' && mode !== 'normal') {
+        // セーフのあと、次の人の番になったら「◯◯さんが解答中」とカードを見せる（前は画面が空になった 2026-12-22 夜）
+        const dobOther = isDobQ && st.currentAnswerer && st.currentAnswerer !== myPlayerId;
+        if (p.lastResult === 'win' && mode !== 'normal' && !dobOther) {
             kind = 'win';
             const cont = isWrittenBuzz() && roomConfig.wbAfterCorrect === 'continue';
             title = isDobQ ? 'セーフ' : p.winRank && (p.winRank > 1 || cont) ? `${p.winRank}番目に正解` : '正解';
@@ -2066,6 +2094,7 @@ function sortHitMark(q, bet) {
 }
 
 function renderResultScreen(p) {
+    p = plQOutcome(p);
     const gameView = document.getElementById('player-game-view');
     if (gameView) gameView.classList.remove('multi-layout-active');
 
@@ -2151,7 +2180,10 @@ function renderResultScreen(p) {
                 + `<span class="nl-pt is-ok" style="left:${pos(right)}%"><b>${right}</b><i></i></span>`
                 + `<span class="nl-pt is-me" style="left:${pos(mine)}%"><b>${mine}</b><i>${PL.ic('user', 12)}</i></span></div>`;
         })() : '';
-        judgeHtml = `<div class="pl-diff-k">差</div>${badge('badge-partial pl-diff', String(nearD))}${line}${PL.gain(p)}`;
+        // 外れた人には✕と+0点（前は差だけで、当たったのか外れたのか分からなかった 2026-12-22 夜）
+        const miss = p.lastResult === 'lose';
+        const zero = miss && !PL.loss() && roomConfig.playerScoreView !== 'none' ? '<div class="pl-gain is-zero"><b>+0</b><span>点</span></div>' : '';
+        judgeHtml = `${miss ? PL.stamp('bad') : ''}<div class="pl-diff-k">差</div>${badge('badge-partial pl-diff', String(nearD))}${line}${miss ? PL.loss() || zero : PL.gain(p)}`;
     } else if (partial) {
         const n = Number(p.partialHits) || 0;
         const total = currentQuestion.type === 'sort' ? String(p.lastAnswer || '').replace(/[^A-Z]/g, '').length : 0;
@@ -2171,7 +2203,9 @@ function renderResultScreen(p) {
     const correctHtml = isList
         ? `<div class="pl-ans-list">${sortMine ? myAnsText : correctText}</div>`
         : PL.chip(correctText, isDobR ? 'bomb' : p.lastResult === 'win' && !noAns ? 'okmine' : 'ok');
-    const mineHtml = hideMyAns || isList || p.lastResult === 'win' ? '' : PL.chip(myAnsText, p.lastResult === 'lose' && !partial && !isNearQ ? 'minebad' : 'mine');
+    // カードで引いたのがドボンの札なら、ドボンの札の行だけ（前は同じ「4 浜松市」が2行並んだ 2026-12-22 夜）
+    const mineIsTrap = isDobR && !noAns && (Array.isArray(currentQuestion.correct) ? currentQuestion.correct : [currentQuestion.correct]).map(Number).includes(Number(p.lastAnswer));
+    const mineHtml = hideMyAns || isList || mineIsTrap || p.lastResult === 'win' ? '' : PL.chip(myAnsText, p.lastResult === 'lose' && !partial && !isNearQ ? 'minebad' : 'mine');
     // 横向きでも〇✕・正解・自分の答えが一度に見えるよう、判定を左、答えを右に
     ansBox.innerHTML = `
         <div class="result-wrap">
@@ -2953,7 +2987,8 @@ function renderPlayerQuestion(q, roomId, playerId) {
             // 数は表示板の文字で見せる（欄そのものは透明にして上に重ね、PCのキーボードでも打てる）
             const val = document.createElement('span');
             val.className = 'kb-near-val';
-            const paint = () => { val.textContent = inp.value || '0'; val.classList.toggle('is-empty', !inp.value); };
+            // 何も打っていない間は送れない形に（表示板の「0」を打った数と思って送れてしまった 2026-12-22 夜）
+            const paint = () => { val.textContent = inp.value || '0'; val.classList.toggle('is-empty', !inp.value); sub.disabled = !inp.value.trim(); sub.classList.toggle('btn-disabled', sub.disabled); };
             inp.style.cssText = 'position:absolute; inset:0; width:100%; height:100%; margin:0; padding:0; opacity:0;';
             inp.addEventListener('input', paint);
             paint();

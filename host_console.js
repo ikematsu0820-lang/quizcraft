@@ -531,7 +531,8 @@ App.HostConsole = {
         if (stepId === 4) {
             if (conf.mode === 'normal') return players.some(p => p && p.lastResult === 'win') ? '解答・正解者を表示中' : '解答を表示中';
             // 順番・指名は前の周の正解が消えているので、この問題の正解者の記録（_qWinners）も見る
-            return players.some(p => p && p.lastResult === 'win') || Object.keys((S && S._qWinners) || {}).length ? '正解者を表示中' : '正解者なし';
+            const dob = !!(S && S._winnersLabel && S._winnersLabel() !== '正解者を表示');
+            return players.some(p => p && p.lastResult === 'win') || Object.keys((S && S._qWinners) || {}).length ? (dob ? 'セーフの人を表示中' : '正解者を表示中') : (dob ? 'セーフの人なし' : '正解者なし');
         }
         if (stepId === 2 && conf.mode === 'normal') {
             const alive = players.filter(p => p && p.name && p.isAlive !== false);
@@ -745,7 +746,7 @@ App.HostConsole = {
     };
     // 1つ戻る: 進行と判定の前に控える
     H.wrap('setStep', function (step) {
-        if (step === 4) return ((window.App.Data.currentConfig || {}).mode === 'normal') ? '解答を表示' : '正解者を表示';
+        if (step === 4) return ((window.App.Data.currentConfig || {}).mode === 'normal') ? '解答を表示' : (this._winnersLabel ? this._winnersLabel() : '正解者を表示');
         return ({ 1: '番号を表示', 2: '問題を表示', 3: '締め切り', 5: '正解を表示' })[step] || '進行';
     });
     H.wrap('goNext', '次の問題へ');

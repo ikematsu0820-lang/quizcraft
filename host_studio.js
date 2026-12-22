@@ -1516,7 +1516,7 @@ App.Studio = {
                 }
 
                 if (document.getElementById('studio-step-display')) {
-                    document.getElementById('studio-step-display').textContent = "Q." + (App.State.currentQIndex + 1) + (App.Data.currentConfig.mode === 'normal' ? " 解答を表示" : " 正解者を表示");
+                    document.getElementById('studio-step-display').textContent = "Q." + (App.State.currentQIndex + 1) + (App.Data.currentConfig.mode === 'normal' ? " 解答を表示" : " " + this._winnersLabel());
                 }
 
                 this._answersOpened = true;
@@ -1630,7 +1630,7 @@ App.Studio = {
                     btnMain.classList.add('action-next');
                     btnMain.onclick = () => this.goNext();
                 } else {
-                    btnMain.textContent = "正解者を表示";
+                    btnMain.textContent = this._winnersLabel();
                     btnMain.classList.remove('action-next');
                     btnMain.classList.add('action-ready'); // Ready for next
                     btnMain.onclick = () => this.setStep(4);
@@ -3994,6 +3994,11 @@ App.Studio = {
         });
     },
 
+    // 「正解者を表示」の呼び名 — カードのドボンはセーフ／ドボンの言葉にそろえる（2026-12-22 夜）
+    _winnersLabel: function () {
+        const q = (App.Data.studioQuestions || [])[App.State.currentQIndex];
+        return this._isDoutQ(q) && !q.multi ? 'セーフの人を表示' : '正解者を表示';
+    },
     _isDoutQ: function (q) { return !!(q && q.type === 'choice' && (q.mode === 'dobon' || q.mode === 'multi' || q.multi)); },
     judgeBuzzAuto: function (playerId, player, q) {
         if (!player || !q) return;
@@ -4206,7 +4211,9 @@ App.Studio = {
                     ? `${q.type.startsWith('ranking') ? '<button type="button" class="mans-open" data-open="bottom">下から開く</button>' : ''}<button type="button" class="mans-open" data-open="rest">残りを開く</button>` : '';
                 // 連想は「次のヒントを開く」をはっきり置く（前はヒントの行を押すしかなく、開け方が分からなかった 2026-12-20）
                 const hintNext = isAssoc ? correctList.findIndex((_, i) => !(this.revealedMultiIndices && this.revealedMultiIndices[i])) : -1;
-                const hintBtn = isAssoc && hintNext >= 0 ? `<button type="button" class="mans-open mans-hint-next">ヒント${hintNext + 1}を開く</button>` : '';
+                // 問題を出す前はヒントを開けない（前は番号の表示中から「ヒント1を開く」が押せた 2026-12-22 夜）
+                const preQ = isAssoc && (this.currentStepId || 0) < 2;
+                const hintBtn = isAssoc && hintNext >= 0 && !preQ ? `<button type="button" class="mans-open mans-hint-next">ヒント${hintNext + 1}を開く</button>` : '';
                 head.innerHTML = `<span class="mans-q">${this._multiExpanded ? String(q.q || '').replace(/</g, '&lt;') : ''}</span><span class="mans-count">${isAssoc ? `ヒント ${openN} / ${correctList.length}` : `${openN} / ${correctList.length}`}</span>${openBtns}${hintBtn}${isAssoc ? '' : `<button type="button" class="mans-expand">${this._multiExpanded ? '閉じる' : '広げる'}</button>`}`;
                 const hb = head.querySelector('.mans-hint-next');
                 // 押した時に次のヒントを数え直す（素早く続けて押すと、同じヒントを開いて閉じ、5回で3つしか開かなかった — テスター83）
@@ -4249,7 +4256,7 @@ App.Studio = {
                 correctList.forEach((ans, idx) => {
                     const item = document.createElement('div');
                     const isRevealed = !!(this.revealedMultiIndices && this.revealedMultiIndices[idx]);
-                    const hintLocked = isAssoc && idx !== nextHint && idx !== lastHint;
+                    const hintLocked = isAssoc && (preQ || (idx !== nextHint && idx !== lastHint));
 
                     // 連想のヒントは「開いた」だけで正解ではない — 正解と同じ緑と✓にしない（.hint）
                     item.className = 'multi-ans-item' + (isRevealed ? ' revealed' : '') + (isAssoc ? ' hint' : '') + (hintLocked ? ' locked' : '');
@@ -4916,7 +4923,10 @@ App.Studio = {
         // 判定（選んだ人が解答済み・未判定の時だけ押せる）
         // 正解を表示したあとは判定しない（前は押せて「不正解にしました」と出るのに、点は〇のままだった。直す時は「1つ戻る」）
         const afterReveal = !!this._correctShown || this.currentStepId >= 5;
-        const canJudge = !afterReveal && !!(sel && hasAns(sel) && (multiTurnQ ? sel.id === activeId : !resultOf(sel)));
+        // 書いて答える問題は、答えが届くまで〇✕を押せない（前は今の番の人が書く前から押せた 2026-12-22 夜）
+        const sentAns = (p) => p && p.lastAnswer !== null && p.lastAnswer !== undefined && p.lastAnswer !== '';
+        const needSent = !!(q && /written/.test(q.type || ''));
+        const canJudge = !afterReveal && !!(sel && hasAns(sel) && (!needSent || sentAns(sel)) && (multiTurnQ ? sel.id === activeId : !resultOf(sel)));
         const selRes = resultOf(sel);
         // 小さな〇✕は画面に出さない（下の帯の大きな〇✕が押す。host_console.js syncJudge が押せるかをここで読む）
         judge.innerHTML = `

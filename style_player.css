@@ -2017,6 +2017,7 @@ body.pl-venue #question-text-disp { display: none !important; }
 .pl-gain span { font-size: 16px; font-weight: 700; }
 .pl-gain small { flex-basis: 100%; font-size: 12px; color: var(--pl-dim, #a1a1aa); }
 .pl-gain.is-minus { color: #fca5a5; }
+.pl-gain.is-zero { color: var(--pl-dim, #a1a1aa); }
 .pl-chip { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 16px; background: rgba(255, 255, 255, 0.06); color: #d4d4d8; font-size: 13px; font-weight: 700; }
 .pl-chip b { font-family: var(--pl-num, sans-serif); font-size: 17px; font-weight: 600; color: #f4f4f5; }
 .pl-chip.is-gold { background: rgba(232, 199, 111, 0.16); color: var(--pl-gold2, #e8c76f); }
@@ -2100,7 +2101,7 @@ body.pl-venue #question-text-disp { display: none !important; }
 }
 #player-game-view .answer-btn.btn-dimmed:not(.btn-selected), #player-game-view .pl-pick-dim .answer-btn:not(.btn-selected) { filter: saturate(0.35) brightness(0.55) !important; opacity: 0.6 !important; }
 #player-game-view .btn-disabled-choice { background: rgba(255, 255, 255, 0.06) !important; color: rgba(255, 255, 255, 0.35) !important; box-shadow: none !important; }
-#player-game-view .btn-disabled-choice .choice-prefix { background: rgba(255, 255, 255, 0.06); color: rgba(255, 255, 255, 0.4) !important; }
+#player-game-view .player-choice-list:not(.pcl-cards) .btn-disabled-choice .choice-prefix { background: rgba(255, 255, 255, 0.06); color: rgba(255, 255, 255, 0.4) !important; }
 /* 記号だけ・画像だけの択一: 大きな四角いキー（記号はキーいっぱいの太い数字） */
 #player-game-view .player-choice-list.pcl-keys .answer-btn { flex-direction: column; justify-content: center; text-align: center; gap: 8px; }
 #player-game-view .player-choice-list.pcl-keys .answer-btn .choice-prefix { width: auto; height: auto; background: none; font-size: clamp(44px, 13vw, 76px); text-shadow: 0 2px 0 rgba(0, 0, 0, 0.18); }
@@ -2272,7 +2273,7 @@ body.written-buzz .buzz-btn.buzz-round { --dome: clamp(96px, min(28vw, 18vh), 14
 #player-game-view .player-choice-list.pcl-cards .answer-btn .choice-text { font-size: 11px; font-weight: 700; color: #a1a1aa; line-height: 1.25; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 #player-game-view .player-choice-list.pcl-cards .answer-btn.btn-selected { box-shadow: 0 0 0 3px var(--pl-gold2, #e8c76f), 0 0 24px rgba(232, 199, 111, 0.4); }
 #player-game-view .player-choice-list.pcl-cards .btn-disabled-choice { background: rgba(34, 197, 94, 0.1); box-shadow: none; }
-#player-game-view .player-choice-list.pcl-cards .btn-disabled-choice .choice-prefix { color: transparent; width: 28px; height: 28px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2322c55e' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 28px no-repeat; }
+#player-game-view .player-choice-list.pcl-cards .btn-disabled-choice .choice-prefix { color: transparent; font-size: 0; width: 28px; height: 28px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2322c55e' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 28px no-repeat; }
 @media (min-aspect-ratio: 1/1) { #player-game-view .player-choice-list.pcl-cards { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); } }
 /* 手書き: 紙の欄に黒い縁、消すキー */
 #player-game-view .hw-canvas { border-radius: 18px; border: none; box-shadow: 0 0 0 3px #24242a, inset 0 2px 8px rgba(0, 0, 0, 0.12); }
