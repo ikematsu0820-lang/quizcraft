@@ -212,7 +212,10 @@ App.Trial = {
             let dj = [...hd.querySelectorAll('button[data-desk-judge]')];
             // 机で名前を選ぶまで〇✕は押せない — まだ判定していない人（光っている名前）を先に選ぶ
             //   机の小さな〇✕は画面に出さない（下の大きな〇✕で押す 2026-12-22）ので、見えるかではなく押せるか（cursor）で見る
-            const deskOn = () => dj.length === 2 && hd.getElementById('console-answer-desk')?.offsetParent !== null;
+            //   自動で判定する形式（択一・並べ替えなど hc-auto-judge）と、キーボードの一覧（机を隠す）の時は出さない
+            const jp = hd.getElementById('console-judge-panel');
+            const deskOn = () => dj.length === 2 && hd.getElementById('console-answer-desk')?.offsetParent !== null
+                && !!jp && !jp.classList.contains('hc-auto-judge') && jp.style.display !== 'none';
             if (deskOn() && dj[0].style.cursor !== 'pointer') {
                 const glow = hd.querySelector('#console-player-horizontal-list .desk-row.is-open');
                 if (glow) { glow.click(); dj = [...hd.querySelectorAll('button[data-desk-judge]')]; }
