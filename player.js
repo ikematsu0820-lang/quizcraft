@@ -332,7 +332,7 @@ const PL = {
     // 入った点（+10点）。0点・点を出さないルールの時は出さない
     gain: function (p) {
         if (roomConfig.playerScoreView === 'none') return '';
-        const g = Number(p && p.lastGain) || 0;
+        const g = Number(p && p.lastGain) || (p && p.lastResult === 'win' ? _lastWinDelta : 0);
         if (!g) return '';
         const RE = window.App && window.App.RuleEngine;
         const streak = Number(p && p.streak) || 0;
@@ -409,7 +409,12 @@ function winMessageHtml(p, st) {
 // 不正解の時（部分点は△と合った数）
 function loseMessageHtml(p, again) {
     if (plIsDob()) return `<div class="pl-res">${PL.stamp('bomb')}${PL.verdict('ドボン', 'bad')}${PL.loss()}</div>`;
-    const rest = roomConfig.mode === 'buzz' && roomConfig.buzzPenalty === 'rest' ? `次の${parseInt(roomConfig.buzzRestCount) || 1}問は休み` : '';
+    const mode = roomConfig.mode;
+    // 多答を順番・指名で答える時は、外れてもまた答えられる — それだけは札で伝える
+    const multiTurn = !!(currentQuestion && /^(multi|ranking)/.test(currentQuestion.type || '') && ['turn', 'nominate'].includes(mode));
+    const rest = mode === 'buzz' && roomConfig.buzzPenalty === 'rest' ? `次の${parseInt(roomConfig.buzzRestCount) || 1}問は休み`
+        : multiTurn && mode === 'nominate' && !roomConfig.multiKeep ? '次の指名で再挑戦'
+        : multiTurn ? (localStatus && localStatus.currentAnswerer === myPlayerId ? 'もう一度あなたの番' : '次の番で再挑戦') : '';
     if (p && Number(p.partialHits) > 0) return `<div class="pl-res">${PL.stamp('part')}${PL.verdict('部分点', 'part')}${PL.gain(p)}</div>`;
     return `<div class="pl-res">${PL.stamp('bad')}${PL.verdict('不正解', 'bad')}${PL.loss()}${again ? `<span class="pl-chip">${PL.ic('refresh', 15)}もう一度</span>` : ''}${rest ? `<span class="pl-chip">${rest}</span>` : ''}</div>`;
 }
@@ -439,6 +444,7 @@ let localOptimisticResult = null;
 let localStatus = { step: 'standby' };
 let localPlayerData = { isAlive: true, lastResult: null };
 let _lastLoseDelta = 0;
+let _lastWinDelta = 0; // 正解で増えた点（lastGain を書かない判定でも「+1点」を出す 2026-12-22）
 let _lastPlayedResult = null; // 正解/不正解 SE — only fire on an actual transition
 
 function playSound(url) {
@@ -731,6 +737,11 @@ function startPlayerListener(roomId, playerId) {
             const d = (Number(val.periodScore) || 0) - (Number(prevP.periodScore) || 0);
             _lastLoseDelta = d < 0 ? d : 0;
         } else if (!val.lastResult) _lastLoseDelta = 0;
+        if (val.lastResult === 'win') {
+            const d = (Number(val.periodScore) || 0) - (Number(prevP.periodScore) || 0);
+            if (prevP.lastResult !== 'win') _lastWinDelta = d > 0 ? d : 0;
+            else if (d > 0) _lastWinDelta += d;
+        } else if (!val.lastResult) _lastWinDelta = 0;
         localPlayerData = val;
         updateUI();
     });
@@ -1525,6 +1536,10 @@ function renderStateBanner(st, p) {
             // 説明文はやめて短く（2026-12-22 新しい型）。また押せる・答えられるかは、ボタンが戻るかどうかで分かる
             sub = mode === 'buzz' && pen === 'rest' ? `次の${parseInt(roomConfig.buzzRestCount) || 1}問は休み` : '';
             if (_lastLoseDelta < 0 && roomConfig.playerScoreView !== 'none') sub = `${_lastLoseDelta}点`.replace('-', '−') + (sub ? `　${sub}` : '');
+        } else if (st.currentAnswerer === myPlayerId && mode !== 'normal' && mode !== 'buzz' && p.lastAnswer !== null && p.lastAnswer !== undefined && p.lastAnswer !== '' && !p.lastResult) {
+            // 自分の番で書いて・選んで送ったあと（判定待ち）
+            kind = 'done';
+            title = '解答済み';
         } else if (st.currentAnswerer === myPlayerId && mode !== 'normal') {
             kind = 'me';
             title = mode === 'buzz' ? '解答権' : 'あなたの番';

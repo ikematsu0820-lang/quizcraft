@@ -2316,3 +2316,13 @@ body.written-buzz .buzz-btn.buzz-round { --dome: clamp(96px, min(28vw, 18vh), 14
 #player-game-view .rp-podium .sort-seq-slot span { flex: none; font-size: 13px; white-space: normal; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 #player-game-view .rp-podium .sort-seq-slot.on { background: linear-gradient(180deg, var(--pl-gold2, #e8c76f), #9c7a2c); color: #1a1408; }
 #player-game-view .rp-podium .sort-seq-slot.on i { color: #1a1408; }
+/* 横長（PC・タブレット・横向き）: 判定を左、答えを右に（縦に積むと下が切れた） */
+@media (orientation: landscape) {
+    #player-game-view .result-wrap { flex-direction: row; align-items: center; gap: 20px; height: 100%; }
+    #player-game-view .result-judge { flex: 0 0 42%; }
+    #player-game-view .result-answers { flex: 1; min-width: 0; }
+    #player-game-view .result-judge .pl-stamp { width: clamp(72px, 20vh, 132px); height: clamp(72px, 20vh, 132px); }
+    #player-game-view .result-judge .result-badge { font-size: clamp(26px, 7vh, 38px); }
+}
+/* 選んだキーの白い輪が端で切れないように */
+#player-game-view .player-choice-list { padding: 5px; }
