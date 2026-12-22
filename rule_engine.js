@@ -664,6 +664,8 @@ App.RuleEngine = {
             const b = Math.max(0, Number(bet) || 0);
             return have === undefined || have === null || isNaN(Number(have)) ? b : Math.min(b, Math.max(0, Number(have)));
         }
+        // カードのドボン「0点」— ドボンした人は持っている点がすべて消える（2026-12-23 持ち主「0点機能もあると面白い」）
+        if (c.cdHit === 'zero' && q && q.type === 'choice' && (q.mode === 'dobon' || q.mode === 'multi' || q.multi)) return Math.max(0, Number(have) || 0);
         // タイムレース（正解数で競う）・サバイバル（ミスの回数で競う）は点を引かない — 引くと「0点」など勝ち方と違う数が出ていた
         if (c.gameType === 'timerace' || c.gameType === 'survival') return 0;
         const d = c.mode === 'buzz' && (c.wrongDeduct === undefined || c.wrongDeduct === null || c.wrongDeduct === '') ? c.buzzDeduct : c.wrongDeduct;

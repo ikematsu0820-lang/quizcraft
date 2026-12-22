@@ -168,6 +168,7 @@ run answer_wrap "欄=textarea 行=[3-9] 切れ=なし | 追加=..ナフサの影
 run time_rules "直し方: normal/skip→close buzz/skip→skip turn/skip→skip buzz/bomb→close turn/bomb→bomb nominate/bomb→bomb | 全体×一斉: closed/Q1 | 点 1 | 次へでセット終了 true | 文字送り: 無/answering → 無/answering → 時計/answering → 時計/closed | 画面: normal: 締め切り | nominate: 締め切り/スルー/爆弾"
 run panel_board_rows "sorted rows\[5,10,20,30,40\] 5:_ 10:_ 20:_ 30:熊谷正寿 40:_"
 run card_rules "dobon play 赤井>青木(ドボン)>黄田>赤井>黄田 | 赤井:4 青木:0/脱落 黄田:4 step5"
+CASE=zero run card_rules "dobon zero 赤井>青木>黄田>赤井(ドボン)>青木 | 赤井:0 青木:4 黄田:2 step5"
 SIZES=390x844 run host_final "ボタン「終える」 問題の欄: 隠れる"
 run lite_pages "軽いページ: 全部同じ"
 run written_space "multi: 題名=なし 一覧=全部 空き=小 重なり=なし 判定「〇✕」 答え=見える . free: 題名=なし 一覧=なし 空き=小 .* 答え=見える . buzz: .* 重なり=なし .* 答え=見える"

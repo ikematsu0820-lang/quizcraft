@@ -6,7 +6,7 @@
  *   ドボンモード（ダウト。choice の dobon）
  *     答え方 … 順番（決まり）・引く順番 turnFirst（順番どおり／点の低い人から）
  *     正解   … セーフ uniformPts（点）
- *     誤答   … ドボンした人 cdHit（減点 wrongDeduct／脱落）・終わり方 cdEnd（ドボンが出たら／セーフが無くなるまで）
+ *     誤答   … ドボンした人 cdHit（減点 wrongDeduct／0点＝持ち点が全部消える／脱落）・終わり方 cdEnd（ドボンが出たら／セーフが無くなるまで）
  *   カウントアップモード（数字予想。numgame）
  *     答え方 … 順番（決まり）・引く順番 turnFirst
  *     正解   … 勝ち方 ngWin（一番近い人が勝ち／超えさせた人の負け）・勝った人 uniformPts
@@ -33,7 +33,7 @@ App.CardRules = {
     describe: function (c, ctx) {
         const pts = c.uniformPts !== undefined && c.uniformPts !== '' ? Number(c.uniformPts) : 1;
         if (ctx.isDobon) {
-            const hit = c.cdHit === 'out' ? 'ドボンした人は脱落' : Number(c.wrongDeduct) > 0 ? `ドボンした人は−${Number(c.wrongDeduct)}点` : 'ドボンした人は点なし';
+            const hit = c.cdHit === 'out' ? 'ドボンした人は脱落' : c.cdHit === 'zero' ? 'ドボンした人は0点' : Number(c.wrongDeduct) > 0 ? `ドボンした人は−${Number(c.wrongDeduct)}点` : 'ドボンした人は点なし';
             return `順番に1人ずつカードを引く${c.turnFirst === 'low' ? '（点の低い人から）' : ''}。セーフで${pts}点、${hit}。${c.cdEnd === 'all' ? 'セーフのカードが無くなるまで続ける。' : 'ドボンが出たら終わり。'}`;
         }
         const loss = Number(c.ngLoss) > 0 ? `負けた人は−${Number(c.ngLoss)}点。` : '';
@@ -83,7 +83,7 @@ App.CardRules = {
         box.querySelectorAll('[data-rp="cdHit"], [data-rp="ngWin"]').forEach(b => {
             b.onclick = () => {
                 c[b.dataset.rp] = b.dataset.val;
-                if (b.dataset.rp === 'cdHit' && b.dataset.val === 'out') { c.wrongDeduct = 0; c.buzzDeduct = 0; }
+                if (b.dataset.rp === 'cdHit' && b.dataset.val !== 'deduct') { c.wrongDeduct = 0; c.buzzDeduct = 0; }
                 CR.syncForm();
                 panel.changed();
             };
@@ -137,9 +137,9 @@ App.CardRules = {
         const c = this._conf;
         let html;
         if (ctx.isDobon) {
-            const hit = c.cdHit === 'out' ? 'out' : 'deduct';
+            const hit = c.cdHit === 'out' || c.cdHit === 'zero' ? c.cdHit : 'deduct';
             html = `${this.head('ドボンした人')}
-                ${this.tiles('cdHit', [{ value: 'deduct', label: '減点' }, { value: 'out', label: '脱落' }], hit)}
+                ${this.tiles('cdHit', [{ value: 'deduct', label: '減点' }, { value: 'zero', label: '0点' }, { value: 'out', label: '脱落' }], hit)}
                 ${hit === 'deduct' ? this.row('減点', this.num('cd-deduct', Number(c.wrongDeduct) || 0, '点', { zero: 'なし' })) : ''}
                 ${this.row('終わり方', this.select('cd-end', [{ v: 'dobon', t: 'ドボンが出たら' }, { v: 'all', t: 'セーフが無くなるまで' }], c.cdEnd === 'all' ? 'all' : 'dobon'))}`;
         } else {
