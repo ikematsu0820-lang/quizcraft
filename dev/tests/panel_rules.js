@@ -28,7 +28,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     const seeded = conf.panelWrong + ',' + conf.panelLine;
     // ルールの画面に出る
     document.querySelector('[data-cm-sheet=rules]').click(); await w(700);
-    const rules = [...document.querySelectorAll('.rp-panel-block .rp-row-label')].map(e => e.textContent).join('/');
+    const rules = [...document.querySelectorAll('#rp-sec-board .rp-row-label, .rp-panel-block .rp-row-label')].map(e => e.textContent).join('/');
     // 始める時はルールの値（問題の古い値より先）
     const S = App.Studio; const q = { type: 'multi_oral', panel: true, panels: [{ label: '', answer: 'a' }, { label: '', answer: 'b' }], panelWrong: 'keep', panelLine: null };
     let pb = null; try { S.startPanelBoard(q); pb = S._pb; } catch (e) { return 'ERR ' + e.message; }
