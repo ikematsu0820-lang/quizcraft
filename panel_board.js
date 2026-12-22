@@ -111,6 +111,11 @@ App.PanelBoard = {
         C.renderForm('multi_oral', { type: 'multi_oral', panel: true, panelQ: true, panelStyle: 'board', panels: [], boardGenres });
     },
 
+    // 答えの「三井住友（19位）」を ['三井住友', '19位'] に分ける（括弧が無ければ後ろは空）
+    splitAns: function (t) {
+        const m = String(t ?? '').match(/^(.*?)\s*[（(]([^（()）]*)[）)]\s*$/);
+        return m && m[1] ? [m[1], m[2]] : [String(t ?? ''), ''];
+    },
     // 1列そろえる遊び方の列の数（配置が未設定で 9・16・25枚なら正方形）
     lineCols: function (d, n) {
         const g = this.gridCols(d);
@@ -1454,11 +1459,11 @@ App.PanelBoard = {
                 const face = pb.board
                     ? `<div class="pbc-pts">${esc(p.pts ?? '')}</div>`
                     : `<div class="pbc-no">${i + 1}${!pb.countScore && p.pts !== null && p.pts !== undefined && p.pts !== '' && !isNaN(Number(p.pts)) ? `<span>${esc(p.pts)}点</span>` : ''}</div>
-                    <div class="pbc-label">${esc(p.label) || '&nbsp;'}</div>`;
+                    ${pb.say && !p.label ? '' : `<div class="pbc-label">${esc(p.label) || '&nbsp;'}</div>`}`;
                 return `<button type="button" class="pbc-tile${st}" data-pb-idx="${i}" ${done || pb.finished ? 'disabled' : ''}${oc ? ` style="--oc:${oc}"` : ''}>
                     ${face}
-                    <div class="pbc-ans">${esc(p.answer)}</div>
-                    ${s.by ? `<div class="pbc-by">${s.r === 'ok' ? '〇' : '✕'} ${esc(s.by)}</div>` : ''}
+                    <div class="pbc-ans">${esc(pb.say ? App.PanelBoard.splitAns(p.answer)[0] : p.answer)}</div>
+                    ${s.by ? `<div class="pbc-by">${pb.say && s.r === 'ok' ? '' : (s.r === 'ok' ? '〇 ' : '✕ ')}${esc(s.by)}</div>` : ''}
                 </button>`;
             };
             let grid;
@@ -1480,7 +1485,7 @@ App.PanelBoard = {
             box.innerHTML = `
                 <div class="hs-label pbc-head"><span>パネル</span><span class="pbc-who">${who}</span></div>
                 ${nomRow}
-                <div class="pbc-grid" style="grid-template-columns:repeat(${cols}, minmax(0, 1fr));">${grid}</div>
+                <div class="pbc-grid${cols >= 6 ? ' is-dense' : ''}" style="grid-template-columns:repeat(${cols}, minmax(0, 1fr));">${grid}</div>
                 <div class="pbc-foot"${pb.finished ? ' hidden' : ''}><!-- ボードを終えたら判定の並びは出さない（前は灰色の〇✕が押せそうに残っていた） -->
                     <div class="pbc-sel">
                         ${selPanel ? `<b>${pb.board ? `${esc(selPanel.label)} ${esc(selPanel.pts ?? '')}点` : `${pb.sel + 1}番`}</b> ${pb.board ? '' : esc(selPanel.label)}${pb.panelQ && selPanel.pq ? `<div class="pbc-pq">${esc(selPanel.pq)}</div>` : ' '}<span class="pbc-a">${esc(selPanel.answer)}</span>` : `<span class="pbc-none">${pb.say ? '' : 'パネル未選択'}</span>`}
@@ -1534,10 +1539,28 @@ App.PanelBoard = {
             // 文字の大きさは盤の全部のパネルでそろえる（一番長い問題文に合わせる。前は長いパネルだけ小さく、ばらついた 2026-12-20）
             const maxLen = Math.max(0, ...panels.map(p => (p && p.label ? String(p.label).length : 0)));
             const labelCls = maxLen > 12 ? ' pbv-long pbv-xlong' : maxLen > 8 ? ' pbv-long' : '';
+            // 答えで開くパネル: 開いた答えをマスの大きさに合わせて1〜2行に収める（前は上に番号の分のすき間が残り、7×7で答えが下で切れた 2026-12-23 持ち主）
+            //   マスの幅・高さは 16:9 の舞台（高さ=100）での見積もり。答えの「（19位）」は入る時だけ小さく下に
+            const cellW = (167 - (cols - 1) * 1.6) / cols - 2.4, cellH = (69 - (rows - 1) * 1.6) / rows - 1.6;
+            const textW = (t) => [...String(t)].reduce((n, ch) => n + (/[ -~｡-ﾟ]/.test(ch) ? 0.55 : 1), 0);
+            const fitAns = (t, h) => {
+                const L = Math.max(1, textW(t));
+                let best = 0;
+                for (let n = 1; n <= 3; n++) best = Math.max(best, Math.min(cellW * 0.94 / Math.ceil(L / n), h / (n * 1.18)));
+                return Math.min(best, fontPx * 1.2);
+            };
+            const sayAns = (ans) => {
+                const [a, sub] = App.PanelBoard.splitAns(ans);
+                const full = fitAns(a, cellH);
+                const withSub = sub ? fitAns(a, cellH - 2.8) : 0;
+                const showSub = sub && withSub >= full * 0.7;
+                const f = showSub ? withSub : full;
+                return `<span class="pbv-ans" style="font-size:${f.toFixed(2)}cqh">${esc(a)}</span>${showSub ? `<span class="pbv-sub" style="font-size:${Math.min(2.4, f * 0.6).toFixed(2)}cqh">${esc(sub)}</span>` : ''}`;
+            };
             mainText.innerHTML = `
-                <div class="pbv" style="--pb-accent:${accent}; --pb-text:${d.cTextColor || '#fff'}; ${App.PanelBoard.vars(d)}">
+                <div class="pbv${pb.say ? ' pbv-say' : ''}" style="--pb-accent:${accent}; --pb-text:${d.cTextColor || '#fff'}; ${App.PanelBoard.vars(d)}">
                     <div class="pbv-theme">${esc(pb.theme || q.q || '')}</div>
-                    <div class="pbv-grid" style="grid-template-columns:repeat(${cols}, 1fr); grid-template-rows:repeat(${rows}, 1fr); font-size:${fontPx}cqh;">
+                    <div class="pbv-grid" style="grid-template-columns:repeat(${cols}, minmax(0, 1fr)); grid-template-rows:repeat(${rows}, minmax(0, 1fr)); font-size:${fontPx}cqh;">
                         ${panels.map((p, i) => {
                             if (p.blank) return '<div class="pbv-blank"></div>'; // 空きのマス（陣取り）— 薄い四角で盤面の形を見せる（前は何も描かず、3×3で3枚だけ書くと横一列に見えた）
                             const cls = p.r === 'ok' ? 'ok' : p.r === 'closed' ? 'closed' : (p.answer ? 'revealed' : '');
@@ -1552,6 +1575,8 @@ App.PanelBoard = {
                                 ${!pb.say && (p.label || faceImg || (p.answer !== null && p.answer !== undefined)) ? `<span class="pbv-no">${i + 1}</span>` : ''}
                                 ${!pb.board && !pb.countScore && p.pts !== null && p.pts !== undefined && p.pts !== '' && !isNaN(Number(p.pts)) ? `<span class="pbv-pts">${esc(p.pts)}点</span>` : ''}
                                 ${p.stamp ? `${faceImg || p.label ? face : ''}<span class="pbv-stamp">${esc(p.stamp)}</span>${p.by && p.r === 'ok' ? `<span class="pbv-sub">${esc(p.by)}</span>` : ''}`
+                                : pb.say && p.answer !== null && p.answer !== undefined && !(q.panels && q.panels[i] && q.panels[i].img)
+                                    ? sayAns(p.answer)
                                 : p.answer !== null && p.answer !== undefined
                                     ? `${(q.panels && q.panels[i] && q.panels[i].img) ? `<img class="pbv-img" src="${q.panels[i].img}" alt="">` : ''}<span class="pbv-ans">${esc(p.answer)}</span><span class="pbv-sub">${[p.label, p.by && p.r === 'ok' ? p.by : ''].filter(Boolean).map(esc).join('・')}</span>`
                                     : face}
@@ -1759,14 +1784,23 @@ function renderPlayerPanelBoard(st, p) {
         openIdx.forEach(i => { if (!mem.list.includes(i) && i !== last.idx) mem.list.push(i); });
         if (openIdx.includes(last.idx) && mem.list[mem.list.length - 1] !== last.idx) { mem.list = mem.list.filter(i => i !== last.idx); mem.list.push(last.idx); }
         const total = panels.filter(pp => pp && !pp.blank).length;
-        const dots = panels.map((pp) => pp && pp.blank ? '<i class="pbs-dot is-blank"></i>' : `<i class="pbs-dot${isOpen(pp) ? ' on' : ''}"${pp && pp.c ? ` style="background:${pp.c}"` : ''}></i>`).join('');
-        const split = (t) => { const m = String(t ?? '').match(/^(.*?)\s*[（(]([^（()）]*)[）)]\s*$/); return m && m[1] ? [m[1], m[2]] : [String(t ?? ''), '']; };
+        // 開いたマスを押すと、その答えをふきだしで出す（2026-12-23 持ち主「マス押したら、どの会社か？がわかるだけで、だいぶわかりやすい」）
+        //   開いていないマスは何も出さない（答えはまだ届いていない）。新しい答えが開いたら、ふきだしは閉じる
+        const pick = window._pbSayPick && window._pbSayPick.key === key && window._pbSayPick.n === openIdx.length && isOpen(panels[window._pbSayPick.i]) ? window._pbSayPick.i : null;
+        if (pick === null) window._pbSayPick = null;
+        const ansOf = (pp) => App.PanelBoard.splitAns(pp.answer !== null && pp.answer !== undefined && pp.answer !== '' ? pp.answer : (pp.label || ''));
+        const dots = panels.map((pp, i) => pp && pp.blank ? '<i class="pbs-dot is-blank"></i>' : `<i class="pbs-dot${isOpen(pp) ? ' on' : ''}${pick === i ? ' is-pick' : ''}" data-i="${i}"${pp && pp.c ? ` style="background:${pp.c}"` : ''}></i>`).join('');
         const rows = mem.list.slice().reverse().map((i, k) => {
             const pp = panels[i] || {};
-            const [a, sub] = split(pp.answer !== null && pp.answer !== undefined && pp.answer !== '' ? pp.answer : (pp.label || ''));
-            return `<div class="pbs-row${k === 0 ? ' is-new' : ''}"${pp.c ? ` style="--own:${pp.c}"` : ''}><i>${i + 1}</i><b>${esc(a)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div>`;
+            const [a, sub] = ansOf(pp);
+            return `<div class="pbs-row${k === 0 ? ' is-new' : ''}${pick === i ? ' is-pick' : ''}" data-i="${i}"${pp.c ? ` style="--own:${pp.c}"` : ''}><i>${i + 1}</i><b>${esc(a)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div>`;
         }).join('');
-        gridHtml = `<div class="pbs-wrap"><div class="pbs-top"><div class="pbs-map" style="grid-template-columns:repeat(${cols}, 1fr)">${dots}</div>`
+        let tip = '';
+        if (pick !== null) {
+            const [a, sub] = ansOf(panels[pick] || {});
+            tip = `<div class="pbs-tip" data-i="${pick}"><i>${pick + 1}</i><b>${esc(a)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div>`;
+        }
+        gridHtml = `<div class="pbs-wrap"><div class="pbs-top"><div class="pbs-map" style="grid-template-columns:repeat(${cols}, 1fr)">${dots}${tip}</div>`
             + `<div class="pbs-count"><b>${openIdx.length}</b><span>/ ${total}</span><small>開いた</small></div></div>`
             + `<div class="pbs-list">${rows}</div></div>`;
     } else if (pb.board) {
@@ -1788,6 +1822,47 @@ function renderPlayerPanelBoard(st, p) {
             box.querySelectorAll('.pbp-panel').forEach(x => x.classList.toggle('sel', x === b));
         };
     });
+    const map = box.querySelector('.pbs-map');
+    if (map) {
+        // ふきだしをマスの上（一番上の段は下）に置く。盤の外へはみ出さないよう左右を寄せる
+        const tipEl = map.querySelector('.pbs-tip');
+        const dot = tipEl && map.querySelector(`.pbs-dot[data-i="${tipEl.dataset.i}"]`);
+        if (dot) {
+            const mr = map.getBoundingClientRect(), dr = dot.getBoundingClientRect(), wr = box.getBoundingClientRect();
+            const tw = tipEl.offsetWidth, th = tipEl.offsetHeight;
+            const cx = dr.left + dr.width / 2;
+            const left = Math.max(wr.left + 8, Math.min(wr.right - 8 - tw, cx - tw / 2));
+            const below = dr.top - th - 8 < wr.top;
+            tipEl.style.left = `${left - mr.left}px`;
+            tipEl.style.top = below ? `${dr.bottom - mr.top + 8}px` : `${dr.top - mr.top - th - 8}px`;
+            tipEl.style.setProperty('--ax', `${cx - left}px`);
+            tipEl.classList.toggle('is-below', below);
+        }
+        const key = `${pb.theme || ''}|${panels.length}`;
+        const openN = map.querySelectorAll('.pbs-dot.on').length;
+        const cells = [...map.querySelectorAll('.pbs-dot[data-i]')];
+        // 押した所に一番近い開いたマス（小さな点なので、すき間を押しても拾う）
+        const nearest = (x, y) => {
+            let best = null, bd = Infinity;
+            cells.forEach(c => { const r = c.getBoundingClientRect(); const d = Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2)); if (d < bd) { bd = d; best = c; } });
+            return best && bd <= best.getBoundingClientRect().width * 1.2 ? best : null;
+        };
+        const show = (i) => {
+            const cur = window._pbSayPick && window._pbSayPick.i;
+            window._pbSayPick = (i === null || i === cur) ? null : { key, i, n: openN };
+            renderPlayerPanelBoard(st, p);
+        };
+        box.onclick = (e) => {
+            if (e.target.closest('.pbs-tip')) return show(null);
+            const row = e.target.closest('.pbs-row');
+            if (row) return show(parseInt(row.dataset.i));
+            if (e.target.closest('.pbs-map')) {
+                const c = nearest(e.clientX, e.clientY);
+                return show(c && c.classList.contains('on') ? parseInt(c.dataset.i) : null);
+            }
+            if (window._pbSayPick) show(null);
+        };
+    } else box.onclick = null;
     const bz = box.querySelector('.pbp-buzz');
     if (bz) bz.onclick = () => { const real = document.getElementById('player-buzz-btn'); if (real) { real.disabled = false; real.click(); } bz.disabled = true; bz.classList.add('is-lit'); };
 }

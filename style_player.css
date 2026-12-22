@@ -2348,10 +2348,21 @@ body.pl-mon #player-lobby-msg .pl-lobby-lamp { margin-top: 20px; }
 /* 答えで開くパネル: 盤は描かず、小さな地図と「開いた 6 / 49」、開いた答えを新しい順に大きく（2026-12-22 持ち主が案Cを選んだ） */
 #player-panelboard .pbs-wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 14px; }
 #player-panelboard .pbs-top { display: flex; align-items: center; justify-content: center; gap: 18px; }
-#player-panelboard .pbs-map { display: grid; gap: 4px; width: min(46%, 150px); }
+#player-panelboard .pbs-map { position: relative; display: grid; gap: 4px; width: min(46%, 150px); cursor: pointer; -webkit-tap-highlight-color: transparent; }
 #player-panelboard .pbs-dot { aspect-ratio: 1; border-radius: 3px; background: #2a2a31; }
 #player-panelboard .pbs-dot.on { background: var(--pl-gold2, #e8c76f); }
 #player-panelboard .pbs-dot.is-blank { background: transparent; }
+/* 開いたマスを押した時: そのマスに白い輪、上にふきだしで答え、下の一覧の行も明るく（2026-12-23） */
+#player-panelboard .pbs-dot.is-pick { box-shadow: 0 0 0 2px #f4f4f5; }
+#player-panelboard .pbs-tip { position: absolute; z-index: 5; display: flex; align-items: baseline; gap: 8px; max-width: min(78vw, 320px); width: max-content; padding: 10px 14px; box-sizing: border-box; border-radius: 12px; background: var(--pl-gold2, #e8c76f); color: #18181b; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); cursor: pointer; animation: pbsTip 0.12s ease-out; }
+#player-panelboard .pbs-tip::after { content: ''; position: absolute; left: var(--ax, 50%); top: 100%; margin-left: -7px; border: 7px solid transparent; border-top-color: var(--pl-gold2, #e8c76f); }
+#player-panelboard .pbs-tip.is-below::after { top: auto; bottom: 100%; border-top-color: transparent; border-bottom-color: var(--pl-gold2, #e8c76f); }
+#player-panelboard .pbs-tip i { flex: none; font-style: normal; font-family: var(--pl-num, sans-serif); font-size: 14px; opacity: 0.7; }
+#player-panelboard .pbs-tip b { min-width: 0; font-size: 20px; font-weight: 900; line-height: 1.25; overflow-wrap: anywhere; }
+#player-panelboard .pbs-tip small { flex: none; font-size: 13px; font-weight: 700; opacity: 0.75; }
+@keyframes pbsTip { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+#player-panelboard .pbs-row.is-pick { background: rgba(255, 255, 255, 0.14); }
+#player-panelboard .pbs-row { cursor: pointer; }
 #player-panelboard .pbs-count { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
 #player-panelboard .pbs-count b { font-family: var(--pl-num, sans-serif); font-size: 44px; font-weight: 600; line-height: 1; color: var(--pl-gold2, #e8c76f); }
 #player-panelboard .pbs-count span { font-family: var(--pl-num, sans-serif); font-size: 20px; color: #a1a1aa; }
