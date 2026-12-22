@@ -258,12 +258,37 @@ window.App.Viewer = {
             if (window.App.Themes && window.App.Themes.forQuestion) this.questions = this.questions.map(q => window.App.Themes.forQuestion(q));
             this.preloadBgm();
         };
-        refs.images.on('value', snap => {
-            roomImages = snap.val();
-            resolveQuestions();
-        });
+        // 解答者のスマホの上に入れるモニター（embed）は音を鳴らさない — 効果音・BGM の中身は受け取らず、
+        //   背景・ロゴの絵だけを1つずつ取る（前は全員のスマホが音のデータまで全部を受け取っていて重かった）
+        const embed = !!window.__embedMonitor;
+        const PIC_KEYS = ['bgImage', 'logoImage'];
+        let picFor = null; // どのセットの絵を取ったか（セットが替わったら取り直す）
+        const fetchPictures = () => {
+            const key = JSON.stringify((Array.isArray(rawQuestions) ? rawQuestions : Object.values(rawQuestions || {})).map(q => q && q.design ? PIC_KEYS.map(k => q.design[k] || '') : 0));
+            if (key === picFor) return;
+            picFor = key;
+            roomImages = [];
+            const need = new Set();
+            (Array.isArray(rawQuestions) ? rawQuestions : Object.values(rawQuestions || {})).forEach(q => {
+                PIC_KEYS.forEach(k => { const i = window.App.SetImages.refIndex(q && q.design && q.design[k]); if (i >= 0) need.add(i); });
+            });
+            need.forEach(i => {
+                refs.images.child(String(i)).once('value', s => {
+                    if (picFor !== key) return;
+                    roomImages[i] = s.val() || '';
+                    resolveQuestions();
+                });
+            });
+        };
+        if (!embed) {
+            refs.images.on('value', snap => {
+                roomImages = snap.val();
+                resolveQuestions();
+            });
+        }
         refs.questions.on('value', snap => {
             rawQuestions = snap.val() || [];
+            if (embed) fetchPictures();
             resolveQuestions();
         });
 
