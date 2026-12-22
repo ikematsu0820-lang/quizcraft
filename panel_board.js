@@ -1706,7 +1706,29 @@ function renderPlayerPanelBoard(st, p) {
         </button>`;
     };
     let gridHtml;
-    if (pb.board) {
+    if (say && !pb.board) {
+        // 答えで開く: 解答者は押す物がないので盤を描かず、開いた答えを大きく（2026-12-22 持ち主が案Cを選んだ — 7×7で答えが「…」で切れ、選ぶパネルと見分けがつかなかった）
+        //   上に小さな地図（開いた所が金・取った人の色）と「開いた 6 / 49」、下に開いた答えを新しい順（一番新しいのを大きく）
+        const cols = pb.lineCols || Math.min(7, App.PanelBoard.cols(panels.length));
+        const isOpen = (pp) => pp && !pp.blank && (pp.r === 'ok' || (pp.answer !== null && pp.answer !== undefined && pp.answer !== ''));
+        const key = `${pb.theme || ''}|${panels.length}`;
+        const mem = (window._pbSayOrder && window._pbSayOrder.key === key) ? window._pbSayOrder : (window._pbSayOrder = { key, list: [] });
+        const openIdx = panels.map((pp, i) => (isOpen(pp) ? i : -1)).filter(i => i >= 0);
+        mem.list = mem.list.filter(i => openIdx.includes(i));
+        openIdx.forEach(i => { if (!mem.list.includes(i) && i !== last.idx) mem.list.push(i); });
+        if (openIdx.includes(last.idx) && mem.list[mem.list.length - 1] !== last.idx) { mem.list = mem.list.filter(i => i !== last.idx); mem.list.push(last.idx); }
+        const total = panels.filter(pp => pp && !pp.blank).length;
+        const dots = panels.map((pp) => pp && pp.blank ? '<i class="pbs-dot is-blank"></i>' : `<i class="pbs-dot${isOpen(pp) ? ' on' : ''}"${pp && pp.c ? ` style="background:${pp.c}"` : ''}></i>`).join('');
+        const split = (t) => { const m = String(t ?? '').match(/^(.*?)\s*[（(]([^（()）]*)[）)]\s*$/); return m && m[1] ? [m[1], m[2]] : [String(t ?? ''), '']; };
+        const rows = mem.list.slice().reverse().map((i, k) => {
+            const pp = panels[i] || {};
+            const [a, sub] = split(pp.answer !== null && pp.answer !== undefined && pp.answer !== '' ? pp.answer : (pp.label || ''));
+            return `<div class="pbs-row${k === 0 ? ' is-new' : ''}"${pp.c ? ` style="--own:${pp.c}"` : ''}><i>${i + 1}</i><b>${esc(a)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div>`;
+        }).join('');
+        gridHtml = `<div class="pbs-wrap"><div class="pbs-top"><div class="pbs-map" style="grid-template-columns:repeat(${cols}, 1fr)">${dots}</div>`
+            + `<div class="pbs-count"><b>${openIdx.length}</b><span>/ ${total}</span><small>開いた</small></div></div>`
+            + `<div class="pbs-list">${rows}</div></div>`;
+    } else if (pb.board) {
         // パネル: ジャンルの帯の下に、点の小さい順
         const L = App.PanelBoard.boardLayout(panels);
         gridHtml = `<div class="pbp-grid" style="grid-template-columns:repeat(${L.cols}, minmax(0, 1fr));">${L.cats.map((c, ci) => `<div class="pbp-cat" style="background:${App.PanelBoard.CAT_COLORS[ci % App.PanelBoard.CAT_COLORS.length]};">${esc(c)}</div>`).join('')}${L.cells.map(row => row.map(i => i === null ? '<div></div>' : btn(panels[i], i)).join('')).join('')}</div>`;
