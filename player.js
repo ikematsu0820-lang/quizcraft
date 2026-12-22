@@ -2475,6 +2475,7 @@ function renderPlayerQuestion(q, roomId, playerId) {
             choiceList.style.setProperty('--pcl-rows', pRows);
         }
         // 文字の無い選択肢（記号だけ・画像だけ）は大きな記号のキー
+        if (isDobonMode) choiceList.classList.add('pcl-cards'); // カード（ドボン）はトランプの形の札
         if (!isOx && !isDobonMode && choices.every(c => !String(c.text || '').replace(/<[^>]*>/g, '').trim() || (Array.isArray(q.cImg) && q.cImg[c.originalIndex] && !playerImagesOff(q)))) choiceList.classList.add('pcl-keys');
 
         choices.forEach((item, i) => {
@@ -2650,7 +2651,6 @@ function renderPlayerQuestion(q, roomId, playerId) {
             const btnContainer = document.createElement('div');
             btnContainer.className = 'sort-pick-list'; // 横長の画面では枠の右に並べる（style_player.css）
             btnContainer.style.display = 'grid';
-            btnContainer.style.gap = '10px';
             inputCont.appendChild(btnContainer);
 
             let currentSelection = []; // Array of labels
@@ -2679,27 +2679,9 @@ function renderPlayerQuestion(q, roomId, playerId) {
 
             zipped.forEach((itemData) => {
                 const btn = document.createElement('button');
-                btn.className = 'btn-choice-block'; // Re-use choice button style or similar
-                btn.style.display = 'flex';
-                btn.style.justifyContent = 'space-between';
-                btn.style.alignItems = 'center';
-                // 色はCSSの値で（PCは暗い面 — style_player.css の --pls-*）
-                btn.style.border = 'var(--pls-line, 2.5px solid #d4d8e0)';
-                btn.style.borderLeft = '6px solid var(--pl-accent, #2979ff)';
-                btn.style.background = 'var(--pls-bg, #ffffff)';
-                btn.style.color = 'var(--pls-ink, #1a1a2e)';
-                btn.style.borderRadius = '12px';
-                btn.style.width = '100%';
-                btn.style.marginBottom = '0';
-                btn.style.fontSize = '1.05em';
-                btn.style.fontWeight = '700';
-                btn.style.padding = '14px 16px';
-                btn.style.boxShadow = '0 2px 6px rgba(0,0,0,0.07)';
-                btn.style.transition = 'all 0.15s ease';
-                btn.style.cursor = 'pointer';
-
+                btn.className = 'btn-choice-block sort-pick-btn';
                 // 上の枠に入る記号（A〜）を項目にも付ける — 枠に「B D A C」と出ても、どれがBか分かるように
-                btn.innerHTML = `<span style="display:flex; align-items:center; gap:10px;"><b style="flex:none; display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; border-radius:8px; background:var(--pl-accent, #2979ff); color:var(--pl-on-accent, #fff); font-size:0.9em;">${itemData.label}</b><span>${itemData.txt}</span></span>`;
+                btn.innerHTML = `<b>${itemData.label}</b><span>${itemData.txt}</span>`;
 
                 btn.onclick = () => {
                     if (currentSelection.includes(itemData.label)) return; // Already selected
@@ -2726,7 +2708,6 @@ function renderPlayerQuestion(q, roomId, playerId) {
             const resetBtn = document.createElement('button');
             resetBtn.textContent = 'やり直す';
             resetBtn.className = 'btn-dark btn-block sort-reset';
-            resetBtn.style.marginTop = '15px';
             resetBtn.onclick = () => {
                 currentSelection = [];
                 updateSlots();
@@ -2741,7 +2722,6 @@ function renderPlayerQuestion(q, roomId, playerId) {
             submitBtn.className = 'btn-block btn-disabled sort-submit';
             submitBtn.textContent = '送信';
             submitBtn.disabled = true;
-            submitBtn.style.marginTop = '10px';
             submitBtn.onclick = () => {
                 if (currentSelection.length !== n) return;
                 submitAnswer(roomId, playerId, currentSelection.join(''));
@@ -2750,11 +2730,7 @@ function renderPlayerQuestion(q, roomId, playerId) {
 
         } else {
             // --- Drag & Drop Mode (>= 6 items) ---
-            const helpText = document.createElement('div');
-            helpText.className = 'player-sort-help';
-            helpText.innerHTML = '項目をドラッグして正しい順に入れ替えてください';
-            inputCont.appendChild(helpText);
-
+            // 説明の文はやめた — 行の左の番号と、つまみの印で分かる（2026-12-22 解答者画面の新しい型）
             const sortList = document.createElement('div');
             sortList.id = 'player-sortable-list';
             sortList.className = 'sortable-list';
@@ -2764,8 +2740,10 @@ function renderPlayerQuestion(q, roomId, playerId) {
                 item.className = 'sortable-item';
                 item.dataset.label = itemData.label;
                 item.innerHTML = `
-                    <div class="sortable-handle">☰</div>
+                    <i class="sortable-no"></i>
+                    <b class="sortable-mark">${itemData.label}</b>
                     <div class="sortable-content">${itemData.txt}</div>
+                    <div class="sortable-handle">${PL.ic('grid')}</div>
                 `;
                 sortList.appendChild(item);
             });
@@ -2782,9 +2760,8 @@ function renderPlayerQuestion(q, roomId, playerId) {
             }
 
             const submitBtn = document.createElement('button');
-            submitBtn.className = 'btn-primary btn-block';
+            submitBtn.className = 'btn-primary btn-block sort-submit';
             submitBtn.textContent = '送信';
-            submitBtn.style.marginTop = '20px';
             submitBtn.onclick = () => {
                 const sortedItems = sortList.querySelectorAll('.sortable-item');
                 let answer = "";
@@ -2829,7 +2806,7 @@ function renderPlayerQuestion(q, roomId, playerId) {
             // multi_oral
             const helpText = document.createElement('div');
             helpText.className = 'player-sort-help oral-help';
-            helpText.innerHTML = '口頭で解答してください。<br>判定は司会者が行います。';
+            helpText.innerHTML = `${PL.ic('user')}<b>口頭で答える</b>`;
             inputCont.appendChild(helpText);
         }
 
@@ -2862,18 +2839,14 @@ function renderPlayerQuestion(q, roomId, playerId) {
     else if (q.type === 'free_oral') {
         const helpText = document.createElement('div');
         helpText.className = 'player-sort-help oral-help';
-        helpText.innerHTML = '口頭で解答してください。<br>判定は司会者が行います。';
+        helpText.innerHTML = `${PL.ic('user')}<b>口頭で答える</b>`;
         inputCont.appendChild(helpText);
     }
     else if (window.App && window.App.RuleEngine && window.App.RuleEngine.wikiOn(roomConfig, q) && window.App.WikiSearch) {
         // Wiki検索 — 記事を検索して選び、「送信」で決める（押しただけでは送らない。文字を変えたら選び直し）
         //   早押しの「書く→押す」は、選んだ記事を押した時に送る（_currentPad と同じ形）
         const w = q.wiki || {};
-        const nameTag = document.createElement('div');
-        nameTag.className = 'player-input-name-tag';
-        nameTag.textContent = `${myName} さんの解答`;
-        nameTag.style.cssText = 'text-align:center; font-size:0.85em; color:#94a3b8; margin-bottom:8px; font-weight:600;';
-        inputCont.appendChild(nameTag);
+        // 「◯◯ さんの解答」の見出しはやめた（上の帯に名前がある 2026-12-22）
         const sub = document.createElement('button');
         sub.id = 'written-submit-btn';
         sub.className = 'btn-primary btn-block ws-send';
@@ -2916,11 +2889,7 @@ function renderPlayerQuestion(q, roomId, playerId) {
         const near = !!roomConfig.nearPin;
         const unit = near && RE ? RE.nearUnit(q) : '';
         // 一斉 × キーボード — 打って送る（司会者が一覧で〇✕。正解と同じ文字は先に〇が付く）
-        const nameTag = document.createElement('div');
-        nameTag.className = 'player-input-name-tag';
-        nameTag.textContent = `${myName} さんの解答`;
-        nameTag.style.cssText = 'text-align:center; font-size:0.85em; color:#94a3b8; margin-bottom:8px; font-weight:600;';
-        inputCont.appendChild(nameTag);
+        // 「◯◯ さんの解答」の見出しはやめた（上の帯に名前がある 2026-12-22）
         const row = document.createElement('div');
         row.className = 'kb-answer';
         const inp = document.createElement('input');
@@ -2946,7 +2915,32 @@ function renderPlayerQuestion(q, roomId, playerId) {
         // 時間切れの直前に、打ちかけの答えを送る（ノンストップの10秒で書きかけが消えた — テスター67）
         _kbAutoSend = () => { if (inp.isConnected && !inp.disabled && inp.value.trim()) send(); };
         inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); send(); } });
-        if (unit) {
+        if (near) {
+            // 数字予想: 黒い表示板に金の数字、下に数字のキー（スマホは端末のキーボードを出さない）
+            row.classList.add('is-near');
+            if (window.App && App.SearchPad && App.SearchPad.touch()) inp.inputMode = 'none';
+            const disp = document.createElement('div');
+            disp.className = 'kb-near-disp';
+            disp.appendChild(inp);
+            if (unit) { const u = document.createElement('span'); u.className = 'kb-answer-unit'; u.textContent = unit; disp.appendChild(u); }
+            const keys = document.createElement('div');
+            keys.className = 'kb-near-keys';
+            ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', 'del'].forEach(k => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'kb-near-key' + (k === 'del' ? ' is-del' : '');
+                if (k === 'del') { b.innerHTML = PL.ic('erase'); b.setAttribute('aria-label', '1文字消す'); } else b.textContent = k;
+                b.onclick = () => {
+                    if (inp.disabled) return;
+                    if (k === 'del') inp.value = inp.value.slice(0, -1);
+                    else if (inp.value.length < 14 && !(k === '.' && inp.value.includes('.'))) inp.value += k;
+                };
+                keys.appendChild(b);
+            });
+            sub.className = 'btn-primary btn-block kb-near-send';
+            sub.innerHTML = `${PL.ic('send')}送信`;
+            row.append(disp, keys, sub);
+        } else if (unit) {
             const u = document.createElement('span');
             u.className = 'kb-answer-unit';
             u.textContent = unit;
@@ -2962,11 +2956,7 @@ function renderPlayerQuestion(q, roomId, playerId) {
         // player's own name directly above the pad (near the bottom of the
         // screen, where their thumb already is) as a clear "this is your
         // answer" cue.
-        const nameTag = document.createElement('div');
-        nameTag.className = 'player-input-name-tag';
-        nameTag.textContent = `${myName} さんの解答`;
-        nameTag.style.cssText = 'text-align:center; font-size:0.85em; color:#94a3b8; margin-bottom:8px; font-weight:600;';
-        inputCont.appendChild(nameTag);
+        // 「◯◯ さんの解答」の見出しはやめた（上の帯に名前がある 2026-12-22）
 
         const pad = createHandwritingCanvas();
         inputCont.appendChild(pad.el);
@@ -3041,13 +3031,14 @@ function createHandwritingCanvas() {
     const canvas = document.createElement('canvas');
     canvas.className = 'hw-canvas';
     canvas.height = CANVAS_H;
-    canvas.style.cssText = `display:block; width:100%; height:${CANVAS_H}px; background:#fff; border:2px solid #ccc; border-radius:12px; touch-action:none; cursor:crosshair;`;
+    canvas.style.cssText = `display:block; width:100%; height:${CANVAS_H}px; background:#fff; touch-action:none; cursor:crosshair;`; // 枠と角はCSS（style_player.css .hw-canvas）
     wrap.appendChild(canvas);
 
     const clearBtn = document.createElement('button');
     clearBtn.type = 'button';
-    clearBtn.textContent = 'クリア';
-    clearBtn.style.cssText = 'margin-top:6px; padding:6px 14px; background:rgba(0,0,0,0.05); border:1px solid rgba(0,0,0,0.15); border-radius:8px; color:var(--color-text-sub); font-size:0.85em; cursor:pointer;';
+    clearBtn.className = 'hw-clear';
+    clearBtn.innerHTML = `${PL.ic('erase')}<span>消す</span>`;
+    clearBtn.setAttribute('aria-label', '書いた物を消す');
     wrap.appendChild(clearBtn);
 
     const ctx = canvas.getContext('2d');

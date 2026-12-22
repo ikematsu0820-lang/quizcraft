@@ -1644,24 +1644,26 @@ function renderPlayerPanelBoard(st, p) {
     const mine = (st.currentAnswerer === myPlayerId || picker) && !pb.finished;
     const out = p.isAlive === false || p.cleared;
     let status;
-    if (pb.finished) status = '<div class="pbp-status">このボードは終了しました</div>';
-    else if (picker) status = '<div class="pbp-status mine">次のパネルを選ぶ<small>前の問題の正解者の特典</small></div>';
-    else if (pb.chooser && (pb.sel === null || pb.sel === undefined)) status = `<div class="pbp-status">${esc(pb.chooserName || '---')} さんが次のパネルを選択中</div>`;
+    // 解答者画面の新しい型（2026-12-22）: 説明の文はやめて、ランプのように一言で
+    if (pb.finished) status = '<div class="pbp-status">終了</div>';
+    else if (picker) status = '<div class="pbp-status mine">パネルを選ぶ</div>';
+    else if (pb.chooser && (pb.sel === null || pb.sel === undefined)) status = `<div class="pbp-status">${esc(pb.chooserName || '---')} さんが選択中</div>`;
     else if (mine) {
         // パネル（ボード）は番号がないので、ジャンルと点で伝える
         const selName = (i) => pb.board ? `${(panels[i] && panels[i].label) || ''} ${(panels[i] && panels[i].pts) ?? ''}点` : `${i + 1}番`;
         const hasSel = pb.sel !== null && pb.sel !== undefined;
         status = pb.board
-            ? `<div class="pbp-status mine">あなたの番${hasSel ? `<small>${esc(selName(pb.sel))}を選択中</small>` : '<small>パネルを押して、答えは口頭で</small>'}</div>`
-            : `<div class="pbp-status mine">あなたの番${hasSel ? `<small>${pb.sel + 1}番を選択中</small>` : '<small>パネルを押して、答えは口頭で</small>'}</div>`;
+            ? `<div class="pbp-status mine">あなたの番${hasSel ? `<small>${esc(selName(pb.sel))}</small>` : ''}</div>`
+            : `<div class="pbp-status mine">あなたの番${hasSel ? `<small>${pb.sel + 1}番</small>` : ''}</div>`;
     }
-    else if (st.isBuzzActive && !out) status = '<div class="pbp-status"><button type="button" class="pbp-buzz">PUSH!</button></div>';
+    else if (st.isBuzzActive && !out) status = '<div class="pbp-status is-buzz"><button type="button" class="pbp-buzz" aria-label="早押しボタン"></button></div>';
     else status = `<div class="pbp-status">${st.currentAnswererName ? `${esc(st.currentAnswererName)} さんが解答中` : '解答者を待っています'}</div>`;
     // 自分の判定の結果（前は不正解でも何も出なかった）
     const last = pb.last || {};
     if (last.pid === myPlayerId && !pb.finished) {
-        const res = last.ok ? `<div class="pbp-res ok">正解　+${esc(last.pts ?? 0)}${pb.countScore ? '枚' : '点'}${last.flips ? `<small>${last.flips.length}枚裏返し</small>` : ''}</div>`
-            : `<div class="pbp-res ng">${last.timeout ? '時間切れ' : '不正解'}${last.pts ? `　${esc(last.pts)}点` : ''}</div>`;
+        const stp = (k) => (typeof PL !== 'undefined' ? PL.stamp(k) : '');
+        const res = last.ok ? `<div class="pbp-res ok">${stp('good')}<b>正解</b><em>+${esc(last.pts ?? 0)}${pb.countScore ? '枚' : '点'}</em>${last.flips ? `<small>${last.flips.length}枚裏返し</small>` : ''}</div>`
+            : `<div class="pbp-res ng">${stp('bad')}<b>${last.timeout ? '時間切れ' : '不正解'}</b>${last.pts ? `<em>${esc(last.pts)}点</em>` : ''}</div>`;
         status = res + status;
     }
     const selP = pb.selQ && pb.sel !== null && pb.sel !== undefined ? panels[pb.sel] : null;
@@ -1697,5 +1699,5 @@ function renderPlayerPanelBoard(st, p) {
         };
     });
     const bz = box.querySelector('.pbp-buzz');
-    if (bz) bz.onclick = () => { const real = document.getElementById('player-buzz-btn'); if (real) { real.disabled = false; real.click(); } bz.disabled = true; bz.textContent = '判定中…'; };
+    if (bz) bz.onclick = () => { const real = document.getElementById('player-buzz-btn'); if (real) { real.disabled = false; real.click(); } bz.disabled = true; bz.classList.add('is-lit'); };
 }

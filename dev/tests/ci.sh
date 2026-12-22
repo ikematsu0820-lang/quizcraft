@@ -97,7 +97,7 @@ SEQ=ng,ok CASE=assoc CONF='{"mode":"nominate"}' run turn_skip "4 .*答える人�
 SEQ=a0,a0,ng,a0 CASE=multi run turn_skip "reveal_player 解答者=- A（仮）:2/win B（仮）:1/win あなた:0"
 HOLD=30 WAIT=2600 SEQ=a0,ng,a0 CASE=multi CONF='{"mode":"buzz"}' run turn_skip "answering 解答者=- .*/lose.* 1 りんご 2 "
 KINDS=panel,pnom run trial_games "pnom 6 .*あなた:[123]0"
-run game_switch_flow "card none | msg あなたの番パネルを押して、答えは口頭で | res 不正解 | board false/false | dout アキラ>ベン>アキラ | judge hidden"
+run game_switch_flow "card none | msg あなたの番 | res 不正解 | board false/false | dout アキラ>ベン>アキラ | judge hidden"
 run near_pin "make 数字予想/normal/true/free_written exact=true | unit m | auto 赤井:lose 青木:lose 黄田:lose あなた:win | order あなた,青木,黄田,赤井 | pts 赤井:0 青木:0 黄田:0 あなた:3"
 run near_rank "rules near/0/3/ | auto 赤井:lose 青木:win 黄田:win あなた:win | order あなた,青木,黄田,赤井 | pts 赤井:0 青木:3 黄田:3 あなた:7"
 run turn_rules "指名する人: 1問目 司会者 | 2問目 たろう | 解答者 あなたが指名する番/じろう さんが指名中/司会者の指名を待っています"

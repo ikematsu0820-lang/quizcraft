@@ -425,6 +425,8 @@ App.RankPick = {
                 const d = items.find(x => x.label === pick[i]);
                 return `<div class="sort-seq-slot${d ? ' on' : ''}"><i>${ordered() ? i + 1 : '・'}</i>${d ? `<b>${d.label}</b><span>${esc(d.txt)}</span>` : '<span></span>'}</div>`;
             }).join('');
+            // 順位予想の上位2〜3位は表彰台の形（1位を真ん中に高く。並べ替えには使わない 2026-12-22）
+            slots.classList.toggle('rp-podium', mode !== 'hb' && ordered() && n >= 2 && n <= 3);
             grid.querySelectorAll('button').forEach(b => {
                 const on = pick.includes(b.dataset.l);
                 b.classList.toggle('rp-picked', on);

@@ -2220,3 +2220,99 @@ body.written-buzz .buzz-btn.buzz-round { --dome: clamp(96px, min(28vw, 18vh), 14
 #player-game-view .player-multi-item.is-revealed .multi-index { color: var(--pl-gold2, #e8c76f) !important; }
 #player-game-view .player-multi-item .multi-text-revealed { color: #f4f4f5 !important; font-weight: 900; }
 #player-game-view .player-multi-item.is-missed { background: rgba(255, 255, 255, 0.06) !important; }
+
+/* ===== 形式ごとの部品（2026-12-22 解答者画面の新しい型 その2） ===== */
+/* 並べ替え: 番号の行に候補を入れる（表彰台にはしない — 年代順などもある） */
+#player-game-view .sort-seq-container { display: flex; flex-direction: column; gap: 6px; }
+#player-game-view .sort-seq-slot { min-height: 46px; padding: 0 12px; border: none; border-radius: 12px; background: rgba(255, 255, 255, 0.04); color: #f4f4f5; font-weight: 700; }
+#player-game-view .sort-seq-slot i { font-family: var(--pl-num, sans-serif); font-size: 20px; color: #71717a; }
+#player-game-view .sort-seq-slot.on { background: rgba(255, 255, 255, 0.1); color: #f4f4f5; box-shadow: inset 3px 0 0 var(--pl-accent, #c9a24a); }
+#player-game-view .sort-seq-slot.on i { color: var(--pl-gold2, #e8c76f); }
+#player-game-view .sort-seq-slot b, #player-game-view .sort-pick-btn b, #player-game-view .sortable-mark { font-family: var(--pl-num, sans-serif); font-weight: 700; }
+#player-game-view .sort-pick-list { gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 12px; }
+#player-game-view .sort-pick-btn { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; margin: 0; padding: 0 12px; border: none; border-radius: 14px; background: #24242a; color: #f4f4f5; font-size: 16px; font-weight: 700; text-align: left; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.3); cursor: pointer; transition: opacity 0.15s ease; }
+#player-game-view .sort-pick-btn b { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 9px; background: var(--pl-accent, #2979ff); color: var(--pl-on-accent, #fff); font-size: 17px; }
+#player-game-view .sort-pick-btn span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+#player-game-view .sort-reset { margin-top: 12px; height: 44px; border: none; border-radius: 22px; background: rgba(255, 255, 255, 0.07); color: #a1a1aa; font-weight: 500; }
+#player-game-view .sort-submit { margin-top: 10px; }
+/* 並べ替え（6つ以上）: 番号付きの行を、右のつまみで入れ替える */
+#player-game-view .sortable-list { counter-reset: srt; display: flex; flex-direction: column; gap: 6px; }
+#player-game-view .sortable-item { counter-increment: srt; gap: 10px; min-height: 50px; padding: 0 6px 0 12px; border: none; border-radius: 12px; background: #24242a; color: #f4f4f5; font-weight: 700; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.3); }
+#player-game-view .sortable-no { flex: none; width: 1.6em; font-style: normal; font-family: var(--pl-num, sans-serif); font-size: 20px; color: var(--pl-gold2, #e8c76f); text-align: center; }
+#player-game-view .sortable-no::before { content: counter(srt); }
+#player-game-view .sortable-mark { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 8px; background: #34343d; color: #f4f4f5; font-size: 15px; }
+#player-game-view .sortable-content { flex: 1; min-width: 0; }
+#player-game-view .sortable-handle { flex: none; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #71717a; }
+#player-game-view .sortable-ghost { opacity: 0.35; }
+#player-game-view .sortable-chosen { box-shadow: 0 0 0 3px var(--pl-gold2, #e8c76f); }
+/* 数字予想: 黒い表示板に金の数字と、数字のキー */
+#player-game-view .kb-answer.is-near { flex-direction: column; gap: 12px; }
+#player-game-view .kb-near-disp { display: flex; align-items: center; gap: 8px; min-height: 104px; padding: 0 20px; border-radius: 20px; background: #050506; box-shadow: inset 0 3px 12px rgba(0, 0, 0, 0.8), 0 0 0 1px #24242a; }
+#player-game-view .kb-near-disp .kb-answer-input { height: auto; padding: 0; border: none; background: none; text-align: right; font-family: var(--pl-num, sans-serif); font-size: clamp(44px, 14vw, 72px); font-weight: 600; color: var(--pl-gold2, #e8c76f); letter-spacing: 0.04em; text-shadow: 0 0 18px rgba(232, 199, 111, 0.45); caret-color: var(--pl-gold2, #e8c76f); }
+#player-game-view .kb-near-disp .kb-answer-input::placeholder { color: #3f3f46; text-shadow: none; }
+#player-game-view .kb-near-disp .kb-answer-unit { font-size: 22px; font-weight: 700; color: #a1a1aa; }
+#player-game-view .kb-near-keys { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+#player-game-view .kb-near-key { height: clamp(48px, 7.5vh, 60px); border: none; border-radius: 14px; background: #24242a; color: #f4f4f5; font-family: var(--pl-num, sans-serif); font-size: 26px; font-weight: 600; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.3); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+#player-game-view .kb-near-key:active { transform: translateY(2px); box-shadow: none; }
+#player-game-view .kb-near-key.is-del { color: #a1a1aa; }
+#player-game-view .kb-answer.is-near .kb-near-send { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 56px; margin: 0; }
+#player-game-view .kb-answer.is-near .kb-near-send, #player-game-view .sort-submit.btn-primary {
+    background: linear-gradient(180deg, #e2c169, var(--pl-accent, #c9a24a) 40%, color-mix(in srgb, var(--pl-accent, #c9a24a) 78%, #000));
+    color: var(--pl-on-accent, #1a1408); font-weight: 900; letter-spacing: 0.08em; border: none; border-radius: 16px;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.28), inset 0 -5px 0 rgba(0, 0, 0, 0.2);
+}
+/* カード（ドボン）: トランプの形の札。引かれたセーフは緑の✓で伏せる */
+#player-game-view .player-choice-list.pcl-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+#player-game-view .player-choice-list.pcl-cards .answer-btn { flex-direction: column; justify-content: center; align-items: center; gap: 6px; min-height: clamp(88px, 15vh, 120px); margin: 0; padding: 6px 4px; border-radius: 12px; text-align: center; background: linear-gradient(180deg, #2b3550, #1a2033); box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.25), 0 6px 14px rgba(0, 0, 0, 0.4); }
+#player-game-view .player-choice-list.pcl-cards .answer-btn .choice-prefix { width: auto; height: auto; background: none; color: #f4f4f5; font-family: var(--pl-num, sans-serif); font-size: clamp(26px, 8vw, 36px); line-height: 1; }
+#player-game-view .player-choice-list.pcl-cards .answer-btn .choice-text { font-size: 11px; font-weight: 700; color: #a1a1aa; line-height: 1.25; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+#player-game-view .player-choice-list.pcl-cards .answer-btn.btn-selected { box-shadow: 0 0 0 3px var(--pl-gold2, #e8c76f), 0 0 24px rgba(232, 199, 111, 0.4); }
+#player-game-view .player-choice-list.pcl-cards .btn-disabled-choice { background: rgba(34, 197, 94, 0.1); box-shadow: none; }
+#player-game-view .player-choice-list.pcl-cards .btn-disabled-choice .choice-prefix { color: transparent; width: 28px; height: 28px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2322c55e' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 28px no-repeat; }
+@media (min-aspect-ratio: 1/1) { #player-game-view .player-choice-list.pcl-cards { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); } }
+/* 手書き: 紙の欄に黒い縁、消すキー */
+#player-game-view .hw-canvas { border-radius: 18px; border: none; box-shadow: 0 0 0 3px #24242a, inset 0 2px 8px rgba(0, 0, 0, 0.12); }
+#player-game-view .hw-clear { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 84px; padding: 0 14px; border: none; border-radius: 16px; background: #24242a; color: #d4d4d8; font-size: 14px; font-weight: 700; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.3); cursor: pointer; }
+#player-game-view .hw-pad > .hw-clear { margin-top: 6px; height: 40px; }
+/* 口頭で答える: 人の印と一言 */
+#player-game-view .oral-help { display: flex; align-items: center; justify-content: center; gap: 8px; color: #a1a1aa; font-size: 15px; }
+#player-game-view .oral-help b { font-weight: 700; color: #d4d4d8; }
+/* パネル: 番号を大きく、取られたマスは取った人の色、選んでいるマスは金の輪 */
+#player-panelboard .pbp-theme { background: none; box-shadow: none; padding: 2px 0; text-align: center; font-size: 14px; font-weight: 700; color: #a1a1aa; letter-spacing: 0.2em; }
+#player-panelboard .pbp-status { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; padding: 6px 14px; border-radius: 22px; background: rgba(255, 255, 255, 0.06); color: #d4d4d8; font-weight: 700; }
+#player-panelboard .pbp-status small { display: inline; margin: 0; font-family: var(--pl-num, sans-serif); color: var(--pl-gold2, #e8c76f); opacity: 1; font-size: 15px; }
+#player-panelboard .pbp-status.mine { background: radial-gradient(120% 140% at 50% 0%, rgba(232, 199, 111, 0.35), rgba(201, 162, 74, 0.12)); color: #fff6dd; box-shadow: 0 0 0 1px rgba(232, 199, 111, 0.5), 0 0 24px rgba(232, 199, 111, 0.25); }
+#player-panelboard .pbp-status.is-buzz { background: none; box-shadow: none; padding: 10px 0; }
+#player-panelboard .pbp-buzz { width: clamp(120px, 34vw, 170px); aspect-ratio: 1; border: none; border-radius: 50%; padding: 0; background: radial-gradient(circle at 50% 35%, #ff8a8a, var(--pl-accent, #e5384f) 55%, color-mix(in srgb, var(--pl-accent, #e5384f) 70%, #000)); box-shadow: 0 10px 0 color-mix(in srgb, var(--pl-accent, #e5384f) 50%, #000), 0 18px 30px rgba(0, 0, 0, 0.5); cursor: pointer; }
+#player-panelboard .pbp-buzz.is-lit, #player-panelboard .pbp-buzz:disabled { background: radial-gradient(circle at 50% 35%, #fff2c4, var(--pl-gold2, #e8c76f) 55%, #9c7a2c); box-shadow: 0 6px 0 #6b5320, 0 0 40px rgba(232, 199, 111, 0.6); transform: translateY(4px); }
+#player-panelboard .pbp-panel { position: relative; border: none; border-radius: 12px; background: linear-gradient(180deg, #34343d, #24242a); color: #f4f4f5; box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.3); }
+#player-panelboard .pbp-panel .pbp-no { position: static; line-height: 1; font-family: var(--pl-num, sans-serif); font-size: clamp(22px, 7vw, 38px); font-weight: 700; color: #f4f4f5; }
+#player-panelboard .pbp-panel .pbp-pts { position: absolute; right: 8px; bottom: 5px; font-family: var(--pl-num, sans-serif); font-size: 13px; color: #a1a1aa; }
+#player-panelboard .pbp-panel.sel { outline: none; box-shadow: 0 0 0 3px var(--pl-gold2, #e8c76f), 0 0 24px rgba(232, 199, 111, 0.45); }
+#player-panelboard .pbp-panel.own { background: var(--own); color: #fff; }
+#player-panelboard .pbp-panel.ok { background: linear-gradient(180deg, #fff2c4, #e8c76f); color: #2a1a00; }
+#player-panelboard .pbp-panel.ok .pbp-no { color: #2a1a00; }
+#player-panelboard .pbp-label { font-size: 12px; color: #a1a1aa; }
+#player-panelboard .pbp-panel.own .pbp-label, #player-panelboard .pbp-panel.ok .pbp-label { color: inherit; }
+#player-panelboard .pbp-panel.closed { background: rgba(255, 255, 255, 0.05); color: rgba(255, 255, 255, 0.4); box-shadow: none; }
+#player-panelboard .pbp-res { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 4px 0; font-weight: 900; font-size: 22px; background: none; }
+#player-panelboard .pbp-res .pl-stamp { width: 44px; height: 44px; }
+#player-panelboard .pbp-res.ok b { color: var(--pl-good, #22c55e); }
+#player-panelboard .pbp-res.ng b { color: var(--pl-bad, #ef4444); }
+#player-panelboard .pbp-res em { font-style: normal; font-family: var(--pl-num, sans-serif); color: var(--pl-gold2, #e8c76f); }
+#player-panelboard .pbp-res small { font-size: 13px; color: #a1a1aa; }
+/* 順位予想: 上位2〜3位は表彰台（1位が真ん中で高い）。候補は暗い札 */
+#player-game-view .rp-cand, #player-game-view .rp-bet { background: #24242a; color: #f4f4f5; font-weight: 700; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.3); }
+#player-game-view .rp-cand { min-height: 56px; border-radius: 14px; }
+#player-game-view .rp-cand b { font-family: var(--pl-num, sans-serif); font-weight: 700; width: 30px; height: 30px; border-radius: 9px; font-size: 17px; }
+#player-game-view .player-sort-help { color: #a1a1aa; font-size: 14px; font-weight: 700; text-align: center; }
+#player-game-view .sort-seq-container.rp-podium { flex-direction: row; align-items: flex-end; gap: 10px; min-height: 190px; }
+#player-game-view .rp-podium .sort-seq-slot { flex: 1 1 0; min-width: 0; flex-direction: column; justify-content: flex-start; align-items: stretch; gap: 6px; padding: 10px 6px 8px; border-radius: 12px 12px 4px 4px; background: linear-gradient(180deg, #3a3a42, #24242a); box-shadow: none; text-align: center; }
+#player-game-view .rp-podium .sort-seq-slot:nth-child(1) { order: 2; height: 150px; }
+#player-game-view .rp-podium .sort-seq-slot:nth-child(2) { order: 1; height: 116px; }
+#player-game-view .rp-podium .sort-seq-slot:nth-child(3) { order: 3; height: 88px; }
+#player-game-view .rp-podium .sort-seq-slot i { order: 3; margin-top: auto; width: auto; font-size: 34px; line-height: 1; color: #a1a1aa; }
+#player-game-view .rp-podium .sort-seq-slot b { align-self: center; }
+#player-game-view .rp-podium .sort-seq-slot span { flex: none; font-size: 13px; white-space: normal; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+#player-game-view .rp-podium .sort-seq-slot.on { background: linear-gradient(180deg, var(--pl-gold2, #e8c76f), #9c7a2c); color: #1a1408; }
+#player-game-view .rp-podium .sort-seq-slot.on i { color: #1a1408; }
