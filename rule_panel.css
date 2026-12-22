@@ -120,7 +120,7 @@
 /* 2〜3択のボタンの並び（スマホでプルダウンから作る物）も同じ部品に */
 #creator-inline-rules .seg-ctl { background: var(--sw-inset) !important; border: none !important; border-radius: 8px !important; box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.7); padding: 3px !important; }
 #creator-inline-rules .seg-ctl button { background: transparent !important; color: var(--sw-sub) !important; border-radius: 6px !important; position: relative; box-shadow: none !important; }
-#creator-inline-rules .seg-ctl button.on { background: var(--sw-raise-on) !important; color: #fff !important; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5) !important; }
+#creator-inline-rules .seg-ctl button.on { background: var(--qc-accent-soft) !important; color: var(--qc-accent) !important; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5) !important; }
 #creator-inline-rules .seg-ctl button.on::before {
     content: ""; position: absolute; left: 18%; right: 18%; top: 0; height: 2px; border-radius: 0 0 2px 2px;
     background: var(--sw-led); box-shadow: 0 0 6px var(--sw-led-glow);
@@ -221,4 +221,9 @@
 @media (min-width: 768px) {
     .rp-num { flex-wrap: nowrap; }
     .rp-num-unit { white-space: nowrap; }
+}
+
+/* スマホ: ルールの行の名前の幅をそろえる（札・プルダウン・誤答の行で 96px と 72px に分かれていた） */
+@media (max-width: 767px) {
+    #creator-inline-rules .rp-row-label, #creator-inline-rules .cfg-row-head { flex: 0 0 104px; white-space: nowrap; }
 }

@@ -234,7 +234,7 @@ App.RulePanel = {
             const labels = btns.map(b => (b.querySelector('.rp-tile-label') || b).textContent.trim());
             // 1つあたりの幅に名前が収まるか（14pxの字・左右の余白）
             const per = (name ? avail - 104 : avail) / Math.max(1, btns.length);
-            const fits = btns.length <= 4 && labels.every(l => l.length * 14 + 14 <= per);
+            const fits = btns.length <= 4 && labels.every(l => l.length * 13 + 8 <= per);
             if (fits) { tiles.classList.add('rp-seg'); return; }
             // 収まらない時は、今の値と › の1行。押すと一覧（App.Dialog.choose）から選ぶ
             tiles.classList.add('rp-pick-list');
@@ -253,6 +253,37 @@ App.RulePanel = {
                 if (b && !b.classList.contains('on')) b.click();
             };
             tiles.before(pick);
+        });
+        // プルダウンも同じ形に — 横の切り替えにできる物（3つまで・短い言葉の6つまで）はスマホが切り替えにする（creator_mobile.js segmentSelects）。
+        //   それより長い物（誤答者「答え直しなし／◯秒停止…」など）は、今の値と › にして一覧から選ぶ
+        root.querySelectorAll('select').forEach(sel => {
+            if (sel.classList.contains('seg-src') || sel.closest('#creator-rules-sub-format > div[style*="display:none"]')) return;
+            const opts = [...sel.options];
+            const short = opts.every(o => o.text.trim().length <= 5);
+            if (opts.length < 2 || opts.length <= 3 || (opts.length <= 6 && short)) return;
+            let name = '';
+            for (let e = sel.parentElement; e && e !== root; e = e.parentElement) {
+                const h = e.querySelector(':scope > .rp-row-label, :scope > .cfg-row-head');
+                if (h) { name = h.textContent.trim(); break; }
+            }
+            const pick = document.createElement('button');
+            pick.type = 'button';
+            pick.className = 'rp-pick';
+            const cur = opts.find(o => o.value === sel.value) || opts[0];
+            pick.innerHTML = `<span></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>`;
+            pick.firstChild.textContent = cur ? cur.text : '';
+            pick.onclick = async () => {
+                const D = window.App.Dialog;
+                if (!D || !D.choose) return;
+                const v = await D.choose('', opts.map(o => ({ label: o.text, value: o.value, kind: o.value === sel.value ? 'ok' : 'plain' })), { title: name });
+                if (v === null || v === undefined || v === sel.value) return;
+                sel.value = v;
+                pick.firstChild.textContent = (opts.find(o => o.value === v) || {}).text || '';
+                sel.dispatchEvent(new Event('input', { bubbles: true }));
+                sel.dispatchEvent(new Event('change', { bubbles: true }));
+            };
+            sel.classList.add('seg-src');
+            sel.after(pick);
         });
     },
 
@@ -958,7 +989,7 @@ App.RulePanel = {
             ${basic}
             ${this.adv(adv + `
             ${this.head('結果')}
-            ${this.row('1問ごと', this.select('rp-result-each', [{ v: 'show', t: 'あり' }, { v: 'skip', t: 'なし' }], conf.resultEachQ === 'skip' ? 'skip' : 'show'))}
+            ${this.row('1問ごとの結果', this.select('rp-result-each', [{ v: 'show', t: 'あり' }, { v: 'skip', t: 'なし' }], conf.resultEachQ === 'skip' ? 'skip' : 'show'))}
             ${this.row('解答者の画面', this.select('rp-score-view', [{ v: 'score', t: '得点のみ' }, { v: 'score_rank', t: '得点と順位' }, { v: 'none', t: 'なし' }], conf.playerScoreView || 'score'))}`)}`;
         // 1人プレイの決まり（ミス上限・クリア・段）は、出題の時にソロ挑戦を選ぶ所へ移した（host_studio.js loadProgramList）
         box.querySelectorAll('[data-rp="gameType"]').forEach(b => {
