@@ -509,6 +509,8 @@
 
 /* ---------- PC（1100px以上）: 左に②③、右に④⑤ ---------- */
 @media (min-width: 1100px) {
+    /* 中身が伸びてスクロールの棒が出ても、下の帯と進行ボタンが横にずれないように */
+    html:has(#host-control-view:not(.hidden)) { scrollbar-gutter: stable; }
     #host-control-view .simple-studio-main {
         display: grid; grid-template-columns: minmax(0, 1fr) 380px; grid-auto-rows: min-content; align-content: start;
         column-gap: 24px; row-gap: 12px; align-items: start;
@@ -518,7 +520,7 @@
     #host-control-view .simple-studio-main > :is(#studio-standby-panel, #studio-loader-ui, #host-lobby) { grid-column: 1 / -1; justify-self: center; max-width: 608px; }
     #host-control-view .simple-studio-main > :is(.simple-player-section, #console-participants-page, .tos) { grid-column: 2; grid-row: 2 / span 6; position: sticky; top: 112px; }
     #host-control-view .studio-bottom-bar {
-        position: fixed; right: max(24px, calc((100vw - 1180px) / 2 + 24px)); bottom: 0; left: auto; width: 380px;
+        position: fixed; right: max(24px, calc((100% - 1180px) / 2 + 24px)); bottom: 0; left: auto; width: 380px;
         padding: 12px 0 calc(16px + var(--bb-safe, env(safe-area-inset-bottom, 0px))); background: var(--qc-bg); border-radius: 0;
     }
     #host-control-view .studio-bottom-bar > * { max-width: none; }
