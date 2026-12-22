@@ -40,7 +40,7 @@
     </script>
     <style>html, body { background: #050505; color: #e5e5e5; }</style>
     <link rel="stylesheet" href="style_common.css?v=135" onerror="qcCssRetry(this)">
-    <link rel="stylesheet" href="style_host.css?v=275" onerror="qcCssRetry(this)">
+    <link rel="stylesheet" href="style_host.css?v=276" onerror="qcCssRetry(this)">
     <link rel="stylesheet" href="style_player.css?v=164" onerror="qcCssRetry(this)">
     <link rel="stylesheet" href="style_viewer.css?v=142" onerror="qcCssRetry(this)">
     <link rel="stylesheet" href="choice_skin.css?v=7">
@@ -49,7 +49,8 @@
     <link rel="stylesheet" href="wiki_search.css?v=4">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap">
     <!-- 作る側・出す側の見た目（いちばん最後に読む） -->
-    <link rel="stylesheet" href="style_app.css?v=71" onerror="qcCssRetry(this)">
+    <link rel="stylesheet" href="style_app.css?v=72" onerror="qcCssRetry(this)">
+    <link rel="stylesheet" href="host_shell.css?v=1" onerror="qcCssRetry(this)">
 </head>
 
 <body>
@@ -454,174 +455,95 @@
         </div>
     </div>
 
-    <div id="host-control-view" class="view hidden host-studio-layout"
-        style="height:auto; min-height:100vh; overflow:visible; display:flex; flex-direction:column;">
-        <!-- Fixed Header & Controls Unit -->
-        <div style="position:sticky; top:0; z-index:1000; width:100%; flex-shrink:0;">
-            <!-- Simple New Header -->
-            <div class="simple-studio-header"
-                style="display:flex; justify-content:space-between; align-items:center; padding:8px 20px; background:#111; border-bottom:1px solid #333; flex-shrink:0;">
-                <div style="display:flex; gap:20px; align-items:center;">
-                    <div class="room-info">
-                        <span style="color:#888; font-size:var(--fs-sm); display:block;">部屋コード</span>
-                        <span id="studio-header-room-id"
-                            style="color:#dcc078; font-size:24px; font-family:monospace; font-weight:400; white-space:nowrap;">---</span>
-                    </div>
-                    <div class="room-info">
-                        <span style="color:#888; font-size:var(--fs-sm); display:block;">参加者</span>
-                        <span id="studio-player-count-display"
-                            style="color:#fff; font-size:24px; font-weight:400;">0</span>
-                    </div>
+    <div id="host-control-view" class="view hidden host-studio-layout">
+        <!-- 司会画面の型（2026-12-22 持ち主と決めた）: ①上の帯 ②問題 ③盤（形式で変わる所）④解答者 ⑤下の帯。見た目は host_shell.css -->
+        <div class="hs-top">
+            <div class="simple-studio-header">
+                <div class="room-info">
+                    <span class="hs-k">部屋</span>
+                    <span id="studio-header-room-id">---</span>
+                </div>
+                <div class="room-info">
+                    <span class="hs-k">参加</span>
+                    <span id="studio-player-count-display">0</span>
                 </div>
                 <button id="host-close-studio-btn-simple" class="header-back-btn back-to-menu">メニュー</button>
             </div>
 
-            <!-- Fixed Top Controls Area -->
-            <div class="simple-studio-controls"
-                style="display:flex; flex-direction:column; align-items:center; padding:8px 20px 2px 20px; background:#111; border-bottom:1px solid #333; flex-shrink:0; width:100%; box-sizing:border-box;">
-
-                <!-- Q番号・ランプの右に「参加者を見る」（全参加者のページと解答ボードの切替） -->
-                <div style="display:flex; gap:12px; align-items:stretch; width:100%; max-width:600px; margin-bottom:10px;">
-                <div id="studio-status-wrapper" style="flex:1; min-width:0;">
-                    <div id="studio-q-number-large"
-                        style="background:#e0e0e0; color:#111; font-size:var(--fs-sm); font-weight:400; display:flex; align-items:center; justify-content:center; margin-bottom:8px; border-radius:8px; box-shadow:0 4px 10px rgba(0,0,0,0.3); border-bottom:2px solid #bbb; text-align:center;">
-                        ---</div>
-                    <div id="studio-monitor-status-row" style="display:flex; justify-content:space-between; gap:8px;">
-                        <div class="studio-status-indicator" id="status-ind-qnum">番号表示</div>
-                        <div class="studio-status-indicator" id="status-ind-question">問題表示</div>
-                        <div class="studio-status-indicator" id="status-ind-answer">正解表示</div>
-                        <div class="studio-status-indicator" id="status-ind-result">結果発表</div>
+            <div class="simple-studio-controls">
+                <!-- 第○問・いまの段（1行）、右に参加者とメニュー -->
+                <div class="hs-bar">
+                    <div id="studio-status-wrapper">
+                        <div id="studio-q-number-large">---</div>
+                        <div id="studio-monitor-status-row">
+                            <div class="studio-status-indicator" id="status-ind-qnum">番号表示</div>
+                            <div class="studio-status-indicator" id="status-ind-question">問題表示</div>
+                            <div class="studio-status-indicator" id="status-ind-answer">正解表示</div>
+                            <div class="studio-status-indicator" id="status-ind-result">結果発表</div>
+                        </div>
                     </div>
+                    <button type="button" id="console-participants-toggle">参加者</button>
                 </div>
-                <button type="button" id="console-participants-toggle" style="
-                    flex:0 0 auto; min-width:130px; padding:0 14px; border-radius:12px; cursor:pointer;
-                    background:#26262d; color:#e5e5e8; border:1px solid #3a3a42; font-size:var(--fs-sm); font-weight:400;
-                ">参加者リスト</button>
-                </div>
-
-                <div id="studio-step-display"
-                    style="display:none; color:#888; margin-bottom:10px; font-size:var(--fs-sm); letter-spacing:1px;">
-                    WAITING</div>
-
-
+                <div id="studio-step-display">WAITING</div>
             </div>
         </div>
 
-        <!-- Content Area (Scrolls with page) -->
-        <div class="simple-studio-main"
-            style="flex:1; display:flex; flex-direction:column; justify-content:flex-start; align-items:center; padding:20px 20px 20px 20px; width:100%; box-sizing:border-box;">
+        <div class="simple-studio-main">
+            <div id="studio-standby-panel" class="hidden"></div>
 
-            <div id="studio-standby-panel" class="hidden" style="width:100%; max-width:500px; margin-bottom:20px;">
-            </div>
-
-            <div id="studio-loader-ui" class="hidden"
-                style="width:100%; max-width:500px; margin-bottom:20px; background:#222; border:1px solid #444; border-radius:12px; padding:20px; box-shadow:0 10px 30px rgba(0,0,0,0.5);">
-                <div style="color:#dcc078; font-size:1.2em; font-weight:400; margin-bottom:15px; text-align:center;">
-                    出題するセット</div>
-                <select id="studio-program-select" class="btn-block config-select mb-15" style="padding:10px;"></select>
-
-                <div style="display:flex; gap:8px; margin-bottom:15px;">
-                    <button type="button" id="studio-mode-normal-btn" style="
-                        flex:1; padding:10px 4px; border-radius:10px; font-weight:400; cursor:pointer;
-                        border:2px solid #c9a24a; background:rgba(201, 162, 74,0.1); color:#c9a24a;
-                    ">通常</button>
-                    <button type="button" id="studio-mode-solo-btn" style="
-                        flex:1; padding:10px 4px; border-radius:10px; font-weight:400; cursor:pointer;
-                        border:2px solid #333; background:#1a1a1a; color:#ccc;
-                    ">ソロ挑戦</button>
+            <div id="studio-loader-ui" class="hidden">
+                <div class="hs-loader-title">出題するセット</div>
+                <select id="studio-program-select" class="btn-block config-select mb-15"></select>
+                <div class="hs-loader-modes">
+                    <button type="button" id="studio-mode-normal-btn">通常</button>
+                    <button type="button" id="studio-mode-solo-btn">ソロ挑戦</button>
                 </div>
                 <p id="studio-mode-note" class="studio-mode-note"></p>
                 <div id="studio-solo-rules" class="hidden"></div>
-
                 <!-- 出題の進め方（このセッションだけの設定） -->
-                <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:15px; padding:10px 12px; background:#1a1a1a; border:1px solid #333; border-radius:10px;">
-                    <label style="display:flex; align-items:center; gap:8px; color:#ddd; font-size:0.9em; cursor:pointer;">
-                        <input type="checkbox" id="studio-opt-show-bridge" checked style="transform:scale(1.2); accent-color:#c9a24a;">
-                        第○問のタイトルを出す
-                    </label>
-                    <label style="display:flex; align-items:center; gap:8px; color:#ddd; font-size:0.9em; cursor:pointer;">
-                        <input type="checkbox" id="studio-opt-shuffle" style="transform:scale(1.2); accent-color:#c9a24a;">
-                        出題順をシャッフル
-                    </label>
+                <div class="hs-loader-opts">
+                    <label><input type="checkbox" id="studio-opt-show-bridge" checked> 第○問のタイトルを出す</label>
+                    <label><input type="checkbox" id="studio-opt-shuffle"> 出題順をシャッフル</label>
                 </div>
-
-                <button id="studio-load-program-btn" class="btn-primary btn-block"
-                    style="padding:12px; font-weight:400; font-size:1.1em;">この内容で始める</button>
+                <button id="studio-load-program-btn" class="btn-primary btn-block">この内容で始める</button>
             </div>
 
-            <!-- 参加者と解答ボード: 左に参加者（解答を送った人は赤く光る）、名前を
-                 押すと中央の解答ボードにその人の解答、右で○×判定
+            <!-- ④ 解答者: 1人1行（名前・答え・〇✕）。行を押すと、書いた答えなどを下の欄に大きく
                  （App.Studio.renderAnswerDesk） -->
-            <div class="simple-player-section" style="width:100%; max-width:600px; margin:0 0 12px;">
-                <div
-                    id="console-desk-head" style="color:#666; font-size:var(--fs-sm); margin-bottom:10px; border-bottom:1px solid #333; padding-bottom:5px;">
-                    解答済み</div>
-                <div id="console-answer-desk" style="display:flex; gap:10px; align-items:stretch;">
-                    <div id="console-player-horizontal-list"
-                        style="flex:0 0 28%; min-width:0; display:flex; flex-direction:column; gap:8px; max-height:240px; overflow-y:auto; padding:2px;">
-                        <!-- Players injected here -->
-                    </div>
-                    <div id="console-answer-board" style="flex:1; min-width:0; min-height:180px; background:#1a1a1a; border:1px solid #444; border-radius:12px; padding:8px; display:flex; flex-direction:column;"></div>
-                    <div id="console-judge-panel" style="flex:0 0 auto; background:#1a1a1a; border:1px solid #444; border-radius:12px; padding:8px 10px; display:flex; flex-direction:column; justify-content:center; gap:8px;"></div>
+            <div class="simple-player-section">
+                <div id="console-desk-head">解答済み</div>
+                <div id="console-answer-desk">
+                    <div id="console-player-horizontal-list"></div>
+                    <div id="console-answer-board"></div>
+                    <div id="console-judge-panel"></div>
                 </div>
             </div>
 
-            <!-- 参加者のページ（「参加者を見る」で解答ボードと切り替え）— 全員の名前と得点 -->
-            <div id="console-participants-page" class="hidden" style="width:100%; max-width:600px; margin:0 0 12px;">
-                <div id="console-participants-title" style="color:#666; font-size:var(--fs-sm); margin-bottom:10px; border-bottom:1px solid #333; padding-bottom:5px;">参加者</div>
-                <div id="console-participants-grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(130px, 1fr)); gap:8px;"></div>
+            <!-- 参加者のページ（上の「○人」で解答と切り替え）— 全員の名前と得点 -->
+            <div id="console-participants-page" class="hidden">
+                <div id="console-participants-title">参加者</div>
+                <div id="console-participants-grid"></div>
             </div>
 
-            <!-- Central Console Card -->
-            <div class="console-card-wrapper"
-                style="width:100%; max-width:600px; margin-top:0; background:#222; border-radius:12px; overflow:hidden; border:1px solid #444; box-shadow:0 10px 30px rgba(0,0,0,0.5);">
-
-                <!-- 1. Question Text -->
-                <div style="background:#333; padding:10px 15px; border-bottom:1px solid #444;">
-                    <div style="font-size:var(--fs-sm); color:#888; margin-bottom:4px;">問題</div>
-                    <div id="console-card-question" style="color:#fff; font-size:var(--fs-sm); line-height:1.4;">---</div>
+            <!-- ② 問題 と ③ 盤（正解・選択肢・多答のマスなど） -->
+            <div class="console-card-wrapper">
+                <div class="hs-q">
+                    <div class="hs-label">問題</div>
+                    <div id="console-card-question">---</div>
                 </div>
-
-                <!-- 2. Correct Answer -->
-                <div
-                    style="background:#2a2a2a; padding:8px 15px; border-bottom:1px solid #444; display:flex; justify-content:space-between; align-items:center;">
-                    <div style="font-size:var(--fs-sm); color:#888;">正解</div>
-                    <div id="console-card-correct" style="color:#2ecc71; font-weight:400; font-size:var(--fs-sm);">---</div>
+                <div class="hs-board">
+                    <div class="hs-label">正解</div>
+                    <div id="console-card-correct">---</div>
                 </div>
-
             </div>
         </div>
 
-        <!-- 進行ボタン（番組を開始/次へ/結果発表へ…）は画面の一番下に固定 -->
-        <div class="studio-bottom-bar" style="position:sticky; bottom:0; z-index:900; display:flex; flex-direction:column; align-items:center; padding:10px 20px calc(10px + var(--bb-safe, env(safe-area-inset-bottom, 0px))); background:linear-gradient(180deg, rgba(17,17,17,0) 0%, #111 30%);">
-                <!-- The Giant Button -->
-                    <button id="console-btn-phase-main" class="btn-giant-action" style="
-                    width: 100%;
-                    max-width: 400px;
-                    height: 45px;
-                    font-size: var(--fs-lg);
-                    font-weight: 400;
-                    border-radius: 12px;
-                    background: linear-gradient(135deg, #c9a24a 0%, #a8863a 100%);
-                    border: none;
-                    color: white;
-                    box-shadow: 0 4px 15px rgba(201, 162, 74, 0.3);
-                    transition: transform 0.1s;
-                    position: relative;
-                    overflow: hidden;
-                ">
-                        START QUIZ
-                    </button>
-                    <!-- 一斉解答: 全員の解答をモニターに一斉オープン（正解表示の前でも
-                         後でも、出題者が押す順番を選べる）— host_studio.js が表示を制御 -->
-                    <button id="console-btn-open-answers" class="hidden" style="
-                        width:100%; max-width:400px; height:40px; margin-top:8px;
-                        font-size:var(--fs-md); font-weight:400; border-radius:12px;
-                        background:linear-gradient(135deg, #9b59b6 0%, #6c3483 100%);
-                        border:none; color:#fff; cursor:pointer;
-                        box-shadow:0 4px 15px rgba(155, 89, 182, 0.35);
-                    ">先に解答を表示</button>
-                    <div id="studio-mode-display" style="display:none; margin-top:2px; color:#555; font-size:var(--fs-sm);"></div>
+        <!-- ⑤ 下の帯: 判定（要る時だけ）と、進行ボタン1つ -->
+        <div class="studio-bottom-bar">
+            <button id="console-btn-phase-main" class="btn-giant-action">START QUIZ</button>
+            <!-- 一斉解答: 全員の解答をモニターに一斉オープン — host_console.js が上の小さな並びへ移す -->
+            <button id="console-btn-open-answers" class="hidden">先に解答を表示</button>
+            <div id="studio-mode-display"></div>
         </div>
     </div>
 
@@ -814,7 +736,7 @@
     <script>qcHost("host_creator.js?v=399")</script>
     <script>qcHost("host_config.js?v=290")</script>
     <script>qcHost("host_prog_config.js?v=241")</script>
-    <script>qcHost("host_studio.js?v=381")</script>
+    <script>qcHost("host_studio.js?v=382")</script>
     <script src="player.js?v=345"></script>
     <script src="viewer.js?v=344"></script>
     <script>qcHost("creator_mobile.js?v=130")</script>
@@ -826,12 +748,12 @@
     <script>qcHost("creator_script.js?v=45")</script>
     <script>qcHost("set_merge.js?v=13")</script>
     <script>qcHost("host_console.js?v=47")</script>
-    <script>qcHost("host_lobby.js?v=17")</script>
+    <script>qcHost("host_lobby.js?v=18")</script>
     <script>qcHost("trial.js?v=19")</script>
     <script src="reveal.js?v=25"></script>
     <script src="territory.js?v=17"></script>
     <script src="item_image.js?v=13"></script>
-    <script src="panel_board.js?v=73"></script>
+    <script src="panel_board.js?v=74"></script>
     <script>qcHost("card_grid.js?v=2")</script>
     <script>qcHost("card_rules.js?v=1")</script>
     <script src="rank_pick.js?v=17"></script>

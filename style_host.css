@@ -3613,12 +3613,6 @@ input:checked+.pro-slider:before {
     background: rgba(255, 255, 255, 0.1);
 }
 
-#console-btn-phase-main {
-    margin-top: auto;
-    height: 64px !important;
-    font-size: 1.4em !important;
-    letter-spacing: 2px;
-}
 /* 1人の答えを判定している間は出さない（hc-judging-one） */
 #host-control-view:not(.hc-judging-one) #console-btn-phase-main { display: block !important; }
 
@@ -3689,10 +3683,6 @@ input:checked+.pro-slider:before {
         font-size: 1.8em;
     }
 
-    #console-btn-phase-main {
-        font-size: 1.1em !important;
-        height: 56px !important;
-    }
 
 
 
@@ -4031,17 +4021,6 @@ input:checked+.pro-slider:before {
     text-align: center;
 }
 
-#studio-q-number-large {
-    background: #e0e0e0;
-    color: #111;
-    font-size: 14px;
-    font-weight: 800;
-    padding: 4px;
-    margin-bottom: 8px;
-    border-radius: 8px;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
-    border-bottom: 2px solid #bbb;
-}
 
 #studio-monitor-status-row {
     display: flex;
@@ -4078,118 +4057,21 @@ input:checked+.pro-slider:before {
 }
 
 /* Multi-Answer Console Styling */
-.multi-ans-wrapper {
-    width: 100%;
-    margin-top: 10px;
-    background: #252525;
-    border-radius: 8px;
-    padding: 10px;
-    border: 1px solid #444;
-}
 
-.multi-ans-container {
-    display: grid;
-    grid-template-columns: 1fr;
-    /* Full width list */
-    gap: 6px;
-    width: 100%;
-    max-height: 150px;
-    overflow-y: auto;
-    padding-right: 5px;
-    /* space for scroll bar */
-    padding-bottom: 5px;
-}
 
 /* Custom Scrollbar for better UX */
-.multi-ans-container::-webkit-scrollbar {
-    width: 6px;
-}
 
-.multi-ans-container::-webkit-scrollbar-track {
-    background: #111;
-    border-radius: 3px;
-}
 
-.multi-ans-container::-webkit-scrollbar-thumb {
-    background: #555;
-    border-radius: 3px;
-}
 
-.multi-ans-container::-webkit-scrollbar-thumb:hover {
-    background: #888;
-}
 
-.multi-ans-item {
-    background: #333;
-    border: 1px solid #444;
-    border-radius: 6px;
-    padding: 13px 15px;
-    font-size: var(--fs-sm);
-    color: #bbb;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    display: flex;
-    align-items: center;
-    position: relative;
-    user-select: none;
-}
 
-.multi-ans-item:hover {
-    background: #3a3a3a;
-    border-color: #666;
-    transform: translateX(2px);
-}
 
-.multi-ans-item.revealed {
-    background: linear-gradient(90deg, #2ecc71 0%, #27ae60 100%);
-    border-color: #27ae60;
-    color: white;
-    font-weight: 400;
-    box-shadow: 0 4px 10px rgba(46, 204, 113, 0.2);
-}
 
-.multi-ans-idx {
-    display: inline-flex;
-    justify-content: center;
-    align-items: center;
-    width: 24px;
-    height: 24px;
-    background: rgba(255, 255, 255, 0.1);
-    color: #888;
-    border-radius: 50%;
-    margin-right: 12px;
-    font-size: var(--fs-sm);
-    font-family: monospace;
-    flex-shrink: 0;
-}
 
-.multi-ans-item.revealed .multi-ans-idx {
-    background: rgba(255, 255, 255, 0.3);
-    color: #fff;
-    font-weight: normal;
-}
 
-.multi-ans-text {
-    flex: 1;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
 
 /* Status Icon (Check) */
-.multi-ans-check {
-    opacity: 0;
-    transform: scale(0);
-    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    color: #fff;
-    margin-left: 10px;
-    font-size: var(--fs-md);
-}
 
-.multi-ans-item.revealed .multi-ans-check {
-    opacity: 1;
-    transform: scale(1);
-}
 
 /* Drag and Drop Styles */
 .timeline-card.dragging {
@@ -5588,30 +5470,11 @@ body:has(> #unified-toggle-container:not([style*="none"])) #viewer-content {
  * 出題者画面の本番用の部品（host_console.js）
  * ======================================================= */
 /* 進み具合「第1問／全10問・解答受付中」 */
-#studio-q-number-large { gap: 6px; padding: 4px 10px; font-size: 15px !important; }
-#studio-q-number-large .hc-of { font-weight: 700; color: #3a3a42; }
-#studio-q-number-large .hc-phase { margin-left: 6px; padding: 1px 8px; border-radius: 99px; background: #0d0d10; color: #dcc078; font-size: 12px; font-weight: 700; }
 
 /* 時計 */
-.hc-clock { width: 100%; max-width: 600px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 0 8px; }
-.hc-clock.hidden { display: none; }
-.hc-clock-main, .hc-clock-ans { display: flex; align-items: center; gap: 8px; padding: 4px 12px; border-radius: 10px; background: #0d0d10; border: 1px solid #2c2c33; }
-.hc-clock-main { flex: 1 1 200px; }
-.hc-clock-main.hidden, .hc-clock-ans.hidden, .hc-clock-btns.hidden { display: none; }
-.hc-clock-k { color: #8b8b95; font-size: 12px; font-weight: 700; white-space: nowrap; }
-.hc-clock-v { color: #fff; font-size: 26px; font-weight: 900; font-variant-numeric: tabular-nums; min-width: 2.6em; text-align: right; }
-.hc-clock-bar { flex: 1; height: 6px; border-radius: 3px; background: #1b1b20; overflow: hidden; }
-.hc-clock-bar i { display: block; height: 100%; background: #c9a24a; transition: width 0.2s linear; }
-.hc-clock-main.warn .hc-clock-v, .hc-clock-ans.warn .hc-clock-v { color: #f87171; }
-.hc-clock-main.warn .hc-clock-bar i { background: #ef4444; }
-.hc-clock-main.paused .hc-clock-v { color: #dcc078; }
-.hc-clock-ans { border-color: #c9a24a; }
-.hc-clock-ans .hc-clock-k { color: var(--qc-accent); }
-.hc-clock-btns { display: flex; gap: 6px; }
 .hc-btn { padding: 6px 12px; border-radius: 8px; border: 1px solid #3a3a42; background: #1b1b20; color: #e5e5e8; font-size: 13px; font-weight: 700; cursor: pointer; }
 
 /* 上位3人（スマホ） */
-.hc-top3 { width: 100%; max-width: 600px; display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; font-size: 12px; color: #c9c9cf; }
 .hc-top3.hidden { display: none; }
 .hc-top3 span { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 99px; background: #1b1b20; }
 .hc-top3 i { font-style: normal; color: #dcc078; font-weight: 900; }
@@ -5624,41 +5487,18 @@ body:has(> #unified-toggle-container:not([style*="none"])) #viewer-content {
 .hc-top3 .st-reach, .hc-top3 .st-win, .st-line .st-reach, .st-line .st-win { background: #c9a24a; color: #111; }
 
 /* 判定（下に大きく） */
-.hc-judge { width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
-.hc-judge.hidden { display: none; }
-.hc-judge-who { display: flex; align-items: baseline; justify-content: center; gap: 10px; color: #fff; }
-.hc-judge-who b { font-size: 20px; white-space: nowrap; flex: none; } /* 名前は折り返さない（「テスト／2」と2行に割れた 2026-12-20 16時） */
-.hc-judge-who span { color: #c9c9cf; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.hc-judge-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.hc-judge-btns .hidden { display: none; }
-.hc-judge-btns button {
-    height: 72px; border: none; border-radius: 14px; color: #fff; font-size: 34px; font-weight: 900; cursor: pointer;
-    display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 6px 0 rgba(0, 0, 0, 0.35);
-}
-.hc-judge-btns button:active { transform: translateY(3px); box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35); }
-.hc-judge-ok { background: #16a34a; }
-.hc-judge-ng { background: #dc2626; }
+ /* 名前は折り返さない（「テスト／2」と2行に割れた 2026-12-20 16時） */
 /* 判定の間は、進行ボタンを控えめに（押し間違えないように） */
 /* 連想でヒントが残る間は「ヒントを開く」を主に、「正解を表示」は控えめに（押し間違えて終わった — テスター81） */
-#host-control-view.hc-hint-first .mans-hint-next { min-height: 48px; padding: 0 22px; background: #c9a24a; color: #1a1406; font-size: var(--fs-md); }
 /* だれかが解答中（判定の間）は、ヒントのボタンも控えめに（金色のままで押し間違えやすかった 2026-12-21 朝） */
-#host-control-view.hc-judging-one .mans-hint-next { background: #3f3f46; color: #d4d4d8; opacity: 0.75; }
-#host-control-view:is(.hc-judging, .hc-hint-first) #console-btn-phase-main { height: 38px !important; font-size: 15px !important; opacity: 0.75; }
-#host-control-view.hc-judging-one #console-btn-phase-main, #host-control-view.hc-judging-one #hc-next { display: none; }
 
 /* 1つ戻る・押すと何が起きるか */
-.hc-row { width: 100%; max-width: 400px; display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
-.hc-back { flex: none; padding: 6px 10px; border-radius: 8px; border: 1px solid #3a3a42; background: transparent; color: #c9c9cf; font-size: 12px; font-weight: 700; cursor: pointer; max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.hc-back:disabled { opacity: 0.35; cursor: default; }
-.hc-next { flex: 1; min-width: 0; color: #8b8b95; font-size: 12px; text-align: right; }
 
 /* 得点を直す（参加者リスト） */
 .hc-score { display: flex; gap: 4px; margin-top: 6px; }
 .hc-score button { flex: 1; padding: 4px 0; border-radius: 6px; border: 1px solid #3a3a42; background: #0d0d10; color: #e5e5e8; font-size: 12px; font-weight: 700; cursor: pointer; }
 
 /* 問題と正解を大きく（司会者が読み上げ・確認する所） */
-#console-card-question { font-size: 18px !important; line-height: 1.6 !important; }
-#console-card-correct { font-size: 20px !important; }
 
 /* 案内（トースト）は、出題者画面では一番上（部屋コードの行）に小さく出す
    — 下に出すと〇×の判定ボタンを数秒隠して押せなかった（テストの報告）。上の部屋コードは少しの間隠れても困らない */
@@ -5667,36 +5507,16 @@ body:has(#host-control-view:not(.hidden)) .toast-msg { padding: 8px 18px; font-s
 /* 広い画面では上の帯（第1問／全2問・テストを終える）の下に出す（帯の文字に重なっていた 2026-12-21 朝。判定ボタンは下なので隠れない） */
 @media (min-width: 768px) { body:has(#host-control-view:not(.hidden)) #toast-container { top: calc(64px + env(safe-area-inset-top, 0px)); } }
 /* 4つの小さな札（番号表示・問題表示…）は「第1問／全10問・解答受付中」の1行にまとめたので出さない */
-#host-control-view #studio-monitor-status-row { display: none !important; }
-#host-control-view #studio-q-number-large { margin-bottom: 0 !important; min-height: 36px; }
 
 /* モニターの縮小表示（PCだけ） */
 .hc-monitor { display: none; }
 @media (min-width: 1100px) {
     /* PCは2列: 左に参加者（得点・指名・直す）、右に解答ボード・問題と正解。上にモニター */
-    #host-control-view .simple-studio-main {
-        display: grid !important; grid-template-columns: 320px minmax(0, 1fr); column-gap: 24px; align-items: start;
-        max-width: 1280px; margin: 0 auto;
-    }
-    #host-control-view .simple-studio-main > * { max-width: none !important; width: auto !important; }
-    #host-control-view .simple-studio-main > #studio-standby-panel,
-    #host-control-view .simple-studio-main > #studio-loader-ui { grid-column: 1 / -1; justify-self: center; width: 100% !important; max-width: 560px !important; }
-    #host-control-view #console-participants-page { display: block !important; grid-column: 1; grid-row: 1 / span 5; position: sticky; top: 180px; }
-    #host-control-view #console-participants-grid { grid-template-columns: 1fr !important; }
-    #host-control-view #console-participants-toggle { display: none; }
-    #host-control-view .simple-player-section,
-    #host-control-view .console-card-wrapper,
-    #host-control-view #judge-queue-area,
-    #host-control-view .hc-monitor { grid-column: 2; }
-    #host-control-view .simple-player-section { display: block !important; }
     .hc-monitor { display: block; margin-bottom: 12px; }
     .hc-monitor-head { display: flex; align-items: center; justify-content: space-between; color: #8b8b95; font-size: 12px; font-weight: 700; margin-bottom: 6px; }
     .hc-monitor-frame { display: none; }
     .hc-monitor.on .hc-monitor-frame { display: block; aspect-ratio: 16 / 9; width: 100%; max-height: 42vh; border-radius: 10px; overflow: hidden; border: 1px solid #2c2c33; background: #000; }
     .hc-monitor-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
-    #host-control-view .simple-studio-controls > div:first-child,
-    .hc-row, .hc-clock, .hc-top3 { max-width: 1280px !important; }
-    .hc-top3 { display: none !important; }
 }
 
 /* =========================================================
@@ -5718,15 +5538,7 @@ body:has(#host-control-view:not(.hidden)) .toast-msg { padding: 8px 18px; font-s
 #creator-view.cm-on.cm-edit .row-label { color: #c9a24a !important; text-shadow: none !important; }
 
 /* 出題者画面: 進み具合の1行は白い札をやめ、凹んだ黒い窓に（数字は等幅） */
-#host-control-view #studio-q-number-large {
-    background: #09090b !important; color: #ececef !important; border-bottom: none !important;
-    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.85) !important; border-radius: 8px !important;
-}
-#host-control-view #studio-q-number-large b { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
-#host-control-view #studio-q-number-large .hc-of { color: #8b8b95 !important; }
-#host-control-view #studio-q-number-large .hc-phase { background: transparent !important; color: #c9a24a !important; box-shadow: inset 0 0 0 1px rgba(201, 162, 74, 0.35); }
 /* 時計の数字も等幅 */
-.hc-clock-v { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
 /* 案内（トースト）の枠は、回答者の画面以外ではアンバー */
 body:not(:has(#player-game-view:not(.hidden))) #toast-container { --color-primary: #c9a24a; }
 
@@ -5842,27 +5654,9 @@ body:not(:has(#player-game-view:not(.hidden))) #toast-container { --color-primar
 #host-control-view.hl-before #console-participants-page,
 #host-control-view.hl-before .console-card-wrapper,
 #host-control-view.hl-before #studio-title-banner { display: none !important; }
-#host-lobby { width: 100%; max-width: 600px; margin: 0 auto 14px; color: #e5e5e8; box-sizing: border-box; }
-#host-lobby .hl-top { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
-#host-lobby .hl-back { flex: 0 0 auto; min-height: 40px; padding: 0 14px; border-radius: 10px; border: none; background: #26262d; color: #e5e5e8; font-weight: 700; font-size: 0.9rem; cursor: pointer; }
-#host-lobby .hl-title { flex: 1; min-width: 0; font-weight: 800; font-size: 1rem; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.35; word-break: break-word; } /* 長いセット名は2行まで */
-#host-lobby .hl-tag { display: inline-block; margin-right: 8px; padding: 2px 8px; border-radius: 6px; background: #c9a24a; color: #1b1300; font-size: 0.75rem; vertical-align: 2px; }
-#host-lobby .hl-join { display: flex; gap: 14px; align-items: stretch; padding: 16px; border-radius: 14px; background: #09090b; box-shadow: inset 0 1px 6px rgba(0,0,0,0.9); }
-#host-lobby .hl-code-wrap { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 8px; }
-#host-lobby .hl-k { color: #8b8b95; font-size: 0.75rem; font-weight: 700; }
-#host-lobby .hl-k b { color: #e5e5e8; font-size: 1rem; }
-#host-lobby .hl-code { all: unset; cursor: pointer; color: #c9a24a; font-family: ui-monospace, Menlo, monospace; font-weight: 800; font-size: clamp(1.8rem, 9vw, 2.6rem); letter-spacing: 0.08em; line-height: 1.1; white-space: nowrap; } /* 部屋コードは途中で改行しない */
-#host-lobby .hl-share { align-self: flex-start; min-height: 40px; padding: 0 14px; border: none; border-radius: 10px; background: #26262d; color: #e5e5e8; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
-#host-lobby .hl-qr { flex: 0 0 auto; width: 112px; height: 112px; background: #fff; border-radius: 8px; padding: 4px; box-sizing: border-box; }
-#host-lobby .hl-qr svg { width: 100%; height: 100%; display: block; }
-#host-lobby .hl-sec { margin-top: 16px; }
-#host-lobby .hl-players { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-#host-lobby .hl-p { padding: 6px 12px; border-radius: 99px; background: #1b1b20; font-size: 0.9rem; font-weight: 700; }
-#host-lobby .hl-empty { color: #6b6b74; font-size: 0.85rem; line-height: 1.5; }
-#host-lobby .hl-how { background: none; border: 0; padding: 0 0 0 4px; font: inherit; color: var(--gold, #d4af37); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-#host-lobby .hl-guide-link { min-height: 44px; padding: 0; background: none; border: 0; font: inherit; font-size: var(--fs-sm); color: var(--gold, #d4af37); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+ /* 長いセット名は2行まで */
+ /* 部屋コードは途中で改行しない */
 #host-lobby .hl-guide { margin: 6px 0 0; color: #c9c9cf; font-size: 0.88rem; line-height: 1.6; }
-#host-lobby .hl-hint { margin: 16px 0 0; padding-top: 12px; border-top: 1px solid #26262d; color: #8b8b95; font-size: 0.85rem; }
 
 /* =========================================================
  * メニュー・形式選択・保存したセット・サウンド編集の見た目をそろえる
@@ -5953,68 +5747,20 @@ body:not(:has(#player-game-view:not(.hidden))) #toast-container { --color-primar
 /* =========================================================
  * 司会者: 多答の正解一覧 — 2列の大きなマス、「広げる」で画面いっぱい（host_studio.js renderUnifiedConsole）
  * ======================================================= */
-.multi-ans-wrapper { background: #16161a !important; border: none !important; border-radius: 10px !important; padding: 8px !important; }
-.mans-head { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
-.mans-q { flex: 1; min-width: 0; color: #e5e5e8; font-weight: 800; font-size: 0.95rem; line-height: 1.4; }
-.mans-count { flex: 0 0 auto; color: #8b8b95; font-size: 0.8rem; font-family: ui-monospace, Menlo, monospace; }
-.mans-expand { flex: 0 0 auto; min-height: 36px; padding: 0 14px; border: none; border-radius: 8px; background: #26262d; color: #e5e5e8; font-weight: 800; font-size: 0.85rem; cursor: pointer; }
-.multi-ans-container:not(.mans-assoc) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 6px !important; max-height: 44vh !important; padding: 0 !important; }
-.multi-ans-item { min-height: 48px; padding: 8px 10px !important; border-radius: 8px !important; background: #222228 !important; border: none !important; color: #e5e5e8 !important; font-size: var(--fs-sm) !important; transform: none !important; }
-.multi-ans-item .multi-ans-idx { width: auto !important; min-width: 24px; height: 22px !important; padding: 0 5px; border-radius: 5px !important; margin-right: 8px !important; font-size: var(--fs-sm) !important; color: #8b8b95 !important; }
-.multi-ans-item.revealed { background: #15803d !important; box-shadow: none !important; }
-.multi-ans-item.revealed .multi-ans-idx { color: #fff !important; }
-.multi-ans-check { margin-left: 4px !important; }
 /* 広げた時: 画面いっぱいに、3列の押しやすいマス */
-.multi-ans-wrapper.mans-full {
-    position: fixed; inset: 0; z-index: 2147480000; border-radius: 0 !important; margin: 0 !important;
-    padding: calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom)) !important;
-    background: #0d0d10 !important; display: flex; flex-direction: column;
-}
-.mans-full .multi-ans-container { flex: 1; max-height: none !important; overflow-y: auto; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)) !important; align-content: start; gap: 8px !important; }
-.mans-full .multi-ans-item { min-height: 60px; font-size: var(--fs-md) !important; }
 body.mans-open { overflow: hidden; }
-.mans-foot { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
-.mans-who { flex: 1; min-width: 0; color: #8b8b95; font-size: 0.85rem; }
-.mans-ng { flex: 0 0 auto; min-height: 52px; padding: 0 18px; border: none; border-radius: 12px; background: #b91c1c; color: #fff; font-weight: 900; font-size: 1rem; cursor: pointer; }
 /* 一覧を広げている間は、下の「司会者／モニター」の切り替えとテストの切り替えを隠す */
 body.mans-open :is(#unified-toggle-container, #test-nav, #test-subnav) { display: none !important; }
-#mans-full-ov .multi-ans-item { font-weight: 400; }
 
 
 /* =========================================================
  * 司会者画面（進行中）を放送卓風に — 枠線をやめ、黒の濃淡とアンバーだけで
  * ======================================================= */
-#host-control-view .simple-player-section > div:first-child {
-    border: none !important; padding: 0 !important; margin: 0 0 8px !important;
-    color: #8b8b95 !important; font-size: 11px !important; font-weight: 800; letter-spacing: 0.08em;
-}
-#host-control-view #console-answer-board,
-#host-control-view #console-judge-panel {
-    background: #16161a !important; border: none !important; border-radius: 14px !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
-}
-#host-control-view .console-card-wrapper {
-    background: #16161a !important; border: none !important; border-radius: 14px !important; box-shadow: none !important;
-}
-#host-control-view .console-card-wrapper > div { background: transparent !important; border-bottom: 1px solid #1f1f25 !important; padding: 12px 16px !important; }
-#host-control-view .console-card-wrapper > div:last-child { border-bottom: none !important; }
-#host-control-view .console-card-wrapper > div > div:first-child:not([id]) { color: #8b8b95 !important; font-size: 11px !important; font-weight: 800; letter-spacing: 0.08em; }
-#host-control-view #console-card-question { font-size: 16px !important; font-weight: 700; line-height: 1.55 !important; color: #fff !important; }
-#host-control-view #console-card-correct { color: #dcc078 !important; font-size: 16px !important; }
 /* 「正解」の見出しは縮めない（並べ替えの長い正解で「正／解」と縦に割れていた 2026-12-20） */
-#host-control-view div:has(> #console-card-correct) > div:first-child { flex: none; white-space: nowrap; margin-right: 10px; }
-#host-control-view .multi-ans-wrapper { padding: 0 !important; background: transparent !important; }
-#host-control-view #console-btn-phase-main { border: none !important; border-radius: 14px !important; letter-spacing: 0.04em; }
 /* 「先に正解を表示」は進行ボタンから離して、上の小さな並び（1つ戻るの右）に置く（host_console.js） */
-.hc-row .hc-early { margin-left: auto; color: #dcc078; }
-.hc-row .hc-early.hidden { display: none; }
-.hc-row .hc-early:not(.hidden) ~ .hc-mid { margin-left: 0; }
 /* 下に大きな〇✕が出ている間は、上の小さな判定は出さない（同じボタンが2組にならないように） */
-#host-control-view.hc-judging #console-judge-panel { display: none !important; }
 /* 解答ボードの名前の札 */
-#host-control-view #console-answer-board > div:first-child[style*="background:#000"] { background: transparent !important; color: #dcc078 !important; font-size: 15px !important; padding: 2px 4px 6px !important; }
 /* 部屋コードは光らせない */
-#host-control-view #studio-header-room-id { text-shadow: none !important; color: #c9a24a !important; }
 /* PCの問題の入力画面（creator_mobile.js pcPlain）— テーマの書体・飾りを映さない */
 #creator-monitor-preview.cp-plain, #creator-monitor-preview.cp-plain * { font-family: 'M PLUS 1p', 'Hiragino Kaku Gothic ProN', sans-serif !important; -webkit-text-stroke: 0 !important; }
 #creator-monitor-preview.cp-plain :is(input, textarea) { text-shadow: none !important; }
@@ -6047,8 +5793,6 @@ body:has(.qd-ov, .im-ov) :is(#unified-toggle-container, #test-nav, #test-subnav)
 #cm-edit-bar .cm-bar-btn { min-width: 0 !important; overflow: hidden; text-overflow: ellipsis; }
 #cm-edit-bar .cm-bar-btn.cm-primary, #cm-edit-bar .cm-bar-btn.cm-done { font-size: clamp(0.78rem, 3.6vw, 0.9rem) !important; }
 /* 1つ戻るは左に1つだけ。進行ボタンの説明はボタンのすぐ上に中央寄せ（どのボタンの説明か分かるように） */
-.hc-row { justify-content: flex-start; margin-bottom: 8px; max-width: 600px; }
-#hc-next.hc-next { flex: none; width: 100%; max-width: 400px; text-align: center; margin: 0 0 4px; color: #a1a1aa; font-size: 12px; line-height: 1.4; }
 #hc-next.hc-next:empty { display: none; }
 /* セットの設定: まとまりごとに区切る（遊び方とルール／モニターの見せ方／問題） */
 #cm-settings:has(.cm-set-group), #cm-sheet-menu:has(.cm-set-group) { border: none; background: transparent; overflow: visible; }
@@ -6078,7 +5822,6 @@ body:has(.qd-ov, .im-ov) :is(#unified-toggle-container, #test-nav, #test-subnav)
 .rv-qnum { display: flex; align-items: center; gap: 6px; color: #c9c9cf; }
 .rv-qnum input { width: 90px; }
 /* 司会者: 多答の「残りを開く」「下から開く」 */
-.mans-open { flex: 0 0 auto; min-height: 36px; padding: 0 12px; border: none; border-radius: 8px; background: #3a2a0a; color: #dcc078; font-weight: 800; font-size: 0.82rem; cursor: pointer; }
 /* 問題文の見出し（一問一答）— 切り替えは「問題文」の横に。下の欄の切り替えは隠す */
 #creator-view.cm-on #cm-sec-q { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 #creator-view.cm-on .cm-title-chip { flex: 0 0 auto; padding: 4px 10px; border: none; border-radius: 999px; background: #1b1b20; color: #c9c9cf; font-size: var(--fs-sm); font-weight: 400; cursor: pointer; }
@@ -6240,24 +5983,11 @@ body:has(.qd-ov, .im-ov) :is(#unified-toggle-container, #test-nav, #test-subnav)
 .hc-choice em.zero { color: #55555e; }
 
 /* 連想のヒント: 開いたヒントは「見せている」だけ — 正解の緑ではなく、ヒントの色（青）で */
-.multi-ans-item.hint.revealed { background: #15803d !important; border-color: #22c55e !important; } /* ヒントの色はモニター・スマホと同じ緑 */
-.multi-ans-item.hint.revealed .multi-ans-check { color: #bbf7d0 !important; font-size: var(--fs-sm) !important; width: auto !important; white-space: nowrap; }
+ /* ヒントの色はモニター・スマホと同じ緑 */
 
 /* 途中経過を出す（host_console.js toggleMid）— 1つ戻ると同じ並びの右端に */
-.hc-row .hc-mid { margin-left: auto; color: #dcc078; border-color: rgba(220, 192, 120, 0.45); }
-.hc-row .hc-mid.on { background: rgba(220, 192, 120, 0.16); }
-.hc-row .hc-mid.hidden { display: none; }
 
 /* 待合室: 遊ぶ場所（会場／スマホだけ）と、モニターの効果音（host_lobby.js） */
-#host-lobby .hl-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
-#host-lobby .hl-seg button { display: flex; flex-direction: column; gap: 3px; text-align: left; padding: 10px 12px; border-radius: 10px; border: 1px solid #3a3a42; background: #1b1b20; color: #c9c9cf; cursor: pointer; }
-#host-lobby .hl-seg button b { font-size: 0.9rem; color: #e5e5e8; }
-#host-lobby .hl-seg button small { font-size: 0.72rem; color: #8b8b95; line-height: 1.4; }
-#host-lobby .hl-seg button.on { border-color: #c9a24a; background: rgba(201, 162, 74, 0.12); box-shadow: inset 0 0 0 1px #c9a24a; }
-#host-lobby .hl-seg button.on b { color: #dcc078; }
-#host-lobby .hl-sfx { margin-top: 10px; }
-#host-lobby .hl-sfx.hidden { display: none; }
-@media (max-width: 420px) { #host-lobby .hl-seg { grid-template-columns: 1fr; } }
 
 /* パネル: 上の「タイトル」は小さな1行の欄に（問題文用の特大の文字で、エディタの上半分を使っていた）— panel_board.js pbq-edit */
 /*   2026-12-14: 3つの作り方すべての「タイトル」を1行に（id を重ねて、作る画面の問題文の大きさの決まりより強く） */
@@ -6301,37 +6031,20 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
 #saved-items-view .dash-list-item, #public-sets-view .dash-list-item { height: auto !important; align-items: center !important; }
 
 /* 下に固定した進行ボタンの帯: ぼかしの部分は押せるように（後ろの「順番を確定する」などの1回目のクリックを吸い取っていた） */
-#host-control-view .studio-bottom-bar { pointer-events: none; }
 #host-control-view .studio-bottom-bar > * { pointer-events: auto; }
 #host-control-view .studio-bottom-bar > #hc-next { pointer-events: none; }
 
 /* 判定欄の正解（host_console.js syncJudge） */
 /* 正解は名前の下の行に1行で（「富士／山」と1文字ずつ折り返した — テスター64） */
-#hc-judge .hc-judge-who { flex-wrap: wrap; }
-#hc-judge .hc-judge-who .hc-judge-ans { display: block; flex: 0 0 100%; min-width: 0; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-style: normal; color: #86efac; font-weight: 800; font-size: 14px; margin-top: 2px; }
 /* 書いて答える問題: 名前と答えは上の解答ボードに出ている */
-#hc-judge.hc-judge-board .hc-judge-who > :not(.hc-judge-ans) { display: none; }
-#hc-judge.hc-judge-board .hc-judge-who:not(:has(.hc-judge-ans)) { display: none; }
 /* 択一・並べ替えの一斉は自動で判定 — 中央の〇✕は出さない */
-#console-judge-panel.hc-auto-judge { display: none !important; }
 /* 下に固定した帯は、上の端だけ短くぼかして、あとは地の色で塗る（後ろの文字やタイルが透けて重なって見えていた） */
-#host-control-view .studio-bottom-bar { background: linear-gradient(180deg, rgba(17,17,17,0) 0, #111 14px) !important; }
 
 /* 遊ぶ場所の切り替え（出題の途中でも — host_console.js togglePlace） */
-.hc-row .hc-place { color: #93c5fd; border-color: rgba(147,197,253,0.4); }
-.hc-row .hc-place.hidden { display: none; }
 
 /* 画面の高さが低い時（ノートPC・幅1000px前後）は〇✕を低く — 下の帯が大きくなり、正解の一覧のタイルを隠していた */
-@media (max-height: 860px) {
-    #host-control-view .hc-judge-btns button { min-height: 52px !important; height: 52px !important; font-size: 26px !important; }
-    #host-control-view .hc-judge { gap: 4px; margin-bottom: 4px; }
-    #host-control-view .hc-judge-who { font-size: 13px; }
-}
 
 /* 出題の途中で別のセットに切り替える（host_studio.js switchSetMidShow） */
-.hc-row .hc-switch { color: #c4b5fd; border-color: rgba(196,181,253,0.4); }
-.hc-row .hc-switch.hidden { display: none; }
-.hc-row { flex-wrap: wrap; }
 
 /* みんなのセット（public_sets.js） */
 #public-sets-view .pub-lead { margin: 0 0 12px; color: #8b8b95; font-size: var(--fs-sm); line-height: 1.6; }
@@ -6374,18 +6087,6 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
 #host-control-view.hf-final .console-card-wrapper,
 #host-control-view.hf-final #studio-title-banner,
 #host-control-view.hf-final #hc-judge { display: none !important; }
-#host-final-board { width: 100%; max-width: 640px; margin: 0 auto 16px; padding: 14px 16px; box-sizing: border-box; background: #18181c; border: 1px solid #2c2c33; border-radius: 14px; color: #ececec; }
-#host-final-board .hf-head { font-size: 18px; font-weight: 900; margin-bottom: 10px; }
-#host-final-board .hf-head small { display: block; margin-top: 2px; font-size: 12px; font-weight: 600; color: #9a9aa3; }
-#host-final-board .hf-list { display: flex; flex-direction: column; gap: 6px; max-height: 60vh; overflow-y: auto; }
-#host-final-board .hf-row { display: grid; grid-template-columns: 2.4em minmax(0, 1fr) auto auto; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 10px; background: #222228; }
-#host-final-board .hf-top { background: #2a2210; }
-#host-final-board .hf-no { font-size: 18px; color: #dcc078; text-align: center; font-variant-numeric: tabular-nums; }
-#host-final-board .hf-name { font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#host-final-board .hf-score { font-weight: 800; font-variant-numeric: tabular-nums; }
-#host-final-board .hf-tag { font-size: 11px; font-weight: 800; color: #93c5fd; border: 1px solid #3b5b8f; border-radius: 999px; padding: 1px 8px; }
-#host-final-board .hf-wait .hf-name, #host-final-board .hf-wait .hf-score { opacity: 0.75; }
-#host-final-board .hf-out, #host-final-board .hf-empty { margin-top: 10px; font-size: 12px; color: #9a9aa3; }
 
 /* みんなのセット: 並べ方・作った人・遊んだ回数・紹介文（public_sets.js） */
 #public-sets-view .pub-sort { display: flex; gap: 6px; margin: 0 0 12px; }
@@ -6417,25 +6118,18 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
 #host-control-view .simple-studio-main > #host-final-board,
 #host-control-view .simple-studio-main > .hc-monitor { order: -3; }
 #host-control-view .simple-studio-main > #numgame-console,
-#host-control-view .simple-studio-main > .console-card-wrapper { order: -2; margin-bottom: 12px; }
+#host-control-view .simple-studio-main > .console-card-wrapper { order: -2; }
 @media (max-width: 1099px) {
     /* まだ誰も答えていない時の解答ボードは低く */
-    #host-control-view #console-answer-board { min-height: 96px !important; }
     /* 「第1問 ／全3問」を折り返さない。段階の札は入りきらなければ下の行へ */
-    #host-control-view #studio-q-number-large { flex-wrap: wrap; row-gap: 4px; padding-top: 4px; padding-bottom: 4px; }
-    #host-control-view #studio-q-number-large > :not(.hc-phase) { white-space: nowrap; }
 }
 /*   PCは、モニターの縮小表示を左の列（参加者の上）に移し、右の列を「問題 → 解答済み」だけにする
      — 右の列でモニターが高さを取り、問題の欄が下の帯に隠れていた */
 @media (min-width: 1100px) {
-    #host-control-view .simple-studio-main > .hc-monitor { grid-column: 1 !important; grid-row: 1; }
-    #host-control-view .simple-studio-main > #console-participants-page { grid-row: 2 / span 5 !important; top: 130px !important; }
-    #host-control-view .simple-studio-main > .console-card-wrapper { grid-row: 1; }
     #host-control-view .hc-monitor.on .hc-monitor-frame { max-height: none; }
 }
 
 /* 一斉 × キーボードの判定一覧（host_studio.js renderKeyboardJudge） */
-#console-answer-board.kb-board { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
 .kbj-head { display: flex; justify-content: space-between; color: #8b8b95; font-size: var(--fs-xs); }
 .kbj-list { display: flex; flex-direction: column; gap: 6px; max-height: 46vh; overflow-y: auto; }
 .kbj-row { display: grid; grid-template-columns: minmax(0, 7em) minmax(0, 1fr) 48px 48px; align-items: center; gap: 8px; padding: 6px 6px 6px 10px; border-radius: 8px; background: #1b1b20; }
@@ -6466,20 +6160,8 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
 /* パネル（panel_board.js renderPanelConsole）: ボードを出している間は、多答の答えの一覧を隠してボードを右の列に
    — 前は「0 / 16 開けた」と番号付きの答えの一覧が出て、ボードが下の帯の裏に隠れていた（テストの報告） */
 #host-control-view.pb-active .console-card-wrapper { display: none; }
-#host-control-view .simple-studio-main > #panel-console { order: -2; }
-@media (min-width: 1100px) {
-    #host-control-view .simple-studio-main > #panel-console { grid-column: 2; grid-row: 1; }
-}
-.pb-nom { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; }
-.pb-nom-h { color: #8b8b95; font-size: var(--fs-xs); margin-right: 2px; }
-.pb-nom-b { min-height: 40px; padding: 0 14px; border: 1px solid #3a3a42; border-radius: 8px; background: #1b1b20; color: #e5e5e8; font-family: inherit; font-size: var(--fs-sm); font-weight: 500; cursor: pointer; }
-.pb-nom-b.on { border-color: var(--qc-accent); background: var(--qc-accent-soft); color: #fff; }
 /* F12: PCの参加者の列は、画面に収まる高さで中だけ送る（前は人数が多いと下の帯の裏に隠れた） */
-@media (min-width: 1100px) {
-    #host-control-view .simple-studio-main > #console-participants-page { max-height: calc(100vh - 130px - 240px); overflow-y: auto; overscroll-behavior: contain; }
-}
 /* F15: 連想のヒントは1列（.multi-ans-container の2列から外す） */
-.multi-ans-container.mans-assoc { gap: 6px; max-height: 44vh; padding: 0; }
 
 /* PCの「＋ ○○を追加」は項目のすぐ下（F6）・「見出しを付ける」は右の「この問題」（F4） */
 #cp-add-row { display: flex; gap: 8px; flex: none; padding-top: 6px; }
@@ -6633,11 +6315,8 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
 }
 /* 司会者の画面: 下の並びは「1つ戻る・途中経過」だけ。場所の切り替え・セットの切り替え・テストを終えるは上の「…」（host_console.js openMore） */
 #hc-row #hc-place, #hc-row #hc-switch, #hc-row #hc-test-end { display: none; }
-#host-control-view .hc-more { flex: 0 0 44px; display: flex; align-items: center; justify-content: center; margin: 0; padding: 0; border: none; border-radius: 12px; background: #26262d; color: #e5e5e8; cursor: pointer; }
-#host-control-view .hc-more.hidden { display: none; }
 
 /* 画像だけの問題（スライドショー）— 司会者のカードに小さく */
-.console-card-qimg { display: block; max-height: 72px; max-width: 100%; border-radius: 6px; }
 
 /* スライドショーの自動の進行（slide_flow.js）— 進行ボタンの下の小さな切り替え */
 #host-control-view .slide-flow-toggle { margin-top: 6px; background: none; border: none; color: #8a8a92; font-size: var(--fs-sm); padding: 4px 10px; cursor: pointer; }
@@ -6649,7 +6328,6 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
 /*   行の間の 1% は一覧の高さに数えられず、余白があるのに最後の行が送りの中で切れていた（F6）— 決まった間に */
 
 /* 押せない間の進行ボタン（順番を確定する前など）は薄く — 前は金色のままで押せそうに見えた（2026-12-19 S4） */
-#host-control-view #console-btn-phase-main:disabled { opacity: 0.35; filter: saturate(0.3); cursor: default; }
 
 /* =========================================================
  * テストの見る画面（host_core.js _showTestNavBar）— 一番下の帯に 司会・モニター・解答者 の3つ
@@ -6684,8 +6362,4 @@ body.tn-sub #test-iframe-overlay { bottom: calc(var(--view-dock-h) + var(--tn-su
 #test-iframe-overlay iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
 
 /* 問題・正解の見出しの「未公開／公開中」（host_console.js paintShown）— 司会者だけが見ている間は、面を少し沈める */
-#host-control-view .hc-shown { display: inline-block; margin-left: 8px; padding: 2px 10px; border-radius: 6px; background: #2a2a31; color: #b5b5bd; font-size: var(--fs-sm); letter-spacing: 0; vertical-align: 1px; }
-#host-control-view .hc-shown.on { background: rgba(34, 197, 94, 0.16); color: #4ade80; }
-#host-control-view .console-card-wrapper > .hc-secret { position: relative; }
-#host-control-view .console-card-wrapper > .hc-secret::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.035) 0 8px, transparent 8px 16px); }
 

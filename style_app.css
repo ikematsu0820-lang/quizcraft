@@ -65,7 +65,7 @@
 
 /* ---------- 主役のボタン: 平らな塗り（グラデーションと光る影をやめる） ---------- */
 #creator-inline-add-btn, #cm-next-btn, .im-start, .ps-go,
-#console-btn-phase-main:not(.action-quiet), #host-control-view .btn-large-action:not(.action-quiet),
+#host-control-view .btn-large-action:not(.action-quiet),
 .ah-go, #auto-host-view .btn-primary {
     background: var(--rf-accent) !important; background-image: none !important;
     color: var(--rf-accent-ink) !important;
@@ -79,10 +79,6 @@
 #host-control-view .btn-large-action.action-quiet { background: #26262d; color: #d4d4d8; border: none; box-shadow: none; }
 
 /* 〇✕の判定ボタン — 色はそのまま（緑・赤）、グラデーションと立体の影だけやめる */
-.hc-judge-ok { background: #16a34a !important; }
-.hc-judge-ng { background: #dc2626 !important; }
-.hc-judge-btns button { box-shadow: none !important; }
-.hc-judge-btns button:active { transform: none; filter: brightness(0.92); }
 
 /* ---------- 下の帯・背景のグラデーション → 単色 ---------- */
 #host-control-view, #host-control-view.host-studio-layout { background: var(--rf-bg) !important; background-image: none !important; }
@@ -99,21 +95,19 @@
 /* ---------- 脇の操作: 枠を外して、文字＋薄い地に ---------- */
 .header-back-btn, .ps-back, .sm-pc-btn, .cp-preview-btn,
 #creator-inline-save-btn,
-.hc-back, .hc-btn, #console-participants-toggle, .ah-back {
+.ah-back {
     border: none !important;
     background: var(--rf-s2) !important; background-image: none !important;
     box-shadow: none !important;
     color: var(--rf-text);
 }
 .header-back-btn:hover, .ps-back:hover, .cm-ghost-btn:hover, .sm-pc-btn:hover, .cp-preview-btn:hover,
-#creator-inline-save-btn:hover, .hc-back:not(:disabled):hover, .hc-btn:hover { background: var(--rf-s3) !important; }
+#creator-inline-save-btn:hover { background: var(--rf-s3) !important; }
 /* 戻る・ログアウトは文字だけ（画面の上の端に置く物） */
 .header-back-btn { background: transparent !important; color: var(--rf-sub) !important; padding-left: 8px !important; padding-right: 8px !important; }
 .header-back-btn:hover { color: var(--rf-text) !important; background: var(--rf-s2) !important; }
 .header-back-btn.btn-logout { color: #f87171 !important; }
 /* 司会者の脇の操作（取り消す・スマホだけに切り替え・セットを切り替え・途中経過）— 色は文字だけに残す */
-.hc-row .hc-place, .hc-row .hc-switch, .hc-row .hc-mid { border: none !important; background: var(--rf-s2) !important; }
-.hc-row .hc-mid.on { background: var(--rf-accent-soft) !important; }
 /* 「先に正解を表示」など、主役の下の2番目のボタン */
 #host-control-view .studio-bottom-bar button:not(#console-btn-phase-main):not(.hc-back):not(.hc-btn):not(.hc-judge-btns button) {
     border: none !important; background: var(--rf-s2) !important; background-image: none !important; box-shadow: none !important;
@@ -136,15 +130,9 @@
 #creator-playstyle-chip { border: none !important; background: var(--rf-accent-soft) !important; }
 #creator-view.cm-on label:has(> input[type=checkbox]), #creator-view.cm-on label:has(.cm-switch) { border: none !important; background: transparent !important; box-shadow: inset 0 1px 0 #26262c; border-radius: 0; }
 .hc-monitor-frame { border: none !important; }
-#console-participants-grid > div { border: none !important; background: var(--rf-s1) !important; }
-#console-participants-grid > div.is-ans { background: var(--pc-tint, var(--rf-accent-soft)) !important; } /* 判定の前は金・正解は緑・不正解は赤（前は正解した人も赤だった 2026-12-20 17時） */
-#console-participants-grid > div.is-nom { background: rgba(239, 68, 68, 0.25) !important; }
+ /* 判定の前は金・正解は緑・不正解は赤（前は正解した人も赤だった 2026-12-20 17時） */
 .hc-score button { border: none !important; background: var(--rf-s2) !important; }
-#console-answer-board, #console-judge-panel { border: none !important; background: var(--rf-s1) !important; }
-#host-final-board { border: none !important; background: var(--rf-s1) !important; }
 #host-lobby .hl-join > * { border: none !important; }
-#host-lobby .hl-seg button { border: none !important; background: var(--rf-s1) !important; box-shadow: none !important; }
-#host-lobby .hl-seg button.on { background: var(--rf-accent-soft) !important; }
 #creator-inline-design .ds-obj { border: none !important; background: var(--rf-s2) !important; }
 #creator-inline-design .ds-obj.on { background: var(--rf-accent-soft) !important; color: var(--rf-accent) !important; }
 .view-dock-seg { border: none !important; }
@@ -174,8 +162,6 @@
     }
     #creator-inline-rules .rp-tile .rp-tile-sub { margin: 0 !important; font-size: var(--fs-sm) !important; white-space: normal; }
     /* 待合室の「遊ぶ場所」も縦に */
-    #host-lobby .hl-seg { flex-direction: column !important; display: flex !important; }
-    #host-lobby .hl-seg button { width: 100% !important; text-align: left; }
     /* 「第1問 ／全2問」を1〜2文字で折り返さない */
     #studio-q-number-large, #studio-q-number-large * { white-space: nowrap; }
 }
@@ -571,8 +557,6 @@ body.cs-on #cs-screen .cs-undo {
 #cm-edit-head .qc-back { order: -1; }
 
 /* 問題を出す: 戻るを左上へ（部屋コードの前） */
-#host-control-view .simple-studio-header { justify-content: flex-start !important; gap: 12px; }
-#host-control-view .simple-studio-header > .header-back-btn { order: -1; }
 
 /* 押した直後の反応: 部屋を用意している間 */
 #menu-btn-host.is-busy { pointer-events: none; opacity: 0.75; }

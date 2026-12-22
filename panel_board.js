@@ -1367,7 +1367,6 @@ App.PanelBoard = {
             if (!box) {
                 box = document.createElement('div');
                 box.id = 'panel-console';
-                box.style.cssText = 'width:100%; margin:0 0 12px;';
                 const main = document.querySelector('#host-control-view .simple-studio-main');
                 const card = document.querySelector('#host-control-view .console-card-wrapper');
                 if (main) main.insertBefore(box, card || null);
@@ -1378,37 +1377,34 @@ App.PanelBoard = {
             const players = App.Data.players || {};
             const ansName = pid ? ((players[pid] && players[pid].name) || '---') : null;
             const chooser = this.pbChooser();
-            const who = pb.finished ? 'ボード終了' : ansName ? `解答者：<b style="color:var(--qc-accent);">${esc(ansName)}</b>`
-                : chooser ? `次のパネル：<b style="color:var(--qc-accent);">${esc((players[chooser] && players[chooser].name) || '---')}</b> さんが選択中`
-                : mode === 'buzz' ? '早押し受付中（押した人が答えます）' : mode === 'nominate' ? '名前を押して指名' : '解答者待ち';
+            const who = pb.finished ? 'ボード終了' : ansName ? `解答者 <b>${esc(ansName)}</b>`
+                : chooser ? `<b>${esc((players[chooser] && players[chooser].name) || '---')}</b> が選択中`
+                : mode === 'buzz' ? '早押し受付中' : mode === 'nominate' ? '指名' : '解答者待ち';
             // モニターと同じ並びにする（配置が未設定なら自動）
             let cols = pb.lineCols || App.PanelBoard.gridCols(pb.design) || Math.min(5, App.PanelBoard.cols(pb.panels.length));
             const btn = (p, i) => {
-                if (p.blank) return '<div class="pb-blank" style="border-radius:8px; background:rgba(255,255,255,0.04);"></div>'; // 空きのマス（前は何も描かず、盤面の形が見えなかった）
+                if (p.blank) return '<div class="pbc-blank"></div>'; // 空きのマス（前は何も描かず、盤面の形が見えなかった）
                 const s = pb.status[i] || {};
                 const done = s.r === 'ok' || s.r === 'closed';
                 const sel = pb.sel === i;
                 const oc = s.r === 'ok' && s.pid && pb.colors && pb.colors[s.pid] !== undefined ? App.PanelBoard.OWN_COLORS[pb.colors[s.pid] % App.PanelBoard.OWN_COLORS.length] : null;
-                const bg = oc ? `color-mix(in srgb, ${oc} 45%, #111)` : s.r === 'ok' ? 'rgba(34,197,94,0.25)' : s.r === 'closed' ? '#111' : sel ? 'var(--qc-accent-soft)' : 'var(--qc-s2)';
-                const bd = oc || (s.r === 'ok' ? 'var(--qc-good)' : sel ? 'var(--qc-accent)' : 'var(--qc-line)');
-                // パネルは表に点を大きく（ジャンルは上の帯）
+                const st = oc ? ' own' : s.r === 'ok' ? ' ok' : s.r === 'closed' ? ' closed' : sel ? ' sel' : '';
+                // パネルは表に点を大きく（ジャンルは上の帯）。番号の横に点、問題文は2行まで（2026-12-20 16時）
                 const face = pb.board
-                    ? `<div style="font-size:18px; color:var(--qc-accent); font-weight:900;">${esc(p.pts ?? '')}</div>`
-                    // 番号の横に点、問題文は2行まで折り返す（前は点が無く、スマホ幅で問題文が「…」で切れた 2026-12-20 16時）
-                    : `<div style="font-size:11px; color:var(--qc-accent); font-weight:900;">${i + 1}${!pb.countScore && p.pts !== null && p.pts !== undefined && p.pts !== '' && !isNaN(Number(p.pts)) ? `<span style="color:#94a3b8; margin-left:6px;">${esc(p.pts)}点</span>` : ''}</div>
-                    <div style="font-size:13px; font-weight:bold; overflow:hidden; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; word-break:break-all;">${esc(p.label) || '&nbsp;'}</div>`;
-                return `<button type="button" data-pb-idx="${i}" ${done || pb.finished ? 'disabled' : ''} style="padding:6px 4px; border-radius:8px; text-align:center; cursor:${done || pb.finished ? 'default' : 'pointer'};
-                    background:${bg}; border:2px solid ${bd}; color:#e2e8f0; min-width:0;">
+                    ? `<div class="pbc-pts">${esc(p.pts ?? '')}</div>`
+                    : `<div class="pbc-no">${i + 1}${!pb.countScore && p.pts !== null && p.pts !== undefined && p.pts !== '' && !isNaN(Number(p.pts)) ? `<span>${esc(p.pts)}点</span>` : ''}</div>
+                    <div class="pbc-label">${esc(p.label) || '&nbsp;'}</div>`;
+                return `<button type="button" class="pbc-tile${st}" data-pb-idx="${i}" ${done || pb.finished ? 'disabled' : ''}${oc ? ` style="--oc:${oc}"` : ''}>
                     ${face}
-                    <div style="font-size:11px; color:${s.r === 'ok' ? '#86efac' : '#64748b'}; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(p.answer)}</div>
-                    ${s.by ? `<div style="font-size:10px; color:#94a3b8;">${s.r === 'ok' ? '〇' : '✕'} ${esc(s.by)}</div>` : ''}
+                    <div class="pbc-ans">${esc(p.answer)}</div>
+                    ${s.by ? `<div class="pbc-by">${s.r === 'ok' ? '〇' : '✕'} ${esc(s.by)}</div>` : ''}
                 </button>`;
             };
             let grid;
             if (pb.board) {
                 const L = App.PanelBoard.boardLayout(pb.panels);
                 cols = L.cols;
-                grid = L.cats.map((c, ci) => `<div style="text-align:center; font-size:12px; font-weight:900; color:#fff; padding:5px 2px; border-radius:6px; background:${App.PanelBoard.CAT_COLORS[ci % App.PanelBoard.CAT_COLORS.length]}; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(c)}</div>`).join('')
+                grid = L.cats.map((c, ci) => `<div class="pbc-cat" style="--cat:${App.PanelBoard.CAT_COLORS[ci % App.PanelBoard.CAT_COLORS.length]}">${esc(c)}</div>`).join('')
                     + L.cells.map(row => row.map(i => i === null ? '<div></div>' : btn(pb.panels[i], i)).join('')).join('');
             } else {
                 grid = pb.panels.map((p, i) => btn(p, i)).join('');
@@ -1421,19 +1417,16 @@ App.PanelBoard = {
                     ${(() => { const ls = Object.entries(players).filter(([, p]) => p && p.isAlive !== false).map(([id, p]) => ({ ...p, id })); return this._byScore ? this._byScore(ls) : ls; })().map((p) => { const id = p.id; return `<button type="button" class="pb-nom-b${id === pid ? ' on' : ''}" data-pb-nom="${esc(id)}">${esc(p.name || '---')}</button>`; }).join('') || '<span class="pb-nom-h">参加者がいません</span>'}
                 </div>` : '';
             box.innerHTML = `
-                <div style="color:#94a3b8; font-size:12px; margin-bottom:6px; border-bottom:1px solid #333; padding-bottom:5px; display:flex; justify-content:space-between; gap:8px;">
-                    <span>パネル</span>
-                    <span style="color:#e2e8f0; white-space:nowrap;">${who}</span>
-                </div>
+                <div class="hs-label pbc-head"><span>パネル</span><span class="pbc-who">${who}</span></div>
                 ${nomRow}
-                <div style="display:grid; grid-template-columns:repeat(${cols}, 1fr); gap:5px; margin-bottom:8px;">${grid}</div>
-                <div style="display:${pb.finished ? 'none' : 'flex'}; gap:8px; align-items:center;"><!-- ボードを終えたら判定の並びは出さない（前は灰色の〇✕が押せそうに残っていた） -->
-                    <div style="flex:1; min-width:0; color:#e2e8f0; font-size:14px; padding:8px 10px; background:#1a1a1a; border-radius:8px;">
-                        ${selPanel ? `<b style="color:var(--qc-accent);">${pb.board ? `${esc(selPanel.label)} ${esc(selPanel.pts ?? '')}点` : `${pb.sel + 1}番`}</b> ${pb.board ? '' : esc(selPanel.label)}${pb.panelQ && selPanel.pq ? `<div style="font-size:16px; font-weight:bold; margin:4px 0;">${esc(selPanel.pq)}</div>` : ' → '}答え <b style="color:#86efac;">${esc(selPanel.answer)}</b>` : '<span style="color:var(--qc-dim);">パネル未選択</span>'}
+                <div class="pbc-grid" style="grid-template-columns:repeat(${cols}, minmax(0, 1fr));">${grid}</div>
+                <div class="pbc-foot"${pb.finished ? ' hidden' : ''}><!-- ボードを終えたら判定の並びは出さない（前は灰色の〇✕が押せそうに残っていた） -->
+                    <div class="pbc-sel">
+                        ${selPanel ? `<b>${pb.board ? `${esc(selPanel.label)} ${esc(selPanel.pts ?? '')}点` : `${pb.sel + 1}番`}</b> ${pb.board ? '' : esc(selPanel.label)}${pb.panelQ && selPanel.pq ? `<div class="pbc-pq">${esc(selPanel.pq)}</div>` : ' '}<span class="pbc-a">${esc(selPanel.answer)}</span>` : '<span class="pbc-none">パネル未選択</span>'}
                     </div>
-                    <button type="button" id="pb-ok" ${canJudge ? '' : 'disabled'} style="flex:0 0 64px; height:48px; border-radius:10px; font-size:24px; font-weight:900; border:none; cursor:pointer; background:${canJudge ? '#16a34a' : '#333'}; color:#fff;">〇</button>
-                    <button type="button" id="pb-ng" ${canJudge ? '' : 'disabled'} style="flex:0 0 64px; height:48px; border-radius:10px; font-size:24px; font-weight:900; border:none; cursor:pointer; background:${canJudge ? '#dc2626' : '#333'}; color:#fff;">✕</button>
-                    <button type="button" id="pb-pass" ${!pb.finished && pid ? '' : 'disabled'} style="flex:0 0 auto; height:48px; padding:0 12px; border-radius:10px; border:1px solid #475569; background:#1f2937; color:#cbd5e1; cursor:pointer;">パス</button>
+                    <button type="button" id="pb-ok" class="pbc-j ok" ${canJudge ? '' : 'disabled'} aria-label="正解">〇</button>
+                    <button type="button" id="pb-ng" class="pbc-j ng" ${canJudge ? '' : 'disabled'} aria-label="不正解">✕</button>
+                    <button type="button" id="pb-pass" class="pbc-pass" ${!pb.finished && pid ? '' : 'disabled'}>パス</button>
                 </div>`;
             box.querySelectorAll('[data-pb-idx]').forEach(b => { b.onclick = () => this.pbSelect(parseInt(b.dataset.pbIdx)); });
             box.querySelectorAll('[data-pb-nom]').forEach(b => { b.onclick = () => this.nominatePlayer(b.dataset.pbNom); });

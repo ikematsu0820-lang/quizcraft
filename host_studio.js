@@ -334,6 +334,8 @@ App.Studio = {
             if (this.currentStepId === 1) this.renderBetCount();
             const count = Object.keys(players).length;
             document.getElementById('studio-player-count-display').textContent = count;
+            this._playerCount = count;
+            this.paintParticipantsToggle();
             this.updatePlayerList(players);
 
             // ★ Turn/Solo Mode: Update UI on player join/leave in pre-setup or Step 0
@@ -524,22 +526,12 @@ App.Studio = {
                 else mobBtn.classList.remove(cls);
             });
 
-            // Apply Dynamic Gradient based on class
-            // 色は1つ（アンバー）にそろえる — 止める操作だけ赤、押せない時は暗く
-            const stop = pcBtn.classList.contains('action-stop');
-            const quiet = pcBtn.classList.contains('action-quiet'); // 途中で終えるなど、主役でない操作は暗い面
-            if (quiet) mobBtn.classList.remove('anim-beat');
-            mobBtn.style.background = stop ? '#b91c1c' : quiet ? '#26262d' : 'linear-gradient(180deg, #dcc078 0%, #c9a24a 100%)';
-            mobBtn.style.boxShadow = stop || quiet ? 'none' : '0 6px 18px rgba(201, 162, 74, 0.25), inset 0 1px 0 rgba(255,255,255,0.35)';
-            mobBtn.style.color = stop ? '#fff' : quiet ? '#d4d4d8' : '#1b1300';
+            // 色は host_shell.css（アンバー1色・止める操作だけ赤・主役でない操作は暗い面・押せない時は薄く）
+            if (pcBtn.classList.contains('action-quiet')) mobBtn.classList.remove('anim-beat');
+            mobBtn.removeAttribute('style');
 
             // Sync disabled state
             mobBtn.disabled = pcBtn.disabled;
-            if (mobBtn.disabled) {
-                mobBtn.style.background = '#1b1b20';
-                mobBtn.style.color = '#55555e';
-                mobBtn.style.boxShadow = 'none';
-            }
         }
     },
 
@@ -594,16 +586,9 @@ App.Studio = {
             if (normalBtn) normalBtn.textContent = (slide || hostOnly) ? '司会者あり' : '通常';
             if (soloBtn) soloBtn.textContent = slide ? '司会者なし' : 'ソロ挑戦';
             const isSolo = (this._forcedMode === 'solo' || this._forcedMode === 'auto');
-            if (normalBtn) {
-                normalBtn.style.borderColor = isSolo ? '#333' : '#c9a24a';
-                normalBtn.style.background = isSolo ? '#1a1a1a' : 'rgba(201, 162, 74,0.1)';
-                normalBtn.style.color = isSolo ? '#ccc' : '#c9a24a';
-            }
-            if (soloBtn) {
-                soloBtn.style.borderColor = isSolo ? '#c9a24a' : '#333';
-                soloBtn.style.background = isSolo ? 'rgba(201, 162, 74,0.1)' : '#1a1a1a';
-                soloBtn.style.color = isSolo ? '#c9a24a' : '#ccc';
-            }
+            // 選んでいる方は .on（見た目は host_shell.css）
+            if (normalBtn) normalBtn.classList.toggle('on', !isSolo);
+            if (soloBtn) soloBtn.classList.toggle('on', isSolo);
             // 2つの違いを1行で（選んでいる方の説明）
             const note = document.getElementById('studio-mode-note');
             if (note) note.textContent = slide ? (isSolo ? '正解発表も次の問題も自動' : '流れは自動、止める・次へは司会者')
@@ -2268,9 +2253,9 @@ App.Studio = {
         const hiddenN = Math.max(0, (this._finalTop || 0) - (this._finalReveal || 0));
         const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         const unit = conf.gameType === 'timerace' ? '問正解' : '点';
-        const rows = alive.map((p, i) => `<div class="hf-row${i < hiddenN ? ' hf-wait' : ''}${p._rk <= 3 ? ' hf-top' : ''}"><b class="hf-no">${p._rk}</b><span class="hf-name">${esc(p.name || '---')}</span><span class="hf-score">${p.periodScore || 0}${unit}</span>${i < hiddenN ? '<span class="hf-tag">まだ</span>' : ''}</div>`).join('');
+        const rows = alive.map((p, i) => `<div class="hf-row${i < hiddenN ? ' hf-wait' : ''}${p._rk <= 3 ? ' hf-top' : ''}"><b class="hf-no">${p._rk}</b><span class="hf-name">${esc(p.name || '---')}</span><span class="hf-score">${p.periodScore || 0}${unit}</span>${i < hiddenN ? '<span class="hf-tag">伏せ中</span>' : p._rk <= 3 && (this._finalTop || 0) > 0 ? '<span class="hf-tag on">発表済み</span>' : ''}</div>`).join('');
         const out = sorted.filter(p => p && p.isAlive === false);
-        box.innerHTML = `<div class="hf-head">最終結果<small>${hiddenN ? `モニターでは ${hiddenN}位まで伏せています。下のボタンで1人ずつ発表` : 'モニターに全員の順位が出ています'}</small></div>
+        box.innerHTML = `<div class="hf-head">最終結果</div>
             <div class="hf-list">${rows || '<div class="hf-empty">参加者がいません</div>'}</div>
             ${out.length ? `<div class="hf-out">脱落: ${out.map(p => esc(p.name || '---')).join('、')}</div>` : ''}`;
     },
@@ -4157,16 +4142,10 @@ App.Studio = {
             const keepScroll = oldList ? oldList.scrollTop : 0;
             cardCorrect.innerHTML = ""; // Clear previous content
 
-            // Reset layout for normal questions
-            cardCorrect.parentNode.style.flexDirection = 'row';
-            cardCorrect.parentNode.style.alignItems = 'center';
 
             if (q.type.startsWith('multi') || q.type.startsWith('ranking') || q.type.startsWith('assoc')) {
                 // Multi-answer / Assoc: manual reveal buttons with improved UI
 
-                // Adjust Parent Layout for Multi-Answer
-                cardCorrect.parentNode.style.flexDirection = 'column';
-                cardCorrect.parentNode.style.alignItems = 'stretch';
 
                 // For assoc, the hints are in q.c. For multi/ranking, correct answers are in q.correct (often same as q.c)
                 const isAssoc = q.type.startsWith('assoc');
@@ -4184,7 +4163,7 @@ App.Studio = {
                 // 連想は「次のヒントを開く」をはっきり置く（前はヒントの行を押すしかなく、開け方が分からなかった 2026-12-20）
                 const hintNext = isAssoc ? correctList.findIndex((_, i) => !(this.revealedMultiIndices && this.revealedMultiIndices[i])) : -1;
                 const hintBtn = isAssoc && hintNext >= 0 ? `<button type="button" class="mans-open mans-hint-next">ヒント${hintNext + 1}を開く</button>` : '';
-                head.innerHTML = `<span class="mans-q">${this._multiExpanded ? String(q.q || '').replace(/</g, '&lt;') : ''}</span><span class="mans-count">${isAssoc ? `ヒント ${openN} / ${correctList.length}` : `${openN} / ${correctList.length}`}${!isAssoc && restN > 0 && [2, 3].includes(this.currentStepId) ? '・押して正解' : ''}</span>${openBtns}${hintBtn}${isAssoc ? '' : `<button type="button" class="mans-expand">${this._multiExpanded ? '閉じる' : '広げる'}</button>`}`;
+                head.innerHTML = `<span class="mans-q">${this._multiExpanded ? String(q.q || '').replace(/</g, '&lt;') : ''}</span><span class="mans-count">${isAssoc ? `ヒント ${openN} / ${correctList.length}` : `${openN} / ${correctList.length}`}</span>${openBtns}${hintBtn}${isAssoc ? '' : `<button type="button" class="mans-expand">${this._multiExpanded ? '閉じる' : '広げる'}</button>`}`;
                 const hb = head.querySelector('.mans-hint-next');
                 // 押した時に次のヒントを数え直す（素早く続けて押すと、同じヒントを開いて閉じ、5回で3つしか開かなかった — テスター83）
                 if (hb) hb.onclick = (e) => {
@@ -4214,8 +4193,8 @@ App.Studio = {
                 if (isAssoc) {
                     // 連想の答えは、ヒントのタイルと見間違えないよう、押せる箱にせず1行の文字で（押しても何も起きない）
                     const ansHeader = document.createElement('div');
-                    ansHeader.style.cssText = 'padding:2px 2px 8px; margin-bottom:6px; border-bottom:1px dashed rgba(134,239,172,0.4); color:#86efac; font-weight:800; pointer-events:none;';
-                    ansHeader.innerHTML = `<span style="color:#8b8b95; font-size:0.8em; font-weight:700;">答え：</span>${this._esc(Array.isArray(q.correct) ? q.correct.join('、') : (q.correct || ''))}`;
+                    ansHeader.className = 'mans-answer';
+                    ansHeader.innerHTML = `<span>答え</span>${this._esc(Array.isArray(q.correct) ? q.correct.join('、') : (q.correct || ''))}`;
                     container.appendChild(ansHeader);
                 }
 
@@ -4241,7 +4220,6 @@ App.Studio = {
                         <div class="multi-ans-check">${isAssoc ? (isRevealed ? '公開中' : '') : '✓'}</div>
                     `;
 
-                    if (hintLocked) { if (!isRevealed) item.style.opacity = '0.45'; item.style.cursor = 'default'; }
                     item.onclick = (e) => {
                         e.stopPropagation();
                         if (hintLocked) return;
@@ -4296,8 +4274,6 @@ App.Studio = {
                     (Array.isArray(a) ? a : [a]).forEach(x => { const i = parseInt(x); if (!isNaN(i) && i >= 0 && i < cnt.length) cnt[i]++; });
                 });
                 cardCorrect.innerHTML = `<div class="hc-choices">${q.c.map((c, i) => `<div class="hc-choice${corr.includes(i) ? (trap ? ' trap' : ' ok') : ''}"><b>${lab(i)}</b><span>${this._esc(c)}</span>${corr.includes(i) ? `<i>${trap ? 'ドボン' : '正解'}</i>` : ''}<em class="${cnt[i] ? '' : 'zero'}">${cnt[i]}人</em></div>`).join('')}</div>`;
-                cardCorrect.parentNode.style.flexDirection = 'column';
-                cardCorrect.parentNode.style.alignItems = 'stretch';
             } else {
                 // Single Answer (Normal)
                 cardCorrect.textContent = this.getAnswerString(q) || "---";
@@ -4776,31 +4752,38 @@ App.Studio = {
         const shown = sortedPlayers.filter(p => hasAns(p) || (resultOf(p) && voiced) || isWriting(p));
         listEl.innerHTML = '';
         if (!shown.length) {
-            listEl.innerHTML = '<div style="color:#666; font-size:12px; text-align:center; padding:10px 0;">まだ解答なし</div>';
+            listEl.innerHTML = '<div class="desk-none">まだ解答なし</div>';
         }
+        // 1人1行: 札（選んだ記号・券種）→ 印（〇△✕）→ 名前 → 答え（右）。見た目は host_shell.css の .desk-row
+        const shortAns = (p) => {
+            const a = p.lastAnswer;
+            if (a === null || a === undefined || a === '' || !q) return '';
+            if (q.type === 'choice') return ''; // 記号の札で見える
+            if (typeof a === 'string' && a.startsWith('data:image')) return '手書き';
+            if (q.type === 'sort' && Array.isArray(q.c)) return this.sortAnswerNames(q, a) || String(a);
+            return Array.isArray(a) ? a.join('・') : String(a);
+        };
         shown.forEach(p => {
             const btn = document.createElement('button');
             btn.type = 'button';
             const answered = hasAns(p);
             const res = resultOf(p);
-            const selected = this._deskSelected === p.id;
-            const glow = answered && !res;
             const part = res === 'lose' && Number(p.partialHits) > 0; // 部分点は✕でなく「△」（前は不正解と同じ✕だった 2026-12-20）
-            btn.style.cssText = `
-                width:100%; padding:12px 8px; border-radius:10px; cursor:pointer; font-weight:800; font-size:15px; border:none;
-                overflow:hidden; text-overflow:ellipsis; white-space:nowrap; transition:all 0.2s; text-align:left;
-                color:${glow ? '#dcc078' : res === 'win' || part ? '#86efac' : res === 'lose' ? '#6b6b74' : '#c9c9cf'};
-                background:${glow ? '#2a1d05' : res === 'win' ? 'rgba(34,197,94,0.12)' : '#1b1b20'};
-                box-shadow:${selected ? 'inset 0 0 0 2px #c9a24a' : glow ? 'inset 0 0 0 1px rgba(201, 162, 74,0.5)' : 'none'};
-            `;
-            btn.textContent = (res === 'win' ? '〇 ' : part ? '△ ' : res === 'lose' ? '✕ ' : '') + (p.name || '---');
+            btn.className = 'desk-row'
+                + (answered && !res ? ' is-open' : '')
+                + (res === 'win' ? ' is-win' : part ? ' is-part' : res === 'lose' ? ' is-lose' : '')
+                + (this._deskSelected === p.id ? ' is-sel' : '');
+            const mark = res === 'win' ? '〇 ' : part ? '△ ' : res === 'lose' ? '✕ ' : '';
+            btn.innerHTML = (mark ? `<span class="dr-mark">${mark}</span>` : '') + `<span class="dr-name">${this._esc(p.name || '---')}</span>`;
+            const sa = answered ? shortAns(p) : '';
+            if (sa) btn.dataset.ans = sa.length > 24 ? sa.slice(0, 24) + '…' : sa;
             // 択一 — 名前の横に選んだ記号
             if (answered && q && q.type === 'choice' && p.lastAnswer !== null && p.lastAnswer !== undefined && p.lastAnswer !== '') {
                 const arr = Array.isArray(p.lastAnswer) ? p.lastAnswer : [p.lastAnswer];
                 const sym = arr.map(a => { const i = parseInt(a); return isNaN(i) ? a : App.ChoiceTag(q, i); }).join('・');
                 const t = document.createElement('span');
+                t.className = 'dr-tag';
                 t.textContent = sym;
-                t.style.cssText = 'float:right; margin-left:6px; padding:0 8px; border-radius:6px; background:rgba(255,255,255,0.1); color:#fff; font-size:14px;';
                 btn.prepend(t);
             }
             // 順位予想で券種を解答者が選ぶ問題 — 名前の横に券種
@@ -4808,16 +4791,15 @@ App.Studio = {
             if (betName) {
                 const t = document.createElement('span');
                 t.textContent = betName;
-                t.className = 'desk-bet';
-                t.style.cssText = 'float:right; margin-left:6px; padding:0 8px; border-radius:6px; background:rgba(255,255,255,0.1); color:#fff; font-size:13px;';
+                t.className = 'dr-tag desk-bet';
                 btn.prepend(t);
             }
             // 今の番でまだ答えていない人は「解答中」（答えた人と見分ける）
             const waiting = isActive(p) && (p.lastAnswer === null || p.lastAnswer === undefined || p.lastAnswer === '');
             if (isWriting(p) || waiting) {
                 const w = document.createElement('span');
+                w.className = 'dr-st';
                 w.textContent = isWriting(p) ? '書いています' : '解答中';
-                w.style.cssText = 'display:block; font-size:11px; font-weight:700; color:#8b8b95;';
                 btn.appendChild(w);
             }
             btn.onclick = () => {
@@ -4827,12 +4809,10 @@ App.Studio = {
             listEl.appendChild(btn);
         });
 
-        // 解答ボード — 口頭で答える形式は解答が画面に届かないので出さない
+        // 解答ボード — 行に入りきらない答え（手書き・長い文）だけを大きく見せる。口頭の問題は出さない
         const isOralQ = !!(q && typeof q.type === 'string' && q.type.endsWith('_oral'));
-        board.style.display = isOralQ ? 'none' : 'flex';
-        // 口頭の問題は解答ボードが出ないので、空いた右側を判定に使い〇✕を大きく押しやすく
-        judge.style.flex = isOralQ ? '1 1 auto' : '0 0 auto';
         const sel = sortedPlayers.find(p => p.id === this._deskSelected) || null;
+        let big = false;
         if (!sel) {
             const anyAnswered = sortedPlayers.some(p => hasAns(p) && !resultOf(p));
             // 発表のあとも「解答待ち」に戻って見えないよう、判定が済んだ人がいれば結果の数を出す
@@ -4845,29 +4825,20 @@ App.Studio = {
             const nLose = sortedPlayers.filter(p => resultOf(p) === 'lose' && !isPart(p) && !silent(p)).length;
             const nNone = sortedPlayers.filter(silent).length;
             const dobT = this._isDoutQ(q) && !q.multi; // カードのドボン: 「セーフ／ドボン」で数える（2026-12-21 持ち主）
-            const msg = anyAnswered ? '名前を押すと解答を表示'
-                : (nWin + nLose + nPart) > 0 || this.currentStepId >= 4 ? `<span style="white-space:nowrap;">${dobT ? 'セーフ' : '正解'} ${nWin}人</span>${nPart ? `・<span style="white-space:nowrap;">部分点 ${nPart}人</span>` : ''}・<span style="white-space:nowrap;">${dobT ? 'ドボン' : '不正解'} ${nLose}人</span>${nNone ? `・<span style="white-space:nowrap;">無解答 ${nNone}人</span>` : ''}`
-                : this.currentStepId < 2 ? '<span style="color:#c9a24a;">問題は解答者に未表示</span>' // 番号を出しただけ（前は「解答待ち」で、解答者に出ていると思いやすかった）
-                : '解答待ち';
-            // 中身を1つの箱に入れて折り返せるように（前は「正解・部分点・不正解・無解答」が1行のまま、左右にはみ出した 2026-12-20）
-            board.innerHTML = `<div style="flex:1; display:flex; align-items:center; justify-content:center; color:#666; font-size:14px; text-align:center;"><div>${msg}</div></div>`;
+            // 結果の数は見出しの右に（説明の文は出さない）
+            const sum = !anyAnswered && ((nWin + nLose + nPart) > 0 || this.currentStepId >= 4)
+                ? `${dobT ? 'セーフ' : '正解'} ${nWin}・${nPart ? `部分点 ${nPart}・` : ''}${dobT ? 'ドボン' : '不正解'} ${nLose}${nNone ? `・無解答 ${nNone}` : ''}` : '';
+            if (deskHead && sum) deskHead.innerHTML = `<span>${this._esc(deskHead.textContent)}</span><em>${sum}</em>`;
+            board.innerHTML = '';
         } else {
             const ans = sel.lastAnswer;
             const noData = (ans === null || ans === undefined || ans === '');
-            let body;
-            if (!hasAns(sel)) {
-                body = '<div style="color:#666; font-size:14px;">解答待ち</div>';
-            } else if (noData && q && ['choice', 'sort'].includes(q.type)) {
-                // ボタンで答える形式（択一・ダウト・並べ替え）— まだ選んでいない。選べば自動で判定する
-                body = `<div style="color:#111; font-size:18px; font-weight:900; text-align:center;">選んでいます…<br><span style="font-size:13px; color:#555;">選ぶと自動で判定します</span></div>`;
-            } else if (noData && q && /_written$/.test(q.type || '')) {
-                // 手書き — まだ送っていない（前は手書きでも「口頭の解答を聞いて」と出た 2026-12-19 試した人）
-                body = `<div style="color:#111; font-size:20px; font-weight:900; text-align:center;">書いています…<br><span style="font-size:14px; color:#555;">送ると、ここに出ます</span></div>`;
-            } else if (noData) {
-                // 口頭（早押し/順番）— 解答は声で聞いて判定
-                body = `<div style="color:#111; font-size:20px; font-weight:900; text-align:center;">${mode === 'buzz' ? '早押し' : '解答中'}<br><span style="font-size:14px; color:#555;">口頭の解答を聞いて〇✕</span></div>`;
+            let body = '';
+            if (!hasAns(sel) || noData) {
+                body = ''; // 「解答中」「書いています」は行に出ている
             } else if (typeof ans === 'string' && ans.startsWith('data:image')) {
-                body = `<img src="${ans}" style="max-width:100%; max-height:170px; border-radius:8px; background:#fff; display:block;">`;
+                body = `<img src="${ans}" alt="">`;
+                big = true;
             } else {
                 let txt = ans;
                 if (q && q.type === 'choice') {
@@ -4880,27 +4851,24 @@ App.Studio = {
                     const bn = window.App.RankPick ? window.App.RankPick.betNameOf(q, sel.rpBet) : '';
                     if (bn) txt = `${bn}：${txt}`;
                 }
-                body = `<div style="color:#fff; font-size:22px; font-weight:900; word-break:break-all; text-align:center;">${this._esc(String(txt))}</div>`;
+                body = `<div class="ab-text">${this._esc(String(txt))}</div>`;
+                big = String(txt).length > 14; // 行に収まらない長い答えだけ大きく
             }
-            board.innerHTML = `
-                <div style="align-self:flex-start; background:#000; color:#fff; font-weight:900; font-size:18px; padding:4px 12px; border-radius:4px 4px 0 0;">${this._esc(sel.name || '---')}</div>
-                <div style="flex:1; display:flex; align-items:center; justify-content:center; background:${hasAns(sel) ? '#fff' : 'transparent'}; border-radius:8px; padding:10px; min-height:120px;">
-                    ${hasAns(sel) && !(typeof ans === 'string' && ans.startsWith('data:image')) ? body.replace('color:#fff', 'color:#111') : body}
-                </div>`;
+            board.innerHTML = `<div class="ab-name">${this._esc(sel.name || '---')}</div>
+                <div class="ab-body">${body}</div>`;
         }
+        board.classList.toggle('ab-on', big && !isOralQ);
 
         // 判定（選んだ人が解答済み・未判定の時だけ押せる）
         // 正解を表示したあとは判定しない（前は押せて「不正解にしました」と出るのに、点は〇のままだった。直す時は「1つ戻る」）
         const afterReveal = !!this._correctShown || this.currentStepId >= 5;
         const canJudge = !afterReveal && !!(sel && hasAns(sel) && (multiTurnQ ? sel.id === activeId : !resultOf(sel)));
         const selRes = resultOf(sel);
+        // 小さな〇✕は画面に出さない（下の帯の大きな〇✕が押す。host_console.js syncJudge が押せるかをここで読む）
         judge.innerHTML = `
-            <div style="color:#8b8b95; font-size:11px; font-weight:800; letter-spacing:0.08em;">判定</div>
-            <div style="display:flex; gap:8px;">
-                <button type="button" data-desk-judge="1" style="flex:1 1 0; min-width:56px; height:${isOralQ ? 88 : 64}px; border:none; border-radius:10px; font-size:28px; font-weight:900; cursor:${canJudge ? 'pointer' : 'default'}; color:${canJudge ? '#fff' : '#3f3f46'}; background:${canJudge ? '#16a34a' : '#1b1b20'};">〇</button>
-                <button type="button" data-desk-judge="0" style="flex:1 1 0; min-width:56px; height:${isOralQ ? 88 : 64}px; border:none; border-radius:10px; font-size:28px; font-weight:900; cursor:${canJudge ? 'pointer' : 'default'}; color:${canJudge ? '#fff' : '#3f3f46'}; background:${canJudge ? '#dc2626' : '#1b1b20'};">✕</button>
-            </div>
-            ${selRes ? `<div style="color:${selRes === 'win' ? '#4ade80' : '#f87171'}; font-size:12px; font-weight:bold; text-align:center;">${selRes === 'win' ? '正解にしました' : '不正解にしました'}</div>` : ''}
+            <button type="button" data-desk-judge="1" aria-label="正解" style="cursor:${canJudge ? 'pointer' : 'default'}">〇</button>
+            <button type="button" data-desk-judge="0" aria-label="不正解" style="cursor:${canJudge ? 'pointer' : 'default'}">✕</button>
+            ${selRes ? `<div class="dj-res">${selRes === 'win' ? '正解にしました' : '不正解にしました'}</div>` : ''}
             ${mode === 'solo' ? this.ladderControls() : ''}`;
         judge.querySelectorAll('[data-ladder]').forEach(b => { b.onclick = () => this.ladderAction(b.dataset.ladder); });
         judge.querySelectorAll('[data-desk-judge]').forEach(b => {
@@ -4995,7 +4963,18 @@ App.Studio = {
         if (desk) desk.classList.toggle('hidden', this._showParticipants);
         // 参加者リストのページは参加者だけ（解答順番の設定・問題/正解・進行ボタンは隠す）
         document.getElementById('host-control-view')?.classList.toggle('show-participants', !!this._showParticipants);
-        if (btn) btn.textContent = this._showParticipants ? '解答を見る' : '参加者リスト';
+        this.paintParticipantsToggle();
+    },
+
+    // 上の帯の参加者ボタン: 人の印と「○人」。開いている間は「閉じる」
+    paintParticipantsToggle: function () {
+        const btn = document.getElementById('console-participants-toggle');
+        if (!btn) return;
+        const n = this._playerCount != null ? this._playerCount : Object.keys(App.Data.players || {}).length;
+        const icon = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18 14.3c2.1.7 3.5 2.6 3.5 5.7"/></svg>';
+        btn.innerHTML = this._showParticipants ? '閉じる' : `${icon}<span>${n}人</span>`;
+        btn.setAttribute('aria-label', this._showParticipants ? '参加者を閉じる' : `参加者 ${n}人`);
+        btn.classList.toggle('on', !!this._showParticipants);
     },
 
 
@@ -6163,11 +6142,11 @@ App.Studio = {
         // Create container
         const container = document.createElement('div');
         container.id = 'turn-order-setup';
-        container.style.cssText = 'width:100%; max-width:600px; margin:0 auto 12px; background:#16161a; border:none; box-shadow:inset 0 1px 0 rgba(255,255,255,0.04); border-radius:12px; padding:15px; box-sizing:border-box;';
+        container.className = 'tos';
 
         // Title
         const title = document.createElement('div');
-        title.style.cssText = 'color:#e5e5e8; font-weight:800; font-size:1em; margin-bottom:12px; text-align:left;';
+        title.className = 'tos-title';
         title.textContent = isSolo ? '挑戦する人を決める' : '答える順番を決める';
         container.appendChild(title);
 
@@ -6206,7 +6185,7 @@ App.Studio = {
         // If no players
         if (playerIds.length === 0) {
             const emptyMsg = document.createElement('div');
-            emptyMsg.style.cssText = 'color:#aaa; text-align:center; padding:20px; font-size:0.9em; background:rgba(0,0,0,0.3); border-radius:8px;';
+            emptyMsg.className = 'tos-empty';
             emptyMsg.innerHTML = '参加者 0人';
             container.appendChild(emptyMsg);
 
@@ -6239,7 +6218,7 @@ App.Studio = {
         // Create the sortable list
         const listEl = document.createElement('div');
         listEl.id = 'turn-order-list';
-        listEl.style.cssText = 'display:flex; flex-direction:column; gap:6px; max-height:300px; overflow-y:auto; padding-right:5px;';
+        listEl.className = 'tos-list';
 
         const renderList = () => {
             listEl.innerHTML = '';
@@ -6254,9 +6233,7 @@ App.Studio = {
                 // Styling
                 if (isSolo) {
                     const isSelected = (this.turnOrder[0] === pid);
-                    const bg = isSelected ? 'rgba(201, 162, 74,0.3)' : 'rgba(255,255,255,0.05)';
-                    const border = isSelected ? '1px solid #c9a24a' : '1px solid rgba(255,255,255,0.1)';
-                    row.style.cssText = `display:flex; align-items:center; gap:10px; background:${bg}; border:${border}; border-radius:8px; padding:10px 12px; transition:all 0.2s; cursor:pointer;`;
+                    row.className = 'tos-row tos-pick' + (isSelected ? ' on' : '');
 
                     // In solo mode, clicking a player makes them the challenger and enables the Start button
                     row.onclick = () => {
@@ -6300,25 +6277,24 @@ App.Studio = {
                         renderList();
                     };
                 } else {
-                    row.style.cssText = 'display:flex; align-items:center; gap:10px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.1); border-radius:8px; padding:8px 12px; transition:all 0.2s;';
+                    row.className = 'tos-row';
                 }
 
-                if (!players[pid]) row.style.opacity = '0.5';
+                if (!players[pid]) row.classList.add('gone');
 
                 // Badge
                 const numBadge = document.createElement('div');
                 if (isSolo) {
                     const isSelected = (this.turnOrder[0] === pid);
-                    numBadge.style.cssText = `width:24px; height:24px; border-radius:50%; border:2px solid ${isSelected ? '#c9a24a' : '#666'}; background:${isSelected ? '#c9a24a' : 'transparent'}; display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:all 0.2s;`;
-                    if (isSelected) numBadge.innerHTML = '<i class="fas fa-check" style="font-size:0.7em; color:#fff;"></i>';
+                    numBadge.className = 'tos-check' + (isSelected ? ' on' : '');
                 } else {
-                    numBadge.style.cssText = 'width:28px; height:28px; border-radius:50%; background:#c9a24a; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:0.9em; flex-shrink:0; box-shadow:0 2px 4px rgba(0,0,0,0.3);';
+                    numBadge.className = 'tos-num';
                     numBadge.textContent = idx + 1;
                 }
 
                 // Name
                 const nameEl = document.createElement('div');
-                nameEl.style.cssText = 'flex:1; color:#fff; font-size:0.95em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;';
+                nameEl.className = 'tos-name';
                 nameEl.textContent = pName;
 
                 row.appendChild(numBadge);
@@ -6327,18 +6303,14 @@ App.Studio = {
                 // Turn Mode Buttons (Not used in Solo)
                 if (!isSolo) {
                     const btnContainer = document.createElement('div');
-                    btnContainer.style.display = 'flex';
-                    btnContainer.style.gap = '4px';
+                    btnContainer.className = 'tos-move';
 
                     // Up button
                     const btnUp = document.createElement('button');
-                    btnUp.style.cssText = 'width:32px; height:32px; border:none; border-radius:6px; background:rgba(255,255,255,0.1); color:#fff; cursor:pointer; font-size:0.8em; display:flex; align-items:center; justify-content:center; transition:background 0.2s;';
+                    btnUp.type = 'button'; btnUp.className = 'tos-mv'; btnUp.setAttribute('aria-label', '上へ');
                     btnUp.textContent = '▲';
                     btnUp.disabled = (idx === 0) || isConfirmed;
-                    if (btnUp.disabled) {
-                        btnUp.style.opacity = '0.2';
-                        btnUp.style.cursor = 'default';
-                    } else {
+                    if (!btnUp.disabled) {
                         btnUp.onclick = (e) => {
                             e.stopPropagation();
                             if (idx > 0 && !isConfirmed) {
@@ -6350,13 +6322,10 @@ App.Studio = {
 
                     // Down button
                     const btnDown = document.createElement('button');
-                    btnDown.style.cssText = 'width:32px; height:32px; border:none; border-radius:6px; background:rgba(255,255,255,0.1); color:#fff; cursor:pointer; font-size:0.8em; display:flex; align-items:center; justify-content:center; transition:background 0.2s;';
+                    btnDown.type = 'button'; btnDown.className = 'tos-mv'; btnDown.setAttribute('aria-label', '下へ');
                     btnDown.textContent = '▼';
                     btnDown.disabled = (idx === this.turnOrder.length - 1) || isConfirmed;
-                    if (btnDown.disabled) {
-                        btnDown.style.opacity = '0.2';
-                        btnDown.style.cursor = 'default';
-                    } else {
+                    if (!btnDown.disabled) {
                         btnDown.onclick = (e) => {
                             e.stopPropagation();
                             if (idx < this.turnOrder.length - 1 && !isConfirmed) {
@@ -6381,20 +6350,14 @@ App.Studio = {
         // Turn Mode Only: Function Buttons Container (Shuffle + Confirm)
         if (!isSolo) {
             const funcBtnContainer = document.createElement('div');
-            funcBtnContainer.style.cssText = 'display:flex; gap:10px; margin-top:15px; margin-bottom:5px;';
+            funcBtnContainer.className = 'tos-foot';
 
             // Shuffle button
             const shuffleBtn = document.createElement('button');
-            shuffleBtn.style.cssText = 'flex:0 0 auto; white-space:nowrap; padding:10px 16px; border:1px solid rgba(201, 162, 74,0.4); border-radius:8px; background:rgba(201, 162, 74,0.15); color:#c9a24a; cursor:pointer; font-size:0.9em; font-weight:bold; transition:all 0.2s;';
-            shuffleBtn.innerHTML = '<i class="fas fa-random"></i> ランダム';
+            shuffleBtn.type = 'button';
+            shuffleBtn.className = 'tos-shuffle';
+            shuffleBtn.textContent = 'ランダム';
             shuffleBtn.disabled = isConfirmed;
-            if (isConfirmed) {
-                shuffleBtn.style.opacity = '0.3';
-                shuffleBtn.style.cursor = 'default';
-            } else {
-                shuffleBtn.onmouseover = () => shuffleBtn.style.background = 'rgba(201, 162, 74,0.25)';
-                shuffleBtn.onmouseout = () => shuffleBtn.style.background = 'rgba(201, 162, 74,0.15)';
-            }
             shuffleBtn.onclick = () => {
                 if (isConfirmed) return;
                 // Fisher-Yates
@@ -6408,15 +6371,12 @@ App.Studio = {
 
             // Confirm Button
             const confirmBtn = document.createElement('button');
-            confirmBtn.style.cssText = 'flex:2; padding:12px; border:none; border-radius:8px; background:linear-gradient(135deg, #c9a24a 0%, #a8863a 100%); color:#1b1300; cursor:pointer; font-size:1.0em; font-weight:bold; box-shadow:0 4px 12px rgba(201, 162, 74,0.4); transition:all 0.2s;';
+            confirmBtn.type = 'button';
+            confirmBtn.className = 'tos-ok';
 
             if (isConfirmed) {
                 confirmBtn.disabled = true;
-                confirmBtn.innerHTML = '<i class="fas fa-check"></i> 確定済み';
-                confirmBtn.style.background = '#444';
-                confirmBtn.style.boxShadow = 'none';
-                confirmBtn.style.color = '#aaa';
-                confirmBtn.style.cursor = 'default';
+                confirmBtn.textContent = '確定済み';
             } else {
                 confirmBtn.innerHTML = '順番を確定する';
                 // 下に固定した進行ボタンの裏に隠れていたら、見える所まで画面を動かす（隠れたままだと押しても反応しない）
@@ -6426,8 +6386,6 @@ App.Studio = {
                     const over = confirmBtn.getBoundingClientRect().bottom - bar.getBoundingClientRect().top;
                     if (over > -8) window.scrollBy({ top: over + 16, behavior: 'smooth' });
                 }, 120);
-                confirmBtn.onmouseover = () => confirmBtn.style.filter = 'brightness(1.1)';
-                confirmBtn.onmouseout = () => confirmBtn.style.filter = 'brightness(1.0)';
             }
 
             confirmBtn.onclick = () => {
@@ -6437,19 +6395,11 @@ App.Studio = {
 
                 // UI Updates: Lock inputs
                 confirmBtn.disabled = true;
-                confirmBtn.innerHTML = '<i class="fas fa-check"></i> 確定済み';
-                confirmBtn.style.background = '#444';
-                confirmBtn.style.boxShadow = 'none';
-                confirmBtn.style.color = '#aaa';
-                confirmBtn.style.cursor = 'default';
-
+                confirmBtn.textContent = '確定済み';
                 shuffleBtn.disabled = true;
-                shuffleBtn.style.opacity = '0.3';
-                shuffleBtn.style.cursor = 'default';
 
                 // Re-render list to disable up/down buttons
                 renderList();
-                container.style.opacity = '0.8';
 
                 // --- FORCE DOM UPDATE FOR MAIN BUTTON ---
                 const exactBtn = document.getElementById('btn-phase-main');

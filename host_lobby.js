@@ -89,14 +89,14 @@ App.HostLobby = {
                 <div class="hl-k">参加者 <b class="hl-count">0</b>人</div>
                 <div class="hl-players"></div>
             </div>
-            ${guide ? `<div class="hl-sec"><button type="button" class="hl-guide-link">今回の遊び方を見る</button></div>` : ''}
+            ${guide ? `<div class="hl-sec"><button type="button" class="hl-guide-link"><span>今回の遊び方</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button></div>` : ''}
             <div class="hl-sec hl-place">
                 <div class="hl-k">プレイ環境</div>
                 <div class="hl-seg" role="radiogroup">
-                    <button type="button" role="radio" data-place="venue"><b>モニターあり</b><small>問題はモニター・解答はスマホ</small></button>
-                    <button type="button" role="radio" data-place="phone"><b>スマホのみ</b><small>問題も音も各自のスマホ</small></button>
+                    <button type="button" role="radio" data-place="venue">モニターあり</button>
+                    <button type="button" role="radio" data-place="phone">スマホのみ</button>
                 </div>
-                <label class="hl-pmon hl-sfx"><span><b>モニターから効果音を鳴らす</b><small>早押しや正誤などの効果音を、モニター側から鳴らします</small></span><input type="checkbox" class="hl-sfx-chk" checked></label>
+                <label class="hl-pmon hl-sfx"><span>モニターの効果音</span><input type="checkbox" class="hl-sfx-chk" checked></label>
             </div>
             <p class="hl-hint"></p>`;
         box.querySelector('.hl-back').onclick = () => this.back();
@@ -147,7 +147,7 @@ App.HostLobby = {
         box.querySelector('.hl-count').textContent = ps.length;
         box.querySelector('.hl-players').innerHTML = ps.length
             ? names.map(n => `<span class="hl-p">${this.esc(n)}</span>`).join('')
-            : `<span class="hl-empty">まだ参加者がいません。${this.isTest() ? '' : '<button type="button" class="hl-how">参加方法</button>'}</span>`;
+            : `<span class="hl-empty">${this.isTest() ? 'まだ参加者がいません' : '<button type="button" class="hl-how">参加方法</button>'}</span>`;
         this.renderHint();
     },
 
