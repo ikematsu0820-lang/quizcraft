@@ -252,19 +252,6 @@ App.CreatorDesktop = {
             scope.textContent = (k === 'design' || k === 'rules') ? ''
                 : (C.editingIndex === null ? '' : `Q${C.editingIndex + 1}`);
         }
-        // 開いた時にデザインのタブが選ばれていても、中央が書く画面（灰色）のままだった。
-        // タブと中央の見え方をここでも合わせる（中央はいつも本番と同じ見え方 — 2026-12-22 テーマの見直し）
-        const v = document.getElementById('creator-view');
-        if (v && this.isDesktop() && v.classList.contains('cp-on')) {
-            const k = C.activeInlinePanel;
-            const on = k === 'design' || k === 'rules';
-            if (v.classList.contains('cp-design') !== on) {
-                v.classList.toggle('cp-design', on);
-                v.classList.toggle('cp-rules', k === 'rules');
-                v._cpDesign = on;
-                setTimeout(() => { try { C.applyDesignToPreview(); } catch (e) { /* noop */ } }, 0);
-            }
-        }
     },
 
     renderEditTitle: function () {

@@ -419,6 +419,7 @@ App.ChoiceSkin = {
         return `${q}<div style="display:flex; gap:3px; width:86%;">${one(0)}${one(1)}</div><div style="display:flex; gap:3px; width:86%;">${one(2)}${one(3)}</div>`;
     },
     // 番組の型の見本: モニターと同じ照明・帯・札を小さく描く（d は選んでいる時の今の設計）
+    //   cqh は入れ物の中の子で使う（入れ物そのものの gap などに書くと、外の大きな入れ物の高さで測られて札がはみ出た）
     miniTv: function (t, d) {
         const v = t.tv;
         const accent = (d && d.accentColor) || t.accent;
@@ -434,8 +435,8 @@ App.ChoiceSkin = {
                 <span style="width:9cqh; height:9cqh; box-sizing:border-box; border-radius:${v.chipRadius}; ${chip} display:flex; align-items:center; justify-content:center; font-size:6cqh; font-weight:bold;">${'ABCD'[i]}</span>
                 <span style="flex:1; height:2.4cqh; border-radius:1cqh; background:${i === 1 ? v.goodText : v.cText}; opacity:${i === 1 ? 0.7 : 0.45};"></span></div>`;
         };
-        return `<div style="--th-accent:${accent}; container-type:size; position:absolute; inset:0; box-sizing:border-box; background:${light}${bg};
-            display:flex; flex-direction:column; justify-content:center; align-items:center; gap:5cqh; padding:0 6%;">
+        return `<div style="--th-accent:${accent}; container-type:size; position:absolute; inset:0; background:${light}${bg};">
+            <div style="height:100cqh; box-sizing:border-box; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:5cqh; padding:0 6cqw;">
             <div style="position:relative; width:100%; height:24cqh; box-sizing:border-box; background:${v.telop}; border-top:0.6cqh solid ${v.telopLine}; border-bottom:0.6cqh solid ${v.telopLine}; ${cut}
                 display:flex; align-items:center;">
                 <span style="height:100%; padding:0 3cqw; display:flex; align-items:center; background:${v.numBg}; color:${v.numText}; font-size:8cqh; font-weight:bold;">第1問</span>
@@ -443,7 +444,7 @@ App.ChoiceSkin = {
             </div>
             <div style="display:flex; gap:3cqw; width:100%;">${one(0)}${one(1)}</div>
             <div style="display:flex; gap:3cqw; width:100%;">${one(2)}${one(3)}</div>
-        </div>`;
+        </div></div>`;
     },
 };
 
