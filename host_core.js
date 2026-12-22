@@ -929,6 +929,14 @@ window.App.Dashboard = {
             const sortedProgs = Object.keys(progs).map(k => ({ ...progs[k], key: k }))
                 .sort((a, b) => getTs(b) - getTs(a));
 
+            // 一覧に出す札（形式・問題数・未完成の数）は、先に届いた一覧用の情報を引き継ぐ
+            //   （中身の方には無いので、同じ一覧なのに印が変わって、もう一度描き直していた 2026-12-22 夜）
+            const prevMeta = {};
+            (this.setsData || []).forEach(d => { prevMeta[d.key] = d; });
+            sortedSets.forEach(d => {
+                const m = prevMeta[d.key];
+                if (m) ['format', 'qCount', 'countLabel', 'bad', 'typeCat', 'isPublic'].forEach(f => { if (d[f] === undefined && m[f] !== undefined) d[f] = m[f]; });
+            });
             this.setsData = sortedSets;
             this.progsData = sortedProgs;
             this._fullSetDataLoaded = true;
@@ -1048,9 +1056,12 @@ window.App.Dashboard = {
 
     // 一覧の見え方が前と同じなら描き直さない（並びが入れ替わってカクッとするのを防ぐ）。
     // 中身（編集・複製で使う .questions）だけは新しい物に差し替える
-    _render: function () {
+    _sigOf: function () {
         const pick = (d) => [d.key, d.title, this.fmtName(d.format), d.qCount, d.countLabel || '', d.bad || 0, !!d.isPublic, d.size ? this.formatSize(d.size) : '', d.createdAt || 0, d.folder || ''];
-        const sig = JSON.stringify([(this.setsData || []).map(pick), (this.progsData || []).map(d => [d.key, d.title, d.createdAt || 0])]);
+        return JSON.stringify([(this.setsData || []).map(pick), (this.progsData || []).map(d => [d.key, d.title, d.createdAt || 0])]);
+    },
+    _render: function () {
+        const sig = this._sigOf();
         if (sig === this._sig && document.getElementById('dash-set-list')?.children.length) {
             this.itemCache = this.itemCache || {};
             [...(this.setsData || []), ...(this.progsData || [])].forEach(d => { if (this.itemCache[d.key]) this.itemCache[d.key] = d; });
@@ -1062,7 +1073,9 @@ window.App.Dashboard = {
     },
 
     runFilter: function () {
-        if (!this._rendering) this._sig = null; // 消す・戻す・フォルダの出入りなどで描いた時は、次の読み込みで必ず描き直す
+        // 消す・戻す・フォルダの出入りなどで描いた時は、今の中身の印を覚える — 後から届いた同じ中身で描き直さない
+        //   （前は印を消していて、開いた直後に一覧が描き直され、押した所がずれた 2026-12-22 夜）
+        if (!this._rendering) this._sig = this._sigOf();
         const mode = this.filterState.mode;
         const type = this.filterState.type;
         const listEl = document.getElementById('dash-set-list');

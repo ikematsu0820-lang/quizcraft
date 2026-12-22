@@ -5499,7 +5499,10 @@ body:has(> #unified-toggle-container:not([style*="none"])) #viewer-content {
 
 /* 案内（トースト）は、出題者画面では一番上（部屋コードの行）に小さく出す
    — 下に出すと〇×の判定ボタンを数秒隠して押せなかった（テストの報告）。上の部屋コードは少しの間隠れても困らない */
-body:has(#host-control-view:not(.hidden)) #toast-container { top: calc(6px + env(safe-area-inset-top, 0px)); bottom: auto; }
+/* 解答者の画面のほか（保存したセットの一覧など）は、見出しの行の下に出す（見出しに重なっていた 2026-12-22 夜） */
+body:not(:has(#player-game-view:not(.hidden))) #toast-container { top: calc(64px + env(safe-area-inset-top, 0px)); }
+/* スマホの出題者画面は、上の帯（第1問・解答受付中）の下に出す — 帯の文字に重なっていた（2026-12-22 夜）。判定ボタンは下なので隠れない */
+body:has(#host-control-view:not(.hidden)) #toast-container { top: calc(56px + env(safe-area-inset-top, 0px)); bottom: auto; }
 body:has(#host-control-view:not(.hidden)) .toast-msg { padding: 8px 18px; font-size: 0.9rem; }
 /* 広い画面では上の帯（第1問／全2問・テストを終える）の下に出す（帯の文字に重なっていた 2026-12-21 朝。判定ボタンは下なので隠れない） */
 @media (min-width: 768px) { body:has(#host-control-view:not(.hidden)) #toast-container { top: calc(64px + env(safe-area-inset-top, 0px)); } }

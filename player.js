@@ -1025,7 +1025,7 @@ function updateUI() {
     const rankingOverlay = document.getElementById('player-ranking-overlay');
 
     // 「選び直す」は受付中だけ（締め切り・解答の表示・正解の発表に進んでも残っていた C15 — 2026-12-20 試した人）
-    if (changeArea && !['question', 'answering', 'reveal_q'].includes(st.step)) changeArea.innerHTML = '';
+    if (changeArea && !['question', 'answering', 'reveal_q'].includes(st.step)) { changeArea.innerHTML = ''; changeArea.classList.remove('is-reserved'); }
     // 基本リセット
     lobby.classList.add('hidden');
     waitMsg.classList.add('hidden');
@@ -1528,7 +1528,7 @@ function updateUI() {
     if (p.cleared || p.isAlive === false || (st.onlyPlayers && !st.onlyPlayers[myPlayerId])) {
         document.getElementById('player-buzz-area')?.classList.add('hidden');
         // 正解の発表の間は、その問題の結果（〇✕・正解・自分の答え）は見せる — 脱落した問題の結果が出ていなかった
-        const showingResult = ['reveal_correct', 'judging'].includes(st.step) && !!document.querySelector('#player-input-container .result-wrap');
+        const showingResult = ['reveal_correct', 'reveal_player', 'judging'].includes(st.step) && !!document.querySelector('#player-input-container .result-wrap');
         if (!showingResult) document.getElementById('player-input-container')?.classList.add('pl-hide');
         document.getElementById('player-oral-done-area')?.classList.add('hidden');
         if (!showingResult) toggleInputEnabled(false);
@@ -1595,8 +1595,8 @@ function renderStateBanner(st, p) {
         } else if (st.currentAnswerer && st.currentAnswerer !== myPlayerId) {
             kind = 'other';
             title = `${esc(st.currentAnswererName || '他の人')} さんが解答中`;
-            // 解答中の案内は最小限（前は解答権の回り方まで説明していた 2026-12-20）
-            sub = '';
+            // 解答中の案内は最小限（前は解答権の回り方まで説明していた 2026-12-20）。カードでセーフだった人には「セーフ」だけ添える
+            sub = isDobQ && p.lastResult === 'win' ? 'セーフ' : '';
         } else if (st.isNominateMode && !st.currentAnswerer) {
             kind = 'other';
             title = nominateWait(st);
@@ -1943,8 +1943,13 @@ function handleNormalResponseUI(p, quizArea, waitMsg) {
     } else {
         unlockChoices();
         quizArea.querySelectorAll('.pm-input').forEach(e => e.classList.remove('hidden'));
-        const area = document.getElementById('change-btn-area');
+        let area = document.getElementById('change-btn-area');
         if (area) area.innerHTML = '';
+        // 択一で答え直せるルールの時は、「変更」が出る場所を先に空けておく（答えた後に選択肢が上へ動いた 2026-12-22 夜）
+        const willChange = !!currentQuestion && currentQuestion.type === 'choice' && roomConfig.normalLimit === 'unlimited'
+            && !['turn', 'buzz', 'nominate'].includes(roomConfig.mode) && ['question', 'answering', 'reveal_q'].includes(localStatus.step);
+        if (willChange && !area && waitMsg) { area = document.createElement('div'); area.id = 'change-btn-area'; waitMsg.insertAdjacentElement('afterend', area); }
+        if (area) area.classList.toggle('is-reserved', willChange);
 
         // 多答の「口頭で解答」の帯は押しても何も起きないので出さない（上の帯が同じことを言う）
     }
@@ -2727,7 +2732,11 @@ function renderPlayerQuestion(q, roomId, playerId) {
                 });
 
                 // 全部選んだら候補の一覧をたたみ、「送信」を画面の中に上げる（前は下に隠れて押せなかった 2026-12-20）
-                btnContainer.style.display = currentSelection.length === n ? 'none' : 'grid';
+                //   画面に収まっている時は場所を空けたまま隠す（たたむと一覧が画面の中ほどへ跳んだ 2026-12-22 夜）
+                const allIn = currentSelection.length === n;
+                const fits = inputCont.getBoundingClientRect().bottom <= (window.innerHeight || 0);
+                btnContainer.style.visibility = allIn && fits ? 'hidden' : '';
+                btnContainer.style.display = allIn && !fits ? 'none' : 'grid';
                 // Check completion
                 if (currentSelection.length === n) {
                     submitBtn.disabled = false;

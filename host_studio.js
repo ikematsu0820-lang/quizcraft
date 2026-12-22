@@ -1576,6 +1576,8 @@ App.Studio = {
                 break;
 
             case 5: // 正解表示 (Answer)
+                // 答える人の持ち時間は正解を出したら止める（前は正解の表示中も数え続けた 2026-12-22 夜）
+                if (this.clearAnswerTimer) this.clearAnswerTimer();
                 if (q.isAnsHidden) {
                     if (App.Data.currentConfig.mode !== 'buzz' && ['choice', 'sort', 'letter_select'].includes(q.type) && !this._isDoutQ(q)) { // ダウトは1人ずつ判定済み（前はここで全員を判定し、セーフの人・まだ選んでいない人まで✕になった）
                         this.judgeSimultaneous();
@@ -3997,7 +3999,7 @@ App.Studio = {
     // 「正解者を表示」の呼び名 — カードのドボンはセーフ／ドボンの言葉にそろえる（2026-12-22 夜）
     _winnersLabel: function () {
         const q = (App.Data.studioQuestions || [])[App.State.currentQIndex];
-        return this._isDoutQ(q) && !q.multi ? 'セーフの人を表示' : '正解者を表示';
+        return this._isDoutQ(q) ? 'セーフの人を表示' : '正解者を表示'; // 解答者の画面と同じく、ドボンのある択一は全部セーフ／ドボン
     },
     _isDoutQ: function (q) { return !!(q && q.type === 'choice' && (q.mode === 'dobon' || q.mode === 'multi' || q.multi)); },
     judgeBuzzAuto: function (playerId, player, q) {
@@ -4652,6 +4654,21 @@ App.Studio = {
     // 選ぶまでは「解答待ち」。
     _deskSelected: null,
     // 並べ替えの解答（記号の並び "ADBC" など）を、項目名の並び「東海道 → 北陸 → …」にする
+    // 行に入る短い並び — 全部の項目に付いている同じ終わり（「時代」など）は省く（行で「鎌倉時…」と切れた 2026-12-22 夜）
+    sortAnswerShort: function (q, ans) {
+        if (!q || !Array.isArray(q.c)) return '';
+        const all = q.c.map(String);
+        let suf = '';
+        if (all.length > 1) {
+            const first = all[0];
+            for (let k = 1; k < first.length; k++) {
+                const tail = first.slice(-k);
+                if (all.every(t => t.length > k && t.endsWith(tail))) suf = tail; else break;
+            }
+        }
+        const marks = String(ans || '').split('');
+        return marks.map(m => { const i = m.toUpperCase().charCodeAt(0) - 65; const t = i >= 0 && i < all.length ? all[i] : m; return suf ? t.slice(0, -suf.length) : t; }).join('→');
+    },
     sortAnswerNames: function (q, ans) {
         if (!q || !Array.isArray(q.c)) return '';
         // 解答者の端末は、項目の元の並び（q.c）を A, B, C… として送る（player.js）
@@ -4813,7 +4830,7 @@ App.Studio = {
             if (a === null || a === undefined || a === '' || !q) return '';
             if (q.type === 'choice') return ''; // 記号の札で見える
             if (typeof a === 'string' && a.startsWith('data:image')) return '手書き';
-            if (q.type === 'sort' && Array.isArray(q.c)) return this.sortAnswerNames(q, a) || String(a);
+            if (q.type === 'sort' && Array.isArray(q.c)) return this.sortAnswerShort(q, a) || String(a);
             return Array.isArray(a) ? a.join('・') : String(a);
         };
         shown.forEach(p => {
