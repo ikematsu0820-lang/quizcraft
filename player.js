@@ -236,7 +236,8 @@ function addLeaveButton() {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.id = 'player-leave-btn';
-    btn.textContent = '退出';
+    btn.innerHTML = PL.ic('exit', 18);
+    btn.setAttribute('aria-label', '退出');
     btn.onclick = async () => {
         const ok = window.App && window.App.Dialog
             ? await window.App.Dialog.confirm('この部屋から抜けますか？\n（抜けると、ここまでの得点は残りません）', { ok: '抜ける', danger: true })
@@ -313,20 +314,104 @@ function gainText(p) {
     const bonus = RE && RE.streakBonusOf ? RE.streakBonusOf(roomConfig, streak) : 0;
     return bonus > 0 && bonus < gain ? `+${gain}点（連続${streak}問 +${bonus}）` : `+${gain}点`;
 }
-// 正解した時の表示 — 何番目に正解したか・何点入ったか
-// （早押し×手書きで「正解した人は抜けて続ける」時は、残りの様子も）
+// ---- 解答者画面の部品（2026-12-22 新しい型）----
+//   白い札と説明文をやめ、大きな印・1語・入った点で見せる（docs/DESIGN.md「解答者のスマホの決まり」）
+const PL = {
+    ic: (n, s) => (window.App && App.Icons ? App.Icons.svg(n, s) : ''),
+    // 結果の大きな印（〇✕△と爆弾。司会・モニターと同じ形）
+    stamp: function (kind) {
+        const art = {
+            good: '<circle cx="60" cy="60" r="44" fill="none" stroke="currentColor" stroke-width="15"/>',
+            bad: '<path d="M26 26l68 68M94 26l-68 68" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round"/>',
+            part: '<path d="M60 18L104 96H16z" fill="none" stroke="currentColor" stroke-width="14" stroke-linejoin="round"/>',
+            bomb: '<circle cx="54" cy="70" r="34" fill="#2a2a31"/><circle cx="44" cy="60" r="8" fill="rgba(255,255,255,0.18)"/><path d="M78 44l10-10" stroke="#55555f" stroke-width="8" stroke-linecap="round"/><path d="M92 22l4-10M98 30l10-4M88 18l-2-10" stroke="#f2a516" stroke-width="5" stroke-linecap="round"/>',
+        }[kind] || '';
+        return `<svg class="pl-stamp pl-stamp-${kind}" viewBox="0 0 120 120" aria-hidden="true">${art}</svg>`;
+    },
+    verdict: (word, tone) => `<div class="pl-verdict pl-${tone}">${word}</div>`,
+    // 入った点（+10点）。0点・点を出さないルールの時は出さない
+    gain: function (p) {
+        if (roomConfig.playerScoreView === 'none') return '';
+        const g = Number(p && p.lastGain) || 0;
+        if (!g) return '';
+        const RE = window.App && window.App.RuleEngine;
+        const streak = Number(p && p.streak) || 0;
+        const bonus = RE && RE.streakBonusOf ? RE.streakBonusOf(roomConfig, streak) : 0;
+        return `<div class="pl-gain"><b>${g > 0 ? '+' : '−'}${Math.abs(g)}</b><span>点</span>${bonus > 0 && bonus < g ? `<small>連続${streak}問 +${bonus}</small>` : ''}</div>`;
+    },
+    loss: () => (_lastLoseDelta < 0 && roomConfig.playerScoreView !== 'none') ? `<div class="pl-gain is-minus"><b>−${Math.abs(_lastLoseDelta)}</b><span>点</span></div>` : '',
+    // 小さな札（印つき）: ok=正解の✓ / mine=自分 / minebad=自分（外れ）
+    chip: function (html, mark) {
+        const m = mark === 'ok' ? `<i class="pl-mk ok">${this.ic('check', 20)}</i>` : mark === 'okmine' ? `<i class="pl-mk ok">${this.ic('user', 16)}${this.ic('check', 20)}</i>` : mark === 'bomb' ? `<i class="pl-mk bomb">${this.stamp('bomb')}</i>` : mark === 'minebad' ? `<i class="pl-mk bad">${this.ic('user', 16)}${this.ic('wrong', 16)}</i>` : mark === 'mine' ? `<i class="pl-mk me">${this.ic('user', 16)}</i>` : '';
+        return `<div class="pl-ans pl-ans-${mark || 'plain'}"><span class="pl-ans-t">${html}</span>${m}</div>`;
+    },
+    medal: (n) => `<div class="pl-medal"><b>${n}</b><span>位</span></div>`,
+};
+// 待ちの表示（#player-wait-msg）— 前は場面ごとに直に色・枠を書いていた。色は tone で CSS が決める
+function plWait(el, tone, html) {
+    if (!el) return;
+    el.classList.remove('hidden');
+    ['background', 'color', 'border', 'padding', 'marginTop'].forEach(k => { el.style[k] = ''; });
+    el.dataset.tone = tone || '';
+    el.innerHTML = html;
+}
+// 待合室のルールの絵札 — 解答権・配点・勝敗を3枚で（前は「今回の遊び方」の説明文 2026-12-22）
+function plRuleTiles() {
+    const c = roomConfig || {};
+    const who = { normal: ['users', '一斉'], buzz: ['bolt', '早押し'], turn: ['refresh', '順番'], nominate: ['user', '指名'], solo: ['user', '1人'] }[c.mode];
+    const pts = Number(c.uniformPts) || 1;
+    const how = { uniform: ['correct', `正解${pts}点`], ranked: ['watch', '早い人ほど<br>高得点'], time: ['watch', '残り秒で得点'], hint: ['list', '少ないヒント<br>ほど高得点'], first: ['flag', `先着${parseInt(c.firstN) || 1}人`], bet: ['hash', '賭け'], near: ['hash', '近い順'], pos: ['list', '順位で得点'] }[c.scoreType || 'uniform'];
+    const win = { survival: ['wrong', 'サバイバル'], winthrough: ['flag', '勝ち抜け'], timerace: ['watch', 'タイムレース'], territory: ['grid', '陣取り'] }[c.gameType] || ['trophy', '得点制'];
+    const tile = (t) => t ? `<div class="pl-tile"><i>${PL.ic(t[0], 26)}</i><b>${t[1]}</b></div>` : '';
+    return `<div class="pl-tiles">${tile(who)}${tile(how)}${tile(win)}</div>`;
+}
+// 自分の答えを小さな札で（択一は選んだキーが光って残るので出さない）
+function plMine(el, a) {
+    if (!el) return;
+    const keys = !!currentQuestion && currentQuestion.type === 'choice' && !!document.querySelector('#player-input-container .answer-btn.btn-selected');
+    if (keys || a === null || a === undefined || a === '') { el.classList.add('hidden'); return; }
+    plWait(el, 'mine', PL.chip(describeMyAnswer(a), 'mine'));
+}
+// 正解した時の表示 — 〇・1語・入った点（早押し×手書きで「正解した人は抜けて続ける」時は、残りの人数も）
+// 早押しボタンの見え方 — ready 押せる ／ lit 押した（金に光る・押した順の数字）／ off 押せない（鍵や砂時計の印）
+function setPad(btn, state, label) {
+    if (!btn) return;
+    btn.style.background = '';
+    btn.classList.toggle('pl-lit', state === 'lit');
+    btn.classList.toggle('pad-off', state === 'off');
+    btn.setAttribute('aria-label', '早押しボタン');
+    btn.innerHTML = label ? `<span class="pad-label${/^\d+$/.test(String(label)) ? ' is-num' : ''}">${label}</span>` : '';
+}
+// 択一の答え — 記号を選択肢と同じ色の小さな四角で（〇✕・記号を付けない設定は文字だけ）
+function plChoiceText(q, i) {
+    const idx = parseInt(i);
+    const txt = (q.c || [])[idx];
+    if (txt === undefined) return String(i);
+    if (App.NoChoiceTag(q, roomConfig)) return `${txt}`;
+    const isDob = q.mode === 'dobon' || q.mode === 'multi';
+    return `<span class="pl-key-mini${isDob ? ' is-card' : ` k${idx % 6}`}">${App.ChoiceLabel(idx, App.PrefixOf(q))}</span>${txt}`;
+}
+function plIsDob() {
+    const q = currentQuestion;
+    return !!(q && (q.mode === 'dobon' || q.mode === 'multi' || roomConfig.mode === 'dobon'));
+}
 function winMessageHtml(p, st) {
-    const rankTxt = p && p.winRank > 1 ? `${p.winRank}番目に正解` : (p && p.winRank === 1 && roomConfig.wbAfterCorrect === 'continue' && isWrittenBuzz() ? '1番目に正解' : '正解です！');
-    const gain = p && p.lastGain !== undefined && p.lastGain !== null ? Number(p.lastGain) : null;
+    if (plIsDob()) return `<div class="pl-res">${PL.stamp('good')}${PL.verdict('セーフ', 'good')}${PL.gain(p)}</div>`;
+    const word = p && p.winRank > 1 ? `${p.winRank}番目に正解` : (p && p.winRank === 1 && roomConfig.wbAfterCorrect === 'continue' && isWrittenBuzz() ? '1番目に正解' : '正解');
     let rest = '';
     if (isWrittenBuzz() && roomConfig.wbAfterCorrect === 'continue' && st && ['answering', 'question', 'reveal_q'].includes(st.step)) {
         const done = (st.wbWinners || []).length;
         const limit = parseInt(roomConfig.wbWinCount) || 0;
-        rest = limit ? `あと${Math.max(0, limit - done)}人正解で終わり` : '残りの人で続いています';
+        rest = limit ? `あと${Math.max(0, limit - done)}人` : '';
     }
-    return `<p style="margin-top:4px; font-weight:bold; font-size:1.5em;">${rankTxt}</p>`
-        + (gain !== null && gain !== 0 ? `<p style="margin-top:4px; font-weight:900; font-size:1.3em;">${gainText(p)}</p>` : '')
-        + (rest ? `<p style="margin-top:8px; font-size:0.9em; opacity:0.85;">${rest}</p>` : '');
+    return `<div class="pl-res">${PL.stamp('good')}${PL.verdict(word, 'good')}${PL.gain(p)}${rest ? `<span class="pl-chip">${PL.ic('users', 15)}${rest}</span>` : ''}</div>`;
+}
+// 不正解の時（部分点は△と合った数）
+function loseMessageHtml(p, again) {
+    if (plIsDob()) return `<div class="pl-res">${PL.stamp('bomb')}${PL.verdict('ドボン', 'bad')}${PL.loss()}</div>`;
+    const rest = roomConfig.mode === 'buzz' && roomConfig.buzzPenalty === 'rest' ? `次の${parseInt(roomConfig.buzzRestCount) || 1}問は休み` : '';
+    if (p && Number(p.partialHits) > 0) return `<div class="pl-res">${PL.stamp('part')}${PL.verdict('部分点', 'part')}${PL.gain(p)}</div>`;
+    return `<div class="pl-res">${PL.stamp('bad')}${PL.verdict('不正解', 'bad')}${PL.loss()}${again ? `<span class="pl-chip">${PL.ic('refresh', 15)}もう一度</span>` : ''}${rest ? `<span class="pl-chip">${rest}</span>` : ''}</div>`;
 }
 
 // 早押し×手書きの進め方（ルール） — 押してから書く／押した順に並べて判定
@@ -466,7 +551,7 @@ document.addEventListener('DOMContentLoaded', () => {
             // 判定を待たずに、押した本人の端末はすぐ反応させる
             buzzPressedFeedback(buzzBtn);
             buzzBtn.disabled = true;
-            buzzBtn.textContent = "PUSH!";
+            setPad(buzzBtn, 'lit', '');
             window.db.ref(`rooms/${myRoomId}/players/${myPlayerId}`).update({
                 buzzTime: firebase.database.ServerValue.TIMESTAMP,
                 buzzPressAt: pressAt
@@ -610,15 +695,8 @@ function renderLobbyRoster() {
     const el = document.getElementById('player-lobby-roster');
     if (!el) return;
     const esc = (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    el.innerHTML = _lobbyRoster.length ? `
-        <div style="margin-top:14px; text-align:center;">
-            <div style="font-size:0.8em; color:#94a3b8; margin-bottom:8px;">入室した人（${_lobbyRoster.length}人）</div>
-            <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:8px;">
-                ${_lobbyRoster.map(p => `<span style="padding:6px 14px; border-radius:999px; font-weight:bold; font-size:0.9em;
-                    background:${p.id === myPlayerId ? '#0984e3' : '#fff'}; color:${p.id === myPlayerId ? '#fff' : '#2d3436'};
-                    border:1px solid ${p.id === myPlayerId ? '#0984e3' : 'rgba(0,0,0,0.12)'};">${esc(p.name)}${p.id === myPlayerId && p.name !== 'あなた' ? '（あなた）' : ''}</span>`).join('')}
-            </div>
-        </div>` : '';
+    // 入った人は丸い顔の印（頭の1文字）と名前。自分は金の輪（前は白い名前の札 2026-12-22）
+    el.innerHTML = _lobbyRoster.length ? `<div class="pl-roster">${_lobbyRoster.map(p => `<div class="pl-face${p.id === myPlayerId ? ' is-me' : ''}"><i>${esc(String(p.name || '').slice(0, 1))}</i><span>${esc(p.name)}</span></div>`).join('')}</div>` : '';
 }
 
 function startPlayerListener(roomId, playerId) {
@@ -762,13 +840,17 @@ function updateSpeedBadge(st, p) {
         badge = document.createElement('div');
         badge.id = 'player-speed-badge';
     }
-    // 下に固定すると結果のカードに重なるので、上の帯（名前・得点）のすぐ下に置く
-    const anchor = document.getElementById('player-state-banner') || document.getElementById('player-status-bar');
-    if (anchor && anchor.parentNode === view) { if (anchor.nextSibling !== badge) view.insertBefore(badge, anchor.nextSibling); }
-    else if (badge.parentNode !== view) view.appendChild(badge);
+    // 結果の大きな印の下に置く（印・1語・点の下に、時計と順位の小さな札 — 2026-12-22）。結果が無い時は上の帯の下
+    const judge = document.querySelector('#player-input-container .result-judge');
+    if (judge) { if (badge.parentNode !== judge) judge.appendChild(badge); }
+    else {
+        const anchor = document.getElementById('player-state-banner') || document.getElementById('player-status-bar');
+        if (anchor && anchor.parentNode === view) { if (anchor.nextSibling !== badge) view.insertBefore(badge, anchor.nextSibling); }
+        else if (badge.parentNode !== view) view.appendChild(badge);
+    }
     const sec = (p.lastElapsedMs / 1000).toFixed(2);
     badge.className = 'win';
-    badge.innerHTML = p.lastCorrectRank ? `<b>${sec}秒</b><span>正解者の中で ${p.lastCorrectRank}位</span>` : `<b>${sec}秒</b>`;
+    badge.innerHTML = `<span class="pl-chip">${PL.ic('watch', 15)}<b>${sec}</b>秒</span>${p.lastCorrectRank ? `<span class="pl-chip is-gold">${PL.ic('trophy', 15)}${p.lastCorrectRank}位</span>` : ''}`;
 }
 
 function updateUI() {
@@ -801,9 +883,10 @@ function updateUI() {
         const ov = document.getElementById('player-dead-overlay');
         ov.classList.remove('hidden');
         ov.classList.add('overlay-cleared');
-        ov.querySelector('.dead-title').textContent = p.clearedRank ? `勝ち抜け ${p.clearedRank}位` : '勝ち抜け';
+        // 金のメダルに順位（前は全面オレンジに「2番目に勝ち抜けました。最後まで見守ってください」— 2026-12-22）
+        ov.querySelector('.dead-title').innerHTML = `<span class="pl-kicker">勝ち抜け</span>${p.clearedRank ? PL.medal(p.clearedRank) : `<span class="pl-trophy">${PL.ic('trophy', 96)}</span>`}`;
         const body = ov.querySelector('p');
-        if (body) body.textContent = `${p.clearedRank || ''}番目に勝ち抜けました。最後まで見守ってください`;
+        if (body) body.textContent = '';
     } else if (p.isAlive || clearHold) {
         if (badge) { badge.textContent = "ENTRY"; badge.style.background = "#00bfff"; badge.style.color = "#000"; }
         document.getElementById('player-dead-overlay').classList.add('hidden');
@@ -812,7 +895,9 @@ function updateUI() {
         if (badge) { badge.textContent = dqOut ? "失格" : "脱落"; badge.style.background = "#555"; badge.style.color = "#aaa"; }
         const ov = document.getElementById('player-dead-overlay');
         ov.classList.remove('hidden');
-        if (dqOut) ov.querySelector('.dead-title').textContent = '失格';
+        ov.querySelector('.dead-title').innerHTML = `${PL.stamp('bad')}<span class="pl-kicker">${dqOut ? '失格' : '脱落'}</span>`;
+        const body = ov.querySelector('p');
+        if (body) body.textContent = '';
     }
 
     // 脱落・勝ち抜けのあとは「見学中」— 大きな知らせを少し見せたら、下の細い帯にして問題・正解・順位を見られるように
@@ -841,9 +926,9 @@ function updateUI() {
         const ov = document.getElementById('player-dead-overlay');
         if (ov && ov.classList.contains('overlay-cleared')) {
             ov.classList.remove('overlay-cleared');
-            ov.querySelector('.dead-title').textContent = (typeof APP_TEXT !== 'undefined' && APP_TEXT.Player && APP_TEXT.Player.MsgDead) || '脱落しました';
+            ov.querySelector('.dead-title').innerHTML = `${PL.stamp('bad')}<span class="pl-kicker">脱落</span>`;
             const body = ov.querySelector('p');
-            if (body) body.textContent = (typeof APP_TEXT !== 'undefined' && APP_TEXT.Player && APP_TEXT.Player.MsgDeadBody) || '脱落...';
+            if (body) body.textContent = '';
         }
     }
     // 自分が答える番の持ち時間
@@ -983,20 +1068,26 @@ function updateUI() {
             displayQNum = `第${(st.qIndex || 0) + 1}問`;
         }
 
-        // 番組を始める前（題名も第◯問も無い）は、名前の一覧だけで寂しかった — 始まる前の一言（2026-12-19 試した人）
-        if (!displayQNum) displayQNum = 'まもなく開始';
+        // 番組を始める前（第◯問が無い）は、ルールの絵札と入った人の顔、下のランプ「まもなく開始」（2026-12-22 新しい型）
+        const before = !displayQNum;
 
         // 順番が確定している場合のリスト作成
         let turnOrderHtml = getTurnOrderHtml(st, myName);
 
         setPlayerQNo(''); // 待機の画面では上の帯の「第◯問」は出さない
-        lobby.innerHTML = `
+        lobby.innerHTML = before ? `
+            ${plRuleTiles()}
+            ${turnOrderHtml}
+            <div id="player-lobby-roster"></div>
+            <div class="psb psb-ask pl-lobby-lamp"><i class="psb-dot"></i><b>まもなく開始</b></div>
+        ` : `
             <div class="prep-display-box">
+                <div class="prep-kicker">つぎは</div>
                 <div class="prep-qnum">${displayQNum}</div>
             </div>
             ${turnOrderHtml}
-            ${roomConfig.playerGuide && st.step !== 'reveal_q_num' ? `<div class="pl-guide"><span>今回の遊び方</span>${String(roomConfig.playerGuide).replace(/</g, '&lt;').split(/(?<=。)/).map(t => t.trim()).filter(Boolean).map(t => `<p>${t}</p>`).join('')}</div>` : ''}
             <div id="player-lobby-roster"></div>
+            <div class="psb psb-ask pl-lobby-lamp"><i class="psb-ic">${PL.ic('hourglass', 15)}</i><b>まもなく</b></div>
         `;
         renderLobbyRoster();
         watchLobbyRoster(true);
@@ -1018,9 +1109,7 @@ function updateUI() {
             toggleInputEnabled(false);
             const changeArea = document.getElementById('change-btn-area');
             if (changeArea) changeArea.innerHTML = '';
-            waitMsg.classList.remove('hidden');
-            waitMsg.style.background = ''; waitMsg.style.color = ''; waitMsg.dataset.tone = ''; waitMsg.style.border = ''; waitMsg.style.padding = '';
-            waitMsg.innerHTML = st.currentAnswerer ? `${st.currentAnswererName || 'ほかの人'} さんが解答中です` : nominateWait(st);
+            waitMsg.classList.add('hidden'); // 上のランプ（renderStateBanner）が「◯◯さんが解答中／指名を待っています」を出す
         } else if (st.isTurnMode && st.currentAnswerer && st.currentAnswerer !== myPlayerId) {
             buzzArea.classList.add('hidden');
             toggleInputEnabled(false);
@@ -1033,20 +1122,13 @@ function updateUI() {
             toggleInputEnabled(false);
             const changeArea = document.getElementById('change-btn-area');
             if (changeArea) changeArea.innerHTML = '';
-            waitMsg.classList.remove('hidden');
-            waitMsg.style.background = ''; waitMsg.style.color = ''; waitMsg.dataset.tone = ''; waitMsg.style.border = ''; waitMsg.style.padding = '';
-            waitMsg.innerHTML = '<b>解答済み</b>';
+            plMine(waitMsg, p.lastAnswer); // 上のランプが「解答済み」。自分の答えだけ小さな札で
         } else if (p.lastResult === 'win') {
             toggleInputEnabled(false);
             const changeArea = document.getElementById('change-btn-area');
             if (changeArea) changeArea.innerHTML = '';
 
-            waitMsg.classList.remove('hidden');
-            waitMsg.style.background = "rgba(46, 204, 113, 0.2)";
-            waitMsg.style.color = "#2ecc71"; waitMsg.dataset.tone = '';
-            waitMsg.style.border = "1px solid #2ecc71";
-            waitMsg.style.padding = "20px";
-            waitMsg.innerHTML = winMessageHtml(p, st);
+            plWait(waitMsg, 'win', winMessageHtml(p, st));
         } else if (p.lastResult === 'lose') {
             if (isMultipleAttempts) {
                 // Multiple attempts: show "wrong" briefly, player will be allowed to retry
@@ -1054,23 +1136,13 @@ function updateUI() {
                 const changeArea = document.getElementById('change-btn-area');
                 if (changeArea) changeArea.innerHTML = '';
 
-                waitMsg.classList.remove('hidden');
-                waitMsg.style.background = "rgba(231, 76, 60, 0.2)";
-                waitMsg.style.color = "#e74c3c"; waitMsg.dataset.tone = 'lose';
-                waitMsg.style.border = "1px solid #e74c3c";
-                waitMsg.style.padding = "20px";
-                waitMsg.innerHTML = `<p style="margin-top:10px; font-weight:bold; font-size:1.2em;">不正解...</p><p style="margin-top:5px; font-size:0.9em; color:#aaa;">もう一度解答できます</p>`;
+                plWait(waitMsg, 'lose', loseMessageHtml(p, true));
             } else {
                 toggleInputEnabled(false);
                 const changeArea = document.getElementById('change-btn-area');
                 if (changeArea) changeArea.innerHTML = '';
 
-                waitMsg.classList.remove('hidden');
-                waitMsg.style.background = "rgba(231, 76, 60, 0.2)";
-                waitMsg.style.color = "#e74c3c"; waitMsg.dataset.tone = 'lose';
-                waitMsg.style.border = "1px solid #e74c3c";
-                waitMsg.style.padding = "20px";
-                waitMsg.innerHTML = p.partialHits ? `<p style="margin-top:10px; font-weight:bold; font-size:1.5em;">部分点</p><p style="margin-top:5px; color:#e5e7eb;">${p.partialHits}個正しい位置・+${p.lastGain}点</p>` : `<p style="margin-top:10px; font-weight:bold; font-size:1.5em;">不正解${loseDeltaText()}</p>`;
+                plWait(waitMsg, 'lose', loseMessageHtml(p));
             }
         } else if (st.bjCards && currentQuestion && currentQuestion.type === 'blackjack') {
             // Blackjack turn: show card selection buttons
@@ -1093,6 +1165,7 @@ function updateUI() {
                 // 既に自分の番は終わっているので見学できるよう隠さない
                 quizArea.classList.remove('hidden');
                 showLoserMessage(lobby, buzzArea);
+                plWait(waitMsg, 'lose', loseMessageHtml(p));
                 toggleInputEnabled(false);
             }
             else if (p.lastResult === 'win') {
@@ -1103,12 +1176,7 @@ function updateUI() {
                 const changeArea = document.getElementById('change-btn-area');
                 if (changeArea) changeArea.innerHTML = '';
 
-                waitMsg.classList.remove('hidden');
-                waitMsg.style.background = "rgba(46, 204, 113, 0.2)";
-                waitMsg.style.color = "#2ecc71"; waitMsg.dataset.tone = '';
-                waitMsg.style.border = "1px solid #2ecc71";
-                waitMsg.style.padding = "20px";
-                waitMsg.innerHTML = winMessageHtml(p, st);
+                plWait(waitMsg, 'win', winMessageHtml(p, st));
             }
             else if (st.isBuzzActive) {
                 // 早押しボタン受付中 — 解答権を得るまでは入力欄自体を隠す
@@ -1137,68 +1205,58 @@ function updateUI() {
                 if (p.buzzRest && p.buzzRest > 0) {
                     // おてつき: 休み中
                     btn.disabled = true;
-                    btn.textContent = `${p.buzzRest}回休み`;
-                    btn.style.background = "#333";
+                    setPad(btn, 'off', `${p.buzzRest}回休み`);
                 } else if (p.otetskiQ !== undefined && p.otetskiQ !== null && p.otetskiQ === localStatus.qIndex) {
                     // おてつき: 次の問題まで解答権なし
                     btn.disabled = true;
-                    btn.textContent = "解答権なし";
-                    btn.style.background = "#333";
-                    // Show wait message below
-                    const buzzArea = document.getElementById('player-buzz-area');
-                    if (buzzArea && !buzzArea.querySelector('.otetski-msg')) {
-                        const msg = document.createElement('p');
-                        msg.className = 'otetski-msg';
-                        msg.textContent = '次の問題がはじまるまで、お待ちください';
-                        msg.style.cssText = 'color:#ff8c00; font-weight:bold; font-size:0.95em; margin-top:12px; text-align:center;';
-                        buzzArea.appendChild(msg);
-                    }
+                    setPad(btn, 'off', PL.ic('lock', 44));
+                    // 次の問題まで押せないことは、鍵の印の灰色のボタンで伝える（前は「次の問題がはじまるまで、お待ちください」の文 2026-12-22）
                 } else if (p.buzzBannedUntil && p.buzzBannedUntil > Date.now()) {
                     // おてつき: 一定時間解答無効
                     btn.disabled = true;
                     const remaining = Math.ceil((p.buzzBannedUntil - Date.now()) / 1000);
-                    btn.textContent = `解答無効 ${remaining}s`;
-                    btn.style.background = "#333";
+                    setPad(btn, 'off', `${remaining}秒`);
                     // Auto re-enable after ban expires
                     setTimeout(() => {
                         if (p.buzzBannedUntil && p.buzzBannedUntil <= Date.now()) {
                             btn.disabled = false;
-                            btn.textContent = "PUSH!";
-                            btn.style.background = "radial-gradient(circle at 30% 30%, #ff6b6b, #c0392b)";
+                            setPad(btn, 'ready', '');
                         }
                     }, (p.buzzBannedUntil - Date.now()) + 100);
                 } else if (p.buzzTime) {
                     // 押した後はランプが点いたまま（本物の早押し機のように）
                     btn.disabled = true;
-                    btn.classList.add('pl-lit');
-                    btn.textContent = wbQueue() ? (hasMyAns ? '判定待ち' : '書いて送信') : "判定中…";
+                    setPad(btn, 'lit', wbQueue() ? (hasMyAns ? '判定待ち' : '書いて送信') : '');
                     // 押してから書く × 押した順 — 書く持ち時間（司会者が決めた締め切り）
                     clearInterval(window._wbCountdown);
                     if (wbQueue() && !hasMyAns && p.wbDeadline) {
                         const tick = () => {
                             const left = Math.max(0, Math.ceil((p.wbDeadline - (Date.now() + _serverTimeOffset)) / 1000));
-                            btn.textContent = `書いて送信 あと${left}秒`;
+                            setPad(btn, 'lit', `あと${left}秒`);
                             if (left <= 0) clearInterval(window._wbCountdown);
                         };
                         tick();
                         window._wbCountdown = setInterval(tick, 250);
                     }
-                    btn.style.background = "radial-gradient(circle at 30% 30%, #ffe08a, #f39c12)";
                 } else if (currentQuestion && /^assoc/.test(currentQuestion.type || '') && !Object.values(localStatus.revealedMulti || {}).some(Boolean)) {
                     // 連想: ヒントが1つも開く前は押せない（当てずっぽうを防ぐ W4 2026-12-20 持ち主）
                     btn.disabled = true;
-                    btn.textContent = 'ヒント待ち';
-                    btn.style.background = '#333';
+                    setPad(btn, 'off', PL.ic('hourglass', 44));
                 } else {
                     btn.disabled = false;
-                    btn.textContent = "PUSH!";
-                    btn.style.background = "radial-gradient(circle at 30% 30%, #ff6b6b, #c0392b)";
+                    setPad(btn, 'ready', '');
                 }
             }
             else if (st.currentAnswerer === myPlayerId) {
                 // 自分が早押し勝者 -> 解答権獲得
                 quizArea.classList.remove('hidden');
                 buzzArea.classList.add('hidden');
+                // 口頭で答える時は、押しボタンが金に光って押した順の「1」（前は白い箱「あなたの解答権！ 答えは口頭で」2026-12-22）
+                if (!isWrittenBuzz() && currentQuestion && /_oral$|^assoc|^multi|^ranking/.test(currentQuestion.type || '')) {
+                    buzzArea.classList.remove('hidden');
+                    const b = document.getElementById('player-buzz-btn');
+                    if (b) { b.disabled = true; setPad(b, 'lit', '1'); }
+                }
                 // 手書きは押した時に書いてあった答えをそのまま送る
                 if (isWrittenBuzz() && _pendingBuzzAnswer) {
                     const ans = _pendingBuzzAnswer;
@@ -1227,8 +1285,7 @@ function updateUI() {
                 const btn = document.getElementById('player-buzz-btn');
                 if (btn) {
                     btn.disabled = true;
-                    btn.textContent = '他の人が解答中';
-                    btn.style.background = '#555';
+                    setPad(btn, 'off', PL.ic('lock', 44));
                 }
             }
             else if (st.currentAnswerer) {
@@ -1248,19 +1305,14 @@ function updateUI() {
                 if (btn) {
                     if (myNo < 1 && canQueue) {
                         btn.disabled = false;
-                        btn.textContent = 'PUSH!';
-                        btn.classList.remove('pl-lit');
-                        btn.style.background = 'radial-gradient(circle at 30% 30%, #ff6b6b, #c0392b)';
+                        setPad(btn, 'ready', '');
                     } else if (myNo < 1 && p.buzzTime) {
                         btn.disabled = true;
-                        btn.textContent = '押しました';
-                        btn.classList.add('pl-lit');
-                        btn.style.background = 'radial-gradient(circle at 30% 30%, #ffe08a, #f39c12)';
+                        setPad(btn, 'lit', '');
                     } else {
                         btn.disabled = true;
-                        btn.textContent = myNo > 1 ? `${myNo}番目` : '解答中…';
-                        btn.classList.toggle('pl-lit', myNo > 1);
-                        btn.style.background = myNo > 1 ? 'radial-gradient(circle at 30% 30%, #ffe08a, #f39c12)' : '#4b4b55';
+                        // 2番目以降は押した順の数字が光ったまま。押していない人は鍵の印
+                        if (myNo > 1) setPad(btn, 'lit', String(myNo)); else setPad(btn, 'off', PL.ic('lock', 44));
                     }
                 }
                 waitMsg.classList.add('hidden'); // 上の状態の帯（renderStateBanner）が「◯◯さんが解答中／◯番目に押しました」を出す
@@ -1272,7 +1324,7 @@ function updateUI() {
                 buzzArea.classList.add('hidden');
                 toggleInputEnabled(false);
                 waitMsg.classList.remove('hidden');
-                waitMsg.innerHTML = "待機中...";
+                plWait(waitMsg, 'info', '待機中');
             }
         } else {
             // 通常一斉解答 (Normal Mode) — 全員に解答権があるので常に表示
@@ -1284,35 +1336,20 @@ function updateUI() {
                 const changeArea = document.getElementById('change-btn-area');
                 if (changeArea) changeArea.innerHTML = '';
 
-                waitMsg.classList.remove('hidden');
-                waitMsg.style.background = "rgba(46, 204, 113, 0.2)";
-                waitMsg.style.color = "#2ecc71"; waitMsg.dataset.tone = '';
-                waitMsg.style.border = "1px solid #2ecc71";
-                waitMsg.style.padding = "20px";
-                waitMsg.innerHTML = winMessageHtml(p, st);
+                plWait(waitMsg, 'win', winMessageHtml(p, st));
             } else if (p.lastResult === 'lose') {
                 if (isMultipleAttempts) {
                     toggleInputEnabled(false);
                     const changeArea = document.getElementById('change-btn-area');
                     if (changeArea) changeArea.innerHTML = '';
 
-                    waitMsg.classList.remove('hidden');
-                    waitMsg.style.background = "rgba(231, 76, 60, 0.2)";
-                    waitMsg.style.color = "#e74c3c"; waitMsg.dataset.tone = 'lose';
-                    waitMsg.style.border = "1px solid #e74c3c";
-                    waitMsg.style.padding = "20px";
-                    waitMsg.innerHTML = `<p style="margin-top:10px; font-weight:bold; font-size:1.2em;">不正解...</p><p style="margin-top:5px; font-size:0.9em; color:#aaa;">もう一度解答できます</p>`;
+                    plWait(waitMsg, 'lose', loseMessageHtml(p, true));
                 } else {
                     toggleInputEnabled(false);
                     const changeArea = document.getElementById('change-btn-area');
                     if (changeArea) changeArea.innerHTML = '';
 
-                    waitMsg.classList.remove('hidden');
-                    waitMsg.style.background = "rgba(231, 76, 60, 0.2)";
-                    waitMsg.style.color = "#e74c3c"; waitMsg.dataset.tone = 'lose';
-                    waitMsg.style.border = "1px solid #e74c3c";
-                    waitMsg.style.padding = "20px";
-                    waitMsg.innerHTML = p.partialHits ? `<p style="margin-top:10px; font-weight:bold; font-size:1.5em;">部分点</p><p style="margin-top:5px; color:#e5e7eb;">${p.partialHits}個正しい位置・+${p.lastGain}点</p>` : `<p style="margin-top:10px; font-weight:bold; font-size:1.5em;">不正解${loseDeltaText()}</p>`;
+                    plWait(waitMsg, 'lose', loseMessageHtml(p));
                 }
             } else {
                 handleNormalResponseUI(p, quizArea, waitMsg);
@@ -1323,16 +1360,9 @@ function updateUI() {
     else if (st.step === 'closed') {
         quizArea.classList.remove('hidden');
         toggleInputEnabled(false);
-        waitMsg.classList.remove('hidden');
-        waitMsg.style.background = "rgba(255, 75, 43, 0.1)";
-        waitMsg.style.color = "#ff4b2b";
-        waitMsg.style.border = "1px solid #ff4b2b";
-        // 自分が送った答えは締め切りのあとも見せる（手書きは時間切れで画面から消えていた）
-        const a = p.lastAnswer;
-        const mineHtml = (a === null || a === undefined || a === '') ? '<br><span style="font-size:0.9em;">答えは送られていません</span>'
-            : (typeof a === 'string' && a.startsWith('data:image')) ? `<br><span style="font-size:0.85em;">あなたの解答</span><br><img src="${a}" alt="" style="max-width:100%; max-height:22vh; background:#fff; border-radius:8px; margin-top:4px;">`
-            : `<br><span style="font-size:0.9em;">あなたの解答：${describeMyAnswer(a)}</span>`;
-        waitMsg.innerHTML = "<b>締め切り</b><br>解答を締め切りました" + (currentQuestion && currentQuestion.type && !/_oral$/.test(currentQuestion.type) ? mineHtml : '');
+        // 上のランプが「締め切り」。自分が送った答えは締め切りのあとも見せる（手書きは時間切れで画面から消えていた）
+        if (currentQuestion && currentQuestion.type && !/_oral$/.test(currentQuestion.type)) plMine(waitMsg, p.lastAnswer);
+        else waitMsg.classList.add('hidden');
     }
     else if (st.step === 'reveal_player') {
         playResultSeOnce(p); // 一斉で出題中に判定された時の正解音・不正解音は、ここで鳴らす
@@ -1341,33 +1371,19 @@ function updateUI() {
         waitMsg.classList.remove('hidden');
 
         if (p.lastResult === 'win') {
-            waitMsg.style.background = "rgba(46, 204, 113, 0.2)";
-            waitMsg.style.color = "#2ecc71"; waitMsg.dataset.tone = '';
-            waitMsg.style.border = "1px solid #2ecc71";
-            waitMsg.style.padding = "20px";
-            waitMsg.innerHTML = winMessageHtml(p, st);
+            plWait(waitMsg, 'win', winMessageHtml(p, st));
         } else if (p.lastResult === 'lose') {
-            waitMsg.style.background = "rgba(231, 76, 60, 0.2)";
-            waitMsg.style.color = "#e74c3c"; waitMsg.dataset.tone = 'lose';
-            waitMsg.style.border = "1px solid #e74c3c";
-            waitMsg.style.padding = "20px";
-            waitMsg.innerHTML = `<p style="margin-top:10px; font-weight:bold; font-size:1.5em;">不正解${loseDeltaText()}</p>`;
+            plWait(waitMsg, 'lose', loseMessageHtml(p));
         } else {
-            // 一斉は「みんなの解答をモニターで見ています」、早押し・順番などは正解者の発表中（前は英語の札と一斉の文が残っていた）
-            waitMsg.style.background = ''; waitMsg.style.color = ''; waitMsg.dataset.tone = ''; waitMsg.style.border = ''; waitMsg.style.padding = '';
-            waitMsg.innerHTML = roomConfig.mode === 'normal' ? (isPhoneOnly() ? 'みんなの解答を発表中' : 'みんなの解答をモニターに出しています') : '正解者を発表しています';
+            // 上のランプが「発表中」とモニターの印（前は「みんなの解答をモニターに出しています」の白い札）。自分の答えは残す
+            plMine(waitMsg, p.lastAnswer);
         }
     }
     else if (st.step === 'reveal_correct' && currentQuestion && currentQuestion.rp && st.rpLen && Number(st.rpShown || 0) < st.rpLen) {
         // 順位予想の「下の順位から1つずつ」— 全部開くまでは正解を出さない（前はモニターより先に手元に全順位が出た）
         quizArea.classList.remove('hidden');
         toggleInputEnabled(false);
-        waitMsg.classList.remove('hidden');
-        waitMsg.style.background = "rgba(255, 255, 255, 0.08)";
-        waitMsg.style.color = "#fff"; waitMsg.dataset.tone = '';
-        waitMsg.style.border = "none";
-        const a = p.lastAnswer;
-        waitMsg.innerHTML = "<b>当たりの発表中</b>" + (a === null || a === undefined || a === '' ? '' : `<br><span style="font-size:0.9em;">あなたの解答：${describeMyAnswer(a)}</span>`);
+        plMine(waitMsg, p.lastAnswer); // 上のランプが「発表中」
     }
     else if (st.step === 'reveal_correct') {
         playResultSeOnce(p); // 一斉で出題中に判定された時の正解音・不正解音は、ここで鳴らす
@@ -1455,6 +1471,7 @@ function updateUI() {
     updateTimeLimitDisplay(st);
     renderStateBanner(st, p);
     renderScoreHeader(p);
+    updateSpeedBadge(st, p); // 結果を描き直した後に、印の下へ置き直す
     // 見学中は答えられない（押し面・入力欄を出さない）— サドンデスで同点でない人も（G13）
     if (p.cleared || p.isAlive === false || (st.onlyPlayers && !st.onlyPlayers[myPlayerId])) {
         document.getElementById('player-buzz-area')?.classList.add('hidden');
@@ -1498,25 +1515,20 @@ function renderStateBanner(st, p) {
             if (roomConfig.playerScoreView !== 'none' && p.lastGain !== undefined && p.lastGain !== null && Number(p.lastGain) !== 0) parts.push(gainText(p));
             if (cont) {
                 const limit = parseInt(roomConfig.wbWinCount) || 0;
-                parts.push(limit ? `あと${Math.max(0, limit - (st.wbWinners || []).length)}人正解で終わり` : '残りの人で続いています');
+                if (limit) parts.push(`あと${Math.max(0, limit - (st.wbWinners || []).length)}人`);
             }
             sub = parts.join('　');
         } else if (p.lastResult === 'lose' && mode !== 'normal') {
             kind = 'lose';
             title = isDobQ ? 'ドボン' : '不正解';
             const pen = roomConfig.buzzPenalty || 'none';
-            // 多答を順番に答える時は、外れても次の自分の番でまた答えられる（1人の時はすぐ自分の番）
-            const multiTurn = !!(q && /^(multi|ranking)/.test(q.type || '') && ['turn', 'nominate'].includes(mode));
-            sub = multiTurn && mode === 'nominate' && !roomConfig.multiKeep ? 'また指名されたら答えられます'
-                : multiTurn ? (st.currentAnswerer === myPlayerId ? 'もう一度あなたの番です' : 'あなたの番が来たら、また答えられます')
-                : mode === 'buzz' && pen === 'none' && roomConfig.buzzWrongAction !== 'end' ? 'まもなく、もう一度押せます'
-                : mode === 'buzz' && pen === 'rest' ? `次の${parseInt(roomConfig.buzzRestCount) || 1}問は休み` // 前は「もう答えられません」
-                : 'この問題はもう答えられません';
+            // 説明文はやめて短く（2026-12-22 新しい型）。また押せる・答えられるかは、ボタンが戻るかどうかで分かる
+            sub = mode === 'buzz' && pen === 'rest' ? `次の${parseInt(roomConfig.buzzRestCount) || 1}問は休み` : '';
             if (_lastLoseDelta < 0 && roomConfig.playerScoreView !== 'none') sub = `${_lastLoseDelta}点`.replace('-', '−') + (sub ? `　${sub}` : '');
         } else if (st.currentAnswerer === myPlayerId && mode !== 'normal') {
             kind = 'me';
-            title = mode === 'buzz' ? 'あなたの解答権！' : 'あなたの番';
-            sub = by === 'oral' ? '答えは口頭で' : ''; // 書く・選ぶは画面を見れば分かるので案内なし（2026-12-20）
+            title = mode === 'buzz' ? '解答権' : 'あなたの番';
+            sub = ''; // 口頭で答えることは、押しボタンが金に光ることで伝える（前は「答えは口頭で」— 2026-12-22）
         } else if (mode === 'buzz' && st.currentAnswerer && Array.isArray(st.buzzOrder) && st.buzzOrder.indexOf(myPlayerId) > 0) {
             // 早押し: 押したが2番目以降 — 押し面は沈んだまま
             kind = 'queued';
@@ -1526,7 +1538,7 @@ function renderStateBanner(st, p) {
             kind = 'other';
             title = `${esc(st.currentAnswererName || '他の人')} さんが解答中`;
             // 解答中の案内は最小限（前は解答権の回り方まで説明していた 2026-12-20）
-            sub = mode === 'buzz' && isWrittenBuzz() && !wbPushFirst() ? '書いておいて、次に押せる時に PUSH!' : '';
+            sub = '';
         } else if (st.isNominateMode && !st.currentAnswerer) {
             kind = 'other';
             title = nominateWait(st);
@@ -1539,18 +1551,29 @@ function renderStateBanner(st, p) {
             // ほかの人が誤答して、また押せるようになった
             kind = 'again';
             title = `${esc(st.judgeCue.name)} さんが不正解`;
-            sub = 'もう一度押せます';
+            sub = '';
         }
     }
-    // 口で答える自分の番は、帯を画面の真ん中に大きく（前は上に小さく出て、下の3分の2が空いていた）
-    el.className = kind ? `psb psb-${kind}${kind === 'me' && by === 'oral' ? ' psb-big' : ''}` : 'psb hidden';
+    // 答えたあと・締め切り・発表中・観戦中も、このランプ1つで伝える（前は白い札「解答済み」「みんなの解答をモニターに出しています」— 2026-12-22）
+    const hasAns = p.lastAnswer !== null && p.lastAnswer !== undefined && p.lastAnswer !== '';
+    const out = (!!p.cleared && !(p.clearedQ !== undefined && Number(p.clearedQ) === Number(st.qIndex) && ['reveal_q', 'answering', 'closed', 'judging'].includes(st.step))) || p.isAlive === false;
+    if (!kind && q && out && st.step !== 'final_ranking') { kind = 'watch'; title = '観戦中'; }
+    else if (!kind && q && open && hasAns && !isReanswering && (!p.lastResult || resultHiddenUntilReveal(st))) { kind = 'done'; title = '解答済み'; }
+    else if (!kind && q && st.step === 'closed') { kind = 'closed'; title = '締め切り'; }
+    else if (!kind && q && (st.step === 'reveal_player' || (st.step === 'reveal_correct' && q.rp && st.rpLen && Number(st.rpShown || 0) < st.rpLen)) && !p.lastResult) { kind = 'show'; title = '発表中'; }
+    else if (!kind && q && open && !hasAns && st.step !== 'reveal_q') { kind = 'ask'; title = '出題中'; }
+    const icon = { me: '', done: 'check', closed: 'lock', show: 'monitor', watch: 'eye', win: 'check', lose: 'wrong', other: 'user', queued: 'bolt', again: 'refresh' }[kind] || '';
+    // 正解・不正解はランプではなく、大きな印（#player-wait-msg の 〇✕）で見せる
+    const big = kind === 'win' || kind === 'lose';
+    el.className = kind && !big ? `psb psb-${kind}` : 'psb hidden';
     // 「口頭で解答してください」は、帯が同じことを言う早押し・順番・指名では出さない。判定の後も出さない
     document.querySelectorAll('#player-input-container .oral-help').forEach(e => e.classList.toggle('hidden', mode !== 'normal' || !!p.lastResult));
-    el.innerHTML = kind ? `<b>${title}</b>${sub ? `<span>${sub}</span>` : ''}` : '';
+    el.innerHTML = kind && !big ? `${icon ? `<i class="psb-ic">${PL.ic(icon, 15)}</i>` : '<i class="psb-dot"></i>'}<b>${title}</b>${sub ? `<span>${sub}</span>` : ''}` : '';
     if (kind) {
         // 同じことを言っている小さな表示は隠す
         const waitMsg = document.getElementById('player-wait-msg');
-        if (waitMsg && ['win', 'lose', 'other', 'me', 'queued', 'judging'].includes(kind) && !(kind === 'me' && by !== 'oral')) waitMsg.classList.add('hidden');
+        if (waitMsg && ['other', 'me', 'queued', 'judging'].includes(kind) && !(kind === 'me' && by !== 'oral')) waitMsg.classList.add('hidden');
+        if (waitMsg && ['done', 'closed', 'show', 'watch'].includes(kind) && waitMsg.dataset.tone !== 'mine' && waitMsg.dataset.tone !== 'win' && waitMsg.dataset.tone !== 'lose') waitMsg.classList.add('hidden');
         document.getElementById('current-turn-header-disp')?.classList.add('hidden');
         // 正解した後は、入力欄（手書き欄・送信）を片づける
         if (kind === 'win' || (kind === 'lose' && mode === 'buzz')) {
@@ -1586,7 +1609,8 @@ function renderScoreHeader(p) {
     // 勝ち抜けの「◯回ミスで失格」: 点の横に ✕の数
     const dq = roomConfig.gameType === 'winthrough' ? (parseInt(roomConfig.winDqMisses) || 0) : 0;
     const miss = dq ? `<span class="score-rank">✕${parseInt(p.survivalMisses) || 0}/${dq}</span>` : '';
-    area.innerHTML = `<span id="current-score-value">${p.periodScore}</span>点${rankTxt}${miss}`;
+    const medal = p.cleared && p.clearedRank ? `<span class="score-medal" aria-label="勝ち抜け${p.clearedRank}位">${p.clearedRank}</span>` : '';
+    area.innerHTML = `${medal}<span id="current-score-value">${p.periodScore}</span>点${rankTxt}${miss}`;
 }
 
 let playerTimeLimitTimerId = null;
@@ -1804,7 +1828,7 @@ function describeMyAnswer(ans) {
     if (typeof ans === 'string' && ans.startsWith('data:image')) return `<img class="pl-my-hw" src="${ans}" alt="手書きの解答">`;
     if (q.type === 'choice') {
         const arr = Array.isArray(ans) ? ans : [ans];
-        return arr.map(a => { const i = parseInt(a); return isNaN(i) ? esc(a) : App.NoChoiceTag(q, roomConfig) ? esc((q.c || [])[i] || '') : `${App.ChoiceLabel(i, App.PrefixOf(q))} ${esc((q.c || [])[i] || '')}`; }).join(' / '); // 〇✕は記号（A/B）を付けない
+        return arr.map(a => { const i = parseInt(a); return isNaN(i) ? esc(a) : plChoiceText(q, i); }).join('<i class="pl-sep"></i>'); // 〇✕は記号（A/B）を付けない
     }
     if (q.type === 'sort' && typeof ans === 'string') {
         const RPk = window.App.RankPick;
@@ -1834,18 +1858,12 @@ function handleNormalResponseUI(p, quizArea, waitMsg) {
                 lockChoices(p.lastAnswer);
                 if (!keepInPlace) quizArea.classList.add('hidden');
                 // 選んだことが分かるように — 締め切りまでは選び直せる
-                const mine = describeMyAnswer(p.lastAnswer);
-                waitMsg.classList.remove('hidden');
-                waitMsg.style.background = 'rgba(0, 184, 148, 0.2)';
-                waitMsg.style.color = '#00b894';
-                waitMsg.style.border = '1px solid #00b894';
-                waitMsg.style.padding = '12px';
-                waitMsg.style.border = 'none';
-                waitMsg.innerHTML = `<b>解答済み</b>${mine ? `<br>${mine}` : ''}`;
+                // 上のランプが「解答済み」。択一は選んだキーが光ったまま（鍵の印）なので札は出さない。ほかは自分の答えを小さな札で
+                plMine(waitMsg, p.lastAnswer);
                 let area = document.getElementById('change-btn-area');
-                if (!area) { area = document.createElement('div'); area.id = 'change-btn-area'; area.style.textAlign = 'center'; waitMsg.insertAdjacentElement('afterend', area); }
+                if (!area) { area = document.createElement('div'); area.id = 'change-btn-area'; waitMsg.insertAdjacentElement('afterend', area); }
                 if (!area.querySelector('.pl-change-btn')) {
-                    area.innerHTML = `<button type="button" class="pl-change-btn" style="margin-top:10px; padding:12px 22px; border-radius:999px; border:none; background:rgba(0,184,148,0.18); color:#00b894; font-weight:800; font-size:15px;">${/written/.test((currentQuestion && currentQuestion.type) || '') ? '書き直す' : '選び直す'}</button>`;
+                    area.innerHTML = `<button type="button" class="pl-change-btn">${PL.ic('refresh', 16)}${/written/.test((currentQuestion && currentQuestion.type) || '') ? '書き直し' : '変更'}</button>`;
                     area.querySelector('.pl-change-btn').onclick = () => { isReanswering = true; updateUI(); };
                 }
             }
@@ -1855,21 +1873,13 @@ function handleNormalResponseUI(p, quizArea, waitMsg) {
             const isMulti = !!currentQuestion && /^(multi|ranking)/.test(currentQuestion.type || '');
             if (!isMulti) quizArea.classList.add('hidden');
 
-            waitMsg.classList.remove('hidden');
-            waitMsg.style.background = "rgba(0, 184, 148, 0.2)";
-            waitMsg.style.color = "#00b894";
-            waitMsg.style.border = "none";
-            waitMsg.style.padding = "15px";
-            const mine = describeMyAnswer(p.lastAnswer);
-            waitMsg.innerHTML = `<b>解答済み</b>${mine ? `<br>${mine}` : ''}`;
+            plMine(waitMsg, p.lastAnswer); // 上のランプが「解答済み」
 
             if (isMulti) {
                 const oralArea = document.getElementById('player-oral-done-area');
                 if (oralArea) oralArea.classList.add('hidden');
-                waitMsg.style.marginTop = "10px";
                 // 書く欄と送信は隠し、答えのマスだけ見せる（判定を待つ間）
                 quizArea.querySelectorAll('.pm-input').forEach(e => e.classList.add('hidden'));
-                waitMsg.innerHTML = `<b>解答済み</b>${mine ? `<br>${mine}` : ''}`;
             }
         }
     } else {
@@ -2011,7 +2021,7 @@ function sortOrderText(letters, mark, unordered) {
         const txt = c[ch.charCodeAt(0) - 65];
         const m = mark ? mark(ch, i) : '';
         // 順不同の券種（顔ぶれ）は順位の番号を付けない（1・2と付き、順番も当てる形に見えた — テスター92）
-        return `<span class="sort-res-item${m ? ' is-' + m : ''}">${unordered ? '' : `<i>${i + 1}</i>`}<b>${ch}</b><span>${esc(txt)}</span></span>`;
+        return `<span class="sort-res-item${m ? ' is-' + m : ''}">${unordered ? '' : `<i>${i + 1}</i>`}<b>${ch}</b><span>${esc(txt)}</span>${m ? `<em class="sr-mk">${PL.ic(m === 'hit' ? 'check' : 'wrong', 16)}</em>` : ''}</span>`;
     }).join('');
     return `<span class="sort-res-list">${rows}</span>`;
 }
@@ -2036,10 +2046,10 @@ function renderResultScreen(p) {
     let correctText = "";
     if (currentQuestion.type === 'choice') {
         if (Array.isArray(currentQuestion.correct)) {
-            correctText = currentQuestion.correct.map(i => App.NoChoiceTag(currentQuestion, roomConfig) ? `${currentQuestion.c[i]}` : `[${App.ChoiceLabel(i, App.PrefixOf(currentQuestion))}] ${currentQuestion.c[i]}`).join(' / ');
+            correctText = currentQuestion.correct.map(i => plChoiceText(currentQuestion, i)).join('<i class="pl-sep"></i>');
         } else {
             const idx = currentQuestion.correctIndex !== undefined ? currentQuestion.correctIndex : currentQuestion.correct;
-            correctText = App.NoChoiceTag(currentQuestion, roomConfig) ? `${currentQuestion.c[idx]}` : `[${App.ChoiceLabel(idx, App.PrefixOf(currentQuestion))}] ${currentQuestion.c[idx]}`; // 〇✕は記号を付けない（前は「[A] 〇」）
+            correctText = plChoiceText(currentQuestion, idx); // 〇✕は記号を付けない（前は「[A] 〇」）
         }
     } else if (currentQuestion.type === 'letter_select' && currentQuestion.steps) {
         correctText = currentQuestion.steps.map(s => s.correct).join('');
@@ -2079,9 +2089,7 @@ function renderResultScreen(p) {
     if (p.lastAnswer !== null) {
         if (currentQuestion.type === 'choice') {
             const idx = parseInt(p.lastAnswer);
-            if (!isNaN(idx) && currentQuestion.c && currentQuestion.c[idx]) {
-                myAnsText = App.NoChoiceTag(currentQuestion, roomConfig) ? `${currentQuestion.c[idx]}` : `[${App.ChoiceLabel(idx, App.PrefixOf(currentQuestion))}] ${currentQuestion.c[idx]}`;
-            }
+            if (!isNaN(idx) && currentQuestion.c && currentQuestion.c[idx]) myAnsText = plChoiceText(currentQuestion, idx);
         } else if (currentQuestion.type === 'sort') {
             const RPk = window.App.RankPick;
             const unord = !!(currentQuestion.rp && currentQuestion.rp !== 'hb' && RPk && RPk.unorderedFor && RPk.unorderedFor(currentQuestion, p.rpBet));
@@ -2098,54 +2106,49 @@ function renderResultScreen(p) {
     const isNearQ = !!(REn && REn.isNear && REn.isNear(roomConfig, currentQuestion));
     const nearD = isNearQ && p.lastAnswer !== null && p.lastAnswer !== undefined ? REn.nearDiff(currentQuestion, p.lastAnswer) : null;
     const isDobR = currentQuestion.mode === 'dobon' || currentQuestion.mode === 'multi' || roomConfig.mode === 'dobon';
-    // 入った点（前は正解しても何点入ったか出なかった）
-    const gainLine = roomConfig.playerScoreView !== 'none' && Number(p.lastGain) > 0 ? `<div class="result-partial-sub">${gainText(p)}</div>` : '';
+    // 結果は「大きな印・1語・入った点」の3つ（2026-12-22 新しい型。前は印・黒縁の札・白いカード2枚）
+    const badge = (cls, word) => `<div class="result-badge ${cls}">${word}</div>`; // 試験（survival_flow）が .result-badge の文字を読む
     if (p.lastResult === 'win') {
-        judgeHtml = `
-            <div class="result-symbol result-correct-symbol"></div>
-            <div class="result-badge badge-correct">${isDobR ? 'セーフ' : nearD === 0 ? 'ピタリ！' : '正解'}</div>
-            ${gainLine}
-        `;
-        // Removed flash effect
+        judgeHtml = `${PL.stamp('good')}${badge('badge-correct', isDobR ? 'セーフ' : nearD === 0 ? 'ピタリ！' : '正解')}${PL.gain(p)}`;
     } else if (isNearQ && nearD !== null) {
-        judgeHtml = `
-            <div class="result-badge badge-partial">差 ${nearD}</div>
-            ${gainLine}
-        `;
+        // 差を大きく。正解と自分の数を線の上に並べて、どれだけ離れたかを絵で
+        const right = Number(String(Array.isArray(currentQuestion.correct) ? currentQuestion.correct[0] : currentQuestion.correct).replace(/[^\d.\-]/g, ''));
+        const mine = Number(String(p.lastAnswer).replace(/[^\d.\-]/g, ''));
+        const line = isFinite(right) && isFinite(mine) && right !== mine ? (() => {
+            const lo = Math.min(right, mine), hi = Math.max(right, mine);
+            const pos = (v) => hi === lo ? 50 : 18 + (v - lo) / (hi - lo) * 64;
+            return `<div class="pl-numline"><i class="nl-bar" style="left:${pos(lo)}%; width:${pos(hi) - pos(lo)}%"></i>`
+                + `<span class="nl-pt is-ok" style="left:${pos(right)}%"><b>${right}</b><i></i></span>`
+                + `<span class="nl-pt is-me" style="left:${pos(mine)}%"><b>${mine}</b><i>${PL.ic('user', 12)}</i></span></div>`;
+        })() : '';
+        judgeHtml = `<div class="pl-diff-k">差</div>${badge('badge-partial pl-diff', String(nearD))}${line}${PL.gain(p)}`;
     } else if (partial) {
-        const g = Number(p.lastGain) > 0 ? `+${Number(p.lastGain)}点` : '';
-        judgeHtml = `
-            <div class="result-badge badge-partial">部分点</div>
-            <div class="result-partial-sub">${Number(p.partialHits)}個合った${g ? '・' + g : ''}</div>
-        `;
+        const n = Number(p.partialHits) || 0;
+        const total = currentQuestion.type === 'sort' ? String(p.lastAnswer || '').replace(/[^A-Z]/g, '').length : 0;
+        const dots = total > 0 && total <= 12 ? `<div class="pl-dots">${Array.from({ length: total }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div>` : `<span class="pl-chip">${n}個</span>`;
+        judgeHtml = `${PL.stamp('part')}${badge('badge-partial', '部分点')}${dots}${PL.gain(p)}`;
     } else if (p.lastResult === 'lose') {
-        judgeHtml = `
-            <div class="result-symbol result-wrong-symbol"></div>
-            <div class="result-badge badge-wrong">${isDobR ? 'ドボン' : '不正解'}</div>
-        `;
-        // Removed flash effect
+        judgeHtml = `${PL.stamp(isDobR ? 'bomb' : 'bad')}${badge('badge-wrong', isDobR ? 'ドボン' : '不正解')}${PL.loss()}`;
     }
 
     const isMultiResult = currentQuestion.type && (currentQuestion.type.startsWith('multi') || currentQuestion.type.startsWith('ranking') || currentQuestion.type.startsWith('assoc'));
-    // 口頭で答える形式（多答・連想・一問一答の口頭）は答えが端末に残らないので、「あなたの答え：（未解答）」は出さない
-    const hideMyAns = /_oral$/.test(currentQuestion.type || '') && (p.lastAnswer === null || p.lastAnswer === undefined || p.lastAnswer === '');
+    const isList = isMultiResult || currentQuestion.type === 'sort';
+    // 口頭で答える形式（多答・連想・一問一答の口頭）は答えが端末に残らないので、自分の札は出さない。未解答の時も出さない（前は取り消し線の「(未解答)」）
+    const noAns = p.lastAnswer === null || p.lastAnswer === undefined || p.lastAnswer === '';
+    const hideMyAns = noAns;
+    // 並べ替え・順位予想は、自分の並びに✓✕を付けた1つの一覧（外れた時）。正解の一覧と2つ並べない
+    const sortMine = currentQuestion.type === 'sort' && !noAns && p.lastResult === 'lose';
+    const correctHtml = isList
+        ? `<div class="pl-ans-list">${sortMine ? myAnsText : correctText}</div>`
+        : PL.chip(correctText, isDobR ? 'bomb' : p.lastResult === 'win' && !noAns ? 'okmine' : 'ok');
+    const mineHtml = hideMyAns || isList || p.lastResult === 'win' ? '' : PL.chip(myAnsText, p.lastResult === 'lose' && !partial && !isNearQ ? 'minebad' : 'mine');
     // 横向きでも〇✕・正解・自分の答えが一度に見えるよう、判定を左、答えを右に
     ansBox.innerHTML = `
         <div class="result-wrap">
-        <div class="result-judge" style="display:flex; flex-direction:column; align-items:center;">
-            ${judgeHtml}
-        </div>
+        <div class="result-judge">${judgeHtml}</div>
         <div class="result-answers">
-        <div class="result-correct-box" style="background:rgba(0,0,0,0.03); color:var(--color-text); padding:20px; border-radius:12px; font-weight:900; text-align:center; border: 1px solid rgba(0,0,0,0.05);">
-            <div style="font-size:0.8em; letter-spacing:1px; margin-bottom:8px; color:var(--color-text-sub);">
-                ${isDobR ? "ドボン" : currentQuestion.multi ? "ダウト（選んではいけない答え）" : "答え"}
-            </div>
-            <div style="font-size:${isMultiResult || currentQuestion.type === 'sort' ? '1.0em' : '1.8em'}; line-height:1.4;">${correctText}</div>
-        </div>
-        ${hideMyAns ? '' : `<div style="background:rgba(0,0,0,0.05); color:var(--color-text); padding:12px; border-radius:12px; font-weight:bold; text-align:center; margin-top:12px;">
-            <div style="font-size:0.7em; color:var(--color-text-sub); margin-bottom:4px; letter-spacing:1px;">あなたの答え</div>
-            <div style="font-size:1.2em; ${p.lastResult === 'lose' && !partial && currentQuestion.type !== 'sort' ? 'text-decoration:line-through; color:#ff6b6b;' : 'color:var(--color-text);'}">${myAnsText}</div>
-        </div>`}
+            <div class="result-correct-box${isDobR ? ' is-dobon' : ''}">${correctHtml}</div>
+            ${mineHtml}
         </div>
         </div>
     `;
@@ -2188,7 +2191,8 @@ function showFinalResult(roomId, myId, st) {
 
         if (myData) {
             const mine = myRankIdx < hiddenN;
-            document.getElementById('player-my-rank').textContent = mine ? '？' : myData.out ? outWord : `${myData.rank}位`;
+            // 自分の順位は金のメダル（2026-12-22 新しい型）。発表前は伏せる
+            document.getElementById('player-my-rank').innerHTML = mine ? '<div class="pl-medal is-hidden"><b>？</b></div>' : myData.out ? outWord : PL.medal(myData.rank);
             document.getElementById('player-my-score').textContent = mine ? 'まもなく発表' : surv ? (myData.out ? `${myData.score}${unit}` : '勝ち残り') : `${myData.score}${unit}`;
         }
 
@@ -2355,7 +2359,8 @@ function renderPlayerQuestion(q, roomId, playerId) {
     _currentPad = null;
     _pendingBuzzAnswer = null;
     // 口頭式は早押しボタンを中央の円形に
-    document.getElementById('player-buzz-btn')?.classList.toggle('buzz-round', !!(q.type && q.type.endsWith('_oral')));
+    // 早押しボタンはいつも丸いボタン（2026-12-22 新しい型。前は口頭だけ丸く、ほかは横長の「PUSH!」）
+    document.getElementById('player-buzz-btn')?.classList.add('buzz-round');
     document.body.classList.toggle('written-buzz', roomConfig.mode === 'buzz' && q.type === 'free_written');
     // 手書きの一問一答: 横向きでは問題文を上（約1/5）、手書き欄を下（約4/5）に
     document.body.classList.toggle('written-q', q.type === 'free_written');
@@ -2459,18 +2464,23 @@ function renderPlayerQuestion(q, roomId, playerId) {
         const isOx = !!q.ox && !isDobonMode;
         if (isOx) choiceList.style.cssText += 'display:grid; grid-template-columns:1fr 1fr; gap:12px;';
         // モニターと同じ列の数で並べる（2026-12-19 持ち主 — 前はスマホだけ縦1列）。画像を出さない設定なら画像なしの決まり
-        const pCols = !isOx && !isDobonMode && App.ChoiceCols ? App.ChoiceCols(q, { noImg: playerImagesOff(q) }) : 1;
+        let pCols = !isOx && !isDobonMode && App.ChoiceCols ? App.ChoiceCols(q, { noImg: playerImagesOff(q) }) : 1;
+        let pRows = pCols > 1 ? App.ChoiceRows(q, { noImg: playerImagesOff(q) }) : 0;
+        // 縦持ちのスマホで横に4つ並ぶと細長い柱になるので、2×2のキーにする（2026-12-22 新しい型。持ち主が案を見て決めた）
+        if (pCols === 4 && pRows === 1 && choices.length === 4 && window.matchMedia && window.matchMedia('(orientation: portrait)').matches) { pCols = 2; pRows = 2; }
         //   行の数もモニターと同じ（--pcl-rows）。高さは行の数で分ける
         if (pCols > 1) {
             choiceList.classList.add('pcl-grid');
             choiceList.style.setProperty('--pcl-cols', pCols);
-            choiceList.style.setProperty('--pcl-rows', App.ChoiceRows(q, { noImg: playerImagesOff(q) }));
+            choiceList.style.setProperty('--pcl-rows', pRows);
         }
+        // 文字の無い選択肢（記号だけ・画像だけ）は大きな記号のキー
+        if (!isOx && !isDobonMode && choices.every(c => !String(c.text || '').replace(/<[^>]*>/g, '').trim() || (Array.isArray(q.cImg) && q.cImg[c.originalIndex] && !playerImagesOff(q)))) choiceList.classList.add('pcl-keys');
 
         choices.forEach((item, i) => {
             const btn = document.createElement('button');
             btn.className = 'answer-btn';
-            btn.style.cssText = 'transition:all 0.15s;opacity:1;';
+            btn.style.cssText = 'opacity:1;';
 
             if (hidden.includes(item.originalIndex)) btn.style.visibility = 'hidden';
             // Check if taken
@@ -2481,7 +2491,7 @@ function renderPlayerQuestion(q, roomId, playerId) {
             }
 
             // Alphabet label based on display order (i), not originalIndex
-            btn.innerHTML = `<span class="choice-prefix" style="font-weight:900;margin-right:10px;font-family:monospace;font-size:0.95em;">${App.ChoiceLabel(i, App.PrefixOf(q))}</span>${item.text}`;
+            btn.innerHTML = `<span class="choice-prefix">${App.ChoiceLabel(i, App.PrefixOf(q))}</span><span class="choice-text">${item.text}</span>`;
             btn.dataset.ans = item.originalIndex;
             // 選択肢の画像（作成画面で行に入れたもの）
             const cImgRef = !isOx && !playerImagesOff(q) && Array.isArray(q.cImg) ? q.cImg[item.originalIndex] : null;

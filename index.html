@@ -9,7 +9,7 @@
     <!-- 多答問題のモニター表示用の極太ゴシック（テロップ風） -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@800;900&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@800;900&family=Oswald:wght@500;600;700&display=swap">
     <script>
         // モニター・解答者として開いた時（?vcode= / ?room= など）は、準備ができるまでログイン画面を出さない（1〜2秒見えていた）
         (function () { try { var q = location.search; if (/[?&](vcode|room|hostLoad|testHost|testProg)=/.test(q)) document.documentElement.classList.add('qc-direct'); } catch (e) {} })();
@@ -41,7 +41,7 @@
     <style>html, body { background: #050505; color: #e5e5e5; }</style>
     <link rel="stylesheet" href="style_common.css?v=135" onerror="qcCssRetry(this)">
     <link rel="stylesheet" href="style_host.css?v=278" onerror="qcCssRetry(this)">
-    <link rel="stylesheet" href="style_player.css?v=164" onerror="qcCssRetry(this)">
+    <link rel="stylesheet" href="style_player.css?v=165" onerror="qcCssRetry(this)">
     <link rel="stylesheet" href="style_viewer.css?v=142" onerror="qcCssRetry(this)">
     <link rel="stylesheet" href="choice_skin.css?v=7">
     <link rel="stylesheet" href="rule_panel.css?v=20">
@@ -639,7 +639,7 @@
         </div>
         <div id="player-lobby-msg" class="lobby-msg"></div>
         <div id="player-buzz-area" class="hidden center-text mt-20">
-            <button id="player-buzz-btn" class="buzz-btn" data-text="Player.BtnBuzz">PUSH!</button>
+            <button id="player-buzz-btn" class="buzz-btn buzz-round" aria-label="早押しボタン"></button>
         </div>
         <div id="player-quiz-area" class="hidden">
             <div id="question-text-disp" class="player-q-text"></div>
@@ -717,7 +717,7 @@
     <script src="auth.js?v=7"></script>
     <script src="text_config.js?v=243"></script>
     <script src="device.js?v=1"></script>
-    <script src="icons.js?v=6"></script>
+    <script src="icons.js?v=7"></script>
     <script src="qc_sfx.js?v=2"></script>
     <script src="dialog.js?v=12"></script>
     <script src="numpad.js?v=2"></script>
@@ -737,7 +737,7 @@
     <script>qcHost("host_config.js?v=290")</script>
     <script>qcHost("host_prog_config.js?v=241")</script>
     <script>qcHost("host_studio.js?v=383")</script>
-    <script src="player.js?v=345"></script>
+    <script src="player.js?v=346"></script>
     <script src="viewer.js?v=344"></script>
     <script>qcHost("creator_mobile.js?v=130")</script>
     <script src="variety_frame.js?v=13"></script>
