@@ -346,11 +346,17 @@ App.Studio = {
                 }
             }
 
-            if (this.currentStepId === 2 || this.currentStepId === 3 || this.currentStepId === 4 || this.currentStepId === 5) {
-                this.renderRealtimeAnswers(players);
-                this.renderUnifiedConsole(players);
-            } else {
-                this.renderUnifiedConsole(players); // Still might want to see who joined
+            // 解答の欄の描き直しは、続けて届いた書き込みをまとめて1回だけ（判定・点・順位で同じ時に何件も書くと、
+            //   前は1件ごとに全員分を描き直していて、人数が多いと押してから変わるまで重かった）
+            this._paintPlayers = players;
+            if (!this._paintQueued) {
+                this._paintQueued = true;
+                Promise.resolve().then(() => {
+                    this._paintQueued = false;
+                    const pl = this._paintPlayers || {};
+                    if ([2, 3, 4, 5].includes(this.currentStepId)) this.renderRealtimeAnswers(pl);
+                    this.renderUnifiedConsole(pl); // 待合室でも入った人を出す
+                });
             }
 
             const isBuzz = (App.Data.currentConfig?.mode === 'buzz');
@@ -3481,10 +3487,13 @@ App.Studio = {
         const roomId = App.State.currentRoomId;
         const list = Object.entries(players).filter(([, p]) => p && p.name);
         const scores = list.map(([, p]) => Number(p.periodScore) || 0).sort((a, b) => b - a);
+        // 変わった人の順位を1回でまとめて書く（前は1人ずつ書き、そのたびに参加者の受け取り口が全部動いて、人数が多いと重かった）
+        const upd = {};
         list.forEach(([pid, p]) => {
             const rank = scores.indexOf(Number(p.periodScore) || 0) + 1;
-            if (p.rank !== rank) window.db.ref(`rooms/${roomId}/players/${pid}`).update({ rank });
+            if (p.rank !== rank) upd[`${pid}/rank`] = rank;
         });
+        if (Object.keys(upd).length) window.db.ref(`rooms/${roomId}/players`).update(upd);
     },
 
     // ---------------------------------------------------------
@@ -4700,7 +4709,7 @@ App.Studio = {
     },
 
     renderAnswerDesk: function (sortedPlayers) {
-        const listEl = document.getElementById('console-player-horizontal-list');
+        let listEl = document.getElementById('console-player-horizontal-list');
         const board = document.getElementById('console-answer-board');
         const judge = document.getElementById('console-judge-panel');
         if (!listEl || !board || !judge) return;
@@ -4742,7 +4751,7 @@ App.Studio = {
         listEl.style.display = kb ? 'none' : '';
         judge.style.display = kb ? 'none' : '';
         board.classList.toggle('kb-board', kb);
-        if (kb) { this.renderKeyboardJudge(board, sortedPlayers, q); return; }
+        if (kb) { board._html = ''; listEl._html = null; this.renderKeyboardJudge(board, sortedPlayers, q); return; }
 
         // 押してから書く × 押した順 — 押してまだ書いている人も、押した順の列に先に並べる
         const wbQ = mode === 'buzz' && this.wbOn('queue');
@@ -4752,7 +4761,9 @@ App.Studio = {
         //   早押し・順番・指名や口頭の問題は、答えが届かなくても判定した人を並べる
         const voiced = ['buzz', 'turn', 'solo', 'nominate'].includes(mode) || !!(q && typeof q.type === 'string' && q.type.endsWith('_oral'));
         const shown = sortedPlayers.filter(p => hasAns(p) || (resultOf(p) && voiced) || isWriting(p));
-        listEl.innerHTML = '';
+        // 行は一度べつの箱に作り、前と同じなら入れ替えない（参加者の書き込みのたびに全部を作り直していた）
+        const rowsEl = listEl;
+        listEl = document.createElement('div');
         if (!shown.length) {
             listEl.innerHTML = '<div class="desk-none">まだ解答なし</div>';
         }
@@ -4806,10 +4817,15 @@ App.Studio = {
             }
             btn.onclick = () => {
                 this._deskSelected = p.id;
-                this.renderAnswerDesk(sortedPlayers);
+                this.renderAnswerDesk(this._deskPlayers || sortedPlayers);
             };
             listEl.appendChild(btn);
         });
+        if (rowsEl._html !== listEl.innerHTML) {
+            rowsEl._html = listEl.innerHTML;
+            rowsEl.replaceChildren(...listEl.childNodes);
+        }
+        listEl = rowsEl;
 
         // 解答ボード — 行に入りきらない答え（手書き・長い文）だけを大きく見せる。口頭の問題は出さない
         const isOralQ = !!(q && typeof q.type === 'string' && q.type.endsWith('_oral'));
@@ -4831,7 +4847,7 @@ App.Studio = {
             const sum = !anyAnswered && ((nWin + nLose + nPart) > 0 || this.currentStepId >= 4)
                 ? `${dobT ? 'セーフ' : '正解'} ${nWin}・${nPart ? `部分点 ${nPart}・` : ''}${dobT ? 'ドボン' : '不正解'} ${nLose}${nNone ? `・無解答 ${nNone}` : ''}` : '';
             if (deskHead && sum) deskHead.innerHTML = `<span>${this._esc(deskHead.textContent)}</span><em>${sum}</em>`;
-            board.innerHTML = '';
+            board.innerHTML = ''; board._html = '';
         } else {
             const ans = sel.lastAnswer;
             const noData = (ans === null || ans === undefined || ans === '');
@@ -4856,8 +4872,10 @@ App.Studio = {
                 body = `<div class="ab-text">${this._esc(String(txt))}</div>`;
                 big = String(txt).length > 14; // 行に収まらない長い答えだけ大きく
             }
-            board.innerHTML = `<div class="ab-name">${this._esc(sel.name || '---')}</div>
+            const boardHtml = `<div class="ab-name">${this._esc(sel.name || '---')}</div>
                 <div class="ab-body">${body}</div>`;
+            // 同じ人の同じ答えなら作り直さない（手書きの絵を毎回読み直していた）
+            if (board._html !== boardHtml) { board._html = boardHtml; board.innerHTML = boardHtml; }
         }
         board.classList.toggle('ab-on', big && !isOralQ);
 
@@ -4918,7 +4936,7 @@ App.Studio = {
         const title = document.getElementById('console-participants-title');
         if (!grid) return;
         if (title) title.textContent = `参加者（${players.length}人）`;
-        grid.innerHTML = players.length ? players.map(p => {
+        const html = players.length ? players.map(p => {
             const answered = p.lastAnswer !== null && p.lastAnswer !== undefined && p.lastAnswer !== '';
             const out = p.isAlive === false;
             const canNominate = (App.Data.currentConfig || {}).mode === 'nominate' && [2, 3].includes(this.currentStepId) && !out;
@@ -4932,6 +4950,10 @@ App.Studio = {
                 <div class="st-line">${App.HostConsole ? App.HostConsole.statusHtml(p, App.Data.currentConfig || {}) : ''}</div>
             </div>`;
         }).join('') : '<div class="desk-none">まだ参加者がいません</div>';
+        // 中身が前と同じなら描き直さない（参加者の書き込みのたびに全員分を作り直していた）
+        if (grid._html === html) return;
+        grid._html = html;
+        grid.innerHTML = html;
         grid.querySelectorAll('[data-nominate]').forEach(el => {
             el.onclick = () => this.nominatePlayer(el.dataset.nominate);
         });
