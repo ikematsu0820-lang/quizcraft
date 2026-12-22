@@ -151,7 +151,9 @@
 ## 6. モニターのデザインの仕組み
 
 - **テーマ**（`theme_presets.js`）
-  - 現在のテーマ: シンプル／スタジオ／ゴールデン／ネオン／ポップ／レトロゲーム／クリーン／おもちゃ箱／新聞記事／学校
+  - 番組の型（2026-12-22）: 夜の特番 golden／早押し決戦 classic／昼のバラエティ pop／知の殿堂 clean／夜の街 neon／シンプル plain。`tv` に照明・帯・札・正解の値、`palettes` に色の組。選ぶと `design.stage`・`cSkin:'tv'`・`qSkin:'tv'` が入り、`setTvVars` が `--tv-*`・`--fx-k` を付ける（見た目は `theme_tv.css`）。
+  - 着せ替え（`group:'dress'`）: 新聞記事／学校／レトロゲーム。おもちゃ箱は `hidden`（一覧に出さない、保存済みは動く）。
+  - 演出（`design.fxLevel`・`fxIn`・`fxReveal`・`fxWrong`）は `ChoiceSkin.FX` に選べる物。クラスは `fx-in-*`・`fx-rv-*`・`fx-ng-*`。
   - テーマを選ぶと `currentDesign` に色・書体・文字の飾りが書き込まれる。
 - **テーマの値（CSS変数）**: `Themes.setTokens` が、モニターの入れ物に `--th-*` を付ける。どの画面もこの名前で色を取り、未設定なら各画面の元の色に戻る。
   - `--th-bg` 背景／`--th-text` 文字／`--th-panel` 面／`--th-line` 線／`--th-accent` アクセント（`--th-on-accent`）

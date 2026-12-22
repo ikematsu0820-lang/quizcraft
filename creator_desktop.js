@@ -102,20 +102,23 @@ App.CreatorDesktop = {
         const banner = document.getElementById('cm-draft-banner');
         const anchor = (banner && banner.parentNode === view) ? banner : header;
         view.insertBefore(layout, anchor ? anchor.nextSibling : view.firstChild);
-        // 上の帯の右: キーの一覧（?）・プレビュー・保存（保存は move で入れる）
+        // 上の帯の右: キーの一覧（?）・再生・リハーサル・保存（保存は move で入れる）
+        // 見る物は2つだけ: 再生＝今の1問を本番と同じ3画面で、リハーサル＝セットの通し（2026-12-22 テーマの見直し）
         const top = document.createElement('div');
         top.id = 'cp-top-actions';
         top.innerHTML = `
             <span class="cp-keys" tabindex="0" aria-label="キー操作">?<span class="cp-keys-tip" role="tooltip"><span>Enter：次の欄・最後の欄で追加</span><span>Shift + Enter：改行</span><span>Ctrl / ⌘ + S：保存</span></span></span>
-            <button type="button" id="cp-preview-btn" class="cp-preview-btn">プレビュー</button>`;
+            <button type="button" id="cp-preview-btn" class="cp-preview-btn">再生</button>
+            <button type="button" id="cp-rehearsal-btn" class="cp-preview-btn">リハーサル</button>`;
         if (header) header.appendChild(top);
 
         document.getElementById('cp-new-btn').onclick = () => this.newQuestion();
         document.querySelector('#cp-undo button').onclick = () => this.undoDelete();
         // まとめて貼り付け: 右の「この問題」の中の「まとめて貼り付け」を開く（見つけにくいので一覧の下にも入口）
         document.getElementById('cp-bulk-btn').onclick = () => this.openBulk();
-        // モニターと同じ描画で、ブリッジ・問題・正解を確認する（creator_mobile.js の確認画面）
-        document.getElementById('cp-preview-btn').onclick = () => window.App.CreatorMobile && window.App.CreatorMobile.openPreview();
+        // 再生: 今の1問をその場で遊ぶ（trial.js）。リハーサル: 保存してセット全体を通す
+        document.getElementById('cp-preview-btn').onclick = () => window.App.Trial && window.App.Trial.open();
+        document.getElementById('cp-rehearsal-btn').onclick = () => this.rehearse();
         layout.querySelectorAll('[data-cp-panel]').forEach(btn => {
             btn.onclick = () => this.C().toggleInlinePanel(btn.dataset.cpPanel);
         });
@@ -203,6 +206,22 @@ App.CreatorDesktop = {
         if (bar && tabs.parentNode !== bar) bar.appendChild(tabs);
     },
 
+    // リハーサル: 保存してから、セット全体を本番と同じ部屋（TEST-…）で通す（host_core.js testItem）
+    rehearse: async function () {
+        const C = this.C();
+        if (!C || !window.App.Dashboard) return;
+        await C.save();
+        const key = window.App.State.editingSetId;
+        const showId = (window.App.State.currentShowId || sessionStorage.getItem('qs_show_id') || '').trim().replace(/[\.\$#\[\]\/]/g, '');
+        if (!key || !showId) return;
+        const snap = await window.db.ref(`saved_sets/${showId}/${key}`).once('value');
+        const data = snap.val();
+        if (!data) return;
+        const D = window.App.Dashboard;
+        D.itemCache = D.itemCache || {};
+        D.itemCache[key] = Object.assign({ key: key }, data);
+        D.testItem(key, 'set');
+    },
     onOpen: function () { this.apply(); },
 
     // 中央の下の「問題ごとの設定」とまとめ作成を出す（まとめ作成の間は書く欄を隠す）

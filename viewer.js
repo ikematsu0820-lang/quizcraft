@@ -758,7 +758,7 @@ window.App.Viewer = {
                 const td = firstQ.design || {};
                 // テーマの背景（タイトル画面だけの背景色・画像があればそちら）
                 const tbg = td.titleBgColor || td.mainBgColor || '#0a0a0a';
-                this.applyDefaultDesign(viewContainer, { mainBgColor: tbg, bgImage: td.titleUseBgImage ? td.bgImage : '' });
+                this.applyDefaultDesign(viewContainer, { mainBgColor: tbg, bgImage: td.titleUseBgImage ? td.bgImage : '', stage: td.stage });
                 if (window.App.ChoiceSkin && td.bgFx === 'studio' && !(td.titleUseBgImage && td.bgImage)) viewContainer.style.backgroundImage = window.App.ChoiceSkin.studioBg(tbg);
                 // 「／」は行の頭に来ないよう、前の字とつなぐ（題名が長いと「／早い人ほど高得点」と切れていた 2026-12-19）
                 const title = (td.titleText || '').trim() || st.programTitle || this.config.periodTitle || "QuizCraft";
@@ -803,7 +803,8 @@ window.App.Viewer = {
                 const d = q.design || {};
                 const bridgeDesign = {
                     mainBgColor: d.bridgeBgColor || '#0a0a0a',
-                    bgImage: d.bridgeUseBgImage ? d.bgImage : ''
+                    bgImage: d.bridgeUseBgImage ? d.bgImage : '',
+                    stage: d.stage
                 };
                 this.applyDefaultDesign(viewContainer, bridgeDesign);
                 // 配点「賭ける」は見出し（ジャンル）も一緒に出す
@@ -871,7 +872,8 @@ window.App.Viewer = {
             const rd = q.design || {};
             const resultBg = {
                 mainBgColor: rd.resultBgColor || rd.mainBgColor,
-                bgImage: rd.resultUseBgImage === false ? '' : rd.bgImage
+                bgImage: rd.resultUseBgImage === false ? '' : rd.bgImage,
+                stage: rd.stage
             };
             this.applyDefaultDesign(viewContainer, resultBg);
 
@@ -2659,7 +2661,9 @@ window.App.Viewer = {
             container.style.backgroundSize = "cover";
             container.style.backgroundPosition = "center";
         } else {
-            container.style.backgroundImage = (d.mainBgColor === '#0a0a0a') ? "radial-gradient(circle at center, #1a1a1a 0%, #000000 100%)" : "none";
+            // 番組のセットのテーマは、背景の色の上に舞台の光を重ねる（theme_presets.js stageBg）
+            const stage = window.App.Themes && window.App.Themes.stageBg(d);
+            container.style.backgroundImage = stage || ((d.mainBgColor === '#0a0a0a') ? "radial-gradient(circle at center, #1a1a1a 0%, #000000 100%)" : "none");
         }
     },
 

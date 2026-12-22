@@ -87,110 +87,130 @@ App.Themes = {
         return (t && t.colors[key]) || '';
     },
 
-    // 一覧の順番がそのまま選択画面の並び。classic は従来の既定デザイン。
+    // 一覧の順番がそのまま選択画面の並び。
+    // 番組のセット（tv）: 舞台・部品・色の組・動きの4枚で描く（theme_tv.css）。字には影も光も付けない。
+    //   id は前のテーマを引き継ぐ（前に作ったセットは、テーマを選び直すと新しい見た目になる）
+    // 着せ替え（group: 'dress'）: 新聞・学校・レトロは今までの描き方のまま
     list: [
         {
-            // 白地に黒い線だけ — ここから色・形を足していけば、ほかのテーマも作れる
-            id: 'plain', name: 'シンプル', desc: '白地に黒線。ここから自由に',
+            id: 'golden', name: '夜の特番', desc: '紺と金・2本のスポット',
+            fx: 'none', font: 'mincho', accent: '#d8b35a', timer: 'bar_top', bridge: { style: 'band', bg: '#081634', text: '#ffffff' },
+            tv: {
+                light: 'radial-gradient(ellipse 26% 70% at 24% -8%, rgba(255,226,160,0.30), transparent 72%), radial-gradient(ellipse 26% 70% at 76% -8%, rgba(255,226,160,0.26), transparent 72%), radial-gradient(ellipse 70% 40% at 50% 104%, rgba(70,110,210,0.42), transparent 72%), repeating-linear-gradient(90deg, rgba(216,179,90,0.07) 0 1px, transparent 1px 8%)',
+                telop: 'linear-gradient(180deg, #102452, #081634)', telopLine: 'var(--th-accent)', numBg: 'var(--th-accent)', numText: '#0b1a3a', qText: '#ffffff',
+                panel: 'linear-gradient(180deg, rgba(20,40,88,0.95), rgba(9,22,54,0.95))', edge: 'color-mix(in srgb, var(--th-accent) 75%, transparent)', radius: '0.6cqh',
+                chipBg: 'transparent', chipLine: 'var(--th-accent)', chipText: 'var(--th-accent)', chipRadius: '50%', cText: '#f3ead2',
+                good: 'linear-gradient(180deg, color-mix(in srgb, var(--th-accent) 70%, #fff), var(--th-accent))', goodText: '#0b1a3a', glow: 'color-mix(in srgb, var(--th-accent) 75%, transparent)',
+            },
+            palettes: [{ name: '紺と金', bg: '#0b1a3a', accent: '#d8b35a' }, { name: '黒と金', bg: '#0d0d10', accent: '#d8b35a' }, { name: '深緑と金', bg: '#0c2a22', accent: '#d8b35a' }, { name: 'えんじと金', bg: '#3a0b14', accent: '#e0bf70' }],
+            colors: {
+                mainBgColor: '#0b1a3a',
+                qTextColor: '#ffffff', qBgColor: '#0b1a3a', qBorderColor: '#d8b35a',
+                cTextColor: '#f3ead2', cBgColor: '#0f2149', cBorderColor: '#d8b35a',
+                revealTextColor: '#0b1a3a', revealBorderColor: '#d8b35a', revealBgColor: '#d8b35a',
+                pbBg: '#13285a', pbText: '#f3ead2', pbBorder: '#d8b35a', pbOk: '#d8b35a', pbOkText: '#0b1a3a', pbDone: '#0d1733', pbDoneText: '#4b5a80', pbGloss: 'none',
+            },
+        },
+        {
+            id: 'classic', name: '早押し決戦', desc: '黒と赤・光の壁',
+            fx: 'none', font: 'gothic', accent: '#e0262b', timer: 'bar_top', bridge: { style: 'count', bg: '#0b0809', text: '#ffffff' },
+            tv: {
+                light: 'radial-gradient(color-mix(in srgb, var(--th-accent) 18%, transparent) 0.14cqh, transparent 0.24cqh) 0 0 / 1.5cqh 1.5cqh, radial-gradient(ellipse 60% 35% at 50% 108%, color-mix(in srgb, var(--th-accent) 45%, transparent), transparent 70%)',
+                telop: '#0b0b0d', telopLine: 'var(--th-accent)', numBg: 'var(--th-accent)', numText: '#ffffff', qText: '#ffffff', telopCut: '1',
+                panel: '#141417', edge: 'rgba(255,255,255,0.14)', radius: '0.3cqh',
+                chipBg: 'var(--th-accent)', chipLine: 'transparent', chipText: '#ffffff', chipRadius: '0.3cqh', cText: '#ffffff',
+                good: '#ffffff', goodText: '#0b0b0d', glow: 'color-mix(in srgb, var(--th-accent) 85%, transparent)',
+            },
+            palettes: [{ name: '黒と赤', bg: '#0b0809', accent: '#e0262b' }, { name: '黒と青', bg: '#06080d', accent: '#2f7cf6' }, { name: '黒と緑', bg: '#060b08', accent: '#1fbf63' }, { name: '黒と橙', bg: '#0c0806', accent: '#f07a1a' }],
+            colors: {
+                mainBgColor: '#0b0809',
+                qTextColor: '#ffffff', qBgColor: '#0b0b0d', qBorderColor: '#e0262b',
+                cTextColor: '#ffffff', cBgColor: '#141417', cBorderColor: '#3a3a3f',
+                revealTextColor: '#0b0b0d', revealBorderColor: '#ffffff', revealBgColor: '#ffffff',
+                pbBg: '#141417', pbText: '#ffffff', pbBorder: '#e0262b', pbOk: '#e0262b', pbOkText: '#ffffff', pbDone: '#0d0d10', pbDoneText: '#4b4b55', pbGloss: 'none',
+            },
+        },
+        {
+            id: 'pop', name: '昼のバラエティ', desc: '明るいスタジオ・4色のパネル',
+            fx: 'none', font: 'rounded', accent: '#ff6a2a', timer: 'number', bridge: { style: 'count', bg: '#bfe6ff', text: '#15233f' },
+            tv: {
+                light: 'radial-gradient(ellipse 50% 45% at 50% 30%, rgba(255,255,255,0.75), transparent 70%), linear-gradient(180deg, transparent 58%, rgba(255,255,255,0.75) 58.3%, rgba(200,230,248,0.6) 100%), repeating-linear-gradient(90deg, rgba(40,110,170,0.07) 0 0.3cqh, transparent 0.3cqh 7%)',
+                telop: '#ffffff', telopLine: 'transparent', numBg: 'var(--th-accent)', numText: '#ffffff', qText: '#15233f',
+                panel: 'var(--cs-btn)', edge: 'transparent', radius: '1.8cqh', depth: '1',
+                chipBg: '#ffffff', chipLine: 'transparent', chipText: 'var(--cs-btn)', chipRadius: '50%', cText: '#ffffff',
+                good: 'var(--cs-btn)', goodText: '#ffffff', glow: 'rgba(255,255,255,0.95)', ring: '1',
+                four: true,
+            },
+            palettes: [{ name: '空色', bg: '#9fd8ff', accent: '#ff6a2a' }, { name: '若草', bg: '#bfe8a8', accent: '#e5484d' }, { name: '桃色', bg: '#ffc9dc', accent: '#2f6fe4' }, { name: '山吹', bg: '#ffe08a', accent: '#e5484d' }],
+            colors: {
+                mainBgColor: '#9fd8ff',
+                qTextColor: '#15233f', qBgColor: '#ffffff', qBorderColor: '#ff6a2a',
+                cTextColor: '#ffffff', cBgColor: '#2f6fe4', cBorderColor: '#ffffff',
+                revealTextColor: '#ffffff', revealBorderColor: '#ffffff', revealBgColor: '#ff6a2a',
+                pbBg: '#2f6fe4', pbText: '#ffffff', pbBorder: '#ffffff', pbOk: '#ff6a2a', pbOkText: '#ffffff', pbDone: '#d9f1ff', pbDoneText: '#7fb3d6', pbGloss: 'none',
+            },
+        },
+        {
+            id: 'clean', name: '知の殿堂', desc: '白い光と紺・すりガラス',
+            fx: 'none', font: 'mincho', accent: '#1d3769', timer: 'ring', bridge: { style: 'spotlight', bg: '#e9eef5', text: '#14213d' },
+            tv: {
+                light: 'radial-gradient(ellipse 45% 55% at 50% -6%, rgba(120,170,255,0.38), transparent 72%), linear-gradient(0deg, rgba(20,40,80,0.10), transparent 35%)',
+                telop: 'rgba(255,255,255,0.88)', telopLine: '#8fa3bf', numBg: 'var(--th-accent)', numText: '#ffffff', qText: '#14213d',
+                panel: 'rgba(255,255,255,0.82)', edge: '#a7b6ca', radius: '0.7cqh',
+                chipBg: 'var(--th-accent)', chipLine: 'transparent', chipText: '#ffffff', chipRadius: '0.5cqh', cText: '#14213d',
+                good: 'var(--th-accent)', goodText: '#ffffff', glow: 'color-mix(in srgb, var(--th-accent) 55%, #6fa0ff)',
+            },
+            palettes: [{ name: '白と紺', bg: '#e9eef5', accent: '#1d3769' }, { name: '白とえんじ', bg: '#f3efee', accent: '#7a1f2b' }, { name: '白と深緑', bg: '#eef3f0', accent: '#1f5a43' }, { name: '白と墨', bg: '#efefef', accent: '#222222' }],
+            colors: {
+                mainBgColor: '#e9eef5',
+                qTextColor: '#14213d', qBgColor: '#ffffff', qBorderColor: '#8fa3bf',
+                cTextColor: '#14213d', cBgColor: '#ffffff', cBorderColor: '#a7b6ca',
+                revealTextColor: '#ffffff', revealBorderColor: '#1d3769', revealBgColor: '#1d3769',
+                pbBg: '#ffffff', pbText: '#14213d', pbBorder: '#a7b6ca', pbOk: '#1d3769', pbOkText: '#ffffff', pbDone: '#dfe5ee', pbDoneText: '#94a3b8', pbGloss: 'none',
+            },
+        },
+        {
+            id: 'neon', name: '夜の街', desc: '紫の闇に水色の線',
+            fx: 'none', font: 'gothic', accent: '#36e3ff', timer: 'ring', bridge: { style: 'shutter', bg: '#07031c', text: '#ffffff' },
+            tv: {
+                light: 'radial-gradient(ellipse 60% 40% at 50% 0%, rgba(190,60,255,0.25), transparent 70%), linear-gradient(180deg, transparent 70%, rgba(54,227,255,0.10)), repeating-linear-gradient(90deg, rgba(54,227,255,0.12) 0 0.15cqh, transparent 0.15cqh 7%)',
+                telop: 'rgba(8,4,26,0.85)', telopLine: '#ff3fb4', numBg: 'transparent', numText: '#ff3fb4', qText: '#ffffff',
+                panel: 'rgba(8,4,26,0.85)', edge: 'var(--th-accent)', radius: '1cqh', lineGlow: '1',
+                chipBg: 'transparent', chipLine: 'var(--th-accent)', chipText: 'var(--th-accent)', chipRadius: '0.8cqh', cText: '#ffffff',
+                good: 'color-mix(in srgb, var(--th-accent) 24%, #08041a)', goodText: '#ffffff', glow: 'var(--th-accent)',
+            },
+            palettes: [{ name: '紫と水色', bg: '#07031c', accent: '#36e3ff' }, { name: '紺と桃色', bg: '#050816', accent: '#ff3fb4' }, { name: '黒と黄緑', bg: '#05070a', accent: '#b6ff3a' }, { name: '黒と橙', bg: '#0a0505', accent: '#ff8a1f' }],
+            colors: {
+                mainBgColor: '#07031c',
+                qTextColor: '#ffffff', qBgColor: '#0a0520', qBorderColor: '#ff3fb4',
+                cTextColor: '#ffffff', cBgColor: '#0a0520', cBorderColor: '#36e3ff',
+                revealTextColor: '#07031c', revealBorderColor: '#36e3ff', revealBgColor: '#36e3ff',
+                pbBg: '#14002a', pbText: '#ffffff', pbBorder: '#36e3ff', pbOk: '#36e3ff', pbOkText: '#07031c', pbDone: '#0c0016', pbDoneText: '#5a3a6a', pbGloss: 'none',
+            },
+        },
+        {
+            // 白地に黒い線だけ — 自分の背景画像やロゴを載せる時の土台
+            id: 'plain', name: 'シンプル', desc: '白と黒の線だけ',
             fx: 'none', font: '', accent: '#111111', timer: 'bar_top', bridge: { style: 'plain', bg: '#ffffff', text: '#111111' },
-            skin: { c: '', pal: '', q: '', fx: '' },
+            tv: {
+                light: 'none',
+                telop: '#ffffff', telopLine: '#111111', numBg: '#111111', numText: '#ffffff', qText: '#111111',
+                panel: '#ffffff', edge: '#111111', radius: '0.4cqh',
+                chipBg: '#111111', chipLine: 'transparent', chipText: '#ffffff', chipRadius: '0.4cqh', cText: '#111111',
+                good: '#111111', goodText: '#ffffff', glow: 'transparent',
+            },
+            palettes: [{ name: '白と黒', bg: '#ffffff', accent: '#111111' }, { name: '黒と白', bg: '#111111', accent: '#f2f2f2' }],
             colors: {
                 mainBgColor: '#ffffff',
                 qTextColor: '#111111', qBgColor: '#ffffff', qBorderColor: '#111111',
-                cTextColor: '#111111', cBgColor: '#ffffff', cBorderColor: '#111111', cPrefixColor: '#111111',
+                cTextColor: '#111111', cBgColor: '#ffffff', cBorderColor: '#111111',
                 revealTextColor: '#ffffff', revealBorderColor: '#111111', revealBgColor: '#111111',
                 pbBg: '#ffffff', pbText: '#111111', pbBorder: '#111111', pbOk: '#111111', pbOkText: '#ffffff', pbDone: '#e5e5e5', pbDoneText: '#9ca3af', pbGloss: 'none',
             },
         },
         {
-            id: 'classic', name: 'スタジオ', desc: '黒地にシアンの線とテロップ文字',
-            fx: 'telop', font: '', accent: '#00e5ff', timer: 'bar_top', bridge: { style: 'band', bg: '#0a0a0a', text: '#ffffff' },
-            skin: { c: 'panel', pal: '', q: 'telop', fx: 'studio' },
-            colors: {
-                mainBgColor: '#0a0a0a',
-                qTextColor: '#ffffff', qBgColor: 'rgba(255, 255, 255, 0.05)', qBorderColor: '#00bfff',
-                cTextColor: '#a0a0a0', cBgColor: 'transparent', cBorderColor: '#333333',
-                revealTextColor: '', revealBorderColor: '', revealBgColor: '',
-                pbBg: '#0f1720', pbText: '#ffffff', pbBorder: '#00bfff', pbOk: '#00e5ff', pbOkText: '#001018', pbDone: '#141414', pbDoneText: '#4b5563', pbGloss: '',
-            },
-        },
-        {
-            id: 'golden', name: 'ゴールデン', desc: '夜の特番っぽい紺×金',
-            fx: 'gold', font: 'mincho', accent: '#ffd700', timer: 'clock', bridge: { style: 'spotlight', bg: '#0b1a3a', text: '#ffd700' },
-            skin: { c: 'capsule', pal: '', q: 'telop', fx: 'studio' },
-            colors: {
-                mainBgColor: '#0b1a3a',
-                qTextColor: '#ffffff', qBgColor: 'rgba(11, 26, 58, 0.85)', qBorderColor: '#d4af37',
-                cTextColor: '#f5e6b8', cBgColor: 'rgba(212, 175, 55, 0.12)', cBorderColor: '#aa771c',
-                revealTextColor: '#0b1a3a', revealBorderColor: '#ffd700', revealBgColor: '#ffd700',
-                pbBg: '#13285a', pbText: '#f5e6b8', pbBorder: '#d4af37', pbOk: '#ffd700', pbOkText: '#0b1a3a', pbDone: '#0d1733', pbDoneText: '#4b5a80', pbGloss: '',
-            },
-        },
-        {
-            id: 'neon', name: 'ネオン', desc: 'クラブ・夜パーティ向け',
-            fx: 'neon', font: 'gothic', accent: '#ff00aa', timer: 'ring', bridge: { style: 'shutter', bg: '#07000f', text: '#ffffff' },
-            skin: { c: 'panel', pal: 'four', q: 'telop', fx: 'studio' },
-            colors: {
-                mainBgColor: '#07000f',
-                qTextColor: '#ffffff', qBgColor: 'rgba(255, 0, 170, 0.10)', qBorderColor: '#ff00aa',
-                cTextColor: '#7df9ff', cBgColor: 'rgba(0, 255, 255, 0.06)', cBorderColor: '#00ffff',
-                revealTextColor: '#07000f', revealBorderColor: '#00ffff', revealBgColor: '#00ffff',
-                pbBg: '#14002a', pbText: '#7df9ff', pbBorder: '#ff00aa', pbOk: '#00ffff', pbOkText: '#07000f', pbDone: '#0c0016', pbDoneText: '#5a3a6a', pbGloss: '',
-            },
-        },
-        {
-            id: 'pop', name: 'ポップ', desc: '明るいバラエティ',
-            fx: 'pop', font: 'pop', accent: '#ff5722', timer: 'number', bridge: { style: 'count', bg: '#ffd23f', text: '#2b2b2b' },
-            skin: { c: 'button', pal: 'four', q: 'board', fx: '' },
-            colors: {
-                mainBgColor: '#ffd23f',
-                qTextColor: '#2b2b2b', qBgColor: '#ffffff', qBorderColor: '#ff5722',
-                cTextColor: '#2b2b2b', cBgColor: '#fff4cc', cBorderColor: '#ff9800',
-                revealTextColor: '#ffffff', revealBorderColor: '#e91e63', revealBgColor: '#e91e63',
-                pbBg: '#2196f3', pbText: '#ffffff', pbBorder: '#ffffff', pbOk: '#e91e63', pbOkText: '#ffffff', pbDone: '#f3e3a0', pbDoneText: '#b08a2e', pbGloss: '',
-            },
-        },
-        {
-            id: 'retro', name: 'レトロゲーム', desc: 'ドット文字のゲーム画面',
-            fx: 'solid', font: 'pixel', accent: '#76ff03', timer: 'number', bridge: { style: 'typewriter', bg: '#101010', text: '#76ff03' },
-            skin: { c: '', pal: '', q: '', fx: '' },
-            colors: {
-                mainBgColor: '#101010',
-                qTextColor: '#76ff03', qBgColor: '#000000', qBorderColor: '#76ff03',
-                cTextColor: '#ffffff', cBgColor: '#000000', cBorderColor: '#ffffff',
-                revealTextColor: '#000000', revealBorderColor: '#ffeb3b', revealBgColor: '#ffeb3b',
-                pbBg: '#000000', pbText: '#76ff03', pbBorder: '#76ff03', pbOk: '#ffeb3b', pbOkText: '#000000', pbDone: '#101010', pbDoneText: '#2e5e10', pbGloss: 'none',
-            },
-        },
-        {
-            id: 'clean', name: 'クリーン', desc: '白基調で見やすく',
-            fx: 'none', font: 'gothic', accent: '#2563eb', timer: 'ring', bridge: { style: 'count', bg: '#f4f6fa', text: '#111827' },
-            skin: { c: 'card', pal: 'four', q: 'board', fx: '' },
-            colors: {
-                mainBgColor: '#f4f6fa',
-                qTextColor: '#111827', qBgColor: '#ffffff', qBorderColor: '#2563eb',
-                cTextColor: '#1f2937', cBgColor: '#ffffff', cBorderColor: '#cbd5e1',
-                revealTextColor: '#ffffff', revealBorderColor: '#2563eb', revealBgColor: '#2563eb',
-                pbBg: '#ffffff', pbText: '#1f2937', pbBorder: '#cbd5e1', pbOk: '#2563eb', pbOkText: '#ffffff', pbDone: '#eef1f6', pbDoneText: '#94a3b8', pbGloss: 'none',
-            },
-        },
-        {
-            // おもちゃ箱 — 空色の地に、赤い箱の縁・4色のボタン・まるもじ＋ブロックのような立体文字
-            id: 'toybox', name: 'おもちゃ箱', desc: '空色×原色のにぎやかな箱',
-            fx: 'solid', fxOver: { tfx_shadowColor: '#1e3a8a' }, font: 'rounded', accent: '#ef4444', timer: 'number', frame: '#ef4444',
-            bridge: { style: 'count', bg: '#7dd3fc', text: '#1e3a8a' },
-            skin: { c: 'button', pal: 'four', q: 'board', fx: '', frame: true },
-            colors: {
-                mainBgColor: '#7dd3fc',
-                qTextColor: '#1e3a8a', qBgColor: '#ffffff', qBorderColor: '#ef4444',
-                cTextColor: '#ffffff', cBgColor: '#2563eb', cBorderColor: '#ffffff',
-                revealTextColor: '#1e3a8a', revealBorderColor: '#facc15', revealBgColor: '#facc15',
-                pbBg: '#ef4444', pbText: '#ffffff', pbBorder: '#ffffff', pbOk: '#facc15', pbOkText: '#1e3a8a', pbDone: '#bae6fd', pbDoneText: '#60a5fa', pbGloss: '',
-            },
-        },
-        {
             // 新聞記事 — 生成りの紙に墨の文字、明朝の見出し、罫線で区切る
-            id: 'newspaper', name: '新聞記事', desc: '生成りの紙に明朝の見出し',
+            id: 'newspaper', group: 'dress', name: '新聞記事', desc: '生成りの紙に明朝の見出し',
             fx: 'none', font: 'mincho', accent: '#b91c1c', timer: 'number', frame: '#1a1a1a',
             bridge: { style: 'typewriter', bg: '#f1ead9', text: '#1a1a1a' },
             skin: { c: 'card', pal: '', q: 'board', fx: '', frame: true },
@@ -204,7 +224,7 @@ App.Themes = {
         },
         {
             // 学校 — 黒板の緑に木の枠、チョークの白と黄色、手書きの文字
-            id: 'school', name: '学校', desc: '黒板とチョークの教室',
+            id: 'school', group: 'dress', name: '学校', desc: '黒板とチョークの教室',
             fx: 'none', fxOver: { tfx_shadow: 'drop', tfx_shadowColor: 'rgba(255,255,255,0.35)' }, font: 'hand', accent: '#fde047', timer: 'clock', frame: '#8b5a2b',
             bridge: { style: 'typewriter', bg: '#1f3b2d', text: '#f5f5f0' },
             skin: { c: '', pal: '', q: '', fx: '', frame: true },
@@ -214,6 +234,32 @@ App.Themes = {
                 cTextColor: '#f5f5f0', cBgColor: 'transparent', cBorderColor: 'rgba(245, 245, 240, 0.6)',
                 revealTextColor: '#1f3b2d', revealBorderColor: '#fde047', revealBgColor: '#fde047',
                 pbBg: '#2a4a38', pbText: '#f5f5f0', pbBorder: '#f5f5f0', pbOk: '#fde047', pbOkText: '#1f3b2d', pbDone: '#18301f', pbDoneText: '#4d6b58', pbGloss: 'none',
+            },
+        },
+        {
+            id: 'retro', group: 'dress', name: 'レトロゲーム', desc: 'ドット文字のゲーム画面',
+            fx: 'solid', font: 'pixel', accent: '#76ff03', timer: 'number', bridge: { style: 'typewriter', bg: '#101010', text: '#76ff03' },
+            skin: { c: '', pal: '', q: '', fx: '' },
+            colors: {
+                mainBgColor: '#101010',
+                qTextColor: '#76ff03', qBgColor: '#000000', qBorderColor: '#76ff03',
+                cTextColor: '#ffffff', cBgColor: '#000000', cBorderColor: '#ffffff',
+                revealTextColor: '#000000', revealBorderColor: '#ffeb3b', revealBgColor: '#ffeb3b',
+                pbBg: '#000000', pbText: '#76ff03', pbBorder: '#76ff03', pbOk: '#ffeb3b', pbOkText: '#000000', pbDone: '#101010', pbDoneText: '#2e5e10', pbGloss: 'none',
+            },
+        },
+        {
+            // おもちゃ箱 — 空色の地に、赤い箱の縁・4色のボタン・まるもじ＋ブロックのような立体文字
+            id: 'toybox', hidden: true, name: 'おもちゃ箱', desc: '空色×原色のにぎやかな箱',
+            fx: 'solid', fxOver: { tfx_shadowColor: '#1e3a8a' }, font: 'rounded', accent: '#ef4444', timer: 'number', frame: '#ef4444',
+            bridge: { style: 'count', bg: '#7dd3fc', text: '#1e3a8a' },
+            skin: { c: 'button', pal: 'four', q: 'board', fx: '', frame: true },
+            colors: {
+                mainBgColor: '#7dd3fc',
+                qTextColor: '#1e3a8a', qBgColor: '#ffffff', qBorderColor: '#ef4444',
+                cTextColor: '#ffffff', cBgColor: '#2563eb', cBorderColor: '#ffffff',
+                revealTextColor: '#1e3a8a', revealBorderColor: '#facc15', revealBgColor: '#facc15',
+                pbBg: '#ef4444', pbText: '#ffffff', pbBorder: '#ffffff', pbOk: '#facc15', pbOkText: '#1e3a8a', pbDone: '#bae6fd', pbDoneText: '#60a5fa', pbGloss: '',
             },
         },
     ],
@@ -248,6 +294,19 @@ App.Themes = {
             design.stageFrame = !!t.skin.frame;
             if (t.skin.arrange === 'row') { design.gridRows = '1'; design.gridCols = '4'; }
         }
+        // 番組のセット（tv）: 選択肢・問題文は番組の部品、背景は舞台の光（theme_tv.css）。外枠は使わない
+        if (t.tv) {
+            design.cSkin = 'tv';
+            design.cPalette = t.tv.four ? 'four' : '';
+            design.qSkin = 'tv';
+            design.bgFx = '';
+            design.stageFrame = false;
+            design.stage = t.id;
+            delete design.paletteIdx;
+        } else {
+            delete design.stage;
+            delete design.paletteIdx;
+        }
         if (t.bridge) { // ブリッジ（第○問）も黒×白に限らず、テーマに合わせる
             design.bridgeStyle = t.bridge.style;
             design.bridgeBgColor = t.bridge.bg;
@@ -256,6 +315,45 @@ App.Themes = {
         design.themeId = t.id;
         this.ensureFont(t.font);
         return design;
+    },
+
+    // 色の組 — テーマの地の色と主の色を差し替える（テーマの色と同じ値の所をまとめて替える）
+    applyPalette: function (design, idx) {
+        const t = design && this.get(design.themeId);
+        const p = t && t.palettes && t.palettes[idx];
+        if (!p) return design;
+        const cur = t.palettes[parseInt(design.paletteIdx) || 0] || { bg: t.colors.mainBgColor, accent: t.accent };
+        const same = (a, b) => String(a || '').toLowerCase() === String(b || '').toLowerCase();
+        Object.keys(design).forEach(k => {
+            if (typeof design[k] !== 'string' || k === 'themeId' || k === 'stage') return;
+            if (same(design[k], cur.accent)) design[k] = p.accent;
+            else if (same(design[k], cur.bg)) design[k] = p.bg;
+        });
+        design.mainBgColor = p.bg;
+        design.accentColor = p.accent;
+        design.paletteIdx = String(idx);
+        return design;
+    },
+
+    // 舞台の光（番組のセットのテーマだけ）— 背景の色の上に重ねる。背景の画像がある時は使わない
+    stageBg: function (d) {
+        if (!d || !d.stage || d.bgImage) return '';
+        const t = this.get(d.stage);
+        return (t && t.tv && t.tv.light && t.tv.light !== 'none') ? t.tv.light : '';
+    },
+    TV_VARS: [['telop', '--tv-telop'], ['telopLine', '--tv-telop-line'], ['numBg', '--tv-num-bg'], ['numText', '--tv-num-text'], ['qText', '--tv-q-text'],
+        ['panel', '--tv-panel'], ['edge', '--tv-edge'], ['radius', '--tv-radius'], ['chipBg', '--tv-chip-bg'], ['chipLine', '--tv-chip-line'], ['chipText', '--tv-chip-text'],
+        ['chipRadius', '--tv-chip-radius'], ['cText', '--tv-c-text'], ['good', '--tv-good'], ['goodText', '--tv-good-text'], ['glow', '--tv-glow']],
+    TV_FLAGS: [['telopCut', 'tv-cut'], ['depth', 'tv-depth'], ['ring', 'tv-ring'], ['lineGlow', 'tv-lineglow']],
+    setTvVars: function (el, d) {
+        const t = d && d.stage && this.get(d.stage);
+        const tv = t && t.tv;
+        this.TV_VARS.forEach(([k, v]) => { if (tv && tv[k] !== undefined) el.style.setProperty(v, tv[k]); else el.style.removeProperty(v); });
+        el.classList.toggle('tv-on', !!tv);
+        this.TV_FLAGS.forEach(([k, c]) => el.classList.toggle(c, !!(tv && tv[k])));
+        // 演出の強さ（控えめ・標準・派手）— 動きの長さと光の量にかける
+        const k = { soft: '0.6', big: '1.5' }[d && d.fxLevel] || '1';
+        el.style.setProperty('--fx-k', k);
     },
 
     // 今のデザインがテーマから変えられているか（「カスタム」表示用）
@@ -358,12 +456,13 @@ App.Themes = {
         const t = this.tokens(d);
         this.TOKEN_NAMES.forEach(k => { if (t[k]) el.style.setProperty(k, t[k]); else el.style.removeProperty(k); });
         el.classList.toggle('th-on', !!(d && d.themeId) || Object.keys(t).length > 2);
+        this.setTvVars(el, d || {});
     },
     // この問題だけのテーマ（q.themeId）— セットの見た目の上にテーマを重ねる
     forQuestion: function (q) {
         if (!q || !q.themeId || !this.get(q.themeId)) return q;
         const d = Object.assign({}, q.design || {});
-        const keep = { bgImage: d.bgImage, bgmThinking: d.bgmThinking, seQNum: d.seQNum, seResult: d.seResult, seButton: d.seButton, seCorrect: d.seCorrect, seWrong: d.seWrong, seBuzz: d.seBuzz, seFlip: d.seFlip, seTick: d.seTick, seTimeUp: d.seTimeUp, seDrumroll: d.seDrumroll, seFanfare: d.seFanfare, timerTickSound: d.timerTickSound, logoImage: d.logoImage, logoPos: d.logoPos, logoSize: d.logoSize, cornerText: d.cornerText, cornerPos: d.cornerPos };
+        const keep = { bgImage: d.bgImage, bgmThinking: d.bgmThinking, seQNum: d.seQNum, seResult: d.seResult, seButton: d.seButton, seCorrect: d.seCorrect, seWrong: d.seWrong, seBuzz: d.seBuzz, seFlip: d.seFlip, seTick: d.seTick, seTimeUp: d.seTimeUp, seDrumroll: d.seDrumroll, seFanfare: d.seFanfare, timerTickSound: d.timerTickSound, logoImage: d.logoImage, logoPos: d.logoPos, logoSize: d.logoSize, cornerText: d.cornerText, cornerPos: d.cornerPos, fxLevel: d.fxLevel, fxIn: d.fxIn, fxReveal: d.fxReveal, fxWrong: d.fxWrong };
         this.apply(d, q.themeId);
         Object.keys(keep).forEach(k => { if (keep[k] !== undefined) d[k] = keep[k]; });
         if (q.bgImage) d.bgImage = q.bgImage;

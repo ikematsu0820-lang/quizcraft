@@ -1,0 +1,171 @@
+/* =========================================================
+ * theme_tv.css — 番組のセットのテーマ（theme_presets.js の tv）
+ *
+ * テーマは4枚の重ねで描く:
+ *   1 舞台   … 背景の光と奥行き（Themes.stageBg を背景の色の上に重ねる）
+ *   2 部品   … 問題のテロップ（qskin-tv）・選択肢のパネル（cskin-tv）
+ *   3 色の組 … --th-accent と --tv-*（Themes.setTvVars がモニターの入れ物に付ける）
+ *   4 動き   … 問題が出る（fx-in-*）・正解（fx-rv-*）・不正解（fx-ng-*）。強さは --fx-k
+ * 字には影も光も付けない。光るのは舞台と、正解の時の正解のパネルだけ。
+ * 新しいテーマは theme_presets.js に値を足すだけで作れる（ここにテーマごとの指定を書かない）。
+ * 強さは「.cskin-tv.cskin」のように重ねて上げ、上塗りの印は使わない。
+ * =======================================================*/
+
+/* ---------- 2 部品: 問題のテロップ ---------- */
+.qskin-tv.qskin-tv .q-area {
+    position: relative;
+    margin-top: 3cqh;
+    padding: 3.4cqh 5cqh;
+    border: none;
+    border-top: 0.6cqh solid var(--tv-telop-line, var(--th-accent, #c9a24a));
+    border-bottom: 0.6cqh solid var(--tv-telop-line, var(--th-accent, #c9a24a));
+    border-radius: 0;
+    background: var(--tv-telop, #0d1626);
+    color: var(--tv-q-text, #ffffff);
+    box-shadow: 0 1.2cqh 3cqh rgba(0, 0, 0, 0.3);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    text-shadow: none;
+    overflow: hidden;
+}
+.qskin-tv.qskin-tv .q-area:has(> .qs-num) { padding-left: 21cqh; }
+.qskin-tv.qskin-tv .qs-num {
+    position: absolute; left: 0; top: 0; bottom: 0;
+    display: flex; align-items: center; justify-content: center;
+    width: 17cqh;
+    font-size: 3.6cqh; font-weight: 900; letter-spacing: 0.08em; line-height: 1;
+    background: var(--tv-num-bg, var(--th-accent, #c9a24a));
+    color: var(--tv-num-text, #ffffff);
+    text-shadow: none;
+    writing-mode: horizontal-tb;
+}
+.tv-cut .qskin-tv.qskin-tv .q-area { clip-path: polygon(2.4cqh 0, 100% 0, calc(100% - 2.4cqh) 100%, 0 100%); }
+.tv-cut .qskin-tv.qskin-tv .qs-num { padding-left: 1.6cqh; }
+.tv-lineglow .qskin-tv.qskin-tv .q-area { box-shadow: 0 0 2.4cqh color-mix(in srgb, var(--tv-telop-line) 55%, transparent); }
+.tv-lineglow .qskin-tv.qskin-tv .qs-num { border-right: 0.3cqh solid var(--tv-num-text); }
+
+/* ---------- 2 部品: 選択肢のパネル ---------- */
+.cskin-tv.cskin .cs-item {
+    gap: 2.2cqh;
+    padding: 1.8cqh 3cqh 1.8cqh 2cqh;
+    color: var(--tv-c-text, #ffffff);
+    background: var(--tv-panel, #141417);
+    border: 0.25cqh solid var(--tv-edge, transparent);
+    border-radius: var(--tv-radius, 0.6cqh);
+    box-shadow: 0 0.8cqh 2cqh rgba(0, 0, 0, 0.22);
+    text-shadow: none;
+    font-weight: 800;
+}
+.cskin-tv.cskin .cs-badge {
+    display: flex; align-items: center; justify-content: center;
+    width: 1.7em; height: 1.7em; min-width: 0; margin: 0; padding: 0;
+    font-size: 0.78em; font-weight: 800; line-height: 1;
+    background: var(--tv-chip-bg, transparent);
+    color: var(--tv-chip-text, inherit);
+    border: 0.3cqh solid var(--tv-chip-line, transparent);
+    border-radius: var(--tv-chip-radius, 50%);
+    box-sizing: border-box;
+}
+.cskin-tv.cskin .cs-label { text-shadow: none; }
+.tv-lineglow .cskin-tv.cskin .cs-item { box-shadow: 0 0 1.6cqh color-mix(in srgb, var(--tv-edge) 45%, transparent), inset 0 0 1.2cqh color-mix(in srgb, var(--tv-edge) 18%, transparent); }
+
+/* 4色に分ける時は、パネルそのものを色にして記号は白（記号と地の色がずれない） */
+.cskin-tv.cskin.cpal-four .cs-item {
+    color: #ffffff;
+    background: var(--cs-btn);
+    border-color: transparent;
+}
+.cskin-tv.cskin.cpal-four .cs-badge { background: #ffffff; color: var(--cs-btn); border-color: transparent; }
+.tv-depth .cskin-tv.cskin .cs-item { box-shadow: 0 0.9cqh 0 color-mix(in srgb, var(--cs-btn, #000) 55%, #000); }
+
+/* 押した（1人が答える形式） */
+.cskin-tv.cskin .cs-item.cs-lit {
+    filter: none;
+    box-shadow: 0 0 0 0.5cqh var(--th-accent, #ffffff), 0 0 calc(3cqh * var(--fx-k, 1)) color-mix(in srgb, var(--th-accent, #ffffff) 60%, transparent);
+}
+
+/* ---------- 正解発表: 正解だけが光って前へ、ほかは沈む ---------- */
+.cskin-tv.cskin.cs-answer .cs-item.cs-correct {
+    z-index: 6;
+    color: var(--tv-good-text, #111111);
+    background: var(--tv-good, #ffffff);
+    border-color: transparent;
+    transform: scale(1.03);
+    box-shadow: 0 0 calc(4cqh * var(--fx-k, 1)) calc(0.6cqh * var(--fx-k, 1)) var(--tv-glow, transparent);
+    animation: tvWin calc(0.5s * var(--fx-k, 1)) cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+.cskin-tv.cskin.cs-answer .cs-item.cs-correct .cs-badge { background: transparent; color: inherit; border-color: currentColor; }
+.cskin-tv.cskin.cpal-four.cs-answer .cs-item.cs-correct { color: #ffffff; background: var(--cs-btn); box-shadow: 0 0 0 0.7cqh #ffffff, 0 0 calc(4cqh * var(--fx-k, 1)) calc(1cqh * var(--fx-k, 1)) rgba(255, 255, 255, 0.9); }
+.cskin-tv.cskin.cpal-four.cs-answer .cs-item.cs-correct .cs-badge { background: #ffffff; color: var(--cs-btn); border-color: transparent; }
+.cskin-tv.cskin.cs-answer .cs-item.cs-dim { opacity: 0.3; filter: saturate(0.3); transform: scale(0.97); }
+.cskin-tv.cskin .cs-count { background: rgba(0, 0, 0, 0.3); }
+@keyframes tvWin { 0% { transform: scale(0.97); } 60% { transform: scale(1.06); } 100% { transform: scale(1.03); } }
+
+/* ---------- 4 動き: 正解の見せ方（design.fxReveal） ---------- */
+/* 塗る: 光と動きなし */
+.cskin-tv.cskin.fx-rv-fill.cs-answer .cs-item.cs-correct { transform: none; box-shadow: none; animation: none; }
+/* ほかが消える */
+.cskin-tv.cskin.fx-rv-fade.cs-answer .cs-item.cs-dim { opacity: 0; transition: opacity calc(0.6s * var(--fx-k, 1)) ease; }
+/* 溜めてから開く: 全部を暗くして光が選択肢の上を回り、正解だけが開く */
+.fx-rv-tame.cs-answer .c-area { position: relative; }
+.fx-rv-tame.cs-answer .cs-item { animation: tvHold calc(1.8s * var(--fx-k, 1)) linear both; }
+.cskin-tv.cskin.fx-rv-tame.cs-answer .cs-item.cs-correct { animation: tvHold calc(1.8s * var(--fx-k, 1)) linear both, tvWin 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) calc(1.8s * var(--fx-k, 1)) both; }
+.fx-rv-tame.cs-answer .c-area::after {
+    content: ''; position: absolute; left: 0; right: 0; height: 30%; z-index: 7; pointer-events: none;
+    background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+    animation: tvScan calc(0.6s * var(--fx-k, 1)) ease-in-out 3 alternate both;
+}
+@keyframes tvHold { 0%, 99% { filter: brightness(0.38) saturate(0); transform: scale(0.98); } }
+@keyframes tvScan { from { top: 0; opacity: 1; } to { top: 70%; opacity: 1; } }
+
+/* ---------- 4 動き: 問題が出る（design.fxIn） ---------- */
+.fx-in-rise .q-area, .fx-in-sweep .q-area { animation: tvRise calc(0.45s * var(--fx-k, 1)) ease-out both; }
+.fx-in-rise .c-area > .choice-item, .fx-in-sweep .c-area > .choice-item { animation: tvRise calc(0.4s * var(--fx-k, 1)) ease-out both; animation-delay: calc((0.15s + var(--fx-i, 0) * 0.08s) * var(--fx-k, 1)); }
+.fx-in-line .c-area > .choice-item { animation: tvRise calc(0.35s * var(--fx-k, 1)) ease-out both; animation-delay: calc((0.3s + var(--fx-i, 0) * 0.45s) * var(--fx-k, 1)); }
+.fx-in-sweep .q-area::after {
+    content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 30%; z-index: 3; pointer-events: none;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+    animation: tvSweep calc(0.9s * var(--fx-k, 1)) ease-out calc(0.3s * var(--fx-k, 1)) both;
+}
+@keyframes tvRise { from { opacity: 0; transform: translateY(3cqh); } to { opacity: 1; transform: none; } }
+@keyframes tvSweep { from { transform: translateX(-120%); } to { transform: translateX(380%); opacity: 0; } }
+
+/* ---------- 4 動き: 不正解（design.fxWrong）— 判定の大きな✕ ---------- */
+.rv-judge.ng.fx-ng-shake .rv-judge-mark { animation: tvShake calc(0.45s * var(--fx-k, 1)) ease-in-out both; }
+.rv-judge.ng.fx-ng-sink { animation: tvSink calc(0.6s * var(--fx-k, 1)) ease-in both; }
+@keyframes tvShake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-4cqh); } 40% { transform: translateX(3.5cqh); } 60% { transform: translateX(-2.5cqh); } 80% { transform: translateX(1.5cqh); } }
+@keyframes tvSink { from { transform: none; filter: none; } to { transform: translateY(3cqh); filter: brightness(0.6); } }
+
+@media (prefers-reduced-motion: reduce) {
+    .fx-in-rise .q-area, .fx-in-sweep .q-area, .fx-in-rise .c-area > .choice-item, .fx-in-sweep .c-area > .choice-item, .fx-in-line .c-area > .choice-item,
+    .fx-in-sweep .q-area::after, .fx-rv-tame.cs-answer .cs-item, .fx-rv-tame.cs-answer .c-area::after, .cskin-tv.cskin.cs-answer .cs-item.cs-correct,
+    .rv-judge.ng .rv-judge-mark, .rv-judge.ng { animation: none; }
+}
+
+/* ---------- 作成画面のプレビュー（デザインを開いている時の16:9）---------- */
+#creator-monitor-preview.qskin-tv #creator-monitor-q-area {
+    border-top: 0.5em solid var(--tv-telop-line, var(--th-accent, #c9a24a));
+    border-bottom: 0.5em solid var(--tv-telop-line, var(--th-accent, #c9a24a));
+    border-radius: 0;
+    background: var(--tv-telop, #0d1626);
+    box-shadow: none;
+}
+#creator-monitor-preview.qskin-tv #creator-monitor-q-area > .qs-num {
+    position: absolute; left: 0; top: 0; bottom: 0; z-index: 1;
+    display: flex; align-items: center; justify-content: center; width: 5.2em;
+    font-weight: 900; letter-spacing: 0.08em;
+    background: var(--tv-num-bg, var(--th-accent, #c9a24a)); color: var(--tv-num-text, #ffffff);
+}
+#creator-monitor-preview.qskin-tv #creator-monitor-q-area:has(> .qs-num) { padding-left: 6.4em; }
+#creator-monitor-preview.cskin-tv .choice-frame {
+    background: var(--tv-panel, #141417);
+    border: 2px solid var(--tv-edge, transparent);
+    border-radius: var(--tv-radius, 6px);
+}
+#creator-monitor-preview.cskin-tv .choice-label-text {
+    width: 1.7em; height: 1.7em; display: flex; align-items: center; justify-content: center; box-sizing: border-box;
+    background: var(--tv-chip-bg, transparent); color: var(--tv-chip-text, inherit);
+    border: 2px solid var(--tv-chip-line, transparent); border-radius: var(--tv-chip-radius, 50%);
+}
+#creator-monitor-preview.cskin-tv.cpal-four .choice-frame { background: var(--cs-btn); border-color: transparent; }
+#creator-monitor-preview.cskin-tv.cpal-four .choice-label-text { background: #ffffff; color: var(--cs-btn); border-color: transparent; }

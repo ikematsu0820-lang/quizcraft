@@ -1562,7 +1562,7 @@ window.App.Dashboard = {
                     <button type="button" class="im-start" onclick="${startAction}; ${close}">${I('play')}<span>スタート</span></button>
                     ${sameRoom ? '' : `
                     <div class="im-list">
-                        <button type="button" class="im-row" onclick="${testAction}; ${close}">${I('flask')}<span>テストプレイ</span></button>
+                        <button type="button" class="im-row" onclick="${testAction}; ${close}">${I('flask')}<span>リハーサル</span></button>
                         <button type="button" class="im-row" onclick="${editAction}; ${close}">${I('pencil')}<span>編集する</span></button>
                         <button type="button" class="im-row" onclick="${copyAction}; ${close}">${I('copy')}<span>複製する</span></button>
                         <button type="button" class="im-row" onclick="window.App.Dashboard.renameItem('${key}', '${type}')">${I('type')}<span>名前を変える</span></button>
@@ -1675,7 +1675,7 @@ window.App.Dashboard = {
             }
         }
 
-        const count = await window.App.Dialog.number('テストの解答者を何人にしますか？（1〜8人）', '2', { title: 'テストプレイ', ok: 'テストを始める', min: 1, max: 8 });
+        const count = await window.App.Dialog.number('解答者の人数（1〜8人）', '2', { title: 'リハーサル', ok: '始める', min: 1, max: 8 });
         if (count === null) return;
 
         const isSet = (type === 'set');

@@ -1070,7 +1070,7 @@ html:has(body.cs-on), body.cs-on { overscroll-behavior-y: none; }
     #cp-top-actions { display: none; }
 #cp-format { display: none; }
     #creator-view.cp-on #cp-top-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; --save-flex: none; --save-pad: 0 14px; }
-    #creator-view.cp-on #cp-top-actions :is(#cp-preview-btn, #creator-inline-save-btn) { position: static; transform: none; height: 34px; min-height: 34px; padding: 0 14px; font-size: var(--fs-sm); }
+    #creator-view.cp-on #cp-top-actions :is(#cp-preview-btn, #cp-rehearsal-btn, #creator-inline-save-btn) { position: static; transform: none; height: 34px; min-height: 34px; padding: 0 14px; font-size: var(--fs-sm); }
     #creator-view.cp-on #cp-top-actions #creator-inline-save-btn { --save-pad: 0 14px; }
     .cp-keys { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: var(--rf-s2); color: var(--rf-sub, #9a9aa3); font-size: var(--fs-sm); cursor: default; }
     .cp-keys-tip { display: none; position: absolute; top: calc(100% + 8px); right: 0; z-index: 30; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 8px; background: #26262d; color: #c9c9cf; font-size: var(--fs-xs); white-space: nowrap; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); }

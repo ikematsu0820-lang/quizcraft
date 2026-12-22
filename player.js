@@ -793,16 +793,16 @@ function startPlayerListener(roomId, playerId) {
                 const q = qSnap.val();
                 if (q) {
                     currentQuestion = q;
-                    // モニターと同じテーマのフォントを解答端末にも（色は端末の
-                    // 見やすさを優先して変えない）
+                    // テーマの主の色だけを解答端末にも（書体と地は端末の見やすさを優先して変えない）
                     if (window.App && window.App.Themes) {
                         // 見た目 › 解答者のスマホにも色を使う（オフなら書体だけ）
                         const qd = (window.App.Themes.forQuestion ? window.App.Themes.forQuestion(q) : q).design || {};
                         const pv = document.getElementById('player-game-view');
                         const useColor = qd.playerTheme !== 'off';
+                        // 書体は借りない（スマホは番組の金の舞台のまま。2026-12-22 テーマの見直し）
                         window.App.Themes.applyToElement(pv, useColor
-                            ? { fontFamily: qd.fontFamily, accentColor: qd.accentColor || (window.App.Themes.faintColor(qd.qBorderColor) ? '' : qd.qBorderColor), mainBgColor: qd.mainBgColor, qTextColor: qd.qTextColor }
-                            : { fontFamily: qd.fontFamily });
+                            ? { accentColor: qd.accentColor || (window.App.Themes.faintColor(qd.qBorderColor) ? '' : qd.qBorderColor), mainBgColor: qd.mainBgColor, qTextColor: qd.qTextColor }
+                            : {});
                         if (pv) pv.classList.toggle('pth', useColor && !!(qd.themeId || qd.accentColor));
                         // セットの色（アクセント、無ければ問題枠の色）を、解答者の札・決定・PUSH・最終結果の色に（2026-12-19 持ち主の決定）
                         const T = window.App.Themes;

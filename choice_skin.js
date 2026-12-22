@@ -17,6 +17,7 @@ window.App = window.App || {};
 
 App.ChoiceSkin = {
     SKINS: [
+        { id: 'tv', name: '番組' },
         { id: '', name: 'シンプル' },
         { id: 'panel', name: '放送パネル' },
         { id: 'button', name: 'カラーボタン' },
@@ -24,6 +25,7 @@ App.ChoiceSkin = {
         { id: 'card', name: 'カード' },
     ],
     Q_SKINS: [
+        { id: 'tv', name: '番組' },
         { id: '', name: '枠' },
         { id: 'telop', name: 'テロップ帯' },
         { id: 'board', name: 'ボード' },
@@ -31,7 +33,15 @@ App.ChoiceSkin = {
     ],
     FOUR: ['#e53935', '#1e63d6', '#14a04a', '#f2a900', '#8e24aa', '#00897b'],
     CLASSES: ['cskin', 'cskin-panel', 'cskin-button', 'cskin-capsule', 'cskin-card', 'cpal-four',
-        'qskin-telop', 'qskin-board', 'qskin-caption', 'cs-framed', 'cs-answer', 'cs-narrow'],
+        'qskin-telop', 'qskin-board', 'qskin-caption', 'cs-framed', 'cs-answer', 'cs-narrow',
+        'cskin-tv', 'qskin-tv', 'fx-in-rise', 'fx-in-line', 'fx-in-sweep', 'fx-in-cut', 'fx-rv-glow', 'fx-rv-fill', 'fx-rv-tame', 'fx-rv-fade'],
+    // 演出の場面ごとの動き（デザインの「演出」）。値は design.fxIn / fxReveal / fxWrong
+    FX: {
+        fxIn: [{ v: 'rise', t: '下から' }, { v: 'line', t: '1つずつ' }, { v: 'sweep', t: '光が走る' }, { v: 'cut', t: 'パッと' }],
+        fxReveal: [{ v: 'glow', t: '光って前へ' }, { v: 'tame', t: '溜めてから開く' }, { v: 'fade', t: 'ほかが消える' }, { v: 'fill', t: '塗るだけ' }],
+        fxWrong: [{ v: 'shake', t: '揺れる' }, { v: 'sink', t: '沈む' }, { v: 'still', t: '動かない' }],
+    },
+    fxOf: function (d, key) { const v = d && d[key]; return (this.FX[key].find(o => o.v === v) || this.FX[key][0]).v; },
 
     esc: function (v) {
         return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -147,6 +157,12 @@ App.ChoiceSkin = {
         st = st || {};
         this.applyVars(contentBox, d);
         if (d.bgFx === 'studio' && !d.bgImage && container) container.style.backgroundImage = this.studioBg(d.mainBgColor);
+        // 問題が出る時の動き — その問題で最初に出す時だけ（描き直すたびに動かない）
+        const inKey = `${st.qIndex}`;
+        if (['question', 'reveal_q'].includes(st.step) && this._inShown !== inKey) {
+            this._inShown = inKey;
+            contentBox.classList.add('fx-in-' + this.fxOf(d, 'fxIn'));
+        }
 
         // 画面の外枠と上の帯
         if (d.stageFrame) {
@@ -172,12 +188,12 @@ App.ChoiceSkin = {
             if (d.qNumBadge !== false && !qa.querySelector('.qs-num')) {
                 const tag = document.createElement('span');
                 tag.className = 'qs-num';
-                tag.textContent = d.qSkin === 'board' ? this.boardLabel(st) : this.qNumLabel(st);
+                tag.textContent = (d.qSkin === 'board' || d.qSkin === 'tv') ? this.boardLabel(st) : this.qNumLabel(st);
                 qa.insertBefore(tag, qa.firstChild);
             }
             // 枠の色などを直接書いている所はテロップ・ボードの見た目に任せる
             ['borderColor', 'backgroundColor', 'boxShadow'].forEach(k => { qa.style[k] = ''; });
-            if (d.qTextColor !== 'transparent') qa.style.color = 'var(--qs-text)';
+            if (d.qTextColor !== 'transparent') qa.style.color = d.qSkin === 'tv' ? 'var(--tv-q-text)' : 'var(--qs-text)';
         }
 
         if (!this.appliesToChoices(q)) return;
@@ -192,8 +208,10 @@ App.ChoiceSkin = {
             // 色・枠を直接書いている所は外して、形の CSS に任せる
             ['background', 'backgroundColor', 'border', 'borderColor', 'color', 'transform', 'boxShadow'].forEach(k => { el.style[k] = ''; });
             el.style.setProperty('--cs-btn', this.btnColor(d, i));
+            el.style.setProperty('--fx-i', i);
             const pre = el.querySelector('.choice-prefix');
-            if (pre) { pre.classList.add('cs-badge'); pre.style.color = ''; }
+            // 記号の色は形の CSS で決める（前は4色の札がどの形・テーマにも付き、地の色とずれた）
+            if (pre) { pre.classList.add('cs-badge'); pre.classList.remove('cp-colored'); pre.style.color = ''; pre.style.removeProperty('--cp'); }
             const label = pre ? pre.nextElementSibling : null;
             if (label) label.classList.add('cs-label');
         });
@@ -222,7 +240,7 @@ App.ChoiceSkin = {
     reveal: function (root, q, st) {
         const VF = window.App.VarietyFrame;
         const players = (window.App.Viewer && window.App.Viewer._players) || {};
-        root.classList.add('cs-answer');
+        root.classList.add('cs-answer', 'fx-rv-' + this.fxOf((q && q.design) || {}, 'fxReveal'));
         const corr = VF ? VF.correctSet(q) : new Set([parseInt(q.correctIndex !== undefined ? q.correctIndex : q.correct)]);
         const focus = VF ? VF.focusAnswer(st, players) : null;
         let counts = (VF && focus === null) ? VF.counts(q, players) : null;
@@ -239,7 +257,7 @@ App.ChoiceSkin = {
                 s.className = 'cs-stamp ' + (corr.has(i) ? 'cs-stamp-ok' : 'cs-stamp-ng');
                 el.appendChild(s);
             }
-            if (counts) {
+            if (counts && !el.querySelector('.rv-dist')) { // 発表の「選択人数」が出ている時は二重にしない
                 const c = document.createElement('span');
                 c.className = 'cs-count';
                 c.textContent = `${counts[i]}人`;
@@ -264,6 +282,8 @@ App.ChoiceSkin = {
         if (frameEditing || (C && C._previewRevealOn)) return;
         this.applyVars(preview, d);
         if (d.bgFx === 'studio' && !d.bgImage) preview.style.backgroundImage = this.studioBg(d.mainBgColor);
+        const stage = window.App.Themes && window.App.Themes.stageBg(d);
+        if (stage) preview.style.backgroundImage = stage;
         if (d.stageFrame) {
             preview.classList.add('cs-framed');
             preview.setAttribute('data-frame-title', d.frameTitle || (C && C.editingTitle) || 'お題');
@@ -272,7 +292,7 @@ App.ChoiceSkin = {
             preview.classList.add('qskin-' + d.qSkin);
             // 問題文の色は入力欄に直接書かれているので、地の色で読める色に差し替える
             const qt = document.getElementById('question-text');
-            if (qt && d.qTextColor !== 'transparent') qt.style.setProperty('color', this.readable(d.qSkin === 'caption' ? '#ffffff' : this.qSolidBg(d), d.qTextColor), 'important');
+            if (qt && d.qTextColor !== 'transparent') qt.style.setProperty('color', d.qSkin === 'tv' ? 'var(--tv-q-text)' : this.readable(d.qSkin === 'caption' ? '#ffffff' : this.qSolidBg(d), d.qTextColor), 'important');
             const qa = document.getElementById('creator-monitor-q-area');
             if (qa) {
                 let tag = qa.querySelector(':scope > .qs-num');
@@ -281,7 +301,7 @@ App.ChoiceSkin = {
                     if (!tag) { tag = document.createElement('span'); tag.className = 'qs-num'; qa.insertBefore(tag, qa.firstChild); }
                     const idx = (C && C.editingIndex !== null && C.editingIndex !== undefined && C.editingIndex >= 0)
                         ? C.editingIndex : ((window.App.Data.createdQuestions || []).length);
-                    tag.textContent = d.qSkin === 'board' ? `第${idx + 1}問` : `Q${idx + 1}`;
+                    tag.textContent = (d.qSkin === 'board' || d.qSkin === 'tv') ? `第${idx + 1}問` : `Q${idx + 1}`;
                 }
             }
         } else {
@@ -295,7 +315,8 @@ App.ChoiceSkin = {
             row.style.setProperty('--cs-btn', this.btnColor(d, i));
             const inp = row.querySelector('.choice-text-input');
             const card = this.isFaint(d.cBgColor) ? '#ffffff' : d.cBgColor;
-            if (inp) inp.style.setProperty('color', d.cSkin === 'card' ? this.readable(card, d.cTextColor) : '#ffffff', 'important');
+            const tvText = d.cSkin === 'tv' ? (d.cPalette === 'four' ? '#ffffff' : 'var(--tv-c-text)') : null;
+            if (inp) inp.style.setProperty('color', tvText || (d.cSkin === 'card' ? this.readable(card, d.cTextColor) : '#ffffff'), 'important');
             const lab = row.querySelector('.choice-label-text');
             if (lab) { lab.style.color = ''; lab.style.textShadow = ''; }
         });
@@ -376,7 +397,8 @@ App.ChoiceSkin = {
     },
 
     // テーマ選択のカードの小さな見本（ボタンの形が分かるように）
-    miniHtml: function (t) {
+    miniHtml: function (t, d) {
+        if (t.tv) return this.miniTv(t, d);
         const c = t.colors, sk = t.skin || {};
         const accent = t.accent;
         const col = (i) => sk.pal === 'four' ? this.FOUR[i] : accent;
@@ -395,6 +417,33 @@ App.ChoiceSkin = {
             return `<div style="flex:1; height:9px; border:1px solid ${c.cBorderColor}; background:${c.cBgColor}; border-radius:2px;"></div>`;
         };
         return `${q}<div style="display:flex; gap:3px; width:86%;">${one(0)}${one(1)}</div><div style="display:flex; gap:3px; width:86%;">${one(2)}${one(3)}</div>`;
+    },
+    // 番組の型の見本: モニターと同じ照明・帯・札を小さく描く（d は選んでいる時の今の設計）
+    miniTv: function (t, d) {
+        const v = t.tv;
+        const accent = (d && d.accentColor) || t.accent;
+        const bg = (d && d.mainBgColor) || t.colors.mainBgColor;
+        const light = v.light && v.light !== 'none' ? `${v.light}, ` : '';
+        const cut = v.telopCut ? 'clip-path:polygon(0 0, 100% 0, 97% 100%, 0 100%);' : '';
+        const FOUR = this.FOUR;
+        const one = (i) => {
+            const k = v.four ? FOUR[i] : null;
+            const chip = k ? `background:${k}; color:#fff; border:none;` : `background:${v.chipBg}; color:${v.chipText}; border:0.4cqh solid ${v.chipLine};`;
+            const good = i === 1 ? `background:${v.good}; box-shadow:0 0 3cqh ${v.glow};` : `background:${v.panel};`;
+            return `<div style="flex:1; height:15cqh; display:flex; align-items:center; gap:2cqh; padding:0 2cqh; box-sizing:border-box; border-radius:${v.radius}; border:0.4cqh solid ${i === 1 ? 'transparent' : v.edge}; ${good}">
+                <span style="width:9cqh; height:9cqh; box-sizing:border-box; border-radius:${v.chipRadius}; ${chip} display:flex; align-items:center; justify-content:center; font-size:6cqh; font-weight:bold;">${'ABCD'[i]}</span>
+                <span style="flex:1; height:2.4cqh; border-radius:1cqh; background:${i === 1 ? v.goodText : v.cText}; opacity:${i === 1 ? 0.7 : 0.45};"></span></div>`;
+        };
+        return `<div style="--th-accent:${accent}; container-type:size; position:relative; width:100%; height:100%; box-sizing:border-box; background:${light}${bg};
+            display:flex; flex-direction:column; justify-content:center; align-items:center; gap:5cqh; padding:0 6cqw;">
+            <div style="position:relative; width:100%; height:24cqh; box-sizing:border-box; background:${v.telop}; border-top:0.6cqh solid ${v.telopLine}; border-bottom:0.6cqh solid ${v.telopLine}; ${cut}
+                display:flex; align-items:center;">
+                <span style="height:100%; padding:0 3cqw; display:flex; align-items:center; background:${v.numBg}; color:${v.numText}; font-size:8cqh; font-weight:bold;">第1問</span>
+                <span style="flex:1; margin:0 4cqw; height:3.4cqh; border-radius:1cqh; background:${v.qText}; opacity:0.75;"></span>
+            </div>
+            <div style="display:flex; gap:3cqw; width:100%;">${one(0)}${one(1)}</div>
+            <div style="display:flex; gap:3cqw; width:100%;">${one(2)}${one(3)}</div>
+        </div>`;
     },
 };
 

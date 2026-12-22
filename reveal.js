@@ -264,6 +264,7 @@ App.Reveal = {
                 b.className = 'rv-dist' + (still ? ' rv-still' : '');
                 b.dataset.i = i;
                 b.textContent = `${t.dist[i] || 0}人`;
+                el.querySelector('.cs-count')?.remove(); // 選択肢の形（choice_skin.js）の人数と二重に出ていた
                 el.appendChild(b);
             });
         }
@@ -348,6 +349,10 @@ App.Reveal = {
         stage.querySelectorAll('.rv-judge').forEach(e => e.remove());
         const el = document.createElement('div');
         el.className = `rv-judge ${cue.ok ? 'ok' : 'ng'}`;
+        // 不正解の動き（デザインの「演出」）
+        const V0 = window.App.Viewer;
+        const qd = (V0 && V0.questions && V0.questions[st.qIndex] && V0.questions[st.qIndex].design) || {};
+        if (!cue.ok && window.App.ChoiceSkin) el.classList.add('fx-ng-' + window.App.ChoiceSkin.fxOf(qd, 'fxWrong'));
         const nm = mode === 'big_name' ? cue.name || '' : '';
         const V = window.App.Viewer;
         const pc = cue.name && V && V.playerColor ? V.playerColor(null, cue.name) : null;

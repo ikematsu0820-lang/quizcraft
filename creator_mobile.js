@@ -93,9 +93,10 @@ App.CreatorMobile = {
                     <div class="cs-dial">
                         <button type="button" class="cs-fab" data-cm-sheet="design"><span>デザイン</span><i>${window.App.Icons.svg('palette')}</i></button>
                         <button type="button" class="cs-fab" data-cm-sheet="rules"><span>ルール</span><i>${window.App.Icons.svg('sliders')}</i></button>
-                        <button type="button" class="cs-fab cs-look" id="cm-preview-list-btn"><span>プレビュー</span><i>${window.App.Icons.svg('monitor')}</i></button>
+                        <button type="button" class="cs-fab cs-look" id="cm-preview-list-btn"><span>再生</span><i>${window.App.Icons.svg('monitor')}</i></button>
+                        <button type="button" class="cs-fab cs-look" id="cm-rehearsal-list-btn"><span>リハーサル</span><i>${window.App.Icons.svg('flask')}</i></button>
                     </div>
-                    <button type="button" class="cs-dialbtn" id="cm-dialbtn" aria-label="プレビュー・ルール・デザイン" aria-expanded="false"><b class="cs-dial-o">${window.App.Icons.svg('dots')}</b><b class="cs-dial-x">${window.App.Icons.svg('wrong')}</b></button>
+                    <button type="button" class="cs-dialbtn" id="cm-dialbtn" aria-label="再生・リハーサル・ルール・デザイン" aria-expanded="false"><b class="cs-dial-o">${window.App.Icons.svg('dots')}</b><b class="cs-dial-x">${window.App.Icons.svg('wrong')}</b></button>
                 </div>
                 <button type="button" id="cm-bar-new" class="cs-new">問題作成</button>
                 <button type="button" id="cm-save-btn" class="cs-barsave">${window.App.Icons.svg('save', 18)}<span>保存</span></button>
@@ -114,7 +115,7 @@ App.CreatorMobile = {
             <button type="button" class="cm-mv" data-d="-1">上へ</button>
             <button type="button" class="cm-mv" data-d="1">下へ</button>
             <button type="button" id="cm-head-rules" class="cm-head-ic" aria-label="ルール・デザイン">${window.App.Icons.svg('sliders')}</button>
-            <button type="button" id="cm-head-preview" class="cm-head-ic" aria-label="プレビュー">${window.App.Icons.svg('monitor')}</button>
+            <button type="button" id="cm-head-preview" class="cm-head-ic" aria-label="再生">${window.App.Icons.svg('monitor')}</button>
         `;
         view.insertBefore(head, wrap);
         // 上は1行に: 戻る・セット名（その下に何問目）・ルール・プレビュー（セット全体と問題の2段に分かれていた）
@@ -129,7 +130,8 @@ App.CreatorMobile = {
         if (setTitle) new MutationObserver(syncName).observe(setTitle, { childList: true, characterData: true, subtree: true });
         head.querySelector('#cm-head-name').onclick = () => setTitle && setTitle.click();
         head.querySelector('#cm-head-rules').onclick = () => this.openSheet('menu');
-        head.querySelector('#cm-head-preview').onclick = () => this.openPreview();
+        // 見る物は「再生」（今の1問を本番と同じ3画面で遊ぶ）と「リハーサル」（セットの通し）の2つ（2026-12-22）
+        head.querySelector('#cm-head-preview').onclick = () => window.App.Trial && window.App.Trial.open();
         head.querySelectorAll('.cm-mv').forEach(b => {
             b.addEventListener('mousedown', (e) => e.preventDefault()); // 押しても入力欄から外さない（キーボードを閉じない）
             b.addEventListener('touchend', (e) => { e.preventDefault(); this.move(+b.dataset.d); });
@@ -212,7 +214,8 @@ App.CreatorMobile = {
         document.getElementById('cm-next-btn').onclick = () => this.next();
         document.getElementById('cm-done-btn').onclick = () => this.finish();
         // セットの設定の入口は、入力画面の上の札（ルール・デザイン）にまとめた（play_style.js updateChip）
-        document.getElementById('cm-preview-list-btn').onclick = () => { dial(false); this.openPreview(); };
+        document.getElementById('cm-preview-list-btn').onclick = () => { dial(false); if (window.App.Trial) window.App.Trial.open(); };
+        document.getElementById('cm-rehearsal-list-btn').onclick = () => { dial(false); if (window.App.CreatorDesktop) window.App.CreatorDesktop.rehearse(); };
         // 丸いボタン（一問一答の一覧と同じ）: 押すと3つが開く。どれかを押すと閉じる
         const listBar = document.getElementById('cm-list-bar');
         const dial = (on) => { listBar.classList.toggle('cs-dial-on', on); document.getElementById('cm-dialbtn').setAttribute('aria-expanded', on ? 'true' : 'false'); };

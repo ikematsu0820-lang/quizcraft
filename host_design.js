@@ -760,24 +760,33 @@ App.Design = {
                 return best ? best.id : null;
             };
             const curTheme = design.themeId || near();
-            const modified = design.themeId ? Themes.isModified(design) : true;
+            // 見本はモニターと同じ部品を小さく描いた物（choice_skin.js miniHtml）。名前は下に1行
             const card = (t) => {
                 const on = curTheme === t.id;
                 const c = t.colors;
                 const font = Themes.fontCss(t.font) || 'inherit';
                 Themes.ensureFont(t.font);
+                const bg = on && design.themeId === t.id && design.mainBgColor ? design.mainBgColor : c.mainBgColor;
+                const pad = t.tv ? '0' : '4px';
                 return `
-                    <button type="button" data-theme-id="${t.id}" style="
-                        display:flex; flex-direction:column; gap:4px; padding:6px; min-width:0;
-                        background:#1b1b20; border:2px solid ${on ? '#c9a24a' : '#2c2c33'}; border-radius:8px; cursor:pointer; text-align:left;">
-                        <div style="width:100%; aspect-ratio:16/9; box-sizing:border-box; border-radius:4px; background:${c.mainBgColor}; font-family:${font};
-                            display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; padding:4px; overflow:hidden;">
-                            ${window.App.ChoiceSkin ? window.App.ChoiceSkin.miniHtml(t) : ''}
+                    <button type="button" class="ds-theme" data-theme-id="${t.id}" aria-pressed="${on}" style="
+                        display:flex; flex-direction:column; gap:6px; padding:0; min-width:0;
+                        background:none; border:none; cursor:pointer; text-align:left;">
+                        <div style="width:100%; aspect-ratio:16/9; box-sizing:border-box; border-radius:6px; background:${bg}; font-family:${font};
+                            outline:2px solid ${on ? '#c9a24a' : 'transparent'}; outline-offset:2px;
+                            display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; padding:${pad}; overflow:hidden;">
+                            ${window.App.ChoiceSkin ? window.App.ChoiceSkin.miniHtml(t, on && design.themeId === t.id ? design : null) : ''}
                         </div>
-                        <span style="font-size:0.68rem; font-weight:bold; color:${on ? '#c9a24a' : '#e5e5e8'};">${t.name}${on && modified ? '<span style="color:#8b8b95; font-weight:normal;">（オリジナル）</span>' : ''}</span>
+                        <span style="font-size:var(--fs-sm); color:${on ? '#c9a24a' : '#e5e5e8'};">${t.name}</span>
                     </button>
                 `;
             };
+            // 色の組（今のテーマの地の色と主の色）
+            const curT = Themes.get(curTheme);
+            const palIdx = parseInt(design.paletteIdx) || 0;
+            const palettes = (curT && curT.palettes && design.themeId === curT.id) ? curT.palettes.map((p, i) => `
+                <button type="button" data-palette="${i}" aria-label="${p.name}" aria-pressed="${palIdx === i}" style="width:56px; height:32px; padding:0; border:none; border-radius:6px; overflow:hidden; display:flex; cursor:pointer;
+                    outline:2px solid ${palIdx === i ? '#c9a24a' : 'transparent'}; outline-offset:2px;"><span style="flex:2; background:${p.bg};"></span><span style="flex:1; background:${p.accent};"></span></button>`).join('') : '';
             // 段の見出し
             const head = (t) => `<div style="margin:14px 0 6px; color:#8b8b95; font-size:var(--fs-sm); font-weight:400;">${t}</div>`;
             const chipBase = 'min-width:0; padding:8px 4px; border-radius:6px; cursor:pointer; text-align:center; box-sizing:border-box;';
@@ -807,16 +816,13 @@ App.Design = {
             const eff = Themes.textFx(design);
             const fxSwatch = (label, key, v) => colorSwatch(label, key).replace('background:transparent;', `background:${v || 'transparent'};`);
             return `
-                <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(96px, 1fr)); gap:6px;">
-                    ${Themes.list.map(card).join('')}
+                <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(110px, 1fr)); gap:14px 10px;">
+                    ${Themes.list.filter(t => !t.group && !t.hidden).map(card).join('')}
                 </div>
-                ${head('書体')}
-                <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px;">${fontChips}</div>
-                ${head('文字の飾り')}
-                <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px;">${fxChips}</div>
-                ${head('色')}
-                <div style="display:flex; gap:6px; align-items:flex-start; flex-wrap:wrap;">
-                    ${colorSwatch('アクセント', 'accentColor')}${colorSwatch('共通の背景', 'mainBgColor')}${colorSwatch('正解の色', 'revealBgColor')}${colorSwatch('不正解の色', 'wrongColor')}
+                ${palettes ? `${head('色の組')}<div style="display:flex; gap:10px; flex-wrap:wrap;">${palettes}</div>` : ''}
+                ${head('着せ替え')}
+                <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(110px, 1fr)); gap:14px 10px;">
+                    ${Themes.list.filter(t => t.group === 'dress').map(card).join('')}
                 </div>
                 
                 ${head('ロゴ・飾り')}
@@ -842,7 +848,14 @@ App.Design = {
                 ${flag('playerTheme', '解答者画面にもテーマ色')}
                 <details id="design-look-details" ${detailsOpen} style="margin-top:16px; border-top:1px solid #26262d; padding-top:10px;">
                     <summary style="cursor:pointer; color:#e5e5e8; font-size:var(--fs-sm); font-weight:400; padding:6px 0;">詳細設定</summary>
-                    ${head('文字の飾り（詳細）')}
+                    ${head('書体')}
+                    <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px;">${fontChips}</div>
+                    ${head('色')}
+                    <div style="display:flex; gap:6px; align-items:flex-start; flex-wrap:wrap;">
+                        ${colorSwatch('アクセント', 'accentColor')}${colorSwatch('共通の背景', 'mainBgColor')}${colorSwatch('正解の色', 'revealBgColor')}${colorSwatch('不正解の色', 'wrongColor')}
+                    </div>
+                    ${head('文字の飾り')}
+                    <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px;">${fxChips}</div>
                     <div style="display:flex; gap:6px; align-items:flex-start;">
                         ${miniSelect('縁の太さ', 'tfx_stroke', FX_STROKE)}${fxSwatch('縁の色', 'tfx_strokeColor', eff.strokeColor)}
                     </div>
@@ -881,46 +894,56 @@ App.Design = {
 
         // タイマーの見た目 — 動き（何秒・1問ごとか全体か）はルールの「時間」
         const TV = window.App.TimerView;
+        // 演出 — 番組の流れの場面ごとに、動きを選ぶ（2026-12-22 テーマの見直し）
+        //   強さ（fxLevel）は全部の動きの大きさ・速さにかかる（theme_presets.js setTvVars の --fx-k）
+        const fxHead = (t) => `<div style="margin:16px 0 6px; color:#8b8b95; font-size:var(--fs-sm); font-weight:400;">${t}</div>`;
+        const fxChips = (key, opts, cur, cols) => `
+            <div style="display:grid; grid-template-columns:repeat(${cols || 3}, minmax(0, 1fr)); gap:6px;">
+                ${opts.map(o => `<button type="button" data-fx-key="${key}" data-fx-val="${o.v}" aria-pressed="${cur === o.v}" style="padding:9px 4px; border-radius:8px; cursor:pointer; font-size:var(--fs-sm); font-weight:400; border:none;
+                    background:${cur === o.v ? 'rgba(201, 162, 74,0.16)' : '#1b1b20'}; color:${cur === o.v ? '#c9a24a' : '#e5e5e8'};">${o.t}</button>`).join('')}
+            </div>`;
         const timerBody = () => {
-            if (!TV) return '';
-            // 時間の制限が「なし」の時はタイマーが出ないので、見た目の設定もしない
-            if ((window.App.Data.currentConfig || {}).timeLimitEnabled !== 'on') {
-                return `
-                    <div style="padding:14px 12px; border-radius:10px; background:#17171b; border:1px solid #2a2a30; color:#c9c9cf; font-size:var(--fs-sm); line-height:1.6;">
-                        <div style="color:#e5e5e8; font-weight:400; margin-bottom:4px;">タイマー</div>
-                        制限時間なし
-                        <button type="button" data-goto-rules-time style="display:block; width:100%; margin-top:10px; padding:10px; border-radius:8px; background:#1b1b20; border:var(--ds-bd, 1px solid #3a3a42); color:#fff; font-weight:400; cursor:pointer;">ルールの「時間」で制限時間を決める</button>
+            const CS = window.App.ChoiceSkin, BV = window.App.BridgeView;
+            const FX = CS && CS.FX;
+            const lv = ['soft', 'big'].includes(design.fxLevel) ? design.fxLevel : 'normal';
+            const timeOn = (window.App.Data.currentConfig || {}).timeLimitEnabled === 'on';
+            let timer = '';
+            if (TV && timeOn) {
+                const cur = design.timerStyle || 'bar_top';
+                if (design.timerWarnSec === undefined || design.timerWarnSec === '') design.timerWarnSec = '5';
+                const chk = (key, label, def) => {
+                    const on = design[key] === undefined ? def : !!design[key];
+                    return `<label style="display:flex; align-items:center; gap:6px; color:#c9c9cf; font-size:var(--fs-sm); cursor:pointer;">
+                        <input type="checkbox" data-timer-chk="${key}" ${on ? 'checked' : ''} style="width:auto; height:auto; min-height:0; margin:0; accent-color:#c9a24a;">${label}</label>`;
+                };
+                timer = `
+                    ${fxHead('残りわずか')}
+                    <div id="design-timer-demo"></div>
+                    <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px; margin-bottom:8px;">
+                        ${TV.STYLES.map(st => `<button type="button" data-timer-style="${st.id}" aria-pressed="${cur === st.id}" style="padding:9px 4px; border-radius:8px; cursor:pointer; font-size:var(--fs-sm); font-weight:400; border:none;
+                            background:${cur === st.id ? 'rgba(201, 162, 74,0.16)' : '#1b1b20'}; color:${cur === st.id ? '#c9a24a' : '#e5e5e8'};">${st.name}</button>`).join('')}
                     </div>
-                    ${liveSection()}
-                `;
+                    <div style="display:flex; align-items:center; gap:6px; margin-bottom:8px;">
+                        ${miniSelect('始める時間', 'timerWarnSec', [3, 5, 10, 15].map(n => ({ v: String(n), t: `残り${n}秒から` })))}
+                    </div>
+                    <div style="display:flex; flex-direction:column; gap:6px;">
+                        ${chk('timerWarnBlink', '点滅', true)}
+                        ${chk('timerWarnEdge', '画面のふちを赤く', false)}
+                    </div>`;
+            } else if (TV) {
+                timer = `
+                    ${fxHead('残りわずか')}
+                    <button type="button" data-goto-rules-time style="display:block; width:100%; padding:10px; border-radius:8px; background:#1b1b20; border:none; color:#e5e5e8; font-size:var(--fs-sm); font-weight:400; cursor:pointer;">制限時間なし（ルールの「時間」）</button>`;
             }
-            const cur = design.timerStyle || 'bar_top';
-            if (design.timerWarnSec === undefined || design.timerWarnSec === '') design.timerWarnSec = '5';
-            const warnSec = design.timerWarnSec !== undefined && design.timerWarnSec !== '' ? Number(design.timerWarnSec) : 5;
-            const chk = (key, label, def) => {
-                const on = design[key] === undefined ? def : !!design[key];
-                return `<label style="display:flex; align-items:center; gap:6px; color:#c9c9cf; font-size:var(--fs-sm); cursor:pointer;">
-                    <input type="checkbox" data-timer-chk="${key}" ${on ? 'checked' : ''} style="width:auto; height:auto; min-height:0; margin:0; accent-color:#c9a24a;">${label}</label>`;
-            };
             return `
-                <div id="design-timer-demo" style="margin-bottom:10px; padding:8px 10px; border-radius:8px; background:rgba(201, 162, 74,0.08); border:1px solid rgba(201, 162, 74,0.3); color:#7dd3fc; font-size:var(--fs-sm); line-height:1.5;">
-                    プレビューの問題の画面で、本番と同じ位置・大きさでタイマーが動きます。秒数はルールの「時間」で決めます。
-                </div>
-                <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin-bottom:10px;">
-                    ${TV.STYLES.map(st => `
-                        <button type="button" data-timer-style="${st.id}" style="padding:8px 4px; border-radius:8px; cursor:pointer; font-size:var(--fs-sm); font-weight:400;
-                            background:${cur === st.id ? 'rgba(201, 162, 74,0.12)' : '#1b1b20'}; border:1px solid ${cur === st.id ? '#c9a24a' : '#3a3a42'}; color:${cur === st.id ? '#c9a24a' : '#e5e5e8'};">${st.name}</button>
-                    `).join('')}
-                </div>
-                <div style="display:flex; align-items:center; gap:6px; margin-bottom:8px;">
-                    ${rowLabel('残り')}
-                    ${miniSelect('残りわずかの演出を始める時間', 'timerWarnSec', [3, 5, 10, 15].map(n => ({ v: String(n), t: `残り${n}秒から` })))}
-                </div>
-                <div style="display:flex; flex-direction:column; gap:6px;">
-                    ${chk('timerWarnBlink', '残りわずかで点滅する', true)}
-                    ${chk('timerWarnEdge', '残りわずかで画面のふちを赤く光らせる', false)}
-                </div>
-                <p style="color:#555; font-size:var(--fs-sm); margin:8px 0 0;">秒数や「1問ごと／セット全体」はルールの「時間」で決める</p>
+                ${fxHead('強さ')}
+                ${fxChips('fxLevel', [{ v: 'soft', t: '控えめ' }, { v: 'normal', t: '標準' }, { v: 'big', t: '派手' }], lv)}
+                ${BV ? `${fxHead('第○問')}${fxChips('bridgeStyle', BV.STYLES.map(st => ({ v: st.id, t: st.name })), design.bridgeStyle || 'plain')}` : ''}
+                ${FX ? `
+                    ${fxHead('問題が出る')}${fxChips('fxIn', FX.fxIn, CS.fxOf(design, 'fxIn'), 2)}
+                    ${fxHead('正解')}${fxChips('fxReveal', FX.fxReveal, CS.fxOf(design, 'fxReveal'), 2)}
+                    ${fxHead('不正解')}${fxChips('fxWrong', FX.fxWrong, CS.fxOf(design, 'fxWrong'))}` : ''}
+                ${timer}
                 ${liveSection()}
             `;
         };
@@ -1002,6 +1025,10 @@ App.Design = {
                 };
             });
 
+            // 演出の場面ごとの動き（強さ・第○問・問題が出る・正解・不正解）
+            body.querySelectorAll('button[data-fx-key]').forEach(btn => {
+                btn.onclick = () => { design[btn.dataset.fxKey] = btn.dataset.fxVal; if (onChange) onChange(); renderBody(); };
+            });
             // ブリッジの演出
             body.querySelectorAll('button[data-bridge-style]').forEach(btn => {
                 btn.onclick = () => { design.bridgeStyle = btn.dataset.bridgeStyle; if (onChange) onChange(); renderBody(); };
@@ -1070,6 +1097,14 @@ App.Design = {
             body.querySelectorAll('button[data-theme-id]').forEach(btn => {
                 btn.onclick = () => {
                     window.App.Themes.apply(design, btn.dataset.themeId);
+                    if (onChange) onChange();
+                    renderBody();
+                };
+            });
+            // 色の組
+            body.querySelectorAll('button[data-palette]').forEach(btn => {
+                btn.onclick = () => {
+                    window.App.Themes.applyPalette(design, parseInt(btn.dataset.palette));
                     if (onChange) onChange();
                     renderBody();
                 };
