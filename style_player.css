@@ -2336,3 +2336,6 @@ body.written-buzz .buzz-btn.buzz-round { --dome: clamp(96px, min(28vw, 18vh), 14
     #player-game-view .kb-answer.is-near .kb-near-keys { grid-column: 2; grid-row: 1 / span 2; }
     #player-game-view .kb-near-key { height: clamp(38px, 9vh, 56px); }
 }
+/* モニターをスマホの上に映す時（モニター無しの部屋）: 番号と入った人はモニターが出すので、下には重ねて出さない（2026-12-22 持ち主の指摘） */
+body.pl-mon #player-game-view .prep-display-box, body.pl-mon #player-lobby-roster { display: none; }
+body.pl-mon #player-lobby-msg .pl-lobby-lamp { margin-top: 20px; }
