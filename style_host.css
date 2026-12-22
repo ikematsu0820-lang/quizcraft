@@ -5495,8 +5495,6 @@ body:has(> #unified-toggle-container:not([style*="none"])) #viewer-content {
 /* 1つ戻る・押すと何が起きるか */
 
 /* 得点を直す（参加者リスト） */
-.hc-score { display: flex; gap: 4px; margin-top: 6px; }
-.hc-score button { flex: 1; padding: 4px 0; border-radius: 6px; border: 1px solid #3a3a42; background: #0d0d10; color: #e5e5e8; font-size: 12px; font-weight: 700; cursor: pointer; }
 
 /* 問題と正解を大きく（司会者が読み上げ・確認する所） */
 

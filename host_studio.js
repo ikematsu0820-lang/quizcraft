@@ -530,8 +530,9 @@ App.Studio = {
             if (pcBtn.classList.contains('action-quiet')) mobBtn.classList.remove('anim-beat');
             mobBtn.removeAttribute('style');
 
-            // Sync disabled state
+            // Sync disabled state（押せない間は暗い面 — 見た目は .is-off でも付ける）
             mobBtn.disabled = pcBtn.disabled;
+            mobBtn.classList.toggle('is-off', !!pcBtn.disabled);
         }
     },
 
@@ -4924,12 +4925,12 @@ App.Studio = {
             // 判定の色（正解は緑・部分点は黄・不正解は赤。判定の前は金）
             const res = p.lastResult || p.pendingResult;
             const tint = res === 'win' ? 'rgba(16, 185, 129, 0.18)' : res === 'lose' ? (Number(p.partialHits) > 0 ? 'rgba(245, 158, 11, 0.16)' : 'rgba(239, 68, 68, 0.14)') : '';
-            return `<div class="${answered ? 'is-ans' : ''}${nominated ? ' is-nom' : ''}" ${canNominate ? `data-nominate="${p.id}"` : ''} style="${tint ? `--pc-tint:${tint}; ` : ''}padding:10px 8px; border-radius:10px; background:${nominated ? 'rgba(239,68,68,0.25)' : '#222'}; border:1px solid ${nominated ? '#ef4444' : answered ? '#ef4444' : '#444'}; text-align:center; opacity:${out ? 0.45 : 1}; cursor:${canNominate ? 'pointer' : 'default'};">
-                <div style="color:#fff; font-weight:900; font-size:15px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${this._esc(p.name || '---')}</div>
-                <div style="color:#8b8b95; font-size:11px; margin-top:4px;">${p.periodScore || 0}点${answered && !out ? '・解答済み' : ''}${nominated ? '・指名中' : canNominate ? '・押して指名' : ''}</div>
+            return `<div class="pp-row${answered ? ' is-ans' : ''}${nominated ? ' is-nom' : ''}${out ? ' is-out' : ''}" ${canNominate ? `data-nominate="${p.id}"` : ''}${tint ? ` style="--pc-tint:${tint}"` : ''}>
+                <div class="pp-name">${this._esc(p.name || '---')}</div>
+                <div class="pp-meta">${nominated ? '指名中・' : canNominate ? '押して指名・' : ''}${p.periodScore || 0}点</div>
                 <div class="st-line">${App.HostConsole ? App.HostConsole.statusHtml(p, App.Data.currentConfig || {}) : ''}</div>
             </div>`;
-        }).join('') : '<div style="color:#666; font-size:12px;">まだ参加者がいません</div>';
+        }).join('') : '<div class="desk-none">まだ参加者がいません</div>';
         grid.querySelectorAll('[data-nominate]').forEach(el => {
             el.onclick = () => this.nominatePlayer(el.dataset.nominate);
         });

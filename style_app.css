@@ -131,7 +131,6 @@
 #creator-view.cm-on label:has(> input[type=checkbox]), #creator-view.cm-on label:has(.cm-switch) { border: none !important; background: transparent !important; box-shadow: inset 0 1px 0 #26262c; border-radius: 0; }
 .hc-monitor-frame { border: none !important; }
  /* 判定の前は金・正解は緑・不正解は赤（前は正解した人も赤だった 2026-12-20 17時） */
-.hc-score button { border: none !important; background: var(--rf-s2) !important; }
 #host-lobby .hl-join > * { border: none !important; }
 #creator-inline-design .ds-obj { border: none !important; background: var(--rf-s2) !important; }
 #creator-inline-design .ds-obj.on { background: var(--rf-accent-soft) !important; color: var(--rf-accent) !important; }

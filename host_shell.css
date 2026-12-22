@@ -200,6 +200,7 @@
 }
 .multi-ans-wrapper .multi-ans-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .multi-ans-wrapper .multi-ans-check { margin: 0; color: var(--qc-good); font-size: var(--fs-xs); font-weight: 500; white-space: nowrap; width: auto; }
+.multi-ans-wrapper .multi-ans-item:not(.revealed) .multi-ans-check { visibility: hidden; }
 .multi-ans-wrapper .multi-ans-item.revealed { background: rgba(34, 197, 94, 0.14); color: var(--qc-text); font-weight: 400; box-shadow: none; }
 .multi-ans-wrapper .multi-ans-item.revealed .multi-ans-idx { background: none; color: var(--qc-good); }
 /* 連想のヒント: 開いたヒントは金（正解の緑と分ける）、まだ押せないヒントは薄く */
@@ -340,16 +341,23 @@
 #host-control-view #console-participants-page.hidden { display: none; }
 #host-control-view #console-participants-title { min-height: 24px; margin: 0; padding: 0; border: none; color: var(--qc-sub); font-size: var(--fs-xs); }
 #host-control-view #console-participants-grid { display: flex; flex-direction: column; gap: 4px; }
-#host-control-view #console-participants-grid > div {
-    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 10px; row-gap: 2px;
-    min-height: 44px; padding: 8px 12px; box-sizing: border-box; border: none; border-radius: 8px; background: var(--qc-s1); text-align: left;
+#host-control-view #console-participants-grid > .pp-row {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 10px; row-gap: 6px;
+    min-height: 44px; padding: 8px 6px 8px 12px; box-sizing: border-box; border: none; border-radius: 8px; background: var(--qc-s1); text-align: left;
 }
-#host-control-view #console-participants-grid > div > div:first-child { color: var(--qc-text); font-size: var(--fs-sm); font-weight: 400; }
-#host-control-view #console-participants-grid > div > div:nth-child(2) { margin: 0; color: var(--qc-sub); font-size: var(--fs-xs); text-align: right; }
-#host-control-view #console-participants-grid > div > .st-line { grid-column: 1 / -1; justify-content: flex-start; margin: 0; }
-#host-control-view #console-participants-grid > div > .hc-score { grid-column: 1 / -1; }
-#host-control-view #console-participants-grid > div.is-ans { background: var(--pc-tint, var(--qc-accent-soft)); }
-#host-control-view #console-participants-grid > div.is-nom { background: rgba(239, 68, 68, 0.16); }
+#host-control-view .pp-row[data-nominate] { cursor: pointer; }
+#host-control-view .pp-row.is-out { opacity: 0.45; }
+#host-control-view .pp-name { color: var(--qc-text); font-size: var(--fs-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#host-control-view .pp-meta { color: var(--qc-sub); font-size: var(--fs-xs); text-align: right; white-space: nowrap; padding-right: 6px; }
+#host-control-view .pp-row > .st-line { grid-column: 1 / -1; justify-content: flex-start; margin: 0; }
+#host-control-view .pp-row > .st-line:empty { display: none; }
+#host-control-view .pp-row > .hc-score { grid-column: 1 / -1; display: flex; gap: 6px; margin: 0; }
+#host-control-view .pp-row > .hc-score button {
+    flex: 1; height: 36px; padding: 0; border: none; border-radius: 8px; background: var(--qc-s2); color: var(--qc-text);
+    font-size: var(--fs-xs); font-weight: 400; cursor: pointer;
+}
+#host-control-view #console-participants-grid > .pp-row.is-ans { background: var(--pc-tint, var(--qc-accent-soft)); }
+#host-control-view #console-participants-grid > .pp-row.is-nom { background: var(--qc-accent-soft); }
 
 /* 順番を決める（第1問の前・順番の形式）— host_studio.js renderTurnOrderSetup */
 #host-control-view .tos { display: flex; flex-direction: column; gap: 6px; }
@@ -397,10 +405,12 @@
 #host-control-view #console-btn-phase-main.action-stop { background: #c62828; color: #fff; }
 #host-control-view #console-btn-phase-main.action-quiet,
 #host-control-view:is(.hc-judging, .hc-hint-first) #console-btn-phase-main { background: var(--qc-s2); color: var(--qc-text); }
-#host-control-view #console-btn-phase-main:disabled { background: var(--qc-s2); color: var(--qc-dim); cursor: default; }
+#host-control-view #console-btn-phase-main:is(:disabled, .is-off) { background: var(--qc-s2); color: var(--qc-dim); cursor: default; }
 #host-control-view.hc-judging-one #console-btn-phase-main { display: none; }
 #host-control-view #studio-mode-display { display: none; }
-#host-control-view .hc-next { display: none; }
+/* 「押すと何が起きるか」はお試しの中と、順番の確定の前（「先に順番の確定」）だけ出る（host_console.js updateNext） */
+#host-control-view .hc-next { margin: 0 auto -4px; color: var(--qc-sub); font-size: var(--fs-xs); text-align: center; pointer-events: none; }
+#host-control-view .hc-next:empty { display: none; }
 
 /* 判定（要る時だけ）: 名前と答えの1行、その下に大きな〇✕ */
 #host-control-view .hc-judge { display: flex; flex-direction: column; gap: 10px; margin: 0 auto; }
