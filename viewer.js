@@ -1767,34 +1767,50 @@ window.App.Viewer = {
         const stage = document.getElementById('viewer-content');
         const unit = stage && stage.clientHeight ? stage.clientHeight / 100 : 0; // 1cqh の px
         if (!unit) return;
+        // 前は札ごとに文字を少しずつ小さくしては測り直していて（1枚で最大60回）、正解の発表の時にモニターが止まっていた。
+        //   いまは全部の札を同じ基準の大きさで1回だけ測り、幅に合わせて大きさを計算する（1行の答えは文字の幅が大きさに比例する）
+        const REF = 100;
+        const cards = [];
         Object.values(this._answerWallBacks || {}).forEach(back => {
             const el = back._textEl;
             const box = el && el.parentElement;
-            if (!el || !box || !grid.contains(box) || !box.clientWidth || !box.clientHeight) return;
-            const W = box.clientWidth * 0.92, H = box.clientHeight * 0.9;
-            el.style.wordBreak = 'normal';
-            el.style.overflowWrap = 'anywhere';
-            // 1行に1つの答え（並べ替え・順位予想）は、行の途中で折らずに全部が収まるまで小さく
-            if (el.dataset.lines) {
-                el.style.whiteSpace = 'pre';
-                let lp = H * 0.4; el.style.fontSize = lp + 'px';
-                for (let i = 0; i < 60 && (el.scrollWidth > W || el.scrollHeight > H) && lp > 6; i++) { lp *= 0.92; el.style.fontSize = lp + 'px'; }
-                el.style.fontSize = (lp / unit).toFixed(2) + 'cqh';
+            if (!el || !box || !grid.contains(box)) return;
+            cards.push({ el, box, lines: !!el.dataset.lines });
+        });
+        // 書く: 基準の大きさ
+        cards.forEach(c => {
+            const st = c.el.style;
+            st.wordBreak = 'normal'; st.overflowWrap = 'anywhere'; st.width = '';
+            st.whiteSpace = c.lines ? 'pre' : 'nowrap';
+            st.fontSize = REF + 'px';
+        });
+        // 読む: 1回の配置でまとめて
+        cards.forEach(c => {
+            c.W = c.box.clientWidth * 0.92; c.H = c.box.clientHeight * 0.9;
+            c.sw = c.el.scrollWidth; c.sh = c.el.scrollHeight;
+        });
+        const wrapLater = [];
+        cards.forEach(c => {
+            if (!c.W || !c.H || !c.sw || !c.sh) { c.px = 0; return; }
+            if (c.lines) {
+                // 1行に1つの答え（並べ替え・順位予想）は、行の途中で折らずに全部が収まるまで小さく
+                c.px = Math.max(6, Math.min(c.H * 0.4, REF * c.W / c.sw, REF * c.H / c.sh) * 0.98);
                 return;
             }
-            el.style.whiteSpace = 'nowrap';
-            let px = H * 0.75;
-            const minOne = H * 0.3;
-            el.style.fontSize = px + 'px';
-            for (let i = 0; i < 40 && el.scrollWidth > W && px > minOne; i++) { px *= 0.92; el.style.fontSize = px + 'px'; }
-            if (el.scrollWidth > W) {
-                // 長い答え: 折り返して、高さに収まるまで小さく
-                el.style.whiteSpace = 'normal';
-                el.style.width = W + 'px';
-                px = H * 0.45; el.style.fontSize = px + 'px';
-                for (let i = 0; i < 40 && (el.scrollHeight > H || el.scrollWidth > W + 1) && px > 6; i++) { px *= 0.92; el.style.fontSize = px + 'px'; }
-            }
-            el.style.fontSize = (px / unit).toFixed(2) + 'cqh'; // 画面の大きさが変わっても同じ割合
+            const px = Math.min(c.H * 0.75, REF * c.W / c.sw * 0.98);
+            if (px >= c.H * 0.3) { c.px = px; return; }
+            wrapLater.push(c); // 1行だと小さくなりすぎる長い答えだけ折り返す
+        });
+        cards.forEach(c => { if (c.px) c.el.style.fontSize = (c.px / unit).toFixed(2) + 'cqh'; });
+        // 長い答え: 折り返して、高さに収まる大きさを半分ずつ探す（数回で決まる）
+        wrapLater.forEach(c => {
+            const st = c.el.style;
+            st.whiteSpace = 'normal'; st.width = c.W + 'px';
+            const fits = (px) => { st.fontSize = px + 'px'; return c.el.scrollHeight <= c.H && c.el.scrollWidth <= c.W + 1; };
+            let lo = 6, hi = c.H * 0.45;
+            if (fits(hi)) lo = hi;
+            else for (let i = 0; i < 7; i++) { const mid = (lo + hi) / 2; if (fits(mid)) lo = mid; else hi = mid; }
+            st.fontSize = (lo / unit).toFixed(2) + 'cqh'; // 画面の大きさが変わっても同じ割合
         });
     },
     // 司会者がめくった札だけ表に
@@ -2335,13 +2351,11 @@ window.App.Viewer = {
         const lastBottom = () => Math.max(...items.map(e => e.getBoundingClientRect().bottom));
         const room = box.getBoundingClientRect().bottom - lastBottom();
         if (room < box.clientHeight * 0.06) { done(); return; } // ほとんど空いていない時は触らない
-        let ok = 1;
-        for (let k = 1.05; k <= 1.6001; k += 0.05) {
-            set(k);
-            const r = box.getBoundingClientRect().bottom - lastBottom();
-            if (over() || r < box.clientHeight * 0.03) break;
-            ok = k;
-        }
+        // 1.05〜1.6倍（0.05きざみ）を半分ずつ探す（前は1つずつ試して最大12回測り直していた）
+        const fits = (k) => { set(k); const r = box.getBoundingClientRect().bottom - lastBottom(); return !over() && r >= box.clientHeight * 0.03; };
+        let lo = 0, hi = 12; // lo: 収まる段（0 = 1倍）、hi: まだ試していない上の段
+        while (lo < hi) { const mid = Math.ceil((lo + hi) / 2); if (fits(1 + mid * 0.05)) lo = mid; else hi = mid - 1; }
+        const ok = 1 + lo * 0.05;
         set(ok);
         done();
         box.dataset.grow = ok.toFixed(2);
