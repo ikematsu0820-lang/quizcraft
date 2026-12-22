@@ -256,6 +256,23 @@ window.App.Viewer = {
         });
     },
 
+    // 背景・ロゴの絵だけを戻す（解答者のスマホの上のモニター用）— まだ届いていない絵は空に
+    _unpackPictures: function (questions, imgs) {
+        const SI = window.App.SetImages;
+        const list = Array.isArray(questions) ? questions : Object.values(questions || {});
+        return list.map(q => {
+            if (!q || !q.design) return q;
+            let design = null;
+            ['bgImage', 'logoImage'].forEach(k => {
+                const i = SI.refIndex(q.design[k]);
+                if (i < 0) return;
+                design = design || { ...q.design };
+                design[k] = imgs[i] || '';
+            });
+            return design ? { ...q, design } : q;
+        });
+    },
+
     startListener: function () {
         const refs = {
             config: window.db.ref(`rooms/${this.roomId}/config`),
@@ -277,7 +294,8 @@ window.App.Viewer = {
         let rawQuestions = [];
         let roomImages = null;
         const resolveQuestions = () => {
-            this.questions = window.App.SetImages.unpack(rawQuestions, roomImages);
+            // embed は絵（背景・ロゴ）だけ戻す。音は '@img:N' のまま（鳴らさない印 — sound_scenes.js resolve）
+            this.questions = window.__embedMonitor ? this._unpackPictures(rawQuestions, roomImages || []) : window.App.SetImages.unpack(rawQuestions, roomImages);
             // この問題だけのテーマ（q.themeId）
             if (window.App.Themes && window.App.Themes.forQuestion) this.questions = this.questions.map(q => window.App.Themes.forQuestion(q));
             this.preloadBgm();
