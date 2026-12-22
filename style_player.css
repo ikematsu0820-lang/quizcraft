@@ -2040,12 +2040,14 @@ body.pl-venue #question-text-disp { display: none !important; }
 #player-game-view .result-answers { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 440px; margin: 0 auto; }
 #player-game-view .result-correct-box { padding: 0; background: none; border: none; box-shadow: none; }
 .pl-ans { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 14px; box-sizing: border-box; border-radius: 14px; background: rgba(255, 255, 255, 0.06); color: #f4f4f5; font-size: 17px; font-weight: 700; text-align: left; }
-.pl-ans-ok, .pl-ans-okmine, .pl-ans-mine { background: rgba(34, 197, 94, 0.14); }
+.pl-ans-ok, .pl-ans-okmine { background: rgba(34, 197, 94, 0.14); }
+/* 自分の答えは緑にしない（緑は正解の時だけ。送った後や外れが正解に見えていた 2026-12-22 13時の確認） */
+.pl-ans-mine { background: rgba(255, 255, 255, 0.06); }
 .pl-ans-minebad { background: rgba(239, 68, 68, 0.12); }
 .pl-ans-t { flex: 1; min-width: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; overflow-wrap: anywhere; }
 .pl-ans-t img { max-height: 120px; }
 .pl-mk { flex: none; display: inline-flex; align-items: center; gap: 2px; font-style: normal; }
-.pl-mk.ok, .pl-mk.me { color: #4ade80; } .pl-mk.bad { color: #f87171; }
+.pl-mk.ok { color: #4ade80; } .pl-mk.me { color: var(--pl-gold2, #e8c76f); } .pl-mk.bad { color: #f87171; }
 .pl-mk.bomb .pl-stamp { width: 30px; height: 30px; }
 .pl-key-mini { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 30px; height: 30px; border-radius: 9px; background: #3f3f46; color: #fff; font-family: var(--pl-num, sans-serif); font-size: 17px; font-weight: 700; }
 .pl-key-mini.k0 { background: #2f6fed; } .pl-key-mini.k1 { background: #e5384f; } .pl-key-mini.k2 { background: #14a36b; } .pl-key-mini.k3 { background: #f2a516; } .pl-key-mini.k4 { background: #7c3aed; } .pl-key-mini.k5 { background: #0d9488; }
@@ -2292,8 +2294,9 @@ body.written-buzz .buzz-btn.buzz-round { --dome: clamp(96px, min(28vw, 18vh), 14
 #player-panelboard .pbp-panel .pbp-pts { position: absolute; right: 8px; bottom: 5px; font-family: var(--pl-num, sans-serif); font-size: 13px; color: #a1a1aa; }
 #player-panelboard .pbp-panel.sel { outline: none; box-shadow: 0 0 0 3px var(--pl-gold2, #e8c76f), 0 0 24px rgba(232, 199, 111, 0.45); }
 #player-panelboard .pbp-panel.own { background: var(--own); color: #fff; }
-#player-panelboard .pbp-panel.ok { background: linear-gradient(180deg, #fff2c4, #e8c76f); color: #2a1a00; }
-#player-panelboard .pbp-panel.ok .pbp-no { color: #2a1a00; }
+/* 取った人の色がある時はその色（司会・モニターと同じ）。色が無い時だけ金（前は解答者だけ黄色だった） */
+#player-panelboard .pbp-panel.ok:not(.own) { background: linear-gradient(180deg, #fff2c4, #e8c76f); color: #2a1a00; }
+#player-panelboard .pbp-panel.ok:not(.own) .pbp-no { color: #2a1a00; }
 #player-panelboard .pbp-label { font-size: 12px; color: #a1a1aa; }
 #player-panelboard .pbp-panel.own .pbp-label, #player-panelboard .pbp-panel.ok .pbp-label { color: inherit; }
 #player-panelboard .pbp-panel.closed { background: rgba(255, 255, 255, 0.05); color: rgba(255, 255, 255, 0.4); box-shadow: none; }
@@ -2308,12 +2311,13 @@ body.written-buzz .buzz-btn.buzz-round { --dome: clamp(96px, min(28vw, 18vh), 14
 #player-game-view .rp-cand { min-height: 56px; border-radius: 14px; }
 #player-game-view .rp-cand b { font-family: var(--pl-num, sans-serif); font-weight: 700; width: 30px; height: 30px; border-radius: 9px; font-size: 17px; }
 #player-game-view .player-sort-help { color: #a1a1aa; font-size: 14px; font-weight: 700; text-align: center; }
-#player-game-view .sort-seq-container.rp-podium { flex-direction: row; align-items: flex-end; gap: 10px; min-height: 190px; }
+#player-game-view .sort-seq-container.rp-podium { flex-direction: row; align-items: flex-end; gap: 10px; min-height: 180px; }
 #player-game-view .rp-podium .sort-seq-slot { flex: 1 1 0; min-width: 0; flex-direction: column; justify-content: flex-start; align-items: stretch; gap: 6px; padding: 10px 6px 8px; border-radius: 12px 12px 4px 4px; background: linear-gradient(180deg, #3a3a42, #24242a); box-shadow: none; text-align: center; }
-#player-game-view .rp-podium .sort-seq-slot:nth-child(1) { order: 2; height: 150px; }
-#player-game-view .rp-podium .sort-seq-slot:nth-child(2) { order: 1; height: 116px; }
-#player-game-view .rp-podium .sort-seq-slot:nth-child(3) { order: 3; height: 88px; }
-#player-game-view .rp-podium .sort-seq-slot i { order: 3; margin-top: auto; width: auto; font-size: 34px; line-height: 1; color: #a1a1aa; }
+/* 台は中身（記号・名前2行・順位の数字）が入る高さを下限に、1位を高く（前は3位の台が低く「3」が重なり、はみ出した） */
+#player-game-view .rp-podium .sort-seq-slot:nth-child(1) { order: 2; min-height: 172px; }
+#player-game-view .rp-podium .sort-seq-slot:nth-child(2) { order: 1; min-height: 150px; }
+#player-game-view .rp-podium .sort-seq-slot:nth-child(3) { order: 3; min-height: 132px; }
+#player-game-view .rp-podium .sort-seq-slot i { order: 3; margin-top: auto; width: auto; font-size: 28px; line-height: 1; color: #a1a1aa; }
 #player-game-view .rp-podium .sort-seq-slot b { align-self: center; }
 #player-game-view .rp-podium .sort-seq-slot span { flex: none; font-size: 13px; white-space: normal; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 #player-game-view .rp-podium .sort-seq-slot.on { background: linear-gradient(180deg, var(--pl-gold2, #e8c76f), #9c7a2c); color: #1a1408; }

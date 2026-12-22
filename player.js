@@ -2333,7 +2333,8 @@ function playerQText(q) {
         return '';
     }
     document.body.classList.remove('pl-venue');
-    setPlayerQNo('');
+    // スマホだけの時も上の帯に「第◯問」（前は消していて、どの問題か分からなかった 2026-12-22 13時の確認）
+    setPlayerQNo(localStatus && typeof localStatus.qIndex === 'number' ? `第${localStatus.qIndex + 1}問` : '');
     // 一問一答の「読み上げ」は問題文が届かないので空のまま（「問題は司会者が読み上げます」の一文はやめた 2026-12-22 持ち主と決めた）
     return (q && q.q) || '';
 }

@@ -294,7 +294,7 @@ App.HostConsole = {
         this._statusCb = (snap) => { this._status = snap.val(); this.updatePlace && this.updatePlace(); };
         window.db.ref(`rooms/${room}/status`).on('value', this._statusCb);
     },
-    STUDIO_KEYS: ['_survivalCounted', '_survivalOutQ', '_clearedCount', 'buzzWinner', 'turnIndex', 'turnAdvancedThisQ', '_qWinners', '_wbWinners', 'revealedMultiIndices', '_nominatedId', '_turnTried', '_pclock', '_correctShown', '_answersOpened', '_poolRemaining', 'soloState', '_deskSelected', '_pb'],
+    STUDIO_KEYS: ['_survivalCounted', '_survivalOutQ', '_clearedCount', 'buzzWinner', 'turnIndex', 'turnAdvancedThisQ', '_qWinners', '_wbWinners', 'revealedMultiIndices', '_nominatedId', '_turnTried', '_pclock', '_correctShown', '_answersOpened', '_poolRemaining', 'soloState', '_deskSelected', '_pb', '_hist'],
     snapshot: function (label) {
         const S = this.S();
         if (!S || !this.room()) return;
@@ -518,7 +518,8 @@ App.HostConsole = {
         if (S && S._pb && S._pb.finished) return S._pb.revealAll ? '答え合わせ' : 'ボード終了'; // 前は終えた後も「解答受付中」
         if (stepId === 4) {
             if (conf.mode === 'normal') return players.some(p => p && p.lastResult === 'win') ? '解答・正解者を表示中' : '解答を表示中';
-            return players.some(p => p && p.lastResult === 'win') ? '正解者を表示中' : '正解者なし';
+            // 順番・指名は前の周の正解が消えているので、この問題の正解者の記録（_qWinners）も見る
+            return players.some(p => p && p.lastResult === 'win') || Object.keys((S && S._qWinners) || {}).length ? '正解者を表示中' : '正解者なし';
         }
         if (stepId === 2 && conf.mode === 'normal') {
             const alive = players.filter(p => p && p.name && p.isAlive !== false);

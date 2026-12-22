@@ -319,6 +319,7 @@ App.Studio = {
         const playersCb = playersRef.on('value', snap => {
             const players = snap.val() || {};
             App.Data.players = players; // Store globally for access in setStep
+            this._recordHist(players);
             this.syncRanks(players);
             this.checkSurvival(players);
             this.checkWinThrough(players);
@@ -1152,6 +1153,8 @@ App.Studio = {
         this.setOpenAnswersButton(null); // 解答オープンは一斉解答の出題中/正解表示後だけ
         this.clearTimeLimit(); // Always clear any running time limit timer on step change
         document.getElementById('turn-order-setup')?.remove(); // Cleanup turn setup UI
+        // 問題を出す時は、上の札を描く前に「正解を表示した」印を消す（前は前の問題の印が残ったまま描き、問題を出した瞬間に「正解 公開中」が点いていた）
+        if (stepId === 2) { this._correctShown = false; this._answersOpened = false; }
         this.updateStudioStatus(stepId); // Sync Status Indicators
         this.updateNextPreview(); // Update preview when step changes
 
@@ -2737,6 +2740,7 @@ App.Studio = {
             rpPayout: null, rpShown: null, rpLen: null, revealHints: null // 順位予想の配当・下から開いた数、連想のヒントの数
         });
         this._qWinners = {}; // この問題の正解者（結果発表で表示）
+        this._hist = null;   // この問題で判定した解答の記録（順番・指名で次の周に消える答えを残す）
         this._lastBuzzOrder = null;
         this._qGains = {};   // 正解者ごとに入った点（正解の発表で「+10」）
         this._qHints = {};   // 連想で正解者が当てた時のヒントの数
@@ -3481,6 +3485,34 @@ App.Studio = {
 
     // 解答者の端末に順位を出す時（ルール「解答者の端末に出すもの：得点と順位」）だけ、
     // 得点から順位を出して各自に書く（同点は同じ順位）。変わった人の分だけ書く。
+    // 順番・指名・1人では、次の周で同じ人が答え直せるよう、前の答えと判定を消している（_dobonContinue・_freshTurn など）。
+    //   司会者の解答の欄・選んだ人数から前の答えが消えていた（2026-12-22 13時の確認）ので、判定が付いた答えをここに残す
+    _histModes: function () { return ['turn', 'nominate', 'solo'].includes((App.Data.currentConfig || {}).mode); },
+    _recordHist: function (players) {
+        if (!this._histModes()) return;
+        const qi = App.State.currentQIndex;
+        if (!this._hist || this._hist.q !== qi) this._hist = { q: qi, rows: [], last: {} };
+        const H = this._hist;
+        Object.entries(players || {}).forEach(([pid, p]) => {
+            const res = p && (p.lastResult || p.pendingResult);
+            if (!res) { delete H.last[pid]; return; } // 消えた — 次に判定が付いたら新しい行
+            const ans = (p.lastAnswer === undefined || p.lastAnswer === '') ? null : p.lastAnswer;
+            const key = JSON.stringify([ans, Number(p.partialHits) || 0]);
+            const prev = H.last[pid];
+            if (prev && prev.key === key) { if (H.rows[prev.i]) H.rows[prev.i].lastResult = res; return; } // 同じ答えの判定の付け直し（〇→✕）
+            const row = { id: pid, _hist: true, name: p.name || '---', lastAnswer: ans, lastResult: res, partialHits: p.partialHits || 0, isAlive: p.isAlive, rpBet: p.rpBet };
+            H.rows.push(row);
+            H.last[pid] = { key, i: H.rows.length - 1 }; // 1つ戻るの写しでも崩れないよう、行は番号で持つ
+        });
+    },
+    // 解答の欄に並べる行: 記録した判定（古い順）＋ 今の状態（記録の最後と同じなら重ねない）
+    _answerRows: function (sortedPlayers) {
+        if (!this._histModes() || !this._hist || this._hist.q !== App.State.currentQIndex || !this._hist.rows.length) return sortedPlayers;
+        const H = this._hist;
+        const cur = sortedPlayers.filter(p => !(H.last[p.id] && (p.lastResult || p.pendingResult)));
+        return H.rows.concat(cur);
+    },
+
     syncRanks: function (players) {
         const conf = App.Data.currentConfig || {};
         if (conf.playerScoreView !== 'score_rank' || !players) return;
@@ -4279,7 +4311,7 @@ App.Studio = {
                 const lab = (i) => (q.ox ? '' : App.ChoiceLabel(i, App.PrefixOf(q))); // 〇✕は記号を付けない（中身が〇・✕）
                 // それぞれを何人が選んだか（左に寄せて横いっぱいに並べる）
                 const cnt = q.c.map(() => 0);
-                Object.values(players || {}).forEach(p => {
+                this._answerRows(Object.keys(players || {}).map(id => ({ id, ...players[id] }))).forEach(p => {
                     const a = p && p.lastAnswer;
                     if (a === null || a === undefined || a === '') return;
                     (Array.isArray(a) ? a : [a]).forEach(x => { const i = parseInt(x); if (!isNaN(i) && i >= 0 && i < cnt.length) cnt[i]++; });
@@ -4730,7 +4762,7 @@ App.Studio = {
         // 多答は1つの問題の中で何度も番が回ってくる — 前に〇✕を付けた人でも、今の番なら判定できる
         //   （前は1つ正解した人・1度✕だった人の次の番で、〇✕が押せなくなっていた）
         const multiTurnQ = !!(q && /^(multi|ranking)/.test(q.type || '') && ['turn', 'nominate'].includes(mode));
-        const isActive = (p) => !!(p && activeId && p.id === activeId && (multiTurnQ || !resultOf(p)));
+        const isActive = (p) => !!(p && !p._hist && activeId && p.id === activeId && (multiTurnQ || !resultOf(p)));
         const hasAns = (p) => p && ((p.lastAnswer !== null && p.lastAnswer !== undefined && p.lastAnswer !== '') || isActive(p));
         if (activeId && isActive(sortedPlayers.find(p => p.id === activeId))) this._deskSelected = activeId;
         if (deskHead) {
@@ -4760,7 +4792,7 @@ App.Studio = {
         //   全員が端末で答える形式は、答えを送らなかった人を並べない（判定で✕が付いても「解答済み」に出ていた）
         //   早押し・順番・指名や口頭の問題は、答えが届かなくても判定した人を並べる
         const voiced = ['buzz', 'turn', 'solo', 'nominate'].includes(mode) || !!(q && typeof q.type === 'string' && q.type.endsWith('_oral'));
-        const shown = sortedPlayers.filter(p => hasAns(p) || (resultOf(p) && voiced) || isWriting(p));
+        const shown = this._answerRows(sortedPlayers).filter(p => hasAns(p) || (resultOf(p) && voiced) || isWriting(p));
         // 行は一度べつの箱に作り、前と同じなら入れ替えない（参加者の書き込みのたびに全部を作り直していた）
         const rowsEl = listEl;
         listEl = document.createElement('div');
@@ -4834,13 +4866,14 @@ App.Studio = {
         if (!sel) {
             const anyAnswered = sortedPlayers.some(p => hasAns(p) && !resultOf(p));
             // 発表のあとも「解答待ち」に戻って見えないよう、判定が済んだ人がいれば結果の数を出す
-            const nWin = sortedPlayers.filter(p => resultOf(p) === 'win').length;
+            const rowsAll = this._answerRows(sortedPlayers); // 順番・指名は前の周の判定も数える
+            const nWin = rowsAll.filter(p => resultOf(p) === 'win').length;
             // 部分点（並べ替え）は不正解と分けて数える（前は✕の数に入っていた 2026-12-20）
             const isPart = (p) => resultOf(p) === 'lose' && Number(p.partialHits) > 0;
-            const nPart = sortedPlayers.filter(isPart).length;
+            const nPart = rowsAll.filter(isPart).length;
             // 答えを送らなかった人は「無解答」— 正解の発表で✕が付いても不正解には数えない（前は不正解に入っていた 2026-12-20）
             const silent = (p) => this.currentStepId >= 3 && !voiced && p.isAlive !== false && !p.cleared && !hasAns(p);
-            const nLose = sortedPlayers.filter(p => resultOf(p) === 'lose' && !isPart(p) && !silent(p)).length;
+            const nLose = rowsAll.filter(p => resultOf(p) === 'lose' && !isPart(p) && !(!p._hist && silent(p))).length;
             const nNone = sortedPlayers.filter(silent).length;
             const dobT = this._isDoutQ(q) && !q.multi; // カードのドボン: 「セーフ／ドボン」で数える（2026-12-21 持ち主）
             // 結果の数は見出しの右に（説明の文は出さない）
