@@ -211,11 +211,13 @@ App.Trial = {
             //   （前は出ず、解答を表示 → そのまま正解表示で点が0だった 2026-12-19 持ち主の通し試し R4）
             let dj = [...hd.querySelectorAll('button[data-desk-judge]')];
             // 机で名前を選ぶまで〇✕は押せない — まだ判定していない人（光っている名前）を先に選ぶ
-            if (dj.length === 2 && dj[0].offsetParent !== null && dj[0].style.cursor !== 'pointer') {
-                const glow = [...(dj[0].closest('[id]')?.parentElement || hd).querySelectorAll('button')].find(x => x.offsetParent !== null && /220,\s*192,\s*120/.test(x.style.color));
+            //   机の小さな〇✕は画面に出さない（下の大きな〇✕で押す 2026-12-22）ので、見えるかではなく押せるか（cursor）で見る
+            const deskOn = () => dj.length === 2 && hd.getElementById('console-answer-desk')?.offsetParent !== null;
+            if (deskOn() && dj[0].style.cursor !== 'pointer') {
+                const glow = hd.querySelector('#console-player-horizontal-list .desk-row.is-open');
                 if (glow) { glow.click(); dj = [...hd.querySelectorAll('button[data-desk-judge]')]; }
             }
-            if (dj.length === 2 && dj[0].offsetParent !== null && dj[0].style.cursor === 'pointer') {
+            if (deskOn() && dj[0].style.cursor === 'pointer') {
                 try {
                     const W = this.ov.querySelector('.tr-f-host').contentWindow;
                     const sid = W.App.Studio._deskSelected;

@@ -405,7 +405,7 @@
 #host-control-view #console-btn-phase-main.action-stop { background: #c62828; color: #fff; }
 #host-control-view #console-btn-phase-main.action-quiet,
 #host-control-view:is(.hc-judging, .hc-hint-first) #console-btn-phase-main { background: var(--qc-s2); color: var(--qc-text); }
-#host-control-view #console-btn-phase-main:is(:disabled, .is-off) { background: var(--qc-s2); color: var(--qc-dim); cursor: default; }
+#host-control-view #console-btn-phase-main:is(:disabled, .is-off) { opacity: 0.35; cursor: default; }
 #host-control-view.hc-judging-one #console-btn-phase-main { display: none; }
 #host-control-view #studio-mode-display { display: none; }
 /* 「押すと何が起きるか」はお試しの中と、順番の確定の前（「先に順番の確定」）だけ出る（host_console.js updateNext） */
