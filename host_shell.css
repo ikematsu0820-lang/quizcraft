@@ -519,7 +519,7 @@
     }
     #host-control-view .simple-studio-main > * { grid-column: 1; }
     /* 問題と盤を別々の行にして、右の列（モニター・解答者）が盤の横から始まるように */
-    #host-control-view .simple-studio-main > .console-card-wrapper { display: contents; }
+    #host-control-view:not(.pb-active) .simple-studio-main > .console-card-wrapper { display: contents; }
     #host-control-view .simple-studio-main > .console-card-wrapper > * { grid-column: 1; min-width: 0; }
     #host-control-view .simple-studio-main > :is(#studio-standby-panel, #studio-loader-ui, #host-lobby) { grid-column: 1 / -1; justify-self: center; max-width: 608px; }
     #host-control-view .simple-studio-main > :is(.simple-player-section, #console-participants-page, .tos) { grid-column: 2; grid-row: 3 / span 8; position: sticky; top: 112px; }
