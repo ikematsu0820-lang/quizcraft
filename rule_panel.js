@@ -723,9 +723,19 @@ App.RulePanel = {
         }
         // 1列そろったら（パネルの盤面にはない）
         if (!board) {
+            // 並べる数: 空は1列ぜんぶ。3 にすると三目並べ（縦・横・斜めのどこでも3枚続けば上乗せ 2026-12-22 持ち主）
+            const len = Number(conf.panelLineLen) || 0;
             add('creator-inline-correct', this.head('パネル') + this.row('1列ボーナス', this.num('rp-pb-line', Number(conf.panelLine) || 0, '点', { zero: 'なし' }))
-                + this.result(Number(conf.panelLine) ? '縦・横・斜めの1列で上乗せ' : ''), (d) => {
+                + (Number(conf.panelLine) ? this.row('並べる数', this.num('rp-pb-len', len, '枚', { zero: '1列' })) : '')
+                + this.result(Number(conf.panelLine) ? (len ? `縦・横・斜めに${len}枚並べて上乗せ` : '縦・横・斜めの1列で上乗せ') : ''), (d) => {
                 d.querySelector('#rp-pb-line').onchange = (e) => { conf.panelLine = this.readNum(e.target, 0, 0, 999); this.changed(); };
+                const le = d.querySelector('#rp-pb-len');
+                if (le) le.onchange = (e) => {
+                    let n = this.readNum(e.target, 0, 0, 9);
+                    if (n > 0 && n < 3) n = len ? 0 : 3; // 1・2枚は並びにならない — 空から上げたら3、3から下げたら1列
+                    conf.panelLineLen = n || null;
+                    this.changed();
+                };
             });
         }
         if (say) return; // 答えで開くパネルは、誤答しても閉じるパネルが無い

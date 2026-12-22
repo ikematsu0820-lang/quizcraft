@@ -135,7 +135,23 @@ App.PanelBoard = {
         return out;
     },
     // 縦・横・斜め（正方形の時）の列。並びは左上から
-    lines: function (n, c) {
+    // len があれば「len 枚並べる」— 縦・横・斜めの、どこでも len 枚続いた並び（三目並べ・五目並べ 2026-12-22 持ち主）
+    lines: function (n, c, len) {
+        if (len >= 2) {
+            const rows = Math.ceil(n / c), out = [];
+            [[0, 1], [1, 0], [1, 1], [1, -1]].forEach(([dr, dc]) => {
+                for (let r = 0; r < rows; r++) for (let k = 0; k < c; k++) {
+                    const l = [];
+                    for (let j = 0; j < len; j++) {
+                        const rr = r + dr * j, kk = k + dc * j;
+                        if (rr >= rows || kk < 0 || kk >= c || rr * c + kk >= n) break;
+                        l.push(rr * c + kk);
+                    }
+                    if (l.length === len) out.push(l);
+                }
+            });
+            return out;
+        }
         const rows = Math.ceil(n / c), out = [];
         if (c < 2 || rows < 2) return out;
         for (let r = 0; r < rows; r++) { const l = []; for (let k = 0; k < c; k++) l.push(r * c + k); if (l.every(i => i < n)) out.push(l); }
@@ -509,6 +525,23 @@ App.PanelBoard = {
         this.renderNumGrid(list);
         list.querySelector('.pb-row.pbg-sel textarea')?.focus();
     },
+    // スマホ: マスを押したら、下の書く欄が見える所まで送る（押しても書く欄が画面の下の外にあり、気づけなかった 2026-12-22 持ち主の報告）
+    showEditor: function (list) {
+        if (!document.querySelector('#creator-view.cm-on')) return;
+        const row = list.querySelector('.pb-row.pbg-sel') || [...list.querySelectorAll('.pb-row')][this._nSel || 0];
+        if (!row) return;
+        requestAnimationFrame(() => {
+            const r = row.getBoundingClientRect();
+            const bar = document.getElementById('cm-edit-bar') || document.querySelector('.cm-save-bar');
+            let bottom = bar && bar.getBoundingClientRect().top > 0 ? bar.getBoundingClientRect().top : window.innerHeight;
+            const dial = document.querySelector('.cs-dialbtn'); // 右下に浮いている「…」にも重ねない
+            if (dial && dial.offsetParent) bottom = Math.min(bottom, dial.getBoundingClientRect().top);
+            if (r.top >= 0 && r.bottom <= bottom - 8) return; // もう見えている
+            row.style.scrollMarginBottom = `${Math.max(16, window.innerHeight - bottom + 16)}px`;
+            row.scrollIntoView({ block: 'end', behavior: 'smooth' });
+            row.classList.remove('pb-flash'); void row.offsetWidth; row.classList.add('pb-flash');
+        });
+    },
     renderNumGrid: function (list) {
         const grid = list.parentNode && list.parentNode.querySelector('.pbg-num');
         if (!grid) return;
@@ -564,9 +597,10 @@ App.PanelBoard = {
         grid.querySelectorAll('.pbg-cell').forEach(b => {
             b.onclick = () => {
                 const k = Number(b.dataset.k);
-                if (k >= n) { this.addNumAt(list, k); return; }
+                if (k >= n) { this.addNumAt(list, k); this.showEditor(list); return; }
                 this._nSel = k;
                 this.renderNumGrid(list);
+                this.showEditor(list);
             };
         });
     },
@@ -1091,6 +1125,7 @@ App.PanelBoard = {
                 pickWinner: pPick === 'winner' && !q.panelSay,
                 // 1列そろったら +◯点（9枚なら3×3に並べる）
                 lineBonus: q.panelStyle === 'board' ? 0 : (parseInt(pLine) || 0),
+                lineLen: parseInt(conf.panelLineLen) || 0, // 並べる数（0 は1列ぜんぶ）
                 // 番号のパネル: 正解後の表（答え／済／正解）・画像を表に・得点（パネルの点／枚数）・はさんで裏返す（前の陣取りパネル）
                 openShow: q.panelStyle === 'board' || q.panelSay ? 'answer' : (['done', 'ok'].includes(conf.panelOpen) ? conf.panelOpen : 'answer'),
                 imgFront: q.panelStyle !== 'board' && !!conf.panelImgFront,
@@ -1157,6 +1192,7 @@ App.PanelBoard = {
                     })).sort((a, b) => b.n - a.n),
                     sel: pb.sel,
                     lineCols: pb.lineCols || null,
+                    lineLen: pb.lineLen || null,
                     openShow: pb.openShow && pb.openShow !== 'answer' ? pb.openShow : null,
                     imgFront: pb.imgFront || null,
                     countScore: pb.countScore || null,
@@ -1273,8 +1309,13 @@ App.PanelBoard = {
                 pb.chooser = pid;
                 // 1列そろったら +◯点（その人のパネルだけで縦・横・斜めの1列）
                 if (pb.lineBonus && pb.lineCols) {
-                    const got = App.PanelBoard.lines(pb.panels.length, pb.lineCols)
-                        .filter(l => l.includes(idx) && l.every(i => pb.status[i] && pb.status[i].r === 'ok' && pb.status[i].pid === pid));
+                    // 並べる数（lineLen）の時は、同じ向きで前にそろえた並びと重なる並びは数えない（3枚から4枚に伸ばしても、もう1回にはしない）
+                    const step = (l) => l[1] - l[0];
+                    const done = (pb.linesDone || []).map(s => String(s).split('-').map(Number));
+                    const got = App.PanelBoard.lines(pb.panels.length, pb.lineCols, pb.lineLen || 0)
+                        .filter(l => l.includes(idx) && l.every(i => pb.status[i] && pb.status[i].r === 'ok' && pb.status[i].pid === pid))
+                        .filter(l => !pb.lineLen || !done.some(d => step(d) === step(l) && d.some(i => l.includes(i))))
+                        .filter((l, k, arr) => !pb.lineLen || !arr.slice(0, k).some(d => step(d) === step(l))); // 同じ向きに2つ（真ん中を埋めて5枚など）は1回
                     if (got.length) {
                         lineHit = got.length;
                         delta += pb.lineBonus * got.length;
@@ -1305,7 +1346,7 @@ App.PanelBoard = {
                 snap.ref.update(upd);
             });
             const where = panel ? (pb.board ? `${panel.label || ''} ${panel.pts ?? ''}点` : `${idx + 1}番`) : '';
-            App.Ui.showToast(ok ? `〇 ${name}：${where}「${panel.answer}」${lineHit ? `　1列そろって +${pb.lineBonus * lineHit}点` : ''}` : (timeout ? `${name} さんは時間切れ` : `✕ ${name}：${where}`));
+            App.Ui.showToast(ok ? `〇 ${name}：${where}「${panel.answer}」${lineHit ? `　${pb.lineLen ? pb.lineLen + '枚' : '1列'}そろって +${pb.lineBonus * lineHit}点` : ''}` : (timeout ? `${name} さんは時間切れ` : `✕ ${name}：${where}`));
             // 全部開いたら終わり
             const remain = pb.panels.filter((_, i) => !pb.status[i] || pb.status[i].r !== 'ok' && pb.status[i].r !== 'closed').length;
             if (!remain) pb.finished = true;
@@ -1527,7 +1568,7 @@ App.PanelBoard = {
                     ${App.PanelBoard.legendHtml(pb, esc, 'pbv-legend') || '<div class="pbv-legend"></div>'}
                     <div class="pbv-foot">${pb.finished ? (pb.revealAll ? '答え' : 'ボード終了') : st.currentAnswererName ? `解答者 <b>${esc(st.currentAnswererName)}</b>` : st.isBuzzActive ? '早押し受付中' : pb.chooser ? `次のパネル <b>${esc(pb.chooserName || '')}</b>` : ''}</div>
                     ${fresh && pb.say && last.ok === false ? `<div class="pbv-miss"><b>✕</b><small>${esc(last.name)}</small></div>` : ''}
-                    ${fresh && last.line ? `<div class="pbv-line"><span>1列そろった</span><b>+${esc(last.lineBonus)}点</b><small>${esc(last.name)}</small></div>` : ''}
+                    ${fresh && last.line ? `<div class="pbv-line"><span>${pb.lineLen ? esc(pb.lineLen) + '枚' : '1列'}そろった</span><b>+${esc(last.lineBonus)}点</b><small>${esc(last.name)}</small></div>` : ''}
                 </div>`;
         },
 

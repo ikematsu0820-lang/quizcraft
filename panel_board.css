@@ -393,3 +393,7 @@ textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
 .pbv-miss b { color: #ef4444; font-size: 48cqh; line-height: 1; text-shadow: 0 1cqh 3cqh rgba(0, 0, 0, 0.8); }
 .pbv-miss small { color: #fff; font-size: 6cqh; text-shadow: 0 0.4cqh 1cqh #000; }
 @keyframes pbvMiss { 0% { opacity: 0; transform: scale(1.4); } 12% { opacity: 1; transform: none; } 75% { opacity: 1; } 100% { opacity: 0; } }
+
+/* スマホ: マスを押して下の書く欄へ送った時、どの欄か一瞬光らせる（panel_board.js showEditor） */
+@keyframes pbFlash { from { background: rgba(201, 162, 74, 0.18); } to { background: transparent; } }
+#creator-view .pb-row.pb-flash { animation: pbFlash 0.9s ease-out; border-radius: 8px; }
