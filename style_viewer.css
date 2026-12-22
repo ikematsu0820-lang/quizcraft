@@ -663,7 +663,7 @@ img.q-photo.rv-img-zoom { transform: scale(3.2); }
 .th-rank-score { font-weight: 900; }
 .th-rank-score span { font-size: 0.6em; margin-left: 0.2em; }
 .th-rank-score small { font-size: 0.5em; margin-left: 0.6em; opacity: 0.7; }
-.th-rank-gain { margin-left: 0.8em; font-size: 0.75em; font-weight: 900; color: var(--th-good, #22c55e); }
+.th-rank-gain { margin-left: 0.8em; padding: 0 0.4em; border-radius: 0.3em; border: 0.25cqh solid currentColor; font-size: 0.7em; font-weight: 900; } /* 色は行の文字色（上位の行は地がアクセント色で、緑や青の字が消えた） */
 /* 一斉: 解答のカードの上に正解の帯（viewer.js revealOnWall） */
 .th-wall-band { flex: 0 0 auto; width: 96%; margin: 1cqh 0 1.5cqh; padding: 1.4cqh 2.4cqw; box-sizing: border-box; border-radius: 1.2cqh; background: var(--rv-bg); color: var(--rv-fg); display: flex; flex-direction: column; align-items: center; gap: 0.8cqh; animation: thSlide 0.45s ease-out both; }
 .th-wall-head { display: flex; align-items: baseline; gap: 2cqw; max-width: 100%; }

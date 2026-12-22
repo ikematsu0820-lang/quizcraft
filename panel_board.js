@@ -1789,7 +1789,7 @@ function renderPlayerPanelBoard(st, p) {
         const pick = window._pbSayPick && window._pbSayPick.key === key && window._pbSayPick.n === openIdx.length && isOpen(panels[window._pbSayPick.i]) ? window._pbSayPick.i : null;
         if (pick === null) window._pbSayPick = null;
         const ansOf = (pp) => App.PanelBoard.splitAns(pp.answer !== null && pp.answer !== undefined && pp.answer !== '' ? pp.answer : (pp.label || ''));
-        const dots = panels.map((pp, i) => pp && pp.blank ? '<i class="pbs-dot is-blank"></i>' : `<i class="pbs-dot${isOpen(pp) ? ' on' : ''}${pick === i ? ' is-pick' : ''}" data-i="${i}"${pp && pp.c ? ` style="background:${pp.c}"` : ''}></i>`).join('');
+        const dots = panels.map((pp, i) => pp && pp.blank ? '<i class="pbs-dot is-blank"></i>' : `<i class="pbs-dot${isOpen(pp) ? ' on' : ''}${pick === i ? ' is-pick' : ''}" data-i="${i}"${isOpen(pp) ? ` role="button" aria-label="${i + 1} ${esc(ansOf(pp)[0])}"` : ''}${pp && pp.c ? ` style="background:${pp.c}"` : ''}></i>`).join('');
         const rows = mem.list.slice().reverse().map((i, k) => {
             const pp = panels[i] || {};
             const [a, sub] = ansOf(pp);
