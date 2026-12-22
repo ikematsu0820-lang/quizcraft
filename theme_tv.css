@@ -113,10 +113,11 @@
 .fx-rv-tame.cs-answer .c-area::after {
     content: ''; position: absolute; left: 0; right: 0; height: 30%; z-index: 7; pointer-events: none;
     background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.22), transparent);
-    animation: tvScan calc(0.6s * var(--fx-k, 1)) ease-in-out 3 alternate both;
+    animation: tvScan calc(0.6s * var(--fx-k, 1)) ease-in-out 3 alternate both, tvScanOut 0.2s linear calc(1.8s * var(--fx-k, 1)) forwards;
 }
 @keyframes tvHold { 0%, 99% { filter: brightness(0.38) saturate(0); transform: scale(0.98); } }
 @keyframes tvScan { from { top: 0; opacity: 1; } to { top: 70%; opacity: 1; } }
+@keyframes tvScanOut { to { visibility: hidden; opacity: 0; } }
 
 /* ---------- 4 動き: 問題が出る（design.fxIn） ---------- */
 .fx-in-rise .q-area, .fx-in-sweep .q-area { animation: tvRise calc(0.45s * var(--fx-k, 1)) ease-out both; }
