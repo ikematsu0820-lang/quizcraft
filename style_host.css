@@ -6343,6 +6343,11 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
     --seg-on-bg: var(--tn-on-bg); --seg-on-c: var(--tn-on-c); --seg-on-sh: none;
 }
 #test-nav .view-dock-seg { display: flex; width: 100%; max-width: 420px; }
+/* 右端の「終える」（テストを終える）— タブとは分けて、地なしの灰色の字 */
+#test-nav { gap: 6px; }
+#test-nav .view-dock-seg { flex: 1 1 auto; min-width: 0; }
+#test-nav .tn-end { flex: none; display: flex; align-items: center; gap: 4px; height: 40px; padding: 0 8px; border: none; border-radius: 8px; background: none; color: #8b8b95; font-family: inherit; font-size: var(--fs-sm); cursor: pointer; white-space: nowrap; }
+#test-nav .tn-end:active { background: rgba(255, 255, 255, 0.06); }
 #test-nav .view-dock-seg button { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; font-size: var(--fs-sm); }
 #test-subnav {
     position: fixed; left: 0; right: 0; bottom: var(--view-dock-h); z-index: 2147483647;

@@ -705,26 +705,16 @@ window.App._showTestNavBar = function (testId, playerCount) {
         <button type="button" role="tab" data-tab="host">${ic('sliders')}<span>司会</span></button>
         <button type="button" role="tab" data-tab="viewer">${ic('monitor')}<span>モニター</span></button>
         <button type="button" role="tab" data-tab="player">${ic('users')}<span>解答者</span></button>
-    </div>`;
+    </div><button type="button" class="tn-end">${ic('exit')}<span>終える</span></button>`;
     const sub = document.createElement('div');
     sub.id = 'test-subnav';
     sub.innerHTML = Array.from({ length: playerCount }, (_, i) => `<button type="button" data-p="${i}">テスト${i + 1}</button>`).join('');
     document.body.appendChild(sub);
     document.body.appendChild(nav);
 
-    // 「テストを終える」は司会者の画面の上の「…」に置く（持ち主の指示）
-    const endBtn = document.createElement('button');
-    endBtn.type = 'button';
-    endBtn.id = 'hc-test-end';
-    endBtn.className = 'hc-back';
-    endBtn.textContent = 'テストを終える';
-    const placeEndBtn = () => {
-        const row = document.getElementById('hc-row');
-        if (row && endBtn.parentNode !== row) row.appendChild(endBtn);
-        try { window.App.HostConsole && window.App.HostConsole.updateMore(); } catch (e) { /* noop */ }
-        return !!row;
-    };
-    const endTimer = setInterval(() => { if (placeEndBtn() || !document.body.contains(nav)) clearInterval(endTimer); }, 500);
+    // 「テストを終える」は、テストの帯の右端に（2026-12-22 持ち主: 司会者の画面の「…」の中では分かりにくかった）
+    //   どの画面（司会・モニター・解答者）からでも見える。司会者の画面の「…」には入れない
+    const endBtn = nav.querySelector('.tn-end');
 
     let cur = 'host';
     let lastPlayer = 0; // 司会・モニターから戻った時は、直前に見ていた解答者
@@ -742,8 +732,7 @@ window.App._showTestNavBar = function (testId, playerCount) {
         if (!await window.App.Dialog.confirm('テストを終えてメニューに戻りますか？', { ok: 'テストを終える' })) return;
         try { window.db.ref(`rooms/${testId}/status`).update({ step: 'host_ended' }); } catch (e) { /* noop */ }
         try { window.App.State.currentRoomId = null; } catch (e) { /* noop */ }
-        clearInterval(endTimer);
-        [endBtn, nav, sub, iframeOverlay].forEach(el => el.remove());
+        [nav, sub, iframeOverlay].forEach(el => el.remove());
         document.body.classList.remove('tn-on', 'tn-sub');
         window.App.TestNav = null;
         const tog = document.getElementById('unified-toggle-container');
@@ -757,7 +746,6 @@ window.App._showTestNavBar = function (testId, playerCount) {
         paint();
         if (tab === 'host') {
             iframeOverlay.style.display = 'none';
-            placeEndBtn();
             return;
         }
         iframeOverlay.style.display = 'block';
