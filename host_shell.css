@@ -554,7 +554,17 @@
 
 /* 答えで開くパネル: 司会者は答えを探して押すので、答えを大きく。下は✕だけ */
 #host-control-view .pbc-tile.say .pbc-no { display: none; }
-#host-control-view .pbc-tile.say .pbc-ans { color: var(--qc-text); font-size: var(--fs-sm); }
+#host-control-view .pbc-tile.say .pbc-ans {
+    color: var(--qc-text); font-size: var(--fs-sm); line-height: 1.25; white-space: normal; word-break: break-all; text-overflow: clip;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3;
+}
+/* 7×7 などマスが細い時（スマホ）: 答えは切らずに折り返す（前は「ア…」「キ…」で、どのマスか分からなかった 2026-12-23 持ち主） */
+#host-control-view .pbc-grid.is-dense { gap: 4px; }
+#host-control-view .pbc-grid.is-dense .pbc-tile.say { min-height: 56px; padding: 6px 2px; }
+#host-control-view .pbc-grid.is-dense .pbc-tile.say .pbc-ans { font-size: var(--fs-xs); }
+#host-control-view .pbc-tile.say .pbc-label { color: var(--qc-dim); -webkit-line-clamp: 1; }
+#host-control-view .pbc-tile.say .pbc-by { width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#host-control-view .pbc-tile.say.own .pbc-by { color: rgba(255, 255, 255, 0.75); }
 #host-control-view .hc-judge-btns.hc-judge-1 { grid-template-columns: 1fr; }
 #host-control-view .pbc-sel:has(> .pbc-none:empty) { visibility: hidden; }
 

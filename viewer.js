@@ -1712,7 +1712,7 @@ window.App.Viewer = {
 
             const card = document.createElement('div');
             card.style.cssText = `position:relative; min-width:0; min-height:0; transform-style:preserve-3d;
-                transition:transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.4s ease, filter 0.4s ease;`;
+                transition:transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);`;
 
             const face = 'position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden; border-radius:1.2cqh; display:flex; flex-direction:column; overflow:hidden;';
             const front = document.createElement('div');
@@ -1841,8 +1841,8 @@ window.App.Viewer = {
         back.style.background = isCorrect ? 'var(--th-good, #e11d2e)' : '#fff';
         if (back._textEl) back._textEl.style.color = isCorrect ? 'var(--th-good-text, #fff)' : '#111';
         // 正解の発表のあと: 外れたカードは暗く、正解のカードの名前に獲得点
-        const card = back.parentElement;
-        if (card) card.classList.toggle('th-wall-dim', revealed && !isCorrect);
+        // 暗くするのは裏面だけ（カードごと薄くすると立体の向きが崩れ、表の名前が裏返しに見えた）
+        back.classList.toggle('th-wall-dim', revealed && !isCorrect);
         const bar = back.firstChild;
         if (bar) {
             let g = bar.querySelector('.th-wall-gain');

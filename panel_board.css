@@ -36,6 +36,10 @@
 /* 番号だけのマス — 上の札の余白は要らない。番号はマスの高さに収める（5段の盤で番号の下半分が切れていた 2026-12-21 試した人） */
 .pbv-panel.pbv-numonly { container-type: size; padding: 0; }
 .pbv-numonly .pbv-big { font-size: min(2em, 64cqh); }
+/* 答えで開くパネル: 番号を出さないので上のすき間はいらない。答えの大きさは panel_board.js（sayAns）がマスに合わせる */
+.pbv-say .pbv-panel:not(.pbv-numonly) { padding: 0.4cqh 0.8cqh; gap: 0.2cqh; }
+.pbv-say .pbv-ans { line-height: 1.18; max-width: 100%; word-break: break-all; }
+.pbv-say .pbv-sub { line-height: 1.1; }
 .pbv-label { font-size: 1em; line-height: 1.2; text-shadow: 0 0.2em 0.4em rgba(0,0,0,0.6); word-break: break-all; }
 /* 長い表の字は小さく・3行まで（済のマスは2行まで） */
 .pbv-label.pbv-long { font-size: 0.7em; }
