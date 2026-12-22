@@ -435,8 +435,8 @@ App.Reveal = {
             a += tiles('judgeCue', [{ v: 'sound', t: '効果音のみ' }, { v: 'big', t: '〇✕を大きく' }, { v: 'big_name', t: '〇✕＋名前' }]);
         }
         let b = R.head('正解者の発表') + R.tiles('rv-winnerShow', [
-            { value: 'with', label: '正解と同時', sub: '名前と獲得点' },
-            { value: 'scores', label: '得点の画面も', sub: '正解のあとに順位' },
+            { value: 'with', label: '正解と同時', sub: '名前と点' },
+            { value: 'scores', label: '得点の画面も', sub: '続けて順位' },
             { value: 'off', label: 'なし', sub: 'テンポ重視' },
         ], this.winnerShow(conf, d));
         if (kind === 'text') b += R.head('表示方法') + tiles('revealStyle', this.STYLES);
