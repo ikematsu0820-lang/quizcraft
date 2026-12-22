@@ -202,8 +202,10 @@ App.HostConsole = {
         // パネル: 解答者がいてパネルを選んだら、下の大きな〇✕で判定する（2026-12-19 持ち主の通し試し — 前は盤面の横の小さな〇✕だけで、お試しでは「このボードを終える」しか出なかった）
         const pb = S && S._pb;
         const pbSel = pb && !pb.finished && pb.sel !== null && pb.sel !== undefined ? pb.panels[pb.sel] : null;
-        const pbWho = pbSel && S.pbAnswerer ? S.pbAnswerer() : null;
-        const show = pb ? !!(pbSel && pbWho)
+        // 答えで開くパネルは、マスを押すと正解なので、下は✕だけ
+        const pbSay = !!(pb && pb.say && !pb.finished);
+        const pbWho = (pbSel || pbSay) && S.pbAnswerer ? S.pbAnswerer() : null;
+        const show = pb ? !!pbWho
             : can && [2, 3].includes(step) && !(S && S._ng) && !auto && !tpOn;
         if (show && bar.classList.contains('hidden')) this._judgeShownAt = Date.now();
         bar.classList.toggle('hidden', !show);
@@ -216,7 +218,14 @@ App.HostConsole = {
         // 1人の答えを判定している間は「正解を表示」を出さない（〇✕のすぐ下にあり、押し間違えやすかった）
         const one = show && !!(S && S.buzzWinner) && !(S.wbOn && S.wbOn('queue'));
         document.getElementById('host-control-view')?.classList.toggle('hc-judging-one', one);
+        bar.querySelector('.hc-judge-ok')?.classList.toggle('hidden', pbSay);
+        bar.querySelector('.hc-judge-btns')?.classList.toggle('hc-judge-1', pbSay);
         if (!show) return;
+        if (pbSay) {
+            bar.querySelector('.hc-judge-who')._h = null;
+            bar.querySelector('.hc-judge-who').innerHTML = `<b>${this.esc(((window.App.Data.players || {})[pbWho] || {}).name || '---')}</b><span>答えのマスを押して正解</span>`;
+            return;
+        }
         if (pb) {
             const nm = ((window.App.Data.players || {})[pbWho] || {}).name || '---';
             const head = pb.board ? `${pbSel.label || ''} ${pbSel.pts ?? ''}点` : `${pb.sel + 1}番${pbSel.label ? ` ${pbSel.label}` : ''}`;
@@ -285,7 +294,7 @@ App.HostConsole = {
         this._statusCb = (snap) => { this._status = snap.val(); this.updatePlace && this.updatePlace(); };
         window.db.ref(`rooms/${room}/status`).on('value', this._statusCb);
     },
-    STUDIO_KEYS: ['_survivalCounted', '_survivalOutQ', '_clearedCount', 'buzzWinner', 'turnIndex', 'turnAdvancedThisQ', '_qWinners', '_wbWinners', 'revealedMultiIndices', '_nominatedId', '_turnTried', '_pclock', '_correctShown', '_answersOpened', '_poolRemaining', 'soloState', '_deskSelected'],
+    STUDIO_KEYS: ['_survivalCounted', '_survivalOutQ', '_clearedCount', 'buzzWinner', 'turnIndex', 'turnAdvancedThisQ', '_qWinners', '_wbWinners', 'revealedMultiIndices', '_nominatedId', '_turnTried', '_pclock', '_correctShown', '_answersOpened', '_poolRemaining', 'soloState', '_deskSelected', '_pb'],
     snapshot: function (label) {
         const S = this.S();
         if (!S || !this.room()) return;
@@ -370,6 +379,8 @@ App.HostConsole = {
                     if ((window.App.Data.currentConfig || {}).mode === 'buzz' && S._timerConf().pauseOnBuzz) S.pauseTimer();
                 }
                 if (S._deskPlayers && S.renderAnswerDesk) S.renderAnswerDesk(S._deskPlayers);
+                // パネルの盤も、控えた時点に描き直す（始まる前まで戻したら盤を片づける）
+                if (S._pb && S.pbRefresh) S.pbRefresh(); else if (S.renderPanelConsole) S.renderPanelConsole();
                 this._restoring = false;
                 window.App.Ui.showToast(`「${h.label}」を取り消しました`);
             }, 60);
@@ -682,7 +693,6 @@ App.HostConsole = {
         const q = (window.App.Data.studioQuestions || [])[window.App.State.currentQIndex] || {};
         return /^assoc/.test(q.type || '') ? 'ヒントを開く' : '答えを開く';
     });
-    if (S.pbJudge) H.wrap('pbJudge', function (ok) { return ok ? '〇の判定' : '✕の判定'; });
     // 新しいセットを読み込んだら控えは捨てる
     ['startRoom', 'quickStart', 'quickStartProg'].forEach(n => after(n, function () { H.history = []; H.updateBack(); }));
     after('enterHostMode', function () { H.mount(); setTimeout(() => H.autoMonitor(), 300); });

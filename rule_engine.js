@@ -32,6 +32,7 @@ App.RuleEngine = {
         const isAssoc = !!(firstType.startsWith('assoc') || qType.startsWith('assoc'));
         // パネル指名モード（panel_board.js）— 口頭で「◯番、答え」と言い、司会者が判定する
         const isPanel = qs.some(q => q && q.panel && (q.type === 'choice' || String(q.type || '').startsWith('multi')));
+        const panelSay = isPanel && qs.every(q => q && q.panel && q.panelSay); // 答えを言うと、そのマスが開く
         const autoJudge = this.AUTO_JUDGE_TYPES.includes(firstType) && !isDobon && !isPanel;
         // 答え方 — 口頭（司会者が判定）／手書き（司会者が判定）／ボタン（自動で判定）
         const answerBy = (isOral || isPanel) ? 'oral' : (autoJudge || isDobon || isBlackjack) ? 'button' : 'written';
@@ -51,7 +52,7 @@ App.RuleEngine = {
             wbPushFirst: writtenBuzz && conf.wbTiming === 'push_first',
             mode: (conf && conf.mode) || 'normal',
             gameType: (conf && conf.gameType) || 'score',
-            firstType, qType, isDobon, isBlackjack, isOral, isMulti, isAssoc, autoJudge, answerBy, isPanel,
+            firstType, qType, isDobon, isBlackjack, isOral, isMulti, isAssoc, autoJudge, answerBy, isPanel, panelSay,
             isPlainChoice: firstType === 'choice' && !isDobon,
             // 1人ずつ答える（早押し・順番・指名）
             oneByOne: ['buzz', 'turn', 'nominate', 'solo'].includes((conf && conf.mode) || 'normal'),
@@ -685,6 +686,7 @@ App.RuleEngine = {
         const ctx = this.context(c, questions);
         if (ctx.isDobon) return '順番に1人ずつ、選択肢を1つ選びます。ダウト（はずれ）を選んだら、その問題は終わりです。';
         if (ctx.isBlackjack) return '順番に1人ずつ項目を選び、合計を目標の数に近づけます。';
+        if (ctx.panelSay) return ctx.mode === 'buzz' ? '分かったら PUSH! を押し、答えは口頭。当たると、そのマスが開きます。' : '自分の番に、答えを口頭で。当たると、そのマスが開きます。';
         if (ctx.isPanel) return ctx.mode === 'buzz' ? '分かったら PUSH! を押し、パネルの番号と答えを口で言います。' : '自分の番が来たら、パネルの番号と答えを口で言います。';
         const parts = [];
         if (ctx.mode === 'buzz') {
@@ -721,7 +723,8 @@ App.RuleEngine = {
         // 正解
         const st = c.scoreType || 'uniform';
         let gain;
-        if (ctx.isPanel) gain = `解答者は「◯番、答え」とパネルを指名し、正解したら${c.panelScore === 'count' ? 'そのパネルを取る（取った枚数が得点）' : 'そのパネルの点'}${c.panelFlip ? '。縦・横・斜めではさんだ相手のパネルは自分の色に' : ''}`;
+        if (ctx.panelSay) gain = `言った答えが盤にあれば、そのマスが開いて${c.panelScore === 'count' ? '1枚（開けた枚数が得点）' : 'マスの点'}`;
+        else if (ctx.isPanel) gain = `解答者は「◯番、答え」とパネルを指名し、正解したら${c.panelScore === 'count' ? 'そのパネルを取る（取った枚数が得点）' : 'そのパネルの点'}${c.panelFlip ? '。縦・横・斜めではさんだ相手のパネルは自分の色に' : ''}`;
         else if (c.gameType === 'timerace') gain = '正解した数を数える';
         else if (c.gameType === 'territory') gain = '開いたマスの問題に正解すると、そのマスを取れる（マスの枚数が得点）';
         else if (st === 'ranked') gain = '早く正解するほど高い点';

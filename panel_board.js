@@ -178,7 +178,7 @@ App.PanelBoard = {
             document.getElementById('creator-view')?.classList.toggle('pbq-title', !!on);
             const qt = document.getElementById('question-text');
             if (!qt) return;
-            if (on) { if (!qt.dataset.ph0) qt.dataset.ph0 = qt.placeholder; qt.placeholder = 'タイトル'; qt.rows = 1; qt.style.removeProperty('height'); }
+            if (on) { if (!qt.dataset.ph0) qt.dataset.ph0 = qt.placeholder; qt.placeholder = this.sayQ ? '問題文' : 'タイトル'; qt.rows = 1; qt.style.removeProperty('height'); }
             else if (qt.dataset.ph0) { qt.placeholder = qt.dataset.ph0; delete qt.dataset.ph0; }
         };
         markBoard(false);
@@ -302,6 +302,8 @@ App.PanelBoard = {
         const container = document.getElementById('creator-form-container');
         if (!container) return;
         this.panelQ = !!(data && data.panelQ);
+        // 答えで開く: パネルは選ばず、言った答えのマスが開く（2026-12-22 持ち主の希望 — 場所も問題の一部）
+        this.sayQ = !this.panelQ && !!(data && data.panelSay);
         const panels = (data && Array.isArray(data.panels) && data.panels.length) ? data.panels
             : (data && Array.isArray(data.c) && data.c.filter(Boolean).length) ? data.c.filter(Boolean).map(a => ({ label: '', answer: a, pts: '' }))
             : Array.from({ length: 2 }, () => ({ label: '', answer: '', pts: '' })); // 最初は2つ（足すのは「＋」で）
@@ -320,13 +322,24 @@ App.PanelBoard = {
         const step = document.createElement('div');
         step.id = 'pb-step-seg';
         step.className = 'pb-step-seg';
-        step.innerHTML = `<div class="seg-ctl" role="radiogroup" aria-label="めくり方">${[[false, '表→答え'], [true, '表→問題→答え']].map(([v, t]) =>
-            `<button type="button" role="radio" aria-checked="${v === this.panelQ}" data-q="${v ? 1 : 0}" class="${v === this.panelQ ? 'on' : ''}">${t}</button>`).join('')}</div>`;
+        const now = this.sayQ ? 'say' : this.panelQ ? '1' : '0';
+        step.innerHTML = `<div class="seg-ctl" role="radiogroup" aria-label="めくり方">${[['0', '表→答え'], ['1', '表→問題→答え'], ['say', '答えで開く']].map(([v, t]) =>
+            `<button type="button" role="radio" aria-checked="${v === now}" data-q="${v}" class="${v === now ? 'on' : ''}">${t}</button>`).join('')}</div>`;
         step.querySelectorAll('button').forEach(btn => { btn.onclick = () => {
-            const want = btn.dataset.q === '1';
-            if (want === this.panelQ) return;
+            const want = btn.dataset.q;
+            if (want === now) return;
             const cur = C._readFormDataForPreview();
-            C.renderForm('multi_oral', { ...cur, type: 'multi_oral', panel: true, panelQ: want });
+            // 答えで開く時は、はさんで裏返すを外して始める（ルールで付け直せる）。戻したら元どおり
+            const conf = window.App.Data.currentConfig || {};
+            if (want === 'say' && conf.panelFlip) {
+                const d = window.App.Data.currentDesign || (window.App.Data.currentDesign = {});
+                const sz = this.boardSize();
+                if (!this.gridCols(d)) { d.gridRows = sz.rows; d.gridCols = sz.cols; } // 盤面の大きさ（5×5）はそのまま
+                conf.panelFlip = null; this._sayFlip = true;
+            } else if (now === 'say' && this._sayFlip) { conf.panelFlip = true; this._sayFlip = false; }
+            C.renderForm('multi_oral', { ...cur, type: 'multi_oral', panel: true, panelQ: want === '1', panelSay: want === 'say' });
+            try { C.renderRulesSection && C.renderRulesSection(); } catch (e) { /* noop */ }
+            try { window.App.PlayStyle && window.App.PlayStyle.updateChip(); } catch (e) { /* noop */ }
         }; });
         container.appendChild(step);
         container.appendChild(this.sizeRow(list));
@@ -350,6 +363,7 @@ App.PanelBoard = {
         // 書き方の補足は短く2行に（前は1行に詰め込んでいて読みにくかった）
         const hint = mk(`<span class="pb-hint" style="flex:1 1 100%; color:#64748b; font-size:var(--fs-sm); white-space:normal; line-height:1.6;">${this.panelQ
             ? 'パネルを選ぶと問題を表示、正解で答えに裏返る<br>点が空欄ならルールの配点'
+            : this.sayQ ? '言った答えのマスが開く<br>表はヒント（空欄なら？）<br>点が空欄ならルールの配点'
             : '表が空欄なら番号を表示<br>点が空欄ならルールの配点'}</span>`);
         // パネルの配置（行数×列数）は盤面の上の「縦×横」で決める（sizeRow）
         if (outside) { [paste, hint].filter(Boolean).forEach(el => outside.appendChild(el)); outside.classList.remove('hidden'); }
@@ -915,7 +929,7 @@ App.PanelBoard = {
             <span class="pb-tag pb-tag-ans">裏</span>
             <textarea rows="1" class="pb-answer grow-ta" placeholder="裏：答え（正解で出る）" style="flex:1; min-width:0; ${inp} color:#86efac !important;">${e(p.answer)}</textarea>` : `
             <span class="pb-tag pb-tag-front">表</span>
-            <textarea rows="1" class="pb-label grow-ta" placeholder="表：問題（任意）" style="flex:1; min-width:0; ${inp}">${e(p.label)}</textarea>
+            <textarea rows="1" class="pb-label grow-ta" placeholder="${this.sayQ ? '表：ヒント（任意）' : '表：問題（任意）'}" style="flex:1; min-width:0; ${inp}">${e(p.label)}</textarea>
             <span class="pb-tag pb-tag-back">裏</span>
             <textarea rows="1" class="pb-answer grow-ta" placeholder="裏：答え" style="flex:1; min-width:0; ${inp} color:#86efac !important;">${e(p.answer)}</textarea>`}
             <input type="number" class="pb-pts" placeholder="点" value="${e(p.pts)}" style="flex:0 0 46px; width:46px; ${inp} text-align:right !important; color:var(--qc-accent) !important;">
@@ -1022,6 +1036,7 @@ App.PanelBoard = {
         q.panels = panels;
         if (q.type === 'multi_written') q.type = 'multi_oral'; // パネルは口で答える
         q.panelQ = this.panelQ || null;
+        q.panelSay = (!this.board && this.sayQ) || null;
         q.panelStyle = this.board ? 'board' : null;
         // 盤面の上に出す題（問題文の欄）。空ならパネル
         if (this.board && !String(q.q || '').trim()) q.q = 'パネル';
@@ -1063,6 +1078,7 @@ App.PanelBoard = {
                 })(),
                 panelQ: !!q.panelQ,
                 board: q.panelStyle === 'board',
+                say: q.panelStyle !== 'board' && !!q.panelSay,
                 status: {},
                 colors: {},
                 sel: null,
@@ -1072,11 +1088,11 @@ App.PanelBoard = {
                 revealAll: false,
                 wrongMode: pWrong === 'close' ? 'close' : 'keep',
                 // 前に正解した人が次のパネルを選ぶ（早押し・指名で、解答者がまだいない時）
-                pickWinner: pPick === 'winner',
+                pickWinner: pPick === 'winner' && !q.panelSay,
                 // 1列そろったら +◯点（9枚なら3×3に並べる）
                 lineBonus: q.panelStyle === 'board' ? 0 : (parseInt(pLine) || 0),
                 // 番号のパネル: 正解後の表（答え／済／正解）・画像を表に・得点（パネルの点／枚数）・はさんで裏返す（前の陣取りパネル）
-                openShow: q.panelStyle === 'board' ? 'answer' : (['done', 'ok'].includes(conf.panelOpen) ? conf.panelOpen : 'answer'),
+                openShow: q.panelStyle === 'board' || q.panelSay ? 'answer' : (['done', 'ok'].includes(conf.panelOpen) ? conf.panelOpen : 'answer'),
                 imgFront: q.panelStyle !== 'board' && !!conf.panelImgFront,
                 countScore: q.panelStyle !== 'board' && conf.panelScore === 'count',
                 flip: q.panelStyle !== 'board' && !!conf.panelFlip,
@@ -1120,6 +1136,7 @@ App.PanelBoard = {
                 pb: {
                     theme: pb.theme,
                     board: pb.board || null,
+                    say: pb.say || null,
                     // 答えは開いたパネルの分だけ送る（解答者の端末から見えないように）
                     panels: pb.panels.map((p, i) => {
                         const s = pb.status[i] || {};
@@ -1171,6 +1188,7 @@ App.PanelBoard = {
             if (!pb || pb.finished) return;
             const s = pb.status[idx];
             if (s && (s.r === 'ok' || s.r === 'closed')) return;
+            if (pb.say) { this.pbJudge(true, false, idx); return; } // 答えで開く: 言った答えのマスを押したら正解
             pb.sel = pb.sel === idx ? null : idx;
             this.pbPush();
             this.renderPanelConsole();
@@ -1188,7 +1206,7 @@ App.PanelBoard = {
         // 解答者が自分の端末で番号を押した（players/{id}/pbPick）
         processPanelPick: function (players) {
             const pb = this._pb;
-            if (!pb || pb.finished) return;
+            if (!pb || pb.finished || pb.say) return;
             const cur = this.pbAnswerer() || this.pbChooser();
             const pick = cur && players && players[cur] && players[cur].pbPick;
             if (!pick) return;
@@ -1203,13 +1221,15 @@ App.PanelBoard = {
         },
 
         // 〇／✕（timeout … 持ち時間切れ。パネル未選択でも誤答として進める）
-        pbJudge: function (ok, timeout) {
+        //   sayIdx … 答えで開く時に、司会者が押したマス
+        pbJudge: function (ok, timeout, sayIdx) {
             const pb = this._pb;
             if (!pb || pb.finished) return;
             const pid = this.pbAnswerer();
             if (!pid) { App.Ui.showToast('解答者がいません'); return; }
-            const idx = pb.sel;
-            if (idx === null && !timeout) { App.Ui.showToast('解答者が言ったパネルを押してから判定'); return; }
+            const idx = pb.say ? (ok && sayIdx !== undefined ? sayIdx : null) : pb.sel;
+            if (pb.say && ok && idx === null) { App.Ui.showToast('言った答えのマスを押して正解'); return; }
+            if (idx === null && !timeout && !pb.say) { App.Ui.showToast('解答者が言ったパネルを押してから判定'); return; }
             const roomId = App.State.currentRoomId;
             const conf = App.Data.currentConfig || {};
             const q = App.Data.studioQuestions[App.State.currentQIndex] || {};
@@ -1388,7 +1408,7 @@ App.PanelBoard = {
                 const done = s.r === 'ok' || s.r === 'closed';
                 const sel = pb.sel === i;
                 const oc = s.r === 'ok' && s.pid && pb.colors && pb.colors[s.pid] !== undefined ? App.PanelBoard.OWN_COLORS[pb.colors[s.pid] % App.PanelBoard.OWN_COLORS.length] : null;
-                const st = oc ? ' own' : s.r === 'ok' ? ' ok' : s.r === 'closed' ? ' closed' : sel ? ' sel' : '';
+                const st = (pb.say ? ' say' : '') + (oc ? ' own' : s.r === 'ok' ? ' ok' : s.r === 'closed' ? ' closed' : sel ? ' sel' : '');
                 // パネルは表に点を大きく（ジャンルは上の帯）。番号の横に点、問題文は2行まで（2026-12-20 16時）
                 const face = pb.board
                     ? `<div class="pbc-pts">${esc(p.pts ?? '')}</div>`
@@ -1410,7 +1430,7 @@ App.PanelBoard = {
                 grid = pb.panels.map((p, i) => btn(p, i)).join('');
             }
             const selPanel = pb.sel !== null ? pb.panels[pb.sel] : null;
-            const canJudge = !pb.finished && pid && selPanel;
+            const canJudge = !pb.finished && pid && (selPanel || pb.say);
             // 指名: 名前を押して解答者を決める（前は参加者リストを開いて名前のカードを押す必要があった）
             const nomRow = (mode === 'nominate' && !pb.finished) ? `<div class="pb-nom">
                     <span class="pb-nom-h">${pid ? '解答者' : '解答者を指名'}</span>
@@ -1422,7 +1442,7 @@ App.PanelBoard = {
                 <div class="pbc-grid" style="grid-template-columns:repeat(${cols}, minmax(0, 1fr));">${grid}</div>
                 <div class="pbc-foot"${pb.finished ? ' hidden' : ''}><!-- ボードを終えたら判定の並びは出さない（前は灰色の〇✕が押せそうに残っていた） -->
                     <div class="pbc-sel">
-                        ${selPanel ? `<b>${pb.board ? `${esc(selPanel.label)} ${esc(selPanel.pts ?? '')}点` : `${pb.sel + 1}番`}</b> ${pb.board ? '' : esc(selPanel.label)}${pb.panelQ && selPanel.pq ? `<div class="pbc-pq">${esc(selPanel.pq)}</div>` : ' '}<span class="pbc-a">${esc(selPanel.answer)}</span>` : '<span class="pbc-none">パネル未選択</span>'}
+                        ${selPanel ? `<b>${pb.board ? `${esc(selPanel.label)} ${esc(selPanel.pts ?? '')}点` : `${pb.sel + 1}番`}</b> ${pb.board ? '' : esc(selPanel.label)}${pb.panelQ && selPanel.pq ? `<div class="pbc-pq">${esc(selPanel.pq)}</div>` : ' '}<span class="pbc-a">${esc(selPanel.answer)}</span>` : `<span class="pbc-none">${pb.say ? '' : 'パネル未選択'}</span>`}
                     </div>
                     <button type="button" id="pb-ok" class="pbc-j ok" ${canJudge ? '' : 'disabled'} aria-label="正解">〇</button>
                     <button type="button" id="pb-ng" class="pbc-j ng" ${canJudge ? '' : 'disabled'} aria-label="不正解">✕</button>
@@ -1486,9 +1506,9 @@ App.PanelBoard = {
                             const img = q.panels && q.panels[i] && q.panels[i].img;
                             // 画像を表に: 開く前から画像。済・正解: 表のまま判を押す
                             const faceImg = pb.imgFront && img ? `<img class="pbv-img pbv-face-img" src="${img}" alt="">` : '';
-                            const face = faceImg || (p.label ? `<span class="pbv-label${labelCls}">${esc(p.label)}</span>` : `<span class="pbv-big">${i + 1}</span>`);
+                            const face = faceImg || (p.label ? `<span class="pbv-label${labelCls}">${esc(p.label)}</span>` : `<span class="pbv-big">${pb.say ? '？' : i + 1}</span>`);
                             return `<div class="pbv-panel ${cls}${p.c ? ' own' : ''}${isSel ? ' sel' : ''}${inLine ? ' line' : ''}${p.stamp ? ' stamped' : ''}${faceImg ? ' imgface' : ''}${!p.label && !faceImg && !p.stamp && (p.answer === null || p.answer === undefined) ? ' pbv-numonly' : ''}${anim}"${p.c ? ` style="--own:${p.c}"` : ''}>
-                                ${p.label || faceImg || (p.answer !== null && p.answer !== undefined) ? `<span class="pbv-no">${i + 1}</span>` : ''}
+                                ${!pb.say && (p.label || faceImg || (p.answer !== null && p.answer !== undefined)) ? `<span class="pbv-no">${i + 1}</span>` : ''}
                                 ${!pb.board && !pb.countScore && p.pts !== null && p.pts !== undefined && p.pts !== '' && !isNaN(Number(p.pts)) ? `<span class="pbv-pts">${esc(p.pts)}点</span>` : ''}
                                 ${p.stamp ? `${faceImg || p.label ? face : ''}<span class="pbv-stamp">${esc(p.stamp)}</span>${p.by && p.r === 'ok' ? `<span class="pbv-sub">${esc(p.by)}</span>` : ''}`
                                 : p.answer !== null && p.answer !== undefined
@@ -1506,6 +1526,7 @@ App.PanelBoard = {
                     </div>` : ''}
                     ${App.PanelBoard.legendHtml(pb, esc, 'pbv-legend') || '<div class="pbv-legend"></div>'}
                     <div class="pbv-foot">${pb.finished ? (pb.revealAll ? '答え' : 'ボード終了') : st.currentAnswererName ? `解答者 <b>${esc(st.currentAnswererName)}</b>` : st.isBuzzActive ? '早押し受付中' : pb.chooser ? `次のパネル <b>${esc(pb.chooserName || '')}</b>` : ''}</div>
+                    ${fresh && pb.say && last.ok === false ? `<div class="pbv-miss"><b>✕</b><small>${esc(last.name)}</small></div>` : ''}
                     ${fresh && last.line ? `<div class="pbv-line"><span>1列そろった</span><b>+${esc(last.lineBonus)}点</b><small>${esc(last.name)}</small></div>` : ''}
                 </div>`;
         },
@@ -1555,6 +1576,11 @@ App.PanelBoard = {
 
 // 出題者画面・モニターに足す
 if (window.App.Studio) Object.assign(window.App.Studio, App.PanelBoard.studio);
+// 「1つ戻る」— 判定とパスの前に控える（前は host_console.js で包もうとしていたが、読み込みがこのファイルより先で効かず、パネルでは第1問の頭まで戻っていた）
+if (window.App.HostConsole && window.App.Studio) {
+    window.App.HostConsole.wrap('pbJudge', function (ok) { return ok ? '〇の判定' : '✕の判定'; });
+    window.App.HostConsole.wrap('pbPass', 'パス');
+}
 if (window.App.Viewer) Object.assign(window.App.Viewer, App.PanelBoard.viewer);
 
 // 作成画面のフック
@@ -1641,6 +1667,7 @@ function renderPlayerPanelBoard(st, p) {
     const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     const panels = pb.panels || [];
     const picker = !pb.finished && pb.chooser === myPlayerId && (pb.sel === null || pb.sel === undefined);
+    const say = !!pb.say; // 答えで開く: パネルは押さず、答えを口で言う
     const mine = (st.currentAnswerer === myPlayerId || picker) && !pb.finished;
     const out = p.isAlive === false || p.cleared;
     let status;
@@ -1672,8 +1699,8 @@ function renderPlayerPanelBoard(st, p) {
         const done = pp.r === 'ok' || pp.r === 'closed';
         const sel = pb.sel === i && !done;
         const face = pp.stamp ? `${pp.label ? esc(pp.label) + ' ' : ''}${esc(pp.stamp)}` : pp.answer !== null && pp.answer !== undefined ? esc(pp.answer) : pb.board ? esc(pp.pts ?? '') : (pp.label ? esc(pp.label) : '？');
-        return `<button type="button" class="pbp-panel ${pp.r || ''} ${pp.c ? 'own' : ''} ${sel ? 'sel' : ''}" data-i="${i}" ${!mine || done ? 'disabled' : ''}${pp.c ? ` style="--own:${pp.c}"` : ''}>
-            ${pb.board ? '' : `<span class="pbp-no">${i + 1}</span>`}
+        return `<button type="button" class="pbp-panel ${pp.r || ''} ${pp.c ? 'own' : ''} ${sel ? 'sel' : ''}" data-i="${i}" ${!mine || done || say ? 'disabled' : ''}${pp.c ? ` style="--own:${pp.c}"` : ''}>
+            ${pb.board || say ? '' : `<span class="pbp-no">${i + 1}</span>`}
             ${!pb.board && !pb.countScore && pp.pts !== null && pp.pts !== undefined && pp.pts !== '' && !isNaN(Number(pp.pts)) ? `<span class="pbp-pts">${esc(pp.pts)}点</span>` : ''}
             <span class="pbp-label">${face}</span>
         </button>`;

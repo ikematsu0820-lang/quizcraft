@@ -540,3 +540,9 @@
 #host-control-view .hc-monitor-head { display: flex; align-items: center; justify-content: space-between; min-height: 32px; margin: 0 0 6px; color: var(--qc-sub); font-size: var(--fs-xs); font-weight: 400; }
 #host-control-view .hc-monitor-head .hc-btn { height: 32px; padding: 0 4px; border: none; border-radius: 8px; background: none; color: var(--qc-accent); font-size: var(--fs-sm); font-weight: 400; cursor: pointer; }
 #host-control-view .hc-monitor.on .hc-monitor-frame { border: none; border-radius: 14px; max-height: none; }
+
+/* 答えで開くパネル: 司会者は答えを探して押すので、答えを大きく。下は✕だけ */
+#host-control-view .pbc-tile.say .pbc-no { display: none; }
+#host-control-view .pbc-tile.say .pbc-ans { color: var(--qc-text); font-size: var(--fs-sm); }
+#host-control-view .hc-judge-btns.hc-judge-1 { grid-template-columns: 1fr; }
+#host-control-view .pbc-sel:has(> .pbc-none:empty) { visibility: hidden; }

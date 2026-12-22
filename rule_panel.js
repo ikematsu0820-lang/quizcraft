@@ -681,7 +681,9 @@ App.RulePanel = {
             wire(d);
         };
         // 次のパネル — 早押し・指名の時だけ（順番などは次に答える人が決まっている）
-        if (conf.mode === 'buzz' || conf.mode === 'nominate') {
+        // 答えで開くパネルは、パネルを選ばず、開いたら必ず答えが出る — 選べない物は出さない
+        const say = !!ctx.panelSay || !!(PB && PB.active && PB.sayQ && document.getElementById('pb-list'));
+        if (!say && (conf.mode === 'buzz' || conf.mode === 'nominate')) {
             add('creator-inline-mode-body', this.head('パネル') + this.row('次のパネル', this.select('rp-pb-pick', [
                 { v: 'answerer', t: '解答者' },
                 { v: 'winner', t: '直前の正解者' },
@@ -692,16 +694,17 @@ App.RulePanel = {
         // 番号のパネル: 正解後の表（答え／済／正解）・画像の位置（画像のあるパネルがある時だけ）
         if (!board) {
             const hasImg = [...document.querySelectorAll('.pb-row')].some(r => r._img);
-            add('creator-inline-mode-body', this.head('パネルの表') + this.row('正解後', this.select('rp-pb-open', [
+            if (!say || hasImg) add('creator-inline-mode-body', this.head('パネルの表') + (say ? '' : this.row('正解後', this.select('rp-pb-open', [
                 { v: 'answer', t: '答え' },
                 { v: 'done', t: '済' },
                 { v: 'ok', t: '正解' },
-            ], ['done', 'ok'].includes(conf.panelOpen) ? conf.panelOpen : 'answer'))
+            ], ['done', 'ok'].includes(conf.panelOpen) ? conf.panelOpen : 'answer')))
                 + (hasImg ? this.row('画像', this.select('rp-pb-img', [
                     { v: 'open', t: '開いた時' },
                     { v: 'front', t: '表' },
                 ], conf.panelImgFront ? 'front' : 'open')) : ''), (d) => {
-                d.querySelector('#rp-pb-open').onchange = (e) => { conf.panelOpen = e.target.value === 'answer' ? null : e.target.value; this.soft(); };
+                const op = d.querySelector('#rp-pb-open');
+                if (op) op.onchange = (e) => { conf.panelOpen = e.target.value === 'answer' ? null : e.target.value; this.soft(); };
                 const im = d.querySelector('#rp-pb-img');
                 if (im) im.onchange = (e) => { conf.panelImgFront = e.target.value === 'front' || null; this.soft(); };
             });
@@ -725,6 +728,7 @@ App.RulePanel = {
                 d.querySelector('#rp-pb-line').onchange = (e) => { conf.panelLine = this.readNum(e.target, 0, 0, 999); this.changed(); };
             });
         }
+        if (say) return; // 答えで開くパネルは、誤答しても閉じるパネルが無い
         // 誤答したパネル
         add('creator-inline-wrong-body', this.head('パネル') + this.row('誤答後', this.select('rp-pb-wrong', [
             { v: 'keep', t: '残す' },

@@ -187,6 +187,13 @@ App.Trial = {
                     // 途中で打ち切る「正解を表示」も（本番は判定の下に出ている。前はお試しで押せず、全部当たるまで終われなかった）
                     if (main && main.offsetParent !== null && /正解を表示/.test(main.textContent || '')) btns.push({ t: '正解を表示', cls: 'sub', el: main, k: 'main' });
                 }
+                // 答えで開くパネル: まだ開いていないマスの答えを札で
+                if (S && S._pb && S._pb.say) {
+                    btns = [...S._pb.panels.map((p, i) => ({ p, i })).filter(x => !x.p.blank && x.p.answer && !(S._pb.status[x.i] || {}).r)
+                        .map(x => ({ t: `〇 ${x.p.answer}`, cls: 'okj', run: () => S.pbSelect(x.i), k: 'ps' + x.i })),
+                        { t: '✕ 不正解', cls: 'ngj', el: judge.querySelector('.hc-judge-ng'), k: 'ng' }];
+                    if (main && main.offsetParent !== null) btns.push({ t: main.innerText.replace(/\s+/g, ' ').trim(), cls: 'sub', el: main, k: 'main' });
+                }
             } catch (e) { /* noop */ }
         } else if (main && main.offsetParent !== null) {
             mode = 'main';
@@ -250,7 +257,7 @@ App.Trial = {
             if (pb && !pb.finished && (pb.sel === null || pb.sel === undefined) && mode !== 'dlg' && !hint && S.pbAnswerer) {
                 const pid = S.pbAnswerer();
                 const nm = pid && ((W.App.Data.players || {})[pid] || {}).name;
-                if (nm) hint = `${nm} さんがパネルを選択中`;
+                if (nm && !pb.say) hint = `${nm} さんがパネルを選択中`;
             }
         } catch (e) { /* noop */ }
         // 連想: 本番は司会者の画面でヒントを押して開く。お試しは司会者の画面が見えないので「次のヒントを開く」をここに（F15）

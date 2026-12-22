@@ -376,7 +376,7 @@ textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
 .pbg-size { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; margin: 0 0 10px; }
 .pbg-size .pbg-size-k { color: #c9c9cf; font-size: var(--fs-sm); }
 .pbg-size .pbg-size-n { margin-left: auto; color: #8b8b94; font-size: var(--fs-sm); }
-#creator-view #creator-form-container .pbg-size .rp-num input { width: 44px; border: none; background: transparent; box-shadow: none; }
+#creator-view #creator-form-container .pbg-size .rp-num input { width: 44px; margin: 0; border: none; background: transparent; box-shadow: none; }
 
 /* 長押しで動かす（cellDrag） */
 .pbg-cell[data-k], .pbg-cell[data-i] { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
@@ -387,3 +387,9 @@ textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
 .pb-step-seg { margin: 0 0 10px; }
 .pb-step-seg .seg-ctl { display: flex; }
 .pb-step-seg .seg-ctl button { flex: 1 1 0; min-height: 36px; font-size: var(--fs-sm); cursor: pointer; }
+
+/* 答えで開くパネル: 盤に無い答えだった時の✕（少し出して消える） */
+.pbv-miss { position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; animation: pbvMiss 1.6s ease-out forwards; }
+.pbv-miss b { color: #ef4444; font-size: 48cqh; line-height: 1; text-shadow: 0 1cqh 3cqh rgba(0, 0, 0, 0.8); }
+.pbv-miss small { color: #fff; font-size: 6cqh; text-shadow: 0 0.4cqh 1cqh #000; }
+@keyframes pbvMiss { 0% { opacity: 0; transform: scale(1.4); } 12% { opacity: 1; transform: none; } 75% { opacity: 1; } 100% { opacity: 0; } }

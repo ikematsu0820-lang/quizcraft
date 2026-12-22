@@ -1153,6 +1153,7 @@ App.CreatorMobile = {
                     theme: q.q || '', seq: 0, sel: first >= 0 ? first : null, finished: open, revealAll: open,
                     selQ: first >= 0 ? q.panels[first].pq : null,
                     board: isBoard || null,
+                    say: q.panelSay || null,
                     panels: q.panels.map(p => (p.blank ? { blank: true, r: 'closed' } : { label: p.label, pts: p.pts ?? null, r: null, answer: open ? p.answer : null })),
                 };
                 V.renderPanelBoard(stage, main, { step: 'panelboard', pb }, q);
