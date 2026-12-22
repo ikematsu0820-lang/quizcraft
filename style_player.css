@@ -1455,9 +1455,6 @@
     #player-game-view .result-judge .result-symbol { font-size: 64px; margin-bottom: 6px; }
     #player-game-view .result-judge .result-badge { font-size: 1.1em; padding: 6px 18px; }
     #player-game-view .result-answers { flex: 1; min-width: 0; }
-    #player-game-view .result-answers > div { padding: 10px 12px !important; margin-top: 0 !important; }
-    #player-game-view .result-answers > div + div { margin-top: 8px !important; }
-    #player-game-view .result-correct-box > div:last-child { font-size: 1.4em !important; }
 
     /* 待機画面: タイトルを詰めて、入室した人の名前も画面内に */
     #player-game-view .prep-display-box { margin: 6px auto !important; gap: 4px !important; }
@@ -2197,8 +2194,11 @@ body.written-buzz .buzz-btn.buzz-round { --dome: clamp(96px, min(28vw, 18vh), 14
 .pl-medal.is-hidden { background: #28282e; box-shadow: none; color: #71717a; }
 
 /* 最終結果 — ランプ「結果発表」・自分の順位のメダル・点・上位の一覧（自分の行は金の地） */
-.overlay-ranking { position: fixed; inset: 0; z-index: 5000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px 20px calc(24px + env(safe-area-inset-bottom, 0px)); box-sizing: border-box; background: radial-gradient(120% 60% at 50% 0%, #221d10 0%, #0d0c0b 48%, #070709 100%); color: #f4f4f5; text-align: center; overflow-y: auto; }
+.overlay-ranking { position: fixed; inset: 0; z-index: 5000; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 10px; padding: 24px 20px calc(24px + env(safe-area-inset-bottom, 0px)); box-sizing: border-box; background: radial-gradient(120% 60% at 50% 0%, #221d10 0%, #0d0c0b 48%, #070709 100%); color: #f4f4f5; text-align: center; overflow-y: auto; }
 .overlay-ranking.hidden { display: none; }
+/* 中身が画面より高い時も上が切れないように（真ん中寄せは余白の auto で） */
+.overlay-ranking > :first-child { margin-top: auto; }
+.overlay-ranking > :last-child { margin-bottom: auto; }
 .overlay-ranking .rank-title { display: inline-flex; align-items: center; gap: 8px; height: 34px; margin: 0 0 10px; padding: 0 16px; border-radius: 17px; background: rgba(232, 199, 111, 0.16); color: var(--pl-gold2, #e8c76f); font-size: 14px; font-weight: 700; letter-spacing: 0.06em; }
 .overlay-ranking > div[data-text="Player.RankYou"] { display: none; }
 .overlay-ranking .my-rank { display: flex; justify-content: center; min-height: 120px; align-items: center; font-size: 40px; font-weight: 900; color: #f4f4f5; }
@@ -2248,8 +2248,10 @@ body.written-buzz .buzz-btn.buzz-round { --dome: clamp(96px, min(28vw, 18vh), 14
 /* 数字予想: 黒い表示板に金の数字と、数字のキー */
 #player-game-view .kb-answer.is-near { flex-direction: column; gap: 12px; }
 #player-game-view .kb-near-disp { display: flex; align-items: center; gap: 8px; min-height: 104px; padding: 0 20px; border-radius: 20px; background: #050506; box-shadow: inset 0 3px 12px rgba(0, 0, 0, 0.8), 0 0 0 1px #24242a; }
-#player-game-view .kb-near-disp .kb-answer-input { height: auto; padding: 0; border: none; background: none; text-align: right; font-family: var(--pl-num, sans-serif); font-size: clamp(44px, 14vw, 72px); font-weight: 600; color: var(--pl-gold2, #e8c76f); letter-spacing: 0.04em; text-shadow: 0 0 18px rgba(232, 199, 111, 0.45); caret-color: var(--pl-gold2, #e8c76f); }
-#player-game-view .kb-near-disp .kb-answer-input::placeholder { color: #3f3f46; text-shadow: none; }
+#player-game-view .kb-near-disp { position: relative; justify-content: flex-end; }
+#player-game-view .kb-near-val { flex: 1; min-width: 0; overflow: hidden; text-align: right; white-space: nowrap; font-family: var(--pl-num, sans-serif); font-size: clamp(44px, 14vw, 72px); font-weight: 600; line-height: 1.1; color: var(--pl-gold2, #e8c76f); letter-spacing: 0.04em; text-shadow: 0 0 18px rgba(232, 199, 111, 0.45); }
+#player-game-view .kb-near-val.is-empty { color: #3f3f46; text-shadow: none; }
+#player-game-view .kb-near-disp:focus-within { box-shadow: inset 0 3px 12px rgba(0, 0, 0, 0.8), 0 0 0 2px var(--pl-gold2, #e8c76f); }
 #player-game-view .kb-near-disp .kb-answer-unit { font-size: 22px; font-weight: 700; color: #a1a1aa; }
 #player-game-view .kb-near-keys { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 #player-game-view .kb-near-key { height: clamp(48px, 7.5vh, 60px); border: none; border-radius: 14px; background: #24242a; color: #f4f4f5; font-family: var(--pl-num, sans-serif); font-size: 26px; font-weight: 600; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.3); display: flex; align-items: center; justify-content: center; cursor: pointer; }
@@ -2257,7 +2259,7 @@ body.written-buzz .buzz-btn.buzz-round { --dome: clamp(96px, min(28vw, 18vh), 14
 #player-game-view .kb-near-key.is-del { color: #a1a1aa; }
 #player-game-view .kb-answer.is-near .kb-near-send { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 56px; margin: 0; }
 #player-game-view .kb-answer.is-near .kb-near-send, #player-game-view .sort-submit.btn-primary {
-    background: linear-gradient(180deg, #e2c169, var(--pl-accent, #c9a24a) 40%, color-mix(in srgb, var(--pl-accent, #c9a24a) 78%, #000));
+    background: linear-gradient(180deg, color-mix(in srgb, var(--pl-accent, #c9a24a) 70%, #fff), var(--pl-accent, #c9a24a) 40%, color-mix(in srgb, var(--pl-accent, #c9a24a) 78%, #000)) var(--pl-accent, #c9a24a);
     color: var(--pl-on-accent, #1a1408); font-weight: 900; letter-spacing: 0.08em; border: none; border-radius: 16px;
     box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.28), inset 0 -5px 0 rgba(0, 0, 0, 0.2);
 }
@@ -2322,7 +2324,15 @@ body.written-buzz .buzz-btn.buzz-round { --dome: clamp(96px, min(28vw, 18vh), 14
     #player-game-view .result-judge { flex: 0 0 42%; }
     #player-game-view .result-answers { flex: 1; min-width: 0; }
     #player-game-view .result-judge .pl-stamp { width: clamp(72px, 20vh, 132px); height: clamp(72px, 20vh, 132px); }
-    #player-game-view .result-judge .result-badge { font-size: clamp(26px, 7vh, 38px); }
+    #player-game-view .result-judge .result-badge:not(.pl-diff) { font-size: clamp(26px, 7vh, 38px); }
 }
 /* 選んだキーの白い輪が端で切れないように */
 #player-game-view .player-choice-list { padding: 5px; }
+/* 横長: 数字予想は表示板と送信を左、キーを右に */
+@media (orientation: landscape) {
+    #player-game-view .kb-answer.is-near { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto; gap: 10px 14px; align-items: start; }
+    #player-game-view .kb-answer.is-near .kb-near-disp { grid-column: 1; grid-row: 1; min-height: 88px; }
+    #player-game-view .kb-answer.is-near .kb-near-send { grid-column: 1; grid-row: 2; }
+    #player-game-view .kb-answer.is-near .kb-near-keys { grid-column: 2; grid-row: 1 / span 2; }
+    #player-game-view .kb-near-key { height: clamp(38px, 9vh, 56px); }
+}

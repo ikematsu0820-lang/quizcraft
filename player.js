@@ -1377,7 +1377,10 @@ function updateUI() {
     }
     else if (st.step === 'reveal_player') {
         playResultSeOnce(p); // 一斉で出題中に判定された時の正解音・不正解音は、ここで鳴らす
-        quizArea.classList.remove('hidden');
+        // 択一・多答は選んだキーや答えのマスを残す。数・並べ替え・手書きは入力の欄をたたみ、自分の答えの札だけ（欄と札が重なった 2026-12-22）
+        const keepQ = !!currentQuestion && /^(choice|multi|ranking|assoc)/.test(currentQuestion.type || '');
+        const hasA = p.lastAnswer !== null && p.lastAnswer !== undefined && p.lastAnswer !== '';
+        quizArea.classList.toggle('hidden', !keepQ && hasA);
         toggleInputEnabled(false);
         waitMsg.classList.remove('hidden');
 
@@ -2936,7 +2939,14 @@ function renderPlayerQuestion(q, roomId, playerId) {
             if (window.App && App.SearchPad && App.SearchPad.touch()) inp.inputMode = 'none';
             const disp = document.createElement('div');
             disp.className = 'kb-near-disp';
-            disp.appendChild(inp);
+            // 数は表示板の文字で見せる（欄そのものは透明にして上に重ね、PCのキーボードでも打てる）
+            const val = document.createElement('span');
+            val.className = 'kb-near-val';
+            const paint = () => { val.textContent = inp.value || '0'; val.classList.toggle('is-empty', !inp.value); };
+            inp.style.cssText = 'position:absolute; inset:0; width:100%; height:100%; margin:0; padding:0; opacity:0;';
+            inp.addEventListener('input', paint);
+            paint();
+            disp.append(val, inp);
             if (unit) { const u = document.createElement('span'); u.className = 'kb-answer-unit'; u.textContent = unit; disp.appendChild(u); }
             const keys = document.createElement('div');
             keys.className = 'kb-near-keys';
@@ -2949,6 +2959,7 @@ function renderPlayerQuestion(q, roomId, playerId) {
                     if (inp.disabled) return;
                     if (k === 'del') inp.value = inp.value.slice(0, -1);
                     else if (inp.value.length < 14 && !(k === '.' && inp.value.includes('.'))) inp.value += k;
+                    paint();
                 };
                 keys.appendChild(b);
             });
