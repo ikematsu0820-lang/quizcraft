@@ -617,7 +617,7 @@ App.RankPick.describe = function (c, ctx) {
         box.innerHTML = `
             ${this.head('解答権')}
             <p class="rp-fixed"><b>一斉</b></p>
-            ${this.head('正解')}
+            ${this.head('入れる時')}
             ${this.tiles('rpBy', byItems, by)}
             ${by === 'host' ? this.row('当てる数', this.num('rp-n', RPK.val(c, 'rpN'), '位まで', { min: 1 })) : ''}`;
         wireTiles(this, box, 'rpBy');

@@ -110,43 +110,185 @@ App.RulePanel = {
         this.renderTime(document.getElementById('creator-inline-timelimit'));
         [['creator-inline-mode-body', 'fmt'], ['creator-inline-correct', 'correct'], ['creator-inline-wrong-body', 'wrong'], ['creator-inline-gametype', 'win'], ['creator-inline-timelimit', 'time']]
             .forEach(([id, k]) => this.gather(document.getElementById(id), k));
+        this.arrange();
         this.applyView();
     },
 
-    // 1画面（主な項目だけ）と詳細設定（5タブで全部）の出し分け — 主な項目は rule_engine.js の mainRules
+    // 1画面（主な項目だけ）と詳細設定の5タブは、2026-12-22 にやめた（持ち主「全部を一度に」）。
+    //   今は全部の行を1枚に、1問の流れの順の見出しで並べる（arrange）。上の帯は見出しへ飛ぶだけ。
+    //   mainRules（rule_engine.js）は前の1画面の印で、今は使っていない
     BODY_IDS: ['creator-inline-mode-body', 'creator-inline-correct', 'creator-inline-wrong-body', 'creator-inline-gametype', 'creator-inline-timelimit'],
-    isMainView: function () {
-        const C = window.App.Creator;
-        return !C || !C.rulesSubTab || C.rulesSubTab === 'main';
+    isMainView: function () { return true; },
+
+    // 見出しの並び — 問題形式は1問の流れの順。ゲームは遊びの順（2026-12-22 持ち主: ゲームは問題形式の並びに縛られなくていい）
+    SECS: {
+        quiz: [['q', '出題'], ['format', '解答'], ['time', '時間'], ['wrong', '誤答'], ['correct', '点'], ['win', '勝敗'], ['show', '見せ方']],
+        panel: [['board', '盤'], ['format', '解答'], ['correct', '取り方'], ['wrong', '誤答'], ['time', '時間'], ['win', '勝敗'], ['show', '見せ方']],
+        card: [['format', '引き方'], ['correct', '1回の勝負'], ['time', '時間'], ['win', '勝敗'], ['show', '見せ方']],
+        rank: [['format', '正解'], ['correct', '点'], ['reveal', '発表'], ['time', '時間'], ['win', '勝敗'], ['show', '見せ方']],
+        slide: [['format', '遊び方'], ['correct', '点'], ['time', '時間']],
     },
+    // 見出しと同じことを言う小見出しは出さない
+    SAME_HEAD: { correct: ['配点'], time: ['時間'], format: ['解答'], win: ['勝敗'] },
+    SEC_BODY: { format: 'creator-inline-mode-body', correct: 'creator-inline-correct', wrong: 'creator-inline-wrong-body', win: 'creator-inline-gametype', time: 'creator-inline-timelimit' },
+    secKind: function () {
+        const c = this._conf || {}, ctx = this.ctx();
+        return c.slideshow ? 'slide' : ctx.isCard ? 'card' : ctx.isRankPick ? 'rank' : ctx.isPanel ? 'panel' : 'quiz';
+    },
+    // 見出しの箱（解答・点・誤答・勝敗・時間は元からある。出題・見せ方・盤・発表はここで作る）
+    secWrap: function (key) {
+        const root = document.getElementById('creator-inline-rules');
+        let w = document.getElementById('creator-rules-sub-' + key);
+        if (!w && root) {
+            w = document.createElement('div');
+            w.id = 'creator-rules-sub-' + key;
+            w.innerHTML = `<div id="rp-sec-${key}"></div>`;
+            root.appendChild(w);
+        }
+        return w;
+    },
+    secBody: function (key) {
+        return document.getElementById(this.SEC_BODY[key] || ('rp-sec-' + key));
+    },
+
+    // 描いた行を1枚の並びに組み直す
+    //   1. 札の並び → 名前の付いた1行（2〜4つで収まれば横の切り替え、収まらなければ今の値と ›）
+    //   2. 決まっていて選べない物（解答権「一斉」・解答形式「ボタン」など）は出さない
+    //   3. 行を見出しへ移す（問題文 → 出題、答えの見せ方・結果 → 見せ方 など）
+    //   4. 見出しを付けて、流れの順に並べる
+    arrange: function () {
+        const root = document.getElementById('creator-inline-rules');
+        if (!root || !this._conf) return;
+        const kind = this.secKind();
+        const secs = this.SECS[kind];
+        ['q', 'show', 'board', 'reveal'].forEach(k => { const w = this.secWrap(k); const b = w && w.querySelector('#rp-sec-' + k); if (b) b.innerHTML = ''; });
+        this.toRows(root);
+        // 決まっている物 — 行の値（「時間切れ 問題 締め切り」など）は文字で残し、それ以外は見出しごと外す
+        root.querySelectorAll('.rp-fixed').forEach(el => {
+            if (el.closest('.rp-row-body')) return;
+            const h = el.previousElementSibling;
+            if (h && h.matches('.rp-head')) h.remove();
+            el.remove();
+        });
+        root.querySelectorAll('.rp-panel-block > .rp-head').forEach(h => h.remove());
+        const rowOf = (el) => el && (el.closest('.rp-row, .rp-check') || el);
+        const move = (sel, key, noLabel) => {
+            const body = this.secBody(key);
+            root.querySelectorAll(sel).forEach(el => {
+                const r = rowOf(el);
+                if (!body || !r || body.contains(r)) return;
+                const after = r.nextElementSibling && r.nextElementSibling.matches('.rp-result') ? r.nextElementSibling : null;
+                if (noLabel) r.querySelector('.rp-row-label')?.remove();
+                body.appendChild(r);
+                if (after) body.appendChild(after);
+            });
+        };
+        if (kind !== 'slide') {
+            move('#rp-q-show, #rp-type-cps, #rp-hint-sec', 'q');
+            move('#rp-open-style, #rp-result-each, #rp-score-view', 'show');
+        }
+        if (kind === 'panel') move('#rp-pb-pick, #rp-pb-open, #rp-pb-img', 'board');
+        if (kind === 'rank') move('[data-rp="rpReveal"]', 'reveal', true);
+        if (kind === 'card') {
+            const from = this.secBody('wrong'), to = this.secBody('correct');
+            if (from && to) [...from.childNodes].forEach(n => to.appendChild(n));
+        }
+        // 見出しの付いた箱を流れの順に。使わない見出し・空の見出しは隠す（applyView）
+        const bar = document.getElementById('creator-rules-subtabs');
+        const order = ['format', 'correct', 'wrong', 'win', 'time', 'q', 'show', 'board', 'reveal'];
+        const use = new Map(secs);
+        let last = bar;
+        secs.forEach(([k]) => { const w = this.secWrap(k); if (w && last) { last.after(w); last = w; } });
+        order.forEach(k => {
+            const w = this.secWrap(k);
+            if (!w) return;
+            const body = this.secBody(k);
+            // 見出しと同じことを言う小見出し・中身の無い小見出しは外す
+            if (body) body.querySelectorAll('.rp-head').forEach(h => {
+                const t = h.textContent.trim();
+                const nx = h.nextElementSibling;
+                if (t === use.get(k) || (this.SAME_HEAD[k] || []).includes(t) || !nx || nx.matches('.rp-head')) h.remove();
+            });
+            let head = w.querySelector(':scope > .rp-sec-head');
+            if (!head) { head = document.createElement('div'); head.className = 'rp-sec-head'; w.prepend(head); }
+            head.textContent = use.get(k) || '';
+            const filled = !!(use.has(k) && body && body.querySelector('input, select, button, .rp-row, .rp-check'));
+            w.dataset.rpSec = filled ? k : '';
+        });
+    },
+
+    // 札の並び（.rp-tiles）を、すぐ上の小見出しを名前にした1行にする
+    toRows: function (root) {
+        const avail = Math.max(240, (root.clientWidth || 358) - 2);
+        root.querySelectorAll('.rp-tiles').forEach(tiles => {
+            if (tiles.closest('.rp-row')) return;
+            const head = tiles.previousElementSibling && tiles.previousElementSibling.matches('.rp-head') ? tiles.previousElementSibling : null;
+            const name = head ? head.textContent.trim() : '';
+            const row = document.createElement('div');
+            row.className = 'rp-row' + (name ? '' : ' rp-row-full');
+            row.innerHTML = name ? `<span class="rp-row-label">${name}</span><div class="rp-row-body"></div>` : '<div class="rp-row-body"></div>';
+            tiles.before(row);
+            row.querySelector('.rp-row-body').appendChild(tiles);
+            if (head) head.remove();
+            const btns = [...tiles.querySelectorAll('.rp-tile')];
+            const labels = btns.map(b => (b.querySelector('.rp-tile-label') || b).textContent.trim());
+            // 1つあたりの幅に名前が収まるか（14pxの字・左右の余白）
+            const per = (name ? avail - 104 : avail) / Math.max(1, btns.length);
+            const fits = btns.length <= 4 && labels.every(l => l.length * 14 + 14 <= per);
+            if (fits) { tiles.classList.add('rp-seg'); return; }
+            // 収まらない時は、今の値と › の1行。押すと一覧（App.Dialog.choose）から選ぶ
+            tiles.classList.add('rp-pick-list');
+            const on = btns.find(b => b.classList.contains('on')) || btns[0];
+            const pick = document.createElement('button');
+            pick.type = 'button';
+            pick.className = 'rp-pick';
+            pick.innerHTML = `<span>${on ? (on.querySelector('.rp-tile-label') || on).textContent.trim() : ''}</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>`;
+            pick.onclick = async () => {
+                const D = window.App.Dialog;
+                const open = btns.filter(b => !b.disabled);
+                if (!D || !D.choose) return;
+                const i = await D.choose('', open.map((b, j) => ({ label: labels[btns.indexOf(b)], value: j, kind: b.classList.contains('on') ? 'ok' : 'plain' })), { title: name });
+                if (i === null || i === undefined) return;
+                const b = open[i];
+                if (b && !b.classList.contains('on')) b.click();
+            };
+            tiles.before(pick);
+        });
+    },
+
     applyView: function () {
         const root = document.getElementById('creator-inline-rules');
         if (!root || !this._conf) return;
-        const main = this.isMainView();
-        root.classList.toggle('rp-main-view', main);
-        // 隠すのは .hidden で（行によっては display を直接書いているため）。自分で隠した物だけ戻す
+        root.classList.remove('rp-main-view');
         root.querySelectorAll('.rp-off').forEach(el => el.classList.remove('rp-off', 'hidden'));
-        const off = (el) => { if (!el.classList.contains('hidden')) el.classList.add('rp-off', 'hidden'); };
-        const bodies = this.BODY_IDS.map(id => document.getElementById(id)).filter(Boolean);
-        // 詳細設定の5タブでは、各タブの折りたたみを開いたままにする（全部を並べる）
-        if (!main) { bodies.forEach(b => b.querySelectorAll('details.rule-adv').forEach(d => { d.open = true; })); return; }
-        const sels = this.RE().mainRules(this.ctx(), this._conf).join(',');
-        bodies.forEach(b => {
-            const items = new Set([...b.querySelectorAll(sels)].map(el => el.closest('.rp-row, .rp-tiles') || el));
-            // 札の並びは名前が無いので、すぐ上の見出しも残す
-            // 札の並びや「1人」のように名前だけでは分からない物は、すぐ上の見出しも残す
-            [...items].forEach(it => { const h = it.previousElementSibling; if (h && h.matches('.rp-head')) items.add(h); });
-            const list = [...items];
-            const prune = (el) => {
-                [...el.children].forEach(ch => {
-                    if (items.has(ch)) return;
-                    if (list.some(it => ch.contains(it))) { if (ch.tagName === 'DETAILS') ch.open = true; prune(ch); }
-                    else off(ch);
-                });
-            };
-            prune(b);
-            if (!list.length) off(b);
+        const kind = this.secKind();
+        const secs = this.SECS[kind].filter(([k]) => { const w = this.secWrap(k); return w && w.dataset.rpSec === k; });
+        ['format', 'correct', 'wrong', 'win', 'time', 'q', 'show', 'board', 'reveal'].forEach(k => {
+            const w = this.secWrap(k);
+            if (w) w.classList.toggle('hidden', !secs.some(([x]) => x === k));
         });
+        // 上の帯 — 見出しへ飛ぶ（3つ以上ある時だけ）
+        const bar = document.getElementById('creator-rules-subtabs');
+        if (bar) {
+            bar.innerHTML = secs.map(([k, t]) => `<button type="button" class="creator-rules-subtab-btn" data-rules-subtab="${k}">${t}</button>`).join('');
+            bar.classList.toggle('hidden', secs.length < 3);
+            const go = (k, smooth) => {
+                const w = this.secWrap(k);
+                bar.querySelectorAll('.creator-rules-subtab-btn').forEach(b => b.classList.toggle('on', b.dataset.rulesSubtab === k));
+                if (w && !w.classList.contains('hidden')) w.scrollIntoView({ block: 'start', behavior: smooth ? 'smooth' : 'auto' });
+            };
+            bar.querySelectorAll('.creator-rules-subtab-btn').forEach(b => { b.onclick = () => go(b.dataset.rulesSubtab, true); });
+            const first = bar.querySelector('.creator-rules-subtab-btn');
+            if (first) first.classList.add('on');
+            // 設定の一覧などから「勝敗」を押して開いた時は、そこまで動かす（1回だけ）
+            const C = window.App.Creator;
+            const want = C && C.rulesSubTab && C.rulesSubTab !== 'main' ? C.rulesSubTab : null;
+            if (want) {
+                C.rulesSubTab = 'main';
+                const k = kind === 'card' && want === 'wrong' ? 'correct' : want;
+                if (secs.some(([x]) => x === k)) requestAnimationFrame(() => go(k, false));
+            }
+        }
     },
 
     // スライドショー — ルールは遊び方（書く画面の上のタブ）で決まる。ここは点と秒数だけ（詳細設定も無い。2026-12-18 持ち主の指示）
@@ -184,8 +326,7 @@ App.RulePanel = {
         on('rp-answer-sec', (el) => { conf.answerSec = this.readNum(el, 10, 1, 600); });
         on('rp-flow-sec', (el) => { conf.flowSec = this.readNum(el, 3, 1, 60); });
         on('rp-t-secs', (el) => { conf.timeLimitSeconds = this.readNum(el, 10, 1, 3600); });
-        const C = window.App.Creator;
-        if (C && C.rulesSubTab && C.rulesSubTab !== 'main') { C.rulesSubTab = 'main'; }
+        this.arrange();
         this.applyView();
     },
 
@@ -529,7 +670,7 @@ App.RulePanel = {
         // ボーナス — 一番早い正解者・連続正解（毎回同じ／1問ごとに増える）・全問正解（正解のあとすぐ次へは、司会者なしの待合室で選ぶ）
         const streak = Number(conf.streakBonus) || 0;
         let adv = '';
-        if (canRanked.ok) adv += this.row('一番乗りボーナス', this.num('rp-fast', Number(conf.fastBonus) || 0, '点', { zero: 'なし' }));
+        if (canRanked.ok) adv += this.row('一番乗り', this.num('rp-fast', Number(conf.fastBonus) || 0, '点', { zero: 'なし' }));
         adv += this.row('連続正解', `<div style="display:flex; gap:6px; flex-wrap:wrap;">${this.num('rp-streak', streak, '点', { zero: 'なし' })}${streak > 0 ? this.select('rp-streak-grow', [{ v: 'same', t: '一定' }, { v: 'grow', t: '増加' }], conf.streakGrow ? 'grow' : 'same') : ''}</div>`);
         // 連答権（G20）— 連続が切れるのは自分の誤答だけか、ほかの人の正解でも切れるか
         if (streak > 0) adv += this.row('途切れ', this.select('rp-streak-break', [{ v: 'self', t: '自分の誤答' }, { v: 'others', t: '他人の正解も' }], conf.streakBreak === 'others' ? 'others' : 'self'));
@@ -740,7 +881,7 @@ App.RulePanel = {
         }
         if (say) return; // 答えで開くパネルは、誤答しても閉じるパネルが無い
         // 誤答したパネル
-        add('creator-inline-wrong-body', this.head('パネル') + this.row('誤答後', this.select('rp-pb-wrong', [
+        add('creator-inline-wrong-body', this.head('パネル') + this.row('誤答のパネル', this.select('rp-pb-wrong', [
             { v: 'keep', t: '残す' },
             { v: 'close', t: '答えを表示' },
         ], conf.panelWrong === 'close' ? 'close' : 'keep')) + this.result(conf.panelWrong === 'close' ? '' : 'ほかの人も選択可'), (d) => {

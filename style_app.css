@@ -154,12 +154,12 @@
  * ======================================================= */
 @media (max-width: 767px) {
     /* ルールの選択（一斉／順番／指名 など）は1行に1つ。名前と説明を横に */
-    #creator-inline-rules .rp-tiles { display: flex !important; flex-direction: column !important; grid-template-columns: none !important; }
-    #creator-inline-rules .rp-tile {
+    #creator-inline-rules .rp-tiles:not(.rp-seg):not(.rp-pick-list) { display: flex !important; flex-direction: column !important; grid-template-columns: none !important; }
+    #creator-inline-rules .rp-tiles:not(.rp-seg) .rp-tile {
         width: 100% !important; display: flex !important; flex-direction: row !important; align-items: baseline !important;
         justify-content: flex-start !important; gap: 10px; text-align: left !important; padding: 12px 14px !important;
     }
-    #creator-inline-rules .rp-tile .rp-tile-sub { margin: 0 !important; font-size: var(--fs-sm) !important; white-space: normal; }
+    #creator-inline-rules .rp-tiles:not(.rp-seg) .rp-tile .rp-tile-sub { margin: 0 !important; font-size: var(--fs-sm) !important; white-space: normal; }
     /* 待合室の「遊ぶ場所」も縦に */
     /* 「第1問 ／全2問」を1〜2文字で折り返さない */
     #studio-q-number-large, #studio-q-number-large * { white-space: nowrap; }

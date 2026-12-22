@@ -1162,74 +1162,15 @@ window.App.Creator = {
         this.updateInlinePanelButtonStyles();
     },
 
-    // ルール設定の中の 解答形式/勝利条件/制限時間 サブタブ
-    //   'main' は1画面（主な項目だけ・タブなし）。詳細設定を開くと5つのタブ（rule_panel.js applyView）
+    // ルール設定 — 2026-12-22 から1枚（出題・解答・時間…の見出し）。上の帯は見出しへ飛ぶだけ（rule_panel.js applyView）
+    //   rulesSubTab に 'win' などを入れて開くと、その見出しまで動かして 'main' に戻る
     rulesSubTab: 'main',
 
     renderRulesSubtabs: function () {
-        const subs = { format: 'creator-rules-sub-format', correct: 'creator-rules-sub-correct', wrong: 'creator-rules-sub-wrong', win: 'creator-rules-sub-win', time: 'creator-rules-sub-time', reveal: 'creator-rules-sub-reveal' };
-        const main = !this.rulesSubTab || this.rulesSubTab === 'main';
-        Object.entries(subs).forEach(([k, id]) => {
-            document.getElementById(id)?.classList.toggle('hidden', main ? k === 'reveal' : this.rulesSubTab !== k);
-        });
-        // 1画面の下の「詳細設定」と、詳細設定の上の戻る
-        const root = document.getElementById('creator-inline-rules');
-        const bar = document.getElementById('creator-rules-subtabs');
-        if (root && bar) {
-            let back = document.getElementById('rp-to-main');
-            if (!back) {
-                back = document.createElement('button');
-                back.type = 'button'; back.id = 'rp-to-main'; back.className = 'rp-nav';
-                back.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>詳細設定</span>';
-                bar.before(back);
-            }
-            let more = document.getElementById('rp-to-detail');
-            if (!more) {
-                more = document.createElement('button');
-                more.type = 'button'; more.id = 'rp-to-detail'; more.className = 'rp-nav';
-                more.innerHTML = '<span>詳細設定</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
-                root.appendChild(more);
-            }
-            back.classList.toggle('hidden', main);
-            // スライドショーは点と秒数だけ — 詳細設定は無い（rule_panel.js renderSlide）
-            more.classList.toggle('hidden', !main || !!(window.App.Data.currentConfig || {}).slideshow);
-            bar.classList.toggle('hidden', main);
-            const go = (k) => {
-                this.rulesSubTab = k;
-                this.renderRulesSubtabs();
-                const panel = root.closest('.cm-sheet-panel');
-                if (panel) panel.scrollTop = 0; else root.scrollIntoView({ block: 'nearest' });
-            };
-            back.onclick = () => go('main');
-            more.onclick = () => go('format');
-        }
+        // 前の1画面の「詳細設定 ›」と、詳細設定の「‹ 詳細設定」は使わない
+        document.getElementById('rp-to-main')?.remove();
+        document.getElementById('rp-to-detail')?.remove();
         try { window.App.RulePanel && window.App.RulePanel.applyView(); } catch (e) { /* noop */ }
-        document.querySelectorAll('.creator-rules-subtab-btn').forEach(btn => {
-            const k = btn.dataset.rulesSubtab;
-            btn.style.background = '';
-            btn.style.color = '';
-            btn.classList.toggle('on', this.rulesSubTab === k); // 見た目は rule_panel.css（選んだタブの上に光る線）
-            btn.onclick = () => {
-                // タブの位置を画面上で動かさない（PCで、中身の長さが変わるたびにページの位置が飛んでいた）
-                const beforeTop = btn.getBoundingClientRect().top;
-                let sp = btn.parentElement;
-                while (sp && sp !== document.body && !(sp.scrollHeight > sp.clientHeight && /(auto|scroll)/.test(getComputedStyle(sp).overflowY))) sp = sp.parentElement;
-                this.rulesSubTab = k;
-                this.renderRulesSubtabs();
-                const d = btn.getBoundingClientRect().top - beforeTop;
-                if (d && !btn.closest('.cm-sheet-panel')) {
-                    if (sp && sp !== document.body) sp.scrollTop += d; else window.scrollBy(0, d);
-                }
-                // スマホの下から出るパネル: 下までスクロールしていたら、新しいタブの頭から見せる
-                const panel = btn.closest('.cm-sheet-panel');
-                // タブ自体は貼り付いているので、すぐ上の「遊び方」の下端で本来の位置を測る
-                const above = document.getElementById('creator-rules-summary');
-                if (panel && above) {
-                    const top = above.getBoundingClientRect().bottom - panel.getBoundingClientRect().top + panel.scrollTop - 62;
-                    if (panel.scrollTop > top) panel.scrollTop = Math.max(0, top);
-                }
-            };
-        });
     },
 
     // その他's own ホーム/一括追加 sub-tab bar.

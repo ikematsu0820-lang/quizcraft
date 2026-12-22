@@ -95,7 +95,7 @@
 
 /* カード（タイル）— 枠線なし、地の明るさの差。選んだ物は上辺にLED、裏に等幅の通し番号 */
 #creator-inline-rules .rp-tiles { counter-reset: swtile; gap: 6px; }
-#creator-inline-rules .rp-tile {
+#creator-inline-rules .rp-tiles:not(.rp-seg) .rp-tile {
     position: relative; overflow: hidden; counter-increment: swtile;
     background: var(--sw-raise) !important; border: none !important; border-radius: 8px !important;
     color: var(--sw-text) !important;
@@ -107,7 +107,7 @@
     content: none; display: none; position: absolute; right: 6px; bottom: -6px;
     font: 800 1.9rem/1 var(--sw-mono); color: #fff; opacity: 0.045; pointer-events: none; letter-spacing: -0.04em;
 }
-#creator-inline-rules .rp-tile.on { background: var(--sw-raise-on) !important; color: #fff !important; }
+#creator-inline-rules .rp-tiles:not(.rp-seg) .rp-tile.on { background: var(--sw-raise-on) !important; color: #fff !important; }
 #creator-inline-rules .rp-tile.on::before {
     content: ""; position: absolute; left: 14%; right: 14%; top: 0; height: 3px; border-radius: 0 0 3px 3px;
     background: var(--sw-led); box-shadow: 0 0 10px var(--sw-led-glow), 0 0 2px var(--sw-led);
@@ -198,13 +198,24 @@
 #creator-view .rp-tile-label { white-space:normal; text-wrap:balance; }
 #creator-view #cp-right { --sel-pad: 0 26px 0 10px; --sel-arrow: right 6px center; }
 
-/* ルールの1画面（主な項目だけ）と詳細設定の行き来（rule_panel.js applyView・host_creator.js renderRulesSubtabs） */
-.rp-nav { display: flex; align-items: center; gap: 6px; width: 100%; margin: 6px 0 0; padding: 10px 2px; background: none; border: none; color: #8b8b95; font-size: var(--fs-sm); cursor: pointer; text-align: left; }
-#rp-to-detail { justify-content: space-between; margin-top: 14px; }
-#rp-to-main { margin: 0 0 6px; color: #e5e5e8; }
-.rp-main-view .rp-head ~ .rp-head { margin-top: 14px; }
-#creator-inline-rules.rp-main-view [id^="creator-rules-sub-"]:not(.hidden) + [id^="creator-rules-sub-"]:not(.hidden) { margin-top: 10px; }
-#creator-inline-rules .rp-adv-in { margin-top: 12px; }
+/* ルールは1枚（2026-12-22。前の1画面＋詳細設定の5タブはやめた）— rule_panel.js arrange・applyView
+ *   見出し（出題・解答・時間…）は白い字、小見出しは灰色。上の帯は見出しへ飛ぶだけ
+ *   部品は4つ: 横の切り替え（.rp-seg）・今の値と ›（.rp-pick）・−数＋（.rp-num）・スイッチ */
+#creator-inline-rules .rp-sec-head { margin: 28px 0 8px; color: var(--qc-text); font-size: var(--fs-md); font-weight: 500; }
+#creator-rules-subtabs + [id^="creator-rules-sub-"] > .rp-sec-head, #creator-rules-subtabs.hidden + [id^="creator-rules-sub-"] > .rp-sec-head { margin-top: 6px; }
+#creator-inline-rules [id^="creator-rules-sub-"] { scroll-margin-top: 16px; }
+#cm-sheet-body #creator-inline-rules [id^="creator-rules-sub-"] { scroll-margin-top: 120px; }
+#creator-rules-subtabs .creator-rules-subtab-btn { flex: 1 1 0; min-width: 0; padding: 8px 2px; font-size: var(--fs-sm); font-weight: 400; border: none; cursor: pointer; white-space: nowrap; }
+#creator-inline-rules .rp-adv-in { margin-top: 4px; }
+#creator-inline-rules .rp-tiles.rp-seg { flex-wrap: nowrap; gap: 2px; padding: 3px; margin: 0; background: var(--sw-inset); border-radius: 8px; }
+#creator-inline-rules .rp-tiles.rp-seg .rp-tile { flex: 1 1 0; min-width: 0; min-height: 36px; padding: 6px 2px; justify-content: center; background: transparent; border: none; border-radius: 6px; color: var(--sw-sub); }
+#creator-inline-rules .rp-tiles.rp-seg .rp-tile-sub { display: none; }
+#creator-inline-rules .rp-tiles.rp-pick-list { display: none; }
+#creator-inline-rules .rp-pick { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; padding: 0 12px; background: var(--sw-inset); border: none; border-radius: 8px; color: var(--qc-accent); font-size: var(--fs-sm); font-weight: 400; text-align: left; cursor: pointer; }
+#creator-inline-rules .rp-pick svg { flex: none; color: var(--qc-sub); }
+#creator-inline-rules .rp-row-full .rp-row-body { flex: 1 1 100%; }
+#creator-inline-rules .rp-row-body .rp-fixed { margin: 0; }
+#creator-inline-rules .rp-row-body .rp-fixed b { padding: 0; border: none; background: none; color: var(--qc-text); }
 
 /* PC: 単位を数字の下に落とさない（「先着 1 人まで」が2行になった 2026-12-20 F14） */
 @media (min-width: 768px) {
