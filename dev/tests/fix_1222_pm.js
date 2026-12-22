@@ -34,6 +34,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     await h.evaluate(() => { const c = [...document.querySelectorAll('button')].find(x => x.offsetParent && /順番を確定/.test(x.textContent)); if (c) c.click(); });
     await h.waitForTimeout(500);
     for (let i = 0; i < 4 && (await h.evaluate(() => window.App.Studio.currentStepId)) !== 2; i++) { await main(h); await h.waitForTimeout(700); }
+    if (process.env.DEBUG) await h.evaluate((room) => { window.__log = []; window.__fakeDb.ref(`rooms/${room}/players`).on('value', s => { const v = s.val() || {}; window.__log.push(Object.keys(v).map(k => `${k}:${v[k].lastAnswer}/${v[k].lastResult || ''}/${v[k].pendingResult || ''}`).join(' ')); }); }, room);
     for (const pick of [0, 1, 3]) {
       await h.evaluate(([room, pick]) => { const S = window.App.Studio; const id = S.turnOrder[S.turnIndex]; window.__fakeDb.ref(`rooms/${room}/players/${id}`).update({ lastAnswer: pick, answerTime: Date.now() }); }, [room, pick]);
       await h.waitForTimeout(2300);
@@ -43,6 +44,8 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
       cnt: [...document.querySelectorAll('#console-card-correct .hc-choice em')].map(e => e.textContent).join(','),
     }));
     console.log(`カード: 行=${r.rows} 人数=${r.cnt}`);
+    if (process.env.DEBUG) console.log(await h.evaluate(() => JSON.stringify({ hist: window.App.Studio._hist && window.App.Studio._hist.rows, players: window.App.Data.players })));
+    if (process.env.DEBUG) console.log((await h.evaluate(() => window.__log)).filter((x, i, a) => x !== a[i - 1]).join('\n'));
     await h.context().close();
   }
 
