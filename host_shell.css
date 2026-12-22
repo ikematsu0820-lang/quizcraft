@@ -521,7 +521,7 @@
     #host-control-view .simple-studio-main > .console-card-wrapper { display: contents; }
     #host-control-view .simple-studio-main > .console-card-wrapper > * { grid-column: 1; min-width: 0; }
     #host-control-view .simple-studio-main > :is(#studio-standby-panel, #studio-loader-ui, #host-lobby) { grid-column: 1 / -1; justify-self: center; max-width: 608px; }
-    #host-control-view .simple-studio-main > :is(.simple-player-section, #console-participants-page, .tos) { grid-column: 2; grid-row: 2 / span 6; position: sticky; top: 112px; }
+    #host-control-view .simple-studio-main > :is(.simple-player-section, #console-participants-page, .tos) { grid-column: 2; grid-row: 3 / span 8; position: sticky; top: 112px; }
     #host-control-view .studio-bottom-bar {
         position: fixed; right: max(24px, calc((100% - 1180px) / 2 + 24px)); bottom: 0; left: auto; width: 380px;
         padding: 12px 0 calc(16px + var(--bb-safe, env(safe-area-inset-bottom, 0px))); background: var(--qc-bg); border-radius: 0;
@@ -531,12 +531,13 @@
     #host-control-view #console-participants-toggle { display: inline-flex; }
     /* 上の帯と小さな並びも、中身と同じ幅に */
     #host-control-view .simple-studio-controls > * { width: 100%; max-width: 1180px; margin-left: auto; margin-right: auto; padding-left: 24px; padding-right: 24px; }
-    /* モニターの縮小表示（左の列の上） */
     /* モニターの縮小表示は右の列の上（左は問題と盤だけにして、下の帯に隠れないように） */
-    #host-control-view .simple-studio-main > .hc-monitor { grid-column: 2; grid-row: 1; margin: 0; }
+    #host-control-view .simple-studio-main > .hc-monitor { grid-column: 2; grid-row: 1 / span 2; margin: 0; }
+    /* 盤は何行にもまたがらせ、モニターが高くても問題のすぐ下から始める */
+    #host-control-view .simple-studio-main > .console-card-wrapper > .hs-board { grid-row: span 9; }
     /* 待合室・最終結果の間は1列（真ん中）。下の帯も真ん中に */
     #host-control-view:is(.hl-before, .hf-final) .simple-studio-main > *,
-    #host-control-view:is(.hl-before, .hf-final) .simple-studio-main > .console-card-wrapper > * { grid-column: 1 / -1; justify-self: center; width: 100%; max-width: 608px; }
+    #host-control-view:is(.hl-before, .hf-final) .simple-studio-main > .console-card-wrapper > * { grid-column: 1 / -1; grid-row: auto; justify-self: center; width: 100%; max-width: 608px; }
     #host-control-view.hl-before .simple-studio-main > .hc-monitor { order: 1; }
     #host-control-view:is(.hl-before, .hf-final) .simple-studio-main > :is(.simple-player-section, #console-participants-page, .tos) { grid-column: 1 / -1; grid-row: auto; position: static; max-height: none; overflow: visible; }
     #host-control-view:is(.hl-before, .hf-final) .studio-bottom-bar {
