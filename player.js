@@ -2287,7 +2287,6 @@ function openConfirmModal() {
     };
 }
 
-// 一問一答の「読み上げ」— 問題文は届かない（司会者が読み上げる）ので、その旨を出す
 // 最終結果を1人ずつ開く時の音 — 開く前はドラムロール、1位でファンファーレ（モニターと同じ）
 function playFinalSfx(st, prev) {
     if (!st || st.step !== 'final_ranking' || typeof st.finalTop !== 'number' || !st.finalTop) return;
@@ -2323,9 +2322,8 @@ function playerQText(q) {
     }
     document.body.classList.remove('pl-venue');
     setPlayerQNo('');
-    const RE = window.App && window.App.RuleEngine;
-    const readAloud = RE && RE.readAloud ? RE.readAloud(roomConfig, { qType: q && q.type }) : false;
-    return readAloud && !(q && q.q) ? '問題は司会者が読み上げます' : ((q && q.q) || '');
+    // 一問一答の「読み上げ」は問題文が届かないので空のまま（「問題は司会者が読み上げます」の一文はやめた 2026-12-22 持ち主と決めた）
+    return (q && q.q) || '';
 }
 
 // 問題文の画像（作成画面で問題文の欄に入れたもの）を問題文の上に。'@img:N' はルームの images から取る

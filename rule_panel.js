@@ -927,7 +927,7 @@ App.RulePanel = {
             ${canSec ? `${hd('答える時間')}${this.row(whoLabel, this.num('rp-answer-sec', ansSec, '秒', { zero: 'なし' }))}${ansExpire}` : ''}
             ${expire ? `${hd('時間切れ')}${expire}` : ''}
             ${adv}
-            ${conf.mode === 'buzz' && /^free/.test(ctx.firstType || '') ? `${hd('問題文')}${this.row('文字送り', this.select('rp-type-cps', [{ v: '0', t: 'なし' }, { v: '5', t: 'ゆっくり' }, { v: '8', t: 'ふつう' }, { v: '12', t: '速い' }], String(Number(conf.typeCps) || 0)))}${Number(conf.typeCps) ? this.result('1文字ずつ表示、押した所に「／」') : ''}` : ''}
+            ${conf.mode === 'buzz' && /^free/.test(ctx.firstType || '') && !conf.readAloud ? `${hd('問題文')}${this.row('文字送り', this.select('rp-type-cps', [{ v: '0', t: 'なし' }, { v: '5', t: 'ゆっくり' }, { v: '8', t: 'ふつう' }, { v: '12', t: '速い' }], String(Number(conf.typeCps) || 0)))}${Number(conf.typeCps) ? this.result('1文字ずつ表示、押した所に「／」') : ''}` : ''}
             ${ctx.isAssoc ? `${hd('ヒント')}${this.row('開く間隔', this.num('rp-hint-sec', Number(conf.hintAutoSec) || 0, '秒ごと', { zero: '手動' }))}` : ''}`.trim())}`;
         const tc = box.querySelector('#rp-type-cps');
         if (tc) tc.onchange = () => { conf.typeCps = parseInt(tc.value) || 0; this.changed(); };

@@ -493,15 +493,20 @@ App.HostConsole = {
         const qOn = stepId >= 2;
         // 番号を表示中（第2問の前など）は、前の問題の「正解を表示した」印が残っていても未公開（前は第2問の番号の時に「公開中」と出ていた）
         const cOn = stepId >= 2 && (!!(S && S._correctShown) || stepId === 5 || stepId === 7);
+        // 一問一答の「読み上げ」— 問題文は画面に出ないので、札は「読み上げ」、文字は大きく（2026-12-22 持ち主と決めた）
+        const curQ = (window.App.Data.studioQuestions || [])[window.App.State.currentQIndex || 0];
+        const read = !!(S && S.readAloudOn && S.readAloudOn(curQ));
         [['console-card-question', qOn], ['console-card-correct', cOn]].forEach(([id, on]) => {
             const body = document.getElementById(id);
             const head = body && body.previousElementSibling;
             if (!head) return;
             let tag = head.querySelector('.hc-shown');
             if (!tag) { tag = document.createElement('span'); tag.className = 'hc-shown'; head.appendChild(tag); }
-            tag.textContent = on ? '公開中' : '未公開';
-            tag.classList.toggle('on', on);
-            head.parentElement.classList.toggle('hc-secret', !on);
+            const r = read && id === 'console-card-question';
+            tag.textContent = r ? '読み上げ' : on ? '公開中' : '未公開';
+            tag.classList.toggle('on', on && !r);
+            head.parentElement.classList.toggle('hc-secret', !on && !r);
+            head.parentElement.classList.toggle('hc-read', r);
         });
     },
     // 状態の札は、実際の様子に合わせる（正解者がいないのに「正解者を表示中」、数字予想が終わったのに「解答受付中」と出ていた）

@@ -1376,8 +1376,9 @@ App.Studio = {
                         qText: this.roomQText(currentQ),
                         isBuzzActive: true, // Active immediately
                         // 問題文の文字送り（H7）— モニターがこの時刻から1文字ずつ出し、押した所で止めて「／」
-                        typeAt: Number(App.Data.currentConfig.typeCps) > 0 && /^free/.test(currentQ.type || '') ? firebase.database.ServerValue.TIMESTAMP : null,
-                        typeCps: Number(App.Data.currentConfig.typeCps) > 0 && /^free/.test(currentQ.type || '') ? Number(App.Data.currentConfig.typeCps) : null,
+                        //   読み上げ（問題文を画面に出さない）の時は文字送りしない
+                        typeAt: Number(App.Data.currentConfig.typeCps) > 0 && /^free/.test(currentQ.type || '') && !this.readAloudOn(currentQ) ? firebase.database.ServerValue.TIMESTAMP : null,
+                        typeCps: Number(App.Data.currentConfig.typeCps) > 0 && /^free/.test(currentQ.type || '') && !this.readAloudOn(currentQ) ? Number(App.Data.currentConfig.typeCps) : null,
                     });
 
                     // Start time limit for buzz mode too
@@ -5704,7 +5705,7 @@ App.Studio = {
         //   読む時間＝問題文の文字数÷1秒の文字数。押されて文字送りが止まっている間は、待ちも止める（_pauseRead / _resumeRead）
         const rc = App.Data.currentConfig || {};
         const rq = App.Data.studioQuestions[App.State.currentQIndex] || {};
-        if (!(opt && opt.afterRead) && tc.on && tc.kind !== 'personal' && rc.mode === 'buzz' && Number(rc.typeCps) > 0 && /^free/.test(rq.type || '')) {
+        if (!(opt && opt.afterRead) && tc.on && tc.kind !== 'personal' && rc.mode === 'buzz' && Number(rc.typeCps) > 0 && /^free/.test(rq.type || '') && !this.readAloudOn(rq)) {
             const readMs = Math.ceil(String(rq.q || '').length / Number(rc.typeCps) * 1000);
             if (readMs > 0) {
                 this._readWait = { roomId, remain: readMs, startLocal: Date.now(), running: true, q: App.State.currentQIndex };
