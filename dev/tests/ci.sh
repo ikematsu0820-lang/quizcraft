@@ -91,7 +91,8 @@ WRITE=1 SEQ=ok,ok,ok CASE=assocw CONF='{"mode":"normal"}' run turn_skip "あな�
 STEPS=14 SEQ=ng,a0,a0,ng,a0 CASE=multi CONF='{"gameType":"survival","survivalLives":1}' run turn_skip "6 「正解者を表示」を押すと.*A（仮）:0脱落 B（仮）:1脱落"
 STEPS=6 SEQ=ng,a0 CASE=multi CONF='{"mode":"nominate"}' run turn_skip "不正解 次の指名で再挑戦"
 STEPS=6 SEQ=a0,show CASE=multi CONF='{"mode":"turn"}' run turn_skip "4 「正解者を表示」を押すと.*reveal_correct 解答者=B（仮）"
-NOBOTS=1 WRITE=1 STEPS=5 SEQ=a0,a0 CASE=multiw run turn_skip "4 あなた さんの解答を判定.*あなた:1 .*あなたの番"
+# 手書きは答えが届くまで〇✕を出さない（2026-12-22 夜 — 前は書く前から押せた）。2周目もまだ書いていないので「正解を表示」だけ
+NOBOTS=1 WRITE=1 STEPS=5 SEQ=a0,a0 CASE=multiw run turn_skip "4 「正解を表示」を押すと.*あなた:1 .*あなたの番"
 NOBOTS=1 WRITE=1 STEPS=4 SEQ=a0,a0 CASE=multiw run turn_skip "^3 .*あなたの画面: .*解答済み 1 ????? 2 ????? 3 ?????"
 SEQ=ng,ok CASE=assoc CONF='{"mode":"nominate"}' run turn_skip "4 .*答える人を指名"
 SEQ=a0,a0,ng,a0 CASE=multi run turn_skip "reveal_player 解答者=- A（仮）:2/win B（仮）:1/win あなた:0"

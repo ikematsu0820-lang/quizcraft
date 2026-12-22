@@ -39,7 +39,7 @@ if (QC_IS_DEV) {
         frame.style.cssText = 'position:fixed;inset:0;z-index:2147483000;pointer-events:none;box-shadow:inset 0 0 0 3px #a855f7;';
         const tab = document.createElement('div');
         tab.id = 'qc-dev-tab';
-        tab.textContent = firebaseConfigDev ? 'テスト版（開発用のデータ）' : 'テスト版（データベース未設定）';
+        tab.textContent = firebaseConfigDev ? 'テスト版' : 'テスト版（データベース未設定）'; // 縦書きで短く
         // 札は左のふちに縦書きで（上のまん中だと、見出しや「第1問」の帯に重なった 2026-12-22 夜）
         tab.style.cssText = 'position:fixed;top:50%;left:0;transform:translateY(-50%);z-index:2147483001;pointer-events:none;padding:10px 1px 10px 2px;border-radius:0 8px 8px 0;background:#a855f7;color:#fff;font:800 10px/1.2 sans-serif;letter-spacing:0.1em;writing-mode:vertical-rl;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,0.4);';
         document.body.appendChild(frame);

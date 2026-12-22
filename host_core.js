@@ -936,6 +936,8 @@ window.App.Dashboard = {
             sortedSets.forEach(d => {
                 const m = prevMeta[d.key];
                 if (m) ['format', 'qCount', 'countLabel', 'bad', 'typeCat', 'isPublic'].forEach(f => { if (d[f] === undefined && m[f] !== undefined) d[f] = m[f]; });
+                // 容量も一覧用の値のまま（数え方が少し違い、同じ一覧なのに描き直していた）。一覧用の値は後で直る（_backfillMissingSetMeta）
+                if (m && m.size) d.size = m.size;
             });
             this.setsData = sortedSets;
             this.progsData = sortedProgs;
