@@ -663,6 +663,17 @@ img.q-photo.rv-img-zoom { transform: scale(3.2); }
 .th-rank-score { font-weight: 900; }
 .th-rank-score span { font-size: 0.6em; margin-left: 0.2em; }
 .th-rank-score small { font-size: 0.5em; margin-left: 0.6em; opacity: 0.7; }
+.th-rank-gain { margin-left: 0.8em; font-size: 0.75em; font-weight: 900; color: var(--th-good, #22c55e); }
+/* 一斉: 解答のカードの上に正解の帯（viewer.js revealOnWall） */
+.th-wall-band { flex: 0 0 auto; width: 96%; margin: 1cqh 0 1.5cqh; padding: 1.4cqh 2.4cqw; box-sizing: border-box; border-radius: 1.2cqh; background: var(--rv-bg); color: var(--rv-fg); display: flex; flex-direction: column; align-items: center; gap: 0.8cqh; animation: thSlide 0.45s ease-out both; }
+.th-wall-head { display: flex; align-items: baseline; gap: 2cqw; max-width: 100%; }
+.th-wall-label { font-size: 3.2cqh; font-weight: 800; letter-spacing: 0.2em; opacity: 0.85; }
+.th-wall-ans { font-size: 6.5cqh; font-weight: 900; line-height: 1.1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.th-wall-band .rv-who { font-weight: 800; font-size: 3cqh; }
+.th-wall-band .rv-who .rv-gain { background: var(--rv-fg); color: var(--rv-bg); }
+.th-wall-band .rv-stats { font-size: 2.6cqh; }
+.th-wall > .th-wall-dim { opacity: 0.35; filter: grayscale(0.7); }
+.th-wall-gain { margin-left: 0.5em; padding: 0 0.35em; border-radius: 0.3em; background: var(--th-good, #22c55e); color: var(--th-good-text, #fff); animation: rvGain 0.6s 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
 .th-rank-top { font-size: 4.6cqh; }
 .th-rank-1 { font-size: 5.6cqh; background: var(--th-accent, #ffd700); color: var(--th-on-accent, #1a1000); border-color: transparent; }
 .th-rank-2 .th-rank-no, .th-rank-3 .th-rank-no { color: var(--th-accent, #ffd700); }

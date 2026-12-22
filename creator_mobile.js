@@ -853,8 +853,7 @@ App.CreatorMobile = {
             : conf.timerKind === 'personal' ? `1人${sec}秒の持ち時間` : `1問${sec}秒`;
         if (Number(conf.answerSec) > 0) time += `・答えは${Number(conf.answerSec)}秒以内`;
         rows.push({ key: 'time', label: '時間', value: time });
-        // 結果発表（ルール › 勝敗）
-        rows.push({ key: 'result', label: '結果発表', value: conf.resultEachQ === 'skip' ? '1問ごとなし' : '1問ごとあり' });
+        // 正解者の発表は正解表示の行（App.Reveal.summaryRows）に入れた（前の「1問ごとの結果」 2026-12-23）
         const theme = window.App.Themes && window.App.Themes.get(d.themeId);
         // テーマを選んでいない時は、既定の見た目（スタジオ）
         const look = theme ? `${theme.name}${window.App.Themes.isModified(d) ? '（オリジナル）' : ''}` : (d.themeId ? 'オリジナル' : 'スタジオ（標準）');
@@ -887,8 +886,7 @@ App.CreatorMobile = {
             b.onclick = () => {
                 const k = b.dataset.setKey;
                 if (k === 'design') this.openSheet('design', 'look');
-                else if (k === 'judge' || k === 'reveal') this.openSheet('design', 'reveal');
-                else if (k === 'result') this.openSheet('rules', 'win');
+                else if (k === 'judge' || k === 'reveal' || k === 'winners') this.openSheet('design', 'reveal');
                 else if (k === 'fx') this.openSheet('design', 'fx');
                 else this.openSheet('rules', k);
             };

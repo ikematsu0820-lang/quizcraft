@@ -3,7 +3,8 @@
  *
  * 設定の画面は「デザイン › 正解表示」（renderDesign）。値はセットの currentConfig に入る:
  *   judgeCue     sound | big | big_name            判定演出（早押し・順番・指名）
- *   revealTiming host | auto                       正解後（auto＝正解者の発表をはさまず即正解表示）
+ *   winnerShow   with | scores | off               正解者の発表（正解と同時／得点の画面も／なし）
+ *                以前の revealTiming・rvWinners・rvGain・resultEachQ はここにまとめた（2026-12-23 持ち主）
  *   revealStyle  band | full | inline | letters    表示方法（答えが文字の形式。問題ごとに count も）
  *   revealSort   all | one                         並べ替えの並べ方
  *   revealPause  now | tame                        表示タイミング（ため演出）
@@ -21,7 +22,7 @@ App.Reveal = {
         { v: 'inline', t: '問題文の下', sub: '問題文に添える' },
         { v: 'letters', t: '1文字ずつ', sub: '文字を順に表示' },
     ],
-    DEF: { revealStyle: 'band', revealPause: 'now', revealSort: 'all', rvWinners: 'on', rvCount: 'off', rvDist: 'on', rvRate: 'on', rvNote: 'on', rvNoteSize: 'l', rvGain: 'off', judgeCue: 'big_name', revealTiming: 'host' },
+    DEF: { revealStyle: 'band', revealPause: 'now', revealSort: 'all', rvWinners: 'on', rvCount: 'off', rvDist: 'on', rvRate: 'on', rvNote: 'on', rvNoteSize: 'l', rvGain: 'off', judgeCue: 'big_name', winnerShow: 'with' },
     TAME_MS: 1800,
 
     // ---------------------------------------------------------
@@ -50,6 +51,14 @@ App.Reveal = {
         return this.DEF[key];
     },
     on: function (key, conf, d, q) { return this.get(key, conf, d, q) !== 'off'; },
+    // 正解者の発表 — with（正解と同時に名前と獲得点）・scores（そのあと得点の画面も）・off（出さない）
+    //   前の版のセット: 1問ごとの結果を飛ばす・正解者名を出さない、のどちらかなら off
+    winnerShow: function (conf, d) {
+        const c = conf || {};
+        if (['with', 'scores', 'off'].includes(c.winnerShow)) return c.winnerShow;
+        if (c.resultEachQ === 'skip' || c.rvWinners === 'off' || (d && d.revealWinners === 'off')) return 'off';
+        return 'with';
+    },
     hasJudge: function (conf) { return ['buzz', 'turn', 'nominate'].includes((conf || {}).mode); },
 
     faint: function (c) { return !c || c === 'transparent' || (/rgba\([^)]*,\s*0(\.\d+)?\)$/.test(c) && parseFloat(c.split(',').pop()) < 0.35); },
@@ -107,6 +116,33 @@ App.Reveal = {
         return { total: list.length, right, winners, dist };
     },
 
+    // この問題で入った点（司会が送った revealGains → 解答者の lastGain）
+    gainsOf: function (st) {
+        const g = {};
+        Object.values(this.players()).forEach(p => { if (p && p.name && p.lastGain && (p.lastResult === 'win' || p.pendingResult === 'win')) g[p.name] = p.lastGain; });
+        (st.revealGains || []).forEach(x => { if (x && x.n && x.g) g[x.n] = x.g; });
+        return g;
+    },
+    // 正解者の並び — 速さで点が決まるルールは速い順、ほかは点の順（参加した順はやめた 2026-12-23 持ち主）
+    orderWinners: function (names) {
+        const conf = this.viewerConf();
+        const byName = {};
+        Object.values(this.players()).forEach(p => { if (p && p.name) byName[p.name] = p; });
+        const speed = ['ranked', 'first', 'first_come', 'time'].includes(conf.scoreType);
+        const ms = (p) => { const v = p && p.lastElapsedMs; return (v === null || v === undefined || isNaN(v)) ? Infinity : Number(v); };
+        return names.map((n, i) => ({ n, i, p: byName[n] })).sort((a, b) => {
+            if (speed) { const dd = ms(a.p) - ms(b.p); if (dd) return dd; }
+            const s = ((b.p && b.p.periodScore) || 0) - ((a.p && a.p.periodScore) || 0);
+            return s || a.i - b.i;
+        }).map(x => x.n);
+    },
+    whoHtml: function (q, st, t) {
+        const gains = this.gainsOf(st);
+        // 司会が順番を送った時（早押し・順番）はその順のまま
+        const names = (st.revealWinners && st.revealWinners.length) ? t.winners : this.orderWinners(t.winners);
+        return `<div class="rv-who">正解者${names.map(n => `<span class="rv-name">${this.esc(n)}${gains[n] ? `<b class="rv-gain">+${gains[n]}</b>` : ''}</span>`).join('')}</div>`;
+    },
+
     // 一緒に出すもの（正解者・人数・世間の正解率・解説）
     extrasHtml: function (q, st, d, conf) {
         const parts = [];
@@ -118,10 +154,8 @@ App.Reveal = {
             const g = {};
             (st.revealGains || []).forEach(x => { if (x && x.n) g[x.n] = x.g; });
             parts.push(`<div class="rv-who rv-hint">${t.winners.map(n => `<span class="rv-name">${this.esc(n)}${hints[n] ? `<i class="rv-hint-n">ヒント${hints[n]}つ目</i>` : ''}${g[n] ? `<b class="rv-gain">+${g[n]}</b>` : ''}</span>`).join('')}</div>`);
-        } else if (this.on('rvWinners', conf, d, q) && t.winners.length) {
-            const gains = {};
-            if (this.on('rvGain', conf, d, q)) (st.revealGains || []).forEach(x => { if (x && x.n) gains[x.n] = x.g; });
-            parts.push(`<div class="rv-who">正解者${t.winners.map(n => `<span class="rv-name">${this.esc(n)}${gains[n] ? `<b class="rv-gain">+${gains[n]}</b>` : ''}</span>`).join('')}</div>`);
+        } else if (this.winnerShow(conf, d) !== 'off' && t.winners.length) {
+            parts.push(this.whoHtml(q, st, t));
         }
         const stats = [];
         // 順位予想の配当（rank_pick.js judge）— 券種ごとに何倍になったか
@@ -311,6 +345,11 @@ App.Reveal = {
         const t = this.tally(L.q, L.st);
         document.querySelectorAll('#viewer-main-text .rv-count').forEach(el => { el.textContent = t.right; });
         document.querySelectorAll('#viewer-main-text .rv-dist').forEach(el => { el.textContent = `${t.dist[el.dataset.i] || 0}人`; });
+        // 正解者の帯 — 一斉の判定は少し遅れて届くので、名前と獲得点も差し替える
+        if (!/^assoc/.test(L.q.type || '') && this.winnerShow(this.viewerConf(), (L.q && L.q.design) || {}) !== 'off' && t.winners.length) {
+            const html = this.whoHtml(L.q, L.st, t);
+            document.querySelectorAll('#viewer-main-text .rv-who:not(.rv-hint)').forEach(el => { if (el.outerHTML !== html) el.outerHTML = html; });
+        }
     },
 
     // 並べ替え: 1つずつ並べる時の間隔（秒）
@@ -394,10 +433,12 @@ App.Reveal = {
         let a = '';
         if (judge) {
             a += tiles('judgeCue', [{ v: 'sound', t: '効果音のみ' }, { v: 'big', t: '〇✕を大きく' }, { v: 'big_name', t: '〇✕＋名前' }]);
-            a += R.head('正解後');
-            a += tiles('revealTiming', [{ v: 'host', t: '司会者の操作で', sub: '正解者の発表をはさむ' }, { v: 'auto', t: '即正解表示', sub: '発表をはさまない' }]);
         }
-        let b = '';
+        let b = R.head('正解者の発表') + R.tiles('rv-winnerShow', [
+            { value: 'with', label: '正解と同時', sub: '名前と獲得点' },
+            { value: 'scores', label: '得点の画面も', sub: '正解のあとに順位' },
+            { value: 'off', label: 'なし', sub: 'テンポ重視' },
+        ], this.winnerShow(conf, d));
         if (kind === 'text') b += R.head('表示方法') + tiles('revealStyle', this.STYLES);
         else if (kind === 'choice') b += R.note('択一は、正解の選択肢が光ってほかが暗くなります。');
         else if (kind === 'sort') b += R.head('並べ方') + tiles('revealSort', [{ v: 'all', t: 'まとめて' }, { v: 'one', t: '1つずつ' }]);
@@ -406,8 +447,6 @@ App.Reveal = {
         if (['text', 'choice', 'sort'].includes(kind)) {
             b += R.head('表示タイミング') + tiles('revealPause', [{ v: 'now', t: 'すぐ出す' }, { v: 'tame', t: 'ためる', sub: '「正解は…」を入れる' }]);
             b += R.head('併せて表示');
-            b += this.flagRow('rvWinners', '正解者名', conf);
-            b += this.flagRow('rvGain', '正解者名に獲得点', conf, '例: 山田 +10');
             b += this.flagRow('rvCount', '正解者数', conf);
             if (kind === 'choice') b += this.flagRow('rvDist', '選択人数', conf, '選択肢ごと');
             b += this.flagRow('rvNote', '解説', conf, '解説があるとき');
@@ -431,7 +470,7 @@ App.Reveal = {
         const rows = [];
         if (this.hasJudge(conf)) {
             const cue = { sound: '効果音のみ', big: '〇✕を大きく', big_name: '〇✕＋名前' }[g('judgeCue')] || '効果音のみ';
-            rows.push({ key: 'judge', label: '判定演出', value: cue + (g('revealTiming') === 'auto' ? '・即正解表示' : '') });
+            rows.push({ key: 'judge', label: '判定演出', value: cue });
         }
         let how = kind === 'text' ? (this.STYLES.find(o => o.v === g('revealStyle')) || this.STYLES[0]).t
             : kind === 'choice' ? '正解が光る' : kind === 'sort' ? (g('revealSort') === 'one' ? '1つずつ' : 'まとめて')
@@ -439,12 +478,12 @@ App.Reveal = {
         if (['text', 'choice', 'sort'].includes(kind)) {
             if (g('revealPause') === 'tame') how += '・ためる';
             const w = [];
-            if (g('rvWinners') !== 'off') w.push('正解者');
             if (g('rvCount') !== 'off') w.push('人数');
             if (kind === 'choice' && g('rvDist') !== 'off') w.push('選んだ人数');
             if (w.length) how += '・' + w.join('と');
         }
         rows.push({ key: 'reveal', label: '正解発表', value: how });
+        rows.push({ key: 'winners', label: '正解者の発表', value: { with: '正解と同時', scores: '得点の画面も', off: 'なし' }[this.winnerShow(conf, d)] });
         return rows;
     },
     // 以前の版（見た目の設定）の要約

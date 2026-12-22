@@ -412,7 +412,7 @@ App.HostConsole = {
         } else {
             const cur = (this._status || {}).step;
             this._midPrev = cur && cur !== 'intermediate_ranking' ? cur : 'standby';
-            window.db.ref(`rooms/${room}/status`).update({ step: 'intermediate_ranking' });
+            window.db.ref(`rooms/${room}/status`).update({ step: 'intermediate_ranking', rankGains: null, rankLabel: null });
             this._midOn = true;
         }
         this.updateMid();

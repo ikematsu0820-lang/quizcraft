@@ -1343,6 +1343,10 @@ App.Studio = {
                 // 正解表示・結果発表をそれぞれ済ませたかの印（どの解答権でも、この問題の分を新しく）
                 this._answersOpened = false;
                 this._correctShown = false;
+                // この問題で入った点を「得点の画面」で出すため、出題した時の点を控える
+                this._scoresShown = false;
+                this._qStartScores = {};
+                Object.entries(App.Data.players || {}).forEach(([pid, pl]) => { if (pl) this._qStartScores[pid] = pl.periodScore || 0; });
                 // Update Simple UI Status
                 if (document.getElementById('studio-step-display')) {
                     document.getElementById('studio-step-display').textContent = "Q." + (App.State.currentQIndex + 1) + " 解答中";
@@ -1514,6 +1518,12 @@ App.Studio = {
                     this.goNext();
                     return;
                 }
+                // 早押し・順番・指名: 正解者の名前だけの画面ははさまず、すぐ正解へ（正解の帯に正解者と獲得点 2026-12-23 持ち主）
+                if (!this._correctShown && this._skipWinnerScreen(q)) {
+                    this._answersOpened = true;
+                    this.setStep(5);
+                    return;
+                }
 
                 if (document.getElementById('studio-step-display')) {
                     document.getElementById('studio-step-display').textContent = "Q." + (App.State.currentQIndex + 1) + (App.Data.currentConfig.mode === 'normal' ? " 解答を表示" : " " + this._winnersLabel());
@@ -1532,6 +1542,11 @@ App.Studio = {
                     btnMain.classList.remove('action-next');
                     btnMain.classList.add('action-ready');
                     btnMain.onclick = () => this.setStep(5);
+                } else if (this._wantScores(q)) {
+                    btnMain.textContent = '得点を表示';
+                    btnMain.classList.remove('action-next');
+                    btnMain.classList.add('action-ready');
+                    btnMain.onclick = () => this.showQScores();
                 } else {
                     btnMain.textContent = this._nextLabel();
                     btnMain.classList.remove('action-ready');
@@ -1608,29 +1623,27 @@ App.Studio = {
                 }
 
                 this._correctShown = true;
-                if (this._answersOpened) {
-                    // 解答オープン・正解者の発表が済み — 正解を見せたら次の問題へ
+                const wsOff = window.App.Reveal && window.App.Reveal.winnerShow(App.Data.currentConfig) === 'off';
+                const noWinner = !Object.keys(this._qWinners || {}).length && !Object.values(App.Data.players || {}).some(p => p && (p.lastResult === 'win' || p.pendingResult === 'win'));
+                const normal = App.Data.currentConfig.mode === 'normal';
+                // 次の問題へ進んでよいか（解答オープン済み・正解者は正解の帯で出した・出さない設定・正解した人がいない）
+                const done = this._answersOpened || q.isResHidden || (!normal && (this._skipWinnerScreen(q) || wsOff || noWinner));
+                if (done && this._wantScores(q)) {
+                    // ルール「正解者の発表: 得点の画面も」— 正解のあとに、この問題で入った点と順位
+                    btnMain.textContent = '得点を表示';
+                    btnMain.classList.remove('action-next');
+                    btnMain.classList.add('action-ready');
+                    btnMain.onclick = () => this.showQScores();
+                } else if (done) {
                     btnMain.textContent = this._nextLabel();
                     btnMain.classList.remove('action-ready');
                     btnMain.classList.add('action-next');
                     btnMain.onclick = () => this.goNext();
-                } else if (App.Data.currentConfig.mode === 'normal') {
+                } else if (normal) {
                     btnMain.textContent = "解答を表示";
                     btnMain.classList.remove('action-next');
                     btnMain.classList.add('action-ready');
                     btnMain.onclick = () => this.setStep(4);
-                } else if (App.Data.currentConfig.resultEachQ === 'skip') {
-                    // ルール「1問ごとの結果発表: 出さない」— 正解を見せたら次の問題へ
-                    btnMain.textContent = this._nextLabel();
-                    btnMain.classList.remove('action-ready');
-                    btnMain.classList.add('action-next');
-                    btnMain.onclick = () => this.goNext();
-                } else if (!Object.keys(this._qWinners || {}).length && !Object.values(App.Data.players || {}).some(p => p && (p.lastResult === 'win' || p.pendingResult === 'win'))) {
-                    // 正解した人がいない — 「正解者を表示」は出さずに次へ（出しても「正解者なし」だけになる）
-                    btnMain.textContent = this._nextLabel();
-                    btnMain.classList.remove('action-ready');
-                    btnMain.classList.add('action-next');
-                    btnMain.onclick = () => this.goNext();
                 } else {
                     btnMain.textContent = this._winnersLabel();
                     btnMain.classList.remove('action-next');
@@ -3712,7 +3725,48 @@ App.Studio = {
     },
     // 正解が出たら: 司会者のボタンで（正解者の発表へ）／すぐ正解を出す
     stepAfterCorrect: function () {
-        return (App.Data.currentConfig || {}).revealTiming === 'auto' ? 5 : 4;
+        return 5; // 正解者の名前だけの画面はやめた（2026-12-23 持ち主）— 正解の帯に正解者と獲得点
+    },
+    // 正解者の名前だけの画面をはさまない問題（早押し・順番・指名で、答えが文字か択一・並べ替えの物）
+    //   カード（ドボン）・パネル・多答・数字予想などは、その形式の結果の画面を残す
+    _skipWinnerScreen: function (q) {
+        const conf = App.Data.currentConfig || {};
+        if (!q || conf.mode === 'normal' || q.isAnsHidden || this._isDoutQ(q)) return false;
+        if (window.App.PanelBoard && window.App.PanelBoard.is(q)) return false;
+        if (this.wbOn && this.wbOn()) return false;
+        const k = window.App.Reveal ? window.App.Reveal.kindOf(q.type) : '';
+        return k === 'text' || k === 'choice' || k === 'sort';
+    },
+    // 正解のあとに「得点の画面」を出すか（ルール › 正解者の発表）
+    _wantScores: function (q) {
+        if (this._scoresShown || !window.App.Reveal) return false;
+        if (window.App.Reveal.winnerShow(App.Data.currentConfig) !== 'scores') return false;
+        return true;
+    },
+    // この問題で入った点（出題した時との差）を、点の順の一覧でモニターに出す
+    showQScores: function () {
+        const roomId = App.State.currentRoomId;
+        if (!roomId) return;
+        this._scoresShown = true;
+        const qAt = App.State.currentQIndex;
+        window.db.ref(`rooms/${roomId}/players`).once('value', snap => {
+            if (App.State.currentQIndex !== qAt) return;
+            const start = this._qStartScores || {};
+            const gains = [];
+            snap.forEach(ps => {
+                const p = ps.val() || {};
+                const g = (p.periodScore || 0) - (start[ps.key] !== undefined ? start[ps.key] : (p.periodScore || 0));
+                if (g) gains.push({ k: ps.key, g });
+            });
+            window.db.ref(`rooms/${roomId}/status`).update({ step: 'intermediate_ranking', rankGains: gains.length ? gains : null, rankLabel: `第${qAt + 1}問の結果` });
+        });
+        const btnMain = document.getElementById('console-btn-phase-main');
+        if (btnMain) {
+            btnMain.textContent = this._nextLabel();
+            btnMain.classList.remove('action-ready');
+            btnMain.classList.add('action-next');
+            btnMain.onclick = () => this.goNext();
+        }
     },
 
     // ソロ（1人で挑戦）の状態 — ライフ・クリア条件はセットのルール
@@ -3964,6 +4018,7 @@ App.Studio = {
                         periodScore: (c.p.periodScore || 0) + pts,
                         totalScore: (c.p.totalScore || 0) + pts,
                         lastResult: 'win',
+                        lastGain: pts, // モニターの正解者の帯・カードに「+点」
                         lastElapsedMs: c.ms,
                         lastCorrectRank: i + 1,
                         ...this._resultFields(c.p, true)
@@ -3973,7 +4028,7 @@ App.Studio = {
                         upd.totalCorrectTime = (c.p.totalCorrectTime || 0) + c.ms;
                     }
                     c.ref.update(upd);
-                    this.recordWinner(c.ref.key, c.p.name);
+                    this.recordWinner(c.ref.key, c.p.name, pts);
                 });
                 // 勝利条件「最後まで残った人」×「遅い人も脱落」— 正解者のうち
                 // 遅い方から N 人を脱落にする（一番速い人は必ず残す）

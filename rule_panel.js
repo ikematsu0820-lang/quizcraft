@@ -989,7 +989,6 @@ App.RulePanel = {
             ${basic}
             ${this.adv(adv + `
             ${this.head('結果')}
-            ${this.row('1問ごとの結果', this.select('rp-result-each', [{ v: 'show', t: 'あり' }, { v: 'skip', t: 'なし' }], conf.resultEachQ === 'skip' ? 'skip' : 'show'))}
             ${this.row('解答者の画面', this.select('rp-score-view', [{ v: 'score', t: '得点のみ' }, { v: 'score_rank', t: '得点と順位' }, { v: 'none', t: 'なし' }], conf.playerScoreView || 'score'))}`)}`;
         // 1人プレイの決まり（ミス上限・クリア・段）は、出題の時にソロ挑戦を選ぶ所へ移した（host_studio.js loadProgramList）
         box.querySelectorAll('[data-rp="gameType"]').forEach(b => {
@@ -998,7 +997,6 @@ App.RulePanel = {
         const bind = (id, fn) => { const el = box.querySelector('#' + id); if (el) el.onchange = () => { fn(el.value); this.soft(); }; };
         bind('rp-lives', v => { conf.survivalLives = Math.max(1, parseInt(v) || 1); });
         bind('rp-score-view', v => { conf.playerScoreView = v; });
-        bind('rp-result-each', v => { conf.resultEachQ = v; });
         bind('rp-surv-end', v => { conf.survivalEndCount = Math.max(0, parseInt(v) || 0); });
         bind('rp-surv-all', v => { conf.survivalAllOut = v === 'out' ? 'out' : 'keep'; });
         // 目標を変えたら「届かない」の知らせを出し直す
