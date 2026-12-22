@@ -619,7 +619,7 @@ App.Design = {
                 const changed = S.KEYS.filter(k => design[k]).length;
                 return `
                     <div class="snd-set-head"><span>${changed ? `標準から変えた所 ${changed}` : '標準の音'}</span>${changed ? '<button type="button" class="snd-reset" data-snd-reset>標準に戻す</button>' : ''}</div>
-                    <div class="snd-list" data-snd-rows>${SL.rowsHtml('set', design)}</div>
+                    <div class="snd-list snd-in-panel" data-snd-rows>${SL.rowsHtml('set', design)}</div>
                     <div class="snd-vols">
                         ${miniSelect('BGMの音量', 'bgmVol', VOL_OPTS)}
                         ${miniSelect('効果音の音量', 'sfxVol', VOL_OPTS)}

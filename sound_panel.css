@@ -1,7 +1,7 @@
 /* サウンド編集とデザインのサウンド — 場面の行と、音を選ぶシート（host_sound_library.js）
  *   色・文字・角は style_app.css の決まり（--qc-* / --fs-* / --r-*）だけ。線の枠と破線は使わない */
 .snd-tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--qc-line); margin: 0 0 8px; }
-.snd-tab { height: 40px; padding: 0 2px; background: none; border: 0; color: var(--qc-sub); font: inherit; font-size: var(--fs-sm); cursor: pointer; }
+.snd-tab { height: 40px; padding: 0 2px; background: none; border: 0; border-radius: 0; color: var(--qc-sub); font: inherit; font-size: var(--fs-sm); cursor: pointer; }
 .snd-tab.on { color: var(--qc-text); font-weight: 500; box-shadow: inset 0 -2px 0 var(--qc-accent); }
 .snd-tab-n { margin-left: 6px; font-size: var(--fs-xs); color: var(--qc-sub); }
 .snd-list { display: flex; flex-direction: column; gap: 4px; padding-bottom: 24px; }
@@ -46,7 +46,13 @@
     .snd-grab { display: none; }
 }
 
-/* デザインのサウンド（セットごと） */
+/* デザインのサウンド（セットごと）— 標準のままの行は控えめ、変えた行は点と明るい文字（PCはアクセントが白に近い） */
+.snd-in-panel .snd-row { background: var(--qc-s2); }
+.snd-in-panel .snd-play { background: var(--qc-s3); }
+.snd-in-panel .snd-name { color: var(--qc-sub); }
+.snd-in-panel .snd-name.is-set { color: var(--qc-accent); }
+.snd-in-panel .snd-name.is-set::before { content: ""; width: 6px; height: 6px; flex-shrink: 0; border-radius: 3px; background: currentColor; }
+.snd-in-panel .snd-name.is-none { color: var(--qc-dim); }
 .snd-set-head { display: flex; align-items: center; justify-content: space-between; min-height: 32px; font-size: var(--fs-xs); color: var(--qc-sub); }
 .snd-reset { height: 32px; padding: 0; background: none; border: 0; color: var(--qc-sub); font: inherit; font-size: var(--fs-xs); cursor: pointer; }
 .snd-vols { display: flex; gap: 6px; margin-top: 10px; }
