@@ -51,6 +51,7 @@
     <!-- 作る側・出す側の見た目（いちばん最後に読む） -->
     <link rel="stylesheet" href="style_app.css?v=73" onerror="qcCssRetry(this)">
     <link rel="stylesheet" href="host_shell.css?v=13" onerror="qcCssRetry(this)">
+    <link rel="stylesheet" href="sound_panel.css?v=1">
 </head>
 
 <body>
@@ -103,16 +104,14 @@
         </div>
     </div>
 
-    <!-- サウンド編集 — 問題作成/ホスト双方から使う音源ライブラリの管理画面。
-         ここでアップロードした音源を、問題作成のデザイン/サウンドタブでは
-         選ぶだけになる（host_sound_library.js / host_design.js._openSoundModal）。 -->
+    <!-- サウンド編集 — アプリ全体の「標準の音」を場面ごとに決める（host_sound_library.js）。
+         デザインのサウンドも同じ場面の行で、そのセットだけ変える。場面の表は sound_scenes.js。 -->
     <div id="sound-library-view" class="view hidden">
         <div class="view-header" style="display:flex; justify-content:space-between; align-items:center; width:100%; border-bottom:1px solid #333; padding-bottom:12px; margin-bottom:20px;">
             <h3 style="margin:0;">サウンド編集</h3>
             <button class="header-back-btn back-to-menu">メニュー</button>
         </div>
         <div style="max-width:600px; margin:0 auto; width:100%; padding:0 16px 30px; box-sizing:border-box;">
-            <p style="color:#888; font-size:var(--fs-sm); margin:0 0 16px;">ここでアップロードした音源が、問題作成の「デザイン」の「サウンド」タブで選べるようになります。</p>
             <div id="sound-library-body"></div>
         </div>
     </div>
@@ -717,28 +716,29 @@
     <script src="auth.js?v=7"></script>
     <script src="text_config.js?v=243"></script>
     <script src="device.js?v=1"></script>
-    <script src="icons.js?v=7"></script>
-    <script src="qc_sfx.js?v=2"></script>
+    <script src="icons.js?v=8"></script>
+    <script src="qc_sfx.js?v=3"></script>
     <script src="dialog.js?v=12"></script>
     <script src="numpad.js?v=2"></script>
-    <script src="host_core.js?v=343"></script>
+    <script src="host_core.js?v=344"></script>
+    <script src="sound_scenes.js?v=1"></script>
     <script src="qc_shell.js?v=4"></script>
     <script src="rule_engine.js?v=68"></script>
     <script src="wiki_search.js?v=4"></script>
     <script src="search_pad.js?v=1"></script>
     <script>qcHost("mode_tabs.js?v=6")</script>
-    <script>qcHost("host_sound_library.js?v=14")</script>
-    <script src="theme_presets.js?v=17"></script>
-    <script src="timer_view.js?v=7"></script>
+    <script>qcHost("host_sound_library.js?v=15")</script>
+    <script src="theme_presets.js?v=18"></script>
+    <script src="timer_view.js?v=8"></script>
     <script src="flow_quiz.js?v=3"></script>
     <script src="bridge_view.js?v=1"></script>
-    <script src="host_design.js?v=328"></script>
+    <script src="host_design.js?v=329"></script>
     <script>qcHost("host_creator.js?v=399")</script>
     <script>qcHost("host_config.js?v=290")</script>
     <script>qcHost("host_prog_config.js?v=241")</script>
     <script>qcHost("host_studio.js?v=384")</script>
-    <script src="player.js?v=350"></script>
-    <script src="viewer.js?v=344"></script>
+    <script src="player.js?v=351"></script>
+    <script src="viewer.js?v=345"></script>
     <script>qcHost("creator_mobile.js?v=131")</script>
     <script src="variety_frame.js?v=13"></script>
     <script src="layout_editor.js?v=5"></script>

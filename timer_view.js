@@ -102,14 +102,15 @@ App.TimerView = {
             if (spark) spark.style.left = `${(1 - frac) * 100}%`;
         }
 
-        // 秒読み音（モニターだけ — opts.sound が true の時）
-        if (opts.sound && s.tick && warn && this._lastTick !== secs) {
+        // 残りわずか・時間切れの音（モニターだけ — opts.sound が true の時）。音は場面の表（sound_scenes.js）から
+        const S = window.App.Sound;
+        if (opts.sound && warn && this._lastTick !== secs && (S ? S.on(design, 'seTick') : s.tick)) {
             this._lastTick = secs;
-            this.beep(secs <= 1 ? 1320 : 880);
+            if (S) S.play(design, 'seTick', { last: secs <= 1 }); else this.beep(secs <= 1 ? 1320 : 880);
         }
-        if (opts.sound && expired && s.tick && this._lastTick !== 0) {
+        if (opts.sound && expired && this._lastTick !== 0 && (S ? S.on(design, 'seTimeUp') : s.tick)) {
             this._lastTick = 0;
-            this.beep(220, 0.6);
+            if (S) S.play(design, 'seTimeUp'); else this.beep(220, 0.6);
         }
         if (!warn && !expired) this._lastTick = null;
     },

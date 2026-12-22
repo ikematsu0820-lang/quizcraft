@@ -144,7 +144,7 @@ window.App.ChoiceLabel = function (i, type) {
 
 window.App.SetImages = {
     PREFIX: '@img:',
-    KEYS: ['bgImage', 'logoImage', 'bgmThinking', 'seQNum', 'seResult', 'seButton', 'seCorrect', 'seWrong'],
+    KEYS: ['bgImage', 'logoImage', 'bgmThinking', 'seQNum', 'seResult', 'seButton', 'seCorrect', 'seWrong', 'seBuzz', 'seFlip', 'seTick', 'seTimeUp', 'seDrumroll', 'seFanfare'],
 
     pack: function (questions) {
         const images = [];

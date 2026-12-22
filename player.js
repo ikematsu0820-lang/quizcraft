@@ -26,7 +26,7 @@ function nominateWait(st) {
 // 鳴らすたびに new Audio(data:URI) を作ると、毎回デコードと再生準備が
 // 走ってスマホでは 0.1〜0.5 秒遅れる。Web Audio でデコード済みの
 // AudioBuffer を持っておき、押した瞬間はそれを鳴らすだけにする。
-const PLAYER_SE_KEYS = ['seButton', 'seCorrect', 'seWrong'];
+const PLAYER_SE_KEYS = ['seButton', 'seCorrect', 'seWrong', 'seBuzz', 'seDrumroll', 'seFanfare']; // スマホで鳴る場面（sound_scenes.js）
 const _playerSoundCache = {};   // `${roomId}/${mediaVer}/${idx}` -> data:URI
 const _decodedSounds = new Map(); // data:URI -> AudioBuffer
 let _audioCtx = null;
@@ -80,7 +80,7 @@ function resolvePlayerSounds(q, roomId) {
         const idx = v.slice(5);
         const cacheKey = `${roomId}/${roomConfig.mediaVer || 0}/${idx}`;
         if (_playerSoundCache[cacheKey]) { d[k] = _playerSoundCache[cacheKey]; decodeSound(d[k]); return; }
-        d[k] = ''; // 取得するまでは鳴らさない（参照文字列を再生しようとしない）
+        // 取得するまでは参照のまま（App.Sound.resolve は '@img:' を「鳴らさない」として扱う）
         window.db.ref(`rooms/${roomId}/images/${idx}`).once('value').then(snap => {
             const data = snap.val() || '';
             _playerSoundCache[cacheKey] = data;
@@ -93,6 +93,24 @@ function resolvePlayerSounds(q, roomId) {
 // セットが始まった時点（config.mediaVer が変わった時）に1問目の効果音を
 // 先読みしておく — 問題が届いてから取りに行くと、1問目の最初の早押しで
 // 音が間に合わない。デザインはセット共通なので1問目だけ見れば足りる。
+// 場面の音を鳴らす（sound_scenes.js）。fileOnly … 上げた音だけ（会場では最初からある音をスマホで鳴らさない）
+function playerScene(key, opts = {}) {
+    const S = window.App && window.App.Sound;
+    if (!S) return false;
+    const v = S.resolve((currentQuestion && currentQuestion.design) || {}, key).v;
+    const k = S.kind(v);
+    if (k === 'none') return false;
+    if (k === 'file') { decodeSound(v); playSound(v); return true; }
+    if (opts.fileOnly) return false;
+    if (v === '@b:click') { buzzClickSound(); return true; }
+    return !!(window.App.Sfx && window.App.Sfx.play(v.slice(3)));
+}
+// アプリ全体の標準の音も先にデコードしておく
+document.addEventListener('qc-sound-std', () => {
+    const S = window.App && window.App.Sound;
+    if (S) Object.values(S.std).forEach(x => { if (x && typeof x.v === 'string' && x.v.startsWith('data:')) decodeSound(x.v); });
+});
+
 function preloadPlayerSounds(roomId) {
     window.db.ref(`rooms/${roomId}/questions/0/design`).once('value').then(snap => {
         const design = snap.val();
@@ -431,10 +449,8 @@ function resultHiddenUntilReveal(st) {
 }
 function playResultSeOnce(p) {
     if (!p || !p.lastResult || p.lastResult === _lastPlayedResult) { if (p && !p.lastResult) _lastPlayedResult = null; return; }
-    const d = (currentQuestion && currentQuestion.design) || {};
-    if (p.lastResult === 'win' && d.seCorrect) playSound(d.seCorrect);
-    else if (p.lastResult === 'lose' && d.seWrong) playSound(d.seWrong);
-    else if (isPhoneOnly() && window.App && window.App.Sfx) window.App.Sfx.play(p.lastResult === 'win' ? 'correct' : 'wrong');
+    // 会場ではモニターが鳴らすので、スマホは上げた音の時だけ。スマホだけの時は最初からある音も
+    if (p.lastResult === 'win' || p.lastResult === 'lose') playerScene(p.lastResult === 'win' ? 'seCorrect' : 'seWrong', { fileOnly: !isPhoneOnly() });
     _lastPlayedResult = p.lastResult;
 }
 
@@ -545,11 +561,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (wbQueue()) sendNow = _currentPad.getDataUrl();
                 else _pendingBuzzAnswer = _currentPad.getDataUrl();
             }
-            if (currentQuestion && currentQuestion.design && currentQuestion.design.seButton) {
-                playSound(currentQuestion.design.seButton);
-            } else {
-                buzzClickSound();
-            }
+            playerScene('seButton');
             // 押した瞬間の時刻を、サーバーの時計に合わせて記録する。
             // buzzTime（サーバー到着時刻）だけだと通信の速い人が有利になるので、
             // ホストは buzzPressAt を優先して判定する（host_studio.js checkBuzz）。
@@ -769,7 +781,7 @@ function startPlayerListener(roomId, playerId) {
         }
         // スマホだけの時は、モニターの代わりに各自のスマホから音（早押し・最終結果）
         if ((st.playMode === 'phone' || st.playerMonitor) && window.App && window.App.Sfx) {
-            if (roomConfig.mode === 'buzz' && st.currentAnswerer && st.currentAnswerer !== localStatus.currentAnswerer) window.App.Sfx.play('buzz');
+            if (roomConfig.mode === 'buzz' && st.currentAnswerer && st.currentAnswerer !== localStatus.currentAnswerer) playerScene('seBuzz');
             playFinalSfx(st, localStatus);
         }
 
@@ -2293,7 +2305,7 @@ function playFinalSfx(st, prev) {
     const rev = st.finalReveal || 0;
     const prevRev = prev && prev.step === 'final_ranking' ? (prev.finalReveal || 0) : -1;
     if (rev === prevRev) return;
-    window.App.Sfx.play(rev >= st.finalTop ? 'fanfare' : 'drumroll');
+    playerScene(rev >= st.finalTop ? 'seFanfare' : 'seDrumroll');
 }
 
 // 遊ぶ場所（司会者が待合室で選ぶ）— スマホだけ（モニター無し）か
@@ -3217,9 +3229,7 @@ function submitAnswer(roomId, playerId, answer) {
         return;
     }
 
-    if (currentQuestion && currentQuestion.design && currentQuestion.design.seButton) {
-        playSound(currentQuestion.design.seButton);
-    }
+    playerScene('seButton', { fileOnly: true });
 
     // ★ Immediate Feedback Logic for Dobon/Turn Mode
     // Client-side judgment to show Red/Green immediately

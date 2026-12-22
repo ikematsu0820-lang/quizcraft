@@ -151,6 +151,12 @@ App.Design = {
         seButton: "",
         seCorrect: "",
         seWrong: "",
+        seBuzz: "",
+        seFlip: "",
+        seTick: "",
+        seTimeUp: "",
+        seDrumroll: "",
+        seFanfare: "",
         // 正解表示（reveal）専用の配色 — 未設定なら問題文側の色にフォール
         // バックする（viewer.js / renderPreviewReveal 両方）ので、既存の
         // デザインは何も変わらないまま、正解表示オブジェクトを選んで
@@ -606,34 +612,15 @@ App.Design = {
                         <label class="ds-flag"><input type="checkbox" data-design-flag="playerImages" ${design.playerImages === 'off' ? '' : 'checked'}><span>解答者画面にも画像</span></label>` : ''}
                 `;
             },
+            // サウンド — 場面の行（サウンド編集と同じ形）。標準から変えた行だけ金（host_sound_library.js）
             sound: () => {
-                // Compact tile, matching colorSwatch's look — tap to open
-                // the full editor (URL/file/play/clear) in a popup instead
-                // of a full card taking its own vertical space inline.
-                const soundTile = (label, key, icon) => {
-                    const val = design[key] || '';
-                    const hasFile = val.startsWith('data:');
-                    const isSet = !!val;
-                    return `
-                        <button type="button" data-sound-tile="${key}" data-sound-label="${label}" style="
-                            flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; gap:2px;
-                            padding:7px 2px; background:#1b1b20; border:1px solid ${isSet ? '#c9a24a' : '#3a3a42'};
-                            border-radius:8px; color:#fff; cursor:pointer;
-                        ">
-                            <span style="display:flex; line-height:1;">${icon}</span>
-                            <span style="font-size:var(--fs-sm); color:#8b8b95; white-space:nowrap;">${label}</span>
-                            <span style="font-size:var(--fs-sm); color:${isSet ? '#c9a24a' : '#555'};">${isSet ? (hasFile ? 'あり' : 'URL') : '未設定'}</span>
-                        </button>
-                    `;
-                };
+                const SL = window.App.SoundLibrary, S = window.App.Sound;
+                if (!SL || !S) return '';
+                const changed = S.KEYS.filter(k => design[k]).length;
                 return `
-                    <div style="display:flex; gap:6px; margin-bottom:8px;">
-                        ${soundTile('出題中BGM', 'bgmThinking', window.App.Icons.svg('music'))}
-                        ${soundTile('ボタン音', 'seButton', window.App.Icons.svg('button'))}
-                        ${soundTile('正解音', 'seCorrect', window.App.Icons.svg('correct'))}
-                        ${soundTile('不正解音', 'seWrong', window.App.Icons.svg('wrong'))}
-                    </div>
-                    <div style="display:flex; gap:6px; margin-bottom:8px;">
+                    <div class="snd-set-head"><span>${changed ? `標準から変えた所 ${changed}` : '標準の音'}</span>${changed ? '<button type="button" class="snd-reset" data-snd-reset>標準に戻す</button>' : ''}</div>
+                    <div class="snd-list" data-snd-rows>${SL.rowsHtml('set', design)}</div>
+                    <div class="snd-vols">
                         ${miniSelect('BGMの音量', 'bgmVol', VOL_OPTS)}
                         ${miniSelect('効果音の音量', 'sfxVol', VOL_OPTS)}
                     </div>
@@ -649,20 +636,6 @@ App.Design = {
         const slideHeader = (title) => `
             <div class="ds-target"><span class="ds-target-tag">編集中</span><span>${title}</span></div>
         `;
-        const slideSoundTile = (label, key, icon) => {
-            const isSet = !!(design[key] || '');
-            return `
-                <button type="button" data-sound-tile="${key}" data-sound-label="${label}" style="
-                    flex:0 0 auto; min-width:90px; display:flex; flex-direction:column; align-items:center; gap:2px;
-                    padding:7px 10px; background:#1b1b20; border:1px solid ${isSet ? '#c9a24a' : '#3a3a42'};
-                    border-radius:8px; color:#fff; cursor:pointer;
-                ">
-                    <span style="display:flex; line-height:1;">${icon}</span>
-                    <span style="font-size:var(--fs-sm); color:#8b8b95; white-space:nowrap;">${label}</span>
-                    <span style="font-size:var(--fs-sm); color:${isSet ? '#c9a24a' : '#555'};">${isSet ? 'あり' : '未設定'}</span>
-                </button>
-            `;
-        };
         const bgImageCheck = (key, checked) => `
             <label style="display:flex; align-items:center; gap:6px; margin-top:8px; color:#c9c9cf; font-size:var(--fs-sm); cursor:pointer;">
                 <input type="checkbox" data-check-key="${key}" ${checked ? 'checked' : ''} style="accent-color:#c9a24a; cursor:pointer;">共通の背景の画像を使う
@@ -700,11 +673,7 @@ App.Design = {
                 </div>
                 ${bgImageCheck('bridgeUseBgImage', !!design.bridgeUseBgImage)}
             `,
-            sound: () => `
-                ${slideHeader('つなぎ画面')}
-                <div style="display:flex; gap:6px;">${slideSoundTile('問題番号音', 'seQNum', window.App.Icons.svg('hash'))}</div>
-                <p style="color:#555; font-size:var(--fs-sm); margin:6px 0 0;">※「第○問」がモニターに出た瞬間に、モニター画面で鳴ります</p>
-            `,
+            sound: bodyHtml.sound,
             animation: bodyHtml.animation,
             // 演出 — ブリッジの見せ方の型
             timer: () => {
@@ -740,11 +709,7 @@ App.Design = {
                 ${bgImageCheck('resultUseBgImage', design.resultUseBgImage !== false)}
                 <p style="color:#555; font-size:var(--fs-sm); margin:6px 0 0;">※空欄なら共通の背景</p>
             `,
-            sound: () => `
-                ${slideHeader('結果発表')}
-                <div style="display:flex; gap:6px;">${slideSoundTile('結果発表音', 'seResult', window.App.Icons.svg('trophy'))}</div>
-                <p style="color:#555; font-size:var(--fs-sm); margin:6px 0 0;">※結果発表の画面に切り替わった瞬間に、モニター画面で鳴ります</p>
-            `,
+            sound: bodyHtml.sound,
             animation: bodyHtml.animation,
         };
         const TITLE_SIZE_OPTS = [
@@ -774,10 +739,7 @@ App.Design = {
                 </div>
                 ${bgImageCheck('titleUseBgImage', !!design.titleUseBgImage)}
             `,
-            sound: () => `
-                ${slideHeader('タイトル画面')}
-                <p style="color:#666; font-size:var(--fs-sm); text-align:center; padding:20px 0;">準備中</p>
-            `,
+            sound: bodyHtml.sound,
             animation: bodyHtml.animation,
         };
         const activeBody = slide === 'bridge' ? bridgeBody : slide === 'result' ? resultBody : slide === 'title' ? titleBody : bodyHtml;
@@ -957,7 +919,6 @@ App.Design = {
                 <div style="display:flex; flex-direction:column; gap:6px;">
                     ${chk('timerWarnBlink', '残りわずかで点滅する', true)}
                     ${chk('timerWarnEdge', '残りわずかで画面のふちを赤く光らせる', false)}
-                    ${chk('timerTickSound', '残りわずかで秒読み音を鳴らす（モニター）', false)}
                 </div>
                 <p style="color:#555; font-size:var(--fs-sm); margin:8px 0 0;">秒数や「1問ごと／セット全体」はルールの「時間」で決める</p>
                 ${liveSection()}
@@ -1219,14 +1180,20 @@ App.Design = {
                 }
             };
 
-            // サウンド tab: tapping a compact tile opens the full editor
-            // (URL/file/play/clear) in a popup instead of an inline card.
-            body.querySelectorAll('button[data-sound-tile]').forEach(btn => {
-                btn.onclick = () => this._openSoundModal(design, btn.dataset.soundTile, btn.dataset.soundLabel, () => {
-                    if (onChange) onChange();
-                    renderBody();
+            // サウンド: 行を押すと選ぶシート（host_sound_library.js）。上げた音・標準が届いたら名前を描き直す
+            const sndRows = body.querySelector('[data-snd-rows]');
+            if (sndRows && window.App.SoundLibrary) {
+                const changed = () => { if (onChange) onChange(); renderBody(); };
+                window.App.SoundLibrary.wireRows(sndRows, 'set', design, changed);
+                body.querySelector('[data-snd-reset]')?.addEventListener('click', () => {
+                    window.App.Sound.KEYS.forEach(k => { design[k] = ''; });
+                    changed();
                 });
-            });
+                if (this._sndRefresh) { document.removeEventListener('qc-sound-pool', this._sndRefresh); document.removeEventListener('qc-sound-std', this._sndRefresh); }
+                this._sndRefresh = () => { if (document.body.contains(sndRows)) renderBody(); };
+                document.addEventListener('qc-sound-pool', this._sndRefresh);
+                document.addEventListener('qc-sound-std', this._sndRefresh);
+            }
         };
 
         const renderBody = () => {
@@ -1283,9 +1250,6 @@ App.Design = {
         renderBody();
     },
 
-    // サウンド tile tap target — the full editor (URL / file upload / play
-    // / clear) for one sound field, in a popup so the main サウンド tab
-    // can stay a single compact row of tiles.
     // カラーパレットピッカー — a tile-grid accordion (6 curated palettes)
     // instead of the native OS color wheel every time, plus a HEX field
     // and a collapsed 詳細カスタム section for the native picker when a
@@ -1484,99 +1448,6 @@ App.Design = {
         setTimeout(() => document.addEventListener('mousedown', onOutsideClick, true), 0);
     },
 
-    // サウンドタイルをタップすると、直接アップロードするのではなく
-    // 「サウンド編集」（ホストメニュー）に登録済みの音源から選ぶだけの
-    // ピッカーになる — 音源の追加/削除は host_sound_library.js 側で行う。
-    _openSoundModal: function (design, key, label, onChange) {
-        const existing = document.getElementById('design-sound-modal');
-        if (existing) existing.remove();
-
-        const items = (window.App.SoundLibrary && window.App.SoundLibrary._cache[key]) || [];
-        const currentVal = design[key] || '';
-
-        const overlay = document.createElement('div');
-        overlay.id = 'design-sound-modal';
-        overlay.className = 'design-modal-overlay';
-        overlay.innerHTML = `
-            <div class="design-modal-content" style="max-width:320px; padding:22px !important;">
-                <h3 class="modal-title" style="font-size:1.05em; margin-bottom:10px;">${label}</h3>
-                <div id="sound-picker-list" style="display:flex; flex-direction:column; gap:6px; max-height:260px; overflow-y:auto; margin-bottom:12px;">
-                    <button type="button" data-pick="" style="
-                        display:flex; align-items:center; padding:9px 10px; text-align:left;
-                        background:${!currentVal ? 'rgba(201, 162, 74,0.14)' : '#1b1b20'}; border:1px solid ${!currentVal ? '#c9a24a' : '#3a3a42'};
-                        border-radius:8px; color:#fff; cursor:pointer; font-size:var(--fs-sm);
-                    ">未設定にする</button>
-                    ${items.map(it => `
-                        <div style="display:flex; align-items:center; gap:6px;">
-                            <button type="button" data-pick="${it.id}" style="
-                                flex:1; min-width:0; display:flex; align-items:center; padding:9px 10px; text-align:left;
-                                background:${currentVal === it.data ? 'rgba(201, 162, 74,0.14)' : '#1b1b20'}; border:1px solid ${currentVal === it.data ? '#c9a24a' : '#3a3a42'};
-                                border-radius:8px; color:#fff; cursor:pointer; font-size:var(--fs-sm); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
-                            ">${it.name}</button>
-                            <button type="button" data-preview="${it.id}" title="再生して確認" style="flex:0 0 auto; display:flex; align-items:center; padding:8px 10px; background:#d97706; border:none; border-radius:6px; color:#fff; cursor:pointer;">${window.App.Icons.svg('play', 14)}</button>
-                        </div>
-                    `).join('')}
-                    ${items.length === 0 ? '<p style="color:#666; font-size:0.78rem; text-align:center; margin:8px 0;">まだ音源が登録されていません</p>' : ''}
-                </div>
-                <label style="display:block; position:relative; overflow:hidden; box-sizing:border-box; width:100%; margin:0 0 8px; padding:9px; border-radius:8px; background:rgba(201, 162, 74,0.08); border:1px dashed rgba(201, 162, 74,0.4); color:#c9a24a; cursor:pointer; font-size:var(--fs-sm); text-align:center;">＋ ファイルから追加（MP3など）
-                    <input type="file" accept="audio/*,.mp3,.m4a,.wav,.aac,.ogg" id="sound-modal-file-input" style="position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; height:100%;">
-                </label>
-                <p style="color:#666; font-size:var(--fs-sm); margin:0 0 12px; line-height:1.4;">※追加した音源はサウンド編集の一覧にも入り、他のセットでも使えます</p>
-                <button type="button" id="sound-modal-close-btn" style="width:100%; padding:10px; border-radius:8px; background:#333; border:none; color:#ccc; cursor:pointer;">閉じる</button>
-            </div>
-        `;
-        document.body.appendChild(overlay);
-
-        const list = overlay.querySelector('#sound-picker-list');
-        const close = () => overlay.remove();
-
-        list.querySelectorAll('[data-preview]').forEach(btn => {
-            btn.onclick = (e) => {
-                e.stopPropagation();
-                const item = items.find(it => it.id === btn.dataset.preview);
-                // Shared single <audio> (App.SoundLibrary.toggle) — tapping
-                // the same ▶ again pauses instead of restarting, and
-                // switching to a different sound always stops the last one
-                // first, so nothing plays on top of anything else.
-                if (item && window.App.SoundLibrary) window.App.SoundLibrary.toggle(item.data, btn);
-            };
-        });
-        list.querySelectorAll('[data-pick]').forEach(btn => {
-            btn.onclick = () => {
-                const item = items.find(it => it.id === btn.dataset.pick);
-                design[key] = item ? item.data : '';
-                close();
-                if (onChange) onChange();
-            };
-        });
-        overlay.querySelector('#sound-modal-close-btn').onclick = close;
-
-        // ここから直接ファイルを追加 — サウンドライブラリ（同じカテゴリ）に登録して、
-        // そのままこの項目に設定する
-        const fileInput = overlay.querySelector('#sound-modal-file-input');
-        fileInput.onchange = (e) => {
-            const file = e.target.files[0];
-            if (!file) return;
-            const SL = window.App.SoundLibrary;
-            if (SL && SL.tooBig(file)) { fileInput.value = ''; return; }
-            const reader = new FileReader();
-            reader.onload = (ev) => {
-                const data = ev.target.result;
-                const name = (file.name || '無題').replace(/\.[^.]+$/, '');
-                design[key] = data;
-                close();
-                if (onChange) onChange();
-                if (window.db) {
-                    if (window.App.Ui) window.App.Ui.showToast('追加中...');
-                    window.db.ref(`sound_library/${key}`).push().set({ name, data })
-                        .then(() => window.App.Ui && window.App.Ui.showToast('音源を追加して設定しました'))
-                        .catch((err) => window.App.Ui && window.App.Ui.showToast(`サウンド編集への登録に失敗（${SL ? SL.failText(err) : '原因不明'}）・この問題には設定済み`));
-                }
-            };
-            reader.onerror = () => window.App.Ui && window.App.Ui.showToast('ファイルを読み込めませんでした');
-            reader.readAsDataURL(file);
-        };
-    },
 
     // 入力欄の下に置く「○○の配置」ボタン（パネル指名・数字予想）—
     // 見た目の「配置」と同じ設定（行数×列数）を開く

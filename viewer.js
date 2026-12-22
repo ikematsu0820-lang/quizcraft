@@ -38,14 +38,18 @@ window.App.Viewer = {
     // 出題より前に BGM を読み込んでおく。
     preloadBgm: function () {
         const seen = new Set();
+        const S = window.App.Sound;
+        const val = (d, k) => (S ? S.resolve(d, k).v : (d && d[k])) || '';
         (this.questions || []).forEach(q => {
-            const b = q && q.design && q.design.bgmThinking;
-            if (b && b.startsWith('data:') && !seen.has(b)) { seen.add(b); this.getBgmAudio(b); }
+            const d = (q && q.design) || {};
+            const b = val(d, 'bgmThinking');
+            if (b.startsWith('data:') && !seen.has(b)) { seen.add(b); this.getBgmAudio(b); }
             ['seQNum', 'seResult'].forEach(k => {
-                const s = q && q.design && q.design[k];
-                if (s && s.startsWith('data:') && !seen.has(s)) { seen.add(s); this.getSeAudio(s); }
+                const s = val(d, k);
+                if (s.startsWith('data:') && !seen.has(s)) { seen.add(s); this.getSeAudio(s); }
             });
         });
+        if (S) S.preload((this.questions || []).map(q => (q && q.design) || {}));
     },
 
     // モニターで鳴らす効果音（問題番号音）— BGM と同じく曲ごとに Audio を
@@ -79,6 +83,27 @@ window.App.Viewer = {
         if (audio.src) start(); else this._seCache[data].ready.then(start);
     },
 
+    // 場面の音（sound_scenes.js）をモニターで鳴らす — 上げた音は読み込み済みの Audio、最初からある音は qc_sfx.js
+    playScene: function (design, key) {
+        const S = window.App.Sound;
+        if (!S) return false;
+        const v = S.resolve(design, key).v;
+        const k = S.kind(v);
+        if (k === 'none') return false;
+        if (k === 'file') {
+            if (window.App.Sfx && window.App.Sfx.muted()) return false;
+            if (v.startsWith('data:')) this.playMonitorSe(v); else S.playFile(v);
+            return true;
+        }
+        return !!(window.App.Sfx && window.App.Sfx.play(v.slice(3)));
+    },
+    // 今の問題のデザインで場面の音を鳴らす
+    sceneSfx: function (key) {
+        const st = this._st || {};
+        const q = (this.questions || [])[st.qIndex] || (this.questions || [])[0] || {};
+        try { return this.playScene(q.design || {}, key); } catch (e) { return false; }
+    },
+
     // 結果発表（reveal_player）に切り替わった瞬間に1回だけ結果発表音
     _resultSoundFor: null,
     updateResultSound: function (st, q) {
@@ -88,8 +113,7 @@ window.App.Viewer = {
         }
         if (this._resultSoundFor === st.qIndex) return;
         this._resultSoundFor = st.qIndex;
-        const d = (q && q.design) || {};
-        if (d.seResult) this.playMonitorSe(d.seResult);
+        this.playScene((q && q.design) || {}, 'seResult');
     },
 
     // 「第○問」の表示に切り替わった瞬間に1回だけ問題番号音を鳴らす
@@ -102,8 +126,7 @@ window.App.Viewer = {
         }
         if (this._qNumSoundFor === st.qIndex) return;
         this._qNumSoundFor = st.qIndex;
-        const d = (q && q.design) || {};
-        if (d.seQNum) this.playMonitorSe(d.seQNum);
+        this.playScene((q && q.design) || {}, 'seQNum');
     },
 
     updateThinkingBgm: function (st, q) {
@@ -112,7 +135,8 @@ window.App.Viewer = {
         if (window.App.Sfx) window.App.Sfx.setFromDesign(d);
         const bgmVol = window.App.Sfx ? window.App.Sfx.volOf(d, 'bgmVol') : 1;
         if (this._bgmAudio) this._bgmAudio.volume = bgmVol;
-        const want = (d.bgmThinking && d.bgmThinking.startsWith('data:')) ? d.bgmThinking : null;
+        const bgmV = window.App.Sound ? window.App.Sound.resolve(d, 'bgmThinking').v : d.bgmThinking;
+        const want = (bgmV && bgmV.startsWith('data:')) ? bgmV : null;
         // 早押しで誰かが押した（ピンポン）瞬間は BGM を止める。誤答で
         // 早押し受付に戻ったら、止めた所から続きを流す。
         const buzzedIn = !!(this.config && this.config.mode === 'buzz' && st.currentAnswerer);
@@ -303,16 +327,17 @@ window.App.Viewer = {
         if (st.playMode === 'phone' || st.playerMonitor || st.monitorSfx === false) return;
         const mode = (this.config || {}).mode;
         let name = null;
-        if (st.judgeCue && st.judgeCue.at && (!prev.judgeCue || prev.judgeCue.at !== st.judgeCue.at)) name = st.judgeCue.ok ? 'correct' : 'wrong';
-        else if (mode === 'buzz' && st.currentAnswerer && st.currentAnswerer !== prev.currentAnswerer) name = 'buzz';
-        else if (mode === 'normal' && st.step === 'reveal_correct' && prev.step !== 'reveal_correct') name = 'correct';
+        if (st.judgeCue && st.judgeCue.at && (!prev.judgeCue || prev.judgeCue.at !== st.judgeCue.at)) name = st.judgeCue.ok ? 'seCorrect' : 'seWrong';
+        else if (mode === 'buzz' && st.currentAnswerer && st.currentAnswerer !== prev.currentAnswerer) name = 'seBuzz';
+        else if (mode === 'normal' && st.step === 'reveal_correct' && prev.step !== 'reveal_correct') name = 'seCorrect';
         else if (st.step === 'final_ranking' && typeof st.finalTop === 'number' && st.finalTop) {
             const rev = st.finalReveal || 0;
             const prevRev = prev.step === 'final_ranking' ? (prev.finalReveal || 0) : -1;
-            if (rev !== prevRev) name = rev >= st.finalTop ? 'fanfare' : 'drumroll';
+            if (rev !== prevRev) name = rev >= st.finalTop ? 'seFanfare' : 'seDrumroll';
         }
         if (!name) return;
-        X.play(name);
+        const q = (this.questions || [])[st.qIndex] || (this.questions || [])[0] || {};
+        if (!this.playScene(q.design || {}, name)) return;
         // ブラウザの決まりで、一度も画面を押していないと音が出ない — 押してもらう札を出す
         if (!X.ready()) this.showSoundHint();
     },
@@ -1519,7 +1544,7 @@ window.App.Viewer = {
                 <div class="vn-head"><span>正解</span><b>${esc(Array.isArray(q.correct) ? q.correct[0] : q.correct)}</b></div>
                 ${pin ? '<div class="vn-pin">ピタリ賞</div>' : ''}
                 <div class="vn-list">${rows || '<div class="vn-none">答えた人なし</div>'}</div></div>`;
-            if (pin && window.App.Sfx) try { window.App.Sfx.play('correct'); } catch (e) { /* noop */ }
+            if (pin) this.sceneSfx('seCorrect');
         });
     },
 
@@ -1677,7 +1702,7 @@ window.App.Viewer = {
 
             if (p._key) this._answerCards[p._key] = card;
             // 1枚ずつめくる（「1人ずつ」の時は司会者がめくる）
-            if (!oneByOne) setTimeout(() => { card.style.transform = 'rotateY(180deg)'; if (i < 6 && window.App.Sfx) window.App.Sfx.play('flip'); }, 800 + (i * 150));
+            if (!oneByOne) setTimeout(() => { card.style.transform = 'rotateY(180deg)'; if (i < 6) this.sceneSfx('seFlip'); }, 800 + (i * 150));
         });
         container.appendChild(grid);
         requestAnimationFrame(() => { try { this.fitAnswerText(grid); } catch (e) { /* noop */ } });
@@ -1734,7 +1759,7 @@ window.App.Viewer = {
         const cards = this._answerCards || {};
         let n = 0;
         Object.keys(opened || {}).forEach(k => { if (opened[k] && cards[k] && cards[k].style.transform !== 'rotateY(180deg)') { cards[k].style.transform = 'rotateY(180deg)'; n++; } });
-        if (n && window.App.Sfx) window.App.Sfx.play('flip'); // めくる音（D12）
+        if (n) this.sceneSfx('seFlip'); // めくる音（D12）
     },
 
     // 正解と判定されたカードだけ背景を赤に（不正解・未判定は白のまま）
@@ -2015,8 +2040,8 @@ window.App.Viewer = {
                 s.className = 'dt-boom'; s.innerHTML = '<b>ドボン</b>';
                 container.appendChild(s);
                 setTimeout(() => s.remove(), 1900);
-                if (window.App.Sfx) setTimeout(() => window.App.Sfx.play('wrong'), 450);
-            } else if (contentBox.querySelector('.dt-new') && window.App.Sfx) window.App.Sfx.play('flip');
+                setTimeout(() => this.sceneSfx('seWrong'), 450);
+            } else if (contentBox.querySelector('.dt-new')) this.sceneSfx('seFlip');
         }
     },
 

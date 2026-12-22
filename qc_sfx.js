@@ -8,6 +8,10 @@
  *     drumroll … 発表前のドラムロール（最終結果の順位を開く前）
  *     fanfare  … 最後のファンファーレ（1位の発表）
  *     flip     … 解答オープンのめくる音（D12）
+ *     tick     … 残りわずかの秒読み（opts.last で最後の1秒の高い音）
+ *     timeup   … 時間切れのブー
+ *     click    … 押した時のクリック（解答者のスマホ）
+ *   どの場面でどれを鳴らすかは sound_scenes.js（App.Sound）が決める。
  *   セットのデザインで音を選んでいる時はそちらが優先（player.js の playSound）。
  *   モニターの埋め込み（解答者のスマホの上・司会者の PC の縮小表示）では鳴らさない。
  * =======================================================*/
@@ -75,14 +79,15 @@ App.Sfx = {
         src.start(t);
     },
 
-    play: function (name) {
+    play: function (name, opts = {}) {
         if (this.muted()) return false;
         const c = this.ctx();
         if (!c) return false;
         if (c.state === 'suspended') c.resume().catch(() => {});
-        if (!(this.vol > 0)) return true; // 音量0: 鳴らさない
+        const vol = opts.vol === undefined ? this.vol : opts.vol;
+        if (!(vol > 0)) return true; // 音量0: 鳴らさない
         const out = c.createGain();
-        out.gain.value = 0.8 * this.vol;
+        out.gain.value = 0.8 * vol;
         out.connect(c.destination);
         const t = c.currentTime + 0.02;
         if (name === 'buzz') {
@@ -115,6 +120,20 @@ App.Sfx = {
             src.connect(f); f.connect(g); g.connect(out);
             src.start(t);
             this._tone(c, out, 660, t + 0.02, 0.06, 'triangle', 0.06);
+        } else if (name === 'tick') {
+            this._tone(c, out, opts.last ? 1320 : 880, t, 0.12, 'square', 0.1);
+        } else if (name === 'timeup') {
+            this._tone(c, out, 220, t, 0.6, 'square', 0.1);
+        } else if (name === 'click') {
+            const o = c.createOscillator();
+            const g = c.createGain();
+            o.type = 'square';
+            o.frequency.setValueAtTime(880, t);
+            o.frequency.exponentialRampToValueAtTime(330, t + 0.09);
+            g.gain.setValueAtTime(0.22, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+            o.connect(g); g.connect(out);
+            o.start(t); o.stop(t + 0.13);
         } else return false;
         return true;
     },
