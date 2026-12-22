@@ -863,8 +863,9 @@ html body :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-mai
 #creator-form-container.cf-dobon { --mark-bg: #dc2626; --mark-ink: #fff; }
 /* PC: 行の画像・× は、行に乗せた時と書いている時だけ */
 @media (hover: hover) and (min-width: 768px) {
-    #creator-view.cp-on :is(.choice-row, .sort-row, .multi-row, .assoc-row) :is(.cimg-btn:not(.has), .choice-frame > button, [class^="btn-remove"]) { opacity: 0; transition: opacity 0.12s; }
-    #creator-view.cp-on :is(.choice-row, .sort-row, .multi-row, .assoc-row):is(:hover, :focus-within) :is(.cimg-btn, .choice-frame > button, [class^="btn-remove"]) { opacity: 1; }
+    /*   入れた画像（.has）はいつも見せる（行の中の画像まで乗せるまで隠れて、入れたことに気づけなかった 2026-12-22 持ち主の報告）。画像の × だけ乗せた時 */
+    #creator-view.cp-on :is(.choice-row, .sort-row, .multi-row, .assoc-row) :is(.cimg-btn:not(.has), .choice-frame > button:not(.has), [class^="btn-remove"], .cimg-x) { opacity: 0; transition: opacity 0.12s; }
+    #creator-view.cp-on :is(.choice-row, .sort-row, .multi-row, .assoc-row):is(:hover, :focus-within) :is(.cimg-btn, .choice-frame > button, [class^="btn-remove"], .cimg-x) { opacity: 1; }
 }
 
 /* ルール設定の画面の見出し */

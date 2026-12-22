@@ -669,6 +669,7 @@ App.Studio = {
                     const fmt = App.Dashboard && App.Dashboard.formatOf ? App.Dashboard.formatOf(set) : '';
                     opt.dataset.main = set.title || '';
                     opt.dataset.sub = [fmt, `${qn}問`, badN ? '未完成' : ''].filter(Boolean).join('・');
+                    if (set.folder) opt.dataset.folder = set.folder; // 保存したセットのフォルダ（シートはフォルダごとに開く）
                     setGroup.appendChild(opt);
                 });
             }

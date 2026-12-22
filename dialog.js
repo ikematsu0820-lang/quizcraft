@@ -37,6 +37,13 @@ App.Dialog = {
 .qd-opt:active { background:rgba(255,255,255,0.05); }
 .qd-opt.on { background:rgba(201,162,74,0.12); color:var(--qc-accent, #c9a24a); }
 .qd-grp { padding:10px 10px 4px; color:#8b8b95; font-size:0.75rem; letter-spacing:0.06em; }
+.qd-sheet .qd-find { margin:0 0 8px; }
+.qd-sheet .qd-find ~ .qd-list { height:60vh; }
+.qd-opt.qd-fold, .qd-opt.qd-up { display:flex; align-items:center; gap:10px; }
+.qd-opt.qd-fold > span, .qd-opt.qd-up > span { flex:1; min-width:0; }
+.qd-opt.qd-fold small { margin:0; }
+.qd-opt .ic { flex:none; color:#8b8b95; }
+.qd-opt.qd-up .ic { transform:scaleX(-1); }
 .qd-check { display:flex; align-items:center; gap:10px; margin-top:14px; font-size:0.9rem; color:#c9c9cf; cursor:pointer; }
 .qd-check input { width:20px; height:20px; margin:0; accent-color:var(--qc-accent, #c9a24a); }
 .qd-btn.qd-plain { background:none; color:#c9c9cf; }
@@ -247,30 +254,77 @@ window.App.SelectSheet = {
         const D = window.App.Dialog;
         D.style();
         const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-        const opts = [];
-        let html = '';
-        const row = (o) => {
-            if (o.disabled || o.hidden) return;
-            const i = opts.push(o) - 1;
-            const main = o.dataset.main || o.textContent;
-            const sub = o.dataset.sub || '';
-            html += `<button type="button" class="qd-opt${o.value === select.value && o.value !== '' ? ' on' : ''}" data-i="${i}"><span>${esc(main)}</span>${sub ? `<small>${esc(sub)}</small>` : ''}</button>`;
-        };
+        const svg = (n, s) => (window.App.Icons ? window.App.Icons.svg(n, s || 18) : '');
+        // 並びを集める: { label, items:[option] } — 空の案内（「セットを選ぶ」）は出さない
+        const groups = [];
         [...select.children].forEach(c => {
             if (c.tagName === 'OPTGROUP') {
                 const kids = [...c.children].filter(o => !o.disabled && !o.hidden);
-                if (!kids.length) return;
-                html += `<div class="qd-grp">${esc(c.label)}</div>`;
-                kids.forEach(row);
-            } else if (c.value !== '') row(c); // 「セットを選ぶ」のような空の案内は出さない
+                if (kids.length) groups.push({ label: c.label, items: kids });
+            } else if (c.value !== '' && !c.disabled && !c.hidden) {
+                if (!groups.length || groups[groups.length - 1].label) groups.push({ label: '', items: [] });
+                groups[groups.length - 1].items.push(c);
+            }
         });
+        const all = groups.flatMap(g => g.items);
+        // フォルダ（option の data-folder。「›」で入れ子）がある時は、フォルダごとに開く。数が多い時は名前で探す
+        //   （フォルダに入れても、出題するセットの一覧が全部平らに並び、探しにくかった 2026-12-22 持ち主の報告）
+        const SEP = '›';
+        const fo = (o) => o.dataset.folder || '';
+        const useFolders = all.some(o => fo(o));
+        const useFind = all.length > 8;
+        const cur0 = select.selectedOptions && select.selectedOptions[0];
+        let cur = useFolders && cur0 && cur0.value !== '' ? fo(cur0) : '';
+        let q = '';
+        const opts = [];
+        const row = (o, extraSub) => {
+            const i = opts.push(o) - 1;
+            const main = o.dataset.main || o.textContent;
+            const sub = [o.dataset.sub || '', extraSub || ''].filter(Boolean).join('・');
+            return `<button type="button" class="qd-opt${o.value === select.value && o.value !== '' ? ' on' : ''}" data-i="${i}"><span>${esc(main)}</span>${sub ? `<small>${esc(sub)}</small>` : ''}</button>`;
+        };
+        const build = () => {
+            opts.length = 0;
+            let html = '';
+            const k = q.trim().toLowerCase();
+            if (k) {
+                const hit = all.filter(o => [o.dataset.main || o.textContent, o.dataset.sub || '', fo(o)].join(' ').toLowerCase().includes(k));
+                html = hit.map(o => row(o, fo(o).split(SEP).join(' › '))).join('') || '<p class="qd-msg">該当なし</p>';
+                return html;
+            }
+            if (cur) {
+                const up = cur.split(SEP).slice(0, -1).join(SEP);
+                html += `<button type="button" class="qd-opt qd-up" data-up="${esc(up)}">${svg('chevron')}<span>${esc(cur.split(SEP).join(' › '))}</span></button>`;
+            }
+            groups.forEach(g => {
+                let part = '';
+                if (useFolders) {
+                    const counts = {};
+                    g.items.forEach(o => {
+                        const f = fo(o);
+                        if (!f || f === cur || (cur && !f.startsWith(cur + SEP))) return;
+                        const rest = cur ? f.slice(cur.length + 1) : f;
+                        const child = (cur ? cur + SEP : '') + rest.split(SEP)[0];
+                        counts[child] = (counts[child] || 0) + 1;
+                    });
+                    Object.keys(counts).sort((a, b) => a.localeCompare(b, 'ja')).forEach(f => {
+                        part += `<button type="button" class="qd-opt qd-fold" data-f="${esc(f)}">${svg('folder', 20)}<span>${esc(f.split(SEP).pop())}</span><small>${counts[f]}</small>${svg('chevron')}</button>`;
+                    });
+                }
+                g.items.forEach(o => { if (!useFolders || fo(o) === cur) part += row(o); });
+                if (part) html += (g.label ? `<div class="qd-grp">${esc(g.label)}</div>` : '') + part;
+            });
+            return html || '<p class="qd-msg">選べる物がありません</p>';
+        };
         const title = select.dataset.sheetTitle || select.title || '';
         const ov = document.createElement('div');
         ov.className = 'qd-ov';
         ov.innerHTML = `<div class="qd-box qd-sheet" role="dialog" aria-modal="true">
             ${title ? `<p class="qd-title">${esc(title)}</p>` : ''}
-            <div class="qd-list">${html || '<p class="qd-msg">選べる物がありません</p>'}</div>
+            ${useFind ? '<input class="qd-input qd-find" type="search" placeholder="名前で探す" enterkeyhint="search">' : ''}
+            <div class="qd-list"></div>
         </div>`;
+        const list = ov.querySelector('.qd-list');
         const done = (o) => {
             document.removeEventListener('keydown', onKey, true);
             ov.remove();
@@ -279,11 +333,19 @@ window.App.SelectSheet = {
                 select.dispatchEvent(new Event('change', { bubbles: true }));
             }
         };
+        const paint = () => {
+            list.innerHTML = build();
+            list.querySelectorAll('.qd-opt[data-i]').forEach(b => { b.onclick = () => done(opts[+b.dataset.i]); });
+            list.querySelectorAll('.qd-fold').forEach(b => { b.onclick = () => { cur = b.dataset.f; paint(); list.scrollTop = 0; }; });
+            list.querySelectorAll('.qd-up').forEach(b => { b.onclick = () => { cur = b.dataset.up; paint(); list.scrollTop = 0; }; });
+        };
         const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); done(null); } };
         document.addEventListener('keydown', onKey, true);
         ov.onclick = (e) => { if (e.target === ov) done(null); };
-        ov.querySelectorAll('.qd-opt').forEach(b => { b.onclick = () => done(opts[+b.dataset.i]); });
+        const find = ov.querySelector('.qd-find');
+        if (find) find.oninput = () => { q = find.value; paint(); list.scrollTop = 0; };
+        paint();
         document.body.appendChild(ov);
-        ov.querySelector('.qd-opt.on')?.scrollIntoView({ block: 'nearest' });
+        list.querySelector('.qd-opt.on')?.scrollIntoView({ block: 'nearest' });
     },
 };

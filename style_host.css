@@ -6311,7 +6311,7 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
     #host-control-view .hc-monitor.pm iframe { width: 100%; height: 100%; border: 0; display: block; }
 }
 /* 司会者の画面: 下の並びは「1つ戻る・途中経過」だけ。場所の切り替え・セットの切り替え・テストを終えるは上の「…」（host_console.js openMore） */
-#hc-row #hc-place, #hc-row #hc-switch, #hc-row #hc-test-end { display: none; }
+#hc-row #hc-place, #hc-row #hc-switch, #hc-row #hc-test-end, #hc-row #hc-mon-open-btn { display: none; }
 
 /* 画像だけの問題（スライドショー）— 司会者のカードに小さく */
 

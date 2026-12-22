@@ -88,6 +88,14 @@ App.HostConsole = {
             next.className = 'hc-next';
             bar.insertBefore(next, at);
             row.querySelector('#hc-back').onclick = () => this.back();
+            // 「…」の「モニターを開く」— 会場で映す画面を、いつでも開けるように（2026-12-22 持ち主の報告: 新しいタブが出ず、映し方が分からなかった）
+            const monOpen = document.createElement('button');
+            monOpen.type = 'button';
+            monOpen.id = 'hc-mon-open-btn';
+            monOpen.className = 'hc-back hidden';
+            monOpen.textContent = 'モニターを開く';
+            monOpen.onclick = () => this.monitorMenu();
+            row.appendChild(monOpen);
             // 下のボタンを減らす（押し間違えが多かった。2026-12-14 持ち主の指示）— 場所の切り替え・セットの切り替え・テストを終えるは、上の「…」から
             const tog = document.getElementById('console-participants-toggle');
             if (tog && !document.getElementById('hc-more')) {
@@ -112,9 +120,10 @@ App.HostConsole = {
             const mon = document.createElement('div');
             mon.id = 'hc-monitor';
             mon.className = 'hc-monitor';
-            mon.innerHTML = `<div class="hc-monitor-head"><span>モニター</span><button type="button" class="hc-btn" data-hc="mon">表示する</button></div><div class="hc-monitor-frame"></div>`;
+            mon.innerHTML = `<div class="hc-monitor-head"><span>モニター</span><span class="hc-monitor-acts"><button type="button" class="hc-btn" data-hc="montab">別のタブで開く</button><button type="button" class="hc-btn" data-hc="mon">表示する</button></span></div><div class="hc-monitor-frame"></div>`;
             mainArea.insertBefore(mon, mainArea.firstChild);
             mon.querySelector('[data-hc="mon"]').onclick = () => this.toggleMonitor();
+            mon.querySelector('[data-hc="montab"]').onclick = () => this.openMonitorTab();
         }
         if (!this._tick) this._tick = setInterval(() => this.tick(), 200);
     },
@@ -421,7 +430,7 @@ App.HostConsole = {
     },
     // 上の「…」の中身（下の並びから外したボタン。見えている物だけ）
     moreItems: function () {
-        return ['hc-place', 'hc-switch', 'hc-test-end'].map(id => document.getElementById(id)).filter(b => b && !b.classList.contains('hidden'));
+        return ['hc-mon-open-btn', 'hc-place', 'hc-switch', 'hc-test-end'].map(id => document.getElementById(id)).filter(b => b && !b.classList.contains('hidden'));
     },
     openMore: async function () {
         const items = this.moreItems();
@@ -445,6 +454,9 @@ App.HostConsole = {
         // 別のセットに切り替え — 出題が始まってから（待合室では「戻る」で選び直せる）。お試しでは出さない
         const sw = document.getElementById('hc-switch');
         if (sw) sw.classList.toggle('hidden', !this.room() || !started || !!window.__isTrial);
+        // テスト（下の帯のモニター）・お試し・司会者なしの自動の時は出さない
+        const mo = document.getElementById('hc-mon-open-btn');
+        if (mo) mo.classList.toggle('hidden', !this.room() || !!window.__isTrial || !!window.__qcAutoHost || !!document.getElementById('test-nav'));
         this.updateMore();
     },
 
@@ -617,6 +629,53 @@ App.HostConsole = {
         const s = window.App.RuleEngine.statusOf(p, conf);
         const miss = s.missMax && s.miss ? `<em class="st-miss">✕${s.miss}/${s.missMax}</em>` : '';
         return miss + s.tags.map(t => `<em class="st-tag st-${t.k}">${t.t}</em>`).join('');
+    },
+
+    // ---------------------------------------------------------
+    // 会場のモニター: このPCの別のタブ（プロジェクター・テレビの画面へ移して全画面）か、別の端末（QR・リンク）
+    // ---------------------------------------------------------
+    monitorUrl: function () { return `${location.origin}${location.pathname}?vcode=${encodeURIComponent(this.room() || '')}`; },
+    openMonitorTab: function () {
+        const room = this.room();
+        if (!room) return;
+        let w = null;
+        try { w = window.open(this.monitorUrl(), `qc_monitor_${room}`); } catch (e) { w = null; }
+        if (w) { try { w.focus(); } catch (e) { /* noop */ } try { const S = this.S(); if (S) S._monitorTabOpened = true; } catch (e) { /* noop */ } document.getElementById('hc-mon-open')?.remove(); }
+        else window.App.Ui.showToast('ブラウザが新しいタブを止めています（アドレスバーの右で許可）');
+    },
+    monitorMenu: async function () {
+        const wide = !!(window.App.Device && window.App.Device.isWide());
+        if (!wide) { this.monitorShare(); return; }
+        const v = await window.App.Dialog.choose('', [
+            { kind: 'row', icon: 'monitor', label: '別のタブ', sub: 'このPC・プロジェクター', value: 'tab' },
+            { kind: 'row', icon: 'phone', label: '別の端末', sub: 'QR・リンク', value: 'share' },
+            { kind: 'cancel', label: '閉じる', value: null },
+        ], { title: 'モニターを開く' });
+        if (v === 'tab') this.openMonitorTab();
+        else if (v === 'share') this.monitorShare();
+    },
+    monitorShare: function () {
+        const D = window.App.Dialog;
+        if (D && D.style) D.style();
+        const L = window.App.HostLobby;
+        const url = this.monitorUrl();
+        const esc = (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+        const qr = L && L.qrSvg ? L.qrSvg(url) : '';
+        const ov = document.createElement('div');
+        ov.className = 'qd-ov';
+        ov.innerHTML = `<div class="qd-box hc-mon-share" role="dialog" aria-modal="true">
+            <p class="qd-title">モニター</p>
+            ${qr ? `<div class="hc-mon-qr">${qr}</div>` : ''}
+            <div class="hc-mon-url">${esc(url)}</div>
+            <div class="qd-btns qd-col"><button type="button" class="qd-btn qd-ok">リンクをコピー</button><button type="button" class="qd-btn qd-cancel">閉じる</button></div>
+        </div>`;
+        const close = () => { document.removeEventListener('keydown', onKey, true); ov.remove(); };
+        const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); close(); } };
+        document.addEventListener('keydown', onKey, true);
+        ov.querySelector('.qd-ok').onclick = () => { if (L && L.copy) L.copy(url, 'モニターのリンクをコピーしました'); close(); };
+        ov.querySelector('.qd-cancel').onclick = close;
+        ov.onclick = (e) => { if (e.target === ov) close(); };
+        document.body.appendChild(ov);
     },
 
     // ---------------------------------------------------------
