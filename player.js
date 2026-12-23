@@ -471,6 +471,13 @@ function plNoteQResult(val, prevP) {
     if (_qRec.qi !== qi) plQRecReset(qi);
     if (val.lastResult && val.lastResult !== prevP.lastResult) _qRec[val.lastResult === 'win' ? 'win' : 'lose']++;
 }
+// 次の問題に移った時、司会者が前の問題の判定を消すより先に問題が届くことがある（スライドショーの自動の進行など）。
+//   その間は前の問題の〇✕・答えを出さない（前は次の問題の時間に前の正解「東京 ✓」が残った 2026-12-23 朝）
+let _staleQi = null;
+function plFresh(p, st) {
+    if (_staleQi === null || !st || _staleQi !== st.qIndex || !p) return p;
+    return Object.assign({}, p, { lastResult: null, lastAnswer: null, pendingResult: null, lastGain: null, partialHits: null });
+}
 function plIsMultiQ() { return !!(currentQuestion && /^(multi|ranking|assoc)/.test(currentQuestion.type || '')); }
 // 多答などは、この問題の中の判定をまとめた結果（1回でも〇なら〇、点はこの問題で増えた分）
 function plQOutcome(p) {
@@ -775,6 +782,9 @@ function startPlayerListener(roomId, playerId) {
             else if (d > 0) _lastWinDelta += d;
         } else if (!val.lastResult) _lastWinDelta = 0;
         plNoteQResult(val, prevP);
+        // 司会者が判定を消した・新しい判定や答えが届いた → 前の問題の名残ではない
+        if (_staleQi !== null && (!val.lastResult && (val.lastAnswer === null || val.lastAnswer === undefined || val.lastAnswer === '')
+            || val.lastResult !== prevP.lastResult || val.lastAnswer !== prevP.lastAnswer)) _staleQi = null;
         localPlayerData = val;
         updateUI();
     });
@@ -806,7 +816,11 @@ function startPlayerListener(roomId, playerId) {
             playFinalSfx(st, localStatus);
         }
 
-        if (st.qIndex !== _qRec.qi && ['reveal_q_num', 'reveal_q', 'question', 'answering'].includes(st.step)) { localStatus = st; plQRecReset(st.qIndex); }
+        if (st.qIndex !== _qRec.qi && ['reveal_q_num', 'reveal_q', 'question', 'answering'].includes(st.step)) {
+            const lp = localPlayerData || {};
+            _staleQi = (lp.lastResult || (lp.lastAnswer !== null && lp.lastAnswer !== undefined && lp.lastAnswer !== '')) ? st.qIndex : null;
+            localStatus = st; plQRecReset(st.qIndex);
+        }
         localStatus = st;
         syncPlayerMonitor(roomId, !!st.playerMonitor);
 
@@ -900,7 +914,7 @@ function updateSpeedBadge(st, p) {
 
 function updateUI() {
     const st = localStatus;
-    const p = localPlayerData;
+    const p = plFresh(localPlayerData, st);
     document.getElementById('player-input-container')?.classList.remove('pl-hide', 'pl-hide-input');
     document.getElementById('player-buzz-btn')?.classList.remove('pl-lit'); // 押した後の点いたまま（押した人だけ付け直す）
     clearInterval(window._wbCountdown); // 書く持ち時間の表示は、必要な時だけ下で付け直す
@@ -2098,6 +2112,13 @@ function sortHitMark(q, bet) {
     return (ch, i) => (any ? right.includes(ch) : right[i] === ch) ? 'hit' : 'miss';
 }
 
+// 答えを端末から送る形（口で答える形・早押し以外）で、何も送っていない
+function plUnanswered(p) {
+    const q = currentQuestion || {};
+    if (!(p.lastAnswer === null || p.lastAnswer === undefined || p.lastAnswer === '')) return false;
+    if (/_oral$|^assoc|^multi|^ranking/.test(q.type || '') || q.panel) return false;
+    return (roomConfig && roomConfig.mode) === 'normal';
+}
 function renderResultScreen(p) {
     p = plQOutcome(p);
     const gameView = document.getElementById('player-game-view');
@@ -2194,6 +2215,9 @@ function renderResultScreen(p) {
         const total = currentQuestion.type === 'sort' ? String(p.lastAnswer || '').replace(/[^A-Z]/g, '').length : 0;
         const dots = total > 0 && total <= 12 ? `<div class="pl-dots">${Array.from({ length: total }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div>` : `<span class="pl-chip">${n}個</span>`;
         judgeHtml = `${PL.stamp('part')}${badge('badge-partial', '部分点')}${dots}${PL.gain(p)}`;
+    } else if (p.lastResult === 'lose' && !isDobR && plUnanswered(p)) {
+        // 全員で答える形で何も送らなかった人は「未解答」（前は答えていないのに「不正解」と✕ 2026-12-23 朝）
+        judgeHtml = `${badge('badge-wrong', '未解答')}${PL.loss()}`;
     } else if (p.lastResult === 'lose') {
         judgeHtml = `${PL.stamp(isDobR ? 'bomb' : 'bad')}${badge('badge-wrong', isDobR ? 'ドボン' : '不正解')}${PL.loss()}`;
     }
@@ -3066,7 +3090,6 @@ function renderPlayerQuestion(q, roomId, playerId) {
 function updateMultiAnswers() {
     const q = currentQuestion;
     if (!q || !(q.type.startsWith('multi') || q.type.startsWith('ranking') || q.type.startsWith('assoc'))) return;
-    const isRankingType = q.type.startsWith('ranking');
     const isAssocType = q.type.startsWith('assoc');
     const revealed = localStatus.revealedMulti || {};
 
@@ -3084,8 +3107,7 @@ function updateMultiAnswers() {
         } else if (!isRevealed) {
             item.classList.remove('is-revealed');
             textEl.className = 'multi-text-hidden';
-            if (isRankingType) textEl.textContent = `?位`;
-            else if (isAssocType) textEl.textContent = `ヒント${i + 1}`;
+            if (isAssocType) textEl.textContent = `ヒント${i + 1}`;
             else textEl.textContent = '?????';
         }
     });

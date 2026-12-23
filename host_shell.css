@@ -574,3 +574,8 @@
 .hc-mon-share .hc-mon-qr svg { display: block; width: 100%; height: 100%; }
 .hc-mon-share .hc-mon-url { margin: 0 0 14px; color: var(--qc-sub); font-size: var(--fs-sm); text-align: center; overflow-wrap: anywhere; user-select: all; }
 
+
+/* お知らせ: 狭い画面は上の帯（1つ戻るの並び・時計まで）の下に出す。帯の高さは host_console.js が --hc-top-h に入れる */
+@media (max-width: 767px) {
+    body:has(#host-control-view:not(.hidden)) #toast-container { top: calc(var(--hc-top-h, 156px) + 8px); }
+}

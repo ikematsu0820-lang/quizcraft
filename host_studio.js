@@ -1563,13 +1563,15 @@ App.Studio = {
                         qIndex: App.State.currentQIndex,
                         resultShowWinners: null,
                         resultWinners: null,
-                        openedAns: null
+                        openedAns: null,
+                        ansDone: this._correctShown ? true : null // 正解を出した後 — モニターは答えの一覧を出したままにする（2026-12-23 朝）
                     });
                     if (App.Data.currentConfig.openStyle === 'one') this.renderFlipPanel();
                 } else {
                     // 早押し・順番などは各自の解答カードに意味がないので、
                     // 正解者（または正解者なし）をモニターに出す
                     const qIdxAtOpen = App.State.currentQIndex;
+                    const ansDone = this._correctShown ? true : null;
                     window.db.ref(`rooms/${roomId}/players`).once('value', snap => {
                         if (App.State.currentQIndex !== qIdxAtOpen) return;
                         const winners = Object.assign({}, this._qWinners || {});
@@ -1584,7 +1586,8 @@ App.Studio = {
                             step: 'reveal_player',
                             qIndex: qIdxAtOpen,
                             resultShowWinners: true,
-                            resultWinners: names.length ? names : null
+                            resultWinners: names.length ? names : null,
+                            ansDone
                         });
                     });
                 }
@@ -2752,6 +2755,7 @@ App.Studio = {
             judgeCue: null,
             buzzOrder: null,      // 早押しで押した順（解答者の「2番目に押しました」）
             multiBy: null,        // 多答の開いた答えを答えた人
+            ansDone: null,        // 正解を出した後の印（正解者の画面でも答えを出したまま）
             wbWinners: null,      // 早押し×手書きの抜けた順
             rpPayout: null, rpShown: null, rpLen: null, revealHints: null // 順位予想の配当・下から開いた数、連想のヒントの数
         });

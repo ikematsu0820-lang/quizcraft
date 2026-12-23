@@ -2218,7 +2218,7 @@ body.written-buzz .buzz-btn.buzz-round { --dome: clamp(96px, min(28vw, 18vh), 14
 
 /* 多答・連想の答え・ヒントの一覧 — 開いた物は金（ヒント）・緑（答え）の札、まだの物は沈んだ札 */
 #player-game-view .player-multi-item { background: rgba(255, 255, 255, 0.04) !important; border: none !important; color: #f4f4f5 !important; box-shadow: none !important; border-radius: 14px; }
-#player-game-view .player-multi-item .multi-index { background: none !important; color: #71717a !important; font-family: var(--pl-num, sans-serif); font-size: 18px; }
+#player-game-view .player-multi-item .multi-index { background: none !important; color: #71717a !important; font-family: var(--pl-num, sans-serif); font-size: 18px; width: auto; min-width: 26px; white-space: nowrap; } /* 「2位」が2行に折れないように 2026-12-23 朝 */
 #player-game-view .player-multi-item .multi-text-hidden { color: #3f3f46 !important; letter-spacing: 0.3em; }
 #player-game-view .player-multi-item.is-revealed { background: linear-gradient(90deg, rgba(232, 199, 111, 0.22), rgba(232, 199, 111, 0.08)) !important; }
 #player-game-view .player-multi-item.is-revealed .multi-index { color: var(--pl-gold2, #e8c76f) !important; }
@@ -2267,6 +2267,8 @@ body.written-buzz .buzz-btn.buzz-round { --dome: clamp(96px, min(28vw, 18vh), 14
     color: var(--pl-on-accent, #1a1408); font-weight: 900; letter-spacing: 0.08em; border: none; border-radius: 16px;
     box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.28), inset 0 -5px 0 rgba(0, 0, 0, 0.2);
 }
+/* 数字予想: まだ何も打っていない間の送信ボタンは沈んだ色（前は押せない時も明るい色で押せそうに見えた 2026-12-23 朝） */
+#player-game-view .kb-answer.is-near .kb-near-send:disabled { background: #24242a; color: #71717a; box-shadow: none; opacity: 1; cursor: default; }
 /* カード（ドボン）: トランプの形の札。引かれたセーフは緑の✓で伏せる */
 #player-game-view .player-choice-list.pcl-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 #player-game-view .player-choice-list.pcl-cards .answer-btn { flex-direction: column; justify-content: center; align-items: center; gap: 6px; min-height: clamp(88px, 15vh, 120px); margin: 0; padding: 6px 4px; border-radius: 12px; text-align: center; background: linear-gradient(180deg, #2b3550, #1a2033); box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.25), 0 6px 14px rgba(0, 0, 0, 0.4); }

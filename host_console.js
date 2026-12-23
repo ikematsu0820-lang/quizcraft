@@ -23,6 +23,10 @@ App.HostConsole = {
     mount: function () {
         const view = document.getElementById('host-control-view');
         if (!view || document.getElementById('hc-clock')) return;
+        // 上の帯（部屋・第○問・1つ戻るの並び・時計）の高さを覚えておき、狭い画面のお知らせはその下に出す
+        //   （前は帯の途中に出て「1つ戻る」や参加者の行にかぶった 2026-12-23 朝）
+        const top = view.querySelector('.hs-top');
+        if (top && window.ResizeObserver) new ResizeObserver(() => document.documentElement.style.setProperty('--hc-top-h', top.offsetHeight + 'px')).observe(top);
         // 時計（進み具合の下）
         const controls = view.querySelector('.simple-studio-controls');
         if (controls) {
@@ -696,6 +700,7 @@ App.HostConsole = {
         box.classList.add('on');
         btn.textContent = '隠す';
         this._monHidden = false;
+        this._monWanted = true;
     },
     // スマホのみ（モニターなし）の時は、幅の狭い司会者の画面にもモニターと同じ画面を上に出す（解答者と同じ。持ち主の指示）
     //   PC（2列）は今まで通りの縮小表示。音は解答者のスマホで鳴るので、ここでは鳴らさない
@@ -706,7 +711,14 @@ App.HostConsole = {
         const room = this.room();
         const on = !!(room && started && this.isPhone() && !(window.App.Device && window.App.Device.isWide()));
         if (!on) {
-            if (box.classList.contains('pm')) { frame.innerHTML = ''; box.classList.remove('on', 'pm'); }
+            if (box.classList.contains('pm')) {
+                frame.innerHTML = ''; box.classList.remove('on', 'pm');
+                // モニターありに戻した時は、ふつうの縮小表示に戻す（前は見出しだけで空のまま、ボタンも「隠す」のままだった 2026-12-23 朝）
+                const btn = box.querySelector('[data-hc="mon"]');
+                if (btn) btn.textContent = '表示する';
+            }
+            // 広い画面で、前に出していた縮小表示が空になっていたら付け直す（狭い幅でスマホのみ→モニターありに戻してから広げた時など）
+            if (room && this._monWanted && !this._monHidden && !frame.firstChild && window.App.Device && window.App.Device.isWide()) this.toggleMonitor();
             return;
         }
         if (box.classList.contains('pm') && frame.firstChild && frame.dataset.room === room) return;

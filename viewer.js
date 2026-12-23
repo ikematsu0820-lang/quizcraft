@@ -2334,7 +2334,7 @@ window.App.Viewer = {
                     const isRevealed = revealedMulti[i];
                     const isAssoc = (q.type && q.type.startsWith('assoc'));
                     const isMultiType = (q.type && (q.type.startsWith('multi') || q.type.startsWith('ranking') || isAssoc));
-                    const isAnswerPhase = (st.step === 'reveal_correct' || st.step === 'answer');
+                    const isAnswerPhase = (st.step === 'reveal_correct' || st.step === 'answer' || (st.step === 'reveal_player' && !!st.ansDone)); // 正解の後の「正解者を表示」でも答えは出したまま（前は空に戻った 2026-12-23 朝）
                     const isMissed = isMultiType && !isAssoc && isAnswerPhase && !isRevealed;
 
                     // 正解パネルの緑は背景に負けないよう深めの色
