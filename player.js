@@ -816,6 +816,7 @@ function startPlayerListener(roomId, playerId) {
             playFinalSfx(st, localStatus);
         }
 
+        if (st.step === 'standby') _qRec.qi = null;
         if (st.qIndex !== _qRec.qi && ['reveal_q_num', 'reveal_q', 'question', 'answering'].includes(st.step)) {
             const lp = localPlayerData || {};
             _staleQi = (lp.lastResult || (lp.lastAnswer !== null && lp.lastAnswer !== undefined && lp.lastAnswer !== '')) ? st.qIndex : null;
