@@ -5664,7 +5664,7 @@ body:not(:has(#player-game-view:not(.hidden))) #toast-container { --color-primar
  * ======================================================= */
 :is(#select-type-view, #saved-items-view, #public-sets-view, #sound-library-view) > .view-header {
     display: flex !important; flex-direction: row-reverse !important; justify-content: flex-end !important; align-items: center !important;
-    gap: 12px !important; border-bottom: 1px solid #26262d !important; padding: 0 0 12px !important; margin: 0 0 18px !important; background: none !important;
+    gap: 12px !important; border-bottom: 1px solid #26262d !important; padding: 12px 0 !important; margin: -12px 0 18px !important; /* 地の色は style_common.css（上に残す見出し） */
 }
 :is(#select-type-view, #saved-items-view, #public-sets-view, #sound-library-view) > .view-header :is(h2, h3) { margin: 0 !important; font-size: var(--fs-md) !important; font-weight: 400 !important; color: #fff !important; }
 #host-main-menu-view > .view-header { border-bottom: 1px solid #26262d !important; }

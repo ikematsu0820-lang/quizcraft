@@ -15,7 +15,7 @@
  * ======================================================= */
 
 #host-control-view:not(.hidden) {
-    display: flex; flex-direction: column; min-height: 100vh; height: auto; overflow: visible;
+    display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; height: auto; overflow: visible;
     color: var(--qc-text); font-size: var(--fs-sm);
 }
 #host-control-view .hs-label {
