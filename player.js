@@ -2240,9 +2240,10 @@ function renderResultScreen(p) {
     const mineHtml = hideMyAns || isList || mineIsTrap || p.lastResult === 'win' ? '' : PL.chip(myAnsText, p.lastResult === 'lose' && !partial && !isNearQ ? 'minebad' : 'mine');
     // 横向きでも〇✕・正解・自分の答えが一度に見えるよう、判定を左、答えを右に
     ansBox.innerHTML = `
-        <div class="result-wrap">
+        <div class="result-wrap${judgeHtml ? '' : ' no-judge'}">
         <div class="result-judge">${judgeHtml}</div>
         <div class="result-answers">
+            ${judgeHtml ? '' : '<div class="result-kicker">正解</div>'}
             <div class="result-correct-box${isDobR ? ' is-dobon' : ''}">${correctHtml}</div>
             ${mineHtml}
         </div>
