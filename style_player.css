@@ -2268,7 +2268,7 @@ body.written-buzz .buzz-btn.buzz-round { --dome: clamp(96px, min(28vw, 18vh), 14
     box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.28), inset 0 -5px 0 rgba(0, 0, 0, 0.2);
 }
 /* 判定のない結果（早押しで押さなかった人など）: 上が大きく空かないよう真ん中に、正解の札の上に「正解」の見出し（2026-12-23 朝） */
-#player-game-view #player-input-container:has(> .result-wrap.no-judge) { margin-top: auto; margin-bottom: auto; }
+#player-game-view .result-wrap.no-judge { min-height: 50vh; justify-content: center; }
 #player-game-view .result-wrap.no-judge .result-judge { display: none; }
 #player-game-view .result-kicker { color: #a1a1aa; font-size: 14px; font-weight: 500; letter-spacing: 0.2em; text-align: center; }
 /* 数字予想: まだ何も打っていない間の送信ボタンは沈んだ色（前は押せない時も明るい色で押せそうに見えた 2026-12-23 朝） */
