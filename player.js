@@ -819,6 +819,9 @@ function startPlayerListener(roomId, playerId) {
         if (st.qIndex !== _qRec.qi && ['reveal_q_num', 'reveal_q', 'question', 'answering'].includes(st.step)) {
             const lp = localPlayerData || {};
             _staleQi = (lp.lastResult || (lp.lastAnswer !== null && lp.lastAnswer !== undefined && lp.lastAnswer !== '')) ? st.qIndex : null;
+            // 前の問題の結果（〇と正解の札）は、次の問題が届くのを待たずに片付ける（届くまでの1〜2秒、前の正解が残っていた）
+            const box = document.getElementById('player-input-container');
+            if (box && box.querySelector('.result-wrap')) box.innerHTML = '';
             localStatus = st; plQRecReset(st.qIndex);
         }
         localStatus = st;
