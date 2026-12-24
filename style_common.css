@@ -60,10 +60,9 @@ body {
     background-attachment: fixed;
     color: var(--color-text);
     -webkit-font-smoothing: antialiased;
-    /* body をスクロールの箱にしない（画面全体が動く・中の見出しの sticky が効かない）— 横のはみ出しは切るだけ */
-    overflow-x: clip;
-    overflow-y: visible;
-    overscroll-behavior: none;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior-x: none;
     width: 100%;
     max-width: 100%;
 }
@@ -98,18 +97,21 @@ body {
     max-width: 600px;
     margin: 0 auto;
     min-height: 100vh;
-    /* iPhone の Safari の 100vh は下のバーが隠れた時の高さ。中身が短くてもバーの分だけ画面全体が動き、上の見出しもつられて動いた（2026-12-23 持ち主）— 見えている高さにする */
-    min-height: 100dvh;
     border-left: var(--border-glass);
     border-right: var(--border-glass);
     background: transparent;
     /* Rely on body gradient */
-    /* hidden だと .view 自体がスクロールの箱になり、中の見出しの position: sticky が効かない — clip で切るだけにする */
-    overflow-x: clip;
+    overflow-x: hidden;
 }
 
-/* 画面の上の見出し（‹・題名・右の操作）は、下へスクロールしても上に残す（作る画面・司会者の画面は別の作り） */
-.view:not(#creator-view):not(.landing-view) > .view-header {
+/* 一覧の画面（メニュー・形式選び・保存したセット・みんなのセット・サウンド編集）: 下へスクロールしても上の見出しを残す（2026-12-23 持ち主）
+ *   - 高さは見えている高さ（iPhone の Safari の 100vh はバーが隠れた時の高さで、中身が短くても画面全体が動き、見出しもつられて動いた）
+ *   - 見出しの sticky が効くように、画面と body をスクロールの箱にしない（横のはみ出しは html の overflow-x で切れる）
+ *   - overflow: clip は使わない。iPhone でスクロールした所が二重に描かれた（2026-12-25 持ち主の録画・作る画面）
+ *   作る画面・司会者の画面・解答者の画面は前のまま */
+:is(#host-main-menu-view, #select-type-view, #saved-items-view, #public-sets-view, #sound-library-view) { min-height: 100dvh; overflow-x: visible; }
+body:has(> :is(#host-main-menu-view, #select-type-view, #saved-items-view, #public-sets-view, #sound-library-view):not(.hidden)) { overflow: visible; }
+:is(#host-main-menu-view, #select-type-view, #saved-items-view, #public-sets-view, #sound-library-view) > .view-header {
     position: sticky; top: 0; z-index: 20;
     background: var(--bg-main, #050505);
 }
