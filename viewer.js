@@ -260,17 +260,38 @@ window.App.Viewer = {
     _unpackPictures: function (questions, imgs) {
         const SI = window.App.SetImages;
         const list = Array.isArray(questions) ? questions : Object.values(questions || {});
+        // 問題の画像・選択肢の画像・パネルの画像も（今の問題の分だけ取る — startListener の fetchQuestionMedia）。
+        //   前は戻さず '@img:N' のままで、選択肢の画像が壊れた絵（?）になっていた（2026-12-25 持ち主）
+        const val = (v) => { const i = SI.refIndex(v); return i < 0 ? v : (imgs[i] || ''); };
         return list.map(q => {
-            if (!q || !q.design) return q;
-            let design = null;
-            ['bgImage', 'logoImage'].forEach(k => {
-                const i = SI.refIndex(q.design[k]);
-                if (i < 0) return;
-                design = design || { ...q.design };
-                design[k] = imgs[i] || '';
-            });
-            return design ? { ...q, design } : q;
+            if (!q) return q;
+            let out = q;
+            if (q.design) {
+                let design = null;
+                ['bgImage', 'logoImage'].forEach(k => {
+                    const i = SI.refIndex(q.design[k]);
+                    if (i < 0) return;
+                    design = design || { ...q.design };
+                    design[k] = imgs[i] || '';
+                });
+                if (design) out = { ...out, design };
+            }
+            if (SI.refIndex(q.image) >= 0) out = { ...out, image: val(q.image) };
+            if (Array.isArray(q.cImg) && q.cImg.some(v => SI.refIndex(v) >= 0)) out = { ...out, cImg: q.cImg.map(val) };
+            if (Array.isArray(q.panels) && q.panels.some(p => p && SI.refIndex(p.img) >= 0)) out = { ...out, panels: q.panels.map(p => (p && p.img ? { ...p, img: val(p.img) } : p)) };
+            return out;
         });
+    },
+    // 1問の中の画像の参照（問題の画像・選択肢・パネル）の番号
+    _mediaRefs: function (q) {
+        const SI = window.App.SetImages;
+        const out = [];
+        if (!q) return out;
+        const add = (v) => { const i = SI.refIndex(v); if (i >= 0) out.push(i); };
+        add(q.image);
+        (Array.isArray(q.cImg) ? q.cImg : []).forEach(add);
+        (Array.isArray(q.panels) ? q.panels : []).forEach(p => p && add(p.img));
+        return out;
     },
 
     startListener: function () {
@@ -322,6 +343,18 @@ window.App.Viewer = {
                 });
             });
         };
+        // embed: 今の問題（と次の問題）の画像だけを取る。届いてから描く
+        const fetchQuestionMedia = (idx) => {
+            const list = Array.isArray(rawQuestions) ? rawQuestions : Object.values(rawQuestions || {});
+            const key = picFor;
+            const want = [...new Set([idx, idx + 1].flatMap(n => this._mediaRefs(list[n])))].filter(i => !roomImages || roomImages[i] === undefined);
+            if (!want.length) return Promise.resolve();
+            return Promise.all(want.map(i => refs.images.child(String(i)).once('value').then(s => {
+                if (picFor !== key) return;
+                roomImages = roomImages || [];
+                roomImages[i] = s.val() || '';
+            }).catch(() => { }))).then(() => { if (picFor === key) resolveQuestions(); });
+        };
         if (!embed) {
             refs.images.on('value', snap => {
                 roomImages = snap.val();
@@ -345,6 +378,18 @@ window.App.Viewer = {
                 this.flipOpened(st.openedAns);
                 return;
             }
+            if (embed && typeof st.qIndex === 'number') {
+                const list = Array.isArray(rawQuestions) ? rawQuestions : Object.values(rawQuestions || {});
+                const missing = this._mediaRefs(list[st.qIndex]).some(i => !roomImages || roomImages[i] === undefined);
+                if (missing) {
+                    // 画像が届くまで待ってから描く（新しい状態が来ていたら、そちらを描く）
+                    this._waitSt = st;
+                    fetchQuestionMedia(st.qIndex).then(() => { if (this._waitSt === st) { this._waitSt = null; this.render(st); } });
+                    return;
+                }
+                fetchQuestionMedia(st.qIndex); // 次の問題の分を先に
+            }
+            this._waitSt = null;
             this.render(st);
         });
 
