@@ -804,8 +804,10 @@ window.App.Dashboard = {
             this._listShow = showId;
             try { const c = JSON.parse(localStorage.getItem('qc_list_' + showId) || 'null'); this.setsData = (c && c.sets) || []; this.progsData = (c && c.progs) || []; } catch (e) { this.setsData = []; this.progsData = []; }
         }
+        const prev = Array.isArray(this.setsData) ? this.setsData.find(x => x.key === key) : null;
         const list = Array.isArray(this.setsData) ? this.setsData.filter(x => x.key !== key) : [];
-        list.unshift({ ...meta, key });
+        // 入っていたフォルダは引き継ぐ（保存して戻ると、少しの間フォルダから消えて見えていた 2026-12-24）
+        list.unshift({ ...(prev && prev.folder && meta.folder === undefined ? { folder: prev.folder } : {}), ...meta, key });
         this.setsData = list;
         if (!this.progsData) this.progsData = [];
         try {

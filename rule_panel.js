@@ -187,7 +187,7 @@ App.RulePanel = {
             move('#rp-q-show, #rp-type-cps, #rp-hint-sec', 'q');
             move('#rp-open-style, #rp-result-each, #rp-score-view', 'show');
         }
-        if (kind === 'panel') move('#rp-pb-pick, #rp-pb-open, #rp-pb-img', 'board');
+        if (kind === 'panel') move('#rp-pb-style, #rp-pb-pick, #rp-pb-open, #rp-pb-img', 'board');
         if (kind === 'rank') move('[data-rp="rpReveal"]', 'reveal', true);
         if (kind === 'card') {
             const from = this.secBody('wrong'), to = this.secBody('correct');
@@ -334,7 +334,7 @@ App.RulePanel = {
         const mb = document.getElementById('creator-inline-mode-body');
         // 問題を入れた後は書く画面の上のタブ（一問一答／流れる4択）が消えるので、ここに今の遊び方の名前だけ（2026-12-24 確認 20）
         const fixedKind = (window.App.Data.createdQuestions || []).length || (window.App.Creator && window.App.Creator.editingIndex !== null)
-            ? `${this.head('遊び方')}<p class="rp-fixed"><b>${k === 'pick' ? '流れる4択' : '一問一答'}</b></p>` : '';
+            ? this.row('遊び方', `<p class="rp-fixed"><b>${k === 'pick' ? '流れる4択' : '一問一答'}</b></p>`) : '';
         if (mb) mb.innerHTML = fixedKind;
         if (mb && (k === 'nonstop' || k === 'relay')) {
             const PS = window.App.PlayStyle, C = window.App.Creator;
@@ -873,7 +873,7 @@ App.RulePanel = {
         };
         // 問題を入れた後は書く画面の上のタブ（陣取り／ジャンル選択）が消えるので、ここに今の作り方の名前だけ（2026-12-24 確認 23）
         if ((window.App.Data.createdQuestions || []).length && PB && PB.styleNow) {
-            add('creator-inline-mode-body', this.head('作り方') + `<p class="rp-fixed"><b>${PB.styleNow() === 'board' ? 'ジャンル選択' : '陣取り'}</b></p>`, () => {});
+            add('creator-inline-mode-body', this.row('作り方', `<p class="rp-fixed" id="rp-pb-style"><b>${PB.styleNow() === 'board' ? 'ジャンル選択' : '陣取り'}</b></p>`), () => {});
         }
         // 次のパネル — 早押し・指名の時だけ（順番などは次に答える人が決まっている）
         // 答えで開くパネルは、パネルを選ばず、開いたら必ず答えが出る — 選べない物は出さない

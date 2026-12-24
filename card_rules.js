@@ -105,7 +105,7 @@ App.CardRules = {
         c.mode = 'turn';
         c.turnRotateMode = 'per_q'; // 前の「回し方」は使っていなかった — 終わり方（誤答）にした
         // 問題を入れた後は書く画面の上のタブ（ドボン／カウントアップ）が消えるので、ここに今の遊び方の名前だけ（2026-12-24 確認 20）
-        const fixedKind = (window.App.Data.createdQuestions || []).length ? `${this.head('遊び方')}<p class="rp-fixed"><b>${ctx.isDobon ? 'ドボン' : 'カウントアップ'}</b></p>` : '';
+        const fixedKind = (window.App.Data.createdQuestions || []).length ? this.row('遊び方', `<p class="rp-fixed"><b>${ctx.isDobon ? 'ドボン' : 'カウントアップ'}</b></p>`) : '';
         box.innerHTML = `
             ${fixedKind}
             ${this.head('解答権')}
