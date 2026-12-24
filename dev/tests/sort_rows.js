@@ -29,7 +29,8 @@ const path = require('path');
     const empty = rows[4].querySelector('.sort-order-input').value || '-';
     document.getElementById('btn-reset-sort-ranks').click(); await w(100);
     const glow = document.querySelectorAll('.sort-rank-box.sort-next').length;
-    const btns = rows.map(row => [...row.querySelectorAll('button')].filter(x => x.offsetParent).map(x => x.className).join());
+    // 番号の四角もボタンになった（2026-12-24 キーボードで付けられるように）— 行の操作の数には入れない
+    const btns = rows.map(row => [...row.querySelectorAll('button')].filter(x => x.offsetParent && !x.classList.contains('sort-rank-box')).map(x => x.className).join());
     const more = btns.every(s => s === 'row-more in-box,row-del'); // 「…」は入力欄の中、× は枠の外（2026-12-13）
     // 番号の四角は選択式の正解の四角と同じ大きさ（2026-12-20 — 前は並べ替えだけ 56px で大きかった）
     const box = rows[0].querySelector('.sort-rank-box').getBoundingClientRect();
