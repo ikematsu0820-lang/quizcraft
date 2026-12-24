@@ -189,7 +189,8 @@ App.CreatorDesktop = {
         // 左の列が問題一覧なので、右の「問題リスト」パネルは使わない
         // 右はデザインとルールだけ（問題ごとの設定は中央の下）
         // 右の列に移した後で描き直す（移す前に描いたデザインは、PCのたたみ方になっていない）
-        C.toggleInlinePanel(['design', 'rules'].includes(C.activeInlinePanel) ? C.activeInlinePanel : 'design');
+        // 初めはルール（形式を選んだら、まず遊び方を決める — 2026-12-24 持ち主の確認 16）
+        C.toggleInlinePanel(['design', 'rules'].includes(C.activeInlinePanel) ? C.activeInlinePanel : 'rules');
         this.renderList();
         this.renderTabs();
         this.renderEditTitle();
@@ -355,8 +356,13 @@ App.CreatorDesktop = {
         let tags = [];
         try { tags = S && S.tagsOf ? S.tagsOf(q).filter(x => String(x.s ?? '').trim()) : []; } catch (e) { tags = []; }
         const MAX = 4;
+        // カードはドボンの札を先頭に赤で、連想は正解をヒントと分けて先頭に（2026-12-24 確認 24・28）
+        const dobon = q.type === 'choice' && (q.mode === 'dobon' || q.mode === 'multi');
+        const assoc = /^assoc/.test(q.type || '');
+        if (dobon) tags = tags.filter(x => x.on).map(x => ({ ...x, ng: true })).concat(tags.filter(x => !x.on).map(x => ({ ...x, on: false })));
+        const cls = (x) => x.ng ? ' ng' : x.on ? (assoc ? ' ans' : '') : ' alt';
         const tagHtml = missing.length ? `<small class="cp-qmiss">未完成：${this.esc(missing.join('・'))}</small>`
-            : (tags.length ? `<span class="cp-qtags">${tags.slice(0, MAX).map(x => `<span class="cp-qtag${x.on ? '' : ' alt'}">${this.esc(x.s)}</span>`).join('')}${tags.length > MAX ? `<span class="cp-qmore">+${tags.length - MAX}</span>` : ''}</span>` : '');
+            : (tags.length ? `<span class="cp-qtags">${tags.slice(0, MAX).map(x => `<span class="cp-qtag${cls(x)}">${this.esc(x.s)}</span>`).join('')}${tags.length > MAX ? `<span class="cp-qmore">+${tags.length - MAX}</span>` : ''}</span>` : '');
         return `${q.title ? `<span class="cp-qtitle">${this.esc(q.title)}</span>` : ''}<span class="cp-qq">${this.esc(q.q || '（問題文なし）')}</span>${tagHtml}`;
     },
 
@@ -403,7 +409,8 @@ App.CreatorDesktop = {
         const qs = window.App.Data.createdQuestions;
         if (C.editingIndex !== null) return true; // 既存の問題は C.edit() が自動で反映する
         if (!C.hasDraftQ()) return true; // 画像だけの問題も書きかけに数える
-        if (!(await window.App.Dialog.confirm('書きかけの問題があります。追加してから移動しますか？\n（「追加しない」を選ぶと、書きかけの内容は消えます）', { ok: '追加して移動', cancel: '追加しない' }))) return true;
+        // 問いは短く（括弧の説明はやめた 2026-12-24 確認 30）。追加しないと書きかけは消える
+        if (!(await window.App.Dialog.confirm('書きかけの問題', { ok: '追加して移動', cancel: '消して移動' }))) return true;
         const before = qs.length;
         C.add();
         return qs.length > before;
@@ -496,7 +503,7 @@ App.CreatorDesktop = {
     const origToggle = C.toggleInlinePanel;
     C.toggleInlinePanel = function (key) {
         if (key === 'edit' && App.CreatorDesktop.isDesktop()) {
-            key = ['design', 'rules'].includes(this.activeInlinePanel) ? this.activeInlinePanel : 'design';
+            key = ['design', 'rules'].includes(this.activeInlinePanel) ? this.activeInlinePanel : 'rules';
         }
         return origToggle.call(this, key);
     };

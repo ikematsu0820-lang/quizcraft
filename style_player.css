@@ -448,7 +448,8 @@
 .answer-btn.btn-selected {
     color: #ffffff !important;
     opacity: 1 !important;
-    transform: scale(1.025);
+    /* 大きくしない（右の札が画面の外へはみ出していた 2026-12-24 確認 38）— 選んだことは色と枠で */
+    transform: none;
     border: none !important;
     z-index: 10;
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2) !important;

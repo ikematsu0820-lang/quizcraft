@@ -147,12 +147,12 @@ App.Config = {
         next: [
             { v: 'otetski', t: '答え直しなし' },
             { v: 'none', t: '答え直しあり' },
-            { v: 'time_ban', t: '◯秒停止' },
-            { v: 'rest', t: '◯回休み' },
+            { v: 'time_ban', t: '数秒停止' },
+            { v: 'rest', t: '休み' },
         ],
         end: [
             { v: 'none', t: 'なし' },
-            { v: 'rest', t: '◯回休み' },
+            { v: 'rest', t: '休み' },
         ],
     },
 
@@ -185,6 +185,10 @@ App.Config = {
             if (conf.buzzPenalty === 'reset_all') { conf.buzzPenalty = 'none'; conf.buzzRequeue = 'reset'; }
             let buzzPenalty = conf.buzzPenalty || 'otetski';
             if (!allowed.some(o => o.v === buzzPenalty)) { buzzPenalty = 'none'; conf.buzzPenalty = 'none'; }
+            // 連想の「次のヒントで復活」も誤答者の選択に入れる（前は「外した人」の欄が別にあり、誤答者の選択と食い違えた 2026-12-24 確認 3）
+            const assoc = /^assoc/.test(String(qType || '')) && buzzAction === 'next';
+            const penOpts = assoc ? allowed.concat([{ v: 'hint', t: '次のヒントで復活' }]) : allowed;
+            if (assoc && conf.assocRetry === 'hint') buzzPenalty = 'hint';
             const deductNum = Number(conf.buzzDeduct) || 0;
             const deductOn = deductNum > 0;
             const banSec = conf.buzzPenaltyTime || 3;
@@ -193,7 +197,7 @@ App.Config = {
                 <div style="display:flex; gap:8px; align-items:center; margin-bottom:10px;">
                     ${rowHead('誤答者')}
                     ${col(`<select id="config-buzz-penalty" class="btn-block config-select" style="margin:0; padding:4px;">
-                        ${allowed.map(o => `<option value="${o.v}" ${buzzPenalty === o.v ? 'selected' : ''}>${o.t}</option>`).join('')}
+                        ${penOpts.map(o => `<option value="${o.v}" ${buzzPenalty === o.v ? 'selected' : ''}>${o.t}</option>`).join('')}
                     </select>`, '')}
                     <div id="config-buzz-ban-wrap" style="flex:0 0 84px; display:${buzzPenalty === 'time_ban' ? 'flex' : 'none'};">
                         ${col(`<input type="number" id="config-buzz-ban-sec" value="${banSec}" min="0.5" step="0.5" inputmode="decimal" style="width:100%; margin:0; padding:4px 6px; text-align:center; background:#1b1b20; border:1px solid #3a3a42; border-radius:8px; color:#fff;">`, '押せない秒数')}
@@ -203,10 +207,10 @@ App.Config = {
                     </div>
                 </div>
                 ${buzzAction === 'next' ? `<div style="display:flex; gap:8px; align-items:center; margin-bottom:10px;">
-                    ${rowHead('再開')}
+                    ${rowHead('ほかの人')}
                     ${col(`<select id="config-buzz-requeue" class="btn-block config-select" style="margin:0; padding:4px;">
-                        <option value="keep" ${conf.buzzRequeue !== 'reset' ? 'selected' : ''}>押した順</option>
-                        <option value="reset" ${conf.buzzRequeue === 'reset' ? 'selected' : ''}>全員もう一度押せる</option>
+                        <option value="keep" ${conf.buzzRequeue !== 'reset' ? 'selected' : ''}>押した順のまま</option>
+                        <option value="reset" ${conf.buzzRequeue === 'reset' ? 'selected' : ''}>全員押し直し</option>
                     </select>`, '')}
                 </div>` : ''}
                 <div id="config-buzz-deduct-row" style="display:flex; gap:8px; align-items:center;">
@@ -300,7 +304,10 @@ App.Config = {
         const buzzPenaltySel = area.querySelector('#config-buzz-penalty');
         if (buzzPenaltySel) {
             buzzPenaltySel.onchange = () => {
-                conf.buzzPenalty = buzzPenaltySel.value;
+                // 連想の「次のヒントで復活」は、その問題ではもう押せず、次のヒントが開くとまた押せる
+                const hint = buzzPenaltySel.value === 'hint';
+                if (hint || conf.assocRetry === 'hint') conf.assocRetry = hint ? 'hint' : 'end';
+                conf.buzzPenalty = hint ? 'otetski' : buzzPenaltySel.value;
                 const ban = area.querySelector('#config-buzz-ban-wrap') || document.getElementById('config-buzz-ban-wrap'); // 詳細設定へ移されていても
                 const rest = area.querySelector('#config-buzz-rest-wrap') || document.getElementById('config-buzz-rest-wrap');
                 if (ban) ban.style.display = conf.buzzPenalty === 'time_ban' ? 'flex' : 'none';

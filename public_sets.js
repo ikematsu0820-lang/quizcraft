@@ -36,6 +36,11 @@ App.PublicSets = {
         return !!ctx.autoJudge && !ctx.isPanel && !ctx.isDobon && !ctx.isBlackjack && !['territory'].includes(g);
     },
 
+    // 公開できる形式か（セットの画面に「公開する」を出すか）— 択一・並べ替えで、司会者なしで遊べる物。順位予想（q.rp）は出さない（2026-12-24 確認 8）
+    kindOk: function (data) {
+        const qs = Array.isArray(data && data.questions) ? data.questions : Object.values((data && data.questions) || {});
+        return qs.length > 0 && qs.every(q => q && ['choice', 'sort'].includes(q.type) && !q.rp) && this.canAuto(data);
+    },
     // 公開できるか — できない時は理由の文を返す（できる時は ''）
     publishBlock: function (data) {
         const qs = Array.isArray(data && data.questions) ? data.questions : Object.values((data && data.questions) || {});

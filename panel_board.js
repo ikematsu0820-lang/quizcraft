@@ -251,7 +251,7 @@ App.PanelBoard = {
         tabs.id = 'pb-style-tabs';
         tabs.className = 'pb-style-tabs';
         // 多答の「答え方」と同じ形（見出し＋切り替え）— 2026-12-14 持ち主の指示（前は下線のタブ）
-        tabs.innerHTML = `<div class="seg-ctl" role="radiogroup" aria-label="作り方">${[['territory', '陣取りモード'], ['board', 'ジャンル選択モード']].map(([v, t]) =>
+        tabs.innerHTML = `<div class="seg-ctl" role="radiogroup" aria-label="作り方">${[['territory', '陣取り'], ['board', 'ジャンル選択']].map(([v, t]) =>
             `<button type="button" role="radio" aria-checked="${v === cur}" data-style="${v}" class="${v === cur ? 'on' : ''}">${t}</button>`).join('')}</div>`;
         area.parentNode.insertBefore(tabs, area);
         // 書きかけがあれば確かめてから（mode_tabs.js）
@@ -284,7 +284,7 @@ App.PanelBoard = {
         seg.className = 'seg-ctl';
         seg.id = 'multi-mode-seg';
         seg.setAttribute('role', 'radiogroup');
-        seg.innerHTML = [['normal', '通常モード'], ['ranking', 'ランキングモード']].map(([v, t]) =>
+        seg.innerHTML = [['normal', '通常'], ['ranking', 'ランキング']].map(([v, t]) =>
             `<button type="button" role="radio" aria-checked="${v === cur}" data-mode="${v}" class="${v === cur ? 'on' : ''}">${t}</button>`).join('');
         outside.insertBefore(seg, rkLabel);
         const setRanking = (on) => {
@@ -381,13 +381,9 @@ App.PanelBoard = {
         this.seedRules(data);
         const paste = mk(`<button type="button" id="pb-paste-btn" style="margin-left:auto; background:var(--qc-accent-soft); border:none; border-radius:8px; color:var(--qc-accent); padding:5px 12px; cursor:pointer; font-size:var(--fs-sm);">まとめて貼り付け</button>`);
         // 「＋ パネルを追加」はやめた — 盤面のすぐ下の「＋」（pbg-addout）と同じで、2つ並んでいた（2026-12-19）
-        // 書き方の補足は短く2行に（前は1行に詰め込んでいて読みにくかった）
-        const hint = mk(`<span class="pb-hint" style="flex:1 1 100%; color:#64748b; font-size:var(--fs-sm); white-space:normal; line-height:1.6;">${this.panelQ
-            ? 'パネルを選ぶと問題を表示、正解で答えに裏返る<br>点が空欄ならルールの配点'
-            : this.sayQ ? '言った答えのマスが開く<br>表はヒント（空欄なら？）<br>点が空欄ならルールの配点'
-            : '表が空欄なら番号を表示<br>点が空欄ならルールの配点'}</span>`);
+        // 書き方の補足（点が空欄ならルールの配点 など）はやめた — 説明の文を置かない（2026-12-24 確認 30）
         // パネルの配置（行数×列数）は盤面の上の「縦×横」で決める（sizeRow）
-        if (outside) { [paste, hint].filter(Boolean).forEach(el => outside.appendChild(el)); outside.classList.remove('hidden'); }
+        if (outside) { [paste].filter(Boolean).forEach(el => outside.appendChild(el)); outside.classList.remove('hidden'); }
         paste.onclick = () => this.openPaste(list);
     },
     // 盤面の大きさ（見た目の gridRows・gridCols と同じ値）。陣取りは決めていなければ 5×5
@@ -431,7 +427,9 @@ App.PanelBoard = {
             document.querySelectorAll('.grid-layout-btn b').forEach(b => { b.textContent = r && c ? `${r}行×${c}列` : '自動'; });
             if (window.App.CreatorDraft) window.App.CreatorDraft.saveSoon();
         };
-        row.querySelectorAll('input').forEach(i => { i.onchange = apply; });
+        // 打ったらすぐ盤に出す（前は欄から抜けるまで変わらなかった 2026-12-24 確認 23）
+        let t = 0;
+        row.querySelectorAll('input').forEach(i => { i.onchange = apply; i.oninput = () => { clearTimeout(t); t = setTimeout(apply, 250); }; });
         count();
         return row;
     },
@@ -578,7 +576,8 @@ App.PanelBoard = {
         grid.innerHTML = html;
         // 「＋」は盤面（グレーの地）の外の下に（2026-12-19 持ち主。前は盤面の中の1マスで、マスと紛れた）
         let addOut = grid.nextElementSibling && grid.nextElementSibling.classList.contains('pbg-addout') ? grid.nextElementSibling : null;
-        if (total === n) {
+        // 縦×横を決めた盤は、マスが全部埋まったら「＋」を出さない（確認 23）
+        if (total === n && sz.auto) {
             if (!addOut) {
                 addOut = document.createElement('button');
                 addOut.type = 'button';
@@ -606,6 +605,11 @@ App.PanelBoard = {
                 this._nSel = k;
                 this.renderNumGrid(list);
                 this.showEditor(list);
+                // PC: 全部の行が並んでいるので、選んだマスの行へ
+                if (!document.querySelector('#creator-view.cm-on')) {
+                    const row = list.querySelector('.pb-row.pbg-sel');
+                    if (row) { row.scrollIntoView({ block: 'nearest' }); row.querySelector('textarea')?.focus({ preventScroll: true }); }
+                }
             };
         });
     },
@@ -665,12 +669,11 @@ App.PanelBoard = {
 
         const outside = document.getElementById('creator-outside-opts');
         const mk = (html) => { const d = document.createElement('span'); d.innerHTML = html; return d.firstElementChild; };
-        const hint = mk(`<span class="pb-hint" style="flex:1 1 100%; color:#64748b; font-size:var(--fs-sm); white-space:normal;">ジャンルが列、点の小さい順に並ぶ。正解するとパネルが答えに裏返り、そのパネルの点が入る</span>`);
         this.seedRules(data);
         const btn = (id, text) => mk(`<button type="button" id="${id}" style="margin-left:4px; background:var(--qc-accent-soft); border:none; border-radius:8px; color:var(--qc-accent); padding:5px 12px; cursor:pointer; font-size:var(--fs-sm);">${text}</button>`);
         // 「＋ ジャンルを追加」は盤面の上の「＋」と同じなので出さない（2026-12-14 持ち主の指示）
         const paste = btn('pb-paste-btn', 'まとめて貼り付け');
-        if (outside) { [hint, paste].forEach(el => outside.appendChild(el)); outside.classList.remove('hidden'); }
+        if (outside) { [paste].forEach(el => outside.appendChild(el)); outside.classList.remove('hidden'); }
         paste.onclick = () => this.openBoardPaste(board);
     },
 
@@ -799,6 +802,15 @@ App.PanelBoard = {
     },
     // 選んだ1つだけを出す（ほかの行は隠したまま値を持つので、読み取り・貼り付け・保存は前のまま）
     showOnly: function (rows, sel) {
+        // PC は全部のパネルの書く行を並べ、選んだマスの行に印（前は1マスずつしか書けなかった 2026-12-24 確認 23）。スマホは今のまま
+        if (!document.querySelector('#creator-view.cm-on') && rows.length && rows[0].closest('#pb-list')) {
+            rows.forEach(r => {
+                if (r.dataset.d0 === undefined) r.dataset.d0 = r.style.display || '';
+                r.style.removeProperty('display'); if (r.dataset.d0) r.style.display = r.dataset.d0;
+                r.classList.toggle('pbg-sel', r === sel);
+            });
+            return;
+        }
         rows.forEach(r => {
             if (r.dataset.d0 === undefined) r.dataset.d0 = r.style.display || '';
             if (r === sel) { r.style.removeProperty('display'); if (r.dataset.d0) r.style.display = r.dataset.d0; r.classList.add('pbg-sel'); return; }
@@ -921,12 +933,11 @@ App.PanelBoard = {
         overlay.innerHTML = `
             <div class="design-modal-content" style="max-width:460px; padding:20px !important;">
                 <h3 class="modal-title" style="font-size:var(--fs-md); margin-bottom:8px;">盤面をまとめて貼り付け</h3>
-                <p style="color:#94a3b8; font-size:var(--fs-sm); margin:0 0 8px;">1行に1問：ジャンル・点・問題文・答え（タブかカンマ区切り）</p>
-                <textarea id="pb-paste-text" placeholder="文学	10	『こころ』の作者は？	夏目漱石\n科学	10	水の化学式は？	H2O" style="width:100%; height:180px !important; min-height:180px !important; padding:8px; box-sizing:border-box; font-family:monospace; font-size:var(--fs-sm); background:#0d1b2a; color:#fff; border:1px solid #475569; border-radius:8px; resize:vertical;"></textarea>
-                <label style="display:flex; align-items:center; gap:6px; color:#cbd5e1; font-size:var(--fs-sm); margin:8px 0;"><input type="checkbox" id="pb-paste-replace" checked> 今の盤面を置き換える（外すと足す）</label>
+                <textarea id="pb-paste-text" placeholder="文学	10	『こころ』の作者は？	夏目漱石\n科学	10	水の化学式は？	H2O" style="width:100%; height:180px; min-height:180px; padding:8px; box-sizing:border-box; font-size:var(--fs-sm); background:var(--qc-s2); color:var(--qc-text); border:none; border-radius:8px; resize:vertical;"></textarea>
+                <label class="qc-sw-row" style="margin:8px 0;"><span>今の盤面を置き換え</span><input type="checkbox" class="qc-sw" id="pb-paste-replace" checked></label>
                 <div style="display:flex; gap:8px;">
-                    <button type="button" id="pb-paste-cancel" style="flex:1; padding:9px; border-radius:8px; background:#333; border:none; color:#ccc; cursor:pointer;">閉じる</button>
-                    <button type="button" id="pb-paste-ok" style="flex:2; padding:9px; border-radius:8px; background:linear-gradient(135deg,#00c6ff,#0072ff); border:none; color:#fff; font-weight:400; cursor:pointer;">追加する</button>
+                    <button type="button" id="pb-paste-cancel" style="flex:1; padding:9px; border-radius:8px; background:var(--qc-s2); border:none; color:var(--qc-text); cursor:pointer;">閉じる</button>
+                    <button type="button" id="pb-paste-ok" style="flex:2; padding:9px; border-radius:8px; background:var(--qc-accent); border:none; color:var(--qc-accent-ink); cursor:pointer;">追加</button>
                 </div>
             </div>`;
         document.body.appendChild(overlay);
@@ -1025,14 +1036,11 @@ App.PanelBoard = {
         overlay.innerHTML = `
             <div class="design-modal-content" style="max-width:440px; padding:20px !important;">
                 <h3 class="modal-title" style="font-size:var(--fs-md); margin-bottom:8px;">パネルをまとめて貼り付け</h3>
-                <p style="color:#94a3b8; font-size:var(--fs-sm); margin:0 0 8px;">${this.panelQ
-                    ? '1行に1枚：表・問題文・答え（・点）（タブかカンマ区切り）'
-                    : '1行に1枚：表の問題・答え（・点）（タブかカンマ区切り。答えだけの行はパネルが番号だけ）'}</p>
-                <textarea id="pb-paste-text" placeholder="${this.panelQ ? '果物	りんごの生産量日本一の都道府県は？	青森県\n野菜	ねぎの生産量日本一の都道府県は？	埼玉県	2' : '青森	青森市\n岩手	盛岡市	2'}" style="width:100%; height:180px !important; min-height:180px !important; padding:8px; box-sizing:border-box; font-family:monospace; font-size:var(--fs-sm); background:#0d1b2a; color:#fff; border:1px solid #475569; border-radius:8px; resize:vertical;"></textarea>
-                <label style="display:flex; align-items:center; gap:6px; color:#cbd5e1; font-size:var(--fs-sm); margin:8px 0;"><input type="checkbox" id="pb-paste-replace" checked> 今のパネルを置き換える（外すと末尾に追加）</label>
+                <textarea id="pb-paste-text" placeholder="${this.panelQ ? '果物	りんごの生産量日本一の都道府県は？	青森県\n野菜	ねぎの生産量日本一の都道府県は？	埼玉県	2' : '青森	青森市\n岩手	盛岡市	2'}" style="width:100%; height:180px; min-height:180px; padding:8px; box-sizing:border-box; font-size:var(--fs-sm); background:var(--qc-s2); color:var(--qc-text); border:none; border-radius:8px; resize:vertical;"></textarea>
+                <label class="qc-sw-row" style="margin:8px 0;"><span>今のパネルを置き換え</span><input type="checkbox" class="qc-sw" id="pb-paste-replace" checked></label>
                 <div style="display:flex; gap:8px;">
-                    <button type="button" id="pb-paste-cancel" style="flex:1; padding:9px; border-radius:8px; background:#333; border:none; color:#ccc; cursor:pointer;">閉じる</button>
-                    <button type="button" id="pb-paste-ok" style="flex:2; padding:9px; border-radius:8px; background:linear-gradient(135deg,#00c6ff,#0072ff); border:none; color:#fff; font-weight:400; cursor:pointer;">追加する</button>
+                    <button type="button" id="pb-paste-cancel" style="flex:1; padding:9px; border-radius:8px; background:var(--qc-s2); border:none; color:var(--qc-text); cursor:pointer;">閉じる</button>
+                    <button type="button" id="pb-paste-ok" style="flex:2; padding:9px; border-radius:8px; background:var(--qc-accent); border:none; color:var(--qc-accent-ink); cursor:pointer;">追加</button>
                 </div>
             </div>`;
         document.body.appendChild(overlay);

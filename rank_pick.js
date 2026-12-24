@@ -128,7 +128,8 @@ App.RankPick = {
     //   顔ぶれモード rpSetBy 'all' → rpSetPts（全部当たり）／'per' → 入った数×rpPerPts
     //   ヒット＆ブロー 1回目で rpHbFirst、1回ごとに rpHbStep 減る（1点より下にはしない）。rpHbMax 回まで（0＝上限なし）
     // ---------------------------------------------------------
-    D: { rpPts: 10, rpPartPts: 2, rpSetPts: 10, rpPerPts: 3, rpHbFirst: 10, rpHbStep: 2, rpHbMax: 0, rpN: 3,
+    // 初めの点はほかの形式と同じくらいの小さい数に（前は全部当たり10点 — 2026-12-24 確認 25）。全部当たり > 部分点 の関係は残す
+    D: { rpPts: 3, rpPartPts: 1, rpSetPts: 3, rpPerPts: 1, rpHbFirst: 10, rpHbStep: 2, rpHbMax: 0, rpN: 3,
         rpBet_tan: 3, rpBet_fuku: 1, rpBet_wide: 2, rpBet_umaren: 5, rpBet_umatan: 8 },
     // 前の馬券モードの 3連単・3連複 の点は、順位・顔ぶれの点が無い時に使う
     OLD_KEY: { rpPts: 'rpBet_tri', rpSetPts: 'rpBet_trio' },

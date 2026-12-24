@@ -401,3 +401,10 @@ textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
 /* スマホ: マスを押して下の書く欄へ送った時、どの欄か一瞬光らせる（panel_board.js showEditor） */
 @keyframes pbFlash { from { background: rgba(201, 162, 74, 0.18); } to { background: transparent; } }
 #creator-view .pb-row.pb-flash { animation: pbFlash 0.9s ease-out; border-radius: 8px; }
+
+/* 取った枚数が得点の時は、パネルごとの点の欄を出さない（rule_panel.js renderPanel 2026-12-24 確認 5） */
+#creator-view.pb-count .pb-pts { display: none; }
+/* PC: 全部のパネルの書く行を並べる時、選んだマスの行に印（panel_board.js showOnly） */
+@media (min-width: 768px) {
+    #creator-view:not(.cm-on) #pb-list .pb-row.pbg-sel { background: var(--qc-accent-soft); border-radius: 8px; }
+}

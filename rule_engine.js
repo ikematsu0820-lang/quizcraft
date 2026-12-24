@@ -55,6 +55,8 @@ App.RuleEngine = {
             gameType: (conf && conf.gameType) || 'score',
             firstType, qType, isDobon, isBlackjack, isOral, isMulti, isAssoc, autoJudge, answerBy, isPanel, panelSay, panelBoard,
             isPlainChoice: firstType === 'choice' && !isDobon,
+            // セットのどこかにランキングがあるか（開いている問題で配点の選び方が変わらないように 2026-12-24 確認 19）
+            anyRanking: qs.some(q => q && /^ranking/.test(q.type || '')),
             // 1人ずつ答える（早押し・順番・指名）
             oneByOne: ['buzz', 'turn', 'nominate', 'solo'].includes((conf && conf.mode) || 'normal'),
         };
@@ -216,7 +218,7 @@ App.RuleEngine = {
         },
         // 配点：ランキングの答えの順位ごと（1位の答えほど高い — W12 2026-12-20 持ち主）
         scorePos: {
-            ok: (ctx) => !!(ctx.qType && ctx.qType.startsWith('ranking')) && !ctx.isPanel,
+            ok: (ctx) => !!((ctx.qType && ctx.qType.startsWith('ranking')) || ctx.anyRanking) && !ctx.isPanel,
             why: '「順位ごとの点」はランキングで使えます',
         },
         // 勝利条件：同点のときは解答時間の合計で決める
@@ -249,14 +251,24 @@ App.RuleEngine = {
             ok: (ctx) => !ctx.isBlackjack && !ctx.nearPin,
             why: '',
         },
-        // 減点 — 数字予想の「順番に引く」は外れが無い（超えたらその回の負け）ので出さない
+        // 減点 — 数字予想は外れが無い（「順番に引く」は超えたらその回の負け、「一斉に近い数」は一番近い人が勝つだけ）ので出さない
         wrongDeduct: {
-            ok: (ctx) => !ctx.isBlackjack,
+            ok: (ctx) => !ctx.isBlackjack && !ctx.nearPin,
             why: '',
         },
-        // 全問正解のボーナス — 数字予想の「順番に引く」は1問ごとの正解が無いので出さない。パネルは1枚開けただけで1問正解に数えるので出さない
+        // 全問正解のボーナス — 数字予想（1問ごとの正解が無い）・パネル（盤を取り合う）では出さない（2026-12-24 持ち主の確認 4・5）
         allCorrectBonus: {
-            ok: (ctx) => !ctx.isBlackjack && !ctx.isPanel,
+            ok: (ctx) => !ctx.isBlackjack && !ctx.nearPin && !ctx.isPanel,
+            why: '',
+        },
+        // 連続正解のボーナス — 数字予想は正解・誤答で数えないので出さない
+        streakBonus: {
+            ok: (ctx) => !ctx.isBlackjack && !ctx.nearPin,
+            why: '',
+        },
+        // 一番乗りのボーナス — 早い人ほど高得点・残り秒数とは重ねない（1位に二重に入る — 確認 2）
+        fastBonus: {
+            ok: (ctx, conf) => !ctx.nearPin && ((ctx.mode === 'normal' && (ctx.autoJudge || (ctx.answerBy === 'written' && !ctx.multiAttempts))) || ctx.wbContinue) && !['ranked', 'time'].includes(conf.scoreType),
             why: '',
         },
         // 勝ち抜けの「◯問正解」— 数字予想の「順番に引く」は点だけ
@@ -304,7 +316,6 @@ App.RuleEngine = {
             if (!ok.includes(conf.mode || 'normal')) { conf.mode = ok[0]; ctx = this.context(conf, questions); }
         }
         if (conf.scoreType === 'time' && !(this.can('scoreRanked', ctx).ok && this.can('scoreTime', ctx, conf).ok)) conf.scoreType = 'uniform';
-        if (Number(conf.fastBonus) > 0 && !this.can('scoreRanked', ctx).ok) conf.fastBonus = 0;
         if (conf.sortPartial && conf.sortPartial !== 'none' && !this.can('sortPartial', ctx).ok) conf.sortPartial = 'none';
         if (conf.scoreType === 'ranked' && !this.can('scoreRanked', ctx).ok) {
             conf.scoreType = 'uniform';
@@ -385,6 +396,8 @@ App.RuleEngine = {
         if (conf.turnWrongAction && !this.can('turnWrong', ctx).ok) delete conf.turnWrongAction;
         // 連想の順番は、外したら次の人へ（ヒントが増えた所で次の人が挑む）。初めの値だけ（「終了」を選んだセットはそのまま 2026-12-19 持ち主の通し試し R3）
         if (ctx.mode === 'turn' && ctx.isAssoc && !conf.turnWrongAction && !conf.slideshow && this.can('turnWrong', ctx).ok) conf.turnWrongAction = 'next';
+        if (Number(conf.fastBonus) > 0 && !this.can('fastBonus', ctx, conf).ok) conf.fastBonus = 0;
+        if (Number(conf.streakBonus) > 0 && !this.can('streakBonus', ctx).ok) conf.streakBonus = 0;
         if (conf.tieBreak === 'time' && !this.can('tieBreakTime', ctx).ok) {
             conf.tieBreak = 'none';
             changed.push('今の解答権に合わない「同点は解答時間で決める」をオフにしました');
@@ -455,6 +468,9 @@ App.RuleEngine = {
             // ランキングの答えの順位ごとの点（表より下の順位・一覧外の正解は表の最後の点）
             const table = Array.isArray(c.posPts) && c.posPts.length ? c.posPts : [1];
             pts = Number(table[Math.min(info.pos, table.length - 1)]) || 0;
+        } else if (c.scoreType === 'pos' && q && q.type && !/^ranking/.test(q.type) && c.uniformPts !== undefined && c.uniformPts !== '') {
+            // ランキングでない多答の問題は「ランキング以外」の点（2026-12-24 確認 7）
+            pts = Number(c.uniformPts) || 0;
         } else if (c.scoreType === 'pos') {
             const table = Array.isArray(c.posPts) && c.posPts.length ? c.posPts : [1];
             pts = Number(table[table.length - 1]) || 0;
@@ -666,7 +682,9 @@ App.RuleEngine = {
             return have === undefined || have === null || isNaN(Number(have)) ? b : Math.min(b, Math.max(0, Number(have)));
         }
         // カードのドボン「0点」— ドボンした人は持っている点がすべて消える（2026-12-23 持ち主「0点機能もあると面白い」）
+        //   決めていないセット（減点もなし）も0点（2026-12-24 確認 6）
         if (c.cdHit === 'zero' && q && q.type === 'choice' && (q.mode === 'dobon' || q.mode === 'multi' || q.multi)) return Math.max(0, Number(have) || 0);
+        if (!c.cdHit && !(Number(c.wrongDeduct) > 0) && q && q.type === 'choice' && (q.mode === 'dobon' || q.mode === 'multi')) return Math.max(0, Number(have) || 0);
         // タイムレース（正解数で競う）・サバイバル（ミスの回数で競う）は点を引かない — 引くと「0点」など勝ち方と違う数が出ていた
         if (c.gameType === 'timerace' || c.gameType === 'survival') return 0;
         const d = c.mode === 'buzz' && (c.wrongDeduct === undefined || c.wrongDeduct === null || c.wrongDeduct === '') ? c.buzzDeduct : c.wrongDeduct;

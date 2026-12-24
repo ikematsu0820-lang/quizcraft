@@ -126,7 +126,7 @@ App.RulePanel = {
         panel: [['board', '盤'], ['format', '解答'], ['correct', '取り方'], ['wrong', '誤答'], ['time', '時間'], ['win', '勝敗'], ['show', '見せ方']],
         card: [['format', '引き方'], ['correct', '1回の勝負'], ['time', '時間'], ['win', '勝敗'], ['show', '見せ方']],
         rank: [['format', '正解'], ['correct', '点'], ['reveal', '発表'], ['time', '時間'], ['win', '勝敗'], ['show', '見せ方']],
-        slide: [['format', '遊び方'], ['correct', '点'], ['time', '時間']],
+        slide: [['format', '進み方'], ['correct', '点'], ['time', '時間']],
     },
     // 見出しと同じことを言う小見出しは出さない
     SAME_HEAD: { correct: ['配点'], time: ['時間'], format: ['解答'], win: ['勝敗'] },
@@ -332,10 +332,14 @@ App.RulePanel = {
         // 一問一答のタブ（ノンストップ／リレー）は、まずゲームスタイル（2026-12-20 持ち主の指示: やることは同じなので、タブでなくここで決める）
         //   ノンストップは答える人も（全員＝スマホに打つ／順番＝口頭で1人1問）
         const mb = document.getElementById('creator-inline-mode-body');
+        // 問題を入れた後は書く画面の上のタブ（一問一答／流れる4択）が消えるので、ここに今の遊び方の名前だけ（2026-12-24 確認 20）
+        const fixedKind = (window.App.Data.createdQuestions || []).length || (window.App.Creator && window.App.Creator.editingIndex !== null)
+            ? `${this.head('遊び方')}<p class="rp-fixed"><b>${k === 'pick' ? '流れる4択' : '一問一答'}</b></p>` : '';
+        if (mb) mb.innerHTML = fixedKind;
         if (mb && (k === 'nonstop' || k === 'relay')) {
             const PS = window.App.PlayStyle, C = window.App.Creator;
             const go = (to) => { if (PS && C) PS.switchSlide(C, k, to); };
-            mb.innerHTML = `${this.head('ゲームスタイル')}${this.tiles('slidestyle', [{ value: 'nonstop', label: 'ノンストップ', sub: '問題が次へ流れる' }, { value: 'relay', label: 'リレー', sub: '解答者が替わる' }], k)}`
+            mb.innerHTML = `${fixedKind}${this.head('ゲームスタイル')}${this.tiles('slidestyle', [{ value: 'nonstop', label: 'ノンストップ', sub: '問題が次へ流れる' }, { value: 'relay', label: 'リレー', sub: '解答者が替わる' }], k)}`
                 + (k === 'nonstop' ? `${this.head('答える人')}${this.tiles('slidewho', [{ value: 'all', label: '全員' }, { value: 'turn', label: '順番' }], conf.mode === 'turn' ? 'turn' : 'all')}` : '');
             mb.querySelectorAll('[data-rp="slidestyle"]').forEach(b => {
                 b.onclick = () => { if (b.dataset.val !== k) go(b.dataset.val); };
@@ -670,7 +674,9 @@ App.RulePanel = {
         let basic = '';
         if (st === 'uniform') {
             const v = conf.uniformPts !== undefined && conf.uniformPts !== '' ? conf.uniformPts : '';
-            basic = this.row('正解', this.num('rp-uniform', v === '' ? 1 : v, '点'));
+            // 何に点が入るかを名前で — 数字予想は一番近い人、多答は答え1つごと（2026-12-24 確認 4・7）
+            const lbl = ctx.nearPin ? '一番近い人' : ctx.isMulti && !ctx.isPanel ? '1つ当てるごと' : '正解';
+            basic = this.row(lbl, this.num('rp-uniform', v === '' ? 1 : v, '点'));
         } else if (st === 'first') {
             const n = parseInt(conf.firstN) || 1;
             const pts = conf.firstPts !== undefined && conf.firstPts !== '' ? conf.firstPts : 1;
@@ -686,6 +692,12 @@ App.RulePanel = {
             const n = Math.max(1, formN, ...lens, saved.length || 0) || 5;
             conf.posPts = Array.from({ length: n }, (_, i) => (saved[i] !== undefined ? Number(saved[i]) : Math.max(1, n - i)));
             basic = conf.posPts.map((v, i) => this.row(`${i + 1}位の答え`, this.num(`rp-pos-${i}`, v, '点'))).join('');
+            // ランキングでない多答の問題の点（前は順位ごとにすると欄が消え、何点になるか読めなかった 確認 7）
+            const qsAll = this._questions || window.App.Data.createdQuestions || [];
+            if (qsAll.some(q => q && /^multi/.test(q.type || ''))) {
+                const v = conf.uniformPts !== undefined && conf.uniformPts !== '' ? conf.uniformPts : 1;
+                basic += this.row('ランキング以外', this.num('rp-uniform', v, '点'));
+            }
         } else if (st === 'time') {
             basic = this.row('1秒あたり', this.num('rp-time-per', Number(conf.timePtsPer) || 1, '点', { min: 1 }));
         } else {
@@ -708,10 +720,10 @@ App.RulePanel = {
         // ボーナス — 一番早い正解者・連続正解（毎回同じ／1問ごとに増える）・全問正解（正解のあとすぐ次へは、司会者なしの待合室で選ぶ）
         const streak = Number(conf.streakBonus) || 0;
         let adv = '';
-        if (canRanked.ok) adv += this.row('一番乗り', this.num('rp-fast', Number(conf.fastBonus) || 0, '点', { zero: 'なし' }));
-        adv += this.row('連続正解', `<div style="display:flex; gap:6px; flex-wrap:wrap;">${this.num('rp-streak', streak, '点', { zero: 'なし' })}${streak > 0 ? this.select('rp-streak-grow', [{ v: 'same', t: '一定' }, { v: 'grow', t: '増加' }], conf.streakGrow ? 'grow' : 'same') : ''}</div>`);
+        if (RE.can('fastBonus', ctx, conf).ok) adv += this.row('一番乗り', this.num('rp-fast', Number(conf.fastBonus) || 0, '点', { zero: 'なし' }));
+        if (RE.can('streakBonus', ctx).ok) adv += this.row('連続正解', `<div style="display:flex; gap:6px; flex-wrap:wrap;">${this.num('rp-streak', streak, '点', { zero: 'なし' })}${streak > 0 ? this.select('rp-streak-grow', [{ v: 'same', t: '一定' }, { v: 'grow', t: '増加' }], conf.streakGrow ? 'grow' : 'same') : ''}</div>`);
         // 連答権（G20）— 連続が切れるのは自分の誤答だけか、ほかの人の正解でも切れるか
-        if (streak > 0) adv += this.row('途切れ', this.select('rp-streak-break', [{ v: 'self', t: '自分の誤答' }, { v: 'others', t: '他人の正解も' }], conf.streakBreak === 'others' ? 'others' : 'self'));
+        if (streak > 0 && RE.can('streakBonus', ctx).ok) adv += this.row('途切れ', this.select('rp-streak-break', [{ v: 'self', t: '自分の誤答' }, { v: 'others', t: '他人の正解も' }], conf.streakBreak === 'others' ? 'others' : 'self'));
         if (RE.can('allCorrectBonus', ctx).ok) adv += this.row('全問正解', this.num('rp-allcor', Number(conf.allCorrectBonus) || 0, '点', { zero: 'なし' }));
 
         box.innerHTML = `
@@ -778,10 +790,7 @@ App.RulePanel = {
             basic = `<p class="rp-fixed"><b>${ctx.isDobon ? '終了' : '次の人へ'}</b></p>`;
         }
 
-        // 連想の早押しで外した人（W3 2026-12-20 持ち主: ルールで選べる）
-        if (conf.mode === 'buzz' && ctx.isAssoc) {
-            basic += this.row('外した人', this.select('rp-assoc-retry', [{ v: 'end', t: 'その問題は終わり' }, { v: 'hint', t: '次のヒントで復活' }], conf.assocRetry === 'hint' ? 'hint' : 'end'));
-        }
+        // 連想の早押しで外した人（W3 2026-12-20 持ち主: ルールで選べる）— 「誤答者」の選択の中の「次のヒントで復活」で選ぶ（2026-12-24 確認 3）
 
         // 指名で外したら早押しで横取り（G19）— 指名の1問1答（パネル・多答・ダウトは除く）
         if (conf.mode === 'nominate' && !ctx.isPanel && !ctx.isMulti && !ctx.isDobon) {
@@ -848,6 +857,9 @@ App.RulePanel = {
         const conf = this._conf, ctx = this.ctx();
         const PB = window.App.PanelBoard;
         document.querySelectorAll('.rp-panel-block').forEach(el => el.remove());
+        // 取った枚数が得点の時は、パネルごとの点の欄を出さない（確認 5）
+        const cv = document.getElementById('creator-view');
+        if (cv) cv.classList.toggle('pb-count', !!ctx.isPanel && conf.panelScore === 'count');
         if (!ctx.isPanel) return;
         const board = !!(PB && PB.board);
         const add = (boxId, html, wire) => {
@@ -859,6 +871,10 @@ App.RulePanel = {
             box.appendChild(d);
             wire(d);
         };
+        // 問題を入れた後は書く画面の上のタブ（陣取り／ジャンル選択）が消えるので、ここに今の作り方の名前だけ（2026-12-24 確認 23）
+        if ((window.App.Data.createdQuestions || []).length && PB && PB.styleNow) {
+            add('creator-inline-mode-body', this.head('作り方') + `<p class="rp-fixed"><b>${PB.styleNow() === 'board' ? 'ジャンル選択' : '陣取り'}</b></p>`, () => {});
+        }
         // 次のパネル — 早押し・指名の時だけ（順番などは次に答える人が決まっている）
         // 答えで開くパネルは、パネルを選ばず、開いたら必ず答えが出る — 選べない物は出さない
         const say = !!ctx.panelSay || !!(PB && PB.active && PB.sayQ && document.getElementById('pb-list'));
@@ -873,10 +889,10 @@ App.RulePanel = {
         // 番号のパネル: 正解後の表（答え／済／正解）・画像の位置（画像のあるパネルがある時だけ）
         if (!board) {
             const hasImg = [...document.querySelectorAll('.pb-row')].some(r => r._img);
-            if (!say || hasImg) add('creator-inline-mode-body', this.head('パネルの表') + (say ? '' : this.row('正解後', this.select('rp-pb-open', [
-                { v: 'answer', t: '答え' },
-                { v: 'done', t: '済' },
-                { v: 'ok', t: '正解' },
+            if (!say || hasImg) add('creator-inline-mode-body', this.head('パネルの表') + (say ? '' : this.row('取ったマス', this.select('rp-pb-open', [
+                { v: 'answer', t: '答えを出す' },
+                { v: 'done', t: '「済」と出す' },
+                { v: 'ok', t: '「正解」と出す' },
             ], ['done', 'ok'].includes(conf.panelOpen) ? conf.panelOpen : 'answer')))
                 + (hasImg ? this.row('画像', this.select('rp-pb-img', [
                     { v: 'open', t: '開いた時' },

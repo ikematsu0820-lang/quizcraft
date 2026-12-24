@@ -6176,8 +6176,8 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
 #creator-choices-list.cf-ox .choice-correct-chk { position: absolute; opacity: 0; pointer-events: none; }
 .cf-ox-face { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; min-height: 104px; border-radius: 12px; border: 1px solid #3d3d46; background: #0b0b0e; color: #5e5e67; transition: border-color 0.15s, background 0.15s, color 0.15s; }
 .is-correct > .choice-frame > .cf-ox-face { border: 2px solid #c9a24a; background: rgba(201, 162, 74, 0.14); color: #f3e6c4; }
-.cf-ox-tag { display: none; position: absolute; top: 8px; right: 8px; padding: 1px 8px; border-radius: 99px; background: #c9a24a; color: #1b1300; font-size: var(--fs-xs); font-weight: 500; }
-.is-correct .cf-ox-tag { display: inline-block; }
+.cf-ox-tag { display: none; position: absolute; top: 8px; right: 8px; width: 26px; height: 26px; align-items: center; justify-content: center; border-radius: 8px; background: #c9a24a; color: #1b1300; }
+.is-correct .cf-ox-tag { display: inline-flex; }
 
 /* 保存したセットのフォルダ（host_core.js runFilter・_folderHead）— 一番上にフォルダの行、押すと中に入る */
 #saved-items-view .dash-sec { padding: 16px 4px 6px; color: #8b8b95; font-size: var(--fs-sm); }
@@ -6334,12 +6334,13 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
  * 帯の高さ・幅は「司会者／モニター」の帯（#unified-toggle-container）と同じ。選んだ物は紫（進行の黄色と分ける）
  * 解答者を選んでいる間だけ、帯のすぐ上にテスト1・テスト2…（多い時は横に送る）
  * ======================================================= */
-:root { --tn-sub-h: 52px; --tn-on-bg: rgba(139, 92, 246, 0.24); --tn-on-c: #c4b5fd; }
+/* 選んでいるタブは、ほかの画面と同じ金（前は紫 — 2026-12-24 確認 36） */
+:root { --tn-sub-h: 52px; --tn-on-bg: rgba(201, 162, 74, 0.16); --tn-on-c: #c9a24a; }
 #test-nav {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 2147483647;
     display: flex; justify-content: center; align-items: center;
     height: var(--view-dock-h); padding: 0 12px env(safe-area-inset-bottom, 0px); box-sizing: border-box;
-    background: #0e0c14; border-top: 1px solid #2a2438;
+    background: #0e0e11; border-top: 1px solid #26262c;
     --seg-on-bg: var(--tn-on-bg); --seg-on-c: var(--tn-on-c); --seg-on-sh: none;
 }
 #test-nav .view-dock-seg { display: flex; width: 100%; max-width: 420px; }
@@ -6352,7 +6353,7 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
 #test-subnav {
     position: fixed; left: 0; right: 0; bottom: var(--view-dock-h); z-index: 2147483647;
     display: none; align-items: center; gap: 8px; height: var(--tn-sub-h); padding: 0 12px; box-sizing: border-box;
-    overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; background: #0e0c14;
+    overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; background: #0e0e11;
 }
 #test-subnav::-webkit-scrollbar { display: none; }
 body.tn-sub #test-subnav { display: flex; }
@@ -6368,3 +6369,7 @@ body.tn-sub #test-iframe-overlay { bottom: calc(var(--view-dock-h) + var(--tn-su
 
 /* 問題・正解の見出しの「未公開／公開中」（host_console.js paintShown）— 司会者だけが見ている間は、面を少し沈める */
 
+
+/* PCの問題一覧の札: カードのドボンは赤、連想の正解はヒントと間をあける（creator_desktop.js rowBody 2026-12-24） */
+#creator-view .cp-qtag.ng { background: var(--qc-bad, #e5484d); color: #fff; }
+#creator-view .cp-qtag.ans { margin-right: 8px; }

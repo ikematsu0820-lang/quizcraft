@@ -459,14 +459,16 @@ window.App.Creator = {
         const outsideAnswerInput = (id, value) => {
             const wrap = document.createElement('label');
             wrap.style.cssText = 'display:flex; align-items:center; gap:6px; color:#c9c9cf; font-size:var(--fs-sm); white-space:nowrap; flex:1; min-width:180px;';
-            wrap.innerHTML = `<span>正解</span>`;
+            // 数字予想は数を入れる（後ろの文字は単位として出る — rule_engine.js nearUnit）2026-12-24 確認 22
+            const near = id === 'creator-text-answer' && !!(window.App.Data.currentConfig || {}).nearPin;
+            wrap.innerHTML = `<span>${near ? '正解の数' : '正解'}</span>`;
             // 長い正解も折り返して全部見える欄（文字量で縦に伸びる。Enter は改行せず次へ — creator_mobile.js）
             //   2026-12-19 持ち主: 前は1行の欄で、長い正解が横に切れていた
             const inp = document.createElement('textarea');
             inp.rows = 1;
             inp.className = 'grow-ta ans-ta';
             inp.id = id;
-            inp.placeholder = '';
+            inp.placeholder = near ? '3776m' : '';
             inp.value = value || '';
             inp.style.cssText = 'flex:1; min-width:0; min-height:26px; margin:0; background:#1b1b20; border:1px solid #3a3a42; border-radius:6px; color:#fff; font-size:var(--fs-sm); box-sizing:border-box; resize:none; overflow:hidden; line-height:1.45; font-family:inherit; white-space:pre-wrap;';
             inp.style.setProperty('padding', '4px 8px', 'important');
@@ -545,7 +547,8 @@ window.App.Creator = {
         if (type === 'choice') {
             const subtype = this.choiceSubtype || 'single';
             const isDobon = (this.choiceSubtype === 'multi');
-            const msg = isDobon ? "ダウトをチェック" : "正解をチェック";
+            // 下の帯の名前 — カードは決めた言葉の「ドボン」（2026-12-21 持ち主・2026-12-24 確認 31）
+            const msg = isDobon ? "ドボン" : "正解";
             // ダウトの印は正解（金）と分けて赤（style_app.css .cf-dobon）
             container.classList.toggle('cf-dobon', isDobon);
 
@@ -611,7 +614,10 @@ window.App.Creator = {
                     row.querySelectorAll('.choice-frame > button').forEach(b => b.remove()); // ×（削除）ボタン
                     const face = document.createElement('div');
                     face.className = 'cf-ox-face';
-                    face.innerHTML = `<b style="font-size:48px; line-height:1;">${i === 0 ? '○' : '×'}</b><span class="cf-ox-tag">正解</span>`;
+                    // 〇と✕は同じ太さの線で描く（字だと〇が細く✕が太かった）。正解の印は4択と同じ✓（2026-12-24 確認 37）
+                    const mk = i === 0 ? '<circle cx="12" cy="12" r="8.5"/>' : '<path d="M5.5 5.5l13 13M18.5 5.5l-13 13"/>';
+                    const tick = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+                    face.innerHTML = `<svg viewBox="0 0 24 24" width="52" height="52" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-label="${i === 0 ? '〇' : '✕'}">${mk}</svg><span class="cf-ox-tag">${tick}</span>`;
                     row.querySelector('.choice-frame')?.prepend(face);
                 });
                 this.paintOx(choicesDiv);
@@ -642,7 +648,7 @@ window.App.Creator = {
                     <div style="margin-bottom:14px;">
                         <label style="display:flex; align-items:center; gap:6px; cursor:pointer; color:#8b8b95; font-size:var(--fs-sm);">
                             <input type="checkbox" id="choice-shuffle-chk" ${data?.shuffle !== false ? 'checked' : ''}>
-                            <span>選択肢をシャッフル</span>
+                            <span>${this.choiceSubtype === 'multi' ? 'カードをシャッフル' : '選択肢をシャッフル'}</span>
                         </label>
                     </div>
                 `;
@@ -708,7 +714,7 @@ window.App.Creator = {
                     <div style="margin-bottom:12px;">
                         <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:#8b8b95; font-size:var(--fs-sm);">
                             <input type="checkbox" id="sort-shuffle-chk" ${data?.shuffle !== false ? 'checked' : ''}>
-                            <span>項目をシャッフル</span>
+                            <span>${this.rankPick ? '候補をシャッフル' : '項目をシャッフル'}</span>
                         </label>
                     </div>
                 `;
@@ -808,7 +814,7 @@ window.App.Creator = {
             else for (let i = 0; i < 4; i++) this.addMultiInput(multiDiv, i, '', isRanking);
 
             // ランキングモードのチェックと＋正解を追加はタブの外（プレビュー直下）
-            outsideCheck('multi-ranking-mode-chk', 'ランキングモード', isRanking, (on) => {
+            outsideCheck('multi-ranking-mode-chk', 'ランキング', isRanking, (on) => {
                 const newType = (on ? 'ranking' : 'multi') + (isOral ? '_oral' : '_written');
                 // 書いた答えは引き継ぐ（前は切り替えると全部消えていた 2026-12-19 持ち主の通し試し）
                 this.renderForm(newType, this._readFormDataForPreview());
@@ -1626,13 +1632,13 @@ window.App.Creator = {
         chk.name  = 'creator-choice-correct-group';
         chk.className = 'choice-correct-chk';
         chk.checked = checked;
-        chk.title = '正解に設定';
+        chk.title = this.choiceSubtype === 'multi' ? 'ドボン' : '正解';
         chk.style.cssText = 'transform:scale(1.3); cursor:pointer; margin-left:8px; flex-shrink:0;';
 
         // 正解の印は右の四角（並べ替えの順番の四角と同じ形 — 2026-12-11 持ち主の希望）
         const markBox = document.createElement('div');
         markBox.className = 'choice-mark-box';
-        markBox.title = '正解に設定';
+        markBox.title = this.choiceSubtype === 'multi' ? 'ドボン' : '正解';
         markBox.innerHTML = '<svg viewBox="0 0 24 24" width="60%" height="60%" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
         chk.onchange = () => {
@@ -1721,9 +1727,7 @@ window.App.Creator = {
         row.innerHTML = `
             <span class="sort-label row-label" style="color:#00e5ff;font-weight:900;font-family:'Arial Black',sans-serif;margin-right:min(16px,3vw);font-size:min(1.1rem,3vw);min-width:min(22px,4vw);text-shadow:0 0 8px rgba(0,229,255,0.4);">${String.fromCharCode(65 + index)}</span>
             <textarea rows="1" class="sort-text-input row-input grow-ta" placeholder="" style="flex:1;background:transparent;border:none;color:#ddd;font-size:min(1rem,2.8vw);outline:none;padding:2px 0;">${String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</textarea>
-            <div class="sort-rank-box" style="width:min(36px,5vw);height:min(36px,5vw);border:2px solid #444;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-weight:900;font-size:min(1rem,2.5vw);color:#c9a24a;background:rgba(0,0,0,0.3);margin-left:8px;flex-shrink:0;">
-                ${rank || ''}
-            </div>
+            <button type="button" class="sort-rank-box" aria-label="順番" style="width:min(36px,5vw);height:min(36px,5vw);border:none;box-shadow:inset 0 0 0 2px #444;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-weight:900;font-size:min(1rem,2.5vw);color:#c9a24a;background:rgba(0,0,0,0.3);margin-left:8px;flex-shrink:0;padding:0;">${rank || ''}</button>
             <input type="hidden" class="sort-order-input" value="${rank || ''}">
             <button class="btn-remove-sort" style="background:none;border:none;color:rgba(255,255,255,0.25);font-size:var(--fs-sm);cursor:pointer;padding:2px 4px;margin-left:4px;flex-shrink:0;">×</button>
         `;
@@ -1732,9 +1736,24 @@ window.App.Creator = {
         // Bind events
         const rankBox = row.querySelector('.sort-rank-box');
         const hidden = row.querySelector('.sort-order-input');
+        // 四角はボタン（キーボードの Tab・Enter でも付けられる — 2026-12-24 確認 17）。番号の付いた四角を押すと、その番号を外して後ろを詰める
         rankBox.onclick = (e) => {
             e.stopPropagation();
-            if (hidden.value) return;
+            if (hidden.value) {
+                const gone = parseInt(hidden.value) || 0;
+                let max = 0;
+                parent.querySelectorAll('.sort-row').forEach(r => {
+                    const h = r.querySelector('.sort-order-input');
+                    let n = parseInt(h.value) || 0;
+                    if (n === gone) n = 0; else if (gone && n > gone) n--;
+                    h.value = n ? n : '';
+                    r.querySelector('.sort-rank-box').textContent = n ? n : '';
+                    max = Math.max(max, n);
+                });
+                this.nextSortRank = max + 1;
+                this.paintSortNext(parent);
+                return;
+            }
             // 中身のない項目には番号を付けない（足したばかりの空の行に番号が付いていた）
             if (!row.querySelector('.sort-text-input').value.trim()) {
                 if (window.App.Ui) window.App.Ui.showToast('先に項目を書いてください');
@@ -1785,7 +1804,7 @@ window.App.Creator = {
             const next = !val && has;
             if (next) open++;
             box.classList.toggle('sort-next', next);
-            box.style.borderColor = val ? '#3a3a42' : next ? '#c9a24a' : '#2a2a30'; // 付けた番号は文字の金で見せ、枠は静かに
+            box.style.boxShadow = `inset 0 0 0 2px ${val ? '#3a3a42' : next ? '#c9a24a' : '#2a2a30'}`; // 付けた番号は文字の金で見せ、枠は静かに
         });
         this.sortOpenCount = open;
         const CI = window.App.CreatorInput;
@@ -2791,12 +2810,18 @@ window.App.Creator = {
     _askSameChoices: async function (q) {
         const cfg = window.App.Data.currentConfig;
         if (!cfg || cfg.sameChoices || cfg.sameChoicesAsked) return;
+        // 設定が描き直しで入れ替わっても、同じセットでは2回聞かない（前は足すたびに出ていた 2026-12-24 確認 18）
+        const setKey = (window.App.State.editingSetId || 'new') + '|' + (this.editingTitle || '');
+        this._sameAsked = this._sameAsked || {};
+        if (this._sameAsked[setKey]) return;
         if (!q || q.type !== 'choice' || q.ox || q.multi || !Array.isArray(q.c)) return;
         const texts = q.c.map(t => String(t || '').trim());
         if (texts.filter(Boolean).length < 2) return;
-        const r = await window.App.Dialog.choose('次の問題も同じ選択肢で始めますか？', [
-            { label: '同じ選択肢で始める', value: 'copy', kind: 'ok' },
-            { label: '空の選択肢で始める', value: 'blank' }
+        this._sameAsked[setKey] = true;
+        // 主は空で始める方（たいていは次の問題は別の選択肢）
+        const r = await window.App.Dialog.choose('次の問題の選択肢', [
+            { label: '空で始める', value: 'blank', kind: 'ok' },
+            { label: '同じ選択肢で始める', value: 'copy' }
         ]);
         if (!r) { cfg.sameChoicesAsked = true; return; } // 閉じた時も、もう聞かない
         // 聞くのはセットで1回だけ — 答えを覚える（前は「次から聞かない」を付けないと、足すたびに聞いていた F6）
@@ -2941,9 +2966,8 @@ window.App.Creator = {
         const pcClose = document.getElementById('creator-view')?.classList.contains('cp-on')
             ? `<div class="bulk-pc-head"><b>まとめ作成</b><button type="button" id="bulk-pc-close">閉じる</button></div>` : '';
         // 説明は1行だけ。書き方は書く欄の見本で見せる（札や長い説明は重ねない）
-        const note = editMode
-            ? `${memoHint}。上から順にQ1・Q2…へ反映され、設定済みの画像やデザインは維持されます`
-            : `${memoHint}。空行で次の問題になり、Excelなどからの貼り付けにも対応しています`;
+        // 書き方だけ1行（「〜に対応しています」などの説明はやめた 2026-12-24 確認 30）
+        const note = editMode ? `${memoHint}。上から順にQ1・Q2…へ` : `${memoHint}。空行で次の問題`;
         panel.innerHTML = `${pcClose}
             ${mine.length ? `<div class="bulk-mode">${segBtn('add', 'まとめて追加')}${segBtn('edit', 'まとめて編集')}</div>` : ''}
             <p class="bulk-note">${note}</p>
@@ -3067,6 +3091,7 @@ ${this._bulkMemo(target)}"></textarea>
                 const parsed = spec.parseLine(line.split('\t').map(x => x.trim()), this);
                 if (parsed) out.items.push(parsed); else out.skipped++;
             });
+            this._bulkRankPick(out.items, target);
             return out;
         }
         const STAR = /^[*＊]\s*/;
@@ -3103,7 +3128,17 @@ ${this._bulkMemo(target)}"></textarea>
             }
             if (parsed) out.items.push(parsed); else out.skipped++;
         });
+        this._bulkRankPick(out.items, target);
         return out;
+    },
+    // 順位予想のまとめ作成 — 1問ずつ作った時と同じ印（q.rp・券種）を付ける。前は印が無く、保存した時は並べ替えとして完成扱い、
+    //   開いて保存し直すと「当たりより多い候補」で未完成になっていた（2026-12-24 確認 9）
+    _bulkRankPick: function (items, target) {
+        if (!this.rankPick || !target || target.specKey !== 'sort') return;
+        items.forEach(it => {
+            it.rp = this.rankPick;
+            if (this.rankPick === 'bet') { it.bets = (this.rankBets || ['tri']).slice(); if (it.bets.length === 1) it.bet = it.bets[0]; }
+        });
     },
 
     runBulkAdd: function () {
@@ -3281,6 +3316,18 @@ ${this._bulkMemo(target)}"></textarea>
         if (window.App.CreatorDesktop && window.App.CreatorDesktop.renderList) window.App.CreatorDesktop.renderList();
     },
 
+    // 保存のすぐ後にルールの画面などが描き直されて設定に既定の値が書き足されると、何も変えていないのに
+    //   「保存していない変更があります」と出ていた（2026-12-24 確認 13）— 保存のあと少しの間に手を触れていなければ、取り直す
+    _settleSnapshot: function () {
+        let touched = false;
+        const mark = () => { touched = true; };
+        ['keydown', 'pointerdown', 'input'].forEach(t => document.addEventListener(t, mark, true));
+        setTimeout(() => {
+            ['keydown', 'pointerdown', 'input'].forEach(t => document.removeEventListener(t, mark, true));
+            if (!touched && this._savedSnapshot) this._savedSnapshot = this.snapshot();
+        }, 1200);
+    },
+
     save: async function () {
         if (this._saving) { window.App.Ui.showToast('保存しています…'); return; }
         this._saving = true;
@@ -3409,8 +3456,8 @@ ${this._bulkMemo(target)}"></textarea>
             // 公開中のセットなら「みんなのセット」の写しも新しくする（public_sets.js）
             if (setId && window.App.PublicSets) window.App.PublicSets.afterSave(ref.key);
             const savedBad = window.App.QuizCheck ? window.App.QuizCheck.incompleteIn(data.questions).length : 0;
-            const nm = `「${data.title || title}」`;
-            window.App.Ui.showToast(noQuestions ? `${nm}の設定を保存しました（問題はまだありません）` : savedBad ? `${nm}を保存しました（未完成の問題が${savedBad}問あるため、このままでは出題できません）` : `${nm}を保存しました（保存したセットの一覧にあります）`);
+            // 知らせは短く（前は括弧の説明が付いて3行に折れ、見出しにかぶっていた 2026-12-24 確認 30）
+            window.App.Ui.showToast(savedBad && !noQuestions ? `保存しました・未完成${savedBad}問` : '保存しました');
             // 保存できたので端末の下書きは不要（creator_mobile.js App.CreatorDraft）
             if (window.App.CreatorDraft) window.App.CreatorDraft.clear();
             // 保存したセットを開いたまま続けられるようにする（続けて書けば、同じセットに上書き保存）
@@ -3420,6 +3467,7 @@ ${this._bulkMemo(target)}"></textarea>
                 this.resetForm();
                 this.renderList();
                 this._savedSnapshot = this.snapshot();
+                this._settleSnapshot();
                 const btnSave = document.getElementById('save-to-cloud-btn');
                 if (btnSave && typeof APP_TEXT !== 'undefined') btnSave.textContent = APP_TEXT.Creator.BtnUpdate;
                 if (window.App.CreatorMobile && window.App.CreatorMobile.isMobile()) window.App.CreatorMobile.showList();

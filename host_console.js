@@ -497,7 +497,11 @@ App.HostConsole = {
         const qs = window.App.Data.studioQuestions || [];
         if (!el || !qs.length) return;
         const i = (window.App.State.currentQIndex || 0) + 1;
-        el.innerHTML = `<b>第${i}問</b><span class="hc-of">／全${qs.length}問</span><span class="hc-phase">${this.phaseText(stepId)}</span>`;
+        // パネルの盤は「第◯問」ではなく盤（1枚の盤で「第1問／全1問」と出ていた 2026-12-24 確認 40）
+        const q = qs[i - 1] || {};
+        const board = !!q.panel && (q.type === 'choice' || /^multi/.test(q.type || ''));
+        const head = board ? (qs.length > 1 ? `<b>盤${i}</b><span class="hc-of">／${qs.length}</span>` : '<b>パネル</b>') : `<b>第${i}問</b><span class="hc-of">／全${qs.length}問</span>`;
+        el.innerHTML = `${head}<span class="hc-phase">${this.phaseText(stepId)}</span>`;
         this.paintShown(stepId);
     },
     // 問題・正解の見出しに「未公開／公開中」の札 — 番号を表示中なのに、司会者の画面の問題と正解が
@@ -533,7 +537,7 @@ App.HostConsole = {
         if (S && S._ng && S._ng.finished) return '結果';
         if (S && S._pb && S._pb.finished) return S._pb.revealAll ? '答え合わせ' : 'ボード終了'; // 前は終えた後も「解答受付中」
         if (stepId === 4) {
-            if (conf.mode === 'normal') return players.some(p => p && p.lastResult === 'win') ? '解答・正解者を表示中' : '解答を表示中';
+            if (conf.mode === 'normal') return players.some(p => p && p.lastResult === 'win') ? '解答・正解者を表示中' : '解答オープン中';
             // 順番・指名は前の周の正解が消えているので、この問題の正解者の記録（_qWinners）も見る
             const dob = !!(S && S._winnersLabel && S._winnersLabel() !== '正解者を表示');
             return players.some(p => p && p.lastResult === 'win') || Object.keys((S && S._qWinners) || {}).length ? (dob ? 'セーフの人を表示中' : '正解者を表示中') : (dob ? 'セーフの人なし' : '正解者なし');
@@ -551,7 +555,7 @@ App.HostConsole = {
         [/問題を表示/, '問題をモニターと解答者に出し、解答を受け付けます'],
         [/正解を表示/, 'モニターに正解を出します（解答の受付は締め切り）'],
         [/正解者を表示/, 'この問題で正解した人をモニターに出します'],
-        [/解答を表示/, '全員の解答をモニターに並べます'],
+        [/解答オープン/, '全員の解答をモニターに並べます'],
         [/次の問題/, '次の問題へ進みます'],
         [/次のセット/, '次のセットへ進みます'],
         [/最終結果/, '最終結果を出します'],
@@ -758,7 +762,7 @@ App.HostConsole = {
     };
     // 1つ戻る: 進行と判定の前に控える
     H.wrap('setStep', function (step) {
-        if (step === 4) return ((window.App.Data.currentConfig || {}).mode === 'normal') ? '解答を表示' : (this._winnersLabel ? this._winnersLabel() : '正解者を表示');
+        if (step === 4) return ((window.App.Data.currentConfig || {}).mode === 'normal') ? '解答オープン' : (this._winnersLabel ? this._winnersLabel() : '正解者を表示');
         return ({ 1: '番号を表示', 2: '問題を表示', 3: '締め切り', 5: '正解を表示' })[step] || '進行';
     });
     H.wrap('goNext', '次の問題へ');

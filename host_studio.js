@@ -902,7 +902,7 @@ App.Studio = {
     setOpenAnswersButton: function (onClick, label) {
         const btn = document.getElementById('console-btn-open-answers');
         if (!btn) return;
-        if (onClick) btn.textContent = label || '先に解答を表示';
+        if (onClick) btn.textContent = label || '先に解答オープン';
         // 出た直後の1.2秒は押しても何もしない（進行ボタンの続けての押し間違いで、先に正解が出ないように）
         if (onClick && btn.classList.contains('hidden')) btn._shownAt = Date.now();
         btn.classList.toggle('hidden', !onClick);
@@ -1469,7 +1469,7 @@ App.Studio = {
                     // 番組の定番は「みんなの解答をオープン → 正解発表」— 一斉は「解答を表示」を先に押すボタンに。
                     //   正解を先に出したい時のために、下に小さく「先に正解を表示」
                     if (App.Data.currentConfig.mode === 'normal' && !q.isResHidden) {
-                        btnMain.textContent = "解答を表示";
+                        btnMain.textContent = "解答オープン";
                         btnMain.onclick = () => this.setStep(4);
                         this.setOpenAnswersButton(() => this.setStep(5), '先に正解を表示');
                     } else {
@@ -1526,7 +1526,7 @@ App.Studio = {
                 }
 
                 if (document.getElementById('studio-step-display')) {
-                    document.getElementById('studio-step-display').textContent = "Q." + (App.State.currentQIndex + 1) + (App.Data.currentConfig.mode === 'normal' ? " 解答を表示" : " " + this._winnersLabel());
+                    document.getElementById('studio-step-display').textContent = "Q." + (App.State.currentQIndex + 1) + (App.Data.currentConfig.mode === 'normal' ? " 解答オープン" : " " + this._winnersLabel());
                 }
 
                 this._answersOpened = true;
@@ -1643,7 +1643,7 @@ App.Studio = {
                     btnMain.classList.add('action-next');
                     btnMain.onclick = () => this.goNext();
                 } else if (normal) {
-                    btnMain.textContent = "解答を表示";
+                    btnMain.textContent = "解答オープン";
                     btnMain.classList.remove('action-next');
                     btnMain.classList.add('action-ready');
                     btnMain.onclick = () => this.setStep(4);

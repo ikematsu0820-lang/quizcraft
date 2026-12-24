@@ -245,7 +245,7 @@ window.App.ProgConfig = {
 
         let listHtml = '';
         sets.forEach(set => {
-            const dateStr = set.createdAt ? new Date(set.createdAt).toLocaleDateString() : '';
+            const dateStr = set.createdAt ? new Date(set.createdAt).toLocaleDateString('ja-JP') : '';
             const mode = set.config ? set.config.mode : 'normal';
             listHtml += `
                 <div onclick="window.App.ProgConfig.addSetToPlaylistByKey('${set.key}', ${cIdxArg}); document.getElementById('prog-set-selector-modal').remove()" style="padding:15px; border-bottom:1px solid #333; cursor:pointer; display:flex; justify-content:space-between; align-items:center;">
@@ -343,7 +343,7 @@ window.App.ProgConfig = {
                 }
 
                 const dateStr = (typeof item.createdAt === 'number')
-                    ? new Date(item.createdAt).toLocaleDateString()
+                    ? new Date(item.createdAt).toLocaleDateString('ja-JP')
                     : "";
 
                 html += `

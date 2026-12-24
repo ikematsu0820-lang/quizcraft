@@ -74,8 +74,8 @@ App.HostLobby = {
         const guide = conf.playerGuide || '';
         box.innerHTML = `
             <div class="hl-top">
-                <button type="button" class="hl-back">‹ ${this.isTest() ? 'テストを終える' : '戻る'}</button>
-                <div class="hl-title">${this.isTest() ? '<span class="hl-tag">テスト</span>' : ''}${this.esc(title)}</div>
+                ${this.isTest() ? '' : '<button type="button" class="hl-back">‹ 戻る</button>'}
+                <div class="hl-title">${this.isTest() ? '<span class="hl-tag">リハーサル</span>' : ''}${this.esc(title)}</div>
             </div>
             ${this.isTest() ? '' : `<div class="hl-join">
                 <div class="hl-code-wrap">
@@ -99,7 +99,9 @@ App.HostLobby = {
                 <label class="hl-pmon hl-sfx"><span>モニターの効果音</span><input type="checkbox" class="hl-sfx-chk" checked></label>
             </div>
             <p class="hl-hint"></p>`;
-        box.querySelector('.hl-back').onclick = () => this.back();
+        // リハーサルは下の帯の「終える」1つで終える（上にも出ていて、終え方が2つあった 2026-12-24 確認 40）
+        const back = box.querySelector('.hl-back');
+        if (back) back.onclick = () => this.back();
         // テストは仮の参加者で試すので、部屋コード・招待リンク・QR は出さない（2026-12-21 持ち主の指示）
         const codeBtn = box.querySelector('.hl-code');
         if (codeBtn) codeBtn.onclick = () => this.copy(code, '部屋コードをコピーしました');
@@ -147,7 +149,8 @@ App.HostLobby = {
         box.querySelector('.hl-count').textContent = ps.length;
         box.querySelector('.hl-players').innerHTML = ps.length
             ? names.map(n => `<span class="hl-p">${this.esc(n)}</span>`).join('')
-            : `<span class="hl-empty">${this.isTest() ? 'まだ参加者がいません' : '<button type="button" class="hl-how">参加方法</button>'}</span>`;
+            // リハーサルは解答者がすぐ入るので、空の時の文は出さない（数秒「まだ参加者がいません」と出ていた 2026-12-24 確認 40）
+            : (this.isTest() ? '' : `<span class="hl-empty"><button type="button" class="hl-how">参加方法</button></span>`);
         this.renderHint();
     },
 

@@ -729,7 +729,7 @@ window.App._showTestNavBar = function (testId, playerCount) {
     };
 
     const end = async () => {
-        if (!await window.App.Dialog.confirm('テストを終えてメニューに戻りますか？', { ok: 'テストを終える' })) return;
+        if (!await window.App.Dialog.confirm('リハーサルを終えてメニューへ', { ok: 'リハーサルを終える' })) return;
         try { window.db.ref(`rooms/${testId}/status`).update({ step: 'host_ended' }); } catch (e) { /* noop */ }
         try { window.App.State.currentRoomId = null; } catch (e) { /* noop */ }
         [nav, sub, iframeOverlay].forEach(el => el.remove());
@@ -884,11 +884,13 @@ window.App.Dashboard = {
             return Date.now() + 10000;
         };
 
+        // 前に見た一覧は、最新が届くまで押せない（薄く出す）— 消したセットや古いフォルダを押せてしまっていた（2026-12-24 確認 14）
+        if (this.setsData) listEl.classList.add('is-stale');
         // Fast path — renders almost immediately even for large shows.
         Promise.all([
             window.db.ref(`saved_sets_meta/${showId}`).once('value'),
             window.db.ref(`saved_programs/${showId}`).once('value')
-        ]).then(([metaSnap, progSnap]) => {
+        ]).finally(() => listEl.classList.remove('is-stale')).then(([metaSnap, progSnap]) => {
             const meta = metaSnap.val() || {};
             const progs = progSnap.val() || {};
             this.setsData = Object.keys(meta).map(k => ({ ...meta[k], key: k })).sort((a, b) => getTs(b) - getTs(a));
@@ -1150,7 +1152,7 @@ window.App.Dashboard = {
             const d = item;
             this.itemCache[k] = d;
 
-            const dateStr = (typeof d.createdAt === 'number') ? new Date(d.createdAt).toLocaleDateString() : '';
+            const dateStr = (typeof d.createdAt === 'number') ? new Date(d.createdAt).toLocaleDateString('ja-JP') : '';
             const qCount = (d.qCount !== undefined) ? d.qCount
                 : Array.isArray(d.questions) ? d.questions.length : (d.questions ? Object.keys(d.questions).length : 0);
 
@@ -1192,7 +1194,7 @@ window.App.Dashboard = {
                 div.innerHTML = `<div class="item-slide">
                     <div class="item-main">
                         <div class="item-title">${this.esc(item.title || '名前なし')}</div>
-                        <div class="item-meta"><span class="item-kind is-prog">番組</span><span>${item.playlist ? item.playlist.length : 0}セット</span>${item.createdAt ? `<span>${new Date(item.createdAt).toLocaleDateString()}</span>` : ''}</div>
+                        <div class="item-meta"><span class="item-kind is-prog">番組</span><span>${item.playlist ? item.playlist.length : 0}セット</span>${item.createdAt ? `<span>${new Date(item.createdAt).toLocaleDateString('ja-JP')}</span>` : ''}</div>
                     </div>
                     <span class="item-chev">${window.App.Icons.svg('chevron', 18)}</span></div>
                     <button type="button" class="item-del" tabindex="-1">削除</button>`;
@@ -1555,6 +1557,8 @@ window.App.Dashboard = {
         const reuse = window.App.State.reuseRoomId;
         //   テストプレイの部屋（TEST-…）でも同じ（前はテストの時だけ編集・削除まで並んだ 2026-12-20 16時）
         const sameRoom = reuse ? String(reuse).replace(/[<>&"']/g, '') : '';
+        // 未完成の問題があるセットは、スタート・リハーサルを出さず「直す」だけ（前は押せてから止められた 2026-12-24 確認 9）
+        const badN = isSet && window.App.QuizCheck ? window.App.QuizCheck.incompleteIn(data.questions || []).length : 0;
         const html = `
             <div id="item-menu-modal" class="im-ov" onclick="if(event.target===this)window.App.BottomSheet.close(this)">
                 <div class="im-box" role="dialog" aria-label="${title}">
@@ -1562,19 +1566,20 @@ window.App.Dashboard = {
                         <div class="im-title-wrap"><div class="im-title">${title}</div><div class="im-kind">${kind}</div></div>
                         <button type="button" class="im-close" onclick="${close}" aria-label="閉じる">${window.App.Icons.svg('wrong', 18)}</button>
                     </div>
-                    <button type="button" class="im-start" onclick="${startAction}; ${close}">${I('play')}<span>スタート</span></button>
+                    ${badN ? `<button type="button" class="im-start" onclick="${editAction}; ${close}">${I('pencil')}<span>未完成${badN}問を直す</span></button>`
+                        : `<button type="button" class="im-start" onclick="${startAction}; ${close}">${I('play')}<span>スタート</span></button>`}
                     ${sameRoom ? '' : `
                     <div class="im-list">
-                        <button type="button" class="im-row" onclick="${testAction}; ${close}">${I('flask')}<span>リハーサル</span></button>
+                        ${badN ? '' : `<button type="button" class="im-row" onclick="${testAction}; ${close}">${I('flask')}<span>リハーサル</span></button>`}
                         <button type="button" class="im-row" onclick="${editAction}; ${close}">${I('pencil')}<span>編集する</span></button>
                         <button type="button" class="im-row" onclick="${copyAction}; ${close}">${I('copy')}<span>複製する</span></button>
                         <button type="button" class="im-row" onclick="window.App.Dashboard.renameItem('${key}', '${type}')">${I('type')}<span>名前を変える</span></button>
                         ${isSet ? `<button type="button" class="im-row" onclick="${close}; window.App.Dashboard.pickFolder('${key}')">${I('folder')}<span>フォルダに入れる</span>${data.folder ? `<small class="im-note">今「${this.esc(data.folder)}」</small>` : ''}</button>` : ''}
                         ${isSet && window.App.PublicSets && !window.__isTrial ? (data.isPublic
                             ? `<button type="button" class="im-row" onclick="window.App.PublicSets.unpublish('${key}').then(() => window.App.Dashboard.loadItems()); ${close}">${I('globe')}<span>公開をやめる</span><small class="im-note">今「みんなのセット」に出ています</small></button>`
-                            : (['choice', 'sort'].includes(data.typeCat || (((data.questions || [])[0] || {}).type) || '')
-                                ? `<button type="button" class="im-row" onclick="${close}; window.App.PublicSets.publish('${key}').then(ok => ok && window.App.Dashboard.loadItems())">${I('globe')}<span>公開する</span><small class="im-note">ほかの人が「みんなのセット」から遊べます</small></button>`
-                                : `<p class="im-kind" style="margin:8px 4px 2px;">「みんなのセット」に公開できるのは、択一・並べ替え形式のみです</p>`)) : ''}
+                            : (window.App.PublicSets.kindOk(data)
+                                ? `<button type="button" class="im-row" onclick="${close}; window.App.PublicSets.publish('${key}').then(ok => ok && window.App.Dashboard.loadItems())">${I('globe')}<span>公開する</span></button>`
+                                : '')) : ''}
                         <button type="button" class="im-row im-danger" onclick="${delAction}; ${close}">${I('trash')}<span>削除する</span></button>
                     </div>`}
                 </div>
@@ -1688,9 +1693,9 @@ window.App.Dashboard = {
         const hostUrl = `${baseUrl}?${isSet ? 'testHost' : 'testProg'}=${testId}&tp=${count}&sid=${sid}`;
         // 新しいタブは開かず、この画面のままテストに入る（スマホでどのタブか分からなくならないように）
         const dbPath = isSet ? `test_sets/${testId}` : `test_programs/${testId}`;
-        window.App.Ui.showToast('テストを準備しています');
+        window.App.Ui.showToast('リハーサルを準備中');
         window.db.ref(dbPath).set(data).then(() => { window.location.href = hostUrl; }).catch(err => {
-            window.App.Dialog.alert('テストを準備できませんでした: ' + err.message);
+            window.App.Dialog.alert('リハーサルを始められませんでした: ' + err.message);
         });
     },
 

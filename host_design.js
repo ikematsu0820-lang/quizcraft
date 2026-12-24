@@ -361,7 +361,10 @@ App.Design = {
         // applyDesignToPreview 側）。
         const isAssoc = ((window.App.Creator && window.App.Creator.currentType) || '').startsWith('assoc');
         const isPanel = !!(window.App.PanelBoard && window.App.PanelBoard.active && (document.getElementById('pb-list') || document.getElementById('pbq-board')));
-        const choicesLabel = isPanel ? 'パネル' : isAssoc ? 'ヒント' : '選択肢';
+        // 並べ替えは「項目」、順位予想は「候補」、カードは「カード」（作る画面の呼び名とそろえる 2026-12-24 確認 33）
+        const ct = (window.App.Creator && window.App.Creator.currentType) || '';
+        const isSortT = ct === 'sort', isRankT = isSortT && !!(window.App.Creator && window.App.Creator.rankPick), isCardT = ct === 'choice_multi';
+        const choicesLabel = isPanel ? 'パネル' : isAssoc ? 'ヒント' : isRankT ? '候補' : isSortT ? '項目' : isCardT ? 'カード' : '選択肢';
 
         // プレビューでタップした対象に応じて、テキスト/オブジェクトタブの
         // 中身をその対象に関係する項目だけへ絞り込む。何が選ばれているか
@@ -1522,7 +1525,9 @@ App.Design = {
         const choiceCount = isPanel ? panelRows.length
             : document.querySelectorAll('#creator-form-container .choice-text-input, #creator-form-container .row-input').length;
         const isAssoc = ((window.App.Creator && window.App.Creator.currentType) || '').startsWith('assoc');
-        const itemWord = isPanel ? 'パネル' : isNumGame ? '項目' : isAssoc ? 'ヒント' : '選択肢';
+        const ct2 = (window.App.Creator && window.App.Creator.currentType) || '';
+        const rank2 = ct2 === 'sort' && !!(window.App.Creator && window.App.Creator.rankPick);
+        const itemWord = isPanel ? 'パネル' : isNumGame ? '項目' : isAssoc ? 'ヒント' : rank2 ? '候補' : ct2 === 'sort' ? '項目' : ct2 === 'choice_multi' ? 'カード' : '選択肢';
         const gridLabel = `${itemWord}の配置`;
         const unit = isPanel ? '枚' : '個'; // パネルは「枚」で数える
 

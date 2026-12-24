@@ -33,7 +33,7 @@ App.CardRules = {
     describe: function (c, ctx) {
         const pts = c.uniformPts !== undefined && c.uniformPts !== '' ? Number(c.uniformPts) : 1;
         if (ctx.isDobon) {
-            const hit = c.cdHit === 'out' ? 'ドボンした人は脱落' : c.cdHit === 'zero' ? 'ドボンした人は0点' : Number(c.wrongDeduct) > 0 ? `ドボンした人は−${Number(c.wrongDeduct)}点` : 'ドボンした人は点なし';
+            const hit = c.cdHit === 'out' ? 'ドボンした人は脱落' : (c.cdHit === 'zero' || (!c.cdHit && !(Number(c.wrongDeduct) > 0))) ? 'ドボンした人は持ち点が0' : Number(c.wrongDeduct) > 0 ? `ドボンした人は−${Number(c.wrongDeduct)}点` : 'ドボンした人は点なし';
             return `順番に1人ずつカードを引く${c.turnFirst === 'low' ? '（点の低い人から）' : ''}。セーフで${pts}点、${hit}。${c.cdEnd === 'all' ? 'セーフのカードが無くなるまで続ける。' : 'ドボンが出たら終わり。'}`;
         }
         const loss = Number(c.ngLoss) > 0 ? `負けた人は−${Number(c.ngLoss)}点。` : '';
@@ -104,10 +104,13 @@ App.CardRules = {
         const c = this._conf;
         c.mode = 'turn';
         c.turnRotateMode = 'per_q'; // 前の「回し方」は使っていなかった — 終わり方（誤答）にした
+        // 問題を入れた後は書く画面の上のタブ（ドボン／カウントアップ）が消えるので、ここに今の遊び方の名前だけ（2026-12-24 確認 20）
+        const fixedKind = (window.App.Data.createdQuestions || []).length ? `${this.head('遊び方')}<p class="rp-fixed"><b>${ctx.isDobon ? 'ドボン' : 'カウントアップ'}</b></p>` : '';
         box.innerHTML = `
+            ${fixedKind}
             ${this.head('解答権')}
             <p class="rp-fixed"><b>順番</b></p>
-            ${this.row('引く順番', this.select('cd-first', [{ v: 'seat', t: '順番どおり' }, { v: 'low', t: '点の低い人から' }], c.turnFirst === 'low' ? 'low' : 'seat'))}`;
+            ${this.row('引く順番', this.select('cd-first', [{ v: 'seat', t: '席順' }, { v: 'low', t: '点の低い人から' }], c.turnFirst === 'low' ? 'low' : 'seat'))}`;
         wire(this, box);
     };
 
@@ -137,9 +140,11 @@ App.CardRules = {
         const c = this._conf;
         let html;
         if (ctx.isDobon) {
+            // 決めていないセットは「0点」（前は減点・なしが標準で、ドボンしても何も起きなかった 2026-12-24 確認 6）
+            if (!c.cdHit) c.cdHit = Number(c.wrongDeduct) > 0 ? 'deduct' : 'zero';
             const hit = c.cdHit === 'out' || c.cdHit === 'zero' ? c.cdHit : 'deduct';
             html = `${this.head('ドボンした人')}
-                ${this.tiles('cdHit', [{ value: 'deduct', label: '減点' }, { value: 'zero', label: '0点' }, { value: 'out', label: '脱落' }], hit)}
+                ${this.tiles('cdHit', [{ value: 'deduct', label: '減点' }, { value: 'zero', label: '持ち点0' }, { value: 'out', label: '脱落' }], hit)}
                 ${hit === 'deduct' ? this.row('減点', this.num('cd-deduct', Number(c.wrongDeduct) || 0, '点', { zero: 'なし' })) : ''}
                 ${this.row('終わり方', this.select('cd-end', [{ v: 'dobon', t: 'ドボンが出たら' }, { v: 'all', t: 'セーフが無くなるまで' }], c.cdEnd === 'all' ? 'all' : 'dobon'))}`;
         } else {

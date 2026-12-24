@@ -117,11 +117,12 @@
 #creator-inline-save-btn { color: var(--rf-text) !important; }
 
 /* ---------- 破線 → 枠の無い控えめなボタン ---------- */
-.qimg-pick.qimg-add, #qimg-inline .qimg-add, .cimg-btn, #choice-add-btn, .ds-qbg-clear, .ds-qbg-pick {
+/* 「＋ ◯◯を追加」はどの形式でも同じ形（前は候補を追加だけ金で、選択肢を追加は白 2026-12-24 確認 37） */
+.qimg-pick.qimg-add, #qimg-inline .qimg-add, .cimg-btn, #choice-add-btn, #sort-add-btn, #multi-add-btn, #assoc-add-btn, #ng-add-btn, .ds-qbg-clear, .ds-qbg-pick {
     border: none !important;
     background: var(--rf-s2) !important;
 }
-.qimg-pick.qimg-add, #choice-add-btn { color: var(--rf-accent) !important; }
+.qimg-pick.qimg-add, #choice-add-btn, #sort-add-btn, #multi-add-btn, #assoc-add-btn, #ng-add-btn { color: var(--rf-accent) !important; }
 .cimg-btn { background: rgba(255, 255, 255, 0.06) !important; }
 
 /* ---------- 枠の入れ子 → 面の明るさの差 ---------- */
@@ -1173,3 +1174,20 @@ body.is-phone #creator-view.cm-on.cm-edit #creator-editor-wrap::after, body.cs-o
     /* 答え方の切り替え（通常／〇×など）は、中央を下に送っても上に残す（ノートPCで隠れた W5 2026-12-20） */
     #creator-view.cp-on #cp-mode-slot:not(.hidden) { position: sticky; top: -16px; z-index: 6; margin: 0 -28px 12px; padding: 10px 28px 8px; background: rgb(14, 14, 17); }
 }
+
+/* 保存したセット: 前に見た一覧は、最新が届くまで押せない（host_core.js loadItems 2026-12-24） */
+#dash-set-list.is-stale { pointer-events: none; opacity: 0.5; transition: opacity 0.2s; }
+
+/* オン/オフのスイッチ（チェックボックスは使わない — POLICY 3）。作る画面の外のダイアログでも同じ形 */
+input[type="checkbox"].qc-sw {
+    -webkit-appearance: none; appearance: none; position: relative; flex: 0 0 46px; width: 46px; height: 28px;
+    min-height: 0; margin: 0; padding: 0; border: none; border-radius: 99px;
+    background: var(--qc-s3, #2c2c33); cursor: pointer; transition: background 0.18s;
+}
+input[type="checkbox"].qc-sw::before {
+    content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%;
+    background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4); transition: transform 0.18s;
+}
+input[type="checkbox"].qc-sw:checked { background: var(--qc-accent); }
+input[type="checkbox"].qc-sw:checked::before { transform: translateX(18px); }
+.qc-sw-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px; color: var(--qc-text); font-size: var(--fs-sm); cursor: pointer; }

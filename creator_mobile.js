@@ -387,8 +387,9 @@ App.CreatorMobile = {
             C.update();
             if (C.editingIndex !== null) return; // 入力不足
         }
-        // 「保存して完了」— 保存できたら作る画面を閉じて、保存したセットの一覧へ（前は作る画面のままだった）
-        C._leaveAfterSave = !this.listType(); // 択一などは一問一答と同じく、保存してもこの画面のまま
+        // 「保存して完了」— スマホは保存できたら保存したセットの一覧へ（択一などは画面のまま）
+        //   PCは保存しても作る画面のまま（続けて直せる。一覧へは戻るボタンで — 2026-12-24 持ち主の確認 15）
+        C._leaveAfterSave = window.App.Device && window.App.Device.isPC() ? false : !this.listType();
         C.save();
         if (this.listType()) this.renderEditHead();
     },
@@ -1596,7 +1597,7 @@ App.CreatorInput = {
             : t === 'sort' && C && C.rankPick ? (window.App.RankPick ? window.App.RankPick.sectionText() : '候補')
             : t === 'sort' ? (C && C.sortOpenCount === 0 && C.nextSortRank > 1 ? '並べる項目（順番決定）'
                 : '並べる項目（正しい順にチェック）')
-            : t.startsWith('choice') ? ((C && C.oxMode) ? '正解を選択' : (C && C.choiceSubtype === 'multi') ? 'カード（ダウトをチェック）' : '選択肢')
+            : t.startsWith('choice') ? ((C && C.oxMode) ? '正解を選択' : (C && C.choiceSubtype === 'multi') ? 'カード（ドボンに印）' : '選択肢')
             : '';
         // 択一など（一覧の流れの形式）は一問一答と同じく見出しを出さず、欄の中に「問題文」
         const Mo = window.App.CreatorMobile;
