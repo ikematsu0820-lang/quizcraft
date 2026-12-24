@@ -289,7 +289,8 @@ App.RankPick = {
         bp.className = 'rp-bet-pick';
         const cv = document.getElementById('creator-view'), mon = document.getElementById('creator-monitor-preview');
         const frame = mon && mon.parentNode; // 枠（見本を囲む箱）
-        if (cv && !cv.classList.contains('cm-on') && frame && frame.parentNode) { bp.classList.add('pb-style-tabs'); frame.parentNode.insertBefore(bp, frame); }
+        // PC は遊び方の切り替えも枠の外の上に（枠の中だと候補が5つで行が切れていた 2026-12-24 確認 25）
+        if (cv && !cv.classList.contains('cm-on') && frame && frame.parentNode) { bp.classList.add('pb-style-tabs'); frame.parentNode.insertBefore(tabs, frame); frame.parentNode.insertBefore(bp, frame); }
         else tabs.appendChild(bp);
         this.renderBetPick(C, bp);
         // 並べ替えの「項目」は、順位予想では「候補」

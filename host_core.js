@@ -891,6 +891,9 @@ window.App.Dashboard = {
             window.db.ref(`saved_sets_meta/${showId}`).once('value'),
             window.db.ref(`saved_programs/${showId}`).once('value')
         ]).finally(() => listEl.classList.remove('is-stale')).then(([metaSnap, progSnap]) => {
+            // 中身つきの一覧が先に届いていたら、一覧用の軽い情報で上書きしない（上書きすると問題の無い一覧になり、
+            //   セットを押しても「読み込み中」のまま開けなかった 2026-12-24）
+            if (this._fullSetDataLoaded) return;
             const meta = metaSnap.val() || {};
             const progs = progSnap.val() || {};
             this.setsData = Object.keys(meta).map(k => ({ ...meta[k], key: k })).sort((a, b) => getTs(b) - getTs(a));
@@ -1520,7 +1523,7 @@ window.App.Dashboard = {
         // item (delete doesn't need .questions, but keeping this uniform
         // is simpler and the full fetch is normally only a beat behind).
         if (isSet && !Array.isArray(data.questions)) {
-            window.App.Ui.showToast('読み込み中です。少し待ってからもう一度お試しください');
+            window.App.Ui.showToast('読み込み中'); // 説明の文はやめた（2026-12-24 確認 30）
             return;
         }
 
