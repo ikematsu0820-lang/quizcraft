@@ -910,39 +910,44 @@ window.App.Dashboard = {
             } catch (e) { }
         });
 
-        // Slow path — full data, needed for 編集/複製/テスト (which read
-        // .questions) and to backfill legacy sets missing a meta entry.
-        Promise.all([
-            window.db.ref(`saved_sets/${showId}`).once('value'),
-            window.db.ref(`saved_programs/${showId}`).once('value')
-        ]).then(([setSnap, progSnap]) => {
+        // 中身（問題・画像）はここでは読まない。開く・テスト・複製を押したセットの分だけ読む（ensureSet）。
+        //   前は一覧を開くたびに全部のセットを画像ごと読んでいて、画像の多いセットが増えると毎回数MBになった（2026-12-24 持ち主）
+        this.backfillOnce(showId, () => { if (window.App.State.currentShowId === showId) this.loadItems(); });
+    },
+
+    // 一覧用の情報（saved_sets_meta）が無い前のセットの後始末は、この端末で1回だけ（全部を読むので）
+    //   出題するセットの一覧（host_studio.js）からも呼ぶ。直した物があった時だけ after
+    backfillOnce: function (showId, after) {
+        const bfKey = 'qc_meta_bf1_' + showId;
+        try { if (localStorage.getItem(bfKey) || this._bfRunning === showId) return; } catch (e) { return; }
+        this._bfRunning = showId;
+        window.db.ref(`saved_sets/${showId}`).once('value').then(setSnap => {
             const sets = setSnap.val() || {};
-            const progs = progSnap.val() || {};
-
             Object.keys(sets).forEach(k => { sets[k].size = this.dataSize(sets[k]); });
-            const sortedSets = Object.keys(sets).map(k => ({ ...sets[k], key: k }))
-                .sort((a, b) => getTs(b) - getTs(a));
-            const sortedProgs = Object.keys(progs).map(k => ({ ...progs[k], key: k }))
-                .sort((a, b) => getTs(b) - getTs(a));
-
-            // 一覧に出す札（形式・問題数・未完成の数）は、先に届いた一覧用の情報を引き継ぐ
-            //   （中身の方には無いので、同じ一覧なのに印が変わって、もう一度描き直していた 2026-12-22 夜）
-            const prevMeta = {};
-            (this.setsData || []).forEach(d => { prevMeta[d.key] = d; });
-            sortedSets.forEach(d => {
-                const m = prevMeta[d.key];
-                if (m) ['format', 'qCount', 'countLabel', 'bad', 'typeCat', 'isPublic'].forEach(f => { if (d[f] === undefined && m[f] !== undefined) d[f] = m[f]; });
-                // 容量も一覧用の値のまま（数え方が少し違い、同じ一覧なのに描き直していた）。一覧用の値は後で直る（_backfillMissingSetMeta）
-                if (m && m.size) d.size = m.size;
+            this._backfillMissingSetMeta(showId, sets, (changed) => {
+                this._bfRunning = null;
+                try { localStorage.setItem(bfKey, '1'); } catch (e) { }
+                if (changed && after) after();
             });
-            this.setsData = sortedSets;
-            this.progsData = sortedProgs;
-            this._fullSetDataLoaded = true;
+        }).catch(() => { this._bfRunning = null; });
+    },
 
-            this._ensureFilterUi(listEl);
-            this._render();
-
-            this._backfillMissingSetMeta(showId, sets);
+    // セット1つの中身（問題・画像）を読んで、一覧の物に足す
+    ensureSet: function (key) {
+        const showId = window.App.State.currentShowId;
+        const cur = (this.itemCache || {})[key];
+        if (cur && Array.isArray(cur.questions)) return Promise.resolve(cur);
+        return window.db.ref(`saved_sets/${showId}/${key}`).once('value').then(snap => {
+            const full = snap.val();
+            if (!full) return null;
+            const list = (this.setsData || []).find(d => d.key === key) || {};
+            // 一覧の札（形式・問題数・未完成・容量）は一覧用の値のまま（中身で描き直して札が変わらないように）
+            const merged = Object.assign({}, full, { key }, ['format', 'qCount', 'countLabel', 'bad', 'typeCat', 'isPublic', 'size'].reduce((o, f) => { if (list[f] !== undefined) o[f] = list[f]; return o; }, {}));
+            if (!Array.isArray(merged.questions)) merged.questions = merged.questions ? Object.values(merged.questions) : [];
+            this.itemCache = this.itemCache || {};
+            this.itemCache[key] = merged;
+            if (this.setsData) this.setsData = this.setsData.map(d => d.key === key ? merged : d);
+            return merged;
         });
     },
 
@@ -1022,7 +1027,7 @@ window.App.Dashboard = {
     // Legacy sets saved before saved_sets_meta existed have no entry there
     // — write one now (once, only for the ones missing it) so the next
     // visit to this list is fast for them too.
-    _backfillMissingSetMeta: function (showId, sets) {
+    _backfillMissingSetMeta: function (showId, sets, onDone) {
         if (!window.db) return;
         window.db.ref(`saved_sets_meta/${showId}`).once('value').then(snap => {
             const existing = snap.val() || {};
@@ -1047,8 +1052,8 @@ window.App.Dashboard = {
                 }
             });
             if (Object.keys(updates).length > 0) {
-                window.db.ref(`saved_sets_meta/${showId}`).update(updates);
-            }
+                window.db.ref(`saved_sets_meta/${showId}`).update(updates).then(() => { if (onDone) onDone(true); });
+            } else if (onDone) onDone(false);
         });
     },
 
@@ -1526,7 +1531,15 @@ window.App.Dashboard = {
         // item (delete doesn't need .questions, but keeping this uniform
         // is simpler and the full fetch is normally only a beat behind).
         if (isSet && !Array.isArray(data.questions)) {
-            window.App.Ui.showToast('読み込み中'); // 説明の文はやめた（2026-12-24 確認 30）
+            // 中身はここで読む（一覧では読まない）。続けて押しても読みは1回
+            if (this._opening === key) return;
+            this._opening = key;
+            const slow = setTimeout(() => window.App.Ui.showToast('読み込み中'), 400);
+            this.ensureSet(key).then(full => {
+                clearTimeout(slow); this._opening = null;
+                if (!full) { window.App.Ui.showToast('セットが見つかりません'); this.loadItems(); return; }
+                this.openItemMenu(key, type);
+            }).catch(() => { clearTimeout(slow); this._opening = null; window.App.Ui.showToast('読み込めませんでした'); });
             return;
         }
 

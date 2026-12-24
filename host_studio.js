@@ -635,7 +635,33 @@ App.Studio = {
         this.localSetsCache = {};
 
         const progPromise = window.db.ref(`saved_programs/${showId}`).once('value');
-        const setsPromise = window.db.ref(`saved_sets/${showId}`).once('value');
+        // 一覧は一覧用の軽い情報（saved_sets_meta）だけ読む。中身（問題・画像）は選んだセットの分だけ読む（fullSet）
+        //   前は開くたびに全部のセットを画像ごと読んでいた（2026-12-24 持ち主）
+        const setsPromise = window.db.ref(`saved_sets_meta/${showId}`).once('value');
+        if (App.Dashboard && App.Dashboard.backfillOnce) App.Dashboard.backfillOnce(showId);
+        const fullSet = (key) => {
+            const c = this.localSetsCache[key];
+            if (c && c.questions) return Promise.resolve(c);
+            return window.db.ref(`saved_sets/${showId}/${key}`).once('value').then(snap => {
+                const full = snap.val();
+                if (!full) return null;
+                full.key = key;
+                this.localSetsCache[key] = full;
+                return full;
+            });
+        };
+        // 選んだセットの中身が届いたら、司会者あり／なし・シャッフルの初期値を合わせる
+        const shuffleChk0 = () => document.getElementById('studio-opt-shuffle');
+        const loadPicked = () => {
+            const v = select.value || '';
+            if (!v.startsWith('set:')) return;
+            fullSet(v.slice(4)).then(set => {
+                if (select.value !== v || !set) return;
+                pickSolo();
+                const sc = shuffleChk0();
+                if (sc) sc.checked = !!(set.config && set.config.shuffleQuestions === true);
+            }).catch(() => { });
+        };
 
         Promise.all([progPromise, setsPromise]).then(([progSnap, setsSnap]) => {
             const progData = progSnap.val();
@@ -657,18 +683,19 @@ App.Studio = {
                     .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
                 sortedSets.forEach(set => {
-                    this.localSetsCache[set.key] = set;
+                    this.localSetsCache[set.key] = set; // 一覧用の情報（中身は fullSet で足す）
                     // 問題が0問のセットは出せないので、一覧に出さない（選べない物は出さない）
-                    if (!(set.questions && Object.keys(set.questions).length)) return;
+                    const qn = Number(set.qCount) || 0;
+                    if (!qn) return;
                     const opt = document.createElement('option');
                     opt.value = `set:${set.key}`;
-                    const badN = App.QuizCheck ? App.QuizCheck.incompleteIn(set.questions || []).length : 0;
-                    const qn = Array.isArray(set.questions) ? set.questions.length : Object.keys(set.questions || {}).length;
-                    opt.textContent = `${badN ? '［未完成］' : ''}${set.title}（${qn}問）`;
+                    const badN = Number(set.bad) || 0;
+                    const count = set.countLabel || `${qn}問`;
+                    opt.textContent = `${badN ? '［未完成］' : ''}${set.title}（${count}）`;
                     // 下から出るシートでは、名前と「形式・問題数」を2行に（App.SelectSheet）
-                    const fmt = App.Dashboard && App.Dashboard.formatOf ? App.Dashboard.formatOf(set) : '';
+                    const fmt = App.Dashboard && App.Dashboard.fmtName ? App.Dashboard.fmtName(set.format) : '';
                     opt.dataset.main = set.title || '';
-                    opt.dataset.sub = [fmt, `${qn}問`, badN ? '未完成' : ''].filter(Boolean).join('・');
+                    opt.dataset.sub = [fmt, count, badN ? '未完成' : ''].filter(Boolean).join('・');
                     if (set.folder) opt.dataset.folder = set.folder; // 保存したセットのフォルダ（シートはフォルダごとに開く）
                     setGroup.appendChild(opt);
                 });
@@ -704,6 +731,7 @@ App.Studio = {
             select.dataset.sheetTitle = '出題するセット';
             if (App.SelectSheet) App.SelectSheet.attach(select);
             pickSolo(); // 最初に選ばれているセットがスライドショーなら「司会者あり／なし」に
+            loadPicked();
         });
 
         // シャッフルの初期値は、選んだセットの作成時の設定に合わせる
@@ -715,6 +743,7 @@ App.Studio = {
                 const set = this.localSetsCache[select.value.slice(4)];
                 shuffleChk.checked = !!(set && set.config && set.config.shuffleQuestions === true);
             }
+            loadPicked();
         };
 
         btn.onclick = async () => {
@@ -726,6 +755,13 @@ App.Studio = {
                 if (!ok) return;
             }
 
+            // 選んだセットの中身（まだ届いていなければここで読む）
+            if (val.startsWith('set:')) {
+                btn.disabled = true;
+                const full = await fullSet(val.slice(4)).catch(() => null);
+                btn.disabled = false;
+                if (!full) { window.App.Dialog.alert('セットデータが見つかりません'); return; }
+            }
             // 未完成の問題（正解が未入力など）があるセットは出題できない
             const cached = val.startsWith('set:') ? [this.localSetsCache[val.slice(4)]]
                 : ((this.localProgramsCache[val.slice(5)] || {}).playlist || []);

@@ -32,7 +32,9 @@ window.App.ProgConfig = {
         const select = document.getElementById('prog-set-select');
         // Even if hidden, we populate cache
         const showId = window.App.State.currentShowId;
-        window.db.ref(`saved_sets/${showId}`).once('value', snap => {
+        // 一覧は一覧用の軽い情報（saved_sets_meta）だけ。中身は入れるセット・番組に入っているセットの分だけ読む（fullSet）
+        //   前は開くたびに全部のセットを画像ごと読んでいた（2026-12-24 持ち主）
+        window.db.ref(`saved_sets_meta/${showId}`).once('value', snap => {
             if (select) select.innerHTML = '<option value="">-- 追加するセットを選択 --</option>';
             const data = snap.val();
             this.localItemsCache = {};
@@ -41,7 +43,7 @@ window.App.ProgConfig = {
                 Object.keys(data).forEach(k => {
                     const item = { ...data[k], key: k };
                     this.localItemsCache[k] = item;
-                    const qn = Array.isArray(item.questions) ? item.questions.length : Object.keys(item.questions || {}).length;
+                    const qn = Number(item.qCount) || 0;
                     if (select && qn) { // 0問のセットは番組に入れられないので出さない
                         const opt = document.createElement('option');
                         opt.value = k;
@@ -51,6 +53,28 @@ window.App.ProgConfig = {
                 });
             }
             this.renderPlaylist();
+            // 番組に入っているセットの最新（「更新」の印・同期に使う）
+            const keys = new Set();
+            (window.App.Data.periodPlaylist || []).forEach(it => {
+                if (it && it.sourceKey) keys.add(it.sourceKey);
+                ((it && it.options) || []).forEach(o => { if (o && o.set && o.set.sourceKey) keys.add(o.set.sourceKey); });
+            });
+            if (keys.size) Promise.all([...keys].map(k => this.fullSet(k).catch(() => null))).then(() => this.renderPlaylist());
+        });
+    },
+
+    // セット1つの中身（問題・画像）を読んで localItemsCache に足す
+    fullSet: function (key) {
+        const c = this.localItemsCache[key];
+        if (c && Array.isArray(c.questions)) return Promise.resolve(c);
+        const showId = window.App.State.currentShowId;
+        return window.db.ref(`saved_sets/${showId}/${key}`).once('value').then(snap => {
+            const full = snap.val();
+            if (!full) return null;
+            const item = { ...full, key };
+            if (!Array.isArray(item.questions)) item.questions = item.questions ? Object.values(item.questions) : [];
+            this.localItemsCache[key] = item;
+            return item;
         });
     },
 
@@ -201,6 +225,10 @@ window.App.ProgConfig = {
 
     addSetToPlaylistByKey: function (key, containerIndex = null) {
         if (!this.localItemsCache[key]) return;
+        if (!Array.isArray(this.localItemsCache[key].questions)) {
+            this.fullSet(key).then(full => { if (full) this.addSetToPlaylistByKey(key, containerIndex); }).catch(() => { });
+            return;
+        }
 
         const setItem = this.localItemsCache[key];
         const newEntry = {
@@ -251,7 +279,7 @@ window.App.ProgConfig = {
                 <div onclick="window.App.ProgConfig.addSetToPlaylistByKey('${set.key}', ${cIdxArg}); document.getElementById('prog-set-selector-modal').remove()" style="padding:15px; border-bottom:1px solid #333; cursor:pointer; display:flex; justify-content:space-between; align-items:center;">
                     <div>
                         <div style="font-weight:bold; color:#fff; font-size:1em; margin-bottom:4px;">${set.title}</div>
-                        <div style="font-size:0.8em; color:#aaa;">${dateStr} / ${set.questions ? set.questions.length : 0}問 (${mode})</div>
+                        <div style="font-size:0.8em; color:#aaa;">${dateStr} / ${Number(set.qCount) || (set.questions ? set.questions.length : 0)}問 (${mode})</div>
                     </div>
                     <div style="color:#c9a24a; font-weight:bold; border:1px solid #c9a24a; padding:5px 12px; border-radius:20px; font-size:0.8em;">追加</div>
                 </div>
@@ -325,7 +353,7 @@ window.App.ProgConfig = {
                 const mode = item.config?.mode || 'normal';
 
                 let updateBadge = "";
-                if (item.sourceKey && this.localItemsCache[item.sourceKey]) {
+                if (item.sourceKey && this.localItemsCache[item.sourceKey] && Array.isArray(this.localItemsCache[item.sourceKey].questions)) {
                     const latest = this.localItemsCache[item.sourceKey];
                     const hasCountDiff = latest.questions?.length !== item.questions?.length;
                     const latestConfStr = JSON.stringify(latest.config || {});
@@ -592,7 +620,8 @@ window.App.ProgConfig = {
         const item = window.App.Data.periodPlaylist[i];
         if (!item.sourceKey || !this.localItemsCache[item.sourceKey]) return;
 
-        const latest = this.localItemsCache[item.sourceKey];
+        const latest = await this.fullSet(item.sourceKey).catch(() => null);
+        if (!latest) return;
         if (await window.App.Dialog.confirm(`「${latest.title}」の最新設定（ルールや問題数）をこのプログラムに適用しますか？\n（このステージ内の脱落設定などは維持されます）`, { ok: '適用する' })) {
             item.title = latest.title;
             item.questions = JSON.parse(JSON.stringify(latest.questions || []));
