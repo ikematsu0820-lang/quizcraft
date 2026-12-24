@@ -807,7 +807,8 @@ window.App.Dashboard = {
         const prev = Array.isArray(this.setsData) ? this.setsData.find(x => x.key === key) : null;
         const list = Array.isArray(this.setsData) ? this.setsData.filter(x => x.key !== key) : [];
         // 入っていたフォルダは引き継ぐ（保存して戻ると、少しの間フォルダから消えて見えていた 2026-12-24）
-        list.unshift({ ...(prev && prev.folder && meta.folder === undefined ? { folder: prev.folder } : {}), ...meta, key });
+        //   作った日も前のまま（直して保存すると、少しの間だけ今日の日付で出ていた）
+        list.unshift({ ...(prev && prev.folder && meta.folder === undefined ? { folder: prev.folder } : {}), ...meta, ...(prev && typeof prev.createdAt === 'number' ? { createdAt: prev.createdAt } : {}), key });
         this.setsData = list;
         if (!this.progsData) this.progsData = [];
         try {
