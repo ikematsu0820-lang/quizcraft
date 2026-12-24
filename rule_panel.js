@@ -414,7 +414,7 @@ App.RulePanel = {
         out.push([who, ctx.isPanel ? '口頭' : how].filter(Boolean).join('・'));
         if (!['timerace', 'territory', 'survival'].includes(c.gameType)) {
             const st = c.scoreType;
-            out.push(st === 'bet' ? '賭ける' : st === 'ranked' ? '早い人ほど高得点' : st === 'near' ? '近い順' : st === 'time' ? '残り秒数' : st === 'hint' ? '少ないヒントほど高得点' : st === 'pos' ? '順位ごとの点'
+            out.push(this.panelOwnPts(ctx) ? (c.panelScore === 'count' && !ctx.panelBoard ? '枚数' : 'マスの点') : st === 'bet' ? '賭ける' : st === 'ranked' ? '早い人ほど高得点' : st === 'near' ? '近い順' : st === 'time' ? '残り秒数' : st === 'hint' ? '少ないヒントほど高得点' : st === 'pos' ? '順位ごとの点'
                 : st === 'first' ? `先着${parseInt(c.firstN) || 1}人` : `${(c.uniformPts !== undefined && c.uniformPts !== '') ? c.uniformPts : 1}点`);
         }
         const loss = Number(c.wrongDeduct) || (c.mode === 'buzz' ? Number(c.buzzDeduct) || 0 : 0);
@@ -637,6 +637,11 @@ App.RulePanel = {
     // ---------------------------------------------------------
     // 正解（得点の入れ方）
     // ---------------------------------------------------------
+    // 1問の点（正解・連続正解）が効かないパネル — ジャンルと点数の盤／得点が枚数
+    panelOwnPts: function (ctx) {
+        const PB = window.App.PanelBoard;
+        return ctx.isPanel && (ctx.panelBoard || !!(PB && PB.board) || this._conf.panelScore === 'count');
+    },
     renderCorrect: function (box) {
         if (!box) return;
         const conf = this._conf, RE = this.RE(), ctx = this.ctx();
@@ -645,6 +650,8 @@ App.RulePanel = {
             box.innerHTML = `${this.head('配点')}<p class="rp-fixed"><b>1問1点</b></p>`;
             return;
         }
+        // パネルクイズの点はマスごと・枚数の時は1枚1点。一律の点と連続正解は効かないので出さない
+        if (this.panelOwnPts(ctx)) { conf.scoreType = 'uniform'; box.innerHTML = ''; return; }
         const canRanked = RE.can('scoreRanked', ctx), canHint = RE.can('scoreHint', ctx);
         // 配点は全部ここで選ぶ（早い順に高得点もここ。前は「時間」のタブにあった）
         const types = [{ value: 'uniform', label: '一律' }]

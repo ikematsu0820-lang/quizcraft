@@ -33,6 +33,7 @@ App.RuleEngine = {
         // パネル指名モード（panel_board.js）— 口頭で「◯番、答え」と言い、司会者が判定する
         const isPanel = qs.some(q => q && q.panel && (q.type === 'choice' || String(q.type || '').startsWith('multi')));
         const panelSay = isPanel && qs.every(q => q && q.panel && q.panelSay); // 答えを言うと、そのマスが開く
+        const panelBoard = isPanel && qs.every(q => q && q.panel && q.panelStyle === 'board'); // ジャンルと点数の盤（点はマスごと）
         const autoJudge = this.AUTO_JUDGE_TYPES.includes(firstType) && !isDobon && !isPanel;
         // 答え方 — 口頭（司会者が判定）／手書き（司会者が判定）／ボタン（自動で判定）
         const answerBy = (isOral || isPanel) ? 'oral' : (autoJudge || isDobon || isBlackjack) ? 'button' : 'written';
@@ -52,7 +53,7 @@ App.RuleEngine = {
             wbPushFirst: writtenBuzz && conf.wbTiming === 'push_first',
             mode: (conf && conf.mode) || 'normal',
             gameType: (conf && conf.gameType) || 'score',
-            firstType, qType, isDobon, isBlackjack, isOral, isMulti, isAssoc, autoJudge, answerBy, isPanel, panelSay,
+            firstType, qType, isDobon, isBlackjack, isOral, isMulti, isAssoc, autoJudge, answerBy, isPanel, panelSay, panelBoard,
             isPlainChoice: firstType === 'choice' && !isDobon,
             // 1人ずつ答える（早押し・順番・指名）
             oneByOne: ['buzz', 'turn', 'nominate', 'solo'].includes((conf && conf.mode) || 'normal'),
@@ -253,9 +254,9 @@ App.RuleEngine = {
             ok: (ctx) => !ctx.isBlackjack,
             why: '',
         },
-        // 全問正解のボーナス — 数字予想の「順番に引く」は1問ごとの正解が無いので出さない
+        // 全問正解のボーナス — 数字予想の「順番に引く」は1問ごとの正解が無いので出さない。パネルは1枚開けただけで1問正解に数えるので出さない
         allCorrectBonus: {
-            ok: (ctx) => !ctx.isBlackjack,
+            ok: (ctx) => !ctx.isBlackjack && !ctx.isPanel,
             why: '',
         },
         // 勝ち抜けの「◯問正解」— 数字予想の「順番に引く」は点だけ
@@ -743,7 +744,7 @@ App.RuleEngine = {
         const extra = [];
         if (ctx.nearPin && Number(c.nearExactBonus) > 0) extra.push(`ピタリ賞+${Number(c.nearExactBonus)}点`);
         if (Number(c.fastBonus) > 0) extra.push(`一番乗りボーナス+${Number(c.fastBonus)}点`);
-        if (Number(c.streakBonus) > 0) extra.push((c.streakGrow ? `連続正解で+${Number(c.streakBonus)}点ずつ増える` : `連続正解で+${Number(c.streakBonus)}点`) + (c.streakBreak === 'others' ? '（ほかの人が正解したら切れる）' : ''));
+        if (Number(c.streakBonus) > 0 && !(ctx.isPanel && (ctx.panelBoard || c.panelScore === 'count'))) extra.push((c.streakGrow ? `連続正解で+${Number(c.streakBonus)}点ずつ増える` : `連続正解で+${Number(c.streakBonus)}点`) + (c.streakBreak === 'others' ? '（ほかの人が正解したら切れる）' : ''));
         if (Number(c.allCorrectBonus) > 0) extra.push(`全問正解で+${Number(c.allCorrectBonus)}点`);
         if (c.sortPartial === 'per' && st !== 'uniform' && this.can('sortPartial', ctx).ok) extra.push(`正しい位置1つにつき${Number(c.sortPartPts) || 1}点の部分点`);
         if (c.sortPartial === 'min' && this.can('sortPartial', ctx).ok) extra.push(`${Number(c.sortPartMin) || 2}個合えば${Number(c.sortPartMinPts) || 1}点`);
