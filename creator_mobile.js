@@ -612,6 +612,9 @@ App.CreatorMobile = {
 
     // 一覧 → 入力画面: 入力画面が右から入る（下に一覧が見えたまま）
     slideTo: function (index) {
+        // 入っていく途中にもう一度押されたら何もしない（2回目で1回目の写しが消えずに残り、入力画面の上に一覧が見えたままになった 2026-12-25 持ち主）
+        const v0 = this.view();
+        if (v0 && v0.classList.contains('cm-slide-in') && v0.classList.contains('cm-edit')) return;
         const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         this._listY = window.scrollY;
         const ghost = reduce ? null : this.listGhost(this._listY);
@@ -642,6 +645,7 @@ App.CreatorMobile = {
                 view.classList.remove('cm-drag');
                 this.pinBars(false);
                 ghost.remove();
+                document.querySelectorAll('.cs-ghost-list').forEach(x => x.remove());
                 done();
             }, 230);
             return;
@@ -667,6 +671,8 @@ App.CreatorMobile = {
     listGhost: function (y) {
         const src = document.getElementById('cs-screen');
         if (!src) return null;
+        // 前の写しが残っていたら消す（写しは一度に1つだけ）
+        document.querySelectorAll('.cs-ghost-list').forEach(x => { if (x !== this._swipeGhost) x.remove(); });
         const g = src.cloneNode(true);
         g.removeAttribute('id');
         g.id = 'cs-screen'; // 見た目の指定（#cs-screen …）をそのまま使う。元の方が先にあるので、探す時は元が見つかる
@@ -697,6 +703,9 @@ App.CreatorMobile = {
     runSlide: function (cls, ghost, after) {
         const view = this.view();
         clearTimeout(this._slideT);
+        // 前の動きの写しは、ここで必ず消す（止めた setTimeout の中で消すはずだった）
+        if (this._slideGhost && this._slideGhost !== ghost) this._slideGhost.remove();
+        this._slideGhost = ghost || null;
         view.classList.remove('cm-slide-in', 'cm-slide-out');
         void view.offsetWidth;
         view.classList.add(cls);
@@ -705,6 +714,7 @@ App.CreatorMobile = {
             view.classList.remove(cls);
             this.pinBars(false);
             ghost && ghost.remove();
+            if (this._slideGhost === ghost) this._slideGhost = null;
             after && after();
         }, 300);
     },
