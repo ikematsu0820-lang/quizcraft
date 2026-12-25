@@ -20,8 +20,8 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   const g = () => p.evaluate(() => [...document.querySelectorAll('#pbq-board .pbq-item')].filter(r => getComputedStyle(r).display !== 'none' && r.closest('.pbq-genre').classList.contains('pbq-on')).length + ' shown / ' + document.querySelectorAll('#pbq-board .pbq-item').length);
   console.log('visible', await g());
   await p.fill('#pbq-board .pbq-genre.pbq-on .pbq-gname', '文学');
-  await p.fill('#pbq-board .pbq-item.pbg-sel .pbq-q', '「吾輩は猫である」の作者は？');
-  await p.fill('#pbq-board .pbq-item.pbg-sel .pbq-a', '夏目漱石');
+  // 盤の下の欄はスマホでは出さず、マスを押すと浮く表で書く（creator_script.js popItem 2026-12-25）— ここは欄に直に入れる
+  await p.evaluate(() => { const r = document.querySelector('#pbq-board .pbq-item.pbg-sel'); [['.pbq-q', '「吾輩は猫である」の作者は？'], ['.pbq-a', '夏目漱石']].forEach(([s, v]) => { const el = r.querySelector(s); el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); }); });
   await p.evaluate(() => document.querySelector('.pbg-cell[data-g="1"][data-i="2"]').click()); await p.waitForTimeout(200);
   console.log('after cell', await g(), await p.evaluate(() => document.querySelector('#pbq-board .pbq-item.pbg-sel .pbq-pts').value));
   await p.evaluate(() => document.querySelector('.pbg-gadd').click()); await p.waitForTimeout(200);

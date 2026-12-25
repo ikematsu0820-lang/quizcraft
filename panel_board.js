@@ -819,8 +819,12 @@ App.PanelBoard = {
             });
             return;
         }
+        // スマホで1枚ずつ浮かせて書く時（creator_script.js popItem）は、下の欄は出さない（浮いた表に同じ中身が出る 2026-12-25 持ち主）
+        const CS = window.App.CreatorScript;
+        const popping = !!(CS && CS.gameOn && CS.gameOn());
         rows.forEach(r => {
             if (r.dataset.d0 === undefined) r.dataset.d0 = r.style.display || '';
+            if (r === sel && popping) { r.style.setProperty('display', 'none', 'important'); r.classList.add('pbg-sel'); return; }
             if (r === sel) { r.style.removeProperty('display'); if (r.dataset.d0) r.style.display = r.dataset.d0; r.classList.add('pbg-sel'); return; }
             r.style.setProperty('display', 'none', 'important');
             r.classList.remove('pbg-sel');

@@ -1257,3 +1257,19 @@ body.cs-popping { overflow: hidden; }
 .csp-fnum > input { flex: 0 0 120px; }
 .csp-fimg .csp-img { flex: 0 0 56px; height: 56px; display: grid; place-items: center; padding: 0; background: var(--qc-s2, #1f1f24); border: none; border-radius: 8px; color: var(--cs-sub); overflow: hidden; }
 .csp-fimg .csp-img svg { width: 22px; height: 22px; }
+.csp-fchk { align-items: center; }
+.csp-fchk > span { padding-top: 0; }
+/* ゲーム形式の全部の1枚を並べた表（popItem）— 1枚ごとに番号と欄。今書いている1枚は番号を金に */
+.csp-items { display: flex; flex-direction: column; gap: 14px; }
+.csp-blk { display: flex; gap: 8px; }
+.csp-bno { flex: 0 0 2em; padding-top: 12px; color: var(--cs-sub); font-size: var(--fs-sm); text-align: right; }
+.csp-blk.on .csp-bno { color: var(--cs-gold); }
+.csp-blk .csp-item { flex: 1; min-width: 0; gap: 6px; }
+.csp-blk .csp-f > span { flex-basis: 3.4em; white-space: nowrap; }
+.csp-blk .csp-item { flex-direction: row; flex-wrap: wrap; }
+.csp-blk .csp-f { flex: 1 1 100%; }
+.csp-blk :is(.csp-fnum, .csp-fimg, .csp-fchk) { flex: 0 0 auto; }
+.csp-blk .csp-fnum > input { flex: 0 0 96px; width: 96px; }
+.csp-blk .csp-fimg > span { flex-basis: auto; padding-left: 8px; }
+.csp-blk .csp-fimg .csp-img { flex-basis: 44px; height: 44px; }
+.csp-blk .csp-fimg .csp-img svg { width: 20px; height: 20px; }

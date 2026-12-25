@@ -771,7 +771,7 @@ App.CreatorScript = {
         '.pb-row': { name: 'パネル', fields: [['.pb-label', '表'], ['.pb-pq', '問題'], ['.pb-answer', '裏'], ['.pb-pts', '点']], no: (r) => r.querySelector('.pb-no')?.textContent },
         '.pbq-item': { name: 'パネル', fields: [['.pbq-q', '問題'], ['.pbq-a', '答え'], ['.pbq-pts', '点']], no: (r) => { const g = r.closest('.pbq-genre'); return `${(g?.querySelector('.pbq-gname')?.value || '').trim()} ${[...r.parentElement.querySelectorAll('.pbq-item')].indexOf(r) + 1}`.trim(); } },
         '.ng-row': { name: 'カード', fields: [['.ng-name', '項目名'], ['.ng-value', '数']], no: (r) => r.querySelector('.ng-no')?.textContent },
-        card: { name: 'カード', fields: [['.choice-text-input', 'カード']], no: (r) => r.querySelector('.choice-label-text')?.textContent },
+        card: { name: 'カード', fields: [['.choice-text-input', 'カード'], ['.choice-correct-chk', 'ドボン']], no: (r) => r.querySelector('.choice-label-text')?.textContent },
     },
     itemSpec: function (row) {
         if (!row) return null;
@@ -788,7 +788,12 @@ App.CreatorScript = {
         const SKIP = '.qimg-pick, .cimg-btn, .cm-qmore, #cm-note-add-btn, #cm-note-row, .choice-mark-box, .choice-correct-chk, .sort-rank-box';
         // 書けそうに見せない印は、入力画面が開いた時・形式やまるばつが変わった時に付け直す
         const view = document.getElementById('creator-view');
-        const mark = () => { const on = this.popOn(); if (view.classList.contains('cs-pop-on') !== on) view.classList.toggle('cs-pop-on', on); };
+        const mark = () => {
+            const on = this.popOn();
+            if (view.classList.contains('cs-pop-on') !== on) view.classList.toggle('cs-pop-on', on);
+            // ゲーム形式は盤の下の1枚の欄を出さない（浮いた表で書く）— 盤が先に描かれた時の分もここで隠す
+            if (on && this.gameOn()) view.querySelectorAll(':is(.pb-row, .pbq-item, .ng-row, .choice-row).pbg-sel').forEach(r => { if (r.style.display !== 'none') r.style.setProperty('display', 'none', 'important'); });
+        };
         if (view) {
             new MutationObserver(mark).observe(view, { attributes: true, attributeFilter: ['class'], childList: true, subtree: true });
             window.addEventListener('resize', mark);
@@ -1013,61 +1018,87 @@ App.CreatorScript = {
         if (f) { f.focus({ preventScroll: true }); try { f.setSelectionRange(f.value.length, f.value.length); } catch (e) { } }
     },
 
-    // ゲーム形式の1枚（パネル・カード）: その行の欄だけを浮かせて書く。完了で行の欄に戻す
+    // ゲーム形式（パネル・カード）: 全部の1枚を浮いた表に並べ、押した1枚から続けて書ける（一気に書き込む 2026-12-25 持ち主）
+    //   完了で行の欄に戻す。1枚の中は欄ごとに名前（表・裏・点など）。改行で次の欄、最後の1枚の最後で閉じる
     popItem: function (row, hit) {
         const spec = this.itemSpec(row);
         if (!spec || document.getElementById('cs-pop')) return;
         const C = this.C();
         const II = window.App.ItemImage;
         const I = (n) => window.App.Icons ? window.App.Icons.svg(n) : '';
-        const fields = spec.fields.map(([sel, label]) => ({ el: row.querySelector(sel), label })).filter(f => f.el);
-        if (!fields.length) return;
-        // 画像は行の画像ボタンがある時だけ（パネル・ドボンのカード）
-        const canImg = !!(row.querySelector('.cimg-btn') && II && II.pick);
-        let img = row._img || null;
-        const no = (spec.no(row) || '').toString().trim();
+        // 同じ盤の全部の1枚（ジャンルの盤は全ジャンル）
+        const kindSel = ['.pb-row', '.pbq-item', '.ng-row', '.choice-row'].find(x => row.matches(x));
+        const scope = row.closest('#pbq-board, #pb-list, #ng-items-list, #creator-choices-list') || row.parentElement;
+        // 陣取りの欄は書いたマスまでしか無いので、盤のマスの数だけ足しておく（空の欄は保存しない — panel_board.js）
+        const PB = window.App.PanelBoard;
+        if (kindSel === '.pb-row' && PB && PB.addRow) {
+            const cells = document.querySelectorAll('#creator-view .pbg-num .pbg-cell[data-k]').length;
+            let added = false;
+            while (scope.querySelectorAll('.pb-row').length < cells) { PB.addRow(scope, { label: '', answer: '', pts: '' }); added = true; }
+            if (added && PB.renderNumGrid) PB.renderNumGrid(scope);
+        }
+        const rows = [...scope.querySelectorAll(kindSel)];
+        const at = Math.max(0, rows.indexOf(row));
         const ov = document.createElement('div');
         ov.id = 'cs-pop';
+        const items = rows.map((r) => {
+            const fields = spec.fields.map(([sel, label]) => ({ el: r.querySelector(sel), label })).filter(f => f.el);
+            return { r, fields, img: r._img || null, canImg: !!(r.querySelector('.cimg-btn') && II && II.pick), no: (spec.no(r) || '').toString().trim() };
+        });
+        const fieldHtml = (f, i, k) => {
+            const id = `data-i="${i}" data-k="${k}"`;
+            if (f.el.type === 'checkbox') return `<label class="csp-f csp-fchk"><span>${this.esc(f.label)}</span><input type="checkbox" class="qc-sw" ${id}${f.el.checked ? ' checked' : ''}></label>`;
+            if (f.el.type === 'number') return `<label class="csp-f csp-fnum"><span>${this.esc(f.label)}</span><input type="number" inputmode="numeric" ${id} enterkeyhint="next" value="${this.esc(f.el.value)}" placeholder="${this.esc(f.el.placeholder || '')}"></label>`;
+            return `<label class="csp-f"><span>${this.esc(f.label)}</span><textarea rows="1" ${id} enterkeyhint="next" placeholder="${this.esc(f.el.placeholder || '')}">${this.esc(f.el.value)}</textarea></label>`;
+        };
         ov.innerHTML = `
-            <div class="csp-card" role="dialog" aria-modal="true" aria-label="${this.esc(spec.name + ' ' + no)}">
-                <div class="csp-head"><b>${this.esc(spec.name)}</b><span class="csp-sec">${this.esc(no)}</span><button type="button" class="csp-done">完了</button></div>
-                <div class="csp-body csp-item">
-                    ${fields.map((f, k) => { const num = f.el.type === 'number'; return `<label class="csp-f${num ? ' csp-fnum' : ''}"><span>${this.esc(f.label)}</span>${num ? `<input type="number" inputmode="numeric" data-k="${k}" enterkeyhint="next" value="${this.esc(f.el.value)}" placeholder="${this.esc(f.el.placeholder || '')}">` : `<textarea rows="1" data-k="${k}" enterkeyhint="next" placeholder="${this.esc(f.el.placeholder || '')}">${this.esc(f.el.value)}</textarea>`}</label>`; }).join('')}
-                    ${canImg ? '<div class="csp-f csp-fimg"><span>画像</span><button type="button" class="csp-img" aria-label="画像"></button></div>' : ''}
+            <div class="csp-card" role="dialog" aria-modal="true" aria-label="${this.esc(spec.name)}">
+                <div class="csp-head"><b>${this.esc(spec.name)}</b><span class="csp-sec">${rows.length}</span><button type="button" class="csp-done">完了</button></div>
+                <div class="csp-body csp-items">
+                    ${items.map((it, i) => `<div class="csp-blk${i === at ? ' on' : ''}" data-i="${i}"><div class="csp-bno">${this.esc(it.no || i + 1)}</div><div class="csp-item">${it.fields.map((f, k) => fieldHtml(f, i, k)).join('')}${it.canImg ? `<div class="csp-f csp-fimg"><span>画像</span><button type="button" class="csp-img" data-i="${i}" aria-label="画像"></button></div>` : ''}</div></div>`).join('')}
                 </div>
             </div>`;
         const grow = (ta) => { if (ta.tagName !== 'TEXTAREA') return; ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; };
-        const ins = [...ov.querySelectorAll('[data-k]')];
-        ins.forEach((el, k) => {
+        const texts = [...ov.querySelectorAll('textarea[data-k], input[type="number"][data-k]')];
+        texts.forEach((el, n) => {
             el.addEventListener('input', () => grow(el));
+            el.addEventListener('focus', () => { ov.querySelectorAll('.csp-blk.on').forEach(b => b.classList.remove('on')); el.closest('.csp-blk').classList.add('on'); });
             el.onkeydown = (e) => {
                 if (e.key !== 'Enter' || e.isComposing) return;
                 e.preventDefault();
-                if (ins[k + 1]) ins[k + 1].focus(); else close();
+                const nx = texts[n + 1];
+                if (nx) { nx.focus({ preventScroll: true }); nx.scrollIntoView({ block: 'nearest' }); } else close();
             };
         });
-        const ib = ov.querySelector('.csp-img');
-        const paint = () => { if (ib) ib.innerHTML = img ? `<img src="${img}" alt="">` : I('image'); };
-        paint();
-        if (ib) ib.onclick = async () => {
-            if (img) {
-                const v = await window.App.Dialog.choose('', [{ value: 'swap', label: '差し替え' }, { value: 'off', label: '画像を外す', kind: 'danger' }, { value: null, label: 'やめる', kind: 'cancel' }]);
-                if (v === 'off') { img = null; paint(); return; }
-                if (v !== 'swap') return;
-            }
-            II.pick((url) => { img = url; paint(); });
-        };
+        const paint = (i) => { const b = ov.querySelector(`.csp-img[data-i="${i}"]`); if (b) b.innerHTML = items[i].img ? `<img src="${items[i].img}" alt="">` : I('image'); };
+        items.forEach((_, i) => paint(i));
+        ov.querySelectorAll('.csp-img').forEach(b => {
+            const i = Number(b.dataset.i);
+            b.onclick = async () => {
+                if (items[i].img) {
+                    const v = await window.App.Dialog.choose('', [{ value: 'swap', label: '差し替え' }, { value: 'off', label: '画像を外す', kind: 'danger' }, { value: null, label: 'やめる', kind: 'cancel' }]);
+                    if (v === 'off') { items[i].img = null; paint(i); return; }
+                    if (v !== 'swap') return;
+                }
+                II.pick((url) => { items[i].img = url; paint(i); });
+            };
+        });
         const commit = () => {
-            ins.forEach((el, k) => {
-                const f = fields[k].el;
-                const v = f.tagName === 'TEXTAREA' || f.tagName === 'INPUT' && f.type !== 'number' ? el.value.replace(/\n/g, ' ') : el.value;
-                if (f.value !== v) { f.value = v; f.dispatchEvent(new Event('input', { bubbles: true })); f.dispatchEvent(new Event('change', { bubbles: true })); }
+            let imgChanged = false;
+            ov.querySelectorAll('[data-k]').forEach(el => {
+                const it = items[Number(el.dataset.i)], f = it && it.fields[Number(el.dataset.k)];
+                if (!f) return;
+                const src = f.el;
+                if (src.type === 'checkbox') { if (src.checked !== el.checked) { src.checked = el.checked; src.dispatchEvent(new Event('change', { bubbles: true })); } return; }
+                const v = src.type === 'number' ? el.value : el.value.replace(/\n/g, ' ');
+                if (src.value !== v) { src.value = v; src.dispatchEvent(new Event('input', { bubbles: true })); src.dispatchEvent(new Event('change', { bubbles: true })); }
             });
-            if ((row._img || null) !== img) {
-                row._img = img;
-                if (II && II.decorateRow) II.decorateRow(row, row.querySelector('.pb-del, .pbq-del') || undefined);
-                if (II && II.changed) II.changed();
-            }
+            items.forEach(it => {
+                if ((it.r._img || null) === it.img) return;
+                it.r._img = it.img; imgChanged = true;
+                if (II && II.decorateRow) II.decorateRow(it.r, it.r.querySelector('.pb-del, .pbq-del') || undefined);
+            });
+            if (imgChanged && II && II.changed) II.changed();
             if (C && C.applyDesignToPreview) C.applyDesignToPreview();
             if (window.App.CreatorDraft) window.App.CreatorDraft.saveSoon();
         };
@@ -1087,22 +1118,16 @@ App.CreatorScript = {
         ov._close = close;
         document.body.appendChild(ov);
         document.body.classList.add('cs-popping');
-        ins.forEach(grow);
+        texts.forEach(grow);
         fit();
         if (vv) { vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); }
-        const pc = ov.querySelector('.csp-card');
-        const src = document.querySelector('#creator-view .pbg-grid .pbg-cell.on') || row;
-        if (src && pc && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
-            const a = src.getBoundingClientRect(), b = pc.getBoundingClientRect();
-            pc.style.transition = 'none';
-            pc.style.transform = `translateY(${(a.top - b.top) | 0}px) scale(0.97)`;
-            pc.style.opacity = '0.3';
-            pc.getBoundingClientRect();
-            pc.style.transition = ''; pc.style.transform = ''; pc.style.opacity = '';
-        }
-        // 押した欄、なければ最初の空いている欄（全部書いてあれば最初の欄）にすぐ書ける
-        const hk = hit ? fields.findIndex(x => x.el === hit || x.el.contains(hit)) : -1;
-        const f = ins[hk] || ins.find(x => !x.value) || ins[0];
+        // 押した1枚を表の上に出し、押した欄（なければその1枚の最初の空いている欄）にすぐ書ける
+        const blk = ov.querySelector(`.csp-blk[data-i="${at}"]`);
+        const body = ov.querySelector('.csp-body');
+        if (blk && body) body.scrollTop = blk.offsetTop - body.offsetTop - 4;
+        const mine = texts.filter(x => Number(x.dataset.i) === at);
+        const hk = hit ? items[at].fields.findIndex(x => x.el === hit || x.el.contains(hit)) : -1;
+        const f = mine.find(x => Number(x.dataset.k) === hk) || mine.find(x => !x.value) || mine[0];
         if (f) { f.focus({ preventScroll: true }); try { f.setSelectionRange(f.value.length, f.value.length); } catch (e) { } }
     },
 

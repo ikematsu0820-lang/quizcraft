@@ -20,8 +20,21 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     await p.evaluate(() => { const x = [...document.querySelectorAll('button')].find(x => x.offsetParent && x.textContent.trim() === '問題作成'); x && x.click(); }); await p.waitForTimeout(1500);
     return p;
   };
-  const pop = (p) => p.evaluate(() => { const o = document.getElementById('cs-pop'); return o ? `${o.querySelector('.csp-head b').textContent}${o.querySelector('.csp-sec').textContent}（${[...o.querySelectorAll('.csp-f > span')].map(x => x.textContent).join('・')}）` : 'なし'; });
-  const fill = (p, vals) => p.evaluate((vals) => { const o = document.getElementById('cs-pop'); o.querySelectorAll('[data-k]').forEach((el, k) => { if (vals[k] !== undefined) el.value = vals[k]; }); o.querySelector('.csp-done').click(); }, vals).then(() => p.waitForTimeout(500));
+  // 浮いた表: 全部の枚数・今の1枚の番号と欄・書く所が今の1枚か
+  const pop = (p) => p.evaluate(() => { const o = document.getElementById('cs-pop'); if (!o) return 'なし'; const b = o.querySelector('.csp-blk.on'); const a = document.activeElement; return `${o.querySelector('.csp-head b').textContent}${o.querySelectorAll('.csp-blk').length}枚・${b.querySelector('.csp-bno').textContent}（${[...b.querySelectorAll('.csp-f > span')].map(x => x.textContent).join('・')}）${a && b.contains(a) ? '・ここに書く' : ''}`; });
+  // 今の1枚を書き、改行で次の1枚へ進んで書いて閉じる
+  const fill = (p, vals, next) => p.evaluate(([vals, next]) => {
+    const o = document.getElementById('cs-pop');
+    const b = o.querySelector('.csp-blk.on');
+    b.querySelectorAll('[data-k]').forEach((el, k) => { if (vals[k] !== undefined) { if (el.type === 'checkbox') el.checked = vals[k]; else el.value = vals[k]; } });
+    if (next) {
+      const ts = [...b.querySelectorAll('textarea, input[type=number]')];
+      ts[ts.length - 1].focus();
+      ts[ts.length - 1].dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      const a = document.activeElement; a.value = next;
+    }
+    o.querySelector('.csp-done').click();
+  }, [vals, next || '']).then(() => p.waitForTimeout(500));
   const tab = async (p, name) => {
     await p.evaluate((name) => { const x = [...document.querySelectorAll('.seg-ctl button, [role=radio]')].find(x => x.offsetParent && x.textContent.trim() === name); x && x.click(); }, name);
     await p.waitForTimeout(600);
@@ -35,12 +48,15 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
 
   // カード: ドボン → カウントアップ
   let p = await go('card_game');
-  out.push('開いた時:' + await pop(p));
+  out.push('開いた時:' + await pop(p) + '・下の欄' + await p.evaluate(() => [...document.querySelectorAll('#creator-choices-list .choice-row')].some(r => r.offsetParent) ? '見える' : '出ない'));
+  if (SHOT) await p.screenshot({ path: SHOT.replace('.png', '-card0.png') });
   await p.locator('#cg-wrap .pbg-cell').nth(1).tap(); await p.waitForTimeout(600);
   out.push('ドボン:' + await pop(p));
   if (SHOT) await p.screenshot({ path: SHOT.replace('.png', '-dobon.png') });
-  await fill(p, ['すいか']);
-  out.push('マス:' + await cellText(p, '#cg-wrap .pbg-cell', 1));
+  // ドボンの印も浮いた表で付ける
+  await fill(p, ['すいか', true], 'めろん');
+  out.push('マス:' + await cellText(p, '#cg-wrap .pbg-cell', 1) + (await p.evaluate(() => document.querySelectorAll('#cg-wrap .pbg-cell')[1].classList.contains('cg-bad')) ? '・ドボン' : '') + '・次:' + await cellText(p, '#cg-wrap .pbg-cell', 2));
+  out.push('下の欄:' + await p.evaluate(() => [...document.querySelectorAll('#creator-choices-list .choice-row')].some(r => r.offsetParent) ? '見える' : '出ない'));
   await tab(p, 'カウントアップ');
   await p.evaluate(() => document.getElementById('cs-pop') && document.getElementById('cs-pop')._close()); await p.waitForTimeout(300);
   await p.locator('#cg-wrap .pbg-cell').nth(2).tap(); await p.waitForTimeout(600);
@@ -51,23 +67,22 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
 
   // パネル: 陣取り → ジャンル選択
   p = await go('panel_quiz');
-  out.push('パネル開いた時:' + await pop(p));
+  out.push('パネル開いた時:' + await pop(p) + '・下の欄' + await p.evaluate(() => [...document.querySelectorAll('.pb-row')].some(r => r.offsetParent) ? '見える' : '出ない'));
+  if (SHOT) await p.screenshot({ path: SHOT.replace('.png', '-panel0.png') });
   await p.locator('.pbg-num .pbg-cell').nth(6).tap(); await p.waitForTimeout(600);
   out.push('陣取り:' + await pop(p));
   if (SHOT) await p.screenshot({ path: SHOT.replace('.png', '-panel.png') });
-  await fill(p, ['果物', 'りんご']);
-  out.push('マス:' + await cellText(p, '.pbg-num .pbg-cell', 6));
-  // 盤の下の行を押しても同じ1枚が浮く
-  await p.locator('.pb-row.pbg-sel .pb-answer').tap(); await p.waitForTimeout(600);
-  out.push('行:' + await pop(p) + '「' + await p.evaluate(() => document.activeElement.value) + '」');
-  await p.evaluate(() => document.getElementById('cs-pop')._close()); await p.waitForTimeout(300);
+  await fill(p, ['果物', 'りんご', '10'], '野菜');
+  out.push('マス:' + await cellText(p, '.pbg-num .pbg-cell', 6) + '・次:' + await cellText(p, '.pbg-num .pbg-cell', 7));
+  // 盤の下の欄は出さない（浮いた表に同じ中身が出る）
+  out.push('下の欄:' + await p.evaluate(() => [...document.querySelectorAll('.pb-row')].some(r => r.offsetParent) ? '見える' : '出ない'));
   await tab(p, 'ジャンル選択');
   await p.evaluate(() => document.getElementById('cs-pop') && document.getElementById('cs-pop')._close()); await p.waitForTimeout(300);
   const gc = p.locator('.pbg-board .pbg-cell[data-i]');
   out.push('ジャンルのマス:' + (await gc.count() > 0));
   if (await gc.count()) {
     await gc.nth(1).tap(); await p.waitForTimeout(600);
-    out.push('ジャンル:' + (await pop(p)).replace(/パネル.*?（/, 'パネル（'));
+    out.push('ジャンル:' + await pop(p));
     await fill(p, ['水の化学式は？', 'H2O']);
     out.push('マス:' + await p.evaluate(() => document.querySelector('.pbg-board .pbg-cell.on').innerText.replace(/\s+/g, '')));
   }
