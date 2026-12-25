@@ -4296,7 +4296,7 @@ App.Studio = {
             // 盤の見出し — カードは「カード」（前は「正解 公開中」で、ドボンのカードが正解に見えた 2026-12-25 朝）
             const lab = cardCorrect.previousElementSibling;
             const labText = lab && [...lab.childNodes].find(n => n.nodeType === 3);
-            if (labText) labText.textContent = this._isDoutQ(q) && !q.multi ? 'カード' : '正解';
+            if (labText) labText.textContent = this._isDoutQ(q) ? 'カード' : '正解';
             // 参加者の更新のたびに描き直すので、正解一覧のスクロール位置を持っておく
             const oldList = document.querySelector('#mans-full-ov .multi-ans-container') || cardCorrect.querySelector('.multi-ans-container');
             const keepScroll = oldList ? oldList.scrollTop : 0;
@@ -4989,7 +4989,7 @@ App.Studio = {
                 + (multiTurnQ ? (p._wins ? ' is-win' : p._loses && !isActive(p) ? ' is-lose' : '') : res === 'win' ? ' is-win' : part ? ' is-part' : res === 'lose' ? ' is-lose' : '')
                 + (this._deskSelected === p.id ? ' is-sel' : '');
             // カードのドボンは「セーフ／ドボン」（〇✕だと司会者の画面だけ言葉が違った 2026-12-25 朝）
-            const dobRow = this._isDoutQ(q) && !q.multi;
+            const dobRow = this._isDoutQ(q);
             let mark = res === 'win' ? (dobRow ? 'セーフ ' : '〇 ') : part ? '△ ' : res === 'lose' ? (dobRow ? 'ドボン ' : '✕ ') : '';
             if (multiTurnQ) mark = p._wins ? `〇${p._wins > 1 ? p._wins : ''} ` : p._loses ? '✕ ' : ''; // まとめた行は〇の数
             btn.innerHTML = (mark ? `<span class="dr-mark">${mark}</span>` : '') + `<span class="dr-name">${this._esc(p.name || '---')}</span>`;
@@ -5048,7 +5048,7 @@ App.Studio = {
             const silent = (p) => this.currentStepId >= 3 && !voiced && p.isAlive !== false && !p.cleared && !hasAns(p);
             const nLose = rowsAll.filter(p => resultOf(p) === 'lose' && !isPart(p) && !(!p._hist && silent(p))).length;
             const nNone = sortedPlayers.filter(silent).length;
-            const dobT = this._isDoutQ(q) && !q.multi; // カードのドボン: 「セーフ／ドボン」で数える（2026-12-21 持ち主）
+            const dobT = this._isDoutQ(q); // カードのドボン: 「セーフ／ドボン」で数える（2026-12-21 持ち主）
             // 結果の数は見出しの右に（説明の文は出さない）
             const sum = !anyAnswered && ((nWin + nLose + nPart) > 0 || this.currentStepId >= 4)
                 ? `${dobT ? 'セーフ' : '正解'} ${nWin}・${nPart ? `部分点 ${nPart}・` : ''}${dobT ? 'ドボン' : '不正解'} ${nLose}${nNone ? `・未解答 ${nNone}` : ''}` : '';
@@ -5097,7 +5097,7 @@ App.Studio = {
         judge.innerHTML = `
             <button type="button" data-desk-judge="1" aria-label="正解" style="cursor:${canJudge ? 'pointer' : 'default'}">〇</button>
             <button type="button" data-desk-judge="0" aria-label="不正解" style="cursor:${canJudge ? 'pointer' : 'default'}">✕</button>
-            ${selRes ? `<div class="dj-res">${this._isDoutQ(q) && !q.multi ? (selRes === 'win' ? 'セーフ' : 'ドボン') : selRes === 'win' ? '正解にしました' : '不正解にしました'}</div>` : ''}
+            ${selRes ? `<div class="dj-res">${this._isDoutQ(q) ? (selRes === 'win' ? 'セーフ' : 'ドボン') : selRes === 'win' ? '正解にしました' : '不正解にしました'}</div>` : ''}
             ${mode === 'solo' ? this.ladderControls() : ''}`;
         judge.querySelectorAll('[data-ladder]').forEach(b => { b.onclick = () => this.ladderAction(b.dataset.ladder); });
         judge.querySelectorAll('[data-desk-judge]').forEach(b => {
