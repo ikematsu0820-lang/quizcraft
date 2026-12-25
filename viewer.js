@@ -609,7 +609,8 @@ window.App.Viewer = {
     },
 
     // 参加者ごとの色（参加した順。パネルの色と同じ並び）— 早押しのカットイン・判定の名前に使う
-    PLAYER_COLORS: ['#ef4444', '#3b82f6', '#22c55e', '#eab308', '#a855f7', '#f97316', '#06b6d4', '#ec4899'],
+    // 赤と緑は〇✕の色なので、参加者の色には使わない（取ったマスが不正解に見えた 2026-12-25 朝）
+    PLAYER_COLORS: ['#3b82f6', '#eab308', '#a855f7', '#f97316', '#06b6d4', '#ec4899', '#6366f1', '#e5e7eb'],
     playerColor: function (pid, name) {
         const lp = this._lobbyPlayers || {};
         const ids = Object.keys(lp).sort((a, b) => ((lp[a] && lp[a].joinedAt) || 0) - ((lp[b] && lp[b].joinedAt) || 0) || (a < b ? -1 : 1));
@@ -721,6 +722,16 @@ window.App.Viewer = {
         return true;
     },
 
+    // カードの札に、引いた人の名前（status.takenBy — 司会者の判定で書く）
+    _dtWho: function (el, st, i) {
+        const who = st && st.takenBy && st.takenBy[i];
+        if (!who || el.querySelector('.dt-who')) return;
+        const tag = el.querySelector('.dt-tag');
+        const w = document.createElement('span');
+        w.className = 'dt-who';
+        w.textContent = String(who);
+        el.insertBefore(w, tag || null);
+    },
     render: function (st) {
         this._scoreBoardSt = null; // 得点の一覧を出す段階なら renderScoreBoard がまた入れる
         const mainText = document.getElementById('viewer-main-text');
@@ -730,6 +741,7 @@ window.App.Viewer = {
         const viewContainer = document.getElementById('viewer-content');
 
         this._renderSeq = (this._renderSeq || 0) + 1;
+        if (this._nearW) { this._nearW.ref.off('value', this._nearW.cb); this._nearW = null; } // 数字予想の発表の受け取り口（renderNearReveal）
         try { this.playSfx(st, this._st); } catch (e) { console.warn('sfx', e); }
         try { this.buzzFlash(st, this._st); } catch (e) { console.warn('buzz flash', e); }
         try { this.hintNext(st); } catch (e) { console.warn('hint next', e); }
@@ -794,7 +806,8 @@ window.App.Viewer = {
         if (st.step === 'standby') {
             statusDiv.textContent = "WAITING";
 
-            const firstQ = this.questions[0] || {};
+            // セットを切り替えている間は、前のセットの題名・色を出さない（前は3〜5秒、前のセット名が残った 2026-12-25 朝）
+            const firstQ = st.switching ? {} : (this.questions[0] || {});
             if (firstQ.isTitleHidden) {
                 mainText.innerHTML = '';
             } else if (firstQ.prodDesign && (firstQ.prodDesign.titleText || firstQ.prodDesign.titleBgColor || firstQ.isTitleHidden === false)) {
@@ -904,9 +917,9 @@ window.App.Viewer = {
             const q = this.questions[st.qIndex] || {};
             if (this.readAloud(q)) this.renderScoreBoard(mainText, st);
             else if (!this.flowMonitor(mainText, q, st)) this.renderQuestionLayout(viewContainer, mainText, q, st, st.revealedMulti);
-            // 締め切りの札は問題文に重ねず、画面の下に帯で（「TIME UP!」が問題文の上に重なって読みにくかった）
+            // 締め切りの札は問題文・選択肢に重ねず、画面の左上のすみに（前は下の帯で、択一のDの行に重なった 2026-12-25 朝）
             const msg = document.createElement('div');
-            msg.style = "position:absolute; left:0; right:0; bottom:3cqh; margin:0 auto; width:max-content; padding:1cqh 4cqw; border-radius:999px; background:var(--th-bad, #dc2626); color:#fff; font-size:5cqh; font-weight:900; letter-spacing:0.1em; box-shadow:0 1cqh 3cqh rgba(0,0,0,0.5); z-index:500;";
+            msg.style = "position:absolute; left:2cqw; top:0.6cqh; width:max-content; padding:0.3cqh 1.8cqw; border-radius:999px; background:var(--th-bad, #dc2626); color:#fff; font-size:2.6cqh; font-weight:900; letter-spacing:0.1em; box-shadow:0 1cqh 3cqh rgba(0,0,0,0.5); z-index:500;";
             msg.textContent = "締め切り";
             mainText.appendChild(msg);
         }
@@ -1032,6 +1045,7 @@ window.App.Viewer = {
                         const tag = document.createElement('span');
                         tag.className = 'dt-tag'; tag.textContent = isTrap ? 'ドボン' : 'セーフ';
                         el.appendChild(tag);
+                        this._dtWho(el, st, i);
                     }
                     el.style.background = isTrap ? 'var(--th-bad, #ff5555)' : 'var(--th-good, #2ecc71)';
                     el.style.color = isTrap ? 'var(--th-bad-text, #fff)' : 'var(--th-good-text, #fff)';
@@ -1624,23 +1638,29 @@ window.App.Viewer = {
         const RE = window.App.RuleEngine;
         const esc = (v) => String(v ?? '').replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
         const seq = this._renderSeq;
-        window.db.ref(`rooms/${this.roomId}/players`).once('value', snap => {
-            if (seq !== this._renderSeq) return;
+        // 入った点も出すので、判定が届くまで見続ける（前は一度読むだけで、点が出なかった 2026-12-25 朝）。次の場面で外す
+        const ref = window.db.ref(`rooms/${this.roomId}/players`);
+        let first = true;
+        const cb = ref.on('value', snap => {
+            if (seq !== this._renderSeq) { ref.off('value', cb); return; }
             const list = Object.values(snap.val() || {}).filter(p => p && p.name && p.lastAnswer !== null && p.lastAnswer !== undefined && p.lastAnswer !== '')
-                .map(p => ({ name: p.name, ans: p.lastAnswer, d: RE.nearDiff(q, p.lastAnswer) })).filter(x => x.d !== null)
+                .map(p => ({ name: p.name, ans: p.lastAnswer, d: RE.nearDiff(q, p.lastAnswer), g: p.lastResult === 'win' && Number(p.lastGain) > 0 ? Number(p.lastGain) : 0 })).filter(x => x.d !== null)
                 .sort((a, b) => a.d - b.d);
             const ranks = list.map(x => list.filter(y => y.d < x.d).length + 1);
             const pin = list.some(x => x.d === 0);
             const rows = list.slice(0, 5).map((x, i) => `<div class="vn-row${x.d === 0 ? ' pin' : ''}${ranks[i] === 1 ? ' top' : ''}">
                 <span class="vn-rank">${ranks[i]}位</span><b class="vn-name">${esc(x.name)}</b><span class="vn-ans">${esc(x.ans)}</span>
-                <span class="vn-diff">${x.d === 0 ? 'ピタリ！' : `差 ${esc(x.d)}`}</span></div>`).join('');
+                <span class="vn-diff">${x.d === 0 ? 'ピタリ！' : `差 ${esc(x.d)}`}</span>${x.g ? `<span class="vn-gain">+${x.g}</span>` : ''}</div>`).join('');
             container.style.flexDirection = 'column'; container.style.justifyContent = 'center'; container.style.alignItems = 'center';
             container.innerHTML = `<div class="vn${pin ? ' has-pin' : ''}">
                 <div class="vn-head"><span>正解</span><b>${esc(Array.isArray(q.correct) ? q.correct[0] : q.correct)}</b></div>
                 ${pin ? '<div class="vn-pin">ピタリ賞</div>' : ''}
                 <div class="vn-list">${rows || '<div class="vn-none">答えた人なし</div>'}</div></div>`;
-            if (pin) this.sceneSfx('seCorrect');
+            if (!first) container.querySelectorAll('.vn-pin, .vn-row').forEach(e => { e.style.animation = 'none'; }); // 点が届いて描き直す時は動かさない
+            if (pin && first) this.sceneSfx('seCorrect');
+            first = false;
         });
+        this._nearW = { ref, cb };
     },
 
     renderResultWinners: function (container, winners, design) {
@@ -2217,6 +2237,7 @@ window.App.Viewer = {
                 const tag = document.createElement('span');
                 tag.className = 'dt-tag'; tag.textContent = trap ? 'ドボン' : 'セーフ';
                 el.appendChild(tag);
+                this._dtWho(el, st, i);
                 if (!first && !seen.has(i)) { el.classList.add('dt-new'); if (trap) boom = true; }
                 seen.add(i);
             });
@@ -2384,7 +2405,8 @@ window.App.Viewer = {
 
                     // 正解パネルの緑は背景に負けないよう深めの色
                     // 開いたヒント（連想）は正解の緑ではなく青。最後に出す「残りの答え」は不正解の赤ではなく灰色
-                    let bgStyle = isRevealed ? `background:${isAssoc ? '#15803d' : isMultiQ ? '#15803d' : '#2ecc71'};` : (d.cBgColor ? `background:${d.cBgColor};` : '');
+                    // 連想の開いたヒントは正解の緑にしない（ヒントは正解ではない — テーマの強調色 2026-12-25 朝）
+                    let bgStyle = isRevealed ? `background:${isAssoc ? 'color-mix(in srgb, var(--th-accent, #f59e0b) 70%, #000)' : isMultiQ ? '#15803d' : '#2ecc71'};` : (d.cBgColor ? `background:${d.cBgColor};` : '');
                     if (isMissed) bgStyle = 'background:#475569;';
                     // まだ開いていない多答の枠も見えるように（前はほとんど見えなかった）
                     if (isMultiQ && !isRevealed && !isMissed && (!d.cBgColor || d.cBgColor === 'transparent')) bgStyle = 'background:rgba(255,255,255,0.07);';
@@ -2700,8 +2722,8 @@ window.App.Viewer = {
             <style>@keyframes slideInLeft { from { opacity:0; transform:translateX(-40px); } to { opacity:1; transform:translateX(0); } }</style>
             <div style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;padding:2vh 3vw;box-sizing:border-box;overflow:hidden;">
                 ${q.image ? `<img class="q-photo" src="${q.image}" alt="" style="max-height:16vh; margin:0 auto 1vh;">` : ''}
-                <div style="font-size:3vh;font-weight:700;color:${textColor};text-align:center;padding:1.2vh 2.5vw;background:${qBgColor};border-radius:10px;border-left:5px solid ${borderColor};width:90%;max-width:90vw;margin-bottom:1.5vh;line-height:1.4;white-space:pre-wrap;">${q.q}</div>
-                <div style="font-size:2.2vh;color:var(--th-accent, #ffd700);font-weight:900;letter-spacing:0.25em;margin-bottom:1.2vh;">正　解</div>
+                <div style="flex-shrink:0;font-size:3vh;font-weight:700;color:${textColor};text-align:center;padding:1.2vh 2.5vw;background:${qBgColor};border-radius:10px;border-left:5px solid ${borderColor};width:90%;max-width:90vw;margin-bottom:1.5vh;line-height:1.4;white-space:pre-wrap;">${q.q}</div>
+                <div style="flex-shrink:0;font-size:2.2vh;color:var(--th-accent, #ffd700);font-weight:900;letter-spacing:0.25em;margin-bottom:1.2vh;">正　解</div>
                 <div style="width:90%;max-width:90vw;flex:1;display:flex;flex-direction:column;gap:0.7vh;background:${revealBg};border:3px solid ${revealBorder};border-radius:14px;padding:1.2vh 1.2vw;box-shadow:0 0 30px ${revealBorder}44;overflow:hidden;">
                     ${rows}
                 </div>

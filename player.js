@@ -388,7 +388,8 @@ function plMine(el, a) {
     if (!el) return;
     const keys = !!currentQuestion && currentQuestion.type === 'choice' && !!document.querySelector('#player-input-container .answer-btn.btn-selected');
     if (keys || a === null || a === undefined || a === '') { el.classList.add('hidden'); return; }
-    plWait(el, 'mine', PL.chip(describeMyAnswer(a), 'mine'));
+    // 並べ替え・順位予想の一覧は、人の印を付けない（3行目の横に出て、何の印か分からなかった 2026-12-25 朝）
+    plWait(el, 'mine', PL.chip(describeMyAnswer(a), currentQuestion && currentQuestion.type === 'sort' ? '' : 'mine'));
 }
 // 正解した時の表示 — 〇・1語・入った点（早押し×手書きで「正解した人は抜けて続ける」時は、残りの人数も）
 // 早押しボタンの見え方 — ready 押せる ／ lit 押した（金に光る・押した順の数字）／ off 押せない（鍵や砂時計の印）
@@ -397,6 +398,7 @@ function setPad(btn, state, label) {
     btn.style.background = '';
     btn.classList.toggle('pl-lit', state === 'lit');
     btn.classList.toggle('pad-off', state === 'off');
+    btn.classList.toggle('pad-queue', state === 'queue'); // ほかの人が解答中でも押して並べる時は、控えめな色
     btn.setAttribute('aria-label', '早押しボタン');
     btn.innerHTML = label ? `<span class="pad-label${/^\d+$/.test(String(label)) ? ' is-num' : ''}">${label}</span>` : '';
 }
@@ -405,6 +407,8 @@ function plChoiceText(q, i) {
     const idx = parseInt(i);
     const txt = (q.c || [])[idx];
     if (txt === undefined) return String(i);
+    // 〇✕は記号を大きく（前は結果の行で小さな字の〇✕だった 2026-12-25 朝）
+    if (q.ox) return `<span class="pl-ox-sym">${txt}</span>`;
     if (App.NoChoiceTag(q, roomConfig)) return `${txt}`;
     const isDob = q.mode === 'dobon' || q.mode === 'multi';
     return `<span class="pl-key-mini${isDob ? ' is-card' : ` k${idx % 6}`}">${App.ChoiceLabel(idx, App.PrefixOf(q))}</span>${txt}`;
@@ -456,6 +460,9 @@ function playResultSeOnce(p) {
 
 let isReanswering = false;
 let localOptimisticResult = null;
+// カードでセーフを引いた時刻 — 次の人の番に移っても、少しの間は本人に大きな「セーフ +点」を見せる（2026-12-25 朝: 上の小さな札だけで分からなかった）
+let _dobSafeAt = 0;
+function plDobSafeHold() { return !!_dobSafeAt && Date.now() - _dobSafeAt < 2500; }
 
 let localStatus = { step: 'standby' };
 let localPlayerData = { isAlive: true, lastResult: null };
@@ -755,7 +762,8 @@ function startPlayerListener(roomId, playerId) {
 
         if (localOptimisticResult && !val.lastResult) {
             // Anti-flicker: Keep optimistic result if answer is preserved
-            if (val.lastAnswer) val.lastResult = localOptimisticResult;
+            //   1枚目のカード（番号0）も答え — 前は 0 を「答えなし」と見て、引いた直後の数秒「解答済み」だけの空の画面になった（2026-12-25 朝）
+            if (val.lastAnswer !== null && val.lastAnswer !== undefined && val.lastAnswer !== '') { val.lastResult = localOptimisticResult; val._optimistic = true; }
             else localOptimisticResult = null; // Reset occurred
         } else if (val.lastResult) {
             localOptimisticResult = null; // Server confirmed
@@ -772,13 +780,18 @@ function startPlayerListener(roomId, playerId) {
 
         // 不正解で減った点（「不正解 −1点」と出す）— 判定と点は同じ更新で届くので、その時の差を覚えておく
         const prevP = localPlayerData || {};
-        if (val.lastResult === 'lose' && prevP.lastResult !== 'lose') {
+        // カードは引いた瞬間に手元で先に〇✕を出す（_optimistic）— 減った点・増えた点は、司会者の判定が届いた時に数える
+        //   （前は手元の判定が先に「ドボン」にしていて、届いた時には差を数えず「−1点」が出なかった 2026-12-25 朝）
+        const prevFirm = prevP._optimistic ? Object.assign({}, prevP, { lastResult: null }) : prevP;
+        if (val._optimistic) { /* 判定が届くまで点の差は数えない */ }
+        else if (val.lastResult === 'lose' && prevFirm.lastResult !== 'lose') {
             const d = (Number(val.periodScore) || 0) - (Number(prevP.periodScore) || 0);
             _lastLoseDelta = d < 0 ? d : 0;
         } else if (!val.lastResult) _lastLoseDelta = 0;
-        if (val.lastResult === 'win') {
+        if (val._optimistic) { /* 同上 */ }
+        else if (val.lastResult === 'win') {
             const d = (Number(val.periodScore) || 0) - (Number(prevP.periodScore) || 0);
-            if (prevP.lastResult !== 'win') _lastWinDelta = d > 0 ? d : 0;
+            if (prevFirm.lastResult !== 'win') { _lastWinDelta = d > 0 ? d : 0; if (plIsDob()) _dobSafeAt = Date.now(); }
             else if (d > 0) _lastWinDelta += d;
         } else if (!val.lastResult) _lastWinDelta = 0;
         plNoteQResult(val, prevP);
@@ -918,6 +931,9 @@ function updateSpeedBadge(st, p) {
 
 function updateUI() {
     const st = localStatus;
+    // カードのセーフを大きく見せる間が終わったら、次の人の番の画面（カード・解答中の札）に描き直す
+    clearTimeout(window._dobSafeTimer);
+    if (plDobSafeHold()) window._dobSafeTimer = setTimeout(() => { _dobSafeAt = 0; updateUI(); }, Math.max(50, 2550 - (Date.now() - _dobSafeAt)));
     const p = plFresh(localPlayerData, st);
     document.getElementById('player-input-container')?.classList.remove('pl-hide', 'pl-hide-input');
     document.getElementById('player-buzz-btn')?.classList.remove('pl-lit'); // 押した後の点いたまま（押した人だけ付け直す）
@@ -1173,7 +1189,7 @@ function updateUI() {
             const changeArea = document.getElementById('change-btn-area');
             if (changeArea) changeArea.innerHTML = '';
             waitMsg.classList.add('hidden'); // 上のランプ（renderStateBanner）が「◯◯さんが解答中／指名を待っています」を出す
-        } else if (st.isTurnMode && st.currentAnswerer && st.currentAnswerer !== myPlayerId) {
+        } else if (st.isTurnMode && st.currentAnswerer && st.currentAnswerer !== myPlayerId && !(p.lastResult === 'win' && plIsDob() && plDobSafeHold())) {
             buzzArea.classList.add('hidden');
             toggleInputEnabled(false);
             const changeArea = document.getElementById('change-btn-area');
@@ -1368,7 +1384,7 @@ function updateUI() {
                 if (btn) {
                     if (myNo < 1 && canQueue) {
                         btn.disabled = false;
-                        setPad(btn, 'ready', '');
+                        setPad(btn, 'queue', ''); // 押せるが今は解答中の人がいる — 前は受付中と同じ明るい色で、だれも答えていないように見えた（2026-12-25 朝）
                     } else if (myNo < 1 && p.buzzTime) {
                         btn.disabled = true;
                         setPad(btn, 'lit', '');
@@ -1578,8 +1594,10 @@ function renderStateBanner(st, p) {
         // カードのドボン: 引いて大丈夫だった時は「セーフ」、当たりを引いた時は「ドボン」（2026-12-21 持ち主: 3画面ともセーフ／ドボンにそろえる）
         const isDobQ = !!(q && (q.mode === 'dobon' || q.mode === 'multi' || mode === 'dobon'));
         // セーフのあと、次の人の番になったら「◯◯さんが解答中」とカードを見せる（前は画面が空になった 2026-12-22 夜）
-        const dobOther = isDobQ && st.currentAnswerer && st.currentAnswerer !== myPlayerId;
-        if (p.lastResult === 'win' && mode !== 'normal' && !dobOther) {
+        const dobOther = isDobQ && st.currentAnswerer && st.currentAnswerer !== myPlayerId && !(p.lastResult === 'win' && plDobSafeHold());
+        // 多答を順番・指名で答える時も、自分の判定のあとに次の人の番になったら「◯◯さんが解答中」（前は自分が答えた後だけ札が消えた 2026-12-25 朝）
+        const multiOther = !!(q && /^(multi|ranking)/.test(q.type || '') && ['turn', 'nominate'].includes(mode) && st.currentAnswerer && st.currentAnswerer !== myPlayerId);
+        if (p.lastResult === 'win' && mode !== 'normal' && !dobOther && !multiOther) {
             kind = 'win';
             const cont = isWrittenBuzz() && roomConfig.wbAfterCorrect === 'continue';
             title = isDobQ ? 'セーフ' : p.winRank && (p.winRank > 1 || cont) ? `${p.winRank}番目に正解` : '正解';
@@ -1590,7 +1608,7 @@ function renderStateBanner(st, p) {
                 if (limit) parts.push(`あと${Math.max(0, limit - (st.wbWinners || []).length)}人`);
             }
             sub = parts.join('　');
-        } else if (p.lastResult === 'lose' && mode !== 'normal') {
+        } else if (p.lastResult === 'lose' && mode !== 'normal' && !multiOther) {
             kind = 'lose';
             title = isDobQ ? 'ドボン' : '不正解';
             const pen = roomConfig.buzzPenalty || 'none';
@@ -1686,7 +1704,9 @@ function renderScoreHeader(p) {
     const dq = roomConfig.gameType === 'winthrough' ? (parseInt(roomConfig.winDqMisses) || 0) : 0;
     const miss = dq ? `<span class="score-rank">✕${parseInt(p.survivalMisses) || 0}/${dq}</span>` : '';
     const medal = p.cleared && p.clearedRank ? `<span class="score-medal" aria-label="勝ち抜け${p.clearedRank}位">${p.clearedRank}</span>` : '';
-    area.innerHTML = `${medal}<span id="current-score-value">${p.periodScore}</span>点${rankTxt}${miss}`;
+    // パネルを枚数で数える時は「枚」（前は上が「1点」、取った時が「+1枚」で単位が混ざった 2026-12-25 朝）
+    const unit = localStatus && localStatus.step === 'panelboard' && localStatus.pb && localStatus.pb.countScore ? '枚' : '点';
+    area.innerHTML = `${medal}<span id="current-score-value">${p.periodScore}</span>${unit}${rankTxt}${miss}`;
 }
 
 let playerTimeLimitTimerId = null;
@@ -1939,7 +1959,7 @@ function handleNormalResponseUI(p, quizArea, waitMsg) {
                 let area = document.getElementById('change-btn-area');
                 if (!area) { area = document.createElement('div'); area.id = 'change-btn-area'; waitMsg.insertAdjacentElement('afterend', area); }
                 if (!area.querySelector('.pl-change-btn')) {
-                    area.innerHTML = `<button type="button" class="pl-change-btn">${PL.ic('refresh', 16)}${/written/.test((currentQuestion && currentQuestion.type) || '') ? '書き直し' : '変更'}</button>`;
+                    area.innerHTML = `<button type="button" class="pl-change-btn">${PL.ic('refresh', 16)}変更</button>`; // 書く形も「変更」にそろえる（前は「書き直し」2026-12-25 朝）
                     area.querySelector('.pl-change-btn').onclick = () => { isReanswering = true; updateUI(); };
                 }
             }
@@ -2101,8 +2121,11 @@ function sortOrderText(letters, mark, unordered) {
     const rows = String(letters || '').split('').filter(ch => /[A-Z]/.test(ch)).map((ch, i) => {
         const txt = c[ch.charCodeAt(0) - 65];
         const m = mark ? mark(ch, i) : '';
+        // 外れた行には本当の順番（前は✕だけで、何位だったか分からなかった 2026-12-25 朝）
+        const tp = m === 'miss' && mark && mark.right && !unordered ? mark.right.indexOf(ch) + 1 : 0;
+        const truth = tp > 0 ? `<small class="sr-true">正解 ${tp}${currentQuestion && currentQuestion.rp ? '位' : '番目'}</small>` : '';
         // 順不同の券種（顔ぶれ）は順位の番号を付けない（1・2と付き、順番も当てる形に見えた — テスター92）
-        return `<span class="sort-res-item${m ? ' is-' + m : ''}">${unordered ? '' : `<i>${i + 1}</i>`}<b>${ch}</b><span>${esc(txt)}</span>${m ? `<em class="sr-mk">${PL.ic(m === 'hit' ? 'check' : 'wrong', 16)}</em>` : ''}</span>`;
+        return `<span class="sort-res-item${m ? ' is-' + m : ''}">${unordered ? '' : `<i>${i + 1}</i>`}<b>${ch}</b><span>${esc(txt)}</span>${truth}${m ? `<em class="sr-mk">${PL.ic(m === 'hit' ? 'check' : 'wrong', 16)}</em>` : ''}</span>`;
     }).join('');
     return `<span class="sort-res-list">${rows}</span>`;
 }
@@ -2113,7 +2136,9 @@ function sortHitMark(q, bet) {
     const right = q.rp && RP && RP.correctStr ? RP.correctStr(q)
         : Array.isArray(q.correct) ? q.correct.map(i => String.fromCharCode(65 + Number(i))).join('') : String(q.correct || '');
     const any = !!(q.rp && q.rp !== 'hb' && RP && RP.unorderedFor && RP.unorderedFor(q, bet)); // 顔ぶれなど順不同の券種
-    return (ch, i) => (any ? right.includes(ch) : right[i] === ch) ? 'hit' : 'miss';
+    const f = (ch, i) => (any ? right.includes(ch) : right[i] === ch) ? 'hit' : 'miss';
+    f.right = right;
+    return f;
 }
 
 // 答えを端末から送る形（口で答える形・早押し以外）で、何も送っていない
@@ -2157,7 +2182,8 @@ function renderResultScreen(p) {
         choices.forEach((choice, i) => {
             const isRevealed = revealed[i];
             const indexLabel = isRanking ? `${i + 1}位` : `${i + 1}`;
-            gridHtml += `<div class="result-list-item${isRevealed ? ' is-revealed' : ''}"><span class="result-list-index">${indexLabel}</span><span class="result-list-text">${choice}</span></div>`;
+            const byName = isRevealed && !isAssoc && localStatus.multiBy && localStatus.multiBy[i] ? String(localStatus.multiBy[i]).replace(/</g, '&lt;') : '';
+            gridHtml += `<div class="result-list-item${isRevealed ? ' is-revealed' : ''}"><span class="result-list-index">${indexLabel}</span><span class="result-list-text">${choice}</span>${byName ? `<small class="result-list-by">${byName}</small>` : ''}</div>`;
         });
         gridHtml += '</div>';
 
@@ -2182,7 +2208,8 @@ function renderResultScreen(p) {
         } else if (currentQuestion.type === 'sort') {
             const RPk = window.App.RankPick;
             const unord = !!(currentQuestion.rp && currentQuestion.rp !== 'hb' && RPk && RPk.unorderedFor && RPk.unorderedFor(currentQuestion, p.rpBet));
-            myAnsText = sortOrderText(String(p.lastAnswer), p.lastResult === 'lose' ? sortHitMark(currentQuestion, p.rpBet) : null, unord); // 外れた時は、外れた物だけ取り消し線（部分点なしでも合った物まで赤い線にしない F4）
+            // 外れた時は、外れた物だけ取り消し線（部分点なしでも合った物まで赤い線にしない F4）。全部合った時も行ごとに✓（2026-12-25 朝）
+            myAnsText = sortOrderText(String(p.lastAnswer), p.lastResult ? sortHitMark(currentQuestion, p.rpBet) : null, unord);
         } else if (typeof p.lastAnswer === 'string' && p.lastAnswer.startsWith('data:image')) {
             // 手書き（記述式）— 描いた画像をそのまま表示。
             myAnsText = `<img src="${p.lastAnswer}" style="max-width:100%; max-height:140px; border-radius:8px; background:#fff;">`;
@@ -2232,7 +2259,7 @@ function renderResultScreen(p) {
     const noAns = p.lastAnswer === null || p.lastAnswer === undefined || p.lastAnswer === '';
     const hideMyAns = noAns;
     // 並べ替え・順位予想は、自分の並びに✓✕を付けた1つの一覧（外れた時）。正解の一覧と2つ並べない
-    const sortMine = currentQuestion.type === 'sort' && !noAns && p.lastResult === 'lose';
+    const sortMine = currentQuestion.type === 'sort' && !noAns && (p.lastResult === 'lose' || p.lastResult === 'win');
     const correctHtml = isList
         ? `<div class="pl-ans-list">${sortMine ? myAnsText : correctText}</div>`
         : PL.chip(correctText, isDobR ? 'bomb' : p.lastResult === 'win' && !noAns ? 'okmine' : 'ok');
@@ -2244,7 +2271,7 @@ function renderResultScreen(p) {
         <div class="result-wrap${judgeHtml ? '' : ' no-judge'}">
         <div class="result-judge">${judgeHtml}</div>
         <div class="result-answers">
-            ${judgeHtml ? '' : '<div class="result-kicker">正解</div>'}
+            ${judgeHtml ? '' : `<div class="result-kicker">${isDobR ? 'ドボン' : '正解'}</div>`}
             <div class="result-correct-box${isDobR ? ' is-dobon' : ''}">${correctHtml}</div>
             ${mineHtml}
         </div>
@@ -2475,7 +2502,7 @@ function renderPlayerQuestion(q, roomId, playerId) {
         inputCont.classList.add('multi-mode-container');
     } else {
         gameView.classList.remove('multi-layout-active');
-        inputCont.classList.remove('multi-mode-container');
+        inputCont.classList.remove('multi-mode-container', 'rp-done');
     }
     // Also remove any sortable specific classes if added later
 
@@ -3103,13 +3130,21 @@ function updateMultiAnswers() {
         if (!item) return;
 
         const isRevealed = revealed[i];
-        const textEl = item.querySelector('div:last-child');
+        const textEl = item.querySelector('.multi-text-hidden, .multi-text-revealed') || item.querySelector('div:last-child'); // 名前の札（.pm-by）を足しても答えの欄を取れるように
 
         if (isRevealed && !item.classList.contains('is-revealed')) {
             item.classList.add('is-revealed');
             textEl.className = 'multi-text-revealed';
             textEl.textContent = choice;
+        }
+        // 開いた答えに、当てた人の名前（前は全部同じ金色で、だれが当てたか分からなかった 2026-12-25 朝）
+        if (isRevealed && !isAssocType) {
+            const who = (localStatus.multiBy || {})[i] || '';
+            let by = item.querySelector('.pm-by');
+            if (who && !by) { by = document.createElement('small'); by.className = 'pm-by'; item.appendChild(by); }
+            if (by) by.textContent = who;
         } else if (!isRevealed) {
+            item.querySelector('.pm-by')?.remove();
             item.classList.remove('is-revealed');
             textEl.className = 'multi-text-hidden';
             if (isAssocType) textEl.textContent = `ヒント${i + 1}`;
@@ -3330,6 +3365,8 @@ function submitAnswer(roomId, playerId, answer) {
             localOptimisticResult = result;
             localPlayerData.lastResult = result;
             localPlayerData.lastAnswer = answer;
+            localPlayerData._optimistic = true;
+            if (result === 'win') _dobSafeAt = Date.now();
             updateUI();
         }
     }

@@ -157,6 +157,11 @@ App.Reveal = {
         } else if (this.winnerShow(conf, d) !== 'off' && t.winners.length) {
             parts.push(this.whoHtml(q, st, t));
         }
+        // 並べ替え・順位予想の部分点の人も、正解者の帯の下に（前は帯に出ず、点が入ったのが分からなかった 2026-12-25 朝）
+        if (this.winnerShow(conf, d) !== 'off') {
+            const part = Object.values(this.players()).filter(p => p && p.name && p.lastResult === 'lose' && Number(p.partialHits) > 0 && !t.winners.includes(p.name));
+            if (part.length) parts.push(`<div class="rv-who rv-part">部分点${part.map(p => `<span class="rv-name">${this.esc(p.name)}${Number(p.lastGain) > 0 ? `<b class="rv-gain">+${Number(p.lastGain)}</b>` : ''}</span>`).join('')}</div>`);
+        }
         const stats = [];
         // 順位予想の配当（rank_pick.js judge）— 券種ごとに何倍になったか
         (st.rpPayout || []).forEach(x => { if (x && x.k) stats.push(`<span class="rv-stat">${this.esc(x.k)} <b class="rv-count">${x.x}</b>倍</span>`); });

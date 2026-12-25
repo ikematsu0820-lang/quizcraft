@@ -1670,7 +1670,7 @@ body.buzz-flash::after {
     flex: none; width: auto !important; height: auto !important; min-width: 0 !important; padding: 2px 5px !important;
     border-radius: 3px !important; background: #dc2626 !important; color: #fff !important; font-size: 0.7em !important; font-weight: 900; line-height: 1.3;
 }
-#player-game-view .player-multi-grid.pm-dense .player-multi-item > div:last-child {
+#player-game-view .player-multi-grid.pm-dense .player-multi-item > :is(.multi-text-hidden, .multi-text-revealed) {
     min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.88em !important;
 }
 #player-game-view .player-multi-grid.pm-dense .multi-text-hidden { letter-spacing: 0.1em; }
@@ -1755,6 +1755,8 @@ body.buzz-flash::after {
     .buzz-btn.buzz-round { left: auto; right: 12px; top: 72px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); width: 44vw; height: auto; }
     /* 問題文・連想のヒントは左側だけに（前はPCの横長で右の押し面とヒント3・4が重なっていた） */
     body:not(.pl-venue) #player-game-view:has(#player-buzz-area:not(.hidden) .buzz-btn.buzz-round), body.pl-mon #player-game-view:has(#player-buzz-area:not(.hidden) .buzz-btn.buzz-round), body #player-game-view:has(#player-buzz-area:not(.hidden) .buzz-btn.buzz-round):not(:has(#player-input-container.pl-hide)) { padding-bottom: 0 !important; padding-right: calc(44vw + 24px) !important; }
+    /* 上の帯（名前・第◯問・点）は右の押し面の上まで横いっぱいに（前は左半分に詰まった 2026-12-25 朝） */
+    body:not(.pl-venue) #player-game-view:has(#player-buzz-area:not(.hidden) .buzz-btn.buzz-round) > #player-status-bar, body.pl-mon #player-game-view:has(#player-buzz-area:not(.hidden) .buzz-btn.buzz-round) > #player-status-bar, body #player-game-view:has(#player-buzz-area:not(.hidden) .buzz-btn.buzz-round):not(:has(#player-input-container.pl-hide)) > #player-status-bar { width: calc(100% + 44vw + 24px); box-sizing: border-box; }
     #global-buzz-overlay { bottom: 50%; left: auto !important; right: 22vw; }
     /* 会場モードで手元に問題文も書く欄も無い時は、左半分が空くので、押し面を上の帯の下いっぱいに（PCの横長で右下に寄っていた） */
     body.pl-venue:not(.pl-mon):has(#player-input-container.pl-hide) #player-game-view .buzz-btn.buzz-round { left: 12px; right: 12px; width: auto; top: 72px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); height: auto; }
@@ -1918,7 +1920,13 @@ body.pl-venue #question-text-disp { display: none !important; }
     #player-input-container:has(> .sort-seq-list) > .player-sort-help { grid-column: 1 / -1; }
     #player-input-container:has(> .sort-seq-list) > .sort-seq-list { margin-bottom: 0; gap: 10px; grid-auto-rows: 1fr; align-self: stretch; }
     #player-input-container:has(> .sort-seq-list) > .sort-reset, #player-input-container:has(> .sort-seq-list) > .sort-submit { margin-top: 14px; }
+    /* 順位予想: 左に順位の枠、右に候補、下にやり直す・決定（前は隠れた記録の欄が左上の1マスを取り、枠が右・候補が左下にずれた 2026-12-25 朝） */
+    #player-input-container:has(> .rp-cands) > .sort-seq-list { grid-column: 1; grid-row: 2; }
+    #player-input-container:has(> .rp-cands) > .rp-cands { grid-column: 2; grid-row: 2; margin: 0; align-self: start; }
+    #player-input-container:has(> .rp-cands) > .player-control-row { grid-column: 1 / -1; grid-row: 3; }
+    #player-input-container.rp-done > .sort-seq-list { grid-column: 1 / -1; }
 }
+.rp-log[hidden] { display: none; }
 /* セットの色の上の文字（明るい色なら黒い字） */
 #player-game-view .btn-primary { color: var(--pl-on-accent, #fff); }
 
@@ -2072,7 +2080,7 @@ body.pl-venue #question-text-disp { display: none !important; }
 .result-assoc-answer { font-size: 1.6em; line-height: 1.3; margin: 2px 0 10px; font-weight: 900; text-align: center; }
 .result-list { display: grid; gap: 6px; width: 100%; font-size: 0.9rem; text-align: left; }
 .result-list-item { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 10px; font-weight: 500; }
-.result-list-index { flex-shrink: 0; min-width: 24px; height: 24px; padding: 0 6px; box-sizing: border-box; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; }
+.result-list-index { flex-shrink: 0; min-width: 34px; height: 24px; padding: 0 8px; white-space: nowrap; box-sizing: border-box; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; }
 .result-list-text { min-width: 0; overflow-wrap: anywhere; }
 
 /* ④ 択一のキー — 厚みと押し込みで「押す物」に。選んだキーは白い輪、送ったら鍵の印 */
@@ -2095,7 +2103,8 @@ body.pl-venue #question-text-disp { display: none !important; }
 #player-game-view .btn-purple { background: linear-gradient(180deg, #9263ef, #7c3aed 40%, #612dbb) !important; }
 #player-game-view .btn-teal { background: linear-gradient(180deg, #36aaa0, #0d9488 40%, #0a766d) !important; }
 #player-game-view .btn-neutral { background: linear-gradient(180deg, #3a4560, #2b3550 40%, #1a2033) !important; }
-#player-game-view .answer-btn.btn-selected { outline: none; box-shadow: 0 0 0 4px #fff, 0 0 36px rgba(255, 255, 255, 0.25), inset 0 -6px 0 rgba(0, 0, 0, 0.22) !important; filter: none !important; opacity: 1 !important; }
+/* 選んだ印の白い線は内側に（外側だと、〇✕の大きな札の下・カードの上で線が切れた 2026-12-25 朝） */
+#player-game-view .answer-btn.btn-selected:not(.btn-neutral) { outline: none; box-shadow: inset 0 0 0 4px #fff, 0 0 28px rgba(255, 255, 255, 0.22), inset 0 -6px 0 rgba(0, 0, 0, 0.22) !important; filter: none !important; opacity: 1 !important; }
 #player-game-view .answer-btn.btn-selected:disabled::after {
     content: ""; position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; border-radius: 50%;
     background: rgba(0, 0, 0, 0.35) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='2'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E") center / 15px no-repeat;
@@ -2170,6 +2179,7 @@ body.pl-venue #question-text-disp { display: none !important; }
 .buzz-btn.buzz-round:disabled { opacity: 1 !important; filter: none !important; transform: translateX(-50%) !important; pointer-events: none; }
 .buzz-btn.buzz-round.pad-off::before { background: radial-gradient(circle at 38% 30%, #6b6b73 0%, #3f3f46 40%, #222227 100%); box-shadow: inset 0 -10px 0 rgba(0, 0, 0, 0.25); }
 .buzz-btn.buzz-round.pad-off { color: rgba(255, 255, 255, 0.4); }
+.buzz-btn.buzz-round.pad-queue::before { filter: saturate(0.45) brightness(0.6); box-shadow: inset 0 -10px 0 rgba(0, 0, 0, 0.25); }
 .buzz-btn.buzz-round.pl-lit::before { background: radial-gradient(circle at 38% 30%, #fff6d6 0%, #f6cf62 30%, #c58f1c 78%, #8a5f0d 100%); box-shadow: inset 0 -10px 0 rgba(0, 0, 0, 0.2), 0 0 80px rgba(246, 207, 98, 0.7), 0 0 0 14px rgba(246, 207, 98, 0.1); }
 .buzz-btn.buzz-round.pl-lit { color: #3d2c0a; text-shadow: none; }
 .buzz-btn .pad-label { display: inline-flex; align-items: center; justify-content: center; max-width: 80%; white-space: nowrap; line-height: 1; font-family: 'Noto Sans JP', sans-serif; font-size: clamp(14px, calc(var(--dome) * 0.11), 22px); }
@@ -2177,8 +2187,10 @@ body.pl-venue #question-text-disp { display: none !important; }
 #player-game-view:has(#player-buzz-area:not(.hidden) .buzz-btn.buzz-round) { padding-bottom: calc(clamp(150px, min(46vw, 30vh), 230px) + 64px) !important; }
 body.written-buzz .buzz-btn.buzz-round { --dome: clamp(96px, min(28vw, 18vh), 140px); }
 @media (orientation: landscape) {
-    .buzz-btn.buzz-round { --dome: clamp(130px, 44vh, 230px); left: auto !important; right: calc(22vw - var(--dome) / 2 - 14px) !important; top: 50% !important; bottom: auto !important; transform: translateY(-50%) !important; }
+    .buzz-btn.buzz-round { --dome: clamp(130px, 44vh, 230px); left: auto !important; right: var(--pad-right, calc(22vw - var(--dome) / 2 - 14px)) !important; top: 50% !important; bottom: auto !important; transform: translateY(-50%) !important; }
     .buzz-btn.buzz-round:disabled { transform: translateY(-50%) !important; }
+    /* 会場で手元に問題文も書く欄も無い時は、左半分が空くので押し面を真ん中に（前は右に寄って左が空いた 2026-12-25 朝） */
+    body.pl-venue:not(.pl-mon):has(#player-input-container.pl-hide) .buzz-btn.buzz-round { --pad-right: calc(50vw - var(--dome) / 2 - 14px); }
 }
 
 /* 勝ち抜け・脱落 — 暗い舞台に金のスポットライトと順位のメダル（前は全面のオレンジと影付き文字） */
@@ -2279,7 +2291,8 @@ body.written-buzz .buzz-btn.buzz-round { --dome: clamp(96px, min(28vw, 18vh), 14
 #player-game-view .player-choice-list.pcl-cards .answer-btn { flex-direction: column; justify-content: center; align-items: center; gap: 6px; min-height: clamp(88px, 15vh, 120px); margin: 0; padding: 6px 4px; border-radius: 12px; text-align: center; background: linear-gradient(180deg, #2b3550, #1a2033); box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.25), 0 6px 14px rgba(0, 0, 0, 0.4); }
 #player-game-view .player-choice-list.pcl-cards .answer-btn .choice-prefix { width: auto; height: auto; background: none; color: #f4f4f5; font-family: var(--pl-num, sans-serif); font-size: clamp(26px, 8vw, 36px); line-height: 1; }
 #player-game-view .player-choice-list.pcl-cards .answer-btn .choice-text { font-size: 11px; font-weight: 700; color: #a1a1aa; line-height: 1.25; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-#player-game-view .player-choice-list.pcl-cards .answer-btn.btn-selected { box-shadow: 0 0 0 3px var(--pl-gold2, #e8c76f), 0 0 24px rgba(232, 199, 111, 0.4); }
+/* 引いたカードは内側の金の線（外側の白い輪は上が切れていた 2026-12-25 朝） */
+#player-game-view .player-choice-list.pcl-cards .answer-btn.btn-selected { outline: none; filter: none; opacity: 1; box-shadow: inset 0 0 0 3px var(--pl-gold2, #e8c76f), 0 0 18px rgba(232, 199, 111, 0.35); }
 #player-game-view .player-choice-list.pcl-cards .btn-disabled-choice { background: rgba(34, 197, 94, 0.1); box-shadow: none; }
 #player-game-view .player-choice-list.pcl-cards .btn-disabled-choice .choice-prefix { color: transparent; font-size: 0; width: 28px; height: 28px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2322c55e' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 28px no-repeat; }
 @media (min-aspect-ratio: 1/1) { #player-game-view .player-choice-list.pcl-cards { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); } }
@@ -2303,11 +2316,15 @@ body.written-buzz .buzz-btn.buzz-round { --dome: clamp(96px, min(28vw, 18vh), 14
 #player-panelboard .pbp-panel .pbp-pts { position: absolute; right: 8px; bottom: 5px; font-family: var(--pl-num, sans-serif); font-size: 13px; color: #a1a1aa; }
 #player-panelboard .pbp-panel.sel { outline: none; box-shadow: 0 0 0 3px var(--pl-gold2, #e8c76f), 0 0 24px rgba(232, 199, 111, 0.45); }
 #player-panelboard .pbp-panel.own { background: var(--own); color: #fff; }
+#player-panelboard .pbp-panel .pbp-stamp { display: block; margin-top: 2px; font-size: 12px; font-weight: 500; opacity: 0.85; }
 /* 取った人の色がある時はその色（司会・モニターと同じ）。色が無い時だけ金（前は解答者だけ黄色だった） */
 #player-panelboard .pbp-panel.ok:not(.own) { background: linear-gradient(180deg, #fff2c4, #e8c76f); color: #2a1a00; }
 #player-panelboard .pbp-panel.ok:not(.own) .pbp-no { color: #2a1a00; }
 #player-panelboard .pbp-label { font-size: 12px; color: #a1a1aa; }
 #player-panelboard .pbp-panel.own .pbp-label, #player-panelboard .pbp-panel.ok .pbp-label { color: inherit; }
+/* 答えが開いたマスは答えを主役に、番号は小さく（前は終わった後の答えが番号より小さかった 2026-12-25 朝） */
+#player-panelboard .pbp-panel.has-ans .pbp-no { font-size: 14px; color: inherit; opacity: 0.7; }
+#player-panelboard .pbp-panel.has-ans .pbp-label { font-size: 16px; font-weight: 500; color: inherit; }
 #player-panelboard .pbp-panel.closed { background: rgba(255, 255, 255, 0.05); color: rgba(255, 255, 255, 0.4); box-shadow: none; }
 #player-panelboard .pbp-res { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 4px 0; font-weight: 900; font-size: 22px; background: none; }
 #player-panelboard .pbp-res .pl-stamp { width: 44px; height: 44px; }
@@ -2388,3 +2405,14 @@ body.pl-mon #player-lobby-msg .pl-lobby-lamp { margin-top: 20px; }
     #player-panelboard .pbs-top { flex-direction: column; width: 34%; }
     #player-panelboard .pbs-map { width: min(100%, 180px); }
 }
+
+/* 結果の行の〇✕（2026-12-25 朝） */
+#player-game-view .pl-ox-sym { font-size: 20px; font-weight: 500; line-height: 1; }
+#player-game-view .sort-res-item .sr-true { margin-left: auto; padding-left: 8px; font-size: 12px; color: var(--pl-good, #22c55e); white-space: nowrap; }
+#player-game-view .sort-res-item .sr-true + .sr-mk { margin-left: 6px; }
+/* 順位予想を決定した後は並びを横いっぱいに（2026-12-25 朝） */
+#player-input-container.rp-done > .sort-seq-list { grid-column: 1 / -1; }
+.player-sort-help[hidden] { display: none; }
+/* 多答の開いた答えに当てた人の名前（2026-12-25 朝） */
+#player-game-view .pm-by, #player-game-view .result-list-by { margin-left: auto; padding-left: 8px; font-size: 12px; font-weight: 400; opacity: 0.8; white-space: nowrap; }
+#player-game-view .pm-dense .pm-by { display: none; }

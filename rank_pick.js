@@ -375,6 +375,7 @@ App.RankPick = {
         const betHelp = () => { const b = curBet(); if (!b) return '券種を選ぶ'; if (fixedBet && b.key === 'tri') return `上位${n}位を順にタップ`; if (fixedBet && b.key === 'trio') return `上位${n}位に入るものを${n}つ（順不同）`; return `${b.name}: ${b.desc}`; };
 
         box.innerHTML = '';
+        box.classList.remove('rp-done');
         const help = document.createElement('div');
         help.className = 'player-sort-help';
         const baseHelp = `上位${n}位を順にタップ`;
@@ -451,6 +452,9 @@ App.RankPick = {
             //   ヒット＆ブローも当たった後（回数切れも）はたたみ、記録だけ残す（前は欄が押せそうなまま残っていた F4）
             const locked = hb.done;
             grid.hidden = locked; row.hidden = locked; if (mode === 'hb') slots.hidden = locked; bets.hidden = locked || !(mode === 'bet' && !fixedBet);
+            // 決定したら「上位◯位を順にタップ」の案内は消し、並びを横いっぱいに（前は案内が残り、左半分が空いた 2026-12-25 朝）
+            if (mode !== 'hb') help.hidden = locked;
+            box.classList.toggle('rp-done', locked && mode !== 'hb');
             const full = n > 0 && pick.length === n && !hb.done && !outOfTries();
             if (mode === 'hb' && maxTries > 0) help.textContent = hb.done ? baseHelp : outOfTries() ? '回数切れ' : `${baseHelp}（残り${maxTries - hb.log.length}回）`;
             send.disabled = !full;

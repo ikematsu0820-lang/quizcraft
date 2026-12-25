@@ -536,6 +536,14 @@ App.HostConsole = {
         const players = Object.values(window.App.Data.players || {});
         if (S && S._ng && S._ng.finished) return '結果';
         if (S && S._pb && S._pb.finished) return S._pb.revealAll ? '答え合わせ' : 'ボード終了'; // 前は終えた後も「解答受付中」
+        // パネルの途中は、今だれの番かで（前は指名待ちでも「解答受付中」2026-12-25 朝）
+        if (S && S._pb && stepId === 2 && S.pbAnswerer) {
+            if (S.pbAnswerer()) return S._pb.sel !== null && S._pb.sel !== undefined ? '解答中' : 'パネル選び';
+            if (S.pbChooser && S.pbChooser()) return 'パネル選び';
+            if (conf.mode === 'nominate') return '指名待ち';
+        }
+        // カードのドボンは、正解ではなく全部のカードを開く場面（前は「正解を表示中」2026-12-25 朝）
+        if (stepId === 5 && S && S._isDoutQ && S._isDoutQ((window.App.Data.studioQuestions || [])[window.App.State.currentQIndex || 0])) return '結果';
         if (stepId === 4) {
             if (conf.mode === 'normal') return players.some(p => p && p.lastResult === 'win') ? '解答・正解者を表示中' : '解答オープン中';
             // 順番・指名は前の周の正解が消えているので、この問題の正解者の記録（_qWinners）も見る

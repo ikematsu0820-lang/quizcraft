@@ -22,7 +22,8 @@
 window.App = window.App || {};
 
 App.Territory = {
-    COLORS: ['#ef4444', '#3b82f6', '#22c55e', '#eab308', '#a855f7', '#f97316', '#06b6d4', '#ec4899'],
+    // 赤と緑は〇✕の色なので、参加者の色には使わない（取ったマスが不正解に見えた 2026-12-25 朝）
+    COLORS: ['#3b82f6', '#eab308', '#a855f7', '#f97316', '#06b6d4', '#ec4899', '#6366f1', '#e5e7eb'],
     DIRS: [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]],
 
     isOn: function (conf) { return !!(conf && conf.gameType === 'territory'); },
@@ -211,7 +212,7 @@ App.Territory = {
     askPlayer: function (pid) {
         const t = this.tp;
         if (!t || !pid) { App.Ui.showToast('参加者がいません'); return; }
-        if (t.colors[pid] === undefined) t.colors[pid] = Object.keys(t.colors).length;
+        if (t.colors[pid] === undefined) t.colors[pid] = window.App.PanelBoard && window.App.PanelBoard.joinIndex ? window.App.PanelBoard.joinIndex(pid, Object.keys(t.colors).length) : Object.keys(t.colors).length;
         t.phase = 'pick'; t.picking = pid; t.cur = -1;
         this.push();
         this.statusUpdate({ isBuzzActive: false, currentAnswerer: pid, currentAnswererName: this.nameOf(pid), tpRound: t.round });

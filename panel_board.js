@@ -80,7 +80,15 @@ App.PanelBoard = {
     },
     // ジャンルの帯の色（左から順に）
     // 取ったパネルを人ごとに塗る色（陣取りと同じ並び）
-    OWN_COLORS: ['#ef4444', '#3b82f6', '#22c55e', '#eab308', '#a855f7', '#f97316', '#06b6d4', '#ec4899'],
+    // 赤と緑は〇✕の色なので、参加者の色には使わない（取ったマスが不正解に見えた 2026-12-25 朝）
+    // 参加者の色の番号は入った順（モニターの名前の色・多答と同じ）— 前は先に取った順で、形式ごとに色が違った 2026-12-25 朝
+    joinIndex: function (pid, fallback) {
+        const ps = (window.App.Data && window.App.Data.players) || {};
+        const ids = Object.keys(ps).filter(id => ps[id]).sort((a, b) => ((ps[a].joinedAt) || 0) - ((ps[b].joinedAt) || 0) || (a < b ? -1 : 1));
+        const i = ids.indexOf(pid);
+        return i < 0 ? fallback : i;
+    },
+    OWN_COLORS: ['#3b82f6', '#eab308', '#a855f7', '#f97316', '#06b6d4', '#ec4899', '#6366f1', '#e5e7eb'],
     // 色・名前・枚数の一覧（多い順）— モニターと解答者の端末で使う
     legendHtml: function (pb, esc, cls) {
         const own = pb.owners || [];
@@ -1318,7 +1326,7 @@ App.PanelBoard = {
                     });
                 }
                 if (!pb.colors) pb.colors = {};
-                if (pb.colors[pid] === undefined) pb.colors[pid] = Object.keys(pb.colors).length;
+                if (pb.colors[pid] === undefined) pb.colors[pid] = App.PanelBoard.joinIndex(pid, Object.keys(pb.colors).length);
                 pb.chooser = pid;
                 // 1列そろったら +◯点（その人のパネルだけで縦・横・斜めの1列）
                 if (pb.lineBonus && pb.lineCols) {
@@ -1413,7 +1421,8 @@ App.PanelBoard = {
             // 途中で終えるのは目立たせない（主役は盤の操作。前は金色の大きなボタンで、押したくなった 2026-12-20）
             btnMain.classList.toggle('action-quiet', !pb.revealAll && !pb.finished);
             if (pb.revealAll) {
-                btnMain.textContent = '次の問題へ';
+                // 最後の盤なら「最終結果へ」（前は1枚だけのセットでも「次の問題へ」2026-12-25 朝）
+                btnMain.textContent = this._nextLabel ? this._nextLabel() : '次の問題へ';
                 btnMain.onclick = () => { this._pb = null; this.renderPanelConsole(); this.clearTimeLimit(); this.goNext(); };
             } else if (pb.finished) {
                 btnMain.textContent = '残りの答えを見せる';
@@ -1758,7 +1767,7 @@ function renderPlayerPanelBoard(st, p) {
             : `<div class="pbp-status mine">あなたの番${hasSel ? `<small>${pb.sel + 1}番</small>` : ''}</div>`;
     }
     else if (st.isBuzzActive && !out) status = '<div class="pbp-status is-buzz"><button type="button" class="pbp-buzz" aria-label="早押しボタン"></button></div>';
-    else status = `<div class="pbp-status">${st.currentAnswererName ? `${esc(st.currentAnswererName)} さんが解答中` : '解答者を待っています'}</div>`;
+    else status = `<div class="pbp-status">${st.currentAnswererName ? `${esc(st.currentAnswererName)} さんが解答中` : st.isNominateMode ? '指名待ち' : '待機中'}</div>`; // 前は「解答者を待っています」で、自分が解答者か分かりにくかった 2026-12-25 朝
     // 自分の判定の結果（前は不正解でも何も出なかった）
     const last = pb.last || {};
     if (last.pid === myPlayerId && !pb.finished) {
@@ -1771,9 +1780,14 @@ function renderPlayerPanelBoard(st, p) {
     const btn = (pp, i) => {
         if (pp.blank) return '<div class="pbp-blank"></div>'; // 空きのマス（陣取り）— 薄い四角
         const done = pp.r === 'ok' || pp.r === 'closed';
-        const sel = pb.sel === i && !done;
-        const face = pp.stamp ? `${pp.label ? esc(pp.label) + ' ' : ''}${esc(pp.stamp)}` : pp.answer !== null && pp.answer !== undefined ? esc(pp.answer) : pb.board ? esc(pp.pts ?? '') : (pp.label ? esc(pp.label) : '？');
-        return `<button type="button" class="pbp-panel ${pp.r || ''} ${pp.c ? 'own' : ''} ${sel ? 'sel' : ''}" data-i="${i}" ${!mine || done || say ? 'disabled' : ''}${pp.c ? ` style="--own:${pp.c}"` : ''}>
+        // 押したマスは、司会者の画面から選んだ印が届く前でも金の枠を残す（前は2〜5秒消えていた 2026-12-25 朝）
+        const lp = window._pbLocalPick;
+        const selIdx = pb.sel !== null && pb.sel !== undefined ? pb.sel : (lp && mine && lp.seq === pb.seq && Date.now() - lp.at < 6000 ? lp.idx : null);
+        const sel = selIdx === i && !done;
+        // 「済」「正解」は表の字の下に別の行で（前は「…は？ 済」と字にくっついていた 2026-12-25 朝）
+        const face = pp.stamp ? `${pp.label ? esc(pp.label) : ''}<b class="pbp-stamp">${esc(pp.stamp)}</b>` : pp.answer !== null && pp.answer !== undefined ? esc(pp.answer) : pb.board ? esc(pp.pts ?? '') : (pp.label ? esc(pp.label) : '？');
+        const hasAns = !pp.stamp && pp.answer !== null && pp.answer !== undefined && pp.answer !== '';
+        return `<button type="button" class="pbp-panel ${pp.r || ''} ${pp.c ? 'own' : ''} ${sel ? 'sel' : ''}${hasAns ? ' has-ans' : ''}" data-i="${i}" ${!mine || done || say ? 'disabled' : ''}${pp.c ? ` style="--own:${pp.c}"` : ''}>
             ${pb.board || say ? '' : `<span class="pbp-no">${i + 1}</span>`}
             ${!pb.board && !pb.countScore && pp.pts !== null && pp.pts !== undefined && pp.pts !== '' && !isNaN(Number(pp.pts)) ? `<span class="pbp-pts">${esc(pp.pts)}点</span>` : ''}
             <span class="pbp-label">${face}</span>
@@ -1827,6 +1841,7 @@ function renderPlayerPanelBoard(st, p) {
     box.querySelectorAll('.pbp-panel:not([disabled])').forEach(b => {
         b.onclick = () => {
             window.db.ref(`rooms/${myRoomId}/players/${myPlayerId}/pbPick`).set({ idx: parseInt(b.dataset.i), t: firebase.database.ServerValue.TIMESTAMP });
+            window._pbLocalPick = { idx: parseInt(b.dataset.i), seq: pb.seq, at: Date.now() };
             box.querySelectorAll('.pbp-panel').forEach(x => x.classList.toggle('sel', x === b));
         };
     });
