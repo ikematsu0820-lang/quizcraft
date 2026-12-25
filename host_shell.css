@@ -406,6 +406,14 @@
     transform: none; /* 指を乗せても動かさない（同じ所をもう1回押した時に別のボタンを押さないように） */
 }
 #host-control-view #console-btn-phase-main.hidden { display: none; }
+/* スライドショーの自動の進行: 次へ進むまでの間、ボタンが左から塗られていく（押さなくても進む印 — slide_flow.js mark） */
+#host-control-view #console-btn-phase-main { position: relative; overflow: hidden; }
+#host-control-view #console-btn-phase-main.sf-run::after,
+#test-mainbar .tn-main.sf-run::after {
+    content: ''; position: absolute; inset: 0; background: currentColor; opacity: 0.16; pointer-events: none;
+    transform-origin: left center; animation: qc-sf-fill var(--sf-ms, 3000ms) linear forwards;
+}
+@keyframes qc-sf-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 #host-control-view #console-btn-phase-main.action-stop { background: #c62828; color: #fff; }
 #host-control-view #console-btn-phase-main.action-quiet,
 #host-control-view:is(.hc-judging, .hc-hint-first) #console-btn-phase-main { background: var(--qc-s2); color: var(--qc-text); }

@@ -4,11 +4,16 @@
  *   問題を表示 → 時間切れで締め切り（順番は〇か1周の時間切れ）→ 解答を表示 → 正解を表示 → 次の問題 … と自動で進む。
  *   最終結果は司会者が押す。止める／再開は進行ボタンの下の「自動で進行中」から（「1つ戻る」でも止まる）。
  *   司会者なし（auto_host.js）の時は動かない。
+ *   押さなくても進むことが分かるように、待っている間は進行ボタン（とリハーサルの写し）が左から塗られていく
+ *   （「次の問題へ」で止まって見えた — 2026-12-25 持ち主のタイムショック風の試し）。間も詰めた
  * ========================================================= */
 window.App = window.App || {};
 
 App.SlideFlow = {
-    WAIT: { 1: 1500, 2: 1500, 4: 3000, 5: 5000 }, // 正解の発表はゆっくり見せる（すぐ次へ飛んだ — テスター69）
+    // 正解の発表は少し見せる（すぐ次へ飛んだ — テスター69）。ボタンが塗られていくので、前の5秒より短くても飛んだ感じにはならない
+    //   解答の表示（4）は、だれも答えていなければすぐ正解へ
+    WAIT: { 1: 1200, 2: 800, 4: 2500, 5: 3500 },
+    WAIT_NO_ANSWER: 1000,
     paused: false,
     _t: null,
     _last: { key: null, at: 0 },
@@ -46,7 +51,7 @@ App.SlideFlow = {
 
     tick: function () {
         const S = window.App.Studio;
-        if (!this.on() || !S) { this.renderToggle(false); return; }
+        if (!this.on() || !S) { this.renderToggle(false); this.mark(null); return; }
         const btn = this.main();
         if (!btn) return;
         const step = S.currentStepId;
@@ -54,23 +59,51 @@ App.SlideFlow = {
         // 始める前（順番の確定・第1問 開始）と最終結果は司会者が押す
         const started = step >= 1 || (window.App.State.currentQIndex || 0) > 0;
         this.renderToggle(started);
-        if (!started || this.paused) return;
-        if (/最終結果|発表（|終える/.test(label)) return;
+        if (!started || this.paused) { this.mark(null); return; }
+        if (/最終結果|発表（|終える/.test(label)) { this.mark(null); return; }
         const key = `${window.App.State.currentQIndex}:${step}:${label}`;
         if (key !== this._last.key) this._last = { key, at: Date.now() };
         if (step === 2) {
             // 受付中は締め切りまで待つ（時間切れ・全員が答える。順番は〇か1周の時間切れで正解発表へ進む）
             const st = this._status || {};
-            if (st.step !== 'closed') { this.watch(); return; }
+            if (st.step !== 'closed') { this.watch(); this.mark(null); return; }
+            // 締め切ってから少し置く（前は受付の長さに食われて、締め切りと同時に解答を開いていた）
+            if (this._closedKey !== key) { this._closedKey = key; this._last.at = Date.now(); }
         }
         // 確かめの窓が出ている間は待つ（司会者が答える）
         const dlg = document.querySelector('.qd-ok');
-        if (dlg && dlg.offsetParent) return;
-        const wait = this.WAIT[step] || 2500;
+        if (dlg && dlg.offsetParent) { this.mark(null); this._last.at = Date.now(); return; }
+        if (btn.disabled || btn.classList.contains('hidden') || !btn.offsetParent) { this.mark(null); return; }
+        const wait = step === 4 && !this.anyAnswer() ? this.WAIT_NO_ANSWER : (this.WAIT[step] || 2500);
+        this.mark(key, wait);
         if (Date.now() - this._last.at < wait) return;
-        if (btn.disabled || btn.classList.contains('hidden') || !btn.offsetParent) return;
         this._last.at = Date.now() + 600;
+        this.mark(null);
         btn.click();
+    },
+
+    // この問題で、だれか答えたか
+    anyAnswer: function () {
+        return Object.values((window.App.Data && window.App.Data.players) || {})
+            .some(p => p && p.lastAnswer !== null && p.lastAnswer !== undefined && p.lastAnswer !== '');
+    },
+
+    // 進行ボタンを、次へ進むまでの間に左から塗る（key が変わったら塗り直す。null で消す）
+    //   リハーサルの写し（host_core.js の #test-mainbar）は、出ている時に、残りの時間で塗る
+    mark: function (key, wait) {
+        [this.main(), document.querySelector('#test-mainbar .tn-main')].forEach(el => {
+            if (!el) return;
+            if (!key) {
+                if (el._sfKey) { el._sfKey = null; el.classList.remove('sf-run'); }
+                return;
+            }
+            if (el._sfKey === key || !el.offsetParent) return;
+            el._sfKey = key;
+            el.classList.remove('sf-run');
+            el.style.setProperty('--sf-ms', Math.max(0, wait - (Date.now() - this._last.at)) + 'ms');
+            void el.offsetWidth; // 塗りを最初から
+            el.classList.add('sf-run');
+        });
     },
 
     watch: function () {

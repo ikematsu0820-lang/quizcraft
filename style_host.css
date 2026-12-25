@@ -6378,7 +6378,7 @@ body.tn-sub #test-mainbar { bottom: calc(var(--view-dock-h) + var(--tn-sub-h)); 
 #test-mainbar > * { width: 100%; max-width: 608px; margin: 0 auto; }
 #test-mainbar .hidden { display: none; }
 #test-mainbar .tn-main {
-    height: 52px; padding: 0 16px; border: none; border-radius: 14px;
+    position: relative; overflow: hidden; height: 52px; padding: 0 16px; border: none; border-radius: 14px;
     background: var(--qc-accent); color: var(--qc-accent-ink); font-family: inherit; font-size: var(--fs-md); font-weight: 500; cursor: pointer;
 }
 #test-mainbar .tn-main.tn-quiet { background: var(--qc-s2); color: var(--qc-text); }
