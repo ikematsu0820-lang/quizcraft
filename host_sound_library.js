@@ -206,7 +206,7 @@ window.App.SoundLibrary = {
         document.getElementById('snd-sheet')?.remove();
         // 今選んでいる値（セットの残りわずか・時間切れは、前のスイッチがオフなら「なし」）
         const cur = mode !== 'set' ? S.stdValue(key)
-            : (design[key] || (sc.timer && !design.timerTickSound ? '@none' : ''));
+            : (S.norm(design[key]) || (sc.timer && !design.timerTickSound ? '@none' : ''));
         const opts = [];
         let html = '';
         const opt = (v, name, more) => {
