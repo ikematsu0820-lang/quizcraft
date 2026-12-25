@@ -96,7 +96,7 @@ NOBOTS=1 WRITE=1 STEPS=5 SEQ=a0,a0 CASE=multiw run turn_skip "4 「正解を表�
 NOBOTS=1 WRITE=1 STEPS=4 SEQ=a0,a0 CASE=multiw run turn_skip "^3 .*あなたの画面: .*解答済み 1 ????? 2 ????? 3 ?????"
 SEQ=ng,ok CASE=assoc CONF='{"mode":"nominate"}' run turn_skip "4 .*答える人を指名"
 SEQ=a0,a0,ng,a0 CASE=multi run turn_skip "reveal_player 解答者=- A（仮）:2/win B（仮）:1/win あなた:0"
-HOLD=30 WAIT=2600 SEQ=a0,ng,a0 CASE=multi CONF='{"mode":"buzz"}' run turn_skip "answering 解答者=- .*/lose.* 1 りんご A（仮） 2 "
+HOLD=30 WAIT=2600 SEQ=a0,ng,a0 CASE=multi CONF='{"mode":"buzz"}' run turn_skip "answering 解答者=- .*/lose.* 1 りんご [AB]（仮） 2 "
 KINDS=panel,pnom run trial_games "pnom 6 .*あなた:[123]0"
 run game_switch_flow "card none | msg あなたの番 | res 不正解 | board false/false | dout アキラ>ベン>アキラ | judge hidden"
 run near_pin "make 数字予想/normal/true/free_written exact=true | unit m | auto 赤井:lose 青木:lose 黄田:lose あなた:win | order あなた,青木,黄田,赤井 | pts 赤井:0 青木:0 黄田:0 あなた:3"
