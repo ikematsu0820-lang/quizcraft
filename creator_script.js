@@ -798,22 +798,26 @@ App.CreatorScript = {
         const formRows = () => [...list.querySelectorAll('.assoc-row')];
         const qText = qEl.value === window.App.ASSOC_Q ? '' : qEl.value;
         const hints = formRows().map(r => ({ t: (r.querySelector('.assoc-text-input') || {}).value || '', img: r._img || null }));
+        // 押した所（問題文・ヒント・正解）だけを浮かせる（2026-12-25 持ち主: 3つを分けて）
+        const sec = focus && (focus.kind === 'ans' || focus.kind === 'hint') ? focus.kind : 'q';
         const qs = this.qs();
         const no = `Q${C.editingIndex === null || C.editingIndex === undefined ? qs.length + 1 : C.editingIndex + 1}`;
         const ov = document.createElement('div');
         ov.id = 'cs-pop';
         ov.innerHTML = `
             <div class="csp-card" role="dialog" aria-modal="true" aria-label="${no}">
-                <div class="csp-head"><b>${no}</b><button type="button" class="csp-done">完了</button></div>
+                <div class="csp-head"><b>${no}</b><span class="csp-sec">${sec === 'q' ? '問題文' : sec === 'ans' ? '正解' : 'ヒント'}</span><button type="button" class="csp-done">完了</button></div>
                 <div class="csp-body">
                     <div class="csp-qrow"><textarea class="csp-q" rows="2" enterkeyhint="next" placeholder="${this.esc(window.App.ASSOC_Q)}">${this.esc(qText)}</textarea>${document.querySelector('#creator-monitor-q-area .qimg-pick') ? `<button type="button" class="csp-qimg" aria-label="問題の画像">${I('image')}</button>` : ''}</div>
-                    <div class="csp-k">ヒント</div>
                     <div class="csp-hints"></div>
                     <button type="button" class="csp-add">＋ ヒント</button>
-                    <label class="csp-ans"><span>正解</span><input type="text" enterkeyhint="done" value="${this.esc(aEl.value)}"></label>
+                    <label class="csp-ans"><input type="text" enterkeyhint="done" value="${this.esc(aEl.value)}"></label>
                 </div>
             </div>`;
-        const box = ov.querySelector('.csp-hints');
+        if (sec !== 'q') ov.querySelector('.csp-qrow').remove();
+        if (sec !== 'hint') { ov.querySelector('.csp-hints').remove(); ov.querySelector('.csp-add').remove(); }
+        if (sec !== 'ans') ov.querySelector('.csp-ans').remove();
+        const box = ov.querySelector('.csp-hints') || document.createElement('div');
         // 長いヒントも全部見えるように、欄の高さを中身に合わせる
         const grow = (ta) => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; };
         const number = () => box.querySelectorAll('.csp-no').forEach((n, k) => { n.textContent = k + 1; });
@@ -842,24 +846,37 @@ App.CreatorScript = {
                 if (e.key !== 'Enter' || e.isComposing) return;
                 e.preventDefault();
                 const next = r.nextElementSibling;
-                (next ? next.querySelector('textarea') : ov.querySelector('.csp-ans input')).focus();
+                if (next) next.querySelector('textarea').focus(); else close();
             };
             box.appendChild(r);
             return r;
         };
         hints.forEach(row);
         number();
-        ov.querySelector('.csp-add').onclick = () => { const r = row({ t: '', img: null }); number(); grow(r.querySelector('textarea')); r.querySelector('textarea').focus(); };
-        ov.querySelector('.csp-q').onkeydown = (e) => {
+        if (sec === 'hint') ov.querySelector('.csp-add').onclick = () => { const r = row({ t: '', img: null }); number(); grow(r.querySelector('textarea')); r.querySelector('textarea').focus(); };
+        if (sec === 'q') ov.querySelector('.csp-q').onkeydown = (e) => {
             if (e.key !== 'Enter' || e.isComposing) return;
             e.preventDefault();
-            const f = box.querySelector('textarea'); (f || ov.querySelector('.csp-ans input')).focus();
+            close();
         };
-        ov.querySelector('.csp-ans input').onkeydown = (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); close(); } };
+        if (sec === 'ans') ov.querySelector('.csp-ans input').onkeydown = (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); close(); } };
 
         // 浮いた表の中身を入力画面の欄に戻す（行の数も合わせる）
         const fire = (el) => el && el.dispatchEvent(new Event('input', { bubbles: true }));
         const commit = () => {
+            if (sec === 'hint') commitHints();
+            if (sec === 'q') {
+                const nq = ov.querySelector('.csp-q').value;
+                if (qEl.value !== nq) { qEl.value = nq; fire(qEl); }
+            }
+            if (sec === 'ans') {
+                const na = ov.querySelector('.csp-ans input').value;
+                if (aEl.value !== na) { aEl.value = na; fire(aEl); }
+            }
+            if (II && II.changed) II.changed();
+            if (C.applyDesignToPreview) C.applyDesignToPreview();
+        };
+        const commitHints = () => {
             const want = [...box.querySelectorAll('.csp-row')].map(r => ({ t: r.querySelector('textarea').value.replace(/\n/g, ' '), img: r._img || null }));
             let rows = formRows();
             while (rows.length > want.length) { const x = rows.pop(); const b = x.querySelector('.btn-remove-assoc'); if (b) b.click(); else x.remove(); }
@@ -870,12 +887,6 @@ App.CreatorScript = {
                 if (inp && inp.value !== w.t) { inp.value = w.t; fire(inp); }
                 if ((r._img || null) !== w.img) { r._img = w.img; if (II && II.decorateRow) II.decorateRow(r); }
             });
-            const nq = ov.querySelector('.csp-q').value;
-            if (qEl.value !== nq) { qEl.value = nq; fire(qEl); }
-            const na = ov.querySelector('.csp-ans input').value;
-            if (aEl.value !== na) { aEl.value = na; fire(aEl); }
-            if (II && II.changed) II.changed();
-            if (C.applyDesignToPreview) C.applyDesignToPreview();
         };
         const vv = window.visualViewport;
         // キーボードが出ても、浮いた表は見えている所に収める
@@ -901,8 +912,19 @@ App.CreatorScript = {
         fit();
         if (vv) { vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); }
         // 押した欄にすぐ書ける（指で押した流れの中なので、キーボードも出る）
-        const f = !focus || focus.kind === 'q' ? ov.querySelector('.csp-q')
-            : focus.kind === 'ans' ? ov.querySelector('.csp-ans input')
+        // 押した所から浮き上がる
+        const src = sec === 'q' ? document.getElementById('creator-monitor-q-area') : sec === 'ans' ? aEl.closest('label') || aEl : list;
+        const pc = ov.querySelector('.csp-card');
+        if (src && pc && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+            const a = src.getBoundingClientRect(), b = pc.getBoundingClientRect();
+            pc.style.transition = 'none';
+            pc.style.transform = `translateY(${(a.top - b.top) | 0}px) scale(0.97)`;
+            pc.style.opacity = '0.3';
+            pc.getBoundingClientRect();
+            pc.style.transition = ''; pc.style.transform = ''; pc.style.opacity = '';
+        }
+        const f = sec === 'q' ? ov.querySelector('.csp-q')
+            : sec === 'ans' ? ov.querySelector('.csp-ans input')
             : (box.querySelectorAll('.csp-row textarea')[focus.k] || box.querySelector('textarea'));
         if (f) { f.focus({ preventScroll: true }); try { f.setSelectionRange(f.value.length, f.value.length); } catch (e) { } }
     },

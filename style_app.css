@@ -1243,3 +1243,6 @@ body.cs-popping { overflow: hidden; }
 .csp-qrow textarea { flex: 1; min-width: 0; }
 .csp-qrow .csp-qimg { flex: 0 0 40px; height: 40px; display: grid; place-items: center; padding: 0; background: none; border: none; color: var(--cs-sub); border-radius: 8px; }
 .csp-qrow .csp-qimg svg { width: 20px; height: 20px; }
+.csp-head .csp-sec { flex: 1; color: var(--cs-sub); font-size: var(--fs-sm); }
+.csp-head b { flex: 0 0 auto; margin-right: 8px; }
+.csp-body > .csp-ans { margin-top: 0; }
