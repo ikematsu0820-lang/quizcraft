@@ -558,7 +558,7 @@ App.CreatorScript = {
     },
 
     startEdit: function (i) {
-        if (this.listType()) return this.M().slideTo(i);
+        if (this.listType()) return this.popOk(i) ? this.popEdit(i) : this.M().slideTo(i);
         if (this.editIdx === null) { // 書きかけの新しい問題（正解がまだ）は、直し終わったら書く欄に戻す
             const v = this.read();
             this._newDraft = ((v.q || v.img) && v.ans.length) ? null : v;
@@ -733,6 +733,134 @@ App.CreatorScript = {
         card.classList.add(wasNew ? 'cs-in' : 'cs-flash');
         if (wasNew) card.scrollIntoView({ block: 'nearest' });
         setTimeout(() => card.classList.remove('cs-in', 'cs-flash'), 700);
+    },
+
+    // ---------------------------------------------------------
+    // 連想: カードを押すと、そのカードが一覧の上に浮き上がって、その場で書ける
+    //   問題文・ヒント・正解だけ。画面は動かさない（入力画面へ入ると上へずれて見づらかった 2026-12-25 持ち主）
+    //   見出し・解説・この問題だけの設定は「詳細」から今までの入力画面へ
+    // ---------------------------------------------------------
+    popOk: function (i) {
+        const q = this.qs()[i];
+        return !!(q && /^assoc/.test(q.type || '') && this.listType());
+    },
+    popEdit: function (i) {
+        const q = this.qs()[i];
+        if (!q || document.getElementById('cs-pop')) return;
+        const card = document.querySelector(`#cs-screen .cs-card[data-i="${i}"]`);
+        const II = window.App.ItemImage;
+        const canImg = !!(II && II.supports && II.supports());
+        const I = (n) => window.App.Icons ? window.App.Icons.svg(n) : '';
+        const before = JSON.stringify([q.q, q.c, q.cImg, q.correct]);
+        const qText = String(q.q || '') === window.App.ASSOC_Q ? '' : String(q.q || '');
+        const hints = (Array.isArray(q.c) ? q.c : []).map((t, k) => ({ t: String(t ?? ''), img: (Array.isArray(q.cImg) && q.cImg[k]) || null }));
+        while (hints.length < 4) hints.push({ t: '', img: null });
+        const ov = document.createElement('div');
+        ov.id = 'cs-pop';
+        ov.innerHTML = `
+            <div class="csp-card" role="dialog" aria-modal="true" aria-label="Q${i + 1}">
+                <div class="csp-head"><b>Q${i + 1}</b><button type="button" class="csp-more">詳細</button><button type="button" class="csp-done">完了</button></div>
+                <div class="csp-body">
+                    <textarea class="csp-q" rows="2" placeholder="${this.esc(window.App.ASSOC_Q)}">${this.esc(qText)}</textarea>
+                    <div class="csp-k">ヒント</div>
+                    <div class="csp-hints"></div>
+                    <button type="button" class="csp-add">＋ ヒント</button>
+                    <label class="csp-ans"><span>正解</span><input type="text" enterkeyhint="done" value="${this.esc((Array.isArray(q.correct) ? q.correct : [q.correct]).filter(v => v != null && v !== '').join('、'))}"></label>
+                </div>
+            </div>`;
+        const box = ov.querySelector('.csp-hints');
+        const row = (h) => {
+            const r = document.createElement('div');
+            r.className = 'csp-row';
+            r.innerHTML = `<span class="csp-no"></span><input type="text" enterkeyhint="next" value="${this.esc(h.t)}">`
+                + (canImg ? `<button type="button" class="csp-img" aria-label="画像"></button>` : '')
+                + `<button type="button" class="csp-x" aria-label="ヒントを削除">${I('wrong')}</button>`;
+            r._img = h.img;
+            const ib = r.querySelector('.csp-img');
+            const paint = () => { if (ib) ib.innerHTML = r._img ? `<img src="${r._img}" alt="">` : I('image'); };
+            paint();
+            if (ib) ib.onclick = async () => {
+                if (r._img) {
+                    const v = await window.App.Dialog.choose('', [{ value: 'swap', label: '差し替え' }, { value: 'off', label: '画像を外す', kind: 'danger' }, { value: null, label: 'やめる', kind: 'cancel' }]);
+                    if (v === 'off') { r._img = null; paint(); return; }
+                    if (v !== 'swap') return;
+                }
+                II.pick((url) => { r._img = url; paint(); });
+            };
+            r.querySelector('.csp-x').onclick = () => { r.remove(); number(); };
+            r.querySelector('input').onkeydown = (e) => {
+                if (e.key !== 'Enter' || e.isComposing) return;
+                e.preventDefault();
+                const next = r.nextElementSibling;
+                if (next) next.querySelector('input').focus();
+                else ov.querySelector('.csp-ans input').focus();
+            };
+            box.appendChild(r);
+            return r;
+        };
+        const number = () => box.querySelectorAll('.csp-no').forEach((n, k) => { n.textContent = k + 1; });
+        hints.forEach(row);
+        number();
+        ov.querySelector('.csp-add').onclick = () => { const r = row({ t: '', img: null }); number(); r.querySelector('input').focus(); };
+        ov.querySelector('.csp-ans input').onkeydown = (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); e.target.blur(); } };
+
+        // 書いた物を問題に戻す（今までの入力画面の保存と同じ形: 文字か画像のあるヒントだけ・正解は1つの文字）
+        const commit = () => {
+            const c = [], img = [];
+            box.querySelectorAll('.csp-row').forEach(r => {
+                const t = r.querySelector('input').value.trim();
+                if (t || r._img) { c.push(t); img.push(r._img || null); }
+            });
+            q.c = c;
+            if (img.some(Boolean)) q.cImg = img; else delete q.cImg;
+            const a = ov.querySelector('.csp-ans input').value.trim();
+            const old = (Array.isArray(q.correct) ? q.correct : [q.correct]).filter(v => v != null && v !== '').join('、');
+            if (a !== old) q.correct = a ? [a] : [];
+            q.q = ov.querySelector('.csp-q').value.trim();
+            q.q = window.App.assocQ(q);
+            return JSON.stringify([q.q, q.c, q.cImg, q.correct]) !== before;
+        };
+        const vv = window.visualViewport;
+        // キーボードが出ても、浮いたカードは見えている所に収める（画面ごと上へずらさない）
+        const fit = () => { ov.style.setProperty('--csp-vh', ((vv ? vv.height : window.innerHeight) | 0) + 'px'); ov.style.top = ((vv ? vv.offsetTop : 0) | 0) + 'px'; };
+        const close = (thenMore) => {
+            if (ov._closing) return;
+            ov._closing = true;
+            document.activeElement && document.activeElement.blur && document.activeElement.blur();
+            const changed = commit();
+            if (vv) { vv.removeEventListener('resize', fit); vv.removeEventListener('scroll', fit); }
+            ov.classList.add('csp-out');
+            setTimeout(() => {
+                ov.remove();
+                document.body.classList.remove('cs-popping');
+                if (changed) {
+                    this.C().renderList && this.C().renderList();
+                    window.App.CreatorDraft && window.App.CreatorDraft.saveSoon();
+                }
+                if (thenMore) return this.M().slideTo(i);
+                if (changed) { this.renderCards(); this.flyIn(i, false); }
+            }, 160);
+        };
+        ov.querySelector('.csp-done').onclick = () => close(false);
+        ov.querySelector('.csp-more').onclick = () => close(true);
+        ov.onclick = (e) => { if (e.target === ov) close(false); };
+        ov._close = close;
+        document.body.appendChild(ov);
+        document.body.classList.add('cs-popping');
+        fit();
+        if (vv) { vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); }
+        // 押したカードの位置から浮き上がる
+        const pc = ov.querySelector('.csp-card');
+        if (card && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+            const a = card.getBoundingClientRect(), b = pc.getBoundingClientRect();
+            pc.style.transition = 'none';
+            pc.style.transform = `translateY(${(a.top - b.top) | 0}px) scale(0.96)`;
+            pc.style.opacity = '0.4';
+            pc.getBoundingClientRect();
+            pc.style.transition = '';
+            pc.style.transform = '';
+            pc.style.opacity = '';
+        }
     },
 
     remove: function (i) {

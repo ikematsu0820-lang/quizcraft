@@ -1191,3 +1191,42 @@ input[type="checkbox"].qc-sw::before {
 input[type="checkbox"].qc-sw:checked { background: var(--qc-accent); }
 input[type="checkbox"].qc-sw:checked::before { transform: translateX(18px); }
 .qc-sw-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px; color: var(--qc-text); font-size: var(--fs-sm); cursor: pointer; }
+
+/* 連想: 押したカードが一覧の上に浮き上がって、その場で書く（creator_script.js popEdit 2026-12-25 持ち主） */
+#cs-pop {
+    position: fixed; left: 0; right: 0; top: 0; height: var(--csp-vh, 100dvh); z-index: 2000;
+    display: flex; align-items: flex-start; justify-content: center;
+    padding: calc(env(safe-area-inset-top, 0px) + 16px) 12px 12px; box-sizing: border-box;
+    background: rgba(0, 0, 0, 0.6); animation: cspFade 0.16s ease-out;
+}
+@keyframes cspFade { from { background: rgba(0, 0, 0, 0); } }
+#cs-pop.csp-out { background: rgba(0, 0, 0, 0); transition: background 0.16s; }
+#cs-pop.csp-out .csp-card { opacity: 0; transform: scale(0.97); }
+body.cs-popping { overflow: hidden; }
+.csp-card {
+    width: 100%; max-width: 520px; max-height: 100%; display: flex; flex-direction: column;
+    background: var(--cs-s1); border-radius: 14px; box-shadow: 0 18px 48px rgba(0, 0, 0, 0.6);
+    transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.16s;
+}
+.csp-head { display: flex; align-items: center; gap: 4px; padding: 6px 6px 0 16px; }
+.csp-head b { flex: 1; color: var(--cs-gold); font: 500 var(--fs-lg) var(--cs-body); }
+.csp-head button { min-height: 44px; padding: 0 12px; background: none; border: none; color: var(--cs-sub); font: 400 var(--fs-md) var(--cs-body); }
+.csp-head .csp-done { color: var(--cs-gold); font-weight: 500; }
+.csp-body { overflow-y: auto; overscroll-behavior: contain; padding: 6px 16px 16px; }
+.csp-body textarea, .csp-body input[type="text"] {
+    width: 100%; box-sizing: border-box; margin: 0; padding: 10px 12px; border: none; border-radius: 8px;
+    background: var(--cs-bg); color: var(--cs-text); font: 400 var(--fs-md) var(--cs-body); outline: none;
+}
+.csp-body textarea { resize: none; display: block; }
+.csp-body textarea:focus, .csp-body input[type="text"]:focus { box-shadow: inset 0 0 0 1px var(--cs-gold); }
+.csp-k { margin: 14px 0 6px; color: var(--cs-sub); font-size: var(--fs-sm); }
+.csp-hints { display: flex; flex-direction: column; gap: 6px; }
+.csp-row { display: flex; align-items: center; gap: 6px; }
+.csp-no { flex: 0 0 1.4em; color: var(--cs-sub); font-size: var(--fs-sm); text-align: center; }
+.csp-row input { flex: 1; min-width: 0; }
+.csp-row button { flex: 0 0 40px; height: 40px; display: grid; place-items: center; padding: 0; background: none; border: none; color: var(--cs-sub); border-radius: 8px; overflow: hidden; }
+.csp-row button svg { width: 20px; height: 20px; }
+.csp-img img { width: 100%; height: 100%; object-fit: cover; }
+.csp-add { margin: 8px 0 0; min-height: 40px; padding: 0 4px; background: none; border: none; color: var(--cs-gold); font: 400 var(--fs-md) var(--cs-body); }
+.csp-ans { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+.csp-ans span { flex: 0 0 auto; color: var(--cs-sub); font-size: var(--fs-sm); }
