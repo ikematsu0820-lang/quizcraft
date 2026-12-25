@@ -119,6 +119,8 @@ App.Trial = {
         (this._botTimers || []).forEach(t => clearTimeout(t));
         this._botTimers = [];
         if (this._stRef) this._stRef.off();
+        if (this._plRef) { this._plRef.off(); this._plRef = null; }
+        this._hbTick = null;
         this.ov?.remove();
         this.ov = null;
         if (this.store) { this.store.listeners.length = 0; this.store = null; }
@@ -307,8 +309,39 @@ App.Trial = {
         this._done = {};
         this._stRef = this.db.ref(`rooms/${this.id}/status`);
         this._stRef.on('value', s => this.onStatus(s.val() || {}));
+        // 順位予想のヒット＆ブロー「順番」: 仮の参加者の番なら、でたらめな並びで1回予想（rank_pick.js）
+        const RPK = window.App.RankPick;
+        if (RPK && RPK.hbTurnOn(this.conf, this.q)) {
+            this._plRef = this.db.ref(`rooms/${this.id}/players`);
+            let ps = {};
+            this._hbTick = () => {
+                if (!this.bots || !this.ov || !this._st || !['reveal_q', 'answering'].includes(this._st.step)) return;
+                // 選択肢は司会者の画面で混ぜてあるので、司会者の問題（混ぜた後）で予想する
+                let q = this.q;
+                try { const HW = this.ov.querySelector('.tr-f-host').contentWindow; q = HW.App.Data.studioQuestions[HW.App.State.currentQIndex] || q; } catch (e) { /* noop */ }
+                const ts = RPK.hbState(q, this.conf, ps);
+                const b = this.BOTS.find(x => x.id === ts.cur);
+                const k = `hb:${ts.rows.length}`;
+                if (!b || this._done[k]) return;
+                this._done[k] = true;
+                this._botTimers.push(setTimeout(() => {
+                    // 待つ間に司会者が飛ばした・当たりが出た時は出さない
+                    const now = RPK.hbState(q, this.conf, ps);
+                    if (now.cur !== b.id || now.rows.length !== ts.rows.length) return;
+                    const L = (q.c || []).map((_, i) => String.fromCharCode(65 + i)).sort(() => Math.random() - 0.5).slice(0, ts.N).join('');
+                    const r = RPK.hitBlow(q, L);
+                    const list = RPK.hbList(ps[b.id]).concat(`${L}:${r.hit}:${r.blow}`);
+                    const upd = { hbLog: list, hbTries: list.length };
+                    if (r.hit === ts.N) Object.assign(upd, { lastAnswer: L, answerTime: Date.now() });
+                    this.db.ref(`rooms/${this.id}/players/${b.id}`).update(upd);
+                }, 1600));
+            };
+            this._plRef.on('value', s => { ps = s.val() || {}; if (this._hbTick) this._hbTick(); });
+        }
     },
     onStatus: function (st) {
+        this._st = st;
+        if (this._hbTick) this._hbTick();
         if (!this.bots || !this.ov) return;
         const q = this.q, conf = this.conf;
         // 数字予想: 仮の参加者の番なら、まだ選ばれていない項目を1つ選ぶ（近づけるルールで目標に近ければストップ）

@@ -588,3 +588,14 @@
 @media (max-width: 767px) {
     body:has(#host-control-view:not(.hidden)) #toast-container { top: calc(var(--hc-top-h, 156px) + 8px); }
 }
+
+/* ---------- 順位予想のヒット＆ブロー「順番」— 今の番・これまでの予想（rank_pick.js hostHb） ---------- */
+#host-control-view .console-card-wrapper > #hs-hb-turn { display: flex; flex-direction: column; gap: 6px; }
+#hs-hb-turn .hs-label { display: flex; align-items: center; gap: 8px; color: var(--qc-accent); }
+#hs-hb-turn .hb-skip { margin-left: auto; min-height: 36px; padding: 0 12px; background: var(--qc-s2); border: none; border-radius: 8px; color: var(--qc-text); font: inherit; font-size: var(--fs-sm); }
+#hs-hb-turn .hb-rows { display: flex; flex-direction: column; gap: 4px; max-height: 240px; overflow-y: auto; }
+#hs-hb-turn .hb-rows > div { display: flex; align-items: baseline; gap: 10px; padding: 8px 12px; border-radius: 8px; background: var(--qc-s1); font-size: var(--fs-sm); }
+#hs-hb-turn .hb-rows span { flex: 0 0 auto; max-width: 30%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--qc-text); }
+#hs-hb-turn .hb-rows i { flex: 1 1 auto; min-width: 0; font-style: normal; color: var(--qc-sub); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#hs-hb-turn .hb-rows b { flex: 0 0 auto; font-weight: 500; color: var(--qc-text); }
+#hs-hb-turn .hb-rows .win b { color: var(--qc-accent); }

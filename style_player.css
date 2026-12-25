@@ -2416,3 +2416,8 @@ body.pl-mon #player-lobby-msg .pl-lobby-lamp { margin-top: 20px; }
 /* 多答の開いた答えに当てた人の名前（2026-12-25 朝） */
 #player-game-view .pm-by, #player-game-view .result-list-by { margin-left: auto; padding-left: 8px; font-size: 12px; font-weight: 400; opacity: 0.8; white-space: nowrap; }
 #player-game-view .pm-dense .pm-by { display: none; }
+/* ヒット＆ブロー「順番」— 全員の予想（名前・中身・結果）。自分の行は少し明るく（rank_pick.js） */
+.rp-log-all { max-height: 32vh; overflow-y: auto; }
+.rp-log-all .rp-log-row i { width: auto; max-width: 28%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rp-log-all .rp-log-row.me { background: rgba(255, 255, 255, 0.1); }
+.player-sort-help.rp-myturn { color: #fbbf24; }

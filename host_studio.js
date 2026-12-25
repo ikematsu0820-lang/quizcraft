@@ -331,6 +331,7 @@ App.Studio = {
                 else if (bm && ['最終結果へ', '次のセットへ'].includes(bm.textContent) && bm.classList.contains('action-next') && this._nextLabel() !== bm.textContent) { bm.textContent = this._nextLabel(); if (this.syncMainButton) this.syncMainButton(); }
             }
             if (this._ng) this.processNumGamePick(players);
+            try { if (window.App.RankPick && window.App.RankPick.hostHb) window.App.RankPick.hostHb(players); } catch (e) { console.warn('hb turn', e); }
             if (this._pb) this.processPanelPick(players);
             if (this.currentStepId === 1) this.renderBetCount();
             const count = Object.keys(players).length;
@@ -1187,6 +1188,8 @@ App.Studio = {
         }
         this.currentStepId = stepId;
         this._hintAuto(stepId);
+        // 順位予想のヒット＆ブロー「順番」: 今の番とこれまでの予想（rank_pick.js hostHb）
+        setTimeout(() => { try { if (window.App.RankPick && window.App.RankPick.hostHb) window.App.RankPick.hostHb(); } catch (e) { console.warn('hb turn', e); } }, 0);
         if (stepId !== 4) document.getElementById('hc-flip')?.remove();
         if (stepId !== 1) document.getElementById('hc-bet')?.remove();
         this.setOpenAnswersButton(null); // 解答オープンは一斉解答の出題中/正解表示後だけ
