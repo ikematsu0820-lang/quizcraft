@@ -27,7 +27,8 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await p.screenshot({ path: `${OUT}/answer-wrap.png` });
   await p.keyboard.press('Enter'); await p.waitForTimeout(500);
   const q = await p.evaluate(() => { const q = (window.App.Data.createdQuestions || [])[0]; return q ? `追加=${JSON.stringify(q.correct)}` : '追加なし'; });
-  // 連想（スマホ）: 答えの欄を押すと、書く欄がキーボードの上に出る（欄を textarea にした時に外れていた）。「、」で分けない
+  // 連想（スマホ）: 答えの欄を押すと、書く欄が出る（欄を textarea にした時に外れていた）。「、」で分けない
+  //   2026-12-25 から連想は問題の表ごと浮かせて書く（#cs-pop）。それも書く欄に数える
   const p2 = await ctx.newPage(); await p2.route(/gstatic|googleapis\.com\/(?!css)|jsdelivr/, r => r.abort());
   await p2.goto(APP); await p2.waitForTimeout(800);
   await p2.evaluate(() => { window.App.State.currentShowId = 'S'; window.App.Ui.showView(window.App.Ui.views.selectType); }); await p2.waitForTimeout(300);
@@ -38,7 +39,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await p2.evaluate(() => document.querySelector('#creator-view [data-cm-step="answer"]')?.click()); await p2.waitForTimeout(500);
   const box = await p2.$('#creator-assoc-answer:visible');
   let dock = '欄なし';
-  if (box) { await box.scrollIntoViewIfNeeded(); await box.tap(); await p2.waitForTimeout(600); dock = await p2.evaluate(() => { const d = document.getElementById('edit-dock'); return d && !d.classList.contains('hidden') ? 'あり' : 'なし'; }); }
+  if (box) { await box.scrollIntoViewIfNeeded(); await box.tap(); await p2.waitForTimeout(600); dock = await p2.evaluate(() => { const d = document.getElementById('edit-dock'); return (d && !d.classList.contains('hidden')) || document.querySelector('#cs-pop .csp-ans input') === document.activeElement ? 'あり' : 'なし'; }); }
   console.log(`${r} | ${q} | 連想: 書く欄=${dock}`);
   await b.close();
 })();

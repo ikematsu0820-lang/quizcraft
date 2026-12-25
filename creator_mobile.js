@@ -1926,6 +1926,8 @@ window.App.EditDock = {
             if (moved) return;
             const el = e.target.closest && e.target.closest(this.SEL);
             if (!el || el.readOnly || el.disabled) return;
+            // 連想は問題の表ごと浮かせて書く（creator_script.js popEdit）
+            if (App.CreatorScript && App.CreatorScript.popOn && App.CreatorScript.popOn()) return;
             e.preventDefault(); // 元の欄には入らない（入ると端末が画面を動かす）
             this.open(el);
         }, { capture: true });
