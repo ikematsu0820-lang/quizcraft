@@ -828,6 +828,7 @@ App.RuleEngine = {
         }
         if (Number(c.answerSec) > 0 && this.can('answerSec', ctx).ok) tparts.push(`答える人は${c.answerSec}秒以内${c.answerSecOnExpire === 'pass' ? '（過ぎたら誤答にせず次へ）' : '（過ぎたら誤答）'}`);
         if (tparts.length) parts.push(tparts.join('・') + '。');
+        if (c.slideshow && c.slideNoReveal) parts.push('正解は出さず、問題だけが続く。');
         return parts.join('');
     },
 

@@ -16,27 +16,37 @@ window.App = window.App || {};
 App.Sound = {
     // 場面（並びがそのまま画面の並び）。where: m=モニター p=解答者のスマホ。def: 最初の音
     //   早押し・正解・不正解・残りわずか・時間切れの最初の音は道具の音（2026-12-25 持ち主「標準にして」）。
+    //   早押しの最初の音 chime は12/22に持ち主が選んだピン・ポーン（5d）。名前もピン・ポーン（2026-12-25 持ち主「追加ではなくデフォルトに」）。
+    //   ほかの場面の最初の音はなし（2026-12-25 持ち主「今回作成してない音源はデフォルトから削除」）。
     //   セットやサウンド編集の標準で音を選んでいる時はそちらが優先なので、選んだ人の音は変わらない。
     SCENES: [
         { key: 'seQNum', label: '第○問', group: '1問の流れ', where: 'm', def: '' },
         { key: 'bgmThinking', label: '出題中', group: '1問の流れ', where: 'm', def: '', bgm: true },
-        { key: 'seButton', label: '押した時', group: '1問の流れ', where: 'p', def: 'click' },
+        { key: 'seButton', label: '押した時', group: '1問の流れ', where: 'p', def: '' },
         { key: 'seBuzz', label: '早押し', group: '1問の流れ', where: 'm', def: 'chime' },
-        { key: 'seFlip', label: '解答オープン', group: '1問の流れ', where: 'm', def: 'flip' },
+        { key: 'seFlip', label: '解答オープン', group: '1問の流れ', where: 'm', def: '' },
         { key: 'seCorrect', label: '正解', group: '判定', where: 'mp', def: 'bell' },
         { key: 'seWrong', label: '不正解', group: '判定', where: 'mp', def: 'buzzer' },
         { key: 'seTick', label: '残りわずか', group: '時間', where: 'm', def: 'kachi', timer: true },
         { key: 'seTimeUp', label: '時間切れ', group: '時間', where: 'm', def: 'longbuzz', timer: true },
         { key: 'seResult', label: '結果発表', group: '発表', where: 'm', def: '' },
-        { key: 'seDrumroll', label: '順位の前', group: '発表', where: 'm', def: 'drumroll' },
-        { key: 'seFanfare', label: '優勝', group: '発表', where: 'm', def: 'fanfare' },
+        { key: 'seDrumroll', label: '順位の前', group: '発表', where: 'm', def: '' },
+        { key: 'seFanfare', label: '優勝', group: '発表', where: 'm', def: '' },
     ],
-    // 最初からある音（qc_sfx.js の名前 → 画面の名前）
+    // 最初からある音（qc_sfx.js の名前 → 画面の名前）— 12/22 に作った道具の音の5つだけ
     BUILTINS: [
-        ['chime', 'チャイム'], ['bell', '電気ベル'], ['buzzer', '電気ブザー'], ['kachi', 'メトロノーム'], ['longbuzz', '長いブザー'],
-        ['buzz', 'ピンポン'], ['correct', 'ピンポンピンポン'], ['wrong', 'ブブー'], ['flip', 'めくる'],
-        ['tick', 'ピッ'], ['timeup', 'ブー'], ['drumroll', 'ドラムロール'], ['fanfare', 'ファンファーレ'], ['click', 'クリック'],
+        ['chime', 'ピン・ポーン'], ['bell', '電気ベル'], ['buzzer', '電気ブザー'], ['kachi', 'メトロノーム'], ['longbuzz', '長いブザー'],
     ],
+    // 前に最初からあった合成の音（2026-12-25 外した）。保存したセットや標準に残っている時は、
+    //   同じ役の道具の音に読み替える。役の合う音が無い物はなし
+    OLD: { buzz: 'chime', correct: 'bell', wrong: 'buzzer', tick: 'kachi', timeup: 'longbuzz' },
+    // 前の値を今の値に（最初からある音で、今の一覧に無い物）
+    norm: function (v) {
+        if (typeof v !== 'string' || !v.startsWith('@b:')) return v;
+        const b = v.slice(3);
+        if (this.BUILTINS.some(([n]) => n === b)) return v;
+        return this.OLD[b] ? '@b:' + this.OLD[b] : '@none';
+    },
     KEYS: null,
 
     // アプリ全体の標準（sound_library/standard）— { key: { v, name } }
@@ -49,6 +59,7 @@ App.Sound = {
 
     // 値 → 画面の名前
     nameOf: function (v) {
+        v = this.norm(v);
         if (!v || v === '@none') return 'なし';
         if (v.startsWith('@b:')) return this.builtinName(v.slice(3));
         const it = this.pool.find(p => p.data === v);
@@ -60,7 +71,7 @@ App.Sound = {
     // 標準の値（標準が無ければ最初からある音）
     stdValue: function (key) {
         const s = this.std[key];
-        if (s && s.v) return s.v;
+        if (s && s.v) return this.norm(s.v);
         const sc = this.scene(key);
         return sc && sc.def ? '@b:' + sc.def : '@none';
     },
@@ -71,7 +82,7 @@ App.Sound = {
         const sc = this.scene(key);
         let v = typeof d[key] === 'string' ? d[key] : '';
         if (v.startsWith('@img:')) return { v: '@none', from: 'set' }; // 部屋の images から戻るまで鳴らさない
-        if (v) return { v, from: 'set' };
+        if (v) return { v: this.norm(v), from: 'set' };
         if (sc && sc.timer && !d.timerTickSound) return { v: '@none', from: 'std' };
         return { v: this.stdValue(key), from: 'std' };
     },
