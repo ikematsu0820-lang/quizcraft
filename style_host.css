@@ -6366,6 +6366,32 @@ body.tn-sub #test-subnav { display: flex; }
 #test-iframe-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: var(--view-dock-h); z-index: 99998; display: none; background: #000; }
 body.tn-sub #test-iframe-overlay { bottom: calc(var(--view-dock-h) + var(--tn-sub-h)); }
 #test-iframe-overlay iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
+/* モニター・解答者を見ている間の進行ボタン（司会者の画面のボタンの写し — host_core.js _showTestNavBar） */
+:root { --tn-main-h: 76px; }
+#test-mainbar {
+    position: fixed; left: 0; right: 0; bottom: var(--view-dock-h); z-index: 2147483647;
+    display: none; flex-direction: column; gap: 8px; padding: 12px 16px; box-sizing: border-box; background: #0e0e11;
+}
+body.tn-main #test-mainbar { display: flex; }
+body.tn-sub #test-mainbar { bottom: calc(var(--view-dock-h) + var(--tn-sub-h)); }
+#test-mainbar > * { width: 100%; max-width: 608px; margin: 0 auto; }
+#test-mainbar .hidden { display: none; }
+#test-mainbar .tn-main {
+    height: 52px; padding: 0 16px; border: none; border-radius: 14px;
+    background: var(--qc-accent); color: var(--qc-accent-ink); font-family: inherit; font-size: var(--fs-md); font-weight: 500; cursor: pointer;
+}
+#test-mainbar .tn-main.tn-quiet { background: var(--qc-s2); color: var(--qc-text); }
+#test-mainbar .tn-main.tn-stop { background: #c62828; color: #fff; }
+#test-mainbar .tn-main:disabled { opacity: 0.35; cursor: default; }
+#test-mainbar .tn-judge { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#test-mainbar .tn-judge.hidden { display: none; }
+#test-mainbar .tn-judge button { height: 52px; border: none; border-radius: 14px; color: #fff; font-family: inherit; font-size: var(--fs-lg); cursor: pointer; }
+#test-mainbar .tn-ok { background: #15803d; }
+#test-mainbar .tn-ng { background: #c62828; }
+/* 写しが出ている間は、モニター・解答者の枠をその分だけ上で止める（下が隠れないように） */
+body.tn-main #test-iframe-overlay { bottom: calc(var(--view-dock-h) + var(--tn-main-h)); }
+body.tn-main.tn-sub #test-iframe-overlay { bottom: calc(var(--view-dock-h) + var(--tn-sub-h) + var(--tn-main-h)); }
+body.tn-main:has(#test-mainbar .tn-judge:not(.hidden)):has(#test-mainbar .tn-main:not(.hidden)) { --tn-main-h: 136px; }
 
 /* 問題・正解の見出しの「未公開／公開中」（host_console.js paintShown）— 司会者だけが見ている間は、面を少し沈める */
 

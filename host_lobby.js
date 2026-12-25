@@ -97,6 +97,7 @@ App.HostLobby = {
                     <button type="button" role="radio" data-place="phone">スマホのみ</button>
                 </div>
                 <label class="hl-pmon hl-sfx"><span>モニターの効果音</span><input type="checkbox" class="hl-sfx-chk" checked></label>
+                <label class="hl-pmon hl-ttl"><span>タイトル</span><input type="checkbox" class="hl-ttl-chk" checked></label>
             </div>
             <p class="hl-hint"></p>`;
         // リハーサルは下の帯の「終える」1つで終える（上にも出ていて、終え方が2つあった 2026-12-24 確認 40）
@@ -134,6 +135,18 @@ App.HostLobby = {
             };
         });
         if (sfx) sfx.onchange = () => window.db.ref(`rooms/${code}/status`).update({ monitorSfx: sfx.checked ? null : false });
+        // タイトル: 外すと、モニターの待合室の画面に題名を出さない（部屋コード・QR・参加者はそのまま 2026-12-25 持ち主）
+        //   status.titleOff … true なら出さない。この端末で前に選んだ方を覚えておく
+        const ttl = box.querySelector('.hl-ttl-chk');
+        if (ttl) {
+            let off = false; try { off = localStorage.getItem('qc_title_off') === '1'; } catch (e) { }
+            ttl.checked = !off;
+            if (off) window.db.ref(`rooms/${code}/status`).update({ titleOff: true });
+            ttl.onchange = () => {
+                try { localStorage.setItem('qc_title_off', ttl.checked ? '0' : '1'); } catch (e) { }
+                window.db.ref(`rooms/${code}/status`).update({ titleOff: ttl.checked ? null : true });
+            };
+        }
         this.renderPlayers();
         this.renderHint();
     },

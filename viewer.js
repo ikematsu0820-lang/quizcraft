@@ -824,7 +824,7 @@ window.App.Viewer = {
 
                 mainText.innerHTML = `
                     <div class="tt-wrap" style="display:flex; flex-direction:column; align-items:${tItems}; justify-content:${tJustify}; height:100%; width:100%; padding:6cqh 5cqw; box-sizing:border-box; gap:4cqh;">
-                        <div class="tt-board" style="--tt-line:${lineColor}; background:${boardBg}; color:${titleColor}; text-align:${tAlign};">
+                        <div class="tt-board" style="--tt-line:${lineColor}; background:${boardBg}; color:${titleColor}; text-align:${tAlign};${st.titleOff ? ' display:none;' : ''}">
                             <div class="tt-title" style="font-size:${td.titleFontSize || '11cqh'}; color:${titleColor}; background:transparent; border:none; padding:0; width:auto; white-space:pre-wrap;">${esc(title).replace(/[／/]/g, '\u2060$&')}</div>
                         </div>
                         <div class="tt-room" style="color:${subColor};"><span>部屋コード</span><b style="color:${accent};">${esc(this.roomId)}</b></div>

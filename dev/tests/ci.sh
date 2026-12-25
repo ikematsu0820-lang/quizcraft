@@ -147,6 +147,8 @@ run saved_sort "並び順: 新しい順:うえお,あいう,いろは | 古い�
 run list_light "1回目: 前のセット,画像あり / saved_sets/S | 2回目: 前のセット,画像あり / 中身なし | 押す: saved_sets/S/k0 / 2問 | 出題: 前のセット（1問）,画像あり（2問） /"
 run cm_double_tap "2回: 写し0・入力・…1 | 戻ってすぐ: 写し0・入力・…1 | 戻る: 写し0・一覧・…1"
 run embed_choice_img "embed: 画像2・壊れ0・届いた022"
+run test_mainbar "司会:出ない 「」 元「第1問 開始」 judge:false | モニター:出る 「第1問 開始」 元「第1問 開始」 judge:false | 押した後:出る 「問題を表示する」 元「問題を表示する」 judge:false | 解答者:出る 「問題を表示する」"
+run lobby_title "board shown: none room: true"
 run saved_smooth "なめらか: 1回目 すぐ0件 並び\[新しい,古い\] | 日付を足す: number | 2回目 すぐ2件 並び\[新しい,古い\]"
 run card_grid "saved \[{\"c\":\[\"札1\",\"札2\",\"札3\",\"札4\",\"札5\"\],\"correct\":\[3\]}\]"
 run card_one_tap "ダウト1回タップ: 送った 1 | 択一1回タップ: 送った 1"

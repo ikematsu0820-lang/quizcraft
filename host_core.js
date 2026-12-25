@@ -709,6 +709,12 @@ window.App._showTestNavBar = function (testId, playerCount) {
     const sub = document.createElement('div');
     sub.id = 'test-subnav';
     sub.innerHTML = Array.from({ length: playerCount }, (_, i) => `<button type="button" data-p="${i}">テスト${i + 1}</button>`).join('');
+    // モニター・解答者を見ている間も、司会の進行ボタン（と〇✕）を帯のすぐ上に（2026-12-25 持ち主: リハーサル中に司会へ戻らずに進めたい）
+    //   司会者の画面のボタンの写し。押すと元のボタンを押す。元が出ている時だけ出す（文字・押せるかも元のまま）
+    const mainbar = document.createElement('div');
+    mainbar.id = 'test-mainbar';
+    mainbar.innerHTML = `<div class="tn-judge"><button type="button" class="tn-ok" aria-label="正解">〇</button><button type="button" class="tn-ng" aria-label="不正解">✕</button></div><button type="button" class="tn-main"></button>`;
+    document.body.appendChild(mainbar);
     document.body.appendChild(sub);
     document.body.appendChild(nav);
 
@@ -728,12 +734,46 @@ window.App._showTestNavBar = function (testId, playerCount) {
         document.body.classList.toggle('tn-sub', cur === 'player');
     };
 
+    const shown = (el) => !!el && !el.classList.contains('hidden') && getComputedStyle(el).display !== 'none';
+    const srcMain = () => document.getElementById('console-btn-phase-main');
+    const srcJudge = () => document.getElementById('hc-judge');
+    const mMain = mainbar.querySelector('.tn-main'), mOk = mainbar.querySelector('.tn-ok'), mNg = mainbar.querySelector('.tn-ng');
+    let syncTimer = null;
+    const syncBar = () => {
+        const away = cur !== 'host';
+        const m = srcMain(), j = srcJudge();
+        const mOn = away && shown(m);
+        const ok = j && j.querySelector('.hc-judge-ok'), ng = j && j.querySelector('.hc-judge-ng');
+        const jOn = away && shown(j) && (shown(ok) || shown(ng));
+        mMain.classList.toggle('hidden', !mOn);
+        if (mOn) {
+            if (mMain.textContent !== m.textContent) mMain.textContent = m.textContent;
+            mMain.disabled = !!m.disabled || m.classList.contains('is-off');
+            // 元が控えめな色（判定中など）の時は写しも控えめに、止める時は赤（host_shell.css と同じ決まり）
+            const hv = document.getElementById('host-control-view');
+            mMain.classList.toggle('tn-quiet', m.classList.contains('action-quiet') || !!(hv && hv.matches('.hc-judging, .hc-hint-first')));
+            mMain.classList.toggle('tn-stop', m.classList.contains('action-stop'));
+        }
+        mainbar.querySelector('.tn-judge').classList.toggle('hidden', !jOn);
+        if (jOn) { mOk.classList.toggle('hidden', !shown(ok)); mNg.classList.toggle('hidden', !shown(ng)); }
+        document.body.classList.toggle('tn-main', mOn || jOn);
+    };
+    const watchBar = (on) => {
+        clearInterval(syncTimer); syncTimer = null;
+        if (on) syncTimer = setInterval(syncBar, 250);
+        syncBar();
+    };
+    mMain.onclick = () => { const m = srcMain(); if (m && !mMain.disabled) m.click(); setTimeout(syncBar, 50); };
+    mOk.onclick = () => { const b = srcJudge() && srcJudge().querySelector('.hc-judge-ok'); if (b) b.click(); setTimeout(syncBar, 50); };
+    mNg.onclick = () => { const b = srcJudge() && srcJudge().querySelector('.hc-judge-ng'); if (b) b.click(); setTimeout(syncBar, 50); };
+
     const end = async () => {
         if (!await window.App.Dialog.confirm('リハーサルを終えてメニューへ', { ok: 'リハーサルを終える' })) return;
         try { window.db.ref(`rooms/${testId}/status`).update({ step: 'host_ended' }); } catch (e) { /* noop */ }
         try { window.App.State.currentRoomId = null; } catch (e) { /* noop */ }
-        [nav, sub, iframeOverlay].forEach(el => el.remove());
-        document.body.classList.remove('tn-on', 'tn-sub');
+        clearInterval(syncTimer); syncTimer = null;
+        [nav, sub, mainbar, iframeOverlay].forEach(el => el.remove());
+        document.body.classList.remove('tn-on', 'tn-sub', 'tn-main');
         window.App.TestNav = null;
         const tog = document.getElementById('unified-toggle-container');
         if (tog) tog.style.display = 'flex';
@@ -744,6 +784,7 @@ window.App._showTestNavBar = function (testId, playerCount) {
         if (tab === 'player' && typeof idx === 'number' && idx >= 0 && idx < playerCount) lastPlayer = idx;
         cur = tab;
         paint();
+        watchBar(tab !== 'host');
         if (tab === 'host') {
             iframeOverlay.style.display = 'none';
             return;
