@@ -1,5 +1,5 @@
 // 確認用。node dev/tests/sound_builtin_files.js で動かし、写真は dev/tests/out/ に出る
-// 最初からある音に足した録音風の5つ（チャイム・電気ベル・電気ブザー・メトロノーム・長いブザー）が一覧に出て、鳴らしても止まらないか
+// 最初からある音に足した録音風の5つ（チャイム・電気ベル・電気ブザー・メトロノーム・長いブザー）が一覧に出て、鳴らしても止まらないか。早押し・正解・不正解・残りわずか・時間切れの最初の音がこの5つか
 const path = require('path'); const fs = require('fs'); const http = require('http');
 const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
 const ROOT = path.resolve(__dirname, '../..');
@@ -38,7 +38,11 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
   // 聞くボタン（@b:chime）
   await p.evaluate(() => { const i = [...document.querySelectorAll('#snd-sheet .snd-opt')].findIndex(o => o.textContent.includes('チャイム')); document.querySelectorAll('#snd-sheet .snd-opt')[i].querySelector('.snd-play').click(); });
   await p.waitForTimeout(300);
+  // 場面の最初の音（標準を選んでいない時）が道具の音になっているか（2026-12-25）
+  const defs = await p.evaluate(() => ['seBuzz', 'seCorrect', 'seWrong', 'seTick', 'seTimeUp'].map(k => window.App.Sound.stdValue(k)).join(','));
+  const defOk = defs === '@b:chime,@b:bell,@b:buzzer,@b:kachi,@b:longbuzz';
+  console.log('defaults', defOk, defs);
   console.log('errors', errs);
   await b.close(); srv.close();
-  process.exit(errs || !loaded.every(s => !s.endsWith('none')) || !want.every(w => listed.includes(w)) ? 1 : 0);
+  process.exit(errs || !defOk || !loaded.every(s => !s.endsWith('none')) || !want.every(w => listed.includes(w)) ? 1 : 0);
 })();

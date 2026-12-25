@@ -15,16 +15,18 @@ window.App = window.App || {};
 
 App.Sound = {
     // 場面（並びがそのまま画面の並び）。where: m=モニター p=解答者のスマホ。def: 最初の音
+    //   早押し・正解・不正解・残りわずか・時間切れの最初の音は道具の音（2026-12-25 持ち主「標準にして」）。
+    //   セットやサウンド編集の標準で音を選んでいる時はそちらが優先なので、選んだ人の音は変わらない。
     SCENES: [
         { key: 'seQNum', label: '第○問', group: '1問の流れ', where: 'm', def: '' },
         { key: 'bgmThinking', label: '出題中', group: '1問の流れ', where: 'm', def: '', bgm: true },
         { key: 'seButton', label: '押した時', group: '1問の流れ', where: 'p', def: 'click' },
-        { key: 'seBuzz', label: '早押し', group: '1問の流れ', where: 'm', def: 'buzz' },
+        { key: 'seBuzz', label: '早押し', group: '1問の流れ', where: 'm', def: 'chime' },
         { key: 'seFlip', label: '解答オープン', group: '1問の流れ', where: 'm', def: 'flip' },
-        { key: 'seCorrect', label: '正解', group: '判定', where: 'mp', def: 'correct' },
-        { key: 'seWrong', label: '不正解', group: '判定', where: 'mp', def: 'wrong' },
-        { key: 'seTick', label: '残りわずか', group: '時間', where: 'm', def: 'tick', timer: true },
-        { key: 'seTimeUp', label: '時間切れ', group: '時間', where: 'm', def: 'timeup', timer: true },
+        { key: 'seCorrect', label: '正解', group: '判定', where: 'mp', def: 'bell' },
+        { key: 'seWrong', label: '不正解', group: '判定', where: 'mp', def: 'buzzer' },
+        { key: 'seTick', label: '残りわずか', group: '時間', where: 'm', def: 'kachi', timer: true },
+        { key: 'seTimeUp', label: '時間切れ', group: '時間', where: 'm', def: 'longbuzz', timer: true },
         { key: 'seResult', label: '結果発表', group: '発表', where: 'm', def: '' },
         { key: 'seDrumroll', label: '順位の前', group: '発表', where: 'm', def: 'drumroll' },
         { key: 'seFanfare', label: '優勝', group: '発表', where: 'm', def: 'fanfare' },

@@ -184,7 +184,7 @@ W=1280 run early_correct_btn "same=true early=true overlap=false afterTap=reveal
 run choice_change_btn "answered .*change=1/1 . next0 .*reveal_player .*change=0/0 . next1 .*change=0/0"
 run turn_back_auto "back: step=2 turn=人a host=\([0-9.]*\) player=\1 .*re-answer correct: .*\"a\":\[[0-9],\"win\"\]"
 run sw_offline "電波なし: 見た目あり 動きあり"
-run sound_builtin_files "listed true"
+run sound_builtin_files "defaults true"
 wait
 for f in "$OUT"/*; do cat "$f"; grep -q "^NG" "$f" && fail=1; done
 exit $fail
