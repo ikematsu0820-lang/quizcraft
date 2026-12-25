@@ -1384,6 +1384,7 @@ App.Studio = {
                 break;
 
             case 2: // 出題中 (Question Display)
+                this._nrJudged = null; // 正解の発表なし: この問題でもう判定したかの印
                 // 正解表示・結果発表をそれぞれ済ませたかの印（どの解答権でも、この問題の分を新しく）
                 this._answersOpened = false;
                 this._correctShown = false;
@@ -5276,9 +5277,10 @@ App.Studio = {
         const isNormalFreeWritten = (config.mode === 'normal' && q.type === 'free_written');
         const answerAttempts = config.answerAttempts || 'single';
         // 1人が正解して問題が終わる形（順番・指名で答えが1つ）は、正解したら時計を止める（前は動き続けた）
+        //   正解の発表なしのスライドショーは、問題の時計は止めない（時間どおりに次の問題へ）
         if (isCorrect && ['turn', 'nominate'].includes(config.mode) && !/^(multi|ranking|assoc)/.test(q.type || '') && !(q.type === 'choice' && (q.mode === 'dobon' || q.mode === 'multi' || q.multi))) {
             this.clearAnswerTimer();
-            this.pauseTimer();
+            if (!this._slideNoReveal()) this.pauseTimer();
         }
 
         window.db.ref(`rooms/${roomId}/players/${playerId}`).once('value', snap => {
@@ -5556,7 +5558,9 @@ App.Studio = {
                     }
                 } else if (!isDobon && !shouldAdvanceInQuestion) {
                     // 1問1人（誤答後「終了」）: 今の人が答えたらこの問題は終わり。次の問題は次の人から
-                    if (!this.turnAdvancedThisQ) {
+                    //   正解の発表なしは、時間まで同じ問題のまま — 判定した人の行のまま、〇✕はもう出さない（次の人は goNext で回る）
+                    if (this._slideNoReveal()) this._nrJudged = App.State.currentQIndex;
+                    if (!this.turnAdvancedThisQ && !this._slideNoReveal()) {
                         this.turnIndex = (this.turnIndex + 1) % this.turnOrder.length;
                         this.turnAdvancedThisQ = true;
                     }
@@ -6186,6 +6190,8 @@ App.Studio = {
         // スライドショーの「正解の発表: なし」— 時間が来たら、その場で判定して次の問題へ（間を置かない。5秒×12問でちょうど1分）
         //   自動の進行を止めている時は、司会者が押す
         if (this._slideNoReveal() && stepAtExpire === 2 && window.App.SlideFlow && window.App.SlideFlow.on() && !window.App.SlideFlow.paused) {
+            this.clearAnswerTimer();
+            window.db.ref(`rooms/${roomId}/status`).update({ currentAnswerer: null, currentAnswererName: null }); // 最後の問題のあとも「解答中」が残っていた
             this.setStep(5);
             return;
         }
