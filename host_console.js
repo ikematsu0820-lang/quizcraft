@@ -218,8 +218,10 @@ App.HostConsole = {
         // 答えで開くパネルは、マスを押すと正解なので、下は✕だけ
         const pbSay = !!(pb && pb.say && !pb.finished);
         const pbWho = (pbSel || pbSay) && S.pbAnswerer ? S.pbAnswerer() : null;
+        // 正解の発表なしのスライドショー（順番）は、1問に1人だけ判定する — 判定したあとは時間まで〇✕を出さない
+        const nrDone = !!(S && S._slideNoReveal && S._slideNoReveal() && S._nrJudged === window.App.State.currentQIndex);
         const show = pb ? !!pbWho
-            : can && [2, 3].includes(step) && !(S && S._ng) && !auto && !tpOn;
+            : can && [2, 3].includes(step) && !(S && S._ng) && !auto && !tpOn && !nrDone;
         if (show && bar.classList.contains('hidden')) this._judgeShownAt = Date.now();
         bar.classList.toggle('hidden', !show);
         // 〇✕だけ。「一覧外の正解」の文字と「既出」のボタンはやめた（司会者が分かっている 2026-12-22 持ち主の指示）
@@ -512,7 +514,8 @@ App.HostConsole = {
         const S = this.S();
         const qOn = stepId >= 2;
         // 番号を表示中（第2問の前など）は、前の問題の「正解を表示した」印が残っていても未公開（前は第2問の番号の時に「公開中」と出ていた）
-        const cOn = stepId >= 2 && (!!(S && S._correctShown) || stepId === 5 || stepId === 7);
+        //   正解の発表なしのスライドショーは、正解をモニターに出さないので未公開のまま
+        const cOn = stepId >= 2 && (!!(S && S._correctShown) || stepId === 5 || stepId === 7) && !(S && S._slideNoReveal && S._slideNoReveal());
         // 一問一答の「読み上げ」— 問題文は画面に出ないので、札は「読み上げ」、文字は大きく（2026-12-22 持ち主と決めた）
         const curQ = (window.App.Data.studioQuestions || [])[window.App.State.currentQIndex || 0];
         const read = !!(S && S.readAloudOn && S.readAloudOn(curQ));

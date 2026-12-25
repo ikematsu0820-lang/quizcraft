@@ -692,6 +692,15 @@ window.App.Viewer = {
         const RPK = window.App.RankPick;
         if (!(RPK && q && q.rp === 'hb' && ['question', 'answering', 'reveal_q', 'closed'].includes(st.step))) { if (el) el.remove(); return; }
         const esc = (t) => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+        // 順番の時は、出た順に予想の中身と何ヒット何ブローか・次の番（2026-12-25 持ち主）
+        if (RPK.hbTurnOn(this.config || {}, q)) {
+            const ts = RPK.hbState(q, this.config || {}, this._players || {});
+            if (!el) { el = document.createElement('div'); el.id = 'viewer-hb-board'; stage.appendChild(el); }
+            el.classList.add('hb-turn');
+            const head = ts.win ? `<div class="hb-head win">当たり <b>${esc(ts.winName)}</b></div>` : ts.cur ? `<div class="hb-head">次は <b>${esc(ts.curName)}</b></div>` : '';
+            el.innerHTML = head + ts.rows.slice(-6).map(r => `<div class="${r.pid === ts.win && r.hit === ts.N ? 'win' : ''}"><span>${esc(r.name)}</span><i>${r.skip ? 'パス' : esc(RPK.hbText(q, r.ans))}</i><b>${r.skip ? '' : r.hit === ts.N ? '当たり' : `${r.hit}ヒット ${r.blow}ブロー`}</b></div>`).join('');
+            return;
+        }
         const rows = Object.values(this._players || {}).filter(p => p && p.name && Array.isArray(p.hbLog) && p.hbLog.length).map(p => {
             const [, hit, blow] = String(p.hbLog[p.hbLog.length - 1]).split(':').map(Number);
             const win = p.lastAnswer !== null && p.lastAnswer !== undefined && RPK.isCorrect(q, p.lastAnswer);

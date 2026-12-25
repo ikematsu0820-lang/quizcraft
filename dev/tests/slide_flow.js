@@ -21,9 +21,10 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await h.waitForTimeout(500);
   const before = await h.evaluate(() => !!document.getElementById('slide-flow-toggle'));
   await h.evaluate(() => document.getElementById('console-btn-phase-main').click());
-  const seen = [];
+  const seen = []; let fill = false;
   for (let i = 0; i < 100; i++) {
-    const s = await h.evaluate((room) => { const b = document.getElementById('console-btn-phase-main'); const st = window.__fakeDb._get(`rooms/${room}/status`) || {}; return { q: App.State.currentQIndex, label: b ? b.textContent.trim() : '', step: st.step }; }, room);
+    const s = await h.evaluate((room) => { const b = document.getElementById('console-btn-phase-main'); const st = window.__fakeDb._get(`rooms/${room}/status`) || {}; return { q: App.State.currentQIndex, label: b ? b.textContent.trim() : '', step: st.step, fill: !!(b && b.classList.contains('sf-run') && getComputedStyle(b, '::after').content !== 'none') }; }, room);
+    if (s.label === '次の問題へ' && s.fill) fill = true; // 押さなくても進む印（ボタンが塗られていく）
     if (s.step === 'reveal_q') await h.evaluate((room) => { const p = window.__fakeDb._get(`rooms/${room}/players/x1`) || {}; if (!p.lastAnswer) window.__fakeDb.ref(`rooms/${room}/players/x1`).update({ lastAnswer: App.State.currentQIndex === 0 ? 'a' : 'b' }); }, room);
     const k = `Q${s.q + 1}:${s.label}`;
     if (seen[seen.length - 1] !== k) seen.push(k);
@@ -35,6 +36,6 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   // 止めると進まない
   await h.evaluate(() => document.getElementById('slide-flow-toggle').click());
   const stopped = await h.evaluate(() => document.getElementById('slide-flow-toggle').textContent);
-  console.log(`札: ${label} | 開始前の切り替え ${before} | 進み: ${seen.join(' → ')} | ${toggle} | 赤井 ${score}点 | 押すと ${stopped}`);
+  console.log(`札: ${label} | 開始前の切り替え ${before} | 進み: ${seen.join(' → ')} | ${toggle} | 赤井 ${score}点 | 押すと ${stopped} | 塗り ${fill}`);
   await b.close();
 })();

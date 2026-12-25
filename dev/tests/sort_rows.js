@@ -31,7 +31,8 @@ const path = require('path');
     const glow = document.querySelectorAll('.sort-rank-box.sort-next').length;
     // 番号の四角もボタンになった（2026-12-24 キーボードで付けられるように）— 行の操作の数には入れない
     const btns = rows.map(row => [...row.querySelectorAll('button')].filter(x => x.offsetParent && !x.classList.contains('sort-rank-box')).map(x => x.className).join());
-    const more = btns.every(s => s === 'row-more in-box,row-del'); // 「…」は入力欄の中、× は枠の外（2026-12-13）
+    // 行の「画像」「✕」は、行を押すと浮く表の中に移した（入力画面では出さない 2026-12-25 持ち主 — creator_script.js popEdit）
+    const more = btns.every(s => s === '');
     // 番号の四角は選択式の正解の四角と同じ大きさ（2026-12-20 — 前は並べ替えだけ 56px で大きかった）
     const box = rows[0].querySelector('.sort-rank-box').getBoundingClientRect();
     const probe = document.createElement('div'); probe.className = 'choice-mark-box'; rows[0].appendChild(probe);

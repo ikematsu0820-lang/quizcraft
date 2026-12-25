@@ -102,7 +102,6 @@ function playerScene(key, opts = {}) {
     if (k === 'none') return false;
     if (k === 'file') { decodeSound(v); playSound(v); return true; }
     if (opts.fileOnly) return false;
-    if (v === '@b:click') { buzzClickSound(); return true; }
     return !!(window.App.Sfx && window.App.Sfx.play(v.slice(3)));
 }
 // アプリ全体の標準の音も先にデコードしておく
@@ -145,23 +144,6 @@ function buzzHaptic() {
             document.body.appendChild(_hapticSwitch);
         }
         _hapticSwitch.click();
-    } catch (e) { /* noop */ }
-}
-function buzzClickSound() {
-    const ctx = getAudioCtx();
-    if (!ctx) return;
-    try {
-        if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-        const t = ctx.currentTime;
-        const o = ctx.createOscillator();
-        const g = ctx.createGain();
-        o.type = 'square';
-        o.frequency.setValueAtTime(880, t);
-        o.frequency.exponentialRampToValueAtTime(330, t + 0.09);
-        g.gain.setValueAtTime(0.18, t);
-        g.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
-        o.connect(g); g.connect(ctx.destination);
-        o.start(t); o.stop(t + 0.13);
     } catch (e) { /* noop */ }
 }
 function buzzRipple(btn, x, y) {

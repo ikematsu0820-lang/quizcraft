@@ -891,3 +891,9 @@ img.q-photo.rv-img-zoom { transform: scale(3.2); }
 @keyframes dtBoomStamp { 0% { transform: rotate(-6deg) scale(2.6); opacity: 0; } 30% { transform: rotate(-6deg) scale(1); opacity: 1; } 80% { transform: rotate(-6deg) scale(1); opacity: 1; } 100% { transform: rotate(-6deg) scale(0.9); opacity: 0; } }
 .choice-item.dt-rest { opacity: 0.38; filter: saturate(0.6); }
 .choice-item.dt-rest.dt-trap { opacity: 0.6; }
+/* 順位予想のヒット＆ブロー「順番」— 出た順に予想の中身と結果・次の番（viewer.js hbBoard） */
+#viewer-hb-board.hb-turn { min-width: 46cqw; max-width: 62cqw; }
+#viewer-hb-board.hb-turn span { flex: 0 0 auto; max-width: 14cqw; }
+#viewer-hb-board.hb-turn i { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #d4d4d8; }
+#viewer-hb-board .hb-head { color: #a1a1aa; }
+#viewer-hb-board .hb-head b { color: var(--th-accent, #f59e0b); }

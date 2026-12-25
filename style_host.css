@@ -5582,11 +5582,11 @@ body:not(:has(#player-game-view:not(.hidden))) #toast-container { --color-primar
 :is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) #creator-form-container *,
 :is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) #creator-monitor-q-area { outline: none !important; }
 /* 問題文の欄 — 凹んだ黒い窓。入力中だけ下にアンバーの線 */
-:is(#creator-view.cm-on.cm-edit:not(:has(#creator-assoc-answer)), #creator-view.cp-on:not(.cp-design)) #creator-monitor-q-area {
+:is(#creator-view.cm-on.cm-edit:not(.cs-pop-on), #creator-view.cp-on:not(.cp-design)) #creator-monitor-q-area {
     border: none !important; background: var(--fm-q-bg, #09090b) !important; border-radius: 10px !important;
     box-shadow: var(--fm-q-sh, inset 0 2px 6px rgba(0, 0, 0, 0.85)) !important;
 }
-:is(#creator-view.cm-on.cm-edit:not(:has(#creator-assoc-answer)), #creator-view.cp-on:not(.cp-design)) #creator-monitor-q-area:focus-within { box-shadow: var(--fm-q-sh-f, inset 0 2px 6px rgba(0, 0, 0, 0.85), inset 0 -2px 0 #c9a24a) !important; }
+:is(#creator-view.cm-on.cm-edit:not(.cs-pop-on), #creator-view.cp-on:not(.cp-design)) #creator-monitor-q-area:focus-within { box-shadow: var(--fm-q-sh-f, inset 0 2px 6px rgba(0, 0, 0, 0.85), inset 0 -2px 0 #c9a24a) !important; }
 #creator-view.cm-on.cm-edit #question-text { text-shadow: none !important; }
 #creator-view.cm-on.cm-edit #question-text::placeholder { color: #5e5e67 !important; }
 #creator-view.cm-on.cm-edit .qimg-pick { border: none !important; background: #1f1f24 !important; color: #c9c9cf !important; }
@@ -5598,7 +5598,7 @@ body:not(:has(#player-game-view:not(.hidden))) #toast-container { --color-primar
 #creator-view.cm-on.cm-edit :is(.multi-row, .choice-row, .sort-row, .assoc-row) .choice-frame,
 #creator-view.cm-on.cm-edit :is(.multi-row, .choice-row, .sort-row, .assoc-row) .row-frame { border: none !important; background: transparent !important; box-shadow: none !important; }
 /* 入力欄 — 枠なしの凹み。入力中だけ下にアンバーの線 */
-#creator-view.cm-on.cm-edit:not(:has(#creator-assoc-answer)) #creator-form-container :is(.row-input, .choice-text-input, .multi-text-input, .sort-text-input, .assoc-text-input, input[type="text"]) {
+#creator-view.cm-on.cm-edit:not(.cs-pop-on) #creator-form-container :is(.row-input, .choice-text-input, .multi-text-input, .sort-text-input, .assoc-text-input, input[type="text"]) {
     border: none !important; background: #09090b !important; color: #ececef !important;
     box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.85) !important; border-radius: 8px !important;
 }
@@ -5900,9 +5900,9 @@ body:has(.qd-ov, .im-ov) :is(#unified-toggle-container, #test-nav, #test-subnav)
 :is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) #creator-monitor-preview,
 :is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) #creator-monitor-flexwrap,
 :is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) #creator-outside-opts { background: transparent !important; border: none !important; box-shadow: none !important; }
-#creator-view.cm-on.cm-edit:not(:has(#creator-assoc-answer)) #creator-monitor-q-area,
-#creator-view.cm-on.cm-edit:not(:has(#creator-assoc-answer)) #creator-form-container :is(.row-input, .choice-text-input, .multi-text-input, .sort-text-input, .assoc-text-input, input[type="text"]),
-#creator-view.cm-on.cm-edit:not(:has(#creator-assoc-answer)) #creator-outside-opts :is(input[type="text"], textarea.ans-ta, input[type="number"]) {
+#creator-view.cm-on.cm-edit:not(.cs-pop-on) #creator-monitor-q-area,
+#creator-view.cm-on.cm-edit:not(.cs-pop-on) #creator-form-container :is(.row-input, .choice-text-input, .multi-text-input, .sort-text-input, .assoc-text-input, input[type="text"]),
+#creator-view.cm-on.cm-edit:not(.cs-pop-on) #creator-outside-opts :is(input[type="text"], textarea.ans-ta, input[type="number"]) {
     background: #0b0b0e !important; border: 1px solid #3d3d46 !important; box-shadow: none !important;
 }
 #creator-view.cm-on.cm-edit #creator-monitor-q-area:focus-within,
@@ -6378,7 +6378,7 @@ body.tn-sub #test-mainbar { bottom: calc(var(--view-dock-h) + var(--tn-sub-h)); 
 #test-mainbar > * { width: 100%; max-width: 608px; margin: 0 auto; }
 #test-mainbar .hidden { display: none; }
 #test-mainbar .tn-main {
-    height: 52px; padding: 0 16px; border: none; border-radius: 14px;
+    position: relative; overflow: hidden; height: 52px; padding: 0 16px; border: none; border-radius: 14px;
     background: var(--qc-accent); color: var(--qc-accent-ink); font-family: inherit; font-size: var(--fs-md); font-weight: 500; cursor: pointer;
 }
 #test-mainbar .tn-main.tn-quiet { background: var(--qc-s2); color: var(--qc-text); }
