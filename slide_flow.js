@@ -14,6 +14,7 @@ App.SlideFlow = {
     //   解答の表示（4）は、だれも答えていなければすぐ正解へ
     WAIT: { 1: 1200, 2: 800, 4: 2500, 5: 3500 },
     WAIT_NO_ANSWER: 1000,
+    WAIT_FIRST: 3000,
     paused: false,
     _t: null,
     _last: { key: null, at: 0 },
@@ -74,7 +75,9 @@ App.SlideFlow = {
         const dlg = document.querySelector('.qd-ok');
         if (dlg && dlg.offsetParent) { this.mark(null); this._last.at = Date.now(); return; }
         if (btn.disabled || btn.classList.contains('hidden') || !btn.offsetParent) { this.mark(null); return; }
-        const wait = step === 4 && !this.anyAnswer() ? this.WAIT_NO_ANSWER : (this.WAIT[step] || 2500);
+        // 最初の問題の前（第1問）は少し長く — 始める前に解答者の画面へ移る間（リハーサルで入ってすぐ始まった 2026-12-25 持ち主）
+        const wait = step === 1 && !(window.App.State.currentQIndex || 0) ? this.WAIT_FIRST
+            : step === 4 && !this.anyAnswer() ? this.WAIT_NO_ANSWER : (this.WAIT[step] || 2500);
         this.mark(key, wait);
         if (Date.now() - this._last.at < wait) return;
         this._last.at = Date.now() + 600;
