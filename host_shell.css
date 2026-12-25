@@ -315,7 +315,7 @@
     font-size: var(--fs-xs); line-height: 22px; white-space: nowrap;
 }
 #host-control-view .desk-row .dr-st { order: 4; flex: 0 0 auto; color: var(--qc-accent); font-size: var(--fs-xs); white-space: nowrap; }
-#host-control-view .desk-row .dr-mark { order: 5; flex: 0 0 20px; font-size: var(--fs-md); font-weight: 500; text-align: center; }
+#host-control-view .desk-row .dr-mark { order: 5; flex: 0 0 auto; min-width: 20px; white-space: nowrap; font-size: var(--fs-md); font-weight: 500; text-align: center; }
 #host-control-view .desk-row.is-open { background: var(--qc-accent-soft); }
 #host-control-view .desk-row.is-win .dr-mark { color: var(--qc-good); }
 #host-control-view .desk-row.is-part .dr-mark { color: var(--qc-accent); }
