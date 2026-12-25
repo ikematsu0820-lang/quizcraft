@@ -1,5 +1,5 @@
 // 確認用。node dev/tests/sound_builtin_files.js で動かし、写真は dev/tests/out/ に出る
-// 最初からある音に足した録音風の5つ（チャイム・電気ベル・電気ブザー・メトロノーム・長いブザー）が一覧に出て、鳴らしても止まらないか。早押し・正解・不正解・残りわずか・時間切れの最初の音がこの5つか
+// 最初からある音に足した録音風の5つ（ピン・ポーン・電気ベル・電気ブザー・メトロノーム・長いブザー）が一覧に出て、鳴らしても止まらないか。早押し・正解・不正解・残りわずか・時間切れの最初の音がこの5つか
 const path = require('path'); const fs = require('fs'); const http = require('http');
 const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
 const ROOT = path.resolve(__dirname, '../..');
@@ -27,7 +27,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
   await p.evaluate(() => window.App.SoundLibrary.openSheet('seBuzz', 'std')); await p.waitForTimeout(400);
   await p.screenshot({ path: OUT + '/sbf-1.png' });
   const listed = await p.evaluate(() => [...document.querySelectorAll('#snd-sheet .snd-opt-name')].map(e => e.textContent.trim()));
-  const want = ['チャイム', '電気ベル', '電気ブザー', 'メトロノーム', '長いブザー'];
+  const want = ['ピン・ポーン', '電気ベル', '電気ブザー', 'メトロノーム', '長いブザー'];
   console.log('listed', want.every(w => listed.includes(w)), listed.slice(0, 6).join('/'));
   // 読み込みと再生
   await p.evaluate(() => { window.App.Sfx.unlock(); });
@@ -36,7 +36,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
   console.log('loaded', loaded.join(' '));
   for (const k of names) { await p.evaluate(k => window.App.Sfx.play(k, { vol: 1 }), k); await p.waitForTimeout(100); }
   // 聞くボタン（@b:chime）
-  await p.evaluate(() => { const i = [...document.querySelectorAll('#snd-sheet .snd-opt')].findIndex(o => o.textContent.includes('チャイム')); document.querySelectorAll('#snd-sheet .snd-opt')[i].querySelector('.snd-play').click(); });
+  await p.evaluate(() => { const i = [...document.querySelectorAll('#snd-sheet .snd-opt')].findIndex(o => o.textContent.includes('ピン・ポーン')); document.querySelectorAll('#snd-sheet .snd-opt')[i].querySelector('.snd-play').click(); });
   await p.waitForTimeout(300);
   // 場面の最初の音（標準を選んでいない時）が道具の音になっているか（2026-12-25）
   const defs = await p.evaluate(() => ['seBuzz', 'seCorrect', 'seWrong', 'seTick', 'seTimeUp'].map(k => window.App.Sound.stdValue(k)).join(','));
