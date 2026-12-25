@@ -976,7 +976,7 @@ App.PanelBoard = {
         const row = document.createElement('div');
         row.className = 'pb-row';
         row.style.cssText = 'display:flex; align-items:center; gap:4px; min-width:0;';
-        const inp = 'height:24px !important; min-height:0; margin:0; padding:0 6px !important; background:rgba(255,255,255,0.06) !important; border:1px solid #334155 !important; border-radius:4px; color:#fff; font-size:var(--fs-sm);';
+        const inp = 'height:24px !important; min-height:0; margin:0; padding:0 6px !important; background:var(--pb-in-bg, rgba(255,255,255,0.06)) !important; border:var(--pb-in-bd, 1px solid #334155) !important; border-radius:4px; color:#fff; font-size:var(--fs-sm);';
         row.innerHTML = `
             <span class="pb-no" style="flex:0 0 1.8em; color:var(--qc-accent); font-weight:900; font-size:0.75rem; text-align:right;"></span>
             ${this.panelQ ? `

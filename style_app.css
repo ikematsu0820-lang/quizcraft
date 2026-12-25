@@ -826,7 +826,7 @@ body.qc-kb:not(.cs-on) #creator-view.cm-on { padding-bottom: 24px !important; }
 
 /* 入力欄・セレクト: 地の明るさと細い線だけ。セレクトはブラウザ標準の見た目をやめる */
 :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) :is(#cp-left, #cp-right, #cm-sheet, #ps-overlay) :is(input:not([type=checkbox]):not([type=radio]), textarea, select):not(#creator-view:not(.cm-on) #creator-monitor-preview *),
-#creator-view.cm-on :is(input:not([type=checkbox]):not([type=radio]), textarea:not(#question-text):not(.assoc-text-input):not(#creator-assoc-answer):not(.cs-pop-on #creator-choices-list textarea), select):not(#creator-view:not(.cm-on) #creator-monitor-preview *) { /* 連想の欄は読むだけの表（下の「連想のスマホの入力画面」） */
+#creator-view.cm-on :is(input:not([type=checkbox]):not([type=radio]), textarea:not(#question-text):not(.assoc-text-input):not(#creator-assoc-answer):not(.cs-pop-on #creator-choices-list textarea):not(.cs-pop-on :is(.pb-row, .pbq-item, .ng-row) *), select):not(#creator-view:not(.cm-on) #creator-monitor-preview *) { /* 連想の欄は読むだけの表（下の「連想のスマホの入力画面」） */
     background-color: var(--qc-bg) !important; border: 1px solid var(--qc-line) !important; box-shadow: none !important; color: var(--qc-text) !important;
 }
 :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) :is(input, textarea, select):not(#creator-view:not(.cm-on) #creator-monitor-preview *):focus,
@@ -1214,12 +1214,12 @@ body.cs-popping { overflow: hidden; }
 .csp-head button { min-height: 44px; padding: 0 12px; background: none; border: none; color: var(--cs-sub); font: 400 var(--fs-md) var(--cs-body); }
 .csp-head .csp-done { color: var(--cs-gold); font-weight: 500; }
 .csp-body { overflow-y: auto; overscroll-behavior: contain; padding: 6px 16px 16px; }
-.csp-body textarea, .csp-body input[type="text"] {
+.csp-body textarea, .csp-body input[type="text"], .csp-body input[type="number"] {
     width: 100%; box-sizing: border-box; margin: 0; padding: 10px 12px; border-radius: 8px;
     background: var(--cs-bg); color: var(--cs-text); font: 400 var(--fs-md) var(--cs-body); outline: none;
 }
 .csp-body textarea { resize: none; display: block; }
-#cs-pop .csp-body :is(textarea, input[type="text"]):focus { outline: none; box-shadow: none; }
+#cs-pop .csp-body :is(textarea, input[type="text"], input[type="number"]):focus { outline: none; box-shadow: none; }
 .csp-k { margin: 14px 0 6px; color: var(--cs-sub); font-size: var(--fs-sm); }
 .csp-hints { display: flex; flex-direction: column; gap: 6px; }
 .csp-row { display: flex; align-items: center; gap: 6px; }
@@ -1239,6 +1239,9 @@ body.cs-popping { overflow: hidden; }
 #creator-view.cm-on.cm-edit.cs-pop-on #creator-assoc-answer { background: transparent; border: none; box-shadow: none; padding-left: 0; }
 #creator-view.cm-on.cm-edit.cs-pop-on #creator-choices-list :is(.row-frame, .choice-frame) { background: transparent; border-color: transparent; box-shadow: none; }
 #creator-view.cm-on.cm-edit.cs-pop-on :is(#creator-choices-list .row-more, #creator-choices-list .row-del, #assoc-add-btn, #choice-add-btn, #multi-add-btn, #sort-add-btn) { display: none; }
+/* ゲーム形式の盤の下の1枚（パネル・カード）も読むだけ。マスか行を押すと、その1枚が浮く（popItem） */
+#creator-view.cm-on.cm-edit.cs-pop-on :is(.pb-row, .ng-row) { --pb-in-bg: transparent; --pb-in-bd: 1px solid transparent; --ng-bg: transparent; --ng-bd: 1px solid transparent; }
+#creator-view.cm-on.cm-edit.cs-pop-on :is(.pb-row, .pbq-item, .ng-row) :is(textarea, input) { background: transparent; border-color: transparent; box-shadow: none; caret-color: transparent; cursor: pointer; }
 .csp-qrow { display: flex; align-items: flex-start; gap: 6px; }
 .csp-qrow textarea { flex: 1; min-width: 0; }
 .csp-qrow .csp-qimg { flex: 0 0 40px; height: 40px; display: grid; place-items: center; padding: 0; background: none; border: none; color: var(--cs-sub); border-radius: 8px; }
@@ -1246,3 +1249,11 @@ body.cs-popping { overflow: hidden; }
 .csp-head .csp-sec { flex: 1; color: var(--cs-sub); font-size: var(--fs-sm); }
 .csp-head b { flex: 0 0 auto; margin-right: 8px; }
 .csp-body > .csp-ans { margin-top: 0; }
+/* ゲーム形式の1枚（パネル・カード — creator_script.js popItem）: 名前と欄を1行ずつ */
+.csp-item { display: flex; flex-direction: column; gap: 8px; }
+.csp-f { display: flex; align-items: flex-start; gap: 10px; }
+.csp-f > span { flex: 0 0 3.6em; padding-top: 12px; color: var(--cs-sub); font-size: var(--fs-sm); }
+.csp-f > :is(textarea, input) { flex: 1; min-width: 0; }
+.csp-fnum > input { flex: 0 0 120px; }
+.csp-fimg .csp-img { flex: 0 0 56px; height: 56px; display: grid; place-items: center; padding: 0; background: var(--qc-s2, #1f1f24); border: none; border-radius: 8px; color: var(--cs-sub); overflow: hidden; }
+.csp-fimg .csp-img svg { width: 22px; height: 22px; }

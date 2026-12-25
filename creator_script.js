@@ -759,7 +759,26 @@ App.CreatorScript = {
         if (k === 'multi' && window.App.PanelBoard && window.App.PanelBoard.active) return null;
         return k;
     },
-    popOn: function () { return !!this.popKind(); },
+    // ゲーム形式（パネルの陣取り・ジャンル、カードのドボン・カウントアップ）: マスを押すと、その1枚の中身だけ浮かせる（popItem）
+    gameOn: function () {
+        const view = document.getElementById('creator-view');
+        if (!view || !view.classList.contains('cm-edit') || view.classList.contains('hidden') || !this.M() || !this.M().isMobile()) return false;
+        return !!((window.App.PanelBoard && window.App.PanelBoard.active) || document.getElementById('cg-wrap'));
+    },
+    popOn: function () { return !!this.popKind() || this.gameOn(); },
+    // 1枚の欄（行の種類ごと）。title は浮いた表の見出し
+    ITEM: {
+        '.pb-row': { name: 'パネル', fields: [['.pb-label', '表'], ['.pb-pq', '問題'], ['.pb-answer', '裏'], ['.pb-pts', '点']], no: (r) => r.querySelector('.pb-no')?.textContent },
+        '.pbq-item': { name: 'パネル', fields: [['.pbq-q', '問題'], ['.pbq-a', '答え'], ['.pbq-pts', '点']], no: (r) => { const g = r.closest('.pbq-genre'); return `${(g?.querySelector('.pbq-gname')?.value || '').trim()} ${[...r.parentElement.querySelectorAll('.pbq-item')].indexOf(r) + 1}`.trim(); } },
+        '.ng-row': { name: 'カード', fields: [['.ng-name', '項目名'], ['.ng-value', '数']], no: (r) => r.querySelector('.ng-no')?.textContent },
+        card: { name: 'カード', fields: [['.choice-text-input', 'カード']], no: (r) => r.querySelector('.choice-label-text')?.textContent },
+    },
+    itemSpec: function (row) {
+        if (!row) return null;
+        if (row.matches('.choice-row')) return document.getElementById('cg-wrap') ? this.ITEM.card : null;
+        const k = ['.pb-row', '.pbq-item', '.ng-row'].find(x => row.matches(x));
+        return k ? this.ITEM[k] : null;
+    },
     popWire: function () {
         if (this._popWired) return;
         this._popWired = true;
@@ -775,16 +794,37 @@ App.CreatorScript = {
             window.addEventListener('resize', mark);
             mark();
         }
+        const GAME = '#creator-view :is(.pb-row, .pbq-item, .ng-row)';
+        const GSKIP = 'button, .cimg-btn, .pb-del, .pbq-del, .ng-del, .row-more, .row-del, .choice-mark-box, .choice-correct-chk';
         const target = (e) => {
-            const el = e.target.closest && e.target.closest(SEL);
-            return el && !e.target.closest(SKIP) && this.popOn() ? el : null;
+            if (!e.target.closest || !this.popOn()) return null;
+            // ゲーム形式の1枚の行（カードのドボンは選択肢の行）
+            const g = e.target.closest(GAME) || (document.getElementById('cg-wrap') && e.target.closest('#creator-view .choice-row'));
+            if (g) return e.target.closest(GSKIP) ? null : g;
+            const el = e.target.closest(SEL);
+            return el && !e.target.closest(SKIP) && this.popKind() ? el : null;
         };
+        const open = (el) => { if (el.matches('#creator-monitor-q-area, .assoc-row, .multi-row, .sort-row, #creator-assoc-answer') || (el.matches('.choice-row') && !document.getElementById('cg-wrap'))) this.popEdit(focusOf(el)); else this.popItem(el, this._popHit); };
+        // 押した時だけ浮かせる（画面を開いた時に問題文へ自動で入る分では浮かせない — カードで開いてすぐ浮いていた）
+        let touchAt = 0;
+        document.addEventListener('pointerdown', () => { touchAt = Date.now(); }, true);
+        document.addEventListener('keydown', (e) => { if (e.key === 'Tab') touchAt = Date.now(); }, true);
+        // マスを押したら、選んだ1枚を浮かせる（マスの選び方・足し方は今まで通り — panel_board.js / card_grid.js）
+        document.addEventListener('click', (e) => {
+            const cell = e.target.closest && e.target.closest('#creator-view .pbg-grid .pbg-cell:is([data-k], [data-i])');
+            if (!cell || !this.gameOn() || document.getElementById('cs-pop')) return;
+            setTimeout(() => {
+                const row = document.querySelector('#creator-view :is(.pb-row, .pbq-item, .ng-row, .choice-row).pbg-sel');
+                if (row && this.itemSpec(row)) this.popItem(row);
+            }, 0);
+        }, true); // マスは押すと描き直されるので、先に拾う
         const focusOf = (el) => el.id === 'creator-monitor-q-area' ? { kind: 'q' } : el.id === 'creator-assoc-answer' ? { kind: 'ans' }
             : { kind: 'hint', k: [...el.parentElement.children].filter(x => x.matches(SEL)).indexOf(el) };
         let t0 = null;
         // 指で押した時はその欄にキーボードを出さず（画面がずれない）、浮いた表を出す。スクロールの指は見逃す
         document.addEventListener('touchstart', (e) => {
             const el = target(e); t0 = el ? { el, x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+            this._popHit = el ? e.target : null; // 押した欄（1枚の中のどれか）
         }, { passive: true, capture: true });
         document.addEventListener('touchend', (e) => {
             if (!t0) return;
@@ -793,19 +833,21 @@ App.CreatorScript = {
             t0 = null;
             if (moved || target(e) !== el) return;
             e.preventDefault();
-            this.popEdit(focusOf(el));
+            open(el);
         }, { passive: false, capture: true });
         document.addEventListener('mousedown', (e) => {
             const el = target(e);
             if (!el) return;
             e.preventDefault();
-            this.popEdit(focusOf(el));
+            this._popHit = e.target;
+            open(el);
         }, true);
         document.addEventListener('focusin', (e) => {
             const el = target(e);
             if (!el || document.getElementById('cs-pop')) return;
-            el.blur();
-            this.popEdit(focusOf(el));
+            e.target.blur();
+            this._popHit = e.target;
+            if (Date.now() - touchAt < 800) open(el);
         }, true);
     },
     popEdit: function (focus) {
@@ -815,9 +857,10 @@ App.CreatorScript = {
         const canImg = !!(II && II.supports && II.supports());
         const I = (n) => window.App.Icons ? window.App.Icons.svg(n) : '';
         const K = this.popKind();
-        if (!K) return;
-        const P = this.POP[K];
-        const [ROW, INP] = II.ROWS[K];
+        // ゲーム形式は問題文だけ（1枚の中身は popItem）
+        if (!K && !(this.gameOn() && focus && focus.kind === 'q')) return;
+        const P = K ? this.POP[K] : { name: '', no: 'num' };
+        const [ROW, INP] = K ? II.ROWS[K] : ['.cs-none', '.cs-none'];
         const isAssoc = K === 'assoc';
         const qEl = document.getElementById('question-text');
         const aEl = document.getElementById('creator-assoc-answer');
@@ -967,6 +1010,99 @@ App.CreatorScript = {
         const f = sec === 'q' ? ov.querySelector('.csp-q')
             : sec === 'ans' ? ov.querySelector('.csp-ans input')
             : (box.querySelectorAll('.csp-row textarea')[focus.k] || box.querySelector('textarea'));
+        if (f) { f.focus({ preventScroll: true }); try { f.setSelectionRange(f.value.length, f.value.length); } catch (e) { } }
+    },
+
+    // ゲーム形式の1枚（パネル・カード）: その行の欄だけを浮かせて書く。完了で行の欄に戻す
+    popItem: function (row, hit) {
+        const spec = this.itemSpec(row);
+        if (!spec || document.getElementById('cs-pop')) return;
+        const C = this.C();
+        const II = window.App.ItemImage;
+        const I = (n) => window.App.Icons ? window.App.Icons.svg(n) : '';
+        const fields = spec.fields.map(([sel, label]) => ({ el: row.querySelector(sel), label })).filter(f => f.el);
+        if (!fields.length) return;
+        // 画像は行の画像ボタンがある時だけ（パネル・ドボンのカード）
+        const canImg = !!(row.querySelector('.cimg-btn') && II && II.pick);
+        let img = row._img || null;
+        const no = (spec.no(row) || '').toString().trim();
+        const ov = document.createElement('div');
+        ov.id = 'cs-pop';
+        ov.innerHTML = `
+            <div class="csp-card" role="dialog" aria-modal="true" aria-label="${this.esc(spec.name + ' ' + no)}">
+                <div class="csp-head"><b>${this.esc(spec.name)}</b><span class="csp-sec">${this.esc(no)}</span><button type="button" class="csp-done">完了</button></div>
+                <div class="csp-body csp-item">
+                    ${fields.map((f, k) => { const num = f.el.type === 'number'; return `<label class="csp-f${num ? ' csp-fnum' : ''}"><span>${this.esc(f.label)}</span>${num ? `<input type="number" inputmode="numeric" data-k="${k}" enterkeyhint="next" value="${this.esc(f.el.value)}" placeholder="${this.esc(f.el.placeholder || '')}">` : `<textarea rows="1" data-k="${k}" enterkeyhint="next" placeholder="${this.esc(f.el.placeholder || '')}">${this.esc(f.el.value)}</textarea>`}</label>`; }).join('')}
+                    ${canImg ? '<div class="csp-f csp-fimg"><span>画像</span><button type="button" class="csp-img" aria-label="画像"></button></div>' : ''}
+                </div>
+            </div>`;
+        const grow = (ta) => { if (ta.tagName !== 'TEXTAREA') return; ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; };
+        const ins = [...ov.querySelectorAll('[data-k]')];
+        ins.forEach((el, k) => {
+            el.addEventListener('input', () => grow(el));
+            el.onkeydown = (e) => {
+                if (e.key !== 'Enter' || e.isComposing) return;
+                e.preventDefault();
+                if (ins[k + 1]) ins[k + 1].focus(); else close();
+            };
+        });
+        const ib = ov.querySelector('.csp-img');
+        const paint = () => { if (ib) ib.innerHTML = img ? `<img src="${img}" alt="">` : I('image'); };
+        paint();
+        if (ib) ib.onclick = async () => {
+            if (img) {
+                const v = await window.App.Dialog.choose('', [{ value: 'swap', label: '差し替え' }, { value: 'off', label: '画像を外す', kind: 'danger' }, { value: null, label: 'やめる', kind: 'cancel' }]);
+                if (v === 'off') { img = null; paint(); return; }
+                if (v !== 'swap') return;
+            }
+            II.pick((url) => { img = url; paint(); });
+        };
+        const commit = () => {
+            ins.forEach((el, k) => {
+                const f = fields[k].el;
+                const v = f.tagName === 'TEXTAREA' || f.tagName === 'INPUT' && f.type !== 'number' ? el.value.replace(/\n/g, ' ') : el.value;
+                if (f.value !== v) { f.value = v; f.dispatchEvent(new Event('input', { bubbles: true })); f.dispatchEvent(new Event('change', { bubbles: true })); }
+            });
+            if ((row._img || null) !== img) {
+                row._img = img;
+                if (II && II.decorateRow) II.decorateRow(row, row.querySelector('.pb-del, .pbq-del') || undefined);
+                if (II && II.changed) II.changed();
+            }
+            if (C && C.applyDesignToPreview) C.applyDesignToPreview();
+            if (window.App.CreatorDraft) window.App.CreatorDraft.saveSoon();
+        };
+        const vv = window.visualViewport;
+        const fit = () => { ov.style.setProperty('--csp-vh', ((vv ? vv.height : window.innerHeight) | 0) + 'px'); ov.style.top = ((vv ? vv.offsetTop : 0) | 0) + 'px'; };
+        const close = () => {
+            if (ov._closing) return;
+            ov._closing = true;
+            document.activeElement && document.activeElement.blur && document.activeElement.blur();
+            commit();
+            if (vv) { vv.removeEventListener('resize', fit); vv.removeEventListener('scroll', fit); }
+            ov.classList.add('csp-out');
+            setTimeout(() => { ov.remove(); document.body.classList.remove('cs-popping'); }, 160);
+        };
+        ov.querySelector('.csp-done').onclick = close;
+        ov.onclick = (e) => { if (e.target === ov) close(); };
+        ov._close = close;
+        document.body.appendChild(ov);
+        document.body.classList.add('cs-popping');
+        ins.forEach(grow);
+        fit();
+        if (vv) { vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); }
+        const pc = ov.querySelector('.csp-card');
+        const src = document.querySelector('#creator-view .pbg-grid .pbg-cell.on') || row;
+        if (src && pc && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+            const a = src.getBoundingClientRect(), b = pc.getBoundingClientRect();
+            pc.style.transition = 'none';
+            pc.style.transform = `translateY(${(a.top - b.top) | 0}px) scale(0.97)`;
+            pc.style.opacity = '0.3';
+            pc.getBoundingClientRect();
+            pc.style.transition = ''; pc.style.transform = ''; pc.style.opacity = '';
+        }
+        // 押した欄、なければ最初の空いている欄（全部書いてあれば最初の欄）にすぐ書ける
+        const hk = hit ? fields.findIndex(x => x.el === hit || x.el.contains(hit)) : -1;
+        const f = ins[hk] || ins.find(x => !x.value) || ins[0];
         if (f) { f.focus({ preventScroll: true }); try { f.setSelectionRange(f.value.length, f.value.length); } catch (e) { } }
     },
 
