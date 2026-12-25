@@ -52,7 +52,11 @@ App.NumPad = {
         ov.querySelector('.np-unit').textContent = unit;
         document.body.appendChild(ov);
         this.paint();
+        const at = Date.now();
         ov.addEventListener('click', (e) => {
+            // 開いた指の「押した」が、出たばかりの盤（外側やキー）に当たって、すぐ閉じる・数字が入るのを防ぐ
+            //   （リハーサルの人数の窓では盤が開いてすぐ閉じていた 2026-12-25 持ち主）
+            if (Date.now() - at < 400) return;
             if (e.target === ov) { this.close(true); return; }
             const b = e.target.closest('.np-k');
             if (b) { this.key(b.dataset.k); return; }

@@ -1343,7 +1343,8 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 #tp-remote.tp-mon .tp-prompt { color: var(--th-text, #fbbf24); opacity: 0.85; }
 #tp-remote.tp-mon .tp-legend { color: var(--th-text, #e5e5e8); }
 /* 数字の盤（numpad.js） */
-#np-ov { position: fixed; inset: 0; z-index: 30000; background: rgba(0,0,0,0.45); display: flex; align-items: flex-end; justify-content: center; }
+/* 数字の盤は、知らせの窓（dialog.js .qd-ov 2147483647）の上にも出す（リハーサルの人数を打てなかった 2026-12-25 持ち主）。後から足すので同じ値でも上に重なる */
+#np-ov { position: fixed; inset: 0; z-index: 2147483647; background: rgba(0,0,0,0.45); display: flex; align-items: flex-end; justify-content: center; }
 #np-ov .np-panel { width: 100%; max-width: 480px; box-sizing: border-box; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); border-radius: 16px 16px 0 0; background: #17171c; border-top: 1px solid #2c2c33; display: flex; flex-direction: column; gap: 12px; }
 #np-ov .np-head { display: flex; align-items: baseline; gap: 10px; padding: 4px 4px 0; }
 #np-ov .np-label { flex: 1; min-width: 0; color: #8b8b95; font-size: var(--fs-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
