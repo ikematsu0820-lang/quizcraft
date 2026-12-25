@@ -340,12 +340,22 @@ App.RulePanel = {
             const PS = window.App.PlayStyle, C = window.App.Creator;
             const go = (to) => { if (PS && C) PS.switchSlide(C, k, to); };
             mb.innerHTML = `${fixedKind}${this.head('ゲームスタイル')}${this.tiles('slidestyle', [{ value: 'nonstop', label: 'ノンストップ', sub: '問題が次へ流れる' }, { value: 'relay', label: 'リレー', sub: '解答者が替わる' }], k)}`
-                + (k === 'nonstop' ? `${this.head('答える人')}${this.tiles('slidewho', [{ value: 'all', label: '全員' }, { value: 'turn', label: '順番' }], conf.mode === 'turn' ? 'turn' : 'all')}` : '');
+                + (k === 'nonstop' ? `${this.head('答える人')}${this.tiles('slidewho', [{ value: 'all', label: '全員' }, { value: 'turn', label: '順番' }], conf.mode === 'turn' ? 'turn' : 'all')}` : '')
+                // 正解の発表（2026-12-25 持ち主のタイムショック風: 答えも待たず、問題だけが続く）— なしは第◯問・解答・正解の画面をはさまない（host_studio.js _slideNoReveal）
+                + (k === 'nonstop' ? `${this.head('正解の発表')}${this.tiles('slidereveal', [{ value: 'each', label: '1問ごと' }, { value: 'none', label: 'なし', sub: '問題だけが続く' }], conf.slideNoReveal ? 'none' : 'each')}` : '');
             mb.querySelectorAll('[data-rp="slidestyle"]').forEach(b => {
                 b.onclick = () => { if (b.dataset.val !== k) go(b.dataset.val); };
             });
             mb.querySelectorAll('[data-rp="slidewho"]').forEach(b => {
                 b.onclick = () => go(b.dataset.val === 'turn' ? 'nonstop_turn' : 'nonstop');
+            });
+            mb.querySelectorAll('[data-rp="slidereveal"]').forEach(b => {
+                b.onclick = () => {
+                    const none = b.dataset.val === 'none';
+                    if (!!conf.slideNoReveal === none) return;
+                    if (none) conf.slideNoReveal = true; else delete conf.slideNoReveal;
+                    this.changed();
+                };
             });
         }
         const cor = document.getElementById('creator-inline-correct');

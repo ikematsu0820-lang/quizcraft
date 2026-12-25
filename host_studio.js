@@ -1264,7 +1264,9 @@ App.Studio = {
         const modeEl = document.getElementById('studio-mode-display');
         if (modeEl && App.Data.currentConfig) modeEl.textContent = this.translateMode(App.Data.currentConfig.mode);
 
-        const q = App.Data.studioQuestions[App.State.currentQIndex];
+        let q = App.Data.studioQuestions[App.State.currentQIndex];
+        // スライドショーの「正解の発表: なし」— 第◯問（最初の問題の前の1回だけ残す）・解答・正解の画面をはさまず、問題だけを続けて出す
+        if (q && this._slideNoReveal()) q = Object.assign({}, q, { isQNumHidden: q.isQNumHidden || (App.State.currentQIndex || 0) > 0, isAnsHidden: true, isResHidden: true });
         if (!q && stepId !== 0) {
             console.error("setStep: Question not found for index", App.State.currentQIndex);
             // Allow Step 0 (Standby) to proceed even if Q is logic is tricky
@@ -1799,6 +1801,20 @@ App.Studio = {
 
         // Sync button text to console
         this.syncMainButton();
+    },
+
+    // スライドショーの「正解の発表: なし」（タイムショック風 2026-12-25 持ち主: 答えも待たず、問題だけが淡々と5秒で続き、ちょうど1分で終わる）
+    //   1問ずつの一問一答（ノンストップ）だけ。リレー・流れる4択は今まで通り
+    _slideNoReveal: function () {
+        const c = App.Data.currentConfig || {};
+        if (!c.slideshow || !c.slideNoReveal) return false;
+        const q = (App.Data.studioQuestions || [])[App.State.currentQIndex || 0] || {};
+        const RE = window.App.RuleEngine;
+        return !RE || !RE.slideKind || RE.slideKind(c, q.type) === 'nonstop';
+    },
+    // 判定のあと正解発表へ飛ぶ前に: 問題の時計が動いている間は飛ばない（時間どおりに次の問題へ進むため）
+    _holdForClock: function () {
+        return this._slideNoReveal() && !!this.timeLimitTimer;
     },
 
     goNext: function () {
@@ -2475,7 +2491,7 @@ App.Studio = {
         if (!dq && killed && aliveLeft <= 1 && conf.mode === 'turn' && [2, 3].includes(this.currentStepId)) {
             App.Ui.showToast('残り1人（正解発表へ）');
             window.db.ref(`rooms/${roomId}/status`).update({ currentAnswerer: null, currentAnswererName: null });
-            setTimeout(() => { if (this.currentStepId === 2 || this.currentStepId === 3) this.setStep(5); }, 1200);
+            setTimeout(() => { if (this._holdForClock()) return; if (this.currentStepId === 2 || this.currentStepId === 3) this.setStep(5); }, 1200);
         }
     },
 
@@ -2702,7 +2718,7 @@ App.Studio = {
             } else {
                 this.clearAnswerTimer(); // 答える人の時計を消す（前は正解発表の間も0のまま出ていた）
                 App.Ui.showToast(this._passRound.ids.length > 1 ? '全員が時間切れ（正解発表へ）' : '時間切れ（正解発表へ）');
-                setTimeout(() => { if (this.currentStepId === 2 || this.currentStepId === 3) this.setStep(5); }, 1200);
+                setTimeout(() => { if (this._holdForClock()) return; if (this.currentStepId === 2 || this.currentStepId === 3) this.setStep(5); }, 1200);
             }
         }
     },
@@ -5524,7 +5540,7 @@ App.Studio = {
                         this.startAnswerTimer(nextId);
                     } else {
                         App.Ui.showToast('全員が不正解（正解発表へ）');
-                        setTimeout(() => { if (this.currentStepId === 2 || this.currentStepId === 3) this.setStep(5); }, 1200);
+                        setTimeout(() => { if (this._holdForClock()) return; if (this.currentStepId === 2 || this.currentStepId === 3) this.setStep(5); }, 1200);
                     }
                 } else if (!isDobon && !shouldAdvanceInQuestion) {
                     // 1問1人（誤答後「終了」）: 今の人が答えたらこの問題は終わり。次の問題は次の人から
@@ -5538,12 +5554,12 @@ App.Studio = {
                     if (isCorrect && config.slideshow) {
                         this.clearAnswerTimer();
                         window.db.ref(`rooms/${roomId}/status`).update({ currentAnswerer: null, currentAnswererName: null });
-                        setTimeout(() => { if (this.currentStepId === 2 || this.currentStepId === 3) this.setStep(5); }, 1200);
+                        setTimeout(() => { if (this._holdForClock()) return; if (this.currentStepId === 2 || this.currentStepId === 3) this.setStep(5); }, 1200);
                     }
                     if (!isCorrect) {
                         window.db.ref(`rooms/${roomId}/status`).update({ currentAnswerer: null, currentAnswererName: null });
-                        App.Ui.showToast('不正解… この問題は終了（正解発表へ）');
-                        setTimeout(() => { if (this.currentStepId === 2 || this.currentStepId === 3) this.setStep(5); }, 1200);
+                        if (!this._holdForClock()) App.Ui.showToast('不正解… この問題は終了（正解発表へ）'); // 正解の発表なしは、時間どおりに次へ
+                        setTimeout(() => { if (this._holdForClock()) return; if (this.currentStepId === 2 || this.currentStepId === 3) this.setStep(5); }, 1200);
                     }
                 }
             }
@@ -5721,6 +5737,7 @@ App.Studio = {
         const roomId = App.State.currentRoomId;
         if (conf.mode !== 'normal' || this.currentStepId !== 2 || !roomId) return;
         if ((conf.answerAttempts || 'single') === 'multiple') return; // 誤答のあと答え直す形は、全員そろう時が無い
+        if (this._slideNoReveal()) return; // 正解の発表なしのスライドショーは、全員が答えても時間どおりに進む
         const qIdx = App.State.currentQIndex;
         if (this._autoClosedQ === qIdx) return;
         const q = App.Data.studioQuestions[qIdx];
@@ -6152,6 +6169,12 @@ App.Studio = {
                 App.Ui.showToast('時間切れ！');
             }
             // 時間切れは締め切るだけ — 正解の表示は司会者が押す（持ち主と決めた: 話す間を取れるように）
+            return;
+        }
+        // スライドショーの「正解の発表: なし」— 時間が来たら、その場で判定して次の問題へ（間を置かない。5秒×12問でちょうど1分）
+        //   自動の進行を止めている時は、司会者が押す
+        if (this._slideNoReveal() && stepAtExpire === 2 && window.App.SlideFlow && window.App.SlideFlow.on() && !window.App.SlideFlow.paused) {
+            this.setStep(5);
             return;
         }
         // スルーで全員から点を引く（G18）
