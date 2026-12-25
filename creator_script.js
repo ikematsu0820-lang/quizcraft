@@ -736,28 +736,51 @@ App.CreatorScript = {
     },
 
     // ---------------------------------------------------------
-    // 連想の入力画面: 問題文・ヒント・正解の欄を押すと、問題の表ごと上に浮き上がって、そこで書ける
-    //   その場で書くとキーボードで画面が上へずれて見づらかった（2026-12-25 持ち主）
-    //   値は入力画面の欄と行き来する（新しい問題もそのまま）。ヒントの画像も同じ行（row._img）に持つ
+    // 入力画面: 問題文・行（ヒント・選択肢・項目・正解）・正解の欄を押すと、押した所だけ上に浮き上がって、そこで書ける
+    //   その場で書くとキーボードで画面が上へずれて見づらかった（2026-12-25 持ち主。連想から始め、択一・多答・並べ替え・順位予想にも）
+    //   値は入力画面の欄と行き来する（新しい問題もそのまま）。行の画像も同じ行（row._img）に持つ
+    //   正解の印・順番の札は入力画面で押す（行は消した行だけ消すので、印は元の行に付いたまま）
     // ---------------------------------------------------------
-    popOn: function () {
-        const view = document.getElementById('creator-view');
-        const t = (this.C() && this.C().currentType) || '';
-        return !!(view && view.classList.contains('cm-edit') && !view.classList.contains('hidden') && /^assoc/.test(t) && this.M() && this.M().isMobile());
+    POP: {
+        assoc: { name: 'ヒント', no: 'num', del: '.btn-remove-assoc' },
+        choice: { name: '選択肢', no: 'abc', del: '.btn-remove-choice', add: '#choice-add-btn' },
+        multi: { name: '正解', no: 'num', del: '.btn-remove-multi', add: '#multi-add-btn' },
+        sort: { name: '項目', no: 'abc', del: '.btn-remove-sort', add: '#sort-add-btn' },
     },
+    popKind: function () {
+        const view = document.getElementById('creator-view');
+        const II = window.App.ItemImage;
+        if (!view || !view.classList.contains('cm-edit') || view.classList.contains('hidden') || !II || !this.M() || !this.M().isMobile()) return null;
+        const C = this.C();
+        const k = II.kind(C && C.currentType);
+        if (!k || !this.POP[k]) return null;
+        // まるばつ（○×の2つは決まった字）・パネル指名は今まで通りその場で
+        if (k === 'choice' && C.oxMode) return null;
+        if (k === 'multi' && window.App.PanelBoard && window.App.PanelBoard.active) return null;
+        return k;
+    },
+    popOn: function () { return !!this.popKind(); },
     popWire: function () {
         if (this._popWired) return;
         this._popWired = true;
-        // 入力画面は書けそうに見せない（style_app.css）。問題文・ヒントの行・正解のどこを押しても浮かせる
-        //   問題文の画像・ヒントの画像（縮小画像）・解説のボタンは今まで通り
-        const SEL = '#creator-view #creator-monitor-q-area, #creator-view .assoc-row, #creator-view #creator-assoc-answer';
-        const SKIP = '.qimg-pick, .cimg-btn, .cm-qmore, #cm-note-add-btn, #cm-note-row';
+        // 入力画面は書けそうに見せない（#creator-view.cs-pop-on — style_app.css）。問題文・行・正解のどこを押しても浮かせる
+        //   問題文の画像・行の画像（縮小画像）・正解の印・順番の札・解説のボタンは今まで通り
+        const SEL = '#creator-view #creator-monitor-q-area, #creator-view :is(.assoc-row, .choice-row, .multi-row, .sort-row), #creator-view #creator-assoc-answer';
+        const SKIP = '.qimg-pick, .cimg-btn, .cm-qmore, #cm-note-add-btn, #cm-note-row, .choice-mark-box, .choice-correct-chk, .sort-rank-box';
+        // 書けそうに見せない印は、入力画面が開いた時・形式やまるばつが変わった時に付け直す
+        const view = document.getElementById('creator-view');
+        const mark = () => { const on = this.popOn(); if (view.classList.contains('cs-pop-on') !== on) view.classList.toggle('cs-pop-on', on); };
+        if (view) {
+            new MutationObserver(mark).observe(view, { attributes: true, attributeFilter: ['class'], childList: true, subtree: true });
+            window.addEventListener('resize', mark);
+            mark();
+        }
         const target = (e) => {
             const el = e.target.closest && e.target.closest(SEL);
             return el && !e.target.closest(SKIP) && this.popOn() ? el : null;
         };
         const focusOf = (el) => el.id === 'creator-monitor-q-area' ? { kind: 'q' } : el.id === 'creator-assoc-answer' ? { kind: 'ans' }
-            : { kind: 'hint', k: [...document.querySelectorAll('#creator-view .assoc-row')].indexOf(el) };
+            : { kind: 'hint', k: [...el.parentElement.children].filter(x => x.matches(SEL)).indexOf(el) };
         let t0 = null;
         // 指で押した時はその欄にキーボードを出さず（画面がずれない）、浮いた表を出す。スクロールの指は見逃す
         document.addEventListener('touchstart', (e) => {
@@ -791,43 +814,51 @@ App.CreatorScript = {
         const II = window.App.ItemImage;
         const canImg = !!(II && II.supports && II.supports());
         const I = (n) => window.App.Icons ? window.App.Icons.svg(n) : '';
+        const K = this.popKind();
+        if (!K) return;
+        const P = this.POP[K];
+        const [ROW, INP] = II.ROWS[K];
+        const isAssoc = K === 'assoc';
         const qEl = document.getElementById('question-text');
         const aEl = document.getElementById('creator-assoc-answer');
         const list = document.getElementById('creator-choices-list');
-        if (!qEl || !aEl || !list) return;
-        const formRows = () => [...list.querySelectorAll('.assoc-row')];
-        const qText = qEl.value === window.App.ASSOC_Q ? '' : qEl.value;
-        const hints = formRows().map(r => ({ t: (r.querySelector('.assoc-text-input') || {}).value || '', img: r._img || null }));
-        // 押した所（問題文・ヒント・正解）だけを浮かせる（2026-12-25 持ち主: 3つを分けて）
-        const sec = focus && (focus.kind === 'ans' || focus.kind === 'hint') ? focus.kind : 'q';
+        if (!qEl || !list || (isAssoc && !aEl)) return;
+        const formRows = () => [...list.querySelectorAll(ROW)];
+        const qPh = isAssoc ? window.App.ASSOC_Q : (qEl.getAttribute('placeholder') || '');
+        const qText = isAssoc && qEl.value === window.App.ASSOC_Q ? '' : qEl.value;
+        // 行は元の行（src）を覚えておく — 途中の行を消しても、正解の印・順番は元の行に付いたまま
+        const hints = formRows().map(r => ({ t: (r.querySelector(INP) || {}).value || '', img: r._img || null, src: r }));
+        // 押した所（問題文・行・正解）だけを浮かせる（2026-12-25 持ち主: 分けて）
+        const sec = focus && ((focus.kind === 'ans' && isAssoc) || focus.kind === 'hint') ? focus.kind : 'q';
         const qs = this.qs();
         const no = `Q${C.editingIndex === null || C.editingIndex === undefined ? qs.length + 1 : C.editingIndex + 1}`;
         const ov = document.createElement('div');
         ov.id = 'cs-pop';
         ov.innerHTML = `
             <div class="csp-card" role="dialog" aria-modal="true" aria-label="${no}">
-                <div class="csp-head"><b>${no}</b><span class="csp-sec">${sec === 'q' ? '問題文' : sec === 'ans' ? '正解' : 'ヒント'}</span><button type="button" class="csp-done">完了</button></div>
+                <div class="csp-head"><b>${no}</b><span class="csp-sec">${sec === 'q' ? '問題文' : sec === 'ans' ? '正解' : P.name}</span><button type="button" class="csp-done">完了</button></div>
                 <div class="csp-body">
-                    <div class="csp-qrow"><textarea class="csp-q" rows="2" enterkeyhint="next" placeholder="${this.esc(window.App.ASSOC_Q)}">${this.esc(qText)}</textarea>${document.querySelector('#creator-monitor-q-area .qimg-pick') ? `<button type="button" class="csp-qimg" aria-label="問題の画像">${I('image')}</button>` : ''}</div>
+                    <div class="csp-qrow"><textarea class="csp-q" rows="2" enterkeyhint="next" placeholder="${this.esc(qPh)}">${this.esc(qText)}</textarea>${document.querySelector('#creator-monitor-q-area .qimg-pick') ? `<button type="button" class="csp-qimg" aria-label="問題の画像">${I('image')}</button>` : ''}</div>
                     <div class="csp-hints"></div>
-                    <button type="button" class="csp-add">＋ ヒント</button>
-                    <label class="csp-ans"><input type="text" enterkeyhint="done" value="${this.esc(aEl.value)}"></label>
+                    <button type="button" class="csp-add">＋ ${P.name}</button>
+                    ${isAssoc ? `<label class="csp-ans"><input type="text" enterkeyhint="done" value="${this.esc(aEl.value)}"></label>` : ''}
                 </div>
             </div>`;
         if (sec !== 'q') ov.querySelector('.csp-qrow').remove();
         if (sec !== 'hint') { ov.querySelector('.csp-hints').remove(); ov.querySelector('.csp-add').remove(); }
-        if (sec !== 'ans') ov.querySelector('.csp-ans').remove();
+        if (sec !== 'ans') ov.querySelector('.csp-ans')?.remove();
         const box = ov.querySelector('.csp-hints') || document.createElement('div');
         // 長いヒントも全部見えるように、欄の高さを中身に合わせる
         const grow = (ta) => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; };
-        const number = () => box.querySelectorAll('.csp-no').forEach((n, k) => { n.textContent = k + 1; });
+        const number = () => box.querySelectorAll('.csp-no').forEach((n, k) => { n.textContent = P.no === 'abc' ? String.fromCharCode(65 + k) : k + 1; });
         const row = (h) => {
             const r = document.createElement('div');
             r.className = 'csp-row';
             r.innerHTML = `<span class="csp-no"></span><textarea rows="1" enterkeyhint="next">${this.esc(h.t)}</textarea>`
                 + (canImg ? `<button type="button" class="csp-img" aria-label="画像"></button>` : '')
-                + `<button type="button" class="csp-x" aria-label="ヒントを削除">${I('wrong')}</button>`;
+                + `<button type="button" class="csp-x" aria-label="${P.name}を削除">${I('wrong')}</button>`;
             r._img = h.img;
+            r._src = h.src || null;
             const ib = r.querySelector('.csp-img');
             const paint = () => { if (ib) ib.innerHTML = r._img ? `<img src="${r._img}" alt="">` : I('image'); };
             paint();
@@ -853,7 +884,7 @@ App.CreatorScript = {
         };
         hints.forEach(row);
         number();
-        if (sec === 'hint') ov.querySelector('.csp-add').onclick = () => { const r = row({ t: '', img: null }); number(); grow(r.querySelector('textarea')); r.querySelector('textarea').focus(); };
+        if (sec === 'hint') ov.querySelector('.csp-add').onclick = () => { const r = row({ t: '', img: null, src: null }); number(); grow(r.querySelector('textarea')); r.querySelector('textarea').focus(); };
         if (sec === 'q') ov.querySelector('.csp-q').onkeydown = (e) => {
             if (e.key !== 'Enter' || e.isComposing) return;
             e.preventDefault();
@@ -877,13 +908,23 @@ App.CreatorScript = {
             if (C.applyDesignToPreview) C.applyDesignToPreview();
         };
         const commitHints = () => {
-            const want = [...box.querySelectorAll('.csp-row')].map(r => ({ t: r.querySelector('textarea').value.replace(/\n/g, ' '), img: r._img || null }));
-            let rows = formRows();
-            while (rows.length > want.length) { const x = rows.pop(); const b = x.querySelector('.btn-remove-assoc'); if (b) b.click(); else x.remove(); }
-            while (formRows().length < want.length) C.addAssocInput(list, undefined, '');
-            rows = formRows();
-            want.forEach((w, k) => {
-                const r = rows[k], inp = r.querySelector('.assoc-text-input');
+            const want = [...box.querySelectorAll('.csp-row')].map(r => ({ t: r.querySelector('textarea').value.replace(/\n/g, ' '), img: r._img || null, src: r._src }));
+            // 浮いた表で消した行だけを入力画面で消す（入力画面の ✕ と同じ。並びと印は残る）
+            const keep = new Set(want.map(w => w.src).filter(Boolean));
+            formRows().forEach(x => { if (keep.has(x)) return; const b = x.querySelector(P.del); if (b) b.click(); else x.remove(); });
+            // 足した行は入力画面の「＋」で足す（形式ごとの行の作りのまま）
+            const adds = want.filter(w => !w.src);
+            adds.forEach(w => {
+                const before = new Set(formRows());
+                if (isAssoc) C.addAssocInput(list, undefined, '');
+                else { const ab = document.querySelector('#creator-view ' + P.add); if (ab) ab.click(); }
+                w.src = formRows().find(x => !before.has(x)) || null;
+            });
+            if (adds.length && document.activeElement && document.activeElement.closest && document.activeElement.closest('#creator-view')) document.activeElement.blur();
+            want.forEach((w) => {
+                const r = w.src;
+                if (!r || !r.isConnected) return;
+                const inp = r.querySelector(INP);
                 if (inp && inp.value !== w.t) { inp.value = w.t; fire(inp); }
                 if ((r._img || null) !== w.img) { r._img = w.img; if (II && II.decorateRow) II.decorateRow(r); }
             });
@@ -913,7 +954,7 @@ App.CreatorScript = {
         if (vv) { vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); }
         // 押した欄にすぐ書ける（指で押した流れの中なので、キーボードも出る）
         // 押した所から浮き上がる
-        const src = sec === 'q' ? document.getElementById('creator-monitor-q-area') : sec === 'ans' ? aEl.closest('label') || aEl : list;
+        const src = sec === 'q' ? document.getElementById('creator-monitor-q-area') : sec === 'ans' && aEl ? aEl.closest('label') || aEl : list;
         const pc = ov.querySelector('.csp-card');
         if (src && pc && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
             const a = src.getBoundingClientRect(), b = pc.getBoundingClientRect();
