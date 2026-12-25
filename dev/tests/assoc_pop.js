@@ -37,7 +37,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await p.evaluate(() => {
     const o = document.getElementById('cs-pop');
     o.querySelector('.csp-add').click();
-    const rows = o.querySelectorAll('.csp-row input');
+    const rows = o.querySelectorAll('.csp-row textarea');
     rows[3].value = 'ゲーム';
     o.querySelector('.csp-ans input').value = 'ドパガキ';
     rows[1].closest('.csp-row').querySelector('.csp-x').click();

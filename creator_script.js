@@ -748,10 +748,16 @@ App.CreatorScript = {
     popWire: function () {
         if (this._popWired) return;
         this._popWired = true;
-        const SEL = '#creator-view #question-text, #creator-view .assoc-text-input, #creator-view #creator-assoc-answer';
-        const target = (e) => { const el = e.target.closest && e.target.closest(SEL); return el && this.popOn() ? el : null; };
-        const focusOf = (el) => el.id === 'question-text' ? { kind: 'q' } : el.id === 'creator-assoc-answer' ? { kind: 'ans' }
-            : { kind: 'hint', k: [...document.querySelectorAll('#creator-view .assoc-text-input')].indexOf(el) };
+        // 入力画面は書けそうに見せない（style_app.css）。問題文・ヒントの行・正解のどこを押しても浮かせる
+        //   問題文の画像・ヒントの画像（縮小画像）・解説のボタンは今まで通り
+        const SEL = '#creator-view #creator-monitor-q-area, #creator-view .assoc-row, #creator-view #creator-assoc-answer';
+        const SKIP = '.qimg-pick, .cimg-btn, .cm-qmore, #cm-note-add-btn, #cm-note-row';
+        const target = (e) => {
+            const el = e.target.closest && e.target.closest(SEL);
+            return el && !e.target.closest(SKIP) && this.popOn() ? el : null;
+        };
+        const focusOf = (el) => el.id === 'creator-monitor-q-area' ? { kind: 'q' } : el.id === 'creator-assoc-answer' ? { kind: 'ans' }
+            : { kind: 'hint', k: [...document.querySelectorAll('#creator-view .assoc-row')].indexOf(el) };
         let t0 = null;
         // 指で押した時はその欄にキーボードを出さず（画面がずれない）、浮いた表を出す。スクロールの指は見逃す
         document.addEventListener('touchstart', (e) => {
@@ -800,7 +806,7 @@ App.CreatorScript = {
             <div class="csp-card" role="dialog" aria-modal="true" aria-label="${no}">
                 <div class="csp-head"><b>${no}</b><button type="button" class="csp-done">完了</button></div>
                 <div class="csp-body">
-                    <textarea class="csp-q" rows="2" enterkeyhint="next" placeholder="${this.esc(window.App.ASSOC_Q)}">${this.esc(qText)}</textarea>
+                    <div class="csp-qrow"><textarea class="csp-q" rows="2" enterkeyhint="next" placeholder="${this.esc(window.App.ASSOC_Q)}">${this.esc(qText)}</textarea>${document.querySelector('#creator-monitor-q-area .qimg-pick') ? `<button type="button" class="csp-qimg" aria-label="問題の画像">${I('image')}</button>` : ''}</div>
                     <div class="csp-k">ヒント</div>
                     <div class="csp-hints"></div>
                     <button type="button" class="csp-add">＋ ヒント</button>
@@ -808,11 +814,13 @@ App.CreatorScript = {
                 </div>
             </div>`;
         const box = ov.querySelector('.csp-hints');
+        // 長いヒントも全部見えるように、欄の高さを中身に合わせる
+        const grow = (ta) => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; };
         const number = () => box.querySelectorAll('.csp-no').forEach((n, k) => { n.textContent = k + 1; });
         const row = (h) => {
             const r = document.createElement('div');
             r.className = 'csp-row';
-            r.innerHTML = `<span class="csp-no"></span><input type="text" enterkeyhint="next" value="${this.esc(h.t)}">`
+            r.innerHTML = `<span class="csp-no"></span><textarea rows="1" enterkeyhint="next">${this.esc(h.t)}</textarea>`
                 + (canImg ? `<button type="button" class="csp-img" aria-label="画像"></button>` : '')
                 + `<button type="button" class="csp-x" aria-label="ヒントを削除">${I('wrong')}</button>`;
             r._img = h.img;
@@ -828,29 +836,31 @@ App.CreatorScript = {
                 II.pick((url) => { r._img = url; paint(); });
             };
             r.querySelector('.csp-x').onclick = () => { r.remove(); number(); };
-            r.querySelector('input').onkeydown = (e) => {
+            const ta = r.querySelector('textarea');
+            ta.oninput = () => grow(ta);
+            ta.onkeydown = (e) => {
                 if (e.key !== 'Enter' || e.isComposing) return;
                 e.preventDefault();
                 const next = r.nextElementSibling;
-                (next ? next.querySelector('input') : ov.querySelector('.csp-ans input')).focus();
+                (next ? next.querySelector('textarea') : ov.querySelector('.csp-ans input')).focus();
             };
             box.appendChild(r);
             return r;
         };
         hints.forEach(row);
         number();
-        ov.querySelector('.csp-add').onclick = () => { const r = row({ t: '', img: null }); number(); r.querySelector('input').focus(); };
+        ov.querySelector('.csp-add').onclick = () => { const r = row({ t: '', img: null }); number(); grow(r.querySelector('textarea')); r.querySelector('textarea').focus(); };
         ov.querySelector('.csp-q').onkeydown = (e) => {
             if (e.key !== 'Enter' || e.isComposing) return;
             e.preventDefault();
-            const f = box.querySelector('input'); (f || ov.querySelector('.csp-ans input')).focus();
+            const f = box.querySelector('textarea'); (f || ov.querySelector('.csp-ans input')).focus();
         };
         ov.querySelector('.csp-ans input').onkeydown = (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); close(); } };
 
         // 浮いた表の中身を入力画面の欄に戻す（行の数も合わせる）
         const fire = (el) => el && el.dispatchEvent(new Event('input', { bubbles: true }));
         const commit = () => {
-            const want = [...box.querySelectorAll('.csp-row')].map(r => ({ t: r.querySelector('input').value, img: r._img || null }));
+            const want = [...box.querySelectorAll('.csp-row')].map(r => ({ t: r.querySelector('textarea').value.replace(/\n/g, ' '), img: r._img || null }));
             let rows = formRows();
             while (rows.length > want.length) { const x = rows.pop(); const b = x.querySelector('.btn-remove-assoc'); if (b) b.click(); else x.remove(); }
             while (formRows().length < want.length) C.addAssocInput(list, undefined, '');
@@ -880,16 +890,20 @@ App.CreatorScript = {
             setTimeout(() => { ov.remove(); document.body.classList.remove('cs-popping'); }, 160);
         };
         ov.querySelector('.csp-done').onclick = close;
+        // 問題の画像は入力画面のボタンをそのまま押す（画像を選ぶ画面は押した流れの中でないと開かない端末がある）。表は閉じる
+        const qi = ov.querySelector('.csp-qimg');
+        if (qi) qi.onclick = () => { commit(); document.querySelector('#creator-monitor-q-area .qimg-pick')?.click(); close(); };
         ov.onclick = (e) => { if (e.target === ov) close(); };
         ov._close = close;
         document.body.appendChild(ov);
         document.body.classList.add('cs-popping');
+        ov.querySelectorAll('textarea').forEach(grow);
         fit();
         if (vv) { vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); }
         // 押した欄にすぐ書ける（指で押した流れの中なので、キーボードも出る）
         const f = !focus || focus.kind === 'q' ? ov.querySelector('.csp-q')
             : focus.kind === 'ans' ? ov.querySelector('.csp-ans input')
-            : (box.querySelectorAll('.csp-row input')[focus.k] || box.querySelector('input'));
+            : (box.querySelectorAll('.csp-row textarea')[focus.k] || box.querySelector('textarea'));
         if (f) { f.focus({ preventScroll: true }); try { f.setSelectionRange(f.value.length, f.value.length); } catch (e) { } }
     },
 

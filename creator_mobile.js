@@ -1357,7 +1357,7 @@ App.CreatorInput = {
         set(document.getElementById('creator-monitor-flexwrap'), { 'flex-direction': 'column', 'justify-content': 'flex-start' });
         set(document.getElementById('creator-monitor-q-area'), {
             width: '100%', 'align-self': 'stretch', display: 'flex', 'flex-direction': 'column', 'align-items': 'stretch',
-            'justify-content': 'flex-start', 'min-height': '0', 'background-color': '#0b0b0e', 'border-width': '1px', 'border-style': 'solid',
+            'justify-content': 'flex-start', 'min-height': '0', 'background-color': 'var(--cm-q-bg, #0b0b0e)', 'border-width': 'var(--cm-q-bw, 1px)', 'border-style': 'solid', // 連想は読むだけの表にするので CSS の変数で消せるように
         });
         // 枠の色と入力中のアンバーは CSS（style_host.css の「入力欄をひと目で分かるように」）に任せる
         const qa0 = document.getElementById('creator-monitor-q-area');

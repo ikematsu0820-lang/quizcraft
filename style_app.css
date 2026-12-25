@@ -826,7 +826,7 @@ body.qc-kb:not(.cs-on) #creator-view.cm-on { padding-bottom: 24px !important; }
 
 /* 入力欄・セレクト: 地の明るさと細い線だけ。セレクトはブラウザ標準の見た目をやめる */
 :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) :is(#cp-left, #cp-right, #cm-sheet, #ps-overlay) :is(input:not([type=checkbox]):not([type=radio]), textarea, select):not(#creator-view:not(.cm-on) #creator-monitor-preview *),
-#creator-view.cm-on :is(input:not([type=checkbox]):not([type=radio]), textarea:not(#question-text), select):not(#creator-view:not(.cm-on) #creator-monitor-preview *) {
+#creator-view.cm-on :is(input:not([type=checkbox]):not([type=radio]), textarea:not(#question-text):not(.assoc-text-input):not(#creator-assoc-answer), select):not(#creator-view:not(.cm-on) #creator-monitor-preview *) { /* 連想の欄は読むだけの表（下の「連想のスマホの入力画面」） */
     background-color: var(--qc-bg) !important; border: 1px solid var(--qc-line) !important; box-shadow: none !important; color: var(--qc-text) !important;
 }
 :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) :is(input, textarea, select):not(#creator-view:not(.cm-on) #creator-monitor-preview *):focus,
@@ -1231,3 +1231,15 @@ body.cs-popping { overflow: hidden; }
 .csp-add { margin: 8px 0 0; min-height: 40px; padding: 0 4px; background: none; border: none; color: var(--cs-gold); font: 400 var(--fs-md) var(--cs-body); }
 .csp-ans { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
 .csp-ans span { flex: 0 0 auto; color: var(--cs-sub); font-size: var(--fs-sm); }
+
+/* 連想のスマホの入力画面は、書けそうに見せない（押すと問題の表ごと浮いて書く — creator_script.js popEdit）
+   欄の枠・凹み・行の「…」・「＋ ヒントを追加」は出さない。問題文・ヒント・正解は読むだけの表 */
+#creator-view.cm-on.cm-edit:has(#creator-assoc-answer) #creator-monitor-q-area { background: transparent; box-shadow: none; padding-left: 0; padding-right: 0; }
+#creator-view.cm-on.cm-edit:has(#creator-assoc-answer) :is(#question-text, .assoc-text-input, #creator-assoc-answer) { caret-color: transparent; cursor: pointer; }
+#creator-view.cm-on.cm-edit:has(#creator-assoc-answer) #creator-assoc-answer { background: transparent; border: none; box-shadow: none; padding-left: 0; }
+#creator-view.cm-on.cm-edit:has(#creator-assoc-answer) :is(.assoc-row .row-more, .assoc-row .row-del, #assoc-add-btn) { display: none; }
+#creator-view.cm-on.cm-edit:has(#creator-assoc-answer) #creator-monitor-q-area { --cm-q-bg: transparent; --cm-q-bw: 0; }
+.csp-qrow { display: flex; align-items: flex-start; gap: 6px; }
+.csp-qrow textarea { flex: 1; min-width: 0; }
+.csp-qrow .csp-qimg { flex: 0 0 40px; height: 40px; display: grid; place-items: center; padding: 0; background: none; border: none; color: var(--cs-sub); border-radius: 8px; }
+.csp-qrow .csp-qimg svg { width: 20px; height: 20px; }
