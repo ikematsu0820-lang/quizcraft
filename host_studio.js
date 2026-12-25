@@ -1558,6 +1558,15 @@ App.Studio = {
                 break;
 
             case 4: // 解答オープン (Result / Responses)
+                // 正解の発表なしのスライドショーは、最後の問題のあと「最終結果へ」で止める（最終結果は司会者が押す — slide_flow.js）
+                if (q.isResHidden && this._slideNoReveal() && this._nextLabel() !== '次の問題へ') {
+                    btnMain.textContent = this._nextLabel();
+                    btnMain.classList.remove('action-ready');
+                    btnMain.classList.add('action-next');
+                    btnMain.onclick = () => this.goNext();
+                    this.syncMainButton();
+                    return;
+                }
                 if (q.isResHidden) {
                     this.goNext();
                     return;
