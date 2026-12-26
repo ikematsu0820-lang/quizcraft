@@ -1,0 +1,108 @@
+pc-assoc-00 [第1問 開始]
+  モニター 最小13px「参加 3人」 OK
+  解答者 最小12px OK
+pc-assoc-01 [問題を表示する]
+  モニター 最小99px「」 OK
+  解答者 最小12px OK
+pc-assoc-02 [ヒント1を開く / 正解を表示]
+  モニター 最小21px「ヒント1」 OK
+  解答者 最小12px OK
+pc-assoc-03 [ヒント2を開く / 正解を表示]
+  モニター 最小21px「ヒント1」 OK
+  解答者 最小12px OK
+pc-assoc-04 [ヒント3を開く / 正解を表示]
+  モニター 最小21px「ヒント1」 OK
+  解答者 最小12px OK
+pc-assoc-05 [ヒント4を開く / 〇 正解 / ✕ 不正解]
+  モニター 最小12px「解答中」 OK
+  解答者 最小12px OK
+pc-assoc-06 [最終結果へ]
+  モニター 最小13.5px「ヒント3つ目」 見切れ 1
+    親 .choice-item: .SPAN「皮をむいて食べる」30px
+  解答者 最小12px OK
+pc-assoc-07 [2位を発表（2人）]
+  モニター 最小18px「1」 OK
+  解答者 最小12px OK
+pc-assoc-08 [1位を発表]
+  モニター 最小13.8px「点」 OK
+  解答者 最小12px OK
+pc-assoc-09 [終える]
+  モニター 最小13.8px「点」 OK
+  解答者 最小12px OK
+pc-assoc-10 [もう一度 / 問題に戻る]
+  モニター 最小13.8px「点」 OK
+  解答者 最小12px OK
+pc-sort-00 [第1問 開始]
+  モニター 最小13px「参加 3人」 OK
+  解答者 最小12px OK
+pc-sort-01 [問題を表示する]
+  モニター 最小99px「」 OK
+  解答者 最小12px OK
+pc-sort-02 [解答オープン]
+  モニター 最小12px「解答」 OK
+  解答者 最小12px 見切れ 1
+    画面の外: .btn-block「送信」15px
+pc-sort-04 [正解を表示]
+  モニター 最小20px「未解答」 OK
+  解答者 最小12px 見切れ 1
+    画面の外: .btn-dark「やり直す」15px
+pc-sort-06 [最終結果へ]
+  モニター 最小16px「正 解」 OK
+  解答者 最小12px OK
+pc-sort-07 [3位を発表]
+  モニター 最小18px「1」 OK
+  解答者 最小12px OK
+pc-sort-08 [1位を発表（2人）]
+  モニター 最小13.8px「点」 OK
+  解答者 最小12px OK
+pc-sort-09 [終える]
+  モニター 最小13.8px「点」 OK
+  解答者 最小12px OK
+pc-sort-10 [もう一度 / 問題に戻る]
+  モニター 最小13.8px「点」 OK
+  解答者 最小12px OK
+pc-choice-00 [第1問 開始]
+  モニター 最小13px「参加 3人」 OK
+  解答者 最小12px OK
+pc-choice-01 [問題を表示する]
+  モニター 最小99px「」 OK
+  解答者 最小12px OK
+pc-choice-02 [解答オープン]
+  モニター 最小12px「解答」 OK
+  解答者 最小12px OK
+pc-choice-04 [正解を表示]
+  モニター 最小25px「A（仮）」 OK
+  解答者 最小12px OK
+pc-choice-05 [最終結果へ]
+  モニター 最小12px「+1」 OK
+  解答者 最小12px OK
+pc-choice-06 [3位を発表]
+  モニター 最小18px「1」 OK
+  解答者 最小12px OK
+pc-choice-07 [1位を発表（2人）]
+  モニター 最小13.8px「点」 OK
+  解答者 最小12px OK
+pc-choice-08 [終える]
+  モニター 最小13.8px「点」 OK
+  解答者 最小12px OK
+pc-choice-09 [もう一度 / 問題に戻る]
+  モニター 最小13.8px「点」 OK
+  解答者 最小12px OK
+pc-numgame-00 [第1問 開始]
+  モニター 最小13px「参加 3人」 OK
+  解答者 最小12px OK
+pc-numgame-01 [問題を表示する]
+  モニター 最小99px「」 OK
+  解答者 最小12px OK
+pc-numgame-02 [次の人へ]
+  モニター 最小9.9px「m」 OK
+  解答者 最小12px OK
+pc-numgame-04 [あなた さんの選択待ち]
+  モニター 最小9.9px「m」 OK
+  解答者 最小12px OK
+pc-numgame-06 [次の人へ]
+  モニター 最小9px「ストップ」 OK
+  解答者 最小12px OK
+pc-numgame-11 [結果発表]
+  モニター 最小9px「ストップ」 OK
+  解答者 最小12px OK
