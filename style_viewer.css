@@ -909,18 +909,15 @@ img.q-photo.rv-img-zoom { transform: scale(3.2); }
 .choice-item.dt-rest { opacity: 0.38; filter: saturate(0.6); }
 .choice-item.dt-rest.dt-trap { opacity: 0.6; }
 /* 順位予想のヒット＆ブロー「順番」— 出た順に予想の中身と結果・次の番（viewer.js hbBoard） */
-#viewer-hb-board.hb-turn { min-width: 46cqw; max-width: 62cqw; }
-#viewer-hb-board.hb-turn span { flex: 0 0 auto; max-width: 14cqw; }
-#viewer-hb-board.hb-turn i { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #d4d4d8; }
 #viewer-hb-board .hb-head { color: #a1a1aa; }
 #viewer-hb-board .hb-head b { color: var(--th-accent, #f59e0b); }
 /* 予想は記号で（B A F C）— 切らずに大きく。発表待ちの行は結果を薄く（2026-12-27） */
-#viewer-content.has-hb #viewer-main-text { box-sizing: border-box; padding-right: 32cqw; }
-#viewer-hb-board.hb-turn { min-width: 0; width: 29cqw; max-width: none; box-sizing: border-box; padding: 1.4cqh 1.2cqw; }
-#viewer-hb-board.hb-turn div { gap: 0.8cqw; font-size: 2.4cqh; }
+#viewer-content.has-hb #viewer-main-text { box-sizing: border-box; padding-right: 22cqw; }
+#viewer-hb-board.hb-turn { min-width: 0; width: 19cqw; max-width: none; max-height: 80cqh; overflow: hidden; justify-content: flex-end; box-sizing: border-box; padding: 1.4cqh 1.2cqw; gap: 1.2cqh; }
+#viewer-hb-board.hb-turn > div:not(.hb-head) { display: grid; grid-template-columns: auto 1fr; align-items: baseline; column-gap: 1cqw; row-gap: 0.2cqh; font-size: 2.4cqh; }
 #viewer-hb-board.hb-turn span { max-width: 8cqw; }
-#viewer-hb-board.hb-turn i.hb-ab { flex: 1 0 auto; font-family: Oswald, sans-serif; font-size: 3.4cqh; letter-spacing: 0.14em; color: #fff; overflow: visible; text-overflow: clip; }
-#viewer-hb-board.hb-turn b { margin-left: auto; white-space: nowrap; }
+#viewer-hb-board.hb-turn i.hb-ab { font-family: Oswald, sans-serif; font-size: 3.6cqh; letter-spacing: 0.14em; color: #fff; overflow: visible; text-overflow: clip; }
+#viewer-hb-board.hb-turn b { grid-column: 1 / -1; text-align: right; white-space: nowrap; font-size: 2.4cqh; }
 #viewer-hb-board .pend b { color: #71717a; }
 
 /* =========================================================
