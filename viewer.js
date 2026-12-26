@@ -710,6 +710,7 @@ window.App.Viewer = {
         let el = document.getElementById('viewer-hb-board');
         const q = st ? (this.questions || [])[st.qIndex] : null;
         const RPK = window.App.RankPick;
+        stage.classList.remove('has-hb');
         if (!(RPK && q && q.rp === 'hb' && ['question', 'answering', 'reveal_q', 'closed'].includes(st.step))) { if (el) el.remove(); return; }
         const esc = (t) => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
         // 順番の時は、出た順に予想の中身と何ヒット何ブローか・次の番（2026-12-25 持ち主）
@@ -717,6 +718,7 @@ window.App.Viewer = {
             const ts = RPK.hbState(q, this.config || {}, this._players || {});
             if (!el) { el = document.createElement('div'); el.id = 'viewer-hb-board'; stage.appendChild(el); }
             el.classList.add('hb-turn');
+            stage.classList.add('has-hb'); // 候補を左に寄せ、右の列に予想の記録（候補に重ねない 2026-12-27）
             //   予想は記号（B A F C）で、前の予想を多めに残す（前の結果から読めるように 2026-12-27 持ち主）
             const head = ts.win ? `<div class="hb-head win">当たり <b>${esc(ts.winName)}</b></div>` : ts.cur && !ts.pend ? `<div class="hb-head">次は <b>${esc(ts.curName)}</b></div>` : '';
             el.innerHTML = head + ts.rows.slice(-10).map(r => `<div class="${r.pid === ts.win && r.hit === ts.N ? 'win' : ''}${r.pend ? ' pend' : ''}"><span>${esc(r.name)}</span><i${r.skip ? '' : ' class="hb-ab"'}>${r.skip ? 'パス' : esc(RPK.hbText(q, r.ans))}</i><b>${RPK.hbResult(r, ts.N)}</b></div>`).join('');
