@@ -300,7 +300,7 @@ App.Reveal = {
             // 詰めた行に字が入りきらない時は、行の高さに合わせて字を小さく（読む→書くの順にまとめて）
             requestAnimationFrame(() => {
                 const tight = [...mainText.querySelectorAll('.c-area > .choice-item')].map(el => ({ el, h: el.clientHeight, over: el.scrollHeight > el.clientHeight + 1 })).filter(r => r.over && r.h > 0);
-                tight.forEach(r => { r.el.style.paddingTop = '0'; r.el.style.paddingBottom = '0'; r.el.style.fontSize = `${(r.h * 0.6 / unit).toFixed(2)}cqh`; });
+                tight.forEach(r => { r.el.style.paddingTop = '0'; r.el.style.paddingBottom = '0'; r.el.style.lineHeight = '1.1'; r.el.style.fontSize = `${(r.h * 0.72 / unit).toFixed(2)}cqh`; });
             });
         });
     },
