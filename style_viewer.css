@@ -833,6 +833,9 @@ img.q-photo.rv-img-zoom { transform: scale(3.2); }
 #viewer-main-text:has(.rv-band) .c-area { flex-shrink: 1 !important; min-height: 0 !important; }
 #viewer-main-text:has(.rv-band) .c-area { display: flex !important; flex-direction: column !important; overflow: hidden !important; }
 #viewer-main-text:has(.rv-band) .c-area > .choice-item { flex: 1 1 0 !important; min-height: 0 !important; height: auto !important; margin-bottom: 0.8cqh !important; }
+/* 詰めた行の字は行の高さに合わせて小さく（行を大きさの基準に。上下の余白は詰める）— 連想のヒントの字が行からはみ出した 2026-12-26 */
+#viewer-main-text:has(.rv-band) .c-area > .choice-item { container-type: size; padding-top: 0.3cqh; padding-bottom: 0.3cqh; }
+#viewer-main-text:has(.rv-band) .c-area > .choice-item > span:last-child { font-size: min(1em, 72cqh); line-height: 1.1; }
 /* 上の札・下の帯の分だけ内側に（viewer.js syncChipSpace） */
 #viewer-content.vc-top #viewer-main-text, #viewer-content.vc-bottom #viewer-main-text { box-sizing: border-box; min-height: 0; }
 #viewer-content.vc-top #viewer-main-text { padding-top: 11cqh; }
