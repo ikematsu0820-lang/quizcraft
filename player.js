@@ -2968,10 +2968,13 @@ function renderPlayerQuestion(q, roomId, playerId) {
         // 項目が多い時（11個以上）は、番号付きの2列の詰めた一覧（スマホ1画面に30個ほど）
         const denseList = q.c.length > 10 && !isAssocType;
         grid.classList.toggle('pm-dense', denseList);
+        grid.classList.toggle('pm-assoc', isAssocType);
         q.c.forEach((choice, i) => {
             const item = document.createElement('div');
             item.className = 'player-multi-item';
             item.id = `player-multi-item-${i}`;
+            // 長いヒント（漢字を並べたヒントなど）は字を一回り小さく — 札の外へはみ出した（2026-12-26 遊んだ感想「ヒントがすごい潰れ方」）
+            if (isAssocType && String(choice).replace(/\s/g, '').length > 16) item.classList.add('pm-long');
 
             const idx = document.createElement('div');
             idx.className = 'multi-index';
