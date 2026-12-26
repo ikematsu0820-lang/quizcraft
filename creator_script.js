@@ -897,7 +897,7 @@ App.CreatorScript = {
         if (sec !== 'ans') ov.querySelector('.csp-ans')?.remove();
         const box = ov.querySelector('.csp-hints') || document.createElement('div');
         // 長いヒントも全部見えるように、欄の高さを中身に合わせる
-        const grow = (ta) => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; };
+        const grow = (ta) => { ta.style.height = 'auto'; ta.style.height = (ta.scrollHeight + ta.offsetHeight - ta.clientHeight) + 'px'; }; // 枠の太さも足す（足りないと右にスクロールの帯が出た）
         // iPhone の日本語の確定の Enter は isComposing が false・keyCode 229 で届く（確定しただけで次の欄へ移っていた 2026-12-26）
         const ime = (e) => e.isComposing || e.keyCode === 229;
         const number = () => box.querySelectorAll('.csp-no').forEach((n, k) => { n.textContent = P.no === 'abc' ? String.fromCharCode(65 + k) : k + 1; });
