@@ -889,7 +889,7 @@ App.CreatorScript = {
                     <div class="csp-qrow"><textarea class="csp-q" rows="2" enterkeyhint="next" placeholder="${this.esc(qPh)}">${this.esc(qText)}</textarea>${document.querySelector('#creator-monitor-q-area .qimg-pick') ? `<button type="button" class="csp-qimg" aria-label="問題の画像">${I('image')}</button>` : ''}</div>
                     <div class="csp-hints"></div>
                     <button type="button" class="csp-add">＋ ${P.name}</button>
-                    ${isAssoc ? `<label class="csp-ans"><input type="text" enterkeyhint="done" value="${this.esc(aEl.value)}"></label>` : ''}
+                    ${isAssoc ? `<label class="csp-ans"><textarea rows="1" enterkeyhint="done">${this.esc(aEl.value)}</textarea></label>` : ''}
                 </div>
             </div>`;
         if (sec !== 'q') ov.querySelector('.csp-qrow').remove();
@@ -938,7 +938,12 @@ App.CreatorScript = {
             e.preventDefault();
             close();
         };
-        if (sec === 'ans') ov.querySelector('.csp-ans input').onkeydown = (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); close(); } };
+        if (sec === 'ans') {
+            // 長い正解も折り返して全部見せる（1行の欄では切れていた 2026-12-25 確かめ直し C2）。改行は入れず、改行キーで閉じる
+            const ta = ov.querySelector('.csp-ans textarea');
+            ta.oninput = () => { if (/\n/.test(ta.value)) ta.value = ta.value.replace(/\n/g, ''); grow(ta); };
+            ta.onkeydown = (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); close(); } };
+        }
 
         // 浮いた表の中身を入力画面の欄に戻す（行の数も合わせる）
         const fire = (el) => el && el.dispatchEvent(new Event('input', { bubbles: true }));
@@ -949,7 +954,7 @@ App.CreatorScript = {
                 if (qEl.value !== nq) { qEl.value = nq; fire(qEl); }
             }
             if (sec === 'ans') {
-                const na = ov.querySelector('.csp-ans input').value;
+                const na = ov.querySelector('.csp-ans textarea').value.replace(/\n/g, '');
                 if (aEl.value !== na) { aEl.value = na; fire(aEl); }
             }
             if (II && II.changed) II.changed();
@@ -1013,7 +1018,7 @@ App.CreatorScript = {
             pc.style.transition = ''; pc.style.transform = ''; pc.style.opacity = '';
         }
         const f = sec === 'q' ? ov.querySelector('.csp-q')
-            : sec === 'ans' ? ov.querySelector('.csp-ans input')
+            : sec === 'ans' ? ov.querySelector('.csp-ans textarea')
             : (box.querySelectorAll('.csp-row textarea')[focus.k] || box.querySelector('textarea'));
         if (f) { f.focus({ preventScroll: true }); try { f.setSelectionRange(f.value.length, f.value.length); } catch (e) { } }
     },

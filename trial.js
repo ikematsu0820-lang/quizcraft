@@ -284,7 +284,11 @@ App.Trial = {
         bar.querySelector('.tr-hint').textContent = hint || (mode ? '' : '準備しています');
         bar.querySelector('.tr-btns').innerHTML = btns.map((b, i) => `<button type="button" class="tr-b ${b.cls}" data-i="${i}" ${b.off ? 'disabled' : ''}>${this.esc(b.t)}</button>`).join('');
         bar.querySelectorAll('.tr-b').forEach(b => {
-            b.onclick = () => { const t = (this._btnEls || [])[parseInt(b.dataset.i)]; if (t && t.run) { t.run(); return; } const waited = t && t.pre ? t.pre() : false; if (t && t.el) { if (waited) {
+            b.onclick = (e) => {
+                // 2度押し（ダブルクリック・指の2度押し）は1回分だけ — 前は2段進んだ（2026-12-25 確かめ直し C12）。司会の進行ボタンと同じ 0.4秒
+                if (e && e.isTrusted && Date.now() - (this._pressAt || 0) < 400) return;
+                this._pressAt = Date.now();
+                const t = (this._btnEls || [])[parseInt(b.dataset.i)]; if (t && t.run) { t.run(); return; } const waited = t && t.pre ? t.pre() : false; if (t && t.el) { if (waited) {
                     // 順番を確定した直後の1回目は「順番を決める画面」を閉じるだけなので、進まなければもう1回押す
                     const W = this.ov.querySelector('.tr-f-host').contentWindow;
                     setTimeout(() => { t.el.disabled = false; t.el.click(); setTimeout(() => { if (W && W.App && W.App.Studio && W.App.Studio.currentStepId === 0) t.el.click(); }, 400); }, 300);

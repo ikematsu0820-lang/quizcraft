@@ -774,9 +774,12 @@ window.App._showTestNavBar = function (testId, playerCount) {
         if (on) syncTimer = setInterval(syncBar, 250);
         syncBar();
     };
-    mMain.onclick = () => { const m = srcMain(); if (m && !mMain.disabled) m.click(); setTimeout(syncBar, 50); };
-    mOk.onclick = () => { const b = srcJudge() && srcJudge().querySelector('.hc-judge-ok'); if (b) b.click(); setTimeout(syncBar, 50); };
-    mNg.onclick = () => { const b = srcJudge() && srcJudge().querySelector('.hc-judge-ng'); if (b) b.click(); setTimeout(syncBar, 50); };
+    // 写しのボタンの2度押しは1回分だけ（元のボタンへは写しから押すので、元の 0.4秒の受けない間が効かない — 2026-12-25 確かめ直し C12）
+    let pressAt = 0;
+    const once = (e) => { if (e && e.isTrusted && Date.now() - pressAt < 400) return false; pressAt = Date.now(); return true; };
+    mMain.onclick = (e) => { if (!once(e)) return; const m = srcMain(); if (m && !mMain.disabled) m.click(); setTimeout(syncBar, 50); };
+    mOk.onclick = (e) => { if (!once(e)) return; const b = srcJudge() && srcJudge().querySelector('.hc-judge-ok'); if (b) b.click(); setTimeout(syncBar, 50); };
+    mNg.onclick = (e) => { if (!once(e)) return; const b = srcJudge() && srcJudge().querySelector('.hc-judge-ng'); if (b) b.click(); setTimeout(syncBar, 50); };
 
     const end = async () => {
         if (!await window.App.Dialog.confirm('リハーサルを終えてメニューへ', { ok: 'リハーサルを終える' })) return;

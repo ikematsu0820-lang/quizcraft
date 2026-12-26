@@ -4373,6 +4373,9 @@ App.Studio = {
                 // 押した時に次のヒントを数え直す（素早く続けて押すと、同じヒントを開いて閉じ、5回で3つしか開かなかった — テスター83）
                 if (hb) hb.onclick = (e) => {
                     e.stopPropagation();
+                    // ダブルクリック・指の2度押しで2つ開かない（2026-12-25 確かめ直し C20）。進行ボタンと同じ 0.4秒。ゆっくり続けて押せば1つずつ開く
+                    if (e.isTrusted && Date.now() - (this._hintPressAt || 0) < 400) return;
+                    this._hintPressAt = Date.now();
                     const nx = correctList.findIndex((_, i) => !(this.revealedMultiIndices && this.revealedMultiIndices[i]));
                     if (nx >= 0) this.toggleMultiAnswer(nx);
                     this.renderUnifiedConsole(App.Data.players || {});
