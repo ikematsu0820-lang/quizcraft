@@ -17,6 +17,8 @@ db.ref('.info/connected').on('value', s => log('connected=' + s.val() + ' ' + ne
 const p = new URLSearchParams(location.search);
 const sizes = (p.get('sizes') || '16,64,128,200,256,300,400,512,600').split(',').map(Number);
 const chunk = Number(p.get('chunk') || 0); // >0: 合計 sizes の最後を chunk KB ずつ別々に書く
+const rnd = (n) => { const c='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'; let o=''; for (let i=0;i<n;i++) o+=c[(Math.random()*64)|0]; return o; };
+const fill = (n) => p.get('rand') ? 'data:image/jpeg;base64,' + rnd(n) : 'A'.repeat(n);
 const withTimeout = (pr, ms) => Promise.race([pr.then(() => 'ok'), new Promise(r => setTimeout(() => r('timeout'), ms))]).catch(e => 'error ' + (e && (e.code || e.message)));
 firebase.auth().onAuthStateChanged(async (u) => {
   if (!u) { log('ログインしていない'); return; }
@@ -28,7 +30,7 @@ firebase.auth().onAuthStateChanged(async (u) => {
     const n = Math.ceil(total / chunk);
     const t0 = Date.now();
     for (let i = 0; i < n; i++) {
-      const r = await withTimeout(base.child('c' + i).set('A'.repeat(chunk * 1024)), 20000);
+      const r = await withTimeout(base.child('c' + i).set(fill(chunk * 1024)), 20000);
       log(`chunk ${i + 1}/${n} (${chunk}KB) ${r} ${Date.now() - t0}ms`);
       if (r !== 'ok') { log('STOP'); return; }
     }
@@ -38,7 +40,7 @@ firebase.auth().onAuthStateChanged(async (u) => {
   }
   for (const kb of sizes) {
     const t0 = Date.now();
-    const r = await withTimeout(base.set({ s: 'A'.repeat(kb * 1024) }), 20000);
+    const r = await withTimeout(base.set({ s: fill(kb * 1024) }), 20000);
     log(`${kb}KB ${r} ${Date.now() - t0}ms`);
     if (r !== 'ok') { log('STOP at ' + kb + 'KB'); return; }
   }
