@@ -386,8 +386,7 @@ App.RankPick = {
         const area = document.getElementById('creator-monitor-q-area');
         if (!area || !area.parentNode) return;
         const cur = ['hb', 'rl'].includes(C.rankPick) ? C.rankPick : 'bet';
-        const cv0 = document.getElementById('creator-view');
-        if (cv0) cv0.classList.toggle('rp-rl', cur === 'rl');
+        this.rlHide(cur === 'rl');
         const tabs = document.createElement('div');
         tabs.id = 'rank-style-tabs';
         tabs.className = 'pb-style-tabs';
@@ -414,8 +413,7 @@ App.RankPick = {
                 //   （前は書く画面を描き直していて、切り替えるたびに欄が縮んでから伸びていた — 2026-12-14 持ち主の指摘）
                 C.rankPick = b.dataset.style;
                 if (C.rankPick === 'bet' && !(C.rankBets || []).length) C.rankBets = ['tri'];
-                const cv1 = document.getElementById('creator-view');
-                if (cv1) cv1.classList.toggle('rp-rl', C.rankPick === 'rl');
+                this.rlHide(C.rankPick === 'rl');
                 tabs.querySelectorAll('button[data-style]').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-checked', String(on)); });
                 this.renderBetPick(C, document.getElementById('rank-bet-pick'));
                 const CI = window.App.CreatorInput;
@@ -423,6 +421,15 @@ App.RankPick = {
                 if (C.renderRulesSection) C.renderRulesSection(); // ヒット＆ブローの設定欄もすぐ出す（F3）
             };
         });
+    },
+    // ルーレットの時は候補の一覧（とその追加・リセット・シャッフル・案内）を隠す（盤と正解は券種の箱に出す）
+    rlHide: function (on) {
+        const cv = document.getElementById('creator-view');
+        if (cv) cv.classList.toggle('rp-rl', !!on);
+        const els = ['creator-choices-list', 'sort-add-btn', 'btn-reset-sort-ranks'].map(id => document.getElementById(id));
+        const chk = document.getElementById('sort-shuffle-chk');
+        els.push(chk && chk.closest('label'), ...document.querySelectorAll('#creator-view .cr-outside-hint'));
+        els.forEach(el => { if (el) el.style.display = on ? 'none' : ''; });
     },
     // 予想の券種 — 選べる物を押して入れる・外す（1つなら問題で決まり、2つ以上なら解答者が選ぶ）
     renderBetPick: function (C, box) {

@@ -93,7 +93,7 @@ CASE=free run turn_skip "reveal_correct 解答者=- A（仮）:0/lose B（仮）
 CASE=free CONF='{"turnWrongAction":"next"}' run turn_skip "4 あなた さんの解答を判定"
 BOTRIGHT=1 WAIT=6000 CASE=sort CONF='{"mode":"normal","gameType":"survival","survivalLives":1}' run turn_skip "win.* あなた:0脱落/lose"
 run sort_unranked "番号なし: 正解「」 未完成 Q1: 並び順 | 2つ: 正解「」 未完成 Q1: 並び順 | 全部: 正解「DABC」 未完成 なし"
-WAIT=4000 CASE=rank CONF='{"mode":"normal","rpBy":"host","rpN":3}' run turn_skip "当たり 1位 .*上位3位"
+WAIT=4000 CASE=rank CONF='{"mode":"normal","rpBy":"host","rpN":3}' run turn_skip "当たり 1位 .*1〜3着（着順どおり）"
 SEQ=ng,ok CASE=assoc CONF='{"mode":"nominate"}' run turn_skip "3 あなた さんの解答を判定"
 SEQ=ng,ng,ok CASE=assoc run turn_skip "4 あなた さんの解答を判定"
 WRITE=1 SEQ=ok,ok,ok CASE=assocw CONF='{"mode":"normal"}' run turn_skip "あなた:1/win"
