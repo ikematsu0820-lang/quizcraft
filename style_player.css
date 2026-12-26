@@ -2245,6 +2245,8 @@ body.written-buzz .buzz-btn.buzz-round { --dome: clamp(96px, min(28vw, 18vh), 14
 /* ===== 形式ごとの部品（2026-12-22 解答者画面の新しい型 その2） ===== */
 /* 並べ替え: 番号の行に候補を入れる（表彰台にはしない — 年代順などもある） */
 #player-game-view .sort-seq-container { display: flex; flex-direction: column; gap: 6px; }
+/* 隠した並び（順位予想の決定直後・ヒット＆ブローの当たり後）は本当に隠す — display:flex が hidden に勝っていた 2026-12-26 */
+#player-game-view .sort-seq-container[hidden] { display: none; }
 #player-game-view .sort-seq-slot { min-height: 46px; padding: 0 12px; border: none; border-radius: 12px; background: rgba(255, 255, 255, 0.04); color: #f4f4f5; font-weight: 700; }
 #player-game-view .sort-seq-slot i { font-family: var(--pl-num, sans-serif); font-size: 20px; color: #71717a; }
 #player-game-view .sort-seq-slot.on { background: rgba(255, 255, 255, 0.1); color: #f4f4f5; box-shadow: inset 3px 0 0 var(--pl-accent, #c9a24a); }
