@@ -12,7 +12,7 @@ const QS = {
   // 2つ・1つ目がとても長い（70字）
   q2: { type: 'assoc_oral', q: '漢字から推測される単語は？', c: [sp('悪安為英益化価回関欺金圏呼広光告国詐使示自実収常織人水世正設組増大端置賃通動働日熱年費備表評不報本末目与利流力量労論'), sp('拠行語作数操多低的点用')], correct: ['スマホ農場'] },
 };
-const SIZES = (process.env.SIZES || '390x844,1280x720').split(',');
+const SIZES = (process.env.SIZES || '390x844,390x664,1280x720').split(',');
 (async () => {
   const b = await chromium.launch(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {});
   const res = [];
@@ -35,21 +35,23 @@ const SIZES = (process.env.SIZES || '390x844,1280x720').split(',');
       await h.evaluate(([room, all]) => window.__fakeDb.ref(`rooms/${room}/status`).update({ revealedMulti: all }), [room, all]);
       await h.evaluate(() => { document.querySelectorAll('.view').forEach(v => v.classList.add('hidden')); document.getElementById('player-game-view').classList.remove('hidden'); });
       await h.waitForTimeout(700);
-      const pl = await h.evaluate(() => {
+      const pl = await h.evaluate((process_env_DIAG) => {
         const items = [...document.querySelectorAll('#player-game-view .player-multi-item')];
         const out = items.filter(it => { const t = it.querySelector('.multi-text-revealed'); if (!t) return false; const a = it.getBoundingClientRect(), r = t.getBoundingClientRect(); return r.top < a.top - 2 || r.bottom > a.bottom + 2; }).length;
         const btn = document.getElementById('player-buzz-btn'); const br = btn && btn.offsetParent ? btn.getBoundingClientRect() : null;
         const grid = document.querySelector('#player-game-view .player-multi-grid'); const gr = grid.getBoundingClientRect();
         const lap = br && gr.bottom > br.top + 2 && gr.top < br.bottom ? 'あり' : 'なし';
-        return `はみ出し=${out}/${items.length} ボタンと重なり=${lap}`;
-      });
+        const rev = items.filter(it => it.querySelector('.multi-text-revealed')).length;
+        const dims = process_env_DIAG ? ` 開いた=${rev} 一覧h=${Math.round(gr.height)}/${grid.scrollHeight} 札h=${items.map(it => Math.round(it.getBoundingClientRect().height) + ':' + Math.round((it.querySelector('.multi-text-revealed, .multi-text-hidden') || it).getBoundingClientRect().height)).join(',')} ボタン上=${br ? Math.round(br.top) : '-'}` : '';
+        return `はみ出し=${out}/${items.length} ボタンと重なり=${lap}${dims}`;
+      }, !!process.env.DIAG);
       await h.screenshot({ path: `${OUT}/assoc-long-${tag}-player-${sz}.png` });
       // モニター（16:9 の舞台）
       const mon = await h.evaluate(([q, all]) => {
         const d = {}; window.App.Themes.apply(d, 'classic'); const qq = Object.assign({}, q, { design: d });
         const V = window.App.Viewer; window.App.Ui.showView(window.App.Ui.views.viewerMain);
         V.config = { mode: 'buzz' }; V.questions = [qq];
-        V.render({ step: 'standby', qIndex: 0 }); V.render({ step: 'question', qIndex: 0, revealedMulti: all });
+        V.render({ step: 'standby', qIndex: 0 }); V.render({ step: 'answering', qIndex: 0, revealedMulti: all });
         window.App.Themes.applyToElement(document.getElementById('viewer-main-view'), d);
         return true;
       }, [q, all]);
