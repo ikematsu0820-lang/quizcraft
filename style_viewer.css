@@ -17,6 +17,9 @@ body {
     /* font-family inherited */
 }
 
+/* モニターだけの画面（?vcode=）は後ろの画面をスクロールさせない — スクロールバーの分だけ枠がはみ出していた */
+html.viewer-page, html.viewer-page body { overflow: hidden; }
+
 #viewer-main-view {
     /* 16:9 のステージの外側は黒 */
     background: #000;

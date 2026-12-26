@@ -288,6 +288,9 @@ window.App.init = function () {
             try { window.AudioContext = undefined; window.webkitAudioContext = undefined; } catch (e) { /* noop */ }
             document.documentElement.classList.add('embed-monitor');
         }
+        // モニターの画面は、後ろの画面ごとスクロールしないように（スクロールバーの幅だけ16:9の枠が広がり、
+        //   司会の小窓で右と下が切れていた — 並べ替えの5つ目の選択肢など 2026-12-26 朝）
+        document.documentElement.classList.add('viewer-page');
         this.Ui.showView(this.Ui.views.viewerMain);
         if (window.App.Viewer && window.App.Viewer.connect) {
             window.App.Viewer.connect(vcode);
