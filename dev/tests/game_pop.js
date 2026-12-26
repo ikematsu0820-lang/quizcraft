@@ -69,6 +69,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   p = await go('panel_quiz');
   out.push('パネル開いた時:' + await pop(p) + '・下の欄' + await p.evaluate(() => [...document.querySelectorAll('.pb-row')].some(r => r.offsetParent) ? '見える' : '出ない'));
   if (SHOT) await p.screenshot({ path: SHOT.replace('.png', '-panel0.png') });
+  await p.evaluate(() => { const r = document.getElementById('pbg-rows'), c = document.getElementById('pbg-cols'); r.value = 5; c.value = 5; c.dispatchEvent(new Event('change')); }); await p.waitForTimeout(500); // 盤の大きさは最初は自動（2026-12-26）— ここは5×5で
   await p.locator('.pbg-num .pbg-cell').nth(6).tap(); await p.waitForTimeout(600);
   out.push('陣取り:' + await pop(p));
   if (SHOT) await p.screenshot({ path: SHOT.replace('.png', '-panel.png') });
@@ -76,7 +77,9 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   out.push('マス:' + await cellText(p, '.pbg-num .pbg-cell', 6) + '・次:' + await cellText(p, '.pbg-num .pbg-cell', 7));
   // 盤の下の欄は出さない（浮いた表に同じ中身が出る）
   out.push('下の欄:' + await p.evaluate(() => [...document.querySelectorAll('.pb-row')].some(r => r.offsetParent) ? '見える' : '出ない'));
-  await tab(p, 'ジャンル選択');
+  await tab(p, 'ヒントが表'); // 2026-12-26 ジャンル×点はヒントが表の並べ方
+  await p.evaluate(() => document.getElementById('cs-pop') && document.getElementById('cs-pop')._close()); await p.waitForTimeout(300);
+  await tab(p, 'ジャンル×点');
   await p.evaluate(() => document.getElementById('cs-pop') && document.getElementById('cs-pop')._close()); await p.waitForTimeout(300);
   const gc = p.locator('.pbg-board .pbg-cell[data-i]');
   out.push('ジャンルのマス:' + (await gc.count() > 0));
