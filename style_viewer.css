@@ -914,6 +914,11 @@ img.q-photo.rv-img-zoom { transform: scale(3.2); }
 #viewer-hb-board.hb-turn i { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #d4d4d8; }
 #viewer-hb-board .hb-head { color: #a1a1aa; }
 #viewer-hb-board .hb-head b { color: var(--th-accent, #f59e0b); }
+/* 予想は記号で（B A F C）— 切らずに大きく。発表待ちの行は結果を薄く（2026-12-27） */
+#viewer-hb-board.hb-turn { min-width: 0; }
+#viewer-hb-board.hb-turn i.hb-ab { flex: 0 0 auto; font-family: Oswald, sans-serif; font-size: 3.4cqh; letter-spacing: 0.16em; color: #fff; overflow: visible; text-overflow: clip; margin-left: auto; }
+#viewer-hb-board.hb-turn b { min-width: 13cqw; text-align: right; }
+#viewer-hb-board .pend b { color: #71717a; }
 
 /* =========================================================
  * 会場のPCのモニター（monitor_pair.js ?monitor=1）

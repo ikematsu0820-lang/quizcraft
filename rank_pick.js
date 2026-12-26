@@ -353,13 +353,16 @@ App.RankPick = {
     //   最初に全部ヒットした人の勝ち。後の人ほど前の結果を使える
     //   データは今までの players/{id}/hbLog（'答え:ヒット:ブロー'、司会者の「飛ばす」は '-:0:0'）だけ。
     //   順番は参加した順（players のキーの順）。番は「出した数の合計」から決める（部屋に新しい場所を作らない）
+    //   進めるのは司会者（2026-12-27 持ち主「解答者の方で勝手に進んでいって、出題者に何の権限もなかった」）:
+    //     解答者が送ると '答え:?:?'（発表待ち）。司会者の「結果を出す」で全員にヒット・ブローが出て、そのまま次の人の番
+    //   前の予想は記号（B A F C）で出す — 名前だと「…」で切れて、前の結果から読めなかった（同じ日）
     // ---------------------------------------------------------
     hbTurnOn: function (conf, q) {
         return !!(q && q.rp === 'hb' && conf && conf.rpHbTurn === 'turn');
     },
     hbParse: function (s) {
         const [a, h, b] = String(s || '').split(':');
-        return { ans: a === '-' ? '' : (a || ''), hit: Number(h) || 0, blow: Number(b) || 0, skip: a === '-' };
+        return { ans: a === '-' ? '' : (a || ''), hit: Number(h) || 0, blow: Number(b) || 0, skip: a === '-', pend: h === '?' };
     },
     hbList: function (p) {
         const l = p && p.hbLog;
@@ -375,19 +378,68 @@ App.RankPick = {
         const rows = [];
         const R = Math.max(0, ...order.map(k => logs[k].length));
         for (let r = 0; r < R; r++) order.forEach(k => { if (logs[k][r]) rows.push({ pid: k, name: ps[k].name, n: r + 1, ...logs[k][r] }); });
-        const winRow = rows.find(x => !x.skip && x.hit === N) || null;
+        const winRow = rows.find(x => !x.skip && !x.pend && x.hit === N) || null;
+        const pend = winRow ? null : (rows.find(x => x.pend) || null); // 発表待ちの予想（司会者が結果を出すまで、番はその人のまま）
+        const done = rows.filter(x => !x.pend).length;
         let cur = null;
-        if (!winRow && order.length) {
+        if (pend) cur = pend.pid;
+        else if (!winRow && order.length) {
             for (let j = 0; j < order.length; j++) {
-                const k = order[(rows.length + j) % order.length];
+                const k = order[(done + j) % order.length];
                 if (!(max > 0 && logs[k].length >= max)) { cur = k; break; }
             }
         }
-        return { order, rows, N, logs, win: winRow ? winRow.pid : null, winName: winRow ? winRow.name : '', cur, curName: cur ? ps[cur].name : '' };
+        return { order, rows, N, logs, pend, win: winRow ? winRow.pid : null, winName: winRow ? winRow.name : '', cur, curName: cur ? ps[cur].name : '' };
     },
-    // 予想の並びを候補の文字に（'CAD' → 'トイ・ストーリー5 / …'）
+    // 予想の並びを記号で（'CAD' → 'C A D'）。候補は記号つきで見えているので、名前は出さない（切れずに読める）
     hbText: function (q, ans) {
-        return String(ans || '').split('').map(L => (q.c || [])[L.charCodeAt(0) - 65] ?? L).join(' / ');
+        return String(ans || '').split('').join(' ');
+    },
+    // 1行の結果（発表待ち・パス・当たり・何ヒット何ブロー）
+    hbResult: function (r, N) {
+        return r.skip ? '' : r.pend ? '発表待ち' : r.hit === N ? '当たり' : `${r.hit}ヒット ${r.blow}ブロー`;
+    },
+    // 司会者の「結果を出す」: 発表待ちの予想にヒット・ブローを付けて全員に出す。全部ヒットならその人の答えにする
+    hbReveal: function () {
+        const D = window.App.Data || {};
+        const q = (D.studioQuestions || [])[window.App.State.currentQIndex];
+        const conf = D.currentConfig || {};
+        const players = D.players || {};
+        const code = window.App.State.currentRoomId;
+        if (!q || !code || !this.hbTurnOn(conf, q)) return;
+        const st = this.hbState(q, conf, players);
+        if (!st.pend) return;
+        const list = this.hbList(players[st.pend.pid]);
+        let i = list.length - 1;
+        while (i >= 0 && !this.hbParse(list[i]).pend) i--;
+        if (i < 0) return;
+        const r = this.hitBlow(q, st.pend.ans);
+        list[i] = `${st.pend.ans}:${r.hit}:${r.blow}`;
+        const upd = { hbLog: list, hbTries: list.length };
+        if (r.hit === st.N) Object.assign(upd, { lastAnswer: st.pend.ans, answerTime: firebase.database.ServerValue.TIMESTAMP, answerPressAt: Date.now() });
+        window.db.ref(`rooms/${code}/players/${st.pend.pid}`).update(upd);
+    },
+    // 発表待ちの間だけ、下の帯の進行ボタンを「結果を出す」に（数字の順番と同じ — host_studio.js updateNumGameMainButton）
+    _hbBtn: function (take) {
+        const S = window.App.Studio;
+        const bm = document.getElementById('btn-phase-main');
+        if (!bm) return;
+        if (!this._hbFn) this._hbFn = (e) => { if (e && e.preventDefault) e.preventDefault(); this.hbReveal(); };
+        if (take) {
+            if (bm.onclick !== this._hbFn) this._hbOrig = { text: bm.textContent, onclick: bm.onclick, cls: ['action-ready', 'action-next', 'action-stop', 'action-quiet'].filter(c => bm.classList.contains(c)) };
+            bm.textContent = '結果を出す';
+            bm.onclick = this._hbFn;
+            bm.classList.remove('action-next', 'action-stop', 'action-quiet');
+            bm.classList.add('action-ready');
+        } else if (bm.onclick === this._hbFn && this._hbOrig) {
+            const o = this._hbOrig;
+            bm.textContent = o.text;
+            bm.onclick = o.onclick;
+            bm.classList.remove('action-ready', 'action-next', 'action-stop', 'action-quiet');
+            o.cls.forEach(c => bm.classList.add(c));
+            this._hbOrig = null;
+        } else return;
+        if (S && S.syncMainButton) S.syncMainButton();
     },
     // 司会者の画面: 今の番・これまでの予想・「飛ばす」（答えない人を飛ばす）
     hostHb: function (players) {
@@ -397,14 +449,15 @@ App.RankPick = {
         const conf = D.currentConfig || {};
         let el = document.getElementById('hs-hb-turn');
         const on = this.hbTurnOn(conf, q) && S && [2, 3, 4, 5].includes(S.currentStepId);
-        if (!on) { if (el) el.remove(); return; }
+        if (!on) { if (el) el.remove(); this._hbBtn(false); return; }
         const wrap = document.querySelector('#host-control-view .console-card-wrapper');
         if (!wrap) return;
         if (!el) { el = document.createElement('div'); el.id = 'hs-hb-turn'; wrap.appendChild(el); }
         const st = this.hbState(q, conf, players || D.players);
         const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-        el.innerHTML = `<div class="hs-label">${st.win ? `当たり ${esc(st.winName)}` : st.cur ? `${esc(st.curName)} さんの番` : st.order.length ? '全員の回数切れ' : '参加者なし'}${!st.win && st.cur ? '<button type="button" class="hb-skip">飛ばす</button>' : ''}</div>`
-            + `<div class="hb-rows">${st.rows.slice().reverse().map(r => `<div class="${r.pid === st.win && r.hit === st.N ? 'win' : ''}"><span>${esc(r.name)}</span><i>${r.skip ? 'パス' : esc(this.hbText(q, r.ans))}</i><b>${r.skip ? '' : r.hit === st.N ? '当たり' : `${r.hit}ヒット ${r.blow}ブロー`}</b></div>`).join('')}</div>`;
+        el.innerHTML = `<div class="hs-label">${st.win ? `当たり ${esc(st.winName)}` : st.pend ? `${esc(st.curName)} さんの予想` : st.cur ? `${esc(st.curName)} さんの番` : st.order.length ? '全員の回数切れ' : '参加者なし'}${!st.win && st.cur && !st.pend ? '<button type="button" class="hb-skip">飛ばす</button>' : ''}</div>`
+            + `<div class="hb-rows">${st.rows.slice().reverse().map(r => `<div class="${r.pid === st.win && r.hit === st.N ? 'win' : ''}${r.pend ? ' pend' : ''}"><span>${esc(r.name)}</span><i${r.skip ? '' : ' class="hb-ab"'}>${r.skip ? 'パス' : esc(this.hbText(q, r.ans))}</i><b>${this.hbResult(r, st.N)}</b></div>`).join('')}</div>`;
+        this._hbBtn(!!st.pend);
         const sk = el.querySelector('.hb-skip');
         if (sk) sk.onclick = () => {
             const code = window.App.State.currentRoomId;
@@ -474,12 +527,12 @@ App.RankPick = {
                 const rows = ts ? ts.rows : [];
                 log.hidden = !rows.length;
                 log.classList.add('rp-log-all');
-                log.innerHTML = rows.map(r => `<div class="rp-log-row${r.pid === playerId ? ' me' : ''}${ts && r.pid === ts.win && r.hit === n ? ' win' : ''}"><i>${esc(r.name)}</i><span>${r.skip ? 'パス' : r.ans.split('').map(L => esc((items.find(x => x.label === L) || {}).txt || L)).join(' / ')}</span><b>${r.skip ? '' : r.hit === n ? '当たり' : `${r.hit}ヒット ${r.blow}ブロー`}</b></div>`).join('');
+                log.innerHTML = rows.map(r => `<div class="rp-log-row${r.pid === playerId ? ' me' : ''}${ts && r.pid === ts.win && r.hit === n ? ' win' : ''}${r.pend ? ' pend' : ''}"><i>${esc(r.name)}</i><span${r.skip ? '' : ' class="hb-ab"'}>${r.skip ? 'パス' : esc(this.hbText(q, r.ans))}</span><b>${this.hbResult(r, n)}</b></div>`).join('');
                 log.scrollTop = log.scrollHeight;
                 return;
             }
             log.hidden = mode !== 'hb' || !hb.log.length;
-            log.innerHTML = hb.log.map((g, i) => `<div class="rp-log-row"><i>${i + 1}</i><span>${g.ans.split('').map(L => esc((items.find(x => x.label === L) || {}).txt || L)).join(' / ')}</span><b>${g.hit}ヒット ${g.blow}ブロー</b></div>`).join('');
+            log.innerHTML = hb.log.map((g, i) => `<div class="rp-log-row"><i>${i + 1}</i><span class="hb-ab">${esc(this.hbText(q, g.ans))}</span><b>${g.hit}ヒット ${g.blow}ブロー</b></div>`).join('');
         };
 
         const slots = document.createElement('div');
@@ -536,12 +589,13 @@ App.RankPick = {
             // 決定した直後は並びも隠す — すぐ「解答済み」と小さな一覧に替わる（前は1秒ほど横いっぱいの並びが出て、送れたか分からなかった 2026-12-26 朝）
             if (mode !== 'hb') { if (locked) slots.hidden = true; else if (mode !== 'bet') slots.hidden = false; }
             box.classList.toggle('rp-done', locked && mode !== 'hb');
-            const myTurn = !turn || (ts && ts.cur === playerId);
+            const myTurn = !turn || (ts && ts.cur === playerId && !ts.pend);
             const full = n > 0 && pick.length === n && !hb.done && !outOfTries() && myTurn;
             if (turn) {
                 help.textContent = !ts ? baseHelp : ts.win ? (ts.win === playerId ? '当たり' : `${ts.winName} さんが当てた`)
+                    : ts.pend ? (ts.pend.pid === playerId ? '発表待ち' : `${ts.curName} さんの予想・発表待ち`)
                     : ts.cur === playerId ? `あなたの番・${baseHelp}${maxTries > 0 ? `（残り${maxTries - hb.log.length}回）` : ''}` : ts.cur ? `${ts.curName} さんの番` : '回数切れ';
-                help.classList.toggle('rp-myturn', !!(ts && !ts.win && ts.cur === playerId));
+                help.classList.toggle('rp-myturn', !!(ts && !ts.win && !ts.pend && ts.cur === playerId));
             } else if (mode === 'hb' && maxTries > 0) help.textContent = hb.done ? baseHelp : outOfTries() ? '回数切れ' : `${baseHelp}（残り${maxTries - hb.log.length}回）`;
             send.disabled = !full;
             send.classList.toggle('btn-disabled', !full);
@@ -568,17 +622,14 @@ App.RankPick = {
         reset.onclick = () => { pick = []; paint(); };
         send.onclick = () => {
             if (!n || pick.length !== n || hb.done || outOfTries()) return;
-            if (turn && !(ts && ts.cur === playerId)) return;
+            if (turn && !(ts && ts.cur === playerId && !ts.pend)) return;
             const ans = pick.join('');
             if (turn) {
-                // 自分の記録（司会者の「飛ばす」も入っている）に足して送る。当たりなら答えとして出す（点は回数で決まる）
-                const r = this.hitBlow(q, ans);
-                const list = this.hbList(ts.logs && ts.logs[playerId] ? { hbLog: ts.logs[playerId].map(g => g.skip ? '-:0:0' : `${g.ans}:${g.hit}:${g.blow}`) } : null).concat(`${ans}:${r.hit}:${r.blow}`);
+                // 自分の記録（司会者の「飛ばす」も入っている）に発表待ちで足して送る。結果と当たりの答えは司会者の「結果を出す」で付く（hbReveal）
+                const list = this.hbList(ts.logs && ts.logs[playerId] ? { hbLog: ts.logs[playerId].map(g => g.skip ? '-:0:0' : g.pend ? `${g.ans}:?:?` : `${g.ans}:${g.hit}:${g.blow}`) } : null).concat(`${ans}:?:?`);
                 const ref = window.db && roomId && playerId ? window.db.ref(`rooms/${roomId}/players/${playerId}`) : null;
-                const solved = r.hit === n;
                 ts = { ...ts, cur: null }; // 届くまで二度押せない
-                const after = () => { if (solved) { hb.done = true; submitRank(ans); } };
-                if (ref) ref.update({ hbTries: list.length, hbLog: list }).then(after, after); else after();
+                if (ref) ref.update({ hbTries: list.length, hbLog: list });
                 pick = [];
                 paint();
                 return;

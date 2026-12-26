@@ -2431,4 +2431,7 @@ body.pl-mon #player-lobby-msg .pl-lobby-lamp { margin-top: 20px; }
 .rp-log-all { max-height: 32vh; overflow-y: auto; }
 .rp-log-all .rp-log-row i { width: auto; max-width: 28%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rp-log-all .rp-log-row.me { background: rgba(255, 255, 255, 0.1); }
+/* 予想は記号で（B A F C）— 名前だと「…」で切れて前の結果から読めなかった 2026-12-27。発表待ちの結果は控えめに */
+.rp-log-row span.hb-ab { font-family: var(--pl-num); font-size: var(--fs-md, 16px); letter-spacing: 0.14em; overflow: visible; text-overflow: clip; }
+.rp-log-row.pend b { color: rgba(255, 255, 255, 0.55); }
 .player-sort-help.rp-myturn { color: #fbbf24; }

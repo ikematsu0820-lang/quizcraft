@@ -324,6 +324,7 @@ App.Trial = {
                 let q = this.q;
                 try { const HW = this.ov.querySelector('.tr-f-host').contentWindow; q = HW.App.Data.studioQuestions[HW.App.State.currentQIndex] || q; } catch (e) { /* noop */ }
                 const ts = RPK.hbState(q, this.conf, ps);
+                if (ts.pend) return; // 発表待ち — 司会者が結果を出すまで次は出さない
                 const b = this.BOTS.find(x => x.id === ts.cur);
                 const k = `hb:${ts.rows.length}`;
                 if (!b || this._done[k]) return;
@@ -333,11 +334,9 @@ App.Trial = {
                     const now = RPK.hbState(q, this.conf, ps);
                     if (now.cur !== b.id || now.rows.length !== ts.rows.length) return;
                     const L = (q.c || []).map((_, i) => String.fromCharCode(65 + i)).sort(() => Math.random() - 0.5).slice(0, ts.N).join('');
-                    const r = RPK.hitBlow(q, L);
-                    const list = RPK.hbList(ps[b.id]).concat(`${L}:${r.hit}:${r.blow}`);
-                    const upd = { hbLog: list, hbTries: list.length };
-                    if (r.hit === ts.N) Object.assign(upd, { lastAnswer: L, answerTime: Date.now() });
-                    this.db.ref(`rooms/${this.id}/players/${b.id}`).update(upd);
+                    // 解答者と同じく発表待ちで送る（結果と当たりの答えは司会者の「結果を出す」で付く）
+                    const list = RPK.hbList(ps[b.id]).concat(`${L}:?:?`);
+                    this.db.ref(`rooms/${this.id}/players/${b.id}`).update({ hbLog: list, hbTries: list.length });
                 }, 1600));
             };
             this._plRef.on('value', s => { ps = s.val() || {}; if (this._hbTick) this._hbTick(); });
