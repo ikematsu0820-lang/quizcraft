@@ -1823,11 +1823,12 @@ window.App.Viewer = {
             } else if (q.type === 'sort' && ans !== null && ans !== undefined) {
                 // 記号（BDAC）ではなく項目の名前で、1行に1つ（2026-12-19: 「平安時／代」と言葉の途中で折れていた。
                 //   正解を出す前に✕が出ていたので、〇✕は付けない — 合っていたかは正解の発表で）
-                const items = String(ans).split('').map(ch => (q.c || [])[ch.charCodeAt(0) - 65] || ch);
+                const rt = window.App.RankPick && window.App.RankPick.ansText(q, ans); // ルーレットの張った所・枠連の枠番
+                const items = rt ? [rt] : String(ans).split('').map(ch => (q.c || [])[ch.charCodeAt(0) - 65] || ch);
                 // 順位予想: 券種を上に、順不同の券種は番号を付けない（馬券の見せ方 F5）
                 const RPK = q.rp && q.rp !== 'hb' && window.App.RankPick;
                 const key = RPK ? RPK.betKeyOf(q, p.rpBet) : null;
-                const b = key ? RPK.bet(key) : null;
+                const b = key ? RPK.bet(key, RPK.topN(q, this.config || {}), (q.c || []).length) : null;
                 const showBet = b && (RPK.betsOf(q).length > 1 || !['tri', 'trio'].includes(key));
                 ans = (showBet ? `${b.name}\n` : '') + items.map((t, k) => b && !b.ordered ? `・${t}` : `${k + 1}  ${t}`).join('\n');
                 sortLines = true;
@@ -2749,6 +2750,7 @@ window.App.Viewer = {
             return q.c[idx];
         }
         if (q.type === 'letter_select') return q.steps ? q.steps.map(s => s.correct).join('') : q.correct;
+        if (q.type === 'sort' && q.rp === 'rl' && window.App.RankPick) return window.App.RankPick.correctText(q, this.config || {});
         if (q.type === 'sort') {
             if (Array.isArray(q.correct)) return q.correct.map(idx => q.c[idx]).map((x, i) => `${i + 1}. ${x}`).join('　');
             if (typeof q.correct === 'string') return (q.rp && window.App.RankPick ? q.correct.slice(0, window.App.RankPick.revealLen(q, this.config || {})) : q.correct).split('').map(char => q.c[char.charCodeAt(0) - 65]).map((x, i) => `${i + 1}. ${x}`).join('　');
