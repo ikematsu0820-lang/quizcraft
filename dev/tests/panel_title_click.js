@@ -18,7 +18,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await p.evaluate(() => document.querySelector('#ps-overlay .ps-go')?.click()); await p.waitForTimeout(900);
   const out = [];
   for (const style of ['territory', 'board']) {
-    if (style === 'board') { await p.evaluate(() => document.querySelector('#pb-style-tabs [data-style="board"]')?.click()); await p.waitForTimeout(600); }
+    if (style === 'board') { await p.evaluate(() => (document.querySelector('#pb-step-seg [data-q="1"]')?.click(), document.querySelector('#pb-style-tabs [data-style="board"]')?.click())); await p.waitForTimeout(600); }
     const bb = await p.evaluate(() => { const r = document.getElementById('question-text')?.getBoundingClientRect(); return r && r.width ? { x: r.x + r.width / 2, y: r.y + r.height / 2 } : null; });
     if (!bb) { out.push(style + ' 欄なし'); continue; }
     await p.mouse.move(bb.x, bb.y); await p.mouse.click(bb.x, bb.y); await p.waitForTimeout(200);

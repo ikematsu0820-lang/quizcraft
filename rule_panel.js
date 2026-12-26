@@ -881,9 +881,9 @@ App.RulePanel = {
             box.appendChild(d);
             wire(d);
         };
-        // 問題を入れた後は書く画面の上のタブ（陣取り／ジャンル選択）が消えるので、ここに今の作り方の名前だけ（2026-12-24 確認 23）
-        if ((window.App.Data.createdQuestions || []).length && PB && PB.styleNow) {
-            add('creator-inline-mode-body', this.row('作り方', `<p class="rp-fixed" id="rp-pb-style"><b>${PB.styleNow() === 'board' ? 'ジャンル選択' : '陣取り'}</b></p>`), () => {});
+        // ジャンル×点の盤を保存した後は書く画面の上の形の切り替えが消えるので、ここに今の形の名前だけ（2026-12-24 確認 23・2026-12-26 3つの形）
+        if ((window.App.Data.createdQuestions || []).length && PB && PB.styleNow && PB.styleNow() === 'board') {
+            add('creator-inline-mode-body', this.row('形', `<p class="rp-fixed" id="rp-pb-style"><b>ヒントが表・ジャンル×点</b></p>`), () => {});
         }
         // 次のパネル — 早押し・指名の時だけ（順番などは次に答える人が決まっている）
         // 答えで開くパネルは、パネルを選ばず、開いたら必ず答えが出る — 選べない物は出さない
@@ -916,23 +916,22 @@ App.RulePanel = {
             add('creator-inline-correct', this.head('パネルの得点') + this.row('得点', this.select('rp-pb-score', [
                 { v: 'pts', t: 'パネルの点' },
                 { v: 'count', t: '枚数' },
-            ], conf.panelScore === 'count' ? 'count' : 'pts'))
-                + this.row('はさみ', this.select('rp-pb-flip', [
-                    { v: 'off', t: 'なし' },
-                    { v: 'on', t: '裏返す' },
-                ], conf.panelFlip ? 'on' : 'off'))
-                + this.result(conf.panelFlip ? '縦・横・斜めではさんだ相手のパネルが自分の色に' : ''), (d) => {
+            ], conf.panelScore === 'count' ? 'count' : 'pts')), (d) => {
                 d.querySelector('#rp-pb-score').onchange = (e) => { conf.panelScore = e.target.value === 'count' ? 'count' : null; this.changed(); };
-                d.querySelector('#rp-pb-flip').onchange = (e) => { conf.panelFlip = e.target.value === 'on' || null; this.changed(); };
             });
         }
-        // 1列そろったら（パネルの盤面にはない）
+        // 盤のルール — オセロ（はさみ）とビンゴ（1列ボーナス・並べる数）を同じ所で付け外し。3つの形どれにも付く（ジャンル×点の盤にはない 2026-12-26）
         if (!board) {
             // 並べる数: 空は1列ぜんぶ。3 にすると三目並べ（縦・横・斜めのどこでも3枚続けば上乗せ 2026-12-22 持ち主）
             const len = Number(conf.panelLineLen) || 0;
-            add('creator-inline-correct', this.head('パネル') + this.row('1列ボーナス', this.num('rp-pb-line', Number(conf.panelLine) || 0, '点', { zero: 'なし' }))
+            add('creator-inline-correct', this.head('盤のルール') + this.row('はさみ', this.select('rp-pb-flip', [
+                { v: 'off', t: 'なし' },
+                { v: 'on', t: '裏返す' },
+            ], conf.panelFlip ? 'on' : 'off'))
+                + this.row('1列ボーナス', this.num('rp-pb-line', Number(conf.panelLine) || 0, '点', { zero: 'なし' }))
                 + (Number(conf.panelLine) ? this.row('並べる数', this.num('rp-pb-len', len, '枚', { zero: '1列' })) : '')
-                + this.result(Number(conf.panelLine) ? (len ? `縦・横・斜めに${len}枚並べて上乗せ` : '縦・横・斜めの1列で上乗せ') : ''), (d) => {
+                + this.result([conf.panelFlip ? 'はさんだ相手のパネルが自分の色に' : '', Number(conf.panelLine) ? (len ? `${len}枚並べて上乗せ` : '1列で上乗せ') : ''].filter(Boolean).join('・')), (d) => {
+                d.querySelector('#rp-pb-flip').onchange = (e) => { conf.panelFlip = e.target.value === 'on' || null; this.changed(); };
                 d.querySelector('#rp-pb-line').onchange = (e) => { conf.panelLine = this.readNum(e.target, 0, 0, 999); this.changed(); };
                 const le = d.querySelector('#rp-pb-len');
                 if (le) le.onchange = (e) => {

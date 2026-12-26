@@ -47,6 +47,17 @@
 .pbv-label { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; max-width: 100%; }
 .pbv-panel.stamped .pbv-label { -webkit-line-clamp: 2; }
 .pbv-ans { font-size: 1.05em; line-height: 1.15; word-break: break-all; }
+/* マスに合わせた大きさ（panel_board.js _pbFit 2026-12-26）— 文章が主役、番号は小さな札。横長のマスは札を左に */
+.pbv-fit .pbv-panel:not(.pbv-numonly):not(.imgface) { padding: var(--pbv-pt) var(--pbv-pr) var(--pbv-pb) var(--pbv-pl); gap: 0.15em; }
+.pbv-fit .pbv-no { top: var(--pbv-off); left: var(--pbv-off); font-size: var(--pbv-nof); }
+.pbv-fit .pbv-pts { top: var(--pbv-off); right: var(--pbv-off); font-size: var(--pbv-nof); }
+.pbv-fit.pbv-side .pbv-no { top: 50%; transform: translateY(-50%); }
+.pbv-fit.pbv-side .pbv-pts { top: 50%; transform: translateY(-50%); }
+.pbv-fit .pbv-label { font-size: var(--pbv-lf); line-height: 1.22; -webkit-line-clamp: var(--pbv-lines); }
+.pbv-fit .pbv-sub { max-width: 100%; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pbv-fit .pbv-panel.stamped .pbv-label { font-size: min(var(--pbv-lf), calc(var(--pbv-h) * 0.3)); -webkit-line-clamp: 1; }
+.pbv-fit .pbv-panel.stamped .pbv-stamp { font-size: min(1.1em, calc(var(--pbv-h) * 0.42)); }
+.pbv-fit .pbv-panel.stamped .pbv-sub { font-size: min(0.5em, calc(var(--pbv-h) * 0.22)); }
 .pbv-sub { font-size: 0.5em; opacity: 0.85; }
 .pbv-panel.sel {
     transform: scale(1.05); z-index: 3; filter: brightness(1.2);
@@ -54,6 +65,20 @@
     animation: pbvPulse 0.8s ease-in-out infinite alternate;
 }
 @keyframes pbvPulse { from { filter: brightness(1.05); } to { filter: brightness(1.35); } }
+/* 答えを開ける: 解答者が狙っているマス（金の枠。2026-12-26 案Y）。狙いと違うマスが開いたら、枠が開いたマスへ動く */
+.pbv-panel.aim { border-color: #fbbf24; box-shadow: 0 0 0 0.5cqh #fbbf24, 0 0 3cqh rgba(251,191,36,0.6); animation: pbvPulse 0.8s ease-in-out infinite alternate; }
+.pbv-grid { position: relative; }
+.pbv-aimfly {
+    --g: 1.6cqh; --cw: calc((100% - (var(--cols) - 1) * var(--g)) / var(--cols)); --rh: calc((100% - (var(--rows) - 1) * var(--g)) / var(--rows));
+    position: absolute; z-index: 6; pointer-events: none; width: var(--cw); height: var(--rh); border-radius: 1.4cqh; box-sizing: border-box;
+    border: 0.7cqh solid #fbbf24; box-shadow: 0 0 3cqh rgba(251,191,36,0.75);
+    animation: pbvAimFly 1.8s ease-in-out both;
+}
+@keyframes pbvAimFly {
+    0%, 22% { left: calc(var(--c0) * (var(--cw) + var(--g))); top: calc(var(--r0) * (var(--rh) + var(--g))); opacity: 1; }
+    62%, 80% { left: calc(var(--c1) * (var(--cw) + var(--g))); top: calc(var(--r1) * (var(--rh) + var(--g))); opacity: 1; }
+    100% { left: calc(var(--c1) * (var(--cw) + var(--g))); top: calc(var(--r1) * (var(--rh) + var(--g))); opacity: 0; }
+}
 .pbv-panel.ok {
     background-color: var(--pb-ok, #ffd23f);
     color: var(--pb-ok-text, #2a1a00); border-color: #fff;
@@ -393,10 +418,6 @@ textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
 .pbg-cell.pbg-drag-src { opacity: 0.35; }
 .pbg-cell.pbg-drag-over { box-shadow: inset 0 0 0 2px var(--qc-accent, #c9a24a); }
 .pbg-drag-ghost { opacity: 0.9; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6); transform: scale(1.06); }
-/* めくり方「表→答え／表→問題→答え」（renderEditor）— 盤面の大きさのすぐ上 */
-.pb-step-seg { margin: 0 0 10px; }
-.pb-step-seg .seg-ctl { display: flex; }
-.pb-step-seg .seg-ctl button { flex: 1 1 0; min-height: 36px; font-size: var(--fs-sm); cursor: pointer; }
 
 /* 答えで開くパネル: 盤に無い答えだった時の✕（少し出して消える） */
 .pbv-miss { position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; animation: pbvMiss 1.6s ease-out forwards; }

@@ -24,7 +24,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
 
   // スマホ: ジャンル選択モード。1列目の10点に書いて、2列目の30点へ長押しで動かす
   const p = await open(390, 844, true);
-  await p.evaluate(() => document.querySelector('[data-style="board"]')?.click()); await p.waitForTimeout(600);
+  await p.evaluate(() => (document.querySelector('#pb-step-seg [data-q="1"]')?.click(), document.querySelector('[data-style="board"]')?.click())); await p.waitForTimeout(600);
   await p.evaluate(() => { const r = document.querySelector('#pbq-board .pbq-genre .pbq-item'); r.querySelector('.pbq-q').value = '反省ビジネスの守銭奴が'; r.querySelector('.pbq-a').value = '良ちゃん'; r.querySelector('.pbq-a').dispatchEvent(new Event('input', { bubbles: true })); });
   await p.waitForTimeout(300);
   await show(p, '.pbg-board'); await p.waitForTimeout(200);
@@ -46,6 +46,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
 
   // PC: 陣取りモード。1番に書いて、7番へ押したまま動かす
   const q = await open(1440, 900, false);
+  await q.evaluate(() => { const r = document.getElementById('pbg-rows'), c = document.getElementById('pbg-cols'); r.value = 5; c.value = 5; c.dispatchEvent(new Event('change')); }); await q.waitForTimeout(400); // 盤の大きさは最初は自動（2026-12-26 はさみなしで始める）— ここは5×5で
   await q.evaluate(() => { const r = document.querySelector('#pb-list .pb-row'); r.querySelector('.pb-answer').value = 'まぐろ'; r.querySelector('.pb-answer').dispatchEvent(new Event('input', { bubbles: true })); });
   await q.waitForTimeout(300);
   await show(q, '.pbg-num'); await q.waitForTimeout(200);

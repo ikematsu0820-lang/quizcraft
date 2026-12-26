@@ -19,6 +19,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await p.evaluate(() => [...document.querySelectorAll('button')].find(b => b.textContent.trim() === '問題作成')?.click()); await p.waitForTimeout(600);
   console.log('tabs', await p.evaluate(() => [...document.querySelectorAll('#pb-style-tabs button')].map(b => b.textContent + (b.classList.contains('on') ? '*' : '')).join(' ')));
   await p.evaluate(() => document.querySelector('#pb-style-tabs [data-style="territory"]').click()); await p.waitForTimeout(600);
+  await p.evaluate(() => { const r = document.getElementById('pbg-rows'), c = document.getElementById('pbg-cols'); r.value = 5; c.value = 5; c.dispatchEvent(new Event('change')); }); await p.waitForTimeout(400);
   await p.screenshot({ path: `${OUT}/panel-territory-grid.png`, fullPage: false });
   console.log('rowinfo', await p.evaluate(() => [...document.querySelectorAll('.pb-row')].map(r => r.className + ':' + getComputedStyle(r).display + ':' + (r.closest('[id]')||{}).id).slice(0,4).join(' | ')));
   console.log('cells', await p.evaluate(() => document.querySelectorAll('.pbg-num .pbg-cell').length));

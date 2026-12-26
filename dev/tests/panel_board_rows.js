@@ -15,7 +15,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await p.evaluate(() => { window.App.State.currentShowId = 'S'; window.App.Ui.showView(window.App.Ui.views.selectType); });
   await p.evaluate(() => document.querySelector('#select-type-view .type-select-card[data-type="panel_quiz"]').click()); await p.waitForTimeout(800);
   await p.evaluate(() => [...document.querySelectorAll('button')].find(b => (b.textContent.trim() === '問題作成' || b.textContent.trim() === '盤面を作る') && b.offsetParent)?.click()); await p.waitForTimeout(600);
-  await p.evaluate(() => document.querySelector('#pb-style-tabs [data-style="board"]')?.click()); await p.waitForTimeout(600);
+  await p.evaluate(() => (document.querySelector('#pb-step-seg [data-q="1"]')?.click(), document.querySelector('#pb-style-tabs [data-style="board"]')?.click())); await p.waitForTimeout(600);
   const grid = () => p.evaluate(() => {
     const pts = [...document.querySelectorAll('#pbq-board .pbg-rowpts')].map(i => i.value).join(',');
     const g = [...document.querySelectorAll('#pbq-board .pbq-genre')].map(sec => [...sec.querySelectorAll('.pbq-item')].map(r => (r.querySelector('.pbq-pts').value || '_') + ':' + (r.querySelector('.pbq-a').value || '_')).join(' '));
