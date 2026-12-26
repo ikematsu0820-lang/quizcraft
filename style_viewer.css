@@ -19,6 +19,9 @@ body {
 
 /* モニターだけの画面（?vcode=）は後ろの画面をスクロールさせない — スクロールバーの分だけ枠がはみ出していた */
 html.viewer-page, html.viewer-page body { overflow: hidden; }
+/* 司会の画面の「スクロールバーの場所を空けておく」（host_shell.css の scrollbar-gutter）がモニターの画面にも効き、
+   右に灰色の帯が出て16:9の枠の右と下が切れていた — モニターでは空けない */
+html.viewer-page:has(#viewer-main-view) { scrollbar-gutter: auto; }
 
 #viewer-main-view {
     /* 16:9 のステージの外側は黒 */
