@@ -258,6 +258,13 @@
 }
 #host-control-view .pbc-ans { width: 100%; color: var(--qc-sub); font-size: var(--fs-xs); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #host-control-view .pbc-tile.ok .pbc-ans { color: var(--qc-good); }
+/* 表の字があるマスは文章が主役、番号は左上の小さな札（2026-12-26 案2）。答えは切らずに2行まで（前は「アサヒ…」で切れた） */
+#host-control-view .pbc-tile.has-label { position: relative; padding-top: 20px; }
+#host-control-view .pbc-tile.has-label .pbc-no { position: absolute; top: 4px; left: 6px; line-height: 1.2; }
+#host-control-view .pbc-tile.has-label .pbc-label { color: var(--qc-text); font-size: var(--fs-sm); -webkit-line-clamp: 3; }
+#host-control-view .pbc-tile:not(.say) .pbc-ans { white-space: normal; word-break: break-all; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+/* 答えを開ける: 解答者が狙っているマス（案Y） */
+#host-control-view .pbc-tile.aim { box-shadow: inset 0 0 0 2px var(--qc-accent); }
 #host-control-view .pbc-by { color: var(--qc-sub); font-size: var(--fs-xs); }
 #host-control-view .pbc-blank { border-radius: 8px; background: rgba(255, 255, 255, 0.03); }
 #host-control-view .pbc-cat {

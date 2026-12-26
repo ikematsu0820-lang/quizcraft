@@ -97,6 +97,8 @@ App.PanelBoard = {
     },
     CAT_COLORS: ['#e5484d', '#f76b15', '#30a46c', '#8e4ec6', '#0090ff', '#d6409f', '#12a594', '#ffb224'],
     isBoard: function (q) { return !!(q && q.panelStyle === 'board'); },
+    // 表の字が番号だけ（「12」など）— 番号のマスとして扱う
+    numLabel: function (l) { return /^\s*[0-9０-９]+\s*$/.test(String(l ?? '')); },
     // パネルの「番号を指名」— 番号の付いたパネルを「4番、○○」と指名する（前は多答の「パネル指名」。2026-12-13 パネルへ移した）
     panelSet: function () {
         return !!this.numbered || (window.App.Data.createdQuestions || []).some(q => this.is(q) && !this.isBoard(q));
@@ -243,35 +245,72 @@ App.PanelBoard = {
         if (this.numbered) { markTitle(true); this.renderStyleTabs(C); }
     },
 
-    // 作り方のタブ「陣取り／ジャンルと点数」— 盤面の画面の一番上。
-    //   中身の形が違うので、まだ盤面を保存していない時だけ（保存したあとは選べないので出さない）
-    //   番号を指名は陣取りと同じ盤面なので、陣取りにまとめた（2026-12-13 持ち主の指示。はさむ・枚数はルールで外せる）
+    // パネルの3つの形（2026-12-26 持ち主が案1Aを選んだ）— 作る画面の一番上
+    //   問題が表（表に問題→答えで開く）／ヒントが表（表はジャンルや匂わせ→選ぶと問題→答え）／答えを開ける（1問に答えがたくさん、言った答えのマスが開く）
+    //   ジャンル×点の盤は「ヒントが表」の並べ方の1つ。ビンゴ（1列ボーナス）・オセロ（はさみ）は形に関係なくルールの「盤のルール」で付け外し、最初はどちらもなし
+    //   マス目どうし（3つの形）はいつでも切り替えられる。ジャンル×点との行き来は中身の形が違うので、まだ盤面を保存していない時だけ
     styleNow: function () {
         return this.board ? 'board' : 'territory';
     },
+    formNow: function () {
+        if (this.board) return '1';
+        return this.sayQ ? 'say' : this.panelQ ? '1' : '0';
+    },
     renderStyleTabs: function (C) {
         document.querySelectorAll('#pb-style-tabs').forEach(el => el.remove());
-        if ((window.App.Data.createdQuestions || []).length || C.editingIndex !== null) return;
+        const fresh = !(window.App.Data.createdQuestions || []).length && C.editingIndex === null;
+        if (this.board && !fresh) return; // ジャンル×点を保存したあとは、ほかの形に移せない（選べない物は出さない）
         const area = document.getElementById('creator-monitor-q-area');
         if (!area || !area.parentNode) return;
-        const cur = this.styleNow();
+        const form = this.formNow();
         const tabs = document.createElement('div');
         tabs.id = 'pb-style-tabs';
         tabs.className = 'pb-style-tabs';
-        // 多答の「答え方」と同じ形（見出し＋切り替え）— 2026-12-14 持ち主の指示（前は下線のタブ）
-        tabs.innerHTML = `<div class="seg-ctl" role="radiogroup" aria-label="作り方">${[['territory', '陣取り'], ['board', 'ジャンル選択']].map(([v, t]) =>
-            `<button type="button" role="radio" aria-checked="${v === cur}" data-style="${v}" class="${v === cur ? 'on' : ''}">${t}</button>`).join('')}</div>`;
+        const seg = (id, label, items, cur, key) => `<div class="seg-ctl"${id ? ` id="${id}"` : ''} role="radiogroup" aria-label="${label}">${items.map(([v, t, st]) =>
+            `<button type="button" role="radio" aria-checked="${v === cur}" data-${key}="${v}"${st ? ` data-style="${st}"` : ''} class="${v === cur ? 'on' : ''}">${t}</button>`).join('')}</div>`;
+        tabs.innerHTML = seg('pb-step-seg', '形', [['0', '問題が表', 'territory'], ['1', 'ヒントが表'], ['say', '答えを開ける']], form, 'q')
+            + (form === '1' && fresh ? seg('pb-lay-seg', '並べ方', [['grid', 'マス目'], ['board', 'ジャンル×点', 'board']], this.board ? 'board' : 'grid', 'lay') : '');
         area.parentNode.insertBefore(tabs, area);
-        // 書きかけがあれば確かめてから（mode_tabs.js）
-        tabs.querySelectorAll('button').forEach(b => { b.onclick = () => { if (b.dataset.style === cur) return; const to = b.dataset.style; const MT = window.App.ModeTabs; if (MT) MT.guard('panel', cur, to, () => this.setStyle(C, to)); else this.setStyle(C, to); }; });
+        const MT = window.App.ModeTabs;
+        // ジャンル×点との行き来は、書きかけがあれば確かめてから（mode_tabs.js）
+        const swap = (to, then) => { const go = () => { this.setStyle(C, to); if (then) then(); }; if (MT) MT.guard('panel', this.styleNow(), to, go); else go(); };
+        tabs.querySelectorAll('[data-q]').forEach(b => { b.onclick = () => {
+            const want = b.dataset.q;
+            if (want === form) return;
+            if (this.board) swap('territory', () => { if (want !== '0') this.setForm(C, want); });
+            else this.setForm(C, want);
+        }; });
+        tabs.querySelectorAll('[data-lay]').forEach(b => { b.onclick = () => {
+            const want = b.dataset.lay;
+            if ((want === 'board') === !!this.board) return;
+            if (want === 'board') swap('board');
+            else swap('territory', () => this.setForm(C, '1'));
+        }; });
     },
 
-    // パネルの作り方を切り替える（上のタブ — renderStyleTabs）
+    // マス目の3つの形を切り替える（今の中身は引き継ぐ）
+    setForm: function (C, want) {
+        const now = this.formNow();
+        if (want === now) return;
+        const cur = C._readFormDataForPreview();
+        // 答えを開ける時は、はさんで裏返すを外して始める（ルールで付け直せる）。戻したら元どおり
+        const conf = window.App.Data.currentConfig || {};
+        if (want === 'say' && conf.panelFlip) {
+            const d = window.App.Data.currentDesign || (window.App.Data.currentDesign = {});
+            const sz = this.boardSize();
+            if (!this.gridCols(d)) { d.gridRows = sz.rows; d.gridCols = sz.cols; } // 盤面の大きさ（5×5）はそのまま
+            conf.panelFlip = null; this._sayFlip = true;
+        } else if (now === 'say' && this._sayFlip) { conf.panelFlip = true; this._sayFlip = false; }
+        C.renderForm('multi_oral', { ...cur, type: 'multi_oral', panel: true, panelQ: want === '1', panelSay: want === 'say' });
+        try { C.renderRulesSection && C.renderRulesSection(); } catch (e) { /* noop */ }
+        try { window.App.PlayStyle && window.App.PlayStyle.updateChip(); } catch (e) { /* noop */ }
+    },
+
+    // マス目／ジャンル×点を切り替える（中身の形が違う）
     setStyle: function (C, to) {
         const c = window.App.Data.currentConfig || (window.App.Data.currentConfig = {});
-        // 切り替えの光る位置はルールから決めるので、ルールを先に
-        if (to === 'territory') Object.assign(c, { panelScore: 'count', panelFlip: true, panelOpen: 'done' });
-        else { delete c.panelScore; delete c.panelFlip; delete c.panelOpen; }
+        // ビンゴ・オセロは最初はどちらもなし、取ったマスは最初から答え（前は陣取りを選ぶと はさみ・枚数・「済」が入っていた。2026-12-26 持ち主が案を選んだ）
+        delete c.panelScore; delete c.panelFlip; delete c.panelOpen;
         if (to === 'board') this.startBoardSet(C);
         else this.startNumberSet(C);
         try { C.renderRulesSection && C.renderRulesSection(); } catch (e) { /* noop */ }
@@ -347,30 +386,6 @@ App.PanelBoard = {
         const grid = document.createElement('div');
         grid.className = 'pbg-grid pbg-num';
         // マスの数（縦×横）— 盤面のすぐ上で決める（2026-12-15 持ち主の指示。5×5 だけでなく 5行×2列 なども）
-        // めくり方「表→答え／表→問題→答え」— 盤面のすぐ上（前は下の端のチェックで、スマホでは保存の下に隠れていた。2026-12-19 持ち主の指示）
-        const step = document.createElement('div');
-        step.id = 'pb-step-seg';
-        step.className = 'pb-step-seg';
-        const now = this.sayQ ? 'say' : this.panelQ ? '1' : '0';
-        step.innerHTML = `<div class="seg-ctl" role="radiogroup" aria-label="めくり方">${[['0', '表→答え'], ['1', '表→問題→答え'], ['say', '答えで開く']].map(([v, t]) =>
-            `<button type="button" role="radio" aria-checked="${v === now}" data-q="${v}" class="${v === now ? 'on' : ''}">${t}</button>`).join('')}</div>`;
-        step.querySelectorAll('button').forEach(btn => { btn.onclick = () => {
-            const want = btn.dataset.q;
-            if (want === now) return;
-            const cur = C._readFormDataForPreview();
-            // 答えで開く時は、はさんで裏返すを外して始める（ルールで付け直せる）。戻したら元どおり
-            const conf = window.App.Data.currentConfig || {};
-            if (want === 'say' && conf.panelFlip) {
-                const d = window.App.Data.currentDesign || (window.App.Data.currentDesign = {});
-                const sz = this.boardSize();
-                if (!this.gridCols(d)) { d.gridRows = sz.rows; d.gridCols = sz.cols; } // 盤面の大きさ（5×5）はそのまま
-                conf.panelFlip = null; this._sayFlip = true;
-            } else if (now === 'say' && this._sayFlip) { conf.panelFlip = true; this._sayFlip = false; }
-            C.renderForm('multi_oral', { ...cur, type: 'multi_oral', panel: true, panelQ: want === '1', panelSay: want === 'say' });
-            try { C.renderRulesSection && C.renderRulesSection(); } catch (e) { /* noop */ }
-            try { window.App.PlayStyle && window.App.PlayStyle.updateChip(); } catch (e) { /* noop */ }
-        }; });
-        container.appendChild(step);
         container.appendChild(this.sizeRow(list));
         container.appendChild(grid);
         container.appendChild(list);
@@ -1141,6 +1156,7 @@ App.PanelBoard = {
                 status: {},
                 colors: {},
                 sel: null,
+                aim: null, // 答えを開ける: 解答者が開けたいマス（狙いの印。2026-12-26 案Y）
                 seq: 0,
                 last: null,
                 finished: false,
@@ -1218,6 +1234,7 @@ App.PanelBoard = {
                         u: pb.countScore ? '枚' : '点',
                     })).sort((a, b) => b.n - a.n),
                     sel: pb.sel,
+                    aim: pb.say && pb.aim !== null && pb.aim !== undefined && !pb.finished ? pb.aim : null,
                     lineCols: pb.lineCols || null,
                     lineLen: pb.lineLen || null,
                     openShow: pb.openShow && pb.openShow !== 'answer' ? pb.openShow : null,
@@ -1269,7 +1286,7 @@ App.PanelBoard = {
         // 解答者が自分の端末で番号を押した（players/{id}/pbPick）
         processPanelPick: function (players) {
             const pb = this._pb;
-            if (!pb || pb.finished || pb.say) return;
+            if (!pb || pb.finished) return;
             const cur = this.pbAnswerer() || this.pbChooser();
             const pick = cur && players && players[cur] && players[cur].pbPick;
             if (!pick) return;
@@ -1278,6 +1295,8 @@ App.PanelBoard = {
             if (isNaN(idx) || idx < 0 || idx >= pb.panels.length) return;
             const s = pb.status[idx];
             if (s && (s.r === 'ok' || s.r === 'closed')) return;
+            // 答えを開ける: 押したマスは狙いの印だけ（開くのは言った答えのマス）
+            if (pb.say) { if (!pick.aim) return; pb.aim = idx; this.pbPush(); this.renderPanelConsole(); return; }
             pb.sel = idx;
             this.pbPush();
             this.renderPanelConsole();
@@ -1357,7 +1376,10 @@ App.PanelBoard = {
             if (!pb.pts) pb.pts = {};
             pb.pts[pid] = (pb.pts[pid] || 0) + delta;
             pb.seq += 1;
-            pb.last = { idx, ok: !!ok, name, pid, timeout: !!timeout, pts: delta, line: lineHit || null, lineBonus: lineHit ? pb.lineBonus * lineHit : null, flips: flipped.length ? flipped : null };
+            // 答えを開ける: 狙いと違うマスが開いたら、モニターで狙い→開いたマスへ枠が動く
+            const aimFrom = pb.say && ok && pb.aim !== null && pb.aim !== undefined && pb.aim !== idx ? pb.aim : null;
+            pb.aim = null;
+            pb.last = { idx, ok: !!ok, name, pid, timeout: !!timeout, pts: delta, line: lineHit || null, lineBonus: lineHit ? pb.lineBonus * lineHit : null, flips: flipped.length ? flipped : null, aim: aimFrom };
             // 問題付きで誤答してもパネルが残る時は、同じ問題のまま次の人が答える
             if (ok || !pb.panelQ || pb.wrongMode === 'close') pb.sel = null;
             // 得点（パネルの問題は1問の中で何度も答えるので lastResult は付けない）
@@ -1411,6 +1433,7 @@ App.PanelBoard = {
             const pid = this.pbAnswerer();
             this.clearAnswerTimer();
             if (!pb.panelQ) pb.sel = null; // 問題付きは同じ問題のまま次の人へ
+            pb.aim = null;
             this.pbNextAnswerer(pid);
             this.pbPush();
             this.renderPanelConsole();
@@ -1477,12 +1500,13 @@ App.PanelBoard = {
                 const done = s.r === 'ok' || s.r === 'closed';
                 const sel = pb.sel === i;
                 const oc = s.r === 'ok' && s.pid && pb.colors && pb.colors[s.pid] !== undefined ? App.PanelBoard.OWN_COLORS[pb.colors[s.pid] % App.PanelBoard.OWN_COLORS.length] : null;
-                const st = (pb.say ? ' say' : '') + (oc ? ' own' : s.r === 'ok' ? ' ok' : s.r === 'closed' ? ' closed' : sel ? ' sel' : '');
+                const lab = App.PanelBoard.numLabel(p.label) ? '' : (p.label || '');
+                const st = (pb.say ? ' say' : '') + (lab && !pb.board ? ' has-label' : '') + (pb.say && pb.aim === i && !done ? ' aim' : '') + (oc ? ' own' : s.r === 'ok' ? ' ok' : s.r === 'closed' ? ' closed' : sel ? ' sel' : '');
                 // パネルは表に点を大きく（ジャンルは上の帯）。番号の横に点、問題文は2行まで（2026-12-20 16時）
                 const face = pb.board
                     ? `<div class="pbc-pts">${esc(p.pts ?? '')}</div>`
                     : `<div class="pbc-no">${i + 1}${!pb.countScore && p.pts !== null && p.pts !== undefined && p.pts !== '' && !isNaN(Number(p.pts)) ? `<span>${esc(p.pts)}点</span>` : ''}</div>
-                    ${pb.say && !p.label ? '' : `<div class="pbc-label">${esc(p.label) || '&nbsp;'}</div>`}`;
+                    ${lab ? `<div class="pbc-label">${esc(lab)}</div>` : ''}`;
                 return `<button type="button" class="pbc-tile${st}" data-pb-idx="${i}" ${done || pb.finished ? 'disabled' : ''}${oc ? ` style="--oc:${oc}"` : ''}>
                     ${face}
                     <div class="pbc-ans">${esc(pb.say ? App.PanelBoard.splitAns(p.answer)[0] : p.answer)}</div>
@@ -1560,9 +1584,7 @@ App.PanelBoard = {
                 this.renderPanelQuizBoard(mainText, pb, st, q, { accent, fresh, last, sizeRate, esc });
                 return;
             }
-            // 文字の大きさは盤の全部のパネルでそろえる（一番長い問題文に合わせる。前は長いパネルだけ小さく、ばらついた 2026-12-20）
-            const maxLen = Math.max(0, ...panels.map(p => (p && p.label ? String(p.label).length : 0)));
-            const labelCls = maxLen > 12 ? ' pbv-long pbv-xlong' : maxLen > 8 ? ' pbv-long' : '';
+            // 表の字の大きさは盤の全部のパネルでそろえ、描いたあとにマスの大きさから決める（_pbFit）
             // 答えで開くパネル: 開いた答えをマスの大きさに合わせて1〜2行に収める（前は上に番号の分のすき間が残り、7×7で答えが下で切れた 2026-12-23 持ち主）
             //   マスの幅・高さは 16:9 の舞台（高さ=100）での見積もり。答えの「（19位）」は入る時だけ小さく下に
             const cellW = (167 - (cols - 1) * 1.6) / cols - 2.4, cellH = (69 - (rows - 1) * 1.6) / rows - 1.6;
@@ -1594,19 +1616,23 @@ App.PanelBoard = {
                             const img = q.panels && q.panels[i] && q.panels[i].img;
                             // 画像を表に: 開く前から画像。済・正解: 表のまま判を押す
                             const faceImg = pb.imgFront && img ? `<img class="pbv-img pbv-face-img" src="${img}" alt="">` : '';
-                            const face = faceImg || (p.label ? `<span class="pbv-label${labelCls}">${esc(p.label)}</span>` : `<span class="pbv-big">${pb.say ? '？' : i + 1}</span>`);
-                            return `<div class="pbv-panel ${cls}${p.c ? ' own' : ''}${isSel ? ' sel' : ''}${inLine ? ' line' : ''}${p.stamp && (p.answer === null || p.answer === undefined) ? ' stamped' : ''}${faceImg ? ' imgface' : ''}${!p.label && !faceImg && !p.stamp && (p.answer === null || p.answer === undefined) ? ' pbv-numonly' : ''}${anim}"${p.c ? ` style="--own:${p.c}"` : ''}>
-                                ${!pb.say && (p.label || faceImg || (p.answer !== null && p.answer !== undefined)) ? `<span class="pbv-no">${i + 1}</span>` : ''}
+                            // 表の字が番号だけのマスは、番号を大きく（表の字と番号が二重に出ていた 2026-12-26）
+                            const lab = App.PanelBoard.numLabel(p.label) ? '' : (p.label || '');
+                            const big = App.PanelBoard.numLabel(p.label) ? String(p.label).trim() : (pb.say ? '？' : i + 1);
+                            const face = faceImg || (lab ? `<span class="pbv-label">${esc(lab)}</span>` : `<span class="pbv-big">${esc(big)}</span>`);
+                            return `<div class="pbv-panel ${cls}${p.c ? ' own' : ''}${isSel ? ' sel' : ''}${pb.say && pb.aim === i && !p.r && (p.answer === null || p.answer === undefined) ? ' aim' : ''}${inLine ? ' line' : ''}${p.stamp && (p.answer === null || p.answer === undefined) ? ' stamped' : ''}${faceImg ? ' imgface' : ''}${!lab && !faceImg && !p.stamp && (p.answer === null || p.answer === undefined) ? ' pbv-numonly' : ''}${anim}"${p.c ? ` style="--own:${p.c}"` : ''}>
+                                ${!pb.say && (lab || faceImg || p.stamp || (p.answer !== null && p.answer !== undefined)) ? `<span class="pbv-no">${i + 1}</span>` : ''}
                                 ${!pb.board && !pb.countScore && p.pts !== null && p.pts !== undefined && p.pts !== '' && !isNaN(Number(p.pts)) ? `<span class="pbv-pts">${esc(p.pts)}点</span>` : ''}
-                                ${p.stamp && (p.answer === null || p.answer === undefined) ? `${faceImg || p.label ? face : ''}<span class="pbv-stamp">${esc(p.stamp)}</span>${p.by && p.r === 'ok' ? `<span class="pbv-sub">${esc(p.by)}</span>` : ''}`
+                                ${p.stamp && (p.answer === null || p.answer === undefined) ? `${faceImg || lab ? face : ''}<span class="pbv-stamp">${esc(p.stamp)}</span>${p.by && p.r === 'ok' ? `<span class="pbv-sub">${esc(p.by)}</span>` : ''}`
                                 : pb.say && p.answer !== null && p.answer !== undefined && !(q.panels && q.panels[i] && q.panels[i].img)
                                     ? sayAns(p.answer)
                                 : p.answer !== null && p.answer !== undefined
-                                    ? `${(q.panels && q.panels[i] && q.panels[i].img) ? `<img class="pbv-img" src="${q.panels[i].img}" alt="">` : ''}<span class="pbv-ans">${esc(p.answer)}</span><span class="pbv-sub">${[p.label, p.by && p.r === 'ok' ? p.by : ''].filter(Boolean).map(esc).join('・')}</span>`
+                                    ? `${(q.panels && q.panels[i] && q.panels[i].img) ? `<img class="pbv-img" src="${q.panels[i].img}" alt="">` : ''}<span class="pbv-ans">${esc(p.answer)}</span><span class="pbv-sub">${[lab, p.by && p.r === 'ok' ? p.by : ''].filter(Boolean).map(esc).join('・')}</span>`
                                     : face}
                                 ${fresh && last.idx === i && !last.ok ? '<span class="pbv-x">✕</span>' : ''}
                             </div>`;
                         }).join('')}
+                        ${fresh && pb.say && last.ok && last.aim !== null && last.aim !== undefined && last.idx !== null && last.idx !== undefined ? `<div class="pbv-aimfly" style="--cols:${cols}; --rows:${rows}; --c0:${last.aim % cols}; --r0:${Math.floor(last.aim / cols)}; --c1:${last.idx % cols}; --r1:${Math.floor(last.idx / cols)};"></div>` : ''}
                     </div>
                     ${pb.selQ && pb.sel !== null && pb.sel !== undefined && panels[pb.sel] ? `
                     <div class="pbv-qcard${last.ok === false && last.idx === pb.sel ? ' mini' : ''}">
@@ -1619,6 +1645,56 @@ App.PanelBoard = {
                     ${fresh && pb.say && last.ok === false ? `<div class="pbv-miss"><b>✕</b><small>${esc(last.name)}</small></div>` : ''}
                     ${fresh && last.line ? `<div class="pbv-line"><span>${pb.lineLen ? esc(pb.lineLen) + '枚' : '1列'}そろった</span><b>+${esc(last.lineBonus)}点</b><small>${esc(last.name)}</small></div>` : ''}
                 </div>`;
+            if (!pb.say) this._pbFit(mainText, { fontPx, cellW, cellH, textW, digits: String(panels.length).length });
+        },
+
+        // 表の字・開いた答えを、マスに収まる大きさに（2026-12-26 持ち主「番号で、本来の文章が押しのけられてるのは、本末転倒」）
+        //   前は上に番号の分（1.3em）をあけた残りに字を置き、5段の盤では字の入る高さがほぼ無く、下で切れていた。
+        //   番号はマスの高さに合わせた小さな札にし、横長のマスでは左に置く。字の大きさは一番長い表の字に合わせて盤全体でそろえる。
+        //   マスの大きさは描いたあとに1回だけ測る（舞台の高さ=100 の単位 cqh に直す）。測れない時は見積もり（cellW・cellH）
+        _pbFit: function (root, o) {
+            const pbv = root.querySelector('.pbv');
+            if (!pbv) return;
+            const th = pbv.querySelector('.pbv-theme');
+            const cell = pbv.querySelector('.pbv-grid > .pbv-panel:not(.pbv-numonly):not(.imgface)');
+            if (!cell) return;
+            const k = th ? parseFloat(getComputedStyle(th).fontSize) / 5 : 0; // 1cqh の px（帯の字は 5cqh）
+            let cw = o.cellW, ch = o.cellH;
+            if (k > 0 && cell.clientHeight > 0) { cw = cell.clientWidth / k; ch = cell.clientHeight / k; }
+            const fit = (t, w, h, maxN) => {
+                const L = Math.max(1, o.textW(t));
+                let best = 0, lines = 1;
+                for (let n = 1; n <= maxN; n++) { const f = Math.min(w / Math.ceil(L / n), h / (n * 1.22)); if (f > best) { best = f; lines = n; } }
+                return { f: best, lines };
+            };
+            const noF = Math.max(1.3, Math.min(o.fontPx * 0.6, ch * 0.2)); // 番号の札の字
+            const off = noF * 0.35;
+            const hasPts = !!pbv.querySelector('.pbv-pts');
+            // 上に札の分をあける形
+            const top = { pt: off * 2 + noF * 1.3, pb: Math.max(0.5, ch * 0.05), pl: 0.6, pr: 0.6 };
+            // 左に札を置く形（横長のマス）— 点の札がある時は右もあける
+            const bw = off + noF * (0.65 * o.digits + 1) + 0.4;
+            const side = { pt: 0.5, pb: 0.5, pl: bw, pr: hasPts ? bw + noF * 0.8 : 0.6 };
+            const room = (L) => ({ w: (cw - L.pl - L.pr) * 0.94, h: ch - L.pt - L.pb });
+            const labels = [...pbv.querySelectorAll('.pbv-panel:not(.stamped) .pbv-label')].map(el => el.textContent);
+            const sizeOf = (L) => { const r = room(L); let f = Infinity, n = 1; labels.forEach(t => { const x = fit(t, r.w, r.h, 4); if (x.f < f) { f = x.f; } n = Math.max(n, x.lines); }); return { f: labels.length ? f : o.fontPx, n }; };
+            const sTop = sizeOf(top), sSide = sizeOf(side);
+            const useSide = cw > ch * 1.8 && sSide.f > sTop.f * 1.1;
+            const L = useSide ? side : top, r = room(L);
+            const lf = Math.min(o.fontPx * 1.15, (useSide ? sSide : sTop).f);
+            const v = { '--pbv-nof': noF, '--pbv-off': off, '--pbv-pt': L.pt, '--pbv-pb': L.pb, '--pbv-pl': L.pl, '--pbv-pr': L.pr, '--pbv-lf': lf, '--pbv-h': r.h };
+            Object.keys(v).forEach(n => pbv.style.setProperty(n, `${v[n].toFixed(2)}cqh`));
+            pbv.style.setProperty('--pbv-lines', String(Math.max(2, (useSide ? sSide : sTop).n)));
+            pbv.classList.add('pbv-fit');
+            pbv.classList.toggle('pbv-side', useSide);
+            // 開いた答え: 答えを大きく、下に表の字（と取った人）を1行で小さく
+            pbv.querySelectorAll('.pbv-panel:not(.stamped) .pbv-ans').forEach(a => {
+                const sub = a.nextElementSibling && a.nextElementSibling.classList.contains('pbv-sub') && a.nextElementSibling.textContent ? a.nextElementSibling : null;
+                const sf = sub ? Math.max(1.2, Math.min(o.fontPx * 0.5, r.h * 0.24)) : 0;
+                const x = fit(a.textContent, r.w, r.h - (sub ? sf * 1.25 : 0), 2);
+                a.style.fontSize = `${Math.min(o.fontPx * 1.05, x.f).toFixed(2)}cqh`;
+                if (sub) sub.style.fontSize = `${sf.toFixed(2)}cqh`;
+            });
         },
 
         // パネル: 上にジャンルの色の帯、パネルの表は点。開いたパネルは暗くして答えを薄く
@@ -1743,6 +1819,24 @@ if (window.App.Viewer) Object.assign(window.App.Viewer, App.PanelBoard.viewer);
 // ---------------------------------------------------------
 // 解答者画面（player.js の updateUI から呼ぶ）
 // ---------------------------------------------------------
+// 表の字の大きさを、マスに収まるよう盤全体でそろえて決める（16px〜11px）。マスの大きさは1回だけ測る
+function pbpFitLabels(box) {
+    const tiles = [...box.querySelectorAll('.pbp-panel.has-label')];
+    if (!tiles.length) return;
+    const cs = getComputedStyle(tiles[0]);
+    const w = tiles[0].clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const h = tiles[0].clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    if (!(w > 0 && h > 0)) return;
+    const textW = (t) => [...String(t)].reduce((n, ch) => n + (/[ -~｡-ﾟ]/.test(ch) ? 0.55 : 1), 0);
+    const L = Math.max(...tiles.map(b => textW(b.querySelector('.pbp-label').textContent)));
+    let f = 11, lines = 4;
+    for (let px = 16; px >= 11; px--) {
+        const n = Math.ceil(L * px / (w * 0.96));
+        if (n * px * 1.3 <= h) { f = px; lines = n; break; }
+    }
+    box.style.setProperty('--pbp-lf', `${f}px`);
+    box.style.setProperty('--pbp-lines', String(Math.max(2, Math.min(5, lines === 4 && f === 11 ? Math.floor(h / (11 * 1.3)) : lines))));
+}
 function renderPlayerPanelBoard(st, p) {
     const pb = st.pb || {};
     let box = document.getElementById('player-panelboard');
@@ -1771,7 +1865,7 @@ function renderPlayerPanelBoard(st, p) {
         const hasSel = pb.sel !== null && pb.sel !== undefined;
         status = pb.board
             ? `<div class="pbp-status mine">あなたの番${hasSel ? `<small>${esc(selName(pb.sel))}</small>` : ''}</div>`
-            : `<div class="pbp-status mine">あなたの番${hasSel ? `<small>${pb.sel + 1}番</small>` : ''}</div>`;
+            : `<div class="pbp-status mine">あなたの番${hasSel ? `<small>${pb.sel + 1}番</small>` : say && pb.aim !== null && pb.aim !== undefined ? `<small>狙い ${pb.aim + 1}</small>` : ''}</div>`;
     }
     else if (st.isBuzzActive && !out) status = '<div class="pbp-status is-buzz"><button type="button" class="pbp-buzz" aria-label="早押しボタン"></button></div>';
     else status = `<div class="pbp-status">${st.currentAnswererName ? `${esc(st.currentAnswererName)} さんが解答中` : st.isNominateMode ? '指名待ち' : '待機中'}</div>`; // 前は「解答者を待っています」で、自分が解答者か分かりにくかった 2026-12-25 朝
@@ -1792,9 +1886,13 @@ function renderPlayerPanelBoard(st, p) {
         const selIdx = pb.sel !== null && pb.sel !== undefined ? pb.sel : (lp && mine && lp.seq === pb.seq && Date.now() - lp.at < 6000 ? lp.idx : null);
         const sel = selIdx === i && !done;
         // 「済」「正解」は表の字の下に別の行で（前は「…は？ 済」と字にくっついていた 2026-12-25 朝）
-        const face = pp.stamp ? `${pp.label ? esc(pp.label) : ''}<b class="pbp-stamp">${esc(pp.stamp)}</b>` : pp.answer !== null && pp.answer !== undefined ? esc(pp.answer) : pb.board ? esc(pp.pts ?? '') : (pp.label ? esc(pp.label) : '？');
+        //   表の字が番号だけのマスは番号だけ（前は大きな番号の下に同じ番号が小さく出ていた 2026-12-26）
+        const lab = App.PanelBoard.numLabel(pp.label) ? '' : (pp.label || '');
+        const face = pp.stamp ? `${lab ? esc(lab) : ''}<b class="pbp-stamp">${esc(pp.stamp)}</b>` : pp.answer !== null && pp.answer !== undefined ? esc(pp.answer) : pb.board ? esc(pp.pts ?? '') : esc(lab);
         const hasAns = !pp.stamp && pp.answer !== null && pp.answer !== undefined && pp.answer !== '';
-        return `<button type="button" class="pbp-panel ${pp.r || ''} ${pp.c ? 'own' : ''} ${sel ? 'sel' : ''}${hasAns ? ' has-ans' : ''}" data-i="${i}" ${!mine || done || say ? 'disabled' : ''}${pp.c ? ` style="--own:${pp.c}"` : ''}>
+        // 表の字があるマスは文章が主役、番号は左上に小さく（前は大きな番号がマスの大半を取り、文章が「…」で切れた 2026-12-26 持ち主「本末転倒」）
+        const hasLabel = !hasAns && !pb.board && !say && !!lab;
+        return `<button type="button" class="pbp-panel ${pp.r || ''} ${pp.c ? 'own' : ''} ${sel ? 'sel' : ''}${hasAns ? ' has-ans' : ''}${hasLabel ? ' has-label' : ''}" data-i="${i}" ${!mine || done || say ? 'disabled' : ''}${pp.c ? ` style="--own:${pp.c}"` : ''}>
             ${pb.board || say ? '' : `<span class="pbp-no">${i + 1}</span>`}
             ${!pb.board && !pb.countScore && pp.pts !== null && pp.pts !== undefined && pp.pts !== '' && !isNaN(Number(pp.pts)) ? `<span class="pbp-pts">${esc(pp.pts)}点</span>` : ''}
             <span class="pbp-label">${face}</span>
@@ -1802,8 +1900,9 @@ function renderPlayerPanelBoard(st, p) {
     };
     let gridHtml;
     if (say && !pb.board) {
-        // 答えで開く: 解答者は押す物がないので盤を描かず、開いた答えを大きく（2026-12-22 持ち主が案Cを選んだ — 7×7で答えが「…」で切れ、選ぶパネルと見分けがつかなかった）
-        //   上に小さな地図（開いた所が金・取った人の色）と「開いた 6 / 49」、下に開いた答えを新しい順（一番新しいのを大きく）
+        // 答えを開ける: 盤のマス目を大きく（2026-12-26 持ち主が案Yを選んだ。前は小さな点の地図で押しにくかった）
+        //   開いたマスは取った人の色。押すと、その答えをマス目の下に出す（開いていないマスの答えはまだ届いていない）
+        //   自分の番は、開けたいマスを押すと金の枠（狙い）— 司会とモニターにも出る。答えは口で言い、開くのは言った答えのマス
         const cols = pb.lineCols || Math.min(7, App.PanelBoard.cols(panels.length));
         const isOpen = (pp) => pp && !pp.blank && (pp.r === 'ok' || (pp.answer !== null && pp.answer !== undefined && pp.answer !== ''));
         const key = `${pb.theme || ''}|${panels.length}`;
@@ -1813,12 +1912,14 @@ function renderPlayerPanelBoard(st, p) {
         openIdx.forEach(i => { if (!mem.list.includes(i) && i !== last.idx) mem.list.push(i); });
         if (openIdx.includes(last.idx) && mem.list[mem.list.length - 1] !== last.idx) { mem.list = mem.list.filter(i => i !== last.idx); mem.list.push(last.idx); }
         const total = panels.filter(pp => pp && !pp.blank).length;
-        // 開いたマスを押すと、その答えをふきだしで出す（2026-12-23 持ち主「マス押したら、どの会社か？がわかるだけで、だいぶわかりやすい」）
-        //   開いていないマスは何も出さない（答えはまだ届いていない）。新しい答えが開いたら、ふきだしは閉じる
         const pick = window._pbSayPick && window._pbSayPick.key === key && window._pbSayPick.n === openIdx.length && isOpen(panels[window._pbSayPick.i]) ? window._pbSayPick.i : null;
         if (pick === null) window._pbSayPick = null;
+        // 狙い: 司会の画面から届いた印。届く前は押したマス（6秒まで）
+        const la = window._pbLocalAim;
+        const aim = pb.aim !== null && pb.aim !== undefined ? pb.aim : (la && mine && la.seq === pb.seq && Date.now() - la.at < 6000 ? la.idx : null);
         const ansOf = (pp) => App.PanelBoard.splitAns(pp.answer !== null && pp.answer !== undefined && pp.answer !== '' ? pp.answer : (pp.label || ''));
-        const dots = panels.map((pp, i) => pp && pp.blank ? '<i class="pbs-dot is-blank"></i>' : `<i class="pbs-dot${isOpen(pp) ? ' on' : ''}${pick === i ? ' is-pick' : ''}" data-i="${i}"${isOpen(pp) ? ` role="button" aria-label="${i + 1} ${esc(ansOf(pp)[0])}"` : ''}${pp && pp.c ? ` style="background:${pp.c}"` : ''}></i>`).join('');
+        const dots = panels.map((pp, i) => pp && pp.blank ? '<i class="pbs-dot is-blank"></i>'
+            : `<i class="pbs-dot${isOpen(pp) ? ' on' : ''}${pick === i ? ' is-pick' : ''}${aim === i && !isOpen(pp) ? ' is-aim' : ''}${mine && !isOpen(pp) ? ' can-aim' : ''}" data-i="${i}" role="button" aria-label="${i + 1}${isOpen(pp) ? ` ${esc(ansOf(pp)[0])}` : ''}"${pp && pp.c ? ` style="background:${pp.c}"` : ''}></i>`).join('');
         const rows = mem.list.slice().reverse().map((i, k) => {
             const pp = panels[i] || {};
             const [a, sub] = ansOf(pp);
@@ -1829,9 +1930,9 @@ function renderPlayerPanelBoard(st, p) {
             const [a, sub] = ansOf(panels[pick] || {});
             tip = `<div class="pbs-tip" data-i="${pick}"><i>${pick + 1}</i><b>${esc(a)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div>`;
         }
-        gridHtml = `<div class="pbs-wrap"><div class="pbs-top"><div class="pbs-map" style="grid-template-columns:repeat(${cols}, 1fr)">${dots}${tip}</div>`
-            + `<div class="pbs-count"><b>${openIdx.length}</b><span>/ ${total}</span><small>開いた</small></div></div>`
-            + `<div class="pbs-list">${rows}</div></div>`;
+        gridHtml = `<div class="pbs-wrap"><div class="pbs-top"><div class="pbs-map" style="grid-template-columns:repeat(${cols}, minmax(0, 1fr))">${dots}</div>`
+            + `<div class="pbs-count"><b>${openIdx.length}</b><span>/ ${total}</span></div></div>`
+            + tip + `<div class="pbs-list">${rows}</div></div>`;
     } else if (pb.board) {
         // パネル: ジャンルの帯の下に、点の小さい順
         const L = App.PanelBoard.boardLayout(panels);
@@ -1845,6 +1946,7 @@ function renderPlayerPanelBoard(st, p) {
         ${selP ? `<div class="pbp-q"><b>${pb.board ? `${esc(selP.label || '')} ${esc(selP.pts ?? '')}点` : `${pb.sel + 1}. ${esc(selP.label || '')}`}</b>${esc(pb.selQ)}</div>` : ''}
         ${gridHtml}
         ${App.PanelBoard.legendHtml(pb, esc, 'pbp-legend')}`;
+    pbpFitLabels(box);
     box.querySelectorAll('.pbp-panel:not([disabled])').forEach(b => {
         b.onclick = () => {
             window.db.ref(`rooms/${myRoomId}/players/${myPlayerId}/pbPick`).set({ idx: parseInt(b.dataset.i), t: firebase.database.ServerValue.TIMESTAMP });
@@ -1854,41 +1956,29 @@ function renderPlayerPanelBoard(st, p) {
     });
     const map = box.querySelector('.pbs-map');
     if (map) {
-        // ふきだしをマスの上（一番上の段は下）に置く。盤の外へはみ出さないよう左右を寄せる
-        const tipEl = map.querySelector('.pbs-tip');
-        const dot = tipEl && map.querySelector(`.pbs-dot[data-i="${tipEl.dataset.i}"]`);
-        if (dot) {
-            const mr = map.getBoundingClientRect(), dr = dot.getBoundingClientRect(), wr = box.getBoundingClientRect();
-            const tw = tipEl.offsetWidth, th = tipEl.offsetHeight;
-            const cx = dr.left + dr.width / 2;
-            const left = Math.max(wr.left + 8, Math.min(wr.right - 8 - tw, cx - tw / 2));
-            const below = dr.top - th - 8 < wr.top;
-            tipEl.style.left = `${left - mr.left}px`;
-            tipEl.style.top = below ? `${dr.bottom - mr.top + 8}px` : `${dr.top - mr.top - th - 8}px`;
-            tipEl.style.setProperty('--ax', `${cx - left}px`);
-            tipEl.classList.toggle('is-below', below);
-        }
         const key = `${pb.theme || ''}|${panels.length}`;
         const openN = map.querySelectorAll('.pbs-dot.on').length;
-        const cells = [...map.querySelectorAll('.pbs-dot[data-i]')];
-        // 押した所に一番近い開いたマス（小さな点なので、すき間を押しても拾う）
-        const nearest = (x, y) => {
-            let best = null, bd = Infinity;
-            cells.forEach(c => { const r = c.getBoundingClientRect(); const d = Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2)); if (d < bd) { bd = d; best = c; } });
-            return best && bd <= best.getBoundingClientRect().width * 1.2 ? best : null;
-        };
         const show = (i) => {
             const cur = window._pbSayPick && window._pbSayPick.i;
             window._pbSayPick = (i === null || i === cur) ? null : { key, i, n: openN };
             renderPlayerPanelBoard(st, p);
         };
+        // 自分の番に、開いていないマスを押すと狙い（players/{id}/pbPick に aim を付けて送る）
+        const aimAt = (i) => {
+            window.db.ref(`rooms/${myRoomId}/players/${myPlayerId}/pbPick`).set({ idx: i, aim: true, t: firebase.database.ServerValue.TIMESTAMP });
+            window._pbLocalAim = { idx: i, seq: pb.seq, at: Date.now() };
+            map.querySelectorAll('.pbs-dot').forEach(x => x.classList.toggle('is-aim', Number(x.dataset.i) === i));
+        };
         box.onclick = (e) => {
             if (e.target.closest('.pbs-tip')) return show(null);
             const row = e.target.closest('.pbs-row');
             if (row) return show(parseInt(row.dataset.i));
-            if (e.target.closest('.pbs-map')) {
-                const c = nearest(e.clientX, e.clientY);
-                return show(c && c.classList.contains('on') ? parseInt(c.dataset.i) : null);
+            const dot = e.target.closest('.pbs-dot[data-i]');
+            if (dot) {
+                const i = parseInt(dot.dataset.i);
+                if (dot.classList.contains('on')) return show(i);
+                if (dot.classList.contains('can-aim')) return aimAt(i);
+                return window._pbSayPick ? show(null) : undefined;
             }
             if (window._pbSayPick) show(null);
         };

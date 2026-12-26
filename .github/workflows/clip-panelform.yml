@@ -1,0 +1,44 @@
+# 作業用（dev・main には入れない）: パネルの3つの形の確かめ。撮った画面と結果を claude/out-<sha> に戻す
+name: Panel forms check
+on:
+  push:
+    branches: ['claude/clip-panelform']
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Playwright を入れる
+        run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: 動かす
+        env:
+          PLAYWRIGHT: playwright
+        run: |
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          sleep 1
+          mkdir -p dev/tests/out
+          : > dev/tests/out/log.txt
+          for t in panel_forms panel_step_seg panel_say panel_rules panel_rule_pts panel_title_click panel_holes panel_board_rows panel_judge panel_pick panel_flip panel_flip_q panel_score panel_line panel_line3 panel_size panel_tabs panel_territory_grid panel_wrap_pc panel_paste_reopen panel_drag; do
+            echo "=== $t" >> dev/tests/out/log.txt
+            timeout 300 node dev/tests/$t.js >> dev/tests/out/log.txt 2>&1 || echo "EXIT $?" >> dev/tests/out/log.txt
+          done
+          node dev/tests/style_guard.js >> dev/tests/out/log.txt 2>&1 || true
+          node dev/tests/ui_guard.js >> dev/tests/out/log.txt 2>&1 || true
+          KINDS=panel,panel3,panelnum,panelsay,board W=390 H=844 TAG=sp node dev/tests/clip_scan.js >> dev/tests/out/log.txt 2>&1 || true
+          KINDS=panel,panel3,panelnum,panelsay,board W=1280 H=800 TAG=pc node dev/tests/clip_scan.js >> dev/tests/out/log.txt 2>&1 || true
+      - name: 戻す
+        if: always()
+        run: |
+          mkdir -p pfout && cp dev/tests/out/log.txt pfout/ 2>/dev/null; cp dev/tests/out/pf-*.png pfout/ 2>/dev/null; cp -r dev/tests/out/clip pfout/clip 2>/dev/null || true
+          git config user.name "panel-check" && git config user.email "panel-check@users.noreply.github.com"
+          git checkout --orphan "pfout-${GITHUB_SHA::7}"
+          git rm -rq --cached . && git add pfout && git commit -qm "panel forms ${GITHUB_SHA::7}"
+          git push -q origin "HEAD:refs/heads/claude/out-${GITHUB_SHA::7}"
