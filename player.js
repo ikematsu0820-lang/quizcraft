@@ -1244,7 +1244,14 @@ function updateUI() {
                 const changeArea = document.getElementById('change-btn-area');
                 if (changeArea) changeArea.innerHTML = '';
 
-                plWait(waitMsg, 'win', winMessageHtml(p, st));
+                // 1人が答えて終わる早押しは、正解した時から正解の画面の形で出す（前は〇が真ん中に出て、1秒後の正解の発表で左右2列に動いた 2026-12-26 朝）
+                const qt = (currentQuestion && currentQuestion.type) || '';
+                const finalNow = !!currentQuestion && !(isWrittenBuzz() && roomConfig.wbAfterCorrect === 'continue') && roomConfig.gameType !== 'panel' && !/^(multi|ranking)/.test(qt) && !plIsDob();
+                if (finalNow) {
+                    waitMsg.classList.add('hidden');
+                    document.getElementById('player-input-container')?.classList.remove('pl-hide', 'pl-hide-input');
+                    renderResultScreen(p);
+                } else plWait(waitMsg, 'win', winMessageHtml(p, st));
             }
             else if (st.isBuzzActive) {
                 // 早押しボタン受付中 — 解答権を得るまでは入力欄自体を隠す
@@ -1663,7 +1670,9 @@ function renderStateBanner(st, p) {
         if (kind === 'win' || (kind === 'lose' && mode === 'buzz')) {
             const ic = document.getElementById('player-input-container');
             // 多答・ランキング・連想は、答えの一覧は残す（手書き欄と送信だけ片づける）
-            if (ic && ic.classList.contains('multi-mode-container')) ic.classList.add('pl-hide-input');
+            // もう正解の画面（.result-wrap）を出している時は片づけない
+            if (ic && ic.querySelector('.result-wrap')) { /* 正解の画面のまま */ }
+            else if (ic && ic.classList.contains('multi-mode-container')) ic.classList.add('pl-hide-input');
             else ic?.classList.add('pl-hide');
         }
     }

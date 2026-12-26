@@ -533,6 +533,8 @@ App.RankPick = {
             grid.hidden = locked; row.hidden = locked; if (mode === 'hb') slots.hidden = locked; bets.hidden = locked || !(mode === 'bet' && !fixedBet);
             // 決定したら「上位◯位を順にタップ」の案内は消し、並びを横いっぱいに（前は案内が残り、左半分が空いた 2026-12-25 朝）
             if (mode !== 'hb') help.hidden = locked;
+            // 決定した直後は並びも隠す — すぐ「解答済み」と小さな一覧に替わる（前は1秒ほど横いっぱいの並びが出て、送れたか分からなかった 2026-12-26 朝）
+            if (mode !== 'hb') { if (locked) slots.hidden = true; else if (mode !== 'bet') slots.hidden = false; }
             box.classList.toggle('rp-done', locked && mode !== 'hb');
             const myTurn = !turn || (ts && ts.cur === playerId);
             const full = n > 0 && pick.length === n && !hb.done && !outOfTries() && myTurn;

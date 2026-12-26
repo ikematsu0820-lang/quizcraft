@@ -1581,6 +1581,8 @@ window.App.Dashboard = {
             const slow = setTimeout(() => window.App.Ui.showToast('読み込み中'), 400);
             this.ensureSet(key).then(full => {
                 clearTimeout(slow); this._opening = null;
+                // 開けたら「読み込み中」は消す（セットの小窓の上に残って重なっていた 2026-12-26 朝）
+                document.querySelectorAll('#toast-container .toast-msg').forEach(el => { if (el.textContent === '読み込み中') el.remove(); });
                 if (!full) { window.App.Ui.showToast('セットが見つかりません'); this.loadItems(); return; }
                 this.openItemMenu(key, type);
             }).catch(() => { clearTimeout(slow); this._opening = null; window.App.Ui.showToast('読み込めませんでした'); });

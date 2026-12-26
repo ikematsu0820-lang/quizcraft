@@ -4906,7 +4906,7 @@ App.Studio = {
         const waiting = players.filter(p => !has(p) && p.isAlive !== false && !p.cleared).length;
         const nOk = list.filter(p => res(p) === 'win').length;
         board.innerHTML = `
-            <div class="kbj-head"><span>解答 ${list.length}人${waiting ? `・まだ ${waiting}人` : ''}</span><span>正解 ${nOk}人</span></div>
+            <div class="kbj-head"><span>解答 ${list.length}人${waiting ? `・まだ ${waiting}人` : ''}</span><span>${near ? '一番近い' : '正解'} ${nOk}人</span></div>
             <div class="kbj-list">${list.length ? list.map(p => {
                 const r = res(p);
                 const locked = !single && !!p.lastResult;
