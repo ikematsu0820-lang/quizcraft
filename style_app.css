@@ -1224,6 +1224,10 @@ body.cs-popping { overflow: hidden; }
 .csp-hints { display: flex; flex-direction: column; gap: 6px; }
 .csp-row { display: flex; align-items: center; gap: 6px; }
 .csp-no { flex: 0 0 1.4em; color: var(--cs-sub); font-size: var(--fs-sm); text-align: center; }
+/* 連想: 番号をつかんで上下に動かす（creator_script.js popEdit drag） */
+.csp-no.csp-grip { flex-basis: 28px; align-self: stretch; display: grid; place-items: center; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: grab; }
+.csp-row.csp-drag { position: relative; z-index: 1; background: var(--qc-s2, #1f1f24); border-radius: 8px; }
+.csp-row.csp-drag .csp-no { color: var(--cs-gold); cursor: grabbing; }
 .csp-row input { flex: 1; min-width: 0; }
 .csp-row button { flex: 0 0 40px; height: 40px; display: grid; place-items: center; padding: 0; background: none; border: none; color: var(--cs-sub); border-radius: 8px; overflow: hidden; }
 .csp-row button svg { width: 20px; height: 20px; }
