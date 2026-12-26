@@ -37,7 +37,7 @@ App.MonitorPair = {
     // モニター（PC）: 番号を出して待つ
     // ---------------------------------------------------------
     wait: async function () {
-        document.documentElement.classList.add('mon-pair');
+        document.documentElement.classList.add('mon-pair', 'viewer-page'); // viewer-page: 後ろの画面ごとスクロールしない（style_viewer.css）
         window.App.Ui.showView(window.App.Ui.views.viewerMain);
         this.screen('');
         this.fsButton();
