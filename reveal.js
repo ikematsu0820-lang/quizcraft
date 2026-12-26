@@ -288,20 +288,15 @@ App.Reveal = {
         this._live = { q, st };
     },
 
-    // 帯が下の一覧（連想のヒントなど）に重なる時は、一覧を帯の上までに縮める
-    //   前は連想の正解でヒント4の行が帯の下に隠れて切れていた（2026-12-26 小さなモニターで確認）。帯は問題文の上には来ないので、一覧だけ詰める
+    // 帯が下の一覧（連想のヒントなど）に重ならないよう、一覧の下に帯の高さ分をあける（style_viewer.css の --rv-room）
+    //   前は25cqhと決め打ちで、正解者の行がある帯は高く、連想のヒント4の行が帯の下に隠れていた（2026-12-26 小さなモニターで確認）
+    //   帯は下から出てくる動き（transform）の途中なので、見た目の位置ではなく高さ（offsetHeight）で測る
     makeRoom: function (mainText, band) {
         requestAnimationFrame(() => {
-            const list = mainText.querySelector('.c-area');
-            const stage = document.getElementById('viewer-content') || mainText;
-            if (!band.isConnected || !list || !stage.clientHeight) return;
-            const br = band.getBoundingClientRect(), lr = list.getBoundingClientRect();
-            const over = lr.bottom - br.top;
-            if (over <= 0 || lr.top >= br.top) return;
+            const stage = document.getElementById('viewer-content');
+            if (!band.isConnected || !stage || !stage.clientHeight || !band.offsetHeight) return;
             const unit = stage.clientHeight / 100; // 1cqh の px
-            list.style.flex = '0 1 auto';
-            list.style.maxHeight = `${(Math.max(0, br.top - lr.top) / unit - 1.5).toFixed(2)}cqh`;
-            list.style.minHeight = '0';
+            mainText.style.setProperty('--rv-room', `${Math.max(25, band.offsetHeight / unit + 6 + 2).toFixed(2)}cqh`);
         });
     },
 
