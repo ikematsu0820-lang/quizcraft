@@ -32,6 +32,9 @@ html.viewer-page, html.viewer-page body { overflow: hidden; }
     display: flex;
     justify-content: center;
     align-items: center;
+    /* 外側の黒の箱そのものもスクロールさせない（.view の overflow-x で縦がスクロールの箱になり、
+       司会の小窓の右にスクロールバーが出て、16:9の枠の右と下が切れていた 2026-12-26 朝） */
+    overflow: hidden;
 }
 
 /* 16:9 のステージ — 画面に収まる最大サイズで中央に置き、はみ出す所は
