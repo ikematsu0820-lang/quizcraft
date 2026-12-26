@@ -23,6 +23,18 @@ const withTimeout = (pr, ms) => Promise.race([pr.then(() => 'ok'), new Promise(r
 firebase.auth().onAuthStateChanged(async (u) => {
   if (!u) { log('ログインしていない'); return; }
   if (u.isAnonymous) { log('匿名'); return; }
+  if (p.get('read')) { // 読むだけ: 題名に read の文字があるセットの最後の保存時刻と問題
+    const want = p.get('read');
+    const meta = (await db.ref('saved_sets_meta/' + u.uid).once('value')).val() || {};
+    for (const k of Object.keys(meta)) {
+      if (!String(meta[k].title || '').includes(want)) continue;
+      const s = (await db.ref('saved_sets/' + u.uid + '/' + k).once('value')).val() || {};
+      const qs = Array.isArray(s.questions) ? s.questions : Object.values(s.questions || {});
+      log(`[${k}] ${s.title} meta=${meta[k].qCount}問 実際=${qs.length}問 updatedAt=${s.updatedAt ? new Date(s.updatedAt).toISOString() : '-'} createdAt=${s.createdAt ? new Date(s.createdAt).toISOString() : '-'}`);
+      qs.forEach((q, i) => log(`  Q${i + 1} ${(q && q.q || '').slice(0, 30)} / ${((q && q.c) || []).join('・').slice(0, 40)}`));
+    }
+    log('READ DONE'); return;
+  }
   const base = db.ref('test_sets/qcdiag-' + u.uid.slice(0, 8));
   log('start ' + u.uid.slice(0, 6));
   if (chunk > 0) {
