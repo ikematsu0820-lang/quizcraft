@@ -1939,6 +1939,12 @@ window.App.Viewer = {
         wrapLater.forEach(c => {
             const st = c.el.style;
             st.whiteSpace = c.lines ? 'pre-wrap' : 'normal'; st.width = c.W + 'px';
+            // 並べ替えの「1 東京オリンピック…」は、折り返した続きを番号の右にそろえる（ぶら下げ）
+            if (c.lines && st.textAlign === 'left' && !c.el.children.length) {
+                const ls = c.el.textContent.split('\n');
+                c.el.textContent = '';
+                ls.forEach(t => { const r = document.createElement('div'); r.style.cssText = 'padding-left:1.25em; text-indent:-1.25em;'; r.textContent = t; c.el.appendChild(r); });
+            }
             const fits = (px) => { st.fontSize = px + 'px'; return c.el.scrollHeight <= c.H && c.el.scrollWidth <= c.W + 1; };
             let lo = 6, hi = c.H * (c.lines ? 0.3 : 0.45);
             if (fits(hi)) lo = hi;
