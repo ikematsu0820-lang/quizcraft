@@ -1667,7 +1667,7 @@ App.PanelBoard = {
                 for (let n = 1; n <= maxN; n++) { const f = Math.min(w / Math.ceil(L / n), h / (n * 1.22)); if (f > best) { best = f; lines = n; } }
                 return { f: best, lines };
             };
-            const noF = Math.max(1.3, Math.min(o.fontPx * 0.6, ch * 0.2)); // 番号の札の字
+            const noF = Math.max(1.3, Math.min(o.fontPx * 0.5, ch * 0.17)); // 番号の札の字（角の小さな札）
             const off = noF * 0.35;
             const hasPts = !!pbv.querySelector('.pbv-pts');
             // 上に札の分をあける形
@@ -1675,7 +1675,7 @@ App.PanelBoard = {
             // 左に札を置く形（横長のマス）— 点の札がある時は右もあける
             const bw = off + noF * (0.65 * o.digits + 1) + 0.4;
             const side = { pt: 0.5, pb: 0.5, pl: bw, pr: hasPts ? bw + noF * 0.8 : 0.6 };
-            const room = (L) => ({ w: (cw - L.pl - L.pr) * 0.94, h: ch - L.pt - L.pb });
+            const room = (L) => ({ w: (cw - L.pl - L.pr) * 0.9, h: ch - L.pt - L.pb }); // 太字の英数字は見積もりより幅を取るので、少し余らせる
             const labels = [...pbv.querySelectorAll('.pbv-panel:not(.stamped) .pbv-label')].map(el => el.textContent);
             const sizeOf = (L) => { const r = room(L); let f = Infinity, n = 1; labels.forEach(t => { const x = fit(t, r.w, r.h, 4); if (x.f < f) { f = x.f; } n = Math.max(n, x.lines); }); return { f: labels.length ? f : o.fontPx, n }; };
             const sTop = sizeOf(top), sSide = sizeOf(side);
@@ -1930,7 +1930,7 @@ function renderPlayerPanelBoard(st, p) {
             const [a, sub] = ansOf(panels[pick] || {});
             tip = `<div class="pbs-tip" data-i="${pick}"><i>${pick + 1}</i><b>${esc(a)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div>`;
         }
-        gridHtml = `<div class="pbs-wrap"><div class="pbs-top"><div class="pbs-map" style="grid-template-columns:repeat(${cols}, minmax(0, 1fr))">${dots}</div>`
+        gridHtml = `<div class="pbs-wrap"><div class="pbs-top"><div class="pbs-map" style="grid-template-columns:repeat(${cols}, minmax(0, 1fr)); --pbs-w:${cols * 60}px">${dots}</div>`
             + `<div class="pbs-count"><b>${openIdx.length}</b><span>/ ${total}</span></div></div>`
             + tip + `<div class="pbs-list">${rows}</div></div>`;
     } else if (pb.board) {

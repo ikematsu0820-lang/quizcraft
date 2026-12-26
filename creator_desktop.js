@@ -288,7 +288,7 @@ App.CreatorDesktop = {
         if (!fmt && title) { fmt = document.createElement('span'); fmt.id = 'cp-format'; title.insertAdjacentElement('afterend', fmt); }
         if (fmt) {
             const PB = window.App.PanelBoard, conf = window.App.Data.currentConfig || {};
-            const sub = FL.name === 'パネル' && PB ? (PB.board ? 'ジャンルと点数' : '陣取り') : '';
+            const sub = FL.name === 'パネル' && PB ? (PB.board ? 'ヒントが表' : ({ '0': '問題が表', '1': 'ヒントが表', say: '答えを開ける' })[PB.formNow ? PB.formNow() : '0']) : '';
             fmt.textContent = sub ? `${FL.name} / ${sub}` : FL.group ? `${FL.group} / ${FL.sub}` : FL.name;
         }
 

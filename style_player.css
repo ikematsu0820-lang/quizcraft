@@ -2391,7 +2391,7 @@ body.pl-mon #player-lobby-msg .pl-lobby-lamp { margin-top: 20px; }
 #player-panelboard .pbs-wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 14px; }
 #player-panelboard .pbs-top { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; }
 /* マス目は大きく（2026-12-26 案Y — 前は小さな点の地図で押しにくかった）。開いた数は右上に小さく */
-#player-panelboard .pbs-map { position: relative; display: grid; gap: 4px; width: min(100%, 52vh, 380px); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+#player-panelboard .pbs-map { position: relative; display: grid; gap: 4px; width: min(100%, var(--pbs-w, 380px), 46vh); cursor: pointer; -webkit-tap-highlight-color: transparent; }
 #player-panelboard .pbs-dot { aspect-ratio: 1; border-radius: 7px; background: #2a2a31; }
 #player-panelboard .pbs-dot.can-aim { background: #34343d; }
 /* 狙い: 金の枠（押したマス・司会の画面から届いた印） */

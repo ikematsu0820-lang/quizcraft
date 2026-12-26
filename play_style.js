@@ -383,7 +383,7 @@ App.PlayStyle = {
         if (!gameTxt && !isButton && st && st !== 'uniform' && st !== 'ranked') s += `・${stTxt}`;
         if (conf.gameType === 'territory') s += '・陣取り';
         if (ctx.writtenBuzz && ctx.wbContinue) s = '早押し・手書き・抜けて続ける';
-        if (ctx.isPanel) s = `パネル・${who}${conf.panelFlip ? '・陣取り' : conf.panelScore === 'count' ? '・枚数' : ''}`;
+        if (ctx.isPanel) s = `パネル・${who}${conf.panelFlip ? '・はさみ' : ''}${Number(conf.panelLine) ? '・1列ボーナス' : ''}${!conf.panelFlip && conf.panelScore === 'count' ? '・枚数' : ''}`;
         if (!isButton && conf.scoreType === 'ranked' && RE.can('scoreRanked', ctx).ok) s += '・早い人ほど高得点';
         if (conf.gameType === 'timerace' && RE.can('timeRace', ctx).ok) s += '・タイムレース';
         // 制限時間（前は要約に出ていなかった）

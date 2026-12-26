@@ -24,7 +24,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
 
   // スマホ: ジャンル選択モード。1列目の10点に書いて、2列目の30点へ長押しで動かす
   const p = await open(390, 844, true);
-  await p.evaluate(() => document.querySelector('[data-style="board"]')?.click()); await p.waitForTimeout(600);
+  await p.evaluate(() => (document.querySelector('#pb-step-seg [data-q="1"]')?.click(), document.querySelector('[data-style="board"]')?.click())); await p.waitForTimeout(600);
   await p.evaluate(() => { const r = document.querySelector('#pbq-board .pbq-genre .pbq-item'); r.querySelector('.pbq-q').value = '反省ビジネスの守銭奴が'; r.querySelector('.pbq-a').value = '良ちゃん'; r.querySelector('.pbq-a').dispatchEvent(new Event('input', { bubbles: true })); });
   await p.waitForTimeout(300);
   await show(p, '.pbg-board'); await p.waitForTimeout(200);
