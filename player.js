@@ -2140,13 +2140,16 @@ function plUnanswered(p) {
 }
 // 正解の発表の直後、司会者の判定（〇✕）が届くまでの一瞬は前の画面のまま待つ（前は「正解」の見出しと答えだけが約1秒出てから〇✕に変わった 2026-12-26 朝）
 //   判定が来ない形（口で答える・判定しない）でも出せるよう、待つのは最初の2.5秒まで
-let _resWait = { qi: null, at: 0, timer: null };
+let _resWait = { qi: null, at: 0, timer: null, had: null };
 function plWaitForJudge(p) {
     const st = localStatus || {};
+    if (p && p.lastResult) _resWait.had = st.qIndex;
     if (!p || p.lastResult || st.step !== 'reveal_correct' || roomConfig.mode !== 'normal') return false;
+    // 判定を出した後に判定が消えた＝次の問題へ進むところ。〇✕を消して「正解」の字だけにしない（前は次の問題へで2秒ほど出た）
+    if (_resWait.had === st.qIndex) return true;
     if (_resWait.qi !== st.qIndex) {
         if (_resWait.timer) clearTimeout(_resWait.timer);
-        _resWait = { qi: st.qIndex, at: Date.now(), timer: setTimeout(() => { _resWait.timer = null; updateUI(); }, 2600) };
+        _resWait = { qi: st.qIndex, at: Date.now(), had: _resWait.had, timer: setTimeout(() => { _resWait.timer = null; updateUI(); }, 2600) };
     }
     return Date.now() - _resWait.at < 2500;
 }
@@ -2220,6 +2223,14 @@ function renderResultScreen(p) {
     }
 
     let judgeHtml = '';
+    // カードのドボンで自分が引いていない時は、だれが引いたか（前はだれのドボンか分からなかった 2026-12-26 朝）
+    let dobWho = '';
+    if (currentQuestion.mode === 'dobon' || currentQuestion.mode === 'multi' || roomConfig.mode === 'dobon') {
+        const traps = (Array.isArray(currentQuestion.correct) ? currentQuestion.correct : [currentQuestion.correct]).map(Number);
+        const tb = (localStatus && localStatus.takenBy) || {};
+        const names = traps.map(i => tb[i]).filter(n => n && n !== (p.name || ''));
+        if (names.length) dobWho = `<span class="pl-chip">${PL.ic('user', 15)}${String(names.join('・')).replace(/</g, '&lt;')}</span>`;
+    }
     // 数字予想（近い数）は正解との差で決まるので、「不正解」の✕ではなく差を出す。差0は「ピタリ！」（2026-12-21 朝。モニターの「2位 差276」と食い違っていた）
     const REn = window.App && window.App.RuleEngine;
     const isNearQ = !!(REn && REn.isNear && REn.isNear(roomConfig, currentQuestion));
@@ -2253,14 +2264,6 @@ function renderResultScreen(p) {
         // 全員で答える形で何も送らなかった人は「未解答」（前は答えていないのに「不正解」と✕ 2026-12-23 朝）
         judgeHtml = `${badge('badge-wrong', '未解答')}${PL.loss()}`;
     } else if (p.lastResult === 'lose') {
-        // カードのドボンで自分が引いていない時は、だれが引いたか（前はだれのドボンか分からなかった 2026-12-26 朝）
-        let dobWho = '';
-        if (isDobR) {
-            const traps = (Array.isArray(currentQuestion.correct) ? currentQuestion.correct : [currentQuestion.correct]).map(Number);
-            const tb = (localStatus && localStatus.takenBy) || {};
-            const names = traps.map(i => tb[i]).filter(n => n && n !== (p.name || ''));
-            if (names.length) dobWho = `<span class="pl-chip">${PL.ic('user', 15)}${String(names.join('・')).replace(/</g, '&lt;')}</span>`;
-        }
         judgeHtml = `${PL.stamp(isDobR ? 'bomb' : 'bad')}${badge('badge-wrong', isDobR ? 'ドボン' : '不正解')}${dobWho}${PL.loss()}`;
     }
 
@@ -2284,6 +2287,7 @@ function renderResultScreen(p) {
         <div class="result-answers">
             ${judgeHtml ? '' : `<div class="result-kicker">${isDobR ? 'ドボン' : '正解'}</div>`}
             <div class="result-correct-box${isDobR ? ' is-dobon' : ''}">${correctHtml}</div>
+            ${judgeHtml ? '' : dobWho}
             ${mineHtml}
         </div>
         </div>

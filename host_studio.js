@@ -2399,7 +2399,7 @@ App.Studio = {
         App.State.reuseRoomId = currentCode;
         App.State.currentRoomId = null;
         App.Ui.showToast(`次のセットを選択（部屋 ${currentCode} のまま）`); // 前は「…はそのまま。次のセットを選んでください（解答者は待っています）」と説明的だった 2026-12-25 朝
-        if (App.Dashboard && App.Dashboard.openSavedItems) { App.Dashboard._folder = App.State.lastSetFolder || null; App.Dashboard.openSavedItems(); } // 前のセットのフォルダから
+        if (App.Dashboard && App.Dashboard.openSavedItems) { let f = App.State.lastSetFolder; if (f === undefined) { try { f = sessionStorage.getItem('qcLastSetFolder'); } catch (e) { f = null; } } App.Dashboard._folder = f || null; App.Dashboard.openSavedItems(); } // 前のセットのフォルダから（リハーサルは開き直すので sessionStorage から）
         else App.Ui.showView('view-dashboard');
     },
     // 出題の途中で、部屋を保ったまま別のセットに切り替える（解答者を追い出さない）

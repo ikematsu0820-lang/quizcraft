@@ -1558,6 +1558,7 @@ window.App.Dashboard = {
     openItemMenu: function (key, type) {
         // 選んだ時のフォルダを覚えておく — 同じ部屋で別のセットに切り替える時に、そのフォルダから開く（前は一番上の一覧に戻った 2026-12-26 朝）
         window.App.State.lastSetFolder = this._folder || null;
+        try { sessionStorage.setItem('qcLastSetFolder', this._folder || ''); } catch (e) { /* noop */ } // リハーサルは開き直すので残す
         // Close existing if open
         const existing = document.getElementById('item-menu-modal');
         if (existing) existing.remove();
