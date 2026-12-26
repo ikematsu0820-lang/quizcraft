@@ -1,0 +1,36 @@
+# 作業用（dev・main には入れない）: claude/clip-* に push すると見切れの確認（dev/tests/clip_scan.js）を動かし、撮った画面を同じブランチに戻す
+name: Clip scan
+on:
+  push:
+    branches: ['claude/clip-*']
+permissions:
+  contents: write
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Playwright を入れる
+        run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: 見切れを探す
+        env:
+          PLAYWRIGHT: playwright
+        run: |
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          sleep 1
+          rm -rf dev/tests/out/clip
+          KINDS=assoc,free W=390 H=844 TAG=sp node dev/tests/clip_scan.js || true
+          KINDS=assoc W=1280 H=800 TAG=pc node dev/tests/clip_scan.js || true
+      - name: 撮った画面を戻す
+        run: |
+          mkdir -p clipout && cp -r dev/tests/out/clip/. clipout/
+          git config user.name "clip-scan" && git config user.email "clip-scan@users.noreply.github.com"
+          git checkout --orphan "clipout-${GITHUB_SHA::7}"
+          git rm -rq --cached . && git add clipout && git commit -qm "clip scan ${GITHUB_SHA::7}"
+          git push -q origin "HEAD:refs/heads/claude/out-${GITHUB_SHA::7}"
