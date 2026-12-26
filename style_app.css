@@ -1273,3 +1273,8 @@ body.cs-popping { overflow: hidden; }
 .csp-blk .csp-fimg > span { flex-basis: auto; padding-left: 8px; }
 .csp-blk .csp-fimg .csp-img { flex-basis: 44px; height: 44px; }
 .csp-blk .csp-fimg .csp-img svg { width: 20px; height: 20px; }
+
+/* PC: 行の番号をつかんで順番を入れ替える（host_creator.js _dragByNumber） */
+#creator-view:not(.cm-on) .row-grip { cursor: grab; touch-action: none; user-select: none; }
+#creator-view:not(.cm-on) .row-dragging { opacity: 0.6; }
+#creator-view:not(.cm-on) .row-dragging .row-grip { cursor: grabbing; }
