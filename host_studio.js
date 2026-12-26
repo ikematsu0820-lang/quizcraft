@@ -2856,7 +2856,7 @@ App.Studio = {
                     winRank: null,
                     lastGain: null,
                     partialHits: null,
-                    hbTries: null, hbLog: null, rpBet: null, // ヒット＆ブロー（rank_pick.js）の回数・記録、馬券モードの券種
+                    hbTries: null, hbLog: null, rpBet: null, rpStake: null, // ヒット＆ブロー（rank_pick.js）の回数・記録、馬券モードの券種
                     multiHits: null, // 1人で何個でも（G17）の数
                     wbDeadline: null,
                     lastElapsedMs: null,   // 前の問題の解答時間・順位を残さない
@@ -4225,6 +4225,7 @@ App.Studio = {
             return q.c[idx];
         }
         if (q.type === 'letter_select') return q.steps ? q.steps.map(s => s.correct).join('') : q.correct;
+        if (q.type === 'sort' && q.rp === 'rl' && window.App.RankPick) return window.App.RankPick.correctText(q, App.Data.currentConfig || {});
         if (q.type === 'sort') {
             if (Array.isArray(q.correct)) return q.correct.map(idx => q.c[idx]).map((x, i) => `${i + 1}. ${x}`).join('　');
             if (typeof q.correct === 'string') return (q.rp && window.App.RankPick ? q.correct.slice(0, window.App.RankPick.revealLen(q)) : q.correct).split('').map(char => q.c[char.charCodeAt(0) - 65]).map((x, i) => `${i + 1}. ${x}`).join('　');
@@ -4825,6 +4826,8 @@ App.Studio = {
     // 並べ替えの解答（記号の並び "ADBC" など）を、項目名の並び「東海道 → 北陸 → …」にする
     // 行に入る短い並び — 全部の項目に付いている同じ終わり（「時代」など）は省く（行で「鎌倉時…」と切れた 2026-12-22 夜）
     sortAnswerShort: function (q, ans) {
+        const rt = window.App.RankPick && window.App.RankPick.ansText(q, ans);
+        if (rt) return rt;
         if (!q || !Array.isArray(q.c)) return '';
         const all = q.c.map(String);
         let suf = '';
@@ -4839,6 +4842,8 @@ App.Studio = {
         return marks.map(m => { const i = m.toUpperCase().charCodeAt(0) - 65; const t = i >= 0 && i < all.length ? all[i] : m; return suf ? t.slice(0, -suf.length) : t; }).join('→');
     },
     sortAnswerNames: function (q, ans) {
+        const rt = window.App.RankPick && window.App.RankPick.ansText(q, ans);
+        if (rt) return rt;
         if (!q || !Array.isArray(q.c)) return '';
         // 解答者の端末は、項目の元の並び（q.c）を A, B, C… として送る（player.js）
         const marks = String(ans || '').split('');

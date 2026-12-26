@@ -435,3 +435,14 @@ textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
 @media (min-width: 768px) {
     #creator-view:not(.cm-on) #pb-list .pb-row.pbg-sel { background: var(--qc-accent-soft); border-radius: 8px; }
 }
+/* 予想のルーレット（roulette.js）— 候補の一覧の代わりに、盤（ひな形・書き方）と正解 */
+#creator-view.rp-rl #creator-choices-list, #creator-view.rp-rl #btn-reset-sort-ranks, #creator-view.rp-rl #sort-add-btn,
+#creator-view.rp-rl label:has(#sort-shuffle-chk), #creator-view.rp-rl .cr-outside-hint { display: none; }
+.rp-bet-pick.rl-editor:not([hidden]) { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+.rl-presets button { border-radius: 7px; }
+.rl-board { width: 100%; min-height: 9em; margin: 0; padding: 10px 12px; border: 0; border-radius: 8px; background: var(--qc-s1); color: var(--qc-text); font-family: inherit; font-size: var(--fs-sm); line-height: 1.6; resize: vertical; }
+.rl-tiers { display: flex; flex-wrap: wrap; gap: 6px; }
+.rl-tiers span { padding: 2px 10px; border-radius: 99px; background: var(--qc-s2); color: var(--qc-sub); font-size: var(--fs-xs); }
+.rl-tiers b { margin-right: 6px; color: var(--qc-text); font-weight: 500; }
+.rl-ans-row { display: flex; align-items: center; gap: 10px; }
+.rl-ans-row select { flex: 1; min-width: 0; padding: 8px 10px; border: 0; border-radius: 8px; background: var(--qc-s2); color: var(--qc-text); font-size: var(--fs-md); }

@@ -2471,6 +2471,8 @@ window.App.Creator = {
             } else {
                 data.correct = ''; // 並び順が全部決まっていない — 未完成（お試し・一覧の未完成の印で分かる）
             }
+            // 予想のルーレット（roulette.js）— 候補は盤（セットのルール）にあるので、問題は正解の項目の名前だけ
+            if (this.rankPick === 'rl') { data.rp = 'rl'; data.c = []; data.correct = this._rlAns || ''; delete data.bets; delete data.bet; }
         } else if (type.startsWith('free')) {
             const ans = ((document.getElementById('creator-text-answer') || {}).value || '').trim();
             data.correct = ans ? [ans] : [];

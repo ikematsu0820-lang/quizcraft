@@ -2184,6 +2184,8 @@ function renderResultScreen(p) {
         }
     } else if (currentQuestion.type === 'letter_select' && currentQuestion.steps) {
         correctText = currentQuestion.steps.map(s => s.correct).join('');
+    } else if (currentQuestion.type === 'sort' && currentQuestion.rp === 'rl' && App.RankPick) {
+        correctText = String(App.RankPick.correctText(currentQuestion, roomConfig)).replace(/&/g, '&amp;').replace(/</g, '&lt;');
     } else if (currentQuestion.type === 'sort') {
         const correctStr = Array.isArray(currentQuestion.correct) ? currentQuestion.correct.map(idx => String.fromCharCode(65 + Number(idx))).join('') : String(currentQuestion.correct || '');
         correctText = sortOrderText(currentQuestion.rp && App.RankPick ? correctStr.slice(0, App.RankPick.revealLen(currentQuestion, roomConfig)) : correctStr);
@@ -2222,6 +2224,8 @@ function renderResultScreen(p) {
         if (currentQuestion.type === 'choice') {
             const idx = parseInt(p.lastAnswer);
             if (!isNaN(idx) && currentQuestion.c && currentQuestion.c[idx]) myAnsText = plChoiceText(currentQuestion, idx);
+        } else if (currentQuestion.type === 'sort' && currentQuestion.rp === 'rl' && window.App.RankPick) {
+            myAnsText = String(window.App.RankPick.ansText(currentQuestion, p.lastAnswer)).replace(/&/g, '&amp;').replace(/</g, '&lt;');
         } else if (currentQuestion.type === 'sort') {
             const RPk = window.App.RankPick;
             const unord = !!(currentQuestion.rp && currentQuestion.rp !== 'hb' && RPk && RPk.unorderedFor && RPk.unorderedFor(currentQuestion, p.rpBet));

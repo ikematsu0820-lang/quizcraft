@@ -262,6 +262,7 @@ window.App.Viewer = {
         this._subs = [];
         if (this._lobbyRef) { this._lobbyRef.off('value', this._lobbyCb); this._lobbyRef = null; }
         if (this._nearW) { this._nearW.ref.off('value', this._nearW.cb); this._nearW = null; }
+        if (this._rlW) { this._rlW.ref.off('value', this._rlW.cb); this._rlW = null; } // ルーレットの発表（roulette.js renderReveal）
         this._st = null; this._waitSt = null; this._players = {}; this._scoreBoardSt = null;
         this.config = {}; this.questions = [];
         this.connect(code);
@@ -779,6 +780,7 @@ window.App.Viewer = {
 
         this._renderSeq = (this._renderSeq || 0) + 1;
         if (this._nearW) { this._nearW.ref.off('value', this._nearW.cb); this._nearW = null; } // 数字予想の発表の受け取り口（renderNearReveal）
+        if (this._rlW) { this._rlW.ref.off('value', this._rlW.cb); this._rlW = null; } // ルーレットの発表（roulette.js renderReveal）
         try { this.playSfx(st, this._st); } catch (e) { console.warn('sfx', e); }
         try { this.buzzFlash(st, this._st); } catch (e) { console.warn('buzz flash', e); }
         try { this.hintNext(st); } catch (e) { console.warn('hint next', e); }
@@ -1052,6 +1054,11 @@ window.App.Viewer = {
                 return;
             }
 
+            // 予想のルーレット: 大きい段から1つずつ開け、張った所が当たった人に点（roulette.js）
+            if (q.type === 'sort' && q.rp === 'rl' && window.App.Roulette && window.db) {
+                window.App.Roulette.renderReveal(this, mainText, q);
+                return;
+            }
             // Sort answer reveal: replace entire content with ordered list (no choice grid behind it)
             if (q.type === 'sort') {
                 // ためてから: 問題の画面に「正解は…」を重ねてから並べる

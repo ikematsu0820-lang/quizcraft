@@ -932,3 +932,19 @@ img.q-photo.rv-img-zoom { transform: scale(3.2); }
 #mon-fs { position: fixed; top: 16px; right: 16px; z-index: 2147483647; padding: 10px 16px; border: none; border-radius: 8px; background: rgba(255, 255, 255, 0.12); color: #fff; font: 500 16px "Noto Sans JP", sans-serif; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
 #mon-fs.on { opacity: 1; pointer-events: auto; }
 @media (prefers-reduced-motion: reduce) { #mon-fs { transition: none; } }
+
+/* 予想のルーレット（roulette.js）: 大きい段から1つずつ開け、当たった人に点。外れた人はその段で暗く */
+.vr-rl { width: 88%; display: flex; flex-direction: column; align-items: center; gap: 4cqh; color: #fff; }
+.vr-chain { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 2cqw; }
+.vr-step { display: flex; flex-direction: column; align-items: center; animation: vrOpen 0.7s cubic-bezier(0.2, 1.3, 0.4, 1) both; }
+.vr-step small { font-size: 3.6cqh; color: var(--th-accent, #f59e0b); }
+.vr-step b { font-size: 11cqh; line-height: 1.1; font-weight: 500; }
+.vr-sep { font-style: normal; font-size: 8cqh; opacity: 0.5; }
+.vr-list { width: 100%; display: flex; flex-direction: column; gap: 1.2cqh; }
+.vr-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 14cqw; align-items: center; gap: 2cqw; padding: 1.4cqh 2.4cqw; border-radius: 1.6cqh; background: rgba(255, 255, 255, 0.08); font-size: 4.6cqh; animation: vrRow 0.5s ease both; }
+.vr-row b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.vr-row em { font-style: normal; text-align: right; color: var(--th-accent, #f59e0b); }
+.vr-row.hit { background: color-mix(in srgb, var(--th-good, #22c55e) 28%, transparent); }
+.vr-row.miss { --vr-dim: 0.45; }
+@keyframes vrOpen { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes vrRow { 0% { opacity: 1; } 100% { opacity: var(--vr-dim, 1); } }
