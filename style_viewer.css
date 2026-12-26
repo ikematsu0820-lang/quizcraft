@@ -124,6 +124,8 @@ html.viewer-page:has(#viewer-main-view) { scrollbar-gutter: auto; }
 
 /* 選択肢の行は、残りの高さが足りない時だけ縮む（はみ出して見えなくならないように） */
 .c-area.c-fit > .choice-item { flex: 0 1 auto; min-height: 0; overflow: hidden; }
+/* 最後の行が16:9の枠の下の端にぴったり付いて、枠の丸い角や小窓で下の線が切れていた（並べ替えのE 2026-12-26）— 下に少し余白 */
+.c-area.c-fit { margin-bottom: 2.5cqh; }
 
 .choice-item:last-child {
     border-bottom: none;
