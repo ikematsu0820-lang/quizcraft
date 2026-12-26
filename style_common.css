@@ -868,9 +868,9 @@ button.btn-player-hero:hover {
     transition: width 0.12s linear, background-color 0.3s;
 }
 
-/* 円 */
-.tv-ring { bottom: 3cqh; right: 3cqh; width: 16cqh; height: 16cqh; }
-.tv-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+/* 円 — 時計の部品だけ（.tv-root）。テーマの印 tv-ring（昼のバラエティ）が画面そのものに付き、画面が縮んでずれていた 2026-12-26 */
+.tv-root.tv-ring { bottom: 3cqh; right: 3cqh; width: 16cqh; height: 16cqh; }
+.tv-root.tv-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
 .tv-ring-bg { fill: rgba(0, 0, 0, 0.5); stroke: rgba(255, 255, 255, 0.15); stroke-width: 3; }
 .tv-ring-fg {
     fill: none;
@@ -880,7 +880,7 @@ button.btn-player-hero:hover {
     stroke-dasharray: 100;
     transition: stroke-dashoffset 0.12s linear, stroke 0.3s;
 }
-.tv-ring .tv-num { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 6.5cqh; }
+.tv-root.tv-ring .tv-num { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 6.5cqh; }
 
 /* 数字 */
 .tv-number { bottom: 2cqh; right: 3cqh; }

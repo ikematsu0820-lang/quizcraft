@@ -308,7 +308,7 @@ App.CreatorScript = {
                     <div class="cs-cbody">
                         ${q.title ? `<span class="cs-ctitle">${this.esc(q.title)}</span>` : ''}
                         <p class="cs-cq">${this.esc(q.q)}</p>
-                        <div class="cs-ctags">${ans.length ? ans.map((a, k) => `<span class="cs-tag${k ? ' alt' : ''}">${this.esc(a)}</span>`).join('') : '<span class="cs-tag none">正解なし</span>'}${q.commentary ? '<span class="cs-has">解説</span>' : ''}</div>
+                        <div class="cs-ctags">${ans.length ? this.capTags(ans.map((a, k) => `<span class="cs-tag${k ? ' alt' : ''}">${this.esc(a)}</span>`)) : '<span class="cs-tag none">正解なし</span>'}${q.commentary ? '<span class="cs-has">解説</span>' : ''}</div>
                     </div>
                 </div>
                 <button type="button" class="cs-del">削除</button>
@@ -378,10 +378,14 @@ App.CreatorScript = {
         return tags;
     },
 
+    // カードの札は4つまで。残りは「+数」（PCの一覧と同じ — 48個の答えが全部並び読めなかった 2026-12-26 持ち主）
+    capTags: function (html, max = 4) {
+        return html.slice(0, max).join('') + (html.length > max ? `<span class="cs-has">+${html.length - max}</span>` : '');
+    },
     cardHtml: function (q, i, missing) {
         const tags = this.listTags(q);
         const tagHtml = missing.length ? `<span class="cs-tag none">未完成：${this.esc(missing.join('・'))}</span>`
-            : tags.filter(x => String(x.s ?? '').trim()).map(x => `<span class="cs-tag${x.on ? '' : ' alt'}">${x.n ? `<i class="cs-tn">${x.n}</i>` : ''}${this.esc(x.s)}</span>`).join('');
+            : this.capTags(tags.filter(x => String(x.s ?? '').trim()).map(x => `<span class="cs-tag${x.on ? '' : ' alt'}">${x.n ? `<i class="cs-tn">${x.n}</i>` : ''}${this.esc(x.s)}</span>`));
         return `<div class="cs-card${missing.length ? ' bad' : ''}" data-i="${i}">
             <div class="cs-card-in">
                 <b class="cs-cno">Q${i + 1}</b>
