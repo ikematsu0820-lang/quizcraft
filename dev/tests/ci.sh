@@ -173,7 +173,7 @@ run ox_labels "モニター: 赤井 赤井 〇 青木 青木 ✕ | 司会者: �
 run choice_img_only "choice: c=.* 画像=有,有 正解=.0. 未完成=なし 開き直し=画像,画像 | sort: c=.* 画像=有,有 正解=.BA. 未完成=なし 開き直し=画像,画像 | multi_group: c=.* 画像=有,有 .* 未完成=なし 開き直し=画像,画像 | assoc_group: c=.* 画像=有,有 .* 未完成=なし 開き直し=画像,画像 | qimg: 書きかけ=あり 問題=1問 画像=有 未完成=なし | panel: 1枚に画像"
 run folder_pick "見出し: フォルダに入れる | 【コピー】お試し：連想クイズ || qd-row:【検証】形式別テスト 2026-12-19 2セット / qd-row:年末クイズ用 1セット / qd-add:新しいフォルダ / qd-cancel:やめる"
 run img_button "choice: 問題文=ic-image→写真 行=ic-image→写真 | free: 問題文=ic-dots→メニュー"
-run choice_img_place "normal: 中央 35%,中央 35% | fill: 中央 9[0-9]%,中央 9[0-9]% | reveal: 中央 [0-9]*%,中央 [0-9]*% | text: 中央 [0-9]*%,中央 [0-9]*% | panel: 中央 9[0-9]%,中央 9[0-9]%$"
+run choice_img_place "normal: 中央 3[5-6]%,中央 3[5-6]% | fill: 中央 9[0-9]%,中央 9[0-9]% | reveal: 中央 [0-9]*%,中央 [0-9]*% | text: 中央 [0-9]*%,中央 [0-9]*% | panel: 中央 9[0-9]%,中央 9[0-9]%$"
 run player_cols "img2: モニター2×1 解答者2×1 | img4: モニター4×1 解答者2×2 | txt6: モニター2×3 解答者2×3 | txt4: モニター1×4 解答者1×4 | grid22: モニター2×2 解答者2×2"
 run save_btn "choice: 保存=保存 印=あり 地=あり | free: 保存=保存 印=あり 地=あり"
 run answer_wrap "欄=textarea 行=[3-9] 切れ=なし | 追加=..ナフサの影響を受けて、カルビー[^,]* | 連想: 書く欄=あり"
