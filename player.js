@@ -371,7 +371,10 @@ function plMine(el, a) {
     const keys = !!currentQuestion && currentQuestion.type === 'choice' && !!document.querySelector('#player-input-container .answer-btn.btn-selected');
     if (keys || a === null || a === undefined || a === '') { el.classList.add('hidden'); return; }
     // 並べ替え・順位予想の一覧は、人の印を付けない（3行目の横に出て、何の印か分からなかった 2026-12-25 朝）
-    plWait(el, 'mine', PL.chip(describeMyAnswer(a), currentQuestion && currentQuestion.type === 'sort' ? '' : 'mine'));
+    //   数字予想の送った数も、人の印は付けない（1つだけの答えの横に出て、何の印か分からなかった 2026-12-26 朝）
+    const REm = window.App && window.App.RuleEngine;
+    const plain = !!currentQuestion && (currentQuestion.type === 'sort' || !!(REm && REm.isNear && REm.isNear(roomConfig, currentQuestion)));
+    plWait(el, 'mine', PL.chip(describeMyAnswer(a), plain ? '' : 'mine'));
 }
 // 正解した時の表示 — 〇・1語・入った点（早押し×手書きで「正解した人は抜けて続ける」時は、残りの人数も）
 // 早押しボタンの見え方 — ready 押せる ／ lit 押した（金に光る・押した順の数字）／ off 押せない（鍵や砂時計の印）
@@ -418,7 +421,8 @@ function loseMessageHtml(p, again) {
     const multiTurn = !!(currentQuestion && /^(multi|ranking)/.test(currentQuestion.type || '') && ['turn', 'nominate'].includes(mode));
     const rest = mode === 'buzz' && roomConfig.buzzPenalty === 'rest' ? `次の${parseInt(roomConfig.buzzRestCount) || 1}問は休み`
         : multiTurn && mode === 'nominate' && !roomConfig.multiKeep ? '次の指名で再挑戦'
-        : multiTurn ? (localStatus && localStatus.currentAnswerer === myPlayerId ? 'もう一度あなたの番' : '次の番で再挑戦') : '';
+        // 判定の直後は解答権がまだ自分のままに見えるので、「もう一度あなたの番」は自分1人の時だけ（前は次の人の番なのに出ていた 2026-12-26 朝）
+        : multiTurn ? ((localStatus && (localStatus.turnOrderNames || []).length === 1) ? 'もう一度あなたの番' : '次の番で再挑戦') : '';
     if (p && Number(p.partialHits) > 0) return `<div class="pl-res">${PL.stamp('part')}${PL.verdict('部分点', 'part')}${PL.gain(p)}</div>`;
     return `<div class="pl-res">${PL.stamp('bad')}${PL.verdict('不正解', 'bad')}${PL.loss()}${again ? `<span class="pl-chip">${PL.ic('refresh', 15)}もう一度</span>` : ''}${rest ? `<span class="pl-chip">${rest}</span>` : ''}</div>`;
 }
@@ -816,8 +820,9 @@ function startPlayerListener(roomId, playerId) {
             const lp = localPlayerData || {};
             _staleQi = (lp.lastResult || (lp.lastAnswer !== null && lp.lastAnswer !== undefined && lp.lastAnswer !== '')) ? st.qIndex : null;
             // 前の問題の結果（〇と正解の札）は、次の問題が届くのを待たずに片付ける（届くまでの1〜2秒、前の正解が残っていた）
+            //   答えなかった人の前の問題の選択肢も同じ（第2問に変わった直後、前の4択が押せる形で残っていた 2026-12-26 朝）
             const box = document.getElementById('player-input-container');
-            if (box && box.querySelector('.result-wrap')) box.innerHTML = '';
+            if (box) box.innerHTML = '';
             localStatus = st; plQRecReset(st.qIndex);
         }
         localStatus = st;
@@ -918,6 +923,8 @@ function updateUI() {
     if (plDobSafeHold()) window._dobSafeTimer = setTimeout(() => { _dobSafeAt = 0; updateUI(); }, Math.max(50, 2550 - (Date.now() - _dobSafeAt)));
     const p = plFresh(localPlayerData, st);
     document.getElementById('player-input-container')?.classList.remove('pl-hide', 'pl-hide-input');
+    // カードでドボンを引いた時は、引いたカードの印を鍵ではなくドボンに（前は鍵の印で、何が起きたか分からなかった 2026-12-26 朝）
+    document.querySelectorAll('#player-game-view .player-choice-list.pcl-cards').forEach(el => el.classList.toggle('pl-dob-hit', !!(p && p.lastResult === 'lose' && plIsDob())));
     document.getElementById('player-buzz-btn')?.classList.remove('pl-lit'); // 押した後の点いたまま（押した人だけ付け直す）
     clearInterval(window._wbCountdown); // 書く持ち時間の表示は、必要な時だけ下で付け直す
     // 外れた選択肢・引いた札を、出ているボタンにもすぐ反映（ボタンは問題ごとに1回だけ作るため 2026-12-20 F8）
@@ -1613,8 +1620,9 @@ function renderStateBanner(st, p) {
         } else if (st.currentAnswerer && st.currentAnswerer !== myPlayerId) {
             kind = 'other';
             title = `${esc(st.currentAnswererName || '他の人')} さんが解答中`;
-            // 解答中の案内は最小限（前は解答権の回り方まで説明していた 2026-12-20）。カードでセーフだった人には「セーフ」だけ添える
-            sub = isDobQ && p.lastResult === 'win' ? 'セーフ' : '';
+            // 解答中の案内は最小限（前は解答権の回り方まで説明していた 2026-12-20）。
+            //   カードでセーフだった人の「セーフ」は添えない（次の人の名前の横に出て、その人の結果に見えた 2026-12-26 朝）
+            sub = '';
         } else if (st.isNominateMode && !st.currentAnswerer) {
             kind = 'other';
             title = nominateWait(st);
@@ -2130,8 +2138,21 @@ function plUnanswered(p) {
     if (/_oral$|^assoc|^multi|^ranking/.test(q.type || '') || q.panel) return false;
     return (roomConfig && roomConfig.mode) === 'normal';
 }
+// 正解の発表の直後、司会者の判定（〇✕）が届くまでの一瞬は前の画面のまま待つ（前は「正解」の見出しと答えだけが約1秒出てから〇✕に変わった 2026-12-26 朝）
+//   判定が来ない形（口で答える・判定しない）でも出せるよう、待つのは最初の2.5秒まで
+let _resWait = { qi: null, at: 0, timer: null };
+function plWaitForJudge(p) {
+    const st = localStatus || {};
+    if (!p || p.lastResult || st.step !== 'reveal_correct' || roomConfig.mode !== 'normal') return false;
+    if (_resWait.qi !== st.qIndex) {
+        if (_resWait.timer) clearTimeout(_resWait.timer);
+        _resWait = { qi: st.qIndex, at: Date.now(), timer: setTimeout(() => { _resWait.timer = null; updateUI(); }, 2600) };
+    }
+    return Date.now() - _resWait.at < 2500;
+}
 function renderResultScreen(p) {
     p = plQOutcome(p);
+    if (plWaitForJudge(p)) return;
     const gameView = document.getElementById('player-game-view');
     if (gameView) gameView.classList.remove('multi-layout-active');
 
@@ -2232,7 +2253,15 @@ function renderResultScreen(p) {
         // 全員で答える形で何も送らなかった人は「未解答」（前は答えていないのに「不正解」と✕ 2026-12-23 朝）
         judgeHtml = `${badge('badge-wrong', '未解答')}${PL.loss()}`;
     } else if (p.lastResult === 'lose') {
-        judgeHtml = `${PL.stamp(isDobR ? 'bomb' : 'bad')}${badge('badge-wrong', isDobR ? 'ドボン' : '不正解')}${PL.loss()}`;
+        // カードのドボンで自分が引いていない時は、だれが引いたか（前はだれのドボンか分からなかった 2026-12-26 朝）
+        let dobWho = '';
+        if (isDobR) {
+            const traps = (Array.isArray(currentQuestion.correct) ? currentQuestion.correct : [currentQuestion.correct]).map(Number);
+            const tb = (localStatus && localStatus.takenBy) || {};
+            const names = traps.map(i => tb[i]).filter(n => n && n !== (p.name || ''));
+            if (names.length) dobWho = `<span class="pl-chip">${PL.ic('user', 15)}${String(names.join('・')).replace(/</g, '&lt;')}</span>`;
+        }
+        judgeHtml = `${PL.stamp(isDobR ? 'bomb' : 'bad')}${badge('badge-wrong', isDobR ? 'ドボン' : '不正解')}${dobWho}${PL.loss()}`;
     }
 
     const isMultiResult = currentQuestion.type && (currentQuestion.type.startsWith('multi') || currentQuestion.type.startsWith('ranking') || currentQuestion.type.startsWith('assoc'));

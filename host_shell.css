@@ -208,6 +208,8 @@
 .multi-ans-wrapper .multi-ans-item.revealed .multi-ans-idx { background: none; color: var(--qc-good); }
 /* 連想のヒント: 開いたヒントは金（正解の緑と分ける）、まだ押せないヒントは薄く */
 .multi-ans-wrapper .multi-ans-item.hint.revealed { background: var(--qc-accent-soft); border: none; }
+.multi-ans-wrapper .multi-ans-item.by-reveal.revealed { background: var(--qc-s2); }
+.multi-ans-wrapper .multi-ans-item.by-reveal.revealed .multi-ans-idx { color: var(--qc-sub); }
 .multi-ans-wrapper .multi-ans-item.hint.revealed .multi-ans-idx,
 .multi-ans-wrapper .multi-ans-item.hint.revealed .multi-ans-check { color: var(--qc-accent); }
 .multi-ans-wrapper .multi-ans-item.locked { cursor: default; }

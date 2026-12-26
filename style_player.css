@@ -2109,6 +2109,10 @@ body.pl-venue #question-text-disp { display: none !important; }
     content: ""; position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; border-radius: 50%;
     background: rgba(0, 0, 0, 0.35) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='2'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E") center / 15px no-repeat;
 }
+/* カードでドボンを引いた時: 引いたカードの印はドボン（鍵ではなく 2026-12-26 朝） */
+#player-game-view .pcl-cards.pl-dob-hit .answer-btn.btn-selected:disabled::after {
+    background: #ef4444 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Ccircle cx='10' cy='14' r='7'/%3E%3Cpath d='M15 7l2-2' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") center / 16px no-repeat;
+}
 #player-game-view .answer-btn.btn-dimmed:not(.btn-selected), #player-game-view .pl-pick-dim .answer-btn:not(.btn-selected) { filter: saturate(0.35) brightness(0.55) !important; opacity: 0.6 !important; }
 #player-game-view .btn-disabled-choice { background: rgba(255, 255, 255, 0.06) !important; color: rgba(255, 255, 255, 0.35) !important; box-shadow: none !important; }
 #player-game-view .player-choice-list:not(.pcl-cards) .btn-disabled-choice .choice-prefix { background: rgba(255, 255, 255, 0.06); color: rgba(255, 255, 255, 0.4) !important; }

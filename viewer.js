@@ -320,6 +320,9 @@ window.App.Viewer = {
             // この問題だけのテーマ（q.themeId）
             if (window.App.Themes && window.App.Themes.forQuestion) this.questions = this.questions.map(q => window.App.Themes.forQuestion(q));
             this.preloadBgm();
+            // 待機画面は新しいセットの問題が届いた時に描き直す（前はセットを切り替えた直後、問題より先に状態が届き、
+            //   前のセットの題名・色のまま数秒〜10秒待った 2026-12-26 朝）
+            if (this._st && this._st.step === 'standby' && !this._st.switching && !this._waitSt) this.render(this._st);
         };
         // 解答者のスマホの上に入れるモニター（embed）は音を鳴らさない — 効果音・BGM の中身は受け取らず、
         //   背景・ロゴの絵だけを1つずつ取る（前は全員のスマホが音のデータまで全部を受け取っていて重かった）
@@ -739,7 +742,12 @@ window.App.Viewer = {
         const w = document.createElement('span');
         w.className = 'dt-who';
         w.textContent = String(who);
-        el.insertBefore(w, tag || null);
+        // 名前とセーフ／ドボンの札は縦に重ねて右へ（横に並べると「東京タ／ワー」と名前が折れた 2026-12-26 朝）
+        const side = document.createElement('span');
+        side.className = 'dt-side';
+        el.insertBefore(side, tag || null);
+        side.appendChild(w);
+        if (tag) side.appendChild(tag);
     },
     render: function (st) {
         this._scoreBoardSt = null; // 得点の一覧を出す段階なら renderScoreBoard がまた入れる
@@ -1005,6 +1013,17 @@ window.App.Viewer = {
 
             // 一斉: 解答を表示したあとの正解は、解答のカードの並びに重ねて発表（カードが消えて正解だけになっていた 2026-12-23 持ち主）
             if (this.revealOnWall(mainText, q, st, prevSt)) return;
+            // 解答のカードを先に出したあとの正解は、途中から開いたモニター（リハーサルのモニターのタブなど）でも同じ形に
+            //   （前は小窓はカードの並び＋「+10」、モニターのタブは選択肢の一覧で食い違った 2026-12-26 朝 #40）
+            if (st.wallQ === st.qIndex && st.displayMode !== 'distribution' && this._wallSkip !== st.qIndex && (this.config || {}).mode === 'normal') {
+                mainText.innerHTML = '';
+                mainText.style.flexDirection = 'column';
+                mainText.style.justifyContent = 'center';
+                mainText.style.alignItems = 'center';
+                this._wallLate = st.qIndex;
+                this.renderAllPlayerAnswers(mainText, 'flip', q);
+                return;
+            }
 
             // 数字予想（ニアピン）: 正解の数と、近い順に答え・差。ピタリは光らせる（2026-12-19 持ち主の通し試し）
             if ((this.config || {}).nearPin && /^free/.test(q.type || '') && window.App.RuleEngine) {
@@ -1730,6 +1749,12 @@ window.App.Viewer = {
                 this.renderDistribution(container, playerList, q);
             } else {
                 this.renderFlipGrid(container, playerList, q);
+            }
+            // 正解の画面を途中から開いた時: カードを並べてから正解の帯を重ねる。重ねられない形なら、ふつうの正解の画面に描き直す
+            const cur = this._st || {};
+            if (this._wallLate !== null && this._wallLate !== undefined && this._wallLate === cur.qIndex && ['reveal_correct', 'answer'].includes(cur.step)) {
+                this._wallLate = null;
+                if (!this.revealOnWall(container, q, cur, { step: 'reveal_player', qIndex: cur.qIndex })) { this._wallSkip = cur.qIndex; this.render(cur); }
             }
         });
     },

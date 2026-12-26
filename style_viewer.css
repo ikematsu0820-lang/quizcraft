@@ -880,6 +880,8 @@ img.q-photo.rv-img-zoom { transform: scale(3.2); }
 .choice-item.dt-taken { position: relative; }
 .choice-item .dt-who { margin-left: auto; font-size: 0.55em; font-weight: 500; opacity: 0.9; white-space: nowrap; }
 .choice-item .dt-who + .dt-tag { margin-left: 0.6em; }
+.choice-item .dt-side { margin-left: auto; flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 0.15em; line-height: 1.1; }
+.choice-item .dt-side .dt-who, .choice-item .dt-side .dt-tag { margin-left: 0; }
 .choice-item .dt-tag { margin-left: auto; padding: 0.2em 0.7em; border-radius: 999px; background: rgba(0, 0, 0, 0.28); color: #fff; font-size: 0.55em; font-weight: 700; letter-spacing: 0.1em; white-space: nowrap; }
 .choice-item.dt-new { animation: dtFlip 0.6s cubic-bezier(0.3, 0.7, 0.4, 1) both; }
 .choice-item.dt-new.dt-trap { animation: dtFlip 0.6s cubic-bezier(0.3, 0.7, 0.4, 1) both, dtShake 0.5s 0.6s ease both; }

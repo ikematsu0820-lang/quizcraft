@@ -60,7 +60,10 @@
 }
 .pbv-panel.ok .pbv-sub { color: #5b3a00; }
 .pbv-panel.closed, .pbv-panel.revealed { background-color: var(--pb-done, #1f2937); background-image: none; color: var(--pb-done-text, #cbd5e1); border-color: color-mix(in srgb, var(--pb-done-text, #cbd5e1) 40%, transparent); filter: saturate(0.6); }
-.pbv-panel.revealed .pbv-ans { color: #86efac; }
+.pbv-panel.revealed .pbv-ans { color: #fff; } /* 残りの答えは白（緑は〇✕だけ 2026-12-26 朝） */
+/* 盤を終えて全部の答えを出した時: 下の問題文は1行で（前はマスの下で切れた 2026-12-26 朝） */
+.pbv-allopen .pbv-panel { gap: 0.15em; }
+.pbv-allopen .pbv-sub { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* 正解後の表を「済」「正解」に: 表のまま（ラベル・画像）、上に判 */
 .pbv-panel.imgface { padding: 0; overflow: hidden; }
 .pbv-panel.imgface .pbv-face-img { max-width: 100%; max-height: 100%; width: 100%; height: 100%; object-fit: cover; border-radius: 0; }

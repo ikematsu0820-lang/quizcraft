@@ -1618,7 +1618,8 @@ App.Studio = {
                         resultShowWinners: null,
                         resultWinners: null,
                         openedAns: null,
-                        ansDone: this._correctShown ? true : null // 正解を出した後 — モニターは答えの一覧を出したままにする（2026-12-23 朝）
+                        ansDone: this._correctShown ? true : null, // 正解を出した後 — モニターは答えの一覧を出したままにする（2026-12-23 朝）
+                        wallQ: App.State.currentQIndex // 解答のカードを出した印 — 途中から開いたモニターも、正解をカードの並びに重ねる（2026-12-26 朝 #40）
                     });
                     if (App.Data.currentConfig.openStyle === 'one') this.renderFlipPanel();
                 } else {
@@ -2398,7 +2399,7 @@ App.Studio = {
         App.State.reuseRoomId = currentCode;
         App.State.currentRoomId = null;
         App.Ui.showToast(`次のセットを選択（部屋 ${currentCode} のまま）`); // 前は「…はそのまま。次のセットを選んでください（解答者は待っています）」と説明的だった 2026-12-25 朝
-        if (App.Dashboard && App.Dashboard.openSavedItems) App.Dashboard.openSavedItems();
+        if (App.Dashboard && App.Dashboard.openSavedItems) { App.Dashboard._folder = App.State.lastSetFolder || null; App.Dashboard.openSavedItems(); } // 前のセットのフォルダから
         else App.Ui.showView('view-dashboard');
     },
     // 出題の途中で、部屋を保ったまま別のセットに切り替える（解答者を追い出さない）
@@ -2703,7 +2704,7 @@ App.Studio = {
             window.db.ref(`rooms/${roomId}/status`).update({ currentAnswerer: null, currentAnswererName: null, isBuzzActive: true });
             document.getElementById('studio-sub-info')?.classList.add('hidden');
             this.resumeTimer();
-            App.Ui.showToast(`${name} さんは時間切れ。ほかの人が押せます`);
+            App.Ui.showToast(`${name} さん時間切れ・早押し再開`);
             return;
         }
         if (conf.mode === 'nominate') {
@@ -2825,6 +2826,7 @@ App.Studio = {
             buzzOrder: null,      // 早押しで押した順（解答者の「2番目に押しました」）
             multiBy: null,        // 多答の開いた答えを答えた人
             ansDone: null,        // 正解を出した後の印（正解者の画面でも答えを出したまま）
+            wallQ: null,          // 解答のカードを出した印（viewer.js の正解の画面）
             wbWinners: null,      // 早押し×手書きの抜けた順
             rpPayout: null, rpShown: null, rpLen: null, revealHints: null // 順位予想の配当・下から開いた数、連想のヒントの数
         });
@@ -3544,7 +3546,7 @@ App.Studio = {
                     // もう押していた人（2番目以降）がいれば、その中で一番早い人に解答権を渡す
                     //   （前は受付を開き直すだけで、押していた人は「判定中…」のまま止まっていた）
                     const waiting = this.buzzCandidates(App.Data.players || {}).filter(([pid]) => pid !== snap.key);
-                    App.Ui.showToast(waiting.length ? '不正解のため、次に押した人に解答権が移ります' : '不正解のため、ほかの人が押せます');
+                    App.Ui.showToast(waiting.length ? '不正解・次の人へ' : '不正解・早押し再開'); // 短く（前は説明の文 2026-12-26 朝）
                     // 手元の参加者の写しは誤答の書き込み前のことがある — 誤答した人を必ず外して、データベースから読み直して決める
                     //   （前は、誤答した人にまた解答権が渡ることがあった）
                     const wrongId = snap.key;
@@ -4402,7 +4404,9 @@ App.Studio = {
                     const hintLocked = isAssoc && (preQ || allOpen || (idx !== nextHint && idx !== lastHint));
 
                     // 連想のヒントは「開いた」だけで正解ではない — 正解と同じ緑と✓にしない（.hint）
-                    item.className = 'multi-ans-item' + (isRevealed ? ' revealed' : '') + (isAssoc ? ' hint' : '') + (hintLocked ? ' locked' : '');
+                    // 正解を出した時にまとめて開いた答え（だれも言っていない答え）は、緑の✓にしない（前は全部が正解の色に見えた 2026-12-26 朝）
+                    const byReveal = !isAssoc && allOpen && !(this.revealedMultiIndices && this.revealedMultiIndices[idx]);
+                    item.className = 'multi-ans-item' + (isRevealed ? ' revealed' : '') + (isAssoc ? ' hint' : '') + (hintLocked ? ' locked' : '') + (byReveal ? ' by-reveal' : '');
 
                     const isRanking = q.type.startsWith('ranking');
                     const idxLabel = isRanking ? `${idx + 1}位` : (isAssoc ? `ヒント${idx + 1}` : `${idx + 1}`);
@@ -4411,7 +4415,7 @@ App.Studio = {
                     item.innerHTML = `
                         <div class="multi-ans-idx">${idxLabel}</div>
                         <div class="multi-ans-text" title="${ans}">${ans}</div>
-                        <div class="multi-ans-check">${isAssoc ? (isRevealed ? '公開中' : '') : '✓'}</div>
+                        <div class="multi-ans-check">${isAssoc ? (isRevealed ? '公開中' : '') : byReveal ? '' : '✓'}</div>
                     `;
 
                     item.onclick = (e) => {
@@ -4476,7 +4480,8 @@ App.Studio = {
                 const top = order.slice(0, shownN);
                 const rest = q.c.map((_, i) => i).filter(i => !top.includes(i));
                 const unit = q.rp ? '位' : '';
-                cardCorrect.innerHTML = `<div class="hc-choices">${top.map((ix, r) => `<div class="hc-choice ok"><b>${r + 1}${unit}</b><span>${this._esc(q.c[ix])}</span></div>`).join('')}${rest.map(ix => `<div class="hc-choice"><b>—</b><span>${this._esc(q.c[ix])}</span></div>`).join('')}</div>`;
+                // 並びは順位の番号で分かるので、緑にしない（緑は〇✕だけ。前は正解を出す前から緑だった 2026-12-26 朝）
+                cardCorrect.innerHTML = `<div class="hc-choices">${top.map((ix, r) => `<div class="hc-choice"><b>${r + 1}${unit}</b><span>${this._esc(q.c[ix])}</span></div>`).join('')}${rest.map(ix => `<div class="hc-choice"><b>—</b><span>${this._esc(q.c[ix])}</span></div>`).join('')}</div>`;
             } else {
                 // Single Answer (Normal)
                 cardCorrect.textContent = this.getAnswerString(q) || "---";
@@ -6193,6 +6198,8 @@ App.Studio = {
             this.clearAnswerTimer();
             window.db.ref(`rooms/${roomId}/status`).update({ currentAnswerer: null, currentAnswererName: null }); // 最後の問題のあとも「解答中」が残っていた
             this.setStep(5);
+            // 司会者の一覧も描き直す（最後の問題のあと、一覧に「テスト2 解答中」が残っていた 2026-12-26 朝）
+            if (this._deskPlayers) this.renderAnswerDesk(this._deskPlayers);
             return;
         }
         // スルーで全員から点を引く（G18）

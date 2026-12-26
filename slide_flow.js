@@ -59,9 +59,11 @@ App.SlideFlow = {
         const label = (btn.textContent || '').trim();
         // 始める前（順番の確定・第1問 開始）と最終結果は司会者が押す
         const started = step >= 1 || (window.App.State.currentQIndex || 0) > 0;
-        this.renderToggle(started);
+        // 最終結果からは司会者が押すので、「自動で進行中・止める」の帯も消す（前は最後まで残った 2026-12-26 朝）
+        const toEnd = /最終結果|発表（|終える/.test(label);
+        this.renderToggle(started && !toEnd);
         if (!started || this.paused) { this.mark(null); return; }
-        if (/最終結果|発表（|終える/.test(label)) { this.mark(null); return; }
+        if (toEnd) { this.mark(null); return; }
         const key = `${window.App.State.currentQIndex}:${step}:${label}`;
         if (key !== this._last.key) this._last = { key, at: Date.now() };
         if (step === 2) {
