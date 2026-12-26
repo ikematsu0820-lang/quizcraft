@@ -257,6 +257,9 @@
 #pbq-board textarea { height: 28px; padding: 5px 8px !important; line-height: 1.4; }
 textarea.grow-ta { resize: none; overflow: hidden; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; display: block; }
 textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
+/* PC: パネルの表・問題文・裏は長い文を折り返して全部見せる（host_core.js GrowText）— 行の上をそろえ、空の欄の案内は1行のまま */
+#creator-view:not(.cm-on) .pb-row { --pb-row-al: flex-start; }
+#creator-view:not(.cm-on) .pb-row textarea.grow-ta:placeholder-shown { white-space: nowrap; }
 #creator-view.cm-on .pb-row textarea.grow-ta { padding: 9px 10px !important; }
 #creator-view.cm-on.cm-edit #creator-form-container textarea.grow-ta { padding: 9px var(--row-in-pr, 10px) 9px 10px !important; }
 

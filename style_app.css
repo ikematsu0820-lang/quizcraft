@@ -1224,6 +1224,10 @@ body.cs-popping { overflow: hidden; }
 .csp-hints { display: flex; flex-direction: column; gap: 6px; }
 .csp-row { display: flex; align-items: center; gap: 6px; }
 .csp-no { flex: 0 0 1.4em; color: var(--cs-sub); font-size: var(--fs-sm); text-align: center; }
+/* 連想: 番号をつかんで上下に動かす（creator_script.js popEdit drag） */
+.csp-no.csp-grip { flex-basis: 28px; align-self: stretch; display: grid; place-items: center; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: grab; }
+.csp-row.csp-drag { position: relative; z-index: 1; background: var(--qc-s2, #1f1f24); border-radius: 8px; }
+.csp-row.csp-drag .csp-no { color: var(--cs-gold); cursor: grabbing; }
 .csp-row input { flex: 1; min-width: 0; }
 .csp-row button { flex: 0 0 40px; height: 40px; display: grid; place-items: center; padding: 0; background: none; border: none; color: var(--cs-sub); border-radius: 8px; overflow: hidden; }
 .csp-row button svg { width: 20px; height: 20px; }
@@ -1273,3 +1277,8 @@ body.cs-popping { overflow: hidden; }
 .csp-blk .csp-fimg > span { flex-basis: auto; padding-left: 8px; }
 .csp-blk .csp-fimg .csp-img { flex-basis: 44px; height: 44px; }
 .csp-blk .csp-fimg .csp-img svg { width: 20px; height: 20px; }
+
+/* PC: 行の番号をつかんで順番を入れ替える（host_creator.js _dragByNumber） */
+#creator-view:not(.cm-on) .row-grip { cursor: grab; touch-action: none; user-select: none; }
+#creator-view:not(.cm-on) .row-dragging { opacity: 0.6; }
+#creator-view:not(.cm-on) .row-dragging .row-grip { cursor: grabbing; }

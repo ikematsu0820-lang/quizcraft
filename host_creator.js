@@ -1682,6 +1682,44 @@ window.App.Creator = {
     // 並べ替え/多答/連想の行を択一と同じ「左横の記号 ＋ 枠」に組み替える
     // — 記号（.row-label）を枠の外に出し、枠（.row-frame）の中は入力欄と
     // ボタンだけにして、文字の幅を広く取る。
+    // PC: 行の番号をつかんで上下に動かし、順番を入れ替える（連想のヒント — 2026-12-26 持ち主「ヒントの順番変えたい」）
+    //   スマホの作る画面（cm-on）は浮き上がる入力なので触らない
+    _dragByNumber: function (row, parent, rowSel, renumber) {
+        const handle = row.querySelector('.row-label');
+        if (!handle) return;
+        handle.classList.add('row-grip');
+        handle.addEventListener('pointerdown', (e) => {
+            if (e.button !== 0 || document.getElementById('creator-view')?.classList.contains('cm-on')) return;
+            e.preventDefault();
+            e.stopPropagation();
+            row.classList.add('row-dragging'); // 行を動かすとつかみ（capture）が外れるので、画面全体で動きを聞く
+            const startOrder = [...parent.querySelectorAll(rowSel)];
+            const move = (ev) => {
+                const rows = [...parent.querySelectorAll(rowSel)].filter(r => r !== row);
+                const after = rows.find(r => { const b = r.getBoundingClientRect(); return ev.clientY < b.top + b.height / 2; });
+                if (after) { if (row.nextElementSibling !== after) parent.insertBefore(row, after); }
+                else if (rows.length && rows[rows.length - 1].nextElementSibling !== row) rows[rows.length - 1].after(row);
+                renumber();
+            };
+            const up = () => {
+                document.removeEventListener('pointermove', move);
+                document.removeEventListener('pointerup', up);
+                document.removeEventListener('pointercancel', up);
+                row.classList.remove('row-dragging');
+                const now = [...parent.querySelectorAll(rowSel)];
+                if (now.some((r, i) => r !== startOrder[i])) {
+                    renumber();
+                    this.updateRowSizes(parent);
+                    this.applyDesignToPreview();
+                    // 下書き・プレビュー・未保存の印は入力と同じ道で知らせる
+                    row.querySelector('textarea, input')?.dispatchEvent(new Event('input', { bubbles: true }));
+                }
+            };
+            document.addEventListener('pointermove', move);
+            document.addEventListener('pointerup', up);
+            document.addEventListener('pointercancel', up);
+        });
+    },
     _frameRow: function (row) {
         const label = row.querySelector('.row-label');
         const frame = document.createElement('div');
@@ -1889,6 +1927,9 @@ window.App.Creator = {
             <button class="btn-remove-assoc" style="background:none;border:none;color:rgba(255,255,255,0.25);font-size:var(--fs-sm);cursor:pointer;padding:2px 4px;margin-left:4px;flex-shrink:0;">×</button>
         `;
         this._frameRow(row);
+        this._dragByNumber(row, parent, '.assoc-row', () => {
+            parent.querySelectorAll('.assoc-row').forEach((r, i) => { const l = r.querySelector('.assoc-label'); if (l) l.textContent = `${i + 1}`; });
+        });
         row.querySelector('.btn-remove-assoc').onclick = () => {
             row.remove();
             parent.querySelectorAll('.assoc-row').forEach((r, i) => {

@@ -283,8 +283,21 @@ App.Reveal = {
             const fs = size || (len > 20 ? '5.5cqh' : len > 10 ? '7.5cqh' : '9cqh');
             box.innerHTML = `<div class="rv-row"><span class="rv-mark">正解</span><span class="rv-ans" style="font-size:${fs};">${ans}</span></div>${extras ? `<div class="rv-sub">${extras}</div>` : ''}`;
             mainText.appendChild(box);
+            this.makeRoom(mainText, box);
         }
         this._live = { q, st };
+    },
+
+    // 帯が下の一覧（連想のヒントなど）に重ならないよう、一覧の下に帯の高さ分をあける（style_viewer.css の --rv-room）
+    //   前は25cqhと決め打ちで、正解者の行がある帯は高く、連想のヒント4の行が帯の下に隠れていた（2026-12-26 小さなモニターで確認）
+    //   帯は下から出てくる動き（transform）の途中なので、見た目の位置ではなく高さ（offsetHeight）で測る
+    makeRoom: function (mainText, band) {
+        requestAnimationFrame(() => {
+            const stage = document.getElementById('viewer-content');
+            if (!band.isConnected || !stage || !stage.clientHeight || !band.offsetHeight) return;
+            const unit = stage.clientHeight / 100; // 1cqh の px
+            mainText.style.setProperty('--rv-room', `${Math.max(25, band.offsetHeight / unit + 6 + 2).toFixed(2)}cqh`);
+        });
     },
 
     // ---------------------------------------------------------
