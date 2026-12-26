@@ -3372,7 +3372,13 @@ ${this._bulkMemo(target)}"></textarea>
     save: async function () {
         if (this._saving) { window.App.Ui.showToast('保存しています…'); return; }
         this._saving = true;
-        const slow = setTimeout(() => window.App.Ui.showToast('保存に時間がかかっています。通信状況を確かめてください'), 8000);
+        // 長くかかる時も、終わるまで「保存しています」を出し続ける（お知らせは3秒で消えるので、前は8秒の1回きりで
+        //   あとは何も出ず、終わらないように見えた 2026-12-26）
+        const t0 = Date.now();
+        const slow = setInterval(() => {
+            const sec = Math.round((Date.now() - t0) / 1000);
+            if (sec >= 6) window.App.Ui.showToast(sec >= 20 ? `保存しています… ${sec}秒・通信が遅いようです` : `保存しています… ${sec}秒`);
+        }, 2500);
         try {
             await this._saveInner();
         } catch (e) {
@@ -3380,7 +3386,7 @@ ${this._bulkMemo(target)}"></textarea>
             console.error('save failed', e);
             window.App.Dialog.alert('保存できませんでした。\n原因: ' + ((e && (e.code || e.message)) || e));
         } finally {
-            clearTimeout(slow);
+            clearInterval(slow);
             this._saving = false;
             this._leaveAfterSave = false;
         }
@@ -3479,7 +3485,15 @@ ${this._bulkMemo(target)}"></textarea>
         }
 
         window.App.Ui.showToast('保存しています…');
-        const op = setId ? ref.update(data) : ref.set(data);
+        // 直す時は、保存先の今の中身と比べて変わったところだけ送る（set_save_diff.js）
+        //   写真の多いセットでも、文字だけ直した時は写真を送り直さない（前は毎回丸ごと送り、遅い回線では数分かかった）
+        const D = window.App.SetSaveDiff;
+        const op = !setId ? ref.set(data)
+            : !D ? ref.update(data)
+            : ref.once('value').then(snap => {
+                const cur = snap.val();
+                return ref.update(cur ? D.build(cur, data) : data);
+            });
 
         return op.then(() => {
             console.log("Save successful");

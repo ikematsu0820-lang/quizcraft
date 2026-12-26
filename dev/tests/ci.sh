@@ -29,6 +29,8 @@ run() { # 前に付けた CASE=… などは、そのまま同時に流す試験
   one "$@" > "$OUT/$(printf %04d $n)" &
 }
 run style_guard
+run set_save_diff "diff all ok"
+run save_big_set "big save ok"
 run ui_guard
 run buzz_pass "all wrong -> step 5"
 run buzz_late "after wrong: はなこ"
