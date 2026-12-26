@@ -2763,8 +2763,8 @@ window.App.Viewer = {
             <style>@keyframes slideInLeft { from { opacity:0; transform:translateX(-40px); } to { opacity:1; transform:translateX(0); } }</style>
             <div style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;padding:2vh 3vw;box-sizing:border-box;overflow:hidden;">
                 ${q.image ? `<img class="q-photo" src="${q.image}" alt="" style="max-height:16vh; margin:0 auto 1vh;">` : ''}
-                <div style="flex-shrink:0;font-size:3vh;font-weight:700;color:${textColor};text-align:center;padding:1.2vh 2.5vw;background:${qBgColor};border-radius:10px;border-left:5px solid ${borderColor};width:90%;max-width:90vw;margin-bottom:1.5vh;line-height:1.4;white-space:pre-wrap;">${q.q}</div>
-                <div style="flex-shrink:0;font-size:2.2vh;color:var(--th-accent, #ffd700);font-weight:900;letter-spacing:0.25em;margin-bottom:1.2vh;">正　解</div>
+                <div style="flex-shrink:0;font-size:4vh;font-weight:800;color:${textColor};text-align:center;padding:1.6vh 2.5vw;background:${qBgColor};border-radius:12px;border:3px solid ${borderColor};width:90%;max-width:90vw;margin-bottom:1.5vh;line-height:1.35;white-space:pre-wrap;">${q.q}</div>
+                <div style="flex-shrink:0;font-size:3.2vh;color:var(--th-accent, #ffd700);font-weight:900;letter-spacing:0.25em;margin-bottom:1.2vh;">正　解</div>
                 <div style="width:90%;max-width:90vw;flex:1;display:flex;flex-direction:column;gap:0.7vh;background:${revealBg};border:3px solid ${revealBorder};border-radius:14px;padding:1.2vh 1.2vw;box-shadow:0 0 30px ${revealBorder}44;overflow:hidden;">
                     ${rows}
                 </div>
