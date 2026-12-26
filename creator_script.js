@@ -897,7 +897,7 @@ App.CreatorScript = {
         if (sec !== 'ans') ov.querySelector('.csp-ans')?.remove();
         const box = ov.querySelector('.csp-hints') || document.createElement('div');
         // 長いヒントも全部見えるように、欄の高さを中身に合わせる
-        const grow = (ta) => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; };
+        const grow = (ta) => { ta.style.height = 'auto'; ta.style.height = (ta.scrollHeight + ta.offsetHeight - ta.clientHeight) + 'px'; }; // 枠の太さも足す（足りないと右にスクロールの帯が出た）
         const number = () => box.querySelectorAll('.csp-no').forEach((n, k) => { n.textContent = P.no === 'abc' ? String.fromCharCode(65 + k) : k + 1; });
         const row = (h) => {
             const r = document.createElement('div');

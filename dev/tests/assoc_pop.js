@@ -46,7 +46,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await p.locator('#creator-view #creator-assoc-answer').tap(); await p.waitForTimeout(500);
   out.push('正解を押す:' + await what());
   // 長い正解も折り返して全部見える（1行の欄で切れていた 2026-12-25 確かめ直し C2）
-  out.push('長い正解:' + await p.evaluate(() => { const t = document.querySelector('#cs-pop .csp-ans textarea'); t.value = '夏目漱石（なつめそうせき・本名は夏目金之助、1867年生まれの小説家）'; t.dispatchEvent(new Event('input')); const lh = parseFloat(getComputedStyle(t).lineHeight) || 20; return `${t.getBoundingClientRect().height > lh * 1.8 ? '折り返す' : '1行'}・${t.scrollHeight > t.clientHeight + 2 || t.scrollWidth > t.clientWidth + 2 ? '切れる' : '全部見える'}`; }));
+  out.push('長い正解:' + await p.evaluate(() => { const t = document.querySelector('#cs-pop .csp-ans textarea'); t.value = '夏目漱石（なつめそうせき・本名は夏目金之助、1867年生まれの小説家）'; t.dispatchEvent(new Event('input')); const lh = parseFloat(getComputedStyle(t).lineHeight) || 20; return `${t.getBoundingClientRect().height > lh * 1.8 ? '折り返す' : '1行'}・${t.scrollHeight > t.clientHeight || t.scrollWidth > t.clientWidth ? '切れる' : '全部見える'}`; }));
   await p.evaluate(() => { const o = document.getElementById('cs-pop'); o.querySelector('.csp-ans textarea').value = 'ドパガキ'; o.querySelector('.csp-done').click(); });
   await p.waitForTimeout(500);
   await p.locator('#creator-view #creator-monitor-q-area').tap({ position: { x: 60, y: 20 } }); await p.waitForTimeout(500);
