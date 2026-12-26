@@ -1699,7 +1699,7 @@ window.App.Viewer = {
             const pin = list.some(x => x.d === 0);
             const rows = list.slice(0, 5).map((x, i) => `<div class="vn-row${x.d === 0 ? ' pin' : ''}${ranks[i] === 1 ? ' top' : ''}">
                 <span class="vn-rank">${ranks[i]}位</span><b class="vn-name">${esc(x.name)}</b><span class="vn-ans">${esc(x.ans)}</span>
-                <span class="vn-diff">${x.d === 0 ? 'ピタリ！' : `差 ${esc(x.d)}`}</span>${x.g ? `<span class="vn-gain">+${x.g}</span>` : ''}</div>`).join('');
+                <span class="vn-diff">${x.d === 0 ? 'ピタリ！' : `差 ${esc(x.d)}${esc(RE.isNearDate(q) ? '日' : '')}`}</span>${x.g ? `<span class="vn-gain">+${x.g}</span>` : ''}</div>`).join('');
             container.style.flexDirection = 'column'; container.style.justifyContent = 'center'; container.style.alignItems = 'center';
             container.innerHTML = `<div class="vn${pin ? ' has-pin' : ''}">
                 <div class="vn-head"><span>正解</span><b>${esc(Array.isArray(q.correct) ? q.correct[0] : q.correct)}</b></div>

@@ -675,6 +675,7 @@ App.RulePanel = {
             .concat(canHint.ok ? [{ value: 'hint', label: '少ないヒントほど高得点' }] : [])
             .concat(RE.can('scorePos', ctx).ok ? [{ value: 'pos', label: '順位ごと' }] : [])
             .concat(RE.can('scoreNear', ctx).ok ? [{ value: 'near', label: '近い順' }] : [])
+            .concat(RE.can('scoreDiff', ctx).ok ? [{ value: 'diff', label: '差で点' }] : [])
             .concat(RE.can('scoreBet', ctx).ok && !ctx.nearPin ? [{ value: 'bet', label: '賭ける' }] : []);
         const isRanked = ['ranked', 'time'].includes(conf.scoreType) && types.some(t => t.value === conf.scoreType);
         const st = isRanked ? conf.scoreType : (types.some(t => t.value === conf.scoreType) ? conf.scoreType : 'uniform');
@@ -708,6 +709,14 @@ App.RulePanel = {
                 const v = conf.uniformPts !== undefined && conf.uniformPts !== '' ? conf.uniformPts : 1;
                 basic += this.row('ランキング以外', this.num('rp-uniform', v, '点'));
             }
+        } else if (st === 'diff') {
+            // 差で点 — ピタリ・◯以内の段（日付の問題は日、数は正解の単位）
+            const qsAll = this._questions || window.App.Data.createdQuestions || [];
+            const u = qsAll.some(q => RE.isNearDate(q)) ? '日' : (qsAll[0] ? RE.nearUnit(qsAll[0]) : '');
+            conf.nearBands = RE.nearBands(conf);
+            basic = conf.nearBands.map((b, i) => i === 0 && b.w === 0
+                ? this.row('ピタリ', this.num(`rp-band-p-${i}`, b.p, '点'))
+                : this.row('差', `<div style="display:flex; gap:10px; flex-wrap:wrap;">${this.num(`rp-band-w-${i}`, b.w, `${u}以内`, { min: 1 })}${this.num(`rp-band-p-${i}`, b.p, '点')}</div>`)).join('');
         } else if (st === 'time') {
             basic = this.row('1秒あたり', this.num('rp-time-per', Number(conf.timePtsPer) || 1, '点', { min: 1 }));
         } else {
@@ -725,7 +734,7 @@ App.RulePanel = {
         }
 
         // ニアピン: ぴったり当てた人に上乗せ
-        if (ctx.nearPin) basic += this.row('ピタリ賞', this.num('rp-near-exact', Number(conf.nearExactBonus) || 0, '点', { zero: 'なし' }));
+        if (ctx.nearPin && st !== 'diff') basic += this.row('ピタリ賞', this.num('rp-near-exact', Number(conf.nearExactBonus) || 0, '点', { zero: 'なし' }));
 
         // ボーナス — 一番早い正解者・連続正解（毎回同じ／1問ごとに増える）・全問正解（正解のあとすぐ次へは、司会者なしの待合室で選ぶ）
         const streak = Number(conf.streakBonus) || 0;
@@ -776,6 +785,14 @@ App.RulePanel = {
         box.querySelectorAll('[id^="rp-pos-"]').forEach(el => { el.oninput = el.onchange = () => { const i = Number(el.id.slice(7)); conf.posPts[i] = Math.max(0, parseInt(el.value) || 0); this.soft(); }; });
         on('rp-bet-zero', v => { conf.betZeroMax = Math.max(1, parseInt(v) || 1); });
         on('rp-near-exact', v => { conf.nearExactBonus = Math.max(0, parseInt(v) || 0); });
+        box.querySelectorAll('[id^="rp-band-"]').forEach(el => {
+            el.oninput = el.onchange = () => {
+                const [, , k, i] = el.id.split('-');
+                const b = conf.nearBands[Number(i)];
+                if (b) b[k] = Math.max(k === 'w' ? 1 : 0, parseInt(el.value) || 0);
+                this.soft();
+            };
+        });
         on('rp-fast', v => { conf.fastBonus = Math.max(0, parseInt(v) || 0); });
         on('rp-allcor', v => { conf.allCorrectBonus = Math.max(0, parseInt(v) || 0); });
     },

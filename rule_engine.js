@@ -211,6 +211,11 @@ App.RuleEngine = {
             ok: (ctx) => ctx.nearPin,
             why: '「近い順」は数字予想の一斉（ニアピン）で使えます',
         },
+        // 配点：ニアピンの差で点（ピタリ◯点・◯以内◯点…）
+        scoreDiff: {
+            ok: (ctx) => ctx.nearPin,
+            why: '「差で点」は数字予想の一斉（ニアピン）で使えます',
+        },
         // 配点：ヒント数に応じて傾斜（連想だけ）
         scoreHint: {
             ok: (ctx) => ctx.isAssoc,
@@ -329,6 +334,7 @@ App.RuleEngine = {
             conf.scoreType = 'uniform';
         }
         if (conf.scoreType === 'near' && !this.can('scoreNear', ctx).ok) conf.scoreType = 'uniform';
+        if (conf.scoreType === 'diff' && !this.can('scoreDiff', ctx).ok) conf.scoreType = 'uniform';
         if (conf.scoreType === 'pos' && !this.can('scorePos', ctx).ok) conf.scoreType = 'uniform';
         // スライドショーの時計（2026-12-18）
         //   順番 … 1人ずつ「答える時間」。過ぎたら次の人へ（ファイブツアーズの形）。問題の時計は無し
@@ -491,11 +497,13 @@ App.RuleEngine = {
             pts = n * (Number(c.sortPartPts) || 1);
         } else if (c.scoreType === 'near') {
             pts = this.nearRankPts(c, info.nearRank);
+        } else if (c.scoreType === 'diff') {
+            pts = this.nearBandPts(c, info.nearDiff);
         } else {
             pts = this.pointsForCorrect(c, q, info.rank === undefined ? null : info.rank);
         }
-        // ニアピンのピタリ賞
-        const exact = Number(c.nearExactBonus) || 0;
+        // ニアピンのピタリ賞（差で点の時は段にピタリがあるので足さない）
+        const exact = c.scoreType === 'diff' ? 0 : Number(c.nearExactBonus) || 0;
         if (exact > 0 && info.exact) pts += exact;
         // 一番早い正解者に+◯点
         const fast = Number(c.fastBonus) || 0;
@@ -536,14 +544,40 @@ App.RuleEngine = {
         if (/^億/.test(rest)) v *= 1e8; else if (/^万/.test(rest)) v *= 1e4;
         return isFinite(v) ? v : null;
     },
-    // 正解の後ろの文字を単位に（「3776m」→「m」）
+    // 日付の答え（「3月15日」「2026年3月15日」「3/15」「2026/3/15」）→ { y, m, d }（日付でなければ null）
+    nearDate: function (t) {
+        if (t === null || t === undefined) return null;
+        const s = String(Array.isArray(t) ? t[0] : t).normalize('NFKC').replace(/\s/g, '');
+        const m = s.match(/^(?:(\d{4})[年\/\-])?(\d{1,2})(?:月|\/|-)(\d{1,2})日?$/);
+        if (!m) return null;
+        const y = m[1] ? Number(m[1]) : null, mo = Number(m[2]), d = Number(m[3]);
+        if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+        return { y, m: mo, d };
+    },
+    // 数字予想の日付の問題か（正解が日付）
+    isNearDate: function (q) { return !!this.nearDate(q && q.correct); },
+    // 日付を「3月15日」の形に（年は正解に年がある時だけ付く）
+    nearDateText: function (o) { return o ? `${o.y ? `${o.y}年` : ''}${o.m}月${o.d}日` : ''; },
+    // 差の単位（日付は「日」、数は正解の後ろの文字）
+    nearDiffUnit: function (q) { return this.isNearDate(q) ? '日' : this.nearUnit(q); },
+    // 正解の後ろの文字を単位に（「3776m」→「m」）。日付は単位なし
     nearUnit: function (q) {
+        if (this.isNearDate(q)) return '';
         const s = String(Array.isArray(q && q.correct) ? q.correct[0] : (q && q.correct) || '').normalize('NFKC').trim();
         const m = s.match(/-?[\d,]+(?:\.\d+)?\s*(.*)$/);
         return m ? m[1].trim() : '';
     },
     // 正解との差（読めなければ null）
     nearDiff: function (q, ans) {
+        // 日付は日数の差（年が無ければ正解の年、正解にも無ければうるう年で数える）
+        const cd = this.nearDate(q && q.correct);
+        if (cd) {
+            const ad = this.nearDate(ans);
+            if (!ad) return null;
+            const y = cd.y || 2000;
+            const day = (o, yy) => Date.UTC(yy, o.m - 1, o.d) / 864e5;
+            return Math.round(Math.abs(day(ad, ad.y || y) - day(cd, y)));
+        }
         const a = this.nearValue(ans), c = this.nearValue(q && q.correct);
         return a === null || c === null ? null : Math.abs(a - c);
     },
@@ -586,8 +620,22 @@ App.RuleEngine = {
         if (rank === null || rank === undefined) return 0;
         return rank < table.length ? (Number(table[rank]) || 0) : other;
     },
-    // 〇を付ける人 — 一番近い人たち（同じ差は全員）。配点が「近い順」なら、点が入る順位の人みんな
+    // 差で点 — 差が ◯以内 なら ◯点 の段（上から見て最初に入る段）。段の外は0点
+    NEAR_BANDS: [{ w: 0, p: 10 }, { w: 3, p: 5 }, { w: 7, p: 3 }, { w: 30, p: 1 }],
+    nearBands: function (conf) {
+        const b = (conf || {}).nearBands;
+        const list = (Array.isArray(b) && b.length ? b : (b && typeof b === 'object' ? Object.values(b) : this.NEAR_BANDS))
+            .map(x => ({ w: Math.max(0, Number(x && x.w) || 0), p: Math.max(0, Number(x && x.p) || 0) }));
+        return list.sort((a, c) => a.w - c.w);
+    },
+    nearBandPts: function (conf, d) {
+        if (d === null || d === undefined) return 0;
+        const hit = this.nearBands(conf).find(x => d <= x.w);
+        return hit ? hit.p : 0;
+    },
+    // 〇を付ける人 — 一番近い人たち（同じ差は全員）。配点が「近い順」なら、点が入る順位の人みんな。「差で点」なら点が入る人みんな
     nearWinIds: function (conf, q, list) {
+        if ((conf || {}).scoreType === 'diff') return (list || []).filter(p => this.nearBandPts(conf, this.nearDiff(q, p.lastAnswer)) > 0).map(p => p.id);
         if ((conf || {}).scoreType !== 'near') return this.nearWinners(q, list);
         const rk = this.nearRanks(q, list);
         return Object.keys(rk).filter(id => this.nearRankPts(conf, rk[id]) > 0);
@@ -753,6 +801,7 @@ App.RuleEngine = {
         else if (st === 'hint') gain = '正解すると少ないヒントほど高い点';
         else if (st === 'pos') gain = `上の順位の答えほど高い点（1位の答え${Number((c.posPts || [])[0]) || 1}点）`;
         else if (st === 'near' && ctx.nearPin) gain = '正解に近い順に点（1位・2位…）';
+        else if (st === 'diff' && ctx.nearPin) gain = '正解との差が小さいほど高い点（' + this.nearBands(c).map(x => x.w === 0 ? `ピタリ${x.p}点` : `差${x.w}以内${x.p}点`).join('・') + '）';
         else if (st === 'bet' && this.can('scoreBet', ctx).ok) gain = `問題の前に見出しだけ見て持ち点まで賭け（持ち点が少なくても${this.betMax(c, 0)}点まで）、正解なら賭けた点が増え、誤答なら減る`
         else if (st === 'first') gain = `先着${parseInt(c.firstN) || 1}人だけ得点`;
         else if (c.gameType === 'survival') gain = '';
@@ -760,7 +809,7 @@ App.RuleEngine = {
         else if (st === 'uniform' && c.sortPartial === 'per' && this.can('sortPartial', ctx).ok) gain = `正しい位置1つにつき${Number(c.sortPartPts) || 1}点`;
         else gain = `正解すると${c.uniformPts !== undefined && c.uniformPts !== '' ? Number(c.uniformPts) : 1}点`;
         const extra = [];
-        if (ctx.nearPin && Number(c.nearExactBonus) > 0) extra.push(`ピタリ賞+${Number(c.nearExactBonus)}点`);
+        if (ctx.nearPin && st !== 'diff' && Number(c.nearExactBonus) > 0) extra.push(`ピタリ賞+${Number(c.nearExactBonus)}点`);
         if (Number(c.fastBonus) > 0) extra.push(`一番乗りボーナス+${Number(c.fastBonus)}点`);
         if (Number(c.streakBonus) > 0 && !(ctx.isPanel && (ctx.panelBoard || c.panelScore === 'count'))) extra.push((c.streakGrow ? `連続正解で+${Number(c.streakBonus)}点ずつ増える` : `連続正解で+${Number(c.streakBonus)}点`) + (c.streakBreak === 'others' ? '（ほかの人が正解したら切れる）' : ''));
         if (Number(c.allCorrectBonus) > 0) extra.push(`全問正解で+${Number(c.allCorrectBonus)}点`);
