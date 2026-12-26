@@ -2526,7 +2526,9 @@ window.App.Viewer = {
                         return;
                     }
 
-                    html += `<div class="choice-item" style="${colorStyle} ${bgStyle} ${bStyle} ${transformStyle} font-size:${d.cFontSize || '6vh'}; transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);">
+                    // 順位予想のヒット＆ブロー「順番」は右の列に予想の記録が出るので、候補の字を狭まった分だけ小さく（2026-12-27）
+                    const cFont = window.App.RankPick && window.App.RankPick.hbTurnOn(this.config || {}, q) ? `calc(${d.cFontSize || '6vh'} * 0.78)` : (d.cFontSize || '6vh');
+                    html += `<div class="choice-item" style="${colorStyle} ${bgStyle} ${bStyle} ${transformStyle} font-size:${cFont}; transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);">
                         <span class="choice-prefix${q.type === 'choice' && !d.cPrefixColor && !q.ox ? ' cp-colored' : ''}" style="${q.type === 'choice' && !d.cPrefixColor && !q.ox ? `--cp:${['#2563eb', '#e11d48', '#059669', '#f59e0b', '#7c3aed', '#0d9488'][i % 6]};` : ''} color:${isRevealed || isMissed ? '#fff' : isAssoc && isHidden ? 'rgba(255,255,255,0.32); text-shadow:none' : (q.type === 'choice' && d.cPrefixColor ? d.cPrefixColor : 'var(--color-primary, #00e5ff)')}; ${(isMultiType && !q.type.startsWith('ranking') && !isAssoc) || (q.type === 'choice' && App.NoChoiceTag(q, App.Viewer.config)) ? 'display:none;' : ''}${isAssoc ? ' font-size:0.7em; opacity:0.85;' : ''}">${prefixLabel}</span>
                         <span style="flex:1; text-align:${d.cAlign || 'left'}; ${isHidden ? 'visibility:hidden;' : ''}">${c}</span>
                     </div>`;
