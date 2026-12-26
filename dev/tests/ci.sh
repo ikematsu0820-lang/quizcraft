@@ -59,6 +59,7 @@ run edit_fields
 run bulk_edit
 run panel_paste_reopen "reopened: 3 filled"
 run panel_tabs "cell has pbg-cell has on"
+run panel_wrap_pc "表=全部 問題文=全部 裏=全部 空の行=1行"
 run solo_ladder "result: walk 200"
 run saved_list "sp 0 overlaps of 16 / short rows=0"
 run saved_kinds "札: 一問一答,択一,カード,パネル,陣取りパネル,カード,並べ替え,多答,連想"

@@ -1943,7 +1943,8 @@ window.App.GrowText = {
         const M = window.App.CreatorMobile;
         const mobile = M && M.isMobile && M.isMobile();
         // PCでも、連想のヒント・多答・並べ替えの行（.row-input）は長い文を折り返して全部見せる（切れて読めなかった）
-        return !mobile && !!el.closest('#creator-monitor-preview') && !el.classList.contains('row-input');
+        // パネルの表・問題文・裏（.pb-row）も同じ — 長い問題文が1行で切れていた（2026-12-26 持ち主「全文見たい」）
+        return !mobile && !!el.closest('#creator-monitor-preview') && !el.classList.contains('row-input') && !el.closest('.pb-row');
     },
     fit: function (el) {
         if (!el || !el.isConnected) return;
