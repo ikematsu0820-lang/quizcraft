@@ -64,6 +64,7 @@ run bulk_edit
 run panel_paste_reopen "reopened: 3 filled"
 run panel_tabs "cell has pbg-cell has on"
 run assoc_drag_pc "4を上へ: 1圧 基 見,2形 語,3詞,4擬 態 的 保存=圧 基 見,形 語,詞,擬 態 的 \| 1を3へ: 1形 語,2詞,3圧 基 見,4擬 態 的"
+run assoc_drag_mobile "入力画面: 1文字だけ(-),2青(blue),3緑(green),4赤(red) | 問題の形: 文字だけ,青,緑,赤 画像=-,blue,green,red | 保存先: 文字だけ,青,緑,赤 画像=,blue,green,red 2問目=兄,弟"
 run panel_wrap_pc "表=全部 問題文=全部 裏=全部 空の行=1行"
 run solo_ladder "result: walk 200"
 run saved_list "sp 0 overlaps of 16 / short rows=0"

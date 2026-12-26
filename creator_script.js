@@ -898,7 +898,37 @@ App.CreatorScript = {
         const box = ov.querySelector('.csp-hints') || document.createElement('div');
         // 長いヒントも全部見えるように、欄の高さを中身に合わせる
         const grow = (ta) => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; };
+        // iPhone の日本語の確定の Enter は isComposing が false・keyCode 229 で届く（確定しただけで次の欄へ移っていた 2026-12-26）
+        const ime = (e) => e.isComposing || e.keyCode === 229;
         const number = () => box.querySelectorAll('.csp-no').forEach((n, k) => { n.textContent = P.no === 'abc' ? String.fromCharCode(65 + k) : k + 1; });
+        // 連想: 番号をつかんで上下に動かし、ヒントの順番を入れ替える（PCの入力画面と同じ持ち方 — 2026-12-26 持ち主「ヒント順番変えられるように」）
+        //   画像（r._img）も行と一緒に動く。完了で入力画面の行も同じ順に並べ直す（commitHints）
+        const drag = (r) => {
+            const h = r.querySelector('.csp-no');
+            h.classList.add('csp-grip');
+            h.addEventListener('pointerdown', (e) => {
+                if (e.button > 0) return;
+                e.preventDefault(); // 書いている欄からキーボードを外さない
+                r.classList.add('csp-drag');
+                const move = (ev) => {
+                    const rows = [...box.querySelectorAll('.csp-row')].filter(x => x !== r);
+                    const after = rows.find(x => { const b = x.getBoundingClientRect(); return ev.clientY < b.top + b.height / 2; });
+                    if (after) { if (r.nextElementSibling !== after) box.insertBefore(r, after); }
+                    else if (rows.length && rows[rows.length - 1].nextElementSibling !== r) rows[rows.length - 1].after(r);
+                    number();
+                };
+                const up = () => {
+                    document.removeEventListener('pointermove', move);
+                    document.removeEventListener('pointerup', up);
+                    document.removeEventListener('pointercancel', up);
+                    r.classList.remove('csp-drag');
+                    number();
+                };
+                document.addEventListener('pointermove', move);
+                document.addEventListener('pointerup', up);
+                document.addEventListener('pointercancel', up);
+            });
+        };
         const row = (h) => {
             const r = document.createElement('div');
             r.className = 'csp-row';
@@ -919,10 +949,11 @@ App.CreatorScript = {
                 II.pick((url) => { r._img = url; paint(); });
             };
             r.querySelector('.csp-x').onclick = () => { r.remove(); number(); };
+            if (isAssoc) drag(r);
             const ta = r.querySelector('textarea');
             ta.oninput = () => grow(ta);
             ta.onkeydown = (e) => {
-                if (e.key !== 'Enter' || e.isComposing) return;
+                if (e.key !== 'Enter' || ime(e)) return;
                 e.preventDefault();
                 const next = r.nextElementSibling;
                 if (next) next.querySelector('textarea').focus(); else close();
@@ -934,7 +965,7 @@ App.CreatorScript = {
         number();
         if (sec === 'hint') ov.querySelector('.csp-add').onclick = () => { const r = row({ t: '', img: null, src: null }); number(); grow(r.querySelector('textarea')); r.querySelector('textarea').focus(); };
         if (sec === 'q') ov.querySelector('.csp-q').onkeydown = (e) => {
-            if (e.key !== 'Enter' || e.isComposing) return;
+            if (e.key !== 'Enter' || ime(e)) return;
             e.preventDefault();
             close();
         };
@@ -942,7 +973,7 @@ App.CreatorScript = {
             // 長い正解も折り返して全部見せる（1行の欄では切れていた 2026-12-25 確かめ直し C2）。改行は入れず、改行キーで閉じる
             const ta = ov.querySelector('.csp-ans textarea');
             ta.oninput = () => { if (/\n/.test(ta.value)) ta.value = ta.value.replace(/\n/g, ''); grow(ta); };
-            ta.onkeydown = (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); close(); } };
+            ta.onkeydown = (e) => { if (e.key === 'Enter' && !ime(e)) { e.preventDefault(); close(); } };
         }
 
         // 浮いた表の中身を入力画面の欄に戻す（行の数も合わせる）
@@ -981,6 +1012,16 @@ App.CreatorScript = {
                 if (inp && inp.value !== w.t) { inp.value = w.t; fire(inp); }
                 if ((r._img || null) !== w.img) { r._img = w.img; if (II && II.decorateRow) II.decorateRow(r); }
             });
+            // 浮いた表で並べ替えたら、入力画面の行も同じ順に（保存は行の並びで文字と画像を集める — item_image.js collect）
+            const order = want.map(w => w.src).filter(r => r && r.isConnected);
+            const now = formRows();
+            if (order.length === now.length && order.some((r, i) => r !== now[i])) {
+                const tail = now[now.length - 1].nextSibling;
+                order.forEach(r => list.insertBefore(r, tail));
+                if (isAssoc) formRows().forEach((r, i) => { const l = r.querySelector('.assoc-label'); if (l) l.textContent = `${i + 1}`; });
+                if (C.updateRowSizes) C.updateRowSizes(list);
+                fire(order[0].querySelector(INP)); // 下書き・プレビュー・未保存の印は入力と同じ道で
+            }
         };
         const vv = window.visualViewport;
         // キーボードが出ても、浮いた表は見えている所に収める
@@ -1069,7 +1110,7 @@ App.CreatorScript = {
             el.addEventListener('input', () => grow(el));
             el.addEventListener('focus', () => { ov.querySelectorAll('.csp-blk.on').forEach(b => b.classList.remove('on')); el.closest('.csp-blk').classList.add('on'); });
             el.onkeydown = (e) => {
-                if (e.key !== 'Enter' || e.isComposing) return;
+                if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229) return;
                 e.preventDefault();
                 const nx = texts[n + 1];
                 if (nx) { nx.focus({ preventScroll: true }); nx.scrollIntoView({ block: 'nearest' }); } else close();
