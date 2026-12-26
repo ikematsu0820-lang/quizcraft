@@ -283,8 +283,26 @@ App.Reveal = {
             const fs = size || (len > 20 ? '5.5cqh' : len > 10 ? '7.5cqh' : '9cqh');
             box.innerHTML = `<div class="rv-row"><span class="rv-mark">正解</span><span class="rv-ans" style="font-size:${fs};">${ans}</span></div>${extras ? `<div class="rv-sub">${extras}</div>` : ''}`;
             mainText.appendChild(box);
+            this.makeRoom(mainText, box);
         }
         this._live = { q, st };
+    },
+
+    // 帯が下の一覧（連想のヒントなど）に重なる時は、一覧を帯の上までに縮める
+    //   前は連想の正解でヒント4の行が帯の下に隠れて切れていた（2026-12-26 小さなモニターで確認）。帯は問題文の上には来ないので、一覧だけ詰める
+    makeRoom: function (mainText, band) {
+        requestAnimationFrame(() => {
+            const list = mainText.querySelector('.c-area');
+            const stage = document.getElementById('viewer-content') || mainText;
+            if (!band.isConnected || !list || !stage.clientHeight) return;
+            const br = band.getBoundingClientRect(), lr = list.getBoundingClientRect();
+            const over = lr.bottom - br.top;
+            if (over <= 0 || lr.top >= br.top) return;
+            const unit = stage.clientHeight / 100; // 1cqh の px
+            list.style.flex = '0 1 auto';
+            list.style.maxHeight = `${(Math.max(0, br.top - lr.top) / unit - 1.5).toFixed(2)}cqh`;
+            list.style.minHeight = '0';
+        });
     },
 
     // ---------------------------------------------------------

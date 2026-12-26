@@ -1922,23 +1922,29 @@ window.App.Viewer = {
         cards.forEach(c => {
             if (!c.W || !c.H || !c.sw || !c.sh) { c.px = 0; return; }
             if (c.lines) {
-                // 1行に1つの答え（並べ替え・順位予想）は、行の途中で折らずに全部が収まるまで小さく
+                // 1行に1つの答え（並べ替え・順位予想・選択肢の文字）は、行の途中で折らずに全部が収まるまで小さく
                 c.px = Math.max(6, Math.min(c.H * 0.4, REF * c.W / c.sw, REF * c.H / c.sh) * 0.98);
+                // ただし長い行が1つあると全部が豆粒になる（「イタリア館（ファルネーゼのアトラス）」が6px 2026-12-26 小さなモニター）→ 折り返した方が大きい時だけ折る
+                if (c.px < c.H * 0.1) { c.one = c.px; c.px = 0; wrapLater.push(c); }
                 return;
             }
             const px = Math.min(c.H * 0.75, REF * c.W / c.sw * 0.98);
-            if (px >= c.H * 0.3) { c.px = px; return; }
+            // 短い答え・数字は1行のまま（縦長の札で「37／76」「エジ／プト」と割れていた 2026-12-26）
+            if (px >= c.H * 0.14 || /^[\d.,\-+−\s]+$/.test(c.el.textContent)) { c.px = px; return; }
+            c.one = px;
             wrapLater.push(c); // 1行だと小さくなりすぎる長い答えだけ折り返す
         });
         cards.forEach(c => { if (c.px) c.el.style.fontSize = (c.px / unit).toFixed(2) + 'cqh'; });
         // 長い答え: 折り返して、高さに収まる大きさを半分ずつ探す（数回で決まる）
         wrapLater.forEach(c => {
             const st = c.el.style;
-            st.whiteSpace = 'normal'; st.width = c.W + 'px';
+            st.whiteSpace = c.lines ? 'pre-wrap' : 'normal'; st.width = c.W + 'px';
             const fits = (px) => { st.fontSize = px + 'px'; return c.el.scrollHeight <= c.H && c.el.scrollWidth <= c.W + 1; };
-            let lo = 6, hi = c.H * 0.45;
+            let lo = 6, hi = c.H * (c.lines ? 0.3 : 0.45);
             if (fits(hi)) lo = hi;
             else for (let i = 0; i < 7; i++) { const mid = (lo + hi) / 2; if (fits(mid)) lo = mid; else hi = mid; }
+            // 折っても大きくならない時は1行のまま
+            if (c.one && lo < c.one * 1.3) { st.whiteSpace = c.lines ? 'pre' : 'nowrap'; st.width = ''; lo = Math.max(6, c.one); }
             st.fontSize = (lo / unit).toFixed(2) + 'cqh'; // 画面の大きさが変わっても同じ割合
         });
     },
@@ -2655,16 +2661,25 @@ window.App.Viewer = {
         const gd = q.design || {};
         const gRows = parseInt(gd.gridRows) || 0, gCols = parseInt(gd.gridCols) || 0;
         const cols = (gRows > 0 && gCols > 0) ? gCols : items.length > 60 ? 8 : items.length > 30 ? 6 : items.length > 12 ? 5 : 4;
+        const rows = Math.max(gCols ? gRows : 0, Math.ceil(items.length / cols)) || 1;
+        // 札の字は札の大きさに合わせる（前は札が大きくても 2.2vh のままで、6枚の盤では豆粒だった 2026-12-26 小さなモニター）
+        //   舞台の高さ=100 の単位で見積もる（幅は 177.8）。名前は一番長い名前に合わせて全部の札でそろえる
+        const textW = (t) => [...String(t)].reduce((n, ch) => n + (/[ -~｡-ﾟ]/.test(ch) ? 0.6 : 1), 0);
+        const cardW = ((177.8 - 7.1) * 0.74 - 3.6 - (cols - 1) * 0.6) / cols - 1.6;
+        const cardH = (100 - 4 - 6) / rows - 0.6 - 1;
+        const longName = Math.max(2, ...items.map(t => textW(t)));
+        const longVal = Math.max(textW(`0000${ng.unit || ''}`), ...items.map((t, i) => textW(`${values[i] ?? ''}${ng.unit || ''}`)));
+        const nameFs = Math.max(cols >= 8 ? 1.5 : cols >= 6 ? 1.8 : 2.2, Math.min(cardH * 0.2, cardW * 0.9 / longName, 7));
+        const valFs = Math.max(cols >= 8 ? 1.7 : 2.2, Math.min(cardH * 0.28, cardW * 0.9 / longVal, 9));
         const cell = items.map((name, i) => {
             const isUsed = used.has(i);
             const isLast = ng.last && ng.last.idx === i;
             return `<div style="border-radius:0.9vh; padding:0.5vh 0.4vw; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; min-height:0; overflow:hidden;
                     background:${isLast ? 'var(--th-accent, #ffd700)' : isUsed ? 'rgba(255,255,255,0.08)' : 'linear-gradient(135deg,#2563eb,#7c3aed)'}; color:${isLast ? '#1a1000' : isUsed ? '#888' : '#fff'};">
-                <div style="font-size:${cols >= 8 ? 1.5 : cols >= 6 ? 1.8 : 2.2}vh; font-weight:bold; line-height:1.15; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:100%;">${esc(name)}</div>
-                ${isUsed ? `<div style="font-size:${cols >= 8 ? 1.7 : 2.2}vh; font-weight:900; color:${isLast ? '#1a1000' : 'var(--th-accent, #ffd700)'};">${values[i] ?? ''}${unit}</div>` : ''}
+                <div style="font-size:${nameFs.toFixed(2)}vh; font-weight:bold; line-height:1.15; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:100%;">${esc(name)}</div>
+                ${isUsed ? `<div style="font-size:${valFs.toFixed(2)}vh; font-weight:900; line-height:1.15; white-space:nowrap; color:${isLast ? '#1a1000' : 'var(--th-accent, #ffd700)'};">${values[i] ?? ''}${unit}</div>` : ''}
             </div>`;
         }).join('');
-        const rows = Math.max(gCols ? gRows : 0, Math.ceil(items.length / cols)) || 1;
 
         mainText.innerHTML = `
             <div style="display:flex; flex-direction:column; height:100%; padding:2vh 2vw; box-sizing:border-box; font-family:'M PLUS 1p',sans-serif;">
