@@ -2241,8 +2241,9 @@ body.written-buzz .buzz-btn.buzz-round { --dome: clamp(96px, min(28vw, 18vh), 14
 #player-game-view .player-multi-item.is-revealed .multi-index { color: var(--pl-gold2, #e8c76f) !important; }
 #player-game-view .player-multi-item .multi-text-revealed { color: #f4f4f5 !important; font-weight: 900; }
 #player-game-view .player-multi-item.is-missed { background: rgba(255, 255, 255, 0.06) !important; }
-/* 連想のヒントの行は中身の高さに（高さの決まった一覧の中で行が 54px に縮み、長いヒントの字が札の外へはみ出した 2026-12-26 遊んだ感想）。入りきらない時は一覧がスクロール */
-#player-game-view .player-multi-grid.pm-assoc { grid-auto-rows: max-content; }
+/* 連想のヒントの行は中身より縮めない（高さの決まった一覧の中で行が 54px に縮み、長いヒントの字が札の外へはみ出した 2026-12-26 遊んだ感想）。空きがあれば今まで通り広げ、入りきらない時は一覧がスクロール */
+#player-game-view .player-multi-grid.pm-assoc { grid-auto-rows: minmax(max-content, 1fr); gap: 8px; padding-bottom: 8px; }
+#player-game-view .player-multi-grid.pm-assoc .player-multi-item { min-height: 48px; padding: 10px 14px; }
 #player-game-view .player-multi-item.pm-long .multi-text-revealed { font-size: 14px; line-height: 1.5; }
 
 /* ===== 形式ごとの部品（2026-12-22 解答者画面の新しい型 その2） ===== */
