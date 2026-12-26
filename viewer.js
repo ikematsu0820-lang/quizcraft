@@ -717,8 +717,9 @@ window.App.Viewer = {
             const ts = RPK.hbState(q, this.config || {}, this._players || {});
             if (!el) { el = document.createElement('div'); el.id = 'viewer-hb-board'; stage.appendChild(el); }
             el.classList.add('hb-turn');
-            const head = ts.win ? `<div class="hb-head win">当たり <b>${esc(ts.winName)}</b></div>` : ts.cur ? `<div class="hb-head">次は <b>${esc(ts.curName)}</b></div>` : '';
-            el.innerHTML = head + ts.rows.slice(-6).map(r => `<div class="${r.pid === ts.win && r.hit === ts.N ? 'win' : ''}"><span>${esc(r.name)}</span><i>${r.skip ? 'パス' : esc(RPK.hbText(q, r.ans))}</i><b>${r.skip ? '' : r.hit === ts.N ? '当たり' : `${r.hit}ヒット ${r.blow}ブロー`}</b></div>`).join('');
+            //   予想は記号（B A F C）で、前の予想を多めに残す（前の結果から読めるように 2026-12-27 持ち主）
+            const head = ts.win ? `<div class="hb-head win">当たり <b>${esc(ts.winName)}</b></div>` : ts.cur && !ts.pend ? `<div class="hb-head">次は <b>${esc(ts.curName)}</b></div>` : '';
+            el.innerHTML = head + ts.rows.slice(-10).map(r => `<div class="${r.pid === ts.win && r.hit === ts.N ? 'win' : ''}${r.pend ? ' pend' : ''}"><span>${esc(r.name)}</span><i${r.skip ? '' : ' class="hb-ab"'}>${r.skip ? 'パス' : esc(RPK.hbText(q, r.ans))}</i><b>${RPK.hbResult(r, ts.N)}</b></div>`).join('');
             return;
         }
         const rows = Object.values(this._players || {}).filter(p => p && p.name && Array.isArray(p.hbLog) && p.hbLog.length).map(p => {

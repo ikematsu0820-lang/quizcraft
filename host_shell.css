@@ -607,3 +607,6 @@
 #hs-hb-turn .hb-rows i { flex: 1 1 auto; min-width: 0; font-style: normal; color: var(--qc-sub); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #hs-hb-turn .hb-rows b { flex: 0 0 auto; font-weight: 500; color: var(--qc-text); }
 #hs-hb-turn .hb-rows .win b { color: var(--qc-accent); }
+/* 予想は記号で（B A F C）。発表待ちの行は結果を控えめに（司会者が「結果を出す」で出す 2026-12-27） */
+#hs-hb-turn .hb-rows i.hb-ab { font-family: Oswald, sans-serif; font-size: var(--fs-md, 16px); letter-spacing: 0.14em; color: var(--qc-text); overflow: visible; text-overflow: clip; }
+#hs-hb-turn .hb-rows .pend b { color: var(--qc-sub); }
