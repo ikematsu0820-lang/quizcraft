@@ -1900,6 +1900,13 @@ body.pl-venue #question-text-disp { display: none !important; }
 }
 .rp-bet b { font-weight: 500; }
 .rp-bet span { font-size: var(--fs-xs); opacity: 0.75; }
+/* 予想の「持ち点を賭ける」: 賭ける点（−・＋）と倍率 */
+.rp-stake { display: flex; align-items: center; gap: 10px; margin: 8px 0; padding: 8px 12px; border-radius: 14px; background: #050506; }
+.rp-stake[hidden] { display: none; }
+.rp-stake-k { font-size: var(--fs-sm); color: #a1a1aa; }
+.rp-stake-b { width: 40px; height: 40px; border: 0; border-radius: 8px; background: #24242b; color: #fff; font-size: var(--fs-lg); }
+.rp-stake-v { min-width: 2em; text-align: center; font-family: var(--pl-num, sans-serif); font-size: var(--fs-lg); font-weight: 500; color: var(--pl-gold2, #e8c76f); }
+.rp-stake-x { margin-left: auto; font-size: var(--fs-sm); color: var(--pl-gold2, #e8c76f); }
 .rp-log { display: flex; flex-direction: column; gap: 4px; margin: 6px 0 10px; }
 .rp-log-row { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 10px; background: rgba(0, 0, 0, 0.25); color: #fff; font-size: var(--fs-sm); }
 .rp-log-row i { flex: none; width: 1.6em; font-style: normal; color: rgba(255, 255, 255, 0.6); }
@@ -1925,6 +1932,8 @@ body.pl-venue #question-text-disp { display: none !important; }
     #player-input-container:has(> .rp-cands) > .rp-cands { grid-column: 2; grid-row: 2; margin: 0; align-self: start; }
     #player-input-container:has(> .rp-cands) > .player-control-row { grid-column: 1 / -1; grid-row: 3; }
     #player-input-container.rp-done > .sort-seq-list { grid-column: 1 / -1; }
+    #player-input-container:has(> .rp-cands) > .rp-stake { grid-column: 1 / -1; grid-row: 3; }
+    #player-input-container:has(> .rp-stake:not([hidden])) > .player-control-row { grid-row: 4; }
 }
 .rp-log[hidden] { display: none; }
 /* セットの色の上の文字（明るい色なら黒い字） */

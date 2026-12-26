@@ -48,7 +48,7 @@ App.CreatorMobile = {
         if (conf.nearPin && /^free/.test(t)) return { name: '数字予想', count: `${qs.length}問` };
         if (conf.slideshow) return { name: 'スライドショー', count: `${qs.length}問` };
         if (/numgame|num_group/.test(t)) return { name: '数字予想', group: 'カード', sub: 'カウントアップ', count: `${qs.length}問` };
-        const name = /^free/.test(t) ? '一問一答' : /^assoc/.test(t) ? '連想' : /^choice/.test(t) ? '択一' : t === 'sort' ? (C.rankPick || qs.some(q => q && q.rp) ? '順位予想' : '並べ替え')
+        const name = /^free/.test(t) ? '一問一答' : /^assoc/.test(t) ? '連想' : /^choice/.test(t) ? '択一' : t === 'sort' ? (C.rankPick || qs.some(q => q && q.rp) ? '予想' : '並べ替え')
             : /^(multi|ranking)/.test(t) ? '多答' : /numgame|num_group/.test(t) ? '数字予想' : (this.TYPE_LABELS[sel && sel.value] || '問題');
         return { name, count: `${qs.length}問` };
     },

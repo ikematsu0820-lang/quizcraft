@@ -2115,6 +2115,8 @@ function loseDeltaText() {
 function sortOrderText(letters, mark, unordered) {
     const esc = (t) => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
     const c = (currentQuestion && currentQuestion.c) || [];
+    // 予想の枠連は枠番の2けた（「36」）
+    if (/^\d+$/.test(String(letters || ''))) return `<span class="sort-res-list">${String(letters).split('').map(d => `<span class="sort-res-item"><b>${d}</b><span>枠</span></span>`).join('')}</span>`;
     // 1行に1つ、上から順に（矢印でつなぐと、行の切れ目で矢印だけが残って読みにくかった）
     //   mark(ch, i) … 部分点の時に、合った物 'hit'・外れた物 'miss'（外れた物だけ取り消し線）
     const rows = String(letters || '').split('').filter(ch => /[A-Z]/.test(ch)).map((ch, i) => {

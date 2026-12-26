@@ -14,6 +14,8 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await p.evaluate(() => document.querySelector('#select-type-view .type-select-card[data-type="rank_pick"]').click()); await p.waitForTimeout(800);
   await p.evaluate(() => document.querySelector('#ps-overlay .ps-go')?.click()); await p.waitForTimeout(600);
   await p.evaluate(() => { window.App.Creator.rulesSubTab = 'correct'; window.App.Creator.toggleInlinePanel('rules'); }); await p.waitForTimeout(500);
+  // 点の決め方を「決まった点」に（新しいセットは「持ち点を賭ける」から — 券種ごとの点の欄は決まった点の時だけ）
+  await p.evaluate(() => document.querySelector('[data-rp="rpStake"][data-val="fixed"]')?.click()); await p.waitForTimeout(400);
   const other = await p.evaluate(() => window.App.RankPick.BETS.map(b => b[0]).find(k => k !== 'tri' && k !== 'trio'));
   await p.evaluate((k) => document.querySelector(`#rank-bet-pick [data-bet="${k}"]`)?.click(), other); await p.waitForTimeout(400);
   const has = (id) => p.evaluate((id) => { const el = document.getElementById(id); return !!(el && el.offsetParent); }, id);

@@ -1032,7 +1032,7 @@ window.App.Dashboard = {
         if (conf.nearPin && /^free/.test(t)) return '数字予想';
         if (/^free|^letter_select/.test(t)) return '一問一答';
         if (/^choice/.test(t)) return '択一';
-        if (t === 'sort') return qs.some(q => q && q.rp) ? '順位予想' : '並べ替え'; // 順位予想は並べ替えの形（rank_pick.js）
+        if (t === 'sort') return qs.some(q => q && q.rp) ? '予想' : '並べ替え'; // 順位予想は並べ替えの形（rank_pick.js）
         if (/^(multi|ranking)/.test(t)) return '多答';
         if (/^assoc/.test(t)) return '連想';
         return '';
@@ -1197,7 +1197,7 @@ window.App.Dashboard = {
         const byNew = (a, b) => ts(b) - ts(a);
         const byName = (a, b) => String(a.title || '').localeCompare(String(b.title || ''), 'ja', { numeric: true }) || byNew(a, b);
         const fmt = (d) => d.questions ? this.formatOf(d) : (this.fmtName(d.format));
-        const FMT = ['一問一答', '択一', '並べ替え', '順位予想', '多答', '連想', '数字予想', 'パネル', '陣取りパネル', 'カード', 'スライドショー'];
+        const FMT = ['一問一答', '択一', '並べ替え', '予想', '多答', '連想', '数字予想', 'パネル', '陣取りパネル', 'カード', 'スライドショー'];
         const fmtRank = (d) => { const i = FMT.indexOf(fmt(d)); return i < 0 ? FMT.length : i; };
         const cmp = order === 'old' ? (a, b) => -byNew(a, b)
             : order === 'name' ? byName

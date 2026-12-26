@@ -78,7 +78,7 @@ const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isM
     console.log('解答者:', bets, '|', before, '→', after);
     const res = await p.evaluate(async (room) => {
       const now = Date.now();
-      // 馬単: あなた(当たり)・x(外れ)・y(外れ) → 3人中1人で ×3。複勝: z(当たり)・w(当たり) → ×1
+      // 馬単: あなた(当たり)・x(外れ)・y(外れ) → 3人中1人で ×3。複勝（6頭なので2着まで — JRA）: z(3着で外れ)・w(当たり) → ×2
       window.__fakeDb.ref(`rooms/${room}/players`).update({
         x: { name: 'x', periodScore: 0, lastAnswer: 'AF', rpBet: 'umatan', answerTime: now }, y: { name: 'y', periodScore: 0, lastAnswer: 'BC', rpBet: 'umatan', answerTime: now },
         z: { name: 'z', periodScore: 0, lastAnswer: 'D', rpBet: 'fuku', answerTime: now }, w: { name: 'w', periodScore: 0, lastAnswer: 'A', rpBet: 'fuku', answerTime: now }, v: { name: 'v', periodScore: 0, lastAnswer: 'FAD', rpBet: 'tri', answerTime: now } });
