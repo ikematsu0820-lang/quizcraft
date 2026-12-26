@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>diag</title>
+<meta name="robots" content="noindex">
+<style>body{background:#111;color:#eee;font:16px/1.6 sans-serif;padding:16px}#log div{margin:2px 0}</style>
+</head><body>
+<h3>書き込みの大きさの確かめ（テスト版だけ・あとで消す）</h3>
+<div id="log"></div>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+<script>
+const log = (m) => { const d = document.createElement('div'); d.textContent = m; document.getElementById('log').appendChild(d); };
+if (!/\/quizcraft\/dev\//.test(location.pathname)) { log('テスト版だけ'); throw new Error('dev only'); }
+firebase.initializeApp({ apiKey: "AIzaSyB15bPBZzCRsZ6PQshjuDDXybvhPnkbkC4", authDomain: "quizcraft-567e3.firebaseapp.com", databaseURL: "https://quizcraft-567e3-default-rtdb.asia-southeast1.firebasedatabase.app", projectId: "quizcraft-567e3" });
+const db = firebase.database();
+db.ref('.info/connected').on('value', s => log('connected=' + s.val() + ' ' + new Date().toISOString().slice(11, 19)));
+const p = new URLSearchParams(location.search);
+const sizes = (p.get('sizes') || '16,64,128,200,256,300,400,512,600').split(',').map(Number);
+const chunk = Number(p.get('chunk') || 0); // >0: 合計 sizes の最後を chunk KB ずつ別々に書く
+const withTimeout = (pr, ms) => Promise.race([pr.then(() => 'ok'), new Promise(r => setTimeout(() => r('timeout'), ms))]).catch(e => 'error ' + (e && (e.code || e.message)));
+firebase.auth().onAuthStateChanged(async (u) => {
+  if (!u) { log('ログインしていない'); return; }
+  if (u.isAnonymous) { log('匿名'); return; }
+  const base = db.ref('test_sets/qcdiag-' + u.uid.slice(0, 8));
+  log('start ' + u.uid.slice(0, 6));
+  if (chunk > 0) {
+    const total = sizes[sizes.length - 1];
+    const n = Math.ceil(total / chunk);
+    const t0 = Date.now();
+    for (let i = 0; i < n; i++) {
+      const r = await withTimeout(base.child('c' + i).set('A'.repeat(chunk * 1024)), 20000);
+      log(`chunk ${i + 1}/${n} (${chunk}KB) ${r} ${Date.now() - t0}ms`);
+      if (r !== 'ok') { log('STOP'); return; }
+    }
+    log(`DONE chunked total ${total}KB ${Date.now() - t0}ms`);
+    await withTimeout(base.remove(), 20000); log('removed');
+    return;
+  }
+  for (const kb of sizes) {
+    const t0 = Date.now();
+    const r = await withTimeout(base.set({ s: 'A'.repeat(kb * 1024) }), 20000);
+    log(`${kb}KB ${r} ${Date.now() - t0}ms`);
+    if (r !== 'ok') { log('STOP at ' + kb + 'KB'); return; }
+  }
+  const r = await withTimeout(base.remove(), 20000); log('removed ' + r); log('ALL OK');
+});
+</script>
+</body></html>
