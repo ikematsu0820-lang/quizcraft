@@ -15,9 +15,10 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   // 写真つきの7問（選択肢の写真 60KB×2）を保存先に置く。フォルダの印も付けておく（消えないこと）
   await p.evaluate(() => {
     const photo = (n, c) => 'data:image/jpeg;base64,' + c.repeat(n);
-    const qs = [];
-    for (let i = 0; i < 7; i++) qs.push({ type: 'choice', q: '写真' + i, c: ['A' + i, 'B' + i], correct: [0], cImg: [photo(60000, 'a' + i), photo(60000, 'b' + i)] });
-    window.__fakeDb.ref('saved_sets/S/big').set({ title: '大きいセット', folder: 'F', createdAt: 1, questions: qs, config: { mode: 'normal' }, formType: 'choice' });
+    // 保存先では写真は images にまとめ、問題には '@img:N' の参照を置く（variety_frame.js の SetImages.pack と同じ形）
+    const qs = [], images = [];
+    for (let i = 0; i < 7; i++) { images.push(photo(60000, 'a' + i), photo(60000, 'b' + i)); qs.push({ type: 'choice', q: '写真' + i, c: ['A' + i, 'B' + i], correct: [0], cImg: ['@img:' + (2 * i), '@img:' + (2 * i + 1)] }); }
+    window.__fakeDb.ref('saved_sets/S/big').set({ title: '大きいセット', folder: 'F', createdAt: 1, questions: qs, images, config: { mode: 'normal' }, formType: 'choice' });
     window.App.State.currentShowId = 'S';
     window.__fakeDbLog = []; // update() に渡ったパスと大きさ（fakefb.js が記録する）
   });
@@ -31,10 +32,14 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     const s = window.__fakeDb._get('saved_sets/S/big');
     const qs = Array.isArray(s.questions) ? s.questions : Object.values(s.questions);
     const setSend = window.__fakeDbLog.filter(x => x.path === 'saved_sets/S/big');
-    return { n: qs.length, last: qs[qs.length - 1].q, photoKept: qs[6].cImg && qs[6].cImg[1].length > 60000, folder: s.folder, sentKB: setSend.map(x => Math.round(x.size / 1024)), keys: setSend.map(x => x.keys.filter(k => /cImg/.test(k)).length) };
+    const imgs = Array.isArray(s.images) ? s.images : Object.values(s.images || {}); const ref = qs[6].cImg && qs[6].cImg[1]; const idx = window.App.SetImages.refIndex(ref);
+    return { n: qs.length, last: qs[qs.length - 1].q, photoKept: idx >= 0 && imgs[idx] && imgs[idx].length > 100000 && imgs[idx].startsWith('data:image/jpeg;base64,b6'), nImages: imgs.length, folder: s.folder, sentKB: setSend.map(x => Math.round(x.size / 1024)), keys: setSend.map(x => x.keys.filter(k => /cImg|images/.test(k)).length) };
   });
+  // 何も変えずにもう一度保存 — ほとんど何も送らない
+  await p.evaluate(() => { window.__fakeDbLog = []; return window.App.Creator.save(); }); await p.waitForTimeout(1200);
+  r.again = await p.evaluate(() => window.__fakeDbLog.filter(x => x.path === 'saved_sets/S/big').map(x => x.keys.join(',')));
   console.log(JSON.stringify(r));
-  const pass = r.n === 10 && r.last === '足した2' && r.photoKept && r.folder === 'F' && r.sentKB.length === 1 && r.sentKB[0] < 60 && r.keys[0] === 0;
+  const pass = r.again.length === 1 && r.again[0] === 'updatedAt' && r.n === 10 && r.last === '足した2' && r.photoKept && r.folder === 'F' && r.sentKB.length === 1 && r.sentKB[0] < 60 && r.keys[0] === 0;
   console.log(pass ? 'big save ok' : 'big save NG');
   await p.screenshot({ path: `${OUT}/save-big-set.png` });
   await b.close();
