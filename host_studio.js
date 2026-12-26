@@ -2795,6 +2795,7 @@ App.Studio = {
         }
         const roomId = App.State.currentRoomId;
         this.revealedMultiIndices = {}; // Reset multi-answer reveal state
+        this._multiRest = null;
         this.turnAdvancedThisQ = false; // Reset turn flag for current question
 
         // Reset local state to prevent "stuck" buzzer winners from previous questions
@@ -2825,6 +2826,7 @@ App.Studio = {
             judgeCue: null,
             buzzOrder: null,      // 早押しで押した順（解答者の「2番目に押しました」）
             multiBy: null,        // 多答の開いた答えを答えた人
+            multiRest: null,      // 「残りを開く」で開いた答え（だれも言っていない）
             ansDone: null,        // 正解を出した後の印（正解者の画面でも答えを出したまま）
             wallQ: null,          // 解答のカードを出した印（viewer.js の正解の画面）
             wbWinners: null,      // 早押し×手書きの抜けた順
@@ -3056,9 +3058,11 @@ App.Studio = {
         }
 
         // Update Firebase
+        if (this._multiRest && this._multiRest.map[index]) delete this._multiRest.map[index]; // 押して開け直した答えは、もう「残り」ではない
         window.db.ref(`rooms/${roomId}/status`).update({
             revealedMulti: this.revealedMultiIndices,
-            multiBy: Object.keys(this._multiBy).length ? this._multiBy : null
+            multiBy: Object.keys(this._multiBy).length ? this._multiBy : null,
+            multiRest: this._multiRest && Object.keys(this._multiRest.map).length ? this._multiRest.map : null
         });
 
         // 順番解答（多答/ランキング）: this row IS the current turn player's
@@ -3207,8 +3211,11 @@ App.Studio = {
         const closed = [];
         for (let i = 0; i < n; i++) if (!this.revealedMultiIndices[i]) closed.push(i);
         if (!closed.length) return;
-        (how === 'bottom' ? [closed[closed.length - 1]] : closed).forEach(i => { this.revealedMultiIndices[i] = true; });
-        window.db.ref(`rooms/${roomId}/status`).update({ revealedMulti: this.revealedMultiIndices });
+        // 「残りを開く」で開いた答えはだれも言っていない — 正解の緑と✓にしない（2026-12-26）
+        const qi = App.State.currentQIndex;
+        if (!this._multiRest || this._multiRest.qi !== qi) this._multiRest = { qi, map: {} };
+        (how === 'bottom' ? [closed[closed.length - 1]] : closed).forEach(i => { this.revealedMultiIndices[i] = true; this._multiRest.map[i] = true; });
+        window.db.ref(`rooms/${roomId}/status`).update({ revealedMulti: this.revealedMultiIndices, multiRest: this._multiRest.map });
         this.renderUnifiedConsole(App.Data.players || {});
     },
 
@@ -4405,7 +4412,8 @@ App.Studio = {
 
                     // 連想のヒントは「開いた」だけで正解ではない — 正解と同じ緑と✓にしない（.hint）
                     // 正解を出した時にまとめて開いた答え（だれも言っていない答え）は、緑の✓にしない（前は全部が正解の色に見えた 2026-12-26 朝）
-                    const byReveal = !isAssoc && allOpen && !(this.revealedMultiIndices && this.revealedMultiIndices[idx]);
+                    const byRest = !!(this._multiRest && this._multiRest.qi === App.State.currentQIndex && this._multiRest.map[idx]);
+                    const byReveal = !isAssoc && (byRest || allOpen && !(this.revealedMultiIndices && this.revealedMultiIndices[idx]));
                     item.className = 'multi-ans-item' + (isRevealed ? ' revealed' : '') + (isAssoc ? ' hint' : '') + (hintLocked ? ' locked' : '') + (byReveal ? ' by-reveal' : '');
 
                     const isRanking = q.type.startsWith('ranking');

@@ -306,7 +306,10 @@ window.App.Viewer = {
         this.watchStageUnits();
 
         refs.config.on('value', snap => {
+            const prevTitle = this.config && this.config.periodTitle;
             this.config = snap.val() || {};
+            // 待機画面は新しいセットの設定が届いたら描き直す（前のセット名のまま待たない）
+            if (prevTitle !== this.config.periodTitle && this._st && this._st.step === 'standby' && !this._st.switching && !this._waitSt) this.render(this._st);
         });
 
         // 背景画像は rooms/images に1回だけ送られ、各問題の design.bgImage
@@ -838,7 +841,8 @@ window.App.Viewer = {
                 this.applyDefaultDesign(viewContainer, { mainBgColor: tbg, bgImage: td.titleUseBgImage ? td.bgImage : '', stage: td.stage });
                 if (window.App.ChoiceSkin && td.bgFx === 'studio' && !(td.titleUseBgImage && td.bgImage)) viewContainer.style.backgroundImage = window.App.ChoiceSkin.studioBg(tbg);
                 // 「／」は行の頭に来ないよう、前の字とつなぐ（題名が長いと「／早い人ほど高得点」と切れていた 2026-12-19）
-                const title = (td.titleText || '').trim() || st.programTitle || this.config.periodTitle || "QuizCraft";
+                // セットの名前は、先に届くセットの設定（config）を先に見る（状態の題名は前のセットのまま届くことがあった 2026-12-26 朝）
+                const title = (td.titleText || '').trim() || (st.switching ? st.programTitle : (this.config.periodTitle || st.programTitle)) || "QuizCraft";
                 const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
                 // 左右・上下（問題作成のプレビュー「タイトル」で設定。既定は中央）
                 const tAlign = td.titleAlign || 'center';
@@ -2442,6 +2446,9 @@ window.App.Viewer = {
                     // 連想の開いたヒントは正解の緑にしない（ヒントは正解ではない — テーマの強調色 2026-12-25 朝）
                     let bgStyle = isRevealed ? `background:${isAssoc ? 'color-mix(in srgb, var(--th-accent, #f59e0b) 70%, #000)' : isMultiQ ? '#15803d' : '#2ecc71'};` : (d.cBgColor ? `background:${d.cBgColor};` : '');
                     if (isMissed) bgStyle = 'background:#475569;';
+                    // 「残りを開く」で開いた答え（だれも言っていない）は正解の緑にしない
+                    const isRest = isRevealed && !isAssoc && !!(st.multiRest && st.multiRest[i]);
+                    if (isRest) bgStyle = 'background:#475569;';
                     // まだ開いていない多答の枠も見えるように（前はほとんど見えなかった）
                     if (isMultiQ && !isRevealed && !isMissed && (!d.cBgColor || d.cBgColor === 'transparent')) bgStyle = 'background:rgba(255,255,255,0.07);';
 
@@ -2467,7 +2474,7 @@ window.App.Viewer = {
                         const isRank = q.type.startsWith('ranking');
                         const no = isRank ? `${i + 1}位` : `No.${String(i + 1).padStart(denseN >= 100 ? 3 : 2, '0')}`;
                         const len = Math.max(String(c).length, 1);
-                        const rowBg = isRevealed ? 'background:#15803d;' : isMissed ? 'background:#b91c1c;' : 'background:rgba(255,255,255,0.06);';
+                        const rowBg = isRest ? 'background:#475569;' : isRevealed ? 'background:#15803d;' : isMissed ? 'background:#b91c1c;' : 'background:rgba(255,255,255,0.06);';
                         html += `<div class="choice-item mq-dense" style="${rowBg} ${isRevealed || isMissed ? 'color:#fff;' : `color:${d.cTextColor || '#ddd'};`} position:relative; min-height:0; min-width:0; container-type:size; display:flex; align-items:center; justify-content:flex-start; gap:2.5cqw; padding:0 2cqw; border-radius:0.8vh; overflow:hidden; transition:background 0.3s;">
                             <span style="flex:none; padding:0 0.45em; border-radius:0.25em; background:${isRevealed ? '#fff' : '#dc2626'}; color:${isRevealed ? '#15803d' : '#fff'}; font-weight:900; font-size:min(48cqh, 9cqw); line-height:1.5;">${no}</span>
                             <span style="flex:1; min-width:0; text-align:left; font-weight:900; font-size:min(62cqh, ${Math.max(4, Math.floor(70 / len))}cqw); line-height:1.1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; ${isHidden ? 'visibility:hidden;' : ''}">${c}</span>
