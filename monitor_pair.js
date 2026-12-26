@@ -128,7 +128,6 @@ App.MonitorPair = {
         btn.onclick = () => { el.requestFullscreen().catch(() => { }); btn.classList.remove('on'); };
         document.addEventListener('mousemove', peek);
         document.addEventListener('fullscreenchange', peek);
-        peek();
     },
 
     // ---------------------------------------------------------
