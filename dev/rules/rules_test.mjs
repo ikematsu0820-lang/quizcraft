@@ -56,6 +56,14 @@ await t('A leaves', remove(ref(A, `rooms/${R}/players/pA`)), true);
 await env.withSecurityRulesDisabled(async (c) => { await set(ref(c.database(), 'rooms/OLD234'), { status: { step: 'standby' } }); });
 await t('claim legacy room', update(ref(H, 'rooms/OLD234'), { host: 'host1', status: { step: 'standby' } }), true);
 await t('other on claimed', update(ref(X, 'rooms/OLD234/status'), { step: 'x' }), false);
+// 会場のPCのモニターを番号でつなぐ（monitor_pair.js）— 決まりを足さずに、待ち合わせの部屋と参加者の1行で
+const M = db('mon');
+await t('monitor makes pair room', set(ref(M, 'rooms/MON-4821'), { host: 'mon', status: { step: 'pair' } }), true);
+await t('other takes pair room', set(ref(X, 'rooms/MON-4821'), { host: 'evil', status: { step: 'pair' } }), false);
+await t('host links monitor', set(ref(H, 'rooms/MON-4821/players/hhost1'), { uid: 'host1', name: 'ABC234' }), true);
+await t('host follows new room', set(ref(H, 'rooms/MON-4821/players/hhost1/name'), 'XYZ789'), true);
+await t('other moves host link', set(ref(X, 'rooms/MON-4821/players/hhost1/name'), 'EVIL22'), false);
+await t('monitor reads link', get(ref(M, 'rooms/MON-4821/players')), true);
 console.log(`ok=${ok} ng=${ng}`);
 await env.cleanup();
 process.exit(ng ? 1 : 0);

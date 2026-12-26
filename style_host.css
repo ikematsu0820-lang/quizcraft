@@ -6253,6 +6253,8 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
     color: #e5e5e8; font: inherit; font-size: var(--fs-md); font-weight: 400;
 }
 #host-login-view .qs-host-btn:active { background: #16161a; }
+/* 会場のPCのモニター（monitor_pair.js ?monitor=1）— 一番下に控えめに */
+#host-login-view .qs-mon { display: block; margin: 28px auto 0; padding: 12px; color: #a1a1aa; font-size: var(--fs-sm); text-align: center; text-decoration: none; }
 #host-login-view .qc-login-msg { margin: 0; }
 /* 保存したセット: 並び順（一覧の上の右端） */
 #dash-sort { display: flex; justify-content: flex-end; padding: 0 4px 4px; }

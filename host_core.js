@@ -280,6 +280,12 @@ window.App.init = function () {
     const testHost = urlParams.get('testHost');
     const testProg = urlParams.get('testProg');
 
+    // 会場のPCのモニター: 番号を出して、司会のスマホがつなぐのを待つ（monitor_pair.js）
+    if (urlParams.has('monitor') && window.App.MonitorPair) {
+        window.App.MonitorPair.wait();
+        return;
+    }
+
     if (vcode) {
         // 解答者のスマホの上に入れるモニター（player.js syncPlayerMonitor）— 音は解答者の画面が鳴らすので、こちらは鳴らさない
         if (urlParams.has('embed')) {
@@ -295,6 +301,8 @@ window.App.init = function () {
         if (window.App.Viewer && window.App.Viewer.connect) {
             window.App.Viewer.connect(vcode);
         }
+        // 別のタブ・別の端末で開いたモニターには全画面のボタン（司会者の画面の中の縮小表示・解答者のスマホの上は除く）
+        if (!urlParams.has('embed') && !urlParams.has('mute') && window.top === window && window.App.MonitorPair) window.App.MonitorPair.fsButton();
         return;
     }
 

@@ -664,14 +664,16 @@ App.HostConsole = {
         else window.App.Ui.showToast('ブラウザが新しいタブを止めています（アドレスバーの右で許可）');
     },
     monitorMenu: async function () {
+        // 番号でつなぐ: 会場のPCで「会場のモニター」を開くと出る4けたを入れる（monitor_pair.js — 2026-12-26 持ち主と決めた）
         const wide = !!(window.App.Device && window.App.Device.isWide());
-        if (!wide) { this.monitorShare(); return; }
-        const v = await window.App.Dialog.choose('', [
-            { kind: 'row', icon: 'monitor', label: '別のタブ', sub: 'このPC・プロジェクター', value: 'tab' },
-            { kind: 'row', icon: 'phone', label: '別の端末', sub: 'QR・リンク', value: 'share' },
-            { kind: 'cancel', label: '閉じる', value: null },
-        ], { title: 'モニターを開く' });
-        if (v === 'tab') this.openMonitorTab();
+        const linked = window.App.MonitorPair ? window.App.MonitorPair.links()[0] : null;
+        const rows = [{ kind: 'row', icon: 'hash', label: '番号でつなぐ', sub: linked ? `つないだモニター ${linked}` : '会場のPC', value: 'pair' }];
+        if (wide) rows.push({ kind: 'row', icon: 'monitor', label: '別のタブ', sub: 'このPC・プロジェクター', value: 'tab' });
+        rows.push({ kind: 'row', icon: 'phone', label: '別の端末', sub: 'QR・リンク', value: 'share' });
+        rows.push({ kind: 'cancel', label: '閉じる', value: null });
+        const v = await window.App.Dialog.choose('', rows, { title: 'モニターを開く' });
+        if (v === 'pair') { if (window.App.MonitorPair) window.App.MonitorPair.ask(); }
+        else if (v === 'tab') this.openMonitorTab();
         else if (v === 'share') this.monitorShare();
     },
     monitorShare: function () {

@@ -42,6 +42,15 @@ App.HostLobby = {
         } catch (e) { return ''; }
     },
 
+    // 「モニター」の行の右: つないだ番号（まだなら「番号でつなぐ」）
+    renderMon: function () {
+        const v = document.querySelector('#host-lobby .hl-mon-v');
+        if (!v) return;
+        const n = window.App.MonitorPair ? window.App.MonitorPair.links()[0] : null;
+        v.textContent = n ? n : '番号でつなぐ';
+        v.classList.toggle('on', !!n);
+    },
+
     // 状態に合わせて出し入れ（setStep などのあとに呼ばれる）
     sync: function () {
         const view = document.getElementById('host-control-view');
@@ -96,6 +105,7 @@ App.HostLobby = {
                     <button type="button" role="radio" data-place="venue">モニターあり</button>
                     <button type="button" role="radio" data-place="phone">スマホのみ</button>
                 </div>
+                <button type="button" class="hl-guide-link hl-mon"><span>モニター</span><em class="hl-mon-v"></em><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
                 <label class="hl-pmon hl-sfx"><span>モニターの効果音</span><input type="checkbox" class="hl-sfx-chk" checked></label>
                 <label class="hl-pmon hl-ttl"><span>タイトル</span><input type="checkbox" class="hl-ttl-chk" checked></label>
             </div>
@@ -121,6 +131,7 @@ App.HostLobby = {
         const paint = (place, sfxOn) => {
             seg.querySelectorAll('[data-place]').forEach(b => { const on = b.dataset.place === place; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
             box.querySelector('.hl-sfx').classList.toggle('hidden', place !== 'venue');
+            box.querySelector('.hl-mon')?.classList.toggle('hidden', place !== 'venue');
             if (sfx) sfx.checked = sfxOn !== false;
         };
         window.db.ref(`rooms/${code}/status`).once('value', s => {
@@ -134,6 +145,10 @@ App.HostLobby = {
                 paint(b.dataset.place, sfx ? sfx.checked : true);
             };
         });
+        // 会場のPCのモニターを番号でつなぐ（monitor_pair.js — 2026-12-26 持ち主と決めた）
+        const mon = box.querySelector('.hl-mon');
+        if (mon) mon.onclick = () => { if (window.App.MonitorPair) window.App.MonitorPair.ask(); };
+        this.renderMon();
         if (sfx) sfx.onchange = () => window.db.ref(`rooms/${code}/status`).update({ monitorSfx: sfx.checked ? null : false });
         // タイトル: 外すと、モニターの待合室の画面に題名を出さない（部屋コード・QR・参加者はそのまま 2026-12-25 持ち主）
         //   status.titleOff … true なら出さない。この端末で前に選んだ方を覚えておく

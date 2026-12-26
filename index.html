@@ -12,14 +12,14 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@800;900&family=Oswald:wght@500;600;700&display=swap">
     <script>
         // モニター・解答者として開いた時（?vcode= / ?room= など）は、準備ができるまでログイン画面を出さない（1〜2秒見えていた）
-        (function () { try { var q = location.search; if (/[?&](vcode|room|hostLoad|testHost|testProg)=/.test(q)) document.documentElement.classList.add('qc-direct'); } catch (e) {} })();
+        (function () { try { var q = location.search; if (/[?&](vcode|room|monitor|hostLoad|testHost|testProg)=/.test(q)) document.documentElement.classList.add('qc-direct'); } catch (e) {} })();
     </script>
     <style>html.qc-direct #host-login-view { visibility: hidden; }</style>
     <script>
     // 部屋コード付き（?room=）の解答者・?vcode= のモニターには、作る画面・司会者の画面の動きのファイルを送らない（軽くする）。
     // 見た目のファイル（style_host.css など）は解答者の画面の決まりも混ざっているので、今までどおり読む
     // 下の qcHost(...) の所は、それ以外の開き方では今までどおり同じ順番で読み込む
-    window.QC_LITE = /[?&](room|vcode)=/.test(location.search);
+    window.QC_LITE = /[?&](room|vcode|monitor)=/.test(location.search);
     function qcHost(src) { if (!window.QC_LITE) document.write('<script src="' + src + '"><\/script>'); }
     </script>
     <script>
@@ -40,9 +40,9 @@
     </script>
     <style>html, body { background: #050505; color: #e5e5e5; }</style>
     <link rel="stylesheet" href="style_common.css?v=138" onerror="qcCssRetry(this)">
-    <link rel="stylesheet" href="style_host.css?v=287" onerror="qcCssRetry(this)">
+    <link rel="stylesheet" href="style_host.css?v=288" onerror="qcCssRetry(this)">
     <link rel="stylesheet" href="style_player.css?v=181" onerror="qcCssRetry(this)">
-    <link rel="stylesheet" href="style_viewer.css?v=149" onerror="qcCssRetry(this)">
+    <link rel="stylesheet" href="style_viewer.css?v=150" onerror="qcCssRetry(this)">
     <link rel="stylesheet" href="choice_skin.css?v=7">
     <link rel="stylesheet" href="theme_tv.css?v=2">
     <link rel="stylesheet" href="rule_panel.css?v=22">
@@ -50,8 +50,8 @@
     <link rel="stylesheet" href="wiki_search.css?v=4">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap">
     <!-- 作る側・出す側の見た目（いちばん最後に読む） -->
-    <link rel="stylesheet" href="style_app.css?v=84" onerror="qcCssRetry(this)">
-    <link rel="stylesheet" href="host_shell.css?v=22" onerror="qcCssRetry(this)">
+    <link rel="stylesheet" href="style_app.css?v=85" onerror="qcCssRetry(this)">
+    <link rel="stylesheet" href="host_shell.css?v=23" onerror="qcCssRetry(this)">
     <link rel="stylesheet" href="sound_panel.css?v=2">
 </head>
 
@@ -79,6 +79,7 @@
                 </button>
                 <p id="host-login-msg" class="qc-login-msg"></p>
             </div>
+            <a class="qs-mon" href="?monitor=1">会場のモニター</a>
         </div>
     </div>
 
@@ -97,6 +98,7 @@
                 <button id="menu-btn-saved" class="qc-row-btn qc-row-center" type="button" onclick="App.Dashboard.openSavedItems()"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg><span>保存したセット<span class="qc-count"></span></span></button>
                 <button id="menu-btn-public" class="qc-row-btn qc-row-center" type="button" onclick="App.PublicSets.open()"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg><span>みんなのセット</span></button>
                 <button id="menu-btn-sound-library" class="qc-row-btn qc-row-center" type="button"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg><span>サウンド編集</span></button>
+                <button id="menu-btn-monitor" class="qc-row-btn qc-row-center" type="button" onclick="location.href = location.pathname + '?monitor=1'"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span>会場のモニター</span></button>
             </div>
             <div id="qc-import-box" class="qc-import hidden">
                     <div class="qc-import-t">以前の番組IDから引き継ぐ</div>
@@ -715,7 +717,7 @@
     <script src="qc_sfx.js?v=6"></script>
     <script src="dialog.js?v=13"></script>
     <script src="numpad.js?v=3"></script>
-    <script src="host_core.js?v=358"></script>
+    <script src="host_core.js?v=359"></script>
     <script src="sound_scenes.js?v=5"></script>
     <script src="qc_shell.js?v=4"></script>
     <script src="rule_engine.js?v=72"></script>
@@ -731,9 +733,10 @@
     <script>qcHost("host_creator.js?v=402")</script>
     <script>qcHost("host_config.js?v=291")</script>
     <script>qcHost("host_prog_config.js?v=243")</script>
-    <script>qcHost("host_studio.js?v=403")</script>
+    <script>qcHost("host_studio.js?v=404")</script>
     <script src="player.js?v=364"></script>
-    <script src="viewer.js?v=358"></script>
+    <script src="viewer.js?v=359"></script>
+    <script src="monitor_pair.js?v=1"></script>
     <script>qcHost("creator_mobile.js?v=139")</script>
     <script src="variety_frame.js?v=13"></script>
     <script src="layout_editor.js?v=5"></script>
@@ -742,8 +745,8 @@
     <script>qcHost("play_style.js?v=50")</script>
     <script>qcHost("creator_script.js?v=52")</script>
     <script>qcHost("set_merge.js?v=13")</script>
-    <script>qcHost("host_console.js?v=58")</script>
-    <script>qcHost("host_lobby.js?v=20")</script>
+    <script>qcHost("host_console.js?v=59")</script>
+    <script>qcHost("host_lobby.js?v=21")</script>
     <script>qcHost("trial.js?v=24")</script>
     <script src="reveal.js?v=30"></script>
     <script src="territory.js?v=18"></script>

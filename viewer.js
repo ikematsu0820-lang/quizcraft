@@ -256,6 +256,17 @@ window.App.Viewer = {
         });
     },
 
+    // 映している部屋を替える（monitor_pair.js — 番号でつないだPCのモニター。ページを読み直すと全画面が外れるので、同じ画面のまま）
+    switchRoom: function (code) {
+        (this._subs || []).forEach(([ref, cb]) => ref.off('value', cb));
+        this._subs = [];
+        if (this._lobbyRef) { this._lobbyRef.off('value', this._lobbyCb); this._lobbyRef = null; }
+        if (this._nearW) { this._nearW.ref.off('value', this._nearW.cb); this._nearW = null; }
+        this._st = null; this._waitSt = null; this._players = {}; this._scoreBoardSt = null;
+        this.config = {}; this.questions = [];
+        this.connect(code);
+    },
+
     // 背景・ロゴの絵だけを戻す（解答者のスマホの上のモニター用）— まだ届いていない絵は空に
     _unpackPictures: function (questions, imgs) {
         const SI = window.App.SetImages;
@@ -304,8 +315,11 @@ window.App.Viewer = {
         };
 
         this.watchStageUnits();
+        // 受け取り口を控える（番号でつないだモニターが部屋を替える時に外す — switchRoom）
+        this._subs = [];
+        const on = (ref, cb) => { ref.on('value', cb); this._subs.push([ref, cb]); };
 
-        refs.config.on('value', snap => {
+        on(refs.config, snap => {
             const prevTitle = this.config && this.config.periodTitle;
             this.config = snap.val() || {};
             // 待機画面は新しいセットの設定が届いたら描き直す（前のセット名のまま待たない）
@@ -362,18 +376,18 @@ window.App.Viewer = {
             }).catch(() => { }))).then(() => { if (picFor === key) resolveQuestions(); });
         };
         if (!embed) {
-            refs.images.on('value', snap => {
+            on(refs.images, snap => {
                 roomImages = snap.val();
                 resolveQuestions();
             });
         }
-        refs.questions.on('value', snap => {
+        on(refs.questions, snap => {
             rawQuestions = snap.val() || [];
             if (embed) fetchPictures();
             resolveQuestions();
         });
 
-        refs.status.on('value', snap => {
+        on(refs.status, snap => {
             const st = snap.val();
             if (!st) return;
             // 解答オープンを1人ずつ: めくった札が増えただけなら、描き直さずにその札だけめくる
@@ -399,7 +413,7 @@ window.App.Viewer = {
             this.render(st);
         });
 
-        refs.players.on('value', snap => {
+        on(refs.players, snap => {
             if (this.config.gameType === 'race') this.updateViewerRace();
             this.updateAnswerWall(snap.val());
             this._players = snap.val() || {};

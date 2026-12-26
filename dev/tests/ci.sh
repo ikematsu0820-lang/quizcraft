@@ -190,6 +190,7 @@ run choice_change_btn "answered .*change=1/1 . next0 .*reveal_player .*change=0/
 run turn_back_auto "back: step=2 turn=人a host=\([0-9.]*\) player=\1 .*re-answer correct: .*\"a\":\[[0-9],\"win\"\]"
 run sw_offline "電波なし: 見た目あり 動きあり"
 run sound_builtin_files "defaults true"
+run monitor_pair "PC: 番号=true 部屋=true | つないだ後: 隠れた AAA234 題名あり | 替えた後: BBB234 題名あり 受け取り口=5 . 司会: ついていく=true 行=4821"
 wait
 for f in "$OUT"/*; do cat "$f"; grep -q "^NG" "$f" && fail=1; done
 exit $fail

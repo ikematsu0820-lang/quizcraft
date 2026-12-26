@@ -174,6 +174,8 @@ App.Studio = {
         if (hostUid) roomData.host = hostUid;
 
         const onRoomReady = () => {
+            // 番号でつないだ会場のモニターを、この部屋へ（monitor_pair.js — リハーサルの部屋は映さない）
+            try { if (window.App.MonitorPair) window.App.MonitorPair.follow(code); } catch (e) { /* noop */ }
             const box = document.getElementById('big-room-id-box');
             if (box) {
                 box.classList.add('new-room');
