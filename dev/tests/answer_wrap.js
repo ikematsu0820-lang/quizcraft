@@ -39,7 +39,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await p2.evaluate(() => document.querySelector('#creator-view [data-cm-step="answer"]')?.click()); await p2.waitForTimeout(500);
   const box = await p2.$('#creator-assoc-answer:visible');
   let dock = '欄なし';
-  if (box) { await box.scrollIntoViewIfNeeded(); await box.tap(); await p2.waitForTimeout(600); dock = await p2.evaluate(() => { const d = document.getElementById('edit-dock'); return (d && !d.classList.contains('hidden')) || document.querySelector('#cs-pop .csp-ans input') === document.activeElement ? 'あり' : 'なし'; }); }
+  if (box) { await box.scrollIntoViewIfNeeded(); await box.tap(); await p2.waitForTimeout(600); dock = await p2.evaluate(() => { const d = document.getElementById('edit-dock'); return (d && !d.classList.contains('hidden')) || document.querySelector('#cs-pop .csp-ans textarea') === document.activeElement ? 'あり' : 'なし'; }); }
   console.log(`${r} | ${q} | 連想: 書く欄=${dock}`);
   await b.close();
 })();

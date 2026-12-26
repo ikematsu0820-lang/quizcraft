@@ -64,8 +64,8 @@
 }
 
 /* ---------- 主役のボタン: 平らな塗り（グラデーションと光る影をやめる） ---------- */
+/*   司会者の進行ボタンは host_shell.css だけで決める（ここで強く金に塗っていたので、連想のヒントを開く間・判定中も金のままだった 2026-12-25 確かめ直し C20） */
 #creator-inline-add-btn, #cm-next-btn, .im-start, .ps-go,
-#host-control-view .btn-large-action:not(.action-quiet),
 .ah-go, #auto-host-view .btn-primary {
     background: var(--rf-accent) !important; background-image: none !important;
     color: var(--rf-accent-ink) !important;
