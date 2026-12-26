@@ -3386,7 +3386,8 @@ App.Studio = {
         const rank = Object.keys(this._qWinners || {}).length;
         const info = { rank, bet: this.betOf(p), streak: ((p && p.streak) || 0) + 1, ms: window.App.RuleEngine ? window.App.RuleEngine.answerElapsedMs(p, this._answerOpenAt) : null };
         if (RE && RE.isNear(conf, q)) {
-            info.exact = RE.nearDiff(q, p && p.lastAnswer) === 0;
+            info.nearDiff = RE.nearDiff(q, p && p.lastAnswer);
+            info.exact = info.nearDiff === 0;
             const nr = this._nearRank;
             if (nr && nr.qi === App.State.currentQIndex && p && p.id !== undefined) info.nearRank = nr.ranks[p.id];
         }
@@ -4917,7 +4918,7 @@ App.Studio = {
                 const locked = !single && !!p.lastResult;
                 return `<div class="kbj-row${r === 'win' ? ' ok' : r === 'lose' ? ' ng' : ''}">
                     <span class="kbj-name">${esc(p.name || '---')}</span>
-                    <span class="kbj-ans">${esc(p.lastAnswer)}${near && diff(p) !== Infinity ? `<small class="kbj-diff">差 ${esc(+diff(p).toFixed(4))}</small>` : ''}</span>
+                    <span class="kbj-ans">${esc(p.lastAnswer)}${near && diff(p) !== Infinity ? `<small class="kbj-diff">差 ${esc(+diff(p).toFixed(4))}${esc(RE.isNearDate(q) ? '日' : '')}</small>` : ''}</span>
                     <button type="button" class="kbj-b kbj-ok${r === 'win' ? ' on' : ''}" data-kbj="${p.id}" data-ok="1" ${locked ? 'disabled' : ''}>〇</button>
                     <button type="button" class="kbj-b kbj-ng${r === 'lose' ? ' on' : ''}" data-kbj="${p.id}" data-ok="0" ${locked ? 'disabled' : ''}>✕</button>
                 </div>`;
@@ -5647,7 +5648,10 @@ App.Studio = {
             const conf = App.Data.currentConfig || {};
             const RE = window.App.RuleEngine;
             const repts = {};
-            if (RE && conf.scoreType === 'near' && RE.isNear(conf, q)) {
+            if (RE && conf.scoreType === 'diff' && RE.isNear(conf, q)) {
+                // ニアピンの差で点 — 差の段で点を付け直す
+                snap.forEach(ps => { const p = ps.val(); if (p && !p.lastResult && p.pendingResult === 'win') { const d = RE.nearDiff(q, p.lastAnswer); repts[ps.key] = RE.correctPoints(conf, q, { nearDiff: d, exact: d === 0, streak: (p.streak || 0) + 1 }); } });
+            } else if (RE && conf.scoreType === 'near' && RE.isNear(conf, q)) {
                 // ニアピンの近い順 — 答えた人みんなの中の順位で点を付け直す
                 const all = [];
                 snap.forEach(ps => { const p = ps.val(); if (p && p.lastAnswer !== null && p.lastAnswer !== undefined && p.lastAnswer !== '') all.push({ id: ps.key, lastAnswer: p.lastAnswer }); });

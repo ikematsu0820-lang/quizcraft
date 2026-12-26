@@ -2251,7 +2251,8 @@ function renderResultScreen(p) {
         judgeHtml = `${PL.stamp('good')}${badge('badge-correct', isDobR ? 'セーフ' : nearD === 0 ? 'ピタリ！' : '正解')}${PL.gain(p)}`;
     } else if (isNearQ && nearD !== null) {
         // 差を大きく。正解と自分の数を線の上に並べて、どれだけ離れたかを絵で
-        const right = Number(String(Array.isArray(currentQuestion.correct) ? currentQuestion.correct[0] : currentQuestion.correct).replace(/[^\d.\-]/g, ''));
+        const nearIsDate = REn.isNearDate(currentQuestion); // 日付は線の絵を出さない（数として並べられない）
+        const right = nearIsDate ? NaN : Number(String(Array.isArray(currentQuestion.correct) ? currentQuestion.correct[0] : currentQuestion.correct).replace(/[^\d.\-]/g, ''));
         const mine = Number(String(p.lastAnswer).replace(/[^\d.\-]/g, ''));
         const line = isFinite(right) && isFinite(mine) && right !== mine ? (() => {
             const lo = Math.min(right, mine), hi = Math.max(right, mine);
@@ -2263,7 +2264,7 @@ function renderResultScreen(p) {
         // 外れた人には✕と+0点（前は差だけで、当たったのか外れたのか分からなかった 2026-12-22 夜）
         const miss = p.lastResult === 'lose';
         const zero = miss && !PL.loss() && roomConfig.playerScoreView !== 'none' ? '<div class="pl-gain is-zero"><b>+0</b><span>点</span></div>' : '';
-        judgeHtml = `${miss ? PL.stamp('bad') : ''}<div class="pl-diff-k">差</div>${badge('badge-partial pl-diff', String(nearD))}${line}${miss ? PL.loss() || zero : PL.gain(p)}`;
+        judgeHtml = `${miss ? PL.stamp('bad') : ''}<div class="pl-diff-k">差</div>${badge('badge-partial pl-diff', `${nearD}${nearIsDate ? '日' : ''}`)}${line}${miss ? PL.loss() || zero : PL.gain(p)}`;
     } else if (partial) {
         const n = Number(p.partialHits) || 0;
         const total = currentQuestion.type === 'sort' ? String(p.lastAnswer || '').replace(/[^A-Z]/g, '').length : 0;
@@ -3043,6 +3044,8 @@ function renderPlayerQuestion(q, roomId, playerId) {
         const RE = window.App && window.App.RuleEngine;
         const near = !!roomConfig.nearPin;
         const unit = near && RE ? RE.nearUnit(q) : '';
+        // 日付の問題（正解が「3月15日」など）は月と日の2つの枠で打つ
+        const nearDate = near && !!RE && RE.isNearDate(q);
         // 一斉 × キーボード — 打って送る（司会者が一覧で〇✕。正解と同じ文字は先に〇が付く）
         // 「◯◯ さんの解答」の見出しはやめた（上の帯に名前がある 2026-12-22）
         const row = document.createElement('div');
@@ -3062,7 +3065,7 @@ function renderPlayerQuestion(q, roomId, playerId) {
         const send = () => {
             const v = inp.value.trim();
             if (!v) return;
-            if (near && RE && RE.nearValue(v) === null) { inp.focus(); return; }
+            if (near && RE && (nearDate ? !RE.nearDate(v) : RE.nearValue(v) === null)) { inp.focus(); return; }
             inp.blur();
             submitAnswer(roomId, playerId, near && unit && !v.endsWith(unit) ? `${v}${unit}` : v);
         };
@@ -3080,21 +3083,69 @@ function renderPlayerQuestion(q, roomId, playerId) {
             const val = document.createElement('span');
             val.className = 'kb-near-val';
             // 何も打っていない間は送れない形に（表示板の「0」を打った数と思って送れてしまった 2026-12-22 夜）
-            const paint = () => { val.textContent = inp.value || '0'; val.classList.toggle('is-empty', !inp.value); sub.disabled = !inp.value.trim(); sub.classList.toggle('btn-disabled', sub.disabled); };
-            inp.style.cssText = 'position:absolute; inset:0; width:100%; height:100%; margin:0; padding:0; opacity:0;';
-            inp.addEventListener('input', paint);
-            paint();
-            disp.append(val, inp);
+            // 日付: 月と日の枠。数字は今の枠に入り、月が決まると日へ移る。› で枠を移る
+            const dt = { m: '', d: '', at: 'm' };
+            const slotM = document.createElement('span'), slotD = document.createElement('span');
+            const dateValue = () => {
+                const m = Number(dt.m), d = Number(dt.d);
+                return m >= 1 && m <= 12 && d >= 1 && d <= 31 ? `${m}月${d}日` : '';
+            };
+            const paint = () => {
+                if (nearDate) {
+                    inp.value = dateValue();
+                    slotM.textContent = dt.m || '-'; slotD.textContent = dt.d || '-';
+                    slotM.classList.toggle('is-on', dt.at === 'm'); slotD.classList.toggle('is-on', dt.at === 'd');
+                    slotM.classList.toggle('is-empty', !dt.m); slotD.classList.toggle('is-empty', !dt.d);
+                } else {
+                    val.textContent = inp.value || '0'; val.classList.toggle('is-empty', !inp.value);
+                }
+                sub.disabled = !inp.value.trim(); sub.classList.toggle('btn-disabled', sub.disabled);
+            };
+            const dateKey = (k) => {
+                if (k === 'del') {
+                    if (dt.at === 'd' && !dt.d) dt.at = 'm';
+                    dt[dt.at] = dt[dt.at].slice(0, -1);
+                } else if (k === 'next') {
+                    dt.at = dt.at === 'm' ? 'd' : 'm';
+                } else {
+                    const cur = dt[dt.at].length >= 2 ? '' : dt[dt.at];
+                    dt[dt.at] = String(Number(cur + k) || (cur + k === '0' ? '0' : '')).slice(0, 2);
+                    if (dt.at === 'm' && (dt.m.length >= 2 || Number(dt.m) > 1)) dt.at = 'd';
+                }
+                paint();
+            };
+            if (nearDate) {
+                row.classList.add('is-date');
+                inp.style.cssText = 'position:absolute; left:0; top:0; width:1px; height:1px; margin:0; padding:0; opacity:0;';
+                inp.readOnly = true;
+                inp.addEventListener('keydown', (e) => {
+                    if (/^[0-9]$/.test(e.key)) { e.preventDefault(); dateKey(e.key); }
+                    else if (e.key === 'Backspace') { e.preventDefault(); dateKey('del'); }
+                    else if (['Tab', 'ArrowRight', 'ArrowLeft', '/', '.'].includes(e.key)) { e.preventDefault(); dateKey('next'); }
+                });
+                const unitOf = (t) => { const u = document.createElement('span'); u.className = 'kb-answer-unit'; u.textContent = t; return u; };
+                slotM.className = 'kb-near-val kb-date-slot'; slotD.className = 'kb-near-val kb-date-slot';
+                slotM.onclick = () => { dt.at = 'm'; paint(); inp.focus(); };
+                slotD.onclick = () => { dt.at = 'd'; paint(); inp.focus(); };
+                disp.append(slotM, unitOf('月'), slotD, unitOf('日'), inp);
+                paint();
+            } else {
+                inp.style.cssText = 'position:absolute; inset:0; width:100%; height:100%; margin:0; padding:0; opacity:0;';
+                inp.addEventListener('input', paint);
+                paint();
+                disp.append(val, inp);
+            }
             if (unit) { const u = document.createElement('span'); u.className = 'kb-answer-unit'; u.textContent = unit; disp.appendChild(u); }
             const keys = document.createElement('div');
             keys.className = 'kb-near-keys';
-            ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', 'del'].forEach(k => {
+            ['1', '2', '3', '4', '5', '6', '7', '8', '9', nearDate ? 'next' : '.', '0', 'del'].forEach(k => {
                 const b = document.createElement('button');
                 b.type = 'button';
                 b.className = 'kb-near-key' + (k === 'del' ? ' is-del' : '');
-                if (k === 'del') { b.innerHTML = PL.ic('erase'); b.setAttribute('aria-label', '1文字消す'); } else b.textContent = k;
+                if (k === 'del') { b.innerHTML = PL.ic('erase'); b.setAttribute('aria-label', '1文字消す'); } else if (k === 'next') { b.textContent = '›'; b.setAttribute('aria-label', '月と日を切り替える'); } else b.textContent = k;
                 b.onclick = () => {
                     if (inp.disabled) return;
+                    if (nearDate) { dateKey(k); return; }
                     if (k === 'del') inp.value = inp.value.slice(0, -1);
                     else if (inp.value.length < 14 && !(k === '.' && inp.value.includes('.'))) inp.value += k;
                     paint();

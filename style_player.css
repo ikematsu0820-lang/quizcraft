@@ -2281,6 +2281,10 @@ body.written-buzz .buzz-btn.buzz-round { --dome: clamp(96px, min(28vw, 18vh), 14
 #player-game-view .kb-near-val.is-empty { color: #3f3f46; text-shadow: none; }
 #player-game-view .kb-near-disp:focus-within { box-shadow: inset 0 3px 12px rgba(0, 0, 0, 0.8), 0 0 0 2px var(--pl-gold2, #e8c76f); }
 #player-game-view .kb-near-disp .kb-answer-unit { font-size: 22px; font-weight: 700; color: #a1a1aa; }
+/* 日付の問題: 月と日の2つの枠。今打つ枠に金の下線 */
+#player-game-view .kb-answer.is-date .kb-near-disp { justify-content: center; }
+#player-game-view .kb-near-val.kb-date-slot { flex: 0 0 auto; min-width: 1.3em; text-align: center; cursor: pointer; border-bottom: 3px solid transparent; }
+#player-game-view .kb-near-val.kb-date-slot.is-on { border-bottom-color: var(--pl-gold, #c9a24a); }
 #player-game-view .kb-near-keys { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 #player-game-view .kb-near-key { height: clamp(48px, 7.5vh, 60px); border: none; border-radius: 14px; background: #24242a; color: #f4f4f5; font-family: var(--pl-num, sans-serif); font-size: 26px; font-weight: 600; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.3); display: flex; align-items: center; justify-content: center; cursor: pointer; }
 #player-game-view .kb-near-key:active { transform: translateY(2px); box-shadow: none; }
