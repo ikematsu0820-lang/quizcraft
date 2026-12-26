@@ -1719,11 +1719,19 @@ window.App.Dashboard = {
             newData.createdAt = Date.now();
 
             const newKey = window.db.ref(`saved_sets/${showId}`).push().key;
+            // 写真の多いセットは送るのに時間がかかる — 終わるまで知らせ、失敗も画面に出す（前は何も出なかった 2026-12-26）
+            window.App.Ui.showToast('コピーしています…');
+            const t0 = Date.now();
+            const slow = setInterval(() => window.App.Ui.showToast(`コピーしています… ${Math.round((Date.now() - t0) / 1000)}秒`), 2500);
             window.db.ref(`saved_sets/${showId}/${newKey}`).set(newData).then(() => {
+                clearInterval(slow);
                 window.db.ref(`saved_sets_meta/${showId}/${newKey}`).set(this.buildSetMeta(newData));
                 window.App.Ui.showToast("セットをコピーしました");
                 this.loadItems();
                 this.updateFlowProgress();
+            }).catch(e => {
+                clearInterval(slow);
+                window.App.Dialog.alert('コピーできませんでした。\n原因: ' + ((e && (e.code || e.message)) || e));
             });
         });
     },
