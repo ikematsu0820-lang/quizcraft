@@ -429,7 +429,7 @@ App.RankPick = {
         const els = ['creator-choices-list', 'sort-add-btn', 'btn-reset-sort-ranks'].map(id => document.getElementById(id));
         const chk = document.getElementById('sort-shuffle-chk');
         els.push(chk && chk.closest('label'), ...document.querySelectorAll('#creator-view .cr-outside-hint'));
-        els.forEach(el => { if (el) el.style.display = on ? 'none' : ''; });
+        els.forEach(el => { if (!el) return; if (on) el.style.setProperty('display', 'none', 'important'); else el.style.removeProperty('display'); });
     },
     // 予想の券種 — 選べる物を押して入れる・外す（1つなら問題で決まり、2つ以上なら解答者が選ぶ）
     renderBetPick: function (C, box) {

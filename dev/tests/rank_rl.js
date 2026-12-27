@@ -44,6 +44,7 @@ const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isM
     const d = window.App.Creator.getData('sort');
     const miss = window.App.QuizCheck.missing({ type: 'sort', q: 'x', ...d });
     const list = document.getElementById('creator-choices-list');
+    console.log('debug', sel && sel.value, window.App.Creator._rlAns, window.App.Creator.rankPick, document.querySelectorAll('#rl-ans').length, window.App.Creator.currentType);
     return `正解の候補${n} 一覧${list && list.offsetParent ? '見える' : '隠れた'} rp:${d.rp} correct:${d.correct} 足りない:${miss.join('/') || 'なし'}`;
   });
   await p.screenshot({ path: `${OUT}/rank-rl-create.png`, fullPage: true });

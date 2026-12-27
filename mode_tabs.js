@@ -28,7 +28,7 @@ App.ModeTabs = {
         const root = document.getElementById('creator-view');
         if (!root) return false;
         return [...root.querySelectorAll('textarea, input[type="text"], input:not([type])')].some(el =>
-            el.getClientRects().length && !el.closest('#cm-sheet, .cm-sheet, #creator-rules-section, .rule-panel') && String(el.value || '').trim() !== '');
+            el.getClientRects().length && !el.closest('#cm-sheet, .cm-sheet, #creator-rules-section, .rule-panel, .rl-editor') && String(el.value || '').trim() !== '');
     },
 
     // 切り替える前に確かめる。group … 切り替えの名前、from/to … モード、go … 実際に切り替える処理
