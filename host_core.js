@@ -682,9 +682,7 @@ window.App._showTestNavBar = function (testId, playerCount) {
     playerCount = Math.max(1, Math.min(8, playerCount || 2));
     const baseUrl = window.location.origin + window.location.pathname;
 
-    // Hide ROOM ID header (not needed in test mode)
-    const studioHeader = document.querySelector('.simple-studio-header');
-    if (studioHeader) studioHeader.style.display = 'none';
+    // 部屋の帯は出さない（終えるは下の帯）。セットを選ぶ画面だけは戻るを出す — style_host.css body.tn-on（2026-12-26 持ち主「前の画面に戻る動線がない」）
 
     // Hide unified toggle while test mode is active (the switcher replaces it)
     const unifiedToggle = document.getElementById('unified-toggle-container');

@@ -5649,7 +5649,7 @@ body:not(:has(#player-game-view:not(.hidden))) #toast-container { --color-primar
 /* =========================================================
  * 司会者の待合室（host_lobby.js）— 第1問を始める前は、人を集めることだけ
  * ======================================================= */
-#host-control-view.hl-before .simple-studio-header,
+#host-control-view.hl-before:not(:has(#studio-loader-ui:not(.hidden))) .simple-studio-header, /* セットを選ぶ画面では戻るを出す（2026-12-26） */
 #host-control-view.hl-before .simple-studio-controls,
 #host-control-view.hl-before .simple-player-section,
 #host-control-view.hl-before #console-participants-page,
@@ -6402,3 +6402,6 @@ body.tn-main:has(#test-mainbar .tn-judge:not(.hidden)):has(#test-mainbar .tn-mai
 /* PCの問題一覧の札: カードのドボンは赤、連想の正解はヒントと間をあける（creator_desktop.js rowBody 2026-12-24） */
 #creator-view .cp-qtag.ng { background: var(--qc-bad, #e5484d); color: #fff; }
 #creator-view .cp-qtag.ans { margin-right: 8px; }
+
+/* リハーサル（テストの帯）: 司会の上の帯は出さない。セットを選ぶ画面では「セット一覧」へ戻るを出す（host_core.js _showTestNavBar・host_studio.js _sameRoomPick） */
+body.tn-on #host-control-view:not(:has(#studio-loader-ui:not(.hidden))) .simple-studio-header { display: none; }

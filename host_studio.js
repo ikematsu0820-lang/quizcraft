@@ -139,10 +139,12 @@ App.Studio = {
         let code;
         let keepPlayers = false;
 
+        this._reusedRoom = null;
         if (App.State.reuseRoomId) {
             code = App.State.reuseRoomId;
             keepPlayers = true;
             App.State.reuseRoomId = null; // Consume flag
+            this._reusedRoom = code; // 同じ部屋で次のセットを選んでいる（戻るはセットの一覧へ）
             if (!App.State.reuseQuiet) App.Ui.showToast(`同じ部屋（${code}）で始めます。参加者はそのまま`);
             App.State.reuseQuiet = false;
         } else {
@@ -445,6 +447,7 @@ App.Studio = {
             document.getElementById('studio-standby-panel').classList.remove('hidden');
             document.getElementById('studio-loader-ui').classList.remove('hidden');
             this.loadProgramList();
+            this._syncBackLabel();
         }
 
         // --- Scaling Logic ---
@@ -862,6 +865,7 @@ App.Studio = {
         // even if the studio cache was loaded before the user saved in セットデザイン
         const applyAndFinalize = () => {
             document.getElementById('studio-loader-ui').classList.add('hidden');
+            this._syncBackLabel();
             this.renderTimeline();
             const btnMain = document.getElementById('btn-phase-main');
             btnMain.textContent = "番組を開始";
@@ -2083,6 +2087,7 @@ App.Studio = {
         // ホストUI: スタンバイパネルに選択UIを表示（ローダーUIは隠す）
         document.getElementById('studio-execution-grid').classList.add('hidden');
         document.getElementById('studio-loader-ui')?.classList.add('hidden');
+        this._syncBackLabel();
         document.getElementById('studio-standby-panel').classList.remove('hidden');
 
         const btnMain = document.getElementById('btn-phase-main');
@@ -2401,8 +2406,21 @@ App.Studio = {
         App.State.reuseRoomId = currentCode;
         App.State.currentRoomId = null;
         App.Ui.showToast(`次のセットを選択（部屋 ${currentCode} のまま）`); // 前は「…はそのまま。次のセットを選んでください（解答者は待っています）」と説明的だった 2026-12-25 朝
-        if (App.Dashboard && App.Dashboard.openSavedItems) { let f = App.State.lastSetFolder; if (f === undefined) { try { f = sessionStorage.getItem('qcLastSetFolder'); } catch (e) { f = null; } } App.Dashboard._folder = f || null; App.Dashboard.openSavedItems(); } // 前のセットのフォルダから（リハーサルは開き直すので sessionStorage から）
+        this._openSetListSameRoom();
+    },
+    // 同じ部屋のまま、セットの一覧へ（前のセットのフォルダから。リハーサルは開き直すので sessionStorage から）
+    _openSetListSameRoom: function () {
+        if (App.Dashboard && App.Dashboard.openSavedItems) { let f = App.State.lastSetFolder; if (f === undefined) { try { f = sessionStorage.getItem('qcLastSetFolder'); } catch (e) { f = null; } } App.Dashboard._folder = f || null; App.Dashboard.openSavedItems(); }
         else App.Ui.showView('view-dashboard');
+    },
+    // 出題するセットを選ぶ画面: 同じ部屋で次のセットを選んでいる時は、戻る先はセットの一覧（部屋は閉じない）
+    _sameRoomPick: function () {
+        const ld = document.getElementById('studio-loader-ui');
+        return !!(this._reusedRoom && App.State.currentRoomId === this._reusedRoom && ld && !ld.classList.contains('hidden'));
+    },
+    _syncBackLabel: function () {
+        const b = document.getElementById('host-close-studio-btn-simple');
+        if (b) b.textContent = this._sameRoomPick() ? 'セット一覧' : 'メニュー';
     },
     // 出題の途中で、部屋を保ったまま別のセットに切り替える（解答者を追い出さない）
     switchSetMidShow: async function () {
@@ -6807,6 +6825,8 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('btn-toggle-ans')?.addEventListener('click', () => App.Studio.toggleAns());
     document.getElementById('btn-force-next')?.addEventListener('click', () => App.Studio.goNext());
     document.getElementById('host-close-studio-btn-simple')?.addEventListener('click', async () => {
+        // 同じ部屋で次のセットを選ぶ画面からは、前の画面（セットの一覧）へ戻る — 部屋も解答者もそのまま（2026-12-26 持ち主「前の画面に戻る動線がない」）
+        if (App.Studio._sameRoomPick()) { App.State.reuseRoomId = App.State.currentRoomId; App.State.currentRoomId = null; App.Studio._openSetListSameRoom(); return; }
         // App.Studio.open() reuses the existing room/session whenever
         // App.State.currentRoomId is still set, silently skipping the
         // program/set selection screen. Confirm before leaving an active
