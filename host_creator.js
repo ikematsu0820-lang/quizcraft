@@ -2360,6 +2360,8 @@ window.App.Creator = {
             const doShuffle = sortShuffleChk ? sortShuffleChk.checked : true;
             newQ.initialOrder = doShuffle ? 'random' : 'fixed';
             newQ.shuffle = doShuffle;
+            // 予想のルーレット（roulette.js）— 候補は盤（セットのルール）にあるので、問題は正解の項目の名前だけ
+            if (this.rankPick === 'rl') { newQ.rp = 'rl'; newQ.c = []; newQ.correct = ((document.getElementById('rl-ans') || {}).value) || this._rlAns || ''; delete newQ.bets; delete newQ.bet; }
         } else if (normalizedType.startsWith('free')) {
             // 正解は1つの文のまま（「、」で別解に分けるのはやめた 2026-12-19 — 長い正解が切れた）
             const ans = document.getElementById('creator-text-answer').value.trim();

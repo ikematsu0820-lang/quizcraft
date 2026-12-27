@@ -387,6 +387,8 @@ App.RankPick = {
         if (!area || !area.parentNode) return;
         const cur = ['hb', 'rl'].includes(C.rankPick) ? C.rankPick : 'bet';
         this.rlHide(cur === 'rl');
+        // スマホの書く画面は描いた後に一覧の形を付け直すので、少し後にもう一度
+        if (cur === 'rl') [0, 300].forEach(ms => setTimeout(() => { if (C.rankPick === 'rl') this.rlHide(true); }, ms));
         const tabs = document.createElement('div');
         tabs.id = 'rank-style-tabs';
         tabs.className = 'pb-style-tabs';
