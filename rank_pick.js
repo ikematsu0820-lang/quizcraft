@@ -389,6 +389,7 @@ App.RankPick = {
         this.rlHide(cur === 'rl');
         // スマホの書く画面は描いた後に一覧の形を付け直すので、少し後にもう一度
         if (cur === 'rl') [0, 300].forEach(ms => setTimeout(() => { if (C.rankPick === 'rl') this.rlHide(true); }, ms));
+        else this.rlHide(false);
         const tabs = document.createElement('div');
         tabs.id = 'rank-style-tabs';
         tabs.className = 'pb-style-tabs';
@@ -416,6 +417,8 @@ App.RankPick = {
                 C.rankPick = b.dataset.style;
                 if (C.rankPick === 'bet' && !(C.rankBets || []).length) C.rankBets = ['tri'];
                 this.rlHide(C.rankPick === 'rl');
+                const CI2 = window.App.CreatorInput;
+                if (CI2 && CI2.plainEditor) try { CI2.plainEditor(); } catch (e) { /* noop */ }
                 tabs.querySelectorAll('button[data-style]').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-checked', String(on)); });
                 this.renderBetPick(C, document.getElementById('rank-bet-pick'));
                 const CI = window.App.CreatorInput;

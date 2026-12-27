@@ -44,10 +44,12 @@ const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isM
     const d = window.App.Creator.getData('sort');
     const miss = window.App.QuizCheck.missing({ type: 'sort', q: 'x', ...d });
     const list = document.getElementById('creator-choices-list');
-    const dbg = `[dbg sel=${sel && sel.value} rlAns=${window.App.Creator._rlAns} pick=${window.App.Creator.rankPick} n=${document.querySelectorAll('#rl-ans').length} type=${window.App.Creator.currentType} disp=${list && getComputedStyle(list).display} inl=${list && list.style.cssText.slice(0, 60)} cv=${document.getElementById('creator-view').className}]`;
-    return `${dbg} 正解の候補${n} 一覧${list && list.offsetParent ? '見える' : '隠れた'} rp:${d.rp} correct:${d.correct} 足りない:${miss.join('/') || 'なし'}`;
+    return `正解の候補${n} 一覧${list && list.offsetParent ? '見える' : '隠れた'} rp:${d.rp} correct:${d.correct} 足りない:${miss.join('/') || 'なし'}`;
   });
   await p.screenshot({ path: `${OUT}/rank-rl-create.png`, fullPage: true });
+  // 競馬に戻すと候補の一覧がまた出る（盤の欄は書きかけに数えない — 確かめの小窓が出ない）
+  await p.evaluate(() => document.querySelector('#rank-style-tabs [data-style="bet"]').click()); await p.waitForTimeout(600);
+  const back = await p.evaluate(() => { const l = document.getElementById('creator-choices-list'); return `戻す 一覧${l && l.offsetParent ? '見える' : '隠れた'} 小窓${document.querySelector('.qc-dialog, .dialog-overlay:not(.hidden)') ? 'あり' : 'なし'}`; });
   await p.close();
   // 3. 解答者と判定
   p = await page();
@@ -83,6 +85,6 @@ const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isM
     return Object.values(pl).sort((a, b) => String(a.name).localeCompare(String(b.name))).map(x => `${x.name}:${x.lastAnswer}:${x.lastResult}/${x.periodScore}`).join(' ');
   }, room);
   const ansTxt = await p.evaluate(() => window.App.Studio.getAnswerString ? window.App.Studio.getAnswerString(window.App.Data.studioQuestions[0]) : '');
-  console.log(`盤 ${rules} || 作る ${made} || 段 ${t0} → ${t1} || 賭け ${stake} || 判定 ${res} || 正解 ${ansTxt}`);
+  console.log(`盤 ${rules} || 作る ${made} | ${back} || 段 ${t0} → ${t1} || 賭け ${stake} || 判定 ${res} || 正解 ${ansTxt}`);
   await b.close();
 })();

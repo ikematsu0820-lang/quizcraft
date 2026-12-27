@@ -1382,7 +1382,9 @@ App.CreatorInput = {
             set(el, { 'font-size': '17px', color: '#fff', 'text-align': 'left', 'line-height': '1.3' });
         });
         const list = document.getElementById('creator-choices-list');
-        if (list && !(C && C.oxMode)) set(list, { display: 'flex', 'flex-direction': 'column', 'grid-template-columns': 'none' });
+        // 予想のルーレットは候補の一覧を使わない（盤と正解は rank_pick.js の箱 — roulette.js）
+        if (list && C && C.rankPick === 'rl') set(list, { display: 'none' });
+        else if (list && !(C && C.oxMode)) set(list, { display: 'flex', 'flex-direction': 'column', 'grid-template-columns': 'none' });
         // 選択肢・項目の枠の色（見た目の設定）も入力中は既定の色に
         document.querySelectorAll('#creator-form-container .choice-frame, #creator-form-container .row-frame').forEach(f => {
             f.style.borderColor = 'rgba(255,255,255,0.1)';
