@@ -37,7 +37,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   const s5 = await st(); // 次の新しい問題は日付のまま
   const qs = await p.evaluate(() => (window.App.Data.createdQuestions || []).map(q => [].concat(q.correct).join('、')).join(' | '));
   // 1問目を開き直す → 数字・3776・m
-  await p.evaluate(() => document.querySelector('#cs-screen .cs-card[data-i="0"]')?.click()); await p.waitForTimeout(600);
+  await p.evaluate(() => window.App.CreatorScript.startEdit(0)); await p.waitForTimeout(600);
   const r1 = await p.evaluate(() => `${document.querySelector('#cs-screen .cs-a').value}+${document.querySelector('#cs-screen .cs-unit').value}`);
   const s6 = await st();
   console.log(`new ${s1} | after1 ${s2} unit=${unit2} | date ${s3} -> ${s4} | after2 ${s5} | saved ${qs} | reopen1 ${s6} ${r1}`);
