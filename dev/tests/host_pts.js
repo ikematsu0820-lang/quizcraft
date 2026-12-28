@@ -38,7 +38,8 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     // 配点 › 司会が決める（減点の欄は出さない）
     await p.evaluate(() => document.querySelector('[data-rp="scoreType"][data-val="host"]')?.click()); await p.waitForTimeout(600);
     const host = await p.evaluate(() => [window.App.Data.currentConfig.scoreType, !!document.getElementById('rp-host-on'), !!document.getElementById('rp-host-pts'), !!document.getElementById('rp-deduct')].join('/'));
-    const el = await p.$('#creator-inline-correct'); if (el) await el.screenshot({ path: `${OUT}/host-pts-rules.png` });
+    await p.evaluate(() => document.getElementById('rp-host-pts')?.scrollIntoView({ block: 'center' })); await p.waitForTimeout(300);
+    await p.screenshot({ path: `${OUT}/host-pts-rules.png` });
     out.push(`rules=${has} on=${on} typed=${typed} host=${host}`);
     await p.close();
   }
