@@ -56,7 +56,7 @@ const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isM
     await p.evaluate(() => { document.querySelectorAll('.view').forEach(v => v.classList.add('hidden')); document.getElementById('player-game-view').classList.remove('hidden'); });
     await p.waitForTimeout(1200);
     const tap = (labels) => p.evaluate((ls) => ls.split('').forEach(l => document.querySelector(`.rp-cand[data-l="${l}"]`).click()), labels);
-    const send = () => p.evaluate(() => [...document.querySelectorAll('#player-input-container button')].find(b => b.textContent.trim() === '決定').click());
+    const send = () => p.evaluate(() => [...document.querySelectorAll('#player-input-container button')].find(b => b.textContent.trim() === '送信').click());
     console.log(rp, 'help', await p.evaluate(() => document.querySelector('#player-input-container .player-sort-help')?.textContent), 'cands', await p.evaluate(() => document.querySelectorAll('.rp-cand').length));
     if (rp === 'hb') {
       await tap('ABC'); await send(); await p.waitForTimeout(300);

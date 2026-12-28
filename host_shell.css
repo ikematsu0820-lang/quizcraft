@@ -268,7 +268,7 @@
 #host-control-view .pbc-by { color: var(--qc-sub); font-size: var(--fs-xs); }
 #host-control-view .pbc-blank { border-radius: 8px; background: rgba(255, 255, 255, 0.03); }
 #host-control-view .pbc-cat {
-    padding: 4px 2px; border-radius: 8px; background: var(--cat); color: #fff; font-size: var(--fs-xs); font-weight: 500;
+    padding: 4px 2px; border-radius: 8px; background: var(--qc-s3); color: var(--qc-text, #fff); font-size: var(--fs-xs); font-weight: 500;
     text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 #host-control-view .pbc-foot { display: flex; align-items: center; gap: 8px; }
@@ -617,3 +617,15 @@
 /* 予想は記号で（B A F C）。発表待ちの行は結果を控えめに（司会者が「結果を出す」で出す 2026-12-27） */
 #hs-hb-turn .hb-rows i.hb-ab { font-family: Oswald, sans-serif; font-size: var(--fs-md, 16px); letter-spacing: 0.14em; color: var(--qc-text); overflow: visible; text-overflow: clip; }
 #hs-hb-turn .hb-rows .pend b { color: var(--qc-sub); }
+
+/* スマホ: 本番中に親指で押す所は高さ44px（36px・32px・26pxの所があった 2026-12-28 持ち主） */
+@media (max-width: 767px) {
+    #host-control-view #console-participants-toggle, #host-control-view .hc-more { height: 44px; min-width: 44px; }
+    #host-control-view .hc-more { width: 44px; }
+    #host-control-view .hc-row { height: 52px; }
+    #host-control-view .hc-row .hc-back, #host-control-view .hc-clock .hc-btn, #host-control-view .pb-nom-b { height: 44px; }
+    .multi-ans-wrapper :is(.mans-open, .mans-expand) { height: 44px; padding: 0 8px; }
+    #host-control-view :is(.tos-mv, .tos-shuffle, .tos-ok) { min-height: 44px; }
+    #host-control-view .tos-mv { min-width: 44px; }
+    #host-control-view .slide-flow-toggle { min-height: 44px; }
+}

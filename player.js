@@ -597,6 +597,27 @@ document.addEventListener('DOMContentLoaded', () => {
             if (sendNow) submitAnswer(myRoomId, myPlayerId, sendNow);
         }
     }
+
+    // PC: キーで押せる — 早押しはスペース、択一・カードは 1〜9 か A〜I（2026-12-28 持ち主）。書く欄の中では何もしない
+    document.addEventListener('keydown', (e) => {
+        if (e.repeat || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
+        const t = e.target;
+        if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+        const view = document.getElementById('player-game-view');
+        if (!view || view.classList.contains('hidden')) return;
+        const shown = (el) => el && !el.disabled && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+        if (e.code === 'Space') {
+            const b = document.getElementById('player-buzz-btn');
+            if (shown(b)) { e.preventDefault(); b.click(); }
+            return;
+        }
+        let n = -1;
+        if (/^[1-9]$/.test(e.key)) n = Number(e.key) - 1;
+        else if (/^[a-i]$/i.test(e.key)) n = e.key.toLowerCase().charCodeAt(0) - 97;
+        if (n < 0) return;
+        const list = [...view.querySelectorAll('.player-choice-list .answer-btn')].filter(shown);
+        if (list[n]) { e.preventDefault(); list[n].click(); }
+    });
 });
 
 // 横向き固定（Android の Chrome などは全画面中なら固定できる）。
@@ -2931,10 +2952,12 @@ function renderPlayerQuestion(q, roomId, playerId) {
                 itemData.btnEl = btn;
             });
 
-            // Reset Button
+            // やり直すと送信は横並び（順位予想と同じ形 2026-12-28 持ち主）
+            const ctlRow = document.createElement('div');
+            ctlRow.className = 'player-control-row';
             const resetBtn = document.createElement('button');
             resetBtn.textContent = 'やり直す';
-            resetBtn.className = 'btn-dark btn-block sort-reset';
+            resetBtn.className = 'btn-confirm-no btn-block sort-reset';
             resetBtn.onclick = () => {
                 currentSelection = [];
                 updateSlots();
@@ -2943,7 +2966,7 @@ function renderPlayerQuestion(q, roomId, playerId) {
                     d.btnEl.style.pointerEvents = 'auto';
                 });
             };
-            inputCont.appendChild(resetBtn);
+            ctlRow.appendChild(resetBtn);
 
             const submitBtn = document.createElement('button');
             submitBtn.className = 'btn-block btn-disabled sort-submit';
@@ -2953,7 +2976,8 @@ function renderPlayerQuestion(q, roomId, playerId) {
                 if (currentSelection.length !== n) return;
                 submitAnswer(roomId, playerId, currentSelection.join(''));
             };
-            inputCont.appendChild(submitBtn);
+            ctlRow.appendChild(submitBtn);
+            inputCont.appendChild(ctlRow);
 
         } else {
             // --- Drag & Drop Mode (>= 6 items) ---

@@ -3,6 +3,8 @@
   "can": 5,
   "polite": 59,
   "long": 26,
-  "lineBtn": 72,
-  "dashed": 12
+  "lineBtn": 63,
+  "dashed": 12,
+  "grad": 69,
+  "dupSel": 98
 }

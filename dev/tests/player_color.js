@@ -1,4 +1,4 @@
-// 確認用: 解答者の色 — セットのデザインの色（アクセント、無ければ問題枠の色）が PUSH・札・決定に。標準のセットは問題枠の水色（2026-12-19 持ち主の決定）
+// 確認用: 解答者の色 — セットのデザインの色（アクセント、無ければ問題枠の色）が PUSH・札・決定に。標準のセットは問題枠の金（2026-12-28 持ち主 — 前は水色）
 const path = require('path'); const fs = require('fs');
 const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
 const APP = process.env.APP_URL || 'http://127.0.0.1:8765/index.html';
@@ -34,7 +34,7 @@ const CASES = {
     out.push(`${k}: ` + await h.evaluate(() => {
       const s = [];
       const pad = document.getElementById('player-buzz-btn');
-      if (pad && pad.getClientRects().length) { const bg = getComputedStyle(pad, '::before').backgroundImage; s.push(`PUSH ${/212, 175, 55/.test(bg) ? '金' : /226, 72, 58/.test(bg) ? '赤' : /0, 191, 255/.test(bg) ? '水色' : bg.slice(40, 140)}`); }
+      if (pad && pad.getClientRects().length) { const bg = getComputedStyle(pad, '::before').backgroundImage; s.push(`PUSH ${/212, 175, 55/.test(bg) ? '金' : /201, 162, 74/.test(bg) ? '標準の金' : /226, 72, 58/.test(bg) ? '赤' : /0, 191, 255/.test(bg) ? '水色' : bg.slice(40, 140)}`); }
       const badge = document.querySelector('.sort-pick-list button b');
       if (badge) s.push(`札 ${getComputedStyle(badge).backgroundColor}`);
       const sub = document.querySelector('.sort-submit');

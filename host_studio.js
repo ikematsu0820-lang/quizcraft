@@ -3015,8 +3015,9 @@ App.Studio = {
             ansDiv.className = 'hidden';
             ansDiv.style.marginTop = '20px';
             ansDiv.style.padding = '10px';
-            ansDiv.style.background = '#222';
-            ansDiv.style.borderLeft = '4px solid ' + ((q.mode === 'dobon' || q.mode === 'multi' || q.multi) ? '#ff5555' : '#2ecc71');
+            // 左の線はやめた（塗りで 2026-12-28 持ち主）
+            ansDiv.style.background = (q.mode === 'dobon' || q.mode === 'multi' || q.multi) ? 'rgba(239, 68, 68, 0.16)' : 'rgba(34, 197, 94, 0.16)';
+            ansDiv.style.borderRadius = '8px';
 
             const ansLabel = document.createElement('div');
             ansLabel.className = 'label';
@@ -5756,7 +5757,7 @@ App.Studio = {
         // 読込画面を通らないので、出題の進め方はセットの設定どおりに戻す
         this._shuffleOverride = undefined;
         this._showBridge = true;
-        const unextDesign = { mainBgColor: "#0a0a0a", qTextColor: "#fff", qBgColor: "rgba(255,255,255,0.05)", qBorderColor: "#00bfff" };
+        const unextDesign = { mainBgColor: "#0a0a0a", qTextColor: "#fff", qBgColor: "rgba(255,255,255,0.05)", qBorderColor: "#c9a24a" };
         const rawQ = App.SetImages.unpack(setData.questions || [], setData.images);
         const questions = rawQ.map(q => {
             // Create a clean copy to avoid reference issues

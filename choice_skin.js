@@ -411,9 +411,9 @@ App.ChoiceSkin = {
                 : `<div style="width:86%; padding:2px 0; text-align:center; border:1.5px solid ${c.qBorderColor}; background:${c.qBgColor}; color:${c.qTextColor}; font-size:0.56rem; font-weight:bold; border-radius:3px;">第1問</div>`;
         const one = (i) => {
             if (sk.c === 'button') return `<div style="flex:1; height:9px; border-radius:2px; background:linear-gradient(${col(i)}, color-mix(in srgb, ${col(i)} 65%, #000)); box-shadow:0 1.5px 0 #0006;"></div>`;
-            if (sk.c === 'panel') return `<div style="flex:1; height:9px; border-radius:1px; background:linear-gradient(#2b3445, #0b0b0d); border:1px solid ${col(i)}; border-left:4px solid ${col(i)};"></div>`;
+            if (sk.c === 'panel') return `<div style="flex:1; height:9px; border-radius:1px; background:linear-gradient(#2b3445, #0b0b0d); box-shadow:0 1px 0 ${col(i)};"></div>`;
             if (sk.c === 'capsule') return `<div style="flex:1; height:9px; clip-path:polygon(12% 0, 88% 0, 100% 50%, 88% 100%, 12% 100%, 0 50%); background:${col(i)}; padding:1px;"><div style="height:100%; clip-path:inherit; background:#0b1430;"></div></div>`;
-            if (sk.c === 'card') return `<div style="flex:1; height:9px; border-radius:2px; background:${this.isFaint(c.cBgColor) ? '#fff' : c.cBgColor}; border-left:4px solid ${col(i)}; box-shadow:0 1px 2px #0004;"></div>`;
+            if (sk.c === 'card') return `<div style="flex:1; height:9px; border-radius:2px; background:linear-gradient(90deg, ${col(i)} 0 22%, ${this.isFaint(c.cBgColor) ? '#fff' : c.cBgColor} 22%); box-shadow:0 1px 2px #0004;"></div>`;
             return `<div style="flex:1; height:9px; border:1px solid ${c.cBorderColor}; background:${c.cBgColor}; border-radius:2px;"></div>`;
         };
         return `${q}<div style="display:flex; gap:3px; width:86%;">${one(0)}${one(1)}</div><div style="display:flex; gap:3px; width:86%;">${one(2)}${one(3)}</div>`;

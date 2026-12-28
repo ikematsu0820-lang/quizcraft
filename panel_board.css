@@ -20,9 +20,10 @@
     border-radius: 1.4cqh; padding: 1.3em 0.5em 0.4em; /* 上は番号と点の分をあける（前は番号が問題文に重なった 2026-12-19）。下は詰めて、2行の問題文が切れないように（2026-12-20 16時） */
     /* パネルの色はテーマから（--pb-bg など。panel_board.js vars）— 光沢は上にかぶせる */
     background-color: var(--pb-bg, #1b2f63);
-    background-image: var(--pb-gloss-img, linear-gradient(180deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.04) 48%, rgba(0,0,0,0.18) 52%, rgba(0,0,0,0.04) 100%));
-    border: 0.4cqh solid var(--pb-border, color-mix(in srgb, var(--pb-accent) 60%, #ffffff));
-    box-shadow: 0 0.8cqh 2cqh rgba(0,0,0,0.5), inset 0 0.3cqh 0 rgba(255,255,255,0.25);
+    /* つや（上下2色の光沢）と明るい線の枠はやめた（2026-12-28 持ち主）。テーマが --pb-gloss-img・--pb-border を決めた時だけ */
+    background-image: var(--pb-gloss-img, none);
+    border: 0.4cqh solid var(--pb-border, transparent);
+    box-shadow: 0 0.8cqh 2cqh rgba(0,0,0,0.5);
     color: var(--pb-text, #fff); font-weight: 900; text-align: center;
     transition: transform 0.3s, box-shadow 0.3s, filter 0.3s;
 }
@@ -150,7 +151,7 @@
 .pbp-panel {
     position: relative; min-height: 54px; padding: 6px; border: none; border-radius: 10px; cursor: pointer;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    background: linear-gradient(135deg, #2563eb, #7c3aed); color: #fff; font-weight: bold; font-size: 0.85em;
+    background: #2a2a31; color: #fff; font-weight: bold; font-size: 0.85em;
     box-shadow: 0 4px 0 rgba(0,0,0,0.22);
 }
 .pbp-panel:disabled { cursor: default; }
@@ -226,6 +227,7 @@
 .bq-grid { gap: 1.4cqh; }
 .bq-cat {
     display: flex; align-items: center; justify-content: center; padding: 0.35em 0.4em; border-radius: 1.2cqh;
+    background: color-mix(in srgb, var(--pb-accent) 78%, #000); /* ジャンルの帯はテーマの色1つ（虹色はやめた 2026-12-28 持ち主） */
     color: #fff; font-weight: 900; font-size: 0.62em; line-height: 1.2; text-align: center; min-width: 0;
     overflow: hidden; overflow-wrap: anywhere; text-shadow: 0 0.2cqh 0.4cqh rgba(0,0,0,0.35);
 }
@@ -265,7 +267,7 @@
 #creator-view.cm-on #pbq-board input { height: 42px !important; font-size: var(--fs-md) !important; }
 #creator-view.cm-on #pbq-board textarea { min-height: 42px !important; font-size: var(--fs-md) !important; padding: 9px 10px !important; }
 #creator-view.cm-on .pbq-add { align-self: stretch; min-height: 40px; font-size: var(--fs-sm); }
-.pbp-cat { color: #fff; font-weight: 900; font-size: 0.75em; text-align: center; padding: 5px 2px; border-radius: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pbp-cat { background: rgba(255, 255, 255, 0.12); color: #fff; font-weight: 900; font-size: 0.75em; text-align: center; padding: 5px 2px; border-radius: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* スマホ: パネルの「追加」「まとめて貼り付け」は、ほかの入力画面の追加ボタンと同じ控えめな形に */
 #creator-view.cm-on.cm-edit :is(#pb-add-btn, #pb-paste-btn) {

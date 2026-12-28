@@ -767,11 +767,10 @@ window.App.Creator = {
                 // オンにしたらタイトルを選択して、すぐ文字の設定ができるように
                 if (window.App.Design) window.App.Design.selectObject(on ? 'qtitle' : 'question');
             });
-            // 正解を左、タイトルを追加を右（区切り線つき）に並べる
+            // 正解を左、タイトルを追加を右に並べる（区切りの線はやめた 2026-12-28）
             outsideAnswerInput('creator-text-answer', freeAnsCorrect);
             const titleChkLabel = document.getElementById('free-title-chk')?.closest('label');
             if (titleChkLabel && outsideOpts) {
-                titleChkLabel.style.borderLeft = '1px solid #333';
                 titleChkLabel.style.paddingLeft = '12px';
                 outsideOpts.appendChild(titleChkLabel);
             }
@@ -2605,7 +2604,7 @@ window.App.Creator = {
         room.style.cssText = 'font-size:2cqw; color:#fff; font-family:monospace; letter-spacing:5px;';
         room.textContent = 'ROOM ID: XXXXXX';
         const ready = document.createElement('div');
-        ready.style.cssText = 'margin-top:6cqh; font-size:1.5cqw; color:#00bfff;';
+        ready.style.cssText = 'margin-top:6cqh; font-size:1.5cqw; color:#c9a24a;';
         ready.textContent = 'READY TO START...';
         overlay.append(t, room, ready);
         // 右下の参加用QRコード（本番では実際のルームの参加URL）
@@ -2700,7 +2699,7 @@ window.App.Creator = {
             // Wrapper border/background follow revealBorderColor/
             // revealBgColor (falling back to qBorderColor/qBgColor) — see
             // App.Design._revealColorApplies().
-            const revealBorder = d.revealBorderColor || d.qBorderColor || '#00bfff';
+            const revealBorder = d.revealBorderColor || d.qBorderColor || '#c9a24a';
             const revealBg = d.revealBgColor || 'rgba(5,15,50,0.5)';
             const revealText = d.revealTextColor || d.qTextColor || '#fff';
             let correctOrder = [];
@@ -2797,7 +2796,7 @@ window.App.Creator = {
         // revealBgColor/revealTextColor (falling back to the question's own
         // colors) — this is the one reveal style with independently
         // editable colors (App.Design._revealColorApplies()).
-        const accent = d.revealBorderColor || d.qBorderColor || '#00bfff';
+        const accent = d.revealBorderColor || d.qBorderColor || '#c9a24a';
         const revealBg = d.revealBgColor || 'rgba(0,0,0,0.95)';
         const revealText = d.revealTextColor || '#fff';
         const ansStr = window.App.Viewer ? window.App.Viewer.getAnswerString(data) : (Array.isArray(data.correct) ? data.correct.join(' / ') : (data.correct || ''));

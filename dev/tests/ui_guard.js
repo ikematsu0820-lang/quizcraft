@@ -7,6 +7,7 @@
 //     popup     … ブラウザ標準のポップアップ（alert / confirm / prompt）。App.Dialog を使う
 //     emoji     … 絵文字（絵の文字）。icons.js の線の図を使う
 //     oldWord   … 前の呼び名・やめた言葉（回答・見た目・SE・TOP10 など）。DESIGN.md の呼び名の表に合わせる
+//     leftLine  … 左（片側）だけの色の線（border-left / border-right だけ・box-shadow: inset 3px 0 0 …）。塗りの濃淡か小さな丸で（POLICY 3）
 //   前より増えると失敗（上限は ui_budget.json。減らしたら --write で下げる）
 //     please    … 「〜してください」「お試しください」
 //     can       … 「〜できます」「〜られます」で終わる説明
@@ -14,6 +15,8 @@
 //     long      … 40文字以上の文（説明文。名前か並べ方で分かるようにする）
 //     lineBtn   … 線で囲んだボタン・札・タブ（border: 1px solid …）。区切りは塗りの濃淡で付ける
 //     dashed    … 破線・点線の枠
+//     grad      … 解答者・モニター・司会のCSSのグラデーションの数（つやつやの「作り物っぽさ」— 2026-12-28 持ち主）
+//     dupSel    … 解答者・司会・モニターのCSSで、同じ選び方を2回以上書いた数（上塗りで直さない — POLICY 6）
 //   使い方: node dev/tests/ui_guard.js   （--write で今の数を上限にする。増やす方向の --write は禁止）
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '../..');
@@ -50,7 +53,7 @@ const lists = {
     can: hits(/(できます|られます)[。）)]?$/),
     polite: hits(/(ます|ません)。/),
     long: hits(/^[^\n]{40,}$/).filter(([, p]) => /[。、]/.test(p)),
-    lineBtn: [], dashed: [],
+    lineBtn: [], dashed: [], leftLine: [], grad: [], dupSel: [],
 };
 for (const [re, fix] of OLD_WORDS) hits(re).forEach(([f, p]) => lists.oldWord.push([f, `${p}  → ${fix}`]));
 for (const f of JS) {
@@ -71,7 +74,50 @@ for (const f of CSS) {
         if (/(dashed|dotted)/.test(body)) lists.dashed.push([f, sel.slice(0, 80)]);
     }
 }
-const HARD = ['popup', 'emoji', 'oldWord'];
+
+// 左（片側）だけの線 — 場所を問わず1つでもあれば失敗（2026-12-28 持ち主。12/22 の作り直しで並べる枠に戻ってしまった）
+//   区切りを動かすつまみ（作る画面の #layout-divider .ld-grip）は線そのものが道具なので数えない
+const LEFT_EXEMPT = /ld-grip/;
+const sideOnly = (body) => {
+    const side = body.match(/border-(left|right)\s*:\s*([^;]+)/);
+    if (side && !/^\s*(none|0|0px)\b/.test(side[2]) && !/transparent/.test(side[2]) && /\d/.test(side[2]) && !/(^|;)\s*border\s*:\s*[^;]*[1-9]/.test(body) && !/border-(top|bottom)\s*:\s*[^;]*[1-9]/.test(body)) return `border-${side[1]}: ${side[2].trim()}`;
+    const sh = body.match(/inset\s+(-?[\d.]+)(px|cqh|cqw|em|rem|vh|vw)\s+0(px)?\s+0(px)?(\s|,|;|$)/);
+    if (sh && Number(sh[1]) !== 0) return `inset ${sh[1]}${sh[2]} 0 0`;
+    return '';
+};
+const GRAD_CSS = ['style_player.css', 'style_viewer.css', 'panel_board.css', 'choice_skin.css', 'theme_tv.css', 'host_shell.css'];
+const dupCount = {};
+for (const f of CSS) {
+    const s = strip(read(f));
+    const re = /([^{}]+)\{([^}]*)\}/g; let m;
+    while ((m = re.exec(s))) {
+        const sel = m[1].trim(), body = m[2];
+        const hit = !LEFT_EXEMPT.test(sel) && sideOnly(body);
+        if (hit) lists.leftLine.push([f, `${sel.slice(0, 60)} { ${hit} }`]);
+        if (GRAD_CSS.includes(f)) {
+            (body.match(/gradient\(/g) || []).forEach(() => lists.grad.push([f, sel.slice(0, 60)]));
+        }
+    }
+    // 同じ選び方の重なり: 一番外の段（@media の中は数えない — スマホ・PCで書き分けるのは正しい）
+    if (GRAD_CSS.includes(f)) {
+        let depth = 0, buf = '';
+        for (const ch of s) {
+            if (ch === '{') {
+                const sel = buf.trim(); buf = '';
+                if (depth === 0 && sel && !sel.startsWith('@')) sel.split(',').map(x => x.trim()).filter(Boolean).forEach(x => { const k = f + ' ' + x; dupCount[k] = (dupCount[k] || 0) + 1; });
+                depth++;
+            } else if (ch === '}') { depth = Math.max(0, depth - 1); buf = ''; } else if (ch === ';' && depth === 0) buf = ''; else buf += ch;
+        }
+    }
+}
+Object.entries(dupCount).filter(([, n]) => n >= 2).forEach(([k, n]) => lists.dupSel.push([k.split(' ')[0], `${k.slice(k.indexOf(' ') + 1)} ×${n}`]));
+for (const f of JS) {
+    const s = strip(read(f));
+    (s.match(/border(Left|Right)\s*=\s*['"`]\s*[1-9][^'"`]*['"`]/g) || []).forEach(m => lists.leftLine.push([f, m]));
+    (s.match(/border-(left|right)\s*:\s*[1-9][^;"'`]*/g) || []).filter(m => !/transparent/.test(m)).forEach(m => lists.leftLine.push([f, m]));
+    (s.match(/inset\s+-?[1-9][\d.]*(px|cqh|cqw|em)\s+0(px)?\s+0(px)?[\s,;'"`]/g) || []).forEach(m => lists.leftLine.push([f, m.trim()]));
+}
+const HARD = ['popup', 'emoji', 'oldWord', 'leftLine'];
 const now = Object.fromEntries(Object.entries(lists).map(([k, v]) => [k, v.length]));
 const budgetFile = path.join(__dirname, 'ui_budget.json');
 let budget = {};

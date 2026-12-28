@@ -784,7 +784,7 @@ App.RankPick = {
         const send = document.createElement('button');
         send.type = 'button';
         send.className = 'btn-block btn-disabled';
-        send.textContent = '決定';
+        send.textContent = '送信'; // 言葉は並べ替え・書く形式と同じ「送信」（2026-12-28 持ち主）
         row.append(reset, send);
         box.appendChild(row);
 

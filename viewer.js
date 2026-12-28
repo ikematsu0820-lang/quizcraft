@@ -1166,7 +1166,7 @@ window.App.Viewer = {
             // Creator側 App.Design._revealColorApplies() 対象タイプのみ、
             // 正解表示オブジェクトとして個別に編集できる）。
             const design = q.design || {};
-            const accent = design.revealBorderColor || design.qBorderColor || '#00bfff';
+            const accent = design.revealBorderColor || design.qBorderColor || '#c9a24a';
             const revealBg = design.revealBgColor || 'rgba(0,0,0,0.95)';
             const revealText = design.revealTextColor || '#fff';
             // 正解の出し方（見た目 › 正解の出し方）— 帯／全画面／問題文に添える。色・書体はテーマから
@@ -1856,9 +1856,9 @@ window.App.Viewer = {
             front.firstChild.textContent = p.name || '---';
 
             const back = document.createElement('div');
-            back.style.cssText = face + 'transform:rotateY(180deg); background:#fff; border:0.4cqh solid var(--th-accent, var(--color-primary, #00bfff));';
+            back.style.cssText = face + 'transform:rotateY(180deg); background:#fff; border:0.4cqh solid var(--th-accent, var(--color-primary, #c9a24a));';
             const nameBar = document.createElement('div');
-            nameBar.style.cssText = `flex:0 0 auto; background:var(--th-accent, var(--color-primary, #00bfff)); color:var(--th-on-accent, #000); font-weight:900;
+            nameBar.style.cssText = `flex:0 0 auto; background:var(--th-accent, var(--color-primary, #c9a24a)); color:var(--th-on-accent, #000); font-weight:900;
                 font-size:${Math.min(5, cardH * 0.16)}cqh; padding:0.6cqh 1.2cqh; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-align:center;`; // 誰の解答か会場から見えるよう大きく
             nameBar.textContent = p.name || '---';
             const body = document.createElement('div');
@@ -2546,7 +2546,7 @@ window.App.Viewer = {
                     // 順位予想のヒット＆ブロー「順番」は右の列に予想の記録が出るので、候補の字を狭まった分だけ小さく（2026-12-27）
                     const cFont = window.App.RankPick && window.App.RankPick.hbTurnOn(this.config || {}, q) ? `calc(${d.cFontSize || '6vh'} * 0.78)` : (d.cFontSize || '6vh');
                     html += `<div class="choice-item" style="${colorStyle} ${bgStyle} ${bStyle} ${transformStyle} font-size:${cFont}; transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);">
-                        <span class="choice-prefix${q.type === 'choice' && !d.cPrefixColor && !q.ox ? ' cp-colored' : ''}" style="${q.type === 'choice' && !d.cPrefixColor && !q.ox ? `--cp:${['#2563eb', '#e11d48', '#059669', '#f59e0b', '#7c3aed', '#0d9488'][i % 6]};` : ''} color:${isRevealed || isMissed ? '#fff' : isAssoc && isHidden ? 'rgba(255,255,255,0.32); text-shadow:none' : (q.type === 'choice' && d.cPrefixColor ? d.cPrefixColor : 'var(--color-primary, #00e5ff)')}; ${(isMultiType && !q.type.startsWith('ranking') && !isAssoc) || (q.type === 'choice' && App.NoChoiceTag(q, App.Viewer.config)) ? 'display:none;' : ''}${isAssoc ? ' font-size:0.7em; opacity:0.85;' : ''}">${prefixLabel}</span>
+                        <span class="choice-prefix${q.type === 'choice' && !d.cPrefixColor && !q.ox ? ' cp-colored' : ''}" style="${q.type === 'choice' && !d.cPrefixColor && !q.ox ? `--cp:${(q.mode || (App.Viewer.config || {}).mode) === 'dobon' ? 'var(--th-accent, #c9a24a)' : ['#2563eb', '#e11d48', '#059669', '#f59e0b', '#7c3aed', '#0d9488'][i % 6]};` : ''} color:${isRevealed || isMissed ? '#fff' : isAssoc && isHidden ? 'rgba(255,255,255,0.32); text-shadow:none' : (q.type === 'choice' && d.cPrefixColor ? d.cPrefixColor : 'var(--color-primary, #00e5ff)')}; ${(isMultiType && !q.type.startsWith('ranking') && !isAssoc) || (q.type === 'choice' && App.NoChoiceTag(q, App.Viewer.config)) ? 'display:none;' : ''}${isAssoc ? ' font-size:0.7em; opacity:0.85;' : ''}">${prefixLabel}</span>
                         <span style="flex:1; text-align:${d.cAlign || 'left'}; ${isHidden ? 'visibility:hidden;' : ''}">${c}</span>
                     </div>`;
                 });
@@ -2712,7 +2712,7 @@ window.App.Viewer = {
             const isUsed = used.has(i);
             const isLast = ng.last && ng.last.idx === i;
             return `<div style="border-radius:0.9vh; padding:0.5vh 0.4vw; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; min-height:0; overflow:hidden;
-                    background:${isLast ? 'var(--th-accent, #ffd700)' : isUsed ? 'rgba(255,255,255,0.08)' : 'linear-gradient(135deg,#2563eb,#7c3aed)'}; color:${isLast ? '#1a1000' : isUsed ? '#888' : '#fff'};">
+                    background:${isLast ? 'var(--th-accent, #ffd700)' : isUsed ? 'rgba(255,255,255,0.08)' : 'color-mix(in srgb, var(--th-accent, #c9a24a) 24%, #16161a)'}; color:${isLast ? '#1a1000' : isUsed ? '#888' : '#fff'};">
                 <div style="font-size:${nameFs.toFixed(2)}vh; font-weight:bold; line-height:1.15; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:100%;">${esc(name)}</div>
                 ${isUsed ? `<div style="font-size:${valFs.toFixed(2)}vh; font-weight:900; line-height:1.15; white-space:nowrap; color:${isLast ? '#1a1000' : 'var(--th-accent, #ffd700)'};">${values[i] ?? ''}${unit}</div>` : ''}
             </div>`;
@@ -2779,7 +2779,7 @@ window.App.Viewer = {
     renderSortReveal: function (contentBox, q, st) {
         const d = q.design || {};
         const textColor = d.qTextColor || '#fff';
-        const borderColor = d.qBorderColor || '#00bfff';
+        const borderColor = d.qBorderColor || '#c9a24a';
         const qBgColor = d.qBgColor || 'rgba(0,0,0,0.5)';
         // 正解表示専用の色（未設定なら問題文側の色にフォールバック）—
         // App.Design._revealColorApplies() 対象タイプの一つ。

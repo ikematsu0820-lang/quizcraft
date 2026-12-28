@@ -29,7 +29,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   // 司会者の「結果を出す」（発表待ちの間だけ進行ボタンがこれになる 2026-12-27）
   const reveal = async () => { const t = await main(); if (t === '結果を出す') await p.evaluate(`${W}.document.getElementById("console-btn-phase-main").click()`); await p.waitForTimeout(900); return t; };
   out.push('始め:' + await help() + '／司会:' + await host());
-  const send = (ans) => pl.evaluate((ans) => { ans.forEach(t => [...document.querySelectorAll('.rp-cand')].find(b => b.querySelector('span').textContent === t).click()); const x = [...document.querySelectorAll('.player-control-row button')].find(x => x.textContent === '決定'); const on = !x.disabled; x.click(); return on; }, ans);
+  const send = (ans) => pl.evaluate((ans) => { ans.forEach(t => [...document.querySelectorAll('.rp-cand')].find(b => b.querySelector('span').textContent === t).click()); const x = [...document.querySelectorAll('.player-control-row button')].find(x => x.textContent === '送信'); const on = !x.disabled; x.click(); return on; }, ans);
   out.push('押せる:' + await send(['ゴジラ', 'マリオ', 'トイ']));
   await pl.evaluate(() => [...document.querySelectorAll('.player-control-row button')].find(x => x.textContent === 'やり直す').click());
   await p.waitForTimeout(2600); // A（仮）が予想 → 発表待ち（司会者が出すまで B に回らない）

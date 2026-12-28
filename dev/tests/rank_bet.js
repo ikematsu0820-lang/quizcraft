@@ -74,7 +74,7 @@ const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isM
     await p.evaluate(() => 'FA'.split('').forEach(l => document.querySelector(`.rp-cand[data-l="${l}"]`).click())); await p.waitForTimeout(300);
     const after = await st();
     await p.screenshot({ path: `${OUT}/rank-bet-player.png` });
-    await p.evaluate(() => [...document.querySelectorAll('#player-input-container button')].find(b => b.textContent.trim() === '決定').click()); await p.waitForTimeout(600);
+    await p.evaluate(() => [...document.querySelectorAll('#player-input-container button')].find(b => b.textContent.trim() === '送信').click()); await p.waitForTimeout(600);
     console.log('解答者:', bets, '|', before, '→', after);
     const res = await p.evaluate(async (room) => {
       const now = Date.now();

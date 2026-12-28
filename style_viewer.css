@@ -581,7 +581,7 @@ html.viewer-page:has(#viewer-main-view) { scrollbar-gutter: auto; }
 .rv-full .rv-ans { padding: 2cqh 5cqw; border-top: 0.8cqh solid var(--rv-line); border-bottom: 0.8cqh solid var(--rv-line); color: var(--rv-qfg); }
 .rv-full .rv-who, .rv-full .rv-note { color: var(--rv-accent); }
 /* 問題文に添える */
-.rv-box.rv-inline { width: 96%; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 1cqh 2.4cqw; margin: 2cqh auto 0; padding: 2cqh 3cqw; background: color-mix(in srgb, var(--rv-bg) 18%, transparent); border-left: 1cqh solid var(--rv-line); color: var(--rv-qfg); animation: rvPop 0.3s ease-out; box-sizing: border-box; }
+.rv-box.rv-inline { width: 96%; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 1cqh 2.4cqw; margin: 2cqh auto 0; padding: 2cqh 3cqw; background: color-mix(in srgb, var(--rv-line) 22%, transparent); border-radius: 1.4cqh; color: var(--rv-qfg); animation: rvPop 0.3s ease-out; box-sizing: border-box; }
 .rv-inline .rv-mark { font-weight: 900; font-size: 3.4cqh; color: var(--rv-line); letter-spacing: 0.2em; }
 .rv-inline .rv-who, .rv-inline .rv-note { flex-basis: 100%; text-align: center; }
 /* 一緒に出すもの: 正解者（＋点）・人数・世間の正解率 */
@@ -669,7 +669,7 @@ img.q-photo.rv-img-zoom { transform: scale(3.2); }
 .th-rank { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3cqh; padding: 4cqh 6cqw; box-sizing: border-box; color: var(--th-text, #fff); }
 .th-rank-title { font-size: 7cqh; font-weight: 900; letter-spacing: 0.2em; color: var(--th-accent, #ffd700); }
 .th-rank-list { width: min(100%, 120cqh); display: flex; flex-direction: column; gap: 1cqh; }
-.th-rank-row { display: grid; grid-template-columns: 9cqh 1fr auto; align-items: center; gap: 2cqw; padding: 1.4cqh 2.4cqw; border-radius: 1.2cqh; background: var(--th-panel, rgba(255,255,255,0.06)); border: 0.3cqh solid var(--th-line, rgba(255,255,255,0.1)); font-size: 3.6cqh; animation: thSlide 0.45s ease-out both; }
+.th-rank-row { display: grid; grid-template-columns: 9cqh 1fr auto; align-items: center; gap: 2cqw; padding: 1.4cqh 2.4cqw; border-radius: 1.2cqh; background: var(--th-panel, rgba(255,255,255,0.06)); font-size: 3.6cqh; animation: thSlide 0.45s ease-out both; }
 .th-rank-no { font-weight: 900; text-align: center; }
 .th-rank-name { font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .th-rank-score { font-weight: 900; }
@@ -791,11 +791,11 @@ img.q-photo.rv-img-zoom { transform: scale(3.2); }
 .vw-lobby { display: flex; flex-wrap: wrap; justify-content: center; gap: 1cqh 1cqw; max-width: 80cqw; }
 .vw-lobby:empty { display: none; }
 .vw-lobby-n { width: 100%; text-align: center; font-size: 2.6cqh; font-weight: 800; opacity: 0.85; }
-.vw-lobby-p { padding: 0.6cqh 1.6cqw; border-radius: 999px; background: rgba(255,255,255,0.12); border: 0.2cqh solid rgba(255,255,255,0.25); font-size: 3cqh; font-weight: 800; color: #fff; animation: vwLobbyIn 0.35s ease both; }
+.vw-lobby-p { padding: 0.6cqh 1.6cqw; border-radius: 999px; background: rgba(255,255,255,0.14); font-size: 3cqh; font-weight: 800; color: #fff; animation: vwLobbyIn 0.35s ease both; }
 @keyframes vwLobbyIn { from { transform: scale(0.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
 /* 一斉解答の受付中の「解答 3/8人」（viewer.js updateAnsweredChip） */
-#viewer-answered-chip { position: absolute; top: 2.5cqh; right: 2.5cqw; z-index: 1800; display: flex; align-items: baseline; gap: 0.8cqw; padding: 1cqh 2cqw; border-radius: 999px; background: rgba(0,0,0,0.72); border: 0.3cqh solid var(--th-accent, #f59e0b); color: #fff; pointer-events: none; }
+#viewer-answered-chip { position: absolute; top: 2.5cqh; right: 2.5cqw; z-index: 1800; display: flex; align-items: baseline; gap: 0.8cqw; padding: 1cqh 2cqw; border-radius: 999px; background: rgba(0,0,0,0.72); color: #fff; pointer-events: none; }
 #viewer-answered-chip span { font-size: 2.4cqh; color: var(--th-accent, #f59e0b); font-weight: 800; }
 #viewer-answered-chip b { font-size: 4.4cqh; font-weight: 900; font-variant-numeric: tabular-nums; }
 #viewer-answered-chip i { font-style: normal; font-size: 2.6cqh; opacity: 0.85; }

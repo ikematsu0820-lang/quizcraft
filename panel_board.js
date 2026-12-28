@@ -178,6 +178,11 @@ App.PanelBoard = {
         return out;
     },
 
+    // 盤の形を決めていない時の列の上限 — スマホは3列（2026-12-28 持ち主）
+    phoneCap: function (pc) {
+        return window.App.Device && window.App.Device.isPhone() ? 3 : (pc || 5);
+    },
+
     // モニター・解答者画面のパネルの列の数
     cols: function (n) {
         if (n <= 3) return n;
@@ -1493,7 +1498,8 @@ App.PanelBoard = {
                 : chooser ? `<b>${esc((players[chooser] && players[chooser].name) || '---')}</b> が選択中`
                 : mode === 'buzz' ? '早押し受付中' : mode === 'nominate' ? '指名' : '解答者待ち';
             // モニターと同じ並びにする（配置が未設定なら自動）
-            let cols = pb.lineCols || App.PanelBoard.gridCols(pb.design) || Math.min(5, App.PanelBoard.cols(pb.panels.length));
+            // 盤の形を決めていない時、スマホは3列まで（5列だと1行に2〜3文字ずつ折れて切れた 2026-12-28 持ち主）
+            let cols = pb.lineCols || App.PanelBoard.gridCols(pb.design) || Math.min(App.PanelBoard.phoneCap(), App.PanelBoard.cols(pb.panels.length));
             const btn = (p, i) => {
                 if (p.blank) return '<div class="pbc-blank"></div>'; // 空きのマス（前は何も描かず、盤面の形が見えなかった）
                 const s = pb.status[i] || {};
@@ -1517,7 +1523,7 @@ App.PanelBoard = {
             if (pb.board) {
                 const L = App.PanelBoard.boardLayout(pb.panels);
                 cols = L.cols;
-                grid = L.cats.map((c, ci) => `<div class="pbc-cat" style="--cat:${App.PanelBoard.CAT_COLORS[ci % App.PanelBoard.CAT_COLORS.length]}">${esc(c)}</div>`).join('')
+                grid = L.cats.map((c) => `<div class="pbc-cat">${esc(c)}</div>`).join('') // ジャンルの帯は1色（虹色はやめた 2026-12-28 持ち主）
                     + L.cells.map(row => row.map(i => i === null ? '<div></div>' : btn(pb.panels[i], i)).join('')).join('');
             } else {
                 grid = pb.panels.map((p, i) => btn(p, i)).join('');
@@ -1724,7 +1730,7 @@ App.PanelBoard = {
                 <div class="pbv" style="--pb-accent:${o.accent}; --pb-text:${(q.design || {}).cTextColor || '#ffd23f'}; ${App.PanelBoard.vars(q.design || {})}">
                     <div class="pbv-theme">${esc(pb.theme || q.q || '')}</div>
                     <div class="pbv-grid bq-grid" style="grid-template-columns:repeat(${L.cols}, 1fr); grid-template-rows:auto repeat(${L.rows}, 1fr); font-size:${fontPx}cqh;">
-                        ${L.cats.map((c, ci) => { const n = String(c || '').length * Math.max(1, L.cols / 5); const fs = n <= 6 ? '' : n <= 10 ? 'font-size:0.54em;' : n <= 16 ? 'font-size:0.46em;' : 'font-size:0.4em;'; return `<div class="bq-cat" style="background:${PB.CAT_COLORS[ci % PB.CAT_COLORS.length]};${fs}"><span>${esc(c)}</span></div>`; }).join('')}
+                        ${L.cats.map((c, ci) => { const n = String(c || '').length * Math.max(1, L.cols / 5); const fs = n <= 6 ? '' : n <= 10 ? 'font-size:0.54em;' : n <= 16 ? 'font-size:0.46em;' : 'font-size:0.4em;'; return `<div class="bq-cat" style="${fs}"><span>${esc(c)}</span></div>`; }).join('')}
                         ${L.cells.map(row => row.map(cell).join('')).join('')}
                     </div>
                     ${sel ? `
@@ -1923,7 +1929,7 @@ function renderPlayerPanelBoard(st, p) {
         const rows = mem.list.slice().reverse().map((i, k) => {
             const pp = panels[i] || {};
             const [a, sub] = ansOf(pp);
-            return `<div class="pbs-row${k === 0 ? ' is-new' : ''}${pick === i ? ' is-pick' : ''}" data-i="${i}"${pp.c ? ` style="--own:${pp.c}"` : ''}><i>${i + 1}</i><b>${esc(a)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div>`;
+            return `<div class="pbs-row${k === 0 ? ' is-new' : ''}${pick === i ? ' is-pick' : ''}" data-i="${i}"${pp.c ? ` style="--own:${pp.c}"` : ''}><i>${i + 1}</i>${pp.c ? '<span class="pbs-own"></span>' : ''}<b>${esc(a)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div>`;
         }).join('');
         let tip = '';
         if (pick !== null) {
@@ -1936,9 +1942,9 @@ function renderPlayerPanelBoard(st, p) {
     } else if (pb.board) {
         // パネル: ジャンルの帯の下に、点の小さい順
         const L = App.PanelBoard.boardLayout(panels);
-        gridHtml = `<div class="pbp-grid" style="grid-template-columns:repeat(${L.cols}, minmax(0, 1fr));">${L.cats.map((c, ci) => `<div class="pbp-cat" style="background:${App.PanelBoard.CAT_COLORS[ci % App.PanelBoard.CAT_COLORS.length]};">${esc(c)}</div>`).join('')}${L.cells.map(row => row.map(i => i === null ? '<div></div>' : btn(panels[i], i)).join('')).join('')}</div>`;
+        gridHtml = `<div class="pbp-grid" style="grid-template-columns:repeat(${L.cols}, minmax(0, 1fr));">${L.cats.map((c) => `<div class="pbp-cat">${esc(c)}</div>`).join('')}${L.cells.map(row => row.map(i => i === null ? '<div></div>' : btn(panels[i], i)).join('')).join('')}</div>`;
     } else {
-        gridHtml = `<div class="pbp-grid" style="grid-template-columns:repeat(${pb.lineCols || Math.min(6, App.PanelBoard.cols(panels.length))}, minmax(0, 1fr));">${panels.map((pp, i) => btn(pp, i)).join('')}</div>`;
+        gridHtml = `<div class="pbp-grid" style="grid-template-columns:repeat(${pb.lineCols || Math.min(App.PanelBoard.gridCols(pb.design) ? 6 : App.PanelBoard.phoneCap(6), App.PanelBoard.cols(panels.length))}, minmax(0, 1fr));">${panels.map((pp, i) => btn(pp, i)).join('')}</div>`;
     }
     box.innerHTML = `
         <div class="pbp-theme">${esc(pb.theme || '')}</div>

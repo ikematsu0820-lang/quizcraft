@@ -1153,7 +1153,7 @@ App.CreatorMobile = {
                 V.renderScoreBoard(main, { qIndex: 0 }, sample, q.image || null);
                 if (st.step === 'answer') {
                     const ans = (V.getAnswerString && V.getAnswerString(q)) || '';
-                    main.insertAdjacentHTML('beforeend', `<div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); z-index:300; background:rgba(0,0,0,0.95); border:6px solid ${(q.design || {}).qBorderColor || '#00bfff'}; border-radius:20px; padding:4vh 6vw; color:#fff; text-align:center; min-width:60vw;"><div style="font-size:3vh; font-weight:800; margin-bottom:1.5vh;">正解</div><div style="font-size:8vh; font-weight:900;">${String(ans).replace(/</g, '&lt;')}</div></div>`);
+                    main.insertAdjacentHTML('beforeend', `<div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); z-index:300; background:rgba(0,0,0,0.95); border:6px solid ${(q.design || {}).qBorderColor || '#c9a24a'}; border-radius:20px; padding:4vh 6vw; color:#fff; text-align:center; min-width:60vw;"><div style="font-size:3vh; font-weight:800; margin-bottom:1.5vh;">正解</div><div style="font-size:8vh; font-weight:900;">${String(ans).replace(/</g, '&lt;')}</div></div>`);
                 }
             } else if (window.App.PanelBoard && window.App.PanelBoard.is(q) && V.renderPanelBoard) {
                 // パネル指名: 問題では表、正解では全部のパネルの裏（答え）を見せる

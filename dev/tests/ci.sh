@@ -176,7 +176,7 @@ run near_reveal "正解 3776 | ピタリ賞あり | 1位 赤井 3776 ピタリ�
 run card_monitor "1枚目: めくれた 1 印 セーフ ドボン 0 | 2枚目: めくれた ドボン ドボン 1 | 正解発表: 濃い 2 薄い 6 薄いドボン 1"
 run monitor_grow "2択 1.60倍 切れ0 | 4択 1.10倍 切れ0 | カード8枚 1.35倍 切れ0 | 大きさ指定 -倍 切れ0"
 run player_pc "早押し: 上の帯 9[0-9]% 押せる所 横[0-9]*% 左[0-9]* | 並べ替え5つ: 上の帯 9[0-9]% 送信 画面の中"
-run player_color "金の早押し: PUSH 金 | 金の並べ替え: 札 rgb(212, 175, 55) 決定 rgb(212, 175, 55) 字 rgb(17, 17, 17) | 標準のセットの早押し: PUSH 水色"
+run player_color "金の早押し: PUSH 金 | 金の並べ替え: 札 rgb(212, 175, 55) 決定 rgb(212, 175, 55) 字 rgb(17, 17, 17) | 標準のセットの早押し: PUSH 標準の金"
 run rank_pick "hb judge あなた:win/6/3回 外れ:lose/0 順違い:lose/0 早当て:win/10/1回"
 run sort_slot_undo "2番を押す=.___ 押せる=3 選び直し=[A-D]\{4\}"
 run rank_rules_live "券種を足す=欄あり ヒット＆ブロー=欄あり"
@@ -207,6 +207,7 @@ run choice_change_btn "answered .*change=1/1 . next0 .*reveal_player .*change=0/
 run turn_back_auto "back: step=2 turn=人a host=\([0-9.]*\) player=\1 .*re-answer correct: .*\"a\":\[[0-9],\"win\"\]"
 run sw_offline "電波なし: 見た目あり 動きあり"
 run sound_builtin_files "defaults true"
+run design_sizes "司会390 小さい=0 | モニター16:10 上下=同じ.* | スペース=押した | PC択一 幅=760以下 | キー2=B.* | 375送信=画面の中 | 入った行の線=なし | カード名=15px以上 | 司会パネル390 小さい=0 | パネル列=3"
 run monitor_pair "PC: 番号=true 部屋=true | つないだ後: 隠れた AAA234 題名あり | 替えた後: BBB234 題名あり 受け取り口=5 . 司会: ついていく=true 行=4821"
 wait
 for f in "$OUT"/*; do cat "$f"; grep -q "^NG" "$f" && fail=1; done

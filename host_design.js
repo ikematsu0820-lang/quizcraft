@@ -126,7 +126,7 @@ App.Design = {
         mainBgColor: "#0a0a0a",
         qTextColor: "#ffffff",
         qBgColor: "rgba(255, 255, 255, 0.05)",
-        qBorderColor: "#00bfff",
+        qBorderColor: "#c9a24a", // 標準は金（水色と金が混ざっていた 2026-12-28 持ち主）
         qFontSize: "6vh", // 中 — 小/中/大は FONT_SIZES（全部品共通）
         // 問題文の「枠」自体の大きさ（文字サイズとは別）— 空文字なら
         // これまで通り中身に合わせた自動の高さ（＝小）。中/大はそこから

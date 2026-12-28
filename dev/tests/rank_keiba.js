@@ -45,7 +45,7 @@ const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isM
   for (let i = 0; i < 4; i++) { await p.evaluate(() => document.querySelector('.rp-stake-b[data-d="1"]').click()); await p.waitForTimeout(80); }
   const stake = await p.evaluate(() => `${document.querySelector('.rp-stake-v').textContent} ${document.querySelector('.rp-stake-x').textContent}`);
   await p.screenshot({ path: `${OUT}/rank-keiba-player.png` });
-  await p.evaluate(() => [...document.querySelectorAll('#player-input-container button')].find(b => b.textContent.trim() === '決定').click()); await p.waitForTimeout(800);
+  await p.evaluate(() => [...document.querySelectorAll('#player-input-container button')].find(b => b.textContent.trim() === '送信').click()); await p.waitForTimeout(800);
   const res = await p.evaluate(async (room) => {
     const now = Date.now();
     window.__fakeDb.ref(`rooms/${room}/players`).update({
