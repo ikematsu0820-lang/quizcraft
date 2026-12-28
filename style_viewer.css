@@ -795,10 +795,6 @@ img.q-photo.rv-img-zoom { transform: scale(3.2); }
 @keyframes vwLobbyIn { from { transform: scale(0.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
 /* 一斉解答の受付中の「解答 3/8人」（viewer.js updateAnsweredChip）。地と同じ色の縁は消さない — 無いと数が変わった後に端の1点が描き直されず、軽いページ（?vcode=）と見比べる試験 lite_pages が落ちる */
-#viewer-answered-chip { position: absolute; top: 2.5cqh; right: 2.5cqw; z-index: 1800; display: flex; align-items: baseline; gap: 0.8cqw; padding: 1cqh 2cqw; border-radius: 999px; background: #121214; border: 0.3cqh solid #121214; color: #fff; pointer-events: none; }
-#viewer-answered-chip span { font-size: 2.4cqh; color: var(--th-accent, #f59e0b); font-weight: 800; }
-#viewer-answered-chip b { font-size: 4.4cqh; font-weight: 900; font-variant-numeric: tabular-nums; }
-#viewer-answered-chip i { font-style: normal; font-size: 2.6cqh; opacity: 0.85; }
 
 /* 勝ち抜け・サバイバル・タイムレースの状況（viewer.js updateGameChip） */
 #viewer-game-chip { position: absolute; top: 2.5cqh; left: 2.5cqw; z-index: 1800; display: flex; align-items: baseline; gap: 0.8cqw; padding: 1cqh 2cqw; border-radius: 999px; background: rgba(0,0,0,0.72); border: 0.3cqh solid rgba(255,255,255,0.35); color: #fff; pointer-events: none; }
@@ -948,3 +944,6 @@ img.q-photo.rv-img-zoom { transform: scale(3.2); }
 .vr-row.miss { --vr-dim: 0.45; }
 @keyframes vrOpen { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
 @keyframes vrRow { 0% { opacity: 1; } 100% { opacity: var(--vr-dim, 1); } }
+
+/* 司会者がクイズを終えた後の画面（viewer.js host_ended）— 一言だけ、テーマの文字の色で */
+#viewer-main-text .vw-ended { display: flex; align-items: center; justify-content: center; height: 100%; width: 100%; color: var(--th-text, #fff); font-size: 7cqh; font-weight: 500; letter-spacing: 0.12em; text-align: center; }

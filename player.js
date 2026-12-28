@@ -256,7 +256,7 @@ function showRoomEnded() {
     if (document.getElementById('player-ended')) return;
     const box = document.createElement('div');
     box.id = 'player-ended';
-    box.innerHTML = `<div class="pe-card"><b>このクイズは終わりました</b><span>参加してくれてありがとうございました</span>
+    box.innerHTML = `<div class="pe-card"><b>クイズは終了しました</b><span>参加してくれてありがとうございました</span>
         <button type="button">参加の画面に戻る</button></div>`;
     box.querySelector('button').onclick = () => { location.href = location.origin + location.pathname; };
     document.body.appendChild(box);
@@ -698,6 +698,14 @@ function joinRoom() {
                 window.db.ref(`rooms/${code}/players/${sess.id}`).update({ name }).then(done, done);
             } else done();
             return;
+        }
+
+        // リハーサルの解答者（テスト1・テスト2…）は、同じ名前で同じ端末の人がもういれば、その人として戻る
+        //   （司会者の画面を開き直すと同じ部屋のまま入り直し、テスト1・テスト2が2人ずつに増えていた 2026-12-28 持ち主）
+        if (PlayerSession.isTest(code)) {
+            const uid0 = window.App.Auth && window.App.Auth.uid ? window.App.Auth.uid() : null;
+            const same = Object.entries(currentPlayers).find(([, p]) => p && p.name === name && (!p.uid || p.uid === uid0));
+            if (same) { enterGame(code, same[0], name); return; }
         }
 
         if (count >= 8) {

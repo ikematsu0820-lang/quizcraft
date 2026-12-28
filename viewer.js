@@ -517,7 +517,6 @@ window.App.Viewer = {
         chip.innerHTML = html;
     },
 
-    // 一斉解答の受付中は「解答 3/8人」を右上に（司会もしやすく、会場も盛り上がる）
     // 問題の間、下に参加者の状態（✕の数・休み・リーチ・勝ち抜け・失格）を並べる。
     // ✕を数える遊び方（サバイバル・勝ち抜けの失格）か、休みの人がいる時だけ
     updateRoster: function () {
@@ -553,12 +552,12 @@ window.App.Viewer = {
     updateAnsweredChip: function () {
         try { this._updateAnsweredChip(); } finally { this.syncChipSpace(); }
     },
-    // 上の札（解答 ◯/◯人・勝ち抜けなど）と下の参加者の帯がある時は、問題文・選択肢をその分だけ内側に
+    // 上の札（勝ち抜けなど）と下の参加者の帯がある時は、問題文・選択肢をその分だけ内側に
     //   （前は札が問題文の枠に重なり、帯が選択肢の下を隠していた）
     syncChipSpace: function () {
         const stage = document.getElementById('viewer-content');
         if (!stage) return;
-        const top = !!(document.getElementById('viewer-answered-chip') || document.getElementById('viewer-game-chip'));
+        const top = !!document.getElementById('viewer-game-chip');
         const roster = document.getElementById('viewer-roster');
         stage.classList.toggle('vc-top', top);
         stage.classList.toggle('vc-bottom', !!roster);
@@ -567,17 +566,6 @@ window.App.Viewer = {
     _updateAnsweredChip: function () {
         try { this.updateGameChip(); } catch (e) { /* noop */ }
         try { this.updateRoster(); } catch (e) { /* noop */ }
-        const stage = document.getElementById('viewer-content');
-        const st = this._st || {};
-        let chip = document.getElementById('viewer-answered-chip');
-        const q = (this.questions || [])[st.qIndex] || {};
-        const on = stage && (this.config || {}).mode === 'normal' && ['answering', 'question', 'reveal_q', 'closed'].includes(st.step)
-            && ['choice', 'sort', 'free_written', 'letter_select'].includes(q.type);
-        if (!on) { chip?.remove(); return; }
-        const ps = Object.values(this._lobbyPlayers || {}).filter(p => p && p.isAlive !== false && !p.cleared);
-        const done = ps.filter(p => (p.lastAnswer !== null && p.lastAnswer !== undefined && p.lastAnswer !== '') || p.lastResult || p.pendingResult).length;
-        if (!chip) { chip = document.createElement('div'); chip.id = 'viewer-answered-chip'; stage.appendChild(chip); }
-        chip.innerHTML = `<span>解答</span><b>${done}</b><i>/ ${ps.length}人</i>`;
     },
 
     // 問題文の文字送り（H7）— status.typeAt（サーバー時刻）から typeCps 文字/秒で出す。
@@ -961,11 +949,7 @@ window.App.Viewer = {
             const q = this.questions[st.qIndex] || {};
             if (this.readAloud(q)) this.renderScoreBoard(mainText, st);
             else if (!this.flowMonitor(mainText, q, st)) this.renderQuestionLayout(viewContainer, mainText, q, st, st.revealedMulti);
-            // 締め切りの札は問題文・選択肢に重ねず、画面の左上のすみに（前は下の帯で、択一のDの行に重なった 2026-12-25 朝）
-            const msg = document.createElement('div');
-            msg.style = "position:absolute; left:2cqw; top:0.6cqh; width:max-content; padding:0.3cqh 1.8cqw; border-radius:999px; background:var(--th-bad, #dc2626); color:#fff; font-size:2.6cqh; font-weight:900; letter-spacing:0.1em; box-shadow:0 1cqh 3cqh rgba(0,0,0,0.5); z-index:500;";
-            msg.textContent = "締め切り";
-            mainText.appendChild(msg);
+            // 締め切りは司会者の画面だけで見せる（モニターに札は出さない 2026-12-28 持ち主）
         }
         // --- 5. REVEAL PLAYER ANSWERS (Phase 4: FLIP) ---
         else if (st.step === 'reveal_player' || st.step === 'result') {
@@ -1315,14 +1299,8 @@ window.App.Viewer = {
         else if (st.step === 'host_ended') {
             statusDiv.textContent = "ENDED";
             this.applyDefaultDesign(viewContainer, null);
-            mainText.innerHTML = `
-                <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; width:100%;">
-                    <div style="font-size:4vw; font-weight:900; color:#ff5555; text-shadow:0 0 30px rgba(255,85,85,0.5); margin-bottom:20px; text-align:center;">
-                        配信は終了しました
-                    </div>
-                    <div style="font-size:1.5vw; color:#aaa;">司会者によってこのクイズは終了されました</div>
-                </div>
-            `;
+            // 終わりの一言だけ、テーマの文字の色で静かに（前は赤く光る文字と小さな説明の文 2026-12-28 持ち主）
+            mainText.innerHTML = `<div class="vw-ended">クイズは終了しました</div>`;
         }
 
         this.updateTimeLimitDisplay(st);
