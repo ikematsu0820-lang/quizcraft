@@ -123,10 +123,10 @@ App.Roulette = {
         return !!(g && k >= 0 && g.of.includes(k));
     },
     // 倍率 — 当たりにくさ（全部の項目の数 ÷ まとまりの項目の数）。最低1.1倍
-    odds: function (conf, ans) {
+    odds: function (conf, ans, q) {
         const b = this.board(conf), g = this.groupOf(b, ans);
         if (!g || !b.items.length) return null;
-        const cap = (App.RankPick && App.RankPick.ODDS_MAX) || 100; // 競馬と同じ上限（2026-12-28）
+        const cap = App.RankPick ? App.RankPick.capOf(q) : 100; // 競馬と同じ上限。問題ごとに選べる（2026-12-28）
         return Math.min(cap, Math.max(1.1, Math.floor(b.items.length / g.of.length * 10) / 10));
     },
     // 決まった点
@@ -247,6 +247,7 @@ App.Roulette = {
             const target = f && (f.length !== undefined ? f[f.length - 1] : f);
             if (target) target.focus();
         };
+        if (App.RankPick) App.RankPick.capRow(C, box); // 倍率の上限（盤の下）
     },
 
     // ---------------------------------------------------------
@@ -291,12 +292,12 @@ App.Roulette = {
                 let gs = t.groups;
                 if (gs.length > this.OPEN_MAX) gs = openG ? gs.filter(g => g.of.every(k => openG.of.includes(k))) : [];
                 if (!gs.length) return '';
-                const head = stake ? `×${this.odds(rc, ansOf(ti, gs[0].name)) || ''}` : `${t.pts}点`;
+                const head = stake ? `×${this.odds(rc, ansOf(ti, gs[0].name), q) || ''}` : `${t.pts}点`;
                 const same = gs.every(g => g.of.length === gs[0].of.length);
                 const cols = gs.length <= 2 ? 2 : gs.length <= 6 ? 3 : 4;
                 return `<div class="rl-tier"><div class="rl-head"><b>${esc(t.name)}</b>${same ? `<span>${head}</span>` : ''}</div><div class="rl-row c${cols}">${gs.map(g => {
                     const a = ansOf(ti, g.name);
-                    return `<button type="button" class="rl-bet${st.pick === a ? ' sel' : ''}${st.open === a ? ' open' : ''}" data-a="${esc(a)}">${esc(g.name)}${same ? '' : `<small>${stake ? `×${this.odds(rc, a)}` : `${t.pts}点`}</small>`}</button>`;
+                    return `<button type="button" class="rl-bet${st.pick === a ? ' sel' : ''}${st.open === a ? ' open' : ''}" data-a="${esc(a)}">${esc(g.name)}${same ? '' : `<small>${stake ? `×${this.odds(rc, a, q)}` : `${t.pts}点`}</small>`}</button>`;
                 }).join('')}</div></div>`;
             }).join('');
             wrap.querySelectorAll('.rl-bet').forEach(x => { x.onclick = () => {
@@ -307,7 +308,7 @@ App.Roulette = {
                 paint();
             }; });
             stk.querySelector('.rp-stake-v').textContent = String(st.v);
-            const x = st.pick && stake ? this.odds(rc, st.pick) : null;
+            const x = st.pick && stake ? this.odds(rc, st.pick, q) : null;
             stk.querySelector('.rp-stake-x').textContent = RP.stakeText(st.v, x);
             wrap.hidden = st.done; stk.hidden = !stake || st.done; row.hidden = st.done;
             box.classList.toggle('rp-done', st.done);

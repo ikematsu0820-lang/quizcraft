@@ -1976,7 +1976,7 @@ function plBetHead(q, p) {
     const stakeOn = RPk.stakeOn(roomConfig, q);
     const ans = p && p.lastAnswer;
     let name = '', x = null;
-    if (q.rp === 'rl') { x = stakeOn && window.App.Roulette ? window.App.Roulette.odds(roomConfig, ans) : null; }
+    if (q.rp === 'rl') { x = stakeOn && window.App.Roulette ? window.App.Roulette.odds(roomConfig, ans, q) : null; }
     else {
         const key = RPk.betKeyOf(q, p && p.rpBet);
         const b = key && RPk.bet(key, RPk.topN(q, roomConfig), (q.c || []).length);

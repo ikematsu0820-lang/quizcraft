@@ -2354,6 +2354,7 @@ window.App.Creator = {
                 newQ.rp = this.rankPick;
                 // 予想は選べる券種（1つなら q.bet にも — 前の形を読む所のため）
                 if (this.rankPick === 'bet') { newQ.bets = (this.rankBets || ['tri']).slice(); if (newQ.bets.length === 1) newQ.bet = newQ.bets[0]; else delete newQ.bet; }
+                if (this.rpOddsMax != null && this.rankPick !== 'hb') newQ.oddsMax = this.rpOddsMax; else delete newQ.oddsMax; // 倍率の上限（問題ごと）
                 newQ.correct = items.filter(o => o.rank).sort((a, b) => a.rank - b.rank).map(o => o.label).join('');
             // 並び順が全部決まっていない時は正解なし（未完成として保存できる）
             } else if (allRanked) {
@@ -2467,6 +2468,7 @@ window.App.Creator = {
                 // 順位予想: 番号を付けた候補だけ（付けていない候補は当たりにしない）
                 data.rp = this.rankPick;
                 if (this.rankPick === 'bet') { data.bets = (this.rankBets || ['tri']).slice(); if (data.bets.length === 1) data.bet = data.bets[0]; else delete data.bet; }
+                if (this.rpOddsMax != null && this.rankPick !== 'hb') data.oddsMax = this.rpOddsMax; else delete data.oddsMax;
                 const ranked = [];
                 document.querySelectorAll('.sort-row').forEach(row => {
                     if (!((row.querySelector('.sort-text-input') || {}).value || '').trim() && !this.rowImg(row)) return;
