@@ -1454,6 +1454,7 @@ App.PanelBoard = {
             btnMain.classList.add('action-next');
             // 途中で終えるのは目立たせない（主役は盤の操作。前は金色の大きなボタンで、押したくなった 2026-12-20）
             btnMain.classList.toggle('action-quiet', !pb.revealAll && !pb.finished);
+            document.getElementById('host-control-view')?.classList.toggle('pb-play', !pb.revealAll && !pb.finished);
             if (pb.revealAll) {
                 // 最後の盤なら「最終結果へ」（前は1枚だけのセットでも「次の問題へ」2026-12-25 朝）
                 btnMain.textContent = this._nextLabel ? this._nextLabel() : '次の問題へ';
@@ -1478,6 +1479,8 @@ App.PanelBoard = {
             let box = document.getElementById('panel-console');
             const pb = this._pb;
             if (view) view.classList.toggle('numgame-active', !!pb || !!this._ng);
+            // 盤を遊んでいる間は「このボードを終える」を下の帯に出さず「…」の中へ（主役は盤の操作と〇✕。2026-12-28 持ち主「迷わないボタン」）
+            if (view) view.classList.toggle('pb-play', !!pb && !pb.revealAll && !pb.finished && this.currentStepId === 2);
             // ボードを出している間は、多答の答えの一覧（問題・正解のカード）を隠し、ボードを代わりに出す
             if (view) view.classList.toggle('pb-active', !!pb);
             if (!pb) { if (box) box.remove(); return; }

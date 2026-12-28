@@ -66,6 +66,19 @@ App.HostConsole = {
                     <button type="button" class="hc-judge-ng" aria-label="不正解">✕</button>
                 </div>`;
             bar.insertBefore(judge, at);
+            // 連想の「ヒント◯を開く」— 本番中にいちばん押すので、親指の届く下の帯（進行ボタンの上・〇✕と同じ所）に（2026-12-28 持ち主「迷わないボタン」）
+            //   最後のヒントを開くと消えるだけで、進行ボタンの場所は動かない（続けて押しても正解を出さない）
+            const hint = document.createElement('button');
+            hint.type = 'button';
+            hint.id = 'hc-hint';
+            hint.className = 'hc-hint hidden';
+            bar.insertBefore(hint, judge);
+            hint.onclick = (e) => {
+                if (e && e.isTrusted && Date.now() - (this._hintAt || 0) < 400) return;
+                this._hintAt = Date.now();
+                const src = document.querySelector('#host-control-view .mans-hint-next');
+                if (src) src.click();
+            };
             judge.querySelector('.hc-judge-ok').onclick = () => this.clickDesk('1');
             judge.querySelector('.hc-judge-ng').onclick = () => this.clickDesk('0');
 
@@ -100,6 +113,14 @@ App.HostConsole = {
             monOpen.textContent = 'モニターを開く';
             monOpen.onclick = () => this.monitorMenu();
             row.appendChild(monOpen);
+            // 「…」だけに出す物（2026-12-28 持ち主「迷わないボタン」）: メニューに戻る・この端末でモニターを見る（スマホ）・このボードを終える（パネル）
+            [['hc-exit', 'メニューに戻る', () => document.getElementById('host-close-studio-btn-simple')?.click()],
+             ['hc-mon-here', 'この端末でモニターを見る', () => document.querySelector('#unified-toggle-container [data-role="viewer"]')?.click()],
+             ['hc-pb-end', 'このボードを終える', () => document.getElementById('console-btn-phase-main')?.onclick?.({ preventDefault() { } })]].forEach(([id, t, fn]) => {
+                const b = document.createElement('button');
+                b.type = 'button'; b.id = id; b.className = 'hc-back hc-menu-only hidden'; b.textContent = t; b.onclick = fn;
+                row.appendChild(b);
+            });
             // 下のボタンを減らす（押し間違えが多かった。2026-12-14 持ち主の指示）— 場所の切り替え・セットの切り替え・テストを終えるは、上の「…」から
             const tog = document.getElementById('console-participants-toggle');
             if (tog && !document.getElementById('hc-more')) {
@@ -130,6 +151,31 @@ App.HostConsole = {
             mon.querySelector('[data-hc="montab"]').onclick = () => this.openMonitorTab();
         }
         if (!this._tick) this._tick = setInterval(() => this.tick(), 200);
+        // PC: キーで進める（Enter・スペース＝進行ボタン、O＝〇、X＝✕ — 2026-12-28 持ち主「PC版の使い方を踏まえて」）
+        if (!this._keys) { this._keys = (e) => this.onKey(e); document.addEventListener('keydown', this._keys); }
+    },
+    onKey: function (e) {
+        if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || !(window.App.Device && window.App.Device.isPC())) return;
+        const view = document.getElementById('host-control-view');
+        if (!view || view.classList.contains('hidden') || document.querySelector('.qd-ov')) return;
+        // 文字を書く所・押す物にいる時は、その物の動きのまま（スペースでボタンが2回押されないように）
+        const t = e.target;
+        if (t && t.closest && t.closest('input, textarea, select, button, [contenteditable="true"], [role="button"]')) return;
+        const shown = (el) => !!el && el.offsetParent !== null && !el.classList.contains('hidden') && !el.disabled;
+        const k = e.key;
+        let el = null;
+        if (k === 'Enter' || k === ' ') {
+            const judge = document.getElementById('hc-judge');
+            el = shown(document.getElementById('hc-hint')) ? document.getElementById('hc-hint') : (shown(judge) ? null : document.getElementById('console-btn-phase-main'));
+        } else if (k === 'o' || k === 'O') el = document.querySelector('#hc-judge:not(.hidden) .hc-judge-ok');
+        else if (k === 'x' || k === 'X') el = document.querySelector('#hc-judge:not(.hidden) .hc-judge-ng');
+        if (!shown(el)) return;
+        e.preventDefault();
+        // 2度押し・段が変わった直後・〇✕が出た直後（0.4秒）は受けない（指の2度押しと同じ守り）
+        const S = this.S();
+        if (Date.now() - (this._keyAt || 0) < 400 || Date.now() - ((S && S._stepAt) || 0) < 400 || Date.now() - (this._judgeShownAt || 0) < 400) return;
+        this._keyAt = Date.now();
+        el.click();
     },
 
     // ---------------------------------------------------------
@@ -146,6 +192,8 @@ App.HostConsole = {
         if (!S || !box) return;
         const view = document.getElementById('host-control-view');
         if (!view || view.classList.contains('hidden')) return;
+        this.updateMore();
+        this.syncHint(view);
         const t = S._timer;
         const a = S._answerLocal;
         const has = !!(t || a);
@@ -172,6 +220,15 @@ App.HostConsole = {
             ansEl.querySelector('.hc-clock-v').textContent = left === null ? '' : this.fmt(left);
             ansEl.classList.toggle('warn', left !== null && left <= 3000);
         }
+    },
+    // 連想: 盤の「ヒント◯を開く」を下の帯に写す（判定の間は出さない — 〇✕が主役）
+    syncHint: function (view) {
+        const b = document.getElementById('hc-hint');
+        if (!b) return;
+        const src = view.querySelector('.mans-hint-next');
+        const on = !!src && view.classList.contains('hc-hint-first') && !view.classList.contains('hc-judging');
+        b.classList.toggle('hidden', !on);
+        if (on && b.textContent !== src.textContent) b.textContent = src.textContent;
     },
     togglePause: function () {
         const S = this.S();
@@ -435,13 +492,25 @@ App.HostConsole = {
         this.updatePlace();
     },
     // 上の「…」の中身（下の並びから外したボタン。見えている物だけ）
+    syncMenuOnly: function () {
+        const phone = !!(window.App.Device && window.App.Device.isPhone());
+        const view = document.getElementById('host-control-view');
+        const set = (id, on) => document.getElementById(id)?.classList.toggle('hidden', !on);
+        const S = this.S();
+        if (view && !(S && S._pb)) view.classList.remove('pb-play');
+        // スマホは上の帯を1段にしたので、メニューに戻るは「…」の中（リハーサル・お試しは下の帯の「終える」）
+        set('hc-exit', phone && !!this.room() && !window.__isTrial && !document.getElementById('test-nav') && !!document.getElementById('host-close-studio-btn-simple'));
+        set('hc-mon-here', phone && !!document.querySelector('#unified-toggle-container [data-role="viewer"]'));
+        set('hc-pb-end', !!(view && view.classList.contains('pb-play')));
+    },
     moreItems: function () {
-        return ['hc-mon-open-btn', 'hc-place', 'hc-switch', 'hc-test-end'].map(id => document.getElementById(id)).filter(b => b && !b.classList.contains('hidden'));
+        this.syncMenuOnly();
+        return ['hc-pb-end', 'hc-mon-here', 'hc-mon-open-btn', 'hc-place', 'hc-switch', 'hc-exit', 'hc-test-end'].map(id => document.getElementById(id)).filter(b => b && !b.classList.contains('hidden'));
     },
     openMore: async function () {
         const items = this.moreItems();
         if (!items.length) return;
-        const v = await window.App.Dialog.choose('', items.map((b, i) => ({ label: b.textContent, value: String(i), kind: b.id === 'hc-test-end' ? 'danger' : 'plain' })).concat([{ label: '閉じる', value: null, kind: 'plain' }]), { title: 'メニュー' });
+        const v = await window.App.Dialog.choose('', items.map((b, i) => ({ label: b.textContent, value: String(i), kind: /^(hc-test-end|hc-pb-end)$/.test(b.id) ? 'danger' : 'plain' })).concat([{ label: '閉じる', value: null, kind: 'plain' }]), { title: 'メニュー' });
         if (v !== null && items[+v]) items[+v].click();
     },
     updateMore: function () {

@@ -184,7 +184,7 @@
 }
 .multi-ans-wrapper .mans-expand { color: var(--qc-sub); }
 /* 連想: 次のヒントを開くが主役の間は、少しはっきり（押し間違えて正解を出した — テスター81） */
-#host-control-view.hc-hint-first .mans-hint-next { height: 36px; padding: 0 12px; background: var(--qc-accent-soft); color: var(--qc-accent); }
+#host-control-view.hc-hint-first .mans-hint-next { display: none; } /* 下の帯の「ヒント◯を開く」（#hc-hint）で押す 2026-12-28 */
 #host-control-view.hc-judging-one .mans-hint-next { background: none; color: var(--qc-dim); }
 .multi-ans-wrapper .multi-ans-container {
     display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; width: 100%;
@@ -628,4 +628,55 @@
     #host-control-view :is(.tos-mv, .tos-shuffle, .tos-ok) { min-height: 44px; }
     #host-control-view .tos-mv { min-width: 44px; }
     #host-control-view .slide-flow-toggle { min-height: 44px; }
+}
+
+/* ---------- 迷わないボタン（2026-12-28 持ち主「出題者画面のボタンがごちゃついてきた。スマホ版とPC版の使い方を踏まえて」） ----------
+ *   本番中にいちばん押す物（進行ボタン・〇✕・ヒント）は下の帯の1か所。ときどき押す物（1つ戻る・先に正解・途中経過・自動の止める）は上の小さな並び。
+ *   めったに押さない物（メニューに戻る・モニターを開く・場所の切り替え・セットの切り替え・ボードを終える）は「…」の中。 */
+/* 「…」だけに出す物は並びに置かない */
+#hc-row .hc-menu-only { display: none; }
+/* 押せない「1つ戻る」は出さない（選べない物は出さない）。最終結果の間は途中経過も出さない。何もない時は並びごと詰める */
+#host-control-view #hc-back:disabled { display: none; }
+#host-control-view.hf-final #hc-mid { display: none; }
+#host-control-view .hc-row:not(:has(> button:not(.hidden):not(:disabled):not(.hc-menu-only):not(#hc-place):not(#hc-switch):not(#hc-mon-open-btn):not(#hc-test-end))) { display: none; }
+#host-control-view.hf-final .hc-row:not(:has(> button:not(.hidden):not(:disabled):not(.hc-menu-only):not(#hc-place):not(#hc-switch):not(#hc-mon-open-btn):not(#hc-test-end):not(#hc-mid))) { display: none; }
+/* スライドショーの「自動で進行中・止める」は上の小さな並びの右（下の帯は進行ボタン1つ） */
+#host-control-view .hc-row .slide-flow-toggle { flex: 0 0 auto; height: 36px; margin: 0 0 0 auto; padding: 0 6px; border: none; border-radius: 8px; background: none; color: var(--qc-sub); font-size: var(--fs-xs); white-space: nowrap; cursor: pointer; }
+#host-control-view .hc-row .slide-flow-toggle.on { color: var(--qc-accent); }
+#host-control-view .hc-row .hc-early:not(.hidden) ~ .slide-flow-toggle, #host-control-view .hc-row .hc-mid:not(.hidden) ~ .slide-flow-toggle { margin-left: 0; }
+/* 連想: 「ヒント◯を開く」は下の帯（進行ボタンの上）。盤の見出しには出さない */
+#host-control-view .hc-hint {
+    display: block; height: 52px; padding: 0 16px; border: none; border-radius: 14px;
+    background: var(--qc-accent); color: var(--qc-accent-ink); font-size: var(--fs-md); font-weight: 500; cursor: pointer; box-shadow: none;
+}
+#host-control-view .hc-hint.hidden { display: none; }
+/* パネル: 盤を遊んでいる間は進行ボタンを出さない（「このボードを終える」は「…」の中） */
+#host-control-view.pb-play #console-btn-phase-main { display: none; }
+#host-control-view.pb-play .studio-bottom-bar:not(:has(.hc-judge:not(.hidden))) { padding-top: 0; padding-bottom: 0; }
+
+/* スマホ: 上の帯は1段（第○問・参加者・…）。部屋コードは参加者のページ、メニューに戻るは「…」の中 */
+@media (max-width: 767px) {
+    #host-control-view:not(:has(#studio-loader-ui:not(.hidden))) .simple-studio-header { display: none; }
+    #host-control-view .pp-row > .hc-score button { height: 44px; }
+    #host-lobby :is(.hl-back, .hl-share) { height: 44px; }
+    #host-lobby .hl-seg button { height: 44px; }
+}
+
+/* PC（1100px以上）: 上の帯を1行に（部屋・第○問・1つ戻るの並び・参加者・…・メニュー）。前は3段で、問題が下へ押されていた */
+@media (min-width: 1100px) {
+    #host-control-view:not(.hl-before) .hs-top {
+        display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px; row-gap: 0;
+        min-height: 56px; padding: 0 max(24px, calc((100% - 1180px) / 2 + 24px)); box-sizing: border-box;
+    }
+    body:has(> #unified-toggle-container:not([style*="none"])) #host-control-view:not(.hl-before) .hs-top { padding-right: max(260px, calc((100% - 1180px) / 2 + 24px)); }
+    #host-control-view:not(.hl-before) :is(.simple-studio-header, .simple-studio-controls, .hs-bar) { display: contents; }
+    #host-control-view:not(.hl-before) .simple-studio-header .room-info { order: 0; flex: 0 0 auto; }
+    #host-control-view:not(.hl-before) .simple-studio-header .room-info:nth-child(2) { display: none; } /* 「参加 4」は右の「4人」と同じ */
+    #host-control-view:not(.hl-before) #studio-status-wrapper { order: 1; flex: 0 1 auto; min-width: 0; }
+    #host-control-view:not(.hl-before) .simple-studio-controls > .hc-row { order: 2; flex: 1 1 auto; width: auto; max-width: none; height: 56px; margin: 0; padding: 0; }
+    #host-control-view:not(.hl-before) #console-participants-toggle { order: 3; }
+    #host-control-view:not(.hl-before) .hc-more { order: 4; }
+    #host-control-view:not(.hl-before) .simple-studio-header > .header-back-btn { order: 5; margin-left: 0; }
+    #host-control-view:not(.hl-before) .simple-studio-controls > .hc-clock { order: 6; flex: 0 0 100%; margin: 0 0 8px; padding: 0 12px 0 16px; }
+    #host-control-view:not(.hl-before) .simple-studio-controls > .hc-row:not(:has(> button:not(.hidden):not(:disabled):not(.hc-menu-only):not(#hc-place):not(#hc-switch):not(#hc-mon-open-btn):not(#hc-test-end))) { display: flex; visibility: hidden; }
 }

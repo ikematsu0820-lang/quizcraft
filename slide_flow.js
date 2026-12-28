@@ -2,7 +2,7 @@
  * slide_flow.js — スライドショーを「司会者あり」で遊ぶ時の自動の進行（2026-12-19 持ち主の指示）
  *   司会者は「順番を確定する」「第1問 開始」だけ押す。あとは
  *   問題を表示 → 時間切れで締め切り（順番は〇か1周の時間切れ）→ 解答を表示 → 正解を表示 → 次の問題 … と自動で進む。
- *   最終結果は司会者が押す。止める／再開は進行ボタンの下の「自動で進行中」から（「1つ戻る」でも止まる）。
+ *   最終結果は司会者が押す。止める／再開は上の小さな並びの「自動で進行中」から（「1つ戻る」でも止まる）。
  *   司会者なし（auto_host.js）の時は動かない。
  *   押さなくても進むことが分かるように、待っている間は進行ボタン（とリハーサルの写し）が左から塗られていく
  *   （「次の問題へ」で止まって見えた — 2026-12-25 持ち主のタイムショック風の試し）。間も詰めた
@@ -43,8 +43,10 @@ App.SlideFlow = {
             el.className = 'slide-flow-toggle';
             el.onclick = () => { this.paused = !this.paused; this._last = { key: null, at: Date.now() }; this.renderToggle(true); };
         }
-        const anchor = main;
-        if (el.previousElementSibling !== anchor) anchor.insertAdjacentElement('afterend', el);
+        // 上の小さな並び（1つ戻るの並び）の右に。下の帯は進行ボタン1つにする（2026-12-28 持ち主「迷わないボタン」— 前は進行ボタンの下で、PCでは高さ26px）
+        const row = document.getElementById('hc-row');
+        if (row) { if (el.parentNode !== row) row.appendChild(el); }
+        else if (el.previousElementSibling !== main) main.insertAdjacentElement('afterend', el);
         const t = this.paused ? '自動 停止中・再開' : '自動で進行中・止める';
         if (el.textContent !== t) el.textContent = t;
         el.classList.toggle('on', !this.paused);
