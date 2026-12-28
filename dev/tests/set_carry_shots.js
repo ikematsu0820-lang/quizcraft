@@ -48,6 +48,12 @@ const cur = { title: '早押し スポーツ', config: { mode: 'buzz' }, questio
     await p.evaluate((c) => window.App.Creator.loadSet('kc', JSON.parse(JSON.stringify(c))), cur); await p.waitForTimeout(900);
     await p.evaluate(() => { window.App.CreatorMobile.showList && window.App.CreatorMobile.showList(); }); await p.waitForTimeout(700);
     await shot(p, 'm1-list');
+    await p.evaluate(() => window.App.CreatorScript.startEdit(1)); await p.waitForTimeout(700);
+    await shot(p, 'm5-editpage');
+    await p.evaluate(() => window.App.CreatorScript.stopEdit()); await p.waitForTimeout(500);
+    await p.evaluate(() => window.App.CreatorScript.openNew()); await p.waitForTimeout(700);
+    await shot(p, 'm6-newpage');
+    await p.evaluate(() => window.App.CreatorScript.closePage()); await p.waitForTimeout(600);
     await p.evaluate(() => window.App.CreatorMobile.openSheet('menu')); await p.waitForTimeout(600);
     await shot(p, 'm2-settings');
     await p.evaluate(() => { const s = document.querySelector('#cm-sheet-body'); if (s) s.scrollTop = 9999; }); await p.waitForTimeout(300);
