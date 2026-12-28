@@ -6,7 +6,7 @@ on:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v4
@@ -17,4 +17,11 @@ jobs:
           npx playwright install --with-deps chromium
       - env:
           PLAYWRIGHT: playwright
-        run: node dev/tests/lite_probe.js
+        run: |
+          for v in "" "" "#viewer-answered-chip{border:0.3cqh solid #121214}" "#viewer-answered-chip{transform:translateZ(0)}" "#viewer-answered-chip{border-radius:0}" "#viewer-answered-chip{display:none!important}" "#viewer-answered-chip{background:rgba(0,0,0,0.72);border:0.3cqh solid #f59e0b}"; do
+            echo "=== VARIANT [$v]"
+            LP_CSS="$v" node dev/tests/lite_pages_v.js 2>&1 | grep -E 'モニター|軽いページ|ERR'
+          done
+          echo "=== GIT dev original chip"
+          git show 3251028:style_viewer.css > /tmp/sv.css; cp style_viewer.css /tmp/now.css; cp /tmp/sv.css style_viewer.css
+          node dev/tests/lite_pages_v.js 2>&1 | grep -E 'モニター|軽いページ|ERR'
