@@ -766,6 +766,26 @@ function renderLobbyRoster() {
     el.innerHTML = _lobbyRoster.length ? `<div class="pl-roster">${_lobbyRoster.map(p => `<div class="pl-face${p.id === myPlayerId ? ' is-me' : ''}"><i>${esc(String(p.name || '').slice(0, 1))}</i><span>${esc(p.name)}</span></div>`).join('')}</div>` : '';
 }
 
+// 司会者が点の札で入れた点（host_console.js givePts → players/…/ptsGift）— 金の「+15点」を少しの間だけ
+//   入り直した時に前の分が残っていても出さない。得点を見せない設定（解答者の画面「なし」）では出さない
+let _giftSeenAt = null;
+function plShowGift(g) {
+    if (!g || !g.at || !Number(g.d)) return;
+    const at = Number(g.at);
+    const first = _giftSeenAt === null;
+    if (!first && at <= _giftSeenAt) return;
+    _giftSeenAt = at;
+    if (first && Date.now() - at > 5000) return;
+    if ((roomConfig || {}).playerScoreView === 'none') return;
+    const d = Number(g.d);
+    let el = document.getElementById('pl-gift');
+    if (!el) { el = document.createElement('div'); el.id = 'pl-gift'; document.body.appendChild(el); }
+    el.className = 'pl-gain' + (d < 0 ? ' is-minus' : '');
+    el.innerHTML = `<b>${d > 0 ? '+' : '−'}${Math.abs(d)}</b><span>点</span>`;
+    clearTimeout(plShowGift._t);
+    plShowGift._t = setTimeout(() => document.getElementById('pl-gift')?.remove(), 2400);
+}
+
 function startPlayerListener(roomId, playerId) {
     const statusRef = window.db.ref(`rooms/${roomId}/status`);
     const myRef = window.db.ref(`rooms/${roomId}/players/${playerId}`);
@@ -809,6 +829,7 @@ function startPlayerListener(roomId, playerId) {
             if (prevFirm.lastResult !== 'win') { _lastWinDelta = d > 0 ? d : 0; if (plIsDob()) _dobSafeAt = Date.now(); }
             else if (d > 0) _lastWinDelta += d;
         } else if (!val.lastResult) _lastWinDelta = 0;
+        plShowGift(val.ptsGift); // 司会者が点の札で入れた点
         plNoteQResult(val, prevP);
         // 司会者が判定を消した・新しい判定や答えが届いた → 前の問題の名残ではない
         if (_staleQi !== null && (!val.lastResult && (val.lastAnswer === null || val.lastAnswer === undefined || val.lastAnswer === '')

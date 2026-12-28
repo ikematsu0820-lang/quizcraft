@@ -82,7 +82,7 @@ run sort_partial "赤井:win/4/0 青木:lose/2/2 黄田:lose/0/0"
 run sort_partial_player "並べ替え: 部分点 +2 点 B〇A〇C✕D✕ 全体の線0 | 0個: 不正解 A✕B✕C✕D✕ 全体の線0 | 顔ぶれ: 部分点 +2 点 B〇A〇D✕ 全体の線0"
 run sort_answer_wall "札 6 | 行 4,4,4,4,4,4 | 途中で折れた 0 | 〇✕ 0"
 run judge_rules "無解答 なし: 赤井:win/6 青木:lose/3 黄田:lose/5"
-run host_pts "rules=true .*〇=0点・正解1 はなこ15 札=はなこ15 戻す=0 | 札なし=なし | パネル〇=0 盤の点=はなこ15.* | モニター=たろう+15"
+run host_pts "rules=true .*〇=0点・正解1 はなこ15 札=15 戻す=0 | 札なし=なし | パネル〇=0 盤の点=はなこ15.* | スマホ 古い分=なし 新しい分=+15点 モニター=なし"
 run hint_auto "hints 1 2 paused=2 3 | 押した人=x 点=5"
 run kb_answer "input=true auto あなた:win 赤井:- 青木:win | after あなた:win 赤井:win 青木:lose | order あなた,赤井,青木 | opened 1/3"
 run wiki_answer "judge あなた:win 赤井:lose 青木:win"
@@ -211,7 +211,7 @@ run turn_back_auto "back: step=2 turn=人a host=\([0-9.]*\) player=\1 .*re-answe
 run sw_offline "電波なし: 見た目あり 動きあり"
 run sound_builtin_files "defaults true"
 run design_sizes "司会390 小さい=0 | モニター16:10 上下=同じ.* | スペース=押した | PC択一 幅=760以下 | キー2=B.* | 375送信=画面の中 | 入った行の線=なし | カード名=15px以上 | 司会パネル390 小さい=0 | パネル列=3"
-run monitor_pair "PC: 番号=true 部屋=true | つないだ後: 隠れた AAA234 題名あり | 替えた後: BBB234 題名あり 受け取り口=6 . 司会: ついていく=true 行=4821"
+run monitor_pair "PC: 番号=true 部屋=true | つないだ後: 隠れた AAA234 題名あり | 替えた後: BBB234 題名あり 受け取り口=5 . 司会: ついていく=true 行=4821"
 wait
 for f in "$OUT"/*; do cat "$f"; grep -q "^NG" "$f" && fail=1; done
 exit $fail
