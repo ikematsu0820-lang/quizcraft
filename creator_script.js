@@ -81,7 +81,7 @@ App.CreatorScript = {
                 <!-- 解説はいつも見える欄に（「＋」の中だと気づけなかった） -->
                 <div class="cs-arow cs-nrow hidden">
                     <span class="cs-albl">解説</span>
-                    <input class="cs-n" type="text" enterkeyhint="next" placeholder="" autocomplete="off">
+                    <textarea class="cs-n" rows="1" enterkeyhint="next" placeholder="" autocomplete="off"></textarea>
                 </div>
                 <!-- 解説は、書いてある時・書いている時だけ欄を出す。ほかは「＋ 解説を追加」（ほかの形式とそろえた。2026-12-13） -->
                 <button type="button" class="cs-note-add">＋ 解説を追加</button>
@@ -204,7 +204,7 @@ App.CreatorScript = {
         $('.cs-n').addEventListener('keydown', (e) => {
             if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); this.next(); }
         });
-        $('.cs-n').addEventListener('input', (e) => { this._note = e.target.value.trim(); });
+        $('.cs-n').addEventListener('input', (e) => { this._note = e.target.value.trim(); this.autoGrow(); });
         $('.cs-note-add').addEventListener('click', () => { this._noteOpen = true; this.syncNote(); $('.cs-n').focus(); });
         // 開いたが何も書かずに離れた時は、また「＋ 解説を追加」に戻す
         $('.cs-n').addEventListener('blur', () => { setTimeout(() => { if (!$('.cs-n').value.trim()) { this._noteOpen = false; this.syncNote(); } }, 150); });
@@ -487,6 +487,9 @@ App.CreatorScript = {
         t.style.height = Math.min(t.scrollHeight, this.editIdx === null ? 140 : 320) + 'px';
         const a = document.querySelector('#cs-screen .cs-a');
         if (a && a.offsetParent) { a.style.height = 'auto'; a.style.height = Math.min(a.scrollHeight, 200) + 'px'; }
+        // 解説も折り返して全文見えるように（前は1行の欄で横に切れていた 2026-12-28 持ち主）
+        const n = document.querySelector('#cs-screen .cs-n');
+        if (n && n.offsetParent) { n.style.height = 'auto'; n.style.height = n.scrollHeight + 'px'; }
         this.fitPad();
     },
 
@@ -552,6 +555,7 @@ App.CreatorScript = {
         const show = !!(inp && (inp.value.trim() || this._noteOpen || document.activeElement === inp));
         el.querySelector('.cs-nrow')?.classList.toggle('hidden', !show);
         el.querySelector('.cs-note-add')?.classList.toggle('hidden', show);
+        if (show) this.autoGrow();
     },
 
     // 「問題作成」で開いた時はキーボードを出さない（ほかの形式とそろえた。問題文を押してから書く）

@@ -320,18 +320,19 @@ body.cs-kb .cs-composer { padding-bottom: 8px; }
 .cs-brow { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
 /* 「＋ 見出し」「＋ 画像」— 中身を書いた文字のボタン（「＋」だけだと何が入っているか分からなかった） */
 .cs-plus { height: 44px; flex: none; padding: 0 4px; background: none; border: none; color: var(--cs-sub); font: 500 0.86rem var(--cs-body); white-space: nowrap; }
-.cs-nrow { border-top: none; padding-top: 0; margin-top: 8px; }
+.cs-nrow { border-top: none; padding-top: 0; margin-top: 8px; align-items: flex-start; }
+.cs-nrow .cs-albl { padding-top: 9px; }
 .cs-nrow.hidden, .cs-note-add.hidden { display: none; }
 .cs-note-add { align-self: flex-start; margin: 6px 0 0; padding: 10px 0; background: none; border: none; color: var(--qc-accent, #c9a24a); font-size: var(--fs-sm); font-weight: 400; cursor: pointer; }
 .cs-nrow .cs-n { margin: 0; }
 .cs-nrow .cs-albl { color: var(--qc-sub, #8b8b95); }
-.cs-n { flex: 1; min-width: 0; height: 36px; padding: 0; background: transparent; border: none; outline: none; color: var(--cs-text); font: 400 0.95rem var(--cs-body); }
+.cs-n { flex: 1; min-width: 0; height: 36px; padding: 6px 10px; resize: none; overflow: hidden; white-space: pre-wrap; overflow-wrap: anywhere; box-sizing: border-box; background: transparent; border: none; outline: none; color: var(--cs-text); font: 400 0.95rem var(--cs-body); line-height: 1.4; }
 .cs-n::placeholder { color: #5f584c; }
 /* 択一などの書く画面の解説の欄（creator_mobile.js noteRow） */
-#cm-note-row { display: flex; align-items: center; gap: 10px; margin: 10px 0 0; padding-top: 8px; border-top: 1px solid var(--cs-line, #26262c); }
-#cm-note-row > span { flex: none; color: var(--qc-sub, #8b8b95); font-size: var(--fs-sm); }
-#cm-note-row input { flex: 1; min-width: 0; height: 40px; margin: 0; padding: 0 10px; background: #0b0b0e; border: 1px solid #2a2a30; border-radius: 8px; color: #fff; font-size: var(--fs-md); box-sizing: border-box; }
-#cm-note-row input:focus { border-color: #c9a24a; outline: none; }
+#cm-note-row { display: flex; align-items: flex-start; gap: 10px; margin: 10px 0 0; padding-top: 8px; border-top: 1px solid var(--cs-line, #26262c); }
+#cm-note-row > span { flex: none; padding-top: 10px; color: var(--qc-sub, #8b8b95); font-size: var(--fs-sm); }
+#cm-note-row textarea { flex: 1; min-width: 0; height: 40px; min-height: 40px; margin: 0; padding: 8px 10px; line-height: 1.5; resize: none; overflow: hidden; white-space: pre-wrap; overflow-wrap: anywhere; font-family: inherit; background: #0b0b0e; border: 1px solid #2a2a30; border-radius: 8px; color: #fff; font-size: var(--fs-md); box-sizing: border-box; }
+#cm-note-row textarea:focus { border-color: #c9a24a; outline: none; }
 /* 連想などの「正解」も、解説と同じ1行（名前が左・欄が右）。一覧との間に線、解説との間は線なし（2026-12-11） */
 #creator-view.cm-on.cm-edit #creator-outside-opts > label:has([id$="-answer"]) { order: 1; flex-basis: 100%; padding-top: 8px; border-top: 1px solid var(--cs-line, #26262c); }
 #creator-view.cm-on.cm-edit #creator-outside-opts > label:has([id$="-answer"]) > span { flex: none; margin-right: 4px; color: var(--qc-sub, #8b8b95); }

@@ -10,7 +10,7 @@
 /* Input Override for Host Specifics（スタート画面の部屋コード .qs-code は自前の見た目） */
 input:not(.qs-code):not(.cm-note-in),
 select,
-textarea,
+textarea:not(:where(.cm-note-in)),
 .config-select {
     background: rgba(15, 15, 20, 0.6) !important;
     color: #fff !important;
@@ -33,7 +33,7 @@ textarea,
 
 input:not(.qs-code):not(.cm-note-in):focus,
 select:focus,
-textarea:focus {
+textarea:not(:where(.cm-note-in)):focus {
     border-color: var(--color-primary) !important;
     background: rgba(0, 0, 0, 0.6) !important;
     box-shadow: 0 0 10px rgba(201, 162, 74, 0.2);
