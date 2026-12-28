@@ -27,9 +27,12 @@ App.CreatorDesktop = {
         const slot = document.getElementById('cp-mode-slot');
         if (slot) {
             const seg = document.querySelector('#creator-view #multi-mode-seg') || document.querySelector('#creator-view #choice-ox-seg');
-            [...slot.children].forEach(el => { if (el !== seg) document.getElementById('creator-outside-opts')?.appendChild(el); });
+            // パネルの形・並べ方の切り替え（panel_board.js renderStyleTabs）も同じ所の先頭に（2026-12-29 持ち主 — 前は枠の中で答えの欄が狭くなった）
+            const tabs = document.querySelector('#creator-view #pb-style-tabs');
+            [...slot.children].forEach(el => { if (el !== seg && el !== tabs) document.getElementById('creator-outside-opts')?.appendChild(el); });
+            if (tabs && tabs.parentNode !== slot) slot.prepend(tabs);
             if (seg && seg.parentNode !== slot) slot.appendChild(seg);
-            slot.classList.toggle('hidden', !seg);
+            slot.classList.toggle('hidden', !seg && !tabs);
         }
         const list = document.getElementById('creator-choices-list') || document.getElementById('ng-items-list');
         const btns = this.ADD_IDS.map(id => document.getElementById(id)).filter(Boolean);

@@ -1129,7 +1129,7 @@ App.RankPick.describe = function (c, ctx) {
                 html += this.row('回数の上限', this.num('rp-hb-max', v('rpHbMax'), '回', { zero: 'なし' }));
             }
         });
-        html += this.head('発表');
+        html += this.head('開け方'); // 見出しは「発表」。行の名前は「開け方」（2026-12-29 持ち主 — 前は名前の無い行だった）
         html += this.tiles('rpReveal', [{ value: 'one', label: '下の順位から1つずつ' }, { value: 'all', label: '一度に' }], c.rpReveal === 'one' ? 'one' : 'all');
         box.innerHTML = html;
         wireNum(this, box, 'rp-pts', 'rpPts', 0);

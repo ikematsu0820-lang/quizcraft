@@ -1,4 +1,5 @@
 // 確認用: パネルクイズのルールに、効かない点の行（正解・連続正解・全問正解）を出さない（2026-12-24 持ち主 — 点はマスごとに決めている）
+//   2026-12-29: 得点は「マスの点／枚数／司会が決める」の1行、点を書かなかったマスは「点のないマス」。はさみ・1列ボーナスは盤の見出し
 const path = require('path'); const fs = require('fs');
 const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
 const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
@@ -25,9 +26,9 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     res.push(`${st}: ${await rows()}`);
     await p.screenshot({ path: `${OUT}/panel-rule-${st}.png` });
     if (st === 'territory') {
-      await p.evaluate(() => { const s = document.getElementById('rp-pb-score'); s.value = 'pts'; s.dispatchEvent(new Event('change', { bubbles: true })); });
+      await p.evaluate(() => document.querySelector('[data-rp="pbScore"][data-val="pts"]').click());
       await p.waitForTimeout(300); res.push('パネルの点: ' + await rows());
-      await p.evaluate(() => { const s = document.getElementById('rp-pb-score'); s.value = 'count'; s.dispatchEvent(new Event('change', { bubbles: true })); });
+      await p.evaluate(() => document.querySelector('[data-rp="pbScore"][data-val="count"]').click());
       await p.waitForTimeout(300); res.push('枚数: ' + await rows());
     }
     await ctx.close();

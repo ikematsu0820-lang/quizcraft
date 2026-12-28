@@ -4,11 +4,11 @@
  *   カードはクイズとは決まりが違うので、ルール画面の 答え方・正解・誤答 をカードだけの項目にする
  *   （勝ち方・時間のタブはクイズと同じ）。
  *   ドボンモード（ダウト。choice の dobon）
- *     答え方 … 順番（決まり）・引く順番 turnFirst（順番どおり／点の低い人から）
+ *     答え方 … 順番（決まり）・最初の人 turnFirst（席順／点の低い人から。問題形式の順番と同じ言葉 2026-12-29）
  *     正解   … セーフ uniformPts（点）
  *     誤答   … ドボンした人 cdHit（減点 wrongDeduct／0点＝持ち点が全部消える／脱落）・終わり方 cdEnd（ドボンが出たら／セーフが無くなるまで）
  *   カウントアップモード（数字予想。numgame）
- *     答え方 … 順番（決まり）・引く順番 turnFirst
+ *     答え方 … 順番（決まり）・最初の人 turnFirst
  *     正解   … 勝ち方 ngWin（一番近い人が勝ち／超えさせた人の負け）・勝った人 uniformPts
  *              一番近い人が勝ちの時: 超えたら ngBust（アウト／0に戻る）・ストップ ngStop（できる／できない）
  *     誤答   … 負けた人 ngLoss（減点）
@@ -110,7 +110,7 @@ App.CardRules = {
             ${fixedKind}
             ${this.head('解答権')}
             <p class="rp-fixed"><b>順番</b></p>
-            ${this.row('引く順番', this.select('cd-first', [{ v: 'seat', t: '席順' }, { v: 'low', t: '点の低い人から' }], c.turnFirst === 'low' ? 'low' : 'seat'))}`;
+            ${this.row('最初の人', this.select('cd-first', [{ v: 'seat', t: '席順' }, { v: 'low', t: '点の低い人から' }], c.turnFirst === 'low' ? 'low' : 'seat'))}`;
         wire(this, box);
     };
 

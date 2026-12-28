@@ -9,7 +9,7 @@
 }
 .rp-fixed b { font-weight: 400; }
 /* 選んだ時だけ出す「こうなる」の1行 */
-.rp-result { margin: 2px 0 10px; color: #c9b88a; font-size: var(--fs-sm); line-height: 1.5; }
+.rp-result { margin: 2px 0 10px; color: var(--qc-sub, #9a9aa3); font-size: var(--fs-sm); line-height: 1.5; }
 .rp-head { margin: 4px 0 6px; color: #8b8b95; font-size: var(--fs-sm); font-weight: 400; }
 .rp-head ~ .rp-head { margin-top: 12px; }
 .rp-tiles { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
