@@ -25,6 +25,8 @@ const CASES = {
   hb: { conf: { mode: 'normal' }, qs: [{ type: 'sort', rp: 'hb', q: '興行収入ランキング', c: ['ゴジラ', 'マリオ', 'トイ', 'ドラ', '名探偵'], correct: 'BAC' }] },
   slide: { conf: { mode: 'normal', slideshow: true, slideKind: 'pick', flowSec: 3, scoreType: 'uniform', uniformPts: 1, timeLimitEnabled: 'on', timerKind: 'per_q', timeLimitSeconds: 6 }, qs: [{ type: 'choice', q: '日本でいちばん長い川は？', c: ['信濃川', '利根川', '石狩川', '北上川'], correct: [0], shuffle: false }] },
 };
+const PROTO = process.env.PROTO ? fs.readFileSync(path.join(__dirname, 'audit_proto.css'), 'utf8') : '';
+const TAG = process.env.TAG || '';
 const SHOTS = [['pl', 390, 844], ['pl', 375, 667], ['pl', 1280, 800], ['host', 390, 844], ['host', 1280, 800], ['mon', 1280, 800], ['mon', 1920, 1080]];
 const SEL = { pl: '.tr-f-pl', host: '.tr-f-host', mon: '.tr-f-mon' };
 // 枠の中で数える: 左だけの線・グラデーション・小さすぎる押す所・絵文字・小さい文字・見切れ・PCで伸びたボタン
@@ -105,8 +107,9 @@ const audit = () => {
           report[id] = { bar, shots: {} };
           for (const [who, w, h] of SHOTS) {
             await p.evaluate(([sel, w, h]) => { const f = document.querySelector('#trial-ov ' + sel); f.classList.add('au'); f.style.setProperty('width', w + 'px', 'important'); f.style.setProperty('height', h + 'px', 'important'); }, [SEL[who], w, h]);
+            if (PROTO) for (const f of p.frames()) { if (f === p.mainFrame()) continue; await f.evaluate((css) => { if (!document.getElementById('au-proto')) { const st = document.createElement('style'); st.id = 'au-proto'; st.textContent = css; document.head.appendChild(st); } }, PROTO).catch(() => {}); }
             await p.waitForTimeout(700);
-            const name = `${id}-${who}-${w}x${h}`;
+            const name = `${TAG}${id}-${who}-${w}x${h}`;
             await p.screenshot({ path: `${OUT}/${name}.png`, clip: { x: 0, y: 0, width: w, height: h } }).catch(() => {});
             const fr = p.frames().find(f => f.url() && (who === 'pl' ? /autoName/ : who === 'mon' ? /vcode=/ : /testHost=/).test(f.url()));
             report[id].shots[`${who}-${w}x${h}`] = fr ? await fr.evaluate(audit).catch(e => ({ err: e.message.slice(0, 60) })) : { err: 'no frame' };
@@ -140,7 +143,7 @@ const audit = () => {
     await ctx.close();
   }
   // 作る画面（スマホ・PC）
-  for (const [w, h] of [[390, 844], [1280, 800], [1920, 1080]]) {
+  if (!process.env.NOMAKE) for (const [w, h] of [[390, 844], [1280, 800], [1920, 1080]]) {
     const ctx = await b.newContext(w < 768 ? { viewport: { width: w, height: h }, isMobile: true, hasTouch: true } : { viewport: { width: w, height: h } });
     await ctx.addInitScript({ path: FAKEFB });
     const p = await ctx.newPage();
@@ -161,7 +164,7 @@ const audit = () => {
     } catch (e) { console.log('STOP creator', w, e.message.slice(0, 120)); }
     await ctx.close();
   }
-  fs.writeFileSync(`${OUT}/report.json`, JSON.stringify(report, null, 1));
+  fs.writeFileSync(`${OUT}/report${TAG}.json`, JSON.stringify(report, null, 1));
   console.log('scenes', Object.keys(report).length);
   await b.close();
 })();
