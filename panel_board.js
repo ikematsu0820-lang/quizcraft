@@ -1767,6 +1767,10 @@ App.PanelBoard = {
                 a.style.fontSize = `${Math.min(o.fontPx * 1.05, x.f).toFixed(2)}cqh`;
                 if (sub) sub.style.fontSize = `${sf.toFixed(2)}cqh`;
             });
+            // 見積もりより高くなって下の字（順位など）が切れたマスは、はみ出した分だけ答えを小さく（まとめて測ってからまとめて直す 2026-12-29）
+            const over = [...pbv.querySelectorAll('.pbv-panel:not(.stamped)')].map(p => ({ a: p.querySelector('.pbv-ans'), d: p.scrollHeight - p.clientHeight }))
+                .filter(x => x.a && x.d > 1).map(x => ({ ...x, h: x.a.offsetHeight }));
+            over.forEach(x => { const f = parseFloat(x.a.style.fontSize); if (f && x.h > 0) x.a.style.fontSize = `${(f * Math.max(0.6, (x.h - x.d) / x.h)).toFixed(2)}cqh`; });
         },
 
         // パネル: 上にジャンルの色の帯、パネルの表は点。開いたパネルは暗くして答えを薄く
