@@ -1,0 +1,36 @@
+# 作業用（dev・main には入れない）: 落ちた試験を撮って戻す
+name: Lite debug
+on:
+  push:
+    branches: ['claude/audit-lite']
+permissions:
+  contents: write
+jobs:
+  dbg:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Playwright を入れる
+        run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: 撮る
+        env:
+          PLAYWRIGHT: playwright
+        run: |
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          sleep 1
+          node dev/tests/lite_pages.js 2>&1 | tail -20 || true
+          node dev/tests/written_space.js 2>&1 | tail -5 || true
+          node dev/tests/design_sizes.js 2>&1 | tail -5 || true
+      - name: 戻す
+        run: |
+          mkdir -p dbgout && cp dev/tests/out/lite-*monitor*.png dev/tests/out/written-*.png dev/tests/out/design-*.png dbgout/ 2>/dev/null || true
+          git config user.name "dbg" && git config user.email "dbg@users.noreply.github.com"
+          git checkout --orphan "dbgout-${GITHUB_SHA::7}"
+          git rm -rq --cached . && git add dbgout && git commit -qm "dbg ${GITHUB_SHA::7}"
+          git push -q origin "HEAD:refs/heads/claude/out-dbg-${GITHUB_SHA::7}"
