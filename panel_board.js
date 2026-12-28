@@ -1328,7 +1328,9 @@ App.PanelBoard = {
             let flipped = [];
             if (ok) {
                 const fixed = panel && panel.pts !== '' && panel.pts !== null && panel.pts !== undefined && !isNaN(Number(panel.pts));
-                delta = pb.countScore ? 1 : fixed ? Number(panel.pts) : window.App.RuleEngine.correctPoints(conf, q, { streak: (player.streak || 0) + 1 });
+                // 配点「司会が決める」は〇でも点を入れない（マスの点も。点は司会者の画面の点の札で — host_console.js givePts）
+                const byHost = conf.scoreType === 'host' && !pb.countScore;
+                delta = pb.countScore ? 1 : byHost ? 0 : fixed ? Number(panel.pts) : window.App.RuleEngine.correctPoints(conf, q, { streak: (player.streak || 0) + 1 });
                 pb.status[idx] = { r: 'ok', by: name, pid };
                 // はさんで裏返す — 縦・横・斜めで、相手のパネルの先に自分のパネルがあれば、間を自分の色に
                 if (pb.flip && pb.lineCols) {
@@ -1338,6 +1340,7 @@ App.PanelBoard = {
                     }, pid);
                     const valueOf = (i) => {
                         if (pb.countScore) return 1;
+                        if (byHost) return 0;
                         const pp = pb.panels[i] || {};
                         const f = pp.pts !== '' && pp.pts !== null && pp.pts !== undefined && !isNaN(Number(pp.pts));
                         return f ? Number(pp.pts) : window.App.RuleEngine.correctPoints(conf, q, {});

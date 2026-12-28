@@ -66,6 +66,17 @@ App.HostConsole = {
                     <button type="button" class="hc-judge-ng" aria-label="不正解">✕</button>
                 </div>`;
             bar.insertBefore(judge, at);
+            // 点の札（ルールで「その場の点」か配点「司会が決める」を選んだセットだけ出す — syncPts）
+            const pts = document.createElement('div');
+            pts.id = 'hc-pts';
+            pts.className = 'hc-pts hidden';
+            bar.insertBefore(pts, at);
+            pts.onclick = (e) => {
+                const b = e.target.closest('button');
+                if (!b) return;
+                if (b.dataset.who) { this._ptsSel = b.dataset.who; this.syncPts(); return; }
+                if (b.dataset.d) this.givePts(this._ptsSel, Number(b.dataset.d));
+            };
             judge.querySelector('.hc-judge-ok').onclick = () => this.clickDesk('1');
             judge.querySelector('.hc-judge-ng').onclick = () => this.clickDesk('0');
 
@@ -196,6 +207,7 @@ App.HostConsole = {
     syncJudge: function () {
         const bar = document.getElementById('hc-judge');
         if (!bar) return;
+        this.syncPts(); // 判定の人が変わったら、点の札の名前も合わせる
         this.syncLadder();
         const ok = document.querySelector('#console-judge-panel [data-desk-judge="1"]');
         const can = !!(ok && ok.style.opacity !== '0.3' && ok.style.cursor === 'pointer');
@@ -306,7 +318,7 @@ App.HostConsole = {
         if (this._watchRoom) window.db.ref(`rooms/${this._watchRoom}/status`).off('value', this._statusCb);
         this._watchRoom = room;
         this.history = [];
-        this._statusCb = (snap) => { this._status = snap.val(); this.updatePlace && this.updatePlace(); };
+        this._statusCb = (snap) => { this._status = snap.val(); this.updatePlace && this.updatePlace(); this.syncPts(); };
         window.db.ref(`rooms/${room}/status`).on('value', this._statusCb);
     },
     STUDIO_KEYS: ['_survivalCounted', '_survivalOutQ', '_clearedCount', 'buzzWinner', 'turnIndex', 'turnAdvancedThisQ', '_qWinners', '_wbWinners', 'revealedMultiIndices', '_nominatedId', '_turnTried', '_pclock', '_correctShown', '_answersOpened', '_poolRemaining', 'soloState', '_deskSelected', '_pb', '_hist'],
@@ -630,6 +642,65 @@ App.HostConsole = {
             card.appendChild(box);
         });
     },
+    // ---------------------------------------------------------
+    // 点の札 — 〇✕とは別に、選んだ人へその場で点を足す・引く（2026-12-28 持ち主）
+    //   〇✕は正解の数を数えるだけ・点は札で（配点「司会が決める」）、または〇✕の点に札で足す（その場の点）
+    //   名前は入った順（点の順だと〇のたびに並びが変わる）。最初は今の解答者を選んである
+    // ---------------------------------------------------------
+    ptsAuto: function () {
+        const S = this.S() || {};
+        const st = this._status || {};
+        return (S._pb && S.pbAnswerer && S.pbAnswerer()) || S.buzzWinner || S._nominatedId || st.currentAnswerer || S._deskSelected || null;
+    },
+    syncPts: function () {
+        const el = document.getElementById('hc-pts');
+        if (!el) return;
+        const RE = window.App.RuleEngine;
+        const conf = window.App.Data.currentConfig || {};
+        const list = RE && RE.hostChips ? RE.hostChips(conf) : null;
+        const S = this.S();
+        const step = S && S.currentStepId;
+        const ps = Object.entries(window.App.Data.players || {}).filter(([, p]) => p && p.name);
+        // 問題の間だけ（待合室・最終結果では出さない）
+        const show = !!(list && ps.length && this.room() && typeof step === 'number' && step >= 1 && step <= 5);
+        el.classList.toggle('hidden', !show);
+        if (!show) { el._h = null; return; }
+        const auto = this.ptsAuto();
+        if (auto !== this._ptsAuto) { this._ptsAuto = auto; if (auto) this._ptsSel = auto; }
+        if (!ps.some(([id]) => id === this._ptsSel)) this._ptsSel = auto && ps.some(([id]) => id === auto) ? auto : ps[0][0];
+        const html = `<div class="hc-pts-who">${ps.map(([id, p]) => `<button type="button" data-who="${this.esc(id)}" class="${id === this._ptsSel ? 'on' : ''}">${this.esc(p.name)}</button>`).join('')}</div>`
+            + `<div class="hc-pts-val">${list.map(n => `<button type="button" data-d="${n}" class="${n > 0 ? 'up' : 'down'}">${RE.chipText(n)}</button>`).join('')}</div>`;
+        if (el._h === html) return;
+        el._h = html;
+        el.innerHTML = html;
+    },
+    givePts: function (pid, d) {
+        const room = this.room();
+        const p = (window.App.Data.players || {})[pid];
+        if (!room || !p || !d) return;
+        const RE = window.App.RuleEngine;
+        const name = p.name || '---';
+        this.snapshot(`${name} さんに${RE.chipText(d)}点`);
+        window.db.ref(`rooms/${room}/players/${pid}`).once('value', snap => {
+            const v = snap.val();
+            if (!v) return;
+            snap.ref.update({ periodScore: (Number(v.periodScore) || 0) + d, totalScore: (Number(v.totalScore) || 0) + d });
+        });
+        // パネルの盤の横の点（この盤での点）にも入れる
+        const S = this.S();
+        const pb = S && S._pb;
+        if (pb && !pb.revealAll) {
+            if (!pb.pts) pb.pts = {};
+            pb.pts[pid] = (pb.pts[pid] || 0) + d;
+            if (!pb.colors) pb.colors = {};
+            if (pb.colors[pid] === undefined && window.App.PanelBoard) pb.colors[pid] = window.App.PanelBoard.joinIndex(pid, Object.keys(pb.colors).length);
+            if (S.pbPush) S.pbPush();
+            if (S.renderPanelConsole) S.renderPanelConsole();
+        }
+        // モニターに「名前 +点」（viewer.js showPtsGift）
+        window.db.ref(`rooms/${room}/ptsGift`).set({ name, d, at: Date.now() });
+        window.App.Ui.showToast(`${name} ${RE.chipText(d)}点`);
+    },
     updateTop3: function (players) {
         const el = document.getElementById('hc-top3');
         if (!el) return;
@@ -791,13 +862,13 @@ App.HostConsole = {
     // 新しいセットを読み込んだら控えは捨てる
     ['startRoom', 'quickStart', 'quickStartProg'].forEach(n => after(n, function () { H.history = []; H.updateBack(); }));
     after('enterHostMode', function () { H.mount(); setTimeout(() => H.autoMonitor(), 300); });
-    after('updateStudioStatus', function (stepId) { H.mount(); H.updateProgress(stepId); H.updateNext(); H.syncJudge(); H._midOn = false; H.updateMid(stepId); H.watchStatus(); setTimeout(() => H.updatePlace(), 300); });
-    after('renderAnswerDesk', function () { H.mount(); H.syncJudge(); });
+    after('updateStudioStatus', function (stepId) { H.mount(); H.updateProgress(stepId); H.updateNext(); H.syncJudge(); H._midOn = false; H.updateMid(stepId); H.watchStatus(); H.syncPts(); setTimeout(() => H.updatePlace(), 300); });
+    after('renderAnswerDesk', function () { H.mount(); H.syncJudge(); H.syncPts(); });
     after('renderUnifiedConsole', function () {
         const v = document.getElementById('host-control-view');
         if (v) v.classList.toggle('hc-hint-first', S.currentStepId === 2 && !!v.querySelector('.mans-hint-next'));
     });
     after('renderParticipantsPage', function (players) { H.addScoreControls(players); });
-    after('updatePlayerList', function (players) { H.mount(); H.watchStatus(); H.updateTop3(players); });
+    after('updatePlayerList', function (players) { H.mount(); H.watchStatus(); H.updateTop3(players); H.syncPts(); });
     after('setupUnifiedToggle', function () { H.mount(); });
 })();
