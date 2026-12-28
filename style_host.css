@@ -3581,8 +3581,8 @@ input:checked+.pro-slider:before {
     background: rgba(255, 255, 255, 0.1);
 }
 
-/* 1人の答えを判定している間は出さない（hc-judging-one） */
-#host-control-view:not(.hc-judging-one) #console-btn-phase-main { display: block !important; }
+/* 1人の答えを判定している間（hc-judging-one）と、パネルの盤を遊んでいる間（pb-play — 2026-12-28 「…」の中へ）は出さない */
+#host-control-view:not(.hc-judging-one):not(.pb-play) #console-btn-phase-main { display: block !important; }
 
 .console-player-list-area {
     width: 100%;
