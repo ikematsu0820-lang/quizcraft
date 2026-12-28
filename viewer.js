@@ -1125,9 +1125,11 @@ window.App.Viewer = {
                         // 記号の色札は正解の地の色とぶつかる（水色の正解にオレンジのD — テスター61）ので、地の色を抜いた字の色に
                         if (prefix) { prefix.style.color = 'var(--th-good-text, #1a1000)'; prefix.style.setProperty('--cp', 'rgba(0, 0, 0, 0.55)'); if (!App.NoChoiceTag(q, App.Viewer.config)) prefix.style.display = ''; }
                     } else {
-                        el.style.opacity = '0.32';
+                        // 暗くするのは中身だけ — あとで右に付く選んだ人の名前は読めるように（2026-12-28 持ち主「誰が何を選んだか」）
+                        el.style.opacity = '1';
+                        el.style.filter = '';
+                        [...el.children].forEach(c => { c.style.opacity = '0.32'; c.style.filter = 'grayscale(70%) brightness(0.5)'; });
                         el.style.background = 'rgba(20,20,20,0.85)';
-                        el.style.filter = 'grayscale(70%) brightness(0.5)';
                         el.style.border = '1px solid rgba(255,255,255,0.08)';
                         el.style.boxShadow = 'none';
                         el.style.transform = 'scale(1)';
