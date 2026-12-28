@@ -106,6 +106,7 @@ App.RulePanel = {
         this.renderCorrect(document.getElementById('creator-inline-correct'));
         this.renderWrong(document.getElementById('creator-inline-wrong-body'));
         this.renderPanel();
+        this.appendHostPts(document.getElementById('creator-inline-correct'));
         this.renderWin(document.getElementById('creator-inline-gametype'));
         this.renderTime(document.getElementById('creator-inline-timelimit'));
         [['creator-inline-mode-body', 'fmt'], ['creator-inline-correct', 'correct'], ['creator-inline-wrong-body', 'wrong'], ['creator-inline-gametype', 'win'], ['creator-inline-timelimit', 'time']]
@@ -360,6 +361,7 @@ App.RulePanel = {
         }
         const cor = document.getElementById('creator-inline-correct');
         if (cor) cor.innerHTML = `${this.head('配点')}${this.row('正解', this.num('rp-uniform', pts, '点', { min: 0 }))}`;
+        this.appendHostPts(cor);
         const tm = document.getElementById('creator-inline-timelimit');
         if (tm) {
             tm.innerHTML = `${this.head('時間')}${k === 'relay' ? this.row('1人', this.num('rp-answer-sec', Number(conf.answerSec) || 10, '秒', { min: 1 }))
@@ -373,6 +375,38 @@ App.RulePanel = {
         on('rp-t-secs', (el) => { conf.timeLimitSeconds = this.readNum(el, 10, 1, 3600); });
         this.arrange();
         this.applyView();
+    },
+
+    // ---------------------------------------------------------
+    // 司会者の点の札（どの形式でも点の見出しの最後に）— あり の時だけ司会者の画面に札が出る
+    //   配点「司会が決める」の時は札がいつも要るので、なし／あり は出さず札の点だけ
+    // ---------------------------------------------------------
+    appendHostPts: function (box) {
+        const conf = this._conf, RE = this.RE(), ctx = this.ctx();
+        if (!box || !RE.can('hostPts', ctx, conf).ok) return;
+        const forced = conf.scoreType === 'host';
+        const list = RE.hostChips(conf);
+        const on = !!list;
+        const txt = (list || []).map(n => RE.chipText(n)).join(' ');
+        const html = (forced ? '' : this.row('その場の点', this.select('rp-host-on', [{ v: 'off', t: 'なし' }, { v: 'on', t: '札を出す' }], on ? 'on' : 'off')))
+            + (on ? this.row('点の札', `<input type="text" id="rp-host-pts" value="${txt}" inputmode="text" autocomplete="off" style="${this.SEL}">`) : '');
+        const wrap = document.createElement('div');
+        wrap.className = 'rp-host-pts';
+        wrap.innerHTML = html;
+        box.appendChild(wrap);
+        const sel = wrap.querySelector('#rp-host-on');
+        if (sel) sel.onchange = () => {
+            if (sel.value === 'on') conf.hostPts = RE.hostChips({ scoreType: 'host', uniformPts: conf.uniformPts });
+            else delete conf.hostPts;
+            this.changed();
+        };
+        const inp = wrap.querySelector('#rp-host-pts');
+        if (inp) inp.onchange = () => {
+            const v = RE.parseChips(inp.value);
+            conf.hostPts = v.length ? v : RE.hostChips({ scoreType: 'host', uniformPts: conf.uniformPts });
+            inp.value = conf.hostPts.map(n => RE.chipText(n)).join(' ');
+            this.soft();
+        };
     },
 
     changed: function () {
@@ -428,7 +462,7 @@ App.RulePanel = {
         out.push([who, ctx.isPanel ? '口頭' : how].filter(Boolean).join('・'));
         if (!['timerace', 'territory', 'survival'].includes(c.gameType)) {
             const st = c.scoreType;
-            out.push(this.panelOwnPts(ctx) ? (c.panelScore === 'count' && !ctx.panelBoard ? '枚数' : 'マスの点') : st === 'bet' ? '賭ける' : st === 'ranked' ? '早い人ほど高得点' : st === 'near' ? '近い順' : st === 'time' ? '残り秒数' : st === 'hint' ? '少ないヒントほど高得点' : st === 'pos' ? '順位ごとの点'
+            out.push(this.panelOwnPts(ctx) ? (c.panelScore === 'count' && !ctx.panelBoard ? '枚数' : 'マスの点') : st === 'host' ? '司会が決める' : st === 'bet' ? '賭ける' : st === 'ranked' ? '早い人ほど高得点' : st === 'near' ? '近い順' : st === 'time' ? '残り秒数' : st === 'hint' ? '少ないヒントほど高得点' : st === 'pos' ? '順位ごとの点'
                 : st === 'first' ? `先着${parseInt(c.firstN) || 1}人` : `${(c.uniformPts !== undefined && c.uniformPts !== '') ? c.uniformPts : 1}点`);
         }
         const loss = Number(c.wrongDeduct) || (c.mode === 'buzz' ? Number(c.buzzDeduct) || 0 : 0);
@@ -676,14 +710,21 @@ App.RulePanel = {
             .concat(RE.can('scorePos', ctx).ok ? [{ value: 'pos', label: '順位ごと' }] : [])
             .concat(RE.can('scoreNear', ctx).ok ? [{ value: 'near', label: '近い順' }] : [])
             .concat(RE.can('scoreDiff', ctx).ok ? [{ value: 'diff', label: '差で点' }] : [])
-            .concat(RE.can('scoreBet', ctx).ok && !ctx.nearPin ? [{ value: 'bet', label: '賭ける' }] : []);
+            .concat(RE.can('scoreBet', ctx).ok && !ctx.nearPin ? [{ value: 'bet', label: '賭ける' }] : [])
+            // 司会が決める — 〇✕は正解の数だけ数え、点は司会者の画面の点の札で入れる（2026-12-28 持ち主）
+            .concat(RE.can('scoreHost', ctx, conf).ok ? [{ value: 'host', label: '司会が決める' }] : []);
         const isRanked = ['ranked', 'time'].includes(conf.scoreType) && types.some(t => t.value === conf.scoreType);
         const st = isRanked ? conf.scoreType : (types.some(t => t.value === conf.scoreType) ? conf.scoreType : 'uniform');
         conf.scoreType = st;
         const numSel = (id, list, val, unit) => this.select(id, list.map(n => ({ v: n, t: `${n}${unit}` })), val);
 
         let basic = '';
-        if (st === 'uniform') {
+        if (st === 'host') {
+            // 点の札（appendHostPts）だけ。部分点・ボーナスは入らないので出さない
+            box.innerHTML = `${this.head('配点')}${this.tiles('scoreType', types, st)}`;
+            box.querySelectorAll('[data-rp="scoreType"]').forEach(b => { b.onclick = () => { conf.scoreType = b.dataset.val; this.changed(); }; });
+            return;
+        } else if (st === 'uniform') {
             const v = conf.uniformPts !== undefined && conf.uniformPts !== '' ? conf.uniformPts : '';
             // 何に点が入るかを名前で — 数字予想は一番近い人、多答は答え1つごと（2026-12-24 確認 4・7）
             const lbl = ctx.nearPin ? '一番近い人' : ctx.isMulti && !ctx.isPanel ? '1つ当てるごと' : '正解';
@@ -760,6 +801,8 @@ App.RulePanel = {
         box.querySelectorAll('[data-rp="scoreType"]').forEach(b => {
             b.onclick = () => {
                 conf.scoreType = b.dataset.val;
+                // 司会が決める: 札の点がまだ無ければ、今の一律の点の ＋・− から
+                if (conf.scoreType === 'host' && !(Array.isArray(conf.hostPts) && conf.hostPts.length)) conf.hostPts = RE.hostChips({ scoreType: 'host', uniformPts: conf.uniformPts });
                 // 近い順は、表より下の人は0点から（〇は点が入る人だけ）。早い人ほど高得点とは同じ形式で並ばないので、表を共用する
                 if (conf.scoreType === 'near') conf.rankOtherPts = 0;
                 this.changed();
@@ -837,7 +880,7 @@ App.RulePanel = {
         // サバイバル（ミスの回数で競う）・タイムレース（正解数で競う）は点を引かないので、減点の欄は出さない（選べない物は出さない）
         const noLoss = conf.gameType === 'survival' || conf.gameType === 'timerace';
         // 賭ける時は、賭けた点がそのまま減る（減点の欄は出さない）
-        const deduct = noLoss || conf.scoreType === 'bet' || !RE.can('wrongDeduct', ctx).ok ? '' : this.row('減点', this.num('rp-deduct', loss, '点', { zero: 'なし' }));
+        const deduct = noLoss || conf.scoreType === 'bet' || conf.scoreType === 'host' || !RE.can('wrongDeduct', ctx).ok ? '' : this.row('減点', this.num('rp-deduct', loss, '点', { zero: 'なし' }));
         const survival = conf.gameType === 'survival' ? this.row('サバイバル', `<p class="rp-fixed"><b>ミス1回</b></p>`) : '';
         // 判定の決まり（2026-12-14）— 無解答の点（一斉で減点がある時だけ）・部分点の人をミスに数えるか（数える勝ち方の時だけ）
         let judge = '';

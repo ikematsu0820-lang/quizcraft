@@ -457,6 +457,20 @@
 #host-control-view .hc-judge-ok { background: #15803d; }
 #host-control-view .hc-judge-ng { background: #c62828; }
 
+/* 点の札（ルールの「その場の点」・配点「司会が決める」のセットだけ — host_console.js syncPts）: 名前を選んで点を押す */
+#host-control-view .hc-pts { display: flex; flex-direction: column; gap: 8px; margin: 0 auto; }
+#host-control-view .hc-pts.hidden { display: none; }
+#host-control-view .hc-pts-who { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+#host-control-view .hc-pts-who::-webkit-scrollbar { display: none; }
+#host-control-view .hc-pts button {
+    flex: none; min-height: 44px; padding: 0 14px; border: none; border-radius: 8px; background: var(--qc-s1); color: var(--qc-sub);
+    font-size: var(--fs-sm); font-weight: 400; white-space: nowrap; cursor: pointer; box-shadow: none;
+}
+#host-control-view .hc-pts-who button.on { background: var(--qc-s3); color: var(--qc-text); font-weight: 500; }
+#host-control-view .hc-pts-val { display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: 6px; }
+#host-control-view .hc-pts-val button { background: var(--qc-s2); color: var(--qc-text); font-size: var(--fs-md); font-weight: 500; }
+#host-control-view .hc-pts button:active { filter: brightness(1.15); }
+
 /* ---------- 待合室（第1問の前・host_lobby.js） ---------- */
 #host-lobby { display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 608px; margin: 0 auto; color: var(--qc-text); box-sizing: border-box; }
 #host-lobby .hl-top { display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 0; }
