@@ -553,17 +553,28 @@ App.CreatorMobile = {
         if (!row) {
             row = document.createElement('label');
             row.id = 'cm-note-row';
-            row.innerHTML = '<span>解説</span><input type="text" class="cm-note-in" placeholder="" autocomplete="off" enterkeyhint="done">';
-            row.querySelector('input').addEventListener('input', (e) => {
+            // 長い解説も全文見えるよう、折り返す欄にして中身の高さに合わせる（前は1行の欄で横に切れていた 2026-12-28 持ち主）
+            row.innerHTML = '<span>解説</span><textarea class="cm-note-in" rows="1" placeholder="" autocomplete="off" enterkeyhint="done"></textarea>';
+            const ta = row.querySelector('textarea');
+            ta.addEventListener('input', (e) => {
+                this.fitNote(e.target);
                 const s = document.querySelector('#creator-outside-opts [data-rvq="commentary"]');
                 if (!s) return;
                 s.value = e.target.value;
                 s.dispatchEvent(new Event('input', { bubbles: true }));
             });
+            // 改行キーは今まで通り書き終わり（1行の欄と同じ動き）
+            ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing && !e.shiftKey) { e.preventDefault(); ta.blur(); } });
         }
-        const inp = row.querySelector('input');
+        const inp = row.querySelector('textarea');
         if (document.activeElement !== inp) inp.value = src.value;
+        requestAnimationFrame(() => this.fitNote(inp)); // 画面に置かれてから高さを測る
         return row;
+    },
+    fitNote: function (ta) {
+        if (!ta || !ta.isConnected) return;
+        ta.style.height = 'auto';
+        ta.style.height = ta.scrollHeight + 2 + 'px';
     },
     openPlus: function () {
         let sh = document.getElementById('cm-plus-sheet');
@@ -1549,7 +1560,7 @@ App.CreatorInput = {
         if (plus) want.push(plus); // 項目の「＋ ◯◯を追加」と並べると紛らわしいので、右の端に
         // 解説は、書いてある時・書いている時だけ欄を出す。ほかは「＋ ◯◯を追加」の横に「＋ 解説を追加」（2026-12-12 持ち主の案）
         let note = M && M.plainForm() ? M.noteRow() : null;
-        const noteIn = note && note.querySelector('input');
+        const noteIn = note && note.querySelector('textarea');
         const showNote = !!(note && (noteIn.value.trim() || M._noteOpen || document.activeElement === noteIn || (window.App.EditDock && window.App.EditDock.target === noteIn)));
         if (note && !showNote) {
             let nb = document.getElementById('cm-note-add-btn');
@@ -1561,7 +1572,7 @@ App.CreatorInput = {
                 nb.onclick = () => {
                     M._noteOpen = true;
                     this.arrangeListControls(true);
-                    const inp = document.querySelector('#cm-note-row input');
+                    const inp = document.querySelector('#cm-note-row textarea');
                     if (!inp) return;
                     if (window.App.EditDock && window.App.EditDock.open) window.App.EditDock.open(inp); else inp.focus();
                 };
@@ -1915,7 +1926,7 @@ document.addEventListener('DOMContentLoaded', () => {
  *   最初は画面の一番上に出して入力を始め（端末が画面を動かさない）、キーボードが出たらその真上へ移す
  * ------------------------------------------------------- */
 window.App.EditDock = {
-    SEL: '#creator-view.cm-on.cm-edit :is(#creator-form-container textarea.choice-text-input, #creator-form-container textarea.row-input, #creator-form-container .pb-row input[type="text"], #cm-note-row input, #creator-outside-opts :is(input[type="text"], textarea)[id$="-answer"])',
+    SEL: '#creator-view.cm-on.cm-edit :is(#creator-form-container textarea.choice-text-input, #creator-form-container textarea.row-input, #creator-form-container .pb-row input[type="text"], #cm-note-row textarea, #creator-outside-opts :is(input[type="text"], textarea)[id$="-answer"])',
     target: null,
 
     init: function () {

@@ -124,6 +124,7 @@ run slide_flow "札: スライドショー | 開始前の切り替え false | �
 run slide_noreveal "書く×全員: 問題3 間1\.[01]/1\.[01] 第◯問=1 正解の画面 false 点=1,0 最後=最終結果へ | 口頭×順番: 問題3 間1\.[456]/1\.[456] 第◯問=1 正解の画面 false 点=1,0 最後=最終結果へ 〇=true"
 run creator_reset "前: bulk/wrong/書く欄なし | 次のセット: home/main/書く欄 | 開いたセット: home/main/書く欄"
 run creator_open_other "Bを開く: 欄「」見出し「」未保存=false | 書きかけのあとA: 欄「」見出し「」未保存=false"
+run note_wrap "連想: textarea 全文=true 複数行=true 画面内=true | 書き足し: 伸びた=true 写る=true | 短い: 高さ42 | 一問一答: textarea 全文=true 複数行=true 画面内=true"
 run win_short "主=2問×1点では届かない 3点=なし 2点=2問×2点では届かない 詳細=2問×2点では届かない"
 run bet "max 3,3,3,3,10 | lobby 日本史 / 持ち点 0点・3点まで | 3点まで > 3点 賭けました | count 2 / 3 | pts あなた:3 赤井:3 青木:0 | q2 true/-/第2問 0 / 3"
 PENS=otetski run buzz_wrong_self "otetski 並びなし: answerer=undefined | 自分のボタン: (ボタンなし)"
