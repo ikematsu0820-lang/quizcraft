@@ -277,7 +277,7 @@ App.Roulette = {
         const send = document.createElement('button');
         send.type = 'button';
         send.className = 'btn-block btn-disabled';
-        send.textContent = '決定';
+        send.textContent = '送信'; // 並べ替え・順位予想と同じ言葉（2026-12-28 持ち主）
         row.appendChild(send);
         box.appendChild(row);
         const RE = window.App && window.App.RuleEngine;
