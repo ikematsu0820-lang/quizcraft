@@ -126,7 +126,8 @@ App.Roulette = {
     odds: function (conf, ans) {
         const b = this.board(conf), g = this.groupOf(b, ans);
         if (!g || !b.items.length) return null;
-        return Math.max(1.1, Math.floor(b.items.length / g.of.length * 10) / 10);
+        const cap = (App.RankPick && App.RankPick.ODDS_MAX) || 100; // 競馬と同じ上限（2026-12-28）
+        return Math.min(cap, Math.max(1.1, Math.floor(b.items.length / g.of.length * 10) / 10));
     },
     // 決まった点
     pts: function (conf, ans) {
@@ -148,19 +149,55 @@ App.Roulette = {
     // ---------------------------------------------------------
     // 作る画面（rank_pick.js の券種の箱の代わりに出す）
     // ---------------------------------------------------------
+    // 盤を表で直すための形（書き方のまま。名前の無い行は1行のまま — 「0 1 2 …」を37行にしない）
+    rawOf: function (text) {
+        const tiers = [];
+        let cur = null;
+        String(text || '').split(/\r?\n/).forEach(line => {
+            const l = line.trim();
+            if (!l) return;
+            if (/^[#＃]/.test(l)) {
+                const m = l.replace(/^[#＃]\s*/, '').normalize('NFKC').match(/^(.*?)\s*(\d+)\s*点?$/);
+                cur = { name: (m ? m[1] : l.replace(/^[#＃]\s*/, '')).trim(), pts: m ? Number(m[2]) : 1, rows: [] };
+                tiers.push(cur);
+                return;
+            }
+            if (!cur) { cur = { name: '', pts: 1, rows: [] }; tiers.push(cur); }
+            const c = l.search(/[:：]/);
+            cur.rows.push(c > 0 ? { name: l.slice(0, c).trim(), items: l.slice(c + 1).trim() } : { name: '', items: l });
+        });
+        return tiers;
+    },
+    textFrom: function (tiers) {
+        return tiers.map((t, i) => [`# ${String(t.name || '').trim() || `${i + 1}段目`} ${Math.max(1, Number(t.pts) || 1)}`]
+            .concat(t.rows.filter(r => String(r.items || '').trim()).map(r => { const n = String(r.name || '').replace(/[:：#＃\n]/g, '').trim(); const it = String(r.items).replace(/\s+/g, ' ').trim(); return n ? `${n}: ${it}` : it; }))
+            .join('\n')).join('\n');
+    },
+
+    // ---------------------------------------------------------
+    // 作る画面（rank_pick.js の券種の箱の代わりに出す）
+    //   盤は表で直す（2026-12-28 持ち主。前は「# 東西 5」の書き方をそのまま打つ欄だった）
+    //   段ごとに「段の名前・点」、その下に「まとまり・項目」の行。まとまりの無い段は全部の項目が1つずつ
+    // ---------------------------------------------------------
     renderEditor: function (C, box) {
         const D = window.App.Data;
         const conf = (D && D.currentConfig) || {};
         if (typeof conf.rlText !== 'string') conf.rlText = this.PRESETS[0][1];
-        const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-        const b = this.board(conf);
-        const cur = C._rlAns || '';
+        const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        const I = (n) => window.App.Icons ? window.App.Icons.svg(n, 16) : '';
         const preset = this.PRESETS.find(p => p[1] === conf.rlText);
+        let raw = this.rawOf(conf.rlText);
+        const ansHtml = () => { const b = this.board(conf), v = C._rlAns || ''; return `<option value="">-</option>${b.items.map(n => `<option value="${esc(n)}"${n === v ? ' selected' : ''}>${esc(n)}</option>`).join('')}`; };
+        const tableHtml = () => raw.map((t, ti) => `<div class="rl-t" data-t="${ti}">
+                <div class="rl-t-head"><input type="text" class="rl-t-name" value="${esc(t.name)}" placeholder="段の名前" aria-label="段の名前"><input type="number" class="rl-t-pts" min="1" value="${Math.max(1, Number(t.pts) || 1)}" aria-label="点"><span class="rl-t-unit">点</span><button type="button" class="rl-x" data-del-t aria-label="段を消す">${I('trash')}</button></div>
+                ${t.rows.length ? t.rows.map((r, ri) => `<div class="rl-r" data-r="${ri}"><input type="text" class="rl-r-name" value="${esc(r.name)}" placeholder="まとまり" aria-label="まとまり"><textarea class="rl-r-items grow-ta" rows="1" placeholder="項目" aria-label="項目">${esc(r.items)}</textarea><button type="button" class="rl-x" data-del-r aria-label="行を消す">${I('wrong')}</button></div>`).join('')
+                    : '<div class="rl-r rl-all">全部の項目を1つずつ</div>'}
+                <button type="button" class="rl-add" data-add-r>${I('plus')}まとまり</button>
+            </div>`).join('') + `<button type="button" class="rl-add rl-add-t" data-add-t>${I('plus')}段</button>`;
         box.innerHTML = `<span class="pb-style-lbl">盤</span>
             <div class="seg-ctl rl-presets">${this.PRESETS.map(([n]) => `<button type="button" data-rl="${esc(n)}" class="${preset && preset[0] === n ? 'on' : ''}">${esc(n)}</button>`).join('')}</div>
-            <textarea id="rl-board" class="grow-ta rl-board" rows="6" spellcheck="false">${esc(conf.rlText)}</textarea>
-            <div class="rl-tiers">${b.tiers.map(t => `<span><b>${esc(t.name)}</b>${t.groups.length}</span>`).join('')}</div>
-            <label class="rl-ans-row"><span class="pb-style-lbl">正解</span><select id="rl-ans"><option value="">-</option>${b.items.map(n => `<option value="${esc(n)}"${n === cur ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>`;
+            <div class="rl-grid">${tableHtml()}</div>
+            <label class="rl-ans-row"><span class="pb-style-lbl">正解</span><select id="rl-ans">${ansHtml()}</select></label>`;
         const sel = box.querySelector('#rl-ans');
         sel.onchange = () => { C._rlAns = sel.value; const CI = window.App.CreatorInput; if (CI && CI.sectionLabels) CI.sectionLabels(); };
         box.querySelectorAll('[data-rl]').forEach(btn => { btn.onclick = () => {
@@ -169,20 +206,46 @@ App.Roulette = {
             conf.rlText = p[1];
             this.renderEditor(C, box);
         }; });
-        const ta = box.querySelector('#rl-board');
-        let t = null;
-        ta.oninput = () => {
-            conf.rlText = ta.value;
-            clearTimeout(t);
-            // 打つたびに盤の段と正解の候補を合わせる（欄はそのまま）
-            t = setTimeout(() => {
-                const nb = this.board(conf);
-                const tiers = box.querySelector('.rl-tiers');
-                if (tiers) tiers.innerHTML = nb.tiers.map(x => `<span><b>${esc(x.name)}</b>${x.groups.length}</span>`).join('');
-                const s = box.querySelector('#rl-ans');
-                if (s) { const v = C._rlAns || ''; s.innerHTML = `<option value="">-</option>${nb.items.map(n => `<option value="${esc(n)}"${n === v ? ' selected' : ''}>${esc(n)}</option>`).join('')}`; }
+        const grid = box.querySelector('.rl-grid');
+        const fit = () => requestAnimationFrame(() => { if (window.App.GrowText && grid.isConnected) window.App.GrowText.fitAll(grid); });
+        fit();
+        // 表を読んで書き方に戻し、正解の候補とひな形の印を合わせる（欄はそのまま — 打っている途中の欄を作り直さない）
+        let tm = null;
+        const sync = () => {
+            conf.rlText = this.textFrom(raw);
+            clearTimeout(tm);
+            tm = setTimeout(() => {
+                const s2 = box.querySelector('#rl-ans');
+                if (s2) s2.innerHTML = ansHtml();
                 box.querySelectorAll('[data-rl]').forEach(x => x.classList.toggle('on', (this.PRESETS.find(p => p[0] === x.dataset.rl) || [])[1] === conf.rlText));
             }, 250);
+        };
+        const redraw = () => { grid.innerHTML = tableHtml(); sync(); fit(); };
+        grid.oninput = (e) => {
+            const el = e.target, tEl = el.closest('.rl-t'), rEl = el.closest('.rl-r');
+            const t = tEl && raw[Number(tEl.dataset.t)];
+            if (!t) return;
+            if (el.classList.contains('rl-t-name')) t.name = el.value;
+            else if (el.classList.contains('rl-t-pts')) t.pts = Math.max(1, parseInt(el.value) || 1);
+            else if (rEl && t.rows[Number(rEl.dataset.r)]) {
+                const r = t.rows[Number(rEl.dataset.r)];
+                if (el.classList.contains('rl-r-name')) r.name = el.value; else r.items = el.value;
+            }
+            sync();
+        };
+        grid.onclick = (e) => {
+            const btn = e.target.closest('button');
+            if (!btn) return;
+            const tEl = btn.closest('.rl-t'), ti = tEl ? Number(tEl.dataset.t) : -1;
+            if (btn.hasAttribute('data-add-t')) raw.push({ name: '', pts: 1, rows: [{ name: '', items: '' }] });
+            else if (btn.hasAttribute('data-del-t')) raw.splice(ti, 1);
+            else if (btn.hasAttribute('data-add-r')) raw[ti].rows.push({ name: '', items: '' });
+            else if (btn.hasAttribute('data-del-r')) raw[ti].rows.splice(Number(btn.closest('.rl-r').dataset.r), 1);
+            else return;
+            redraw();
+            const f = btn.hasAttribute('data-add-t') ? grid.querySelector('.rl-t:last-of-type .rl-t-name') : btn.hasAttribute('data-add-r') ? grid.querySelectorAll(`.rl-t[data-t="${ti}"] .rl-r-name`) : null;
+            const target = f && (f.length !== undefined ? f[f.length - 1] : f);
+            if (target) target.focus();
         };
     },
 
@@ -206,7 +269,7 @@ App.Roulette = {
         const stk = document.createElement('div');
         stk.className = 'rp-stake';
         stk.hidden = !stake;
-        stk.innerHTML = '<span class="rp-stake-k">賭ける点</span><button type="button" class="rp-stake-b" data-d="-1" aria-label="1点減らす">−</button><b class="rp-stake-v">1</b><button type="button" class="rp-stake-b" data-d="1" aria-label="1点増やす">＋</button><span class="rp-stake-x"></span>';
+        stk.innerHTML = RP.stakeHtml();
         box.appendChild(stk);
         const row = document.createElement('div');
         row.className = 'player-control-row';
@@ -218,7 +281,7 @@ App.Roulette = {
         box.appendChild(row);
         const RE = window.App && window.App.RuleEngine;
         const max = () => (RE && RE.betMax ? RE.betMax(rc, st.have) : 3);
-        stk.querySelectorAll('.rp-stake-b').forEach(x => { x.onclick = () => { if (st.done) return; st.v = Math.max(1, Math.min(max(), st.v + Number(x.dataset.d))); paint(); }; });
+        RP.wireStake(stk, () => st.v, (v) => { st.v = v; }, max, () => st.done, () => paint());
         if (stake && window.db && roomId && playerId) window.db.ref(`rooms/${roomId}/players/${playerId}/periodScore`).once('value', sn => { st.have = Number(sn.val()) || 0; st.v = Math.min(st.v, max()); if (box.isConnected) paint(); });
         const ansOf = (t, g) => `${t}:${g}`;
         const paint = () => {
@@ -245,7 +308,7 @@ App.Roulette = {
             }; });
             stk.querySelector('.rp-stake-v').textContent = String(st.v);
             const x = st.pick && stake ? this.odds(rc, st.pick) : null;
-            stk.querySelector('.rp-stake-x').textContent = x ? `×${x} → ${Math.round(st.v * x)}点` : '';
+            stk.querySelector('.rp-stake-x').textContent = RP.stakeText(st.v, x);
             wrap.hidden = st.done; stk.hidden = !stake || st.done; row.hidden = st.done;
             box.classList.toggle('rp-done', st.done);
             const ok = !!st.pick && !st.done;
@@ -258,10 +321,11 @@ App.Roulette = {
             st.done = true;
             paint();
             const ref = window.db && roomId && playerId ? window.db.ref(`rooms/${roomId}/players/${playerId}`) : null;
-            const go = () => { if (typeof submitAnswer === 'function') submitAnswer(roomId, playerId, st.pick); };
+            // 張った所を書いたら、届くのを待たずに答えも送る（同じ端末の書き込みは順に届く — 前は待つ間の1〜2秒まっ暗だった 2026-12-28 持ち主）
             const upd = { rpBet: 'rl' };
             if (stake) upd.rpStake = st.v;
-            if (ref) ref.update(upd).then(go, go); else go();
+            if (ref) ref.update(upd);
+            if (typeof submitAnswer === 'function') submitAnswer(roomId, playerId, st.pick);
         };
         paint();
     },

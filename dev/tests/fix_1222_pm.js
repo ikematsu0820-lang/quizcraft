@@ -70,7 +70,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
       const box = document.createElement('div'); box.id = 'fx-box'; view.appendChild(box);
       box.innerHTML = `<div class="pl-ans pl-ans-mine"><span class="pl-ans-t">ABCD</span></div>
         <div id="player-panelboard"><button class="pbp-panel ok own" style="--own:#ef4444"><span class="pbp-no">1</span></button></div>
-        <div class="sort-seq-container rp-podium" style="display:flex">${[1, 2, 3].map(i => `<div class="sort-seq-slot on"><i>${i}</i><b>${'ABC'[i - 1]}</b><span>とても長い名前の候補 ${i}</span></div>`).join('')}</div>`;
+        <div class="sort-seq-container" style="display:flex">${[1, 2, 3].map(i => `<div class="sort-seq-slot on"><i>${i}</i><b>${'ABC'[i - 1]}</b><span>とても長い名前の候補 ${i}</span></div>`).join('')}</div>`;
       const mine = getComputedStyle(box.querySelector('.pl-ans-mine')).backgroundColor;
       const panel = getComputedStyle(box.querySelector('.pbp-panel')).backgroundColor;
       const slots = [...box.querySelectorAll('.sort-seq-slot')].map(s => { const i = s.querySelector('i').getBoundingClientRect(); const r = s.getBoundingClientRect(); return i.bottom <= r.bottom + 1 && s.scrollHeight <= s.clientHeight + 1 ? 'OK' : 'はみ出し'; });

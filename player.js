@@ -828,9 +828,11 @@ function startPlayerListener(roomId, playerId) {
         localStatus = st;
         syncPlayerMonitor(roomId, !!st.playerMonitor);
 
+        // 問題は先に取っておく（第◯問の表示の間や、前の問題のうちに次の問題を）— 出た瞬間にすぐ描く
+        //   （前は問題が出てから取りに行き、届くまでの1〜2秒、解答者の画面がまっ暗だった 2026-12-28 持ち主）
+        if (typeof st.qIndex === 'number') { plQPrefetch(roomId, st.qIndex); plQPrefetch(roomId, st.qIndex + 1); }
         if (['answering', 'question', 'answer', 'reveal_q', 'reveal_correct'].includes(st.step)) {
-            window.db.ref(`rooms/${roomId}/questions/${st.qIndex}`).once('value', qSnap => {
-                const q = qSnap.val();
+            plQGet(roomId, st.qIndex, q => {
                 if (q) {
                     currentQuestion = q;
                     // テーマの主の色だけを解答端末にも（書体と地は端末の見やすさを優先して変えない）
@@ -859,6 +861,29 @@ function startPlayerListener(roomId, playerId) {
             });
         }
         updateUI();
+    });
+}
+
+// 問題の取り置き（部屋ごと・問題の番号ごと）— plQGet は取ってあればすぐ返し、裏で取り直して変わっていればもう一度返す
+const _qCache = {};
+const _qWait = {};
+function plQPrefetch(roomId, qi) {
+    const k = `${roomId}|${qi}`;
+    if (!window.db || !roomId || _qCache[k] || _qWait[k]) return;
+    _qWait[k] = true;
+    window.db.ref(`rooms/${roomId}/questions/${qi}`).once('value', snap => { delete _qWait[k]; const q = snap.val(); if (q) _qCache[k] = { j: JSON.stringify(q) }; }, () => { delete _qWait[k]; });
+}
+function plQGet(roomId, qi, cb) {
+    const k = `${roomId}|${qi}`;
+    const had = _qCache[k];
+    if (had) cb(JSON.parse(had.j)); // 毎回新しい物を渡す（描く側が中身を書き換えても取り置きは変わらない）
+    window.db.ref(`rooms/${roomId}/questions/${qi}`).once('value', snap => {
+        const q = snap.val();
+        if (!q) { if (!had) cb(null); return; }
+        const j = JSON.stringify(q);
+        if (had && had.j === j) return;
+        _qCache[k] = { j };
+        cb(q);
     });
 }
 
@@ -1933,9 +1958,32 @@ function describeMyAnswer(ans) {
     }
     if (q.type === 'sort' && typeof ans === 'string') {
         const RPk = window.App.RankPick;
-        return sortOrderText(ans, null, !!(q.rp && q.rp !== 'hb' && RPk && RPk.unorderedFor && RPk.unorderedFor(q, localPlayerData && localPlayerData.rpBet)));
+        // 予想は、券種（ルーレットは張った所）と賭けた点も（前は札が空・券種と点が出なかった 2026-12-28 持ち主）
+        const head = plBetHead(q, localPlayerData);
+        if (q.rp === 'rl' && RPk) return `${head}<span class="sort-res-list"><span class="sort-res-item"><span>${esc(RPk.ansText(q, ans))}</span></span></span>`;
+        return head + sortOrderText(ans, null, !!(q.rp && q.rp !== 'hb' && RPk && RPk.unorderedFor && RPk.unorderedFor(q, localPlayerData && localPlayerData.rpBet)));
     }
     return esc(ans);
+}
+
+// 予想の札の上の行 — 券種・倍率・賭けた点（「3連単 ×100 ・ 5点」）。ルーレットは倍率と点だけ
+function plBetHead(q, p) {
+    const RPk = window.App && window.App.RankPick;
+    if (!q || !q.rp || q.rp === 'hb' || !RPk) return '';
+    const esc = (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    const stakeOn = RPk.stakeOn(roomConfig, q);
+    const ans = p && p.lastAnswer;
+    let name = '', x = null;
+    if (q.rp === 'rl') { x = stakeOn && window.App.Roulette ? window.App.Roulette.odds(roomConfig, ans) : null; }
+    else {
+        const key = RPk.betKeyOf(q, p && p.rpBet);
+        const b = key && RPk.bet(key, RPk.topN(q, roomConfig), (q.c || []).length);
+        name = b ? b.name : '';
+        x = stakeOn && key ? RPk.odds(q, key, ans) : null;
+    }
+    const stake = stakeOn && p && p.rpStake ? Math.max(1, Math.floor(Number(p.rpStake) || 1)) : 0;
+    const bits = [name, x ? `×${x}` : '', stake ? `${stake}点` : ''].filter(Boolean);
+    return bits.length ? `<span class="pl-bet-head">${esc(bits.join('  '))}</span>` : '';
 }
 
 function handleNormalResponseUI(p, quizArea, waitMsg) {
@@ -2122,7 +2170,11 @@ function sortOrderText(letters, mark, unordered) {
     const esc = (t) => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
     const c = (currentQuestion && currentQuestion.c) || [];
     // 予想の枠連は枠番の2けた（「36」）
-    if (/^\d+$/.test(String(letters || ''))) return `<span class="sort-res-list">${String(letters).split('').map(d => `<span class="sort-res-item"><b>${d}</b><span>枠</span></span>`).join('')}</span>`;
+    //   その枠の候補の名前も（前は「3 枠」だけ 2026-12-28）
+    if (/^\d+$/.test(String(letters || ''))) {
+        const W = window.App.RankPick ? window.App.RankPick.wakuOf(c.length) : [];
+        return `<span class="sort-res-list">${String(letters).split('').map(d => `<span class="sort-res-item"><b>${d}枠</b><span>${esc(c.filter((_, k) => String(W[k]) === d).join('・'))}</span></span>`).join('')}</span>`;
+    }
     // 1行に1つ、上から順に（矢印でつなぐと、行の切れ目で矢印だけが残って読みにくかった）
     //   mark(ch, i) … 部分点の時に、合った物 'hit'・外れた物 'miss'（外れた物だけ取り消し線）
     const rows = String(letters || '').split('').filter(ch => /[A-Z]/.test(ch)).map((ch, i) => {
@@ -2259,8 +2311,12 @@ function renderResultScreen(p) {
     const isDobR = currentQuestion.mode === 'dobon' || currentQuestion.mode === 'multi' || roomConfig.mode === 'dobon';
     // 結果は「大きな印・1語・入った点」の3つ（2026-12-22 新しい型。前は印・黒縁の札・白いカード2枚）
     const badge = (cls, word) => `<div class="result-badge ${cls}">${word}</div>`; // 試験（survival_flow）が .result-badge の文字を読む
+    // 予想（競馬・ルーレット）は「的中／ハズレ」と、券種・倍率・賭けた点（2026-12-28 持ち主）
+    const isBetQ = !!(currentQuestion.type === 'sort' && currentQuestion.rp && currentQuestion.rp !== 'hb');
+    const betHead = isBetQ ? plBetHead(currentQuestion, p) : '';
+    const betChip = betHead ? `<span class="pl-chip">${betHead}</span>` : '';
     if (p.lastResult === 'win') {
-        judgeHtml = `${PL.stamp('good')}${badge('badge-correct', isDobR ? 'セーフ' : nearD === 0 ? 'ピタリ！' : '正解')}${PL.gain(p)}`;
+        judgeHtml = `${PL.stamp('good')}${badge('badge-correct', isDobR ? 'セーフ' : nearD === 0 ? 'ピタリ！' : isBetQ ? '的中' : '正解')}${PL.gain(p)}${betChip}`;
     } else if (isNearQ && nearD !== null) {
         // 差を大きく。正解と自分の数を線の上に並べて、どれだけ離れたかを絵で
         const nearIsDate = REn.isNearDate(currentQuestion); // 日付は線の絵を出さない（数として並べられない）
@@ -2286,7 +2342,7 @@ function renderResultScreen(p) {
         // 全員で答える形で何も送らなかった人は「未解答」（前は答えていないのに「不正解」と✕ 2026-12-23 朝）
         judgeHtml = `${badge('badge-wrong', '未解答')}${PL.loss()}`;
     } else if (p.lastResult === 'lose') {
-        judgeHtml = `${PL.stamp(isDobR ? 'bomb' : 'bad')}${badge('badge-wrong', isDobR ? 'ドボン' : '不正解')}${dobWho}${PL.loss()}`;
+        judgeHtml = `${PL.stamp(isDobR ? 'bomb' : 'bad')}${badge('badge-wrong', isDobR ? 'ドボン' : isBetQ ? 'ハズレ' : '不正解')}${dobWho}${PL.loss()}${betChip}`;
     }
 
     const isMultiResult = currentQuestion.type && (currentQuestion.type.startsWith('multi') || currentQuestion.type.startsWith('ranking') || currentQuestion.type.startsWith('assoc'));

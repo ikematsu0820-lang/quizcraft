@@ -440,9 +440,20 @@ textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
 #creator-view.rp-rl label:has(#sort-shuffle-chk), #creator-view.rp-rl .cr-outside-hint { display: none; }
 .rp-bet-pick.rl-editor:not([hidden]) { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
 .rl-presets button { border-radius: 7px; }
-.rl-board { width: 100%; min-height: 9em; margin: 0; padding: 10px 12px; border: 0; border-radius: 8px; background: var(--qc-s1); color: var(--qc-text); font-family: inherit; font-size: var(--fs-sm); line-height: 1.6; resize: vertical; }
-.rl-tiers { display: flex; flex-wrap: wrap; gap: 6px; }
-.rl-tiers span { padding: 2px 10px; border-radius: 99px; background: var(--qc-s2); color: var(--qc-sub); font-size: var(--fs-xs); }
-.rl-tiers b { margin-right: 6px; color: var(--qc-text); font-weight: 500; }
+.rp-waku-tag { flex: none; margin-left: 6px; padding: 2px 8px; border-radius: 99px; background: var(--qc-s2); color: var(--qc-sub); font-size: var(--fs-xs); }
+.rl-grid { display: flex; flex-direction: column; gap: 10px; }
+.rl-t { display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: 14px; background: var(--qc-s1); }
+.rl-t-head, .rl-r { display: flex; align-items: flex-start; gap: 6px; }
+.rl-t-head { align-items: center; }
+.rl-t input, .rl-t textarea { min-width: 0; padding: 8px 10px; border: 0; border-radius: 8px; background: var(--qc-s2); color: var(--qc-text); font-family: inherit; font-size: var(--fs-sm); line-height: 1.5; }
+.rl-t-name { flex: 1; font-weight: 500; }
+.rl-t-pts { width: 4.5em; flex: none; text-align: right; }
+.rl-t-unit { flex: none; color: var(--qc-sub); font-size: var(--fs-sm); }
+.rl-r-name { flex: 0 0 7.5em; }
+.rl-r-items { flex: 1; resize: none; overflow: hidden; }
+.rl-all { padding: 8px 10px; color: var(--qc-sub); font-size: var(--fs-sm); }
+.rl-x { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border: 0; border-radius: 8px; background: transparent; color: var(--qc-sub); }
+.rl-add { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; padding: 6px 10px; border: 0; border-radius: 8px; background: transparent; color: var(--qc-sub); font-size: var(--fs-sm); }
+.rl-add-t { margin-top: 2px; }
 .rl-ans-row { display: flex; align-items: center; gap: 10px; }
 .rl-ans-row select { flex: 1; min-width: 0; padding: 8px 10px; border: 0; border-radius: 8px; background: var(--qc-s2); color: var(--qc-text); font-size: var(--fs-md); }

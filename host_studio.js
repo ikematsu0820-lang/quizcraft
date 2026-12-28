@@ -4848,10 +4848,13 @@ App.Studio = {
     _deskSelected: null,
     // 並べ替えの解答（記号の並び "ADBC" など）を、項目名の並び「東海道 → 北陸 → …」にする
     // 行に入る短い並び — 全部の項目に付いている同じ終わり（「時代」など）は省く（行で「鎌倉時…」と切れた 2026-12-22 夜）
-    sortAnswerShort: function (q, ans) {
+    //   順不同の券種（3連複・ワイドなど）は矢印でなく「・」（前は順番の予想に見えた 2026-12-28）
+    sortAnswerShort: function (q, ans, bet) {
         const rt = window.App.RankPick && window.App.RankPick.ansText(q, ans);
         if (rt) return rt;
         if (!q || !Array.isArray(q.c)) return '';
+        const RPk = window.App.RankPick;
+        const unord = !!(q.rp && q.rp !== 'hb' && RPk && RPk.unorderedFor(q, bet));
         const all = q.c.map(String);
         let suf = '';
         if (all.length > 1) {
@@ -4862,17 +4865,19 @@ App.Studio = {
             }
         }
         const marks = String(ans || '').split('');
-        return marks.map(m => { const i = m.toUpperCase().charCodeAt(0) - 65; const t = i >= 0 && i < all.length ? all[i] : m; return suf ? t.slice(0, -suf.length) : t; }).join('→');
+        return marks.map(m => { const i = m.toUpperCase().charCodeAt(0) - 65; const t = i >= 0 && i < all.length ? all[i] : m; return suf ? t.slice(0, -suf.length) : t; }).join(unord ? '・' : '→');
     },
-    sortAnswerNames: function (q, ans) {
+    sortAnswerNames: function (q, ans, bet) {
         const rt = window.App.RankPick && window.App.RankPick.ansText(q, ans);
         if (rt) return rt;
         if (!q || !Array.isArray(q.c)) return '';
+        const RPk = window.App.RankPick;
+        const unord = !!(q.rp && q.rp !== 'hb' && RPk && RPk.unorderedFor(q, bet));
         // 解答者の端末は、項目の元の並び（q.c）を A, B, C… として送る（player.js）
         const marks = String(ans || '').split('');
         const idxOf = (m) => { const k = m.toUpperCase().charCodeAt(0) - 65; return k >= 0 && k < q.c.length ? k : -1; };
         const names = marks.map(m => { const i = idxOf(m); return i >= 0 ? String(q.c[i]) : m; });
-        return names.join(' → ');
+        return names.join(unord ? '・' : ' → ');
     },
 
     // 解答オープンを「1人ずつ」: 名前の札を押すとモニターのその人の答えがめくれる。「次をめくる」は席順
@@ -5051,7 +5056,8 @@ App.Studio = {
             if (a === null || a === undefined || a === '' || !q) return '';
             if (q.type === 'choice') return ''; // 記号の札で見える
             if (typeof a === 'string' && a.startsWith('data:image')) return '手書き';
-            if (q.type === 'sort' && Array.isArray(q.c)) return this.sortAnswerShort(q, a) || String(a);
+            // ルーレットは候補（q.c）が空 — データベースは空の並びを残さないので、q.c が無くても名前に直す（前は「2:香川」2026-12-28）
+            if (q.type === 'sort' && (Array.isArray(q.c) || q.rp)) return this.sortAnswerShort(q, a, p.rpBet) || String(a);
             return Array.isArray(a) ? a.join('・') : String(a);
         };
         shown.forEach(p => {
@@ -5081,7 +5087,8 @@ App.Studio = {
                 btn.prepend(t);
             }
             // 順位予想で券種を解答者が選ぶ問題 — 名前の横に券種
-            const betName = answered && q && q.type === 'sort' && window.App.RankPick ? window.App.RankPick.betNameOf(q, p.rpBet) : '';
+            // 持ち点を賭ける時は賭けた点も（前は出なかった 2026-12-28 持ち主）
+            const betName = answered && q && q.type === 'sort' && window.App.RankPick ? window.App.RankPick.betTagOf(q, p) : '';
             if (betName) {
                 const t = document.createElement('span');
                 t.textContent = betName;
@@ -5144,11 +5151,11 @@ App.Studio = {
                 if (q && q.type === 'choice') {
                     const arr = Array.isArray(ans) ? ans : [ans];
                     txt = arr.map(a => { const i = parseInt(a); return isNaN(i) ? a : q.ox ? App.ChoiceTag(q, i) : `${App.ChoiceLabel(i, App.PrefixOf(q))}${q.c && q.c[i] ? `：${q.c[i]}` : ''}`; }).join(' / ');
-                } else if (q && q.type === 'sort' && Array.isArray(q.c)) {
+                } else if (q && q.type === 'sort' && (Array.isArray(q.c) || q.rp)) {
                     // 並べ替え — 記号（ADBC）だけだと正解と見比べにくいので、項目名を並べた順に出す
-                    txt = this.sortAnswerNames(q, ans) || ans;
+                    txt = this.sortAnswerNames(q, ans, sel.rpBet) || ans;
                     // 順位予想で券種を解答者が選ぶ問題 — どの券種で予想したか
-                    const bn = window.App.RankPick ? window.App.RankPick.betNameOf(q, sel.rpBet) : '';
+                    const bn = window.App.RankPick ? window.App.RankPick.betTagOf(q, sel) : '';
                     if (bn) txt = `${bn}：${txt}`;
                 }
                 body = `<div class="ab-text">${this._esc(String(txt))}</div>`;

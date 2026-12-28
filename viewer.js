@@ -1835,7 +1835,8 @@ window.App.Viewer = {
                 const key = RPK ? RPK.betKeyOf(q, p.rpBet) : null;
                 const b = key ? RPK.bet(key, RPK.topN(q, this.config || {}), (q.c || []).length) : null;
                 const showBet = b && (RPK.betsOf(q).length > 1 || !['tri', 'trio'].includes(key));
-                ans = (showBet ? `${b.name}\n` : '') + items.map((t, k) => b && !b.ordered ? `・${t}` : `${k + 1}  ${t}`).join('\n');
+                // ルーレットは張った所の名前だけ（前は「1 香川」と順位のような番号が付いた 2026-12-28 持ち主）
+                ans = q.rp === 'rl' ? (rt || String(ans)) : (showBet ? `${b.name}\n` : '') + items.map((t, k) => b && !b.ordered ? `・${t}` : `${k + 1}  ${t}`).join('\n');
                 sortLines = true;
             } else if (typeof ans === 'string' && ans.startsWith('data:image')) {
                 isImage = true;
@@ -2443,9 +2444,12 @@ window.App.Viewer = {
                 const rows = parseInt(d.gridRows) || 0;
                 const cols = parseInt(d.gridCols) || 0;
                 // 配置が自動で選択肢が5つ以上なら2列に（縦に並べると画面からはみ出す）
-                const autoTwo = !(rows > 0 && cols > 0) && q.type === 'choice' && !q.ox && !isRow && q.c.length > 4;
+                //   予想（競馬）の候補が7つ以上の時も2列、13以上は3列（前は10頭で行が縮み、文字の下半分が切れた 2026-12-28 持ち主）
+                const rpMany = q.type === 'sort' && !!q.rp && q.rp !== 'hb' && !isRow && q.c.length > 6;
+                const autoTwo = !(rows > 0 && cols > 0) && ((q.type === 'choice' && !q.ox && !isRow && q.c.length > 4) || rpMany);
+                const autoCols = rpMany && q.c.length > 12 ? 3 : 2;
                 const gridStyle = (rows > 0 && cols > 0) ? `display:grid; grid-template-columns: repeat(${cols}, 1fr); gap:2vh;`
-                    : autoTwo ? 'display:grid; grid-template-columns: repeat(2, 1fr); gap:2vh;' : '';
+                    : autoTwo ? `display:grid; grid-template-columns: repeat(${autoCols}, minmax(0, 1fr)); gap:2vh;` : '';
                 const cAreaStyle = isRow ? `width:${92 - rowQW}vw; box-sizing:border-box;` : '';
                 // 〇×形式: ○ を左半分、× を右半分に大きく
                 const isOx = !!q.ox && q.type === 'choice';
@@ -2581,7 +2585,16 @@ window.App.Viewer = {
         const over = () => box.scrollHeight > box.clientHeight + 1 || area.scrollHeight > area.clientHeight + 1
             || items.some(e => e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1)
             || qa.scrollWidth > qa.clientWidth + 1;
-        if (over()) { done(); return; }
+        // 1倍で収まらない時は小さくする（0.5倍まで。前は行が縮んで文字の下が切れたまま 2026-12-28）
+        if (over()) {
+            set(0.5);
+            if (over()) { set(1); done(); return; } // 小さくしても収まらない（文字の大きさのせいではない）時は触らない
+            let lo2 = 1, hi2 = 10; // 0.95〜0.5倍（0.05きざみ）で、収まる一番大きい段
+            while (lo2 < hi2) { const mid = Math.floor((lo2 + hi2) / 2); set(1 - mid * 0.05); if (over()) lo2 = mid + 1; else hi2 = mid; }
+            const k = 1 - lo2 * 0.05;
+            set(k); done(); box.dataset.grow = k.toFixed(2);
+            return;
+        }
         const lastBottom = () => Math.max(...items.map(e => e.getBoundingClientRect().bottom));
         const room = box.getBoundingClientRect().bottom - lastBottom();
         if (room < box.clientHeight * 0.06) { done(); return; } // ほとんど空いていない時は触らない

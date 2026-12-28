@@ -165,6 +165,10 @@ App.Reveal = {
         const stats = [];
         // 順位予想の配当（rank_pick.js judge）— 券種ごとに何倍になったか
         (st.rpPayout || []).forEach(x => { if (x && x.k) stats.push(`<span class="rv-stat">${this.esc(x.k)} <b class="rv-count">${x.x}</b>倍</span>`); });
+        // 枠連を売る問題は、当たりの枠番の組（前はどの枠が当たりか出なかった 2026-12-28 持ち主）
+        const RPw = q && q.type === 'sort' && q.rp && q.rp !== 'hb' && q.rp !== 'rl' && window.App.RankPick;
+        const ww = RPw && RPw.betsOf(q).includes('waku') ? RPw.wakuWin(q) : null;
+        if (ww) stats.push(`<span class="rv-stat">枠連 <b class="rv-count">${ww.join('・')}</b></span>`);
         if (this.on('rvCount', conf, d, q) && t.total) stats.push(`<span class="rv-stat">正解 <b class="rv-count">${t.right}</b>人 / ${t.total}人</span>`);
         if (stats.length) parts.push(`<div class="rv-stats">${stats.join('')}</div>`);
         const note = st.commentary || q.commentary || '';
