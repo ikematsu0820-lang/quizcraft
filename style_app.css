@@ -109,7 +109,7 @@
 .header-back-btn.btn-logout { color: #f87171 !important; }
 /* 司会者の脇の操作（取り消す・スマホだけに切り替え・セットを切り替え・途中経過）— 色は文字だけに残す */
 /* 「先に正解を表示」など、主役の下の2番目のボタン */
-#host-control-view .studio-bottom-bar button:not(#console-btn-phase-main):not(.hc-back):not(.hc-btn):not(.hc-judge-btns button) {
+#host-control-view .studio-bottom-bar button:not(#console-btn-phase-main):not(#hc-hint):not(.hc-back):not(.hc-btn):not(.hc-judge-btns button) {
     border: none !important; background: var(--rf-s2) !important; background-image: none !important; box-shadow: none !important;
 }
 /* スマホの下のバー: 主役は「追加して次へ」だけ。「保存して完了」は塗りなしの文字。プレビューは上の行へ */
