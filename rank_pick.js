@@ -815,14 +815,15 @@ App.RankPick = {
                 return;
             }
             if (mode === 'bet') {
-                // 選んだ券種を先に書いてから答える（判定で使う）
+                // 選んだ券種を先に書いてから答える（判定で使う）。届くのは待たずに続けて送る — 同じ端末の書き込みは順に届く
+                //   （前は券種が届くのを待ってから答えを送り、その1秒ほど解答者の画面がまっ暗だった 2026-12-28 持ち主）
                 hb.done = true;
                 const ref = window.db && roomId && playerId ? window.db.ref(`rooms/${roomId}/players/${playerId}`) : null;
                 paint();
-                const go = () => submitRank(ans);
                 const upd = { rpBet: curBet().key };
                 if (stake) upd.rpStake = this._stake.v;
-                if (ref) ref.update(upd).then(go, go); else go();
+                if (ref) ref.update(upd);
+                submitRank(ans);
                 return;
             }
             // 押したらすぐたたむ（前は「解答済み」が出るまで1〜3秒そのままで、押せたか分からなかった 2026-12-21 朝）。選び直すと _reopen で戻る
