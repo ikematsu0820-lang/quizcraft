@@ -1928,6 +1928,10 @@ body.pl-venue #question-text-disp { display: none !important; }
 .pl-gain span { font-size: 16px; font-weight: 700; }
 .pl-gain small { flex-basis: 100%; font-size: 12px; color: var(--pl-dim, #a1a1aa); }
 .pl-gain.is-minus { color: #fca5a5; }
+/* 司会者が点の札で入れた点（player.js plShowGift）— 画面の上の方に少しの間だけ */
+#pl-gift { position: fixed; left: 50%; top: 28%; z-index: 9000; transform: translateX(-50%); padding: 14px 26px; border-radius: 14px; background: rgba(0, 0, 0, 0.82); pointer-events: none; animation: pl-gift-in 0.25s ease-out; }
+@keyframes pl-gift-in { from { opacity: 0; transform: translate(-50%, 12px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@media (prefers-reduced-motion: reduce) { #pl-gift { animation: none; } }
 .pl-gain.is-zero { color: var(--pl-dim, #a1a1aa); }
 .pl-chip { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 16px; background: rgba(255, 255, 255, 0.06); color: #d4d4d8; font-size: 13px; font-weight: 700; }
 .pl-chip b { font-family: var(--pl-num, sans-serif); font-size: 17px; font-weight: 600; color: #f4f4f5; }

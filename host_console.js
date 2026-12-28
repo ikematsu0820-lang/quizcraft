@@ -684,7 +684,8 @@ App.HostConsole = {
         window.db.ref(`rooms/${room}/players/${pid}`).once('value', snap => {
             const v = snap.val();
             if (!v) return;
-            snap.ref.update({ periodScore: (Number(v.periodScore) || 0) + d, totalScore: (Number(v.totalScore) || 0) + d });
+            // ptsGift … 解答者のスマホに金の「+15点」を少しの間だけ（player.js plShowGift。モニターには出さない 2026-12-28 持ち主）
+            snap.ref.update({ periodScore: (Number(v.periodScore) || 0) + d, totalScore: (Number(v.totalScore) || 0) + d, ptsGift: { d, at: Date.now() } });
         });
         // パネルの盤の横の点（この盤での点）にも入れる
         const S = this.S();
@@ -697,8 +698,6 @@ App.HostConsole = {
             if (S.pbPush) S.pbPush();
             if (S.renderPanelConsole) S.renderPanelConsole();
         }
-        // モニターに「名前 +点」（viewer.js showPtsGift）
-        window.db.ref(`rooms/${room}/ptsGift`).set({ name, d, at: Date.now() });
         window.App.Ui.showToast(`${name} ${RE.chipText(d)}点`);
     },
     updateTop3: function (players) {

@@ -3,7 +3,7 @@
 //   2. 司会が決める: 〇は正解の数だけ（点は0）、札で選んだ人に点・1つ戻るで戻る
 //   3. 札を選ばないセットは、司会者の画面に札を出さない
 //   4. パネル: マスの点も入れず、札の点が盤の横の点にも入る
-//   5. モニター: 「名前 +15」
+//   5. 解答者のスマホに金の「+15点」（モニターには出さない 2026-12-28 持ち主）
 const path = require('path'); const fs = require('fs');
 const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
 const APP = 'file://' + path.resolve(__dirname, '../../index.html');
@@ -64,8 +64,8 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     await p.screenshot({ path: `${OUT}/host-pts-host.png` });
     await p.evaluate(() => document.querySelector('#hc-pts [data-who="p1"]').click()); await p.waitForTimeout(200);
     await p.evaluate(() => document.querySelector('#hc-pts [data-d="15"]').click()); await p.waitForTimeout(600);
-    const gift = await get(p, room, 'ptsGift');
-    const given = `はなこ${await get(p, room, 'players/p1/periodScore')} 札=${gift && gift.name}${gift && gift.d}`;
+    const gift = await get(p, room, 'players/p1/ptsGift');
+    const given = `はなこ${await get(p, room, 'players/p1/periodScore')} 札=${gift && gift.d}`;
     await p.evaluate(() => document.getElementById('hc-back').click()); await p.waitForTimeout(800);
     const back = await get(p, room, 'players/p1/periodScore');
     out.push(`host=${shown} 〇=${judged} ${given} 戻す=${back}`);
@@ -96,14 +96,18 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     await p.close();
   }
 
-  // 5. モニター
+  // 5. 解答者のスマホ（入り直した時の古い分は出さない）・モニターには出さない
   {
-    const m = await page(1280, 720);
-    await m.evaluate(() => { const V = window.App.Viewer; window.App.Ui.showView(window.App.Ui.views.viewerMain); V.config = { mode: 'buzz' }; V.questions = [{ type: 'free_oral', q: 'Q' }]; V.roomId = 'R'; V.render({ step: 'question', qIndex: 0 }); V._ptsGiftAt = 1; V.showPtsGift({ name: 'たろう', d: 15, at: Date.now() }); });
-    await m.waitForTimeout(400);
-    const t = await m.evaluate(() => document.getElementById('viewer-pts-gift')?.textContent || 'なし');
-    await m.screenshot({ path: `${OUT}/host-pts-monitor.png` });
-    out.push(`モニター=${t}`);
+    const m = await page(390, 844);
+    const t = await m.evaluate(async () => {
+      plShowGift({ d: 15, at: Date.now() - 60000 });
+      const old = document.getElementById('pl-gift') ? 'ある' : 'なし';
+      plShowGift({ d: 15, at: Date.now() });
+      return `古い分=${old} 新しい分=${document.getElementById('pl-gift')?.textContent || 'なし'}`;
+    });
+    await m.screenshot({ path: `${OUT}/host-pts-player.png` });
+    const mon = await m.evaluate(() => typeof (window.App.Viewer || {}).showPtsGift);
+    out.push(`スマホ ${t} モニター=${mon === 'undefined' ? 'なし' : 'ある'}`);
   }
   console.log(out.join(' | '));
   await b.close();
