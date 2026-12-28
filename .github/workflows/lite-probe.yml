@@ -1,0 +1,20 @@
+# 作業用（dev・main には入れない）
+name: Lite probe
+on:
+  push:
+    branches: ['claude/audit-lite2']
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: |
+          npm install --no-save playwright@1.63.0 pngjs
+          npx playwright install --with-deps chromium
+      - env:
+          PLAYWRIGHT: playwright
+        run: node dev/tests/lite_probe.js
