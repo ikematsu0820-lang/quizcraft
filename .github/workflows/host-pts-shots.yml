@@ -1,0 +1,31 @@
+# 作業用（dev・main には入れない）: 点の札の試験の画面を claude/out-hostpts-* に戻す
+name: Host pts shots
+on:
+  push:
+    branches: ['claude/host-pts-quick']
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Playwright を入れる
+        run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: 撮る
+        env:
+          PLAYWRIGHT: playwright
+        run: node dev/tests/host_pts.js 2>&1 | tail -20 || true
+      - name: 撮った画面を戻す
+        run: |
+          mkdir -p shotsout && cp dev/tests/out/host-pts-*.png shotsout/
+          git config user.name "shots" && git config user.email "shots@users.noreply.github.com"
+          git checkout --orphan "shots-${GITHUB_SHA::7}"
+          git rm -rq --cached . && git add shotsout && git commit -qm "shots ${GITHUB_SHA::7}"
+          git push -q origin "HEAD:refs/heads/claude/out-hostpts-${GITHUB_SHA::7}"
