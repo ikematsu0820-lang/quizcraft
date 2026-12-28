@@ -1,7 +1,7 @@
 /* =========================================================
  * mode_tabs.js — 書く画面の上の「◯◯モード」の切り替え（スマホ・PC共通）
  *
- *   対象: 多答「通常モード／ランキングモード」（#multi-mode-seg）
+ *   対象: 多答「通常モード／ランキングモード」（#multi-mode-seg。多答はパネルの「答えを開ける」の一覧 — 2026-12-28）
  *         パネル「陣取りモード／ジャンル選択モード」（#pb-style-tabs）
  *         カード「ドボンモード／カウントアップモード」（#card-style-tabs）
  *   1. 書きかけのまま切り替える時は確かめる（保存して切り替え・消して切り替え・やめる）。
@@ -16,6 +16,9 @@ App.ModeTabs = {
 
     // 今見えている切り替え（無ければ null）
     seg: function () {
+        // 多答（パネルの一覧）は上にパネルの形の切り替えもあるが、払うのは今まで通り「通常／ランキング」
+        const ms = document.querySelector('#multi-mode-seg');
+        if (ms && ms.getClientRects().length) return ms;
         return [...document.querySelectorAll(this.SEL)].find(el => el.getClientRects().length) || null;
     },
     index: function (seg) {
