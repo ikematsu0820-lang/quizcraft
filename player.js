@@ -700,6 +700,14 @@ function joinRoom() {
             return;
         }
 
+        // リハーサルの解答者（テスト1・テスト2…）は、同じ名前で同じ端末の人がもういれば、その人として戻る
+        //   （司会者の画面を開き直すと同じ部屋のまま入り直し、テスト1・テスト2が2人ずつに増えていた 2026-12-28 持ち主）
+        if (PlayerSession.isTest(code)) {
+            const uid0 = window.App.Auth && window.App.Auth.uid ? window.App.Auth.uid() : null;
+            const same = Object.entries(currentPlayers).find(([, p]) => p && p.name === name && (!p.uid || p.uid === uid0));
+            if (same) { enterGame(code, same[0], name); return; }
+        }
+
         if (count >= 8) {
             playerNotice("この部屋は満員です（定員8名）", 'error');
             btn.disabled = false; joinRoom._busy = false;
