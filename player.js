@@ -256,7 +256,7 @@ function showRoomEnded() {
     if (document.getElementById('player-ended')) return;
     const box = document.createElement('div');
     box.id = 'player-ended';
-    box.innerHTML = `<div class="pe-card"><b>このクイズは終わりました</b><span>参加してくれてありがとうございました</span>
+    box.innerHTML = `<div class="pe-card"><b>クイズは終了しました</b><span>参加してくれてありがとうございました</span>
         <button type="button">参加の画面に戻る</button></div>`;
     box.querySelector('button').onclick = () => { location.href = location.origin + location.pathname; };
     document.body.appendChild(box);

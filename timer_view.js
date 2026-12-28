@@ -75,16 +75,6 @@ App.TimerView = {
         root.classList.toggle('tv-half', half);
         if (half && !root._halfShown) { root._halfShown = true; root.classList.remove('tv-half-pulse'); void root.offsetWidth; root.classList.add('tv-half-pulse'); }
         if (frac > 0.5) root._halfShown = false;
-        // 0秒になった瞬間、モニターに「タイムアップ」を大きく（モニターだけ — opts.sound）
-        if (expired && opts.sound && root._sawLive && !root._upShown && total > 1) {
-            root._upShown = true;
-            const up = document.createElement('div');
-            up.className = 'tv-timeup';
-            up.innerHTML = '<b>時間切れ</b>';
-            container.appendChild(up);
-            setTimeout(() => up.remove(), 1800);
-        }
-        if (!expired) { root._upShown = false; root._sawLive = true; }
         container.classList.toggle('tv-edge-warn', warn && s.edge);
         const num = root.querySelector('.tv-num');
         if (num) num.textContent = String(secs);
