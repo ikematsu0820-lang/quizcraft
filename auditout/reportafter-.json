@@ -1,0 +1,3969 @@
+{
+ "free-00": {
+  "bar": "第1問 開始 | ",
+  "shots": {
+   "pl-390x844": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 2,
+    "radius": {
+     "10px": 1,
+     "18px": 3,
+     "50%": 3,
+     "17px": 1,
+     "4px": 1
+    },
+    "fonts": {
+     "12": 4,
+     "13": 4,
+     "14": 1,
+     "21": 3,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 844
+   },
+   "pl-375x667": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 2,
+    "radius": {
+     "10px": 1,
+     "18px": 3,
+     "50%": 3,
+     "17px": 1,
+     "4px": 1
+    },
+    "fonts": {
+     "12": 4,
+     "13": 4,
+     "14": 1,
+     "21": 3,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 667
+   },
+   "pl-1280x800": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 2,
+    "radius": {
+     "10px": 1,
+     "18px": 3,
+     "50%": 3,
+     "17px": 1,
+     "4px": 1
+    },
+    "fonts": {
+     "12": 4,
+     "13": 4,
+     "14": 1,
+     "21": 3,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 800
+   },
+   "host-390x844": {
+    "left": [],
+    "grad": [],
+    "small": [
+     ".on 175×36「モニターあり」",
+     ".BUTTON 175×36「スマホのみ」",
+     ".hl-sfx-chk 40×24「on」",
+     ".hl-ttl-chk 40×24「on」",
+     ".on 180×40「司会者」",
+     ".BUTTON 180×40「モニター」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 0,
+    "radius": {
+     "8px": 8,
+     "6px": 1,
+     "99px": 2,
+     "20px": 1,
+     "14px": 1,
+     "9px": 1,
+     "7px": 1
+    },
+    "fonts": {
+     "12": 4,
+     "14": 10,
+     "15": 2,
+     "16": 2
+    },
+    "below": [],
+    "scrollH": 844
+   },
+   "host-1280x800": {
+    "left": [],
+    "grad": [],
+    "small": [
+     ".on 300×36「モニターあり」",
+     ".BUTTON 300×36「スマホのみ」",
+     ".hl-sfx-chk 40×24「on」",
+     ".hl-ttl-chk 40×24「on」",
+     ".hc-btn 106×32「別のタブで開く」",
+     ".hc-btn 64×32「表示する」",
+     ".on 207×40「司会者」",
+     ".BUTTON 207×40「モニター」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 0,
+    "radius": {
+     "8px": 8,
+     "6px": 1,
+     "99px": 2,
+     "20px": 1,
+     "14px": 1,
+     "9px": 1,
+     "7px": 1
+    },
+    "fonts": {
+     "12": 5,
+     "14": 12,
+     "15": 2,
+     "16": 2
+    },
+    "below": [],
+    "scrollH": 800
+   },
+   "mon-1280x800": {
+    "left": [],
+    "grad": [
+     "#viewer-content.th-on"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 1,
+    "radius": {
+     "10.8px": 1,
+     "999px": 3
+    },
+    "fonts": {
+     "19": 1,
+     "22": 3,
+     "23": 1,
+     "29": 1,
+     "50": 1,
+     "79": 1
+    },
+    "below": [],
+    "scrollH": 800
+   },
+   "mon-1920x1080": {
+    "left": [],
+    "grad": [
+     "#viewer-content.th-on"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 1,
+    "radius": {
+     "16.2px": 1,
+     "999px": 3
+    },
+    "fonts": {
+     "28": 1,
+     "32": 3,
+     "35": 1,
+     "43": 1,
+     "76": 1,
+     "119": 1
+    },
+    "below": [],
+    "scrollH": 1080
+   }
+  }
+ },
+ "free-01": {
+  "bar": "問題を表示する | 「問題を表示する」を押すと、問題をモニターと解答者に出し、解答を受け付けます",
+  "shots": {
+   "pl-390x844": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 1,
+    "radius": {
+     "10px": 1,
+     "50%": 3,
+     "17px": 1
+    },
+    "fonts": {
+     "12": 4,
+     "13": 1,
+     "14": 1,
+     "15": 1,
+     "21": 3,
+     "30": 1,
+     "66": 1
+    },
+    "below": [],
+    "scrollH": 844
+   },
+   "pl-375x667": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 1,
+    "radius": {
+     "10px": 1,
+     "50%": 3,
+     "17px": 1
+    },
+    "fonts": {
+     "12": 4,
+     "13": 1,
+     "14": 1,
+     "15": 1,
+     "21": 3,
+     "30": 1,
+     "64": 1
+    },
+    "below": [],
+    "scrollH": 667
+   },
+   "pl-1280x800": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 1,
+    "radius": {
+     "10px": 1,
+     "50%": 3,
+     "17px": 1
+    },
+    "fonts": {
+     "12": 4,
+     "13": 1,
+     "14": 1,
+     "15": 1,
+     "21": 3,
+     "30": 1,
+     "76": 1
+    },
+    "below": [],
+    "scrollH": 800
+   },
+   "host-390x844": {
+    "left": [],
+    "grad": [],
+    "small": [
+     ".on 180×40「司会者」",
+     ".BUTTON 180×40「モニター」"
+    ],
+    "emoji": [],
+    "tiny": [
+     "0px「メニュー」"
+    ],
+    "cut": [
+     "画面の外 #hc-place.hc-back.hc-place「スマホのみに切り替え」"
+    ],
+    "wide": [],
+    "long": [
+     "▼ 「問題を表示する」を押すと、問題をモニターと解答者に出し"
+    ],
+    "shadow": 0,
+    "radius": {
+     "8px": 6,
+     "14px": 2,
+     "20px": 1,
+     "9px": 1,
+     "7px": 1
+    },
+    "fonts": {
+     "0": 1,
+     "12": 15,
+     "14": 1,
+     "15": 2,
+     "16": 6
+    },
+    "below": [],
+    "scrollH": 844
+   },
+   "host-1280x800": {
+    "left": [],
+    "grad": [],
+    "small": [
+     "#console-participants-toggle.BUTTON 61×36「3人」",
+     "#hc-more.hc-more 36×36「」",
+     "#hc-back.hc-back 63×36「1つ戻る」",
+     ".hc-btn 106×32「別のタブで開く」",
+     ".hc-btn 64×32「表示する」",
+     ".on 207×40「司会者」",
+     ".BUTTON 207×40「モニター」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [
+     "▼ 「問題を表示する」を押すと、問題をモニターと解答者に出し"
+    ],
+    "shadow": 0,
+    "radius": {
+     "8px": 6,
+     "14px": 2,
+     "9px": 1,
+     "7px": 1
+    },
+    "fonts": {
+     "12": 13,
+     "14": 4,
+     "15": 2,
+     "16": 6
+    },
+    "below": [],
+    "scrollH": 800
+   },
+   "mon-1280x800": {
+    "left": [],
+    "grad": [
+     "#viewer-content.th-on"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 0,
+    "radius": {},
+    "fonts": {
+     "154": 1
+    },
+    "below": [],
+    "scrollH": 800
+   },
+   "mon-1920x1080": {
+    "left": [],
+    "grad": [
+     "#viewer-content.th-on"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 0,
+    "radius": {},
+    "fonts": {
+     "230": 1
+    },
+    "below": [],
+    "scrollH": 1080
+   }
+  }
+ },
+ "free-02": {
+  "bar": "正解を表示 | 「正解を表示」を押すと、モニターに正解を出します（解答の受付は締め切り）",
+  "shots": {
+   "pl-390x844": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view.th-on",
+     "#player-buzz-btn.buzz-btn.buzz-round"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 2,
+    "radius": {
+     "10px": 1,
+     "17px": 1,
+     "4px": 1
+    },
+    "fonts": {
+     "12": 1,
+     "13": 1,
+     "14": 1,
+     "15": 1,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 844
+   },
+   "pl-375x667": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view.th-on",
+     "#player-buzz-btn.buzz-btn.buzz-round"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 2,
+    "radius": {
+     "10px": 1,
+     "17px": 1,
+     "4px": 1
+    },
+    "fonts": {
+     "12": 1,
+     "13": 1,
+     "14": 1,
+     "15": 1,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 667
+   },
+   "pl-1280x800": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view.th-on",
+     "#player-buzz-btn.buzz-btn.buzz-round"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 2,
+    "radius": {
+     "10px": 1,
+     "17px": 1,
+     "4px": 1
+    },
+    "fonts": {
+     "12": 1,
+     "13": 1,
+     "14": 1,
+     "15": 1,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 800
+   },
+   "host-390x844": {
+    "left": [],
+    "grad": [],
+    "small": [
+     ".on 180×40「司会者」",
+     ".BUTTON 180×40「モニター」"
+    ],
+    "emoji": [],
+    "tiny": [
+     "0px「メニュー」"
+    ],
+    "cut": [
+     "画面の外 #hc-place.hc-back.hc-place「スマホのみに切り替え」"
+    ],
+    "wide": [],
+    "long": [
+     "▼ 「正解を表示」を押すと、モニターに正解を出します（解答の"
+    ],
+    "shadow": 0,
+    "radius": {
+     "8px": 6,
+     "14px": 2,
+     "20px": 1,
+     "9px": 1,
+     "7px": 1
+    },
+    "fonts": {
+     "0": 1,
+     "12": 15,
+     "14": 1,
+     "15": 2,
+     "16": 6
+    },
+    "below": [],
+    "scrollH": 844
+   },
+   "host-1280x800": {
+    "left": [],
+    "grad": [],
+    "small": [
+     "#console-participants-toggle.BUTTON 61×36「3人」",
+     "#hc-more.hc-more 36×36「」",
+     "#hc-back.hc-back 63×36「1つ戻る」",
+     ".hc-btn 106×32「別のタブで開く」",
+     ".hc-btn 64×32「表示する」",
+     ".on 207×40「司会者」",
+     ".BUTTON 207×40「モニター」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [
+     "▼ 「正解を表示」を押すと、モニターに正解を出します（解答の"
+    ],
+    "shadow": 0,
+    "radius": {
+     "8px": 6,
+     "14px": 2,
+     "9px": 1,
+     "7px": 1
+    },
+    "fonts": {
+     "12": 13,
+     "14": 4,
+     "15": 2,
+     "16": 6
+    },
+    "below": [],
+    "scrollH": 800
+   },
+   "mon-1280x800": {
+    "left": [],
+    "grad": [
+     "#viewer-content.th-on",
+     ".vw-buzz",
+     ".I"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 2,
+    "radius": {
+     "16px": 1,
+     "17.28px": 1,
+     "999px": 1
+    },
+    "fonts": {
+     "26": 1,
+     "47": 1,
+     "50": 1,
+     "58": 1
+    },
+    "below": [],
+    "scrollH": 800
+   },
+   "mon-1920x1080": {
+    "left": [],
+    "grad": [
+     "#viewer-content.th-on",
+     ".vw-buzz",
+     ".I"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 2,
+    "radius": {
+     "16px": 1,
+     "25.92px": 1,
+     "999px": 1
+    },
+    "fonts": {
+     "39": 1,
+     "70": 1,
+     "76": 1,
+     "86": 1
+    },
+    "below": [],
+    "scrollH": 1080
+   }
+  }
+ },
+ "free-03": {
+  "bar": "最終結果へ | 「最終結果へ」を押すと、最終結果を出します",
+  "shots": {
+   "pl-390x844": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view.th-on"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 0,
+    "radius": {
+     "10px": 1,
+     "14px": 1
+    },
+    "fonts": {
+     "12": 1,
+     "13": 1,
+     "14": 1,
+     "15": 1,
+     "17": 1,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 844
+   },
+   "pl-375x667": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view.th-on"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 0,
+    "radius": {
+     "10px": 1,
+     "14px": 1
+    },
+    "fonts": {
+     "12": 1,
+     "13": 1,
+     "14": 1,
+     "15": 1,
+     "17": 1,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 667
+   },
+   "pl-1280x800": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view.th-on"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 0,
+    "radius": {
+     "10px": 1,
+     "14px": 1
+    },
+    "fonts": {
+     "12": 1,
+     "13": 1,
+     "14": 1,
+     "15": 1,
+     "17": 1,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 800
+   },
+   "host-390x844": {
+    "left": [],
+    "grad": [],
+    "small": [
+     ".on 180×40「司会者」",
+     ".BUTTON 180×40「モニター」"
+    ],
+    "emoji": [],
+    "tiny": [
+     "0px「メニュー」"
+    ],
+    "cut": [
+     "画面の外 #hc-place.hc-back.hc-place「スマホのみに切り替え」"
+    ],
+    "wide": [],
+    "long": [],
+    "shadow": 1,
+    "radius": {
+     "8px": 7,
+     "14px": 2,
+     "20px": 1,
+     "9px": 1,
+     "7px": 1
+    },
+    "fonts": {
+     "0": 1,
+     "12": 14,
+     "14": 2,
+     "15": 2,
+     "16": 7
+    },
+    "below": [],
+    "scrollH": 844
+   },
+   "host-1280x800": {
+    "left": [],
+    "grad": [],
+    "small": [
+     "#console-participants-toggle.BUTTON 61×36「3人」",
+     "#hc-more.hc-more 36×36「」",
+     "#hc-back.hc-back 63×36「1つ戻る」",
+     "#hc-mid.hc-back.hc-mid 96×36「途中経過を出す」",
+     ".hc-btn 106×32「別のタブで開く」",
+     ".hc-btn 64×32「表示する」",
+     ".on 207×40「司会者」",
+     ".BUTTON 207×40「モニター」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 1,
+    "radius": {
+     "8px": 7,
+     "14px": 2,
+     "9px": 1,
+     "7px": 1
+    },
+    "fonts": {
+     "12": 13,
+     "14": 5,
+     "15": 2,
+     "16": 7
+    },
+    "below": [],
+    "scrollH": 800
+   },
+   "mon-1280x800": {
+    "left": [],
+    "grad": [
+     "#viewer-content.th-on"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 2,
+    "radius": {
+     "16px": 1,
+     "8.64px": 1,
+     "5.76px": 1,
+     "8.2944px": 1
+    },
+    "fonts": {
+     "21": 1,
+     "26": 3,
+     "47": 1,
+     "65": 1
+    },
+    "below": [],
+    "scrollH": 800
+   },
+   "mon-1920x1080": {
+    "left": [],
+    "grad": [
+     "#viewer-content.th-on"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 2,
+    "radius": {
+     "16px": 1,
+     "12.96px": 1,
+     "8.64px": 1,
+     "12.4416px": 1
+    },
+    "fonts": {
+     "31": 1,
+     "39": 3,
+     "70": 1,
+     "97": 1
+    },
+    "below": [],
+    "scrollH": 1080
+   }
+  }
+ },
+ "free-04": {
+  "bar": "2位を発表（2人） | 「2位を発表（2人）」を押すと、モニターにその順位の人を出します（上位は1人ずつ）",
+  "shots": {
+   "pl-390x844": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view.th-on",
+     "#player-ranking-overlay.overlay-ranking"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 0,
+    "radius": {
+     "10px": 1,
+     "17px": 1,
+     "50%": 1,
+     "14px": 3
+    },
+    "fonts": {
+     "12": 1,
+     "13": 1,
+     "14": 1,
+     "15": 1,
+     "16": 3,
+     "20": 6,
+     "30": 1,
+     "46": 1,
+     "92": 1
+    },
+    "below": [],
+    "scrollH": 844
+   },
+   "pl-375x667": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view.th-on",
+     "#player-ranking-overlay.overlay-ranking"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 0,
+    "radius": {
+     "10px": 1,
+     "17px": 1,
+     "50%": 1,
+     "14px": 3
+    },
+    "fonts": {
+     "12": 1,
+     "13": 1,
+     "14": 1,
+     "15": 1,
+     "16": 3,
+     "20": 6,
+     "30": 1,
+     "46": 1,
+     "92": 1
+    },
+    "below": [],
+    "scrollH": 667
+   },
+   "pl-1280x800": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view.th-on",
+     "#player-ranking-overlay.overlay-ranking"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 0,
+    "radius": {
+     "10px": 1,
+     "17px": 1,
+     "50%": 1,
+     "14px": 3
+    },
+    "fonts": {
+     "12": 1,
+     "13": 1,
+     "14": 1,
+     "15": 1,
+     "16": 3,
+     "20": 6,
+     "30": 1,
+     "46": 1,
+     "92": 1
+    },
+    "below": [],
+    "scrollH": 800
+   },
+   "host-390x844": {
+    "left": [],
+    "grad": [],
+    "small": [
+     ".on 180×40「司会者」",
+     ".BUTTON 180×40「モニター」"
+    ],
+    "emoji": [],
+    "tiny": [
+     "0px「メニュー」"
+    ],
+    "cut": [
+     "画面の外 #hc-place.hc-back.hc-place「スマホのみに切り替え」"
+    ],
+    "wide": [],
+    "long": [
+     "▼ 「2位を発表（2人）」を押すと、モニターにその順位の人を"
+    ],
+    "shadow": 0,
+    "radius": {
+     "8px": 9,
+     "20px": 1,
+     "14px": 1,
+     "9px": 1,
+     "7px": 1
+    },
+    "fonts": {
+     "0": 1,
+     "12": 12,
+     "14": 6,
+     "15": 2,
+     "16": 7,
+     "20": 1
+    },
+    "below": [],
+    "scrollH": 844
+   },
+   "host-1280x800": {
+    "left": [],
+    "grad": [],
+    "small": [
+     "#console-participants-toggle.BUTTON 61×36「3人」",
+     "#hc-more.hc-more 36×36「」",
+     "#hc-back.hc-back 63×36「1つ戻る」",
+     "#hc-mid.hc-back.hc-mid 96×36「途中経過を出す」",
+     ".hc-btn 106×32「別のタブで開く」",
+     ".hc-btn 64×32「表示する」",
+     ".on 207×40「司会者」",
+     ".BUTTON 207×40「モニター」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [
+     "▼ 「2位を発表（2人）」を押すと、モニターにその順位の人を"
+    ],
+    "shadow": 0,
+    "radius": {
+     "8px": 9,
+     "20px": 1,
+     "14px": 1,
+     "9px": 1,
+     "7px": 1
+    },
+    "fonts": {
+     "12": 11,
+     "14": 9,
+     "15": 2,
+     "16": 7,
+     "20": 1
+    },
+    "below": [],
+    "scrollH": 800
+   },
+   "mon-1280x800": {
+    "left": [],
+    "grad": [
+     "#viewer-content.th-on"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 0,
+    "radius": {
+     "8.64px": 3
+    },
+    "fonts": {
+     "26": 9,
+     "50": 1
+    },
+    "below": [],
+    "scrollH": 800
+   },
+   "mon-1920x1080": {
+    "left": [],
+    "grad": [
+     "#viewer-content.th-on"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 0,
+    "radius": {
+     "12.96px": 3
+    },
+    "fonts": {
+     "39": 9,
+     "76": 1
+    },
+    "below": [],
+    "scrollH": 1080
+   }
+  }
+ },
+ "free-05": {
+  "bar": "1位を発表 | 「1位を発表」を押すと、モニターにその順位の人を出します（上位は1人ずつ）",
+  "shots": {
+   "pl-390x844": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view.th-on",
+     "#player-ranking-overlay.overlay-ranking",
+     ".pl-medal"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 1,
+    "radius": {
+     "10px": 1,
+     "17px": 1,
+     "14px": 3
+    },
+    "fonts": {
+     "12": 1,
+     "13": 1,
+     "14": 1,
+     "15": 1,
+     "16": 3,
+     "20": 6,
+     "22": 1,
+     "30": 1,
+     "46": 1,
+     "92": 1
+    },
+    "below": [],
+    "scrollH": 844
+   },
+   "pl-375x667": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view.th-on",
+     "#player-ranking-overlay.overlay-ranking",
+     ".pl-medal"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 1,
+    "radius": {
+     "10px": 1,
+     "17px": 1,
+     "14px": 3
+    },
+    "fonts": {
+     "12": 1,
+     "13": 1,
+     "14": 1,
+     "15": 1,
+     "16": 3,
+     "20": 6,
+     "22": 1,
+     "30": 1,
+     "46": 1,
+     "92": 1
+    },
+    "below": [],
+    "scrollH": 667
+   },
+   "pl-1280x800": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view.th-on",
+     "#player-ranking-overlay.overlay-ranking",
+     ".pl-medal"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 1,
+    "radius": {
+     "10px": 1,
+     "17px": 1,
+     "14px": 3
+    },
+    "fonts": {
+     "12": 1,
+     "13": 1,
+     "14": 1,
+     "15": 1,
+     "16": 3,
+     "20": 6,
+     "22": 1,
+     "30": 1,
+     "46": 1,
+     "92": 1
+    },
+    "below": [],
+    "scrollH": 800
+   },
+   "host-390x844": {
+    "left": [],
+    "grad": [],
+    "small": [
+     ".on 180×40「司会者」",
+     ".BUTTON 180×40「モニター」"
+    ],
+    "emoji": [],
+    "tiny": [
+     "0px「メニュー」"
+    ],
+    "cut": [
+     "画面の外 #hc-place.hc-back.hc-place「スマホのみに切り替え」"
+    ],
+    "wide": [],
+    "long": [
+     "▼ 「1位を発表」を押すと、モニターにその順位の人を出します"
+    ],
+    "shadow": 0,
+    "radius": {
+     "8px": 9,
+     "20px": 1,
+     "14px": 1,
+     "9px": 1,
+     "7px": 1
+    },
+    "fonts": {
+     "0": 1,
+     "12": 12,
+     "14": 6,
+     "15": 2,
+     "16": 7,
+     "20": 1
+    },
+    "below": [],
+    "scrollH": 844
+   },
+   "host-1280x800": {
+    "left": [],
+    "grad": [],
+    "small": [
+     "#console-participants-toggle.BUTTON 61×36「3人」",
+     "#hc-more.hc-more 36×36「」",
+     "#hc-back.hc-back 63×36「1つ戻る」",
+     "#hc-mid.hc-back.hc-mid 96×36「途中経過を出す」",
+     ".hc-btn 106×32「別のタブで開く」",
+     ".hc-btn 64×32「表示する」",
+     ".on 207×40「司会者」",
+     ".BUTTON 207×40「モニター」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [
+     "▼ 「1位を発表」を押すと、モニターにその順位の人を出します"
+    ],
+    "shadow": 0,
+    "radius": {
+     "8px": 9,
+     "20px": 1,
+     "14px": 1,
+     "9px": 1,
+     "7px": 1
+    },
+    "fonts": {
+     "12": 11,
+     "14": 9,
+     "15": 2,
+     "16": 7,
+     "20": 1
+    },
+    "below": [],
+    "scrollH": 800
+   },
+   "mon-1280x800": {
+    "left": [],
+    "grad": [
+     "#viewer-content.th-on"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 0,
+    "radius": {
+     "8.64px": 3
+    },
+    "fonts": {
+     "20": 2,
+     "26": 3,
+     "33": 6,
+     "50": 1
+    },
+    "below": [],
+    "scrollH": 800
+   },
+   "mon-1920x1080": {
+    "left": [],
+    "grad": [
+     "#viewer-content.th-on"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 0,
+    "radius": {
+     "12.96px": 3
+    },
+    "fonts": {
+     "30": 2,
+     "39": 3,
+     "50": 6,
+     "76": 1
+    },
+    "below": [],
+    "scrollH": 1080
+   }
+  }
+ },
+ "choice-00": {
+  "bar": "第1問 開始 | ",
+  "shots": {
+   "pl-390x844": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 2,
+    "radius": {
+     "10px": 1,
+     "18px": 3,
+     "50%": 3,
+     "17px": 1,
+     "4px": 1
+    },
+    "fonts": {
+     "12": 4,
+     "13": 4,
+     "14": 1,
+     "21": 3,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 844
+   },
+   "pl-375x667": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 2,
+    "radius": {
+     "10px": 1,
+     "18px": 3,
+     "50%": 3,
+     "17px": 1,
+     "4px": 1
+    },
+    "fonts": {
+     "12": 4,
+     "13": 4,
+     "14": 1,
+     "21": 3,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 667
+   },
+   "pl-1280x800": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 2,
+    "radius": {
+     "10px": 1,
+     "18px": 3,
+     "50%": 3,
+     "17px": 1,
+     "4px": 1
+    },
+    "fonts": {
+     "12": 4,
+     "13": 4,
+     "14": 1,
+     "21": 3,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 800
+   },
+   "host-390x844": {
+    "left": [],
+    "grad": [],
+    "small": [
+     ".on 175×36「モニターあり」",
+     ".BUTTON 175×36「スマホのみ」",
+     ".hl-sfx-chk 40×24「on」",
+     ".hl-ttl-chk 40×24「on」",
+     ".on 180×40「司会者」",
+     ".BUTTON 180×40「モニター」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 0,
+    "radius": {
+     "8px": 8,
+     "6px": 1,
+     "99px": 2,
+     "20px": 1,
+     "14px": 1,
+     "9px": 1,
+     "7px": 1
+    },
+    "fonts": {
+     "12": 4,
+     "14": 10,
+     "15": 2,
+     "16": 2
+    },
+    "below": [],
+    "scrollH": 844
+   },
+   "host-1280x800": {
+    "left": [],
+    "grad": [],
+    "small": [
+     ".on 300×36「モニターあり」",
+     ".BUTTON 300×36「スマホのみ」",
+     ".hl-sfx-chk 40×24「on」",
+     ".hl-ttl-chk 40×24「on」",
+     ".hc-btn 106×32「別のタブで開く」",
+     ".hc-btn 64×32「表示する」",
+     ".on 207×40「司会者」",
+     ".BUTTON 207×40「モニター」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 0,
+    "radius": {
+     "8px": 8,
+     "6px": 1,
+     "99px": 2,
+     "20px": 1,
+     "14px": 1,
+     "9px": 1,
+     "7px": 1
+    },
+    "fonts": {
+     "12": 5,
+     "14": 12,
+     "15": 2,
+     "16": 2
+    },
+    "below": [],
+    "scrollH": 800
+   },
+   "mon-1280x800": {
+    "left": [],
+    "grad": [
+     "#viewer-content.th-on"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 1,
+    "radius": {
+     "10.8px": 1,
+     "999px": 3
+    },
+    "fonts": {
+     "19": 1,
+     "22": 3,
+     "23": 1,
+     "29": 1,
+     "50": 1,
+     "79": 1
+    },
+    "below": [],
+    "scrollH": 800
+   },
+   "mon-1920x1080": {
+    "left": [],
+    "grad": [
+     "#viewer-content.th-on"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 1,
+    "radius": {
+     "16.2px": 1,
+     "999px": 3
+    },
+    "fonts": {
+     "28": 1,
+     "32": 3,
+     "35": 1,
+     "43": 1,
+     "76": 1,
+     "119": 1
+    },
+    "below": [],
+    "scrollH": 1080
+   }
+  }
+ },
+ "choice-01": {
+  "bar": "問題を表示する | 「問題を表示する」を押すと、問題をモニターと解答者に出し、解答を受け付けます",
+  "shots": {
+   "pl-390x844": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 1,
+    "radius": {
+     "10px": 1,
+     "50%": 3,
+     "17px": 1
+    },
+    "fonts": {
+     "12": 4,
+     "13": 1,
+     "14": 1,
+     "15": 1,
+     "21": 3,
+     "30": 1,
+     "66": 1
+    },
+    "below": [],
+    "scrollH": 844
+   },
+   "pl-375x667": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 1,
+    "radius": {
+     "10px": 1,
+     "50%": 3,
+     "17px": 1
+    },
+    "fonts": {
+     "12": 4,
+     "13": 1,
+     "14": 1,
+     "15": 1,
+     "21": 3,
+     "30": 1,
+     "64": 1
+    },
+    "below": [],
+    "scrollH": 667
+   },
+   "pl-1280x800": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 1,
+    "radius": {
+     "10px": 1,
+     "50%": 3,
+     "17px": 1
+    },
+    "fonts": {
+     "12": 4,
+     "13": 1,
+     "14": 1,
+     "15": 1,
+     "21": 3,
+     "30": 1,
+     "76": 1
+    },
+    "below": [],
+    "scrollH": 800
+   },
+   "host-390x844": {
+    "left": [],
+    "grad": [],
+    "small": [
+     ".on 180×40「司会者」",
+     ".BUTTON 180×40「モニター」"
+    ],
+    "emoji": [],
+    "tiny": [
+     "0px「メニュー」"
+    ],
+    "cut": [
+     "画面の外 #hc-place.hc-back.hc-place「スマホのみに切り替え」"
+    ],
+    "wide": [],
+    "long": [
+     "▼ 「問題を表示する」を押すと、問題をモニターと解答者に出し"
+    ],
+    "shadow": 0,
+    "radius": {
+     "8px": 9,
+     "14px": 2,
+     "20px": 1,
+     "9px": 1,
+     "7px": 1
+    },
+    "fonts": {
+     "0": 1,
+     "12": 24,
+     "14": 5,
+     "15": 2,
+     "16": 5
+    },
+    "below": [],
+    "scrollH": 844
+   },
+   "host-1280x800": {
+    "left": [],
+    "grad": [],
+    "small": [
+     "#console-participants-toggle.BUTTON 61×36「3人」",
+     "#hc-more.hc-more 36×36「」",
+     "#hc-back.hc-back 63×36「1つ戻る」",
+     ".hc-btn 106×32「別のタブで開く」",
+     ".hc-btn 64×32「表示する」",
+     ".on 207×40「司会者」",
+     ".BUTTON 207×40「モニター」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [
+     "▼ 「問題を表示する」を押すと、問題をモニターと解答者に出し"
+    ],
+    "shadow": 0,
+    "radius": {
+     "8px": 9,
+     "14px": 2,
+     "9px": 1,
+     "7px": 1
+    },
+    "fonts": {
+     "12": 22,
+     "14": 8,
+     "15": 2,
+     "16": 5
+    },
+    "below": [],
+    "scrollH": 800
+   },
+   "mon-1280x800": {
+    "left": [],
+    "grad": [
+     "#viewer-content.th-on"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 0,
+    "radius": {},
+    "fonts": {
+     "154": 1
+    },
+    "below": [],
+    "scrollH": 800
+   },
+   "mon-1920x1080": {
+    "left": [],
+    "grad": [
+     "#viewer-content.th-on"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 0,
+    "radius": {},
+    "fonts": {
+     "230": 1
+    },
+    "below": [],
+    "scrollH": 1080
+   }
+  }
+ },
+ "choice-02": {
+  "bar": "解答オープン | 「解答オープン」を押すと、全員の解答をモニターに並べます",
+  "shots": {
+   "pl-390x844": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view.th-on"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 4,
+    "radius": {
+     "10px": 1,
+     "18px": 4,
+     "12px": 4
+    },
+    "fonts": {
+     "12": 1,
+     "13": 1,
+     "15": 1,
+     "19": 4,
+     "22": 4,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 844
+   },
+   "pl-375x667": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view.th-on"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 4,
+    "radius": {
+     "10px": 1,
+     "18px": 4,
+     "12px": 4
+    },
+    "fonts": {
+     "12": 1,
+     "13": 1,
+     "15": 1,
+     "19": 4,
+     "22": 4,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 667
+   },
+   "pl-1280x800": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view.th-on"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 4,
+    "radius": {
+     "10px": 1,
+     "18px": 4,
+     "12px": 4
+    },
+    "fonts": {
+     "12": 1,
+     "13": 1,
+     "15": 1,
+     "22": 4,
+     "24": 4,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 800
+   },
+   "host-390x844": {
+    "left": [],
+    "grad": [],
+    "small": [
+     ".on 180×40「司会者」",
+     ".BUTTON 180×40「モニター」"
+    ],
+    "emoji": [],
+    "tiny": [
+     "0px「メニュー」"
+    ],
+    "cut": [
+     "画面の外 #hc-place.hc-back.hc-place「スマホのみに切り替え」"
+    ],
+    "wide": [],
+    "long": [
+     "▼ 「解答オープン」を押すと、全員の解答をモニターに並べます"
+    ],
+    "shadow": 0,
+    "radius": {
+     "8px": 13,
+     "14px": 2,
+     "20px": 1,
+     "9px": 1,
+     "7px": 1
+    },
+    "fonts": {
+     "0": 1,
+     "12": 25,
+     "14": 7,
+     "15": 2,
+     "16": 5
+    },
+    "below": [],
+    "scrollH": 844
+   },
+   "host-1280x800": {
+    "left": [],
+    "grad": [],
+    "small": [
+     "#console-participants-toggle.BUTTON 61×36「3人」",
+     "#hc-more.hc-more 36×36「」",
+     "#hc-back.hc-back 63×36「1つ戻る」",
+     "#console-btn-open-answers.hc-back.hc-early 96×36「先に正解を表示」",
+     ".hc-btn 106×32「別のタブで開く」",
+     ".hc-btn 64×32「表示する」",
+     ".on 207×40「司会者」",
+     ".BUTTON 207×40「モニター」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [
+     "▼ 「解答オープン」を押すと、全員の解答をモニターに並べます"
+    ],
+    "shadow": 0,
+    "radius": {
+     "8px": 13,
+     "14px": 2,
+     "9px": 1,
+     "7px": 1
+    },
+    "fonts": {
+     "12": 24,
+     "14": 10,
+     "15": 2,
+     "16": 5
+    },
+    "below": [],
+    "scrollH": 800
+   },
+   "mon-1280x800": {
+    "left": [],
+    "grad": [
+     "#viewer-content.th-on.vc-top",
+     ".choice-item"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 1,
+    "radius": {
+     "16px": 1,
+     "15.48px": 4,
+     "999px": 1
+    },
+    "fonts": {
+     "17": 1,
+     "19": 1,
+     "32": 1,
+     "45": 1,
+     "52": 4,
+     "62": 4
+    },
+    "below": [],
+    "scrollH": 800
+   },
+   "mon-1920x1080": {
+    "left": [],
+    "grad": [
+     "#viewer-content.th-on.vc-top",
+     ".choice-item"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 1,
+    "radius": {
+     "16px": 1,
+     "15.48px": 4,
+     "999px": 1
+    },
+    "fonts": {
+     "26": 1,
+     "28": 1,
+     "45": 1,
+     "48": 1,
+     "52": 4,
+     "62": 4
+    },
+    "below": [],
+    "scrollH": 1080
+   }
+  }
+ },
+ "choice-03": {
+  "bar": "正解を表示 | 「正解を表示」を押すと、モニターに正解を出します（解答の受付は締め切り）",
+  "shots": {
+   "pl-390x844": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view.th-on"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 4,
+    "radius": {
+     "10px": 1,
+     "17px": 1,
+     "18px": 4,
+     "12px": 4
+    },
+    "fonts": {
+     "12": 1,
+     "13": 1,
+     "14": 1,
+     "15": 1,
+     "19": 4,
+     "22": 4,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 844
+   },
+   "pl-375x667": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view.th-on"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 4,
+    "radius": {
+     "10px": 1,
+     "17px": 1,
+     "18px": 4,
+     "12px": 4
+    },
+    "fonts": {
+     "12": 1,
+     "13": 1,
+     "14": 1,
+     "15": 1,
+     "19": 4,
+     "22": 4,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 667
+   },
+   "pl-1280x800": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view.th-on"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 4,
+    "radius": {
+     "10px": 1,
+     "17px": 1,
+     "18px": 4,
+     "12px": 4
+    },
+    "fonts": {
+     "12": 1,
+     "13": 1,
+     "14": 1,
+     "15": 1,
+     "22": 4,
+     "24": 4,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 800
+   },
+   "host-390x844": {
+    "left": [],
+    "grad": [],
+    "small": [
+     ".on 180×40「司会者」",
+     ".BUTTON 180×40「モニター」"
+    ],
+    "emoji": [],
+    "tiny": [
+     "0px「メニュー」"
+    ],
+    "cut": [
+     "画面の外 #hc-place.hc-back.hc-place「スマホのみに切り替え」"
+    ],
+    "wide": [],
+    "long": [
+     "▼ 「正解を表示」を押すと、モニターに正解を出します（解答の"
+    ],
+    "shadow": 0,
+    "radius": {
+     "8px": 15,
+     "14px": 2,
+     "20px": 1,
+     "9px": 1,
+     "7px": 1
+    },
+    "fonts": {
+     "0": 1,
+     "12": 26,
+     "14": 8,
+     "15": 2,
+     "16": 5
+    },
+    "below": [],
+    "scrollH": 891
+   },
+   "host-1280x800": {
+    "left": [],
+    "grad": [],
+    "small": [
+     "#console-participants-toggle.BUTTON 61×36「3人」",
+     "#hc-more.hc-more 36×36「」",
+     "#hc-back.hc-back 63×36「1つ戻る」",
+     "#hc-mid.hc-back.hc-mid 96×36「途中経過を出す」",
+     ".hc-btn 106×32「別のタブで開く」",
+     ".hc-btn 64×32「表示する」",
+     ".on 207×40「司会者」",
+     ".BUTTON 207×40「モニター」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [
+     "▼ 「正解を表示」を押すと、モニターに正解を出します（解答の"
+    ],
+    "shadow": 0,
+    "radius": {
+     "8px": 15,
+     "14px": 2,
+     "9px": 1,
+     "7px": 1
+    },
+    "fonts": {
+     "12": 25,
+     "14": 11,
+     "15": 2,
+     "16": 5
+    },
+    "below": [],
+    "scrollH": 800
+   },
+   "mon-1280x800": {
+    "left": [],
+    "grad": [
+     "#viewer-content.th-on",
+     ".th-card-front"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 0,
+    "radius": {
+     "8.64px": 6
+    },
+    "fonts": {
+     "36": 6,
+     "71": 3
+    },
+    "below": [],
+    "scrollH": 800
+   },
+   "mon-1920x1080": {
+    "left": [],
+    "grad": [
+     "#viewer-content.th-on",
+     ".th-card-front"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 0,
+    "radius": {
+     "12.96px": 6
+    },
+    "fonts": {
+     "54": 6,
+     "106": 3
+    },
+    "below": [],
+    "scrollH": 1080
+   }
+  }
+ },
+ "choice-04": {
+  "bar": "最終結果へ | 「最終結果へ」を押すと、最終結果を出します",
+  "shots": {
+   "pl-390x844": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view.th-on"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 0,
+    "radius": {
+     "10px": 1,
+     "14px": 2,
+     "9px": 2
+    },
+    "fonts": {
+     "12": 1,
+     "13": 1,
+     "15": 1,
+     "17": 4,
+     "30": 1,
+     "38": 1
+    },
+    "below": [],
+    "scrollH": 844
+   },
+   "pl-375x667": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view.th-on"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 0,
+    "radius": {
+     "10px": 1,
+     "14px": 2,
+     "9px": 2
+    },
+    "fonts": {
+     "12": 1,
+     "13": 1,
+     "15": 1,
+     "17": 4,
+     "30": 1,
+     "38": 1
+    },
+    "below": [],
+    "scrollH": 667
+   },
+   "pl-1280x800": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view.th-on"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 0,
+    "radius": {
+     "10px": 1,
+     "14px": 2,
+     "9px": 2
+    },
+    "fonts": {
+     "12": 1,
+     "13": 1,
+     "15": 1,
+     "17": 4,
+     "30": 1,
+     "38": 1
+    },
+    "below": [],
+    "scrollH": 800
+   },
+   "host-390x844": {
+    "left": [],
+    "grad": [],
+    "small": [
+     ".on 180×40「司会者」",
+     ".BUTTON 180×40「モニター」"
+    ],
+    "emoji": [],
+    "tiny": [
+     "0px「メニュー」"
+    ],
+    "cut": [
+     "画面の外 #hc-place.hc-back.hc-place「スマホのみに切り替え」"
+    ],
+    "wide": [],
+    "long": [],
+    "shadow": 0,
+    "radius": {
+     "8px": 15,
+     "14px": 2,
+     "20px": 1,
+     "9px": 1,
+     "7px": 1
+    },
+    "fonts": {
+     "0": 1,
+     "12": 27,
+     "14": 8,
+     "15": 2,
+     "16": 8
+    },
+    "below": [],
+    "scrollH": 874
+   },
+   "host-1280x800": {
+    "left": [],
+    "grad": [],
+    "small": [
+     "#console-participants-toggle.BUTTON 61×36「3人」",
+     "#hc-more.hc-more 36×36「」",
+     "#hc-back.hc-back 63×36「1つ戻る」",
+     "#hc-mid.hc-back.hc-mid 96×36「途中経過を出す」",
+     ".hc-btn 106×32「別のタブで開く」",
+     ".hc-btn 64×32「表示する」",
+     ".on 207×40「司会者」",
+     ".BUTTON 207×40「モニター」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 0,
+    "radius": {
+     "8px": 15,
+     "14px": 2,
+     "9px": 1,
+     "7px": 1
+    },
+    "fonts": {
+     "12": 26,
+     "14": 11,
+     "15": 2,
+     "16": 8
+    },
+    "below": [],
+    "scrollH": 800
+   },
+   "mon-1280x800": {
+    "left": [],
+    "grad": [
+     "#viewer-content.th-on",
+     ".th-card-front"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 0,
+    "radius": {
+     "8.64px": 7,
+     "6.912px": 2,
+     "10.8px": 2
+    },
+    "fonts": {
+     "17": 2,
+     "22": 3,
+     "23": 1,
+     "36": 8,
+     "47": 1,
+     "71": 3
+    },
+    "below": [],
+    "scrollH": 800
+   },
+   "mon-1920x1080": {
+    "left": [],
+    "grad": [
+     "#viewer-content.th-on",
+     ".th-card-front"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 0,
+    "radius": {
+     "12.96px": 7,
+     "10.368px": 2,
+     "16.2px": 2
+    },
+    "fonts": {
+     "26": 2,
+     "32": 3,
+     "35": 1,
+     "54": 8,
+     "70": 1,
+     "106": 3
+    },
+    "below": [],
+    "scrollH": 1080
+   }
+  }
+ },
+ "choice-05": {
+  "bar": "3位を発表 | 「3位を発表」を押すと、モニターにその順位の人を出します（上位は1人ずつ）",
+  "shots": {
+   "pl-390x844": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view.th-on",
+     "#player-ranking-overlay.overlay-ranking"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 0,
+    "radius": {
+     "10px": 1,
+     "17px": 1,
+     "50%": 1,
+     "14px": 3
+    },
+    "fonts": {
+     "12": 1,
+     "13": 1,
+     "14": 1,
+     "15": 1,
+     "16": 3,
+     "20": 6,
+     "30": 1,
+     "46": 1,
+     "92": 1
+    },
+    "below": [],
+    "scrollH": 844
+   },
+   "pl-375x667": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view.th-on",
+     "#player-ranking-overlay.overlay-ranking"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 0,
+    "radius": {
+     "10px": 1,
+     "17px": 1,
+     "50%": 1,
+     "14px": 3
+    },
+    "fonts": {
+     "12": 1,
+     "13": 1,
+     "14": 1,
+     "15": 1,
+     "16": 3,
+     "20": 6,
+     "30": 1,
+     "46": 1,
+     "92": 1
+    },
+    "below": [],
+    "scrollH": 667
+   },
+   "pl-1280x800": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view.th-on",
+     "#player-ranking-overlay.overlay-ranking"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 0,
+    "radius": {
+     "10px": 1,
+     "17px": 1,
+     "50%": 1,
+     "14px": 3
+    },
+    "fonts": {
+     "12": 1,
+     "13": 1,
+     "14": 1,
+     "15": 1,
+     "16": 3,
+     "20": 6,
+     "30": 1,
+     "46": 1,
+     "92": 1
+    },
+    "below": [],
+    "scrollH": 800
+   },
+   "host-390x844": {
+    "left": [],
+    "grad": [],
+    "small": [
+     ".on 180×40「司会者」",
+     ".BUTTON 180×40「モニター」"
+    ],
+    "emoji": [],
+    "tiny": [
+     "0px「メニュー」"
+    ],
+    "cut": [
+     "画面の外 #hc-place.hc-back.hc-place「スマホのみに切り替え」"
+    ],
+    "wide": [],
+    "long": [
+     "▼ 「3位を発表」を押すと、モニターにその順位の人を出します"
+    ],
+    "shadow": 0,
+    "radius": {
+     "8px": 9,
+     "20px": 1,
+     "14px": 1,
+     "9px": 1,
+     "7px": 1
+    },
+    "fonts": {
+     "0": 1,
+     "12": 12,
+     "14": 6,
+     "15": 2,
+     "16": 7,
+     "20": 1
+    },
+    "below": [],
+    "scrollH": 844
+   },
+   "host-1280x800": {
+    "left": [],
+    "grad": [],
+    "small": [
+     "#console-participants-toggle.BUTTON 61×36「3人」",
+     "#hc-more.hc-more 36×36「」",
+     "#hc-back.hc-back 63×36「1つ戻る」",
+     "#hc-mid.hc-back.hc-mid 96×36「途中経過を出す」",
+     ".hc-btn 106×32「別のタブで開く」",
+     ".hc-btn 64×32「表示する」",
+     ".on 207×40「司会者」",
+     ".BUTTON 207×40「モニター」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [
+     "▼ 「3位を発表」を押すと、モニターにその順位の人を出します"
+    ],
+    "shadow": 0,
+    "radius": {
+     "8px": 9,
+     "20px": 1,
+     "14px": 1,
+     "9px": 1,
+     "7px": 1
+    },
+    "fonts": {
+     "12": 11,
+     "14": 9,
+     "15": 2,
+     "16": 7,
+     "20": 1
+    },
+    "below": [],
+    "scrollH": 800
+   },
+   "mon-1280x800": {
+    "left": [],
+    "grad": [
+     "#viewer-content.th-on"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 0,
+    "radius": {
+     "8.64px": 3
+    },
+    "fonts": {
+     "26": 9,
+     "50": 1
+    },
+    "below": [],
+    "scrollH": 800
+   },
+   "mon-1920x1080": {
+    "left": [],
+    "grad": [
+     "#viewer-content.th-on"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 0,
+    "radius": {
+     "12.96px": 3
+    },
+    "fonts": {
+     "39": 9,
+     "76": 1
+    },
+    "below": [],
+    "scrollH": 1080
+   }
+  }
+ },
+ "card-00": {
+  "bar": "第1問 開始 | ",
+  "shots": {
+   "pl-390x844": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 2,
+    "radius": {
+     "10px": 1,
+     "18px": 2,
+     "50%": 3,
+     "17px": 1,
+     "4px": 1
+    },
+    "fonts": {
+     "12": 4,
+     "13": 3,
+     "14": 1,
+     "21": 3,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 844
+   },
+   "pl-375x667": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 2,
+    "radius": {
+     "10px": 1,
+     "18px": 2,
+     "50%": 3,
+     "17px": 1,
+     "4px": 1
+    },
+    "fonts": {
+     "12": 4,
+     "13": 3,
+     "14": 1,
+     "21": 3,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 667
+   },
+   "pl-1280x800": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 2,
+    "radius": {
+     "10px": 1,
+     "18px": 2,
+     "50%": 3,
+     "17px": 1,
+     "4px": 1
+    },
+    "fonts": {
+     "12": 4,
+     "13": 3,
+     "14": 1,
+     "21": 3,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 800
+   },
+   "host-390x844": {
+    "left": [],
+    "grad": [],
+    "small": [
+     ".on 175×36「モニターあり」",
+     ".BUTTON 175×36「スマホのみ」",
+     ".hl-sfx-chk 40×24「on」",
+     ".hl-ttl-chk 40×24「on」",
+     ".on 180×40「司会者」",
+     ".BUTTON 180×40「モニター」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 0,
+    "radius": {
+     "8px": 8,
+     "6px": 1,
+     "99px": 2,
+     "20px": 1,
+     "14px": 1,
+     "9px": 1,
+     "7px": 1
+    },
+    "fonts": {
+     "12": 4,
+     "14": 10,
+     "15": 2,
+     "16": 2
+    },
+    "below": [],
+    "scrollH": 844
+   },
+   "host-1280x800": {
+    "left": [],
+    "grad": [],
+    "small": [
+     ".on 300×36「モニターあり」",
+     ".BUTTON 300×36「スマホのみ」",
+     ".hl-sfx-chk 40×24「on」",
+     ".hl-ttl-chk 40×24「on」",
+     ".hc-btn 106×32「別のタブで開く」",
+     ".hc-btn 64×32「表示する」",
+     ".on 207×40「司会者」",
+     ".BUTTON 207×40「モニター」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 0,
+    "radius": {
+     "8px": 8,
+     "6px": 1,
+     "99px": 2,
+     "20px": 1,
+     "14px": 1,
+     "9px": 1,
+     "7px": 1
+    },
+    "fonts": {
+     "12": 5,
+     "14": 12,
+     "15": 2,
+     "16": 2
+    },
+    "below": [],
+    "scrollH": 800
+   },
+   "mon-1280x800": {
+    "left": [],
+    "grad": [
+     "#viewer-content.th-on"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 1,
+    "radius": {
+     "10.8px": 1,
+     "999px": 3
+    },
+    "fonts": {
+     "19": 1,
+     "22": 3,
+     "23": 1,
+     "29": 1,
+     "50": 1,
+     "79": 1
+    },
+    "below": [],
+    "scrollH": 800
+   },
+   "mon-1920x1080": {
+    "left": [],
+    "grad": [
+     "#viewer-content.th-on"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 1,
+    "radius": {
+     "16.2px": 1,
+     "999px": 3
+    },
+    "fonts": {
+     "28": 1,
+     "32": 3,
+     "35": 1,
+     "43": 1,
+     "76": 1,
+     "119": 1
+    },
+    "below": [],
+    "scrollH": 1080
+   }
+  }
+ },
+ "card-01": {
+  "bar": "問題を表示する | 「問題を表示する」を押すと、問題をモニターと解答者に出し、解答を受け付けます",
+  "shots": {
+   "pl-390x844": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 1,
+    "radius": {
+     "10px": 1,
+     "50%": 3,
+     "17px": 1
+    },
+    "fonts": {
+     "12": 4,
+     "13": 1,
+     "14": 1,
+     "15": 1,
+     "21": 3,
+     "30": 1,
+     "66": 1
+    },
+    "below": [],
+    "scrollH": 844
+   },
+   "pl-375x667": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 1,
+    "radius": {
+     "10px": 1,
+     "50%": 3,
+     "17px": 1
+    },
+    "fonts": {
+     "12": 4,
+     "13": 1,
+     "14": 1,
+     "15": 1,
+     "21": 3,
+     "30": 1,
+     "64": 1
+    },
+    "below": [],
+    "scrollH": 667
+   },
+   "pl-1280x800": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 1,
+    "radius": {
+     "10px": 1,
+     "50%": 3,
+     "17px": 1
+    },
+    "fonts": {
+     "12": 4,
+     "13": 1,
+     "14": 1,
+     "15": 1,
+     "21": 3,
+     "30": 1,
+     "76": 1
+    },
+    "below": [],
+    "scrollH": 800
+   },
+   "host-390x844": {
+    "left": [],
+    "grad": [],
+    "small": [
+     ".on 180×40「司会者」",
+     ".BUTTON 180×40「モニター」"
+    ],
+    "emoji": [],
+    "tiny": [
+     "0px「メニュー」"
+    ],
+    "cut": [
+     "画面の外 #hc-place.hc-back.hc-place「スマホのみに切り替え」"
+    ],
+    "wide": [],
+    "long": [
+     "▼ 「問題を表示する」を押すと、問題をモニターと解答者に出し"
+    ],
+    "shadow": 0,
+    "radius": {
+     "8px": 13,
+     "14px": 2,
+     "20px": 1,
+     "9px": 1,
+     "7px": 1
+    },
+    "fonts": {
+     "0": 1,
+     "12": 33,
+     "14": 9,
+     "15": 2,
+     "16": 5
+    },
+    "below": [],
+    "scrollH": 917
+   },
+   "host-1280x800": {
+    "left": [],
+    "grad": [],
+    "small": [
+     "#console-participants-toggle.BUTTON 61×36「3人」",
+     "#hc-more.hc-more 36×36「」",
+     "#hc-back.hc-back 63×36「1つ戻る」",
+     ".hc-btn 106×32「別のタブで開く」",
+     ".hc-btn 64×32「表示する」",
+     ".on 207×40「司会者」",
+     ".BUTTON 207×40「モニター」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [
+     "▼ 「問題を表示する」を押すと、問題をモニターと解答者に出し"
+    ],
+    "shadow": 0,
+    "radius": {
+     "8px": 13,
+     "14px": 2,
+     "9px": 1,
+     "7px": 1
+    },
+    "fonts": {
+     "12": 31,
+     "14": 12,
+     "15": 2,
+     "16": 5
+    },
+    "below": [],
+    "scrollH": 800
+   },
+   "mon-1280x800": {
+    "left": [],
+    "grad": [
+     "#viewer-content.th-on"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 0,
+    "radius": {},
+    "fonts": {
+     "154": 1
+    },
+    "below": [],
+    "scrollH": 800
+   },
+   "mon-1920x1080": {
+    "left": [],
+    "grad": [
+     "#viewer-content.th-on"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 0,
+    "radius": {},
+    "fonts": {
+     "230": 1
+    },
+    "below": [],
+    "scrollH": 1080
+   }
+  }
+ },
+ "card-02": {
+  "bar": "正解を表示 | 「正解を表示」を押すと、モニターに正解を出します（解答の受付は締め切り）",
+  "shots": {
+   "pl-390x844": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view.th-on"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 8,
+    "radius": {
+     "10px": 1,
+     "18px": 8
+    },
+    "fonts": {
+     "12": 1,
+     "13": 1,
+     "15": 17,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 844
+   },
+   "pl-375x667": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view.th-on"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 8,
+    "radius": {
+     "10px": 1,
+     "18px": 8
+    },
+    "fonts": {
+     "12": 1,
+     "13": 1,
+     "15": 17,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 667
+   },
+   "pl-1280x800": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view.th-on"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 8,
+    "radius": {
+     "10px": 1,
+     "18px": 8
+    },
+    "fonts": {
+     "12": 1,
+     "13": 1,
+     "15": 17,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 800
+   },
+   "host-390x844": {
+    "left": [],
+    "grad": [],
+    "small": [
+     ".on 180×40「司会者」",
+     ".BUTTON 180×40「モニター」"
+    ],
+    "emoji": [],
+    "tiny": [
+     "0px「メニュー」"
+    ],
+    "cut": [
+     "画面の外 #hc-place.hc-back.hc-place「スマホのみに切り替え」"
+    ],
+    "wide": [],
+    "long": [
+     "▼ 「正解を表示」を押すと、モニターに正解を出します（解答の"
+    ],
+    "shadow": 0,
+    "radius": {
+     "8px": 13,
+     "14px": 2,
+     "20px": 1,
+     "9px": 1,
+     "7px": 1
+    },
+    "fonts": {
+     "0": 1,
+     "12": 33,
+     "14": 9,
+     "15": 2,
+     "16": 5
+    },
+    "below": [],
+    "scrollH": 917
+   },
+   "host-1280x800": {
+    "left": [],
+    "grad": [],
+    "small": [
+     "#console-participants-toggle.BUTTON 61×36「3人」",
+     "#hc-more.hc-more 36×36「」",
+     "#hc-back.hc-back 63×36「1つ戻る」",
+     ".hc-btn 106×32「別のタブで開く」",
+     ".hc-btn 64×32「表示する」",
+     ".on 207×40「司会者」",
+     ".BUTTON 207×40「モニター」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [
+     "▼ 「正解を表示」を押すと、モニターに正解を出します（解答の"
+    ],
+    "shadow": 0,
+    "radius": {
+     "8px": 13,
+     "14px": 2,
+     "9px": 1,
+     "7px": 1
+    },
+    "fonts": {
+     "12": 31,
+     "14": 12,
+     "15": 2,
+     "16": 5
+    },
+    "below": [],
+    "scrollH": 800
+   },
+   "mon-1280x800": {
+    "left": [],
+    "grad": [
+     "#viewer-content.th-on",
+     ".choice-item"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 1,
+    "radius": {
+     "16px": 1,
+     "20.91px": 8
+    },
+    "fonts": {
+     "70": 9,
+     "84": 8
+    },
+    "below": [],
+    "scrollH": 800
+   },
+   "mon-1920x1080": {
+    "left": [],
+    "grad": [
+     "#viewer-content.th-on",
+     ".choice-item"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 1,
+    "radius": {
+     "16px": 1,
+     "20.91px": 8
+    },
+    "fonts": {
+     "70": 9,
+     "84": 8
+    },
+    "below": [],
+    "scrollH": 1080
+   }
+  }
+ },
+ "card-03": {
+  "bar": "最終結果へ | 「最終結果へ」を押すと、最終結果を出します",
+  "shots": {
+   "pl-390x844": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view.th-on",
+     ".pl-key-mini.is-card"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 0,
+    "radius": {
+     "10px": 1,
+     "14px": 1
+    },
+    "fonts": {
+     "12": 1,
+     "13": 1,
+     "15": 1,
+     "17": 3,
+     "30": 1,
+     "38": 1
+    },
+    "below": [],
+    "scrollH": 844
+   },
+   "pl-375x667": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view.th-on",
+     ".pl-key-mini.is-card"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 0,
+    "radius": {
+     "10px": 1,
+     "14px": 1
+    },
+    "fonts": {
+     "12": 1,
+     "13": 1,
+     "15": 1,
+     "17": 3,
+     "30": 1,
+     "38": 1
+    },
+    "below": [],
+    "scrollH": 667
+   },
+   "pl-1280x800": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view.th-on",
+     ".pl-key-mini.is-card"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 0,
+    "radius": {
+     "10px": 1,
+     "14px": 1
+    },
+    "fonts": {
+     "12": 1,
+     "13": 1,
+     "15": 1,
+     "17": 3,
+     "30": 1,
+     "38": 1
+    },
+    "below": [],
+    "scrollH": 800
+   },
+   "host-390x844": {
+    "left": [],
+    "grad": [],
+    "small": [
+     ".on 180×40「司会者」",
+     ".BUTTON 180×40「モニター」"
+    ],
+    "emoji": [],
+    "tiny": [
+     "0px「メニュー」"
+    ],
+    "cut": [
+     "画面の外 #hc-place.hc-back.hc-place「スマホのみに切り替え」"
+    ],
+    "wide": [],
+    "long": [],
+    "shadow": 0,
+    "radius": {
+     "8px": 15,
+     "14px": 2,
+     "20px": 1,
+     "9px": 1,
+     "7px": 1
+    },
+    "fonts": {
+     "0": 1,
+     "12": 33,
+     "14": 10,
+     "15": 2,
+     "16": 5
+    },
+    "below": [],
+    "scrollH": 919
+   },
+   "host-1280x800": {
+    "left": [],
+    "grad": [],
+    "small": [
+     "#console-participants-toggle.BUTTON 61×36「3人」",
+     "#hc-more.hc-more 36×36「」",
+     "#hc-back.hc-back 63×36「1つ戻る」",
+     "#hc-mid.hc-back.hc-mid 96×36「途中経過を出す」",
+     ".hc-btn 106×32「別のタブで開く」",
+     ".hc-btn 64×32「表示する」",
+     ".on 207×40「司会者」",
+     ".BUTTON 207×40「モニター」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 0,
+    "radius": {
+     "8px": 15,
+     "14px": 2,
+     "9px": 1,
+     "7px": 1
+    },
+    "fonts": {
+     "12": 32,
+     "14": 13,
+     "15": 2,
+     "16": 5
+    },
+    "below": [],
+    "scrollH": 800
+   },
+   "mon-1280x800": {
+    "left": [],
+    "grad": [
+     "#viewer-content.th-on"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 1,
+    "radius": {
+     "16px": 1,
+     "8px": 8,
+     "20.91px": 8
+    },
+    "fonts": {
+     "70": 9,
+     "84": 8
+    },
+    "below": [],
+    "scrollH": 800
+   },
+   "mon-1920x1080": {
+    "left": [],
+    "grad": [
+     "#viewer-content.th-on"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 1,
+    "radius": {
+     "16px": 1,
+     "8px": 8,
+     "20.91px": 8
+    },
+    "fonts": {
+     "70": 9,
+     "84": 8
+    },
+    "below": [],
+    "scrollH": 1080
+   }
+  }
+ },
+ "card-04": {
+  "bar": "1位を発表（3人） | 「1位を発表（3人）」を押すと、モニターにその順位の人を出します（上位は1人ずつ）",
+  "shots": {
+   "pl-390x844": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view.th-on",
+     "#player-ranking-overlay.overlay-ranking"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 0,
+    "radius": {
+     "10px": 1,
+     "17px": 1,
+     "50%": 1,
+     "14px": 3
+    },
+    "fonts": {
+     "12": 1,
+     "13": 1,
+     "14": 1,
+     "15": 1,
+     "16": 3,
+     "20": 6,
+     "30": 1,
+     "46": 1,
+     "92": 1
+    },
+    "below": [],
+    "scrollH": 844
+   },
+   "pl-375x667": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view.th-on",
+     "#player-ranking-overlay.overlay-ranking"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 0,
+    "radius": {
+     "10px": 1,
+     "17px": 1,
+     "50%": 1,
+     "14px": 3
+    },
+    "fonts": {
+     "12": 1,
+     "13": 1,
+     "14": 1,
+     "15": 1,
+     "16": 3,
+     "20": 6,
+     "30": 1,
+     "46": 1,
+     "92": 1
+    },
+    "below": [],
+    "scrollH": 667
+   },
+   "pl-1280x800": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view.th-on",
+     "#player-ranking-overlay.overlay-ranking"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 0,
+    "radius": {
+     "10px": 1,
+     "17px": 1,
+     "50%": 1,
+     "14px": 3
+    },
+    "fonts": {
+     "12": 1,
+     "13": 1,
+     "14": 1,
+     "15": 1,
+     "16": 3,
+     "20": 6,
+     "30": 1,
+     "46": 1,
+     "92": 1
+    },
+    "below": [],
+    "scrollH": 800
+   },
+   "host-390x844": {
+    "left": [],
+    "grad": [],
+    "small": [
+     ".on 180×40「司会者」",
+     ".BUTTON 180×40「モニター」"
+    ],
+    "emoji": [],
+    "tiny": [
+     "0px「メニュー」"
+    ],
+    "cut": [
+     "画面の外 #hc-place.hc-back.hc-place「スマホのみに切り替え」"
+    ],
+    "wide": [],
+    "long": [
+     "▼ 「1位を発表（3人）」を押すと、モニターにその順位の人を"
+    ],
+    "shadow": 0,
+    "radius": {
+     "8px": 9,
+     "20px": 1,
+     "14px": 1,
+     "9px": 1,
+     "7px": 1
+    },
+    "fonts": {
+     "0": 1,
+     "12": 12,
+     "14": 6,
+     "15": 2,
+     "16": 7,
+     "20": 1
+    },
+    "below": [],
+    "scrollH": 844
+   },
+   "host-1280x800": {
+    "left": [],
+    "grad": [],
+    "small": [
+     "#console-participants-toggle.BUTTON 61×36「3人」",
+     "#hc-more.hc-more 36×36「」",
+     "#hc-back.hc-back 63×36「1つ戻る」",
+     "#hc-mid.hc-back.hc-mid 96×36「途中経過を出す」",
+     ".hc-btn 106×32「別のタブで開く」",
+     ".hc-btn 64×32「表示する」",
+     ".on 207×40「司会者」",
+     ".BUTTON 207×40「モニター」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [
+     "▼ 「1位を発表（3人）」を押すと、モニターにその順位の人を"
+    ],
+    "shadow": 0,
+    "radius": {
+     "8px": 9,
+     "20px": 1,
+     "14px": 1,
+     "9px": 1,
+     "7px": 1
+    },
+    "fonts": {
+     "12": 11,
+     "14": 9,
+     "15": 2,
+     "16": 7,
+     "20": 1
+    },
+    "below": [],
+    "scrollH": 800
+   },
+   "mon-1280x800": {
+    "left": [],
+    "grad": [
+     "#viewer-content.th-on"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 0,
+    "radius": {
+     "8.64px": 3
+    },
+    "fonts": {
+     "26": 9,
+     "50": 1
+    },
+    "below": [],
+    "scrollH": 800
+   },
+   "mon-1920x1080": {
+    "left": [],
+    "grad": [
+     "#viewer-content.th-on"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 0,
+    "radius": {
+     "12.96px": 3
+    },
+    "fonts": {
+     "39": 9,
+     "76": 1
+    },
+    "below": [],
+    "scrollH": 1080
+   }
+  }
+ },
+ "card-05": {
+  "bar": "終える | 「終える」を押すと、次のクイズに進むか、終えるかを選びます",
+  "shots": {
+   "pl-390x844": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view.th-on",
+     "#player-ranking-overlay.overlay-ranking",
+     ".pl-medal"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 1,
+    "radius": {
+     "10px": 1,
+     "17px": 1,
+     "14px": 3
+    },
+    "fonts": {
+     "12": 1,
+     "13": 1,
+     "14": 1,
+     "15": 1,
+     "16": 3,
+     "20": 6,
+     "22": 1,
+     "30": 1,
+     "46": 1,
+     "92": 1
+    },
+    "below": [],
+    "scrollH": 844
+   },
+   "pl-375x667": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view.th-on",
+     "#player-ranking-overlay.overlay-ranking",
+     ".pl-medal"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 1,
+    "radius": {
+     "10px": 1,
+     "17px": 1,
+     "14px": 3
+    },
+    "fonts": {
+     "12": 1,
+     "13": 1,
+     "14": 1,
+     "15": 1,
+     "16": 3,
+     "20": 6,
+     "22": 1,
+     "30": 1,
+     "46": 1,
+     "92": 1
+    },
+    "below": [],
+    "scrollH": 667
+   },
+   "pl-1280x800": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view.th-on",
+     "#player-ranking-overlay.overlay-ranking",
+     ".pl-medal"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 1,
+    "radius": {
+     "10px": 1,
+     "17px": 1,
+     "14px": 3
+    },
+    "fonts": {
+     "12": 1,
+     "13": 1,
+     "14": 1,
+     "15": 1,
+     "16": 3,
+     "20": 6,
+     "22": 1,
+     "30": 1,
+     "46": 1,
+     "92": 1
+    },
+    "below": [],
+    "scrollH": 800
+   },
+   "host-390x844": {
+    "left": [],
+    "grad": [],
+    "small": [
+     ".on 180×40「司会者」",
+     ".BUTTON 180×40「モニター」"
+    ],
+    "emoji": [],
+    "tiny": [
+     "0px「メニュー」"
+    ],
+    "cut": [
+     "画面の外 #hc-place.hc-back.hc-place「スマホのみに切り替え」"
+    ],
+    "wide": [],
+    "long": [
+     "▼ 「終える」を押すと、次のクイズに進むか、終えるかを選びま"
+    ],
+    "shadow": 0,
+    "radius": {
+     "8px": 9,
+     "20px": 1,
+     "14px": 1,
+     "9px": 1,
+     "7px": 1
+    },
+    "fonts": {
+     "0": 1,
+     "12": 12,
+     "14": 6,
+     "15": 2,
+     "16": 7,
+     "20": 1
+    },
+    "below": [],
+    "scrollH": 844
+   },
+   "host-1280x800": {
+    "left": [],
+    "grad": [],
+    "small": [
+     "#console-participants-toggle.BUTTON 61×36「3人」",
+     "#hc-more.hc-more 36×36「」",
+     "#hc-back.hc-back 63×36「1つ戻る」",
+     "#hc-mid.hc-back.hc-mid 96×36「途中経過を出す」",
+     ".hc-btn 106×32「別のタブで開く」",
+     ".hc-btn 64×32「表示する」",
+     ".on 207×40「司会者」",
+     ".BUTTON 207×40「モニター」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [
+     "▼ 「終える」を押すと、次のクイズに進むか、終えるかを選びま"
+    ],
+    "shadow": 0,
+    "radius": {
+     "8px": 9,
+     "20px": 1,
+     "14px": 1,
+     "9px": 1,
+     "7px": 1
+    },
+    "fonts": {
+     "12": 11,
+     "14": 9,
+     "15": 2,
+     "16": 7,
+     "20": 1
+    },
+    "below": [],
+    "scrollH": 800
+   },
+   "mon-1280x800": {
+    "left": [],
+    "grad": [
+     "#viewer-content.th-on"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 0,
+    "radius": {
+     "8.64px": 3
+    },
+    "fonts": {
+     "24": 3,
+     "40": 9,
+     "50": 1
+    },
+    "below": [],
+    "scrollH": 800
+   },
+   "mon-1920x1080": {
+    "left": [],
+    "grad": [
+     "#viewer-content.th-on"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 0,
+    "radius": {
+     "12.96px": 3
+    },
+    "fonts": {
+     "36": 3,
+     "60": 9,
+     "76": 1
+    },
+    "below": [],
+    "scrollH": 1080
+   }
+  }
+ }
+}
