@@ -1766,8 +1766,12 @@ App.PanelBoard = {
                 const sf = sub ? Math.max(1.2, Math.min(o.fontPx * 0.5, r.h * 0.24)) : 0;
                 const x = fit(a.textContent, r.w, r.h - (sub ? sf * 1.25 + 0.4 : 0), 2); // 0.4: 答えと下の字のすき間（.pbv-fit の gap）
                 a.style.fontSize = `${Math.min(o.fontPx * 1.05, x.f).toFixed(2)}cqh`;
+                a.style.whiteSpace = 'nowrap'; a.dataset.n = String(x.lines); // 1行にした幅を測る（次で戻す）
                 if (sub) sub.style.fontSize = `${sf.toFixed(2)}cqh`;
             });
+            // 見積もりより字の幅が広く「サンマルクカフ／ェ」のように1字だけ次の行に落ちたマスは、収まるまで小さく（まとめて測ってから直す 2026-12-29）
+            const wide = [...pbv.querySelectorAll('.pbv-panel:not(.stamped) .pbv-ans')].map(a => { const p = a.parentElement, cs = getComputedStyle(p); return { a, w: a.scrollWidth, room: p.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) }; });
+            wide.forEach(x => { const n = parseInt(x.a.dataset.n) || 1, f = parseFloat(x.a.style.fontSize); if (f && x.w / n > x.room * 0.96) x.a.style.fontSize = `${(f * x.room * 0.96 * n / x.w / (n > 1 ? 1.08 : 1)).toFixed(2)}cqh`; x.a.style.whiteSpace = ''; });
             // 見積もりより高くなって下の字（順位など）が切れたマスは、はみ出した分だけ答えを小さく（まとめて測ってからまとめて直す 2026-12-29）
             const over = [...pbv.querySelectorAll('.pbv-panel:not(.stamped)')].map(p => ({ a: p.querySelector('.pbv-ans'), d: p.scrollHeight - p.clientHeight }))
                 .filter(x => x.a && x.d > 1).map(x => ({ ...x, h: x.a.offsetHeight }));
