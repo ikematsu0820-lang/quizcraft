@@ -28,7 +28,7 @@ run() { # 前に付けた CASE=… などは、そのまま同時に流す試験
   while [ "$(jobs -rp | wc -l)" -ge "$JOBS" ]; do wait -n 2>/dev/null || sleep 0.2; done
   one "$@" > "$OUT/$(printf %04d $n)" &
 }
-run host_pts "ZZZ"
+run host_pts
 # 手書きは答えが届くまで〇✕を出さない（2026-12-22 夜 — 前は書く前から押せた）。2周目もまだ書いていないので「正解を表示」だけ
 wait
 for f in "$OUT"/*; do cat "$f"; grep -q "^NG" "$f" && fail=1; done

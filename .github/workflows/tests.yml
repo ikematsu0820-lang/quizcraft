@@ -22,6 +22,11 @@ jobs:
         env:
           PLAYWRIGHT: playwright
         run: bash dev/tests/ci.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots
+          path: dev/tests/out/host-pts-*.png
   rules:
     # データベースの決まり（database.rules.json）を、Firebase の試験用データベースで確かめる（dev/rules/rules_test.mjs）
     runs-on: ubuntu-latest
