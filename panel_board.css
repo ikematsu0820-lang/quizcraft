@@ -332,10 +332,11 @@ textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
 .pbv-panel.own { background-color: var(--own); background-image: none; color: var(--own-text, #fff); border-color: transparent; filter: none; }
 .pbv-panel.own .pbv-sub, .pbv-panel.own .bq-by { color: var(--own-text, #fff); opacity: 0.8; }
 /* 色の一覧は、だれも取っていない時から場所を取っておく（1枚取ると盤が縮んで、問題文・名前が下で切れた 2026-12-20 16時） */
-.pbv-legend { flex: 0 0 auto; min-height: 3.6cqh; display: flex; flex-wrap: wrap; justify-content: center; gap: 1cqh 3cqh; color: #e2e8f0; font-size: 3cqh; }
+.pbv-legend { flex: 0 0 auto; min-height: 3.6cqh; display: flex; flex-wrap: wrap; justify-content: center; gap: 1cqh 3cqh; color: var(--th-text, #e2e8f0); /* 明るい舞台（昼のバラエティ）でも読めるようにテーマの字の色 */ font-size: 3cqh; }
 .pbv-legend span, .pbp-legend span { display: inline-flex; align-items: center; gap: 0.4em; white-space: nowrap; }
 .pbv-legend i, .pbp-legend i { width: 1em; height: 1em; border-radius: 0.25em; border: 1px solid rgba(255, 255, 255, 0.7); }
-.pbv-legend b, .pbp-legend b { color: #fbbf24; font-weight: 500; }
+.pbv-legend b { color: inherit; font-weight: 500; }
+.pbp-legend b { color: #fbbf24; font-weight: 500; }
 .pbv-legend b small, .pbp-legend b small { font-size: 0.7em; margin-left: 0.1em; }
 .pbp-panel.own { background: var(--own); color: var(--own-text, #fff); }
 .pbp-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; padding: 6px 0; color: #fff; font-size: var(--fs-sm); }

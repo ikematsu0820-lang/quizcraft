@@ -91,6 +91,16 @@ App.PanelBoard = {
         return i < 0 ? fallback : i;
     },
     OWN_COLORS: ['#3b82f6', '#eab308', '#a855f7', '#f97316', '#06b6d4', '#ec4899', '#6366f1', '#e5e7eb'],
+    // 人の色からマスの地に近い色を外す（昼のバラエティの青いマスに青の人の色で、取ったマスが見分けられなかった 2026-12-29）
+    ownColors: function (d) {
+        const T = window.App.Themes;
+        const bg = String((T && T.panelColor && T.panelColor(d || {}, 'pbBg')) || '').match(/^#([0-9a-f]{6})$/i);
+        if (!bg) return this.OWN_COLORS;
+        const rgb = (h) => [0, 2, 4].map(k => parseInt(h.slice(k, k + 2), 16));
+        const b0 = rgb(bg[1]);
+        const list = this.OWN_COLORS.filter(c => { const x = rgb(c.slice(1)); return Math.hypot(x[0] - b0[0], x[1] - b0[1], x[2] - b0[2]) > 80; });
+        return list.length >= 4 ? list : this.OWN_COLORS;
+    },
     // 色・名前・枚数の一覧（多い順）— モニターと解答者の端末で使う
     legendHtml: function (pb, esc, cls) {
         const own = pb.owners || [];
@@ -1253,7 +1263,7 @@ App.PanelBoard = {
             const mode = (App.Data.currentConfig || {}).mode;
             const ans = pb.finished ? null : this.pbAnswerer();
             const players = App.Data.players || {};
-            const OC = App.PanelBoard.OWN_COLORS;
+            const OC = App.PanelBoard.ownColors(pb.design);
             const ownColor = (id) => (id && pb.colors && pb.colors[id] !== undefined) ? OC[pb.colors[id] % OC.length] : null;
             const chooser = this.pbChooser();
             window.db.ref(`rooms/${roomId}/status`).update({
@@ -1561,7 +1571,7 @@ App.PanelBoard = {
                 const s = pb.status[i] || {};
                 const done = s.r === 'ok' || s.r === 'closed';
                 const sel = pb.sel === i;
-                const oc = s.r === 'ok' && s.pid && pb.colors && pb.colors[s.pid] !== undefined ? App.PanelBoard.OWN_COLORS[pb.colors[s.pid] % App.PanelBoard.OWN_COLORS.length] : null;
+                const oc = s.r === 'ok' && s.pid && pb.colors && pb.colors[s.pid] !== undefined ? App.PanelBoard.ownColors(pb.design)[pb.colors[s.pid] % App.PanelBoard.ownColors(pb.design).length] : null;
                 const lab = App.PanelBoard.numLabel(p.label) ? '' : (p.label || '');
                 const st = (pb.say ? ' say' : '') + (lab && !pb.board ? ' has-label' : '') + (pb.say && pb.aim === i && !done ? ' aim' : '') + (oc ? ' own' : s.r === 'ok' ? ' ok' : s.r === 'closed' ? ' closed' : sel ? ' sel' : '');
                 // パネルは表に点を大きく（ジャンルは上の帯）。番号の横に点、問題文は2行まで（2026-12-20 16時）
@@ -1753,7 +1763,7 @@ App.PanelBoard = {
             pbv.querySelectorAll('.pbv-panel:not(.stamped) .pbv-ans').forEach(a => {
                 const sub = a.nextElementSibling && a.nextElementSibling.classList.contains('pbv-sub') && a.nextElementSibling.textContent ? a.nextElementSibling : null;
                 const sf = sub ? Math.max(1.2, Math.min(o.fontPx * 0.5, r.h * 0.24)) : 0;
-                const x = fit(a.textContent, r.w, r.h - (sub ? sf * 1.25 : 0), 2);
+                const x = fit(a.textContent, r.w, r.h - (sub ? sf * 1.25 + o.fontPx * 0.15 : 0), 2); // 0.15: 答えと下の字のすき間（gap 0.15em）— 入れないと下の字が切れた 2026-12-29
                 a.style.fontSize = `${Math.min(o.fontPx * 1.05, x.f).toFixed(2)}cqh`;
                 if (sub) sub.style.fontSize = `${sf.toFixed(2)}cqh`;
             });
