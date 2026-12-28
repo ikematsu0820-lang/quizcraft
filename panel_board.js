@@ -1751,7 +1751,8 @@ App.PanelBoard = {
             const labels = [...pbv.querySelectorAll('.pbv-panel:not(.stamped) .pbv-label')].map(el => el.textContent);
             const sizeOf = (L) => { const r = room(L); let f = Infinity, n = 1; labels.forEach(t => { const x = fit(t, r.w, r.h, 4); if (x.f < f) { f = x.f; } n = Math.max(n, x.lines); }); return { f: labels.length ? f : o.fontPx, n }; };
             const sTop = sizeOf(top), sSide = sizeOf(side);
-            const useSide = cw > ch * 1.8 && sSide.f > sTop.f * 1.1;
+            // 表の字が無い盤（番号だけ）で横長のマスは、開いた答えのために札を左に（上に札の分をあけると答えが小さかった 2026-12-29）
+            const useSide = cw > ch * 1.8 && (labels.length ? sSide.f > sTop.f * 1.1 : true);
             const L = useSide ? side : top, r = room(L);
             const lf = Math.min(o.fontPx * 1.15, (useSide ? sSide : sTop).f);
             const v = { '--pbv-nof': noF, '--pbv-off': off, '--pbv-pt': L.pt, '--pbv-pb': L.pb, '--pbv-pl': L.pl, '--pbv-pr': L.pr, '--pbv-lf': lf, '--pbv-h': r.h };
@@ -1763,7 +1764,7 @@ App.PanelBoard = {
             pbv.querySelectorAll('.pbv-panel:not(.stamped) .pbv-ans').forEach(a => {
                 const sub = a.nextElementSibling && a.nextElementSibling.classList.contains('pbv-sub') && a.nextElementSibling.textContent ? a.nextElementSibling : null;
                 const sf = sub ? Math.max(1.2, Math.min(o.fontPx * 0.5, r.h * 0.24)) : 0;
-                const x = fit(a.textContent, r.w, r.h - (sub ? sf * 1.25 + o.fontPx * 0.15 : 0), 2); // 0.15: 答えと下の字のすき間（gap 0.15em）— 入れないと下の字が切れた 2026-12-29
+                const x = fit(a.textContent, r.w, r.h - (sub ? sf * 1.25 + 0.4 : 0), 2); // 0.4: 答えと下の字のすき間（.pbv-fit の gap）
                 a.style.fontSize = `${Math.min(o.fontPx * 1.05, x.f).toFixed(2)}cqh`;
                 if (sub) sub.style.fontSize = `${sf.toFixed(2)}cqh`;
             });

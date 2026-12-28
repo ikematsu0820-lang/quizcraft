@@ -50,7 +50,7 @@
 .pbv-panel.stamped .pbv-label { -webkit-line-clamp: 2; }
 .pbv-ans { font-size: 1.05em; line-height: 1.15; word-break: break-all; }
 /* マスに合わせた大きさ（panel_board.js _pbFit 2026-12-26）— 文章が主役、番号は小さな札。横長のマスは札を左に */
-.pbv-fit .pbv-panel:not(.pbv-numonly):not(.imgface) { padding: var(--pbv-pt) var(--pbv-pr) var(--pbv-pb) var(--pbv-pl); gap: 0.15em; }
+.pbv-fit .pbv-panel:not(.pbv-numonly):not(.imgface) { padding: var(--pbv-pt) var(--pbv-pr) var(--pbv-pb) var(--pbv-pl); gap: 0.4cqh; /* 前は 0.15em（盤の字の大きさの割合で、答えと下の字の間が広すぎた） */ }
 .pbv-fit .pbv-no { top: var(--pbv-off); left: var(--pbv-off); font-size: var(--pbv-nof); }
 .pbv-fit .pbv-pts { top: var(--pbv-off); right: var(--pbv-off); font-size: var(--pbv-nof); }
 .pbv-fit.pbv-side .pbv-no { top: 50%; transform: translateY(-50%); }
