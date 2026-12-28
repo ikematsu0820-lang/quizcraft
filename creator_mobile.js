@@ -465,6 +465,7 @@ App.CreatorMobile = {
         // まだ1問も無いまま形式選択から来た時は、形式選択に戻る（書きかけがあれば確認が出る）
         if (this._fromSelect && !qs.length) { document.getElementById('creator-back-btn')?.click(); return; }
         const text = C.hasDraftQ(); // 画像だけの問題も追加する（前は一覧へ戻ると消えた）
+        const editing = C.editingIndex;
         if (C.editingIndex === null) {
             if (text) {
                 const before = qs.length;
@@ -475,7 +476,7 @@ App.CreatorMobile = {
             C.update();
             if (C.editingIndex !== null) return;
         }
-        if (this.listType()) return this.slideBack();
+        if (this.listType()) return this.slideBack(undefined, editing);
         this.showList();
     },
 
@@ -634,13 +635,16 @@ App.CreatorMobile = {
         this.runSlide('cm-slide-in', ghost);
     },
     // 入力画面 → 一覧: 入力画面が右へ抜けて、一覧が見える
-    slideBack: function (flashIdx) {
+    slideBack: function (flashIdx, seeIdx) {
         const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         const S = window.App.CreatorScript;
         const y = this._listY || 0;
         const done = () => {
             this.showList();
             window.scrollTo(0, y);
+            // 直していた問題が見える所に（上へ・下へで動かした時は、動かした先）
+            const see = flashIdx !== undefined ? flashIdx : seeIdx;
+            if (see !== undefined && see !== null) document.querySelector(`#cs-screen .cs-card[data-i="${see}"]`)?.scrollIntoView({ block: 'nearest' });
             if (flashIdx !== undefined && S) S.flyIn(flashIdx, false);
         };
         // スワイプで戻る時: 指を離した位置から右へ抜ける

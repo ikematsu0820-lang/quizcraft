@@ -567,6 +567,7 @@ App.CreatorScript = {
 
     startEdit: function (i) {
         if (this.listType()) return this.M().slideTo(i);
+        if (!this.pageOpen) this._listY = window.scrollY; // 戻った時に、一覧を同じ所から見せる
         if (this.editIdx === null) { // 書きかけの新しい問題（正解がまだ）は、直し終わったら書く欄に戻す
             const v = this.read();
             this._newDraft = ((v.q || v.img) && v.ans.length) ? null : v;
@@ -586,6 +587,7 @@ App.CreatorScript = {
     // 新しい問題: 右から書く画面を出す（キーボードは出さない。ほかの形式とそろえる）
     openNew: function () {
         if (this.listType()) return this.M().slideTo(null);
+        if (!this.pageOpen) this._listY = window.scrollY;
         this.editIdx = null;
         this.pageOpen = true;
         this.renderComposerHead();
@@ -602,7 +604,9 @@ App.CreatorScript = {
         this.pageOpen = false;
         this.renderCards();
         this.renderComposerHead();
-        if (this.qs().length > before) this.flyIn(this.qs().length - 1, true);
+        const added = this.qs().length > before;
+        if (added) this.flyIn(this.qs().length - 1, true);
+        this.backToListPos(added ? this.qs().length - 1 : null);
     },
 
     stopEdit: function () {
@@ -613,8 +617,23 @@ App.CreatorScript = {
         this.renderCards();
         this.fitPad();
         document.activeElement && document.activeElement.blur && document.activeElement.blur();
-        const card = i === null ? null : document.querySelector(`#cs-screen .cs-card[data-i="${i}"]`);
-        if (card) card.scrollIntoView({ block: 'nearest' });
+        this.backToListPos(i);
+    },
+    // 書く画面 → 一覧: 開く前に見ていた所に戻し、直していた問題（上へ・下へで動かした時は動かした先）が見える所に
+    //   キーボードが出ている間は一覧が画面に固定されて、ページの位置が一番上に戻ってしまう（body.cs-kb）。
+    //   キーボードが閉じて元の形に戻ってから、もう一度合わせる（2026-12-28 持ち主「押したら上まで行かされる」）
+    backToListPos: function (i) {
+        const y = this._listY;
+        const go = () => {
+            if (this.pageOpen || document.body.classList.contains('cs-kb')) return;
+            if (typeof y === 'number') window.scrollTo(0, y);
+            const card = (i === null || i === undefined) ? null : document.querySelector(`#cs-screen .cs-card[data-i="${i}"]`);
+            if (card) card.scrollIntoView({ block: 'nearest' });
+        };
+        const kb = document.body.classList.contains('cs-kb');
+        go();
+        clearTimeout(this._posT1); clearTimeout(this._posT2);
+        if (kb) { this._posT1 = setTimeout(go, 120); this._posT2 = setTimeout(go, 400); }
     },
     restoreNewDraft: function () {
         const d = this._newDraft; this._newDraft = null;
@@ -692,7 +711,7 @@ App.CreatorScript = {
         this.flyIn(added, wasNew);
         // 新しい問題は続けて次を書く。直した時は一覧に戻る（キーボードを閉じる）
         if (wasNew) { el.querySelector('.cs-q').focus(); this.renderComposerHead(); }
-        else { document.activeElement && document.activeElement.blur && document.activeElement.blur(); document.querySelector(`#cs-screen .cs-card[data-i="${added}"]`)?.scrollIntoView({ block: 'nearest' }); }
+        else { document.activeElement && document.activeElement.blur && document.activeElement.blur(); this.backToListPos(added); }
     },
 
     commit: function (v) {

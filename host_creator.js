@@ -3262,7 +3262,9 @@ ${this._bulkMemo(target)}"></textarea>
         this.qReveal = window.App.Reveal ? window.App.Reveal.pickQ(q) : {};
         this.renderForm(q.type, q);
         this.renderList(); // refresh row highlight to the one now being edited
-        document.getElementById('creator-view').scrollIntoView({ behavior: "smooth" });
+        // スマホは一覧と書く画面が別なので、画面を上へ動かさない（一覧の「完了」で戻ると、なめらかに Q1 まで流れていた 2026-12-28 持ち主）
+        const M = window.App.CreatorMobile;
+        if (!(M && M.isMobile && M.isMobile())) document.getElementById('creator-view').scrollIntoView({ behavior: "smooth" });
     },
 
     delete: async function (index) {
