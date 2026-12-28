@@ -3,6 +3,8 @@ const path = require('path'); const fs = require('fs');
 const OUT = path.join(__dirname, 'out', 'rules'); fs.mkdirSync(OUT, { recursive: true });
 const APP = process.env.APP_URL || 'http://127.0.0.1:8765/index.html';
 const FAKEFB = path.resolve(__dirname, '../fakefb.js');
+const PROTO = !!process.env.PROTO; const TAG = process.env.TAG || '';
+const ONLY = (process.env.ONLY || '').split(',').filter(Boolean);
 const { chromium } = require(process.env.PLAYWRIGHT || 'playwright');
 // [名前, 形式のカード, 書く画面の上で押す物（順に）]
 const CASES = [
@@ -66,19 +68,24 @@ const outline = () => {
   const report = {};
   for (const [w, h, dev] of [[390, 844, 'sp'], [1280, 800, 'pc']]) {
     for (const [name, type, clicks] of CASES) {
+      if (ONLY.length && !ONLY.includes(name)) continue;
       const ctx = await b.newContext(w < 768 ? { viewport: { width: w, height: h }, isMobile: true, hasTouch: true } : { viewport: { width: w, height: h } });
       await ctx.addInitScript({ path: FAKEFB });
+      if (PROTO) await ctx.addInitScript({ path: path.resolve(__dirname, 'rules_proto.js') });
       const p = await ctx.newPage();
       p.on('pageerror', e => console.log('ERR', name, dev, e.message.slice(0, 120)));
       await ctx.route(/gstatic|googleapis\.com\/(?!css)|jsdelivr/, r => r.abort());
-      const id = `${name}-${dev}`;
+      const id = `${TAG}${name}-${dev}`;
       try {
         await p.goto(APP); await p.waitForTimeout(900);
         await p.evaluate(() => { window.App.State.currentShowId = 'S'; window.App.Ui.showView(window.App.Ui.views.selectType); }); await p.waitForTimeout(400);
-        if (name === 'free') await p.screenshot({ path: `${OUT}/type-${dev}.png`, fullPage: true });
+        if (name === 'free') { if (PROTO) await p.addStyleTag({ content: '.type-select-card .ts-desc{display:none} #select-type-view .ts-grid:not(.ts-games) > .type-select-card:last-child:nth-child(odd){grid-column:1 / -1}' }); await p.screenshot({ path: `${OUT}/${TAG}type-${dev}.png`, fullPage: true }); }
         await p.evaluate((t) => document.querySelector(`#select-type-view .type-select-card[data-type="${t}"]`).click(), type); await p.waitForTimeout(700);
         await p.evaluate(() => { const g = document.querySelector('#ps-overlay .ps-go'); if (g) g.click(); }); await p.waitForTimeout(900);
+        if (w < 768) { await p.evaluate(() => { const n = document.getElementById('cm-bar-new') || document.getElementById('cm-add-btn'); if (n && n.getClientRects().length) n.click(); }); await p.waitForTimeout(900); }
         for (const c of clicks) { await p.evaluate((c) => { const el = [...document.querySelectorAll(c)].find(x => x.getClientRects().length) || document.querySelector(c); if (el) el.click(); }, c); await p.waitForTimeout(700); }
+        if (PROTO && w >= 768 && name === 'panellist') console.log('listTop', await p.evaluate(() => window.__protoListTop()));
+        await p.waitForTimeout(300);
         await p.screenshot({ path: `${OUT}/${id}-0write.png` });
         const top = await p.evaluate(outline);
         await p.evaluate((sp) => {
@@ -86,17 +93,20 @@ const outline = () => {
           if (sp && M && M.openSheet) M.openSheet('rules');
           else { const t = document.querySelector('.cp-tab[data-cp-panel="rules"]'); if (t) t.click(); }
         }, w < 768); await p.waitForTimeout(1000);
+        const proto = async () => { if (PROTO) { const r = await p.evaluate(() => { const x = document.getElementById('creator-inline-rules'); return x && x.dataset.proto ? 'kept' : window.__rulesProto(); }); console.log('proto', id, r); await p.waitForTimeout(300); } };
+        await proto();
         await p.screenshot({ path: `${OUT}/${id}-1rules.png` });
         report[id] = Object.assign(await p.evaluate(outline), { write: top.top });
         // 縦に長くして全部を1枚に
         await p.setViewportSize({ width: w, height: 3600 }); await p.waitForTimeout(900);
+        await proto();
         const hgt = await p.evaluate(() => { const r = document.getElementById('creator-inline-rules'); if (!r) return 3600; let m = 0; r.querySelectorAll('*').forEach(e => { const b = e.getBoundingClientRect(); if (b.height && b.bottom > m) m = b.bottom; }); return Math.min(3600, Math.ceil(m + 40)); });
         await p.screenshot({ path: `${OUT}/${id}-2all.png`, clip: { x: 0, y: 0, width: w, height: Math.max(h, hgt) } });
       } catch (e) { console.log('STOP', id, e.message.slice(0, 160)); report[id] = report[id] || { err: e.message.slice(0, 160) }; }
       await ctx.close();
     }
   }
-  fs.writeFileSync(`${OUT}/outline.json`, JSON.stringify(report, null, 1));
+  fs.writeFileSync(`${OUT}/${TAG}outline.json`, JSON.stringify(report, null, 1));
   console.log('done', Object.keys(report).length);
   await b.close();
 })();
