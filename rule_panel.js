@@ -122,16 +122,26 @@ App.RulePanel = {
     isMainView: function () { return true; },
 
     // 見出しの並び — 問題形式は1問の流れの順。ゲームは遊びの順（2026-12-22 持ち主: ゲームは問題形式の並びに縛られなくていい）
+    //   ただし「時間」はどの形でも最初の見出し（解答・引き方・進み方）のすぐ下（2026-12-29 持ち主）
+    //   パネルの一覧（前の多答）は問題形式の見出しのまま、点を「取り方」と呼ぶ（listPanel）
     SECS: {
         quiz: [['q', '出題'], ['format', '解答'], ['time', '時間'], ['wrong', '誤答'], ['correct', '点'], ['win', '勝敗'], ['show', '見せ方']],
-        panel: [['board', '盤'], ['format', '解答'], ['correct', '取り方'], ['wrong', '誤答'], ['time', '時間'], ['win', '勝敗'], ['show', '見せ方']],
-        card: [['format', '引き方'], ['correct', '1回の勝負'], ['time', '時間'], ['win', '勝敗'], ['show', '見せ方']],
-        rank: [['format', '正解'], ['correct', '点'], ['reveal', '発表'], ['time', '時間'], ['win', '勝敗'], ['show', '見せ方']],
-        slide: [['format', '進み方'], ['correct', '点'], ['time', '時間']],
+        panel: [['board', '盤'], ['format', '解答'], ['time', '時間'], ['wrong', '誤答'], ['correct', '取り方'], ['win', '勝敗'], ['show', '見せ方']],
+        card: [['format', '引き方'], ['time', '時間'], ['correct', '1回の勝負'], ['win', '勝敗'], ['show', '見せ方']],
+        rank: [['format', '正解'], ['time', '時間'], ['correct', '点'], ['reveal', '発表'], ['win', '勝敗'], ['show', '見せ方']],
+        slide: [['format', '進み方'], ['time', '時間'], ['correct', '点']],
     },
     // 見出しと同じことを言う小見出しは出さない
     SAME_HEAD: { correct: ['配点'], time: ['時間'], format: ['解答'], win: ['勝敗'] },
     SEC_BODY: { format: 'creator-inline-mode-body', correct: 'creator-inline-correct', wrong: 'creator-inline-wrong-body', win: 'creator-inline-gametype', time: 'creator-inline-timelimit' },
+    // 今の形の見出し — ヒット＆ブローだけの予想は最初の見出しが解答権だけなので「解答」、パネルの一覧（前の多答）は点を「取り方」（2026-12-29 持ち主）
+    secList: function () {
+        const kind = this.secKind(), ctx = this.ctx();
+        const name = {};
+        if (kind === 'rank' && (ctx.rpModes || []).length === 1 && ctx.rpModes[0] === 'hb') name.format = '解答';
+        if (kind === 'quiz' && ctx.isMulti && !ctx.isPanel) name.correct = '取り方';
+        return this.SECS[kind].map(([k, t]) => [k, name[k] || t]);
+    },
     secKind: function () {
         const c = this._conf || {}, ctx = this.ctx();
         return c.slideshow ? 'slide' : ctx.isCard ? 'card' : ctx.isRankPick ? 'rank' : ctx.isPanel ? 'panel' : 'quiz';
@@ -161,7 +171,7 @@ App.RulePanel = {
         const root = document.getElementById('creator-inline-rules');
         if (!root || !this._conf) return;
         const kind = this.secKind();
-        const secs = this.SECS[kind];
+        const secs = this.secList();
         ['q', 'show', 'board', 'reveal'].forEach(k => { const w = this.secWrap(k); const b = w && w.querySelector('#rp-sec-' + k); if (b) b.innerHTML = ''; });
         this.toRows(root);
         // 決まっている物 — 行の値（「時間切れ 問題 締め切り」など）は文字で残し、それ以外は見出しごと外す
@@ -188,12 +198,18 @@ App.RulePanel = {
             move('#rp-q-show, #rp-type-cps, #rp-hint-sec', 'q');
             move('#rp-open-style, #rp-result-each, #rp-score-view', 'show');
         }
-        if (kind === 'panel') move('#rp-pb-style, #rp-pb-pick, #rp-pb-open, #rp-pb-img', 'board');
-        if (kind === 'rank') move('[data-rp="rpReveal"]', 'reveal', true);
+        // 盤のルール（はさみ・1列ボーナス・並べる数）も「盤」へ（2026-12-29 持ち主）
+        if (kind === 'panel') move('#rp-pb-style, #rp-pb-pick, #rp-pb-open, #rp-pb-img, #rp-pb-flip, #rp-pb-line, #rp-pb-len', 'board');
+        if (kind === 'rank') move('[data-rp="rpReveal"]', 'reveal');
+        // パネルの一覧（前の多答）: 指名した人（1つで交代／時間内は何個でも）は答え方なので「解答」へ
+        move('#rp-multi-keep', 'format');
         if (kind === 'card') {
             const from = this.secBody('wrong'), to = this.secBody('correct');
             if (from && to) [...from.childNodes].forEach(n => to.appendChild(n));
         }
+        // その場の点は点の見出しの一番下（足した物なので、連続正解・ボーナスの後ろ 2026-12-29 持ち主）
+        const hostPts = root.querySelector('.rp-host-pts'), ptsBody = this.secBody('correct');
+        if (hostPts && ptsBody) ptsBody.appendChild(hostPts);
         // 見出しの付いた箱を流れの順に。使わない見出し・空の見出しは隠す（applyView）
         const bar = document.getElementById('creator-rules-subtabs');
         const order = ['format', 'correct', 'wrong', 'win', 'time', 'q', 'show', 'board', 'reveal'];
@@ -257,11 +273,17 @@ App.RulePanel = {
         });
         // プルダウンも同じ形に — 横の切り替えにできる物（3つまで・短い言葉の6つまで）はスマホが切り替えにする（creator_mobile.js segmentSelects）。
         //   それより長い物（誤答者「答え直しなし／◯秒停止…」など）は、今の値と › にして一覧から選ぶ
+        //   PC もプルダウンは使わない（2026-12-29 持ち主 — 部品は 横の切り替え・今の値と ›・−数＋・スイッチ の4つ）: 行に収まる物は横の切り替え、収まらない物は今の値と ›
+        const M = window.App.CreatorMobile, phone = !!(M && M.isMobile && M.isMobile());
         root.querySelectorAll('select').forEach(sel => {
             if (sel.classList.contains('seg-src') || sel.closest('#creator-rules-sub-format > div[style*="display:none"]')) return;
             const opts = [...sel.options];
             const short = opts.every(o => o.text.trim().length <= 5);
-            if (opts.length < 2 || opts.length <= 3 || (opts.length <= 6 && short)) return;
+            if (opts.length < 2) return;
+            if (phone && (opts.length <= 3 || (opts.length <= 6 && short))) return;
+            // 行の中で1つだけの選択（数の欄などと並んでいない物）は、収まれば横の切り替え
+            const own = sel.parentElement && sel.parentElement.matches('.rp-row-body') && sel.parentElement.querySelectorAll('input, select, button').length === 1;
+            if (!phone && own && opts.length <= 4 && opts.every(o => o.text.trim().length * 13 + 8 <= (avail - 104) / opts.length)) { this.selSeg(sel, opts); return; }
             let name = '';
             for (let e = sel.parentElement; e && e !== root; e = e.parentElement) {
                 const h = e.querySelector(':scope > .rp-row-label, :scope > .cfg-row-head');
@@ -288,13 +310,39 @@ App.RulePanel = {
         });
     },
 
+    // プルダウンを横の切り替えにする（PC。スマホは creator_mobile.js segmentSelects）— 押すと元のプルダウンの値を変えて change を送る
+    selSeg: function (sel, opts) {
+        const seg = document.createElement('div');
+        seg.className = 'rp-tiles rp-seg';
+        seg.dataset.n = String(opts.length);
+        opts.forEach(o => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'rp-tile' + (o.value === sel.value ? ' on' : '');
+            const l = document.createElement('span');
+            l.className = 'rp-tile-label';
+            l.textContent = o.text.trim();
+            b.appendChild(l);
+            b.onclick = () => {
+                if (sel.value === o.value) return;
+                sel.value = o.value;
+                seg.querySelectorAll('.rp-tile').forEach(x => x.classList.toggle('on', x === b));
+                sel.dispatchEvent(new Event('input', { bubbles: true }));
+                sel.dispatchEvent(new Event('change', { bubbles: true }));
+            };
+            seg.appendChild(b);
+        });
+        sel.classList.add('seg-src');
+        sel.after(seg);
+    },
+
     applyView: function () {
         const root = document.getElementById('creator-inline-rules');
         if (!root || !this._conf) return;
         root.classList.remove('rp-main-view');
         root.querySelectorAll('.rp-off').forEach(el => el.classList.remove('rp-off', 'hidden'));
         const kind = this.secKind();
-        const secs = this.SECS[kind].filter(([k]) => { const w = this.secWrap(k); return w && w.dataset.rpSec === k; });
+        const secs = this.secList().filter(([k]) => { const w = this.secWrap(k); return w && w.dataset.rpSec === k; });
         ['format', 'correct', 'wrong', 'win', 'time', 'q', 'show', 'board', 'reveal'].forEach(k => {
             const w = this.secWrap(k);
             if (w) w.classList.toggle('hidden', !secs.some(([x]) => x === k));
@@ -364,7 +412,7 @@ App.RulePanel = {
         this.appendHostPts(cor);
         const tm = document.getElementById('creator-inline-timelimit');
         if (tm) {
-            tm.innerHTML = `${this.head('時間')}${k === 'relay' ? this.row('1人', this.num('rp-answer-sec', Number(conf.answerSec) || 10, '秒', { min: 1 }))
+            tm.innerHTML = `${this.head('時間')}${k === 'relay' ? this.row('答える時間', this.num('rp-answer-sec', Number(conf.answerSec) || 10, '秒', { min: 1 }))
                 : k === 'pick' ? this.row('流れる間隔', this.num('rp-flow-sec', RE.flowSec(conf), '秒ごと', { min: 1, step: 0.5 }))
                 : this.row('1問', this.num('rp-t-secs', parseFloat(conf.timeLimitSeconds) || 10, '秒', { min: 1 }))}`;
         }
@@ -569,7 +617,7 @@ App.RulePanel = {
             ${(conf.mode === 'normal' || ctx.writtenBuzz) && ctx.firstType === 'free_written' && !ctx.nearPin ? this.row('書き方', this.select('rp-write-by', [{ v: 'hand', t: '手書き' }].concat(conf.mode === 'normal' ? [{ v: 'keyboard', t: 'キーボード' }] : [], [{ v: 'search', t: 'Wiki検索' }]), conf.writeBy === 'search' ? 'search' : conf.writeBy === 'keyboard' && conf.mode === 'normal' ? 'keyboard' : 'hand')) : ''}
             <div id="rp-mode-detail"></div>
             ${conf.mode === 'nominate' && !ctx.isPanel ? this.adv(this.row('指名する人', this.select('rp-nom-by', [{ v: 'host', t: '司会者' }, { v: 'winner', t: '前の正解者' }], conf.nominateBy === 'winner' ? 'winner' : 'host'))) : ''}
-            ${conf.mode === 'turn' ? this.adv(this.row('最初の人', this.select('rp-turn-first', [{ v: 'seat', t: '順番どおり' }, { v: 'low', t: '点の低い人' }], conf.turnFirst === 'low' ? 'low' : 'seat'))) : ''}
+            ${conf.mode === 'turn' ? this.adv(this.row('最初の人', this.select('rp-turn-first', [{ v: 'seat', t: '席順' }, { v: 'low', t: '点の低い人から' }], conf.turnFirst === 'low' ? 'low' : 'seat'))) : ''}
             ${conf.mode === 'normal' && !ctx.isDobon && !ctx.isBlackjack ? this.adv(this.row('答えの見せ方', this.select('rp-open-style', [{ v: 'all', t: '一斉' }, { v: 'one', t: '1人ずつ' }], conf.openStyle === 'one' ? 'one' : 'all'))) : ''}
             ${ctx.writtenBuzz ? this.writtenBuzzHtml(conf) : ''}
             ${/^free/.test((window.App.Creator && window.App.Creator.currentType) || ctx.firstType || '') ? `
@@ -593,7 +641,7 @@ App.RulePanel = {
         };
         const os = box.querySelector('#rp-open-style');
         if (os) os.onchange = () => { conf.openStyle = os.value === 'one' ? 'one' : null; this.soft(); };
-        // 回し方 — 指名する人（司会者／前の正解者）・最初の人（順番どおり／点の低い人）
+        // 回し方 — 指名する人（司会者／前の正解者）・最初の人（席順／点の低い人から。カードと同じ言葉 2026-12-29）
         const nb = box.querySelector('#rp-nom-by');
         if (nb) nb.onchange = () => { conf.nominateBy = nb.value === 'winner' ? 'winner' : null; this.soft(); };
         const tf = box.querySelector('#rp-turn-first');
@@ -698,7 +746,10 @@ App.RulePanel = {
             box.innerHTML = `${this.head('配点')}<p class="rp-fixed"><b>1問1点</b></p>`;
             return;
         }
-        // パネルクイズの点はマスごと・枚数の時は1枚1点。一律の点と連続正解は効かないので出さない
+        // パネル（ジャンル×点以外）は「得点 マスの点／枚数／司会が決める」の1行（2026-12-29 持ち主 — 前は配点・正解・得点の3行）
+        const PBo = window.App.PanelBoard;
+        if (ctx.isPanel && !ctx.panelBoard && !(PBo && PBo.board)) return this.renderPanelPts(box);
+        // ジャンル×点の盤は点がマスごと。一律の点と連続正解は効かないので出さない
         if (this.panelOwnPts(ctx)) { conf.scoreType = 'uniform'; box.innerHTML = ''; return; }
         const canRanked = RE.can('scoreRanked', ctx), canHint = RE.can('scoreHint', ctx);
         // 配点は全部ここで選ぶ（早い順に高得点もここ。前は「時間」のタブにあった）
@@ -840,6 +891,43 @@ App.RulePanel = {
         on('rp-allcor', v => { conf.allCorrectBonus = Math.max(0, parseInt(v) || 0); });
     },
 
+    // パネルの得点 — マスの点（点を書かなかったマスは「点のないマス」）／取った枚数／司会が決める
+    renderPanelPts: function (box) {
+        const conf = this._conf, RE = this.RE(), ctx = this.ctx();
+        const canHost = RE.can('scoreHost', ctx, conf).ok;
+        const cur = conf.scoreType === 'host' && canHost ? 'host' : conf.panelScore === 'count' ? 'count' : 'pts';
+        if (cur !== 'host') conf.scoreType = 'uniform';
+        const items = [{ value: 'pts', label: 'マスの点' }, { value: 'count', label: '枚数' }].concat(canHost ? [{ value: 'host', label: '司会が決める' }] : []);
+        let html = `${this.head('得点')}${this.tiles('pbScore', items, cur)}`;
+        if (cur === 'pts') {
+            const v = conf.uniformPts !== undefined && conf.uniformPts !== '' ? conf.uniformPts : 1;
+            html += this.row('点のないマス', this.num('rp-uniform', v, '点'));
+            const streak = Number(conf.streakBonus) || 0;
+            let adv = '';
+            if (RE.can('streakBonus', ctx).ok) adv += this.row('連続正解', `<div style="display:flex; gap:6px; flex-wrap:wrap;">${this.num('rp-streak', streak, '点', { zero: 'なし' })}${streak > 0 ? this.select('rp-streak-grow', [{ v: 'same', t: '一定' }, { v: 'grow', t: '増加' }], conf.streakGrow ? 'grow' : 'same') : ''}</div>`);
+            if (streak > 0 && RE.can('streakBonus', ctx).ok) adv += this.row('途切れ', this.select('rp-streak-break', [{ v: 'self', t: '自分の誤答' }, { v: 'others', t: '他人の正解も' }], conf.streakBreak === 'others' ? 'others' : 'self'));
+            html += this.adv(adv);
+        }
+        box.innerHTML = html;
+        box.querySelectorAll('[data-rp="pbScore"]').forEach(b => {
+            b.onclick = () => {
+                const v = b.dataset.val;
+                if (v === cur) return;
+                conf.panelScore = v === 'count' ? 'count' : null;
+                conf.scoreType = v === 'host' ? 'host' : 'uniform';
+                if (v === 'host' && !(Array.isArray(conf.hostPts) && conf.hostPts.length)) conf.hostPts = RE.hostChips({ scoreType: 'host', uniformPts: conf.uniformPts });
+                this.changed();
+            };
+        });
+        const u = box.querySelector('#rp-uniform');
+        if (u) u.oninput = u.onchange = () => { conf.uniformPts = u.value === '' ? '' : Math.max(0, parseInt(u.value) || 0); this.soft(); };
+        const sk = box.querySelector('#rp-streak');
+        if (sk) sk.onchange = () => { const was = Number(conf.streakBonus) > 0; conf.streakBonus = parseFloat(sk.value) || 0; if (was !== conf.streakBonus > 0) this.changed(); else this.soft(); };
+        const on = (id, fn) => { const el = box.querySelector('#' + id); if (el) el.onchange = () => { fn(el.value); this.soft(); }; };
+        on('rp-streak-grow', v => { conf.streakGrow = v === 'grow'; });
+        on('rp-streak-break', v => { conf.streakBreak = v; });
+    },
+
     // ---------------------------------------------------------
     // 誤答
     // ---------------------------------------------------------
@@ -960,9 +1048,9 @@ App.RulePanel = {
         if (!board) {
             const hasImg = [...document.querySelectorAll('.pb-row')].some(r => r._img);
             if (!say || hasImg) add('creator-inline-mode-body', this.head('パネルの表') + (say ? '' : this.row('取ったマス', this.select('rp-pb-open', [
-                { v: 'answer', t: '答えを出す' },
-                { v: 'done', t: '「済」と出す' },
-                { v: 'ok', t: '「正解」と出す' },
+                { v: 'answer', t: '答え' },
+                { v: 'done', t: '済' },
+                { v: 'ok', t: '正解' },
             ], ['done', 'ok'].includes(conf.panelOpen) ? conf.panelOpen : 'answer')))
                 + (hasImg ? this.row('画像', this.select('rp-pb-img', [
                     { v: 'open', t: '開いた時' },
@@ -973,12 +1061,7 @@ App.RulePanel = {
                 const im = d.querySelector('#rp-pb-img');
                 if (im) im.onchange = (e) => { conf.panelImgFront = e.target.value === 'front' || null; this.soft(); };
             });
-            add('creator-inline-correct', this.head('パネルの得点') + this.row('得点', this.select('rp-pb-score', [
-                { v: 'pts', t: 'パネルの点' },
-                { v: 'count', t: '枚数' },
-            ], conf.panelScore === 'count' ? 'count' : 'pts')), (d) => {
-                d.querySelector('#rp-pb-score').onchange = (e) => { conf.panelScore = e.target.value === 'count' ? 'count' : null; this.changed(); };
-            });
+            // 得点（マスの点／枚数／司会が決める）は renderCorrect の1行（panelPtsHtml）
         }
         // 盤のルール — オセロ（はさみ）とビンゴ（1列ボーナス・並べる数）を同じ所で付け外し。3つの形どれにも付く（ジャンル×点の盤にはない 2026-12-26）
         if (!board) {
@@ -1126,7 +1209,6 @@ App.RulePanel = {
         const secs = parseFloat(conf.timeLimitSeconds) || (kind === 'per_q' ? 10 : 60);
         const canSec = RE.can('answerSec', ctx).ok;
         const ansSec = Number(conf.answerSec) || 0;
-        const whoLabel = '1人';
 
         // ③ 時間が来たら — 今の時計に合う物だけ
         let expire = '';
@@ -1180,8 +1262,7 @@ App.RulePanel = {
         if (conf.slideshow && conf.mode === 'turn') {
             const ae = conf.answerSecOnExpire === 'wrong' ? 'wrong' : 'pass';
             box.innerHTML = `
-                ${hd('答える時間')}
-                ${this.row('1人', this.num('rp-answer-sec', Number(conf.answerSec) || 10, '秒', { min: 1 }))}
+                ${this.row('答える時間', this.num('rp-answer-sec', Number(conf.answerSec) || 10, '秒', { min: 1 }))}
                 ${this.row('時間切れ', this.select('rp-t-ans-expire', [{ v: 'pass', t: '次の人へ' }, { v: 'wrong', t: '誤答' }], ae))}`;
             const as = box.querySelector('#rp-answer-sec');
             if (as) as.onchange = (e) => { conf.answerSec = this.readNum(e.target, 10, 1, 600); this.soft(); };
@@ -1196,7 +1277,7 @@ App.RulePanel = {
             ${on && !flowOn ? this.row(kind === 'personal' ? '1人' : kind === 'pool' ? '全体' : '1問', this.num('rp-t-secs', secs, '秒', { min: 1 })) : ''}
             ${on && kind === 'personal' ? this.result('自分の番だけ減る・0秒で脱落') : ''}
             ${this.adv(`
-            ${canSec ? `${hd('答える時間')}${this.row(whoLabel, this.num('rp-answer-sec', ansSec, '秒', { zero: 'なし' }))}${ansExpire}` : ''}
+            ${canSec ? `${this.row('答える時間', this.num('rp-answer-sec', ansSec, '秒', { zero: 'なし' }))}${ansExpire}` : ''}
             ${expire ? `${hd('時間切れ')}${expire}` : ''}
             ${adv}
             ${conf.mode === 'buzz' && /^free/.test(ctx.firstType || '') && !conf.readAloud ? `${hd('問題文')}${this.row('文字送り', this.select('rp-type-cps', [{ v: '0', t: 'なし' }, { v: '5', t: 'ゆっくり' }, { v: '8', t: 'ふつう' }, { v: '12', t: '速い' }], String(Number(conf.typeCps) || 0)))}${Number(conf.typeCps) ? this.result('1文字ずつ表示、押した所に「／」') : ''}` : ''}

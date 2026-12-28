@@ -677,15 +677,12 @@ body.qc-auth-wait::after { content: '読み込み中'; position: fixed; left: 0;
 .ts-pic .ts-fill { fill: var(--qc-accent); stroke: var(--qc-accent); }
 .ts-pic .ts-hl { stroke: var(--qc-accent); }
 .ts-name { font: 700 1.05rem 'Noto Sans JP', sans-serif; }
-/* ゲームは名前だけでは遊び方が分からないので、1行だけ説明（テストの報告） */
+/* ゲームの1行の説明はやめた（2026-12-29 持ち主 — 名前で分かる物に説明を付けない。問題の形式とそろえる） */
 .ts-txt { display: flex; flex-direction: column; gap: 4px; }
-.ts-desc { font-size: var(--fs-xs); font-weight: 400; color: var(--qc-sub); line-height: 1.5; }
 @media (min-width: 768px) {
     .ts-formats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
     .ts-games { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
     .ts-grid .type-select-card { min-height: 140px; padding: 20px; }
-    /* 説明の最後の1文字だけが次の行に落ちない（「む」「る」） */
-    .ts-desc { text-wrap: pretty; word-break: auto-phrase; }
     .ts-pic { width: 36px; height: 36px; }
 }
 
@@ -1120,7 +1117,8 @@ html:has(body.cs-on), body.cs-on { overscroll-behavior-y: none; }
     #creator-view.cp-on .bulk-mode-btn { font-size: var(--fs-sm); font-weight: 400; }
     #creator-view.cp-on .bulk-mode-btn.on { font-weight: 500; }
     .sm-empty { font-size: var(--fs-sm); }
-    #creator-view.cp-on #cp-mode-slot:not(.hidden) { display: flex; margin: 0 0 12px; }
+    #creator-view.cp-on #cp-mode-slot:not(.hidden) { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin: 0 0 12px; }
+    #creator-view.cp-on #cp-mode-slot .pb-style-tabs { gap: 8px; margin: 0; }
     /* 静かな道具の見た目（2026-12-13）: 金色は主な操作（追加して次へ）だけ。選択中は白い文字と細い下線、角丸は小さく */
     #creator-view.cp-on {
         --qc-accent: #e5e5e8; --qc-accent-soft: #232329; --qc-accent-ink: #111114;

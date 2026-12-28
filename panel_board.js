@@ -282,7 +282,10 @@ App.PanelBoard = {
         tabs.innerHTML = seg('pb-step-seg', '形', [['0', '問題が表', 'territory'], ['1', 'ヒントが表'], ['say', '答えを開ける']], form, 'q')
             + (form === '1' && fresh ? seg('pb-lay-seg', '並べ方', [['grid', 'マス目'], ['board', 'ジャンル×点', 'board']], this.board ? 'board' : 'grid', 'lay') : '')
             + (form === 'say' && fresh ? seg('pb-lay-seg', '並べ方', [['grid', 'マス目'], ['list', '一覧']], list ? 'list' : 'grid', 'lay') : '');
-        area.parentNode.insertBefore(tabs, area);
+        // PC は見本の枠の上の切り替えの場所（通常／ランキングと同じ所。形 → 並べ方 → 通常／ランキング の順）。スマホは書く欄の上（2026-12-29 持ち主）
+        const cv = document.getElementById('creator-view'), slot = document.getElementById('cp-mode-slot');
+        if (cv && !cv.classList.contains('cm-on') && slot) { slot.prepend(tabs); slot.classList.remove('hidden'); }
+        else area.parentNode.insertBefore(tabs, area);
         const MT = window.App.ModeTabs;
         // ジャンル×点との行き来は、書きかけがあれば確かめてから（mode_tabs.js）
         const swap = (to, then) => { const go = () => { this.setStyle(C, to); if (then) then(); }; if (MT) MT.guard('panel', this.styleNow(), to, go); else go(); };
