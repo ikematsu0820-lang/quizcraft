@@ -108,12 +108,18 @@ App.Reveal = {
         const winners = (st.revealWinners && st.revealWinners.length) ? st.revealWinners
             : judged ? [] : list.filter(p => this.isRight(p, q)).map(p => p.name);
         const right = judged ? winners.length : list.filter(p => this.isRight(p, q)).length;
-        const dist = {};
+        const dist = {}, who = {};
         list.forEach(p => {
             const a = p.lastAnswer;
-            (Array.isArray(a) ? a : [a]).forEach(v => { const i = parseInt(v); if (!isNaN(i)) dist[i] = (dist[i] || 0) + 1; });
+            (Array.isArray(a) ? a : [a]).forEach(v => { const i = parseInt(v); if (!isNaN(i)) { dist[i] = (dist[i] || 0) + 1; (who[i] = who[i] || []).push(p.name); } });
         });
-        return { total: list.length, right, winners, dist };
+        return { total: list.length, right, winners, dist, who };
+    },
+    // 選択肢の札: 8人までは選んだ人の名前、多い時は人数（2026-12-28 持ち主「誰が何を選んだか」）。誰も選んでいない時は空
+    distText: function (t, i) {
+        const names = (t.who && t.who[i]) || [];
+        if (!names.length) return '';
+        return t.total <= 8 ? names.join('・') : `${names.length}人`;
     },
 
     // この問題で入った点（司会が送った revealGains → 解答者の lastGain）
@@ -319,7 +325,8 @@ App.Reveal = {
                 const b = document.createElement('span');
                 b.className = 'rv-dist' + (still ? ' rv-still' : '');
                 b.dataset.i = i;
-                b.textContent = `${t.dist[i] || 0}人`;
+                b.textContent = this.distText(t, i);
+                b.classList.toggle('rv-empty', !b.textContent);
                 el.querySelector('.cs-count')?.remove(); // 選択肢の形（choice_skin.js）の人数と二重に出ていた
                 el.appendChild(b);
             });
@@ -366,7 +373,7 @@ App.Reveal = {
         if (!L || !V || !V._st || !['reveal_correct', 'answer'].includes(V._st.step) || String(V._st.qIndex) !== String(L.st.qIndex)) return;
         const t = this.tally(L.q, L.st);
         document.querySelectorAll('#viewer-main-text .rv-count').forEach(el => { el.textContent = t.right; });
-        document.querySelectorAll('#viewer-main-text .rv-dist').forEach(el => { el.textContent = `${t.dist[el.dataset.i] || 0}人`; });
+        document.querySelectorAll('#viewer-main-text .rv-dist').forEach(el => { el.textContent = this.distText(t, el.dataset.i); el.classList.toggle('rv-empty', !el.textContent); });
         // 正解者の帯 — 一斉の判定は少し遅れて届くので、名前と獲得点も差し替える
         if (!/^assoc/.test(L.q.type || '') && this.winnerShow(this.viewerConf(), (L.q && L.q.design) || {}) !== 'off' && t.winners.length) {
             const html = this.whoHtml(L.q, L.st, t);
