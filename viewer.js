@@ -414,6 +414,9 @@ window.App.Viewer = {
             this.render(st);
         });
 
+        // 司会者が点の札で入れた点（host_console.js givePts）— 「名前 +15」を少しの間だけ出す
+        this._ptsGiftAt = null;
+        on(window.db.ref(`rooms/${this.roomId}/ptsGift`), snap => this.showPtsGift(snap.val()));
         on(refs.players, snap => {
             if (this.config.gameType === 'race') this.updateViewerRace();
             this.updateAnswerWall(snap.val());
@@ -496,25 +499,23 @@ window.App.Viewer = {
             setTimeout(() => el.remove(), p.cleared ? 4000 : 2600);
         });
     },
-    // 勝ち抜け・サバイバル・タイムレースの今の状況を左上に（モニターに何も出ていなかった）
-    updateGameChip: function () {
+    showPtsGift: function (g) {
+        if (!g || !g.at || !g.d) return;
+        const first = this._ptsGiftAt === null;
+        if (this._ptsGiftAt === g.at) return;
+        this._ptsGiftAt = g.at;
+        // 開いた時に前の分が残っていても出さない（つないだ直後に古い「+15」が出ないように）
+        if (first && Date.now() - Number(g.at) > 5000) return;
         const stage = document.getElementById('viewer-content');
-        const st = this._st || {};
-        const gt = (this.config || {}).gameType;
-        let chip = document.getElementById('viewer-game-chip');
-        const on = stage && ['survival', 'winthrough', 'timerace'].includes(gt) && !['standby', 'final_ranking', 'intermediate_ranking', 'host_ended'].includes(st.step);
-        if (!on) { chip?.remove(); return; }
-        const ps = Object.values(this._lobbyPlayers || {}).filter(p => p && p.name);
-        if (!ps.length) { chip?.remove(); return; }
-        let html = '';
-        if (gt === 'survival') html = `<span>残り</span><b>${ps.filter(p => p.isAlive !== false).length}</b><i>/ ${ps.length}人</i>`;
-        else if (gt === 'winthrough') html = `<span>勝ち抜け</span><b>${ps.filter(p => p.cleared).length}</b><i>人${Number(this.config.winQuota) ? ` / ${Number(this.config.winQuota)}人まで` : ''}</i>`;
-        else {
-            const top = ps.slice().sort((a, b) => (b.periodScore || 0) - (a.periodScore || 0) || (a.periodCorrectTime || 0) - (b.periodCorrectTime || 0))[0];
-            html = `<span>トップ</span><b>${String(top.name).replace(/</g, '&lt;')}</b><i>${top.periodScore || 0}問・${((top.periodCorrectTime || 0) / 1000).toFixed(1)}秒</i>`;
-        }
-        if (!chip) { chip = document.createElement('div'); chip.id = 'viewer-game-chip'; stage.appendChild(chip); }
-        chip.innerHTML = html;
+        if (!stage) return;
+        const esc = (v) => String(v || '').replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+        let el = document.getElementById('viewer-pts-gift');
+        if (!el) { el = document.createElement('div'); el.id = 'viewer-pts-gift'; stage.appendChild(el); }
+        const d = Number(g.d) || 0;
+        el.className = d > 0 ? 'up' : 'down';
+        el.innerHTML = `<b>${esc(g.name)}</b><span>${d > 0 ? '+' : '−'}${Math.abs(d)}</span>`;
+        clearTimeout(this._ptsGiftT);
+        this._ptsGiftT = setTimeout(() => { document.getElementById('viewer-pts-gift')?.remove(); }, 2600);
     },
 
     // 問題の間、下に参加者の状態（✕の数・休み・リーチ・勝ち抜け・失格）を並べる。
@@ -552,19 +553,16 @@ window.App.Viewer = {
     updateAnsweredChip: function () {
         try { this._updateAnsweredChip(); } finally { this.syncChipSpace(); }
     },
-    // 上の札（勝ち抜けなど）と下の参加者の帯がある時は、問題文・選択肢をその分だけ内側に
+    // 下の参加者の帯がある時は、問題文・選択肢をその分だけ内側に（勝ち抜けなどの上の札は 2026-12-28 にやめた — 司会者の画面だけ）
     //   （前は札が問題文の枠に重なり、帯が選択肢の下を隠していた）
     syncChipSpace: function () {
         const stage = document.getElementById('viewer-content');
         if (!stage) return;
-        const top = !!document.getElementById('viewer-game-chip');
         const roster = document.getElementById('viewer-roster');
-        stage.classList.toggle('vc-top', top);
         stage.classList.toggle('vc-bottom', !!roster);
         if (roster) stage.style.setProperty('--vr-h', `${roster.offsetHeight}px`);
     },
     _updateAnsweredChip: function () {
-        try { this.updateGameChip(); } catch (e) { /* noop */ }
         try { this.updateRoster(); } catch (e) { /* noop */ }
     },
 
@@ -1027,7 +1025,7 @@ window.App.Viewer = {
             if (this.revealOnWall(mainText, q, st, prevSt)) return;
             // 解答のカードを先に出したあとの正解は、途中から開いたモニター（リハーサルのモニターのタブなど）でも同じ形に
             //   （前は小窓はカードの並び＋「+10」、モニターのタブは選択肢の一覧で食い違った 2026-12-26 朝 #40）
-            if (st.wallQ === st.qIndex && st.displayMode !== 'distribution' && this._wallSkip !== st.qIndex && (this.config || {}).mode === 'normal') {
+            if (st.wallQ === st.qIndex && st.displayMode !== 'distribution' && this._wallSkip !== st.qIndex && (this.config || {}).mode === 'normal' && q.type !== 'choice') {
                 mainText.innerHTML = '';
                 mainText.style.flexDirection = 'column';
                 mainText.style.justifyContent = 'center';
@@ -1113,10 +1111,11 @@ window.App.Viewer = {
                 if (!skinned) mainText.querySelectorAll('.choice-item').forEach((el, i) => {
                     el.style.transition = 'all 0.35s ease';
                     if (correctSet.has(i)) {
-                        el.style.background = 'var(--th-good, linear-gradient(135deg, #ffd700 0%, #ffec3d 100%))';
+                        // 平らな塗りと白い縁だけ（外への光は付けない — POLICY 5）
+                        el.style.background = 'var(--th-good, #ffd700)';
                         el.style.color = 'var(--th-good-text, #1a1000)';
                         el.style.border = '3px solid #fff';
-                        el.style.boxShadow = '0 0 24px var(--th-good, rgba(255,215,0,0.95)), 0 0 60px rgba(255,215,0,0.35)';
+                        el.style.boxShadow = 'none';
                         el.style.transform = q.ox ? 'none' : 'scale(1.01)'; // 横幅いっぱいなので控えめに（〇✕は右の✕が画面からはみ出したので大きくしない）
                         el.style.zIndex = '10';
                         el.style.fontWeight = '900';
@@ -1126,9 +1125,11 @@ window.App.Viewer = {
                         // 記号の色札は正解の地の色とぶつかる（水色の正解にオレンジのD — テスター61）ので、地の色を抜いた字の色に
                         if (prefix) { prefix.style.color = 'var(--th-good-text, #1a1000)'; prefix.style.setProperty('--cp', 'rgba(0, 0, 0, 0.55)'); if (!App.NoChoiceTag(q, App.Viewer.config)) prefix.style.display = ''; }
                     } else {
-                        el.style.opacity = '0.32';
+                        // 暗くするのは中身だけ — あとで右に付く選んだ人の名前は読めるように（2026-12-28 持ち主「誰が何を選んだか」）
+                        el.style.opacity = '1';
+                        el.style.filter = '';
+                        [...el.children].forEach(c => { c.style.opacity = '0.32'; c.style.filter = 'grayscale(70%) brightness(0.5)'; });
                         el.style.background = 'rgba(20,20,20,0.85)';
-                        el.style.filter = 'grayscale(70%) brightness(0.5)';
                         el.style.border = '1px solid rgba(255,255,255,0.08)';
                         el.style.boxShadow = 'none';
                         el.style.transform = 'scale(1)';
@@ -1982,6 +1983,8 @@ window.App.Viewer = {
         if (!R || (this.config || {}).mode !== 'normal') return false;
         const kind = R.kindOf(q.type);
         if (!['text', 'choice'].includes(kind) || q.mode === 'dobon' || q.mode === 'multi' || q.multi) return false;
+        // 択一は問題の画面（問題文と選択肢）に戻して正解の選択肢を光らせる（「正解 B」の帯だけでは何がBか分からない 2026-12-28 持ち主）
+        if (q.type === 'choice') return false;
         if ((this.config || {}).nearPin || this.readAloud(q) || (window.App.VarietyFrame && window.App.VarietyFrame.applies(q))) return false;
         const grid = mainText.querySelector(':scope > .th-wall');
         const fromWall = this._wallRevealed ? this._wallRevealed.q === st.qIndex
@@ -2410,7 +2413,7 @@ window.App.Viewer = {
             contentBox.style.justifyContent = 'flex-start';
             contentBox.style.alignItems = 'center';
 
-            const qAreaStyle = isRow ? rowQStyle : ` width:96%;${qBoxSizeStyle}`;
+            const qAreaStyle = isRow ? rowQStyle : ` width:96%;${pos === 'top' ? ' margin-top:3cqh;' : ''}${qBoxSizeStyle}`; // 上に置く時は上の端から少し離す（上の札をやめて枠が端にくっついた 2026-12-28 持ち主）
             // 文字の大きさを決めていない時、長い問題文は小さめに（選択肢の4つ目が下で切れていた）
             const qLen = String(q.q || '').replace(/<[^>]*>/g, '').length;
             const nC = Array.isArray(q.c) ? q.c.length : 0;
@@ -2552,6 +2555,17 @@ window.App.Viewer = {
         const items = area ? [...area.querySelectorAll(':scope > .choice-item')] : [];
         if (!qa || !items.length) return;
         // 最初の大きさを覚えておき、合わせ直す時はそこから
+        // 画面の大きさが変わった時（全画面にした・窓を広げた）は、書いてあった大きさ（6vh など）に戻して測り直す
+        //   （前は最初に測った px のままで、ノートPCの大きさにすると長い選択肢の上下が切れた 2026-12-28 持ち主）
+        const key = `${box.clientWidth}x${box.clientHeight}`;
+        if (box.dataset.growAt && box.dataset.growAt !== key) [qa, ...items].forEach(e => { if (e.dataset.fsCss !== undefined) { e.style.fontSize = e.dataset.fsCss; delete e.dataset.fs0; } });
+        box.dataset.growAt = key;
+        [qa, ...items].forEach(e => { if (e.dataset.fsCss === undefined) e.dataset.fsCss = e.style.fontSize || ''; });
+        if (!this._growResize) {
+            let t = null;
+            this._growResize = () => { clearTimeout(t); t = setTimeout(() => { const b = document.getElementById('viewer-main-text'); if (b && b.dataset.grow) this.growToFill(b); if (window.App.Reveal && window.App.Reveal.distRoom) window.App.Reveal.distRoom(b); }, 150); };
+            window.addEventListener('resize', this._growResize);
+        }
         const base = [qa, ...items].map(e => { if (!e.dataset.fs0) e.dataset.fs0 = parseFloat(getComputedStyle(e).fontSize) || 0; return +e.dataset.fs0; });
         if (base.some(v => !v)) return;
         const set = (k) => [qa, ...items].forEach((e, i) => { e.style.fontSize = `${(base[i] * k).toFixed(1)}px`; });

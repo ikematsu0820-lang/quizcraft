@@ -291,6 +291,17 @@ App.RuleEngine = {
             ok: (ctx) => !ctx.isRankPick,
             why: '予想は外れても減点・脱落が無い形式です',
         },
+        // 配点「司会が決める」— 〇✕は正解数だけ数え、点は司会者の画面の点の札で入れる（2026-12-28 持ち主）
+        //   予想（競馬・ルーレット）・カード・数字予想の「順番に引く」は、それぞれの点の決め方があるので出さない
+        scoreHost: {
+            ok: (ctx, conf) => !ctx.isRankPick && !ctx.isCard && !ctx.isBlackjack && !(conf || {}).slideshow && (conf || {}).gameType !== 'timerace' && (conf || {}).gameType !== 'territory',
+            why: '',
+        },
+        // 司会者の画面の点の札（その場で点を足す・引く）— どの形式でも。タイムレースは正解数で競うので出さない
+        hostPts: {
+            ok: (ctx, conf) => (conf || {}).gameType !== 'timerace',
+            why: '',
+        },
         // 解答者の持ち時間（押してから／順番が来てから◯秒）
         answerSec: {
             ok: (ctx) => ['buzz', 'turn', 'nominate'].includes(ctx.mode) && !ctx.isBlackjack && !(ctx.wbQueue && !ctx.wbPushFirst),
@@ -360,6 +371,8 @@ App.RuleEngine = {
                 if (conf.mode === 'turn') conf.turnWrongAction = 'end';
             }
         }
+        if (conf.scoreType === 'host' && !this.can('scoreHost', ctx, conf).ok) conf.scoreType = 'uniform';
+        if (conf.hostPts !== undefined && !this.can('hostPts', ctx, conf).ok) delete conf.hostPts;
         if (conf.scoreType === 'first_come') conf.scoreType = 'uniform'; // 廃止済み
         if (conf.scoreType === 'first' && !this.can('scoreFirst', ctx).ok) conf.scoreType = 'uniform';
         if (!this.can('wrongDeduct', ctx).ok) { if (Number(conf.wrongDeduct) > 0) conf.wrongDeduct = 0; if (Number(conf.buzzDeduct) > 0) conf.buzzDeduct = 0; }
@@ -437,11 +450,43 @@ App.RuleEngine = {
     },
 
     // ---------------------------------------------------------
+    // 司会者の点の札（2026-12-28 持ち主「その場で点を与えるを選んでおけば、余計なボタンが出題者画面に出ない」）
+    //   conf.hostPts … 札の点の並び（例 [10, 15, -10]）。無ければ札は出さない
+    //   配点「司会が決める」（scoreType 'host'）は、並びが無くても札を出す（一律の点の ＋・− から）
+    // ---------------------------------------------------------
+    hostChips: function (conf) {
+        const c = conf || {};
+        if (c.gameType === 'timerace') return null;
+        if (Array.isArray(c.hostPts) && c.hostPts.length) return this.cleanChips(c.hostPts);
+        if (c.scoreType === 'host' || c.hostPts === true) {
+            const n = Math.max(1, Math.abs(parseInt(c.uniformPts)) || 1);
+            return [n, -n];
+        }
+        return null;
+    },
+    // 札の点をそろえる — 0 と同じ点は除き、多くて6つ（並びは入れた順のまま）
+    cleanChips: function (list) {
+        const out = [];
+        (list || []).forEach(v => {
+            const n = Math.max(-999, Math.min(999, Math.round(Number(v))));
+            if (n && !isNaN(n) && !out.includes(n)) out.push(n);
+        });
+        return out.slice(0, 6);
+    },
+    // 「+10 +15 -10」「10、15、−10」などの書き方から読む
+    parseChips: function (text) {
+        const t = String(text || '').replace(/[０-９]/g, d => String.fromCharCode(d.charCodeAt(0) - 0xFEE0)).replace(/[−－ー‐]/g, '-').replace(/＋/g, '+');
+        return this.cleanChips((t.match(/[+-]?\s*\d+/g) || []).map(x => Number(x.replace(/\s/g, ''))));
+    },
+    chipText: function (n) { return n > 0 ? `+${n}` : `−${Math.abs(n)}`; },
+
+    // ---------------------------------------------------------
     // 得点（全員同時の自動判定で、正解者に何点入れるか）
     //   rank … 正解者の中での速さの順位（0始まり）。不明なら null
     // ---------------------------------------------------------
     pointsForCorrect: function (conf, q, rank) {
         const c = conf || {};
+        if (c.scoreType === 'host') return 0; // 点は司会者が札で入れる
         const base = (q && q.points) || 1;
         if (c.scoreType === 'first') {
             // 先着◯人だけ得点（それより後の正解者は0点）
@@ -469,6 +514,8 @@ App.RuleEngine = {
         const c = conf || {};
         // タイムレースは正解した数を数える — 1問1点（配点・ボーナスは使わない）
         if (c.gameType === 'timerace') return 1;
+        // 司会が決める: 〇は正解数だけ数え、点は入れない（ボーナスも札で）
+        if (c.scoreType === 'host') return 0;
         let pts;
         if (c.scoreType === 'pos' && info.pos !== undefined && info.pos !== null) {
             // ランキングの答えの順位ごとの点（表より下の順位・一覧外の正解は表の最後の点）
@@ -697,6 +744,7 @@ App.RuleEngine = {
         let hits = 0;
         for (let i = 0; i < right.length; i++) if (a[i] && a[i] === right[i]) hits++;
         let pts = 0;
+        if (c.scoreType === 'host') return { hits, pts: 0 };
         if (c.sortPartial === 'per') pts = hits * (Number(c.sortPartPts) || 1);
         else if (c.sortPartial === 'min') pts = hits >= (Number(c.sortPartMin) || 2) ? (Number(c.sortPartMinPts) || 1) : 0;
         return { hits, pts };
@@ -724,6 +772,7 @@ App.RuleEngine = {
     //   have … その人の今の点（賭ける時、持っている点より多くは失わない — 0点の人の賭けでマイナスになった テスター97）
     wrongLoss: function (conf, q, bet, have) {
         const c = conf || {};
+        if (c.scoreType === 'host') return 0; // 司会が決める: ✕でも点は引かない
         // 賭けた点を失う（減点の設定は使わない）
         if (c.scoreType === 'bet' && c.gameType !== 'survival' && c.gameType !== 'timerace') {
             const b = Math.max(0, Number(bet) || 0);
@@ -804,6 +853,7 @@ App.RuleEngine = {
         else if (st === 'diff' && ctx.nearPin) gain = '正解との差が小さいほど高い点（' + this.nearBands(c).map(x => x.w === 0 ? `ピタリ${x.p}点` : `差${x.w}以内${x.p}点`).join('・') + '）';
         else if (st === 'bet' && this.can('scoreBet', ctx).ok) gain = `問題の前に見出しだけ見て持ち点まで賭け（持ち点が少なくても${this.betMax(c, 0)}点まで）、正解なら賭けた点が増え、誤答なら減る`
         else if (st === 'first') gain = `先着${parseInt(c.firstN) || 1}人だけ得点`;
+        else if (st === 'host') gain = '〇✕で正解の数を数え、点は司会者がその場で入れる';
         else if (c.gameType === 'survival') gain = '';
         // 並べ替えの「合った数だけ得点」は、全部合っても位置の数×点（前は「正解すると1点」と書いて、全部合うと5点入っていた 2026-12-20 17時）
         else if (st === 'uniform' && c.sortPartial === 'per' && this.can('sortPartial', ctx).ok) gain = `正しい位置1つにつき${Number(c.sortPartPts) || 1}点`;

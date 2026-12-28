@@ -110,14 +110,10 @@ App.Studio = {
 
         // Show/hide based on whether any of the watched views is active
         const watchedIds = ['host-control-view', 'viewer-main-view'];
-        // スマホの司会者の画面では出さない（進行ボタンのすぐ下にあり、押し間違えやすかった。モニターは「…」の「この端末でモニターを見る」から — 2026-12-28 持ち主「迷わないボタン」）
-        //   モニターを見ている間は出す（司会者へ戻る道）
         const updateVisibility = () => {
             const anyVisible = watchedIds.some(id => !document.getElementById(id)?.classList.contains('hidden'));
-            const phoneHost = !!(window.App.Device && window.App.Device.isPhone()) && !document.getElementById('host-control-view')?.classList.contains('hidden');
-            container.style.display = anyVisible && !phoneHost ? 'flex' : 'none';
+            container.style.display = anyVisible ? 'flex' : 'none';
         };
-        if (window.App.Device && window.App.Device.onChange) window.App.Device.onChange(updateVisibility);
         watchedIds.forEach(id => {
             const el = document.getElementById(id);
             if (el) new MutationObserver(updateVisibility).observe(el, {attributes: true, attributeFilter: ['class']});

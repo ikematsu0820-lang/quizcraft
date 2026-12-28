@@ -845,7 +845,7 @@ App.CreatorMobile = {
         const d = window.App.Data.currentDesign || {};
         // ルール画面（rule_engine.js WHO）と同じ呼び名
         const MODE = { normal: '一斉', buzz: '早押し', nominate: '指名', turn: '順番' };
-        const SCORE = { uniform: '一律', ranked: '早い人ほど高得点', time: '残り秒数', hint: '少ないヒントほど高得点', first: `先着${parseInt(conf.firstN) || 1}人だけ得点` };
+        const SCORE = { uniform: '一律', ranked: '早い人ほど高得点', time: '残り秒数', hint: '少ないヒントほど高得点', first: `先着${parseInt(conf.firstN) || 1}人だけ得点`, host: '司会が決める' };
         // 入力画面の上の「遊び方：◯◯」と同じ呼び名（rule_engine.js の WHO・HOW）
         const PS = window.App.PlayStyle;
         const playLabel = PS && PS.shortLabel ? PS.shortLabel() : '';
