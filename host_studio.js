@@ -4519,7 +4519,8 @@ App.Studio = {
                 // 並べ替え・順位予想: 候補を全部並べ、正しい順番を左に（前は正解の1行だけで、候補が見えなかった 2026-12-25 朝）
                 const order = Array.isArray(q.correct) ? q.correct.map(Number) : String(q.correct || '').split('').map(ch => ch.charCodeAt(0) - 65);
                 const RPk = q.rp && window.App.RankPick;
-                const shownN = RPk && RPk.revealLen ? RPk.revealLen(q, App.Data.currentConfig || {}) : order.length;
+                // 競馬は4位以下の着順も「4位」「5位」で（2026-12-28 持ち主）
+                const shownN = RPk && RPk.revealLen ? RPk.revealLen(q, App.Data.currentConfig || {}) + (RPk.restOrder ? RPk.restOrder(q, App.Data.currentConfig || {}).length : 0) : order.length;
                 const top = order.slice(0, shownN);
                 const rest = q.c.map((_, i) => i).filter(i => !top.includes(i));
                 const unit = q.rp ? '位' : '';

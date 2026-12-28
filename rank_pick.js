@@ -127,9 +127,18 @@ App.RankPick = {
     topN: function (q, conf) {
         const c = conf || this.cfg();
         const L = this.correctStr(q).length;
-        const N = c.rpBy === 'host' ? this.val(c, 'rpN') : (L || this.val(c, 'rpN'));
+        let N = c.rpBy === 'host' ? this.val(c, 'rpN') : (L || this.val(c, 'rpN'));
+        // 競馬（券種を選ぶ形）の3連単・3連複は、4位以下まで入れても1〜3着（2026-12-28 持ち主「4位以下も普通に知りたい」）
+        if (this.isKeiba(q) && c.rpBy !== 'host') N = Math.min(N, 3);
         const cands = (q && q.c || []).length;
         return Math.max(1, cands > 1 ? Math.min(N, cands - 1) : N);
+    },
+    // 競馬の形（券種を作る画面で選んだ問題）— 4位以下も順番を入れて見せられる。前の「上位◯位」の問題は除く
+    isKeiba: function (q) { return !!(q && q.rp === 'bet' && Array.isArray(q.bets)); },
+    // 4位以下の着順（競馬だけ。モニターの正解の下と司会の正解欄に出す）— 候補の記号の並び
+    restOrder: function (q, conf) {
+        if (!this.isKeiba(q)) return '';
+        return this.correctStr(q).slice(this.revealLen(q, conf));
     },
     // 発表する当たりの数（順位・顔ぶれの数と、決まった数の券種に要る上位の数の多い方。入れた当たりより多くはしない）
     revealLen: function (q, conf) {
@@ -435,7 +444,7 @@ App.RankPick = {
             const H = [...document.querySelectorAll('#creator-choices-list .sort-text-input')].length;
             const need = Math.max(this.betNeed({ rp: 'bet', bets, c: Array(H).fill('') }), bets.includes('tri') || bets.includes('trio') ? 3 : 0);
             if (n < need) return `候補（1〜${need}着を上から順にチェック）`;
-            return `候補（当たり: ${n}着まで）`;
+            return `候補（${n}着まで）`; // 4位以下も入れられる。賭けは1〜3着（2026-12-28）
         }
         return n ? `候補（当たり: 上位${n}位）` : '候補（当たりを上から順にチェック）';
     },

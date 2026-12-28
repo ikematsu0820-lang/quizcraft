@@ -2766,6 +2766,8 @@ window.App.Viewer = {
         }
         // 順位予想: 発表するのは当てる数まで。「下の順位から1つずつ」は司会者が押した数だけ下から開く（status.rpShown）
         const RPK = q.rp && window.App.RankPick;
+        // 競馬の4位以下は、1〜3着の下に小さく1行で（2026-12-28 持ち主）
+        const restIdx = RPK && RPK.restOrder ? RPK.restOrder(q, this.config || {}).split('').map(ch => ch.charCodeAt(0) - 65) : [];
         if (RPK) correctOrder = correctOrder.slice(0, RPK.revealLen(q, this.config || {}));
         const oneByOne = !!(RPK && (this.config || {}).rpReveal === 'one' && st && st.rpShown !== undefined && st.rpShown !== null);
         const shownFrom = oneByOne ? correctOrder.length - Number(st.rpShown || 0) : 0; // この順位から下が開いている
@@ -2805,6 +2807,7 @@ window.App.Viewer = {
                 <div style="width:90%;max-width:90vw;flex:1;display:flex;flex-direction:column;gap:0.7vh;background:${revealBg};border:3px solid ${revealBorder};border-radius:14px;padding:1.2vh 1.2vw;box-shadow:0 0 30px ${revealBorder}44;overflow:hidden;">
                     ${rows}
                 </div>
+                ${restIdx.length && !(oneByOne && shownFrom > 0) ? `<div class="rp-rest" style="flex-shrink:0;width:90%;max-width:90vw;margin-top:1vh;display:flex;flex-wrap:wrap;justify-content:center;gap:0.6vh 2.2vw;font-size:2.6vh;font-weight:700;color:${revealText};opacity:0.85;animation:slideInLeft 0.5s ease-out ${(0.4 + correctOrder.length * 0.3).toFixed(2)}s both;">${restIdx.map((ix, k) => `<span style="white-space:nowrap;"><b style="opacity:0.7;margin-right:0.6vw;">${correctOrder.length + k + 1}位</b>${(q.c && q.c[ix] !== undefined) ? q.c[ix] : String.fromCharCode(65 + ix)}</span>`).join('')}</div>` : ''}
                 ${commentary ? `<div style="font-size:2vh;color:#aaa;margin-top:1vh;text-align:center;max-width:90vw;">${commentary}</div>` : ''}
             </div>
         `;
