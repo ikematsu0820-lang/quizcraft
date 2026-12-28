@@ -6,7 +6,7 @@ const FAKEFB = path.resolve(__dirname, '../fakefb.js');
 const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
 (async () => {
   const b = await chromium.launch(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {});
-  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1.5, isMobile: true, hasTouch: true });
   await ctx.addInitScript({ path: FAKEFB });
   const c = await ctx.newPage();
   c.on('pageerror', e => console.log('ERR', e.message));
@@ -36,7 +36,13 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   const pos = await c.evaluate(() => { const t = document.querySelector('[data-rp="scoreType"][data-val="diff"]'); if (!t) return 'diff tile none'; const r = t.getBoundingClientRect(); t.scrollIntoView({ block: 'center' }); return `diff tile top=${Math.round(r.top)} vh=${innerHeight}`; });
   console.log('POS', pos); await c.waitForTimeout(300);
   await c.screenshot({ path: `${OUT}/nf-5-rules-score.png` });
-  await c.evaluate(() => document.querySelector('[data-rp="scoreType"][data-val="diff"]')?.click()); await c.waitForTimeout(500);
+  const pk = await c.evaluate(() => { const t = document.querySelector('[data-rp="scoreType"]'); const row = t && t.closest('.rp-row'); const p = row && row.querySelector('.rp-pick'); if (!p) return 'no pick'; p.scrollIntoView({ block: 'center' }); return 'pick ' + p.textContent.trim(); });
+  console.log('PICK', pk); await c.waitForTimeout(300);
+  await c.screenshot({ path: `${OUT}/nf-5b-pickrow.png` });
+  await c.evaluate(() => { const t = document.querySelector('[data-rp="scoreType"]'); t.closest('.rp-row').querySelector('.rp-pick').click(); }); await c.waitForTimeout(600);
+  console.log('LIST', await c.evaluate(() => document.body.innerText.split('\n').slice(-12).join(' / ')));
+  await c.screenshot({ path: `${OUT}/nf-5c-list.png` });
+  await c.evaluate(() => { const b = [...document.querySelectorAll('button')].find(x => x.offsetParent && x.textContent.trim() === '差で点'); if (b) b.click(); }); await c.waitForTimeout(600);
   await c.evaluate(() => document.querySelector('[data-rp="scoreType"][data-val="diff"]')?.scrollIntoView({ block: 'start' })); await c.waitForTimeout(300);
   await c.screenshot({ path: `${OUT}/nf-6-diff.png` });
   // PC
@@ -51,4 +57,5 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   const pcPos = await d.evaluate(() => { const t = document.querySelector('[data-rp="scoreType"][data-val="diff"]'); if (!t) return 'pc diff none'; const r = t.getBoundingClientRect(); return `pc diff top=${Math.round(r.top)} vis=${!!t.offsetParent}`; });
   console.log('PCPOS', pcPos);
   await b.close();
+  for (const f of fs.readdirSync(OUT).filter(f => /^nf-/.test(f)).sort()) console.log('IMG', f, fs.readFileSync(path.join(OUT, f)).toString('base64'));
 })();
