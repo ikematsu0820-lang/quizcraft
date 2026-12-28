@@ -70,7 +70,7 @@ const report = {};
           report[id] = { bar, shots: {} };
           for (const [w, h, full] of [[390, 844, 0], [390, 844, 1], [1280, 800, 0]]) {
             await p.evaluate(([w, h]) => { const f = document.querySelector('#trial-ov .tr-f-host'); f.classList.add('au'); f.style.setProperty('width', w + 'px', 'important'); f.style.setProperty('height', h + 'px', 'important'); }, [w, h]);
-            await p.waitForTimeout(600);
+            await p.waitForTimeout(1500);
             const fr = p.frames().find(f => /testHost=/.test(f.url()));
             let hh = h;
             if (full && fr) { const sh = await fr.evaluate(() => document.scrollingElement.scrollHeight).catch(() => h); if (sh <= h + 4) continue; hh = Math.min(sh, 3000); await p.evaluate(([w, h]) => { const f = document.querySelector('#trial-ov .tr-f-host'); f.style.setProperty('height', h + 'px', 'important'); }, [w, hh]); await p.setViewportSize({ width: 1920, height: Math.max(1080, hh) }); await p.waitForTimeout(500); }
