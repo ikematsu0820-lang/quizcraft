@@ -25,7 +25,7 @@ const SEL = { host: '.tr-f-host', mon: '.tr-f-mon', pl: '.tr-f-pl' };
     for (const [who, w, h] of SHOTS) {
       if (only && who !== only) continue;
       await p.evaluate(([sel, w, h]) => { const f = document.querySelector('#trial-ov ' + sel); f.classList.add('au'); f.style.setProperty('width', w + 'px', 'important'); f.style.setProperty('height', h + 'px', 'important'); }, [SEL[who], w, h]);
-      await p.waitForTimeout(500);
+      await p.waitForTimeout(Number(process.env.WAIT || 2000));
       await p.screenshot({ path: `${OUT}/${TAG}${id}-${who}-${w}x${h}.png`, clip: { x: 0, y: 0, width: w, height: h } }).catch(() => {});
       await p.evaluate((sel) => { const f = document.querySelector('#trial-ov ' + sel); f.classList.remove('au'); f.style.removeProperty('width'); f.style.removeProperty('height'); }, SEL[who]);
     }
