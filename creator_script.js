@@ -72,9 +72,13 @@ App.CreatorScript = {
                     <button type="button" class="cs-qmore" aria-label="問題文の画像・見出し">${I('dots')}</button>
                 </div>
                 <div class="cs-qimg hidden"></div>
+                <!-- 数字予想: 正解が数か日付かを切り替える。数は数字のキーボード＋単位、日付はカレンダー（2026-12-29 持ち主） -->
+                <div class="cs-nkind hidden"><div class="seg-ctl seg-short" role="radiogroup"><button type="button" role="radio" data-k="num">数字</button><button type="button" role="radio" data-k="date">日付</button></div></div>
                 <div class="cs-arow">
                     <span class="cs-albl">正解</span>
                     <textarea class="cs-a" rows="1" enterkeyhint="next" placeholder="" autocomplete="off"></textarea>
+                    <input class="cs-unit hidden" type="text" enterkeyhint="next" placeholder="単位" autocomplete="off" aria-label="単位">
+                    <label class="cs-date hidden"><span class="cs-date-v"></span><i>${I('calendar')}</i><input class="cs-date-in" type="date" aria-label="正解の日付"></label>
                 </div>
                 <div class="cs-alts"></div>
                 <div class="cs-wiki"></div>
@@ -192,7 +196,7 @@ App.CreatorScript = {
         $('.cs-undo button').onclick = () => this.undoDelete();
         // キーボードの「次へ」: 問題文 → 正解 → 追加して次の問題へ
         $('.cs-q').addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('.cs-a').focus(); }
+            if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (this.nearOn() && this._nk === 'date') $('.cs-q').blur(); else $('.cs-a').focus(); }
         });
         $('.cs-q').addEventListener('input', () => this.autoGrow());
         // 正解も文字量で縦に伸びる（長い正解が横に切れていた 2026-12-19 持ち主）。貼り付けた改行は「、」に
@@ -209,8 +213,18 @@ App.CreatorScript = {
         // 開いたが何も書かずに離れた時は、また「＋ 解説を追加」に戻す
         $('.cs-n').addEventListener('blur', () => { setTimeout(() => { if (!$('.cs-n').value.trim()) { this._noteOpen = false; this.syncNote(); } }, 150); });
         $('.cs-a').addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); this.next(); }
+            if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); if (this.nearOn() && this._nk === 'num') $('.cs-unit').focus(); else this.next(); }
         });
+        // 数字予想の「数字／日付」
+        el.querySelectorAll('.cs-nkind button').forEach(b => { b.onclick = () => { this._nk = b.dataset.k; this._nkLast = this._nk; this.syncKind(); if (this._nk === 'num') $('.cs-a').focus(); else this.openDate(); }; });
+        $('.cs-unit').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); this.next(); } });
+        $('.cs-unit').addEventListener('input', (e) => { this._unitLast = e.target.value.trim(); });
+        $('.cs-date-in').addEventListener('change', (e) => {
+            const m = String(e.target.value || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+            this._date = m ? { m: +m[2], d: +m[3] } : null;
+            this.syncKind();
+        });
+        $('.cs-date-in').addEventListener('click', () => this.openDate());
         // キーボードが出ている間は、画面全体を「見えている範囲」（visualViewport）にぴったり合わせる。
         //   上: 書いた問題（ここだけスクロール）／下: 書く欄 — 書く欄は常にキーボード（と上の ＾˅✓ の帯）の真上。
         //   以前は書く欄の bottom だけを後から合わせていたので、欄を移るたびに上下に跳ね、帯に隠れることがあった
@@ -501,6 +515,7 @@ App.CreatorScript = {
         const ans = q ? (Array.isArray(q.correct) ? q.correct : (q.correct ? [q.correct] : [])) : [];
         el.querySelector('.cs-q').value = q ? q.q || '' : '';
         el.querySelector('.cs-a').value = ans.join('、');
+        this.setNearAns(ans[0]);
         this._alts = [];
         this._title = q && q.title || '';
         this._note = q && q.commentary || '';
@@ -528,6 +543,57 @@ App.CreatorScript = {
         if (!C || !C.wikiOn || !C.wikiOn()) { if (ans && ans._wsAtt) { ans._wsAtt.destroy(); ans._wsAtt = null; } return; }
         if (!this._wiki) this._wiki = { ids: [], titles: [], desc: false, dab: true };
         slot.appendChild(C.buildWikiBox(this._wiki, ans));
+    },
+
+    // 数字予想（一斉に近い数）のセットか
+    nearOn: function () { return !!(window.App.Data.currentConfig || {}).nearPin; },
+    // 正解の文字から「数字／日付」と欄の中身を決める。新しい問題は前の問題の切り替え・単位を引き継ぐ
+    setNearAns: function (a) {
+        const el = document.getElementById('cs-screen');
+        if (!el) return;
+        const RE = window.App.RuleEngine;
+        const s = String(a || '').trim();
+        const dt = s && RE && RE.nearDate ? RE.nearDate(s) : null;
+        this._date = dt ? { m: dt.m, d: dt.d } : null;
+        if (!this.nearOn()) { this.syncKind(); return; }
+        if (dt) this._nk = 'date';
+        else if (s) this._nk = 'num';
+        else this._nk = this._nkLast || 'num';
+        const unit = el.querySelector('.cs-unit');
+        if (!dt && s) {
+            const m = s.normalize('NFKC').match(/^(-?[\d,]*(?:\.\d+)?)\s*(.*)$/);
+            el.querySelector('.cs-a').value = m && m[1] ? m[1] : s;
+            unit.value = m && m[1] ? m[2].trim() : '';
+        } else {
+            if (dt) el.querySelector('.cs-a').value = '';
+            unit.value = s ? '' : (this._unitLast || '');
+        }
+        this.syncKind();
+    },
+    // 切り替えに合わせて欄を出し分ける
+    syncKind: function () {
+        const el = document.getElementById('cs-screen');
+        if (!el) return;
+        const near = this.nearOn(), date = near && this._nk === 'date';
+        el.querySelector('.cs-nkind').classList.toggle('hidden', !near);
+        el.querySelectorAll('.cs-nkind button').forEach(b => { const on = b.dataset.k === (date ? 'date' : 'num'); b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
+        const a = el.querySelector('.cs-a');
+        a.classList.toggle('hidden', date);
+        if (near && !date) a.setAttribute('inputmode', 'decimal'); else a.removeAttribute('inputmode');
+        el.querySelector('.cs-unit').classList.toggle('hidden', !near || date);
+        el.querySelector('.cs-date').classList.toggle('hidden', !date);
+        const v = el.querySelector('.cs-date-v');
+        v.textContent = this._date ? `${this._date.m}月${this._date.d}日` : '日付を選ぶ';
+        v.classList.toggle('is-empty', !this._date);
+        const di = el.querySelector('.cs-date-in');
+        const y = new Date().getFullYear(), p2 = (n) => String(n).padStart(2, '0');
+        di.value = this._date ? `${y}-${p2(this._date.m)}-${p2(this._date.d)}` : '';
+    },
+    // カレンダーを開く（iPhone は欄を押すと開く。開けるブラウザは showPicker で）
+    openDate: function () {
+        const di = document.querySelector('#cs-screen .cs-date-in');
+        if (!di) return;
+        try { if (di.showPicker) di.showPicker(); else di.focus(); } catch (e) { di.focus(); }
     },
 
     // 問題文の横の「…」— 問題の画像・見出し
@@ -643,6 +709,7 @@ App.CreatorScript = {
             this._img = d.img || null; this.renderQImg();
             el.querySelector('.cs-q').value = d.q;
             el.querySelector('.cs-a').value = d.ans.join('、');
+            this.setNearAns(d.ans[0]);
             this._alts = []; this.renderAlts(); this.autoGrow();
         }
     },
@@ -668,7 +735,10 @@ App.CreatorScript = {
         // 正解は1つの文のまま（「、」で別解に分けるのはやめた 2026-12-19）。ニアピンは数なので「3,776」の桁区切りを外す
         const near = !!(window.App.Data.currentConfig || {}).nearPin;
         const raw0 = el.querySelector('.cs-a').value.trim();
-        const raw = near ? raw0.replace(/(\d)[,，](?=\d{3}(?!\d))/g, '$1') : raw0;
+        let raw = near ? raw0.replace(/(\d)[,，](?=\d{3}(?!\d))/g, '$1') : raw0;
+        // 数字予想: 日付はカレンダーで選んだ月日、数は数＋単位
+        if (near && this._nk === 'date') raw = this._date ? `${this._date.m}月${this._date.d}日` : '';
+        else if (near && raw) raw += el.querySelector('.cs-unit').value.trim();
         const ans = [raw].concat(this._alts).map(s => s.trim()).filter(Boolean);
         this._note = el.querySelector('.cs-n').value.trim();
         return { q, ans, img: this._img || null };
@@ -699,7 +769,10 @@ App.CreatorScript = {
         const v = this.read();
         const el = document.getElementById('cs-screen');
         if (!v.q && !v.img) { el.querySelector('.cs-q').focus(); this.shake(el.querySelector('.cs-q')); return; } // 画像だけの問題もよい
-        if (!v.ans.length) { el.querySelector('.cs-a').focus(); this.shake(el.querySelector('.cs-a')); return; }
+        if (!v.ans.length) {
+            if (this.nearOn() && this._nk === 'date') { this.shake(el.querySelector('.cs-date')); return; }
+            el.querySelector('.cs-a').focus(); this.shake(el.querySelector('.cs-a')); return;
+        }
         const ok = this.commit(v);
         if (!ok) return;
         const added = this.editIdx === null ? this.qs().length - 1 : this.editIdx;
