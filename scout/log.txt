@@ -1,0 +1,27 @@
+=== set_carry_shots
+shot m0-saved
+shot m0-itemmenu
+shot m1-list
+shot m2-settings
+shot m2b-settings-bottom
+shot m3-merge-sets
+shot m4-merge-qs
+shot p1-creator
+shot p2-merge-sets
+shot p3-merge-qs
+important: 1744（上限 1744）
+sizeOff: 104（上限 104）
+heavy: 112（上限 112）
+universal: 9（上限 9）
+popup: 0（上限 0）
+emoji: 0（上限 0）
+oldWord: 0（上限 0）
+please: 40（上限 40）
+can: 5（上限 5）
+polite: 59（上限 59）
+long: 26（上限 26）
+lineBtn: 63（上限 63）
+dashed: 12（上限 12）
+leftLine: 0（上限 0）
+grad: 69（上限 69）
+dupSel: 97（上限 97）
