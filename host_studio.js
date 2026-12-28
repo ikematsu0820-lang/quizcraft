@@ -2399,6 +2399,11 @@ App.Studio = {
         try { this.clearTimeLimit(); this.clearAnswerTimer(); } catch (e) { /* noop */ }
         // パネルのボード・数字予想の表示も片づける（前は次のセットの画面の下に、前のボードが残っていた）
         try { this._pb = null; this.renderPanelConsole(); if (this._ng) { this._ng = null; this.renderNumGameConsole(); } } catch (e) { /* noop */ }
+        // 前のセットの最後の問題の判定（〇✕・解答・解答の記録）も消す（前は次のセットの最初の画面の解答の欄に「正解1・テスト3 〇」が残った 2026-12-28 持ち主）
+        this._hist = null; this._qWinners = {}; this._qGains = {}; this._lastBuzzOrder = null;
+        if (currentCode) window.db.ref(`rooms/${currentCode}/players`).once('value', snap => {
+            snap.forEach(p => { if (p.val()) p.ref.update({ lastAnswer: null, lastResult: null, buzzTime: null, answerTime: null, winRank: null, lastGain: null, partialHits: null, multiHits: null }); });
+        });
         if (currentCode) window.db.ref(`rooms/${currentCode}/status`).update({ step: 'standby', qIndex: 0, currentAnswerer: null, currentAnswererName: null, isBuzzActive: false, programTitle: '次のクイズを準備しています', switching: true, pb: null, ng: null, tp: null, timer: null, answerTimer: null }); // switching: 次のセットが届くまで、モニターは前のセットの題名・色で待たない（2026-12-25 朝）
         // Reuse Room: Store ID and go to selection
         //   currentRoomId を空にして、次に「問題を出す」を開いた時に必ず出題の準備からやり直す

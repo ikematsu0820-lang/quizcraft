@@ -1649,7 +1649,7 @@ body.buzz-flash::after {
 
 /* 縦持ちの早押し×手書き: 下の PUSH! の分をあけて、手書き欄に重ならないように */
 @media (orientation: portrait) {
-    body.written-buzz #player-game-view:has(#player-buzz-area:not(.hidden)) { padding-bottom: calc(clamp(96px, min(28vw, 18vh), 140px) + 64px) !important; } /* 丸い早押しボタンの分（2026-12-22） */
+    body.written-buzz #player-game-view:has(#player-buzz-area:not(.hidden)) { padding-bottom: calc(clamp(96px, min(28vw, 18vh), 140px) + 64px + env(safe-area-inset-bottom, 0px)) !important; } /* 丸い早押しボタンの分（2026-12-22） */
 }
 /* 状態の帯が出ている時は、同じことを言う「口頭で解答してください」は出さない */
 #player-state-banner:not(.hidden) ~ #player-quiz-area .oral-help { display: none; }
@@ -2113,7 +2113,10 @@ body.pl-venue #question-text-disp { display: none !important; }
 #player-game-view .btn-teal { background: linear-gradient(180deg, #36aaa0, #0d9488 40%, #0a766d) !important; }
 #player-game-view .btn-neutral { background: linear-gradient(180deg, #3a4560, #2b3550 40%, #1a2033) !important; }
 /* 選んだ印の白い線は内側に（外側だと、〇✕の大きな札の下・カードの上で線が切れた 2026-12-25 朝） */
-#player-game-view .answer-btn.btn-selected:not(.btn-neutral) { outline: none; box-shadow: inset 0 0 0 4px #fff, 0 0 28px rgba(255, 255, 255, 0.22), inset 0 -6px 0 rgba(0, 0, 0, 0.22) !important; filter: none !important; opacity: 1 !important; }
+/* 選んだ印は内側の白い線だけ（外への光は一覧の四角で切れて、角の四角い影に見えた 2026-12-28 持ち主） */
+#player-game-view .answer-btn.btn-selected:not(.btn-neutral) { outline: none; box-shadow: inset 0 0 0 4px #fff, inset 0 -6px 0 rgba(0, 0, 0, 0.22) !important; filter: none !important; opacity: 1 !important; }
+/* 〇✕の印（player.js）— 2つとも同じ大きさ */
+#player-game-view .answer-btn .pl-ox-mark { width: min(22vh, 44%); height: auto; aspect-ratio: 1; display: block; }
 #player-game-view .answer-btn.btn-selected:disabled::after {
     content: ""; position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; border-radius: 50%;
     background: rgba(0, 0, 0, 0.35) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='2'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E") center / 15px no-repeat;
@@ -2197,7 +2200,13 @@ body.pl-venue #question-text-disp { display: none !important; }
 .buzz-btn.buzz-round.pl-lit { color: #3d2c0a; text-shadow: none; }
 .buzz-btn .pad-label { display: inline-flex; align-items: center; justify-content: center; max-width: 80%; white-space: nowrap; line-height: 1; font-family: 'Noto Sans JP', sans-serif; font-size: clamp(14px, calc(var(--dome) * 0.11), 22px); }
 .buzz-btn .pad-label.is-num { font-family: var(--pl-num, sans-serif); font-size: calc(var(--dome) * 0.42); }
-#player-game-view:has(#player-buzz-area:not(.hidden) .buzz-btn.buzz-round) { padding-bottom: calc(clamp(150px, min(46vw, 30vh), 230px) + 64px) !important; }
+/* 下の余白は押し面＋iPhone の下の帯（safe-area）の分（前は帯の分が無く、連想のヒント4つ目と押し面が重なった 2026-12-28 持ち主） */
+#player-game-view:has(#player-buzz-area:not(.hidden) .buzz-btn.buzz-round) { padding-bottom: calc(var(--pl-dome, clamp(150px, min(46vw, 30vh), 230px)) + 64px + env(safe-area-inset-bottom, 0px)) !important; }
+/* 縦持ちで連想のヒントの一覧が出る時は、押し面を手書きの時と同じ大きさに（ヒントを広く見せる 2026-12-28） */
+@media (orientation: portrait) {
+    #player-game-view.multi-layout-active { --pl-dome: clamp(96px, min(28vw, 18vh), 140px); }
+    #player-game-view.multi-layout-active .buzz-btn.buzz-round { --dome: var(--pl-dome); }
+}
 body.written-buzz .buzz-btn.buzz-round { --dome: clamp(96px, min(28vw, 18vh), 140px); }
 @media (orientation: landscape) {
     .buzz-btn.buzz-round { --dome: clamp(130px, 44vh, 230px); left: auto !important; right: var(--pad-right, calc(22vw - var(--dome) / 2 - 14px)) !important; top: 50% !important; bottom: auto !important; transform: translateY(-50%) !important; }

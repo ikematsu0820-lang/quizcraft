@@ -1314,9 +1314,9 @@ function updateUI() {
                         window._wbCountdown = setInterval(tick, 250);
                     }
                 } else if (currentQuestion && /^assoc/.test(currentQuestion.type || '') && !Object.values(localStatus.revealedMulti || {}).some(Boolean)) {
-                    // 連想: ヒントが1つも開く前は押せない（当てずっぽうを防ぐ W4 2026-12-20 持ち主）
+                    // 連想: ヒントが1つも開く前は押せない（当てずっぽうを防ぐ W4 2026-12-20 持ち主）。灰色のボタンだけで印は無し（前は砂時計 2026-12-28 持ち主「中央の砂時計みたいなマーク無くして」）
                     btn.disabled = true;
-                    setPad(btn, 'off', PL.ic('hourglass', 44));
+                    setPad(btn, 'off', '');
                 } else {
                     btn.disabled = false;
                     setPad(btn, 'ready', '');
@@ -1499,6 +1499,13 @@ function updateUI() {
                     </div>`;
             }
             quizArea.classList.remove('hidden');
+        } else if (currentQuestion && plWaitForJudge(plQOutcome(p)) && _resWait.had !== st.qIndex) {
+            // 自分の判定が届くまでの間は、送った答えの札のまま（前は並べ替え・数字予想で、入力の欄が1秒ほど戻って見えた 2026-12-28 持ち主）
+            const keepQ = /^(choice|multi|ranking|assoc)/.test(currentQuestion.type || '');
+            const hasA = p.lastAnswer !== null && p.lastAnswer !== undefined && p.lastAnswer !== '';
+            quizArea.classList.toggle('hidden', !keepQ && hasA);
+            toggleInputEnabled(false);
+            if (hasA) { waitMsg.classList.remove('hidden'); plMine(waitMsg, p.lastAnswer); }
         } else if (currentQuestion) {
             renderResultScreen(p, true);
         }
@@ -1703,9 +1710,8 @@ function renderScoreHeader(p) {
     const dq = roomConfig.gameType === 'winthrough' ? (parseInt(roomConfig.winDqMisses) || 0) : 0;
     const miss = dq ? `<span class="score-rank">✕${parseInt(p.survivalMisses) || 0}/${dq}</span>` : '';
     const medal = p.cleared && p.clearedRank ? `<span class="score-medal" aria-label="勝ち抜け${p.clearedRank}位">${p.clearedRank}</span>` : '';
-    // パネルを枚数で数える時は「枚」（前は上が「1点」、取った時が「+1枚」で単位が混ざった 2026-12-25 朝）
-    const unit = localStatus && localStatus.step === 'panelboard' && localStatus.pb && localStatus.pb.countScore ? '枚' : '点';
-    area.innerHTML = `${medal}<span id="current-score-value">${p.periodScore}</span>${unit}${rankTxt}${miss}`;
+    // 上の数は前のセットから引き継いだ分も入った持ち点なので、いつも「点」（パネルを枚数で数える時に「24枚」と出た 2026-12-28 持ち主。取った時の「+1点」もそろえる）
+    area.innerHTML = `${medal}<span id="current-score-value">${p.periodScore}</span>点${rankTxt}${miss}`;
 }
 
 let playerTimeLimitTimerId = null;
@@ -2660,7 +2666,11 @@ function renderPlayerQuestion(q, roomId, playerId) {
                 resolvePlayerImage(cImgRef, roomId, (data) => { if (data) im.src = data; else im.remove(); });
             }
             if (isOx) {
-                btn.innerHTML = item.text;
+                // 〇と✕は同じ大きさ・同じ太さの線で描く（前は字の形のままで、〇が大きく✕が小さく低かった 2026-12-28 持ち主）
+                const t = String(item.text || '').trim();
+                btn.innerHTML = /^[〇○◯OＯ]$/.test(t) ? '<svg class="pl-ox-mark" viewBox="0 0 100 100" aria-label="〇"><circle cx="50" cy="50" r="36" fill="none" stroke="currentColor" stroke-width="11"/></svg>'
+                    : /^[✕×xXＸ✖]$/.test(t) ? '<svg class="pl-ox-mark" viewBox="0 0 100 100" aria-label="✕"><path d="M19 19L81 81M81 19L19 81" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round"/></svg>'
+                    : item.text;
                 // 地の色の上で見えるよう白い記号を真ん中に（前は赤地に赤の✕で見えず、〇が端に寄った — テスター55）
                 btn.style.cssText += 'min-height:38vh; margin:0; padding:0; display:flex; align-items:center; justify-content:center; font-size:22vh; font-weight:900; line-height:1; text-align:center; color:#fff;';
             }

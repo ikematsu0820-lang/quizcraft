@@ -651,7 +651,11 @@ window.App.Viewer = {
         const live = ['buzz', 'turn', 'nominate'].includes(mode) && name && ['question', 'answering', 'reveal_q', 'closed'].includes(st.step);
         if (!live) { chip?.remove(); return; }
         const esc = (v) => String(v).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
-        if (!prev || prev.currentAnswerer !== st.currentAnswerer) {
+        // 多答・カードは盤が画面いっぱいなので、名前の帯は出さず右下の札だけ（前は帯が盤の最後の行に重なった 2026-12-28 持ち主）
+        const bq = (this.questions || [])[st.qIndex] || {};
+        const board = /^(multi|ranking)/.test(bq.type || '') || (bq.type === 'choice' && (bq.mode === 'dobon' || bq.mode === 'multi' || bq.multi || mode === 'dobon'));
+        if (board) stage.querySelectorAll('.vw-buzz').forEach(e => e.remove());
+        else if (!prev || prev.currentAnswerer !== st.currentAnswerer) {
             stage.querySelectorAll('.vw-buzz').forEach(e => e.remove());
             const el = document.createElement('div');
             el.className = 'vw-buzz';
@@ -1007,7 +1011,8 @@ window.App.Viewer = {
 
             } else if (st.resultShowWinners) {
                 // 早押し・順番など: 正解者（または正解者なし）を発表
-                this.renderResultWinners(mainText, st.resultWinners, q.design);
+                // カードのドボンは「セーフ」（前は「セーフの人を表示」でもモニターの見出しが「正解者」だった 2026-12-28 持ち主）
+                this.renderResultWinners(mainText, st.resultWinners, q.design, (q.mode === 'dobon' || q.mode === 'multi' || q.multi || (this.config && this.config.mode === 'dobon')) ? 'セーフ' : '');
             } else {
                 // Normal Player Reveal
                 // 解答オープンは問題の画面に重ねず、解答だけを大きく映す専用の画面
@@ -1719,7 +1724,7 @@ window.App.Viewer = {
         this._nearW = { ref, cb };
     },
 
-    renderResultWinners: function (container, winners, design) {
+    renderResultWinners: function (container, winners, design, word) {
         const d = design || {};
         const names = Array.isArray(winners) ? winners : (winners ? Object.values(winners) : []);
         container.innerHTML = '';
@@ -1737,10 +1742,10 @@ window.App.Viewer = {
             const none = document.createElement('div');
             none.className = 'th-winners-none';
             none.style.cssText = 'font-size:11cqh;font-weight:900;animation:resultWinnerPop 0.5s cubic-bezier(0.175,0.885,0.32,1.275);';
-            none.textContent = '正解者なし';
+            none.textContent = word ? `${word}なし` : '正解者なし';
             wrap.appendChild(none);
         } else {
-            label.textContent = '正解者';
+            label.textContent = word || '正解者';
             // 人数が多いほど文字を小さくする
             // 正解者のサイズ（問題作成で 小/中/大 を選んでいればそれ）
             const autoSize = names.length === 1 ? 12 : names.length <= 3 ? 8 : names.length <= 6 ? 6 : 4.5;

@@ -1873,7 +1873,7 @@ function renderPlayerPanelBoard(st, p) {
     const last = pb.last || {};
     if (last.pid === myPlayerId && !pb.finished) {
         const stp = (k) => (typeof PL !== 'undefined' ? PL.stamp(k) : '');
-        const res = last.ok ? `<div class="pbp-res ok">${stp('good')}<b>正解</b><em>+${esc(last.pts ?? 0)}${pb.countScore ? '枚' : '点'}</em>${last.flips ? `<small>${last.flips.length}枚裏返し</small>` : ''}</div>`
+        const res = last.ok ? `<div class="pbp-res ok">${stp('good')}<b>正解</b><em>+${esc(last.pts ?? 0)}点</em>${last.flips ? `<small>${last.flips.length}枚裏返し</small>` : ''}</div>`
             : `<div class="pbp-res ng">${stp('bad')}<b>${last.timeout ? '時間切れ' : '不正解'}</b>${last.pts ? `<em>${esc(last.pts)}点</em>` : ''}</div>`;
         status = res + status;
     }
