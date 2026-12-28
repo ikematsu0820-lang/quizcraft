@@ -56,7 +56,7 @@
 .pbv-fit.pbv-side .pbv-no { top: 50%; transform: translateY(-50%); }
 .pbv-fit.pbv-side .pbv-pts { top: 50%; transform: translateY(-50%); }
 .pbv-fit .pbv-label { font-size: var(--pbv-lf); line-height: 1.22; -webkit-line-clamp: var(--pbv-lines); }
-.pbv-fit .pbv-sub { max-width: 100%; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pbv-fit .pbv-sub { flex: none; /* 縮んで字の下半分が切れていた。はみ出す時は答えの方を小さくする（panel_board.js _pbFit） */ max-width: 100%; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pbv-fit .pbv-panel.stamped .pbv-label { font-size: min(var(--pbv-lf), calc(var(--pbv-h) * 0.3)); -webkit-line-clamp: 1; }
 .pbv-fit .pbv-panel.stamped .pbv-stamp { font-size: min(1.1em, calc(var(--pbv-h) * 0.42)); }
 .pbv-fit .pbv-panel.stamped .pbv-sub { font-size: min(0.5em, calc(var(--pbv-h) * 0.22)); }
