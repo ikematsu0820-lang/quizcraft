@@ -1764,14 +1764,20 @@ App.PanelBoard = {
             pbv.querySelectorAll('.pbv-panel:not(.stamped) .pbv-ans').forEach(a => {
                 const sub = a.nextElementSibling && a.nextElementSibling.classList.contains('pbv-sub') && a.nextElementSibling.textContent ? a.nextElementSibling : null;
                 const sf = sub ? Math.max(1.2, Math.min(o.fontPx * 0.5, r.h * 0.24)) : 0;
-                const x = fit(a.textContent, r.w, r.h - (sub ? sf * 1.25 + 0.4 : 0), 2); // 0.4: 答えと下の字のすき間（.pbv-fit の gap）
+                const ah = r.h - (sub ? sf * 1.25 + 0.4 : 0), x1 = fit(a.textContent, r.w, ah, 1), x2 = fit(a.textContent, r.w, ah, 2), x = x2.f > x1.f * 1.25 ? x2 : x1; // 2行は1.25倍より大きくなる時だけ（短い名前を2行に割らない） // 0.4: 答えと下の字のすき間（.pbv-fit の gap）
                 a.style.fontSize = `${Math.min(o.fontPx * 1.05, x.f).toFixed(2)}cqh`;
                 a.style.whiteSpace = 'nowrap'; a.dataset.n = String(x.lines); // 1行にした幅を測る（次で戻す）
                 if (sub) sub.style.fontSize = `${sf.toFixed(2)}cqh`;
             });
             // 見積もりより字の幅が広く「サンマルクカフ／ェ」のように1字だけ次の行に落ちたマスは、収まるまで小さく（まとめて測ってから直す 2026-12-29）
             const wide = [...pbv.querySelectorAll('.pbv-panel:not(.stamped) .pbv-ans')].map(a => { const p = a.parentElement, cs = getComputedStyle(p); return { a, w: a.scrollWidth, room: p.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) }; });
-            wide.forEach(x => { const n = parseInt(x.a.dataset.n) || 1, f = parseFloat(x.a.style.fontSize); if (f && x.w / n > x.room * 0.96) x.a.style.fontSize = `${(f * x.room * 0.96 * n / x.w / (n > 1 ? 1.08 : 1)).toFixed(2)}cqh`; x.a.style.whiteSpace = ''; });
+            wide.forEach(x => {
+                const n = parseInt(x.a.dataset.n) || 1, f = parseFloat(x.a.style.fontSize);
+                let g = 1;
+                if (f && x.w / n > x.room * 0.96) { g = x.room * 0.96 * n / x.w / (n > 1 ? 1.08 : 1); x.a.style.fontSize = `${(f * g).toFixed(2)}cqh`; }
+                if (n > 1 && k > 0) x.a.style.maxWidth = `${(x.w * g / n * 1.08 / k).toFixed(2)}cqh`; // 2行は半分ずつに（「サンマルクカフ／ェ」にしない）
+                x.a.style.whiteSpace = '';
+            });
             // 見積もりより高くなって下の字（順位など）が切れたマスは、はみ出した分だけ答えを小さく（まとめて測ってからまとめて直す 2026-12-29）
             const over = [...pbv.querySelectorAll('.pbv-panel:not(.stamped)')].map(p => ({ a: p.querySelector('.pbv-ans'), d: p.scrollHeight - p.clientHeight }))
                 .filter(x => x.a && x.d > 1).map(x => ({ ...x, h: x.a.offsetHeight }));
