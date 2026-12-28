@@ -876,7 +876,9 @@ function plQPrefetch(roomId, qi) {
 function plQGet(roomId, qi, cb) {
     const k = `${roomId}|${qi}`;
     const had = _qCache[k];
-    if (had) cb(JSON.parse(had.j)); // 毎回新しい物を渡す（描く側が中身を書き換えても取り置きは変わらない）
+    // 毎回新しい物を渡す（描く側が中身を書き換えても取り置きは変わらない）。
+    //   返すのは呼んだ処理が終わってから（前と同じ順番 — 状態の更新で送る処理が先、描き直しが後。早押しの答えが送られなかった）
+    if (had) setTimeout(() => cb(JSON.parse(had.j)), 0);
     window.db.ref(`rooms/${roomId}/questions/${qi}`).once('value', snap => {
         const q = snap.val();
         if (!q) { if (!had) cb(null); return; }
