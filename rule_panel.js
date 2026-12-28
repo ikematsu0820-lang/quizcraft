@@ -237,6 +237,9 @@ App.RulePanel = {
     // 札の並び（.rp-tiles）を、すぐ上の小見出しを名前にした1行にする
     toRows: function (root) {
         const avail = Math.max(240, (root.clientWidth || 358) - 2);
+        // 1文字の幅と左右の余白 — PCは札の余白が広いので、きつめに測る（「サバイバル」「得点と順位」が2行に折れていた 2026-12-29）
+        const Mo = window.App.CreatorMobile, onPhone = !!(Mo && Mo.isMobile && Mo.isMobile());
+        const fitW = (l) => l.length * (onPhone ? 13 : 15) + (onPhone ? 8 : 18);
         root.querySelectorAll('.rp-tiles').forEach(tiles => {
             if (tiles.closest('.rp-row')) return;
             const head = tiles.previousElementSibling && tiles.previousElementSibling.matches('.rp-head') ? tiles.previousElementSibling : null;
@@ -251,7 +254,7 @@ App.RulePanel = {
             const labels = btns.map(b => (b.querySelector('.rp-tile-label') || b).textContent.trim());
             // 1つあたりの幅に名前が収まるか（14pxの字・左右の余白）
             const per = (name ? avail - 104 : avail) / Math.max(1, btns.length);
-            const fits = btns.length <= 4 && labels.every(l => l.length * 13 + 8 <= per);
+            const fits = btns.length <= 4 && labels.every(l => fitW(l) <= per);
             if (fits) { tiles.classList.add('rp-seg'); return; }
             // 収まらない時は、今の値と › の1行。押すと一覧（App.Dialog.choose）から選ぶ
             tiles.classList.add('rp-pick-list');
@@ -283,7 +286,7 @@ App.RulePanel = {
             if (phone && (opts.length <= 3 || (opts.length <= 6 && short))) return;
             // 行の中で1つだけの選択（数の欄などと並んでいない物）は、収まれば横の切り替え
             const own = sel.parentElement && sel.parentElement.matches('.rp-row-body') && sel.parentElement.querySelectorAll('input, select, button').length === 1;
-            if (!phone && own && opts.length <= 4 && opts.every(o => o.text.trim().length * 13 + 8 <= (avail - 104) / opts.length)) { this.selSeg(sel, opts); return; }
+            if (!phone && own && opts.length <= 4 && opts.every(o => fitW(o.text.trim()) <= (avail - 104) / opts.length)) { this.selSeg(sel, opts); return; }
             let name = '';
             for (let e = sel.parentElement; e && e !== root; e = e.parentElement) {
                 const h = e.querySelector(':scope > .rp-row-label, :scope > .cfg-row-head');
