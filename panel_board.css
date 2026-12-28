@@ -445,12 +445,12 @@ textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
 .rl-t { display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: 14px; background: var(--qc-s1); }
 .rl-t-head, .rl-r { display: flex; align-items: flex-start; gap: 6px; }
 .rl-t-head { align-items: center; }
-.rl-t input, .rl-t textarea { min-width: 0; padding: 8px 10px; border: 0; border-radius: 8px; background: var(--qc-s2); color: var(--qc-text); font-family: inherit; font-size: var(--fs-sm); line-height: 1.5; }
-.rl-t-name { flex: 1; font-weight: 500; }
-.rl-t-pts { width: 4.5em; flex: none; text-align: right; }
+#creator-view .rl-t input, #creator-view .rl-t textarea { width: auto; min-width: 0; margin: 0; box-sizing: border-box; padding: 8px 10px; border: 0; border-radius: 8px; background: var(--qc-s2); color: var(--qc-text); font-family: inherit; font-size: var(--fs-sm); line-height: 1.5; }
+.rl-t-name { flex: 1 1 auto; font-weight: 500; }
+#creator-view .rl-t .rl-t-pts { width: 4.5em; flex: none; text-align: right; }
 .rl-t-unit { flex: none; color: var(--qc-sub); font-size: var(--fs-sm); }
-.rl-r-name { flex: 0 0 7.5em; }
-.rl-r-items { flex: 1; resize: none; overflow: hidden; }
+#creator-view .rl-t .rl-r-name { flex: 0 0 7.5em; width: 7.5em; }
+#creator-view .rl-t .rl-r-items { flex: 1 1 auto; resize: none; overflow: hidden; }
 .rl-all { padding: 8px 10px; color: var(--qc-sub); font-size: var(--fs-sm); }
 .rl-x { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border: 0; border-radius: 8px; background: transparent; color: var(--qc-sub); }
 .rl-add { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; padding: 6px 10px; border: 0; border-radius: 8px; background: transparent; color: var(--qc-sub); font-size: var(--fs-sm); }
