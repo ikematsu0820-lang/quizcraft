@@ -1,0 +1,103 @@
+=== before
+sp 形式: 一問一答,連想,択一,並べ替え,多答,数字予想,パネル,カード,予想,スライドショー
+sp 多答: tabs=なし multi_oral panel=なし say=0 答え=赤,青,黄 通常/ランキング=true
+sp 答えを開ける: tabs=問題が表 ヒントが表 答えを開ける* multi_oral panel=あり say=1 答え=
+pc 形式: 一問一答,連想,択一,並べ替え,多答,数字予想,パネル,カード,予想,スライドショー
+pc 多答: tabs=なし multi_oral panel=なし say=0 答え=赤,青,黄 通常/ランキング=true
+pc 答えを開ける: tabs=問題が表 ヒントが表 答えを開ける* multi_oral panel=あり say=1 答え=
+=== after
+sp 形式: 一問一答,連想,択一,並べ替え,数字予想,パネル,カード,予想,スライドショー
+sp 多答: tabs=問題が表 ヒントが表 答えを開ける* マス目 一覧* multi_oral panel=なし say=0 答え=赤,青,黄 通常/ランキング=true
+sp 答えを開ける: tabs=問題が表 ヒントが表 答えを開ける* マス目* 一覧 multi_oral panel=あり say=1 答え=
+sp 一覧(空): 確かめ=なし tabs=問題が表 ヒントが表 答えを開ける* マス目 一覧* multi_oral panel=なし say=0 答え= 通常/ランキング=true 解答権=nominate
+sp 一覧→マス目: 確かめ=保存して切り替え/消して切り替え/やめる
+sp 保存して切り替え: tabs=問題が表 ヒントが表 答えを開ける* マス目* 一覧 multi_oral panel=あり say=1 答え=
+sp 一覧に戻す: 確かめ=なし tabs=問題が表 ヒントが表 答えを開ける* マス目 一覧* multi_oral panel=なし say=0 答え=赤,青,黄 問題文=信号機の色をすべて答えて
+sp 一覧→問題が表: 確かめ=保存して切り替え/消して切り替え/やめる
+sp 消して切り替え: tabs=問題が表* ヒントが表 答えを開ける multi_oral panel=あり say=0 答え= 問題文=空
+sp 問題が表→答えを開ける: 確かめ=なし tabs=問題が表 ヒントが表 答えを開ける* マス目* 一覧
+sp 保存した一覧のセット: tabs=なし 通常/ランキング=true
+pc 形式: 一問一答,連想,択一,並べ替え,数字予想,パネル,カード,予想,スライドショー
+pc 多答: tabs=問題が表 ヒントが表 答えを開ける* マス目 一覧* multi_oral panel=なし say=0 答え=赤,青,黄 通常/ランキング=true
+pc 答えを開ける: tabs=問題が表 ヒントが表 答えを開ける* マス目* 一覧 multi_oral panel=あり say=1 答え=
+pc 一覧(空): 確かめ=なし tabs=問題が表 ヒントが表 答えを開ける* マス目 一覧* multi_oral panel=なし say=0 答え= 通常/ランキング=true 解答権=nominate
+pc 一覧→マス目: 確かめ=保存して切り替え/消して切り替え/やめる
+pc 保存して切り替え: tabs=問題が表 ヒントが表 答えを開ける* マス目* 一覧 multi_oral panel=あり say=1 答え=
+pc 一覧に戻す: 確かめ=なし tabs=問題が表 ヒントが表 答えを開ける* マス目 一覧* multi_oral panel=なし say=0 答え=赤,青,黄 問題文=信号機の色をすべて答えて
+pc 一覧→問題が表: 確かめ=保存して切り替え/消して切り替え/やめる
+pc 消して切り替え: tabs=問題が表* ヒントが表 答えを開ける multi_oral panel=あり say=0 答え= 問題文=空
+pc 問題が表→答えを開ける: 確かめ=なし tabs=問題が表 ヒントが表 答えを開ける* マス目* 一覧
+pc 保存した一覧のセット: tabs=なし 通常/ランキング=true
+=== panel_forms
+作る: 問題が表* ヒントが表 答えを開ける はさみ=なし 1列=なし 取ったマス=answer | ヒント: 問題が表 ヒントが表* 答えを開ける マス目* ジャンル×点 保存=true | ジャンル: 問題が表 ヒントが表* 答えを開ける マス目 ジャンル×点* board=true | 開ける: 問題が表 ヒントが表 答えを開ける* マス目* 一覧 保存=true はさみ=なし 1列=なし 取ったマス=answer | ルールの見出し:  | PC: 問題が表 ヒントが表* 答えを開ける マス目* ジャンル×点 札=パネル / 問題が表 | モニター ポーカー: 切れ=なし 狙い=0 | モニター ポーカー縦: 切れ=なし 狙い=0 | モニター 問題が表: 切れ=なし 狙い=0 | モニター 番号: 切れ=なし 狙い=0 | モニター 狙い: 切れ=なし 狙い=1 | モニター 動く: 切れ=なし 狙い=0 動く枠=あり | ポーカー解答者: 文章のマス=10 札=12px 文=14px 切れ=0 | ポーカー正解後: モニター  5 人型ロボット8月、北京で人型ロボット「ライトニング」が100mを9秒32で走った・テスト1  | 狙い: 司会=5 枠=1 モニター=1 解答者=1 | 開いた: 動く枠=1 狙い=null
+=== panel_step_seg
+最初: 問題が表* ヒントが表 答えを開ける 下のチェック なし | 3段階: 問題が表 ヒントが表* 答えを開ける 欄 3 保存 true | 戻して3段階: {"label":"鮪","answer":"まぐろ","pts":"","pq":"「鮪」の読み方は？"}
+=== panel_say
+作る: 答えを開ける 保存=true はさみ=なし 盤=0x0 戻す=なし | 伏せ ？,？,西 | 司会 ✕だけ=true | 〇 東京 枚=1 | ✕ 印=あり 点=0 | 解答者 押せる=0 答え漏れ=なし | 1つ戻る=伏せ 残り=東京 枚=1 | 全部 ボード終了
+=== panel_tabs
+visible 0 shown / 16
+after cell 0 shown / 16 30
+after add 0 shown / 20 6 genres
+cell has pbg-cell has on
+read [{"label":"文学","pts":10,"pq":"「吾輩は猫である」の作者は？","answer":"夏目漱石"}]
+=== mode_tabs
+multi_group: 通常* ランキング | 左へ払う 通常 ランキング* | 右へ払う 通常* ランキング | 書いた question-text | 確かめ  | 通常 ランキング* 消えた false | 戻す(確かめ false) 通常* ランキング 戻った true
+card_game: ドボン* カウントアップ | 左へ払う ドボン カウントアップ* | 右へ払う ドボン* カウントアップ | 書いた question-text | 確かめ 保存して切り替え/消して切り替え/やめる | ドボン カウントアップ* 消えた true | 戻す(確かめ false) ドボン* カウントアップ 戻った true
+panel_quiz: 問題が表* ヒントが表 答えを開ける | 左へ払う 問題が表 ヒントが表* 答えを開ける | 右へ払う 問題が表* ヒントが表 答えを開ける | 書いた question-text | 確かめ  | 問題が表 ヒントが表* 答えを開ける 消えた false | 戻す(確かめ false) 問題が表* ヒントが表 答えを開ける 戻った true
+=== multi_rank_toggle
+前=りんご,バナナ,ぶどう | ランキング=りんご,バナナ,ぶどう | 戻す=りんご,バナナ,ぶどう
+=== multi_host
+turn step 2
+turn btns=〇✕ first=2,0 stillOpen=true final=4,2 step=4
+buzz step 2
+buzz btns=〇✕ first=2,0 stillOpen=true final=4,2 step=4
+=== card_tags_cap
+4枚+44 / 3枚
+=== choice_img_only
+choice: c=["",""] 画像=有,有 正解=[0] 未完成=なし 開き直し=画像,画像 | sort: c=["",""] 画像=有,有 正解="BA" 未完成=なし 開き直し=画像,画像 | multi_group: c=["",""] 画像=有,有 正解=["",""] 未完成=なし 開き直し=画像,画像 | assoc_group: c=["",""] 画像=有,有 正解=["はま寿司"] 未完成=なし 開き直し=画像,画像 | qimg: 書きかけ=あり 問題=1問 画像=有 未完成=なし | panel: 1枚に画像
+=== kinds_look
+free -> free_oral
+choice -> choice_single
+sort -> sort
+multi_group -> multi_oral
+assoc_group -> assoc_oral
+num_group -> free_written
+panel_quiz -> multi_oral
+card_game -> choice_multi
+territory -> multi_oral
+=== words
+形式を選ぶ画面 17
+遊び方を選ぶ 18
+問題を書く画面 24
+セットの設定（一覧） 34
+ルール › format 96
+ルール › correct 96
+ルール › wrong 96
+ルール › win 96
+ルール › time 96
+ルール › reveal 96
+見た目 › look 179
+見た目 › fx 70
+=== score_options
+choice normal/ | ranked: true | hint: false | presets: 
+sort normal/ | ranked: true | hint: false | presets: 
+free buzz/ | ranked: false | hint: false | presets: 
+assoc_group buzz/ | ranked: false | hint: false | presets: 
+multi_group turn/ | ranked: false | hint: false | presets: 
+num_group normal/ | ranked: false | hint: false | presets: 
+important: 1744（上限 1744）
+sizeOff: 104（上限 104）
+heavy: 112（上限 112）
+universal: 9（上限 9）
+popup: 0（上限 0）
+emoji: 0（上限 0）
+oldWord: 0（上限 0）
+please: 40（上限 40）
+can: 5（上限 5）
+polite: 59（上限 59）
+long: 26（上限 26）
+lineBtn: 63（上限 63）
+dashed: 12（上限 12）
+leftLine: 0（上限 0）
+grad: 69（上限 69）
+dupSel: 97（上限 97）
