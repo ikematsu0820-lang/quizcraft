@@ -115,27 +115,29 @@ App.Reveal = {
         });
         return { total: list.length, right, winners, dist, who };
     },
-    // 選択肢の右の札（名前）の分だけ、選択肢の文字を内側に（長い選択肢の終わりに名前が重なった 2026-12-28）。札が変わったら文字の大きさも合わせ直す
-    distRoom: function (mainText) {
-        const box = mainText || document.getElementById('viewer-main-text');
-        if (!box) return;
-        requestAnimationFrame(() => {
-            let changed = false;
-            box.querySelectorAll('.choice-item').forEach(el => {
-                const b = el.querySelector(':scope > .rv-dist');
-                const w = b && !b.classList.contains('rv-empty') ? Math.ceil(b.getBoundingClientRect().width) + 16 : 0;
-                const want = w ? `${w}px` : '';
-                if (el.style.paddingRight !== want) { el.style.paddingRight = want; changed = true; }
-            });
-            const V = window.App.Viewer;
-            if (changed && V && box.dataset.grow && V.growToFill) V.growToFill(box);
-        });
-    },
-    // 選択肢の札: 8人までは選んだ人の名前、多い時は人数（2026-12-28 持ち主「誰が何を選んだか」）。誰も選んでいない時は空
-    distText: function (t, i) {
+    // 選んだ人の名前を、選択肢の上にスタンプで押す（8人まで。多い時は人数の1つ）。選択肢の並びは動かさない
+    //   （2026-12-28 持ち主「名前をスタンプ形式でその上から。その度にレイアウトが変わるのは違和感」）。誰も選んでいない時は空
+    distLabels: function (t, i) {
         const names = (t.who && t.who[i]) || [];
-        if (!names.length) return '';
-        return t.total <= 8 ? names.join('・') : `${names.length}人`;
+        if (!names.length) return [];
+        return t.total <= 8 ? names : [`${names.length}人`];
+    },
+    paintDist: function (b, t) {
+        const labels = this.distLabels(t, b.dataset.i);
+        const key = labels.join('\u0001');
+        if (b.dataset.key === key) return; // 変わっていなければ押し直さない
+        b.dataset.key = key;
+        b.classList.toggle('rv-empty', !labels.length);
+        b.textContent = '';
+        const tilt = [-6, 4, -3, 7, -8, 3, -5, 6];
+        labels.forEach((n, k) => {
+            const st = document.createElement('span');
+            st.className = 'rv-stamp';
+            st.style.setProperty('--tilt', `${tilt[k % tilt.length]}deg`);
+            st.style.animationDelay = `${0.35 + k * 0.12}s`;
+            st.textContent = n;
+            b.appendChild(st);
+        });
     },
 
     // この問題で入った点（司会が送った revealGains → 解答者の lastGain）
@@ -341,12 +343,10 @@ App.Reveal = {
                 const b = document.createElement('span');
                 b.className = 'rv-dist' + (still ? ' rv-still' : '');
                 b.dataset.i = i;
-                b.textContent = this.distText(t, i);
-                b.classList.toggle('rv-empty', !b.textContent);
+                this.paintDist(b, t);
                 el.querySelector('.cs-count')?.remove(); // 選択肢の形（choice_skin.js）の人数と二重に出ていた
                 el.appendChild(b);
             });
-            this.distRoom(mainText);
         }
         const extras = this.extrasHtml(q, st, d, conf);
         if (extras) {
@@ -390,8 +390,7 @@ App.Reveal = {
         if (!L || !V || !V._st || !['reveal_correct', 'answer'].includes(V._st.step) || String(V._st.qIndex) !== String(L.st.qIndex)) return;
         const t = this.tally(L.q, L.st);
         document.querySelectorAll('#viewer-main-text .rv-count').forEach(el => { el.textContent = t.right; });
-        document.querySelectorAll('#viewer-main-text .rv-dist').forEach(el => { el.textContent = this.distText(t, el.dataset.i); el.classList.toggle('rv-empty', !el.textContent); });
-        this.distRoom();
+        document.querySelectorAll('#viewer-main-text .rv-dist').forEach(el => this.paintDist(el, t));
         // 正解者の帯 — 一斉の判定は少し遅れて届くので、名前と獲得点も差し替える
         if (!/^assoc/.test(L.q.type || '') && this.winnerShow(this.viewerConf(), (L.q && L.q.design) || {}) !== 'off' && t.winners.length) {
             const html = this.whoHtml(L.q, L.st, t);
