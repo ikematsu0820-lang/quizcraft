@@ -80,7 +80,8 @@
     flex: 0 0 auto; height: 36px; max-width: none; padding: 0 10px; border: none; border-radius: 8px;
     background: var(--qc-s2); color: var(--qc-text); font-size: var(--fs-xs); font-weight: 400; white-space: nowrap; cursor: pointer; box-shadow: none;
 }
-#host-control-view .hc-row .hc-back:disabled { opacity: 0.35; cursor: default; }
+/* 押せない「1つ戻る」は見せない。場所は空けたまま（出たり消えたりで問題や盤が上下に動くと押し間違える — 2026-12-28 持ち主） */
+#host-control-view .hc-row .hc-back:disabled { visibility: hidden; cursor: default; }
 #host-control-view .hc-row :is(.hc-early, .hc-mid, .hc-place, .hc-switch) { background: none; color: var(--qc-accent); padding: 0 6px; }
 #host-control-view .hc-row .hc-early:not(.hidden) { margin-left: auto; }
 #host-control-view .hc-row .hc-early.hidden ~ .hc-mid:not(.hidden) { margin-left: auto; }
@@ -457,6 +458,20 @@
 #host-control-view .hc-judge-ok { background: #15803d; }
 #host-control-view .hc-judge-ng { background: #c62828; }
 
+/* 点の札（ルールの「その場の点」・配点「司会が決める」のセットだけ — host_console.js syncPts）: 名前を選んで点を押す */
+#host-control-view .hc-pts { display: flex; flex-direction: column; gap: 8px; margin: 0 auto; }
+#host-control-view .hc-pts.hidden { display: none; }
+#host-control-view .hc-pts-who { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+#host-control-view .hc-pts-who::-webkit-scrollbar { display: none; }
+#host-control-view .hc-pts button {
+    flex: none; min-height: 44px; padding: 0 14px; border: none; border-radius: 8px; background: var(--qc-s1); color: var(--qc-sub);
+    font-size: var(--fs-sm); font-weight: 400; white-space: nowrap; cursor: pointer; box-shadow: none;
+}
+#host-control-view .hc-pts-who button.on { background: var(--qc-s3); color: var(--qc-text); font-weight: 500; }
+#host-control-view .hc-pts-val { display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: 6px; }
+#host-control-view .hc-pts-val button { background: var(--qc-s2); color: var(--qc-text); font-size: var(--fs-md); font-weight: 500; }
+#host-control-view .hc-pts button:active { filter: brightness(1.15); }
+
 /* ---------- 待合室（第1問の前・host_lobby.js） ---------- */
 #host-lobby { display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 608px; margin: 0 auto; color: var(--qc-text); box-sizing: border-box; }
 #host-lobby .hl-top { display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 0; }
@@ -635,11 +650,8 @@
  *   めったに押さない物（メニューに戻る・モニターを開く・場所の切り替え・セットの切り替え・ボードを終える）は「…」の中。 */
 /* 「…」だけに出す物は並びに置かない */
 #hc-row .hc-menu-only { display: none; }
-/* 押せない「1つ戻る」は出さない（選べない物は出さない）。最終結果の間は途中経過も出さない。何もない時は並びごと詰める */
-#host-control-view #hc-back:disabled { display: none; }
+/* 最終結果の間は途中経過を出さない（並びの場所はそのまま） */
 #host-control-view.hf-final #hc-mid { display: none; }
-#host-control-view .hc-row:not(:has(> button:not(.hidden):not(:disabled):not(.hc-menu-only):not(#hc-place):not(#hc-switch):not(#hc-mon-open-btn):not(#hc-test-end))) { display: none; }
-#host-control-view.hf-final .hc-row:not(:has(> button:not(.hidden):not(:disabled):not(.hc-menu-only):not(#hc-place):not(#hc-switch):not(#hc-mon-open-btn):not(#hc-test-end):not(#hc-mid))) { display: none; }
 /* スライドショーの「自動で進行中・止める」は上の小さな並びの右（下の帯は進行ボタン1つ） */
 #host-control-view .hc-row .slide-flow-toggle { flex: 0 0 auto; height: 36px; margin: 0 0 0 auto; padding: 0 6px; border: none; border-radius: 8px; background: none; color: var(--qc-sub); font-size: var(--fs-xs); white-space: nowrap; cursor: pointer; }
 #host-control-view .hc-row .slide-flow-toggle.on { color: var(--qc-accent); }
@@ -678,5 +690,4 @@
     #host-control-view:not(.hl-before) .hc-more { order: 4; }
     #host-control-view:not(.hl-before) .simple-studio-header > .header-back-btn { order: 5; margin-left: 0; }
     #host-control-view:not(.hl-before) .simple-studio-controls > .hc-clock { order: 6; flex: 0 0 100%; margin: 0 0 8px; padding: 0 12px 0 16px; }
-    #host-control-view:not(.hl-before) .simple-studio-controls > .hc-row:not(:has(> button:not(.hidden):not(:disabled):not(.hc-menu-only):not(#hc-place):not(#hc-switch):not(#hc-mon-open-btn):not(#hc-test-end))) { display: flex; visibility: hidden; }
 }
