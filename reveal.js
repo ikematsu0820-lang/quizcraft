@@ -115,6 +115,22 @@ App.Reveal = {
         });
         return { total: list.length, right, winners, dist, who };
     },
+    // 選択肢の右の札（名前）の分だけ、選択肢の文字を内側に（長い選択肢の終わりに名前が重なった 2026-12-28）。札が変わったら文字の大きさも合わせ直す
+    distRoom: function (mainText) {
+        const box = mainText || document.getElementById('viewer-main-text');
+        if (!box) return;
+        requestAnimationFrame(() => {
+            let changed = false;
+            box.querySelectorAll('.choice-item').forEach(el => {
+                const b = el.querySelector(':scope > .rv-dist');
+                const w = b && !b.classList.contains('rv-empty') ? Math.ceil(b.getBoundingClientRect().width) + 16 : 0;
+                const want = w ? `${w}px` : '';
+                if (el.style.paddingRight !== want) { el.style.paddingRight = want; changed = true; }
+            });
+            const V = window.App.Viewer;
+            if (changed && V && box.dataset.grow && V.growToFill) V.growToFill(box);
+        });
+    },
     // 選択肢の札: 8人までは選んだ人の名前、多い時は人数（2026-12-28 持ち主「誰が何を選んだか」）。誰も選んでいない時は空
     distText: function (t, i) {
         const names = (t.who && t.who[i]) || [];
@@ -330,6 +346,7 @@ App.Reveal = {
                 el.querySelector('.cs-count')?.remove(); // 選択肢の形（choice_skin.js）の人数と二重に出ていた
                 el.appendChild(b);
             });
+            this.distRoom(mainText);
         }
         const extras = this.extrasHtml(q, st, d, conf);
         if (extras) {
@@ -374,6 +391,7 @@ App.Reveal = {
         const t = this.tally(L.q, L.st);
         document.querySelectorAll('#viewer-main-text .rv-count').forEach(el => { el.textContent = t.right; });
         document.querySelectorAll('#viewer-main-text .rv-dist').forEach(el => { el.textContent = this.distText(t, el.dataset.i); el.classList.toggle('rv-empty', !el.textContent); });
+        this.distRoom();
         // 正解者の帯 — 一斉の判定は少し遅れて届くので、名前と獲得点も差し替える
         if (!/^assoc/.test(L.q.type || '') && this.winnerShow(this.viewerConf(), (L.q && L.q.design) || {}) !== 'off' && t.winners.length) {
             const html = this.whoHtml(L.q, L.st, t);

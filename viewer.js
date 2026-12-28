@@ -2561,7 +2561,7 @@ window.App.Viewer = {
         [qa, ...items].forEach(e => { if (e.dataset.fsCss === undefined) e.dataset.fsCss = e.style.fontSize || ''; });
         if (!this._growResize) {
             let t = null;
-            this._growResize = () => { clearTimeout(t); t = setTimeout(() => { const b = document.getElementById('viewer-main-text'); if (b && b.dataset.grow) this.growToFill(b); }, 150); };
+            this._growResize = () => { clearTimeout(t); t = setTimeout(() => { const b = document.getElementById('viewer-main-text'); if (b && b.dataset.grow) this.growToFill(b); if (window.App.Reveal && window.App.Reveal.distRoom) window.App.Reveal.distRoom(b); }, 150); };
             window.addEventListener('resize', this._growResize);
         }
         const base = [qa, ...items].map(e => { if (!e.dataset.fs0) e.dataset.fs0 = parseFloat(getComputedStyle(e).fontSize) || 0; return +e.dataset.fs0; });
