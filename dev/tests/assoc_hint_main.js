@@ -1,4 +1,4 @@
-// 確認用: 連想の出題中、ヒントが残る間は司会の大きいボタン（正解を表示）を控えめにして「ヒントを開く」を主役に。
+// 確認用: 連想の出題中（ヒントを開くは下の帯の #hc-hint — 2026-12-28）、ヒントが残る間は司会の大きいボタン（正解を表示）を控えめにして「ヒントを開く」を主役に。
 //   全部開いたら大きいボタンが金に戻る。ヒントのボタンはダブルクリックしても1つだけ開く（2026-12-25 確かめ直し C20）
 const path = require('path'); const fs = require('fs');
 const APP = process.env.APP_URL || 'http://127.0.0.1:8765/index.html';
@@ -23,11 +23,11 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     const opened = () => h.evaluate(() => Object.values(App.Studio.revealedMultiIndices || {}).filter(Boolean).length);
     const c1 = await color();
     const o0 = await opened();
-    await h.locator('#host-control-view .mans-hint-next').dblclick(); await h.waitForTimeout(800);
+    await h.locator('#hc-hint').dblclick(); await h.waitForTimeout(800);
     const o1 = await opened();
     const c2 = await color();
     await h.waitForTimeout(500);
-    await h.locator('#host-control-view .mans-hint-next').click(); await h.waitForTimeout(800);
+    await h.locator('#hc-hint').click(); await h.waitForTimeout(800);
     const o2 = await opened();
     await h.evaluate(() => { [2, 3].forEach(i => App.Studio.toggleMultiAnswer(i)); App.Studio.renderUnifiedConsole(App.Data.players || {}); }); await h.waitForTimeout(800);
     out.push(`${W}: 出題中 ${c1} | ヒント ${o0}→${o1}（ダブルクリック）→${o2} | 1つ開いた後 ${c2} | 全部開いた後 ${await color()}`);
