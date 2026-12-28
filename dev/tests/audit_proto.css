@@ -42,4 +42,4 @@
 .th-rank-row { border: none !important; }
 #viewer-answered-chip { border: none !important; }
 /* 案10 モニター: 16:9 の舞台を画面の上下中央に */
-#viewer-main-view { display: flex !important; align-items: center !important; justify-content: center !important; }
+#viewer-main-view:not(.hidden) { display: flex !important; align-items: center !important; justify-content: center !important; }
