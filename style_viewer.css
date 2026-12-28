@@ -610,11 +610,14 @@ html.viewer-page:has(#viewer-main-view) { scrollbar-gutter: auto; }
 /* 数字のカウント */
 .rv-num { font-variant-numeric: tabular-nums; }
 /* 択一: 選んだ人数・下の帯 */
-.rv-dist { position: absolute; top: 50%; right: 1.2cqw; transform: translateY(-50%); z-index: 12; max-width: 40cqw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0.4cqh 1.2cqw; border-radius: 999px; background: rgba(0,0,0,0.72); color: #fff; font-size: 3cqh; font-weight: 900; font-family: inherit; animation: rvPop 0.35s 0.3s ease-out both; pointer-events: none; }
-.rv-dist.rv-empty { display: none; } /* 誰も選んでいない選択肢には出さない */
+.rv-dist { position: absolute; top: 50%; right: 1.6cqw; transform: translateY(-50%); z-index: 12; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 0.6cqh 0.8cqw; max-width: 46cqw; pointer-events: none; }
+.rv-dist.rv-empty { display: none; } /* 誰も選んでいない選択肢には押さない */
+/* 名前のスタンプ — 選択肢の上から押す（塗りだけ、線では囲まない）。押した瞬間に大きいところから縮む */
+.rv-stamp { display: block; max-width: 22cqw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0.5cqh 1.2cqw; border-radius: 0.8cqh; background: #fff; color: #111; font-size: 3.2cqh; font-weight: 900; font-family: inherit; line-height: 1.2; box-shadow: 0 0.4cqh 1.2cqh rgba(0,0,0,0.35); transform: rotate(var(--tilt, -4deg)); animation: rvStamp 0.28s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+@keyframes rvStamp { from { transform: rotate(var(--tilt, -4deg)) scale(1.8); opacity: 0; } to { transform: rotate(var(--tilt, -4deg)); opacity: 1; } }
 /* 〇✕の人数は札の上の真ん中に。下の帯の分だけ札を上げる（テスター56） */
 .c-ox .choice-item { overflow: hidden; }
-.c-ox .rv-dist { top: 2cqh; right: 0; left: 0; margin: 0 auto; width: max-content; transform: none; font-size: 4cqh; }
+.c-ox .rv-dist { top: 2cqh; right: 0; left: 0; margin: 0 auto; width: max-content; transform: none; justify-content: center; }
 #viewer-main-text:has(.rv-strip:not(.rv-flow)) .c-ox { margin-bottom: 14cqh; }
 .rv-strip { position: absolute; left: 50%; bottom: 1.5cqh; transform: translateX(-50%); z-index: 20; display: flex; flex-direction: column; align-items: center; gap: 0.8cqh; max-width: 92%; padding: 1.2cqh 3cqw; border-radius: 1.2cqh; background: rgba(0,0,0,0.78); color: #fff; animation: rvPop 0.35s ease-out both; text-align: center; }
 .rv-strip .rv-who { font-weight: 800; font-size: 3.2cqh; }
@@ -942,11 +945,3 @@ img.q-photo.rv-img-zoom { transform: scale(3.2); }
 
 /* 司会者がクイズを終えた後の画面（viewer.js host_ended）— 一言だけ、テーマの文字の色で */
 #viewer-main-text .vw-ended { display: flex; align-items: center; justify-content: center; height: 100%; width: 100%; color: var(--th-text, #fff); font-size: 7cqh; font-weight: 500; letter-spacing: 0.12em; text-align: center; }
-
-/* 司会者が点の札で入れた点（viewer.js showPtsGift）— 舞台の下の中央に少しの間だけ */
-#viewer-pts-gift { position: absolute; left: 50%; bottom: 9cqh; z-index: 1750; transform: translateX(-50%); display: flex; align-items: baseline; gap: 1.4cqw; padding: 1.4cqh 3cqw; border-radius: 1.6cqh; background: rgba(0,0,0,0.78); color: #fff; pointer-events: none; animation: vpg-in 0.25s ease-out; white-space: nowrap; }
-#viewer-pts-gift b { font-size: 4.4cqh; font-weight: 500; }
-#viewer-pts-gift span { font-family: Oswald, sans-serif; font-size: 7cqh; font-weight: 500; color: var(--th-accent, #c9a24a); }
-#viewer-pts-gift.down span { color: var(--th-bad, #ef4444); }
-@keyframes vpg-in { from { opacity: 0; transform: translate(-50%, 2cqh); } to { opacity: 1; transform: translate(-50%, 0); } }
-@media (prefers-reduced-motion: reduce) { #viewer-pts-gift { animation: none; } }

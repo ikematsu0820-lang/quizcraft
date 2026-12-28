@@ -124,8 +124,9 @@ App.HostConsole = {
             monOpen.textContent = 'モニターを開く';
             monOpen.onclick = () => this.monitorMenu();
             row.appendChild(monOpen);
-            // 「…」だけに出す物（2026-12-28 持ち主「迷わないボタン」）: メニューに戻る（スマホ）・このボードを終える（パネル）
+            // 「…」だけに出す物（2026-12-28 持ち主「迷わないボタン」）: メニューに戻る・この端末でモニターを見る（スマホ）・このボードを終える（パネル）
             [['hc-exit', 'メニューに戻る', () => document.getElementById('host-close-studio-btn-simple')?.click()],
+             ['hc-mon-here', 'この端末でモニターを見る', () => document.querySelector('#unified-toggle-container [data-role="viewer"]')?.click()],
              ['hc-pb-end', 'このボードを終える', () => document.getElementById('console-btn-phase-main')?.onclick?.({ preventDefault() { } })]].forEach(([id, t, fn]) => {
                 const b = document.createElement('button');
                 b.type = 'button'; b.id = id; b.className = 'hc-back hc-menu-only hidden'; b.textContent = t; b.onclick = fn;
@@ -511,11 +512,12 @@ App.HostConsole = {
         if (view && !(S && S._pb)) view.classList.remove('pb-play');
         // スマホは上の帯を1段にしたので、メニューに戻るは「…」の中（リハーサル・お試しは下の帯の「終える」）
         set('hc-exit', phone && !!this.room() && !window.__isTrial && !document.getElementById('test-nav') && !!document.getElementById('host-close-studio-btn-simple'));
+        set('hc-mon-here', phone && !!document.querySelector('#unified-toggle-container [data-role="viewer"]'));
         set('hc-pb-end', !!(view && view.classList.contains('pb-play')));
     },
     moreItems: function () {
         this.syncMenuOnly();
-        return ['hc-pb-end', 'hc-mon-open-btn', 'hc-place', 'hc-switch', 'hc-exit', 'hc-test-end'].map(id => document.getElementById(id)).filter(b => b && !b.classList.contains('hidden'));
+        return ['hc-pb-end', 'hc-mon-here', 'hc-mon-open-btn', 'hc-place', 'hc-switch', 'hc-exit', 'hc-test-end'].map(id => document.getElementById(id)).filter(b => b && !b.classList.contains('hidden'));
     },
     openMore: async function () {
         const items = this.moreItems();
@@ -751,7 +753,8 @@ App.HostConsole = {
         window.db.ref(`rooms/${room}/players/${pid}`).once('value', snap => {
             const v = snap.val();
             if (!v) return;
-            snap.ref.update({ periodScore: (Number(v.periodScore) || 0) + d, totalScore: (Number(v.totalScore) || 0) + d });
+            // ptsGift … 解答者のスマホに金の「+15点」を少しの間だけ（player.js plShowGift。モニターには出さない 2026-12-28 持ち主）
+            snap.ref.update({ periodScore: (Number(v.periodScore) || 0) + d, totalScore: (Number(v.totalScore) || 0) + d, ptsGift: { d, at: Date.now() } });
         });
         // パネルの盤の横の点（この盤での点）にも入れる
         const S = this.S();
@@ -764,8 +767,6 @@ App.HostConsole = {
             if (S.pbPush) S.pbPush();
             if (S.renderPanelConsole) S.renderPanelConsole();
         }
-        // モニターに「名前 +点」（viewer.js showPtsGift）
-        window.db.ref(`rooms/${room}/ptsGift`).set({ name, d, at: Date.now() });
         window.App.Ui.showToast(`${name} ${RE.chipText(d)}点`);
     },
     updateTop3: function (players) {
