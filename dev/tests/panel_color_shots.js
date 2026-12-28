@@ -21,7 +21,7 @@ const TAKES = [[1, 15], [0, 32], [0, 23], [1, 30], [2, 3], [3, 40], [0, 10], [1,
     await h.route(/gstatic|googleapis\.com\/(?!css)|jsdelivr/, r => r.abort());
     await h.goto(APP); await h.waitForTimeout(800);
     const Q = await h.evaluate(([answers, themeId, pal]) => {
-      const T = window.App.Themes; const d = {}; T.apply(d, themeId); if (pal) T.applyPalette(d, pal); d.gridCols = '7';
+      const T = window.App.Themes; const d = {}; T.apply(d, themeId); if (pal) T.applyPalette(d, pal); d.gridCols = '7'; d.gridRows = '7';
       return { type: 'multi', q: 'カフェ・洋食チェーン 人気ランキング', c: answers, correct: answers, panel: true, panelLine: 10, panelLineLen: 4, panels: answers.map((a, i) => ({ label: String(i + 1), answer: a })), design: d };
     }, [answers, themeId, pal]);
     await h.evaluate((Q) => { window.open = () => null; window.App.State.currentShowId = 'S'; window.App.Studio.quickStart({ title: 'T', config: { mode: 'buzz' }, questions: [Q] }); }, Q);
