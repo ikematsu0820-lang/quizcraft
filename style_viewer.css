@@ -795,7 +795,7 @@ img.q-photo.rv-img-zoom { transform: scale(3.2); }
 @keyframes vwLobbyIn { from { transform: scale(0.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
 /* 一斉解答の受付中の「解答 3/8人」（viewer.js updateAnsweredChip） */
-#viewer-answered-chip { position: absolute; top: 2.5cqh; right: 2.5cqw; z-index: 1800; display: flex; align-items: baseline; gap: 0.8cqw; padding: 1cqh 2cqw; border-radius: 999px; background: rgba(0,0,0,0.72); color: #fff; pointer-events: none; }
+#viewer-answered-chip { position: absolute; top: 2.5cqh; right: 2.5cqw; z-index: 1800; display: flex; align-items: baseline; gap: 0.8cqw; padding: 1cqh 2cqw; border-radius: 999px; background: #121214; color: #fff; pointer-events: none; }
 #viewer-answered-chip span { font-size: 2.4cqh; color: var(--th-accent, #f59e0b); font-weight: 800; }
 #viewer-answered-chip b { font-size: 4.4cqh; font-weight: 900; font-variant-numeric: tabular-nums; }
 #viewer-answered-chip i { font-style: normal; font-size: 2.6cqh; opacity: 0.85; }
