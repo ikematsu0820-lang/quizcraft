@@ -3464,6 +3464,8 @@ function submitAnswer(roomId, playerId, answer) {
             updateUI();
         }
     }
+    // 並べ替え・予想は送った札を手元ですぐ出す（前は届くまでの1秒ほど、たたんだ後の画面がまっ暗だった 2026-12-28 持ち主）
+    if (q && q.type === 'sort') { localPlayerData.lastAnswer = answer; updateUI(); }
 
     isReanswering = false;
     // Wiki検索 — 送った名前が選んだ記事と同じ時だけ、記事の番号も送る（判定は rule_engine.js wikiJudge）
