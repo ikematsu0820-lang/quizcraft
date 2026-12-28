@@ -21,7 +21,7 @@ jobs:
       - name: 撮る
         env:
           PLAYWRIGHT: playwright
-          KINDS_ENV: free,assoc,panel,slide,choice
+          KINDS_ENV: free
           NOREAL_ENV: ''
         run: |
           python3 -m http.server 8765 >/dev/null 2>&1 &

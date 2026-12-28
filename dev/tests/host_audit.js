@@ -145,7 +145,9 @@ const report = {};
       await snap('q2-number');
       // 「…」
       const more = await p.evaluate(() => { const m = document.getElementById('hc-more'); if (m && !m.classList.contains('hidden')) { m.click(); return true; } return false; });
-      if (more) { await snap('more-menu'); await p.keyboard.press('Escape'); await p.evaluate(() => { const c = [...document.querySelectorAll('button')].find(b => b.textContent.trim() === '閉じる' && b.offsetParent); if (c) c.click(); }); await p.waitForTimeout(500); }
+      if (more) { await snap('more-menu');
+        const mon = await p.evaluate(() => { const b = [...document.querySelectorAll('.qd-ov button')].find(x => x.textContent.trim() === 'この端末でモニターを見る'); if (b) { b.click(); return true; } return false; });
+        if (mon) { await snap('monitor-here'); await p.evaluate(() => document.querySelector('#unified-toggle-container [data-role="host"]')?.click()); await p.waitForTimeout(600); await snap('back-to-host'); } await p.keyboard.press('Escape'); await p.evaluate(() => { const c = [...document.querySelectorAll('button')].find(b => b.textContent.trim() === '閉じる' && b.offsetParent); if (c) c.click(); }); await p.waitForTimeout(500); }
       // 参加者のページ
       await p.evaluate(() => document.getElementById('console-participants-toggle')?.click()); await snap('participants');
       await p.evaluate(() => document.getElementById('console-participants-toggle')?.click()); await p.waitForTimeout(400);
