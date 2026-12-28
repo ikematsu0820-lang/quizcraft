@@ -23,6 +23,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   const s1 = await st();
   await p.fill('#cs-screen .cs-q', '富士山の高さは？'); await p.fill('#cs-screen .cs-a', '3776'); await p.fill('#cs-screen .cs-unit', 'm');
   await p.screenshot({ path: `${OUT}/near-kind-num.png` });
+  const wd = await p.evaluate(() => { const a = document.querySelector('#cs-screen .cs-a').getBoundingClientRect().width, u = document.querySelector('#cs-screen .cs-unit').getBoundingClientRect().width; return a > u * 2 && u < 120 ? '幅OK' : `幅NG a=${Math.round(a)} u=${Math.round(u)}`; });
   await p.click('#cs-screen .cs-next'); await p.waitForTimeout(500);
   const s2 = await st(); // 新しい問題は数字・単位を引き継ぐ
   const unit2 = await p.evaluate(() => document.querySelector('#cs-screen .cs-unit').value);
@@ -40,6 +41,6 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await p.evaluate(() => window.App.CreatorScript.startEdit(0)); await p.waitForTimeout(600);
   const r1 = await p.evaluate(() => `${document.querySelector('#cs-screen .cs-a').value}+${document.querySelector('#cs-screen .cs-unit').value}`);
   const s6 = await st();
-  console.log(`new ${s1} | after1 ${s2} unit=${unit2} | date ${s3} -> ${s4} | after2 ${s5} | saved ${qs} | reopen1 ${s6} ${r1}`);
+  console.log(`${wd} | new ${s1} | after1 ${s2} unit=${unit2} | date ${s3} -> ${s4} | after2 ${s5} | saved ${qs} | reopen1 ${s6} ${r1}`);
   await b.close();
 })();

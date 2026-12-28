@@ -317,7 +317,7 @@ body.cs-kb .cs-composer { padding-bottom: 8px; }
 .cs-nkind { margin: 2px 0 8px; }
 .cs-nkind .seg-ctl { display: flex; width: 100%; box-sizing: border-box; }
 .cs-nkind .seg-ctl button { flex: 1 1 0; min-height: 40px; font-size: var(--fs-sm); }
-.cs-unit { flex: none; width: 5.5em; min-height: 40px; padding: 8px 10px; box-sizing: border-box; background: var(--cs-s2); border: none; border-radius: 6px; outline: none; color: var(--cs-text); font: 500 0.95rem var(--cs-body); }
+#cs-screen .cs-unit { flex: 0 0 5.5em; width: 5.5em; min-height: 40px; margin: 0; padding: 8px 10px; box-sizing: border-box; background: var(--cs-s2); border: none; border-radius: 6px; outline: none; color: var(--cs-text); font: 500 0.95rem var(--cs-body); } /* 全体の入力欄（幅100%）より強く */
 .cs-unit::placeholder { color: #5f584c; }
 .cs-date { position: relative; flex: 1; min-width: 0; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 12px; box-sizing: border-box; background: var(--cs-s2); border-radius: 6px; cursor: pointer; }
 .cs-date-v { color: var(--cs-text); font: 700 1.05rem var(--cs-body); }
