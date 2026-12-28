@@ -2256,7 +2256,8 @@ body.written-buzz .buzz-btn.buzz-round { --dome: clamp(96px, min(28vw, 18vh), 14
 #player-panelboard .pbp-panel .pbp-no { position: static; line-height: 1; font-family: var(--pl-num, sans-serif); font-size: clamp(22px, 7vw, 38px); font-weight: 700; color: #f4f4f5; }
 #player-panelboard .pbp-panel .pbp-pts { position: absolute; right: 8px; bottom: 5px; font-family: var(--pl-num, sans-serif); font-size: 13px; color: #a1a1aa; }
 #player-panelboard .pbp-panel.sel { outline: none; box-shadow: 0 0 0 3px var(--pl-gold2, #e8c76f), 0 0 24px rgba(232, 199, 111, 0.45); }
-#player-panelboard .pbp-panel.own { background: var(--own); color: #fff; }
+#player-panelboard .pbp-panel.own { background: var(--own); color: var(--own-text, #fff); }
+#player-panelboard .pbp-panel.own .pbp-no { color: inherit; }
 #player-panelboard .pbp-panel .pbp-stamp { display: block; margin-top: 2px; font-size: 12px; font-weight: 500; opacity: 0.85; }
 /* 取った人の色がある時はその色（司会・モニターと同じ）。色が無い時だけ金（前は解答者だけ黄色だった） */
 #player-panelboard .pbp-panel.ok:not(.own) { background: linear-gradient(180deg, #fff2c4, #e8c76f); color: #2a1a00; }

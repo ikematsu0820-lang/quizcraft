@@ -871,7 +871,7 @@ App.Design = {
                     <p style="color:#555; font-size:var(--fs-sm); margin:6px 0 0;">空欄でテーマ標準の色</p>
                     ${isPanel ? `${head('パネルの色')}
                     <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                        ${colorSwatch('パネル', 'pbBg')}${colorSwatch('数字', 'pbText')}${colorSwatch('枠', 'pbBorder')}
+                        ${colorSwatch('パネル', 'pbBg')}${colorSwatch('数字', 'pbText')}${!design.stage || design.stage === 'plain' ? colorSwatch('枠', 'pbBorder') : ''}
                     </div>
                     <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;">
                         ${colorSwatch('正解した時', 'pbOk')}${colorSwatch('その文字', 'pbOkText')}${colorSwatch('取られた後', 'pbDone')}

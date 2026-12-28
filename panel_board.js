@@ -25,7 +25,9 @@ App.PanelBoard = {
         const c = (k) => T.panelColor(d, k);
         const out = [];
         const put = (name, v) => { if (v) out.push(`${name}:${v}`); };
-        put('--pb-bg', c('pbBg')); put('--pb-text', c('pbText')); put('--pb-border', c('pbBorder'));
+        put('--pb-bg', c('pbBg')); put('--pb-text', c('pbText'));
+        // 番組のセットのマスは線で囲まない（全部のマスが強調色の太い枠で、取ったマスが埋もれた 2026-12-29 持ち主）。線が持ち味のシンプル・着せ替えだけ枠
+        if (!d.stage || d.stage === 'plain') put('--pb-border', c('pbBorder'));
         put('--pb-ok', c('pbOk')); put('--pb-ok-text', c('pbOkText'));
         put('--pb-done', c('pbDone')); put('--pb-done-text', c('pbDoneText'));
         if (c('pbGloss') === 'none') out.push('--pb-gloss-img:none');
@@ -122,6 +124,15 @@ App.PanelBoard = {
     },
 
     // 答えの「三井住友（19位）」を ['三井住友', '19位'] に分ける（括弧が無ければ後ろは空）
+    // 人の色の上の字 — 明るい色（黄・水色・白）には黒い字（黄色に白い字で読めなかった 2026-12-29 持ち主）
+    onText: function (c) {
+        const m = String(c || '').match(/^#?([0-9a-f]{6})$/i);
+        if (!m) return '#ffffff';
+        const n = parseInt(m[1], 16), ch = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+        const L = 0.2126 * ch(n >> 16) + 0.7152 * ch((n >> 8) & 255) + 0.0722 * ch(n & 255);
+        return L > 0.3 ? '#111111' : '#ffffff';
+    },
+    ownStyle: function (c) { return c ? ` style="--own:${c}; --own-text:${this.onText(c)}"` : ''; },
     splitAns: function (t) {
         const m = String(t ?? '').match(/^(.*?)\s*[（(]([^（()）]*)[）)]\s*$/);
         return m && m[1] ? [m[1], m[2]] : [String(t ?? ''), ''];
@@ -1671,14 +1682,14 @@ App.PanelBoard = {
                             const lab = App.PanelBoard.numLabel(p.label) ? '' : (p.label || '');
                             const big = App.PanelBoard.numLabel(p.label) ? String(p.label).trim() : (pb.say ? '？' : i + 1);
                             const face = faceImg || (lab ? `<span class="pbv-label">${esc(lab)}</span>` : `<span class="pbv-big">${esc(big)}</span>`);
-                            return `<div class="pbv-panel ${cls}${p.c ? ' own' : ''}${isSel ? ' sel' : ''}${pb.say && pb.aim === i && !p.r && (p.answer === null || p.answer === undefined) ? ' aim' : ''}${inLine ? ' line' : ''}${p.stamp && (p.answer === null || p.answer === undefined) ? ' stamped' : ''}${faceImg ? ' imgface' : ''}${!lab && !faceImg && !p.stamp && (p.answer === null || p.answer === undefined) ? ' pbv-numonly' : ''}${anim}"${p.c ? ` style="--own:${p.c}"` : ''}>
+                            return `<div class="pbv-panel ${cls}${p.c ? ' own' : ''}${isSel ? ' sel' : ''}${pb.say && pb.aim === i && !p.r && (p.answer === null || p.answer === undefined) ? ' aim' : ''}${inLine ? ' line' : ''}${p.stamp && (p.answer === null || p.answer === undefined) ? ' stamped' : ''}${faceImg ? ' imgface' : ''}${!lab && !faceImg && !p.stamp && (p.answer === null || p.answer === undefined) ? ' pbv-numonly' : ''}${anim}"${App.PanelBoard.ownStyle(p.c)}>
                                 ${!pb.say && (lab || faceImg || p.stamp || (p.answer !== null && p.answer !== undefined)) ? `<span class="pbv-no">${i + 1}</span>` : ''}
                                 ${!pb.board && !pb.countScore && p.pts !== null && p.pts !== undefined && p.pts !== '' && !isNaN(Number(p.pts)) ? `<span class="pbv-pts">${esc(p.pts)}点</span>` : ''}
                                 ${p.stamp && (p.answer === null || p.answer === undefined) ? `${faceImg || lab ? face : ''}<span class="pbv-stamp">${esc(p.stamp)}</span>${p.by && p.r === 'ok' ? `<span class="pbv-sub">${esc(p.by)}</span>` : ''}`
                                 : pb.say && p.answer !== null && p.answer !== undefined && !(q.panels && q.panels[i] && q.panels[i].img)
                                     ? sayAns(p.answer)
                                 : p.answer !== null && p.answer !== undefined
-                                    ? `${(q.panels && q.panels[i] && q.panels[i].img) ? `<img class="pbv-img" src="${q.panels[i].img}" alt="">` : ''}<span class="pbv-ans">${esc(p.answer)}</span><span class="pbv-sub">${[lab, p.by && p.r === 'ok' ? p.by : ''].filter(Boolean).map(esc).join('・')}</span>`
+                                    ? (() => { const [a0, a1] = App.PanelBoard.splitAns(p.answer); return `${(q.panels && q.panels[i] && q.panels[i].img) ? `<img class="pbv-img" src="${q.panels[i].img}" alt="">` : ''}<span class="pbv-ans">${esc(a0)}</span><span class="pbv-sub">${[lab, a1, p.by && p.r === 'ok' && !p.c ? p.by : ''].filter(Boolean).map(esc).join('・')}</span>`; })() /* 取ったマスは名前を出さない（だれのかは色と下の一覧）。括弧の中は下に小さく — 答えを大きく 2026-12-29 */
                                     : face}
                                 ${fresh && last.idx === i && !last.ok ? '<span class="pbv-x">✕</span>' : ''}
                             </div>`;
@@ -1692,7 +1703,7 @@ App.PanelBoard = {
                         <div class="pbv-qtext">${esc(pb.selQ)}</div>
                     </div>` : ''}
                     ${App.PanelBoard.legendHtml(pb, esc, 'pbv-legend') || '<div class="pbv-legend"></div>'}
-                    <div class="pbv-foot">${pb.finished ? (pb.revealAll ? '' : 'ボード終了') : st.currentAnswererName ? `解答者 <b>${esc(st.currentAnswererName)}</b>` : st.isBuzzActive ? '早押し受付中' : pb.chooser ? `次のパネル <b>${esc(pb.chooserName || '')}</b>` : ''}</div>
+                    <!-- 下の「解答者 ○○」の行はやめた（盤を圧迫する。だれが解答中かは解答者のスマホで 2026-12-29 持ち主） -->
                     ${fresh && pb.say && last.ok === false ? `<div class="pbv-miss"><b>✕</b><small>${esc(last.name)}</small></div>` : ''}
                     ${fresh && last.line ? `<div class="pbv-line"><span>${pb.lineLen ? esc(pb.lineLen) + '枚' : '1列'}そろった</span><b>+${esc(last.lineBonus)}点</b><small>${esc(last.name)}</small></div>` : ''}
                 </div>`;
@@ -1766,7 +1777,7 @@ App.PanelBoard = {
                     // 長い答えは小さく（パネルの横幅に収まるように）
                     const len = String(p.answer).length;
                     const ansSize = len <= 3 ? 0.8 : len <= 5 ? 0.6 : len <= 8 ? 0.45 : 0.36;
-                    return `<div class="pbv-panel bq-done${p.r === 'ok' ? ' bq-ok' : ''}${p.c ? ' own' : ''}${flip}"${p.c ? ` style="--own:${p.c}"` : ''}><span class="bq-ans" style="font-size:${ansSize}em;">${esc(p.answer)}</span>${p.by && p.r === 'ok' ? `<span class="bq-by">${esc(p.by)}</span>` : ''}${x}</div>`;
+                    return `<div class="pbv-panel bq-done${p.r === 'ok' ? ' bq-ok' : ''}${p.c ? ' own' : ''}${flip}"${App.PanelBoard.ownStyle(p.c)}><span class="bq-ans" style="font-size:${ansSize}em;">${esc(p.answer)}</span>${p.by && p.r === 'ok' ? `<span class="bq-by">${esc(p.by)}</span>` : ''}${x}</div>`;
                 }
                 return `<div class="pbv-panel bq-face${isSel ? ' sel' : ''}${flip}"><span class="bq-pts">${esc(p.pts ?? '')}</span>${x}</div>`;
             };
@@ -1785,7 +1796,6 @@ App.PanelBoard = {
                         <div class="pbv-qtext"${(() => { if (o.last && o.last.ok === false && o.last.idx === pb.sel) return ''; const n = String(pb.selQ || '').length + (q.panels && q.panels[pb.sel] && q.panels[pb.sel].img ? 30 : 0); return n > 20 ? ` style="font-size:${n <= 36 ? 7.5 : n <= 60 ? 6.5 : n <= 100 ? 5.2 : 4.5}cqh;"` : ''; })()}>${esc(pb.selQ)}</div>
                     </div>` : ''}
                     ${App.PanelBoard.legendHtml(pb, esc, 'pbv-legend')}
-                    <div class="pbv-foot">${pb.finished ? (pb.revealAll ? '' : 'ボード終了') : st.currentAnswererName ? `解答者 <b>${esc(st.currentAnswererName)}</b>` : st.isBuzzActive ? '早押し受付中' : ''}</div>
                 </div>`;
         },
     },
@@ -1943,7 +1953,7 @@ function renderPlayerPanelBoard(st, p) {
         const hasAns = !pp.stamp && pp.answer !== null && pp.answer !== undefined && pp.answer !== '';
         // 表の字があるマスは文章が主役、番号は左上に小さく（前は大きな番号がマスの大半を取り、文章が「…」で切れた 2026-12-26 持ち主「本末転倒」）
         const hasLabel = !hasAns && !pb.board && !say && !!lab;
-        return `<button type="button" class="pbp-panel ${pp.r || ''} ${pp.c ? 'own' : ''} ${sel ? 'sel' : ''}${hasAns ? ' has-ans' : ''}${hasLabel ? ' has-label' : ''}" data-i="${i}" ${!mine || done || say ? 'disabled' : ''}${pp.c ? ` style="--own:${pp.c}"` : ''}>
+        return `<button type="button" class="pbp-panel ${pp.r || ''} ${pp.c ? 'own' : ''} ${sel ? 'sel' : ''}${hasAns ? ' has-ans' : ''}${hasLabel ? ' has-label' : ''}" data-i="${i}" ${!mine || done || say ? 'disabled' : ''}${App.PanelBoard.ownStyle(pp.c)}>
             ${pb.board || say ? '' : `<span class="pbp-no">${i + 1}</span>`}
             ${!pb.board && !pb.countScore && pp.pts !== null && pp.pts !== undefined && pp.pts !== '' && !isNaN(Number(pp.pts)) ? `<span class="pbp-pts">${esc(pp.pts)}点</span>` : ''}
             <span class="pbp-label">${face}</span>
@@ -1974,7 +1984,7 @@ function renderPlayerPanelBoard(st, p) {
         const rows = mem.list.slice().reverse().map((i, k) => {
             const pp = panels[i] || {};
             const [a, sub] = ansOf(pp);
-            return `<div class="pbs-row${k === 0 ? ' is-new' : ''}${pick === i ? ' is-pick' : ''}" data-i="${i}"${pp.c ? ` style="--own:${pp.c}"` : ''}><i>${i + 1}</i>${pp.c ? '<span class="pbs-own"></span>' : ''}<b>${esc(a)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div>`;
+            return `<div class="pbs-row${k === 0 ? ' is-new' : ''}${pick === i ? ' is-pick' : ''}" data-i="${i}"${App.PanelBoard.ownStyle(pp.c)}><i>${i + 1}</i>${pp.c ? '<span class="pbs-own"></span>' : ''}<b>${esc(a)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div>`;
         }).join('');
         let tip = '';
         if (pick !== null) {

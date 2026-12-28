@@ -29,7 +29,8 @@
 }
 .pbv-no {
     position: absolute; top: 0.4em; left: 0.5em; font-size: 0.7em; line-height: 1;
-    color: #1b1300; background: #fbbf24; border-radius: 99px; padding: 0.15em 0.5em; font-family: 'Arial Black', sans-serif;
+    /* 番号の札はどの色のマスでも読める暗い札（黄色の札が黄色のマスに消えた 2026-12-29） */
+    color: #fff; background: rgba(0, 0, 0, 0.55); border-radius: 99px; padding: 0.15em 0.5em; font-family: 'Arial Black', sans-serif;
 }
 /* パネルごとの点（右上）— 前はどこにも出ていなかった */
 .pbv-pts { position: absolute; top: 0.4em; right: 0.5em; font-size: 0.6em; line-height: 1; color: #fbbf24; background: rgba(0,0,0,0.45); border-radius: 99px; padding: 0.2em 0.5em; }
@@ -93,7 +94,7 @@
 /* 正解後の表を「済」「正解」に: 表のまま（ラベル・画像）、上に判 */
 .pbv-panel.imgface { padding: 0; overflow: hidden; }
 .pbv-panel.imgface .pbv-face-img { max-width: 100%; max-height: 100%; width: 100%; height: 100%; object-fit: cover; border-radius: 0; }
-.pbv-panel.stamped { background-color: var(--own, var(--pb-done, #1f2937)); color: #fff; }
+.pbv-panel.stamped { background-color: var(--own, var(--pb-done, #1f2937)); color: var(--own-text, #fff); }
 .pbv-panel.stamped .pbv-face-img { opacity: 0.45; }
 /* 済・正解: 問題文は小さく上に、判はその下（前は判が問題文に重なって読めなかった 2026-12-19） */
 .pbv-panel.stamped { gap: 0.1em; }
@@ -111,8 +112,6 @@
     animation: pbvX 1.6s ease-out both; pointer-events: none;
 }
 @keyframes pbvX { 0% { transform: scale(2); opacity: 0; } 15% { transform: scale(1); opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; } }
-.pbv-foot { flex: 0 0 auto; text-align: center; color: #e2e8f0; font-size: 3.4cqh; font-weight: bold; min-height: 4cqh; }
-.pbv-foot b { color: #fbbf24; font-size: 1.2em; }
 
 /* 問題付き: 選んだパネルの問題を盤面の上に大きく */
 .pbv-qcard {
@@ -329,15 +328,16 @@ textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
 .pbg-addout:active { background: #26262d; }
 
 /* 取ったパネルは人ごとの色で塗る（陣取りと同じ見え方）。下に色・名前・枚数 */
-.pbv-panel.own { background-color: var(--own); background-image: none; color: #fff; border-color: rgba(255, 255, 255, 0.85); filter: none; }
-.pbv-panel.own .pbv-sub, .pbv-panel.own .bq-by { color: rgba(255, 255, 255, 0.85); }
+/*   字は色の明るさで黒か白（--own-text: panel_board.js onText）。白い縁はやめて塗りだけ（2026-12-29 持ち主「視認性が悪い」） */
+.pbv-panel.own { background-color: var(--own); background-image: none; color: var(--own-text, #fff); border-color: transparent; filter: none; }
+.pbv-panel.own .pbv-sub, .pbv-panel.own .bq-by { color: var(--own-text, #fff); opacity: 0.8; }
 /* 色の一覧は、だれも取っていない時から場所を取っておく（1枚取ると盤が縮んで、問題文・名前が下で切れた 2026-12-20 16時） */
 .pbv-legend { flex: 0 0 auto; min-height: 3.6cqh; display: flex; flex-wrap: wrap; justify-content: center; gap: 1cqh 3cqh; color: #e2e8f0; font-size: 3cqh; }
 .pbv-legend span, .pbp-legend span { display: inline-flex; align-items: center; gap: 0.4em; white-space: nowrap; }
 .pbv-legend i, .pbp-legend i { width: 1em; height: 1em; border-radius: 0.25em; border: 1px solid rgba(255, 255, 255, 0.7); }
 .pbv-legend b, .pbp-legend b { color: #fbbf24; font-weight: 500; }
 .pbv-legend b small, .pbp-legend b small { font-size: 0.7em; margin-left: 0.1em; }
-.pbp-panel.own { background: var(--own); color: #fff; }
+.pbp-panel.own { background: var(--own); color: var(--own-text, #fff); }
 .pbp-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; padding: 6px 0; color: #fff; font-size: var(--fs-sm); }
 
 /* 1列そろった（G15） */
