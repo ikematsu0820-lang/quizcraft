@@ -1,0 +1,36 @@
+# 作業用（dev・main には入れない）: claude/audit-host* に push すると司会者画面の点検（dev/tests/host_audit.js）を動かし、撮った画面を claude/out-haudit-* に戻す
+name: Host audit
+on:
+  push:
+    branches: ['claude/audit-host*']
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Playwright を入れる
+        run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: 撮る
+        env:
+          PLAYWRIGHT: playwright
+        run: |
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          sleep 1
+          node dev/tests/host_audit.js 2>&1 | tail -60 || true
+          if [ -f dev/tests/host_proto.js ]; then PROTO=1 node dev/tests/host_proto.js 2>&1 | tail -40 || true; fi
+      - name: 撮った画面を戻す
+        run: |
+          mkdir -p hauditout && cp -r dev/tests/out/haudit/. hauditout/ 2>/dev/null || true
+          cp -r dev/tests/out/hproto hauditout/proto 2>/dev/null || true
+          git config user.name "host-audit" && git config user.email "host-audit@users.noreply.github.com"
+          git checkout --orphan "hauditout-${GITHUB_SHA::7}"
+          git rm -rq --cached . && git add hauditout && git commit -qm "host audit ${GITHUB_SHA::7}"
+          git push -q origin "HEAD:refs/heads/claude/out-haudit-${GITHUB_SHA::7}"
