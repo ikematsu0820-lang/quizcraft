@@ -18,10 +18,10 @@ jobs:
       - env:
           PLAYWRIGHT: playwright
         run: |
-          for v in "" "" "#viewer-answered-chip{border:0.3cqh solid #121214}" "#viewer-answered-chip{transform:translateZ(0)}" "#viewer-answered-chip{border-radius:0}" "#viewer-answered-chip{display:none!important}" "#viewer-answered-chip{background:rgba(0,0,0,0.72);border:0.3cqh solid #f59e0b}"; do
-            echo "=== VARIANT [$v]"
-            LP_CSS="$v" node dev/tests/lite_pages_v.js 2>&1 | grep -E 'モニター|軽いページ|ERR'
+          cp style_viewer.css /tmp/orig.css
+          for v in "border: 0.3cqh solid #121214;" "will-change: transform;" "transform: translateZ(0);" "contain: paint;"; do
+            cp /tmp/orig.css style_viewer.css
+            sed -i "s|^#viewer-answered-chip { position: absolute;|#viewer-answered-chip { $v position: absolute;|" style_viewer.css
+            grep -c "#viewer-answered-chip { $v" style_viewer.css
+            for r in 1 2; do echo "=== [$v] run $r"; node dev/tests/lite_pages_v.js 2>&1 | grep -E 'モニター|軽いページ|ERR'; done
           done
-          echo "=== GIT dev original chip"
-          git show 3251028:style_viewer.css > /tmp/sv.css; cp style_viewer.css /tmp/now.css; cp /tmp/sv.css style_viewer.css
-          node dev/tests/lite_pages_v.js 2>&1 | grep -E 'モニター|軽いページ|ERR'
