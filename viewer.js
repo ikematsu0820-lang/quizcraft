@@ -414,9 +414,6 @@ window.App.Viewer = {
             this.render(st);
         });
 
-        // 司会者が点の札で入れた点（host_console.js givePts）— 「名前 +15」を少しの間だけ出す
-        this._ptsGiftAt = null;
-        on(window.db.ref(`rooms/${this.roomId}/ptsGift`), snap => this.showPtsGift(snap.val()));
         on(refs.players, snap => {
             if (this.config.gameType === 'race') this.updateViewerRace();
             this.updateAnswerWall(snap.val());
@@ -499,25 +496,6 @@ window.App.Viewer = {
             setTimeout(() => el.remove(), p.cleared ? 4000 : 2600);
         });
     },
-    showPtsGift: function (g) {
-        if (!g || !g.at || !g.d) return;
-        const first = this._ptsGiftAt === null;
-        if (this._ptsGiftAt === g.at) return;
-        this._ptsGiftAt = g.at;
-        // 開いた時に前の分が残っていても出さない（つないだ直後に古い「+15」が出ないように）
-        if (first && Date.now() - Number(g.at) > 5000) return;
-        const stage = document.getElementById('viewer-content');
-        if (!stage) return;
-        const esc = (v) => String(v || '').replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
-        let el = document.getElementById('viewer-pts-gift');
-        if (!el) { el = document.createElement('div'); el.id = 'viewer-pts-gift'; stage.appendChild(el); }
-        const d = Number(g.d) || 0;
-        el.className = d > 0 ? 'up' : 'down';
-        el.innerHTML = `<b>${esc(g.name)}</b><span>${d > 0 ? '+' : '−'}${Math.abs(d)}</span>`;
-        clearTimeout(this._ptsGiftT);
-        this._ptsGiftT = setTimeout(() => { document.getElementById('viewer-pts-gift')?.remove(); }, 2600);
-    },
-
     // 問題の間、下に参加者の状態（✕の数・休み・リーチ・勝ち抜け・失格）を並べる。
     // ✕を数える遊び方（サバイバル・勝ち抜けの失格）か、休みの人がいる時だけ
     updateRoster: function () {
