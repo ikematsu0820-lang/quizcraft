@@ -47,6 +47,7 @@ const TAKES = [[1, 15], [0, 32], [0, 23], [1, 30], [2, 3], [3, 40], [0, 10], [1,
       await m.goto(APP); await m.waitForTimeout(800);
       await m.evaluate(([st, Q]) => { const V = window.App.Viewer; window.App.Ui.showView(window.App.Ui.views.viewerMain); V.config = { mode: 'buzz' }; V.questions = [Q]; V.roomId = 'R'; V.render({ step: 'standby', qIndex: 0 }); V.render(st); }, [st, Q]);
       await m.waitForTimeout(900);
+      if (name === 'orange' && w === 1920) console.log('DIAG', await m.evaluate(() => { const pbv = document.querySelector('.pbv'); return JSON.stringify({ fit: pbv && pbv.className, vars: pbv && pbv.getAttribute('style').slice(-300), cells: [...document.querySelectorAll('.pbv-panel.own')].slice(0, 3).map(p => { const a = p.querySelector('.pbv-ans'), s = p.querySelector('.pbv-sub'); const cs = getComputedStyle(p); return { ch: p.clientHeight, sh: p.scrollHeight, pad: cs.padding, gap: cs.gap, fs: cs.fontSize, a: a && [a.style.fontSize, getComputedStyle(a).fontSize, a.offsetHeight, getComputedStyle(a).lineHeight], s: s && [s.style.fontSize, s.offsetHeight, s.textContent] }; }) }); }));
       await m.screenshot({ path: `${OUT}/${TAG}${name}-mon-${w}x${hh}.png` });
       await m.close();
     }
