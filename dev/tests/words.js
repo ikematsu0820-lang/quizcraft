@@ -1,4 +1,5 @@
 // 確認用（docs/ARCHITECTURE.md の「確かめ方」）。node dev/tests/words.js で動かし、写真は dev/tests/out/ に出る
+// 多答のカードは形式選びから外した（パネル → 答えを開ける → 一覧）。カードが無い時は同じ遊び方の選び方を開く（2026-12-28）
 const path = require('path'); const fs = require('fs');
 const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
 const APP = 'file://' + path.resolve(__dirname, '../../index.html');
@@ -17,7 +18,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     await p.goto(APP); await p.waitForTimeout(800);
     await p.evaluate(() => window.App.Ui.showView(window.App.Ui.views.selectType));
     if (type === 'free') add('形式を選ぶ画面', await p.evaluate(harvest, '#select-type-view'));
-    await p.evaluate((t) => document.querySelector(`#select-type-view .type-select-card[data-type="${t}"]`).click(), type); await p.waitForTimeout(400);
+    await p.evaluate((t) => (document.querySelector(`#select-type-view .type-select-card[data-type="${t}"]`) || { click: () => App.PlayStyle.open('multi_group', (pr) => App.PlayStyle.start('multi_group', pr)) }).click(), type); await p.waitForTimeout(400);
     add('遊び方を選ぶ', await p.evaluate(harvest, '#ps-overlay'));
     await p.evaluate(() => document.querySelector('#ps-overlay .ps-go')?.click()); await p.waitForTimeout(700);
     add('問題を書く画面', await p.evaluate(() => { document.querySelectorAll('details.rv-qbox').forEach(d => d.open = true); }).then(() => p.evaluate(harvest, '#creator-view')));

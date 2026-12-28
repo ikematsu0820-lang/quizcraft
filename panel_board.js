@@ -289,40 +289,45 @@ App.PanelBoard = {
         tabs.querySelectorAll('[data-q]').forEach(b => { b.onclick = () => {
             const want = b.dataset.q;
             if (want === form && !list) return;
-            if (list) { if (want !== 'say') this.fromList(C, want); return; }
+            // 一覧 ⇄ マス目は中身の形が違う — 書いてあれば確かめてから、何も持たずに切り替える（2026-12-28 持ち主）
+            if (list) { if (want !== 'say') this.listSwap(C, 'list', want, () => this.fromList(C, want)); return; }
             if (this.board) swap('territory', () => { if (want !== '0') this.setForm(C, want); });
             else this.setForm(C, want);
         }; });
         tabs.querySelectorAll('[data-lay]').forEach(b => { b.onclick = () => {
             const want = b.dataset.lay;
-            if (want === 'list' || list) { if (want === 'list' && !list) this.toList(C); else if (want === 'grid' && list) this.fromList(C, 'say'); return; }
+            if (want === 'list' || list) {
+                if (want === 'list' && !list) this.listSwap(C, 'say', 'list', () => this.toList(C));
+                else if (want === 'grid' && list) this.listSwap(C, 'list', 'say', () => this.fromList(C, 'say'));
+                return;
+            }
             if ((want === 'board') === !!this.board) return;
             if (want === 'board') swap('board');
             else swap('territory', () => this.setForm(C, '1'));
         }; });
     },
 
-    // 一覧（多答）→ マス目の形へ。書いた答えはパネルの答えに引き継ぐ（ランキングは一覧だけ）
+    // 一覧 ⇄ マス目の切り替え。書きかけがあれば「保存して切り替え／消して切り替え／やめる」（mode_tabs.js — ほかのモードの切り替えと同じ）
+    listSwap: function (C, from, to, go) {
+        const MT = window.App.ModeTabs;
+        if (MT) MT.guard('panel', from, to, go); else go();
+    },
+    // 一覧（多答）→ マス目の形へ。中身は持ち越さない（書きかけは listSwap で確かめ済み）
     fromList: function (C, want) {
-        const cur = C._readFormDataForPreview();
-        const panels = (cur.c || []).filter(Boolean).map(a => ({ label: '', answer: a, pts: '' }));
         const c = window.App.Data.currentConfig || (window.App.Data.currentConfig = {});
         delete c.panelScore; delete c.panelFlip; delete c.panelOpen;
         this.active = true; this.numbered = true; this.board = false;
-        C.renderForm('multi_oral', { ...cur, type: 'multi_oral', panel: true, panels: panels.length ? panels : undefined, panelQ: want === '1', panelSay: want === 'say' });
+        C.renderForm('multi_oral', { type: 'multi_oral', panel: true, panelQ: want === '1', panelSay: want === 'say' });
         try { C.renderRulesSection && C.renderRulesSection(); } catch (e) { /* noop */ }
         try { window.App.PlayStyle && window.App.PlayStyle.updateChip(); } catch (e) { /* noop */ }
     },
-    // マス目 → 一覧（多答）。パネルの答えを一覧の答えに。多答は順番か指名（早押しなら順番に）
+    // マス目 → 一覧（多答）。多答は順番か指名（早押しなら順番に）
     toList: function (C) {
-        const cur = C._readFormDataForPreview();
-        const answers = (cur.panels || []).map(p => p && p.answer).filter(Boolean);
         const c = window.App.Data.currentConfig || (window.App.Data.currentConfig = {});
         if (!['turn', 'nominate'].includes(c.mode)) c.mode = 'turn';
         delete c.panelScore; delete c.panelFlip; delete c.panelOpen;
         this.active = false; this.numbered = false; this.board = false; this.panelQ = false; this.sayQ = false;
-        const q = String(cur.q || '').trim() === 'パネル' ? '' : cur.q;
-        C.renderForm('multi_oral', { ...cur, q, type: 'multi_oral', panel: false, panels: null, panelQ: null, panelSay: null, c: answers, correct: answers });
+        C.renderForm('multi_oral', { type: 'multi_oral', panel: false });
         try { C.renderRulesSection && C.renderRulesSection(); } catch (e) { /* noop */ }
         try { window.App.PlayStyle && window.App.PlayStyle.updateChip(); } catch (e) { /* noop */ }
     },

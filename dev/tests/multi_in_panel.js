@@ -1,6 +1,6 @@
 // 確認用: 多答をパネルの「答えを開ける」の並べ方「一覧」にする（2026-12-28 持ち主「多答問題をパネルの一つにした方が収まりいい」）
 //   作る画面: 形式選びに多答のカードが無い／パネル → 答えを開ける の下に「マス目／一覧」／一覧は今までの多答（通常・ランキング、答えの行）
-//   一覧 ⇄ マス目で書いた答えが残る。一覧の保存データは今までの多答と同じ（panel なし）
+//   一覧 ⇄ マス目は書きかけがあれば確かめる（保存して切り替え／消して切り替え／やめる）。一覧の保存データは今までの多答と同じ（panel なし）
 //   http で開く（python3 -m http.server 8765）。写真は dev/tests/out/mp-<TAG>-*.png
 const path = require('path'); const fs = require('fs');
 const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
@@ -39,20 +39,34 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     await shot('03-say');
     const lay = await c.evaluate(() => !!document.querySelector('#pb-lay-seg [data-lay="list"]'));
     if (lay) {
-      // 一覧へ（答えを書いてから）
-      await c.evaluate(() => { const C = App.Creator; const d = C._readFormDataForPreview(); C.renderForm('multi_oral', { ...d, q: '日本の会社を答えて', panels: ['トヨタ', 'ソニー', 'ホンダ'].map(a => ({ label: '', answer: a, pts: '' })) }); }); await c.waitForTimeout(500);
+      const dlg = () => c.evaluate(() => [...document.querySelectorAll('.qd-ov .qd-btn')].map(b => b.textContent).join('/') || 'なし');
+      const pick = (t) => c.evaluate((t) => [...document.querySelectorAll('.qd-ov .qd-btn')].find(b => b.textContent === t)?.click(), t);
+      // 何も書いていない時は確かめずに一覧へ
       await c.evaluate(() => document.querySelector('#pb-lay-seg [data-lay="list"]').click()); await c.waitForTimeout(800);
+      out.push(`${dev} 一覧(空): 確かめ=${await dlg()} tabs=${await tabs()} ${await data()} 通常/ランキング=${await c.evaluate(() => !!document.getElementById('multi-mode-seg'))} 解答権=${await c.evaluate(() => (App.Data.currentConfig || {}).mode)}`);
+      // 一覧に書く → マス目へ → 確かめ → 保存して切り替え → 一覧に戻ると書きかけが戻る
+      await c.evaluate(() => { App.Creator.renderForm('multi_oral', { type: 'multi_oral', panel: false, q: '信号機の色をすべて答えて', c: ['赤', '青', '黄'], correct: ['赤', '青', '黄'] }); }); await c.waitForTimeout(500);
+      await c.evaluate(() => { document.getElementById('question-text').value = '信号機の色をすべて答えて'; });
       await c.evaluate(() => document.getElementById('pb-style-tabs')?.scrollIntoView({ block: 'start' }));
-      out.push(`${dev} 一覧: tabs=${await tabs()} ${await data()} 通常/ランキング=${await c.evaluate(() => !!document.getElementById('multi-mode-seg'))} 解答権=${await c.evaluate(() => (App.Data.currentConfig || {}).mode)}`);
       await shot('04-list');
-      await c.evaluate(() => document.querySelector('#pb-lay-seg [data-lay="grid"]').click()); await c.waitForTimeout(800);
-      out.push(`${dev} マス目に戻す: tabs=${await tabs()} ${await data()}`);
-      await c.evaluate(() => document.querySelector('#pb-step-seg [data-q="0"]').click()); await c.waitForTimeout(600);
+      await c.evaluate(() => document.querySelector('#pb-lay-seg [data-lay="grid"]').click()); await c.waitForTimeout(500);
+      out.push(`${dev} 一覧→マス目: 確かめ=${await dlg()}`);
+      await shot('05-confirm');
+      await pick('保存して切り替え'); await c.waitForTimeout(800);
+      out.push(`${dev} 保存して切り替え: tabs=${await tabs()} ${await data()}`);
+      await c.evaluate(() => document.querySelector('#pb-lay-seg [data-lay="list"]').click()); await c.waitForTimeout(900);
+      out.push(`${dev} 一覧に戻す: 確かめ=${await dlg()} tabs=${await tabs()} ${await data()} 問題文=${await c.evaluate(() => document.getElementById('question-text').value)}`);
+      // 消して切り替え: 一覧 → 問題が表
+      await c.evaluate(() => document.querySelector('#pb-step-seg [data-q="0"]').click()); await c.waitForTimeout(500);
+      out.push(`${dev} 一覧→問題が表: 確かめ=${await dlg()}`);
+      await pick('消して切り替え'); await c.waitForTimeout(800);
+      out.push(`${dev} 消して切り替え: tabs=${await tabs()} ${await data()} 問題文=${await c.evaluate(() => document.getElementById('question-text').value || '空')}`);
+      // マス目の形どうしは今まで通り確かめない
       await c.evaluate(() => document.querySelector('#pb-step-seg [data-q="say"]').click()); await c.waitForTimeout(600);
-      await c.evaluate(() => document.querySelector('#pb-lay-seg [data-lay="list"]').click()); await c.waitForTimeout(800);
-      out.push(`${dev} 問題が表→一覧: tabs=${await tabs()} ${await data()}`);
-      await c.evaluate(() => document.querySelector('#pb-step-seg [data-q="1"]').click()); await c.waitForTimeout(800);
-      out.push(`${dev} 一覧→ヒントが表: tabs=${await tabs()} ${await data()}`);
+      out.push(`${dev} 問題が表→答えを開ける: 確かめ=${await dlg()} tabs=${await tabs()}`);
+      // 保存した一覧のセットを開き直すと、切り替えは出ない
+      await c.evaluate(() => { App.Creator.initWithType('multi_group'); App.Data.createdQuestions = [{ type: 'multi_oral', q: '三原色', c: ['赤', '青', '緑'], correct: ['赤', '青', '緑'] }]; App.Creator.renderForm('multi_oral', { type: 'multi_oral', q: '', c: [] }); }); await c.waitForTimeout(600);
+      out.push(`${dev} 保存した一覧のセット: tabs=${await tabs()} 通常/ランキング=${await c.evaluate(() => !!document.getElementById('multi-mode-seg'))}`);
     }
     await ctx.close();
   }
