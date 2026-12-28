@@ -24,7 +24,7 @@ jobs:
         run: |
           python3 -m http.server 8765 >/dev/null 2>&1 &
           sleep 1
-          PROTO=1 TAG=after- NOMAKE=1 KINDS=free,choice,sort,hb,card,panel,written,slide node dev/tests/design_audit.js 2>&1 | tail -60 || true
+          PROTO=1 TAG=after- NOMAKE=1 KINDS=free,choice,card node dev/tests/design_audit.js 2>&1 | tail -60 || true
       - name: 撮った画面を戻す
         run: |
           mkdir -p auditout && cp -r dev/tests/out/audit/. auditout/

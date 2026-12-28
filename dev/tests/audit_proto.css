@@ -13,7 +13,7 @@
 #player-game-view .answer-btn:not(.btn-selected) { box-shadow: inset 0 -5px 0 rgba(0, 0, 0, 0.22) !important; }
 /* 案8 PCの解答者: 択一・送信を広げすぎない（中央に最大720px、文字を大きく） */
 @media (min-width: 768px) {
-  #player-game-view .player-choice-list:not(.pcl-cards) { max-width: 760px; margin-left: auto !important; margin-right: auto !important; }
+  #player-game-view .player-choice-list:not(.pcl-cards) { max-width: 760px; margin: auto !important; flex: 0 0 auto !important; height: auto !important; grid-auto-rows: auto !important; grid-template-rows: none !important; align-content: center !important; }
   #player-game-view .player-choice-list:not(.pcl-cards) .answer-btn { min-height: 0 !important; height: auto !important; padding: 22px 20px !important; font-size: 24px !important; }
   #player-game-view #written-submit-btn, #player-game-view .player-control-row { max-width: 760px; margin-left: auto !important; margin-right: auto !important; }
 }
@@ -21,7 +21,7 @@
 .buzz-btn.buzz-round::before { background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--pl-accent, #f0344a) 82%, #fff) 0%, var(--pl-accent, #f0344a) 55%, color-mix(in srgb, var(--pl-accent, #f0344a) 78%, #000) 100%) !important; box-shadow: inset 0 -10px 0 rgba(0, 0, 0, 0.25) !important; }
 /* 案4 カード: 名前を主役に（番号は小さく上に） */
 #player-game-view .player-choice-list.pcl-cards .answer-btn .choice-prefix { font-size: 15px !important; color: #a1a1aa !important; }
-#player-game-view .player-choice-list.pcl-cards .answer-btn .choice-text { font-size: 16px !important; color: #f4f4f5 !important; }
+#player-game-view .player-choice-list.pcl-cards .answer-btn .choice-text { font-size: 15px !important; word-break: keep-all; overflow-wrap: anywhere; color: #f4f4f5 !important; }
 #player-game-view .player-choice-list.pcl-cards .answer-btn { background: #262b3a !important; }
 /* 案5 小さいスマホ: 並べる枠を詰めて、送信まで1画面に */
 @media (max-height: 700px) and (max-width: 767px) {
@@ -30,7 +30,7 @@
 }
 /* 案7 司会者のスマホ: 押す所を44pxに */
 @media (max-width: 767px) {
-  #host-control-view #console-participants-toggle, #host-control-view .hc-more, #host-control-view .hc-row .hc-back, #host-control-view .hc-btn, #host-control-view .pb-nom-b, #host-control-view .mans-open, #host-control-view .mans-expand { min-height: 44px !important; }
+  #host-control-view #console-participants-toggle, #host-control-view .hc-more, #host-control-view .hc-row .hc-back, #host-control-view .hc-btn, #host-control-view .pb-nom-b, #host-control-view .mans-open, #host-control-view .mans-expand { min-height: 44px !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; }
   #host-control-view .hc-more { width: 44px !important; }
   #host-control-view .slide-flow-toggle { min-height: 44px !important; }
 }
