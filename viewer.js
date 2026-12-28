@@ -1829,7 +1829,7 @@ window.App.Viewer = {
                 // 記号（BDAC）ではなく項目の名前で、1行に1つ（2026-12-19: 「平安時／代」と言葉の途中で折れていた。
                 //   正解を出す前に✕が出ていたので、〇✕は付けない — 合っていたかは正解の発表で）
                 const rt = window.App.RankPick && window.App.RankPick.ansText(q, ans); // ルーレットの張った所・枠連の枠番
-                const items = rt ? [rt] : String(ans).split('').map(ch => (q.c || [])[ch.charCodeAt(0) - 65] || ch);
+                const items = rt ? (q.rp === 'rl' ? [rt] : rt.split('・')) : String(ans).split('').map(ch => (q.c || [])[ch.charCodeAt(0) - 65] || ch);
                 // 順位予想: 券種を上に、順不同の券種は番号を付けない（馬券の見せ方 F5）
                 const RPK = q.rp && q.rp !== 'hb' && window.App.RankPick;
                 const key = RPK ? RPK.betKeyOf(q, p.rpBet) : null;

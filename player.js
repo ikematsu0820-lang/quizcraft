@@ -2173,7 +2173,7 @@ function sortOrderText(letters, mark, unordered) {
     //   その枠の候補の名前も（前は「3 枠」だけ 2026-12-28）
     if (/^\d+$/.test(String(letters || ''))) {
         const W = window.App.RankPick ? window.App.RankPick.wakuOf(c.length) : [];
-        return `<span class="sort-res-list">${String(letters).split('').map(d => `<span class="sort-res-item"><b>${d}枠</b><span>${esc(c.filter((_, k) => String(W[k]) === d).join('・'))}</span></span>`).join('')}</span>`;
+        return `<span class="sort-res-list">${String(letters).split('').map(d => `<span class="sort-res-item"><b class="sr-waku">${d}枠</b><span>${esc(c.filter((_, k) => String(W[k]) === d).join('・'))}</span></span>`).join('')}</span>`;
     }
     // 1行に1つ、上から順に（矢印でつなぐと、行の切れ目で矢印だけが残って読みにくかった）
     //   mark(ch, i) … 部分点の時に、合った物 'hit'・外れた物 'miss'（外れた物だけ取り消し線）

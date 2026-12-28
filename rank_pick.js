@@ -763,7 +763,7 @@ App.RankPick = {
             const wk = isWaku();
             slots.innerHTML = Array.from({ length: n }, (_, i) => {
                 // 枠連は「3枠」とその枠の候補（前は「3 枠」だけで、どの候補の枠か分からなかった 2026-12-28）
-                if (wk) return `<div class="sort-seq-slot${pick[i] ? ' on' : ''}"><i>・</i>${pick[i] ? `<b>${pick[i]}枠</b><span>${esc(items.filter((_, k) => String(W[k]) === pick[i]).map(x => x.txt).join('・'))}</span>` : '<span></span>'}</div>`;
+                if (wk) return `<div class="sort-seq-slot${pick[i] ? ' on' : ''}"><i>・</i>${pick[i] ? `<b class="sr-waku">${pick[i]}枠</b><span>${esc(items.filter((_, k) => String(W[k]) === pick[i]).map(x => x.txt).join('・'))}</span>` : '<span></span>'}</div>`;
                 const d = items.find(x => x.label === pick[i]);
                 return `<div class="sort-seq-slot${d ? ' on' : ''}"><i>${ordered() ? i + 1 : '・'}</i>${d ? `<b>${d.label}</b><span>${esc(d.txt)}</span>` : '<span></span>'}</div>`;
             }).join('');

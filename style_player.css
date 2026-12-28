@@ -1909,6 +1909,8 @@ body.pl-venue #question-text-disp { display: none !important; }
 .rp-stake-x { margin-left: auto; font-size: var(--fs-sm); color: var(--pl-gold2, #e8c76f); }
 /* 半分・全部（2026-12-28）— 札が狭い時は、当たった時の点が次の行の右へ */
 .rp-stake { flex-wrap: wrap; }
+/* 枠連の「3枠」は1文字の札より広く */
+#player-game-view b.sr-waku { width: auto; min-width: 1.6em; padding: 0 6px; white-space: nowrap; }
 /* 予想の札の上の行（券種・倍率・賭けた点 2026-12-28） */
 .pl-bet-head { display: block; margin-bottom: 4px; font-family: var(--pl-num, sans-serif); font-size: var(--fs-sm); color: var(--pl-gold2, #e8c76f); white-space: pre; }
 .pl-chip .pl-bet-head { display: inline; margin: 0; }
