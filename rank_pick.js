@@ -93,11 +93,14 @@ App.RankPick = {
         const b = k && this.bet(k, this.topN(q), (q && q.c || []).length);
         return b ? b.name : '';
     },
-    // 司会者の画面の札 — 券種（解答者が選ぶ問題だけ）と、持ち点を賭ける時は賭けた点（「3連単 5点」）
+    // 司会者の画面の札 — 券種（解答者が選ぶ問題だけ）と、持ち点を賭ける時は賭けた点（「3連単 5点」、ルーレットは「×11.7 1点」）
     betTagOf: function (q, p) {
         const name = this.betNameOf(q, p && p.rpBet);
-        const stake = this.stakeOn(this.cfg(), q) && p && p.rpStake ? `${Math.max(1, Math.floor(Number(p.rpStake) || 1))}点` : ''; // 送った時の点（判定の後に持ち点が変わっても同じ数）
-        return [name, stake].filter(Boolean).join(' ');
+        const conf = this.cfg(), on = this.stakeOn(conf, q);
+        const stake = on && p && p.rpStake ? `${Math.max(1, Math.floor(Number(p.rpStake) || 1))}点` : ''; // 送った時の点（判定の後に持ち点が変わっても同じ数）
+        // ルーレットは張った所の倍率も（「×11.7 1点」— 2026-12-28 持ち主「出す」）
+        const x = on && q && q.rp === 'rl' && App.Roulette && p ? App.Roulette.odds(conf, p.lastAnswer, q) : null;
+        return [name, x ? `×${x}` : '', stake].filter(Boolean).join(' ');
     },
     // 当たりに要る上位の数（決まった数の券種のうち一番多い物。順位・顔ぶれは1つから）
     betNeed: function (q) {
