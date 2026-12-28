@@ -282,6 +282,13 @@ window.App.Creator = {
         this.editingIndex = null;
         this.qNumText = '';
         this.qReveal = {};
+        // 新しい問題の欄・見出しも空に（前は前のセットで開いていた問題文が残り、開いただけで「保存していない変更があります」と出た 2026-12-26 2択ビーチフラッグ・12/28 持ち主）
+        this.currentLetterSteps = [];
+        ['question-text', 'question-title'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+        const formTitle = document.getElementById('creator-form-title');
+        if (formTitle) formTitle.textContent = APP_TEXT.Creator.HeadingNewQ;
+        document.getElementById('add-question-btn')?.classList.remove('hidden');
+        if (this.syncActionLabels) this.syncActionLabels();
         this.renderForm(resolvedType);
         this.renderList();
         window.App.Ui.showView(window.App.Ui.views.creator);
