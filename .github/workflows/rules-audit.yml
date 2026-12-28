@@ -23,7 +23,6 @@ jobs:
           python3 -m http.server 8765 >/dev/null 2>&1 &
           sleep 1
           node dev/tests/rules_audit.js 2>&1 | tail -80 || true
-          PROTO=1 TAG=after- ONLY=free,panel0,panelsay,panellist,rankhb,carddobon node dev/tests/rules_audit.js 2>&1 | tail -80 || true
       - name: 撮った画面を戻す
         run: |
           mkdir -p rulesout && cp -r dev/tests/out/rules/. rulesout/
