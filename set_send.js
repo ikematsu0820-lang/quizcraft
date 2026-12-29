@@ -1,11 +1,11 @@
 /* =========================================================
- * set_send.js — 今のセットの問題を、別のセットへ送る（写す／移す）
+ * set_send.js — 今のセットの問題を、別のセットへ送る（コピー／移動）
  *
- *   問題一覧の「選ぶ」→ 問題を押して選ぶ（金の丸）→「別のセットへ」→ 送り先のセットと 写す／移す を選ぶ。
+ *   問題一覧の「選ぶ」→ 問題を押して選ぶ（金の丸）→「別のセットへ」→ 送り先のセットと コピー／移動 を選ぶ（「写す／移す」は同じ読みで聞き分けにくいのでやめた 2026-12-29 持ち主）。
  *   送り先は開かずに、保存してある問題の最後に足すだけ（送り先のほかの問題・ルール・デザインには触らない）。
  *   送った問題の見た目は送り先の見た目にそろえ、口頭／手書きは送り先に合わせる（set_merge.js carryCopy）。
  *   受け渡しできるセットは「他セットから追加」と同じ（同じ形式どうし。一問一答の形はスライドショー・数字予想・陣取りとも）。
- *   移すは、送れたら今のセットから消して、今のセットを保存する。
+ *   移動は、送れたら今のセットから消して、今のセットを保存する。
  *   スマホは #cs-screen（creator_script.js）、PCは左の問題一覧（creator_desktop.js）。（2026-12-29 持ち主）
  *   送り先の選び方は SetMerge.pickList（フォルダごと・名前で探す・最近、番組のセット選びと同じ）。
  * =======================================================*/
@@ -158,7 +158,7 @@ App.SetSend = {
         });
     },
     // 送り先はフォルダごと・名前で探す・最近（SetMerge.pickList — 他セットから追加と同じ選び方）
-    //   写す／移す と「◯◯へ写す」は下に止める（長い一覧でも見える）
+    //   コピー／移動 と「◯◯にコピー」は下に止める（長い一覧でも見える）
     renderDest: function (ov, picked) {
         const M = this.M();
         const body = ov.querySelector('.sm-body');
@@ -180,11 +180,11 @@ App.SetSend = {
         foot.classList.toggle('hidden', !dest);
         if (!dest) { foot.innerHTML = ''; return; }
         foot.innerHTML = `
-            <div class="ss-seg" role="group" aria-label="写す・移す">
-                <button type="button" data-how="copy" class="${this._how === 'copy' ? 'on' : ''}">写す</button>
-                <button type="button" data-how="move" class="${this._how === 'move' ? 'on' : ''}">移す</button>
+            <div class="ss-seg" role="group" aria-label="コピー・移動">
+                <button type="button" data-how="copy" class="${this._how === 'copy' ? 'on' : ''}">コピー</button>
+                <button type="button" data-how="move" class="${this._how === 'move' ? 'on' : ''}">移動</button>
             </div>
-            <button type="button" class="sm-go ss-go">${this.esc(dest[1].title || '名前なし')}へ${this._how === 'move' ? '移す' : '写す'}</button>`;
+            <button type="button" class="sm-go ss-go">${this.esc(dest[1].title || '名前なし')}${this._how === 'move' ? 'へ移動' : 'にコピー'}</button>`;
         foot.querySelectorAll('[data-how]').forEach(b => { b.onclick = () => { this._how = b.dataset.how; this.paintFoot(body, picked); }; });
         const go = foot.querySelector('.ss-go');
         go.onclick = () => this.send(this._dest, this._how === 'move', picked, go);
@@ -262,8 +262,8 @@ App.SetSend = {
             if (C && C.renderList) C.renderList();
             this.redraw();
             window.App.CreatorDraft && window.App.CreatorDraft.saveSoon();
-            window.App.Ui.showToast(`「${title}」へ${picked.length}問${move ? '移しました' : '写しました'}`);
-            // 移した時は、今のセットからも消したことを保存する（保存してあるセットだけ）
+            window.App.Ui.showToast(`「${title}」${move ? 'へ' : 'に'}${picked.length}問${move ? '移動しました' : 'コピーしました'}`);
+            // 移動した時は、今のセットからも消したことを保存する（保存してあるセットだけ）
             if (move && window.App.State.editingSetId && C && C.save) await C.save();
         } catch (e) {
             console.error('set_send', e);

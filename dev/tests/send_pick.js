@@ -1,5 +1,5 @@
 // 確認用: 問題を「別のセットへ」送る時と「他セットから追加」のセットの選び方（2026-12-29 持ち主 6つとも はい）
-//   フォルダごと（今のセットのフォルダから）・‹ で上へ・9つ以上は名前で探す・最近3つ・写す／移すは下に止める
+//   フォルダごと（今のセットのフォルダから）・‹ で上へ・9つ以上は名前で探す・最近3つ・コピー／移動は下に止める
 //   結果の文字を出す。写真は out/send_pick-*.png
 const path = require('path'); const fs = require('fs');
 const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
@@ -129,7 +129,7 @@ const seed = () => {
     '390 find up=- grp=- folders=- sets=早押しクイズ③スポーツ編,2025 スポーツ早押し',
     '390 none=該当なし',
     '390 in2026 up=2026年年末クイズ grp=最近 folders=タイムショック,早押し sets=早押しクイズ③スポーツ編,G①/タイムショック,数字で振り返る2026',
-    '390 picked on=1 row=見える go=見える:早押しクイズ①食べ物編へ写す',
+    '390 picked on=1 row=見える go=見える:早押しクイズ①食べ物編にコピー',
     '390 sent k_s1=32 recent=k_s1,k_s3,k_g1',
     '390 again k_s1,k_s3,k_g1',
     '390 merge pick=G①/タイムショック',
