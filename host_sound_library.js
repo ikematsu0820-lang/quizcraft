@@ -84,7 +84,7 @@ window.App.SoundLibrary = {
             return `${head}<div class="snd-row">
                 <button type="button" class="snd-row-main" data-scene="${sc.key}">
                     <span class="snd-scene">${sc.label}</span>
-                    <span class="snd-name${set ? ' is-set' : ''}${none ? ' is-none' : ''}">${none ? `${this.ic('mute', 15)}なし` : this.esc(name)}</span>
+                    <span class="snd-name${set ? ' is-set' : ''}${none ? ' is-none' : ''}">${none ? `${this.ic('mute', 15)}なし` : `<span class="snd-name-t">${this.esc(name)}</span>`}</span>
                     ${this.whereHtml(sc.where)}
                 </button>
                 ${none ? '<span class="snd-play-gap"></span>' : `<button type="button" class="snd-play" data-play="${sc.key}" aria-label="${this.esc(name)}を聞く">${this.ic('play', 14)}</button>`}
@@ -191,21 +191,21 @@ window.App.SoundLibrary = {
         const cur = S.resolve(design, key).v;
         const opts = [];
         let html = '';
-        const opt = (v, name, more) => {
-            const i = opts.push({ v, more }) - 1;
+        // 追加した音の名前を変える・消すはサウンド編集だけ（ここは選ぶ・聞くだけ 2026-12-29 持ち主）
+        const opt = (v, name) => {
+            const i = opts.push({ v }) - 1;
             const on = v === cur;
             const silent = v === '@none';
             return `<div class="snd-opt${on ? ' on' : ''}">
                 <button type="button" class="snd-opt-main" data-pick="${i}" aria-pressed="${on}">
                     <span class="snd-check">${on ? this.ic('check', 16) : ''}</span>
-                    <span class="snd-opt-name">${v === '@none' ? this.ic('mute', 15) : ''}${this.esc(name)}</span>
+                    <span class="snd-opt-name">${v === '@none' ? this.ic('mute', 15) : ''}<span class="snd-name-t">${this.esc(name)}</span></span>
                 </button>
-                ${more ? `<button type="button" class="snd-more" data-more="${i}" aria-label="${this.esc(name)}の名前を変える・消す">${this.ic('dots', 16)}</button>` : ''}
                 ${silent ? '<span class="snd-play-gap"></span>' : `<button type="button" class="snd-play" data-try="${i}" aria-label="${this.esc(name)}を聞く">${this.ic('play', 14)}</button>`}
             </div>`;
         };
         if (!sc.bgm) html += `<div class="snd-group">最初からある音</div>` + S.BUILTINS.map(([b, n]) => opt('@b:' + b, n)).join('');
-        if (S.pool.length) html += `<div class="snd-group">追加した音</div>` + S.pool.map(it => opt(it.data, it.name, it)).join('');
+        if (S.pool.length) html += `<div class="snd-group">追加した音</div>` + S.pool.map(it => opt(it.data, it.name)).join('');
         html += `<div class="snd-group-gap"></div>` + opt('@none', 'なし');
 
         const ov = document.createElement('div');
@@ -218,6 +218,13 @@ window.App.SoundLibrary = {
             ${this.addHtml()}
         </div>`;
         document.body.appendChild(ov);
+        // スマホでセットの設定のシートの上に出す時は、同じ高さから重ねる（つまみが2本並ばないように 2026-12-29 持ち主）
+        const under = window.App.Device && window.App.Device.isPhone() && document.querySelector('#cm-sheet:not(.hidden) .cm-sheet-panel');
+        if (under) {
+            const top = under.getBoundingClientRect().top;
+            const sheetEl = ov.querySelector('.snd-sheet');
+            if (top > 0) { sheetEl.style.height = `${window.innerHeight - top}px`; sheetEl.style.maxHeight = 'none'; }
+        }
         const close = () => { ov.remove(); document.removeEventListener('keydown', onKey, true); };
         const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); close(); } };
         document.addEventListener('keydown', onKey, true);
@@ -237,7 +244,6 @@ window.App.SoundLibrary = {
                 S.preview(opts[+b.dataset.try].v, b);
             };
         });
-        ov.querySelectorAll('[data-more]').forEach(b => { b.onclick = () => { close(); this.itemMenu(opts[+b.dataset.more].more); }; });
         this.wireAdd(ov, (data) => choose(data));
     },
 };

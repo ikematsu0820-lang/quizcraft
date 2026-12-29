@@ -218,6 +218,7 @@ run turn_back_auto "back: step=2 turn=人a host=\([0-9.]*\) player=\1 .*re-answe
 run sw_offline "電波なし: 見た目あり 動きあり"
 run sound_builtin_files "defaults true"
 run sound_per_set "sound per set ok"
+run sound_look "pc: 幅=同じ ▶=中 名前=切る …=0 印=白 | sp: 切り替え=金 線=なし 場面=100 重なり=同じ高さ …=0"
 run hover_guard "乗せて変わらない=0"
 run design_sizes "司会390 小さい=0 | モニター16:10 上下=同じ.* | スペース=押した | PC択一 幅=760以下 | キー2=B.* | 375送信=画面の中 | 入った行の線=なし | カード名=15px以上 | 司会パネル390 小さい=0 | パネル列=3"
 run list_keep_pos "free: 完了=同じ ‹=同じ 上へ2回=Q22の場所に見える | choice: 完了=同じ ‹=同じ 上へ2回=Q22の場所に見える"

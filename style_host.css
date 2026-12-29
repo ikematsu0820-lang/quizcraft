@@ -4292,9 +4292,10 @@ input:checked+.pro-slider:before {
 /* デザインの小さいタブ（host_design.js renderInlineChooser）— ルールの小さいタブと同じ形
    （前は線で囲み、左右に4pxはみ出し、選んだタブが薄かった） */
 /*   スマホ（下から出るシート）は前のまま */
-.ds-tabs { display: flex; gap: 0; margin: -4px -4px 14px; border-radius: 8px; overflow: hidden; border: 1px solid #333; }
-.ds-tabs .design-subtab-btn { flex: 1 1 auto; height: 32px; box-sizing: border-box; padding: 0 4px; white-space: nowrap; letter-spacing: 0; font-size: var(--fs-sm); font-weight: 400; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; background: #1f1f24; color: #8b8b95; }
-.ds-tabs .design-subtab-btn.on { background: #26262d; color: #e5e5e8; }
+/* スマホのシートの横の切り替え: 線の枠なし、選んだ方は金の文字と薄い金の塗り（ほかのスマホの切り替えと同じ 2026-12-29 持ち主） */
+.ds-tabs { display: flex; gap: 4px; margin: 0 0 14px; }
+.ds-tabs .design-subtab-btn { flex: 1 1 auto; height: 32px; box-sizing: border-box; padding: 0 4px; white-space: nowrap; letter-spacing: 0; font-size: var(--fs-sm); font-weight: 400; border: none; border-radius: var(--r-ctl); cursor: pointer; display: flex; align-items: center; justify-content: center; background: transparent; color: var(--qc-sub); }
+.ds-tabs .design-subtab-btn.on { background: var(--qc-accent-soft); color: var(--qc-accent); font-weight: 500; }
 /*   PC（#creator-view の中）は線なし・はみ出しなし・折り返し可 */
 #creator-view .ds-tabs { flex-wrap: wrap; gap: 2px; margin: 0 0 12px; padding: 3px; overflow: visible; border: none; border-radius: 10px; background: var(--rf-bg, #09090b); }
 #creator-view .ds-tabs .design-subtab-btn { padding: 0 6px; border-radius: 8px; background: transparent; }
