@@ -1,0 +1,398 @@
+{
+ "free-1280": {
+  "center": [
+   301,
+   64,
+   618,
+   736
+  ],
+  "q": [
+   343,
+   178,
+   534,
+   188
+  ],
+  "form": [
+   343,
+   417,
+   534,
+   0
+  ],
+  "thumb": null,
+  "cls": "view cp-design cp-on"
+ },
+ "assoc_group-1280": {
+  "center": [
+   301,
+   64,
+   618,
+   736
+  ],
+  "q": [
+   343,
+   136,
+   534,
+   55
+  ],
+  "form": [
+   343,
+   198,
+   534,
+   188
+  ],
+  "thumb": null,
+  "cls": "view cp-design cp-on"
+ },
+ "choice-1280": {
+  "center": [
+   301,
+   64,
+   618,
+   736
+  ],
+  "q": [
+   343,
+   192,
+   534,
+   55
+  ],
+  "form": [
+   343,
+   254,
+   534,
+   215
+  ],
+  "thumb": null,
+  "cls": "view cp-design cp-on"
+ },
+ "sort-1280": {
+  "center": [
+   301,
+   64,
+   618,
+   736
+  ],
+  "q": [
+   343,
+   136,
+   534,
+   55
+  ],
+  "form": [
+   343,
+   198,
+   534,
+   199
+  ],
+  "thumb": null,
+  "cls": "view cp-design cp-on"
+ },
+ "num_group-1280": {
+  "center": [
+   301,
+   64,
+   618,
+   736
+  ],
+  "q": [
+   343,
+   178,
+   534,
+   188
+  ],
+  "form": [
+   343,
+   417,
+   534,
+   0
+  ],
+  "thumb": null,
+  "cls": "view cp-design cp-on"
+ },
+ "panel_quiz-1280": {
+  "center": [
+   301,
+   64,
+   618,
+   736
+  ],
+  "q": [
+   343,
+   206,
+   534,
+   46
+  ],
+  "form": [
+   343,
+   259,
+   534,
+   244
+  ],
+  "thumb": null,
+  "cls": "view cp-design cp-on pbq-title"
+ },
+ "card_game-1280": {
+  "center": [
+   301,
+   64,
+   618,
+   736
+  ],
+  "q": [
+   343,
+   204,
+   534,
+   55
+  ],
+  "form": [
+   343,
+   266,
+   534,
+   147
+  ],
+  "thumb": null,
+  "cls": "view cp-design cp-on"
+ },
+ "rank_pick-1280": {
+  "center": [
+   301,
+   64,
+   618,
+   736
+  ],
+  "q": [
+   343,
+   357,
+   534,
+   55
+  ],
+  "form": [
+   343,
+   419,
+   534,
+   199
+  ],
+  "thumb": null,
+  "cls": "view cp-design cp-on"
+ },
+ "slideshow-1280": {
+  "center": [
+   301,
+   64,
+   618,
+   736
+  ],
+  "q": [
+   343,
+   212,
+   534,
+   188
+  ],
+  "form": [
+   343,
+   417,
+   534,
+   0
+  ],
+  "thumb": null,
+  "cls": "view cp-design cp-on"
+ },
+ "free-1920": {
+  "center": [
+   301,
+   64,
+   1258,
+   1016
+  ],
+  "q": [
+   462,
+   223,
+   935,
+   329
+  ],
+  "form": [
+   462,
+   643,
+   935,
+   0
+  ],
+  "thumb": null,
+  "cls": "view cp-design cp-on"
+ },
+ "assoc_group-1920": {
+  "center": [
+   301,
+   64,
+   1258,
+   1016
+  ],
+  "q": [
+   462,
+   151,
+   935,
+   91
+  ],
+  "form": [
+   462,
+   254,
+   935,
+   248
+  ],
+  "thumb": null,
+  "cls": "view cp-design cp-on"
+ },
+ "choice-1920": {
+  "center": [
+   301,
+   64,
+   1258,
+   1016
+  ],
+  "q": [
+   462,
+   207,
+   935,
+   91
+  ],
+  "form": [
+   462,
+   310,
+   935,
+   234
+  ],
+  "thumb": null,
+  "cls": "view cp-design cp-on"
+ },
+ "sort-1920": {
+  "center": [
+   301,
+   64,
+   1258,
+   1016
+  ],
+  "q": [
+   462,
+   151,
+   935,
+   91
+  ],
+  "form": [
+   462,
+   254,
+   935,
+   291
+  ],
+  "thumb": null,
+  "cls": "view cp-design cp-on"
+ },
+ "num_group-1920": {
+  "center": [
+   301,
+   64,
+   1258,
+   1016
+  ],
+  "q": [
+   462,
+   223,
+   935,
+   329
+  ],
+  "form": [
+   462,
+   643,
+   935,
+   0
+  ],
+  "thumb": null,
+  "cls": "view cp-design cp-on"
+ },
+ "panel_quiz-1920": {
+  "center": [
+   301,
+   64,
+   1258,
+   1016
+  ],
+  "q": [
+   462,
+   221,
+   935,
+   46
+  ],
+  "form": [
+   462,
+   278,
+   935,
+   244
+  ],
+  "thumb": null,
+  "cls": "view cp-design cp-on pbq-title"
+ },
+ "card_game-1920": {
+  "center": [
+   301,
+   64,
+   1258,
+   1016
+  ],
+  "q": [
+   462,
+   219,
+   935,
+   91
+  ],
+  "form": [
+   462,
+   322,
+   935,
+   234
+  ],
+  "thumb": null,
+  "cls": "view cp-design cp-on"
+ },
+ "rank_pick-1920": {
+  "center": [
+   301,
+   64,
+   1258,
+   1016
+  ],
+  "q": [
+   462,
+   372,
+   935,
+   91
+  ],
+  "form": [
+   462,
+   475,
+   935,
+   291
+  ],
+  "thumb": null,
+  "cls": "view cp-design cp-on"
+ },
+ "slideshow-1920": {
+  "center": [
+   301,
+   64,
+   1258,
+   1016
+  ],
+  "q": [
+   462,
+   257,
+   935,
+   329
+  ],
+  "form": [
+   462,
+   643,
+   935,
+   0
+  ],
+  "thumb": null,
+  "cls": "view cp-design cp-on"
+ }
+}
