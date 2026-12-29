@@ -1532,7 +1532,7 @@ App.Studio = {
                         btnMain.onclick = () => this.setStep(4);
                         this.setOpenAnswersButton(() => this.setStep(5), '先に正解を表示');
                     } else {
-                        btnMain.textContent = "正解を表示";
+                        btnMain.textContent = this._correctLabel(q);
                         btnMain.onclick = () => this.setStep(5);
                     }
 
@@ -1600,7 +1600,7 @@ App.Studio = {
                 this._answersOpened = true;
                 if (App.Data.currentConfig.mode === 'normal' && this._correctShown === false) {
                     // 正解表示より先に解答オープンした — 次は正解表示
-                    btnMain.textContent = "正解を表示";
+                    btnMain.textContent = this._correctLabel(q);
                     btnMain.classList.remove('action-next');
                     btnMain.classList.add('action-ready');
                     btnMain.onclick = () => this.setStep(5);
@@ -1782,11 +1782,14 @@ App.Studio = {
                 // 順位予想の「下の順位から1つずつ」— 司会者が押すたびに1つ開く。全部開くまで判定しない（解答者の端末に先に正解が出ないように）
                 const RPK = window.App.RankPick;
                 const rpOne = !!(RPK && q.rp && q.rp !== 'hb' && App.Data.currentConfig.rpReveal === 'one');
-                const rpLen = rpOne ? RPK.revealLen(q) : 0;
+                // 競馬で4位以下まで入れてある時は、4位以下をまとめて1回目に開け、そのあと3位→2位→1位（2026-12-29 持ち主「4位以下を発表し、3位、2位1位って順番に出る方が盛り上がる」）
+                const rpRest = rpOne && RPK.restOrder(q, App.Data.currentConfig).length ? 1 : 0;
+                const rpTop = rpOne ? RPK.revealLen(q) : 0;
+                const rpLen = rpTop + rpRest; // 押す回数（4位以下の1回を含む）
                 if (rpOne && this._rpShownQ !== App.State.currentQIndex) { this._rpShownQ = App.State.currentQIndex; this._rpShown = 1; }
                 const rpWait = rpOne && this._rpShown < rpLen;
                 if (rpWait) {
-                    btnMain.textContent = `${rpLen - this._rpShown}位を発表`;
+                    btnMain.textContent = `${rpTop - (this._rpShown - rpRest)}位を発表`;
                     btnMain.classList.remove('action-next');
                     btnMain.classList.add('action-ready');
                     btnMain.onclick = () => { this._rpShown++; this.setStep(5); };
@@ -1794,6 +1797,7 @@ App.Studio = {
                 window.db.ref(`rooms/${roomId}/status`).update({
                     rpShown: rpOne ? Math.min(this._rpShown, rpLen) : null,
                     rpLen: rpOne ? rpLen : null,
+                    rpRest: rpRest || null,
                     step: 'reveal_correct',
                     qIndex: App.State.currentQIndex,
                     correct: this.getAnswerString(q),
@@ -2863,7 +2867,7 @@ App.Studio = {
             ansDone: null,        // 正解を出した後の印（正解者の画面でも答えを出したまま）
             wallQ: null,          // 解答のカードを出した印（viewer.js の正解の画面）
             wbWinners: null,      // 早押し×手書きの抜けた順
-            rpPayout: null, rpShown: null, rpLen: null, revealHints: null // 順位予想の配当・下から開いた数、連想のヒントの数
+            rpPayout: null, rpShown: null, rpLen: null, rpRest: null, revealHints: null // 順位予想の配当・下から開いた数、連想のヒントの数
         });
         this._qWinners = {}; // この問題の正解者（結果発表で表示）
         this._hist = null;   // この問題で判定した解答の記録（順番・指名で次の周に消える答えを残す）
@@ -4170,6 +4174,13 @@ App.Studio = {
                 });
             });
         });
+    },
+
+    // 「正解を表示」の呼び名 — 競馬を下から1つずつ開ける時、4位以下まで入っていれば最初は「4位以下を発表」
+    _correctLabel: function (q) {
+        const RPK = window.App.RankPick, conf = App.Data.currentConfig || {};
+        const rest = !!(RPK && q && q.rp && q.rp !== 'hb' && conf.rpReveal === 'one' && RPK.restOrder(q, conf).length);
+        return rest ? `${RPK.revealLen(q, conf) + 1}位以下を発表` : '正解を表示';
     },
 
     // 「正解者を表示」の呼び名 — カードのドボンはセーフ／ドボンの言葉にそろえる（2026-12-22 夜）

@@ -437,6 +437,52 @@ function resultHiddenUntilReveal(st) {
     if (!st || !['question', 'reveal_q', 'answering', 'closed'].includes(st.step)) return false;
     return roomConfig.mode === 'normal' && roomConfig.answerAttempts !== 'multiple';
 }
+// 競馬・順位予想の発表中 — モニターより先に手元に的中・ハズレと点を出さない
+//   下から1つずつ: 全部開くまで。一度に: モニターの正解の動きが終わるまで（2026-12-29 持ち主 — 前は「一度に」だと手元が先に出た）
+let _rpHold = { qi: null, until: 0 };
+function rpRevealWait(st, q) {
+    if (!st || st.step !== 'reveal_correct' || !q || q.type !== 'sort' || !q.rp || q.rp === 'hb' || q.rp === 'rl') return false;
+    if (st.rpLen) return Number(st.rpShown || 0) < st.rpLen;
+    const RPK = window.App && window.App.RankPick, RV = window.App && window.App.Reveal;
+    if (!RPK) return false;
+    if (_rpHold.qi !== st.qIndex) {
+        const n = RPK.revealLen(q, roomConfig), rest = RPK.restOrder(q, roomConfig).length;
+        const gap = RV && RV.sortDelay ? RV.sortDelay(q, roomConfig) : 0.07;
+        let end = gap > 0.5 ? 0.3 + (n - 1) * gap + 0.5 : 0.2 + (n - 1) * 0.07; // viewer.js の正解の行の動きと同じ秒
+        if (rest) end = Math.max(end, 0.4 + n * 0.3 + 0.5);
+        const tame = RV && RV.get && RV.get('revealPause', roomConfig, q.design || {}, q) === 'tame' ? (RV.TAME_MS || 0) : 0;
+        _rpHold = { qi: st.qIndex, until: Date.now() + tame + Math.round(end * 1000) + 700 };
+        clearTimeout(window._rpHoldTimer);
+        window._rpHoldTimer = setTimeout(() => updateUI(), _rpHold.until - Date.now() + 30);
+    }
+    return Date.now() < _rpHold.until;
+}
+// 下から1つずつ開けている間に、もう当たらなくなった馬券（2026-12-29 持ち主「ハズレ確定」）
+//   開いた順位と4位以下だけを見て、残りの順位にまだ出ていない候補をどう入れても当たらなければ確定
+function rpDeadNow(st, q, p) {
+    const RPK = window.App && window.App.RankPick;
+    if (!RPK || !st || !st.rpLen || !q || !q.rp || q.rp === 'hb' || q.rp === 'rl' || !p) return false;
+    const a = p.lastAnswer;
+    if (a === null || a === undefined || a === '') return false;
+    const c = RPK.correctStr(q), top = RPK.revealLen(q, roomConfig), shown = Number(st.rpShown || 0);
+    const restStep = st.rpRest ? 1 : 0, topShown = Math.max(0, shown - restStep);
+    const arr = c.slice(0, top).split(''), holes = [], out = new Set(restStep && shown >= 1 ? c.slice(top).split('') : []);
+    arr.forEach((ch, i) => { if (i >= top - topShown) out.add(ch); else holes.push(i); });
+    const free = (q.c || []).map((_, i) => String.fromCharCode(65 + i)).filter(ch => !out.has(ch));
+    const used = new Set();
+    const fill = (k) => {
+        if (k === holes.length) return RPK.isCorrect(Object.assign({}, q, { correct: arr.join('') + c.slice(top) }), a, p.rpBet);
+        for (const ch of free) {
+            if (used.has(ch)) continue;
+            used.add(ch); arr[holes[k]] = ch;
+            const ok = fill(k + 1);
+            used.delete(ch);
+            if (ok) return true;
+        }
+        return false;
+    };
+    return !fill(0);
+}
 function playResultSeOnce(p) {
     if (!p || !p.lastResult || p.lastResult === _lastPlayedResult) { if (p && !p.lastResult) _lastPlayedResult = null; return; }
     // 会場ではモニターが鳴らすので、スマホは上げた音の時だけ。スマホだけの時は最初からある音も
@@ -1551,7 +1597,7 @@ function updateUI() {
             plMine(waitMsg, p.lastAnswer);
         }
     }
-    else if (st.step === 'reveal_correct' && currentQuestion && currentQuestion.rp && st.rpLen && Number(st.rpShown || 0) < st.rpLen) {
+    else if (rpRevealWait(st, currentQuestion)) {
         // 順位予想の「下の順位から1つずつ」— 全部開くまでは正解を出さない（前はモニターより先に手元に全順位が出た）
         quizArea.classList.remove('hidden');
         toggleInputEnabled(false);
@@ -1748,9 +1794,10 @@ function renderStateBanner(st, p) {
     if (!kind && q && out && st.step !== 'final_ranking') { kind = 'watch'; title = '観戦中'; }
     else if (!kind && q && open && hasAns && !isReanswering && (!p.lastResult || resultHiddenUntilReveal(st))) { kind = 'done'; title = '解答済み'; }
     else if (!kind && q && st.step === 'closed') { kind = 'closed'; title = '締め切り'; }
-    else if (!kind && q && (st.step === 'reveal_player' || (st.step === 'reveal_correct' && q.rp && st.rpLen && Number(st.rpShown || 0) < st.rpLen)) && !p.lastResult) { kind = 'show'; title = '発表中'; }
+    else if (!kind && q && rpRevealWait(st, q)) { kind = rpDeadNow(st, q, p) ? 'dead' : 'show'; title = kind === 'dead' ? 'ハズレ確定' : '発表中'; }
+    else if (!kind && q && st.step === 'reveal_player' && !p.lastResult) { kind = 'show'; title = '発表中'; }
     else if (!kind && q && open && !hasAns && st.step !== 'reveal_q') { kind = 'ask'; title = '出題中'; }
-    const icon = { me: '', done: 'check', closed: 'lock', show: 'monitor', watch: 'eye', win: 'check', lose: 'wrong', other: 'user', queued: 'bolt', again: 'refresh' }[kind] || '';
+    const icon = { me: '', done: 'check', closed: 'lock', show: 'monitor', dead: 'wrong', watch: 'eye', win: 'check', lose: 'wrong', other: 'user', queued: 'bolt', again: 'refresh' }[kind] || '';
     // 正解・不正解はランプではなく、大きな印（#player-wait-msg の 〇✕）で見せる
     const big = kind === 'win' || kind === 'lose';
     el.className = kind && !big ? `psb psb-${kind}` : 'psb hidden';
@@ -1761,7 +1808,7 @@ function renderStateBanner(st, p) {
         // 同じことを言っている小さな表示は隠す
         const waitMsg = document.getElementById('player-wait-msg');
         if (waitMsg && ['other', 'me', 'queued', 'judging'].includes(kind) && !(kind === 'me' && by !== 'oral')) waitMsg.classList.add('hidden');
-        if (waitMsg && ['done', 'closed', 'show', 'watch'].includes(kind) && waitMsg.dataset.tone !== 'mine' && waitMsg.dataset.tone !== 'win' && waitMsg.dataset.tone !== 'lose') waitMsg.classList.add('hidden');
+        if (waitMsg && ['done', 'closed', 'show', 'dead', 'watch'].includes(kind) && waitMsg.dataset.tone !== 'mine' && waitMsg.dataset.tone !== 'win' && waitMsg.dataset.tone !== 'lose') waitMsg.classList.add('hidden');
         document.getElementById('current-turn-header-disp')?.classList.add('hidden');
         // 正解した後は、入力欄（手書き欄・送信）を片づける
         if (kind === 'win' || (kind === 'lose' && mode === 'buzz')) {
@@ -1801,7 +1848,9 @@ function renderScoreHeader(p) {
     const miss = dq ? `<span class="score-rank">✕${parseInt(p.survivalMisses) || 0}/${dq}</span>` : '';
     const medal = p.cleared && p.clearedRank ? `<span class="score-medal" aria-label="勝ち抜け${p.clearedRank}位">${p.clearedRank}</span>` : '';
     // 上の数は前のセットから引き継いだ分も入った持ち点なので、いつも「点」（パネルを枚数で数える時に「24枚」と出た 2026-12-28 持ち主。取った時の「+1点」もそろえる）
-    area.innerHTML = `${medal}<span id="current-score-value">${p.periodScore}</span>点${rankTxt}${miss}`;
+    // 競馬の発表中は、判定の前の点のまま（上の帯の点で先に当たり外れが分かった）
+    const held = rpRevealWait(localStatus, currentQuestion) && _qRec.qi === localStatus.qIndex ? _qRec.start : p.periodScore;
+    area.innerHTML = `${medal}<span id="current-score-value">${held}</span>点${rankTxt}${miss}`;
 }
 
 let playerTimeLimitTimerId = null;

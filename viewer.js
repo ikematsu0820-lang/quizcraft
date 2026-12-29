@@ -2773,7 +2773,12 @@ window.App.Viewer = {
         const restIdx = RPK && RPK.restOrder ? RPK.restOrder(q, this.config || {}).split('').map(ch => ch.charCodeAt(0) - 65) : [];
         if (RPK) correctOrder = correctOrder.slice(0, RPK.revealLen(q, this.config || {}));
         const oneByOne = !!(RPK && (this.config || {}).rpReveal === 'one' && st && st.rpShown !== undefined && st.rpShown !== null);
-        const shownFrom = oneByOne ? correctOrder.length - Number(st.rpShown || 0) : 0; // この順位から下が開いている
+        // 4位以下まで入っていれば、1回目に4位以下をまとめて開け、そのあと3位→2位→1位（2026-12-29 持ち主 — 前は1位のあとに4位以下）
+        const restStep = oneByOne && st.rpRest && restIdx.length ? 1 : 0;
+        const topShown = oneByOne ? Math.max(0, Number(st.rpShown || 0) - restStep) : 0;
+        const shownFrom = oneByOne ? correctOrder.length - topShown : 0; // この順位から下が開いている
+        const restNow = restStep && Number(st.rpShown || 0) === 1; // 4位以下を開けた回
+        const restUp = !oneByOne && q.rp && (this.config || {}).rpReveal === 'one'; // 1つずつで、押した数が届いていない時の流し方も下から
 
 
         const rows = correctOrder.map((origIdx, rank) => {
@@ -2787,7 +2792,7 @@ window.App.Viewer = {
             let anim = gap > 0.5 ? `slideInLeft 0.5s ease-out ${(0.3 + rank * gap).toFixed(2)}s both` : `slideInLeft ${0.2 + rank * 0.07}s ease-out both`;
             // 順位予想の「下の順位から1つずつ」（ルール › 正解 › 発表 — rank_pick.js）
             if (oneByOne) anim = rank === shownFrom ? 'slideInLeft 0.5s ease-out both' : 'none';
-            else if (q.rp && (this.config || {}).rpReveal === 'one') anim = `slideInLeft 0.5s ease-out ${(0.4 + (correctOrder.length - 1 - rank) * 1.2).toFixed(2)}s both`;
+            else if (restUp) anim = `slideInLeft 0.5s ease-out ${((restIdx.length ? 1.6 : 0.4) + (correctOrder.length - 1 - rank) * 1.2).toFixed(2)}s both`;
             const hide = oneByOne && rank < shownFrom;
             // 枠の中に小さい文字が4行だけで空白が目立った — 行を枠いっぱいに広げ、項目の数に合わせて大きく。丸の中は順番の数字
             const n = correctOrder.length;
@@ -2810,7 +2815,7 @@ window.App.Viewer = {
                 <div style="width:90%;max-width:90vw;flex:1;display:flex;flex-direction:column;gap:0.7vh;background:${revealBg};border:3px solid ${revealBorder};border-radius:14px;padding:1.2vh 1.2vw;box-shadow:0 0 30px ${revealBorder}44;overflow:hidden;">
                     ${rows}
                 </div>
-                ${restIdx.length && !(oneByOne && shownFrom > 0) ? `<div class="rp-rest" style="flex-shrink:0;width:90%;max-width:90vw;margin-top:1vh;display:flex;flex-wrap:wrap;justify-content:center;gap:0.6vh 2.2vw;font-size:2.6vh;font-weight:700;color:${revealText};opacity:0.85;animation:slideInLeft 0.5s ease-out ${(0.4 + correctOrder.length * 0.3).toFixed(2)}s both;">${restIdx.map((ix, k) => `<span style="white-space:nowrap;"><b style="opacity:0.7;margin-right:0.6vw;">${correctOrder.length + k + 1}位</b>${(q.c && q.c[ix] !== undefined) ? q.c[ix] : String.fromCharCode(65 + ix)}</span>`).join('')}</div>` : ''}
+                ${restIdx.length && (oneByOne ? (restStep || shownFrom === 0) : true) ? `<div class="rp-rest" style="flex-shrink:0;width:90%;max-width:90vw;margin-top:1vh;display:flex;flex-wrap:wrap;justify-content:center;gap:0.6vh 2.2vw;font-size:2.6vh;font-weight:700;color:${revealText};opacity:0.85;animation:${oneByOne ? (restNow ? 'slideInLeft 0.5s ease-out both' : 'none') : `slideInLeft 0.5s ease-out ${(restUp ? 0.4 : 0.4 + correctOrder.length * 0.3).toFixed(2)}s both`};">${restIdx.map((ix, k) => `<span style="white-space:nowrap;"><b style="opacity:0.7;margin-right:0.6vw;">${correctOrder.length + k + 1}位</b>${(q.c && q.c[ix] !== undefined) ? q.c[ix] : String.fromCharCode(65 + ix)}</span>`).join('')}</div>` : ''}
                 ${commentary ? `<div style="font-size:2vh;color:#aaa;margin-top:1vh;text-align:center;max-width:90vw;">${commentary}</div>` : ''}
             </div>
         `;
