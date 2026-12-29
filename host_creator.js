@@ -49,6 +49,8 @@ window.App.Creator = {
         window.App.Data.currentDesign = window.App.Design
             ? JSON.parse(JSON.stringify(window.App.Design.defaultsWithSavedSounds()))
             : {};
+        // 音はセットごと。新しいセットは最初からある音で始める（2026-12-29 持ち主。sound_scenes.js）
+        window.App.Data.currentDesign.sndOwn = 1;
         window.App.State.editingSetId = null;
         this.currentLetterSteps = [];
 
@@ -234,6 +236,8 @@ window.App.Creator = {
         // 文字の小/中/大を共通の大きさに読み替える（保存済みの確認用スナップ
         // ショットより前に — 開いただけで「未保存」扱いにならないように）
         if (window.App.Design) window.App.Design.normalizeFontSizes(window.App.Data.currentDesign);
+        // 前のセット（音をセットで持つ前）は、前のサウンド編集の音を写してセットの音にする（鳴る音は同じ）
+        if (window.App.Sound) window.App.Sound.own(window.App.Data.currentDesign);
 
         const btnSave = document.getElementById('save-to-cloud-btn');
         if (btnSave) btnSave.textContent = APP_TEXT.Creator.BtnUpdate;
@@ -3455,6 +3459,7 @@ ${this._bulkMemo(target)}"></textarea>
         // `if (!q.layout)` check below always false and silently drop
         // whatever was chosen in the design UI).
         const currentDesign = window.App.Data.currentDesign || {};
+        if (window.App.Sound) window.App.Sound.own(currentDesign); // 開いた時に前の標準を読めていなかったセットも
         const layout = currentDesign.layout || 'standard';
         const align = currentDesign.align || 'center';
         const cAlign = currentDesign.cAlign || 'left';

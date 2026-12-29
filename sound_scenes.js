@@ -2,8 +2,10 @@
  * sound_scenes.js — 音を「場面」で決める（2026-12-22 持ち主と決めた「場面の並び」）
  *
  *   本番で音が鳴る場面を1つの表にまとめ、どの画面もここから鳴らす。
- *     場面ごとの値（セットのデザイン q.design[key] と、アプリ全体の標準 sound_library/standard/<key>）
- *       ''           … 標準（セット側だけ。標準 → 最初からある音 の順に決まる）
+ *   音はセットごと（2026-12-29 持ち主「クイズセットごとに決めたい」）。値はセットのデザイン q.design[key]
+ *       ''           … 選んでいない。sndOwn のあるセットは最初からある音（SCENES.def）。
+ *                      sndOwn の無い前のセットは、前のアプリ全体の標準 sound_library/standard/<key>
+ *                      （12/29 から変えられない。前のサウンド編集の音のまま）→ 最初からある音
  *       '@none'      … なし（鳴らさない）
  *       '@b:<名前>'  … 最初からある音（qc_sfx.js が作る音）
  *       'data:…'     … 上げた音（セットには音の中身が写る。'@img:N' は部屋の images から戻す）
@@ -51,8 +53,9 @@ App.Sound = {
     },
     KEYS: null,
 
-    // アプリ全体の標準（sound_library/standard）— { key: { v, name } }
+    // 前のアプリ全体の標準（sound_library/standard）— { key: { v, name } }。読むだけ（前のセットの引き継ぎ用）
     std: {},
+    stdReady: false, // 標準を一度読み終えたか（まだなら前のセットを写さない）
     // 上げた音（サウンド編集を開く画面だけが読む）— [{ id, cat, name, data }]
     pool: [],
 
@@ -70,7 +73,12 @@ App.Sound = {
         return s ? s.name : '選んだ音';
     },
 
-    // 標準の値（標準が無ければ最初からある音）
+    // 最初からある音（場面の最初の音）
+    defValue: function (key) {
+        const sc = this.scene(key);
+        return sc && sc.def ? '@b:' + sc.def : '@none';
+    },
+    // 前の標準の値（標準が無ければ最初からある音）
     stdValue: function (key) {
         const s = this.std[key];
         if (s && s.v) return this.norm(s.v);
@@ -78,16 +86,37 @@ App.Sound = {
         return sc && sc.def ? '@b:' + sc.def : '@none';
     },
 
-    // セットのデザインで、その場面に鳴る値。from: 'set' | 'std'
+    // セットのデザインで、その場面に鳴る値。from: 'set'（選んだ）| 'def'（最初の音）| 'std'（前の標準）
     resolve: function (design, key) {
         const d = design || {};
         const sc = this.scene(key);
         let v = typeof d[key] === 'string' ? d[key] : '';
         if (v.startsWith('@img:')) return { v: '@none', from: 'set' }; // 部屋の images から戻るまで鳴らさない
         if (v) return { v: this.norm(v), from: 'set' };
-        if (sc && sc.timer && !d.timerTickSound) return { v: '@none', from: 'std' };
-        return { v: this.stdValue(key), from: 'std' };
+        const from = d.sndOwn ? 'def' : 'std';
+        if (sc && sc.timer && !d.timerTickSound) return { v: '@none', from };
+        return { v: d.sndOwn ? this.defValue(key) : this.stdValue(key), from };
     },
+    // 前のセット（sndOwn なし）に、前の標準の音を写してセットの音にする（鳴る音は変わらない）。
+    //   新しいセットは最初から sndOwn（host_creator.js init）。写したら true
+    own: function (design) {
+        const d = design;
+        if (!d || d.sndOwn || !this.stdReady) return false;
+        this.SCENES.forEach(sc => {
+            if (typeof d[sc.key] === 'string' && d[sc.key]) return;
+            if (sc.timer && !d.timerTickSound) return; // 鳴らないまま
+            const s = this.std[sc.key];
+            if (s && s.v) d[sc.key] = this.norm(s.v);
+        });
+        d.sndOwn = 1;
+        return true;
+    },
+    // 最初の音から変えた場面か（デザインのサウンドの金の行・数）
+    changed: function (design, key) {
+        const r = this.resolve(design, key);
+        return r.from === 'set' && r.v !== this.defValue(key);
+    },
+    changedCount: function (design) { return this.KEYS.filter(k => this.changed(design, k)).length; },
     kind: function (v) {
         if (!v || v === '@none') return 'none';
         if (v.startsWith('@b:')) return 'builtin';
@@ -178,7 +207,7 @@ App.Sound = {
         this._pvBtn = null;
     },
 
-    // ---- 標準を読む（どの画面も）----
+    // ---- 前の標準を読む（どの画面も。前のセットを鳴らす・写すため）----
     _stdWatched: false,
     watchStd: function () {
         if (this._stdWatched || !window.db) return;
@@ -191,6 +220,7 @@ App.Sound = {
                 if (x && typeof x.v === 'string') next[s.key] = { v: x.v, name: x.name || '' };
             });
             this.std = next;
+            this.stdReady = true;
             Object.values(next).forEach(x => this.decode(x.v));
             document.dispatchEvent(new CustomEvent('qc-sound-std'));
         }, () => { this._stdWatched = false; });

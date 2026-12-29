@@ -1,14 +1,13 @@
 /* =========================================================
- * host_sound_library.js (v2: 場面の並び — 2026-12-22)
+ * host_sound_library.js (v3: 音はセットごと — 2026-12-29)
  *
- *   サウンド編集（メニュー）… アプリ全体の「標準の音」を場面ごとに決める所。
- *     タブ「場面」: 本番で鳴る順の場面の行（今の音・鳴る所・▶）。行を押すと選ぶシート
- *     タブ「追加した音」: 上げた音の一覧（名前を変える・消す・足す）
- *   デザインのサウンド（host_design.js）も同じ行とシートを使い、そのセットだけ変える。
- *   場面の表・鳴らし方・標準の読み込みは sound_scenes.js（App.Sound）。
+ *   サウンド編集（メニュー）… 上げた音の一覧だけ（名前を変える・消す・足す）。
+ *     場面ごとの音はセットの中で決める（2026-12-29 持ち主。前はここでアプリ全体の標準を決めていた）。
+ *   デザインのサウンド（host_design.js）… 場面の行（今の音・鳴る所・▶）。行を押すと選ぶシート。
+ *   場面の表・鳴らし方・前の標準の読み込みは sound_scenes.js（App.Sound）。
  *
  *   データ
- *     sound_library/standard/<場面>  … { v, name }（v の形は sound_scenes.js の先頭）
+ *     sound_library/standard/<場面>  … { v, name } 前のアプリ全体の標準。12/29 から読むだけ（前のセットの引き継ぎ）
  *     sound_library/shelf/<id>       … { name, data, at } 新しく上げた音
  *     sound_library/<前の枠>/<id>    … 前の6つの枠に上げた音（どの場面でも使える一覧に混ぜる）
  * =======================================================*/
@@ -30,7 +29,6 @@ window.App.SoundLibrary = {
     // 前の呼び方（▶ ボタン）— App.Sound.preview に任せる
     toggle: function (url, btnEl) { if (window.App.Sound) window.App.Sound.preview(url, btnEl); },
 
-    _tab: 'scenes',
     esc: function (v) { return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); },
     ic: function (n, s) { return window.App.Icons ? window.App.Icons.svg(n, s || 16) : ''; },
 
@@ -65,24 +63,23 @@ window.App.SoundLibrary = {
     },
 
     init: function () {
-        this._tab = 'scenes';
         this.render();
     },
 
-    // ---- 行（サウンド編集とデザインで同じ形）----
+    // ---- 場面の行（デザインのサウンド）----
     whereHtml: function (where) {
         return `<span class="snd-where">${where.includes('m') ? `<span role="img" aria-label="モニター">${this.ic('monitor', 15)}</span>` : ''}${where.includes('p') ? `<span role="img" aria-label="解答者のスマホ">${this.ic('phone', 15)}</span>` : ''}</span>`;
     },
-    // mode 'std' … 標準を決める（サウンド編集）／'set' … このセットの音（design を渡す）
+    // このセットの音（design を渡す）。mode は前の呼び方の名残（'set' だけ）
     rowsHtml: function (mode, design) {
         const S = window.App.Sound;
         let group = '';
         return S.SCENES.map(sc => {
             let head = '';
             if (sc.group !== group) { group = sc.group; head = `<div class="snd-group">${group}</div>`; }
-            const r = mode === 'set' ? S.resolve(design, sc.key) : { v: S.stdValue(sc.key), from: 'std' };
+            const r = S.resolve(design, sc.key);
             const none = S.kind(r.v) === 'none';
-            const set = mode === 'set' && r.from === 'set';
+            const set = S.changed(design, sc.key);
             const name = S.nameOf(r.v);
             return `${head}<div class="snd-row">
                 <button type="button" class="snd-row-main" data-scene="${sc.key}">
@@ -99,9 +96,7 @@ window.App.SoundLibrary = {
         const S = window.App.Sound;
         box.querySelectorAll('[data-play]').forEach(btn => {
             btn.onclick = () => {
-                const key = btn.dataset.play;
-                const v = mode === 'set' ? S.resolve(design, key).v : S.stdValue(key);
-                S.preview(v, btn);
+                S.preview(S.resolve(design, btn.dataset.play).v, btn);
             };
         });
         box.querySelectorAll('[data-scene]').forEach(btn => {
@@ -109,27 +104,19 @@ window.App.SoundLibrary = {
         });
     },
 
+    // サウンド編集 — 追加した音の一覧だけ（場面の音はセットのデザインで）
     render: function () {
         const box = document.getElementById('sound-library-body');
         if (!box || !window.App.Sound) return;
         const pool = window.App.Sound.pool;
-        const tab = (k, t, n) => `<button type="button" class="snd-tab${this._tab === k ? ' on' : ''}" data-tab="${k}">${t}${n ? `<span class="snd-tab-n">${n}</span>` : ''}</button>`;
-        const body = this._tab === 'pool'
-            ? `<div class="snd-list">${pool.map((it, i) => `<div class="snd-row">
-                    <span class="snd-pool-name">${this.esc(it.name)}</span>
-                    <button type="button" class="snd-more" data-more="${i}" aria-label="${this.esc(it.name)}の名前を変える・消す">${this.ic('dots', 16)}</button>
-                    <button type="button" class="snd-play" data-pool-play="${i}" aria-label="${this.esc(it.name)}を聞く">${this.ic('play', 14)}</button>
-                </div>`).join('')}${this.addHtml()}</div>`
-            : `<div class="snd-list">${this.rowsHtml('std')}</div>`;
-        box.innerHTML = `<div class="snd-tabs">${tab('scenes', '場面')}${tab('pool', '追加した音', pool.length)}</div>${body}`;
-        box.querySelectorAll('[data-tab]').forEach(b => { b.onclick = () => { this._tab = b.dataset.tab; this.render(); }; });
-        if (this._tab === 'pool') {
-            box.querySelectorAll('[data-pool-play]').forEach(b => { b.onclick = () => window.App.Sound.preview(pool[+b.dataset.poolPlay].data, b); });
-            box.querySelectorAll('[data-more]').forEach(b => { b.onclick = () => this.itemMenu(pool[+b.dataset.more]); });
-            this.wireAdd(box, null);
-        } else {
-            this.wireRows(box, 'std');
-        }
+        box.innerHTML = `<div class="snd-list">${pool.length ? `<div class="snd-group">追加した音 ${pool.length}</div>` : ''}${pool.map((it, i) => `<div class="snd-row">
+                <span class="snd-pool-name">${this.esc(it.name)}</span>
+                <button type="button" class="snd-more" data-more="${i}" aria-label="${this.esc(it.name)}の名前を変える・消す">${this.ic('dots', 16)}</button>
+                <button type="button" class="snd-play" data-pool-play="${i}" aria-label="${this.esc(it.name)}を聞く">${this.ic('play', 14)}</button>
+            </div>`).join('')}${this.addHtml()}</div>`;
+        box.querySelectorAll('[data-pool-play]').forEach(b => { b.onclick = () => window.App.Sound.preview(pool[+b.dataset.poolPlay].data, b); });
+        box.querySelectorAll('[data-more]').forEach(b => { b.onclick = () => this.itemMenu(pool[+b.dataset.more]); });
+        this.wireAdd(box, null);
     },
 
     // ---- 足す ----
@@ -188,31 +175,26 @@ window.App.SoundLibrary = {
             const name = await D.prompt('名前', it.name);
             if (name === null || !String(name).trim()) return;
             window.db.ref(`sound_library/${it.cat}/${it.id}/name`).set(String(name).trim());
-            // 標準に使っていれば、そちらの名前も
-            const S = window.App.Sound;
-            Object.keys(S.std).forEach(k => { if (S.std[k].v === it.data) window.db.ref(`sound_library/standard/${k}/name`).set(String(name).trim()); });
         } else if (pick === 'remove') {
             if (!(await D.confirm('この音を一覧から消す', { ok: '消す', danger: true, title: it.name }))) return;
             window.db.ref(`sound_library/${it.cat}/${it.id}`).remove();
         }
     },
 
-    // ---- 選ぶシート ----
-    //   mode 'std' … 標準を変える（サウンド編集）／'set' … design のこの場面を変え、onChange を呼ぶ
+    // ---- 選ぶシート ---- design のこの場面を変え、onChange を呼ぶ（mode は前の呼び方の名残）
     openSheet: function (key, mode, design, onChange) {
         const S = window.App.Sound;
         const sc = S.scene(key);
         if (!sc) return;
         document.getElementById('snd-sheet')?.remove();
-        // 今選んでいる値（セットの残りわずか・時間切れは、前のスイッチがオフなら「なし」）
-        const cur = mode !== 'set' ? S.stdValue(key)
-            : (S.norm(design[key]) || (sc.timer && !design.timerTickSound ? '@none' : ''));
+        // 今鳴る値（選んでいない時は最初からある音。残りわずか・時間切れは、前のスイッチがオフなら「なし」）
+        const cur = S.resolve(design, key).v;
         const opts = [];
         let html = '';
         const opt = (v, name, more) => {
             const i = opts.push({ v, more }) - 1;
             const on = v === cur;
-            const silent = v === '@none' || (v === '' && S.kind(S.stdValue(key)) === 'none');
+            const silent = v === '@none';
             return `<div class="snd-opt${on ? ' on' : ''}">
                 <button type="button" class="snd-opt-main" data-pick="${i}" aria-pressed="${on}">
                     <span class="snd-check">${on ? this.ic('check', 16) : ''}</span>
@@ -222,7 +204,6 @@ window.App.SoundLibrary = {
                 ${silent ? '<span class="snd-play-gap"></span>' : `<button type="button" class="snd-play" data-try="${i}" aria-label="${this.esc(name)}を聞く">${this.ic('play', 14)}</button>`}
             </div>`;
         };
-        if (mode === 'set') html += opt('', `標準（${S.nameOf(S.stdValue(key))}）`);
         if (!sc.bgm) html += `<div class="snd-group">最初からある音</div>` + S.BUILTINS.map(([b, n]) => opt('@b:' + b, n)).join('');
         if (S.pool.length) html += `<div class="snd-group">追加した音</div>` + S.pool.map(it => opt(it.data, it.name, it)).join('');
         html += `<div class="snd-group-gap"></div>` + opt('@none', 'なし');
@@ -244,21 +225,16 @@ window.App.SoundLibrary = {
         ov.querySelector('.snd-close').onclick = close;
         const choose = (v) => {
             close();
-            if (mode === 'set') {
-                design[key] = v;
-                // 残りわずか・時間切れ: 音を選んだら鳴らす（前の「秒読み音」スイッチ）
-                if (sc.timer && v !== '@none') design.timerTickSound = true;
-                if (onChange) onChange();
-            } else {
-                window.db.ref(`sound_library/standard/${key}`).set({ v, name: v.startsWith('data:') ? S.nameOf(v) : '' })
-                    .catch(err => window.App.Ui && window.App.Ui.showToast(`変えられませんでした（${this.failText(err)}）`));
-            }
+            S.own(design); // 前のセットは、選ぶ前に前の標準の音を写す（ほかの場面の音を変えない）
+            design[key] = v;
+            // 残りわずか・時間切れ: 音を選んだら鳴らす（前の「秒読み音」スイッチ）
+            if (sc.timer && v !== '@none') design.timerTickSound = true;
+            if (onChange) onChange();
         };
         ov.querySelectorAll('[data-pick]').forEach(b => { b.onclick = () => choose(opts[+b.dataset.pick].v); });
         ov.querySelectorAll('[data-try]').forEach(b => {
             b.onclick = () => {
-                const v = opts[+b.dataset.try].v;
-                S.preview(v === '' ? S.stdValue(key) : v, b);
+                S.preview(opts[+b.dataset.try].v, b);
             };
         });
         ov.querySelectorAll('[data-more]').forEach(b => { b.onclick = () => { close(); this.itemMenu(opts[+b.dataset.more].more); }; });

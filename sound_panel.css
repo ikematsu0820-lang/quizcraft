@@ -1,9 +1,5 @@
-/* サウンド編集とデザインのサウンド — 場面の行と、音を選ぶシート（host_sound_library.js）
+/* サウンド編集（追加した音）とデザインのサウンド（セットごと）— 場面の行と、音を選ぶシート（host_sound_library.js）
  *   色・文字・角は style_app.css の決まり（--qc-* / --fs-* / --r-*）だけ。線の枠と破線は使わない */
-.snd-tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--qc-line); margin: 0 0 8px; }
-.snd-tab { height: 40px; padding: 0 2px; background: none; border: 0; border-radius: 0; color: var(--qc-sub); font: inherit; font-size: var(--fs-sm); cursor: pointer; }
-.snd-tab.on { color: var(--qc-text); font-weight: 500; box-shadow: inset 0 -2px 0 var(--qc-accent); }
-.snd-tab-n { margin-left: 6px; font-size: var(--fs-xs); color: var(--qc-sub); }
 .snd-list { display: flex; flex-direction: column; gap: 4px; padding-bottom: 24px; }
 .snd-group { font-size: var(--fs-xs); color: var(--qc-sub); padding: 12px 4px 4px; }
 .snd-group-gap { height: 8px; flex-shrink: 0; }

@@ -1,0 +1,36 @@
+# 作業用（dev・main には入れない）: claude/sound-per-set* に push すると音の試験を動かし、撮った画面と結果を claude/out-sound-* に戻す
+name: Sound per set
+on:
+  push:
+    branches: ['claude/sound-per-set*']
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Playwright を入れる
+        run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: 撮る
+        env:
+          PLAYWRIGHT: playwright
+        run: |
+          mkdir -p dev/tests/out
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          sleep 1
+          for t in sound_per_set sound_builtin_files creator_settings; do echo "== $t"; timeout 300 node dev/tests/$t.js 2>&1 | tail -40; echo "exit ${PIPESTATUS[0]}"; done > dev/tests/out/log.txt 2>&1 || true
+          cat dev/tests/out/log.txt
+      - name: 撮った画面を戻す
+        run: |
+          mkdir -p sndout && cp dev/tests/out/sps-* dev/tests/out/rs-4.png dev/tests/out/log.txt sndout/ 2>/dev/null || true
+          git config user.name "sound-shots" && git config user.email "sound-shots@users.noreply.github.com"
+          git checkout --orphan "sndout-${GITHUB_SHA::7}"
+          git rm -rq --cached . && git add sndout && git commit -qm "sound shots ${GITHUB_SHA::7}"
+          git push -q origin "HEAD:refs/heads/claude/out-sound-${GITHUB_SHA::7}"
