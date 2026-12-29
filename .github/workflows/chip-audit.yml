@@ -1,0 +1,32 @@
+# 作業用（dev・main には入れない）: claude/audit-chip* に push するとモニターの解答中の札と切り替え中を撮り、claude/out-chip-* に戻す
+name: Chip audit
+on:
+  push:
+    branches: ['claude/audit-chip*']
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Playwright を入れる
+        run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: 撮る
+        run: |
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          sleep 1
+          node dev/tests/chip_audit.js 2>&1 | tail -80 || true
+      - name: 撮った画面を戻す
+        run: |
+          mkdir -p chipout && cp -r dev/tests/out/chip/. chipout/
+          git config user.name "chip-audit" && git config user.email "chip-audit@users.noreply.github.com"
+          git checkout --orphan "chipout-${GITHUB_SHA::7}"
+          git rm -rq --cached . && git add chipout && git commit -qm "chip audit ${GITHUB_SHA::7}"
+          git push -q origin "HEAD:refs/heads/claude/out-chip-${GITHUB_SHA::7}"
