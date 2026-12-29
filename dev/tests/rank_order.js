@@ -68,7 +68,7 @@ const Q = { type: 'sort', rp: 'bet', bets: ['tan', 'wide', 'umaren', 'umatan', '
   for (const shown of [1, 2, 4]) {
     await m.evaluate(({ q, shown }) => { const V = window.App.Viewer; window.App.Ui.showView(window.App.Ui.views.viewerMain); V.config = { mode: 'normal', rpReveal: 'one', rpStake: 'stake' }; V.questions = [q]; V.roomId = 'R'; V.render({ step: 'standby', qIndex: 0 }); V.render({ step: 'reveal_correct', qIndex: 0, rpShown: shown, rpLen: 4, rpRest: 1 }); }, { q: Q, shown });
     await m.waitForTimeout(1200);
-    mon.push(await m.evaluate(() => { const rest = document.querySelector('.rp-rest'); const vis = [...document.querySelectorAll('#viewer-content div')].filter(d => /^\d$/.test((d.firstElementChild || {}).textContent || '') && d.children.length >= 2).map(d => d.children[d.children.length - 1].textContent.trim() || '□').join(''); return `${rest ? '4位以下' + rest.querySelectorAll('span').length : '4位以下なし'} 上位${vis}`; }));
+    mon.push(await m.evaluate(() => { const rest = document.querySelectorAll('.kb-rest .kb-row.on').length; const vis = [...document.querySelectorAll('.kb-top .kb-row')].map(r => ((r.querySelector('.kb-face b') || {}).textContent || '').trim() || '□').join(''); return `${rest ? '4位以下' + rest : '4位以下なし'} 上位${vis}`; /* 競馬は伏せた板（keiba_board.js — 2026-12-29 デザイン） */ }));
     await m.screenshot({ path: `${OUT}/rank-order-monitor-${shown}.png` });
   }
   await m.close();
