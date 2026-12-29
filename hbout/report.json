@@ -1,0 +1,946 @@
+{
+ "sort-none-pc-rules": {
+  "disp": "flex",
+  "cols": "none",
+  "h": 179,
+  "rows": [
+   {
+    "x": 343,
+    "y": 165,
+    "w": 534,
+    "h": 35,
+    "box": "29x29 r8px",
+    "kids": [
+     "sort-label:22x35",
+     "sort-text-input:392x23",
+     "sort-rank-box:29x29",
+     "cimg-btn:28x28(op0)",
+     "btn-remove-sort:16x20(op0)"
+    ]
+   },
+   {
+    "x": 343,
+    "y": 207,
+    "w": 534,
+    "h": 55,
+    "box": "29x29 r8px",
+    "kids": [
+     "sort-label:22x55",
+     "sort-text-input:392x45",
+     "sort-rank-box:29x29",
+     "cimg-btn:28x28(op0)",
+     "btn-remove-sort:16x20(op0)"
+    ]
+   },
+   {
+    "x": 343,
+    "y": 268,
+    "w": 534,
+    "h": 35,
+    "box": "29x29 r8px",
+    "kids": [
+     "sort-label:22x35",
+     "sort-text-input:392x23",
+     "sort-rank-box:29x29",
+     "cimg-btn:28x28(op0)",
+     "btn-remove-sort:16x20(op0)"
+    ]
+   },
+   {
+    "x": 343,
+    "y": 309,
+    "w": 534,
+    "h": 35,
+    "box": "29x29 r8px",
+    "kids": [
+     "sort-label:22x35",
+     "sort-text-input:392x23",
+     "sort-rank-box:29x29",
+     "cimg-btn:28x28(op0)",
+     "btn-remove-sort:16x20(op0)"
+    ]
+   }
+  ],
+  "hint": "正しい順にチェック",
+  "add": "＋ 項目を追加",
+  "reset": "順番をリセット",
+  "cv": "view cp-design cp-rules cp-on",
+  "sec": ""
+ },
+ "sort-none-pc-design": {
+  "disp": "flex",
+  "cols": "none",
+  "h": 179,
+  "rows": [
+   {
+    "x": 343,
+    "y": 173,
+    "w": 534,
+    "h": 35,
+    "box": "29x29 r8px",
+    "kids": [
+     "sort-label:22x35",
+     "sort-text-input:392x23",
+     "sort-rank-box:29x29",
+     "cimg-btn:28x28(op0)",
+     "btn-remove-sort:16x20(op0)"
+    ]
+   },
+   {
+    "x": 343,
+    "y": 215,
+    "w": 534,
+    "h": 55,
+    "box": "29x29 r8px",
+    "kids": [
+     "sort-label:22x55",
+     "sort-text-input:392x45",
+     "sort-rank-box:29x29",
+     "cimg-btn:28x28(op0)",
+     "btn-remove-sort:16x20(op0)"
+    ]
+   },
+   {
+    "x": 343,
+    "y": 276,
+    "w": 534,
+    "h": 35,
+    "box": "29x29 r8px",
+    "kids": [
+     "sort-label:22x35",
+     "sort-text-input:392x23",
+     "sort-rank-box:29x29",
+     "cimg-btn:28x28(op0)",
+     "btn-remove-sort:16x20(op0)"
+    ]
+   },
+   {
+    "x": 343,
+    "y": 317,
+    "w": 534,
+    "h": 35,
+    "box": "29x29 r8px",
+    "kids": [
+     "sort-label:22x35",
+     "sort-text-input:392x23",
+     "sort-rank-box:29x29",
+     "cimg-btn:28x28(op0)",
+     "btn-remove-sort:16x20(op0)"
+    ]
+   }
+  ],
+  "hint": "正しい順にチェック",
+  "add": "＋ 項目を追加",
+  "reset": "順番をリセット",
+  "cv": "view cp-design cp-on",
+  "sec": ""
+ },
+ "sort-none-sp-edit": {
+  "disp": "flex",
+  "cols": "none",
+  "h": 236,
+  "rows": [
+   {
+    "x": 16,
+    "y": 189,
+    "w": 358,
+    "h": 64,
+    "box": "34x34 r8px",
+    "kids": [
+     "sort-label:22x64",
+     "sort-text-input:268x60",
+     "sort-rank-box:34x34"
+    ]
+   },
+   {
+    "x": 16,
+    "y": 253,
+    "w": 358,
+    "h": 84,
+    "box": "34x34 r8px",
+    "kids": [
+     "sort-label:22x84",
+     "sort-text-input:268x80",
+     "sort-rank-box:34x34"
+    ]
+   },
+   {
+    "x": 16,
+    "y": 337,
+    "w": 358,
+    "h": 44,
+    "box": "34x34 r8px",
+    "kids": [
+     "sort-label:22x44",
+     "sort-text-input:268x40",
+     "sort-rank-box:34x34"
+    ]
+   },
+   {
+    "x": 16,
+    "y": 381,
+    "w": 358,
+    "h": 44,
+    "box": "34x34 r8px",
+    "kids": [
+     "sort-label:22x44",
+     "sort-text-input:268x40",
+     "sort-rank-box:34x34"
+    ]
+   }
+  ],
+  "hint": "",
+  "add": "",
+  "reset": "順番をリセット",
+  "cv": "view cm-on cm-edit cm-lt cm-hq cm-plain cs-pop-on",
+  "sec": ""
+ },
+ "sort-g32-pc-rules": {
+  "disp": "grid",
+  "cols": "263.891px 263.891px",
+  "h": 184,
+  "rows": [
+   {
+    "x": 343,
+    "y": 165,
+    "w": 264,
+    "h": 123,
+    "box": "29x29 r8px",
+    "kids": [
+     "sort-label:22x123",
+     "sort-text-input:122x68",
+     "sort-rank-box:29x29",
+     "cimg-btn:28x28(op0)",
+     "btn-remove-sort:16x20(op0)"
+    ]
+   },
+   {
+    "x": 613,
+    "y": 165,
+    "w": 264,
+    "h": 123,
+    "box": "29x29 r8px",
+    "kids": [
+     "sort-label:22x123",
+     "sort-text-input:122x113",
+     "sort-rank-box:29x29",
+     "cimg-btn:28x28(op0)",
+     "btn-remove-sort:16x20(op0)"
+    ]
+   },
+   {
+    "x": 343,
+    "y": 294,
+    "w": 264,
+    "h": 55,
+    "box": "29x29 r8px",
+    "kids": [
+     "sort-label:22x55",
+     "sort-text-input:122x45",
+     "sort-rank-box:29x29",
+     "cimg-btn:28x28(op0)",
+     "btn-remove-sort:16x20(op0)"
+    ]
+   },
+   {
+    "x": 613,
+    "y": 294,
+    "w": 264,
+    "h": 55,
+    "box": "29x29 r8px",
+    "kids": [
+     "sort-label:22x55",
+     "sort-text-input:122x45",
+     "sort-rank-box:29x29",
+     "cimg-btn:28x28(op0)",
+     "btn-remove-sort:16x20(op0)"
+    ]
+   }
+  ],
+  "hint": "正しい順にチェック",
+  "add": "＋ 項目を追加",
+  "reset": "順番をリセット",
+  "cv": "view cp-design cp-rules cp-on",
+  "sec": ""
+ },
+ "sort-g32-pc-design": {
+  "disp": "grid",
+  "cols": "263.891px 263.891px",
+  "h": 184,
+  "rows": [
+   {
+    "x": 343,
+    "y": 173,
+    "w": 264,
+    "h": 123,
+    "box": "29x29 r8px",
+    "kids": [
+     "sort-label:22x123",
+     "sort-text-input:122x68",
+     "sort-rank-box:29x29",
+     "cimg-btn:28x28(op0)",
+     "btn-remove-sort:16x20(op0)"
+    ]
+   },
+   {
+    "x": 613,
+    "y": 173,
+    "w": 264,
+    "h": 123,
+    "box": "29x29 r8px",
+    "kids": [
+     "sort-label:22x123",
+     "sort-text-input:122x113",
+     "sort-rank-box:29x29",
+     "cimg-btn:28x28(op0)",
+     "btn-remove-sort:16x20(op0)"
+    ]
+   },
+   {
+    "x": 343,
+    "y": 302,
+    "w": 264,
+    "h": 55,
+    "box": "29x29 r8px",
+    "kids": [
+     "sort-label:22x55",
+     "sort-text-input:122x45",
+     "sort-rank-box:29x29",
+     "cimg-btn:28x28(op0)",
+     "btn-remove-sort:16x20(op0)"
+    ]
+   },
+   {
+    "x": 613,
+    "y": 302,
+    "w": 264,
+    "h": 55,
+    "box": "29x29 r8px",
+    "kids": [
+     "sort-label:22x55",
+     "sort-text-input:122x45",
+     "sort-rank-box:29x29",
+     "cimg-btn:28x28(op0)",
+     "btn-remove-sort:16x20(op0)"
+    ]
+   }
+  ],
+  "hint": "正しい順にチェック",
+  "add": "＋ 項目を追加",
+  "reset": "順番をリセット",
+  "cv": "view cp-design cp-on",
+  "sec": ""
+ },
+ "sort-g32-sp-edit": {
+  "disp": "flex",
+  "cols": "none",
+  "h": 237,
+  "rows": [
+   {
+    "x": 16,
+    "y": 189,
+    "w": 358,
+    "h": 64,
+    "box": "34x34 r8px",
+    "kids": [
+     "sort-label:22x64",
+     "sort-text-input:268x60",
+     "sort-rank-box:34x34"
+    ]
+   },
+   {
+    "x": 16,
+    "y": 253,
+    "w": 358,
+    "h": 85,
+    "box": "34x34 r8px",
+    "kids": [
+     "sort-label:22x85",
+     "sort-text-input:268x81",
+     "sort-rank-box:34x34"
+    ]
+   },
+   {
+    "x": 16,
+    "y": 338,
+    "w": 358,
+    "h": 44,
+    "box": "34x34 r8px",
+    "kids": [
+     "sort-label:22x44",
+     "sort-text-input:268x40",
+     "sort-rank-box:34x34"
+    ]
+   },
+   {
+    "x": 16,
+    "y": 382,
+    "w": 358,
+    "h": 44,
+    "box": "34x34 r8px",
+    "kids": [
+     "sort-label:22x44",
+     "sort-text-input:268x40",
+     "sort-rank-box:34x34"
+    ]
+   }
+  ],
+  "hint": "",
+  "add": "",
+  "reset": "順番をリセット",
+  "cv": "view cm-on cm-edit cm-lt cm-hq cm-plain cs-pop-on",
+  "sec": ""
+ },
+ "hb-none-pc-rules": {
+  "disp": "flex",
+  "cols": "none",
+  "h": 200,
+  "rows": [
+   {
+    "x": 343,
+    "y": 223,
+    "w": 534,
+    "h": 34,
+    "box": "19x19 r8px",
+    "kids": [
+     "sort-label:22x34",
+     "sort-text-input:402x23",
+     "sort-rank-box:19x19",
+     "cimg-btn:28x28(op0)",
+     "btn-remove-sort:16x20(op0)"
+    ]
+   },
+   {
+    "x": 343,
+    "y": 263,
+    "w": 534,
+    "h": 55,
+    "box": "19x19 r8px",
+    "kids": [
+     "sort-label:22x55",
+     "sort-text-input:402x45",
+     "sort-rank-box:19x19",
+     "cimg-btn:28x28(op0)",
+     "btn-remove-sort:16x20(op0)"
+    ]
+   },
+   {
+    "x": 343,
+    "y": 324,
+    "w": 534,
+    "h": 34,
+    "box": "19x19 r8px",
+    "kids": [
+     "sort-label:22x34",
+     "sort-text-input:402x23",
+     "sort-rank-box:19x19",
+     "cimg-btn:28x28(op0)",
+     "btn-remove-sort:16x20(op0)"
+    ]
+   },
+   {
+    "x": 343,
+    "y": 364,
+    "w": 534,
+    "h": 34,
+    "box": "19x19 r8px",
+    "kids": [
+     "sort-label:22x34",
+     "sort-text-input:402x23",
+     "sort-rank-box:19x19",
+     "cimg-btn:28x28(op0)",
+     "btn-remove-sort:16x20(op0)"
+    ]
+   },
+   {
+    "x": 343,
+    "y": 404,
+    "w": 534,
+    "h": 34,
+    "box": "19x19 r8px",
+    "kids": [
+     "sort-label:22x34",
+     "sort-text-input:402x23",
+     "sort-rank-box:19x19",
+     "cimg-btn:28x28(op0)",
+     "btn-remove-sort:16x20(op0)"
+    ]
+   },
+   {
+    "x": 343,
+    "y": 444,
+    "w": 534,
+    "h": 34,
+    "box": "19x19 r8px",
+    "kids": [
+     "sort-label:22x34",
+     "sort-text-input:402x23",
+     "sort-rank-box:19x19",
+     "cimg-btn:28x28(op0)",
+     "btn-remove-sort:16x20(op0)"
+    ]
+   }
+  ],
+  "hint": "当たりを上から順にチェック",
+  "add": "＋ 候補を追加",
+  "reset": "順番をリセット",
+  "cv": "view cp-design cp-rules cp-on",
+  "sec": ""
+ },
+ "hb-none-pc-design": {
+  "disp": "flex",
+  "cols": "none",
+  "h": 200,
+  "rows": [
+   {
+    "x": 343,
+    "y": 231,
+    "w": 534,
+    "h": 34,
+    "box": "19x19 r8px",
+    "kids": [
+     "sort-label:22x34",
+     "sort-text-input:402x23",
+     "sort-rank-box:19x19",
+     "cimg-btn:28x28(op0)",
+     "btn-remove-sort:16x20(op0)"
+    ]
+   },
+   {
+    "x": 343,
+    "y": 271,
+    "w": 534,
+    "h": 55,
+    "box": "19x19 r8px",
+    "kids": [
+     "sort-label:22x55",
+     "sort-text-input:402x45",
+     "sort-rank-box:19x19",
+     "cimg-btn:28x28(op0)",
+     "btn-remove-sort:16x20(op0)"
+    ]
+   },
+   {
+    "x": 343,
+    "y": 332,
+    "w": 534,
+    "h": 34,
+    "box": "19x19 r8px",
+    "kids": [
+     "sort-label:22x34",
+     "sort-text-input:402x23",
+     "sort-rank-box:19x19",
+     "cimg-btn:28x28(op0)",
+     "btn-remove-sort:16x20(op0)"
+    ]
+   },
+   {
+    "x": 343,
+    "y": 372,
+    "w": 534,
+    "h": 34,
+    "box": "19x19 r8px",
+    "kids": [
+     "sort-label:22x34",
+     "sort-text-input:402x23",
+     "sort-rank-box:19x19",
+     "cimg-btn:28x28(op0)",
+     "btn-remove-sort:16x20(op0)"
+    ]
+   },
+   {
+    "x": 343,
+    "y": 412,
+    "w": 534,
+    "h": 34,
+    "box": "19x19 r8px",
+    "kids": [
+     "sort-label:22x34",
+     "sort-text-input:402x23",
+     "sort-rank-box:19x19",
+     "cimg-btn:28x28(op0)",
+     "btn-remove-sort:16x20(op0)"
+    ]
+   },
+   {
+    "x": 343,
+    "y": 452,
+    "w": 534,
+    "h": 34,
+    "box": "19x19 r8px",
+    "kids": [
+     "sort-label:22x34",
+     "sort-text-input:402x23",
+     "sort-rank-box:19x19",
+     "cimg-btn:28x28(op0)",
+     "btn-remove-sort:16x20(op0)"
+    ]
+   }
+  ],
+  "hint": "当たりを上から順にチェック",
+  "add": "＋ 候補を追加",
+  "reset": "順番をリセット",
+  "cv": "view cp-design cp-on",
+  "sec": ""
+ },
+ "hb-none-sp-edit": {
+  "disp": "flex",
+  "cols": "none",
+  "h": 341,
+  "rows": [
+   {
+    "x": 16,
+    "y": 265,
+    "w": 358,
+    "h": 64,
+    "box": "34x34 r8px",
+    "kids": [
+     "sort-label:22x64",
+     "sort-text-input:268x60",
+     "sort-rank-box:34x34"
+    ]
+   },
+   {
+    "x": 16,
+    "y": 329,
+    "w": 358,
+    "h": 84,
+    "box": "34x34 r8px",
+    "kids": [
+     "sort-label:22x84",
+     "sort-text-input:268x80",
+     "sort-rank-box:34x34"
+    ]
+   },
+   {
+    "x": 16,
+    "y": 413,
+    "w": 358,
+    "h": 44,
+    "box": "34x34 r8px",
+    "kids": [
+     "sort-label:22x44",
+     "sort-text-input:268x40",
+     "sort-rank-box:34x34"
+    ]
+   },
+   {
+    "x": 16,
+    "y": 457,
+    "w": 358,
+    "h": 44,
+    "box": "34x34 r8px",
+    "kids": [
+     "sort-label:22x44",
+     "sort-text-input:268x40",
+     "sort-rank-box:34x34"
+    ]
+   },
+   {
+    "x": 16,
+    "y": 501,
+    "w": 358,
+    "h": 44,
+    "box": "34x34 r8px",
+    "kids": [
+     "sort-label:22x44",
+     "sort-text-input:268x40",
+     "sort-rank-box:34x34"
+    ]
+   },
+   {
+    "x": 16,
+    "y": 545,
+    "w": 358,
+    "h": 61,
+    "box": "34x34 r8px",
+    "kids": [
+     "sort-label:22x61",
+     "sort-text-input:268x57",
+     "sort-rank-box:34x34"
+    ]
+   }
+  ],
+  "hint": "",
+  "add": "",
+  "reset": "順番をリセット",
+  "cv": "view cm-on cm-edit cm-lt cm-hq cm-plain cs-pop-on",
+  "sec": ""
+ },
+ "hb-g32-pc-rules": {
+  "disp": "grid",
+  "cols": "263.891px 263.891px",
+  "h": 200,
+  "rows": [
+   {
+    "x": 343,
+    "y": 223,
+    "w": 264,
+    "h": 123,
+    "box": "19x19 r8px",
+    "kids": [
+     "sort-label:22x123",
+     "sort-text-input:133x68",
+     "sort-rank-box:19x19",
+     "cimg-btn:28x28(op0)",
+     "btn-remove-sort:16x20(op0)"
+    ]
+   },
+   {
+    "x": 613,
+    "y": 223,
+    "w": 264,
+    "h": 123,
+    "box": "19x19 r8px",
+    "kids": [
+     "sort-label:22x123",
+     "sort-text-input:133x113",
+     "sort-rank-box:19x19",
+     "cimg-btn:28x28(op0)",
+     "btn-remove-sort:16x20(op0)"
+    ]
+   },
+   {
+    "x": 343,
+    "y": 352,
+    "w": 264,
+    "h": 55,
+    "box": "19x19 r8px",
+    "kids": [
+     "sort-label:22x55",
+     "sort-text-input:133x45",
+     "sort-rank-box:19x19",
+     "cimg-btn:28x28(op0)",
+     "btn-remove-sort:16x20(op0)"
+    ]
+   },
+   {
+    "x": 613,
+    "y": 352,
+    "w": 264,
+    "h": 55,
+    "box": "19x19 r8px",
+    "kids": [
+     "sort-label:22x55",
+     "sort-text-input:133x45",
+     "sort-rank-box:19x19",
+     "cimg-btn:28x28(op0)",
+     "btn-remove-sort:16x20(op0)"
+    ]
+   },
+   {
+    "x": 343,
+    "y": 413,
+    "w": 264,
+    "h": 100,
+    "box": "19x19 r8px",
+    "kids": [
+     "sort-label:22x100",
+     "sort-text-input:133x45",
+     "sort-rank-box:19x19",
+     "cimg-btn:28x28(op0)",
+     "btn-remove-sort:16x20(op0)"
+    ]
+   },
+   {
+    "x": 613,
+    "y": 413,
+    "w": 264,
+    "h": 100,
+    "box": "19x19 r8px",
+    "kids": [
+     "sort-label:22x100",
+     "sort-text-input:133x90",
+     "sort-rank-box:19x19",
+     "cimg-btn:28x28(op0)",
+     "btn-remove-sort:16x20(op0)"
+    ]
+   }
+  ],
+  "hint": "当たりを上から順にチェック",
+  "add": "＋ 候補を追加",
+  "reset": "順番をリセット",
+  "cv": "view cp-design cp-rules cp-on",
+  "sec": ""
+ },
+ "hb-g32-pc-design": {
+  "disp": "grid",
+  "cols": "263.891px 263.891px",
+  "h": 200,
+  "rows": [
+   {
+    "x": 343,
+    "y": 231,
+    "w": 264,
+    "h": 123,
+    "box": "19x19 r8px",
+    "kids": [
+     "sort-label:22x123",
+     "sort-text-input:133x68",
+     "sort-rank-box:19x19",
+     "cimg-btn:28x28(op0)",
+     "btn-remove-sort:16x20(op0)"
+    ]
+   },
+   {
+    "x": 613,
+    "y": 231,
+    "w": 264,
+    "h": 123,
+    "box": "19x19 r8px",
+    "kids": [
+     "sort-label:22x123",
+     "sort-text-input:133x113",
+     "sort-rank-box:19x19",
+     "cimg-btn:28x28(op0)",
+     "btn-remove-sort:16x20(op0)"
+    ]
+   },
+   {
+    "x": 343,
+    "y": 360,
+    "w": 264,
+    "h": 55,
+    "box": "19x19 r8px",
+    "kids": [
+     "sort-label:22x55",
+     "sort-text-input:133x45",
+     "sort-rank-box:19x19",
+     "cimg-btn:28x28(op0)",
+     "btn-remove-sort:16x20(op0)"
+    ]
+   },
+   {
+    "x": 613,
+    "y": 360,
+    "w": 264,
+    "h": 55,
+    "box": "19x19 r8px",
+    "kids": [
+     "sort-label:22x55",
+     "sort-text-input:133x45",
+     "sort-rank-box:19x19",
+     "cimg-btn:28x28(op0)",
+     "btn-remove-sort:16x20(op0)"
+    ]
+   },
+   {
+    "x": 343,
+    "y": 421,
+    "w": 264,
+    "h": 100,
+    "box": "19x19 r8px",
+    "kids": [
+     "sort-label:22x100",
+     "sort-text-input:133x45",
+     "sort-rank-box:19x19",
+     "cimg-btn:28x28(op0)",
+     "btn-remove-sort:16x20(op0)"
+    ]
+   },
+   {
+    "x": 613,
+    "y": 421,
+    "w": 264,
+    "h": 100,
+    "box": "19x19 r8px",
+    "kids": [
+     "sort-label:22x100",
+     "sort-text-input:133x90",
+     "sort-rank-box:19x19",
+     "cimg-btn:28x28(op0)",
+     "btn-remove-sort:16x20(op0)"
+    ]
+   }
+  ],
+  "hint": "当たりを上から順にチェック",
+  "add": "＋ 候補を追加",
+  "reset": "順番をリセット",
+  "cv": "view cp-design cp-on",
+  "sec": ""
+ },
+ "hb-g32-sp-edit": {
+  "disp": "flex",
+  "cols": "none",
+  "h": 341,
+  "rows": [
+   {
+    "x": 16,
+    "y": 265,
+    "w": 358,
+    "h": 64,
+    "box": "34x34 r8px",
+    "kids": [
+     "sort-label:22x64",
+     "sort-text-input:268x60",
+     "sort-rank-box:34x34"
+    ]
+   },
+   {
+    "x": 16,
+    "y": 329,
+    "w": 358,
+    "h": 84,
+    "box": "34x34 r8px",
+    "kids": [
+     "sort-label:22x84",
+     "sort-text-input:268x80",
+     "sort-rank-box:34x34"
+    ]
+   },
+   {
+    "x": 16,
+    "y": 413,
+    "w": 358,
+    "h": 44,
+    "box": "34x34 r8px",
+    "kids": [
+     "sort-label:22x44",
+     "sort-text-input:268x40",
+     "sort-rank-box:34x34"
+    ]
+   },
+   {
+    "x": 16,
+    "y": 457,
+    "w": 358,
+    "h": 44,
+    "box": "34x34 r8px",
+    "kids": [
+     "sort-label:22x44",
+     "sort-text-input:268x40",
+     "sort-rank-box:34x34"
+    ]
+   },
+   {
+    "x": 16,
+    "y": 501,
+    "w": 358,
+    "h": 44,
+    "box": "34x34 r8px",
+    "kids": [
+     "sort-label:22x44",
+     "sort-text-input:268x40",
+     "sort-rank-box:34x34"
+    ]
+   },
+   {
+    "x": 16,
+    "y": 545,
+    "w": 358,
+    "h": 61,
+    "box": "34x34 r8px",
+    "kids": [
+     "sort-label:22x61",
+     "sort-text-input:268x57",
+     "sort-rank-box:34x34"
+    ]
+   }
+  ],
+  "hint": "",
+  "add": "",
+  "reset": "順番をリセット",
+  "cv": "view cm-on cm-edit cm-lt cm-hq cm-plain cs-pop-on",
+  "sec": ""
+ }
+}
