@@ -1,0 +1,16 @@
+new-m390 一覧: {"#cs-screen .cs-newbar":"y723 h121 w390","#cs-screen .cs-send":"出ていない","#cs-screen .pp-del":"出ていない","#cs-screen .cs-card":"y61 h106 w388","#cs-screen .cs-card:nth-child(2)":"y167 h106 w388"}
+new-m390 選択0: {"#cs-screen .cs-newbar":"y775 h69 w390","#cs-screen .cs-send":"y786 h48 w175 隠","#cs-screen .pp-del":"y786 h48 w175 隠","#cs-screen .cs-card":"y61 h106 w388","#cs-screen .cs-card:nth-child(2)":"y167 h106 w388"}
+new-m390 選択2: {"#cs-screen .cs-newbar":"y775 h69 w390","#cs-screen .cs-send":"y786 h48 w175","#cs-screen .pp-del":"y786 h48 w175","#cs-screen .cs-card":"y61 h106 w388","#cs-screen .cs-card:nth-child(2)":"y167 h106 w388"}
+new-m375 一覧: {"#cs-screen .cs-newbar":"y546 h121 w375","#cs-screen .cs-send":"出ていない","#cs-screen .pp-del":"出ていない","#cs-screen .cs-card":"y61 h132 w373","#cs-screen .cs-card:nth-child(2)":"y193 h132 w373"}
+new-m375 選択0: {"#cs-screen .cs-newbar":"y598 h69 w375","#cs-screen .cs-send":"y609 h48 w168 隠","#cs-screen .pp-del":"y609 h48 w168 隠","#cs-screen .cs-card":"y61 h132 w373","#cs-screen .cs-card:nth-child(2)":"y193 h132 w373"}
+new-m375 選択2: {"#cs-screen .cs-newbar":"y598 h69 w375","#cs-screen .cs-send":"y609 h48 w168","#cs-screen .pp-del":"y609 h48 w168","#cs-screen .cs-card":"y61 h132 w373","#cs-screen .cs-card:nth-child(2)":"y193 h132 w373"}
+new-p1280 新しい問題: {"#cp-center-head":"y80 h36 w562","#cp-ins":"出ていない","#question-text":"y151 h24 w448","#cp-qlist":"y134 h554 w275",".pp-pcbar":"出ていない"}
+new-p1280 開いた問題: {"#cp-center-head":"y80 h36 w562","#cp-ins":"y80 h36 w36","#question-text":"y151 h49 w448","#cp-qlist":"y134 h510 w275",".pp-pcbar":"出ていない"}
+new-p1280 ＋の後: {"#cp-center-head":"y80 h36 w562","#cp-ins":"出ていない","#question-text":"y151 h24 w448","#cp-qlist":"y134 h554 w275",".pp-pcbar":"出ていない"}
+new-p1280 選択0: {"#cp-center-head":"y80 h36 w562","#cp-ins":"出ていない","#question-text":"y151 h24 w448","#cp-qlist":"y134 h602 w275",".pp-pcbar":"y744 h40 w267"}
+new-p1280 選択2: {"#cp-center-head":"y80 h36 w562","#cp-ins":"出ていない","#question-text":"y151 h24 w448","#cp-qlist":"y134 h602 w275",".pp-pcbar":"y744 h40 w267"}
+new-p1920 新しい問題: {"#cp-center-head":"y80 h36 w1202","#cp-ins":"出ていない","#question-text":"y166 h43 w849","#cp-qlist":"y134 h834 w275",".pp-pcbar":"出ていない"}
+new-p1920 開いた問題: {"#cp-center-head":"y80 h36 w1202","#cp-ins":"y80 h36 w36","#question-text":"y166 h85 w849","#cp-qlist":"y134 h790 w275",".pp-pcbar":"出ていない"}
+new-p1920 ＋の後: {"#cp-center-head":"y80 h36 w1202","#cp-ins":"出ていない","#question-text":"y166 h43 w849","#cp-qlist":"y134 h834 w275",".pp-pcbar":"出ていない"}
+new-p1920 選択0: {"#cp-center-head":"y80 h36 w1202","#cp-ins":"出ていない","#question-text":"y166 h43 w849","#cp-qlist":"y134 h882 w275",".pp-pcbar":"y1024 h40 w267"}
+new-p1920 選択2: {"#cp-center-head":"y80 h36 w1202","#cp-ins":"出ていない","#question-text":"y166 h43 w849","#cp-qlist":"y134 h882 w275",".pp-pcbar":"y1024 h40 w267"}
