@@ -122,6 +122,8 @@
     box-shadow: 0 2cqh 6cqh rgba(0,0,0,0.7);
     animation: pbvQIn 0.35s cubic-bezier(0.2, 1.3, 0.4, 1) both;
 }
+/* 問題を出している間は、後ろの盤を隠す（選んだマスの印が枠の外にのぞいた）。場所はそのまま */
+.pbv:has(> .pbv-qcard:not(.mini)) > :is(.pbv-grid, .pbv-legend) { visibility: hidden; }
 @keyframes pbvQIn { from { transform: scale(0.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 .pbv-qtext { color: inherit; font-weight: 900; font-size: 9.5cqh; line-height: 1.35; text-align: center; text-shadow: 0 0.3cqh 0.6cqh rgba(0,0,0,0.6); word-break: break-word; }
 /* 不正解のあと（同じ問題で次の人が答える）は、盤面を隠さないよう上の題の帯に縮める */
