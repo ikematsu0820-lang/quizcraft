@@ -1,0 +1,58 @@
+# 作業用（dev・main には入れない）: パネルの入口「1対1／1対多」の案の確かめ。今（dev）と案の作る画面を撮って claude/out-<sha> に戻す
+name: Panel two forms check
+on:
+  push:
+    branches: ['claude/panel-two-forms-2']
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with:
+          ref: dev
+          path: before
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Playwright を入れる
+        run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: 動かす
+        env:
+          PLAYWRIGHT: playwright
+        run: |
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          (cd before && python3 -m http.server 8766 >/dev/null 2>&1 &)
+          sleep 1
+          mkdir -p dev/tests/out
+          : > dev/tests/out/log.txt
+          echo "=== now" >> dev/tests/out/log.txt
+          APP_URL=http://127.0.0.1:8766/index.html TAG=now timeout 300 node dev/tests/panel_two_forms_shots.js >> dev/tests/out/log.txt 2>&1 || echo "EXIT $?" >> dev/tests/out/log.txt
+          if [ -f dev/tests/.tf-new ]; then
+            echo "=== new" >> dev/tests/out/log.txt
+            TAG=new timeout 300 node dev/tests/panel_two_forms_shots.js >> dev/tests/out/log.txt 2>&1 || echo "EXIT $?" >> dev/tests/out/log.txt
+            for t in $(cat dev/tests/.tf-new); do
+              echo "=== $t" >> dev/tests/out/log.txt
+              timeout 300 node dev/tests/$t.js 2>&1 | tail -15 >> dev/tests/out/log.txt || echo "EXIT $?" >> dev/tests/out/log.txt
+            done
+            node dev/tests/style_guard.js >> dev/tests/out/log.txt 2>&1 || true
+            node dev/tests/ui_guard.js >> dev/tests/out/log.txt 2>&1 || true
+          fi
+          if [ -f dev/tests/.tf-ci ]; then
+            kill %1 2>/dev/null; pkill -f "http.server 8765" || true; sleep 1
+            echo "=== ci" >> dev/tests/out/log.txt
+            bash dev/tests/ci.sh 2>&1 | grep -v "^OK " >> dev/tests/out/log.txt || true
+          fi
+      - name: 戻す
+        if: always()
+        run: |
+          mkdir -p tfout && cp dev/tests/out/log.txt tfout/ 2>/dev/null; cp dev/tests/out/tf-*.png tfout/ 2>/dev/null || true
+          git config user.name "tf-check" && git config user.email "tf-check@users.noreply.github.com"
+          git checkout --orphan "tfout-${GITHUB_SHA::7}"
+          git rm -rq --cached . && git add tfout && git commit -qm "panel two forms ${GITHUB_SHA::7}"
+          git push -q origin "HEAD:refs/heads/claude/out-${GITHUB_SHA::7}"
