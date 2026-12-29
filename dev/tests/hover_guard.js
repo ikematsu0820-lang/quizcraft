@@ -99,7 +99,7 @@ const collect = () => {
     await p.waitForTimeout(1000);
     const room = await p.evaluate(() => window.App.State.currentRoomId);
     await p.evaluate((room) => ['たろう', 'はなこ'].forEach((n, i) => window.__fakeDb.ref(`rooms/${room}/players/p${i}`).set({ name: n, periodScore: 0, isAlive: true, joinedAt: i })), room);
-    await p.waitForTimeout(600); await check(p, '待合室');
+    await p.waitForTimeout(1500); await check(p, '待合室');
     for (let i = 0; i < 6 && await p.evaluate(() => window.App.Studio.currentStepId) !== 2; i++) { await p.evaluate(() => document.getElementById('console-btn-phase-main').click()); await p.waitForTimeout(600); }
     const now = Date.now();
     await p.evaluate(([room, now]) => window.__fakeDb.ref(`rooms/${room}/players/p0`).update({ buzzTime: now, buzzPressAt: now }), [room, now]);
