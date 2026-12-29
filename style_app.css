@@ -22,6 +22,7 @@
     --qc-accent: #c9a24a;
     --qc-accent-ink: #1a1408;
     --qc-accent-soft: rgba(201, 162, 74, 0.14);
+    --qc-hover: rgba(255, 255, 255, 0.07); /* PCで乗せた時の薄い地（選んだ印より1段薄く）*/
     --qc-good: #22c55e;
     --qc-bad: #ef4444;
 }
@@ -101,11 +102,10 @@
     box-shadow: none !important;
     color: var(--rf-text);
 }
-.header-back-btn:hover, .ps-back:hover, .cm-ghost-btn:hover, .sm-pc-btn:hover, .cp-preview-btn:hover,
+.cm-ghost-btn:hover, .sm-pc-btn:hover, .cp-preview-btn:hover,
 #creator-inline-save-btn:hover { background: var(--rf-s3) !important; }
 /* 戻る・ログアウトは文字だけ（画面の上の端に置く物） */
 .header-back-btn { background: transparent !important; color: var(--rf-sub) !important; padding-left: 8px !important; padding-right: 8px !important; }
-.header-back-btn:hover { color: var(--rf-text) !important; background: var(--rf-s2) !important; }
 .header-back-btn.btn-logout { color: #f87171 !important; }
 /* 司会者の脇の操作（取り消す・スマホだけに切り替え・セットを切り替え・途中経過）— 色は文字だけに残す */
 /* 「先に正解を表示」など、主役の下の2番目のボタン */
@@ -543,7 +543,7 @@ body.cs-on #cs-screen .cs-undo {
 :is(#host-main-menu-view, #select-type-view, #saved-items-view, #public-sets-view, #sound-library-view, #creator-view, #host-control-view) .header-back-btn:not(.btn-logout):hover,
 :is(#cs-screen, #cm-edit-head) .qc-back:hover {
     color: var(--qc-text) !important;
-    background: rgba(255, 255, 255, 0.05) !important;
+    background: var(--qc-hover) !important;
 }
 /* 台本の形の戻るも同じ形に（‹ と行き先の名前） */
 #cs-screen .cs-back {
@@ -878,6 +878,25 @@ html body :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-mai
     /*   入れた画像（.has）はいつも見せる（行の中の画像まで乗せるまで隠れて、入れたことに気づけなかった 2026-12-22 持ち主の報告）。画像の × だけ乗せた時 */
     #creator-view.cp-on :is(.choice-row, .sort-row, .multi-row, .assoc-row) :is(.cimg-btn:not(.has), .choice-frame > button:not(.has), [class^="btn-remove"], .cimg-x) { opacity: 0; transition: opacity 0.12s; }
     #creator-view.cp-on :is(.choice-row, .sort-row, .multi-row, .assoc-row):is(:hover, :focus-within) :is(.cimg-btn, .choice-frame > button, [class^="btn-remove"], .cimg-x) { opacity: 1; }
+}
+
+/* ---------- 乗せた時の地（2026-12-29 持ち主「文字の上に持ってくると、薄っすら押せそうと伝わるUI」。POLICY 3） ----------
+ *   PC（マウスのある画面）だけ。押せる物は、乗せると見た目が変わる。スマホは押した時の今の見え方のまま。
+ *   文字だけの物 = 角8pxの薄い地（--qc-hover）＋文字を1段明るく。余白のない物は地を外へ4px（位置は変えない）。
+ *   塗りのある物 = 1段明るく。選んでいる物・スイッチの行・モニターの見本には出さない。
+ *   新しい押せる物はここの一覧に足す（dev/tests/hover_guard.js が乗せても変わらない物を数える） */
+@media (hover: hover) and (min-width: 768px) {
+    :is(#host-main-menu-view, #select-type-view, #saved-items-view, #public-sets-view, #sound-library-view, #creator-view, #host-control-view, #ps-overlay, .qd-ov)
+    :is(.ps-back, #creator-back-btn, #cp-pick, .cp-empty-add, .cp-tab, .creator-rules-subtab-btn, #creator-preview-slide-tabs button, .design-subtab-btn,
+        .ds-pick, .ds-seg button, .rp-pick, .rp-tile, .rp-step, #creator-options-extra summary, #creator-set-title, .seg-ctl button, .pb-del,
+        #dash-new-folder, #dash-sort button, #dash-folder-bar button, .dash-folder, .dash-list-item, .snd-tab, .snd-row-main,
+        .hc-btn, .hl-code, #host-lobby .hl-seg button, .qd-btn.qd-plain):not(:disabled, .on, .cp-tab-on, [aria-checked="true"], #creator-monitor-preview *):hover {
+        background-color: var(--qc-hover); color: var(--qc-text); border-radius: var(--r-ctl, 8px); transition: background-color 0.12s, color 0.12s;
+    }
+    :is(#creator-view) :is(.creator-rules-subtab-btn, #creator-preview-slide-tabs button, #creator-set-title, .pb-del, .cp-tab):not(.on, .cp-tab-on):hover { box-shadow: 0 0 0 4px var(--qc-hover); }
+    :is(#host-main-menu-view, #public-sets-view, #sound-library-view, #creator-view, #host-control-view, #ps-overlay)
+    :is(.qc-row-btn, #public-set-sort button, .ps-opt, .qimg-add, #choice-add-btn, .pbg-cell, .pbg-addout, .cimg-btn, #pb-paste-btn,
+        .hl-back, .hl-share, .hl-guide-link, #console-participants-toggle, #hc-more, #hc-back, .snd-play, .desk-row, #hc-judge button):not(:disabled, .on, #creator-monitor-preview *):hover { filter: brightness(1.25); }
 }
 
 /* ルール設定の画面の見出し */
@@ -1316,7 +1335,7 @@ body.cs-popping { overflow: hidden; }
 .cs-ins svg { width: 22px; height: 22px; }
 .cs-ins.hidden { display: none; }
 #cp-center-head #cp-ins { width: 36px; height: 36px; margin-left: 4px; border-radius: var(--r-ctl, 8px); }
-#cp-center-head #cp-ins:hover { background: var(--qc-s2); }
+#cp-center-head #cp-ins:hover { background: var(--qc-hover); }
 /* 下の帯: 上の段は 問題作成・保存、下の段は まとめ作成・他セットから追加を半分ずつ（片方だけなら横いっぱい） */
 .cs-newbar .cs-new { flex: 1 1 calc(100% - 104px); }
 .cs-newbar .cs-barpaste { flex: 1 0 calc(50% - 4px); }
@@ -1340,7 +1359,6 @@ body.cs-popping { overflow: hidden; }
 #cs-screen .cs-card.cs-picked .cs-card-in { background: linear-gradient(var(--qc-accent-soft), var(--qc-accent-soft)) var(--qc-bg); }
 /* PC: 一覧の見出しの右に「選ぶ」。選んでいる間は行の頭に丸、下は「別のセットへ」だけ */
 .cp-pick { flex: none; min-height: 32px; padding: 0 10px; border: none; border-radius: var(--r-ctl, 8px); background: none; color: var(--qc-sub); font: 400 var(--fs-sm) var(--cs-body); cursor: pointer; }
-.cp-pick:hover { background: var(--qc-s2); color: var(--qc-text); }
 .cp-pick.hidden, .cp-send.hidden, #sm-pc-btn.hidden { display: none; }
 #cp-left.cp-picking :is(#cp-new-btn, #cp-bulk-btn, #sm-pc-btn, .cm-handle, .cm-qdel, #cp-undo) { display: none; }
 #cp-left.cp-picking .cp-qrow { cursor: pointer; }
