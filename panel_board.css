@@ -131,6 +131,9 @@
 .pbv-qcard.mini { top: 3cqh; bottom: auto; left: 4%; right: 4%; flex-direction: row; justify-content: flex-start; align-items: center; gap: 2cqw; padding: 1.4cqh 2.4cqw; animation: none; background: rgba(10, 20, 48, 0.94); color: #fff; }
 .pbv-qcard.mini .pbv-qtext { font-size: 3.6cqh; text-align: left; }
 .pbv-qcard.mini .pbv-qimg { display: none; }
+/* 画像だけの問題は枠いっぱいに（縦横の比は保つ）。不正解のあとの細い帯では小さく（字が無いので画像を残す） */
+.pbv-qcard.imgonly .pbv-qimg { max-height: 100%; }
+.pbv-qcard.mini.imgonly .pbv-qimg { display: block; max-height: 9cqh; margin: 0; }
 
 /* ---------- 回答者画面 ---------- */
 #player-panelboard { display: flex; flex-direction: column; gap: 8px; flex: 1; min-height: 0; }
