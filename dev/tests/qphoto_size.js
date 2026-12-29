@@ -1,7 +1,7 @@
 // 見張り: モニターの問題の写真は枠の残りいっぱい（2026-12-30 持ち主「画面に対して画像が小さい」— 前は画面の高さの32%まで）
 //   1920×1080 と 1280×800（16:10 で上下に帯）で、写真の高さを舞台の高さに対する割合で測る。
 //   ・題名＋写真だけ 60%以上・題名なし写真だけ 68%以上・写真＋問題文 52%以上（縦長の写真）
-//   ・択一・並べ替え 38%以上で選択肢は2列・〇✕ 40%以上・文字の横 60%以上
+//   ・択一・並べ替え 38%以上で選択肢は2列・選択肢8つでも 28%以上（前と同じくらい）・〇✕ 40%以上・文字の横 60%以上
 //   ・枠・写真・選択肢が舞台からはみ出さない／文字だけの問題の枠は前の大きさ（50vh）のまま
 //   ・答え合わせのぼかし・拡大の入れ物は写真と同じ大きさ（拡大が写真の外に出ない）
 const path = require('path'); const fs = require('fs');
@@ -19,6 +19,7 @@ const SC = [
   ['択一', 38, { type: 'choice', q: 'この人は誰？', image: TALL, c: C4, correct: [0] }],
   ['並べ替え', 38, { type: 'sort', q: '古い順に並べよ', image: WIDE, c: ['平安', '縄文', '江戸', '鎌倉'], correct: [1, 0, 3, 2] }],
   ['〇✕', 40, { type: 'choice', ox: true, q: 'この建物はフランスにある', image: WIDE, c: ['〇', '✕'], correct: [0] }],
+  ['択一8つ', 28, { type: 'choice', q: 'この人は誰？', image: TALL, c: ['一', '二', '三', '四', '五', '六', '七', '八'], correct: [0] }],
   ['文字の横', 60, { type: 'free_oral', q: 'この人は誰？', image: TALL }, { qImgLayout: 'side' }],
   ['前の大きく', 52, { type: 'free_oral', q: 'この人は誰？', image: TALL }, { qImgLayout: 'big', qImgSize: 'small' }],
 ];
@@ -49,7 +50,7 @@ const SC = [
         out: !(inside(qa) && inside(ca) && inside(ir)) || (ir && qa && (ir.bottom > qa.bottom + 1 || ir.top < qa.top - 1)),
         cols: ca2 ? getComputedStyle(ca2).gridTemplateColumns.split(' ').filter(Boolean).length : 0,
         ratio: ir && img.naturalWidth ? Math.abs(ir.width / ir.height - img.naturalWidth / img.naturalHeight) < 0.02 : false,
-        qaH: qa ? Math.round(qa.height) : 0, wrapSame: wrap && ir ? Math.abs(wrap.width - ir.width) <= 2 && Math.abs(wrap.height - ir.height) <= 2 : null,
+        qaH: qa ? Math.round(qa.height) : 0, wrapSame: wrap && img ? Math.abs(wrap.width - img.offsetWidth) <= 2 && Math.abs(wrap.height - img.offsetHeight) <= 2 : null,
       };
     }, [q, design, st]);
     const res = [];

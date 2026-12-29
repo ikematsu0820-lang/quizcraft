@@ -2408,8 +2408,9 @@ window.App.Viewer = {
             contentBox.style.alignItems = 'center';
 
             // 写真のある時は、問題の枠が選択肢の残りの高さを全部使う（写真は枠の残りいっぱい — style_common.css .qimg-slot）
+            //   選択肢が多い時も枠は画面の半分を残し、足りない分は選択肢の行が縮む
             const photoQ = !isRow && !!q.image;
-            const qAreaStyle = isRow ? rowQStyle : ` width:96%;${pos === 'top' ? ' margin-top:3cqh;' : ''}${photoQ ? ' flex:1 1 0; min-height:0; margin-bottom:2cqh; box-sizing:border-box;' : qBoxSizeStyle}`; // 上に置く時は上の端から少し離す（上の札をやめて枠が端にくっついた 2026-12-28 持ち主）
+            const qAreaStyle = isRow ? rowQStyle : ` width:96%;${pos === 'top' ? ' margin-top:3cqh;' : ''}${photoQ ? ' flex:1 1 0; min-height:50cqh; margin-bottom:2cqh; box-sizing:border-box;' : qBoxSizeStyle}`; // 上に置く時は上の端から少し離す（上の札をやめて枠が端にくっついた 2026-12-28 持ち主）
             // 文字の大きさを決めていない時、長い問題文は小さめに（選択肢の4つ目が下で切れていた）
             const qLen = String(q.q || '').replace(/<[^>]*>/g, '').length;
             const nC = Array.isArray(q.c) ? q.c.length : 0;
@@ -2452,7 +2453,7 @@ window.App.Viewer = {
 
                 // 択一など: 問題文（写真付きなど）の下に残った高さに収める — 足りない時だけ行が縮む
                 const fill = d.cHeight === 'fill' && !isOx && !isMultiQ;
-                const fitStyle = `${photoQ ? 'flex:0 0 auto;' : 'flex:1 1 auto; min-height:0;'}${gridStyle ? (fill ? ' grid-auto-rows:minmax(0, 1fr);' : ' grid-auto-rows:minmax(0, max-content);') : ''}`;
+                const fitStyle = `${photoQ ? 'flex:0 1 auto; min-height:0;' : 'flex:1 1 auto; min-height:0;'}${gridStyle ? (fill ? ' grid-auto-rows:minmax(0, 1fr);' : ' grid-auto-rows:minmax(0, max-content);') : ''}`;
                 html += `<div class="c-area${isOx ? ' c-ox' : ''}${isOx || isMultiQ ? '' : ' c-fit'}${fill ? ' c-stretch' : ''}" style="${isOx ? oxAreaStyle : isMultiQ ? multiAreaStyle : `${gridStyle} ${cAreaStyle} ${fitStyle}`}">`;
                 q.c.forEach((c, i) => {
                     if (isOx) {
