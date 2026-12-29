@@ -1371,8 +1371,12 @@ body.cs-popping { overflow: hidden; }
 #cp-left.cp-picking .cp-qrow { cursor: pointer; }
 #cp-left .cp-qrow.cs-picked { background: var(--qc-accent-soft); }
 .cp-send { width: 100%; min-height: 44px; margin-top: 8px; border: none; border-radius: var(--r-ctl, 8px); background: var(--qc-accent); color: var(--qc-accent-ink); font: 500 var(--fs-sm) var(--cs-body); cursor: pointer; }
-/* 送り先: 選んだセットは薄い金の地。写す／移すは塗りの切り替え */
-#sm-overlay .sm-set.ss-on { background: var(--qc-accent-soft); }
+/* セットの選び方（他セットから追加・別のセットへ）: 番組のセット選びと同じ1列の行（dialog.js の .qd-opt）。
+   送り先の 写す／移す は下に止めて、長い一覧でも見える。選んだ行は帯の上に来るよう余白を取る */
+#sm-overlay .sm-list { margin: 0 -10px; }
+#sm-overlay .sm-find { margin: 0; }
+#sm-overlay:has(.ss-foot:not(.hidden)) { scroll-padding-bottom: 150px; }
+#sm-overlay .ss-foot { position: sticky; bottom: 0; margin: 0 -10px; padding: 10px 10px max(10px, env(safe-area-inset-bottom)); background: var(--qc-bg); }
 .ss-foot { flex-wrap: wrap; }
 .ss-foot.hidden { display: none; }
 .ss-seg { display: flex; flex: 1 0 100%; padding: 3px; border-radius: var(--r-ctl, 8px); background: var(--qc-s2); }

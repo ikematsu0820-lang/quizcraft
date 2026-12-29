@@ -5416,8 +5416,6 @@ body:has(> #unified-toggle-container:not([style*="none"])) #viewer-content {
 }
 .sm-body { display: flex; flex-direction: column; gap: 12px; }
 .sm-lead { text-align: left; }
-.sm-sets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.sm-set { min-height: 72px; }
 .sm-empty { color: #8b8b95; font-size: 0.9rem; line-height: 1.7; text-align: center; padding: 20px 0; }
 .sm-qhead { display: flex; align-items: center; gap: 8px; color: #fff; }
 .sm-qhead b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -5435,7 +5433,6 @@ body:has(> #unified-toggle-container:not([style*="none"])) #viewer-content {
 .sm-go:disabled { background: #2c2c33; color: #8b8b95; cursor: default; }
 .sm-pc-btn { width: 100%; margin-top: 8px; padding: 10px; border-radius: 10px; background: transparent; border: 1px solid #2c2c33; color: #8b8b95; font-size: var(--fs-sm); cursor: pointer; }
 .sm-pc-btn:hover { border-color: #c9a24a; color: #e5e5e8; }
-@media (max-width: 420px) { .sm-sets { grid-template-columns: minmax(0, 1fr); } }
 
 /* =========================================================
  * 出題者画面の本番用の部品（host_console.js）
