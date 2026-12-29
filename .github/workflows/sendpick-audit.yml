@@ -1,0 +1,32 @@
+# 作業用（dev・main には入れない）: claude/audit-sendpick* に push すると試験を流して写真を撮り、claude/out-sendpick-* に戻す
+name: Sendpick audit
+on:
+  push:
+    branches: ['claude/audit-sendpick*']
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Playwright を入れる
+        run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: 撮る
+        run: |
+          mkdir -p spout
+          PLAYWRIGHT=playwright node dev/tests/send_pick.js 2>&1 | tail -40 | tee spout/send_pick.txt || true
+          PLAYWRIGHT=playwright node dev/tests/set_send.js 2>&1 | tail -40 | tee spout/set_send.txt || true
+          cp dev/tests/out/send_pick-*.png spout/ || true
+      - name: 撮った画面を戻す
+        run: |
+          git config user.name "sendpick-audit" && git config user.email "sendpick-audit@users.noreply.github.com"
+          git checkout --orphan "spout-${GITHUB_SHA::7}"
+          git rm -rq --cached . && git add spout && git commit -qm "sendpick audit ${GITHUB_SHA::7}"
+          git push -q origin "HEAD:refs/heads/claude/out-sendpick-${GITHUB_SHA::7}"
