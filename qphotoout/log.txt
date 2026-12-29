@@ -1,0 +1,25 @@
+M tall-1920 {"stage":[0,0,1920,1080],"card":[58,171,1805,877],"cls":"pbv-qcard imgonly","drawn":[533,800,"74%","box",[140,209,1639,800],"contain","10.8px"],"text":null,"cardBg":"rgb(15, 29, 68)","cardBorder":"6px solid rgb(0, 229, 255)","shadow":"rgba(0, 0, 0, 0.7) 0px 21.6px 64.8px 0px"}
+M tall-1280 {"stage":[0,40,1280,720],"card":[38,154,1203,584],"cls":"pbv-qcard imgonly","drawn":[355,533,"74%","box",[94,180,1093,533],"contain","7.2px"],"text":null,"cardBg":"rgb(15, 29, 68)","cardBorder":"4px solid rgb(0, 229, 255)","shadow":"rgba(0, 0, 0, 0.7) 0px 14.4px 43.2px 0px"}
+M wrong-1920 {"stage":[0,0,1920,1080],"card":[77,32,1766,139],"cls":"pbv-qcard mini imgonly","drawn":[65,97,"9%","box",[129,54,65,97],"contain","10.8px"],"text":null,"cardBg":"rgba(10, 20, 48, 0.94)","cardBorder":"6px solid rgb(0, 229, 255)","shadow":"rgba(0, 0, 0, 0.7) 0px 21.6px 64.8px 0px"}
+M wrong-1280 {"stage":[0,40,1280,720],"card":[51,62,1178,93],"cls":"pbv-qcard mini imgonly","drawn":[43,65,"9%","box",[86,76,43,65],"contain","7.2px"],"text":null,"cardBg":"rgba(10, 20, 48, 0.94)","cardBorder":"4px solid rgb(0, 229, 255)","shadow":"rgba(0, 0, 0, 0.7) 0px 14.4px 43.2px 0px"}
+M wide-1920 {"stage":[0,0,1920,1080],"card":[58,171,1805,877],"cls":"pbv-qcard imgonly","drawn":[1423,800,"74%","box",[140,209,1639,800],"contain","10.8px"],"text":null,"cardBg":"rgb(15, 29, 68)","cardBorder":"6px solid rgb(0, 229, 255)","shadow":"rgba(0, 0, 0, 0.7) 0px 21.6px 64.8px 0px"}
+M wide-1280 {"stage":[0,40,1280,720],"card":[38,154,1203,584],"cls":"pbv-qcard imgonly","drawn":[947,533,"74%","box",[94,180,1093,533],"contain","7.2px"],"text":null,"cardBg":"rgb(15, 29, 68)","cardBorder":"4px solid rgb(0, 229, 255)","shadow":"rgba(0, 0, 0, 0.7) 0px 14.4px 43.2px 0px"}
+M text-1920 {"stage":[0,0,1920,1080],"card":[58,171,1805,877],"cls":"pbv-qcard hasimg","drawn":[711,400,"37%","box",[140,244,1639,400],"contain","10.8px"],"text":[[140,677,1639,297],"73.332px"],"cardBg":"rgb(15, 29, 68)","cardBorder":"6px solid rgb(0, 229, 255)","shadow":"rgba(0, 0, 0, 0.7) 0px 21.6px 64.8px 0px"}
+M text-1280 {"stage":[0,40,1280,720],"card":[38,154,1203,584],"cls":"pbv-qcard hasimg","drawn":[474,266,"37%","box",[94,203,1093,266],"contain","7.2px"],"text":[[94,491,1093,198],"48.888px"],"cardBg":"rgb(15, 29, 68)","cardBorder":"4px solid rgb(0, 229, 255)","shadow":"rgba(0, 0, 0, 0.7) 0px 14.4px 43.2px 0px"}
+tall 1920 枠=あり 画像=収まる | tall 1280 枠=あり 画像=収まる | 誤答の後 枠=あり 画像=収まる 帯 | wide 1920 枠=あり 画像=収まる | wide 1280 枠=あり 画像=収まる | text 1920 枠=あり 画像=収まる 半分=まで 文=収まる | text 1280 枠=あり 画像=収まる 半分=まで 文=収まる
+important: 1730（上限 1730）
+sizeOff: 98（上限 98）
+heavy: 109（上限 109）
+universal: 9（上限 9）
+popup: 0（上限 0）
+emoji: 0（上限 0）
+oldWord: 0（上限 0）
+please: 40（上限 40）
+can: 5（上限 5）
+polite: 55（上限 55）
+long: 26（上限 26）
+lineBtn: 59（上限 59）
+dashed: 12（上限 12）
+leftLine: 0（上限 0）
+grad: 67（上限 67）
+dupSel: 97（上限 97）
