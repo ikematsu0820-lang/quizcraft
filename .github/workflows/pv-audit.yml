@@ -1,0 +1,32 @@
+# 作業用（dev・main には入れない）: claude/audit-pv* に push すると PCの作る画面を撮り、claude/out-pv-* に戻す
+name: PV audit
+on:
+  push:
+    branches: ['claude/audit-pv*']
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Playwright を入れる
+        run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: 撮る
+        run: |
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          sleep 1
+          node dev/tests/preview_audit.js 2>&1 | tail -60 || true
+      - name: 撮った画面を戻す
+        run: |
+          mkdir -p pvout && cp -r dev/tests/out/pv/. pvout/
+          git config user.name "pv-audit" && git config user.email "pv-audit@users.noreply.github.com"
+          git checkout --orphan "pvout-${GITHUB_SHA::7}"
+          git rm -rq --cached . && git add pvout && git commit -qm "pv audit ${GITHUB_SHA::7}"
+          git push -q origin "HEAD:refs/heads/claude/out-pv-${GITHUB_SHA::7}"
