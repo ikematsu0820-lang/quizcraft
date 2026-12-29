@@ -2634,7 +2634,7 @@ window.App.Creator = {
             // PCは塗らずに白い文字と細い下線（金色は主な操作だけ 2026-12-13）
             //   色は変数で（PCに切り替わる前に描いても、PCの見た目になる — style_app.css）
             btn.style.background = on ? 'var(--slide-on-bg, #a8863a)' : 'var(--slide-bg, #1b1b20)';
-            btn.style.color = on ? 'var(--slide-on-c, #fff)' : '#8b8b95';
+            btn.style.color = on ? 'var(--slide-on-c, #fff)' : 'var(--slide-c, #8b8b95)';
             btn.style.boxShadow = on ? 'var(--slide-on-sh, none)' : 'none';
             btn.classList.toggle('on', on);
             btn.onclick = () => this.setPreviewSlide(btn.dataset.previewSlide);

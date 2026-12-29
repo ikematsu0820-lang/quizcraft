@@ -170,7 +170,7 @@
 #creator-view :is(#creator-inline-rules, #ds-reveal) .rp-step,
 #cm-sheet-body :is(#creator-inline-rules, #ds-reveal) .rp-step {
     height: 42px !important; min-height: 0 !important; width: 36px !important; min-width: 0 !important; margin: 0 !important; padding: 0 !important;
-    background: transparent !important; border: none !important; box-shadow: none !important; color: var(--sw-sub) !important; font-size: var(--fs-md) !important;
+    background: transparent; border: none !important; box-shadow: none !important; color: var(--sw-sub); font-size: var(--fs-md) !important;
 }
 /* 下から出るパネルの見出しとタブの帯も、パネルと同じ地に */
 .cm-sheet-panel:has(#creator-inline-rules) .cm-sheet-head { background: var(--sw-bg) !important; }
