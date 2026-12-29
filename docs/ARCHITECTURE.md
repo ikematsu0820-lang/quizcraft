@@ -40,7 +40,7 @@
 | 陣取りパネル | `App.Territory` | territory.js |
 | バラエティ枠 | `App.VarietyFrame` | variety_frame.js |
 | 別のセットからの取り込み | `App.SetMerge` | set_merge.js |
-| 別のセットへ送る（写す／移す） | `App.SetSend` | set_send.js |
+| 別のセットへ送る（コピー／移動） | `App.SetSend` | set_send.js |
 | 画面の中のダイアログ | `App.Dialog`（`confirm` / `alert` / `prompt` / `number`） | dialog.js |
 | お試し（プレビューの「お試し」— 1問をその場で遊ぶ） | `App.Trial` | trial.js |
 | 公開セット（みんなのセット）— 公開する・やめる、一覧、司会者として遊ぶ・複製 | `App.PublicSets` | public_sets.js |
