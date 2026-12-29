@@ -4756,7 +4756,9 @@ body.cm-noscroll { overflow: hidden; }
 #creator-view.cp-on #creator-inline-listedit {
     display: none !important;
 }
-#creator-view.cp-on #creator-editor-wrap { max-width: 980px !important; }
+/* 16:9の枠（タイトルなどの場面）は980pxまで。問題を書く時は書く欄を横いっぱいに（2026-12-29 持ち主） */
+#creator-view.cp-on #creator-editor-wrap { max-width: var(--cp-ed-max, 980px) !important; }
+#creator-view.cp-on:not(.cp-design) { --cp-ed-max: none; }
 
 #cp-left,
 #cp-right {

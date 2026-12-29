@@ -32,8 +32,8 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     for (const tab of ['rules', 'design']) {
       await p.evaluate((t) => document.querySelector(`.cp-tab[data-cp-panel="${t}"]`).click(), tab); await p.waitForTimeout(700);
       const plain = await p.evaluate(() => !document.getElementById('creator-view').classList.contains('cp-design'));
-      const c = await box(p, '#cp-center'); const q = await box(p, '#creator-monitor-q-area');
-      const wide = q && c && q.w >= c.w - 40;
+      const c = await box(p, '#cp-center-slot'); const q = await box(p, '#creator-monitor-q-area');
+      const wide = q && c && q.w >= c.w - 8;
       const th = await box(p, '#cp-thumb');
       const drawn = await p.evaluate(() => (document.getElementById('cp-thumb-stage')?.textContent || '').includes('ポケモンの施設'));
       parts.push(`${tab}: 書く欄=${plain && wide ? '広い' : `狭い(${q && q.w}/${c && c.w})`} 絵=${th && th.w <= 220 && drawn ? '隅' : JSON.stringify(th) + drawn}`);
