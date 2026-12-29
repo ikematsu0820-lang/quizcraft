@@ -1746,6 +1746,17 @@ window.App.Dashboard = {
         }
     },
 
+    // コピーの名前 — 印は後ろに付ける（名前順で元のすぐ下に並ぶ。前は頭に【コピー】で一番上へ行き見失った 2026-12-29 持ち主）
+    //   同じ名前が既にあれば（コピー2）（コピー3）…。コピーをさらにコピーしても（コピー）（コピー）と重ねない
+    copyTitle: function (title, taken) {
+        const base = String(title || '').replace(/（コピー\d*）$/, '');
+        const used = new Set((taken || []).map(t => String(t || '')));
+        for (let n = 1; ; n++) {
+            const t = `${base}（コピー${n > 1 ? n : ''}）`;
+            if (!used.has(t)) return t;
+        }
+    },
+
     copySet: function (key) {
         const showId = window.App.State.currentShowId;
         window.db.ref(`saved_sets/${showId}/${key}`).once('value', snap => {
@@ -1753,7 +1764,7 @@ window.App.Dashboard = {
             if (!data) return;
 
             const newData = JSON.parse(JSON.stringify(data));
-            newData.title = `【コピー】${newData.title}`;
+            newData.title = this.copyTitle(newData.title, (this.setsData || []).map(d => d.title));
             newData.createdAt = Date.now();
 
             const newKey = window.db.ref(`saved_sets/${showId}`).push().key;
@@ -1781,7 +1792,7 @@ window.App.Dashboard = {
             if (!data) return;
 
             const newData = JSON.parse(JSON.stringify(data));
-            newData.title = `【コピー】${newData.title}`;
+            newData.title = this.copyTitle(newData.title, (this.progsData || []).map(d => d.title));
             newData.createdAt = Date.now();
 
             const newKey = window.db.ref(`saved_programs/${showId}`).push().key;
