@@ -7,7 +7,8 @@ const SHOT = process.env.SHOT || '';
 const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
 const SETS = {
   choice: { type: 'choice', q: '日本一高い山は？', c: ['富士山', '北岳', '奥穂高岳', '間ノ岳'], correct: [2], correctIndex: 2 },
-  multi: { type: 'multi_oral', q: '山手線の駅', c: ['東京', '品川', '渋谷'], correct: ['東京', '品川', '渋谷'] },
+  multi: { type: 'multi_written', q: '山手線の駅', // 口頭の多答はパネルの1対多になった（2026-12-29）— 一覧が残る手書きで見る
+    c: ['東京', '品川', '渋谷'], correct: ['東京', '品川', '渋谷'] },
   sort: { type: 'sort', q: '高い順に', c: ['富士山', '北岳', '奥穂高岳'], correct: 'ABC' },
 };
 (async () => {

@@ -1050,7 +1050,7 @@ App.Studio = {
         if (this.shouldShuffleOrder(item.config)) {
             qs = this.shuffleArray([...qs]);
         }
-        App.Data.studioQuestions = App.SetImages.unpack(qs, media.images).map(q => (q && /^assoc/.test(q.type || '')) ? { ...q, q: App.assocQ(q) } : q); // 連想の問題文をそろえる
+        App.Data.studioQuestions = App.SetImages.unpack(qs, media.images).map(q => (q && /^assoc/.test(q.type || '')) ? { ...q, q: App.assocQ(q) } : (App.PanelBoard ? App.PanelBoard.asGrid(q, item.config || {}) : q)); // 連想の問題文をそろえる・一覧の多答はマス目で（2026-12-29）
         App.Data.currentConfig = this.applyForcedMode(item.config || { mode: 'normal' });
         App.Data.currentConfig.periodTitle = item.title || "Untitled";
         App.State.currentQIndex = 0;
@@ -2188,7 +2188,7 @@ App.Studio = {
         if (this.shouldShuffleOrder(child.config)) {
             qs = this.shuffleArray([...qs]);
         }
-        App.Data.studioQuestions = App.SetImages.unpack(qs, media.images).map(q => (q && /^assoc/.test(q.type || '')) ? { ...q, q: App.assocQ(q) } : q); // 連想の問題文をそろえる
+        App.Data.studioQuestions = App.SetImages.unpack(qs, media.images).map(q => (q && /^assoc/.test(q.type || '')) ? { ...q, q: App.assocQ(q) } : (App.PanelBoard ? App.PanelBoard.asGrid(q, child.config || {}) : q)); // 連想の問題文をそろえる・一覧の多答はマス目で（2026-12-29）
         App.Data.currentConfig = this.applyForcedMode(child.config || { mode: 'normal' });
         App.Data.currentConfig.periodTitle = child.title || "Untitled";
         App.State.currentQIndex = 0;
@@ -5790,7 +5790,7 @@ App.Studio = {
         const rawQ = App.SetImages.unpack(setData.questions || [], setData.images);
         const questions = rawQ.map(q => {
             // Create a clean copy to avoid reference issues
-            const newQ = Object.assign({}, q);
+            const newQ = Object.assign({}, App.PanelBoard ? App.PanelBoard.asGrid(q, setData.config || {}) : q); // 一覧の多答はマス目で（2026-12-29）
             if (!newQ.design) newQ.design = Object.assign({}, unextDesign);
             return newQ;
         });

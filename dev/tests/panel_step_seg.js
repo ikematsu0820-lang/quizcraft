@@ -15,16 +15,19 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await p.evaluate(() => document.querySelector('#select-type-view .type-select-card[data-type="panel_quiz"]').click()); await p.waitForTimeout(800);
   await p.evaluate(() => [...document.querySelectorAll('button')].find(b => b.textContent.trim() === '問題作成' || b.textContent.trim() === '盤面を作る')?.click()); await p.waitForTimeout(600);
   await p.evaluate(() => document.querySelector('#pb-style-tabs [data-style="territory"]')?.click()); await p.waitForTimeout(600);
-  out.push(await p.evaluate(() => { const q=document.querySelector('.pb-qmode-wrap'); return '最初: '+[...document.querySelectorAll('#pb-step-seg button')].map(b=>b.textContent+(b.classList.contains('on')?'*':'')).join(' ')+' 下のチェック '+(q?'あり':'なし'); }));
-  await p.evaluate(() => { const t = [...document.querySelectorAll('#pb-list .pb-row.pbg-sel .pb-answer')].find(x => x.offsetParent) || document.querySelector('#pb-list .pb-row .pb-answer'); t.value = 'まぐろ'; t.dispatchEvent(new Event('input', { bubbles: true })); });
-  await p.evaluate(() => [...document.querySelectorAll('#pb-step-seg button')].find(b=>b.dataset.q==='1').click()); await p.waitForTimeout(600);
-  await p.evaluate(() => { const r=document.querySelector('#pb-list .pb-row.pbg-sel') || document.querySelector('#pb-list .pb-row'); const set=(c,v)=>{const t=r.querySelector(c); t.value=v; t.dispatchEvent(new Event('input',{bubbles:true}));}; set('.pb-label','鮪'); set('.pb-pq','「鮪」の読み方は？'); });
+  // 2026-12-29 入口は 1対1／1対多（前は 問題が表／ヒントが表／答えを開ける）。1対1 は A・問題・正解の3つ、1対多は A・正解の2つ。切り替えても書いた問題文は残る
+  const seg = () => p.evaluate(() => [...document.querySelectorAll('#pb-form-seg button')].map(b=>b.textContent+(b.classList.contains('on')?'*':'')).join(' '));
+  const n = () => p.evaluate(() => [...document.querySelectorAll('#pb-list .pb-row')][0].querySelectorAll('textarea').length);
+  out.push(`最初: ${await seg()} 欄 ${await n()}`);
+  await p.evaluate(() => { const r=document.querySelector('#pb-list .pb-row.pbg-sel') || document.querySelector('#pb-list .pb-row'); const set=(c,v)=>{const t=r.querySelector(c); t.value=v; t.dispatchEvent(new Event('input',{bubbles:true}));}; set('.pb-label','鮪'); set('.pb-pq','「鮪」の読み方は？'); set('.pb-answer','まぐろ'); });
   await p.waitForTimeout(300);
-  out.push(await p.evaluate(() => '3段階: '+[...document.querySelectorAll('#pb-step-seg button')].map(b=>b.textContent+(b.classList.contains('on')?'*':'')).join(' ')+' 欄 '+[...document.querySelectorAll('#pb-list .pb-row')][0].querySelectorAll('textarea').length+' 保存 '+App.Creator._readFormDataForPreview().panelQ));
-  await p.evaluate(() => (document.querySelector('#pb-list .pb-row.pbg-sel')||document.querySelector('#pb-list .pb-row')).scrollIntoView({block:'center'})); await p.waitForTimeout(300);
+  out.push(await p.evaluate(() => { const d=App.Creator._readFormDataForPreview(); return `保存 表=${d.panelFront} 問題付き=${d.panelQ}`; }));
+  await p.evaluate(() => document.querySelector('#pb-list .pb-row').scrollIntoView({block:'center'})); await p.waitForTimeout(300);
   await p.screenshot({ path: `${OUT}/panel-step-seg.png` });
-  await p.evaluate(() => [...document.querySelectorAll('#pb-step-seg button')].find(b=>b.dataset.q==='0').click()); await p.waitForTimeout(400);
-  await p.evaluate(() => [...document.querySelectorAll('#pb-step-seg button')].find(b=>b.dataset.q==='1').click()); await p.waitForTimeout(400);
-  out.push(await p.evaluate(() => '戻して3段階: '+JSON.stringify(App.Creator._readFormDataForPreview().panels[0]))); console.log(out.join(' | '));
+  await p.evaluate(() => document.querySelector('#pb-form-seg [data-f="many"]').click()); await p.waitForTimeout(500);
+  out.push(`1対多: ${await seg()} 欄 ${await n()} 開ける=${await p.evaluate(() => App.Creator._readFormDataForPreview().panelSay)}`);
+  await p.evaluate(() => document.querySelector('#pb-form-seg [data-f="one"]').click()); await p.waitForTimeout(500);
+  out.push('戻して1対1: '+await p.evaluate(() => { const x=App.Creator._readFormDataForPreview().panels[0]; return `${x.label}/${x.pq}/${x.answer}`; }));
+  console.log(out.join(' | '));
   await b.close();
 })();

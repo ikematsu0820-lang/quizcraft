@@ -922,7 +922,7 @@ App.CreatorScript = {
     popOn: function () { return !!this.popKind() || this.gameOn(); },
     // 1枚の欄（行の種類ごと）。title は浮いた表の見出し
     ITEM: {
-        '.pb-row': { name: 'パネル', fields: [['.pb-label', '表'], ['.pb-pq', '問題'], ['.pb-answer', '裏'], ['.pb-pts', '点']], no: (r) => r.querySelector('.pb-no')?.textContent },
+        '.pb-row': { name: 'パネル', fields: [['.pb-label', '見出し'], ['.pb-pq', '問題'], ['.pb-answer', '正解'], ['.pb-pts', '点']], no: (r) => r.querySelector('.pb-no')?.textContent },
         '.pbq-item': { name: 'パネル', fields: [['.pbq-q', '問題'], ['.pbq-a', '答え'], ['.pbq-pts', '点']], no: (r) => { const g = r.closest('.pbq-genre'); return `${(g?.querySelector('.pbq-gname')?.value || '').trim()} ${[...r.parentElement.querySelectorAll('.pbq-item')].indexOf(r) + 1}`.trim(); } },
         '.ng-row': { name: 'カード', fields: [['.ng-name', '項目名'], ['.ng-value', '数']], no: (r) => r.querySelector('.ng-no')?.textContent },
         card: { name: 'カード', fields: [['.choice-text-input', 'カード'], ['.choice-correct-chk', 'ドボン']], no: (r) => r.querySelector('.choice-label-text')?.textContent },
@@ -1046,10 +1046,19 @@ App.CreatorScript = {
                     ${isAssoc ? `<label class="csp-ans"><textarea rows="1" enterkeyhint="done">${this.esc(aEl.value)}</textarea></label>` : ''}
                 </div>
             </div>`;
+        // 2列以上の並べ方なら、どの枠を書いているかの小さな盤（item_grid.js と同じ縦×横）
+        if (sec === 'hint') {
+            const d = (window.App.Data && window.App.Data.currentDesign) || {};
+            const gc = parseInt(d.gridRows) > 0 && parseInt(d.gridCols) > 0 ? parseInt(d.gridCols) : 0;
+            const map = this.miniMap(hints.length, gc, focus && focus.k >= 0 ? focus.k : 0, (k) => (P.no === 'abc' ? String.fromCharCode(65 + k) : k + 1));
+            if (map) ov.querySelector('.csp-head').insertAdjacentHTML('afterend', map);
+        }
         if (sec !== 'q') ov.querySelector('.csp-qrow').remove();
         if (sec !== 'hint') { ov.querySelector('.csp-hints').remove(); ov.querySelector('.csp-add').remove(); }
         if (sec !== 'ans') ov.querySelector('.csp-ans')?.remove();
         const box = ov.querySelector('.csp-hints') || document.createElement('div');
+        box.addEventListener('focusin', (e) => { const r = e.target.closest && e.target.closest('.csp-row'); if (r) this.markMap(ov, [...box.querySelectorAll('.csp-row')].indexOf(r)); });
+        ov.querySelectorAll('.csp-map i[data-i]').forEach(m => { m.onclick = () => { const r = box.querySelectorAll('.csp-row')[Number(m.dataset.i)]; const ta = r && r.querySelector('textarea'); if (ta) { ta.focus({ preventScroll: true }); r.scrollIntoView({ block: 'nearest' }); } }; });
         // 長いヒントも全部見えるように、欄の高さを中身に合わせる
         const grow = (ta) => { ta.style.height = 'auto'; ta.style.height = (ta.scrollHeight + ta.offsetHeight - ta.clientHeight) + 'px'; }; // 枠の太さも足す（足りないと右にスクロールの帯が出た）
         // iPhone の日本語の確定の Enter は isComposing が false・keyCode 229 で届く（確定しただけで次の欄へ移っていた 2026-12-26）
@@ -1220,6 +1229,23 @@ App.CreatorScript = {
 
     // ゲーム形式（パネル・カード）: 全部の1枚を浮いた表に並べ、押した1枚から続けて書ける（一気に書き込む 2026-12-25 持ち主）
     //   完了で行の欄に戻す。1枚の中は欄ごとに名前（表・裏・点など）。改行で次の欄、最後の1枚の最後で閉じる
+    // 書いている所の小さな盤（2列以上の時 — 解答者のスマホの盤のように、どこを書いているかが分かる 2026-12-29 持ち主）
+    //   番号はマスの左上に小さく。作る画面だけの目印で、遊ぶ画面には出さない
+    gridColsOf: function (scope) {
+        const g = scope && scope.parentNode && scope.parentNode.querySelector('.pbg-num');
+        if (g) return (getComputedStyle(g).gridTemplateColumns || '').split(' ').filter(Boolean).length;
+        const d = (window.App.Data && window.App.Data.currentDesign) || {};
+        return parseInt(d.gridRows) > 0 && parseInt(d.gridCols) > 0 ? parseInt(d.gridCols) : 0;
+    },
+    miniMap: function (n, cols, at, label) {
+        if (!(cols >= 2) || n < 2) return '';
+        const lab = label || ((k) => k + 1);
+        return `<div class="csp-map" style="grid-template-columns:repeat(${cols}, minmax(0, 1fr)); --csp-map-w:${Math.min(cols * 34, 280)}px" aria-hidden="true">${Array.from({ length: n }, (_, k) => `<i data-i="${k}" class="${k === at ? 'on' : ''}">${this.esc(lab(k))}</i>`).join('')}</div>`;
+    },
+    markMap: function (ov, i) {
+        ov.querySelectorAll('.csp-map i').forEach(m => m.classList.toggle('on', Number(m.dataset.i) === i));
+    },
+
     popItem: function (row, hit) {
         const spec = this.itemSpec(row);
         if (!spec || document.getElementById('cs-pop')) return;
@@ -1254,6 +1280,7 @@ App.CreatorScript = {
         ov.innerHTML = `
             <div class="csp-card" role="dialog" aria-modal="true" aria-label="${this.esc(spec.name)}">
                 <div class="csp-head"><b>${this.esc(spec.name)}</b><span class="csp-sec">${rows.length}</span><button type="button" class="csp-done">完了</button></div>
+                ${this.miniMap(rows.length, this.gridColsOf(scope), at)}
                 <div class="csp-body csp-items">
                     ${items.map((it, i) => `<div class="csp-blk${i === at ? ' on' : ''}" data-i="${i}"><div class="csp-bno">${this.esc(it.no || i + 1)}</div><div class="csp-item">${it.fields.map((f, k) => fieldHtml(f, i, k)).join('')}${it.canImg ? `<div class="csp-f csp-fimg"><span>画像</span><button type="button" class="csp-img" data-i="${i}" aria-label="画像"></button></div>` : ''}</div></div>`).join('')}
                 </div>
@@ -1262,7 +1289,7 @@ App.CreatorScript = {
         const texts = [...ov.querySelectorAll('textarea[data-k], input[type="number"][data-k]')];
         texts.forEach((el, n) => {
             el.addEventListener('input', () => grow(el));
-            el.addEventListener('focus', () => { ov.querySelectorAll('.csp-blk.on').forEach(b => b.classList.remove('on')); el.closest('.csp-blk').classList.add('on'); });
+            el.addEventListener('focus', () => { ov.querySelectorAll('.csp-blk.on').forEach(b => b.classList.remove('on')); el.closest('.csp-blk').classList.add('on'); this.markMap(ov, Number(el.dataset.i)); });
             el.onkeydown = (e) => {
                 if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229) return;
                 e.preventDefault();
@@ -1313,6 +1340,13 @@ App.CreatorScript = {
             ov.classList.add('csp-out');
             setTimeout(() => { ov.remove(); document.body.classList.remove('cs-popping'); }, 160);
         };
+        ov.querySelectorAll('.csp-map i[data-i]').forEach(m => { m.onclick = () => {
+            const i = Number(m.dataset.i), b = ov.querySelector(`.csp-blk[data-i="${i}"]`), bd = ov.querySelector('.csp-body');
+            if (b && bd) bd.scrollTop = b.offsetTop - bd.offsetTop - 4;
+            const t = texts.find(x => Number(x.dataset.i) === i);
+            if (t) t.focus({ preventScroll: true });
+            this.markMap(ov, i);
+        }; });
         ov.querySelector('.csp-done').onclick = close;
         ov.onclick = (e) => { if (e.target === ov) close(); };
         ov._close = close;

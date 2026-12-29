@@ -1194,13 +1194,13 @@ App.CreatorMobile = {
                 const open = st.step === 'answer';
                 // 問題付きは、問題を書いた最初のパネルを選んだ時の見え方
                 const isBoard = window.App.PanelBoard.isBoard(q);
-                const first = q.panelQ && !open && !isBoard ? q.panels.findIndex(p => p.pq) : -1;
+                const first = q.panelQ && !open && !isBoard ? q.panels.findIndex(p => window.App.PanelBoard.faceOf(q, p).pq) : -1;
                 const pb = {
                     theme: q.q || '', seq: 0, sel: first >= 0 ? first : null, finished: open, revealAll: open,
                     selQ: first >= 0 ? q.panels[first].pq : null,
                     board: isBoard || null,
                     say: q.panelSay || null,
-                    panels: q.panels.map(p => (p.blank ? { blank: true, r: 'closed' } : { label: p.label, pts: p.pts ?? null, r: null, answer: open ? p.answer : null })),
+                    panels: q.panels.map(p => (p.blank ? { blank: true, r: 'closed' } : { label: window.App.PanelBoard.faceOf(q, p).label, pts: p.pts ?? null, r: null, answer: open ? p.answer : null })),
                 };
                 V.renderPanelBoard(stage, main, { step: 'panelboard', pb }, q);
             } else if (q.type === 'numgame' && V.renderNumGame) {

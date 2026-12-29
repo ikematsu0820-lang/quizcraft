@@ -30,16 +30,18 @@ const SAY = ['トヨタ', 'ソニー', 'ホンダ', '日立', 'ユニクロ', '�
     await c.evaluate(() => document.getElementById('pb-style-tabs')?.scrollIntoView({ block: 'start' })); await c.waitForTimeout(300);
     await c.screenshot({ path: `${OUT}/pf-make-1.png` });
     out.push(`作る: ${await tabs()} ${await conf()}`);
-    await c.evaluate(() => document.querySelector('#pb-step-seg [data-q="1"]').click()); await c.waitForTimeout(600);
+    // 2026-12-29 入口は 1対1／1対多。1対1 の「表」は なし／A／問題文
+    await c.evaluate(() => document.querySelector('#pb-front-seg [data-front="q"]').click()); await c.waitForTimeout(400);
     await c.evaluate(() => document.getElementById('pb-style-tabs')?.scrollIntoView({ block: 'start' })); await c.waitForTimeout(300);
     await c.screenshot({ path: `${OUT}/pf-make-2.png` });
-    out.push(`ヒント: ${await tabs()} 保存=${await c.evaluate(() => App.Creator._readFormDataForPreview().panelQ)}`);
+    out.push(`表: ${await tabs()} 保存=${await c.evaluate(() => App.Creator._readFormDataForPreview().panelFront)}`);
+    await c.evaluate(() => document.querySelector('#pb-front-seg [data-front="a"]').click()); await c.waitForTimeout(400);
     await c.evaluate(() => document.querySelector('#pb-lay-seg [data-lay="board"]').click()); await c.waitForTimeout(800);
     out.push(`ジャンル: ${await tabs()} board=${await c.evaluate(() => !!App.PanelBoard.board)}`);
-    await c.evaluate(() => document.querySelector('#pb-step-seg [data-q="say"]').click()); await c.waitForTimeout(800);
+    await c.evaluate(() => document.querySelector('#pb-form-seg [data-f="many"]').click()); await c.waitForTimeout(800);
     out.push(`開ける: ${await tabs()} 保存=${await c.evaluate(() => App.Creator._readFormDataForPreview().panelSay)} ${await conf()}`);
     // ルール: 盤のルール
-    await c.evaluate(() => document.querySelector('#pb-step-seg [data-q="0"]').click()); await c.waitForTimeout(600);
+    await c.evaluate(() => document.querySelector('#pb-form-seg [data-f="one"]').click()); await c.waitForTimeout(600);
     await c.evaluate(() => { const a = document.getElementById('cm-add-btn'); if (a && a.offsetParent) a.click(); }); await c.waitForTimeout(600);
     await c.evaluate(() => document.querySelector('[data-cm-sheet=rules]')?.click()); await c.waitForTimeout(700);
     out.push(`ルールの見出し: ${await c.evaluate(() => [...document.querySelectorAll('.rp-head')].filter(e => e.offsetParent).map(h => h.textContent.trim()).filter(t => /盤|パネル/.test(t)).join('/'))}`);
@@ -55,7 +57,6 @@ const SAY = ['トヨタ', 'ソニー', 'ホンダ', '日立', 'ユニクロ', '�
     const c = await ctx.newPage(); c.on('pageerror', e => console.log('ERR', e.message));
     await c.goto(APP); await c.waitForTimeout(800);
     await c.evaluate(() => { App.State.currentShowId = 'S'; App.Ui.showView(App.Ui.views.selectType); document.querySelector('#select-type-view .type-select-card[data-type="panel_quiz"]').click(); }); await c.waitForTimeout(900);
-    await c.evaluate(() => document.querySelector('#pb-step-seg [data-q="1"]').click()); await c.waitForTimeout(600);
     out.push(`PC: ${await c.evaluate(() => [...document.querySelectorAll('#pb-style-tabs button')].map(b => b.textContent + (b.classList.contains('on') ? '*' : '')).join(' '))} 札=${await c.evaluate(() => (document.getElementById('cp-format') || {}).textContent || '')}`);
     await c.screenshot({ path: `${OUT}/pf-make-pc.png` });
     await ctx.close();
