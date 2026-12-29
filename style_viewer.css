@@ -787,6 +787,8 @@ img.q-photo.rv-img-zoom { transform: scale(3.2); }
 #viewer-answerer-chip { position: absolute; bottom: 2cqh; right: 2.5cqw; z-index: 1800; display: flex; align-items: center; gap: 1.2cqw; padding: 1cqh 2cqw; border-radius: 999px; background: rgba(0,0,0,0.72); border: 0.3cqh solid var(--pc, var(--th-accent, #f59e0b)); color: #fff; pointer-events: none; }
 #viewer-answerer-chip span { font-size: 2.4cqh; color: var(--th-accent, #f59e0b); font-weight: 800; }
 #viewer-answerer-chip b { font-size: 3.6cqh; font-weight: 900; }
+/* 多答・カードの盤は、右下の札の分だけ下を空ける（viewer.js buzzFlash — 札が最後の行の枠に重なっていた 2026-12-29 朝） */
+#viewer-content.vc-chip #viewer-main-text { box-sizing: border-box; min-height: 0; padding-bottom: calc(var(--vchip-h, 6cqh) + 3cqh); }
 
 /* 択一の記号はスマホのボタンと同じ色（A青・B赤・C緑・D黄…）— 画面同士で見比べやすく（viewer.js） */
 .choice-item .choice-prefix.cp-colored { background: var(--cp) !important; color: #fff !important; -webkit-text-stroke: 0 !important; text-shadow: none !important; border-radius: 0.25em; padding: 0 0.35em; min-width: 1.2em; text-align: center; }
