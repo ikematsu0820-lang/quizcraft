@@ -1,0 +1,37 @@
+# 作業用（dev・main には入れない）: claude/audit-tf2* に push すると、パネルの入口・番号・縦×横の画面を撮り、claude/out-tf2-* に戻す
+name: TF2 audit
+on:
+  push:
+    branches: ['claude/audit-tf2*']
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Playwright を入れる
+        run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: 撮る
+        run: |
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          sleep 1
+          mkdir -p dev/tests/out/tf2
+          KINDS=none timeout 1500 node dev/tests/tf2_audit.js > dev/tests/out/tf2/log.txt 2>&1 || echo "EXIT $?" >> dev/tests/out/tf2/log.txt
+          tail -40 dev/tests/out/tf2/log.txt
+          node dev/tests/style_guard.js >> dev/tests/out/tf2/log.txt 2>&1 || true
+          node dev/tests/ui_guard.js >> dev/tests/out/tf2/log.txt 2>&1 || true
+      - name: 撮った画面を戻す
+        if: always()
+        run: |
+          mkdir -p tf2out && cp -r dev/tests/out/tf2/. tf2out/
+          git config user.name "tf2-audit" && git config user.email "tf2-audit@users.noreply.github.com"
+          git checkout --orphan "tf2out-${GITHUB_SHA::7}"
+          git rm -rq --cached . && git add tf2out && git commit -qm "tf2 audit ${GITHUB_SHA::7}"
+          git push -q origin "HEAD:refs/heads/claude/out-tf2-${GITHUB_SHA::7}"
