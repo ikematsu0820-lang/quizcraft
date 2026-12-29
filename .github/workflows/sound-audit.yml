@@ -1,0 +1,33 @@
+# 作業用（dev・main には入れない）: claude/audit-sound* に push するとサウンド編集とセットのサウンドを撮り、claude/out-sound-* に戻す
+name: Sound audit
+on:
+  push:
+    branches: ['claude/audit-sound*']
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Playwright を入れる
+        run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: 撮る
+        run: |
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          sleep 1
+          node dev/tests/sound_audit.js 2>&1 | tail -60 || true
+          [ -f dev/tests/sound_proto.js ] && PROTO=1 TAG=after- node dev/tests/sound_audit.js 2>&1 | tail -40 || true
+      - name: 撮った画面を戻す
+        run: |
+          mkdir -p soundout && cp -r dev/tests/out/sound/. soundout/
+          git config user.name "sound-audit" && git config user.email "sound-audit@users.noreply.github.com"
+          git checkout --orphan "soundout-${GITHUB_SHA::7}"
+          git rm -rq --cached . && git add soundout && git commit -qm "sound audit ${GITHUB_SHA::7}"
+          git push -q origin "HEAD:refs/heads/claude/out-sound-${GITHUB_SHA::7}"
