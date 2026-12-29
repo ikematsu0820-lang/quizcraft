@@ -208,12 +208,14 @@ App.CreatorDesktop = {
         this.arrangeForm(); // 最初の描画は中央の枠ができる前なので、ここでも並べ直す
     },
 
-    // 場面の切り替え（タイトル〜結果）: PCは右の「デザイン」の真下。スマホは元の場所（プレビューの上）
+    // 場面の切り替え（タイトル〜結果）: PCはプレビューの真上（Q1 の行の右。切り替えて変わるのはプレビュー
+    //   なので — 2026-12-29 持ち主。12/14〜12/28 は右の「デザイン」の真下で、右の切り替えが4段に重なっていた）。
+    //   スマホは元の場所（プレビューの上の帯）
     placeSlideTabs: function (on) {
         const tabs = document.getElementById('creator-preview-slide-tabs');
         if (!tabs) return;
-        const dest = on ? document.querySelector('#cp-right .cp-tabs') : null;
-        if (dest) { if (tabs.previousElementSibling !== dest) dest.after(tabs); return; }
+        const dest = on ? document.getElementById('cp-center-head') : null;
+        if (dest) { if (tabs.parentNode !== dest) dest.appendChild(tabs); return; }
         const bar = document.getElementById('creator-bezel-topbar');
         if (bar && tabs.parentNode !== bar) bar.appendChild(tabs);
     },
