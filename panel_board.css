@@ -310,9 +310,8 @@ textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
     min-width: 0; min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 4px;
     border: none; border-radius: 8px; background: #09090b; box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.85); color: #55555e; cursor: pointer; overflow: hidden;
 }
-.pbg-num .pbg-cell { aspect-ratio: 1 / 1; min-height: 0; }
+.pbg-num .pbg-cell { aspect-ratio: 1 / 1; min-height: 0; position: relative; }
 /* 作る画面の番号はマスの左上に小さく — どこを書いているかの目印（2026-12-29 持ち主。遊ぶ画面には出さない）。字はマスの主役 */
-.pbg-num .pbg-cell { position: relative; }
 .pbg-num .pbg-cell > b { position: absolute; top: 3px; left: 5px; font-size: var(--fs-xs); line-height: 1; color: #6b6b74; }
 .pbg-num .pbg-cell.has > b { color: #8b8b95; }
 .pbg-num .pbg-cell > span { font-size: var(--fs-sm); white-space: normal; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; padding-top: 6px; }
@@ -478,5 +477,7 @@ textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
 #ig-wrap .ig-grid { margin: 0 0 4px; }
 #ig-wrap .ig-grid[hidden] { display: none; }
 #ig-wrap .pbg-cell { aspect-ratio: auto; height: 52px; }
-#creator-view:not(.cm-on) #ig-wrap .pbg-cell { height: 40px; }
+/* PC の書く画面は見本の枠がそのまま盤なので、小さな盤は出さず縦×横だけ */
+#creator-view:not(.cm-on) #ig-wrap .ig-grid { display: none; }
+#creator-view:not(.cm-on) .pbg-num .pbg-cell > span { -webkit-line-clamp: 1; padding-top: 8px; }
 #ig-wrap .ig-empty { cursor: default; }
