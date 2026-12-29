@@ -77,6 +77,9 @@ App.Dialog = {
   .qd-btn, .qd-opt { font-size:var(--fs-sm, 14px); }
   .qd-opt small, .qd-grp { font-size:var(--fs-xs, 12px); }
 }
+.qd-step { display:flex; align-items:center; gap:8px; margin:12px 0 0; }
+.qd-ov .qd-step .qd-input { flex:1; min-width:0; margin:0; text-align:center; font-size:20px; }
+.qd-sb { flex:none; width:46px; height:46px; border:none; border-radius:8px; background:#26262b; color:#fff; font-size:20px; font-family:inherit; cursor:pointer; }
 @keyframes qdFade { from { opacity:0; } }
 @keyframes qdUp { from { transform:translateY(10px); opacity:0; } }
 @media (max-width:600px) {
@@ -97,13 +100,19 @@ App.Dialog = {
                 <div class="qd-box" role="dialog" aria-modal="true">
                     ${title ? `<p class="qd-title">${esc(title)}</p>` : ''}
                     ${message ? `<div class="qd-msg">${esc(message)}</div>` : ''}
-                    ${input ? `<input class="qd-input" type="${input.type || 'text'}" ${input.type === 'number' ? 'inputmode="decimal"' : ''} placeholder="${esc(input.placeholder || '')}" value="${esc(input.value ?? '')}">` : ''}
+                    ${input && input.step ? `<div class="qd-step"><button type="button" class="qd-sb" data-d="-1" aria-label="1つ減らす">−</button><input class="qd-input" type="text" inputmode="numeric" value="${esc(input.value ?? '')}"><button type="button" class="qd-sb" data-d="1" aria-label="1つ増やす">＋</button></div>` : input ? `<input class="qd-input" type="${input.type || 'text'}" ${input.type === 'number' ? 'inputmode="decimal"' : ''} placeholder="${esc(input.placeholder || '')}" value="${esc(input.value ?? '')}">` : ''}
                     <div class="qd-btns">
                         ${cancelLabel ? `<button type="button" class="qd-btn qd-cancel">${esc(cancelLabel)}</button>` : ''}
                         <button type="button" class="qd-btn qd-ok${danger ? ' qd-danger' : ''}">${esc(okLabel || '閉じる')}</button>
                     </div>
                 </div>`;
             const inp = ov.querySelector('.qd-input');
+            // 決まった範囲の整数（リハーサルの人数など）は −・＋ で（ブラウザ標準の上下の矢印を出さない — 2026-12-29 持ち主 ダービーの点検 11）
+            if (input && input.step) ov.querySelectorAll('.qd-sb').forEach(b => { b.onclick = () => {
+                const n = parseInt(inp.value, 10);
+                const v = (isNaN(n) ? input.step.min : n) + Number(b.dataset.d);
+                inp.value = String(Math.max(input.step.min, Math.min(input.step.max, v)));
+            }; });
             const done = (v) => {
                 document.removeEventListener('keydown', onKey, true);
                 ov.remove();
@@ -170,7 +179,8 @@ App.Dialog = {
         return this._open({ title: opts.title, message, input: { value, placeholder: opts.placeholder }, okLabel: opts.ok || '決定', cancelLabel: opts.cancel || 'やめる' });
     },
     number: function (message, value = '', opts = {}) {
-        return this._open({ title: opts.title, message, input: { type: 'number', value, placeholder: opts.placeholder }, okLabel: opts.ok || '決定', cancelLabel: opts.cancel || 'やめる' })
+        const step = opts.min !== undefined && opts.max !== undefined && opts.max - opts.min <= 20 ? { min: opts.min, max: opts.max } : null;
+        return this._open({ title: opts.title, message, input: { type: 'number', value, placeholder: opts.placeholder, step }, okLabel: opts.ok || '決定', cancelLabel: opts.cancel || 'やめる' })
             .then(v => {
                 if (v === null || String(v).trim() === '') return null;
                 let n = parseFloat(v);

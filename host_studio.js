@@ -2414,7 +2414,7 @@ App.Studio = {
         // 前のセットの最後の問題の判定（〇✕・解答・解答の記録）も消す（前は次のセットの最初の画面の解答の欄に「正解1・テスト3 〇」が残った 2026-12-28 持ち主）
         this._hist = null; this._qWinners = {}; this._qGains = {}; this._lastBuzzOrder = null;
         if (currentCode) window.db.ref(`rooms/${currentCode}/players`).once('value', snap => {
-            snap.forEach(p => { if (p.val()) p.ref.update({ lastAnswer: null, lastResult: null, buzzTime: null, answerTime: null, winRank: null, lastGain: null, partialHits: null, multiHits: null }); });
+            snap.forEach(p => { if (p.val()) p.ref.update({ lastAnswer: null, lastResult: null, buzzTime: null, answerTime: null, winRank: null, lastGain: null, lastLoss: null, partialHits: null, multiHits: null }); });
         });
         if (currentCode) window.db.ref(`rooms/${currentCode}/status`).update({ step: 'standby', qIndex: 0, currentAnswerer: null, currentAnswererName: null, isBuzzActive: false, programTitle: '次のクイズを準備しています', switching: true, pb: null, ng: null, tp: null, timer: null, answerTimer: null }); // switching: 次のセットが届くまで、モニターは前のセットの題名・色で待たない（2026-12-25 朝）
         // Reuse Room: Store ID and go to selection
@@ -2890,6 +2890,7 @@ App.Studio = {
                     buzzBannedUntil: null,
                     winRank: null,
                     lastGain: null,
+                    lastLoss: null, // 競馬の外れて失った点（モニターの板）
                     partialHits: null,
                     hbTries: null, hbLog: null, rpBet: null, rpStake: null, // ヒット＆ブロー（rank_pick.js）の回数・記録、馬券モードの券種
                     multiHits: null, // 1人で何個でも（G17）の数
@@ -4540,7 +4541,14 @@ App.Studio = {
                 const rest = q.c.map((_, i) => i).filter(i => !top.includes(i));
                 const unit = q.rp ? '位' : '';
                 // 並びは順位の番号で分かるので、緑にしない（緑は〇✕だけ。前は正解を出す前から緑だった 2026-12-26 朝）
-                cardCorrect.innerHTML = `<div class="hc-choices">${top.map((ix, r) => `<div class="hc-choice"><b>${r + 1}${unit}</b><span>${this._esc(q.c[ix])}</span></div>`).join('')}${rest.map(ix => `<div class="hc-choice"><b>—</b><span>${this._esc(q.c[ix])}</span></div>`).join('')}</div>`;
+                // 競馬は4位以下を1行にまとめる（スマホで解答済みの一覧が下に押し出されていた 2026-12-29 持ち主 ダービーの点検 9）
+                //   順位の入っていない候補も1行に
+                const fold = !!(RPk && RPk.isKeiba && RPk.isKeiba(q));
+                const shownTop = fold ? top.slice(0, 3) : top;
+                const names = (l) => l.map(ix => this._esc(q.c[ix])).join('・');
+                const foldRow = (fold && top.length > 3 ? `<div class="hc-choice"><b>4${unit}〜</b><span>${names(top.slice(3))}</span></div>` : '')
+                    + (fold && rest.length ? `<div class="hc-choice"><b>—</b><span>${names(rest)}</span></div>` : '');
+                cardCorrect.innerHTML = `<div class="hc-choices">${shownTop.map((ix, r) => `<div class="hc-choice"><b>${r + 1}${unit}</b><span>${this._esc(q.c[ix])}</span></div>`).join('')}${foldRow}${fold ? '' : rest.map(ix => `<div class="hc-choice"><b>—</b><span>${this._esc(q.c[ix])}</span></div>`).join('')}</div>`;
             } else {
                 // Single Answer (Normal)
                 cardCorrect.textContent = this.getAnswerString(q) || "---";

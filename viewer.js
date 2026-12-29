@@ -757,6 +757,7 @@ window.App.Viewer = {
         try { this.hintNext(st); } catch (e) { console.warn('hint next', e); }
         try { this.betStrip(st); } catch (e) { console.warn('bet strip', e); }
         try { this.hbBoard(st); } catch (e) { console.warn('hb board', e); }
+        try { if (window.App.KeibaBoard) window.App.KeibaBoard.oddsStrip(this, st); } catch (e) { console.warn('keiba odds', e); } // 競馬の倍率の帯（keiba_board.js）
         // 脱落・勝ち抜けの知らせは、次の問題に移ったら消す（前の問題の「◯◯ 脱落」が問題文に重なっていた）
         if (this._st && (this._st.qIndex !== st.qIndex || ['standby', 'reveal_q_num', 'question'].includes(st.step) && this._st.step !== st.step)) {
             viewContainer?.querySelectorAll('.vw-out').forEach(e => e.remove());
@@ -1034,6 +1035,8 @@ window.App.Viewer = {
                     this.renderQuestionLayout(viewContainer, mainText, q, st);
                     if (window.App.Reveal.holding(mainText, q, st, q.design || {})) return;
                 }
+                // 競馬は伏せた板を下の順位からめくる（keiba_board.js — 2026-12-29 持ち主）
+                if (window.App.KeibaBoard && window.App.KeibaBoard.applies(q)) { window.App.KeibaBoard.render(this, mainText, q, st); return; }
                 mainText.style.flexDirection = '';
                 mainText.style.justifyContent = '';
                 mainText.style.alignItems = '';
@@ -1795,8 +1798,13 @@ window.App.Viewer = {
                 const key = RPK ? RPK.betKeyOf(q, p.rpBet) : null;
                 const b = key ? RPK.bet(key, RPK.topN(q, this.config || {}), (q.c || []).length) : null;
                 const showBet = b && (RPK.betsOf(q).length > 1 || !['tri', 'trio'].includes(key));
+                // 持ち点を賭ける時は、券種の行に倍率と賭けた点も（「3連単 ×10 3点」— 2026-12-29 持ち主 ダービーの点検 7）
+                const stk = b && RPK.stakeOn(this.config || {}, q);
+                const x = stk ? RPK.odds(q, key, p.lastAnswer) : null;
+                const head = [showBet ? b.name : '', x ? `×${x}` : '', stk && p.rpStake ? `${Math.max(1, Math.floor(Number(p.rpStake) || 1))}点` : ''].filter(Boolean).join(' ');
                 // ルーレットは張った所の名前だけ（前は「1 香川」と順位のような番号が付いた 2026-12-28 持ち主）
-                ans = q.rp === 'rl' ? (rt || String(ans)) : (showBet ? `${b.name}\n` : '') + items.map((t, k) => b && !b.ordered ? `・${t}` : `${k + 1}  ${t}`).join('\n');
+                //   順番のない券種は1行に横並び（前は「・」が大きな黒丸に見えた）
+                ans = q.rp === 'rl' ? (rt || String(ans)) : (head ? `${head}\n` : '') + (b && !b.ordered ? items.join('　') : items.map((t, k) => `${k + 1}  ${t}`).join('\n'));
                 sortLines = true;
             } else if (typeof ans === 'string' && ans.startsWith('data:image')) {
                 isImage = true;
@@ -2498,7 +2506,7 @@ window.App.Viewer = {
                         // 開いた時の拡大は控えめに（横幅いっぱいなので画面端にはみ出さないよう）
                         const multiTransform = isRevealed ? 'transform:scale(1.01); z-index:10;' : transformStyle;
                         html += `<div class="choice-item" style="${colorStyle} ${bgStyle} ${bStyle} ${multiTransform} position:relative; flex:1; min-height:0; container-type:size; padding:0 2%; justify-content:center; overflow:hidden; transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);">
-                            <span class="choice-prefix" style="position:absolute; left:2cqw; top:50%; transform:translateY(-50%); font-size:min(40cqh, 5cqw); font-weight:900; color:${isRevealed || isMissed ? '#fff' : '#00e5ff'};">${prefixLabel}</span>
+                            <span class="choice-prefix" style="position:absolute; left:2cqw; top:50%; transform:translateY(-50%); font-size:min(40cqh, 5cqw); font-weight:900; color:${isRevealed || isMissed ? '#fff' : 'var(--th-accent, var(--color-primary, #c9a24a))'};">${prefixLabel}</span>
                             ${byName ? `<span style="position:absolute; right:2cqw; top:50%; transform:translateY(-50%); padding:0.2em 0.6em; border-radius:999px; background:rgba(0,0,0,0.35); color:#fff; font-weight:800; font-size:min(34cqh, 4cqw); white-space:nowrap;">${byName}</span>` : ''}
                             <span style="font-family:'M PLUS 1p','Hiragino Kaku Gothic ProN','Hiragino Sans',sans-serif; font-weight:900; font-size:${textSize}; line-height:1; text-align:center; white-space:nowrap; letter-spacing:0.02em; text-shadow:0 0.04em 0.08em rgba(0,0,0,0.35); ${isHidden ? 'visibility:hidden;' : ''}">${c}</span>
                         </div>`;
@@ -2508,7 +2516,7 @@ window.App.Viewer = {
                     // 順位予想のヒット＆ブロー「順番」は右の列に予想の記録が出るので、候補の字を狭まった分だけ小さく（2026-12-27）
                     const cFont = window.App.RankPick && window.App.RankPick.hbTurnOn(this.config || {}, q) ? `calc(${d.cFontSize || '6vh'} * 0.78)` : (d.cFontSize || '6vh');
                     html += `<div class="choice-item" style="${colorStyle} ${bgStyle} ${bStyle} ${transformStyle} font-size:${cFont}; transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);">
-                        <span class="choice-prefix${q.type === 'choice' && !d.cPrefixColor && !q.ox ? ' cp-colored' : ''}" style="${q.type === 'choice' && !d.cPrefixColor && !q.ox ? `--cp:${(q.mode || (App.Viewer.config || {}).mode) === 'dobon' ? 'var(--th-accent, #c9a24a)' : ['#2563eb', '#e11d48', '#059669', '#f59e0b', '#7c3aed', '#0d9488'][i % 6]};` : ''} color:${isRevealed || isMissed ? '#fff' : isAssoc && isHidden ? 'rgba(255,255,255,0.32); text-shadow:none' : (q.type === 'choice' && d.cPrefixColor ? d.cPrefixColor : 'var(--color-primary, #00e5ff)')}; ${(isMultiType && !q.type.startsWith('ranking') && !isAssoc) || (q.type === 'choice' && App.NoChoiceTag(q, App.Viewer.config)) ? 'display:none;' : ''}${isAssoc ? ' font-size:0.7em; opacity:0.85;' : ''}">${prefixLabel}</span>
+                        <span class="choice-prefix${q.type === 'choice' && !d.cPrefixColor && !q.ox ? ' cp-colored' : ''}" style="${q.type === 'choice' && !d.cPrefixColor && !q.ox ? `--cp:${(q.mode || (App.Viewer.config || {}).mode) === 'dobon' ? 'var(--th-accent, #c9a24a)' : ['#2563eb', '#e11d48', '#059669', '#f59e0b', '#7c3aed', '#0d9488'][i % 6]};` : ''} color:${isRevealed || isMissed ? '#fff' : isAssoc && isHidden ? 'rgba(255,255,255,0.32); text-shadow:none' : (q.type === 'choice' && d.cPrefixColor ? d.cPrefixColor : 'var(--th-accent, var(--color-primary, #c9a24a))')}; ${(isMultiType && !q.type.startsWith('ranking') && !isAssoc) || (q.type === 'choice' && App.NoChoiceTag(q, App.Viewer.config)) ? 'display:none;' : ''}${isAssoc ? ' font-size:0.7em; opacity:0.85;' : ''}">${prefixLabel}</span>
                         <span style="flex:1; text-align:${d.cAlign || 'left'}; ${isHidden ? 'visibility:hidden;' : ''}">${c}</span>
                     </div>`;
                 });
@@ -2812,7 +2820,7 @@ window.App.Viewer = {
                 ${q.image ? `<img class="q-photo" src="${q.image}" alt="" style="max-height:16vh; margin:0 auto 1vh;">` : ''}
                 <div style="flex-shrink:0;font-size:4vh;font-weight:800;color:${textColor};text-align:center;padding:1.6vh 2.5vw;background:${qBgColor};border-radius:12px;border:3px solid ${borderColor};width:90%;max-width:90vw;margin-bottom:1.5vh;line-height:1.35;white-space:pre-wrap;">${q.q}</div>
                 <div style="flex-shrink:0;font-size:3.2vh;color:var(--th-accent, #ffd700);font-weight:900;letter-spacing:0.25em;margin-bottom:1.2vh;">正　解</div>
-                <div style="width:90%;max-width:90vw;flex:1;display:flex;flex-direction:column;gap:0.7vh;background:${revealBg};border:3px solid ${revealBorder};border-radius:14px;padding:1.2vh 1.2vw;box-shadow:0 0 30px ${revealBorder}44;overflow:hidden;">
+                <div style="width:90%;max-width:90vw;flex:1;display:flex;flex-direction:column;gap:0.7vh;background:${revealBg};border:3px solid ${revealBorder};border-radius:14px;padding:1.2vh 1.2vw;overflow:hidden;">
                     ${rows}
                 </div>
                 ${restIdx.length && (oneByOne ? (restStep || shownFrom === 0) : true) ? `<div class="rp-rest" style="flex-shrink:0;width:90%;max-width:90vw;margin-top:1vh;display:flex;flex-wrap:wrap;justify-content:center;gap:0.6vh 2.2vw;font-size:2.6vh;font-weight:700;color:${revealText};opacity:0.85;animation:${oneByOne ? (restNow ? 'slideInLeft 0.5s ease-out both' : 'none') : `slideInLeft 0.5s ease-out ${(restUp ? 0.4 : 0.4 + correctOrder.length * 0.3).toFixed(2)}s both`};">${restIdx.map((ix, k) => `<span style="white-space:nowrap;"><b style="opacity:0.7;margin-right:0.6vw;">${correctOrder.length + k + 1}位</b>${(q.c && q.c[ix] !== undefined) ? q.c[ix] : String.fromCharCode(65 + ix)}</span>`).join('')}</div>` : ''}

@@ -442,7 +442,19 @@ function resultHiddenUntilReveal(st) {
 let _rpHold = { qi: null, until: 0 };
 function rpRevealWait(st, q) {
     if (!st || st.step !== 'reveal_correct' || !q || q.type !== 'sort' || !q.rp || q.rp === 'hb' || q.rp === 'rl') return false;
-    if (st.rpLen) return Number(st.rpShown || 0) < st.rpLen;
+    if (st.rpLen) {
+        if (Number(st.rpShown || 0) < st.rpLen) return true;
+        // 競馬はモニターが1位を少し間をおいてめくるので、その分だけ手元も待つ（keiba_board.js — 2026-12-29 持ち主「1位の前に少し間」）
+        const KB = window.App && window.App.KeibaBoard;
+        if (!(KB && KB.applies(q))) return false;
+        const key = `${st.qIndex}:last`;
+        if (_rpHold.qi !== key) {
+            _rpHold = { qi: key, until: Date.now() + KB.LAST_MS };
+            clearTimeout(window._rpHoldTimer);
+            window._rpHoldTimer = setTimeout(() => updateUI(), KB.LAST_MS + 30);
+        }
+        return Date.now() < _rpHold.until;
+    }
     const RPK = window.App && window.App.RankPick, RV = window.App && window.App.Reveal;
     if (!RPK) return false;
     if (_rpHold.qi !== st.qIndex) {

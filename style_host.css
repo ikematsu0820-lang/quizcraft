@@ -5741,7 +5741,7 @@ body.mans-open :is(#unified-toggle-container, #test-nav, #test-subnav) { display
 /* PCの入力画面の下の「正解」欄も、ほかの入力欄と同じ暗いへこみに */
 #creator-view:not(.cm-on) #creator-outside-opts :is(input[type="text"], textarea.ans-ta) { background: var(--pc-in-bg, #09090b) !important; color: #fff !important; border: none !important; box-shadow: var(--pc-in-sh, inset 0 1px 4px rgba(0, 0, 0, 0.85)) !important; }
 /* 確認・入力のダイアログや操作のシートを開いている間は、下の「司会者／モニター」とテストの切り替えを隠す（ボタンが隠れないように） */
-body:has(.qd-ov, .im-ov) :is(#unified-toggle-container, #test-nav, #test-subnav) { display: none !important; }
+body:has(.qd-ov, .im-ov) :is(#unified-toggle-container, #test-nav, #test-subnav, #test-mainbar) { display: none !important; } /* 確かめの窓の間は進行ボタンの写しも隠す（窓の下に2つ重なって見えた 2026-12-29 ダービーの点検 11） */
 /* 入力画面の下のバー: 見る／セット設定／追加して完了（アンバーの縁）／追加して次の問題へ */
 #cm-edit-bar .cm-bar-btn.cm-done { flex: 1; min-height: 48px; flex-direction: row; background: #1b1b20 !important; border: 1px solid rgba(201, 162, 74, 0.6) !important; color: #dcc078 !important; font-size: var(--fs-sm); line-height: 1.25; padding: 0 6px; }
 #cm-edit-bar .cm-bar-btn.cm-done.hidden { display: none; }

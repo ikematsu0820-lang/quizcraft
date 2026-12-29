@@ -294,6 +294,20 @@ App.RankPick = {
         const ch = App.Roulette.chain(conf || this.cfg(), q);
         return ch.length ? ch.map(c => c.name).join(' › ') : String(q.correct || '');
     },
+    // 待合室（司会者）の「今回の遊び方」— 競馬は長い文の代わりに札（「持ち点を賭ける」「倍率の上限10倍」「券種は解答者が選ぶ」— 2026-12-29 持ち主 ダービーの点検 10）
+    //   競馬の問題が無いセットは null（今までの文のまま）
+    guideChips: function (conf, qs) {
+        const c = conf || {};
+        const list = (qs || []).filter(q => this.isKeiba(q));
+        if (!list.length) return null;
+        const out = [];
+        const stake = this.stakeOn(c, list[0]);
+        out.push(stake ? '持ち点を賭ける' : '当たりで得点');
+        if (stake) { const caps = [...new Set(list.map(q => this.capOf(q)))]; if (caps.length === 1 && isFinite(caps[0])) out.push(`倍率の上限${caps[0]}倍`); }
+        if (list.some(q => this.betsOf(q).length > 1)) out.push('券種は解答者が選ぶ');
+        if (c.rpReveal === 'one') out.push('下の順位から発表');
+        return out;
+    },
     // 点の決め方が「持ち点を賭ける」か（予想の問題だけ）
     stakeOn: function (conf, q) { return !!(conf && conf.rpStake === 'stake' && q && q.rp && q.rp !== 'hb'); },
     hitBlow: function (q, ans) {
@@ -396,6 +410,7 @@ App.RankPick = {
                         totalScore: (p.totalScore || 0) + r.pts,
                         lastResult: r.win ? 'win' : 'lose',
                         lastGain: r.pts > 0 ? r.pts : null,
+                        lastLoss: r.pts < 0 ? -r.pts : null, // 外れて失った点（モニターの競馬の板 — keiba_board.js）
                         partialHits: !r.win && r.pts > 0 && r.hits ? r.hits : null,
                         lastElapsedMs: ms,
                         ...studio._resultFields(p, r.win)
@@ -767,9 +782,11 @@ App.RankPick = {
         // 券種の札（点を添える）
         const bets = document.createElement('div');
         bets.className = 'rp-bets';
+        // 競馬は券種の行の場所をいつも取る（1つに決まった問題は隠すだけ）— 置き場所で競馬の並べ方を決める（style_player.css :has(> .rp-bets)）
+        if (mode === 'bet') box.appendChild(bets);
+        bets.hidden = !(mode === 'bet' && !fixedBet);
         if (mode === 'bet' && !fixedBet) {
             bets.innerHTML = allowed.map(k => { const b = this.bet(k, N, H); const pts = stake ? (k === 'waku' ? '' : `×${this.odds(q, k)}`) : k === 'trio' && rc.rpSetBy === 'per' ? `1つ${this.val(rc, 'rpPerPts')}点` : `${this.val(rc, this.betPtsKey(k))}点`; return `<button type="button" class="rp-bet" data-bet="${k}"><b>${b.name}</b><span>${pts}</span></button>`; }).join('');
-            box.appendChild(bets);
             bets.querySelectorAll('button').forEach(btn => { btn.onclick = () => {
                 if (hb.done || hb.bet === btn.dataset.bet) return;
                 hb.bet = btn.dataset.bet; setN(); pick = []; wgrid.innerHTML = ''; paint();
@@ -796,8 +813,13 @@ App.RankPick = {
         const slots = document.createElement('div');
         slots.className = 'sort-seq-container sort-seq-list';
         box.appendChild(slots);
+        // 競馬: 着順の枠は選べる券種で一番多い数だけ最初から場所を取る（券種を選んでも候補が下へずれない — 2026-12-29 持ち主）
+        const nMax = mode === 'bet' ? Math.max(1, ...allowed.map(k => { const b = this.bet(k, N, H); return b ? Math.min(b.n, H) : 1; })) : 0;
+        if (mode === 'bet') slots.style.setProperty('--rp-n', String(nMax));
         const grid = document.createElement('div');
         grid.className = 'rp-cands';
+        // 候補が多くて名前が短い時は3列（小さいスマホでも送信まで1画面に）
+        if (mode === 'bet' && H >= 7 && items.every(it => String(it.txt).length <= 5)) grid.classList.add('rp-c3');
         box.appendChild(grid);
         // 枠連の枠番（枠ごとに馬の名前を小さく）
         const wgrid = document.createElement('div');
@@ -809,7 +831,9 @@ App.RankPick = {
         st.className = 'rp-stake';
         st.hidden = !stake;
         st.innerHTML = this.stakeHtml();
-        box.appendChild(st);
+        // 競馬は賭ける点と送信を1つの帯にまとめ、画面の下に留める（小さいスマホで下に隠れていた 2026-12-29）
+        const foot = mode === 'bet' ? document.createElement('div') : null;
+        if (foot) { foot.className = 'rp-foot'; box.appendChild(foot); foot.appendChild(st); } else box.appendChild(st);
         const stakeMax = () => { const RE = window.App && window.App.RuleEngine; return RE && RE.betMax ? RE.betMax(rc, this._stake.have) : 3; };
         this.wireStake(st, () => this._stake.v, (v) => { this._stake.v = v; }, stakeMax, () => hb.done, () => paint());
         if (stake && window.db && roomId && playerId) window.db.ref(`rooms/${roomId}/players/${playerId}/periodScore`).once('value', sn => { this._stake.have = Number(sn.val()) || 0; this._stake.v = Math.min(this._stake.v, stakeMax()); if (box.isConnected) paint(); });
@@ -825,11 +849,12 @@ App.RankPick = {
         send.className = 'btn-block btn-disabled';
         send.textContent = '送信'; // 言葉は並べ替え・書く形式と同じ「送信」（2026-12-28 持ち主）
         row.append(reset, send);
-        box.appendChild(row);
+        (foot || box).appendChild(row);
 
         const paint = () => {
             const wk = isWaku();
-            slots.innerHTML = Array.from({ length: n }, (_, i) => {
+            slots.innerHTML = Array.from({ length: Math.max(n, nMax) }, (_, i) => {
+                if (i >= n) return '<div class="sort-seq-slot rp-off" aria-hidden="true"><i></i><span></span></div>';
                 // 枠連は「3枠」とその枠の候補（前は「3 枠」だけで、どの候補の枠か分からなかった 2026-12-28）
                 if (wk) return `<div class="sort-seq-slot${pick[i] ? ' on' : ''}"><i>・</i>${pick[i] ? `<b class="sr-waku">${pick[i]}枠</b><span>${esc(items.filter((_, k) => String(W[k]) === pick[i]).map(x => x.txt).join('・'))}</span>` : '<span></span>'}</div>`;
                 const d = items.find(x => x.label === pick[i]);
@@ -871,7 +896,7 @@ App.RankPick = {
             });
             if (mode === 'bet') {
                 help.textContent = betHelp();
-                slots.hidden = !n;
+                slots.hidden = false;
                 bets.querySelectorAll('button').forEach(b => {
                     const on = b.dataset.bet === hb.bet;
                     b.classList.toggle('on', on);
