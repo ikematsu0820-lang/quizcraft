@@ -253,6 +253,12 @@ App.PanelBoard = {
         document.querySelectorAll('#pb-style-tabs').forEach(el => el.remove());
         document.querySelectorAll('#cm-mode-slot .pb-qmode-wrap').forEach(el => el.remove()); // 前の描画の「パネルごとに問題を出す」
         if (!isMultiFamily) { this.active = false; return; }
+        // 前の多答（一覧・ランキング・手書き・何個でも）は、ほかのセットを開いた後の印が残っていても必ず1対多のマス目で開く（2026-12-29 — パネルの後に手書きの多答を開くと1対1に見えた）
+        if (data && !data.panel && Array.isArray(data.c) && data.c.some(a => String(a ?? '').trim())) {
+            this.board = false; this.numbered = false; this.active = false;
+            const g = this.listToMany({ ...data, type: type || data.type }, isRanking || /^ranking_/.test(data.type || ''));
+            C.renderForm(g.type, g); return;
+        }
         if (data && typeof data.panel === 'boolean') this.active = data.panel;
         else if (data && data.panel) this.active = true;
         if (this.active && !(data && data.panelStyle === 'board')) this.numbered = true;
@@ -2164,7 +2170,14 @@ function renderPlayerPanelBoard(st, p) {
             window.db.ref(`rooms/${myRoomId}/players/${myPlayerId}/pbAnswer`).set({ img: pad.getDataUrl(), t: firebase.database.ServerValue.TIMESTAMP });
             pad.clear();
         };
-        wr.appendChild(send);
+        // 消すと送信は1行に（手書きの答えの板と同じ形 — player.js の hw-actions）
+        const actions = document.createElement('div');
+        actions.className = 'hw-actions';
+        const clearBtn = pad.el.querySelector('button');
+        if (clearBtn) actions.appendChild(clearBtn);
+        actions.appendChild(send);
+        wr.appendChild(actions);
+        if (typeof bindDrawSend === 'function') bindDrawSend(pad, send);
         box.after(wr);
         requestAnimationFrame(() => pad.initSize());
     }
