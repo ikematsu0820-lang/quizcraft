@@ -14,7 +14,7 @@ const collect = () => {
   document.querySelectorAll('button, a[href], [role=button], [role=tab], summary, [onclick]').forEach(e => set.add(e));
   document.querySelectorAll('body *').forEach(e => { if (getComputedStyle(e).cursor === 'pointer' && e.parentElement && getComputedStyle(e.parentElement).cursor !== 'pointer') set.add(e); });
   const skip = (e) => e.disabled || e.matches('.on, .cp-tab-on, [aria-checked="true"], [aria-selected="true"], [aria-pressed="true"], #console-btn-phase-main, #creator-inline-add-btn, .ps-go, #menu-btn-create, input, select, textarea, label, svg *')
-    || e.closest('#creator-monitor-preview, #creator-title-preview, #hc-monitor-frame, iframe, label') || e.querySelector('input[type=checkbox]');
+    || e.closest('#creator-title-preview, #hc-monitor-frame, iframe, label') || e.matches('#creator-monitor-preview, #creator-title-preview') || e.querySelector('input[type=checkbox]');
   const out = [];
   for (const el of set) {
     if (skip(el) || !vis(el)) continue;
