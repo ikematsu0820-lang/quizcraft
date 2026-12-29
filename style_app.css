@@ -1383,7 +1383,8 @@ body.cs-popping { overflow: hidden; }
 #sm-overlay .ss-list .sm-set { min-height: 0; }
 #sm-overlay .ss-list { margin: 0 -10px; }
 #sm-overlay .ss-find { margin: 0; }
-#sm-overlay .ss-foot { position: sticky; bottom: 0; padding: 10px 0 max(10px, env(safe-area-inset-bottom)); background: var(--qc-bg); }
+#sm-overlay:has(.ss-foot:not(.hidden)) { scroll-padding-bottom: 150px; }
+#sm-overlay .ss-foot { position: sticky; bottom: 0; margin: 0 -10px; padding: 10px 10px max(10px, env(safe-area-inset-bottom)); background: var(--qc-bg); }
 /* 選んでいる間の「削除」（まとめて消す）: 別のセットへ の横。元に戻すで全部戻る */
 .cs-pickdel { display: none; }
 #cs-screen.cs-picking .cs-pickdel { display: inline-flex; color: var(--qc-text); }

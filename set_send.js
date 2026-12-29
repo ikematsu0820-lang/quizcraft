@@ -242,6 +242,8 @@ App.SetSend = {
         foot.querySelectorAll('[data-how]').forEach(b => { b.onclick = () => { this._how = b.dataset.how; this.paintDest(ov, picked); }; });
         const go = foot.querySelector('.ss-go');
         go.onclick = () => this.send(this._dest, this._how === 'move', picked, go);
+        // 選んだ行が下の帯に隠れたら、帯の上まで送る
+        box.querySelector('.sm-set.on')?.scrollIntoView({ block: 'nearest' });
     },
 
     // 送り先の今の中身を読み、最後に足す（ほかの問題は書きかえない）

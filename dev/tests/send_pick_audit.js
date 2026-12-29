@@ -87,8 +87,9 @@ const seed = () => {
       await p.evaluate(() => document.querySelector('#sm-overlay .qd-fold[data-f="2026年年末クイズ"]').click()); await p.waitForTimeout(200);
       await p.evaluate(() => document.querySelector('#sm-overlay .qd-fold[data-f="2026年年末クイズ›早押し"]').click()); await p.waitForTimeout(200);
     }
-    await p.evaluate(() => { const x = document.querySelector('#sm-overlay .sm-set[data-key="k_s1"]'); x.scrollIntoView({ block: 'center' }); x.click(); }); await p.waitForTimeout(400);
+    await p.evaluate(() => { const x = document.querySelector('#sm-overlay .sm-set[data-key="k_s1"]'); x.scrollIntoView({ block: 'center' }); x.click(); document.activeElement && document.activeElement.blur(); }); await p.waitForTimeout(400);
     await shot('5-picked');
+    out.push(`${w} picked visible: ` + await p.evaluate(() => { const r = document.querySelector('#sm-overlay .sm-set[data-key="k_s1"]').getBoundingClientRect(); const f = document.querySelector('#sm-overlay .ss-foot'); const ft = f && !f.classList.contains('hidden') ? f.getBoundingClientRect().top : innerHeight; return r.bottom <= ft + 1 ? 'yes' : `no ${Math.round(r.bottom)}>${Math.round(ft)}`; }));
     out.push(`${w} go visible: ` + await p.evaluate(() => { const g = document.querySelector('#sm-overlay .ss-go'); if (!g) return 'none'; const r = g.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0 ? 'yes' : 'no'; }));
     await ctx.close();
   }
