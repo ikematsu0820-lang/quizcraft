@@ -1,0 +1,14 @@
+1280x800 multi 札なし: main 0,40 1280x720 items 12 first 227 h38 last 744 chip null chipBorder - vc-chip false
+1280x800 multi 札あり: main 0,40 1280x720 items 12 first 227 h32 last 669 chip 1045,692 203x53 chipBorder 2px solid rgb(224, 38, 43) vc-chip true
+1280x800 multi 札が消えた: main 0,40 1280x720 items 12 first 227 h38 last 744 chip null chipBorder - vc-chip false
+1280x800 card 札なし: main 0,40 1280x720 items 8 first 241 h111 last 732 chip null chipBorder - vc-chip false
+1280x800 card 札あり: main 0,40 1280x720 items 8 first 228 h98 last 667 chip 1045,692 203x53 chipBorder 2px solid rgb(224, 38, 43) vc-chip true
+1280x800 card 札が消えた: main 0,40 1280x720 items 8 first 241 h111 last 732 chip null chipBorder - vc-chip false
+1280x800 切り替え中: 次のクイズを準備しています 部屋コード R まもなく始まります
+1920x1080 multi 札なし: main 0,0 1920x1080 items 12 first 269 h59 last 1058 chip null chipBorder - vc-chip false
+1920x1080 multi 札あり: main 0,0 1920x1080 items 12 first 269 h49 last 946 chip 1568,979 304x80 chipBorder 3px solid rgb(224, 38, 43) vc-chip true
+1920x1080 multi 札が消えた: main 0,0 1920x1080 items 12 first 269 h59 last 1058 chip null chipBorder - vc-chip false
+1920x1080 card 札なし: main 0,0 1920x1080 items 8 first 303 h165 last 1029 chip null chipBorder - vc-chip false
+1920x1080 card 札あり: main 0,0 1920x1080 items 8 first 284 h148 last 941 chip 1568,979 304x80 chipBorder 3px solid rgb(224, 38, 43) vc-chip true
+1920x1080 card 札が消えた: main 0,0 1920x1080 items 8 first 303 h165 last 1029 chip null chipBorder - vc-chip false
+1920x1080 切り替え中: 次のクイズを準備しています 部屋コード R まもなく始まります
