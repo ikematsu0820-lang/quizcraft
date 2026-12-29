@@ -131,13 +131,22 @@ App.VarietyFrame = {
         if (contentBox.querySelector('.q-photo')) return;
         const area = contentBox.querySelector('.q-area') || contentBox.firstElementChild;
         if (!area) return;
+        // 写真は枠の残りいっぱい（style_common.css .qimg-slot）— 入れ物の幅・高さの小さい方に、絵の縦横比のまま合わせる
+        const slot = document.createElement('div');
+        slot.className = 'qimg-slot';
         const img = document.createElement('img');
         img.className = 'q-photo';
-        img.src = q.image;
         img.alt = '';
-        area.insertBefore(img, area.firstChild);
-        // 見た目の「画像の置き方・大きさ」
-        if (App.QuestionImage) App.QuestionImage.applyLayout(area, true, q.design);
+        const ratio = () => { if (img.naturalWidth && img.naturalHeight) img.style.setProperty('--qr', (img.naturalWidth / img.naturalHeight).toFixed(4)); };
+        img.addEventListener('load', ratio, { once: true });
+        img.src = q.image;
+        if (img.complete) ratio();
+        slot.appendChild(img);
+        const hasText = !!area.textContent.trim();
+        area.insertBefore(slot, area.firstChild);
+        // 見た目の「画像の置き方」（文字が無い時は横に置かず、枠いっぱい）
+        if (App.QuestionImage) App.QuestionImage.applyLayout(area, true, hasText ? q.design : { ...(q.design || {}), qImgLayout: '' });
+        area.classList.toggle('qimg-text', hasText);
     },
 };
 
@@ -244,7 +253,7 @@ App.QuestionImage = {
     },
 
     // 問題文の欄の中に画像を入れる（行内）— 画像があれば文字の上に、無ければ文字の下に小さな「画像を入れる」。
-    // 置き方・大きさは見た目の「問題文」（qImgLayout / qImgSize）。PCのプレビューはモニターと同じ並びで見せる
+    // 置き方は見た目の「問題文」（qImgLayout）。PCのプレビューはモニターと同じ並びで見せる
     renderControl: function () {
         document.querySelector('#creator-outside-opts .qimg-ctl')?.remove(); // 以前のプレビュー下のボタン
         const qa = document.getElementById('creator-monitor-q-area');
@@ -276,13 +285,13 @@ App.QuestionImage = {
         if (clr) clr.onclick = (e) => { e.stopPropagation(); this.current = null; this.renderControl(); };
     },
 
-    // 見た目の「画像の置き方・大きさ」を問題文の枠に（モニター .q-area・作成画面のプレビュー共通）
+    // 見た目の「画像の置き方」を問題文の枠に（モニター .q-area・作成画面のプレビュー共通）
+    //   写真はいつも枠の残りいっぱいなので、大きさ（小・中・大）と「大きく」はやめた（前に「大きく」を選んだセットは「文字の上」— 2026-12-30 持ち主）
     applyLayout: function (el, has, design) {
         const d = design || window.App.Data.currentDesign || {};
         ['qimg-top', 'qimg-side', 'qimg-big', 'qimg-small', 'qimg-large'].forEach(c => el.classList.remove(c));
         if (!has) return;
-        el.classList.add('qimg-' + (d.qImgLayout === 'side' ? 'side' : d.qImgLayout === 'big' ? 'big' : 'top'));
-        if (d.qImgSize === 'small' || d.qImgSize === 'large') el.classList.add('qimg-' + d.qImgSize);
+        el.classList.add(d.qImgLayout === 'side' ? 'qimg-side' : 'qimg-top');
     },
 };
 

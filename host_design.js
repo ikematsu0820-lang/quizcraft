@@ -635,8 +635,7 @@ App.Design = {
                     </div>
                     ${window.App.QuestionImage && window.App.QuestionImage.supports() ? `
                     <div style="display:flex; gap:6px; margin-top:8px;">
-                        ${miniSelect('画像の置き方', 'qImgLayout', [{ v: '', t: '文字の上' }, { v: 'side', t: '文字の横' }, { v: 'big', t: '大きく' }])}
-                        ${miniSelect('画像の大きさ', 'qImgSize', [{ v: 'small', t: '小' }, { v: '', t: '中' }, { v: 'large', t: '大' }])}
+                        ${miniSelect('画像の置き方', 'qImgLayout', [{ v: '', t: '文字の上' }, { v: 'side', t: '文字の横' }])}
                     </div>
                         <label class="ds-flag"><input type="checkbox" data-design-flag="playerImages" ${design.playerImages === 'off' ? '' : 'checked'}><span>解答者画面にも画像</span></label>` : ''}
                 `;

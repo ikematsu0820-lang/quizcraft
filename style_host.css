@@ -5291,11 +5291,7 @@ body:has(> #unified-toggle-container:not([style*="none"])) #viewer-content {
 #qimg-inline.no-img { justify-content: flex-start; margin-top: 4px; }
 #qimg-inline .qimg-img { display: block; max-width: 100%; border-radius: 6px; object-fit: contain; }
 #creator-monitor-q-area.qimg-side #qimg-inline { flex: 0 0 auto; max-width: 40%; }
-#creator-monitor-q-area.qimg-side.qimg-small #qimg-inline { max-width: 28%; }
-#creator-monitor-q-area.qimg-side.qimg-large #qimg-inline { max-width: 55%; }
 #creator-monitor-q-area.qimg-side #qimg-inline .q-photo { max-width: 100%; }
-#creator-monitor-q-area.qimg-big #qimg-inline { flex: 1 1 auto; min-height: 0; }
-#creator-monitor-q-area.qimg-big #qimg-inline .q-photo { max-height: 100%; height: 100%; }
 #creator-monitor-q-area.qimg-side #question-text { flex: 1 1 auto; min-width: 0; }
 /* 変える・外す は画像の上の隅に小さく（モニターには出ない） */
 #qimg-inline .qimg-tools { position: absolute; right: 4px; bottom: 4px; display: flex; gap: 4px; opacity: 0.9; }
@@ -5314,7 +5310,6 @@ body:has(> #unified-toggle-container:not([style*="none"])) #viewer-content {
 #creator-view.cm-on.cm-edit #qimg-inline .qimg-img { max-height: 180px; margin: 0 auto !important; }
 #creator-view.cm-on.cm-edit #qimg-inline .qimg-tools { position: static; justify-content: flex-end; }
 #creator-view.cm-on.cm-edit #qimg-inline button { font-size: var(--fs-sm) !important; padding: 0 8px !important; min-height: 32px; }
-#creator-view.cm-on.cm-edit #creator-monitor-q-area.qimg-big { min-height: 0 !important; }
 
 /* ---------- 選択肢などの行の画像ボタン（item_image.js） ---------- */
 .cimg-btn {

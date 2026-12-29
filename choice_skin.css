@@ -358,7 +358,9 @@
     text-shadow: none !important;
     margin: 0 0 2cqh !important;
 }
-.qskin-caption .q-photo { flex: 1 1 auto; min-height: 0; max-height: none !important; width: 100%; object-fit: contain; margin: 0 !important; border-radius: 0; }
+/* 写真は枠の残りいっぱい（style_common.css .qimg-slot）— 字幕の帯にくっつけ、角は丸めない */
+.qskin-caption .q-area.qimg-text > .qimg-slot { margin-bottom: 0; }
+.qskin-caption .q-area .qimg-slot .q-photo { border-radius: 0; }
 .qskin-caption .qs-text { display: block; background: #fff; color: var(--qs-captext, #1f2937); padding: 1.6cqh 3cqh; text-align: center; font-weight: 900; }
 .qskin-caption .qs-num {
     position: absolute; top: 1.6cqh; left: 1.6cqh; z-index: 2;

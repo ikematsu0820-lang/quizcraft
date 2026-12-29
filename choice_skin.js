@@ -177,7 +177,7 @@ App.ChoiceSkin = {
             contentBox.classList.add('qskin-' + d.qSkin);
             // 問題文の文字だけを包む（写真＋字幕では写真の下の帯にする）
             if (!qa.querySelector(':scope > .qs-text')) {
-                const textNodes = [...qa.childNodes].filter(n => n.nodeType === 3 || (n.nodeType === 1 && !n.classList.contains('q-photo') && !n.classList.contains('qs-num')));
+                const textNodes = [...qa.childNodes].filter(n => n.nodeType === 3 || (n.nodeType === 1 && !n.classList.contains('q-photo') && !n.classList.contains('qimg-slot') && !n.classList.contains('qs-num')));
                 if (textNodes.length) {
                     const wrap = document.createElement('span');
                     wrap.className = 'qs-text';
