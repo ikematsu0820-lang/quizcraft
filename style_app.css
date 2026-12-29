@@ -541,7 +541,7 @@ body.cs-on #cs-screen .cs-undo {
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 18l-6-6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 :is(#host-main-menu-view, #select-type-view, #saved-items-view, #public-sets-view, #sound-library-view, #creator-view, #host-control-view) .header-back-btn:not(.btn-logout):hover,
-:is(#cs-screen, #cm-edit-head) .qc-back:hover, #ps-overlay .ps-back:hover {
+:is(#cs-screen, #cm-edit-head) .qc-back:hover, #ps-overlay .ps-back:hover, #creator-view #creator-back-btn.header-back-btn:hover {
     color: var(--qc-text) !important;
     background: var(--qc-hover) !important;
 }
