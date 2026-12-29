@@ -1,5 +1,6 @@
 // 作業用（dev・main には入れない）: 1対多の答え方（口頭／手書き）と「時間内は何個でも」の見た目の点検（2026-12-29）
 const path = require('path'); const fs = require('fs');
+const PROTO = !!process.env.PROTO; const TAG = PROTO ? 'after-' : '';
 const OUT = path.join(__dirname, 'out', 'pw1'); fs.mkdirSync(OUT, { recursive: true });
 const APP = process.env.APP_URL || 'http://127.0.0.1:8765/index.html';
 const FAKEFB = path.resolve(__dirname, '../fakefb.js');
@@ -46,7 +47,7 @@ const measureMake = () => {
 (async () => {
   const b = await chromium.launch();
   // ---------- 作る画面 ----------
-  for (const [dev, w, h] of [['sp', 390, 844], ['pc', 1280, 800]]) {
+  for (const [dev, w, h] of (PROTO ? [] : [['sp', 390, 844], ['pc', 1280, 800]])) {
     const ctx = await b.newContext(dev === 'sp' ? { viewport: { width: w, height: h }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : { viewport: { width: w, height: h } });
     await ctx.addInitScript({ path: FAKEFB });
     await ctx.route(/gstatic|googleapis\.com\/(?!css)|jsdelivr/, r => r.abort());
@@ -104,13 +105,37 @@ const measureMake = () => {
     await ctx.route(/gstatic|googleapis\.com\/(?!css)|jsdelivr/, r => r.abort());
     const fr = (who) => p.frames().find(f => f.url() && (who === 'pl' ? /autoName/ : who === 'mon' ? /vcode=/ : /testHost=/).test(f.url()));
     let scene = 0;
+    const proto = async () => {
+      if (!PROTO) return;
+      const hf = fr('host'), pf = fr('pl');
+      const sec = hf ? await hf.evaluate(() => { const m = document.body.innerText.match(/さん\s*(\d+)/); return m ? m[1] : ''; }).catch(() => '') : '';
+      if (hf) await hf.evaluate(() => {
+        if (!document.getElementById('proto-css')) { const st = document.createElement('style'); st.id = 'proto-css'; st.textContent = '.pbc-ink img{height:120px;max-height:none;background:transparent!important}.pbc-ink i{height:120px}'; document.head.appendChild(st); }
+        const pb = App.Studio && App.Studio._pb; const g = document.querySelector('.pbc-grid');
+        if (pb && pb.write && !pb.finished && g && !document.querySelector('.pbc-ink')) g.insertAdjacentHTML('beforebegin', '<div class="pbc-ink"><span>&nbsp;</span><i></i></div>');
+      }).catch(() => {});
+      if (pf) await pf.evaluate((sec) => {
+        document.querySelectorAll('.proto-move').forEach(e => e.remove());
+        const box = document.getElementById('player-panelboard'), wr = document.getElementById('pbp-write');
+        if (box) box.querySelectorAll('.pbs-list, .pbp-legend').forEach(e => { e.style.display = ''; });
+        if (wr && !wr.hidden && box) {
+          const els = [...box.querySelectorAll('.pbs-list, .pbp-legend')];
+          let at = wr; els.forEach(e => { const c = e.cloneNode(true); c.classList.add('proto-move'); c.style.marginTop = '12px'; at.after(c); at = c; e.style.display = 'none'; });
+          const tip = box.querySelector('.pbs-tip'); if (tip) tip.style.display = 'none';
+        }
+        const lamp = document.querySelector('.pbp-status.mine');
+        if (lamp && sec && !lamp.querySelector('.proto-sec')) lamp.insertAdjacentHTML('beforeend', `<span class="proto-sec" style="margin-left:10px;font-family:var(--pl-num);color:var(--pl-gold)">${sec}</span>`);
+      }, sec).catch(() => {});
+      await p.waitForTimeout(300);
+    };
     const shootAll = async (label) => {
-      const id = `${kind}-${String(scene).padStart(2, '0')}-${label}`; scene++;
+      await proto();
+      const id = `${TAG}${kind}-${String(scene).padStart(2, '0')}-${label}`; scene++;
       const bar = await p.evaluate(() => [...document.querySelectorAll('#trial-ov .tr-b')].map(x => x.textContent.trim()).join(' / ')).catch(() => '');
       report[id] = { bar, shots: {} };
       for (const [who, w, h] of SHOTS) {
         await p.evaluate(([sel, w, h]) => { const f = document.querySelector('#trial-ov ' + sel); f.classList.add('au'); f.style.setProperty('width', w + 'px', 'important'); f.style.setProperty('height', h + 'px', 'important'); }, [SEL[who], w, h]);
-        await p.waitForTimeout(800);
+        await p.waitForTimeout(800); await proto();
         await p.screenshot({ path: `${OUT}/${id}-${who}-${w}x${h}.png`, clip: { x: 0, y: 0, width: w, height: h } }).catch(() => {});
         const f = fr(who);
         report[id].shots[`${who}-${w}x${h}`] = f ? await f.evaluate(audit).catch(e => ({ err: e.message.slice(0, 60) })) : { err: 'no frame' };
@@ -158,7 +183,7 @@ const measureMake = () => {
     } catch (e) { console.log('STOP', kind, e.message.slice(0, 200)); }
     await ctx.close();
   }
-  fs.writeFileSync(`${OUT}/report.json`, JSON.stringify(report, null, 1));
+  fs.writeFileSync(`${OUT}/${TAG}report.json`, JSON.stringify(report, null, 1));
   console.log('done', Object.keys(report).length);
   await b.close();
 })();

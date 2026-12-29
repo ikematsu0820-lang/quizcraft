@@ -23,7 +23,7 @@ jobs:
           python3 -m http.server 8765 >/dev/null 2>&1 &
           sleep 1
           mkdir -p dev/tests/out/pw1
-          timeout 1500 node dev/tests/pw1_audit.js > dev/tests/out/pw1/log.txt 2>&1 || echo "EXIT $?" >> dev/tests/out/pw1/log.txt
+          PROTO=1 timeout 1500 node dev/tests/pw1_audit.js > dev/tests/out/pw1/log.txt 2>&1 || echo "EXIT $?" >> dev/tests/out/pw1/log.txt
           tail -40 dev/tests/out/pw1/log.txt
           node dev/tests/style_guard.js >> dev/tests/out/pw1/log.txt 2>&1 || true
           node dev/tests/ui_guard.js >> dev/tests/out/pw1/log.txt 2>&1 || true
