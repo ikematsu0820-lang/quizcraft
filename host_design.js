@@ -641,13 +641,15 @@ App.Design = {
                         <label class="ds-flag"><input type="checkbox" data-design-flag="playerImages" ${design.playerImages === 'off' ? '' : 'checked'}><span>解答者画面にも画像</span></label>` : ''}
                 `;
             },
-            // サウンド — 場面の行（サウンド編集と同じ形）。標準から変えた行だけ金（host_sound_library.js）
+            // サウンド — このセットの場面の行。最初からある音から変えた行だけ金（host_sound_library.js）
+            //   音はセットごと（2026-12-29 持ち主）。前のセットは前のサウンド編集の音を写してから見せる
             sound: () => {
                 const SL = window.App.SoundLibrary, S = window.App.Sound;
                 if (!SL || !S) return '';
-                const changed = S.KEYS.filter(k => design[k]).length;
+                S.own(design);
+                const changed = S.changedCount(design);
                 return `
-                    <div class="snd-set-head"><span>${changed ? `標準から変えた所 ${changed}` : '標準の音'}</span>${changed ? '<button type="button" class="snd-reset" data-snd-reset>標準に戻す</button>' : ''}</div>
+                    <div class="snd-set-head"><span>${changed ? `変えた所 ${changed}` : '最初からある音'}</span>${changed ? '<button type="button" class="snd-reset" data-snd-reset>最初からある音に戻す</button>' : ''}</div>
                     <div class="snd-list snd-in-panel" data-snd-rows>${SL.rowsHtml('set', design)}</div>
                     <div class="snd-vols">
                         ${miniSelect('BGMの音量', 'bgmVol', VOL_OPTS)}
@@ -1279,6 +1281,7 @@ App.Design = {
                 window.App.SoundLibrary.wireRows(sndRows, 'set', design, changed);
                 body.querySelector('[data-snd-reset]')?.addEventListener('click', () => {
                     window.App.Sound.KEYS.forEach(k => { design[k] = ''; });
+                    design.sndOwn = 1;
                     changed();
                 });
                 if (this._sndRefresh) { document.removeEventListener('qc-sound-pool', this._sndRefresh); document.removeEventListener('qc-sound-std', this._sndRefresh); }

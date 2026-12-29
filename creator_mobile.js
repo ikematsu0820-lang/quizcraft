@@ -905,9 +905,9 @@ App.CreatorMobile = {
         rows.push({ key: 'design', label: 'テーマ', value: look });
         // 判定演出・正解表示（デザイン › 正解表示）
         if (window.App.Reveal) window.App.Reveal.summaryRows(conf).forEach(r => rows.push(r));
-        // 音・演出（見た目とは別）— 効果音が入っているか・第◯問の出し方
-        const sounds = Object.keys(d).filter(k => /^(bgm|se)[A-Z]/.test(k) && d[k]).length;
-        rows.push({ key: 'fx', label: '音・演出', value: sounds ? `効果音 ${sounds}つ` : '標準' });
+        // 音・演出（見た目とは別）— このセットで最初からある音から変えた場面の数（音はセットごと 2026-12-29）
+        const sounds = window.App.Sound ? window.App.Sound.changedCount(d) : 0;
+        rows.push({ key: 'fx', label: '音・演出', value: sounds ? `変えた所 ${sounds}` : '最初からある音' });
         return rows;
     },
 

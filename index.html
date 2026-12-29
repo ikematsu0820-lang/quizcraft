@@ -52,7 +52,7 @@
     <!-- 作る側・出す側の見た目（いちばん最後に読む） -->
     <link rel="stylesheet" href="style_app.css?v=98" onerror="qcCssRetry(this)">
     <link rel="stylesheet" href="host_shell.css?v=29" onerror="qcCssRetry(this)">
-    <link rel="stylesheet" href="sound_panel.css?v=2">
+    <link rel="stylesheet" href="sound_panel.css?v=3">
 </head>
 
 <body>
@@ -107,8 +107,8 @@
         </div>
     </div>
 
-    <!-- サウンド編集 — アプリ全体の「標準の音」を場面ごとに決める（host_sound_library.js）。
-         デザインのサウンドも同じ場面の行で、そのセットだけ変える。場面の表は sound_scenes.js。 -->
+    <!-- サウンド編集 — 追加した音の一覧（host_sound_library.js）。場面ごとの音はセットのデザインのサウンドで決める
+         （2026-12-29 から音はセットごと）。場面の表は sound_scenes.js。 -->
     <div id="sound-library-view" class="view hidden">
         <div class="view-header" style="display:flex; justify-content:space-between; align-items:center; width:100%; border-bottom:1px solid #333; padding-bottom:12px; margin-bottom:20px;">
             <h3 style="margin:0;">サウンド編集</h3>
@@ -717,27 +717,27 @@
     <script src="dialog.js?v=14"></script>
     <script src="numpad.js?v=3"></script>
     <script src="host_core.js?v=369"></script>
-    <script src="sound_scenes.js?v=6"></script>
+    <script src="sound_scenes.js?v=7"></script>
     <script src="qc_shell.js?v=4"></script>
     <script src="rule_engine.js?v=75"></script>
     <script src="wiki_search.js?v=4"></script>
     <script src="search_pad.js?v=1"></script>
     <script>qcHost("mode_tabs.js?v=8")</script>
-    <script>qcHost("host_sound_library.js?v=16")</script>
-    <script src="theme_presets.js?v=19"></script>
+    <script>qcHost("host_sound_library.js?v=17")</script>
+    <script src="theme_presets.js?v=20"></script>
     <script src="timer_view.js?v=9"></script>
     <script src="flow_quiz.js?v=3"></script>
     <script src="bridge_view.js?v=1"></script>
-    <script src="host_design.js?v=336"></script>
+    <script src="host_design.js?v=337"></script>
     <script>qcHost("set_save_diff.js?v=1")</script>
-    <script>qcHost("host_creator.js?v=415")</script>
+    <script>qcHost("host_creator.js?v=416")</script>
     <script>qcHost("host_config.js?v=291")</script>
     <script>qcHost("host_prog_config.js?v=243")</script>
     <script>qcHost("host_studio.js?v=418")</script>
     <script src="player.js?v=381"></script>
     <script src="viewer.js?v=381"></script>
     <script src="monitor_pair.js?v=3"></script>
-    <script>qcHost("creator_mobile.js?v=146")</script>
+    <script>qcHost("creator_mobile.js?v=147")</script>
     <script src="variety_frame.js?v=13"></script>
     <script src="layout_editor.js?v=5"></script>
     <script src="choice_skin.js?v=13"></script>

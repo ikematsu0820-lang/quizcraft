@@ -74,7 +74,7 @@ saved_sets_meta/{showId}      … 一覧用
 public_sets/{uid}_{key}       … 公開したセットの写し（owner, set, updatedAt）。直せるのは作った人だけ
 public_sets_meta/{uid}_{key}  … みんなのセットの一覧用（title, qCount, typeCat, auto＝司会者なしで進められるか）
 saved_programs/{showId}       … 番組（セットの並び）
-sound_library, app_defaults   … 音の候補・既定（sound_library/standard = 場面ごとの標準の音、shelf = 上げた音。場面の表は sound_scenes.js）
+sound_library, app_defaults   … 音の候補・既定（sound_library/standard = 前のアプリ全体の標準の音（2026-12-29 から読むだけ。音はセットの design、sndOwn の無い前のセットだけがここを使う・写す）、shelf = 上げた音。場面の表は sound_scenes.js）
 ```
 
 - `showId` は「番組ID」（ログインが無いので、今はこれが持ち主の代わり）。

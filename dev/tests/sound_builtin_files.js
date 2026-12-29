@@ -26,7 +26,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
   await p.goto(APP); await p.waitForTimeout(800);
   const names = ['chime', 'bell', 'buzzer', 'kachi', 'longbuzz', 'jaran'];
   // 一覧
-  await p.evaluate(() => window.App.SoundLibrary.openSheet('seBuzz', 'std')); await p.waitForTimeout(400);
+  await p.evaluate(() => window.App.SoundLibrary.openSheet('seBuzz', 'set', { sndOwn: 1 })); await p.waitForTimeout(400);
   await p.screenshot({ path: OUT + '/sbf-1.png' });
   const listed = await p.evaluate(() => [...document.querySelectorAll('#snd-sheet .snd-opt-name')].map(e => e.textContent.trim()));
   const want = ['ピン・ポーン', '電気ベル', '電気ブザー', 'メトロノーム', '長いブザー', 'ジャラーン'];
@@ -43,10 +43,10 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
   await p.evaluate(() => { const i = [...document.querySelectorAll('#snd-sheet .snd-opt')].findIndex(o => o.textContent.includes('ピン・ポーン')); document.querySelectorAll('#snd-sheet .snd-opt')[i].querySelector('.snd-play').click(); });
   await p.waitForTimeout(300);
   // 場面の最初の音（標準を選んでいない時）が道具の音になっているか（2026-12-25）
-  const defs = await p.evaluate(() => ['seBuzz', 'seCorrect', 'seWrong', 'seTick', 'seTimeUp', 'seQNum'].map(k => window.App.Sound.stdValue(k)).join(','));
+  const defs = await p.evaluate(() => ['seBuzz', 'seCorrect', 'seWrong', 'seTick', 'seTimeUp', 'seQNum'].map(k => window.App.Sound.defValue(k)).join(','));
   const defOk = defs === '@b:chime,@b:bell,@b:buzzer,@b:kachi,@b:longbuzz,@b:jaran';
   console.log('defaults', defOk, defs);
-  const others = await p.evaluate(() => ['seButton', 'seFlip', 'seDrumroll', 'seFanfare', 'seResult'].map(k => window.App.Sound.stdValue(k)).join(','));
+  const others = await p.evaluate(() => ['seButton', 'seFlip', 'seDrumroll', 'seFanfare', 'seResult'].map(k => window.App.Sound.defValue(k)).join(','));
   const othersOk = others.split(',').every(v => v === '@none');
   console.log('others', othersOk, others);
   const old = await p.evaluate(() => { const S = window.App.Sound; const d = { seBuzz: '@b:buzz', seCorrect: '@b:correct', seWrong: '@b:wrong', seTick: '@b:tick', seTimeUp: '@b:timeup', seFanfare: '@b:fanfare', seButton: '@b:click', timerTickSound: true };
