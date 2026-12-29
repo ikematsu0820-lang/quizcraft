@@ -191,7 +191,7 @@ run rank_bet "作る: 競馬\* ルーレット ヒット＆ブロー | 券種 �
 run rank_desk "選ぶ: 馬単あなた,複勝太郎,花子 | あなた 馬単：メロン → いちご"
 run rank_keiba "4頭:tan,umaren,wide,umatan,trio,tri | 9頭:tan,fuku,waku,umaren,wide,umatan,trio,tri | 枠10:1234567788 | 複勝7頭3着:x 複勝8頭3着:o | 枠連18:o 枠連81:o 枠連17:x | 倍率8頭 単勝6.4 馬単42 3連単100 .* 賭け 5 ×42 → +205点 .*判定 .*x:tan:2:lose/2 y:fuku:3:win/3 あなた:umatan:5:win/215"
 run rank_rl "東日本o 東北o 秋田o 関東x | 倍率 東日本2 東北7.8 秋田47 | ルーレット 項目37 赤o 偶数x 赤倍率2 数字倍率37 | 道 東日本›東北›秋田 || 作る 正解の候補47 一覧隠れた rp:rl correct:秋田 足りない:なし | 戻す 一覧見える 小窓なし || 段 東西2/地方8 → 東西2/地方8/都道府県6 || 賭け 3 ×47 → +138点 || 判定 x:0:東日本:win/6 y:1:関東:lose/4 あなた:2:秋田:win/148 || 正解 東日本 › 東北 › 秋田"
-run rank_order "倍率 単勝3.2 ワイド4 馬連5.1 馬単6.4 3連複8 3連単10 || 発表 解答オープン→reveal_player:0/0 / 4位以下を発表→reveal_correct:1/4r\[発表中\] / 3位を発表→reveal_correct:2/4r\[ハズレ確定\] / 2位を発表→reveal_correct:3/4r\[ハズレ確定\] / 1位を発表→reveal_correct:4/4r.* || 判定 x:lose/3 y:win/16 あなた:lose/0 || ハズレ確定 1:tanB,wideIB 2:tanB,tanI,umarenIA,wideIB,triDIA 3:tanB,tanI,umatanAD,umarenIA,wideIB,triDIA || モニター 4位以下6 上位□□□ / 4位以下6 上位□□漏 / 4位以下6 上位高雨漏 || 一度に すぐ待つ 0.9秒待つ 3.5秒出す"
+run rank_order "倍率 決めた 単勝3 ワイド4 馬連6 馬単10 3連複15 3連単40 | 最初 単勝7.2 ワイド9.3 馬連27.9 馬単54 3連複63 3連単365.4 枠連22.4 | 前の問題 単勝7.2 ワイド9.3 馬連10 馬単10 3連複10 3連単10 || 作る 倍率の行 単勝7.2 馬単54 3連単365.4 → 保存 {.odds.:{.tan.:7.2,.umatan.:54,.tri.:50}} || 発表 解答オープン→reveal_player:0/0 / 4位以下を発表→reveal_correct:1/4r\[発表中\] / 3位を発表→reveal_correct:2/4r\[ハズレ確定\] / 2位を発表→reveal_correct:3/4r\[ハズレ確定\] / 1位を発表→reveal_correct:4/4r.* || 判定 x:lose/3 y:win/23 あなた:lose/0 || ハズレ確定 1:tanB,wideIB 2:tanB,tanI,umarenIA,wideIB,triDIA 3:tanB,tanI,umatanAD,umarenIA,wideIB,triDIA || モニター 4位以下6 上位□□□ / 4位以下6 上位□□漏 / 4位以下6 上位高雨漏 || 一度に すぐ待つ 0.9秒待つ 3.5秒出す"
 run rl_reveal "道 東西東日本›地方東北›都道府県秋田 | 当赤井秋田+138 / 当青木東日本+2 / 外黄田関東"
 run ox_labels "モニター: 赤井 赤井 〇 青木 青木 ✕ | 司会者: 〇赤井,✕青木 | 青木 ✕"
 run choice_img_only "choice: c=.* 画像=有,有 正解=.0. 未完成=なし 開き直し=画像,画像 | sort: c=.* 画像=有,有 正解=.BA. 未完成=なし 開き直し=画像,画像 | multi_group: c=.* 画像=有,有 .* 未完成=なし 開き直し=画像,画像 | assoc_group: c=.* 画像=有,有 .* 未完成=なし 開き直し=画像,画像 | qimg: 書きかけ=あり 問題=1問 画像=有 未完成=なし | panel: 1枚に画像"
@@ -217,6 +217,7 @@ run sound_builtin_files "defaults true"
 run design_sizes "司会390 小さい=0 | モニター16:10 上下=同じ.* | スペース=押した | PC択一 幅=760以下 | キー2=B.* | 375送信=画面の中 | 入った行の線=なし | カード名=15px以上 | 司会パネル390 小さい=0 | パネル列=3"
 run list_keep_pos "free: 完了=同じ ‹=同じ 上へ2回=Q22の場所に見える | choice: 完了=同じ ‹=同じ 上へ2回=Q22の場所に見える"
 run set_send "set send all ok"
+run rehearsal_back "rehearsal back ok"
 run monitor_pair "PC: 番号=true 部屋=true | つないだ後: 隠れた AAA234 題名あり | 替えた後: BBB234 題名あり 受け取り口=5 . 司会: ついていく=true 行=4821"
 wait
 for f in "$OUT"/*; do cat "$f"; grep -q "^NG" "$f" && fail=1; done

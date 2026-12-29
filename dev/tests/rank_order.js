@@ -10,7 +10,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
 const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true };
 const HORSES = ['雨', '旺', '金', '高', '災', '震', '変', '滅', '漏'];
 // 1着 高(D) 2着 雨(A) 3着 漏(I)、4位以下 旺 金 災 震 変 滅
-const Q = { type: 'sort', rp: 'bet', bets: ['tan', 'wide', 'umaren', 'umatan', 'trio', 'tri'], oddsMax: 10, q: '今年の漢字（2位以下）', c: HORSES, correct: 'DAIBCEFGH', shuffle: false, initialOrder: 'fixed' };
+const Q = { type: 'sort', rp: 'bet', bets: ['tan', 'wide', 'umaren', 'umatan', 'trio', 'tri'], oddsMax: 10, odds: { tan: 3, wide: 4, umaren: 6, umatan: 10, trio: 15, tri: 40 }, q: '今年の漢字（2位以下）', c: HORSES, correct: 'DAIBCEFGH', shuffle: false, initialOrder: 'fixed' };
 (async () => {
   const b = await chromium.launch(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {});
   // ---------- 1. 倍率 ----------
@@ -20,7 +20,44 @@ const Q = { type: 'sort', rp: 'bet', bets: ['tan', 'wide', 'umaren', 'umatan', '
   p.on('pageerror', e => console.log('ERR', e.message));
   await ctx.route(/gstatic|googleapis\.com\/(?!css)|jsdelivr/, r => r.abort());
   await p.goto(APP); await p.waitForTimeout(800);
-  const odds = await p.evaluate((q) => { const R = window.App.RankPick; return q.bets.map(k => `${R.bet(k, 3, 9).name}${R.odds(q, k)}`).join(' '); }, Q);
+  // 倍率は出題者が決める（q.odds、2026-12-29 持ち主）。最初の値は計算（上限なし）、決めていない前の問題は前の上限をかけた値
+  const odds = await p.evaluate((q) => {
+    const R = window.App.RankPick, nm = (k) => R.bet(k, 3, 9).name;
+    const set = q.bets.map(k => `${nm(k)}${R.odds(q, k)}`).join(' ');
+    const def = q.bets.concat('waku').map(k => `${nm(k)}${R.defaultOdds(q, k)}`).join(' ');
+    const old = Object.assign({}, q); delete old.odds;
+    const legacy = q.bets.map(k => `${nm(k)}${R.odds(old, k)}`).join(' ');
+    return `決めた ${set} | 最初 ${def} | 前の問題 ${legacy}`;
+  }, Q);
+  // 作る画面: 券種ごとの倍率の行 → 3連単を50に → 保存する中身
+  const make = await (async () => {
+    const c0 = await b.newContext(PHONE); await c0.addInitScript({ path: FAKEFB });
+    const pc = await c0.newPage(); pc.on('pageerror', e => console.log('ERR', e.message));
+    await c0.route(/gstatic|googleapis\.com\/(?!css)|jsdelivr/, r => r.abort());
+    await pc.goto(APP); await pc.waitForTimeout(800);
+    await pc.evaluate(() => { window.App.State.currentShowId = 'S'; window.App.Ui.showView(window.App.Ui.views.selectType); });
+    await pc.evaluate(() => document.querySelector('#select-type-view .type-select-card[data-type="rank_pick"]').click()); await pc.waitForTimeout(800);
+    await pc.evaluate(() => [...document.querySelectorAll('button')].find(b => b.textContent.trim() === '問題作成' && b.offsetParent)?.click()); await pc.waitForTimeout(700);
+    await pc.evaluate(() => {
+      document.getElementById('question-text').value = '今年の漢字';
+      const list = document.getElementById('creator-choices-list');
+      while (list.querySelectorAll('.sort-row').length < 9) window.App.Creator.addSortInput(list);
+      ['雨', '旺', '金', '高', '災', '震', '変', '滅', '漏'].forEach((t, i) => { const ta = list.querySelectorAll('.sort-text-input')[i]; ta.value = t; ta.dispatchEvent(new Event('input', { bubbles: true })); });
+      [3, 0, 8].forEach(i => list.querySelectorAll('.sort-rank-box')[i].click());
+    });
+    await pc.waitForTimeout(400);
+    await pc.evaluate(() => { ['tan', 'umatan'].forEach(k => document.querySelector(`#rank-bet-pick [data-bet="${k}"]`).click()); });
+    await pc.waitForTimeout(400);
+    const row = () => pc.evaluate(() => [...document.querySelectorAll('#rank-bet-pick .rp-odds-f')].map(l => l.querySelector('span').textContent + l.querySelector('input').value).join(' ') || 'なし');
+    const before = await row();
+    await pc.evaluate(() => { const i = document.querySelector('#rank-bet-pick [data-odds="tri"]'); i.value = '50'; i.dispatchEvent(new Event('change')); });
+    await pc.waitForTimeout(200);
+    await pc.evaluate(() => document.getElementById('rank-bet-pick')?.scrollIntoView({ block: 'start' }));
+    await pc.screenshot({ path: `${OUT}/rank-order-create.png` });
+    const d = await pc.evaluate(() => { const d = window.App.Creator.getData('sort'); return JSON.stringify({ odds: d.odds, oddsMax: d.oddsMax }); });
+    await c0.close();
+    return `倍率の行 ${before} → 保存 ${d}`;
+  })();
   // ---------- 2. 下から1つずつ ----------
   await p.evaluate((q) => { window.open = () => null; window.App.State.currentShowId = 'S'; window.App.Studio.quickStart({ title: 'T', config: { mode: 'normal', scoreType: 'uniform', rpStake: 'stake', rpReveal: 'one' }, questions: [q] }); }, Q);
   await p.waitForTimeout(1200);
@@ -90,6 +127,6 @@ const Q = { type: 'sort', rp: 'bet', bets: ['tan', 'wide', 'umaren', 'umatan', '
     return `すぐ${a ? '待つ' : '出す'} 0.9秒${b2 ? '待つ' : '出す'} 3.5秒${c ? '待つ' : '出す'}`;
   }, Q);
   await c2.close();
-  console.log(`倍率 ${odds} || 発表 ${steps.join(' / ')} || 判定 ${res} || ハズレ確定 ${dead} || モニター ${mon.join(' / ')} || 一度に ${hold}`);
+  console.log(`倍率 ${odds} || 作る ${make} || 発表 ${steps.join(' / ')} || 判定 ${res} || ハズレ確定 ${dead} || モニター ${mon.join(' / ')} || 一度に ${hold}`);
   await b.close();
 })();
