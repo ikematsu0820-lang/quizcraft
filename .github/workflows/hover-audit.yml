@@ -22,8 +22,9 @@ jobs:
         run: |
           python3 -m http.server 8765 >/dev/null 2>&1 &
           sleep 1
+          if [ -n "$(cat dev/tests/hover_only 2>/dev/null)" ]; then PROTO=1 TAG=after- ONLY=$(cat dev/tests/hover_only) node dev/tests/hover_audit.js 2>&1 | tail -80 || true; else
           node dev/tests/hover_audit.js 2>&1 | tail -80 || true
-          if [ -f dev/tests/hover_proto.css ]; then PROTO=1 TAG=after- node dev/tests/hover_audit.js 2>&1 | tail -80 || true; fi
+          if [ -f dev/tests/hover_proto.css ]; then PROTO=1 TAG=after- node dev/tests/hover_audit.js 2>&1 | tail -80 || true; fi; fi
       - name: 撮った画面を戻す
         run: |
           mkdir -p hoverout && cp -r dev/tests/out/hover/. hoverout/

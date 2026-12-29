@@ -102,6 +102,12 @@ const marks = (items) => {
       const bb = await p.screenshot({ clip }).catch(() => null);
       o.after = await p.evaluate((i) => { const e = window.__hv[i]; if (!e) return null; const c = getComputedStyle(e); return { bg: c.backgroundColor, fg: c.color, sh: c.boxShadow, op: c.opacity, td: c.textDecorationLine, f: c.filter }; }, i);
       o.changed = !!(a && bb && !a.equals(bb));
+      if (!o.changed && PROTO) o.diag = await p.evaluate((i) => {
+        const e = window.__hv[i]; if (!e) return null; const res = { hover: e.matches(':hover'), rules: [] };
+        const walk = (rules, media) => { for (const r of rules) { if (r.cssRules && !r.selectorText) { walk(r.cssRules, (r.conditionText || r.media?.mediaText || '')); continue; } if (!r.selectorText || !r.style) continue; let m = false; try { m = e.matches(r.selectorText); } catch (x) { } if (!m) continue; for (const k of ['background', 'background-color', 'color']) { const v = r.style.getPropertyValue(k); if (v) res.rules.push(`${r.style.getPropertyPriority(k) ? '!' : ''}${k}:${v} @${(media || '').slice(0, 30)} ${r.selectorText.slice(0, 140)}`); } } };
+        for (const sh of document.styleSheets) { try { walk(sh.cssRules, ''); } catch (x) { } }
+        return res;
+      }, i);
       if (o.textOnly || !o.changed) {
         const key = `${TAG}${scene}-${String(o.n).padStart(2, '0')}`;
         if (a) fs.writeFileSync(`${OUT}/crop/${key}-rest.png`, a);
