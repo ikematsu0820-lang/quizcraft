@@ -13,6 +13,7 @@ const proto = () => {
   document.head.appendChild(st);
   const fix = () => { const a = document.querySelector('#saved-items-view .dashboard-list-area'); const n = document.getElementById('dash-new-set'); const bar = document.getElementById('dash-folder-bar');
     if (a && n && bar && !bar.hidden && bar.parentNode === a && n.compareDocumentPosition(bar) & Node.DOCUMENT_POSITION_FOLLOWING) a.insertBefore(bar, n);
+    document.querySelectorAll('#dash-new-set, #saved-items-view .dash-folder').forEach(x => x.style.setProperty('border-radius', '0', 'important'));
     document.querySelectorAll('#dash-set-list > p').forEach(x => { if (/該当するデータ/.test(x.textContent)) x.remove(); }); };
   new MutationObserver(fix).observe(document.body, { childList: true, subtree: true }); fix();
 };
