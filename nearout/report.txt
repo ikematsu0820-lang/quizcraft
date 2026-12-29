@@ -1,0 +1,19 @@
+sp390 書く・数字 切替: 数字*[176x40 bg=rgb(38, 38, 45) c=rgb(255, 255, 255) sh=none tdec=none bd=0px before=rgb(201, 162, 74) rgba(201, 162, 74, 0.55) 0px 0px 6px 0px] 日付[176x40 bg=rgba(0, 0, 0, 0) c=rgb(139, 139, 149) sh=none tdec=none bd=0px]
+sp390 日付に切り替えた直後のお知らせ: 配点を「差で点」にしました 配点=diff
+sp390 配点（差で点・段ごと）: 1位だけ[59x36 bg=rgba(0, 0, 0, 0) c=rgb(154, 154, 163) sh=none tdec=none bd=0px] 近い順[59x36 bg=rgba(0, 0, 0, 0) c=rgb(154, 154, 163) sh=none tdec=none bd=0px] 差で点*[59x36 bg=rgba(201, 162, 74, 0.14) c=rgb(154, 154, 163) sh=none tdec=none bd=0px] 司会[59x36 bg=rgba(0, 0, 0, 0) c=rgb(154, 154, 163) sh=none tdec=none bd=0px] | 数え方: 段ごと*[119x36 bg=rgba(201, 162, 74, 0.14) c=rgb(154, 154, 163) sh=none tdec=none bd=0px] 差で引く[119x36 bg=rgba(0, 0, 0, 0) c=rgb(154, 154, 163) sh=none tdec=none bd=0px]
+sp390 補足: 
+sp390 差で引く: 補足 
+sp390 配点=uniform: 高さ -
+sp390 配点=ranked: 高さ -
+sp390 配点=host: 高さ -
+sp375 書く・数字 切替: 数字*[169x40 bg=rgb(38, 38, 45) c=rgb(255, 255, 255) sh=none tdec=none bd=0px before=rgb(201, 162, 74) rgba(201, 162, 74, 0.55) 0px 0px 6px 0px] 日付[169x40 bg=rgba(0, 0, 0, 0) c=rgb(139, 139, 149) sh=none tdec=none bd=0px]
+sp375 日付に切り替えた直後のお知らせ: 配点を「差で点」にしました 配点=diff
+sp375 配点（差で点・段ごと）: 1位だけ[55x36 bg=rgba(0, 0, 0, 0) c=rgb(154, 154, 163) sh=none tdec=none bd=0px] 近い順[55x36 bg=rgba(0, 0, 0, 0) c=rgb(154, 154, 163) sh=none tdec=none bd=0px] 差で点*[55x36 bg=rgba(201, 162, 74, 0.14) c=rgb(154, 154, 163) sh=none tdec=none bd=0px] 司会[55x36 bg=rgba(0, 0, 0, 0) c=rgb(154, 154, 163) sh=none tdec=none bd=0px] | 数え方: 段ごと*[112x36 bg=rgba(201, 162, 74, 0.14) c=rgb(154, 154, 163) sh=none tdec=none bd=0px] 差で引く[112x36 bg=rgba(0, 0, 0, 0) c=rgb(154, 154, 163) sh=none tdec=none bd=0px]
+sp375 補足: 
+sp375 差で引く: 補足 
+sp375 配点=uniform: 高さ -
+sp375 配点=ranked: 高さ -
+sp375 配点=host: 高さ -
+pc 数字: 数字*[52x24 bg=rgba(0, 0, 0, 0) c=rgb(242, 242, 244) sh=none tdec=none bd=0px] 日付[52x24 bg=rgba(0, 0, 0, 0) c=rgb(139, 139, 149) sh=none tdec=none bd=0px] 欄の名前=正解の数
+pc 日付: 数字[52x24 bg=rgba(0, 0, 0, 0) c=rgb(139, 139, 149) sh=none tdec=none bd=0px] 日付*[52x24 bg=rgba(0, 0, 0, 0) c=rgb(242, 242, 244) sh=none tdec=none bd=0px] 欄の名前=正解の日付 日付欄=340x36 bg=rgba(15, 15, 20, 0.6) bd=1px solid rgba(255, 255, 255, 0.08) 正解の欄=bg=rgb(217, 221, 227) bd=1px solid rgb(184, 190, 200) h=0
+pc 配点:  | 数え方: 段ごと*[107x40 bg=rgb(52, 52, 60) c=rgb(154, 154, 163) sh=none tdec=none bd=0px] 差で引く[107x40 bg=rgba(0, 0, 0, 0) c=rgb(154, 154, 163) sh=none tdec=none bd=0px]
