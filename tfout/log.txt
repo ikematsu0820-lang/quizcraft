@@ -1,0 +1,130 @@
+=== now
+sp 入口: 問題が表* ヒントが表 答えを開ける
+sp 配置のボタン: 0
+sp 択一の配置のボタン: 0 盤=false
+sp 並べ替えの配置のボタン: 0
+pc 入口: 問題が表* ヒントが表 答えを開ける
+pc 配置のボタン: 0
+pc 択一の配置のボタン: 0 盤=false
+pc 並べ替えの配置のボタン: 0
+=== new
+sp 入口: 1対1* 1対多 マス目* ジャンル×点 なし A* 問題文
+sp 配置のボタン: 0
+sp 択一の配置のボタン: 0 盤=false
+sp 並べ替えの配置のボタン: 0
+pc 入口: 1対1* 1対多 マス目* ジャンル×点 なし A* 問題文
+pc 配置のボタン: 0
+pc 択一の配置のボタン: 0 盤=false
+pc 並べ替えの配置のボタン: 0
+=== panel_forms
+node:internal/process/promises:391
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.evaluate: TypeError: Cannot read properties of null (reading 'click')
+    at eval (eval at evaluate (:311:30), <anonymous>:1:58)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+    at /home/runner/work/quizcraft/quizcraft/dev/tests/panel_forms.js:33:13 {
+  log: []
+}
+
+Node.js v20.20.2
+=== panel_say
+node:internal/process/promises:391
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.evaluate: TypeError: Cannot read properties of null (reading 'click')
+    at eval (eval at evaluate (:311:30), <anonymous>:1:62)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+    at seg (/home/runner/work/quizcraft/quizcraft/dev/tests/panel_say.js:19:38)
+    at /home/runner/work/quizcraft/quizcraft/dev/tests/panel_say.js:20:9 {
+  log: []
+}
+
+Node.js v20.20.2
+=== panel_step_seg
+node:internal/process/promises:391
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.evaluate: TypeError: Cannot read properties of undefined (reading 'click')
+    at eval (eval at evaluate (:311:30), <anonymous>:1:87)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+    at /home/runner/work/quizcraft/quizcraft/dev/tests/panel_step_seg.js:20:11 {
+  log: []
+}
+
+Node.js v20.20.2
+=== multi_in_panel
+sp 形式: 一問一答,連想,択一,並べ替え,数字予想,パネル,カード,予想,スライドショー
+sp 多答: tabs=1対1 1対多* multi_oral panel=あり say=1 答え=赤,青,黄 通常/ランキング=false
+sp 答えを開ける: tabs=1対1* 1対多 マス目* ジャンル×点 なし A* 問題文 multi_oral panel=あり say=0 答え=
+pc 形式: 一問一答,連想,択一,並べ替え,数字予想,パネル,カード,予想,スライドショー
+pc 多答: tabs=1対1 1対多* multi_oral panel=あり say=1 答え=赤,青,黄 通常/ランキング=false
+pc 答えを開ける: tabs=1対1* 1対多 マス目* ジャンル×点 なし A* 問題文 multi_oral panel=あり say=0 答え=
+=== panel_title_click
+territory 書けた=テスト つまみ=なし | board 書けた=テスト つまみ=なし
+=== panel_rule_pts
+node:internal/process/promises:391
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.evaluate: TypeError: Cannot read properties of null (reading 'click')
+    at eval (eval at evaluate (:311:30), <anonymous>:5:78)
+    at async <anonymous>:337:30
+    at /home/runner/work/quizcraft/quizcraft/dev/tests/panel_rule_pts.js:16:13 {
+  log: []
+}
+
+Node.js v20.20.2
+=== card_grid
+  cells: '1 2 3ハズレの札*! 4 5 6',
+  visibleRows: 0,
+  addBtn: false
+}
+dialog true
+cancel {
+  count: '6',
+  cells: '1 2 3ハズレの札*! 4 5 6',
+  visibleRows: 0,
+  addBtn: false
+}
+switch dialog 
+pc grid false
+sum open { count: '4', cells: '1* 2 3 4', visibleRows: 0, addBtn: false }
+sum 5 { count: '5', cells: '7ハート7* 2 3 4 5', visibleRows: 0, addBtn: false }
+=== card_tabs
+open { view: 'creator-view', tabs: 'ドボン* カウントアップ', type: 'choice_multi' }
+edit is-phone cm-creator-active { view: 'creator-view', tabs: 'ドボン* カウントアップ', type: 'choice_multi' }
+sum { view: 'creator-view', tabs: 'ドボン カウントアップ*', type: 'numgame' }
+dobon { view: 'creator-view', tabs: 'ドボン* カウントアップ', type: 'choice_multi' } none
+important: 1744（上限 1744）
+sizeOff: 104（上限 104）
+heavy: 112（上限 112）
+universal: 9（上限 9）
+popup: 0（上限 0）
+emoji: 0（上限 0）
+oldWord: 0（上限 0）
+please: 40（上限 40）
+can: 5（上限 5）
+polite: 58（上限 58）
+long: 26（上限 26）
+lineBtn: 63（上限 63）
+dashed: 12（上限 12）
+leftLine: 0（上限 0）
+grad: 69（上限 69）
+ERR dupSel: 98（上限 97）
+    choice_skin.css: .cskin-capsule.cs-answer .cs-correct ×2
+    choice_skin.css: .cs-stamp-ng::after ×2
+    choice_skin.css: .qskin-telop .q-area ×2
+    choice_skin.css: .qskin-board .q-area ×3
+    choice_skin.css: #creator-monitor-preview.cskin .choice-text-input ×2
+    choice_skin.css: #creator-monitor-preview.qskin-telop #creator-monitor-q-area ×2
+    choice_skin.css: #creator-monitor-preview.qskin-board #creator-monitor-q-area ×3
+    choice_skin.css: #creator-monitor-preview.qskin-board #question-text ×2
+ERR 画面の文言・部品が決まりから外れた（DESIGN.md 4・5・7）。
+    説明文は足さずに名前か並べ方で分かるようにする／ボタンは塗りの濃淡で区切り線を付けない／呼び名は DESIGN.md の表に合わせる。
