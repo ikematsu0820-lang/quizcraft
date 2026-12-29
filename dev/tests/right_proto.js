@@ -26,6 +26,9 @@
   #cp-right .rv-flag{display:flex !important;width:100%}
   #cp-right #design-look-details{display:none !important}
   #cp-right .rp-head{color:#8b8b95 !important}
+  #creator-view:is([data-pp-scene=title],[data-pp-scene=bridge],[data-pp-scene=result]) #cp-right .design-subtab-btn[data-tab=reveal]{display:none !important}
+  #cp-right [data-logo-pick]{white-space:nowrap}
+  #cp-right .rp-tile .rp-tile-label{font-size:13px;white-space:nowrap}
   `;
   const chev = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
   const seg = (opts, cur) => `<div class="ds-seg" role="radiogroup">${opts.map(o => `<button type="button" class="${o === cur ? 'on' : ''}">${o}</button>`).join('')}</div>`;
@@ -46,6 +49,7 @@
       // 1 場面の切り替えをプレビューの上へ
       const st = document.getElementById('creator-preview-slide-tabs'), head = document.getElementById('cp-center-head');
       if (st && head && st.parentNode !== head && R.contains(st)) head.appendChild(st);
+      const cv = document.getElementById('creator-view'); if (cv) cv.dataset.ppScene = SC();
       // 2 正解発表は問題・正解の場面だけ
       const rv = R.querySelector('.design-subtab-btn[data-tab="reveal"]');
       if (rv) rv.style.display = ['title', 'bridge', 'result'].includes(SC()) ? 'none' : '';
