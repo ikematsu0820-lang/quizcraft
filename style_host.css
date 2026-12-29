@@ -6171,6 +6171,12 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
 /* 保存したセット: 未完成の問題がある印・フォルダを作る時のセットの選び方（host_core.js） */
 #saved-items-view .item-bad { color: #f0a0a0; }
 #saved-items-view .dash-folder .item-bad { font-size: var(--fs-sm); }
+/* 一覧の一番上の「問題を作る」— フォルダの行と同じ形（host_core.js runFilter） */
+#dash-new-set { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 4px; background: none; border: none; border-bottom: 1px solid var(--qc-s2); color: var(--qc-text); font: inherit; font-size: var(--fs-md); text-align: left; cursor: pointer; }
+#dash-new-set:active { background: var(--qc-s1); }
+#dash-new-set[hidden] { display: none; }
+#dash-new-set svg:first-child { flex: 0 0 auto; color: var(--qc-accent); }
+#dash-new-set .df-name { flex: 1; min-width: 0; }
 #dash-folder-bar[hidden] { display: none; }
 .dash-pick .dp-list { max-height: 50vh; overflow: auto; margin: 4px -4px 0; }
 .dash-pick .dp-row { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 4px; border-bottom: 1px solid #1f1f25; cursor: pointer; }

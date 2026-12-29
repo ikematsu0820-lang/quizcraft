@@ -1181,6 +1181,18 @@ window.App.Dashboard = {
         const inFolder = this._folder || '';
         this._folderHead(inFolder);
         let hasData = false;
+        // 一番上に「問題を作る」— メニューに戻らずに新しいセットを作りに行ける（2026-12-29 持ち主）
+        //   一覧の外（並び順・フォルダの帯より上）に1つだけ。同じ部屋で次のセットを選んでいる間は出さない
+        let mk = document.getElementById('dash-new-set');
+        if (!mk && listEl.parentNode) {
+            mk = document.createElement('button');
+            mk.type = 'button';
+            mk.id = 'dash-new-set';
+            mk.innerHTML = `${window.App.Icons.svg('pencil', 22)}<span class="df-name">問題を作る</span><span class="item-chev">${window.App.Icons.svg('chevron', 18)}</span>`;
+            mk.onclick = () => document.getElementById('menu-btn-create')?.click();
+            listEl.parentNode.prepend(mk);
+        }
+        if (mk) mk.hidden = !!window.App.State.reuseRoomId;
         {
             const counts = {};
             const badIn = {};
