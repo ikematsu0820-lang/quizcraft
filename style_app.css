@@ -889,7 +889,7 @@ html body :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-mai
     :is(#host-main-menu-view, #select-type-view, #saved-items-view, #public-sets-view, #sound-library-view, #creator-view, #host-control-view, #ps-overlay, .qd-ov)
     :is(#creator-back-btn, #cp-pick, .cp-empty-add, .cp-tab, .creator-rules-subtab-btn, .design-subtab-btn,
         .ds-pick, .ds-seg button, .rp-pick, .rp-tile, .rp-step, #creator-options-extra summary, #creator-set-title, .seg-ctl button, .pb-del,
-        #dash-new-folder, #dash-sort button, #dash-folder-bar button, .dash-folder, .dash-list-item, .snd-tab, .snd-row-main,
+        #dash-new-set, #dash-new-folder, #dash-sort button, #dash-folder-bar button, .dash-folder, .dash-list-item, .snd-tab, .snd-row-main,
         .hc-btn, .hl-code, .hl-how, #host-lobby .hl-seg button, .qd-btn.qd-plain, .pbg-cell):not(:disabled, .on, .cp-tab-on, [aria-checked="true"]):hover {
         background-color: var(--qc-hover); border-radius: var(--r-ctl, 8px); transition: background-color 0.12s, color 0.12s;
     }
