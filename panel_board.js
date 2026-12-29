@@ -1290,7 +1290,8 @@ App.PanelBoard = {
                             ? (pb.openShow === 'ok' && s.r === 'ok' ? '正解' : '済') : null;
                         const open = (done && !stamp) || pb.revealAll;
                         // 「済」「正解」の時も、今正解したマスだけは次のパネルを選ぶまで答えを出す（前はモニターに答えが一度も出なかった 2026-12-26 朝）
-                        const justOk = stamp && s.r === 'ok' && pb.last && pb.last.ok && pb.last.idx === i && pb.sel === null && !pb.finished;
+                        //   誤答で閉じたマス（誤答のパネル「答えを表示」）も同じに、次のパネルを選ぶまで答えを出す（前は「済」だけで正解が出なかった 2026-12-29 持ち主）
+                        const justOk = stamp && (s.r === 'ok' || s.r === 'closed') && pb.last && pb.last.idx === i && !!pb.last.ok === (s.r === 'ok') && pb.sel === null && !pb.finished;
                         if (p.blank) return { blank: true, r: 'closed' }; // 空きのマス（陣取り）— 何も出さない
                         return { label: p.label, pts: p.pts ?? null, r: s.r || null, by: s.by || null, c: s.r === 'ok' ? ownColor(s.pid) : null, answer: open || justOk ? p.answer : null, stamp };
                     }),
@@ -1709,18 +1710,50 @@ App.PanelBoard = {
                         }).join('')}
                         ${fresh && pb.say && last.ok && last.aim !== null && last.aim !== undefined && last.idx !== null && last.idx !== undefined ? `<div class="pbv-aimfly" style="--cols:${cols}; --rows:${rows}; --c0:${last.aim % cols}; --r0:${Math.floor(last.aim / cols)}; --c1:${last.idx % cols}; --r1:${Math.floor(last.idx / cols)};"></div>` : ''}
                     </div>
-                    ${pb.selQ && pb.sel !== null && pb.sel !== undefined && panels[pb.sel] ? `
-                    <div class="pbv-qcard${last.ok === false && last.idx === pb.sel ? ' mini' : ''}">
-                        <div class="pbv-qhead"><span class="pbv-qno">${pb.sel + 1}</span>${esc(panels[pb.sel].label || '')}</div>
-                        ${q.panels && q.panels[pb.sel] && q.panels[pb.sel].img ? `<img class="pbv-qimg" src="${q.panels[pb.sel].img}" alt="">` : ''}
-                        <div class="pbv-qtext">${esc(pb.selQ)}</div>
-                    </div>` : ''}
+                    ${this._pbQCard(pb, q, last, esc)}
                     ${App.PanelBoard.legendHtml(pb, esc, 'pbv-legend') || '<div class="pbv-legend"></div>'}
                     <!-- 下の「解答者 ○○」の行はやめた（盤を圧迫する。だれが解答中かは解答者のスマホで 2026-12-29 持ち主） -->
                     ${fresh && pb.say && last.ok === false ? `<div class="pbv-miss"><b>✕</b><small>${esc(last.name)}</small></div>` : ''}
                     ${fresh && last.line ? `<div class="pbv-line"><span>${pb.lineLen ? esc(pb.lineLen) + '枚' : '1列'}そろった</span><b>+${esc(last.lineBonus)}点</b><small>${esc(last.name)}</small></div>` : ''}
                 </div>`;
             if (!pb.say) this._pbFit(mainText, { fontPx, cellW, cellH, textW, digits: String(panels.length).length });
+            this._pbQFit(mainText);
+        },
+
+        // 選んだパネルの問題（問題付き）。番号と表の字は出さない（上の帯の下いっぱいに問題だけ 2026-12-29 持ち主「上の数字と冒頭文いらない」）
+        //   誤答してパネルが残る時（同じ問題で次の人）は、盤を隠さないよう上に細く（mini）
+        _pbQCard: function (pb, q, last, esc) {
+            const panels = pb.panels || [];
+            if (!pb.selQ || pb.sel === null || pb.sel === undefined || !panels[pb.sel]) return '';
+            const img = q.panels && q.panels[pb.sel] && q.panels[pb.sel].img;
+            return `<div class="pbv-qcard${last.ok === false && last.idx === pb.sel ? ' mini' : ''}">${img ? `<img class="pbv-qimg" src="${img}" alt="">` : ''}<div class="pbv-qtext">${esc(pb.selQ)}</div></div>`;
+        },
+
+        // 問題の枠を上の帯のすぐ下から下の端まで広げ、文を枠に収まる一番大きな字に（長い文が枠の下にはみ出した 2026-12-29）
+        //   帯の高さはお題の長さで変わるので、描いたあとに1回だけ測る（舞台の高さ=100 の cqh に直す。大きさが変わっても比率は同じ）
+        _pbQFit: function (root) {
+            const pbv = root.querySelector('.pbv');
+            const card = pbv && pbv.querySelector('.pbv-qcard:not(.mini)');
+            const th = pbv && pbv.querySelector('.pbv-theme');
+            if (!card || !th) return;
+            const k = parseFloat(getComputedStyle(th).fontSize) / 5; // 1cqh の px（帯の字は 5cqh）
+            if (!(k > 0) || !pbv.clientHeight) return;
+            const top = (th.offsetTop + th.offsetHeight) / k + 2; // 2: 帯との間（.pbv の gap）
+            card.style.top = `${top.toFixed(2)}cqh`;
+            const txt = card.querySelector('.pbv-qtext');
+            if (!txt) return;
+            const img = card.querySelector('.pbv-qimg');
+            const cs = getComputedStyle(card);
+            const w = (card.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) / k;
+            const h = (card.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)) / k - (img ? 33 : 0); // 画像は高さ 30＋すき間 3（読み込み前でも同じに見積もる）
+            const L = Math.max(1, [...txt.textContent].reduce((n, ch) => n + (/[ -~｡-ﾟ]/.test(ch) ? 0.55 : 1), 0));
+            let f = 0;
+            for (let n = 1; n <= 16; n++) f = Math.max(f, Math.min(w * 0.94 / Math.ceil(L / n), h / (n * 1.35)));
+            f = Math.min(f, 12);
+            txt.style.fontSize = `${f.toFixed(2)}cqh`;
+            // 見積もりより字が広い時は、はみ出した分だけ小さく（測るのは1回）
+            const room = h * k, hh = txt.offsetHeight;
+            if (hh > room && hh > 0) txt.style.fontSize = `${(f * Math.max(0.5, Math.sqrt(room / hh)) * 0.97).toFixed(2)}cqh`;
         },
 
         // 表の字・開いた答えを、マスに収まる大きさに（2026-12-26 持ち主「番号で、本来の文章が押しのけられてるのは、本末転倒」）
@@ -1809,7 +1842,6 @@ App.PanelBoard = {
                 }
                 return `<div class="pbv-panel bq-face${isSel ? ' sel' : ''}${flip}"><span class="bq-pts">${esc(p.pts ?? '')}</span>${x}</div>`;
             };
-            const sel = pb.selQ && pb.sel !== null && pb.sel !== undefined ? panels[pb.sel] : null;
             mainText.innerHTML = `
                 <div class="pbv" style="--pb-accent:${o.accent}; --pb-text:${(q.design || {}).cTextColor || '#ffd23f'}; ${App.PanelBoard.vars(q.design || {})}">
                     <div class="pbv-theme">${esc(pb.theme || q.q || '')}</div>
@@ -1817,14 +1849,10 @@ App.PanelBoard = {
                         ${L.cats.map((c, ci) => { const n = String(c || '').length * Math.max(1, L.cols / 5); const fs = n <= 6 ? '' : n <= 10 ? 'font-size:0.54em;' : n <= 16 ? 'font-size:0.46em;' : 'font-size:0.4em;'; return `<div class="bq-cat" style="${fs}"><span>${esc(c)}</span></div>`; }).join('')}
                         ${L.cells.map(row => row.map(cell).join('')).join('')}
                     </div>
-                    ${sel ? `
-                    <div class="pbv-qcard${o.last && o.last.ok === false && o.last.idx === pb.sel ? ' mini' : ''}">
-                        <div class="pbv-qhead">${esc(sel.label || '')}<span class="pbv-qno">${esc(sel.pts ?? '')}</span></div>
-                        ${q.panels && q.panels[pb.sel] && q.panels[pb.sel].img ? `<img class="pbv-qimg" src="${q.panels[pb.sel].img}" alt="">` : ''}
-                        <div class="pbv-qtext"${(() => { if (o.last && o.last.ok === false && o.last.idx === pb.sel) return ''; const n = String(pb.selQ || '').length + (q.panels && q.panels[pb.sel] && q.panels[pb.sel].img ? 30 : 0); return n > 20 ? ` style="font-size:${n <= 36 ? 7.5 : n <= 60 ? 6.5 : n <= 100 ? 5.2 : 4.5}cqh;"` : ''; })()}>${esc(pb.selQ)}</div>
-                    </div>` : ''}
+                    ${this._pbQCard(pb, q, o.last || {}, esc)}
                     ${App.PanelBoard.legendHtml(pb, esc, 'pbv-legend')}
                 </div>`;
+            this._pbQFit(mainText);
         },
     },
 };
