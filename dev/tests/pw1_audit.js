@@ -116,6 +116,7 @@ const measureMake = () => {
       }).catch(() => {});
       if (pf) await pf.evaluate((sec) => {
         document.querySelectorAll('.proto-move').forEach(e => e.remove());
+        if (!document.getElementById('proto-css')) { const st = document.createElement('style'); st.id = 'proto-css'; st.textContent = '@media (max-height:700px){#pbp-write .hw-canvas{height:150px!important}}'; document.head.appendChild(st); }
         const box = document.getElementById('player-panelboard'), wr = document.getElementById('pbp-write');
         if (box) box.querySelectorAll('.pbs-list, .pbp-legend').forEach(e => { e.style.display = ''; });
         if (wr && !wr.hidden && box) {
