@@ -2682,7 +2682,7 @@ App.Studio = {
             if (![2, 3].includes(this.currentStepId)) return;
             this._pclockStop();
             if (byPersonal) { this.personalClockOut(playerId); return; }
-            if (this._pb) { this.pbJudge(false, true); return; } // パネル指名は時間切れ＝誤答
+            if (this._pb) { if (this._pb.keep) this.pbKeepTimeUp(playerId); else this.pbJudge(false, true); return; } // パネル指名は時間切れ＝誤答（時間内は何個でもは交代）
             const p = (App.Data.players || {})[playerId];
             if (p && p.lastResult) return; // もう判定済み
             // 1人で時間内に何個でも（G17）: 時間が来たら誤答にせず交代
