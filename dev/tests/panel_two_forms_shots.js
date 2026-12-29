@@ -30,7 +30,13 @@ const MULTI = ['トヨタ', 'ソニー', 'ホンダ', '日立', 'ユニクロ', 
       await c.waitForTimeout(900);
       await c.evaluate(() => [...document.querySelectorAll('button')].find(b => b.offsetParent && ['問題作成', '盤面を作る', '＋ 問題作成', '＋ 盤面を作る', '＋ 問題を追加'].includes(b.textContent.trim()))?.click());
       await c.waitForTimeout(700);
+      // 択一などは先にルールの画面
+      if (await c.evaluate(() => { const b = [...document.querySelectorAll('button')].find(x => x.offsetParent && x.textContent.trim() === 'このルールで作成'); if (b) b.click(); return !!b; })) await c.waitForTimeout(900);
+      await c.evaluate(() => [...document.querySelectorAll('button')].find(b => b.offsetParent && ['問題作成', '＋ 問題作成', '＋ 問題を追加'].includes(b.textContent.trim()))?.click());
+      await c.waitForTimeout(700);
     };
+    const dlg = () => c.evaluate(() => [...document.querySelectorAll('.qd-ov .qd-btn')].find(b => b.textContent === '消して切り替え')?.click());
+    const closePop = () => c.evaluate(() => { const d = document.querySelector('#cs-pop .csp-done'); if (d) d.click(); });
     const top = () => c.evaluate(() => { const e = document.getElementById('pb-style-tabs') || document.getElementById('pb-form-seg') || document.getElementById('question-text'); e?.scrollIntoView({ block: 'start' }); window.scrollBy(0, -60); });
     const clickQ = (sel) => c.evaluate((s) => document.querySelector(s)?.click(), sel);
     const fill = (data, grid) => c.evaluate(([d, g]) => {
@@ -40,7 +46,10 @@ const MULTI = ['トヨタ', 'ソニー', 'ホンダ', '日立', 'ユニクロ', 
       App.Creator.renderForm('multi_oral', { ...cur, ...d });
       const qt = document.getElementById('question-text'); if (qt && d.q) qt.value = d.q;
     }, [data, grid]);
-    const pickCell = (k) => c.evaluate((k) => document.querySelectorAll('.pbg-num .pbg-cell')[k]?.click(), k);
+    const pickCell = async (k, name) => {
+      await c.evaluate((k) => document.querySelectorAll('.pbg-num .pbg-cell')[k]?.click(), k); await c.waitForTimeout(600);
+      if (await c.evaluate(() => !!document.getElementById('cs-pop'))) { if (name) await shot(name + '-pop'); await closePop(); await c.waitForTimeout(400); }
+    };
 
     // ---------- パネル ----------
     await open('panel_quiz');
@@ -50,22 +59,22 @@ const MULTI = ['トヨタ', 'ソニー', 'ホンダ', '日立', 'ユニクロ', 
       // 問題が表（3×3）
       await clickQ('#pb-step-seg [data-q="0"]'); await c.waitForTimeout(500);
       await fill({ panels: QS.map((q, i) => ({ label: q, answer: QA[i], pts: '' })) }, [3, 3]); await c.waitForTimeout(600);
-      await pickCell(4); await top(); await shot('p01-qfront', dev === 'sp');
+      await top(); await shot('p01-qfront', dev === 'sp'); await pickCell(4, 'p01-qfront'); await top(); await shot('p01-qfront-sel', dev === 'sp');
       // ヒントが表（インディアンポーカー 5×2）
       await clickQ('#pb-step-seg [data-q="1"]'); await c.waitForTimeout(500);
       await fill({ panelQ: true, panels: IP_A.map((a, i) => ({ label: a, pq: IP_B[i], answer: IP_C[i], pts: '' })) }, [5, 2]); await c.waitForTimeout(600);
-      await pickCell(3); await top(); await shot('p02-hint', dev === 'sp');
+      await top(); await shot('p02-hint', dev === 'sp'); await pickCell(3, 'p02-hint'); await top(); await shot('p02-hint-sel', dev === 'sp');
       // ジャンル×点
       await clickQ('#pb-lay-seg [data-lay="board"]'); await c.waitForTimeout(800);
       await top(); await shot('p03-board', dev === 'sp');
       // 答えを開ける（3×3）
-      await clickQ('#pb-step-seg [data-q="say"]'); await c.waitForTimeout(800);
+      await clickQ('#pb-step-seg [data-q="say"]'); await c.waitForTimeout(800); await dlg(); await c.waitForTimeout(500);
       await fill({ panelSay: true, q: '日本の大企業を答えて', panels: MULTI.map(a => ({ label: '', answer: a, pts: '' })) }, [3, 3]); await c.waitForTimeout(600);
-      await pickCell(2); await top(); await shot('p04-say', dev === 'sp');
+      await top(); await shot('p04-say', dev === 'sp'); await pickCell(2, 'p04-say'); await top(); await shot('p04-say-sel', dev === 'sp');
       // 一覧（多答）
       if (await c.evaluate(() => !!document.querySelector('#pb-lay-seg [data-lay="list"]'))) {
         await clickQ('#pb-lay-seg [data-lay="list"]'); await c.waitForTimeout(900);
-        await c.evaluate(() => [...document.querySelectorAll('.qd-ov .qd-btn')].find(b => b.textContent === '消して切り替え')?.click()); await c.waitForTimeout(600);
+        await dlg(); await c.waitForTimeout(600);
         await c.evaluate((m) => { App.Creator.renderForm('multi_oral', { type: 'multi_oral', panel: false, q: '日本の大企業を答えて', c: m, correct: m }); }, MULTI.slice(0, 5)); await c.waitForTimeout(600);
         await top(); await shot('p05-list', dev === 'sp');
       }
@@ -73,11 +82,11 @@ const MULTI = ['トヨタ', 'ソニー', 'ホンダ', '日立', 'ユニクロ', 
       // 案: 1対1（表に出すもの A）— インディアンポーカー 5×2
       await clickQ('#pb-form-seg [data-f="one"]'); await c.waitForTimeout(500);
       await fill({ panels: IP_A.map((a, i) => ({ label: a, pq: IP_B[i], answer: IP_C[i], pts: '' })) }, [5, 2]); await c.waitForTimeout(600);
-      await pickCell(3); await top(); await shot('p01-one-a', dev === 'sp');
+      await top(); await shot('p01-one-a', dev === 'sp'); await pickCell(3, 'p01-one-a'); await top(); await shot('p01-one-a-sel', dev === 'sp');
       // 1対1 の表に出すもの: 問題文
       await clickQ('#pb-front-seg [data-front="q"]'); await c.waitForTimeout(500);
       await fill({ panels: QS.map((q, i) => ({ label: '', pq: q, answer: QA[i], pts: '' })) }, [3, 3]); await c.waitForTimeout(600);
-      await pickCell(4); await top(); await shot('p02-one-q', dev === 'sp');
+      await top(); await shot('p02-one-q', dev === 'sp'); await pickCell(4, 'p02-one-q'); await top(); await shot('p02-one-q-sel', dev === 'sp');
       await clickQ('#pb-front-seg [data-front="none"]'); await c.waitForTimeout(500);
       await top(); await shot('p03-one-none', dev === 'sp');
       // ジャンル×点
@@ -88,14 +97,14 @@ const MULTI = ['トヨタ', 'ソニー', 'ホンダ', '日立', 'ユニクロ', 
       await clickQ('#pb-form-seg [data-f="many"]'); await c.waitForTimeout(800);
       await c.evaluate(() => [...document.querySelectorAll('.qd-ov .qd-btn')].find(b => b.textContent === '消して切り替え')?.click()); await c.waitForTimeout(600);
       await fill({ q: '日本の大企業を答えて', panels: MULTI.map(a => ({ label: '', answer: a, pts: '' })) }, [3, 3]); await c.waitForTimeout(600);
-      await pickCell(2); await top(); await shot('p05-many', dev === 'sp');
+      await top(); await shot('p05-many', dev === 'sp'); await pickCell(2, 'p05-many'); await top(); await shot('p05-many-sel', dev === 'sp');
     }
     // デザインのシート（スマホ）/ デザインの欄（PC）に配置が残っているか
     log.push(`${dev} 配置のボタン: ${await c.evaluate(() => [...document.querySelectorAll('.grid-layout-btn')].filter(e => e.offsetParent).length)}`);
     if (dev === 'sp') {
       await c.evaluate(() => document.querySelector('[data-cm-sheet=design]')?.click()); await c.waitForTimeout(700);
       await shot('p09-design');
-      await c.evaluate(() => { document.querySelectorAll('.cm-sheet-close, [data-cm-close]').forEach(b => b.offsetParent && b.click()); });
+      await c.goto(APP); await c.waitForTimeout(800);
     }
 
     // ---------- 択一 ----------
@@ -107,7 +116,18 @@ const MULTI = ['トヨタ', 'ソニー', 'ホンダ', '日立', 'ユニクロ', 
     await c.evaluate(() => document.getElementById('question-text')?.scrollIntoView({ block: 'start' }));
     await shot('c01-choice', dev === 'sp');
     log.push(`${dev} 択一の配置のボタン: ${await c.evaluate(() => [...document.querySelectorAll('.grid-layout-btn')].filter(e => e.offsetParent).length)} 盤=${await c.evaluate(() => !!document.querySelector('.lay-mini'))}`);
-    if (dev === 'sp') { await c.evaluate(() => document.querySelector('[data-cm-sheet=design]')?.click()); await c.waitForTimeout(700); await shot('c02-choice-design'); }
+    if (dev === 'sp') {
+      await c.evaluate(() => document.querySelector('#creator-view .choice-row')?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })));
+      await c.evaluate(() => document.querySelector('#creator-view .choice-row .choice-text-input')?.click()); await c.waitForTimeout(700);
+      await shot('c03-choice-pop'); await closePop(); await c.waitForTimeout(400);
+      await c.evaluate(() => document.querySelector('[data-cm-sheet=design]')?.click()); await c.waitForTimeout(700); await shot('c02-choice-design');
+      await c.evaluate(() => { const t = [...document.querySelectorAll('button, [role=tab]')].find(b => b.offsetParent && b.textContent.trim() === '枠・背景'); if (t) t.click(); }); await c.waitForTimeout(500); await shot('c04-choice-design-obj');
+      await c.goto(APP); await c.waitForTimeout(800);
+    } else {
+      await c.evaluate(() => { const t = [...document.querySelectorAll('button')].find(b => b.offsetParent && b.textContent.trim() === 'デザイン'); if (t) t.click(); }); await c.waitForTimeout(500);
+      await c.evaluate(() => { const t = [...document.querySelectorAll('button, [role=tab]')].find(b => b.offsetParent && b.textContent.trim() === '枠・背景'); if (t) t.click(); }); await c.waitForTimeout(500);
+      await shot('c02-choice-design');
+    }
 
     // ---------- 並べ替え ----------
     await open('sort');
