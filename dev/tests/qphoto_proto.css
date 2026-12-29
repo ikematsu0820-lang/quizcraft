@@ -1,1 +1,12 @@
-/* 仮当て（作業用）: まずは空。中身は1回目の撮影の後に */
+/* 仮当て（作業用・PROTO）: 写真は枠の残りいっぱい（縦横比はそのまま・切らない） */
+/* 一問一答: 写真のある問題は枠を画面の高さいっぱいに */
+#viewer-main-text:not(:has(.c-area)) .q-area:is(.qimg-top, .qimg-big, .qimg-side) { min-height: 86cqh !important; margin-bottom: 0 !important; box-sizing: border-box; }
+#viewer-main-text:not(:has(.c-area)):has(.q-title) .q-area:is(.qimg-top, .qimg-big, .qimg-side) { min-height: 78cqh !important; }
+#viewer-main-text .q-area:is(.qimg-top, .qimg-big) { display: flex !important; flex-direction: column !important; justify-content: center; align-items: stretch !important; }
+#viewer-main-text .q-area:is(.qimg-top, .qimg-big) .q-photo { flex: 1 1 0 !important; height: 0; min-height: 0; max-height: none !important; width: 100%; max-width: 100%; object-fit: contain; margin: 0 0 2cqh !important; border-radius: 0; }
+#viewer-main-text .q-area.qimg-side .q-photo { align-self: stretch; height: auto; max-height: none !important; max-width: 50% !important; object-fit: contain; border-radius: 0; }
+/* 択一・並べ替え: 写真のある時は選択肢を2列にして、写真に高さを回す */
+#viewer-main-text:has(.c-area) > .q-area.qimg-top { flex: 1 1 0; min-height: 0 !important; margin-bottom: 2cqh !important; box-sizing: border-box; }
+#viewer-main-text:has(> .q-area.qimg-top) > .c-area.c-fit { flex: 0 0 auto !important; display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.6cqh 2cqw; width: 96%; }
+#viewer-main-text:has(> .q-area.qimg-top) > .c-area.c-ox { flex: 0 0 26cqh !important; }
+#viewer-main-text:has(> .q-area.qimg-top) > .c-area.c-ox .choice-item { font-size: 22cqh !important; }
