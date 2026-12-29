@@ -41,6 +41,8 @@ window.App.Creator = {
         this.oxMode = false;
         this.titleEnabled = false;
         window.App.Data.createdQuestions = [];
+        this.insertAt = null;
+        if (window.App.SetSend) { window.App.SetSend.picking = false; window.App.SetSend.picked = []; }
         window.App.Data.currentConfig = window.App.Config
             ? JSON.parse(JSON.stringify(window.App.Config.DEFAULT_CONFIG))
             : {};
@@ -203,6 +205,8 @@ window.App.Creator = {
 
     loadSet: function (key, item) {
         this.resetPanels();
+        this.insertAt = null;
+        if (window.App.SetSend) { window.App.SetSend.picking = false; window.App.SetSend.picked = []; } // 別のセットを開いたら、選ぶのは終わり
         window.App.State.editingSetId = key;
         this.editingTitle = item.title || "";
         this.renderSetTitle();
@@ -2842,7 +2846,11 @@ window.App.Creator = {
             q.layout = 'standard';
             q.align = 'center';
 
-            window.App.Data.createdQuestions.push(q);
+            // 途中に足す（開いた問題の「＋」）: insertAt の場所に入れ、続けて足す時は次の場所へ。無ければ最後に
+            const list = window.App.Data.createdQuestions;
+            const at = (typeof this.insertAt === 'number' && this.insertAt >= 0 && this.insertAt < list.length) ? this.insertAt : null;
+            if (at === null) { list.push(q); this.insertAt = null; this.lastAddedIndex = list.length - 1; }
+            else { list.splice(at, 0, q); this.insertAt = at + 1; this.lastAddedIndex = at; }
             const addMissing = window.App.QuizCheck ? window.App.QuizCheck.missing(q) : [];
             if (addMissing.length) setTimeout(() => window.App.Ui.showToast(`未完成のまま追加しました（${addMissing.join('・')}）`), 50);
             // 次の問題を書けるよう、プレビューは問題の画面に戻す（結果/ブリッジ等の
@@ -3242,6 +3250,7 @@ ${this._bulkMemo(target)}"></textarea>
     },
 
     edit: function (index) {
+        this.insertAt = null; // 問題を開いたら、途中に足すのは終わり
         // Save current edits if leaving another editing question
         if (this.editingIndex !== null && this.editingIndex !== index) {
             const currentQ = this.getData();

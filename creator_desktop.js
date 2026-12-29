@@ -75,16 +75,19 @@ App.CreatorDesktop = {
             <aside id="cp-left">
                 <div class="cp-col-head">
                     <span>問題一覧</span>
+                    <button type="button" id="cp-pick" class="cp-pick hidden">選ぶ</button>
                 </div>
                 <div id="cp-warn" class="cm-warn hidden"></div>
                 <div id="cp-qlist"></div>
                 <div id="cp-undo" class="cp-undo hidden"><span></span><button type="button">元に戻す</button></div>
                 <button type="button" id="cp-new-btn" class="cp-new-btn">＋ 問題作成</button>
                 <button type="button" id="cp-bulk-btn" class="sm-pc-btn">まとめ作成</button>
+                <button type="button" id="cp-send" class="cp-send hidden">別のセットへ</button>
             </aside>
             <section id="cp-center">
                 <div id="cp-center-head">
                     <span id="cp-edit-title"></span>
+                    <button type="button" id="cp-ins" class="cs-ins hidden" aria-label="この後ろに追加">${window.App.Icons ? window.App.Icons.svg('plus') : '＋'}</button>
                 </div>
                 <!-- 答え方の切り替え（通常／〇×・通常／ランキング・パネルの作り方）は問題文の上（スマホと同じ 2026-12-13） -->
                 <div id="cp-mode-slot"></div>
@@ -115,7 +118,10 @@ App.CreatorDesktop = {
             <button type="button" id="cp-rehearsal-btn" class="cp-preview-btn">リハーサル</button>`;
         if (header) header.appendChild(top);
 
-        document.getElementById('cp-new-btn').onclick = () => this.newQuestion();
+        document.getElementById('cp-new-btn').onclick = () => { this.C().insertAt = null; this.newQuestion(); };
+        document.getElementById('cp-ins').onclick = () => this.insertAfter();
+        document.getElementById('cp-pick').onclick = () => window.App.SetSend && window.App.SetSend.toggle();
+        document.getElementById('cp-send').onclick = () => window.App.SetSend && window.App.SetSend.openDest();
         document.querySelector('#cp-undo button').onclick = () => this.undoDelete();
         // まとめて貼り付け: 右の「この問題」の中の「まとめて貼り付け」を開く（見つけにくいので一覧の下にも入口）
         document.getElementById('cp-bulk-btn').onclick = () => this.openBulk();
@@ -263,7 +269,11 @@ App.CreatorDesktop = {
         const el = document.getElementById('cp-edit-title');
         if (!el) return;
         const qs = window.App.Data.createdQuestions || [];
-        el.textContent = C.editingIndex === null ? `Q${qs.length + 1}` : `Q${C.editingIndex + 1}`; // 等幅の番号だけ（前は「新しい問題（Q1）」「Q1 を編集」 2026-12-13）
+        const at = typeof C.insertAt === 'number' ? C.insertAt : null;
+        el.textContent = C.editingIndex !== null ? `Q${C.editingIndex + 1}` : `Q${at !== null ? at + 1 : qs.length + 1}`; // 等幅の番号だけ（前は「新しい問題（Q1）」「Q1 を編集」 2026-12-13）
+        // ＋（この後ろに足す）は、問題を開いている時だけ。パネルの盤面は1セット1盤面なので出さない
+        const board = !!(window.App.CreatorMobile && window.App.CreatorMobile.isBoardSet && window.App.CreatorMobile.isBoardSet());
+        document.getElementById('cp-ins')?.classList.toggle('hidden', C.editingIndex === null || board);
     },
 
     openBulk: function () {
@@ -349,6 +359,7 @@ App.CreatorDesktop = {
                 },
             });
         }
+        if (window.App.SetSend) window.App.SetSend.decoratePc(box);
         this.renderEditTitle();
         this.renderTabs();
     },
@@ -425,6 +436,20 @@ App.CreatorDesktop = {
         if (!(await this.settleDraft())) return;
         C.edit(index);
         this.renderList();
+    },
+
+    // ＋: 開いている問題を直し終えて、そのすぐ後ろに新しい問題を書く（続けて足すと、その場所に続けて入る）
+    insertAfter: function () {
+        const C = this.C();
+        const i = C.editingIndex;
+        if (i === null || i === undefined) return;
+        C.update();
+        if (C.editingIndex !== null) return; // 足りない所がある
+        if (C.previewSlide !== 'question') C.setPreviewSlide('question');
+        C.insertAt = i + 1;
+        this.renderList();
+        this.renderEditTitle();
+        setTimeout(() => document.getElementById('question-text')?.focus(), 30);
     },
 
     newQuestion: async function () {

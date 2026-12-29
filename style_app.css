@@ -1294,3 +1294,50 @@ body.cs-popping { overflow: hidden; }
 #creator-view:not(.cm-on) .row-grip { cursor: grab; touch-action: none; user-select: none; }
 #creator-view:not(.cm-on) .row-dragging { opacity: 0.6; }
 #creator-view:not(.cm-on) .row-dragging .row-grip { cursor: grabbing; }
+
+/* ---------- 問題を別のセットへ・途中に足す（2026-12-29 持ち主。set_send.js・creator_script.js・creator_desktop.js） ----------
+ *   ＋ … 開いた問題のすぐ後ろに足す（上の帯の番号の横）
+ *   選ぶ … 問題一覧で問題を選び、「別のセットへ」。選んだ問題は金の小さな丸と薄い金の地
+ *   他セットから追加 … スマホは下の帯の「まとめ作成」の横（前はセットの設定の一番下） */
+.cs-ins { flex: none; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; background: none; border: none; color: var(--qc-accent); }
+.cs-ins svg { width: 22px; height: 22px; }
+.cs-ins.hidden { display: none; }
+#cp-center-head #cp-ins { width: 36px; height: 36px; margin-left: 4px; border-radius: var(--r-ctl, 8px); }
+#cp-center-head #cp-ins:hover { background: var(--qc-s2); }
+/* 下の帯: 上の段は 問題作成・保存、下の段は まとめ作成・他セットから追加を半分ずつ（片方だけなら横いっぱい） */
+.cs-newbar .cs-new { flex: 1 1 calc(100% - 104px); }
+.cs-newbar .cs-barpaste { flex: 1 0 calc(50% - 4px); }
+.cs-newbar .cs-barpaste.hidden { display: none; }
+.cs-send { display: none; }
+/* 選んでいる間: 上は「◯問・やめる」、下は「別のセットへ」だけ。削除・並べ替え・丸いボタンは出さない */
+.cs-pickno { display: none; }
+#cs-screen.cs-picking .cs-title { display: none; }
+#cs-screen.cs-picking .cs-back { position: absolute; visibility: hidden; pointer-events: none; } /* 戻るの見た目は強い指定で決まっているので、場所ごと外す */
+#cs-screen.cs-picking .cs-pickno { display: block; flex: 1; min-width: 0; padding: 0 12px; color: var(--qc-accent); font-family: var(--cs-disp); font-size: var(--fs-lg); font-weight: 400; line-height: 44px; }
+#cs-screen .cs-pickbtn { flex: none; color: var(--qc-text); font-weight: 400; }
+#cs-screen .cs-pickbtn.hidden { display: none; }
+#cs-screen.cs-picking .cs-newbar > :not(.cs-send) { display: none; }
+#cs-screen.cs-picking .cs-send { display: block; }
+#cs-screen.cs-picking.cs-pick0 .cs-newbar { display: none; }
+#cs-screen.cs-picking .cs-del { display: none; }
+#cs-screen.cs-picking .cs-card-in { grid-template-columns: 3.6em minmax(0, 1fr) 24px; align-items: start; }
+.ss-dot { width: 22px; height: 22px; margin-top: 4px; border-radius: 50%; display: grid; place-items: center; background: var(--qc-s3); color: transparent; font-style: normal; flex: none; }
+.ss-dot svg { width: 14px; height: 14px; }
+.cs-picked .ss-dot { background: var(--qc-accent); color: var(--qc-accent-ink); }
+#cs-screen .cs-card.cs-picked .cs-card-in { background: linear-gradient(var(--qc-accent-soft), var(--qc-accent-soft)) var(--qc-bg); }
+/* PC: 一覧の見出しの右に「選ぶ」。選んでいる間は行の頭に丸、下は「別のセットへ」だけ */
+.cp-pick { flex: none; min-height: 32px; padding: 0 10px; border: none; border-radius: var(--r-ctl, 8px); background: none; color: var(--qc-sub); font: 400 var(--fs-sm) var(--cs-body); cursor: pointer; }
+.cp-pick:hover { background: var(--qc-s2); color: var(--qc-text); }
+.cp-pick.hidden, .cp-send.hidden, #sm-pc-btn.hidden { display: none; }
+#cp-left.cp-picking :is(#cp-new-btn, #cp-bulk-btn, #sm-pc-btn, .cm-handle, .cm-qdel, #cp-undo) { display: none; }
+#cp-left.cp-picking .cp-qrow { cursor: pointer; }
+#cp-left .cp-qrow.cs-picked { background: var(--qc-accent-soft); }
+.cp-send { width: 100%; min-height: 44px; margin-top: 8px; border: none; border-radius: var(--r-ctl, 8px); background: var(--qc-accent); color: var(--qc-accent-ink); font: 500 var(--fs-sm) var(--cs-body); cursor: pointer; }
+/* 送り先: 選んだセットは薄い金の地。写す／移すは塗りの切り替え */
+#sm-overlay .sm-set.ss-on { background: var(--qc-accent-soft); }
+.ss-foot { flex-wrap: wrap; }
+.ss-foot.hidden { display: none; }
+.ss-seg { display: flex; flex: 1 0 100%; padding: 3px; border-radius: var(--r-ctl, 8px); background: var(--qc-s2); }
+.ss-seg button { flex: 1; min-height: 40px; border: none; border-radius: 6px; background: none; color: var(--qc-sub); font: 400 var(--fs-sm) var(--cs-body); cursor: pointer; }
+.ss-seg button.on { background: var(--qc-s3); color: var(--qc-text); }
+.ss-go { flex: 1 0 100%; }

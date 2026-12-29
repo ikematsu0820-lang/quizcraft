@@ -52,6 +52,8 @@ App.CreatorScript = {
             <header class="cs-head">
                 <button type="button" class="cs-back qc-back" aria-label="形式選択へ戻る">形式選択</button>
                 <button type="button" class="cs-title"></button>
+                <b class="cs-pickno"></b>
+                <button type="button" class="cs-hbtn cs-pickbtn hidden">選ぶ</button>
             </header>
             <div class="cs-sub">
                 <span class="cs-kind"></span>
@@ -107,11 +109,14 @@ App.CreatorScript = {
                 <button type="button" class="cs-new">問題作成</button>
                 <button type="button" class="cs-barsave">${window.App.Icons ? window.App.Icons.svg('save', 18) : ''}<span>保存</span></button>
                 <button type="button" class="cs-barpaste">まとめ作成</button>
+                <button type="button" class="cs-barpaste cs-barmerge">他セットから追加</button>
+                <button type="button" class="cs-new cs-send">別のセットへ</button>
             </div>
             <div class="cs-epage" aria-hidden="true" inert>
                 <header class="cs-ehead">
                     <button type="button" class="cs-eback qc-back" aria-label="問題一覧へ戻る">問題一覧</button>
                     <b class="cs-eno"></b>
+                    <button type="button" class="cs-ins" aria-label="この後ろに追加">${I('plus')}</button>
                     <button type="button" class="cs-mv" data-d="-1">上へ</button>
                     <button type="button" class="cs-mv" data-d="1">下へ</button>
                     <button type="button" class="cs-elook cm-head-ic" aria-label="プレビュー">${I('monitor')}</button>
@@ -148,7 +153,11 @@ App.CreatorScript = {
         $('.cs-eback').onclick = () => this.closePage();
         $('.cs-new').onclick = () => this.openNew();
         $('.cs-barsave').onclick = () => this.save();
-        $('.cs-barpaste').onclick = () => { this.commitDraftSilently(); this.M().openSheet('bulk'); };
+        $('.cs-barpaste:not(.cs-barmerge)').onclick = () => { this.commitDraftSilently(); this.M().openSheet('bulk'); };
+        // 他セットから追加（今のセットへ持ってくる）・選ぶ → 別のセットへ（今のセットから送る）。set_merge.js / set_send.js
+        $('.cs-barmerge').onclick = () => { this.commitDraftSilently(); window.App.SetMerge && window.App.SetMerge.open(); };
+        $('.cs-pickbtn').onclick = () => window.App.SetSend && window.App.SetSend.toggle();
+        $('.cs-send').onclick = () => window.App.SetSend && window.App.SetSend.openDest();
         $('.cs-ebody').appendChild($('.cs-composer')); // 書く欄は、右から入る画面の中だけに置く
         // 「次へ」「完了」は画面の下に（親指が届く所。キーボードが出ている時はその真上）。保存は一覧の下の「保存」だけ
         $('.cs-ebar').appendChild($('.cs-next'));
@@ -190,6 +199,7 @@ App.CreatorScript = {
             b.addEventListener('touchend', (e) => { e.preventDefault(); this.move(+b.dataset.d); });
             b.onclick = () => this.move(+b.dataset.d);
         });
+        $('.cs-ins').onclick = () => this.insertAfter();
         $('.cs-qmore').onclick = () => this.qMenu();
         $('.cs-sheet-bg').onclick = () => this.closeSheet();
         $('.cs-sheet-ok').onclick = () => this.closeSheet();
@@ -309,6 +319,7 @@ App.CreatorScript = {
         if (!qs.length) {
             // 空のセット: 真ん中に「問題はまだありません」だけ。まとめて貼り付けは下の帯
             box.insertAdjacentHTML('afterbegin', '<div class="cs-none">まだ問題がありません</div>');
+            if (window.App.SetSend) window.App.SetSend.decorate(box);
             return;
         }
         const tpl = document.createElement('template');
@@ -357,6 +368,7 @@ App.CreatorScript = {
                 },
             });
         }
+        if (window.App.SetSend) window.App.SetSend.decorate(box);
     },
 
     // 択一・並べ替え・多答・連想のカード: 金の札 = 正解（並べ替えは正しい順）、枠だけの札 = ほかの選択肢・ヒント
@@ -419,7 +431,7 @@ App.CreatorScript = {
         let x0 = null, y0 = 0, dx = 0, lock = null;
         inner.addEventListener('touchstart', (e) => { const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; dx = 0; lock = null; }, { passive: true });
         inner.addEventListener('touchmove', (e) => {
-            if (x0 === null) return;
+            if (x0 === null || (window.App.SetSend && window.App.SetSend.picking)) return; // 選んでいる間は削除を出さない
             const t = e.touches[0]; dx = t.clientX - x0;
             if (lock === null && (Math.abs(dx) > 8 || Math.abs(t.clientY - y0) > 8)) lock = Math.abs(dx) > Math.abs(t.clientY - y0) ? 'x' : 'y';
             if (lock === 'x') inner.style.transform = `translateX(${Math.min(0, Math.max(-96, dx + (card.classList.contains('open') ? -88 : 0)))}px)`;
@@ -438,8 +450,10 @@ App.CreatorScript = {
     renderComposerHead: function () {
         const el = document.getElementById('cs-screen');
         if (!el) return;
-        const n = this.editIdx === null ? this.qs().length + 1 : this.editIdx + 1;
+        const at = this.C() && this.C().insertAt;
+        const n = this.editIdx !== null ? this.editIdx + 1 : (typeof at === 'number' ? at + 1 : this.qs().length + 1);
         el.querySelector('.cs-no').textContent = `Q${n}`;
+        el.querySelector('.cs-ins')?.classList.toggle('hidden', this.editIdx === null); // 新しい問題には出さない
         el.querySelector('.cs-mode').textContent = this.editIdx === null ? '' : 'を直す';
         el.querySelector('.cs-cancel').classList.toggle('hidden', this.editIdx === null);
         el.querySelector('.cs-eno').textContent = `Q${n}`;
@@ -654,6 +668,8 @@ App.CreatorScript = {
     openNew: function () {
         if (this.listType()) return this.M().slideTo(null);
         if (!this.pageOpen) this._listY = window.scrollY;
+        if (this.C()) this.C().insertAt = null; // 「問題作成」は最後に足す
+        this._ins = false;
         this.editIdx = null;
         this.pageOpen = true;
         this.renderComposerHead();
@@ -666,13 +682,17 @@ App.CreatorScript = {
         if (this.editIdx !== null) return this.stopEdit();
         document.activeElement && document.activeElement.blur && document.activeElement.blur();
         const before = this.qs().length;
+        const C = this.C();
         this.commitDraftSilently();
         this.pageOpen = false;
+        const added = this.qs().length > before;
+        const at = added && typeof C.lastAddedIndex === 'number' ? C.lastAddedIndex : this.qs().length - 1;
+        // 途中に足していた時は、ここで終わり（次の「問題作成」は最後に足す）。開く前の書きかけを戻す
+        if (this._ins) { this._ins = false; C.insertAt = null; this.restoreNewDraft(); }
         this.renderCards();
         this.renderComposerHead();
-        const added = this.qs().length > before;
-        if (added) this.flyIn(this.qs().length - 1, true);
-        this.backToListPos(added ? this.qs().length - 1 : null);
+        if (added) this.flyIn(at, true);
+        this.backToListPos(added ? at : null);
     },
 
     stopEdit: function () {
@@ -712,6 +732,27 @@ App.CreatorScript = {
             this.setNearAns(d.ans[0]);
             this._alts = []; this.renderAlts(); this.autoGrow();
         }
+    },
+
+    // ＋: 開いている問題を直し終えて、そのすぐ後ろに新しい問題を書く（続けて書くと、その場所に続けて入る）
+    insertAfter: function () {
+        const i = this.editIdx;
+        if (i === null) return;
+        const el = document.getElementById('cs-screen');
+        const v = this.read();
+        if (!v.q && !v.img) { el.querySelector('.cs-q').focus(); this.shake(el.querySelector('.cs-q')); return; }
+        if (!v.ans.length) { el.querySelector('.cs-a').focus(); this.shake(el.querySelector('.cs-a')); return; }
+        if (!this.commit(v)) return;
+        const C = this.C();
+        this.editIdx = null;
+        this._ins = true;
+        C.insertAt = i + 1;
+        this.fill(null);
+        this.renderCards();
+        this.renderComposerHead();
+        this.fitPad();
+        const b = el.querySelector('.cs-ebody'); if (b) b.scrollTop = 0;
+        window.App.CreatorDraft && window.App.CreatorDraft.saveSoon();
     },
 
     // 上へ・下へ: 直している問題を1つずらす（書く欄はそのまま、前後のカードを入れ替える）
@@ -775,7 +816,8 @@ App.CreatorScript = {
         }
         const ok = this.commit(v);
         if (!ok) return;
-        const added = this.editIdx === null ? this.qs().length - 1 : this.editIdx;
+        const C = this.C();
+        const added = this.editIdx === null ? (typeof C.lastAddedIndex === 'number' ? C.lastAddedIndex : this.qs().length - 1) : this.editIdx;
         const wasNew = this.editIdx === null;
         this.editIdx = null;
         if (wasNew) this.fill(null); else { this.restoreNewDraft(); this.pageOpen = false; }
