@@ -1,0 +1,37 @@
+# 作業用（dev・main には入れない）: claude/audit-pw1* に push すると、1対多の答え方の画面を撮り、claude/out-pw1-* に戻す
+name: PW1 audit
+on:
+  push:
+    branches: ['claude/audit-pw1*']
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Playwright を入れる
+        run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: 撮る
+        run: |
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          sleep 1
+          mkdir -p dev/tests/out/pw1
+          timeout 1500 node dev/tests/pw1_audit.js > dev/tests/out/pw1/log.txt 2>&1 || echo "EXIT $?" >> dev/tests/out/pw1/log.txt
+          tail -40 dev/tests/out/pw1/log.txt
+          node dev/tests/style_guard.js >> dev/tests/out/pw1/log.txt 2>&1 || true
+          node dev/tests/ui_guard.js >> dev/tests/out/pw1/log.txt 2>&1 || true
+      - name: 撮った画面を戻す
+        if: always()
+        run: |
+          mkdir -p pw1out && cp -r dev/tests/out/pw1/. pw1out/
+          git config user.name "pw1-audit" && git config user.email "pw1-audit@users.noreply.github.com"
+          git checkout --orphan "pw1out-${GITHUB_SHA::7}"
+          git rm -rq --cached . && git add pw1out && git commit -qm "pw1 audit ${GITHUB_SHA::7}"
+          git push -q origin "HEAD:refs/heads/claude/out-pw1-${GITHUB_SHA::7}"
