@@ -2,6 +2,7 @@
 (() => {
   const css = `
   /* 1 PC: サウンドを開いても右の欄を広げない（長い名前は…で切る） */
+  #cp-right #design-subtab-body { min-width: 0; }
   #cp-right .snd-in-panel, #cp-right .snd-in-panel .snd-row { min-width: 0; max-width: 100%; }
   #cp-right .snd-in-panel .snd-row-main { overflow: hidden; }
   /* 2 サウンド編集の上の切り替えをなくす（追加した音の一覧だけ） */
