@@ -1,0 +1,37 @@
+# 作業用（dev・main には入れない）: claude/audit-qphoto* に push すると、モニターの問題の写真を撮り、claude/out-qphoto-* に戻す
+name: QPHOTO audit
+on:
+  push:
+    branches: ['claude/audit-qphoto*']
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Playwright を入れる
+        run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: 撮る
+        run: |
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          sleep 1
+          mkdir -p dev/tests/out/qphoto
+          timeout 1500 node dev/tests/qphoto_audit.js > dev/tests/out/qphoto/log.txt 2>&1 || echo "EXIT $?" >> dev/tests/out/qphoto/log.txt
+          tail -40 dev/tests/out/qphoto/log.txt
+          node dev/tests/style_guard.js >> dev/tests/out/qphoto/log.txt 2>&1 || true
+          node dev/tests/ui_guard.js >> dev/tests/out/qphoto/log.txt 2>&1 || true
+      - name: 撮った画面を戻す
+        if: always()
+        run: |
+          mkdir -p qphotoout && cp -r dev/tests/out/qphoto/. qphotoout/
+          git config user.name "qphoto-audit" && git config user.email "qphoto-audit@users.noreply.github.com"
+          git checkout --orphan "qphotoout-${GITHUB_SHA::7}"
+          git rm -rq --cached . && git add qphotoout && git commit -qm "qphoto audit ${GITHUB_SHA::7}"
+          git push -q origin "HEAD:refs/heads/claude/out-qphoto-${GITHUB_SHA::7}"
