@@ -270,10 +270,8 @@ App.PanelBoard = {
             return;
         }
         // 前の多答（一覧・ランキング）は、1対多のマス目として開く（2026-12-29 持ち主「一対一と一対多の2つで良い」— 一覧はやめた）
-        //   手書きで答える多答は、マス目（口で答える）にすると答え方が変わるので、今までの一覧のまま（2026-12-29 確かめ中）
-        //   1人で時間内に何個でも答える遊び方（ルールの multiKeep）もマス目には無いので一覧のまま
-        if (!this.active && (/_written$/.test(type || '') || (window.App.Data.currentConfig || {}).multiKeep)) { this.renderModeSwitch(C, rk, isRanking); return; }
-        if (!this.active) { C.renderForm('multi_oral', this.listToMany(data || C._readFormDataForPreview(), isRanking)); return; }
+        //   手書きの多答・「時間内は何個でも」も1対多の答え方とルールにまとめた（2026-12-29 持ち主「回答形式を広げて、マージ」）
+        if (!this.active) { const g = this.listToMany({ ...(data || C._readFormDataForPreview()), type: type || (data && data.type) }, isRanking); C.renderForm(g.type, g); return; }
         rk.closest('label')?.classList.add('ctl-hidden');
         document.querySelectorAll('#multi-mode-seg').forEach(el => el.remove());
         // 正解の追加は使わない（パネルの追加に置き換え）
@@ -315,7 +313,8 @@ App.PanelBoard = {
         const row = (k, html) => `<div class="pb-front-row"><span class="pb-front-k">${k}</span>${html}</div>`;
         tabs.innerHTML = row('形', seg('pb-form-seg', '形', [['one', '1対1'], ['many', '1対多']], form, 'f'))
             + (form === 'one' && fresh ? row('並べ方', seg('pb-lay-seg', '並べ方', [['grid', 'マス目', 'territory'], ['board', 'ジャンル×点', 'board']], this.board ? 'board' : 'grid', 'lay')) : '')
-            + (form === 'one' && !this.board ? row('表', seg('pb-front-seg', '表に出すもの', this.FRONTS, this.frontNow(), 'front')) : '');
+            + (form === 'one' && !this.board ? row('表', seg('pb-front-seg', '表に出すもの', this.FRONTS, this.frontNow(), 'front')) : '')
+            + (form === 'many' ? row('答え方', seg('pb-ans-seg', '答え方', [['oral', '口頭'], ['write', '手書き']], this.write ? 'write' : 'oral', 'ans')) : '');
         // PC は見本の枠の上の切り替えの場所。スマホは書く欄の上（2026-12-29 持ち主）
         const cv = document.getElementById('creator-view'), slot = document.getElementById('cp-mode-slot');
         if (cv && !cv.classList.contains('cm-on') && slot) { slot.prepend(tabs); slot.classList.remove('hidden'); }
@@ -335,6 +334,18 @@ App.PanelBoard = {
             if (want === 'board') swap('board');
             else swap('territory', () => this.setForm(C, 'one'));
         }; });
+        // 1対多の答え方: 口頭（言った答えのマスを司会が開ける）／手書き（解答者が書いて送り、司会がそのマスを押す）— 2026-12-29 持ち主
+        tabs.querySelectorAll('[data-ans]').forEach(b => { b.onclick = () => {
+            const w = b.dataset.ans === 'write';
+            if (w === !!this.write) return;
+            this.write = w;
+            tabs.querySelectorAll('[data-ans]').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-checked', on); });
+            const c = window.App.Data.currentConfig || (window.App.Data.currentConfig = {});
+            if (w && c.mode === 'buzz') c.mode = 'turn'; // 手書きは順番か指名
+            try { C.renderRulesSection && C.renderRulesSection(); } catch (e) { /* noop */ }
+            try { window.App.PlayStyle && window.App.PlayStyle.updateChip(); } catch (e) { /* noop */ }
+            if (window.App.CreatorDraft) window.App.CreatorDraft.saveSoon();
+        }; });
         tabs.querySelectorAll('[data-front]').forEach(b => { b.onclick = () => {
             if (b.dataset.front === this.frontNow()) return;
             this.front = b.dataset.front;
@@ -350,15 +361,15 @@ App.PanelBoard = {
     //   ランキングは順位をマスの A に（1位・2位…）
     listToMany: function (data, ranking) {
         const ans = (data && Array.isArray(data.c) ? data.c : []).filter(a => String(a ?? '').trim());
-        return { ...(data || {}), type: 'multi_oral', panel: true, panelSay: true, panelQ: null,
+        const write = /_written$/.test((data && data.type) || ''); // 手書きの多答は1対多の手書き
+        return { ...(data || {}), type: write ? 'multi_written' : 'multi_oral', panel: true, panelSay: true, panelQ: null,
             panels: ans.map((a, i) => ({ label: ranking ? `${i + 1}位` : '', answer: a, pts: '' })) };
     },
 
     // 遊ぶ時: 一覧で作った多答・ランキングも1対多のマス目で出す（2026-12-29 持ち主。保存してあるデータは書き換えない）
-    //   手書きの多答（答え方が変わる）と、1人で時間内に何個でも答える遊び方（multiKeep — マス目には無い）は今までの一覧のまま
-    asGrid: function (q, conf) {
-        if (!q || q.panel || !/^(multi|ranking)_oral$/.test(q.type || '')) return q;
-        if ((conf || (window.App.Data && window.App.Data.currentConfig) || {}).multiKeep) return q;
+    //   手書きの多答は1対多の手書き、「時間内は何個でも」は1対多のルールとしてそのまま遊べる（2026-12-29 持ち主）
+    asGrid: function (q) {
+        if (!q || q.panel || !/^(multi|ranking)_/.test(q.type || '')) return q;
         const g = this.listToMany(q, /^ranking_/.test(q.type || ''));
         g.c = g.panels.map(p => p.answer); g.correct = g.c.slice();
         if (q.design) g.design = { ...q.design };
@@ -378,7 +389,9 @@ App.PanelBoard = {
             if (!this.gridCols(d)) { d.gridRows = sz.rows; d.gridCols = sz.cols; } // 盤面の大きさ（5×5）はそのまま
             conf.panelFlip = null; this._sayFlip = true;
         } else if (now === 'many' && this._sayFlip) { conf.panelFlip = true; this._sayFlip = false; }
-        C.renderForm('multi_oral', { ...cur, type: 'multi_oral', panel: true, panelQ: want === 'one' ? true : null, panelSay: want === 'many' ? true : null, panelFront: want === 'one' ? this.frontNow() : null });
+        if (want === 'one') this.write = false;
+        const ty = want === 'many' && this.write ? 'multi_written' : 'multi_oral';
+        C.renderForm(ty, { ...cur, type: ty, panel: true, panelQ: want === 'one' ? true : null, panelSay: want === 'many' ? true : null, panelFront: want === 'one' ? this.frontNow() : null });
         try { C.renderRulesSection && C.renderRulesSection(); } catch (e) { /* noop */ }
         try { window.App.PlayStyle && window.App.PlayStyle.updateChip(); } catch (e) { /* noop */ }
     },
@@ -448,6 +461,7 @@ App.PanelBoard = {
         if (!container) return;
         // 1対多（前の「答えを開ける」）: パネルは選ばず、言った答えのマスが開く（2026-12-22 持ち主の希望 — 場所も問題の一部）
         this.sayQ = !!(data && data.panelSay) && !(data && data.panelQ);
+        this.write = this.sayQ && /_written$/.test((data && data.type) || '');
         // 1対1 はいつも A・問題文・正解の3つ（2026-12-29 持ち主）
         this.panelQ = !this.sayQ;
         let panels = (data && Array.isArray(data.panels) && data.panels.length) ? data.panels
@@ -1215,7 +1229,8 @@ App.PanelBoard = {
         const panels = this.readPanels(keepEmpty);
         q.panel = true;
         q.panels = panels;
-        if (q.type === 'multi_written') q.type = 'multi_oral'; // パネルは口で答える
+        // 1対1・ジャンル×点は口で答える。1対多は答え方のとおり（手書きは multi_written）
+        q.type = !this.board && this.sayQ && this.write ? 'multi_written' : 'multi_oral';
         // 1対1 は表に出すもの（panelFront）も持つ。遊ぶ画面は panelFront を見てマスの表を決める（startPanelBoard）
         //   panelQ（選ぶと問題が出る）は、問題文を表に出さず、問題文を書いたマスがある時だけ（問題文が無ければ A が問題 — 前の「問題が表」と同じ遊び方）
         const one = !this.board && !this.sayQ;
@@ -1264,6 +1279,10 @@ App.PanelBoard = {
                 panelQ: !!q.panelQ,
                 board: q.panelStyle === 'board',
                 say: q.panelStyle !== 'board' && !!q.panelSay,
+                // 1対多の手書き: 解答者が書いて送る（players/{id}/pbAnswer）、司会はそのマスを押して〇（2026-12-29 持ち主）
+                write: q.panelStyle !== 'board' && !!q.panelSay && /_written$/.test(q.type || ''),
+                // 時間内は何個でも（指名）: 指名した人は時間まで答え続ける。時間が来たら減点なしで次の指名
+                keep: q.panelStyle !== 'board' && !!q.panelSay && mode === 'nominate' && !!conf.multiKeep,
                 status: {},
                 colors: {},
                 sel: null,
@@ -1324,6 +1343,7 @@ App.PanelBoard = {
                     theme: pb.theme,
                     board: pb.board || null,
                     say: pb.say || null,
+                    write: pb.write || null,
                     // 答えは開いたパネルの分だけ送る（解答者の端末から見えないように）
                     panels: pb.panels.map((p, i) => {
                         const s = pb.status[i] || {};
@@ -1400,6 +1420,8 @@ App.PanelBoard = {
             const pb = this._pb;
             if (!pb || pb.finished) return;
             const cur = this.pbAnswerer() || this.pbChooser();
+            // 1対多の手書き: 解答者が送った答えを司会の盤の上に出す
+            if (pb.write) { const a = cur && players && players[cur] && players[cur].pbAnswer; const t = a ? a.t : null; if (t !== pb._inkT) { pb._inkT = t; this.renderPanelConsole(); } }
             const pick = cur && players && players[cur] && players[cur].pbPick;
             if (!pick) return;
             window.db.ref(`rooms/${App.State.currentRoomId}/players/${cur}/pbPick`).remove();
@@ -1430,7 +1452,10 @@ App.PanelBoard = {
             const player = (App.Data.players || {})[pid] || {};
             const name = player.name || '---';
             const panel = idx !== null ? pb.panels[idx] : null;
-            this.clearAnswerTimer();
+            // 時間内は何個でも: 答えている間は時計を止めない（時間切れは pbKeepTimeUp）
+            const keepOn = pb.keep && !timeout;
+            if (!keepOn) this.clearAnswerTimer();
+            if (pb.write) window.db.ref(`rooms/${App.State.currentRoomId}/players/${pid}/pbAnswer`).remove(); // 判定した答えは消す（次に書いた物を出す）
             let delta, lineHit = 0;
             let flipped = [];
             if (ok) {
@@ -1514,10 +1539,25 @@ App.PanelBoard = {
             // 全部開いたら終わり
             const remain = pb.panels.filter((_, i) => !pb.status[i] || pb.status[i].r !== 'ok' && pb.status[i].r !== 'closed').length;
             if (!remain) pb.finished = true;
-            this.pbNextAnswerer(pid, ok);
+            if (!keepOn || pb.finished) this.pbNextAnswerer(pid, ok);
             this.pbPush();
             this.renderPanelConsole();
-            if (!pb.finished) { const nxt = this.pbAnswerer(); if (nxt) this.startAnswerTimer(nxt); }
+            if (!pb.finished && !keepOn) { const nxt = this.pbAnswerer(); if (nxt) this.startAnswerTimer(nxt); }
+            if (pb.finished && pb.keep) this.clearAnswerTimer();
+        },
+
+        // 時間内は何個でも: 時間が来たら減点なしで交代（次の人を指名）— 前の多答の一覧と同じ動き
+        pbKeepTimeUp: function (pid) {
+            const pb = this._pb;
+            if (!pb || pb.finished) return;
+            const p = (App.Data.players || {})[pid] || {};
+            const n = Object.values(pb.status).filter(x => x && x.r === 'ok' && x.pid === pid).length;
+            if (pb.write) window.db.ref(`rooms/${App.State.currentRoomId}/players/${pid}/pbAnswer`).remove();
+            this.pbNextAnswerer(pid, false);
+            pb.seq += 1;
+            this.pbPush();
+            this.renderPanelConsole();
+            App.Ui.showToast(`時間です。${p.name || '---'} さんは${n}個。次の人を指名`);
         },
 
         // 次の解答者（順番は次の人へ・早押しは押し直し・指名は指名し直し）
@@ -1652,6 +1692,7 @@ App.PanelBoard = {
             box.innerHTML = `
                 <div class="hs-label pbc-head"><span>パネル</span><span class="pbc-who">${who}</span></div>
                 ${nomRow}
+                ${pb.write && !pb.finished && pid ? (() => { const a = players[pid] && players[pid].pbAnswer; return `<div class="pbc-ink"><span>${esc(ansName)} の答え</span>${a && a.img ? `<img src="${esc(a.img)}" alt="">` : '<i></i>'}</div>`; })() : ''}
                 <div class="pbc-grid${cols >= 6 ? ' is-dense' : ''}" style="grid-template-columns:repeat(${cols}, minmax(0, 1fr));">${grid}</div>
                 <div class="pbc-foot"${pb.finished ? ' hidden' : ''}><!-- ボードを終えたら判定の並びは出さない（前は灰色の〇✕が押せそうに残っていた） -->
                     <div class="pbc-sel">
@@ -2106,6 +2147,28 @@ function renderPlayerPanelBoard(st, p) {
         ${gridHtml}
         ${App.PanelBoard.legendHtml(pb, esc, 'pbp-legend')}`;
     pbpFitLabels(box);
+    // 1対多の手書き: 自分の番の時だけ、盤の下に書く板と送信（板は描き直しても消えないよう、盤の外に1つだけ作る 2026-12-29）
+    let wr = document.getElementById('pbp-write');
+    const canWrite = !!pb.write && mine && !pb.finished && typeof createHandwritingCanvas === 'function';
+    if (canWrite && !wr) {
+        wr = document.createElement('div');
+        wr.id = 'pbp-write';
+        const pad = createHandwritingCanvas();
+        wr.appendChild(pad.el);
+        const send = document.createElement('button');
+        send.type = 'button';
+        send.className = 'btn-primary btn-block pbp-send';
+        send.textContent = '送信';
+        send.onclick = () => {
+            if (!pad.hasDrawn()) return;
+            window.db.ref(`rooms/${myRoomId}/players/${myPlayerId}/pbAnswer`).set({ img: pad.getDataUrl(), t: firebase.database.ServerValue.TIMESTAMP });
+            pad.clear();
+        };
+        wr.appendChild(send);
+        box.after(wr);
+        requestAnimationFrame(() => pad.initSize());
+    }
+    if (wr) { wr.hidden = !canWrite; if (wr.previousElementSibling !== box) box.after(wr); }
     box.querySelectorAll('.pbp-panel:not([disabled])').forEach(b => {
         b.onclick = () => {
             window.db.ref(`rooms/${myRoomId}/players/${myPlayerId}/pbPick`).set({ idx: parseInt(b.dataset.i), t: firebase.database.ServerValue.TIMESTAMP });

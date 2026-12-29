@@ -5,7 +5,7 @@ const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
 const APP = process.env.APP_URL || 'http://127.0.0.1:8765/index.html';
 const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
 const CASES = {
-  multi: { mode: 'turn', q: { type: 'multi_written', q: '光の三原色を答えて', c: ['赤', '緑', '青'], correct: ['赤', '緑', '青'], points: 1 } },
+  // 多答の手書きは1対多のマス目になった（2026-12-29）— panel_write で見る
   free: { mode: 'normal', q: { type: 'free_written', q: '日本一高い山は？', correct: ['富士山'], points: 1 } },
   buzz: { mode: 'buzz', q: { type: 'free_written', q: '日本一高い山は？', correct: ['富士山'], points: 1 } },
 };

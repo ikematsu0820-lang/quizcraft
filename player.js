@@ -1221,6 +1221,8 @@ function updateUI() {
     if (ngBox) ngBox.classList.toggle('hidden', st.step !== 'numgame');
     const pbBox = document.getElementById('player-panelboard');
     if (pbBox) pbBox.classList.toggle('hidden', st.step !== 'panelboard');
+    const pbWr = document.getElementById('pbp-write'); // 1対多の手書きの板も盤の間だけ
+    if (pbWr && st.step !== 'panelboard') pbWr.hidden = true;
 
     // --- 状態ごとのUI制御 ---
     if (st.step === 'numgame') {

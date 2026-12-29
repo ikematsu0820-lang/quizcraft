@@ -34,6 +34,7 @@ App.RuleEngine = {
         const isPanel = qs.some(q => q && q.panel && (q.type === 'choice' || String(q.type || '').startsWith('multi')));
         const panelSay = isPanel && qs.every(q => q && q.panel && q.panelSay); // 答えを言うと、そのマスが開く
         const panelBoard = isPanel && qs.every(q => q && q.panel && q.panelStyle === 'board'); // ジャンルと点数の盤（点はマスごと）
+        const panelWrite = panelSay && qs.every(q => q && /_written$/.test(q.type || '')); // 1対多の手書き（解答者が書いて送り、司会がマスを押して開ける 2026-12-29）
         const autoJudge = this.AUTO_JUDGE_TYPES.includes(firstType) && !isDobon && !isPanel;
         // 答え方 — 口頭（司会者が判定）／手書き（司会者が判定）／ボタン（自動で判定）
         const answerBy = (isOral || isPanel) ? 'oral' : (autoJudge || isDobon || isBlackjack) ? 'button' : 'written';
@@ -53,7 +54,7 @@ App.RuleEngine = {
             wbPushFirst: writtenBuzz && conf.wbTiming === 'push_first',
             mode: (conf && conf.mode) || 'normal',
             gameType: (conf && conf.gameType) || 'score',
-            firstType, qType, isDobon, isBlackjack, isOral, isMulti, isAssoc, autoJudge, answerBy, isPanel, panelSay, panelBoard,
+            firstType, qType, isDobon, isBlackjack, isOral, isMulti, isAssoc, autoJudge, answerBy, isPanel, panelSay, panelBoard, panelWrite,
             isPlainChoice: firstType === 'choice' && !isDobon,
             // セットのどこかにランキングがあるか（開いている問題で配点の選び方が変わらないように 2026-12-24 確認 19）
             anyRanking: qs.some(q => q && /^ranking/.test(q.type || '')),
@@ -91,7 +92,8 @@ App.RuleEngine = {
         const isSort = ctx.firstType === 'sort';
         const allOnly = (ctx.isPlainChoice || isSort) && !ctx.isPanel;
         //   多答（パネルを除く）は順番か指名 — 早押しだと先に押した人が簡単な答えを取っていき、答えを開けていく遊びにならない
-        const multiTurnOnly = ctx.isMulti && !ctx.isPanel;
+        //   1対多の手書きも順番か指名（書いて送る間に早押しの解答権を持たせない 2026-12-29 持ち主）
+        const multiTurnOnly = ctx.isMulti && (!ctx.isPanel || ctx.panelWrite);
         const multiWhy = '多答は順番か指名で1人ずつ答えて、答えを開けていく形式です';
         const buzzWhy = turnOnly ? turnOnlyWhy
             : multiTurnOnly ? multiWhy

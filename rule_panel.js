@@ -970,7 +970,8 @@ App.RulePanel = {
         }
 
         // 1人で時間内に何個でも（G17）— 指名の多答。時間は「答える時間」（オンにした時に0なら30秒にする）
-        if (conf.mode === 'nominate' && ctx.isMulti && !ctx.isPanel) {
+        //   1対多のマス目でも使える（2026-12-29 持ち主 — 一覧と1対多をまとめた）
+        if (conf.mode === 'nominate' && ctx.isMulti && (!ctx.isPanel || ctx.panelSay)) {
             basic += this.row('指名した人', this.select('rp-multi-keep', [{ v: 'off', t: '1つで交代' }, { v: 'on', t: '時間内は何個でも' }], conf.multiKeep ? 'on' : 'off'));
             if (conf.multiKeep) basic += this.result(`${Number(conf.answerSec) || 30}秒の間、正解するたびに点。同じ答えは数えない`);
         }
