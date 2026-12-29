@@ -613,7 +613,7 @@ window.App.Viewer = {
         let chip = document.getElementById('viewer-answerer-chip');
         // 順番・指名（リレーも）でも、今だれの番かを大きく（右下の小さな時計だけだった — テスター70・95）
         const live = ['buzz', 'turn', 'nominate'].includes(mode) && name && ['question', 'answering', 'reveal_q', 'closed'].includes(st.step);
-        if (!live) { chip?.remove(); return; }
+        if (!live) { chip?.remove(); stage.classList.remove('vc-chip'); return; }
         const esc = (v) => String(v).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
         // 多答・カードは盤が画面いっぱいなので、名前の帯は出さず右下の札だけ（前は帯が盤の最後の行に重なった 2026-12-28 持ち主）
         const bq = (this.questions || [])[st.qIndex] || {};
@@ -637,6 +637,9 @@ window.App.Viewer = {
         const cc = this.playerColor(st.currentAnswerer, name);
         if (cc) chip.style.setProperty('--pc', cc); else chip.style.removeProperty('--pc');
         chip.innerHTML = `<span>解答中</span><b>${esc(name)}</b>`;
+        // 多答・カードの盤は、札の高さの分だけ下を空ける（前は右下の札が盤の最後の行の枠に重なった 2026-12-29 朝）
+        stage.classList.toggle('vc-chip', board);
+        if (board) stage.style.setProperty('--vchip-h', `${chip.offsetHeight}px`);
     },
 
     // 連想のヒント自動: 次のヒントまでの残り（host_studio.js _hintAuto が status.hintNextAt を書く — テスター79）

@@ -215,6 +215,10 @@ App.Studio = {
         };
 
         if (keepPlayers) {
+            // 同じ部屋で次のセットへ: 次のセットが届くまでは「切り替え中」のまま（前は状態を丸ごと書き直して題名が消え、
+            //   モニターの待機画面が数秒「QuizCraft」になった 2026-12-29 朝）
+            roomData.status.switching = true;
+            roomData.status.programTitle = '次のクイズを準備しています';
             // Update existing room, preserve players
             //   「同じ部屋で次へ」で「0点から始める」を選んだ時は、参加者は残して点数・脱落などを消す
             const resetScores = !!App.State.reuseResetScores;

@@ -865,7 +865,9 @@ function startPlayerListener(roomId, playerId) {
             playFinalSfx(st, localStatus);
         }
 
-        if (st.step === 'standby') _qRec.qi = null;
+        if (st.step === 'standby') { _qRec.qi = null; _resWait.had = null; } // 判定の控えは問題の番号だけで持つので、次のセットの同じ番号に持ち越さない（前のセットの判定が残り、正解の発表で入力の欄やまっ暗な画面が出た 2026-12-29 朝）
+        // セットを切り替えている間は、取り置いた問題を捨てる（番号が同じでも中身は前のセット。前は次のセットの1問目で前の「口頭で答える」が1〜2秒出た 2026-12-29 朝）
+        if (st.switching) { Object.keys(_qCache).forEach(k => { if (k.indexOf(`${roomId}|`) === 0) delete _qCache[k]; }); _qGen++; _plDrawn = null; }
         if (st.qIndex !== _qRec.qi && ['reveal_q_num', 'reveal_q', 'question', 'answering'].includes(st.step)) {
             const lp = localPlayerData || {};
             _staleQi = (lp.lastResult || (lp.lastAnswer !== null && lp.lastAnswer !== undefined && lp.lastAnswer !== '')) ? st.qIndex : null;
@@ -873,6 +875,7 @@ function startPlayerListener(roomId, playerId) {
             //   答えなかった人の前の問題の選択肢も同じ（第2問に変わった直後、前の4択が押せる形で残っていた 2026-12-26 朝）
             const box = document.getElementById('player-input-container');
             if (box) box.innerHTML = '';
+            _plDrawn = null;
             localStatus = st; plQRecReset(st.qIndex);
         }
         localStatus = st;
@@ -880,7 +883,7 @@ function startPlayerListener(roomId, playerId) {
 
         // 問題は先に取っておく（第◯問の表示の間や、前の問題のうちに次の問題を）— 出た瞬間にすぐ描く
         //   （前は問題が出てから取りに行き、届くまでの1〜2秒、解答者の画面がまっ暗だった 2026-12-28 持ち主）
-        if (typeof st.qIndex === 'number') { plQPrefetch(roomId, st.qIndex); plQPrefetch(roomId, st.qIndex + 1); }
+        if (typeof st.qIndex === 'number' && !st.switching) { plQPrefetch(roomId, st.qIndex); plQPrefetch(roomId, st.qIndex + 1); }
         if (['answering', 'question', 'answer', 'reveal_q', 'reveal_correct'].includes(st.step)) {
             plQGet(roomId, st.qIndex, q => {
                 if (q) {
@@ -905,7 +908,11 @@ function startPlayerListener(roomId, playerId) {
                     }
                     resolvePlayerSounds(q, roomId);
                     if (window.App && window.App.Sfx) window.App.Sfx.setFromDesign(q.design);
-                    renderPlayerQuestion(q, roomId, playerId);
+                    // 正解の発表では、同じ問題を描き直さない（前は発表の瞬間に入力の欄を描き直し、判定が届くまでの約1秒、
+                    //   空の数字のキーや選び直しの形・まっ暗な画面が見えた 2026-12-29 朝）
+                    const dk = `${roomId}|${st.qIndex}`, dj = JSON.stringify(q);
+                    const keep = localStatus && localStatus.step === 'reveal_correct' && localStatus.qIndex === st.qIndex && _plDrawn && _plDrawn.k === dk && _plDrawn.j === dj;
+                    if (!keep) { renderPlayerQuestion(q, roomId, playerId); _plDrawn = { k: dk, j: dj }; }
                     updateUI();
                 }
             });
@@ -913,15 +920,19 @@ function startPlayerListener(roomId, playerId) {
         updateUI();
     });
 }
+// いま画面に描いてある問題（部屋と番号・中身）— 正解の発表で同じ問題を描き直さないため
+let _plDrawn = null;
 
 // 問題の取り置き（部屋ごと・問題の番号ごと）— plQGet は取ってあればすぐ返し、裏で取り直して変わっていればもう一度返す
 const _qCache = {};
 const _qWait = {};
+let _qGen = 0; // セットを切り替えるたびに1つ上げる — 切り替えの前に取りに行った問題は、届いても取り置かない
 function plQPrefetch(roomId, qi) {
     const k = `${roomId}|${qi}`;
     if (!window.db || !roomId || _qCache[k] || _qWait[k]) return;
     _qWait[k] = true;
-    window.db.ref(`rooms/${roomId}/questions/${qi}`).once('value', snap => { delete _qWait[k]; const q = snap.val(); if (q) _qCache[k] = { j: JSON.stringify(q) }; }, () => { delete _qWait[k]; });
+    const gen = _qGen;
+    window.db.ref(`rooms/${roomId}/questions/${qi}`).once('value', snap => { delete _qWait[k]; const q = snap.val(); if (q && gen === _qGen) _qCache[k] = { j: JSON.stringify(q) }; }, () => { delete _qWait[k]; });
 }
 function plQGet(roomId, qi, cb) {
     const k = `${roomId}|${qi}`;
@@ -929,7 +940,9 @@ function plQGet(roomId, qi, cb) {
     // 毎回新しい物を渡す（描く側が中身を書き換えても取り置きは変わらない）。
     //   返すのは呼んだ処理が終わってから（前と同じ順番 — 状態の更新で送る処理が先、描き直しが後。早押しの答えが送られなかった）
     if (had) setTimeout(() => cb(JSON.parse(had.j)), 0);
+    const gen = _qGen;
     window.db.ref(`rooms/${roomId}/questions/${qi}`).once('value', snap => {
+        if (gen !== _qGen) return; // 切り替えの前のセットの問題
         const q = snap.val();
         if (!q) { if (!had) cb(null); return; }
         const j = JSON.stringify(q);
