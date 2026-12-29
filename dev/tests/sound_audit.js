@@ -54,13 +54,6 @@ const POOL = () => {
         await shot(p, `${k}-lib-scenes`);
         await shot(p, `${k}-lib-scenes-full`, { fullPage: true });
         report[`${k}-lib-scenes`] = await p.evaluate(dump, '#sound-library-view');
-        await p.evaluate(() => document.querySelector('#sound-library-body .snd-tab[data-tab="pool"]').click()); await p.waitForTimeout(400);
-        await shot(p, `${k}-lib-pool`);
-        report[`${k}-lib-pool`] = await p.evaluate(dump, '#sound-library-view');
-        await p.evaluate(() => document.querySelector('#sound-library-body .snd-tab[data-tab="scenes"]').click()); await p.waitForTimeout(300);
-        await p.evaluate(() => document.querySelector('#sound-library-body [data-scene="seCorrect"]').click()); await p.waitForTimeout(500);
-        await shot(p, `${k}-lib-sheet`);
-        report[`${k}-lib-sheet`] = await p.evaluate(dump, '#snd-sheet .snd-sheet');
       } catch (e) { console.log('STOP lib', k, e.message.slice(0, 200)); }
       await ctx.close();
     }
@@ -86,7 +79,7 @@ const POOL = () => {
           await p.evaluate(() => document.querySelector('#cm-sheet [data-snd-rows] [data-scene="seCorrect"]').click()); await p.waitForTimeout(500);
           await shot(p, `${k}-${type}-set-sheet`);
           report[`${k}-${type}-set-sheet`] = await p.evaluate(dump, '#snd-sheet .snd-sheet');
-          await p.evaluate(() => { const o = [...document.querySelectorAll('#snd-sheet .snd-opt-main')].find(x => /拍手/.test(x.textContent)); o && o.click(); }); await p.waitForTimeout(600);
+          await p.evaluate(() => { const o = [...document.querySelectorAll('#snd-sheet .snd-opt-main')].find(x => /オープニング/.test(x.textContent)); o && o.click(); }); await p.waitForTimeout(600);
           await shot(p, `${k}-${type}-set-changed`);
           await p.evaluate(() => { const s = document.querySelector('#cm-sheet .cm-sheet-body, #cm-sheet [class*="body"]'); if (s) s.scrollTop = 9999; }); await p.waitForTimeout(300);
           await shot(p, `${k}-${type}-set-changed-bottom`);
@@ -107,7 +100,7 @@ const POOL = () => {
           await p.evaluate(() => document.querySelector('#cp-right [data-snd-rows] [data-scene="seCorrect"]').click()); await p.waitForTimeout(500);
           await shot(p, `${k}-${type}-set-sheet`);
           report[`${k}-${type}-set-sheet`] = await p.evaluate(dump, '#snd-sheet .snd-sheet');
-          await p.evaluate(() => { const o = [...document.querySelectorAll('#snd-sheet .snd-opt-main')].find(x => /拍手/.test(x.textContent)); o && o.click(); }); await p.waitForTimeout(600);
+          await p.evaluate(() => { const o = [...document.querySelectorAll('#snd-sheet .snd-opt-main')].find(x => /オープニング/.test(x.textContent)); o && o.click(); }); await p.waitForTimeout(600);
           await clip(`${k}-${type}-set-changed`);
           // ほかの見出しを開いたまま（演出）
           await p.evaluate(() => { const btn = document.querySelector('#cp-right .design-subtab-btn[data-tab="timer"]'); btn && btn.click(); }); await p.waitForTimeout(600);
