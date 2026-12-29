@@ -1,0 +1,2 @@
+DIALOG 値=4 写し=none 返り値= 4
+scenes 27
