@@ -2,7 +2,7 @@
 (() => {
   const css = `
   /* 1 PC: サウンドを開いても右の欄を広げない（長い名前は…で切る） */
-  #cp-right #design-subtab-body { min-width: 0; }
+  #cp-right .ds-acc .ds-tabs > #design-subtab-body { width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; }
   #cp-right .snd-in-panel, #cp-right .snd-in-panel .snd-row { min-width: 0; max-width: 100%; }
   #cp-right .snd-in-panel .snd-row-main { overflow: hidden; }
   /* 2 サウンド編集の上の切り替えをなくす（追加した音の一覧だけ） */
@@ -67,7 +67,7 @@
     });
     // 1 の原因を探す
     const r = document.querySelector('#cp-right [data-snd-rows]');
-    if (r) { const w = []; let e = r; for (let i = 0; i < 6 && e; i++, e = e.parentElement) w.push((e.id || e.className || e.tagName).toString().slice(0, 30) + ':' + Math.round(e.getBoundingClientRect().width) + ':' + getComputedStyle(e).display); console.log('W ' + w.join(' < ')); }
+    if (r) { const w = []; let e = r; for (let i = 0; i < 6 && e; i++, e = e.parentElement) w.push((e.id || e.className || e.tagName).toString().slice(0, 30) + ':' + Math.round(e.getBoundingClientRect().width) + ':' + getComputedStyle(e).display); console.log('W ' + w.join(' < ')); const row = r.querySelector('.snd-row'); if (row) console.log('W row ' + [...row.querySelectorAll('*')].slice(0,8).map(e => (e.className.baseVal === undefined ? e.className : 'svg') + ':' + Math.round(e.getBoundingClientRect().width) + '/' + e.scrollWidth).join(' ')); }
     return 'ok';
   };
 })();
