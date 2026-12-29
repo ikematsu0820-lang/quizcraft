@@ -2,7 +2,7 @@
  * 競馬（予想の「競馬」— rank_pick.js）のモニターの板（2026-12-29 持ち主「全部はい」ダービーの点検）
  *   出題中: 下の帯に券種ごとの倍率（持ち点を賭けない時は点）— oddsStrip
  *   正解: 1〜9位の行を伏せて並べた板。開いた順位だけめくる（4位以下はまとめて小さく、3・2・1位は大きな行を1つずつ、1位の前に少し間）
- *         下の帯に解答者の名前札。めくるたびに、もう当たらない人の札を暗くする。全部開いたら当たり（+点）とハズレ（−点）
+ *         右の列に解答者ごとの馬券。めくるたびに、もう当たらない人を暗くする。全部開いたら当たり（+点）とハズレ（−点）
  *   開く順番と数は司会者の進行（status.rpShown / rpLen — host_studio.js）。この画面は読むだけ
  *   見た目は style_viewer.css「競馬の板」。色はテーマの色（--th-*）だけ
  */
@@ -112,34 +112,68 @@ App.KeibaBoard = {
         };
         const restRanks = [];
         for (let r = 4; r <= L; r++) restRanks.push(r);
-        const pl = Object.values(V._players || {}).filter(p => p && p.name && p.isAlive !== false);
-        const stake = R.stakeOn(conf, q);
-        const chips = pl.map(p => {
-            const answered = !(p.lastAnswer === null || p.lastAnswer === undefined || p.lastAnswer === '');
-            if (!answered) return `<span class="kb-who off">${esc(p.name)}</span>`;
-            if (done && p.lastResult) {
-                const win = p.lastResult === 'win';
-                const g = win ? Number(p.lastGain) || 0 : -(Number(p.lastLoss) || 0);
-                const tag = g > 0 ? `+${g}` : g < 0 ? `−${-g}` : '';
-                return `<span class="kb-who ${win ? 'win' : 'lose'}">${esc(p.name)}${tag ? `<b>${tag}</b>` : ''}</span>`;
-            }
-            return `<span class="kb-who${this.dead(q, conf, p, open) ? ' off' : ''}">${esc(p.name)}</span>`;
-        }).join('');
-        // 全部開いたら、当たった券種の倍率（持ち点を賭ける時）
+        // 全部開いたら、当たった券種の倍率（持ち点を賭ける時）・枠連の当たりの枠番
         const pay = done && Array.isArray(st.rpPayout) ? st.rpPayout.map(x => x && x.k ? `<span>${esc(x.k)}<b>×${esc(x.x)}</b></span>` : '').join('') : '';
         const ww = done && R.betsOf(q).includes('waku') ? R.wakuWin(q) : null;
         const waku = ww ? `<span>枠連<b>${ww.join('・')}</b></span>` : '';
         box.style.flexDirection = ''; box.style.justifyContent = ''; box.style.alignItems = '';
         box.innerHTML = `<div class="kb">
             <div class="kb-q">${esc(q.q)}</div>
-            <div class="kb-board">
-                <div class="kb-top" style="--kb-n:${top}">${Array.from({ length: top }, (_, i) => cell(i + 1)).join('')}</div>
-                ${restRanks.length ? `<div class="kb-rest" style="--kb-n:${Math.min(restRanks.length, 6)}">${restRanks.map(cell).join('')}</div>` : ''}
+            <div class="kb-main">
+                <div class="kb-board">
+                    <div class="kb-top" style="--kb-n:${top}">${Array.from({ length: top }, (_, i) => cell(i + 1)).join('')}</div>
+                    ${restRanks.length ? `<div class="kb-rest" style="--kb-n:${Math.min(restRanks.length, 3)}">${restRanks.map(cell).join('')}</div>` : ''}
+                    ${pay || waku ? `<div class="kb-pay">${pay}${waku}</div>` : ''}
+                </div>
+                <div class="kb-side">${this.sideHtml(V, q, st, open, done)}</div>
             </div>
-            ${pay || waku ? `<div class="kb-pay">${pay}${waku}</div>` : ''}
-            ${chips ? `<div class="kb-names${stake ? ' kb-stake' : ''}">${chips}</div>` : ''}
         </div>`;
         if (fresh.length && V.sceneSfx) { try { V.sceneSfx('seFlip'); } catch (e) { /* noop */ } }
+    },
+
+    // 右の列: 解答者ごとの馬券（名前・券種・倍率・賭けた点・選んだ候補）。もう当たらない人は暗く、全部開いたら +点／−点
+    //   （前は正解の行の右半分が空き、外れて点を失った人が出なかった — ダービーの点検 8）
+    sideHtml: function (V, q, st, open, done) {
+        const R = this.RPK();
+        const conf = V.config || {};
+        const esc = (t) => this.esc(t);
+        const H = (q.c || []).length;
+        const stake = R.stakeOn(conf, q);
+        const pl = Object.values(V._players || {}).filter(p => p && p.name && p.isAlive !== false);
+        const many = pl.length > 10;
+        const rows = pl.map(p => {
+            const a = p.lastAnswer;
+            const answered = !(a === null || a === undefined || a === '');
+            const key = answered ? R.betKeyOf(q, p.rpBet) : null;
+            const b = key ? R.bet(key, R.topN(q, conf), H) : null;
+            const x = b && stake ? R.odds(q, key, a) : null;
+            const tag = [b ? b.name : '', x ? `×${x}` : '', b && stake && p.rpStake ? `${Math.max(1, Math.floor(Number(p.rpStake) || 1))}点` : ''].filter(Boolean).join(' ');
+            const wk = R.ansText(q, a);
+            const picks = !answered ? '' : wk || String(a).split('').map(ch => (q.c || [])[ch.charCodeAt(0) - 65] || ch).join('　');
+            let cls = '', res = '';
+            if (!answered) cls = ' off';
+            else if (done && p.lastResult) {
+                const win = p.lastResult === 'win';
+                const g = win ? Number(p.lastGain) || 0 : -(Number(p.lastLoss) || 0);
+                cls = win ? ' win' : ' lose';
+                res = g > 0 ? `+${g}` : g < 0 ? `−${-g}` : '';
+            } else if (this.dead(q, conf, p, open)) cls = ' off';
+            return `<div class="kb-p${cls}"><div class="kb-p1"><b>${esc(p.name)}</b>${res ? `<em>${res}</em>` : ''}</div>${many ? '' : `<div class="kb-p2">${answered ? `<span>${esc(tag)}</span><i>${esc(picks)}</i>` : '<span>未解答</span>'}</div>`}</div>`;
+        }).join('');
+        return `<div class="kb-plist${many ? ' kb-many' : ''}">${rows}</div>`;
+    },
+    // 解答者の点・結果が届いた時は、右の列だけ描き直す（板はめくり直さない）
+    updateLive: function (V) {
+        const st = V._st;
+        const box = document.querySelector('#viewer-main-text .kb-side');
+        const q = st ? (V.questions || [])[st.qIndex] : null;
+        if (!box || !q || !this.applies(q) || st.step !== 'reveal_correct') return;
+        const order = this.order(q);
+        const openList = this.opened(q, V.config || {}, st);
+        const open = {};
+        openList.forEach(r => { open[r] = String.fromCharCode(65 + order[r - 1]); });
+        const html = this.sideHtml(V, q, st, open, openList.length >= order.length);
+        if (box.innerHTML !== html) box.innerHTML = html;
     },
 
     // ---------------------------------------------------------

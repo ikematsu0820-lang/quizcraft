@@ -425,6 +425,7 @@ window.App.Viewer = {
             if (window.App.Reveal) window.App.Reveal.updateLive();
             try { this.betStrip(); } catch (e) { console.warn('bet strip', e); }
             try { this.hbBoard(); } catch (e) { console.warn('hb board', e); }
+            try { if (window.App.KeibaBoard) window.App.KeibaBoard.updateLive(this); } catch (e) { console.warn('keiba board', e); } // 競馬の板の右の列（当たり・ハズレの点）
         });
     },
 
