@@ -40,6 +40,6 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     }));
     await p.close();
   }
-  console.log(out.join('\n'));
+  console.log(out.join(' | '));
   await b.close();
 })();

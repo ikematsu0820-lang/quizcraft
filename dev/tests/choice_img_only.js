@@ -11,7 +11,8 @@ const DOT = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJA
 (async () => {
   const b = await chromium.launch(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {});
   const out = [];
-  for (const kind of ['choice', 'sort', 'assoc_group', 'qimg', 'panel_quiz']) // 多答はパネルの1対多になった（2026-12-29）— パネルの画像は panel で見る {
+  // 多答はパネルの1対多になった（2026-12-29）— パネルの画像は panel で見る
+  for (const kind of ['choice', 'sort', 'assoc_group', 'qimg', 'panel_quiz']) {
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
     await ctx.addInitScript({ path: FAKEFB });
     const p = await ctx.newPage();
