@@ -1,0 +1,10647 @@
+{
+ "after-make-p00-entry-390x844": {
+  "tabs": [
+   16,
+   81,
+   358,
+   148
+  ],
+  "tabsTxt": "形 1対1 1対多 並べ方 マス目 ジャンル×点 表 なし 見出し 問題文",
+  "firstRow": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "grid": [
+   16,
+   405,
+   358,
+   92
+  ],
+  "ig": null,
+  "cells": [
+   {
+    "cell": [
+     26,
+     415,
+     80,
+     72
+    ],
+    "no": "1",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     112,
+     415,
+     80,
+     72
+    ],
+    "no": "2",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   }
+  ],
+  "over": 0,
+  "cut": 0,
+  "map": null,
+  "pop": null,
+  "layBtns": 0
+ },
+ "after-make-p01-one-head-390x844": {
+  "tabs": [
+   16,
+   -162,
+   358,
+   148
+  ],
+  "tabsTxt": "形 1対1 1対多 並べ方 マス目 ジャンル×点 表 なし 見出し 問題文",
+  "firstRow": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "grid": [
+   16,
+   186,
+   358,
+   404
+  ],
+  "ig": null,
+  "cells": [
+   {
+    "cell": [
+     26,
+     196,
+     166,
+     72
+    ],
+    "no": "1",
+    "noFs": "12px",
+    "txt": "京都てるほー",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     198,
+     196,
+     166,
+     72
+    ],
+    "no": "2",
+    "noFs": "12px",
+    "txt": "5万人の規模が想定",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     26,
+     274,
+     166,
+     72
+    ],
+    "no": "3",
+    "noFs": "12px",
+    "txt": "6月9日に86歳で",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     198,
+     274,
+     166,
+     72
+    ],
+    "no": "4",
+    "noFs": "12px",
+    "txt": "葛飾区で運営",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     26,
+     352,
+     166,
+     72
+    ],
+    "no": "5",
+    "noFs": "12px",
+    "txt": "100mを9秒32",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     198,
+     352,
+     166,
+     72
+    ],
+    "no": "6",
+    "noFs": "12px",
+    "txt": "100人を超える社員",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     26,
+     430,
+     166,
+     72
+    ],
+    "no": "7",
+    "noFs": "12px",
+    "txt": "食中毒",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     198,
+     430,
+     166,
+     72
+    ],
+    "no": "8",
+    "noFs": "12px",
+    "txt": "今年の漢字は",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     26,
+     508,
+     166,
+     72
+    ],
+    "no": "9",
+    "noFs": "12px",
+    "txt": "新しい紙幣の顔",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     198,
+     508,
+     166,
+     72
+    ],
+    "no": "10",
+    "noFs": "12px",
+    "txt": "日本で初めて",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   }
+  ],
+  "over": 0,
+  "cut": 0,
+  "map": null,
+  "pop": null,
+  "layBtns": 0
+ },
+ "after-make-p01-one-head-pop-390x844": {
+  "tabs": [
+   16,
+   -162,
+   358,
+   148
+  ],
+  "tabsTxt": "形 1対1 1対多 並べ方 マス目 ジャンル×点 表 なし 見出し 問題文",
+  "firstRow": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "grid": [
+   16,
+   186,
+   358,
+   404
+  ],
+  "ig": null,
+  "cells": [
+   {
+    "cell": [
+     26,
+     196,
+     166,
+     72
+    ],
+    "no": "1",
+    "noFs": "12px",
+    "txt": "京都てるほー",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     198,
+     196,
+     166,
+     72
+    ],
+    "no": "2",
+    "noFs": "12px",
+    "txt": "5万人の規模が想定",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     26,
+     274,
+     166,
+     72
+    ],
+    "no": "3",
+    "noFs": "12px",
+    "txt": "6月9日に86歳で",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     198,
+     274,
+     166,
+     72
+    ],
+    "no": "4",
+    "noFs": "12px",
+    "txt": "葛飾区で運営",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     26,
+     352,
+     166,
+     72
+    ],
+    "no": "5",
+    "noFs": "12px",
+    "txt": "100mを9秒32",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     198,
+     352,
+     166,
+     72
+    ],
+    "no": "6",
+    "noFs": "12px",
+    "txt": "100人を超える社員",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     26,
+     430,
+     166,
+     72
+    ],
+    "no": "7",
+    "noFs": "12px",
+    "txt": "食中毒",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     198,
+     430,
+     166,
+     72
+    ],
+    "no": "8",
+    "noFs": "12px",
+    "txt": "今年の漢字は",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     26,
+     508,
+     166,
+     72
+    ],
+    "no": "9",
+    "noFs": "12px",
+    "txt": "新しい紙幣の顔",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     198,
+     508,
+     166,
+     72
+    ],
+    "no": "10",
+    "noFs": "12px",
+    "txt": "日本で初めて",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   }
+  ],
+  "over": 0,
+  "cut": 0,
+  "map": {
+   "box": [
+    28,
+    90,
+    92,
+    166
+   ],
+   "fs": "12px",
+   "rad": "8px",
+   "h": 30
+  },
+  "pop": [
+   12,
+   16,
+   366,
+   816
+  ],
+  "layBtns": 0
+ },
+ "after-make-p02-one-q-390x844": {
+  "tabs": [
+   16,
+   18,
+   358,
+   148
+  ],
+  "tabsTxt": "形 1対1 1対多 並べ方 マス目 ジャンル×点 表 なし 見出し 問題文",
+  "firstRow": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "grid": [
+   16,
+   342,
+   358,
+   248
+  ],
+  "ig": null,
+  "cells": [
+   {
+    "cell": [
+     26,
+     352,
+     109,
+     72
+    ],
+    "no": "1",
+    "noFs": "12px",
+    "txt": "日本一高い山は？",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     141,
+     352,
+     109,
+     72
+    ],
+    "no": "2",
+    "noFs": "12px",
+    "txt": "日本一長い川は？",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     255,
+     352,
+     109,
+     72
+    ],
+    "no": "3",
+    "noFs": "12px",
+    "txt": "日本一広い湖は？",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     26,
+     430,
+     109,
+     72
+    ],
+    "no": "4",
+    "noFs": "12px",
+    "txt": "日本一大きい島は？",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     141,
+     430,
+     109,
+     72
+    ],
+    "no": "5",
+    "noFs": "12px",
+    "txt": "日本一深い湖は？",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     255,
+     430,
+     109,
+     72
+    ],
+    "no": "6",
+    "noFs": "12px",
+    "txt": "日本一人口の多い市は？",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     26,
+     508,
+     109,
+     72
+    ],
+    "no": "7",
+    "noFs": "12px",
+    "txt": "日本一面積の広い県は？",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     141,
+     508,
+     109,
+     72
+    ],
+    "no": "8",
+    "noFs": "12px",
+    "txt": "日本一小さい県は？",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     255,
+     508,
+     109,
+     72
+    ],
+    "no": "9",
+    "noFs": "12px",
+    "txt": "日本一古い寺は？",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   }
+  ],
+  "over": 0,
+  "cut": 0,
+  "map": null,
+  "pop": null,
+  "layBtns": 0
+ },
+ "after-make-p02-one-q-pop-390x844": {
+  "tabs": [
+   16,
+   18,
+   358,
+   148
+  ],
+  "tabsTxt": "形 1対1 1対多 並べ方 マス目 ジャンル×点 表 なし 見出し 問題文",
+  "firstRow": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "grid": [
+   16,
+   342,
+   358,
+   248
+  ],
+  "ig": null,
+  "cells": [
+   {
+    "cell": [
+     26,
+     352,
+     109,
+     72
+    ],
+    "no": "1",
+    "noFs": "12px",
+    "txt": "日本一高い山は？",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     141,
+     352,
+     109,
+     72
+    ],
+    "no": "2",
+    "noFs": "12px",
+    "txt": "日本一長い川は？",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     255,
+     352,
+     109,
+     72
+    ],
+    "no": "3",
+    "noFs": "12px",
+    "txt": "日本一広い湖は？",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     26,
+     430,
+     109,
+     72
+    ],
+    "no": "4",
+    "noFs": "12px",
+    "txt": "日本一大きい島は？",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     141,
+     430,
+     109,
+     72
+    ],
+    "no": "5",
+    "noFs": "12px",
+    "txt": "日本一深い湖は？",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     255,
+     430,
+     109,
+     72
+    ],
+    "no": "6",
+    "noFs": "12px",
+    "txt": "日本一人口の多い市は？",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     26,
+     508,
+     109,
+     72
+    ],
+    "no": "7",
+    "noFs": "12px",
+    "txt": "日本一面積の広い県は？",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     141,
+     508,
+     109,
+     72
+    ],
+    "no": "8",
+    "noFs": "12px",
+    "txt": "日本一小さい県は？",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     255,
+     508,
+     109,
+     72
+    ],
+    "no": "9",
+    "noFs": "12px",
+    "txt": "日本一古い寺は？",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   }
+  ],
+  "over": 0,
+  "cut": 0,
+  "map": {
+   "box": [
+    28,
+    90,
+    138,
+    98
+   ],
+   "fs": "12px",
+   "rad": "8px",
+   "h": 30
+  },
+  "pop": [
+   12,
+   16,
+   366,
+   816
+  ],
+  "layBtns": 0
+ },
+ "after-make-p03-one-none-390x844": {
+  "tabs": [
+   16,
+   18,
+   358,
+   148
+  ],
+  "tabsTxt": "形 1対1 1対多 並べ方 マス目 ジャンル×点 表 なし 見出し 問題文",
+  "firstRow": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "grid": [
+   16,
+   342,
+   358,
+   248
+  ],
+  "ig": null,
+  "cells": [
+   {
+    "cell": [
+     26,
+     352,
+     109,
+     72
+    ],
+    "no": "1",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     141,
+     352,
+     109,
+     72
+    ],
+    "no": "2",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     255,
+     352,
+     109,
+     72
+    ],
+    "no": "3",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     26,
+     430,
+     109,
+     72
+    ],
+    "no": "4",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     141,
+     430,
+     109,
+     72
+    ],
+    "no": "5",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     255,
+     430,
+     109,
+     72
+    ],
+    "no": "6",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     26,
+     508,
+     109,
+     72
+    ],
+    "no": "7",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     141,
+     508,
+     109,
+     72
+    ],
+    "no": "8",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     255,
+     508,
+     109,
+     72
+    ],
+    "no": "9",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   }
+  ],
+  "over": 0,
+  "cut": 0,
+  "map": null,
+  "pop": null,
+  "layBtns": 0
+ },
+ "after-make-p04-7x7-390x844": {
+  "tabs": [
+   16,
+   -116,
+   358,
+   148
+  ],
+  "tabsTxt": "形 1対1 1対多 並べ方 マス目 ジャンル×点 表 なし 見出し 問題文",
+  "firstRow": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "grid": [
+   16,
+   232,
+   358,
+   358
+  ],
+  "ig": null,
+  "cells": [
+   {
+    "cell": [
+     26,
+     242,
+     43,
+     43
+    ],
+    "no": "1",
+    "noFs": "12px",
+    "txt": "京都てるほー",
+    "txtFs": "12px",
+    "cut": true,
+    "over": false
+   },
+   {
+    "cell": [
+     75,
+     242,
+     43,
+     43
+    ],
+    "no": "2",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     124,
+     242,
+     43,
+     43
+    ],
+    "no": "3",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     173,
+     242,
+     43,
+     43
+    ],
+    "no": "4",
+    "noFs": "12px",
+    "txt": "葛飾区で運営",
+    "txtFs": "12px",
+    "cut": true,
+    "over": false
+   },
+   {
+    "cell": [
+     223,
+     242,
+     43,
+     43
+    ],
+    "no": "5",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     272,
+     242,
+     43,
+     43
+    ],
+    "no": "6",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     321,
+     242,
+     43,
+     43
+    ],
+    "no": "7",
+    "noFs": "12px",
+    "txt": "食中毒",
+    "txtFs": "12px",
+    "cut": true,
+    "over": false
+   },
+   {
+    "cell": [
+     26,
+     291,
+     43,
+     43
+    ],
+    "no": "8",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     75,
+     291,
+     43,
+     43
+    ],
+    "no": "9",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     124,
+     291,
+     43,
+     43
+    ],
+    "no": "10",
+    "noFs": "12px",
+    "txt": "日本で初めて",
+    "txtFs": "12px",
+    "cut": true,
+    "over": false
+   },
+   {
+    "cell": [
+     173,
+     291,
+     43,
+     43
+    ],
+    "no": "11",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     223,
+     291,
+     43,
+     43
+    ],
+    "no": "12",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   }
+  ],
+  "over": 0,
+  "cut": 17,
+  "map": null,
+  "pop": null,
+  "layBtns": 0
+ },
+ "after-make-p05-board-390x844": {
+  "tabs": [
+   16,
+   60,
+   358,
+   96
+  ],
+  "tabsTxt": "形 1対1 1対多 並べ方 マス目 ジャンル×点",
+  "firstRow": null,
+  "grid": null,
+  "ig": null,
+  "cells": [],
+  "over": 0,
+  "cut": 0,
+  "map": null,
+  "pop": null,
+  "layBtns": 0
+ },
+ "after-make-p06-many-390x844": {
+  "tabs": [
+   16,
+   81,
+   358,
+   44
+  ],
+  "tabsTxt": "形 1対1 1対多",
+  "firstRow": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "grid": [
+   16,
+   301,
+   358,
+   248
+  ],
+  "ig": null,
+  "cells": [
+   {
+    "cell": [
+     26,
+     311,
+     109,
+     72
+    ],
+    "no": "1",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     141,
+     311,
+     109,
+     72
+    ],
+    "no": "2",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     255,
+     311,
+     109,
+     72
+    ],
+    "no": "3",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     26,
+     389,
+     109,
+     72
+    ],
+    "no": "4",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     141,
+     389,
+     109,
+     72
+    ],
+    "no": "5",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     255,
+     389,
+     109,
+     72
+    ],
+    "no": "6",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     26,
+     467,
+     109,
+     72
+    ],
+    "no": "7",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     141,
+     467,
+     109,
+     72
+    ],
+    "no": "8",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     255,
+     467,
+     109,
+     72
+    ],
+    "no": "9",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   }
+  ],
+  "over": 0,
+  "cut": 0,
+  "map": null,
+  "pop": null,
+  "layBtns": 0
+ },
+ "after-make-p06-many-pop-390x844": {
+  "tabs": [
+   16,
+   81,
+   358,
+   44
+  ],
+  "tabsTxt": "形 1対1 1対多",
+  "firstRow": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "grid": [
+   16,
+   301,
+   358,
+   248
+  ],
+  "ig": null,
+  "cells": [
+   {
+    "cell": [
+     26,
+     311,
+     109,
+     72
+    ],
+    "no": "1",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     141,
+     311,
+     109,
+     72
+    ],
+    "no": "2",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     255,
+     311,
+     109,
+     72
+    ],
+    "no": "3",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     26,
+     389,
+     109,
+     72
+    ],
+    "no": "4",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     141,
+     389,
+     109,
+     72
+    ],
+    "no": "5",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     255,
+     389,
+     109,
+     72
+    ],
+    "no": "6",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     26,
+     467,
+     109,
+     72
+    ],
+    "no": "7",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     141,
+     467,
+     109,
+     72
+    ],
+    "no": "8",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     255,
+     467,
+     109,
+     72
+    ],
+    "no": "9",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   }
+  ],
+  "over": 0,
+  "cut": 0,
+  "map": {
+   "box": [
+    28,
+    90,
+    138,
+    98
+   ],
+   "fs": "12px",
+   "rad": "8px",
+   "h": 30
+  },
+  "pop": [
+   12,
+   16,
+   366,
+   816
+  ],
+  "layBtns": 0
+ },
+ "after-make-p07-many-rank-390x844": {
+  "tabs": [
+   16,
+   81,
+   358,
+   44
+  ],
+  "tabsTxt": "形 1対1 1対多",
+  "firstRow": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "grid": [
+   16,
+   301,
+   358,
+   170
+  ],
+  "ig": null,
+  "cells": [
+   {
+    "cell": [
+     26,
+     311,
+     109,
+     72
+    ],
+    "no": "1",
+    "noFs": "12px",
+    "txt": "1位",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     141,
+     311,
+     109,
+     72
+    ],
+    "no": "2",
+    "noFs": "12px",
+    "txt": "2位",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     255,
+     311,
+     109,
+     72
+    ],
+    "no": "3",
+    "noFs": "12px",
+    "txt": "3位",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     26,
+     389,
+     109,
+     72
+    ],
+    "no": "4",
+    "noFs": "12px",
+    "txt": "4位",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     141,
+     389,
+     109,
+     72
+    ],
+    "no": "5",
+    "noFs": "12px",
+    "txt": "5位",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     255,
+     389,
+     109,
+     72
+    ],
+    "no": "6",
+    "noFs": "12px",
+    "txt": "6位",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   }
+  ],
+  "over": 0,
+  "cut": 0,
+  "map": null,
+  "pop": null,
+  "layBtns": 0
+ },
+ "after-make-p09-design-390x844": {
+  "tabs": [
+   16,
+   81,
+   358,
+   44
+  ],
+  "tabsTxt": "形 1対1 1対多",
+  "firstRow": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "grid": [
+   16,
+   301,
+   358,
+   170
+  ],
+  "ig": null,
+  "cells": [
+   {
+    "cell": [
+     26,
+     311,
+     109,
+     72
+    ],
+    "no": "1",
+    "noFs": "12px",
+    "txt": "1位",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     141,
+     311,
+     109,
+     72
+    ],
+    "no": "2",
+    "noFs": "12px",
+    "txt": "2位",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     255,
+     311,
+     109,
+     72
+    ],
+    "no": "3",
+    "noFs": "12px",
+    "txt": "3位",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     26,
+     389,
+     109,
+     72
+    ],
+    "no": "4",
+    "noFs": "12px",
+    "txt": "4位",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     141,
+     389,
+     109,
+     72
+    ],
+    "no": "5",
+    "noFs": "12px",
+    "txt": "5位",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     255,
+     389,
+     109,
+     72
+    ],
+    "no": "6",
+    "noFs": "12px",
+    "txt": "6位",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   }
+  ],
+  "over": 0,
+  "cut": 0,
+  "map": null,
+  "pop": null,
+  "layBtns": 0
+ },
+ "after-make-choice-1-390x844": {
+  "tabs": null,
+  "tabsTxt": null,
+  "firstRow": [
+   16,
+   364,
+   358,
+   44
+  ],
+  "grid": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "ig": [
+   16,
+   257,
+   358,
+   61
+  ],
+  "cells": [],
+  "over": 0,
+  "cut": 0,
+  "map": null,
+  "pop": null,
+  "layBtns": 0
+ },
+ "after-make-choice-2x2-390x844": {
+  "tabs": null,
+  "tabsTxt": null,
+  "firstRow": [
+   16,
+   348,
+   358,
+   44
+  ],
+  "grid": [
+   16,
+   188,
+   358,
+   110
+  ],
+  "ig": [
+   16,
+   103,
+   358,
+   199
+  ],
+  "cells": [
+   {
+    "cell": [
+     16,
+     188,
+     176,
+     52
+    ],
+    "no": "A",
+    "noFs": "12px",
+    "txt": "アメリカ館",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     198,
+     188,
+     176,
+     52
+    ],
+    "no": "B",
+    "noFs": "12px",
+    "txt": "イタリア館（ミケランジェロの彫刻",
+    "txtFs": "14px",
+    "cut": true,
+    "over": false
+   },
+   {
+    "cell": [
+     16,
+     246,
+     176,
+     52
+    ],
+    "no": "C",
+    "noFs": "12px",
+    "txt": "フランス館",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     198,
+     246,
+     176,
+     52
+    ],
+    "no": "D",
+    "noFs": "12px",
+    "txt": "住友館",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   }
+  ],
+  "over": 0,
+  "cut": 1,
+  "map": null,
+  "pop": null,
+  "layBtns": 0
+ },
+ "after-make-choice-2x2-pop-390x844": {
+  "tabs": null,
+  "tabsTxt": null,
+  "firstRow": [
+   16,
+   348,
+   358,
+   44
+  ],
+  "grid": [
+   16,
+   188,
+   358,
+   110
+  ],
+  "ig": [
+   16,
+   103,
+   358,
+   199
+  ],
+  "cells": [
+   {
+    "cell": [
+     16,
+     188,
+     176,
+     52
+    ],
+    "no": "A",
+    "noFs": "12px",
+    "txt": "アメリカ館",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     198,
+     188,
+     176,
+     52
+    ],
+    "no": "B",
+    "noFs": "12px",
+    "txt": "イタリア館（ミケランジェロの彫刻",
+    "txtFs": "14px",
+    "cut": true,
+    "over": false
+   },
+   {
+    "cell": [
+     16,
+     246,
+     176,
+     52
+    ],
+    "no": "C",
+    "noFs": "12px",
+    "txt": "フランス館",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     198,
+     246,
+     176,
+     52
+    ],
+    "no": "D",
+    "noFs": "12px",
+    "txt": "住友館",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   }
+  ],
+  "over": 0,
+  "cut": 1,
+  "map": {
+   "box": [
+    28,
+    90,
+    92,
+    64
+   ],
+   "fs": "12px",
+   "rad": "8px",
+   "h": 30
+  },
+  "pop": [
+   12,
+   16,
+   366,
+   425
+  ],
+  "layBtns": 0
+ },
+ "after-make-choice-1x4-390x844": {
+  "tabs": null,
+  "tabsTxt": null,
+  "firstRow": [
+   16,
+   444,
+   358,
+   44
+  ],
+  "grid": [
+   16,
+   342,
+   358,
+   52
+  ],
+  "ig": [
+   16,
+   257,
+   358,
+   141
+  ],
+  "cells": [
+   {
+    "cell": [
+     16,
+     342,
+     85,
+     52
+    ],
+    "no": "A",
+    "noFs": "12px",
+    "txt": "アメリカ館",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     107,
+     342,
+     85,
+     52
+    ],
+    "no": "B",
+    "noFs": "12px",
+    "txt": "イタリア館（ミケランジェロの彫刻",
+    "txtFs": "14px",
+    "cut": true,
+    "over": false
+   },
+   {
+    "cell": [
+     198,
+     342,
+     85,
+     52
+    ],
+    "no": "C",
+    "noFs": "12px",
+    "txt": "フランス館",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     289,
+     342,
+     85,
+     52
+    ],
+    "no": "D",
+    "noFs": "12px",
+    "txt": "住友館",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   }
+  ],
+  "over": 0,
+  "cut": 1,
+  "map": null,
+  "pop": null,
+  "layBtns": 0
+ },
+ "after-make-choice-design-390x844": {
+  "tabs": null,
+  "tabsTxt": null,
+  "firstRow": [
+   16,
+   444,
+   358,
+   44
+  ],
+  "grid": [
+   16,
+   342,
+   358,
+   52
+  ],
+  "ig": [
+   16,
+   257,
+   358,
+   141
+  ],
+  "cells": [
+   {
+    "cell": [
+     16,
+     342,
+     85,
+     52
+    ],
+    "no": "A",
+    "noFs": "12px",
+    "txt": "アメリカ館",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     107,
+     342,
+     85,
+     52
+    ],
+    "no": "B",
+    "noFs": "12px",
+    "txt": "イタリア館（ミケランジェロの彫刻",
+    "txtFs": "14px",
+    "cut": true,
+    "over": false
+   },
+   {
+    "cell": [
+     198,
+     342,
+     85,
+     52
+    ],
+    "no": "C",
+    "noFs": "12px",
+    "txt": "フランス館",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     289,
+     342,
+     85,
+     52
+    ],
+    "no": "D",
+    "noFs": "12px",
+    "txt": "住友館",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   }
+  ],
+  "over": 0,
+  "cut": 1,
+  "map": null,
+  "pop": null,
+  "layBtns": 0
+ },
+ "after-make-sort-1-390x844": {
+  "tabs": null,
+  "tabsTxt": null,
+  "firstRow": [
+   16,
+   270,
+   358,
+   44
+  ],
+  "grid": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "ig": [
+   16,
+   163,
+   358,
+   61
+  ],
+  "cells": [],
+  "over": 0,
+  "cut": 0,
+  "map": null,
+  "pop": null,
+  "layBtns": 0
+ },
+ "after-make-sort-2x2-390x844": {
+  "tabs": null,
+  "tabsTxt": null,
+  "firstRow": [
+   16,
+   408,
+   358,
+   44
+  ],
+  "grid": [
+   16,
+   248,
+   358,
+   110
+  ],
+  "ig": [
+   16,
+   163,
+   358,
+   199
+  ],
+  "cells": [
+   {
+    "cell": [
+     16,
+     248,
+     176,
+     52
+    ],
+    "no": "A",
+    "noFs": "12px",
+    "txt": "平安時代に建てられた寺",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     198,
+     248,
+     176,
+     52
+    ],
+    "no": "B",
+    "noFs": "12px",
+    "txt": "鎌倉",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     16,
+     306,
+     176,
+     52
+    ],
+    "no": "C",
+    "noFs": "12px",
+    "txt": "室町",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     198,
+     306,
+     176,
+     52
+    ],
+    "no": "D",
+    "noFs": "12px",
+    "txt": "江戸",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   }
+  ],
+  "over": 0,
+  "cut": 0,
+  "map": null,
+  "pop": null,
+  "layBtns": 0
+ },
+ "after-make-sort-2x2-pop-390x844": {
+  "tabs": null,
+  "tabsTxt": null,
+  "firstRow": [
+   16,
+   408,
+   358,
+   44
+  ],
+  "grid": [
+   16,
+   248,
+   358,
+   110
+  ],
+  "ig": [
+   16,
+   163,
+   358,
+   199
+  ],
+  "cells": [
+   {
+    "cell": [
+     16,
+     248,
+     176,
+     52
+    ],
+    "no": "A",
+    "noFs": "12px",
+    "txt": "平安時代に建てられた寺",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     198,
+     248,
+     176,
+     52
+    ],
+    "no": "B",
+    "noFs": "12px",
+    "txt": "鎌倉",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     16,
+     306,
+     176,
+     52
+    ],
+    "no": "C",
+    "noFs": "12px",
+    "txt": "室町",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     198,
+     306,
+     176,
+     52
+    ],
+    "no": "D",
+    "noFs": "12px",
+    "txt": "江戸",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   }
+  ],
+  "over": 0,
+  "cut": 0,
+  "map": {
+   "box": [
+    28,
+    90,
+    92,
+    64
+   ],
+   "fs": "12px",
+   "rad": "8px",
+   "h": 30
+  },
+  "pop": [
+   12,
+   16,
+   366,
+   404
+  ],
+  "layBtns": 0
+ },
+ "after-make-sort-1x4-390x844": {
+  "tabs": null,
+  "tabsTxt": null,
+  "firstRow": [
+   16,
+   350,
+   358,
+   44
+  ],
+  "grid": [
+   16,
+   248,
+   358,
+   52
+  ],
+  "ig": [
+   16,
+   163,
+   358,
+   141
+  ],
+  "cells": [
+   {
+    "cell": [
+     16,
+     248,
+     85,
+     52
+    ],
+    "no": "A",
+    "noFs": "12px",
+    "txt": "平安時代に建てられた寺",
+    "txtFs": "14px",
+    "cut": true,
+    "over": false
+   },
+   {
+    "cell": [
+     107,
+     248,
+     85,
+     52
+    ],
+    "no": "B",
+    "noFs": "12px",
+    "txt": "鎌倉",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     198,
+     248,
+     85,
+     52
+    ],
+    "no": "C",
+    "noFs": "12px",
+    "txt": "室町",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     289,
+     248,
+     85,
+     52
+    ],
+    "no": "D",
+    "noFs": "12px",
+    "txt": "江戸",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   }
+  ],
+  "over": 0,
+  "cut": 1,
+  "map": null,
+  "pop": null,
+  "layBtns": 0
+ },
+ "after-make-sort-design-390x844": {
+  "tabs": null,
+  "tabsTxt": null,
+  "firstRow": [
+   16,
+   350,
+   358,
+   44
+  ],
+  "grid": [
+   16,
+   248,
+   358,
+   52
+  ],
+  "ig": [
+   16,
+   163,
+   358,
+   141
+  ],
+  "cells": [
+   {
+    "cell": [
+     16,
+     248,
+     85,
+     52
+    ],
+    "no": "A",
+    "noFs": "12px",
+    "txt": "平安時代に建てられた寺",
+    "txtFs": "14px",
+    "cut": true,
+    "over": false
+   },
+   {
+    "cell": [
+     107,
+     248,
+     85,
+     52
+    ],
+    "no": "B",
+    "noFs": "12px",
+    "txt": "鎌倉",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     198,
+     248,
+     85,
+     52
+    ],
+    "no": "C",
+    "noFs": "12px",
+    "txt": "室町",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     289,
+     248,
+     85,
+     52
+    ],
+    "no": "D",
+    "noFs": "12px",
+    "txt": "江戸",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   }
+  ],
+  "over": 0,
+  "cut": 1,
+  "map": null,
+  "pop": null,
+  "layBtns": 0
+ },
+ "after-make-p00-entry-375x667": {
+  "tabs": [
+   16,
+   60,
+   343,
+   148
+  ],
+  "tabsTxt": "形 1対1 1対多 並べ方 マス目 ジャンル×点 表 なし 見出し 問題文",
+  "firstRow": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "grid": [
+   16,
+   384,
+   343,
+   92
+  ],
+  "ig": null,
+  "cells": [
+   {
+    "cell": [
+     26,
+     394,
+     76,
+     72
+    ],
+    "no": "1",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     108,
+     394,
+     76,
+     72
+    ],
+    "no": "2",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   }
+  ],
+  "over": 0,
+  "cut": 0,
+  "map": null,
+  "pop": null,
+  "layBtns": 0
+ },
+ "after-make-p01-one-head-375x667": {
+  "tabs": [
+   16,
+   -339,
+   343,
+   148
+  ],
+  "tabsTxt": "形 1対1 1対多 並べ方 マス目 ジャンル×点 表 なし 見出し 問題文",
+  "firstRow": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "grid": [
+   16,
+   9,
+   343,
+   404
+  ],
+  "ig": null,
+  "cells": [
+   {
+    "cell": [
+     26,
+     19,
+     159,
+     72
+    ],
+    "no": "1",
+    "noFs": "12px",
+    "txt": "京都てるほー",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     191,
+     19,
+     159,
+     72
+    ],
+    "no": "2",
+    "noFs": "12px",
+    "txt": "5万人の規模が想定",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     26,
+     97,
+     159,
+     72
+    ],
+    "no": "3",
+    "noFs": "12px",
+    "txt": "6月9日に86歳で",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     191,
+     97,
+     159,
+     72
+    ],
+    "no": "4",
+    "noFs": "12px",
+    "txt": "葛飾区で運営",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     26,
+     175,
+     159,
+     72
+    ],
+    "no": "5",
+    "noFs": "12px",
+    "txt": "100mを9秒32",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     191,
+     175,
+     159,
+     72
+    ],
+    "no": "6",
+    "noFs": "12px",
+    "txt": "100人を超える社員",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     26,
+     253,
+     159,
+     72
+    ],
+    "no": "7",
+    "noFs": "12px",
+    "txt": "食中毒",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     191,
+     253,
+     159,
+     72
+    ],
+    "no": "8",
+    "noFs": "12px",
+    "txt": "今年の漢字は",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     26,
+     331,
+     159,
+     72
+    ],
+    "no": "9",
+    "noFs": "12px",
+    "txt": "新しい紙幣の顔",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     191,
+     331,
+     159,
+     72
+    ],
+    "no": "10",
+    "noFs": "12px",
+    "txt": "日本で初めて",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   }
+  ],
+  "over": 0,
+  "cut": 0,
+  "map": null,
+  "pop": null,
+  "layBtns": 0
+ },
+ "after-make-p01-one-head-pop-375x667": {
+  "tabs": [
+   16,
+   -339,
+   343,
+   148
+  ],
+  "tabsTxt": "形 1対1 1対多 並べ方 マス目 ジャンル×点 表 なし 見出し 問題文",
+  "firstRow": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "grid": [
+   16,
+   9,
+   343,
+   404
+  ],
+  "ig": null,
+  "cells": [
+   {
+    "cell": [
+     26,
+     19,
+     159,
+     72
+    ],
+    "no": "1",
+    "noFs": "12px",
+    "txt": "京都てるほー",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     191,
+     19,
+     159,
+     72
+    ],
+    "no": "2",
+    "noFs": "12px",
+    "txt": "5万人の規模が想定",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     26,
+     97,
+     159,
+     72
+    ],
+    "no": "3",
+    "noFs": "12px",
+    "txt": "6月9日に86歳で",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     191,
+     97,
+     159,
+     72
+    ],
+    "no": "4",
+    "noFs": "12px",
+    "txt": "葛飾区で運営",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     26,
+     175,
+     159,
+     72
+    ],
+    "no": "5",
+    "noFs": "12px",
+    "txt": "100mを9秒32",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     191,
+     175,
+     159,
+     72
+    ],
+    "no": "6",
+    "noFs": "12px",
+    "txt": "100人を超える社員",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     26,
+     253,
+     159,
+     72
+    ],
+    "no": "7",
+    "noFs": "12px",
+    "txt": "食中毒",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     191,
+     253,
+     159,
+     72
+    ],
+    "no": "8",
+    "noFs": "12px",
+    "txt": "今年の漢字は",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     26,
+     331,
+     159,
+     72
+    ],
+    "no": "9",
+    "noFs": "12px",
+    "txt": "新しい紙幣の顔",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     191,
+     331,
+     159,
+     72
+    ],
+    "no": "10",
+    "noFs": "12px",
+    "txt": "日本で初めて",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   }
+  ],
+  "over": 0,
+  "cut": 0,
+  "map": {
+   "box": [
+    28,
+    90,
+    92,
+    166
+   ],
+   "fs": "12px",
+   "rad": "8px",
+   "h": 30
+  },
+  "pop": [
+   12,
+   16,
+   351,
+   639
+  ],
+  "layBtns": 0
+ },
+ "after-make-p02-one-q-375x667": {
+  "tabs": [
+   16,
+   -183,
+   343,
+   148
+  ],
+  "tabsTxt": "形 1対1 1対多 並べ方 マス目 ジャンル×点 表 なし 見出し 問題文",
+  "firstRow": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "grid": [
+   16,
+   165,
+   343,
+   248
+  ],
+  "ig": null,
+  "cells": [
+   {
+    "cell": [
+     26,
+     175,
+     104,
+     72
+    ],
+    "no": "1",
+    "noFs": "12px",
+    "txt": "日本一高い山は？",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     136,
+     175,
+     104,
+     72
+    ],
+    "no": "2",
+    "noFs": "12px",
+    "txt": "日本一長い川は？",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     245,
+     175,
+     104,
+     72
+    ],
+    "no": "3",
+    "noFs": "12px",
+    "txt": "日本一広い湖は？",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     26,
+     253,
+     104,
+     72
+    ],
+    "no": "4",
+    "noFs": "12px",
+    "txt": "日本一大きい島は？",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     136,
+     253,
+     104,
+     72
+    ],
+    "no": "5",
+    "noFs": "12px",
+    "txt": "日本一深い湖は？",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     245,
+     253,
+     104,
+     72
+    ],
+    "no": "6",
+    "noFs": "12px",
+    "txt": "日本一人口の多い市は？",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     26,
+     331,
+     104,
+     72
+    ],
+    "no": "7",
+    "noFs": "12px",
+    "txt": "日本一面積の広い県は？",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     136,
+     331,
+     104,
+     72
+    ],
+    "no": "8",
+    "noFs": "12px",
+    "txt": "日本一小さい県は？",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     245,
+     331,
+     104,
+     72
+    ],
+    "no": "9",
+    "noFs": "12px",
+    "txt": "日本一古い寺は？",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   }
+  ],
+  "over": 0,
+  "cut": 0,
+  "map": null,
+  "pop": null,
+  "layBtns": 0
+ },
+ "after-make-p02-one-q-pop-375x667": {
+  "tabs": [
+   16,
+   -183,
+   343,
+   148
+  ],
+  "tabsTxt": "形 1対1 1対多 並べ方 マス目 ジャンル×点 表 なし 見出し 問題文",
+  "firstRow": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "grid": [
+   16,
+   165,
+   343,
+   248
+  ],
+  "ig": null,
+  "cells": [
+   {
+    "cell": [
+     26,
+     175,
+     104,
+     72
+    ],
+    "no": "1",
+    "noFs": "12px",
+    "txt": "日本一高い山は？",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     136,
+     175,
+     104,
+     72
+    ],
+    "no": "2",
+    "noFs": "12px",
+    "txt": "日本一長い川は？",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     245,
+     175,
+     104,
+     72
+    ],
+    "no": "3",
+    "noFs": "12px",
+    "txt": "日本一広い湖は？",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     26,
+     253,
+     104,
+     72
+    ],
+    "no": "4",
+    "noFs": "12px",
+    "txt": "日本一大きい島は？",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     136,
+     253,
+     104,
+     72
+    ],
+    "no": "5",
+    "noFs": "12px",
+    "txt": "日本一深い湖は？",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     245,
+     253,
+     104,
+     72
+    ],
+    "no": "6",
+    "noFs": "12px",
+    "txt": "日本一人口の多い市は？",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     26,
+     331,
+     104,
+     72
+    ],
+    "no": "7",
+    "noFs": "12px",
+    "txt": "日本一面積の広い県は？",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     136,
+     331,
+     104,
+     72
+    ],
+    "no": "8",
+    "noFs": "12px",
+    "txt": "日本一小さい県は？",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     245,
+     331,
+     104,
+     72
+    ],
+    "no": "9",
+    "noFs": "12px",
+    "txt": "日本一古い寺は？",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   }
+  ],
+  "over": 0,
+  "cut": 0,
+  "map": {
+   "box": [
+    28,
+    90,
+    138,
+    98
+   ],
+   "fs": "12px",
+   "rad": "8px",
+   "h": 30
+  },
+  "pop": [
+   12,
+   16,
+   351,
+   639
+  ],
+  "layBtns": 0
+ },
+ "after-make-p03-one-none-375x667": {
+  "tabs": [
+   16,
+   -183,
+   343,
+   148
+  ],
+  "tabsTxt": "形 1対1 1対多 並べ方 マス目 ジャンル×点 表 なし 見出し 問題文",
+  "firstRow": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "grid": [
+   16,
+   165,
+   343,
+   248
+  ],
+  "ig": null,
+  "cells": [
+   {
+    "cell": [
+     26,
+     175,
+     104,
+     72
+    ],
+    "no": "1",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     136,
+     175,
+     104,
+     72
+    ],
+    "no": "2",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     245,
+     175,
+     104,
+     72
+    ],
+    "no": "3",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     26,
+     253,
+     104,
+     72
+    ],
+    "no": "4",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     136,
+     253,
+     104,
+     72
+    ],
+    "no": "5",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     245,
+     253,
+     104,
+     72
+    ],
+    "no": "6",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     26,
+     331,
+     104,
+     72
+    ],
+    "no": "7",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     136,
+     331,
+     104,
+     72
+    ],
+    "no": "8",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     245,
+     331,
+     104,
+     72
+    ],
+    "no": "9",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   }
+  ],
+  "over": 0,
+  "cut": 0,
+  "map": null,
+  "pop": null,
+  "layBtns": 0
+ },
+ "after-make-p04-7x7-375x667": {
+  "tabs": [
+   16,
+   -278,
+   343,
+   148
+  ],
+  "tabsTxt": "形 1対1 1対多 並べ方 マス目 ジャンル×点 表 なし 見出し 問題文",
+  "firstRow": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "grid": [
+   16,
+   70,
+   343,
+   343
+  ],
+  "ig": null,
+  "cells": [
+   {
+    "cell": [
+     26,
+     80,
+     41,
+     41
+    ],
+    "no": "1",
+    "noFs": "12px",
+    "txt": "京都てるほー",
+    "txtFs": "12px",
+    "cut": true,
+    "over": false
+   },
+   {
+    "cell": [
+     73,
+     80,
+     41,
+     41
+    ],
+    "no": "2",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     120,
+     80,
+     41,
+     41
+    ],
+    "no": "3",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     167,
+     80,
+     41,
+     41
+    ],
+    "no": "4",
+    "noFs": "12px",
+    "txt": "葛飾区で運営",
+    "txtFs": "12px",
+    "cut": true,
+    "over": false
+   },
+   {
+    "cell": [
+     214,
+     80,
+     41,
+     41
+    ],
+    "no": "5",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     261,
+     80,
+     41,
+     41
+    ],
+    "no": "6",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     308,
+     80,
+     41,
+     41
+    ],
+    "no": "7",
+    "noFs": "12px",
+    "txt": "食中毒",
+    "txtFs": "12px",
+    "cut": true,
+    "over": false
+   },
+   {
+    "cell": [
+     26,
+     127,
+     41,
+     41
+    ],
+    "no": "8",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     73,
+     127,
+     41,
+     41
+    ],
+    "no": "9",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     120,
+     127,
+     41,
+     41
+    ],
+    "no": "10",
+    "noFs": "12px",
+    "txt": "日本で初めて",
+    "txtFs": "12px",
+    "cut": true,
+    "over": false
+   },
+   {
+    "cell": [
+     167,
+     127,
+     41,
+     41
+    ],
+    "no": "11",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     214,
+     127,
+     41,
+     41
+    ],
+    "no": "12",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   }
+  ],
+  "over": 0,
+  "cut": 17,
+  "map": null,
+  "pop": null,
+  "layBtns": 0
+ },
+ "after-make-p05-board-375x667": {
+  "tabs": [
+   16,
+   60,
+   343,
+   96
+  ],
+  "tabsTxt": "形 1対1 1対多 並べ方 マス目 ジャンル×点",
+  "firstRow": null,
+  "grid": null,
+  "ig": null,
+  "cells": [],
+  "over": 0,
+  "cut": 0,
+  "map": null,
+  "pop": null,
+  "layBtns": 0
+ },
+ "after-make-p06-many-375x667": {
+  "tabs": [
+   16,
+   -79,
+   343,
+   44
+  ],
+  "tabsTxt": "形 1対1 1対多",
+  "firstRow": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "grid": [
+   16,
+   165,
+   343,
+   248
+  ],
+  "ig": null,
+  "cells": [
+   {
+    "cell": [
+     26,
+     175,
+     104,
+     72
+    ],
+    "no": "1",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     136,
+     175,
+     104,
+     72
+    ],
+    "no": "2",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     245,
+     175,
+     104,
+     72
+    ],
+    "no": "3",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     26,
+     253,
+     104,
+     72
+    ],
+    "no": "4",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     136,
+     253,
+     104,
+     72
+    ],
+    "no": "5",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     245,
+     253,
+     104,
+     72
+    ],
+    "no": "6",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     26,
+     331,
+     104,
+     72
+    ],
+    "no": "7",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     136,
+     331,
+     104,
+     72
+    ],
+    "no": "8",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     245,
+     331,
+     104,
+     72
+    ],
+    "no": "9",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   }
+  ],
+  "over": 0,
+  "cut": 0,
+  "map": null,
+  "pop": null,
+  "layBtns": 0
+ },
+ "after-make-p06-many-pop-375x667": {
+  "tabs": [
+   16,
+   -79,
+   343,
+   44
+  ],
+  "tabsTxt": "形 1対1 1対多",
+  "firstRow": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "grid": [
+   16,
+   165,
+   343,
+   248
+  ],
+  "ig": null,
+  "cells": [
+   {
+    "cell": [
+     26,
+     175,
+     104,
+     72
+    ],
+    "no": "1",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     136,
+     175,
+     104,
+     72
+    ],
+    "no": "2",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     245,
+     175,
+     104,
+     72
+    ],
+    "no": "3",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     26,
+     253,
+     104,
+     72
+    ],
+    "no": "4",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     136,
+     253,
+     104,
+     72
+    ],
+    "no": "5",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     245,
+     253,
+     104,
+     72
+    ],
+    "no": "6",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     26,
+     331,
+     104,
+     72
+    ],
+    "no": "7",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     136,
+     331,
+     104,
+     72
+    ],
+    "no": "8",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     245,
+     331,
+     104,
+     72
+    ],
+    "no": "9",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   }
+  ],
+  "over": 0,
+  "cut": 0,
+  "map": {
+   "box": [
+    28,
+    90,
+    138,
+    98
+   ],
+   "fs": "12px",
+   "rad": "8px",
+   "h": 30
+  },
+  "pop": [
+   12,
+   16,
+   351,
+   639
+  ],
+  "layBtns": 0
+ },
+ "after-make-p07-many-rank-375x667": {
+  "tabs": [
+   16,
+   -1,
+   343,
+   44
+  ],
+  "tabsTxt": "形 1対1 1対多",
+  "firstRow": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "grid": [
+   16,
+   243,
+   343,
+   170
+  ],
+  "ig": null,
+  "cells": [
+   {
+    "cell": [
+     26,
+     253,
+     104,
+     72
+    ],
+    "no": "1",
+    "noFs": "12px",
+    "txt": "1位",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     136,
+     253,
+     104,
+     72
+    ],
+    "no": "2",
+    "noFs": "12px",
+    "txt": "2位",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     245,
+     253,
+     104,
+     72
+    ],
+    "no": "3",
+    "noFs": "12px",
+    "txt": "3位",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     26,
+     331,
+     104,
+     72
+    ],
+    "no": "4",
+    "noFs": "12px",
+    "txt": "4位",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     136,
+     331,
+     104,
+     72
+    ],
+    "no": "5",
+    "noFs": "12px",
+    "txt": "5位",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     245,
+     331,
+     104,
+     72
+    ],
+    "no": "6",
+    "noFs": "12px",
+    "txt": "6位",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   }
+  ],
+  "over": 0,
+  "cut": 0,
+  "map": null,
+  "pop": null,
+  "layBtns": 0
+ },
+ "after-make-p09-design-375x667": {
+  "tabs": [
+   16,
+   -1,
+   343,
+   44
+  ],
+  "tabsTxt": "形 1対1 1対多",
+  "firstRow": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "grid": [
+   16,
+   243,
+   343,
+   170
+  ],
+  "ig": null,
+  "cells": [
+   {
+    "cell": [
+     26,
+     253,
+     104,
+     72
+    ],
+    "no": "1",
+    "noFs": "12px",
+    "txt": "1位",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     136,
+     253,
+     104,
+     72
+    ],
+    "no": "2",
+    "noFs": "12px",
+    "txt": "2位",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     245,
+     253,
+     104,
+     72
+    ],
+    "no": "3",
+    "noFs": "12px",
+    "txt": "3位",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     26,
+     331,
+     104,
+     72
+    ],
+    "no": "4",
+    "noFs": "12px",
+    "txt": "4位",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     136,
+     331,
+     104,
+     72
+    ],
+    "no": "5",
+    "noFs": "12px",
+    "txt": "5位",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     245,
+     331,
+     104,
+     72
+    ],
+    "no": "6",
+    "noFs": "12px",
+    "txt": "6位",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   }
+  ],
+  "over": 0,
+  "cut": 0,
+  "map": null,
+  "pop": null,
+  "layBtns": 0
+ },
+ "after-make-choice-1-375x667": {
+  "tabs": null,
+  "tabsTxt": null,
+  "firstRow": [
+   16,
+   171,
+   343,
+   44
+  ],
+  "grid": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "ig": [
+   16,
+   58,
+   343,
+   67
+  ],
+  "cells": [],
+  "over": 0,
+  "cut": 0,
+  "map": null,
+  "pop": null,
+  "layBtns": 0
+ },
+ "after-make-choice-2x2-375x667": {
+  "tabs": null,
+  "tabsTxt": null,
+  "firstRow": [
+   16,
+   171,
+   343,
+   44
+  ],
+  "grid": [
+   16,
+   11,
+   343,
+   110
+  ],
+  "ig": [
+   16,
+   -107,
+   343,
+   232
+  ],
+  "cells": [
+   {
+    "cell": [
+     16,
+     11,
+     169,
+     52
+    ],
+    "no": "A",
+    "noFs": "12px",
+    "txt": "アメリカ館",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     191,
+     11,
+     169,
+     52
+    ],
+    "no": "B",
+    "noFs": "12px",
+    "txt": "イタリア館（ミケランジェロの彫刻",
+    "txtFs": "14px",
+    "cut": true,
+    "over": false
+   },
+   {
+    "cell": [
+     16,
+     69,
+     169,
+     52
+    ],
+    "no": "C",
+    "noFs": "12px",
+    "txt": "フランス館",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     191,
+     69,
+     169,
+     52
+    ],
+    "no": "D",
+    "noFs": "12px",
+    "txt": "住友館",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   }
+  ],
+  "over": 0,
+  "cut": 1,
+  "map": null,
+  "pop": null,
+  "layBtns": 0
+ },
+ "after-make-choice-2x2-pop-375x667": {
+  "tabs": null,
+  "tabsTxt": null,
+  "firstRow": [
+   16,
+   171,
+   343,
+   44
+  ],
+  "grid": [
+   16,
+   11,
+   343,
+   110
+  ],
+  "ig": [
+   16,
+   -107,
+   343,
+   232
+  ],
+  "cells": [
+   {
+    "cell": [
+     16,
+     11,
+     169,
+     52
+    ],
+    "no": "A",
+    "noFs": "12px",
+    "txt": "アメリカ館",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     191,
+     11,
+     169,
+     52
+    ],
+    "no": "B",
+    "noFs": "12px",
+    "txt": "イタリア館（ミケランジェロの彫刻",
+    "txtFs": "14px",
+    "cut": true,
+    "over": false
+   },
+   {
+    "cell": [
+     16,
+     69,
+     169,
+     52
+    ],
+    "no": "C",
+    "noFs": "12px",
+    "txt": "フランス館",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     191,
+     69,
+     169,
+     52
+    ],
+    "no": "D",
+    "noFs": "12px",
+    "txt": "住友館",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   }
+  ],
+  "over": 0,
+  "cut": 1,
+  "map": {
+   "box": [
+    28,
+    90,
+    92,
+    64
+   ],
+   "fs": "12px",
+   "rad": "8px",
+   "h": 30
+  },
+  "pop": [
+   12,
+   16,
+   351,
+   425
+  ],
+  "layBtns": 0
+ },
+ "after-make-choice-1x4-375x667": {
+  "tabs": null,
+  "tabsTxt": null,
+  "firstRow": [
+   16,
+   171,
+   343,
+   44
+  ],
+  "grid": [
+   16,
+   69,
+   343,
+   52
+  ],
+  "ig": [
+   16,
+   -49,
+   343,
+   174
+  ],
+  "cells": [
+   {
+    "cell": [
+     16,
+     69,
+     81,
+     52
+    ],
+    "no": "A",
+    "noFs": "12px",
+    "txt": "アメリカ館",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     103,
+     69,
+     81,
+     52
+    ],
+    "no": "B",
+    "noFs": "12px",
+    "txt": "イタリア館（ミケランジェロの彫刻",
+    "txtFs": "14px",
+    "cut": true,
+    "over": false
+   },
+   {
+    "cell": [
+     191,
+     69,
+     81,
+     52
+    ],
+    "no": "C",
+    "noFs": "12px",
+    "txt": "フランス館",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     278,
+     69,
+     81,
+     52
+    ],
+    "no": "D",
+    "noFs": "12px",
+    "txt": "住友館",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   }
+  ],
+  "over": 0,
+  "cut": 1,
+  "map": null,
+  "pop": null,
+  "layBtns": 0
+ },
+ "after-make-choice-design-375x667": {
+  "tabs": null,
+  "tabsTxt": null,
+  "firstRow": [
+   16,
+   171,
+   343,
+   44
+  ],
+  "grid": [
+   16,
+   69,
+   343,
+   52
+  ],
+  "ig": [
+   16,
+   -49,
+   343,
+   174
+  ],
+  "cells": [
+   {
+    "cell": [
+     16,
+     69,
+     81,
+     52
+    ],
+    "no": "A",
+    "noFs": "12px",
+    "txt": "アメリカ館",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     103,
+     69,
+     81,
+     52
+    ],
+    "no": "B",
+    "noFs": "12px",
+    "txt": "イタリア館（ミケランジェロの彫刻",
+    "txtFs": "14px",
+    "cut": true,
+    "over": false
+   },
+   {
+    "cell": [
+     191,
+     69,
+     81,
+     52
+    ],
+    "no": "C",
+    "noFs": "12px",
+    "txt": "フランス館",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     278,
+     69,
+     81,
+     52
+    ],
+    "no": "D",
+    "noFs": "12px",
+    "txt": "住友館",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   }
+  ],
+  "over": 0,
+  "cut": 1,
+  "map": null,
+  "pop": null,
+  "layBtns": 0
+ },
+ "after-make-sort-1-375x667": {
+  "tabs": null,
+  "tabsTxt": null,
+  "firstRow": [
+   16,
+   191,
+   343,
+   44
+  ],
+  "grid": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "ig": [
+   16,
+   78,
+   343,
+   67
+  ],
+  "cells": [],
+  "over": 0,
+  "cut": 0,
+  "map": null,
+  "pop": null,
+  "layBtns": 0
+ },
+ "after-make-sort-2x2-375x667": {
+  "tabs": null,
+  "tabsTxt": null,
+  "firstRow": [
+   16,
+   191,
+   343,
+   44
+  ],
+  "grid": [
+   16,
+   31,
+   343,
+   110
+  ],
+  "ig": [
+   16,
+   -87,
+   343,
+   232
+  ],
+  "cells": [
+   {
+    "cell": [
+     16,
+     31,
+     169,
+     52
+    ],
+    "no": "A",
+    "noFs": "12px",
+    "txt": "平安時代に建てられた寺",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     191,
+     31,
+     169,
+     52
+    ],
+    "no": "B",
+    "noFs": "12px",
+    "txt": "鎌倉",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     16,
+     89,
+     169,
+     52
+    ],
+    "no": "C",
+    "noFs": "12px",
+    "txt": "室町",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     191,
+     89,
+     169,
+     52
+    ],
+    "no": "D",
+    "noFs": "12px",
+    "txt": "江戸",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   }
+  ],
+  "over": 0,
+  "cut": 0,
+  "map": null,
+  "pop": null,
+  "layBtns": 0
+ },
+ "after-make-sort-2x2-pop-375x667": {
+  "tabs": null,
+  "tabsTxt": null,
+  "firstRow": [
+   16,
+   191,
+   343,
+   44
+  ],
+  "grid": [
+   16,
+   31,
+   343,
+   110
+  ],
+  "ig": [
+   16,
+   -87,
+   343,
+   232
+  ],
+  "cells": [
+   {
+    "cell": [
+     16,
+     31,
+     169,
+     52
+    ],
+    "no": "A",
+    "noFs": "12px",
+    "txt": "平安時代に建てられた寺",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     191,
+     31,
+     169,
+     52
+    ],
+    "no": "B",
+    "noFs": "12px",
+    "txt": "鎌倉",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     16,
+     89,
+     169,
+     52
+    ],
+    "no": "C",
+    "noFs": "12px",
+    "txt": "室町",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     191,
+     89,
+     169,
+     52
+    ],
+    "no": "D",
+    "noFs": "12px",
+    "txt": "江戸",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   }
+  ],
+  "over": 0,
+  "cut": 0,
+  "map": {
+   "box": [
+    28,
+    90,
+    92,
+    64
+   ],
+   "fs": "12px",
+   "rad": "8px",
+   "h": 30
+  },
+  "pop": [
+   12,
+   16,
+   351,
+   425
+  ],
+  "layBtns": 0
+ },
+ "after-make-sort-1x4-375x667": {
+  "tabs": null,
+  "tabsTxt": null,
+  "firstRow": [
+   16,
+   191,
+   343,
+   44
+  ],
+  "grid": [
+   16,
+   89,
+   343,
+   52
+  ],
+  "ig": [
+   16,
+   -29,
+   343,
+   174
+  ],
+  "cells": [
+   {
+    "cell": [
+     16,
+     89,
+     81,
+     52
+    ],
+    "no": "A",
+    "noFs": "12px",
+    "txt": "平安時代に建てられた寺",
+    "txtFs": "14px",
+    "cut": true,
+    "over": false
+   },
+   {
+    "cell": [
+     103,
+     89,
+     81,
+     52
+    ],
+    "no": "B",
+    "noFs": "12px",
+    "txt": "鎌倉",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     191,
+     89,
+     81,
+     52
+    ],
+    "no": "C",
+    "noFs": "12px",
+    "txt": "室町",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     278,
+     89,
+     81,
+     52
+    ],
+    "no": "D",
+    "noFs": "12px",
+    "txt": "江戸",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   }
+  ],
+  "over": 0,
+  "cut": 1,
+  "map": null,
+  "pop": null,
+  "layBtns": 0
+ },
+ "after-make-sort-design-375x667": {
+  "tabs": null,
+  "tabsTxt": null,
+  "firstRow": [
+   16,
+   191,
+   343,
+   44
+  ],
+  "grid": [
+   16,
+   89,
+   343,
+   52
+  ],
+  "ig": [
+   16,
+   -29,
+   343,
+   174
+  ],
+  "cells": [
+   {
+    "cell": [
+     16,
+     89,
+     81,
+     52
+    ],
+    "no": "A",
+    "noFs": "12px",
+    "txt": "平安時代に建てられた寺",
+    "txtFs": "14px",
+    "cut": true,
+    "over": false
+   },
+   {
+    "cell": [
+     103,
+     89,
+     81,
+     52
+    ],
+    "no": "B",
+    "noFs": "12px",
+    "txt": "鎌倉",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     191,
+     89,
+     81,
+     52
+    ],
+    "no": "C",
+    "noFs": "12px",
+    "txt": "室町",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     278,
+     89,
+     81,
+     52
+    ],
+    "no": "D",
+    "noFs": "12px",
+    "txt": "江戸",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   }
+  ],
+  "over": 0,
+  "cut": 1,
+  "map": null,
+  "pop": null,
+  "layBtns": 0
+ },
+ "after-make-p00-entry-1280x800": {
+  "tabs": [
+   329,
+   146,
+   280,
+   136
+  ],
+  "tabsTxt": "形 1対1 1対多 並べ方 マス目 ジャンル×点 表 なし 見出し 問題文",
+  "firstRow": [
+   329,
+   564,
+   562,
+   28
+  ],
+  "grid": [
+   329,
+   432,
+   562,
+   60
+  ],
+  "ig": null,
+  "cells": [
+   {
+    "cell": [
+     393,
+     442,
+     104,
+     40
+    ],
+    "no": "1",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     503,
+     442,
+     104,
+     40
+    ],
+    "no": "2",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   }
+  ],
+  "over": 0,
+  "cut": 0,
+  "map": null,
+  "pop": null,
+  "layBtns": 0
+ },
+ "after-make-p01-one-head-1280x800": {
+  "tabs": [
+   329,
+   74,
+   280,
+   136
+  ],
+  "tabsTxt": "形 1対1 1対多 並べ方 マス目 ジャンル×点 表 なし 見出し 問題文",
+  "firstRow": [
+   329,
+   610,
+   562,
+   39
+  ],
+  "grid": [
+   329,
+   350,
+   562,
+   244
+  ],
+  "ig": null,
+  "cells": [
+   {
+    "cell": [
+     503,
+     360,
+     104,
+     40
+    ],
+    "no": "1",
+    "noFs": "12px",
+    "txt": "京都てるほー",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     613,
+     360,
+     104,
+     40
+    ],
+    "no": "2",
+    "noFs": "12px",
+    "txt": "5万人の規模が想定",
+    "txtFs": "14px",
+    "cut": true,
+    "over": false
+   },
+   {
+    "cell": [
+     503,
+     406,
+     104,
+     40
+    ],
+    "no": "3",
+    "noFs": "12px",
+    "txt": "6月9日に86歳で",
+    "txtFs": "14px",
+    "cut": true,
+    "over": false
+   },
+   {
+    "cell": [
+     613,
+     406,
+     104,
+     40
+    ],
+    "no": "4",
+    "noFs": "12px",
+    "txt": "葛飾区で運営",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     503,
+     452,
+     104,
+     40
+    ],
+    "no": "5",
+    "noFs": "12px",
+    "txt": "100mを9秒32",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     613,
+     452,
+     104,
+     40
+    ],
+    "no": "6",
+    "noFs": "12px",
+    "txt": "100人を超える社員",
+    "txtFs": "14px",
+    "cut": true,
+    "over": false
+   },
+   {
+    "cell": [
+     503,
+     498,
+     104,
+     40
+    ],
+    "no": "7",
+    "noFs": "12px",
+    "txt": "食中毒",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     613,
+     498,
+     104,
+     40
+    ],
+    "no": "8",
+    "noFs": "12px",
+    "txt": "今年の漢字は",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     503,
+     544,
+     104,
+     40
+    ],
+    "no": "9",
+    "noFs": "12px",
+    "txt": "新しい紙幣の顔",
+    "txtFs": "14px",
+    "cut": true,
+    "over": false
+   },
+   {
+    "cell": [
+     613,
+     544,
+     104,
+     40
+    ],
+    "no": "10",
+    "noFs": "12px",
+    "txt": "日本で初めて",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   }
+  ],
+  "over": 0,
+  "cut": 4,
+  "map": null,
+  "pop": null,
+  "layBtns": 0
+ },
+ "after-make-p01-one-head-sel-1280x800": {
+  "tabs": [
+   329,
+   74,
+   280,
+   136
+  ],
+  "tabsTxt": "形 1対1 1対多 並べ方 マス目 ジャンル×点 表 なし 見出し 問題文",
+  "firstRow": [
+   329,
+   610,
+   562,
+   39
+  ],
+  "grid": [
+   329,
+   350,
+   562,
+   244
+  ],
+  "ig": null,
+  "cells": [
+   {
+    "cell": [
+     503,
+     360,
+     104,
+     40
+    ],
+    "no": "1",
+    "noFs": "12px",
+    "txt": "京都てるほー",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     613,
+     360,
+     104,
+     40
+    ],
+    "no": "2",
+    "noFs": "12px",
+    "txt": "5万人の規模が想定",
+    "txtFs": "14px",
+    "cut": true,
+    "over": false
+   },
+   {
+    "cell": [
+     503,
+     406,
+     104,
+     40
+    ],
+    "no": "3",
+    "noFs": "12px",
+    "txt": "6月9日に86歳で",
+    "txtFs": "14px",
+    "cut": true,
+    "over": false
+   },
+   {
+    "cell": [
+     613,
+     406,
+     104,
+     40
+    ],
+    "no": "4",
+    "noFs": "12px",
+    "txt": "葛飾区で運営",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     503,
+     452,
+     104,
+     40
+    ],
+    "no": "5",
+    "noFs": "12px",
+    "txt": "100mを9秒32",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     613,
+     452,
+     104,
+     40
+    ],
+    "no": "6",
+    "noFs": "12px",
+    "txt": "100人を超える社員",
+    "txtFs": "14px",
+    "cut": true,
+    "over": false
+   },
+   {
+    "cell": [
+     503,
+     498,
+     104,
+     40
+    ],
+    "no": "7",
+    "noFs": "12px",
+    "txt": "食中毒",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     613,
+     498,
+     104,
+     40
+    ],
+    "no": "8",
+    "noFs": "12px",
+    "txt": "今年の漢字は",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     503,
+     544,
+     104,
+     40
+    ],
+    "no": "9",
+    "noFs": "12px",
+    "txt": "新しい紙幣の顔",
+    "txtFs": "14px",
+    "cut": true,
+    "over": false
+   },
+   {
+    "cell": [
+     613,
+     544,
+     104,
+     40
+    ],
+    "no": "10",
+    "noFs": "12px",
+    "txt": "日本で初めて",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   }
+  ],
+  "over": 0,
+  "cut": 4,
+  "map": null,
+  "pop": null,
+  "layBtns": 0
+ },
+ "after-make-p02-one-q-1280x800": {
+  "tabs": [
+   329,
+   74,
+   280,
+   136
+  ],
+  "tabsTxt": "形 1対1 1対多 並べ方 マス目 ジャンル×点 表 なし 見出し 問題文",
+  "firstRow": [
+   329,
+   518,
+   562,
+   28
+  ],
+  "grid": [
+   329,
+   350,
+   562,
+   152
+  ],
+  "ig": null,
+  "cells": [
+   {
+    "cell": [
+     448,
+     360,
+     104,
+     40
+    ],
+    "no": "1",
+    "noFs": "12px",
+    "txt": "日本一高い山は？",
+    "txtFs": "14px",
+    "cut": true,
+    "over": false
+   },
+   {
+    "cell": [
+     558,
+     360,
+     104,
+     40
+    ],
+    "no": "2",
+    "noFs": "12px",
+    "txt": "日本一長い川は？",
+    "txtFs": "14px",
+    "cut": true,
+    "over": false
+   },
+   {
+    "cell": [
+     668,
+     360,
+     104,
+     40
+    ],
+    "no": "3",
+    "noFs": "12px",
+    "txt": "日本一広い湖は？",
+    "txtFs": "14px",
+    "cut": true,
+    "over": false
+   },
+   {
+    "cell": [
+     448,
+     406,
+     104,
+     40
+    ],
+    "no": "4",
+    "noFs": "12px",
+    "txt": "日本一大きい島は？",
+    "txtFs": "14px",
+    "cut": true,
+    "over": false
+   },
+   {
+    "cell": [
+     558,
+     406,
+     104,
+     40
+    ],
+    "no": "5",
+    "noFs": "12px",
+    "txt": "日本一深い湖は？",
+    "txtFs": "14px",
+    "cut": true,
+    "over": false
+   },
+   {
+    "cell": [
+     668,
+     406,
+     104,
+     40
+    ],
+    "no": "6",
+    "noFs": "12px",
+    "txt": "日本一人口の多い市は？",
+    "txtFs": "14px",
+    "cut": true,
+    "over": false
+   },
+   {
+    "cell": [
+     448,
+     452,
+     104,
+     40
+    ],
+    "no": "7",
+    "noFs": "12px",
+    "txt": "日本一面積の広い県は？",
+    "txtFs": "14px",
+    "cut": true,
+    "over": false
+   },
+   {
+    "cell": [
+     558,
+     452,
+     104,
+     40
+    ],
+    "no": "8",
+    "noFs": "12px",
+    "txt": "日本一小さい県は？",
+    "txtFs": "14px",
+    "cut": true,
+    "over": false
+   },
+   {
+    "cell": [
+     668,
+     452,
+     104,
+     40
+    ],
+    "no": "9",
+    "noFs": "12px",
+    "txt": "日本一古い寺は？",
+    "txtFs": "14px",
+    "cut": true,
+    "over": false
+   }
+  ],
+  "over": 0,
+  "cut": 9,
+  "map": null,
+  "pop": null,
+  "layBtns": 0
+ },
+ "after-make-p02-one-q-sel-1280x800": {
+  "tabs": [
+   329,
+   74,
+   280,
+   136
+  ],
+  "tabsTxt": "形 1対1 1対多 並べ方 マス目 ジャンル×点 表 なし 見出し 問題文",
+  "firstRow": [
+   329,
+   518,
+   562,
+   28
+  ],
+  "grid": [
+   329,
+   350,
+   562,
+   152
+  ],
+  "ig": null,
+  "cells": [
+   {
+    "cell": [
+     448,
+     360,
+     104,
+     40
+    ],
+    "no": "1",
+    "noFs": "12px",
+    "txt": "日本一高い山は？",
+    "txtFs": "14px",
+    "cut": true,
+    "over": false
+   },
+   {
+    "cell": [
+     558,
+     360,
+     104,
+     40
+    ],
+    "no": "2",
+    "noFs": "12px",
+    "txt": "日本一長い川は？",
+    "txtFs": "14px",
+    "cut": true,
+    "over": false
+   },
+   {
+    "cell": [
+     668,
+     360,
+     104,
+     40
+    ],
+    "no": "3",
+    "noFs": "12px",
+    "txt": "日本一広い湖は？",
+    "txtFs": "14px",
+    "cut": true,
+    "over": false
+   },
+   {
+    "cell": [
+     448,
+     406,
+     104,
+     40
+    ],
+    "no": "4",
+    "noFs": "12px",
+    "txt": "日本一大きい島は？",
+    "txtFs": "14px",
+    "cut": true,
+    "over": false
+   },
+   {
+    "cell": [
+     558,
+     406,
+     104,
+     40
+    ],
+    "no": "5",
+    "noFs": "12px",
+    "txt": "日本一深い湖は？",
+    "txtFs": "14px",
+    "cut": true,
+    "over": false
+   },
+   {
+    "cell": [
+     668,
+     406,
+     104,
+     40
+    ],
+    "no": "6",
+    "noFs": "12px",
+    "txt": "日本一人口の多い市は？",
+    "txtFs": "14px",
+    "cut": true,
+    "over": false
+   },
+   {
+    "cell": [
+     448,
+     452,
+     104,
+     40
+    ],
+    "no": "7",
+    "noFs": "12px",
+    "txt": "日本一面積の広い県は？",
+    "txtFs": "14px",
+    "cut": true,
+    "over": false
+   },
+   {
+    "cell": [
+     558,
+     452,
+     104,
+     40
+    ],
+    "no": "8",
+    "noFs": "12px",
+    "txt": "日本一小さい県は？",
+    "txtFs": "14px",
+    "cut": true,
+    "over": false
+   },
+   {
+    "cell": [
+     668,
+     452,
+     104,
+     40
+    ],
+    "no": "9",
+    "noFs": "12px",
+    "txt": "日本一古い寺は？",
+    "txtFs": "14px",
+    "cut": true,
+    "over": false
+   }
+  ],
+  "over": 0,
+  "cut": 9,
+  "map": null,
+  "pop": null,
+  "layBtns": 0
+ },
+ "after-make-p03-one-none-1280x800": {
+  "tabs": [
+   329,
+   74,
+   280,
+   136
+  ],
+  "tabsTxt": "形 1対1 1対多 並べ方 マス目 ジャンル×点 表 なし 見出し 問題文",
+  "firstRow": [
+   329,
+   508,
+   562,
+   28
+  ],
+  "grid": [
+   329,
+   340,
+   562,
+   152
+  ],
+  "ig": null,
+  "cells": [
+   {
+    "cell": [
+     448,
+     350,
+     104,
+     40
+    ],
+    "no": "1",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     558,
+     350,
+     104,
+     40
+    ],
+    "no": "2",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     668,
+     350,
+     104,
+     40
+    ],
+    "no": "3",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     448,
+     396,
+     104,
+     40
+    ],
+    "no": "4",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     558,
+     396,
+     104,
+     40
+    ],
+    "no": "5",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     668,
+     396,
+     104,
+     40
+    ],
+    "no": "6",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     448,
+     442,
+     104,
+     40
+    ],
+    "no": "7",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     558,
+     442,
+     104,
+     40
+    ],
+    "no": "8",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     668,
+     442,
+     104,
+     40
+    ],
+    "no": "9",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   }
+  ],
+  "over": 0,
+  "cut": 0,
+  "map": null,
+  "pop": null,
+  "layBtns": 0
+ },
+ "after-make-p04-7x7-1280x800": {
+  "tabs": [
+   329,
+   74,
+   280,
+   136
+  ],
+  "tabsTxt": "形 1対1 1対多 並べ方 マス目 ジャンル×点 表 なし 見出し 問題文",
+  "firstRow": [
+   329,
+   702,
+   562,
+   28
+  ],
+  "grid": [
+   329,
+   350,
+   562,
+   336
+  ],
+  "ig": null,
+  "cells": [
+   {
+    "cell": [
+     339,
+     360,
+     72,
+     40
+    ],
+    "no": "1",
+    "noFs": "12px",
+    "txt": "京都てるほー",
+    "txtFs": "14px",
+    "cut": true,
+    "over": false
+   },
+   {
+    "cell": [
+     417,
+     360,
+     72,
+     40
+    ],
+    "no": "2",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     496,
+     360,
+     72,
+     40
+    ],
+    "no": "3",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     574,
+     360,
+     72,
+     40
+    ],
+    "no": "4",
+    "noFs": "12px",
+    "txt": "葛飾区で運営",
+    "txtFs": "14px",
+    "cut": true,
+    "over": false
+   },
+   {
+    "cell": [
+     652,
+     360,
+     72,
+     40
+    ],
+    "no": "5",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     730,
+     360,
+     72,
+     40
+    ],
+    "no": "6",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     809,
+     360,
+     72,
+     40
+    ],
+    "no": "7",
+    "noFs": "12px",
+    "txt": "食中毒",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     339,
+     406,
+     72,
+     40
+    ],
+    "no": "8",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     417,
+     406,
+     72,
+     40
+    ],
+    "no": "9",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     496,
+     406,
+     72,
+     40
+    ],
+    "no": "10",
+    "noFs": "12px",
+    "txt": "日本で初めて",
+    "txtFs": "14px",
+    "cut": true,
+    "over": false
+   },
+   {
+    "cell": [
+     574,
+     406,
+     72,
+     40
+    ],
+    "no": "11",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     652,
+     406,
+     72,
+     40
+    ],
+    "no": "12",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   }
+  ],
+  "over": 0,
+  "cut": 15,
+  "map": null,
+  "pop": null,
+  "layBtns": 0
+ },
+ "after-make-p05-board-1280x800": {
+  "tabs": [
+   329,
+   74,
+   280,
+   136
+  ],
+  "tabsTxt": "形 1対1 1対多 並べ方 マス目 ジャンル×点 表 なし 見出し 問題文",
+  "firstRow": [
+   329,
+   692,
+   562,
+   28
+  ],
+  "grid": [
+   329,
+   340,
+   562,
+   336
+  ],
+  "ig": null,
+  "cells": [
+   {
+    "cell": [
+     339,
+     350,
+     72,
+     40
+    ],
+    "no": "1",
+    "noFs": "12px",
+    "txt": "京都てるほー",
+    "txtFs": "14px",
+    "cut": true,
+    "over": false
+   },
+   {
+    "cell": [
+     417,
+     350,
+     72,
+     40
+    ],
+    "no": "2",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     496,
+     350,
+     72,
+     40
+    ],
+    "no": "3",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     574,
+     350,
+     72,
+     40
+    ],
+    "no": "4",
+    "noFs": "12px",
+    "txt": "葛飾区で運営",
+    "txtFs": "14px",
+    "cut": true,
+    "over": false
+   },
+   {
+    "cell": [
+     652,
+     350,
+     72,
+     40
+    ],
+    "no": "5",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     730,
+     350,
+     72,
+     40
+    ],
+    "no": "6",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     809,
+     350,
+     72,
+     40
+    ],
+    "no": "7",
+    "noFs": "12px",
+    "txt": "食中毒",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     339,
+     396,
+     72,
+     40
+    ],
+    "no": "8",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     417,
+     396,
+     72,
+     40
+    ],
+    "no": "9",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     496,
+     396,
+     72,
+     40
+    ],
+    "no": "10",
+    "noFs": "12px",
+    "txt": "日本で初めて",
+    "txtFs": "14px",
+    "cut": true,
+    "over": false
+   },
+   {
+    "cell": [
+     574,
+     396,
+     72,
+     40
+    ],
+    "no": "11",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     652,
+     396,
+     72,
+     40
+    ],
+    "no": "12",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   }
+  ],
+  "over": 0,
+  "cut": 15,
+  "map": null,
+  "pop": null,
+  "layBtns": 0
+ },
+ "after-make-p06-many-1280x800": {
+  "tabs": [
+   329,
+   74,
+   192,
+   40
+  ],
+  "tabsTxt": "形 1対1 1対多",
+  "firstRow": [
+   329,
+   422,
+   562,
+   28
+  ],
+  "grid": [
+   329,
+   254,
+   562,
+   152
+  ],
+  "ig": null,
+  "cells": [
+   {
+    "cell": [
+     448,
+     264,
+     104,
+     40
+    ],
+    "no": "1",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     558,
+     264,
+     104,
+     40
+    ],
+    "no": "2",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     668,
+     264,
+     104,
+     40
+    ],
+    "no": "3",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     448,
+     310,
+     104,
+     40
+    ],
+    "no": "4",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     558,
+     310,
+     104,
+     40
+    ],
+    "no": "5",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     668,
+     310,
+     104,
+     40
+    ],
+    "no": "6",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     448,
+     356,
+     104,
+     40
+    ],
+    "no": "7",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     558,
+     356,
+     104,
+     40
+    ],
+    "no": "8",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     668,
+     356,
+     104,
+     40
+    ],
+    "no": "9",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   }
+  ],
+  "over": 0,
+  "cut": 0,
+  "map": null,
+  "pop": null,
+  "layBtns": 0
+ },
+ "after-make-p06-many-sel-1280x800": {
+  "tabs": [
+   329,
+   74,
+   192,
+   40
+  ],
+  "tabsTxt": "形 1対1 1対多",
+  "firstRow": [
+   329,
+   422,
+   562,
+   28
+  ],
+  "grid": [
+   329,
+   254,
+   562,
+   152
+  ],
+  "ig": null,
+  "cells": [
+   {
+    "cell": [
+     448,
+     264,
+     104,
+     40
+    ],
+    "no": "1",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     558,
+     264,
+     104,
+     40
+    ],
+    "no": "2",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     668,
+     264,
+     104,
+     40
+    ],
+    "no": "3",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     448,
+     310,
+     104,
+     40
+    ],
+    "no": "4",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     558,
+     310,
+     104,
+     40
+    ],
+    "no": "5",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     668,
+     310,
+     104,
+     40
+    ],
+    "no": "6",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     448,
+     356,
+     104,
+     40
+    ],
+    "no": "7",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     558,
+     356,
+     104,
+     40
+    ],
+    "no": "8",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     668,
+     356,
+     104,
+     40
+    ],
+    "no": "9",
+    "noFs": "12px",
+    "txt": "",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   }
+  ],
+  "over": 0,
+  "cut": 0,
+  "map": null,
+  "pop": null,
+  "layBtns": 0
+ },
+ "after-make-p07-many-rank-1280x800": {
+  "tabs": [
+   329,
+   124,
+   192,
+   40
+  ],
+  "tabsTxt": "形 1対1 1対多",
+  "firstRow": [
+   329,
+   436,
+   562,
+   28
+  ],
+  "grid": [
+   329,
+   314,
+   562,
+   106
+  ],
+  "ig": null,
+  "cells": [
+   {
+    "cell": [
+     448,
+     324,
+     104,
+     40
+    ],
+    "no": "1",
+    "noFs": "12px",
+    "txt": "1位",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     558,
+     324,
+     104,
+     40
+    ],
+    "no": "2",
+    "noFs": "12px",
+    "txt": "2位",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     668,
+     324,
+     104,
+     40
+    ],
+    "no": "3",
+    "noFs": "12px",
+    "txt": "3位",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     448,
+     370,
+     104,
+     40
+    ],
+    "no": "4",
+    "noFs": "12px",
+    "txt": "4位",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     558,
+     370,
+     104,
+     40
+    ],
+    "no": "5",
+    "noFs": "12px",
+    "txt": "5位",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     668,
+     370,
+     104,
+     40
+    ],
+    "no": "6",
+    "noFs": "12px",
+    "txt": "6位",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   }
+  ],
+  "over": 0,
+  "cut": 0,
+  "map": null,
+  "pop": null,
+  "layBtns": 0
+ },
+ "after-make-p09-design-1280x800": {
+  "tabs": [
+   329,
+   124,
+   192,
+   40
+  ],
+  "tabsTxt": "形 1対1 1対多",
+  "firstRow": [
+   329,
+   436,
+   562,
+   28
+  ],
+  "grid": [
+   329,
+   314,
+   562,
+   106
+  ],
+  "ig": null,
+  "cells": [
+   {
+    "cell": [
+     448,
+     324,
+     104,
+     40
+    ],
+    "no": "1",
+    "noFs": "12px",
+    "txt": "1位",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     558,
+     324,
+     104,
+     40
+    ],
+    "no": "2",
+    "noFs": "12px",
+    "txt": "2位",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     668,
+     324,
+     104,
+     40
+    ],
+    "no": "3",
+    "noFs": "12px",
+    "txt": "3位",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     448,
+     370,
+     104,
+     40
+    ],
+    "no": "4",
+    "noFs": "12px",
+    "txt": "4位",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     558,
+     370,
+     104,
+     40
+    ],
+    "no": "5",
+    "noFs": "12px",
+    "txt": "5位",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   },
+   {
+    "cell": [
+     668,
+     370,
+     104,
+     40
+    ],
+    "no": "6",
+    "noFs": "12px",
+    "txt": "6位",
+    "txtFs": "14px",
+    "cut": false,
+    "over": false
+   }
+  ],
+  "over": 0,
+  "cut": 0,
+  "map": null,
+  "pop": null,
+  "layBtns": 0
+ },
+ "after-make-choice-1-1280x800": {
+  "tabs": null,
+  "tabsTxt": null,
+  "firstRow": [
+   329,
+   373,
+   562,
+   42
+  ],
+  "grid": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "ig": [
+   329,
+   317,
+   562,
+   46
+  ],
+  "cells": [],
+  "over": 0,
+  "cut": 0,
+  "map": null,
+  "pop": null,
+  "layBtns": 0
+ },
+ "after-make-choice-2x2-1280x800": {
+  "tabs": null,
+  "tabsTxt": null,
+  "firstRow": [
+   329,
+   373,
+   562,
+   42
+  ],
+  "grid": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "ig": [
+   329,
+   317,
+   562,
+   46
+  ],
+  "cells": [],
+  "over": 0,
+  "cut": 0,
+  "map": null,
+  "pop": null,
+  "layBtns": 0
+ },
+ "after-make-choice-1x4-1280x800": {
+  "tabs": null,
+  "tabsTxt": null,
+  "firstRow": [
+   329,
+   373,
+   562,
+   42
+  ],
+  "grid": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "ig": [
+   329,
+   317,
+   562,
+   46
+  ],
+  "cells": [],
+  "over": 0,
+  "cut": 0,
+  "map": null,
+  "pop": null,
+  "layBtns": 0
+ },
+ "after-make-choice-design-1280x800": {
+  "tabs": null,
+  "tabsTxt": null,
+  "firstRow": [
+   329,
+   373,
+   562,
+   42
+  ],
+  "grid": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "ig": [
+   329,
+   317,
+   562,
+   46
+  ],
+  "cells": [],
+  "over": 0,
+  "cut": 0,
+  "map": null,
+  "pop": null,
+  "layBtns": 0
+ },
+ "after-make-sort-1-1280x800": {
+  "tabs": null,
+  "tabsTxt": null,
+  "firstRow": [
+   329,
+   322,
+   562,
+   52
+  ],
+  "grid": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "ig": [
+   329,
+   266,
+   562,
+   46
+  ],
+  "cells": [],
+  "over": 0,
+  "cut": 0,
+  "map": null,
+  "pop": null,
+  "layBtns": 0
+ },
+ "after-make-sort-2x2-1280x800": {
+  "tabs": null,
+  "tabsTxt": null,
+  "firstRow": [
+   329,
+   322,
+   562,
+   52
+  ],
+  "grid": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "ig": [
+   329,
+   266,
+   562,
+   46
+  ],
+  "cells": [],
+  "over": 0,
+  "cut": 0,
+  "map": null,
+  "pop": null,
+  "layBtns": 0
+ },
+ "after-make-sort-1x4-1280x800": {
+  "tabs": null,
+  "tabsTxt": null,
+  "firstRow": [
+   329,
+   322,
+   562,
+   52
+  ],
+  "grid": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "ig": [
+   329,
+   266,
+   562,
+   46
+  ],
+  "cells": [],
+  "over": 0,
+  "cut": 0,
+  "map": null,
+  "pop": null,
+  "layBtns": 0
+ },
+ "after-make-sort-design-1280x800": {
+  "tabs": null,
+  "tabsTxt": null,
+  "firstRow": [
+   329,
+   322,
+   562,
+   52
+  ],
+  "grid": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "ig": [
+   329,
+   266,
+   562,
+   46
+  ],
+  "cells": [],
+  "over": 0,
+  "cut": 0,
+  "map": null,
+  "pop": null,
+  "layBtns": 0
+ },
+ "after-none-00": {
+  "bar": "第1問 開始 | ",
+  "shots": {
+   "pl-390x844": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 2,
+    "radius": {
+     "10px": 1,
+     "18px": 3,
+     "50%": 3,
+     "17px": 1,
+     "4px": 1
+    },
+    "fonts": {
+     "12": 4,
+     "13": 4,
+     "14": 1,
+     "21": 3,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 844,
+    "cellTxt": []
+   },
+   "pl-375x667": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 2,
+    "radius": {
+     "10px": 1,
+     "18px": 3,
+     "50%": 3,
+     "17px": 1,
+     "4px": 1
+    },
+    "fonts": {
+     "12": 4,
+     "13": 4,
+     "14": 1,
+     "21": 3,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 667,
+    "cellTxt": []
+   },
+   "pl-1280x800": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 2,
+    "radius": {
+     "10px": 1,
+     "18px": 3,
+     "50%": 3,
+     "17px": 1,
+     "4px": 1
+    },
+    "fonts": {
+     "12": 4,
+     "13": 4,
+     "14": 1,
+     "21": 3,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 800,
+    "cellTxt": []
+   },
+   "host-390x844": {
+    "left": [],
+    "grad": [],
+    "small": [
+     ".hl-sfx-chk 40×24「on」",
+     ".hl-ttl-chk 40×24「on」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 0,
+    "radius": {
+     "8px": 8,
+     "6px": 1,
+     "99px": 2,
+     "20px": 1,
+     "14px": 1
+    },
+    "fonts": {
+     "12": 4,
+     "14": 10,
+     "16": 2
+    },
+    "below": [],
+    "scrollH": 844
+   },
+   "mon-1280x800": {
+    "left": [],
+    "grad": [
+     "#viewer-content.DIV"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 1,
+    "radius": {
+     "10.8px": 1,
+     "999px": 3
+    },
+    "fonts": {
+     "19": 1,
+     "22": 3,
+     "23": 1,
+     "29": 1,
+     "50": 1,
+     "79": 1
+    },
+    "below": [],
+    "scrollH": 800,
+    "cellTxt": []
+   },
+   "mon-1920x1080": {
+    "left": [],
+    "grad": [
+     "#viewer-content.DIV"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 1,
+    "radius": {
+     "16.2px": 1,
+     "999px": 3
+    },
+    "fonts": {
+     "28": 1,
+     "32": 3,
+     "35": 1,
+     "43": 1,
+     "76": 1,
+     "119": 1
+    },
+    "below": [],
+    "scrollH": 1080,
+    "cellTxt": []
+   }
+  }
+ },
+ "after-none-01": {
+  "bar": "問題を表示する | 「問題を表示する」を押すと、問題をモニターと解答者に出し、解答を受け付けます",
+  "shots": {
+   "pl-390x844": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 1,
+    "radius": {
+     "10px": 1,
+     "50%": 3,
+     "17px": 1
+    },
+    "fonts": {
+     "12": 4,
+     "13": 1,
+     "14": 1,
+     "15": 1,
+     "21": 3,
+     "30": 1,
+     "66": 1
+    },
+    "below": [],
+    "scrollH": 844,
+    "cellTxt": []
+   },
+   "pl-375x667": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 1,
+    "radius": {
+     "10px": 1,
+     "50%": 3,
+     "17px": 1
+    },
+    "fonts": {
+     "12": 4,
+     "13": 1,
+     "14": 1,
+     "15": 1,
+     "21": 3,
+     "30": 1,
+     "64": 1
+    },
+    "below": [],
+    "scrollH": 667,
+    "cellTxt": []
+   },
+   "pl-1280x800": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 1,
+    "radius": {
+     "10px": 1,
+     "50%": 3,
+     "17px": 1
+    },
+    "fonts": {
+     "12": 4,
+     "13": 1,
+     "14": 1,
+     "15": 1,
+     "21": 3,
+     "30": 1,
+     "76": 1
+    },
+    "below": [],
+    "scrollH": 800,
+    "cellTxt": []
+   },
+   "host-390x844": {
+    "left": [],
+    "grad": [],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [
+     "▼ 「問題を表示する」を押すと、問題をモニターと解答者に出し"
+    ],
+    "shadow": 0,
+    "radius": {
+     "8px": 14,
+     "14px": 2,
+     "20px": 1
+    },
+    "fonts": {
+     "12": 20,
+     "14": 11,
+     "16": 3
+    },
+    "below": [],
+    "scrollH": 844
+   },
+   "mon-1280x800": {
+    "left": [],
+    "grad": [
+     "#viewer-content.DIV"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 0,
+    "radius": {},
+    "fonts": {
+     "154": 1
+    },
+    "below": [],
+    "scrollH": 800,
+    "cellTxt": []
+   },
+   "mon-1920x1080": {
+    "left": [],
+    "grad": [
+     "#viewer-content.DIV"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 0,
+    "radius": {},
+    "fonts": {
+     "230": 1
+    },
+    "below": [],
+    "scrollH": 1080,
+    "cellTxt": []
+   }
+  }
+ },
+ "after-none-02": {
+  "bar": "A（仮） を指名 / B（仮） を指名 / あなた を指名 | 答える人を指名",
+  "shots": {
+   "pl-390x844": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view",
+     ".pbp-panel"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 9,
+    "radius": {
+     "10px": 1,
+     "22px": 1
+    },
+    "fonts": {
+     "12": 1,
+     "13": 10,
+     "14": 1,
+     "16": 1,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 844,
+    "cellTxt": [
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点"
+    ]
+   },
+   "pl-375x667": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view",
+     ".pbp-panel"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 9,
+    "radius": {
+     "10px": 1,
+     "22px": 1
+    },
+    "fonts": {
+     "12": 1,
+     "13": 10,
+     "14": 1,
+     "16": 1,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 667,
+    "cellTxt": [
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点"
+    ]
+   },
+   "pl-1280x800": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view",
+     ".pbp-panel"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 9,
+    "radius": {
+     "10px": 1,
+     "22px": 1
+    },
+    "fonts": {
+     "12": 1,
+     "13": 10,
+     "14": 1,
+     "16": 1,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 800,
+    "cellTxt": [
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点"
+    ]
+   },
+   "host-390x844": {
+    "left": [],
+    "grad": [],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 0,
+    "radius": {
+     "8px": 16
+    },
+    "fonts": {
+     "12": 33,
+     "14": 5,
+     "16": 1
+    },
+    "below": [],
+    "scrollH": 844
+   },
+   "mon-1280x800": {
+    "left": [],
+    "grad": [
+     "#viewer-content.DIV",
+     ".pbv-theme"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 9,
+    "radius": {
+     "10.08px": 9,
+     "99px": 9
+    },
+    "fonts": {
+     "26": 9,
+     "36": 1
+    },
+    "below": [],
+    "scrollH": 800,
+    "cellTxt": [
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点"
+    ]
+   },
+   "mon-1920x1080": {
+    "left": [],
+    "grad": [
+     "#viewer-content.DIV",
+     ".pbv-theme"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 9,
+    "radius": {
+     "15.12px": 9,
+     "99px": 9
+    },
+    "fonts": {
+     "39": 9,
+     "54": 1
+    },
+    "below": [],
+    "scrollH": 1080,
+    "cellTxt": [
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点"
+    ]
+   }
+  }
+ },
+ "after-none-03": {
+  "bar": " | あなた さんがパネルを選択中",
+  "shots": {
+   "pl-390x844": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view",
+     ".pbp-panel"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 9,
+    "radius": {
+     "10px": 1,
+     "22px": 1
+    },
+    "fonts": {
+     "12": 1,
+     "13": 10,
+     "14": 1,
+     "16": 1,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 844,
+    "cellTxt": [
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点"
+    ]
+   },
+   "pl-375x667": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view",
+     ".pbp-panel"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 9,
+    "radius": {
+     "10px": 1,
+     "22px": 1
+    },
+    "fonts": {
+     "12": 1,
+     "13": 10,
+     "14": 1,
+     "16": 1,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 667,
+    "cellTxt": [
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点"
+    ]
+   },
+   "pl-1280x800": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view",
+     ".pbp-panel"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 9,
+    "radius": {
+     "10px": 1,
+     "22px": 1
+    },
+    "fonts": {
+     "12": 1,
+     "13": 10,
+     "14": 1,
+     "16": 1,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 800,
+    "cellTxt": [
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点"
+    ]
+   },
+   "host-390x844": {
+    "left": [],
+    "grad": [],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 0,
+    "radius": {
+     "8px": 16
+    },
+    "fonts": {
+     "12": 34,
+     "14": 5,
+     "16": 1
+    },
+    "below": [],
+    "scrollH": 844
+   },
+   "mon-1280x800": {
+    "left": [],
+    "grad": [
+     "#viewer-content.DIV",
+     ".pbv-theme"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 9,
+    "radius": {
+     "10.08px": 9,
+     "99px": 9
+    },
+    "fonts": {
+     "26": 9,
+     "36": 1
+    },
+    "below": [],
+    "scrollH": 800,
+    "cellTxt": [
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点"
+    ]
+   },
+   "mon-1920x1080": {
+    "left": [],
+    "grad": [
+     "#viewer-content.DIV",
+     ".pbv-theme"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 9,
+    "radius": {
+     "15.12px": 9,
+     "99px": 9
+    },
+    "fonts": {
+     "39": 9,
+     "54": 1
+    },
+    "below": [],
+    "scrollH": 1080,
+    "cellTxt": [
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点"
+    ]
+   }
+  }
+ },
+ "after-none-04": {
+  "bar": "〇 正解 / ✕ 不正解 | あなた さんの解答を判定",
+  "shots": {
+   "pl-390x844": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view",
+     ".pbp-panel.sel",
+     ".pbp-panel"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 9,
+    "radius": {
+     "10px": 1,
+     "22px": 1,
+     "12px": 1
+    },
+    "fonts": {
+     "12": 1,
+     "13": 10,
+     "14": 1,
+     "16": 1,
+     "17": 1,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 844,
+    "cellTxt": [
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点"
+    ]
+   },
+   "pl-375x667": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view",
+     ".pbp-panel.sel",
+     ".pbp-panel"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 9,
+    "radius": {
+     "10px": 1,
+     "22px": 1,
+     "12px": 1
+    },
+    "fonts": {
+     "12": 1,
+     "13": 10,
+     "14": 1,
+     "16": 1,
+     "17": 1,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 667,
+    "cellTxt": [
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点"
+    ]
+   },
+   "pl-1280x800": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view",
+     ".pbp-panel.sel",
+     ".pbp-panel"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 9,
+    "radius": {
+     "10px": 1,
+     "22px": 1,
+     "12px": 1
+    },
+    "fonts": {
+     "12": 1,
+     "13": 10,
+     "14": 1,
+     "16": 1,
+     "17": 1,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 800,
+    "cellTxt": [
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点"
+    ]
+   },
+   "host-390x844": {
+    "left": [],
+    "grad": [],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 1,
+    "radius": {
+     "8px": 16,
+     "20px": 1,
+     "14px": 2
+    },
+    "fonts": {
+     "12": 34,
+     "14": 8,
+     "16": 3,
+     "28": 2
+    },
+    "below": [],
+    "scrollH": 844
+   },
+   "mon-1280x800": {
+    "left": [],
+    "grad": [
+     "#viewer-content.DIV",
+     ".pbv-theme"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 1,
+    "radius": {
+     "14.4px": 1
+    },
+    "fonts": {
+     "36": 1,
+     "86": 1
+    },
+    "below": [],
+    "scrollH": 800,
+    "cellTxt": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "mon-1920x1080": {
+    "left": [],
+    "grad": [
+     "#viewer-content.DIV",
+     ".pbv-theme"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 1,
+    "radius": {
+     "21.6px": 1
+    },
+    "fonts": {
+     "54": 1,
+     "130": 1
+    },
+    "below": [],
+    "scrollH": 1080,
+    "cellTxt": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   }
+  }
+ },
+ "after-none-05": {
+  "bar": "A（仮） を指名 / B（仮） を指名 / あなた を指名 | 答える人を指名",
+  "shots": {
+   "pl-390x844": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view",
+     ".pbp-panel"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [
+     "10px「点」"
+    ],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 9,
+    "radius": {
+     "10px": 1,
+     "22px": 1,
+     "12px": 1,
+     "3.5px": 1
+    },
+    "fonts": {
+     "10": 1,
+     "12": 1,
+     "13": 10,
+     "14": 3,
+     "16": 2,
+     "22": 2,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 844,
+    "cellTxt": [
+     "10点 富士山",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点"
+    ]
+   },
+   "pl-375x667": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view",
+     ".pbp-panel"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [
+     "10px「点」"
+    ],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 9,
+    "radius": {
+     "10px": 1,
+     "22px": 1,
+     "12px": 1,
+     "3.5px": 1
+    },
+    "fonts": {
+     "10": 1,
+     "12": 1,
+     "13": 10,
+     "14": 3,
+     "16": 2,
+     "22": 2,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 667,
+    "cellTxt": [
+     "10点 富士山",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点"
+    ]
+   },
+   "pl-1280x800": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view",
+     ".pbp-panel"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [
+     "10px「点」"
+    ],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 9,
+    "radius": {
+     "10px": 1,
+     "22px": 1,
+     "12px": 1,
+     "3.5px": 1
+    },
+    "fonts": {
+     "10": 1,
+     "12": 1,
+     "13": 10,
+     "14": 3,
+     "16": 2,
+     "22": 2,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 800,
+    "cellTxt": [
+     "10点 富士山",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点"
+    ]
+   },
+   "host-390x844": {
+    "left": [],
+    "grad": [],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 0,
+    "radius": {
+     "8px": 16
+    },
+    "fonts": {
+     "12": 34,
+     "14": 5,
+     "16": 1
+    },
+    "below": [],
+    "scrollH": 844
+   },
+   "mon-1280x800": {
+    "left": [],
+    "grad": [
+     "#viewer-content.DIV",
+     ".pbv-theme"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 9,
+    "radius": {
+     "10.08px": 9,
+     "99px": 9,
+     "5.4px": 1
+    },
+    "fonts": {
+     "15": 1,
+     "22": 11,
+     "36": 1,
+     "45": 1
+    },
+    "below": [],
+    "scrollH": 800,
+    "cellTxt": [
+     "10点 富士山",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点"
+    ]
+   },
+   "mon-1920x1080": {
+    "left": [],
+    "grad": [
+     "#viewer-content.DIV",
+     ".pbv-theme"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 9,
+    "radius": {
+     "15.12px": 9,
+     "99px": 9,
+     "8.1px": 1
+    },
+    "fonts": {
+     "23": 1,
+     "32": 11,
+     "54": 1,
+     "68": 1
+    },
+    "below": [],
+    "scrollH": 1080,
+    "cellTxt": [
+     "10点 富士山",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点",
+     "10点"
+    ]
+   }
+  }
+ },
+ "after-front_q-00": {
+  "bar": "第1問 開始 | ",
+  "shots": {
+   "pl-390x844": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 2,
+    "radius": {
+     "10px": 1,
+     "18px": 3,
+     "50%": 3,
+     "17px": 1,
+     "4px": 1
+    },
+    "fonts": {
+     "12": 4,
+     "13": 4,
+     "14": 1,
+     "21": 3,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 844,
+    "cellTxt": []
+   },
+   "pl-375x667": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 2,
+    "radius": {
+     "10px": 1,
+     "18px": 3,
+     "50%": 3,
+     "17px": 1,
+     "4px": 1
+    },
+    "fonts": {
+     "12": 4,
+     "13": 4,
+     "14": 1,
+     "21": 3,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 667,
+    "cellTxt": []
+   },
+   "pl-1280x800": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 2,
+    "radius": {
+     "10px": 1,
+     "18px": 3,
+     "50%": 3,
+     "17px": 1,
+     "4px": 1
+    },
+    "fonts": {
+     "12": 4,
+     "13": 4,
+     "14": 1,
+     "21": 3,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 800,
+    "cellTxt": []
+   },
+   "host-390x844": {
+    "left": [],
+    "grad": [],
+    "small": [
+     ".hl-sfx-chk 40×24「on」",
+     ".hl-ttl-chk 40×24「on」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 0,
+    "radius": {
+     "8px": 8,
+     "6px": 1,
+     "99px": 2,
+     "20px": 1,
+     "14px": 1
+    },
+    "fonts": {
+     "12": 4,
+     "14": 10,
+     "16": 2
+    },
+    "below": [],
+    "scrollH": 844
+   },
+   "mon-1280x800": {
+    "left": [],
+    "grad": [
+     "#viewer-content.DIV"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 1,
+    "radius": {
+     "10.8px": 1,
+     "999px": 3
+    },
+    "fonts": {
+     "19": 1,
+     "22": 3,
+     "23": 1,
+     "29": 1,
+     "50": 1,
+     "79": 1
+    },
+    "below": [],
+    "scrollH": 800,
+    "cellTxt": []
+   },
+   "mon-1920x1080": {
+    "left": [],
+    "grad": [
+     "#viewer-content.DIV"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 1,
+    "radius": {
+     "16.2px": 1,
+     "999px": 3
+    },
+    "fonts": {
+     "28": 1,
+     "32": 3,
+     "35": 1,
+     "43": 1,
+     "76": 1,
+     "119": 1
+    },
+    "below": [],
+    "scrollH": 1080,
+    "cellTxt": []
+   }
+  }
+ },
+ "after-front_q-01": {
+  "bar": "問題を表示する | 「問題を表示する」を押すと、問題をモニターと解答者に出し、解答を受け付けます",
+  "shots": {
+   "pl-390x844": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 1,
+    "radius": {
+     "10px": 1,
+     "50%": 3,
+     "17px": 1
+    },
+    "fonts": {
+     "12": 4,
+     "13": 1,
+     "14": 1,
+     "15": 1,
+     "21": 3,
+     "30": 1,
+     "66": 1
+    },
+    "below": [],
+    "scrollH": 844,
+    "cellTxt": []
+   },
+   "pl-375x667": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 1,
+    "radius": {
+     "10px": 1,
+     "50%": 3,
+     "17px": 1
+    },
+    "fonts": {
+     "12": 4,
+     "13": 1,
+     "14": 1,
+     "15": 1,
+     "21": 3,
+     "30": 1,
+     "64": 1
+    },
+    "below": [],
+    "scrollH": 667,
+    "cellTxt": []
+   },
+   "pl-1280x800": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 1,
+    "radius": {
+     "10px": 1,
+     "50%": 3,
+     "17px": 1
+    },
+    "fonts": {
+     "12": 4,
+     "13": 1,
+     "14": 1,
+     "15": 1,
+     "21": 3,
+     "30": 1,
+     "76": 1
+    },
+    "below": [],
+    "scrollH": 800,
+    "cellTxt": []
+   },
+   "host-390x844": {
+    "left": [],
+    "grad": [],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [
+     "▼ 「問題を表示する」を押すと、問題をモニターと解答者に出し"
+    ],
+    "shadow": 0,
+    "radius": {
+     "8px": 14,
+     "14px": 2,
+     "20px": 1
+    },
+    "fonts": {
+     "12": 20,
+     "14": 11,
+     "16": 3
+    },
+    "below": [],
+    "scrollH": 844
+   },
+   "mon-1280x800": {
+    "left": [],
+    "grad": [
+     "#viewer-content.DIV"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 0,
+    "radius": {},
+    "fonts": {
+     "154": 1
+    },
+    "below": [],
+    "scrollH": 800,
+    "cellTxt": []
+   },
+   "mon-1920x1080": {
+    "left": [],
+    "grad": [
+     "#viewer-content.DIV"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 0,
+    "radius": {},
+    "fonts": {
+     "230": 1
+    },
+    "below": [],
+    "scrollH": 1080,
+    "cellTxt": []
+   }
+  }
+ },
+ "after-front_q-02": {
+  "bar": "A（仮） を指名 / B（仮） を指名 / あなた を指名 | 答える人を指名",
+  "shots": {
+   "pl-390x844": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view",
+     ".pbp-panel.has-label"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 9,
+    "radius": {
+     "10px": 1,
+     "22px": 1
+    },
+    "fonts": {
+     "12": 1,
+     "13": 10,
+     "14": 1,
+     "16": 10,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 844,
+    "cellTxt": [
+     "10点 日本一高い山は？",
+     "10点 日本一長い川は？",
+     "10点 日本一広い湖は？",
+     "10点 日本一大きい島は？",
+     "10点 日本一深い湖は？",
+     "10点 日本一人口の多い市は？",
+     "10点 日本一面積の広い県は？",
+     "10点 日本一小さい県は？",
+     "10点 日本一古い寺は？"
+    ]
+   },
+   "pl-375x667": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view",
+     ".pbp-panel.has-label"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 9,
+    "radius": {
+     "10px": 1,
+     "22px": 1
+    },
+    "fonts": {
+     "12": 1,
+     "13": 10,
+     "14": 1,
+     "16": 10,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 667,
+    "cellTxt": [
+     "10点 日本一高い山は？",
+     "10点 日本一長い川は？",
+     "10点 日本一広い湖は？",
+     "10点 日本一大きい島は？",
+     "10点 日本一深い湖は？",
+     "10点 日本一人口の多い市は？",
+     "10点 日本一面積の広い県は？",
+     "10点 日本一小さい県は？",
+     "10点 日本一古い寺は？"
+    ]
+   },
+   "pl-1280x800": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view",
+     ".pbp-panel.has-label"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 9,
+    "radius": {
+     "10px": 1,
+     "22px": 1
+    },
+    "fonts": {
+     "12": 1,
+     "13": 10,
+     "14": 1,
+     "16": 10,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 800,
+    "cellTxt": [
+     "10点 日本一高い山は？",
+     "10点 日本一長い川は？",
+     "10点 日本一広い湖は？",
+     "10点 日本一大きい島は？",
+     "10点 日本一深い湖は？",
+     "10点 日本一人口の多い市は？",
+     "10点 日本一面積の広い県は？",
+     "10点 日本一小さい県は？",
+     "10点 日本一古い寺は？"
+    ]
+   },
+   "host-390x844": {
+    "left": [],
+    "grad": [],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 0,
+    "radius": {
+     "8px": 16
+    },
+    "fonts": {
+     "12": 33,
+     "14": 14,
+     "16": 1
+    },
+    "below": [],
+    "scrollH": 844
+   },
+   "mon-1280x800": {
+    "left": [],
+    "grad": [
+     "#viewer-content.DIV",
+     ".pbv-theme"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 9,
+    "radius": {
+     "10.08px": 9,
+     "99px": 9
+    },
+    "fonts": {
+     "22": 9,
+     "36": 1,
+     "48": 9
+    },
+    "below": [],
+    "scrollH": 800,
+    "cellTxt": [
+     "10点 日本一高い山は？",
+     "10点 日本一長い川は？",
+     "10点 日本一広い湖は？",
+     "10点 日本一大きい島は？",
+     "10点 日本一深い湖は？",
+     "10点 日本一人口の多い市は？",
+     "10点 日本一面積の広い県は？",
+     "10点 日本一小さい県は？",
+     "10点 日本一古い寺は？"
+    ]
+   },
+   "mon-1920x1080": {
+    "left": [],
+    "grad": [
+     "#viewer-content.DIV",
+     ".pbv-theme"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 9,
+    "radius": {
+     "15.12px": 9,
+     "99px": 9
+    },
+    "fonts": {
+     "32": 9,
+     "54": 1,
+     "72": 9
+    },
+    "below": [],
+    "scrollH": 1080,
+    "cellTxt": [
+     "10点 日本一高い山は？",
+     "10点 日本一長い川は？",
+     "10点 日本一広い湖は？",
+     "10点 日本一大きい島は？",
+     "10点 日本一深い湖は？",
+     "10点 日本一人口の多い市は？",
+     "10点 日本一面積の広い県は？",
+     "10点 日本一小さい県は？",
+     "10点 日本一古い寺は？"
+    ]
+   }
+  }
+ },
+ "after-front_q-03": {
+  "bar": " | あなた さんがパネルを選択中",
+  "shots": {
+   "pl-390x844": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view",
+     ".pbp-panel.has-label"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 9,
+    "radius": {
+     "10px": 1,
+     "22px": 1
+    },
+    "fonts": {
+     "12": 1,
+     "13": 10,
+     "14": 1,
+     "16": 10,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 844,
+    "cellTxt": [
+     "10点 日本一高い山は？",
+     "10点 日本一長い川は？",
+     "10点 日本一広い湖は？",
+     "10点 日本一大きい島は？",
+     "10点 日本一深い湖は？",
+     "10点 日本一人口の多い市は？",
+     "10点 日本一面積の広い県は？",
+     "10点 日本一小さい県は？",
+     "10点 日本一古い寺は？"
+    ]
+   },
+   "pl-375x667": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view",
+     ".pbp-panel.has-label"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 9,
+    "radius": {
+     "10px": 1,
+     "22px": 1
+    },
+    "fonts": {
+     "12": 1,
+     "13": 10,
+     "14": 1,
+     "16": 10,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 667,
+    "cellTxt": [
+     "10点 日本一高い山は？",
+     "10点 日本一長い川は？",
+     "10点 日本一広い湖は？",
+     "10点 日本一大きい島は？",
+     "10点 日本一深い湖は？",
+     "10点 日本一人口の多い市は？",
+     "10点 日本一面積の広い県は？",
+     "10点 日本一小さい県は？",
+     "10点 日本一古い寺は？"
+    ]
+   },
+   "pl-1280x800": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view",
+     ".pbp-panel.has-label"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 9,
+    "radius": {
+     "10px": 1,
+     "22px": 1
+    },
+    "fonts": {
+     "12": 1,
+     "13": 10,
+     "14": 1,
+     "16": 10,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 800,
+    "cellTxt": [
+     "10点 日本一高い山は？",
+     "10点 日本一長い川は？",
+     "10点 日本一広い湖は？",
+     "10点 日本一大きい島は？",
+     "10点 日本一深い湖は？",
+     "10点 日本一人口の多い市は？",
+     "10点 日本一面積の広い県は？",
+     "10点 日本一小さい県は？",
+     "10点 日本一古い寺は？"
+    ]
+   },
+   "host-390x844": {
+    "left": [],
+    "grad": [],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 0,
+    "radius": {
+     "8px": 16
+    },
+    "fonts": {
+     "12": 34,
+     "14": 14,
+     "16": 1
+    },
+    "below": [],
+    "scrollH": 844
+   },
+   "mon-1280x800": {
+    "left": [],
+    "grad": [
+     "#viewer-content.DIV",
+     ".pbv-theme"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 9,
+    "radius": {
+     "10.08px": 9,
+     "99px": 9
+    },
+    "fonts": {
+     "22": 9,
+     "36": 1,
+     "48": 9
+    },
+    "below": [],
+    "scrollH": 800,
+    "cellTxt": [
+     "10点 日本一高い山は？",
+     "10点 日本一長い川は？",
+     "10点 日本一広い湖は？",
+     "10点 日本一大きい島は？",
+     "10点 日本一深い湖は？",
+     "10点 日本一人口の多い市は？",
+     "10点 日本一面積の広い県は？",
+     "10点 日本一小さい県は？",
+     "10点 日本一古い寺は？"
+    ]
+   },
+   "mon-1920x1080": {
+    "left": [],
+    "grad": [
+     "#viewer-content.DIV",
+     ".pbv-theme"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 9,
+    "radius": {
+     "15.12px": 9,
+     "99px": 9
+    },
+    "fonts": {
+     "32": 9,
+     "54": 1,
+     "72": 9
+    },
+    "below": [],
+    "scrollH": 1080,
+    "cellTxt": [
+     "10点 日本一高い山は？",
+     "10点 日本一長い川は？",
+     "10点 日本一広い湖は？",
+     "10点 日本一大きい島は？",
+     "10点 日本一深い湖は？",
+     "10点 日本一人口の多い市は？",
+     "10点 日本一面積の広い県は？",
+     "10点 日本一小さい県は？",
+     "10点 日本一古い寺は？"
+    ]
+   }
+  }
+ },
+ "after-front_q-04": {
+  "bar": "〇 正解 / ✕ 不正解 | あなた さんの解答を判定",
+  "shots": {
+   "pl-390x844": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view",
+     ".pbp-panel.sel",
+     ".pbp-panel.has-label"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 9,
+    "radius": {
+     "10px": 1,
+     "22px": 1
+    },
+    "fonts": {
+     "12": 1,
+     "13": 10,
+     "14": 1,
+     "15": 1,
+     "16": 10,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 844,
+    "cellTxt": [
+     "10点 日本一高い山は？",
+     "10点 日本一長い川は？",
+     "10点 日本一広い湖は？",
+     "10点 日本一大きい島は？",
+     "10点 日本一深い湖は？",
+     "10点 日本一人口の多い市は？",
+     "10点 日本一面積の広い県は？",
+     "10点 日本一小さい県は？",
+     "10点 日本一古い寺は？"
+    ]
+   },
+   "pl-375x667": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view",
+     ".pbp-panel.sel",
+     ".pbp-panel.has-label"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 9,
+    "radius": {
+     "10px": 1,
+     "22px": 1
+    },
+    "fonts": {
+     "12": 1,
+     "13": 10,
+     "14": 1,
+     "15": 1,
+     "16": 10,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 667,
+    "cellTxt": [
+     "10点 日本一高い山は？",
+     "10点 日本一長い川は？",
+     "10点 日本一広い湖は？",
+     "10点 日本一大きい島は？",
+     "10点 日本一深い湖は？",
+     "10点 日本一人口の多い市は？",
+     "10点 日本一面積の広い県は？",
+     "10点 日本一小さい県は？",
+     "10点 日本一古い寺は？"
+    ]
+   },
+   "pl-1280x800": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view",
+     ".pbp-panel.sel",
+     ".pbp-panel.has-label"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 9,
+    "radius": {
+     "10px": 1,
+     "22px": 1
+    },
+    "fonts": {
+     "12": 1,
+     "13": 10,
+     "14": 1,
+     "15": 1,
+     "16": 10,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 800,
+    "cellTxt": [
+     "10点 日本一高い山は？",
+     "10点 日本一長い川は？",
+     "10点 日本一広い湖は？",
+     "10点 日本一大きい島は？",
+     "10点 日本一深い湖は？",
+     "10点 日本一人口の多い市は？",
+     "10点 日本一面積の広い県は？",
+     "10点 日本一小さい県は？",
+     "10点 日本一古い寺は？"
+    ]
+   },
+   "host-390x844": {
+    "left": [],
+    "grad": [],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 1,
+    "radius": {
+     "8px": 16,
+     "20px": 1,
+     "14px": 2
+    },
+    "fonts": {
+     "12": 34,
+     "14": 18,
+     "16": 2,
+     "28": 2
+    },
+    "below": [],
+    "scrollH": 844
+   },
+   "mon-1280x800": {
+    "left": [],
+    "grad": [
+     "#viewer-content.DIV",
+     ".pbv-theme"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 9,
+    "radius": {
+     "10.08px": 9,
+     "99px": 9
+    },
+    "fonts": {
+     "22": 9,
+     "36": 1,
+     "48": 9
+    },
+    "below": [],
+    "scrollH": 800,
+    "cellTxt": [
+     "10点 日本一高い山は？",
+     "10点 日本一長い川は？",
+     "10点 日本一広い湖は？",
+     "10点 日本一大きい島は？",
+     "10点 日本一深い湖は？",
+     "10点 日本一人口の多い市は？",
+     "10点 日本一面積の広い県は？",
+     "10点 日本一小さい県は？",
+     "10点 日本一古い寺は？"
+    ]
+   },
+   "mon-1920x1080": {
+    "left": [],
+    "grad": [
+     "#viewer-content.DIV",
+     ".pbv-theme"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 9,
+    "radius": {
+     "15.12px": 9,
+     "99px": 9
+    },
+    "fonts": {
+     "32": 9,
+     "54": 1,
+     "72": 9
+    },
+    "below": [],
+    "scrollH": 1080,
+    "cellTxt": [
+     "10点 日本一高い山は？",
+     "10点 日本一長い川は？",
+     "10点 日本一広い湖は？",
+     "10点 日本一大きい島は？",
+     "10点 日本一深い湖は？",
+     "10点 日本一人口の多い市は？",
+     "10点 日本一面積の広い県は？",
+     "10点 日本一小さい県は？",
+     "10点 日本一古い寺は？"
+    ]
+   }
+  }
+ },
+ "after-front_q-05": {
+  "bar": "A（仮） を指名 / B（仮） を指名 / あなた を指名 | 答える人を指名",
+  "shots": {
+   "pl-390x844": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view",
+     ".pbp-panel.has-label"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [
+     "10px「点」"
+    ],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 9,
+    "radius": {
+     "10px": 1,
+     "22px": 1,
+     "12px": 1,
+     "3.5px": 1
+    },
+    "fonts": {
+     "10": 1,
+     "12": 1,
+     "13": 10,
+     "14": 3,
+     "16": 10,
+     "22": 2,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 844,
+    "cellTxt": [
+     "10点 富士山",
+     "10点 日本一長い川は？",
+     "10点 日本一広い湖は？",
+     "10点 日本一大きい島は？",
+     "10点 日本一深い湖は？",
+     "10点 日本一人口の多い市は？",
+     "10点 日本一面積の広い県は？",
+     "10点 日本一小さい県は？",
+     "10点 日本一古い寺は？"
+    ]
+   },
+   "pl-375x667": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view",
+     ".pbp-panel.has-label"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [
+     "10px「点」"
+    ],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 9,
+    "radius": {
+     "10px": 1,
+     "22px": 1,
+     "12px": 1,
+     "3.5px": 1
+    },
+    "fonts": {
+     "10": 1,
+     "12": 1,
+     "13": 10,
+     "14": 3,
+     "16": 10,
+     "22": 2,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 667,
+    "cellTxt": [
+     "10点 富士山",
+     "10点 日本一長い川は？",
+     "10点 日本一広い湖は？",
+     "10点 日本一大きい島は？",
+     "10点 日本一深い湖は？",
+     "10点 日本一人口の多い市は？",
+     "10点 日本一面積の広い県は？",
+     "10点 日本一小さい県は？",
+     "10点 日本一古い寺は？"
+    ]
+   },
+   "pl-1280x800": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view",
+     ".pbp-panel.has-label"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [
+     "10px「点」"
+    ],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 9,
+    "radius": {
+     "10px": 1,
+     "22px": 1,
+     "12px": 1,
+     "3.5px": 1
+    },
+    "fonts": {
+     "10": 1,
+     "12": 1,
+     "13": 10,
+     "14": 3,
+     "16": 10,
+     "22": 2,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 800,
+    "cellTxt": [
+     "10点 富士山",
+     "10点 日本一長い川は？",
+     "10点 日本一広い湖は？",
+     "10点 日本一大きい島は？",
+     "10点 日本一深い湖は？",
+     "10点 日本一人口の多い市は？",
+     "10点 日本一面積の広い県は？",
+     "10点 日本一小さい県は？",
+     "10点 日本一古い寺は？"
+    ]
+   },
+   "host-390x844": {
+    "left": [],
+    "grad": [],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 0,
+    "radius": {
+     "8px": 16
+    },
+    "fonts": {
+     "12": 34,
+     "14": 14,
+     "16": 1
+    },
+    "below": [],
+    "scrollH": 844
+   },
+   "mon-1280x800": {
+    "left": [],
+    "grad": [
+     "#viewer-content.DIV",
+     ".pbv-theme"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 9,
+    "radius": {
+     "10.08px": 9,
+     "99px": 9,
+     "5.4px": 1
+    },
+    "fonts": {
+     "15": 1,
+     "22": 12,
+     "36": 1,
+     "45": 1,
+     "47": 8
+    },
+    "below": [],
+    "scrollH": 800,
+    "cellTxt": [
+     "10点 富士山 日本一高い山は？",
+     "10点 日本一長い川は？",
+     "10点 日本一広い湖は？",
+     "10点 日本一大きい島は？",
+     "10点 日本一深い湖は？",
+     "10点 日本一人口の多い市は？",
+     "10点 日本一面積の広い県は？",
+     "10点 日本一小さい県は？",
+     "10点 日本一古い寺は？"
+    ]
+   },
+   "mon-1920x1080": {
+    "left": [],
+    "grad": [
+     "#viewer-content.DIV",
+     ".pbv-theme"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 9,
+    "radius": {
+     "15.12px": 9,
+     "99px": 9,
+     "8.1px": 1
+    },
+    "fonts": {
+     "23": 1,
+     "32": 12,
+     "54": 1,
+     "68": 1,
+     "71": 8
+    },
+    "below": [],
+    "scrollH": 1080,
+    "cellTxt": [
+     "10点 富士山 日本一高い山は？",
+     "10点 日本一長い川は？",
+     "10点 日本一広い湖は？",
+     "10点 日本一大きい島は？",
+     "10点 日本一深い湖は？",
+     "10点 日本一人口の多い市は？",
+     "10点 日本一面積の広い県は？",
+     "10点 日本一小さい県は？",
+     "10点 日本一古い寺は？"
+    ]
+   }
+  }
+ },
+ "after-head-00": {
+  "bar": "第1問 開始 | ",
+  "shots": {
+   "pl-390x844": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 2,
+    "radius": {
+     "10px": 1,
+     "18px": 3,
+     "50%": 3,
+     "17px": 1,
+     "4px": 1
+    },
+    "fonts": {
+     "12": 4,
+     "13": 4,
+     "14": 1,
+     "21": 3,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 844,
+    "cellTxt": []
+   },
+   "pl-375x667": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 2,
+    "radius": {
+     "10px": 1,
+     "18px": 3,
+     "50%": 3,
+     "17px": 1,
+     "4px": 1
+    },
+    "fonts": {
+     "12": 4,
+     "13": 4,
+     "14": 1,
+     "21": 3,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 667,
+    "cellTxt": []
+   },
+   "pl-1280x800": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 2,
+    "radius": {
+     "10px": 1,
+     "18px": 3,
+     "50%": 3,
+     "17px": 1,
+     "4px": 1
+    },
+    "fonts": {
+     "12": 4,
+     "13": 4,
+     "14": 1,
+     "21": 3,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 800,
+    "cellTxt": []
+   },
+   "host-390x844": {
+    "left": [],
+    "grad": [],
+    "small": [
+     ".hl-sfx-chk 40×24「on」",
+     ".hl-ttl-chk 40×24「on」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 0,
+    "radius": {
+     "8px": 8,
+     "6px": 1,
+     "99px": 2,
+     "20px": 1,
+     "14px": 1
+    },
+    "fonts": {
+     "12": 4,
+     "14": 10,
+     "16": 2
+    },
+    "below": [],
+    "scrollH": 844
+   },
+   "mon-1280x800": {
+    "left": [],
+    "grad": [
+     "#viewer-content.DIV"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 1,
+    "radius": {
+     "10.8px": 1,
+     "999px": 3
+    },
+    "fonts": {
+     "19": 1,
+     "22": 3,
+     "23": 1,
+     "29": 1,
+     "50": 1,
+     "79": 1
+    },
+    "below": [],
+    "scrollH": 800,
+    "cellTxt": []
+   },
+   "mon-1920x1080": {
+    "left": [],
+    "grad": [
+     "#viewer-content.DIV"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 1,
+    "radius": {
+     "16.2px": 1,
+     "999px": 3
+    },
+    "fonts": {
+     "28": 1,
+     "32": 3,
+     "35": 1,
+     "43": 1,
+     "76": 1,
+     "119": 1
+    },
+    "below": [],
+    "scrollH": 1080,
+    "cellTxt": []
+   }
+  }
+ },
+ "after-head-01": {
+  "bar": "問題を表示する | 「問題を表示する」を押すと、問題をモニターと解答者に出し、解答を受け付けます",
+  "shots": {
+   "pl-390x844": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 1,
+    "radius": {
+     "10px": 1,
+     "50%": 3,
+     "17px": 1
+    },
+    "fonts": {
+     "12": 4,
+     "13": 1,
+     "14": 1,
+     "15": 1,
+     "21": 3,
+     "30": 1,
+     "66": 1
+    },
+    "below": [],
+    "scrollH": 844,
+    "cellTxt": []
+   },
+   "pl-375x667": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 1,
+    "radius": {
+     "10px": 1,
+     "50%": 3,
+     "17px": 1
+    },
+    "fonts": {
+     "12": 4,
+     "13": 1,
+     "14": 1,
+     "15": 1,
+     "21": 3,
+     "30": 1,
+     "64": 1
+    },
+    "below": [],
+    "scrollH": 667,
+    "cellTxt": []
+   },
+   "pl-1280x800": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 1,
+    "radius": {
+     "10px": 1,
+     "50%": 3,
+     "17px": 1
+    },
+    "fonts": {
+     "12": 4,
+     "13": 1,
+     "14": 1,
+     "15": 1,
+     "21": 3,
+     "30": 1,
+     "76": 1
+    },
+    "below": [],
+    "scrollH": 800,
+    "cellTxt": []
+   },
+   "host-390x844": {
+    "left": [],
+    "grad": [],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [
+     "▼ 「問題を表示する」を押すと、問題をモニターと解答者に出し"
+    ],
+    "shadow": 0,
+    "radius": {
+     "8px": 15,
+     "14px": 2,
+     "20px": 1
+    },
+    "fonts": {
+     "12": 21,
+     "14": 12,
+     "16": 3
+    },
+    "below": [],
+    "scrollH": 844
+   },
+   "mon-1280x800": {
+    "left": [],
+    "grad": [
+     "#viewer-content.DIV"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 0,
+    "radius": {},
+    "fonts": {
+     "154": 1
+    },
+    "below": [],
+    "scrollH": 800,
+    "cellTxt": []
+   },
+   "mon-1920x1080": {
+    "left": [],
+    "grad": [
+     "#viewer-content.DIV"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 0,
+    "radius": {},
+    "fonts": {
+     "230": 1
+    },
+    "below": [],
+    "scrollH": 1080,
+    "cellTxt": []
+   }
+  }
+ },
+ "after-head-02": {
+  "bar": "A（仮） を指名 / B（仮） を指名 / あなた を指名 | 答える人を指名",
+  "shots": {
+   "pl-390x844": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view",
+     ".pbp-panel.has-label"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 10,
+    "radius": {
+     "10px": 1,
+     "22px": 1
+    },
+    "fonts": {
+     "12": 1,
+     "13": 11,
+     "14": 1,
+     "16": 11,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 844,
+    "cellTxt": [
+     "10点 京都てるほー",
+     "10点 5万人の規模が想定",
+     "10点 6月9日に86歳で",
+     "10点 葛飾区で運営",
+     "10点 100mを9秒32",
+     "10点 100人を超える社員",
+     "10点 食中毒",
+     "10点 今年の漢字は",
+     "10点 新しい紙幣の顔",
+     "10点 日本で初めて"
+    ]
+   },
+   "pl-375x667": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view",
+     ".pbp-panel.has-label"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 10,
+    "radius": {
+     "10px": 1,
+     "22px": 1
+    },
+    "fonts": {
+     "12": 1,
+     "13": 11,
+     "14": 1,
+     "16": 11,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 667,
+    "cellTxt": [
+     "10点 京都てるほー",
+     "10点 5万人の規模が想定",
+     "10点 6月9日に86歳で",
+     "10点 葛飾区で運営",
+     "10点 100mを9秒32",
+     "10点 100人を超える社員",
+     "10点 食中毒",
+     "10点 今年の漢字は",
+     "10点 新しい紙幣の顔",
+     "10点 日本で初めて"
+    ]
+   },
+   "pl-1280x800": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view",
+     ".pbp-panel.has-label"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 10,
+    "radius": {
+     "10px": 1,
+     "22px": 1
+    },
+    "fonts": {
+     "12": 1,
+     "13": 11,
+     "14": 1,
+     "16": 11,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 800,
+    "cellTxt": [
+     "10点 京都てるほー",
+     "10点 5万人の規模が想定",
+     "10点 6月9日に86歳で",
+     "10点 葛飾区で運営",
+     "10点 100mを9秒32",
+     "10点 100人を超える社員",
+     "10点 食中毒",
+     "10点 今年の漢字は",
+     "10点 新しい紙幣の顔",
+     "10点 日本で初めて"
+    ]
+   },
+   "host-390x844": {
+    "left": [],
+    "grad": [],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 0,
+    "radius": {
+     "8px": 17
+    },
+    "fonts": {
+     "12": 36,
+     "14": 15,
+     "16": 1
+    },
+    "below": [],
+    "scrollH": 844
+   },
+   "mon-1280x800": {
+    "left": [],
+    "grad": [
+     "#viewer-content.DIV",
+     ".pbv-theme"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 10,
+    "radius": {
+     "10.08px": 10,
+     "99px": 10
+    },
+    "fonts": {
+     "16": 10,
+     "36": 1,
+     "47": 10
+    },
+    "below": [],
+    "scrollH": 800,
+    "cellTxt": [
+     "10点 京都てるほー",
+     "10点 5万人の規模が想定",
+     "10点 6月9日に86歳で",
+     "10点 葛飾区で運営",
+     "10点 100mを9秒32",
+     "10点 100人を超える社員",
+     "10点 食中毒",
+     "10点 今年の漢字は",
+     "10点 新しい紙幣の顔",
+     "10点 日本で初めて"
+    ]
+   },
+   "mon-1920x1080": {
+    "left": [],
+    "grad": [
+     "#viewer-content.DIV",
+     ".pbv-theme"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 10,
+    "radius": {
+     "15.12px": 10,
+     "99px": 10
+    },
+    "fonts": {
+     "24": 10,
+     "54": 1,
+     "71": 10
+    },
+    "below": [],
+    "scrollH": 1080,
+    "cellTxt": [
+     "10点 京都てるほー",
+     "10点 5万人の規模が想定",
+     "10点 6月9日に86歳で",
+     "10点 葛飾区で運営",
+     "10点 100mを9秒32",
+     "10点 100人を超える社員",
+     "10点 食中毒",
+     "10点 今年の漢字は",
+     "10点 新しい紙幣の顔",
+     "10点 日本で初めて"
+    ]
+   }
+  }
+ },
+ "after-head-03": {
+  "bar": " | あなた さんがパネルを選択中",
+  "shots": {
+   "pl-390x844": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view",
+     ".pbp-panel.has-label"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 10,
+    "radius": {
+     "10px": 1,
+     "22px": 1
+    },
+    "fonts": {
+     "12": 1,
+     "13": 11,
+     "14": 1,
+     "16": 11,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 844,
+    "cellTxt": [
+     "10点 京都てるほー",
+     "10点 5万人の規模が想定",
+     "10点 6月9日に86歳で",
+     "10点 葛飾区で運営",
+     "10点 100mを9秒32",
+     "10点 100人を超える社員",
+     "10点 食中毒",
+     "10点 今年の漢字は",
+     "10点 新しい紙幣の顔",
+     "10点 日本で初めて"
+    ]
+   },
+   "pl-375x667": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view",
+     ".pbp-panel.has-label"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 10,
+    "radius": {
+     "10px": 1,
+     "22px": 1
+    },
+    "fonts": {
+     "12": 1,
+     "13": 11,
+     "14": 1,
+     "16": 11,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 667,
+    "cellTxt": [
+     "10点 京都てるほー",
+     "10点 5万人の規模が想定",
+     "10点 6月9日に86歳で",
+     "10点 葛飾区で運営",
+     "10点 100mを9秒32",
+     "10点 100人を超える社員",
+     "10点 食中毒",
+     "10点 今年の漢字は",
+     "10点 新しい紙幣の顔",
+     "10点 日本で初めて"
+    ]
+   },
+   "pl-1280x800": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view",
+     ".pbp-panel.has-label"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 10,
+    "radius": {
+     "10px": 1,
+     "22px": 1
+    },
+    "fonts": {
+     "12": 1,
+     "13": 11,
+     "14": 1,
+     "16": 11,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 800,
+    "cellTxt": [
+     "10点 京都てるほー",
+     "10点 5万人の規模が想定",
+     "10点 6月9日に86歳で",
+     "10点 葛飾区で運営",
+     "10点 100mを9秒32",
+     "10点 100人を超える社員",
+     "10点 食中毒",
+     "10点 今年の漢字は",
+     "10点 新しい紙幣の顔",
+     "10点 日本で初めて"
+    ]
+   },
+   "host-390x844": {
+    "left": [],
+    "grad": [],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 0,
+    "radius": {
+     "8px": 17
+    },
+    "fonts": {
+     "12": 37,
+     "14": 15,
+     "16": 1
+    },
+    "below": [],
+    "scrollH": 844
+   },
+   "mon-1280x800": {
+    "left": [],
+    "grad": [
+     "#viewer-content.DIV",
+     ".pbv-theme"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 10,
+    "radius": {
+     "10.08px": 10,
+     "99px": 10
+    },
+    "fonts": {
+     "16": 10,
+     "36": 1,
+     "47": 10
+    },
+    "below": [],
+    "scrollH": 800,
+    "cellTxt": [
+     "10点 京都てるほー",
+     "10点 5万人の規模が想定",
+     "10点 6月9日に86歳で",
+     "10点 葛飾区で運営",
+     "10点 100mを9秒32",
+     "10点 100人を超える社員",
+     "10点 食中毒",
+     "10点 今年の漢字は",
+     "10点 新しい紙幣の顔",
+     "10点 日本で初めて"
+    ]
+   },
+   "mon-1920x1080": {
+    "left": [],
+    "grad": [
+     "#viewer-content.DIV",
+     ".pbv-theme"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 10,
+    "radius": {
+     "15.12px": 10,
+     "99px": 10
+    },
+    "fonts": {
+     "24": 10,
+     "54": 1,
+     "71": 10
+    },
+    "below": [],
+    "scrollH": 1080,
+    "cellTxt": [
+     "10点 京都てるほー",
+     "10点 5万人の規模が想定",
+     "10点 6月9日に86歳で",
+     "10点 葛飾区で運営",
+     "10点 100mを9秒32",
+     "10点 100人を超える社員",
+     "10点 食中毒",
+     "10点 今年の漢字は",
+     "10点 新しい紙幣の顔",
+     "10点 日本で初めて"
+    ]
+   }
+  }
+ },
+ "after-head-04": {
+  "bar": "〇 正解 / ✕ 不正解 | あなた さんの解答を判定",
+  "shots": {
+   "pl-390x844": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view",
+     ".pbp-panel.sel",
+     ".pbp-panel.has-label"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 10,
+    "radius": {
+     "10px": 1,
+     "22px": 1,
+     "12px": 1
+    },
+    "fonts": {
+     "12": 1,
+     "13": 12,
+     "14": 1,
+     "15": 1,
+     "16": 11,
+     "17": 1,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 844,
+    "cellTxt": [
+     "10点 京都てるほー",
+     "10点 5万人の規模が想定",
+     "10点 6月9日に86歳で",
+     "10点 葛飾区で運営",
+     "10点 100mを9秒32",
+     "10点 100人を超える社員",
+     "10点 食中毒",
+     "10点 今年の漢字は",
+     "10点 新しい紙幣の顔",
+     "10点 日本で初めて"
+    ]
+   },
+   "pl-375x667": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view",
+     ".pbp-panel.sel",
+     ".pbp-panel.has-label"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 10,
+    "radius": {
+     "10px": 1,
+     "22px": 1,
+     "12px": 1
+    },
+    "fonts": {
+     "12": 1,
+     "13": 12,
+     "14": 1,
+     "15": 1,
+     "16": 11,
+     "17": 1,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 667,
+    "cellTxt": [
+     "10点 京都てるほー",
+     "10点 5万人の規模が想定",
+     "10点 6月9日に86歳で",
+     "10点 葛飾区で運営",
+     "10点 100mを9秒32",
+     "10点 100人を超える社員",
+     "10点 食中毒",
+     "10点 今年の漢字は",
+     "10点 新しい紙幣の顔",
+     "10点 日本で初めて"
+    ]
+   },
+   "pl-1280x800": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view",
+     ".pbp-panel.sel",
+     ".pbp-panel.has-label"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 10,
+    "radius": {
+     "10px": 1,
+     "22px": 1,
+     "12px": 1
+    },
+    "fonts": {
+     "12": 1,
+     "13": 12,
+     "14": 1,
+     "15": 1,
+     "16": 11,
+     "17": 1,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 800,
+    "cellTxt": [
+     "10点 京都てるほー",
+     "10点 5万人の規模が想定",
+     "10点 6月9日に86歳で",
+     "10点 葛飾区で運営",
+     "10点 100mを9秒32",
+     "10点 100人を超える社員",
+     "10点 食中毒",
+     "10点 今年の漢字は",
+     "10点 新しい紙幣の顔",
+     "10点 日本で初めて"
+    ]
+   },
+   "host-390x844": {
+    "left": [],
+    "grad": [],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 1,
+    "radius": {
+     "8px": 17,
+     "20px": 1,
+     "14px": 2
+    },
+    "fonts": {
+     "12": 37,
+     "14": 19,
+     "16": 3,
+     "28": 2
+    },
+    "below": [],
+    "scrollH": 844
+   },
+   "mon-1280x800": {
+    "left": [],
+    "grad": [
+     "#viewer-content.DIV",
+     ".pbv-theme"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 1,
+    "radius": {
+     "14.4px": 1
+    },
+    "fonts": {
+     "36": 1,
+     "86": 1
+    },
+    "below": [],
+    "scrollH": 800,
+    "cellTxt": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "mon-1920x1080": {
+    "left": [],
+    "grad": [
+     "#viewer-content.DIV",
+     ".pbv-theme"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 1,
+    "radius": {
+     "21.6px": 1
+    },
+    "fonts": {
+     "54": 1,
+     "130": 1
+    },
+    "below": [],
+    "scrollH": 1080,
+    "cellTxt": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   }
+  }
+ },
+ "after-head-05": {
+  "bar": "A（仮） を指名 / B（仮） を指名 / あなた を指名 | 答える人を指名",
+  "shots": {
+   "pl-390x844": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view",
+     ".pbp-panel.has-label"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [
+     "10px「点」"
+    ],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 10,
+    "radius": {
+     "10px": 1,
+     "22px": 1,
+     "12px": 1,
+     "3.5px": 1
+    },
+    "fonts": {
+     "10": 1,
+     "12": 1,
+     "13": 11,
+     "14": 3,
+     "16": 11,
+     "22": 2,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 844,
+    "cellTxt": [
+     "10点 RYO",
+     "10点 5万人の規模が想定",
+     "10点 6月9日に86歳で",
+     "10点 葛飾区で運営",
+     "10点 100mを9秒32",
+     "10点 100人を超える社員",
+     "10点 食中毒",
+     "10点 今年の漢字は",
+     "10点 新しい紙幣の顔",
+     "10点 日本で初めて"
+    ]
+   },
+   "pl-375x667": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view",
+     ".pbp-panel.has-label"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [
+     "10px「点」"
+    ],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 10,
+    "radius": {
+     "10px": 1,
+     "22px": 1,
+     "12px": 1,
+     "3.5px": 1
+    },
+    "fonts": {
+     "10": 1,
+     "12": 1,
+     "13": 11,
+     "14": 3,
+     "16": 11,
+     "22": 2,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 671,
+    "cellTxt": [
+     "10点 RYO",
+     "10点 5万人の規模が想定",
+     "10点 6月9日に86歳で",
+     "10点 葛飾区で運営",
+     "10点 100mを9秒32",
+     "10点 100人を超える社員",
+     "10点 食中毒",
+     "10点 今年の漢字は",
+     "10点 新しい紙幣の顔",
+     "10点 日本で初めて"
+    ]
+   },
+   "pl-1280x800": {
+    "left": [],
+    "grad": [
+     "#player-game-view.view",
+     ".pbp-panel.has-label"
+    ],
+    "small": [
+     "#player-leave-btn.BUTTON 36×36「」"
+    ],
+    "emoji": [],
+    "tiny": [
+     "10px「点」"
+    ],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 10,
+    "radius": {
+     "10px": 1,
+     "22px": 1,
+     "12px": 1,
+     "3.5px": 1
+    },
+    "fonts": {
+     "10": 1,
+     "12": 1,
+     "13": 11,
+     "14": 3,
+     "16": 11,
+     "22": 2,
+     "30": 1
+    },
+    "below": [],
+    "scrollH": 800,
+    "cellTxt": [
+     "10点 RYO",
+     "10点 5万人の規模が想定",
+     "10点 6月9日に86歳で",
+     "10点 葛飾区で運営",
+     "10点 100mを9秒32",
+     "10点 100人を超える社員",
+     "10点 食中毒",
+     "10点 今年の漢字は",
+     "10点 新しい紙幣の顔",
+     "10点 日本で初めて"
+    ]
+   },
+   "host-390x844": {
+    "left": [],
+    "grad": [],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 0,
+    "radius": {
+     "8px": 17
+    },
+    "fonts": {
+     "12": 37,
+     "14": 15,
+     "16": 1
+    },
+    "below": [],
+    "scrollH": 844
+   },
+   "mon-1280x800": {
+    "left": [],
+    "grad": [
+     "#viewer-content.DIV",
+     ".pbv-theme"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 10,
+    "radius": {
+     "10.08px": 10,
+     "99px": 10,
+     "5.4px": 1
+    },
+    "fonts": {
+     "14": 1,
+     "15": 1,
+     "16": 10,
+     "22": 2,
+     "30": 1,
+     "36": 1,
+     "47": 9
+    },
+    "below": [],
+    "scrollH": 800,
+    "cellTxt": [
+     "10点 RYO 京都てるほー",
+     "10点 5万人の規模が想定",
+     "10点 6月9日に86歳で",
+     "10点 葛飾区で運営",
+     "10点 100mを9秒32",
+     "10点 100人を超える社員",
+     "10点 食中毒",
+     "10点 今年の漢字は",
+     "10点 新しい紙幣の顔",
+     "10点 日本で初めて"
+    ]
+   },
+   "mon-1920x1080": {
+    "left": [],
+    "grad": [
+     "#viewer-content.DIV",
+     ".pbv-theme"
+    ],
+    "small": [],
+    "emoji": [],
+    "tiny": [],
+    "cut": [],
+    "wide": [],
+    "long": [],
+    "shadow": 10,
+    "radius": {
+     "15.12px": 10,
+     "99px": 10,
+     "8.1px": 1
+    },
+    "fonts": {
+     "21": 1,
+     "23": 1,
+     "24": 10,
+     "32": 2,
+     "46": 1,
+     "54": 1,
+     "70": 9
+    },
+    "below": [],
+    "scrollH": 1080,
+    "cellTxt": [
+     "10点 RYO 京都てるほー",
+     "10点 5万人の規模が想定",
+     "10点 6月9日に86歳で",
+     "10点 葛飾区で運営",
+     "10点 100mを9秒32",
+     "10点 100人を超える社員",
+     "10点 食中毒",
+     "10点 今年の漢字は",
+     "10点 新しい紙幣の顔",
+     "10点 日本で初めて"
+    ]
+   }
+  }
+ }
+}
