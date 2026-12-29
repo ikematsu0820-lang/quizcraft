@@ -46,7 +46,7 @@ const dump = (sel) => {
     await p.evaluate(() => { window.App.State.currentShowId = 'S'; window.App.Ui.showView(window.App.Ui.views.selectType); }); await p.waitForTimeout(400);
     await p.evaluate((t) => document.querySelector(`#select-type-view .type-select-card[data-type="${t}"]`).click(), type); await p.waitForTimeout(700);
     await p.evaluate(() => { const g = document.querySelector('#ps-overlay .ps-go'); if (g) g.click(); }); await p.waitForTimeout(900);
-    if (sp) { await p.evaluate(() => { const n = document.getElementById('cm-bar-new') || document.getElementById('cm-add-btn'); if (n && n.getClientRects().length) n.click(); }); await p.waitForTimeout(900); }
+    if (sp) { await p.evaluate(() => { const v = (e) => e && e.getClientRects().length; const cs = [...document.querySelectorAll('#cs-screen .cs-new:not(.cs-send)')].find(v); if (cs) { cs.click(); return; } const n = document.getElementById('cm-bar-new'); if (v(n)) n.click(); else document.getElementById('cm-add-btn')?.click(); }); await p.waitForTimeout(1200); }
     await p.evaluate(() => { const q = document.getElementById('question-text'); if (q) { q.value = '2026年 日本ダービー、1着から3着は？'; q.dispatchEvent(new Event('input', { bubbles: true })); } });
     if (mode === 'rl' || mode === 'hb') { await p.evaluate((m) => document.querySelector(`#rank-style-tabs [data-style="${m}"]`)?.click(), mode); await p.waitForTimeout(600); }
     if (mode === 'bet' || mode === 'bet3') {
@@ -75,10 +75,10 @@ const dump = (sel) => {
     try {
       await open(p, type, mode, true); await proto(p);
       await p.screenshot({ path: `${OUT}/${pre}-top.png` });
-      const H = await p.evaluate(() => { const s = document.scrollingElement; const c = [...document.querySelectorAll('#creator-view *')].filter(e => e.scrollHeight > e.clientHeight + 20 && /auto|scroll/.test(getComputedStyle(e).overflowY)).sort((a, b) => b.scrollHeight - a.scrollHeight)[0]; return Math.max(s.scrollHeight, c ? c.scrollHeight + 200 : 0); });
+      const H = await p.evaluate(() => { const s = document.scrollingElement; const c = [...document.querySelectorAll('body *')].filter(e => e.getClientRects().length && e.scrollHeight > e.clientHeight + 20 && /auto|scroll/.test(getComputedStyle(e).overflowY)).sort((a, b) => b.scrollHeight - a.scrollHeight)[0]; return Math.max(s.scrollHeight, c ? c.scrollHeight + 200 : 0); });
       await p.setViewportSize({ width: 390, height: Math.min(2600, Math.max(844, H)) }); await p.waitForTimeout(500); await proto(p);
       await p.screenshot({ path: `${OUT}/${pre}-full.png` });
-      report[`${pre}-write`] = await p.evaluate(dump, '#creator-view');
+      report[`${pre}-write`] = await p.evaluate(dump, document.querySelector('#cs-screen') ? '#cs-screen' : '#creator-view');
       await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(400);
       await p.evaluate(() => window.App.CreatorMobile && window.App.CreatorMobile.openSheet('rules')); await p.waitForTimeout(1000); await proto(p);
       await p.screenshot({ path: `${OUT}/${pre}-rules.png` });
