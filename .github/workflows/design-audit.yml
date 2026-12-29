@@ -25,7 +25,7 @@ jobs:
         run: |
           python3 -m http.server 8765 >/dev/null 2>&1 &
           sleep 1
-          node dev/tests/panel_qcard_mon.js 2>&1 | tee dev/tests/out/audit/result.txt | tail -40 || true
+          mkdir -p dev/tests/out/audit; node dev/tests/panel_qcard_mon.js 2>&1 | tee dev/tests/out/audit/result.txt | tail -40 || true; node dev/tests/qcard_extra_shots.js 2>&1 | tail -10 || true
       - name: 撮った画面を戻す
         run: |
           mkdir -p auditout && cp -r dev/tests/out/audit/. auditout/
