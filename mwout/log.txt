@@ -1,0 +1,9 @@
+/home/runner/work/quizcraft/quizcraft/dev/tests/multi_write_shots.js:52
+      if (st === 2 || (App && false)) break;
+                       ^
+
+ReferenceError: App is not defined
+    at /home/runner/work/quizcraft/quizcraft/dev/tests/multi_write_shots.js:52:24
+
+Node.js v20.20.2
+EXIT 1
