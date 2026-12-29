@@ -109,6 +109,27 @@ const order = (p) => p.evaluate(() => App.Data.createdQuestions.map(q => q.q).jo
     await p.evaluate(() => document.querySelector('#sm-overlay .ss-go').click()); await p.waitForTimeout(900);
     const k6 = await p.evaluate(() => window.__fakeDb._get('saved_sets/S/k6/questions'));
     out.push('territory=' + Object.values(k6).map(q => `${q.q}:${q.tpCell === undefined ? '-' : q.tpCell}`).join(','));
+    // まとめて消す → 元に戻すで全部戻る
+    const before2 = await order(p);
+    await p.evaluate(() => document.querySelector('#cs-screen .cs-pickbtn').click()); await p.waitForTimeout(300);
+    await p.evaluate(() => { const cs = document.querySelectorAll('#cs-screen .cs-card .cs-card-in'); cs[0].click(); cs[2].click(); }); await p.waitForTimeout(300);
+    out.push('pickbar=' + await p.evaluate(() => [...document.querySelectorAll('#cs-screen .cs-newbar > button')].filter(x => x.offsetParent).map(x => x.textContent.trim()).join('|')));
+    await p.screenshot({ path: `${OUT}/ss-m10-pick-del.png` });
+    await p.evaluate(() => document.querySelector('#cs-screen .cs-pickdel').click()); await p.waitForTimeout(400);
+    out.push('bulkdel=' + await order(p) + ' band=' + await p.evaluate(() => { const u = document.querySelector('#cs-screen .cs-undo'); return u.classList.contains('hidden') ? 'none' : u.querySelector('span').textContent; }));
+    await p.screenshot({ path: `${OUT}/ss-m11-undo.png` });
+    await p.evaluate(() => document.querySelector('#cs-screen .cs-undo button').click()); await p.waitForTimeout(400);
+    out.push('undo all=' + ((await order(p)) === before2));
+    // ほかを押すと消える・4秒で消える
+    await p.evaluate(() => App.CreatorScript.remove(0)); await p.waitForTimeout(200);
+    await p.evaluate(() => document.querySelector('#cs-screen .cs-title').dispatchEvent(new MouseEvent('click', { bubbles: true }))); await p.waitForTimeout(200);
+    out.push('band after other click=' + await p.evaluate(() => document.querySelector('#cs-screen .cs-undo').classList.contains('hidden')));
+    await p.evaluate(() => App.Dialog && App.Dialog.close && App.Dialog.close());
+    await p.evaluate(() => App.CreatorScript.undoDelete && App.CreatorScript._undo && App.CreatorScript.undoDelete());
+    await p.evaluate(() => App.CreatorScript.remove(0)); await p.waitForTimeout(3600);
+    const at36 = await p.evaluate(() => document.querySelector('#cs-screen .cs-undo').classList.contains('hidden'));
+    await p.waitForTimeout(700);
+    out.push('band 3.6s=' + (at36 ? 'gone' : 'shown') + ' 4.3s=' + (await p.evaluate(() => document.querySelector('#cs-screen .cs-undo').classList.contains('hidden')) ? 'gone' : 'shown'));
     await ctx.close();
   }
   // ---------- PC ----------
@@ -137,8 +158,21 @@ const order = (p) => p.evaluate(() => App.Data.createdQuestions.map(q => q.q).jo
     await p.evaluate(() => document.getElementById('cp-send').click()); await p.waitForTimeout(800);
     await p.evaluate(() => document.querySelector('#sm-overlay .sm-set[data-key="k5"]').click()); await p.waitForTimeout(300);
     await p.screenshot({ path: `${OUT}/ss-p4-dest.png` });
+    await p.evaluate(() => App.SetMerge.close());
+    await p.evaluate(() => App.SetSend.picking && App.SetSend.stop()); await p.waitForTimeout(300);
+    // 消した時の帯: 一覧の上に重ねて、一覧の高さは変わらない
+    const h0 = await p.evaluate(() => document.getElementById('cp-qlist').getBoundingClientRect().height);
+    await p.evaluate(() => App.CreatorDesktop.remove(0)); await p.waitForTimeout(300);
+    const h1 = await p.evaluate(() => document.getElementById('cp-qlist').getBoundingClientRect().height);
+    out.push('pc band=' + await p.evaluate(() => { const u = document.getElementById('cp-undo'); return u.classList.contains('hidden') ? 'none' : getComputedStyle(u).position + ':' + u.querySelector('span').textContent; }) + ' list=' + (Math.round(h0) === Math.round(h1) ? '同じ高さ' : `${Math.round(h0)}→${Math.round(h1)}`));
+    await p.screenshot({ path: `${OUT}/ss-p5-undo.png` });
+    await p.evaluate(() => document.querySelector('#cp-undo button').click()); await p.waitForTimeout(300);
+    out.push('pc undo=' + await order(p));
     await ctx.close();
   }
   console.log(out.join('\n'));
+  const all = out.join(' | ');
+  const ok = ['keepOld=true look=night/@img:0 img=1', 'order=スポーツ1？,スポーツ2？,間1？,間2？,スポーツ3？', 'undo all=true', 'band after other click=true', 'band 3.6s=shown 4.3s=gone', 'list=同じ高さ', 'pickbar=別のセットへ|削除', 'pc order=スポーツ1？,PC間？,スポーツ2？,スポーツ3？'].filter(s => !all.includes(s));
+  console.log(ok.length ? 'NG: ' + ok.join(' / ') : 'set send all ok');
   await b.close();
 })();

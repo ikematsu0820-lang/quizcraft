@@ -28,11 +28,11 @@ App.SetSend = {
         if (this.picking) return this.stop();
         const C = this.C();
         // PCで開いている問題は、直した所を入れてから（足りない所があれば選ばない）
-        if (C && C.editingIndex !== null && C.editingIndex !== undefined && !(window.App.CreatorScript && window.App.CreatorScript.active())) {
+        if (C && C.editingIndex !== null && C.editingIndex !== undefined && !this.mob()) {
             C.update();
             if (C.editingIndex !== null) return;
         }
-        if (window.App.CreatorScript && window.App.CreatorScript.active()) window.App.CreatorScript.commitDraftSilently();
+        if (window.App.CreatorScript && this.mob()) window.App.CreatorScript.commitDraftSilently();
         this.picking = true;
         this.picked = [];
         this.redraw();
@@ -42,9 +42,11 @@ App.SetSend = {
         this.picked = [];
         this.redraw();
     },
+    // スマホの一覧（#cs-screen）が出ているか — 一問一答も択一などの一覧も
+    mob: function () { return document.body.classList.contains('cs-on'); },
     redraw: function () {
         const S = window.App.CreatorScript;
-        if (S && S.active()) S.renderCards();
+        if (S && this.mob()) S.renderCards();
         const D = window.App.CreatorDesktop;
         if (D && D.renderList) D.renderList();
     },
@@ -104,6 +106,7 @@ App.SetSend = {
         left.classList.toggle('cp-picking', this.picking);
         const send = document.getElementById('cp-send');
         if (send) { send.classList.toggle('hidden', !this.picking || !n); send.textContent = n ? `別のセットへ（${n}問）` : '別のセットへ'; }
+        document.getElementById('cp-pickdel')?.classList.toggle('hidden', !this.picking || !n);
         if (!this.picking) return;
         box.querySelectorAll('.cp-qrow').forEach(row => {
             const q = qs[parseInt(row.dataset.idx, 10)];
@@ -113,6 +116,19 @@ App.SetSend = {
             if (!row.querySelector('.ss-dot')) row.insertAdjacentHTML('afterbegin', `<i class="ss-dot">${this.icon('check')}</i>`);
             row.onclick = (e) => { e.preventDefault(); this.flip(q); this.decoratePc(box); };
         });
+    },
+
+    // 選んだ問題をまとめて消す（確かめは出さず、元に戻すの帯で全部戻せる — 1問の削除と同じ。2026-12-29 持ち主）
+    removePicked: function () {
+        const qs = this.qs();
+        const idxs = this.pickedNow().map(q => qs.indexOf(q)).filter(i => i >= 0);
+        if (!idxs.length) return;
+        this.picking = false;
+        this.picked = [];
+        const S = window.App.CreatorScript, D = window.App.CreatorDesktop;
+        if (S && this.mob()) S.removeMany(idxs);
+        else if (D && D.removeMany) D.removeMany(idxs);
+        this.redraw();
     },
 
     // 送り先を選ぶ（「他セットから追加」と同じ重ねる画面）

@@ -1316,7 +1316,7 @@ body.cs-popping { overflow: hidden; }
 #cs-screen.cs-picking .cs-pickno { display: block; flex: 1; min-width: 0; padding: 0 12px; color: var(--qc-accent); font-family: var(--cs-disp); font-size: var(--fs-lg); font-weight: 400; line-height: 44px; }
 #cs-screen .cs-pickbtn { flex: none; color: var(--qc-text); font-weight: 400; }
 #cs-screen .cs-pickbtn.hidden { display: none; }
-#cs-screen.cs-picking .cs-newbar > :not(.cs-send) { display: none; }
+#cs-screen.cs-picking .cs-newbar > :not(.cs-send):not(.cs-pickdel) { display: none; }
 #cs-screen.cs-picking .cs-send { display: block; }
 #cs-screen.cs-picking.cs-pick0 .cs-newbar { display: none; }
 #cs-screen.cs-picking .cs-del { display: none; }
@@ -1341,3 +1341,10 @@ body.cs-popping { overflow: hidden; }
 .ss-seg button { flex: 1; min-height: 40px; border: none; border-radius: 6px; background: none; color: var(--qc-sub); font: 400 var(--fs-sm) var(--cs-body); cursor: pointer; }
 .ss-seg button.on { background: var(--qc-s3); color: var(--qc-text); }
 .ss-go { flex: 1 0 100%; }
+/* 選んでいる間の「削除」（まとめて消す）: 別のセットへ の横。元に戻すで全部戻る */
+.cs-pickdel { display: none; }
+#cs-screen.cs-picking .cs-pickdel { display: inline-flex; color: var(--qc-text); }
+#cp-pickdel.hidden { display: none; }
+/* PCの元に戻すの帯: 一覧の下の端に重ねる（出ても一覧が縮まない。下からの位置は creator_desktop.js showUndo） */
+#creator-view.cp-on #cp-left { position: relative; }
+#creator-view.cp-on #cp-left > .cp-undo { position: absolute; left: 16px; right: 16px; z-index: 5; margin: 0; background: var(--qc-s3); }

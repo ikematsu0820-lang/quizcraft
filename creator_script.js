@@ -111,6 +111,7 @@ App.CreatorScript = {
                 <button type="button" class="cs-barpaste">まとめ作成</button>
                 <button type="button" class="cs-barpaste cs-barmerge">他セットから追加</button>
                 <button type="button" class="cs-new cs-send">別のセットへ</button>
+                <button type="button" class="cs-barsave cs-pickdel">削除</button>
             </div>
             <div class="cs-epage" aria-hidden="true" inert>
                 <header class="cs-ehead">
@@ -158,6 +159,7 @@ App.CreatorScript = {
         $('.cs-barmerge').onclick = () => { this.commitDraftSilently(); window.App.SetMerge && window.App.SetMerge.open(); };
         $('.cs-pickbtn').onclick = () => window.App.SetSend && window.App.SetSend.toggle();
         $('.cs-send').onclick = () => window.App.SetSend && window.App.SetSend.openDest();
+        $('.cs-pickdel').onclick = () => window.App.SetSend && window.App.SetSend.removePicked();
         $('.cs-ebody').appendChild($('.cs-composer')); // 書く欄は、右から入る画面の中だけに置く
         // 「次へ」「完了」は画面の下に（親指が届く所。キーボードが出ている時はその真上）。保存は一覧の下の「保存」だけ
         $('.cs-ebar').appendChild($('.cs-next'));
@@ -1319,28 +1321,53 @@ App.CreatorScript = {
         if (f) { f.focus({ preventScroll: true }); try { f.setSelectionRange(f.value.length, f.value.length); } catch (e) { } }
     },
 
-    remove: function (i) {
+    remove: function (i) { this.removeMany([i]); },
+    // まとめて消す（選ぶ → 削除 も）。元に戻すで全部戻る
+    removeMany: function (idxs) {
         const qs = this.qs();
-        const [q] = qs.splice(i, 1);
-        this._undo = { q, i };
-        if (this.editIdx === i) { this.editIdx = null; this.restoreNewDraft(); }
-        else if (this.editIdx !== null && this.editIdx > i) this.editIdx--;
+        const list = [...new Set(idxs)].filter(i => i >= 0 && i < qs.length).sort((a, b) => b - a);
+        if (!list.length) return;
+        const items = list.map(i => ({ i, q: qs.splice(i, 1)[0] })).reverse(); // 小さい番号から（戻す順）
+        this._undo = { items };
+        if (this.editIdx !== null) {
+            if (list.includes(this.editIdx)) { this.editIdx = null; this.restoreNewDraft(); }
+            else this.editIdx -= list.filter(i => i < this.editIdx).length;
+        }
         this.C().renderList && this.C().renderList();
         this.render();
         window.App.CreatorDraft && window.App.CreatorDraft.saveSoon();
+        const q = items[0].q;
+        this.showUndo(items.length > 1 ? `${items.length}問を削除しました`
+            : `Q${items[0].i + 1}「${String(q.q).slice(0, 14)}${String(q.q).length > 14 ? '…' : ''}」を削除しました`);
+    },
+    // 元に戻すの帯: 4秒で消える。ほかの所を押す・打つと、すぐ消える（2026-12-29 持ち主）
+    showUndo: function (text) {
         const u = document.querySelector('#cs-screen .cs-undo');
-        u.querySelector('span').textContent = `Q${i + 1}「${String(q.q).slice(0, 14)}${String(q.q).length > 14 ? '…' : ''}」を削除しました`;
+        if (!u) return;
+        u.querySelector('span').textContent = text;
         u.classList.remove('hidden');
         clearTimeout(this._undoT);
-        this._undoT = setTimeout(() => u.classList.add('hidden'), 6000);
+        this._undoT = setTimeout(() => this.hideUndo(), 4000);
+        if (!this._undoWired) {
+            this._undoWired = true;
+            const off = (e) => { if (!(e.target && e.target.closest && e.target.closest('.cs-undo'))) this.hideUndo(); };
+            document.addEventListener('click', off, true);
+            document.addEventListener('keydown', off, true);
+        }
+    },
+    hideUndo: function () {
+        clearTimeout(this._undoT);
+        document.querySelector('#cs-screen .cs-undo')?.classList.add('hidden');
     },
     undoDelete: function () {
         if (!this._undo) return;
-        this.qs().splice(this._undo.i, 0, this._undo.q);
+        const qs = this.qs();
+        (this._undo.items || []).forEach(({ i, q }) => qs.splice(Math.min(i, qs.length), 0, q));
         this._undo = null;
-        document.querySelector('#cs-screen .cs-undo').classList.add('hidden');
+        this.hideUndo();
         this.C().renderList && this.C().renderList();
         this.render();
+        window.App.CreatorDraft && window.App.CreatorDraft.saveSoon();
     },
 
     // ＋ — 見出し・解説・まとめて貼り付け
