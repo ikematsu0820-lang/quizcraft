@@ -366,7 +366,7 @@ App.ChoiceSkin = {
             <label class="ds-flag"><input type="checkbox" data-cs-chk="stageFrame" ${on ? 'checked' : ''}><span>外枠と上部の帯</span></label>
             ${on ? `
                 <div style="display:flex; gap:6px; margin-top:8px; align-items:flex-start;">
-                    <input type="text" data-key="frameTitle" value="${this.esc(design.frameTitle || '')}" placeholder="帯の文字（空欄はセット名）" style="
+                    <input type="text" data-key="frameTitle" value="${this.esc(design.frameTitle || '')}" placeholder="帯の文字" style="
                         flex:3 1 0; min-width:0; height:32px; padding:0 8px; background:#1b1b20; border:none; border-radius:6px; color:#fff; box-sizing:border-box; font-size:var(--fs-sm);">
                     ${colorSwatch('枠の色', 'frameColor').replace('background:transparent;', `background:${design.frameColor || this.accent(design)};`)}
                 </div>` : ''}`;
