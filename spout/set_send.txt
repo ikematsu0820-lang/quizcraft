@@ -1,0 +1,29 @@
+bar=問題作成|保存|まとめ作成|他セットから追加
+pickbtn=選ぶ
+ins-shown=true
+newno=Q3
+newno2=Q4
+order=スポーツ1？,スポーツ2？,間1？,間2？,スポーツ3？
+endno=Q6
+merge=早押し 芸能|ロゴの当てっこ|数字で振り返る|陣取り 魚
+picked=2問/2
+dest=早押し 芸能|ロゴの当てっこ|数字で振り返る|陣取り 魚
+copy: k1=芸能1？,芸能2？,スポーツ2？,間1？ keepOld=true look=night/@img:0 img=1
+meta k1=4
+cur after copy=スポーツ1？,スポーツ2？,間1？,間2？,スポーツ3？ picking=false
+gobtn=ロゴの当てっこへ移す
+move: k2=(画像):free_written,スポーツ1？:free_written cur=スポーツ2？,間1？,間2？,スポーツ3？
+saved kc=スポーツ2？,間1？,間2？,スポーツ3？
+territory=鮪:0,スポーツ2？:-
+pickbar=別のセットへ|削除
+bulkdel=間1？,スポーツ3？ band=2問を削除しました
+undo all=true
+band after other click=true
+band 3.6s=shown 4.3s=gone
+pc ins=true
+pc no=Q2
+pc order=スポーツ1？,PC間？,スポーツ2？,スポーツ3？ next=Q3
+pc send=別のセットへ（1問）
+pc band=absolute:Q1「スポーツ1？」を削除 list=同じ高さ
+pc undo=スポーツ1？,PC間？,スポーツ2？,スポーツ3？
+set send all ok
