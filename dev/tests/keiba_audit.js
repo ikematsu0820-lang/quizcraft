@@ -78,7 +78,7 @@ const dump = (sel) => {
       const H = await p.evaluate(() => { const s = document.scrollingElement; const c = [...document.querySelectorAll('body *')].filter(e => e.getClientRects().length && e.scrollHeight > e.clientHeight + 20 && /auto|scroll/.test(getComputedStyle(e).overflowY)).sort((a, b) => b.scrollHeight - a.scrollHeight)[0]; return Math.max(s.scrollHeight, c ? c.scrollHeight + 200 : 0); });
       await p.setViewportSize({ width: 390, height: Math.min(2600, Math.max(844, H)) }); await p.waitForTimeout(500); await proto(p);
       await p.screenshot({ path: `${OUT}/${pre}-full.png` });
-      report[`${pre}-write`] = await p.evaluate(dump, document.querySelector('#cs-screen') ? '#cs-screen' : '#creator-view');
+      report[`${pre}-write`] = await p.evaluate(dump, (await p.$('#cs-screen')) ? '#cs-screen' : '#creator-view');
       await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(400);
       await p.evaluate(() => window.App.CreatorMobile && window.App.CreatorMobile.openSheet('rules')); await p.waitForTimeout(1000); await proto(p);
       await p.screenshot({ path: `${OUT}/${pre}-rules.png` });
