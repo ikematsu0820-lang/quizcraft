@@ -11,6 +11,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -24,6 +26,10 @@ jobs:
           sleep 1
           node dev/tests/newset_audit.js 2>&1 | tail -80 || true
           PROTO=1 node dev/tests/newset_audit.js 2>&1 | tail -40 || true
+          node dev/tests/pc_audit.js 2>&1 | tail -40 || true
+          git worktree add -q /tmp/before c6366ca && cp dev/tests/pc_audit.js /tmp/before/dev/tests/ && (cd /tmp/before && python3 -m http.server 8766 >/dev/null 2>&1 &) && sleep 1
+          APP_URL=http://127.0.0.1:8766/index.html TAG=before- PLAYWRIGHT=$PWD/node_modules/playwright node /tmp/before/dev/tests/pc_audit.js 2>&1 | tail -40 || true
+          cp -r /tmp/before/dev/tests/out/newset/. dev/tests/out/newset/ || true
       - name: 撮った画面を戻す
         run: |
           mkdir -p nsout && cp -r dev/tests/out/newset/. nsout/
