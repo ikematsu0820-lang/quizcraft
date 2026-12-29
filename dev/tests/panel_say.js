@@ -16,13 +16,14 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await c.goto(APP); await c.waitForTimeout(800);
   await c.evaluate(() => { App.State.currentShowId = 'S'; App.Ui.showView(App.Ui.views.selectType); document.querySelector('#select-type-view .type-select-card[data-type="panel_quiz"]').click(); }); await c.waitForTimeout(800);
   await c.evaluate(() => [...document.querySelectorAll('button')].find(b => ['問題作成', '盤面を作る'].includes(b.textContent.trim()))?.click()); await c.waitForTimeout(600);
-  const seg = async (q) => { await c.evaluate((q) => document.querySelector(`#pb-step-seg [data-q="${q}"]`).click(), q); await c.waitForTimeout(500); };
-  await seg('say');
+  // 2026-12-29 入口は 1対1／1対多（答えを開ける＝1対多）
+  const seg = async (q) => { await c.evaluate((q) => document.querySelector(`#pb-form-seg [data-f="${q}"]`).click(), q); await c.waitForTimeout(500); };
+  await seg('many');
   await c.evaluate(() => { document.getElementById('question-text').value = '首都を答えて'; const r = document.querySelector('#pb-list .pb-row'); const t = r.querySelector('.pb-answer'); t.value = '東京'; t.dispatchEvent(new Event('input', { bubbles: true })); });
-  await c.evaluate(() => document.getElementById('pb-step-seg').scrollIntoView({ block: 'center' })); await c.waitForTimeout(300);
+  await c.evaluate(() => document.getElementById('pb-form-seg').scrollIntoView({ block: 'center' })); await c.waitForTimeout(300);
   await c.screenshot({ path: `${OUT}/panel-say-make.png` });
-  const mk = await c.evaluate(() => { const q = App.Creator._readFormDataForPreview(); const s = App.PanelBoard.boardSize(); return `${document.querySelector('#pb-step-seg .on').textContent} 保存=${q.panelSay} はさみ=${App.Data.currentConfig.panelFlip ? 'あり' : 'なし'} 盤=${s.rows}x${s.cols}`; });
-  await seg('0');
+  const mk = await c.evaluate(() => { const q = App.Creator._readFormDataForPreview(); const s = App.PanelBoard.boardSize(); return `${document.querySelector('#pb-form-seg .on').textContent} 保存=${q.panelSay} はさみ=${App.Data.currentConfig.panelFlip ? 'あり' : 'なし'} 盤=${s.rows}x${s.cols}`; });
+  await seg('one');
   out.push(`作る: ${mk} 戻す=${await c.evaluate(() => (App.Data.currentConfig.panelFlip ? 'あり' : 'なし'))}`);
   await c.close();
   // 遊ぶ
@@ -60,7 +61,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await tab('host');
   await h.click('.pbc-tile[data-pb-idx="0"]'); await h.waitForTimeout(700);
   await h.evaluate(() => App.HostConsole.back()); await h.waitForTimeout(900);
-  out.push(`1つ戻る=${(await cells())[0] === '？' ? '伏せ' : (await cells())[0]} 残り=${(await cells())[3] ? '東京' : 'なし'} 枚=${await pts()}`);
+  out.push(`1つ戻る=${(await cells())[0] === '' ? '伏せ' : (await cells())[0]} 残り=${(await cells())[3] ? '東京' : 'なし'} 枚=${await pts()}`);
   for (const i of [0, 1, 2, 4, 5]) { await h.evaluate((i) => App.Studio.pbSelect(i), i); await h.waitForTimeout(400); }
   out.push(`全部 ${await h.evaluate(() => (document.querySelector('.pbc-who') || {}).textContent)}`);
   console.log(out.join(' | '));

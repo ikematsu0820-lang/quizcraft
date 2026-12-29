@@ -306,10 +306,10 @@ App.PanelBoard = {
         const tabs = document.createElement('div');
         tabs.id = 'pb-style-tabs';
         tabs.className = 'pb-style-tabs';
-        const seg = (id, label, items, cur, key) => `<div class="seg-ctl"${id ? ` id="${id}"` : ''} role="radiogroup" aria-label="${label}">${items.map(([v, t]) =>
-            `<button type="button" role="radio" aria-checked="${v === cur}" data-${key}="${v}" class="${v === cur ? 'on' : ''}">${t}</button>`).join('')}</div>`;
+        const seg = (id, label, items, cur, key) => `<div class="seg-ctl"${id ? ` id="${id}"` : ''} role="radiogroup" aria-label="${label}">${items.map(([v, t, st]) =>
+            `<button type="button" role="radio" aria-checked="${v === cur}" data-${key}="${v}"${st ? ` data-style="${st}"` : ''} class="${v === cur ? 'on' : ''}">${t}</button>`).join('')}</div>`;
         tabs.innerHTML = seg('pb-form-seg', '形', [['one', '1対1'], ['many', '1対多']], form, 'f')
-            + (form === 'one' && fresh ? seg('pb-lay-seg', '並べ方', [['grid', 'マス目'], ['board', 'ジャンル×点']], this.board ? 'board' : 'grid', 'lay') : '')
+            + (form === 'one' && fresh ? seg('pb-lay-seg', '並べ方', [['grid', 'マス目', 'territory'], ['board', 'ジャンル×点', 'board']], this.board ? 'board' : 'grid', 'lay') : '')
             + (form === 'one' && !this.board ? `<div class="pb-front-row"><span class="pb-front-k">表</span>${seg('pb-front-seg', '表に出すもの', this.FRONTS, this.frontNow(), 'front')}</div>` : '');
         // PC は見本の枠の上の切り替えの場所。スマホは書く欄の上（2026-12-29 持ち主）
         const cv = document.getElementById('creator-view'), slot = document.getElementById('cp-mode-slot');
@@ -347,6 +347,15 @@ App.PanelBoard = {
         const ans = (data && Array.isArray(data.c) ? data.c : []).filter(a => String(a ?? '').trim());
         return { ...(data || {}), type: 'multi_oral', panel: true, panelSay: true, panelQ: null,
             panels: ans.map((a, i) => ({ label: ranking ? `${i + 1}位` : '', answer: a, pts: '' })) };
+    },
+
+    // 遊ぶ時: 一覧で作った多答・ランキングも1対多のマス目で出す（2026-12-29 持ち主。保存してあるデータは書き換えない）
+    asGrid: function (q) {
+        if (!q || q.panel || !/^(multi|ranking)_/.test(q.type || '')) return q;
+        const g = this.listToMany(q, /^ranking_/.test(q.type || ''));
+        g.c = g.panels.map(p => p.answer); g.correct = g.c.slice();
+        if (q.design) g.design = { ...q.design };
+        return g;
     },
 
     // 1対1 ⇄ 1対多（今の中身は引き継ぐ。問題文は行に持っておく）

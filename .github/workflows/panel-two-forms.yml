@@ -43,6 +43,11 @@ jobs:
             node dev/tests/style_guard.js >> dev/tests/out/log.txt 2>&1 || true
             node dev/tests/ui_guard.js >> dev/tests/out/log.txt 2>&1 || true
           fi
+          if [ -f dev/tests/.tf-ci ]; then
+            kill %1 2>/dev/null; pkill -f "http.server 8765" || true; sleep 1
+            echo "=== ci" >> dev/tests/out/log.txt
+            bash dev/tests/ci.sh 2>&1 | grep -v "^OK " >> dev/tests/out/log.txt || true
+          fi
       - name: 戻す
         if: always()
         run: |
