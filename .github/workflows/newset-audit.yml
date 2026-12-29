@@ -1,0 +1,32 @@
+# 作業用（dev・main には入れない）: claude/audit-newset* に push すると撮って claude/out-newset-* に戻す
+name: Newset audit
+on:
+  push:
+    branches: ['claude/audit-newset*']
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Playwright を入れる
+        run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: 撮る
+        run: |
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          sleep 1
+          node dev/tests/newset_audit.js 2>&1 | tail -80 || true
+      - name: 撮った画面を戻す
+        run: |
+          mkdir -p nsout && cp -r dev/tests/out/newset/. nsout/
+          git config user.name "newset-audit" && git config user.email "newset-audit@users.noreply.github.com"
+          git checkout --orphan "nsout-${GITHUB_SHA::7}"
+          git rm -rq --cached . && git add nsout && git commit -qm "newset audit ${GITHUB_SHA::7}"
+          git push -q origin "HEAD:refs/heads/claude/out-newset-${GITHUB_SHA::7}"
