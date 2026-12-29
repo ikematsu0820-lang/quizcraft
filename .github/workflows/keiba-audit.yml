@@ -1,0 +1,33 @@
+# 作業用（dev・main には入れない）: claude/audit-keiba* に push すると競馬とほかの形式の作る画面を撮り、claude/out-keiba-* に戻す
+name: Keiba audit
+on:
+  push:
+    branches: ['claude/audit-keiba*']
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Playwright を入れる
+        run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: 撮る
+        run: |
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          sleep 1
+          ONLY=keiba,keiba3 node dev/tests/keiba_audit.js 2>&1 | tail -80 || true
+          [ -f dev/tests/keiba_proto.js ] && ONLY=keiba,keiba3,hb PROTO=1 TAG=after- node dev/tests/keiba_audit.js 2>&1 | tail -40 || true
+      - name: 撮った画面を戻す
+        run: |
+          mkdir -p keibaout && cp -r dev/tests/out/keiba/. keibaout/
+          git config user.name "keiba-audit" && git config user.email "keiba-audit@users.noreply.github.com"
+          git checkout --orphan "keibaout-${GITHUB_SHA::7}"
+          git rm -rq --cached . && git add keibaout && git commit -qm "keiba audit ${GITHUB_SHA::7}"
+          git push -q origin "HEAD:refs/heads/claude/out-keiba-${GITHUB_SHA::7}"
