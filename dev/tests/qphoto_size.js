@@ -7,7 +7,7 @@
 const path = require('path'); const fs = require('fs');
 const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
 const APP = 'file://' + path.resolve(__dirname, '../../index.html');
-const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
+const { chromium } = require(process.env.PLAYWRIGHT || 'playwright');
 const photo = (w, h) => 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="${w}" height="${h}" fill="#dfe7ee"/><circle cx="${w / 2}" cy="${h * 0.4}" r="${Math.min(w, h) * 0.2}" fill="#c9a58a"/></svg>`);
 const TALL = photo(600, 800), WIDE = photo(960, 640), SMALL = photo(240, 320);
 const C4 = ['長澤まさみ', '綾瀬はるか', '石原さとみ', '新垣結衣'];
@@ -24,7 +24,7 @@ const SC = [
   ['前の大きく', 52, { type: 'free_oral', q: 'この人は誰？', image: TALL }, { qImgLayout: 'big', qImgSize: 'small' }],
 ];
 (async () => {
-  const b = await chromium.launch(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {});
+  const b = await chromium.launch();
   const lines = [];
   for (const [w, h] of [[1920, 1080], [1280, 800]]) {
     const m = await b.newPage({ viewport: { width: w, height: h } });
