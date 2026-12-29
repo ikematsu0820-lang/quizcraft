@@ -49,7 +49,7 @@ const only = (process.env.CASES || 'write,keep,grid').split(',');
     await tab('host');
     for (let i = 0; i < 8; i++) {
       const st = await h.evaluate(() => App.Studio.currentStepId);
-      if (st === 2 || (App && false)) break;
+      if (st === 2) break;
       await h.evaluate(() => { const ok = [...document.querySelectorAll('#turn-order-setup button')].find(x => /順番を確定/.test(x.textContent) && !x.disabled); if (ok) ok.click(); document.getElementById('console-btn-phase-main')?.click(); });
       await h.waitForTimeout(700);
     }
