@@ -4,23 +4,26 @@
   #cp-center-head{display:flex;align-items:center}
   #cp-center-head #creator-preview-slide-tabs{margin:0 0 0 auto !important;padding:0 !important;gap:18px !important;justify-content:flex-end !important;border:none !important}
   #cp-center-head #creator-preview-slide-tabs::before{content:none !important}
-  .pp-row{display:flex;align-items:center;gap:12px;min-height:40px;margin:0}
-  .pp-row + .pp-row{margin-top:4px}
-  .pp-l{flex:0 0 96px;color:#8b8b95;font-size:var(--fs-sm);white-space:nowrap}
-  .pp-c{flex:1 1 auto;display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}
-  .pp-c .ds-chip{flex:0 0 28px}
+  .pp-row{display:flex;align-items:center;gap:10px;min-height:36px;margin:0;--btn-minh:30px}
+  .pp-row + .pp-row{margin-top:2px}
+  .pp-l{flex:0 0 72px;color:#8b8b95;font-size:var(--fs-sm);white-space:nowrap}
+  .pp-c{flex:1 1 auto;display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:nowrap}
+  #cp-right .pp-c .ds-chip{flex:0 0 28px;width:28px !important;height:28px !important;min-height:28px !important;align-self:center}
+  #cp-right .pp-c .ds-seg button{min-height:28px !important;height:28px;padding:0 8px;white-space:nowrap}
+  #cp-right .pp-c .ds-seg{flex:0 0 auto}
   .pp-val{display:flex;align-items:center;gap:6px;color:#e5e5e8;font-size:var(--fs-sm);height:32px;padding:0 4px;background:none;border:none}
   .pp-val svg{color:#8b8b95}
   #cp-right #design-subtab-body{padding:6px 12px 16px !important}
   #cp-right #design-subtab-body .ds-sec-h, #cp-right #design-subtab-body .ds-ihead{color:#e5e5e8 !important;font-size:var(--fs-sm) !important;margin:6px 0 4px !important}
   #cp-right #design-subtab-body .ds-sec + .ds-sec{margin-top:20px !important}
-  #cp-right .rp-tile{border:none !important;box-shadow:none !important;min-height:40px !important;height:40px !important;padding:0 6px !important;background:#1d1d22 !important;color:#c9c9cf !important}
+  #cp-right .rp-tile{white-space:nowrap;border:none !important;box-shadow:none !important;min-height:40px !important;height:40px !important;padding:0 4px !important;background:#1d1d22 !important;color:#c9c9cf !important}
   #cp-right .rp-tile.on{background:#2c2c33 !important;color:#fff !important}
   #cp-right .rp-tile .rp-tile-sub{display:none !important}
   #cp-right button[data-fx-key], #cp-right button[data-timer-style], #cp-right button[data-bridge-style]{background:#1d1d22 !important;color:#c9c9cf !important;padding:0 4px !important;height:40px}
   #cp-right button[data-fx-key][aria-pressed="true"], #cp-right button[data-timer-style][aria-pressed="true"], #cp-right button[data-bridge-style][aria-pressed="true"]{background:#2c2c33 !important;color:#fff !important}
   #cp-right [data-logo-pick], #cp-right [data-bgimg-pick], #cp-right .ds-qbg-pick{border:none !important;background:#222228 !important;height:32px !important;min-height:32px !important;width:auto !important;padding:0 12px !important}
   #cp-right .rv-flag small, #cp-right label small{display:none !important}
+  #cp-right .rv-flag{display:flex !important;width:100%}
   #cp-right #design-look-details{display:none !important}
   #cp-right .rp-head{color:#8b8b95 !important}
   `;
@@ -54,6 +57,7 @@
       body.querySelectorAll('p').forEach(p => { if (/^※|空欄で|は、|できます|ます。/.test(p.textContent.trim())) p.remove(); });
       body.querySelectorAll('.rule-adv-note').forEach(p => p.remove());
       body.querySelectorAll('b + span').forEach(s => { if (/時$|瞬間$/.test(s.textContent.trim())) s.remove(); });
+      body.querySelectorAll('b').forEach(b => { if (b.textContent.trim() === '正解発表') { const p = b.parentElement; if (p && p.children.length <= 2) p.remove(); else b.remove(); } });
       body.querySelectorAll('span').forEach(s => { if (/^番組ロゴやスポンサー/.test(s.textContent.trim())) s.remove(); });
       body.querySelectorAll('input[type=text]').forEach(i => { if (/^すみに出す|^空欄なら/.test(i.placeholder)) i.placeholder = ''; });
       // 4 文字（図の切り替え）にも名前を左に
@@ -75,11 +79,14 @@
         if (ctl.tagName === 'SELECT') node = selToCtl(ctl);
         else if (ctl.tagName === 'BUTTON' && ctl.dataset.colorSwatchKey) { node = document.createElement('button'); node.className = 'ds-chip'; node.style.background = ctl.style.background || getComputedStyle(ctl).backgroundColor; }
         else node = ctl;
-        cell.replaceWith(row(label, [node]));
+        const sec = cell.closest('.ds-sec'); const h = sec && sec.querySelector('.ds-sec-h'); const ht = h ? h.textContent.trim() : '';
+        let lb = label; if (ht && lb.startsWith(ht)) lb = lb.slice(ht.length).replace(/^の/, ''); else if (ht && lb.startsWith(ht.replace(/文$/, ''))) lb = lb.slice(ht.replace(/文$/, '').length).replace(/^の/, '');
+        cell.replaceWith(row(lb || label, [node]));
       });
+      body.querySelectorAll('[data-bgimg-pick]').forEach(b => { let c = b; while (c.parentElement && !c.parentElement.querySelector(':scope > span, :scope > div > span') && c.parentElement !== body) c = c.parentElement; const box = c.parentElement && c.parentElement !== body ? c.parentElement : c; if (box.closest('.pp-row')) return; const lab = [...box.querySelectorAll('span')].find(x => x.textContent.trim() === '背景画像'); if (lab) { box.replaceWith(row('画像', [b])); } });
       // 画像を選ぶ（背景画像）とこの問題だけの背景
       body.querySelectorAll('.ds-qbg-label').forEach(l => { const p = l.parentElement; const b = p && p.querySelector('.ds-qbg-pick'); if (b) p.replaceWith(row('この問題だけ', [b])); });
-      body.querySelectorAll('#design-grid-config-btn').forEach(b => { const t = (b.querySelector('span') || {}).textContent || '自動'; b.replaceWith(row('配置', val(t))); });
+      body.querySelectorAll('#design-grid-config-btn').forEach(b => { const sp = b.querySelectorAll('span'); const t = (sp.length ? sp[sp.length - 1].textContent : '') || '自動'; b.replaceWith(row('配置', val(t))); });
       body.querySelectorAll('select').forEach(sel => { if (sel.closest('.pp-row')) return; sel.replaceWith(selToCtl(sel)); });
       // 名前のない包みの行（div:has(> .pp-row)）を縦に
       body.querySelectorAll('div').forEach(d => { if ([...d.children].some(c => c.classList.contains('pp-row')) && !d.classList.contains('pp-c')) { d.style.display = 'block'; d.style.margin = '0'; } });
