@@ -75,7 +75,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     await d.evaluate(() => { const di = document.querySelector('#creator-outside-opts .cr-ndate'); if (di) di.showPicker = () => {}; });
     await d.evaluate(() => document.querySelector('#creator-outside-opts .cr-nkind button[data-k="date"]')?.click()); await d.waitForTimeout(300);
     await d.evaluate(() => { const di = document.querySelector('#creator-outside-opts .cr-ndate'); di.value = '2026-03-15'; di.dispatchEvent(new Event('change', { bubbles: true })); }); await d.waitForTimeout(200);
-    const pc1 = `${await vis('#creator-text-answer') ? '欄' : '-'}/${await vis('#creator-outside-opts .cr-ndate') ? 'カレンダー' : '-'}/${await d.evaluate(() => document.getElementById('creator-text-answer').value)}/${await d.evaluate(() => window.App.Data.currentConfig.scoreType)}`;
+    const pc1 = `${await vis('#creator-text-answer') ? '欄' : '-'}/${await vis('#creator-outside-opts .cr-ndate') ? 'カレンダー' : '-'}/${await d.evaluate(() => document.getElementById('creator-text-answer').value)}/${await d.evaluate(() => window.App.Data.currentConfig.scoreType)}/${await d.evaluate(() => { const t = document.querySelector('[data-rp="scoreType"].on'); return t ? t.textContent.trim() : '-'; })}`;
     await d.screenshot({ path: `${OUT}/near-minus-pc.png` });
     out.push(`pc ${pc0} -> ${pc1}`);
     await ctx.close();

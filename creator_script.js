@@ -591,6 +591,9 @@ App.CreatorScript = {
         const c = window.App.Data.currentConfig;
         if (!c || !c.nearPin || c.scoreType === 'diff') return;
         c.scoreType = 'diff';
+        // PCは横にルールが出ているので描き直す
+        const C = window.App.Creator;
+        if (C && C.renderRulesSection) { try { C.renderRulesSection(); } catch (e) { /* noop */ } }
         if (window.App.Ui && window.App.Ui.showToast) window.App.Ui.showToast('配点を「差で点」にしました');
     },
     // 切り替えに合わせて欄を出し分ける
