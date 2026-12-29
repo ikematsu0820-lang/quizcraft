@@ -67,7 +67,7 @@ const POOL = () => {
     // ---- セットのサウンド（作る画面）----
     for (const type of ['choice', 'free']) {
       const ctx = await ctxOf(W, H, sp); const p = await ctx.newPage();
-      p.on('pageerror', e => console.log('ERR', k, type, e.message.slice(0, 160)));
+      p.on('pageerror', e => console.log('ERR', k, type, e.message.slice(0, 160))); p.on('console', m => { if (/^W /.test(m.text())) console.log(m.text()); });
       try {
         await p.goto(APP); await p.waitForTimeout(1000);
         await p.evaluate(POOL);
@@ -78,6 +78,7 @@ const POOL = () => {
           await p.evaluate(() => { const n = document.getElementById('cm-bar-new') || document.getElementById('cm-add-btn'); if (n && n.getClientRects().length) n.click(); }); await p.waitForTimeout(900);
           await p.evaluate(() => window.App.CreatorMobile.openSheet('design', 'fx')); await p.waitForTimeout(900);
           await shot(p, `${k}-${type}-fx`);
+          if (type === 'choice') { await p.evaluate(() => window.App.CreatorMobile.openSheet('design', 'look')); await p.waitForTimeout(900); await shot(p, `${k}-${type}-look`); await p.evaluate(() => window.App.CreatorMobile.openSheet('design', 'fx')); await p.waitForTimeout(900); }
           await p.evaluate(() => document.querySelector('#cm-sheet .design-subtab-btn[data-tab="sound"]')?.click()); await p.waitForTimeout(600);
           await shot(p, `${k}-${type}-set`);
           report[`${k}-${type}-set`] = await p.evaluate(dump, '#cm-sheet');
