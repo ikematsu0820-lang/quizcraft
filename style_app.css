@@ -1123,6 +1123,9 @@ html:has(body.cs-on), body.cs-on { overscroll-behavior-y: none; }
     #creator-view.cp-on #cp-right .ds-pick { display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 4px; background: none; border: none; color: var(--qc-text, #e5e5e8); font-size: var(--fs-sm); cursor: pointer; }
     #creator-view.cp-on #cp-right .ds-pick svg { flex: none; color: var(--qc-sub, #8b8b95); }
     #creator-view.cp-on #cp-right #ds-reveal .rp-row { margin: 0 0 2px; min-height: 36px; gap: 10px; }
+    #creator-view.cp-on #cp-right #ds-reveal .rv-flag { width: 100%; }
+    #creator-view.cp-on #cp-right .ds-sec-look .csp-head { padding: 0; margin: 12px 0 6px; color: var(--qc-sub, #8b8b95); }
+    #creator-view.cp-on #cp-right .ds-seg.cs-seg:not(.cs-grid):has(> button:nth-child(4)) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
     #creator-view.cp-on #cp-right { --ds-sw-bd: 1px solid rgba(255, 255, 255, 0.08); --ds-bd: none; --ds-btn-bg: #222228; --ds-on-bg: #2c2c33; --ds-on-c: #fff; }
 
     /* 右は デザイン・ルールだけ。問題ごとの設定（シャッフル・解説など）とまとめ作成は中央の下 */

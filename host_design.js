@@ -250,7 +250,9 @@ App.Design = {
         let secSel = null; // PC: いま描いている区切り（問題文・選択肢・共通の背景）
         const SEC_TITLES = () => ({ question: '問題文', qtitle: 'タイトル', choices: choicesLabel, background: '共通の背景', reveal: '正解発表' });
         // 見出しと重なる言葉を削る（「問題文」の下の「問題枠」→「枠」、「選択肢」の下の「選択肢の高さ」→「高さ」）
-        const shortLabel = (label) => {
+        const shortLabel = (label0) => {
+            // 呼び名を「文字」の行とそろえる（文字色→色、サイズ→大きさ）
+            const label = label0 === '文字色' ? '色' : String(label0).replace(/サイズ$/, '大きさ');
             const t = secSel ? SEC_TITLES()[secSel] : '';
             if (!t) return label;
             for (const h of [t, t.replace(/文$/, '')]) {
@@ -533,7 +535,7 @@ App.Design = {
                             [`${choicesLabel}枠`, 'cBorderColor'],
                             [`${choicesLabel}背景`, 'cBgColor'],
                         ])}
-                        <div style="display:flex; gap:6px; margin-top:8px;">
+                        ${pcRows ? dsRow('配置', `<button type="button" id="design-grid-config-btn" class="ds-pick"><span id="design-grid-summary">${gridSummary()}</span>${chev}</button>`) : `<div style="display:flex; gap:6px; margin-top:8px;">
                             <button type="button" id="design-grid-config-btn" style="
                                 flex:1; min-width:0; padding:6px 6px; background:var(--ds-btn-bg, #1b1b20); border:var(--ds-bd, 1px solid #3a3a42);
                                 border-radius:8px; color:#fff; font-size:var(--fs-sm); cursor:pointer;
@@ -542,7 +544,7 @@ App.Design = {
                                 <span>${choicesLabel}の配置</span>
                                 <span id="design-grid-summary" style="color:#c9a24a; font-weight:400;">${gridSummary()}</span>
                             </button>
-                        </div>
+                        </div>`}
                         ${isPanel ? '' : `<div style="display:flex; gap:6px; margin-top:8px;">
                             ${miniSelect(`${choicesLabel}の高さ`, 'cHeight', [{ v: '', t: '標準' }, { v: 'fill', t: '目いっぱい' }])}
                         </div>`}
