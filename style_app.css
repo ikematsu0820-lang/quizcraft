@@ -1348,3 +1348,8 @@ body.cs-popping { overflow: hidden; }
 /* PCの元に戻すの帯: 一覧の下の端に重ねる（出ても一覧が縮まない。下からの位置は creator_desktop.js showUndo） */
 #creator-view.cp-on #cp-left { position: relative; }
 #creator-view.cp-on #cp-left > .cp-undo { position: absolute; left: 16px; right: 16px; z-index: 5; margin: 0; background: var(--qc-s3); }
+
+/* 浮いた表の小さな盤 — 2列以上の時、どこを書いているか（creator_script.js miniMap）。番号は左上に小さく、作る画面だけ */
+.csp-map { display: grid; gap: 3px; width: var(--csp-map-w, 200px); max-width: calc(100% - 32px); margin: 4px 16px 6px; }
+.csp-map i { position: relative; height: 22px; border-radius: 4px; background: #1b1b20; color: #6b6b74; font: 400 10px/1 var(--cs-body); font-style: normal; padding: 2px 3px; box-sizing: border-box; cursor: pointer; }
+.csp-map i.on { background: var(--cs-gold); color: #1a1408; }

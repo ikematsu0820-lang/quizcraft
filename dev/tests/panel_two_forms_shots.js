@@ -115,6 +115,9 @@ const MULTI = ['トヨタ', 'ソニー', 'ホンダ', '日立', 'ユニクロ', 
     });
     await c.evaluate(() => document.getElementById('question-text')?.scrollIntoView({ block: 'start' }));
     await shot('c01-choice', dev === 'sp');
+    const setGrid = async (r, k) => { await c.evaluate(([r, k]) => { const a = document.getElementById('ig-rows'), b = document.getElementById('ig-cols'); if (!a || !b) return; a.value = r; b.value = k; b.dispatchEvent(new Event('change', { bubbles: true })); }, [r, k]); await c.waitForTimeout(600); };
+    if (TAG === 'new') { await setGrid(2, 2); await c.evaluate(() => document.querySelectorAll('#creator-form-container .choice-text-input')[1]?.focus()); await c.waitForTimeout(400); await c.evaluate(() => document.getElementById('question-text')?.scrollIntoView({ block: 'start' })); await shot('c05-choice-2x2', dev === 'sp');
+      if (dev === 'sp') { await c.evaluate(() => document.querySelectorAll('#ig-wrap .pbg-cell[data-i]')[2]?.click()); await c.waitForTimeout(700); await shot('c06-choice-2x2-pop'); await closePop(); await c.waitForTimeout(400); } }
     log.push(`${dev} 択一の配置のボタン: ${await c.evaluate(() => [...document.querySelectorAll('.grid-layout-btn')].filter(e => e.offsetParent).length)} 盤=${await c.evaluate(() => !!document.querySelector('.lay-mini'))}`);
     if (dev === 'sp') {
       await c.evaluate(() => document.querySelector('#creator-view .choice-row')?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })));
@@ -137,6 +140,7 @@ const MULTI = ['トヨタ', 'ソニー', 'ホンダ', '日立', 'ユニクロ', 
     });
     await c.evaluate(() => document.getElementById('question-text')?.scrollIntoView({ block: 'start' }));
     await shot('s01-sort', dev === 'sp');
+    if (TAG === 'new') { await c.evaluate(() => { const a = document.getElementById('ig-rows'), b = document.getElementById('ig-cols'); if (a && b) { a.value = 2; b.value = 2; b.dispatchEvent(new Event('change', { bubbles: true })); } }); await c.waitForTimeout(600); await c.evaluate(() => document.getElementById('question-text')?.scrollIntoView({ block: 'start' })); await shot('s02-sort-2x2', dev === 'sp'); }
     log.push(`${dev} 並べ替えの配置のボタン: ${await c.evaluate(() => [...document.querySelectorAll('.grid-layout-btn')].filter(e => e.offsetParent).length)}`);
     await ctx.close();
   }

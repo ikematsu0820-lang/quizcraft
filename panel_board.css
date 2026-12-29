@@ -311,6 +311,11 @@ textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
     border: none; border-radius: 8px; background: #09090b; box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.85); color: #55555e; cursor: pointer; overflow: hidden;
 }
 .pbg-num .pbg-cell { aspect-ratio: 1 / 1; min-height: 0; }
+/* 作る画面の番号はマスの左上に小さく — どこを書いているかの目印（2026-12-29 持ち主。遊ぶ画面には出さない）。字はマスの主役 */
+.pbg-num .pbg-cell { position: relative; }
+.pbg-num .pbg-cell > b { position: absolute; top: 3px; left: 5px; font-size: var(--fs-xs); line-height: 1; color: #6b6b74; }
+.pbg-num .pbg-cell.has > b { color: #8b8b95; }
+.pbg-num .pbg-cell > span { font-size: var(--fs-sm); white-space: normal; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; padding-top: 6px; }
 .pbg-cell b { font-family: ui-monospace, Menlo, monospace; font-size: var(--fs-sm); font-weight: 500; color: #8b8b95; }
 .pbg-cell span { max-width: 100%; font-size: var(--fs-xs); line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pbg-cell.part { background: #141418; box-shadow: none; }
@@ -363,6 +368,10 @@ textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
 .pb-style-lbl { color: var(--qc-sub, #8b8b95); font-size: var(--fs-sm); }
 .pb-style-tabs .seg-ctl { display: flex; }
 .pb-style-tabs .seg-ctl button { flex: 1 1 0; min-height: 40px; font-size: var(--fs-sm); cursor: pointer; }
+/* 1対1 の「表」— 表に出すもの（なし／A／問題文）。名前は左に小さく */
+.pb-front-row { display: flex; align-items: center; gap: 10px; }
+.pb-front-row .pb-front-k { flex: 0 0 auto; color: #8b8b95; font-size: var(--fs-sm); }
+.pb-front-row .seg-ctl { flex: 1 1 auto; }
 /* 順位予想の切り替え — 名前の長さに合わせて幅を分ける（「ヒット＆ブロー」が切れていた） */
 #creator-view #rank-style-tabs .rp-seg button { flex: 1 1 auto; }
 /* 順位予想の予想: 券種（rank_pick.js renderBetPick）— 切り替えの下に縦に並べる */
@@ -462,3 +471,12 @@ textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
 .rl-add-t { margin-top: 2px; }
 .rl-ans-row { display: flex; align-items: center; gap: 10px; }
 .rl-ans-row select { flex: 1; min-width: 0; padding: 8px 10px; border: 0; border-radius: 8px; background: var(--qc-s2); color: var(--qc-text); font-size: var(--fs-md); }
+
+/* 択一・並べ替えの書く画面の縦×横と小さな盤（item_grid.js）— パネルの盤と同じ見え方 */
+#ig-wrap { margin: 0 0 10px; }
+#ig-wrap .pbg-size-n.ig-short { color: var(--qc-bad, #ef4444); }
+#ig-wrap .ig-grid { margin: 0 0 4px; }
+#ig-wrap .ig-grid[hidden] { display: none; }
+#ig-wrap .pbg-cell { aspect-ratio: auto; height: 52px; }
+#creator-view:not(.cm-on) #ig-wrap .pbg-cell { height: 40px; }
+#ig-wrap .ig-empty { cursor: default; }
