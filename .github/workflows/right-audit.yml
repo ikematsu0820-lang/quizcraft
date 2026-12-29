@@ -22,8 +22,8 @@ jobs:
         run: |
           python3 -m http.server 8765 >/dev/null 2>&1 &
           sleep 1
-          node dev/tests/right_audit.js 2>&1 | tail -80 || true
-          [ -f dev/tests/right_proto.js ] && PROTO=1 TAG=after- node dev/tests/right_audit.js 2>&1 | tail -40 || true
+          [ -f dev/tests/right_proto.js ] || node dev/tests/right_audit.js 2>&1 | tail -80 || true
+          [ -f dev/tests/right_proto.js ] && ONLY=free,choice,panel PROTO=1 TAG=after- node dev/tests/right_audit.js 2>&1 | tail -40 || true
       - name: 撮った画面を戻す
         run: |
           mkdir -p rightout && cp -r dev/tests/out/right/. rightout/
