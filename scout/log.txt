@@ -1,0 +1,69 @@
+=== set_send
+bar=問題作成|保存|まとめ作成|他セットから追加
+pickbtn=選ぶ
+ins-shown=true
+newno=Q3
+newno2=Q4
+order=スポーツ1？,スポーツ2？,間1？,間2？,スポーツ3？
+endno=Q6
+merge=早押し 芸能|ロゴの当てっこ|数字で振り返る|陣取り 魚
+picked=2問/2
+dest=早押し 芸能|ロゴの当てっこ|数字で振り返る|陣取り 魚
+copy: k1=芸能1？,芸能2？,スポーツ2？,間1？ keepOld=true look=night/@img:0 img=1
+meta k1=4
+cur after copy=スポーツ1？,スポーツ2？,間1？,間2？,スポーツ3？ picking=false
+gobtn=ロゴの当てっこへ移す
+move: k2=(画像):free_written,スポーツ1？:free_written cur=スポーツ2？,間1？,間2？,スポーツ3？
+saved kc=スポーツ2？,間1？,間2？,スポーツ3？
+territory=鮪:0,スポーツ2？:-
+pickbar=別のセットへ|削除
+bulkdel=間1？,スポーツ3？ band=2問を削除しました
+undo all=true
+band after other click=true
+band 3.6s=shown 4.3s=gone
+pc ins=true
+pc no=Q2
+pc order=スポーツ1？,PC間？,スポーツ2？,スポーツ3？ next=Q3
+pc send=別のセットへ（1問）
+pc band=absolute:Q1「スポーツ1？」を削除 list=同じ高さ
+pc undo=スポーツ1？,PC間？,スポーツ2？,スポーツ3？
+set send all ok
+=== creator_script
+data: [["free_oral","日本一高い山は？","富士山","",""],["free_oral","日本一長い川は？","信濃川","",""],["free_oral","日本一大きい湖は？","琵琶湖","",""],["free_oral","「ふじさん」を漢字で書くと？","富士山、不二山","",""]]
+no answer count: 4 | focus: cs-a cs-shake
+edit head: 問題一覧 Q2 上へ 下へ | q: 日本一長い川は？
+after edit: [["free_oral","日本一高い山は？","富士山","",""],["free_oral","日本一長い川は？","信濃川（千曲川）","地理","長さは367km"],["free_oral","日本一大きい湖は？","琵琶湖","",""],["free_oral","「ふじさん」を漢字で書くと？","富士山、不二山","",""]] | page: false
+deleted: 3 Q1「日本一高い山は？」を削除しました
+undone: 日本一高,日本一長,日本一大,「ふじさ
+saved: 日本一クイズ:4
+pc on: false
+=== list_keep_pos
+free: 完了=同じ ‹=同じ 上へ2回=Q22の場所に見える | choice: 完了=同じ ‹=同じ 上へ2回=Q22の場所に見える
+=== design_sizes
+司会390 小さい=0 | モニター16:10 上下=同じ(40) | スペース=押した | PC択一 幅=760以下 | キー2=B利根川 | 375送信=画面の中 | 入った行の線=なし | カード名=15px以上 | 司会パネル390 小さい=0 | パネル列=3
+=== cm_double_tap
+2回: 写し0・入力・…1 | 戻ってすぐ: 写し0・入力・…1 | 戻る: 写し0・一覧・…1
+=== creator_reset
+前: bulk/wrong/書く欄なし | 次のセット: home/main/書く欄 | 開いたセット: home/main/書く欄
+=== creator_open_other
+A編集中: 欄「年上なのは？」見出し「見出しA」未保存=false | Bを開く: 欄「」見出し「」未保存=false | 書きかけのあとA: 欄「」見出し「」未保存=false
+=== mode_tabs
+multi_group: 通常* ランキング | 左へ払う 通常 ランキング* | 右へ払う 通常* ランキング | 書いた question-text | 確かめ  | 通常 ランキング* 消えた false | 戻す(確かめ false) 通常* ランキング 戻った true
+card_game: ドボン* カウントアップ | 左へ払う ドボン カウントアップ* | 右へ払う ドボン* カウントアップ | 書いた question-text | 確かめ 保存して切り替え/消して切り替え/やめる | ドボン カウントアップ* 消えた true | 戻す(確かめ false) ドボン* カウントアップ 戻った true
+panel_quiz: 問題が表* ヒントが表 答えを開ける | 左へ払う 問題が表 ヒントが表* 答えを開ける | 右へ払う 問題が表* ヒントが表 答えを開ける | 書いた question-text | 確かめ  | 問題が表 ヒントが表* 答えを開ける 消えた false | 戻す(確かめ false) 問題が表* ヒントが表 答えを開ける 戻った true
+important: 1744（上限 1744）
+sizeOff: 104（上限 104）
+heavy: 112（上限 112）
+universal: 9（上限 9）
+popup: 0（上限 0）
+emoji: 0（上限 0）
+oldWord: 0（上限 0）
+please: 40（上限 40）
+can: 5（上限 5）
+polite: 58（上限 58）
+long: 26（上限 26）
+lineBtn: 63（上限 63）
+dashed: 12（上限 12）
+leftLine: 0（上限 0）
+grad: 69（上限 69）
+dupSel: 97（上限 97）
