@@ -5918,8 +5918,21 @@ body:has(.qd-ov, .im-ov) :is(#unified-toggle-container, #test-nav, #test-subnav,
 .ps-opt.on { border-color: #c9a24a !important; background: linear-gradient(135deg, rgba(201, 162, 74, 0.16), rgba(201, 162, 74, 0.06)) !important; box-shadow: 0 0 0 1px #c9a24a inset !important; }
 .ps-opt.on .ps-opt-label { color: #dcc078 !important; }
 .ps-opt.on::after { content: "\2713"; position: absolute; top: 8px; right: 10px; width: 20px; height: 20px; border-radius: 50%; background: #c9a24a; color: #1a1205; font-size: var(--fs-sm); font-weight: 400; line-height: 20px; text-align: center; }
-/* PC: 場面の切り替え（タイトル／第○問／問題／正解／結果）は、右でデザインを開いている時だけ（置き場所はプレビューの上 — creator_desktop.js placeSlideTabs） */
-#creator-view.cp-on:not(.cp-design) #creator-preview-slide-tabs { display: none !important; }
+/* PC: 場面の切り替え（タイトル／第○問／問題／正解／結果）は、右でデザインを開いている時だけ（置き場所は小さなモニターの左 — creator_desktop.js placeSlideTabs） */
+#creator-view.cp-on.cp-rules #creator-preview-slide-tabs { display: none !important; }
+/* PC: 右上の隅の小さなモニター（本番と同じ描画）。押すと画面の上に大きく重ねる（#cp-big）— 2026-12-29 持ち主
+   問題を書く時は書く欄を横いっぱいに。タイトル・第○問・正解・結果の場面は中央が16:9の枠になるので、絵は隠して場所だけ空けておく */
+#cp-thumb { display: none; }
+#creator-view.cp-on #cp-center-head { align-items: flex-end; }
+#creator-view.cp-on #cp-thumb { display: block; flex: 0 0 auto; width: 160px; margin: 0 0 0 20px; padding: 0; border: none; border-radius: 8px; background: transparent; cursor: zoom-in; }
+#creator-view.cp-on.cp-rules #cp-thumb { margin-left: auto; }
+#creator-view.cp-on.cp-design #cp-thumb { visibility: hidden; }
+#cp-thumb:hover .cm-stage { filter: brightness(1.15); }
+:is(#cp-thumb, #cp-big) .cm-stage * { pointer-events: none; }
+@media (min-width: 1600px) { #creator-view.cp-on #cp-thumb { width: 208px; } }
+#cp-big { position: fixed; inset: 0; z-index: 2100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; background: rgba(0, 0, 0, 0.85); cursor: zoom-out; }
+#cp-big-frame { width: min(92vw, calc((100vh - 120px) * 16 / 9)); }
+.cp-big-close { margin: 0; min-height: 36px; padding: 0 16px; border: none; border-radius: 8px; background: var(--qc-s2); color: var(--qc-text); font-size: var(--fs-sm); font-weight: 400; cursor: pointer; }
 /* まとめて入力: 書き方の見本（行ごとの意味を色分け）と、1問目の読み取り */
 .bulk-guide { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
 .bulk-guide span { display: inline-flex; align-items: baseline; gap: 6px; padding: 3px 8px; border-radius: 6px; font-size: 0.72rem; color: #e5e5e8; background: #222228; }
