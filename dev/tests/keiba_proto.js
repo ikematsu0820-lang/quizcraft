@@ -28,7 +28,10 @@ window.__keibaProto = function () {
 #creator-view:not(.cm-on) #creator-choices-list.kp-2col { display: grid !important; grid-template-columns: 1fr 1fr; column-gap: 12px; row-gap: 6px; align-content: start; }
 #creator-view:not(.cm-on) #creator-choices-list.kp-2col .sort-row { margin: 0 !important; min-width: 0; }
 #creator-view:not(.cm-on) #creator-choices-list.kp-2col .sort-rank-box { width: 28px !important; height: 28px !important; font-size: var(--fs-sm) !important; }
-#creator-view:not(.cm-on) #creator-choices-list.kp-2col .sort-text-input { font-size: var(--fs-md) !important; min-width: 0; }
+#creator-view:not(.cm-on) #creator-choices-list.kp-2col .sort-row { min-height: 34px !important; height: 34px; padding-top: 0 !important; padding-bottom: 0 !important; }
+#creator-view:not(.cm-on) #creator-choices-list.kp-2col .sort-row > * { margin-top: 0 !important; margin-bottom: 0 !important; }
+#creator-view:not(.cm-on) #creator-choices-list.kp-2col .sort-text-input { font-size: 15px !important; line-height: 1.3 !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis; height: 28px !important; min-height: 0 !important; padding-top: 4px !important; padding-bottom: 0 !important; min-width: 0; flex: 1 1 auto; }
+#creator-view:not(.cm-on) #creator-choices-list.kp-2col :is(.sort-row > div, .sort-row > span):has(.sort-text-input) { min-height: 0 !important; height: 34px; padding-top: 3px !important; padding-bottom: 3px !important; display: flex; align-items: center; }
 `;
     document.head.appendChild(st);
   }
@@ -68,7 +71,11 @@ window.__keibaProto = function () {
   // 6 シャッフルは1行（名前とスイッチ）
   const chk = document.getElementById('sort-shuffle-chk');
   const lb = chk && chk.closest('label');
-  if (lb && pc) { lb.style.flexWrap = 'nowrap'; lb.style.flexDirection = 'row'; lb.style.width = 'auto'; [...lb.children].forEach(c => { c.style.margin = '0'; }); }
+  if (pc) {
+    const w2 = document.createTreeWalker(cv, NodeFilter.SHOW_TEXT); let t2; const hits = [];
+    while ((t2 = w2.nextNode())) if (t2.textContent.trim() === '候補をシャッフル') hits.push(t2.parentElement);
+    hits.forEach(el => { let L = el.closest('label') || el.parentElement; for (const x of [L, L.parentElement]) { if (!x) continue; x.style.setProperty('display', 'flex', 'important'); x.style.setProperty('flex-direction', 'row', 'important'); x.style.setProperty('flex-wrap', 'nowrap', 'important'); x.style.setProperty('align-items', 'center', 'important'); x.style.setProperty('gap', '8px', 'important'); } el.style.setProperty('margin', '0', 'important'); el.style.setProperty('display', 'inline', 'important'); });
+  }
   // 2 券種と倍率を1つの一覧に（候補の下・シャッフルの上）
   let blk = document.getElementById('kp-bets');
   if (!blk) { blk = document.createElement('div'); blk.id = 'kp-bets'; }
