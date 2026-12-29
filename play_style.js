@@ -192,6 +192,7 @@ App.PlayStyle = {
         // 「全員で手書き」を選んだのに、初回の自動の早押し提案で上書きされないように
         conf._oneOnOneSuggestedFor = preset.type || C.currentType;
         conf._playStyle = preset.id;
+        if (C.ensureNearKindPc) C.ensureNearKindPc();
         if (C.renderRulesSection) C.renderRulesSection();
         // 形式の札（左上「数字予想・0問」など）も、遊び方を決めた後の設定で描き直す（前は「一問一答」のままだった）
         try { if (C.renderList) C.renderList(); } catch (e) { /* noop */ }

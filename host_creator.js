@@ -1218,6 +1218,14 @@ window.App.Creator = {
     // 「＋ ◯◯を追加」— 足した欄に入力を移す（前は押しても欄が増えるだけで、もう一度押して選んでいた F6）
     // 数字予想の「数字／日付」（PC）— 正解の欄の前に切り替え。日付はカレンダーで選び、正解の欄に「3月15日」で入れる（2026-12-29 持ち主）
     //   正解の欄（#creator-text-answer）はそのまま保存に使う。日付の間は欄を隠してカレンダーを出す
+    // 遊び方を選ぶ前に書く画面が描かれるので、数字予想に決まった後で切り替えを足す（play_style.js start）
+    ensureNearKindPc: function () {
+        if (!(window.App.Data.currentConfig || {}).nearPin) return;
+        const inp = document.getElementById('creator-text-answer');
+        const wrap = inp && inp.closest('label');
+        if (!wrap || wrap.querySelector('.cr-nkind')) return;
+        this.nearKindPc(wrap, inp);
+    },
     nearKindPc: function (wrap, inp) {
         const RE = window.App.RuleEngine, CS = window.App.CreatorScript || {};
         const lbl = wrap.querySelector('span');
