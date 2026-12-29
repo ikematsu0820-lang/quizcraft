@@ -5,6 +5,17 @@ const FAKEFB = path.resolve(__dirname, '../fakefb.js');
 const OUT = path.join(__dirname, 'out', 'newset'); fs.mkdirSync(OUT, { recursive: true });
 const { chromium } = require(process.env.PLAYWRIGHT || 'playwright');
 const report = {};
+const PROTO = !!process.env.PROTO; const TAG = PROTO ? 'after-' : '';
+const proto = () => {
+  const st = document.createElement('style');
+  st.textContent = `#saved-items-view #dash-new-set .item-chev svg, #saved-items-view .dash-folder .item-chev svg { color: #4b4b55 !important; }
+  #saved-items-view #dash-new-set, #saved-items-view .dash-folder { border-radius: 0 !important; }`;
+  document.head.appendChild(st);
+  const fix = () => { const a = document.querySelector('#saved-items-view .dashboard-list-area'); const n = document.getElementById('dash-new-set'); const bar = document.getElementById('dash-folder-bar');
+    if (a && n && bar && !bar.hidden && bar.parentNode === a && n.compareDocumentPosition(bar) & Node.DOCUMENT_POSITION_FOLLOWING) a.insertBefore(bar, n);
+    document.querySelectorAll('#dash-set-list > p').forEach(x => { if (/該当するデータ/.test(x.textContent)) x.remove(); }); };
+  new MutationObserver(fix).observe(document.body, { childList: true, subtree: true }); fix();
+};
 const mkSets = (n) => {
   window.App.State.currentShowId = 'S'; localStorage.setItem('qc_meta_bf1_S', '1');
   const mk = (k, t, f, type) => { const set = { title: t, createdAt: Date.now() - k.length * 1000, config: { mode: 'normal' }, questions: [{ type: type || 'choice', q: 'どっち', c: ['出前', 'コンビニ'], correct: [1] }, { type: type || 'choice', q: 'どっち2', c: ['A', 'B'], correct: [0] }], ...(f ? { folder: f } : {}) };
@@ -29,7 +40,8 @@ const styleOf = () => {
     p.on('pageerror', e => console.log('ERR', w, e.message));
     await p.route(/gstatic|googleapis\.com\/(?!css)|jsdelivr/, r => r.abort());
     await p.goto(APP); await p.waitForTimeout(900);
-    const shot = async (name) => { await p.waitForTimeout(250); await p.screenshot({ path: path.join(OUT, `${name}-${w}x${h}.png`) }); };
+    if (PROTO) await p.evaluate(proto);
+    const shot = async (name) => { await p.waitForTimeout(250); await p.screenshot({ path: path.join(OUT, `${TAG}${name}-${w}x${h}.png`) }); };
     // メニュー（比べる用）
     await p.evaluate(() => { window.App.State.currentShowId = 'S'; localStorage.setItem('qc_meta_bf1_S', '1'); window.App.Dashboard.enter(); }); await p.waitForTimeout(800);
     await shot('menu');
@@ -56,6 +68,7 @@ const styleOf = () => {
     await p.evaluate(() => { window.App.State.reuseRoomId = 'TEST-1111'; window.App.Dashboard.openSavedItems(); }); await p.waitForTimeout(1100);
     R.reuse = await p.evaluate(styleOf); await shot('saved-reuse');
     await p.evaluate(() => { window.App.State.reuseRoomId = null; });
+    if (PROTO) { await ctx.close(); continue; }
     // 押した後
     await p.evaluate(() => window.App.Dashboard.openSavedItems()); await p.waitForTimeout(1000);
     await p.click('#dash-new-set'); await p.waitForTimeout(900); await shot('after-press');
@@ -84,7 +97,7 @@ const styleOf = () => {
     await shot('end-confirm-other');
     await ctx.close();
   }
-  fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify(report, null, 1));
+  fs.writeFileSync(path.join(OUT, TAG + 'report.json'), JSON.stringify(report, null, 1));
   console.log(JSON.stringify(report).slice(0, 3000));
   await b.close();
 })();
