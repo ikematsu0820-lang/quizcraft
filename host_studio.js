@@ -4546,7 +4546,7 @@ App.Studio = {
                 const fold = !!(RPk && RPk.isKeiba && RPk.isKeiba(q));
                 const shownTop = fold ? top.slice(0, 3) : top;
                 const names = (l) => l.map(ix => this._esc(q.c[ix])).join('・');
-                const foldRow = (fold && top.length > 3 ? `<div class="hc-choice"><b>4${unit}〜</b><span>${names(top.slice(3))}</span></div>` : '')
+                const foldRow = (fold && top.length > 3 ? `<div class="hc-choice"><b>4〜</b><span>${names(top.slice(3))}</span></div>` : '')
                     + (fold && rest.length ? `<div class="hc-choice"><b>—</b><span>${names(rest)}</span></div>` : '');
                 cardCorrect.innerHTML = `<div class="hc-choices">${shownTop.map((ix, r) => `<div class="hc-choice"><b>${r + 1}${unit}</b><span>${this._esc(q.c[ix])}</span></div>`).join('')}${foldRow}${fold ? '' : rest.map(ix => `<div class="hc-choice"><b>—</b><span>${this._esc(q.c[ix])}</span></div>`).join('')}</div>`;
             } else {
