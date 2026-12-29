@@ -893,7 +893,7 @@ html body :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-mai
         .hc-btn, .hl-code, .hl-how, #host-lobby .hl-seg button, .qd-btn.qd-plain):not(:disabled, .on, .cp-tab-on, [aria-checked="true"], #creator-monitor-preview *):hover {
         background-color: var(--qc-hover); color: var(--qc-text); border-radius: var(--r-ctl, 8px); transition: background-color 0.12s, color 0.12s;
     }
-    :is(#creator-view) :is(.creator-rules-subtab-btn, #creator-set-title, .pb-del, .cp-tab):not(.on, .cp-tab-on):hover { box-shadow: 0 0 0 4px var(--qc-hover); }
+    :is(#creator-view, #host-control-view) :is(.creator-rules-subtab-btn, #creator-set-title, .pb-del, .cp-tab, .hl-how):not(.on, .cp-tab-on):hover { box-shadow: 0 0 0 4px var(--qc-hover); }
     /*   場面の切り替えは色を JS が直に書くので、変数で渡す（host_creator.js renderPreviewSlideTabs） */
     #creator-view #creator-preview-slide-tabs button:not(.on):hover { --slide-bg: var(--qc-hover); --slide-c: var(--qc-text); }
     :is(#host-main-menu-view, #public-sets-view, #sound-library-view, #creator-view, #host-control-view, #ps-overlay)

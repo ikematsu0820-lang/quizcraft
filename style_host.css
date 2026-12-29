@@ -5659,8 +5659,8 @@ body:not(:has(#player-game-view:not(.hidden))) #toast-container { --color-primar
 #saved-items-view .scroll-list, #public-sets-view .scroll-list { display: flex; flex-direction: column; gap: 0 !important; padding: 0 !important; background: none !important; border: none !important; }
 #saved-items-view .dash-list-item, #public-sets-view .dash-list-item {
     display: flex !important; align-items: center !important; gap: 10px !important; margin: 0 !important;
-    padding: 14px 4px !important; border: none !important; border-bottom: 1px solid #1f1f25 !important; border-radius: 0 !important;
-    background: transparent !important; box-shadow: none !important; transform: none !important; min-height: 0 !important;
+    padding: 14px 4px !important; border: none !important; border-bottom: 1px solid #1f1f25 !important; border-radius: 0;
+    background: transparent; box-shadow: none !important; transform: none !important; min-height: 0 !important;
 }
 #saved-items-view .dash-list-item::before, #saved-items-view .dash-list-item::after, #public-sets-view .dash-list-item::before, #public-sets-view .dash-list-item::after { display: none !important; }
 #saved-items-view .dash-list-item:active, #public-sets-view .dash-list-item:active { background: #16161a !important; }

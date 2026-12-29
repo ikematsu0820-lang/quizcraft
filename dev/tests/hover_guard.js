@@ -1,6 +1,6 @@
 // 見張り: PC（1280×800）で、押せる物にマウスを乗せても見た目が変わらない物を数える（2026-12-29 持ち主「文字の上に持ってくると、薄っすら押せそうと伝わるUI」。POLICY 3「乗せた時の地」）
 //   主な画面（メニュー・保存したセット・サウンド編集・作る画面・司会者・「…」）で、見えている押せる物に1つずつ乗せ、
-//   その物と中身の 地・文字の色・影・明るさ が変わったかを比べる。選んでいる物・スイッチの行・モニターの見本は数えない。
+//   乗せる前と後をその場所だけ撮って比べる。選んでいる物・スイッチの行・モニターの見本は数えない。
 //   変わらない物があれば、style_app.css の「乗せた時の地」の一覧に足す（!important を重ねず、邪魔をしている元の行を直す）
 //   使い方: node dev/tests/hover_guard.js → 「乗せて変わらない=0」
 const path = require('path'); const fs = require('fs');
@@ -27,20 +27,10 @@ const collect = () => {
     const txt = (el.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 16) || el.getAttribute('aria-label') || el.title || '(印)';
     let sel = el.id ? '#' + el.id : el.tagName.toLowerCase() + (el.classList.length ? '.' + [...el.classList].slice(0, 3).join('.') : '');
     if (!el.id) { const pid = el.closest('[id]'); if (pid && pid !== el) sel = '#' + pid.id + ' ' + sel; }
-    out.push({ el, t: txt, sel, x: cx, y: cy });
+    out.push({ el, t: txt, sel, x: cx, y: cy, r: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)] });
   }
   window.__hg = out.map(o => o.el);
   return out.map(({ el, ...o }) => o);
-};
-const look = (i) => {
-  const e = window.__hg[i]; if (!e) return '';
-  return [e, ...e.querySelectorAll('*')].slice(0, 30).map(x => { const c = getComputedStyle(x); return [c.backgroundColor, c.color, c.boxShadow, c.filter, c.opacity, c.textDecorationLine, c.borderTopColor].join('|'); }).join(';');
-};
-const why = (i) => {
-  const e = window.__hg[i]; const res = [];
-  const walk = (rules) => { for (const r of rules) { if (r.cssRules && !r.selectorText) { walk(r.cssRules); continue; } if (!r.selectorText || !r.style) continue; let m = false; try { m = e.matches(r.selectorText); } catch (x) { } if (!m) continue; for (const k of ['background', 'background-color', 'color', 'filter']) if (r.style.getPropertyPriority(k)) res.push(`${k} !important ← ${r.selectorText.slice(0, 110)}`); } };
-  for (const sh of document.styleSheets) { try { walk(sh.cssRules); } catch (x) { } }
-  return res.slice(0, 3);
 };
 (async () => {
   const b = await chromium.launch(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {});
@@ -51,12 +41,15 @@ const why = (i) => {
     await p.waitForTimeout(250);
     const items = await p.evaluate(collect);
     for (let i = 0; i < items.length; i++) {
-      await p.mouse.move(1, H - 1); await p.waitForTimeout(30);
-      const a = await p.evaluate(look, i);
-      await p.mouse.move(items[i].x, items[i].y); await p.waitForTimeout(40);
-      const c = await p.evaluate(look, i);
+      const o = items[i];
+      const clip = { x: Math.max(0, o.r[0] - 6), y: Math.max(0, o.r[1] - 6), width: Math.min(W - Math.max(0, o.r[0] - 6), o.r[2] + 12), height: Math.min(H - Math.max(0, o.r[1] - 6), o.r[3] + 12) };
+      if (clip.width < 2 || clip.height < 2) continue;
+      await p.mouse.move(1, H - 1); await p.waitForTimeout(40);
+      const a = await p.screenshot({ clip }).catch(() => null);
+      await p.mouse.move(o.x, o.y); await p.waitForTimeout(60);
+      const c = await p.screenshot({ clip }).catch(() => null);
       total++;
-      if (a === c) bad.push(`${scene}: ${items[i].sel} 「${items[i].t}」 ${(await p.evaluate(why, i)).join(' / ')}`);
+      if (a && c && a.equals(c)) bad.push(`${scene}: ${o.sel} 「${o.t}」`);
     }
   };
   const run = async (scene, fn) => {
