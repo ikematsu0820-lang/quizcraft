@@ -1,0 +1,33 @@
+# 作業用（dev・main には入れない）: claude/audit-hover* に push すると、PCで乗せても変わらない押せる所を撮って claude/out-hover-* に戻す
+name: Hover audit
+on:
+  push:
+    branches: ['claude/audit-hover*']
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Playwright を入れる
+        run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: 撮る
+        run: |
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          sleep 1
+          node dev/tests/hover_audit.js 2>&1 | tail -80 || true
+          if [ -f dev/tests/hover_proto.css ]; then PROTO=1 TAG=after- node dev/tests/hover_audit.js 2>&1 | tail -80 || true; fi
+      - name: 撮った画面を戻す
+        run: |
+          mkdir -p hoverout && cp -r dev/tests/out/hover/. hoverout/
+          git config user.name "hover-audit" && git config user.email "hover-audit@users.noreply.github.com"
+          git checkout --orphan "hoverout-${GITHUB_SHA::7}"
+          git rm -rq --cached . && git add hoverout && git commit -qm "hover audit ${GITHUB_SHA::7}"
+          git push -q origin "HEAD:refs/heads/claude/out-hover-${GITHUB_SHA::7}"
