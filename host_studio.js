@@ -3447,7 +3447,7 @@ App.Studio = {
     },
     _wrongLoss: function (q, p) {
         const RE = window.App.RuleEngine;
-        return RE ? RE.wrongLoss(App.Data.currentConfig || {}, q, this.betOf(p), p ? (p.periodScore || 0) : null) : ((q && q.loss) || 0);
+        return RE ? RE.wrongLoss(App.Data.currentConfig || {}, q, this.betOf(p), p ? (p.periodScore || 0) : null, p ? p.lastAnswer : null) : ((q && q.loss) || 0);
     },
     // 正解・誤答と一緒に書く値（連続正解の数・このセットの正解数）
     _resultFields: function (p, isCorrect) {

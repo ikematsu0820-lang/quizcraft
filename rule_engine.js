@@ -545,7 +545,8 @@ App.RuleEngine = {
         } else if (c.scoreType === 'near') {
             pts = this.nearRankPts(c, info.nearRank);
         } else if (c.scoreType === 'diff') {
-            pts = this.nearBandPts(c, info.nearDiff);
+            // 差で引く: ぴったりだけ点。ずれた人は誤答の引く点（wrongLoss）で差の分を引く
+            pts = c.diffMode === 'minus' ? (info.nearDiff === 0 ? this.diffExact(c) : 0) : this.nearBandPts(c, info.nearDiff);
         } else {
             pts = this.pointsForCorrect(c, q, info.rank === undefined ? null : info.rank);
         }
@@ -675,6 +676,10 @@ App.RuleEngine = {
             .map(x => ({ w: Math.max(0, Number(x && x.w) || 0), p: Math.max(0, Number(x && x.p) || 0) }));
         return list.sort((a, c) => a.w - c.w);
     },
+    // 差で引く（2026-12-29 持ち主「ずれた日数だけ引く」）— ずれ1つにつき引く点・ぴったりの点
+    diffRate: function (conf) { const v = Number((conf || {}).diffRate); return v > 0 ? v : 1; },
+    diffExact: function (conf) { const v = (conf || {}).diffExact; return v === undefined || v === null || v === '' ? 10 : Math.max(0, Number(v) || 0); },
+    diffMinus: function (conf, q) { const c = conf || {}; return c.scoreType === 'diff' && c.diffMode === 'minus' && this.isNear(c, q); },
     nearBandPts: function (conf, d) {
         if (d === null || d === undefined) return 0;
         const hit = this.nearBands(conf).find(x => d <= x.w);
@@ -682,6 +687,7 @@ App.RuleEngine = {
     },
     // 〇を付ける人 — 一番近い人たち（同じ差は全員）。配点が「近い順」なら、点が入る順位の人みんな。「差で点」なら点が入る人みんな
     nearWinIds: function (conf, q, list) {
+        if ((conf || {}).scoreType === 'diff' && conf.diffMode === 'minus') return (list || []).filter(p => this.nearDiff(q, p.lastAnswer) === 0).map(p => p.id);
         if ((conf || {}).scoreType === 'diff') return (list || []).filter(p => this.nearBandPts(conf, this.nearDiff(q, p.lastAnswer)) > 0).map(p => p.id);
         if ((conf || {}).scoreType !== 'near') return this.nearWinners(q, list);
         const rk = this.nearRanks(q, list);
@@ -770,7 +776,7 @@ App.RuleEngine = {
     },
 
     //   have … その人の今の点（賭ける時、持っている点より多くは失わない — 0点の人の賭けでマイナスになった テスター97）
-    wrongLoss: function (conf, q, bet, have) {
+    wrongLoss: function (conf, q, bet, have, ans) {
         const c = conf || {};
         if (c.scoreType === 'host') return 0; // 司会が決める: ✕でも点は引かない
         // 賭けた点を失う（減点の設定は使わない）
@@ -784,6 +790,8 @@ App.RuleEngine = {
         if (!c.cdHit && !(Number(c.wrongDeduct) > 0) && q && q.type === 'choice' && (q.mode === 'dobon' || q.mode === 'multi')) return Math.max(0, Number(have) || 0);
         // タイムレース（正解数で競う）・サバイバル（ミスの回数で競う）は点を引かない — 引くと「0点」など勝ち方と違う数が出ていた
         if (c.gameType === 'timerace' || c.gameType === 'survival') return 0;
+        // 差で引く: ずれた分×点（0点より下にもなる）。答えが読めなければ引かない
+        if (this.diffMinus(c, q)) { const nd = this.nearDiff(q, ans); return nd === null ? 0 : Math.round(nd * this.diffRate(c) * 100) / 100; }
         const d = c.mode === 'buzz' && (c.wrongDeduct === undefined || c.wrongDeduct === null || c.wrongDeduct === '') ? c.buzzDeduct : c.wrongDeduct;
         if (d === undefined || d === null || d === '') return (q && q.loss) || 0;
         return Number(d) || 0;
@@ -850,6 +858,7 @@ App.RuleEngine = {
         else if (st === 'hint') gain = '正解すると少ないヒントほど高い点';
         else if (st === 'pos') gain = `上の順位の答えほど高い点（1位の答え${Number((c.posPts || [])[0]) || 1}点）`;
         else if (st === 'near' && ctx.nearPin) gain = '正解に近い順に点（1位・2位…）';
+        else if (st === 'diff' && ctx.nearPin && c.diffMode === 'minus') gain = `ぴったりで${this.diffExact(c)}点、ずれ1につき${this.diffRate(c)}点を引く（0点より下もある）`;
         else if (st === 'diff' && ctx.nearPin) gain = '正解との差が小さいほど高い点（' + this.nearBands(c).map(x => x.w === 0 ? `ピタリ${x.p}点` : `差${x.w}以内${x.p}点`).join('・') + '）';
         else if (st === 'bet' && this.can('scoreBet', ctx).ok) gain = `問題の前に見出しだけ見て持ち点まで賭け（持ち点が少なくても${this.betMax(c, 0)}点まで）、正解なら賭けた点が増え、誤答なら減る`
         else if (st === 'first') gain = `先着${parseInt(c.firstN) || 1}人だけ得点`;

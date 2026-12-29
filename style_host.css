@@ -6371,3 +6371,8 @@ body.tn-main:has(#test-mainbar .tn-judge:not(.hidden)):has(#test-mainbar .tn-mai
 
 /* リハーサル（テストの帯）: 司会の上の帯は出さない。セットを選ぶ画面では「セット一覧」へ戻るを出す（host_core.js _showTestNavBar・host_studio.js _sameRoomPick） */
 body.tn-on #host-control-view:not(:has(#studio-loader-ui:not(.hidden))) .simple-studio-header { display: none; }
+/* 数字予想の「数字／日付」（PCの作る画面 — host_creator.js nearKindPc）2026-12-29 */
+#creator-outside-opts .cr-nkind { flex: none; }
+#creator-outside-opts .cr-nkind button { min-height: 28px; padding: 2px 12px; font-size: var(--fs-sm); }
+#creator-outside-opts .cr-ndate { flex: 1; min-width: 0; height: 30px; margin: 0; padding: 2px 8px; box-sizing: border-box; background: #1b1b20; border: 1px solid #3a3a42; border-radius: 6px; color: #fff; font: inherit; font-size: var(--fs-sm); color-scheme: dark; }
+#creator-outside-opts .ans-ta.hidden, #creator-outside-opts .cr-ndate.hidden { display: none; }
