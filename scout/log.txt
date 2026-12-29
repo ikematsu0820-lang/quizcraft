@@ -1,0 +1,93 @@
+=== set_send
+bar=問題作成|保存|まとめ作成|他セットから追加
+pickbtn=選ぶ
+ins-shown=true
+newno=Q3
+newno2=Q4
+order=スポーツ1？,スポーツ2？,間1？,間2？,スポーツ3？
+endno=Q6
+merge=早押し 芸能|ロゴの当てっこ|数字で振り返る|陣取り 魚
+picked=2問/2
+dest=早押し 芸能|ロゴの当てっこ|数字で振り返る|陣取り 魚
+copy: k1=芸能1？,芸能2？,スポーツ2？,間1？ keepOld=true look=night/@img:0 img=1
+meta k1=4
+cur after copy=スポーツ1？,スポーツ2？,間1？,間2？,スポーツ3？ picking=false
+gobtn=ロゴの当てっこへ移す
+move: k2=(画像):free_written,スポーツ1？:free_written cur=スポーツ2？,間1？,間2？,スポーツ3？
+saved kc=スポーツ2？,間1？,間2？,スポーツ3？
+territory=鮪:0,スポーツ2？:-
+pc ins=true
+pc no=Q2
+pc order=スポーツ1？,PC間？,スポーツ2？,スポーツ3？ next=Q3
+pc send=別のセットへ（1問）
+=== creator_script
+data: [["free_oral","日本一高い山は？","富士山","",""],["free_oral","日本一長い川は？","信濃川","",""],["free_oral","日本一大きい湖は？","琵琶湖","",""],["free_oral","「ふじさん」を漢字で書くと？","富士山、不二山","",""]]
+no answer count: 4 | focus: cs-a cs-shake
+edit head: 問題一覧 Q2 上へ 下へ | q: 日本一長い川は？
+after edit: [["free_oral","日本一高い山は？","富士山","",""],["free_oral","日本一長い川は？","信濃川（千曲川）","地理","長さは367km"],["free_oral","日本一大きい湖は？","琵琶湖","",""],["free_oral","「ふじさん」を漢字で書くと？","富士山、不二山","",""]] | page: false
+deleted: 3 Q1「日本一高い山は？」を削除しました
+undone: 日本一高,日本一長,日本一大,「ふじさ
+saved: 日本一クイズ:4
+pc on: false
+=== creator_list
+    '       - element is not visible',
+    '     - retrying fill action',
+    '       - waiting 500ms'
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v20.20.2
+=== list_keep_pos
+    at /home/runner/work/quizcraft/quizcraft/dev/tests/list_keep_pos.js:17:13 {
+  log: [
+    '  - navigating to "http://127.0.0.1:8765/index.html", waiting until "load"'
+  ],
+  name: 'Error'
+}
+
+Node.js v20.20.2
+=== design_sizes
+    at async /home/runner/work/quizcraft/quizcraft/dev/tests/design_sizes.js:52:24 {
+  log: [
+    '  - navigating to "http://127.0.0.1:8765/index.html", waiting until "load"'
+  ],
+  name: 'Error'
+}
+
+Node.js v20.20.2
+=== cm_double_tap
+    at /home/runner/work/quizcraft/quizcraft/dev/tests/cm_double_tap.js:15:11 {
+  log: [
+    '  - navigating to "http://127.0.0.1:8765/index.html", waiting until "load"'
+  ],
+  name: 'Error'
+}
+
+Node.js v20.20.2
+=== creator_settings
+    at eval (eval at evaluate (:311:30), <anonymous>:1:44)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+    at /home/runner/work/quizcraft/quizcraft/dev/tests/creator_settings.js:22:11 {
+  log: []
+}
+
+Node.js v20.20.2
+ERR important: 1745（上限 1744）
+sizeOff: 104（上限 104）
+heavy: 112（上限 112）
+universal: 9（上限 9）
+ERR 見た目の上塗りが増えた。新しく足した !important・直書きの大きさ・太字を、決まりの変数（--fs-*・400/500）で元の行に書き直す
+popup: 0（上限 0）
+emoji: 0（上限 0）
+oldWord: 0（上限 0）
+please: 40（上限 40）
+can: 5（上限 5）
+polite: 58（上限 58）
+long: 26（上限 26）
+lineBtn: 63（上限 63）
+dashed: 12（上限 12）
+leftLine: 0（上限 0）
+grad: 69（上限 69）
+dupSel: 97（上限 97）
