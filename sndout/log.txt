@@ -1,0 +1,43 @@
+== sound_per_set
+old set sounds kept ok @b:bell,@b:buzzer,@b:buzzer,@b:jaran -> @b:bell,@b:buzzer,@b:buzzer,@b:jaran
+old set copied ok 
+new set builtin ok @b:chime,@b:bell,@b:buzzer,@b:jaran,@none
+timer off stays off ok @none/
+timer on copied ok @b:chime
+menu is pool only ok {"scenes":0,"tabs":0,"pool":"拍手/ドラ","add":true}
+new set own ok {"own":1,"buzz":"@b:chime"}
+summary row ok 音・演出 最初からある音
+panel head start ok 最初からある音
+sheet no standard ok ピン・ポーン/電気ベル/電気ブザー/メトロノーム/長いブザー/ジャラーン/拍手/ドラ/なし
+sheet marks current ok ピン・ポーン
+changed one ok {"buzz":"@b:buzzer","head":"変えた所 1","gold":1}
+reset to builtin ok {"buzz":"","own":1,"head":"最初からある音"}
+old set loaded ok {"own":1,"buzz":"@b:bell","correct":"@b:buzzer","qnum":"@none","wrong":"@b:buzzer"}
+pc panel ok {"rows":12,"head":"最初からある音"}
+sound per set ok
+exit 0
+== sound_builtin_files
+listed true onlyFive true ピン・ポーン/電気ベル/電気ブザー/メトロノーム/長いブザー/ジャラーン/なし
+loaded chime:2.62 bell:3.00 buzzer:2.00 kachi:0.60 longbuzz:1.80 jaran:2.00
+defaults true @b:chime,@b:bell,@b:buzzer,@b:kachi,@b:longbuzz,@b:jaran
+others true @none,@none,@none,@none,@none
+old values true @b:chime,@b:bell,@b:buzzer,@b:kachi,@b:longbuzz,@none,@none
+synth off true
+errors 0
+exit 0
+== creator_settings
+title visible false 見出しを外す
+node:internal/process/promises:391
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.evaluate: TypeError: Cannot read properties of null (reading 'scrollIntoView')
+    at eval (eval at evaluate (:311:30), <anonymous>:1:44)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+    at /home/runner/work/quizcraft/quizcraft/dev/tests/creator_settings.js:22:11 {
+  log: []
+}
+
+Node.js v20.20.2
+exit 1
