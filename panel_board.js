@@ -311,9 +311,11 @@ App.PanelBoard = {
         tabs.className = 'pb-style-tabs';
         const seg = (id, label, items, cur, key) => `<div class="seg-ctl"${id ? ` id="${id}"` : ''} role="radiogroup" aria-label="${label}">${items.map(([v, t, st]) =>
             `<button type="button" role="radio" aria-checked="${v === cur}" data-${key}="${v}"${st ? ` data-style="${st}"` : ''} class="${v === cur ? 'on' : ''}">${t}</button>`).join('')}</div>`;
-        tabs.innerHTML = seg('pb-form-seg', '形', [['one', '1対1'], ['many', '1対多']], form, 'f')
-            + (form === 'one' && fresh ? seg('pb-lay-seg', '並べ方', [['grid', 'マス目', 'territory'], ['board', 'ジャンル×点', 'board']], this.board ? 'board' : 'grid', 'lay') : '')
-            + (form === 'one' && !this.board ? `<div class="pb-front-row"><span class="pb-front-k">表</span>${seg('pb-front-seg', '表に出すもの', this.FRONTS, this.frontNow(), 'front')}</div>` : '');
+        // 3段とも名前を左に（形・並べ方・表）、切り替えの左の端をそろえる（2026-12-29 持ち主）
+        const row = (k, html) => `<div class="pb-front-row"><span class="pb-front-k">${k}</span>${html}</div>`;
+        tabs.innerHTML = row('形', seg('pb-form-seg', '形', [['one', '1対1'], ['many', '1対多']], form, 'f'))
+            + (form === 'one' && fresh ? row('並べ方', seg('pb-lay-seg', '並べ方', [['grid', 'マス目', 'territory'], ['board', 'ジャンル×点', 'board']], this.board ? 'board' : 'grid', 'lay')) : '')
+            + (form === 'one' && !this.board ? row('表', seg('pb-front-seg', '表に出すもの', this.FRONTS, this.frontNow(), 'front')) : '');
         // PC は見本の枠の上の切り替えの場所。スマホは書く欄の上（2026-12-29 持ち主）
         const cv = document.getElementById('creator-view'), slot = document.getElementById('cp-mode-slot');
         if (cv && !cv.classList.contains('cm-on') && slot) { slot.prepend(tabs); slot.classList.remove('hidden'); }
@@ -682,6 +684,7 @@ App.PanelBoard = {
             html += `<button type="button" class="pbg-cell${cls}" data-k="${k}"><b>${k + 1}</b><span>${this.esc(face.slice(0, 24))}</span></button>`;
         }
         grid.innerHTML = html;
+        this.fitCells(grid);
         // 「＋」は盤面（グレーの地）の外の下に（2026-12-19 持ち主。前は盤面の中の1マスで、マスと紛れた）
         let addOut = grid.nextElementSibling && grid.nextElementSibling.classList.contains('pbg-addout') ? grid.nextElementSibling : null;
         // 縦×横を決めた盤は、マスが全部埋まったら「＋」を出さない（確認 23）
@@ -1107,6 +1110,20 @@ App.PanelBoard = {
         if (window.App.ItemImage && window.App.ItemImage.phoneEdit()) window.App.ItemImage.moreButton(row);
         this.renumber(list);
         return row;
+    },
+    // スマホの作る画面の盤: マスの字は番号の下から、収まる行数だけ（半端に切れた行を出さない 2026-12-29 持ち主）
+    //   マスはどれも同じ大きさなので、1つだけ測って盤に行数を書く（item_grid.js の盤も同じ）
+    fitCells: function (grid) {
+        if (!grid || !document.querySelector('#creator-view.cm-on')) return;
+        requestAnimationFrame(() => {
+            const c = grid.querySelector('.pbg-cell:not(.pbg-slot)') || grid.querySelector('.pbg-cell');
+            if (!c || !c.clientHeight) return;
+            const tight = c.clientWidth < 72;
+            const fs = tight ? 12 : 14, top = 13 + 4; // 番号の下から（span の margin-top 13px と padding 4px）
+            const n = Math.max(1, Math.floor((c.clientHeight - top - 4) / (fs * 1.25)));
+            grid.classList.toggle('pbg-tight', tight);
+            grid.style.setProperty('--pbg-n', String(n));
+        });
     },
     // 見出しの欄の見本の字（表に出す時は「見出し」、出さない時は任意）
     placeholders: function (list) {
@@ -1722,7 +1739,7 @@ App.PanelBoard = {
                             const lab = App.PanelBoard.numLabel(p.label) ? '' : (p.label || '');
                             const big = App.PanelBoard.numLabel(p.label) ? String(p.label).trim() : ''; // 表の字が無いマスはただの四角（番号も「？」も出さない 2026-12-29 持ち主。番号は作る画面だけ）
                             const face = faceImg || (lab ? `<span class="pbv-label">${esc(lab)}</span>` : `<span class="pbv-big">${esc(big)}</span>`);
-                            return `<div class="pbv-panel ${cls}${p.c ? ' own' : ''}${isSel ? ' sel' : ''}${pb.say && pb.aim === i && !p.r && (p.answer === null || p.answer === undefined) ? ' aim' : ''}${inLine ? ' line' : ''}${p.stamp && (p.answer === null || p.answer === undefined) ? ' stamped' : ''}${faceImg ? ' imgface' : ''}${!lab && !faceImg && !p.stamp && (p.answer === null || p.answer === undefined) ? ' pbv-numonly' : ''}${anim}"${App.PanelBoard.ownStyle(p.c)}>
+                            return `<div class="pbv-panel ${cls}${p.c ? ' own' : ''}${isSel ? ' sel' : ''}${pb.say && pb.aim === i && !p.r && (p.answer === null || p.answer === undefined) ? ' aim' : ''}${inLine ? ' line' : ''}${p.stamp && (p.answer === null || p.answer === undefined) ? ' stamped' : ''}${faceImg ? ' imgface' : ''}${!lab && !faceImg && !p.stamp && (p.answer === null || p.answer === undefined) ? ' pbv-numonly' + (big ? ' pbv-numbig' : '') : ''}${anim}"${App.PanelBoard.ownStyle(p.c)}>
                                 ${!pb.board && !pb.countScore && p.pts !== null && p.pts !== undefined && p.pts !== '' && !isNaN(Number(p.pts)) ? `<span class="pbv-pts">${esc(p.pts)}点</span>` : ''}
                                 ${p.stamp && (p.answer === null || p.answer === undefined) ? `${faceImg || lab ? face : ''}<span class="pbv-stamp">${esc(p.stamp)}</span>${p.by && p.r === 'ok' ? `<span class="pbv-sub">${esc(p.by)}</span>` : ''}`
                                 : pb.say && p.answer !== null && p.answer !== undefined && !(q.panels && q.panels[i] && q.panels[i].img)
@@ -1977,7 +1994,8 @@ function pbpFitLabels(box) {
         if (n * px * 1.3 <= h) { f = px; lines = n; break; }
     }
     box.style.setProperty('--pbp-lf', `${f}px`);
-    box.style.setProperty('--pbp-lines', String(Math.max(2, Math.min(5, lines === 4 && f === 11 ? Math.floor(h / (11 * 1.3)) : lines))));
+    // 行数は収まるだけ（見積もりより折り返しが多く、長い問題が2行で「…」に切れた 2026-12-29 持ち主）
+    box.style.setProperty('--pbp-lines', String(Math.max(2, Math.min(5, Math.floor(h / (f * 1.3))))));
 }
 function renderPlayerPanelBoard(st, p) {
     const pb = st.pb || {};

@@ -1669,6 +1669,7 @@ App.CreatorInput = {
         const ti = document.getElementById('question-title');
         if (ti && secQ && window.App.CreatorMobile && window.App.CreatorMobile.isMobile() && secQ.nextElementSibling !== ti) flex.insertBefore(ti, qArea);
         label('cm-sec-form', form, form.children.length ? formText : '');
+        if (window.App.ItemGrid) window.App.ItemGrid.place(); // 縦×横と盤は見出しの上（item_grid.js）
         // 択一: 見出しは「選択肢」、印の四角の上に「正解」（〇×・ダウトは四角の列が無いので出さない）
         const secF = document.getElementById('cm-sec-form');
         if (secF && !secF.hidden && formText === '選択肢') {

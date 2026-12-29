@@ -1240,7 +1240,7 @@ App.CreatorScript = {
     miniMap: function (n, cols, at, label) {
         if (!(cols >= 2) || n < 2) return '';
         const lab = label || ((k) => k + 1);
-        return `<div class="csp-map" style="grid-template-columns:repeat(${cols}, minmax(0, 1fr)); --csp-map-w:${Math.min(cols * 34, 280)}px" aria-hidden="true">${Array.from({ length: n }, (_, k) => `<i data-i="${k}" class="${k === at ? 'on' : ''}">${this.esc(lab(k))}</i>`).join('')}</div>`;
+        return `<div class="csp-map" style="grid-template-columns:repeat(${cols}, minmax(0, 1fr)); --csp-map-w:${Math.min(cols * 46, 300)}px" aria-hidden="true">${Array.from({ length: n }, (_, k) => `<i data-i="${k}" class="${k === at ? 'on' : ''}">${this.esc(lab(k))}</i>`).join('')}</div>`;
     },
     markMap: function (ov, i) {
         ov.querySelectorAll('.csp-map i').forEach(m => m.classList.toggle('on', Number(m.dataset.i) === i));

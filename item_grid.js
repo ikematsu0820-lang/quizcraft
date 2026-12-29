@@ -19,7 +19,7 @@ App.ItemGrid = {
         if (document.getElementById('cg-wrap') || document.getElementById('pb-list') || document.getElementById('pbq-board')) return null;
         const t = (C && C.currentType) || '';
         if (/^choice/.test(t)) return { row: '.choice-row', inp: '.choice-text-input', no: (r, k) => (r.querySelector('.choice-label-text')?.textContent || '').trim() || String(k + 1) };
-        if (t === 'sort') return { row: '.sort-row', inp: '.row-input', no: (r, k) => String(k + 1) };
+        if (t === 'sort') return { row: '.sort-row', inp: '.row-input', no: (r, k) => String.fromCharCode(65 + k) }; // 下の一覧・浮いた表の盤と同じ A〜D（2026-12-29）
         return null;
     },
     phone: function () { return !!document.querySelector('#creator-view.cm-on'); },
@@ -44,6 +44,7 @@ App.ItemGrid = {
         wrap.innerHTML = `<div class="pbg-size ig-size"><span class="pbg-size-k">縦</span>${num('ig-rows', sz.rows)}<span class="pbg-size-k">×　横</span>${num('ig-cols', sz.cols)}<span class="pbg-size-n"></span></div>
             <div class="pbg-num ig-grid"></div>`;
         box.prepend(wrap);
+        this.place();
         this._sel = 0;
         let t = 0;
         const apply = () => {
@@ -71,6 +72,14 @@ App.ItemGrid = {
             if (i >= 0 && i !== this._sel) { this._sel = i; this.render(C); }
         });
         this.render(C);
+    },
+
+    // スマホは縦×横と盤を「選択肢 … 正解」の見出しの上に（見出しと行の間に入ると「正解」が四角から離れた 2026-12-29 持ち主）
+    //   見出しは creator_mobile.js sectionLabels が書く欄の直前に置くので、どちらが先に動いてもここで並べ直す
+    place: function () {
+        const wrap = document.getElementById('ig-wrap'), sec = document.getElementById('cm-sec-form');
+        if (!wrap || !this.phone()) return;
+        if (sec && !sec.hidden && sec.parentNode && wrap.nextElementSibling !== sec) sec.parentNode.insertBefore(wrap, sec);
     },
 
     render: function (C) {
@@ -101,6 +110,7 @@ App.ItemGrid = {
             html += `<button type="button" class="pbg-cell${txt ? ' has' : ''}${i === this._sel ? ' on' : ''}" data-i="${i}"><b>${this.esc(k.no(r, i))}</b><span>${this.esc(txt.slice(0, 24))}</span></button>`;
         }
         grid.innerHTML = html;
+        if (window.App.PanelBoard && window.App.PanelBoard.fitCells) window.App.PanelBoard.fitCells(grid);
         grid.querySelectorAll('.pbg-cell[data-i]').forEach(b => {
             b.onclick = () => {
                 const i = Number(b.dataset.i);

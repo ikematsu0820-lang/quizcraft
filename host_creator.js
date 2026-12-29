@@ -1568,8 +1568,6 @@ window.App.Creator = {
         // silently no-opped the same setting for sort/multi/assoc).
         const choicesList = document.getElementById('creator-choices-list');
         if (choicesList) {
-            const rows = parseInt(d.gridRows) || 0;
-            const cols = parseInt(d.gridCols) || 0;
             const isOx = !!this.oxMode && (this.currentType || '').startsWith('choice');
             if (isOx) {
                 // まるばつ: ○ を左半分、× を右半分
@@ -1585,12 +1583,8 @@ window.App.Creator = {
                     inp.style.setProperty('line-height', '1', 'important');
                     inp.style.setProperty('text-align', 'center', 'important');
                 });
-            } else if (rows > 0 && cols > 0 && !this.sortEditList()) {
-                choicesList.style.display = 'grid';
-                choicesList.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
-                choicesList.style.gridTemplateRows = '';
-                choicesList.style.flexDirection = '';
             } else {
+                // 縦×横を決めても書く欄は1列（横いっぱい）。並びは右上の小さなモニターで見る — 横3以上で書く欄が潰れて字が見えなかった（並べ替えと同じ形 2026-12-29 持ち主）
                 choicesList.style.display = 'flex';
                 choicesList.style.flexDirection = 'column';
                 choicesList.style.gridTemplateColumns = '';

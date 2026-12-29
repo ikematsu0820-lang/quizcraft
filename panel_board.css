@@ -36,7 +36,9 @@
 .pbv-pts { position: absolute; top: 0.4em; right: 0.5em; font-size: 0.6em; line-height: 1; color: #fbbf24; background: rgba(0,0,0,0.45); border-radius: 99px; padding: 0.2em 0.5em; }
 .pbv-big { font-size: 2em; line-height: 1; opacity: 0.9; font-family: 'Arial Black', sans-serif; text-shadow: 0 0.1em 0.2em rgba(0,0,0,0.6); }
 /* 番号だけのマス — 上の札の余白は要らない。番号はマスの高さに収める（5段の盤で番号の下半分が切れていた 2026-12-21 試した人） */
-.pbv-panel.pbv-numonly { container-type: size; padding: 0; }
+.pbv-panel.pbv-numonly { padding: 0; }
+/* 番号の字だけ大きく出すマスだけ、マスの高さに合わせる（表の字の無い四角でこれを付けると、点の札がマスの大きさで豆粒になった 2026-12-29） */
+.pbv-panel.pbv-numbig { container-type: size; }
 .pbv-numonly .pbv-big { font-size: min(2em, 64cqh); }
 /* 答えで開くパネル: 番号を出さないので上のすき間はいらない。答えの大きさは panel_board.js（sayAns）がマスに合わせる */
 .pbv-say .pbv-panel:not(.pbv-numonly) { padding: 0.4cqh 0.8cqh; gap: 0.2cqh; }
@@ -54,7 +56,6 @@
 .pbv-fit .pbv-no { top: var(--pbv-off); left: var(--pbv-off); font-size: var(--pbv-nof); }
 .pbv-fit .pbv-pts { top: var(--pbv-off); right: var(--pbv-off); font-size: var(--pbv-nof); }
 .pbv-fit.pbv-side .pbv-no { top: 50%; transform: translateY(-50%); }
-.pbv-fit.pbv-side .pbv-pts { top: 50%; transform: translateY(-50%); }
 .pbv-fit .pbv-label { font-size: var(--pbv-lf); line-height: 1.22; -webkit-line-clamp: var(--pbv-lines); }
 .pbv-fit .pbv-sub { flex: none; /* 縮んで字の下半分が切れていた。はみ出す時は答えの方を小さくする（panel_board.js _pbFit） */ max-width: 100%; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pbv-fit .pbv-panel.stamped .pbv-label { font-size: min(var(--pbv-lf), calc(var(--pbv-h) * 0.3)); -webkit-line-clamp: 1; }
@@ -314,6 +315,10 @@ textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
 .pbg-num .pbg-cell > b { position: absolute; top: 3px; left: 5px; font-size: var(--fs-xs); line-height: 1; color: #6b6b74; }
 .pbg-num .pbg-cell.has > b { color: #8b8b95; }
 .pbg-num .pbg-cell > span { font-size: var(--fs-sm); white-space: normal; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; padding-top: 6px; }
+/* スマホ: 字は番号の下から、マスに収まる行数だけ（番号と字が重なり、下の行が半分で切れていた 2026-12-29 持ち主「全部はい」）。行数は PanelBoard.fitCells がまとめて測る */
+#creator-view.cm-on .pbg-num .pbg-cell:not(.pbg-slot):has(> span:not(:empty)) { justify-content: flex-start; }
+#creator-view.cm-on .pbg-num .pbg-cell:not(.pbg-slot) > span { padding-top: 0; margin-top: 13px; line-height: 1.25; -webkit-line-clamp: var(--pbg-n, 2); max-height: calc(1.25em * var(--pbg-n, 2)); }
+#creator-view.cm-on .pbg-num.pbg-tight .pbg-cell:not(.pbg-slot) > span { font-size: var(--fs-xs); }
 .pbg-cell b { font-family: ui-monospace, Menlo, monospace; font-size: var(--fs-sm); font-weight: 500; color: #8b8b95; }
 .pbg-cell span { max-width: 100%; font-size: var(--fs-xs); line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pbg-cell.part { background: #141418; box-shadow: none; }
@@ -366,9 +371,9 @@ textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
 .pb-style-lbl { color: var(--qc-sub, #8b8b95); font-size: var(--fs-sm); }
 .pb-style-tabs .seg-ctl { display: flex; }
 .pb-style-tabs .seg-ctl button { flex: 1 1 0; min-height: 40px; font-size: var(--fs-sm); cursor: pointer; }
-/* 1対1 の「表」— 表に出すもの（なし／A／問題文）。名前は左に小さく */
+/* 入口の3段（形・並べ方・表）— 名前は左に小さく */
 .pb-front-row { display: flex; align-items: center; gap: 10px; }
-.pb-front-row .pb-front-k { flex: 0 0 auto; color: #8b8b95; font-size: var(--fs-sm); }
+.pb-front-row .pb-front-k { flex: 0 0 3.6em; color: #8b8b95; font-size: var(--fs-sm); } /* 形・並べ方・表の3段で切り替えの左の端をそろえる */
 .pb-front-row .seg-ctl { flex: 1 1 auto; }
 /* 順位予想の切り替え — 名前の長さに合わせて幅を分ける（「ヒット＆ブロー」が切れていた） */
 #creator-view #rank-style-tabs .rp-seg button { flex: 1 1 auto; }
@@ -430,7 +435,9 @@ textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
 .pbg-size { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; margin: 0 0 10px; }
 .pbg-size .pbg-size-k { color: #c9c9cf; font-size: var(--fs-sm); }
 .pbg-size .pbg-size-n { margin-left: auto; color: #8b8b94; font-size: var(--fs-sm); }
-#creator-view #creator-form-container .pbg-size .rp-num input { width: 44px; margin: 0; border: none; background: transparent; box-shadow: none; }
+#creator-view :is(#creator-form-container, #ig-wrap) .pbg-size .rp-num input { width: 44px; margin: 0; border: none; background: transparent; box-shadow: none; }
+/* 空の時の「自動」を欄に収める（切れて「自重」に見えた 2026-12-29） */
+#creator-view .pbg-size .rp-num input::placeholder { font-size: var(--fs-xs); }
 
 /* 長押しで動かす（cellDrag） */
 .pbg-cell[data-k], .pbg-cell[data-i] { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
