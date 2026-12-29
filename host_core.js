@@ -678,6 +678,21 @@ window.App.bindEvents = function () {
     document.getElementById('dash-viewer-btn')?.addEventListener('click', () => U.showView(V.viewerLogin));
 };
 
+// リハーサルを終えて、始めたセットの作る画面へ戻る。読めなかった時は false（呼んだ側がメニューへ）
+//   ‹ は「保存したセット」（そのセットのフォルダ）へ。再読み込みでリハーサルがもう一度始まらないよう URL から外す
+window.App._backToSetAfterTest = async function (key) {
+    const D = window.App.Dashboard, C = window.App.Creator;
+    if (!key || !D || !D.ensureSet || !C || !C.loadSet) return false;
+    let full = null;
+    try { full = await D.ensureSet(key); } catch (e) { full = null; }
+    if (!full) return false;
+    try { history.replaceState(null, '', window.location.pathname); } catch (e) { /* noop */ }
+    D._folder = full.folder || null;
+    window.App._creatorFrom = 'saved-items-view';
+    C.loadSet(key, full);
+    return true;
+};
+
 window.App._showTestNavBar = function (testId, playerCount) {
     playerCount = Math.max(1, Math.min(8, playerCount || 2));
     const baseUrl = window.location.origin + window.location.pathname;
@@ -784,8 +799,10 @@ window.App._showTestNavBar = function (testId, playerCount) {
     mOk.onclick = (e) => { if (!once(e)) return; const b = srcJudge() && srcJudge().querySelector('.hc-judge-ok'); if (b) b.click(); setTimeout(syncBar, 50); };
     mNg.onclick = (e) => { if (!once(e)) return; const b = srcJudge() && srcJudge().querySelector('.hc-judge-ng'); if (b) b.click(); setTimeout(syncBar, 50); };
 
+    // 保存したセットから始めたリハーサルは、終えたらそのセットの作る画面へ（URL の set=… — testItem）。ほかは今まで通りメニューへ
+    const fromSet = (() => { try { return new URLSearchParams(window.location.search).get('set') || ''; } catch (e) { return ''; } })();
     const end = async () => {
-        if (!await window.App.Dialog.confirm('リハーサルを終えてメニューへ', { ok: 'リハーサルを終える' })) return;
+        if (!await window.App.Dialog.confirm(fromSet ? 'リハーサルを終えてセットへ' : 'リハーサルを終えてメニューへ', { ok: 'リハーサルを終える' })) return;
         try { window.db.ref(`rooms/${testId}/status`).update({ step: 'host_ended' }); } catch (e) { /* noop */ }
         try { window.App.State.currentRoomId = null; } catch (e) { /* noop */ }
         clearInterval(syncTimer); syncTimer = null;
@@ -794,6 +811,7 @@ window.App._showTestNavBar = function (testId, playerCount) {
         window.App.TestNav = null;
         const tog = document.getElementById('unified-toggle-container');
         if (tog) tog.style.display = 'flex';
+        if (fromSet && await window.App._backToSetAfterTest(fromSet)) return;
         if (window.App.Dashboard) window.App.Dashboard.enter();
     };
 
@@ -1780,7 +1798,9 @@ window.App.Dashboard = {
         const testId = `TEST-${Math.floor(Math.random() * 9000) + 1000}`;
         const baseUrl = window.location.origin + window.location.pathname;
         const sid = encodeURIComponent(window.App.State.currentShowId || '');
-        const hostUrl = `${baseUrl}?${isSet ? 'testHost' : 'testProg'}=${testId}&tp=${count}&sid=${sid}`;
+        // 保存したセットから始めたら、終えた時にそのセットの作る画面へ戻す（set=… 2026-12-29 持ち主「リハの内容を踏まえて直したい」）
+        const from = isSet && key ? `&set=${encodeURIComponent(key)}` : '';
+        const hostUrl = `${baseUrl}?${isSet ? 'testHost' : 'testProg'}=${testId}&tp=${count}&sid=${sid}${from}`;
         // 新しいタブは開かず、この画面のままテストに入る（スマホでどのタブか分からなくならないように）
         const dbPath = isSet ? `test_sets/${testId}` : `test_programs/${testId}`;
         window.App.Ui.showToast('リハーサルを準備中');
