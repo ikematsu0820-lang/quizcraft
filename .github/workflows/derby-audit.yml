@@ -1,0 +1,34 @@
+# 作業用（dev・main には入れない）: claude/audit-derby* に push すると J/2026年ダービーの点検（dev/tests/derby_audit.js）を動かし、撮った画面を claude/out-audit-derby-* に戻す
+name: Derby audit
+on:
+  push:
+    branches: ['claude/audit-derby*']
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Playwright を入れる
+        run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: 撮る
+        env:
+          PLAYWRIGHT: playwright
+        run: |
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          sleep 1
+          NOMAKE=1 KINDS=derby_all,derby_one node dev/tests/derby_audit.js 2>&1 | tail -60 || true
+      - name: 撮った画面を戻す
+        run: |
+          mkdir -p auditout && cp -r dev/tests/out/audit/. auditout/
+          git config user.name "derby-audit" && git config user.email "derby-audit@users.noreply.github.com"
+          git checkout --orphan "auditout-${GITHUB_SHA::7}"
+          git rm -rq --cached . && git add auditout && git commit -qm "derby audit ${GITHUB_SHA::7}"
+          git push -q origin "HEAD:refs/heads/claude/out-audit-derby-${GITHUB_SHA::7}"
