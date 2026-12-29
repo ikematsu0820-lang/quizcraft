@@ -1,0 +1,33 @@
+# 作業用（dev・main には入れない）: claude/audit-hb* に push すると作る画面の右の設定欄を撮り、claude/out-hb-* に戻す
+name: HB audit
+on:
+  push:
+    branches: ['claude/audit-hb*']
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Playwright を入れる
+        run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: 撮る
+        run: |
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          sleep 1
+          node dev/tests/hb_audit.js 2>&1 | tail -80 || true
+          [ -f dev/tests/hb_proto.js ] && PROTO=1 TAG=after- node dev/tests/hb_audit.js 2>&1 | tail -40 || true
+      - name: 撮った画面を戻す
+        run: |
+          mkdir -p hbout && cp -r dev/tests/out/hb/. hbout/
+          git config user.name "hb-audit" && git config user.email "hb-audit@users.noreply.github.com"
+          git checkout --orphan "hbout-${GITHUB_SHA::7}"
+          git rm -rq --cached . && git add hbout && git commit -qm "rules audit ${GITHUB_SHA::7}"
+          git push -q origin "HEAD:refs/heads/claude/out-hb-${GITHUB_SHA::7}"
