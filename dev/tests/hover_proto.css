@@ -6,23 +6,21 @@
       .rp-pick, .rp-tile, .rp-step, #creator-options-extra summary, #creator-set-title,
       .seg-ctl button, #choice-ox-seg button, #pb-step-seg button, .pb-del,
       #dash-new-folder, #dash-sort button, #dash-folder-bar button, .dash-folder, .dash-list-item,
-      .snd-tab, .snd-row-main, .hc-btn, .hl-code, #host-lobby .hl-seg button, #host-lobby .seg button, .qd-btn.qd-plain)
-    :not(:disabled):not(.on):not(.cp-tab-on):hover {
+      .snd-tab, .snd-row-main, .hc-btn, .hl-code, #host-lobby .hl-seg button, #host-lobby .seg button, .qd-btn.qd-plain):not(#z1):not(#z2):not(#z3):not(:disabled):not(.on):not(.cp-tab-on):hover {
     background-color: rgba(255, 255, 255, 0.07) !important; color: var(--qc-text) !important; border-radius: 8px !important; transition: background-color 0.12s, color 0.12s;
   }
   /* 余白の無い物（タブ・題名・小さな ×）は、位置を変えずに地を4px外へ */
-  :is(.creator-rules-subtab-btn, #creator-preview-slide-tabs button, #creator-set-title, .pb-del, .cp-tab):not(.on):not(.cp-tab-on):hover {
+  :is(.creator-rules-subtab-btn, #creator-preview-slide-tabs button, #creator-set-title, .pb-del, .cp-tab):not(#z1):not(#z2):not(#z3):not(.on):not(.cp-tab-on):hover {
     box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.07) !important; border-radius: 6px !important;
   }
   /* 塗りのある押せる物: 1段明るく */
   :is(.qc-row-btn, #public-set-sort button, .ps-opt, .qimg-add, #choice-add-btn, .pbg-cell, .pbg-addout, .cimg-btn, #pb-paste-btn,
-      .hl-back, .hl-share, .hl-guide-link, #console-participants-toggle, #hc-more, #hc-back, .snd-play, .desk-row)
-    :not(:disabled):not(.on):hover { filter: brightness(1.25); }
+      .hl-back, .hl-share, .hl-guide-link, #console-participants-toggle, #hc-more, #hc-back, .snd-play, .desk-row):not(#z1):not(#z2):not(#z3):not(:disabled):not(.on):hover { filter: brightness(1.25); }
 }
 /* スマホ: 押した瞬間だけ同じ地 */
 @media (hover: none), (max-width: 767px) {
   :is(.header-back-btn, .ps-back, #creator-back-btn, .cp-tab, .creator-rules-subtab-btn, #creator-preview-slide-tabs button, .design-subtab-btn,
-      .rp-pick, .rp-tile, .rp-step, #creator-options-extra summary, .seg-ctl button, .hc-btn, .qd-btn.qd-plain, .dash-list-item, .dash-folder, .snd-row-main):active {
+      .rp-pick, .rp-tile, .rp-step, #creator-options-extra summary, .seg-ctl button, .hc-btn, .qd-btn.qd-plain, .dash-list-item, .dash-folder, .snd-row-main):not(#z1):not(#z2):not(#z3):active {
     background-color: rgba(255, 255, 255, 0.10) !important;
   }
 }
