@@ -12,6 +12,8 @@ const QS = ['日本一高い山は？', '日本一長い川は？', '日本一�
 const QA = ['富士山', '信濃川', '琵琶湖', '本州', '田沢湖', '横浜市', '北海道', '香川県', '飛鳥寺'];
 const MULTI = ['トヨタ', 'ソニー', 'ホンダ', '日立', 'ユニクロ', '任天堂', 'キヤノン', '花王', 'スズキ'];
 const report = {};
+const PROTO = !!process.env.PROTO; const TAG = PROTO ? 'after-' : '';
+const P = require('./tf2_proto.js');
 const audit = () => {
   const W = innerWidth, H = innerHeight;
   const vis = (el) => { const r = el.getBoundingClientRect(); if (r.width < 1 || r.height < 1 || r.bottom <= 0 || r.top >= H || r.right <= 0 || r.left >= W) return null; for (let e = el; e && e !== document.documentElement; e = e.parentElement) { const c = getComputedStyle(e); if (c.visibility === 'hidden' || parseFloat(c.opacity) < 0.05 || c.display === 'none') return null; } return r; };
@@ -86,9 +88,10 @@ const measure = () => {
     await ctx.addInitScript({ path: FAKEFB });
     await ctx.route(/gstatic|googleapis\.com\/(?!css)|jsdelivr/, r => r.abort());
     const c = await ctx.newPage(); c.on('pageerror', e => console.log(`ERR make ${w} ${e.message}`));
-    await c.goto(APP); await c.waitForTimeout(800);
+    await go();
     const sz = `${w}x${h}`;
-    const shot = async (n, full) => { await c.waitForTimeout(400); await c.screenshot({ path: `${OUT}/make-${n}-${sz}.png`, fullPage: !!full }); report[`make-${n}-${sz}`] = await c.evaluate(measure).catch(e => ({ err: e.message.slice(0, 80) })); };
+    async function go() { await c.goto(APP); await c.waitForTimeout(800); if (PROTO) await c.evaluate(P.make); }
+    const shot = async (n, full) => { await c.waitForTimeout(400); await c.screenshot({ path: `${OUT}/${TAG}make-${n}-${sz}.png`, fullPage: !!full }); report[`${TAG}make-${n}-${sz}`] = await c.evaluate(measure).catch(e => ({ err: e.message.slice(0, 80) })); };
     const open = async (type) => {
       await c.evaluate((t) => { App.State.currentShowId = 'S'; App.Data.createdQuestions = []; App.Data.currentDesign = {}; App.Data.currentConfig = {}; App.Ui.showView(App.Ui.views.selectType); document.querySelector(`#select-type-view .type-select-card[data-type="${t}"]`).click(); }, type);
       await c.waitForTimeout(900);
@@ -141,8 +144,8 @@ const measure = () => {
       if (dev === 'sp') { await c.evaluate(() => document.querySelector('[data-cm-sheet=design]')?.click()); await c.waitForTimeout(700); await shot('p09-design'); }
       else { await c.evaluate(() => { const t = [...document.querySelectorAll('button')].find(b => b.offsetParent && b.textContent.trim() === 'デザイン'); if (t) t.click(); }); await c.waitForTimeout(500);
         await c.evaluate(() => { const t = [...document.querySelectorAll('button, [role=tab]')].find(b => b.offsetParent && b.textContent.trim() === '枠・背景'); if (t) t.click(); }); await c.waitForTimeout(500); await shot('p09-design'); }
-      await c.goto(APP); await c.waitForTimeout(800);
-    } catch (e) { console.log('STOP panel', w, e.message.slice(0, 160)); await c.goto(APP); await c.waitForTimeout(800); }
+      await go();
+    } catch (e) { console.log('STOP panel', w, e.message.slice(0, 160)); await go(); }
     const setGrid = async (r, k) => { await c.evaluate(([r, k]) => { const a = document.getElementById('ig-rows'), b = document.getElementById('ig-cols'); if (!a || !b) return; a.value = r; b.value = k; b.dispatchEvent(new Event('change', { bubbles: true })); }, [r, k]); await c.waitForTimeout(600); };
     for (const [kind, q, items, sel] of [['choice', '2025年に開かれた大阪・関西万博で、最も多くの人が並んだと言われるパビリオンは？', ['アメリカ館', 'イタリア館（ミケランジェロの彫刻が来た）', 'フランス館', '住友館'], '.choice-text-input'], ['sort', '古い順に並べて', ['平安時代に建てられた寺', '鎌倉', '室町', '江戸'], '.row-input']]) {
       try {
@@ -156,8 +159,8 @@ const measure = () => {
         if (dev === 'sp') { await c.evaluate(() => document.querySelector('[data-cm-sheet=design]')?.click()); await c.waitForTimeout(700); await shot(`${kind}-design`); }
         else { await c.evaluate(() => { const t = [...document.querySelectorAll('button')].find(b => b.offsetParent && b.textContent.trim() === 'デザイン'); if (t) t.click(); }); await c.waitForTimeout(500);
           await c.evaluate(() => { const t = [...document.querySelectorAll('button, [role=tab]')].find(b => b.offsetParent && b.textContent.trim() === '枠・背景'); if (t) t.click(); }); await c.waitForTimeout(500); await shot(`${kind}-design`); }
-        await c.goto(APP); await c.waitForTimeout(800);
-      } catch (e) { console.log('STOP', kind, w, e.message.slice(0, 160)); await c.goto(APP); await c.waitForTimeout(800); }
+        await go();
+      } catch (e) { console.log('STOP', kind, w, e.message.slice(0, 160)); await go(); }
     }
     await ctx.close();
   }
@@ -173,7 +176,7 @@ const measure = () => {
   };
   const SHOTS = [['pl', 390, 844], ['pl', 375, 667], ['pl', 1280, 800], ['host', 390, 844], ['mon', 1280, 800], ['mon', 1920, 1080]];
   const SEL = { pl: '.tr-f-pl', host: '.tr-f-host', mon: '.tr-f-mon' };
-  for (const kind of Object.keys(CASES)) {
+  for (const kind of (process.env.KINDS || Object.keys(CASES).join(',')).split(',')) {
     const cs = CASES[kind];
     const ctx = await b.newContext({ viewport: { width: 1920, height: 1080 } });
     await ctx.addInitScript({ path: FAKEFB });
@@ -190,12 +193,13 @@ const measure = () => {
         const bar = await p.evaluate(() => [...document.querySelectorAll('#trial-ov .tr-b')].map(x => x.textContent.trim()).join(' / ') + ' | ' + ((document.querySelector('#trial-ov .tr-hint') || {}).textContent || ''));
         if (bar !== lastSig) {
           lastSig = bar;
-          const id = `${kind}-${String(scene).padStart(2, '0')}`; scene++;
+          const id = `${TAG}${kind}-${String(scene).padStart(2, '0')}`; scene++;
           report[id] = { bar, shots: {} };
           for (const [who, w, h] of SHOTS) {
             await p.evaluate(([sel, w, h]) => { const f = document.querySelector('#trial-ov ' + sel); f.classList.add('au'); f.style.setProperty('width', w + 'px', 'important'); f.style.setProperty('height', h + 'px', 'important'); }, [SEL[who], w, h]);
+            if (PROTO) for (const f of p.frames()) { if (f === p.mainFrame()) continue; await f.evaluate((css) => { if (!document.getElementById('tf2-proto')) { const st = document.createElement('style'); st.id = 'tf2-proto'; st.textContent = css; document.head.appendChild(st); } }, P.playCss).catch(() => {}); }
             await p.waitForTimeout(700);
-            await p.screenshot({ path: `${OUT}/${id}-${who}-${w}x${h}.png`, clip: { x: 0, y: 0, width: w, height: h } }).catch(() => {});
+            await p.screenshot({ path: `${OUT}/${TAG}${id}-${who}-${w}x${h}.png`, clip: { x: 0, y: 0, width: w, height: h } }).catch(() => {});
             const fr = p.frames().find(f => f.url() && (who === 'pl' ? /autoName/ : who === 'mon' ? /vcode=/ : /testHost=/).test(f.url()));
             report[id].shots[`${who}-${w}x${h}`] = fr ? await fr.evaluate(audit).catch(e => ({ err: e.message.slice(0, 60) })) : { err: 'no frame' };
             if (fr && (who === 'mon' || who === 'pl')) report[id].shots[`${who}-${w}x${h}`].cellTxt = await fr.evaluate(() => [...document.querySelectorAll('.pbv-panel, .pbp-panel')].slice(0, 10).map(x => x.innerText.replace(/\s+/g, ' ').trim())).catch(() => null);
@@ -227,7 +231,7 @@ const measure = () => {
     } catch (e) { console.log('STOP', kind, e.message.slice(0, 160)); }
     await ctx.close();
   }
-  fs.writeFileSync(`${OUT}/report.json`, JSON.stringify(report, null, 1));
+  fs.writeFileSync(`${OUT}/${TAG}report.json`, JSON.stringify(report, null, 1));
   console.log('done', Object.keys(report).length);
   await b.close();
 })();
