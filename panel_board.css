@@ -130,11 +130,14 @@
 /* 不正解のあと（同じ問題で次の人が答える）は、盤面を隠さないよう上の題の帯に縮める */
 .pbv-qcard.mini { top: 3cqh; bottom: auto; left: 4%; right: 4%; flex-direction: row; justify-content: flex-start; align-items: center; gap: 2cqw; padding: 1.4cqh 2.4cqw; animation: none; background: rgba(10, 20, 48, 0.94); color: #fff; }
 .pbv-qcard.mini .pbv-qtext { font-size: 3.6cqh; text-align: left; }
-.pbv-qcard.mini .pbv-qimg { display: none; }
-/* 問題の写真（POLICY）: 縦横の比はそのまま・切らない・小さい絵も引き伸ばす。文があれば枠の半分、画像だけは枠いっぱい（2026-12-29 持ち主 おすすめどおり）
- *   不正解のあとの細い帯では小さく（字が無いので画像を残す） */
-.pbv-qcard.imgonly .pbv-qimg { height: 100%; }
-.pbv-qcard.mini.imgonly .pbv-qimg { display: block; width: auto; height: 9cqh; margin: 0; }
+.pbv-qcard.mini.hasimg > .qimg-slot { display: none; }
+/* 問題の写真（POLICY）: ふつうの問題と同じ入れ物（style_common.css .qimg-slot）で、縦横の比はそのまま・切らない・小さい絵も引き伸ばす・角も同じ。
+ *   文があれば枠の半分、画像だけは枠いっぱい（2026-12-29 持ち主 おすすめどおり）
+ *   不正解のあとの細い帯では、文字の行と同じ高さに小さく（帯の太さは文字の時と同じ。前は画像が高く、帯が選んだマスの枠にかかった 2026-12-30 持ち主） */
+.pbv-qcard.hasimg > .qimg-slot { flex: 0 0 50%; }
+.pbv-qcard .qimg-slot .pbv-qimg { width: min(100cqw, 100cqh * var(--qr, 1)); height: auto; max-width: none; max-height: none; margin: 0; border-radius: 1.5cqmin; }
+.pbv-qcard.mini > .qimg-slot { flex: 0 0 auto; container-type: normal; }
+.pbv-qcard.mini .qimg-slot .pbv-qimg { width: auto; height: 4.86cqh; border-radius: 0.6cqh; }
 
 /* ---------- 回答者画面 ---------- */
 #player-panelboard { display: flex; flex-direction: column; gap: 8px; flex: 1; min-height: 0; }

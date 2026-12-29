@@ -1,7 +1,8 @@
 // 確認用: パネルで選んだマスの画像を、問題の枠に出す（2026-12-29 持ち主「開いた問題に画像を載せれるように。枠いっぱい問題に注意」）
 //   ・画像だけのマス（問題文なし）: 枠に画像が出る。縦長・横長とも枠からはみ出さない
 //   ・画像＋長い問題文: 画像は枠の半分まで、文は残りに収まる
-//   ・誤答のあと（同じ問題で次の人）: 細い帯に小さく
+//   ・誤答のあと（同じ問題で次の人）: 細い帯に小さく（文字の行と同じ高さ — 帯が盤にかからない）
+//   ・写真はふつうの問題と同じ入れ物（縦横比そのまま・角が丸い）
 //   出力: 1920×1080 と 1280×800 の判定。SHOTDIR を付けると写真も（解答者のスマホも）
 const path = require('path'); const fs = require('fs');
 const OUT = path.join(__dirname, 'out', process.env.SHOTDIR || ''); fs.mkdirSync(OUT, { recursive: true });
@@ -65,7 +66,13 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     const out = [`枠=${cr.bottom <= vr.bottom + 1 ? 'あり' : 'はみ出す'}`];
     if (img) { const ir = img.getBoundingClientRect(); out.push(`画像=${!img.naturalWidth ? '読めない' : inside(ir) && ir.height > 20 ? '収まる' : 'はみ出す'}${t ? ` 半分=${ir.height <= (cr.height) * 0.56 ? 'まで' : '超え'}` : ''}`); } else out.push('画像=なし');
     if (t) { const tr = t.getBoundingClientRect(); out.push(`文=${inside(tr) && t.scrollWidth <= t.clientWidth + 1 ? '収まる' : 'はみ出す'}`); }
-    if (c.classList.contains('mini')) out.push('帯');
+    if (c.classList.contains('mini')) {
+      out.push('帯');
+      // 帯は盤にかからない（前は帯の画像が高く、選んだマスの枠にかかった 2026-12-30 持ち主）
+      const tops = [...document.querySelectorAll('.pbv-grid > *')].map(e => e.getBoundingClientRect().top);
+      out.push(`盤=${tops.length && cr.bottom <= Math.min(...tops) + 1 ? 'かからない' : 'かかる'}`);
+    }
+    if (img && !c.classList.contains('mini')) { const ir = img.getBoundingClientRect(); out.push(`角=${parseFloat(getComputedStyle(img).borderRadius) > 0 && Math.abs(ir.width / ir.height - img.naturalWidth / img.naturalHeight) < 0.02 ? '丸い' : '四角'}`); }
     return out.join(' ');
   });
   const res = [];
@@ -88,6 +95,9 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
       await show();
       if (process.env.SHOTDIR) await m.screenshot({ path: `${OUT}/qimg-tall-wrong-1920x1080.png` });
       res.push(`誤答の後 ${await card()}`);
+      await m.setViewportSize({ width: 1280, height: 800 });
+      await show();
+      res.push(`誤答の後1280 ${await card()}`);
       await buzz('p1');
     }
     if (i === 3 && process.env.SHOTDIR) await h.screenshot({ path: `${OUT}/host-1280x800.png` });

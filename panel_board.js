@@ -1823,12 +1823,18 @@ App.PanelBoard = {
             // 問題付きでない盤（表が問題）は、表の字を問題として画像の下に
             const t = pb.selQ || (pb.panelQ ? '' : String(panels[pb.sel].label || ''));
             const mini = last.ok === false && last.idx === pb.sel;
-            return `<div class="pbv-qcard${mini ? ' mini' : ''}${img ? (t ? ' hasimg' : ' imgonly') : ''}">${img ? `<img class="pbv-qimg" src="${img}" alt="">` : ''}${t ? `<div class="pbv-qtext">${esc(t)}</div>` : ''}</div>`;
+            // 写真はふつうの問題と同じ入れ物（style_common.css .qimg-slot）に入れ、幅・高さの小さい方に縦横比のまま合わせる（角も同じに — 2026-12-30 持ち主）
+            return `<div class="pbv-qcard${mini ? ' mini' : ''}${img ? (t ? ' hasimg' : ' imgonly') : ''}">${img ? `<div class="qimg-slot"><img class="pbv-qimg" src="${img}" alt=""></div>` : ''}${t ? `<div class="pbv-qtext">${esc(t)}</div>` : ''}</div>`;
         },
 
         // 問題の枠を上の帯のすぐ下から下の端まで広げ、文を枠に収まる一番大きな字に（長い文が枠の下にはみ出した 2026-12-29）
         //   帯の高さはお題の長さで変わるので、描いたあとに1回だけ測る（舞台の高さ=100 の cqh に直す。大きさが変わっても比率は同じ）
         _pbQFit: function (root) {
+            // 写真の縦横比（--qr）— 読み込んだ時に1回だけ（variety_frame.js injectImage と同じ）
+            root.querySelectorAll('.pbv-qcard .pbv-qimg').forEach(img => {
+                const ratio = () => { if (img.naturalWidth && img.naturalHeight) img.style.setProperty('--qr', (img.naturalWidth / img.naturalHeight).toFixed(4)); };
+                if (img.complete) ratio(); else img.addEventListener('load', ratio, { once: true });
+            });
             const pbv = root.querySelector('.pbv');
             const card = pbv && pbv.querySelector('.pbv-qcard:not(.mini)');
             const th = pbv && pbv.querySelector('.pbv-theme');
