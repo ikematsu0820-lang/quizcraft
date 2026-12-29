@@ -1,7 +1,8 @@
 /* =========================================================
  * set_merge.js — 同じ形式の別のセットから、問題を取り込む
  *
- *   作成画面の「別のセットから問題を取り込む」→ 同じ形式の保存済みセットを選ぶ
+ *   作成画面の「他セットから追加」→ 同じ形式の保存済みセットを選ぶ
+ *   一問一答の形（問題と正解）なら、スライドショー・数字予想・陣取りのセットからも持ってこられる（2026-12-29 持ち主）
  *   → 取り込む問題を選ぶ（同じ問題文がある物は知らせて、最初は外しておく）
  *   → 今のセットの最後に足す。
  *   ルールと見た目は取り込み先のまま（保存する時にセットの見た目を全問にそろえる）。
@@ -32,6 +33,32 @@ App.SetMerge = {
     CAT_OF: { free: 'free', choice: 'choice', dobon: 'choice', sort: 'sort', multi: 'multi', panel: 'multi', assoc: 'assoc' },
     // 一覧の札（saved_sets_meta.format）— 分類が分からない（unknown）セットも、札で形式が違えば出さない（並べ替えに数字予想が並んでいた）
     FORMAT_OF: { free: '一問一答', choice: '択一', dobon: 'ダウト', sort: '並べ替え', multi: '多答', panel: 'パネル', assoc: '連想' },
+    // 一問一答の形（問題文と正解）のセット — 札が違っても、問題はそのまま行き来できる（パネルのマスは入れない）
+    QA_FORMATS: ['一問一答', 'スライドショー', '数字予想', '陣取りパネル'],
+
+    // 一覧の軽い情報（saved_sets_meta）で、この形式の問題を受け渡しできるセットか
+    accepts: function (fam, m) {
+        if (!m || !(m.typeCat === this.CAT_OF[fam] || m.typeCat === 'unknown' || !m.typeCat)) return false;
+        if (!m.format) return true;
+        const f = (window.App.Dashboard && window.App.Dashboard.fmtName) ? window.App.Dashboard.fmtName(m.format) : m.format;
+        if (fam === 'free') return this.QA_FORMATS.includes(f);
+        return f === this.FORMAT_OF[fam];
+    },
+    // 一覧の札（形式の名前）
+    fmtOf: function (m) {
+        const f = (m && m.format) || '';
+        return (window.App.Dashboard && window.App.Dashboard.fmtName) ? window.App.Dashboard.fmtName(f) : f;
+    },
+    // 受け渡しに使える形式か（パネル・カードの数字を足すは1セットで1つの遊びなので使わない）
+    usable: function () { return !!this.NAMES[this.currentFamily()]; },
+
+    // 別のセットへ渡す問題の写し — 見た目はセットで1つなので外し、口頭／手書きは渡す先に合わせる。陣取りのマスの場所は付けない
+    carryCopy: function (src, suffix) {
+        const q = JSON.parse(JSON.stringify(src));
+        delete q.design; delete q.layout; delete q.align; delete q.cAlign; delete q.tpCell;
+        if (suffix && /_(oral|written)$/.test(q.type || '')) q.type = q.type.replace(/_(oral|written)$/, '_' + suffix);
+        return q;
+    },
 
     currentFamily: function () {
         const real = (window.App.Data && window.App.Data.createdQuestions) || [];
@@ -79,8 +106,7 @@ App.SetMerge = {
         window.db.ref(`saved_sets_meta/${showId}`).once('value').then(snap => {
             const meta = snap.val() || {};
             const list = Object.entries(meta)
-                .filter(([k, m]) => k !== editing && m && (m.typeCat === this.CAT_OF[fam] || m.typeCat === 'unknown' || !m.typeCat)
-                    && (!m.format || window.App.Dashboard?.fmtName?.(m.format) === this.FORMAT_OF[fam] || m.format === this.FORMAT_OF[fam]))
+                .filter(([k, m]) => k !== editing && this.accepts(fam, m))
                 .sort((a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0));
             const body = ov.querySelector('.sm-body');
             if (!list.length) {
@@ -88,11 +114,10 @@ App.SetMerge = {
                 return;
             }
             body.innerHTML = `
-                <p class="ps-note sm-lead">同じ形式（${name}）のセットだけが並びます。ルールとデザインは、今のセットのままです。</p>
                 <div class="sm-sets">${list.map(([k, m]) => `
                     <button type="button" class="ps-card sm-set" data-key="${this.esc(k)}">
                         <span class="ps-label">${this.esc(m.title || '名前なし')}</span>
-                        <span class="ps-sub">${m.qCount || 0}問</span>
+                        <span class="ps-sub">${this.esc(this.fmtOf(m))}${this.fmtOf(m) ? '・' : ''}${m.countLabel ? this.esc(m.countLabel) : `${m.qCount || 0}問`}</span>
                     </button>`).join('')}</div>`;
             body.querySelectorAll('[data-key]').forEach(b => { b.onclick = () => this.pickSet(b.dataset.key, fam); });
         }).catch(err => {
@@ -168,11 +193,8 @@ App.SetMerge = {
         const ref = D.createdQuestions.find(q => q && /_(oral|written)$/.test(q.type || '')) || { type: (C && C.currentType) || '' };
         const suffix = (/_(oral|written)$/.exec(ref.type || '') || [])[1];
         picked.forEach(src => {
-            const q = JSON.parse(JSON.stringify(src));
             // 見た目はセットで1つ — 保存の時に今のセットの見た目を入れ直す
-            delete q.design; delete q.layout; delete q.align; delete q.cAlign;
-            if (suffix && /_(oral|written)$/.test(q.type || '')) q.type = q.type.replace(/_(oral|written)$/, '_' + suffix);
-            D.createdQuestions.push(q);
+            D.createdQuestions.push(this.carryCopy(src, suffix));
         });
         this.close();
         if (C && C.renderList) C.renderList();
@@ -183,32 +205,9 @@ App.SetMerge = {
     },
 };
 
-// 入口: スマホの「セットの設定」と、PCの問題一覧の下
+// 入口: スマホは問題一覧の下の帯（creator_script.js・creator_mobile.js の「他セットから追加」）、PCは問題一覧の下
+//   前はスマホの「セットの設定」の一番下にあり、見つからなかった（2026-12-29 持ち主）
 (function hookSetMergeEntrances() {
-    const M = window.App.CreatorMobile;
-    if (M && typeof M.renderSettingsSummary === 'function') {
-        const orig = M.renderSettingsSummary;
-        M.renderSettingsSummary = function (box) {
-            const r = orig.apply(this, arguments);
-            try {
-                if (box && !box.querySelector('.sm-entry')) {
-                    const b = document.createElement('button');
-                    b.type = 'button';
-                    b.className = 'cm-set-row sm-entry';
-                    b.innerHTML = '<span class="cm-set-label">他セット</span><span class="cm-set-value">他セットから追加</span>';
-                    b.onclick = () => { M.closeSheet && M.closeSheet(); App.SetMerge.open(); };
-                    // 「問題」のまとまりとして区切る
-                    const g = document.createElement('div');
-                    g.className = 'cm-set-group';
-                    g.dataset.g = 'q';
-                    g.innerHTML = '<div class="cm-set-ghead">問題</div>';
-                    g.appendChild(b);
-                    box.appendChild(g);
-                }
-            } catch (e) { console.warn('set_merge entry', e); }
-            return r;
-        };
-    }
     const addPc = () => {
         const nb = document.getElementById('cp-new-btn');
         if (!nb || document.getElementById('sm-pc-btn')) return;

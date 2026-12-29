@@ -81,6 +81,9 @@ App.HostLobby = {
         const pl0 = (App.Data.periodPlaylist || [])[0] || {};
         const title = conf.periodTitle || (this.started() ? '' : pl0.title) || '';
         const guide = conf.playerGuide || '';
+        // 競馬は遊び方を札で（長い文の窓を開かずに見える — 2026-12-29 持ち主 ダービーの点検 10）
+        const RPg = window.App.RankPick;
+        const chips = RPg && RPg.guideChips ? RPg.guideChips(conf, App.Data.studioQuestions || []) : null;
         box.innerHTML = `
             <div class="hl-top">
                 ${this.isTest() ? '' : '<button type="button" class="hl-back">‹ 戻る</button>'}
@@ -98,7 +101,7 @@ App.HostLobby = {
                 <div class="hl-k">参加者 <b class="hl-count">0</b>人</div>
                 <div class="hl-players"></div>
             </div>
-            ${guide ? `<div class="hl-sec"><button type="button" class="hl-guide-link"><span>今回の遊び方</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button></div>` : ''}
+            ${chips ? `<div class="hl-sec"><div class="hl-k">今回の遊び方</div><div class="hl-rules">${chips.map(t => `<span class="hl-p">${this.esc(t)}</span>`).join('')}</div></div>` : guide ? `<div class="hl-sec"><button type="button" class="hl-guide-link"><span>今回の遊び方</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button></div>` : ''}
             <div class="hl-sec hl-place">
                 <div class="hl-k">プレイ環境</div>
                 <div class="hl-seg" role="radiogroup">
@@ -119,7 +122,7 @@ App.HostLobby = {
         const shareBtn = box.querySelector('.hl-share');
         if (shareBtn) shareBtn.onclick = () => this.share();
         // 遊び方は長い文なので、押した時だけ出す（2026-12-11 持ち主の希望）
-        const gl = box.querySelector('.hl-guide-link');
+        const gl = box.querySelector('.hl-guide-link:not(.hl-mon)');
         if (gl) gl.onclick = () => window.App.Dialog.alert(guide, { title: '今回の遊び方', ok: '閉じる' });
         box.querySelector('.hl-players').onclick = (e) => { if (e.target.closest('.hl-how')) this.howToJoin(); };
         // 遊ぶ場所: 会場（モニターあり）／スマホだけ — 出題のたびに待合室で選ぶ（持ち主と決めた）

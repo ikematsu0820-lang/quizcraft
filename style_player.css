@@ -1776,7 +1776,7 @@ body.pl-venue #question-text-disp { display: none !important; }
 }
 .rp-cand b { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 7px; background: var(--pl-accent, #2979ff); color: var(--pl-on-accent, #fff); font-size: var(--fs-sm); font-weight: 500; }
 .rp-cand span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.rp-cand.rp-picked b { background: rgba(41, 121, 255, 0.4); }
+.rp-cand.rp-picked b { background: color-mix(in srgb, var(--pl-accent, #c9a24a) 40%, transparent); }
 /* 順位予想の馬券モード: 券種の札（rank_pick.js）— 名前と点 */
 .rp-bets { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 8px 0; }
 .rp-bet {
@@ -1789,9 +1789,9 @@ body.pl-venue #question-text-disp { display: none !important; }
 .rp-stake { display: flex; align-items: center; gap: 10px; margin: 8px 0; padding: 8px 12px; border-radius: 14px; background: #050506; }
 .rp-stake[hidden] { display: none; }
 .rp-stake-k { font-size: var(--fs-sm); color: #a1a1aa; }
-.rp-stake-b { width: 40px; height: 40px; border: 0; border-radius: 8px; background: #24242b; color: #fff; font-size: var(--fs-lg); }
-.rp-stake-v { min-width: 2em; text-align: center; font-family: var(--pl-num, sans-serif); font-size: var(--fs-lg); font-weight: 500; color: var(--pl-gold2, #e8c76f); }
-.rp-stake-x { margin-left: auto; font-size: var(--fs-sm); color: var(--pl-gold2, #e8c76f); }
+.rp-stake-b { width: 44px; height: 44px; border: 0; border-radius: 8px; background: #24242b; color: #fff; font-size: var(--fs-lg); }
+.rp-stake-v { min-width: 2em; text-align: center; font-family: var(--pl-num, sans-serif); font-size: var(--fs-lg); font-weight: 500; color: var(--pl-accent, var(--pl-gold2, #e8c76f)); }
+.rp-stake-x { margin-left: auto; font-size: var(--fs-sm); color: var(--pl-accent, var(--pl-gold2, #e8c76f)); }
 /* 半分・全部（2026-12-28）— 札が狭い時は、当たった時の点が次の行の右へ */
 .rp-stake { flex-wrap: wrap; }
 /* 枠連の「3枠」は1文字の札より広く */
@@ -1799,7 +1799,7 @@ body.pl-venue #question-text-disp { display: none !important; }
 /* 予想の札の上の行（券種・倍率・賭けた点 2026-12-28） */
 .pl-bet-head { display: block; margin-bottom: 4px; font-family: var(--pl-num, sans-serif); font-size: var(--fs-sm); color: var(--pl-gold2, #e8c76f); white-space: pre; }
 .pl-chip .pl-bet-head { display: inline; margin: 0; }
-.rp-stake-q { height: 40px; padding: 0 10px; border: 0; border-radius: 8px; background: #24242b; color: #d4d4d8; font-size: var(--fs-sm); }
+.rp-stake-q { height: 44px; padding: 0 10px; border: 0; border-radius: 8px; background: #24242b; color: #d4d4d8; font-size: var(--fs-sm); }
 .rp-log { display: flex; flex-direction: column; gap: 4px; margin: 6px 0 10px; }
 .rp-log-row { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 10px; background: rgba(0, 0, 0, 0.25); color: #fff; font-size: var(--fs-sm); }
 .rp-log-row i { flex: none; width: 1.6em; font-style: normal; color: rgba(255, 255, 255, 0.6); }
@@ -1901,7 +1901,7 @@ body.pl-venue #question-text-disp { display: none !important; }
 .psb-me, .psb-queued { background: rgba(232, 199, 111, 0.16); animation: psbIn 0.25s ease-out, psbGlow 1.6s ease-in-out infinite; }
 .psb-done { color: #4ade80; }
 .psb-show, .psb-closed, .psb-other, .psb-watch { color: #d4d4d8; }
-.psb-again { color: #fca5a5; }
+.psb-again, .psb-dead { color: #fca5a5; }
 @keyframes psbIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 @keyframes psbGlow { 50% { box-shadow: 0 0 0 6px rgba(232, 199, 111, 0.08); } }
 @media (prefers-reduced-motion: reduce) { .psb, .psb-me, .psb-queued { animation: none; } }
@@ -1914,10 +1914,9 @@ body.pl-venue #question-text-disp { display: none !important; }
 /* 結果 — 大きな印・1語・入った点 */
 .pl-res, #player-game-view .result-judge { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
 .pl-stamp { width: 132px; height: 132px; flex: none; overflow: visible; }
-.pl-stamp-good { color: var(--pl-good, #22c55e); filter: drop-shadow(0 0 20px rgba(34, 197, 94, 0.55)); }
-.pl-stamp-bad { color: var(--pl-bad, #ef4444); filter: drop-shadow(0 0 20px rgba(239, 68, 68, 0.55)); }
-.pl-stamp-part { color: var(--pl-gold2, #e8c76f); filter: drop-shadow(0 0 18px rgba(201, 162, 74, 0.5)); }
-.pl-stamp-bomb { filter: drop-shadow(0 0 20px rgba(239, 68, 68, 0.45)); }
+.pl-stamp-good { color: var(--pl-good, #22c55e); }
+.pl-stamp-bad { color: var(--pl-bad, #ef4444); }
+.pl-stamp-part { color: var(--pl-gold2, #e8c76f); }
 .pl-verdict, #player-game-view .result-badge { margin: 0; padding: 0; border: none; border-radius: 0; background: none; box-shadow: none; font-size: 38px; font-weight: 900; letter-spacing: 0.12em; line-height: 1.1; }
 .pl-good, #player-game-view .badge-correct { color: var(--pl-good, #22c55e); }
 .pl-bad, #player-game-view .badge-wrong { color: #f87171; }
@@ -2256,7 +2255,8 @@ body.written-buzz .buzz-btn.buzz-round { --dome: clamp(96px, min(28vw, 18vh), 14
 #player-panelboard .pbp-panel .pbp-no { position: static; line-height: 1; font-family: var(--pl-num, sans-serif); font-size: clamp(22px, 7vw, 38px); font-weight: 700; color: #f4f4f5; }
 #player-panelboard .pbp-panel .pbp-pts { position: absolute; right: 8px; bottom: 5px; font-family: var(--pl-num, sans-serif); font-size: 13px; color: #a1a1aa; }
 #player-panelboard .pbp-panel.sel { outline: none; box-shadow: 0 0 0 3px var(--pl-gold2, #e8c76f), 0 0 24px rgba(232, 199, 111, 0.45); }
-#player-panelboard .pbp-panel.own { background: var(--own); color: #fff; }
+#player-panelboard .pbp-panel.own { background: var(--own); color: var(--own-text, #fff); }
+#player-panelboard .pbp-panel.own .pbp-no { color: inherit; }
 #player-panelboard .pbp-panel .pbp-stamp { display: block; margin-top: 2px; font-size: 12px; font-weight: 500; opacity: 0.85; }
 /* 取った人の色がある時はその色（司会・モニターと同じ）。色が無い時だけ金（前は解答者だけ黄色だった） */
 #player-panelboard .pbp-panel.ok:not(.own) { background: linear-gradient(180deg, #fff2c4, #e8c76f); color: #2a1a00; }
@@ -2389,3 +2389,25 @@ body.pl-mon #player-lobby-msg .pl-lobby-lamp { margin-top: 20px; }
 .rl-bet small { display: block; font-size: var(--fs-xs); color: var(--pl-gold2, #e8c76f); font-weight: 400; }
 .rl-bet.open { background: #33333d; }
 .rl-bet.sel { box-shadow: 0 0 0 3px var(--pl-gold2, #e8c76f), inset 0 -3px 0 rgba(0, 0, 0, 0.35); }
+
+/* ===== 競馬（rank_pick.js — 券種の行がある時）2026-12-29 持ち主「全部はい」（ダービーの点検） =====
+   上から 案内・券種（横1列の切り替え）・着順の枠（横に並べ、場所は最初から取る）・候補・下に留めた帯（賭ける点と送信）。
+   PC も同じ1列で、中央に最大760px（横いっぱいの大きな正方形にしない） */
+body #player-game-view:not(.multi-layout-active) #player-quiz-area:not(.hidden) > #player-input-container:has(> .rp-bets) { display: flex; flex-direction: column; width: 100%; max-width: 760px; margin-left: auto; margin-right: auto; }
+#player-input-container:has(> .rp-bets) > .player-sort-help { margin: 0 0 6px; }
+#player-input-container:has(> .rp-bets) > .rp-bets:not([hidden]) { grid-template-columns: repeat(auto-fit, minmax(52px, 1fr)); gap: 6px; margin: 0 0 10px; }
+#player-input-container:has(> .rp-bets) .rp-bet { min-height: 48px; padding: 4px 2px; border-radius: 10px; font-size: var(--fs-sm); }
+#player-input-container:has(> .rp-bets) .rp-bet span { font-size: var(--fs-xs); }
+#player-input-container:has(> .rp-bets) > .sort-seq-list:not([hidden]) { display: grid; grid-template-columns: repeat(var(--rp-n, 3), minmax(0, 1fr)); gap: 6px; margin: 0 0 10px; }
+#player-input-container:has(> .rp-bets) .sort-seq-slot { min-height: 44px; padding: 0 8px; gap: 6px; }
+#player-input-container:has(> .rp-bets) .sort-seq-slot i { width: auto; }
+#player-input-container:has(> .rp-bets) .sort-seq-slot b { width: 26px; height: 26px; font-size: 14px; }
+.sort-seq-slot.rp-off { visibility: hidden; }
+#player-input-container:has(> .rp-bets) > .rp-cands { margin: 0 0 10px; gap: 6px; align-self: stretch; }
+.rp-cands.rp-c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#player-input-container:has(> .rp-bets) .rp-cand { min-height: 48px; padding: 0 8px; gap: 6px; }
+#player-input-container:has(> .rp-bets) .rp-cand b { width: 28px; height: 28px; font-size: 16px; }
+.rp-foot { position: sticky; bottom: 0; z-index: 2; padding: 8px 0 4px; background: #0a0a0c; }
+.rp-foot:empty { display: none; }
+.rp-foot > .rp-stake { margin: 0 0 8px; padding: 0 0 0 12px; gap: 8px; border-radius: 14px; background: rgba(255, 255, 255, 0.04); }
+#player-game-view .rp-foot > .player-control-row { margin-top: 0; }

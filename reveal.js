@@ -17,10 +17,10 @@ window.App = window.App || {};
 
 App.Reveal = {
     STYLES: [
-        { v: 'band', t: '帯', sub: '問題文を残す' },
-        { v: 'full', t: '全画面', sub: '答えを大きく' },
-        { v: 'inline', t: '問題文の下', sub: '問題文に添える' },
-        { v: 'letters', t: '1文字ずつ', sub: '文字を順に表示' },
+        { v: 'band', t: '帯' },
+        { v: 'full', t: '全画面' },
+        { v: 'inline', t: '問題文の下' },
+        { v: 'letters', t: '1文字ずつ' },
     ],
     DEF: { revealStyle: 'band', revealPause: 'now', revealSort: 'all', rvWinners: 'on', rvCount: 'off', rvDist: 'on', rvRate: 'on', rvNote: 'on', rvNoteSize: 'l', rvGain: 'off', judgeCue: 'big_name', winnerShow: 'with' },
     TAME_MS: 1800,
@@ -461,9 +461,9 @@ App.Reveal = {
     // ---------------------------------------------------------
     // ルールの「発表」タブ
     // ---------------------------------------------------------
-    flagRow: function (key, label, conf, sub) {
+    flagRow: function (key, label, conf) {
         const on = this.get(key, conf, window.App.Data.currentDesign || {}, null) !== 'off';
-        return `<label class="rv-flag"><input type="checkbox" data-rv-flag="${key}" ${on ? 'checked' : ''}><span>${label}${sub ? `<small>${sub}</small>` : ''}</span></label>`;
+        return `<label class="rv-flag"><input type="checkbox" data-rv-flag="${key}" ${on ? 'checked' : ''}><span>${label}</span></label>`;
     },
     // デザイン › 正解表示 — 判定演出と正解表示（値はセットのルールと同じ所 currentConfig に持つ）
     renderDesign: function (box, conf, onSoft) {
@@ -474,31 +474,27 @@ App.Reveal = {
         const d = window.App.Data.currentDesign || {};
         const judge = this.hasJudge(conf);
         const g = (k) => this.get(k, conf, d, null);
-        const tiles = (key, items) => R.tiles('rv-' + key, items.map(o => ({ value: o.v, label: o.t, sub: o.sub })), g(key));
-        const sec = (title, sub, inner) => `<section class="rv-sec"><div class="rv-sec-head"><b>${title}</b><span>${sub}</span></div>${inner}</section>`;
-        let a = '';
-        if (judge) {
-            a += tiles('judgeCue', [{ v: 'sound', t: '効果音のみ' }, { v: 'big', t: '〇✕を大きく' }, { v: 'big_name', t: '〇✕＋名前' }]);
-        }
-        let b = R.head('正解者の発表') + R.tiles('rv-winnerShow', [
-            { value: 'with', label: '正解と同時', sub: '名前と点' },
-            { value: 'scores', label: '得点の画面も', sub: '続けて順位' },
-            { value: 'off', label: 'なし', sub: 'テンポ重視' },
+        // ルールのタブと同じ形（名前を左・操作を右の1行 — RulePanel.toRows）。札の2行目・説明の文・見出しの横の説明は出さない（2026-12-29 持ち主）
+        const tiles = (key, items) => R.tiles('rv-' + key, items.map(o => ({ value: o.v, label: o.t })), g(key));
+        let b = '';
+        if (judge) b += R.head('判定') + tiles('judgeCue', [{ v: 'sound', t: '効果音のみ' }, { v: 'big', t: '〇✕を大きく' }, { v: 'big_name', t: '〇✕＋名前' }]);
+        b += R.head('正解者の発表') + R.tiles('rv-winnerShow', [
+            { value: 'with', label: '正解と同時' },
+            { value: 'scores', label: '得点の画面も' },
+            { value: 'off', label: 'なし' },
         ], this.winnerShow(conf, d));
         if (kind === 'text') b += R.head('表示方法') + tiles('revealStyle', this.STYLES);
-        else if (kind === 'choice') b += R.note('択一は、正解の選択肢が光ってほかが暗くなります。');
         else if (kind === 'sort') b += R.head('並べ方') + tiles('revealSort', [{ v: 'all', t: 'まとめて' }, { v: 'one', t: '1つずつ' }]);
-        else if (kind === 'multi') b += R.note('答えは司会者の画面で1つずつ開く');
-        else b += R.note('この形式は、盤面やゲームの画面のまま正解を見せます。');
         if (['text', 'choice', 'sort'].includes(kind)) {
-            b += R.head('表示タイミング') + tiles('revealPause', [{ v: 'now', t: 'すぐ出す' }, { v: 'tame', t: 'ためる', sub: '「正解は…」を入れる' }]);
+            b += R.head('表示タイミング') + tiles('revealPause', [{ v: 'now', t: 'すぐ出す' }, { v: 'tame', t: 'ためる' }]);
             b += R.head('併せて表示');
             b += this.flagRow('rvCount', '正解者数', conf);
-            if (kind === 'choice') b += this.flagRow('rvDist', '選択人数', conf, '選択肢ごと');
-            b += this.flagRow('rvNote', '解説', conf, '解説があるとき');
+            if (kind === 'choice') b += this.flagRow('rvDist', '選択人数', conf);
+            b += this.flagRow('rvNote', '解説', conf);
             if (g('rvNote') !== 'off') b += R.head('解説の文字の大きさ') + tiles('rvNoteSize', [{ v: 'm', t: '中' }, { v: 'l', t: '大' }, { v: 'xl', t: '特大' }]);
         }
-        box.innerHTML = (judge ? sec('判定演出', '〇✕を判定した瞬間', a) : '') + sec('正解発表', 'モニターに正解を出す時', b);
+        box.innerHTML = b;
+        if (R.toRows) R.toRows(box);
         box.querySelectorAll('.rp-tile[data-rp^="rv-"]').forEach(btn => {
             btn.onclick = () => { conf[btn.dataset.rp.slice(3)] = btn.dataset.val; this.renderDesign(box, conf, onSoft); if (onSoft) onSoft(); };
         });

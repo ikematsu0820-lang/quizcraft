@@ -101,6 +101,7 @@ App.CreatorMobile = {
                 <button type="button" id="cm-bar-new" class="cs-new">問題作成</button>
                 <button type="button" id="cm-save-btn" class="cs-barsave">${window.App.Icons.svg('save', 18)}<span>保存</span></button>
                 <button type="button" id="cm-bar-paste" class="cs-barpaste">まとめ作成</button>
+                <button type="button" id="cm-bar-merge" class="cs-barpaste cs-barmerge">他セットから追加</button>
             </div>
         `;
         view.insertBefore(list, wrap);
@@ -112,6 +113,7 @@ App.CreatorMobile = {
             <button type="button" id="cm-back-btn" class="cm-ghost-btn qc-back">問題一覧</button>
             <button type="button" id="cm-head-name" class="cm-head-name" aria-label="セット名を変える"><b></b><span id="cm-edit-title"></span></button>
             <b id="cm-head-no" class="cm-head-no"></b>
+            <button type="button" class="cm-ins cs-ins" aria-label="この後ろに追加">${window.App.Icons.svg('plus')}</button>
             <button type="button" class="cm-mv" data-d="-1">上へ</button>
             <button type="button" class="cm-mv" data-d="1">下へ</button>
             <button type="button" id="cm-head-rules" class="cm-head-ic" aria-label="ルール・デザイン">${window.App.Icons.svg('sliders')}</button>
@@ -132,6 +134,7 @@ App.CreatorMobile = {
         head.querySelector('#cm-head-rules').onclick = () => this.openSheet('menu');
         // 見る物は「再生」（今の1問を本番と同じ3画面で遊ぶ）と「リハーサル」（セットの通し）の2つ（2026-12-22）
         head.querySelector('#cm-head-preview').onclick = () => window.App.Trial && window.App.Trial.open();
+        head.querySelector('.cm-ins').onclick = () => this.insertAfter();
         head.querySelectorAll('.cm-mv').forEach(b => {
             b.addEventListener('mousedown', (e) => e.preventDefault()); // 押しても入力欄から外さない（キーボードを閉じない）
             b.addEventListener('touchend', (e) => { e.preventDefault(); this.move(+b.dataset.d); });
@@ -223,6 +226,7 @@ App.CreatorMobile = {
         listBar.querySelectorAll('[data-cm-sheet]').forEach(b => b.addEventListener('click', () => dial(false)));
         document.getElementById('cm-bar-new').onclick = () => document.getElementById('cm-add-btn')?.click();
         document.getElementById('cm-bar-paste').onclick = () => document.getElementById('cm-bulk-btn')?.click();
+        document.getElementById('cm-bar-merge').onclick = () => window.App.SetMerge && window.App.SetMerge.open();
         document.getElementById('cm-preview-close').onclick = () => this.closePreview();
         // お試し — この1問をその場で遊ぶ（trial.js）
         document.getElementById('cm-preview-try').onclick = () => { this.closePreview(); if (window.App.Trial) window.App.Trial.open(); };
@@ -291,6 +295,7 @@ App.CreatorMobile = {
 
     showList: function () {
         document.getElementById('cm-saved-note')?.remove();
+        if (this.C()) this.C().insertAt = null; // 一覧に戻ったら、途中に足すのは終わり
         this.screen = 'list';
         this._fromSelect = false; // 一覧を見たら、入力画面の「戻る」は一覧へ
         this.apply();
@@ -344,11 +349,13 @@ App.CreatorMobile = {
         if (board) {
             if (el) el.textContent = 'パネルの盤面';
             if (no) no.textContent = '盤面';
-            document.querySelectorAll('#cm-edit-head .cm-mv').forEach(b => b.classList.add('hidden'));
+            document.querySelectorAll('#cm-edit-head .cm-mv, #cm-edit-head .cm-ins').forEach(b => b.classList.add('hidden'));
             if (nextBtn) nextBtn.textContent = '盤面を保存';
             return;
         }
-        if (no) no.textContent = `Q${C.editingIndex === null ? qs.length + 1 : C.editingIndex + 1}`;
+        const insAt = typeof C.insertAt === 'number' ? C.insertAt : null;
+        if (no) no.textContent = `Q${C.editingIndex !== null ? C.editingIndex + 1 : (insAt !== null ? insAt + 1 : qs.length + 1)}`;
+        document.querySelector('#cm-edit-head .cm-ins')?.classList.toggle('hidden', !lt || C.editingIndex === null);
         document.querySelectorAll('#cm-edit-head .cm-mv').forEach(b => {
             const to = C.editingIndex === null ? -1 : C.editingIndex + (+b.dataset.d);
             b.classList.toggle('hidden', !lt || C.editingIndex === null); // 新しい問題には、上へ・下へは無い
@@ -465,6 +472,7 @@ App.CreatorMobile = {
         // まだ1問も無いまま形式選択から来た時は、形式選択に戻る（書きかけがあれば確認が出る）
         if (this._fromSelect && !qs.length) { document.getElementById('creator-back-btn')?.click(); return; }
         const text = C.hasDraftQ(); // 画像だけの問題も追加する（前は一覧へ戻ると消えた）
+        const editing = C.editingIndex;
         if (C.editingIndex === null) {
             if (text) {
                 const before = qs.length;
@@ -475,7 +483,7 @@ App.CreatorMobile = {
             C.update();
             if (C.editingIndex !== null) return;
         }
-        if (this.listType()) return this.slideBack();
+        if (this.listType()) return this.slideBack(undefined, editing);
         this.showList();
     },
 
@@ -634,13 +642,16 @@ App.CreatorMobile = {
         this.runSlide('cm-slide-in', ghost);
     },
     // 入力画面 → 一覧: 入力画面が右へ抜けて、一覧が見える
-    slideBack: function (flashIdx) {
+    slideBack: function (flashIdx, seeIdx) {
         const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         const S = window.App.CreatorScript;
         const y = this._listY || 0;
         const done = () => {
             this.showList();
             window.scrollTo(0, y);
+            // 直していた問題が見える所に（上へ・下へで動かした時は、動かした先）
+            const see = flashIdx !== undefined ? flashIdx : seeIdx;
+            if (see !== undefined && see !== null) document.querySelector(`#cs-screen .cs-card[data-i="${see}"]`)?.scrollIntoView({ block: 'nearest' });
             if (flashIdx !== undefined && S) S.flyIn(flashIdx, false);
         };
         // スワイプで戻る時: 指を離した位置から右へ抜ける
@@ -731,6 +742,18 @@ App.CreatorMobile = {
     },
 
     // 上へ・下へ: 直している問題を1つずらす（書いている中身はそのまま）
+    // ＋: 開いている問題を直し終えて、そのすぐ後ろに新しい問題を書く（続けて書くと、その場所に続けて入る）
+    insertAfter: function () {
+        const C = this.C();
+        const i = C.editingIndex;
+        if (i === null || i === undefined) return;
+        C.update();
+        if (C.editingIndex !== null) return; // 足りない所がある
+        C.insertAt = i + 1;
+        this.showEdit(null);
+        window.App.CreatorDraft && window.App.CreatorDraft.saveSoon();
+    },
+
     move: function (d) {
         const C = this.C();
         const qs = window.App.Data.createdQuestions || [];

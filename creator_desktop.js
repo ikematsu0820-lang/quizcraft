@@ -27,9 +27,12 @@ App.CreatorDesktop = {
         const slot = document.getElementById('cp-mode-slot');
         if (slot) {
             const seg = document.querySelector('#creator-view #multi-mode-seg') || document.querySelector('#creator-view #choice-ox-seg');
-            [...slot.children].forEach(el => { if (el !== seg) document.getElementById('creator-outside-opts')?.appendChild(el); });
+            // パネルの形・並べ方の切り替え（panel_board.js renderStyleTabs）も同じ所の先頭に（2026-12-29 持ち主 — 前は枠の中で答えの欄が狭くなった）
+            const tabs = document.querySelector('#creator-view #pb-style-tabs');
+            [...slot.children].forEach(el => { if (el !== seg && el !== tabs) document.getElementById('creator-outside-opts')?.appendChild(el); });
+            if (tabs && tabs.parentNode !== slot) slot.prepend(tabs);
             if (seg && seg.parentNode !== slot) slot.appendChild(seg);
-            slot.classList.toggle('hidden', !seg);
+            slot.classList.toggle('hidden', !seg && !tabs);
         }
         const list = document.getElementById('creator-choices-list') || document.getElementById('ng-items-list');
         const btns = this.ADD_IDS.map(id => document.getElementById(id)).filter(Boolean);
@@ -72,16 +75,20 @@ App.CreatorDesktop = {
             <aside id="cp-left">
                 <div class="cp-col-head">
                     <span>問題一覧</span>
+                    <button type="button" id="cp-pick" class="cp-pick hidden">選ぶ</button>
                 </div>
                 <div id="cp-warn" class="cm-warn hidden"></div>
                 <div id="cp-qlist"></div>
                 <div id="cp-undo" class="cp-undo hidden"><span></span><button type="button">元に戻す</button></div>
                 <button type="button" id="cp-new-btn" class="cp-new-btn">＋ 問題作成</button>
                 <button type="button" id="cp-bulk-btn" class="sm-pc-btn">まとめ作成</button>
+                <button type="button" id="cp-send" class="cp-send hidden">別のセットへ</button>
+                <button type="button" id="cp-pickdel" class="sm-pc-btn hidden">削除</button>
             </aside>
             <section id="cp-center">
                 <div id="cp-center-head">
                     <span id="cp-edit-title"></span>
+                    <button type="button" id="cp-ins" class="cs-ins hidden" aria-label="この後ろに追加">${window.App.Icons ? window.App.Icons.svg('plus') : '＋'}</button>
                 </div>
                 <!-- 答え方の切り替え（通常／〇×・通常／ランキング・パネルの作り方）は問題文の上（スマホと同じ 2026-12-13） -->
                 <div id="cp-mode-slot"></div>
@@ -112,7 +119,11 @@ App.CreatorDesktop = {
             <button type="button" id="cp-rehearsal-btn" class="cp-preview-btn">リハーサル</button>`;
         if (header) header.appendChild(top);
 
-        document.getElementById('cp-new-btn').onclick = () => this.newQuestion();
+        document.getElementById('cp-new-btn').onclick = () => { this.C().insertAt = null; this.newQuestion(); };
+        document.getElementById('cp-ins').onclick = () => this.insertAfter();
+        document.getElementById('cp-pick').onclick = () => window.App.SetSend && window.App.SetSend.toggle();
+        document.getElementById('cp-send').onclick = () => window.App.SetSend && window.App.SetSend.openDest();
+        document.getElementById('cp-pickdel').onclick = () => window.App.SetSend && window.App.SetSend.removePicked();
         document.querySelector('#cp-undo button').onclick = () => this.undoDelete();
         // まとめて貼り付け: 右の「この問題」の中の「まとめて貼り付け」を開く（見つけにくいので一覧の下にも入口）
         document.getElementById('cp-bulk-btn').onclick = () => this.openBulk();
@@ -197,12 +208,14 @@ App.CreatorDesktop = {
         this.arrangeForm(); // 最初の描画は中央の枠ができる前なので、ここでも並べ直す
     },
 
-    // 場面の切り替え（タイトル〜結果）: PCは右の「デザイン」の真下。スマホは元の場所（プレビューの上）
+    // 場面の切り替え（タイトル〜結果）: PCはプレビューの真上（Q1 の行の右。切り替えて変わるのはプレビュー
+    //   なので — 2026-12-29 持ち主。12/14〜12/28 は右の「デザイン」の真下で、右の切り替えが4段に重なっていた）。
+    //   スマホは元の場所（プレビューの上の帯）
     placeSlideTabs: function (on) {
         const tabs = document.getElementById('creator-preview-slide-tabs');
         if (!tabs) return;
-        const dest = on ? document.querySelector('#cp-right .cp-tabs') : null;
-        if (dest) { if (tabs.previousElementSibling !== dest) dest.after(tabs); return; }
+        const dest = on ? document.getElementById('cp-center-head') : null;
+        if (dest) { if (tabs.parentNode !== dest) dest.appendChild(tabs); return; }
         const bar = document.getElementById('creator-bezel-topbar');
         if (bar && tabs.parentNode !== bar) bar.appendChild(tabs);
     },
@@ -260,7 +273,11 @@ App.CreatorDesktop = {
         const el = document.getElementById('cp-edit-title');
         if (!el) return;
         const qs = window.App.Data.createdQuestions || [];
-        el.textContent = C.editingIndex === null ? `Q${qs.length + 1}` : `Q${C.editingIndex + 1}`; // 等幅の番号だけ（前は「新しい問題（Q1）」「Q1 を編集」 2026-12-13）
+        const at = typeof C.insertAt === 'number' ? C.insertAt : null;
+        el.textContent = C.editingIndex !== null ? `Q${C.editingIndex + 1}` : `Q${at !== null ? at + 1 : qs.length + 1}`; // 等幅の番号だけ（前は「新しい問題（Q1）」「Q1 を編集」 2026-12-13）
+        // ＋（この後ろに足す）は、問題を開いている時だけ。パネルの盤面は1セット1盤面なので出さない
+        const board = !!(window.App.CreatorMobile && window.App.CreatorMobile.isBoardSet && window.App.CreatorMobile.isBoardSet());
+        document.getElementById('cp-ins')?.classList.toggle('hidden', C.editingIndex === null || board);
     },
 
     openBulk: function () {
@@ -346,6 +363,7 @@ App.CreatorDesktop = {
                 },
             });
         }
+        if (window.App.SetSend) window.App.SetSend.decoratePc(box);
         this.renderEditTitle();
         this.renderTabs();
     },
@@ -367,14 +385,19 @@ App.CreatorDesktop = {
     },
 
     // 削除は確かめずにすぐ消し、「元に戻す」を出す（スマホと同じ）
-    remove: function (i) {
+    remove: function (i) { this.removeMany([i]); },
+    // まとめて消す（選ぶ → 削除 も）。元に戻すで全部戻る
+    removeMany: function (idxs) {
         const C = this.C();
         const qs = window.App.Data.createdQuestions;
-        const [q] = qs.splice(i, 1);
-        if (!q) return;
-        this._undo = { q, i };
-        if (C.editingIndex === i) C.resetForm();
-        else if (C.editingIndex !== null && C.editingIndex > i) C.editingIndex--;
+        const list = [...new Set(idxs)].filter(i => i >= 0 && i < qs.length).sort((a, b) => b - a);
+        if (!list.length) return;
+        const items = list.map(i => ({ i, q: qs.splice(i, 1)[0] })).reverse();
+        this._undo = { items };
+        if (C.editingIndex !== null) {
+            if (list.includes(C.editingIndex)) C.resetForm();
+            else C.editingIndex -= list.filter(i => i < C.editingIndex).length;
+        }
         C.renderList();
         if (!qs.length) {
             const sel = document.getElementById('creator-q-type');
@@ -382,22 +405,41 @@ App.CreatorDesktop = {
             document.getElementById('creator-type-locked-msg')?.classList.add('hidden');
         }
         window.App.CreatorDraft && window.App.CreatorDraft.saveSoon();
+        const t = String(items[0].q.q || '');
+        this.showUndo(items.length > 1 ? `${items.length}問を削除` : `Q${items[0].i + 1}「${t.slice(0, 7)}${t.length > 7 ? '…' : ''}」を削除`);
+    },
+    // 元に戻すの帯: 一覧の下の端に重ねて出す（一覧を縮めない）。4秒で消え、ほかの所を押す・打つとすぐ消える（2026-12-29 持ち主）
+    showUndo: function (text) {
         const u = document.getElementById('cp-undo');
-        const t = String(q.q || '');
-        u.querySelector('span').textContent = `Q${i + 1}「${t.slice(0, 7)}${t.length > 7 ? '…' : ''}」を削除`;
+        if (!u) return;
+        u.querySelector('span').textContent = text;
+        const left = document.getElementById('cp-left'), list = document.getElementById('cp-qlist');
+        if (left && list) u.style.bottom = Math.max(8, left.getBoundingClientRect().bottom - list.getBoundingClientRect().bottom + 8) + 'px';
         u.classList.remove('hidden');
         clearTimeout(this._undoT);
-        this._undoT = setTimeout(() => u.classList.add('hidden'), 6000);
+        this._undoT = setTimeout(() => this.hideUndo(), 4000);
+        if (!this._undoWired) {
+            this._undoWired = true;
+            const off = (e) => { if (!(e.target && e.target.closest && e.target.closest('#cp-undo'))) this.hideUndo(); };
+            document.addEventListener('click', off, true);
+            document.addEventListener('keydown', off, true);
+        }
+    },
+    hideUndo: function () {
+        clearTimeout(this._undoT);
+        document.getElementById('cp-undo')?.classList.add('hidden');
     },
 
     undoDelete: function () {
         if (!this._undo) return;
         const C = this.C();
-        const { q, i } = this._undo;
+        const qs = window.App.Data.createdQuestions;
+        (this._undo.items || []).forEach(({ i, q }) => {
+            qs.splice(Math.min(i, qs.length), 0, q);
+            if (C.editingIndex !== null && C.editingIndex >= i) C.editingIndex++;
+        });
         this._undo = null;
-        window.App.Data.createdQuestions.splice(i, 0, q);
-        if (C.editingIndex !== null && C.editingIndex >= i) C.editingIndex++;
-        document.getElementById('cp-undo').classList.add('hidden');
+        this.hideUndo();
         C.renderList();
         window.App.CreatorDraft && window.App.CreatorDraft.saveSoon();
     },
@@ -422,6 +464,20 @@ App.CreatorDesktop = {
         if (!(await this.settleDraft())) return;
         C.edit(index);
         this.renderList();
+    },
+
+    // ＋: 開いている問題を直し終えて、そのすぐ後ろに新しい問題を書く（続けて足すと、その場所に続けて入る）
+    insertAfter: function () {
+        const C = this.C();
+        const i = C.editingIndex;
+        if (i === null || i === undefined) return;
+        C.update();
+        if (C.editingIndex !== null) return; // 足りない所がある
+        if (C.previewSlide !== 'question') C.setPreviewSlide('question');
+        C.insertAt = i + 1;
+        this.renderList();
+        this.renderEditTitle();
+        setTimeout(() => document.getElementById('question-text')?.focus(), 30);
     },
 
     newQuestion: async function () {

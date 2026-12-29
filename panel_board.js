@@ -25,7 +25,9 @@ App.PanelBoard = {
         const c = (k) => T.panelColor(d, k);
         const out = [];
         const put = (name, v) => { if (v) out.push(`${name}:${v}`); };
-        put('--pb-bg', c('pbBg')); put('--pb-text', c('pbText')); put('--pb-border', c('pbBorder'));
+        put('--pb-bg', c('pbBg')); put('--pb-text', c('pbText'));
+        // 番組のセットのマスは線で囲まない（全部のマスが強調色の太い枠で、取ったマスが埋もれた 2026-12-29 持ち主）。線が持ち味のシンプル・着せ替えだけ枠
+        if (!d.stage || d.stage === 'plain') put('--pb-border', c('pbBorder'));
         put('--pb-ok', c('pbOk')); put('--pb-ok-text', c('pbOkText'));
         put('--pb-done', c('pbDone')); put('--pb-done-text', c('pbDoneText'));
         if (c('pbGloss') === 'none') out.push('--pb-gloss-img:none');
@@ -89,6 +91,16 @@ App.PanelBoard = {
         return i < 0 ? fallback : i;
     },
     OWN_COLORS: ['#3b82f6', '#eab308', '#a855f7', '#f97316', '#06b6d4', '#ec4899', '#6366f1', '#e5e7eb'],
+    // 人の色からマスの地に近い色を外す（昼のバラエティの青いマスに青の人の色で、取ったマスが見分けられなかった 2026-12-29）
+    ownColors: function (d) {
+        const T = window.App.Themes;
+        const bg = String((T && T.panelColor && T.panelColor(d || {}, 'pbBg')) || '').match(/^#([0-9a-f]{6})$/i);
+        if (!bg) return this.OWN_COLORS;
+        const rgb = (h) => [0, 2, 4].map(k => parseInt(h.slice(k, k + 2), 16));
+        const b0 = rgb(bg[1]);
+        const list = this.OWN_COLORS.filter(c => { const x = rgb(c.slice(1)); return Math.hypot(x[0] - b0[0], x[1] - b0[1], x[2] - b0[2]) > 80; });
+        return list.length >= 4 ? list : this.OWN_COLORS;
+    },
     // 色・名前・枚数の一覧（多い順）— モニターと解答者の端末で使う
     legendHtml: function (pb, esc, cls) {
         const own = pb.owners || [];
@@ -122,6 +134,15 @@ App.PanelBoard = {
     },
 
     // 答えの「三井住友（19位）」を ['三井住友', '19位'] に分ける（括弧が無ければ後ろは空）
+    // 人の色の上の字 — 明るい色（黄・水色・白）には黒い字（黄色に白い字で読めなかった 2026-12-29 持ち主）
+    onText: function (c) {
+        const m = String(c || '').match(/^#?([0-9a-f]{6})$/i);
+        if (!m) return '#ffffff';
+        const n = parseInt(m[1], 16), ch = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+        const L = 0.2126 * ch(n >> 16) + 0.7152 * ch((n >> 8) & 255) + 0.0722 * ch(n & 255);
+        return L > 0.3 ? '#111111' : '#ffffff';
+    },
+    ownStyle: function (c) { return c ? ` style="--own:${c}; --own-text:${this.onText(c)}"` : ''; },
     splitAns: function (t) {
         const m = String(t ?? '').match(/^(.*?)\s*[（(]([^（()）]*)[）)]\s*$/);
         return m && m[1] ? [m[1], m[2]] : [String(t ?? ''), ''];
@@ -243,7 +264,8 @@ App.PanelBoard = {
             rk.closest('label')?.classList.add('ctl-hidden');
             document.querySelectorAll('#multi-mode-seg').forEach(el => el.remove());
         } else this.renderModeSwitch(C, rk, isRanking);
-        if (!this.active) return;
+        // 多答（一覧）も「答えを開ける」の並べ方の1つ — まだ問題を保存していない時は、パネルの形の切り替えを上に出す（2026-12-28 持ち主）
+        if (!this.active) { this.renderStyleTabs(C); return; }
         // 正解の追加は使わない（パネルの追加に置き換え）
         document.getElementById('multi-add-btn')?.remove();
         this.renderEditor(C, data);
@@ -257,14 +279,19 @@ App.PanelBoard = {
     styleNow: function () {
         return this.board ? 'board' : 'territory';
     },
+    // 一覧（前の形式「多答」。中身は多答のまま、盤もパネルの印も持たない）
+    listNow: function () { return !this.active && !this.board; },
     formNow: function () {
         if (this.board) return '1';
+        if (this.listNow()) return 'say';
         return this.sayQ ? 'say' : this.panelQ ? '1' : '0';
     },
     renderStyleTabs: function (C) {
         document.querySelectorAll('#pb-style-tabs').forEach(el => el.remove());
         const fresh = !(window.App.Data.createdQuestions || []).length && C.editingIndex === null;
-        if (this.board && !fresh) return; // ジャンル×点を保存したあとは、ほかの形に移せない（選べない物は出さない）
+        const list = this.listNow();
+        // ジャンル×点・一覧を保存したあとは、ほかの形に移せない（選べない物は出さない）
+        if ((this.board || list) && !fresh) return;
         const area = document.getElementById('creator-monitor-q-area');
         if (!area || !area.parentNode) return;
         const form = this.formNow();
@@ -274,23 +301,59 @@ App.PanelBoard = {
         const seg = (id, label, items, cur, key) => `<div class="seg-ctl"${id ? ` id="${id}"` : ''} role="radiogroup" aria-label="${label}">${items.map(([v, t, st]) =>
             `<button type="button" role="radio" aria-checked="${v === cur}" data-${key}="${v}"${st ? ` data-style="${st}"` : ''} class="${v === cur ? 'on' : ''}">${t}</button>`).join('')}</div>`;
         tabs.innerHTML = seg('pb-step-seg', '形', [['0', '問題が表', 'territory'], ['1', 'ヒントが表'], ['say', '答えを開ける']], form, 'q')
-            + (form === '1' && fresh ? seg('pb-lay-seg', '並べ方', [['grid', 'マス目'], ['board', 'ジャンル×点', 'board']], this.board ? 'board' : 'grid', 'lay') : '');
-        area.parentNode.insertBefore(tabs, area);
+            + (form === '1' && fresh ? seg('pb-lay-seg', '並べ方', [['grid', 'マス目'], ['board', 'ジャンル×点', 'board']], this.board ? 'board' : 'grid', 'lay') : '')
+            + (form === 'say' && fresh ? seg('pb-lay-seg', '並べ方', [['grid', 'マス目'], ['list', '一覧']], list ? 'list' : 'grid', 'lay') : '');
+        // PC は見本の枠の上の切り替えの場所（通常／ランキングと同じ所。形 → 並べ方 → 通常／ランキング の順）。スマホは書く欄の上（2026-12-29 持ち主）
+        const cv = document.getElementById('creator-view'), slot = document.getElementById('cp-mode-slot');
+        if (cv && !cv.classList.contains('cm-on') && slot) { slot.prepend(tabs); slot.classList.remove('hidden'); }
+        else area.parentNode.insertBefore(tabs, area);
         const MT = window.App.ModeTabs;
         // ジャンル×点との行き来は、書きかけがあれば確かめてから（mode_tabs.js）
         const swap = (to, then) => { const go = () => { this.setStyle(C, to); if (then) then(); }; if (MT) MT.guard('panel', this.styleNow(), to, go); else go(); };
         tabs.querySelectorAll('[data-q]').forEach(b => { b.onclick = () => {
             const want = b.dataset.q;
-            if (want === form) return;
+            if (want === form && !list) return;
+            // 一覧 ⇄ マス目は中身の形が違う — 書いてあれば確かめてから、何も持たずに切り替える（2026-12-28 持ち主）
+            if (list) { if (want !== 'say') this.listSwap(C, 'list', want, () => this.fromList(C, want)); return; }
             if (this.board) swap('territory', () => { if (want !== '0') this.setForm(C, want); });
             else this.setForm(C, want);
         }; });
         tabs.querySelectorAll('[data-lay]').forEach(b => { b.onclick = () => {
             const want = b.dataset.lay;
+            if (want === 'list' || list) {
+                if (want === 'list' && !list) this.listSwap(C, 'say', 'list', () => this.toList(C));
+                else if (want === 'grid' && list) this.listSwap(C, 'list', 'say', () => this.fromList(C, 'say'));
+                return;
+            }
             if ((want === 'board') === !!this.board) return;
             if (want === 'board') swap('board');
             else swap('territory', () => this.setForm(C, '1'));
         }; });
+    },
+
+    // 一覧 ⇄ マス目の切り替え。書きかけがあれば「保存して切り替え／消して切り替え／やめる」（mode_tabs.js — ほかのモードの切り替えと同じ）
+    listSwap: function (C, from, to, go) {
+        const MT = window.App.ModeTabs;
+        if (MT) MT.guard('panel', from, to, go); else go();
+    },
+    // 一覧（多答）→ マス目の形へ。中身は持ち越さない（書きかけは listSwap で確かめ済み）
+    fromList: function (C, want) {
+        const c = window.App.Data.currentConfig || (window.App.Data.currentConfig = {});
+        delete c.panelScore; delete c.panelFlip; delete c.panelOpen;
+        this.active = true; this.numbered = true; this.board = false;
+        C.renderForm('multi_oral', { type: 'multi_oral', panel: true, panelQ: want === '1', panelSay: want === 'say' });
+        try { C.renderRulesSection && C.renderRulesSection(); } catch (e) { /* noop */ }
+        try { window.App.PlayStyle && window.App.PlayStyle.updateChip(); } catch (e) { /* noop */ }
+    },
+    // マス目 → 一覧（多答）。多答は順番か指名（早押しなら順番に）
+    toList: function (C) {
+        const c = window.App.Data.currentConfig || (window.App.Data.currentConfig = {});
+        if (!['turn', 'nominate'].includes(c.mode)) c.mode = 'turn';
+        delete c.panelScore; delete c.panelFlip; delete c.panelOpen;
+        this.active = false; this.numbered = false; this.board = false; this.panelQ = false; this.sayQ = false;
+        C.renderForm('multi_oral', { type: 'multi_oral', panel: false });
+        try { C.renderRulesSection && C.renderRulesSection(); } catch (e) { /* noop */ }
+        try { window.App.PlayStyle && window.App.PlayStyle.updateChip(); } catch (e) { /* noop */ }
     },
 
     // マス目の3つの形を切り替える（今の中身は引き継ぐ）
@@ -1203,7 +1266,7 @@ App.PanelBoard = {
             const mode = (App.Data.currentConfig || {}).mode;
             const ans = pb.finished ? null : this.pbAnswerer();
             const players = App.Data.players || {};
-            const OC = App.PanelBoard.OWN_COLORS;
+            const OC = App.PanelBoard.ownColors(pb.design);
             const ownColor = (id) => (id && pb.colors && pb.colors[id] !== undefined) ? OC[pb.colors[id] % OC.length] : null;
             const chooser = this.pbChooser();
             window.db.ref(`rooms/${roomId}/status`).update({
@@ -1511,7 +1574,7 @@ App.PanelBoard = {
                 const s = pb.status[i] || {};
                 const done = s.r === 'ok' || s.r === 'closed';
                 const sel = pb.sel === i;
-                const oc = s.r === 'ok' && s.pid && pb.colors && pb.colors[s.pid] !== undefined ? App.PanelBoard.OWN_COLORS[pb.colors[s.pid] % App.PanelBoard.OWN_COLORS.length] : null;
+                const oc = s.r === 'ok' && s.pid && pb.colors && pb.colors[s.pid] !== undefined ? App.PanelBoard.ownColors(pb.design)[pb.colors[s.pid] % App.PanelBoard.ownColors(pb.design).length] : null;
                 const lab = App.PanelBoard.numLabel(p.label) ? '' : (p.label || '');
                 const st = (pb.say ? ' say' : '') + (lab && !pb.board ? ' has-label' : '') + (pb.say && pb.aim === i && !done ? ' aim' : '') + (oc ? ' own' : s.r === 'ok' ? ' ok' : s.r === 'closed' ? ' closed' : sel ? ' sel' : '');
                 // パネルは表に点を大きく（ジャンルは上の帯）。番号の横に点、問題文は2行まで（2026-12-20 16時）
@@ -1632,14 +1695,14 @@ App.PanelBoard = {
                             const lab = App.PanelBoard.numLabel(p.label) ? '' : (p.label || '');
                             const big = App.PanelBoard.numLabel(p.label) ? String(p.label).trim() : (pb.say ? '？' : i + 1);
                             const face = faceImg || (lab ? `<span class="pbv-label">${esc(lab)}</span>` : `<span class="pbv-big">${esc(big)}</span>`);
-                            return `<div class="pbv-panel ${cls}${p.c ? ' own' : ''}${isSel ? ' sel' : ''}${pb.say && pb.aim === i && !p.r && (p.answer === null || p.answer === undefined) ? ' aim' : ''}${inLine ? ' line' : ''}${p.stamp && (p.answer === null || p.answer === undefined) ? ' stamped' : ''}${faceImg ? ' imgface' : ''}${!lab && !faceImg && !p.stamp && (p.answer === null || p.answer === undefined) ? ' pbv-numonly' : ''}${anim}"${p.c ? ` style="--own:${p.c}"` : ''}>
+                            return `<div class="pbv-panel ${cls}${p.c ? ' own' : ''}${isSel ? ' sel' : ''}${pb.say && pb.aim === i && !p.r && (p.answer === null || p.answer === undefined) ? ' aim' : ''}${inLine ? ' line' : ''}${p.stamp && (p.answer === null || p.answer === undefined) ? ' stamped' : ''}${faceImg ? ' imgface' : ''}${!lab && !faceImg && !p.stamp && (p.answer === null || p.answer === undefined) ? ' pbv-numonly' : ''}${anim}"${App.PanelBoard.ownStyle(p.c)}>
                                 ${!pb.say && (lab || faceImg || p.stamp || (p.answer !== null && p.answer !== undefined)) ? `<span class="pbv-no">${i + 1}</span>` : ''}
                                 ${!pb.board && !pb.countScore && p.pts !== null && p.pts !== undefined && p.pts !== '' && !isNaN(Number(p.pts)) ? `<span class="pbv-pts">${esc(p.pts)}点</span>` : ''}
                                 ${p.stamp && (p.answer === null || p.answer === undefined) ? `${faceImg || lab ? face : ''}<span class="pbv-stamp">${esc(p.stamp)}</span>${p.by && p.r === 'ok' ? `<span class="pbv-sub">${esc(p.by)}</span>` : ''}`
                                 : pb.say && p.answer !== null && p.answer !== undefined && !(q.panels && q.panels[i] && q.panels[i].img)
                                     ? sayAns(p.answer)
                                 : p.answer !== null && p.answer !== undefined
-                                    ? `${(q.panels && q.panels[i] && q.panels[i].img) ? `<img class="pbv-img" src="${q.panels[i].img}" alt="">` : ''}<span class="pbv-ans">${esc(p.answer)}</span><span class="pbv-sub">${[lab, p.by && p.r === 'ok' ? p.by : ''].filter(Boolean).map(esc).join('・')}</span>`
+                                    ? (() => { const [a0, a1] = App.PanelBoard.splitAns(p.answer); return `${(q.panels && q.panels[i] && q.panels[i].img) ? `<img class="pbv-img" src="${q.panels[i].img}" alt="">` : ''}<span class="pbv-ans">${esc(a0)}</span><span class="pbv-sub">${[lab, a1, p.by && p.r === 'ok' && !p.c ? p.by : ''].filter(Boolean).map(esc).join('・')}</span>`; })() /* 取ったマスは名前を出さない（だれのかは色と下の一覧）。括弧の中は下に小さく — 答えを大きく 2026-12-29 */
                                     : face}
                                 ${fresh && last.idx === i && !last.ok ? '<span class="pbv-x">✕</span>' : ''}
                             </div>`;
@@ -1653,7 +1716,7 @@ App.PanelBoard = {
                         <div class="pbv-qtext">${esc(pb.selQ)}</div>
                     </div>` : ''}
                     ${App.PanelBoard.legendHtml(pb, esc, 'pbv-legend') || '<div class="pbv-legend"></div>'}
-                    <div class="pbv-foot">${pb.finished ? (pb.revealAll ? '' : 'ボード終了') : st.currentAnswererName ? `解答者 <b>${esc(st.currentAnswererName)}</b>` : st.isBuzzActive ? '早押し受付中' : pb.chooser ? `次のパネル <b>${esc(pb.chooserName || '')}</b>` : ''}</div>
+                    <!-- 下の「解答者 ○○」の行はやめた（盤を圧迫する。だれが解答中かは解答者のスマホで 2026-12-29 持ち主） -->
                     ${fresh && pb.say && last.ok === false ? `<div class="pbv-miss"><b>✕</b><small>${esc(last.name)}</small></div>` : ''}
                     ${fresh && last.line ? `<div class="pbv-line"><span>${pb.lineLen ? esc(pb.lineLen) + '枚' : '1列'}そろった</span><b>+${esc(last.lineBonus)}点</b><small>${esc(last.name)}</small></div>` : ''}
                 </div>`;
@@ -1691,7 +1754,8 @@ App.PanelBoard = {
             const labels = [...pbv.querySelectorAll('.pbv-panel:not(.stamped) .pbv-label')].map(el => el.textContent);
             const sizeOf = (L) => { const r = room(L); let f = Infinity, n = 1; labels.forEach(t => { const x = fit(t, r.w, r.h, 4); if (x.f < f) { f = x.f; } n = Math.max(n, x.lines); }); return { f: labels.length ? f : o.fontPx, n }; };
             const sTop = sizeOf(top), sSide = sizeOf(side);
-            const useSide = cw > ch * 1.8 && sSide.f > sTop.f * 1.1;
+            // 表の字が無い盤（番号だけ）で横長のマスは、開いた答えのために札を左に（上に札の分をあけると答えが小さかった 2026-12-29）
+            const useSide = cw > ch * 1.8 && (labels.length ? sSide.f > sTop.f * 1.1 : true);
             const L = useSide ? side : top, r = room(L);
             const lf = Math.min(o.fontPx * 1.15, (useSide ? sSide : sTop).f);
             const v = { '--pbv-nof': noF, '--pbv-off': off, '--pbv-pt': L.pt, '--pbv-pb': L.pb, '--pbv-pl': L.pl, '--pbv-pr': L.pr, '--pbv-lf': lf, '--pbv-h': r.h };
@@ -1703,10 +1767,24 @@ App.PanelBoard = {
             pbv.querySelectorAll('.pbv-panel:not(.stamped) .pbv-ans').forEach(a => {
                 const sub = a.nextElementSibling && a.nextElementSibling.classList.contains('pbv-sub') && a.nextElementSibling.textContent ? a.nextElementSibling : null;
                 const sf = sub ? Math.max(1.2, Math.min(o.fontPx * 0.5, r.h * 0.24)) : 0;
-                const x = fit(a.textContent, r.w, r.h - (sub ? sf * 1.25 : 0), 2);
+                const ah = r.h - (sub ? sf * 1.25 + 0.4 : 0), x1 = fit(a.textContent, r.w, ah, 1), x2 = fit(a.textContent, r.w, ah, 2), x = x2.f > x1.f * 1.25 ? x2 : x1; // 2行は1.25倍より大きくなる時だけ（短い名前を2行に割らない） // 0.4: 答えと下の字のすき間（.pbv-fit の gap）
                 a.style.fontSize = `${Math.min(o.fontPx * 1.05, x.f).toFixed(2)}cqh`;
+                a.style.whiteSpace = 'nowrap'; a.dataset.n = String(x.lines); // 1行にした幅を測る（次で戻す）
                 if (sub) sub.style.fontSize = `${sf.toFixed(2)}cqh`;
             });
+            // 見積もりより字の幅が広く「サンマルクカフ／ェ」のように1字だけ次の行に落ちたマスは、収まるまで小さく（まとめて測ってから直す 2026-12-29）
+            const wide = [...pbv.querySelectorAll('.pbv-panel:not(.stamped) .pbv-ans')].map(a => { const p = a.parentElement, cs = getComputedStyle(p); return { a, w: a.scrollWidth, room: p.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) }; });
+            wide.forEach(x => {
+                const n = parseInt(x.a.dataset.n) || 1, f = parseFloat(x.a.style.fontSize);
+                let g = 1;
+                if (f && x.w / n > x.room * 0.96) { g = x.room * 0.96 * n / x.w / (n > 1 ? 1.08 : 1); x.a.style.fontSize = `${(f * g).toFixed(2)}cqh`; }
+                if (n > 1 && k > 0) x.a.style.maxWidth = `${(x.w * g / n * 1.08 / k).toFixed(2)}cqh`; // 2行は半分ずつに（「サンマルクカフ／ェ」にしない）
+                x.a.style.whiteSpace = '';
+            });
+            // 見積もりより高くなって下の字（順位など）が切れたマスは、はみ出した分だけ答えを小さく（まとめて測ってからまとめて直す 2026-12-29）
+            const over = [...pbv.querySelectorAll('.pbv-panel:not(.stamped)')].map(p => ({ a: p.querySelector('.pbv-ans'), d: p.scrollHeight - p.clientHeight }))
+                .filter(x => x.a && x.d > 1).map(x => ({ ...x, h: x.a.offsetHeight }));
+            over.forEach(x => { const f = parseFloat(x.a.style.fontSize); if (f && x.h > 0) x.a.style.fontSize = `${(f * Math.max(0.6, (x.h - x.d) / x.h)).toFixed(2)}cqh`; });
         },
 
         // パネル: 上にジャンルの色の帯、パネルの表は点。開いたパネルは暗くして答えを薄く
@@ -1727,7 +1805,7 @@ App.PanelBoard = {
                     // 長い答えは小さく（パネルの横幅に収まるように）
                     const len = String(p.answer).length;
                     const ansSize = len <= 3 ? 0.8 : len <= 5 ? 0.6 : len <= 8 ? 0.45 : 0.36;
-                    return `<div class="pbv-panel bq-done${p.r === 'ok' ? ' bq-ok' : ''}${p.c ? ' own' : ''}${flip}"${p.c ? ` style="--own:${p.c}"` : ''}><span class="bq-ans" style="font-size:${ansSize}em;">${esc(p.answer)}</span>${p.by && p.r === 'ok' ? `<span class="bq-by">${esc(p.by)}</span>` : ''}${x}</div>`;
+                    return `<div class="pbv-panel bq-done${p.r === 'ok' ? ' bq-ok' : ''}${p.c ? ' own' : ''}${flip}"${App.PanelBoard.ownStyle(p.c)}><span class="bq-ans" style="font-size:${ansSize}em;">${esc(p.answer)}</span>${p.by && p.r === 'ok' ? `<span class="bq-by">${esc(p.by)}</span>` : ''}${x}</div>`;
                 }
                 return `<div class="pbv-panel bq-face${isSel ? ' sel' : ''}${flip}"><span class="bq-pts">${esc(p.pts ?? '')}</span>${x}</div>`;
             };
@@ -1746,7 +1824,6 @@ App.PanelBoard = {
                         <div class="pbv-qtext"${(() => { if (o.last && o.last.ok === false && o.last.idx === pb.sel) return ''; const n = String(pb.selQ || '').length + (q.panels && q.panels[pb.sel] && q.panels[pb.sel].img ? 30 : 0); return n > 20 ? ` style="font-size:${n <= 36 ? 7.5 : n <= 60 ? 6.5 : n <= 100 ? 5.2 : 4.5}cqh;"` : ''; })()}>${esc(pb.selQ)}</div>
                     </div>` : ''}
                     ${App.PanelBoard.legendHtml(pb, esc, 'pbv-legend')}
-                    <div class="pbv-foot">${pb.finished ? (pb.revealAll ? '' : 'ボード終了') : st.currentAnswererName ? `解答者 <b>${esc(st.currentAnswererName)}</b>` : st.isBuzzActive ? '早押し受付中' : ''}</div>
                 </div>`;
         },
     },
@@ -1904,7 +1981,7 @@ function renderPlayerPanelBoard(st, p) {
         const hasAns = !pp.stamp && pp.answer !== null && pp.answer !== undefined && pp.answer !== '';
         // 表の字があるマスは文章が主役、番号は左上に小さく（前は大きな番号がマスの大半を取り、文章が「…」で切れた 2026-12-26 持ち主「本末転倒」）
         const hasLabel = !hasAns && !pb.board && !say && !!lab;
-        return `<button type="button" class="pbp-panel ${pp.r || ''} ${pp.c ? 'own' : ''} ${sel ? 'sel' : ''}${hasAns ? ' has-ans' : ''}${hasLabel ? ' has-label' : ''}" data-i="${i}" ${!mine || done || say ? 'disabled' : ''}${pp.c ? ` style="--own:${pp.c}"` : ''}>
+        return `<button type="button" class="pbp-panel ${pp.r || ''} ${pp.c ? 'own' : ''} ${sel ? 'sel' : ''}${hasAns ? ' has-ans' : ''}${hasLabel ? ' has-label' : ''}" data-i="${i}" ${!mine || done || say ? 'disabled' : ''}${App.PanelBoard.ownStyle(pp.c)}>
             ${pb.board || say ? '' : `<span class="pbp-no">${i + 1}</span>`}
             ${!pb.board && !pb.countScore && pp.pts !== null && pp.pts !== undefined && pp.pts !== '' && !isNaN(Number(pp.pts)) ? `<span class="pbp-pts">${esc(pp.pts)}点</span>` : ''}
             <span class="pbp-label">${face}</span>
@@ -1935,7 +2012,7 @@ function renderPlayerPanelBoard(st, p) {
         const rows = mem.list.slice().reverse().map((i, k) => {
             const pp = panels[i] || {};
             const [a, sub] = ansOf(pp);
-            return `<div class="pbs-row${k === 0 ? ' is-new' : ''}${pick === i ? ' is-pick' : ''}" data-i="${i}"${pp.c ? ` style="--own:${pp.c}"` : ''}><i>${i + 1}</i>${pp.c ? '<span class="pbs-own"></span>' : ''}<b>${esc(a)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div>`;
+            return `<div class="pbs-row${k === 0 ? ' is-new' : ''}${pick === i ? ' is-pick' : ''}" data-i="${i}"${App.PanelBoard.ownStyle(pp.c)}><i>${i + 1}</i>${pp.c ? '<span class="pbs-own"></span>' : ''}<b>${esc(a)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div>`;
         }).join('');
         let tip = '';
         if (pick !== null) {

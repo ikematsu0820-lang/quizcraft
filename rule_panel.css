@@ -9,7 +9,7 @@
 }
 .rp-fixed b { font-weight: 400; }
 /* 選んだ時だけ出す「こうなる」の1行 */
-.rp-result { margin: 2px 0 10px; color: #c9b88a; font-size: var(--fs-sm); line-height: 1.5; }
+.rp-result { margin: 2px 0 10px; color: var(--qc-sub, #9a9aa3); font-size: var(--fs-sm); line-height: 1.5; }
 .rp-head { margin: 4px 0 6px; color: #8b8b95; font-size: var(--fs-sm); font-weight: 400; }
 .rp-head ~ .rp-head { margin-top: 12px; }
 .rp-tiles { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
@@ -75,7 +75,7 @@
 /* パネルの地（スマホの下から出るパネル・PCの右の列） */
 .cm-sheet-panel:has(#creator-inline-rules),
 #cp-right:has(#creator-inline-rules:not(.hidden)) { background: var(--sw-bg) !important; }
-#creator-inline-rules { color: var(--sw-text); }
+:is(#creator-inline-rules, #ds-reveal) { color: var(--sw-text); }
 
 
 /* タブ — 物理スイッチの並び。選んだタブは一段明るく、上にLED */
@@ -91,11 +91,11 @@
 }
 
 /* 見出し — 小さく字間を広く */
-#creator-inline-rules .rp-head { color: var(--sw-sub); font-size: var(--fs-sm); letter-spacing: 0.12em; margin-top: 14px; }
+:is(#creator-inline-rules, #ds-reveal) .rp-head { color: var(--sw-sub); font-size: var(--fs-sm); letter-spacing: 0.12em; margin-top: 14px; }
 
 /* カード（タイル）— 枠線なし、地の明るさの差。選んだ物は上辺にLED、裏に等幅の通し番号 */
-#creator-inline-rules .rp-tiles { counter-reset: swtile; gap: 6px; }
-#creator-inline-rules .rp-tiles:not(.rp-seg) .rp-tile {
+:is(#creator-inline-rules, #ds-reveal) .rp-tiles { counter-reset: swtile; gap: 6px; }
+:is(#creator-inline-rules, #ds-reveal) .rp-tiles:not(.rp-seg) .rp-tile {
     position: relative; overflow: hidden; counter-increment: swtile;
     background: var(--sw-raise) !important; border: none !important; border-radius: 8px !important;
     color: var(--sw-text) !important;
@@ -103,36 +103,36 @@
     padding: 11px 6px 9px !important;
 }
 /* 右下の透かし番号（01〜）は、段の番号①②とまぎらわしいので出さない */
-#creator-inline-rules .rp-tile::after {
+:is(#creator-inline-rules, #ds-reveal) .rp-tile::after {
     content: none; display: none; position: absolute; right: 6px; bottom: -6px;
     font: 800 1.9rem/1 var(--sw-mono); color: #fff; opacity: 0.045; pointer-events: none; letter-spacing: -0.04em;
 }
-#creator-inline-rules .rp-tiles:not(.rp-seg) .rp-tile.on { background: var(--sw-raise-on) !important; color: #fff !important; }
-#creator-inline-rules .rp-tile.on::before {
+:is(#creator-inline-rules, #ds-reveal) .rp-tiles:not(.rp-seg) .rp-tile.on { background: var(--sw-raise-on) !important; color: #fff !important; }
+:is(#creator-inline-rules, #ds-reveal) .rp-tile.on::before {
     content: ""; position: absolute; left: 14%; right: 14%; top: 0; height: 3px; border-radius: 0 0 3px 3px;
     background: var(--sw-led); box-shadow: 0 0 10px var(--sw-led-glow), 0 0 2px var(--sw-led);
 }
-#creator-inline-rules .rp-tile.on::after { opacity: 0.09; }
-#creator-inline-rules .rp-tile .rp-tile-sub { color: var(--sw-dim); opacity: 1; }
-#creator-inline-rules .rp-tile.on .rp-tile-sub { color: var(--sw-sub); }
-#creator-inline-rules .rp-tile:disabled { opacity: 0.28; box-shadow: none; }
+:is(#creator-inline-rules, #ds-reveal) .rp-tile.on::after { opacity: 0.09; }
+:is(#creator-inline-rules, #ds-reveal) .rp-tile .rp-tile-sub { color: var(--sw-dim); opacity: 1; }
+:is(#creator-inline-rules, #ds-reveal) .rp-tile.on .rp-tile-sub { color: var(--sw-sub); }
+:is(#creator-inline-rules, #ds-reveal) .rp-tile:disabled { opacity: 0.28; box-shadow: none; }
 
 /* 2〜3択のボタンの並び（スマホでプルダウンから作る物）も同じ部品に */
-#creator-inline-rules .seg-ctl { background: var(--sw-inset) !important; border: none !important; border-radius: 8px !important; box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.7); padding: 3px !important; }
-#creator-inline-rules .seg-ctl button { background: transparent !important; color: var(--sw-sub) !important; border-radius: 6px !important; position: relative; box-shadow: none !important; }
-#creator-inline-rules .seg-ctl button.on { background: var(--qc-accent-soft) !important; color: var(--qc-accent) !important; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5) !important; }
-#creator-inline-rules .seg-ctl button.on::before {
+:is(#creator-inline-rules, #ds-reveal) .seg-ctl { background: var(--sw-inset) !important; border: none !important; border-radius: 8px !important; box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.7); padding: 3px !important; }
+:is(#creator-inline-rules, #ds-reveal) .seg-ctl button { background: transparent !important; color: var(--sw-sub) !important; border-radius: 6px !important; position: relative; box-shadow: none !important; }
+:is(#creator-inline-rules, #ds-reveal) .seg-ctl button.on { background: var(--qc-accent-soft) !important; color: var(--qc-accent) !important; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5) !important; }
+:is(#creator-inline-rules, #ds-reveal) .seg-ctl button.on::before {
     content: ""; position: absolute; left: 18%; right: 18%; top: 0; height: 2px; border-radius: 0 0 2px 2px;
     background: var(--sw-led); box-shadow: 0 0 6px var(--sw-led-glow);
 }
-#creator-inline-rules select {
+:is(#creator-inline-rules, #ds-reveal) select {
     background-color: var(--sw-inset) !important; border: none !important; color: var(--sw-text) !important;
     box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.7); border-radius: 6px !important;
 }
 
 /* 数字 — 凹んだ黒い窓に等幅の数字、両脇に − ＋ */
 .rp-num-box { display: inline-flex; align-items: stretch; background: var(--sw-inset); border-radius: 7px; box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.85); overflow: hidden; }
-#creator-inline-rules .rp-num input, .rp-num input {
+:is(#creator-inline-rules, #ds-reveal) .rp-num input, .rp-num input {
     width: 64px; border: none !important; background: transparent !important; box-shadow: none !important;
     color: #fff; font: 700 1.25rem/1 var(--sw-mono); font-variant-numeric: tabular-nums; text-align: center;
     padding: 8px 2px; -moz-appearance: textfield;
@@ -147,28 +147,28 @@
 .rp-num-hint { color: var(--sw-dim) !important; }
 
 /* 説明文・行の名前 — 色を落として、数字と見出しを立たせる */
-#creator-inline-rules .rp-row-label { color: var(--sw-sub); }
-#creator-inline-rules .rule-adv-note, #creator-inline-rules .rule-basic-note, #creator-inline-rules .rp-why { color: var(--sw-dim) !important; }
+:is(#creator-inline-rules, #ds-reveal) .rp-row-label { color: var(--sw-sub); }
+:is(#creator-inline-rules, #ds-reveal) .rule-adv-note, :is(#creator-inline-rules, #ds-reveal) .rule-basic-note, :is(#creator-inline-rules, #ds-reveal) .rp-why { color: var(--sw-dim) !important; }
 
 /* 詳細設定 — 枠線なしの一段沈んだ箱 */
-#creator-inline-rules details.rule-adv { background: #0c0c0f !important; border: none !important; border-radius: 8px !important; box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.6); }
-#creator-inline-rules details.rule-adv > summary { color: var(--sw-sub) !important; letter-spacing: 0.08em; }
-#creator-inline-rules details.rule-adv[open] > summary { border-bottom: 1px solid rgba(255, 255, 255, 0.04) !important; }
+:is(#creator-inline-rules, #ds-reveal) details.rule-adv { background: #0c0c0f !important; border: none !important; border-radius: 8px !important; box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.6); }
+:is(#creator-inline-rules, #ds-reveal) details.rule-adv > summary { color: var(--sw-sub) !important; letter-spacing: 0.08em; }
+:is(#creator-inline-rules, #ds-reveal) details.rule-adv[open] > summary { border-bottom: 1px solid rgba(255, 255, 255, 0.04) !important; }
 
 /* チェックの印もアンバーに */
-#creator-inline-rules input[type="checkbox"] { accent-color: var(--sw-led); }
+:is(#creator-inline-rules, #ds-reveal) input[type="checkbox"] { accent-color: var(--sw-led); }
 
 /* スマホの入力欄・ボタンの共通の指定（高さ26px・最低44px など）より強く — 数字の窓を整える */
-#creator-view #creator-inline-rules .rp-num-box,
-#cm-sheet-body #creator-inline-rules .rp-num-box { height: 42px; }
-#creator-view #creator-inline-rules .rp-num-box input[type="number"],
-#cm-sheet-body #creator-inline-rules .rp-num-box input[type="number"] {
+#creator-view :is(#creator-inline-rules, #ds-reveal) .rp-num-box,
+#cm-sheet-body :is(#creator-inline-rules, #ds-reveal) .rp-num-box { height: 42px; }
+#creator-view :is(#creator-inline-rules, #ds-reveal) .rp-num-box input[type="number"],
+#cm-sheet-body :is(#creator-inline-rules, #ds-reveal) .rp-num-box input[type="number"] {
     height: 42px !important; min-height: 0 !important; line-height: 42px !important; margin: 0 !important; padding: 0 2px !important;
     width: var(--rp-in-w, 58px) !important; font-size: var(--fs-lg) !important; font-family: var(--sw-mono) !important; font-weight: 400 !important;
     background: transparent !important; border: none !important; box-shadow: none !important; color: #fff !important; text-align: center !important;
 }
-#creator-view #creator-inline-rules .rp-step,
-#cm-sheet-body #creator-inline-rules .rp-step {
+#creator-view :is(#creator-inline-rules, #ds-reveal) .rp-step,
+#cm-sheet-body :is(#creator-inline-rules, #ds-reveal) .rp-step {
     height: 42px !important; min-height: 0 !important; width: 36px !important; min-width: 0 !important; margin: 0 !important; padding: 0 !important;
     background: transparent !important; border: none !important; box-shadow: none !important; color: var(--sw-sub) !important; font-size: var(--fs-md) !important;
 }
@@ -176,11 +176,11 @@
 .cm-sheet-panel:has(#creator-inline-rules) .cm-sheet-head { background: var(--sw-bg) !important; }
 #cm-sheet-body #creator-rules-subtabs { background: var(--sw-inset) !important; }
 /* オン/オフのスイッチはアンバー */
-#cm-sheet-body #creator-inline-rules input[type="checkbox"] { background: #2a2a31 !important; }
-#cm-sheet-body #creator-inline-rules input[type="checkbox"]:checked { background: var(--sw-led) !important; }
+#cm-sheet-body :is(#creator-inline-rules, #ds-reveal) input[type="checkbox"] { background: #2a2a31 !important; }
+#cm-sheet-body :is(#creator-inline-rules, #ds-reveal) input[type="checkbox"]:checked { background: var(--sw-led) !important; }
 
 /* 解答権などのカードの説明が「…」で切れないように、2行まで折り返す */
-.rp-tile-sub, #creator-inline-rules .rp-tile .rp-tile-sub { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; line-height: 1.35; }
+.rp-tile-sub, :is(#creator-inline-rules, #ds-reveal) .rp-tile .rp-tile-sub { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; line-height: 1.35; }
 /* PC: 1つに決まっている物の札は線で囲まず、うすい塗りで（スマホは前のまま） */
 #creator-view .rp-fixed b { border: none; background: var(--qc-accent-soft); }
 /* ルールの行の見出し（host_config.js rowHead）— スマホは前のまま */
@@ -201,21 +201,21 @@
 /* ルールは1枚（2026-12-22。前の1画面＋詳細設定の5タブはやめた）— rule_panel.js arrange・applyView
  *   見出し（出題・解答・時間…）は白い字、小見出しは灰色。上の帯は見出しへ飛ぶだけ
  *   部品は4つ: 横の切り替え（.rp-seg）・今の値と ›（.rp-pick）・−数＋（.rp-num）・スイッチ */
-#creator-inline-rules .rp-sec-head { margin: 28px 0 8px; color: var(--qc-text); font-size: var(--fs-md); font-weight: 500; }
+:is(#creator-inline-rules, #ds-reveal) .rp-sec-head { margin: 28px 0 8px; color: var(--qc-text); font-size: var(--fs-md); font-weight: 500; }
 #creator-rules-subtabs + [id^="creator-rules-sub-"] > .rp-sec-head, #creator-rules-subtabs.hidden + [id^="creator-rules-sub-"] > .rp-sec-head { margin-top: 6px; }
-#creator-inline-rules [id^="creator-rules-sub-"] { scroll-margin-top: 16px; }
-#cm-sheet-body #creator-inline-rules [id^="creator-rules-sub-"] { scroll-margin-top: 120px; }
+:is(#creator-inline-rules, #ds-reveal) [id^="creator-rules-sub-"] { scroll-margin-top: 16px; }
+#cm-sheet-body :is(#creator-inline-rules, #ds-reveal) [id^="creator-rules-sub-"] { scroll-margin-top: 120px; }
 #creator-rules-subtabs .creator-rules-subtab-btn { flex: 1 1 0; min-width: 0; padding: 8px 2px; font-size: var(--fs-sm); font-weight: 400; border: none; cursor: pointer; white-space: nowrap; }
-#creator-inline-rules .rp-adv-in { margin-top: 4px; }
-#creator-inline-rules .rp-tiles.rp-seg { flex-wrap: nowrap; gap: 2px; padding: 3px; margin: 0; background: var(--sw-inset); border-radius: 8px; }
-#creator-inline-rules .rp-tiles.rp-seg .rp-tile { flex: 1 1 0; min-width: 0; min-height: 36px; padding: 6px 2px; justify-content: center; background: transparent; border: none; border-radius: 6px; color: var(--sw-sub); }
-#creator-inline-rules .rp-tiles.rp-seg .rp-tile-sub { display: none; }
-#creator-inline-rules .rp-tiles.rp-pick-list { display: none; }
-#creator-inline-rules .rp-pick { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; padding: 0 12px; background: var(--sw-inset); border: none; border-radius: 8px; color: var(--qc-accent); font-size: var(--fs-sm); font-weight: 400; text-align: left; cursor: pointer; }
-#creator-inline-rules .rp-pick svg { flex: none; color: var(--qc-sub); }
-#creator-inline-rules .rp-row-full .rp-row-body { flex: 1 1 100%; }
-#creator-inline-rules .rp-row-body .rp-fixed { margin: 0; }
-#creator-inline-rules .rp-row-body .rp-fixed b { padding: 0; border: none; background: none; color: var(--qc-text); }
+:is(#creator-inline-rules, #ds-reveal) .rp-adv-in { margin-top: 4px; }
+:is(#creator-inline-rules, #ds-reveal) .rp-tiles.rp-seg { flex-wrap: nowrap; gap: 2px; padding: 3px; margin: 0; background: var(--sw-inset); border-radius: 8px; }
+:is(#creator-inline-rules, #ds-reveal) .rp-tiles.rp-seg .rp-tile { flex: 1 1 0; min-width: 0; min-height: 36px; padding: 6px 2px; justify-content: center; background: transparent; border: none; border-radius: 6px; color: var(--sw-sub); }
+:is(#creator-inline-rules, #ds-reveal) .rp-tiles.rp-seg .rp-tile-sub { display: none; }
+:is(#creator-inline-rules, #ds-reveal) .rp-tiles.rp-pick-list { display: none; }
+:is(#creator-inline-rules, #ds-reveal) .rp-pick { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; padding: 0 12px; background: var(--sw-inset); border: none; border-radius: 8px; color: var(--qc-accent); font-size: var(--fs-sm); font-weight: 400; text-align: left; cursor: pointer; }
+:is(#creator-inline-rules, #ds-reveal) .rp-pick svg { flex: none; color: var(--qc-sub); }
+:is(#creator-inline-rules, #ds-reveal) .rp-row-full .rp-row-body { flex: 1 1 100%; }
+:is(#creator-inline-rules, #ds-reveal) .rp-row-body .rp-fixed { margin: 0; }
+:is(#creator-inline-rules, #ds-reveal) .rp-row-body .rp-fixed b { padding: 0; border: none; background: none; color: var(--qc-text); }
 
 /* PC: 単位を数字の下に落とさない（「先着 1 人まで」が2行になった 2026-12-20 F14） */
 @media (min-width: 768px) {
@@ -225,5 +225,5 @@
 
 /* スマホ: ルールの行の名前の幅をそろえる（札・プルダウン・誤答の行で 96px と 72px に分かれていた） */
 @media (max-width: 767px) {
-    #creator-inline-rules .rp-row-label, #creator-inline-rules .cfg-row-head { flex: 0 0 104px; white-space: nowrap; }
+    :is(#creator-inline-rules, #ds-reveal) .rp-row-label, :is(#creator-inline-rules, #ds-reveal) .cfg-row-head { flex: 0 0 104px; white-space: nowrap; }
 }

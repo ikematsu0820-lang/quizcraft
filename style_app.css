@@ -139,13 +139,13 @@
 
 /* ---------- ルールの設定: 上の線・左の線をやめる（選んだ物は地の明るさと文字の色で） ---------- */
 #creator-rules-subtabs .creator-rules-subtab-btn.on::before,
-#creator-inline-rules .rp-tile.on::before,
-#creator-inline-rules .seg-ctl button.on::before { content: none !important; display: none !important; }
-#creator-rules-subtabs, #creator-inline-rules .seg-ctl { box-shadow: none !important; }
-#creator-inline-rules .rp-tile { box-shadow: none !important; }
-#creator-inline-rules .rp-tile.on { background: var(--rf-accent-soft) !important; }
-#creator-inline-rules .rp-tile.on > :first-child, #creator-inline-rules .rp-tile.on b { color: var(--rf-accent) !important; }
-#creator-rules-subtabs .creator-rules-subtab-btn.on, #creator-inline-rules .seg-ctl button.on { box-shadow: none !important; }
+:is(#creator-inline-rules, #ds-reveal) .rp-tile.on::before,
+:is(#creator-inline-rules, #ds-reveal) .seg-ctl button.on::before { content: none !important; display: none !important; }
+#creator-rules-subtabs, :is(#creator-inline-rules, #ds-reveal) .seg-ctl { box-shadow: none !important; }
+:is(#creator-inline-rules, #ds-reveal) .rp-tile { box-shadow: none !important; }
+:is(#creator-inline-rules, #ds-reveal) .rp-tile.on { background: var(--rf-accent-soft) !important; }
+:is(#creator-inline-rules, #ds-reveal) .rp-tile.on > :first-child, :is(#creator-inline-rules, #ds-reveal) .rp-tile.on b { color: var(--rf-accent) !important; }
+#creator-rules-subtabs .creator-rules-subtab-btn.on, :is(#creator-inline-rules, #ds-reveal) .seg-ctl button.on { box-shadow: none !important; }
 
 /* ---------- 保存したセットの操作シート ---------- */
 .im-list .im-row { border: none !important; }
@@ -155,12 +155,12 @@
  * ======================================================= */
 @media (max-width: 767px) {
     /* ルールの選択（一斉／順番／指名 など）は1行に1つ。名前と説明を横に */
-    #creator-inline-rules .rp-tiles:not(.rp-seg):not(.rp-pick-list) { display: flex !important; flex-direction: column !important; grid-template-columns: none !important; }
-    #creator-inline-rules .rp-tiles:not(.rp-seg) .rp-tile {
+    :is(#creator-inline-rules, #ds-reveal) .rp-tiles:not(.rp-seg):not(.rp-pick-list) { display: flex !important; flex-direction: column !important; grid-template-columns: none !important; }
+    :is(#creator-inline-rules, #ds-reveal) .rp-tiles:not(.rp-seg) .rp-tile {
         width: 100% !important; display: flex !important; flex-direction: row !important; align-items: baseline !important;
         justify-content: flex-start !important; gap: 10px; text-align: left !important; padding: 12px 14px !important;
     }
-    #creator-inline-rules .rp-tiles:not(.rp-seg) .rp-tile .rp-tile-sub { margin: 0 !important; font-size: var(--fs-sm) !important; white-space: normal; }
+    :is(#creator-inline-rules, #ds-reveal) .rp-tiles:not(.rp-seg) .rp-tile .rp-tile-sub { margin: 0 !important; font-size: var(--fs-sm) !important; white-space: normal; }
     /* 待合室の「遊ぶ場所」も縦に */
     /* 「第1問 ／全2問」を1〜2文字で折り返さない */
     #studio-q-number-large, #studio-q-number-large * { white-space: nowrap; }
@@ -313,6 +313,19 @@ body.cs-kb .cs-composer { padding-bottom: 8px; }
     color: var(--cs-text); font: 700 1.05rem/1.45 var(--cs-body); resize: none; overflow: hidden; display: block; box-sizing: border-box;
 }
 .cs-alts { display: flex; flex-wrap: wrap; gap: 6px; }
+/* 数字予想の「数字／日付」— 正解の上の切り替え。数は単位の欄、日付はカレンダーを開く札（2026-12-29） */
+.cs-nkind { margin: 2px 0 8px; }
+.cs-nkind .seg-ctl { display: flex; width: 100%; box-sizing: border-box; }
+.cs-nkind .seg-ctl button { flex: 1 1 0; min-height: 40px; font-size: var(--fs-sm); }
+#cs-screen .cs-unit { flex: 0 0 5.5em; width: 5.5em; min-height: 40px; margin: 0; padding: 8px 10px; box-sizing: border-box; background: var(--cs-s2); border: none; border-radius: 6px; outline: none; color: var(--cs-text); font: 500 0.95rem var(--cs-body); } /* 全体の入力欄（幅100%）より強く */
+.cs-unit::placeholder { color: #5f584c; }
+.cs-date { position: relative; flex: 1; min-width: 0; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 12px; box-sizing: border-box; background: var(--cs-s2); border-radius: 6px; cursor: pointer; }
+.cs-date-v { color: var(--cs-text); font: 700 1.05rem var(--cs-body); }
+.cs-date-v.is-empty { color: #5f584c; font-weight: 500; }
+.cs-date i { display: flex; color: var(--cs-gold); }
+.cs-date i svg { width: 20px; height: 20px; }
+.cs-date-in { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: none; padding: 0; margin: 0; cursor: pointer; }
+.cs-nkind.hidden, .cs-unit.hidden, .cs-date.hidden, #cs-screen .cs-a.hidden { display: none; }
 .cs-alts:not(:empty) { margin-top: 4px; }
 .cs-alt { display: inline-flex; align-items: center; background: var(--cs-s2); border-radius: 3px; padding-left: 8px; }
 .cs-alt input { width: 7.5em; height: 34px; background: transparent; border: none; outline: none; color: var(--cs-text); font: 500 0.9rem var(--cs-body); }
@@ -677,15 +690,12 @@ body.qc-auth-wait::after { content: '読み込み中'; position: fixed; left: 0;
 .ts-pic .ts-fill { fill: var(--qc-accent); stroke: var(--qc-accent); }
 .ts-pic .ts-hl { stroke: var(--qc-accent); }
 .ts-name { font: 700 1.05rem 'Noto Sans JP', sans-serif; }
-/* ゲームは名前だけでは遊び方が分からないので、1行だけ説明（テストの報告） */
+/* ゲームの1行の説明はやめた（2026-12-29 持ち主 — 名前で分かる物に説明を付けない。問題の形式とそろえる） */
 .ts-txt { display: flex; flex-direction: column; gap: 4px; }
-.ts-desc { font-size: var(--fs-xs); font-weight: 400; color: var(--qc-sub); line-height: 1.5; }
 @media (min-width: 768px) {
     .ts-formats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
     .ts-games { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
     .ts-grid .type-select-card { min-height: 140px; padding: 20px; }
-    /* 説明の最後の1文字だけが次の行に落ちない（「む」「る」） */
-    .ts-desc { text-wrap: pretty; word-break: auto-phrase; }
     .ts-pic { width: 36px; height: 36px; }
 }
 
@@ -1097,12 +1107,26 @@ html:has(body.cs-on), body.cs-on { overscroll-behavior-y: none; }
     #creator-view.cp-on #cp-right .ds-acc .ds-tabs .design-subtab-btn::after { content: ""; position: absolute; right: 14px; top: 50%; width: 7px; height: 7px; margin-top: -5px; border-right: 1.5px solid #8b8b95; border-bottom: 1.5px solid #8b8b95; transform: rotate(45deg); transition: transform 0.15s; }
     #creator-view.cp-on #cp-right .ds-acc .ds-tabs .design-subtab-btn.on:not(.ds-closed) { background: #222228; color: #fff; }
     #creator-view.cp-on #cp-right .ds-acc .ds-tabs .design-subtab-btn.on:not(.ds-closed)::after { transform: rotate(-135deg); margin-top: -1px; }
-    #creator-view.cp-on #cp-right .ds-acc #design-subtab-body { padding: 10px 4px 16px; }
-    #creator-view.cp-on #cp-right .ds-sec + .ds-sec { margin-top: 16px; }
-    #creator-view.cp-on #cp-right .ds-sec-h { margin: 0 0 8px; color: var(--qc-sub, #8b8b95); font-size: var(--fs-xs); }
-    #creator-view.cp-on #cp-right div:has(> .ds-cell) { flex-wrap: wrap; row-gap: 10px; }
-    #creator-view.cp-on #cp-right .ds-cell:is(.ds-swatch, .ds-mini) { flex: 0 0 calc((100% - 12px) / 3); }
-    #creator-view.cp-on #cp-right { --ds-sw-bd: 1px solid rgba(255, 255, 255, 0.08); --ds-bd: none; --ds-btn-bg: #222228; }
+    /* 開いた中は、名前を左・操作を右の1行（ルールのタブ・スマホと同じ形。左の端は見出しの字とそろえる 2026-12-29 持ち主）
+     *   部品は 色の四角・横の切り替え・今の値と ›・スイッチ。選んだ印は白い字（金にしない） — host_design.js dsRow */
+    #creator-view.cp-on #cp-right .ds-acc #design-subtab-body { padding: 8px 12px 16px; }
+    #creator-view.cp-on #cp-right .ds-sec + .ds-sec { margin-top: 20px; }
+    #creator-view.cp-on #cp-right :is(.ds-sec-h, .ds-ihead) { margin: 0 0 6px; color: var(--qc-text, #e5e5e8); font-size: var(--fs-sm); }
+    #creator-view.cp-on #cp-right .ds-row + .ds-ihead { margin-top: 12px; }
+    #creator-view.cp-on #cp-right div:has(> .ds-row) { flex-wrap: wrap; }
+    #creator-view.cp-on #cp-right .ds-row { flex: 1 1 100%; display: flex; align-items: center; gap: 10px; min-height: 36px; --btn-minh: 28px; }
+    #creator-view.cp-on #cp-right .ds-row + .ds-row { margin-top: 2px; }
+    #creator-view.cp-on #cp-right :is(.ds-row-l, #ds-reveal .rp-row-label) { flex: 0 0 6em; color: var(--qc-sub, #8b8b95); font-size: var(--fs-sm); white-space: nowrap; }
+    #creator-view.cp-on #cp-right .ds-row-c { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 6px; }
+    #creator-view.cp-on #cp-right .ds-row .ds-seg button:has(> svg) { padding: 0 6px; }
+    #creator-view.cp-on #cp-right .ds-row-in { flex: 1 1 auto; min-width: 0; height: 32px; padding: 0 8px; background: var(--qc-s2, #222228); border: none; border-radius: 6px; color: var(--qc-text, #fff); font-size: var(--fs-sm); }
+    #creator-view.cp-on #cp-right .ds-pick { display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 4px; background: none; border: none; color: var(--qc-text, #e5e5e8); font-size: var(--fs-sm); cursor: pointer; }
+    #creator-view.cp-on #cp-right .ds-pick svg { flex: none; color: var(--qc-sub, #8b8b95); }
+    #creator-view.cp-on #cp-right #ds-reveal .rp-row { margin: 0 0 2px; min-height: 36px; gap: 10px; }
+    #creator-view.cp-on #cp-right #ds-reveal .rv-flag { width: 100%; }
+    #creator-view.cp-on #cp-right .ds-sec-look .csp-head { padding: 0; margin: 12px 0 6px; color: var(--qc-sub, #8b8b95); }
+    #creator-view.cp-on #cp-right .ds-seg.cs-seg:not(.cs-grid):has(> button:nth-child(4)) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    #creator-view.cp-on #cp-right { --ds-sw-bd: 1px solid rgba(255, 255, 255, 0.08); --ds-bd: none; --ds-btn-bg: #222228; --ds-on-bg: #2c2c33; --ds-on-c: #fff; }
 
     /* 右は デザイン・ルールだけ。問題ごとの設定（シャッフル・解説など）とまとめ作成は中央の下 */
     #creator-view.cp-on .cp-bulk-hide { display: none; }
@@ -1120,7 +1144,8 @@ html:has(body.cs-on), body.cs-on { overscroll-behavior-y: none; }
     #creator-view.cp-on .bulk-mode-btn { font-size: var(--fs-sm); font-weight: 400; }
     #creator-view.cp-on .bulk-mode-btn.on { font-weight: 500; }
     .sm-empty { font-size: var(--fs-sm); }
-    #creator-view.cp-on #cp-mode-slot:not(.hidden) { display: flex; margin: 0 0 12px; }
+    #creator-view.cp-on #cp-mode-slot:not(.hidden) { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin: 0 0 12px; }
+    #creator-view.cp-on #cp-mode-slot .pb-style-tabs { gap: 8px; margin: 0; }
     /* 静かな道具の見た目（2026-12-13）: 金色は主な操作（追加して次へ）だけ。選択中は白い文字と細い下線、角丸は小さく */
     #creator-view.cp-on {
         --qc-accent: #e5e5e8; --qc-accent-soft: #232329; --qc-accent-ink: #111114;
@@ -1160,12 +1185,11 @@ body.is-phone:not(.cs-on):not(.ed-typing):not(.cm-noscroll):has(#creator-view.cm
 /*   一番下の欄が丸いボタンに隠れないよう、書く画面の下に余白 */
 body.is-phone #creator-view.cm-on.cm-edit #creator-editor-wrap::after, body.cs-on .cs-ebody::after { content: ''; display: block; height: 72px; }
 /* PCの作る画面: 解答権のタイルの下の小さな補足（「手書きのみ」）は出さない（押すと手書きに切り替わるのは画面で分かる） */
-#creator-view:not(.cm-on) #creator-inline-rules .rp-tile .rp-tile-sub { display: none; }
+#creator-view:not(.cm-on) :is(#creator-inline-rules, #ds-reveal) .rp-tile .rp-tile-sub { display: none; }
 /* PC: 場面の切り替えは右の「デザイン」の真下（ルールの時は出さない）。プレビューの上の帯は空になるので出さない */
 #creator-view.cp-on #creator-bezel-topbar { display: none; }
-#creator-view.cp-on #cp-right #creator-preview-slide-tabs { margin: 0 0 14px; padding: 0 12px; gap: 0; justify-content: space-between; }
-#creator-view.cp-on.cp-design #cp-right #creator-preview-slide-tabs::before { content: none; }
-#creator-view.cp-on #cp-right #creator-preview-slide-tabs button { flex: 0 0 auto; white-space: nowrap; }
+#creator-view.cp-on #cp-center-head #creator-preview-slide-tabs { margin: 0 0 0 auto; padding: 0; gap: 20px; border: none; }
+#creator-view.cp-on #cp-center-head #creator-preview-slide-tabs button { flex: 0 0 auto; white-space: nowrap; }
 
 /* PCの作る画面（3列の時）: 画面ごとは動かさず、真ん中の列だけを送る（前は画面ごと動き、左右の列の下に黒い帯が出た F14）。
    768〜959px は設定がプレビューの下に来るので、今のまま画面ごと送る */
@@ -1283,3 +1307,57 @@ body.cs-popping { overflow: hidden; }
 #creator-view:not(.cm-on) .row-grip { cursor: grab; touch-action: none; user-select: none; }
 #creator-view:not(.cm-on) .row-dragging { opacity: 0.6; }
 #creator-view:not(.cm-on) .row-dragging .row-grip { cursor: grabbing; }
+
+/* ---------- 問題を別のセットへ・途中に足す（2026-12-29 持ち主。set_send.js・creator_script.js・creator_desktop.js） ----------
+ *   ＋ … 開いた問題のすぐ後ろに足す（上の帯の番号の横）
+ *   選ぶ … 問題一覧で問題を選び、「別のセットへ」。選んだ問題は金の小さな丸と薄い金の地
+ *   他セットから追加 … スマホは下の帯の「まとめ作成」の横（前はセットの設定の一番下） */
+.cs-ins { flex: none; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; background: none; border: none; color: var(--qc-accent); }
+.cs-ins svg { width: 22px; height: 22px; }
+.cs-ins.hidden { display: none; }
+#cp-center-head #cp-ins { width: 36px; height: 36px; margin-left: 4px; border-radius: var(--r-ctl, 8px); }
+#cp-center-head #cp-ins:hover { background: var(--qc-s2); }
+/* 下の帯: 上の段は 問題作成・保存、下の段は まとめ作成・他セットから追加を半分ずつ（片方だけなら横いっぱい） */
+.cs-newbar .cs-new { flex: 1 1 calc(100% - 104px); }
+.cs-newbar .cs-barpaste { flex: 1 0 calc(50% - 4px); }
+.cs-newbar .cs-barpaste.hidden { display: none; }
+.cs-send { display: none; }
+/* 選んでいる間: 上は「◯問・やめる」、下は「別のセットへ」だけ。削除・並べ替え・丸いボタンは出さない */
+.cs-pickno { display: none; }
+#cs-screen.cs-picking .cs-title { display: none; }
+#cs-screen.cs-picking .cs-back { position: absolute; visibility: hidden; pointer-events: none; } /* 戻るの見た目は強い指定で決まっているので、場所ごと外す */
+#cs-screen.cs-picking .cs-pickno { display: block; flex: 1; min-width: 0; padding: 0 12px; color: var(--qc-accent); font-family: var(--cs-disp); font-size: var(--fs-lg); font-weight: 400; line-height: 44px; }
+#cs-screen .cs-pickbtn { flex: none; color: var(--qc-text); font-weight: 400; }
+#cs-screen .cs-pickbtn.hidden { display: none; }
+#cs-screen.cs-picking .cs-newbar > :not(.cs-send):not(.cs-pickdel) { display: none; }
+#cs-screen.cs-picking .cs-send { display: block; }
+#cs-screen.cs-picking.cs-pick0 .cs-newbar { display: none; }
+#cs-screen.cs-picking .cs-del { display: none; }
+#cs-screen.cs-picking .cs-card-in { grid-template-columns: 3.6em minmax(0, 1fr) 24px; align-items: start; }
+.ss-dot { width: 22px; height: 22px; margin-top: 4px; border-radius: 50%; display: grid; place-items: center; background: var(--qc-s3); color: transparent; font-style: normal; flex: none; }
+.ss-dot svg { width: 14px; height: 14px; }
+.cs-picked .ss-dot { background: var(--qc-accent); color: var(--qc-accent-ink); }
+#cs-screen .cs-card.cs-picked .cs-card-in { background: linear-gradient(var(--qc-accent-soft), var(--qc-accent-soft)) var(--qc-bg); }
+/* PC: 一覧の見出しの右に「選ぶ」。選んでいる間は行の頭に丸、下は「別のセットへ」だけ */
+.cp-pick { flex: none; min-height: 32px; padding: 0 10px; border: none; border-radius: var(--r-ctl, 8px); background: none; color: var(--qc-sub); font: 400 var(--fs-sm) var(--cs-body); cursor: pointer; }
+.cp-pick:hover { background: var(--qc-s2); color: var(--qc-text); }
+.cp-pick.hidden, .cp-send.hidden, #sm-pc-btn.hidden { display: none; }
+#cp-left.cp-picking :is(#cp-new-btn, #cp-bulk-btn, #sm-pc-btn, .cm-handle, .cm-qdel, #cp-undo) { display: none; }
+#cp-left.cp-picking .cp-qrow { cursor: pointer; }
+#cp-left .cp-qrow.cs-picked { background: var(--qc-accent-soft); }
+.cp-send { width: 100%; min-height: 44px; margin-top: 8px; border: none; border-radius: var(--r-ctl, 8px); background: var(--qc-accent); color: var(--qc-accent-ink); font: 500 var(--fs-sm) var(--cs-body); cursor: pointer; }
+/* 送り先: 選んだセットは薄い金の地。写す／移すは塗りの切り替え */
+#sm-overlay .sm-set.ss-on { background: var(--qc-accent-soft); }
+.ss-foot { flex-wrap: wrap; }
+.ss-foot.hidden { display: none; }
+.ss-seg { display: flex; flex: 1 0 100%; padding: 3px; border-radius: var(--r-ctl, 8px); background: var(--qc-s2); }
+.ss-seg button { flex: 1; min-height: 40px; border: none; border-radius: 6px; background: none; color: var(--qc-sub); font: 400 var(--fs-sm) var(--cs-body); cursor: pointer; }
+.ss-seg button.on { background: var(--qc-s3); color: var(--qc-text); }
+.ss-go { flex: 1 0 100%; }
+/* 選んでいる間の「削除」（まとめて消す）: 別のセットへ の横。元に戻すで全部戻る */
+.cs-pickdel { display: none; }
+#cs-screen.cs-picking .cs-pickdel { display: inline-flex; color: var(--qc-text); }
+#cp-pickdel.hidden { display: none; }
+/* PCの元に戻すの帯: 一覧の下の端に重ねる（出ても一覧が縮まない。下からの位置は creator_desktop.js showUndo） */
+#creator-view.cp-on #cp-left { position: relative; }
+#creator-view.cp-on #cp-left > .cp-undo { position: absolute; left: 16px; right: 16px; z-index: 5; margin: 0; background: var(--qc-s3); }

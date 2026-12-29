@@ -4305,7 +4305,6 @@ input:checked+.pro-slider:before {
 .ds-cell.ds-mini { flex: 1; min-width: 0; }
 #creator-view .ds-cell.ds-swatch { flex: 1 1 0; --btn-minh: 32px; }
 /* PC の「文字」（host_design.js pcInspector）— 1行 32px の小さな操作。区切りは塗りの濃淡で */
-.ds-irow { display: flex; align-items: center; gap: 6px; min-height: 32px; margin-bottom: 6px; flex-wrap: wrap; --btn-minh: 28px; }
 .ds-ihead { margin: 8px 0 4px; color: #8b8b95; font-size: var(--fs-xs); }
 .ds-chip { flex: 0 0 28px; width: 28px; height: 28px; padding: 0; border: none; border-radius: 6px; cursor: pointer; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18); }
 .ds-seg { display: inline-flex; gap: 2px; padding: 2px; border-radius: 7px; background: #1d1d22; }
@@ -5084,8 +5083,6 @@ details.rule-adv[open] > summary { border-bottom: 1px solid #2a2a30; }
 .ic { flex: 0 0 auto; }
 .cm-bar-btn .ic { display: block; margin: 0 auto 3px; opacity: 0.9; }
 /* 見た目のパネル: いまどこを編集しているか */
-.ds-target { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; color: #e5e5e8; font-size: 0.75rem; font-weight: bold; }
-.ds-target-tag { font-size: 0.62rem; color: #c9a24a; border: 1px solid rgba(201, 162, 74, 0.45); border-radius: 99px; padding: 1px 7px; font-weight: bold; }
 
 /* =========================================================
  * 切り替え（2〜3択から1つ）— 多答の「通常／ランキング／パネル指名」など
@@ -5741,7 +5738,7 @@ body.mans-open :is(#unified-toggle-container, #test-nav, #test-subnav) { display
 /* PCの入力画面の下の「正解」欄も、ほかの入力欄と同じ暗いへこみに */
 #creator-view:not(.cm-on) #creator-outside-opts :is(input[type="text"], textarea.ans-ta) { background: var(--pc-in-bg, #09090b) !important; color: #fff !important; border: none !important; box-shadow: var(--pc-in-sh, inset 0 1px 4px rgba(0, 0, 0, 0.85)) !important; }
 /* 確認・入力のダイアログや操作のシートを開いている間は、下の「司会者／モニター」とテストの切り替えを隠す（ボタンが隠れないように） */
-body:has(.qd-ov, .im-ov) :is(#unified-toggle-container, #test-nav, #test-subnav) { display: none !important; }
+body:has(.qd-ov, .im-ov) :is(#unified-toggle-container, #test-nav, #test-subnav, #test-mainbar) { display: none !important; } /* 確かめの窓の間は進行ボタンの写しも隠す（窓の下に2つ重なって見えた 2026-12-29 ダービーの点検 11） */
 /* 入力画面の下のバー: 見る／セット設定／追加して完了（アンバーの縁）／追加して次の問題へ */
 #cm-edit-bar .cm-bar-btn.cm-done { flex: 1; min-height: 48px; flex-direction: row; background: #1b1b20 !important; border: 1px solid rgba(201, 162, 74, 0.6) !important; color: #dcc078 !important; font-size: var(--fs-sm); line-height: 1.25; padding: 0 6px; }
 #cm-edit-bar .cm-bar-btn.cm-done.hidden { display: none; }
@@ -5772,14 +5769,8 @@ body:has(.qd-ov, .im-ov) :is(#unified-toggle-container, #test-nav, #test-subnav)
 .cm-set-ghead { padding: 10px 14px 4px; color: #8b8b95; font-size: var(--fs-sm); font-weight: 400; letter-spacing: 0.08em; }
 .cm-set-group .cm-set-row:last-child { border-bottom: none !important; }
 /* ルール › 発表: 判定の合図 ／ 正解の出し方 ／ 結果・得点 を別のかたまりに */
-.rv-sec { padding: 12px 12px 10px; border-radius: 12px; background: #16161a; }
-.rv-sec + .rv-sec { margin-top: 12px; }
-.rv-sec-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
-.rv-sec-head b { color: #f2f2f4; font-size: 0.88rem; }
-.rv-sec-head span { color: #8b8b95; font-size: 0.68rem; }
 .rv-flag { display: flex; align-items: center; gap: 8px; padding: 7px 2px; color: #e5e5e8; font-size: 0.8rem; cursor: pointer; }
 .rv-flag input { width: auto; margin: 0; accent-color: #c9a24a; }
-.rv-flag small { margin-left: 6px; color: #8b8b95; font-size: 0.66rem; }
 /* 問題を書く画面: 正解の発表（この問題だけ） */
 .rv-qbox { margin-top: 10px; border-radius: 10px; background: #16161a; width: 100%; flex-basis: 100%; order: 99; box-sizing: border-box; }
 .rv-qbox > summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; color: #e5e5e8; font-size: 0.82rem; font-weight: 700; cursor: pointer; list-style: none; }
@@ -5927,10 +5918,8 @@ body:has(.qd-ov, .im-ov) :is(#unified-toggle-container, #test-nav, #test-subnav)
 .ps-opt.on { border-color: #c9a24a !important; background: linear-gradient(135deg, rgba(201, 162, 74, 0.16), rgba(201, 162, 74, 0.06)) !important; box-shadow: 0 0 0 1px #c9a24a inset !important; }
 .ps-opt.on .ps-opt-label { color: #dcc078 !important; }
 .ps-opt.on::after { content: "\2713"; position: absolute; top: 8px; right: 10px; width: 20px; height: 20px; border-radius: 50%; background: #c9a24a; color: #1a1205; font-size: var(--fs-sm); font-weight: 400; line-height: 20px; text-align: center; }
-/* PC: 中央の場面の切り替え（タイトル／第○問／問題／正解／結果）は、右でデザインを開いている時だけ。
-   頭に「見た目を変える場面」と出して、問題の中身の切り替えと間違えないように */
+/* PC: 場面の切り替え（タイトル／第○問／問題／正解／結果）は、右でデザインを開いている時だけ（置き場所はプレビューの上 — creator_desktop.js placeSlideTabs） */
 #creator-view.cp-on:not(.cp-design) #creator-preview-slide-tabs { display: none !important; }
-#creator-view.cp-on.cp-design #creator-preview-slide-tabs::before { content: "シーン"; align-self: center; padding: 0 8px; font-size: 0.66rem; font-weight: 700; color: #8b8b95; }
 /* まとめて入力: 書き方の見本（行ごとの意味を色分け）と、1問目の読み取り */
 .bulk-guide { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
 .bulk-guide span { display: inline-flex; align-items: baseline; gap: 6px; padding: 3px 8px; border-radius: 6px; font-size: 0.72rem; color: #e5e5e8; background: #222228; }

@@ -41,6 +41,8 @@ window.App.Creator = {
         this.oxMode = false;
         this.titleEnabled = false;
         window.App.Data.createdQuestions = [];
+        this.insertAt = null;
+        if (window.App.SetSend) { window.App.SetSend.picking = false; window.App.SetSend.picked = []; }
         window.App.Data.currentConfig = window.App.Config
             ? JSON.parse(JSON.stringify(window.App.Config.DEFAULT_CONFIG))
             : {};
@@ -203,6 +205,8 @@ window.App.Creator = {
 
     loadSet: function (key, item) {
         this.resetPanels();
+        this.insertAt = null;
+        if (window.App.SetSend) { window.App.SetSend.picking = false; window.App.SetSend.picked = []; } // 別のセットを開いたら、選ぶのは終わり
         window.App.State.editingSetId = key;
         this.editingTitle = item.title || "";
         this.renderSetTitle();
@@ -2353,7 +2357,8 @@ window.App.Creator = {
                 newQ.rp = this.rankPick;
                 // 予想は選べる券種（1つなら q.bet にも — 前の形を読む所のため）
                 if (this.rankPick === 'bet') { newQ.bets = (this.rankBets || ['tri']).slice(); if (newQ.bets.length === 1) newQ.bet = newQ.bets[0]; else delete newQ.bet; }
-                if (this.rpOddsMax != null && this.rankPick !== 'hb') newQ.oddsMax = this.rpOddsMax; else delete newQ.oddsMax; // 倍率の上限（問題ごと）
+                if (this.rpOddsMax != null && this.rankPick === 'rl') newQ.oddsMax = this.rpOddsMax; else delete newQ.oddsMax; // 倍率の上限（ルーレットだけ。競馬は券種ごとの倍率 — 2026-12-29）
+                { const od = App.RankPick && App.RankPick.collectOdds(this); if (od) newQ.odds = od; else delete newQ.odds; }
                 newQ.correct = items.filter(o => o.rank).sort((a, b) => a.rank - b.rank).map(o => o.label).join('');
             // 並び順が全部決まっていない時は正解なし（未完成として保存できる）
             } else if (allRanked) {
@@ -2467,7 +2472,8 @@ window.App.Creator = {
                 // 順位予想: 番号を付けた候補だけ（付けていない候補は当たりにしない）
                 data.rp = this.rankPick;
                 if (this.rankPick === 'bet') { data.bets = (this.rankBets || ['tri']).slice(); if (data.bets.length === 1) data.bet = data.bets[0]; else delete data.bet; }
-                if (this.rpOddsMax != null && this.rankPick !== 'hb') data.oddsMax = this.rpOddsMax; else delete data.oddsMax;
+                if (this.rpOddsMax != null && this.rankPick === 'rl') data.oddsMax = this.rpOddsMax; else delete data.oddsMax;
+                { const od = App.RankPick && App.RankPick.collectOdds(this); if (od) data.odds = od; else delete data.odds; }
                 const ranked = [];
                 document.querySelectorAll('.sort-row').forEach(row => {
                     if (!((row.querySelector('.sort-text-input') || {}).value || '').trim() && !this.rowImg(row)) return;
@@ -2842,7 +2848,11 @@ window.App.Creator = {
             q.layout = 'standard';
             q.align = 'center';
 
-            window.App.Data.createdQuestions.push(q);
+            // 途中に足す（開いた問題の「＋」）: insertAt の場所に入れ、続けて足す時は次の場所へ。無ければ最後に
+            const list = window.App.Data.createdQuestions;
+            const at = (typeof this.insertAt === 'number' && this.insertAt >= 0 && this.insertAt < list.length) ? this.insertAt : null;
+            if (at === null) { list.push(q); this.insertAt = null; this.lastAddedIndex = list.length - 1; }
+            else { list.splice(at, 0, q); this.insertAt = at + 1; this.lastAddedIndex = at; }
             const addMissing = window.App.QuizCheck ? window.App.QuizCheck.missing(q) : [];
             if (addMissing.length) setTimeout(() => window.App.Ui.showToast(`未完成のまま追加しました（${addMissing.join('・')}）`), 50);
             // 次の問題を書けるよう、プレビューは問題の画面に戻す（結果/ブリッジ等の
@@ -3242,6 +3252,7 @@ ${this._bulkMemo(target)}"></textarea>
     },
 
     edit: function (index) {
+        this.insertAt = null; // 問題を開いたら、途中に足すのは終わり
         // Save current edits if leaving another editing question
         if (this.editingIndex !== null && this.editingIndex !== index) {
             const currentQ = this.getData();
@@ -3262,7 +3273,9 @@ ${this._bulkMemo(target)}"></textarea>
         this.qReveal = window.App.Reveal ? window.App.Reveal.pickQ(q) : {};
         this.renderForm(q.type, q);
         this.renderList(); // refresh row highlight to the one now being edited
-        document.getElementById('creator-view').scrollIntoView({ behavior: "smooth" });
+        // スマホは一覧と書く画面が別なので、画面を上へ動かさない（一覧の「完了」で戻ると、なめらかに Q1 まで流れていた 2026-12-28 持ち主）
+        const M = window.App.CreatorMobile;
+        if (!(M && M.isMobile && M.isMobile())) document.getElementById('creator-view').scrollIntoView({ behavior: "smooth" });
     },
 
     delete: async function (index) {

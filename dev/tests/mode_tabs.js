@@ -1,4 +1,5 @@
 // 確認用: 書く画面の上の「◯◯モード」— 左右スワイプで切り替え・書きかけは確かめる（保存して切り替え → 戻ると書きかけが戻る）（スマホ）
+// 多答のカードは形式選びから外した（パネル → 答えを開ける → 一覧）。カードが無い時は同じ遊び方の選び方を開く（2026-12-28）
 const path = require('path'); const fs = require('fs');
 const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
 const APP = 'file://' + path.resolve(__dirname, '../../index.html');
@@ -14,7 +15,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     await p.route(/gstatic|googleapis\.com\/(?!css)|jsdelivr/, r => r.abort());
     await p.goto(APP); await p.waitForTimeout(800);
     await p.evaluate(() => window.App.Ui.showView(window.App.Ui.views.selectType));
-    await p.evaluate((k) => document.querySelector(`#select-type-view .type-select-card[data-type="${k}"]`).click(), kind); await p.waitForTimeout(800);
+    await p.evaluate((k) => (document.querySelector(`#select-type-view .type-select-card[data-type="${k}"]`) || { click: () => App.PlayStyle.open('multi_group', (pr) => App.PlayStyle.start('multi_group', pr)) }).click(), kind); await p.waitForTimeout(800);
     await p.evaluate(() => document.querySelector('#ps-overlay .ps-go')?.click()); await p.waitForTimeout(700);
     await p.evaluate(() => [...document.querySelectorAll('button')].find(b => /^(盤面を作る|問題作成)$/.test(b.textContent.trim()) && b.getClientRects().length)?.click()); await p.waitForTimeout(600);
     if (!(await p.evaluate(() => !!window.App.ModeTabs.seg()))) { await p.evaluate(() => document.getElementById('cm-add-btn')?.click()); await p.waitForTimeout(600); }
