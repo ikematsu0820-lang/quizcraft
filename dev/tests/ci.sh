@@ -115,6 +115,7 @@ run near_pin "make 数字予想/normal/true/free_written exact=true | unit m | a
 run near_rank "rules near/0/3/ | auto 赤井:lose 青木:win 黄田:win あなた:win | order あなた,青木,黄田,赤井 | pts 赤井:0 青木:3 黄田:3 あなた:7"
 run near_date "typed 2:3月15日 .* pts 10/5/1/0"
 run near_kind "幅OK | new 数字/a=decimal/単位=あり/日付=- | after1 数字/a=decimal/単位=あり/日付=- unit=m | date 日付/a=-/単位=-/日付=日付を選ぶ -> 日付/a=-/単位=-/日付=3月15日 | after2 日付/a=-/単位=-/日付=日付を選ぶ | saved 3776m | 3月15日 | reopen1 数字/a=decimal/単位=あり/日付=- 3776+m"
+run near_minus "auto uniform->diff | tiles 1位だけ/近い順/差で点/司会 | modes 段ごと\*/差で引く | minus 10/1/minus | pts 10/-3/-17/-78 | pc 切替あり/欄 -> -/カレンダー/3月15日/diff/差で点"
 run turn_rules "指名する人: 1問目 司会者 | 2問目 たろう | 解答者 あなたが指名する番/じろう さんが指名中/司会者の指名を待っています"
 run turn_rules "最初の人: 青木（順番 赤井・青木・黄田）"
 run flow_quiz "流れた フランス,ブラジル,エジプト,カナダ | 答え 2/0 | 点 赤井:lose:0 青木:lose:0 あなた:win:1"

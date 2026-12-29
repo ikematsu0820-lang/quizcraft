@@ -767,6 +767,8 @@ App.RulePanel = {
             .concat(RE.can('scoreBet', ctx).ok && !ctx.nearPin ? [{ value: 'bet', label: '賭ける' }] : [])
             // 司会が決める — 〇✕は正解の数だけ数え、点は司会者の画面の点の札で入れる（2026-12-28 持ち主）
             .concat(RE.can('scoreHost', ctx, conf).ok ? [{ value: 'host', label: '司会が決める' }] : []);
+        // 数字予想は短い名前で4つ横並びに（2026-12-29 持ち主 — 前は「一律 ›」の先に隠れていた）
+        if (ctx.nearPin) types.forEach(t => { if (t.value === 'uniform') t.label = '1位だけ'; if (t.value === 'host') t.label = '司会'; });
         const isRanked = ['ranked', 'time'].includes(conf.scoreType) && types.some(t => t.value === conf.scoreType);
         const st = isRanked ? conf.scoreType : (types.some(t => t.value === conf.scoreType) ? conf.scoreType : 'uniform');
         conf.scoreType = st;
@@ -809,7 +811,12 @@ App.RulePanel = {
             const qsAll = this._questions || window.App.Data.createdQuestions || [];
             const u = qsAll.some(q => RE.isNearDate(q)) ? '日' : (qsAll[0] ? RE.nearUnit(qsAll[0]) : '');
             conf.nearBands = RE.nearBands(conf);
-            basic = conf.nearBands.map((b, i) => i === 0 && b.w === 0
+            // 数え方: 段ごとの点／ずれた分だけ引く（2026-12-29 持ち主）
+            const dm = conf.diffMode === 'minus' ? 'minus' : 'band';
+            conf.diffMode = dm;
+            const modeRow = this.head('数え方') + this.tiles('diffMode', [{ value: 'band', label: '段ごと' }, { value: 'minus', label: '差で引く' }], dm);
+            if (dm === 'minus') basic = modeRow + this.row('ピタリ', this.num('rp-diff-exact', RE.diffExact(conf), '点')) + this.row(u ? `1${u}ずれ` : '差1', this.num('rp-diff-rate', RE.diffRate(conf), '点引く', { min: 1 }));
+            else basic = modeRow + conf.nearBands.map((b, i) => i === 0 && b.w === 0
                 ? this.row('ピタリ', this.num(`rp-band-p-${i}`, b.p, '点'))
                 : this.row('差', `<div style="display:flex; gap:10px; flex-wrap:wrap;">${this.num(`rp-band-w-${i}`, b.w, `${u}以内`, { min: 1 })}${this.num(`rp-band-p-${i}`, b.p, '点')}</div>`)).join('');
         } else if (st === 'time') {
@@ -862,6 +869,7 @@ App.RulePanel = {
                 this.changed();
             };
         });
+        box.querySelectorAll('[data-rp="diffMode"]').forEach(b => { b.onclick = () => { conf.diffMode = b.dataset.val; this.changed(); }; });
         const u = box.querySelector('#rp-uniform');
         if (u) u.oninput = u.onchange = () => { conf.uniformPts = u.value === '' ? '' : Math.max(0, parseInt(u.value) || 0); this.soft(); };
         const fn = box.querySelector('#rp-first-n');
@@ -882,6 +890,8 @@ App.RulePanel = {
         box.querySelectorAll('[id^="rp-pos-"]').forEach(el => { el.oninput = el.onchange = () => { const i = Number(el.id.slice(7)); conf.posPts[i] = Math.max(0, parseInt(el.value) || 0); this.soft(); }; });
         on('rp-bet-zero', v => { conf.betZeroMax = Math.max(1, parseInt(v) || 1); });
         on('rp-near-exact', v => { conf.nearExactBonus = Math.max(0, parseInt(v) || 0); });
+        on('rp-diff-exact', v => { conf.diffExact = Math.max(0, parseInt(v) || 0); });
+        on('rp-diff-rate', v => { conf.diffRate = Math.max(1, parseInt(v) || 1); });
         box.querySelectorAll('[id^="rp-band-"]').forEach(el => {
             el.oninput = el.onchange = () => {
                 const [, , k, i] = el.id.split('-');

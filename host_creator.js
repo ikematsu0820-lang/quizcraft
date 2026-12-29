@@ -490,6 +490,7 @@ window.App.Creator = {
             // 貼り付けた改行は「、」に（正解は1つの文。別解の区切りはやめた 2026-12-19）
             inp.addEventListener('input', () => { if (/[\r\n]/.test(inp.value)) inp.value = inp.value.replace(/\s*[\r\n]+\s*/g, '、').replace(/^、|、$/g, ''); });
             wrap.appendChild(inp);
+            if (near) this.nearKindPc(wrap, inp);
             addOutside(wrap);
         };
         // 形式ごとの案内文もプレビューの外に出して、行の高さを広く取る
@@ -1219,6 +1220,58 @@ window.App.Creator = {
     },
 
     // 「＋ ◯◯を追加」— 足した欄に入力を移す（前は押しても欄が増えるだけで、もう一度押して選んでいた F6）
+    // 数字予想の「数字／日付」（PC）— 正解の欄の前に切り替え。日付はカレンダーで選び、正解の欄に「3月15日」で入れる（2026-12-29 持ち主）
+    //   正解の欄（#creator-text-answer）はそのまま保存に使う。日付の間は欄を隠してカレンダーを出す
+    // 遊び方を選ぶ前に書く画面が描かれるので、数字予想に決まった後で切り替えを足す（play_style.js start）
+    ensureNearKindPc: function () {
+        if (!(window.App.Data.currentConfig || {}).nearPin) return;
+        const inp = document.getElementById('creator-text-answer');
+        const wrap = inp && inp.closest('label');
+        if (!wrap || wrap.querySelector('.cr-nkind')) return;
+        this.nearKindPc(wrap, inp);
+    },
+    nearKindPc: function (wrap, inp) {
+        const RE = window.App.RuleEngine, CS = window.App.CreatorScript || {};
+        const lbl = wrap.querySelector('span');
+        const seg = document.createElement('div');
+        seg.className = 'seg-ctl cr-nkind';
+        seg.setAttribute('role', 'radiogroup');
+        seg.innerHTML = '<button type="button" role="radio" data-k="num">数字</button><button type="button" role="radio" data-k="date">日付</button>';
+        const di = document.createElement('input');
+        di.type = 'date';
+        di.className = 'cr-ndate';
+        di.setAttribute('aria-label', '正解の日付');
+        const p2 = (n) => String(n).padStart(2, '0');
+        let kind = RE.nearDate(inp.value) ? 'date' : (inp.value.trim() ? 'num' : (CS._nkLast || 'num'));
+        const sync = () => {
+            seg.querySelectorAll('button').forEach(b => { const on = b.dataset.k === kind; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
+            inp.classList.toggle('hidden', kind === 'date');
+            di.classList.toggle('hidden', kind !== 'date');
+            if (lbl) lbl.textContent = kind === 'date' ? '正解の日付' : '正解の数';
+            const d = RE.nearDate(inp.value);
+            di.value = d ? `${d.y || new Date().getFullYear()}-${p2(d.m)}-${p2(d.d)}` : '';
+        };
+        seg.querySelectorAll('button').forEach(b => {
+            b.onclick = () => {
+                if (b.dataset.k === kind) return;
+                kind = b.dataset.k; CS._nkLast = kind;
+                // 隠れた欄に前の形の答えが残らないように
+                if (kind === 'date' ? !RE.nearDate(inp.value) : !!RE.nearDate(inp.value)) { inp.value = ''; inp.dispatchEvent(new Event('input', { bubbles: true })); }
+                sync();
+                if (kind === 'date') { if (CS.autoDiff) CS.autoDiff.call(CS); try { di.showPicker ? di.showPicker() : di.focus(); } catch (e) { di.focus(); } } else inp.focus();
+            };
+        });
+        di.addEventListener('focus', sync);
+        di.addEventListener('change', () => {
+            const m = String(di.value || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+            inp.value = m ? `${+m[2]}月${+m[3]}日` : '';
+            inp.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+        wrap.insertBefore(seg, wrap.firstChild);
+        inp.after(di);
+        sync();
+    },
+
     focusAdded: function (add) {
         const SEL = '#creator-view input[type="text"], #creator-view input:not([type]), #creator-view textarea';
         if (document.getElementById('creator-view')?.classList.contains('cm-on')) { add(); return; } // スマホは今のまま

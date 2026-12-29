@@ -228,7 +228,7 @@ App.CreatorScript = {
             if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); if (this.nearOn() && this._nk === 'num') $('.cs-unit').focus(); else this.next(); }
         });
         // 数字予想の「数字／日付」
-        el.querySelectorAll('.cs-nkind button').forEach(b => { b.onclick = () => { this._nk = b.dataset.k; this._nkLast = this._nk; this.syncKind(); if (this._nk === 'num') $('.cs-a').focus(); else this.openDate(); }; });
+        el.querySelectorAll('.cs-nkind button').forEach(b => { b.onclick = () => { this._nk = b.dataset.k; this._nkLast = this._nk; this.syncKind(); if (this._nk === 'num') $('.cs-a').focus(); else { this.autoDiff(); this.openDate(); } }; });
         $('.cs-unit').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); this.next(); } });
         $('.cs-unit').addEventListener('input', (e) => { this._unitLast = e.target.value.trim(); });
         $('.cs-date-in').addEventListener('change', (e) => {
@@ -585,6 +585,16 @@ App.CreatorScript = {
             unit.value = s ? '' : (this._unitLast || '');
         }
         this.syncKind();
+    },
+    // 日付にしたら、配点を「差で点」に（2026-12-29 持ち主。PCの作る画面も使う）
+    autoDiff: function () {
+        const c = window.App.Data.currentConfig;
+        if (!c || !c.nearPin || c.scoreType === 'diff') return;
+        c.scoreType = 'diff';
+        // PCは横にルールが出ているので描き直す
+        const C = window.App.Creator;
+        if (C && C.renderRulesSection) { try { C.renderRulesSection(); } catch (e) { /* noop */ } }
+        if (window.App.Ui && window.App.Ui.showToast) window.App.Ui.showToast('配点を「差で点」にしました');
     },
     // 切り替えに合わせて欄を出し分ける
     syncKind: function () {
