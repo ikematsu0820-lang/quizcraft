@@ -1276,7 +1276,7 @@ App.PanelBoard = {
             const pLine = conf.panelLine !== undefined && conf.panelLine !== null ? conf.panelLine : q.panelLine;
             this._pb = {
                 panels: (() => {
-                    const l = (q.panels || []).map(p => ({ ...App.PanelBoard.faceOf(q, p), answer: String(p.answer || ''), pts: p.pts, blank: !!p.blank }));
+                    const l = (q.panels || []).map(p => ({ ...App.PanelBoard.faceOf(q, p), answer: String(p.answer || ''), pts: p.pts, blank: !!p.blank, hasImg: !!(p && p.img) }));
                     // 縦×横を決めた盤面で、空きのマスを詰めて保存していたセット（前の形）は、足りない分を空きで埋めて盤面の形にする
                     const d = q.design || {}, gc = q.panelStyle !== 'board' ? App.PanelBoard.gridCols(d) : 0, gr = parseInt(d.gridRows) || 0;
                     if (gc && gr) while (l.length < gc * gr) l.push({ label: '', answer: '', pts: '', pq: '', blank: true });
@@ -1350,6 +1350,7 @@ App.PanelBoard = {
                     board: pb.board || null,
                     say: pb.say || null,
                     write: pb.write || null,
+                    panelQ: pb.panelQ || null,
                     // 答えは開いたパネルの分だけ送る（解答者の端末から見えないように）
                     panels: pb.panels.map((p, i) => {
                         const s = pb.status[i] || {};
@@ -1383,6 +1384,9 @@ App.PanelBoard = {
                     chooserName: chooser ? ((players[chooser] && players[chooser].name) || '---') : null,
                     // 問題付き: 選んだパネルの問題だけ送る（答えは送らない）
                     selQ: pb.panelQ && pb.sel !== null && pb.panels[pb.sel] ? (pb.panels[pb.sel].pq || null) : null,
+                    // 選んだマスの画像（画像そのものは送らない。モニターは問題のデータから出す）。問題文の無い画像だけのマスも問題の枠を出す（前は画像が出なかった 2026-12-29 持ち主）
+                    //   表が問題のマス（問題付きでない）は、画像を表に出していない時だけ
+                    selImg: !pb.say && pb.sel !== null && pb.panels[pb.sel] && pb.panels[pb.sel].hasImg && (pb.panelQ || !pb.imgFront) ? true : null,
                     seq: pb.seq,
                     last: pb.last,
                     finished: pb.finished,
@@ -1813,9 +1817,13 @@ App.PanelBoard = {
         //   誤答してパネルが残る時（同じ問題で次の人）は、盤を隠さないよう上に細く（mini）
         _pbQCard: function (pb, q, last, esc) {
             const panels = pb.panels || [];
-            if (!pb.selQ || pb.sel === null || pb.sel === undefined || !panels[pb.sel]) return '';
-            const img = q.panels && q.panels[pb.sel] && q.panels[pb.sel].img;
-            return `<div class="pbv-qcard${last.ok === false && last.idx === pb.sel ? ' mini' : ''}">${img ? `<img class="pbv-qimg" src="${img}" alt="">` : ''}<div class="pbv-qtext">${esc(pb.selQ)}</div></div>`;
+            if (pb.sel === null || pb.sel === undefined || !panels[pb.sel]) return '';
+            const img = pb.selImg || pb.selQ ? (q.panels && q.panels[pb.sel] && q.panels[pb.sel].img) : null;
+            if (!pb.selQ && !img) return '';
+            // 問題付きでない盤（表が問題）は、表の字を問題として画像の下に
+            const t = pb.selQ || (pb.panelQ ? '' : String(panels[pb.sel].label || ''));
+            const mini = last.ok === false && last.idx === pb.sel;
+            return `<div class="pbv-qcard${mini ? ' mini' : ''}${img ? (t ? ' hasimg' : ' imgonly') : ''}">${img ? `<img class="pbv-qimg" src="${img}" alt="">` : ''}${t ? `<div class="pbv-qtext">${esc(t)}</div>` : ''}</div>`;
         },
 
         // 問題の枠を上の帯のすぐ下から下の端まで広げ、文を枠に収まる一番大きな字に（長い文が枠の下にはみ出した 2026-12-29）
@@ -1834,7 +1842,7 @@ App.PanelBoard = {
             const img = card.querySelector('.pbv-qimg');
             const cs = getComputedStyle(card);
             const w = (card.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) / k;
-            const h = (card.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)) / k - (img ? 33 : 0); // 画像は高さ 30＋すき間 3（読み込み前でも同じに見積もる）
+            const h = (card.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)) / k * (img ? 0.5 : 1) - (img ? 3 : 0); // 画像は枠の半分まで＋すき間 3（読み込み前でも同じに見積もる。画像が低い時も字は半分に収める）
             const L = Math.max(1, [...txt.textContent].reduce((n, ch) => n + (/[ -~｡-ﾟ]/.test(ch) ? 0.55 : 1), 0));
             let f = 0;
             for (let n = 1; n <= 16; n++) f = Math.max(f, Math.min(w * 0.94 / Math.ceil(L / n), h / (n * 1.35)));

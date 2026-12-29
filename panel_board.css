@@ -131,6 +131,10 @@
 .pbv-qcard.mini { top: 3cqh; bottom: auto; left: 4%; right: 4%; flex-direction: row; justify-content: flex-start; align-items: center; gap: 2cqw; padding: 1.4cqh 2.4cqw; animation: none; background: rgba(10, 20, 48, 0.94); color: #fff; }
 .pbv-qcard.mini .pbv-qtext { font-size: 3.6cqh; text-align: left; }
 .pbv-qcard.mini .pbv-qimg { display: none; }
+/* 問題の写真（POLICY）: 縦横の比はそのまま・切らない・小さい絵も引き伸ばす。文があれば枠の半分、画像だけは枠いっぱい（2026-12-29 持ち主 おすすめどおり）
+ *   不正解のあとの細い帯では小さく（字が無いので画像を残す） */
+.pbv-qcard.imgonly .pbv-qimg { height: 100%; }
+.pbv-qcard.mini.imgonly .pbv-qimg { display: block; width: auto; height: 9cqh; margin: 0; }
 
 /* ---------- 回答者画面 ---------- */
 #player-panelboard { display: flex; flex-direction: column; gap: 8px; flex: 1; min-height: 0; }
