@@ -1,0 +1,62 @@
+=== rank_order
+倍率 決めた 単勝3 ワイド4 馬連6 馬単10 3連複15 3連単40 | 最初 単勝7.2 ワイド9.3 馬連27.9 馬単54 3連複63 3連単365.4 枠連22.4 | 前の問題 単勝7.2 ワイド9.3 馬連10 馬単10 3連複10 3連単10 || 作る 倍率の行 単勝7.2 馬単54 3連単365.4 → 保存 {"odds":{"tan":7.2,"umatan":54,"tri":50}} || 発表 解答オープン→reveal_player:0/0 / 4位以下を発表→reveal_correct:1/4r[発表中] / 3位を発表→reveal_correct:2/4r[ハズレ確定] / 2位を発表→reveal_correct:3/4r[ハズレ確定] / 1位を発表→reveal_correct:4/4r[-] / 最終結果へ || 判定 x:lose/3 y:win/23 あなた:lose/0 || ハズレ確定 1:tanB,wideIB 2:tanB,tanI,umarenIA,wideIB,triDIA 3:tanB,tanI,umatanAD,umarenIA,wideIB,triDIA || モニター 4位以下6 上位□□□ / 4位以下6 上位□□漏 / 4位以下6 上位高雨漏 || 一度に すぐ待つ 0.9秒待つ 3.5秒出す
+=== rank_keiba
+決まり 4頭:tan,umaren,wide,umatan,trio,tri | 9頭:tan,fuku,waku,umaren,wide,umatan,trio,tri | 枠10:1234567788 | 複勝7頭3着:x 複勝8頭3着:o | 枠連18:o 枠連81:o 枠連17:x | 倍率8頭 単勝6.4 馬単42 3連単100 || 券種 単勝×6.4,複勝×2.1,馬連×21.7,ワイド×7.2,馬単×42,3連複×42,3連単×100 || 賭け 5 ×42 → +205点 || 判定 x:tan:2:lose/2 y:fuku:3:win/3 あなた:umatan:5:win/215
+=== rank_bet
+当たり tanF:o tanA:x fukuD:x fukuB:x wideDF:o wideFB:x umarenAF:o umarenFD:x umatanFA:o umatanAF:x trioDAF:o trioFAB:x triFAD:o triFDA:x
+phone 作る: 競馬* ルーレット ヒット＆ブロー | 券種 単勝 馬連 ワイド 馬単 3連複 3連単* | 券種（解答者が選ぶ） 単勝 馬連 ワイド* 馬単 3連複 3連単* | 券種 単勝 複勝 馬連 ワイド* 馬単 3連複 3連単 | 候補（1〜3着を上から順にチェック） | {"rp":"bet","bets":["wide"],"bet":"wide","correct":"DA","miss":["当たり（上位3位まで）"]}
+pc 作る: 競馬* ルーレット ヒット＆ブロー | 券種 単勝 馬連 ワイド 馬単 3連複 3連単* | 券種（解答者が選ぶ） 単勝 馬連 ワイド* 馬単 3連複 3連単* | 券種 単勝 複勝 馬連 ワイド* 馬単 3連複 3連単 | 候補（1〜3着を上から順にチェック） | {"rp":"bet","bets":["wide"],"bet":"wide","correct":"DA","miss":["当たり（上位3位まで）"]}
+解答者: 単勝3点,複勝1点,馬連5点,ワイド2点,馬単8点,3連複3点,3連単3点 | 券種を選ぶ / 枠0 → 馬単: 1・2着（着順どおり） / 枠2
+判定: あなた:umatan:win/24 x:umatan:lose/0 y:umatan:lose/0 z:fuku:lose/0 w:fuku:win/2 v:tri:win/3
+ルール: 点の決め方 決まった点 持ち点を賭ける 的中 3点×10倍 → +27点・ハズレ −3点 少ない人の賭け − ＋ 点まで その場の点 なし 札を出す | 全員が手元で同時に予想。持ち点から賭ける（3点×10倍の的中で+27点）。外れたら賭けた点を失う。当たりは下の順位から1つずつ発表。
+=== rank_rl
+盤 都道府県 東西2/地方8/都道府県47 項目47 | 東日本o 東北o 秋田o 関東x | 倍率 東日本2 東北7.8 秋田47 | ルーレット 項目37 赤o 偶数x 赤倍率2 数字倍率37 | 道 東日本›東北›秋田 || 作る 正解の候補47 一覧隠れた rp:rl correct:秋田 足りない:なし | 戻す 一覧見える 小窓なし || 段 東西2/地方8 → 東西2/地方8/都道府県6 || 賭け 3 ×47 → +138点 || 判定 x:0:東日本:win/6 y:1:関東:lose/4 あなた:2:秋田:win/148 || 正解 東日本 › 東北 › 秋田
+=== rl_reveal
+札に東日本 | 道 東西東日本›地方東北›都道府県秋田 | 当赤井秋田+138 / 当青木東日本+2 / 外黄田関東
+=== rank_pick
+order judge あなた:win/10 外れ:lose/0 順違い:lose/0
+set help 3連複: 1〜3着（順不同） cands 6
+set judge あなた:win/9 外れ:lose/3 順違い:win/9
+hb help 上位3位を順にタップ cands 6
+log 0ヒット 1ブロー | 1ヒット 2ブロー
+hb judge あなた:win/6/3回 外れ:lose/0 順違い:lose/0 早当て:win/10/1回
+rules 入れる時 事前に入れる 本番で入れる || 点の決め方 決まった点 持ち点を賭ける 的中 3点×10倍 → +27点・ハズレ −3点 少ない人の賭け − ＋ 点まで ヒット＆ブロー 1回目で当たり − ＋ 点 1回ごとに − ＋ 点減る 回数の上限 − ＋ その場の点 なし 札を出す || 
+rules2 入れる時 事前に入れる 本番で入れる 当てる数 − ＋ 位まで || 点の決め方 決まった点 持ち点を賭ける 的中 3点×10倍 → +27点・ハズレ −3点 少ない人の賭け − ＋ 点まで ヒット＆ブロー 1回目で当たり − ＋ 点 1回ごとに − ＋ 点減る 回数の上限 − ＋ その場の点 なし 札を出す || 
+conf {"mode":"normal","rpBy":"host"}
+desc 全員が手元で同時に予想。正解は本番で入れる（上位3位）。持ち点から賭ける（3点×10倍の的中で+27点）。外れたら賭けた点を失う。ヒット＆ブローは1回目で当てて10点、1回ごとに2点減る。当たりは下の順位から1つずつ発表。
+hostmiss [[],["当たりの順位"]]
+host true/true/CA
+=== rank_desk
+選ぶ: 馬単あなた,複勝太郎,花子 | あなた 馬単：メロン → いちご
+決まり: あなた,太郎,花子 | あなた メロン → いちご
+=== rank_rules_live
+券種を足す=欄あり ヒット＆ブロー=欄あり
+=== design_sizes
+Call log:
+  - navigating to "http://127.0.0.1:8765/index.html", waiting until "load"
+
+    at open (/home/runner/work/quizcraft/quizcraft/dev/tests/design_sizes.js:31:13)
+    at async /home/runner/work/quizcraft/quizcraft/dev/tests/design_sizes.js:52:24 {
+  log: [
+    '  - navigating to "http://127.0.0.1:8765/index.html", waiting until "load"'
+  ],
+  name: 'Error'
+}
+
+Node.js v20.20.2
+important: 1744（上限 1744）
+sizeOff: 104（上限 104）
+heavy: 112（上限 112）
+universal: 9（上限 9）
+popup: 0（上限 0）
+emoji: 0（上限 0）
+oldWord: 0（上限 0）
+please: 40（上限 40）
+can: 5（上限 5）
+polite: 58（上限 58）
+long: 26（上限 26）
+lineBtn: 63（上限 63）
+dashed: 12（上限 12）
+leftLine: 0（上限 0）
+grad: 69（上限 69）
+dupSel: 97（上限 97）
