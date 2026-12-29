@@ -513,6 +513,7 @@ window.App.bindEvents = function () {
 
     // メインメニューの「問題を作る」 -> 問題形式選択画面へ
     document.getElementById('menu-btn-create')?.addEventListener('click', () => {
+        window.App.State.newSetFolder = null; // メニューから作るセットはフォルダに入れない（保存したセットの「問題を作る」は押した後に入れ直す）
         const idEl = document.getElementById('select-type-show-id');
         if (idEl) idEl.textContent = window.App.State.currentShowId || '---';
         U.showView(V.selectType || V.creator);
@@ -1189,7 +1190,8 @@ window.App.Dashboard = {
             mk.type = 'button';
             mk.id = 'dash-new-set';
             mk.innerHTML = `${window.App.Icons.svg('pencil', 22)}<span class="df-name">問題を作る</span><span class="item-chev">${window.App.Icons.svg('chevron', 18)}</span>`;
-            mk.onclick = () => document.getElementById('menu-btn-create')?.click();
+            // フォルダの中で押したら、作ったセットは保存した時にそのフォルダへ（Creator.save の newSetFolder 2026-12-29 持ち主）
+            mk.onclick = () => { const f = this._folder || null; document.getElementById('menu-btn-create')?.click(); window.App.State.newSetFolder = f; };
             listEl.parentNode.prepend(mk);
         }
         if (mk) mk.hidden = !!window.App.State.reuseRoomId;

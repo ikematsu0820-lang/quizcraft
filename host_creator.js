@@ -3575,8 +3575,11 @@ ${this._bulkMemo(target)}"></textarea>
         const baseRef = window.db.ref("saved_sets").child(showId);
         const ref = setId ? baseRef.child(setId) : baseRef.push();
 
+        // 保存したセットのフォルダの中で「問題を作る」を押して作ったセットは、初めて保存する時にそのフォルダへ（host_core.js runFilter）
+        const newFolder = !setId ? (window.App.State.newSetFolder || null) : null;
         if (!setId) {
             data.createdAt = firebase.database.ServerValue.TIMESTAMP;
+            if (newFolder) data.folder = newFolder;
         }
 
         window.App.Ui.showToast('保存しています…');
@@ -3599,6 +3602,7 @@ ${this._bulkMemo(target)}"></textarea>
             if (window.App.Dashboard && window.App.Dashboard.buildSetMeta) {
                 // 直した時は update — フォルダ（folder）や公開中（isPublic）など、ここで作らない印を消さない
                 const m = window.App.Dashboard.buildSetMeta(data);
+                if (newFolder) { m.folder = newFolder; window.App.State.newSetFolder = null; }
                 if (setId) { m.countLabel = m.countLabel || null; window.db.ref(`saved_sets_meta/${showId}/${ref.key}`).update(m); }
                 else window.db.ref(`saved_sets_meta/${showId}/${ref.key}`).set(m);
                 if (window.App.Dashboard.rememberSaved) window.App.Dashboard.rememberSaved(showId, ref.key, { ...m, createdAt: Date.now() });
