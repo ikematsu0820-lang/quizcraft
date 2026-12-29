@@ -270,6 +270,9 @@ App.PanelBoard = {
             return;
         }
         // 前の多答（一覧・ランキング）は、1対多のマス目として開く（2026-12-29 持ち主「一対一と一対多の2つで良い」— 一覧はやめた）
+        //   手書きで答える多答は、マス目（口で答える）にすると答え方が変わるので、今までの一覧のまま（2026-12-29 確かめ中）
+        //   1人で時間内に何個でも答える遊び方（ルールの multiKeep）もマス目には無いので一覧のまま
+        if (!this.active && (/_written$/.test(type || '') || (window.App.Data.currentConfig || {}).multiKeep)) { this.renderModeSwitch(C, rk, isRanking); return; }
         if (!this.active) { C.renderForm('multi_oral', this.listToMany(data || C._readFormDataForPreview(), isRanking)); return; }
         rk.closest('label')?.classList.add('ctl-hidden');
         document.querySelectorAll('#multi-mode-seg').forEach(el => el.remove());
@@ -291,7 +294,7 @@ App.PanelBoard = {
         return !this.board && this.sayQ ? 'many' : 'one';
     },
     // 1対1 の表に出すもの: none（ただの四角）／a（A）／q（問題文）。前のセットは 問題が表＝q、ヒントが表＝a
-    FRONTS: [['none', 'なし'], ['a', 'A'], ['q', '問題文']],
+    FRONTS: [['none', 'なし'], ['a', '見出し'], ['q', '問題文']], // A の呼び名は「見出し」（2026-12-29 持ち主が案2を選んだ）
     frontNow: function () {
         return ['none', 'a', 'q'].includes(this.front) ? this.front : 'a';
     },
@@ -350,8 +353,10 @@ App.PanelBoard = {
     },
 
     // 遊ぶ時: 一覧で作った多答・ランキングも1対多のマス目で出す（2026-12-29 持ち主。保存してあるデータは書き換えない）
-    asGrid: function (q) {
-        if (!q || q.panel || !/^(multi|ranking)_/.test(q.type || '')) return q;
+    //   手書きの多答（答え方が変わる）と、1人で時間内に何個でも答える遊び方（multiKeep — マス目には無い）は今までの一覧のまま
+    asGrid: function (q, conf) {
+        if (!q || q.panel || !/^(multi|ranking)_oral$/.test(q.type || '')) return q;
+        if ((conf || (window.App.Data && window.App.Data.currentConfig) || {}).multiKeep) return q;
         const g = this.listToMany(q, /^ranking_/.test(q.type || ''));
         g.c = g.panels.map(p => p.answer); g.correct = g.c.slice();
         if (q.design) g.design = { ...q.design };
@@ -1079,14 +1084,14 @@ App.PanelBoard = {
         row.innerHTML = `
             <span class="pb-no" style="flex:0 0 1.8em; color:var(--qc-accent); font-weight:900; font-size:0.75rem; text-align:right;"></span>
             ${this.panelQ ? `
-            <span class="pb-tag pb-tag-front">A</span>
-            <textarea rows="1" class="pb-label grow-ta" placeholder="A" style="flex:1; min-width:0; ${inp}">${e(p.label)}</textarea>
+            <span class="pb-tag pb-tag-front">見出し</span>
+            <textarea rows="1" class="pb-label grow-ta" placeholder="見出し" style="flex:1; min-width:0; ${inp}">${e(p.label)}</textarea>
             <span class="pb-tag pb-tag-q">問題</span>
             <textarea rows="1" class="pb-pq grow-ta" placeholder="問題文" style="flex:2.4; min-width:0; ${inp}">${e(p.pq)}</textarea>
             <span class="pb-tag pb-tag-ans">正解</span>
             <textarea rows="1" class="pb-answer grow-ta" placeholder="正解" style="flex:1; min-width:0; ${inp} color:#86efac !important;">${e(p.answer)}</textarea>` : `
-            <span class="pb-tag pb-tag-front">A</span>
-            <textarea rows="1" class="pb-label grow-ta" placeholder="A" style="flex:1; min-width:0; ${inp}">${e(p.label)}</textarea>
+            <span class="pb-tag pb-tag-front">見出し</span>
+            <textarea rows="1" class="pb-label grow-ta" placeholder="見出し" style="flex:1; min-width:0; ${inp}">${e(p.label)}</textarea>
             <span class="pb-tag pb-tag-back">正解</span>
             <textarea rows="1" class="pb-answer grow-ta" placeholder="正解" style="flex:1; min-width:0; ${inp} color:#86efac !important;">${e(p.answer)}</textarea>`}
             <input type="number" class="pb-pts" placeholder="点" value="${e(p.pts)}" style="flex:0 0 46px; width:46px; ${inp} text-align:right !important; color:var(--qc-accent) !important;">
@@ -1103,9 +1108,9 @@ App.PanelBoard = {
         this.renumber(list);
         return row;
     },
-    // A の欄の見本の字（表に出す時だけ「A」、出さない時は任意）
+    // 見出しの欄の見本の字（表に出す時は「見出し」、出さない時は任意）
     placeholders: function (list) {
-        const ph = this.sayQ || this.frontNow() === 'a' ? 'A' : 'A（任意）';
+        const ph = this.sayQ || this.frontNow() === 'a' ? '見出し' : '見出し（任意）';
         list.querySelectorAll('.pb-row .pb-label').forEach(t => { t.placeholder = ph; });
     },
     renumber: function (list) {

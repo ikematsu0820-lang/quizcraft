@@ -912,7 +912,7 @@ App.CreatorScript = {
     popOn: function () { return !!this.popKind() || this.gameOn(); },
     // 1枚の欄（行の種類ごと）。title は浮いた表の見出し
     ITEM: {
-        '.pb-row': { name: 'パネル', fields: [['.pb-label', 'A'], ['.pb-pq', '問題'], ['.pb-answer', '正解'], ['.pb-pts', '点']], no: (r) => r.querySelector('.pb-no')?.textContent },
+        '.pb-row': { name: 'パネル', fields: [['.pb-label', '見出し'], ['.pb-pq', '問題'], ['.pb-answer', '正解'], ['.pb-pts', '点']], no: (r) => r.querySelector('.pb-no')?.textContent },
         '.pbq-item': { name: 'パネル', fields: [['.pbq-q', '問題'], ['.pbq-a', '答え'], ['.pbq-pts', '点']], no: (r) => { const g = r.closest('.pbq-genre'); return `${(g?.querySelector('.pbq-gname')?.value || '').trim()} ${[...r.parentElement.querySelectorAll('.pbq-item')].indexOf(r) + 1}`.trim(); } },
         '.ng-row': { name: 'カード', fields: [['.ng-name', '項目名'], ['.ng-value', '数']], no: (r) => r.querySelector('.ng-no')?.textContent },
         card: { name: 'カード', fields: [['.choice-text-input', 'カード'], ['.choice-correct-chk', 'ドボン']], no: (r) => r.querySelector('.choice-label-text')?.textContent },
