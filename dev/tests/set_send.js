@@ -68,7 +68,7 @@ const order = (p) => p.evaluate(() => App.Data.createdQuestions.map(q => q.q).jo
     await p.evaluate(() => App.CreatorScript.closePage()); await p.waitForTimeout(400);
     // 他セットから追加: 並ぶセット
     await p.evaluate(() => document.querySelector('#cs-screen .cs-barmerge').click()); await p.waitForTimeout(800);
-    out.push('merge=' + await p.evaluate(() => [...document.querySelectorAll('#sm-overlay .sm-set .ps-label')].map(x => x.textContent).join('|')));
+    out.push('merge=' + await p.evaluate(() => [...document.querySelectorAll('#sm-overlay .sm-set .sm-name')].map(x => x.textContent).join('|')));
     await p.screenshot({ path: `${OUT}/ss-m5-merge-sets.png` });
     await p.evaluate(() => App.SetMerge.close());
     // 選ぶ → 2問 → 別のセットへ → 芸能へ写す
@@ -78,7 +78,7 @@ const order = (p) => p.evaluate(() => App.Data.createdQuestions.map(q => q.q).jo
     out.push('picked=' + await p.evaluate(() => document.querySelector('#cs-screen .cs-pickno').textContent + '/' + document.querySelectorAll('#cs-screen .cs-card.cs-picked').length));
     await p.screenshot({ path: `${OUT}/ss-m7-pick2.png` });
     await p.evaluate(() => document.querySelector('#cs-screen .cs-send').click()); await p.waitForTimeout(800);
-    out.push('dest=' + await p.evaluate(() => [...document.querySelectorAll('#sm-overlay .sm-set .ps-label')].map(x => x.textContent).join('|')));
+    out.push('dest=' + await p.evaluate(() => [...document.querySelectorAll('#sm-overlay .sm-set .sm-name')].map(x => x.textContent).join('|')));
     await p.evaluate(() => document.querySelector('#sm-overlay .sm-set[data-key="k1"]').click()); await p.waitForTimeout(300);
     await p.screenshot({ path: `${OUT}/ss-m8-dest.png` });
     const before = await p.evaluate(() => JSON.stringify(window.__fakeDb._get('saved_sets/S/k1/questions').slice(0, 2)));

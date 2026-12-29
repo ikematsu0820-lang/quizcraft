@@ -91,8 +91,82 @@ App.SetMerge = {
     },
     close: function () { document.getElementById('sm-overlay')?.remove(); },
 
+    // ---- セットの選び方（他セットから追加・別のセットへ 共通）----
+    //   番組のセット選び（dialog.js のシート）と同じ: フォルダごとに開き（‹ の行で上へ）、9つ以上は「名前で探す」、
+    //   一番上に「最近」（この端末で覚える。3つまで）。開くのは今のセットのフォルダ（送れるセットが無ければ上へ）。
+    //   （2026-12-29 持ち主「選択肢が多すぎて困る」→ 6つとも はい）
+    SEP: '›',
+    _under: function (path, folder) { return !folder || path === folder || String(path || '').startsWith(folder + this.SEP); },
+    recent: function (name) { try { const a = JSON.parse(localStorage.getItem(name) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } },
+    remember: function (name, key) {
+        try { localStorage.setItem(name, JSON.stringify([key].concat(this.recent(name).filter(k => k !== key)).slice(0, 10))); } catch (e) { /* noop */ }
+    },
+    // 今のセットのフォルダ（保存してあればその一覧の印、まだなら作り始めたフォルダか、開いていたフォルダ）
+    hereFolder: function (meta) {
+        const S = window.App.State;
+        const k = S.editingSetId;
+        return (k && meta && meta[k] && meta[k].folder) || (!k && S.newSetFolder) || S.lastSetFolder || '';
+    },
+    // body に一覧を描く。o = { start, recentKey, selected: () => key, onPick: key => {}, foot: '' }。戻り値の paint() で描き直す
+    pickList: function (body, list, o) {
+        window.App.Dialog && window.App.Dialog.style && window.App.Dialog.style();
+        const SEP = this.SEP;
+        const st = { cur: o.start || '', q: '' };
+        while (st.cur && !list.some(([, m]) => this._under(m.folder || '', st.cur))) st.cur = st.cur.split(SEP).slice(0, -1).join(SEP);
+        const many = list.length > 8;
+        body.innerHTML = `${many ? '<input class="qd-input qd-find sm-find" type="search" placeholder="名前で探す" enterkeyhint="search">' : ''}<div class="sm-list"></div>${o.foot || ''}`;
+        const box = body.querySelector('.sm-list');
+        const path = (f) => String(f || '').split(SEP).join(' › ');
+        const svg = (n, sz) => (window.App.Icons ? window.App.Icons.svg(n, sz || 18) : '');
+        const row = ([k, m], where) => {
+            const sub = [`${this.fmtOf(m)}${this.fmtOf(m) ? '・' : ''}${m.countLabel || `${m.qCount || 0}問`}`, where || ''].filter(Boolean).join('・');
+            return `<button type="button" class="qd-opt sm-set${o.selected && k === o.selected() ? ' on' : ''}" data-key="${this.esc(k)}"><span class="sm-name">${this.esc(m.title || '名前なし')}</span><small>${this.esc(sub)}</small></button>`;
+        };
+        const paint = () => {
+            let html = '';
+            const q = st.q.trim().toLowerCase();
+            if (q) {
+                // 名前で探す: すべてのフォルダから（入っているフォルダを下の行に）
+                const hit = list.filter(([, m]) => [m.title || '', m.folder || ''].join(' ').toLowerCase().includes(q));
+                html = hit.map(e => row(e, path(e[1].folder))).join('') || '<p class="qd-msg sm-none">該当なし</p>';
+            } else {
+                const cur = st.cur;
+                const recent = many && o.recentKey ? this.recent(o.recentKey).map(k => list.find(e => e[0] === k)).filter(Boolean).slice(0, 3) : [];
+                if (recent.length) {
+                    html += '<div class="qd-grp">最近</div>' + recent.map(e => row(e, path(e[1].folder))).join('');
+                    if (!cur) html += '<div class="qd-grp">保存したセット</div>';
+                }
+                if (cur) {
+                    const up = cur.split(SEP).slice(0, -1).join(SEP);
+                    html += `<button type="button" class="qd-opt qd-up" data-up="${this.esc(up)}">${svg('chevron')}<span>${this.esc(path(cur))}</span></button>`;
+                }
+                const counts = {};
+                list.forEach(([, m]) => {
+                    const f = m.folder || '';
+                    if (!f || f === cur || !this._under(f, cur)) return;
+                    const rest = cur ? f.slice(cur.length + SEP.length) : f;
+                    const child = (cur ? cur + SEP : '') + rest.split(SEP)[0];
+                    counts[child] = (counts[child] || 0) + 1;
+                });
+                Object.keys(counts).sort((a, b) => a.localeCompare(b, 'ja')).forEach(f => {
+                    html += `<button type="button" class="qd-opt qd-fold" data-f="${this.esc(f)}">${svg('folder', 20)}<span>${this.esc(f.split(SEP).pop())}</span><small>${counts[f]}セット</small>${svg('chevron')}</button>`;
+                });
+                html += list.filter(([, m]) => (m.folder || '') === cur).map(e => row(e)).join('');
+            }
+            box.innerHTML = html;
+            const top = () => { const ov = document.getElementById('sm-overlay'); if (ov) ov.scrollTop = 0; };
+            box.querySelectorAll('[data-key]').forEach(b => { b.onclick = () => o.onPick(b.dataset.key); });
+            box.querySelectorAll('.qd-fold').forEach(b => { b.onclick = () => { st.cur = b.dataset.f; paint(); top(); }; });
+            box.querySelectorAll('.qd-up').forEach(b => { b.onclick = () => { st.cur = b.dataset.up; paint(); top(); }; });
+        };
+        const find = body.querySelector('.sm-find');
+        if (find) find.oninput = () => { st.q = find.value; paint(); };
+        paint();
+        return { paint, state: st };
+    },
+
     // 1. 同じ形式のセットを選ぶ
-    open: function () {
+    open: function (back) {
         const fam = this.currentFamily();
         const name = this.NAMES[fam];
         if (!fam || !name) {
@@ -113,13 +187,12 @@ App.SetMerge = {
                 body.innerHTML = `<p class="sm-empty">${name}の保存したセットなし</p>`;
                 return;
             }
-            body.innerHTML = `
-                <div class="sm-sets">${list.map(([k, m]) => `
-                    <button type="button" class="ps-card sm-set" data-key="${this.esc(k)}">
-                        <span class="ps-label">${this.esc(m.title || '名前なし')}</span>
-                        <span class="ps-sub">${this.esc(this.fmtOf(m))}${this.fmtOf(m) ? '・' : ''}${m.countLabel ? this.esc(m.countLabel) : `${m.qCount || 0}問`}</span>
-                    </button>`).join('')}</div>`;
-            body.querySelectorAll('[data-key]').forEach(b => { b.onclick = () => this.pickSet(b.dataset.key, fam); });
+            // セットを選び直す時は、さっき開いていたフォルダから
+            const pl = this.pickList(body, list, {
+                start: back && this._lastCur !== undefined ? this._lastCur : this.hereFolder(meta),
+                recentKey: 'qc_merge_recent',
+                onPick: (key) => { this._lastCur = pl.state.cur; this.pickSet(key, fam); },
+            });
         }).catch(err => {
             ov.querySelector('.sm-body').innerHTML = `<p class="sm-empty">読み込めませんでした（${this.esc(err.message || err.code || '')}）</p>`;
         });
@@ -139,7 +212,7 @@ App.SetMerge = {
             const qs = window.App.SetImages ? window.App.SetImages.unpack(raw, item.images) : raw;
             if (this.family(qs[0]) !== fam) {
                 body.innerHTML = `<p class="sm-empty">このセットは形式が違うので取り込めません（${this.esc(this.NAMES[this.family(qs[0])] || 'ほかの形式')}）。</p><button type="button" class="ps-back sm-backlist">セットの一覧へ戻る</button>`;
-                body.querySelector('.sm-backlist').onclick = () => this.open();
+                body.querySelector('.sm-backlist').onclick = () => this.open(true);
                 return;
             }
             const norm = (t) => String(t || '').replace(/\s+/g, '').toLowerCase();
@@ -175,8 +248,8 @@ App.SetMerge = {
             boxes.forEach(b => { b.onchange = sync; });
             body.querySelector('.sm-all').onclick = () => { boxes.forEach(b => { b.checked = true; }); sync(); };
             body.querySelector('.sm-none').onclick = () => { boxes.forEach(b => { b.checked = false; }); sync(); };
-            body.querySelector('.sm-backlist').onclick = () => this.open();
-            go.onclick = () => this.importQuestions(boxes.filter(b => b.checked).map(b => qs[+b.dataset.i]));
+            body.querySelector('.sm-backlist').onclick = () => this.open(true);
+            go.onclick = () => { this.remember('qc_merge_recent', key); this.importQuestions(boxes.filter(b => b.checked).map(b => qs[+b.dataset.i])); };
             sync();
         }).catch(err => {
             body.innerHTML = `<p class="sm-empty">読み込めませんでした（${this.esc(err.message || err.code || '')}）</p>`;
