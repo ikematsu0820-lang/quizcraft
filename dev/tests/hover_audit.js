@@ -142,10 +142,9 @@ const marks = (items) => {
   await run('sound', async (p) => { await click(p, '#menu-btn-sound-library').catch(() => {}); await p.waitForTimeout(1200); await audit(p, 'sound'); });
   await run('creator-free', async (p) => {
     await openCreator(p, 'k0');
-    await audit(p, 'creator-free-design');
-    await p.evaluate(() => document.querySelector('.cp-tab[data-cp-panel="rules"]')?.click()); await p.waitForTimeout(800);
     await audit(p, 'creator-free-rules');
-    await p.evaluate(() => document.querySelector('.cp-tab[data-cp-panel="design"]')?.click()); await p.waitForTimeout(500);
+    await p.evaluate(() => [...document.querySelectorAll('#cp-right .cp-tab')].find(b => /デザイン/.test(b.textContent))?.click()); await p.waitForTimeout(800);
+    await audit(p, 'creator-free-design');
     await p.evaluate(() => document.querySelector('#creator-preview-slide-tabs [data-preview-slide="title"]')?.click()); await p.waitForTimeout(700);
     await audit(p, 'creator-free-title');
   });
@@ -181,6 +180,49 @@ const marks = (items) => {
     const more = await p.evaluate(() => { const m = document.getElementById('hc-more'); if (m && !m.classList.contains('hidden')) { m.click(); return true; } return false; });
     if (more) { await p.waitForTimeout(600); await audit(p, 'host-more'); await p.keyboard.press('Escape'); await p.waitForTimeout(400); }
     await p.evaluate(() => document.getElementById('console-participants-toggle')?.click()); await p.waitForTimeout(700); await audit(p, 'host-participants');
+  });
+  // スマホ: 押した瞬間（マウスを押したまま）の見え方
+  const press = async (p, scene) => {
+    await proto(p); await p.waitForTimeout(150);
+    const items = (await p.evaluate(collect)).slice(0, 40);
+    const vw = 390, vh = 844;
+    for (let i = 0; i < items.length; i++) {
+      const o = items[i]; o.n = i + 1;
+      const clip = { x: Math.max(0, o.x - 6), y: Math.max(0, o.y - 6), width: Math.min(vw - Math.max(0, o.x - 6), o.w + 12), height: Math.min(vh - Math.max(0, o.y - 6), o.h + 12) };
+      if (clip.width < 2 || clip.height < 2) continue;
+      const a = await p.screenshot({ clip }).catch(() => null);
+      await p.mouse.move(o.x + o.w / 2, o.y + o.h / 2); await p.mouse.down(); await p.waitForTimeout(200);
+      const bb = await p.screenshot({ clip }).catch(() => null);
+      await p.evaluate(() => { window.__qcNoClick = true; });
+      // 押したまま外へ逃がして、押したことにしない
+      await p.mouse.move(2, vh - 2); await p.mouse.up(); await p.waitForTimeout(200);
+      o.changed = !!(a && bb && !a.equals(bb));
+      if (o.textOnly) { const key = `${TAG}${scene}-${String(o.n).padStart(2, '0')}`; if (a) fs.writeFileSync(`${OUT}/crop/${key}-rest.png`, a); if (bb) fs.writeFileSync(`${OUT}/crop/${key}-press.png`, bb); o.crop = key; }
+      o.mark = o.changed ? null : (o.textOnly ? '#f87171' : '#fbbf24');
+    }
+    await p.evaluate(marks, items);
+    await p.screenshot({ path: `${OUT}/${TAG}${scene}.png` });
+    report[scene] = items;
+    console.log(scene, 'items', items.length, 'nopress', items.filter(o => o.changed === false).length);
+  };
+  const runSp = async (scene, fn) => {
+    if (ONLY.length && !ONLY.some(o => scene.startsWith(o))) return;
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
+    await ctx.addInitScript({ path: FAKEFB });
+    await ctx.route(/gstatic|googleapis\.com\/(?!css)|jsdelivr/, r => r.abort());
+    const p = await ctx.newPage();
+    p.on('pageerror', e => console.log('ERR', scene, e.message.slice(0, 140)));
+    try { await p.goto(APP); await p.waitForTimeout(900); await seed(p); await fn(p); }
+    catch (e) { console.log('STOP', scene, e.message.slice(0, 200)); }
+    await ctx.close();
+  };
+  await runSp('sp-saved', async (p) => { await p.evaluate(() => window.App.Dashboard.openSavedItems()); await p.waitForTimeout(1200); await press(p, 'sp-saved'); });
+  await runSp('sp-sound', async (p) => { await p.evaluate(() => document.getElementById('menu-btn-sound-library')?.click()); await p.waitForTimeout(1200); await press(p, 'sp-sound'); });
+  await runSp('sp-host', async (p) => {
+    await p.evaluate(() => { window.App.Studio.quickStart({ title: '年末クイズ 早押し', config: { mode: 'buzz', timeLimitEnabled: 'on', timerKind: 'per_q', timeLimitSeconds: 30 }, questions: window.__sets.k0.questions }); });
+    await p.waitForTimeout(1200);
+    for (let i = 0; i < 3; i++) { await p.evaluate(() => document.getElementById('console-btn-phase-main').click()); await p.waitForTimeout(800); }
+    await press(p, 'sp-host');
   });
   fs.writeFileSync(`${OUT}/${TAG}report.json`, JSON.stringify(report, null, 1));
   await b.close();
