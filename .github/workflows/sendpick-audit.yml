@@ -1,0 +1,38 @@
+# 作業用（dev・main には入れない）: claude/audit-sendpick* に push すると、送り先選びの前（dev）と後を撮り、claude/out-sendpick-* に戻す
+name: Sendpick audit
+on:
+  push:
+    branches: ['claude/audit-sendpick*']
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Playwright を入れる
+        run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: 撮る
+        run: |
+          git worktree add before-dev origin/dev
+          PLAYWRIGHT=playwright TAG=before APP_URL="file://$PWD/before-dev/index.html" node dev/tests/send_pick_audit.js 2>&1 | tail -30 || true
+          PLAYWRIGHT=playwright TAG=after node dev/tests/send_pick_audit.js 2>&1 | tail -30 || true
+          PLAYWRIGHT=playwright node dev/tests/set_send.js 2>&1 | tail -30 | tee dev/tests/out/sendpick/set_send.txt || true
+          node dev/tests/style_guard.js 2>&1 | tail -10 | tee dev/tests/out/sendpick/guard.txt || true
+          node dev/tests/ui_guard.js 2>&1 | tail -10 | tee -a dev/tests/out/sendpick/guard.txt || true
+      - name: 撮った画面を戻す
+        run: |
+          mkdir -p spout && cp -r dev/tests/out/sendpick/. spout/
+          git worktree remove --force before-dev || true
+          git config user.name "sendpick-audit" && git config user.email "sendpick-audit@users.noreply.github.com"
+          git checkout --orphan "spout-${GITHUB_SHA::7}"
+          git rm -rq --cached . && git add spout && git commit -qm "sendpick audit ${GITHUB_SHA::7}"
+          git push -q origin "HEAD:refs/heads/claude/out-sendpick-${GITHUB_SHA::7}"

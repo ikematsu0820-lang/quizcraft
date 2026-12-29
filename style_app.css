@@ -1379,6 +1379,11 @@ body.cs-popping { overflow: hidden; }
 .ss-seg button { flex: 1; min-height: 40px; border: none; border-radius: 6px; background: none; color: var(--qc-sub); font: 400 var(--fs-sm) var(--cs-body); cursor: pointer; }
 .ss-seg button.on { background: var(--qc-s3); color: var(--qc-text); }
 .ss-go { flex: 1 0 100%; }
+/* 送り先はフォルダごとの1列（番組のセット選びと同じ行）。写す／移す は下に止めて、長い一覧でも見える */
+#sm-overlay .ss-list .sm-set { min-height: 0; }
+#sm-overlay .ss-list { margin: 0 -10px; }
+#sm-overlay .ss-find { margin: 0; }
+#sm-overlay .ss-foot { position: sticky; bottom: 0; padding: 10px 0 max(10px, env(safe-area-inset-bottom)); background: var(--qc-bg); }
 /* 選んでいる間の「削除」（まとめて消す）: 別のセットへ の横。元に戻すで全部戻る */
 .cs-pickdel { display: none; }
 #cs-screen.cs-picking .cs-pickdel { display: inline-flex; color: var(--qc-text); }
