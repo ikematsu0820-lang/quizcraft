@@ -1,0 +1,33 @@
+# 作業用（dev・main には入れない）: claude/audit-right* に push すると作る画面の右の設定欄を撮り、claude/out-right-* に戻す
+name: Right audit
+on:
+  push:
+    branches: ['claude/audit-right*']
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Playwright を入れる
+        run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: 撮る
+        run: |
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          sleep 1
+          node dev/tests/right_audit.js 2>&1 | tail -80 || true
+          [ -f dev/tests/right_proto.js ] && ONLY=choice PROTO=1 TAG=after- node dev/tests/right_audit.js 2>&1 | tail -40 || true
+      - name: 撮った画面を戻す
+        run: |
+          mkdir -p rightout && cp -r dev/tests/out/right/. rightout/
+          git config user.name "right-audit" && git config user.email "right-audit@users.noreply.github.com"
+          git checkout --orphan "rightout-${GITHUB_SHA::7}"
+          git rm -rq --cached . && git add rightout && git commit -qm "rules audit ${GITHUB_SHA::7}"
+          git push -q origin "HEAD:refs/heads/claude/out-right-${GITHUB_SHA::7}"
