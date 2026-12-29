@@ -113,15 +113,17 @@ async function newSet(p) {
   const pc = await p.evaluate(async () => {
     window.App.Design._tabsMode = null;
     window.App.Design._activeDesignTab = 'sound';
-    window.App.Creator.renderActivePanelContent('design');
+    if (window.App.Creator.activeInlinePanel !== 'design') window.App.Creator.toggleInlinePanel('design');
+    await new Promise(r => setTimeout(r, 400));
+    document.querySelector('.design-subtab-btn[data-tab="sound"]')?.click();
     await new Promise(r => setTimeout(r, 400));
     const rows = document.querySelector('[data-snd-rows]');
     if (rows) rows.scrollIntoView({ block: 'center' });
-    return { rows: rows ? rows.querySelectorAll('[data-scene]').length : 0, head: document.querySelector('.snd-set-head')?.textContent.trim() };
+    return { rows: rows ? rows.querySelectorAll('[data-scene]').length : 0, head: document.querySelector('.snd-set-head')?.textContent.trim(), seen: !!(rows && rows.offsetParent) };
   });
   await p.waitForTimeout(300);
   await p.screenshot({ path: OUT + '/sps-set-1280.png' });
-  check('pc panel', pc.rows === 12 && pc.head === '最初からある音', JSON.stringify(pc));
+  check('pc panel', pc.rows === 12 && pc.seen && pc.head === '最初からある音', JSON.stringify(pc));
   await p.evaluate(() => document.getElementById('menu-btn-sound-library') && (window.App.Ui.showView('sound-library-view'), window.App.SoundLibrary.init())); await p.waitForTimeout(300);
   await p.screenshot({ path: OUT + '/sps-menu-1280.png' });
   await b.close();
