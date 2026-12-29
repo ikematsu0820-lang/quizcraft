@@ -1,0 +1,38 @@
+# 作業用（dev・main には入れない）: 1対多の答え方の案の撮影 → claude/out-<sha>
+name: Multi write check
+on:
+  push:
+    branches: ['claude/multi-write']
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Playwright を入れる
+        run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: 動かす
+        env:
+          PLAYWRIGHT: playwright
+        run: |
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          sleep 1
+          mkdir -p dev/tests/out
+          TAG=${TAG:-now} timeout 400 node dev/tests/multi_write_shots.js > dev/tests/out/log.txt 2>&1 || echo "EXIT $?" >> dev/tests/out/log.txt
+          if [ -f dev/tests/.mw-new ]; then TAG=new CASES=$(cat dev/tests/.mw-new) timeout 400 node dev/tests/multi_write_shots.js >> dev/tests/out/log.txt 2>&1 || echo "EXIT $?" >> dev/tests/out/log.txt; fi
+          if [ -f dev/tests/.tf-ci ]; then pkill -f "http.server 8765" || true; sleep 1; echo "=== ci" >> dev/tests/out/log.txt; bash dev/tests/ci.sh 2>&1 | grep -v "^OK " >> dev/tests/out/log.txt || true; fi
+      - name: 戻す
+        if: always()
+        run: |
+          mkdir -p mwout && cp dev/tests/out/log.txt mwout/ 2>/dev/null; cp dev/tests/out/mw-*.png mwout/ 2>/dev/null || true
+          git config user.name "mw-check" && git config user.email "mw-check@users.noreply.github.com"
+          git checkout --orphan "mwout-${GITHUB_SHA::7}"
+          git rm -rq --cached . && git add mwout && git commit -qm "multi write ${GITHUB_SHA::7}"
+          git push -q origin "HEAD:refs/heads/claude/out-${GITHUB_SHA::7}"
