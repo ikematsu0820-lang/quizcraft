@@ -1528,7 +1528,7 @@ window.App.Creator = {
                     inp.style.setProperty('line-height', '1', 'important');
                     inp.style.setProperty('text-align', 'center', 'important');
                 });
-            } else if (rows > 0 && cols > 0) {
+            } else if (rows > 0 && cols > 0 && !this.sortEditList()) {
                 choicesList.style.display = 'grid';
                 choicesList.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
                 choicesList.style.gridTemplateRows = '';
@@ -1539,6 +1539,15 @@ window.App.Creator = {
                 choicesList.style.gridTemplateColumns = '';
             }
         }
+    },
+
+    // 並べ替え・予想（競馬・ヒット＆ブロー）の候補は、PCの書く画面ではデザインの並び（行・列）にかかわらず1列の行
+    //   （番号の四角・画像・× の並べ替えの形。2列にすると枠が縦に伸び、番号の四角が離れて並べ替えと別の画面に見えた — 2026-12-29 持ち主）
+    //   モニターの並びはデザインのとおり（viewer.js）。配置を決める枠（.cvf）は別
+    sortEditList: function () {
+        if (this.currentType !== 'sort') return false;
+        const cv = document.getElementById('creator-view'), pv = document.getElementById('creator-monitor-preview');
+        return !!(cv && cv.classList.contains('cp-on') && !(pv && pv.classList.contains('cvf')));
     },
 
     // Background for a .choice-row, reflecting 選択背景 (cBgColor) as the
@@ -2224,11 +2233,14 @@ window.App.Creator = {
                 // スマホの書く画面は見本の枠の高さが中身で決まるので、枠から割り出すと
                 // 上の切り替え（券種など）を出し入れするたびに四角と行が伸び縮みしていた — 決まった大きさにする（2026-12-19 持ち主の指摘）
                 //   大きさは選択式の正解の四角（style_app.css の .choice-mark-box、スマホは 34px）と同じ — 前は 56px で並べ替えだけ大きく、入力欄が狭かった（2026-12-20 持ち主の指摘）
+                //   PC も決まった大きさ — 前は行の数で縮み、候補6つのヒット＆ブローで19pxの丸に見えて並べ替えと別の形になっていた（2026-12-29 持ち主「並べ替えと全然UI違う」）
+                //   配置を決める枠（layout_editor の .cvf）だけは行を枠に収めるので、今までどおり行の高さから
                 const mob = document.getElementById('creator-view')?.classList.contains('cm-on');
-                const boxSize = mob ? 34 : Math.max(16, rowH * 0.6);
+                const fit = !!(frame && frame.classList.contains('cvf'));
+                const boxSize = mob ? 34 : fit ? Math.max(16, rowH * 0.6) : 32;
                 rankBox.style.width = `${boxSize}px`;
                 rankBox.style.height = `${boxSize}px`;
-                rankBox.style.fontSize = `${Math.max(8, fs - 2)}px`;
+                rankBox.style.fontSize = (mob || fit) ? `${Math.max(8, fs - 2)}px` : 'var(--fs-sm)';
             }
         });
     },

@@ -585,7 +585,13 @@ App.RankPick = {
         const els = ['creator-choices-list', 'sort-add-btn', 'btn-reset-sort-ranks'].map(id => document.getElementById(id));
         const chk = document.getElementById('sort-shuffle-chk');
         els.push(chk && chk.closest('label'), ...document.querySelectorAll('#creator-view .cr-outside-hint'));
-        els.forEach(el => { if (!el) return; if (on) el.style.setProperty('display', 'none', 'important'); else el.style.removeProperty('display'); });
+        // 外す時は、自分で隠した物だけを元の表示に戻す — 前は隠していない物の display まで消していて、
+        //   PCで「候補をシャッフル」の文字がスイッチの下に落ち、並べ替えと別の形になっていた（2026-12-29 持ち主）
+        els.forEach(el => {
+            if (!el) return;
+            if (on) { if (!('rlDisp' in el.dataset)) el.dataset.rlDisp = el.style.display || ''; el.style.setProperty('display', 'none', 'important'); }
+            else if ('rlDisp' in el.dataset) { el.style.removeProperty('display'); if (el.dataset.rlDisp) el.style.display = el.dataset.rlDisp; delete el.dataset.rlDisp; }
+        });
     },
     // 作る画面の候補の横に枠番（枠連を選んだ9頭以上の時。シャッフルする時は出す並びで決まるので出さない — 2026-12-28 持ち主）
     paintWaku: function (C) {
