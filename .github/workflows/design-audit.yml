@@ -1,0 +1,35 @@
+# 作業用（dev・main には入れない）: claude/audit-* に push するとパネルの問題の出し方を撮り、claude/out-audit-* に戻す
+name: Design audit
+on:
+  push:
+    branches: ['claude/audit-*']
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Playwright を入れる
+        run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: 撮る
+        env:
+          PLAYWRIGHT: playwright
+          SHOTDIR: audit
+        run: |
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          sleep 1
+          node dev/tests/panel_qcard_mon.js 2>&1 | tee dev/tests/out/audit/result.txt | tail -40 || true
+      - name: 撮った画面を戻す
+        run: |
+          mkdir -p auditout && cp -r dev/tests/out/audit/. auditout/
+          git config user.name "design-audit" && git config user.email "design-audit@users.noreply.github.com"
+          git checkout --orphan "auditout-${GITHUB_SHA::7}"
+          git rm -rq --cached . && git add auditout && git commit -qm "design audit ${GITHUB_SHA::7}"
+          git push -q origin "HEAD:refs/heads/claude/out-audit-${GITHUB_SHA::7}"
