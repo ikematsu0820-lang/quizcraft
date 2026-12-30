@@ -1,0 +1,44 @@
+# 作業用（dev・main には入れない）: パネルの問題の画像の撮影（今の dev と案）→ claude/out-<sha>
+name: Panel stamp check
+on:
+  push:
+    branches: ['claude/panel-stamp-2']
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Playwright を入れる
+        run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: 動かす
+        env:
+          PLAYWRIGHT: ${{ github.workspace }}/node_modules/playwright
+        run: |
+          mkdir -p dev/tests/out
+          git worktree add -q /tmp/before origin/dev
+          cp dev/tests/panel_stamp_fit.js /tmp/before/dev/tests/
+          echo "=== before" > dev/tests/out/log.txt
+          (cd /tmp/before && SHOTDIR=before timeout 300 node dev/tests/panel_stamp_fit.js) >> dev/tests/out/log.txt 2>&1 || echo "EXIT $?" >> dev/tests/out/log.txt
+          echo "=== new" >> dev/tests/out/log.txt
+          SHOTDIR=new timeout 300 node dev/tests/panel_stamp_fit.js >> dev/tests/out/log.txt 2>&1 || echo "EXIT $?" >> dev/tests/out/log.txt
+          if [ -f dev/tests/.pi-ci ]; then echo "=== ci" >> dev/tests/out/log.txt; bash dev/tests/ci.sh 2>&1 | grep -v "^OK " >> dev/tests/out/log.txt || true; fi
+      - name: 戻す
+        if: always()
+        run: |
+          mkdir -p piout/before piout/new && cp dev/tests/out/log.txt piout/ 2>/dev/null
+          cp /tmp/before/dev/tests/out/before/*.png piout/before/ 2>/dev/null || true
+          cp dev/tests/out/new/*.png piout/new/ 2>/dev/null || true
+          git config user.name "pi-check" && git config user.email "pi-check@users.noreply.github.com"
+          git checkout --orphan "piout-${GITHUB_SHA::7}"
+          git rm -rq --cached . && git add piout && git commit -qm "panel img ${GITHUB_SHA::7}"
+          git push -q origin "HEAD:refs/heads/claude/out-${GITHUB_SHA::7}"
