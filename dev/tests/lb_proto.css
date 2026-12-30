@@ -1,0 +1,6 @@
+/* 案（作業用）: 問題文の改行を司会・解答者・モニターのパネルでも守る */
+#host-control-view #console-card-question, .pbc-pq, .pbp-q, .pbv-qtext, #question-text-disp { white-space: pre-line; }
+/* スマホの問題文の欄: 書いている間だけ「…」の左に小さな改行 */
+#cs-screen .cs-qwrap .cs-q { --cs-pad-r: calc(var(--cs-in-pad, 0px) + 84px); }
+.cs-qbr { position: absolute; top: 4px; right: 40px; height: 40px; min-height: 0; padding: 0 8px; display: none; align-items: center; justify-content: center; background: none; border: none; border-radius: 8px; color: var(--cs-sub); font: 400 var(--fs-sm) var(--cs-body); }
+.cs-qwrap.lb-on .cs-qbr { display: flex; }

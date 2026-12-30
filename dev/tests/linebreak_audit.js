@@ -8,8 +8,10 @@ const { chromium } = require(process.env.PLAYWRIGHT || 'playwright');
 const PCSS = process.env.PROTO_CSS ? fs.readFileSync(path.join(__dirname, process.env.PROTO_CSS), 'utf8') : '';
 const PJS = process.env.PROTO_JS ? fs.readFileSync(path.join(__dirname, process.env.PROTO_JS), 'utf8') : '';
 const INIT = `(function(){var css=${JSON.stringify(PCSS)};var js=${JSON.stringify(PJS)};
-  function add(){ if(css){var s=document.createElement('style');s.id='lb-proto';s.textContent=css;document.head.appendChild(s);} if(js){try{(0,eval)(js);}catch(e){console.log('PROTO ERR '+e.message);}} }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();})();`;
+  function addCss(){ if(css){var s=document.createElement('style');s.id='lb-proto';s.textContent=css;document.head.appendChild(s);} }
+  function addJs(){ if(js){try{(0,eval)(js);}catch(e){console.log('PROTO ERR '+e.message);}} }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addCss);else addCss();
+  if(document.readyState==='complete')addJs();else window.addEventListener('load',addJs);})();`;
 const MILK = 'M!LKのシングル曲\n好きすぎて滅/爆裂愛してる';
 const ANS = ['好きすぎて滅！', 'ちゅうちゅう', 'エビバディ', 'テレパシー', 'コーヒーが冷めないうちに', 'Ribbon'];
 const CASES = {
@@ -53,7 +55,18 @@ const log = [];
         const target = type === 'free' ? '#question-text' : '.pb-pq, .pbq-q';
         const el = await p.$(`${target}`);
         if (!el) { log.push(`create ${dev} ${type} 欄なし`); await p.screenshot({ path: `${OUT}/${TAG}-create-${dev}-${type}.png` }); await ctx.close(); continue; }
-        if (mobile) {
+        if (mobile && type === 'free') {
+          await p.evaluate(() => document.querySelector('#cs-screen .cs-new')?.click()); await p.waitForTimeout(500);
+          await p.focus('#cs-screen .cs-q'); await p.keyboard.type('M!LKのシングル曲'); await p.waitForTimeout(200);
+          const br = await p.$('#cs-screen .cs-qbr');
+          if (br) { await br.click(); await p.waitForTimeout(200); await p.keyboard.type('好きすぎて滅/爆裂愛してる'); await p.waitForTimeout(300); }
+          else { await p.keyboard.press('Enter'); await p.waitForTimeout(300); }
+          await p.screenshot({ path: `${OUT}/${TAG}-create-sp-free-q.png` });
+          log.push(`create sp free 改行ボタン=${br ? 'あり' : 'なし'} 問題文=${JSON.stringify(await p.inputValue('#cs-screen .cs-q'))} 次=${await p.evaluate(() => document.activeElement.className)}`);
+          if (br) { await p.keyboard.press('Enter'); await p.keyboard.type('好きすぎて滅！'); await p.keyboard.press('Enter'); await p.waitForTimeout(400);
+            log.push(`create sp free 保存=${await p.evaluate(() => JSON.stringify((window.App.Data.createdQuestions || []).map(q => q.q)))}`);
+            await p.screenshot({ path: `${OUT}/${TAG}-create-sp-free-list.png` }); }
+        } else if (mobile) {
           await p.evaluate((s) => document.querySelector(s).click(), target); await p.waitForTimeout(600);
           const pop = await p.$('#cs-pop textarea.csp-q, #cs-pop textarea[data-k]');
           log.push(`create ${dev} ${type} 浮いた欄=${pop ? 'あり' : 'なし'}`);
