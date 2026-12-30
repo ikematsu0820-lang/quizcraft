@@ -1,0 +1,2340 @@
+{
+ "many-00": {
+  "bar": "第1問 開始 | ▲ 先に「順番を確定する」を押すと、「第1問 開始」が押せます",
+  "shots": {
+   "pl-390x844": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": null,
+    "pbsMap": null,
+    "pbsCount": null,
+    "pbsList": null,
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "pl-375x667": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": null,
+    "pbsMap": null,
+    "pbsCount": null,
+    "pbsList": null,
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "pl-1280x800": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": null,
+    "pbsMap": null,
+    "pbsCount": null,
+    "pbsList": null,
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "host-390x844": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": [
+     28,
+     297,
+     218,
+     18
+    ],
+    "pbsWrap": null,
+    "pbsMap": null,
+    "pbsCount": null,
+    "pbsList": null,
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "host-1280x800": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": {
+     "r": [
+      435,
+      64,
+      400,
+      45
+     ],
+     "t": "〇 あなた +10点"
+    },
+    "monHead": [
+     343,
+     293,
+     468,
+     18
+    ],
+    "pbsWrap": null,
+    "pbsMap": null,
+    "pbsCount": null,
+    "pbsList": null,
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "mon-1280x800": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": null,
+    "pbsMap": null,
+    "pbsCount": null,
+    "pbsList": null,
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "mon-1920x1080": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": null,
+    "pbsMap": null,
+    "pbsCount": null,
+    "pbsList": null,
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   }
+  }
+ },
+ "many-01": {
+  "bar": "問題を表示する | 「問題を表示する」を押すと、問題をモニターと解答者に出し、解答を受け付けます",
+  "shots": {
+   "pl-390x844": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": null,
+    "pbsMap": null,
+    "pbsCount": null,
+    "pbsList": null,
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "pl-375x667": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": null,
+    "pbsMap": null,
+    "pbsCount": null,
+    "pbsList": null,
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "pl-1280x800": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": null,
+    "pbsMap": null,
+    "pbsCount": null,
+    "pbsList": null,
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "host-390x844": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": null,
+    "pbsMap": null,
+    "pbsCount": null,
+    "pbsList": null,
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "host-1280x800": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": {
+     "r": [
+      233,
+      64,
+      400,
+      45
+     ],
+     "t": "〇 あなた +10点"
+    },
+    "monHead": [
+     821,
+     72,
+     48,
+     17
+    ],
+    "pbsWrap": null,
+    "pbsMap": null,
+    "pbsCount": null,
+    "pbsList": null,
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "mon-1280x800": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": null,
+    "pbsMap": null,
+    "pbsCount": null,
+    "pbsList": null,
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "mon-1920x1080": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": null,
+    "pbsMap": null,
+    "pbsCount": null,
+    "pbsList": null,
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   }
+  }
+ },
+ "many-02": {
+  "bar": "〇 トヨタ / 〇 ソニー / 〇 ホンダ / 〇 日立 / 〇 ユニクロ / 〇 任天堂 / 〇 キヤノン / 〇 花王 / 〇 スズキ / ✕ 不正解 | A（仮） さんの解答を判定",
+  "shots": {
+   "pl-390x844": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": [
+     16,
+     125,
+     358,
+     609
+    ],
+    "pbsMap": [
+     105,
+     125,
+     180,
+     180
+    ],
+    "pbsCount": [
+     16,
+     311,
+     358,
+     20
+    ],
+    "pbsList": [
+     16,
+     345,
+     358,
+     389
+    ],
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "pl-375x667": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": [
+     16,
+     125,
+     343,
+     432
+    ],
+    "pbsMap": [
+     98,
+     125,
+     180,
+     180
+    ],
+    "pbsCount": [
+     34,
+     311,
+     307,
+     20
+    ],
+    "pbsList": [
+     16,
+     345,
+     343,
+     212
+    ],
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "pl-1280x800": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": [
+     17,
+     120,
+     1246,
+     570
+    ],
+    "pbsMap": [
+     390,
+     120,
+     500,
+     500
+    ],
+    "pbsCount": [
+     390,
+     626,
+     500,
+     20
+    ],
+    "pbsList": [
+     914,
+     120,
+     349,
+     570
+    ],
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "host-390x844": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": null,
+    "pbsMap": null,
+    "pbsCount": null,
+    "pbsList": null,
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "host-1280x800": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": {
+     "r": [
+      233,
+      64,
+      400,
+      45
+     ],
+     "t": "〇 あなた +10点"
+    },
+    "monHead": [
+     821,
+     72,
+     48,
+     17
+    ],
+    "pbsWrap": null,
+    "pbsMap": null,
+    "pbsCount": null,
+    "pbsList": null,
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "mon-1280x800": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": null,
+    "pbsMap": null,
+    "pbsCount": null,
+    "pbsList": null,
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "mon-1920x1080": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": null,
+    "pbsMap": null,
+    "pbsCount": null,
+    "pbsList": null,
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   }
+  }
+ },
+ "many-03": {
+  "bar": "〇 ソニー / 〇 ホンダ / 〇 日立 / 〇 ユニクロ / 〇 任天堂 / 〇 キヤノン / 〇 花王 / 〇 スズキ / ✕ 不正解 | B（仮） さんの解答を判定",
+  "shots": {
+   "pl-390x844": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": [
+     16,
+     125,
+     358,
+     571
+    ],
+    "pbsMap": [
+     105,
+     125,
+     180,
+     180
+    ],
+    "pbsCount": [
+     16,
+     311,
+     358,
+     20
+    ],
+    "pbsList": [
+     16,
+     345,
+     358,
+     351
+    ],
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "pl-375x667": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": [
+     16,
+     125,
+     343,
+     394
+    ],
+    "pbsMap": [
+     98,
+     125,
+     180,
+     180
+    ],
+    "pbsCount": [
+     34,
+     311,
+     307,
+     20
+    ],
+    "pbsList": [
+     16,
+     345,
+     343,
+     174
+    ],
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "pl-1280x800": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": [
+     17,
+     120,
+     1246,
+     532
+    ],
+    "pbsMap": [
+     390,
+     120,
+     500,
+     500
+    ],
+    "pbsCount": [
+     390,
+     626,
+     500,
+     20
+    ],
+    "pbsList": [
+     914,
+     120,
+     349,
+     532
+    ],
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "host-390x844": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": null,
+    "pbsMap": null,
+    "pbsCount": null,
+    "pbsList": null,
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "host-1280x800": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": [
+     821,
+     72,
+     48,
+     17
+    ],
+    "pbsWrap": null,
+    "pbsMap": null,
+    "pbsCount": null,
+    "pbsList": null,
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "mon-1280x800": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": null,
+    "pbsMap": null,
+    "pbsCount": null,
+    "pbsList": null,
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "mon-1920x1080": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": null,
+    "pbsMap": null,
+    "pbsCount": null,
+    "pbsList": null,
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   }
+  }
+ },
+ "many-04": {
+  "bar": "〇 ホンダ / 〇 日立 / 〇 ユニクロ / 〇 任天堂 / 〇 キヤノン / 〇 花王 / 〇 スズキ / ✕ 不正解 | あなた さんの解答を判定",
+  "shots": {
+   "pl-390x844": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": [
+     16,
+     125,
+     358,
+     571
+    ],
+    "pbsMap": [
+     105,
+     125,
+     180,
+     180
+    ],
+    "pbsCount": [
+     16,
+     311,
+     358,
+     20
+    ],
+    "pbsList": [
+     16,
+     345,
+     358,
+     351
+    ],
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "pl-375x667": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": [
+     16,
+     125,
+     343,
+     394
+    ],
+    "pbsMap": [
+     98,
+     125,
+     180,
+     180
+    ],
+    "pbsCount": [
+     34,
+     311,
+     307,
+     20
+    ],
+    "pbsList": [
+     16,
+     345,
+     343,
+     174
+    ],
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "pl-1280x800": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": [
+     17,
+     120,
+     1246,
+     532
+    ],
+    "pbsMap": [
+     390,
+     120,
+     500,
+     500
+    ],
+    "pbsCount": [
+     390,
+     626,
+     500,
+     20
+    ],
+    "pbsList": [
+     914,
+     120,
+     349,
+     532
+    ],
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "host-390x844": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": null,
+    "pbsMap": null,
+    "pbsCount": null,
+    "pbsList": null,
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "host-1280x800": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": [
+     821,
+     72,
+     48,
+     17
+    ],
+    "pbsWrap": null,
+    "pbsMap": null,
+    "pbsCount": null,
+    "pbsList": null,
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "mon-1280x800": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": null,
+    "pbsMap": null,
+    "pbsCount": null,
+    "pbsList": null,
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "mon-1920x1080": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": null,
+    "pbsMap": null,
+    "pbsCount": null,
+    "pbsList": null,
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   }
+  }
+ },
+ "many-05": {
+  "bar": "〇 日立 / 〇 ユニクロ / 〇 任天堂 / 〇 キヤノン / 〇 花王 / 〇 スズキ / ✕ 不正解 | A（仮） さんの解答を判定",
+  "shots": {
+   "pl-390x844": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": [
+     16,
+     191,
+     358,
+     505
+    ],
+    "pbsMap": [
+     105,
+     191,
+     180,
+     180
+    ],
+    "pbsCount": [
+     16,
+     377,
+     358,
+     20
+    ],
+    "pbsList": [
+     16,
+     411,
+     358,
+     285
+    ],
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "pl-375x667": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": [
+     16,
+     191,
+     343,
+     386
+    ],
+    "pbsMap": [
+     98,
+     191,
+     180,
+     180
+    ],
+    "pbsCount": [
+     34,
+     377,
+     307,
+     20
+    ],
+    "pbsList": [
+     16,
+     411,
+     343,
+     166
+    ],
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "pl-1280x800": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": [
+     17,
+     186,
+     1246,
+     466
+    ],
+    "pbsMap": [
+     390,
+     186,
+     500,
+     500
+    ],
+    "pbsCount": [
+     390,
+     692,
+     500,
+     20
+    ],
+    "pbsList": [
+     914,
+     186,
+     349,
+     466
+    ],
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "host-390x844": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": null,
+    "pbsMap": null,
+    "pbsCount": null,
+    "pbsList": null,
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "host-1280x800": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": [
+     821,
+     72,
+     48,
+     17
+    ],
+    "pbsWrap": null,
+    "pbsMap": null,
+    "pbsCount": null,
+    "pbsList": null,
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "mon-1280x800": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": null,
+    "pbsMap": null,
+    "pbsCount": null,
+    "pbsList": null,
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "mon-1920x1080": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": null,
+    "pbsMap": null,
+    "pbsCount": null,
+    "pbsList": null,
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   }
+  }
+ },
+ "many3-00": {
+  "bar": "第1問 開始 | ▲ 先に「順番を確定する」を押すと、「第1問 開始」が押せます",
+  "shots": {
+   "pl-390x844": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": null,
+    "pbsMap": null,
+    "pbsCount": null,
+    "pbsList": null,
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "pl-375x667": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": null,
+    "pbsMap": null,
+    "pbsCount": null,
+    "pbsList": null,
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "pl-1280x800": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": null,
+    "pbsMap": null,
+    "pbsCount": null,
+    "pbsList": null,
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "host-390x844": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": [
+     28,
+     297,
+     218,
+     18
+    ],
+    "pbsWrap": null,
+    "pbsMap": null,
+    "pbsCount": null,
+    "pbsList": null,
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "host-1280x800": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": {
+     "r": [
+      435,
+      64,
+      400,
+      45
+     ],
+     "t": "〇 あなた +10点"
+    },
+    "monHead": [
+     343,
+     293,
+     468,
+     18
+    ],
+    "pbsWrap": null,
+    "pbsMap": null,
+    "pbsCount": null,
+    "pbsList": null,
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "mon-1280x800": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": null,
+    "pbsMap": null,
+    "pbsCount": null,
+    "pbsList": null,
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "mon-1920x1080": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": null,
+    "pbsMap": null,
+    "pbsCount": null,
+    "pbsList": null,
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   }
+  }
+ },
+ "many3-01": {
+  "bar": "問題を表示する | 「問題を表示する」を押すと、問題をモニターと解答者に出し、解答を受け付けます",
+  "shots": {
+   "pl-390x844": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": null,
+    "pbsMap": null,
+    "pbsCount": null,
+    "pbsList": null,
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "pl-375x667": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": null,
+    "pbsMap": null,
+    "pbsCount": null,
+    "pbsList": null,
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "pl-1280x800": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": null,
+    "pbsMap": null,
+    "pbsCount": null,
+    "pbsList": null,
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "host-390x844": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": null,
+    "pbsMap": null,
+    "pbsCount": null,
+    "pbsList": null,
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "host-1280x800": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": {
+     "r": [
+      233,
+      64,
+      400,
+      45
+     ],
+     "t": "〇 あなた +10点"
+    },
+    "monHead": [
+     821,
+     72,
+     48,
+     17
+    ],
+    "pbsWrap": null,
+    "pbsMap": null,
+    "pbsCount": null,
+    "pbsList": null,
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "mon-1280x800": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": null,
+    "pbsMap": null,
+    "pbsCount": null,
+    "pbsList": null,
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "mon-1920x1080": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": null,
+    "pbsMap": null,
+    "pbsCount": null,
+    "pbsList": null,
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   }
+  }
+ },
+ "many3-02": {
+  "bar": "〇 渋沢栄一 / 〇 津田梅子 / 〇 北里柴三郎 / ✕ 不正解 | A（仮） さんの解答を判定",
+  "shots": {
+   "pl-390x844": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": [
+     16,
+     125,
+     358,
+     609
+    ],
+    "pbsMap": [
+     105,
+     125,
+     180,
+     57
+    ],
+    "pbsCount": [
+     16,
+     188,
+     358,
+     20
+    ],
+    "pbsList": [
+     16,
+     222,
+     358,
+     512
+    ],
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "pl-375x667": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": [
+     16,
+     125,
+     343,
+     432
+    ],
+    "pbsMap": [
+     98,
+     125,
+     180,
+     57
+    ],
+    "pbsCount": [
+     34,
+     188,
+     307,
+     20
+    ],
+    "pbsList": [
+     16,
+     222,
+     343,
+     335
+    ],
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "pl-1280x800": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": [
+     17,
+     120,
+     1246,
+     570
+    ],
+    "pbsMap": [
+     390,
+     120,
+     500,
+     164
+    ],
+    "pbsCount": [
+     390,
+     290,
+     500,
+     20
+    ],
+    "pbsList": [
+     914,
+     120,
+     349,
+     570
+    ],
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "host-390x844": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": null,
+    "pbsMap": null,
+    "pbsCount": null,
+    "pbsList": null,
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "host-1280x800": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": {
+     "r": [
+      233,
+      64,
+      400,
+      45
+     ],
+     "t": "〇 あなた +10点"
+    },
+    "monHead": [
+     821,
+     72,
+     48,
+     17
+    ],
+    "pbsWrap": null,
+    "pbsMap": null,
+    "pbsCount": null,
+    "pbsList": null,
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "mon-1280x800": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": null,
+    "pbsMap": null,
+    "pbsCount": null,
+    "pbsList": null,
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "mon-1920x1080": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": null,
+    "pbsMap": null,
+    "pbsCount": null,
+    "pbsList": null,
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   }
+  }
+ },
+ "many3-03": {
+  "bar": "〇 津田梅子 / 〇 北里柴三郎 / ✕ 不正解 | B（仮） さんの解答を判定",
+  "shots": {
+   "pl-390x844": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": [
+     16,
+     125,
+     358,
+     571
+    ],
+    "pbsMap": [
+     105,
+     125,
+     180,
+     57
+    ],
+    "pbsCount": [
+     16,
+     188,
+     358,
+     20
+    ],
+    "pbsList": [
+     16,
+     222,
+     358,
+     474
+    ],
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "pl-375x667": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": [
+     16,
+     125,
+     343,
+     394
+    ],
+    "pbsMap": [
+     98,
+     125,
+     180,
+     57
+    ],
+    "pbsCount": [
+     34,
+     188,
+     307,
+     20
+    ],
+    "pbsList": [
+     16,
+     222,
+     343,
+     297
+    ],
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "pl-1280x800": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": [
+     17,
+     120,
+     1246,
+     532
+    ],
+    "pbsMap": [
+     390,
+     120,
+     500,
+     164
+    ],
+    "pbsCount": [
+     390,
+     290,
+     500,
+     20
+    ],
+    "pbsList": [
+     914,
+     120,
+     349,
+     532
+    ],
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "host-390x844": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": null,
+    "pbsMap": null,
+    "pbsCount": null,
+    "pbsList": null,
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "host-1280x800": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": [
+     821,
+     72,
+     48,
+     17
+    ],
+    "pbsWrap": null,
+    "pbsMap": null,
+    "pbsCount": null,
+    "pbsList": null,
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "mon-1280x800": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": null,
+    "pbsMap": null,
+    "pbsCount": null,
+    "pbsList": null,
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "mon-1920x1080": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": null,
+    "pbsMap": null,
+    "pbsCount": null,
+    "pbsList": null,
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   }
+  }
+ },
+ "many3-04": {
+  "bar": "〇 北里柴三郎 / ✕ 不正解 | あなた さんの解答を判定",
+  "shots": {
+   "pl-390x844": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": [
+     16,
+     125,
+     358,
+     571
+    ],
+    "pbsMap": [
+     105,
+     125,
+     180,
+     57
+    ],
+    "pbsCount": [
+     16,
+     188,
+     358,
+     20
+    ],
+    "pbsList": [
+     16,
+     222,
+     358,
+     474
+    ],
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "pl-375x667": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": [
+     16,
+     125,
+     343,
+     394
+    ],
+    "pbsMap": [
+     98,
+     125,
+     180,
+     57
+    ],
+    "pbsCount": [
+     34,
+     188,
+     307,
+     20
+    ],
+    "pbsList": [
+     16,
+     222,
+     343,
+     297
+    ],
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "pl-1280x800": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": [
+     17,
+     120,
+     1246,
+     532
+    ],
+    "pbsMap": [
+     390,
+     120,
+     500,
+     164
+    ],
+    "pbsCount": [
+     390,
+     290,
+     500,
+     20
+    ],
+    "pbsList": [
+     914,
+     120,
+     349,
+     532
+    ],
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "host-390x844": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": null,
+    "pbsMap": null,
+    "pbsCount": null,
+    "pbsList": null,
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "host-1280x800": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": [
+     821,
+     72,
+     48,
+     17
+    ],
+    "pbsWrap": null,
+    "pbsMap": null,
+    "pbsCount": null,
+    "pbsList": null,
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "mon-1280x800": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": null,
+    "pbsMap": null,
+    "pbsCount": null,
+    "pbsList": null,
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "mon-1920x1080": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": null,
+    "pbsMap": null,
+    "pbsCount": null,
+    "pbsList": null,
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   }
+  }
+ },
+ "many3-05": {
+  "bar": "最終結果へ | 「最終結果へ」を押すと、最終結果を出します",
+  "shots": {
+   "pl-390x844": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": [
+     16,
+     125,
+     358,
+     571
+    ],
+    "pbsMap": [
+     105,
+     125,
+     180,
+     57
+    ],
+    "pbsCount": [
+     16,
+     188,
+     358,
+     20
+    ],
+    "pbsList": [
+     16,
+     222,
+     358,
+     474
+    ],
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "pl-375x667": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": [
+     16,
+     125,
+     343,
+     394
+    ],
+    "pbsMap": [
+     98,
+     125,
+     180,
+     57
+    ],
+    "pbsCount": [
+     34,
+     188,
+     307,
+     20
+    ],
+    "pbsList": [
+     16,
+     222,
+     343,
+     297
+    ],
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "pl-1280x800": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": [
+     17,
+     120,
+     1246,
+     532
+    ],
+    "pbsMap": [
+     390,
+     120,
+     500,
+     164
+    ],
+    "pbsCount": [
+     390,
+     290,
+     500,
+     20
+    ],
+    "pbsList": [
+     914,
+     120,
+     349,
+     532
+    ],
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "host-390x844": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": null,
+    "pbsMap": null,
+    "pbsCount": null,
+    "pbsList": null,
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "host-1280x800": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": [
+     821,
+     72,
+     48,
+     17
+    ],
+    "pbsWrap": null,
+    "pbsMap": null,
+    "pbsCount": null,
+    "pbsList": null,
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "mon-1280x800": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": null,
+    "pbsMap": null,
+    "pbsCount": null,
+    "pbsList": null,
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   },
+   "mon-1920x1080": {
+    "buzz": {
+     "cls": "buzz-btn buzz-round",
+     "before": "rgb(255, 255, 255)",
+     "bg": "radial-gradient(circle at 50% 35%, color(srgb 0.951765 0.347216 0.417961) 0%, rgb(240, 52, 74) 55%, color(srgb 0.734118 0.159059 0.226353) 100%)",
+     "sh": "rgba(0, 0, 0, 0.25) 0px -10px 0px 0px inset",
+     "tf": "none"
+    },
+    "ptsOn": null,
+    "ptsAll": [],
+    "toast": null,
+    "monHead": null,
+    "pbsWrap": null,
+    "pbsMap": null,
+    "pbsCount": null,
+    "pbsList": null,
+    "pbsTip": null,
+    "pbSel": [],
+    "words": []
+   }
+  }
+ }
+}
