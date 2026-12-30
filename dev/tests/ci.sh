@@ -237,6 +237,7 @@ run send_pick "send pick all ok"
 run rehearsal_back "rehearsal back ok"
 run saved_new_set "390: 空=一番上「問題を作る」 あり=一番上「問題を作る」 フォルダ=一番上「問題を作る」 押した後=select-type-view 同じ部屋=出ない | 1280: 空=一番上「問題を作る」 あり=一番上「問題を作る」 フォルダ=一番上「問題を作る」 押した後=select-type-view 同じ部屋=出ない | 保存先: フォルダから=年末›予選/年末›予選 一覧=フォルダの新作,前のセット メニューから=一番上/一番上"
 run carry_next "carry next all ok"
+run rejoin "rejoin all ok"
 run monitor_pair "PC: 番号=true 部屋=true | つないだ後: 隠れた AAA234 題名あり | 替えた後: BBB234 題名あり 受け取り口=5 . 司会: ついていく=true 行=4821"
 wait
 for f in "$OUT"/*; do cat "$f"; grep -q "^NG" "$f" && fail=1; done

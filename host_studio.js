@@ -224,6 +224,7 @@ App.Studio = {
             //   「同じ部屋で次へ」で「0点から始める」を選んだ時は、参加者は残して点数・脱落などを消す
             const resetScores = !!App.State.reuseResetScores;
             App.State.reuseResetScores = false;
+            if (resetScores) roomData.left = null; // 抜けた人の取り置きも0点から（rejoin.js）
             const resetPlayers = () => !resetScores ? Promise.resolve() : window.db.ref(`rooms/${code}/players`).once('value').then(snap => {
                 const upd = {};
                 snap.forEach(ps => {
@@ -329,8 +330,10 @@ App.Studio = {
         //   （前は2重に付き、ダウトの順番が1回で2人分進んで、2人だと同じ人にばかり回っていた）
         if (this._playersWatch) { try { this._playersWatch.ref.off('value', this._playersWatch.cb); } catch (e) { /* noop */ } this._playersWatch = null; }
         const playersRef = window.db.ref(`rooms/${code}/players`);
+        if (App.Rejoin) App.Rejoin.begin(code);
         const playersCb = playersRef.on('value', snap => {
-            const players = snap.val() || {};
+            // 抜けた人を取っておく・戻りたい人を元の行に戻す（rejoin.js）
+            const players = App.Rejoin ? App.Rejoin.host(code, snap.val()) : (snap.val() || {});
             App.Data.players = players; // Store globally for access in setStep
             this._recordHist(players);
             this.syncRanks(players);
