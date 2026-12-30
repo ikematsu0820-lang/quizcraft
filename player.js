@@ -211,6 +211,7 @@ const PlayerSession = {
     // 覚えた参加者に戻ってよいか — 同じ名前か、このタブで入った人の時だけ
     //   （同じブラウザの別のタブで別の名前で入ると、前の人と入れ替わっていた 2026-12-19 試した人）
     sameTab(id) { try { return sessionStorage.getItem(PLAYER_SESSION_KEY) === id; } catch (e) { return false; } },
+    markLeft() { try { const s = this.read(); if (s) localStorage.setItem(PLAYER_SESSION_KEY, JSON.stringify(Object.assign(s, { left: true }))); } catch (e) { /* noop */ } },
     clear() { try { localStorage.removeItem(PLAYER_SESSION_KEY); } catch (e) { /* noop */ } },
     lastName() { try { return localStorage.getItem('qs_player_last_name') || ''; } catch (e) { return ''; } },
 };
@@ -240,23 +241,23 @@ function addLeaveButton() {
     btn.setAttribute('aria-label', '退出');
     btn.onclick = async () => {
         const ok = window.App && window.App.Dialog
-            ? await window.App.Dialog.confirm('この部屋から抜けますか？\n（抜けると、ここまでの得点は残りません）', { ok: '抜ける', danger: true })
+            ? await window.App.Dialog.confirm('この部屋から抜けますか？\n（同じ名前で入ると、得点はそのまま）', { ok: '抜ける', danger: true })
             : true;
         if (!ok) return;
         try { if (myRoomId && myPlayerId) await window.db.ref(`rooms/${myRoomId}/players/${myPlayerId}`).remove(); } catch (e) { /* noop */ }
-        PlayerSession.clear();
+        PlayerSession.markLeft(); // 入口の「クイズに戻る」から、同じ人として戻れるように
         location.href = location.origin + location.pathname;
     };
     bar.appendChild(btn);
 }
 
-// 司会者がクイズを終えた時の画面
-function showRoomEnded() {
+// 司会者がクイズを終えた時の画面（moved … 同じ人が別の端末で入り直した時、前の端末に出す）
+function showRoomEnded(moved) {
     PlayerSession.clear();
     if (document.getElementById('player-ended')) return;
     const box = document.createElement('div');
     box.id = 'player-ended';
-    box.innerHTML = `<div class="pe-card"><b>クイズは終了しました</b><span>参加してくれてありがとうございました</span>
+    box.innerHTML = `<div class="pe-card"><b>${moved ? '別の端末で参加中' : 'クイズは終了しました'}</b>${moved ? '' : '<span>参加してくれてありがとうございました</span>'}
         <button type="button">参加の画面に戻る</button></div>`;
     box.querySelector('button').onclick = () => { location.href = location.origin + location.pathname; };
     document.body.appendChild(box);
@@ -272,7 +273,8 @@ function offerResume() {
     if (PlayerSession.isTest(sess.room)) { PlayerSession.clear(); return; }
     window.db.ref(`rooms/${sess.room}`).once('value', snap => {
         const room = snap.val() || {};
-        const p = (room.players || {})[sess.id];
+        // 抜けた人は、司会者の画面が取っておいた行（rejoin.js）から
+        const p = (room.players || {})[sess.id] || (room.left || {})[sess.id] || (sess.left ? { name: sess.name } : null);
         // 部屋が終わっている（司会者が閉じた）なら忘れる
         if (!p || !room.status || room.status.step === 'host_ended') { PlayerSession.clear(); return; }
         // 解答者の入口が見えている時だけ（司会者のメニューなどの上には出さない）
@@ -287,17 +289,30 @@ function offerResume() {
         }
         const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
         card.innerHTML = `
-            <div class="resume-text">参加中のクイズがあります<br><b>${esc(p.name || sess.name)}</b> さん（部屋 ${esc(sess.room)}・${p.periodScore || 0}点）</div>
+            <div class="resume-text">参加中のクイズがあります<br><b>${esc(p.name || sess.name)}</b> さん（部屋 ${esc(sess.room)}${p.periodScore === undefined ? '' : `・${p.periodScore || 0}点`}）</div>
             <div class="resume-actions">
                 <button type="button" class="resume-no">閉じる</button>
                 <button type="button" class="resume-yes">クイズに戻る</button>
             </div>`;
-        card.querySelector('.resume-yes').onclick = () => {
+        card.querySelector('.resume-yes').onclick = (e) => {
             unlockAudio();
-            enterGame(sess.room, sess.id, p.name || sess.name);
+            const b = e.currentTarget;
+            b.disabled = true;
+            comeBack(sess.room, sess.id, p.name || sess.name).then(ok => { if (!ok) b.disabled = false; });
         };
         card.querySelector('.resume-no').onclick = () => card.remove();
     });
+}
+
+// 前の参加者として戻る — 自分の行がそのままあればすぐ、抜けた後・別のブラウザや端末からなら司会者の画面に戻してもらう（rejoin.js）
+//   端末のログインが変わっていると、前は画面だけ戻って答えが送れなかった
+async function comeBack(code, pid, name) {
+    const R = window.App.Rejoin;
+    const cur = (await window.db.ref(`rooms/${code}/players/${pid}`).once('value')).val();
+    if (R.owns(cur)) { enterGame(code, pid, cur.name); return true; }
+    if (await R.request(code, pid, name)) { enterGame(code, pid, name); return true; }
+    playerNotice('戻れませんでした（出題者の画面が閉じているか、通信が不安定）', 'error');
+    return false;
 }
 
 let _currentPad = null;
@@ -735,7 +750,8 @@ function joinRoom() {
     btn.disabled = true;
     btn.textContent = "接続中...";
 
-    window.db.ref(`rooms/${code}`).once('value', snap => {
+    window.db.ref(`rooms/${code}`).once('value', async snap => {
+        const reset = () => { btn.disabled = false; joinRoom._busy = false; btn.textContent = "参加する"; };
         if (!snap.exists()) {
             playerNotice("その部屋コードは見つかりませんでした", 'error');
             btn.disabled = false; joinRoom._busy = false;
@@ -745,12 +761,12 @@ function joinRoom() {
 
         const val = snap.val();
         const currentPlayers = val.players || {};
-        const count = Object.keys(currentPlayers).length;
+        const count = Object.keys(currentPlayers).filter(k => !window.App.Rejoin.isReq(k)).length;
 
         // この端末で同じ部屋に参加したことがあれば、同じ参加者として戻る
         //   （ページを開き直して「参加する」を押すと、別の人が増えていた）
         const sess = PlayerSession.read();
-        if (sess && sess.room === code && currentPlayers[sess.id] && (currentPlayers[sess.id].name === name || PlayerSession.sameTab(sess.id))) {
+        if (sess && sess.room === code && window.App.Rejoin.owns(currentPlayers[sess.id]) && (currentPlayers[sess.id].name === name || PlayerSession.sameTab(sess.id))) {
             const done = () => enterGame(code, sess.id, name);
             if (currentPlayers[sess.id].name !== name) {
                 window.db.ref(`rooms/${code}/players/${sess.id}`).update({ name }).then(done, done);
@@ -764,6 +780,24 @@ function joinRoom() {
             const uid0 = window.App.Auth && window.App.Auth.uid ? window.App.Auth.uid() : null;
             const same = Object.entries(currentPlayers).find(([, p]) => p && p.name === name && (!p.uid || p.uid === uid0));
             if (same) { enterGame(code, same[0], name); return; }
+        }
+
+        // 同じ名前の人がもういる・抜けた後なら、その人として戻る（得点・順番はそのまま）
+        //   同じ端末ならそのまま、別のブラウザや端末からなら本人かを1回だけ聞く
+        else if (!window.__qcAutoHost) {
+            const same = window.App.Rejoin.find(val, name);
+            if (same) {
+                const own = same.mine || !!(sess && sess.room === code && sess.id === same.pid);
+                const pick = own ? 'back' : await window.App.Dialog.choose('', [
+                    { label: '続きから入る', value: 'back', kind: 'ok' },
+                    { label: '別の人として参加', value: 'new', kind: 'plain' },
+                    { label: 'やめる', value: null, kind: 'cancel' },
+                ], { title: `「${same.p.name}」さんは参加済み` });
+                if (pick !== 'new') {
+                    if (!pick || !await comeBack(code, same.pid, same.p.name)) reset();
+                    return;
+                }
+            }
         }
 
         if (count >= 8) {
@@ -852,6 +886,8 @@ function startPlayerListener(roomId, playerId) {
     myRef.on('value', snap => {
         const val = snap.val();
         if (!val) return;
+        // 同じ人が別の端末で入り直した — この端末からはもう答えられない
+        if (myPlayerId === playerId && !window.App.Rejoin.owns(val) && val.name) { showRoomEnded(true); return; }
 
         if (localOptimisticResult && !val.lastResult) {
             // Anti-flicker: Keep optimistic result if answer is preserved

@@ -35,6 +35,7 @@
 | 待合室 | `App.HostLobby` | host_lobby.js |
 | モニター | `App.Viewer`（`render(st)`, `renderQuestionLayout`, `renderDecor` …） | viewer.js |
 | 解答者 | 関数の集まり | player.js |
+| 解答者が同じ人として戻る | App.Rejoin | rejoin.js（退出した行を司会者の画面が left に取り置き、「戻りたい」の行 players/bk_{pid}__… を見て元の行に戻す・持ち主 uid を付け替える） |
 | パネル指名・パネル | `App.PanelBoard` | panel_board.js |
 | Wiki検索の書き方（一問一答） | `App.WikiSearch` | wiki_search.js・wiki_search.css |
 | 陣取りパネル | `App.Territory` | territory.js |
@@ -69,6 +70,7 @@ rooms/{roomId}/
   images[]      … 背景・ロゴ・音の data URL（App.SetImages.pack / unpack）
   status        … 進行の状態（下の表）
   players/{pid} … name, periodScore, totalScore, lastAnswer, lastResult('win'|'lose'), buzzTime, isAlive …
+  left/{pid} … 退出した人の行（戻ると players に移る。「0点から」の時は消す）
 saved_sets/{showId}/{key}     … 保存したセット（title, config, questions, images）
 saved_sets_meta/{showId}      … 一覧用
 public_sets/{uid}_{key}       … 公開したセットの写し（owner, set, updatedAt）。直せるのは作った人だけ
