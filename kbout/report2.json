@@ -1,0 +1,1732 @@
+{
+ "free": {
+  "fields": [
+   {
+    "i": 0,
+    "k": ".cs-q[cs-composer]",
+    "ph": "問題文",
+    "y": 79
+   },
+   {
+    "i": 1,
+    "k": ".cs-a[cs-composer]",
+    "ph": "",
+    "y": 159
+   }
+  ],
+  "taps": [
+   {
+    "f": {
+     "i": 0,
+     "k": ".cs-q[cs-composer]",
+     "ph": "問題文",
+     "y": 79
+    },
+    "s0": {
+     "vh": 844,
+     "active": ".cs-q",
+     "activeR": [
+      16,
+      79,
+      358,
+      72
+     ],
+     "dock": null,
+     "pop": null,
+     "numpad": null,
+     "kbClass": [],
+     "composer": [
+      0,
+      59,
+      390,
+      216
+     ]
+    },
+    "s1": {
+     "vh": 450,
+     "active": ".cs-q",
+     "activeR": [
+      16,
+      79,
+      358,
+      72
+     ],
+     "dock": null,
+     "pop": null,
+     "numpad": null,
+     "kbClass": [],
+     "composer": [
+      0,
+      59,
+      390,
+      216
+     ]
+    }
+   },
+   {
+    "f": {
+     "i": 1,
+     "k": ".cs-a[cs-composer]",
+     "ph": "",
+     "y": 159
+    },
+    "s0": {
+     "vh": 844,
+     "active": ".cs-a",
+     "activeR": [
+      54,
+      159,
+      320,
+      40
+     ],
+     "dock": null,
+     "pop": null,
+     "numpad": null,
+     "kbClass": [],
+     "composer": [
+      0,
+      59,
+      390,
+      216
+     ]
+    },
+    "s1": {
+     "vh": 450,
+     "active": ".cs-a",
+     "activeR": [
+      54,
+      159,
+      320,
+      40
+     ],
+     "dock": null,
+     "pop": null,
+     "numpad": null,
+     "kbClass": [],
+     "composer": [
+      0,
+      59,
+      390,
+      216
+     ]
+    }
+   }
+  ]
+ },
+ "assoc_group": {
+  "fields": [
+   {
+    "i": 0,
+    "k": "#question-text.[undefined]",
+    "ph": "ヒントから連想されるものは？",
+    "y": 89
+   },
+   {
+    "i": 1,
+    "k": ".assoc-text-input.row-input[assoc-row]",
+    "ph": " ",
+    "y": 191
+   },
+   {
+    "i": 2,
+    "k": "#creator-assoc-answer.grow-ta.ans-ta[]",
+    "ph": "",
+    "y": 436
+   }
+  ],
+  "taps": [
+   {
+    "f": {
+     "i": 0,
+     "k": "#question-text.[undefined]",
+     "ph": "ヒントから連想されるものは？",
+     "y": 89
+    },
+    "s0": {
+     "vh": 844,
+     "active": ".csp-q",
+     "activeR": [
+      28,
+      92,
+      288,
+      67
+     ],
+     "dock": null,
+     "pop": {
+      "r": [
+       12,
+       16,
+       366,
+       159
+      ],
+      "head": "Q1 問題文 完了"
+     },
+     "numpad": null,
+     "kbClass": [],
+     "composer": null
+    },
+    "s1": {
+     "vh": 450,
+     "active": ".csp-q",
+     "activeR": [
+      28,
+      92,
+      288,
+      67
+     ],
+     "dock": null,
+     "pop": {
+      "r": [
+       12,
+       16,
+       366,
+       159
+      ],
+      "head": "Q1 問題文 完了"
+     },
+     "numpad": null,
+     "kbClass": [],
+     "composer": null
+    }
+   },
+   {
+    "f": {
+     "i": 1,
+     "k": ".assoc-text-input.row-input[assoc-row]",
+     "ph": " ",
+     "y": 191
+    },
+    "s0": {
+     "vh": 844,
+     "active": ".",
+     "activeR": [
+      62,
+      92,
+      208,
+      44
+     ],
+     "dock": null,
+     "pop": {
+      "r": [
+       12,
+       16,
+       366,
+       334
+      ],
+      "head": "Q1 ヒント 完了"
+     },
+     "numpad": null,
+     "kbClass": [],
+     "composer": null
+    },
+    "s1": {
+     "vh": 450,
+     "active": ".",
+     "activeR": [
+      62,
+      92,
+      208,
+      44
+     ],
+     "dock": null,
+     "pop": {
+      "r": [
+       12,
+       16,
+       366,
+       334
+      ],
+      "head": "Q1 ヒント 完了"
+     },
+     "numpad": null,
+     "kbClass": [],
+     "composer": null
+    }
+   },
+   {
+    "f": {
+     "i": 2,
+     "k": "#creator-assoc-answer.grow-ta.ans-ta[]",
+     "ph": "",
+     "y": 436
+    },
+    "s0": {
+     "vh": 844,
+     "active": ".",
+     "activeR": [
+      28,
+      92,
+      334,
+      44
+     ],
+     "dock": null,
+     "pop": {
+      "r": [
+       12,
+       16,
+       366,
+       136
+      ],
+      "head": "Q1 正解 完了"
+     },
+     "numpad": null,
+     "kbClass": [],
+     "composer": null
+    },
+    "s1": {
+     "vh": 450,
+     "active": ".",
+     "activeR": [
+      28,
+      92,
+      334,
+      44
+     ],
+     "dock": null,
+     "pop": {
+      "r": [
+       12,
+       16,
+       366,
+       136
+      ],
+      "head": "Q1 正解 完了"
+     },
+     "numpad": null,
+     "kbClass": [],
+     "composer": null
+    }
+   }
+  ]
+ },
+ "choice": {
+  "fields": [
+   {
+    "i": 0,
+    "k": "#question-text.[undefined]",
+    "ph": "問題文",
+    "y": 157
+   },
+   {
+    "i": 1,
+    "k": "#ig-rows.[undefined]",
+    "ph": "自動",
+    "y": 231
+   },
+   {
+    "i": 2,
+    "k": "#ig-cols.[undefined]",
+    "ph": "自動",
+    "y": 231
+   },
+   {
+    "i": 3,
+    "k": ".choice-text-input.grow-ta[choice-row]",
+    "ph": "",
+    "y": 325
+   }
+  ],
+  "taps": [
+   {
+    "f": {
+     "i": 0,
+     "k": "#question-text.[undefined]",
+     "ph": "問題文",
+     "y": 157
+    },
+    "s0": {
+     "vh": 844,
+     "active": ".csp-q",
+     "activeR": [
+      28,
+      92,
+      288,
+      67
+     ],
+     "dock": null,
+     "pop": {
+      "r": [
+       12,
+       16,
+       366,
+       159
+      ],
+      "head": "Q1 問題文 完了"
+     },
+     "numpad": null,
+     "kbClass": [],
+     "composer": null
+    },
+    "s1": {
+     "vh": 450,
+     "active": ".csp-q",
+     "activeR": [
+      28,
+      92,
+      288,
+      67
+     ],
+     "dock": null,
+     "pop": {
+      "r": [
+       12,
+       16,
+       366,
+       159
+      ],
+      "head": "Q1 問題文 完了"
+     },
+     "numpad": null,
+     "kbClass": [],
+     "composer": null
+    }
+   },
+   {
+    "f": {
+     "i": 1,
+     "k": "#ig-rows.[undefined]",
+     "ph": "自動",
+     "y": 231
+    },
+    "s0": {
+     "vh": 844,
+     "active": ".is-phone.cm-creator-active",
+     "activeR": [
+      0,
+      0,
+      390,
+      844
+     ],
+     "dock": null,
+     "pop": null,
+     "numpad": null,
+     "kbClass": [],
+     "composer": null
+    },
+    "s1": {
+     "vh": 450,
+     "active": ".is-phone.cm-creator-active",
+     "activeR": [
+      0,
+      0,
+      390,
+      799
+     ],
+     "dock": null,
+     "pop": null,
+     "numpad": null,
+     "kbClass": [],
+     "composer": null
+    }
+   },
+   {
+    "f": {
+     "i": 2,
+     "k": "#ig-cols.[undefined]",
+     "ph": "自動",
+     "y": 231
+    },
+    "s0": {
+     "vh": 844,
+     "active": ".is-phone.cm-creator-active",
+     "activeR": [
+      0,
+      0,
+      390,
+      844
+     ],
+     "dock": null,
+     "pop": null,
+     "numpad": null,
+     "kbClass": [],
+     "composer": null
+    },
+    "s1": {
+     "vh": 450,
+     "active": ".is-phone.cm-creator-active",
+     "activeR": [
+      0,
+      0,
+      390,
+      799
+     ],
+     "dock": null,
+     "pop": null,
+     "numpad": null,
+     "kbClass": [],
+     "composer": null
+    }
+   },
+   {
+    "f": {
+     "i": 3,
+     "k": ".choice-text-input.grow-ta[choice-row]",
+     "ph": "",
+     "y": 325
+    },
+    "s0": {
+     "vh": 844,
+     "active": ".",
+     "activeR": [
+      54,
+      92,
+      216,
+      44
+     ],
+     "dock": null,
+     "pop": {
+      "r": [
+       12,
+       16,
+       366,
+       334
+      ],
+      "head": "Q1 選択肢 完了"
+     },
+     "numpad": null,
+     "kbClass": [],
+     "composer": null
+    },
+    "s1": {
+     "vh": 450,
+     "active": ".",
+     "activeR": [
+      54,
+      92,
+      216,
+      44
+     ],
+     "dock": null,
+     "pop": {
+      "r": [
+       12,
+       16,
+       366,
+       334
+      ],
+      "head": "Q1 選択肢 完了"
+     },
+     "numpad": null,
+     "kbClass": [],
+     "composer": null
+    }
+   }
+  ]
+ },
+ "choice_ox": {
+  "fields": [
+   {
+    "i": 0,
+    "k": "#question-text.[undefined]",
+    "ph": "問題文",
+    "y": 157
+   },
+   {
+    "i": 1,
+    "k": "#ig-rows.[undefined]",
+    "ph": "自動",
+    "y": 231
+   },
+   {
+    "i": 2,
+    "k": "#ig-cols.[undefined]",
+    "ph": "自動",
+    "y": 231
+   },
+   {
+    "i": 3,
+    "k": ".choice-text-input.grow-ta[choice-row]",
+    "ph": "",
+    "y": 325
+   }
+  ],
+  "taps": [
+   {
+    "f": {
+     "i": 0,
+     "k": "#question-text.[undefined]",
+     "ph": "問題文",
+     "y": 157
+    },
+    "s0": {
+     "vh": 844,
+     "active": ".csp-q",
+     "activeR": [
+      28,
+      92,
+      288,
+      67
+     ],
+     "dock": null,
+     "pop": {
+      "r": [
+       12,
+       16,
+       366,
+       159
+      ],
+      "head": "Q1 問題文 完了"
+     },
+     "numpad": null,
+     "kbClass": [],
+     "composer": null
+    },
+    "s1": {
+     "vh": 450,
+     "active": ".csp-q",
+     "activeR": [
+      28,
+      92,
+      288,
+      67
+     ],
+     "dock": null,
+     "pop": {
+      "r": [
+       12,
+       16,
+       366,
+       159
+      ],
+      "head": "Q1 問題文 完了"
+     },
+     "numpad": null,
+     "kbClass": [],
+     "composer": null
+    }
+   },
+   {
+    "f": {
+     "i": 1,
+     "k": "#ig-rows.[undefined]",
+     "ph": "自動",
+     "y": 231
+    },
+    "s0": {
+     "vh": 844,
+     "active": ".is-phone.cm-creator-active",
+     "activeR": [
+      0,
+      0,
+      390,
+      844
+     ],
+     "dock": null,
+     "pop": null,
+     "numpad": null,
+     "kbClass": [],
+     "composer": null
+    },
+    "s1": {
+     "vh": 450,
+     "active": ".is-phone.cm-creator-active",
+     "activeR": [
+      0,
+      0,
+      390,
+      799
+     ],
+     "dock": null,
+     "pop": null,
+     "numpad": null,
+     "kbClass": [],
+     "composer": null
+    }
+   },
+   {
+    "f": {
+     "i": 2,
+     "k": "#ig-cols.[undefined]",
+     "ph": "自動",
+     "y": 231
+    },
+    "s0": {
+     "vh": 844,
+     "active": ".is-phone.cm-creator-active",
+     "activeR": [
+      0,
+      0,
+      390,
+      844
+     ],
+     "dock": null,
+     "pop": null,
+     "numpad": null,
+     "kbClass": [],
+     "composer": null
+    },
+    "s1": {
+     "vh": 450,
+     "active": ".is-phone.cm-creator-active",
+     "activeR": [
+      0,
+      0,
+      390,
+      799
+     ],
+     "dock": null,
+     "pop": null,
+     "numpad": null,
+     "kbClass": [],
+     "composer": null
+    }
+   },
+   {
+    "f": {
+     "i": 3,
+     "k": ".choice-text-input.grow-ta[choice-row]",
+     "ph": "",
+     "y": 325
+    },
+    "s0": {
+     "vh": 844,
+     "active": ".",
+     "activeR": [
+      54,
+      92,
+      216,
+      44
+     ],
+     "dock": null,
+     "pop": {
+      "r": [
+       12,
+       16,
+       366,
+       334
+      ],
+      "head": "Q1 選択肢 完了"
+     },
+     "numpad": null,
+     "kbClass": [],
+     "composer": null
+    },
+    "s1": {
+     "vh": 450,
+     "active": ".",
+     "activeR": [
+      54,
+      92,
+      216,
+      44
+     ],
+     "dock": null,
+     "pop": {
+      "r": [
+       12,
+       16,
+       366,
+       334
+      ],
+      "head": "Q1 選択肢 完了"
+     },
+     "numpad": null,
+     "kbClass": [],
+     "composer": null
+    }
+   }
+  ]
+ },
+ "sort": {
+  "fields": [
+   {
+    "i": 0,
+    "k": "#question-text.[undefined]",
+    "ph": "問題文",
+    "y": 89
+   },
+   {
+    "i": 1,
+    "k": "#ig-rows.[undefined]",
+    "ph": "自動",
+    "y": 163
+   },
+   {
+    "i": 2,
+    "k": "#ig-cols.[undefined]",
+    "ph": "自動",
+    "y": 163
+   },
+   {
+    "i": 3,
+    "k": ".sort-text-input.row-input[sort-row]",
+    "ph": "",
+    "y": 257
+   }
+  ],
+  "taps": [
+   {
+    "f": {
+     "i": 0,
+     "k": "#question-text.[undefined]",
+     "ph": "問題文",
+     "y": 89
+    },
+    "s0": {
+     "vh": 844,
+     "active": ".csp-q",
+     "activeR": [
+      28,
+      92,
+      288,
+      67
+     ],
+     "dock": null,
+     "pop": {
+      "r": [
+       12,
+       16,
+       366,
+       159
+      ],
+      "head": "Q1 問題文 完了"
+     },
+     "numpad": null,
+     "kbClass": [],
+     "composer": null
+    },
+    "s1": {
+     "vh": 450,
+     "active": ".csp-q",
+     "activeR": [
+      28,
+      92,
+      288,
+      67
+     ],
+     "dock": null,
+     "pop": {
+      "r": [
+       12,
+       16,
+       366,
+       159
+      ],
+      "head": "Q1 問題文 完了"
+     },
+     "numpad": null,
+     "kbClass": [],
+     "composer": null
+    }
+   },
+   {
+    "f": {
+     "i": 1,
+     "k": "#ig-rows.[undefined]",
+     "ph": "自動",
+     "y": 163
+    },
+    "s0": {
+     "vh": 844,
+     "active": ".is-phone.cm-creator-active",
+     "activeR": [
+      0,
+      0,
+      390,
+      844
+     ],
+     "dock": null,
+     "pop": null,
+     "numpad": null,
+     "kbClass": [],
+     "composer": null
+    },
+    "s1": {
+     "vh": 450,
+     "active": ".is-phone.cm-creator-active",
+     "activeR": [
+      0,
+      0,
+      390,
+      731
+     ],
+     "dock": null,
+     "pop": null,
+     "numpad": null,
+     "kbClass": [],
+     "composer": null
+    }
+   },
+   {
+    "f": {
+     "i": 2,
+     "k": "#ig-cols.[undefined]",
+     "ph": "自動",
+     "y": 163
+    },
+    "s0": {
+     "vh": 844,
+     "active": ".is-phone.cm-creator-active",
+     "activeR": [
+      0,
+      0,
+      390,
+      844
+     ],
+     "dock": null,
+     "pop": null,
+     "numpad": null,
+     "kbClass": [],
+     "composer": null
+    },
+    "s1": {
+     "vh": 450,
+     "active": ".is-phone.cm-creator-active",
+     "activeR": [
+      0,
+      0,
+      390,
+      731
+     ],
+     "dock": null,
+     "pop": null,
+     "numpad": null,
+     "kbClass": [],
+     "composer": null
+    }
+   },
+   {
+    "f": {
+     "i": 3,
+     "k": ".sort-text-input.row-input[sort-row]",
+     "ph": "",
+     "y": 257
+    },
+    "s0": {
+     "vh": 844,
+     "active": ".",
+     "activeR": [
+      54,
+      92,
+      216,
+      44
+     ],
+     "dock": null,
+     "pop": {
+      "r": [
+       12,
+       16,
+       366,
+       334
+      ],
+      "head": "Q1 項目 完了"
+     },
+     "numpad": null,
+     "kbClass": [],
+     "composer": null
+    },
+    "s1": {
+     "vh": 450,
+     "active": ".",
+     "activeR": [
+      54,
+      92,
+      216,
+      44
+     ],
+     "dock": null,
+     "pop": {
+      "r": [
+       12,
+       16,
+       366,
+       334
+      ],
+      "head": "Q1 項目 完了"
+     },
+     "numpad": null,
+     "kbClass": [],
+     "composer": null
+    }
+   }
+  ]
+ },
+ "num_group": {
+  "fields": [
+   {
+    "i": 0,
+    "k": ".cs-q[cs-composer]",
+    "ph": "問題文",
+    "y": 79
+   },
+   {
+    "i": 1,
+    "k": ".cs-a[cs-composer]",
+    "ph": "",
+    "y": 209
+   },
+   {
+    "i": 2,
+    "k": ".cs-unit[cs-composer]",
+    "ph": "単位",
+    "y": 209
+   }
+  ],
+  "taps": [
+   {
+    "f": {
+     "i": 0,
+     "k": ".cs-q[cs-composer]",
+     "ph": "問題文",
+     "y": 79
+    },
+    "s0": {
+     "vh": 844,
+     "active": ".cs-q",
+     "activeR": [
+      16,
+      79,
+      358,
+      72
+     ],
+     "dock": null,
+     "pop": null,
+     "numpad": null,
+     "kbClass": [],
+     "composer": [
+      0,
+      59,
+      390,
+      266
+     ]
+    },
+    "s1": {
+     "vh": 450,
+     "active": ".cs-q",
+     "activeR": [
+      16,
+      79,
+      358,
+      72
+     ],
+     "dock": null,
+     "pop": null,
+     "numpad": null,
+     "kbClass": [],
+     "composer": [
+      0,
+      59,
+      390,
+      266
+     ]
+    }
+   },
+   {
+    "f": {
+     "i": 1,
+     "k": ".cs-a[cs-composer]",
+     "ph": "",
+     "y": 209
+    },
+    "s0": {
+     "vh": 844,
+     "active": ".cs-a",
+     "activeR": [
+      54,
+      209,
+      222,
+      40
+     ],
+     "dock": null,
+     "pop": null,
+     "numpad": null,
+     "kbClass": [],
+     "composer": [
+      0,
+      59,
+      390,
+      266
+     ]
+    },
+    "s1": {
+     "vh": 450,
+     "active": ".cs-a",
+     "activeR": [
+      54,
+      209,
+      222,
+      40
+     ],
+     "dock": null,
+     "pop": null,
+     "numpad": null,
+     "kbClass": [],
+     "composer": [
+      0,
+      59,
+      390,
+      266
+     ]
+    }
+   },
+   {
+    "f": {
+     "i": 2,
+     "k": ".cs-unit[cs-composer]",
+     "ph": "単位",
+     "y": 209
+    },
+    "s0": {
+     "vh": 844,
+     "active": ".cs-unit",
+     "activeR": [
+      286,
+      209,
+      88,
+      40
+     ],
+     "dock": null,
+     "pop": null,
+     "numpad": null,
+     "kbClass": [],
+     "composer": [
+      0,
+      59,
+      390,
+      266
+     ]
+    },
+    "s1": {
+     "vh": 450,
+     "active": ".cs-unit",
+     "activeR": [
+      286,
+      209,
+      88,
+      40
+     ],
+     "dock": null,
+     "pop": null,
+     "numpad": null,
+     "kbClass": [],
+     "composer": [
+      0,
+      59,
+      390,
+      266
+     ]
+    }
+   }
+  ]
+ },
+ "panel_quiz": {
+  "fields": [
+   {
+    "i": 0,
+    "k": "#question-text.[undefined]",
+    "ph": "タイトル",
+    "y": 265
+   },
+   {
+    "i": 1,
+    "k": "#pbg-rows.[undefined]",
+    "ph": "自動",
+    "y": 355
+   },
+   {
+    "i": 2,
+    "k": "#pbg-cols.[undefined]",
+    "ph": "自動",
+    "y": 355
+   }
+  ],
+  "taps": [
+   {
+    "f": {
+     "i": 0,
+     "k": "#question-text.[undefined]",
+     "ph": "タイトル",
+     "y": 265
+    },
+    "s0": {
+     "vh": 844,
+     "active": "#question-text.",
+     "activeR": [
+      28,
+      265,
+      334,
+      40
+     ],
+     "dock": null,
+     "pop": null,
+     "numpad": null,
+     "kbClass": [],
+     "composer": null
+    },
+    "s1": {
+     "vh": 450,
+     "active": "#question-text.",
+     "activeR": [
+      28,
+      265,
+      334,
+      40
+     ],
+     "dock": null,
+     "pop": null,
+     "numpad": null,
+     "kbClass": [],
+     "composer": null
+    }
+   },
+   {
+    "f": {
+     "i": 1,
+     "k": "#pbg-rows.[undefined]",
+     "ph": "自動",
+     "y": 355
+    },
+    "s0": {
+     "vh": 844,
+     "active": ".is-phone.cm-creator-active",
+     "activeR": [
+      0,
+      0,
+      390,
+      844
+     ],
+     "dock": null,
+     "pop": null,
+     "numpad": null,
+     "kbClass": [],
+     "composer": null
+    },
+    "s1": {
+     "vh": 450,
+     "active": ".is-phone.cm-creator-active",
+     "activeR": [
+      0,
+      0,
+      390,
+      797
+     ],
+     "dock": null,
+     "pop": null,
+     "numpad": null,
+     "kbClass": [],
+     "composer": null
+    }
+   },
+   {
+    "f": {
+     "i": 2,
+     "k": "#pbg-cols.[undefined]",
+     "ph": "自動",
+     "y": 355
+    },
+    "s0": {
+     "vh": 844,
+     "active": ".is-phone.cm-creator-active",
+     "activeR": [
+      0,
+      0,
+      390,
+      844
+     ],
+     "dock": null,
+     "pop": null,
+     "numpad": null,
+     "kbClass": [],
+     "composer": null
+    },
+    "s1": {
+     "vh": 450,
+     "active": ".is-phone.cm-creator-active",
+     "activeR": [
+      0,
+      0,
+      390,
+      797
+     ],
+     "dock": null,
+     "pop": null,
+     "numpad": null,
+     "kbClass": [],
+     "composer": null
+    }
+   }
+  ]
+ },
+ "card_game": {
+  "fields": [
+   {
+    "i": 0,
+    "k": "#question-text.[undefined]",
+    "ph": "問題文",
+    "y": 165
+   },
+   {
+    "i": 1,
+    "k": "#cg-count-input.[undefined]",
+    "ph": "",
+    "y": 265
+   }
+  ],
+  "taps": [
+   {
+    "f": {
+     "i": 0,
+     "k": "#question-text.[undefined]",
+     "ph": "問題文",
+     "y": 165
+    },
+    "s0": {
+     "vh": 844,
+     "active": ".csp-q",
+     "activeR": [
+      28,
+      92,
+      288,
+      67
+     ],
+     "dock": null,
+     "pop": {
+      "r": [
+       12,
+       16,
+       366,
+       159
+      ],
+      "head": "Q1 問題文 完了"
+     },
+     "numpad": null,
+     "kbClass": [],
+     "composer": null
+    },
+    "s1": {
+     "vh": 450,
+     "active": ".csp-q",
+     "activeR": [
+      28,
+      92,
+      288,
+      67
+     ],
+     "dock": null,
+     "pop": {
+      "r": [
+       12,
+       16,
+       366,
+       159
+      ],
+      "head": "Q1 問題文 完了"
+     },
+     "numpad": null,
+     "kbClass": [],
+     "composer": null
+    }
+   },
+   {
+    "f": {
+     "i": 1,
+     "k": "#cg-count-input.[undefined]",
+     "ph": "",
+     "y": 265
+    },
+    "s0": {
+     "vh": 844,
+     "active": ".is-phone.cm-creator-active",
+     "activeR": [
+      0,
+      0,
+      390,
+      844
+     ],
+     "dock": null,
+     "pop": null,
+     "numpad": null,
+     "kbClass": [],
+     "composer": null
+    },
+    "s1": {
+     "vh": 450,
+     "active": ".is-phone.cm-creator-active",
+     "activeR": [
+      0,
+      0,
+      390,
+      731
+     ],
+     "dock": null,
+     "pop": null,
+     "numpad": null,
+     "kbClass": [],
+     "composer": null
+    }
+   }
+  ]
+ },
+ "rank_pick": {
+  "fields": [
+   {
+    "i": 0,
+    "k": ".[rp-odds-f]",
+    "ph": "",
+    "y": 283
+   },
+   {
+    "i": 1,
+    "k": "#question-text.[undefined]",
+    "ph": "問題文",
+    "y": 374
+   },
+   {
+    "i": 2,
+    "k": "#ig-rows.[undefined]",
+    "ph": "自動",
+    "y": 448
+   },
+   {
+    "i": 3,
+    "k": "#ig-cols.[undefined]",
+    "ph": "自動",
+    "y": 448
+   },
+   {
+    "i": 4,
+    "k": ".sort-text-input.row-input[sort-row]",
+    "ph": "",
+    "y": 542
+   }
+  ],
+  "taps": [
+   {
+    "f": {
+     "i": 0,
+     "k": ".[rp-odds-f]",
+     "ph": "",
+     "y": 283
+    },
+    "s0": {
+     "vh": 844,
+     "active": ".",
+     "activeR": [
+      73,
+      283,
+      48,
+      36
+     ],
+     "dock": null,
+     "pop": null,
+     "numpad": null,
+     "kbClass": [],
+     "composer": null
+    },
+    "s1": {
+     "vh": 450,
+     "active": ".",
+     "activeR": [
+      73,
+      283,
+      48,
+      36
+     ],
+     "dock": null,
+     "pop": null,
+     "numpad": null,
+     "kbClass": [],
+     "composer": null
+    }
+   },
+   {
+    "f": {
+     "i": 1,
+     "k": "#question-text.[undefined]",
+     "ph": "問題文",
+     "y": 374
+    },
+    "s0": {
+     "vh": 844,
+     "active": ".csp-q",
+     "activeR": [
+      28,
+      92,
+      288,
+      67
+     ],
+     "dock": null,
+     "pop": {
+      "r": [
+       12,
+       16,
+       366,
+       159
+      ],
+      "head": "Q1 問題文 完了"
+     },
+     "numpad": null,
+     "kbClass": [],
+     "composer": null
+    },
+    "s1": {
+     "vh": 450,
+     "active": ".csp-q",
+     "activeR": [
+      28,
+      92,
+      288,
+      67
+     ],
+     "dock": null,
+     "pop": {
+      "r": [
+       12,
+       16,
+       366,
+       159
+      ],
+      "head": "Q1 問題文 完了"
+     },
+     "numpad": null,
+     "kbClass": [],
+     "composer": null
+    }
+   },
+   {
+    "f": {
+     "i": 2,
+     "k": "#ig-rows.[undefined]",
+     "ph": "自動",
+     "y": 448
+    },
+    "s0": {
+     "vh": 844,
+     "active": ".is-phone.cm-creator-active",
+     "activeR": [
+      0,
+      -44,
+      390,
+      1016
+     ],
+     "dock": null,
+     "pop": null,
+     "numpad": null,
+     "kbClass": [],
+     "composer": null
+    },
+    "s1": {
+     "vh": 450,
+     "active": ".is-phone.cm-creator-active",
+     "activeR": [
+      0,
+      -44,
+      390,
+      1016
+     ],
+     "dock": null,
+     "pop": null,
+     "numpad": null,
+     "kbClass": [],
+     "composer": null
+    }
+   },
+   {
+    "f": {
+     "i": 3,
+     "k": "#ig-cols.[undefined]",
+     "ph": "自動",
+     "y": 448
+    },
+    "s0": {
+     "vh": 844,
+     "active": ".is-phone.cm-creator-active",
+     "activeR": [
+      0,
+      -44,
+      390,
+      1016
+     ],
+     "dock": null,
+     "pop": null,
+     "numpad": null,
+     "kbClass": [],
+     "composer": null
+    },
+    "s1": {
+     "vh": 450,
+     "active": ".is-phone.cm-creator-active",
+     "activeR": [
+      0,
+      -44,
+      390,
+      1016
+     ],
+     "dock": null,
+     "pop": null,
+     "numpad": null,
+     "kbClass": [],
+     "composer": null
+    }
+   },
+   {
+    "f": {
+     "i": 4,
+     "k": ".sort-text-input.row-input[sort-row]",
+     "ph": "",
+     "y": 542
+    },
+    "s0": {
+     "vh": 844,
+     "active": ".",
+     "activeR": [
+      54,
+      92,
+      216,
+      44
+     ],
+     "dock": null,
+     "pop": {
+      "r": [
+       12,
+       16,
+       366,
+       334
+      ],
+      "head": "Q1 項目 完了"
+     },
+     "numpad": null,
+     "kbClass": [],
+     "composer": null
+    },
+    "s1": {
+     "vh": 450,
+     "active": ".",
+     "activeR": [
+      54,
+      92,
+      216,
+      44
+     ],
+     "dock": null,
+     "pop": {
+      "r": [
+       12,
+       16,
+       366,
+       334
+      ],
+      "head": "Q1 項目 完了"
+     },
+     "numpad": null,
+     "kbClass": [],
+     "composer": null
+    }
+   }
+  ]
+ },
+ "slideshow": {
+  "fields": [
+   {
+    "i": 0,
+    "k": ".cs-q[cs-composer]",
+    "ph": "問題文",
+    "y": 141
+   },
+   {
+    "i": 1,
+    "k": ".cs-a[cs-composer]",
+    "ph": "",
+    "y": 221
+   }
+  ],
+  "taps": [
+   {
+    "f": {
+     "i": 0,
+     "k": ".cs-q[cs-composer]",
+     "ph": "問題文",
+     "y": 141
+    },
+    "s0": {
+     "vh": 844,
+     "active": ".cs-q",
+     "activeR": [
+      16,
+      141,
+      358,
+      72
+     ],
+     "dock": null,
+     "pop": null,
+     "numpad": null,
+     "kbClass": [],
+     "composer": [
+      0,
+      59,
+      390,
+      278
+     ]
+    },
+    "s1": {
+     "vh": 450,
+     "active": ".cs-q",
+     "activeR": [
+      16,
+      141,
+      358,
+      72
+     ],
+     "dock": null,
+     "pop": null,
+     "numpad": null,
+     "kbClass": [],
+     "composer": [
+      0,
+      59,
+      390,
+      278
+     ]
+    }
+   },
+   {
+    "f": {
+     "i": 1,
+     "k": ".cs-a[cs-composer]",
+     "ph": "",
+     "y": 221
+    },
+    "s0": {
+     "vh": 844,
+     "active": ".cs-a",
+     "activeR": [
+      54,
+      221,
+      320,
+      40
+     ],
+     "dock": null,
+     "pop": null,
+     "numpad": null,
+     "kbClass": [],
+     "composer": [
+      0,
+      59,
+      390,
+      278
+     ]
+    },
+    "s1": {
+     "vh": 450,
+     "active": ".cs-a",
+     "activeR": [
+      54,
+      221,
+      320,
+      40
+     ],
+     "dock": null,
+     "pop": null,
+     "numpad": null,
+     "kbClass": [],
+     "composer": [
+      0,
+      59,
+      390,
+      278
+     ]
+    }
+   }
+  ]
+ }
+}

@@ -1,0 +1,4 @@
+STOP panel_nominate page.evaluate: TypeError: Cannot read properties of null (reading 'click')
+    at eval (eval at evaluate (:311:30), <anonymous>:1:252)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at Utility
