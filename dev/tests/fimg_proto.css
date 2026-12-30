@@ -1,0 +1,23 @@
+/* 作業用の案（仮当て）: パネルの見出しの画像 */
+/* A モニター・解答者: 絵そのものの角を丸める（JS で絵の大きさを入れたものに .sized） */
+.pbv-fimg.sized { border-radius: 0.8cqh; }
+.pbp-fimg.sized { border-radius: 8px; }
+/* B 点の札を絵の上に */
+.pbv-pts, .pbp-pts { z-index: 2; }
+/* C 解答者: 絵は上、見出しの字は下に1行（黒い札で絵に重ねない）— モニターと同じ並び */
+#player-panelboard .pbp-panel.has-fimg { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px 8px 4px; }
+#player-panelboard .pbp-panel.has-fimg .pbp-fimg { position: static; inset: auto; flex: 1 1 0; min-height: 0; width: 100%; height: auto; opacity: 1; object-fit: contain; }
+#player-panelboard .pbp-panel.has-fimg .pbp-label:not(:empty) { position: static; flex: 0 0 auto; background: none; padding: 0; border-radius: 0; font-size: 12px; line-height: 1.2; -webkit-line-clamp: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #d4d4d8; }
+#player-panelboard .pbp-panel.has-fimg .pbp-label:empty { display: none; }
+/* D 司会: 小さな絵の分だけ字を内側に（絵と字を重ねない）、角は部品の 8px */
+#host-control-view .pbc-tile:has(> .pbc-fimg) .pbc-label { padding: 0 30px; }
+.pbc-fimg { border-radius: 8px; }
+/* E PCの作る画面: 問題の画像のボタンを問題文の右へ（スマホと同じ並び）、2つのボタンを同じ大きさ・角に */
+@media (min-width: 768px) {
+  #creator-view:not(.cm-on) #pb-list.pb-qmode .pb-row > * { order: 3; }
+  #creator-view:not(.cm-on) #pb-list.pb-qmode .pb-row > :is(.pb-no, .pb-tag-front, .pb-label, .pb-fimg) { order: 0; }
+  #creator-view:not(.cm-on) #pb-list.pb-qmode .pb-row > :is(.pb-tag-q, .pb-pq) { order: 1; }
+  #creator-view:not(.cm-on) #pb-list.pb-qmode .pb-row > :is(.cimg-btn, .cimg-x) { order: 2; }
+  #creator-view:not(.cm-on) .pb-row .pb-fimg { flex: 0 0 28px; width: 28px; height: 28px; border-radius: 8px; margin-left: 2px; }
+  #creator-view:not(.cm-on) .pb-row .cimg-btn { border-radius: 8px; margin-left: 2px; }
+}
