@@ -2,7 +2,7 @@
 /* A 押した後の早押し: 真っ白に近い光をやめ、押す前と同じ「少しだけ上を明るく」の塗りを明るい金で。輪と沈みはそのまま */
 .buzz-btn.buzz-round.pl-lit::before { background: radial-gradient(circle at 50% 35%, #fbe6a6 0%, #f6cf62 55%, #c99a2a 100%) !important; box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.15), 0 0 0 14px rgba(246, 207, 98, 0.34) !important; }
 /* B 解答者の選んだマス: 外へのぼかしをやめ、金の3pxの枠だけ */
-#player-panelboard .pbp-panel.sel { box-shadow: 0 0 0 3px var(--pl-gold2, #e8c76f) !important; }
+#player-panelboard .pbp-panel.sel { box-shadow: inset 0 0 0 3px var(--pl-gold2, #e8c76f) !important; }
 /* C 多答の解答者（横向き）: マス目はいつも真ん中に置いたまま、開いた答えの一覧は右の空きに出す（マス目が動かない）。マス目は凡例と重ならない大きさに */
 @media (orientation: landscape) {
     #player-panelboard .pbs-wrap { position: relative; justify-content: center !important; }
@@ -16,3 +16,6 @@ body:not(:has(#player-game-view:not(.hidden))) #toast-container .toast-msg { bor
 /* E 多答の解答者: 0/9 をマス目の右端の下に（縦向きは画面の右端に離れていた） */
 #player-panelboard .pbs-count { align-self: center !important; width: min(100%, var(--pbs-w, 380px), 46vh); justify-content: flex-end; }
 @media (orientation: landscape) { #player-panelboard .pbs-count { width: 100%; } }
+
+/* F PCの司会: 札の選んだ人にも金の薄い地（下の帯のボタンの決まりに負けて、文字だけ金だった） */
+#host-control-view .studio-bottom-bar .hc-pts-who button.on { background: var(--qc-accent-soft) !important; }
