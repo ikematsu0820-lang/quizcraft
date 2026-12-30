@@ -13,7 +13,7 @@
 #host-control-view .pbc-tile:has(> .pbc-fimg) { padding-top: 36px; }
 .pbc-fimg { border-radius: 8px; }
 /* F 取ったマス（済・正解）: 見出しの字を判の上に小さく1行（判に重ならない・上で切れない） */
-.pbv-fit .pbv-panel.stamped .pbv-label { font-size: min(0.5em, calc(var(--pbv-h) * 0.18)); -webkit-line-clamp: 1; }
+.pbv-fit .pbv-panel.stamped .pbv-label { font-size: min(0.5em, calc(var(--pbv-h) * 0.22)); -webkit-line-clamp: 1; }
 /* E PCの作る画面: 問題の画像のボタンを問題文の右へ（スマホと同じ並び）、2つのボタンを同じ大きさ・角に */
 @media (min-width: 768px) {
   #creator-view:not(.cm-on) #pb-list.pb-qmode .pb-row > * { order: 3; }
