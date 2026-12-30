@@ -1,0 +1,27 @@
+=== before
+node:internal/process/promises:391
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.evaluate: TypeError: Cannot read properties of null (reading 'click')
+    at eval (eval at evaluate (:311:30), <anonymous>:1:43)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+    at /tmp/before/dev/tests/panel_cells_cut.js:41:13 {
+  log: []
+}
+
+Node.js v20.20.2
+EXIT 1
+=== new
+最初 マス=10 書いた=10 縦=5
+確かめ 縦3×横2にすると、書いてある7〜10番の4マスが消えます
+やめる マス=10 書いた=10 縦=5
+消す マス=6 書いた=6 縦=3
+保存 6枚
+ごみ箱 10
+確かめ2 10番の中身を消しますか？
+10番を消す マス=10 書いた=9 縦=5
+自動で9番も マス=8 書いた=8 縦=
+まとめ: 最初 マス=10 書いた=10 縦=5 | 確かめ 縦3×横2にすると、書いてある7〜10番の4マスが消えます | やめる マス=10 書いた=10 縦=5 | 消す マス=6 書いた=6 縦=3 | 保存 6枚 | ごみ箱 10 | 確かめ2 10番の中身を消しますか？ | 10番を消す マス=10 書いた=9 縦=5 | 自動で9番も マス=8 書いた=8 縦=
+=== ci
