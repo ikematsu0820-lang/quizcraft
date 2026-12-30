@@ -1,6 +1,7 @@
 // 案（作業用）
 (function () {
   // スマホの問題文の欄に改行のボタン（押すと書いている所に改行。Enter は今どおり次の欄へ）
+  const setup = () => {
   const wrap = document.querySelector('#cs-screen .cs-qwrap');
   if (wrap && !wrap.querySelector('.cs-qbr')) {
     const q = wrap.querySelector('.cs-q');
@@ -16,6 +17,9 @@
     q.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== q) wrap.classList.remove('lb-on'); }, 0));
     if (document.activeElement === q) wrap.classList.add('lb-on');
   }
+  };
+  setup();
+  new MutationObserver(setup).observe(document.body, { childList: true, subtree: true });
   // モニターのパネルの問題: 行ごとに数えて、一番大きな字に
   const PB = window.App && window.App.PanelBoard;
   if (PB && PB._pbQFit && !PB._lbPatched) {
