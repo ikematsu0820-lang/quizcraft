@@ -1060,6 +1060,27 @@ App.PanelBoard = {
         });
         return out;
     },
+    // 貼り付けの窓: 追加していない文字は閉じても残し、閉じる前に入れるかどうかを聞く（host_creator.js settleBulk と同じ）
+    keepPaste: function (overlay, key, unit, count, close) {
+        const store = window.App.Creator._bulkDraft;
+        const ta = overlay.querySelector('#pb-paste-text');
+        ta.value = store[key] || '';
+        ta.oninput = () => { store[key] = ta.value; };
+        this._pasteKey = key;
+        overlay.querySelector('#pb-paste-cancel').onclick = async () => {
+            if (!ta.value.trim()) { close(); return; }
+            const n = count();
+            const swap = overlay.querySelector('#pb-paste-replace').checked;
+            const pick = !n ? 'leave' : await window.App.Dialog.choose(`追加していないパネル ${n}${unit}`, [
+                { label: swap ? `${n}${unit}に置き換える` : `${n}${unit}を追加`, value: 'put', kind: 'ok' },
+                { label: '書きかけを残して閉じる', value: 'leave', kind: 'danger' },
+                { label: 'やめる', value: null, kind: 'plain' },
+            ]);
+            if (pick === 'put') overlay.querySelector('#pb-paste-ok').click();
+            else if (pick === 'leave') { close(); window.App.Ui.showToast('書きかけを残しました'); }
+        };
+    },
+    dropPaste: function () { delete window.App.Creator._bulkDraft[this._pasteKey]; },
     // 表計算ソフトから（1行1問: ジャンル[タブ]点[タブ]問題文[タブ]答え）
     openBoardPaste: function (board) {
         document.getElementById('pb-paste-modal')?.remove();
@@ -1078,12 +1099,15 @@ App.PanelBoard = {
             </div>`;
         document.body.appendChild(overlay);
         const close = () => overlay.remove();
-        overlay.querySelector('#pb-paste-cancel').onclick = close;
-        overlay.querySelector('#pb-paste-ok').onclick = () => {
-            const rows = overlay.querySelector('#pb-paste-text').value.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(l => {
+        const readRows = () => {
+            return overlay.querySelector('#pb-paste-text').value.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(l => {
                 const [name, pts, pq, answer] = l.split(/\t|,|，/).map(x => x.trim());
                 return { name: name || '', pts: pts !== undefined && pts !== '' && !isNaN(Number(pts)) ? Number(pts) : '', pq: pq || '', answer: answer || '' };
             }).filter(r => r.pq || r.answer);
+        };
+        this.keepPaste(overlay, 'pb-board', '問', () => readRows().length, close);
+        overlay.querySelector('#pb-paste-ok').onclick = () => {
+            const rows = readRows();
             if (!rows.length) { window.App.Dialog.alert('「ジャンル[タブ]点[タブ]問題文[タブ]答え」の行が見つかりませんでした'); return; }
             if (overlay.querySelector('#pb-paste-replace').checked) board.innerHTML = '';
             const secOf = (name) => [...board.querySelectorAll('.pbq-genre')].find(sec => sec.querySelector('.pbq-gname').value.trim() === name);
@@ -1095,6 +1119,7 @@ App.PanelBoard = {
             this._gTab = Math.min(this._gTab || 0, board.querySelectorAll('.pbq-genre').length - 1);
             if (this.showGenre) this.showGenre(board, Math.max(0, this._gTab)); else this.renderGenreTabs(board);
             window.App.Ui.showToast(`${rows.length}問を盤面に入れました`);
+            this.dropPaste();
             close();
         };
     },
@@ -1225,21 +1250,25 @@ App.PanelBoard = {
             </div>`;
         document.body.appendChild(overlay);
         const close = () => overlay.remove();
-        overlay.querySelector('#pb-paste-cancel').onclick = close;
-        overlay.querySelector('#pb-paste-ok').onclick = () => {
+        const readRows = () => {
             const num = (v) => v !== undefined && v !== '' && !isNaN(Number(v)) ? Number(v) : '';
-            const rows = overlay.querySelector('#pb-paste-text').value.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(l => {
+            return overlay.querySelector('#pb-paste-text').value.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(l => {
                 const parts = l.split(/\t|,|，/).map(x => x.trim());
                 if (this.panelQ) return { label: parts[0] || '', pq: parts[1] || '', answer: parts[2] || '', pts: num(parts[3]) };
                 if (parts.length < 2) return { label: '', answer: parts[0], pts: '' };
                 const pts = parts[2] !== undefined && parts[2] !== '' && !isNaN(Number(parts[2])) ? Number(parts[2]) : '';
                 return { label: parts[0], answer: parts[1], pts };
             }).filter(r => r && (r.label || r.answer || r.pq));
+        };
+        this.keepPaste(overlay, 'pb-list', '枚', () => readRows().length, close);
+        overlay.querySelector('#pb-paste-ok').onclick = () => {
+            const rows = readRows();
             if (!rows.length) { window.App.Dialog.alert(this.panelQ ? '「表[タブ]問題文[タブ]答え」の行が見つかりませんでした' : '「表の問題[タブ]答え」の行が見つかりませんでした'); return; }
             if (overlay.querySelector('#pb-paste-replace').checked) list.innerHTML = '';
             else list.querySelectorAll('.pb-row').forEach(r => { if (!r.querySelector('.pb-label').value.trim() && !r.querySelector('.pb-answer').value.trim()) r.remove(); });
             rows.forEach(r => this.addRow(list, r));
             window.App.Ui.showToast(`${rows.length}枚のパネルを追加しました`);
+            this.dropPaste();
             close();
         };
     },

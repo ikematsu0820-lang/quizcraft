@@ -61,6 +61,7 @@ run viewer_reveal
 run rules_tab
 run edit_fields
 run bulk_edit
+run bulk_close "聞く: 追加していない問題 2問.* やめる: 開=true 文字=true | 残す: 開=false 問=0 | 戻る: true .* 追加: 開=false 問=2 .* 追加せずに保存: 問=1 未保存=false .* 追加: 問=3 home .* 入った=2 | 欄=「」"
 run panel_paste_reopen "reopened: 3 filled"
 run panel_tabs "cell has pbg-cell has on"
 run assoc_drag_pc "4を上へ: 1圧 基 見,2形 語,3詞,4擬 態 的 保存=圧 基 見,形 語,詞,擬 態 的 \| 1を3へ: 1形 語,2詞,3圧 基 見,4擬 態 的"
