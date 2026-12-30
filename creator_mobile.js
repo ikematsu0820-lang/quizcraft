@@ -1302,6 +1302,14 @@ App.CreatorInput = {
         return list.filter(el => !el.matches('[data-rvq], .rv-notebox *'));
     },
 
+    // 改行を入れられる欄（問題文・パネルの1マスの問題文）。パネルの #question-text は盤のタイトルなので1行
+    isQuestionField: function (el) {
+        if (!el || !el.matches) return false;
+        if (el.matches('.pb-pq, .pbq-q')) return true;
+        const PB = window.App.PanelBoard;
+        return el.id === 'question-text' && !(PB && (PB.board || PB.numbered));
+    },
+
     onKeyDown: function (e) {
         if (e.key === 'Tab' && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && !e.isComposing) {
             const view0 = document.getElementById('creator-view');
@@ -1316,6 +1324,8 @@ App.CreatorInput = {
             return;
         }
         if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229) return;
+        // Shift+Enter の改行は問題文だけ（選択肢・正解・見出しは1行 — 2026-12-30 持ち主）
+        if (e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && !this.isQuestionField(e.target) && this.fields().includes(e.target)) { e.preventDefault(); return; }
         if (e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return; // Ctrl+Enter は追加（creator_desktop.js）
         const view = document.getElementById('creator-view');
         if (!view || view.classList.contains('hidden')) return;

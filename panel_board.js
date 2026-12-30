@@ -1887,10 +1887,11 @@ App.PanelBoard = {
             const cs = getComputedStyle(card);
             const w = (card.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) / k;
             const h = (card.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)) / k * (img ? 0.5 : 1) - (img ? 3 : 0); // 画像は枠の半分まで＋すき間 3（読み込み前でも同じに見積もる。画像が低い時も字は半分に収める）
-            const L = Math.max(1, [...txt.textContent].reduce((n, ch) => n + (/[ -~｡-ﾟ]/.test(ch) ? 0.55 : 1), 0));
-            let f = 0;
-            for (let n = 1; n <= 16; n++) f = Math.max(f, Math.min(w * 0.94 / Math.ceil(L / n), h / (n * 1.35)));
-            f = Math.min(f, 12);
+            // 改行で分けた行ごとに字数を数え、各行が何行に折れるかを足して、枠に収まる一番大きな字を探す（2026-12-30 持ち主「改行できるといいんだけど」）
+            const Ls = txt.textContent.split('\n').map(l => Math.max(1, [...l].reduce((n, ch) => n + (/[ -~｡-ﾟ]/.test(ch) ? 0.55 : 1), 0)));
+            const fits = (f) => Ls.reduce((n, L) => n + Math.max(1, Math.ceil(L * f / (w * 0.94))), 0) * f * 1.35 <= h;
+            let f = 12;
+            if (!fits(f)) { let lo = 0.5, hi = 12; for (let i = 0; i < 12; i++) { const m = (lo + hi) / 2; if (fits(m)) lo = m; else hi = m; } f = lo; }
             txt.style.fontSize = `${f.toFixed(2)}cqh`;
             // 見積もりより字が広い時は、はみ出した分だけ小さく（測るのは1回）
             const room = h * k, hh = txt.offsetHeight;
