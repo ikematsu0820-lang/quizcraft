@@ -24,6 +24,8 @@ window.App.Creator = {
     resetPanels: function () {
         this.editSubTab = 'home';
         this.rulesSubTab = 'main';
+        this._bulkDraft = {}; // まとめ作成の書きかけ（別のセットへ持ち込まない）
+        this._bulkSkip = null;
         const D = window.App.CreatorDesktop;
         if (D && D.syncBulk) try { D.syncBulk(); } catch (e) { /* noop */ }
     },
@@ -374,6 +376,8 @@ window.App.Creator = {
     // 保存・読み込みした時から変わっていれば「保存されていない状態」と
     // みなす。保存済みのセットを開いて何も変えずに戻る時は確認しない。
     hasUnsavedWork: function () {
+        const bp = this.bulkPending();
+        if (bp && bp.n && bp.text !== this._bulkSkip) return true; // まとめ作成に貼って、まだ追加していない
         const qs = window.App.Data.createdQuestions || [];
         const qTextEl = document.getElementById('question-text');
         const qText = qTextEl ? qTextEl.value.trim() : '';
@@ -3052,6 +3056,48 @@ window.App.Creator = {
         return (this._bulkSpecs[t.specKey] || {}).memo || '';
     },
 
+    // まとめ作成の書きかけ — 閉じる・描き直す・追加と編集を切り替える、のどれでも消さない（2026-12-31 持ち主
+    //   「貼り付けた後、右上の閉じるを押して保存できないまま閉じた」）。追加した分だけ消える
+    _bulkDraft: {},   // { 形式: 書く欄の文字, 'edit:形式': { base: 開いた時の文字, text } }。盤面の貼り付け（panel_board.js）も同じ所
+    _bulkSkip: null,  // 「追加せずに保存」を選んだ文字（同じ文字でもう聞かない）
+    bulkPending: function () {
+        const t = this._bulkTarget();
+        if (!t) return null;
+        const ed = this._bulkDraft['edit:' + t.specKey];
+        const edit = this._bulkMode === 'edit' && !!ed && ed.text !== ed.base;
+        const text = edit ? ed.text : (this._bulkDraft[t.specKey] || '');
+        if (!text.trim()) return null;
+        const r = this.parseBulkText(text, t);
+        return { edit, text, n: r.items.length, skipped: r.skipped };
+    },
+    // 追加（置き換え）していない問題があれば聞く。true なら先へ進む（saving: 保存の前／なければ閉じる前）
+    settleBulk: async function (saving) {
+        const p = this.bulkPending();
+        if (!p || (saving && (!p.n || p.text === this._bulkSkip))) return true;
+        if (!p.n && !p.edit) { window.App.Ui.showToast('書きかけを残しました'); return true; }
+        const tail = saving ? '保存' : '閉じる';
+        const pick = await window.App.Dialog.choose(p.edit ? '置き換えていない編集' : `追加していない問題 ${p.n}問${p.skipped ? `（読めない所 ${p.skipped}件）` : ''}`, [
+            ...(p.n ? [{ label: p.edit ? `${p.n}問に置き換える` : `${p.n}問を追加`, value: 'put', kind: 'ok' }] : []),
+            { label: p.edit ? `編集を消して${tail}` : saving ? '追加せずに保存' : '書きかけを残して閉じる', value: 'leave', kind: 'danger' },
+            { label: 'やめる', value: null, kind: 'plain' },
+        ]);
+        if (!pick) return false;
+        if (pick === 'leave') {
+            if (p.edit) { delete this._bulkDraft['edit:' + this._bulkTarget().specKey]; this._bulkMode = 'add'; this.renderBulkPanel(); }
+            else if (saving) this._bulkSkip = p.text;
+            else window.App.Ui.showToast('書きかけを残しました');
+            return true;
+        }
+        this._bulkMode = p.edit ? 'edit' : 'add';
+        this.renderBulkPanel(); // 閉じた後の保存では書く欄が無いことがある
+        if (p.edit) return !!(await this.runBulkEdit());
+        this.runBulkAdd();
+        return true;
+    },
+    closeBulkPc: async function () {
+        if (await this.settleBulk()) document.getElementById('creator-edit-subtab-home-btn')?.click();
+    },
+
     renderBulkPanel: function () {
         const panel = document.getElementById('creator-bulk-panel');
         if (!panel) return;
@@ -3102,13 +3148,15 @@ ${this._bulkMemo(target)}"></textarea>
             <div id="creator-bulk-preview" class="bulk-preview"></div>
             <button type="button" id="creator-bulk-add-btn" class="bulk-add" disabled>${editMode ? 'この内容で置き換える' : 'まとめて追加'}</button>
         `;
-        panel.querySelector('#bulk-pc-close')?.addEventListener('click', () => document.getElementById('creator-edit-subtab-home-btn')?.click());
+        panel.querySelector('#bulk-pc-close')?.addEventListener('click', () => this.closeBulkPc());
         panel.querySelectorAll('.bulk-mode-btn').forEach(b => { b.onclick = () => { this._bulkMode = b.dataset.mode; this.renderBulkPanel(); }; });
         // 書いている間に「何問として読めるか」を出す
         const ta = panel.querySelector('#creator-bulk-input');
         const pv = panel.querySelector('#creator-bulk-preview');
         const addBtn = panel.querySelector('#creator-bulk-add-btn');
+        const base = editMode ? this.bulkSerialize(mine.map(x => x.q), target) : '';
         ta.oninput = () => {
+            if (editMode) this._bulkDraft['edit:' + target.specKey] = { base, text: ta.value }; else this._bulkDraft[target.specKey] = ta.value;
             const r = this.parseBulkText(ta.value, target);
             addBtn.disabled = !r.items.length;
             if (!editMode) addBtn.textContent = 'まとめて追加';
@@ -3130,7 +3178,10 @@ ${this._bulkMemo(target)}"></textarea>
                 pv.appendChild(d);
             }
         };
-        if (editMode) { ta.value = this.bulkSerialize(mine.map(x => x.q), target); ta.oninput(); }
+        // 書きかけを戻す。編集の方は、その間に問題が変わっていたら今の問題から
+        const kept = this._bulkDraft[(editMode ? 'edit:' : '') + target.specKey];
+        ta.value = editMode ? (kept && kept.base === base ? kept.text : base) : (kept || '');
+        if (ta.value) ta.oninput();
         panel.querySelector('#creator-bulk-add-btn').onclick = () => (editMode ? this.runBulkEdit() : this.runBulkAdd());
     },
 
@@ -3196,12 +3247,14 @@ ${this._bulkMemo(target)}"></textarea>
         removed.map(x => x.i).sort((a, b) => b - a).forEach(i => qs.splice(i, 1));
         if (this.editingIndex !== null) this.resetForm();
         this._bulkMode = 'add';
+        delete this._bulkDraft['edit:' + target.specKey];
         this.renderList();
         this.renderBulkPanel();
         window.App.Ui.showToast(`${items.length}問に置き換えました`);
         // スマホ: パネルを閉じて、直した問題の一覧を見せる
         const M = window.App.CreatorMobile;
         if (M && M.isMobile && M.isMobile() && M._sheet === 'bulk') { M.closeSheet(); if (M.screen === 'edit') M.showList(); }
+        return true;
     },
 
     // まとめて追加の読み取り
@@ -3210,12 +3263,12 @@ ${this._bulkMemo(target)}"></textarea>
     //   次の行から選択肢／答え。行頭の「*」「＊」が正解の印）
     parseBulkText: function (text, target) {
         const spec = this._bulkSpecs[target.specKey];
-        const out = { items: [], skipped: 0, noAnswer: 0 };
+        const out = { items: [], skipped: 0, noAnswer: 0, left: '' }; // left: 読めなかった所の文字
         const raw = String(text || '').replace(/\r/g, '');
         if (raw.includes('\t')) {
             raw.split('\n').map(l => l.trim()).filter(l => l).forEach(line => {
                 const parsed = spec.parseLine(line.split('\t').map(x => x.trim()), this);
-                if (parsed) out.items.push(parsed); else out.skipped++;
+                if (parsed) out.items.push(parsed); else { out.skipped++; out.left += (out.left ? '\n' : '') + line; }
             });
             this._bulkRankPick(out.items, target);
             return out;
@@ -3252,7 +3305,7 @@ ${this._bulkMemo(target)}"></textarea>
                     if (ans) parsed = { q, correct: [ans] }; else { parsed = { q, correct: [] }; out.noAnswer++; }
                 }
             }
-            if (parsed) out.items.push(parsed); else out.skipped++;
+            if (parsed) out.items.push(parsed); else { out.skipped++; out.left += (out.left ? '\n\n' : '') + lines.join('\n'); }
         });
         this._bulkRankPick(out.items, target);
         return out;
@@ -3274,7 +3327,7 @@ ${this._bulkMemo(target)}"></textarea>
         const spec = this._bulkSpecs[target.specKey];
 
         if (!textarea.value.trim()) return;
-        const { items, skipped } = this.parseBulkText(textarea.value, target);
+        const { items, skipped, left } = this.parseBulkText(textarea.value, target);
         let added = 0;
         items.forEach(parsed => {
             window.App.Data.createdQuestions.push({
@@ -3290,16 +3343,15 @@ ${this._bulkMemo(target)}"></textarea>
         });
 
         if (added > 0) {
-            textarea.value = '';
-            const pv = document.getElementById('creator-bulk-preview');
-            if (pv) pv.textContent = '';
+            textarea.value = left; // 読めなかった所は欄に残す（前は一緒に消えていた）
+            if (textarea.oninput) textarea.oninput();
             this.renderList();
             document.getElementById('creator-q-type').disabled = true;
             document.getElementById('creator-q-subtype').disabled = true;
             document.getElementById('creator-type-locked-msg').classList.remove('hidden');
         }
 
-        const msg = skipped > 0 ? `${added}件追加しました（${skipped}件は形式不正のためスキップ）` : `${added}件追加しました`;
+        const msg = skipped > 0 ? `${added}問を追加しました（読めない${skipped}件は欄に残っています）` : `${added}問を追加しました`;
         window.App.Ui.showToast(msg);
     },
 
@@ -3459,6 +3511,8 @@ ${this._bulkMemo(target)}"></textarea>
 
     save: async function () {
         if (this._saving) { window.App.Ui.showToast('保存しています…'); return; }
+        // まとめ作成に貼ったまま保存を押した時は、入れるかどうかを先に聞く
+        if (!(await this.settleBulk(true))) { this._leaveAfterSave = false; return; }
         this._saving = true;
         // 長くかかる時も、終わるまで「保存しています」を出し続ける（お知らせは3秒で消えるので、前は8秒の1回きりで
         //   あとは何も出ず、終わらないように見えた 2026-12-26）
