@@ -1340,7 +1340,7 @@ body.cs-popping { overflow: hidden; }
 .csp-blk .csp-f:has(+ .csp-fpts) { flex: 1 1 0; min-width: 0; }
 .csp-blk .csp-fpts { flex: 0 0 72px; }
 .csp-blk .csp-fpts > span { display: none; }
-.csp-blk .csp-fpts > input { flex: 0 0 72px; width: 72px; }
+.csp-blk .csp-fpts > input { flex: 0 0 72px; width: 72px; align-self: stretch; height: auto; } /* 正解の欄と同じ高さ */
 /* パネル・カードの表は下の端（キーボードの真上）まで伸ばし、後ろの画面を透かさない。短い表（択一など）は中身の高さのまま */
 #cs-pop:has(.csp-items) { padding-bottom: 0; }
 #cs-pop .csp-card:has(.csp-items) { height: 100%; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
