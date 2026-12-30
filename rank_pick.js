@@ -662,7 +662,7 @@ App.RankPick = {
     //   同じ問題を解答者が順番に予想し、そのたびに何ヒット何ブローかを全員に見せる（モニター・司会者・解答者）
     //   最初に全部ヒットした人の勝ち。後の人ほど前の結果を使える
     //   データは今までの players/{id}/hbLog（'答え:ヒット:ブロー'、司会者の「飛ばす」は '-:0:0'）だけ。
-    //   順番は参加した順（players のキーの順）。番は「出した数の合計」から決める（部屋に新しい場所を作らない）
+    //   順番は参加した順（players のキーの順）。司会者が変えた時は status/hbOrder（hbState の上）
     //   進めるのは司会者（2026-12-27 持ち主「解答者の方で勝手に進んでいって、出題者に何の権限もなかった」）:
     //     解答者が送ると '答え:?:?'（発表待ち）。司会者の「結果を出す」で全員にヒット・ブローが出て、そのまま次の人の番
     //   前の予想は記号（B A F C）で出す — 名前だと「…」で切れて、前の結果から読めなかった（同じ日）
@@ -678,28 +678,126 @@ App.RankPick = {
         const l = p && p.hbLog;
         return Array.isArray(l) ? l.filter(x => x != null) : (l && typeof l === 'object' ? Object.values(l) : []);
     },
-    hbState: function (q, conf, players) {
+    // 答える順番（2026-12-30 持ち主「並び順を変えれるようにしたい」）— 司会者が決めて rooms/{id}/status/hbOrder に置く
+    //   { base: 次の問題から使う順, qk: どの問題の途中の変更か, start: その問題を始めた時の順, segs: [{ ids, at, who }] }
+    //   途中で変えた時は「今の番の人はそのまま、次の人から新しい順」（at = それまでに済んだ番の数、who = その時の番の人）
+    //   決めていない時は今までどおり参加した順（players のキーの順）
+    hbKey: function (q) { return `${(q && q.q) || ''}|${((q && q.c) || []).map(String).slice().sort().join('/')}`; }, // 選択肢を混ぜても同じ
+    hbState: function (q, conf, players, ord) {
         const ps = players || {};
-        const order = Object.keys(ps).filter(k => ps[k] && ps[k].name && ps[k].isAlive !== false).sort();
-        const N = Math.max(1, Math.min(this.countOf(q, conf), (q.c || []).length || 1));
+        const alive = Object.keys(ps).filter(k => ps[k] && ps[k].name && ps[k].isAlive !== false).sort();
+        const norm = (ids) => { const l = (Array.isArray(ids) ? ids : []).filter((k, i, a) => alive.includes(k) && a.indexOf(k) === i); return l.concat(alive.filter(k => !l.includes(k))); };
+        const o = ord && typeof ord === 'object' ? ord : {};
+        const sameQ = !!q && o.qk === this.hbKey(q);
+        let order = norm(sameQ && o.start ? o.start : o.base);
+        const segs = sameQ && o.segs ? (Array.isArray(o.segs) ? o.segs : Object.values(o.segs)).filter(x => x && Array.isArray(x.ids)).sort((a, b) => (a.at || 0) - (b.at || 0)) : [];
+        const N = q ? Math.max(1, Math.min(this.countOf(q, conf), (q.c || []).length || 1)) : 1;
         const max = this.val(conf, 'rpHbMax');
         const logs = {};
-        order.forEach(k => { logs[k] = this.hbList(ps[k]).map(x => this.hbParse(x)); });
-        const rows = [];
-        const R = Math.max(0, ...order.map(k => logs[k].length));
-        for (let r = 0; r < R; r++) order.forEach(k => { if (logs[k][r]) rows.push({ pid: k, name: ps[k].name, n: r + 1, ...logs[k][r] }); });
-        const winRow = rows.find(x => !x.skip && !x.pend && x.hit === N) || null;
-        const pend = winRow ? null : (rows.find(x => x.pend) || null); // 発表待ちの予想（司会者が結果を出すまで、番はその人のまま）
-        const done = rows.filter(x => !x.pend).length;
-        let cur = null;
-        if (pend) cur = pend.pid;
-        else if (!winRow && order.length) {
-            for (let j = 0; j < order.length; j++) {
-                const k = order[(done + j) % order.length];
-                if (!(max > 0 && logs[k].length >= max)) { cur = k; break; }
-            }
+        alive.forEach(k => { logs[k] = this.hbList(ps[k]).map(x => this.hbParse(x)); });
+        // 番を頭から順にたどって、だれの何回目かを決める（途中で順番を変えても、前の記録はその時の順のまま）
+        const used = {}, rows = [];
+        let pos = 0, done = 0, si = 0, cur = null, pend = null, winRow = null;
+        for (let guard = 0; guard < 5000 && order.length; guard++) {
+            while (si < segs.length && (segs[si].at || 0) <= done) { order = norm(segs[si].ids); const w = order.indexOf(segs[si].who); pos = w >= 0 ? w : 0; si++; }
+            let k = null, j = 0;
+            for (; j < order.length; j++) { const c = order[(pos + j) % order.length]; if (!(max > 0 && (used[c] || 0) >= max)) { k = c; break; } }
+            if (k === null) break; // 全員の回数切れ
+            const e = logs[k][used[k] || 0];
+            pos = (pos + j) % order.length;
+            if (!e) { cur = k; break; }
+            used[k] = (used[k] || 0) + 1;
+            const row = { pid: k, name: ps[k].name, n: used[k], ...e };
+            rows.push(row);
+            if (e.pend) { pend = row; cur = k; break; }
+            if (!e.skip && e.hit === N) { winRow = row; break; }
+            done++;
+            pos = (pos + 1) % order.length;
         }
-        return { order, rows, N, logs, pend, win: winRow ? winRow.pid : null, winName: winRow ? winRow.name : '', cur, curName: cur ? ps[cur].name : '' };
+        if (winRow) cur = null;
+        // たどれなかった記録（順番の外で届いたもの）も消さずに後ろへ
+        alive.forEach(k => logs[k].slice(used[k] || 0).forEach((e, i) => rows.push({ pid: k, name: ps[k].name, n: (used[k] || 0) + i + 1, ...e })));
+        return { order, rows, N, logs, done, pend, win: winRow ? winRow.pid : null, winName: winRow ? winRow.name : '', cur, curName: cur ? ps[cur].name : '' };
+    },
+    // 司会者: 答える順番を書く。予想が始まる前は頭から新しい順、始まった後は今の番の人のまま次から新しい順
+    hbOrdSave: function (ids, q) {
+        const code = window.App.State.currentRoomId;
+        if (!code || !window.db) return;
+        const D = window.App.Data || {};
+        const o = this._hbOrd || {};
+        const conf = D.currentConfig || {};
+        let val;
+        if (q && this.hbTurnOn(conf, q)) {
+            const st = this.hbState(q, conf, D.players || {}, o);
+            const qk = this.hbKey(q);
+            const sameQ = o.qk === qk;
+            if (!st.rows.length) val = { base: ids, qk, start: ids, segs: null };
+            else {
+                const old = sameQ && o.segs ? (Array.isArray(o.segs) ? o.segs : Object.values(o.segs)) : [];
+                val = { base: ids, qk, start: sameQ && o.start ? o.start : (o.base || null), segs: old.concat({ ids, at: st.done, who: st.cur || '' }) };
+            }
+        } else val = { base: ids, qk: '', start: null, segs: null };
+        this._hbOrd = val; // 書いた後の値が戻るまでの間も、新しい順で描く
+        window.db.ref(`rooms/${code}/status/hbOrder`).set(val);
+    },
+    // 司会者の端末で答える順番を見張る（部屋が変わったら付け直す）
+    hbOrdWatch: function () {
+        const code = window.App.State.currentRoomId;
+        if (!code || !window.db) return;
+        if (this._hbOrdW && this._hbOrdW.code === code) return;
+        if (this._hbOrdW) { try { this._hbOrdW.ref.off('value', this._hbOrdW.cb); } catch (e) { /* noop */ } }
+        this._hbOrd = null;
+        const ref = window.db.ref(`rooms/${code}/status/hbOrder`);
+        const cb = ref.on('value', snap => {
+            this._hbOrd = snap.val() || null;
+            try { this.hostHb(); this.hostHbOrderSetup(); } catch (e) { console.warn('hb order', e); }
+        });
+        this._hbOrdW = { code, ref, cb };
+    },
+    // ヒット＆ブローの「順番」のセットか（作る画面で「順番」を選べるのはヒット＆ブローだけのセット）
+    hbTurnSet: function (conf, qs) {
+        return (qs || []).some(q => this.hbTurnOn(conf, q));
+    },
+    // 答える順番の行（▲▼）— 第1問の前の画面（多答の「答える順番を決める」と同じ見た目、確定なし）と、問題の途中の「順番」で使う
+    hbOrderRows: function (list, ids, players, onMove) {
+        const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        list.innerHTML = ids.map((pid, i) => `<div class="tos-row"><div class="tos-num">${i + 1}</div><div class="tos-name">${esc((players[pid] || {}).name || '---')}</div><div class="tos-move"><button type="button" class="tos-mv" data-i="${i}" data-d="-1" aria-label="上へ"${i === 0 ? ' disabled' : ''}>▲</button><button type="button" class="tos-mv" data-i="${i}" data-d="1" aria-label="下へ"${i === ids.length - 1 ? ' disabled' : ''}>▼</button></div></div>`).join('');
+        list.querySelectorAll('.tos-mv').forEach(b => { b.onclick = (e) => {
+            e.stopPropagation();
+            const i = Number(b.dataset.i), j = i + Number(b.dataset.d);
+            if (j < 0 || j >= ids.length) return;
+            const next = ids.slice(); [next[i], next[j]] = [next[j], next[i]];
+            onMove(next);
+        }; });
+    },
+    shuffleIds: function (ids) {
+        const a = ids.slice();
+        for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+        return a;
+    },
+    // 第1問の前（タイトル表示の段）: 答える順番を決める。確定は無く、並べた順がそのまま使われる（2026-12-30 持ち主「全部はい」）
+    hostHbOrderSetup: function () {
+        const S = window.App.Studio;
+        const D = window.App.Data || {};
+        const conf = D.currentConfig || {};
+        let box = document.getElementById('hb-order-setup');
+        const on = S && this.hbTurnSet(conf, D.studioQuestions) && S.currentStepId === 0 && (window.App.State.currentQIndex || 0) === 0;
+        if (!on) { if (box) box.remove(); return; }
+        this.hbOrdWatch();
+        const players = D.players || {};
+        const ids = this.hbState(null, conf, players, this._hbOrd).order;
+        const main = document.getElementById('btn-phase-main');
+        if (!box) {
+            box = document.createElement('div');
+            box.id = 'hb-order-setup';
+            box.className = 'tos';
+            const at = document.querySelector('.simple-player-section');
+            if (at) at.parentNode.insertBefore(box, at); else if (main) main.parentNode.insertBefore(box, main.nextSibling); else return;
+        }
+        if (!ids.length) { box.innerHTML = '<div class="tos-title">答える順番を決める</div><div class="tos-empty">参加者 0人</div>'; return; }
+        box.innerHTML = '<div class="tos-title">答える順番を決める</div><div class="tos-list"></div><div class="tos-foot"><button type="button" class="tos-shuffle">ランダム</button></div>';
+        this.hbOrderRows(box.querySelector('.tos-list'), ids, players, (next) => this.hbOrdSave(next, null));
+        box.querySelector('.tos-shuffle').onclick = () => this.hbOrdSave(this.shuffleIds(ids), null);
     },
     // 予想の並びを記号で（'CAD' → 'C A D'）。候補は記号つきで見えているので、名前は出さない（切れずに読める）
     hbText: function (q, ans) {
@@ -717,7 +815,7 @@ App.RankPick = {
         const players = D.players || {};
         const code = window.App.State.currentRoomId;
         if (!q || !code || !this.hbTurnOn(conf, q)) return;
-        const st = this.hbState(q, conf, players);
+        const st = this.hbState(q, conf, players, this._hbOrd);
         if (!st.pend) return;
         const list = this.hbList(players[st.pend.pid]);
         let i = list.length - 1;
@@ -763,11 +861,23 @@ App.RankPick = {
         const wrap = document.querySelector('#host-control-view .console-card-wrapper');
         if (!wrap) return;
         if (!el) { el = document.createElement('div'); el.id = 'hs-hb-turn'; wrap.appendChild(el); }
-        const st = this.hbState(q, conf, players || D.players);
+        this.hbOrdWatch();
+        const ps = players || D.players || {};
+        const st = this.hbState(q, conf, ps, this._hbOrd);
         const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-        el.innerHTML = `<div class="hs-label">${st.win ? `当たり ${esc(st.winName)}` : st.pend ? `${esc(st.curName)} さんの予想` : st.cur ? `${esc(st.curName)} さんの番` : st.order.length ? '全員の回数切れ' : '参加者なし'}${!st.win && st.cur && !st.pend ? '<button type="button" class="hb-skip">飛ばす</button>' : ''}</div>`
+        // 「順番」: 答える順番を途中でも変えられる（今の番の人はそのまま、次の人から新しい順 — 2026-12-30 持ち主「全部はい」）
+        const canOrd = !st.win && st.order.length > 1;
+        const ordOpen = canOrd && this._hbOrdOpen === this.hbKey(q);
+        el.innerHTML = `<div class="hs-label">${st.win ? `当たり ${esc(st.winName)}` : st.pend ? `${esc(st.curName)} さんの予想` : st.cur ? `${esc(st.curName)} さんの番` : st.order.length ? '全員の回数切れ' : '参加者なし'}${canOrd ? `<button type="button" class="hb-ord${ordOpen ? ' on' : ''}">${ordOpen ? '閉じる' : '順番'}</button>` : ''}${!st.win && st.cur && !st.pend ? '<button type="button" class="hb-skip">飛ばす</button>' : ''}</div>`
+            + (ordOpen ? '<div class="hb-ord-box"><div class="tos-list"></div><div class="tos-foot"><button type="button" class="tos-shuffle">ランダム</button></div></div>' : '')
             + `<div class="hb-rows">${st.rows.slice().reverse().map(r => `<div class="${r.pid === st.win && r.hit === st.N ? 'win' : ''}${r.pend ? ' pend' : ''}"><span>${esc(r.name)}</span><i${r.skip ? '' : ' class="hb-ab"'}>${r.skip ? 'パス' : esc(this.hbText(q, r.ans))}</i><b>${this.hbResult(r, st.N)}</b></div>`).join('')}</div>`;
         this._hbBtn(!!st.pend);
+        const ob = el.querySelector('.hb-ord');
+        if (ob) ob.onclick = () => { this._hbOrdOpen = ordOpen ? null : this.hbKey(q); this.hostHb(players); };
+        if (ordOpen) {
+            this.hbOrderRows(el.querySelector('.hb-ord-box .tos-list'), st.order, ps, (next) => { this.hbOrdSave(next, q); this.hostHb(players); });
+            el.querySelector('.hb-ord-box .tos-shuffle').onclick = () => { this.hbOrdSave(this.shuffleIds(st.order), q); this.hostHb(players); };
+        }
         const sk = el.querySelector('.hb-skip');
         if (sk) sk.onclick = () => {
             const code = window.App.State.currentRoomId;
@@ -797,7 +907,7 @@ App.RankPick = {
         let pick = [];
         // 順番のヒット＆ブロー: 全員の予想を見て、自分の番だけ送れる（部屋の参加者を見張る。描き直し・画面が消えたら外す）
         const turn = mode === 'hb' && this.hbTurnOn(rc, q);
-        if (this._hbWatch) { try { this._hbWatch.ref.off('value', this._hbWatch.cb); } catch (e) { /* noop */ } this._hbWatch = null; }
+        if (this._hbWatch) { try { this._hbWatch.ref.off('value', this._hbWatch.cb); } catch (e) { /* noop */ } try { if (this._hbWatch.oref) this._hbWatch.oref.off('value', this._hbWatch.ocb); } catch (e) { /* noop */ } this._hbWatch = null; }
         let ts = null; // 今の番・全員の予想（hbState）
         // 予想: 券種（問題で1つに決まっていなければ、解答者が選ぶ）
         const allowed = this.betsOf(q);
@@ -1032,16 +1142,22 @@ App.RankPick = {
         };
         const submitRank = (ans) => { if (typeof submitAnswer === 'function') submitAnswer(roomId, playerId, ans); };
         if (turn && window.db && roomId) {
+            // 参加者の記録と、司会者が決めた答える順番（status/hbOrder）の両方を見張る
             const ref = window.db.ref(`rooms/${roomId}/players`);
-            const cb = ref.on('value', snap => {
-                if (!box.isConnected) { ref.off('value', cb); if (this._hbWatch && this._hbWatch.cb === cb) this._hbWatch = null; return; }
-                ts = this.hbState(q, rc, snap.val() || {});
+            const oref = window.db.ref(`rooms/${roomId}/status/hbOrder`);
+            let lastPs = null, ord = null;
+            const calc = () => {
+                if (!lastPs) return;
+                ts = this.hbState(q, rc, lastPs, ord);
                 const mine = (ts.logs[playerId] || []);
                 hb.log = mine.map(g => ({ ans: g.ans, hit: g.hit, blow: g.blow }));
                 hb.done = !!ts.win || outOfTries();
                 paint();
-            });
-            this._hbWatch = { ref, cb };
+            };
+            const gone = () => { if (box.isConnected) return false; ref.off('value', cb); oref.off('value', ocb); if (this._hbWatch && this._hbWatch.cb === cb) this._hbWatch = null; return true; };
+            const cb = ref.on('value', snap => { if (gone()) return; lastPs = snap.val() || {}; calc(); });
+            const ocb = oref.on('value', snap => { if (gone()) return; ord = snap.val() || null; calc(); });
+            this._hbWatch = { ref, cb, oref, ocb };
         }
         paint();
     },
