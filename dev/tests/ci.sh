@@ -102,12 +102,12 @@ WRITE=1 SEQ=ok,ok,ok CASE=assocw CONF='{"mode":"normal"}' run turn_skip "あな�
 # 多答（口頭）は遊ぶ時もパネルの1対多のマス目（2026-12-29 持ち主）— 司会は答えのマスを押して判定
 STEPS=14 SEQ=ng,a0,a0,ng,a0 CASE=multi CONF='{"gameType":"survival","survivalLives":1}' run turn_skip "6 あなた さんの解答を判定 .*A（仮）:0脱落 B（仮）:1脱落"
 STEPS=6 SEQ=ng,a0 CASE=multi CONF='{"mode":"nominate"}' run turn_skip "4 答える人を指名 .*不正解 指名待ち"
-STEPS=6 SEQ=a0,show CASE=multi CONF='{"mode":"turn"}' run turn_skip "5  | 最終結果へ .*A（仮）:1 B（仮）:1 あなた:1"
+STEPS=6 SEQ=a0,show CASE=multi CONF='{"mode":"turn"}' run turn_skip "^5 「最終結果へ」.* | 最終結果へ .*A（仮）:1 B（仮）:1 あなた:1"
 # 手書きは答えが届くまで〇✕を出さない（2026-12-22 夜 — 前は書く前から押せた）。2周目もまだ書いていないので「正解を表示」だけ
 # NOBOTS=1 WRITE=1 STEPS=5 SEQ=a0,a0 CASE=multiw run turn_skip "4 「正解を表示」を押すと.*あなた:1 .*あなたの番"
 # NOBOTS=1 WRITE=1 STEPS=4 SEQ=a0,a0 CASE=multiw run turn_skip "^3 .*あなたの画面: .*解答済み 1 ????? 2 ????? 3 ?????"
 SEQ=ng,ok CASE=assoc CONF='{"mode":"nominate"}' run turn_skip "4 .*答える人を指名"
-SEQ=a0,a0,ng,a0 CASE=multi run turn_skip "6  | 最終結果へ .*A（仮）:2 B（仮）:1 あなた:0"
+SEQ=a0,a0,ng,a0 CASE=multi run turn_skip "^6 「最終結果へ」.* | 最終結果へ .*A（仮）:2 B（仮）:1 あなた:0"
 # 多答の早押しはパネル（1対多）になった。リハーサルの仮の参加者はパネルで早押ししないので、ここでは見ない（2026-12-29）
 # HOLD=30 WAIT=2600 SEQ=a0,ng,a0 CASE=multi CONF='{"mode":"buzz"}' run turn_skip "answering 解答者=- .*/lose.* 1 りんご [AB]（仮） 2 "
 KINDS=panel,pnom run trial_games "pnom 6 .*あなた:[123]0"
