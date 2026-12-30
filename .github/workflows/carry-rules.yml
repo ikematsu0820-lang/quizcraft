@@ -37,7 +37,7 @@ jobs:
       - name: 戻す
         if: always()
         run: |
-          mkdir -p scout && (cp dev/tests/out/log.txt dev/tests/out/ci.txt scout/ 2>/dev/null || true); cp dev/tests/out/cr-*.png scout/ 2>/dev/null || true
+          mkdir -p scout && (cp dev/tests/out/log.txt dev/tests/out/ci.txt scout/ 2>/dev/null || true); cp dev/tests/out/cn-*.png scout/ 2>/dev/null || true
           git config user.name "carry-rules" && git config user.email "carry-rules@users.noreply.github.com"
           git checkout --orphan "scout-${GITHUB_SHA::7}"
           git rm -rq --cached . && git add scout && git commit -qm "carry rules ${GITHUB_SHA::7}"
