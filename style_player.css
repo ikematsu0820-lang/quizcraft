@@ -1520,16 +1520,17 @@ body.buzz-flash::after {
 /* 参加中のクイズに戻るカード */
 #player-resume-card {
     position: fixed; left: 12px; right: 12px; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 8000;
-    max-width: 520px; margin: 0 auto; padding: 14px 16px; border-radius: 16px;
-    background: #0f172a; border: 2px solid #00e5ff; color: #fff; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    max-width: 520px; margin: 0 auto; padding: 14px 16px; border-radius: 14px; box-sizing: border-box;
+    background: #1c1c22; color: #e5e5e8; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
     animation: fadeInUp 0.3s ease-out;
 }
-#player-resume-card .resume-text { font-size: 0.9rem; line-height: 1.6; margin-bottom: 10px; }
-#player-resume-card .resume-text b { color: #00e5ff; font-size: 1.05rem; }
+#player-resume-card .resume-text { font-size: 14px; line-height: 1.6; margin-bottom: 10px; }
+#player-resume-card .resume-text b { color: #fff; font-size: 16px; font-weight: 500; }
 #player-resume-card .resume-actions { display: flex; gap: 8px; }
-#player-resume-card button { flex: 1; min-height: 46px; margin: 0; border-radius: 10px; font-weight: bold; font-size: 0.95rem; cursor: pointer; }
-#player-resume-card .resume-no { flex: 0 0 90px; background: transparent; border: 1px solid #475569; color: #cbd5e1; }
-#player-resume-card .resume-yes { background: linear-gradient(135deg, #00c6ff, #0072ff); border: none; color: #fff; }
+#player-resume-card button { flex: 1; min-height: 46px; margin: 0; border: none; border-radius: 8px; font-weight: 500; font-size: 16px; cursor: pointer; }
+#player-resume-card .resume-no { flex: 0 0 90px; background: #26262d; color: #e5e5e8; }
+#player-resume-card .resume-yes { background: var(--pl-gold, #c9a24a); color: #111; }
+#player-resume-card .resume-yes:disabled { opacity: 0.5; }
 
 /* 他の人が解答中 */
 .wait-answerer { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 0; }
