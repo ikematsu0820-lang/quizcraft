@@ -1,0 +1,37 @@
+# 作業用（dev・main には入れない）: claude/audit-m1230* に push すると 12/30 朝の直しの画面を撮り、claude/out-m1230-* に戻す
+name: M1230 audit
+on:
+  push:
+    branches: ['claude/audit-m1230*']
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Playwright を入れる
+        run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: 撮る
+        run: |
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          sleep 1
+          mkdir -p dev/tests/out/m1230
+          timeout 1200 node dev/tests/m1230_audit.js > dev/tests/out/m1230/log.txt 2>&1 || echo "EXIT $?" >> dev/tests/out/m1230/log.txt
+          if [ -f dev/tests/m1230_proto.css ]; then PROTO_CSS=m1230_proto.css timeout 1200 node dev/tests/m1230_audit.js >> dev/tests/out/m1230/log.txt 2>&1 || echo "EXIT2 $?" >> dev/tests/out/m1230/log.txt; fi
+          tail -40 dev/tests/out/m1230/log.txt
+          node dev/tests/ui_guard.js >> dev/tests/out/m1230/log.txt 2>&1 || true
+      - name: 撮った画面を戻す
+        if: always()
+        run: |
+          mkdir -p m1230out && cp -r dev/tests/out/m1230/. m1230out/
+          git config user.name "m1230-audit" && git config user.email "m1230-audit@users.noreply.github.com"
+          git checkout --orphan "m1230out-${GITHUB_SHA::7}"
+          git rm -rq --cached . && git add m1230out && git commit -qm "m1230 audit ${GITHUB_SHA::7}"
+          git push -q origin "HEAD:refs/heads/claude/out-m1230-${GITHUB_SHA::7}"
