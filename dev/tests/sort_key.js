@@ -12,6 +12,11 @@ const CASES = {
   sort: { conf: { mode: 'normal' }, qs: [{ type: 'sort', q: '古い順に', c: ['東京オリンピック（1回目）', '大阪万博（1回目）', '東海道新幹線の開業', '札幌オリンピック', '沖縄の本土復帰'], correct: 'CABED' }] },
   keiba: { conf: { mode: 'normal' }, qs: [{ type: 'sort', rp: 'bet', bets: ['tri'], q: '2026年ダービーの着順', c: ['ロブチェン', 'クロワデュノール', 'マスカレードボール', 'ミュージアムマイル', 'エリキング', 'ジョバンニ', 'ファウストラーゼン'], correct: 'BCAEDGF' }] },
 };
+// 答える順番（第1問の前の司会者の画面）: ヒット＆ブローの「順番」と、多答の「順番」（答える順番を決める）
+const PRE = {
+  hbpre: CASES.hb,
+  turnpre: { conf: { mode: 'turn' }, qs: [{ type: 'multi_oral', q: '日本の世界遺産', c: ['知床', '白神山地', '屋久島', '小笠原諸島'], correct: ['知床', '白神山地', '屋久島', '小笠原諸島'] }] },
+};
 const SEL = { host: '.tr-f-host' };
 (async () => {
   const b = await chromium.launch(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {});
@@ -37,6 +42,23 @@ const SEL = { host: '.tr-f-host' };
       await p.waitForTimeout(200);
       if (SHOTDIR) await p.screenshot({ path: `${OUT}/sk-${kind}-${w}.png`, clip: { x: 0, y: 0, width: w, height: h } }).catch(() => {});
       if (w === 390) out.push(kind + '=' + await fr.evaluate(() => [...document.querySelectorAll('#host-control-view .hc-choice')].map(r => [...r.children].map(x => x.textContent.trim()).filter(Boolean).slice(0, 2).join(' ')).join('/')));
+    }
+    await ctx.close();
+  }
+  for (const kind of SHOTDIR ? Object.keys(PRE) : []) {
+    const ctx = await b.newContext({ viewport: { width: 1920, height: 1080 } });
+    await ctx.addInitScript({ path: path.resolve(__dirname, '../fakefb.js') });
+    await ctx.route(/gstatic|googleapis\.com\/(?!css)|jsdelivr/, r => r.abort());
+    const p = await ctx.newPage();
+    p.on('pageerror', e => console.log('ERR', kind, e.message));
+    await p.goto(APP); await p.waitForTimeout(800);
+    await p.evaluate((cs) => { Math.random = () => 0.3; window.App.State.currentShowId = 'S'; window.App.Trial.begin(cs.conf, cs.qs); }, PRE[kind]);
+    await p.waitForTimeout(3500);
+    await p.addStyleTag({ content: '#trial-ov,#trial-ov *{transform:none!important;filter:none!important;contain:none!important} #trial-ov iframe.au{position:fixed!important;left:0!important;top:0!important;z-index:2147483647!important;visibility:visible!important}' });
+    for (const [w, h] of [[390, 844], [1280, 800]]) {
+      await p.evaluate(([sel, w, h]) => { const f = document.querySelector('#trial-ov ' + sel); f.classList.add('au'); f.style.setProperty('width', w + 'px', 'important'); f.style.setProperty('height', h + 'px', 'important'); }, [SEL.host, w, h]);
+      await p.waitForTimeout(900);
+      await p.screenshot({ path: `${OUT}/sk-${kind}-${w}.png`, clip: { x: 0, y: 0, width: w, height: h } }).catch(() => {});
     }
     await ctx.close();
   }
