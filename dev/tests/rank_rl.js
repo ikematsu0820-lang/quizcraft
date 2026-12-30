@@ -69,7 +69,7 @@ const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isM
   const t1 = await tiers();
   await p.evaluate(() => [...document.querySelectorAll('.rl-bet')].find(b => b.textContent.startsWith('秋田')).click()); await p.waitForTimeout(200);
   for (let i = 0; i < 2; i++) { await p.evaluate(() => document.querySelector('.rp-stake-b[data-d="1"]').click()); await p.waitForTimeout(80); }
-  const stake = await p.evaluate(() => `${document.querySelector('.rp-stake-v').textContent} ${document.querySelector('.rp-stake-x').textContent}`);
+  const stake = await p.evaluate(() => `${document.querySelector('.rp-stake-v').value} ${document.querySelector('.rp-stake-x').textContent}`);
   await p.screenshot({ path: `${OUT}/rank-rl-player.png` });
   await p.evaluate(() => [...document.querySelectorAll('#player-input-container button')].find(b => b.textContent.trim() === '送信').click()); await p.waitForTimeout(800);
   const res = await p.evaluate(async (room) => {

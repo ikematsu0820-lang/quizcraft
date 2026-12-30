@@ -5300,6 +5300,9 @@ App.Studio = {
                 <div class="st-line">${App.HostConsole ? App.HostConsole.statusHtml(p, App.Data.currentConfig || {}) : ''}</div>
             </div>`;
         }).join('') : '<div class="desk-none">まだ参加者がいません</div>';
+        // 得点を打っている間は描き直さない（ほかの人の解答が届くと、打ちかけの数が消える）。離れたら最後に届いた分で描く（host_console.js addScoreControls）
+        if (grid._typing) { grid._late = players; return; }
+        grid._late = null;
         // 中身が前と同じなら描き直さない（参加者の書き込みのたびに全員分を作り直していた）
         if (grid._html === html) return;
         grid._html = html;

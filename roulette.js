@@ -307,7 +307,7 @@ App.Roulette = {
                 if (this.groupOf(b, a) && b.tiers.some(t => t.groups.length > this.OPEN_MAX)) st.open = a;
                 paint();
             }; });
-            stk.querySelector('.rp-stake-v').textContent = String(st.v);
+            RP.showStake(stk, st.v);
             const x = st.pick && stake ? this.odds(rc, st.pick, q) : null;
             stk.querySelector('.rp-stake-x').textContent = RP.stakeText(st.v, x);
             wrap.hidden = st.done; stk.hidden = !stake || st.done; row.hidden = st.done;

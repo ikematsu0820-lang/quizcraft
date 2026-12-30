@@ -18,6 +18,7 @@ App.NumPad = {
 
     // 欄の見出し（行の左の文字）を探す
     labelOf: function (input) {
+        if (input.dataset.npLabel) return input.dataset.npLabel;
         const row = input.closest('.rp-row, .rule-row, label, .cs-field');
         const lab = row && row.querySelector('.rp-label, .rule-label, span');
         const t = lab && lab !== input ? (lab.textContent || '').trim() : '';
@@ -33,7 +34,7 @@ App.NumPad = {
         this._fresh = true;
         const dec = (parseFloat(input.step) || 1) < 1;
         const neg = input.min !== '' && parseFloat(input.min) < 0;
-        const unit = (input.closest('.rp-num') && input.closest('.rp-num').querySelector('.rp-num-unit')) ? input.closest('.rp-num').querySelector('.rp-num-unit').textContent : '';
+        const unit = input.dataset.npUnit || ((input.closest('.rp-num') && input.closest('.rp-num').querySelector('.rp-num-unit')) ? input.closest('.rp-num').querySelector('.rp-num-unit').textContent : '');
         const ov = document.createElement('div');
         ov.id = 'np-ov';
         const k = (v, cls, lab) => `<button type="button" class="np-k${cls ? ' ' + cls : ''}" data-k="${v}">${lab || v}</button>`;
