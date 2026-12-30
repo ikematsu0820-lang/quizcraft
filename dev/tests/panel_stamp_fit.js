@@ -51,7 +51,8 @@ const shot = (pg, o) => (process.env.SHOTDIR ? pg.screenshot(o) : null);
       const r = await m.evaluate(() => {
         const cells = [...document.querySelectorAll('.pbv-grid > .pbv-panel.stamped')];
         if (!cells.length) return '判なし';
-        const bad = cells.filter(c => { const cr = c.getBoundingClientRect(); return [...c.children].some(el => { const r = el.getBoundingClientRect(); return r.height > 0 && (r.top < cr.top - 1 || r.bottom > cr.bottom + 1); }) || c.scrollHeight > c.clientHeight + 1; });
+        // 欄がマスの外に出ていないか、字の欄が字の大きさより低く潰されていないか（前は表の字の欄が潰れて、字の上が切れていた）
+        const bad = cells.filter(c => { const cr = c.getBoundingClientRect(); return [...c.children].some(el => { const r = el.getBoundingClientRect(); const fs = parseFloat(getComputedStyle(el).fontSize); return r.height > 0 && (r.top < cr.top - 1 || r.bottom > cr.bottom + 1 || el.clientHeight + 1 < fs); }) || c.scrollHeight > c.clientHeight + 1; });
         return `判${cells.length} ${bad.length ? '切れる' + bad.length : '収まる'}`;
       });
       res.push(`${rows}x${cols} ${w} ${r}`);
