@@ -1,0 +1,19 @@
+/* 案の仮当て（撮影だけ） */
+/* A 盤を低く: マスの高さ 30→18px、すき間 4→3px */
+.csp-map { gap: 3px; margin: 2px 16px 8px; }
+.csp-map i { height: 18px; border-radius: 6px; }
+/* B 点を正解の右に（「点」の名前は欄の中の薄い字だけ） */
+.csp-blk .csp-f:has(+ .csp-fnum) { flex: 1 1 0; min-width: 0; }
+.csp-blk .csp-fnum > span { display: none; }
+.csp-blk .csp-fnum > input { flex: 0 0 72px; width: 72px; }
+/* C 画像のボタンを欄の中の右端に重ねる（地なしの灰色の印、欄の幅はそのまま） */
+.csp-fwimg { position: relative; }
+.csp-fwimg > textarea { padding-right: 44px; }
+.csp-fwimg :is(.csp-fimgb, .csp-img) { position: absolute; right: 2px; top: 2px; width: 40px; height: 40px; flex: none; background: none; }
+.csp-fwimg :is(.csp-fimgb, .csp-img) img { width: 28px; height: 28px; border-radius: 6px; }
+/* D 名前の列を詰める: 番号 2em→1.4em、名前 3.4em→3em */
+.csp-bno { flex-basis: 1.4em; }
+.csp-blk .csp-f > span { flex-basis: 3em; }
+/* E 表をキーボードのすぐ上まで伸ばし、後ろの画面を透かさない */
+#cs-pop { padding-bottom: 0; }
+.csp-card { height: 100%; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
