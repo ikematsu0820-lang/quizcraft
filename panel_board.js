@@ -547,7 +547,7 @@ App.PanelBoard = {
             const over = rows.slice(Number.isFinite(max) ? max : rows.length).filter(x => !isEmpty(x));
             if (over.length) {
                 row._asking = true;
-                const ok = await window.App.Dialog.confirm(`${max + 1}〜${rows.length}番に書いたマスが${over.length}つあります。縦${r}×横${c}にすると消えます`, { ok: '消す', danger: true });
+                const ok = await window.App.Dialog.confirm(`縦${r}×横${c}にすると、書いてある${max + 1}〜${rows.length}番の${over.length}マスが消えます`, { ok: '消す', danger: true });
                 row._asking = false;
                 if (!ok) {
                     // やめた: 縦×横を元に戻す
