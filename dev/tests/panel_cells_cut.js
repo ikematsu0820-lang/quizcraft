@@ -21,6 +21,8 @@ const shot = (pg, o) => (process.env.SHOTDIR ? pg.screenshot(o) : null);
     await c.evaluate(() => window.App.Ui.showView(window.App.Ui.views.selectType));
     await c.evaluate(() => document.querySelector('#select-type-view .type-select-card[data-type="panel_quiz"]').click()); await c.waitForTimeout(400);
     await c.evaluate(() => document.querySelector('#ps-overlay .ps-go')?.click()); await c.waitForTimeout(800);
+    await c.evaluate(() => [...document.querySelectorAll('button')].find(b => b.offsetParent && ['問題作成', '＋ 問題作成', '＋ 問題を追加'].includes(b.textContent.trim()))?.click());
+    await c.waitForTimeout(700);
     await c.evaluate((Q) => { window.App.Data.currentDesign = { ...(window.App.Data.currentDesign || {}), ...Q.design }; window.App.Creator.renderForm(Q.type, Q); }, Q); await c.waitForTimeout(900);
     await c.evaluate(() => { const g = document.querySelector('#creator-view .pbg-size'); g && g.scrollIntoView({ block: 'start' }); window.scrollBy(0, -40); });
     return { ctx, c };
