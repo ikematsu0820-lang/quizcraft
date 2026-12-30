@@ -43,7 +43,7 @@ const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isM
   await p.evaluate(() => document.querySelector('.rp-bet[data-bet="umatan"]').click()); await p.waitForTimeout(200);
   await p.evaluate(() => 'CA'.split('').forEach(l => document.querySelector(`.rp-cand[data-l="${l}"]`).click())); await p.waitForTimeout(200);
   for (let i = 0; i < 4; i++) { await p.evaluate(() => document.querySelector('.rp-stake-b[data-d="1"]').click()); await p.waitForTimeout(80); }
-  const stake = await p.evaluate(() => `${document.querySelector('.rp-stake-v').textContent} ${document.querySelector('.rp-stake-x').textContent}`);
+  const stake = await p.evaluate(() => `${document.querySelector('.rp-stake-v').value} ${document.querySelector('.rp-stake-x').textContent}`);
   await p.screenshot({ path: `${OUT}/rank-keiba-player.png` });
   await p.evaluate(() => [...document.querySelectorAll('#player-input-container button')].find(b => b.textContent.trim() === '送信').click()); await p.waitForTimeout(800);
   const res = await p.evaluate(async (room) => {

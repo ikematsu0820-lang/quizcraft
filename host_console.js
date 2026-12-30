@@ -742,25 +742,37 @@ App.HostConsole = {
         [...grid.children].forEach((card, i) => {
             const p = players[i];
             if (!p || card.querySelector('.hc-score')) return;
+            const now = () => Number(((window.App.Data.players || {})[p.id] || {}).periodScore) || 0;
             const box = document.createElement('div');
             box.className = 'hc-score';
-            box.innerHTML = `<button type="button" data-d="-1">−1</button><button type="button" data-d="set">直す</button><button type="button" data-d="1">＋1</button>`;
-            box.onclick = async (e) => {
-                e.stopPropagation();
-                const b = e.target.closest('button');
-                if (!b) return;
-                const cur = Number(((window.App.Data.players || {})[p.id] || {}).periodScore) || 0;
-                let next;
-                if (b.dataset.d === 'set') {
-                    const v = await window.App.Dialog.number(`${p.name || '---'} さんの得点`, String(cur), { ok: '直す' });
-                    if (v === null) return;
-                    next = v;
-                } else next = cur + Number(b.dataset.d);
+            // 真ん中は今の得点の欄。押してそのまま打てる（2026-12-31 持ち主「上下で押して変えるの大変すぎる」。前は「直す」から小窓）
+            box.innerHTML = `<button type="button" data-d="-1">−1</button><input type="number" class="qc-num" inputmode="numeric" min="-999999" value="${now()}" aria-label="${this.esc(p.name || '---')} さんの得点" data-np-label="${this.esc(p.name || '---')}" data-np-unit="点"><button type="button" data-d="1">＋1</button>`;
+            const inp = box.querySelector('input');
+            const save = (next) => {
+                const cur = now();
+                if (next === cur) return;
                 this.snapshot(`${p.name || '---'} さんの得点`);
                 const diff = next - cur;
                 const tot = Number(((window.App.Data.players || {})[p.id] || {}).totalScore) || 0;
                 window.db.ref(`rooms/${this.room()}/players/${p.id}`).update({ periodScore: next, totalScore: tot + diff });
             };
+            box.onclick = (e) => {
+                e.stopPropagation(); // 行を押すと指名になるので、ここで止める
+                const b = e.target.closest('button');
+                if (b) save(now() + Number(b.dataset.d));
+            };
+            // 打っている間は一覧を描き直さない。離れてすぐ描き直すと、次に押した「＋1」が空振りするので少し待つ
+            inp.onfocus = () => { grid._typing = inp; inp.select(); };
+            inp.onblur = () => setTimeout(() => {
+                if (grid._typing !== inp || document.activeElement === inp) return; // 続けて別の人の欄へ移った
+                grid._typing = null;
+                if (grid._late) this.S().renderParticipantsPage(grid._late);
+            }, 250);
+            inp.onchange = () => {
+                const v = parseFloat(inp.value);
+                if (isNaN(v)) inp.value = String(now()); else save(v); // 空のまま離れたら元の得点
+            };
+            inp.onkeydown = (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); inp.blur(); } };
             card.appendChild(box);
         });
     },
