@@ -13,3 +13,6 @@
 }
 /* D お知らせ（司会・作る画面）: 金の線の枠と丸い札をやめ、塗りだけ・角14px */
 body:not(:has(#player-game-view:not(.hidden))) #toast-container .toast-msg { border: none !important; border-radius: 14px !important; background: #26262c !important; backdrop-filter: none !important; }
+/* E 多答の解答者: 0/9 をマス目の右端の下に（縦向きは画面の右端に離れていた） */
+#player-panelboard .pbs-count { align-self: center !important; width: min(100%, var(--pbs-w, 380px), 46vh); justify-content: flex-end; }
+@media (orientation: landscape) { #player-panelboard .pbs-count { width: 100%; } }
