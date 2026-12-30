@@ -58,7 +58,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     }));
     // 閉じて保存の形
     await c.evaluate(() => document.querySelector('#cs-pop .csp-done')?.click()); await c.waitForTimeout(600);
-    log.push('保存: ' + await c.evaluate(() => { const q = {}; try { window.App.PanelBoard.fillData(q); } catch (e) { return 'エラー ' + e.message; } return (q.panels || []).map((p, i) => p.fimg ? i + 1 : '').filter(Boolean).join(',') || 'なし'; }));
+    log.push('保存: ' + await c.evaluate(() => { const q = { type: 'multi_oral' }; try { window.App.PanelBoard.fillData(q); } catch (e) { return 'エラー ' + e.message; } return (q.panels || []).map((p, i) => p.fimg ? i + 1 : '').filter(Boolean).join(',') || 'なし'; }));
     await ctx.close();
   }
   // 遊ぶ画面
@@ -94,6 +94,8 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
       return cells.map(c => { const im = c.querySelector('.pbv-fimg'); if (!im) return '・'; const r = im.getBoundingClientRect(), cr = c.getBoundingClientRect(); return r.top >= cr.top - 1 && r.bottom <= cr.bottom + 1 && r.left >= cr.left - 1 && r.right <= cr.right + 1 && r.height > 10 ? '絵' : 'はみ出す'; }).join('');
     }));
     // 解答者
+    const face = await h.evaluate((room) => window.__fakeDb._get(`rooms/${room}/pbFace`), room);
+    if (face) await sp.evaluate(([room, face]) => window.__fakeDb.ref(`rooms/${room}/pbFace`).set(face), [room, face]);
     await sp.evaluate(([s, room]) => { myPlayerId = 'p0'; myRoomId = room; window.App.Ui.showView(window.App.Ui.views.playerGame); renderPlayerPanelBoard(s, { name: 'たろう', periodScore: 0, isAlive: true }); }, [s, room]);
     await sp.waitForTimeout(1200);
     await sp.screenshot({ path: `${OUT}/phone-${tag}.png` });
@@ -101,6 +103,16 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   };
   await show('board');
   await h.screenshot({ path: `${OUT}/host-board.png` });
+  // 別の見せ方: マスいっぱいに（はみ出す所は切る）。見出しの字は絵の上に重ねる
+  await m.addStyleTag({ content: '.pbv-panel.fimgface{padding:0 !important;position:relative}.pbv-panel.fimgface .pbv-fimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.pbv-panel.fimgface .pbv-flab{position:absolute;left:0;right:0;bottom:0;padding:0.4cqh 0;background:rgba(0,0,0,0.6)}' });
+  {
+    const s = await st();
+    await m.setViewportSize({ width: 1920, height: 1080 });
+    await m.evaluate(([st, Q]) => { const V = window.App.Viewer; V.render({ step: 'standby', qIndex: 0 }); V.render(st); }, [s, Q]);
+    await m.waitForTimeout(900);
+    await m.screenshot({ path: `${OUT}/mon-cover-1920x1080.png` });
+  }
+  await m.evaluate(() => document.querySelectorAll('style').forEach(x => { if (/fimgface\{padding:0/.test(x.textContent)) x.remove(); }));
   log.push(`司会: 絵=${await h.evaluate(() => document.querySelectorAll('.pbc-fimg').length)}`);
   // 1つ取ったあと（済の判）
   let t = Date.now();
@@ -110,6 +122,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await h.evaluate(() => window.App.Studio.pbJudge(true)); await h.waitForTimeout(700);
   await h.evaluate(([room, t]) => window.__fakeDb.ref(`rooms/${room}/players/p0`).update({ buzzTime: t, buzzPressAt: t }), [room, t + 50]); await h.waitForTimeout(600);
   await h.evaluate(() => window.App.Studio.pbSelect(5)); await h.waitForTimeout(300);
+  await h.evaluate(() => window.App.Studio.pbJudge(true)); await h.waitForTimeout(700);
   await show('after');
   console.log(log.join('\n'));
   await b.close();
