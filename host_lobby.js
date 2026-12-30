@@ -72,7 +72,7 @@ App.HostLobby = {
         let box = document.getElementById('host-lobby');
         const code = App.State.currentRoomId;
         const key = code + (this.started() ? ':s' : ':b');
-        if (box && box.dataset.code === key) { this.renderPlayers(); this.renderHint(); return; }
+        if (box && box.dataset.code === key) { this.renderPlayers(); this.renderHint(); this.renderSet(); return; }
         if (!box) { box = document.createElement('div'); box.id = 'host-lobby'; main.prepend(box); }
         box.dataset.code = key;
         // 作り直したので参加者の欄も書き直す（前は名前が変わらないと書き直さず、「番組を開始」の後に 0人 のままになっていた）
@@ -102,6 +102,7 @@ App.HostLobby = {
                 <div class="hl-players"></div>
             </div>
             ${chips ? `<div class="hl-sec"><div class="hl-k">今回の遊び方</div><div class="hl-rules">${chips.map(t => `<span class="hl-p">${this.esc(t)}</span>`).join('')}</div></div>` : guide ? `<div class="hl-sec"><button type="button" class="hl-guide-link"><span>今回の遊び方</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button></div>` : ''}
+            <div class="hl-sec hl-set"></div>
             <div class="hl-sec hl-place">
                 <div class="hl-k">プレイ環境</div>
                 <div class="hl-seg" role="radiogroup">
@@ -167,6 +168,97 @@ App.HostLobby = {
         }
         this.renderPlayers();
         this.renderHint();
+        this.renderSet();
+    },
+
+    // このセット: 早押しの「誤答者」「ほかの人」と「最初の番号」— その回だけ変える（セットに保存したルールは書き換えない）
+    //   同じ部屋で点数を引き継いで次のセットへ進んだ時は、前のセットの値で始まる（host_studio.js setupPeriod の carryNext 2026-12-30 持ち主）
+    renderSet: function () {
+        const sec = document.querySelector('#host-lobby .hl-set');
+        if (!sec) return;
+        const rows = this.started() ? this.setRows(App.Data.currentConfig || {}) : [];
+        const sig = JSON.stringify(rows.map(r => [r.k, r.v]));
+        if (sec.dataset.sig === sig) return;
+        sec.dataset.sig = sig;
+        sec.classList.toggle('hidden', !rows.length);
+        if (!rows.length) { sec.innerHTML = ''; return; }
+        const chev = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>';
+        sec.innerHTML = '<div class="hl-k">このセット</div>' + rows.map(r => `<button type="button" class="hl-guide-link hl-set-row" data-k="${r.k}"><span>${this.esc(r.label)}</span><em>${this.esc(r.v)}</em>${chev}</button>`).join('');
+        sec.querySelectorAll('.hl-set-row').forEach(b => { b.onclick = () => this.pickSet(b.dataset.k); });
+    },
+    // 誤答者の選べる物（ルールの画面と同じ — host_config.js BUZZ_PENALTIES、連想は「次のヒントで復活」も）
+    penOpts: function (conf) {
+        const C = window.App.Config;
+        const act = conf.buzzWrongAction === 'end' ? 'end' : 'next';
+        const base = (C && C.BUZZ_PENALTIES && (C.BUZZ_PENALTIES[act] || C.BUZZ_PENALTIES.next)) || [];
+        const assoc = act === 'next' && (App.Data.studioQuestions || []).some(q => /^assoc/.test((q && q.type) || ''));
+        return assoc ? base.concat([{ v: 'hint', t: '次のヒントで復活' }]) : base;
+    },
+    penNow: function (conf) {
+        const opts = this.penOpts(conf);
+        if (conf.assocRetry === 'hint' && opts.some(o => o.v === 'hint')) return 'hint';
+        const v = conf.buzzPenalty === 'reset_all' ? 'none' : (conf.buzzPenalty || 'otetski');
+        return opts.some(o => o.v === v) ? v : ((opts[0] || {}).v || v);
+    },
+    requeueNow: function (conf) { return (conf.buzzRequeue === 'reset' || conf.buzzPenalty === 'reset_all') ? 'reset' : 'keep'; },
+    REQUEUE: [{ v: 'keep', t: '押した順のまま' }, { v: 'reset', t: '全員押し直し' }],
+    setRows: function (conf) {
+        const rows = [];
+        if (conf.mode === 'buzz') {
+            const pen = this.penNow(conf);
+            rows.push({ k: 'pen', label: '誤答者', v: (this.penOpts(conf).find(o => o.v === pen) || {}).t || '' });
+            if (conf.buzzWrongAction !== 'end') rows.push({ k: 'req', label: 'ほかの人', v: (this.REQUEUE.find(o => o.v === this.requeueNow(conf)) || {}).t });
+        }
+        rows.push({ k: 'num', label: '最初の番号', v: `第${(Number(conf.qNumBase) || 0) + 1}問` });
+        return rows;
+    },
+    pickSet: async function (k) {
+        const D = window.App.Dialog;
+        const conf = App.Data.currentConfig || {};
+        if (!D || !this.started()) return;
+        const choose = (title, opts, now) => D.choose('', opts.map(o => ({ label: o.t, value: o.v, kind: o.v === now ? 'ok' : 'plain' })), { title });
+        if (k === 'pen') {
+            const v = await choose('誤答者', this.penOpts(conf), this.penNow(conf));
+            if (v === null || v === undefined) return;
+            const patch = { buzzPenalty: v === 'hint' ? 'otetski' : v };
+            if (v === 'hint' || conf.assocRetry === 'hint') patch.assocRetry = v === 'hint' ? 'hint' : 'end';
+            if (patch.buzzPenalty === 'time_ban' && !conf.buzzPenaltyTime) patch.buzzPenaltyTime = 3;
+            if (patch.buzzPenalty === 'rest' && !conf.buzzRestCount) patch.buzzRestCount = 1;
+            this.applySet(patch);
+        } else if (k === 'req') {
+            const v = await choose('ほかの人', this.REQUEUE, this.requeueNow(conf));
+            if (v === null || v === undefined) return;
+            this.applySet(conf.buzzPenalty === 'reset_all' ? { buzzPenalty: 'none', buzzRequeue: v } : { buzzRequeue: v });
+        } else if (k === 'num') {
+            const cont = Number(this.S()._contBase) || 0;
+            const now = Number(conf.qNumBase) || 0;
+            const opts = (cont ? [{ v: cont, t: `第${cont + 1}問（前のセットの続き）` }] : []).concat([{ v: 0, t: '第1問' }, { v: 'other', t: 'ほかの番号' }]);
+            let v = await choose('最初の番号', opts, now === cont || now === 0 ? now : 'other');
+            if (v === null || v === undefined) return;
+            if (v === 'other') {
+                const n = await D.number('第何問から', String(now + 1), { title: '最初の番号', min: 1, max: 999 });
+                if (n === null || n === undefined) return;
+                v = Math.max(1, Math.round(n)) - 1;
+            }
+            this.applySet({ qNumBase: v });
+        }
+    },
+    // その回だけ変える: 司会者の設定・部屋の設定・遊び方・始めるボタンの番号をそろえる
+    applySet: function (patch) {
+        const conf = App.Data.currentConfig;
+        const code = App.State.currentRoomId;
+        if (!conf || !code) return;
+        Object.assign(conf, patch);
+        const RE = window.App.RuleEngine;
+        if (RE && RE.playerGuide) conf.playerGuide = RE.playerGuide(conf, App.Data.studioQuestions);
+        window.db.ref(`rooms/${code}/config`).update(Object.assign({}, patch, { playerGuide: conf.playerGuide || null }));
+        if ('qNumBase' in patch) {
+            window.db.ref(`rooms/${code}/status`).update({ qNumBase: patch.qNumBase || null });
+            const pc = document.getElementById('btn-phase-main');
+            if (pc && /^第\d+問 開始$/.test(pc.textContent.trim())) { pc.textContent = `第${this.S().qNo()}問 開始`; if (this.S().syncMainButton) this.S().syncMainButton(); }
+            try { const S = this.S(); if (window.App.HostConsole && typeof S.currentStepId === 'number') window.App.HostConsole.updateProgress(S.currentStepId); } catch (e) { /* noop */ }
+        }
+        this.renderSet();
     },
 
     renderPlayers: function () {

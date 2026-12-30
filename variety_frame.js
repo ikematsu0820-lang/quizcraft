@@ -70,7 +70,7 @@ App.VarietyFrame = {
         }
         const title = d.frameTitle || st0.programTitle || opts.title || (window.App.Creator && window.App.Creator.editingTitle) || '';
         const qIndex = (st0.qIndex || 0);
-        const label = opts.label || st0.qNumLabel || `Q${qIndex + 1}`;
+        const label = opts.label || st0.qNumLabel || `Q${window.App.RuleEngine.qNo(qIndex, st0.qNumBase)}`;
         const corr = this.correctSet(q);
         const focus = this.focusAnswer(st0, players);
         const isAnswer = phase === 'answer';

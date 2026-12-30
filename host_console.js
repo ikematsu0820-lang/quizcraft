@@ -583,7 +583,8 @@ App.HostConsole = {
         // パネルの盤は「第◯問」ではなく盤（1枚の盤で「第1問／全1問」と出ていた 2026-12-24 確認 40）
         const q = qs[i - 1] || {};
         const board = !!q.panel && (q.type === 'choice' || /^multi/.test(q.type || ''));
-        const head = board ? (qs.length > 1 ? `<b>パネル${i}</b><span class="hc-of">／${qs.length}</span>` : '<b>パネル</b>') : `<b>第${i}問</b><span class="hc-of">／全${qs.length}問</span>`;
+        const base = Number((window.App.Data.currentConfig || {}).qNumBase) || 0; // 最初の番号を前のセットの続きにした時は「第11問／第11〜20問」
+        const head = board ? (qs.length > 1 ? `<b>パネル${i}</b><span class="hc-of">／${qs.length}</span>` : '<b>パネル</b>') : base ? `<b>第${base + i}問</b><span class="hc-of">／第${base + 1}〜${base + qs.length}問</span>` : `<b>第${i}問</b><span class="hc-of">／全${qs.length}問</span>`;
         el.innerHTML = `${head}<span class="hc-phase">${this.phaseText(stepId)}</span>`;
         this.paintShown(stepId);
     },

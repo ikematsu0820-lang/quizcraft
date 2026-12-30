@@ -884,10 +884,10 @@ window.App.Viewer = {
                 };
                 this.applyDefaultDesign(viewContainer, bridgeDesign);
                 // 配点「賭ける」は見出し（ジャンル）も一緒に出す
-                const label = (st.qNumLabel || `第 ${st.qIndex + 1} 問`) + (st.bet ? `　${st.betTitle || '賭け'}` : ''); // 見出しが無い時も賭ける問題と分かるように（前は「第1問」だけ）
+                const label = (st.qNumLabel || `第 ${window.App.RuleEngine.qNo(st.qIndex, st.qNumBase)} 問`) + (st.bet ? `　${st.betTitle || '賭け'}` : ''); // 見出しが無い時も賭ける問題と分かるように（前は「第1問」だけ）
                 if (window.App.VarietyFrame && window.App.VarietyFrame.applies(q)) {
                     // バラエティ枠 — ブリッジも枠の中に「Q1」と出す
-                    window.App.VarietyFrame.render(viewContainer, mainText, q, st, 'bridge', { label: st.qNumLabel || `Q${st.qIndex + 1}` });
+                    window.App.VarietyFrame.render(viewContainer, mainText, q, st, 'bridge', { label: st.qNumLabel || `Q${window.App.RuleEngine.qNo(st.qIndex, st.qNumBase)}` });
                 } else if (window.App.BridgeView) {
                     // 演出の型（帯・数字がドン・シャッターなど）は bridge_view.js
                     mainText.innerHTML = '<div id="viewer-bridge-box" style="width:100%; height:100%;"></div>';
@@ -1465,7 +1465,7 @@ window.App.Viewer = {
                 </div>
             `;
         } else if (type === 'qnumber') {
-            const displayQNum = (s.qNumberText || `第${st.qIndex + 1}問`).replace(/\\n/g, '<br>');
+            const displayQNum = (s.qNumberText || `第${window.App.RuleEngine.qNo(st.qIndex, st.qNumBase)}問`).replace(/\\n/g, '<br>');
             const pos = {
                 'center': 'align-items:center; justify-content:center;',
                 'top': 'align-items:flex-start; justify-content:center; padding-top:50px;',

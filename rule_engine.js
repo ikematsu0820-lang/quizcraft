@@ -13,6 +13,9 @@
 window.App = window.App || {};
 
 App.RuleEngine = {
+    // 問題の番号（第◯問）— i は今のセットの中の番号（0から）。base は「最初の番号」のずれ
+    //   （同じ部屋で次のセットへ進んだ時に前のセットの続きから数える 2026-12-30 持ち主。status/config の qNumBase）
+    qNo: function (i, base) { return (Number(i) || 0) + 1 + (Number(base) || 0); },
     // 自動で正誤を判定できる形式（解答時間の順位などは、これが前提）
     AUTO_JUDGE_TYPES: ['choice', 'sort', 'letter_select'],
 

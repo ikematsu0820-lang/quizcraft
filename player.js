@@ -1283,7 +1283,7 @@ function updateUI() {
 
         // フォールバック: QNumLabelがない場合はインデックスから生成
         if (st.step === 'reveal_q_num' && !displayQNum) {
-            displayQNum = `第${(st.qIndex || 0) + 1}問`;
+            displayQNum = `第${window.App.RuleEngine.qNo(st.qIndex, st.qNumBase)}問`;
         }
 
         // 番組を始める前（第◯問が無い）は、ルールの絵札と入った人の顔、下のランプ「まもなく開始」（2026-12-22 新しい型）
@@ -2646,13 +2646,13 @@ function playerQText(q) {
     if (!isPhoneOnly()) {
         document.body.classList.add('pl-venue');
         // 「問題はモニターで」の添え書きはやめた（持ち主の指示。番号だけ）。番号は上の名前・点数の帯に入れて1行に（2026-12-14）
-        const qno = localStatus && typeof localStatus.qIndex === 'number' ? `第${localStatus.qIndex + 1}問` : '';
+        const qno = localStatus && typeof localStatus.qIndex === 'number' ? `第${window.App.RuleEngine.qNo(localStatus.qIndex, localStatus.qNumBase)}問` : '';
         setPlayerQNo(qno);
         return '';
     }
     document.body.classList.remove('pl-venue');
     // スマホだけの時も上の帯に「第◯問」（前は消していて、どの問題か分からなかった 2026-12-22 13時の確認）
-    setPlayerQNo(localStatus && typeof localStatus.qIndex === 'number' ? `第${localStatus.qIndex + 1}問` : '');
+    setPlayerQNo(localStatus && typeof localStatus.qIndex === 'number' ? `第${window.App.RuleEngine.qNo(localStatus.qIndex, localStatus.qNumBase)}問` : '');
     // 一問一答の「読み上げ」は問題文が届かないので空のまま（「問題は司会者が読み上げます」の一文はやめた 2026-12-22 持ち主と決めた）
     return (q && q.q) || '';
 }
@@ -3580,7 +3580,7 @@ function renderBetLobby(box, st, p) {
     const keep = prev && box.dataset.betKey && box.dataset.betKey.split('|')[0] === String(st.qIndex) ? prev.value : '';
     box.dataset.betKey = key;
     const esc = (t) => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-    const qn = st.qNumLabel || `第${(st.qIndex || 0) + 1}問`;
+    const qn = st.qNumLabel || `第${window.App.RuleEngine.qNo(st.qIndex, st.qNumBase)}問`;
     box.innerHTML = `
         <div class="bet-box">
             <div class="bet-q">${esc(qn)}</div>
