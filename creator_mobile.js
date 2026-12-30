@@ -1944,10 +1944,10 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 /* ---------------------------------------------------------
- * スマホの入力画面: 選択肢などの欄を押したら、画面は動かさず、
- * 書く欄だけをキーボードの真上に出す（2026-12-11 持ち主の希望。前は欄が見える所まで画面ごと上がっていた）
+ * スマホの入力画面: 解説などの1つの欄を押したら、その欄だけを浮いた表で書く（creator_script.js popField）
+ *   前はキーボードの真上に1行の書く欄を出していた（2026-12-11）。選択肢などの行が浮いた表になって、
+ *   解説だけがキーボードの上に残り邪魔だったので、浮いた表にそろえた（2026-12-30 持ち主）
  *   書いた文字は元の欄にそのまま写す（input を流すので、ほかの動きは今まで通り）
- *   最初は画面の一番上に出して入力を始め（端末が画面を動かさない）、キーボードが出たらその真上へ移す
  * ------------------------------------------------------- */
 window.App.EditDock = {
     SEL: '#creator-view.cm-on.cm-edit :is(#creator-form-container textarea.choice-text-input, #creator-form-container textarea.row-input, #creator-form-container .pb-row input[type="text"], #cm-note-row textarea, #creator-outside-opts :is(input[type="text"], textarea)[id$="-answer"])',
@@ -1963,24 +1963,15 @@ window.App.EditDock = {
             if (moved) return;
             const el = e.target.closest && e.target.closest(this.SEL);
             if (!el || el.readOnly || el.disabled) return;
-            // 連想は問題の表ごと浮かせて書く（creator_script.js popEdit）
-            if (App.CreatorScript && App.CreatorScript.popOn && App.CreatorScript.popOn()) return;
+            // 行は問題の表ごと浮かせて書く（creator_script.js popEdit・popItem）。解説はここで
+            if (App.CreatorScript && App.CreatorScript.popOn && App.CreatorScript.popOn() && !el.closest('#cm-note-row')) return;
             e.preventDefault(); // 元の欄には入らない（入ると端末が画面を動かす）
             this.open(el);
         }, { capture: true });
-        if (window.visualViewport) {
-            const pl = () => this.place();
-            window.visualViewport.addEventListener('resize', pl);
-            window.visualViewport.addEventListener('scroll', pl);
-        }
-    },
-
-    fields: function () {
-        return [...document.querySelectorAll(this.SEL)].filter(el => el.offsetParent && !el.readOnly && !el.disabled);
     },
 
     labelOf: function (el) {
-        const lbl = el.closest('label');
+        const lbl = el.closest('label, #cm-note-row');
         if (lbl && !el.closest('.choice-row, .sort-row, .multi-row, .assoc-row, .pb-row')) return (lbl.querySelector('span')?.textContent || '').trim();
         const row = el.closest('.choice-row, .sort-row, .multi-row, .assoc-row, .pb-row');
         let letter = (row?.querySelector('.choice-label-text, .row-label')?.textContent || '').trim();
@@ -1992,110 +1983,14 @@ window.App.EditDock = {
         return `${kind} ${letter}`.trim();
     },
 
-    build: function () {
-        let d = document.getElementById('edit-dock');
-        if (d) return d;
-        d = document.createElement('div');
-        d.id = 'edit-dock';
-        d.className = 'hidden';
-        d.innerHTML = `<div class="ed-lbl"></div>
-            <div class="ed-row"><input type="text" class="ed-in" autocomplete="off" enterkeyhint="next"><button type="button" class="ed-next">次へ</button><button type="button" class="ed-done">完了</button></div>`;
-        document.body.appendChild(d);
-        const inp = d.querySelector('.ed-in');
-        inp.addEventListener('input', () => {
-            const t = this.target;
-            if (!t) return;
-            t.value = inp.value;
-            t.dispatchEvent(new Event('input', { bubbles: true }));
-        });
-        inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); this.next(); } });
-        inp.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== inp) this.close(); }, 120));
-        // ボタンを押しても書く欄からフォーカスを外さない（キーボードを閉じない）
-        d.querySelectorAll('button').forEach(b => b.addEventListener('mousedown', (e) => e.preventDefault()));
-        d.querySelector('.ed-next').addEventListener('touchend', (e) => { e.preventDefault(); this.next(); });
-        d.querySelector('.ed-next').onclick = () => this.next();
-        d.querySelector('.ed-done').addEventListener('touchend', (e) => { e.preventDefault(); inp.blur(); });
-        d.querySelector('.ed-done').onclick = () => inp.blur();
-        return d;
-    },
-
     open: function (el) {
-        const d = this.build();
-        const inp = d.querySelector('.ed-in');
-        if (this.target && this.target !== el) this.finish(this.target);
+        const S = window.App.CreatorScript;
+        if (!el || !S || !S.popField || document.getElementById('cs-pop')) return;
         this.target = el;
-        el.closest('.choice-row, .sort-row, .multi-row, .assoc-row, .pb-row, label')?.classList.add('ed-editing');
-        d.querySelector('.ed-lbl').textContent = this.labelOf(el);
-        inp.value = el.value;
-        inp.placeholder = (el.placeholder || '').trim();
-        const list = this.fields();
-        const last = list.indexOf(el) === list.length - 1;
-        d.querySelector('.ed-next').classList.toggle('hidden', last);
-        inp.setAttribute('enterkeyhint', last ? 'done' : 'next');
-        const wasOpen = !d.classList.contains('hidden');
-        d.classList.remove('hidden');
-        // 押した時は画面の上に透明で置く（画面の外に置くと、iPhone がそこを見せようとして画面ごと動かしてしまう）。
-        //   キーボードが出る合図で、下から上がってくる（place）
-        if (!wasOpen) {
-            d.classList.remove('ed-rise'); d.classList.add('ed-wait'); d.style.transform = 'translateY(0)';
-            const se = document.scrollingElement || document.documentElement;
-            this._sy = se.scrollTop; this._openAt = Date.now();
-        }
-        inp.focus();
-        const len = inp.value.length;
-        try { inp.setSelectionRange(len, len); } catch (e) { /* noop */ }
-        clearTimeout(this._t);
-        // キーボードが出たら真上へ（出ない端末・PCは少し待って画面の下へ）
-        this._t = setTimeout(() => this.place(true), 450);
-        this.place();
+        S.popField(el, this.labelOf(el) || '解説', () => this.close(el));
     },
 
-    place: function (force) {
-        const d = document.getElementById('edit-dock');
-        if (!d || d.classList.contains('hidden')) return;
-        const vv = window.visualViewport;
-        const h = vv ? vv.height : window.innerHeight;
-        const top = vv ? vv.offsetTop : 0;
-        const kb = vv && vv.height < window.innerHeight * 0.85;
-        if (!kb && !force && d.classList.contains('ed-wait')) return;
-        // 開いた直後に iPhone が画面を動かしても、元の位置に戻す（書く欄だけが動く）
-        const se = document.scrollingElement || document.documentElement;
-        if (this._openAt && Date.now() - this._openAt < 1200 && se.scrollTop !== this._sy) se.scrollTop = this._sy;
-        const y = Math.max(0, top + h - d.offsetHeight);
-        if (d.classList.contains('ed-wait')) {
-            // iPhone は上がり始めた時点で最後の高さを知らせるので、少し下（キーボードの裏）から上がってくる
-            d.classList.remove('ed-rise');
-            d.style.transform = `translateY(${y + d.offsetHeight + 24}px)`;
-            void d.offsetHeight;
-            d.classList.remove('ed-wait');
-            d.classList.add('ed-rise');
-            clearTimeout(this._tr);
-            this._tr = setTimeout(() => d.classList.remove('ed-rise'), 450);
-        }
-        d.style.transform = `translateY(${y}px)`;
-    },
-
-    finish: function (el) {
-        el.closest('.ed-editing')?.classList.remove('ed-editing');
-        el.dispatchEvent(new Event('change', { bubbles: true }));
-        el.dispatchEvent(new Event('blur'));
-    },
-
-    next: function () {
-        const list = this.fields();
-        const i = list.indexOf(this.target);
-        const n = list[i + 1];
-        if (n) this.open(n);
-        else document.querySelector('#edit-dock .ed-in')?.blur();
-    },
-
-    close: function () {
-        const d = document.getElementById('edit-dock');
-        if (!d || d.classList.contains('hidden')) return;
-        d.classList.add('hidden');
-        clearTimeout(this._t);
-        const t = this.target;
-        if (t) this.finish(t);
+    close: function (t) {
         this.target = null;
         // 解説を開いたが何も書かずに閉じた時は、欄をしまって「＋ 解説を追加」に戻す
         //   （書いた時は中身があるので欄のまま。次の問題では空なので、また「＋ 解説を追加」）

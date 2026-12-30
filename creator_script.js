@@ -1227,6 +1227,45 @@ App.CreatorScript = {
         if (f) { f.focus({ preventScroll: true }); try { f.setSelectionRange(f.value.length, f.value.length); } catch (e) { } }
     },
 
+    // 1つの欄（解説など）だけを浮いた表で書く — キーボードの上には何も乗せない（2026-12-30 持ち主: キーボードの上の1行の欄が邪魔）
+    //   書いた文字は元の欄に写す（input・change を流す）。改行キー・完了で閉じる
+    popField: function (src, label, after) {
+        if (!src || document.getElementById('cs-pop')) return;
+        const ov = document.createElement('div');
+        ov.id = 'cs-pop';
+        ov.innerHTML = `
+            <div class="csp-card" role="dialog" aria-modal="true" aria-label="${this.esc(label)}">
+                <div class="csp-head"><b>${this.esc(label)}</b><span class="csp-sec"></span><button type="button" class="csp-done">完了</button></div>
+                <div class="csp-body"><textarea class="csp-one" rows="3" enterkeyhint="done" placeholder="${this.esc(src.placeholder || '')}">${this.esc(src.value)}</textarea></div>
+            </div>`;
+        const ta = ov.querySelector('textarea');
+        const grow = () => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; };
+        const fire = (t) => src.dispatchEvent(new Event(t, { bubbles: true }));
+        ta.addEventListener('input', () => { grow(); if (src.value !== ta.value) { src.value = ta.value; fire('input'); } });
+        const vv = window.visualViewport;
+        const fit = () => { ov.style.setProperty('--csp-vh', ((vv ? vv.height : window.innerHeight) | 0) + 'px'); ov.style.top = ((vv ? vv.offsetTop : 0) | 0) + 'px'; };
+        const close = () => {
+            if (ov._closing) return;
+            ov._closing = true;
+            ta.blur();
+            fire('change');
+            if (vv) { vv.removeEventListener('resize', fit); vv.removeEventListener('scroll', fit); }
+            ov.classList.add('csp-out');
+            setTimeout(() => { ov.remove(); document.body.classList.remove('cs-popping'); if (after) after(); }, 160);
+            if (window.App.CreatorDraft) window.App.CreatorDraft.saveSoon();
+        };
+        ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); close(); } });
+        ov.querySelector('.csp-done').onclick = close;
+        ov.onclick = (e) => { if (e.target === ov) close(); };
+        ov._close = close;
+        document.body.appendChild(ov);
+        document.body.classList.add('cs-popping');
+        grow(); fit();
+        if (vv) { vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); }
+        ta.focus({ preventScroll: true });
+        try { ta.setSelectionRange(ta.value.length, ta.value.length); } catch (e) { /* noop */ }
+    },
+
     // ゲーム形式（パネル・カード）: 全部の1枚を浮いた表に並べ、押した1枚から続けて書ける（一気に書き込む 2026-12-25 持ち主）
     //   完了で行の欄に戻す。1枚の中は欄ごとに名前（表・裏・点など）。改行で次の欄、最後の1枚の最後で閉じる
     // 書いている所の小さな盤（2列以上の時 — 解答者のスマホの盤のように、どこを書いているかが分かる 2026-12-29 持ち主）
