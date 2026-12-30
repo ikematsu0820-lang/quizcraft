@@ -152,6 +152,7 @@ App.Studio = {
             if (!App.State.reuseQuiet) App.Ui.showToast(`同じ部屋（${code}）で始めます。参加者はそのまま`);
             App.State.reuseQuiet = false;
         } else {
+            App.State.carryNext = null; // 新しい部屋は前のセットの続きを持ち込まない
             // 部屋コードには、口で伝える時に間違えやすい文字（0とO、1とIとL）を使わない
             const CH = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
             code = Array.from({ length: 6 }, () => CH[Math.floor(Math.random() * CH.length)]).join('');
@@ -990,7 +991,12 @@ App.Studio = {
     },
 
     qNumLabel: function (q) {
-        return (q && q.qNumText) || `第${App.State.currentQIndex + 1}問`;
+        return (q && q.qNumText) || `第${this.qNo()}問`;
+    },
+    // 今の問題の番号（「最初の番号」のずれを足す。i を渡せばその問題）
+    qNo: function (i) {
+        const idx = i === undefined ? (App.State.currentQIndex || 0) : i;
+        return window.App.RuleEngine.qNo(idx, (App.Data.currentConfig || {}).qNumBase);
     },
 
     renderTimeline: function () {
@@ -1053,6 +1059,17 @@ App.Studio = {
         App.Data.studioQuestions = App.SetImages.unpack(qs, media.images).map(q => (q && /^assoc/.test(q.type || '')) ? { ...q, q: App.assocQ(q) } : (App.PanelBoard ? App.PanelBoard.asGrid(q, item.config || {}) : q)); // 連想の問題文をそろえる・一覧の多答はマス目で（2026-12-29）
         App.Data.currentConfig = this.applyForcedMode(item.config || { mode: 'normal' });
         App.Data.currentConfig.periodTitle = item.title || "Untitled";
+        // 同じ部屋で次のセットへ（点数を引き継ぐ）: 最初の番号は前の続き、早押しどうしならルールも前のまま（待合室の「このセット」で変えられる）
+        //   番組の2つ目からのセットは、番組の中の続きなので番号は1から（今まで通り）
+        this._contBase = 0;
+        App.Data.currentConfig.qNumBase = 0;
+        const carryNext = index === 0 ? App.State.carryNext : null;
+        App.State.carryNext = null;
+        if (carryNext) {
+            this._contBase = Number(carryNext.qNumBase) || 0;
+            App.Data.currentConfig.qNumBase = this._contBase;
+            if (carryNext.buzz && App.Data.currentConfig.mode === 'buzz') Object.assign(App.Data.currentConfig, carryNext.buzz);
+        }
         App.State.currentQIndex = 0;
         // 解答者の待機画面に出す「今回の遊び方」
         if (window.App.RuleEngine && App.RuleEngine.playerGuide) App.Data.currentConfig.playerGuide = App.RuleEngine.playerGuide(App.Data.currentConfig, App.Data.studioQuestions);
@@ -1071,7 +1088,7 @@ App.Studio = {
         // keeps showing the generic "QuizCraft" placeholder from room
         // creation until 開始する next touches `status`, so the real title
         // only appears one step later than it should.
-        window.db.ref(`rooms/${roomId}/status`).update({ programTitle: App.Data.currentConfig.periodTitle, switching: null });
+        window.db.ref(`rooms/${roomId}/status`).update({ programTitle: App.Data.currentConfig.periodTitle, switching: null, qNumBase: App.Data.currentConfig.qNumBase || null });
 
         // UI Prep
         document.getElementById('studio-standby-panel').classList.add('hidden');
@@ -1331,7 +1348,7 @@ App.Studio = {
                     this.renderMonitorMessage("", pTitle);
                 }
 
-                btnMain.textContent = `第${App.State.currentQIndex + 1}問 開始`;
+                btnMain.textContent = `第${this.qNo()}問 開始`;
                 btnMain.onclick = () => {
                     // Hide title banner when moving to Q Number step
                     const banner = document.getElementById('studio-title-banner');
@@ -2204,7 +2221,7 @@ App.Studio = {
         // Firebase Sync
         window.db.ref(`rooms/${roomId}/config`).set(App.Data.currentConfig);
         this.syncRoomQuestions(roomId);
-        window.db.ref(`rooms/${roomId}/status`).update({ programTitle: App.Data.currentConfig.periodTitle, switching: null });
+        window.db.ref(`rooms/${roomId}/status`).update({ programTitle: App.Data.currentConfig.periodTitle, switching: null, qNumBase: App.Data.currentConfig.qNumBase || null });
 
         // UI Prep
         document.getElementById('studio-standby-panel').classList.add('hidden');
@@ -2407,6 +2424,15 @@ App.Studio = {
         const carry = carryPicked !== undefined ? carryPicked
             : await window.App.Dialog.confirm('次のクイズで、今の点数を引き継ぎますか？', { title: '点数', ok: '点数を引き継ぐ', cancel: '0点から始める' });
         App.State.reuseResetScores = !carry;
+        // 点数を引き継ぐ時は、次のセットへ前のセットの続きを渡す（2026-12-30 持ち主）
+        //   qNumBase … 次のセットの最初の番号のずれ（前のセットの最後に出した問題の続き。前が10問なら第11問から）
+        //   buzz … 前のセットが早押しなら「誤答者」「ほかの人」（次のセットも早押しの時だけ使う）
+        {
+            const pc = App.Data.currentConfig || {};
+            const buzz = pc.mode === 'buzz' ? {} : null;
+            if (buzz) this.CARRY_BUZZ_KEYS.forEach(k => { if (pc[k] !== undefined) buzz[k] = pc[k]; });
+            App.State.carryNext = carry ? { qNumBase: (Number(pc.qNumBase) || 0) + (App.State.currentQIndex || 0) + 1, buzz } : null;
+        }
         // 出題の途中の時計・解答権を片づけ、解答者の画面は「次のクイズを準備しています」の待機に
         try { this.clearTimeLimit(); this.clearAnswerTimer(); } catch (e) { /* noop */ }
         // パネルのボード・数字予想の表示も片づける（前は次のセットの画面の下に、前のボードが残っていた）
@@ -2425,6 +2451,8 @@ App.Studio = {
         App.Ui.showToast(`次のセットを選択（部屋 ${currentCode} のまま）`); // 前は「…はそのまま。次のセットを選んでください（解答者は待っています）」と説明的だった 2026-12-25 朝
         this._openSetListSameRoom();
     },
+    // 点数を引き継いで次の早押しのセットへ持っていくルール（誤答後・誤答者・ほかの人とその細かい値）
+    CARRY_BUZZ_KEYS: ['buzzWrongAction', 'buzzPenalty', 'buzzRequeue', 'buzzPenaltyTime', 'buzzRestCount', 'assocRetry'],
     // 同じ部屋のまま、セットの一覧へ（前のセットのフォルダから。リハーサルは開き直すので sessionStorage から）
     _openSetListSameRoom: function () {
         if (App.Dashboard && App.Dashboard.openSavedItems) { let f = App.State.lastSetFolder; if (f === undefined) { try { f = sessionStorage.getItem('qcLastSetFolder'); } catch (e) { f = null; } } App.Dashboard._folder = f || null; App.Dashboard.openSavedItems(); }
@@ -2943,7 +2971,7 @@ App.Studio = {
             text = (q.prodDesign && q.prodDesign.titleText) || App.Data.currentConfig.periodTitle;
         } else if (type === 'qnumber') {
             // Show only the Q# text as defined in design, or fallback to simple Q index
-            text = (q.prodDesign && q.prodDesign.qNumberText) || `Q${App.State.currentQIndex + 1}`;
+            text = (q.prodDesign && q.prodDesign.qNumberText) || `Q${this.qNo()}`;
         }
 
         qEl.innerHTML = `<div style="padding:20px; font-size:1.5em; text-align:center; color:#fff; font-weight:bold;">${text}</div>`;
@@ -3884,7 +3912,7 @@ App.Studio = {
                 const g = (p.periodScore || 0) - (start[ps.key] !== undefined ? start[ps.key] : (p.periodScore || 0));
                 if (g) gains.push({ k: ps.key, g });
             });
-            window.db.ref(`rooms/${roomId}/status`).update({ step: 'intermediate_ranking', rankGains: gains.length ? gains : null, rankLabel: `第${qAt + 1}問の結果` });
+            window.db.ref(`rooms/${roomId}/status`).update({ step: 'intermediate_ranking', rankGains: gains.length ? gains : null, rankLabel: `第${this.qNo(qAt)}問の結果` });
         });
         const btnMain = document.getElementById('console-btn-phase-main');
         if (btnMain) {
@@ -6444,7 +6472,7 @@ App.Studio = {
         const stepDisplay = document.getElementById('studio-step-display');
         if (stepDisplay) stepDisplay.textContent = '参加者を設定中';
 
-        const qLabel = `第${(App.State.currentQIndex || 0) + 1}問 開始`;
+        const qLabel = `第${this.qNo()}問 開始`;
 
         // Set up main button (disabled until order confirmed)
         const btnMain = document.getElementById('btn-phase-main');
@@ -6532,7 +6560,7 @@ App.Studio = {
                 btnMain.classList.remove('action-next');
             } else {
                 // Ensure enabled if confirmed - BLUE (action-next)
-                btnMain.textContent = `第${(App.State.currentQIndex || 0) + 1}問 開始`;
+                btnMain.textContent = `第${this.qNo()}問 開始`;
                 btnMain.disabled = false;
                 btnMain.style.opacity = '1';
                 btnMain.style.pointerEvents = 'auto';
@@ -6545,7 +6573,7 @@ App.Studio = {
         }
 
         // Restore standard button text (e.g., "第1問 開始")
-        btnMain.textContent = `第${App.State.currentQIndex + 1}問 開始`;
+        btnMain.textContent = `第${this.qNo()}問 開始`;
 
         // If no players
         if (playerIds.length === 0) {

@@ -516,6 +516,11 @@
 #host-lobby .hl-mon span { flex: 1; }
 #host-lobby .hl-mon em { font-style: normal; color: var(--qc-sub); }
 #host-lobby .hl-mon em.on { color: var(--qc-accent); font-family: Oswald, sans-serif; letter-spacing: 0.08em; }
+/* このセット（host_lobby.js renderSet）— 早押しの誤答者・ほかの人・最初の番号。右に今の値 */
+#host-lobby .hl-set.hidden { display: none; }
+#host-lobby .hl-set-row { gap: 8px; }
+#host-lobby .hl-set-row span { flex: 1; }
+#host-lobby .hl-set-row em { font-style: normal; color: var(--qc-sub); }
 #host-lobby .hl-hint { margin: 0; color: var(--qc-sub); font-size: var(--fs-sm); }
 #host-lobby .hl-hint.hidden { display: none; }
 
