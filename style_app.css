@@ -397,6 +397,7 @@ body.cs-kb .cs-composer { padding-bottom: 8px; }
 .cs-qbr.on, .csp-head .csp-br.on { visibility: visible; }
 .cs-qbr:active { background: rgba(255, 255, 255, 0.06); }
 .csp-head .csp-br { visibility: hidden; }
+.cs-qbr, .csp-head .csp-br { transition: none; } /* 出す・消すをすぐに（ボタンの transition で消えるのが遅れていた） */
 .cs-qimg img { display: block; max-width: 100%; max-height: 160px; margin: 2px 0 8px; border-radius: 6px; object-fit: contain; cursor: pointer; }
 .q-more { display: none; }
 #creator-view.cm-on.cm-edit #creator-monitor-q-area { position: relative; }
