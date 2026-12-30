@@ -1,0 +1,21 @@
+=== before
+node:internal/process/promises:391
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.evaluate: TypeError: Cannot read properties of null (reading 'click')
+    at eval (eval at evaluate (:311:30), <anonymous>:1:170)
+    at eval (eval at evaluate (:311:30), <anonymous>:1:182)
+    at eval (<anonymous>)
+    at UtilityScript.evaluate (<anonymous>:311:30)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+    at ev (/tmp/before/dev/tests/sort_key.js:76:26)
+    at /tmp/before/dev/tests/sort_key.js:83:11 {
+  log: []
+}
+
+Node.js v20.20.2
+EXIT 1
+=== new
+hb=1位 H/2位 C/3位 D/4位 E/— A/— B/— F/— G | sort=1 B/2 C/3 A/4 E/5 D | keiba=1位 E/2位 B/3位 A/4〜 F エリキング・G ミュージアムマイル・C ファウストラーゼン・D ジョバンニ | 前=A,B,あなた | ▼=B,A,あなた・開始〇 | 始め=B さんの番 | 次=A さんの番 | 途中=B,A,あなた→あなた,A,B・今=A さんの予想 | 変えた後=B さんの番 | モニター=B | その次=あなた さんの番 | 解答者=あなたの番・上位4位を順にタップ
+=== ci
