@@ -23,8 +23,8 @@ jobs:
           python3 -m http.server 8765 >/dev/null 2>&1 &
           sleep 1
           mkdir -p dev/tests/out/m1230
-          timeout 1200 node dev/tests/m1230_audit.js > dev/tests/out/m1230/log.txt 2>&1 || echo "EXIT $?" >> dev/tests/out/m1230/log.txt
-          if [ -f dev/tests/m1230_proto.css ]; then PROTO_CSS=m1230_proto.css timeout 1200 node dev/tests/m1230_audit.js >> dev/tests/out/m1230/log.txt 2>&1 || echo "EXIT2 $?" >> dev/tests/out/m1230/log.txt; fi
+          KINDS=buzzpts,buzzgold MAXSCENE=3 FORCE_LIT=1 timeout 1200 node dev/tests/m1230_audit.js > dev/tests/out/m1230/log.txt 2>&1 || echo "EXIT $?" >> dev/tests/out/m1230/log.txt
+          if [ -f dev/tests/m1230_proto.css ]; then PROTO_CSS=m1230_proto.css KINDS=buzzpts,buzzgold MAXSCENE=3 FORCE_LIT=1 timeout 1200 node dev/tests/m1230_audit.js >> dev/tests/out/m1230/log.txt 2>&1 || echo "EXIT2 $?" >> dev/tests/out/m1230/log.txt; fi
           tail -40 dev/tests/out/m1230/log.txt
           node dev/tests/ui_guard.js >> dev/tests/out/m1230/log.txt 2>&1 || true
       - name: 撮った画面を戻す
