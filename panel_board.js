@@ -2166,7 +2166,7 @@ function renderPlayerPanelBoard(st, p) {
         const hasAns = !pp.stamp && pp.answer !== null && pp.answer !== undefined && pp.answer !== '';
         // 表の字があるマスは文章が主役、番号は左上に小さく（前は大きな番号がマスの大半を取り、文章が「…」で切れた 2026-12-26 持ち主「本末転倒」）
         const hasLabel = !hasAns && !pb.board && !say && !!lab;
-        const fi = !hasAns && !pb.board && !say ? faceOf(i) : null;
+        const fi = !hasAns && !done && !pb.board && !say ? faceOf(i) : null; // 取ったマスは今までどおり字と判だけ
         return `<button type="button" class="pbp-panel ${pp.r || ''} ${pp.c ? 'own' : ''} ${sel ? 'sel' : ''}${hasAns ? ' has-ans' : ''}${hasLabel ? ' has-label' : ''}${fi ? ' has-fimg' : ''}" data-i="${i}" ${!mine || done || say ? 'disabled' : ''}${App.PanelBoard.ownStyle(pp.c)}>
             ${!pb.board && !pb.countScore && pp.pts !== null && pp.pts !== undefined && pp.pts !== '' && !isNaN(Number(pp.pts)) ? `<span class="pbp-pts">${esc(pp.pts)}点</span>` : ''}
             ${fi ? `<img class="pbp-fimg" src="${fi}" alt="">` : ''}<span class="pbp-label">${face}</span>

@@ -522,8 +522,10 @@ textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
 .pbv-fimg { display: block; flex: 1 1 0; min-height: 0; width: 100%; object-fit: contain; }
 .pbv-flab { flex: 0 0 auto; max-width: 100%; font-size: max(1.6cqh, 0.42em); font-weight: 800; line-height: 1.2; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pbv-panel.stamped .pbv-fimg { opacity: 0.45; }
+.pbv-panel.stamped.fimgface { position: relative; }
+.pbv-panel.stamped.fimgface .pbv-sub { position: absolute; left: 0; right: 0; bottom: 0.6cqh; }
 .pbc-tile:has(> .pbc-fimg) { position: relative; }
 .pbc-fimg { position: absolute; top: 4px; right: 4px; width: 28px; height: 28px; border-radius: 4px; object-fit: cover; }
-.pbp-panel.has-fimg { position: relative; }
+.pbp-panel.has-fimg { position: relative; flex-direction: column; justify-content: flex-end; align-items: center; }
 .pbp-fimg { position: absolute; inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); object-fit: contain; opacity: 0.9; }
-.pbp-panel.has-fimg .pbp-label:not(:empty) { position: relative; align-self: flex-end; font-size: 0.75em; background: rgba(0, 0, 0, 0.6); border-radius: 4px; padding: 0 4px; }
+.pbp-panel.has-fimg .pbp-label:not(:empty) { position: relative; align-self: center; font-size: 0.75em; background: rgba(0, 0, 0, 0.6); border-radius: 4px; padding: 0 4px; }
