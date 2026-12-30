@@ -1286,7 +1286,7 @@ App.CreatorScript = {
                 <div class="csp-head"><b>${this.esc(spec.name)}</b><span class="csp-sec">${rows.length}</span><button type="button" class="csp-done">完了</button></div>
                 ${this.miniMap(rows.length, this.gridColsOf(scope), at)}
                 <div class="csp-body csp-items">
-                    ${items.map((it, i) => `<div class="csp-blk${i === at ? ' on' : ''}" data-i="${i}"><div class="csp-bno">${this.esc(it.no || i + 1)}</div><div class="csp-item">${it.fields.map((f, k) => fieldHtml(f, i, k)).join('')}${it.canImg && !it.fields.some(f => f.sel === '.pb-pq') ? `<div class="csp-f csp-fimg"><span>画像</span><button type="button" class="csp-img" data-i="${i}" aria-label="画像"></button></div>` : ''}</div></div>`).join('')}
+                    ${items.map((it, i) => `<div class="csp-blk${i === at ? ' on' : ''}" data-i="${i}"><div class="csp-bno">${this.esc(it.no || i + 1)}${kindSel === '.pb-row' ? `<button type="button" class="csp-bdel" data-i="${i}" aria-label="${this.esc(it.no || i + 1)}番を消す">${I('trash')}</button>` : ''}</div><div class="csp-item">${it.fields.map((f, k) => fieldHtml(f, i, k)).join('')}${it.canImg && !it.fields.some(f => f.sel === '.pb-pq') ? `<div class="csp-f csp-fimg"><span>画像</span><button type="button" class="csp-img" data-i="${i}" aria-label="画像"></button></div>` : ''}</div></div>`).join('')}
                 </div>
             </div>`;
         const grow = (ta) => { if (ta.tagName !== 'TEXTAREA') return; ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; };
@@ -1303,6 +1303,19 @@ App.CreatorScript = {
         });
         const paint = (i) => { const b = ov.querySelector(`.csp-img[data-i="${i}"]`); if (b) b.innerHTML = items[i].img ? `<img src="${items[i].img}" alt="">` : I('image'); };
         items.forEach((_, i) => paint(i));
+        let trimmed = false;
+        // パネル: マスを消す（中身を空にする。後ろのマスは閉じた時に盤からも外れる — panel_board.js trimTail 2026-12-30 持ち主「下の四つを消したい」）
+        ov.querySelectorAll('.csp-bdel').forEach(b => {
+            const i = Number(b.dataset.i);
+            b.onclick = async (e) => {
+                e.preventDefault(); e.stopPropagation();
+                if (!(await window.App.Dialog.confirm(`${items[i].no || i + 1}番の中身を消しますか？`, { ok: '消す', danger: true }))) return;
+                ov.querySelectorAll(`[data-i="${i}"][data-k]`).forEach(el => { if (el.type === 'checkbox') el.checked = false; else { el.value = ''; el.dispatchEvent(new Event('input')); } });
+                items[i].img = null; items[i].fimg = null;
+                paint(i); paintF(i);
+                trimmed = true;
+            };
+        });
         const paintF = (i) => { const b = ov.querySelector(`.csp-fimgb[data-i="${i}"]`); if (b) { b.classList.toggle('has', !!items[i].fimg); b.innerHTML = items[i].fimg ? `<img src="${items[i].fimg}" alt="">` : I('image'); } };
         items.forEach((_, i) => paintF(i));
         ov.querySelectorAll('.csp-fimgb').forEach(b => {
@@ -1345,6 +1358,7 @@ App.CreatorScript = {
                 if (II && II.decorateRow) II.decorateRow(it.r, it.r.querySelector('.pb-del, .pbq-del') || undefined);
             });
             if (imgChanged && II && II.changed) II.changed();
+            if (trimmed && PB && PB.trimTail) PB.trimTail(scope);
             if (C && C.applyDesignToPreview) C.applyDesignToPreview();
             if (window.App.CreatorDraft) window.App.CreatorDraft.saveSoon();
         };

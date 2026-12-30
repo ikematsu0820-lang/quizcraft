@@ -1319,6 +1319,11 @@ body.cs-popping { overflow: hidden; }
 .csp-blk { display: flex; gap: 8px; }
 .csp-bno { flex: 0 0 2em; padding-top: 12px; color: var(--cs-sub); font-size: var(--fs-sm); text-align: right; }
 .csp-blk.on .csp-bno { color: var(--cs-gold); }
+/* パネルのマスを消す（番号の下の小さなごみ箱） */
+.csp-bno { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+.csp-bdel { width: 28px; height: 28px; display: grid; place-items: center; padding: 0; border: none; border-radius: 6px; background: none; color: var(--cs-sub); opacity: 0.7; }
+.csp-bdel:hover { opacity: 1; }
+.csp-bdel svg { width: 16px; height: 16px; }
 .csp-blk .csp-item { flex: 1; min-width: 0; gap: 6px; }
 .csp-blk .csp-f > span { flex-basis: 3.4em; white-space: nowrap; }
 .csp-blk .csp-item { flex-direction: row; flex-wrap: wrap; }

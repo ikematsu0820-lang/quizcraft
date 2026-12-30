@@ -534,21 +534,33 @@ App.PanelBoard = {
             const s = this.boardSize();
             row.querySelector('.pbg-size-n').textContent = s.auto ? '' : `${s.rows * s.cols}マス`;
         };
-        const apply = () => {
+        const isEmpty = (r) => !['.pb-label', '.pb-answer', '.pb-pq'].some(s => ((r.querySelector(s) || {}).value || '').trim()) && !r._img && !r._fimg;
+        const apply = async () => {
+            if (row._asking) return;
             const d = window.App.Data.currentDesign || (window.App.Data.currentDesign = {});
             const r = Math.min(10, parseInt(row.querySelector('#pbg-rows').value) || 0);
             const c = Math.min(10, parseInt(row.querySelector('#pbg-cols').value) || 0);
-            if (r > 0 && c > 0) { d.gridRows = r; d.gridCols = c; }
-            else if (!r && !c) { delete d.gridRows; delete d.gridCols; }
-            else return; // 片方だけの時は、もう片方を入れるまで待つ
-            // 盤面より後ろの、何も書いていないパネルは消す（書いたパネルは消さない）
-            const max = this.boardSize().auto ? Infinity : this.boardSize().rows * this.boardSize().cols;
+            if (!(r > 0 && c > 0) && (r || c)) return; // 片方だけの時は、もう片方を入れるまで待つ
+            // 縦×横より後ろに書いたマスがある時は、消すか確かめる（前は書いたマスを残し、6マスなのに盤に10マス出たままだった 2026-12-30 持ち主）
+            const max = r > 0 && c > 0 ? r * c : Infinity;
             const rows = [...list.querySelectorAll('.pb-row')];
-            for (let k = rows.length - 1; k >= max; k--) {
-                const empty = !['.pb-label', '.pb-answer', '.pb-pq'].some(s => ((rows[k].querySelector(s) || {}).value || '').trim()) && !rows[k]._img && !rows[k]._fimg;
-                if (!empty) break;
-                rows[k].remove();
+            const over = rows.slice(Number.isFinite(max) ? max : rows.length).filter(x => !isEmpty(x));
+            if (over.length) {
+                row._asking = true;
+                const ok = await window.App.Dialog.confirm(`${max + 1}〜${rows.length}番に書いたマスが${over.length}つあります。縦${r}×横${c}にすると消えます`, { ok: '消す', danger: true });
+                row._asking = false;
+                if (!ok) {
+                    // やめた: 縦×横を元に戻す
+                    const pr = row.querySelector('#pbg-rows'), pc = row.querySelector('#pbg-cols');
+                    if (pr) pr.value = d.gridRows || '';
+                    if (pc) pc.value = d.gridCols || '';
+                    return;
+                }
             }
+            if (r > 0 && c > 0) { d.gridRows = r; d.gridCols = c; }
+            else { delete d.gridRows; delete d.gridCols; }
+            // 盤面より後ろのパネルは消す（書いたマスは上で確かめた）
+            for (let k = rows.length - 1; k >= max; k--) rows[k].remove();
             this.renumber(list);
             this.renderNumGrid(list);
             count();
@@ -673,6 +685,20 @@ App.PanelBoard = {
             row.scrollIntoView({ block: 'end', behavior: 'smooth' });
             row.classList.remove('pb-flash'); void row.offsetWidth; row.classList.add('pb-flash');
         });
+    },
+    // スマホの浮く表で「消す」を押したマス: 中身を空にしたあと、後ろの空のマスは盤からも外す（縦×横を決めた盤は、その数までは空きのまま残す）
+    trimTail: function (list) {
+        if (!list) return;
+        const sz = this.boardSize();
+        const keep = sz.auto ? 0 : sz.rows * sz.cols;
+        const rows = [...list.querySelectorAll('.pb-row')];
+        for (let k = rows.length - 1; k >= keep && k >= 1; k--) {
+            const r = rows[k];
+            if (['.pb-label', '.pb-answer', '.pb-pq'].some(s => ((r.querySelector(s) || {}).value || '').trim()) || r._img || r._fimg) break;
+            r.remove();
+        }
+        this.renumber(list);
+        this.renderNumGrid(list);
     },
     renderNumGrid: function (list) {
         const grid = list.parentNode && list.parentNode.querySelector('.pbg-num');
