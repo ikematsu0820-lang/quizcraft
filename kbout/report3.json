@@ -1,0 +1,802 @@
+{
+ "k3-free-q-390x844": {
+  "ebar": [
+   {
+    "r": [
+     0,
+     389,
+     390,
+     61
+    ],
+    "aboveKb": true
+   }
+  ],
+  "composer": [
+   {
+    "r": [
+     0,
+     59,
+     390,
+     181
+    ],
+    "aboveKb": false
+   }
+  ],
+  "active": {
+   "el": ".cs-q",
+   "r": [
+    16,
+    67,
+    358,
+    72
+   ]
+  },
+  "vvH": 450,
+  "body": [
+   "qc-kb",
+   "ed-typing",
+   "cs-kb"
+  ]
+ },
+ "k3-free-a-390x844": {
+  "ebar": [
+   {
+    "r": [
+     0,
+     389,
+     390,
+     61
+    ],
+    "aboveKb": true
+   }
+  ],
+  "composer": [
+   {
+    "r": [
+     0,
+     59,
+     390,
+     181
+    ],
+    "aboveKb": false
+   }
+  ],
+  "active": {
+   "el": ".cs-a",
+   "r": [
+    54,
+    147,
+    320,
+    39
+   ]
+  },
+  "vvH": 450,
+  "body": [
+   "qc-kb",
+   "ed-typing",
+   "cs-kb"
+  ]
+ },
+ "k3-free-note-390x844": {
+  "ebar": [
+   {
+    "r": [
+     0,
+     389,
+     390,
+     61
+    ],
+    "aboveKb": true
+   }
+  ],
+  "composer": [
+   {
+    "r": [
+     0,
+     59,
+     390,
+     185
+    ],
+    "aboveKb": false
+   }
+  ],
+  "active": {
+   "el": ".cs-n",
+   "r": [
+    54,
+    194,
+    320,
+    40
+   ]
+  },
+  "vvH": 450,
+  "body": [
+   "qc-kb",
+   "ed-typing",
+   "cs-kb"
+  ]
+ },
+ "k3-num-a-390x844": {
+  "ebar": [
+   {
+    "r": [
+     0,
+     389,
+     390,
+     61
+    ],
+    "aboveKb": true
+   }
+  ],
+  "composer": [
+   {
+    "r": [
+     0,
+     59,
+     390,
+     230
+    ],
+    "aboveKb": false
+   }
+  ],
+  "active": {
+   "el": ".cs-a",
+   "r": [
+    54,
+    196,
+    222,
+    39
+   ]
+  },
+  "vvH": 450,
+  "body": [
+   "qc-kb",
+   "ed-typing",
+   "cs-kb"
+  ]
+ },
+ "k3-choice-q-390x844": {
+  "fab": [
+   {
+    "r": [
+     224,
+     588,
+     166,
+     188
+    ],
+    "aboveKb": false
+   }
+  ],
+  "popCard": [
+   {
+    "r": [
+     12,
+     16,
+     366,
+     159
+    ],
+    "aboveKb": false
+   }
+  ],
+  "active": {
+   "el": ".csp-q",
+   "r": [
+    28,
+    92,
+    288,
+    67
+   ]
+  },
+  "vvH": 450,
+  "body": [
+   "cs-popping",
+   "qc-kb"
+  ]
+ },
+ "k3-choice-row-390x844": {
+  "fab": [
+   {
+    "r": [
+     224,
+     588,
+     166,
+     188
+    ],
+    "aboveKb": false
+   }
+  ],
+  "popCard": [
+   {
+    "r": [
+     12,
+     16,
+     366,
+     334
+    ],
+    "aboveKb": true
+   }
+  ],
+  "active": {
+   "el": ".",
+   "r": [
+    54,
+    142,
+    216,
+    44
+   ]
+  },
+  "vvH": 450,
+  "body": [
+   "cs-popping",
+   "qc-kb"
+  ]
+ },
+ "k3-choice-note-390x844": {
+  "fab": [
+   {
+    "r": [
+     224,
+     588,
+     166,
+     188
+    ],
+    "aboveKb": false
+   }
+  ],
+  "popCard": [
+   {
+    "r": [
+     12,
+     16,
+     366,
+     179
+    ],
+    "aboveKb": false
+   }
+  ],
+  "active": {
+   "el": ".csp-one",
+   "r": [
+    28,
+    92,
+    334,
+    87
+   ]
+  },
+  "vvH": 450,
+  "body": [
+   "cs-popping",
+   "qc-kb"
+  ]
+ },
+ "k3-panel-title-390x844": {
+  "active": {
+   "el": "#question-text.",
+   "r": [
+    28,
+    265,
+    334,
+    40
+   ]
+  },
+  "vvH": 450,
+  "body": [
+   "qc-kb",
+   "ed-typing"
+  ]
+ },
+ "k3-panel-pop-390x844": {
+  "fab": [
+   {
+    "r": [
+     224,
+     588,
+     166,
+     188
+    ],
+    "aboveKb": false
+   }
+  ],
+  "popCard": [
+   {
+    "r": [
+     12,
+     16,
+     366,
+     434
+    ],
+    "aboveKb": true
+   }
+  ],
+  "active": {
+   "el": ".",
+   "r": [
+    108,
+    250,
+    254,
+    42
+   ]
+  },
+  "vvH": 450,
+  "body": [
+   "cs-popping",
+   "qc-kb"
+  ]
+ },
+ "k3-panel-note-390x844": {
+  "fab": [
+   {
+    "r": [
+     224,
+     588,
+     166,
+     188
+    ],
+    "aboveKb": false
+   }
+  ],
+  "popCard": [
+   {
+    "r": [
+     12,
+     16,
+     366,
+     179
+    ],
+    "aboveKb": false
+   }
+  ],
+  "active": {
+   "el": ".csp-one",
+   "r": [
+    28,
+    92,
+    334,
+    87
+   ]
+  },
+  "vvH": 450,
+  "body": [
+   "cs-popping",
+   "qc-kb"
+  ]
+ },
+ "k3-assoc-hint-390x844": {
+  "fab": [
+   {
+    "r": [
+     224,
+     588,
+     166,
+     188
+    ],
+    "aboveKb": false
+   }
+  ],
+  "popCard": [
+   {
+    "r": [
+     12,
+     16,
+     366,
+     334
+    ],
+    "aboveKb": true
+   }
+  ],
+  "active": {
+   "el": ".",
+   "r": [
+    62,
+    142,
+    208,
+    44
+   ]
+  },
+  "vvH": 450,
+  "body": [
+   "cs-popping",
+   "qc-kb"
+  ]
+ },
+ "k3-free-q-375x667": {
+  "ebar": [
+   {
+    "r": [
+     0,
+     299,
+     375,
+     61
+    ],
+    "aboveKb": true
+   }
+  ],
+  "composer": [
+   {
+    "r": [
+     0,
+     59,
+     375,
+     181
+    ],
+    "aboveKb": true
+   }
+  ],
+  "active": {
+   "el": ".cs-q",
+   "r": [
+    16,
+    67,
+    343,
+    72
+   ]
+  },
+  "vvH": 360,
+  "body": [
+   "qc-kb",
+   "ed-typing",
+   "cs-kb"
+  ]
+ },
+ "k3-free-a-375x667": {
+  "ebar": [
+   {
+    "r": [
+     0,
+     299,
+     375,
+     61
+    ],
+    "aboveKb": true
+   }
+  ],
+  "composer": [
+   {
+    "r": [
+     0,
+     59,
+     375,
+     181
+    ],
+    "aboveKb": true
+   }
+  ],
+  "active": {
+   "el": ".cs-a",
+   "r": [
+    54,
+    147,
+    305,
+    39
+   ]
+  },
+  "vvH": 360,
+  "body": [
+   "qc-kb",
+   "ed-typing",
+   "cs-kb"
+  ]
+ },
+ "k3-free-note-375x667": {
+  "ebar": [
+   {
+    "r": [
+     0,
+     299,
+     375,
+     61
+    ],
+    "aboveKb": true
+   }
+  ],
+  "composer": [
+   {
+    "r": [
+     0,
+     59,
+     375,
+     185
+    ],
+    "aboveKb": true
+   }
+  ],
+  "active": {
+   "el": ".cs-n",
+   "r": [
+    54,
+    194,
+    305,
+    40
+   ]
+  },
+  "vvH": 360,
+  "body": [
+   "qc-kb",
+   "ed-typing",
+   "cs-kb"
+  ]
+ },
+ "k3-num-a-375x667": {
+  "ebar": [
+   {
+    "r": [
+     0,
+     299,
+     375,
+     61
+    ],
+    "aboveKb": true
+   }
+  ],
+  "composer": [
+   {
+    "r": [
+     0,
+     59,
+     375,
+     230
+    ],
+    "aboveKb": true
+   }
+  ],
+  "active": {
+   "el": ".cs-a",
+   "r": [
+    54,
+    196,
+    207,
+    39
+   ]
+  },
+  "vvH": 360,
+  "body": [
+   "qc-kb",
+   "ed-typing",
+   "cs-kb"
+  ]
+ },
+ "k3-choice-q-375x667": {
+  "fab": [
+   {
+    "r": [
+     209,
+     411,
+     166,
+     188
+    ],
+    "aboveKb": false
+   }
+  ],
+  "popCard": [
+   {
+    "r": [
+     12,
+     16,
+     351,
+     159
+    ],
+    "aboveKb": false
+   }
+  ],
+  "active": {
+   "el": ".csp-q",
+   "r": [
+    28,
+    92,
+    273,
+    67
+   ]
+  },
+  "vvH": 360,
+  "body": [
+   "cs-popping",
+   "qc-kb"
+  ]
+ },
+ "k3-choice-row-375x667": {
+  "fab": [
+   {
+    "r": [
+     209,
+     411,
+     166,
+     188
+    ],
+    "aboveKb": false
+   }
+  ],
+  "popCard": [
+   {
+    "r": [
+     12,
+     16,
+     351,
+     332
+    ],
+    "aboveKb": true
+   }
+  ],
+  "active": {
+   "el": ".",
+   "r": [
+    54,
+    142,
+    201,
+    44
+   ]
+  },
+  "vvH": 360,
+  "body": [
+   "cs-popping",
+   "qc-kb"
+  ]
+ },
+ "k3-choice-note-375x667": {
+  "fab": [
+   {
+    "r": [
+     209,
+     411,
+     166,
+     188
+    ],
+    "aboveKb": false
+   }
+  ],
+  "popCard": [
+   {
+    "r": [
+     12,
+     16,
+     351,
+     179
+    ],
+    "aboveKb": false
+   }
+  ],
+  "active": {
+   "el": ".csp-one",
+   "r": [
+    28,
+    92,
+    319,
+    87
+   ]
+  },
+  "vvH": 360,
+  "body": [
+   "cs-popping",
+   "qc-kb"
+  ]
+ },
+ "k3-panel-title-375x667": {
+  "active": {
+   "el": "#question-text.",
+   "r": [
+    28,
+    265,
+    319,
+    40
+   ]
+  },
+  "vvH": 360,
+  "body": [
+   "qc-kb",
+   "ed-typing"
+  ]
+ },
+ "k3-panel-pop-375x667": {
+  "fab": [
+   {
+    "r": [
+     209,
+     411,
+     166,
+     188
+    ],
+    "aboveKb": false
+   }
+  ],
+  "popCard": [
+   {
+    "r": [
+     12,
+     16,
+     351,
+     344
+    ],
+    "aboveKb": true
+   }
+  ],
+  "active": {
+   "el": ".",
+   "r": [
+    108,
+    250,
+    239,
+    42
+   ]
+  },
+  "vvH": 360,
+  "body": [
+   "cs-popping",
+   "qc-kb"
+  ]
+ },
+ "k3-panel-note-375x667": {
+  "fab": [
+   {
+    "r": [
+     209,
+     411,
+     166,
+     188
+    ],
+    "aboveKb": false
+   }
+  ],
+  "popCard": [
+   {
+    "r": [
+     12,
+     16,
+     351,
+     179
+    ],
+    "aboveKb": false
+   }
+  ],
+  "active": {
+   "el": ".csp-one",
+   "r": [
+    28,
+    92,
+    319,
+    87
+   ]
+  },
+  "vvH": 360,
+  "body": [
+   "cs-popping",
+   "qc-kb"
+  ]
+ },
+ "k3-assoc-hint-375x667": {
+  "fab": [
+   {
+    "r": [
+     209,
+     411,
+     166,
+     188
+    ],
+    "aboveKb": false
+   }
+  ],
+  "popCard": [
+   {
+    "r": [
+     12,
+     16,
+     351,
+     332
+    ],
+    "aboveKb": true
+   }
+  ],
+  "active": {
+   "el": ".",
+   "r": [
+    62,
+    142,
+    193,
+    44
+   ]
+  },
+  "vvH": 360,
+  "body": [
+   "cs-popping",
+   "qc-kb"
+  ]
+ }
+}
