@@ -1268,21 +1268,25 @@ App.CreatorScript = {
         const ov = document.createElement('div');
         ov.id = 'cs-pop';
         const items = rows.map((r) => {
-            const fields = spec.fields.map(([sel, label]) => ({ el: r.querySelector(sel), label })).filter(f => f.el);
-            return { r, fields, img: r._img || null, canImg: !!(r.querySelector('.cimg-btn') && II && II.pick), no: (spec.no(r) || '').toString().trim() };
+            const fields = spec.fields.map(([sel, label]) => ({ el: r.querySelector(sel), label, sel })).filter(f => f.el);
+            // パネルの見出しの画像（マスの表に出す）— 見出しの欄の右に小さなボタン（panel_board.js pb-fimg）
+            return { r, fields, fimg: r._fimg || null, canF: !!r.querySelector('.pb-fimg'), img: r._img || null, canImg: !!(r.querySelector('.cimg-btn') && II && II.pick), no: (spec.no(r) || '').toString().trim() };
         });
         const fieldHtml = (f, i, k) => {
             const id = `data-i="${i}" data-k="${k}"`;
             if (f.el.type === 'checkbox') return `<label class="csp-f csp-fchk"><span>${this.esc(f.label)}</span><input type="checkbox" class="qc-sw" ${id}${f.el.checked ? ' checked' : ''}></label>`;
             if (f.el.type === 'number') return `<label class="csp-f csp-fnum"><span>${this.esc(f.label)}</span><input type="number" inputmode="numeric" ${id} enterkeyhint="next" value="${this.esc(f.el.value)}" placeholder="${this.esc(f.el.placeholder || '')}"></label>`;
-            return `<label class="csp-f"><span>${this.esc(f.label)}</span><textarea rows="1" ${id} enterkeyhint="next" placeholder="${this.esc(f.el.placeholder || '')}">${this.esc(f.el.value)}</textarea></label>`;
+            // 画像はそれぞれの欄の右に: 見出しの画像（マスの表）・問題の画像（選んだ時の問題の枠）
+            const fb = f.sel === '.pb-label' && items[i] && items[i].canF ? `<button type="button" class="csp-fimgb" data-i="${i}" aria-label="見出しの画像"></button>`
+                : f.sel === '.pb-pq' && items[i] && items[i].canImg ? `<button type="button" class="csp-img" data-i="${i}" aria-label="問題の画像"></button>` : '';
+            return `<label class="csp-f${fb ? ' csp-fwimg' : ''}"><span>${this.esc(f.label)}</span><textarea rows="1" ${id} enterkeyhint="next" placeholder="${this.esc(f.el.placeholder || '')}">${this.esc(f.el.value)}</textarea>${fb}</label>`;
         };
         ov.innerHTML = `
             <div class="csp-card" role="dialog" aria-modal="true" aria-label="${this.esc(spec.name)}">
                 <div class="csp-head"><b>${this.esc(spec.name)}</b><span class="csp-sec">${rows.length}</span><button type="button" class="csp-done">完了</button></div>
                 ${this.miniMap(rows.length, this.gridColsOf(scope), at)}
                 <div class="csp-body csp-items">
-                    ${items.map((it, i) => `<div class="csp-blk${i === at ? ' on' : ''}" data-i="${i}"><div class="csp-bno">${this.esc(it.no || i + 1)}</div><div class="csp-item">${it.fields.map((f, k) => fieldHtml(f, i, k)).join('')}${it.canImg ? `<div class="csp-f csp-fimg"><span>画像</span><button type="button" class="csp-img" data-i="${i}" aria-label="画像"></button></div>` : ''}</div></div>`).join('')}
+                    ${items.map((it, i) => `<div class="csp-blk${i === at ? ' on' : ''}" data-i="${i}"><div class="csp-bno">${this.esc(it.no || i + 1)}</div><div class="csp-item">${it.fields.map((f, k) => fieldHtml(f, i, k)).join('')}${it.canImg && !it.fields.some(f => f.sel === '.pb-pq') ? `<div class="csp-f csp-fimg"><span>画像</span><button type="button" class="csp-img" data-i="${i}" aria-label="画像"></button></div>` : ''}</div></div>`).join('')}
                 </div>
             </div>`;
         const grow = (ta) => { if (ta.tagName !== 'TEXTAREA') return; ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; };
@@ -1299,6 +1303,20 @@ App.CreatorScript = {
         });
         const paint = (i) => { const b = ov.querySelector(`.csp-img[data-i="${i}"]`); if (b) b.innerHTML = items[i].img ? `<img src="${items[i].img}" alt="">` : I('image'); };
         items.forEach((_, i) => paint(i));
+        const paintF = (i) => { const b = ov.querySelector(`.csp-fimgb[data-i="${i}"]`); if (b) { b.classList.toggle('has', !!items[i].fimg); b.innerHTML = items[i].fimg ? `<img src="${items[i].fimg}" alt="">` : I('image'); } };
+        items.forEach((_, i) => paintF(i));
+        ov.querySelectorAll('.csp-fimgb').forEach(b => {
+            const i = Number(b.dataset.i);
+            b.onclick = async (e) => {
+                e.preventDefault(); e.stopPropagation();
+                if (items[i].fimg) {
+                    const v = await window.App.Dialog.choose('', [{ value: 'swap', label: '差し替え' }, { value: 'off', label: '画像を外す', kind: 'danger' }, { value: null, label: 'やめる', kind: 'cancel' }]);
+                    if (v === 'off') { items[i].fimg = null; paintF(i); return; }
+                    if (v !== 'swap') return;
+                }
+                II.pick((url) => { items[i].fimg = url; paintF(i); });
+            };
+        });
         ov.querySelectorAll('.csp-img').forEach(b => {
             const i = Number(b.dataset.i);
             b.onclick = async () => {
@@ -1321,6 +1339,7 @@ App.CreatorScript = {
                 if (src.value !== v) { src.value = v; src.dispatchEvent(new Event('input', { bubbles: true })); src.dispatchEvent(new Event('change', { bubbles: true })); }
             });
             items.forEach(it => {
+                if (it.canF && (it.r._fimg || null) !== it.fimg) { it.r._fimg = it.fimg; imgChanged = true; if (window.App.PanelBoard && window.App.PanelBoard.paintFimg) window.App.PanelBoard.paintFimg(it.r); }
                 if ((it.r._img || null) === it.img) return;
                 it.r._img = it.img; imgChanged = true;
                 if (II && II.decorateRow) II.decorateRow(it.r, it.r.querySelector('.pb-del, .pbq-del') || undefined);

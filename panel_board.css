@@ -52,7 +52,7 @@
 .pbv-panel.stamped .pbv-label { -webkit-line-clamp: 2; }
 .pbv-ans { font-size: 1.05em; line-height: 1.15; word-break: break-all; }
 /* マスに合わせた大きさ（panel_board.js _pbFit 2026-12-26）— 文章が主役、番号は小さな札。横長のマスは札を左に */
-.pbv-fit .pbv-panel:not(.pbv-numonly):not(.imgface) { padding: var(--pbv-pt) var(--pbv-pr) var(--pbv-pb) var(--pbv-pl); gap: 0.4cqh; /* 前は 0.15em（盤の字の大きさの割合で、答えと下の字の間が広すぎた） */ }
+.pbv-fit .pbv-panel:not(.pbv-numonly):not(.imgface):not(.fimgface) { padding: var(--pbv-pt) var(--pbv-pr) var(--pbv-pb) var(--pbv-pl); gap: 0.4cqh; /* 前は 0.15em（盤の字の大きさの割合で、答えと下の字の間が広すぎた） */ }
 .pbv-fit .pbv-no { top: var(--pbv-off); left: var(--pbv-off); font-size: var(--pbv-nof); }
 .pbv-fit .pbv-pts { top: var(--pbv-off); right: var(--pbv-off); font-size: var(--pbv-nof); }
 .pbv-fit.pbv-side .pbv-no { top: 50%; transform: translateY(-50%); }
@@ -175,7 +175,7 @@
 #creator-view.cm-on #pb-list { grid-template-columns: 1fr !important; gap: 8px !important; }
 #creator-view.cm-on .pb-row {
     display: grid !important; grid-template-columns: 1.4em 1.6em minmax(0, 1fr) 64px 28px;
-    grid-template-areas: "no front label label del" ". back answer pts .";
+    grid-template-areas: "no front label fimg del" ". back answer pts .";
     gap: 6px 6px !important; align-items: center;
     /* カードの枠は付けず、行の間に細い線だけ（縦に伸びすぎないように） */
     padding: 6px 0 8px; border: none; border-bottom: 1px solid #26262d; border-radius: 0; background: transparent;
@@ -188,6 +188,7 @@
 #creator-view.cm-on .pb-row .pb-tag-front { grid-area: front; background: #1b1b20; color: #8b8b95; }
 #creator-view.cm-on .pb-row .pb-tag-back { grid-area: back; background: #1b1b20; color: #8b8b95; }
 #creator-view.cm-on .pb-row .pb-label { grid-area: label; }
+#creator-view.cm-on .pb-row .pb-fimg { grid-area: fimg; width: 40px; height: 40px; justify-self: start; }
 #creator-view.cm-on .pb-row .pb-answer { grid-area: answer; }
 #creator-view.cm-on .pb-row .pb-pts { grid-area: pts; width: auto !important; }
 #creator-view.cm-on .pb-row .pb-del { grid-area: del; font-size: var(--fs-md); }
@@ -196,7 +197,7 @@
 
 /* スマホ: 問題付きは 表／問／裏（答え）＋点 の3段 */
 #creator-view.cm-on #pb-list.pb-qmode .pb-row {
-    grid-template-areas: "no front label label del" ". qt pq pq ." ". at answer pts .";
+    grid-template-areas: "no front label fimg del" ". qt pq pq ." ". at answer pts .";
 }
 #creator-view.cm-on .pb-row .pb-tag-q { grid-area: qt; background: #1b1b20; color: #8b8b95; }
 #creator-view.cm-on .pb-row .pb-tag-ans { grid-area: at; background: #1b1b20; color: #8b8b95; }
@@ -509,3 +510,19 @@ textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
 .pbc-ink i { display: block; width: 100%; height: 72px; border-radius: 8px; background: #1b1b20; }
 #pbp-write { display: flex; flex-direction: column; gap: 8px; margin: 10px 0 0; }
 #pbp-write[hidden] { display: none; }
+
+/* 見出しの画像（マスの表に出す 2026-12-30 持ち主「見出しの方に入れたい時もある」）。取ったマスは今までどおり字と判だけ
+ *   作る画面: 見出しの欄の右の小さなボタン。モニター: マスの中に切らずに全部（縦横の比はそのまま）、見出しの字は下に細く
+ *   司会: マスの右上に小さな絵。解答者: マスの絵（盤を始めた時に1回だけ届く） */
+.pb-fimg { flex: 0 0 24px; width: 24px; height: 24px; display: grid; place-items: center; padding: 0; border: none; border-radius: 4px; background: rgba(255, 255, 255, 0.06); color: rgba(255, 255, 255, 0.45); cursor: pointer; overflow: hidden; }
+.pb-fimg svg { width: 14px; height: 14px; }
+.pb-fimg:hover { background: rgba(255, 255, 255, 0.14); color: #fff; }
+.pb-fimg img { width: 100%; height: 100%; object-fit: cover; }
+.pbv-panel.fimgface { padding: 0.8cqh; flex-direction: column; justify-content: center; gap: 0.6cqh; overflow: hidden; }
+.pbv-fimg { display: block; flex: 1 1 0; min-height: 0; width: 100%; object-fit: contain; }
+.pbv-flab { flex: 0 0 auto; max-width: 100%; font-size: max(1.6cqh, 0.42em); font-weight: 800; line-height: 1.2; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pbc-tile:has(> .pbc-fimg) { position: relative; }
+.pbc-fimg { position: absolute; top: 4px; right: 4px; width: 28px; height: 28px; border-radius: 4px; object-fit: cover; }
+.pbp-panel.has-fimg { position: relative; flex-direction: column; justify-content: flex-end; align-items: center; }
+.pbp-fimg { position: absolute; inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); object-fit: contain; opacity: 0.9; }
+.pbp-panel.has-fimg .pbp-label:not(:empty) { position: relative; align-self: center; font-size: 0.75em; background: rgba(0, 0, 0, 0.6); border-radius: 4px; padding: 0 4px; }
