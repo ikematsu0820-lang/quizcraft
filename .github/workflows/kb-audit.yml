@@ -1,0 +1,35 @@
+# 作業用（dev・main には入れない）: claude/audit-kb* に push すると、浮いた表のキーボード時を撮り、claude/out-kb-* に戻す
+name: KB audit
+on:
+  push:
+    branches: ['claude/audit-kb*']
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Playwright を入れる
+        run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: 撮る
+        run: |
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          sleep 1
+          mkdir -p dev/tests/out/kb
+          timeout 1200 node dev/tests/kb3_audit.js > dev/tests/out/kb/log.txt 2>&1 || echo "EXIT $?" >> dev/tests/out/kb/log.txt
+          tail -40 dev/tests/out/kb/log.txt
+      - name: 撮った画面を戻す
+        if: always()
+        run: |
+          mkdir -p kbout && cp -r dev/tests/out/kb/. kbout/
+          git config user.name "kb-audit" && git config user.email "kb-audit@users.noreply.github.com"
+          git checkout --orphan "kbout-${GITHUB_SHA::7}"
+          git rm -rq --cached . && git add kbout && git commit -qm "kb audit ${GITHUB_SHA::7}"
+          git push -q origin "HEAD:refs/heads/claude/out-kb-${GITHUB_SHA::7}"
