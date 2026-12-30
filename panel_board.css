@@ -58,9 +58,11 @@
 .pbv-fit.pbv-side .pbv-no { top: 50%; transform: translateY(-50%); }
 .pbv-fit .pbv-label { font-size: var(--pbv-lf); line-height: 1.22; -webkit-line-clamp: var(--pbv-lines); }
 .pbv-fit .pbv-sub { flex: none; /* 縮んで字の下半分が切れていた。はみ出す時は答えの方を小さくする（panel_board.js _pbFit） */ max-width: 100%; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pbv-fit .pbv-panel.stamped .pbv-label { font-size: min(var(--pbv-lf), calc(var(--pbv-h) * 0.3)); -webkit-line-clamp: 1; }
-.pbv-fit .pbv-panel.stamped .pbv-stamp { font-size: min(1.1em, calc(var(--pbv-h) * 0.42)); }
-.pbv-fit .pbv-panel.stamped .pbv-sub { font-size: min(0.5em, calc(var(--pbv-h) * 0.22)); }
+/* 済・正解のマス: 表の字・判・取った人を、マスの高さに収まる大きさに（前は 0.3＋0.42＋0.22 に行の高さが足されてマスより高くなり、表の字が上で切れた 2026-12-30 持ち主「直して」）
+ *   行の高さ込みで 字 0.2×1.22 ＋ 判 0.38 ＋ 名前 0.18×1.2 ≒ 0.84。表の字は1行で、長い時は「…」 */
+.pbv-fit .pbv-panel.stamped .pbv-label { display: block; font-size: min(var(--pbv-lf), calc(var(--pbv-h) * 0.2)); white-space: nowrap; text-overflow: ellipsis; }
+.pbv-fit .pbv-panel.stamped .pbv-stamp { font-size: min(1.1em, calc(var(--pbv-h) * 0.38)); }
+.pbv-fit .pbv-panel.stamped .pbv-sub { font-size: min(0.5em, calc(var(--pbv-h) * 0.18)); }
 .pbv-sub { font-size: 0.5em; opacity: 0.85; }
 .pbv-panel.sel {
     transform: scale(1.05); z-index: 3; filter: brightness(1.2);
