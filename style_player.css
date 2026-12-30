@@ -2093,7 +2093,7 @@ body.pl-venue #question-text-disp { display: none !important; }
 .buzz-btn.buzz-round.pad-off::before { background: radial-gradient(circle at 50% 35%, #55555d 0%, #3f3f46 55%, #2a2a30 100%); box-shadow: inset 0 -10px 0 rgba(0, 0, 0, 0.25); }
 .buzz-btn.buzz-round.pad-off { color: rgba(255, 255, 255, 0.4); }
 .buzz-btn.buzz-round.pad-queue::before { filter: saturate(0.45) brightness(0.6); box-shadow: inset 0 -10px 0 rgba(0, 0, 0, 0.25); }
-.buzz-btn.buzz-round.pl-lit::before { background: radial-gradient(circle at 50% 35%, #f8dc8a 0%, #e8b93e 55%, #b98a1f 100%); box-shadow: inset 0 -10px 0 rgba(0, 0, 0, 0.2), 0 0 0 14px rgba(246, 207, 98, 0.14); } /* 押せた印は金の輪（外へのぼかしはやめた） */
+.buzz-btn.buzz-round.pl-lit::before { background: radial-gradient(circle at 50% 35%, #fff8e6 0%, #f8dc8a 45%, #e8b93e 100%); box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.15), 0 0 0 14px rgba(246, 207, 98, 0.34); transform: scale(0.96) translateY(3px); } /* 押せた印は明るい灯りと金の輪（外へのぼかしはやめた）。金のセットでも押す前と見分けられるよう、灯りを明るく・輪を濃く・沈んだまま（2026-12-30 朝） */
 .buzz-btn.buzz-round.pl-lit { color: #3d2c0a; text-shadow: none; }
 .buzz-btn .pad-label { display: inline-flex; align-items: center; justify-content: center; max-width: 80%; white-space: nowrap; line-height: 1; font-family: 'Noto Sans JP', sans-serif; font-size: clamp(14px, calc(var(--dome) * 0.11), 22px); }
 .buzz-btn .pad-label.is-num { font-family: var(--pl-num, sans-serif); font-size: calc(var(--dome) * 0.42); }
@@ -2355,6 +2355,9 @@ body.pl-mon #player-lobby-msg .pl-lobby-lamp { margin-top: 20px; }
     #player-panelboard .pbs-wrap { flex-direction: row; align-items: flex-start; }
     #player-panelboard .pbs-top { width: 48%; }
     #player-panelboard .pbs-map { width: min(100%, 70vh); }
+    /* まだ1つも開いていない間は右の一覧が空なので、マス目を真ん中に（前は左に寄って右が空いた 2026-12-30 朝） */
+    #player-panelboard .pbs-wrap:not(:has(.pbs-row)) { justify-content: center; }
+    #player-panelboard .pbs-wrap:not(:has(.pbs-row)) .pbs-list { display: none; }
 }
 
 /* 結果の行の〇✕（2026-12-25 朝） */

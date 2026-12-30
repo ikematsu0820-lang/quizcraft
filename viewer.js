@@ -578,9 +578,12 @@ window.App.Viewer = {
         const paint = () => {
             if (!area.isConnected) return false;
             // 発表など問題が終わった後は全部出して、押した所の「／」だけ残す
-            const n = live ? Math.min(full.length, posAt(tw.pausedAt !== null ? tw.pausedAt : now())) : full.length;
+            // 改行は1字に数えない（改行の所で止まって見えないように — 2026-12-30 持ち主）。k 字読んだ所 → full の中の位置
+            const chars = full.replace(/\n/g, '').length;
+            const at = (k) => { for (let i = 0, c = 0; i < full.length; i++) { if (full[i] === '\n') continue; if (c === k) return i; c++; } return full.length; };
+            const n = at(live ? Math.min(chars, posAt(tw.pausedAt !== null ? tw.pausedAt : now())) : chars);
             let html = '', last = 0;
-            tw.marks.filter(m => m <= n).sort((a, b) => a - b).forEach((m, i, arr) => {
+            tw.marks.map(at).filter(m => m <= n).sort((a, b) => a - b).forEach((m, i, arr) => {
                 html += esc(full.slice(last, m)) + `<span class="tw-slash${i === arr.length - 1 && tw.pausedAt !== null ? ' now' : ''}">／</span>`;
                 last = m;
             });
@@ -881,10 +884,10 @@ window.App.Viewer = {
                 };
                 this.applyDefaultDesign(viewContainer, bridgeDesign);
                 // 配点「賭ける」は見出し（ジャンル）も一緒に出す
-                const label = (st.qNumLabel || `第 ${st.qIndex + 1} 問`) + (st.bet ? `　${st.betTitle || '賭け'}` : ''); // 見出しが無い時も賭ける問題と分かるように（前は「第1問」だけ）
+                const label = (st.qNumLabel || `第 ${window.App.RuleEngine.qNo(st.qIndex, st.qNumBase)} 問`) + (st.bet ? `　${st.betTitle || '賭け'}` : ''); // 見出しが無い時も賭ける問題と分かるように（前は「第1問」だけ）
                 if (window.App.VarietyFrame && window.App.VarietyFrame.applies(q)) {
                     // バラエティ枠 — ブリッジも枠の中に「Q1」と出す
-                    window.App.VarietyFrame.render(viewContainer, mainText, q, st, 'bridge', { label: st.qNumLabel || `Q${st.qIndex + 1}` });
+                    window.App.VarietyFrame.render(viewContainer, mainText, q, st, 'bridge', { label: st.qNumLabel || `Q${window.App.RuleEngine.qNo(st.qIndex, st.qNumBase)}` });
                 } else if (window.App.BridgeView) {
                     // 演出の型（帯・数字がドン・シャッターなど）は bridge_view.js
                     mainText.innerHTML = '<div id="viewer-bridge-box" style="width:100%; height:100%;"></div>';
@@ -1462,7 +1465,7 @@ window.App.Viewer = {
                 </div>
             `;
         } else if (type === 'qnumber') {
-            const displayQNum = (s.qNumberText || `第${st.qIndex + 1}問`).replace(/\\n/g, '<br>');
+            const displayQNum = (s.qNumberText || `第${window.App.RuleEngine.qNo(st.qIndex, st.qNumBase)}問`).replace(/\\n/g, '<br>');
             const pos = {
                 'center': 'align-items:center; justify-content:center;',
                 'top': 'align-items:flex-start; justify-content:center; padding-top:50px;',
@@ -2367,11 +2370,15 @@ window.App.Viewer = {
             // 枠の大きさも文字の大きさも決めていない時は、作る画面の最初の見た目と同じ「大きな枠の真ん中に大きく」
             //   （前は短い問題文が上に小さく出て、下が空いていた）
             const autoBig = !isRow && !d.qBoxSize && !d.qFontSize;
+            // 写真のある問題は、枠を画面の高さいっぱい（題名がある時は題名の下いっぱい）— 写真は枠の残りいっぱい（style_common.css .qimg-slot）
+            //   文字だけの問題の枠は今の大きさのまま（2026-12-30 持ち主「画面に対して画像が小さい」）
+            const photoBox = !isRow && !!q.image;
             const qSizeStyle = isRow ? (q.title ? ` width:100%; height:70vh;${qVAlignStyle}` : rowQStyle)
+                : photoBox ? ` width:${q.title ? '100%' : '96%'}; height:${q.title ? 78 : 86}cqh; box-sizing:border-box;`
                 : autoBig ? ` width:${q.title ? '100%' : '96%'}; min-height:${q.title ? '50vh' : '60vh'}; display:flex; flex-direction:column; justify-content:center;`
                 : ` width:${q.title ? '100%' : '96%'};${qBoxSizeStyle}`;
             const qFont = d.qFontSize || (autoBig ? (String(q.q || '').length > 40 ? '6.5vh' : '9vh') : '6vh');
-            if (autoBig) contentBox.style.justifyContent = 'center';
+            if (autoBig || photoBox) contentBox.style.justifyContent = 'center';
             const qAreaHtml = `<div class="q-area" style="color:${textColor}; border-color:${borderColor}; background-color:${d.qBgColor || ''}; text-align:${align}; font-size:${qFont};${qSizeStyle}${qWritingStyle}${qBackdropStyle}${qTextShadowStyle}">${q.q}</div>`;
             if (q.title) {
                 // タイトル（一問一答で「タイトルを追加」した時）— 問題文の上に出す
@@ -2403,7 +2410,10 @@ window.App.Viewer = {
             contentBox.style.justifyContent = 'flex-start';
             contentBox.style.alignItems = 'center';
 
-            const qAreaStyle = isRow ? rowQStyle : ` width:96%;${pos === 'top' ? ' margin-top:3cqh;' : ''}${qBoxSizeStyle}`; // 上に置く時は上の端から少し離す（上の札をやめて枠が端にくっついた 2026-12-28 持ち主）
+            // 写真のある時は、問題の枠が選択肢の残りの高さを全部使う（写真は枠の残りいっぱい — style_common.css .qimg-slot）
+            //   選択肢が多い時も枠は画面の半分を残し、足りない分は選択肢の行が縮む
+            const photoQ = !isRow && !!q.image;
+            const qAreaStyle = isRow ? rowQStyle : ` width:96%;${pos === 'top' ? ' margin-top:3cqh;' : ''}${photoQ ? ' flex:1 1 0; min-height:50cqh; margin-bottom:2cqh; box-sizing:border-box;' : qBoxSizeStyle}`; // 上に置く時は上の端から少し離す（上の札をやめて枠が端にくっついた 2026-12-28 持ち主）
             // 文字の大きさを決めていない時、長い問題文は小さめに（選択肢の4つ目が下で切れていた）
             const qLen = String(q.q || '').replace(/<[^>]*>/g, '').length;
             const nC = Array.isArray(q.c) ? q.c.length : 0;
@@ -2419,13 +2429,16 @@ window.App.Viewer = {
                 const rpMany = q.type === 'sort' && !!q.rp && q.rp !== 'hb' && !isRow && q.c.length > 6;
                 const autoTwo = !(rows > 0 && cols > 0) && ((q.type === 'choice' && !q.ox && !isRow && q.c.length > 4) || rpMany);
                 const autoCols = rpMany && q.c.length > 12 ? 3 : 2;
+                // 写真のある択一・並べ替えは選択肢を2列にして、写真に高さを回す（縦×横を決めている時はその通り — 2026-12-30 持ち主）
+                const photoTwo = photoQ && !autoTwo && !(rows > 0 && cols > 0) && q.c.length > 1 && ((q.type === 'choice' && !q.ox) || (q.type === 'sort' && !q.rp));
                 const gridStyle = (rows > 0 && cols > 0) ? `display:grid; grid-template-columns: repeat(${cols}, 1fr); gap:2vh;`
-                    : autoTwo ? `display:grid; grid-template-columns: repeat(${autoCols}, minmax(0, 1fr)); gap:2vh;` : '';
+                    : autoTwo || photoTwo ? `display:grid; grid-template-columns: repeat(${photoTwo ? 2 : autoCols}, minmax(0, 1fr)); gap:2vh;` : '';
                 const cAreaStyle = isRow ? `width:${92 - rowQW}vw; box-sizing:border-box;` : '';
                 // 〇×形式: ○ を左半分、× を右半分に大きく
                 const isOx = !!q.ox && q.type === 'choice';
                 // 高さは残りに収める（前は min-height:45vh で、正解発表の✕のカードが下の帯や得点に重なった — テスター56）
-                const oxAreaStyle = isOx ? 'display:grid; grid-template-columns:1fr 1fr; grid-template-rows:minmax(0, 1fr); gap:3vh; flex:1 1 auto; min-height:0; width:96%;' : '';
+                //   写真のある時は〇✕の札を低く（画面の高さの約4分の1）して、写真に高さを回す
+                const oxAreaStyle = isOx ? `display:grid; grid-template-columns:1fr 1fr; grid-template-rows:minmax(0, 1fr); gap:3vh; ${photoQ ? 'flex:0 0 26cqh;' : 'flex:1 1 auto;'} min-height:0; width:96%;` : '';
                 // 多答・ランキング: 残りの高さいっぱいにパネルを並べ、文字はパネルの
                 // 高さの約8割の極太ゴシックで中央揃え（テロップ風）
                 const isMultiQ = !!(q.type && (q.type.startsWith('multi') || q.type.startsWith('ranking')));
@@ -2443,11 +2456,11 @@ window.App.Viewer = {
 
                 // 択一など: 問題文（写真付きなど）の下に残った高さに収める — 足りない時だけ行が縮む
                 const fill = d.cHeight === 'fill' && !isOx && !isMultiQ;
-                const fitStyle = `flex:1 1 auto; min-height:0;${gridStyle ? (fill ? ' grid-auto-rows:minmax(0, 1fr);' : ' grid-auto-rows:minmax(0, max-content);') : ''}`;
+                const fitStyle = `${photoQ ? 'flex:0 1 auto; min-height:0;' : 'flex:1 1 auto; min-height:0;'}${gridStyle ? (fill ? ' grid-auto-rows:minmax(0, 1fr);' : ' grid-auto-rows:minmax(0, max-content);') : ''}`;
                 html += `<div class="c-area${isOx ? ' c-ox' : ''}${isOx || isMultiQ ? '' : ' c-fit'}${fill ? ' c-stretch' : ''}" style="${isOx ? oxAreaStyle : isMultiQ ? multiAreaStyle : `${gridStyle} ${cAreaStyle} ${fitStyle}`}">`;
                 q.c.forEach((c, i) => {
                     if (isOx) {
-                        html += `<div class="choice-item" style="justify-content:center; align-items:center; font-size:30vh; font-weight:900; line-height:1; color:${i === 0 ? '#22c55e' : '#ef4444'}; ${d.cBgColor ? `background:${d.cBgColor};` : ''} ${d.cBorderColor ? `border:1px solid ${d.cBorderColor};` : ''} transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);">
+                        html += `<div class="choice-item" style="justify-content:center; align-items:center; font-size:${photoQ ? '20cqh' : '30vh'}; font-weight:900; line-height:1; color:${i === 0 ? '#22c55e' : '#ef4444'}; ${d.cBgColor ? `background:${d.cBgColor};` : ''} ${d.cBorderColor ? `border:1px solid ${d.cBorderColor};` : ''} transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);">
                             <span class="choice-prefix" style="display:none;"></span><span>${c}</span>
                         </div>`;
                         return;

@@ -905,9 +905,9 @@ App.CreatorMobile = {
         rows.push({ key: 'design', label: 'テーマ', value: look });
         // 判定演出・正解表示（デザイン › 正解表示）
         if (window.App.Reveal) window.App.Reveal.summaryRows(conf).forEach(r => rows.push(r));
-        // 音・演出（見た目とは別）— 効果音が入っているか・第◯問の出し方
-        const sounds = Object.keys(d).filter(k => /^(bgm|se)[A-Z]/.test(k) && d[k]).length;
-        rows.push({ key: 'fx', label: '音・演出', value: sounds ? `効果音 ${sounds}つ` : '標準' });
+        // 音・演出（見た目とは別）— このセットで最初からある音から変えた場面の数（音はセットごと 2026-12-29）
+        const sounds = window.App.Sound ? window.App.Sound.changedCount(d) : 0;
+        rows.push({ key: 'fx', label: '音・演出', value: sounds ? `変えた所 ${sounds}` : '最初からある音' });
         return rows;
     },
 
@@ -1194,13 +1194,13 @@ App.CreatorMobile = {
                 const open = st.step === 'answer';
                 // 問題付きは、問題を書いた最初のパネルを選んだ時の見え方
                 const isBoard = window.App.PanelBoard.isBoard(q);
-                const first = q.panelQ && !open && !isBoard ? q.panels.findIndex(p => p.pq) : -1;
+                const first = q.panelQ && !open && !isBoard ? q.panels.findIndex(p => window.App.PanelBoard.faceOf(q, p).pq) : -1;
                 const pb = {
                     theme: q.q || '', seq: 0, sel: first >= 0 ? first : null, finished: open, revealAll: open,
                     selQ: first >= 0 ? q.panels[first].pq : null,
                     board: isBoard || null,
                     say: q.panelSay || null,
-                    panels: q.panels.map(p => (p.blank ? { blank: true, r: 'closed' } : { label: p.label, pts: p.pts ?? null, r: null, answer: open ? p.answer : null })),
+                    panels: q.panels.map(p => (p.blank ? { blank: true, r: 'closed' } : { label: window.App.PanelBoard.faceOf(q, p).label, pts: p.pts ?? null, r: null, answer: open ? p.answer : null })),
                 };
                 V.renderPanelBoard(stage, main, { step: 'panelboard', pb }, q);
             } else if (q.type === 'numgame' && V.renderNumGame) {
@@ -1302,6 +1302,14 @@ App.CreatorInput = {
         return list.filter(el => !el.matches('[data-rvq], .rv-notebox *'));
     },
 
+    // 改行を入れられる欄（問題文・パネルの1マスの問題文）。パネルの #question-text は盤のタイトルなので1行
+    isQuestionField: function (el) {
+        if (!el || !el.matches) return false;
+        if (el.matches('.pb-pq, .pbq-q')) return true;
+        const PB = window.App.PanelBoard;
+        return el.id === 'question-text' && !(PB && (PB.board || PB.numbered));
+    },
+
     onKeyDown: function (e) {
         if (e.key === 'Tab' && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && !e.isComposing) {
             const view0 = document.getElementById('creator-view');
@@ -1316,6 +1324,8 @@ App.CreatorInput = {
             return;
         }
         if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229) return;
+        // Shift+Enter の改行は問題文だけ（選択肢・正解・見出しは1行 — 2026-12-30 持ち主）
+        if (e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && !this.isQuestionField(e.target) && this.fields().includes(e.target)) { e.preventDefault(); return; }
         if (e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return; // Ctrl+Enter は追加（creator_desktop.js）
         const view = document.getElementById('creator-view');
         if (!view || view.classList.contains('hidden')) return;
@@ -1669,6 +1679,7 @@ App.CreatorInput = {
         const ti = document.getElementById('question-title');
         if (ti && secQ && window.App.CreatorMobile && window.App.CreatorMobile.isMobile() && secQ.nextElementSibling !== ti) flex.insertBefore(ti, qArea);
         label('cm-sec-form', form, form.children.length ? formText : '');
+        if (window.App.ItemGrid) window.App.ItemGrid.place(); // 縦×横と盤は見出しの上（item_grid.js）
         // 択一: 見出しは「選択肢」、印の四角の上に「正解」（〇×・ダウトは四角の列が無いので出さない）
         const secF = document.getElementById('cm-sec-form');
         if (secF && !secF.hidden && formText === '選択肢') {

@@ -13,3 +13,7 @@ firebase-debug.log*
  firestore-debug.log*
  ui-debug.log*
 node_modules
+
+# 試験で撮った写真（リポジトリには入れない 2026-12-30 — 一番上に5枚と、出力先が文字のままのフォルダが入っていた）
+/*.png
+dev/tests/out/

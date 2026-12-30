@@ -71,6 +71,8 @@ App.CreatorScript = {
                 <div class="cs-qwrap">
                     <textarea class="cs-q" rows="1" enterkeyhint="next" placeholder="問題文"></textarea>
                     <!-- 問題の画像・見出しは問題文の横の「…」から（2026-12-11 全形式でそろえた） -->
+                    <!-- 問題文の改行（書いている間だけ。Enter は今どおり正解の欄へ — 2026-12-30 持ち主） -->
+                    <button type="button" class="cs-qbr" tabindex="-1">改行</button>
                     <button type="button" class="cs-qmore" aria-label="問題文の画像・見出し">${I('dots')}</button>
                 </div>
                 <div class="cs-qimg hidden"></div>
@@ -203,6 +205,7 @@ App.CreatorScript = {
         });
         $('.cs-ins').onclick = () => this.insertAfter();
         $('.cs-qmore').onclick = () => this.qMenu();
+        this.lineBreakBtn($('.cs-qbr'), $('.cs-qwrap'), '.cs-q');
         $('.cs-sheet-bg').onclick = () => this.closeSheet();
         $('.cs-sheet-ok').onclick = () => this.closeSheet();
         $('.cs-undo button').onclick = () => this.undoDelete();
@@ -228,7 +231,7 @@ App.CreatorScript = {
             if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); if (this.nearOn() && this._nk === 'num') $('.cs-unit').focus(); else this.next(); }
         });
         // 数字予想の「数字／日付」
-        el.querySelectorAll('.cs-nkind button').forEach(b => { b.onclick = () => { this._nk = b.dataset.k; this._nkLast = this._nk; this.syncKind(); if (this._nk === 'num') $('.cs-a').focus(); else this.openDate(); }; });
+        el.querySelectorAll('.cs-nkind button').forEach(b => { b.onclick = () => { this._nk = b.dataset.k; this._nkLast = this._nk; this.syncKind(); if (this._nk === 'num') $('.cs-a').focus(); else { this.autoDiff(); this.openDate(); } }; });
         $('.cs-unit').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); this.next(); } });
         $('.cs-unit').addEventListener('input', (e) => { this._unitLast = e.target.value.trim(); });
         $('.cs-date-in').addEventListener('change', (e) => {
@@ -510,6 +513,30 @@ App.CreatorScript = {
         if (pad) pad.style.height = (h + 24 + (fab ? fab.offsetHeight + 14 : 0)) + 'px';
         document.documentElement.style.setProperty('--cs-comp-h', h + 'px');
     },
+    // 問題文の改行のボタン（スマホ — 2026-12-30 持ち主「改行できるといいんだけど」）
+    //   Enter は今どおり次の欄へ進むので、改行はこのボタンで入れる。書いている間だけ見せる（場所は空けたまま visibility で）。
+    //   押しても欄から焦点を外さない（キーボードを閉じない）。scope の中で sel に合う欄に焦点がある間だけ押せる
+    lineBreakBtn: function (btn, scope, sel) {
+        if (!btn || !scope || btn._br) return;
+        btn._br = true;
+        let last = null, done = 0;
+        const sync = () => { const a = document.activeElement; const on = !!(a && a.matches && a.matches(sel) && scope.contains(a)); if (on) last = a; btn.classList.toggle('on', on); };
+        scope.addEventListener('focusin', sync);
+        scope.addEventListener('focusout', () => setTimeout(sync, 0));
+        const put = () => {
+            const t = last && last.isConnected ? last : null;
+            if (!t) return;
+            const a = t.selectionStart ?? t.value.length, b = t.selectionEnd ?? a;
+            t.setRangeText('\n', a, b, 'end');
+            t.dispatchEvent(new Event('input', { bubbles: true }));
+            t.focus({ preventScroll: true });
+        };
+        btn.addEventListener('pointerdown', (e) => { e.preventDefault(); done = Date.now(); put(); });
+        btn.addEventListener('mousedown', (e) => e.preventDefault());
+        btn.addEventListener('click', (e) => { e.preventDefault(); if (Date.now() - done > 600) put(); });
+        sync();
+    },
+
     autoGrow: function () {
         const t = document.querySelector('#cs-screen .cs-q');
         if (!t) return;
@@ -585,6 +612,16 @@ App.CreatorScript = {
             unit.value = s ? '' : (this._unitLast || '');
         }
         this.syncKind();
+    },
+    // 日付にしたら、配点を「差で点」に（2026-12-29 持ち主。PCの作る画面も使う）
+    autoDiff: function () {
+        const c = window.App.Data.currentConfig;
+        if (!c || !c.nearPin || c.scoreType === 'diff') return;
+        c.scoreType = 'diff';
+        // PCは横にルールが出ているので描き直す
+        const C = window.App.Creator;
+        if (C && C.renderRulesSection) { try { C.renderRulesSection(); } catch (e) { /* noop */ } }
+        if (window.App.Ui && window.App.Ui.showToast) window.App.Ui.showToast('配点を「差で点」にしました');
     },
     // 切り替えに合わせて欄を出し分ける
     syncKind: function () {
@@ -912,7 +949,7 @@ App.CreatorScript = {
     popOn: function () { return !!this.popKind() || this.gameOn(); },
     // 1枚の欄（行の種類ごと）。title は浮いた表の見出し
     ITEM: {
-        '.pb-row': { name: 'パネル', fields: [['.pb-label', '表'], ['.pb-pq', '問題'], ['.pb-answer', '裏'], ['.pb-pts', '点']], no: (r) => r.querySelector('.pb-no')?.textContent },
+        '.pb-row': { name: 'パネル', fields: [['.pb-label', '見出し'], ['.pb-pq', '問題'], ['.pb-answer', '正解'], ['.pb-pts', '点']], no: (r) => r.querySelector('.pb-no')?.textContent },
         '.pbq-item': { name: 'パネル', fields: [['.pbq-q', '問題'], ['.pbq-a', '答え'], ['.pbq-pts', '点']], no: (r) => { const g = r.closest('.pbq-genre'); return `${(g?.querySelector('.pbq-gname')?.value || '').trim()} ${[...r.parentElement.querySelectorAll('.pbq-item')].indexOf(r) + 1}`.trim(); } },
         '.ng-row': { name: 'カード', fields: [['.ng-name', '項目名'], ['.ng-value', '数']], no: (r) => r.querySelector('.ng-no')?.textContent },
         card: { name: 'カード', fields: [['.choice-text-input', 'カード'], ['.choice-correct-chk', 'ドボン']], no: (r) => r.querySelector('.choice-label-text')?.textContent },
@@ -1028,7 +1065,7 @@ App.CreatorScript = {
         ov.id = 'cs-pop';
         ov.innerHTML = `
             <div class="csp-card" role="dialog" aria-modal="true" aria-label="${no}">
-                <div class="csp-head"><b>${no}</b><span class="csp-sec">${sec === 'q' ? '問題文' : sec === 'ans' ? '正解' : P.name}</span><button type="button" class="csp-done">完了</button></div>
+                <div class="csp-head"><b>${no}</b><span class="csp-sec">${sec === 'q' ? '問題文' : sec === 'ans' ? '正解' : P.name}</span>${sec === 'q' ? '<button type="button" class="csp-br" tabindex="-1">改行</button>' : ''}<button type="button" class="csp-done">完了</button></div>
                 <div class="csp-body">
                     <div class="csp-qrow"><textarea class="csp-q" rows="2" enterkeyhint="next" placeholder="${this.esc(qPh)}">${this.esc(qText)}</textarea>${document.querySelector('#creator-monitor-q-area .qimg-pick') ? `<button type="button" class="csp-qimg" aria-label="問題の画像">${I('image')}</button>` : ''}</div>
                     <div class="csp-hints"></div>
@@ -1036,10 +1073,19 @@ App.CreatorScript = {
                     ${isAssoc ? `<label class="csp-ans"><textarea rows="1" enterkeyhint="done">${this.esc(aEl.value)}</textarea></label>` : ''}
                 </div>
             </div>`;
+        // 2列以上の並べ方なら、どの枠を書いているかの小さな盤（item_grid.js と同じ縦×横）
+        if (sec === 'hint') {
+            const d = (window.App.Data && window.App.Data.currentDesign) || {};
+            const gc = parseInt(d.gridRows) > 0 && parseInt(d.gridCols) > 0 ? parseInt(d.gridCols) : 0;
+            const map = this.miniMap(hints.length, gc, focus && focus.k >= 0 ? focus.k : 0, (k) => (P.no === 'abc' ? String.fromCharCode(65 + k) : k + 1));
+            if (map) ov.querySelector('.csp-head').insertAdjacentHTML('afterend', map);
+        }
         if (sec !== 'q') ov.querySelector('.csp-qrow').remove();
         if (sec !== 'hint') { ov.querySelector('.csp-hints').remove(); ov.querySelector('.csp-add').remove(); }
         if (sec !== 'ans') ov.querySelector('.csp-ans')?.remove();
         const box = ov.querySelector('.csp-hints') || document.createElement('div');
+        box.addEventListener('focusin', (e) => { const r = e.target.closest && e.target.closest('.csp-row'); if (r) this.markMap(ov, [...box.querySelectorAll('.csp-row')].indexOf(r)); });
+        ov.querySelectorAll('.csp-map i[data-i]').forEach(m => { m.onclick = () => { const r = box.querySelectorAll('.csp-row')[Number(m.dataset.i)]; const ta = r && r.querySelector('textarea'); if (ta) { ta.focus({ preventScroll: true }); r.scrollIntoView({ block: 'nearest' }); } }; });
         // 長いヒントも全部見えるように、欄の高さを中身に合わせる
         const grow = (ta) => { ta.style.height = 'auto'; ta.style.height = (ta.scrollHeight + ta.offsetHeight - ta.clientHeight) + 'px'; }; // 枠の太さも足す（足りないと右にスクロールの帯が出た）
         // iPhone の日本語の確定の Enter は isComposing が false・keyCode 229 で届く（確定しただけで次の欄へ移っていた 2026-12-26）
@@ -1108,6 +1154,7 @@ App.CreatorScript = {
         hints.forEach(row);
         number();
         if (sec === 'hint') ov.querySelector('.csp-add').onclick = () => { const r = row({ t: '', img: null, src: null }); number(); grow(r.querySelector('textarea')); r.querySelector('textarea').focus(); };
+        if (sec === 'q') { this.lineBreakBtn(ov.querySelector('.csp-br'), ov, '.csp-q'); const qa = ov.querySelector('.csp-q'); qa.addEventListener('input', () => { if (qa.scrollHeight > qa.clientHeight) grow(qa); }); }
         if (sec === 'q') ov.querySelector('.csp-q').onkeydown = (e) => {
             if (e.key !== 'Enter' || ime(e)) return;
             e.preventDefault();
@@ -1210,6 +1257,23 @@ App.CreatorScript = {
 
     // ゲーム形式（パネル・カード）: 全部の1枚を浮いた表に並べ、押した1枚から続けて書ける（一気に書き込む 2026-12-25 持ち主）
     //   完了で行の欄に戻す。1枚の中は欄ごとに名前（表・裏・点など）。改行で次の欄、最後の1枚の最後で閉じる
+    // 書いている所の小さな盤（2列以上の時 — 解答者のスマホの盤のように、どこを書いているかが分かる 2026-12-29 持ち主）
+    //   番号はマスの左上に小さく。作る画面だけの目印で、遊ぶ画面には出さない
+    gridColsOf: function (scope) {
+        const g = scope && scope.parentNode && scope.parentNode.querySelector('.pbg-num');
+        if (g) return (getComputedStyle(g).gridTemplateColumns || '').split(' ').filter(Boolean).length;
+        const d = (window.App.Data && window.App.Data.currentDesign) || {};
+        return parseInt(d.gridRows) > 0 && parseInt(d.gridCols) > 0 ? parseInt(d.gridCols) : 0;
+    },
+    miniMap: function (n, cols, at, label) {
+        if (!(cols >= 2) || n < 2) return '';
+        const lab = label || ((k) => k + 1);
+        return `<div class="csp-map" style="grid-template-columns:repeat(${cols}, minmax(0, 1fr)); --csp-map-w:${Math.min(cols * 46, 300)}px" aria-hidden="true">${Array.from({ length: n }, (_, k) => `<i data-i="${k}" class="${k === at ? 'on' : ''}">${this.esc(lab(k))}</i>`).join('')}</div>`;
+    },
+    markMap: function (ov, i) {
+        ov.querySelectorAll('.csp-map i').forEach(m => m.classList.toggle('on', Number(m.dataset.i) === i));
+    },
+
     popItem: function (row, hit) {
         const spec = this.itemSpec(row);
         if (!spec || document.getElementById('cs-pop')) return;
@@ -1232,27 +1296,42 @@ App.CreatorScript = {
         const ov = document.createElement('div');
         ov.id = 'cs-pop';
         const items = rows.map((r) => {
-            const fields = spec.fields.map(([sel, label]) => ({ el: r.querySelector(sel), label })).filter(f => f.el);
-            return { r, fields, img: r._img || null, canImg: !!(r.querySelector('.cimg-btn') && II && II.pick), no: (spec.no(r) || '').toString().trim() };
+            const fields = spec.fields.map(([sel, label]) => ({ el: r.querySelector(sel), label, sel })).filter(f => f.el);
+            // パネルの見出しの画像（マスの表に出す）— 見出しの欄の右に小さなボタン（panel_board.js pb-fimg）
+            return { r, fields, fimg: r._fimg || null, canF: !!r.querySelector('.pb-fimg'), img: r._img || null, canImg: !!(r.querySelector('.cimg-btn') && II && II.pick), no: (spec.no(r) || '').toString().trim() };
         });
         const fieldHtml = (f, i, k) => {
             const id = `data-i="${i}" data-k="${k}"`;
             if (f.el.type === 'checkbox') return `<label class="csp-f csp-fchk"><span>${this.esc(f.label)}</span><input type="checkbox" class="qc-sw" ${id}${f.el.checked ? ' checked' : ''}></label>`;
-            if (f.el.type === 'number') return `<label class="csp-f csp-fnum"><span>${this.esc(f.label)}</span><input type="number" inputmode="numeric" ${id} enterkeyhint="next" value="${this.esc(f.el.value)}" placeholder="${this.esc(f.el.placeholder || '')}"></label>`;
-            return `<label class="csp-f"><span>${this.esc(f.label)}</span><textarea rows="1" ${id} enterkeyhint="next" placeholder="${this.esc(f.el.placeholder || '')}">${this.esc(f.el.value)}</textarea></label>`;
+            if (f.el.type === 'number') return `<label class="csp-f csp-fnum${/pts$/.test(f.sel) ? ' csp-fpts' : ''}"><span>${this.esc(f.label)}</span><input type="number" inputmode="numeric" ${id} enterkeyhint="next" value="${this.esc(f.el.value)}" placeholder="${this.esc(f.el.placeholder || '')}"></label>`;
+            // 画像はそれぞれの欄の右に: 見出しの画像（マスの表）・問題の画像（選んだ時の問題の枠）
+            const fb = f.sel === '.pb-label' && items[i] && items[i].canF ? `<button type="button" class="csp-fimgb" data-i="${i}" aria-label="見出しの画像"></button>`
+                : f.sel === '.pb-pq' && items[i] && items[i].canImg ? `<button type="button" class="csp-img" data-i="${i}" aria-label="問題の画像"></button>` : '';
+            const isQ = f.sel === '.pb-pq' || f.sel === '.pbq-q'; // 問題文だけ改行できる（見出し・正解は1行 — 2026-12-30 持ち主）
+            return `<label class="csp-f${fb ? ' csp-fwimg' : ''}"><span>${this.esc(f.label)}</span><textarea rows="1" ${id}${isQ ? ' data-q="1"' : ''} enterkeyhint="next" placeholder="${this.esc(f.el.placeholder || '')}">${this.esc(f.el.value)}</textarea>${fb}</label>`;
         };
         ov.innerHTML = `
             <div class="csp-card" role="dialog" aria-modal="true" aria-label="${this.esc(spec.name)}">
-                <div class="csp-head"><b>${this.esc(spec.name)}</b><span class="csp-sec">${rows.length}</span><button type="button" class="csp-done">完了</button></div>
-                <div class="csp-body csp-items">
-                    ${items.map((it, i) => `<div class="csp-blk${i === at ? ' on' : ''}" data-i="${i}"><div class="csp-bno">${this.esc(it.no || i + 1)}</div><div class="csp-item">${it.fields.map((f, k) => fieldHtml(f, i, k)).join('')}${it.canImg ? `<div class="csp-f csp-fimg"><span>画像</span><button type="button" class="csp-img" data-i="${i}" aria-label="画像"></button></div>` : ''}</div></div>`).join('')}
+                <div class="csp-head"><b>${this.esc(spec.name)}</b><span class="csp-sec">${rows.length}</span>${spec.fields.some(([sel]) => sel === '.pb-pq' || sel === '.pbq-q') ? '<button type="button" class="csp-br" tabindex="-1">改行</button>' : ''}<button type="button" class="csp-done">完了</button></div>
+                ${this.miniMap(rows.length, this.gridColsOf(scope), at)}
+                <div class="csp-body csp-items${items.every(it => String(it.no || '').length <= 2) ? ' csp-nshort' : ''}">
+                    ${items.map((it, i) => `<div class="csp-blk${i === at ? ' on' : ''}" data-i="${i}"><div class="csp-bno">${this.esc(it.no || i + 1)}</div><div class="csp-item">${it.fields.map((f, k) => fieldHtml(f, i, k)).join('')}${it.canImg && !it.fields.some(f => f.sel === '.pb-pq') ? `<div class="csp-f csp-fimg"><span>画像</span><button type="button" class="csp-img" data-i="${i}" aria-label="画像"></button></div>` : ''}</div></div>`).join('')}
                 </div>
             </div>`;
         const grow = (ta) => { if (ta.tagName !== 'TEXTAREA') return; ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; };
+        // 欄を移ったら、その1枚を表の上の端に合わせる（端末は押した欄だけを見せるので、見出しが半分隠れていた 2026-12-30 持ち主）
+        //   1枚が表に入りきらない時は、端末の動かし方のまま。キーボードが上がり終わる間にも合わせ直す
+        const align = () => {
+            const a = document.activeElement, blk = a && a.closest && a.closest('#cs-pop .csp-blk'), bd = blk && blk.parentElement;
+            if (!blk || blk.offsetHeight > bd.clientHeight) return;
+            bd.scrollTop = blk.offsetTop - bd.offsetTop - 4;
+        };
+        const alignSoon = () => { requestAnimationFrame(align); setTimeout(align, 150); setTimeout(align, 400); };
+        this.lineBreakBtn(ov.querySelector('.csp-br'), ov, 'textarea[data-q]');
         const texts = [...ov.querySelectorAll('textarea[data-k], input[type="number"][data-k]')];
         texts.forEach((el, n) => {
             el.addEventListener('input', () => grow(el));
-            el.addEventListener('focus', () => { ov.querySelectorAll('.csp-blk.on').forEach(b => b.classList.remove('on')); el.closest('.csp-blk').classList.add('on'); });
+            el.addEventListener('focus', () => { ov.querySelectorAll('.csp-blk.on').forEach(b => b.classList.remove('on')); el.closest('.csp-blk').classList.add('on'); this.markMap(ov, Number(el.dataset.i)); alignSoon(); });
             el.onkeydown = (e) => {
                 if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229) return;
                 e.preventDefault();
@@ -1262,6 +1341,20 @@ App.CreatorScript = {
         });
         const paint = (i) => { const b = ov.querySelector(`.csp-img[data-i="${i}"]`); if (b) b.innerHTML = items[i].img ? `<img src="${items[i].img}" alt="">` : I('image'); };
         items.forEach((_, i) => paint(i));
+        const paintF = (i) => { const b = ov.querySelector(`.csp-fimgb[data-i="${i}"]`); if (b) { b.classList.toggle('has', !!items[i].fimg); b.innerHTML = items[i].fimg ? `<img src="${items[i].fimg}" alt="">` : I('image'); } };
+        items.forEach((_, i) => paintF(i));
+        ov.querySelectorAll('.csp-fimgb').forEach(b => {
+            const i = Number(b.dataset.i);
+            b.onclick = async (e) => {
+                e.preventDefault(); e.stopPropagation();
+                if (items[i].fimg) {
+                    const v = await window.App.Dialog.choose('', [{ value: 'swap', label: '差し替え' }, { value: 'off', label: '画像を外す', kind: 'danger' }, { value: null, label: 'やめる', kind: 'cancel' }]);
+                    if (v === 'off') { items[i].fimg = null; paintF(i); return; }
+                    if (v !== 'swap') return;
+                }
+                II.pick((url) => { items[i].fimg = url; paintF(i); });
+            };
+        });
         ov.querySelectorAll('.csp-img').forEach(b => {
             const i = Number(b.dataset.i);
             b.onclick = async () => {
@@ -1280,10 +1373,11 @@ App.CreatorScript = {
                 if (!f) return;
                 const src = f.el;
                 if (src.type === 'checkbox') { if (src.checked !== el.checked) { src.checked = el.checked; src.dispatchEvent(new Event('change', { bubbles: true })); } return; }
-                const v = src.type === 'number' ? el.value : el.value.replace(/\n/g, ' ');
+                const v = src.type === 'number' || el.dataset.q ? el.value : el.value.replace(/\n/g, ' ');
                 if (src.value !== v) { src.value = v; src.dispatchEvent(new Event('input', { bubbles: true })); src.dispatchEvent(new Event('change', { bubbles: true })); }
             });
             items.forEach(it => {
+                if (it.canF && (it.r._fimg || null) !== it.fimg) { it.r._fimg = it.fimg; imgChanged = true; if (window.App.PanelBoard && window.App.PanelBoard.paintFimg) window.App.PanelBoard.paintFimg(it.r); }
                 if ((it.r._img || null) === it.img) return;
                 it.r._img = it.img; imgChanged = true;
                 if (II && II.decorateRow) II.decorateRow(it.r, it.r.querySelector('.pb-del, .pbq-del') || undefined);
@@ -1293,7 +1387,8 @@ App.CreatorScript = {
             if (window.App.CreatorDraft) window.App.CreatorDraft.saveSoon();
         };
         const vv = window.visualViewport;
-        const fit = () => { ov.style.setProperty('--csp-vh', ((vv ? vv.height : window.innerHeight) | 0) + 'px'); ov.style.top = ((vv ? vv.offsetTop : 0) | 0) + 'px'; };
+        let fitH = 0;
+        const fit = () => { const h = (vv ? vv.height : window.innerHeight) | 0; ov.style.setProperty('--csp-vh', h + 'px'); ov.style.top = ((vv ? vv.offsetTop : 0) | 0) + 'px'; if (fitH && h !== fitH) alignSoon(); fitH = h; };
         const close = () => {
             if (ov._closing) return;
             ov._closing = true;
@@ -1303,6 +1398,13 @@ App.CreatorScript = {
             ov.classList.add('csp-out');
             setTimeout(() => { ov.remove(); document.body.classList.remove('cs-popping'); }, 160);
         };
+        ov.querySelectorAll('.csp-map i[data-i]').forEach(m => { m.onclick = () => {
+            const i = Number(m.dataset.i), b = ov.querySelector(`.csp-blk[data-i="${i}"]`), bd = ov.querySelector('.csp-body');
+            if (b && bd) bd.scrollTop = b.offsetTop - bd.offsetTop - 4;
+            const t = texts.find(x => Number(x.dataset.i) === i);
+            if (t) t.focus({ preventScroll: true });
+            this.markMap(ov, i);
+        }; });
         ov.querySelector('.csp-done').onclick = close;
         ov.onclick = (e) => { if (e.target === ov) close(); };
         ov._close = close;

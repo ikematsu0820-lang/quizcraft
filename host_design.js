@@ -535,7 +535,7 @@ App.Design = {
                             [`${choicesLabel}枠`, 'cBorderColor'],
                             [`${choicesLabel}背景`, 'cBgColor'],
                         ])}
-                        ${pcRows ? dsRow('配置', `<button type="button" id="design-grid-config-btn" class="ds-pick"><span id="design-grid-summary">${gridSummary()}</span>${chev}</button>`) : `<div style="display:flex; gap:6px; margin-top:8px;">
+                        ${document.querySelector('#ig-wrap, #pb-list, #pbq-board') ? '' /* 並べ方（縦×横）は書く画面の問題の下に移した（択一・並べ替え・パネル 2026-12-29 持ち主） */ : pcRows ? dsRow('配置', `<button type="button" id="design-grid-config-btn" class="ds-pick"><span id="design-grid-summary">${gridSummary()}</span>${chev}</button>`) : `<div style="display:flex; gap:6px; margin-top:8px;">
                             <button type="button" id="design-grid-config-btn" style="
                                 flex:1; min-width:0; padding:6px 6px; background:var(--ds-btn-bg, #1b1b20); border:var(--ds-bd, 1px solid #3a3a42);
                                 border-radius:8px; color:#fff; font-size:var(--fs-sm); cursor:pointer;
@@ -635,19 +635,20 @@ App.Design = {
                     </div>
                     ${window.App.QuestionImage && window.App.QuestionImage.supports() ? `
                     <div style="display:flex; gap:6px; margin-top:8px;">
-                        ${miniSelect('画像の置き方', 'qImgLayout', [{ v: '', t: '文字の上' }, { v: 'side', t: '文字の横' }, { v: 'big', t: '大きく' }])}
-                        ${miniSelect('画像の大きさ', 'qImgSize', [{ v: 'small', t: '小' }, { v: '', t: '中' }, { v: 'large', t: '大' }])}
+                        ${miniSelect('画像の置き方', 'qImgLayout', [{ v: '', t: '文字の上' }, { v: 'side', t: '文字の横' }])}
                     </div>
                         <label class="ds-flag"><input type="checkbox" data-design-flag="playerImages" ${design.playerImages === 'off' ? '' : 'checked'}><span>解答者画面にも画像</span></label>` : ''}
                 `;
             },
-            // サウンド — 場面の行（サウンド編集と同じ形）。標準から変えた行だけ金（host_sound_library.js）
+            // サウンド — このセットの場面の行。最初からある音から変えた行だけ金（host_sound_library.js）
+            //   音はセットごと（2026-12-29 持ち主）。前のセットは前のサウンド編集の音を写してから見せる
             sound: () => {
                 const SL = window.App.SoundLibrary, S = window.App.Sound;
                 if (!SL || !S) return '';
-                const changed = S.KEYS.filter(k => design[k]).length;
+                S.own(design);
+                const changed = S.changedCount(design);
                 return `
-                    <div class="snd-set-head"><span>${changed ? `標準から変えた所 ${changed}` : '標準の音'}</span>${changed ? '<button type="button" class="snd-reset" data-snd-reset>標準に戻す</button>' : ''}</div>
+                    <div class="snd-set-head"><span>${changed ? `変えた所 ${changed}` : '最初からある音'}</span>${changed ? '<button type="button" class="snd-reset" data-snd-reset>最初からある音に戻す</button>' : ''}</div>
                     <div class="snd-list snd-in-panel" data-snd-rows>${SL.rowsHtml('set', design)}</div>
                     <div class="snd-vols">
                         ${miniSelect('BGMの音量', 'bgmVol', VOL_OPTS)}
@@ -1279,6 +1280,7 @@ App.Design = {
                 window.App.SoundLibrary.wireRows(sndRows, 'set', design, changed);
                 body.querySelector('[data-snd-reset]')?.addEventListener('click', () => {
                     window.App.Sound.KEYS.forEach(k => { design[k] = ''; });
+                    design.sndOwn = 1;
                     changed();
                 });
                 if (this._sndRefresh) { document.removeEventListener('qc-sound-pool', this._sndRefresh); document.removeEventListener('qc-sound-std', this._sndRefresh); }

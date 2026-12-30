@@ -1156,19 +1156,22 @@ button.btn-player-hero:hover {
 .tv-answer-chip.tv-answer-warn b { color: #ff3b30; }
 @keyframes tvAnsBlink { from { transform: scale(1); } to { transform: scale(1.08); } }
 
-/* 問題文の画像の置き方・大きさ（見た目の「問題文」qImgLayout / qImgSize — variety_frame.js App.QuestionImage.applyLayout）
-   モニター（.q-area）と作成画面のプレビュー（#creator-monitor-q-area）で同じ並び */
-.qimg-top .q-photo { max-height: 32cqh; }
-.qimg-top.qimg-small .q-photo { max-height: 22cqh; }
-.qimg-top.qimg-large .q-photo { max-height: 44cqh; }
+/* 問題文の画像の置き方（見た目の「問題文」qImgLayout — variety_frame.js App.QuestionImage.applyLayout）
+   作成画面の書く欄（#creator-monitor-q-area）は小さな見本の大きさのまま */
+#creator-monitor-q-area.qimg-top .q-photo { max-height: 32cqh; }
 .qimg-side { display: flex !important; flex-direction: row !important; align-items: center !important; gap: 3cqw; text-align: left; }
-.qimg-side .q-photo { flex: 0 0 auto; max-width: 40%; max-height: 50cqh; margin: 0 !important; }
-.qimg-side.qimg-small .q-photo { max-width: 28%; max-height: 36cqh; }
-.qimg-side.qimg-large .q-photo { max-width: 55%; max-height: 62cqh; }
-.qimg-big { display: flex !important; flex-direction: column !important; align-items: stretch !important; min-height: 50cqh; }
-.qimg-big .q-photo { flex: 1 1 auto; min-height: 0; max-height: none; width: 100%; object-fit: contain; margin: 0 0 1.5cqh !important; }
-.qimg-big.qimg-small { min-height: 40cqh; }
-.qimg-big.qimg-large { min-height: 60cqh; }
+#creator-monitor-q-area.qimg-side .q-photo { flex: 0 0 auto; max-width: 40%; max-height: 50cqh; margin: 0; }
+
+/* モニター（.q-area）の問題の写真は枠の残りいっぱい（2026-12-30 持ち主「画面に対して画像が小さい」）
+   縦横比はそのまま・切らない・小さい絵も引き伸ばす。写真は .qimg-slot（残りの大きさの入れ物）の中で、
+   幅と高さの小さい方に合わせる（--qr は絵の横÷縦。variety_frame.js injectImage が読み込んだ時に入れる）。
+   前は「画面の高さの32%まで」の上限で、枠が空いていても写真が広がらなかった */
+.q-area.qimg-top { display: flex; flex-direction: column; justify-content: center; align-items: stretch; }
+.qimg-slot { flex: 1 1 0; min-width: 0; min-height: 0; container-type: size; display: flex; align-items: center; justify-content: center; }
+.q-area.qimg-text > .qimg-slot { margin-bottom: 2cqh; }
+.q-area.qimg-side > .qimg-slot { flex: 0 0 50%; align-self: stretch; margin: 0; }
+.q-area .qimg-slot .q-photo { width: min(100cqw, 100cqh * var(--qr, 1)); height: auto; max-width: none; max-height: none; margin: 0; border-radius: 1.5cqmin; }
+.qimg-slot > .rv-imgwrap { margin: 0; border-radius: 1.5cqmin; }
 
 /* 早押し×手書きで「正解した人は抜けて続ける」— モニターの抜けた順（viewer.js renderWbWinners） */
 .vw-wb-winners {

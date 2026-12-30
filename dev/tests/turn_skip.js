@@ -68,7 +68,7 @@ const QS = {
       const nom = bs.find(x => /あなた を指名/.test(x.textContent)) || bs.find(x => / を指名/.test(x.textContent));
       if (nom && !window.__nomDone) { window.__nomDone = true; nom.click(); return 'nom'; }
       // HOLD=n: 「正解を表示」を n 回まで押さずに待つ（早押しで仮の参加者が押すのを待つ）
-      const main = bs.find(x => !/このボード|途中で|を指名|ヒント\d+を開く/.test(x.textContent) && !(/正解を表示/.test(x.textContent) && (window.__hold = (window.__hold ?? hold) - 1) >= 0));
+      const main = bs.find(x => !/このボード|このパネル|途中で|を指名|ヒント\d+を開く/.test(x.textContent) && !(/正解を表示/.test(x.textContent) && (window.__hold = (window.__hold ?? hold) - 1) >= 0));
       if (main) { main.click(); return 'main'; }
       return '';
     }, [seq[k] || 'ok', Number(process.env.HOLD || 0)]);

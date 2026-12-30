@@ -4292,9 +4292,10 @@ input:checked+.pro-slider:before {
 /* デザインの小さいタブ（host_design.js renderInlineChooser）— ルールの小さいタブと同じ形
    （前は線で囲み、左右に4pxはみ出し、選んだタブが薄かった） */
 /*   スマホ（下から出るシート）は前のまま */
-.ds-tabs { display: flex; gap: 0; margin: -4px -4px 14px; border-radius: 8px; overflow: hidden; border: 1px solid #333; }
-.ds-tabs .design-subtab-btn { flex: 1 1 auto; height: 32px; box-sizing: border-box; padding: 0 4px; white-space: nowrap; letter-spacing: 0; font-size: var(--fs-sm); font-weight: 400; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; background: #1f1f24; color: #8b8b95; }
-.ds-tabs .design-subtab-btn.on { background: #26262d; color: #e5e5e8; }
+/* スマホのシートの横の切り替え: 線の枠なし、選んだ方は金の文字と薄い金の塗り（ほかのスマホの切り替えと同じ 2026-12-29 持ち主） */
+.ds-tabs { display: flex; gap: 4px; margin: 0 0 14px; }
+.ds-tabs .design-subtab-btn { flex: 1 1 auto; height: 32px; box-sizing: border-box; padding: 0 4px; white-space: nowrap; letter-spacing: 0; font-size: var(--fs-sm); font-weight: 400; border: none; border-radius: var(--r-ctl); cursor: pointer; display: flex; align-items: center; justify-content: center; background: transparent; color: var(--qc-sub); }
+.ds-tabs .design-subtab-btn.on { background: var(--qc-accent-soft); color: var(--qc-accent); font-weight: 500; }
 /*   PC（#creator-view の中）は線なし・はみ出しなし・折り返し可 */
 #creator-view .ds-tabs { flex-wrap: wrap; gap: 2px; margin: 0 0 12px; padding: 3px; overflow: visible; border: none; border-radius: 10px; background: var(--rf-bg, #09090b); }
 #creator-view .ds-tabs .design-subtab-btn { padding: 0 6px; border-radius: 8px; background: transparent; }
@@ -4756,7 +4757,9 @@ body.cm-noscroll { overflow: hidden; }
 #creator-view.cp-on #creator-inline-listedit {
     display: none !important;
 }
-#creator-view.cp-on #creator-editor-wrap { max-width: 980px !important; }
+/* 16:9の枠（タイトルなどの場面）は980pxまで。問題を書く時は書く欄を横いっぱいに（2026-12-29 持ち主） */
+#creator-view.cp-on #creator-editor-wrap { max-width: var(--cp-ed-max, 980px) !important; }
+#creator-view.cp-on:not(.cp-design) { --cp-ed-max: none; }
 
 #cp-left,
 #cp-right {
@@ -4860,7 +4863,7 @@ body.cm-noscroll { overflow: hidden; }
 }
 /* 空の一覧は「＋ 問題を追加」の1行だけ（前は「まだ問題がありません」と札の「0問」で同じことを2回言っていた） */
 .cp-empty-add { display: block; width: 100%; min-height: 40px; padding: 0 8px; border: none; border-radius: 4px; background: transparent; color: #c9c9cf; font-size: var(--fs-sm); font-weight: 400; text-align: left; cursor: pointer; }
-.cp-empty-add:hover, .cp-new-btn:hover { background: #1f1f24; }
+.cp-new-btn:hover { background: #1f1f24; }
 .cp-new-btn {
     width: 100%;
     min-height: 40px;
@@ -5288,11 +5291,7 @@ body:has(> #unified-toggle-container:not([style*="none"])) #viewer-content {
 #qimg-inline.no-img { justify-content: flex-start; margin-top: 4px; }
 #qimg-inline .qimg-img { display: block; max-width: 100%; border-radius: 6px; object-fit: contain; }
 #creator-monitor-q-area.qimg-side #qimg-inline { flex: 0 0 auto; max-width: 40%; }
-#creator-monitor-q-area.qimg-side.qimg-small #qimg-inline { max-width: 28%; }
-#creator-monitor-q-area.qimg-side.qimg-large #qimg-inline { max-width: 55%; }
 #creator-monitor-q-area.qimg-side #qimg-inline .q-photo { max-width: 100%; }
-#creator-monitor-q-area.qimg-big #qimg-inline { flex: 1 1 auto; min-height: 0; }
-#creator-monitor-q-area.qimg-big #qimg-inline .q-photo { max-height: 100%; height: 100%; }
 #creator-monitor-q-area.qimg-side #question-text { flex: 1 1 auto; min-width: 0; }
 /* 変える・外す は画像の上の隅に小さく（モニターには出ない） */
 #qimg-inline .qimg-tools { position: absolute; right: 4px; bottom: 4px; display: flex; gap: 4px; opacity: 0.9; }
@@ -5311,7 +5310,6 @@ body:has(> #unified-toggle-container:not([style*="none"])) #viewer-content {
 #creator-view.cm-on.cm-edit #qimg-inline .qimg-img { max-height: 180px; margin: 0 auto !important; }
 #creator-view.cm-on.cm-edit #qimg-inline .qimg-tools { position: static; justify-content: flex-end; }
 #creator-view.cm-on.cm-edit #qimg-inline button { font-size: var(--fs-sm) !important; padding: 0 8px !important; min-height: 32px; }
-#creator-view.cm-on.cm-edit #creator-monitor-q-area.qimg-big { min-height: 0 !important; }
 
 /* ---------- 選択肢などの行の画像ボタン（item_image.js） ---------- */
 .cimg-btn {
@@ -5413,8 +5411,6 @@ body:has(> #unified-toggle-container:not([style*="none"])) #viewer-content {
 }
 .sm-body { display: flex; flex-direction: column; gap: 12px; }
 .sm-lead { text-align: left; }
-.sm-sets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.sm-set { min-height: 72px; }
 .sm-empty { color: #8b8b95; font-size: 0.9rem; line-height: 1.7; text-align: center; padding: 20px 0; }
 .sm-qhead { display: flex; align-items: center; gap: 8px; color: #fff; }
 .sm-qhead b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -5432,7 +5428,6 @@ body:has(> #unified-toggle-container:not([style*="none"])) #viewer-content {
 .sm-go:disabled { background: #2c2c33; color: #8b8b95; cursor: default; }
 .sm-pc-btn { width: 100%; margin-top: 8px; padding: 10px; border-radius: 10px; background: transparent; border: 1px solid #2c2c33; color: #8b8b95; font-size: var(--fs-sm); cursor: pointer; }
 .sm-pc-btn:hover { border-color: #c9a24a; color: #e5e5e8; }
-@media (max-width: 420px) { .sm-sets { grid-template-columns: minmax(0, 1fr); } }
 
 /* =========================================================
  * 出題者画面の本番用の部品（host_console.js）
@@ -5657,8 +5652,8 @@ body:not(:has(#player-game-view:not(.hidden))) #toast-container { --color-primar
 #saved-items-view .scroll-list, #public-sets-view .scroll-list { display: flex; flex-direction: column; gap: 0 !important; padding: 0 !important; background: none !important; border: none !important; }
 #saved-items-view .dash-list-item, #public-sets-view .dash-list-item {
     display: flex !important; align-items: center !important; gap: 10px !important; margin: 0 !important;
-    padding: 14px 4px !important; border: none !important; border-bottom: 1px solid #1f1f25 !important; border-radius: 0 !important;
-    background: transparent !important; box-shadow: none !important; transform: none !important; min-height: 0 !important;
+    padding: 14px 4px !important; border: none !important; border-bottom: 1px solid #1f1f25 !important; border-radius: 0;
+    background: transparent; box-shadow: none !important; transform: none !important; min-height: 0 !important;
 }
 #saved-items-view .dash-list-item::before, #saved-items-view .dash-list-item::after, #public-sets-view .dash-list-item::before, #public-sets-view .dash-list-item::after { display: none !important; }
 #saved-items-view .dash-list-item:active, #public-sets-view .dash-list-item:active { background: #16161a !important; }
@@ -5918,8 +5913,21 @@ body:has(.qd-ov, .im-ov) :is(#unified-toggle-container, #test-nav, #test-subnav,
 .ps-opt.on { border-color: #c9a24a !important; background: linear-gradient(135deg, rgba(201, 162, 74, 0.16), rgba(201, 162, 74, 0.06)) !important; box-shadow: 0 0 0 1px #c9a24a inset !important; }
 .ps-opt.on .ps-opt-label { color: #dcc078 !important; }
 .ps-opt.on::after { content: "\2713"; position: absolute; top: 8px; right: 10px; width: 20px; height: 20px; border-radius: 50%; background: #c9a24a; color: #1a1205; font-size: var(--fs-sm); font-weight: 400; line-height: 20px; text-align: center; }
-/* PC: 場面の切り替え（タイトル／第○問／問題／正解／結果）は、右でデザインを開いている時だけ（置き場所はプレビューの上 — creator_desktop.js placeSlideTabs） */
-#creator-view.cp-on:not(.cp-design) #creator-preview-slide-tabs { display: none !important; }
+/* PC: 場面の切り替え（タイトル／第○問／問題／正解／結果）は、右でデザインを開いている時だけ（置き場所は小さなモニターの左 — creator_desktop.js placeSlideTabs） */
+#creator-view.cp-on.cp-rules #creator-preview-slide-tabs { display: none !important; }
+/* PC: 右上の隅の小さなモニター（本番と同じ描画）。押すと画面の上に大きく重ねる（#cp-big）— 2026-12-29 持ち主
+   問題を書く時は書く欄を横いっぱいに。タイトル・第○問・正解・結果の場面は中央が16:9の枠になるので、絵は隠して場所だけ空けておく */
+#cp-thumb { display: none; }
+#creator-view.cp-on #cp-center-head { align-items: flex-end; }
+#creator-view.cp-on #cp-thumb { display: block; flex: 0 0 auto; width: 160px; margin: 0 0 0 20px; padding: 0; border: none; border-radius: 8px; background: transparent; cursor: zoom-in; }
+#creator-view.cp-on.cp-rules #cp-thumb { margin-left: auto; }
+#creator-view.cp-on.cp-design #cp-thumb { visibility: hidden; }
+#cp-thumb:hover .cm-stage { filter: brightness(1.15); }
+:is(#cp-thumb, #cp-big) .cm-stage * { pointer-events: none; }
+@media (min-width: 1600px) { #creator-view.cp-on #cp-thumb { width: 208px; } }
+#cp-big { position: fixed; inset: 0; z-index: 2100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; background: rgba(0, 0, 0, 0.85); cursor: zoom-out; }
+#cp-big-frame { width: min(92vw, calc((100vh - 120px) * 16 / 9)); }
+.cp-big-close { margin: 0; min-height: 36px; padding: 0 16px; border: none; border-radius: 8px; background: var(--qc-s2); color: var(--qc-text); font-size: var(--fs-sm); font-weight: 400; cursor: pointer; }
 /* まとめて入力: 書き方の見本（行ごとの意味を色分け）と、1問目の読み取り */
 .bulk-guide { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
 .bulk-guide span { display: inline-flex; align-items: baseline; gap: 6px; padding: 3px 8px; border-radius: 6px; font-size: 0.72rem; color: #e5e5e8; background: #222228; }
@@ -6171,6 +6179,12 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
 /* 保存したセット: 未完成の問題がある印・フォルダを作る時のセットの選び方（host_core.js） */
 #saved-items-view .item-bad { color: #f0a0a0; }
 #saved-items-view .dash-folder .item-bad { font-size: var(--fs-sm); }
+/* 一覧の一番上の「問題を作る」— フォルダの行と同じ形（host_core.js runFilter） */
+#dash-new-set { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 4px; background: none; border: none; border-bottom: 1px solid var(--qc-s2); color: var(--qc-text); font: inherit; font-size: var(--fs-md); text-align: left; cursor: pointer; }
+#dash-new-set:active { background: var(--qc-s1); }
+#dash-new-set[hidden] { display: none; }
+#dash-new-set svg:first-child { flex: 0 0 auto; color: var(--qc-accent); }
+#dash-new-set .df-name { flex: 1; min-width: 0; }
 #dash-folder-bar[hidden] { display: none; }
 .dash-pick .dp-list { max-height: 50vh; overflow: auto; margin: 4px -4px 0; }
 .dash-pick .dp-row { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 4px; border-bottom: 1px solid #1f1f25; cursor: pointer; }
@@ -6360,3 +6374,8 @@ body.tn-main:has(#test-mainbar .tn-judge:not(.hidden)):has(#test-mainbar .tn-mai
 
 /* リハーサル（テストの帯）: 司会の上の帯は出さない。セットを選ぶ画面では「セット一覧」へ戻るを出す（host_core.js _showTestNavBar・host_studio.js _sameRoomPick） */
 body.tn-on #host-control-view:not(:has(#studio-loader-ui:not(.hidden))) .simple-studio-header { display: none; }
+/* 数字予想の「数字／日付」（PCの作る画面 — host_creator.js nearKindPc）2026-12-29 */
+#creator-outside-opts .cr-nkind { flex: none; }
+#creator-outside-opts .cr-nkind button { min-height: 28px; padding: 2px 12px; font-size: var(--fs-sm); }
+#creator-outside-opts .cr-ndate { flex: 1; min-width: 0; height: 30px; margin: 0; padding: 2px 8px; box-sizing: border-box; background: #1b1b20; border: 1px solid #3a3a42; border-radius: 6px; color: #fff; font: inherit; font-size: var(--fs-sm); color-scheme: dark; }
+#creator-outside-opts .ans-ta.hidden, #creator-outside-opts .cr-ndate.hidden { display: none; }

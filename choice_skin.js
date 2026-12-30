@@ -83,7 +83,7 @@ App.ChoiceSkin = {
     qNumLabel: function (st, fallbackIdx) {
         if (st && st.qNumLabel) return st.qNumLabel;
         const i = st && st.qIndex !== undefined ? st.qIndex : (fallbackIdx || 0);
-        return `Q${i + 1}`;
+        return `Q${window.App.RuleEngine.qNo(i, st && st.qNumBase)}`;
     },
 
     // 前の「バラエティ枠」（画面の型 frame）を、同じ見た目の設定の組み合わせに置き換える
@@ -177,7 +177,7 @@ App.ChoiceSkin = {
             contentBox.classList.add('qskin-' + d.qSkin);
             // 問題文の文字だけを包む（写真＋字幕では写真の下の帯にする）
             if (!qa.querySelector(':scope > .qs-text')) {
-                const textNodes = [...qa.childNodes].filter(n => n.nodeType === 3 || (n.nodeType === 1 && !n.classList.contains('q-photo') && !n.classList.contains('qs-num')));
+                const textNodes = [...qa.childNodes].filter(n => n.nodeType === 3 || (n.nodeType === 1 && !n.classList.contains('q-photo') && !n.classList.contains('qimg-slot') && !n.classList.contains('qs-num')));
                 if (textNodes.length) {
                     const wrap = document.createElement('span');
                     wrap.className = 'qs-text';
@@ -222,7 +222,7 @@ App.ChoiceSkin = {
 
     boardLabel: function (st) {
         if (st && st.qNumLabel) return st.qNumLabel;
-        return `第${((st && st.qIndex) || 0) + 1}問`;
+        return `第${window.App.RuleEngine.qNo(st && st.qIndex, st && st.qNumBase)}問`;
     },
 
     // 1人が答える形式で、押した選択肢を光らせる

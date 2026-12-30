@@ -135,7 +135,7 @@
 }
 #host-control-view .console-card-wrapper > div { position: relative; background: none; border: none; padding: 0; }
 #host-control-view .console-card-wrapper > .hs-q { padding: 12px 16px 14px; border-radius: 14px; background: var(--qc-s1); overflow: hidden; }
-#host-control-view #console-card-question { color: var(--qc-text); font-size: var(--fs-md); font-weight: 400; line-height: 1.6; word-break: break-word; }
+#host-control-view #console-card-question { color: var(--qc-text); font-size: var(--fs-md); font-weight: 400; line-height: 1.6; word-break: break-word; white-space: pre-line; } /* 問題文の改行はそのまま（2026-12-30 持ち主） */
 /* 一問一答の「読み上げ」— 司会者が声に出して読むので大きく（2026-12-22 持ち主と決めた） */
 #host-control-view .hs-q.hc-read #console-card-question { font-size: var(--fs-lg); line-height: 1.7; }
 #host-control-view .console-card-qimg { display: block; max-height: 72px; max-width: 100%; border-radius: 8px; }
@@ -263,6 +263,9 @@
 #host-control-view .pbc-tile.has-label { position: relative; padding-top: 20px; }
 #host-control-view .pbc-tile.has-label .pbc-no { position: absolute; top: 4px; left: 6px; line-height: 1.2; }
 #host-control-view .pbc-tile.has-label .pbc-label { color: var(--qc-text); font-size: var(--fs-sm); -webkit-line-clamp: 3; }
+/* 見出しの画像: マスの右上に小さな絵。字と点は絵の下から（重ねない 2026-12-30 持ち主「はい」）。絵は最初からあるのでマスの高さは途中で変わらない */
+#host-control-view .pbc-tile:has(> .pbc-fimg) { position: relative; padding-top: 36px; }
+#host-control-view .pbc-fimg { position: absolute; top: 4px; right: 4px; width: 28px; height: 28px; border-radius: 8px; object-fit: cover; }
 #host-control-view .pbc-tile:not(.say) .pbc-ans { white-space: normal; word-break: break-all; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 /* 答えを開ける: 解答者が狙っているマス（案Y） */
 #host-control-view .pbc-tile.aim { box-shadow: inset 0 0 0 2px var(--qc-accent); }
@@ -281,7 +284,7 @@
 #host-control-view .pbc-sel b { color: var(--qc-accent); font-weight: 500; }
 #host-control-view .pbc-sel .pbc-a { color: var(--qc-good); font-weight: 500; }
 #host-control-view .pbc-sel .pbc-none { color: var(--qc-dim); }
-#host-control-view .pbc-pq { flex: 0 0 100%; font-size: var(--fs-md); font-weight: 500; margin: 2px 0; }
+#host-control-view .pbc-pq { flex: 0 0 100%; font-size: var(--fs-md); font-weight: 500; margin: 2px 0; white-space: pre-line; }
 #host-control-view .pbc-j { flex: 0 0 56px; height: 44px; border: none; border-radius: 8px; color: #fff; font-size: var(--fs-lg); cursor: pointer; }
 #host-control-view .pbc-j.ok { background: #15803d; }
 #host-control-view .pbc-j.ng { background: #c62828; }
@@ -467,7 +470,7 @@
     flex: none; min-height: 44px; padding: 0 14px; border: none; border-radius: 8px; background: var(--qc-s1); color: var(--qc-sub);
     font-size: var(--fs-sm); font-weight: 400; white-space: nowrap; cursor: pointer; box-shadow: none;
 }
-#host-control-view .hc-pts-who button.on { background: var(--qc-s3); color: var(--qc-text); font-weight: 500; }
+#host-control-view .hc-pts-who button.on { background: var(--qc-accent-soft); color: var(--qc-accent); font-weight: 500; } /* 点を入れる相手は「今」なので金（前は白い文字だけで、だれを選んだか分かりにくかった 2026-12-30 朝） */
 #host-control-view .hc-pts-val { display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: 6px; }
 #host-control-view .hc-pts-val button { background: var(--qc-s2); color: var(--qc-text); font-size: var(--fs-md); font-weight: 500; }
 #host-control-view .hc-pts button:active { filter: brightness(1.15); }
@@ -513,6 +516,11 @@
 #host-lobby .hl-mon span { flex: 1; }
 #host-lobby .hl-mon em { font-style: normal; color: var(--qc-sub); }
 #host-lobby .hl-mon em.on { color: var(--qc-accent); font-family: Oswald, sans-serif; letter-spacing: 0.08em; }
+/* このセット（host_lobby.js renderSet）— 早押しの誤答者・ほかの人・最初の番号。右に今の値 */
+#host-lobby .hl-set.hidden { display: none; }
+#host-lobby .hl-set-row { gap: 8px; }
+#host-lobby .hl-set-row span { flex: 1; }
+#host-lobby .hl-set-row em { font-style: normal; color: var(--qc-sub); }
 #host-lobby .hl-hint { margin: 0; color: var(--qc-sub); font-size: var(--fs-sm); }
 #host-lobby .hl-hint.hidden { display: none; }
 
@@ -617,6 +625,11 @@
 /* お知らせ: 狭い画面は上の帯（1つ戻るの並び・時計まで）の下に出す。帯の高さは host_console.js が --hc-top-h に入れる */
 @media (max-width: 767px) {
     body:has(#host-control-view:not(.hidden)) #toast-container { top: calc(var(--hc-top-h, 156px) + 8px); }
+}
+/* PCの2列: お知らせは左の列（問題と盤）の真ん中に。右の列の「モニター」の見出しに重なっていた（2026-12-30 朝）
+   左の列の真ん中 = 画面の真ん中 − (右の列 380px + 間 24px) ÷ 2 */
+@media (min-width: 1100px) {
+    body:has(#host-control-view:not(.hidden):not(.hl-before):not(.hf-final)) #toast-container { left: calc(50% - 202px); max-width: min(400px, calc(100% - 500px)); }
 }
 
 /* ---------- 順位予想のヒット＆ブロー「順番」— 今の番・これまでの予想（rank_pick.js hostHb） ---------- */

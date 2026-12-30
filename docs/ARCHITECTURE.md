@@ -40,7 +40,7 @@
 | 陣取りパネル | `App.Territory` | territory.js |
 | バラエティ枠 | `App.VarietyFrame` | variety_frame.js |
 | 別のセットからの取り込み | `App.SetMerge` | set_merge.js |
-| 別のセットへ送る（写す／移す） | `App.SetSend` | set_send.js |
+| 別のセットへ送る（コピー／移動） | `App.SetSend` | set_send.js |
 | 画面の中のダイアログ | `App.Dialog`（`confirm` / `alert` / `prompt` / `number`） | dialog.js |
 | お試し（プレビューの「お試し」— 1問をその場で遊ぶ） | `App.Trial` | trial.js |
 | 公開セット（みんなのセット）— 公開する・やめる、一覧、司会者として遊ぶ・複製 | `App.PublicSets` | public_sets.js |
@@ -74,7 +74,7 @@ saved_sets_meta/{showId}      … 一覧用
 public_sets/{uid}_{key}       … 公開したセットの写し（owner, set, updatedAt）。直せるのは作った人だけ
 public_sets_meta/{uid}_{key}  … みんなのセットの一覧用（title, qCount, typeCat, auto＝司会者なしで進められるか）
 saved_programs/{showId}       … 番組（セットの並び）
-sound_library, app_defaults   … 音の候補・既定（sound_library/standard = 場面ごとの標準の音、shelf = 上げた音。場面の表は sound_scenes.js）
+sound_library, app_defaults   … 音の候補・既定（sound_library/standard = 前のアプリ全体の標準の音（2026-12-29 から読むだけ。音はセットの design、sndOwn の無い前のセットだけがここを使う・写す）、shelf = 上げた音。場面の表は sound_scenes.js）
 ```
 
 - `showId` は「番組ID」（ログインが無いので、今はこれが持ち主の代わり）。

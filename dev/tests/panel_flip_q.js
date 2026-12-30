@@ -1,4 +1,5 @@
 // 確認用: 陣取りの3段階（表→問題→答え）— 選ぶ前は表、選ぶとモニターに問題、正解で答えに裏返る（2026-12-19 持ち主の指示）
+//   盤は問題を出している間は隠す（2026-12-29）ので、マスの字は textContent で読む
 const path = require('path'); const fs = require('fs');
 const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
 const APP = 'file://' + path.resolve(__dirname, '../../index.html');
@@ -28,7 +29,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     await m.evaluate(([st, Q]) => { const V = window.App.Viewer; window.App.Ui.showView(window.App.Ui.views.viewerMain); V.config = { mode: 'buzz' }; V.questions = [Q]; V.roomId = 'R'; V.render({ step: 'standby', qIndex: 0 }); V.render(st); }, [st, Q]);
     await m.waitForTimeout(500);
     if (shot) await m.screenshot({ path: `${OUT}/panel-flip-q-${shot}.png` });
-    return m.evaluate(() => { const q = document.querySelector('.pbv-qtext'); const cells = [...document.querySelectorAll('.pbv-panel')].slice(0, 3).map(e => e.innerText.replace(/\s+/g, '')).join(','); return `問題 ${q ? q.textContent : 'なし'} 盤 ${cells}`; });
+    return m.evaluate(() => { const q = document.querySelector('.pbv-qtext'); const cells = [...document.querySelectorAll('.pbv-panel')].slice(0, 3).map(e => e.textContent.replace(/\s+/g, '')).join(','); return `問題 ${q ? q.textContent : 'なし'} 盤 ${cells}`; });
   };
   const before = await mon('before');
   const t = Date.now();

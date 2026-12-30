@@ -513,6 +513,7 @@ window.App.bindEvents = function () {
 
     // メインメニューの「問題を作る」 -> 問題形式選択画面へ
     document.getElementById('menu-btn-create')?.addEventListener('click', () => {
+        window.App.State.newSetFolder = null; // メニューから作るセットはフォルダに入れない（保存したセットの「問題を作る」は押した後に入れ直す）
         const idEl = document.getElementById('select-type-show-id');
         if (idEl) idEl.textContent = window.App.State.currentShowId || '---';
         U.showView(V.selectType || V.creator);
@@ -1181,6 +1182,19 @@ window.App.Dashboard = {
         const inFolder = this._folder || '';
         this._folderHead(inFolder);
         let hasData = false;
+        // 一番上に「問題を作る」— メニューに戻らずに新しいセットを作りに行ける（2026-12-29 持ち主）
+        //   一覧の外（並び順・フォルダの帯より上）に1つだけ。同じ部屋で次のセットを選んでいる間は出さない
+        let mk = document.getElementById('dash-new-set');
+        if (!mk && listEl.parentNode) {
+            mk = document.createElement('button');
+            mk.type = 'button';
+            mk.id = 'dash-new-set';
+            mk.innerHTML = `${window.App.Icons.svg('pencil', 22)}<span class="df-name">問題を作る</span><span class="item-chev">${window.App.Icons.svg('chevron', 18)}</span>`;
+            // フォルダの中で押したら、作ったセットは保存した時にそのフォルダへ（Creator.save の newSetFolder 2026-12-29 持ち主）
+            mk.onclick = () => { const f = this._folder || null; document.getElementById('menu-btn-create')?.click(); window.App.State.newSetFolder = f; };
+            listEl.parentNode.prepend(mk);
+        }
+        if (mk) mk.hidden = !!window.App.State.reuseRoomId;
         {
             const counts = {};
             const badIn = {};
@@ -1732,6 +1746,17 @@ window.App.Dashboard = {
         }
     },
 
+    // コピーの名前 — 印は後ろに付ける（名前順で元のすぐ下に並ぶ。前は頭に【コピー】で一番上へ行き見失った 2026-12-29 持ち主）
+    //   同じ名前が既にあれば（コピー2）（コピー3）…。コピーをさらにコピーしても（コピー）（コピー）と重ねない
+    copyTitle: function (title, taken) {
+        const base = String(title || '').replace(/（コピー\d*）$/, '');
+        const used = new Set((taken || []).map(t => String(t || '')));
+        for (let n = 1; ; n++) {
+            const t = `${base}（コピー${n > 1 ? n : ''}）`;
+            if (!used.has(t)) return t;
+        }
+    },
+
     copySet: function (key) {
         const showId = window.App.State.currentShowId;
         window.db.ref(`saved_sets/${showId}/${key}`).once('value', snap => {
@@ -1739,7 +1764,7 @@ window.App.Dashboard = {
             if (!data) return;
 
             const newData = JSON.parse(JSON.stringify(data));
-            newData.title = `【コピー】${newData.title}`;
+            newData.title = this.copyTitle(newData.title, (this.setsData || []).map(d => d.title));
             newData.createdAt = Date.now();
 
             const newKey = window.db.ref(`saved_sets/${showId}`).push().key;
@@ -1767,7 +1792,7 @@ window.App.Dashboard = {
             if (!data) return;
 
             const newData = JSON.parse(JSON.stringify(data));
-            newData.title = `【コピー】${newData.title}`;
+            newData.title = this.copyTitle(newData.title, (this.progsData || []).map(d => d.title));
             newData.createdAt = Date.now();
 
             const newKey = window.db.ref(`saved_programs/${showId}`).push().key;

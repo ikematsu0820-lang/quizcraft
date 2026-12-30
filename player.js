@@ -1221,6 +1221,8 @@ function updateUI() {
     if (ngBox) ngBox.classList.toggle('hidden', st.step !== 'numgame');
     const pbBox = document.getElementById('player-panelboard');
     if (pbBox) pbBox.classList.toggle('hidden', st.step !== 'panelboard');
+    const pbWr = document.getElementById('pbp-write'); // 1対多の手書きの板も盤の間だけ
+    if (pbWr && st.step !== 'panelboard') pbWr.hidden = true;
 
     // --- 状態ごとのUI制御 ---
     if (st.step === 'numgame') {
@@ -1281,7 +1283,7 @@ function updateUI() {
 
         // フォールバック: QNumLabelがない場合はインデックスから生成
         if (st.step === 'reveal_q_num' && !displayQNum) {
-            displayQNum = `第${(st.qIndex || 0) + 1}問`;
+            displayQNum = `第${window.App.RuleEngine.qNo(st.qIndex, st.qNumBase)}問`;
         }
 
         // 番組を始める前（第◯問が無い）は、ルールの絵札と入った人の顔、下のランプ「まもなく開始」（2026-12-22 新しい型）
@@ -2458,7 +2460,9 @@ function renderResultScreen(p) {
         // 外れた人には✕と+0点（前は差だけで、当たったのか外れたのか分からなかった 2026-12-22 夜）
         const miss = p.lastResult === 'lose';
         const zero = miss && !PL.loss() && roomConfig.playerScoreView !== 'none' ? '<div class="pl-gain is-zero"><b>+0</b><span>点</span></div>' : '';
-        judgeHtml = `${miss ? PL.stamp('bad') : ''}<div class="pl-diff-k">差</div>${badge('badge-partial pl-diff', `${nearD}${nearIsDate ? '日' : ''}`)}${line}${miss ? PL.loss() || zero : PL.gain(p)}`;
+        // 差0は判定が届く前でも「ピタリ！」（前は発表の瞬間に約1秒「差 0」の画面が出てから「ピタリ！」に変わった 2026-12-30 朝）
+        if (nearD === 0 && !miss) judgeHtml = `${PL.stamp('good')}${badge('badge-correct', 'ピタリ！')}${p.lastResult === 'win' ? PL.gain(p) : ''}`;
+        else judgeHtml = `${miss ? PL.stamp('bad') : ''}<div class="pl-diff-k">差</div>${badge('badge-partial pl-diff', `${nearD}${nearIsDate ? '日' : ''}`)}${line}${miss ? PL.loss() || zero : PL.gain(p)}`;
     } else if (partial) {
         const n = Number(p.partialHits) || 0;
         const total = currentQuestion.type === 'sort' ? String(p.lastAnswer || '').replace(/[^A-Z]/g, '').length : 0;
@@ -2642,13 +2646,13 @@ function playerQText(q) {
     if (!isPhoneOnly()) {
         document.body.classList.add('pl-venue');
         // 「問題はモニターで」の添え書きはやめた（持ち主の指示。番号だけ）。番号は上の名前・点数の帯に入れて1行に（2026-12-14）
-        const qno = localStatus && typeof localStatus.qIndex === 'number' ? `第${localStatus.qIndex + 1}問` : '';
+        const qno = localStatus && typeof localStatus.qIndex === 'number' ? `第${window.App.RuleEngine.qNo(localStatus.qIndex, localStatus.qNumBase)}問` : '';
         setPlayerQNo(qno);
         return '';
     }
     document.body.classList.remove('pl-venue');
     // スマホだけの時も上の帯に「第◯問」（前は消していて、どの問題か分からなかった 2026-12-22 13時の確認）
-    setPlayerQNo(localStatus && typeof localStatus.qIndex === 'number' ? `第${localStatus.qIndex + 1}問` : '');
+    setPlayerQNo(localStatus && typeof localStatus.qIndex === 'number' ? `第${window.App.RuleEngine.qNo(localStatus.qIndex, localStatus.qNumBase)}問` : '');
     // 一問一答の「読み上げ」は問題文が届かないので空のまま（「問題は司会者が読み上げます」の一文はやめた 2026-12-22 持ち主と決めた）
     return (q && q.q) || '';
 }
@@ -3576,7 +3580,7 @@ function renderBetLobby(box, st, p) {
     const keep = prev && box.dataset.betKey && box.dataset.betKey.split('|')[0] === String(st.qIndex) ? prev.value : '';
     box.dataset.betKey = key;
     const esc = (t) => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-    const qn = st.qNumLabel || `第${(st.qIndex || 0) + 1}問`;
+    const qn = st.qNumLabel || `第${window.App.RuleEngine.qNo(st.qIndex, st.qNumBase)}問`;
     box.innerHTML = `
         <div class="bet-box">
             <div class="bet-q">${esc(qn)}</div>

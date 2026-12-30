@@ -49,6 +49,8 @@ window.App.Creator = {
         window.App.Data.currentDesign = window.App.Design
             ? JSON.parse(JSON.stringify(window.App.Design.defaultsWithSavedSounds()))
             : {};
+        // 音はセットごと。新しいセットは最初からある音で始める（2026-12-29 持ち主。sound_scenes.js）
+        window.App.Data.currentDesign.sndOwn = 1;
         window.App.State.editingSetId = null;
         this.currentLetterSteps = [];
 
@@ -234,6 +236,8 @@ window.App.Creator = {
         // 文字の小/中/大を共通の大きさに読み替える（保存済みの確認用スナップ
         // ショットより前に — 開いただけで「未保存」扱いにならないように）
         if (window.App.Design) window.App.Design.normalizeFontSizes(window.App.Data.currentDesign);
+        // 前のセット（音をセットで持つ前）は、前のサウンド編集の音を写してセットの音にする（鳴る音は同じ）
+        if (window.App.Sound) window.App.Sound.own(window.App.Data.currentDesign);
 
         const btnSave = document.getElementById('save-to-cloud-btn');
         if (btnSave) btnSave.textContent = APP_TEXT.Creator.BtnUpdate;
@@ -486,6 +490,7 @@ window.App.Creator = {
             // 貼り付けた改行は「、」に（正解は1つの文。別解の区切りはやめた 2026-12-19）
             inp.addEventListener('input', () => { if (/[\r\n]/.test(inp.value)) inp.value = inp.value.replace(/\s*[\r\n]+\s*/g, '、').replace(/^、|、$/g, ''); });
             wrap.appendChild(inp);
+            if (near) this.nearKindPc(wrap, inp);
             addOutside(wrap);
         };
         // 形式ごとの案内文もプレビューの外に出して、行の高さを広く取る
@@ -1215,6 +1220,58 @@ window.App.Creator = {
     },
 
     // 「＋ ◯◯を追加」— 足した欄に入力を移す（前は押しても欄が増えるだけで、もう一度押して選んでいた F6）
+    // 数字予想の「数字／日付」（PC）— 正解の欄の前に切り替え。日付はカレンダーで選び、正解の欄に「3月15日」で入れる（2026-12-29 持ち主）
+    //   正解の欄（#creator-text-answer）はそのまま保存に使う。日付の間は欄を隠してカレンダーを出す
+    // 遊び方を選ぶ前に書く画面が描かれるので、数字予想に決まった後で切り替えを足す（play_style.js start）
+    ensureNearKindPc: function () {
+        if (!(window.App.Data.currentConfig || {}).nearPin) return;
+        const inp = document.getElementById('creator-text-answer');
+        const wrap = inp && inp.closest('label');
+        if (!wrap || wrap.querySelector('.cr-nkind')) return;
+        this.nearKindPc(wrap, inp);
+    },
+    nearKindPc: function (wrap, inp) {
+        const RE = window.App.RuleEngine, CS = window.App.CreatorScript || {};
+        const lbl = wrap.querySelector('span');
+        const seg = document.createElement('div');
+        seg.className = 'seg-ctl cr-nkind';
+        seg.setAttribute('role', 'radiogroup');
+        seg.innerHTML = '<button type="button" role="radio" data-k="num">数字</button><button type="button" role="radio" data-k="date">日付</button>';
+        const di = document.createElement('input');
+        di.type = 'date';
+        di.className = 'cr-ndate';
+        di.setAttribute('aria-label', '正解の日付');
+        const p2 = (n) => String(n).padStart(2, '0');
+        let kind = RE.nearDate(inp.value) ? 'date' : (inp.value.trim() ? 'num' : (CS._nkLast || 'num'));
+        const sync = () => {
+            seg.querySelectorAll('button').forEach(b => { const on = b.dataset.k === kind; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
+            inp.classList.toggle('hidden', kind === 'date');
+            di.classList.toggle('hidden', kind !== 'date');
+            if (lbl) lbl.textContent = kind === 'date' ? '正解の日付' : '正解の数';
+            const d = RE.nearDate(inp.value);
+            di.value = d ? `${d.y || new Date().getFullYear()}-${p2(d.m)}-${p2(d.d)}` : '';
+        };
+        seg.querySelectorAll('button').forEach(b => {
+            b.onclick = () => {
+                if (b.dataset.k === kind) return;
+                kind = b.dataset.k; CS._nkLast = kind;
+                // 隠れた欄に前の形の答えが残らないように
+                if (kind === 'date' ? !RE.nearDate(inp.value) : !!RE.nearDate(inp.value)) { inp.value = ''; inp.dispatchEvent(new Event('input', { bubbles: true })); }
+                sync();
+                if (kind === 'date') { if (CS.autoDiff) CS.autoDiff.call(CS); try { di.showPicker ? di.showPicker() : di.focus(); } catch (e) { di.focus(); } } else inp.focus();
+            };
+        });
+        di.addEventListener('focus', sync);
+        di.addEventListener('change', () => {
+            const m = String(di.value || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+            inp.value = m ? `${+m[2]}月${+m[3]}日` : '';
+            inp.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+        wrap.insertBefore(seg, wrap.firstChild);
+        inp.after(di);
+        sync();
+    },
+
     focusAdded: function (add) {
         const SEL = '#creator-view input[type="text"], #creator-view input:not([type]), #creator-view textarea';
         if (document.getElementById('creator-view')?.classList.contains('cm-on')) { add(); return; } // スマホは今のまま
@@ -1511,8 +1568,6 @@ window.App.Creator = {
         // silently no-opped the same setting for sort/multi/assoc).
         const choicesList = document.getElementById('creator-choices-list');
         if (choicesList) {
-            const rows = parseInt(d.gridRows) || 0;
-            const cols = parseInt(d.gridCols) || 0;
             const isOx = !!this.oxMode && (this.currentType || '').startsWith('choice');
             if (isOx) {
                 // まるばつ: ○ を左半分、× を右半分
@@ -1528,17 +1583,22 @@ window.App.Creator = {
                     inp.style.setProperty('line-height', '1', 'important');
                     inp.style.setProperty('text-align', 'center', 'important');
                 });
-            } else if (rows > 0 && cols > 0) {
-                choicesList.style.display = 'grid';
-                choicesList.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
-                choicesList.style.gridTemplateRows = '';
-                choicesList.style.flexDirection = '';
             } else {
+                // 縦×横を決めても書く欄は1列（横いっぱい）。並びは右上の小さなモニターで見る — 横3以上で書く欄が潰れて字が見えなかった（並べ替えと同じ形 2026-12-29 持ち主）
                 choicesList.style.display = 'flex';
                 choicesList.style.flexDirection = 'column';
                 choicesList.style.gridTemplateColumns = '';
             }
         }
+    },
+
+    // 並べ替え・予想（競馬・ヒット＆ブロー）の候補は、PCの書く画面ではデザインの並び（行・列）にかかわらず1列の行
+    //   （番号の四角・画像・× の並べ替えの形。2列にすると枠が縦に伸び、番号の四角が離れて並べ替えと別の画面に見えた — 2026-12-29 持ち主）
+    //   モニターの並びはデザインのとおり（viewer.js）。配置を決める枠（.cvf）は別
+    sortEditList: function () {
+        if (this.currentType !== 'sort') return false;
+        const cv = document.getElementById('creator-view'), pv = document.getElementById('creator-monitor-preview');
+        return !!(cv && cv.classList.contains('cp-on') && !(pv && pv.classList.contains('cvf')));
     },
 
     // Background for a .choice-row, reflecting 選択背景 (cBgColor) as the
@@ -2224,11 +2284,14 @@ window.App.Creator = {
                 // スマホの書く画面は見本の枠の高さが中身で決まるので、枠から割り出すと
                 // 上の切り替え（券種など）を出し入れするたびに四角と行が伸び縮みしていた — 決まった大きさにする（2026-12-19 持ち主の指摘）
                 //   大きさは選択式の正解の四角（style_app.css の .choice-mark-box、スマホは 34px）と同じ — 前は 56px で並べ替えだけ大きく、入力欄が狭かった（2026-12-20 持ち主の指摘）
+                //   PC も決まった大きさ — 前は行の数で縮み、候補6つのヒット＆ブローで19pxの丸に見えて並べ替えと別の形になっていた（2026-12-29 持ち主「並べ替えと全然UI違う」）
+                //   配置を決める枠（layout_editor の .cvf）だけは行を枠に収めるので、今までどおり行の高さから
                 const mob = document.getElementById('creator-view')?.classList.contains('cm-on');
-                const boxSize = mob ? 34 : Math.max(16, rowH * 0.6);
+                const fit = !!(frame && frame.classList.contains('cvf'));
+                const boxSize = mob ? 34 : fit ? Math.max(16, rowH * 0.6) : 32;
                 rankBox.style.width = `${boxSize}px`;
                 rankBox.style.height = `${boxSize}px`;
-                rankBox.style.fontSize = `${Math.max(8, fs - 2)}px`;
+                rankBox.style.fontSize = (mob || fit) ? `${Math.max(8, fs - 2)}px` : 'var(--fs-sm)';
             }
         });
     },
@@ -2565,7 +2628,7 @@ window.App.Creator = {
             // PCは塗らずに白い文字と細い下線（金色は主な操作だけ 2026-12-13）
             //   色は変数で（PCに切り替わる前に描いても、PCの見た目になる — style_app.css）
             btn.style.background = on ? 'var(--slide-on-bg, #a8863a)' : 'var(--slide-bg, #1b1b20)';
-            btn.style.color = on ? 'var(--slide-on-c, #fff)' : '#8b8b95';
+            btn.style.color = on ? 'var(--slide-on-c, #fff)' : 'var(--slide-c, #8b8b95)';
             btn.style.boxShadow = on ? 'var(--slide-on-sh, none)' : 'none';
             btn.classList.toggle('on', on);
             btn.onclick = () => this.setPreviewSlide(btn.dataset.previewSlide);
@@ -3457,6 +3520,7 @@ ${this._bulkMemo(target)}"></textarea>
         // `if (!q.layout)` check below always false and silently drop
         // whatever was chosen in the design UI).
         const currentDesign = window.App.Data.currentDesign || {};
+        if (window.App.Sound) window.App.Sound.own(currentDesign); // 開いた時に前の標準を読めていなかったセットも
         const layout = currentDesign.layout || 'standard';
         const align = currentDesign.align || 'center';
         const cAlign = currentDesign.cAlign || 'left';
@@ -3505,8 +3569,11 @@ ${this._bulkMemo(target)}"></textarea>
         const baseRef = window.db.ref("saved_sets").child(showId);
         const ref = setId ? baseRef.child(setId) : baseRef.push();
 
+        // 保存したセットのフォルダの中で「問題を作る」を押して作ったセットは、初めて保存する時にそのフォルダへ（host_core.js runFilter）
+        const newFolder = !setId ? (window.App.State.newSetFolder || null) : null;
         if (!setId) {
             data.createdAt = firebase.database.ServerValue.TIMESTAMP;
+            if (newFolder) data.folder = newFolder;
         }
 
         window.App.Ui.showToast('保存しています…');
@@ -3529,6 +3596,7 @@ ${this._bulkMemo(target)}"></textarea>
             if (window.App.Dashboard && window.App.Dashboard.buildSetMeta) {
                 // 直した時は update — フォルダ（folder）や公開中（isPublic）など、ここで作らない印を消さない
                 const m = window.App.Dashboard.buildSetMeta(data);
+                if (newFolder) { m.folder = newFolder; window.App.State.newSetFolder = null; }
                 if (setId) { m.countLabel = m.countLabel || null; window.db.ref(`saved_sets_meta/${showId}/${ref.key}`).update(m); }
                 else window.db.ref(`saved_sets_meta/${showId}/${ref.key}`).set(m);
                 if (window.App.Dashboard.rememberSaved) window.App.Dashboard.rememberSaved(showId, ref.key, { ...m, createdAt: Date.now() });

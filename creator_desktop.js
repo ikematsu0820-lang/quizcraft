@@ -3,7 +3,9 @@
  *
  * PC（768px以上・App.Device）で、問題作成を横に並べる（1100px以上は3列、それより狭いと設定をプレビューの下に）。
  *   左   … 問題一覧（クリックで編集・ドラッグで並べ替え・削除）
- *   中央 … 本番と同じ16:9のプレビューに直接入力（従来の作成画面）
+ *   中央 … 問題を書く欄（横いっぱい）。右上の隅に本番と同じ描画の小さなモニター（押すと大きく）
+ *          — 前は本番と同じ16:9の枠に直接書いていた。リハーサルで本物のモニターを見られるので、
+ *            書く欄を広げた（2026-12-29 持ち主）。タイトル・第○問・正解・結果の場面は今までどおり16:9
  *   右   … 設定パネル（この問題／見た目／ルール）
  *
  * 従来の部品（プレビュー・設定パネル）のDOMをそのまま左右の列へ移すだけで、
@@ -89,6 +91,8 @@ App.CreatorDesktop = {
                 <div id="cp-center-head">
                     <span id="cp-edit-title"></span>
                     <button type="button" id="cp-ins" class="cs-ins hidden" aria-label="この後ろに追加">${window.App.Icons ? window.App.Icons.svg('plus') : '＋'}</button>
+                    <!-- 右上の隅: 本番と同じ描画の小さなモニター。押すと大きく（上に重ねる） -->
+                    <button type="button" id="cp-thumb" class="cp-thumb" aria-label="モニター"><div id="cp-thumb-stage" class="cm-stage"></div></button>
                 </div>
                 <!-- 答え方の切り替え（通常／〇×・通常／ランキング・パネルの作り方）は問題文の上（スマホと同じ 2026-12-13） -->
                 <div id="cp-mode-slot"></div>
@@ -114,13 +118,14 @@ App.CreatorDesktop = {
         const top = document.createElement('div');
         top.id = 'cp-top-actions';
         top.innerHTML = `
-            <span class="cp-keys" tabindex="0" aria-label="キー操作">?<span class="cp-keys-tip" role="tooltip"><span>Enter：次の欄・最後の欄で追加</span><span>Shift + Enter：改行</span><span>Ctrl / ⌘ + S：保存</span></span></span>
+            <span class="cp-keys" tabindex="0" aria-label="キー操作">?<span class="cp-keys-tip" role="tooltip"><span>Enter：次の欄・最後の欄で追加</span><span>Shift + Enter：問題文の改行</span><span>Ctrl / ⌘ + S：保存</span></span></span>
             <button type="button" id="cp-preview-btn" class="cp-preview-btn">再生</button>
             <button type="button" id="cp-rehearsal-btn" class="cp-preview-btn">リハーサル</button>`;
         if (header) header.appendChild(top);
 
         document.getElementById('cp-new-btn').onclick = () => { this.C().insertAt = null; this.newQuestion(); };
         document.getElementById('cp-ins').onclick = () => this.insertAfter();
+        document.getElementById('cp-thumb').onclick = () => this.openBig();
         document.getElementById('cp-pick').onclick = () => window.App.SetSend && window.App.SetSend.toggle();
         document.getElementById('cp-send').onclick = () => window.App.SetSend && window.App.SetSend.openDest();
         document.getElementById('cp-pickdel').onclick = () => window.App.SetSend && window.App.SetSend.removePicked();
@@ -145,7 +150,9 @@ App.CreatorDesktop = {
         document.getElementById('creator-view')?.addEventListener('input', () => {
             clearTimeout(liveT);
             liveT = setTimeout(() => this.liveCheck(), 250);
+            this.thumbSoon();
         });
+        document.getElementById('creator-view')?.addEventListener('change', () => this.thumbSoon());
     },
 
     // 中央にプレビュー（#creator-editor-wrap）、右に設定パネル
@@ -206,6 +213,69 @@ App.CreatorDesktop = {
         this.renderTabs();
         this.renderEditTitle();
         this.arrangeForm(); // 最初の描画は中央の枠ができる前なので、ここでも並べ直す
+        this.thumbSoon();
+    },
+
+    // 中央の見え方: 問題を書く時（「問題」の場面・ルール）は書く欄だけ（cp-design なし）、
+    //   デザインでタイトル・第○問・正解・結果の場面を選んだ時だけ、今までどおり16:9の枠（cp-design）
+    syncMode: function () {
+        const v = this.view();
+        if (!v) return;
+        const C = this.C();
+        const isPc = this.isDesktop();
+        const panel = C.activeInlinePanel;
+        const design = isPc ? (panel === 'design' && !!C.previewSlide && C.previewSlide !== 'question') : panel === 'design';
+        v.classList.toggle('cp-design', design);
+        v.classList.toggle('cp-rules', isPc && panel === 'rules');
+        // 書く画面（枠なし）と見え方（16:9）で文字の大きさの決め方が変わるので、切り替えたら当て直す
+        if (v.classList.contains('cp-on') && v._cpDesign !== design) { v._cpDesign = design; setTimeout(() => { try { C.applyDesignToPreview(); } catch (e) { /* noop */ } }, 0); }
+        this.thumbSoon();
+    },
+
+    // ---------------------------------------------------------
+    // 右上の小さなモニター（本番と同じ描画 — CreatorMobile.renderStage）
+    // ---------------------------------------------------------
+    _thumbT: null,
+    thumbSoon: function () {
+        if (!this.isDesktop()) return;
+        clearTimeout(this._thumbT);
+        this._thumbT = setTimeout(() => this.renderThumb(), 200);
+    },
+    renderThumb: function () {
+        const v = this.view();
+        const M = window.App.CreatorMobile;
+        if (!v || !v.classList.contains('cp-on') || v.classList.contains('hidden') || !M || !M.renderStage || !M.previewQuestion) return;
+        let q = null;
+        try { q = M.previewQuestion(); } catch (e) { q = null; }
+        if (!q) return;
+        const stage = document.getElementById('cp-thumb-stage');
+        if (stage) M.renderStage(stage, q, 'question');
+        if (this._bigOpen) { const big = document.getElementById('cp-big-stage'); if (big) M.renderStage(big, q, 'question'); }
+    },
+
+    // 押すと大きく: 画面の上に重ねる（下の並びは動かさない）。どこを押しても・Esc でも閉じる
+    _bigOpen: false,
+    openBig: function () {
+        let ov = document.getElementById('cp-big');
+        if (!ov) {
+            ov = document.createElement('div');
+            ov.id = 'cp-big';
+            ov.className = 'hidden';
+            ov.setAttribute('role', 'dialog');
+            ov.setAttribute('aria-modal', 'true');
+            ov.setAttribute('aria-label', 'モニター');
+            ov.innerHTML = '<div id="cp-big-frame"><div id="cp-big-stage" class="cm-stage"></div></div><button type="button" id="cp-big-close" class="cp-big-close">閉じる</button>';
+            ov.onclick = () => this.closeBig();
+            document.body.appendChild(ov);
+        }
+        this._bigOpen = true;
+        ov.classList.remove('hidden');
+        this.renderThumb();
+        document.getElementById('cp-big-close')?.focus({ preventScroll: true });
+    },
+    closeBig: function () {
+        this._bigOpen = false;
+        document.getElementById('cp-big')?.classList.add('hidden');
     },
 
     // 場面の切り替え（タイトル〜結果）: PCはプレビューの真上（Q1 の行の右。切り替えて変わるのはプレビュー
@@ -215,7 +285,7 @@ App.CreatorDesktop = {
         const tabs = document.getElementById('creator-preview-slide-tabs');
         if (!tabs) return;
         const dest = on ? document.getElementById('cp-center-head') : null;
-        if (dest) { if (tabs.parentNode !== dest) dest.appendChild(tabs); return; }
+        if (dest) { if (tabs.parentNode !== dest) dest.insertBefore(tabs, document.getElementById('cp-thumb')); return; }
         const bar = document.getElementById('creator-bezel-topbar');
         if (bar && tabs.parentNode !== bar) bar.appendChild(tabs);
     },
@@ -524,6 +594,7 @@ App.CreatorDesktop = {
     onKey: function (e) {
         const view = this.view();
         if (!view || view.classList.contains('hidden') || !this.isDesktop()) return;
+        if (e.key === 'Escape' && this._bigOpen) { e.preventDefault(); this.closeBig(); return; }
         if (!(e.ctrlKey || e.metaKey)) return;
         const C = this.C();
         if (e.key === 'Enter') {
@@ -567,24 +638,24 @@ App.CreatorDesktop = {
     after('toggleInlinePanel', function () {
         App.CreatorDesktop.renderTabs();
         App.CreatorDesktop.showExtra();
-        // 場面（タイトル・第○問・正解・結果）の切り替えは、右で「デザイン」を開いている時だけ出す。
-        // 問題を書く時は、いつも「問題」の画面（ほかの場面はプレビューで見る）
-        const v = document.getElementById('creator-view');
-        // ルールの時も、中央はデザインと同じ見え方（問題文と選択肢・場面の切り替えも）。選択枠はデザインだけ
         const isPc = App.CreatorDesktop.isDesktop();
-        const design = this.activeInlinePanel === 'design' || (isPc && this.activeInlinePanel === 'rules');
-        if (v) v.classList.toggle('cp-design', design);
-        if (v) v.classList.toggle('cp-rules', isPc && this.activeInlinePanel === 'rules');
+        // ルールの時は場面の切り替えを出さないので、中央は「問題」の画面に戻す
+        if (isPc && this.activeInlinePanel !== 'design' && this.previewSlide && this.previewSlide !== 'question') this.setPreviewSlide('question');
+        // 中央の見え方（書く欄だけ／16:9の枠）— 場面を変えた時も setPreviewSlide の後で合わせる
+        App.CreatorDesktop.syncMode();
         // 場面の切り替えはデザインの時だけ（ルールには出さない）。元の display が書き込みなので、ここで切り替える
         const st = document.getElementById('creator-preview-slide-tabs');
         if (st) st.style.display = (isPc && this.activeInlinePanel === 'rules') ? 'none' : 'flex';
-        // デザインの選択枠（金の線）はデザインを開いている時だけ。問題を書く時に出ると枠が二重に見えた
+        // デザインの選択枠（金の線）は16:9の枠の時だけ。問題を書く時に出ると枠が二重に見えた
         try { C.highlightSelectedObject(); } catch (e) { /* noop */ }
-        // 書く画面（枠なし）と見え方（16:9）で文字の大きさの決め方が変わるので、切り替えたら当て直す
-        if (v && v.classList.contains('cp-on') && v._cpDesign !== design) { v._cpDesign = design; setTimeout(() => { try { C.applyDesignToPreview(); } catch (e) { /* noop */ } }, 0); }
-        // ルールの時は場面の切り替えを出さないので、中央は「問題」の画面に戻す
-        if ((!design || this.activeInlinePanel === 'rules') && this.previewSlide && this.previewSlide !== 'question' && isPc) this.setPreviewSlide('question');
     });
+    after('setPreviewSlide', function () {
+        App.CreatorDesktop.syncMode();
+        try { C.highlightSelectedObject(); } catch (e) { /* noop */ }
+    });
+    after('applyDesignToPreview', function () { App.CreatorDesktop.thumbSoon(); });
+    after('edit', function () { App.CreatorDesktop.thumbSoon(); });
+    after('resetForm', function () { App.CreatorDesktop.thumbSoon(); });
     // 入力欄を作り直した直後は文字サイズ（小/中/大）が未反映で小さいまま
     // だったので、作り直すたびにデザインを当て直す（PC・スマホ共通）
     after('renderForm', function () { setTimeout(() => { try { C.applyDesignToPreview(); } catch (e) { /* noop */ } }, 0); });

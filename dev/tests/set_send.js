@@ -1,4 +1,4 @@
-// 確認用: 問題を別のセットへ送る（写す／移す）・途中に足す（＋）・他セットから追加の仲間（2026-12-29 持ち主）
+// 確認用: 問題を別のセットへ送る（コピー／移動）・途中に足す（＋）・他セットから追加の仲間（2026-12-29 持ち主）
 //   結果の文字を出す。写真は out/ss-*.png
 const path = require('path'); const fs = require('fs');
 const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
@@ -68,17 +68,17 @@ const order = (p) => p.evaluate(() => App.Data.createdQuestions.map(q => q.q).jo
     await p.evaluate(() => App.CreatorScript.closePage()); await p.waitForTimeout(400);
     // 他セットから追加: 並ぶセット
     await p.evaluate(() => document.querySelector('#cs-screen .cs-barmerge').click()); await p.waitForTimeout(800);
-    out.push('merge=' + await p.evaluate(() => [...document.querySelectorAll('#sm-overlay .sm-set .ps-label')].map(x => x.textContent).join('|')));
+    out.push('merge=' + await p.evaluate(() => [...document.querySelectorAll('#sm-overlay .sm-set .sm-name')].map(x => x.textContent).join('|')));
     await p.screenshot({ path: `${OUT}/ss-m5-merge-sets.png` });
     await p.evaluate(() => App.SetMerge.close());
-    // 選ぶ → 2問 → 別のセットへ → 芸能へ写す
+    // 選ぶ → 2問 → 別のセットへ → 芸能にコピー
     await p.evaluate(() => document.querySelector('#cs-screen .cs-pickbtn').click()); await p.waitForTimeout(400);
     await p.screenshot({ path: `${OUT}/ss-m6-pick0.png` });
     await p.evaluate(() => { const cs = document.querySelectorAll('#cs-screen .cs-card .cs-card-in'); cs[1].click(); cs[2].click(); }); await p.waitForTimeout(400);
     out.push('picked=' + await p.evaluate(() => document.querySelector('#cs-screen .cs-pickno').textContent + '/' + document.querySelectorAll('#cs-screen .cs-card.cs-picked').length));
     await p.screenshot({ path: `${OUT}/ss-m7-pick2.png` });
     await p.evaluate(() => document.querySelector('#cs-screen .cs-send').click()); await p.waitForTimeout(800);
-    out.push('dest=' + await p.evaluate(() => [...document.querySelectorAll('#sm-overlay .sm-set .ps-label')].map(x => x.textContent).join('|')));
+    out.push('dest=' + await p.evaluate(() => [...document.querySelectorAll('#sm-overlay .sm-set .sm-name')].map(x => x.textContent).join('|')));
     await p.evaluate(() => document.querySelector('#sm-overlay .sm-set[data-key="k1"]').click()); await p.waitForTimeout(300);
     await p.screenshot({ path: `${OUT}/ss-m8-dest.png` });
     const before = await p.evaluate(() => JSON.stringify(window.__fakeDb._get('saved_sets/S/k1/questions').slice(0, 2)));
@@ -89,19 +89,20 @@ const order = (p) => p.evaluate(() => App.Data.createdQuestions.map(q => q.q).jo
     out.push('meta k1=' + await p.evaluate(() => window.__fakeDb._get('saved_sets_meta/S/k1/qCount')));
     out.push('cur after copy=' + await order(p) + ' picking=' + await p.evaluate(() => App.SetSend.picking));
     await p.screenshot({ path: `${OUT}/ss-m9-after-copy.png` });
-    // 移す: 1問をスライドショーへ（手書きに合わせる）
+    // 移動: 1問をスライドショーへ（手書きに合わせる）
     await p.evaluate(() => document.querySelector('#cs-screen .cs-pickbtn').click()); await p.waitForTimeout(300);
     await p.evaluate(() => document.querySelectorAll('#cs-screen .cs-card .cs-card-in')[0].click()); await p.waitForTimeout(200);
     await p.evaluate(() => document.querySelector('#cs-screen .cs-send').click()); await p.waitForTimeout(700);
     await p.evaluate(() => document.querySelector('#sm-overlay .sm-set[data-key="k2"]').click()); await p.waitForTimeout(200);
     await p.evaluate(() => document.querySelector('#sm-overlay [data-how="move"]').click()); await p.waitForTimeout(200);
     out.push('gobtn=' + await p.evaluate(() => document.querySelector('#sm-overlay .ss-go').textContent));
+    out.push('seg=' + await p.evaluate(() => [...document.querySelectorAll('#sm-overlay .ss-seg button')].map(x => x.textContent).join('|')));
     await p.evaluate(() => document.querySelector('#sm-overlay .ss-go').click()); await p.waitForTimeout(1500);
     const k2 = await p.evaluate(() => window.__fakeDb._get('saved_sets/S/k2/questions'));
     out.push('move: k2=' + Object.values(k2).map(q => `${q.q || '(画像)'}:${q.type}`).join(',') + ' cur=' + await order(p));
     const kc = await p.evaluate(() => window.__fakeDb._get('saved_sets/S/kc/questions'));
     out.push('saved kc=' + Object.values(kc).map(q => q.q).join(','));
-    // 陣取りへ写す: マスの場所は付かない
+    // 陣取りにコピー: マスの場所は付かない
     await p.evaluate(() => document.querySelector('#cs-screen .cs-pickbtn').click()); await p.waitForTimeout(300);
     await p.evaluate(() => document.querySelectorAll('#cs-screen .cs-card .cs-card-in')[0].click()); await p.waitForTimeout(200);
     await p.evaluate(() => document.querySelector('#cs-screen .cs-send').click()); await p.waitForTimeout(700);
@@ -172,7 +173,7 @@ const order = (p) => p.evaluate(() => App.Data.createdQuestions.map(q => q.q).jo
   }
   console.log(out.join('\n'));
   const all = out.join(' | ');
-  const ok = ['keepOld=true look=night/@img:0 img=1', 'order=スポーツ1？,スポーツ2？,間1？,間2？,スポーツ3？', 'undo all=true', 'band after other click=true', 'band 3.6s=shown 4.3s=gone', 'list=同じ高さ', 'pickbar=別のセットへ|削除', 'pc order=スポーツ1？,PC間？,スポーツ2？,スポーツ3？'].filter(s => !all.includes(s));
+  const ok = ['keepOld=true look=night/@img:0 img=1', 'order=スポーツ1？,スポーツ2？,間1？,間2？,スポーツ3？', 'undo all=true', 'band after other click=true', 'band 3.6s=shown 4.3s=gone', 'list=同じ高さ', 'pickbar=別のセットへ|削除', 'pc order=スポーツ1？,PC間？,スポーツ2？,スポーツ3？', 'gobtn=ロゴの当てっこへ移動', 'seg=コピー|移動'].filter(s => !all.includes(s));
   console.log(ok.length ? 'NG: ' + ok.join(' / ') : 'set send all ok');
   await b.close();
 })();

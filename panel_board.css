@@ -33,10 +33,12 @@
     color: #fff; background: rgba(0, 0, 0, 0.55); border-radius: 99px; padding: 0.15em 0.5em; font-family: 'Arial Black', sans-serif;
 }
 /* パネルごとの点（右上）— 前はどこにも出ていなかった */
-.pbv-pts { position: absolute; top: 0.4em; right: 0.5em; font-size: 0.6em; line-height: 1; color: #fbbf24; background: rgba(0,0,0,0.45); border-radius: 99px; padding: 0.2em 0.5em; }
+.pbv-pts { position: absolute; z-index: 2; /* 見出しの画像の上に */ top: 0.4em; right: 0.5em; font-size: 0.6em; line-height: 1; color: #fbbf24; background: rgba(0,0,0,0.45); border-radius: 99px; padding: 0.2em 0.5em; }
 .pbv-big { font-size: 2em; line-height: 1; opacity: 0.9; font-family: 'Arial Black', sans-serif; text-shadow: 0 0.1em 0.2em rgba(0,0,0,0.6); }
 /* 番号だけのマス — 上の札の余白は要らない。番号はマスの高さに収める（5段の盤で番号の下半分が切れていた 2026-12-21 試した人） */
-.pbv-panel.pbv-numonly { container-type: size; padding: 0; }
+.pbv-panel.pbv-numonly { padding: 0; }
+/* 番号の字だけ大きく出すマスだけ、マスの高さに合わせる（表の字の無い四角でこれを付けると、点の札がマスの大きさで豆粒になった 2026-12-29） */
+.pbv-panel.pbv-numbig { container-type: size; }
 .pbv-numonly .pbv-big { font-size: min(2em, 64cqh); }
 /* 答えで開くパネル: 番号を出さないので上のすき間はいらない。答えの大きさは panel_board.js（sayAns）がマスに合わせる */
 .pbv-say .pbv-panel:not(.pbv-numonly) { padding: 0.4cqh 0.8cqh; gap: 0.2cqh; }
@@ -50,16 +52,17 @@
 .pbv-panel.stamped .pbv-label { -webkit-line-clamp: 2; }
 .pbv-ans { font-size: 1.05em; line-height: 1.15; word-break: break-all; }
 /* マスに合わせた大きさ（panel_board.js _pbFit 2026-12-26）— 文章が主役、番号は小さな札。横長のマスは札を左に */
-.pbv-fit .pbv-panel:not(.pbv-numonly):not(.imgface) { padding: var(--pbv-pt) var(--pbv-pr) var(--pbv-pb) var(--pbv-pl); gap: 0.4cqh; /* 前は 0.15em（盤の字の大きさの割合で、答えと下の字の間が広すぎた） */ }
+.pbv-fit .pbv-panel:not(.pbv-numonly):not(.imgface):not(.fimgface) { padding: var(--pbv-pt) var(--pbv-pr) var(--pbv-pb) var(--pbv-pl); gap: 0.4cqh; /* 前は 0.15em（盤の字の大きさの割合で、答えと下の字の間が広すぎた） */ }
 .pbv-fit .pbv-no { top: var(--pbv-off); left: var(--pbv-off); font-size: var(--pbv-nof); }
 .pbv-fit .pbv-pts { top: var(--pbv-off); right: var(--pbv-off); font-size: var(--pbv-nof); }
 .pbv-fit.pbv-side .pbv-no { top: 50%; transform: translateY(-50%); }
-.pbv-fit.pbv-side .pbv-pts { top: 50%; transform: translateY(-50%); }
 .pbv-fit .pbv-label { font-size: var(--pbv-lf); line-height: 1.22; -webkit-line-clamp: var(--pbv-lines); }
 .pbv-fit .pbv-sub { flex: none; /* 縮んで字の下半分が切れていた。はみ出す時は答えの方を小さくする（panel_board.js _pbFit） */ max-width: 100%; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pbv-fit .pbv-panel.stamped .pbv-label { font-size: min(var(--pbv-lf), calc(var(--pbv-h) * 0.3)); -webkit-line-clamp: 1; }
-.pbv-fit .pbv-panel.stamped .pbv-stamp { font-size: min(1.1em, calc(var(--pbv-h) * 0.42)); }
-.pbv-fit .pbv-panel.stamped .pbv-sub { font-size: min(0.5em, calc(var(--pbv-h) * 0.22)); }
+/* 済・正解のマス: 表の字・判・取った人を、マスの高さに収まる大きさに（前は 0.3＋0.42＋0.22 に行の高さが足されてマスより高くなり、表の字が上で切れた 2026-12-30 持ち主「直して」）
+ *   行の高さ込みで 字 0.2×1.22 ＋ 判 0.38 ＋ 名前 0.18×1.2 ≒ 0.84。表の字は1行で、長い時は「…」 */
+.pbv-fit .pbv-panel.stamped .pbv-label { display: block; font-size: min(var(--pbv-lf), calc(var(--pbv-h) * 0.2)); white-space: nowrap; text-overflow: ellipsis; }
+.pbv-fit .pbv-panel.stamped .pbv-stamp { font-size: min(1.1em, calc(var(--pbv-h) * 0.38)); }
+.pbv-fit .pbv-panel.stamped .pbv-sub { font-size: min(0.5em, calc(var(--pbv-h) * 0.18)); }
 .pbv-sub { font-size: 0.5em; opacity: 0.85; }
 .pbv-panel.sel {
     transform: scale(1.05); z-index: 3; filter: brightness(1.2);
@@ -113,23 +116,30 @@
 }
 @keyframes pbvX { 0% { transform: scale(2); opacity: 0; } 15% { transform: scale(1); opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; } }
 
-/* 問題付き: 選んだパネルの問題を盤面の上に大きく */
+/* 問題付き: 選んだパネルの問題を、上の帯の下いっぱいに（番号と表の字は出さない。前は盤の上に枠が重なり、上に番号と冒頭文が残って、長い文が枠の下にはみ出した 2026-12-29 持ち主）
+ *   上の端は描いたあとに帯の下に合わせる（_pbQFit）。字の大きさも枠に収まる大きさにそこで決める */
 .pbv-qcard {
-    position: absolute; left: 6%; right: 6%; top: 20%; bottom: 12%; z-index: 5; /* 盤面の上いっぱいに（前は帯ほどで小さかった F2） */
-    display: flex; flex-direction: column; justify-content: center; gap: 3cqh; padding: 3cqh 4cqw; border-radius: 2cqh;
-    background: linear-gradient(180deg, #0f1d44 0%, #0a1430 100%); border: 0.6cqh solid #fbbf24;
-    box-shadow: 0 2cqh 6cqh rgba(0,0,0,0.7), 0 0 4cqh rgba(251,191,36,0.35);
+    position: absolute; left: 3cqw; right: 3cqw; top: 14cqh; bottom: 3cqh; z-index: 5;
+    display: flex; flex-direction: column; justify-content: center; gap: 3cqh; padding: 3cqh 4cqw; border-radius: 2cqh; box-sizing: border-box; overflow: hidden;
+    background: var(--pb-head-bg, #0f1d44); color: var(--pb-head-text, #fff); border: 0.6cqh solid var(--pb-accent, #fbbf24);
+    box-shadow: 0 2cqh 6cqh rgba(0,0,0,0.7);
     animation: pbvQIn 0.35s cubic-bezier(0.2, 1.3, 0.4, 1) both;
 }
+/* 問題を出している間は、後ろの盤を隠す（選んだマスの印が枠の外にのぞいた）。場所はそのまま */
+.pbv:has(> .pbv-qcard:not(.mini)) > :is(.pbv-grid, .pbv-legend) { visibility: hidden; }
 @keyframes pbvQIn { from { transform: scale(0.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-.pbv-qhead { display: flex; align-items: center; justify-content: center; gap: 1.5cqw; color: #fbbf24; font-weight: 900; font-size: 6cqh; }
-.pbv-qno { color: #1b1300; background: #fbbf24; border-radius: 99px; padding: 0.1em 0.55em; font-family: 'Arial Black', sans-serif; font-size: 0.8em; }
-.pbv-qtext { color: #fff; font-weight: 900; font-size: 9.5cqh; line-height: 1.35; text-align: center; text-shadow: 0 0.3cqh 0.6cqh rgba(0,0,0,0.6); word-break: break-word; }
+.pbv-qtext { color: inherit; font-weight: 900; font-size: 9.5cqh; line-height: 1.35; text-align: center; text-shadow: 0 0.3cqh 0.6cqh rgba(0,0,0,0.6); word-break: break-word; white-space: pre-line; } /* 問題文の改行はそのまま（2026-12-30 持ち主） */
 /* 不正解のあと（同じ問題で次の人が答える）は、盤面を隠さないよう上の題の帯に縮める */
-.pbv-qcard.mini { top: 3cqh; bottom: auto; left: 4%; right: 4%; flex-direction: row; justify-content: flex-start; align-items: center; gap: 2cqw; padding: 1.4cqh 2.4cqw; animation: none; background: rgba(10, 20, 48, 0.94); }
-.pbv-qcard.mini .pbv-qhead { font-size: 3cqh; flex: none; justify-content: flex-start; }
-.pbv-qcard.mini .pbv-qtext { font-size: 3.6cqh; text-align: left; }
-.pbv-qcard.mini .pbv-qimg { display: none; }
+.pbv-qcard.mini { top: 3cqh; bottom: auto; left: 4%; right: 4%; flex-direction: row; justify-content: flex-start; align-items: center; gap: 2cqw; padding: 1.4cqh 2.4cqw; animation: none; background: rgba(10, 20, 48, 0.94); color: #fff; }
+.pbv-qcard.mini .pbv-qtext { font-size: 3.6cqh; text-align: left; white-space: normal; } /* 不正解のあとの帯は改行を空白にして1かたまり */
+.pbv-qcard.mini.hasimg > .qimg-slot { display: none; }
+/* 問題の写真（POLICY）: ふつうの問題と同じ入れ物（style_common.css .qimg-slot）で、縦横の比はそのまま・切らない・小さい絵も引き伸ばす・角も同じ。
+ *   文があれば枠の半分、画像だけは枠いっぱい（2026-12-29 持ち主 おすすめどおり）
+ *   不正解のあとの細い帯では、文字の行と同じ高さに小さく（帯の太さは文字の時と同じ。前は画像が高く、帯が選んだマスの枠にかかった 2026-12-30 持ち主） */
+.pbv-qcard.hasimg > .qimg-slot { flex: 0 0 50%; }
+.pbv-qcard .qimg-slot .pbv-qimg { width: min(100cqw, 100cqh * var(--qr, 1)); height: auto; max-width: none; max-height: none; margin: 0; border-radius: 1.5cqmin; }
+.pbv-qcard.mini > .qimg-slot { flex: 0 0 auto; container-type: normal; }
+.pbv-qcard.mini .qimg-slot .pbv-qimg { width: auto; height: 4.86cqh; border-radius: 0.6cqh; }
 
 /* ---------- 回答者画面 ---------- */
 #player-panelboard { display: flex; flex-direction: column; gap: 8px; flex: 1; min-height: 0; }
@@ -137,7 +147,7 @@
 .pbp-theme { background: rgba(255,255,255,0.96); color: #1f2937; border-radius: 14px; padding: 8px 14px; font-weight: 900; text-align: center; box-shadow: 0 6px 18px rgba(30,27,75,0.3); }
 .pbp-status { text-align: center; font-weight: 900; color: #fff; padding: 6px 10px; border-radius: 12px; background: rgba(255,255,255,0.16); }
 .pbp-status small { display: block; font-weight: bold; opacity: 0.9; font-size: 0.8em; margin-top: 2px; }
-.pbp-q { background: #0f1d44; border: 2px solid #fbbf24; color: #fff; border-radius: 12px; padding: 8px 12px; font-weight: 900; font-size: 1.05em; line-height: 1.4; }
+.pbp-q { background: #0f1d44; border: 2px solid #fbbf24; color: #fff; border-radius: 12px; padding: 8px 12px; font-weight: 900; font-size: 1.05em; line-height: 1.4; white-space: pre-line; }
 .pbp-q b { display: block; color: #fbbf24; font-size: 0.8em; margin-bottom: 2px; }
 .pbp-status.mine { background: #fbbf24; color: #1f2937; }
 .pbp-res { text-align: center; font-weight: 500; font-size: 1.3em; color: #fff; padding: 8px 10px; border-radius: 12px; margin-bottom: 6px; }
@@ -167,7 +177,7 @@
 #creator-view.cm-on #pb-list { grid-template-columns: 1fr !important; gap: 8px !important; }
 #creator-view.cm-on .pb-row {
     display: grid !important; grid-template-columns: 1.4em 1.6em minmax(0, 1fr) 64px 28px;
-    grid-template-areas: "no front label label del" ". back answer pts .";
+    grid-template-areas: "no front label fimg del" ". back answer pts .";
     gap: 6px 6px !important; align-items: center;
     /* カードの枠は付けず、行の間に細い線だけ（縦に伸びすぎないように） */
     padding: 6px 0 8px; border: none; border-bottom: 1px solid #26262d; border-radius: 0; background: transparent;
@@ -180,6 +190,7 @@
 #creator-view.cm-on .pb-row .pb-tag-front { grid-area: front; background: #1b1b20; color: #8b8b95; }
 #creator-view.cm-on .pb-row .pb-tag-back { grid-area: back; background: #1b1b20; color: #8b8b95; }
 #creator-view.cm-on .pb-row .pb-label { grid-area: label; }
+#creator-view.cm-on .pb-row .pb-fimg { grid-area: fimg; width: 40px; height: 40px; justify-self: start; }
 #creator-view.cm-on .pb-row .pb-answer { grid-area: answer; }
 #creator-view.cm-on .pb-row .pb-pts { grid-area: pts; width: auto !important; }
 #creator-view.cm-on .pb-row .pb-del { grid-area: del; font-size: var(--fs-md); }
@@ -188,7 +199,7 @@
 
 /* スマホ: 問題付きは 表／問／裏（答え）＋点 の3段 */
 #creator-view.cm-on #pb-list.pb-qmode .pb-row {
-    grid-template-areas: "no front label label del" ". qt pq pq ." ". at answer pts .";
+    grid-template-areas: "no front label fimg del" ". qt pq pq ." ". at answer pts .";
 }
 #creator-view.cm-on .pb-row .pb-tag-q { grid-area: qt; background: #1b1b20; color: #8b8b95; }
 #creator-view.cm-on .pb-row .pb-tag-ans { grid-area: at; background: #1b1b20; color: #8b8b95; }
@@ -241,7 +252,6 @@
 .bq-done .bq-by { font-size: 0.42em; color: #64748b; }
 .pbv-panel.bq-done.bq-just { background-color: var(--pb-ok, #ffd23f); background-image: var(--pb-gloss-img, linear-gradient(180deg, rgba(255,255,255,0.3) 0%, rgba(255,255,255,0.05) 48%, rgba(0,0,0,0.12) 52%, rgba(0,0,0,0) 100%)); color: var(--pb-ok-text, #2a1a00); border-color: #fff; }
 .pbv-panel.bq-done.bq-just .bq-by { color: #5b3a00; }
-.pbv-qhead .pbv-qno { margin-left: 0.6em; }
 
 /* 作成画面: パネルの盤面 */
 #pbq-board { display: flex; flex-direction: column; gap: 10px; width: 100%; }
@@ -310,7 +320,15 @@ textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
     min-width: 0; min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 4px;
     border: none; border-radius: 8px; background: #09090b; box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.85); color: #55555e; cursor: pointer; overflow: hidden;
 }
-.pbg-num .pbg-cell { aspect-ratio: 1 / 1; min-height: 0; }
+.pbg-num .pbg-cell { aspect-ratio: 1 / 1; min-height: 0; position: relative; }
+/* 作る画面の番号はマスの左上に小さく — どこを書いているかの目印（2026-12-29 持ち主。遊ぶ画面には出さない）。字はマスの主役 */
+.pbg-num .pbg-cell > b { position: absolute; top: 3px; left: 5px; font-size: var(--fs-xs); line-height: 1; color: #6b6b74; }
+.pbg-num .pbg-cell.has > b { color: #8b8b95; }
+.pbg-num .pbg-cell > span { font-size: var(--fs-sm); white-space: normal; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; padding-top: 6px; }
+/* スマホ: 字は番号の下から、マスに収まる行数だけ（番号と字が重なり、下の行が半分で切れていた 2026-12-29 持ち主「全部はい」）。行数は PanelBoard.fitCells がまとめて測る */
+#creator-view.cm-on .pbg-num .pbg-cell:not(.pbg-slot):has(> span:not(:empty)) { justify-content: flex-start; }
+#creator-view.cm-on .pbg-num .pbg-cell:not(.pbg-slot) > span { padding-top: 0; margin-top: 13px; line-height: 1.25; -webkit-line-clamp: var(--pbg-n, 2); max-height: calc(1.25em * var(--pbg-n, 2)); }
+#creator-view.cm-on .pbg-num.pbg-tight .pbg-cell:not(.pbg-slot) > span { font-size: var(--fs-xs); }
 .pbg-cell b { font-family: ui-monospace, Menlo, monospace; font-size: var(--fs-sm); font-weight: 500; color: #8b8b95; }
 .pbg-cell span { max-width: 100%; font-size: var(--fs-xs); line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pbg-cell.part { background: #141418; box-shadow: none; }
@@ -363,6 +381,10 @@ textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
 .pb-style-lbl { color: var(--qc-sub, #8b8b95); font-size: var(--fs-sm); }
 .pb-style-tabs .seg-ctl { display: flex; }
 .pb-style-tabs .seg-ctl button { flex: 1 1 0; min-height: 40px; font-size: var(--fs-sm); cursor: pointer; }
+/* 入口の3段（形・並べ方・表）— 名前は左に小さく */
+.pb-front-row { display: flex; align-items: center; gap: 10px; }
+.pb-front-row .pb-front-k { flex: 0 0 3.6em; color: #8b8b95; font-size: var(--fs-sm); } /* 形・並べ方・表の3段で切り替えの左の端をそろえる */
+.pb-front-row .seg-ctl { flex: 1 1 auto; }
 /* 順位予想の切り替え — 名前の長さに合わせて幅を分ける（「ヒット＆ブロー」が切れていた） */
 #creator-view #rank-style-tabs .rp-seg button { flex: 1 1 auto; }
 /* 順位予想の予想: 券種（rank_pick.js renderBetPick）— 切り替えの下に縦に並べる */
@@ -423,7 +445,9 @@ textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
 .pbg-size { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; margin: 0 0 10px; }
 .pbg-size .pbg-size-k { color: #c9c9cf; font-size: var(--fs-sm); }
 .pbg-size .pbg-size-n { margin-left: auto; color: #8b8b94; font-size: var(--fs-sm); }
-#creator-view #creator-form-container .pbg-size .rp-num input { width: 44px; margin: 0; border: none; background: transparent; box-shadow: none; }
+#creator-view :is(#creator-form-container, #ig-wrap) .pbg-size .rp-num input { width: 44px; margin: 0; border: none; background: transparent; box-shadow: none; }
+/* 空の時の「自動」を欄に収める（切れて「自重」に見えた 2026-12-29） */
+#creator-view .pbg-size .rp-num input::placeholder { font-size: var(--fs-xs); }
 
 /* 長押しで動かす（cellDrag） */
 .pbg-cell[data-k], .pbg-cell[data-i] { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
@@ -469,3 +493,50 @@ textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
 .rl-add-t { margin-top: 2px; }
 .rl-ans-row { display: flex; align-items: center; gap: 10px; }
 .rl-ans-row select { flex: 1; min-width: 0; padding: 8px 10px; border: 0; border-radius: 8px; background: var(--qc-s2); color: var(--qc-text); font-size: var(--fs-md); }
+
+/* 択一・並べ替えの書く画面の縦×横と小さな盤（item_grid.js）— パネルの盤と同じ見え方 */
+#ig-wrap { margin: 0 0 10px; }
+#ig-wrap .pbg-size-n.ig-short { color: var(--qc-bad, #ef4444); }
+#ig-wrap .ig-grid { margin: 0 0 4px; }
+#ig-wrap .ig-grid[hidden] { display: none; }
+#ig-wrap .pbg-cell { aspect-ratio: auto; height: 52px; }
+/* PC の書く画面は見本の枠がそのまま盤なので、小さな盤は出さず縦×横だけ */
+#creator-view:not(.cm-on) #ig-wrap .ig-grid { display: none; }
+#creator-view:not(.cm-on) .pbg-num .pbg-cell > span { -webkit-line-clamp: 1; padding-top: 8px; }
+#ig-wrap .ig-empty { cursor: default; }
+
+/* 1対多の手書き（2026-12-29）— 司会: 盤の上に解答者が書いた答え。解答者: 盤の下に書く板と送信 */
+.pbc-ink { display: flex; flex-direction: column; gap: 4px; margin: 0 0 8px; }
+.pbc-ink span { color: #8b8b95; font-size: var(--fs-sm); }
+.pbc-ink img { display: block; width: 100%; max-height: 120px; object-fit: contain; border-radius: 8px; background: #e8e8ea; }
+.pbc-ink i { display: block; width: 100%; height: 72px; border-radius: 8px; background: #1b1b20; }
+#pbp-write { display: flex; flex-direction: column; gap: 8px; margin: 10px 0 0; }
+#pbp-write[hidden] { display: none; }
+
+/* 見出しの画像（マスの表に出す 2026-12-30 持ち主「見出しの方に入れたい時もある」）。取ったマスは今までどおり字と判だけ
+ *   作る画面: 見出しの欄の右の小さなボタン。モニター: マスの中に切らずに全部（縦横の比はそのまま）、見出しの字は下に細く
+ *   司会: マスの右上に小さな絵。解答者: マスの絵（盤を始めた時に1回だけ届く） */
+.pb-fimg { flex: 0 0 28px; width: 28px; height: 28px; display: grid; place-items: center; padding: 0; border: none; border-radius: 8px; background: rgba(255, 255, 255, 0.06); color: rgba(255, 255, 255, 0.45); cursor: pointer; overflow: hidden; }
+.pb-fimg svg { width: 14px; height: 14px; }
+.pb-fimg:hover { background: rgba(255, 255, 255, 0.14); color: #fff; }
+.pb-fimg img { width: 100%; height: 100%; object-fit: cover; }
+/* PCの作る画面: 画像のボタンはそれぞれの欄の右（見出しの画像は見出しの右、問題の画像は問題文の右 — スマホの浮く表と同じ 2026-12-30 持ち主「はい」） */
+@media (min-width: 768px) {
+    #creator-view:not(.cm-on) #pb-list.pb-qmode .pb-row > * { order: 3; }
+    #creator-view:not(.cm-on) #pb-list.pb-qmode .pb-row > :is(.pb-no, .pb-tag-front, .pb-label, .pb-fimg) { order: 0; }
+    #creator-view:not(.cm-on) #pb-list.pb-qmode .pb-row > :is(.pb-tag-q, .pb-pq) { order: 1; }
+    #creator-view:not(.cm-on) #pb-list.pb-qmode .pb-row > .cimg-btn { order: 2; }
+    #creator-view:not(.cm-on) .pb-row .cimg-btn { border-radius: 8px; }
+}
+/* モニター: マスの中に切らずに全部（縦横の比はそのまま）、絵の大きさの入れ物（.qimg-slot）で角を丸く。見出しの字は下に細く。点の札は絵の上（.pbv-pts の z-index） */
+.pbv-panel.fimgface { padding: 0.8cqh; flex-direction: column; justify-content: center; gap: 0.6cqh; overflow: hidden; }
+.pbv-fslot { align-self: stretch; }
+.pbv-fslot .pbv-fimg { display: block; width: min(100cqw, 100cqh * var(--qr, 1)); height: auto; border-radius: max(4px, 4cqmin); }
+.pbv-flab { flex: 0 0 auto; max-width: 100%; font-size: max(1.6cqh, 0.42em); font-weight: 800; line-height: 1.2; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 解答者のスマホ: 絵はマスいっぱい（切らない・角を丸く）、見出しの字は下の端の1行の帯（帯の高さは字に合わせる）。点の札は絵の上 */
+#player-panelboard .pbp-panel.has-fimg { position: relative; overflow: hidden; }
+#player-panelboard .pbp-fslot { position: absolute; inset: 4px; }
+#player-panelboard .pbp-fslot .pbp-fimg { display: block; width: min(100cqw, 100cqh * var(--qr, 1)); height: auto; border-radius: 8px; }
+#player-panelboard .pbp-panel.has-fimg .pbp-pts { z-index: 2; }
+#player-panelboard .pbp-panel.has-fimg .pbp-label:empty { display: none; }
+#player-panelboard .pbp-panel.has-fimg .pbp-label:not(:empty) { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; display: block; max-width: none; background: rgba(0, 0, 0, 0.6); padding: 1px 6px; font-size: 12px; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #f4f4f5; }
