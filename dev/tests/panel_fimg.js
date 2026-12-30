@@ -92,7 +92,13 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     }
     log.push(`モニター ${tag}: ` + await m.evaluate(() => {
       const cells = [...document.querySelectorAll('.pbv-grid > .pbv-panel')];
-      return cells.map(c => { const im = c.querySelector('.pbv-fimg'); if (!im) return '・'; const r = im.getBoundingClientRect(), cr = c.getBoundingClientRect(); return r.top >= cr.top - 1 && r.bottom <= cr.bottom + 1 && r.left >= cr.left - 1 && r.right <= cr.right + 1 && r.height > 10 ? '絵' : 'はみ出す'; }).join('');
+      return cells.map(c => { const im = c.querySelector('.pbv-fimg'); if (!im) return '・'; const r = im.getBoundingClientRect(), cr = c.getBoundingClientRect(); if (!(r.top >= cr.top - 1 && r.bottom <= cr.bottom + 1 && r.left >= cr.left - 1 && r.right <= cr.right + 1 && r.height > 10)) return 'はみ出す';
+        // 絵そのもの（入れ物いっぱいの箱ではなく）の角が丸い・縦横の比がそのまま（2026-12-30 点検の1）
+        const k = im.naturalWidth / im.naturalHeight, rr = parseFloat(getComputedStyle(im).borderTopLeftRadius);
+        if (!(rr > 0) || Math.abs(r.width / r.height - k) > 0.03 * k) return '角';
+        // 点の札は絵の上（点検の2）
+        const pt = c.querySelector('.pbv-pts'); if (pt) { const q = pt.getBoundingClientRect(); const top = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); if (top && top !== pt && !pt.contains(top)) return '点'; }
+        return '絵'; }).join('');
     }));
     // 解答者
     const face = await h.evaluate((room) => window.__fakeDb._get(`rooms/${room}/pbFace`), room);
@@ -100,7 +106,10 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     await sp.evaluate(([s, room]) => { myPlayerId = 'p0'; myRoomId = room; window.App.Ui.showView(window.App.Ui.views.playerGame); renderPlayerPanelBoard(s, { name: 'たろう', periodScore: 0, isAlive: true }); }, [s, room]);
     await sp.waitForTimeout(1200);
     await shot(sp, { path: `${OUT}/phone-${tag}.png` });
-    log.push(`解答者 ${tag}: 絵=${await sp.evaluate(() => document.querySelectorAll('#player-panelboard .pbp-fimg').length)}`);
+    log.push(`解答者 ${tag}: 絵=${await sp.evaluate(() => [...document.querySelectorAll('#player-panelboard .pbp-fimg')].filter(im => { // 角が丸い・字は1行の帯（点検の1・3）
+      const r = im.getBoundingClientRect(), k = im.naturalWidth / im.naturalHeight; if (!(parseFloat(getComputedStyle(im).borderTopLeftRadius) > 0) || Math.abs(r.width / r.height - k) > 0.05 * k) return false;
+      const lab = im.closest('.pbp-panel').querySelector('.pbp-label'); if (!lab || !lab.textContent.trim()) return true;
+      return lab.getBoundingClientRect().height <= parseFloat(getComputedStyle(lab).fontSize) * 1.6 + 2; }).length)}`);
   };
   await show('board');
   await shot(h, { path: `${OUT}/host-board.png` });
@@ -114,7 +123,9 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     await shot(m, { path: `${OUT}/mon-cover-1920x1080.png` });
   }
   await m.evaluate(() => document.querySelectorAll('style').forEach(x => { if (/fimgface\{padding:0/.test(x.textContent)) x.remove(); }));
-  log.push(`司会: 絵=${await h.evaluate(() => document.querySelectorAll('.pbc-fimg').length)}`);
+  log.push(`司会: 絵=${await h.evaluate(() => [...document.querySelectorAll('.pbc-fimg')].filter(im => { // 字・点と重ならない（点検の4）
+    const r = im.getBoundingClientRect(); const t = im.closest('.pbc-tile');
+    return ![t.querySelector('.pbc-label'), t.querySelector('.pbc-no span'), t.querySelector('.pbc-no')].some(e => { if (!e) return false; const q = e.getBoundingClientRect(); return q.width && q.left < r.right && r.left < q.right && q.top < r.bottom && r.top < q.bottom; }); }).length)}`);
   // 1つ取ったあと（済の判）
   let t = Date.now();
   await h.evaluate(([room, t]) => window.__fakeDb.ref(`rooms/${room}/players/p0`).update({ buzzTime: t, buzzPressAt: t }), [room, t]); await h.waitForTimeout(600);

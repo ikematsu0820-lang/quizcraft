@@ -1826,7 +1826,7 @@ App.PanelBoard = {
                             const lab = App.PanelBoard.numLabel(p.label) ? '' : (p.label || '');
                             const big = App.PanelBoard.numLabel(p.label) ? String(p.label).trim() : ''; // 表の字が無いマスはただの四角（番号も「？」も出さない 2026-12-29 持ち主。番号は作る画面だけ）
                             // 見出しの画像: マスの中に切らずに全部（縦横の比はそのまま）。見出しの字もある時は下に細く
-                            const fface = fimg ? `<img class="pbv-fimg" src="${fimg}" alt="">${lab ? `<span class="pbv-flab">${esc(lab)}</span>` : ''}` : '';
+                            const fface = fimg ? `<span class="qimg-slot pbv-fslot"><img class="pbv-fimg" src="${fimg}" alt=""></span>${lab ? `<span class="pbv-flab">${esc(lab)}</span>` : ''}` : ''; // 絵の大きさの入れ物（問題の写真と同じ .qimg-slot）で角を丸く
                             const face = fface || faceImg || (lab ? `<span class="pbv-label">${esc(lab)}</span>` : `<span class="pbv-big">${esc(big)}</span>`);
                             return `<div class="pbv-panel ${cls}${p.c ? ' own' : ''}${isSel ? ' sel' : ''}${pb.say && pb.aim === i && !p.r && (p.answer === null || p.answer === undefined) ? ' aim' : ''}${inLine ? ' line' : ''}${p.stamp && (p.answer === null || p.answer === undefined) ? ' stamped' : ''}${faceImg ? ' imgface' : ''}${fface && !(p.stamp && (p.answer === null || p.answer === undefined)) ? ' fimgface' : ''}${!lab && !faceImg && !p.stamp && (p.answer === null || p.answer === undefined) ? ' pbv-numonly' + (big ? ' pbv-numbig' : '') : ''}${anim}"${App.PanelBoard.ownStyle(p.c)}>
                                 ${!pb.board && !pb.countScore && p.pts !== null && p.pts !== undefined && p.pts !== '' && !isNaN(Number(p.pts)) ? `<span class="pbv-pts">${esc(p.pts)}点</span>` : ''}
@@ -1869,7 +1869,7 @@ App.PanelBoard = {
         //   帯の高さはお題の長さで変わるので、描いたあとに1回だけ測る（舞台の高さ=100 の cqh に直す。大きさが変わっても比率は同じ）
         _pbQFit: function (root) {
             // 写真の縦横比（--qr）— 読み込んだ時に1回だけ（variety_frame.js injectImage と同じ）
-            root.querySelectorAll('.pbv-qcard .pbv-qimg').forEach(img => {
+            root.querySelectorAll('.pbv-qcard .pbv-qimg, .pbv-fslot .pbv-fimg').forEach(img => { // 見出しの画像（盤のマス）も同じ
                 const ratio = () => { if (img.naturalWidth && img.naturalHeight) img.style.setProperty('--qr', (img.naturalWidth / img.naturalHeight).toFixed(4)); };
                 if (img.complete) ratio(); else img.addEventListener('load', ratio, { once: true });
             });
@@ -2169,7 +2169,7 @@ function renderPlayerPanelBoard(st, p) {
         const fi = !hasAns && !done && !pb.board && !say ? faceOf(i) : null; // 取ったマスは今までどおり字と判だけ
         return `<button type="button" class="pbp-panel ${pp.r || ''} ${pp.c ? 'own' : ''} ${sel ? 'sel' : ''}${hasAns ? ' has-ans' : ''}${hasLabel ? ' has-label' : ''}${fi ? ' has-fimg' : ''}" data-i="${i}" ${!mine || done || say ? 'disabled' : ''}${App.PanelBoard.ownStyle(pp.c)}>
             ${!pb.board && !pb.countScore && pp.pts !== null && pp.pts !== undefined && pp.pts !== '' && !isNaN(Number(pp.pts)) ? `<span class="pbp-pts">${esc(pp.pts)}点</span>` : ''}
-            ${fi ? `<img class="pbp-fimg" src="${fi}" alt="">` : ''}<span class="pbp-label">${face}</span>
+            ${fi ? `<span class="qimg-slot pbp-fslot"><img class="pbp-fimg" src="${fi}" alt=""></span>` : ''}<span class="pbp-label">${face}</span>
         </button>`;
     };
     let gridHtml;
@@ -2223,6 +2223,11 @@ function renderPlayerPanelBoard(st, p) {
         ${gridHtml}
         ${App.PanelBoard.legendHtml(pb, esc, 'pbp-legend')}`;
     pbpFitLabels(box);
+    // 見出しの画像の縦横比（--qr）— 絵の大きさの入れ物で角を丸く（モニターと同じ）
+    box.querySelectorAll('.pbp-fslot .pbp-fimg').forEach(img => {
+        const ratio = () => { if (img.naturalWidth && img.naturalHeight) img.style.setProperty('--qr', (img.naturalWidth / img.naturalHeight).toFixed(4)); };
+        if (img.complete) ratio(); else img.addEventListener('load', ratio, { once: true });
+    });
     // 1対多の手書き: 自分の番の時だけ、盤の下に書く板と送信（板は描き直しても消えないよう、盤の外に1つだけ作る 2026-12-29）
     let wr = document.getElementById('pbp-write');
     const canWrite = !!pb.write && mine && !pb.finished && typeof createHandwritingCanvas === 'function';

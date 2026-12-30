@@ -33,7 +33,7 @@
     color: #fff; background: rgba(0, 0, 0, 0.55); border-radius: 99px; padding: 0.15em 0.5em; font-family: 'Arial Black', sans-serif;
 }
 /* パネルごとの点（右上）— 前はどこにも出ていなかった */
-.pbv-pts { position: absolute; top: 0.4em; right: 0.5em; font-size: 0.6em; line-height: 1; color: #fbbf24; background: rgba(0,0,0,0.45); border-radius: 99px; padding: 0.2em 0.5em; }
+.pbv-pts { position: absolute; z-index: 2; /* 見出しの画像の上に */ top: 0.4em; right: 0.5em; font-size: 0.6em; line-height: 1; color: #fbbf24; background: rgba(0,0,0,0.45); border-radius: 99px; padding: 0.2em 0.5em; }
 .pbv-big { font-size: 2em; line-height: 1; opacity: 0.9; font-family: 'Arial Black', sans-serif; text-shadow: 0 0.1em 0.2em rgba(0,0,0,0.6); }
 /* 番号だけのマス — 上の札の余白は要らない。番号はマスの高さに収める（5段の盤で番号の下半分が切れていた 2026-12-21 試した人） */
 .pbv-panel.pbv-numonly { padding: 0; }
@@ -516,15 +516,27 @@ textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
 /* 見出しの画像（マスの表に出す 2026-12-30 持ち主「見出しの方に入れたい時もある」）。取ったマスは今までどおり字と判だけ
  *   作る画面: 見出しの欄の右の小さなボタン。モニター: マスの中に切らずに全部（縦横の比はそのまま）、見出しの字は下に細く
  *   司会: マスの右上に小さな絵。解答者: マスの絵（盤を始めた時に1回だけ届く） */
-.pb-fimg { flex: 0 0 24px; width: 24px; height: 24px; display: grid; place-items: center; padding: 0; border: none; border-radius: 4px; background: rgba(255, 255, 255, 0.06); color: rgba(255, 255, 255, 0.45); cursor: pointer; overflow: hidden; }
+.pb-fimg { flex: 0 0 28px; width: 28px; height: 28px; display: grid; place-items: center; padding: 0; border: none; border-radius: 8px; background: rgba(255, 255, 255, 0.06); color: rgba(255, 255, 255, 0.45); cursor: pointer; overflow: hidden; }
 .pb-fimg svg { width: 14px; height: 14px; }
 .pb-fimg:hover { background: rgba(255, 255, 255, 0.14); color: #fff; }
 .pb-fimg img { width: 100%; height: 100%; object-fit: cover; }
+/* PCの作る画面: 画像のボタンはそれぞれの欄の右（見出しの画像は見出しの右、問題の画像は問題文の右 — スマホの浮く表と同じ 2026-12-30 持ち主「はい」） */
+@media (min-width: 768px) {
+    #creator-view:not(.cm-on) #pb-list.pb-qmode .pb-row > * { order: 3; }
+    #creator-view:not(.cm-on) #pb-list.pb-qmode .pb-row > :is(.pb-no, .pb-tag-front, .pb-label, .pb-fimg) { order: 0; }
+    #creator-view:not(.cm-on) #pb-list.pb-qmode .pb-row > :is(.pb-tag-q, .pb-pq) { order: 1; }
+    #creator-view:not(.cm-on) #pb-list.pb-qmode .pb-row > .cimg-btn { order: 2; }
+    #creator-view:not(.cm-on) .pb-row .cimg-btn { border-radius: 8px; }
+}
+/* モニター: マスの中に切らずに全部（縦横の比はそのまま）、絵の大きさの入れ物（.qimg-slot）で角を丸く。見出しの字は下に細く。点の札は絵の上（.pbv-pts の z-index） */
 .pbv-panel.fimgface { padding: 0.8cqh; flex-direction: column; justify-content: center; gap: 0.6cqh; overflow: hidden; }
-.pbv-fimg { display: block; flex: 1 1 0; min-height: 0; width: 100%; object-fit: contain; }
+.pbv-fslot { align-self: stretch; }
+.pbv-fslot .pbv-fimg { display: block; width: min(100cqw, 100cqh * var(--qr, 1)); height: auto; border-radius: max(4px, 4cqmin); }
 .pbv-flab { flex: 0 0 auto; max-width: 100%; font-size: max(1.6cqh, 0.42em); font-weight: 800; line-height: 1.2; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pbc-tile:has(> .pbc-fimg) { position: relative; }
-.pbc-fimg { position: absolute; top: 4px; right: 4px; width: 28px; height: 28px; border-radius: 4px; object-fit: cover; }
-.pbp-panel.has-fimg { position: relative; flex-direction: column; justify-content: flex-end; align-items: center; }
-.pbp-fimg { position: absolute; inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); object-fit: contain; opacity: 0.9; }
-.pbp-panel.has-fimg .pbp-label:not(:empty) { position: relative; align-self: center; font-size: 0.75em; background: rgba(0, 0, 0, 0.6); border-radius: 4px; padding: 0 4px; }
+/* 解答者のスマホ: 絵はマスいっぱい（切らない・角を丸く）、見出しの字は下の端の1行の帯（帯の高さは字に合わせる）。点の札は絵の上 */
+#player-panelboard .pbp-panel.has-fimg { position: relative; overflow: hidden; }
+#player-panelboard .pbp-fslot { position: absolute; inset: 4px; }
+#player-panelboard .pbp-fslot .pbp-fimg { display: block; width: min(100cqw, 100cqh * var(--qr, 1)); height: auto; border-radius: 8px; }
+#player-panelboard .pbp-panel.has-fimg .pbp-pts { z-index: 2; }
+#player-panelboard .pbp-panel.has-fimg .pbp-label:empty { display: none; }
+#player-panelboard .pbp-panel.has-fimg .pbp-label:not(:empty) { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; display: block; max-width: none; background: rgba(0, 0, 0, 0.6); padding: 1px 6px; font-size: 12px; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #f4f4f5; }
