@@ -1275,7 +1275,7 @@ App.CreatorScript = {
         const fieldHtml = (f, i, k) => {
             const id = `data-i="${i}" data-k="${k}"`;
             if (f.el.type === 'checkbox') return `<label class="csp-f csp-fchk"><span>${this.esc(f.label)}</span><input type="checkbox" class="qc-sw" ${id}${f.el.checked ? ' checked' : ''}></label>`;
-            if (f.el.type === 'number') return `<label class="csp-f csp-fnum"><span>${this.esc(f.label)}</span><input type="number" inputmode="numeric" ${id} enterkeyhint="next" value="${this.esc(f.el.value)}" placeholder="${this.esc(f.el.placeholder || '')}"></label>`;
+            if (f.el.type === 'number') return `<label class="csp-f csp-fnum${/pts$/.test(f.sel) ? ' csp-fpts' : ''}"><span>${this.esc(f.label)}</span><input type="number" inputmode="numeric" ${id} enterkeyhint="next" value="${this.esc(f.el.value)}" placeholder="${this.esc(f.el.placeholder || '')}"></label>`;
             // 画像はそれぞれの欄の右に: 見出しの画像（マスの表）・問題の画像（選んだ時の問題の枠）
             const fb = f.sel === '.pb-label' && items[i] && items[i].canF ? `<button type="button" class="csp-fimgb" data-i="${i}" aria-label="見出しの画像"></button>`
                 : f.sel === '.pb-pq' && items[i] && items[i].canImg ? `<button type="button" class="csp-img" data-i="${i}" aria-label="問題の画像"></button>` : '';
@@ -1285,15 +1285,23 @@ App.CreatorScript = {
             <div class="csp-card" role="dialog" aria-modal="true" aria-label="${this.esc(spec.name)}">
                 <div class="csp-head"><b>${this.esc(spec.name)}</b><span class="csp-sec">${rows.length}</span><button type="button" class="csp-done">完了</button></div>
                 ${this.miniMap(rows.length, this.gridColsOf(scope), at)}
-                <div class="csp-body csp-items">
+                <div class="csp-body csp-items${items.every(it => String(it.no || '').length <= 2) ? ' csp-nshort' : ''}">
                     ${items.map((it, i) => `<div class="csp-blk${i === at ? ' on' : ''}" data-i="${i}"><div class="csp-bno">${this.esc(it.no || i + 1)}</div><div class="csp-item">${it.fields.map((f, k) => fieldHtml(f, i, k)).join('')}${it.canImg && !it.fields.some(f => f.sel === '.pb-pq') ? `<div class="csp-f csp-fimg"><span>画像</span><button type="button" class="csp-img" data-i="${i}" aria-label="画像"></button></div>` : ''}</div></div>`).join('')}
                 </div>
             </div>`;
         const grow = (ta) => { if (ta.tagName !== 'TEXTAREA') return; ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; };
+        // 欄を移ったら、その1枚を表の上の端に合わせる（端末は押した欄だけを見せるので、見出しが半分隠れていた 2026-12-30 持ち主）
+        //   1枚が表に入りきらない時は、端末の動かし方のまま。キーボードが上がり終わる間にも合わせ直す
+        const align = () => {
+            const a = document.activeElement, blk = a && a.closest && a.closest('#cs-pop .csp-blk'), bd = blk && blk.parentElement;
+            if (!blk || blk.offsetHeight > bd.clientHeight) return;
+            bd.scrollTop = blk.offsetTop - bd.offsetTop - 4;
+        };
+        const alignSoon = () => { requestAnimationFrame(align); setTimeout(align, 150); setTimeout(align, 400); };
         const texts = [...ov.querySelectorAll('textarea[data-k], input[type="number"][data-k]')];
         texts.forEach((el, n) => {
             el.addEventListener('input', () => grow(el));
-            el.addEventListener('focus', () => { ov.querySelectorAll('.csp-blk.on').forEach(b => b.classList.remove('on')); el.closest('.csp-blk').classList.add('on'); this.markMap(ov, Number(el.dataset.i)); });
+            el.addEventListener('focus', () => { ov.querySelectorAll('.csp-blk.on').forEach(b => b.classList.remove('on')); el.closest('.csp-blk').classList.add('on'); this.markMap(ov, Number(el.dataset.i)); alignSoon(); });
             el.onkeydown = (e) => {
                 if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229) return;
                 e.preventDefault();
@@ -1349,7 +1357,8 @@ App.CreatorScript = {
             if (window.App.CreatorDraft) window.App.CreatorDraft.saveSoon();
         };
         const vv = window.visualViewport;
-        const fit = () => { ov.style.setProperty('--csp-vh', ((vv ? vv.height : window.innerHeight) | 0) + 'px'); ov.style.top = ((vv ? vv.offsetTop : 0) | 0) + 'px'; };
+        let fitH = 0;
+        const fit = () => { const h = (vv ? vv.height : window.innerHeight) | 0; ov.style.setProperty('--csp-vh', h + 'px'); ov.style.top = ((vv ? vv.offsetTop : 0) | 0) + 'px'; if (fitH && h !== fitH) alignSoon(); fitH = h; };
         const close = () => {
             if (ov._closing) return;
             ov._closing = true;
