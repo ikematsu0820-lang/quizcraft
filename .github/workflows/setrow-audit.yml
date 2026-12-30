@@ -1,0 +1,37 @@
+# 作業用（dev・main には入れない）: claude/audit-setrow* に push すると 「このセット」の行の画面を撮り、claude/out-setrow-* に戻す
+name: setrow audit
+on:
+  push:
+    branches: ['claude/audit-setrow*']
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Playwright を入れる
+        run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: 撮る
+        run: |
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          sleep 1
+          mkdir -p dev/tests/out/setrow
+          timeout 900 node dev/tests/setrow_audit.js > dev/tests/out/setrow/log.txt 2>&1 || echo "EXIT $?" >> dev/tests/out/setrow/log.txt
+          if ls dev/tests/setrow_proto.* >/dev/null 2>&1; then PROTO=1 timeout 900 node dev/tests/setrow_audit.js >> dev/tests/out/setrow/log.txt 2>&1 || true; fi
+          tail -40 dev/tests/out/setrow/log.txt
+          node dev/tests/ui_guard.js >> dev/tests/out/setrow/log.txt 2>&1 || true
+      - name: 撮った画面を戻す
+        if: always()
+        run: |
+          mkdir -p setrowout && cp -r dev/tests/out/setrow/. setrowout/
+          git config user.name "setrow-audit" && git config user.email "setrow-audit@users.noreply.github.com"
+          git checkout --orphan "setrowout-${GITHUB_SHA::7}"
+          git rm -rq --cached . && git add setrowout && git commit -qm "setrow audit ${GITHUB_SHA::7}"
+          git push -q origin "HEAD:refs/heads/claude/out-setrow-${GITHUB_SHA::7}"
