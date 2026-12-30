@@ -1,0 +1,23 @@
+/* 作業用の案（仮当て）: パネルの見出しの画像 */
+/* A モニター・解答者: 絵そのものの角を丸める（JS で絵の大きさを入れたものに .sized） */
+.pbv-fimg.sized { border-radius: 0.8cqh; }
+.pbp-fimg.sized { border-radius: 8px; }
+/* B 点の札を絵の上に */
+.pbv-pts, .pbp-pts { z-index: 2; }
+/* C 解答者: 絵はマスいっぱい（切らない）、見出しの字は下の1行の帯（帯の高さは字に合わせる・折り返さない） */
+#player-panelboard .pbp-panel.has-fimg { overflow: hidden; }
+#player-panelboard .pbp-panel.has-fimg .pbp-fimg { opacity: 1; }
+#player-panelboard .pbp-panel.has-fimg .pbp-fimg.sized { inset: auto; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+#player-panelboard .pbp-panel.has-fimg .pbp-label:not(:empty) { position: absolute; left: 0; right: 0; bottom: 0; display: block; background: rgba(0, 0, 0, 0.6); border-radius: 0; padding: 1px 6px; font-size: 12px; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; -webkit-line-clamp: unset; color: #f4f4f5; }
+/* D 司会: 小さな絵の下から字を始める（絵と字・点を重ねない）、角は部品の 8px */
+#host-control-view .pbc-tile:has(> .pbc-fimg) { padding-top: 36px; }
+.pbc-fimg { border-radius: 8px; }
+/* E PCの作る画面: 問題の画像のボタンを問題文の右へ（スマホと同じ並び）、2つのボタンを同じ大きさ・角に */
+@media (min-width: 768px) {
+  #creator-view:not(.cm-on) #pb-list.pb-qmode .pb-row > * { order: 3; }
+  #creator-view:not(.cm-on) #pb-list.pb-qmode .pb-row > :is(.pb-no, .pb-tag-front, .pb-label, .pb-fimg) { order: 0; }
+  #creator-view:not(.cm-on) #pb-list.pb-qmode .pb-row > :is(.pb-tag-q, .pb-pq) { order: 1; }
+  #creator-view:not(.cm-on) #pb-list.pb-qmode .pb-row > :is(.cimg-btn, .cimg-x) { order: 2; }
+  #creator-view:not(.cm-on) .pb-row .pb-fimg { flex: 0 0 28px; width: 28px; height: 28px; border-radius: 8px; margin-left: 2px; }
+  #creator-view:not(.cm-on) .pb-row .cimg-btn { border-radius: 8px; margin-left: 2px; }
+}
