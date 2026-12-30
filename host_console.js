@@ -486,6 +486,8 @@ App.HostConsole = {
                 const now = window.App.Data.players || {};
                 const updates = {};
                 Object.keys(now).forEach(pid => { if (h.players[pid]) updates[pid] = h.players[pid]; });
+                // 控えた後に別の端末で戻った人は、今の持ち主のまま（前の持ち主に戻すと、その端末から答えられなくなる）
+                Object.keys(updates).forEach(pid => { updates[pid] = Object.assign({}, updates[pid], { uid: now[pid].uid || null }); });
                 if (h.clearAnswer && updates[h.clearAnswer]) updates[h.clearAnswer] = Object.assign({}, updates[h.clearAnswer], { lastAnswer: null, answerTime: null, lastResult: null });
                 Object.keys(updates).forEach(pid => window.db.ref(`rooms/${room}/players/${pid}`).set(updates[pid]));
                 const st = Object.assign({}, h.status);

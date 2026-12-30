@@ -64,6 +64,7 @@ run viewer_reveal
 run rules_tab
 run edit_fields
 run bulk_edit
+run bulk_close "聞く: 追加していない問題 2問.* やめる: 開=true 文字=true | 残す: 開=false 問=0 | 戻る: true .* 追加: 開=false 問=2 .* 追加せずに保存: 問=1 未保存=false .* 追加: 問=3 home .* 入った=2 | 欄=「」"
 run panel_paste_reopen "reopened: 3 filled"
 run panel_tabs "cell has pbg-cell has on"
 run assoc_drag_pc "4を上へ: 1圧 基 見,2形 語,3詞,4擬 態 的 保存=圧 基 見,形 語,詞,擬 態 的 \| 1を3へ: 1形 語,2詞,3圧 基 見,4擬 態 的"
@@ -239,6 +240,7 @@ run send_pick "send pick all ok"
 run rehearsal_back "rehearsal back ok"
 run saved_new_set "390: 空=一番上「問題を作る」 あり=一番上「問題を作る」 フォルダ=一番上「問題を作る」 押した後=select-type-view 同じ部屋=出ない | 1280: 空=一番上「問題を作る」 あり=一番上「問題を作る」 フォルダ=一番上「問題を作る」 押した後=select-type-view 同じ部屋=出ない | 保存先: フォルダから=年末›予選/年末›予選 一覧=フォルダの新作,前のセット メニューから=一番上/一番上"
 run carry_next "carry next all ok"
+run rejoin "rejoin all ok"
 run monitor_pair "PC: 番号=true 部屋=true | つないだ後: 隠れた AAA234 題名あり | 替えた後: BBB234 題名あり 受け取り口=5 . 司会: ついていく=true 行=4821"
 wait
 for f in "$OUT"/*; do cat "$f"; grep -q "^NG" "$f" && fail=1; done

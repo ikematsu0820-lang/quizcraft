@@ -997,7 +997,15 @@ App.CreatorMobile = {
     },
 
     // 閉じる・外側・下へスワイプ: 下へしまってから閉じる（2026-12-12。前はパッと消えていた）
-    dismissSheet: function () {
+    dismissSheet: function (settled) {
+        // まとめ作成: 追加していない問題があれば、閉じる前に聞く（追加した時は runBulkAdd が閉じる）
+        const C = this.C();
+        if (!settled && this._sheet === 'bulk' && C.bulkPending()) {
+            const pn = document.querySelector('#cm-sheet .cm-sheet-panel');
+            if (pn) pn.style.transform = ''; // 下へスワイプした分を戻す
+            C.settleBulk().then(ok => { if (ok && this._sheet === 'bulk') this.dismissSheet(true); });
+            return;
+        }
         const sh = document.getElementById('cm-sheet');
         const panel = sh && sh.querySelector('.cm-sheet-panel');
         if (!sh || !panel || sh.classList.contains('hidden') || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return this.closeSheet();
