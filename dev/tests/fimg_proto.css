@@ -4,14 +4,16 @@
 .pbp-fimg.sized { border-radius: 8px; }
 /* B 点の札を絵の上に */
 .pbv-pts, .pbp-pts { z-index: 2; }
-/* C 解答者: 絵は上、見出しの字は下に1行（黒い札で絵に重ねない）— モニターと同じ並び */
-#player-panelboard .pbp-panel.has-fimg { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px 8px 4px; }
-#player-panelboard .pbp-panel.has-fimg .pbp-fimg { position: static; inset: auto; flex: 1 1 0; min-height: 0; width: 100%; height: auto; opacity: 1; object-fit: contain; }
-#player-panelboard .pbp-panel.has-fimg .pbp-label:not(:empty) { position: static; flex: 0 0 auto; background: none; padding: 0; border-radius: 0; font-size: 12px; line-height: 1.2; -webkit-line-clamp: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #d4d4d8; }
-#player-panelboard .pbp-panel.has-fimg .pbp-label:empty { display: none; }
-/* D 司会: 小さな絵の分だけ字を内側に（絵と字を重ねない）、角は部品の 8px */
-#host-control-view .pbc-tile:has(> .pbc-fimg) .pbc-label { padding: 0 30px; }
+/* C 解答者: 絵はマスいっぱい（切らない）、見出しの字は下の1行の帯（帯の高さは字に合わせる・折り返さない） */
+#player-panelboard .pbp-panel.has-fimg { overflow: hidden; }
+#player-panelboard .pbp-panel.has-fimg .pbp-fimg { opacity: 1; }
+#player-panelboard .pbp-panel.has-fimg .pbp-fimg.sized { left: 50%; top: 50%; inset: auto; transform: translate(-50%, -50%); }
+#player-panelboard .pbp-panel.has-fimg .pbp-label:not(:empty) { position: absolute; left: 0; right: 0; bottom: 0; display: block; background: rgba(0, 0, 0, 0.6); border-radius: 0; padding: 1px 6px; font-size: 12px; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; -webkit-line-clamp: unset; color: #f4f4f5; }
+/* D 司会: 小さな絵の下から字を始める（絵と字・点を重ねない）、角は部品の 8px */
+#host-control-view .pbc-tile:has(> .pbc-fimg) { padding-top: 36px; }
 .pbc-fimg { border-radius: 8px; }
+/* F 取ったマス（済・正解）: 見出しの字を判の上に小さく1行（判に重ならない・上で切れない） */
+.pbv-fit .pbv-panel.stamped .pbv-label { font-size: min(var(--pbv-lf), calc(var(--pbv-h) * 0.14)); }
 /* E PCの作る画面: 問題の画像のボタンを問題文の右へ（スマホと同じ並び）、2つのボタンを同じ大きさ・角に */
 @media (min-width: 768px) {
   #creator-view:not(.cm-on) #pb-list.pb-qmode .pb-row > * { order: 3; }
