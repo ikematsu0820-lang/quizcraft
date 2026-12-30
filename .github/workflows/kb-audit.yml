@@ -23,8 +23,7 @@ jobs:
           python3 -m http.server 8765 >/dev/null 2>&1 &
           sleep 1
           mkdir -p dev/tests/out/kb
-          MODES=now timeout 900 node dev/tests/kb_audit.js > dev/tests/out/kb/log.txt 2>&1 || echo "EXIT $?" >> dev/tests/out/kb/log.txt
-          timeout 900 node dev/tests/kb2_audit.js >> dev/tests/out/kb/log.txt 2>&1 || echo "EXIT2 $?" >> dev/tests/out/kb/log.txt
+          timeout 1200 node dev/tests/kb3_audit.js > dev/tests/out/kb/log.txt 2>&1 || echo "EXIT $?" >> dev/tests/out/kb/log.txt
           tail -40 dev/tests/out/kb/log.txt
       - name: 撮った画面を戻す
         if: always()
