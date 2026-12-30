@@ -767,6 +767,7 @@ window.App.Viewer = {
             viewContainer?.querySelectorAll('.vw-out').forEach(e => e.remove());
         }
         setTimeout(() => { try { this.updateAnsweredChip(); } catch (e) { /* noop */ } }, 0);
+        this.keepVisibleSoon();
         const prevSt = this._st;
         if (!prevSt || prevSt.qIndex !== st.qIndex || !['reveal_player', 'result', 'reveal_correct', 'answer'].includes(st.step)) this._wallRevealed = null;
         this._st = st;
@@ -2545,6 +2546,7 @@ window.App.Viewer = {
             && !q.ox && !(q.type && (q.type.startsWith('multi') || q.type.startsWith('ranking') || q.type.startsWith('assoc')));
         delete contentBox.dataset.grow;
         if (qa) requestAnimationFrame(() => { if (grow) this.growToFill(contentBox); this.fixOrphan(qa); });
+        this.keepVisibleSoon(); // 進行の合図を通らない描き直し（あとから届いた設定など）でも必ず確かめる
         // 解答の人数の札などが少しあとで出て上が詰まるので、少し待ってもう一度合わせ直す
         if (qa && grow) setTimeout(() => { if (qa.isConnected) this.growToFill(contentBox); }, 700);
     },
@@ -2552,11 +2554,26 @@ window.App.Viewer = {
     // 問題文と選択肢の文字を、はみ出さない範囲で最大1.6倍まで大きくする
     growToFill: function (box) {
         if (!box || !box.isConnected || !box.clientHeight) return;
+        box.classList.add('kv-measure'); // 名前のスタンプは測る間だけ外す
+        try { this._growToFill(box); } finally { box.classList.remove('kv-measure'); }
+        try { this.keepVisible(); } catch (e) { console.warn('keep visible', e); } // 続けて確かめる（別々に動くと、順番しだいで大きさが変わった）
+        // 画像があとから届いたら測り直す
+        box.querySelectorAll('.q-area img, .c-area img').forEach(im => {
+            if (im.complete || im.dataset.kvLoad) return;
+            im.dataset.kvLoad = '1';
+            im.addEventListener('load', () => { if (im.isConnected) this.growToFill(box); }, { once: true });
+        });
+    },
+    _growToFill: function (box) {
         box.dataset.grow = '1';
         const qa = box.querySelector('.q-area');
         const area = box.querySelector('.c-area');
         const items = area ? [...area.querySelectorAll(':scope > .choice-item')] : [];
         if (!qa || !items.length) return;
+        if (qa.dataset.mh !== undefined) { qa.style.minHeight = qa.dataset.mh; delete qa.dataset.mh; } // keepVisible がゆるめた枠の高さを戻して測り直す
+        const title = box.querySelector('.q-title');
+        if (title && title.dataset.fsCss !== undefined) title.style.fontSize = title.dataset.fsCss;
+        if (area) delete area.dataset.kvTight;
         // 最初の大きさを覚えておき、合わせ直す時はそこから
         // 画面の大きさが変わった時（全画面にした・窓を広げた）は、書いてあった大きさ（6vh など）に戻して測り直す
         //   （前は最初に測った px のままで、ノートPCの大きさにすると長い選択肢の上下が切れた 2026-12-28 持ち主）
@@ -2578,8 +2595,10 @@ window.App.Viewer = {
         set(1);
         const done = () => requestAnimationFrame(() => [qa, ...items].forEach((e, i) => { e.style.transition = trans[i]; }));
         const over = () => box.scrollHeight > box.clientHeight + 1 || area.scrollHeight > area.clientHeight + 1
-            || items.some(e => e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1)
+            || items.some(e => e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1 || this.imgSquashed(e))
             || qa.scrollWidth > qa.clientWidth + 1;
+        area.classList.remove('kv-tight');
+        if (over()) area.classList.add('kv-tight'); // 行の最低の高さが、枠に入る数を超えた時は外す（12択の最後の行が下に切れていた）
         // 1倍で収まらない時は小さくする（0.5倍まで。前は行が縮んで文字の下が切れたまま 2026-12-28）
         if (over()) {
             set(0.5);
@@ -2590,17 +2609,132 @@ window.App.Viewer = {
             set(k); done(); box.dataset.grow = k.toFixed(2);
             return;
         }
-        const lastBottom = () => Math.max(...items.map(e => e.getBoundingClientRect().bottom));
-        const room = box.getBoundingClientRect().bottom - lastBottom();
+        const lastBottom = () => Math.max(...items.map(e => this.topIn(box, e) + e.offsetHeight));
+        const room = box.clientHeight - lastBottom();
         if (room < box.clientHeight * 0.06) { done(); return; } // ほとんど空いていない時は触らない
         // 1.05〜1.6倍（0.05きざみ）を半分ずつ探す（前は1つずつ試して最大12回測り直していた）
-        const fits = (k) => { set(k); const r = box.getBoundingClientRect().bottom - lastBottom(); return !over() && r >= box.clientHeight * 0.03; };
+        const fits = (k) => { set(k); const r = box.clientHeight - lastBottom(); return !over() && r >= box.clientHeight * 0.03; };
         let lo = 0, hi = 12; // lo: 収まる段（0 = 1倍）、hi: まだ試していない上の段
         while (lo < hi) { const mid = Math.ceil((lo + hi) / 2); if (fits(1 + mid * 0.05)) lo = mid; else hi = mid - 1; }
         const ok = 1 + lo * 0.05;
         set(ok);
         done();
         box.dataset.grow = ok.toFixed(2);
+    },
+
+    // 画像付きの選択肢で、長い文字に押されて画像が枠の高さの3分の1より小さくなったか
+    imgSquashed: function (item) {
+        const img = item.querySelector(':scope > .c-img');
+        return !!(img && img.naturalWidth && item.classList.contains('has-c-img') && !item.parentElement.classList.contains('c-img-row') && item.clientHeight && img.clientHeight < item.clientHeight * 0.34);
+    },
+
+    // 文字が隠れないようにする最後の確かめ（2026-12-31 持ち主「文字が隠れたりレイアウトがうまく行ってない」）
+    //   正解の帯・解説・画像がそろったあとに測り、枠や画面からはみ出している時だけ文字を小さくする。収まっている画面には触らない。
+    //   大きさは舞台の高さが基準（cqh）で書くので、窓の大きさが変わってもそのまま
+    // 舞台の中での上の位置。登場の動き（transform）の途中でも変わらない並びの位置で測る
+    //   （見た目の位置で測ると、動きの途中かどうかで、同じ問題の文字の大きさが変わった）
+    topIn: function (box, e) {
+        let y = 0;
+        for (let n = e; n && n !== box; n = n.offsetParent) { y += n.offsetTop; if (n.offsetParent && !box.contains(n.offsetParent)) { y -= box.offsetTop; break; } }
+        return y;
+    },
+    keepVisibleSoon: function () {
+        (this._kvT || []).forEach(clearTimeout);
+        if (!this._kvFonts && document.fonts) { // フォントが届いたら測り直す
+            this._kvFonts = true;
+            document.fonts.addEventListener('loadingdone', () => { const b = document.getElementById('viewer-main-text'); try { if (b && b.dataset.grow) this.growToFill(b); else this.keepVisible(); } catch (e) { console.warn('keep visible', e); } });
+        }
+        this._kvT = [60, 300, 900].map(ms => setTimeout(() => { try { this.keepVisible(); } catch (e) { console.warn('keep visible', e); } }, ms));
+    },
+    keepVisible: function () {
+        const box = document.getElementById('viewer-main-text');
+        const stage = document.getElementById('viewer-content');
+        const qa = box && box.querySelector('.q-area');
+        // 並べ替えの正解の一覧: 帯が出て低くなった分・長い項目が2行になった分だけ、文字と丸を小さく
+        const rows = box && stage && box.querySelector('.sa-rows');
+        if (rows && stage.clientHeight) {
+            const cut = () => [...rows.children].some(r => [...r.children].some(e => e.offsetHeight > r.clientHeight + 1)) || rows.scrollHeight > rows.clientHeight + 1;
+            const parts = [...rows.querySelectorAll('.sa-t, .sa-n')];
+            parts.forEach(e => { if (!e.dataset.fs0) e.dataset.fs0 = parseFloat(getComputedStyle(e).fontSize) / stage.clientHeight * 100; });
+            for (let k = 1; k > 0.44; k -= 0.05) { parts.forEach(e => { e.style.fontSize = `${(e.dataset.fs0 * k).toFixed(3)}cqh`; }); if (!cut()) break; }
+        }
+        if (!qa || !stage || !stage.clientHeight || !box.clientHeight || box.classList.contains('vf-on')) return;
+        const area = box.querySelector('.c-area');
+        const items = area ? [...area.querySelectorAll(':scope > .choice-item')] : [];
+        const title = box.querySelector('.q-title');
+        const strip = box.querySelector(':scope > .rv-strip');
+        const band = !!box.querySelector(':scope > .rv-band');
+        const cqh = (px) => `${(px / stage.clientHeight * 100).toFixed(3)}cqh`;
+        const fits = (e) => e.scrollHeight <= e.clientHeight + 1 && e.scrollWidth <= e.clientWidth + 1;
+        const over = () => {
+            const bottom = box.clientHeight - (parseFloat(getComputedStyle(box).paddingBottom) || 0) + 1;
+            const top = this.topIn(box, title || qa);
+            const kids = [qa, ...items, strip && strip.classList.contains('rv-flow') ? strip : null].filter(Boolean);
+            return top < -1 || kids.some(e => this.topIn(box, e) + e.offsetHeight > bottom) || !fits(qa) || items.some(e => !fits(e) || this.imgSquashed(e))
+                || (band && items.some(e => e.clientHeight < stage.clientHeight * 0.036)); // 帯の上のヒントの行は枠に合わせて縮むので、読める高さが残ったかで見る
+        };
+        box.classList.add('kv-measure'); // 名前のスタンプは測る間だけ外す（はみ出しに数えない）
+        // 前に縮めた分は元に戻してから測る（文字のフォントや画像が届く前に測ると大きめに見積もり、開くたびに違う大きさになった）
+        const texts = [title, qa, ...items].filter(Boolean);
+        const trans = texts.map(e => e.style.transition);
+        texts.forEach(e => {
+            e.style.transition = 'none';
+            if (e.dataset.kv !== undefined && e.style.getPropertyPriority('font-size')) e.style.fontSize = e.dataset.kv;
+            delete e.dataset.kv;
+        });
+        requestAnimationFrame(() => texts.forEach((e, i) => { e.style.transition = trans[i]; }));
+        if (qa.dataset.mh !== undefined) { qa.style.minHeight = qa.dataset.mh; delete qa.dataset.mh; }
+        if (area && area.dataset.kvTight) { area.classList.remove('kv-tight'); delete area.dataset.kvTight; }
+        if (area && !area.classList.contains('kv-tight') && over()) { area.classList.add('kv-tight'); area.dataset.kvTight = '1'; }
+        try { if (over() || this.photoSquashed(qa)) this._shrinkToFit(box, qa, title, items, over, cqh); } finally { box.classList.remove('kv-measure'); }
+        this.liftStamps(items);
+    },
+    _shrinkToFit: function (box, qa, title, items, over, cqh) {
+        const size = (el, px) => el.style.setProperty('font-size', cqh(px), 'important');
+        const font = (el) => parseFloat(getComputedStyle(el).fontSize) || 0;
+        const texts = [title, qa, ...items].filter(Boolean);
+        // 書いてあった大きさを先に覚える（growToFill より先に動くと、縮めた大きさが「最初の大きさ」になっていた）
+        texts.forEach(e => { if (e.dataset.fsCss === undefined) { e.dataset.fsCss = e.style.fontSize || ''; e.dataset.fs0 = font(e); } e.dataset.kv = e.style.fontSize || ''; });
+        const base = texts.map(font);
+        // 読めない小ささ（高さの2.6%）より下にはしない
+        const floor = document.getElementById('viewer-content').clientHeight * 0.026;
+        // big: 写真を枠の高さの3分の1より大きく残せる所まで（文字だけが大きく残って写真が点になっていた）
+        const shrink = (from, to, big) => {
+            for (let k = from; k > to - 0.01; k -= 0.05) { texts.forEach((e, i) => size(e, Math.max(Math.min(base[i], floor), base[i] * k))); if (!over() && !(big && this.photoSquashed(qa))) return true; }
+            return false;
+        };
+        // 写真のある択一は、まず写真の場所を残したまま。それで収まらない時・写真のない時は、枠の高さの決まりをゆるめる
+        const slot = qa.querySelector('.qimg-slot');
+        const photo = items.length && slot;
+        if (slot && shrink(1, 0.65, true)) return;
+        if (!photo || !shrink(1, 0.6)) {
+            if (qa.dataset.mh === undefined) qa.dataset.mh = qa.style.minHeight || '';
+            qa.style.minHeight = photo ? '34cqh' : '0';
+            if (!slot || !shrink(1, 0.55, true)) shrink(slot ? 0.65 : 1, 0.4);
+        }
+    },
+    photoSquashed: function (qa) {
+        const slot = qa.querySelector('.qimg-slot');
+        return !!slot && !qa.classList.contains('qimg-side') && qa.clientHeight > 0 && slot.clientHeight < qa.clientHeight * 0.34;
+    },
+    // 選んだ人の名前のスタンプが選択肢の文字に重なる時は、その選択肢の下のふちに押す（並びと文字の大きさは動かさない）
+    liftStamps: function (items) {
+        items.forEach(el => {
+            const dist = el.querySelector(':scope > .rv-dist:not(.rv-empty)');
+            if (!dist || dist.classList.contains('rv-low') || el.parentElement.classList.contains('c-ox')) return;
+            const d = dist.getBoundingClientRect();
+            const text = [...el.children].filter(c => c !== dist && !c.classList.contains('choice-prefix') && c.textContent.trim()).pop();
+            if (!text) return;
+            const r = document.createRange();
+            r.selectNodeContents(text);
+            const b = el.getBoundingClientRect();
+            // 名前に押されて文字が折り返し、行の上下からはみ出した時も
+            const hit = [...r.getClientRects()].some(t => (t.right > d.left + 2 && t.left < d.right - 2 && t.bottom > d.top + 2 && t.top < d.bottom - 2)
+                || t.top + t.height * 0.04 < b.top || t.bottom - t.height * 0.04 > b.bottom);
+            if (!hit) return;
+            dist.classList.add('rv-low');
+            el.classList.add('has-rv-low');
+        });
     },
 
     // 最後の行が1〜2文字だけ（例:「す）」）になっていたら、文字を最大で2割まで小さくして収める
@@ -2702,7 +2836,7 @@ window.App.Viewer = {
         const longName = Math.max(2, ...items.map(t => textW(t)));
         const longVal = Math.max(textW(`0000${ng.unit || ''}`), ...items.map((t, i) => textW(`${values[i] ?? ''}${ng.unit || ''}`)));
         const nameFs = Math.max(cols >= 8 ? 1.5 : cols >= 6 ? 1.8 : 2.2, Math.min(cardH * 0.2, cardW * 0.9 / longName, 7));
-        const valFs = Math.max(cols >= 8 ? 1.7 : 2.2, Math.min(cardH * 0.28, cardW * 0.9 / longVal, 9));
+        const valFs = Math.max(cols >= 8 ? 1.7 : 2.2, Math.min(cardH * 0.28, cardW * 0.78 / longVal, 9));
         const cell = items.map((name, i) => {
             const isUsed = used.has(i);
             const isLast = ng.last && ng.last.idx === i;
@@ -2820,8 +2954,8 @@ window.App.Viewer = {
             const n = correctOrder.length;
             const fs = n <= 4 ? 7 : n <= 6 ? 5.5 : n <= 8 ? 4.2 : 3.2;
             return `<div style="flex:1 1 0;min-height:0;display:flex;align-items:center;gap:2vw;padding:0 2vw;animation:${anim};border-bottom:1px solid rgba(255,255,255,0.08);">
-                <div style="width:${fs * 1.4}vh;height:${fs * 1.4}vh;min-width:${fs * 1.4}vh;border-radius:50%;background:${color};border:3px solid rgba(255,255,255,0.85);display:flex;align-items:center;justify-content:center;font-size:${fs * 0.8}vh;font-weight:900;color:#fff;flex-shrink:0;box-shadow:0 2px 10px rgba(0,0,0,0.35);">${rank + 1}</div>
-                ${hide ? '' : itemImg}<div style="font-size:${fs}vh;font-weight:900;color:${revealText};line-height:1.2;">${hide ? '' : text}</div>
+                <div class="sa-n" style="box-sizing:border-box;width:1.75em;height:1.75em;min-width:1.75em;border-radius:50%;background:${color};border:3px solid rgba(255,255,255,0.85);display:flex;align-items:center;justify-content:center;font-size:${fs * 0.8}vh;font-weight:900;color:${App.ChoiceSkin && App.ChoiceSkin.isLight && App.ChoiceSkin.isLight(color) ? '#1a1a1a' : '#fff'};flex-shrink:0;box-shadow:0 2px 10px rgba(0,0,0,0.35);">${rank + 1}</div>
+                ${hide ? '' : itemImg}<div class="sa-t" style="font-size:${fs}vh;font-weight:900;color:${revealText};line-height:1.2;">${hide ? '' : text}</div>
             </div>`;
         }).join('');
 
@@ -2834,7 +2968,7 @@ window.App.Viewer = {
                 ${q.image ? `<img class="q-photo" src="${q.image}" alt="" style="max-height:16vh; margin:0 auto 1vh;">` : ''}
                 <div style="flex-shrink:0;font-size:4vh;font-weight:800;color:${textColor};text-align:center;padding:1.6vh 2.5vw;background:${qBgColor};border-radius:12px;border:3px solid ${borderColor};width:90%;max-width:90vw;margin-bottom:1.5vh;line-height:1.35;white-space:pre-wrap;">${q.q}</div>
                 <div style="flex-shrink:0;font-size:3.2vh;color:var(--th-accent, #ffd700);font-weight:900;letter-spacing:0.25em;margin-bottom:1.2vh;">正　解</div>
-                <div style="width:90%;max-width:90vw;flex:1;display:flex;flex-direction:column;gap:0.7vh;background:${revealBg};border:3px solid ${revealBorder};border-radius:14px;padding:1.2vh 1.2vw;overflow:hidden;">
+                <div class="sa-rows" style="width:90%;max-width:90vw;flex:1;min-height:0;display:flex;flex-direction:column;gap:0.7vh;background:${revealBg};border:3px solid ${revealBorder};border-radius:14px;padding:1.2vh 1.2vw;overflow:hidden;">
                     ${rows}
                 </div>
                 ${restIdx.length && (oneByOne ? (restStep || shownFrom === 0) : true) ? `<div class="rp-rest" style="flex-shrink:0;width:90%;max-width:90vw;margin-top:1vh;display:flex;flex-wrap:wrap;justify-content:center;gap:0.6vh 2.2vw;font-size:2.6vh;font-weight:700;color:${revealText};opacity:0.85;animation:${oneByOne ? (restNow ? 'slideInLeft 0.5s ease-out both' : 'none') : `slideInLeft 0.5s ease-out ${(restUp ? 0.4 : 0.4 + correctOrder.length * 0.3).toFixed(2)}s both`};">${restIdx.map((ix, k) => `<span style="white-space:nowrap;"><b style="opacity:0.7;margin-right:0.6vw;">${correctOrder.length + k + 1}位</b>${(q.c && q.c[ix] !== undefined) ? q.c[ix] : String.fromCharCode(65 + ix)}</span>`).join('')}</div>` : ''}

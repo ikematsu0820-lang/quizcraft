@@ -4671,42 +4671,6 @@ input:checked+.pro-slider:before {
     align-items: center;
 }
 
-/* ③ モニターで確認（全画面、縦持ちなら90度回転） */
-#cm-preview { position: fixed; inset: 0; z-index: 2100; background: #000; }
-#cm-preview-frame {
-    position: absolute;
-    left: 50%;
-    top: calc((100% - 64px) / 2);
-    transform: translate(-50%, -50%);
-}
-#cm-preview-frame .cm-stage { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; }
-.cm-preview-bar {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: calc(64px + env(safe-area-inset-bottom));
-    padding-bottom: env(safe-area-inset-bottom);
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    justify-content: center;
-    box-sizing: border-box;
-}
-.cm-pill {
-    min-width: 84px;
-    min-height: 44px;
-    margin: 0;
-    padding: 0 16px;
-    border-radius: 22px;
-    background: #1b1b20;
-    border: 1px solid #2c2c33;
-    color: #fff;
-    font-weight: 400;
-    cursor: pointer;
-}
-.cm-pill.cm-on-pill { background: #c9a24a; border-color: #c9a24a; color: #001018; }
-
 /* 下書きの復元（PC・スマホ共通） */
 #cm-draft-banner {
     display: flex;
@@ -5787,7 +5751,6 @@ body:has(.qd-ov, .im-ov) :is(#unified-toggle-container, #test-nav, #test-subnav,
 /* 問題ごとの欄の並び */
 .rv-qbox + .rv-qbox { margin-top: 8px; }
 /* お試し（trial.js）— 上にモニター、中に解答者、下に司会者バー */
-#cm-preview .cm-pill.cm-try { background: linear-gradient(180deg, #dcc078, #c9a24a); color: #1b1300; }
 #trial-ov { position: fixed; inset: 0; z-index: 2147483000; display: flex; flex-direction: column; background: #09090b; color: #e5e5e8; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
 #trial-ov .tr-head { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: #16161a; }
 #trial-ov .tr-title { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.3; }
@@ -5797,10 +5760,12 @@ body:has(.qd-ov, .im-ov) :is(#unified-toggle-container, #test-nav, #test-subnav,
 #trial-ov .tr-bots input { width: auto; margin: 0; accent-color: #c9a24a; }
 #trial-ov .tr-close { flex: 0 0 auto; min-height: 36px; padding: 0 14px; border: none; border-radius: 8px; background: #26262d; color: #e5e5e8; font-weight: 800; cursor: pointer; }
 #trial-ov .tr-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-#trial-ov .tr-mon { flex: 0 0 auto; width: 100%; aspect-ratio: 16 / 9; background: #000; }
+#trial-ov .tr-mon { flex: 0 0 auto; width: 100%; aspect-ratio: 16 / 9; background: #000; container-type: size; display: grid; place-items: center; }
+#trial-ov .tr-mon-box { position: relative; width: min(100cqw, 177.78cqh); aspect-ratio: 16 / 9; overflow: hidden; }
 #trial-ov .tr-pl { flex: 1; min-height: 0; display: flex; flex-direction: column; border-top: 2px solid #1b1b20; }
 #trial-ov .tr-label { flex: 0 0 auto; padding: 4px 12px; font-size: 0.66rem; font-weight: 700; color: #8b8b95; background: #121215; }
 #trial-ov iframe { display: block; width: 100%; height: 100%; border: none; background: #000; }
+#trial-ov .tr-f-mon { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform-origin: 0 0; }
 #trial-ov .tr-f-host { position: absolute; left: -10000px; top: 0; width: 390px; height: 844px; }
 #trial-ov .tr-bar { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: #16161a; }
 #trial-ov .tr-hint { flex: 1; min-width: 0; font-size: 0.72rem; color: #c9c9cf; line-height: 1.4; }
@@ -5813,8 +5778,7 @@ body:has(.qd-ov, .im-ov) :is(#unified-toggle-container, #test-nav, #test-subnav,
 /* 横長の画面（PC・タブレット横）: 左にモニター、右に解答者 */
 @media (min-width: 768px) and (min-aspect-ratio: 4/3) {
   #trial-ov .tr-body { flex-direction: row; }
-  #trial-ov .tr-mon { flex: 1; width: auto; aspect-ratio: auto; display: flex; align-items: center; }
-  #trial-ov .tr-mon iframe { aspect-ratio: 16 / 9; height: auto; max-height: 100%; }
+  #trial-ov .tr-mon { flex: 1; width: auto; aspect-ratio: auto; }
   #trial-ov .tr-pl { flex: 0 0 390px; border-top: none; }
 }
 /* お試しの司会者バー: 説明を上、ボタンを下に（ボタンが多い時は横に流す） */
@@ -5915,7 +5879,7 @@ body:has(.qd-ov, .im-ov) :is(#unified-toggle-container, #test-nav, #test-subnav,
 .ps-opt.on::after { content: "\2713"; position: absolute; top: 8px; right: 10px; width: 20px; height: 20px; border-radius: 50%; background: #c9a24a; color: #1a1205; font-size: var(--fs-sm); font-weight: 400; line-height: 20px; text-align: center; }
 /* PC: 場面の切り替え（タイトル／第○問／問題／正解／結果）は、右でデザインを開いている時だけ（置き場所は小さなモニターの左 — creator_desktop.js placeSlideTabs） */
 #creator-view.cp-on.cp-rules #creator-preview-slide-tabs { display: none !important; }
-/* PC: 右上の隅の小さなモニター（本番と同じ描画）。押すと画面の上に大きく重ねる（#cp-big）— 2026-12-29 持ち主
+/* PC: 右上の隅の小さなモニター（本番と同じ描画）。押すとプレビュー（monitor_stage.js）— 2026-12-29 持ち主
    問題を書く時は書く欄を横いっぱいに。タイトル・第○問・正解・結果の場面は中央が16:9の枠になるので、絵は隠して場所だけ空けておく */
 #cp-thumb { display: none; }
 #creator-view.cp-on #cp-center-head { align-items: flex-end; }
@@ -5923,11 +5887,8 @@ body:has(.qd-ov, .im-ov) :is(#unified-toggle-container, #test-nav, #test-subnav,
 #creator-view.cp-on.cp-rules #cp-thumb { margin-left: auto; }
 #creator-view.cp-on.cp-design #cp-thumb { visibility: hidden; }
 #cp-thumb:hover .cm-stage { filter: brightness(1.15); }
-:is(#cp-thumb, #cp-big) .cm-stage * { pointer-events: none; }
+#cp-thumb .cm-stage * { pointer-events: none; }
 @media (min-width: 1600px) { #creator-view.cp-on #cp-thumb { width: 208px; } }
-#cp-big { position: fixed; inset: 0; z-index: 2100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; background: rgba(0, 0, 0, 0.85); cursor: zoom-out; }
-#cp-big-frame { width: min(92vw, calc((100vh - 120px) * 16 / 9)); }
-.cp-big-close { margin: 0; min-height: 36px; padding: 0 16px; border: none; border-radius: 8px; background: var(--qc-s2); color: var(--qc-text); font-size: var(--fs-sm); font-weight: 400; cursor: pointer; }
 /* まとめて入力: 書き方の見本（行ごとの意味を色分け）と、1問目の読み取り */
 .bulk-guide { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
 .bulk-guide span { display: inline-flex; align-items: baseline; gap: 6px; padding: 3px 8px; border-radius: 6px; font-size: 0.72rem; color: #e5e5e8; background: #222228; }
@@ -5981,9 +5942,6 @@ body:has(#host-control-view:not(.hidden)) { overflow-x: clip !important; overflo
 body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
 
 /* スマホのプレビューの下のボタン: 5つが画面の幅に収まるように（「ブリッジ」「閉じる」が端で切れていた） */
-.cm-preview-bar { padding-left: 8px; padding-right: 8px; gap: 6px !important; }
-.cm-preview-bar .cm-pill { min-width: 0 !important; flex: 1 1 0; padding: 0 6px !important; font-size: var(--fs-sm); white-space: nowrap; }
-#cm-preview-rot { position: absolute; left: 0; right: 0; bottom: calc(70px + env(safe-area-inset-bottom)); text-align: center; color: #8b8b95; font-size: var(--fs-sm); pointer-events: none; }
 
 /* モニターを開けなかった時の案内（host_studio.js showMonitorOpenBar） */
 #hc-mon-open { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 2147482500; display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 16px; border-radius: 999px; background: #1b1b20; border: 1px solid #c9a24a; color: #fde68a; font-weight: 700; font-size: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.5); }
@@ -6379,3 +6337,35 @@ body.tn-on #host-control-view:not(:has(#studio-loader-ui:not(.hidden))) .simple-
 #creator-outside-opts .cr-nkind button { min-height: 28px; padding: 2px 12px; font-size: var(--fs-sm); }
 #creator-outside-opts .cr-ndate { flex: 1; min-width: 0; height: 30px; margin: 0; padding: 2px 8px; box-sizing: border-box; background: #1b1b20; border: 1px solid #3a3a42; border-radius: 6px; color: #fff; font: inherit; font-size: var(--fs-sm); color-scheme: dark; }
 #creator-outside-opts .ans-ta.hidden, #creator-outside-opts .cr-ndate.hidden { display: none; }
+/* 作る画面に出すモニター（monitor_stage.js）: 本番のモニターのページを 1280×720 で開き、枠の幅に縮めて見せる */
+.ms-host { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #000; }
+.ms-frame { position: absolute; top: 0; left: 0; border: none; transform-origin: 0 0; pointer-events: none; }
+#creator-real-stage { position: absolute; inset: 0; z-index: 50; cursor: pointer; }
+/* プレビュー（monitor_stage.js App.Preview）: 上に 見る画面・確認・再生・閉じる、まん中に本番の画面、下に場面と問題の番号 */
+#pv-ov { position: fixed; inset: 0; z-index: 2100; display: flex; flex-direction: column; gap: 12px; padding: calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom)); box-sizing: border-box; background: var(--qc-bg); color: var(--qc-text); }
+#pv-ov button { min-height: 44px; margin: 0; padding: 0 14px; border: none; border-radius: 8px; background: transparent; color: var(--qc-sub); font-size: var(--fs-sm); font-weight: 400; white-space: nowrap; cursor: pointer; }
+#pv-ov button:focus-visible { outline: 2px solid var(--qc-accent); outline-offset: -2px; }
+#pv-ov :is(.pv-play, .pv-close) { background: var(--qc-s2); color: var(--qc-text); }
+#pv-ov :is(.pv-roles, .pv-scenes) button.on { color: var(--qc-text); text-decoration: underline 2px var(--qc-accent); text-underline-offset: 6px; }
+.pv-head { display: flex; align-items: center; gap: 8px; }
+.pv-roles { display: flex; }
+.pv-state { flex: 1; min-width: 0; text-align: right; font-size: var(--fs-xs); color: var(--qc-sub); }
+.pv-state.bad { color: var(--qc-bad); }
+.pv-mid { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; container-type: size; }
+.pv-monitor { width: min(100cqw, 100cqh * 16 / 9); }
+.pv-player { display: none; width: min(100cqw, 100cqh * 390 / 760); aspect-ratio: 390 / 760; border-radius: 14px; }
+.pv-is-player .pv-monitor { display: none; }
+.pv-is-player .pv-player { display: block; }
+.pv-scenes { display: flex; justify-content: center; }
+.pv-qs { display: flex; gap: 4px; overflow-x: auto; flex: 0 0 auto; }
+.pv-qs::before, .pv-qs::after { content: ''; margin: auto; }
+#pv-ov .pv-qs button { flex: 0 0 44px; padding: 0; background: var(--qc-s1); }
+#pv-ov .pv-qs button.bad { color: var(--qc-bad); }
+#pv-ov .pv-qs button.on { background: var(--qc-accent); color: #1b1300; }
+.pv-check { position: absolute; left: 0; top: 0; width: 640px; opacity: 0; pointer-events: none; z-index: -1; }
+@media (max-width: 767px) {
+    .pv-head { flex-wrap: wrap; }
+    .pv-state { order: 5; flex: 0 0 100%; text-align: center; }
+    #pv-ov .pv-play { margin-left: auto; }
+    #pv-ov .pv-scenes button { flex: 1; padding: 0 4px; }
+}

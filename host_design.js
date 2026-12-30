@@ -1269,7 +1269,7 @@ App.Design = {
             if (qNumInp) qNumInp.oninput = () => {
                 if (window.App.Creator) {
                     window.App.Creator.qNumText = qNumInp.value;
-                    window.App.Creator.updateBridgePreview();
+                    window.App.Creator.updateRealStage();
                 }
             };
 

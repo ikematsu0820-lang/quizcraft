@@ -93,10 +93,10 @@ App.CreatorMobile = {
                     <div class="cs-dial">
                         <button type="button" class="cs-fab" data-cm-sheet="design"><span>デザイン</span><i>${window.App.Icons.svg('palette')}</i></button>
                         <button type="button" class="cs-fab" data-cm-sheet="rules"><span>ルール</span><i>${window.App.Icons.svg('sliders')}</i></button>
-                        <button type="button" class="cs-fab cs-look" id="cm-preview-list-btn"><span>再生</span><i>${window.App.Icons.svg('monitor')}</i></button>
+                        <button type="button" class="cs-fab cs-look" id="cm-preview-list-btn"><span>プレビュー</span><i>${window.App.Icons.svg('monitor')}</i></button>
                         <button type="button" class="cs-fab cs-look" id="cm-rehearsal-list-btn"><span>リハーサル</span><i>${window.App.Icons.svg('flask')}</i></button>
                     </div>
-                    <button type="button" class="cs-dialbtn" id="cm-dialbtn" aria-label="再生・リハーサル・ルール・デザイン" aria-expanded="false"><b class="cs-dial-o">${window.App.Icons.svg('dots')}</b><b class="cs-dial-x">${window.App.Icons.svg('wrong')}</b></button>
+                    <button type="button" class="cs-dialbtn" id="cm-dialbtn" aria-label="プレビュー・リハーサル・ルール・デザイン" aria-expanded="false"><b class="cs-dial-o">${window.App.Icons.svg('dots')}</b><b class="cs-dial-x">${window.App.Icons.svg('wrong')}</b></button>
                 </div>
                 <button type="button" id="cm-bar-new" class="cs-new">問題作成</button>
                 <button type="button" id="cm-save-btn" class="cs-barsave">${window.App.Icons.svg('save', 18)}<span>保存</span></button>
@@ -117,7 +117,7 @@ App.CreatorMobile = {
             <button type="button" class="cm-mv" data-d="-1">上へ</button>
             <button type="button" class="cm-mv" data-d="1">下へ</button>
             <button type="button" id="cm-head-rules" class="cm-head-ic" aria-label="ルール・デザイン">${window.App.Icons.svg('sliders')}</button>
-            <button type="button" id="cm-head-preview" class="cm-head-ic" aria-label="再生">${window.App.Icons.svg('monitor')}</button>
+            <button type="button" id="cm-head-preview" class="cm-head-ic" aria-label="プレビュー">${window.App.Icons.svg('monitor')}</button>
         `;
         view.insertBefore(head, wrap);
         // 上は1行に: 戻る・セット名（その下に何問目）・ルール・プレビュー（セット全体と問題の2段に分かれていた）
@@ -132,8 +132,8 @@ App.CreatorMobile = {
         if (setTitle) new MutationObserver(syncName).observe(setTitle, { childList: true, characterData: true, subtree: true });
         head.querySelector('#cm-head-name').onclick = () => setTitle && setTitle.click();
         head.querySelector('#cm-head-rules').onclick = () => this.openSheet('menu');
-        // 見る物は「再生」（今の1問を本番と同じ3画面で遊ぶ）と「リハーサル」（セットの通し）の2つ（2026-12-22）
-        head.querySelector('#cm-head-preview').onclick = () => window.App.Trial && window.App.Trial.open();
+        // 見る物は「プレビュー」（本番のモニター・解答者の画面。1問だけ遊ぶ「再生」もその中）と「リハーサル」（セットの通し）の2つ（2026-12-31）
+        head.querySelector('#cm-head-preview').onclick = () => this.openPreview();
         head.querySelector('.cm-ins').onclick = () => this.insertAfter();
         head.querySelectorAll('.cm-mv').forEach(b => {
             b.addEventListener('mousedown', (e) => e.preventDefault()); // 押しても入力欄から外さない（キーボードを閉じない）
@@ -169,23 +169,6 @@ App.CreatorMobile = {
         `;
         document.body.appendChild(sheet);
 
-        // ③ モニターで確認（全画面）
-        const pv = document.createElement('div');
-        pv.id = 'cm-preview';
-        pv.className = 'hidden';
-        pv.innerHTML = `
-            <div id="cm-preview-frame"><div id="cm-preview-stage" class="cm-stage"></div></div>
-            <div id="cm-preview-rot"></div>
-            <div class="cm-preview-bar">
-                <button type="button" class="cm-pill" data-cm-step="bridge">ブリッジ</button>
-                <button type="button" class="cm-pill" data-cm-step="question">問題</button>
-                <button type="button" class="cm-pill" data-cm-step="answer">正解</button>
-                <button type="button" class="cm-pill cm-try" id="cm-preview-try">お試し</button>
-                <button type="button" class="cm-pill" id="cm-preview-close">閉じる</button>
-            </div>
-        `;
-        document.body.appendChild(pv);
-
         this.wire();
     },
 
@@ -217,7 +200,7 @@ App.CreatorMobile = {
         document.getElementById('cm-next-btn').onclick = () => this.next();
         document.getElementById('cm-done-btn').onclick = () => this.finish();
         // セットの設定の入口は、入力画面の上の札（ルール・デザイン）にまとめた（play_style.js updateChip）
-        document.getElementById('cm-preview-list-btn').onclick = () => { dial(false); if (window.App.Trial) window.App.Trial.open(); };
+        document.getElementById('cm-preview-list-btn').onclick = () => { dial(false); this.openPreview(); };
         document.getElementById('cm-rehearsal-list-btn').onclick = () => { dial(false); if (window.App.CreatorDesktop) window.App.CreatorDesktop.rehearse(); };
         // 丸いボタン（一問一答の一覧と同じ）: 押すと3つが開く。どれかを押すと閉じる
         const listBar = document.getElementById('cm-list-bar');
@@ -227,16 +210,9 @@ App.CreatorMobile = {
         document.getElementById('cm-bar-new').onclick = () => document.getElementById('cm-add-btn')?.click();
         document.getElementById('cm-bar-paste').onclick = () => document.getElementById('cm-bulk-btn')?.click();
         document.getElementById('cm-bar-merge').onclick = () => window.App.SetMerge && window.App.SetMerge.open();
-        document.getElementById('cm-preview-close').onclick = () => this.closePreview();
-        // お試し — この1問をその場で遊ぶ（trial.js）
-        document.getElementById('cm-preview-try').onclick = () => { this.closePreview(); if (window.App.Trial) window.App.Trial.open(); };
         document.querySelectorAll('[data-cm-sheet]').forEach(b => { b.onclick = () => this.openSheet(b.dataset.cmSheet); });
         document.querySelectorAll('#cm-sheet [data-cm-close]').forEach(b => { b.onclick = () => this.dismissSheet(); });
         this.sheetSwipe();
-        document.querySelectorAll('#cm-preview [data-cm-step]').forEach(b => {
-            b.onclick = () => { this._previewStep = b.dataset.cmStep; this.renderPreview(); };
-        });
-        window.addEventListener('resize', () => this.fitPreview());
         if (window.matchMedia) {
             const mq = window.matchMedia(this.MEDIA);
             const onChange = () => this.apply();
@@ -1083,55 +1059,12 @@ App.CreatorMobile = {
     renderSheetStage: function () {
         if (this._sheet !== 'design') return;
         const stage = document.getElementById('cm-sheet-stage');
-        if (stage) this.renderStage(stage, this.previewQuestion(), 'question');
+        if (stage) window.App.MonitorStage.showCurrent(stage, 'question');
     },
 
-    // ---------------------------------------------------------
-    // ③ モニターで確認（本番の viewer.js で描画）
-    // ---------------------------------------------------------
-    openPreview: function () {
-        this._previewStep = 'question';
-        document.getElementById('cm-preview').classList.remove('hidden');
-        document.body.classList.add('cm-noscroll');
-        this.renderPreview();
-    },
-
-    closePreview: function () {
-        document.getElementById('cm-preview')?.classList.add('hidden');
-        if (!this._sheet) document.body.classList.remove('cm-noscroll');
-    },
-
-    renderPreview: function () {
-        const stage = document.getElementById('cm-preview-stage');
-        if (!stage) return;
-        this.renderStage(stage, this.previewQuestion(), this._previewStep);
-        document.querySelectorAll('#cm-preview [data-cm-step]').forEach(b => {
-            b.classList.toggle('cm-on-pill', b.dataset.cmStep === this._previewStep);
-        });
-        this.fitPreview();
-    },
-
-    // 縦持ちの時は、まず縦のまま横幅いっぱいに出す（回した盤面は縦持ちのままだと読みにくかった）。
-    //   画面を押すと90度回して大きく見られる（もう一度押すと戻る）
-    _previewRotate: false,
-    fitPreview: function () {
-        const frame = document.getElementById('cm-preview-frame');
-        if (!frame || document.getElementById('cm-preview').classList.contains('hidden')) return;
-        const W = window.innerWidth, H = window.innerHeight - 64; // 下のボタン分
-        const portrait = H > W && this._previewRotate;
-        if (!frame._rotWired) {
-            frame._rotWired = true;
-            frame.addEventListener('click', () => { if (window.innerHeight > window.innerWidth) { this._previewRotate = !this._previewRotate; this.fitPreview(); } });
-        }
-        const hint = document.getElementById('cm-preview-rot');
-        if (hint) hint.textContent = H > W ? (this._previewRotate ? '画面を押すと縦に戻ります' : '画面を押すと横向きで大きく見られます') : '';
-        const availW = portrait ? H : W, availH = portrait ? W : H;
-        const w = Math.min(availW, availH * 16 / 9);
-        const h = w * 9 / 16;
-        frame.style.width = `${w}px`;
-        frame.style.height = `${h}px`;
-        frame.style.transform = portrait ? 'translate(-50%, -50%) rotate(90deg)' : 'translate(-50%, -50%)';
-    },
+    // プレビュー（monitor_stage.js App.Preview）— スマホもPCも同じ1つ
+    openPreview: function () { window.App.Preview.open(); },
+    closePreview: function () { window.App.Preview.close(); },
 
     // プレビューに出す問題 — 編集中ならその入力内容、一覧なら先頭の問題
     previewQuestion: function () {
@@ -1158,118 +1091,17 @@ App.CreatorMobile = {
                 q = { type: 'choice', q: '日本一高い山は？', c: ['富士山', '北岳', '奥穂高岳', '間ノ岳'], correct: [0], correctIndex: 0 };
             }
         }
+        // この問題だけのテーマ（入力中の問題）
+        const tid = (this.screen === 'edit' || !this.isMobile()) && C.qReveal ? C.qReveal.themeId : q.themeId;
+        return this.dress(q, tid);
+    },
+    // 今のデザインを着せる（保存・本番と同じ組み合わせ）
+    dress: function (q, tid) {
         const cd = window.App.Data.currentDesign || {};
         const { layout, align, cAlign, ...design } = cd;
         if (q.bgImage) design.bgImage = q.bgImage; // この問題だけの背景
         const out = { ...q, layout: layout || 'standard', align: align || 'center', cAlign: cAlign || 'left', design };
-        // この問題だけのテーマ（入力中の問題）
-        const tid = (this.screen === 'edit' || !this.isMobile()) && C.qReveal ? C.qReveal.themeId : q.themeId;
         return (tid && window.App.Themes && window.App.Themes.forQuestion) ? window.App.Themes.forQuestion({ ...out, themeId: tid }) : out;
-    },
-
-    renderStage: function (stage, q, step) {
-        const V = window.App.Viewer;
-        stage.innerHTML = '<div class="cm-stage-main"></div>';
-        const main = stage.firstChild;
-        if (step === 'bridge') {
-            const C = this.C();
-            const n = (C.editingIndex !== null && C.editingIndex !== undefined) ? C.editingIndex + 1 : (window.App.Data.createdQuestions || []).length + 1;
-            const d = q.design || {};
-            if (window.App.VarietyFrame && window.App.VarietyFrame.applies(q)) {
-                window.App.VarietyFrame.render(stage, main, q, { qIndex: n - 1 }, 'bridge', { label: (C.qNumText || '').trim() || `Q${n}` });
-            } else if (window.App.BridgeView) {
-                stage.style.backgroundColor = d.bridgeBgColor || '#0a0a0a';
-                window.App.BridgeView.render(main, d, (C.qNumText || '').trim() || `第 ${n} 問`);
-            }
-            if (window.App.Themes) window.App.Themes.applyToElement(stage, d);
-            this.toContainerUnits(stage);
-            return;
-        }
-        const st = { step: step === 'answer' ? 'answer' : 'reveal_q', qIndex: 0, revealedMulti: {} };
-        try {
-            if (!V) throw new Error('viewer not loaded');
-            const RE = window.App.RuleEngine;
-            if (RE && RE.readAloud && RE.readAloud(window.App.Data.currentConfig || {}, { qType: q.type }) && V.renderScoreBoard) {
-                // 一問一答の読み上げ: 本番と同じく問題文の代わりに得点の一覧（見本の参加者で）
-                const sample = { s1: { name: '参加者A', periodScore: 3 }, s2: { name: '参加者B', periodScore: 1 }, s3: { name: '参加者C', periodScore: 2 }, s4: { name: '参加者D', periodScore: 0 } };
-                V.renderScoreBoard(main, { qIndex: 0 }, sample, q.image || null);
-                if (st.step === 'answer') {
-                    const ans = (V.getAnswerString && V.getAnswerString(q)) || '';
-                    main.insertAdjacentHTML('beforeend', `<div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); z-index:300; background:rgba(0,0,0,0.95); border:6px solid ${(q.design || {}).qBorderColor || '#c9a24a'}; border-radius:20px; padding:4vh 6vw; color:#fff; text-align:center; min-width:60vw;"><div style="font-size:3vh; font-weight:800; margin-bottom:1.5vh;">正解</div><div style="font-size:8vh; font-weight:900;">${String(ans).replace(/</g, '&lt;')}</div></div>`);
-                }
-            } else if (window.App.PanelBoard && window.App.PanelBoard.is(q) && V.renderPanelBoard) {
-                // パネル指名: 問題では表、正解では全部のパネルの裏（答え）を見せる
-                const open = st.step === 'answer';
-                // 問題付きは、問題を書いた最初のパネルを選んだ時の見え方
-                const isBoard = window.App.PanelBoard.isBoard(q);
-                const first = q.panelQ && !open && !isBoard ? q.panels.findIndex(p => window.App.PanelBoard.faceOf(q, p).pq) : -1;
-                const pb = {
-                    theme: q.q || '', seq: 0, sel: first >= 0 ? first : null, finished: open, revealAll: open,
-                    selQ: first >= 0 ? q.panels[first].pq : null,
-                    board: isBoard || null,
-                    say: q.panelSay || null,
-                    panels: q.panels.map(p => (p.blank ? { blank: true, r: 'closed' } : { label: window.App.PanelBoard.faceOf(q, p).label, pts: p.pts ?? null, r: null, answer: open ? p.answer : null })),
-                };
-                V.renderPanelBoard(stage, main, { step: 'panelboard', pb }, q);
-            } else if (q.type === 'numgame' && V.renderNumGame) {
-                // 数字予想: 問題では項目の盤面、正解では全部の項目の数を見せる
-                const open = st.step === 'answer';
-                const items = (q.items || []).map(it => it.name || '');
-                const ng = {
-                    rule: q.ngRule, target: q.target, unit: q.unit, theme: q.q || '', items, order: [], names: {}, totals: {},
-                    values: open ? Object.fromEntries((q.items || []).map((it, i) => [i, it.value])) : {},
-                    used: open ? items.map((_, i) => i) : [],
-                };
-                V.renderNumGame(stage, main, { step: 'numgame', ng }, q);
-            } else if (st.step === 'answer' && q.type === 'sort' && V.renderSortReveal) {
-                V.applyDefaultDesign(stage, q.design);
-                V.renderSortReveal(main, q, st);
-            } else {
-                // 連想: プレビューでは、ヒントを全部開いた見え方にする（本番は司会者が1つずつ開く）
-                const allOpen = /^assoc/.test(q.type || '') ? Object.fromEntries((q.c || []).map((_, i) => [i, true])) : {};
-                // 並べ替え: シャッフルがオンなら、見本でも混ぜた順で出す（本番と同じ見え方 — 前は正解の順のまま 2026-12-20 持ち主 4）
-                //   打つたびに並びが変わらないよう、項目の数で決まった混ぜ方にする
-                if (q.type === 'sort' && q.shuffle !== false && q.initialOrder !== 'fixed' && Array.isArray(q.c) && q.c.length > 1) {
-                    const n = q.c.length;
-                    let seed = n * 7919 + 17, order = q.c.map((_, i) => i);
-                    const rnd = () => { seed = (seed * 48271) % 2147483647; return seed / 2147483647; };
-                    // ほとんどの項目が元の位置から動く並びにする（2つだけ入れ替わると混ざって見えない）
-                    for (let t = 0; t < 30; t++) {
-                        order = q.c.map((_, i) => i);
-                        for (let i = n - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
-                        if (order.filter((v, i) => v === i).length <= Math.floor(n / 4)) break;
-                    }
-                    q = { ...q, c: order.map(i => q.c[i]) };
-                    if (Array.isArray(q.cImg)) q.cImg = order.map(i => q.cImg[i]);
-                }
-                V.renderQuestionLayout(stage, main, q, st, allOpen);
-            }
-        } catch (e) {
-            console.warn('preview render failed', e);
-            main.innerHTML = '<div style="color:#aaa; font-size:4cqh; text-align:center;">この形式はまだプレビューできません</div>';
-        }
-        if (window.App.Themes) window.App.Themes.applyToElement(stage, q.design);
-        // ロゴ・すみの文字もプレビューに
-        if (window.App.Viewer && window.App.Viewer.renderDecor) { window.App.Viewer._decorKey = null; window.App.Viewer.renderDecor(stage, q.design, { step: 'answering' }); }
-        // 陣取りパネル: 盤面ごとで1問 — プレビューは盤面全体（いま書いているマスを光らせる）
-        const T = window.App.Territory;
-        if (T && T.previewBoard) T.previewBoard(stage, step);
-        this.toContainerUnits(stage);
-    },
-
-    // 描画コードは vh/vw で書かれているので、このステージ基準（cqh/cqw）に
-    // 書き換える — viewer.js watchStageUnits と同じ考え方
-    toContainerUnits: function (root) {
-        const UNIT = /(\d*\.?\d+)v([hw])\b/g;
-        const convert = (el) => {
-            const css = el.getAttribute && el.getAttribute('style');
-            if (!css || !/\dv[hw]/.test(css)) return;
-            const out = css.split(/(url\([^)]*\))/).map((part, i) =>
-                (i % 2 === 1) ? part : part.replace(UNIT, '$1cq$2')).join('');
-            if (out !== css) el.setAttribute('style', out);
-        };
-        convert(root);
-        root.querySelectorAll('[style]').forEach(convert);
     },
 };
 
@@ -1448,7 +1280,7 @@ App.CreatorInput = {
     },
 
     // PCの問題の入力画面も、テーマの書体・色・飾り・背景は映さない（本番と同じ見た目だと思って編集しないように）。
-    //   本番の見た目は「再生」で確かめる。タイトル・ブリッジ・結果の画面は見た目のプレビューなのでそのまま。
+    //   本番の見た目は「プレビュー」で確かめる。タイトル・第○問・正解・結果の場面は本番のモニターを重ねる（host_creator.js updateRealStage）。
     pcPlain: function () {
         const M = window.App.CreatorMobile;
         if (M && M.isMobile()) return;

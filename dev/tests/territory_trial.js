@@ -33,7 +33,7 @@ const MODE = process.argv[2] || 'buzz';
   console.log('cells', await p.evaluate(() => JSON.stringify((window.App.Data.createdQuestions || []).map(q => [q.tpCell, q.q, q.correct]))));
   await p.evaluate(() => window.App.CreatorMobile.openPreview()); await p.waitForTimeout(400);
   await p.screenshot({ path: `${OUT}/tpt-preview.png` });
-  await p.click('#cm-preview-try'); await p.waitForTimeout(3000);
+  await p.click('#pv-ov .pv-play'); await p.waitForTimeout(3000);
   const bar = () => p.evaluate(() => { const o = document.getElementById('trial-ov'); return o ? o.querySelector('.tr-hint').textContent + ' | ' + [...o.querySelectorAll('.tr-b')].map(x => x.textContent).join(' / ') : 'none'; });
   const press = (re) => p.evaluate((src) => { const r = new RegExp(src); const x = [...document.querySelectorAll('#trial-ov .tr-b')].find(b => r.test(b.textContent)); x && x.click(); return !!x; }, re.source);
   const pf = () => p.frames().find(f => /autoName/.test(f.url()));

@@ -30,6 +30,7 @@ App.PanelBoard = {
         if (!d.stage || d.stage === 'plain') put('--pb-border', c('pbBorder'));
         put('--pb-ok', c('pbOk')); put('--pb-ok-text', c('pbOkText'));
         put('--pb-done', c('pbDone')); put('--pb-done-text', c('pbDoneText'));
+        if (c('pbDone') && App.ChoiceSkin && App.ChoiceSkin.isLight && App.ChoiceSkin.isLight(c('pbDone'))) put('--pb-done-ans', '#1a1a1a'); // 明るい札に白い答えで読めなかった（新聞・ポップ）
         if (c('pbGloss') === 'none') out.push('--pb-gloss-img:none');
         // 上のお題の帯は、問題文の枠と同じ色に
         if (c('pbBg')) { put('--pb-head-bg', d.qBgColor); put('--pb-head-text', d.qTextColor); }
