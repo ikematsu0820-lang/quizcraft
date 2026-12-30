@@ -1,5 +1,6 @@
 // 確認用: パネル（陣取りモード）のマスの数（縦×横）— 5×5 から 5行×2列 に変える（2026-12-15）
 const path = require('path');
+require('fs').mkdirSync(path.join(__dirname, 'out'), { recursive: true }); // 写真は dev/tests/out に（リポジトリの一番上に出さない）
 const APP = 'file://' + path.resolve(__dirname, '../../index.html');
 const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
 (async () => {
