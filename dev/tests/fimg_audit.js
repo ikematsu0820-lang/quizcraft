@@ -10,14 +10,15 @@ const R = {}; const log = (k, v) => { R[k] = v; console.log(k, JSON.stringify(v)
 (async () => {
   const b = await chromium.launch();
   const prep = async (pg) => { await pg.addInitScript({ path: FAKEFB }); pg.on('pageerror', e => console.log('ERR', e.message)); await pg.route(/gstatic|googleapis\.com\/(?!css)|jsdelivr/, r => r.abort()); await pg.goto(APP); await pg.waitForTimeout(800); if (PROTO) await pg.addStyleTag({ content: PROTO }); };
-  const shot = async (pg, name, o = {}) => { try { await pg.screenshot({ path: `${OUT}/${PRE}${name}.png`, ...o }); } catch (e) { console.log('SHOTERR', name, e.message); } };
+  const fix = async (pg) => { if (!PROTO) return; await pg.evaluate(() => document.querySelectorAll('.pbv-fimg, .pbp-fimg').forEach(im => { const go = () => { im.style.width = ''; im.style.height = ''; const box = im.parentElement.querySelector('.fimg-box') ; const r = im.getBoundingClientRect(); if (!im.naturalWidth || !r.width) return; const k = Math.min(r.width / im.naturalWidth, r.height / im.naturalHeight); im.style.width = Math.floor(im.naturalWidth * k) + 'px'; im.style.height = Math.floor(im.naturalHeight * k) + 'px'; im.style.flex = '0 0 auto'; im.classList.add('sized'); }; im.complete ? go() : im.addEventListener('load', go, { once: true }); })); await pg.waitForTimeout(150); };
+  const shot = async (pg, name, o = {}) => { await fix(pg); try { await pg.screenshot({ path: `${OUT}/${PRE}${name}.png`, ...o }); } catch (e) { console.log('SHOTERR', name, e.message); } };
   const pic = async (page) => page.evaluate(() => [[600, 900, '#2b6cb0', '人'], [1600, 900, '#c05621', '景'], [800, 800, '#2f855a', '物']].map(([w, hh, col, t]) => {
     const c = document.createElement('canvas'); c.width = w; c.height = hh; const x = c.getContext('2d');
     const g = x.createLinearGradient(0, 0, w, hh); g.addColorStop(0, col); g.addColorStop(1, '#111'); x.fillStyle = g; x.fillRect(0, 0, w, hh);
     x.fillStyle = 'rgba(255,255,255,0.85)'; x.font = `bold ${Math.min(w, hh) * 0.45}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, w / 2, hh / 2);
     return c.toDataURL('image/jpeg', 0.8);
   }));
-  const mk = ([T, W, S]) => {
+  const mk = ([T, W, S], design = { gridRows: 5, gridCols: 2 }) => {
     const P = [
       { label: 'この人はだれ？', pq: '', answer: 'ミセス', fimg: T, pts: 10 },
       { label: '京都テルサホールで', pq: '京都テルサホールで行われた、日本最大級のボードゲームの祭典を何というでしょう？', answer: 'ゲームマーケット', pts: 10 },
@@ -26,11 +27,11 @@ const R = {}; const log = (k, v) => { R[k] = v; console.log(k, JSON.stringify(v)
       { label: '握るおもちゃ', pq: '握って感触を楽しむ柔らかいおもちゃは？', answer: 'スクイーズ', fimg: S, pts: 30 },
       { label: '冬の季語', pq: '「こたつ」は何の季節の季語？', answer: '冬', pts: 30 },
       { label: '', pq: '', answer: 'あ', fimg: S, pts: 40 },
-      { label: 'あ', pq: 'あ', answer: 'あ', pts: 40 },
+      { label: '有名な建物', pq: '', answer: 'あ', pts: 40 },
       { label: 'あ', pq: 'あ', answer: 'あ', pts: 50 },
       { label: '流れている曲は？', pq: '', answer: 'あ', img: T, pts: 50 },
     ];
-    return { type: 'multi_oral', q: '冒頭文インディアンポーカー', c: P.map(p => p.answer), correct: P.map(p => p.answer), panel: true, panelQ: true, panelFront: 'a', panels: P, design: { gridRows: 5, gridCols: 2 } };
+    return { type: 'multi_oral', q: '冒頭文インディアンポーカー', c: P.map(p => p.answer), correct: P.map(p => p.answer), panel: true, panelQ: true, panelFront: 'a', panels: P, design };
   };
   // ---------- 作る画面 ----------
   for (const [tag, vp, mob] of [['make-phone-390x844', { width: 390, height: 844 }, true], ['make-pc-1280x800', { width: 1280, height: 800 }, false]]) {
@@ -48,7 +49,7 @@ const R = {}; const log = (k, v) => { R[k] = v; console.log(k, JSON.stringify(v)
         const f = r.querySelector('.pb-fimg'), l = r.querySelector('.pb-label'), d = r.querySelector('.pb-del');
         const g = (e) => e ? (({ x, y, width, height }) => [x, y, width, height].map(Math.round))(e.getBoundingClientRect()) : null;
         const cs = f && getComputedStyle(f);
-        return { fimg: g(f), label: g(l), del: g(d), radius: cs && cs.borderRadius, bg: cs && cs.backgroundColor, rowH: Math.round(r.getBoundingClientRect().height) };
+        const ci = r.querySelector('.cimg-btn'); const cc = ci && getComputedStyle(ci); return { fimg: g(f), cimg: g(ci), cimgR: cc && cc.borderRadius, cimgBg: cc && cc.backgroundColor, pq: g(r.querySelector('.pb-pq')), label: g(l), del: g(d), radius: cs && cs.borderRadius, bg: cs && cs.backgroundColor, rowH: Math.round(r.getBoundingClientRect().height) };
       })));
       // 乗せた時（PC）
       if (!mob) {
@@ -70,10 +71,10 @@ const R = {}; const log = (k, v) => { R[k] = v; console.log(k, JSON.stringify(v)
     } catch (e) { console.log('MAKEERR', tag, e.message); }
   }
   // ---------- 遊ぶ画面 ----------
-  const startHost = async (vp, mob) => {
+  const startHost = async (vp, mob, design) => {
     const ctx = await b.newContext({ viewport: vp, isMobile: mob, hasTouch: mob });
     const h = await ctx.newPage(); await prep(h);
-    const Q = mk(await pic(h));
+    const Q = mk(await pic(h), design);
     await h.evaluate(([Q]) => { window.open = () => null; window.App.State.currentShowId = 'S'; window.App.Studio.quickStart({ title: 'T', config: { mode: 'buzz', panelOpen: 'done' }, questions: [Q] }); }, [Q]);
     await h.waitForTimeout(1200);
     const room = await h.evaluate(() => window.App.State.currentRoomId);
@@ -97,16 +98,20 @@ const R = {}; const log = (k, v) => { R[k] = v; console.log(k, JSON.stringify(v)
     await h.evaluate(([room, t]) => window.__fakeDb.ref(`rooms/${room}/players/p0`).update({ buzzTime: t, buzzPressAt: t }), [room, t + 50]); await h.waitForTimeout(600);
     await h.evaluate(() => window.App.Studio.pbSelect(4)); await h.waitForTimeout(300);
     await h.evaluate(() => window.App.Studio.pbJudge(true)); await h.waitForTimeout(700);
+    await h.evaluate(([room, t]) => window.__fakeDb.ref(`rooms/${room}/players/p0`).update({ buzzTime: t, buzzPressAt: t }), [room, t + 100]); await h.waitForTimeout(600);
+    await h.evaluate(() => window.App.Studio.pbSelect(7)); await h.waitForTimeout(300);
+    await h.evaluate(() => window.App.Studio.pbJudge(true)); await h.waitForTimeout(700);
     await after('after');
   };
+  for (const [G, D] of [['', { gridRows: 5, gridCols: 2 }], ['sq-', { gridRows: 3, gridCols: 4 }]]) {
   // 司会 390×844
   try {
-    const { h, room } = await startHost({ width: 390, height: 844 }, true);
-    await actions(h, room, async (tag) => { await h.evaluate(() => { const g = document.querySelector('.pbc-grid'); g && g.scrollIntoView({ block: 'center' }); }); await h.waitForTimeout(200); await shot(h, `host-${tag}-390x844`); log(`司会390 ${tag}`, await hostMeasure(h)); });
+    const { h, room } = await startHost({ width: 390, height: 844 }, true, D);
+    await actions(h, room, async (tag) => { await h.evaluate(() => { const g = document.querySelector('.pbc-grid'); g && g.scrollIntoView({ block: 'center' }); }); await h.waitForTimeout(200); await shot(h, `host-${G}${tag}-390x844`); log(`司会390 ${G}${tag}`, await hostMeasure(h)); });
   } catch (e) { console.log('HOSTERR', e.message); }
   // 司会 1280×800 ＋ モニター ＋ 解答者
   try {
-    const { h, room, Q } = await startHost({ width: 1280, height: 800 }, false);
+    const { h, room, Q } = await startHost({ width: 1280, height: 800 }, false, D);
     const m = await b.newPage({ viewport: { width: 1920, height: 1080 } }); await prep(m);
     const sps = [];
     for (const vp of [{ width: 390, height: 844 }, { width: 375, height: 667 }]) { const ctx = await b.newContext({ viewport: vp, isMobile: true, hasTouch: true }); const p = await ctx.newPage(); await prep(p); sps.push([vp, p]); }
@@ -114,7 +119,7 @@ const R = {}; const log = (k, v) => { R[k] = v; console.log(k, JSON.stringify(v)
     const monMeasure = () => m.evaluate(() => [...document.querySelectorAll('.pbv-grid > .pbv-panel')].map(c => {
       const im = c.querySelector('.pbv-fimg'), lab = c.querySelector('.pbv-flab'), pts = c.querySelector('.pbv-pts');
       const cr = c.getBoundingClientRect();
-      if (!im) { const l = c.querySelector('.pbv-label'); return `・${l ? Math.round(parseFloat(getComputedStyle(l).fontSize)) + 'px' : ''}`; }
+      if (!im) { const l = c.querySelector('.pbv-label'), stp = c.querySelector('.pbv-stamp'); let cut = ''; if (l && stp) { const a = l.getBoundingClientRect(), b2 = stp.getBoundingClientRect(); cut = (a.bottom > b2.top + 1 ? ' 字が判に重なる' : '') + (a.top < cr.top + 1 ? ' 字が上で切れる' : '') + (l.scrollHeight > l.clientHeight + 2 ? ' 字が詰まる' : ''); } return `・${l ? Math.round(parseFloat(getComputedStyle(l).fontSize)) + 'px' : ''}${cut}`; }
       const r = im.getBoundingClientRect(); const k = Math.min(r.width / im.naturalWidth, r.height / im.naturalHeight); const dw = im.naturalWidth * k, dh = im.naturalHeight * k;
       const d = { l: r.left + (r.width - dw) / 2, t: r.top + (r.height - dh) / 2 }; d.r = d.l + dw; d.b = d.t + dh;
       const pr = pts && pts.getBoundingClientRect(); const ov = pr && pr.left < d.r && pr.right > d.l && pr.top < d.b && pr.bottom > d.t;
@@ -122,21 +127,21 @@ const R = {}; const log = (k, v) => { R[k] = v; console.log(k, JSON.stringify(v)
     }));
     await actions(h, room, async (tag) => {
       await h.evaluate(() => { const g = document.querySelector('.pbc-grid'); g && g.scrollIntoView({ block: 'center' }); }); await h.waitForTimeout(200);
-      await shot(h, `host-${tag}-1280x800`); log(`司会1280 ${tag}`, await hostMeasure(h));
+      await shot(h, `host-${G}${tag}-1280x800`); log(`司会1280 ${G}${tag}`, await hostMeasure(h));
       const s = await st();
       for (const [w, hh] of [[1920, 1080], [1280, 800]]) {
         await m.setViewportSize({ width: w, height: hh });
         await m.evaluate(([st, Q]) => { const V = window.App.Viewer; window.App.Ui.showView(window.App.Ui.views.viewerMain); V.config = { mode: 'buzz' }; V.questions = [Q]; V.roomId = 'R'; V.render({ step: 'standby', qIndex: 0 }); V.render(st); }, [s, Q]);
         await m.waitForTimeout(900);
-        await shot(m, `mon-${tag}-${w}x${hh}`); log(`モニター${w} ${tag}`, await monMeasure());
+        await shot(m, `mon-${G}${tag}-${w}x${hh}`); log(`モニター${w} ${G}${tag}`, await monMeasure());
       }
       const face = await h.evaluate((room) => window.__fakeDb._get(`rooms/${room}/pbFace`), room);
       for (const [vp, sp] of sps) {
         if (face) await sp.evaluate(([room, face]) => window.__fakeDb.ref(`rooms/${room}/pbFace`).set(face), [room, face]);
         await sp.evaluate(([s, room]) => { myPlayerId = 'p0'; myRoomId = room; window.App.Ui.showView(window.App.Ui.views.playerGame); renderPlayerPanelBoard(s, { name: 'たろう', periodScore: 0, isAlive: true }); }, [s, room]);
         await sp.waitForTimeout(1200);
-        await shot(sp, `phone-${tag}-${vp.width}x${vp.height}`);
-        log(`解答者${vp.width} ${tag}`, await sp.evaluate(() => [...document.querySelectorAll('#player-panelboard .pbp-panel')].map(c => {
+        await shot(sp, `phone-${G}${tag}-${vp.width}x${vp.height}`);
+        log(`解答者${vp.width} ${G}${tag}`, await sp.evaluate(() => [...document.querySelectorAll('#player-panelboard .pbp-panel')].map(c => {
           const im = c.querySelector('.pbp-fimg'), pts = c.querySelector('.pbp-pts'), lab = c.querySelector('.pbp-label');
           if (!im) return `・h${Math.round(c.getBoundingClientRect().height)}`;
           const r = im.getBoundingClientRect(); const k = Math.min(r.width / im.naturalWidth, r.height / im.naturalHeight); const dw = im.naturalWidth * k, dh = im.naturalHeight * k;
@@ -153,8 +158,9 @@ const R = {}; const log = (k, v) => { R[k] = v; console.log(k, JSON.stringify(v)
     await m.addStyleTag({ content: '.pbv-panel.fimgface{padding:0 !important;position:relative}.pbv-panel.fimgface .pbv-fimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.pbv-panel.fimgface .pbv-flab{position:absolute;left:0;right:0;bottom:0;padding:0.4cqh 0;background:rgba(0,0,0,0.6)}' });
     const s0 = await st();
     await m.evaluate(([st, Q]) => { const V = window.App.Viewer; V.render({ step: 'standby', qIndex: 0 }); V.render(st); }, [s0, Q]); await m.waitForTimeout(900);
-    await shot(m, 'mon-cover-1920x1080');
+    await shot(m, `mon-${G}cover-1920x1080`);
   } catch (e) { console.log('PLAYERR', e.message, e.stack); }
+  }
   fs.writeFileSync(`${OUT}/${PRE}report.json`, JSON.stringify(R, null, 1));
   await b.close();
 })();
