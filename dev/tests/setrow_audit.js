@@ -49,7 +49,7 @@ const log = (...a) => console.log(TAG, ...a);
     const press = async (l) => { await h.evaluate((l) => { const x = [...document.querySelectorAll('.qd-ov button')].find(x => x.textContent.trim() === l); if (x) x.click(); else console.log('no', l); }, l); await h.waitForTimeout(500); };
     const step = async () => { await h.evaluate(() => document.getElementById('console-btn-phase-main').click()); await h.waitForTimeout(700); };
     try {
-      await quick('a', true); log(tag, 'lobby1 0人', JSON.stringify(await M())); await shot('01-first-0');
+      await quick("a", true); log(tag, "guide", await h.evaluate(() => (window.App.Data.currentConfig || {}).playerGuide)); log(tag, 'lobby1 0人', JSON.stringify(await M())); await shot('01-first-0');
       await pl(); log(tag, 'lobby1 2人', JSON.stringify(await M())); await shot('02-first');
       await h.evaluate(() => window.scrollTo(0, 9999)); await h.evaluate(() => document.querySelectorAll('#host-control-view *').forEach(e => { if (e.scrollHeight > e.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(e).overflowY)) e.scrollTop = 9999; })); await h.waitForTimeout(250); await shot('03-first-bottom');
       await h.evaluate(() => { window.scrollTo(0, 0); document.querySelectorAll('#host-control-view *').forEach(e => { if (e.scrollTop) e.scrollTop = 0; }); });
