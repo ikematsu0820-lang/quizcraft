@@ -1323,9 +1323,15 @@ body.cs-popping { overflow: hidden; }
 .csp-blk .csp-f > span { flex-basis: 3.4em; white-space: nowrap; }
 .csp-blk .csp-item { flex-direction: row; flex-wrap: wrap; }
 .csp-blk .csp-f { flex: 1 1 100%; }
-.csp-blk :is(.csp-fnum, .csp-fimg, .csp-fchk) { flex: 0 0 auto; }
+.csp-blk :is(.csp-fnum, .csp-fchk) { flex: 0 0 auto; }
 .csp-blk .csp-fnum > input { flex: 0 0 96px; width: 96px; }
-.csp-blk .csp-fimg > span { flex-basis: auto; padding-left: 8px; }
+/* 画像の行は点の下に1行で（前は点の欄の横に詰めて、狭い画面で点の欄が「画像」の字にかぶった 2026-12-30 持ち主） */
+.csp-blk .csp-fimg { align-items: center; }
+.csp-blk .csp-fimg > span { padding-top: 0; }
+/* 見出しの欄の右の画像のボタン（パネルの見出しの画像） */
+.csp-fwimg .csp-fimgb { flex: 0 0 44px; height: 44px; display: grid; place-items: center; padding: 0; background: var(--qc-s2, #1f1f24); border: none; border-radius: 8px; color: var(--cs-sub); overflow: hidden; }
+.csp-fwimg .csp-fimgb svg { width: 20px; height: 20px; }
+.csp-fimgb img { width: 100%; height: 100%; object-fit: cover; }
 .csp-blk .csp-fimg .csp-img { flex-basis: 44px; height: 44px; }
 .csp-blk .csp-fimg .csp-img svg { width: 20px; height: 20px; }
 
