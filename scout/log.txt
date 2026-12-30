@@ -1,0 +1,161 @@
+=== carry_next
+OK  phone 最初のセットの待合室に「このセット」
+OK  phone 引き継ぎ: 誤答者は前のセット（答え直しあり）
+OK  phone 引き継ぎ: ほかの人は前のセット（全員押し直し）
+OK  phone 引き継ぎ: 最初の番号は第11問
+OK  phone 部屋の設定にも
+OK  phone 部屋の status.qNumBase
+OK  phone 待合室の行
+OK  phone 始めるボタン
+OK  phone 保存した後半のルールは書き換えない
+OK  phone 最初の番号を第1問に
+OK  phone status.qNumBase を消す
+OK  phone 前のセットの続きに戻す
+OK  phone 誤答者を答え直しなしに
+OK  phone ほかの人を押した順のままに
+OK  phone 番号の札は第11問
+phone 司会の上の帯: 
+OK  phone 答え直しあり: 誤答の後にもう一度解答権
+OK  phone 0点から: 番号は第1問・ルールは保存したもの
+OK  phone 択一へ引き継ぎ: 行は最初の番号だけ（第6問）
+OK  pc 最初のセットの待合室に「このセット」
+OK  pc 引き継ぎ: 誤答者は前のセット（答え直しあり）
+OK  pc 引き継ぎ: ほかの人は前のセット（全員押し直し）
+OK  pc 引き継ぎ: 最初の番号は第11問
+OK  pc 部屋の設定にも
+OK  pc 部屋の status.qNumBase
+OK  pc 待合室の行
+OK  pc 始めるボタン
+OK  pc 保存した後半のルールは書き換えない
+OK  pc 最初の番号を第1問に
+OK  pc status.qNumBase を消す
+OK  pc 前のセットの続きに戻す
+OK  pc 誤答者を答え直しなしに
+OK  pc ほかの人を押した順のままに
+OK  pc 番号の札は第11問
+pc 司会の上の帯: 
+OK  pc 答え直しあり: 誤答の後にもう一度解答権
+OK  pc 0点から: 番号は第1問・ルールは保存したもの
+OK  pc 択一へ引き継ぎ: 行は最初の番号だけ（第6問）
+carry next all ok
+=== switch_set
+switch button visible: true
+status: {"step":"standby","programTitle":"次のクイズを準備しています"} | view saved: true
+after switch: CHF3ET セットB | same room: true | player kept: {"name":"たろう","periodScore":3,"isAlive":true}
+=== lobby_look
+code overflow: 135 / 198
+=== lobby_title
+node:internal/process/promises:391
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:8765/index.html
+Call log:
+  - navigating to "http://127.0.0.1:8765/index.html", waiting until "load"
+
+    at /home/runner/work/quizcraft/quizcraft/dev/tests/lobby_title.js:7:310 {
+  log: [
+    '  - navigating to "http://127.0.0.1:8765/index.html", waiting until "load"'
+  ],
+  name: 'Error'
+}
+
+Node.js v20.20.2
+EXIT 1
+=== host_lobby
+status.playerMonitor = true
+=== game_switch_flow
+node:internal/process/promises:391
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:8765/index.html
+Call log:
+  - navigating to "http://127.0.0.1:8765/index.html", waiting until "load"
+
+    at /home/runner/work/quizcraft/quizcraft/dev/tests/game_switch_flow.js:17:11 {
+  log: [
+    '  - navigating to "http://127.0.0.1:8765/index.html", waiting until "load"'
+  ],
+  name: 'Error'
+}
+
+Node.js v20.20.2
+EXIT 1
+=== ci
+OK  rehearsal_count
+OK  hb_turn
+OK  item_pop
+OK  pop_kb_fit
+OK  game_pop
+OK  saved_smooth
+OK  card_grid
+OK  card_one_tap
+OK  near_reveal
+OK  card_monitor
+OK  monitor_grow
+OK  player_pc
+OK  player_color
+OK  hb_sort_look
+OK  rank_pick
+OK  sort_slot_undo
+OK  rank_rules_live
+OK  rank_bet
+OK  rank_bet
+OK  rank_desk
+OK  rank_keiba
+OK  rank_rl
+OK  rank_order
+OK  rl_reveal
+OK  ox_labels
+OK  choice_img_only
+OK  copy_name
+OK  folder_pick
+OK  img_button
+OK  choice_img_place
+OK  player_cols
+OK  save_btn
+OK  answer_wrap
+OK  time_rules
+OK  panel_board_rows
+OK  card_rules
+OK  card_rules
+OK  host_final
+OK  lite_pages
+OK  written_space
+OK  early_correct_btn
+OK  early_correct_btn
+OK  choice_change_btn
+OK  turn_back_auto
+OK  sw_offline
+OK  sound_builtin_files
+OK  sound_per_set
+OK  sound_look
+OK  hover_guard
+OK  design_sizes
+OK  qphoto_size
+OK  linebreak
+OK  list_keep_pos
+OK  pc_thumb
+OK  set_send
+OK  send_pick
+OK  rehearsal_back
+OK  saved_new_set
+OK  carry_next
+OK  monitor_pair
+important: 1730（上限 1730）
+sizeOff: 98（上限 98）
+heavy: 109（上限 109）
+universal: 9（上限 9）
+popup: 0（上限 0）
+emoji: 0（上限 0）
+oldWord: 0（上限 0）
+please: 40（上限 40）
+can: 5（上限 5）
+polite: 55（上限 55）
+long: 26（上限 26）
+lineBtn: 59（上限 59）
+dashed: 12（上限 12）
+leftLine: 0（上限 0）
+grad: 67（上限 67）
+dupSel: 97（上限 97）
