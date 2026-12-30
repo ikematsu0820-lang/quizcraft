@@ -1,0 +1,41 @@
+create pc free Shift+Enter 値="M!LKのシングル曲\n好きすぎて滅/爆裂愛してる"
+create pc free Enter→ grow-ta ans-ta
+create pc panel 問題付き=なし 問題の欄=2
+create pc panel_quiz Shift+Enter 値="M!LKのシングル曲\n好きすぎて滅/爆裂愛してる"
+create pc panel_quiz Enter→ pb-answer grow-ta
+create sp free 浮いた欄=なし
+create sp free Enterのあと 浮いた欄=閉じた 次=is-phone cm-creator-active cs-on 値=""
+create sp panel 問題付き=なし 問題の欄=0
+create sp panel_quiz 浮いた欄=なし
+create sp panel_quiz Enterのあと 浮いた欄=閉じた 次=is-phone cm-creator-active cs-on cs-lo 値=""
+free host 390x844: console-card-correct ws=normal 改行=消える 行≈2 字=16px
+free host 1280x800: console-card-correct ws=normal 改行=消える 行≈2 字=16px
+free pl 390x844: なし
+free pl 375x667: なし
+free pl 1280x800: なし
+free mon 1280x800: q-area ws=pre-wrap 改行=守る 行≈4 字=65px
+free mon 1920x1080: q-area ws=pre-wrap 改行=守る 行≈4 字=97px
+space mon 1280x800: q-area ws=pre-wrap 改行=消える 行≈4 字=65px
+space mon 1920x1080: q-area ws=pre-wrap 改行=消える 行≈4 字=97px
+three host 390x844: console-card-question ws=normal 改行=消える 行≈5 字=16px
+three host 1280x800: console-card-question ws=normal 改行=消える 行≈3 字=16px
+three pl 390x844: なし
+three pl 375x667: なし
+three pl 1280x800: なし
+three mon 1280x800: q-area ws=pre-wrap 改行=守る 行≈7 字=47px
+three mon 1920x1080: q-area ws=pre-wrap 改行=守る 行≈7 字=70px
+choice host 390x844: console-card-question ws=normal 改行=消える 行≈2 字=16px
+choice host 1280x800: console-card-question ws=normal 改行=消える 行≈1 字=16px
+choice pl 390x844: なし
+choice pl 375x667: なし
+choice pl 1280x800: なし
+choice mon 1280x800: q-area ws=pre-wrap 改行=守る 行≈4 字=39px
+choice mon 1920x1080: q-area ws=pre-wrap 改行=守る 行≈4 字=59px
+panel 選ぶ sel=0 | ボタン 
+panel host 390x844: pbc-pq ws=normal 改行=消える 行≈2 字=16px
+panel host 1280x800: pbc-pq ws=normal 改行=消える 行≈1 字=16px
+panel pl 390x844: pbp-q ws=normal 改行=消える 行≈4 字=17px
+panel pl 375x667: pbp-q ws=normal 改行=消える 行≈4 字=17px
+panel pl 1280x800: pbp-q ws=normal 改行=消える 行≈3 字=17px
+panel mon 1280x800: pbv-qtext ws=normal 改行=消える 行≈2 字=86px
+panel mon 1920x1080: pbv-qtext ws=normal 改行=消える 行≈2 字=130px
