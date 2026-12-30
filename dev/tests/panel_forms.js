@@ -76,7 +76,7 @@ const SAY = ['トヨタ', 'ソニー', 'ホンダ', '日立', 'ユニクロ', '�
         const pr = p.getBoundingClientRect();
         p.querySelectorAll('.pbv-label, .pbv-ans, .pbv-sub').forEach(el => {
           const r = el.getBoundingClientRect();
-          if ((el.clientHeight && el.scrollHeight > el.clientHeight + 2) || r.bottom > pr.bottom + 1 || r.top < pr.top - 1 || r.right > pr.right + 1 || r.left < pr.left - 1) cut.push(`${i + 1}:${el.className.split(' ')[0]}`);
+          if ((getComputedStyle(el).overflowY !== 'visible' && el.clientHeight && el.scrollHeight > el.clientHeight + 2) || r.bottom > pr.bottom + 1 || r.top < pr.top - 1 || r.right > pr.right + 1 || r.left < pr.left - 1) cut.push(`${i + 1}:${el.className.split(' ')[0]}`);
         });
         const no = p.querySelector('.pbv-no'), lab = p.querySelector('.pbv-label, .pbv-ans');
         if (no && lab) { const a = no.getBoundingClientRect(), c = lab.getBoundingClientRect(); if (a.right > c.left + 1 && a.bottom > c.top + 1 && a.left < c.right && a.top < c.bottom) cut.push(`${i + 1}:札が重なる`); }
