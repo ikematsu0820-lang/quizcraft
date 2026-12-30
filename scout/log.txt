@@ -1,0 +1,19 @@
+=== carry_shots
+phone next conf {"periodTitle":"年末クイズ 早押し後半","buzzPenalty":"otetski"}
+pc next conf {"periodTitle":"年末クイズ 早押し後半","buzzPenalty":"otetski"}
+important: 1730（上限 1730）
+sizeOff: 98（上限 98）
+heavy: 109（上限 109）
+universal: 9（上限 9）
+popup: 0（上限 0）
+emoji: 0（上限 0）
+oldWord: 0（上限 0）
+please: 40（上限 40）
+can: 5（上限 5）
+polite: 55（上限 55）
+long: 26（上限 26）
+lineBtn: 59（上限 59）
+dashed: 12（上限 12）
+leftLine: 0（上限 0）
+grad: 67（上限 67）
+dupSel: 97（上限 97）
