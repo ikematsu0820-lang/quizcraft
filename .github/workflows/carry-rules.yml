@@ -1,0 +1,44 @@
+# 作業用（dev・main には入れない）: 引き継ぎの確かめ。結果を claude/out-<sha> に戻す
+name: Carry rules check
+on:
+  push:
+    branches: ['claude/carry-rules']
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Playwright を入れる
+        run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: 動かす
+        env:
+          PLAYWRIGHT: playwright
+        run: |
+          mkdir -p dev/tests/out
+          : > dev/tests/out/log.txt
+          for t in $(cat .cr-tests 2>/dev/null || echo carry_rules); do
+            echo "=== $t" >> dev/tests/out/log.txt
+            timeout 400 node dev/tests/$t.js >> dev/tests/out/log.txt 2>&1 || echo "EXIT $?" >> dev/tests/out/log.txt
+          done
+          if [ -f .cr-ci ]; then echo "=== ci" >> dev/tests/out/log.txt; bash dev/tests/ci.sh >> dev/tests/out/ci.txt 2>&1 || echo "CI EXIT $?" >> dev/tests/out/log.txt; tail -60 dev/tests/out/ci.txt >> dev/tests/out/log.txt; fi
+          node dev/tests/style_guard.js >> dev/tests/out/log.txt 2>&1 || true
+          node dev/tests/ui_guard.js >> dev/tests/out/log.txt 2>&1 || true
+      - name: 結果を出す
+        if: always()
+        run: cat dev/tests/out/log.txt || true
+      - name: 戻す
+        if: always()
+        run: |
+          mkdir -p scout && (cp dev/tests/out/log.txt dev/tests/out/ci.txt scout/ 2>/dev/null || true); cp dev/tests/out/cr-*.png scout/ 2>/dev/null || true
+          git config user.name "carry-rules" && git config user.email "carry-rules@users.noreply.github.com"
+          git checkout --orphan "scout-${GITHUB_SHA::7}"
+          git rm -rq --cached . && git add scout && git commit -qm "carry rules ${GITHUB_SHA::7}"
+          git push -q origin "HEAD:refs/heads/claude/out-${GITHUB_SHA::7}"
