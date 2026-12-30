@@ -21,8 +21,8 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   const s0 = await step();
   await btn(/第1問|開始/).dblclick(); await p.waitForTimeout(1500);
   out.push(`ダブルクリック: ${s0}→${await step()}`);
-  await btn(/問題を表示/).click(); await p.waitForTimeout(700);
-  await btn(/問題を表示/).click({ timeout: 1500 }).catch(() => {});
+  await btn(/問題を表示|早押しを出す/).click(); await p.waitForTimeout(700);
+  await btn(/問題を表示|早押しを出す/).click({ timeout: 1500 }).catch(() => {});
   await p.waitForTimeout(1200);
   out.push(`ゆっくり: ${await step()}`);
   // 1つ目のヒントは問題を読んだ後に自動では開かない（手動）。ダブルクリックで1つだけ
