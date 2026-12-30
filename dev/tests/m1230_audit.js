@@ -74,11 +74,12 @@ const measure = () => {
         let acted = '';
         if (pf) acted = await pf.evaluate(() => {
           const bz = document.getElementById('player-buzz-btn');
-          if (bz && bz.offsetParent && !bz.disabled && !bz.classList.contains('pl-lit') && !bz.classList.contains('pad-off') && !window.__bz) { window.__bz = true; bz.click(); return 'buzz'; }
+          if (bz && bz.offsetParent && !bz.disabled && !bz.classList.contains('pl-lit') && !bz.classList.contains('pad-off') && !bz.classList.contains('pad-queue') && !window.__bz) { bz.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: 10, clientY: 10 })); if (bz.classList.contains('pl-lit')) { window.__bz = true; return 'buzz'; } return 'try'; }
           const pc = [...document.querySelectorAll('#player-panelboard .pbp-panel')].find(x => x.offsetParent && !x.disabled && !x.classList.contains('sel'));
           if (pc && !window.__pk) { window.__pk = true; pc.click(); return 'panel'; }
           return '';
         }).catch(() => '');
+        if (acted === 'try') { await p.waitForTimeout(500); acted = await pf.evaluate(() => { const bz = document.getElementById('player-buzz-btn'); if (bz && bz.classList.contains('pl-lit')) { window.__bz = true; return 'buzz'; } return ''; }).catch(() => ''); }
         if (acted) await p.waitForTimeout(600);
         const bar = await p.evaluate(() => [...document.querySelectorAll('#trial-ov .tr-b')].map(x => x.textContent.trim()).join(' / ') + ' | ' + ((document.querySelector('#trial-ov .tr-hint') || {}).textContent || ''));
         if (bar !== lastSig || acted) {
