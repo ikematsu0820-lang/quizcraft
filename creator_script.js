@@ -71,6 +71,8 @@ App.CreatorScript = {
                 <div class="cs-qwrap">
                     <textarea class="cs-q" rows="1" enterkeyhint="next" placeholder="問題文"></textarea>
                     <!-- 問題の画像・見出しは問題文の横の「…」から（2026-12-11 全形式でそろえた） -->
+                    <!-- 問題文の改行（書いている間だけ。Enter は今どおり正解の欄へ — 2026-12-30 持ち主） -->
+                    <button type="button" class="cs-qbr" tabindex="-1">改行</button>
                     <button type="button" class="cs-qmore" aria-label="問題文の画像・見出し">${I('dots')}</button>
                 </div>
                 <div class="cs-qimg hidden"></div>
@@ -203,6 +205,7 @@ App.CreatorScript = {
         });
         $('.cs-ins').onclick = () => this.insertAfter();
         $('.cs-qmore').onclick = () => this.qMenu();
+        this.lineBreakBtn($('.cs-qbr'), $('.cs-qwrap'), '.cs-q');
         $('.cs-sheet-bg').onclick = () => this.closeSheet();
         $('.cs-sheet-ok').onclick = () => this.closeSheet();
         $('.cs-undo button').onclick = () => this.undoDelete();
@@ -510,6 +513,30 @@ App.CreatorScript = {
         if (pad) pad.style.height = (h + 24 + (fab ? fab.offsetHeight + 14 : 0)) + 'px';
         document.documentElement.style.setProperty('--cs-comp-h', h + 'px');
     },
+    // 問題文の改行のボタン（スマホ — 2026-12-30 持ち主「改行できるといいんだけど」）
+    //   Enter は今どおり次の欄へ進むので、改行はこのボタンで入れる。書いている間だけ見せる（場所は空けたまま visibility で）。
+    //   押しても欄から焦点を外さない（キーボードを閉じない）。scope の中で sel に合う欄に焦点がある間だけ押せる
+    lineBreakBtn: function (btn, scope, sel) {
+        if (!btn || !scope || btn._br) return;
+        btn._br = true;
+        let last = null, done = 0;
+        const sync = () => { const a = document.activeElement; const on = !!(a && a.matches && a.matches(sel) && scope.contains(a)); if (on) last = a; btn.classList.toggle('on', on); };
+        scope.addEventListener('focusin', sync);
+        scope.addEventListener('focusout', () => setTimeout(sync, 0));
+        const put = () => {
+            const t = last && last.isConnected ? last : null;
+            if (!t) return;
+            const a = t.selectionStart ?? t.value.length, b = t.selectionEnd ?? a;
+            t.setRangeText('\n', a, b, 'end');
+            t.dispatchEvent(new Event('input', { bubbles: true }));
+            t.focus({ preventScroll: true });
+        };
+        btn.addEventListener('pointerdown', (e) => { e.preventDefault(); done = Date.now(); put(); });
+        btn.addEventListener('mousedown', (e) => e.preventDefault());
+        btn.addEventListener('click', (e) => { e.preventDefault(); if (Date.now() - done > 600) put(); });
+        sync();
+    },
+
     autoGrow: function () {
         const t = document.querySelector('#cs-screen .cs-q');
         if (!t) return;
@@ -1038,7 +1065,7 @@ App.CreatorScript = {
         ov.id = 'cs-pop';
         ov.innerHTML = `
             <div class="csp-card" role="dialog" aria-modal="true" aria-label="${no}">
-                <div class="csp-head"><b>${no}</b><span class="csp-sec">${sec === 'q' ? '問題文' : sec === 'ans' ? '正解' : P.name}</span><button type="button" class="csp-done">完了</button></div>
+                <div class="csp-head"><b>${no}</b><span class="csp-sec">${sec === 'q' ? '問題文' : sec === 'ans' ? '正解' : P.name}</span>${sec === 'q' ? '<button type="button" class="csp-br" tabindex="-1">改行</button>' : ''}<button type="button" class="csp-done">完了</button></div>
                 <div class="csp-body">
                     <div class="csp-qrow"><textarea class="csp-q" rows="2" enterkeyhint="next" placeholder="${this.esc(qPh)}">${this.esc(qText)}</textarea>${document.querySelector('#creator-monitor-q-area .qimg-pick') ? `<button type="button" class="csp-qimg" aria-label="問題の画像">${I('image')}</button>` : ''}</div>
                     <div class="csp-hints"></div>
@@ -1127,6 +1154,7 @@ App.CreatorScript = {
         hints.forEach(row);
         number();
         if (sec === 'hint') ov.querySelector('.csp-add').onclick = () => { const r = row({ t: '', img: null, src: null }); number(); grow(r.querySelector('textarea')); r.querySelector('textarea').focus(); };
+        if (sec === 'q') { this.lineBreakBtn(ov.querySelector('.csp-br'), ov, '.csp-q'); const qa = ov.querySelector('.csp-q'); qa.addEventListener('input', () => { if (qa.scrollHeight > qa.clientHeight) grow(qa); }); }
         if (sec === 'q') ov.querySelector('.csp-q').onkeydown = (e) => {
             if (e.key !== 'Enter' || ime(e)) return;
             e.preventDefault();
@@ -1279,17 +1307,19 @@ App.CreatorScript = {
             // 画像はそれぞれの欄の右に: 見出しの画像（マスの表）・問題の画像（選んだ時の問題の枠）
             const fb = f.sel === '.pb-label' && items[i] && items[i].canF ? `<button type="button" class="csp-fimgb" data-i="${i}" aria-label="見出しの画像"></button>`
                 : f.sel === '.pb-pq' && items[i] && items[i].canImg ? `<button type="button" class="csp-img" data-i="${i}" aria-label="問題の画像"></button>` : '';
-            return `<label class="csp-f${fb ? ' csp-fwimg' : ''}"><span>${this.esc(f.label)}</span><textarea rows="1" ${id} enterkeyhint="next" placeholder="${this.esc(f.el.placeholder || '')}">${this.esc(f.el.value)}</textarea>${fb}</label>`;
+            const isQ = f.sel === '.pb-pq' || f.sel === '.pbq-q'; // 問題文だけ改行できる（見出し・正解は1行 — 2026-12-30 持ち主）
+            return `<label class="csp-f${fb ? ' csp-fwimg' : ''}"><span>${this.esc(f.label)}</span><textarea rows="1" ${id}${isQ ? ' data-q="1"' : ''} enterkeyhint="next" placeholder="${this.esc(f.el.placeholder || '')}">${this.esc(f.el.value)}</textarea>${fb}</label>`;
         };
         ov.innerHTML = `
             <div class="csp-card" role="dialog" aria-modal="true" aria-label="${this.esc(spec.name)}">
-                <div class="csp-head"><b>${this.esc(spec.name)}</b><span class="csp-sec">${rows.length}</span><button type="button" class="csp-done">完了</button></div>
+                <div class="csp-head"><b>${this.esc(spec.name)}</b><span class="csp-sec">${rows.length}</span>${spec.fields.some(([sel]) => sel === '.pb-pq' || sel === '.pbq-q') ? '<button type="button" class="csp-br" tabindex="-1">改行</button>' : ''}<button type="button" class="csp-done">完了</button></div>
                 ${this.miniMap(rows.length, this.gridColsOf(scope), at)}
                 <div class="csp-body csp-items">
                     ${items.map((it, i) => `<div class="csp-blk${i === at ? ' on' : ''}" data-i="${i}"><div class="csp-bno">${this.esc(it.no || i + 1)}</div><div class="csp-item">${it.fields.map((f, k) => fieldHtml(f, i, k)).join('')}${it.canImg && !it.fields.some(f => f.sel === '.pb-pq') ? `<div class="csp-f csp-fimg"><span>画像</span><button type="button" class="csp-img" data-i="${i}" aria-label="画像"></button></div>` : ''}</div></div>`).join('')}
                 </div>
             </div>`;
         const grow = (ta) => { if (ta.tagName !== 'TEXTAREA') return; ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; };
+        this.lineBreakBtn(ov.querySelector('.csp-br'), ov, 'textarea[data-q]');
         const texts = [...ov.querySelectorAll('textarea[data-k], input[type="number"][data-k]')];
         texts.forEach((el, n) => {
             el.addEventListener('input', () => grow(el));
@@ -1335,7 +1365,7 @@ App.CreatorScript = {
                 if (!f) return;
                 const src = f.el;
                 if (src.type === 'checkbox') { if (src.checked !== el.checked) { src.checked = el.checked; src.dispatchEvent(new Event('change', { bubbles: true })); } return; }
-                const v = src.type === 'number' ? el.value : el.value.replace(/\n/g, ' ');
+                const v = src.type === 'number' || el.dataset.q ? el.value : el.value.replace(/\n/g, ' ');
                 if (src.value !== v) { src.value = v; src.dispatchEvent(new Event('input', { bubbles: true })); src.dispatchEvent(new Event('change', { bubbles: true })); }
             });
             items.forEach(it => {

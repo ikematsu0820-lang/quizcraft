@@ -118,7 +118,7 @@ App.CreatorDesktop = {
         const top = document.createElement('div');
         top.id = 'cp-top-actions';
         top.innerHTML = `
-            <span class="cp-keys" tabindex="0" aria-label="キー操作">?<span class="cp-keys-tip" role="tooltip"><span>Enter：次の欄・最後の欄で追加</span><span>Shift + Enter：改行</span><span>Ctrl / ⌘ + S：保存</span></span></span>
+            <span class="cp-keys" tabindex="0" aria-label="キー操作">?<span class="cp-keys-tip" role="tooltip"><span>Enter：次の欄・最後の欄で追加</span><span>Shift + Enter：問題文の改行</span><span>Ctrl / ⌘ + S：保存</span></span></span>
             <button type="button" id="cp-preview-btn" class="cp-preview-btn">再生</button>
             <button type="button" id="cp-rehearsal-btn" class="cp-preview-btn">リハーサル</button>`;
         if (header) header.appendChild(top);

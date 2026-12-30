@@ -128,10 +128,10 @@
 /* 問題を出している間は、後ろの盤を隠す（選んだマスの印が枠の外にのぞいた）。場所はそのまま */
 .pbv:has(> .pbv-qcard:not(.mini)) > :is(.pbv-grid, .pbv-legend) { visibility: hidden; }
 @keyframes pbvQIn { from { transform: scale(0.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-.pbv-qtext { color: inherit; font-weight: 900; font-size: 9.5cqh; line-height: 1.35; text-align: center; text-shadow: 0 0.3cqh 0.6cqh rgba(0,0,0,0.6); word-break: break-word; }
+.pbv-qtext { color: inherit; font-weight: 900; font-size: 9.5cqh; line-height: 1.35; text-align: center; text-shadow: 0 0.3cqh 0.6cqh rgba(0,0,0,0.6); word-break: break-word; white-space: pre-line; } /* 問題文の改行はそのまま（2026-12-30 持ち主） */
 /* 不正解のあと（同じ問題で次の人が答える）は、盤面を隠さないよう上の題の帯に縮める */
 .pbv-qcard.mini { top: 3cqh; bottom: auto; left: 4%; right: 4%; flex-direction: row; justify-content: flex-start; align-items: center; gap: 2cqw; padding: 1.4cqh 2.4cqw; animation: none; background: rgba(10, 20, 48, 0.94); color: #fff; }
-.pbv-qcard.mini .pbv-qtext { font-size: 3.6cqh; text-align: left; }
+.pbv-qcard.mini .pbv-qtext { font-size: 3.6cqh; text-align: left; white-space: normal; } /* 不正解のあとの帯は改行を空白にして1かたまり */
 .pbv-qcard.mini.hasimg > .qimg-slot { display: none; }
 /* 問題の写真（POLICY）: ふつうの問題と同じ入れ物（style_common.css .qimg-slot）で、縦横の比はそのまま・切らない・小さい絵も引き伸ばす・角も同じ。
  *   文があれば枠の半分、画像だけは枠いっぱい（2026-12-29 持ち主 おすすめどおり）
@@ -147,7 +147,7 @@
 .pbp-theme { background: rgba(255,255,255,0.96); color: #1f2937; border-radius: 14px; padding: 8px 14px; font-weight: 900; text-align: center; box-shadow: 0 6px 18px rgba(30,27,75,0.3); }
 .pbp-status { text-align: center; font-weight: 900; color: #fff; padding: 6px 10px; border-radius: 12px; background: rgba(255,255,255,0.16); }
 .pbp-status small { display: block; font-weight: bold; opacity: 0.9; font-size: 0.8em; margin-top: 2px; }
-.pbp-q { background: #0f1d44; border: 2px solid #fbbf24; color: #fff; border-radius: 12px; padding: 8px 12px; font-weight: 900; font-size: 1.05em; line-height: 1.4; }
+.pbp-q { background: #0f1d44; border: 2px solid #fbbf24; color: #fff; border-radius: 12px; padding: 8px 12px; font-weight: 900; font-size: 1.05em; line-height: 1.4; white-space: pre-line; }
 .pbp-q b { display: block; color: #fbbf24; font-size: 0.8em; margin-bottom: 2px; }
 .pbp-status.mine { background: #fbbf24; color: #1f2937; }
 .pbp-res { text-align: center; font-weight: 500; font-size: 1.3em; color: #fff; padding: 8px 10px; border-radius: 12px; margin-bottom: 6px; }

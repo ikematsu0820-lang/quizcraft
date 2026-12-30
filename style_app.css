@@ -389,9 +389,14 @@ body.cs-kb .cs-composer { padding-bottom: 8px; }
 #cs-screen .cs-q, #cs-screen .cs-a { padding-left: var(--cs-in-pad, 0) !important; padding-right: var(--cs-pad-r, var(--cs-in-pad, 0)) !important; }
 /* 問題文の横の「…」（問題の画像・見出し）— 2026-12-11 全形式でそろえた */
 .cs-qwrap { position: relative; }
-#cs-screen .cs-qwrap .cs-q { --cs-pad-r: calc(var(--cs-in-pad, 0px) + 38px); }
+#cs-screen .cs-qwrap .cs-q { --cs-pad-r: calc(var(--cs-in-pad, 0px) + 84px); } /* 「改行」と「…」の分 */
 .cs-qmore { position: absolute; top: 4px; right: 0; width: 40px; height: 40px; min-height: 0; padding: 0; display: flex; align-items: center; justify-content: center; background: none; border: none; border-radius: 8px; color: var(--cs-sub); cursor: pointer; }
 .cs-qmore:active { background: rgba(255, 255, 255, 0.06); }
+/* 問題文の改行（書いている間だけ。場所は空けたまま — 2026-12-30 持ち主） */
+.cs-qbr { position: absolute; top: 4px; right: 40px; height: 40px; min-height: 0; padding: 0 8px; display: flex; align-items: center; background: none; border: none; border-radius: 8px; color: var(--cs-sub); font: 400 var(--fs-sm) var(--cs-body); visibility: hidden; }
+.cs-qbr.on, .csp-head .csp-br.on { visibility: visible; }
+.cs-qbr:active { background: rgba(255, 255, 255, 0.06); }
+.csp-head .csp-br { visibility: hidden; }
 .cs-qimg img { display: block; max-width: 100%; max-height: 160px; margin: 2px 0 8px; border-radius: 6px; object-fit: contain; cursor: pointer; }
 .q-more { display: none; }
 #creator-view.cm-on.cm-edit #creator-monitor-q-area { position: relative; }

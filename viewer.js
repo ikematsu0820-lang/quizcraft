@@ -578,9 +578,12 @@ window.App.Viewer = {
         const paint = () => {
             if (!area.isConnected) return false;
             // 発表など問題が終わった後は全部出して、押した所の「／」だけ残す
-            const n = live ? Math.min(full.length, posAt(tw.pausedAt !== null ? tw.pausedAt : now())) : full.length;
+            // 改行は1字に数えない（改行の所で止まって見えないように — 2026-12-30 持ち主）。k 字読んだ所 → full の中の位置
+            const chars = full.replace(/\n/g, '').length;
+            const at = (k) => { for (let i = 0, c = 0; i < full.length; i++) { if (full[i] === '\n') continue; if (c === k) return i; c++; } return full.length; };
+            const n = at(live ? Math.min(chars, posAt(tw.pausedAt !== null ? tw.pausedAt : now())) : chars);
             let html = '', last = 0;
-            tw.marks.filter(m => m <= n).sort((a, b) => a - b).forEach((m, i, arr) => {
+            tw.marks.map(at).filter(m => m <= n).sort((a, b) => a - b).forEach((m, i, arr) => {
                 html += esc(full.slice(last, m)) + `<span class="tw-slash${i === arr.length - 1 && tw.pausedAt !== null ? ' now' : ''}">／</span>`;
                 last = m;
             });

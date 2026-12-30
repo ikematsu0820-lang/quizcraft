@@ -6057,7 +6057,7 @@ App.Studio = {
         const rc = App.Data.currentConfig || {};
         const rq = App.Data.studioQuestions[App.State.currentQIndex] || {};
         if (!(opt && opt.afterRead) && tc.on && tc.kind !== 'personal' && rc.mode === 'buzz' && Number(rc.typeCps) > 0 && /^free/.test(rq.type || '') && !this.readAloudOn(rq)) {
-            const readMs = Math.ceil(String(rq.q || '').length / Number(rc.typeCps) * 1000);
+            const readMs = Math.ceil(String(rq.q || '').replace(/\n/g, '').length / Number(rc.typeCps) * 1000); // 改行は1字に数えない（モニターの文字送りと同じ）
             if (readMs > 0) {
                 this._readWait = { roomId, remain: readMs, startLocal: Date.now(), running: true, q: App.State.currentQIndex };
                 this._armRead();
