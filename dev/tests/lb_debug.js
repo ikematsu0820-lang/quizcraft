@@ -1,0 +1,21 @@
+const path = require('path'); const fs = require('fs');
+const APP = 'http://127.0.0.1:8765/index.html';
+const { chromium } = require('playwright');
+(async () => {
+  const b = await chromium.launch();
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  await ctx.addInitScript({ path: path.resolve(__dirname, '../fakefb.js') });
+  await ctx.route(/gstatic|googleapis\.com\/(?!css)|jsdelivr/, r => r.abort());
+  const p = await ctx.newPage(); p.on('pageerror', e => console.log('ERR', e.message));
+  await p.goto(APP); await p.waitForTimeout(800);
+  await p.evaluate(() => { window.App.State.currentShowId = 'U1'; window.App.Ui.showView(window.App.Ui.views.selectType); });
+  await p.evaluate(() => document.querySelector('#select-type-view .type-select-card[data-type="free"]').click()); await p.waitForTimeout(300);
+  await p.evaluate(() => document.querySelector('#ps-overlay .ps-go').click()); await p.waitForTimeout(700);
+  await p.click('#cs-screen .cs-new'); await p.waitForTimeout(400);
+  const st = (t) => p.evaluate((t) => { const bs = [...document.querySelectorAll('.cs-qbr')]; const a = document.activeElement; return `${t}: n=${bs.length} cls=${bs.map(x => x.className + '/' + getComputedStyle(x).visibility).join(',')} act=${a.className} inWrap=${!!a.closest('.cs-qwrap')}`; }, t);
+  await p.focus('#cs-screen .cs-q'); console.log(await st('focus'));
+  await p.keyboard.type('一行目'); await p.click('#cs-screen .cs-qbr'); console.log(await st('click'));
+  await p.keyboard.press('Enter'); await p.waitForTimeout(150); console.log(await st('enter'));
+  await p.evaluate(() => document.querySelector('#cs-screen .cs-a').blur()); await p.waitForTimeout(100); console.log(await st('blur'));
+  await b.close();
+})();

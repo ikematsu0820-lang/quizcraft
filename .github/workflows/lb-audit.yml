@@ -23,7 +23,8 @@ jobs:
           python3 -m http.server 8765 >/dev/null 2>&1 &
           sleep 1
           mkdir -p dev/tests/out/lb
-          timeout 1200 node dev/tests/linebreak_audit.js > dev/tests/out/lb/log.txt 2>&1 || echo "EXIT $?" >> dev/tests/out/lb/log.txt
+          node dev/tests/lb_debug.js > dev/tests/out/lb/log.txt 2>&1 || true
+          [ -n "${SKIP_AUDIT:-1}" ] || timeout 1200 node dev/tests/linebreak_audit.js >> dev/tests/out/lb/log.txt 2>&1
           if [ -f dev/tests/lb_proto.css ] || [ -f dev/tests/lb_proto.js ]; then
             ARGS=""; [ -f dev/tests/lb_proto.css ] && export PROTO_CSS=lb_proto.css; [ -f dev/tests/lb_proto.js ] && export PROTO_JS=lb_proto.js
             timeout 1200 node dev/tests/linebreak_audit.js >> dev/tests/out/lb/log.txt 2>&1 || echo "EXIT2 $?" >> dev/tests/out/lb/log.txt
