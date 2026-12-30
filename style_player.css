@@ -2356,7 +2356,8 @@ body.pl-mon #player-lobby-msg .pl-lobby-lamp { margin-top: 20px; }
     #player-panelboard .pbs-top { width: 48%; }
     #player-panelboard .pbs-map { width: min(100%, 70vh); }
     /* まだ1つも開いていない間は右の一覧が空なので、マス目を真ん中に（前は左に寄って右が空いた 2026-12-30 朝） */
-    #player-panelboard .pbs-wrap:not(:has(.pbs-row)) .pbs-top { width: 100%; }
+    #player-panelboard .pbs-wrap:not(:has(.pbs-row)) { justify-content: center; }
+    #player-panelboard .pbs-wrap:not(:has(.pbs-row)) .pbs-list { display: none; }
 }
 
 /* 結果の行の〇✕（2026-12-25 朝） */
