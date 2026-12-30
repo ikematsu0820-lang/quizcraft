@@ -1,0 +1,46 @@
+# 作業用（dev・main には入れない）: 並べ替えの司会者の正解の欄の記号（今の dev と案）→ claude/out-<sha>
+name: Sort key check
+on:
+  push:
+    branches: ['claude/sort-key']
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Playwright を入れる
+        run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: 動かす
+        env:
+          PLAYWRIGHT: ${{ github.workspace }}/node_modules/playwright
+        run: |
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          sleep 1
+          mkdir -p dev/tests/out
+          git worktree add -q /tmp/before origin/dev
+          cp dev/tests/sort_key.js /tmp/before/dev/tests/
+          echo "=== before" > dev/tests/out/log.txt
+          (cd /tmp/before && python3 -m http.server 8766 >/dev/null 2>&1 & sleep 1; cd /tmp/before && APP_URL=http://127.0.0.1:8766/index.html SHOTDIR=before timeout 300 node dev/tests/sort_key.js) >> dev/tests/out/log.txt 2>&1 || echo "EXIT $?" >> dev/tests/out/log.txt
+          echo "=== new" >> dev/tests/out/log.txt
+          SHOTDIR=new timeout 300 node dev/tests/sort_key.js >> dev/tests/out/log.txt 2>&1 || echo "EXIT $?" >> dev/tests/out/log.txt
+          if [ -f dev/tests/.sk-ci ]; then echo "=== ci" >> dev/tests/out/log.txt; bash dev/tests/ci.sh 2>&1 | grep -v "^OK " >> dev/tests/out/log.txt || true; fi
+      - name: 戻す
+        if: always()
+        run: |
+          mkdir -p skout/before skout/new && cp dev/tests/out/log.txt skout/ 2>/dev/null
+          cp /tmp/before/dev/tests/out/before/*.png skout/before/ 2>/dev/null || true
+          cp dev/tests/out/new/*.png skout/new/ 2>/dev/null || true
+          git config user.name "sk-check" && git config user.email "sk-check@users.noreply.github.com"
+          git checkout --orphan "skout-${GITHUB_SHA::7}"
+          git rm -rq --cached . && git add skout && git commit -qm "sort key ${GITHUB_SHA::7}"
+          git push -q origin "HEAD:refs/heads/claude/out-${GITHUB_SHA::7}"
