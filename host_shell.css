@@ -58,6 +58,11 @@
     flex: 0 0 100%; margin: 0; padding: 0; background: none; box-shadow: none; border-radius: 0;
     color: var(--qc-accent); font-size: var(--fs-xs); font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
+/* 早押しのランプ: 受付前は灰、受付中は金 */
+#host-control-view #studio-q-number-large .hc-phase.hc-wait { color: var(--qc-sub); }
+#host-control-view #studio-q-number-large .hc-phase:is(.hc-wait, .hc-live)::before {
+    content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: currentColor;
+}
 #host-control-view #studio-monitor-status-row, #host-control-view #studio-step-display { display: none; }
 #host-control-view #console-participants-toggle,
 #host-control-view .hc-more {
@@ -156,6 +161,17 @@
     background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.035) 0 8px, transparent 8px 16px);
 }
 #host-control-view .console-card-wrapper > .hs-board.hc-secret::after { content: none; }
+/* 早押しを出す前: 問題文を伏せる。押すと下読み（host_console.js paintCover） */
+#host-control-view .hs-q.hc-wait #console-card-question { min-height: 56px; color: var(--qc-sub); }
+#host-control-view .hs-q.hc-covered #console-card-question { visibility: hidden; }
+#host-control-view .hs-q .hc-cover { display: none; }
+#host-control-view .hs-q.hc-covered .hc-cover {
+    position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    width: 100%; margin: 0; padding: 0; border: none; border-radius: 14px; background: none; color: var(--qc-text); cursor: pointer;
+}
+#host-control-view .hc-cover b { font-size: var(--fs-lg); font-weight: 500; }
+#host-control-view .hc-cover span { padding: 0 12px; border-radius: 8px; background: var(--qc-s2); color: var(--qc-sub); font-size: var(--fs-xs); line-height: 28px; }
+#host-control-view .hs-q.hc-covered .hc-shown { visibility: hidden; }
 
 /* 盤: 択一（行）— 正解の行は緑、ドボンは赤、何人選んだかを右に */
 #host-control-view .hc-choices { display: flex; flex-direction: column; gap: 4px; }
@@ -372,6 +388,12 @@
     flex: 1; height: 36px; padding: 0; border: none; border-radius: 8px; background: var(--qc-s2); color: var(--qc-text);
     font-size: var(--fs-xs); font-weight: 400; cursor: pointer;
 }
+#host-control-view .pp-row > .hc-score input {
+    flex: 1.4; width: auto; min-width: 0; height: 36px; margin: 0; padding: 0; border: none; border-radius: 8px; background: var(--qc-bg); color: var(--qc-text);
+    font-family: inherit; font-size: var(--fs-md); text-align: center; font-variant-numeric: tabular-nums; appearance: textfield;
+}
+#host-control-view .pp-row > .hc-score input:focus { outline: none; box-shadow: 0 0 0 2px var(--qc-accent); }
+#host-control-view .pp-row > .hc-score input::-webkit-inner-spin-button { appearance: none; margin: 0; }
 #host-control-view #console-participants-grid > .pp-row.is-ans { background: var(--pc-tint, var(--qc-accent-soft)); }
 #host-control-view #console-participants-grid > .pp-row.is-nom { background: var(--qc-accent-soft); }
 
@@ -429,7 +451,8 @@
 @keyframes qc-sf-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 #host-control-view #console-btn-phase-main.action-stop { background: #c62828; color: #fff; }
 #host-control-view #console-btn-phase-main.action-quiet,
-#host-control-view:is(.hc-judging, .hc-hint-first) #console-btn-phase-main { background: var(--qc-s2); color: var(--qc-text); }
+#host-control-view:is(.hc-judging, .hc-hint-first, .hc-early-correct) #console-btn-phase-main { background: var(--qc-s2); color: var(--qc-text); }
+#host-control-view #console-btn-phase-main.is-armed { color: var(--qc-accent); }
 #host-control-view #console-btn-phase-main:is(:disabled, .is-off) { opacity: 0.35; cursor: default; }
 #host-control-view.hc-judging-one #console-btn-phase-main { display: none; }
 #host-control-view #studio-mode-display { display: none; }
@@ -682,7 +705,7 @@
 /* スマホ: 上の帯は1段（第○問・参加者・…）。部屋コードは参加者のページ、メニューに戻るは「…」の中 */
 @media (max-width: 767px) {
     #host-control-view:not(:has(#studio-loader-ui:not(.hidden))) .simple-studio-header { display: none; }
-    #host-control-view .pp-row > .hc-score button { height: 44px; }
+    #host-control-view .pp-row > .hc-score :is(button, input) { height: 44px; }
     #host-lobby :is(.hl-back, .hl-share) { height: 44px; }
     #host-lobby .hl-seg button { height: 44px; }
 }

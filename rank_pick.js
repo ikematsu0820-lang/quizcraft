@@ -295,14 +295,28 @@ App.RankPick = {
     // 賭ける点の札（−・数・＋・半分・全部・当たった時に増える点）— 競馬とルーレットで同じ物
     //   半分・全部（2026-12-28 持ち主。前は1点ずつしか変えられず、持ち点が多い人は大きく賭けられなかった）
     stakeHtml: function () {
-        return '<span class="rp-stake-k">賭ける点</span><button type="button" class="rp-stake-b" data-d="-1" aria-label="1点減らす">−</button><b class="rp-stake-v">1</b><button type="button" class="rp-stake-b" data-d="1" aria-label="1点増やす">＋</button>'
+        return '<span class="rp-stake-k">賭ける点</span><button type="button" class="rp-stake-b" data-d="-1" aria-label="1点減らす">−</button><input type="number" class="rp-stake-v qc-num" inputmode="numeric" min="1" value="1" aria-label="賭ける点" data-np-label="賭ける点" data-np-unit="点"><button type="button" class="rp-stake-b" data-d="1" aria-label="1点増やす">＋</button>'
             + '<button type="button" class="rp-stake-q" data-q="half">半分</button><button type="button" class="rp-stake-q" data-q="all">全部</button><span class="rp-stake-x"></span>';
     },
     // 札のボタンをつなぐ（get/set は今の賭け点、max は上限）
+    //   数は直接打てる（2026-12-31 持ち主「上下で変えるしかなく、大変そうだった」）。上限を超えたら、送る前にその場で上限に直して知らせる
     wireStake: function (el, get, set, max, locked, paint) {
+        const inp = el.querySelector('.rp-stake-v');
+        inp.onfocus = () => inp.select();
+        inp.oninput = () => {
+            if (locked()) return;
+            const v = Math.floor(Number(inp.value)), m = Math.max(1, max());
+            if (inp.value === '' || !(v >= 1)) { set(1); paint(); return; } // 打っている途中の空は、欄を離れた時に1点へ
+            if (v > m) { inp.value = String(m); if (window.App.Ui && window.App.Ui.showToast) window.App.Ui.showToast(`${m}点まで`); }
+            set(Math.min(v, m)); paint();
+        };
+        inp.onchange = () => { inp.value = String(get()); };
+        inp.onkeydown = (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); inp.blur(); } };
         el.querySelectorAll('.rp-stake-b').forEach(b => { b.onclick = () => { if (locked()) return; set(Math.max(1, Math.min(max(), get() + Number(b.dataset.d)))); paint(); }; });
         el.querySelectorAll('.rp-stake-q').forEach(b => { b.onclick = () => { if (locked()) return; const m = max(); set(Math.max(1, b.dataset.q === 'all' ? m : Math.floor(m / 2))); paint(); }; });
     },
+    // 今の賭け点を欄に出す（打っている途中の欄は書きかえない）
+    showStake: function (el, v) { const inp = el.querySelector('.rp-stake-v'); if (document.activeElement !== inp) inp.value = String(v); },
     // 当たった時の文字（×243.6 → +728点）
     stakeText: function (stake, x) { return x ? `×${x} → +${this.netGain(stake, x)}点` : ''; },
     // 枠連の当たりの枠番（1・2着の枠。小さい順）— モニターの正解・解答者の結果に出す
@@ -923,7 +937,7 @@ App.RankPick = {
                 wgrid.hidden = !wk || hb.done; grid.style.display = wk ? 'none' : '';
                 wgrid.querySelectorAll('button').forEach(b => b.classList.toggle('rp-picked', pick.includes(b.dataset.w)));
                 if (stake) {
-                    st.querySelector('.rp-stake-v').textContent = String(this._stake.v);
+                    this.showStake(st, this._stake.v);
                     const b = curBet();
                     const x = b ? this.odds(q, b.key, pick.join('')) : null;
                     st.querySelector('.rp-stake-x').textContent = b && x && (!wk || pick.length === n) ? this.stakeText(this._stake.v, x) : '';

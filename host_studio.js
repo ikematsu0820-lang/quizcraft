@@ -526,13 +526,14 @@ App.Studio = {
         const pcBtn = document.getElementById('btn-phase-main');
         const mobBtn = document.getElementById('console-btn-phase-main');
         if (pcBtn && mobBtn) {
-            mobBtn.textContent = pcBtn.textContent;
+            if (!mobBtn._armAt) mobBtn.textContent = pcBtn.textContent; // 「もう一度押すと…」の間は書きかえない（armCorrect）
 
             // Sync onclick handler safely
             mobBtn.onclick = (e) => {
                 e.preventDefault();
                 // 段が変わった直後（0.4秒）の指の2度押しは受けない — 次の段のボタンを続けて押していた（2026-12-19 S3）
                 if (e && e.isTrusted && Date.now() - (this._stepAt || 0) < 400) return;
+                if (((e && e.isTrusted) || this._byHand) && pcBtn.textContent === this._correctLabel((App.Data.studioQuestions || [])[App.State.currentQIndex]) && this.correctEarly() && !this.armCorrect(mobBtn, `もう一度押すと${pcBtn.textContent}`)) return;
                 if (pcBtn.onclick) {
                     pcBtn.onclick(e);
                 } else {
@@ -559,6 +560,42 @@ App.Studio = {
             mobBtn.disabled = pcBtn.disabled;
             mobBtn.classList.toggle('is-off', !!pcBtn.disabled);
         }
+    },
+
+    // 出題中で、まだ正解を出すには早いか（2026-12-31 持ち主「問題のすぐ後の正解もすぐ押してしまった」）
+    //   締め切ったあと・全員が答えたあと・（早押し以外で）だれかを判定したあとは早くない
+    correctEarly: function () {
+        if (this.currentStepId !== 2) return false;
+        const st = (window.App.HostConsole && window.App.HostConsole._status) || {};
+        if (st.step === 'closed') return false;
+        const mode = (App.Data.currentConfig || {}).mode;
+        const ps = Object.values(App.Data.players || {}).filter(p => p && p.name && p.isAlive !== false);
+        if (mode === 'normal') return !(ps.length && ps.every(p => p.lastAnswer !== null && p.lastAnswer !== undefined && p.lastAnswer !== ''));
+        return mode === 'buzz' || !ps.some(p => p.lastResult === 'win' || p.lastResult === 'lose');
+    },
+    // 正解は2回押して出す — 1回目は文字が変わるだけ、3秒で元に戻る。2回目なら true
+    armCorrect: function (btn, text) {
+        const now = Date.now();
+        if (btn._armAt) {
+            if (now - btn._armAt < 400) return false; // 指の2度押しは1回分
+            this.disarmCorrect(btn);
+            return true;
+        }
+        btn._armAt = now;
+        btn._armText = btn.textContent;
+        btn.style.minWidth = btn.offsetWidth + 'px'; // 文字が変わっても幅を変えない
+        btn.textContent = text;
+        btn.classList.add('is-armed');
+        btn._armTimer = setTimeout(() => this.disarmCorrect(btn), 3000);
+        return false;
+    },
+    disarmCorrect: function (btn) {
+        if (!btn || !btn._armAt) return;
+        clearTimeout(btn._armTimer);
+        btn._armAt = 0;
+        btn.textContent = btn._armText;
+        btn.style.minWidth = '';
+        btn.classList.remove('is-armed');
     },
 
     // 読込画面でホストが「ソロモード」を選んだ場合、セット側に保存されて
@@ -939,6 +976,10 @@ App.Studio = {
         const RE = window.App.RuleEngine;
         return !!(RE && RE.readAloud && q && RE.readAloud(App.Data.currentConfig, { qType: q.type }));
     },
+    // 早押しで、出題のボタンを押すと早押しが始まる問題か（パネル・数字の順番は中で別に進む）
+    buzzWaits: function (q) {
+        return (App.Data.currentConfig || {}).mode === 'buzz' && !!q && q.type !== 'numgame' && !(window.App.PanelBoard && window.App.PanelBoard.is(q));
+    },
     roomQText: function (q) { return this.readAloudOn(q) ? null : q.q; },
 
     syncRoomQuestions: function (roomId) {
@@ -961,7 +1002,7 @@ App.Studio = {
         // 出た直後の1.2秒は押しても何もしない（進行ボタンの続けての押し間違いで、先に正解が出ないように）
         if (onClick && btn.classList.contains('hidden')) btn._shownAt = Date.now();
         btn.classList.toggle('hidden', !onClick);
-        btn.onclick = onClick ? (e) => { e.preventDefault(); if (Date.now() - (btn._shownAt || 0) < 1200) return; onClick(); } : null;
+        btn.onclick = onClick ? (e) => { e.preventDefault(); if (Date.now() - (btn._shownAt || 0) < 1200) return; if (e.isTrusted && this.correctEarly() && !this.armCorrect(btn, 'もう一度押す')) return; onClick(); } : null;
     },
 
     // 問題の順番をシャッフルするか — 読込画面で選んだ値があればそれ、
@@ -1221,6 +1262,7 @@ App.Studio = {
             }
         }
         this.currentStepId = stepId;
+        ['console-btn-phase-main', 'console-btn-open-answers'].forEach(id => this.disarmCorrect(document.getElementById(id)));
         this._hintAuto(stepId);
         // 順位予想のヒット＆ブロー「順番」: 今の番とこれまでの予想（rank_pick.js hostHb）
         setTimeout(() => { try { if (window.App.RankPick && window.App.RankPick.hostHb) window.App.RankPick.hostHb(); } catch (e) { console.warn('hb turn', e); } }, 0);
@@ -1394,7 +1436,8 @@ App.Studio = {
                     document.getElementById('studio-step-display').textContent = "Q." + (App.State.currentQIndex + 1) + " 準備中";
                 }
 
-                btnMain.textContent = "問題を表示する";
+                // 早押しは、押すと解答者の早押しボタンも出ることを名前で（2026-12-31 持ち主「早押しボタンが出てない状況で読み上げてしまった」）
+                btnMain.textContent = !this.buzzWaits(q) ? "問題を表示する" : this.readAloudOn(q) ? "早押しを出す" : "問題と早押しを出す";
                 btnMain.classList.add('action-ready');
                 btnMain.onclick = () => this.setStep(2);
                 syncBadge.textContent = "準備中";
@@ -5303,6 +5346,9 @@ App.Studio = {
                 <div class="st-line">${App.HostConsole ? App.HostConsole.statusHtml(p, App.Data.currentConfig || {}) : ''}</div>
             </div>`;
         }).join('') : '<div class="desk-none">まだ参加者がいません</div>';
+        // 得点を打っている間は描き直さない（ほかの人の解答が届くと、打ちかけの数が消える）。離れたら最後に届いた分で描く（host_console.js addScoreControls）
+        if (grid._typing) { grid._late = players; return; }
+        grid._late = null;
         // 中身が前と同じなら描き直さない（参加者の書き込みのたびに全員分を作り直していた）
         if (grid._html === html) return;
         grid._html = html;

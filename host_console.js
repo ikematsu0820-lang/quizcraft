@@ -186,7 +186,8 @@ App.HostConsole = {
         const S = this.S();
         if (Date.now() - (this._keyAt || 0) < 400 || Date.now() - ((S && S._stepAt) || 0) < 400 || Date.now() - (this._judgeShownAt || 0) < 400) return;
         this._keyAt = Date.now();
-        el.click();
+        if (S) S._byHand = true; // 正解の2回押しは、キーでも同じ（host_studio.js correctEarly）
+        try { el.click(); } finally { if (S) S._byHand = false; }
     },
 
     // ---------------------------------------------------------
@@ -205,6 +206,7 @@ App.HostConsole = {
         if (!view || view.classList.contains('hidden')) return;
         this.updateMore();
         this.syncHint(view);
+        this.syncEarly();
         const t = S._timer;
         const a = S._answerLocal;
         const has = !!(t || a);
@@ -240,6 +242,45 @@ App.HostConsole = {
         const on = !!src && view.classList.contains('hc-hint-first') && !view.classList.contains('hc-judging');
         b.classList.toggle('hidden', !on);
         if (on && b.textContent !== src.textContent) b.textContent = src.textContent;
+    },
+    // 正解を出すには早い間は、進行ボタンを控えめな面に（連想はヒントが主役なので hc-hint-first のまま）。早押しの状態の文字も今に合わせる
+    syncEarly: function () {
+        const S = this.S();
+        const view = document.getElementById('host-control-view');
+        if (!S || !view || !S.correctEarly) return;
+        const q = (window.App.Data.studioQuestions || [])[window.App.State.currentQIndex || 0] || {};
+        view.classList.toggle('hc-early-correct', S.correctEarly() && !/^assoc/.test(q.type || '') && document.getElementById('btn-phase-main')?.textContent === S._correctLabel(q));
+        const buzz = S.buzzWaits(q);
+        const ph = document.querySelector('#studio-q-number-large .hc-phase');
+        if (!ph) return;
+        if (buzz && [1, 2].includes(S.currentStepId)) {
+            const t = this.phaseText(S.currentStepId);
+            if (ph.textContent !== t) ph.textContent = t;
+        }
+        ph.classList.toggle('hc-live', buzz && S.currentStepId === 2 && ph.textContent === '早押し受付中');
+        ph.classList.toggle('hc-wait', buzz && S.currentStepId === 1);
+    },
+    // 早押しを出す前は、問題文を伏せる（見えていると、早押しが出ていないのに読み上げてしまう 2026-12-31 持ち主）
+    //   押すと下読みできる。文字の場所は空けたままなので、画面は動かない
+    paintCover: function (stepId, q) {
+        const body = document.getElementById('console-card-question');
+        const card = body && body.parentElement;
+        const S = this.S();
+        if (!card || !S || !S.buzzWaits) return;
+        const wait = stepId === 1 && S.buzzWaits(q) && !/^assoc/.test((q || {}).type || '');
+        const key = window.App.State.currentQIndex;
+        if (!wait) this._peek = null;
+        let btn = card.querySelector('.hc-cover');
+        if (wait && !btn) {
+            btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'hc-cover';
+            btn.innerHTML = '<b>早押し 受付前</b><span>下読み</span>';
+            btn.onclick = () => { this._peek = window.App.State.currentQIndex; card.classList.remove('hc-covered'); };
+            card.appendChild(btn);
+        }
+        card.classList.toggle('hc-wait', wait);
+        card.classList.toggle('hc-covered', wait && this._peek !== key);
     },
     togglePause: function () {
         const S = this.S();
@@ -610,11 +651,13 @@ App.HostConsole = {
             let tag = head.querySelector('.hc-shown');
             if (!tag) { tag = document.createElement('span'); tag.className = 'hc-shown'; head.appendChild(tag); }
             const r = read && id === 'console-card-question';
-            tag.textContent = r ? '読み上げ' : on ? '公開中' : '未公開';
+            const wait = id === 'console-card-question' && stepId === 1 && !!(S && S.buzzWaits && S.buzzWaits(curQ));
+            tag.textContent = wait ? '早押し 受付前' : r ? '読み上げ' : on ? '公開中' : '未公開';
             tag.classList.toggle('on', on && !r);
             head.parentElement.classList.toggle('hc-secret', !on && !r);
             head.parentElement.classList.toggle('hc-read', r);
         });
+        this.paintCover(stepId, curQ);
     },
     // 状態の札は、実際の様子に合わせる（正解者がいないのに「正解者を表示中」、数字予想が終わったのに「解答受付中」と出ていた）
     phaseText: function (stepId) {
@@ -637,6 +680,12 @@ App.HostConsole = {
             const dob = !!(S && S._winnersLabel && S._winnersLabel() !== '正解者を表示');
             return players.some(p => p && p.lastResult === 'win') || Object.keys((S && S._qWinners) || {}).length ? (dob ? 'セーフの人を表示中' : '正解者を表示中') : (dob ? 'セーフの人なし' : '正解者なし');
         }
+        // 早押しは、解答者の早押しボタンが出ているかどうかを言う
+        const bq = (window.App.Data.studioQuestions || [])[window.App.State.currentQIndex || 0];
+        if (S && S.buzzWaits && S.buzzWaits(bq)) {
+            if (stepId === 1) return '早押し 受付前';
+            if (stepId === 2) return (this._status || {}).step === 'closed' ? '締め切り' : S.buzzWinner ? '解答中' : '早押し受付中';
+        }
         if (stepId === 2 && conf.mode === 'normal') {
             const alive = players.filter(p => p && p.name && p.isAlive !== false);
             const has = (p) => p.lastAnswer !== null && p.lastAnswer !== undefined && p.lastAnswer !== '';
@@ -647,6 +696,7 @@ App.HostConsole = {
     NEXT: [
         [/番組を開始/, 'モニターにタイトルを出し、参加者を待つ画面にします'],
         // 「第1問 開始」の前の案内はやめた（ボタンの名前で分かる 2026-12-19 持ち主）
+        [/早押しを出す/, '解答者のスマホに早押しボタンを出し、解答を受け付けます'],
         [/問題を表示/, '問題をモニターと解答者に出し、解答を受け付けます'],
         [/正解を表示/, 'モニターに正解を出します（解答の受付は締め切り）'],
         [/正解者を表示/, 'この問題で正解した人をモニターに出します'],
@@ -692,25 +742,37 @@ App.HostConsole = {
         [...grid.children].forEach((card, i) => {
             const p = players[i];
             if (!p || card.querySelector('.hc-score')) return;
+            const now = () => Number(((window.App.Data.players || {})[p.id] || {}).periodScore) || 0;
             const box = document.createElement('div');
             box.className = 'hc-score';
-            box.innerHTML = `<button type="button" data-d="-1">−1</button><button type="button" data-d="set">直す</button><button type="button" data-d="1">＋1</button>`;
-            box.onclick = async (e) => {
-                e.stopPropagation();
-                const b = e.target.closest('button');
-                if (!b) return;
-                const cur = Number(((window.App.Data.players || {})[p.id] || {}).periodScore) || 0;
-                let next;
-                if (b.dataset.d === 'set') {
-                    const v = await window.App.Dialog.number(`${p.name || '---'} さんの得点`, String(cur), { ok: '直す' });
-                    if (v === null) return;
-                    next = v;
-                } else next = cur + Number(b.dataset.d);
+            // 真ん中は今の得点の欄。押してそのまま打てる（2026-12-31 持ち主「上下で押して変えるの大変すぎる」。前は「直す」から小窓）
+            box.innerHTML = `<button type="button" data-d="-1">−1</button><input type="number" class="qc-num" inputmode="numeric" min="-999999" value="${now()}" aria-label="${this.esc(p.name || '---')} さんの得点" data-np-label="${this.esc(p.name || '---')}" data-np-unit="点"><button type="button" data-d="1">＋1</button>`;
+            const inp = box.querySelector('input');
+            const save = (next) => {
+                const cur = now();
+                if (next === cur) return;
                 this.snapshot(`${p.name || '---'} さんの得点`);
                 const diff = next - cur;
                 const tot = Number(((window.App.Data.players || {})[p.id] || {}).totalScore) || 0;
                 window.db.ref(`rooms/${this.room()}/players/${p.id}`).update({ periodScore: next, totalScore: tot + diff });
             };
+            box.onclick = (e) => {
+                e.stopPropagation(); // 行を押すと指名になるので、ここで止める
+                const b = e.target.closest('button');
+                if (b) save(now() + Number(b.dataset.d));
+            };
+            // 打っている間は一覧を描き直さない。離れてすぐ描き直すと、次に押した「＋1」が空振りするので少し待つ
+            inp.onfocus = () => { grid._typing = inp; inp.select(); };
+            inp.onblur = () => setTimeout(() => {
+                if (grid._typing !== inp || document.activeElement === inp) return; // 続けて別の人の欄へ移った
+                grid._typing = null;
+                if (grid._late) this.S().renderParticipantsPage(grid._late);
+            }, 250);
+            inp.onchange = () => {
+                const v = parseFloat(inp.value);
+                if (isNaN(v)) inp.value = String(now()); else save(v); // 空のまま離れたら元の得点
+            };
+            inp.onkeydown = (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); inp.blur(); } };
             card.appendChild(box);
         });
     },

@@ -781,7 +781,7 @@ window.App._showTestNavBar = function (testId, playerCount) {
             mMain.disabled = !!m.disabled || m.classList.contains('is-off');
             // 元が控えめな色（判定中など）の時は写しも控えめに、止める時は赤（host_shell.css と同じ決まり）
             const hv = document.getElementById('host-control-view');
-            mMain.classList.toggle('tn-quiet', m.classList.contains('action-quiet') || !!(hv && hv.matches('.hc-judging, .hc-hint-first')));
+            mMain.classList.toggle('tn-quiet', m.classList.contains('action-quiet') || !!(hv && hv.matches('.hc-judging, .hc-hint-first, .hc-early-correct')));
             mMain.classList.toggle('tn-stop', m.classList.contains('action-stop'));
         }
         mainbar.querySelector('.tn-judge').classList.toggle('hidden', !jOn);
@@ -796,7 +796,7 @@ window.App._showTestNavBar = function (testId, playerCount) {
     // 写しのボタンの2度押しは1回分だけ（元のボタンへは写しから押すので、元の 0.4秒の受けない間が効かない — 2026-12-25 確かめ直し C12）
     let pressAt = 0;
     const once = (e) => { if (e && e.isTrusted && Date.now() - pressAt < 400) return false; pressAt = Date.now(); return true; };
-    mMain.onclick = (e) => { if (!once(e)) return; const m = srcMain(); if (m && !mMain.disabled) m.click(); setTimeout(syncBar, 50); };
+    mMain.onclick = (e) => { if (!once(e)) return; const m = srcMain(), S = window.App.Studio; if (m && !mMain.disabled) { if (S) S._byHand = !!(e && e.isTrusted); try { m.click(); } finally { if (S) S._byHand = false; } } setTimeout(syncBar, 50); };
     mOk.onclick = (e) => { if (!once(e)) return; const b = srcJudge() && srcJudge().querySelector('.hc-judge-ok'); if (b) b.click(); setTimeout(syncBar, 50); };
     mNg.onclick = (e) => { if (!once(e)) return; const b = srcJudge() && srcJudge().querySelector('.hc-judge-ng'); if (b) b.click(); setTimeout(syncBar, 50); };
 

@@ -28,6 +28,7 @@ App.PanelBoard = {
         put('--pb-bg', c('pbBg')); put('--pb-text', c('pbText'));
         // 番組のセットのマスは線で囲まない（全部のマスが強調色の太い枠で、取ったマスが埋もれた 2026-12-29 持ち主）。線が持ち味のシンプル・着せ替えだけ枠
         if (!d.stage || d.stage === 'plain') put('--pb-border', c('pbBorder'));
+        else put('--pb-yet', this.yetColor(d, c('pbBg'), c('pbText')));
         put('--pb-ok', c('pbOk')); put('--pb-ok-text', c('pbOkText'));
         put('--pb-done', c('pbDone')); put('--pb-done-text', c('pbDoneText'));
         if (c('pbDone') && App.ChoiceSkin && App.ChoiceSkin.isLight && App.ChoiceSkin.isLight(c('pbDone'))) put('--pb-done-ans', '#1a1a1a'); // 明るい札に白い答えで読めなかった（新聞・ポップ）
@@ -156,6 +157,32 @@ App.PanelBoard = {
     splitAns: function (t) {
         const m = String(t ?? '').match(/^(.*?)\s*[（(]([^（()）]*)[）)]\s*$/);
         return m && m[1] ? [m[1], m[2]] : [String(t ?? ''), ''];
+    },
+    // 長い名前を言葉の切れ目で2行に（「ケンタッキー／フライドチキン」。1字だけ次の行に落とさない 2026-12-30 持ち主）
+    halve: function (t) {
+        const c = [...String(t ?? '')];
+        if (c.length < 6) return null;
+        let cuts = [];
+        try { let n = 0; for (const w of new Intl.Segmenter('ja', { granularity: 'word' }).segment(String(t))) { n += [...w.segment].length; cuts.push(n); } } catch (e) { cuts = []; }
+        cuts = cuts.filter(n => n >= 2 && n <= c.length - 2 && !/[ーぁぃぅぇぉっゃゅょァィゥェォッャュョ、。・）)」]/.test(c[n]));
+        const best = cuts.sort((x, y) => Math.abs(x - c.length / 2) - Math.abs(y - c.length / 2))[0];
+        const at = best && Math.max(best, c.length - best) <= c.length * 0.7 ? best : Math.ceil(c.length / 2);
+        return [c.slice(0, at).join(''), c.slice(at).join('')];
+    },
+    twoLines: function (el, two) {
+        el.textContent = '';
+        two.forEach(x => { const l = document.createElement('span'); l.textContent = x; el.appendChild(l); });
+        el.classList.add('is-two');
+    },
+    // まだ取っていないマスの地: 舞台の地と見分けがつくまで、マスの色を字の色へ少しずつ寄せる（プロジェクターでは黒いマスが地に消えた 2026-12-30 持ち主）
+    yetColor: function (d, bg, text) {
+        const rgb = (h) => { const m = /^#([0-9a-f]{6})$/i.exec(String(h || '').trim()); return m ? [0, 2, 4].map(i => parseInt(m[1].slice(i, i + 2), 16)) : null; };
+        const base = rgb(d.mainBgColor), a = rgb(bg), b = rgb(text);
+        if (!base || !a || !b) return '';
+        const lum = (c) => { const [r, g, l] = c.map(x => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * l; };
+        const con = (x, y) => { const p = lum(x), q = lum(y); return (Math.max(p, q) + 0.05) / (Math.min(p, q) + 0.05); };
+        for (let m = 0; m <= 0.34; m += 0.02) { const c = a.map((x, i) => Math.round(x + (b[i] - x) * m)); if (con(c, base) >= 1.8) return m ? `#${c.map(x => x.toString(16).padStart(2, '0')).join('')}` : ''; }
+        return '';
     },
     // 1列そろえる遊び方の列の数（配置が未設定で 9・16・25枚なら正方形）
     lineCols: function (d, n) {
@@ -1820,26 +1847,12 @@ App.PanelBoard = {
                 return;
             }
             // 表の字の大きさは盤の全部のパネルでそろえ、描いたあとにマスの大きさから決める（_pbFit）
-            // 答えで開くパネル: 開いた答えをマスの大きさに合わせて1〜2行に収める（前は上に番号の分のすき間が残り、7×7で答えが下で切れた 2026-12-23 持ち主）
-            //   マスの幅・高さは 16:9 の舞台（高さ=100）での見積もり。答えの「（19位）」は入る時だけ小さく下に
-            const cellW = (167 - (cols - 1) * 1.6) / cols - 2.4, cellH = (69 - (rows - 1) * 1.6) / rows - 1.6;
-            const textW = (t) => [...String(t)].reduce((n, ch) => n + (/[ -~｡-ﾟ]/.test(ch) ? 0.55 : 1), 0);
-            const fitAns = (t, h) => {
-                const L = Math.max(1, textW(t));
-                let best = 0;
-                for (let n = 1; n <= 3; n++) best = Math.max(best, Math.min(cellW * 0.94 / Math.ceil(L / n), h / (n * 1.18)));
-                return Math.min(best, fontPx * 1.2);
-            };
             const sayAns = (ans) => {
                 const [a, sub] = App.PanelBoard.splitAns(ans);
-                const full = fitAns(a, cellH);
-                const withSub = sub ? fitAns(a, cellH - 2.8) : 0;
-                const showSub = sub && withSub >= 2.4; // 入る時は順位なども出す（短い答えだけ消えるとそろわない）
-                const f = showSub ? withSub : full;
-                return `<span class="pbv-ans" style="font-size:${f.toFixed(2)}cqh">${esc(a)}</span>${showSub ? `<span class="pbv-sub" style="font-size:${Math.min(2.4, f * 0.6).toFixed(2)}cqh">${esc(sub)}</span>` : ''}`;
+                return `<span class="pbv-ans">${esc(a)}</span>${sub ? `<span class="pbv-sub">${esc(sub)}</span>` : ''}`;
             };
             mainText.innerHTML = `
-                <div class="pbv${pb.say ? ' pbv-say' : ''}${pb.revealAll && !pb.say ? ' pbv-allopen' : ''}" style="--pb-accent:${accent}; --pb-text:${d.cTextColor || '#fff'}; ${App.PanelBoard.vars(d)}">
+                <div class="pbv${rows >= 5 ? ' pbv-dense' : ''}${pb.say ? ' pbv-say' : ''}${pb.revealAll && !pb.say ? ' pbv-allopen' : ''}" style="--pb-accent:${accent}; --pb-text:${d.cTextColor || '#fff'}; ${App.PanelBoard.vars(d)}">
                     <div class="pbv-theme">${esc(pb.theme || q.q || '')}</div>
                     <div class="pbv-grid" style="grid-template-columns:repeat(${cols}, minmax(0, 1fr)); grid-template-rows:repeat(${rows}, minmax(0, 1fr)); font-size:${(pb.revealAll && !pb.say ? fontPx * 0.85 : fontPx).toFixed(2)}cqh;">
                         ${panels.map((p, i) => {
@@ -1858,7 +1871,7 @@ App.PanelBoard = {
                             // 見出しの画像: マスの中に切らずに全部（縦横の比はそのまま）。見出しの字もある時は下に細く
                             const fface = fimg ? `<span class="qimg-slot pbv-fslot"><img class="pbv-fimg" src="${fimg}" alt=""></span>${lab ? `<span class="pbv-flab">${esc(lab)}</span>` : ''}` : ''; // 絵の大きさの入れ物（問題の写真と同じ .qimg-slot）で角を丸く
                             const face = fface || faceImg || (lab ? `<span class="pbv-label">${esc(lab)}</span>` : `<span class="pbv-big">${esc(big)}</span>`);
-                            return `<div class="pbv-panel ${cls}${p.c ? ' own' : ''}${isSel ? ' sel' : ''}${pb.say && pb.aim === i && !p.r && (p.answer === null || p.answer === undefined) ? ' aim' : ''}${inLine ? ' line' : ''}${p.stamp && (p.answer === null || p.answer === undefined) ? ' stamped' : ''}${faceImg ? ' imgface' : ''}${fface && !(p.stamp && (p.answer === null || p.answer === undefined)) ? ' fimgface' : ''}${!lab && !faceImg && !p.stamp && (p.answer === null || p.answer === undefined) ? ' pbv-numonly' + (big ? ' pbv-numbig' : '') : ''}${anim}"${App.PanelBoard.ownStyle(p.c)}>
+                            return `<div class="pbv-panel ${cls}${p.c ? ' own' : ''}${!p.r && (p.answer === null || p.answer === undefined) ? ' yet' : ''}${isSel ? ' sel' : ''}${pb.say && pb.aim === i && !p.r && (p.answer === null || p.answer === undefined) ? ' aim' : ''}${inLine ? ' line' : ''}${p.stamp && (p.answer === null || p.answer === undefined) ? ' stamped' : ''}${faceImg ? ' imgface' : ''}${fface && !(p.stamp && (p.answer === null || p.answer === undefined)) ? ' fimgface' : ''}${!lab && !faceImg && !p.stamp && (p.answer === null || p.answer === undefined) ? ' pbv-numonly' + (big ? ' pbv-numbig' : '') : ''}${anim}"${App.PanelBoard.ownStyle(p.c)}>
                                 ${!pb.board && !pb.countScore && p.pts !== null && p.pts !== undefined && p.pts !== '' && !isNaN(Number(p.pts)) ? `<span class="pbv-pts">${esc(p.pts)}点</span>` : ''}
                                 ${p.stamp && (p.answer === null || p.answer === undefined) ? `${fface ? (lab ? `<span class="pbv-label">${esc(lab)}</span>` : '') : faceImg || lab ? face : ''}<span class="pbv-stamp">${esc(p.stamp)}</span>${p.by && p.r === 'ok' ? `<span class="pbv-sub">${esc(p.by)}</span>` : ''}`
                                 : pb.say && p.answer !== null && p.answer !== undefined && !(q.panels && q.panels[i] && q.panels[i].img)
@@ -1877,7 +1890,7 @@ App.PanelBoard = {
                     ${fresh && pb.say && last.ok === false ? `<div class="pbv-miss"><b>✕</b><small>${esc(last.name)}</small></div>` : ''}
                     ${fresh && last.line ? `<div class="pbv-line"><span>${pb.lineLen ? esc(pb.lineLen) + '枚' : '1列'}そろった</span><b>+${esc(last.lineBonus)}点</b><small>${esc(last.name)}</small></div>` : ''}
                 </div>`;
-            if (!pb.say) this._pbFit(mainText, { fontPx, cellW, cellH, textW, digits: String(panels.length).length });
+            this._pbFit(mainText, { fontPx, rows, cols, size: d.cFontSize });
             this._pbQFit(mainText);
         },
 
@@ -1928,68 +1941,74 @@ App.PanelBoard = {
             if (hh > room && hh > 0) txt.style.fontSize = `${(f * Math.max(0.5, Math.sqrt(room / hh)) * 0.97).toFixed(2)}cqh`;
         },
 
-        // 表の字・開いた答えを、マスに収まる大きさに（2026-12-26 持ち主「番号で、本来の文章が押しのけられてるのは、本末転倒」）
-        //   前は上に番号の分（1.3em）をあけた残りに字を置き、5段の盤では字の入る高さがほぼ無く、下で切れていた。
-        //   番号はマスの高さに合わせた小さな札にし、横長のマスでは左に置く。字の大きさは一番長い表の字に合わせて盤全体でそろえる。
-        //   マスの大きさは描いたあとに1回だけ測る（舞台の高さ=100 の単位 cqh に直す）。測れない時は見積もり（cellW・cellH）
+        // 表の字・開いた答えを、マスいっぱいの大きさに（2026-12-30 持ち主「モニターで映すとこんなに文字小さい」）
+        //   マスの大きさは盤の大きさ÷段・列で出す（前はマスそのものを測り、文字サイズ「大」だと余白でマスが実物より高く測れて、字が小さく・下で切れた）。
+        //   番号は出さないので番号の分の空きも取らない。答えは同じ高さにそろえ、長い名前は横に最大7割まで詰める。それより長い時は言葉の切れ目で2行。
+        //   測るのは描いたあとに1回（まとめて測ってから、まとめて直す）。単位は舞台の高さ=100 の cqh
         _pbFit: function (root, o) {
-            const pbv = root.querySelector('.pbv');
-            if (!pbv) return;
-            const th = pbv.querySelector('.pbv-theme');
-            const cell = pbv.querySelector('.pbv-grid > .pbv-panel:not(.pbv-numonly):not(.imgface)');
-            if (!cell) return;
+            const pbv = root.querySelector('.pbv'), grid = pbv && pbv.querySelector('.pbv-grid'), th = pbv && pbv.querySelector('.pbv-theme');
+            if (!grid) return;
             const k = th ? parseFloat(getComputedStyle(th).fontSize) / 5 : 0; // 1cqh の px（帯の字は 5cqh）
-            let cw = o.cellW, ch = o.cellH;
-            if (k > 0 && cell.clientHeight > 0) { cw = cell.clientWidth / k; ch = cell.clientHeight / k; }
-            const fit = (t, w, h, maxN) => {
-                const L = Math.max(1, o.textW(t));
-                let best = 0, lines = 1;
-                for (let n = 1; n <= maxN; n++) { const f = Math.min(w / Math.ceil(L / n), h / (n * 1.22)); if (f > best) { best = f; lines = n; } }
-                return { f: best, lines };
-            };
-            const noF = Math.max(1.3, Math.min(o.fontPx * 0.5, ch * 0.17)); // 番号の札の字（角の小さな札）
-            const off = noF * 0.35;
-            const hasPts = !!pbv.querySelector('.pbv-pts');
-            // 上に札の分をあける形
-            const top = { pt: off * 2 + noF * 1.3, pb: Math.max(0.5, ch * 0.05), pl: 0.6, pr: 0.6 };
-            // 左に札を置く形（横長のマス）— 点の札がある時は右もあける
-            const bw = off + noF * (0.65 * o.digits + 1) + 0.4;
-            const side = { pt: 0.5, pb: 0.5, pl: bw, pr: hasPts ? bw + noF * 0.8 : 0.6 };
-            const room = (L) => ({ w: (cw - L.pl - L.pr) * 0.9, h: ch - L.pt - L.pb }); // 太字の英数字は見積もりより幅を取るので、少し余らせる
-            const labels = [...pbv.querySelectorAll('.pbv-panel:not(.stamped) .pbv-label')].map(el => el.textContent);
-            const sizeOf = (L) => { const r = room(L); let f = Infinity, n = 1; labels.forEach(t => { const x = fit(t, r.w, r.h, 4); if (x.f < f) { f = x.f; } n = Math.max(n, x.lines); }); return { f: labels.length ? f : o.fontPx, n }; };
-            const sTop = sizeOf(top), sSide = sizeOf(side);
-            // 表の字が無い盤（番号だけ）で横長のマスは、開いた答えのために札を左に（上に札の分をあけると答えが小さかった 2026-12-29）
-            const useSide = cw > ch * 1.8 && (labels.length ? sSide.f > sTop.f * 1.1 : true);
-            const L = useSide ? side : top, r = room(L);
-            const lf = Math.min(o.fontPx * 1.15, (useSide ? sSide : sTop).f);
-            const v = { '--pbv-nof': noF, '--pbv-off': off, '--pbv-pt': L.pt, '--pbv-pb': L.pb, '--pbv-pl': L.pl, '--pbv-pr': L.pr, '--pbv-lf': lf, '--pbv-h': r.h };
+            let cw = 23, ch = 70 / o.rows;
+            if (k > 0 && grid.clientHeight > 0) {
+                const gs = getComputedStyle(grid);
+                cw = (grid.clientWidth - (o.cols - 1) * (parseFloat(gs.columnGap) || 0)) / o.cols / k;
+                ch = (grid.clientHeight - (o.rows - 1) * (parseFloat(gs.rowGap) || 0)) / o.rows / k;
+            }
+            const rate = { '4vh': 0.8, '6vh': 0.92 }[o.size] || 1; // 小・中・大（大はマスいっぱい）
+            const px = 0.7, py = 0.5, W = cw - px * 2 - 0.8, H = ch - py * 2 - 0.8; // 0.8: マスの枠（見えない枠も幅を取る）
+            const len = (t) => Math.max(1, [...String(t)].reduce((n, c) => n + (/[ -~｡-ﾟ]/.test(c) ? 0.55 : 1), 0));
+            const ptsF = Math.max(1.6, Math.min(2.6, ch * 0.17)), ptsH = pbv.querySelector('.pbv-pts') ? ptsF * 1.7 : 0;
+            // 表の字（まだ開いていないマス）: 一番長い字に合わせて盤全体でそろえる
+            //   12字までは答えと同じく「横に少し詰めて1行」か「言葉の切れ目で2行」。問題文のような長い字は4行まで折り返す
+            const seen = k > 0 && grid.clientHeight > 0, SQ = seen ? 0.7 : 1, lh = H - ptsH, items = []; // 測れない時（隠れたまま描く見本など）は詰めずに見積もる
+            const labels = [...pbv.querySelectorAll('.pbv-panel:not(.stamped) .pbv-label')].map(e => {
+                const t = e.textContent, L = len(t), short = L <= 12, two = short ? App.PanelBoard.halve(t) : null;
+                const f1 = Math.min(lh / 1.22, W / (L * (short ? Math.max(0.8, SQ) : 1))), f2 = two ? Math.min(lh / 2.44, W / (Math.max(...two.map(len)) * Math.max(0.8, SQ))) : 0;
+                let f = Math.max(f1, f2), n = 1;
+                if (!short) for (let i = 2; i <= 4; i++) { const x = Math.min(W * 0.92 / Math.ceil(L / i), lh / (i * 1.22)); if (x > f) { f = x; n = i; } }
+                return { e, L, short, two, f1, f, n };
+            });
+            const lf = Math.min(o.fontPx * 1.15, ...labels.map(x => x.f)) * (labels.length ? 1 : rate), ln = Math.max(2, ...labels.map(x => x.n));
+            labels.filter(x => x.short).forEach(x => {
+                if (x.f1 < lf && x.two) App.PanelBoard.twoLines(x.e, x.two);
+                x.e.classList.add('is-short');
+                items.push({ a: x.e, f: lf });
+            });
+            const v = { '--pbv-px': px, '--pbv-py': py, '--pbv-pt': py + ptsH, '--pbv-off': ptsF * 0.3, '--pbv-nof': ptsF, '--pbv-lf': lf, '--pbv-h': H };
             Object.keys(v).forEach(n => pbv.style.setProperty(n, `${v[n].toFixed(2)}cqh`));
-            pbv.style.setProperty('--pbv-lines', String(Math.max(2, (useSide ? sSide : sTop).n)));
+            pbv.style.setProperty('--pbv-lines', String(ln));
             pbv.classList.add('pbv-fit');
-            pbv.classList.toggle('pbv-side', useSide);
-            // 開いた答え: 答えを大きく、下に表の字（と取った人）を1行で小さく
+            // 答え
             pbv.querySelectorAll('.pbv-panel:not(.stamped) .pbv-ans').forEach(a => {
-                const sub = a.nextElementSibling && a.nextElementSibling.classList.contains('pbv-sub') && a.nextElementSibling.textContent ? a.nextElementSibling : null;
-                const sf = sub ? Math.max(1.2, Math.min(o.fontPx * 0.5, r.h * 0.24)) : 0;
-                const ah = r.h - (sub ? sf * 1.25 + 0.4 : 0), x1 = fit(a.textContent, r.w, ah, 1), x2 = fit(a.textContent, r.w, ah, 2), x = x2.f > x1.f * 1.25 ? x2 : x1; // 2行は1.25倍より大きくなる時だけ（短い名前を2行に割らない） // 0.4: 答えと下の字のすき間（.pbv-fit の gap）
-                a.style.fontSize = `${Math.min(o.fontPx * 1.05, x.f).toFixed(2)}cqh`;
-                a.style.whiteSpace = 'nowrap'; a.dataset.n = String(x.lines); // 1行にした幅を測る（次で戻す）
-                if (sub) sub.style.fontSize = `${sf.toFixed(2)}cqh`;
+                const p = a.parentElement, sub = p.querySelector('.pbv-sub'), hasSub = !!(sub && sub.textContent);
+                const h = (p.querySelector('.pbv-img') ? H * 0.52 : H) - (p.querySelector('.pbv-pts') ? ptsH : 0);
+                const sf = hasSub ? Math.max(1.8, Math.min(4, h * 0.29)) * rate : 0;
+                const room = (s) => h - (s ? s * 1.15 + 0.2 : 0);
+                const cap = Math.min(room(sf) / 1.12, W / 4.7, 11) * rate;
+                const t = a.textContent, f1 = Math.min(cap, W / (len(t) * SQ));
+                const two = App.PanelBoard.halve(t), sf2 = sf * 0.86;
+                const f2 = two ? Math.min(cap, room(sf2) / 2.12, W / (Math.max(...two.map(len)) * SQ)) : 0;
+                let use2 = f2 > f1 * 1.05, f = use2 ? f2 : f1, wrap = false;
+                if (len(t) > 16) for (let i = 3; i <= 4; i++) { const x = Math.min(cap, room(sf2) / (i * 1.12), W * 0.94 / Math.ceil(len(t) / i)); if (x > f * 1.05) { f = x; wrap = true; } } // 文のような長い答えは3〜4行に折り返す
+                if (wrap) use2 = true;
+                if (use2 && !wrap) App.PanelBoard.twoLines(a, two);
+                a.classList.toggle('is-wrap', wrap);
+                a.style.fontSize = `${f.toFixed(2)}cqh`;
+                if (sub) sub.style.fontSize = `${(use2 ? sf2 : sf).toFixed(2)}cqh`;
+                if (!wrap) items.push({ a, f });
             });
-            // 見積もりより字の幅が広く「サンマルクカフ／ェ」のように1字だけ次の行に落ちたマスは、収まるまで小さく（まとめて測ってから直す 2026-12-29）
-            const wide = [...pbv.querySelectorAll('.pbv-panel:not(.stamped) .pbv-ans')].map(a => { const p = a.parentElement, cs = getComputedStyle(p); return { a, w: a.scrollWidth, room: p.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) }; });
-            wide.forEach(x => {
-                const n = parseInt(x.a.dataset.n) || 1, f = parseFloat(x.a.style.fontSize);
-                let g = 1;
-                if (f && x.w / n > x.room * 0.96) { g = x.room * 0.96 * n / x.w / (n > 1 ? 1.08 : 1); x.a.style.fontSize = `${(f * g).toFixed(2)}cqh`; }
-                if (n > 1 && k > 0) x.a.style.maxWidth = `${(x.w * g / n * 1.08 / k).toFixed(2)}cqh`; // 2行は半分ずつに（「サンマルクカフ／ェ」にしない）
-                x.a.style.whiteSpace = '';
+            if (!seen) return;
+            // 下の行（順位・見出し）は、入りきらない時に「…」の前に7割まで小さく
+            const subs = [...pbv.querySelectorAll('.pbv-panel:not(.stamped) .pbv-ans ~ .pbv-sub')].map(e => ({ e, r: e.clientWidth / Math.max(1, e.scrollWidth) }));
+            const sized = items.map(x => ({ ...x, w: x.a.offsetWidth / k }));
+            subs.forEach(({ e, r }) => { if (r < 1) e.style.fontSize = `${(parseFloat(e.style.fontSize) * Math.max(0.7, r * 0.99)).toFixed(2)}cqh`; });
+            sized.forEach(x => {
+                if (!x.w || x.w <= W) return;
+                const g = W / x.w; // 横だけ詰める。7割より細くなる分は字を小さく
+                if (g < SQ) x.a.style.fontSize = `${(x.f * g / SQ).toFixed(2)}cqh`;
+                x.a.style.transform = `scaleX(${Math.max(SQ, g).toFixed(3)})`;
             });
-            // 見積もりより高くなって下の字（順位など）が切れたマスは、はみ出した分だけ答えを小さく（まとめて測ってからまとめて直す 2026-12-29）
-            const over = [...pbv.querySelectorAll('.pbv-panel:not(.stamped)')].map(p => ({ a: p.querySelector('.pbv-ans'), d: p.scrollHeight - p.clientHeight }))
-                .filter(x => x.a && x.d > 1).map(x => ({ ...x, h: x.a.offsetHeight }));
-            over.forEach(x => { const f = parseFloat(x.a.style.fontSize); if (f && x.h > 0) x.a.style.fontSize = `${(f * Math.max(0.6, (x.h - x.d) / x.h)).toFixed(2)}cqh`; });
         },
 
         // パネル: 上にジャンルの色の帯、パネルの表は点。開いたパネルは暗くして答えを薄く

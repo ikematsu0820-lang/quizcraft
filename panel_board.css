@@ -11,6 +11,11 @@
     text-shadow: 0 0.3cqh 0.6cqh rgba(0,0,0,0.6);
 }
 .pbv-grid { flex: 1 1 auto; min-height: 0; display: grid; gap: 1.6cqh; perspective: 120cqh; }
+/* 段の多い盤（5段から）: 上の帯と余白を詰めて、その分をマスに（2026-12-30 持ち主「文字小さい」） */
+.pbv-dense { padding: 2cqh 2cqw 1.6cqh; gap: 1.4cqh; }
+.pbv-dense .pbv-theme { padding-block: 0.7cqh; line-height: 1.25; border-width: 0.4cqh 0; }
+.pbv-dense .pbv-grid { gap: 1.1cqh; }
+.pbv-panel.yet:not(.imgface) { background-color: var(--pb-yet, var(--pb-bg, #1b2f63)); }
 /* 空きのマス（陣取り）— 盤面の形が分かるよう薄い四角 */
 .pbv-blank { border-radius: 1.2cqh; background: rgba(255,255,255,0.05); }
 .pbp-blank { border-radius: 10px; background: rgba(255,255,255,0.05); min-height: 44px; }
@@ -41,9 +46,6 @@
 .pbv-panel.pbv-numbig { container-type: size; }
 .pbv-numonly .pbv-big { font-size: min(2em, 64cqh); }
 /* 答えで開くパネル: 番号を出さないので上のすき間はいらない。答えの大きさは panel_board.js（sayAns）がマスに合わせる */
-.pbv-say .pbv-panel:not(.pbv-numonly) { padding: 0.4cqh 0.8cqh; gap: 0.2cqh; }
-.pbv-say .pbv-ans { line-height: 1.18; max-width: 100%; word-break: break-all; }
-.pbv-say .pbv-sub { line-height: 1.1; }
 .pbv-label { font-size: 1em; line-height: 1.2; text-shadow: 0 0.2em 0.4em rgba(0,0,0,0.6); word-break: break-all; }
 /* 長い表の字は小さく・3行まで（済のマスは2行まで） */
 .pbv-label.pbv-long { font-size: 0.7em; }
@@ -52,12 +54,16 @@
 .pbv-panel.stamped .pbv-label { -webkit-line-clamp: 2; }
 .pbv-ans { font-size: 1.05em; line-height: 1.15; word-break: break-all; }
 /* マスに合わせた大きさ（panel_board.js _pbFit 2026-12-26）— 文章が主役、番号は小さな札。横長のマスは札を左に */
-.pbv-fit .pbv-panel:not(.pbv-numonly):not(.imgface):not(.fimgface) { padding: var(--pbv-pt) var(--pbv-pr) var(--pbv-pb) var(--pbv-pl); gap: 0.4cqh; /* 前は 0.15em（盤の字の大きさの割合で、答えと下の字の間が広すぎた） */ }
-.pbv-fit .pbv-no { top: var(--pbv-off); left: var(--pbv-off); font-size: var(--pbv-nof); }
+.pbv-fit .pbv-panel:not(.pbv-numonly):not(.imgface):not(.fimgface) { padding: var(--pbv-pt) var(--pbv-px) var(--pbv-py); gap: 0.2cqh; }
+.pbv-fit .pbv-label.is-short { display: block; flex: none; width: max-content; max-width: none; white-space: nowrap; }
+.pbv-fit .pbv-label.is-short > span { display: block; }
+.pbv-fit .pbv-ans { flex: none; width: max-content; max-width: none; line-height: 1.12; white-space: nowrap; }
+.pbv-fit .pbv-ans.is-wrap { width: 100%; white-space: normal; }
+.pbv-fit .pbv-ans.is-two { line-height: 1.06; }
+.pbv-fit .pbv-ans.is-two > span { display: block; }
 .pbv-fit .pbv-pts { top: var(--pbv-off); right: var(--pbv-off); font-size: var(--pbv-nof); }
-.pbv-fit.pbv-side .pbv-no { top: 50%; transform: translateY(-50%); }
 .pbv-fit .pbv-label { font-size: var(--pbv-lf); line-height: 1.22; -webkit-line-clamp: var(--pbv-lines); }
-.pbv-fit .pbv-sub { flex: none; /* 縮んで字の下半分が切れていた。はみ出す時は答えの方を小さくする（panel_board.js _pbFit） */ max-width: 100%; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pbv-fit .pbv-sub { flex: none; /* 縮んで字の下半分が切れていた。はみ出す時は答えの方を小さくする（panel_board.js _pbFit） */ max-width: 100%; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* 済・正解のマス: 表の字・判・取った人を、マスの高さに収まる大きさに（前は 0.3＋0.42＋0.22 に行の高さが足されてマスより高くなり、表の字が上で切れた 2026-12-30 持ち主「直して」）
  *   行の高さ込みで 字 0.2×1.22 ＋ 判 0.38 ＋ 名前 0.18×1.2 ≒ 0.84。表の字は1行で、長い時は「…」 */
 .pbv-fit .pbv-panel.stamped .pbv-label { display: block; font-size: min(var(--pbv-lf), calc(var(--pbv-h) * 0.2)); white-space: nowrap; text-overflow: ellipsis; }
@@ -348,7 +354,7 @@ textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
 /* 取ったパネルは人ごとの色で塗る（陣取りと同じ見え方）。下に色・名前・枚数 */
 /*   字は色の明るさで黒か白（--own-text: panel_board.js onText）。白い縁はやめて塗りだけ（2026-12-29 持ち主「視認性が悪い」） */
 .pbv-panel.own { background-color: var(--own); background-image: none; color: var(--own-text, #fff); border-color: transparent; filter: none; }
-.pbv-panel.own .pbv-sub, .pbv-panel.own .bq-by { color: var(--own-text, #fff); opacity: 0.8; }
+.pbv-panel.own .pbv-sub, .pbv-panel.own .bq-by { color: var(--own-text, #fff); opacity: 1; }
 /* 色の一覧は、だれも取っていない時から場所を取っておく（1枚取ると盤が縮んで、問題文・名前が下で切れた 2026-12-20 16時） */
 .pbv-legend { flex: 0 0 auto; min-height: 3.6cqh; display: flex; flex-wrap: wrap; justify-content: center; gap: 1cqh 3cqh; color: var(--th-text, #e2e8f0); /* 明るい舞台（昼のバラエティ）でも読めるようにテーマの字の色 */ font-size: 3cqh; }
 .pbv-legend span, .pbp-legend span { display: inline-flex; align-items: center; gap: 0.4em; white-space: nowrap; }

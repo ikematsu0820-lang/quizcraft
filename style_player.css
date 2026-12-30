@@ -1791,8 +1791,10 @@ body.pl-venue #question-text-disp { display: none !important; }
 .rp-stake[hidden] { display: none; }
 .rp-stake-k { font-size: var(--fs-sm); color: #a1a1aa; }
 .rp-stake-b { width: 44px; height: 44px; border: 0; border-radius: 8px; background: #24242b; color: #fff; font-size: var(--fs-lg); }
-.rp-stake-v { min-width: 2em; text-align: center; font-family: var(--pl-num, sans-serif); font-size: var(--fs-lg); font-weight: 500; color: var(--pl-accent, var(--pl-gold2, #e8c76f)); }
+.rp-stake .rp-stake-v { flex: 1 1 48px; width: 48px; min-width: 0; max-width: 88px; height: 44px; margin: 0; padding: 0; border: 0; border-radius: 8px; background: rgba(255, 255, 255, 0.08); appearance: textfield; text-align: center; font-family: var(--pl-num, sans-serif); font-size: var(--fs-lg); font-weight: 500; color: var(--pl-accent, var(--pl-gold2, #e8c76f)); }
 .rp-stake-x { margin-left: auto; font-size: var(--fs-sm); color: var(--pl-accent, var(--pl-gold2, #e8c76f)); }
+.rp-stake .rp-stake-v:focus { outline: none; box-shadow: 0 0 0 2px var(--pl-accent, var(--pl-gold2, #e8c76f)); }
+.rp-stake .rp-stake-v::-webkit-inner-spin-button { appearance: none; margin: 0; }
 /* 半分・全部（2026-12-28）— 札が狭い時は、当たった時の点が次の行の右へ */
 .rp-stake { flex-wrap: wrap; }
 /* 枠連の「3枠」は1文字の札より広く */
@@ -2413,5 +2415,5 @@ body #player-game-view:not(.multi-layout-active) #player-quiz-area:not(.hidden) 
 #player-input-container:has(> .rp-bets) .rp-cand b { width: 28px; height: 28px; font-size: 16px; }
 .rp-foot { position: sticky; bottom: 0; z-index: 2; padding: 8px 0 4px; background: #0a0a0c; }
 .rp-foot:empty { display: none; }
-.rp-foot > .rp-stake { margin: 0 0 8px; padding: 0 0 0 12px; gap: 8px; border-radius: 14px; background: rgba(255, 255, 255, 0.04); }
+.rp-foot > .rp-stake { margin: 0 0 8px; padding: 0 0 0 12px; gap: 6px; border-radius: 14px; background: rgba(255, 255, 255, 0.04); }
 #player-game-view .rp-foot > .player-control-row { margin-top: 0; }
