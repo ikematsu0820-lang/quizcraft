@@ -1267,7 +1267,7 @@ body.cs-popping { overflow: hidden; }
 .csp-body { overflow-y: auto; overscroll-behavior: contain; padding: 6px 16px 16px; }
 .csp-body textarea, .csp-body input[type="text"], .csp-body input[type="number"] {
     width: 100%; box-sizing: border-box; margin: 0; padding: 10px 12px; border-radius: 8px;
-    background: var(--cs-bg); color: var(--cs-text); font: 400 var(--fs-md) var(--cs-body); outline: none;
+    background: var(--cs-bg); color: var(--cs-text); font: 400 var(--fs-md)/1.4 var(--cs-body); outline: none; /* 行の高さを決めて、点の欄と1行の欄の高さをそろえる */
 }
 .csp-body textarea { resize: none; display: block; }
 #cs-pop .csp-body :is(textarea, input[type="text"], input[type="number"]):focus { outline: none; box-shadow: none; }
@@ -1320,7 +1320,8 @@ body.cs-popping { overflow: hidden; }
 .csp-bno { flex: 0 0 2em; padding-top: 12px; color: var(--cs-sub); font-size: var(--fs-sm); text-align: right; }
 .csp-blk.on .csp-bno { color: var(--cs-gold); }
 .csp-blk .csp-item { flex: 1; min-width: 0; gap: 6px; }
-.csp-blk .csp-f > span { flex-basis: 3.4em; white-space: nowrap; }
+.csp-blk .csp-f > span { flex-basis: 3em; white-space: nowrap; } /* 「見出し」の3文字ぴったり（2026-12-30 持ち主: 書きづらい） */
+.csp-nshort .csp-bno { flex-basis: 1.4em; } /* 番号が2桁までの時は番号の列も詰める */
 .csp-blk .csp-item { flex-direction: row; flex-wrap: wrap; }
 .csp-blk .csp-f { flex: 1 1 100%; }
 .csp-blk :is(.csp-fnum, .csp-fchk) { flex: 0 0 auto; }
@@ -1329,9 +1330,21 @@ body.cs-popping { overflow: hidden; }
 .csp-blk .csp-fimg { align-items: center; }
 .csp-blk .csp-fimg > span { padding-top: 0; }
 /* 見出しの欄の右の画像のボタン（パネルの見出しの画像） */
-.csp-fwimg :is(.csp-fimgb, .csp-img) { flex: 0 0 44px; height: 44px; display: grid; place-items: center; padding: 0; background: var(--qc-s2, #1f1f24); border: none; border-radius: 8px; color: var(--cs-sub); overflow: hidden; }
+/* 見出し・問題の画像は、欄の右端に重ねる（地なしの灰色の印。欄の幅を削らない 2026-12-30 持ち主: 書きづらい） */
+.csp-fwimg { position: relative; }
+.csp-fwimg > textarea { padding-right: 44px; }
+.csp-fwimg :is(.csp-fimgb, .csp-img) { position: absolute; right: 2px; top: 2px; width: 40px; height: 40px; display: grid; place-items: center; padding: 0; background: none; border: none; border-radius: 8px; color: var(--cs-sub); overflow: hidden; }
 .csp-fwimg :is(.csp-fimgb, .csp-img) svg { width: 20px; height: 20px; }
-.csp-fimgb img { width: 100%; height: 100%; object-fit: cover; }
+.csp-fwimg :is(.csp-fimgb, .csp-img) img { width: 28px; height: 28px; border-radius: 8px; object-fit: cover; }
+/* 点は正解の右に（名前は欄の中の薄い字だけ） */
+.csp-blk .csp-f:has(+ .csp-fpts) { flex: 1 1 0; min-width: 0; }
+.csp-blk .csp-fpts { flex: 0 0 72px; }
+.csp-blk .csp-fpts > span { display: none; }
+.csp-blk .csp-fpts > input { flex: 0 0 72px; width: 72px; }
+/* パネル・カードの表は下の端（キーボードの真上）まで伸ばし、後ろの画面を透かさない。短い表（択一など）は中身の高さのまま */
+#cs-pop:has(.csp-items) { padding-bottom: 0; }
+#cs-pop .csp-card:has(.csp-items) { height: 100%; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+#cs-pop .csp-items { padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
 .csp-blk .csp-fimg .csp-img { flex-basis: 44px; height: 44px; }
 .csp-blk .csp-fimg .csp-img svg { width: 20px; height: 20px; }
 
@@ -1398,7 +1411,7 @@ body.cs-popping { overflow: hidden; }
 #creator-view.cp-on #cp-left > .cp-undo { position: absolute; left: 16px; right: 16px; z-index: 5; margin: 0; background: var(--qc-s3); }
 
 /* 浮いた表の小さな盤 — 2列以上の時、どこを書いているか（creator_script.js miniMap）。番号は左上に小さく、作る画面だけ */
-.csp-map { display: grid; gap: 4px; width: var(--csp-map-w, 200px); max-width: calc(100% - 32px); margin: 4px 16px 6px; }
-/* 字は決まりの12px・マスの真ん中、角は8px（前は10px・左上・角4pxで読みにくかった 2026-12-29 持ち主） */
-.csp-map i { display: flex; align-items: center; justify-content: center; height: 30px; border-radius: 8px; background: #1b1b20; color: #8b8b95; font: 400 var(--fs-xs)/1 var(--cs-body); font-style: normal; padding: 0; box-sizing: border-box; cursor: pointer; }
+.csp-map { display: grid; gap: 3px; width: var(--csp-map-w, 200px); max-width: calc(100% - 32px); margin: 2px 16px 8px; }
+/* 字は決まりの12px・マスの真ん中、角は8px。高さ18px（30pxでは表の上半分を取り、書く欄が狭かった 2026-12-30 持ち主） */
+.csp-map i { display: flex; align-items: center; justify-content: center; height: 18px; border-radius: 8px; background: #1b1b20; color: #8b8b95; font: 400 var(--fs-xs)/1 var(--cs-body); font-style: normal; padding: 0; box-sizing: border-box; cursor: pointer; }
 .csp-map i.on { background: var(--cs-gold); color: #1a1408; }
