@@ -467,7 +467,7 @@
     flex: none; min-height: 44px; padding: 0 14px; border: none; border-radius: 8px; background: var(--qc-s1); color: var(--qc-sub);
     font-size: var(--fs-sm); font-weight: 400; white-space: nowrap; cursor: pointer; box-shadow: none;
 }
-#host-control-view .hc-pts-who button.on { background: var(--qc-s3); color: var(--qc-text); font-weight: 500; }
+#host-control-view .hc-pts-who button.on { background: var(--qc-accent-soft); color: var(--qc-accent); font-weight: 500; } /* 点を入れる相手は「今」なので金（前は白い文字だけで、だれを選んだか分かりにくかった 2026-12-30 朝） */
 #host-control-view .hc-pts-val { display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: 6px; }
 #host-control-view .hc-pts-val button { background: var(--qc-s2); color: var(--qc-text); font-size: var(--fs-md); font-weight: 500; }
 #host-control-view .hc-pts button:active { filter: brightness(1.15); }
@@ -617,6 +617,11 @@
 /* お知らせ: 狭い画面は上の帯（1つ戻るの並び・時計まで）の下に出す。帯の高さは host_console.js が --hc-top-h に入れる */
 @media (max-width: 767px) {
     body:has(#host-control-view:not(.hidden)) #toast-container { top: calc(var(--hc-top-h, 156px) + 8px); }
+}
+/* PCの2列: お知らせは左の列（問題と盤）の真ん中に。右の列の「モニター」の見出しに重なっていた（2026-12-30 朝）
+   左の列の真ん中 = 画面の真ん中 − (右の列 380px + 間 24px) ÷ 2 */
+@media (min-width: 1100px) {
+    body:has(#host-control-view:not(.hidden):not(.hl-before):not(.hf-final)) #toast-container { left: calc(50% - 202px); max-width: min(400px, calc(100% - 500px)); }
 }
 
 /* ---------- 順位予想のヒット＆ブロー「順番」— 今の番・これまでの予想（rank_pick.js hostHb） ---------- */

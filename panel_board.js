@@ -1394,7 +1394,7 @@ App.PanelBoard = {
                 },
             });
             this.pbMainButton();
-            if (App.HostConsole && App.HostConsole.updateProgress) App.HostConsole.updateProgress(this.currentStepId); // 終えたら上の札も「ボード終了」に
+            if (App.HostConsole && App.HostConsole.updateProgress) App.HostConsole.updateProgress(this.currentStepId); // 終えたら上の札も「パネル終了」に
         },
 
         // 誰かが早押しした・指名した時に描き直す
@@ -1545,7 +1545,7 @@ App.PanelBoard = {
                 snap.ref.update(upd);
             });
             const where = panel ? (pb.board ? `${panel.label || ''} ${panel.pts ?? ''}点` : `${idx + 1}番`) : '';
-            App.Ui.showToast(ok ? `〇 ${name}：${where}「${panel.answer}」${lineHit ? `　${pb.lineLen ? pb.lineLen + '枚' : '1列'}そろって +${pb.lineBonus * lineHit}点` : ''}` : (timeout ? `${name} さんは時間切れ` : `✕ ${name}：${where}`));
+            App.Ui.showToast(ok ? `〇 ${name}：${where}「${panel.answer}」${lineHit ? `　${pb.lineLen ? pb.lineLen + '枚' : '1列'}そろって +${pb.lineBonus * lineHit}点` : ''}` : (timeout ? `${name} さんは時間切れ` : `✕ ${name}${where ? `：${where}` : ''}`)); // 答えを開ける形はマスを選ばないので「：」の後ろが空だった（2026-12-30 朝）
             // 全部開いたら終わり
             const remain = pb.panels.filter((_, i) => !pb.status[i] || pb.status[i].r !== 'ok' && pb.status[i].r !== 'closed').length;
             if (!remain) pb.finished = true;
@@ -1615,7 +1615,9 @@ App.PanelBoard = {
             // 途中で終えるのは目立たせない（主役は盤の操作。前は金色の大きなボタンで、押したくなった 2026-12-20）
             btnMain.classList.toggle('action-quiet', !pb.revealAll && !pb.finished);
             document.getElementById('host-control-view')?.classList.toggle('pb-play', !pb.revealAll && !pb.finished);
-            if (pb.revealAll) {
+            // 全部のマスが答えで開いた時は、見せる答えが残っていないので「残りの答えを見せる」は出さず次へ（2026-12-30 朝 持ち主）
+            const hidden = pb.panels.some((pp, i) => !(pp && pp.blank) && !(pb.status[i] && pb.status[i].r === 'ok'));
+            if (pb.revealAll || (pb.finished && !hidden)) {
                 // 最後の盤なら「最終結果へ」（前は1枚だけのセットでも「次の問題へ」2026-12-25 朝）
                 btnMain.textContent = this._nextLabel ? this._nextLabel() : '次の問題へ';
                 btnMain.onclick = () => { this._pb = null; this.renderPanelConsole(); this.clearTimeLimit(); this.goNext(); };
@@ -1623,9 +1625,9 @@ App.PanelBoard = {
                 btnMain.textContent = '残りの答えを見せる';
                 btnMain.onclick = () => { pb.revealAll = true; this.clearAnswerTimer(); this.pbPush(); this.renderPanelConsole(); };
             } else {
-                btnMain.textContent = 'このボードを終える';
+                btnMain.textContent = 'このパネルを終える';
                 btnMain.onclick = async () => {
-                    if (!(await window.App.Dialog.confirm('このボードを終えて、残りのパネルの答えを見せますか？', { ok: '終える' }))) return;
+                    if (!(await window.App.Dialog.confirm('このパネルを終えて、残りのマスの答えを見せますか？', { ok: '終える' }))) return;
                     pb.finished = true; pb.revealAll = true; pb.sel = null;
                     this.clearAnswerTimer();
                     this.pbPush(); this.renderPanelConsole();
@@ -1657,7 +1659,7 @@ App.PanelBoard = {
             const players = App.Data.players || {};
             const ansName = pid ? ((players[pid] && players[pid].name) || '---') : null;
             const chooser = this.pbChooser();
-            const who = pb.finished ? 'ボード終了' : ansName ? `解答者 <b>${esc(ansName)}</b>`
+            const who = pb.finished ? 'パネル終了' : ansName ? `解答者 <b>${esc(ansName)}</b>`
                 : chooser ? `<b>${esc((players[chooser] && players[chooser].name) || '---')}</b> が選択中`
                 : mode === 'buzz' ? '早押し受付中' : mode === 'nominate' ? '指名' : '解答者待ち';
             // モニターと同じ並びにする（配置が未設定なら自動）
@@ -2059,7 +2061,7 @@ function pbpFitLabels(box) {
     box.style.setProperty('--pbp-lines', String(Math.max(2, Math.min(5, Math.floor(h / (f * 1.3))))));
 }
 function renderPlayerPanelBoard(st, p) {
-    const pb = st.pb || {};
+    let pb = st.pb || {};
     let box = document.getElementById('player-panelboard');
     if (!box) {
         box = document.createElement('div');
@@ -2083,6 +2085,9 @@ function renderPlayerPanelBoard(st, p) {
     else if (mine) {
         // パネル（ボード）は番号がないので、ジャンルと点で伝える
         const selName = (i) => pb.board ? `${(panels[i] && panels[i].label) || ''} ${(panels[i] && panels[i].pts) ?? ''}点` : `${i + 1}番`;
+        // 押したマスは、司会の画面から選んだ印が届く前でも帯に出す（前は〇✕のあとに1つ遅れて出た 2026-12-30 朝）
+        const lp0 = window._pbLocalPick;
+        if ((pb.sel === null || pb.sel === undefined) && lp0 && lp0.seq === pb.seq && Date.now() - lp0.at < 6000) pb = Object.assign({}, pb, { sel: lp0.idx });
         const hasSel = pb.sel !== null && pb.sel !== undefined;
         status = pb.board
             ? `<div class="pbp-status mine">あなたの番${hasSel ? `<small>${esc(selName(pb.sel))}</small>` : ''}</div>`
@@ -2160,8 +2165,10 @@ function renderPlayerPanelBoard(st, p) {
     } else {
         gridHtml = `<div class="pbp-grid" style="grid-template-columns:repeat(${pb.lineCols || Math.min(App.PanelBoard.gridCols(pb.design) ? 6 : App.PanelBoard.phoneCap(6), App.PanelBoard.cols(panels.length))}, minmax(0, 1fr));">${panels.map((pp, i) => btn(pp, i)).join('')}</div>`;
     }
+    // 答えを開ける（前の多答）の題は問題文なので、モニターありの時は出さない（ほかの形式と同じ。2026-12-30 朝 持ち主）
+    const venue = say && !pb.board && !(st.playMode === 'phone' || st.playerMonitor);
     box.innerHTML = `
-        <div class="pbp-theme">${esc(pb.theme || '')}</div>
+        ${venue ? '' : `<div class="pbp-theme">${esc(pb.theme || '')}</div>`}
         ${status}
         ${selP ? `<div class="pbp-q">${pb.board ? `<b>${esc(selP.label || '')} ${esc(selP.pts ?? '')}点</b>` : selP.label ? `<b>${esc(selP.label)}</b>` : ''}${esc(pb.selQ)}</div>` : ''}
         ${gridHtml}
@@ -2198,9 +2205,11 @@ function renderPlayerPanelBoard(st, p) {
     if (wr) { wr.hidden = !canWrite; if (wr.previousElementSibling !== box) box.after(wr); }
     box.querySelectorAll('.pbp-panel:not([disabled])').forEach(b => {
         b.onclick = () => {
-            window.db.ref(`rooms/${myRoomId}/players/${myPlayerId}/pbPick`).set({ idx: parseInt(b.dataset.i), t: firebase.database.ServerValue.TIMESTAMP });
-            window._pbLocalPick = { idx: parseInt(b.dataset.i), seq: pb.seq, at: Date.now() };
-            box.querySelectorAll('.pbp-panel').forEach(x => x.classList.toggle('sel', x === b));
+            // 印を先に覚えてから送る（送るとすぐ描き直されるので、前は押したマスの金の枠が消えていた 2026-12-30 朝）
+            const i = parseInt(b.dataset.i);
+            window._pbLocalPick = { idx: i, seq: pb.seq, at: Date.now() };
+            window.db.ref(`rooms/${myRoomId}/players/${myPlayerId}/pbPick`).set({ idx: i, t: firebase.database.ServerValue.TIMESTAMP });
+            box.querySelectorAll('.pbp-panel').forEach(x => x.classList.toggle('sel', Number(x.dataset.i) === i));
         };
     });
     const map = box.querySelector('.pbs-map');
@@ -2214,8 +2223,8 @@ function renderPlayerPanelBoard(st, p) {
         };
         // 自分の番に、開いていないマスを押すと狙い（players/{id}/pbPick に aim を付けて送る）
         const aimAt = (i) => {
-            window.db.ref(`rooms/${myRoomId}/players/${myPlayerId}/pbPick`).set({ idx: i, aim: true, t: firebase.database.ServerValue.TIMESTAMP });
             window._pbLocalAim = { idx: i, seq: pb.seq, at: Date.now() };
+            window.db.ref(`rooms/${myRoomId}/players/${myPlayerId}/pbPick`).set({ idx: i, aim: true, t: firebase.database.ServerValue.TIMESTAMP });
             map.querySelectorAll('.pbs-dot').forEach(x => x.classList.toggle('is-aim', Number(x.dataset.i) === i));
         };
         box.onclick = (e) => {

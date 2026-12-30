@@ -2460,7 +2460,9 @@ function renderResultScreen(p) {
         // 外れた人には✕と+0点（前は差だけで、当たったのか外れたのか分からなかった 2026-12-22 夜）
         const miss = p.lastResult === 'lose';
         const zero = miss && !PL.loss() && roomConfig.playerScoreView !== 'none' ? '<div class="pl-gain is-zero"><b>+0</b><span>点</span></div>' : '';
-        judgeHtml = `${miss ? PL.stamp('bad') : ''}<div class="pl-diff-k">差</div>${badge('badge-partial pl-diff', `${nearD}${nearIsDate ? '日' : ''}`)}${line}${miss ? PL.loss() || zero : PL.gain(p)}`;
+        // 差0は判定が届く前でも「ピタリ！」（前は発表の瞬間に約1秒「差 0」の画面が出てから「ピタリ！」に変わった 2026-12-30 朝）
+        if (nearD === 0 && !miss) judgeHtml = `${PL.stamp('good')}${badge('badge-correct', 'ピタリ！')}${p.lastResult === 'win' ? PL.gain(p) : ''}`;
+        else judgeHtml = `${miss ? PL.stamp('bad') : ''}<div class="pl-diff-k">差</div>${badge('badge-partial pl-diff', `${nearD}${nearIsDate ? '日' : ''}`)}${line}${miss ? PL.loss() || zero : PL.gain(p)}`;
     } else if (partial) {
         const n = Number(p.partialHits) || 0;
         const total = currentQuestion.type === 'sort' ? String(p.lastAnswer || '').replace(/[^A-Z]/g, '').length : 0;

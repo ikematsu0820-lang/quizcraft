@@ -127,7 +127,7 @@ App.HostConsole = {
             // 「…」だけに出す物（2026-12-28 持ち主「迷わないボタン」）: メニューに戻る・この端末でモニターを見る（スマホ）・このボードを終える（パネル）
             [['hc-exit', 'メニューに戻る', () => document.getElementById('host-close-studio-btn-simple')?.click()],
              ['hc-mon-here', 'この端末でモニターを見る', () => document.querySelector('#unified-toggle-container [data-role="viewer"]')?.click()],
-             ['hc-pb-end', 'このボードを終える', () => document.getElementById('console-btn-phase-main')?.onclick?.({ preventDefault() { } })]].forEach(([id, t, fn]) => {
+             ['hc-pb-end', 'このパネルを終える', () => document.getElementById('console-btn-phase-main')?.onclick?.({ preventDefault() { } })]].forEach(([id, t, fn]) => {
                 const b = document.createElement('button');
                 b.type = 'button'; b.id = id; b.className = 'hc-back hc-menu-only hidden'; b.textContent = t; b.onclick = fn;
                 row.appendChild(b);
@@ -583,7 +583,7 @@ App.HostConsole = {
         // パネルの盤は「第◯問」ではなく盤（1枚の盤で「第1問／全1問」と出ていた 2026-12-24 確認 40）
         const q = qs[i - 1] || {};
         const board = !!q.panel && (q.type === 'choice' || /^multi/.test(q.type || ''));
-        const head = board ? (qs.length > 1 ? `<b>盤${i}</b><span class="hc-of">／${qs.length}</span>` : '<b>パネル</b>') : `<b>第${i}問</b><span class="hc-of">／全${qs.length}問</span>`;
+        const head = board ? (qs.length > 1 ? `<b>パネル${i}</b><span class="hc-of">／${qs.length}</span>` : '<b>パネル</b>') : `<b>第${i}問</b><span class="hc-of">／全${qs.length}問</span>`;
         el.innerHTML = `${head}<span class="hc-phase">${this.phaseText(stepId)}</span>`;
         this.paintShown(stepId);
     },
@@ -619,7 +619,7 @@ App.HostConsole = {
         const conf = window.App.Data.currentConfig || {};
         const players = Object.values(window.App.Data.players || {});
         if (S && S._ng && S._ng.finished) return '結果';
-        if (S && S._pb && S._pb.finished) return S._pb.revealAll ? '答え合わせ' : 'ボード終了'; // 前は終えた後も「解答受付中」
+        if (S && S._pb && S._pb.finished) return S._pb.revealAll ? '答え合わせ' : 'パネル終了'; // 前は終えた後も「解答受付中」
         // パネルの途中は、今だれの番かで（前は指名待ちでも「解答受付中」2026-12-25 朝）
         if (S && S._pb && stepId === 2 && S.pbAnswerer) {
             if (S.pbAnswerer()) return S._pb.sel !== null && S._pb.sel !== undefined ? '解答中' : 'パネル選び';
