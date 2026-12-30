@@ -1,0 +1,37 @@
+# 作業用（dev・main には入れない）: claude/audit-fimg* に push すると、モニターの問題の写真を撮り、claude/out-fimg-* に戻す
+name: fimg audit
+on:
+  push:
+    branches: ['claude/audit-fimg*']
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Playwright を入れる
+        run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: 撮る
+        run: |
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          sleep 1
+          mkdir -p dev/tests/out/fimg
+          SHOTDIR=fimg timeout 1500 node dev/tests/fimg_audit.js > dev/tests/out/fimg/log.txt 2>&1 || echo "EXIT $?" >> dev/tests/out/fimg/log.txt
+          tail -40 dev/tests/out/fimg/log.txt
+          node dev/tests/style_guard.js >> dev/tests/out/fimg/log.txt 2>&1 || true
+          node dev/tests/ui_guard.js >> dev/tests/out/fimg/log.txt 2>&1 || true
+      - name: 撮った画面を戻す
+        if: always()
+        run: |
+          mkdir -p fimgout && cp -r dev/tests/out/fimg/. fimgout/
+          git config user.name "fimg-audit" && git config user.email "fimg-audit@users.noreply.github.com"
+          git checkout --orphan "fimgout-${GITHUB_SHA::7}"
+          git rm -rq --cached . && git add fimgout && git commit -qm "fimg audit ${GITHUB_SHA::7}"
+          git push -q origin "HEAD:refs/heads/claude/out-fimg-${GITHUB_SHA::7}"
