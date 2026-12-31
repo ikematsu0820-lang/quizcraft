@@ -231,6 +231,8 @@ App.RulePanel = {
         // 見出しの付いた箱を流れの順に。使わない見出し・空の見出しは隠す（applyView）
         const bar = document.getElementById('creator-rules-subtabs');
         const order = ['format', 'correct', 'wrong', 'win', 'time', 'q', 'show', 'board', 'reveal'];
+        const pc = this.onPc();
+        if (pc) this.pcRows(root);
         const use = new Map(secs);
         let last = bar;
         secs.forEach(([k]) => { const w = this.secWrap(k); if (w && last) { last.after(w); last = w; } });
@@ -245,12 +247,58 @@ App.RulePanel = {
                 if (t === use.get(k) || (this.SAME_HEAD[k] || []).includes(t) || !nx || nx.matches('.rp-head')) h.remove();
             });
             let head = w.querySelector(':scope > .rp-sec-head');
-            if (!head) { head = document.createElement('div'); head.className = 'rp-sec-head'; w.prepend(head); }
+            if (head && (head.tagName === 'BUTTON') !== pc) { head.remove(); head = null; }
+            if (!head) {
+                head = document.createElement(pc ? 'button' : 'div');
+                head.className = 'rp-sec-head';
+                if (pc) { head.type = 'button'; head.onclick = () => this.fold(k, w.classList.contains('rp-shut')); }
+                w.prepend(head);
+            }
             head.textContent = use.get(k) || '';
+            if (body) body.classList.toggle('rp-card', pc);
+            // 「2問×1点では届かない」の知らせが入っている見出しは、たたんで隠さない
+            if (pc) this.fold(k, this._open.has(k) || !!w.querySelector('#rp-win-short')); else w.classList.remove('rp-shut');
             const filled = !!(use.has(k) && body && body.querySelector('input, select, button, .rp-row, .rp-check'));
             w.dataset.rpSec = filled ? k : '';
         });
     },
+
+    // PC（右の欄）: 見出しは▾で開け閉め。最初は全部たたむ（2026-12-31 持ち主「🔽みたいなので、縮めておいて」）。
+    //   開けた見出しは、別のセットを開くまで覚える（host_creator.js resetPanels で空に）。1つ開けても、ほかは閉じない
+    _open: new Set(),
+    onPc: function () {
+        const D = window.App.CreatorDesktop, root = document.getElementById('creator-inline-rules');
+        return !!(D && D.isDesktop() && root && root.closest('#cp-right'));
+    },
+    fold: function (key, open) {
+        const w = this.secWrap(key);
+        if (!w) return;
+        if (open) this._open.add(key); else this._open.delete(key);
+        w.classList.toggle('rp-shut', !open);
+        w.querySelector(':scope > .rp-sec-head')?.setAttribute('aria-expanded', String(!!open));
+    },
+    // PC: 行の形をそろえる — 単位は数の箱の中、誤答の行（host_config.js）も名前と操作の1行に
+    pcRows: function (root) {
+        root.querySelectorAll('.rp-num').forEach(n => {
+            const box = n.querySelector('.rp-num-box'), unit = n.querySelector(':scope > .rp-num-unit');
+            if (box && unit) box.querySelector('input').after(unit);
+        });
+        root.querySelectorAll('.cfg-row-head').forEach(h => {
+            const r = h.parentElement;
+            if (!r || r.closest('.rp-row')) return;
+            const b = document.createElement('div');
+            b.className = 'rp-row-body';
+            [...r.childNodes].forEach(n => { if (n !== h) b.appendChild(n); });
+            b.querySelectorAll(':scope > div').forEach(d => { if (d.style.flex) d.style.flex = '0 1 auto'; });
+            r.appendChild(b);
+            r.classList.add('rp-row');
+            r.style.marginBottom = '';
+            h.className = 'rp-row-label';
+        });
+        root.querySelectorAll('.rp-pick').forEach(p => this.dimNone(p));
+    },
+    // 今の値が「なし」の時は控えめに（入れた値だけが白く見える）
+    dimNone: function (pick) { pick.classList.toggle('is-none', /^(なし|しない)$/.test(pick.textContent.trim())); },
 
     // 札の並び（.rp-tiles）を、すぐ上の小見出しを名前にした1行にする
     toRows: function (root) {
@@ -323,6 +371,7 @@ App.RulePanel = {
                 if (v === null || v === undefined || v === sel.value) return;
                 sel.value = v;
                 pick.firstChild.textContent = (opts.find(o => o.value === v) || {}).text || '';
+                this.dimNone(pick);
                 sel.dispatchEvent(new Event('input', { bubbles: true }));
                 sel.dispatchEvent(new Event('change', { bubbles: true }));
             };
@@ -372,10 +421,11 @@ App.RulePanel = {
         const bar = document.getElementById('creator-rules-subtabs');
         if (bar) {
             bar.innerHTML = secs.map(([k, t]) => `<button type="button" class="creator-rules-subtab-btn" data-rules-subtab="${k}">${t}</button>`).join('');
-            bar.classList.toggle('hidden', secs.length < 3);
+            bar.classList.toggle('hidden', secs.length < 3 || this.onPc()); // PCは見出しが▾で開け閉めなので、飛ぶ帯は出さない
             const go = (k, smooth) => {
                 const w = this.secWrap(k);
                 bar.querySelectorAll('.creator-rules-subtab-btn').forEach(b => b.classList.toggle('on', b.dataset.rulesSubtab === k));
+                if (w && this.onPc()) this.fold(k, true);
                 if (w && !w.classList.contains('hidden')) w.scrollIntoView({ block: 'start', behavior: smooth ? 'smooth' : 'auto' });
             };
             bar.querySelectorAll('.creator-rules-subtab-btn').forEach(b => { b.onclick = () => go(b.dataset.rulesSubtab, true); });
@@ -447,7 +497,7 @@ App.RulePanel = {
     },
 
     // ---------------------------------------------------------
-    // 司会者の点の札（どの形式でも点の見出しの最後に）— あり の時だけ司会者の画面に札が出る
+    // 司会者の点の札（どの形式でも点の見出しの最後に）— 最初から「札を出す」。「なし」（hostPts: false）のセットだけ司会者の画面に出ない
     //   配点「司会が決める」の時は札がいつも要るので、なし／あり は出さず札の点だけ
     // ---------------------------------------------------------
     appendHostPts: function (box) {
@@ -465,8 +515,8 @@ App.RulePanel = {
         box.appendChild(wrap);
         const sel = wrap.querySelector('#rp-host-on');
         if (sel) sel.onchange = () => {
-            if (sel.value === 'on') conf.hostPts = RE.hostChips({ scoreType: 'host', uniformPts: conf.uniformPts });
-            else delete conf.hostPts;
+            if (sel.value === 'on') delete conf.hostPts; // 書いていない札は、一律の点の ＋・−（正解の点を変えると付いてくる）
+            else conf.hostPts = false;
             this.changed();
         };
         const inp = wrap.querySelector('#rp-host-pts');
@@ -514,6 +564,7 @@ App.RulePanel = {
             row.after(p);
         }
         p.textContent = t;
+        if (this.onPc()) this.fold('win', true);
     },
 
     renderSummary: function () {

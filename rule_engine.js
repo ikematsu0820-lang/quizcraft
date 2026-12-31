@@ -471,14 +471,14 @@ App.RuleEngine = {
 
     // ---------------------------------------------------------
     // 司会者の点の札（2026-12-28 持ち主「その場で点を与えるを選んでおけば、余計なボタンが出題者画面に出ない」）
-    //   conf.hostPts … 札の点の並び（例 [10, 15, -10]）。無ければ札は出さない
-    //   配点「司会が決める」（scoreType 'host'）は、並びが無くても札を出す（一律の点の ＋・− から）
+    //   conf.hostPts … 札の点の並び（例 [10, 15, -10]）。無ければ一律の点の ＋・− の札（最初から出す。2026-12-31 持ち主「最初っから普通に入れておいて」）、false は「なし」
+    //   配点「司会が決める」（scoreType 'host'）は、「なし」でも札を出す
     // ---------------------------------------------------------
     hostChips: function (conf) {
         const c = conf || {};
         if (c.gameType === 'timerace') return null;
         if (Array.isArray(c.hostPts) && c.hostPts.length) return this.cleanChips(c.hostPts);
-        if (c.scoreType === 'host' || c.hostPts === true) {
+        if (c.scoreType === 'host' || c.hostPts !== false) {
             const n = Math.max(1, Math.abs(parseInt(c.uniformPts)) || 1);
             return [n, -n];
         }

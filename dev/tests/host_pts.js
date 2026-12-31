@@ -1,7 +1,7 @@
 // 確認用: 司会者の点の札（ルールの「その場の点」・配点「司会が決める」 2026-12-28 持ち主）
 //   1. ルールの画面に「司会が決める」と「その場の点」が出て、札の点を書ける
 //   2. 司会が決める: 〇は正解の数だけ（点は0）、札で選んだ人に点・1つ戻るで戻る
-//   3. 札を選ばないセットは、司会者の画面に札を出さない
+//   3. 何も選んでいないセットは最初から札（一律の点の ＋・−）、「なし」のセットは司会者の画面に出さない（2026-12-31 持ち主「最初っから普通に入れておいて」）
 //   4. パネル: マスの点も入れず、札の点が盤の横の点にも入る
 //   5. 解答者のスマホに金の「+15点」（モニターには出さない 2026-12-28 持ち主）
 const path = require('path'); const fs = require('fs');
@@ -30,9 +30,12 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     await p.evaluate(() => window.App.Creator.toggleInlinePanel('rules')); await p.waitForTimeout(500);
     const txt = await p.evaluate(() => (document.getElementById('creator-inline-rules')?.textContent || '').replace(/\s+/g, ' '));
     const has = /司会が決める/.test(txt) && /その場の点/.test(txt);
-    // その場の点 › 札を出す
+    // 最初から「札を出す」→「なし」→「札を出す」
+    const first = await p.evaluate(() => [document.getElementById('rp-host-on').value, document.getElementById('rp-host-pts')?.value].join(':'));
+    await p.evaluate(() => { const s = document.getElementById('rp-host-on'); s.value = 'off'; s.dispatchEvent(new Event('change')); }); await p.waitForTimeout(400);
+    const off = await p.evaluate(() => [JSON.stringify(window.App.Data.currentConfig.hostPts), !!document.getElementById('rp-host-pts')].join(':'));
     await p.evaluate(() => { const s = document.getElementById('rp-host-on'); s.value = 'on'; s.dispatchEvent(new Event('change')); }); await p.waitForTimeout(500);
-    const on = await p.evaluate(() => JSON.stringify(window.App.Data.currentConfig.hostPts));
+    const on = await p.evaluate(() => document.getElementById('rp-host-pts').value);
     await p.evaluate(() => { const i = document.getElementById('rp-host-pts'); i.value = '+10 ＋１５、−10'; i.dispatchEvent(new Event('change')); }); await p.waitForTimeout(300);
     const typed = await p.evaluate(() => [JSON.stringify(window.App.Data.currentConfig.hostPts), document.getElementById('rp-host-pts').value].join(' '));
     // 配点 › 司会が決める（減点の欄は出さない）
@@ -40,7 +43,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     const host = await p.evaluate(() => [window.App.Data.currentConfig.scoreType, !!document.getElementById('rp-host-on'), !!document.getElementById('rp-host-pts'), !!document.getElementById('rp-deduct')].join('/'));
     await p.evaluate(() => document.getElementById('rp-host-pts')?.scrollIntoView({ block: 'center' })); await p.waitForTimeout(300);
     await p.screenshot({ path: `${OUT}/host-pts-rules.png` });
-    out.push(`rules=${has} on=${on} typed=${typed} host=${host}`);
+    out.push(`rules=${has} 最初=${first} なし=${off} on=${on} typed=${typed} host=${host}`);
     await p.close();
   }
 
@@ -72,11 +75,14 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     await p.close();
   }
   {
-    const p = await page(390, 844);
-    await start(p, { mode: 'nominate', scoreType: 'uniform', uniformPts: 1 }, { type: 'free_oral', q: 'Q', correct: ['a'] });
-    const hid = await p.evaluate(() => { const e = document.getElementById('hc-pts'); return !e || e.classList.contains('hidden'); });
-    out.push(`札なし=${hid ? 'なし' : 'ある'}`);
-    await p.close();
+    const look = () => { const e = document.getElementById('hc-pts'); return !e || e.classList.contains('hidden') ? '出ない' : [...e.querySelectorAll('[data-d]')].map(x => x.textContent).join(' '); };
+    for (const [name, extra] of [['何もなし', {}], ['なし', { hostPts: false }]]) {
+      const p = await page(390, 844);
+      await start(p, { mode: 'nominate', scoreType: 'uniform', uniformPts: 3, ...extra }, { type: 'free_oral', q: 'Q', correct: ['a'] });
+      out.push(`${name}=${await p.evaluate(look)}`);
+      if (name === '何もなし') await p.screenshot({ path: `${OUT}/host-pts-default.png` });
+      await p.close();
+    }
   }
 
   // 4. パネル（マスの点 10）

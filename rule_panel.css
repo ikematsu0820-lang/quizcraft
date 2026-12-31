@@ -169,16 +169,16 @@
 
 /* スマホの入力欄・ボタンの共通の指定（高さ26px・最低44px など）より強く — 数字の窓を整える */
 #creator-view :is(#creator-inline-rules, #ds-reveal) .rp-num-box,
-#cm-sheet-body :is(#creator-inline-rules, #ds-reveal) .rp-num-box { height: 42px; }
+#cm-sheet-body :is(#creator-inline-rules, #ds-reveal) .rp-num-box { height: var(--rp-num-h, 42px); }
 #creator-view :is(#creator-inline-rules, #ds-reveal) .rp-num-box input[type="number"],
 #cm-sheet-body :is(#creator-inline-rules, #ds-reveal) .rp-num-box input[type="number"] {
-    height: 42px !important; min-height: 0 !important; line-height: 42px !important; margin: 0 !important; padding: 0 2px !important;
-    width: var(--rp-in-w, 58px) !important; font-size: var(--fs-lg) !important; font-family: var(--sw-mono) !important; font-weight: 400 !important;
-    background: transparent !important; border: none !important; box-shadow: none !important; color: #fff !important; text-align: center !important;
+    height: var(--rp-num-h, 42px) !important; min-height: 0 !important; line-height: var(--rp-num-h, 42px) !important; margin: 0 !important; padding: 0 2px !important;
+    width: var(--rp-in-w, 58px) !important; font-size: var(--rp-num-fs, var(--fs-lg)) !important; font-family: var(--rp-num-ff, var(--sw-mono)) !important; font-weight: 400 !important;
+    background: transparent !important; border: none !important; box-shadow: none !important; color: #fff !important; text-align: var(--rp-num-ta, center) !important;
 }
 #creator-view :is(#creator-inline-rules, #ds-reveal) .rp-step,
 #cm-sheet-body :is(#creator-inline-rules, #ds-reveal) .rp-step {
-    height: 42px !important; min-height: 0 !important; width: 36px !important; min-width: 0 !important; margin: 0 !important; padding: 0 !important;
+    height: var(--rp-num-h, 42px) !important; min-height: 0 !important; width: var(--rp-step-w, 36px) !important; min-width: 0 !important; margin: 0 !important; padding: 0 !important;
     background: transparent; border: none !important; box-shadow: none !important; color: var(--sw-sub); font-size: var(--fs-md) !important;
 }
 /* 下から出るパネルの見出しとタブの帯も、パネルと同じ地に */
@@ -202,6 +202,8 @@
 :is(#creator-view, #cm-sheet) .rp-num:has(input:placeholder-shown) .rp-num-unit { display: none; }
 #creator-view .rp-num input:placeholder-shown { --rp-in-w: 90px; }
 #creator-view .rp-num input::placeholder { font-size: var(--fs-sm); }
+.cfg-hint-row { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.cfg-tap { display: flex; align-items: center; gap: 8px; margin-top: 12px; color: #c9c9cf; font-size: 0.8em; cursor: pointer; }
 .cfg-hint-lbl { color:#aaa; font-size:0.85em; width:90px; text-align:right; }
 #creator-view .cfg-hint-lbl { width:auto; flex:0 0 7em; white-space:nowrap; text-align:left; font-size:var(--fs-sm); color:#8b8b95; }
 #creator-view .rp-tile-label { white-space:normal; text-wrap:balance; }
