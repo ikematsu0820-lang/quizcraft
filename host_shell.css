@@ -30,7 +30,7 @@
 }
 #host-control-view .simple-studio-header .room-info { display: flex; align-items: baseline; gap: 6px; }
 #host-control-view .simple-studio-header .hs-k { color: var(--qc-sub); font-size: var(--fs-xs); }
-#host-control-view #studio-header-room-id { color: var(--qc-accent); font-size: var(--fs-md); font-weight: 500; letter-spacing: 0.04em; white-space: nowrap; }
+#host-control-view #studio-header-room-id { color: var(--qc-accent); font-size: var(--fs-md); font-weight: 500; letter-spacing: 0.04em; white-space: nowrap; cursor: pointer; }
 #host-control-view #studio-player-count-display { color: var(--qc-text); font-size: var(--fs-md); font-weight: 500; }
 #host-control-view .simple-studio-header > .header-back-btn { margin-left: auto; order: 3; }
 
@@ -256,7 +256,8 @@
 #host-control-view .pbc-head { justify-content: space-between; }
 #host-control-view .pbc-who { color: var(--qc-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #host-control-view .pbc-who b { color: var(--qc-accent); font-weight: 500; }
-#host-control-view .pbc-grid { display: grid; gap: 6px; }
+/* マスの大きさは取られても選ばれても変わらない（2027-01-01 持ち主「伸びるのが嫌だな」）: 上の1行（番号・点→取った人）と答えの場所（--pbc-h、panel_board.js fitConsole）は最初から決まった高さ、段は全部同じ高さ。試験 host_board */
+#host-control-view .pbc-grid { display: grid; gap: 6px; grid-auto-rows: 1fr; }
 #host-control-view .pbc-tile {
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; min-height: 64px;
     padding: 6px 4px; box-sizing: border-box; border: none; border-radius: 8px; background: var(--qc-s1); color: var(--qc-text);
@@ -267,26 +268,29 @@
 #host-control-view .pbc-tile.ok { background: rgba(34, 197, 94, 0.14); }
 #host-control-view .pbc-tile.own { background: color-mix(in srgb, var(--oc) 40%, var(--qc-s1)); }
 #host-control-view .pbc-tile.closed { background: var(--qc-bg); color: var(--qc-dim); }
+#host-control-view :is(.pbc-no, .pbc-pts) { flex: none; width: 100%; height: 16px; line-height: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #host-control-view .pbc-no { color: var(--qc-accent); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
 #host-control-view .pbc-no span { margin-left: 6px; color: var(--qc-sub); }
-#host-control-view .pbc-pts { color: var(--qc-accent); font-size: var(--fs-lg); font-weight: 500; }
+#host-control-view .pbc-pts { height: 24px; line-height: 24px; color: var(--qc-accent); font-size: var(--fs-lg); font-weight: 500; }
 #host-control-view .pbc-label {
     width: 100%; font-size: var(--fs-xs); font-weight: 400; line-height: 1.35; overflow: hidden; word-break: break-all;
     display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
 }
-#host-control-view .pbc-ans { width: 100%; color: var(--qc-sub); font-size: var(--fs-xs); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#host-control-view .pbc-ans { flex: none; display: grid; align-content: center; width: 100%; height: var(--pbc-h, auto); color: var(--qc-text); font-size: var(--fs-sm); line-height: 1.25; word-break: break-all; }
+#host-control-view .pbc-tile.has-label .pbc-ans { color: var(--qc-sub); font-size: var(--fs-xs); }
 #host-control-view .pbc-tile.ok .pbc-ans { color: var(--qc-good); }
 /* 表の字があるマスは文章が主役、番号は左上の小さな札（2026-12-26 案2）。答えは切らずに2行まで（前は「アサヒ…」で切れた） */
 #host-control-view .pbc-tile.has-label { position: relative; padding-top: 20px; }
-#host-control-view .pbc-tile.has-label .pbc-no { position: absolute; top: 4px; left: 6px; line-height: 1.2; }
+#host-control-view .pbc-tile.has-label .pbc-no { position: absolute; top: 3px; left: 6px; width: calc(100% - 12px); text-align: left; }
+#host-control-view .pbc-tile.has-label:has(> .pbc-fimg) .pbc-no { width: calc(100% - 42px); }
 #host-control-view .pbc-tile.has-label .pbc-label { color: var(--qc-text); font-size: var(--fs-sm); -webkit-line-clamp: 3; }
 /* 見出しの画像: マスの右上に小さな絵。字と点は絵の下から（重ねない 2026-12-30 持ち主「はい」）。絵は最初からあるのでマスの高さは途中で変わらない */
 #host-control-view .pbc-tile:has(> .pbc-fimg) { position: relative; padding-top: 36px; }
 #host-control-view .pbc-fimg { position: absolute; top: 4px; right: 4px; width: 28px; height: 28px; border-radius: 8px; object-fit: cover; }
-#host-control-view .pbc-tile:not(.say) .pbc-ans { white-space: normal; word-break: break-all; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 /* 答えを開ける: 解答者が狙っているマス（案Y） */
 #host-control-view .pbc-tile.aim { box-shadow: inset 0 0 0 2px var(--qc-accent); }
-#host-control-view .pbc-by { color: var(--qc-sub); font-size: var(--fs-xs); }
+#host-control-view .pbc-by { display: block; overflow: hidden; text-overflow: ellipsis; color: var(--qc-sub); font-size: var(--fs-xs); font-weight: 400; }
+#host-control-view .pbc-tile.own :is(.pbc-by, .pbc-ans) { color: #fff; }
 #host-control-view .pbc-blank { border-radius: 8px; background: rgba(255, 255, 255, 0.03); }
 #host-control-view .pbc-cat {
     padding: 4px 2px; border-radius: 8px; background: var(--qc-s3); color: var(--qc-text, #fff); font-size: var(--fs-xs); font-weight: 500;
@@ -514,13 +518,14 @@
 #host-lobby .hl-back { flex: none; display: grid; place-items: center; width: 36px; height: 44px; margin: 0 4px 0 -10px; padding: 0; border: none; border-radius: 8px; background: none; color: var(--qc-sub); cursor: pointer; }
 #host-lobby .hl-title { flex: 1; min-width: 0; font-size: var(--fs-md); font-weight: 500; line-height: 1.35; }
 #host-lobby .hl-tag { margin-right: 8px; color: var(--qc-accent); font-size: var(--fs-xs); font-weight: 400; }
-#host-lobby .hl-join { display: flex; align-items: center; gap: 16px; padding: 16px; border-radius: 14px; background: var(--qc-s1); }
-#host-lobby .hl-code-wrap { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
-#host-lobby .hl-k { color: var(--qc-sub); font-size: var(--fs-xs); }
-#host-lobby .hl-code { padding: 0; border: none; background: none; color: var(--qc-accent); font-size: clamp(28px, 9vw, 40px); font-weight: 500; letter-spacing: 0.04em; line-height: 1.2; cursor: pointer; overflow-wrap: anywhere; }
-#host-lobby .hl-share { height: 44px; margin-top: 8px; padding: 0 14px; border: none; border-radius: 8px; background: var(--qc-s2); color: var(--qc-text); font-size: var(--fs-sm); font-weight: 400; cursor: pointer; }
-#host-lobby .hl-qr { flex: none; width: 128px; padding: 2px; border-radius: 8px; background: #fff; box-sizing: border-box; }
-#host-lobby .hl-qr svg { display: block; width: 100%; height: auto; }
+:is(#host-lobby, #console-participants-page, .hl-sheet) .hl-join { display: flex; align-items: center; gap: 16px; padding: var(--hl-pad, 16px); border-radius: 14px; background: var(--qc-s1); }
+:is(#host-lobby, #console-participants-page, .hl-sheet) .hl-code-wrap { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
+:is(#host-lobby, #console-participants-page, .hl-sheet) .hl-k { color: var(--qc-sub); font-size: var(--fs-xs); }
+:is(#host-lobby, #console-participants-page, .hl-sheet) .hl-code { padding: 0; border: none; background: none; color: var(--qc-accent); font-size: var(--hl-code, clamp(28px, 9vw, 40px)); font-weight: 500; letter-spacing: 0.04em; line-height: 1.2; cursor: pointer; overflow-wrap: anywhere; }
+:is(#host-lobby, #console-participants-page, .hl-sheet) .hl-share { height: 44px; margin-top: 8px; padding: 0 14px; border: none; border-radius: 8px; background: var(--qc-s2); color: var(--qc-text); font-size: var(--fs-sm); font-weight: 400; cursor: pointer; }
+:is(#host-lobby, #console-participants-page, .hl-sheet) .hl-qr { flex: none; width: var(--hl-qr, 128px); padding: 2px; border-radius: 8px; background: #fff; box-sizing: border-box; }
+:is(#host-lobby, #console-participants-page, .hl-sheet) .hl-qr svg { display: block; width: 100%; height: auto; }
+.hl-sheet { --hl-pad: 0; --hl-code: 28px; --hl-qr: 160px; } /* PCの2列で部屋コードを押した時の窓 */
 /* 参加者 */
 #host-lobby .hl-who { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
 #host-lobby .hl-who-h { flex: none; display: flex; align-items: center; gap: 8px; height: 40px; color: var(--qc-sub); }
@@ -669,6 +674,7 @@
         padding: 12px 0 calc(16px + var(--bb-safe, env(safe-area-inset-bottom, 0px))); background: var(--qc-bg); border-radius: 0;
     }
     #host-control-view .studio-bottom-bar > * { max-width: none; }
+    #host-control-view #console-participants-page > .hl-join { display: none; } /* PCの2列は上の帯の部屋コードから（下の帯に隠れるので） */
     #host-control-view .simple-studio-main > :is(.simple-player-section, #console-participants-page) { max-height: calc(100vh - 112px - 220px); overflow-y: auto; }
     #host-control-view #console-participants-toggle { display: inline-flex; }
     /* 上の帯と小さな並びも、中身と同じ幅に */
@@ -691,18 +697,12 @@
 #host-control-view .hc-monitor.on .hc-monitor-frame { border: none; border-radius: 14px; max-height: none; }
 
 /* 答えで開くパネル: 司会者は答えを探して押すので、答えを大きく。下は✕だけ */
-#host-control-view .pbc-tile.say .pbc-no { display: none; }
-#host-control-view .pbc-tile.say .pbc-ans {
-    color: var(--qc-text); font-size: var(--fs-sm); line-height: 1.25; white-space: normal; word-break: break-all; text-overflow: clip;
-    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3;
-}
 /* 7×7 などマスが細い時（スマホ）: 答えは切らずに折り返す（前は「ア…」「キ…」で、どのマスか分からなかった 2026-12-23 持ち主） */
 #host-control-view .pbc-grid.is-dense { gap: 4px; }
-#host-control-view .pbc-grid.is-dense .pbc-tile.say { min-height: 56px; padding: 6px 2px; }
-#host-control-view .pbc-grid.is-dense .pbc-tile.say .pbc-ans { font-size: var(--fs-xs); }
+#host-control-view .pbc-grid.is-dense .pbc-tile { min-height: 56px; padding: 4px 2px; }
+#host-control-view .pbc-grid.is-dense .pbc-tile.has-label { padding-top: 20px; }
+#host-control-view .pbc-grid.is-dense .pbc-tile .pbc-ans { font-size: var(--fs-xs); }
 #host-control-view .pbc-tile.say .pbc-label { color: var(--qc-dim); -webkit-line-clamp: 1; }
-#host-control-view .pbc-tile.say .pbc-by { width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#host-control-view .pbc-tile.say.own .pbc-by { color: rgba(255, 255, 255, 0.75); }
 #host-control-view .hc-judge-btns.hc-judge-1 { grid-template-columns: 1fr; }
 #host-control-view .pbc-sel:has(> .pbc-none:empty) { visibility: hidden; }
 

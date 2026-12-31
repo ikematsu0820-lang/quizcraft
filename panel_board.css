@@ -547,7 +547,7 @@ textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
 /* 1対多の手書き（2026-12-29）— 司会: 盤の上に解答者が書いた答え。解答者: 盤の下に書く板と送信 */
 .pbc-ink { display: flex; flex-direction: column; gap: 4px; margin: 0 0 8px; }
 .pbc-ink span { color: #8b8b95; font-size: var(--fs-sm); }
-.pbc-ink :is(img, i) { display: block; width: 100%; height: 120px; border-radius: 8px; } /* 答えが届く前と後、指名の前と後で盤が動かない */
+.pbc-ink :is(img, i) { display: block; width: 100%; height: 96px; border-radius: 8px; } /* 答えが届く前と後、指名の前と後で盤が動かない */
 .pbc-ink img { object-fit: contain; }
 .pbc-ink i { background: var(--qc-s2); }
 #pbp-write { display: flex; flex-direction: column; gap: 8px; margin: 10px 0 0; }

@@ -49,6 +49,9 @@ HALF=1 run dev_badge "dev badge ok"
 run rule_card "rule card ok"
 run type_pick "type pick ok"
 run board_shape "board shape ok"
+HALF=0 run player_board "player board ok"
+HALF=1 run player_board "player board ok"
+run host_board "host board ok"
 run sample_rows "sample rows ok"
 run merge_labels "merge labels ok"
 run buzz_pass "all wrong -> step 5"
@@ -89,6 +92,7 @@ run player_timer
 run player_survival "score: あと2回ミスで脱落"
 run host_lobby
 run lobby_fit "lobby fit ok"
+run ready_screen "ready screen ok"
 run host_reveal
 run viewer_reveal
 run rules_tab
@@ -185,7 +189,7 @@ run panel_size "pb-phone after 10cells cols=2 10マス 10 panels / 5x2"
 run panel_flip "裏返し: 1,2,3,0,済済済,false"
 run panel_step_seg "最初: 1対1 欄 3 | 保存 表=a 問題付き=true | 多答: 多答 欄 2 開ける=true"
 run panel_say "作る: 多答 保存=true はさみ=なし 盤=2x5 戻す=なし | 伏せ ,,西 | 司会 ✕だけ=true | 〇 東京 枚=1 | ✕ 印=あり 点=0 | 解答者 押せる=0 答え漏れ=なし | 1つ戻る=伏せ 残り=東京 枚=1 | 全部 パネル終了"
-run panel_forms "作る: 1対1 はさみ=なし 1列=なし 取ったマス=answer .*モニター ポーカー: 切れ=なし .*モニター ポーカー縦: 切れ=なし .*モニター 問題が表: 切れ=なし .*動く枠=あり .*狙い: 司会=5 枠=1 モニター=1 解答者=1 | 開いた: 動く枠=1 狙い=null"
+run panel_forms "作る: 1対1 はさみ=なし 1列=なし 取ったマス=answer .*モニター ポーカー: 切れ=なし .*モニター ポーカー縦: 切れ=なし .*モニター 問題が表: 切れ=なし .*動く枠=あり .*ポーカー正解後: 解答者 字=なし 閉じる=なし 押す=人型ロボット 選択=null .*狙い: 司会=5 枠=1 モニター=1 解答者=1 | 開いた: 動く枠=1 狙い=null"
 run multi_in_panel "pc 多答: 多答 panel=あり 開ける=1 正解=赤,青,黄 A=,, 問題文= | pc ランキング: 多答 panel=あり 開ける=1 正解=東京,神奈川,大阪 A=1位,2位,3位.*遊ぶ: マス=3 開ける=true 元=そのまま ランキングA=1位,2位 パネルはそのまま=true"
 run panel_flip_q "選んだ: 問題 「鮪」の読み方は？ 盤 鮪,鰯,鯖 | 正解: 問題 なし 盤 まぐろ鮪"
 run panel_qcard_mon "long 1920 枠=帯の下 文=収まる 番号=なし | long 1280 枠=帯の下 文=収まる 番号=なし | 誤答の後: 正解あり | longer 1920 枠=帯の下 文=収まる 番号=なし | longer 1280 枠=帯の下 文=収まる 番号=なし | 次を選んだ後: 済"
