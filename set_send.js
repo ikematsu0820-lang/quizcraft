@@ -71,7 +71,7 @@ App.SetSend = {
             btn.classList.toggle('hidden', !ok || !qs.length || !!(S && S.pageOpen));
             btn.textContent = this.picking ? 'やめる' : '選ぶ';
         }
-        scr.querySelector('.cs-barmerge')?.classList.toggle('hidden', !ok);
+        scr.querySelector('.cs-barmerge')?.classList.toggle('hidden', !(this.M() && this.M().canMerge()));
         const n = this.pickedNow().length;
         scr.classList.toggle('cs-picking', this.picking);
         scr.classList.toggle('cs-pick0', this.picking && !n);
@@ -102,7 +102,7 @@ App.SetSend = {
             btn.classList.toggle('hidden', !ok || !qs.length);
             btn.textContent = this.picking ? 'やめる' : '選ぶ';
         }
-        document.getElementById('sm-pc-btn')?.classList.toggle('hidden', !ok);
+        document.getElementById('sm-pc-btn')?.classList.toggle('hidden', !(this.M() && this.M().canMerge()));
         const n = this.pickedNow().length;
         left.classList.toggle('cp-picking', this.picking);
         const send = document.getElementById('cp-send');
@@ -145,10 +145,9 @@ App.SetSend = {
         const editing = window.App.State.editingSetId;
         this._dest = null;
         this._how = 'copy';
-        window.db.ref(`saved_sets_meta/${showId}`).once('value').then(snap => {
-            const meta = snap.val() || {};
+        window.db.ref(`saved_sets_meta/${showId}`).once('value').then(snap => fam === 'free' ? M.readForms(showId, snap.val() || {}) : snap.val() || {}).then(meta => {
             const list = Object.entries(meta)
-                .filter(([k, m]) => k !== editing && M.accepts(fam, m))
+                .filter(([k, m]) => k !== editing && M.canSend(fam, m))
                 .sort((a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0));
             this._list = list;
             this._start = M.hereFolder(meta);
@@ -184,7 +183,9 @@ App.SetSend = {
                 <button type="button" data-how="copy" class="${this._how === 'copy' ? 'on' : ''}">コピー</button>
                 <button type="button" data-how="move" class="${this._how === 'move' ? 'on' : ''}">移動</button>
             </div>
+            <p class="ss-note" hidden></p>
             <button type="button" class="sm-go ss-go">${this.esc(dest[1].title || '名前なし')}${this._how === 'move' ? 'へ移動' : 'にコピー'}</button>`;
+        this.cellNote(foot.querySelector('.ss-note'), dest, () => picked);
         foot.querySelectorAll('[data-how]').forEach(b => { b.onclick = () => { this._how = b.dataset.how; this.paintFoot(body, picked); }; });
         const go = foot.querySelector('.ss-go');
         go.onclick = () => this.send(this._dest, this._how === 'move', picked, go);
@@ -192,8 +193,21 @@ App.SetSend = {
         body.querySelector('.sm-set.on')?.scrollIntoView({ block: 'nearest' });
     },
 
-    // 送り先 item の最後に picked を足す中身を作る（書き込まない。ほかの問題は書きかえない。まとめて写す set_pick.js も使う）
-    //   戻り値 { wrong: 違う形式の名前 } か { have: 今の問題, added: 足す問題, at: 足す場所の番号 }
+    // 送り先がパネルの時: 入らない数と写らない物を、押す前に下の帯に出す（set_pick.js も使う）
+    cellNote: async function (el, dest, picked) {
+        if (!el || !dest || !this.M().cellSet(dest[1])) return;
+        const snap = await window.db.ref(`saved_sets/${window.App.State.currentShowId}/${dest[0]}`).once('value');
+        const qs = await picked();
+        const p = snap.val() && window.App.QaCells.plan(snap.val(), qs);
+        if (!p || !el.isConnected) return;
+        el.textContent = [p.left.length ? `残り ${p.left.length}問` : '', p.lost ? `写らない：${p.lost}` : ''].filter(Boolean).join('　');
+        el.hidden = !el.textContent;
+        if (!el.hidden) document.querySelector('#sm-overlay .sm-set.on')?.scrollIntoView({ block: 'nearest' });
+    },
+
+    // 送り先 item に picked を足す中身を作る（書き込まない。ほかの問題は書きかえない。まとめて写す set_pick.js も使う）
+    //   いつもは最後に足す。一問一答 → パネル（1対1・ジャンル×点）は、空いているマスに（qa_cells.js plan）
+    //   戻り値 { wrong: 違う形式の名前 } か { up: 書く所と中身, back: 元の中身, all: 足した後の問題, put: 足した数, left: 入らなかった問題 }
     plan: function (item, picked, fam) {
         const M = this.M();
         const raw = item.questions || [];
@@ -201,6 +215,7 @@ App.SetSend = {
         const have = entries.filter(([i, q]) => !isNaN(i) && q).sort((a, b) => a[0] - b[0]);
         const first = have.length ? have[0][1] : null;
         // 送り先の形式を中身で確かめる（一覧の札だけでは分からないセットがある）
+        if (first && fam === 'free' && window.App.QaCells.kindOf(first)) return window.App.QaCells.plan(item, picked) || { wrong: '多答' };
         if (first && M.family(first) !== fam) return { wrong: M.NAMES[M.family(first)] || 'ほかの形式' };
         const ref0 = have.map(([, q]) => q).find(q => /_(oral|written)$/.test(q.type || '')) || first || {};
         const suffix = (/_(oral|written)$/.exec(ref0.type || '') || [])[1];
@@ -218,7 +233,9 @@ App.SetSend = {
             Object.keys(look).forEach(k => { if (look[k] !== undefined && look[k] !== null) q[k] = JSON.parse(JSON.stringify(look[k])); });
             return strip(q);
         });
-        return { have: have.map(([, q]) => q), added, at: added.map((_, n) => next + n) };
+        const up = {}, back = {};
+        added.forEach((q, n) => { up[`questions/${next + n}`] = q; back[`questions/${next + n}`] = null; });
+        return { up, back, all: have.map(([, q]) => q).concat(added), added, put: added.length, left: [] };
     },
 
     // 送り先の今の中身を読み、最後に足す
@@ -239,17 +256,18 @@ App.SetSend = {
                 window.App.Ui.showToast(`形式が違うので送れません（${plan.wrong}）`);
                 return;
             }
-            const updates = {};
-            plan.at.forEach((i, n) => { updates[`questions/${i}`] = plan.added[n]; });
+            if (!plan.put) { window.App.Ui.showToast('空きのマスがありません'); return; }
+            const updates = Object.assign({}, plan.up);
             updates.updatedAt = firebase.database.ServerValue.TIMESTAMP;
             await ref.update(updates);
             // 一覧の軽い情報（問題の数・未完成の数・容量）
             try {
                 const D = window.App.Dashboard;
                 if (D && D.buildSetMeta) {
-                    const m = D.buildSetMeta(Object.assign({}, item, { questions: plan.have.concat(plan.added) }));
+                    const m = D.buildSetMeta(Object.assign({}, item, { questions: plan.all }));
                     const up = { qCount: m.qCount, bad: m.bad, size: m.size };
                     if (m.countLabel) up.countLabel = m.countLabel;
+                    if (m.panel) up.panel = m.panel;
                     await window.db.ref(`saved_sets_meta/${showId}/${key}`).update(up);
                 }
             } catch (e) { console.warn('set_send meta', e); }
@@ -258,7 +276,7 @@ App.SetSend = {
             M.close();
             if (move) {
                 const qs = this.qs();
-                picked.forEach(q => { const i = qs.indexOf(q); if (i >= 0) qs.splice(i, 1); });
+                picked.filter(q => !plan.left.includes(q)).forEach(q => { const i = qs.indexOf(q); if (i >= 0) qs.splice(i, 1); }); // 入らなかった問題は残す
                 if (C) { C.insertAt = null; if (C.editingIndex !== null) C.resetForm(); }
             }
             this.picking = false;
@@ -266,7 +284,7 @@ App.SetSend = {
             if (C && C.renderList) C.renderList();
             this.redraw();
             window.App.CreatorDraft && window.App.CreatorDraft.saveSoon();
-            window.App.Ui.showToast(`「${title}」${move ? 'へ' : 'に'}${picked.length}問${move ? '移動しました' : 'コピーしました'}`);
+            window.App.Ui.showToast(`「${title}」${move ? 'へ' : 'に'}${plan.put}問${move ? '移動しました' : 'コピーしました'}${plan.left.length ? `・残り${plan.left.length}問` : ''}`);
             // 移動した時は、今のセットからも消したことを保存する（保存してあるセットだけ）
             if (move && window.App.State.editingSetId && C && C.save) await C.save();
         } catch (e) {

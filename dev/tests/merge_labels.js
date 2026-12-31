@@ -1,7 +1,7 @@
 // 確認用: 全部の形式で、作る → 保存 → 開き直す → 他セットから追加 が通る（2026-12-31 — ドボン・競馬・ヒット＆ブロー・流れる4択の保存したセットが「他セットから追加」に1つも出なかった。
 //   一覧の札（host_core.js formatOf）の名前が「カード」「予想」「スライドショー」に変わったのに、set_merge.js の名前の表が前のままだった）
 //   ・同じ形式の別のセットが一覧に出て、違う形式のセットは出ない（出て、取り込める）／取り込んだ問題を開くと同じ形
-//   ・1つの遊びのセット（ジャンル×点・カウントアップ・ルーレット）は、ボタンを出さない
+//   ・1つの遊びのセット（カウントアップ・ルーレット）は、ボタンを出さない
 //   ・PCでジャンル×点のセットを開くと、その盤が開く（2問目に空の「多答」が出ていた）。開いただけで「変わった」にならない
 const path = require('path'); const fs = require('fs');
 const APP = process.env.APP_URL || 'http://127.0.0.1:8765/index.html';
@@ -11,7 +11,9 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
 const TYPES = {
   free: ['free', 'num_group', 'slideshow'], num_group: ['free', 'num_group', 'slideshow'], slideshow: ['free', 'num_group', 'slideshow'],
   choice: ['choice', 'slide_flow'], slide_flow: ['choice', 'slide_flow'], sort: ['sort'], assoc_group: ['assoc_group'],
-  card_game: ['card_game'], card_sum: [], panel_quiz: ['panel_quiz', 'panel_many'], panel_many: ['panel_quiz', 'panel_many'], panel_genre: [],
+  card_game: ['card_game'], card_sum: [], panel_many: ['panel_quiz', 'panel_many'],
+  // 1対1・ジャンル×点には、一問一答の形の問題もマスに入る（中身は qa_cells が見る）
+  panel_quiz: ['panel_quiz', 'panel_many', 'free', 'num_group', 'slideshow'], panel_genre: ['free', 'num_group', 'slideshow'],
   rank_pick: ['rank_pick', 'rank_hb', 'rank_rl'], rank_hb: ['rank_pick', 'rank_hb', 'rank_rl'], rank_rl: [], // 予想は札が1つなので並び、中身で断る
 };
 (async () => {
@@ -81,6 +83,7 @@ const TYPES = {
     if (t === 'panel_genre' && !mob && got.edit !== 0) ng(at, '盤が開いていない');
     if (!want.length) { if (got.btn) ng(at, '使えない形式なのにボタンが出ている'); }
     else if (JSON.stringify(got.names) !== JSON.stringify(want)) ng(at, `一覧 ${got.names} ← ${want}`);
+    else if (t === 'panel_genre') return p.context().close();
     else if (got.n !== 2) ng(at, `取り込めない（${got.n}問）`);
     else {
       const f = []; for (const i of [0, 1]) { await p.evaluate((i) => App.Creator.edit(i), i); await p.waitForTimeout(250); f.push(await p.evaluate(FORM)); }
