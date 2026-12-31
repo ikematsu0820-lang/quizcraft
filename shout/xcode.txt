@@ -1,0 +1,39 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project dev/ios/Head.xcodeproj -scheme Head -destination id=2842ADE0-EA39-4B18-B79F-3874B9EB5ECE -derivedDataPath /tmp/dd
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:2842ADE0-EA39-4B18-B79F-3874B9EB5ECE, OS:26.5, name:iPhone 17 }
+{ platform:iOS Simulator, arch:x86_64, id:2842ADE0-EA39-4B18-B79F-3874B9EB5ECE, OS:26.5, name:iPhone 17 }
+2026-12-31 07:55:38.993057+0000 HeadUITests-Runner[7094:27659] [Default] Running tests...
+objc[7094]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x1076b8310) and /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x107760398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'All tests' started at 2026-12-31 07:55:48.864.
+Test Suite 'HeadUITests.xctest' started at 2026-12-31 07:55:48.866.
+Test Suite 'T' started at 2026-12-31 07:55:48.866.
+Test Case '-[HeadUITests.T testAll]' started.
+    t =     0.00s Start Test at 2026-12-31 07:55:48.867
+    t =     2.59s Set Up
+    t =     2.59s Open com.apple.mobilesafari
+    t =     2.59s     Activate com.apple.mobilesafari
+/Users/runner/work/quizcraft/quizcraft/dev/ios/HeadUITests/T.swift:62: error: -[HeadUITests.T testAll] : Failed to launch com.apple.mobilesafari: Timed out attempting to launch app.
+    t =    47.98s Tear Down
+Test Case '-[HeadUITests.T testAll]' failed (48.402 seconds).
+Test Suite 'T' failed at 2026-12-31 07:56:37.270.
+	 Executed 1 test, with 1 failure (0 unexpected) in 48.402 (48.404) seconds
+Test Suite 'HeadUITests.xctest' failed at 2026-12-31 07:56:37.271.
+	 Executed 1 test, with 1 failure (0 unexpected) in 48.402 (48.405) seconds
+Test Suite 'All tests' failed at 2026-12-31 07:56:37.272.
+	 Executed 1 test, with 1 failure (0 unexpected) in 48.402 (48.408) seconds
+2026-12-31 07:57:37.557 xcodebuild[4861:20951] [MT] IDETestOperationsObserverDebug: 161.660 elapsed -- Testing started completed.
+2026-12-31 07:57:37.557 xcodebuild[4861:20951] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-31 07:57:37.557 xcodebuild[4861:20951] [MT] IDETestOperationsObserverDebug: 161.660 sec, +161.660 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/dd/Logs/Test/Test-Head-2026.12.31_07-54-50-+0000.xcresult
+
+Failing tests:
+	T.testAll()
+
+** TEST EXECUTE FAILED **
+
+Testing started
