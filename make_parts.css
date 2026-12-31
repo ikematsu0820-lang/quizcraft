@@ -1,0 +1,158 @@
+/* =========================================================
+ * make_parts.css — 問題を作る画面の部品の見た目（どの形式・スマホとPCで同じ。いちばん最後に読む）
+ *
+ *   2027-01-01 持ち主「デザイン違いすぎない？」→ 全部を1つの形に。
+ *   部品の大きさ・色・並ぶ順はここだけ。形式ごと・画面ごとに上書きを足さない（dev/tests/make_parts.js が16形式を測って、違えば落ちる）。
+ *   範囲: スマホ #creator-view.cm-edit と #cs-screen（一問一答・数字予想の書くページ）、PC #creator-view.cp-on（デザインで場面を見ている時を除く）
+ * =======================================================*/
+:root {
+    --mp-gold: var(--qc-accent); /* PCの中央は --qc-accent が白なので、金はここから */
+    --mp-gold-soft: var(--qc-accent-soft);
+    --mp-face: #1c1c21;   /* 書く所・押す所の面（1色だけ） */
+    --mp-label: #c9c9cf;  /* 見出し・欄の名前 */
+    --mp-r: 8px;
+    --mp-font: "Noto Sans JP", "Hiragino Kaku Gothic ProN", sans-serif;
+    --mp-h: 44px;         /* 行・切り替え・設定の高さ */
+    --mp-gap: 10px;       /* 部品と部品の間 */
+}
+
+/* ---- 1. 並ぶ順 — 書く所を1本の縦の列にして、順番だけで置く ---- */
+#creator-view.cm-on.cm-edit #creator-editor-wrap, #creator-view.cp-on:not(.cp-design) #cp-center, #cs-screen .cs-ebody .cs-composer { display: flex; flex-direction: column; align-items: stretch; gap: var(--mp-gap); }
+#creator-view.cp-on:not(.cp-design) :is(#cp-center-slot, #creator-editor-wrap:not(.cp-bulk-hide), #cp-extra, #creator-edit-home-panel:not(.hidden)),
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) :is(#creator-editor-wrap > div:first-child, #creator-monitor-preview, #creator-monitor-flexwrap, #creator-form-container, #creator-options-extra),
+#creator-view.cm-on.cm-edit :is(#creator-inline-edit-area, #creator-edit-home-panel) { display: contents !important; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) :is(#creator-outside-opts, #creator-form-container > *, #creator-monitor-flexwrap > *, #creator-options-extra > *) { flex: none; box-sizing: border-box; width: 100%; margin: 0; }
+/*   見出しの欄 → 問題文 → 切り替え → 数 → ルーレットの盤 → 見出し → 行・マス → 正解 → 解説 → 足す行 → 券種 → 設定 → 進むボタン */
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) :is(#cp-center-head, #question-title) { order: 1; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) #creator-monitor-q-area { order: 2; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) #cm-mode-slot { order: 3; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) :is(#ig-wrap, #creator-form-container > .pbg-size) { order: 4; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) :is(#rank-bet-pick, .two-names) { order: 5; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) #cm-sec-form { order: 6; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) #creator-form-container > :not(#ig-wrap, .pbg-size, .two-names) { order: 7; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) #creator-outside-opts { order: 8; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) #cm-note-row { order: 9; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) #cm-below-list { order: 10; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) #rank-bet-pick[data-rp="bet"] { order: 11; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) #creator-options-extra > * { order: 12; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) :is(#creator-inline-listactions, #creator-bulk-panel) { order: 13; }
+/*   値だけ持つ物・ほかの形で出す物 */
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) :is(.ctl-hidden, .rv-notebox, .cr-nval, #creator-outside-opts > .mp-add, #cm-mode-slot:not(:has(> .seg-ctl:not(.hidden))), [hidden]),
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) #creator-outside-opts:not(:has(> :not(.hidden, .ctl-hidden, .rv-notebox, .mp-add))) { display: none !important; }
+
+/* ---- 2. 面 — 書く所・押す所は全部この1色・角8・線なし ---- */
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) :is(#creator-monitor-q-area, #question-title, #cm-mode-slot .seg-ctl, .pbg-size .rp-num-box, :is(.choice-row, .sort-row, .assoc-row, .multi-row), .ng-row, .pbg-cell, .pbg-ptcell, .pbg-board .pbg-head[data-g], .mp-ans, #cm-note-row, .mp-set, .two-name),
+#cs-screen .cs-ebody :is(.cs-qwrap, .cs-nkind .seg-ctl, .cs-arow, .cs-titlechip) {
+    border: none !important; border-radius: var(--mp-r) !important; background: var(--mp-face) !important; box-shadow: none !important;
+}
+/*   面の中の書く欄は透明。字は16px */
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) :is(#question-text, #question-title, :is(.choice-row, .sort-row, .assoc-row, .multi-row, .ng-row, .mp-ans, #cm-note-row, .two-name) :is(textarea, input:not([type="checkbox"], [type="radio"], [type="hidden"]))),
+#cs-screen .cs-ebody :is(.cs-q, .cs-arow :is(textarea, input)) {
+    border: none !important; box-shadow: none !important; outline: none; color: var(--qc-text) !important; font-family: inherit; font-size: var(--fs-md) !important; font-weight: 400 !important; line-height: 24px !important; text-align: left !important; text-shadow: none !important;
+}
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) :is(.choice-row, .sort-row, .assoc-row, .multi-row, .ng-row, .mp-ans, #cm-note-row, .two-name) :is(textarea, input:not([type="checkbox"], [type="radio"], [type="hidden"])),
+#cs-screen .cs-ebody :is(.cs-q, .cs-arow :is(textarea, input)), :is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) #question-text { background: transparent !important; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) :is(textarea, input)::placeholder, #cs-screen .cs-ebody :is(textarea, input)::placeholder { color: #7b7b86; opacity: 1; }
+
+/* ---- 3. 問題文 ---- */
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) #creator-monitor-q-area, #cs-screen .cs-ebody .cs-qwrap { display: block !important; position: relative; min-height: 72px !important; padding: 12px 52px 12px 14px !important; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) #question-text, #cs-screen .cs-ebody .cs-q { display: block; width: 100% !important; min-height: 48px !important; max-height: none; resize: none; scrollbar-width: none; margin: 0 !important; padding: 0 !important; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) #creator-monitor-q-area :is(#cm-qmore, #qimg-inline.no-img .qimg-add), #cs-screen .cs-ebody .cs-qmore { position: absolute; top: 4px; right: 4px; z-index: 2; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; min-height: 0; margin: 0; padding: 0; border: none; background: none !important; color: var(--qc-sub) !important; cursor: pointer; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) #creator-monitor-q-area :is(#cm-qmore, .qimg-add) svg, #cs-screen .cs-ebody .cs-qmore svg { width: 20px; height: 20px; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) #qimg-inline.no-img { position: static; margin: 0; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) .qimg-add span { display: none; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) #question-title { height: var(--mp-h) !important; min-height: 0; padding: 0 14px !important; }
+
+/* ---- 4. 切り替え（スマホは金の字と薄い金、PCは白い字と下線） ---- */
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) #cm-mode-slot .seg-ctl, #cs-screen .cs-ebody .cs-nkind .seg-ctl { display: flex; box-sizing: border-box; width: 100%; height: var(--mp-h); padding: 2px; gap: 0; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) #cm-mode-slot .seg-ctl button, #cs-screen .cs-ebody .cs-nkind .seg-ctl button { flex: 1 1 0; min-height: 0; height: 40px; margin: 0; padding: 0 12px; border: none; border-radius: 7px; background: none !important; box-shadow: none; color: var(--qc-sub) !important; font-size: var(--fs-sm); font-weight: 400; cursor: pointer; }
+#creator-view.cm-on.cm-edit #cm-mode-slot .seg-ctl button.on, #cs-screen .cs-ebody .cs-nkind .seg-ctl button.on { background: var(--mp-gold-soft) !important; color: var(--mp-gold) !important; font-weight: 500; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) #cm-mode-slot .seg-ctl button.on::before, #cs-screen .cs-ebody .cs-nkind .seg-ctl button.on::before { content: none; }
+#creator-view.cp-on:not(.cp-design) #cm-mode-slot .seg-ctl { gap: 8px; padding: 0; background: none !important; height: 36px; }
+#creator-view.cp-on:not(.cp-design) #cm-mode-slot .seg-ctl button { flex: none; height: 36px; border-radius: 0; }
+#creator-view.cp-on:not(.cp-design) #cm-mode-slot .seg-ctl button.on { color: var(--qc-text) !important; font-weight: 500; box-shadow: inset 0 -2px 0 var(--qc-text); }
+
+/* ---- 5. 数（縦・横・個数／頭数／ヒント）— 3つ分の幅の格子に左から。名前は上 ---- */
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) :is(#creator-form-container > .pbg-size, #ig-wrap .pbg-size, .rle-top) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; }
+#creator-view.cp-on:not(.cp-design) :is(#creator-form-container > .pbg-size, #ig-wrap .pbg-size, .rle-top) { grid-template-columns: repeat(3, 132px); }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) :is(#creator-form-container > .pbg-size, #ig-wrap, .rle-top) .pbg-size-f { display: flex; flex-direction: column; align-items: stretch; gap: 4px; margin: 0; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) :is(#creator-form-container > .pbg-size, #ig-wrap, .rle-top) .pbg-size-k { color: var(--mp-label); font-size: var(--fs-sm); line-height: 20px; text-align: center; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) :is(#creator-form-container > .pbg-size, #ig-wrap, .rle-top) :is(.rp-num, .rp-num-box) { display: flex; flex-wrap: nowrap; gap: 0; width: 100%; height: 40px; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) :is(#creator-form-container > .pbg-size, #ig-wrap, .rle-top) .rp-step { flex: 0 0 36px; width: 36px; height: 40px; min-height: 0; margin: 0; padding: 0; color: var(--qc-sub); font-size: var(--fs-md); }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) :is(#creator-form-container > .pbg-size, #ig-wrap, .rle-top) .rp-num input.qc-num { flex: 1 1 0; width: 0; min-width: 0; height: 40px !important; min-height: 0; margin: 0; padding: 0; color: var(--qc-text); font-family: inherit; font-size: var(--fs-md) !important; font-weight: 500; line-height: 40px; text-align: center !important; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) .rle-top { margin-bottom: var(--mp-gap); }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) .rle-undo { grid-column: 3; align-self: end; justify-self: end; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) #ig-wrap .ig-grid:not([hidden]) { margin: var(--mp-gap) 0 0; }
+
+/* ---- 6. 見出し（印のある行にだけ。右の字は印の真上） ---- */
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) #cm-sec-form { display: flex; justify-content: space-between; margin: 0 0 -4px; padding: 0; color: var(--mp-label); font-size: var(--fs-sm); font-weight: 400; line-height: 20px; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) #cm-sec-form .cm-sec-right { position: static; width: 44px; text-align: center; transform: none; white-space: nowrap; }
+
+/* ---- 7. 行 — 記号 → 字 → （PC: 画像・×）→ 印 ---- */
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) :is(#creator-choices-list, #ng-items-list) { display: flex !important; flex-direction: column !important; gap: 6px !important; height: auto !important; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) :is(.choice-row, .sort-row, .assoc-row, .multi-row, .ng-row) { position: relative; display: flex; align-items: center; gap: 0; box-sizing: border-box; flex: none; width: 100%; min-height: var(--mp-h) !important; height: auto; margin: 0; padding: 0 8px 0 0; overflow: hidden; cursor: default; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) :is(.choice-frame, .row-frame) { flex: 1; align-self: center; display: flex; align-items: center; min-width: 0; min-height: 0; height: auto; margin: 0; padding: 0 !important; border: none !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) :is(.choice-label-text, .row-label, .multi-no, .ng-no) { justify-content: center; flex: 0 0 40px !important; width: 40px; min-width: 0 !important; margin: 0 !important; padding: 0; color: var(--qc-sub) !important; font-family: inherit !important; font-size: var(--fs-md) !important; font-weight: 400 !important; line-height: 24px; text-align: center !important; text-shadow: none !important; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) :is(.choice-row, .sort-row, .assoc-row, .multi-row) textarea { flex: 1; min-width: 0; height: 24px; min-height: 24px !important; margin: 10px 0 !important; padding: 0 !important; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) :is(.choice-mark-box, .sort-rank-box) { order: 9; flex: none; display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 28px !important; height: 28px !important; min-height: 0; margin: 0 0 0 8px !important; padding: 0; border: none !important; border-radius: 7px !important; background: var(--qc-bg) !important; box-shadow: none !important; color: transparent; font-family: inherit; font-size: var(--fs-sm) !important; font-weight: 500; cursor: pointer; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) #creator-choices-list.cf-ox .choice-row { padding: 0; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) .choice-mark-box svg { width: 18px; height: 18px; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) :is(.choice-correct-chk:checked ~ .choice-mark-box, .sort-rank-box:not(:empty)) { background: var(--mp-gold) !important; color: var(--qc-accent-ink) !important; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) .cf-dobon .choice-correct-chk:checked ~ .choice-mark-box { background: #b3372f !important; color: #fff !important; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) :is(.row-more, .cimg-btn) { flex: none; }
+#creator-view.cp-on:not(.cp-design) :is(.choice-label-text, .row-label) { cursor: default; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) .ng-row .ng-name { flex: 1; min-width: 0; height: var(--mp-h) !important; margin: 0; padding: 0 !important; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) .ng-row .ng-value { flex: 0 0 76px !important; width: 76px !important; height: var(--mp-h) !important; margin: 0; padding: 0 !important; text-align: right !important; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) .ng-row :is(.ng-name, .ng-value)::-webkit-inner-spin-button { -webkit-appearance: none; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) .ng-del { order: 3; background: none; border: none; color: var(--qc-sub); cursor: pointer; }
+/*   カードはPCで横に2つずつ */
+#creator-view.cp-on:not(.cp-design) :is(#creator-choices-list.cf-cards, #ng-items-list) { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+/* ---- 8. マス（パネル・カード・小さな盤） ---- */
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) .pbg-num { justify-content: stretch; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) .pbg-grid, :is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) .ig-grid { margin: 0; padding: 0; border-radius: 0; background: none; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) #pbq-board { gap: var(--mp-gap); }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) .pbg-cell { color: var(--qc-text); }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) .pbg-cell b { font-family: inherit; font-weight: 400; color: var(--qc-sub); }
+#creator-view.cm-on.cm-edit #creator-form-container .pbg-cell.on { box-shadow: none !important; }
+#creator-view.cp-on:not(.cp-design) #creator-form-container .pbg-cell.on { box-shadow: inset 0 0 0 2px var(--mp-gold) !important; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) #creator-form-container .pbg-cell.cg-bad { background: rgba(220, 38, 38, 0.22) !important; color: #fecaca; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) .pbg-cell.ig-empty { opacity: .45; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) .pbg-ptcell .pbg-rowpts { height: 100%; min-height: 0; margin: 0; padding: 0 !important; border: none !important; background: transparent !important; box-shadow: none; text-align: center !important; font-family: inherit; font-size: var(--fs-md) !important; color: var(--qc-text) !important; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) .pbg-pts-head { visibility: hidden; }
+
+/*   スマホのカードはマスだけ（書くのは浮いた表）。行の入れ物が空の高さで間を空けないように */
+#creator-view.cm-on.cm-edit.cs-pop-on :is(#cg-wrap, .pbg-num) ~ :is(#creator-choices-list, #ng-items-list, #pb-list) { display: none !important; }
+
+/* ---- 9. 正解・目標・単位・解説 — 行と同じ形。名前は左 ---- */
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) #creator-outside-opts, #cs-screen .cs-ebody .cs-aline { display: grid; grid-template-columns: minmax(0, 1fr) 114px; gap: 8px; padding: 0 !important; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) #creator-outside-opts > *, #cs-screen .cs-ebody .cs-aline:has(.cs-unit.hidden) > * { grid-column: 1 / -1; }
+#cs-screen .cs-ebody .cs-arow:has(> .cs-unit.hidden), #cs-screen .cs-ebody :is(.cs-alts, .cs-wiki):empty, #cs-screen .cs-ebody .cs-brow:not(:has(> :not(.cs-next))) { display: none !important; }
+#cs-screen .cs-ebody .cs-date { min-height: 24px; padding: 0; border-radius: 0; background: none; }
+#cs-screen .cs-ebody .cs-date-v { font: inherit; font-size: var(--fs-md); }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) #creator-outside-opts > .mp-ans:has(+ .mp-unit:not(.hidden)) { grid-column: 1; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) #creator-outside-opts > .mp-unit { grid-column: 2; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) :is(.mp-ans, #cm-note-row), #cs-screen .cs-ebody .cs-arow { display: flex; flex-flow: row nowrap; align-items: center; gap: 12px; box-sizing: border-box; width: 100%; min-width: 0; min-height: var(--mp-h); margin: 0; padding: 0 12px 0 14px; cursor: text; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) .mp-ans.hidden, #cs-screen .cs-ebody .cs-arow.hidden { display: none; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) :is(.mp-ans, #cm-note-row) > span, #cs-screen .cs-ebody .cs-arow > .cs-albl { flex: none; width: auto; margin: 0; padding: 0; color: var(--qc-sub) !important; font-size: var(--fs-sm) !important; font-weight: 400; line-height: 24px; white-space: nowrap; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) :is(.mp-ans, #cm-note-row) :is(textarea, input), #cs-screen .cs-ebody .cs-arow :is(textarea, input:not([type="date"])) { flex: 1; width: 0; min-width: 0; height: 24px; min-height: 24px !important; margin: 10px 0 !important; padding: 0 !important; border-radius: 0; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) :is(.mp-ans, #cm-note-row, .two-name) input, #cs-screen .cs-ebody .cs-unit { flex: 1; width: 0; min-width: 0; min-height: 0; height: 24px !important; margin: 10px 0; padding: 0; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) .mp-ans .hidden { display: none; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) :is(.mp-ans, #cm-note-row, .choice-row, .sort-row, .assoc-row, .multi-row) textarea, #cs-screen .cs-ebody textarea { resize: none; }
+
+/* ---- 10. 足す行 — ＋ は金、ほかは灰色 ---- */
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) #cm-below-list:not([hidden]), #cs-screen .cs-ebody .cs-adds { display: flex; flex-wrap: nowrap; align-items: center; gap: 20px; min-height: var(--mp-h); margin: 0; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) #cm-below-list > .mp-add, #cs-screen .cs-ebody .cs-adds > .mp-add { flex: none; width: auto; min-height: var(--mp-h); margin: 0; padding: 0; border: none !important; border-radius: 0; background: none !important; box-shadow: none; color: var(--mp-gold) !important; font-size: var(--fs-sm); font-weight: 400; line-height: 20px; white-space: nowrap; cursor: pointer; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) #cm-below-list > .mp-add.mp-off { color: var(--qc-sub) !important; }
+@media (hover: hover) { #creator-view.cp-on:not(.cp-design) :is(#cm-below-list > .mp-add, .pbg-cell, .pbg-head[data-g], .choice-mark-box, .sort-rank-box):hover { filter: brightness(1.3); } #creator-view.cp-on:not(.cp-design) #cm-mode-slot .seg-ctl button:not(.on):hover { color: var(--qc-text) !important; } }
+
+/* ---- 11. 設定の行（シャッフル） ---- */
+#creator-view.cp-on:not(.cp-design) .mp-set { --qc-accent: var(--mp-gold); --qc-accent-ink: #1a1408; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) .mp-set { display: flex; align-items: center; justify-content: space-between; gap: 12px; box-sizing: border-box; width: 100%; height: var(--mp-h); margin: 0; padding: 0 12px 0 14px; color: var(--qc-text); font-size: var(--fs-sm); cursor: pointer; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) #rank-bet-pick { margin: 0; padding: 0; }
+
+/* ---- 12. PCの進むボタン ---- */
+#creator-view.cp-on:not(.cp-design) #creator-inline-listactions { display: flex; justify-content: flex-end; margin: 0 !important; }
+
+/* ---- 13. 書いていない時（デザインで場面を見ている時）は出さない ---- */
+#creator-view.cp-design :is(#cm-mode-slot, #cm-sec-form, #cm-note-row, #cm-below-list, #ig-wrap, .rv-notebox, .ctl-hidden) { display: none; }

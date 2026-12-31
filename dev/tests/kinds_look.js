@@ -38,8 +38,6 @@ const SAMPLES = {
     }
     await p.evaluate(() => { const a = document.getElementById('cm-add-btn') || [...document.querySelectorAll('button')].find(x => x.offsetParent && /問題作成|新しい問題/.test(x.textContent)); a && a.click(); }); await p.waitForTimeout(900);
     await p.screenshot({ path: `${OUT}/${kind}-4new.png` });
-    const hasPlus = await p.evaluate(() => { const b = document.getElementById('cm-plus-btn'); if (b && b.offsetParent) { b.click(); return true; } return false; });
-    if (hasPlus) { await p.waitForTimeout(300); await p.screenshot({ path: `${OUT}/${kind}-6plus.png` }); }
     console.log(kind, '->', t);
     await ctx.close();
   }

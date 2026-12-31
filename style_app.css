@@ -119,18 +119,18 @@
 
 /* ---------- 破線 → 枠の無い控えめなボタン ---------- */
 /* 「＋ ◯◯を追加」はどの形式でも同じ形（前は候補を追加だけ金で、選択肢を追加は白 2026-12-24 確認 37） */
-.qimg-pick.qimg-add, #qimg-inline .qimg-add, .cimg-btn, #choice-add-btn, #sort-add-btn, #multi-add-btn, #assoc-add-btn, #ng-add-btn, .ds-qbg-clear, .ds-qbg-pick {
+.qimg-pick.qimg-add, #qimg-inline .qimg-add, .cimg-btn, .ds-qbg-clear, .ds-qbg-pick {
     border: none !important;
     background: var(--rf-s2) !important;
 }
-.qimg-pick.qimg-add, #choice-add-btn, #sort-add-btn, #multi-add-btn, #assoc-add-btn, #ng-add-btn { color: var(--rf-accent) !important; }
+.qimg-pick.qimg-add { color: var(--rf-accent) !important; }
 .cimg-btn { background: rgba(255, 255, 255, 0.06) !important; }
 
 /* ---------- 枠の入れ子 → 面の明るさの差 ---------- */
 #cp-left, #cp-right { box-shadow: none !important; }
 #cp-right .cp-tabs { border: none !important; background: transparent !important; }
 #creator-playstyle-chip { border: none !important; background: var(--rf-accent-soft) !important; }
-#creator-view.cm-on label:has(> input[type=checkbox]), #creator-view.cm-on label:has(.cm-switch) { border: none !important; background: transparent !important; box-shadow: inset 0 1px 0 #26262c; border-radius: 0; }
+#creator-view.cm-on label:not(.mp-set):has(> input[type=checkbox]), #creator-view.cm-on label:has(.cm-switch) { border: none !important; background: transparent !important; box-shadow: inset 0 1px 0 #26262c; border-radius: 0; }
 .hc-monitor-frame { border: none !important; }
  /* 判定の前は金・正解は緑・不正解は赤（前は正解した人も赤だった 2026-12-20 17時） */
 #creator-inline-design .ds-obj { border: none !important; background: var(--rf-s2) !important; }
@@ -191,7 +191,7 @@
     --cs-gold-ink: var(--qc-accent-ink);
     --cs-gold-soft: var(--qc-accent-soft);
     --cs-disp: 'Dela Gothic One', 'M PLUS 1p', 'Hiragino Kaku Gothic ProN', sans-serif;
-    --cs-body: 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic', sans-serif;
+    --cs-body: 'Noto Sans JP', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif;
 }
 
 #cs-screen { display: none; }
@@ -300,26 +300,18 @@ body.cs-kb .cs-composer { padding-bottom: 8px; }
 .cs-no { font-family: var(--cs-disp); font-size: var(--fs-md); color: var(--cs-gold); }
 .cs-mode { color: var(--cs-sub); font-size: var(--fs-sm); flex: 1; }
 .cs-cancel { margin-left: auto; min-height: 32px; background: none; border: none; color: var(--cs-sub); font: 500 0.82rem var(--cs-body); }
-.cs-titlechip { display: flex; gap: 10px; font-size: var(--fs-sm); color: var(--cs-sub); margin-top: 2px; }
 .cs-q {
     display: block; width: 100%; box-sizing: border-box; margin: 4px 0 6px; padding: 4px 0;
     background: transparent; border: none; resize: none; outline: none;
     color: var(--cs-text); font: 500 1.1rem/1.55 var(--cs-body);
 }
-.cs-q::placeholder, .cs-a::placeholder, .cs-alt input::placeholder { color: #5f584c; }
-.cs-arow { display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--cs-line); padding-top: 6px; }
-.cs-albl { flex: none; font-size: var(--fs-sm); color: var(--cs-gold); font-weight: 400; letter-spacing: 0.08em; }
+.cs-alt input::placeholder { color: #5f584c; }
 .cs-a {
     flex: 1; min-width: 0; min-height: 40px; padding: 8px 0; background: transparent; border: none; outline: none;
     color: var(--cs-text); font: 700 1.05rem/1.45 var(--cs-body); resize: none; overflow: hidden; display: block; box-sizing: border-box;
 }
 .cs-alts { display: flex; flex-wrap: wrap; gap: 6px; }
 /* 数字予想の「数字／日付」— 正解の上の切り替え。数は単位の欄、日付はカレンダーを開く札（2026-12-29） */
-.cs-nkind { margin: 2px 0 8px; }
-.cs-nkind .seg-ctl { display: flex; width: 100%; box-sizing: border-box; }
-.cs-nkind .seg-ctl button { flex: 1 1 0; min-height: 40px; font-size: var(--fs-sm); }
-#cs-screen .cs-unit { flex: 0 0 5.5em; width: 5.5em; min-height: 40px; margin: 0; padding: 8px 10px; box-sizing: border-box; background: var(--cs-s2); border: none; border-radius: 6px; outline: none; color: var(--cs-text); font: 500 0.95rem var(--cs-body); } /* 全体の入力欄（幅100%）より強く */
-.cs-unit::placeholder { color: #5f584c; }
 .cs-date { position: relative; flex: 1; min-width: 0; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 12px; box-sizing: border-box; background: var(--cs-s2); border-radius: 6px; cursor: pointer; }
 .cs-date-v { color: var(--cs-text); font: 700 1.05rem var(--cs-body); }
 .cs-date-v.is-empty { color: #5f584c; font-weight: 500; }
@@ -334,25 +326,10 @@ body.cs-kb .cs-composer { padding-bottom: 8px; }
 .cs-brow { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
 /* 「＋ 見出し」「＋ 画像」— 中身を書いた文字のボタン（「＋」だけだと何が入っているか分からなかった） */
 .cs-plus { height: 44px; flex: none; padding: 0 4px; background: none; border: none; color: var(--cs-sub); font: 500 0.86rem var(--cs-body); white-space: nowrap; }
-.cs-nrow { border-top: none; padding-top: 0; margin-top: 8px; align-items: flex-start; }
-.cs-nrow .cs-albl { padding-top: 9px; }
 .cs-nrow.hidden, .cs-note-add.hidden { display: none; }
-.cs-note-add { align-self: flex-start; margin: 6px 0 0; padding: 10px 0; background: none; border: none; color: var(--qc-accent, #c9a24a); font-size: var(--fs-sm); font-weight: 400; cursor: pointer; }
-.cs-nrow .cs-n { margin: 0; }
-.cs-nrow .cs-albl { color: var(--qc-sub, #8b8b95); }
 .cs-n { flex: 1; min-width: 0; height: 36px; padding: 6px 10px; resize: none; overflow: hidden; white-space: pre-wrap; overflow-wrap: anywhere; box-sizing: border-box; background: transparent; border: none; outline: none; color: var(--cs-text); font: 400 0.95rem var(--cs-body); line-height: 1.4; }
 .cs-n::placeholder { color: #5f584c; }
-/* 択一などの書く画面の解説の欄（creator_mobile.js noteRow） */
-#cm-note-row { display: flex; align-items: flex-start; gap: 10px; margin: 10px 0 0; padding-top: 8px; border-top: 1px solid var(--cs-line, #26262c); }
-#cm-note-row > span { flex: none; padding-top: 10px; color: var(--qc-sub, #8b8b95); font-size: var(--fs-sm); }
-#cm-note-row textarea { flex: 1; min-width: 0; height: 40px; min-height: 40px; margin: 0; padding: 8px 10px; line-height: 1.5; resize: none; overflow: hidden; white-space: pre-wrap; overflow-wrap: anywhere; font-family: inherit; background: #0b0b0e; border: 1px solid #2a2a30; border-radius: 8px; color: #fff; font-size: var(--fs-md); box-sizing: border-box; }
-#cm-note-row textarea:focus { border-color: #c9a24a; outline: none; }
-/* 連想などの「正解」も、解説と同じ1行（名前が左・欄が右）。一覧との間に線、解説との間は線なし（2026-12-11） */
-#creator-view.cm-on.cm-edit #creator-outside-opts > label:has([id$="-answer"]) { order: 1; flex-basis: 100%; padding-top: 8px; border-top: 1px solid var(--cs-line, #26262c); }
-#creator-view.cm-on.cm-edit #creator-outside-opts > label:has([id$="-answer"]) > span { flex: none; margin-right: 4px; color: var(--qc-sub, #8b8b95); }
-#creator-outside-opts:has([id$="-answer"]) + #cm-note-row { margin-top: 4px; padding-top: 0; border-top: none; }
 /* 行の左の番号は、どの形式も同じ幅（A B C／1 2 3） */
-#creator-view.cm-on.cm-edit :is(.choice-row, .sort-row, .assoc-row) > :is(.choice-label-text, .row-label) { width: 22px; padding: 0; }
 .cs-addalt { height: 44px; padding: 0 12px; background: none; border: none; color: var(--cs-sub); font: 500 0.86rem var(--cs-body); }
 .cs-next {
     margin-left: auto; height: 46px; min-width: 112px; padding: 0 22px; border: none; border-radius: 4px;
@@ -382,15 +359,13 @@ body.cs-kb .cs-composer { padding-bottom: 8px; }
 .cs-sheet-ok { height: 46px; border: none; border-radius: 10px; background: #26262d; color: var(--cs-text); font: 500 var(--fs-md) var(--cs-body); }
 
 /* アプリ全体の入力欄の見た目（枠・地・光る縁）を、この画面では外す — 書く欄は線1本だけ */
-#cs-screen .cs-q, #cs-screen .cs-a, #cs-screen .cs-n, #cs-screen .cs-alt input, :is(#cs-screen, #cm-plus-sheet) .cs-field input, :is(#cs-screen, #cm-plus-sheet) .cs-field textarea {
+#cs-screen .cs-q, #cs-screen .cs-a, #cs-screen .cs-n, #cs-screen .cs-alt input, #cs-screen .cs-field input {
     border: none !important; background: transparent !important; box-shadow: none !important; outline: none !important; border-radius: 0 !important;
 }
-:is(#cs-screen, #cm-plus-sheet) .cs-field input, :is(#cs-screen, #cm-plus-sheet) .cs-field textarea { border-bottom: 1px solid var(--cs-line) !important; }
-:is(#cs-screen, #cm-plus-sheet) .cs-field input:focus, :is(#cs-screen, #cm-plus-sheet) .cs-field textarea:focus { border-bottom-color: var(--cs-gold) !important; }
-#cs-screen .cs-q, #cs-screen .cs-a { padding-left: var(--cs-in-pad, 0) !important; padding-right: var(--cs-pad-r, var(--cs-in-pad, 0)) !important; }
+#cs-screen .cs-field input { border-bottom: 1px solid var(--cs-line) !important; }
+#cs-screen .cs-field input:focus { border-bottom-color: var(--cs-gold) !important; }
 /* 問題文の横の「…」（問題の画像・見出し）— 2026-12-11 全形式でそろえた */
 .cs-qwrap { position: relative; }
-#cs-screen .cs-qwrap .cs-q { --cs-pad-r: calc(var(--cs-in-pad, 0px) + 84px); } /* 「改行」と「…」の分 */
 .cs-qmore { position: absolute; top: 4px; right: 0; width: 40px; height: 40px; min-height: 0; padding: 0; display: flex; align-items: center; justify-content: center; background: none; border: none; border-radius: 8px; color: var(--cs-sub); cursor: pointer; }
 .cs-qmore:active { background: rgba(255, 255, 255, 0.06); }
 /* 問題文の改行（書いている間だけ。場所は空けたまま — 2026-12-30 持ち主） */
@@ -400,15 +375,12 @@ body.cs-kb .cs-composer { padding-bottom: 8px; }
 .csp-head .csp-br { visibility: hidden; }
 .cs-qbr, .csp-head .csp-br { transition: none; } /* 出す・消すをすぐに（ボタンの transition で消えるのが遅れていた） */
 .cs-qimg img { display: block; max-width: 100%; max-height: 160px; margin: 2px 0 8px; border-radius: 6px; object-fit: contain; cursor: pointer; }
-.q-more { display: none; }
 #creator-view.cm-on.cm-edit #creator-monitor-q-area { position: relative; }
-#creator-view.cm-on.cm-edit #cm-qmore { position: absolute; top: 6px; right: 6px; z-index: 2; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; min-height: 0; padding: 0; background: transparent; border: none; border-radius: 8px; color: #8b8b95; cursor: pointer; }
 #creator-view.cm-on.cm-edit #cm-qmore:active { background: #1f1f24; }
-html body #creator-view.cm-on.cm-edit #qimg-inline.no-img, html body #creator-view.cm-on.cm-edit #qimg-inline .qimg-tools { display: none; }
+html body #creator-view.cm-on.cm-edit #qimg-inline.no-img, html body #creator-view.cm-on.cm-edit #qimg-inline .qimg-tools { display: none; } /* スマホの画像は右上の印（#cm-qmore）から */
 /* 直しているカードは、裏の「削除」が透けないよう不透明な地に */
 #cs-screen .cs-card.on .cs-card-in { background: var(--qc-s3); }
 #cs-screen .cs-title:empty::before { content: 'セット名'; color: var(--cs-sub); }
-#cs-screen .cs-a, #cs-screen .cs-q { margin-top: 0 !important; margin-bottom: 0 !important; } #cs-screen .cs-q { margin: 4px 0 6px !important; }
 
 
 /* ######## 3. 外枠（旧 style_shell.css） ######## */
@@ -815,11 +787,10 @@ body.qc-kb:not(.cs-on) #creator-view.cm-on { padding-bottom: 24px !important; }
 
 /* 入力欄・セレクト: 地の明るさと細い線だけ。セレクトはブラウザ標準の見た目をやめる */
 :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) :is(#cp-left, #cp-right, #cm-sheet, #ps-overlay) :is(input:not([type=checkbox]):not([type=radio]), textarea, select):not(#creator-view:not(.cm-on) #creator-monitor-preview *),
-#creator-view.cm-on :is(input:not([type=checkbox]):not([type=radio]):not(:where(.qc-num)), textarea:not(#question-text):not(:where(.pc-ta)):not(.assoc-text-input):not(#creator-assoc-answer):not(.cs-pop-on #creator-choices-list textarea):not(.cs-pop-on :is(.pb-row, .pbq-item, .ng-row) *), select):not(#creator-view:not(.cm-on) #creator-monitor-preview *) { /* 連想の欄は読むだけの表（下の「連想のスマホの入力画面」） */
+#creator-view.cm-on :is(input:not([type=checkbox]):not([type=radio]):not(:where(.qc-num)), textarea:not(:where(.pc-ta)), select):not(:where(#creator-editor-wrap, .cs-ebody) :where(input, textarea)):not(#creator-view:not(.cm-on) #creator-monitor-preview *) { /* 書く画面の欄は make_parts.css */
     background-color: var(--qc-bg) !important; border: 1px solid var(--qc-line) !important; box-shadow: none !important; color: var(--qc-text) !important;
 }
-:is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) :is(input, textarea, select):not(#creator-view:not(.cm-on) #creator-monitor-preview *):focus,
-#cs-screen#cs-screen#cs-screen#cs-screen#cs-screen .cs-epage .cs-q /* 一問一答の問題文も、ほかの形式と同じ金の細い枠（2026-12-12） */ { border-color: var(--qc-accent) !important; outline: none !important; }
+:is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) :is(input, textarea, select):not(#creator-view:not(.cm-on) #creator-monitor-preview *):focus { border-color: var(--qc-accent) !important; outline: none !important; }
 :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) :is(#cp-right, #cm-sheet) select:not(#creator-view:not(.cm-on) #creator-monitor-preview *), #creator-view.cm-on select:not(#creator-view:not(.cm-on) #creator-monitor-preview *) {
     -webkit-appearance: none; appearance: none; min-height: var(--sel-minh, 40px); padding: var(--sel-pad, 0 36px 0 12px) !important;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239a9aa3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
@@ -846,8 +817,6 @@ html body :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-mai
 /* 選択肢の正解: 右の四角（並べ替えの順番の四角と同じ形）。行を押しても切り替わる（2026-12-11 記号を押す形から戻した） */
 #creator-view .choice-row .choice-correct-chk { position: absolute !important; opacity: 0 !important; width: 1px !important; height: 1px !important; pointer-events: none; }
 #creator-view .choice-row .choice-label-text { cursor: pointer; border-radius: 6px; padding: 0 0.35em; transition: background 0.15s, color 0.15s; }
-#creator-view .choice-mark-box { flex: 0 0 auto; width: min(36px, 5vw); height: min(36px, 5vw); margin-left: 8px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border: 2px solid #444; border-radius: 8px; background: rgba(0, 0, 0, 0.3); color: transparent; cursor: pointer; transition: background 0.15s, border-color 0.15s, color 0.15s; }
-#creator-view.cm-on.cm-edit .choice-mark-box { width: 34px; height: 34px; border-color: #2a2a30; }
 #creator-view .choice-row:has(.choice-correct-chk:checked) .choice-mark-box { background: var(--mark-bg, var(--qc-accent)); border-color: var(--mark-bg, var(--qc-accent)); color: var(--mark-ink, var(--qc-accent-ink)); }
 /* ダウトの印は赤（正解の金と分ける） */
 #creator-form-container.cf-dobon { --mark-bg: #dc2626; --mark-ink: #fff; }
@@ -904,9 +873,8 @@ body.cs-kb .cs-epage { top: var(--cs-vv-top, 0px); height: var(--cs-vv-h, 100dvh
 }
 .cs-eno { flex: 1; font-family: var(--cs-disp); font-weight: 400; font-size: var(--fs-lg); color: var(--cs-gold); }
 .cs-ebody { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
-.cs-ebody .cs-composer { position: static; z-index: auto; border-top: none; background: transparent; padding-top: 16px; padding-bottom: 24px; }
+.cs-ebody .cs-composer { position: static; z-index: auto; border-top: none; background: transparent; padding-top: 8px; padding-bottom: 24px; }
 .cs-ebody .cs-crow { display: none; }
-.cs-ebody .cs-q { min-height: 72px; }
 .cs-mv { min-height: 44px; padding: 0 10px; background: none; border: none; color: var(--cs-text); font: 400 var(--fs-sm) var(--cs-body); }
 .cs-mv:disabled { color: var(--cs-line); }
 /* 入力画面の下: 「次へ」「完了」だけ（保存は一覧の下で）。キーボードが出ている時はその真上 */
@@ -953,16 +921,10 @@ body.cs-kb #cs-screen .cs-newbar { display: none; }
 .cm-mv.hidden { display: none; }
 /* 直す画面（右から入る画面）の書く欄は枠があるので、文字を枠から離す（前は左端にくっついていた） */
 .cs-ebody { --cs-in-pad: 12px; }
-.cs-ebody .cs-q { padding: 10px var(--cs-in-pad); }
-.cs-ebody .cs-a { padding: 8px var(--cs-in-pad); }
 /* 一問一答の書く画面を、択一などの書く画面と同じ見た目に（2026-12-12）
  *   上の帯は線なしで同じ高さ・正解と解説は灰色の名前の1行・欄の高さ40・下の帯も同じ色 */
-.cs-epage { background: var(--bg-main, #050505); background-image: var(--grad-main); } /* 裏の紺のグラデーションも他の書く画面と同じに */
+.cs-epage { background: var(--bg-main, #050505); }
 .cs-epage .cs-ehead { border-bottom: none; min-height: 59px; gap: 8px; padding-top: calc(env(safe-area-inset-top, 0px) + 15px); padding-left: 16px; }
-.cs-epage .cs-arow { border-top: none; padding-top: 0; margin-top: 8px; }
-.cs-epage .cs-albl { color: var(--qc-sub, #8b8b95); letter-spacing: 0; }
-#cs-screen .cs-epage .cs-n { height: 40px; min-height: 40px; }
-#cs-screen .cs-epage .cs-a { min-height: 40px; }
 .cs-epage .cs-ebar { background: rgba(10, 12, 18, 0.96); border-top-color: #2a2f3a; }
 /* 一覧の最後の問題が、浮いている「ルール」「デザイン」の下に隠れないよう、その分だけ下を空ける */
 body:not(.cs-kb) #cs-screen .cs-cards:has(.cs-card) { padding-bottom: 128px; }
@@ -998,18 +960,9 @@ body.cs-on, body.cs-on #creator-view { overflow-x: clip; overflow-y: visible; }
 html:has(body.cs-on), body.cs-on { overscroll-behavior-y: none; }
 
 /* 形式の作る画面を一問一答にそろえる（スマホ・一覧の流れの形式 = #creator-view.cm-lt）
- *   ・問題文の見出しは出さない（欄の中に「問題文」）。画像と解説は「＋」から（creator_mobile.js openPlus）
+ *   ・問題文の見出しは出さない（欄の中に「問題文」）。画像は欄の右上の印、解説は下の足す行から（make_parts.js）
  *   ・〇×形式・多答の答え方は、書く欄の下の設定の行に */
-#creator-view.cm-plain.cm-edit #creator-outside-opts .rv-notebox,
-#creator-view.cm-plain.cm-edit #qimg-inline.no-img { display: none; }
-#cm-plus-sheet { z-index: 100000; }
-#cm-plus-sheet .hidden { display: none; }
-#creator-view.cm-on.cm-edit #cm-below-list { align-items: center; }
-#creator-view.cm-on.cm-edit #cm-below-list { flex-wrap: nowrap; }
-#creator-view.cm-on.cm-edit #cm-below-list > :is(#btn-reset-sort-ranks, #ng-paste-btn) { margin-left: auto; }
 #creator-view.cm-plain.cm-edit .ng-row .ng-del { display: none; }
-#cm-mode-lbl { flex: 1 1 100%; color: var(--qc-sub); font-size: var(--fs-sm); margin-top: 4px; }
-#creator-view.cm-on.cm-edit #cm-above-list:not(:empty) { margin-top: 8px; }
 .cs-tag .cs-tn { font-style: normal; margin-right: 6px; opacity: 0.6; font-size: var(--fs-xs); }
 .cs-ehead .cs-elook { flex: none; }
 /* 陣取り・パネルの一覧（#cm-list-screen）も、一問一答の一覧と同じ下の帯・同じ並びに */
@@ -1018,16 +971,6 @@ html:has(body.cs-on), body.cs-on { overscroll-behavior-y: none; }
 #creator-view.cm-on.cm-list #cm-list-screen > .cm-section-head:not(.cm-set-head) { display: none; }
 #cm-list-bar.cs-newbar { z-index: 900; }
 #cm-list-bar .hidden { display: none; }
-#creator-view.cm-on.cm-edit #cm-below-list > #cm-plus-btn { margin-left: auto; color: var(--qc-sub, #8b8b95); }
-/* 多答の答え方（通常／ランキング／パネル指名）— 問題文のすぐ下（2026-12-11） */
-#creator-view.cm-on.cm-edit #cm-mode-slot { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; }
-#creator-view.cm-on.cm-edit #cm-mode-slot #cm-mode-lbl { margin-top: 0; }
-#creator-view.cm-on.cm-edit #cm-mode-slot .seg-ctl { flex: 1 1 100%; display: flex; }
-#creator-view.cm-on.cm-edit #cm-mode-slot .seg-ctl button { min-height: 40px; font-size: var(--fs-sm); }
-#creator-view.cm-on.cm-edit #cm-mode-slot .pb-qmode-wrap { flex: 1 1 100%; display: flex; flex-direction: row-reverse; justify-content: space-between; margin-top: 4px; }
-#creator-view.cm-on.cm-edit #cm-mode-slot > label.pb-qmode-wrap { border: none; padding: 8px 0 0; }
-/* 設定のスイッチの行: 空きと線をそろえる（解説・次の問題も同じ選択肢・シャッフル — 1行44px、上に細い線1本） */
-#creator-view.cm-on.cm-edit #cm-note-row { margin-top: 12px; padding: 6px 0; }
 
 /* スマホの入力画面: キーボードの真上に出る書く欄（creator_mobile.js App.EditDock）— 2026-12-11 */
 #edit-dock { position: fixed; left: 0; right: 0; top: 0; z-index: 9000; box-sizing: border-box; padding: 8px 12px 10px; background: #16161a; border-top: 1px solid #2c2c33; box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.5); }
@@ -1083,17 +1026,13 @@ html:has(body.cs-on), body.cs-on { overscroll-behavior-y: none; }
     .cp-keys:is(:hover, :focus-visible) .cp-keys-tip { display: flex; }
 
     /* 下は「追加して次へ」だけ。右に寄せて小さく */
-    #creator-view.cp-on #creator-inline-listactions { justify-content: flex-end; --la-minh: 36px; --la-mt: 16px; }
+    #creator-view.cp-on #creator-inline-listactions { justify-content: flex-end; --la-minh: 40px; --la-mt: 0; }
     #creator-view.cp-on #creator-inline-add-btn { --add-flex: none; --add-pad: 8px 20px; height: auto; }
 
     /* 問題を書く時: 16:9の枠と外の箱をやめる。問題文は太い枠なし、書いている時だけ細い金の輪 */
-    #creator-view.cp-on:not(.cp-design) #creator-monitor-q-area { --fm-q-bg: #222228; --fm-q-sh: none; --fm-q-sh-f: 0 0 0 1px var(--qc-accent, #c9a24a); border-radius: 8px; }
-    #creator-view.cp-on:not(.cp-design) #question-text { text-shadow: none; }
     #creator-view.cp-on:not(.cp-design) #creator-monitor-flexwrap { container-type: normal; }
     #creator-view.cp-on { --pc-q-bg: #222228; --pc-row-bg: #222228; --pc-row-line: transparent; --pc-in-bg: #222228; --pc-in-sh: none; }
     #creator-view.cp-on:not(.cp-design) { --pc-plain-bg: transparent; --pbq-card-bg: #16161A; --pbq-card-line: transparent; --pbq-in-bg: #222228; --pbq-in-bd: 1px solid transparent; }
-    #creator-view.cp-on:not(.cp-design) #creator-choices-list { --cl-gap: 8px; }
-    #creator-view.cp-on:not(.cp-design) :is(.row-frame, .choice-frame) { border-radius: 8px; }
 
     /* 右の欄（デザイン・ルール）— 2026-12-31 持ち主「B 薄い面で分ける」「🔽みたいなので、縮めておいて」
      *   見出しは▾で開け閉め（最初は全部たたむ）、中身はまとまりごとに薄い面。開閉の中に開閉は作らない
@@ -1181,9 +1120,7 @@ html:has(body.cs-on), body.cs-on { overscroll-behavior-y: none; }
     #creator-view.cp-on #cp-extra { display: block; margin-top: 16px; }
     #creator-view.cp-on #cp-extra #creator-options-extra:empty { display: none; }
     #creator-view.cp-on #cp-extra #creator-bulk-panel:not(.hidden) { height: max(480px, 100dvh - 128px); }
-    #creator-view.cp-on:has(#cp-mode-slot:not(.hidden)) #cp-extra #creator-bulk-panel:not(.hidden) { height: max(480px, 100dvh - 172px); }
     #creator-view.cp-on #creator-bulk-input.is-edit { min-height: 160px; }
-    #cp-mode-slot { display: none; }
     /* 問題ごとの欄（解説など）も文字の4段にそろえる（PCだけ。スマホは cm-edit 側で決めている） */
     #creator-view.cp-on .rv-qbox > summary, #creator-view.cp-on .rv-qbox > summary small { font-size: var(--fs-sm); font-weight: 400; }
     #creator-view.cp-on .rv-qgrid label { font-size: var(--fs-xs); font-weight: 500; }
@@ -1193,8 +1130,6 @@ html:has(body.cs-on), body.cs-on { overscroll-behavior-y: none; }
     #creator-view.cp-on .bulk-mode-btn { font-size: var(--fs-sm); font-weight: 400; }
     #creator-view.cp-on .bulk-mode-btn.on { font-weight: 500; }
     .sm-empty { font-size: var(--fs-sm); }
-    #creator-view.cp-on #cp-mode-slot:not(.hidden) { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin: 0 0 12px; }
-    #creator-view.cp-on #cp-mode-slot .pb-style-tabs { gap: 8px; margin: 0; }
     /* 静かな道具の見た目（2026-12-13）: 金色は主な操作（追加して次へ）だけ。選択中は白い文字と細い下線、角丸は小さく */
     #creator-view.cp-on {
         --qc-accent: #e5e5e8; --qc-accent-soft: #232329; --qc-accent-ink: #111114;
@@ -1209,9 +1144,6 @@ html:has(body.cs-on), body.cs-on { overscroll-behavior-y: none; }
     #creator-view.cp-on #creator-preview-slide-tabs button.on { text-decoration: underline 2px; text-underline-offset: 4px; }
     #creator-view.cp-on .cp-tab.cp-tab-on { box-shadow: none; }
     #creator-view.cp-on :is(#creator-inline-add-btn, .bulk-add) { --rf-accent: #c9a24a; --rf-accent-ink: #1a1408; }
-    #creator-view.cp-on #cp-mode-slot .seg-ctl { gap: 18px; padding: 0; background: none; border: none; border-radius: 0; }
-    #creator-view.cp-on #cp-mode-slot .seg-ctl button { flex: 0 0 auto; padding: 4px 2px; border-radius: 0; }
-    #creator-view.cp-on #cp-mode-slot .seg-ctl button.on { text-decoration: underline 2px; text-underline-offset: 8px; }
     #creator-view.cp-on #creator-preview-slide-tabs button { padding: 3px 8px; border-radius: 6px; }
     #creator-view.cp-on .view-header > div:first-child { display: flex; align-items: baseline; gap: 14px; }
     #creator-view.cp-on #creator-set-title { flex: 0 1 auto; min-width: 0; }
@@ -1229,7 +1161,7 @@ html:has(body.cs-on), body.cs-on { overscroll-behavior-y: none; }
 body.cs-on:not(.ed-typing):not(.cs-kb):not(.cm-noscroll):has(#creator-view:not(.hidden) .cs-epage.open) > #ed-fab,
 body.is-phone:not(.cs-on):not(.ed-typing):not(.cm-noscroll):has(#creator-view.cm-on.cm-edit:not(.hidden):not(.cm-drag)) > #ed-fab { display: block; }
 /*   一番下の欄が丸いボタンに隠れないよう、書く画面の下に余白 */
-body.is-phone #creator-view.cm-on.cm-edit #creator-editor-wrap::after, body.cs-on .cs-ebody::after { content: ''; display: block; height: 72px; }
+body.is-phone #creator-view.cm-on.cm-edit #creator-editor-wrap::after, body.cs-on .cs-ebody::after { content: ''; order: 99; display: block; height: 72px; }
 /* PCの作る画面: 解答権のタイルの下の小さな補足（「手書きのみ」）は出さない（押すと手書きに切り替わるのは画面で分かる） */
 #creator-view:not(.cm-on) :is(#creator-inline-rules, #ds-reveal) .rp-tile .rp-tile-sub { display: none; }
 /* PC: 場面の切り替えは右の「デザイン」の真下（ルールの時は出さない）。プレビューの上の帯は空になるので出さない */
@@ -1243,8 +1175,6 @@ body.is-phone #creator-view.cm-on.cm-edit #creator-editor-wrap::after, body.cs-o
 @media (min-width: 960px) {
     #creator-view.cp-on:not(.hidden) #cp-layout { height: calc(100vh - 64px); }
     #creator-view.cp-on #cp-center { overflow-y: auto; overscroll-behavior: contain; }
-    /* 答え方の切り替え（通常／〇×など）は、中央を下に送っても上に残す（ノートPCで隠れた W5 2026-12-20） */
-    #creator-view.cp-on #cp-mode-slot:not(.hidden) { position: sticky; top: -16px; z-index: 6; margin: 0 -28px 12px; padding: 10px 28px 8px; background: rgb(14, 14, 17); }
 }
 
 /* 保存したセット: 前に見た一覧は、最新が届くまで押せない（host_core.js loadItems 2026-12-24） */
@@ -1310,11 +1240,8 @@ body.cs-popping { overflow: hidden; }
 
 /* スマホの入力画面（連想・択一・多答・並べ替え・順位予想）は、書けそうに見せない（押すと押した所だけ浮いて書く — creator_script.js popEdit）
    欄の枠・凹み・行の「画像」「✕」・「＋ 追加」は出さない（浮いた表で足す・消す）。正解の印・順番の札・縮小画像はそのまま押せる */
-#creator-view.cm-on.cm-edit.cs-pop-on #creator-monitor-q-area { background: transparent; box-shadow: none; padding-left: 0; padding-right: 0; --cm-q-bg: transparent; --cm-q-bw: 0; }
 #creator-view.cm-on.cm-edit.cs-pop-on :is(#question-text, .assoc-text-input, .choice-text-input, .multi-text-input, .sort-text-input, #creator-assoc-answer) { caret-color: transparent; cursor: pointer; }
-#creator-view.cm-on.cm-edit.cs-pop-on #creator-assoc-answer { background: transparent; border: none; box-shadow: none; padding-left: 0; }
-#creator-view.cm-on.cm-edit.cs-pop-on #creator-choices-list :is(.row-frame, .choice-frame) { background: transparent; border-color: transparent; box-shadow: none; }
-#creator-view.cm-on.cm-edit.cs-pop-on :is(#creator-choices-list .row-more, #creator-choices-list .row-del, #assoc-add-btn, #choice-add-btn, #multi-add-btn, #sort-add-btn) { display: none; }
+#creator-view.cm-on.cm-edit.cs-pop-on :is(#creator-choices-list .row-more, #creator-choices-list .row-del) { display: none; }
 /* ゲーム形式の盤の下の1枚（パネル・カード）も読むだけ。マスか行を押すと、盤のままマスの上に書く（panel_cell.js） */
 #creator-view.cm-on.cm-edit.cs-pop-on :is(.pb-row, .ng-row) { --pb-in-bg: transparent; --pb-in-bd: 1px solid transparent; --ng-bg: transparent; --ng-bd: 1px solid transparent; }
 #creator-view.cm-on.cm-edit.cs-pop-on :is(.pb-row, .pbq-item, .ng-row) :is(textarea, input) { background: transparent; border-color: transparent; box-shadow: none; caret-color: transparent; cursor: pointer; }
@@ -1423,10 +1350,9 @@ body.cs-popping { overflow: hidden; }
 .csp-map i.on { background: var(--cs-gold); color: #1a1408; }
 
 /* 流れる2択を書く欄 — グループの名前2つと、言葉ごとの左右の切り替え（色は解答者のボタンと同じ青・赤） */
-.two-names { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
-.two-name { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.two-names { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.two-name { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 44px; padding: 0 12px 0 14px; }
 .two-name i { flex: none; width: 14px; height: 14px; border-radius: 4px; }
-#creator-view .two-name input { flex: 1; min-width: 0; min-height: 44px; margin: 0; box-sizing: border-box; }
 .two-name.fl-blue i { background: #2f6fed; }
 .two-name.fl-red i { background: #e5384f; }
 #creator-view .two-pick { flex: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; width: 44%; max-width: 240px; margin-left: 8px; border-radius: 8px; background: var(--qc-bg, #0d0d10); }

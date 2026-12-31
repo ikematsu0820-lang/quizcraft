@@ -80,8 +80,6 @@ body:has(#player-game-view:not(.hidden) .rl-grid-on), #player-game-view:has(.rl-
 @keyframes rlbRow { from { opacity: 0; } to { opacity: 1; } }
 
 /* ---- 作る画面 ---- */
-#rank-bet-pick .rle-top { display: flex; flex-wrap: nowrap; align-items: center; margin: 0 0 8px; white-space: nowrap; }
-#creator-view.cm-on #rank-bet-pick .pbg-size .rp-num input { width: 34px; }
 .rle-undo { width: 44px; height: 40px; margin-left: auto; display: grid; place-items: center; border: 0; border-radius: 8px; background: transparent; color: var(--qc-sub); }
 .rle-undo.is-off { visibility: hidden; }
 .rlb-edit { --rlb-h: 48px; }
@@ -123,7 +121,6 @@ body:has(#player-game-view:not(.hidden) .rl-grid-on), #player-game-view:has(.rl-
 .rle-foot button { min-height: 44px; padding: 0 20px; border: 0; border-radius: 8px; font-size: var(--fs-md); }
 .rle-foot .rle-del { padding: 0; background: none; color: var(--qc-sub); font-size: var(--fs-sm); }
 .rle-foot .rle-done { margin-left: auto; background: var(--qc-accent); color: #111114; font-weight: 500; }
-#rle-paste { margin-left: 4px; padding: 5px 12px; border: none; border-radius: 8px; background: var(--qc-accent-soft); color: var(--qc-accent); font-size: var(--fs-sm); cursor: pointer; }
 .rle-paste-ta { width: 100%; height: 180px; box-sizing: border-box; padding: 8px; border: none; border-radius: 8px; background: var(--qc-s2); color: var(--qc-text); font-size: var(--fs-sm); resize: vertical; }
 
 /* スマホの書く画面（panel_cell.js）の中の盤 */

@@ -35,7 +35,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await p.evaluate((q) => window.App.Creator.renderForm(q.type, q), q); await p.waitForTimeout(500);
   console.log('reopen', await grid());
   // 行を足して、点を 5 に → 一番上へ
-  await p.evaluate(() => document.querySelector('#pbq-board .pbg-rowadd').click()); await p.waitForTimeout(300);
+  await p.evaluate(() => document.querySelector('.pbg-size-f:nth-child(1) .rp-step[data-step="1"]').click()); await p.waitForTimeout(300);
   console.log('added', await grid());
   await p.evaluate(() => { const ins = document.querySelectorAll('#pbq-board .pbg-rowpts'); const i = ins[ins.length - 1]; i.value = '5'; i.dispatchEvent(new Event('input')); i.dispatchEvent(new Event('change')); }); await p.waitForTimeout(300);
   console.log('sorted', await grid());

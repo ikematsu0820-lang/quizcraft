@@ -51,7 +51,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     await write('題', [['果物', '', 'りんご'], ['動物', '', 'キリン']]);
     await p.evaluate(() => App.PanelBoard.setWrite(true));
     await p.evaluate(() => App.Creator.renderForm('multi_written', { ...App.Creator._readFormDataForPreview(), type: 'multi_written' })); await p.waitForTimeout(300);
-    await press('盤面を保存', '追加して次へ');
+    await press('保存', '追加して次へ');
     await p.evaluate(() => document.querySelectorAll('.sh-ov').forEach(o => o._shClose && o._shClose())); await p.waitForTimeout(400);
     if (phone) await press('問題作成');
     is(await p.evaluate(() => `${App.Data.createdQuestions.length} ${App.PanelBoard.formKey()} ${App.PanelBoard.write} ${App.Creator._readFormDataForPreview().type} ${App.Creator.editingIndex}`), '1 many true multi_written null', T('2問目'));

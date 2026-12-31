@@ -104,7 +104,7 @@ App.PanelCell = {
     val: function (row, f) { return row ? (row.querySelector(f.sel) || {}).value || '' : ''; },
     // 盤の列の数は、作る画面の盤と同じ
     cols: function () {
-        const g = document.querySelector('#creator-view .pbg-num');
+        const g = document.querySelector('#creator-view .pbg-num:not(.ig-grid)'); // 縦・横の数の下の小さな盤（item_grid.js）ではなく、書く盤
         return Math.max(1, (g ? g.style.gridTemplateColumns.match(/repeat\((\d+)/) || [] : [])[1] || 4);
     },
 

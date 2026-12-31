@@ -32,7 +32,8 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     for (const tab of ['rules', 'design']) {
       await p.evaluate((t) => document.querySelector(`.cp-tab[data-cp-panel="${t}"]`).click(), tab); await p.waitForTimeout(2500);
       const plain = await p.evaluate(() => !document.getElementById('creator-view').classList.contains('cp-design'));
-      const c = await box(p, '#cp-center-slot'); const q = await box(p, '#creator-monitor-q-area');
+      const c = await p.evaluate(() => { const e = document.getElementById('cp-center'), s = getComputedStyle(e); return { w: e.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight) }; }); // 書く所の入れ物（make_parts.css）
+      const q = await box(p, '#creator-monitor-q-area');
       const wide = q && c && q.w >= c.w - 8;
       const th = await box(p, '#cp-thumb');
       const drawn = await p.evaluate(() => (document.querySelector('#cp-thumb-stage iframe')?.contentDocument?.getElementById('viewer-main-text')?.textContent || '').includes('ポケモンの施設'));

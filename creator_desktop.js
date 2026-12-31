@@ -18,44 +18,6 @@ App.CreatorDesktop = {
     MEDIA: '(min-width: 768px)', // App.Device.PC と同じ
     _home: null, // 移す前の場所 { node: {parent, next} }
 
-    // PCの入力欄の並び（F4・F6）— スマホと同じ考え方で、意味の近い所に置く
-    //   ・「＋ ○○を追加」は項目のすぐ下（並べ替えだけ右、ほかは下の帯とばらばらだった）
-    //   ・一問一答の「見出しを付ける」は右の「この問題」（解説と1か所に）
-    ADD_IDS: ['choice-add-btn', 'assoc-add-btn', 'multi-add-btn', 'sort-add-btn', 'ng-add-btn'],
-    arrangeForm: function () {
-        if (!this.isDesktop()) return;
-        const M = window.App.CreatorMobile;
-        if (M && M.isMobile && M.isMobile()) return;
-        const slot = document.getElementById('cp-mode-slot');
-        if (slot) {
-            const seg = document.querySelector('#creator-view #multi-mode-seg') || document.querySelector('#creator-view #choice-ox-seg');
-            [...slot.children].forEach(el => { if (el !== seg) document.getElementById('creator-outside-opts')?.appendChild(el); });
-            if (seg && seg.parentNode !== slot) slot.appendChild(seg);
-            slot.classList.toggle('hidden', !seg);
-        }
-        const list = document.getElementById('creator-choices-list') || document.getElementById('ng-items-list');
-        const btns = this.ADD_IDS.map(id => document.getElementById(id)).filter(Boolean);
-        document.getElementById('cp-add-row')?.remove();
-        if (list && btns.length) {
-            const row = document.createElement('div');
-            row.id = 'cp-add-row';
-            btns.forEach(b => { b.style.marginLeft = '0'; b.style.width = 'auto'; row.appendChild(b); });
-            if (list.id === 'creator-choices-list') list.style.flex = '0 1 auto';
-            list.after(row);
-        }
-        const outside = document.getElementById('creator-outside-opts');
-        if (outside && !outside.children.length) outside.classList.add('hidden');
-        // 見出しを付ける → 右の「この問題」の一番上
-        const chk = document.getElementById('free-title-chk');
-        const extra = document.getElementById('creator-options-extra');
-        const lb = chk && chk.closest('label');
-        if (lb && extra) {
-            lb.classList.add('cp-title-row');
-            lb.style.borderLeft = 'none'; lb.style.paddingLeft = '';
-            extra.prepend(lb);
-            if (outside && !outside.children.length) outside.classList.add('hidden');
-        }
-    },
     isDesktop: function () {
         return !!(window.matchMedia && window.matchMedia(this.MEDIA).matches);
     },
@@ -91,8 +53,6 @@ App.CreatorDesktop = {
                     <!-- 右上の隅: 本番と同じ描画の小さなモニター。押すと大きく（上に重ねる） -->
                     <button type="button" id="cp-thumb" class="cp-thumb" aria-label="モニター"><div id="cp-thumb-stage" class="cm-stage"></div></button>
                 </div>
-                <!-- 答え方の切り替え（通常／〇×・通常／ランキング・パネルの作り方）は問題文の上（スマホと同じ 2026-12-13） -->
-                <div id="cp-mode-slot"></div>
                 <div id="cp-center-slot"></div>
                 <!-- 問題ごとの設定（シャッフル・解説など）とまとめ作成は、書く欄の下（右の「問題」タブは無くした 2026-12-13） -->
                 <div id="cp-extra"></div>
@@ -213,7 +173,7 @@ App.CreatorDesktop = {
         this.renderTabs();
         this.renderEditTitle();
         window.App.FormPick.draw(C); // 最初の描画は Q1 の行ができる前なので、形の名前もここで
-        this.arrangeForm(); // 最初の描画は中央の枠ができる前なので、ここでも並べ直す
+        window.App.MakeParts.draw(); // 最初の描画は中央の枠ができる前なので、ここでも
         this.thumbSoon();
     },
 
@@ -641,5 +601,4 @@ App.CreatorDesktop = {
     // 入力欄を作り直した直後は文字サイズ（小/中/大）が未反映で小さいまま
     // だったので、作り直すたびにデザインを当て直す（PC・スマホ共通）
     after('renderForm', function () { setTimeout(() => { try { C.applyDesignToPreview(); } catch (e) { /* noop */ } }, 0); });
-    after('renderForm', function () { try { App.CreatorDesktop.arrangeForm(); } catch (e) { console.warn(e); } });
 })();

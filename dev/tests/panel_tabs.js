@@ -24,7 +24,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await p.evaluate(() => { const r = document.querySelector('#pbq-board .pbq-item.pbg-sel'); [['.pbq-q', '「吾輩は猫である」の作者は？'], ['.pbq-a', '夏目漱石']].forEach(([s, v]) => { const el = r.querySelector(s); el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); }); });
   await p.evaluate(() => document.querySelector('.pbg-cell[data-g="1"][data-i="2"]').click()); await p.waitForTimeout(200);
   console.log('after cell', await g(), await p.evaluate(() => document.querySelector('#pbq-board .pbq-item.pbg-sel .pbq-pts').value));
-  await p.evaluate(() => document.querySelector('.pbg-gadd').click()); await p.waitForTimeout(200);
+  await p.evaluate(() => document.querySelector('.pbg-size-f:nth-child(2) .rp-step[data-step="1"]').click()); await p.waitForTimeout(200);
   console.log('after add', await g(), await p.evaluate(() => document.querySelectorAll('.pbg-col:not(.pbg-col-add)').length + ' genres'));
   await p.evaluate(() => document.querySelector('.pbg-cell[data-g="0"][data-i="0"]').click()); await p.waitForTimeout(200);
   console.log('cell has', await p.evaluate(() => document.querySelector('.pbg-cell[data-g="0"][data-i="0"]').className));

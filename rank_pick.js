@@ -255,13 +255,12 @@ App.RankPick = {
     heads: function (C) { const l = this.rowEls(); return { rows: l.length, named: l.filter(r => this.named(C, r)).length }; },
     // 券種 k の倍率を出す頭数 — その券種を売る数まで名前があれば、名前のある馬の数（保存した時と同じ数になる）
     headsFor: function (C, k) { const h = this.heads(C), b = this.BETS.find(x => x[0] === k); return h.named >= (b ? b[6] : 2) ? h.named : h.rows; },
-    // 頭数の行（択一・並べ替えの「縦×横」と同じ場所・同じ部品 — item_grid.js mount から）
+    // 頭数の行（択一・並べ替えの「縦・横・個数」と同じ場所・同じ部品 — item_grid.js mount から）
     mountHeads: function (C, box) {
         const n = this.rowEls().length, wrap = document.createElement('div');
         wrap.id = 'ig-wrap';
         wrap.innerHTML = `<div class="pbg-size ig-size">${window.App.ItemGrid.countHtml('頭数', 'rp-heads', { value: n, min: this.HEADS.min, max: Math.max(this.HEADS.max, n) })}</div>`;
         box.prepend(wrap);
-        window.App.ItemGrid.place();
         const inp = wrap.querySelector('input');
         inp.onchange = () => this.setHeads(C, parseInt(inp.value) || 0);
     },
@@ -591,43 +590,16 @@ App.RankPick = {
         if (C.renderForm) C.renderForm('sort');
         if (C.renderRulesSection) C.renderRulesSection(); // ルールの欄も選んだ遊び方で
     },
-    rankedCount: function () {
-        return [...document.querySelectorAll('#creator-choices-list .sort-order-input')].filter(h => h.value).length;
-    },
-    // スマホの見出し（creator_mobile.js sectionLabels）
-    sectionText: function () {
-        const C0 = window.App.Creator;
-        if (C0 && C0.rankPick === 'rl') return ''; // 盤は見れば分かる（下に並べる候補も無い）
-        const n = this.rankedCount();
-        const C = window.App.Creator;
-        if (C && C.rankPick === 'bet') {
-            // 競馬の言葉で（着順）。3連複・3連単は1〜3着
-            const bets = C.rankBets || [];
-            const H = this.heads(C).rows;
-            const need = Math.max(this.betNeed({ rp: 'bet', bets, c: Array(H).fill('') }), bets.includes('tri') || bets.includes('trio') ? 3 : 0);
-            if (n < need) return `候補（1〜${need}着）`;
-            return `候補（${n}着まで）`; // 4位以下も入れられる。賭けは1〜3着（2026-12-28）
-        }
-        return n ? `候補（当たり: 上位${n}位）` : '候補（当たり）';
-    },
     // 予想の形の名前（書く画面の上、Q1 の右。形は形式選びで選ぶ form_pick.js 2026-12-31 持ち主）
     head: function (C) {
         if (C.rankPick) window.App.FormPick.head((this.MODES.find(m => m[0] === C.rankPick) || this.MODES[0])[1]);
     },
-    // 置き場所: 競馬の券種は馬の欄の下（2026-12-31 持ち主「上の部分が重すぎるから、下に」）。ルーレットの盤は問題文の下、前の盤（段の表）は問題文の上（PCは見本の枠の上）
-    //   スマホの「解説を追加・順番をリセット」の行は後から足されるので、creator_mobile.js sectionLabels からも呼ぶ
+    // 置き場所は書く欄の中（並ぶ順は make_parts.css — 競馬の券種は足す行の下 2026-12-31 持ち主「上の部分が重すぎるから、下に」、ルーレットの盤は問題文の下）
     placeBets: function (C) {
-        const bp = document.getElementById('rank-bet-pick'), cv = document.getElementById('creator-view');
-        const q = document.getElementById('creator-monitor-q-area'), mon = document.getElementById('creator-monitor-preview');
-        if (!bp || !q || !cv) return;
-        const phone = cv.classList.contains('cm-on'), id = (x) => document.getElementById(x);
-        const at = C.rankPick === 'bet'
-            ? (phone ? [id('cm-below-list'), id('creator-form-container')] : [id('creator-outside-opts'), mon]).find(e => e && e.parentNode && e.offsetParent)
-            : null;
-        if (at) { if (at.nextElementSibling !== bp) at.after(bp); return; }
-        if (C.rankPick === 'rl' && !C._rlOld) { if (q.nextElementSibling !== bp) q.after(bp); return; }
-        const top = !phone && mon && mon.parentNode && mon.parentNode.parentNode ? mon.parentNode : q;
-        if (C.rankPick !== 'bet' && top.previousElementSibling !== bp) top.before(bp);
+        const bp = document.getElementById('rank-bet-pick'), flex = document.getElementById('creator-monitor-flexwrap');
+        if (!bp || !flex) return;
+        bp.dataset.rp = C.rankPick === 'rl' && C._rlOld ? 'rl-old' : C.rankPick || '';
+        if (bp.parentNode !== flex) flex.appendChild(bp);
     },
     renderBets: function (C) {
         document.querySelectorAll('#rank-bet-pick').forEach(el => el.remove());
@@ -644,16 +616,14 @@ App.RankPick = {
         area.before(bp);
         this.placeBets(C);
         this.renderBetPick(C, bp);
-        // 並べ替えの「項目」は、順位予想では「候補」
-        document.querySelectorAll('#sort-add-btn, #choice-add-btn').forEach(el => { if (/項目を追加/.test(el.textContent)) el.textContent = '＋ 候補を追加'; });
     },
     // ルーレットの時は候補の一覧（とその追加・リセット・シャッフル・案内）を隠す（盤と正解は券種の箱に出す）
     rlHide: function (on) {
         const cv = document.getElementById('creator-view');
         if (cv) cv.classList.toggle('rp-rl', !!on);
-        const els = ['creator-form-container', 'creator-choices-list', 'sort-add-btn', 'btn-reset-sort-ranks'].map(id => document.getElementById(id));
+        const els = ['creator-form-container', 'creator-choices-list', 'btn-reset-sort-ranks'].map(id => document.getElementById(id));
         const chk = document.getElementById('sort-shuffle-chk');
-        els.push(chk && chk.closest('label'), ...document.querySelectorAll('#creator-view .cr-outside-hint'));
+        els.push(chk && chk.closest('label'));
         // 外す時は、自分で隠した物だけを元の表示に戻す — 前は隠していない物の display まで消していて、
         //   PCで「候補をシャッフル」の文字がスイッチの下に落ち、並べ替えと別の形になっていた（2026-12-29 持ち主）
         els.forEach(el => {
@@ -729,7 +699,7 @@ App.RankPick = {
             if (on.includes(k) && on.length === 1) return; // 1つは残す
             C.rankBets = this.BETS.map(x => x[0]).filter(x => x === k ? !on.includes(k) : cur.includes(x));
             this.renderBetPick(C, box);
-            const CI = window.App.CreatorInput; if (CI && CI.sectionLabels) CI.sectionLabels();
+            window.App.MakeParts.draw();
             if (C.renderRulesSection) C.renderRulesSection(); // ルールの点の欄も今の券種に（前は保存するまで変わらなかった F3）
         }; });
         box.querySelectorAll('[data-odds]').forEach(inp => {

@@ -23,7 +23,7 @@ const path = require('path');
     const mid = bar.style.bottom === 'auto' && Math.round(bar.getBoundingClientRect().bottom) === window.innerHeight;
     await w(500);
     const after = bar.style.top === '' && bar.style.bottom === '';
-    document.getElementById('sort-add-btn').click(); await w(200);
+    document.querySelector('#ig-wrap .pbg-size-f:last-child .rp-step[data-step="1"]').click(); await w(200);
     const rows = [...document.querySelectorAll('.sort-row')];
     rows[4].querySelector('.sort-rank-box').click(); await w(50);
     const empty = rows[4].querySelector('.sort-order-input').value || '-';

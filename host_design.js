@@ -1574,25 +1574,6 @@ App.Design = {
     },
 
 
-    // 入力欄の下に置く「○○の配置」ボタン（パネル指名・数字予想）—
-    // 見た目の「配置」と同じ設定（行数×列数）を開く
-    gridLayoutButton: function (itemWord) {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'grid-layout-btn';
-        btn.style.cssText = 'background:#1b1b20; border:var(--glb-bd, 1px solid #3a3a42); border-radius:8px; color:#fff; padding:5px 12px; cursor:pointer; font-size:var(--fs-sm); white-space:nowrap;';
-        const label = btn._sync = () => {
-            const s = window.App.ItemGrid.shape();
-            btn.innerHTML = `${itemWord}の配置 <b style="color:var(--qc-accent, #c9a24a);">${s.rows}行×${s.cols}列</b>`;
-        };
-        label();
-        btn.onclick = () => this._openGridModal(window.App.Data.currentDesign, () => {
-            label();
-            if (window.App.CreatorDraft) window.App.CreatorDraft.saveSoon();
-        });
-        return btn;
-    },
-
     // 選択肢の配置 popup — rows × cols must cover every choice already
     // added, or the grid would silently drop some off-screen; block
     // confirming until it does instead of letting that happen quietly.

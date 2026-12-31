@@ -193,6 +193,7 @@ App.PlayStyle = {
         conf._oneOnOneSuggestedFor = preset.type || C.currentType;
         conf._playStyle = preset.id;
         if (C.ensureNearKindPc) C.ensureNearKindPc();
+        window.App.FormPick.draw(C); // 遊び方が決まってから、形式の名前も
         if (C.renderRulesSection) C.renderRulesSection();
         // 形式の札（左上「数字予想・0問」など）も、遊び方を決めた後の設定で描き直す（前は「一問一答」のままだった）
         try { if (C.renderList) C.renderList(); } catch (e) { /* noop */ }
@@ -289,11 +290,7 @@ App.PlayStyle = {
     slideCheckLabel: function () {
         const conf = window.App.Data.currentConfig || {};
         const flow = !!conf.slideshow && ['pick', 'two'].includes(conf.slideKind);
-        document.querySelectorAll('#choice-ox-seg').forEach(el => {
-            el.classList.toggle('hidden', flow);
-            const slot = el.parentElement;
-            if (slot && slot.id === 'cm-mode-slot' && slot.children.length === 1) slot.classList.toggle('hidden', flow);
-        });
+        document.querySelectorAll('#choice-ox-seg').forEach(el => el.classList.toggle('hidden', flow));
     },
 
     // 数字予想の「一斉に近い数」（ニアピン）— 一問一答の手書きを一斉で、答えは数（conf.nearPin）

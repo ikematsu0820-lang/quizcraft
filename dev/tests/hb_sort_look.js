@@ -1,8 +1,8 @@
 // 見張り: PCの作る画面で、ヒット＆ブロー（予想）の候補が並べ替えと同じ形か（2026-12-29 持ち主「並べ替えと全然UI違う」）
 //   ・デザインの並びが 3行×2列 でも、書く画面の候補は1列の行
 //   ・番号の四角は候補が6つでも並べ替え（4つ）と同じ大きさ
-//   ・「候補をシャッフル」の文字はスイッチの横（前は下に落ちていた）
-//   出す文字: 「hb-sort 1列 true | 四角 32=32 | シャッフル横 true」
+//   ・「候補をシャッフル」の文字とスイッチは同じ行（2027-01-01 から 文字が左・スイッチが右）
+//   出す文字: 「hb-sort 1列 true | 四角 28=28 | シャッフル横 true」
 const path = require('path'); const fs = require('fs');
 const APP = process.env.APP_URL || 'http://127.0.0.1:8765/index.html';
 const FAKEFB = path.resolve(__dirname, '../fakefb.js');
@@ -36,7 +36,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
       const box = list.querySelector('.sort-rank-box').getBoundingClientRect();
       const lab = document.getElementById('sort-shuffle-chk').closest('label');
       const sw = lab.querySelector('input').getBoundingClientRect(), tx = lab.querySelector('span').getBoundingClientRect();
-      return { one: xs.size === 1, box: Math.round(box.width), side: tx.left >= sw.right - 1 && Math.abs((tx.top + tx.bottom) / 2 - (sw.top + sw.bottom) / 2) < 12 };
+      return { one: xs.size === 1, box: Math.round(box.width), side: tx.right <= sw.left + 1 && Math.abs((tx.top + tx.bottom) / 2 - (sw.top + sw.bottom) / 2) < 12 };
     });
     await ctx.close();
     return r;
