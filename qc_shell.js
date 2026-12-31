@@ -3,7 +3,8 @@
  *   1. 画面の切り替えに動きを付ける（スマホ）
  *      奥へ進む: 新しい画面が右から入る／戻る: 今の画面が右へ抜けて、前の画面が見える
  *      → 戻るボタンは「‹」だけでも、どこへ行くかが動きで分かる
- *   2. キーボードが出ている間は、下に固定した帯を隠す（一問一答以外の作成画面）
+ *   2. 一覧の画面は、見出しを押すと一番上へ戻る（指の端末）
+ *   3. キーボードが出ている間は、下に固定した帯を隠す（一問一答以外の作成画面）
  *      帯がキーボードの上で跳ねたり、入力欄に重なったりしていた
  * =======================================================*/
 (function () {
@@ -59,6 +60,20 @@
         } catch (e) { cleanup(); }
         return r;
     };
+
+    // ---------- 見出しを押すと一番上へ ----------
+    //   一覧の5つの画面（.view-fixed）はページが動かないので、iPhone の「時計を押すと一番上へ」が効かない。代わりに見出しを押す（2026-12-31 持ち主「足す」）
+    //   指の端末だけ。見出しの中のボタン（‹・ログアウト・フォルダを作る）はそのまま
+    //   （iPhone は押せる物でない所の click を document まで届けないので、見出しに直に付ける）
+    document.querySelectorAll('.view-fixed > .view-header').forEach(head => {
+        head.addEventListener('click', (e) => {
+            if (e.target.closest('button, a, input') || window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+            const body = head.parentElement.querySelector(':scope > .view-body');
+            if (!body || !body.scrollTop) return;
+            const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            body.scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' });
+        });
+    });
 
     // ---------- キーボード ----------
     const vv = window.visualViewport;
