@@ -81,7 +81,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   // 司会: 部屋を知らせる・映しているモニターがあれば「接続中」・リハーサルは知らせない
   const host = async () => {
     const p = await open(APP, SP);
-    const v = () => p.textContent('.hl-mon-v');
+    const v = () => p.textContent('#host-lobby .hl-mon em');
     await p.evaluate(() => { window.open = () => null; window.App.State.currentShowId = 'S'; window.App.Studio.quickStart({ title: 'T', config: { mode: 'normal' }, questions: [{ type: 'choice', q: 'Q', c: ['a', 'b'], correct: [0] }] }); });
     await p.waitForTimeout(1500);
     const e = await p.evaluate((o) => { const r = Object.values(window.__fakeDb._get(o) || {}); return `${r.length} ${r[0] && r[0].room === window.App.State.currentRoomId} ${typeof (r[0] || {}).at}`; }, OPEN);

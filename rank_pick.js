@@ -419,20 +419,6 @@ App.RankPick = {
         if (!q || q.rp !== 'rl' || !App.Roulette) return '';
         return App.Roulette.correctText(conf || this.cfg(), q);
     },
-    // 待合室（司会者）の「配点とルール」— 競馬は長い文の代わりに札（「持ち点を賭ける」「倍率の上限10倍」「券種は解答者が選ぶ」— 2026-12-29 持ち主 ダービーの点検 10）
-    //   競馬の問題が無いセットは null（今までの文のまま）
-    guideChips: function (conf, qs) {
-        const c = conf || {};
-        const list = (qs || []).filter(q => this.isKeiba(q));
-        if (!list.length) return null;
-        const out = [];
-        const stake = this.stakeOn(c, list[0]);
-        out.push(stake ? '持ち点を賭ける' : '当たりで得点');
-        if (stake) { const caps = [...new Set(list.map(q => this.capOf(q)))]; if (caps.length === 1 && isFinite(caps[0])) out.push(`倍率の上限${caps[0]}倍`); }
-        if (list.some(q => this.betsOf(q).length > 1)) out.push('券種は解答者が選ぶ');
-        if (c.rpReveal === 'one') out.push('下の順位から発表');
-        return out;
-    },
     // 点の決め方が「持ち点を賭ける」か（予想の問題だけ）
     stakeOn: function (conf, q) { return !!(conf && conf.rpStake === 'stake' && q && q.rp && q.rp !== 'hb'); },
     hitBlow: function (q, ans) {
@@ -887,29 +873,39 @@ App.RankPick = {
         for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
         return a;
     },
-    // 第1問の前（タイトル表示の段）: 答える順番を決める。確定は無く、並べた順がそのまま使われる（2026-12-30 持ち主「全部はい」）
+    // 第1問の前（待合室）: 答える順番。確定は無く、並べた順がそのまま使われる（2026-12-30 持ち主「全部はい」）
+    //   待合室の参加者の欄に番号で出て、右の「順番」でこのシートを開く（host_lobby.js。2027-01-01 持ち主）
+    hbLobbyIds: function () {
+        const S = window.App.Studio, D = window.App.Data || {}, conf = D.currentConfig || {};
+        if (!S || !this.hbTurnSet(conf, D.studioQuestions) || S.currentStepId !== 0 || (window.App.State.currentQIndex || 0) !== 0) return null;
+        return this.hbState(null, conf, D.players || {}, this._hbOrd).order;
+    },
     hostHbOrderSetup: function () {
-        const S = window.App.Studio;
-        const D = window.App.Data || {};
-        const conf = D.currentConfig || {};
-        let box = document.getElementById('hb-order-setup');
-        const on = S && this.hbTurnSet(conf, D.studioQuestions) && S.currentStepId === 0 && (window.App.State.currentQIndex || 0) === 0;
-        if (!on) { if (box) box.remove(); return; }
+        const L = window.App.HostLobby;
+        const ids = this.hbLobbyIds();
+        const ov = document.getElementById('hb-order-setup');
+        if (!ids) { if (ov) window.App.Sheet.hide(ov); return; }
         this.hbOrdWatch();
-        const players = D.players || {};
-        const ids = this.hbState(null, conf, players, this._hbOrd).order;
-        const main = document.getElementById('btn-phase-main');
-        if (!box) {
-            box = document.createElement('div');
-            box.id = 'hb-order-setup';
-            box.className = 'tos';
-            const at = document.querySelector('.simple-player-section');
-            if (at) at.parentNode.insertBefore(box, at); else if (main) main.parentNode.insertBefore(box, main.nextSibling); else return;
-        }
-        if (!ids.length) { box.innerHTML = '<div class="tos-title">答える順番を決める</div><div class="tos-empty">参加者 0人</div>'; return; }
-        box.innerHTML = '<div class="tos-title">答える順番を決める</div><div class="tos-list"></div><div class="tos-foot"><button type="button" class="tos-shuffle">ランダム</button></div>';
-        this.hbOrderRows(box.querySelector('.tos-list'), ids, players, (next) => this.hbOrdSave(next, null));
-        box.querySelector('.tos-shuffle').onclick = () => this.hbOrdSave(this.shuffleIds(ids), null);
+        if (ov) this.hbPaintOrder(ov, ids);
+        if (L && L.renderPlayers) L.renderPlayers();
+    },
+    hbOpenOrder: function () {
+        const ids = this.hbLobbyIds();
+        if (!ids || document.getElementById('hb-order-setup')) return;
+        const ov = document.createElement('div');
+        ov.id = 'hb-order-setup';
+        ov.className = 'qd-ov';
+        ov.innerHTML = '<div class="qd-box tos" role="dialog" aria-modal="true" aria-label="答える順番"><div class="tos-head"><p class="qd-title">答える順番</p><button type="button" class="tos-shuffle">ランダム</button></div><div class="tos-list"></div><div class="qd-btns qd-col"><button type="button" class="qd-btn qd-cancel">閉じる</button></div></div>';
+        const close = () => window.App.Sheet.hide(ov);
+        ov.querySelector('.qd-cancel').onclick = close;
+        this.hbPaintOrder(ov, ids);
+        window.App.Sheet.show(ov, close);
+    },
+    hbPaintOrder: function (ov, ids) {
+        const list = ov.querySelector('.tos-list'), top = list.scrollTop;
+        this.hbOrderRows(list, ids, (window.App.Data || {}).players || {}, (next) => this.hbOrdSave(next, null));
+        list.scrollTop = top;
+        ov.querySelector('.tos-shuffle').onclick = () => this.hbOrdSave(this.shuffleIds(ids), null);
     },
     // 予想の並びを記号で（'CAD' → 'C A D'）。候補は記号つきで見えているので、名前は出さない（切れずに読める）
     hbText: function (q, ans) {

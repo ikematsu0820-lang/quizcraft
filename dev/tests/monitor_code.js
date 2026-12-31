@@ -66,10 +66,10 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     await p.waitForTimeout(1800);
     const type = async (n) => { for (const d of n) await p.click(`.qd-code .np-k[data-k="${d}"]`); await p.waitForTimeout(450); };
     const err = () => p.evaluate(() => document.querySelector('.qd-code .qd-err')?.textContent || '閉じた');
-    const row = () => p.textContent('.hl-mon-v');
+    const row = () => p.textContent('#host-lobby .hl-mon em');
     const on = (v) => p.evaluate((v) => window.__fakeDb.ref('rooms/MON-4821/status/on').set(v), v);
     // 番号を入れる: 前の番号を出さない・4けた目で自動・違っても閉じない・ますと赤い字が画面の中
-    await p.click('.hl-mon'); await p.waitForTimeout(500);
+    await p.click('.hl-mon'); await p.waitForTimeout(500); await p.click('.hl-sheet .hl-link'); await p.waitForTimeout(500);
     const before = await p.evaluate(() => [...document.querySelectorAll('.qd-cells i')].map(e => e.textContent || '_').join(''));
     await type('12');
     await p.screenshot({ path: `${OUT}/monitor-code-type.png` });

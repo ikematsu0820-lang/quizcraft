@@ -333,16 +333,25 @@ App.RuleCard = {
         const p = (D.players || {})[pid];
         return window.App.RuleEngine.hostChips(conf, () => this.chipPts(conf, n.qs, n.q, n.at, p && S.betOf ? S.betOf(p) : 0));
     },
-    html: function (d) {
+    //   edit … その回だけ変えられる行（待合室の「誤答者」「ほかの人」— host_lobby.js setRows）。同じ名前の行をボタンに替え、無い行は前の行の下に足す
+    html: function (d, edit) {
         const esc = window.App.HostConsole.esc;
         // 列の数は、1つだけ次の段に落ちないように（長い名前・値がある時は少なめ）
         const cols = (l) => { const n = l.length, long = l.some(([k, v]) => String(k).length > 7 || String(v).length > 5); return long ? Math.min(n, 2) : n <= 4 ? n : n <= 6 || n === 9 ? 3 : 4; };
         const cells = (l) => (l.length ? `<div class="rc-pts" style="--rc-n:${cols(l)}">${l.map(([n, v, on]) => `<div class="rc-pt${on ? ' on' : ''}${/^[+−×]?[\d.]/.test(v) ? '' : ' rc-word'}"><span>${esc(n)}</span><b>${esc(v)}</b></div>`).join('')}</div>` : '');
+        const rows = d.rules.map(([n, v]) => ({ n, v }));
+        let at = rows.findIndex(r => r.n === '誤答後');
+        (edit || []).forEach(e => {
+            const i = rows.findIndex(r => r.n === e.label), row = { n: e.label, v: e.v, k: e.k };
+            if (i >= 0) { rows[i] = row; at = i; } else rows.splice(++at, 0, row);
+        });
+        const line = (r) => (r.k ? `<div class="rc-edit"><dt>${esc(r.n)}</dt><dd><button type="button" data-k="${esc(r.k)}">${esc(r.v)}${window.App.HostLobby.CHEV}</button></dd></div>` : `<div><dt>${esc(r.n)}</dt><dd>${esc(r.v)}</dd></div>`);
         const one = d.gain.length === 1; // 正解の点が1つなら、誤答などと同じ並びに
         return `<p class="qd-title">配点</p>${one ? cells(d.gain.concat(d.other)) : cells(d.gain) + cells(d.other)}`
-            + `<p class="rc-head">ルール</p><dl class="rc-rules">${d.rules.map(([n, v]) => `<div><dt>${esc(n)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`;
+            + `<p class="rc-head">ルール</p><dl class="rc-rules">${rows.map(line).join('')}</dl>`;
     },
-    open: function () {
+    //   o.edit() … 上の変えられる行、o.pick(k) … 押した時
+    open: function (o = {}) {
         const d = this.now();
         if (!d || document.querySelector('.rc-box')) return;
         const ov = document.createElement('div');
@@ -350,8 +359,9 @@ App.RuleCard = {
         ov.innerHTML = `<div class="qd-box rc-box" role="dialog" aria-modal="true" aria-label="${this.NAME}"><div class="rc-body"></div><div class="qd-btns qd-col"><button type="button" class="qd-btn qd-cancel">閉じる</button></div></div>`;
         const body = ov.querySelector('.rc-body');
         // 開いたまま問題やセットが進んだら、中身も今の物に
-        const paint = () => { const n = this.now(), h = n ? this.html(n) : ''; if (h && body._h !== h) { body._h = h; body.innerHTML = h; } };
+        const paint = () => { const n = this.now(), h = n ? this.html(n, o.edit && o.edit()) : ''; if (h && body._h !== h) { body._h = h; body.innerHTML = h; } };
         paint();
+        body.onclick = async (e) => { const b = e.target.closest('[data-k]'); if (b && o.pick) { await o.pick(b.dataset.k); paint(); } };
         const timer = setInterval(paint, 400);
         const close = () => { clearInterval(timer); window.App.Sheet.hide(ov); };
         ov.querySelector('.qd-cancel').onclick = close;

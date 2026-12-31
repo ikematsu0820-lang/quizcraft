@@ -85,7 +85,7 @@
 /* ---------- 下の帯・背景のグラデーション → 単色 ---------- */
 #host-control-view, #host-control-view.host-studio-layout { background: var(--rf-bg) !important; background-image: none !important; }
 #host-control-view .studio-bottom-bar {
-    background: var(--rf-s1) !important; background-image: none !important;
+    background: var(--bar-bg, var(--rf-s1)) !important; background-image: none !important;
     border-top: none !important; box-shadow: none !important;
 }
 #creator-bezel-topbar { background-image: none !important; }
@@ -133,7 +133,6 @@
 #creator-view.cm-on label:has(> input[type=checkbox]), #creator-view.cm-on label:has(.cm-switch) { border: none !important; background: transparent !important; box-shadow: inset 0 1px 0 #26262c; border-radius: 0; }
 .hc-monitor-frame { border: none !important; }
  /* 判定の前は金・正解は緑・不正解は赤（前は正解した人も赤だった 2026-12-20 17時） */
-#host-lobby .hl-join > * { border: none !important; }
 #creator-inline-design .ds-obj { border: none !important; background: var(--rf-s2) !important; }
 #creator-inline-design .ds-obj.on { background: var(--rf-accent-soft) !important; color: var(--rf-accent) !important; }
 .view-dock-seg { border: none !important; }
@@ -831,20 +830,20 @@ body.qc-kb:not(.cs-on) #creator-view.cm-on { padding-bottom: 24px !important; }
 }
 
 /* チェックボックス → スイッチ（PCもスマホも同じ大きさの1つの部品に。40×24） */
-html body :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay, #host-lobby) input[type="checkbox"]:not(.choice-correct-chk):not(#creator-view:not(.cm-on) #creator-monitor-preview *) {
+html body :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay, #host-lobby, .hl-sheet) input[type="checkbox"]:not(.choice-correct-chk):not(#creator-view:not(.cm-on) #creator-monitor-preview *) {
     -webkit-appearance: none !important; appearance: none !important; position: relative !important; flex: 0 0 40px !important;
     width: 40px !important; height: 24px !important; min-width: 40px !important; min-height: 0 !important; max-height: 24px !important; padding: 0 !important;
     margin: 0 !important; border-radius: 99px !important; background: rgba(255, 255, 255, 0.16) !important; border: none !important; box-shadow: none !important;
     cursor: pointer; transition: background 0.15s; transform: none !important; vertical-align: middle;
 }
-html body :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay, #host-lobby) input[type="checkbox"]:not(.choice-correct-chk):not(#creator-view:not(.cm-on) #creator-monitor-preview *)::before {
+html body :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay, #host-lobby, .hl-sheet) input[type="checkbox"]:not(.choice-correct-chk):not(#creator-view:not(.cm-on) #creator-monitor-preview *)::before {
     content: '' !important; position: absolute !important; top: 3px !important; left: 3px !important; right: auto !important; bottom: auto !important;
     width: 18px !important; height: 18px !important; margin: 0 !important; border-radius: 50% !important; box-shadow: none !important;
     background: var(--qc-text) !important; transform: none !important; transition: transform 0.15s, background 0.15s;
 }
-html body :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay, #host-lobby) input[type="checkbox"]:not(.choice-correct-chk):not(#creator-view:not(.cm-on) #creator-monitor-preview *)::after { content: none !important; }
-html body :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay, #host-lobby) input[type="checkbox"]:not(.choice-correct-chk):not(#creator-view:not(.cm-on) #creator-monitor-preview *):checked { background: var(--qc-accent) !important; }
-html body :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay, #host-lobby) input[type="checkbox"]:not(.choice-correct-chk):not(#creator-view:not(.cm-on) #creator-monitor-preview *):checked::before { transform: translateX(16px) !important; background: var(--qc-accent-ink) !important; }
+html body :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay, #host-lobby, .hl-sheet) input[type="checkbox"]:not(.choice-correct-chk):not(#creator-view:not(.cm-on) #creator-monitor-preview *)::after { content: none !important; }
+html body :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay, #host-lobby, .hl-sheet) input[type="checkbox"]:not(.choice-correct-chk):not(#creator-view:not(.cm-on) #creator-monitor-preview *):checked { background: var(--qc-accent) !important; }
+html body :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay, #host-lobby, .hl-sheet) input[type="checkbox"]:not(.choice-correct-chk):not(#creator-view:not(.cm-on) #creator-monitor-preview *):checked::before { transform: translateX(16px) !important; background: var(--qc-accent-ink) !important; }
 html body :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) :is(#cp-right, #creator-outside-opts, #creator-inline-rules) label:not(.ctl-hidden):not(.hidden):has(> input[type="checkbox"]):not(#creator-view:not(.cm-on) #creator-monitor-preview *) { display: inline-flex !important; align-items: center; gap: 10px !important; cursor: pointer; }
 
 /* 選択肢の正解: 右の四角（並べ替えの順番の四角と同じ形）。行を押しても切り替わる（2026-12-11 記号を押す形から戻した） */
@@ -872,7 +871,7 @@ html body :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-mai
     :is(#creator-back-btn, #cp-pick, .cp-empty-add, .cp-tab, .creator-rules-subtab-btn, .design-subtab-btn,
         .ds-pick, .ds-seg button, .rp-pick, .rp-tile, .rp-step, #creator-options-extra summary, #creator-set-title, .seg-ctl button, .pb-del,
         #dash-new-set, #dash-new-folder, #dash-sort button, #dash-folder-bar button, .dash-folder, .dash-list-item, .snd-tab, .snd-row-main,
-        .hc-btn, .hc-pts-who button, .hl-code, #host-lobby .hl-seg button, .qd-btn.qd-li, .qd-pick .qd-plain, .qd-col .qd-cancel, .pbg-cell, .rle-undo, .rle-del):not(:disabled, .on, .cp-tab-on, [aria-checked="true"]):hover {
+        .hc-btn, .hc-pts-who button, .hl-code, .hl-back, .hl-order, button.hl-row, .rc-edit button, .tos-shuffle, .tos-pick, #host-lobby .hl-seg button, .qd-btn.qd-li, .qd-pick .qd-plain, .qd-col .qd-cancel, .pbg-cell, .rle-undo, .rle-del):not(:disabled, .on, .cp-tab-on, [aria-checked="true"]):hover {
         background-color: var(--qc-hover); border-radius: var(--r-ctl, 8px); transition: background-color 0.12s, color 0.12s;
     }
     /*   灰色の文字は1段明るく（金の文字は金のまま） */
@@ -885,7 +884,7 @@ html body :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-mai
     #creator-view #creator-preview-slide-tabs button:not(.on):hover { --slide-bg: var(--qc-hover); --slide-c: var(--qc-text); }
     :is(#host-main-menu-view, #public-sets-view, #sound-library-view, #creator-view, #host-control-view, #ps-overlay, .qd-ov)
     :is(.qc-row-btn, #public-set-sort button, .ps-opt, .qimg-add, #choice-add-btn, .cimg-btn, #pb-paste-btn, #rle-paste,
-        .hl-back, .hl-share, .hl-guide-link, #console-participants-toggle, #hc-more, #hc-help, #hc-back, .snd-play, .desk-row, .rle-xb, .rle-ok, .rle-cols button, .rle-cuts button, .rle-done, #hc-judge button, .hc-pts-val button, #design-subtab-body button, .qd-ov:not(.qd-pick) .qd-plain, .qd-btns:not(.qd-col) > .qd-cancel):not(:disabled, .on, [aria-pressed="true"]):hover { filter: brightness(1.25); }
+        .hl-share, .tos-mv, #console-participants-toggle, #hc-more, #hc-help, #hc-back, .snd-play, .desk-row, .rle-xb, .rle-ok, .rle-cols button, .rle-cuts button, .rle-done, #hc-judge button, .hc-pts-val button, #design-subtab-body button, .qd-ov:not(.qd-pick) .qd-plain, .qd-btns:not(.qd-col) > .qd-cancel):not(:disabled, .on, [aria-pressed="true"]):hover { filter: brightness(1.25); }
 }
 
 /* ルール設定の画面の見出し */
@@ -994,18 +993,6 @@ body:not(.cs-kb) #cs-screen .cs-cards:has(.cs-card) { padding-bottom: 128px; }
     font-size: var(--fs-md); font-weight: 500; cursor: pointer;
 }
 .bulk-add:disabled { opacity: 0.35; cursor: default; }
-
-/* 待合室: ほかの画面にそろえる（戻るは「‹ 行き先」の文字だけ、太字を減らす、はみ出さない部屋コード、スイッチ） */
-#host-lobby .hl-back { min-height: 40px; padding: 0 2px; border: none; background: none; box-shadow: none; color: var(--qc-sub, #8b8b95); font-weight: 400; font-size: var(--fs-sm); }
-#host-lobby .hl-title { font-weight: 500; }
-#host-lobby .hl-tag { background: none; color: var(--qc-accent, #c9a24a); padding: 0; margin-right: 8px; font-weight: 500; font-size: var(--fs-xs); }
-#host-lobby .hl-join { background: var(--qc-s1, #16161a); box-shadow: none; align-items: center; }
-#host-lobby .hl-code { font-weight: 500; font-size: clamp(1.3rem, 6.4vw, 2.4rem); letter-spacing: 0.04em; overflow-wrap: anywhere; line-height: 1.15; }
-#host-lobby .hl-share { border: none; background: var(--rf-s2); background-image: none; box-shadow: none; color: var(--rf-text); font-weight: 400; }
-#host-lobby .hl-k { font-weight: 400; }
-#host-lobby .hl-k b { font-weight: 500; }
-#host-lobby .hl-p { font-weight: 400; }
-#host-lobby .hl-seg button b, #host-lobby .hl-pmon b { font-weight: 500; }
 
 /* スマホの一覧: 上の帯（‹・セット名・プレビュー）を、下に送っても上に残す
    （body と画面が overflow-x:hidden だとそれ自体がスクロールの箱になり、sticky が効かずに上が見切れていた） */

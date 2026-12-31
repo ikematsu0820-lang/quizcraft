@@ -18,7 +18,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   const room = await h.evaluate(() => App.State.currentRoomId);
   await h.evaluate((room) => { ['a', 'b', 'c'].forEach((k, i) => window.__fakeDb.ref(`rooms/${room}/players/${k}`).set({ name: '人' + k, score: 0, isAlive: true, joinedAt: i })); }, room);
   await h.waitForTimeout(500);
-  await h.evaluate(() => [...document.querySelectorAll('button')].find(b => b.textContent.trim() === '順番を確定する' && b.offsetParent)?.click()); await h.waitForTimeout(500);
+  await h.evaluate(() => { const m = document.getElementById('console-btn-phase-main'); if (m && /決める$/.test(m.textContent.trim())) { m.click(); document.querySelector('#turn-order-setup .tos-ok')?.click(); } }); await h.waitForTimeout(500);
   for (let i = 0; i < 6; i++) { const s = await h.evaluate(() => App.Studio.currentStepId); if (s >= 2) break; await h.evaluate(() => document.getElementById('console-btn-phase-main').click()); await h.waitForTimeout(500); }
   const log = [];
   const cmp = (tag) => h.evaluate(([room, tag]) => { const S = App.Studio; const st = window.__fakeDb._get(`rooms/${room}/status`) || {}; const pl = App.TimerView.remainingMs(st.timer, Date.now()); const at = st.answerTimer; return `${tag}: step=${S.currentStepId} turn=${st.currentAnswererName} host=${(S._timerRemaining() / 1000).toFixed(1)} player=${pl == null ? '-' : (pl / 1000).toFixed(1)} running=${S._timer && S._timer.running}/${st.timer && st.timer.running} cur=${st.currentAnswerer} ans=${JSON.stringify(Object.fromEntries(Object.entries(App.Data.players||{}).map(([k,p])=>[k,[p.lastAnswer,p.lastResult]])))}`; }, [room, tag]);

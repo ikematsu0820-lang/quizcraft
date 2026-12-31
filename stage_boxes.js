@@ -2,7 +2,8 @@
  * stage_boxes.js — モニターの画面を「箱」の並びで決める（2026-12-31 持ち主「根本からデザインの考え方直した方がいい」「いずれはパワポ並みの自由度」）
  *
  *   ・画面は箱（問題・選択肢・正解と解説）の並び。箱は { x, y, w, h }（使える範囲を100とした割合）だけを持つ
- *   ・正解の箱は、問題を出している時から場所を取ってある。正解を出しても、問題と選択肢は動かず、文字の大きさも変わらない
+ *   ・問題を出している時は、選択肢を下まで広げる。正解を出したら選択肢だけ上へ詰めて、空いた所に正解の箱（2026-12-31 持ち主「下が空くのは気になる」）
+ *     問題の箱と、選択肢の列の数は、正解を出しても変わらない
  *   ・デザイン（テーマ）が変えるのは色・書体・飾りだけ。場所と余白と文字の大きさは、ここだけで決める
  *   ・文字は箱に入る一番大きい大きさ（MAX〜MIN）。MIN で入らない問題は sbLong の印を付け、プレビューが知らせる
  *   ・design.boxes[箱の名前] = { x, y, w, h } があれば、その箱だけ動かした場所になる（自由に動かす画面の土台）
@@ -26,19 +27,19 @@ App.StageBoxes = {
     safe: function (d) {
         return d.stageFrame ? { x: 2.5, y: 10, w: 95, h: 87 } : { x: 2.5, y: 4, w: 95, h: 93 };
     },
-    // 最初の並び。問題の中身だけで決まるので、問題と正解で同じになる
-    template: function (q, conf) {
+    // 最初の並び。open は正解を出しているか
+    template: function (q, conf, open) {
         const d = q.design || {}, R = App.Reveal;
         const len = String(q.q || '').replace(/<[^>]*>/g, '').length;
-        const note = !!String(q.commentary || '').trim();
+        const note = !!String(q.commentary || '').trim() && (!R || R.noteMode(q, conf, d) === 'with');
         const who = !R || R.winnerShow(conf, d) !== 'off';
-        const a = note ? 21 : who ? 10 : 0;
+        const a = !open ? 0 : note ? 21 : who ? 10 : 0;
         const qh = q.image ? 46 : len > 70 ? 29 : len > 30 ? 23 : 17;
         const top = qh + 3, rest = 100 - top - (a ? a + 2.5 : 0);
         return { q: { x: 0, y: 0, w: 100, h: qh }, c: { x: 0, y: top, w: 100, h: rest }, a: { x: 0, y: 100 - a, w: 100, h: a } };
     },
-    boxes: function (q, conf) {
-        const d = q.design || {}, s = this.safe(d), t = this.template(q, conf), own = d.boxes || {}, out = {};
+    boxes: function (q, conf, open) {
+        const d = q.design || {}, s = this.safe(d), t = this.template(q, conf, open), own = d.boxes || {}, out = {};
         Object.keys(t).forEach(k => {
             const b = { ...t[k], ...(own[k] || {}) };
             out[k] = { x: s.x + b.x * s.w / 100, y: s.y + b.y * s.h / 100, w: b.w * s.w / 100, h: b.h * s.h / 100 };
@@ -53,8 +54,10 @@ App.StageBoxes = {
     },
 
     // 描いた後に呼ぶ（viewer.js renderQuestionLayout）
-    apply: function (root, q, conf) {
+    apply: function (root, q, conf, st) {
         if (!root) return;
+        const open = !!st && (st.step === 'reveal_correct' || st.step === 'answer');
+        conf = conf || {};
         root.classList.remove('sb-on');
         delete root.dataset.sbLong;
         if (!this.applies(q)) return;
@@ -63,7 +66,7 @@ App.StageBoxes = {
         root.classList.add('sb-on');
         root.classList.remove('cs-narrow');
         const items = [...area.querySelectorAll(':scope > .choice-item')];
-        const B = this._b = this.boxes(q, conf || {});
+        const B = this._b = this.boxes(q, conf, open);
         [qa, ...items].forEach(e => { e.style.transition = 'none'; });
 
         // 問題の箱: 左に番号、右に（画像と）問題文
@@ -87,7 +90,8 @@ App.StageBoxes = {
         });
 
         // 選択肢の箱: 列の数は、文字が一番大きくなるものを選ぶ
-        this.place(area, B.c);
+        //   列の数は、問題を出している時の広さで決める（正解の時に並びが組み変わらない）
+        this.place(area, this.boxes(q, conf, false).c);
         const d = q.design || {}, n = items.length, own = parseInt(d.gridRows) > 0 && parseInt(d.gridCols);
         const img = area.classList.contains('c-has-img');
         const R = App.Reveal, stamps = !R || R.on('rvDist', conf, d, q);
@@ -99,11 +103,14 @@ App.StageBoxes = {
             if (pre && !e.querySelector(':scope > .c-img')) this.css(pre, { margin: '0 1.4cqw 0 0', 'align-self': 'center' });
             if (lab) this.css(lab, { 'min-width': '0', 'line-height': '1.3', ...(e.querySelector(':scope > .c-img') ? { flex: '0 0 42%', width: '100%' } : {}) }); // 画像の高さをそろえる
         });
-        const lay = (cols) => {
+        const lay0 = (cols) => {
             this.css(area, { 'grid-template-columns': `repeat(${cols}, minmax(0, 1fr))`, 'grid-auto-rows': 'auto', 'grid-template-rows': `repeat(${Math.ceil(n / cols)}, minmax(0, 1fr))` });
             // 1列の時は、右に選んだ人の名前の場所を空けておく
             items.forEach(e => this.css(e, { padding: img ? '1cqh 1.2cqw' : `0.6cqh ${cols === 1 && stamps ? 26 : 2}cqw 0.6cqh 2cqw` }));
         };
+        // 早押しなどで1人の〇✕が付く選択肢は、右に印の場所を空け、名前は下のふちに
+        const mark = (e) => e.querySelector(':scope > .cs-stamp');
+        const lay = (cols) => { lay0(cols); if (!img) items.filter(mark).forEach(e => { this.css(e, { 'padding-right': '8cqw' }); this.css(mark(e), { position: 'absolute', right: '1.6cqw', left: 'auto', top: '0', bottom: '0', margin: 'auto 0', width: '8cqh', height: '8cqh' }); }); };
         const fits = () => items.every(e => {
             const lab = this.label(e), pic = e.querySelector(':scope > .c-img');
             if (!lab) return true;
@@ -119,14 +126,26 @@ App.StageBoxes = {
         });
         lay(best.cols);
         items.forEach(e => this.css(e, { 'font-size': `${best.size}cqh` }));
+        if (open) { // 正解の箱の分だけ詰める。文字は問題の時より大きくしない
+            this.place(area, B.c);
+            best = { ...this.fit(items, best.size, Math.min(best.size, this.MIN.c), fits), cols: best.cols };
+        }
         if (!qMin.ok || !best.ok) root.dataset.sbLong = '1';
         requestAnimationFrame(() => [qa, ...items].forEach(e => { e.style.transition = ''; }));
-        this._last = { root, q, conf };
+        this.slide(items, open, st);
+        this._last = { root, q, conf, st };
         if (!this._fonts && document.fonts) { // 書体が届いたら測り直す
             this._fonts = true;
-            document.fonts.addEventListener('loadingdone', () => { const l = this._last; if (l && l.root.isConnected && l.root.classList.contains('sb-on')) { this.apply(l.root, l.q, l.conf); this.answer(l.root); } });
+            document.fonts.addEventListener('loadingdone', () => { const l = this._last; if (l && l.root.isConnected && l.root.classList.contains('sb-on')) { this.apply(l.root, l.q, l.conf, l.st); this.answer(l.root); } });
         }
         this.answer(root);
+    },
+    // 問題 → 正解: 選択肢が前の場所から上へすべる（光る・暗くなる動きは transform なので、別の translate で動かす）
+    slide: function (items, open, st) {
+        const at = items.map(e => e.offsetTop), key = `${(st || {}).qIndex}/${items.length}`, was = this._at;
+        this._at = { key, open, at };
+        if (!open || !was || was.open || was.key !== key || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        items.forEach((e, i) => { if (was.at[i] !== at[i] && e.animate) e.animate([{ translate: `0 ${was.at[i] - at[i]}px` }, { translate: '0 0' }], { duration: 420, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' }); });
     },
     label: function (e) {
         return e.querySelector(':scope > .cs-label') || [...e.children].find(c => !/choice-prefix|c-img|rv-dist|cs-count|cs-stamp/.test(c.className)) || null;
