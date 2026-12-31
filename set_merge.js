@@ -60,7 +60,7 @@ App.SetMerge = {
                 const at = `saved_sets/${showId}/${k}/questions`;
                 const say = await Promise.all(Array.from({ length: Math.min(20, m.qCount || 1) }, (_, i) => get(`${at}/${i}/panelSay`)));
                 m.panel = await get(`${at}/0/panelStyle`) === 'board' ? 'board' : say.every(Boolean) ? 'many' : 'one';
-                window.db.ref(`saved_sets_meta/${showId}/${k}/panel`).set(m.panel);
+                window.db.ref(`saved_sets_meta/${showId}/${k}/panel`).set(m.panel).catch(() => { /* 書けない時は次も読む */ });
             } catch (e) { console.warn('set_merge readForms', k, e); }
         }));
         return meta;
