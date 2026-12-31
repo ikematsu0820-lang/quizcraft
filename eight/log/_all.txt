@@ -1,0 +1,14 @@
+exit 0 node dev/tests/near_win.js
+exit 0 node dev/tests/host_people.js
+exit 0 node dev/tests/set_pick.js
+exit 0 node dev/tests/part_late.js
+exit 0 node dev/tests/send_shape.js
+exit 0 node dev/tests/one_gold.js
+exit 0 node /tmp/before/dev/tests/near_win.js
+exit 1 node dev/tests/judge_early.js
+exit 0 node dev/tests/qa_cells.js
+exit 0 node /tmp/before/dev/tests/host_people.js
+exit 0 node /tmp/before/dev/tests/part_late.js
+exit 0 node /tmp/before/dev/tests/set_pick.js
+exit 1 node /tmp/before/dev/tests/judge_early.js
+exit 0 APP_URL=http://127.0.0.1:8766/index.html node /tmp/before/dev/tests/send_shape.js

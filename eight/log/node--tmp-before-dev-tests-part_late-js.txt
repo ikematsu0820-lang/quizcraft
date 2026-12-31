@@ -1,0 +1,6 @@
+NG 並べ替え: 遅れて「」 最初から「rv-strip rv-flow 正解者 赤井 +3 部分点 青木 +2」 残す=false 画面の中=true
+NG 並べ替え・解説: 遅れて「rv-strip rv-flow 縄文が一番古い」 最初から「rv-strip rv-flow 正解者 赤井 +3 部分点 青木 +2 縄文が一番古い」 残す=false 画面の中=true
+NG 並べ替え・人数と倍率: 遅れて「rv-strip rv-flow 単勝 1倍 正解 1人 / 3人」 最初から「rv-strip rv-flow 正解者 赤井 +3 部分点 青木 +2 単勝 3.2倍 正解 1人 / 3人」 残す=false 画面の中=true
+NG 帯: 遅れて「rv-box rv-band 正解 富士山」 最初から「rv-box rv-band 正解 富士山 正解者 赤井 +3」 残す=false 画面の中=true
+NG 全画面: 遅れて「rv-box rv-full 正解 富士山」 最初から「rv-box rv-full 正解 富士山 正解者 赤井 +3」 残す=false 画面の中=true
+NG 問題文の下: 遅れて「rv-box rv-inline 正解 富士山 正解 1人 / 3人」 最初から「rv-box rv-inline 正解 富士山 正解者 赤井 +3 正解 1人 / 3人」 残す=false 画面の中=true

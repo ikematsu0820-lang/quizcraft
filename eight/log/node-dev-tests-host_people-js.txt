@@ -1,0 +1,7 @@
+ERR Failed to read a named property 'firebase' from 'Window': Blocked a frame with origin "null" from accessing a cross-origin frame.
+ERR Failed to read a named property 'firebase' from 'Window': Blocked a frame with origin "null" from accessing a cross-origin frame.
+ERR Failed to read a named property 'firebase' from 'Window': Blocked a frame with origin "null" from accessing a cross-origin frame.
+ERR Failed to read a named property 'firebase' from 'Window': Blocked a frame with origin "null" from accessing a cross-origin frame.
+ERR Failed to read a named property 'firebase' from 'Window': Blocked a frame with origin "null" from accessing a cross-origin frame.
+ERR Failed to read a named property 'firebase' from 'Window': Blocked a frame with origin "null" from accessing a cross-origin frame.
+host people ok

@@ -1,0 +1,20 @@
+ERR Failed to read a named property 'firebase' from 'Window': Blocked a frame with origin "null" from accessing a cross-origin frame.
+ERR Failed to read a named property 'firebase' from 'Window': Blocked a frame with origin "null" from accessing a cross-origin frame.
+ERR Failed to read a named property 'firebase' from 'Window': Blocked a frame with origin "null" from accessing a cross-origin frame.
+ERR Failed to read a named property 'firebase' from 'Window': Blocked a frame with origin "null" from accessing a cross-origin frame.
+ERR Failed to read a named property 'firebase' from 'Window': Blocked a frame with origin "null" from accessing a cross-origin frame.
+ERR Failed to read a named property 'firebase' from 'Window': Blocked a frame with origin "null" from accessing a cross-origin frame.
+NG 1100 参加者のボタンが動いた 866,10 → 355,10
+NG 1100 …が動いた 962,10 → 451,10
+NG 1100 問題が動いた 646,100 → なし
+NG 1100 進行ボタンが動いた 1066,732 → なし
+NG 1280 参加者のボタンが動いた 1001,10 → 407,10
+NG 1280 …が動いた 1097,10 → 503,10
+NG 1280 問題が動いた 781,100 → なし
+NG 1280 進行ボタンが動いた 1201,732 → なし
+NG 番号 ["パネル","","第7問"]
+NG 番号 ["パネル2","／4","第2問"]
+NG 番号 ["パネル3","／4","第3問"]
+NG 番号 ["パネル","","第1問"]
+NG 番号 ["パネル2","／4","第8問"]
+NG 番号 ["パネル3","／4","第9問"]

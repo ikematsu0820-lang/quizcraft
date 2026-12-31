@@ -1,0 +1,10 @@
+NG 手書き: 低い 43
+NG 択一: 送信なし
+NG ルーレット 0: 印なし
+NG 送信の見た目が形式で違う: {
+ "手書き": "none rgb(201, 162, 74) rgb(17, 17, 17) 16px rgba(0, 0, 0, 0.2) 0px -5px 0px 0px inset 900",
+ "打つ（一問一答）": "none rgb(201, 162, 74) rgb(17, 17, 17) 16px rgba(0, 0, 0, 0.2) 0px -5px 0px 0px inset 900",
+ "打つ（スライドショー）": "none rgb(201, 162, 74) rgb(17, 17, 17) 16px rgba(0, 0, 0, 0.2) 0px -5px 0px 0px inset 900",
+ "数字予想": "none rgb(201, 162, 74) rgb(17, 17, 17) 16px rgba(0, 0, 0, 0.2) 0px -5px 0px 0px inset 900",
+ "並べ替え": "none rgba(239, 239, 239, 0.3) rgb(255, 255, 255) 12px rgba(0, 0, 0, 0.2) 0px 4px 6px 0px 700"
+}
