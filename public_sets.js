@@ -112,7 +112,8 @@ App.PublicSets = {
             ov.querySelector('.pf-author').value = prev.author || lastAuthor;
             ov.querySelector('.pf-intro').value = prev.intro || '';
             ov.querySelector('.pf-copy').checked = !!prev.allowCopy;
-            const done = (v) => { ov.remove(); resolve(v); };
+            const done = (v) => { window.App.Sheet.hide(ov); resolve(v); };
+            window.App.Sheet.show(ov, () => done(null));
             ov.onclick = (e) => { if (e.target === ov) done(null); };
             ov.querySelector('.pf-cancel').onclick = () => done(null);
             ov.querySelector('.pf-ok').onclick = () => {

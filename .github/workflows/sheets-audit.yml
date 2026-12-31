@@ -24,7 +24,7 @@ jobs:
           sleep 1
           mkdir -p dev/tests/out/sheets
           export PLAYWRIGHT=playwright
-          for g in saved create game host player prog; do node dev/tests/sheets_audit.js $g > dev/tests/out/sheets/log-$g.txt 2>&1 & done
+          for g in saved host; do node dev/tests/sheets_audit.js $g > dev/tests/out/sheets/log-$g.txt 2>&1 & done
           wait $(jobs -p | tail -n +2) || true
           for f in dev/tests/out/sheets/log-*.txt; do echo "== $f"; tail -n 5 "$f" | cut -c1-300; done || true
       - name: 撮った画面を戻す

@@ -18,8 +18,8 @@ App.Dialog = {
         this._css = true;
         const s = document.createElement('style');
         s.textContent = `
-.qd-ov { position:fixed; inset:0; z-index:2147483647; background:rgba(0,0,0,0.6); display:flex; align-items:center; justify-content:center; padding:16px; box-sizing:border-box; animation:qdFade .12s ease-out; }
-.qd-box { width:100%; max-width:380px; background:#16161a; border-radius:14px; box-shadow:0 20px 60px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.05); padding:20px 18px 16px; box-sizing:border-box; color:#e5e5e8; font-family:inherit; animation:qdUp .16s ease-out; }
+.qd-ov { position:fixed; inset:0; z-index:2147483647; background:rgba(0,0,0,0.6); display:flex; align-items:center; justify-content:center; padding:16px; box-sizing:border-box; }
+.qd-box { width:100%; max-width:380px; background:#16161a; border-radius:14px; box-shadow:0 20px 60px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.05); padding:20px 18px 16px; box-sizing:border-box; color:#e5e5e8; font-family:inherit; }
 .qd-title { font-size:1rem; font-weight:500; margin:0 0 8px; color:#fff; }
 .qd-msg { font-size:0.9rem; line-height:1.6; color:#c9c9cf; white-space:pre-wrap; word-break:break-word; max-height:50vh; overflow:auto; }
 .qd-input { width:100%; box-sizing:border-box; margin:12px 0 0; height:46px; padding:0 12px; border:none; border-radius:8px; background:#09090b; box-shadow:inset 0 1px 4px rgba(0,0,0,0.85); color:#fff; font-size:16px; font-family:inherit; outline:none; }
@@ -50,9 +50,7 @@ App.Dialog = {
 .qd-btn.qd-text-danger { background:none; color:#e5e5e8; box-shadow:inset 0 0 0 1px rgba(255,255,255,0.16); } /* 消える方の選択も色は付けず、枠だけ（前は赤字） */
 /* 行から選ぶシート（フォルダに入れる など 2026-12-19 持ち主）: 選ぶ物は左揃えの行（アイコン・名前・件数・›）、
    作るのは金の文字だけの控えめな行、やめるは一段下の灰色。見出しは操作の名前、2行目に対象 */
-.qd-ov.qd-pick { background:rgba(0,0,0,0.72); -webkit-backdrop-filter:blur(2px); backdrop-filter:blur(2px); }
-.qd-pick .qd-box { background:#1c1c22; box-shadow:0 -1px 0 rgba(255,255,255,0.1), 0 20px 60px rgba(0,0,0,0.6); }
-.qd-pick .qd-title { font-weight:700; margin:0 0 2px; }
+.qd-pick .qd-title { margin:0 0 2px; }
 .qd-pick .qd-msg { color:#8b8b95; font-size:0.85em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .qd-pick .qd-btns { gap:6px; margin-top:14px; }
 .qd-btn.qd-row { display:flex; align-items:center; gap:12px; flex:none; min-height:54px; padding:0 12px; text-align:left; background:rgba(255,255,255,0.05); color:#e5e5e8; }
@@ -64,12 +62,6 @@ App.Dialog = {
 .qd-btn.qd-add { display:flex; align-items:center; gap:12px; flex:none; min-height:48px; padding:0 12px; text-align:left; background:none; color:var(--qc-accent, #c9a24a); }
 .qd-btn.qd-add .qd-ic { display:flex; }
 .qd-pick .qd-btn.qd-cancel { margin-top:8px; flex:none; background:none; color:#8b8b95; }
-/* 選ぶシートの見出しは押せる行と見分けがつく灰色の小さな字（前は行と同じ白い字で、押せそうに見えた 2026-12-19 持ち主） */
-.qd-sheet .qd-title { color:#8b8b95; font-size:var(--fs-xs, 12px); font-weight:400; letter-spacing:0.06em; margin:0 0 6px; padding:0 2px; }
-@media (max-width:600px) {
-  .qd-sheet::before { content:''; display:block; width:36px; height:4px; border-radius:2px; background:rgba(255,255,255,0.2); margin:-10px auto 14px; }
-  .qd-pick .qd-box::before { content:''; display:block; width:36px; height:4px; border-radius:2px; background:rgba(255,255,255,0.2); margin:-10px auto 14px; }
-}
 /* PCは文字の4段（--fs-*）にそろえる（スマホは今のまま） */
 @media (min-width: 768px) {
   .qd-title { font-size:var(--fs-md, 16px); }
@@ -82,12 +74,36 @@ App.Dialog = {
 .qd-step .qd-input::-webkit-inner-spin-button, .qd-step .qd-input::-webkit-outer-spin-button { -webkit-appearance:none; margin:0; }
 .qd-step .qd-input { -moz-appearance:textfield; appearance:textfield; }
 .qd-sb { flex:none; width:46px; height:46px; border:none; border-radius:8px; background:#26262b; color:#fff; font-size:20px; font-family:inherit; cursor:pointer; }
-@keyframes qdFade { from { opacity:0; } }
-@keyframes qdUp { from { transform:translateY(10px); opacity:0; } }
-@media (max-width:600px) {
+@media (max-width:767px) {
   .qd-ov { align-items:flex-end; padding:0; }
   .qd-box { max-width:none; border-radius:16px 16px 0 0; padding:22px 16px calc(16px + env(safe-area-inset-bottom)); }
-}`;
+}
+/* 選ぶだけの一覧: 左揃えの行。いまの物は金の字と ✓ */
+.qd-btn.qd-li { display:flex; align-items:center; gap:12px; flex:none; min-height:48px; padding:0 12px; text-align:left; background:none; color:#e5e5e8; font-weight:400; }
+.qd-btn.qd-li > span { flex:1; min-width:0; }
+.qd-btn.qd-li.now { background:rgba(201,162,74,0.12); color:var(--qc-accent, #c9a24a); }
+.qd-btns.qd-lis { gap:2px; margin:10px -8px 0; }
+.qd-lis .qd-btn.qd-cancel { margin-top:8px; flex:none; background:none; color:#8b8b95; }
+/* 下から出るシート・真ん中の窓の出方（App.Sheet）— スマホは下から、PCはふわっと */
+.sh-ov { animation:shFade .2s ease-out; }
+.sh-ov.sh-keep { animation:none; }
+.sh-box { animation:shPop .16s ease-out; }
+.sh-ov.sh-out { background-color:rgba(0,0,0,0); transition:background-color .14s ease-in; pointer-events:none; animation:none; }
+.sh-ov.sh-clear { transition:none; }
+.sh-ov.sh-out .sh-box { opacity:0; transform:translateY(6px); transition:opacity .14s ease-in, transform .14s ease-in; animation:none; }
+@keyframes shFade { from { background-color:rgba(0,0,0,0); } }
+@keyframes shPop { from { transform:translateY(10px); opacity:0; } }
+@keyframes shUp { from { transform:translateY(100%); } }
+@media (max-width:767px) {
+  .sh-ov { animation-duration:.26s; }
+  .sh-box { animation:shUp .34s cubic-bezier(0.2,0.8,0.2,1); }
+  .sh-box:not(.sh-drag) { transition:transform .22s cubic-bezier(0.2,0.8,0.2,1); }
+  .sh-ov.sh-out { transition-duration:.24s; }
+  .sh-ov.sh-clear { transition:none; }
+  .sh-ov.sh-out .sh-box { opacity:1; transform:translateY(100%); transition:transform .24s cubic-bezier(0.4,0,1,1); }
+  .sh-box::before { content:''; display:block; width:36px; height:4px; border-radius:2px; background:rgba(255,255,255,0.2); margin:-10px auto 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .sh-ov, .sh-box { animation:none !important; } }`;
         document.head.appendChild(s);
     },
 
@@ -117,7 +133,7 @@ App.Dialog = {
             }; });
             const done = (v) => {
                 document.removeEventListener('keydown', onKey, true);
-                ov.remove();
+                window.App.Sheet.hide(ov);
                 resolve(v);
             };
             const okVal = () => (inp ? inp.value : true);
@@ -130,8 +146,8 @@ App.Dialog = {
             ov.querySelector('.qd-ok').onclick = () => done(okVal());
             const c = ov.querySelector('.qd-cancel');
             if (c) c.onclick = () => done(cancelVal);
-            ov.onclick = (e) => { if (e.target === ov && cancelLabel) done(cancelVal); };
-            document.body.appendChild(ov);
+            ov.onclick = (e) => { if (e.target === ov) done(cancelLabel ? cancelVal : okVal()); };
+            window.App.Sheet.show(ov, () => done(cancelLabel ? cancelVal : okVal()));
             setTimeout(() => { if (inp) { inp.focus(); inp.select(); } else ov.querySelector('.qd-ok').focus(); }, 30);
         });
     },
@@ -144,9 +160,10 @@ App.Dialog = {
             // kind: 'row' … 選ぶ物の行（icon・sub）／'add' … 作る（金の文字だけ）／'cancel' … やめる（一段下の灰色）
             const cls = { ok: 'qd-ok', danger: 'qd-text-danger', plain: 'qd-plain', row: 'qd-row', add: 'qd-add', cancel: 'qd-cancel' };
             const svg = (n) => (window.App.Icons ? window.App.Icons.svg(n, 20) : '');
+            const list = !!opts.list;
             const inner = (b) => b.kind === 'row'
                 ? `<span class="qd-ic">${svg(b.icon || 'folder')}</span><span class="qd-lb">${esc(b.label)}</span>${b.sub ? `<span class="qd-sub">${esc(b.sub)}</span>` : ''}<span class="qd-chev">${svg('chevron')}</span>`
-                : b.kind === 'add' ? `<span class="qd-ic">${svg(b.icon || 'plus')}</span><span>${esc(b.label)}</span>` : esc(b.label);
+                : list && b.kind !== 'cancel' ? `<span>${esc(b.label)}</span>${b.kind === 'now' ? svg('check') : ''}` : b.kind === 'add' ? `<span class="qd-ic">${svg(b.icon || 'plus')}</span><span>${esc(b.label)}</span>` : esc(b.label);
             const ov = document.createElement('div');
             ov.className = 'qd-ov' + (buttons.some(b => b.kind === 'row' || b.kind === 'add') ? ' qd-pick' : '');
             ov.innerHTML = `
@@ -154,20 +171,20 @@ App.Dialog = {
                     ${opts.title ? `<p class="qd-title">${esc(opts.title)}</p>` : ''}
                     ${message ? `<div class="qd-msg">${esc(message)}</div>` : ''}
                     ${opts.check ? `<label class="qd-check"><input type="checkbox" class="qd-check-in"><span>${esc(opts.check)}</span></label>` : ''}
-                    <div class="qd-btns qd-col">${buttons.map((b, i) => `<button type="button" class="qd-btn ${cls[b.kind] || 'qd-plain'}" data-i="${i}">${inner(b)}</button>`).join('')}</div>
+                    <div class="qd-btns qd-col${list ? ' qd-lis' : ''}">${buttons.map((b, i) => `<button type="button" class="qd-btn ${list && b.kind !== 'cancel' ? 'qd-li' + (b.kind === 'now' ? ' now' : '') : cls[b.kind] || 'qd-plain'}" data-i="${i}">${inner(b)}</button>`).join('')}</div>
                 </div>`;
             // opts.check があれば { value, checked } を返す（「次から聞かない」など）
             const done = (v) => {
                 document.removeEventListener('keydown', onKey, true);
                 const checked = !!ov.querySelector('.qd-check-in')?.checked;
-                ov.remove();
+                window.App.Sheet.hide(ov);
                 resolve(opts.check ? { value: v, checked } : v);
             };
             const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); done(null); } };
             document.addEventListener('keydown', onKey, true);
             ov.querySelectorAll('.qd-btn').forEach(b => { b.onclick = () => done(buttons[+b.dataset.i].value); });
             ov.onclick = (e) => { if (e.target === ov) done(null); };
-            document.body.appendChild(ov);
+            window.App.Sheet.show(ov, () => done(null));
         });
     },
 
@@ -201,52 +218,57 @@ App.Dialog = {
  * ------------------------------------------------------- */
 // 下から出るシート（保存したセット・みんなのセットの操作）: スマホでは下からせり上がり、
 //   下へスワイプ・×・外側を押すと下へしまう（2026-12-12）。ov はシートの外側（.im-ov）
-window.App.BottomSheet = {
-    mobile: function () { return window.matchMedia('(max-width: 600px)').matches; },
-    attach: function (ov) {
-        const box = ov && ov.firstElementChild;
-        if (!box || !this.mobile()) return;
-        ov.classList.add('bs-on');
-        box.classList.add('bs-in');
-        let y0 = null, dy = 0, t0 = 0, drag = false;
-        box.addEventListener('touchstart', (e) => {
-            const sc = e.target.closest('.im-list');
-            if (sc && sc.scrollTop > 0) { y0 = null; return; } // 中を上へ戻している時はスクロールを優先
-            y0 = e.touches[0].clientY; t0 = Date.now(); dy = 0; drag = false;
-        }, { passive: true });
+window.App.Sheet = {
+    phone: function () { return window.matchMedia('(max-width: 767px)').matches; },
+    // 画面に出す。close … 下へ引いて閉じた時に呼ぶ（やめると同じ）
+    show: function (ov, close) {
+        window.App.Dialog.style();
+        const box = ov.firstElementChild;
+        // 前のシートがしまっている途中なら、後ろの暗さはそのまま引き継ぐ
+        const prev = [...document.querySelectorAll('.sh-ov.sh-out')];
+        if (prev.length) { ov.classList.add('sh-keep'); prev.forEach(p => p.classList.add('sh-clear')); }
+        ov.classList.add('sh-ov');
+        box.classList.add('sh-box');
+        if (!ov.isConnected) document.body.appendChild(ov);
+        if (this.phone()) this.drag(ov, box, close || (() => this.hide(ov)));
+    },
+    hide: function (ov) {
+        if (!ov || !ov.isConnected || ov._closing) return;
+        ov._closing = true;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { ov.remove(); return; }
+        const box = ov.firstElementChild;
+        box.classList.remove('sh-drag');
+        void box.offsetHeight;
+        ov.classList.add('sh-out');
+        box.style.transform = '';
+        setTimeout(() => ov.remove(), this.phone() ? 240 : 140);
+    },
+    // 下へ引く。中を上へ戻している途中（スクロールが上でない）はスクロールを優先
+    drag: function (ov, box, close) {
+        let y0 = null, dy = 0, t0 = 0, on = false;
+        const scrolled = (el) => { for (; el && el !== ov; el = el.parentElement) if (el.scrollTop > 0) return true; return false; };
+        box.addEventListener('touchstart', (e) => { if (scrolled(e.target)) { y0 = null; return; } y0 = e.touches[0].clientY; t0 = Date.now(); dy = 0; on = false; }, { passive: true });
         box.addEventListener('touchmove', (e) => {
             if (y0 === null) return;
             dy = e.touches[0].clientY - y0;
-            if (!drag && dy > 8) { drag = true; box.classList.remove('bs-in'); box.classList.add('bs-drag'); }
-            if (!drag) return;
+            if (!on && dy < -4) { y0 = null; return; }
+            if (!on && dy > 8) { on = true; box.style.animation = 'none'; box.classList.add('sh-drag'); }
+            if (!on) return;
             e.preventDefault();
             box.style.transform = `translateY(${Math.max(0, dy)}px)`;
         }, { passive: false });
         const end = () => {
-            if (y0 === null) return;
+            if (y0 === null || !on) { y0 = null; return; }
             y0 = null;
-            if (!drag) return;
-            box.classList.remove('bs-drag');
             const fast = dy > 40 && dy / Math.max(1, Date.now() - t0) > 0.5;
-            if (dy > box.offsetHeight * 0.25 || fast) this.close(ov);
-            else box.style.transform = '';
+            if (dy > Math.min(160, box.offsetHeight * 0.25) || fast) close();
+            else { box.classList.remove('sh-drag'); box.style.transform = ''; }
         };
         box.addEventListener('touchend', end);
         box.addEventListener('touchcancel', end);
     },
-    close: function (ov) {
-        if (!ov || !ov.isConnected || ov._closing) return;
-        ov._closing = true;
-        const box = ov.firstElementChild;
-        if (!box || !ov.classList.contains('bs-on') || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { ov.remove(); return; }
-        box.classList.remove('bs-in', 'bs-drag');
-        void box.offsetHeight;
-        box.classList.add('bs-out');
-        box.style.transform = 'translateY(100%)';
-        ov.classList.add('bs-fade');
-        setTimeout(() => ov.remove(), 240);
-    },
 };
+window.App.BottomSheet = { attach: (ov) => window.App.Sheet.show(ov), close: (ov) => window.App.Sheet.hide(ov) };
 
 window.App.SelectSheet = {
     attach: function (select) {
@@ -339,7 +361,7 @@ window.App.SelectSheet = {
         const list = ov.querySelector('.qd-list');
         const done = (o) => {
             document.removeEventListener('keydown', onKey, true);
-            ov.remove();
+            window.App.Sheet.hide(ov);
             if (o && select.value !== o.value) {
                 select.value = o.value;
                 select.dispatchEvent(new Event('change', { bubbles: true }));
@@ -357,7 +379,7 @@ window.App.SelectSheet = {
         const find = ov.querySelector('.qd-find');
         if (find) find.oninput = () => { q = find.value; paint(); list.scrollTop = 0; };
         paint();
-        document.body.appendChild(ov);
+        window.App.Sheet.show(ov, () => done(null));
         list.querySelector('.qd-opt.on')?.scrollIntoView({ block: 'nearest' });
     },
 };

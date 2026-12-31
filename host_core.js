@@ -1346,10 +1346,10 @@ window.App.Dashboard = {
         const label = this.SORTS.find(s => s[0] === key)[1];
         bar.innerHTML = `<button type="button">並び順<b>${label}</b>${window.App.Icons.svg('chevron', 14)}</button>`;
         bar.querySelector('button').onclick = async () => {
-            const v = await window.App.Dialog.choose('並び順', [
-                ...this.SORTS.map(([value, l]) => ({ label: l + (value === key ? '（いま）' : ''), value })),
-                { label: 'やめる', value: null, kind: 'plain' }
-            ]);
+            const v = await window.App.Dialog.choose('', [
+                ...this.SORTS.map(([value, l]) => ({ label: l, value, kind: value === key ? 'now' : 'plain' })),
+                { label: 'やめる', value: null, kind: 'cancel' }
+            ], { list: true, title: '並び順' });
             if (!v) return;
             this._sort = v;
             try { localStorage.setItem('qc_set_sort', v); } catch (e) { }
@@ -1486,11 +1486,11 @@ window.App.Dashboard = {
             const picked = () => [...ov.querySelectorAll('.dp-row input:checked')].map(c => c.value);
             const sync = () => { const n = picked().length; ok.disabled = !n; ok.textContent = n ? `${n}セットを入れる` : '入れる'; };
             ov.querySelectorAll('.dp-row input').forEach(c => { c.onchange = sync; });
-            const done = (v) => { ov.remove(); resolve(v); };
+            const done = (v) => { window.App.Sheet.hide(ov); resolve(v); };
             ok.onclick = () => done(picked());
             ov.querySelector('[data-v="no"]').onclick = () => done(null);
             ov.onclick = (e) => { if (e.target === ov) done(null); };
-            document.body.appendChild(ov);
+            window.App.Sheet.show(ov, () => done(null));
         });
     },
     renameFolder: async function (old) {
