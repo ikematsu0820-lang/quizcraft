@@ -93,13 +93,17 @@ App.Roulette = {
     //   --f … 縦持ちのスマホの解答者で折り返す列の数（5列以上の段はマスが細くなりすぎる。色は元のマスのまま — roulette.css）
     boardHtml: function (g, o) {
         const p = o || {}, tag = p.tag || 'div', esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-        const cell = (c, b) => {
+        const cell = (c, b, out) => {
             const m = p.cell ? p.cell(c, b) || {} : {};
             const off = tag === 'button' && !c.t && !p.all ? ' disabled' : '';
-            return `<${tag}${tag === 'button' ? ' type="button"' : ''} class="rlb-c ${c.red ? 'is-r' : 'is-k'}${c.t ? '' : g.gap ? ' is-empty is-gap' : ' is-empty'}${m.cls ? ' ' + m.cls : ''}" data-a="${c.id}"${off}${m.attr || ''}>${m.html !== undefined ? m.html : `<span>${esc(c.t)}</span>`}${m.more || ''}</${tag}>`;
+            return `<${tag}${tag === 'button' ? ' type="button"' : ''} class="rlb-c ${c.red ? 'is-r' : 'is-k'}${c.t ? '' : g.gap ? ' is-empty is-gap' : ' is-empty'}${out ? ' is-out' : ''}${m.cls ? ' ' + m.cls : ''}" data-a="${c.id}"${off}${m.attr || ''}>${m.html !== undefined ? m.html : `<span>${esc(c.t)}</span>`}${m.more || ''}</${tag}>`;
         };
         const fold = (c) => Math.ceil(c / Math.ceil(c / 4));
-        const cells = (b, l) => `<div class="rlb-cells" style="--c:${b.cols};--f:${fold(l.cols)}">${b.cells.map(c => cell(c, b)).join('')}</div>`;
+        // is-out … 折り返した時に、書いていないマスだけになる下の行（スマホの解答者では出さない）
+        const cells = (b, l) => {
+            const f = fold(l.cols), n = b.cells.reduce((k, c, i) => (c.t ? i + 1 : k), 0), end = g.gap && n ? Math.ceil(n / f) * f : b.cells.length;
+            return `<div class="rlb-cells" style="--c:${b.cols};--f:${f}">${b.cells.map((c, i) => cell(c, b, i >= end)).join('')}</div>`;
+        };
         const x = (b) => `<div class="rlb-x">${p.x ? p.x(b) : `×${b.x}`}</div>`;
         return `<div class="rlb${p.cls ? ' ' + p.cls : ''}">${g.lines.map((l, n) => (l.length === 1
             ? `<div class="rlb-line" data-l="${n}" data-b="${l[0].i}" style="--r:${l.rows}">${x(l[0])}${cells(l[0], l)}</div>`

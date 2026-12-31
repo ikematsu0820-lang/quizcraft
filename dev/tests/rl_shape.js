@@ -115,6 +115,17 @@ const rnd = (n) => { seed = (seed * 1103515245 + 12345) % 2147483648; return Mat
     await p.evaluate((q) => { const V = App.Viewer; App.Ui.showView(App.Ui.views.viewerMain); V.config = { mode: 'normal', rpStake: 'stake' }; V.questions = [q]; V.roomId = 'R'; V.render({ step: 'standby', qIndex: 0 }); V.render({ step: 'reveal_q', qIndex: 0 }); }, q); await p.waitForTimeout(500); await same('モニター', '.rlb-stage');
     await p.context().close();
   } };
+  // 縦持ちのスマホの解答者: 折り返した段の最後の行に、必ず言葉がある（空きだけの行を出さない）・書いた言葉は全部出る
+  const folded = async (qs) => { const p = await open(390, 844); for (const q of qs) {
+    const r = await p.evaluate(async (q) => {
+      document.querySelectorAll('.view').forEach(v => v.classList.add('hidden')); document.getElementById('player-game-view').classList.remove('hidden'); document.getElementById('player-quiz-area').classList.remove('hidden');
+      roomConfig = { rpStake: 'stake' }; const box = document.getElementById('player-input-container'); box.innerHTML = ''; App.Roulette.renderPlayer(box, q, 'R', 'P'); await new Promise(r => setTimeout(r, 200));
+      const seen = (l) => [...l].filter(e => e.getClientRects().length), all = seen(box.querySelectorAll('.rlb-cells'));
+      return { blank: all.filter(g => { const l = seen(g.children), y = Math.max(...l.map(e => e.getBoundingClientRect().top)); return !l.some(e => Math.abs(e.getBoundingClientRect().top - y) < 1 && e.textContent.trim()); }).length, n: seen(box.querySelectorAll('.rlb-c')).filter(e => e.textContent.trim()).length };
+    }, q);
+    const n = q.rlBoard.b.flatMap(x => x.w).filter(Boolean).length;
+    ng(!r.blank && r.n === n, `スマホの解答者 空きだけの行${r.blank} 言葉${r.n}/${n} ${JSON.stringify(q.rlBoard.b.map(x => [x.r, x.c]))}`);
+  } await p.context().close(); };
   // 賭ける点: 段の数が変わらない・はみ出さない・半分と全部が同じ段
   const stake = async (w, h) => {
     const p = await open(w, h);
@@ -137,7 +148,7 @@ const rnd = (n) => { seed = (seed * 1103515245 + 12345) % 2147483648; return Mat
   };
   const run = (f) => f().catch(e => bad.push(`止まった ${String(e.message).slice(0, 300)}`));
   await Promise.all([run(() => shape(1280, 800)), run(() => shape(390, 844)), run(() => boards(OLD)), run(() => stake(390, 844)), run(() => stake(375, 667)), run(() => stake(1280, 800))]);
-  await run(() => boards(made));
+  await Promise.all([run(() => boards(made)), run(() => folded([...OLD, ...made]))]);
   await b.close();
   bad.forEach(x => console.log('NG', x));
   console.log(bad.length ? `rl shape ng ${bad.length}` : `rl shape ok`);

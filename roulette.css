@@ -29,7 +29,7 @@
 /* 縦持ちのスマホ: 列の多い段は折り返し、横に分かれた段は1つずつ縦に並べる */
 @media (max-width: 600px) {
     .rlb-play .rlb-cells { grid-template-columns: repeat(var(--f), minmax(0, 1fr)); }
-    .rlb-play .rlb-side, .rlb-play .rlb-part.is-off { display: none; }
+    .rlb-play .rlb-side, .rlb-play .rlb-part.is-off, .rlb-play .rlb-c.is-out { display: none; }
     .rlb-play .rlb-parts { flex-direction: column; gap: 8px; }
     .rlb-play .rlb-part { width: 100%; flex-direction: row-reverse; }
     .rlb-play .rlb-part > .rlb-x { width: var(--rlb-lw, 44px); }
