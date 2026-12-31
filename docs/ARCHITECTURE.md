@@ -44,6 +44,7 @@
 | 別のセットへ送る（コピー／移動） | `App.SetSend` | set_send.js |
 | 画面の中のダイアログ | `App.Dialog`（`confirm` / `alert` / `prompt` / `number`） | dialog.js |
 | プレビュー（本番のモニターそのもの。作る画面の小さなモニター・場面・プレビューは全部これ） | `App.MonitorStage` / `App.Preview` | monitor_stage.js |
+| モニターの箱の並び（新しい配置。いまは択一の見本だけ） | `App.StageBoxes` | stage_boxes.js |
 | お試し（プレビューの「再生」— 1問をその場で遊ぶ） | `App.Trial` | trial.js |
 | 公開セット（みんなのセット）— 公開する・やめる、一覧、司会者として遊ぶ・複製 | `App.PublicSets` | public_sets.js |
 | 司会者なしで自動で進める（始めた人の端末が見えない所で司会者の画面を動かし、本人は解答者として参加） | `App.AutoHost` | auto_host.js |

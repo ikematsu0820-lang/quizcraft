@@ -943,7 +943,9 @@ img.q-photo.rv-img-zoom { transform: scale(3.2); }
 #mon-pair .mp-k { font-size: min(3.6vh, 2.2vw); color: color-mix(in srgb, var(--th-text, #fff) 60%, transparent); }
 #mon-fs { position: fixed; top: 16px; right: 16px; z-index: 2147483647; padding: 10px 16px; border: none; border-radius: 8px; background: rgba(255, 255, 255, 0.12); color: #fff; font: 500 16px "Noto Sans JP", sans-serif; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
 #mon-fs.on { opacity: 1; pointer-events: auto; }
-@media (prefers-reduced-motion: reduce) { #mon-fs { transition: none; } }
+#mon-no { position: fixed; top: 16px; left: 16px; z-index: 2147483647; padding: 10px 16px; border-radius: 8px; background: rgba(0, 0, 0, 0.7); color: #fff; font: 500 16px "Noto Sans JP", sans-serif; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+#mon-no.on { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { #mon-fs, #mon-no { transition: none; } }
 
 /* 予想のルーレット（roulette.js）: 大きい段から1つずつ開け、当たった人に点。外れた人はその段で暗く */
 .vr-rl { width: 88%; display: flex; flex-direction: column; align-items: center; gap: 4cqh; color: #fff; }
