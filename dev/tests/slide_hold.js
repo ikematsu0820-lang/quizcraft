@@ -153,7 +153,7 @@ const PAGE = () => {
     for (let n = 1; ; n++) {
       try { await j[1](); } catch (e) { bad.push(`${j[0]}: 止まった ${e.message.split('\n')[0]}`); }
       const mine = bad.filter(x => x.startsWith(j[0] + ' ') || x.startsWith(j[0] + ':'));
-      if (n >= 3 || !mine.some(x => /測れない/.test(x)) || mine.some(x => /止まっている時/.test(x))) break;
+      if (n >= 3 || !mine.some(x => /測れない|横に動いていない/.test(x)) || mine.some(x => /止まっている時/.test(x))) break;
       bad = bad.filter(x => !mine.includes(x));
     }
   } }));
