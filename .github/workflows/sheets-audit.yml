@@ -22,14 +22,10 @@ jobs:
         run: |
           python3 -m http.server 8765 >/dev/null 2>&1 &
           sleep 1
-          mkdir -p dev/tests/out/sheets
-          export PLAYWRIGHT=playwright
-          for g in saved host; do node dev/tests/sheets_audit.js $g > dev/tests/out/sheets/log-$g.txt 2>&1 & done
-          wait $(jobs -p | tail -n +2) || true
-          for f in dev/tests/out/sheets/log-*.txt; do echo "== $f"; tail -n 5 "$f" | cut -c1-300; done || true
+          node dev/tests/page_shot.js
       - name: 撮った画面を戻す
         run: |
-          mkdir -p shout && cp -r dev/tests/out/sheets/. shout/
+          ls shout
           git config user.name "sheets-audit" && git config user.email "sheets-audit@users.noreply.github.com"
           git checkout --orphan "shout-${GITHUB_SHA::7}"
           git rm -rq --cached . && git add -f shout && git commit -qm "sheets audit ${GITHUB_SHA::7}"
