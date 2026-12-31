@@ -1743,6 +1743,7 @@ App.PanelBoard = {
                 delta = -this._wrongLoss(q);
                 if (idx !== null && pb.wrongMode === 'close') pb.status[idx] = { r: 'closed', by: name };
             }
+            this.sendJudgeCue(!!ok, name); // 正解・不正解の音（前はパネルだけ合図がなく、鳴らなかった 2026-12-31 持ち主）
             // 答えを開ける: 狙いと違うマスが開いたら、モニターで狙い→開いたマスへ枠が動く
             const aimFrom = pb.say && ok && pb.aim !== null && pb.aim !== undefined && pb.aim !== idx ? pb.aim : null;
             App.PanelBoard.settle(pb, { idx, ok: !!ok, name, pid, timeout: !!timeout, pts: delta, line: lineHit || null, lineBonus: lineHit ? pb.lineBonus * lineHit : null, flips: flipped.length ? flipped : null, aim: aimFrom });
