@@ -513,18 +513,20 @@ App.RankPick = {
     // ---------------------------------------------------------
     // 作る画面
     // ---------------------------------------------------------
-    // 形式選びの「順位予想」— 一斉・一律の並べ替えとして始め、上の切り替えでモードを選ぶ
-    start: function () {
+    // 形式選びの「順位予想」— 一斉・一律の並べ替えとして始める。mode … 競馬 bet／ルーレット rl／ヒット＆ブロー hb
+    start: function (mode) {
+        const m = mode || 'bet';
         const C = window.App.Creator, PS = window.App.PlayStyle;
         if (!C || !PS) return;
         this._keep = true;
-        C.rankPick = 'bet'; C.rankBets = ['tri'];
+        C.rankPick = m; C.rankBets = ['tri'];
         try {
             // 点の決め方は「持ち点を賭ける」から（2026-12-27 持ち主が選んだ）。開け方は「下の順位から1つずつ」から（2026-12-29 持ち主）
             PS.start('sort', { id: 'all_same', conf: { mode: 'normal', scoreType: 'uniform', rpStake: 'stake', rpReveal: 'one' }, label: '一斉・一律' });
         } finally { this._keep = false; }
-        C.rankPick = 'bet'; C.rankBets = ['tri'];
+        C.rankPick = m; C.rankBets = ['tri'];
         if (C.renderForm) C.renderForm('sort');
+        if (C.renderRulesSection) C.renderRulesSection(); // ルールの欄も選んだ遊び方で
     },
     rankedCount: function () {
         return [...document.querySelectorAll('#creator-choices-list .sort-order-input')].filter(h => h.value).length;

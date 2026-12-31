@@ -25,7 +25,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await p.evaluate(() => document.querySelector('#pb-list .pb-row').scrollIntoView({block:'center'})); await p.waitForTimeout(300);
   await p.screenshot({ path: `${OUT}/panel-step-seg.png` });
   await p.evaluate(() => document.querySelector('#pb-form-seg [data-f="many"]').click()); await p.waitForTimeout(500);
-  out.push(`1対多: ${await seg()} 欄 ${await n()} 開ける=${await p.evaluate(() => App.Creator._readFormDataForPreview().panelSay)}`);
+  out.push(`多答: ${await seg()} 欄 ${await n()} 開ける=${await p.evaluate(() => App.Creator._readFormDataForPreview().panelSay)}`);
   await p.evaluate(() => document.querySelector('#pb-form-seg [data-f="one"]').click()); await p.waitForTimeout(500);
   out.push('戻して1対1: '+await p.evaluate(() => { const x=App.Creator._readFormDataForPreview().panels[0]; return `${x.label}/${x.pq}/${x.answer}`; }));
   console.log(out.join(' | '));

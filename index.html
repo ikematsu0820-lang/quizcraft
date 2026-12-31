@@ -50,7 +50,7 @@
     <link rel="stylesheet" href="wiki_search.css?v=4">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap">
     <!-- 作る側・出す側の見た目（いちばん最後に読む） -->
-    <link rel="stylesheet" href="style_app.css?v=112" onerror="qcCssRetry(this)">
+    <link rel="stylesheet" href="style_app.css?v=113" onerror="qcCssRetry(this)">
     <link rel="stylesheet" href="host_shell.css?v=37" onerror="qcCssRetry(this)">
     <link rel="stylesheet" href="sound_panel.css?v=6">
 </head>
@@ -155,21 +155,47 @@
             <span id="select-type-show-id" hidden>---</span>
         </div>
         <div class="view-body ts-wrap">
-            <div class="type-group-head">問題の形式</div>
-            <div class="ts-grid ts-formats">
-                <button class="type-select-card" data-type="free" type="button"><svg class="ts-pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3.5h10A1.5 1.5 0 0 1 15.5 5v6A1.5 1.5 0 0 1 14 12.5H8.5L5 15.5v-3H4A1.5 1.5 0 0 1 2.5 11V5A1.5 1.5 0 0 1 4 3.5Z"/><path d="M7.4 6.4a1.6 1.6 0 1 1 2.3 1.5c-.5.2-.7.6-.7 1.1M9 10.6v.01"/><path d="M18 9.5h2A1.5 1.5 0 0 1 21.5 11v5a1.5 1.5 0 0 1-1.5 1.5h-1v3l-3.5-3H12A1.5 1.5 0 0 1 10.5 16v-1" class="ts-hl"/></svg><span class="ts-txt"><span class="ts-name">一問一答</span></span></button>
-                <button class="type-select-card" data-type="assoc_group" type="button"><svg class="ts-pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6a5 5 0 0 0-3 9c.5.4.8 1 .8 1.6V18h4.4v-1.4c0-.6.3-1.2.8-1.6A5 5 0 0 0 12 6Z"/><path d="M10 21h4"/><path d="M12 2v1.5M5.6 4.6l1 1M18.4 4.6l-1 1M3 11h1.5M19.5 11H21" class="ts-hl"/></svg><span class="ts-txt"><span class="ts-name">連想</span></span></button>
-                <button class="type-select-card" data-type="choice" type="button"><svg class="ts-pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="8" height="7" rx="1.5"/><rect x="13" y="4" width="8" height="7" rx="1.5" class="ts-hl"/><path d="m15 7.6 1.6 1.5 2.6-2.8" class="ts-hl"/><rect x="3" y="13" width="8" height="7" rx="1.5"/><rect x="13" y="13" width="8" height="7" rx="1.5"/></svg><span class="ts-txt"><span class="ts-name">択一</span></span></button>
-                <button class="type-select-card" data-type="sort" type="button"><svg class="ts-pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="13" height="4" rx="1"/><rect x="3" y="10" width="13" height="4" rx="1"/><rect x="3" y="16" width="13" height="4" rx="1"/><path d="M20 5v14M18 7l2-2 2 2M18 17l2 2 2-2" class="ts-hl"/></svg><span class="ts-txt"><span class="ts-name">並べ替え</span></span></button>
-                <button class="type-select-card" data-type="num_group" type="button"><svg class="ts-pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18h18M5 16v4M9.5 16.5v3M14.5 16.5v3M19 16v4"/><circle cx="12" cy="8" r="4.5" class="ts-hl"/><circle cx="12" cy="8" r="1.4" class="ts-fill"/></svg><span class="ts-txt"><span class="ts-name">数字予想</span></span></button>
-            </div>
-            <div class="type-group-head">ゲーム</div>
-            <div class="ts-grid ts-games">
-                <button class="type-select-card" data-type="panel_quiz" type="button"><svg class="ts-pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h5M9.5 4h5M16 4h5" class="ts-hl"/><rect x="3" y="7.5" width="5" height="5.5" rx="1"/><rect x="9.5" y="7.5" width="5" height="5.5" rx="1" class="ts-fill"/><rect x="16" y="7.5" width="5" height="5.5" rx="1"/><rect x="3" y="15" width="5" height="5.5" rx="1"/><rect x="9.5" y="15" width="5" height="5.5" rx="1"/><rect x="16" y="15" width="5" height="5.5" rx="1"/></svg><span class="ts-txt"><span class="ts-name">パネル</span></span></button>
-                <button class="type-select-card" data-type="card_game" type="button"><svg class="ts-pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="5.5" height="14" rx="1"/><rect x="9.25" y="5" width="5.5" height="14" rx="1" class="ts-hl"/><path d="m10.6 10.2 2.8 3.6M13.4 10.2l-2.8 3.6" class="ts-hl"/><rect x="16" y="5" width="5.5" height="14" rx="1"/></svg><span class="ts-txt"><span class="ts-name">カード</span></span></button>
-                <button class="type-select-card" data-type="rank_pick" type="button"><svg class="ts-pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><rect x="9" y="6" width="6" height="14" rx="1" class="ts-hl"/><rect x="3" y="11" width="6" height="9" rx="1"/><rect x="15" y="14" width="6" height="6" rx="1"/></svg><span class="ts-txt"><span class="ts-name">予想</span></span></button>
-                <button class="type-select-card" data-type="slideshow" type="button"><svg class="ts-pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="m10.5 7.5 4 2.5-4 2.5Z" class="ts-fill"/><path d="M3 20h18"/><path d="M3 20h9" class="ts-hl"/></svg><span class="ts-txt"><span class="ts-name">スライドショー</span></span></button>
-            </div>
+            <!-- 括りは形式ごと（2026-12-31 持ち主 — 前は「ゲーム」に4つ）。中の遊び方を直接選ぶ。書く画面の上の切り替えでも替えられる -->
+            <section class="ts-sec ts-formats">
+                <div class="type-group-head">問題の形式</div>
+                <div class="ts-grid">
+                    <button class="type-select-card" data-type="free" type="button"><svg class="ts-pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3.5h10A1.5 1.5 0 0 1 15.5 5v6A1.5 1.5 0 0 1 14 12.5H8.5L5 15.5v-3H4A1.5 1.5 0 0 1 2.5 11V5A1.5 1.5 0 0 1 4 3.5Z"/><path d="M7.4 6.4a1.6 1.6 0 1 1 2.3 1.5c-.5.2-.7.6-.7 1.1M9 10.6v.01"/><path d="M18 9.5h2A1.5 1.5 0 0 1 21.5 11v5a1.5 1.5 0 0 1-1.5 1.5h-1v3l-3.5-3H12A1.5 1.5 0 0 1 10.5 16v-1" class="ts-hl"/></svg><span class="ts-txt"><span class="ts-name">一問一答</span></span></button>
+                    <button class="type-select-card" data-type="assoc_group" type="button"><svg class="ts-pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6a5 5 0 0 0-3 9c.5.4.8 1 .8 1.6V18h4.4v-1.4c0-.6.3-1.2.8-1.6A5 5 0 0 0 12 6Z"/><path d="M10 21h4"/><path d="M12 2v1.5M5.6 4.6l1 1M18.4 4.6l-1 1M3 11h1.5M19.5 11H21" class="ts-hl"/></svg><span class="ts-txt"><span class="ts-name">連想</span></span></button>
+                    <button class="type-select-card" data-type="choice" type="button"><svg class="ts-pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="8" height="7" rx="1.5"/><rect x="13" y="4" width="8" height="7" rx="1.5" class="ts-hl"/><path d="m15 7.6 1.6 1.5 2.6-2.8" class="ts-hl"/><rect x="3" y="13" width="8" height="7" rx="1.5"/><rect x="13" y="13" width="8" height="7" rx="1.5"/></svg><span class="ts-txt"><span class="ts-name">択一</span></span></button>
+                    <button class="type-select-card" data-type="sort" type="button"><svg class="ts-pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="13" height="4" rx="1"/><rect x="3" y="10" width="13" height="4" rx="1"/><rect x="3" y="16" width="13" height="4" rx="1"/><path d="M20 5v14M18 7l2-2 2 2M18 17l2 2 2-2" class="ts-hl"/></svg><span class="ts-txt"><span class="ts-name">並べ替え</span></span></button>
+                    <button class="type-select-card" data-type="num_group" type="button"><svg class="ts-pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18h18M5 16v4M9.5 16.5v3M14.5 16.5v3M19 16v4"/><circle cx="12" cy="8" r="4.5" class="ts-hl"/><circle cx="12" cy="8" r="1.4" class="ts-fill"/></svg><span class="ts-txt"><span class="ts-name">数字予想</span></span></button>
+                </div>
+            </section>
+            <section class="ts-sec ts-three">
+                <div class="type-group-head">パネル</div>
+                <div class="ts-grid">
+                    <button class="type-select-card" data-type="panel_quiz" type="button"><svg class="ts-pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3.5" width="5" height="4.5" rx="1"/><rect x="9.5" y="3.5" width="5" height="4.5" rx="1"/><rect x="16" y="3.5" width="5" height="4.5" rx="1"/><rect x="3" y="9.5" width="5" height="4.5" rx="1"/><rect x="9.5" y="9.5" width="5" height="4.5" rx="1" class="ts-fill"/><rect x="16" y="9.5" width="5" height="4.5" rx="1"/><rect x="3" y="15.5" width="5" height="4.5" rx="1"/><rect x="9.5" y="15.5" width="5" height="4.5" rx="1"/><rect x="16" y="15.5" width="5" height="4.5" rx="1"/></svg><span class="ts-txt"><span class="ts-name">1対1</span></span></button>
+                    <button class="type-select-card" data-type="panel_genre" type="button"><svg class="ts-pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h5M9.5 4h5M16 4h5" class="ts-hl"/><rect x="3" y="7.5" width="5" height="5.5" rx="1"/><rect x="9.5" y="7.5" width="5" height="5.5" rx="1" class="ts-fill"/><rect x="16" y="7.5" width="5" height="5.5" rx="1"/><rect x="3" y="15" width="5" height="5.5" rx="1"/><rect x="9.5" y="15" width="5" height="5.5" rx="1"/><rect x="16" y="15" width="5" height="5.5" rx="1"/></svg><span class="ts-txt"><span class="ts-name">ジャンル×点</span></span></button>
+                    <button class="type-select-card" data-type="panel_many" type="button"><svg class="ts-pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3.5" width="5" height="4.5" rx="1"/><rect x="9.5" y="3.5" width="5" height="4.5" rx="1" class="ts-fill"/><rect x="16" y="3.5" width="5" height="4.5" rx="1"/><rect x="3" y="9.5" width="5" height="4.5" rx="1" class="ts-fill"/><rect x="9.5" y="9.5" width="5" height="4.5" rx="1"/><rect x="16" y="9.5" width="5" height="4.5" rx="1"/><rect x="3" y="15.5" width="5" height="4.5" rx="1"/><rect x="9.5" y="15.5" width="5" height="4.5" rx="1"/><rect x="16" y="15.5" width="5" height="4.5" rx="1" class="ts-fill"/></svg><span class="ts-txt"><span class="ts-name">多答</span></span></button>
+                </div>
+            </section>
+            <section class="ts-sec ts-two">
+                <div class="type-group-head">カード</div>
+                <div class="ts-grid">
+                    <button class="type-select-card" data-type="card_game" type="button"><svg class="ts-pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="5.5" height="14" rx="1"/><rect x="9.25" y="5" width="5.5" height="14" rx="1" class="ts-hl"/><path d="m10.6 10.2 2.8 3.6M13.4 10.2l-2.8 3.6" class="ts-hl"/><rect x="16" y="5" width="5.5" height="14" rx="1"/></svg><span class="ts-txt"><span class="ts-name">ドボン</span></span></button>
+                    <button class="type-select-card" data-type="card_sum" type="button"><svg class="ts-pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="8" height="14" rx="1"/><path d="M6.5 9.5v5M5.5 10.2l1-.7"/><path d="M17 8.5v7M13.5 12h7" class="ts-hl"/></svg><span class="ts-txt"><span class="ts-name">カウントアップ</span></span></button>
+                </div>
+            </section>
+            <section class="ts-sec ts-three">
+                <div class="type-group-head">予想</div>
+                <div class="ts-grid">
+                    <button class="type-select-card" data-type="rank_pick" type="button"><svg class="ts-pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V3.5"/><path d="M5 4.5h14l-3 4 3 4H5" class="ts-hl"/><path d="M9.5 4.5v8M14 4.5v8M5 8.5h11" class="ts-hl"/></svg><span class="ts-txt"><span class="ts-name">競馬</span></span></button>
+                    <button class="type-select-card" data-type="rank_rl" type="button"><svg class="ts-pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.2"/><path d="M12 3v5.8M12 15.2V21M3 12h5.8M15.2 12H21"/><circle cx="17" cy="7" r="1.3" class="ts-fill"/></svg><span class="ts-txt"><span class="ts-name">ルーレット</span></span></button>
+                    <button class="type-select-card" data-type="rank_hb" type="button"><svg class="ts-pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="8" r="2.5" class="ts-fill"/><circle cx="12" cy="8" r="2.5" class="ts-hl"/><circle cx="19" cy="8" r="2.5"/><circle cx="5" cy="16.5" r="2.5" class="ts-hl"/><circle cx="12" cy="16.5" r="2.5" class="ts-fill"/><circle cx="19" cy="16.5" r="2.5" class="ts-fill"/></svg><span class="ts-txt"><span class="ts-name">ヒット＆ブロー</span></span></button>
+                </div>
+            </section>
+            <section class="ts-sec ts-two">
+                <div class="type-group-head">スライドショー</div>
+                <div class="ts-grid">
+                    <button class="type-select-card" data-type="slideshow" type="button"><svg class="ts-pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="m10.5 7.5 4 2.5-4 2.5Z" class="ts-fill"/><path d="M3 20h18"/><path d="M3 20h9" class="ts-hl"/></svg><span class="ts-txt"><span class="ts-name">一問一答</span></span></button>
+                    <button class="type-select-card" data-type="slide_flow" type="button"><svg class="ts-pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="11" height="4" rx="1"/><rect x="3" y="10" width="11" height="4" rx="1" class="ts-hl"/><rect x="3" y="16" width="11" height="4" rx="1"/><path d="M19 5v14M16.5 16.5 19 19l2.5-2.5" class="ts-hl"/></svg><span class="ts-txt"><span class="ts-name">流れる4択</span></span></button>
+                </div>
+            </section>
         </div>
     </div>
 
@@ -717,7 +743,7 @@
     <script src="qc_sfx.js?v=7"></script>
     <script src="dialog.js?v=17"></script>
     <script src="numpad.js?v=5"></script>
-    <script src="host_core.js?v=378"></script>
+    <script src="host_core.js?v=379"></script>
     <script src="sound_scenes.js?v=7"></script>
     <script src="qc_shell.js?v=4"></script>
     <script src="rule_engine.js?v=80"></script>
@@ -743,8 +769,8 @@
     <script src="variety_frame.js?v=16"></script>
     <script src="layout_editor.js?v=6"></script>
     <script src="choice_skin.js?v=15"></script>
-    <script>qcHost("rule_panel.js?v=97")</script>
-    <script>qcHost("play_style.js?v=52")</script>
+    <script>qcHost("rule_panel.js?v=98")</script>
+    <script>qcHost("play_style.js?v=53")</script>
     <script>qcHost("creator_script.js?v=72")</script>
     <script>qcHost("set_merge.js?v=16")</script>
     <script>qcHost("set_send.js?v=4")</script>
@@ -756,12 +782,12 @@
     <script src="stage_boxes.js?v=1"></script>
     <script src="territory.js?v=21"></script>
     <script src="item_image.js?v=15"></script>
-    <script src="panel_board.js?v=115"></script>
+    <script src="panel_board.js?v=116"></script>
     <script>qcHost("card_grid.js?v=2")</script>
     <script>qcHost("item_grid.js?v=2")</script>
     <script>qcHost("panel_cell.js?v=3")</script>
     <script>qcHost("card_rules.js?v=5")</script>
-    <script src="rank_pick.js?v=42"></script>
+    <script src="rank_pick.js?v=43"></script>
     <script src="keiba_board.js?v=4"></script>
     <script src="roulette.js?v=5"></script>
     <script>qcHost("public_sets.js?v=8")</script>
