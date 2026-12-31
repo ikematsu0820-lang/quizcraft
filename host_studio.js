@@ -256,7 +256,7 @@ App.Studio = {
         btn.classList.remove('action-ready');
         btn.classList.add('action-next');
         btn.onclick = async () => {
-            if (!await this.zeroOk('参加者がまだいません。このまま進めますか？', '進める')) return;
+            if (!await this.zeroOk()) return;
             this._ready = true;
             if (this.inPreSetup) this.showPreQuizSetup(); else this.setStep(0);
         };
@@ -264,9 +264,9 @@ App.Studio = {
         return true;
     },
     // 参加者が0人の時だけ確かめる（1つの部屋で1回。お試し・テストは仮の参加者が後から入るので聞かない）
-    zeroOk: async function (msg, ok) {
+    zeroOk: async function () {
         if (this._zeroStartOk || window.__isTrial || window.__qcSkipZeroCheck || Object.keys(App.Data.players || {}).length || !window.App.Dialog) return true;
-        if (!await window.App.Dialog.confirm(msg, { title: '参加者0人', ok, cancel: '待つ' })) return false;
+        if (!await window.App.Dialog.confirm('', { title: '参加者0人', ok: '進める', cancel: '待つ' })) return false;
         return this._zeroStartOk = true;
     },
 
@@ -954,7 +954,7 @@ App.Studio = {
                 if (isHandoff) this.openMonitorTab();
                 // ここまでが参加の画面だったので、そのまま準備画面へ（別タブの時は、今モニターが開いたので参加の画面から）
                 else if (!this._ready) {
-                    if (!await this.zeroOk('参加者がまだいません。このまま進めますか？', '進める')) return;
+                    if (!await this.zeroOk()) return;
                     this._ready = true;
                 }
                 try { this.setupPeriod(0); } catch (e) { window.App.Dialog.alert("開始エラー: " + e.message); }
@@ -1287,7 +1287,7 @@ App.Studio = {
         // 参加者が0人のまま第1問を始めようとした時は、確かめてから
         if (stepId === 1 && (App.State.currentQIndex || 0) === 0 && !this._zeroStartOk && !window.__isTrial && !window.__qcSkipZeroCheck
             && Object.keys(App.Data.players || {}).length === 0 && window.App.Dialog) {
-            this.zeroOk('参加者がまだいません。このまま第1問を始めますか？', 'このまま始める').then(yes => { if (yes) this.setStep(1); });
+            this.zeroOk().then(yes => { if (yes) this.setStep(1); });
             return;
         }
         // 進行ボタンを通らずに始めた時も、この部屋の次のセットは準備画面から
