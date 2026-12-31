@@ -18,7 +18,7 @@ const MARKS = {
 (async () => {
   const b = await launch(), out = [], looks = {};
   const start = async (c) => {
-    const p = await open(b, 1920, 1080, { http: true });
+    const p = await open(b, 1920, 1080);
     await p.evaluate(([conf, q]) => { Math.random = () => 0.3; App.State.currentShowId = 'S'; App.Trial.bots = false; App.Trial.begin(conf, [q]); }, [c.conf, c.q]);
     await p.waitForTimeout(3500);
     await p.addStyleTag({ content: '#trial-ov,#trial-ov *{transform:none!important;filter:none!important;contain:none!important} #trial-ov iframe.au{position:fixed!important;left:0!important;top:0!important;z-index:2147483647!important;visibility:visible!important}' });

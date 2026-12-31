@@ -199,7 +199,7 @@ const GRAB = { ...BASE, flowBy: 'grab', flowLoss: 5 };
     same(`${at} 並びは動かない`, await box(), b0);
     same(`${at} 選んだ後`, await conf(), ['grab', 1, true]);
     same(`${at} 誤答の行`, await p.evaluate(() => { const r = document.getElementById('rp-flow-loss'); return !!(r && r.getClientRects().length); }), true);
-    if (!mob) { await sleep(700); same('PC 右上の絵も「？」', await p.evaluate(() => document.querySelector('#cp-thumb-stage .fl-dots')?.textContent || ''), '1 / ?'); }
+    if (!mob) { await sleep(700); same('PC 右上の絵も「？」', await p.evaluate(() => [...document.querySelectorAll('#cp-thumb-stage iframe')].map(x => (x.contentDocument.querySelector('.fl-dots') || {}).textContent || '').join('')), '1 / ?'); }
     await p.screenshot({ path: `${OUT}/作る-${at}-早い者勝ち.png` });
     if (mob) { await p.evaluate(() => App.CreatorMobile.closeSheet && App.CreatorMobile.closeSheet()); await sleep(400); }
     // まとめ作成: * を2つ付けると正解が2枚 → 保存する形 → 開き直しても同じ
