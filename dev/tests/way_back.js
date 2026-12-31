@@ -48,7 +48,7 @@ const press = (p) => p.evaluate((EXIT) => {
     || [...document.querySelectorAll('#hc-more')].find(hit); // 司会の出題中は「…」の中
   if (!exit) return null;
   const r = exit.getBoundingClientRect();
-  return { x: r.left + r.width / 2, y: r.top + r.height / 2, n: (exit.id || exit.className).toString().split(' ')[0] };
+  return { x: r.left + r.width / 2, y: r.top + r.height / 2, n: (exit.id || exit.className || exit.textContent.trim()).toString().split(' ')[0] };
 }, EXIT);
 const home = (p) => p.evaluate(() => ['host-main-menu-view', 'host-login-view'].some(id => { const e = document.getElementById(id); return e && !e.classList.contains('hidden') && e.contains(document.elementFromPoint(innerWidth / 2, innerHeight / 3)); }));
 (async () => {
@@ -89,7 +89,9 @@ const home = (p) => p.evaluate(() => ['host-main-menu-view', 'host-login-view'].
           if (await p.evaluate(() => [...document.querySelectorAll('.qd-ov:not(.sh-out) .qd-cancel')].some(x => /やめ/.test(x.textContent)))) bad.push(`${W0} ${name}: 取り消しが「やめる」`);
         }
       }
-      if (!await home(p)) bad.push(`${W0} ${name}: ${trail.join(' → ')}`);
+      let at = await home(p); // 読み込みの途中は、入口が一瞬見えてからメニューに替わる
+      for (let n = 0; n < 16 && !at; n++) { await p.waitForTimeout(250); at = await home(p); }
+      if (!at) { bad.push(`${W0} ${name}: ${trail.join(' → ')}`); await p.screenshot({ path: `${OUT}/way-back-${W0}-${name}.png` }); }
       if (/^(モニター|部屋コードのモニター)$/.test(name) && !asked) bad.push(`${W0} ${name}: 聞かずに抜けた`);
     } catch (e) { bad.push(`${W0} ${name}: 止まった ${String(e.message).split('\n')[0]}`); }
     if (process.env.LOG) console.log(W0, name, trail.join(' → '));
