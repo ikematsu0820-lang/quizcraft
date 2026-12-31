@@ -27,7 +27,7 @@ const rnd = (n) => { seed = (seed * 1103515245 + 12345) % 2147483648; return Mat
     await p.evaluate(() => [...document.querySelectorAll('button')].find(x => x.offsetParent && x.textContent.trim() === '問題作成')?.click()); await p.waitForTimeout(500);
     // 見える盤の、線のずれ（横8マスの線からの一番大きいずれ px）と、言葉のある所（段・左の線の番号・右の線の番号・言葉）
     await p.evaluate(() => { window.__look = (sel) => {
-      const root = [...document.querySelectorAll(sel)].filter(e => e.offsetParent).pop(); if (!root) return { off: 999, at: '盤なし' };
+      const root = [...document.querySelectorAll(sel)].filter(e => e.getClientRects().length).pop(); if (!root) return { off: 999, at: '盤なし' };
       const lines = [...root.querySelectorAll('.rlb-line')], cs = [...root.querySelectorAll('.rlb-c')].map(c => c.getBoundingClientRect());
       const L = Math.min(...cs.map(r => r.left)), R = Math.max(...cs.map(r => r.right)), gap = parseFloat(getComputedStyle(root.querySelector('.rlb-cells')).columnGap) || 0, w = (R - L + gap) / 8;
       let off = 0; const at = [];
