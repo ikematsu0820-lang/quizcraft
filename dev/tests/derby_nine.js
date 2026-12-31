@@ -9,7 +9,7 @@ const APP = process.env.APP_URL || 'http://127.0.0.1:8765/index.html';
 const FAKEFB = path.resolve(__dirname, '../fakefb.js');
 const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
 const REAL = ['サンドウィッチマン', '明石家さんま', '川島明', '安住紳一郎', '浜田雅功', '櫻井翔', '内村光良', '水卜麻美', '上田晋也'];
-const CAFE = ['スターバックスコーヒー', 'ドトールコーヒーショップ', 'タリーズコーヒー', 'コメダ珈琲店', 'サンマルクカフェ', 'プロント', '上島珈琲店', 'ベローチェ', 'エクセルシオール'];
+const CAFE = ['スターバックスコーヒー', 'ドトールコーヒー', 'タリーズコーヒー', 'コメダ珈琲店', 'サンマルクカフェ', 'プロント', '上島珈琲店', 'ベローチェ', 'エクセルシオール'];
 const PIC = REAL.map((_, i) => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${i % 2 ? 120 : 160}" height="${i % 2 ? 160 : 120}"><rect width="100%" height="100%" fill="#567"/></svg>`));
 const DERBY = { type: 'sort', rp: 'bet', bets: ['tan', 'fuku', 'tri'], q: '司会をした番組の数', c: REAL, correct: 'ABCDEFGHI', shuffle: false, initialOrder: 'fixed' };
 (async () => {
@@ -84,6 +84,7 @@ const DERBY = { type: 'sort', rp: 'bet', bets: ['tan', 'fuku', 'tri'], q: '司�
       const ps = [...document.querySelectorAll('.kb-p')];
       if (ps.length !== o.n || ps.some(e => e.getBoundingClientRect().bottom > side.bottom + 1.5)) out.push('右の列がはみ出す');
       if (new Set(cls).size > 1) out.push(`途中で並びが変わる ${cls.join(' / ')}`);
+      if (ps.some(e => { const em = e.querySelector('.kb-p1 em'); return em && em.getBoundingClientRect().right > e.getBoundingClientRect().right; })) out.push('点がはみ出す');
       const cut = [...document.querySelectorAll('.kb-p1 b, .kb-p2 i')].filter(e => e.offsetParent && getComputedStyle(e).textOverflow === 'ellipsis' && e.scrollWidth > e.clientWidth + 1);
       if (cut.length) out.push(`「…」 ${cut[0].textContent}`);
       const bets = [...document.querySelectorAll('.kb-p2')].some(e => e.offsetParent);

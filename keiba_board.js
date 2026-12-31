@@ -209,12 +209,15 @@ App.KeibaBoard = {
         }
         // 1行に入らない字は横に7割まで詰め、馬券はそれでも長ければ字も少し小さく（画面の高さの2%まで）。それより長い時だけ「…」
         const rows = c === 'kb-few' ? [] : [...list.querySelectorAll(/kb-name/.test(c) ? '.kb-p1 b' : '.kb-p2 i')];
-        const long = rows.map(el => ({ el, r: el.clientWidth / Math.max(1, el.scrollWidth) })).filter(x => x.r < 1);
-        long.forEach(({ el, r }) => {
+        const long = rows.map(el => ({ el, w: el.clientWidth, need: el.scrollWidth, r: el.clientWidth / Math.max(1, el.scrollWidth) })).filter(x => x.r < 1);
+        long.forEach(({ el, w, need, r }) => {
             const min = el.tagName === 'I' ? this.SMALL : 1;
             if (r < this.SQ * min) return;
-            if (r < this.SQ) el.style.fontSize = `${(r / this.SQ * 0.99).toFixed(3)}em`;
-            el.style.overflow = 'visible'; el.style.textOverflow = 'clip'; el.style.transformOrigin = '0 50%';
+            const f = r < this.SQ ? r / this.SQ * 0.99 : 1;
+            if (f < 1) el.style.fontSize = `${f.toFixed(3)}em`;
+            el.style.flex = 'none';
+            el.style.marginRight = `${Math.floor(w - need * f)}px`; // 場所は詰めた後の幅だけ取る（右の点を押し出さない）
+            el.style.transformOrigin = '0 50%';
             el.style.transform = `scaleX(${Math.max(this.SQ, r).toFixed(3)})`;
         });
     },
