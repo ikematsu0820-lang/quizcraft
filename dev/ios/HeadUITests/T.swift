@@ -70,5 +70,18 @@ final class T: XCTestCase {
     } }
     app.terminate()
   }
-  func testAll() { continueAfterFailure = true; hop("a"); hop("b") }
+  func tapHead() {
+    ch = "a"; app = XCUIApplication(bundleIdentifier: "qc.head.HeadHost"); app.launchEnvironment["PAGE"] = "http://127.0.0.1:8765/ios.html"
+    app.launch(); js("return 1"); js("__seed(true); return 1"); let H = UIScreen.main.bounds.height
+    for (k, id, open) in [("saved", "saved-items-view", "App.Dashboard.openSavedItems()"), ("public", "public-sets-view", "App.PublicSets.open()"), ("sound", "sound-library-view", "document.getElementById('menu-btn-sound-library').click()")] {
+      js("\(open); await new Promise(r=>setTimeout(r,900)); return 1")
+      js("document.querySelector('#\(id) > .view-body').scrollTop=900; return 1"); shot("tap-\(k)-1")
+      rec("tap \(k) head", id) { pt(110, 62 + 41).tap(); usleep(700_000) }; shot("tap-\(k)-2")
+      rec("tap \(k) while moving", id) { drag(H*0.8, H*0.3, fast: true); pt(110, 62 + 41).tap(); sleep(1) }
+      js("document.querySelector('#\(id) > .view-body').scrollTop=900; return 1")
+      rec("tap \(k) clock", id) { pt(60, 28).tap() }
+    }
+    app.terminate()
+  }
+  func testAll() { continueAfterFailure = true; tapHead() }
 }
