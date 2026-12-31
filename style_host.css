@@ -3536,8 +3536,9 @@ input:checked+.pro-slider:before {
     background: rgba(255, 255, 255, 0.1);
 }
 
-/* 1人の答えを判定している間（hc-judging-one）と、パネルの盤を遊んでいる間（pb-play — 2026-12-28 「…」の中へ）は出さない */
-#host-control-view:not(.hc-judging-one):not(.pb-play) #console-btn-phase-main { display: block !important; }
+/* 1人の答えを判定している間（hc-judging-one）と、パネルの盤を遊んでいる間（pb-play — 2026-12-28 「…」の中へ。マスを選んでいる間 pb-open は「正解を表示」）は出さない */
+#host-control-view:not(.hc-judging-one):not(.pb-play) #console-btn-phase-main,
+#host-control-view.pb-open:not(.hc-judging-one) #console-btn-phase-main { display: block !important; }
 
 .console-player-list-area {
     width: 100%;
@@ -5576,6 +5577,7 @@ body:not(:has(#player-game-view:not(.hidden))) #toast-container .toast-msg { bor
 .dash-list-item .item-del { position: absolute; top: 0; right: 0; bottom: 0; width: 0; padding: 0; overflow: hidden; border: none; background: #dc2626; color: #fff; font-family: inherit; font-size: var(--fs-sm); font-weight: 500; white-space: nowrap; cursor: pointer; }
 .sv-undo { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 3000; display: flex; align-items: center; gap: 10px; max-width: 560px; margin: 0 auto; padding: 8px 8px 8px 14px; border-radius: 10px; background: #26262d; color: #e5e5e8; font-size: var(--fs-sm); }
 .sv-undo.hidden { display: none; }
+body:has(#creator-view.cm-on.cm-edit:not(.hidden)) > .sv-undo { bottom: calc(80px + env(safe-area-inset-bottom, 0px)); } /* 書く画面の下の保存の帯に重ねない */
 .sv-undo span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sv-undo button { min-height: 40px; padding: 0 12px; border: none; background: none; color: #c9a24a; font-family: inherit; font-size: var(--fs-sm); font-weight: 500; cursor: pointer; }
 
@@ -6288,9 +6290,10 @@ body.tn-on #host-control-view:not(:has(#studio-loader-ui:not(.hidden))) .simple-
 .pv-player { display: none; width: min(100cqw, 100cqh * 390 / 760); aspect-ratio: 390 / 760; border-radius: 14px; }
 .pv-is-player .pv-monitor { display: none; }
 .pv-is-player .pv-player { display: block; }
-.pv-scenes, .pv-lay:not([hidden]) { display: flex; justify-content: center; }
-.pv-qs { display: flex; gap: 4px; overflow-x: auto; flex: 0 0 auto; }
-.pv-qs::before, .pv-qs::after { content: ''; margin: auto; }
+.pv-lay:not([hidden]) { display: flex; justify-content: center; }
+.pv-scenes, .pv-qs { display: flex; overflow-x: auto; flex: 0 0 auto; }
+.pv-qs { gap: 4px; }
+:is(.pv-scenes, .pv-qs)::before, :is(.pv-scenes, .pv-qs)::after { content: ''; margin: auto; }
 #pv-ov .pv-qs button { flex: 0 0 44px; padding: 0; background: var(--qc-s1); }
 #pv-ov .pv-qs button.bad { color: var(--qc-bad); }
 #pv-ov .pv-qs button.on { background: var(--qc-accent); color: #1b1300; }
@@ -6299,5 +6302,5 @@ body.tn-on #host-control-view:not(:has(#studio-loader-ui:not(.hidden))) .simple-
     .pv-head { flex-wrap: wrap; }
     .pv-state { order: 5; flex: 0 0 100%; text-align: center; }
     #pv-ov .pv-play { margin-left: auto; }
-    #pv-ov .pv-scenes button { flex: 1; padding: 0 4px; }
+    #pv-ov .pv-scenes button { flex: 1 0 auto; padding: 0 6px; }
 }

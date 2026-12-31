@@ -7,7 +7,8 @@
  *   → 今のセットの最後に足す。
  *   ルールと見た目は取り込み先のまま（保存する時にセットの見た目を全問にそろえる）。
  *   口頭／手書きは取り込み先に合わせる。
- *   パネル（1セット1盤面）と数字予想は、1セットで1つの遊びなので取り込まない。
+ *   パネル（1対1・ジャンル×点）には、一問一答の形の問題を空いているマスへ（2026-12-31 持ち主。項目の行き先と入れ方は qa_cells.js）。
+ *   カウントアップは、1セットで1つの遊びなので取り込まない。
  * =======================================================*/
 
 window.App = window.App || {};
@@ -44,13 +45,62 @@ App.SetMerge = {
         if (fam === 'free') return this.QA_FORMATS.includes(f);
         return f === this.FORMAT_OF[fam];
     },
+    // 一問一答の形の問題を、マスに入れられるパネルのセットか（多答は除く）。札 panel が無い前のセットは readForms で足す
+    cellSet: function (m) { return !!m && this.fmtOf(m) === 'パネル' && (m.panel === 'one' || m.panel === 'board'); },
+    // 送り先にできるセットか（set_send.js・set_pick.js）
+    canSend: function (fam, m) { return this.accepts(fam, m) || (fam === 'free' && this.cellSet(m)); },
+    // 今のセットに持ってこられるセットか（t = target()）
+    canBring: function (fam, t, m) { return (!!this.NAMES[fam] && this.accepts(fam, m)) || (!!t && this.accepts('free', m)); },
+    // 札 panel が無い前のパネルのセットは、盤の形だけ読んで札に足す（中身は読まない・変えない）
+    readForms: async function (showId, meta) {
+        const old = Object.entries(meta).filter(([, m]) => m && this.fmtOf(m) === 'パネル' && m.panel === undefined);
+        const get = (path) => window.db.ref(path).once('value').then(s => s.val());
+        await Promise.all(old.map(async ([k, m]) => {
+            try {
+                const at = `saved_sets/${showId}/${k}/questions`;
+                const say = await Promise.all(Array.from({ length: Math.min(20, m.qCount || 1) }, (_, i) => get(`${at}/${i}/panelSay`)));
+                m.panel = await get(`${at}/0/panelStyle`) === 'board' ? 'board' : say.every(Boolean) ? 'many' : 'one';
+                window.db.ref(`saved_sets_meta/${showId}/${k}/panel`).set(m.panel).catch(() => { /* 書けない時は次も読む */ });
+            } catch (e) { console.warn('set_merge readForms', k, e); }
+        }));
+        return meta;
+    },
+
+    // 一問一答の問題を入れる盤: 書いている盤 → 最後の盤（1対1で空きが無ければ新しい盤）。入れられない形なら null
+    //   { i: 問題の番号（null は新しい盤）, kind: one／board, open: もう書いている }
+    target: function () {
+        const PB = window.App.PanelBoard, QC = window.App.QaCells, C = window.App.Creator;
+        if (!PB || !QC || !C || !PB.active) return null;
+        const kind = PB.formKey() === 'many' ? '' : PB.formKey();
+        if (C.editingIndex !== null) return kind ? { i: C.editingIndex, kind, open: true } : null;
+        if (kind && PB.draftHas()) return { i: null, kind, open: true };
+        const qs = (window.App.Data && window.App.Data.createdQuestions) || [];
+        const i = QC.boardAt(qs, (q) => PB.boardSize(null, null, q));
+        if (i >= 0) return { i, kind: QC.kindOf(qs[i]) };
+        return kind ? { i: null, kind } : null;
+    },
+    // 入れる盤の今の中身（空きの数と、同じ問題があるか）
+    targetPanels: function (t) {
+        const PB = window.App.PanelBoard;
+        return t.i !== null && !t.open ? window.App.Data.createdQuestions[t.i].panels || [] : PB.readPanels(true);
+    },
+    targetRoom: function (t) {
+        const PB = window.App.PanelBoard, QC = window.App.QaCells, ps = this.targetPanels(t);
+        if (t.kind !== 'board') return QC.room(ps, PB.boardSize(null, null, t.i !== null && !t.open ? window.App.Data.createdQuestions[t.i] : null));
+        // 保存した盤は空欄が抜けているので、開いた時と同じ形で数える
+        const n = (t.open || t.i === null ? ps : PB.alignRows(PB.genresFrom(ps)).flatMap(g => g.items)).filter(p => QC.empty(p)).length;
+        return { blank: n, max: n };
+    },
+
     // 一覧の札（形式の名前）
     fmtOf: function (m) {
         const f = (m && m.format) || '';
         return (window.App.Dashboard && window.App.Dashboard.fmtName) ? window.App.Dashboard.fmtName(f) : f;
     },
-    // 受け渡しに使える形式か（パネル・カードの数字を足すは1セットで1つの遊びなので使わない）
+    // 受け渡しに使える形式か（ジャンル×点・カードの数字を足すは1セットで1つの遊びなので使わない）
     usable: function () { return !!this.NAMES[this.currentFamily()]; },
+    // 「他セットから追加」を出すか（ジャンル×点にも、一問一答の問題は入れられる）
+    canMerge: function () { return this.usable() || this.currentFamily() === 'board'; },
 
     // 別のセットへ渡す問題の写し — 見た目はセットで1つなので外し、口頭／手書きは渡す先に合わせる。陣取りのマスの場所は付けない
     carryCopy: function (src, suffix) {
@@ -169,9 +219,10 @@ App.SetMerge = {
     // 1. 同じ形式のセットを選ぶ
     open: function (back) {
         const fam = this.currentFamily();
-        const name = this.NAMES[fam];
+        const t = this._t = fam === 'panel' || fam === 'board' ? this.target() : null;
+        const name = this.NAMES[fam] || (t ? this.NAMES.panel : '');
         if (!fam || !name) {
-            window.App.Ui.showToast(fam === 'board' || fam === 'numgame' ? 'ジャンル×点とカウントアップは、1セットで1つの遊びなので取り込めません' : '先に形式を選んでください');
+            window.App.Ui.showToast(fam === 'numgame' ? 'カウントアップは、1セットで1つの遊びなので取り込めません' : '先に形式を選んでください');
             return;
         }
         const showId = window.App.State.currentShowId;
@@ -181,11 +232,11 @@ App.SetMerge = {
         window.db.ref(`saved_sets_meta/${showId}`).once('value').then(snap => {
             const meta = snap.val() || {};
             const list = Object.entries(meta)
-                .filter(([k, m]) => k !== editing && this.accepts(fam, m))
+                .filter(([k, m]) => k !== editing && this.canBring(fam, t, m))
                 .sort((a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0));
             const body = ov.querySelector('.sm-body');
             if (!list.length) {
-                body.innerHTML = `<p class="sm-empty">${name}の保存したセットなし</p>`;
+                body.innerHTML = `<p class="sm-empty">${t ? '一問一答' : name}の保存したセットなし</p>`;
                 return;
             }
             // セットを選び直す時は、さっき開いていたフォルダから
@@ -210,27 +261,30 @@ App.SetMerge = {
             const item = snap.val();
             if (!item) { body.innerHTML = '<p class="sm-empty">セットが見つかりません</p>'; return; }
             const raw = Array.isArray(item.questions) ? item.questions : Object.values(item.questions || {});
-            const qs = window.App.SetImages ? window.App.SetImages.unpack(raw, item.images) : raw;
-            if (this.family(qs[0]) !== fam) {
+            const qs = (window.App.SetImages ? window.App.SetImages.unpack(raw, item.images) : raw).filter(Boolean);
+            const t = this._t && this.family(qs[0]) === 'free' ? this._t : null; // マスに入れる
+            if (!t && (this.family(qs[0]) !== fam || !this.NAMES[fam])) {
                 body.innerHTML = `<p class="sm-empty">このセットは形式が違うので取り込めません（${this.esc(this.NAMES[this.family(qs[0])] || 'ほかの形式')}）。</p><button type="button" class="ps-back sm-backlist">セットの一覧へ戻る</button>`;
                 body.querySelector('.sm-backlist').onclick = () => this.open(true);
                 return;
             }
             const norm = (t) => String(t || '').replace(/\s+/g, '').toLowerCase();
-            const have = new Set(((window.App.Data && window.App.Data.createdQuestions) || []).map(q => norm(q.q)));
-            this._pending = qs;
+            const now = (window.App.Data && window.App.Data.createdQuestions) || [];
+            const have = new Set(t ? now.flatMap(q => q.panels || []).concat(this.targetPanels(t)).map(p => norm(p && p.pq)) : now.map(q => norm(q.q)));
+            const room = t ? this.targetRoom(t) : null;
             const rows = qs.map((q, i) => {
                 const dup = !!norm(q.q) && have.has(norm(q.q));
                 const ans = Array.isArray(q.c) && q.type === 'choice' && q.correct !== undefined ? (Array.isArray(q.correct) ? q.correct : [q.correct]).map(x => q.c[x]).filter(Boolean).join('／')
                     : (q.correct !== undefined && typeof q.correct !== 'object' ? q.correct : (Array.isArray(q.c) ? `${q.c.length}項目` : ''));
                 return `<label class="sm-q${dup ? ' sm-dup' : ''}">
-                    <input type="checkbox" data-i="${i}" ${dup ? '' : 'checked'}><i class="ss-dot">${window.App.Icons ? window.App.Icons.svg('check') : ''}</i>
-                    <span class="sm-q-text"><b>Q${i + 1}</b> ${this.esc(q.q || '（問題文なし）')}${ans ? `<small>${this.esc(ans)}</small>` : ''}${dup ? '<em>同じ問題文が、もう今のセットにあります</em>' : ''}</span>
+                    <input type="checkbox" data-i="${i}" ${dup || t ? '' : 'checked'}><i class="ss-dot">${window.App.Icons ? window.App.Icons.svg('check') : ''}</i>
+                    <span class="sm-q-text"><b>Q${i + 1}</b> ${this.esc(q.q || '（問題文なし）')}${ans ? `<small>${this.esc(ans)}</small>` : ''}${dup ? '<em>同じ問題文が、もう今のセットにあります</em>' : ''}${t && window.App.QaCells.lost(q, t.kind).length ? `<em class="sm-lost">写らない：${this.esc(window.App.QaCells.lost(q, t.kind).join('・'))}</em>` : ''}</span>
                 </label>`;
             }).join('');
             body.innerHTML = `
                 <div class="sm-qhead">
                     <b>${this.esc(item.title || '名前なし')}</b>
+                    ${t ? '<span class="sm-room"></span>' : ''}
                     <button type="button" class="sm-all">すべて選ぶ</button>
                     <button type="button" class="sm-none">すべて外す</button>
                 </div>
@@ -243,18 +297,32 @@ App.SetMerge = {
             const boxes = [...body.querySelectorAll('input[data-i]')];
             const sync = () => {
                 const n = boxes.filter(b => b.checked).length;
-                go.textContent = n ? `${n}問を取り込む` : '取り込む問題を選んでください';
-                go.disabled = !n;
+                const put = t ? Math.min(n, room.max) : n;
+                go.textContent = put ? `${put}問を取り込む` : t ? '0問' : '取り込む問題を選んでください';
+                go.disabled = !put;
+                if (!t) return;
+                const r = body.querySelector('.sm-room');
+                r.textContent = n > room.max ? `残り ${n - room.max}問` : n > room.blank ? `＋${n - room.blank}マス` : `空き ${room.blank - n}マス`;
+                r.classList.toggle('over', n > room.max);
             };
             boxes.forEach(b => { b.onchange = sync; });
             body.querySelector('.sm-all').onclick = () => { boxes.forEach(b => { b.checked = true; }); sync(); };
             body.querySelector('.sm-none').onclick = () => { boxes.forEach(b => { b.checked = false; }); sync(); };
             body.querySelector('.sm-backlist').onclick = () => this.open(true);
-            go.onclick = () => { this.remember('qc_merge_recent', key); this.importQuestions(boxes.filter(b => b.checked).map(b => qs[+b.dataset.i])); };
+            go.onclick = () => { this.remember('qc_merge_recent', key); const picked = boxes.filter(b => b.checked).map(b => qs[+b.dataset.i]); if (t) this.importCells(t, picked); else this.importQuestions(picked); };
             sync();
         }).catch(err => {
             body.innerHTML = `<p class="sm-empty">読み込めませんでした（${this.esc(err.message || err.code || '')}）</p>`;
         });
+    },
+
+    // 3'. 盤の空いているマスに入れて、その盤を開いたままにする（6秒「元に戻す」）
+    importCells: function (t, picked) {
+        const C = window.App.Creator, M = window.App.CreatorMobile, phone = !!(M && M.isMobile());
+        this.close();
+        if (phone && (!t.open || M.screen !== 'edit')) M.showEdit(t.i);
+        else if (!t.open && t.i !== null) C.edit(t.i);
+        window.App.PanelBoard.putCells(C, picked.map(q => window.App.QaCells.toCell(q, t.kind)), { undo: (n, left) => `${n}問を取り込み${left ? `・残り${left}問` : ''}` });
     },
 
     // 3. 今のセットの最後に足す
