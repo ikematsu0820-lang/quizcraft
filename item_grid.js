@@ -30,36 +30,71 @@ App.ItemGrid = {
         const r = parseInt(d.gridRows) || 0, c = parseInt(d.gridCols) || 0;
         return r > 0 && c > 0 ? { rows: r, cols: c } : { rows: 0, cols: 0 };
     },
+    // 「縦 × 横」（パネルは「マス」も）の数字 — どの形式も同じ部品（2026-12-31 持ち主「自動ってなってるけど、今見えてる行列いれておいてもいい」）
+    sizeHtml: function (id, maxN) {
+        const f = (t, k, max) => this.countHtml(t, `${id}-${k}`, { max });
+        return `${f('縦', 'rows', 10)}<span class="pbg-size-k pbg-size-x">×</span>${f('横', 'cols', 10)}${maxN ? f('マス', 'n', maxN) : ''}`;
+    },
+    // 名前つきの「− 数 ＋」1つ。どの形式の書く画面でも使う（class="pbg-size" の中に並べる）。変わったら欄に change が届く。減らすと中身が消える時に確かめるのは使う側
+    countHtml: function (name, id, opt) {
+        return `<span class="pbg-size-f"><span class="pbg-size-k">${name}</span>${window.App.RulePanel.num(id, (opt || {}).value, '', { min: 1, ...opt, cls: 'qc-num' })}</span>`;
+    },
+    // 今モニターに出る行と列。決めていない盤は host_core.js StageCols・NgCols（モニターと同じ決まり）。auto … 決めていない時の形
+    shape: function (auto) {
+        const M = window.App.CreatorMobile, C = window.App.Creator;
+        let q0 = M.previewQuestion();
+        // スマホで書く画面に入る前の見本は別の問題なので、書く欄の中身で数える
+        if (M.isMobile() && M.screen !== 'edit') { const f = C._readFormDataForPreview(), n = document.querySelectorAll('#creator-choices-list > *').length; q0 = M.dress({ ...f, c: (f.c || []).length || !n ? f.c : Array(n).fill('') }); }
+        const q = q0 && auto ? { ...q0, design: { ...(q0.design || {}), gridRows: '', gridCols: '' } } : q0;
+        const ng = !!q && q.type === 'numgame';
+        const n = Math.max(1, ((q && (ng ? q.items : q.c)) || []).length), sz = auto ? { rows: 0, cols: 0 } : this.size();
+        const c = ng ? sz.cols || window.App.NgCols(n) : Math.max(1, Math.min(window.App.StageCols(q), sz.cols || n));
+        return { rows: Math.max(sz.rows, Math.ceil(n / c)), cols: c, n, set: !!sz.cols };
+    },
+    // 決めていない時と同じ形なら空のまま（前からのセット・選択肢を足した時の並びが今までどおりになる）
+    put: function (d, r, c) {
+        const a = this.shape(true), same = r === a.rows && c === a.cols;
+        d.gridRows = same ? '' : r; d.gridCols = same ? '' : c;
+    },
+    sync: function () {
+        const wrap = document.getElementById('ig-wrap');
+        if (!wrap) return;
+        const s = this.shape();
+        [['#ig-rows', s.rows], ['#ig-cols', s.cols]].forEach(([k, v]) => { const el = wrap.querySelector(k); if (el && !(wrap._from && el === document.activeElement)) el.value = v; });
+    },
 
     mount: function (C) {
         document.querySelectorAll('#ig-wrap').forEach(el => el.remove());
         const k = this.kind(C);
         const box = document.getElementById('creator-form-container');
         if (!k || !box) return;
-        const RP = window.App.RulePanel;
-        const sz = this.size();
-        const num = (id, v) => RP && RP.num ? RP.num(id, v || '', '', { min: 1, max: 10, zero: '自動' })
-            : `<input type="number" id="${id}" value="${v || ''}" min="1" max="10">`;
         const wrap = document.createElement('div');
         wrap.id = 'ig-wrap';
-        wrap.innerHTML = `<div class="pbg-size ig-size"><span class="pbg-size-k">縦</span>${num('ig-rows', sz.rows)}<span class="pbg-size-k">×　横</span>${num('ig-cols', sz.cols)}<span class="pbg-size-n"></span></div>
+        wrap.innerHTML = `<div class="pbg-size ig-size">${this.sizeHtml('ig')}</div>
             <div class="pbg-num ig-grid"></div>`;
         box.prepend(wrap);
         this.place();
         this._sel = 0;
-        let t = 0;
-        const apply = () => {
-            const d = window.App.Data.currentDesign || (window.App.Data.currentDesign = {});
-            const r = Math.min(10, parseInt(wrap.querySelector('#ig-rows').value) || 0);
-            const c = Math.min(10, parseInt(wrap.querySelector('#ig-cols').value) || 0);
-            if (r > 0 && c > 0) { d.gridRows = r; d.gridCols = c; }
-            else if (!r && !c) { d.gridRows = ''; d.gridCols = ''; }
-            else return; // 片方だけの時は、もう片方を入れるまで待つ
+        // 片方を変えると、選択肢が全部入るように、もう片方も合わせる
+        const fit = (which, v, from) => {
+            const now = from || this.shape(), n = now.n, d = window.App.Data.currentDesign || (window.App.Data.currentDesign = {});
+            let r = which === 'rows' ? v : now.rows, c = which === 'cols' ? v : now.cols;
+            if (!now.set || r * c < n) { if (which === 'rows') c = Math.min(10, Math.ceil(n / r)); else r = Math.min(10, Math.ceil(n / c)); }
+            if (r * c < n) { if (which === 'rows') r = Math.ceil(n / c); else c = Math.ceil(n / r); }
+            this.put(d, r, c);
             try { C.applyDesignToPreview && C.applyDesignToPreview(); } catch (e) { /* noop */ }
             if (window.App.CreatorDraft) window.App.CreatorDraft.saveSoon();
             this.render(C);
         };
-        wrap.querySelectorAll('.ig-size input').forEach(i => { i.onchange = apply; i.oninput = () => { clearTimeout(t); t = setTimeout(apply, 250); }; });
+        ['rows', 'cols'].forEach(which => {
+            const el = wrap.querySelector(`#ig-${which}`);
+            let t = 0;
+            const go = () => { clearTimeout(t); const v = Math.min(10, parseInt(el.value) || 0); if (v > 0) fit(which, v, wrap._from); };
+            el.onfocus = () => { wrap._from = this.shape(); }; // 「10」と打つ途中の「1」で、もう片方が変わったままにならないように
+            el.onblur = () => { wrap._from = null; this.sync(); };
+            el.onchange = () => { go(); wrap._from = null; this.sync(); };
+            el.oninput = () => { clearTimeout(t); t = setTimeout(go, 250); };
+        });
         // 行を書いた・足した・消した・選んだ時に盤を描き直す
         const later = () => requestAnimationFrame(() => { if (wrap.isConnected) this.render(C); });
         box.addEventListener('input', later);
@@ -90,11 +125,7 @@ App.ItemGrid = {
         const rows = this.rows(k);
         const n = rows.length;
         const sz = this.size();
-        const cnt = wrap.querySelector('.pbg-size-n');
-        if (cnt) {
-            cnt.textContent = sz.cols ? `${sz.rows * sz.cols}マス` : '';
-            cnt.classList.toggle('ig-short', !!sz.cols && sz.rows * sz.cols < n);
-        }
+        this.sync();
         const grid = wrap.querySelector('.ig-grid');
         // 1列（縦に並ぶだけ）の時は盤を出さない — 行の並びがそのまま場所
         const cols = sz.cols || 0;

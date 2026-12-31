@@ -284,6 +284,7 @@ App.Preview = {
     open: function () {
         this.close();
         this.src = App.MonitorStage.source();
+        if (App.PanelBoard) this.src.questions = this.src.questions.map(q => App.PanelBoard.asSaved(q)); // パネルは、書いていないマスを出さない本番の盤で
         this.at = Math.min(this.src.at, this.src.questions.length - 1);
         this.scene = 'question';
         this.role = 'monitor';

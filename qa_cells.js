@@ -72,13 +72,16 @@ App.QaCells = {
         let rows = size.rows;
         const put = [];
         const pad = () => { list.push(...PB.fill(list, Object.assign({}, size, { rows })).slice(list.length)); }; // 盤の形は panel_board.js
-        pad();
+        if (!list.length) pad(); // 中身を入れ替える時も、盤の形はそのまま
         let k = 0;
         for (const c of cells) {
             while (k < list.length && !this.empty(list[k])) k++;
             if (k >= list.length) {
                 if (size.auto) { if (list.length >= 100) break; list.push(hole()); }
-                else { if (rows >= this.MAX_ROWS) break; rows = Math.max(rows, Math.ceil(list.length / size.cols)) + 1; pad(); }
+                else {
+                    if (list.length >= rows * size.cols) { if (rows >= this.MAX_ROWS) break; rows = Math.max(rows, Math.ceil(list.length / size.cols)) + 1; }
+                    pad();
+                }
             }
             list[k] = this.put(list[k], c);
             put.push(k);
@@ -161,7 +164,7 @@ App.QaCells = {
             const last = all.filter(q => this.kindOf(q) === 'one').pop();
             const fresh = k < 0;
             // 空きのない盤だけのセットは、同じ形の新しい盤に
-            const base = fresh ? ['type', 'panel', 'panelFront', 'layout', 'align', 'cAlign', 'design', 'points', 'loss', 'timeLimit', 'specialMode'].reduce((o, f) => { if (last[f] !== undefined) o[f] = last[f]; return o; }, { q: 'パネル', panels: [] }) : PB.modern(all[k]);
+            const base = fresh ? ['type', 'panel', 'panelFront', 'layout', 'align', 'cAlign', 'design', 'points', 'loss', 'timeLimit', 'specialMode', 'panelShape'].reduce((o, f) => { if (last[f] !== undefined) o[f] = last[f]; return o; }, { q: 'パネル', panels: last.panelShape ? last.panels.map(() => PB.BLANK()) : [] }) : PB.modern(all[k]);
             const size = sizeOf(base);
             const r = this.fillList(base.panels, cells, size);
             n = r.put.length;
@@ -172,7 +175,7 @@ App.QaCells = {
                 set(`questions/${at}`, q);
             } else all[k] = q;
             // 行を増やしたら、セットの縦×横も（見た目はセットで1つ。どの問題にも同じ物が入っている）
-            if (!size.auto && r.rows !== size.rows) {
+            if (!size.auto && !size.own && r.rows !== size.rows) {
                 all.forEach((x, i) => {
                     const d = x.design || {};
                     x.design = Object.assign({}, d, { gridRows: r.rows, gridCols: size.cols });

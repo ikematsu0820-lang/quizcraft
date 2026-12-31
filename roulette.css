@@ -78,7 +78,7 @@ body:has(#player-game-view:not(.hidden) .rl-grid-on), #player-game-view:has(.rl-
 .rle-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .pb-style-tabs .rle-face button { flex: none; min-width: 72px; }
 #rank-bet-pick .pbg-size { flex-wrap: nowrap; margin: 0; white-space: nowrap; }
-#creator-view #rank-bet-pick .pbg-size .rp-num input[type="number"] { width: 34px; min-width: 0; margin: 0; padding: 0; border: none; background: transparent; box-shadow: none; font-size: var(--fs-md); font-weight: 400; text-align: center; }
+#creator-view.cm-on #rank-bet-pick .pbg-size .rp-num input { width: 34px; }
 .cm-on .rle-size .rp-step { width: 32px; min-width: 0; }
 .rle-size > button { min-width: 36px; height: 36px; padding: 0 4px; border: 0; border-radius: 8px; background: transparent; color: var(--qc-sub); font-size: var(--fs-sm); }
 .rle-size > .rle-cut { margin-left: auto; }

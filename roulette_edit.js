@@ -56,15 +56,14 @@ App.RouletteEdit = {
     // ---------------------------------------------------------
     render: function (C, box) {
         if (C._rlOld) { this.renderOld(C, box); return; }
-        const st = this.state(C), RP = window.App.RulePanel, I = (n) => window.App.Icons ? window.App.Icons.svg(n, 18) : '', M = this.RL().MAX;
-        const num = (id, max) => RP.num(id, '', '', { min: 1, max });
+        const st = this.state(C), I = (n) => window.App.Icons ? window.App.Icons.svg(n, 18) : '', M = this.RL().MAX;
+        const num = (t, id, max) => window.App.ItemGrid.countHtml(t, id, { value: '', max }); // ほかの形式の「縦 × 横」と同じ部品
         box.innerHTML = `<div class="rle-top"><div class="seg-ctl rle-face" role="radiogroup" aria-label="押した時">${[['t', '言葉'], ['h', '当たり']].map(([k, t]) => `<button type="button" role="radio" data-face="${k}">${t}</button>`).join('')}</div>
-                <div class="pbg-size"><span class="pbg-size-k">段</span>${num('rle-n', M.b)}</div></div>
-            <div class="pbg-size rle-size"><span class="pbg-size-k">縦</span>${num('rle-r', M.r)}<span class="pbg-size-k">×　横</span>${num('rle-c', M.c)}
+                <div class="pbg-size">${num('段', 'rle-n', M.b)}</div></div>
+            <div class="pbg-size rle-size">${num('縦', 'rle-r', M.r)}<span class="pbg-size-k pbg-size-x">×</span>${num('横', 'rle-c', M.c)}
                 <button type="button" class="rle-cut">分ける</button><button type="button" class="rle-del" aria-label="段を消す">${I('trash')}</button></div>
             <div id="rl-board"></div>`;
         const $ = (s) => box.querySelector(s), board = $('#rl-board');
-        box.querySelectorAll('.pbg-size input').forEach(i => i.classList.add('qc-num')); // 数の見た目は roulette.css で
         this.paint(C, box);
         box.querySelectorAll('[data-face]').forEach(b => { b.onclick = () => { st.face = b.dataset.face; this.marks(C, box); }; });
         $('#rle-n').onchange = (e) => this.setCount(C, box, Number(e.target.value) || 1);

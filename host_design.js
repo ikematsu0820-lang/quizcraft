@@ -379,7 +379,8 @@ App.Design = {
         const gridSummary = () => {
             const r = parseInt(design.gridRows) || 0;
             const c = parseInt(design.gridCols) || 0;
-            return (r > 0 && c > 0) ? `${r}行 × ${c}列` : '自動';
+            const s = r > 0 && c > 0 ? { rows: r, cols: c } : window.App.ItemGrid.shape(); // 決めていない時も、今モニターに出る数を見せる（「自動」とは書かない 2026-12-31 持ち主）
+            return `${s.rows}行 × ${s.cols}列`;
         };
 
         // A plain (non-interactive) label sized to sit in the same row as
@@ -1579,10 +1580,9 @@ App.Design = {
         btn.type = 'button';
         btn.className = 'grid-layout-btn';
         btn.style.cssText = 'background:#1b1b20; border:var(--glb-bd, 1px solid #3a3a42); border-radius:8px; color:#fff; padding:5px 12px; cursor:pointer; font-size:var(--fs-sm); white-space:nowrap;';
-        const label = () => {
-            const d = window.App.Data.currentDesign || {};
-            const r = parseInt(d.gridRows) || 0, c = parseInt(d.gridCols) || 0;
-            btn.innerHTML = `${itemWord}の配置 <b style="color:var(--qc-accent, #c9a24a);">${(r > 0 && c > 0) ? `${r}行×${c}列` : '自動'}</b>`;
+        const label = btn._sync = () => {
+            const s = window.App.ItemGrid.shape();
+            btn.innerHTML = `${itemWord}の配置 <b style="color:var(--qc-accent, #c9a24a);">${s.rows}行×${s.cols}列</b>`;
         };
         label();
         btn.onclick = () => this._openGridModal(window.App.Data.currentDesign, () => {
@@ -1616,6 +1616,7 @@ App.Design = {
         const gridLabel = `${itemWord}の配置`;
         const unit = isPanel ? '枚' : '個'; // パネルは「枚」で数える
 
+        const now = window.App.ItemGrid.shape();
         const overlay = document.createElement('div');
         overlay.id = 'design-grid-modal';
         overlay.className = 'design-modal-overlay';
@@ -1627,7 +1628,7 @@ App.Design = {
                         <label style="color:#8b8b95; font-size:var(--fs-sm); display:block; margin-bottom:4px; text-align:center;">行数</label>
                         <div class="gm-step">
                             <button type="button" class="gm-btn" data-gm="grid-modal-rows" data-d="-1" aria-label="1つ減らす">−</button>
-                            <input type="number" id="grid-modal-rows" min="1" max="10" value="${design.gridRows || ''}" placeholder="自動" readonly>
+                            <input type="number" id="grid-modal-rows" min="1" max="10" value="${now.rows}" readonly>
                             <button type="button" class="gm-btn" data-gm="grid-modal-rows" data-d="1" aria-label="1つ増やす">＋</button>
                         </div>
                     </div>
@@ -1635,7 +1636,7 @@ App.Design = {
                         <label style="color:#8b8b95; font-size:var(--fs-sm); display:block; margin-bottom:4px; text-align:center;">列数</label>
                         <div class="gm-step">
                             <button type="button" class="gm-btn" data-gm="grid-modal-cols" data-d="-1" aria-label="1つ減らす">−</button>
-                            <input type="number" id="grid-modal-cols" min="1" max="10" value="${design.gridCols || ''}" placeholder="自動" readonly>
+                            <input type="number" id="grid-modal-cols" min="1" max="10" value="${now.cols}" readonly>
                             <button type="button" class="gm-btn" data-gm="grid-modal-cols" data-d="1" aria-label="1つ増やす">＋</button>
                         </div>
                     </div>
@@ -1649,25 +1650,18 @@ App.Design = {
         `;
         const close = () => window.App.Sheet.hide(overlay);
         window.App.Sheet.show(overlay, close);
-        // −／＋で行数・列数を変える（キーボードを出さない）。「自動」の時は、今の数が入る形から始める
+        // −／＋で行数・列数を変える（キーボードを出さない）。今モニターに出る形から始める
         const rowsEl = overlay.querySelector('#grid-modal-rows');
         const colsEl = overlay.querySelector('#grid-modal-cols');
         const hint = overlay.querySelector('#grid-modal-error');
         const showHint = () => {
             const r = parseInt(rowsEl.value) || 0, c = parseInt(colsEl.value) || 0;
             hint.style.color = r && c && choiceCount && r * c < choiceCount ? '#ff5555' : '#8b8b95';
-            hint.textContent = r && c ? `${r}行 × ${c}列 ＝ ${r * c}マス${choiceCount && r * c < choiceCount ? `（${itemWord}${choiceCount}${unit}に足りません）` : ''}` : '自動で並べます';
+            hint.textContent = r && c ? `${r}行 × ${c}列 ＝ ${r * c}マス${choiceCount && r * c < choiceCount ? `（${itemWord}${choiceCount}${unit}に足りません）` : ''}` : '';
         };
         overlay.querySelectorAll('.gm-btn').forEach(btn => {
             btn.onclick = () => {
-                if (!rowsEl.value || !colsEl.value) {
-                    const c0 = Math.max(1, Math.min(choiceCount || 2, 2));
-                    colsEl.value = c0;
-                    rowsEl.value = Math.max(1, Math.ceil((choiceCount || 2) / c0));
-                }
                 const el = overlay.querySelector('#' + btn.dataset.gm);
-                // 1 から − を押すと「自動」に戻る（前は「自動に戻す」ボタンが別にあった）
-                if (parseInt(btn.dataset.d) < 0 && (parseInt(el.value) || 0) <= 1) { rowsEl.value = ''; colsEl.value = ''; showHint(); return; }
                 el.value = Math.max(1, Math.min(10, (parseInt(el.value) || 1) + parseInt(btn.dataset.d)));
                 showHint();
             };
@@ -1681,21 +1675,16 @@ App.Design = {
             const cols = parseInt(colsInp.value) || 0;
             const errEl = overlay.querySelector('#grid-modal-error');
 
-            if ((rowsInp.value && !colsInp.value) || (!rowsInp.value && colsInp.value)) {
-                errEl.textContent = '行数と列数が必要';
-                return;
-            }
             if (rows > 0 && cols > 0 && choiceCount > 0 && rows * cols < choiceCount) {
                 errEl.textContent = `行列が足りません（${itemWord}は${choiceCount}${unit}あります）`;
                 return;
             }
 
-            design.gridRows = rowsInp.value ? rows : '';
-            design.gridCols = colsInp.value ? cols : '';
+            window.App.ItemGrid.put(design, rows, cols);
             close();
             if (window.App.Creator) window.App.Creator.applyDesignToPreview();
             const summary = document.getElementById('design-grid-summary');
-            if (summary) summary.textContent = (rows > 0 && cols > 0) ? `${rows}行 × ${cols}列` : '自動';
+            if (summary) summary.textContent = `${rows}行 × ${cols}列`;
             if (onChange) onChange();
         };
     },
