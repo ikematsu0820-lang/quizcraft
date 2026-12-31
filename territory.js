@@ -571,7 +571,7 @@ App.Territory.creatorGuide = function () {
     if (ss) ss.onclick = async () => {
         const D = window.App.Dialog;
         if (!D || !D.choose) return;
-        const k = await D.choose('', [...sizes.map(v => ({ label: `${v}×${v}（${v * v}マス）`, value: v, kind: v === rows && v === cols ? 'ok' : 'plain' })), { label: 'やめる', value: null, kind: 'plain' }], { title: '盤の大きさ' });
+        const k = await D.choose('', [...sizes.map(v => ({ label: `${v}×${v}（${v * v}マス）`, value: v, kind: v === rows && v === cols ? 'now' : 'plain' })), { label: 'やめる', value: null, kind: 'plain' }], { title: '盤の大きさ' });
         if (!k) return;
         conf.tpRows = k; conf.tpCols = k;
         el._key = null;
