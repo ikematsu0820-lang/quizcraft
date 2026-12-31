@@ -1,0 +1,28 @@
+# 作業用（dev・main には入れない）: 正解者なしで終える試験と写真を claude/out-nocorrect-* に戻す
+name: Nocorrect audit
+on:
+  push:
+    branches: ['claude/audit-nocorrect*']
+permissions:
+  contents: write
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - run: |
+          mkdir -p shout
+          export PLAYWRIGHT=playwright SHOT=$PWD/shout
+          (time node dev/tests/panel_open.js) > shout/log-panel.txt 2>&1 || true
+          (time node dev/tests/no_correct.js) > shout/log-all.txt 2>&1 || true
+          cat shout/log-*.txt
+      - run: |
+          git config user.name audit && git config user.email audit@users.noreply.github.com
+          git checkout --orphan o && git rm -rq --cached . && git add -f shout && git commit -qm "nocorrect ${GITHUB_SHA::7}"
+          git push -q -f origin "HEAD:refs/heads/claude/out-nocorrect-${GITHUB_SHA::7}"
