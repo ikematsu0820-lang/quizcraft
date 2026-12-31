@@ -1,0 +1,4 @@
+exit 0 N=3 node dev/tests/note_fit.js
+exit 0 N=4 node dev/tests/note_fit.js
+exit 0 N=1 node dev/tests/note_fit.js
+exit 0 N=2 node dev/tests/note_fit.js
