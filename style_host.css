@@ -4508,16 +4508,6 @@ input:checked+.pro-slider:before {
     font-weight: 400;
     cursor: pointer;
 }
-.cm-empty {
-    padding: 28px 16px;
-    margin-bottom: 8px;
-    text-align: center;
-    border: 1px solid #2a2a30;
-    border-radius: 12px;
-    background: #141417;
-}
-.cm-empty-title { color: #f2f2f4; font-size: var(--fs-md); font-weight: 400; margin-bottom: 6px; }
-.cm-empty-sub { color: #8b8b95; font-size: var(--fs-sm); line-height: 1.6; }
 
 /* ② 問題編集の見出し */
 #cm-edit-head {

@@ -202,6 +202,10 @@ body.cs-on #creator-view > :not(#cs-screen) { display: none !important; }
 body.cs-on #cm-edit-bar, body.cs-on #cm-list-bar { display: none !important; }
 body.cs-on #creator-view { background: var(--cs-bg) !important; padding: 0 !important; min-height: 100dvh; }
 
+/* ジャンル×点・陣取りの一覧も、ほかの形式の一覧（#cs-screen）と同じ地と見出し（2027-01-01 持ち主「この文言どうなの？」から） */
+#creator-view.cm-on.cm-list { --cv-head-pb: 4px; --cv-head-mb: 12px; background: var(--cs-bg); padding-top: 0; min-height: 100dvh; }
+#creator-view.cm-on.cm-list > .view-header { box-sizing: border-box; height: 57px; margin: 0 -15px; padding: 8px 8px 0; border-bottom-color: var(--cs-line); }
+#creator-view.cm-on.cm-list #creator-set-title span { visibility: hidden; }
 #cs-screen { color: var(--cs-text); font-family: var(--cs-body); font-weight: 400; background: var(--cs-bg); min-height: 100dvh; }
 
 /* ---------- 上: 戻る・セット名・見る・保存 ---------- */
