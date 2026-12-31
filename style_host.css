@@ -5960,9 +5960,8 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
 #pub-form .pf-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
 #pub-form .pf-field > span { color: #c9c9cf; font-size: 0.8rem; font-weight: 700; }
 #pub-form .pf-field textarea { resize: vertical; min-height: 56px; font-family: inherit; }
-#pub-form .pf-check { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 10px; background: #1d1d22; margin-bottom: 12px; cursor: pointer; }
-#pub-form .pf-check input { margin-top: 3px; width: 18px; height: 18px; accent-color: #c9a24a; }
-#pub-form .pf-check span { display: flex; flex-direction: column; }
+#pub-form .pf-check { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 10px; background: #1d1d22; margin-bottom: 12px; cursor: pointer; }
+#pub-form .pf-check input { margin: 0; width: 18px; height: 18px; accent-color: #c9a24a; }
 #pub-form .pf-btns { display: flex; gap: 8px; }
 #pub-form .pf-btns > * { flex: 1; margin: 0; }
 #pub-form .pf-cancel { border: none; border-radius: 12px; background: #1d1d22; color: #e5e5e8; font-weight: 700; cursor: pointer; }
