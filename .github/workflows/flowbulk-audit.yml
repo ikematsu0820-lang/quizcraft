@@ -1,0 +1,33 @@
+# 作業用（dev・main には入れない）
+name: Flowbulk audit
+on:
+  push:
+    branches: ['claude/audit-flowbulk']
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y fonts-noto-cjk
+      - env:
+          PLAYWRIGHT: playwright
+        run: |
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          sleep 1
+          mkdir -p auditout dev/tests/out/flowbulk
+          bash dev/tests/flowbulk_run.sh 2>&1 | tee auditout/log.txt || true
+      - run: |
+          cp -r dev/tests/out/flowbulk/. auditout/ || true
+          git config user.name "audit" && git config user.email "audit@users.noreply.github.com"
+          git checkout --orphan "auditout-${GITHUB_SHA::7}"
+          git rm -rq --cached . && git add -f auditout && git commit -qm "audit ${GITHUB_SHA::7}"
+          git push -q origin "HEAD:refs/heads/claude/out-flowbulk-${GITHUB_SHA::7}"

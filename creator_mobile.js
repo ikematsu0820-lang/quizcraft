@@ -648,13 +648,10 @@ App.CreatorMobile = {
         // パネルは1セット1盤面 — 盤面ができたら「追加」「まとめて貼り付け」は出さない
         const hasBoard = boardSet && qs.length > 0;
         document.getElementById('cm-add-btn')?.classList.toggle('hidden', hasBoard);
-        const noBulk = boardSet || this.C().twoOn() || !!(window.App.PanelBoard && window.App.PanelBoard.noBulk()); // 流れる2択も、左右の振り分けを1行に書けない
-        document.getElementById('cm-bulk-btn')?.classList.toggle('hidden', noBulk);
-        // 下の帯のボタンを、一覧の中の「追加」「まとめ作成」に合わせる（一覧の中のボタンは帯に出すので隠す）
+        // 下の帯のボタンを、一覧の中の「追加」に合わせる（一覧の中のボタンは帯に出すので隠す）
         const barNew = document.getElementById('cm-bar-new');
         if (barNew) barNew.classList.toggle('hidden', hasBoard);
-        document.getElementById('cm-bar-paste')?.classList.toggle('hidden', noBulk);
-        document.getElementById('cm-bar-merge')?.classList.toggle('hidden', !(window.App.SetMerge && window.App.SetMerge.canMerge())); // 1つの遊びのセットでは出さない（押しても断るだけだった）
+        this.C().paintListTools(); // まとめ作成・他セットから追加
         const count = document.getElementById('cm-count');
         if (count) count.textContent = this.formatLabel().count;
 

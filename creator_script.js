@@ -293,7 +293,6 @@ App.CreatorScript = {
         if (!el) return;
         const $ = (s) => el.querySelector(s);
         $('.cs-title').textContent = (document.getElementById('creator-set-title')?.textContent || '').trim() || 'セット名';
-        $('.cs-barpaste:not(.cs-barmerge)').hidden = !!(window.App.PanelBoard && window.App.PanelBoard.noBulk());
         const chip = window.App.PlayStyle && window.App.PlayStyle.shortLabel ? window.App.PlayStyle.shortLabel() : '';
         const name = this.listType() ? this.M().formatLabel().name : '一問一答';
         $('.cs-kind').textContent = name + (chip ? ` ・ ${chip}` : '');
@@ -307,6 +306,7 @@ App.CreatorScript = {
         const box = document.querySelector('#cs-screen .cs-cards');
         if (!box) return;
         const qs = this.qs();
+        this.C().paintListTools(); // まとめ作成・他セットから追加
         this.placeholders();
         const scr = document.getElementById('cs-screen');
         const comp = scr.querySelector('.cs-composer');
