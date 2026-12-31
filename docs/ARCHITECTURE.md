@@ -48,6 +48,7 @@
 | 画面の中のダイアログ | `App.Dialog`（`confirm` / `alert` / `prompt` / `number`） | dialog.js |
 | プレビュー（本番のモニターそのもの。作る画面の小さなモニター・場面・プレビューは全部これ） | `App.MonitorStage` / `App.Preview` | monitor_stage.js |
 | モニターの箱の並び（新しい配置。いまは択一の見本だけ） | `App.StageBoxes` | stage_boxes.js |
+| 1問の場面（順番・名前・中身。司会者の進行とプレビューの元） | `App.Scenes` | scenes.js |
 | お試し（プレビューの「再生」— 1問をその場で遊ぶ） | `App.Trial` | trial.js |
 | 公開セット（みんなのセット）— 公開する・やめる、一覧、司会者として遊ぶ・複製 | `App.PublicSets` | public_sets.js |
 | 司会者なしで自動で進める（始めた人の端末が見えない所で司会者の画面を動かし、本人は解答者として参加） | `App.AutoHost` | auto_host.js |
@@ -139,6 +140,10 @@ sound_library, app_defaults   … 音の候補・既定（sound_library/standard
 ## 6. プレビューとお試し（monitor_stage.js / trial.js / local_db.js）
 
 - プレビューは描き直さない。本番のモニターのページ（`?vcode=`）を1280×720の枠で開き、端末の中のデータベースに司会者と同じ合図（status）を書いて映す。見え方を直す時は viewer.js だけを直す。
+- **場面の順番・名前・中身は `scenes.js`（`App.Scenes`）1か所**（2026-12-31）。司会者の進行（host_studio.js `setStep`・`pushNumGame`、panel_board.js `pbPush`、territory.js `push`）とプレビュー・作る画面の場面の切り替えが、同じ物を使う。
+  - `order` … 司会の段の並び（はさまない場面の決まりも）。`st`・`ng`・`PanelBoard.payload`・`Territory.payload` … 各段で部屋へ書く中身。`list` … プレビューに出す項目（印・名前・その時の中身）。
+  - 形式を足す・進行を変える時は、ここを直す。プレビューの側に場面を書き足さない。
+  - 試験: `dev/tests/scene_match.js` が、形式選びの札の全部と、ルールの組み合わせで、本物の司会者の画面を最後まで進め、`list` の順番・名前・中身と比べる。違えば落ちる。形式を足した時は `scene_real_lib.js` の `FIX` に見本を足す（無いと落ちる）。
 - 開くと全部の問題の「問題」「正解」を裏で映し、文字が切れる問題を「文字切れ Q3」と番号の印で知らせる（`App.MonitorStage.scan`）。
 - モニターの文字は `App.Viewer.keepVisible` が最後に測り、はみ出す時だけ縮める。測る位置は `topIn`（動きの途中でも変わらない並びの位置）。
 - 試験: `dev/tests/preview_real.js`（プレビューと再生の、場所と文字の大きさが同じか）。

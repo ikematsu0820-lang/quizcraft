@@ -757,7 +757,7 @@ img.q-photo.rv-img-zoom { transform: scale(3.2); }
 
 /* モニター: ブラウザに音を止められている間の札（monitor_sound.js）— 右下は参加用QR、上は全画面と番号。
    重なりは #viewer-main-view と同じ一番上（前の札は下にあって、出ていても見えなかった 2026-12-31） */
-#viewer-sound { position: fixed; left: 16px; bottom: 16px; z-index: 2147483647; padding: 12px 20px; border: none; border-radius: 8px; background: rgba(0, 0, 0, 0.75); color: #fff; font: 500 16px "Noto Sans JP", sans-serif; cursor: pointer; }
+#viewer-sound { position: fixed; left: 16px; bottom: 16px; z-index: 2147483647; padding: 12px 20px; border: none; border-radius: 8px; background: #fff; color: #111; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35); font: 500 16px "Noto Sans JP", sans-serif; cursor: pointer; }
 
 /* 問題文の行の長さをそろえる（最後の行に1〜2文字だけ残らないように）— 足りない時は viewer.js fixOrphan が文字を少し小さくする */
 .q-area { text-wrap-style: balance; word-break: auto-phrase; }
