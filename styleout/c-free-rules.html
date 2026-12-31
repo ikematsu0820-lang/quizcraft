@@ -1,0 +1,218 @@
+<aside id="cp-right" class="px px-c">
+                <div class="cp-tabs" role="tablist">
+                    <button type="button" class="cp-tab" data-cp-panel="design">デザイン</button>
+                    <button type="button" class="cp-tab cp-tab-on" data-cp-panel="rules">ルール</button>
+                </div>
+                <div id="cp-scope" class="cp-scope"></div>
+                <div id="cp-right-slot"><div id="creator-inline-edit-area" class="" style="
+                    height:190px; overflow-y:auto; padding:12px 16px;
+                    background:#111; border-top:1px solid #2a2a2a; box-sizing:border-box;
+                ">
+                    <!-- 問題編集's own ホーム/一括編集 sub-tabs — shown only
+                         alongside the 問題編集 outer tab (toggled together
+                         with #creator-options-extra by toggleInlinePanel). -->
+                    <div id="creator-edit-subtabs" class="hidden" style="display:flex; gap:0; margin:-4px -4px 10px; border-radius:8px; overflow:hidden; border:1px solid #333;">
+                        <button type="button" id="creator-edit-subtab-home-btn" class="creator-edit-subtab-btn" style="flex: 1 1 0%; padding: 8px 2px; font-size: var(--fs-sm); font-weight: 400; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; cursor: pointer; color: rgb(229, 229, 232); background: rgb(38, 38, 45);">この問題の設定</button>
+                        <button type="button" id="creator-edit-subtab-bulk-btn" class="creator-edit-subtab-btn" style="flex: 1 1 0%; padding: 8px 2px; font-size: var(--fs-sm); font-weight: 400; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; cursor: pointer; color: rgb(139, 139, 149); background: rgb(31, 31, 36);">まとめて貼り付け</button>
+                    </div>
+
+                    
+                    <!-- 一括編集: paste multiple whole questions at once,
+                         format depends on the current question type
+                         (populated by App.Creator.renderBulkPanel()). -->
+                    
+                    <!-- リスト編集 — 作成済みの問題一覧（クリックで編集）。
+                         以前は問題編集/ホームの中にあったが、独立タブへ
+                         移管（populated by App.Creator.renderList()）。 -->
+                    <div id="creator-inline-listedit" class="hidden">
+                        <div id="creator-inline-qlist"><p style="color:#666; font-size:var(--fs-sm); text-align:center; padding:20px 0;">0問</p></div>
+                    </div>
+                    <div id="creator-inline-design" class="hidden"></div>
+                    <!-- ルール設定 — 解答形式/勝利条件/制限時間 の3つのサブタブ
+                         （以前の「解答方式」タブは 解答形式 サブタブへ統合）。 -->
+                    <div id="creator-inline-rules" class="">
+                        <div id="creator-rules-summary"></div>
+                        <div id="creator-rules-subtabs" style="display:flex; gap:0; margin:0 -4px 10px; border-radius:8px; overflow:hidden; border:1px solid #333;"><button type="button" class="creator-rules-subtab-btn on" data-rules-subtab="q">出題</button><button type="button" class="creator-rules-subtab-btn" data-rules-subtab="format">解答</button><button type="button" class="creator-rules-subtab-btn" data-rules-subtab="time">時間</button><button type="button" class="creator-rules-subtab-btn" data-rules-subtab="wrong">誤答</button><button type="button" class="creator-rules-subtab-btn" data-rules-subtab="correct">点</button><button type="button" class="creator-rules-subtab-btn" data-rules-subtab="win">勝敗</button><button type="button" class="creator-rules-subtab-btn" data-rules-subtab="show">見せ方</button></div><div id="creator-rules-sub-q" data-rp-sec="q"><div class="rp-sec-head">出題</div><div id="rp-sec-q"><label class="rp-check"><input type="checkbox" id="rp-q-show" checked="" style=""><span>画面に表示</span></label><div class="rp-row"><span class="rp-row-label">文字送り</span><div class="rp-row-body"><select id="rp-type-cps" style="width:100%; margin:0; padding:6px 8px; background:#1b1b20; border:1px solid #3a3a42; border-radius:8px; color:#fff; font-size:var(--fs-sm);" class="seg-src"><option value="0" selected="">なし</option><option value="5">ゆっくり</option><option value="8">ふつう</option><option value="12">速い</option></select><button type="button" class="rp-pick px-none"><span>なし</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button></div></div></div></div><div id="creator-rules-sub-format" data-rp-sec="format"><div class="rp-sec-head">解答</div>
+                            <!-- 解答形式 (subtype, e.g. 口頭/手書き) and 解答権
+                                 side by side as two pulldowns. -->
+                            <!-- 答え方（口頭/手書き）と解答権のプルダウンは、上のタイル（rule_panel.js）
+                                 から操作する — 値の受け渡しのために残して、見せない -->
+                            <div style="display:none; gap:10px; margin-bottom:10px;">
+                                <div id="creator-opt-subtype-area" class="" style="flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; gap:3px;">
+                                    <select id="creator-opt-subtype" style="
+                                        width:100%; margin:0; padding:6px 8px; background:#1b1b20; border:1px solid #3a3a42;
+                                        border-radius:8px; color:#fff; font-size:var(--fs-sm);
+                                    "><option value="free_oral">口頭で答える</option><option value="free_written">手書きで答える</option></select>
+                                    <span style="font-size:var(--fs-sm); color:#8b8b95; white-space:nowrap;">解答形式</span>
+                                </div>
+                                <div style="flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; gap:3px;">
+                                    <select id="creator-mode-select" style="
+                                        width:100%; margin:0; padding:6px 8px; background:#1b1b20; border:1px solid #3a3a42;
+                                        border-radius:8px; color:#fff; font-size:var(--fs-sm);
+                                    "></select>
+                                    <span style="font-size:var(--fs-sm); color:#8b8b95; white-space:nowrap;">解答権</span>
+                                </div>
+                            </div>
+                            <div id="creator-inline-mode-body">
+            
+            <div class="rp-row"><span class="rp-row-label">解答権</span><div class="rp-row-body"><button type="button" class="rp-pick"><span>早押し</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button><div class="rp-tiles rp-pick-list" data-n="4">
+            <button type="button" class="rp-tile on" data-rp="mode" data-val="buzz" title="">
+                <span class="rp-tile-label">早押し</span>
+                
+            </button>
+            <button type="button" class="rp-tile " data-rp="mode" data-val="normal" title="">
+                <span class="rp-tile-label">一斉</span>
+                <span class="rp-tile-sub">手書きのみ</span>
+            </button>
+            <button type="button" class="rp-tile " data-rp="mode" data-val="turn" title="">
+                <span class="rp-tile-label">順番</span>
+                
+            </button>
+            <button type="button" class="rp-tile " data-rp="mode" data-val="nominate" title="">
+                <span class="rp-tile-label">指名</span>
+                
+            </button></div></div></div>
+            <div class="rp-row"><span class="rp-row-label">解答形式</span><div class="rp-row-body"><div class="rp-tiles rp-seg" data-n="2">
+            <button type="button" class="rp-tile on" data-rp="answerBy" data-val="oral" title="">
+                <span class="rp-tile-label">口頭</span>
+                
+            </button>
+            <button type="button" class="rp-tile " data-rp="answerBy" data-val="written" title="">
+                <span class="rp-tile-label">手書き</span>
+                
+            </button></div></div></div>
+            
+            <div id="rp-mode-detail"></div>
+            
+            
+            
+            
+            
+            
+            </div>
+                        </div><div id="creator-rules-sub-time" class="" data-rp-sec="time"><div class="rp-sec-head">時間</div>
+                            <div id="creator-inline-timelimit">
+            
+            <div class="rp-row"><span class="rp-row-label">問題の時間</span><div class="rp-row-body"><button type="button" class="rp-pick px-none"><span>なし</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button><div class="rp-tiles rp-pick-list" data-n="4">
+            <button type="button" class="rp-tile on" data-rp="tclock" data-val="off" title="">
+                <span class="rp-tile-label">なし</span>
+                
+            </button>
+            <button type="button" class="rp-tile " data-rp="tclock" data-val="per_q" title="">
+                <span class="rp-tile-label">1問ごと</span>
+                
+            </button>
+            <button type="button" class="rp-tile " data-rp="tclock" data-val="pool" title="">
+                <span class="rp-tile-label">全体</span>
+                
+            </button>
+            <button type="button" class="rp-tile " data-rp="tclock" data-val="personal" title="">
+                <span class="rp-tile-label">持ち時間</span>
+                
+            </button></div></div></div>
+            
+            
+            <div class="rp-adv-in"><div class="rp-row"><span class="rp-row-label">答える時間</span><div class="rp-row-body"><span class="rp-num"><span class="rp-num-box"><button type="button" class="rp-step" data-step="-1" aria-label="1つ減らす">−</button><span class="px-v"><input type="number" id="rp-answer-sec" value="" min="0" step="1" inputmode="numeric" placeholder="なし" data-zero="1" style=""><span class="rp-num-unit">秒</span></span><button type="button" class="rp-step" data-step="1" aria-label="1つ増やす">＋</button></span></span></div></div>
+            
+            
+            </div></div>
+                        </div><div id="creator-rules-sub-wrong" class="" data-rp-sec="wrong"><div class="rp-sec-head">誤答</div>
+                            <div id="creator-inline-wrong-body">
+            
+                <div style="display:flex; gap:8px; align-items:center; margin-bottom:6px;">
+                    <div class="cfg-row-head">誤答後</div>
+                    
+            <div style="flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; gap:3px;">
+                <select id="config-buzz-wrong-action" class="btn-block config-select seg-src" style="margin:0; padding:4px;">
+                        <option value="next" selected="">続行</option>
+                        <option value="end">終了</option>
+                    </select><button type="button" class="rp-pick"><span>続行</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button>
+                
+            </div>
+                </div>
+                
+                <div style="display:flex; gap:8px; align-items:center; margin-bottom:10px;">
+                    <div class="cfg-row-head">誤答者</div>
+                    
+            <div style="flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; gap:3px;">
+                <select id="config-buzz-penalty" class="btn-block config-select seg-src" style="margin:0; padding:4px;">
+                        <option value="none" selected="">答え直しあり</option><option value="otetski">答え直しなし</option><option value="time_ban">数秒停止</option><option value="rest">休み</option>
+                    </select><button type="button" class="rp-pick"><span>答え直しあり</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button>
+                
+            </div>
+                    <div id="config-buzz-ban-wrap" style="flex:0 0 84px; display:none;">
+                        
+            <div style="flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; gap:3px;">
+                <input type="number" id="config-buzz-ban-sec" value="3" min="0.5" step="0.5" inputmode="decimal" style="width: 100%; margin: 0px; padding: 4px 6px; text-align: center; background: rgb(27, 27, 32); border: 1px solid rgb(58, 58, 66); border-radius: 8px; color: rgb(255, 255, 255);">
+                <span style="font-size:0.58rem; color:#8b8b95; white-space:nowrap;">押せない秒数</span>
+            </div>
+                    </div>
+                    <div id="config-buzz-rest-wrap" style="flex:0 0 84px; display:none;">
+                        
+            <div style="flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; gap:3px;">
+                <input type="number" id="config-buzz-rest-count" value="1" min="1" step="1" inputmode="numeric" style="width: 100%; margin: 0px; padding: 4px 6px; text-align: center; background: rgb(27, 27, 32); border: 1px solid rgb(58, 58, 66); border-radius: 8px; color: rgb(255, 255, 255);">
+                <span style="font-size:0.58rem; color:#8b8b95; white-space:nowrap;">休む問題数</span>
+            </div>
+                    </div>
+                </div>
+                <div style="display:flex; gap:8px; align-items:center; margin-bottom:10px;">
+                    <div class="cfg-row-head">ほかの人</div>
+                    
+            <div style="flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; gap:3px;">
+                <select id="config-buzz-requeue" class="btn-block config-select seg-src" style="margin:0; padding:4px;">
+                        <option value="keep" selected="">押した順のまま</option>
+                        <option value="reset">全員押し直し</option>
+                    </select><button type="button" class="rp-pick"><span>押した順のまま</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button>
+                
+            </div>
+                </div>
+                
+            
+            <div class="rp-row px-wide"><span class="rp-row-label">減点</span><div class="rp-row-body"><select id="rp-loss-by" style="width:100%; margin:0; padding:6px 8px; background:#1b1b20; border:1px solid #3a3a42; border-radius:8px; color:#fff; font-size:var(--fs-sm);" class="seg-src"><option value="none" selected="">なし</option><option value="flat">一律</option><option value="rank">解答順</option></select><div class="rp-tiles rp-seg" data-n="3"><button type="button" class="rp-tile on"><span class="rp-tile-label">なし</span></button><button type="button" class="rp-tile"><span class="rp-tile-label">一律</span></button><button type="button" class="rp-tile"><span class="rp-tile-label">解答順</span></button></div></div></div>
+            
+            </div>
+                        </div><div id="creator-rules-sub-correct" class="" data-rp-sec="correct"><div class="rp-sec-head">点</div>
+                            <div id="creator-inline-correct">
+            
+            <div class="rp-row"><span class="rp-row-label">配点</span><div class="rp-row-body"><div class="rp-tiles rp-seg" data-n="2">
+            <button type="button" class="rp-tile on" data-rp="scoreType" data-val="uniform" title="">
+                <span class="rp-tile-label">一律</span>
+                
+            </button>
+            <button type="button" class="rp-tile " data-rp="scoreType" data-val="host" title="">
+                <span class="rp-tile-label">司会が決める</span>
+                
+            </button></div></div></div>
+            <div class="rp-row"><span class="rp-row-label">正解</span><div class="rp-row-body"><span class="rp-num"><span class="rp-num-box"><button type="button" class="rp-step" data-step="-1" aria-label="1つ減らす">−</button><span class="px-v" style="--n: 1.6ch;"><input type="number" id="rp-uniform" value="1" min="0" step="1" inputmode="numeric" placeholder="" style=""><span class="rp-num-unit">点</span></span><button type="button" class="rp-step" data-step="1" aria-label="1つ増やす">＋</button></span></span></div></div>
+            <div class="rp-adv-in"><div class="rp-row"><span class="rp-row-label">連続正解</span><div class="rp-row-body"><div style="display:flex; gap:6px; flex-wrap:wrap;"><span class="rp-num"><span class="rp-num-box"><button type="button" class="rp-step" data-step="-1" aria-label="1つ減らす">−</button><span class="px-v"><input type="number" id="rp-streak" value="" min="0" step="1" inputmode="numeric" placeholder="なし" data-zero="1" style=""><span class="rp-num-unit">点</span></span><button type="button" class="rp-step" data-step="1" aria-label="1つ増やす">＋</button></span></span></div></div></div><div class="rp-row"><span class="rp-row-label">全問正解</span><div class="rp-row-body"><span class="rp-num"><span class="rp-num-box"><button type="button" class="rp-step" data-step="-1" aria-label="1つ減らす">−</button><span class="px-v"><input type="number" id="rp-allcor" value="" min="0" step="1" inputmode="numeric" placeholder="なし" data-zero="1" style=""><span class="rp-num-unit">点</span></span><button type="button" class="rp-step" data-step="1" aria-label="1つ増やす">＋</button></span></span></div></div></div><div class="rp-host-pts"><div class="rp-row px-wide"><span class="rp-row-label">その場の点</span><div class="rp-row-body"><select id="rp-host-on" style="width:100%; margin:0; padding:6px 8px; background:#1b1b20; border:1px solid #3a3a42; border-radius:8px; color:#fff; font-size:var(--fs-sm);" class="seg-src"><option value="off" selected="">なし</option><option value="on">札を出す</option></select><div class="rp-tiles rp-seg" data-n="2"><button type="button" class="rp-tile on"><span class="rp-tile-label">なし</span></button><button type="button" class="rp-tile"><span class="rp-tile-label">札を出す</span></button></div></div></div></div></div>
+                        </div><div id="creator-rules-sub-win" class="" data-rp-sec="win"><div class="rp-sec-head">勝敗</div>
+                            <div id="creator-inline-gametype">
+            
+            <div class="rp-row"><span class="rp-row-label">勝利条件</span><div class="rp-row-body"><button type="button" class="rp-pick"><span>得点制</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button><div class="rp-tiles rp-pick-list" data-n="3">
+            <button type="button" class="rp-tile on" data-rp="gameType" data-val="score" title="">
+                <span class="rp-tile-label">得点制</span>
+                
+            </button>
+            <button type="button" class="rp-tile " data-rp="gameType" data-val="survival" title="">
+                <span class="rp-tile-label">サバイバル</span>
+                
+            </button>
+            <button type="button" class="rp-tile " data-rp="gameType" data-val="winthrough" title="">
+                <span class="rp-tile-label">勝ち抜け</span>
+                
+            </button></div></div></div>
+            
+            <div class="rp-adv-in"><div class="rp-row"><span class="rp-row-label">1位同点</span><div class="rp-row-body"><select id="rp-tie" style="width:100%; margin:0; padding:6px 8px; background:#1b1b20; border:1px solid #3a3a42; border-radius:8px; color:#fff; font-size:var(--fs-sm);" class="seg-src"><option value="none" selected="">同順位</option><option value="sudden">サドンデス</option></select><div class="rp-tiles rp-seg" data-n="2"><button type="button" class="rp-tile on"><span class="rp-tile-label">同順位</span></button><button type="button" class="rp-tile"><span class="rp-tile-label">サドンデス</span></button></div></div></div>
+            
+            </div></div>
+                        </div><div id="creator-rules-sub-show" data-rp-sec="show"><div class="rp-sec-head">見せ方</div><div id="rp-sec-show"><div class="rp-row px-wide"><span class="rp-row-label">解答者の画面</span><div class="rp-row-body"><select id="rp-score-view" style="width:100%; margin:0; padding:6px 8px; background:#1b1b20; border:1px solid #3a3a42; border-radius:8px; color:#fff; font-size:var(--fs-sm);" class="seg-src"><option value="score" selected="">得点のみ</option><option value="score_rank">得点と順位</option><option value="none">なし</option></select><button type="button" class="rp-pick"><span>得点のみ</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button></div></div></div></div>
+                        
+                        <!-- 誤答時処理 — 早押しの誤答時の問題/誤答者の扱い
+                             （App.Config.renderInlineModeChooser が中身を入れる） -->
+                        
+                        
+                        
+                        
+                    <div id="creator-rules-sub-board" data-rp-sec="" class="hidden"><div class="rp-sec-head"></div><div id="rp-sec-board"></div></div><div id="creator-rules-sub-reveal" data-rp-sec="" class="hidden"><div class="rp-sec-head"></div><div id="rp-sec-reveal"></div></div></div>
+                </div></div>
+            </aside>
