@@ -6,7 +6,7 @@ const { OUT, launch, open, goStep } = require('./open_lib.js');
 const NEAR = { type: 'free_written', q: '東京タワーの高さは？（m）', correct: ['333'] }, DATE = { type: 'free_written', q: 'クリスマスは？', correct: ['12月25日'] };
 const MOST = { type: 'choice', q: '海に面していない県は？', c: ['長野', '静岡', '埼玉', '千葉', '奈良', '岐阜'], correct: [0, 2, 4, 5], multiCorrect: true, shuffle: false };
 const ORAL = { type: 'free_oral', q: '日本一高い山は？', correct: ['富士山'] }, ASSOC = { type: 'assoc_oral', q: 'これは何？', c: ['黄色い', '細長い', '猿が好き'], correct: ['バナナ'] };
-const near = { mode: 'normal', nearPin: true, scoreType: 'uniform', uniformPts: 10 }, most = { mode: 'normal', scoreType: 'uniform', uniformPts: 10, wrongDeduct: 3 }, give = { mode: 'buzz', scoreType: 'uniform', uniformPts: 10, buzzPenalty: 'none' };
+const near = { mode: 'normal', nearPin: true, scoreType: 'uniform', uniformPts: 10 }, most = { mode: 'normal', scoreType: 'uniform', uniformPts: 10, wrongDeduct: 3 }, give = { mode: 'buzz', buzzV: 2, scoreType: 'uniform', uniformPts: 10, buzzPenalty: 'none' };
 // [名前, 設定, 問題, 人（名前: 答え か 誤答する順）, 点, 解答者の画面に出る字, モニターに出る字]
 const CASES = [
   ['near', { ...near, nearOver: 'out' }, NEAR, { 赤: '334', 青: '300', 緑: '250' }, [0, 10, 0], [/失格・差1/, /差33.*\+10/, /^(?!.*失格).*差83/], /1位青300差 332位緑250差 83失格赤334差 1/],
@@ -16,7 +16,7 @@ const CASES = [
   ['most', { ...most, multiMost: true }, MOST, { 赤: [0, 2, 4], 青: [0, 2], 緑: [0, 2, 4, 5, 1] }, [10, 0, -3], [/正解.*\+10/, /2個正解\+0/, /不正解−3/], /正解者赤\+10.*正解の数赤3青2/],
   ['most 同じ数', { ...most, multiMost: true }, MOST, { 赤: [0, 2], 青: [4, 5], 緑: [1] }, [0, 0, -3], [/2個正解\+0/, /2個正解\+0/, /不正解−3/], /^(?!.*正解者).*正解の数赤2青2/],
   ['most なし', most, MOST, { 赤: [0, 2, 4, 5], 青: [0, 2] }, [10, -3], [/正解.*\+10/, /不正解−3/], /^(?!.*正解の数).*正解者赤\+10/],
-  ['give', { ...give, wrongGive: 2 }, ORAL, ['赤', '赤'], [0, 10], [/./, /./], /相手に点青\+10/, true],
+  ['give', { ...give, wrongGive: 2 }, ORAL, ['赤', '赤'], [0, 10], [/不正解/, /\+10/], /相手に点青\+10/, true],
   ['give 1回ずつ', { ...give, wrongGive: 2 }, ORAL, ['赤', '青'], [0, 0], null, null, false],
   ['give 3人', { ...give, wrongGive: 2 }, ORAL, ['赤', '青', '赤', '青'], [0, 0, 10], null, /相手に点緑\+10/, true],
   ['give 答え直しなし', { ...give, buzzPenalty: 'otetski', wrongGive: 2 }, ORAL, ['青'], [10, 0], null, /相手に点赤\+10/, true],
@@ -63,7 +63,7 @@ const only = (process.env.VR_ONLY || '').split(',').filter(Boolean);
       if (Object.values(ps).some(x => x.ptsGift && (x.streak || x.lastResult === 'win'))) say('相手に入った点が正解に数えられた');
       const txt = (id, s) => p.evaluate(([id, s]) => { const f = document.getElementById(id); return [...f.contentDocument.querySelectorAll(s)].filter(e => e.offsetParent || e.getClientRects().length).map(e => e.textContent).join('').replace(/\s+/g, ' '); }, [id, s]);
       if (mon) { const t = (await txt('vr-m', '.rv-who, .vn-row')).replace(/ (?=\d+位|失格)/g, '').replace(/(位|失格) /g, '$1').replace(/([赤青緑]) /g, '$1').replace(/ (?=\d*[赤青緑+])/g, ''); if (!mon.test(t.replace(/(\d) 差/g, '$1差'))) say(`モニター「${t}」に ${mon} が無い`); }
-      for (let i = 0; pl && i < ids.length; i++) { const t = await txt(`vr-p${i}`, '.result-judge'); if (!buzz && !pl[i].test(t.replace(/\s/g, ''))) say(`${ids[i]}のスマホ「${t}」に ${pl[i]} が無い`); }
+      for (let i = 0; pl && i < ids.length; i++) { const t = await txt(`vr-p${i}`, '.result-judge'); if (!pl[i].test(t.replace(/\s/g, ''))) say(`${ids[i]}のスマホ「${t}」に ${pl[i]} が無い`); }
       await shot('', 'host'); await shot('vr-m', 'monitor'); for (let i = 0; i < ids.length; i++) await shot(`vr-p${i}`, `player${i}`);
       // 次の問題へ行ったら、相手に入れた印は残らない
       if (ends) { for (let i = 0; i < 6 && !(await step() === 2); i++) { await p.evaluate(() => { document.getElementById('console-btn-phase-main').click(); }); await p.waitForTimeout(700); } if (await db('status/gaveTo')) say('次の問題にも「相手に点」が残る'); }

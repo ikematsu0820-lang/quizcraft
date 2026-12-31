@@ -38,11 +38,11 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
       window.App.Dashboard._folder = '早押し'; window.App.Dashboard.openSavedItems();
     });
     await p.waitForTimeout(700);
-    const bar = await row(p, '#dash-folder-bar button');
+    const bar = await row(p, '#sv-bar button');
     await p.screenshot({ path: `${OUT}/one-gold-${W}-folder.png` });
     await p.evaluate(() => { document.querySelector('.sp-pick').click(); document.querySelector('#dash-set-list .dash-list-item').click(); });
     await p.waitForTimeout(200);
-    const pick = (await row(p, '#sp-bar button')).replace(/^\d+つ/, ''); // 下のボタンの数は変わってもよい
+    const pick = (await row(p, '#sv-bar button')).replace(/^\d+つ/, ''); // 下のボタンの数は変わってもよい
     // セットのメニュー・みんなのセット・メニューの大きな2つ
     await p.evaluate(() => { document.querySelector('.sp-pick').click(); document.querySelector('#dash-set-list .dash-list-item').click(); }); await p.waitForTimeout(500);
     const menu = await row(p, '#item-menu-modal .im-box button:not(.im-close, .im-danger)');

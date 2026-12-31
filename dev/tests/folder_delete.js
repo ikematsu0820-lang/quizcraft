@@ -56,6 +56,7 @@ const seed = () => {
     const text = (s) => E((s) => { const x = [...document.querySelectorAll(s)].filter(e => e.getClientRects().length && !e.closest('.sh-out')).pop(); return x ? x.innerText.replace(/\s*\n\s*/g, ' / ') : ''; }, s);
     const tap = async (l) => { ok(`「${l}」がある`, await E((l) => { const x = [...document.querySelectorAll('button')].filter(x => x.offsetParent && !x.closest('.sh-out') && x.textContent.trim() === l).pop(); if (x) x.click(); return !!x; }, l)); await W8(450); };
     const rows = () => E(() => [...document.querySelectorAll('#dash-set-list :is(.df-name, .item-title)')].map(e => e.textContent).join(','));
+    const menu = async (l) => { await E(() => document.querySelector('#sv-bar .sv-more').click()); await W8(450); await tap(l); }; // 下の帯の「…」の中
     const title = () => text('#saved-items-view .view-header h3');
     const F = '2026年年末クイズ用', IN = ['a', 'b', 'c'];
     const undo = async () => { await E(() => document.querySelector('#sv-undo button').click()); await W8(450); };
@@ -64,7 +65,7 @@ const seed = () => {
     await start(F);
     const before = await all();
     await shot('1-フォルダの中');
-    await tap('フォルダを削除');
+    await menu('フォルダを削除');
     ok('確かめの文', await text('.qd-box') === `「${F}」を削除 / 中のフォルダ1つ・3セットも消えます / 「みんなのセット」からも1セット消えます / フォルダと3セットを削除 / フォルダだけ削除（セットは残す） / やめる`, await text('.qd-box'));
     ok('ボタンの字が切れない', await E(() => [...document.querySelectorAll('.qd-box *')].every(e => e.scrollWidth <= e.clientWidth + 1 || getComputedStyle(e).display === 'inline')));
     ok('確かめの文が途中で折れない', await E(() => { const m = document.querySelector('.qd-msg'); return Math.round(m.getBoundingClientRect().height / parseFloat(getComputedStyle(m).lineHeight)) === 2; }));
@@ -73,7 +74,7 @@ const seed = () => {
     ok('やめる: 何も変わらない', !same(before, await all()), same(before, await all()));
 
     // 全部消す: 中の3セットが、どこにも残らない。ほかは番組も含めて前のまま。書き込みは1回
-    await tap('フォルダを削除'); await E(() => { window.__fakeDbLog = []; });
+    await menu('フォルダを削除'); await E(() => { window.__fakeDbLog = []; });
     await tap('フォルダと3セットを削除');
     let now = await all();
     ok('中のセットが残っていない', !keysOf(now, IN).length, keysOf(now, IN).join());
@@ -87,7 +88,7 @@ const seed = () => {
     ok('元に戻す: 見ていたフォルダへ', await title() === F && await rows() === '予選,都道府県クイズ,早押しの部', `${await title()} ${await rows()}`);
 
     // フォルダだけ: セットは1つ上へ（中のフォルダは残る）
-    await tap('フォルダを削除'); await tap('フォルダだけ削除（セットは残す）');
+    await menu('フォルダを削除'); await tap('フォルダだけ削除（セットは残す）');
     ok('フォルダだけ', await E(() => ['a', 'b', 'c', 'f'].map(k => ['saved_sets', 'saved_sets_meta'].map(r => __fakeDb._get(`${r}/U1/${k}/folder`) || '-').join('=')).join()) === '-=-,-=-,予選=予選,2026年年末クイズ用2=2026年年末クイズ用2' && await title() === '保存したセット', await title());
 
     // 一覧から左へずらして「削除」→ 同じシート。やめると行が閉じる
@@ -108,7 +109,7 @@ const seed = () => {
       ok('やめると行が閉じる', await E(() => !document.querySelector('.item-open')) && !same(before, await all()));
     }
     // 公開中が無く、中のフォルダも無い時は1行だけ。何個か選んでいる間は「削除」を出さず、行も動かない
-    await start('練習'); await tap('フォルダを削除');
+    await start('練習'); await menu('フォルダを削除');
     ok('短い文', await text('.qd-msg') === '中の1セットも消えます', await text('.qd-msg')); await tap('やめる');
     await start(); const pos = () => E(() => [...document.querySelectorAll('.dash-folder > .item-slide > *')].map(e => { const r = e.getBoundingClientRect(); return `${Math.round(r.left)},${Math.round(r.top)}`; }).join(' '));
     const p0 = await pos(); await E(() => App.SetPick.toggle()); await W8(150);
@@ -116,23 +117,23 @@ const seed = () => {
 
     // 別の端末: 開いた後に足した物は数に入る。確かめの後に足した物は消えない（フォルダも残る）
     const add = (k) => E(([k, f]) => { const s = { title: k, folder: f, createdAt: 1, questions: [{ type: 'free_oral', q: 'Q', correct: ['A'] }] }; __fakeDb.ref(`saved_sets/U1/${k}`).set(s); __fakeDb.ref(`saved_sets_meta/U1/${k}`).set({ title: k, folder: f, qCount: 1 }); }, [k, F]);
-    await start(F); await add('x1'); await tap('フォルダを削除');
+    await start(F); await add('x1'); await menu('フォルダを削除');
     ok('足した物も数に', /4セットも消えます/.test(await text('.qd-msg')), await text('.qd-msg'));
     await add('x2'); await tap('フォルダと4セットを削除'); now = await all();
     ok('数に入れた物だけ消える', !keysOf(now, IN.concat('x1')).length && keysOf(now, ['x2']).length === 2 && await title() === '保存したセット' && /2026年年末クイズ用,/.test(await rows()), await rows());
 
     // 書き込みの失敗: 何も消えない。戻す時の失敗: もう一度押すと戻る
     const breakDb = () => E(() => { const db = window.db, ref = db.ref; db.ref = function (x) { const r = ref.apply(this, arguments); if (!x) r.update = () => Promise.reject(new Error('PERMISSION_DENIED')); return r; }; window.__fix = () => { db.ref = ref; }; });
-    await start(F); await breakDb(); await tap('フォルダを削除'); await tap('フォルダと3セットを削除');
+    await start(F); await breakDb(); await menu('フォルダを削除'); await tap('フォルダと3セットを削除');
     ok('失敗: 何も消えない', !same(before, await all()) && await rows() === '予選,都道府県クイズ,早押しの部' && /削除できませんでした/.test(await E(() => document.getElementById('toast-container').textContent)), await rows());
-    await E(() => __fix()); await tap('フォルダを削除'); await tap('フォルダと3セットを削除');
+    await E(() => __fix()); await menu('フォルダを削除'); await tap('フォルダと3セットを削除');
     await breakDb(); await undo(); ok('戻す失敗: 帯が残る', /3件がまだ消えたまま/.test(await text('#sv-undo')), await text('#sv-undo'));
     await E(() => __fix()); await undo(); ok('もう一度で戻る', !same(before, await all(), ['public_sets_meta/U1_a']), same(before, await all()));
     // 大きい時は分けて戻す（1セットは分けない）
-    await tap('フォルダを削除'); await tap('フォルダと3セットを削除'); await E(() => { App.Dashboard.PUT_MAX = 10; __fakeDbLog = []; }); await undo();
+    await menu('フォルダを削除'); await tap('フォルダと3セットを削除'); await E(() => { App.Dashboard.PUT_MAX = 10; __fakeDbLog = []; }); await undo();
     ok('分けて戻す', !same(before, await all(), ['public_sets_meta/U1_a']) && await E(() => __fakeDbLog.map(x => x.keys.length).join()) === '4,2,2', await E(() => JSON.stringify(__fakeDbLog)));
     // 通信切れ
-    await start(F); await E(() => __fakeDb.ref('.info/connected').set(false)); await tap('フォルダを削除');
+    await start(F); await E(() => __fakeDb.ref('.info/connected').set(false)); await menu('フォルダを削除');
     ok('通信切れ', !(await text('.qd-box')) && /通信が切れています/.test(await E(() => document.getElementById('toast-container').textContent)));
     await E(() => __fakeDb.ref('.info/connected').set(null));
 
