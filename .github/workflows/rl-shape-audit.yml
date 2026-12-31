@@ -1,0 +1,38 @@
+name: RL shape audit
+on:
+  push:
+    branches: ['claude/audit-roulette*']
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y fonts-noto-cjk >/dev/null
+      - env:
+          PLAYWRIGHT: playwright
+        run: |
+          mkdir -p dev/tests/out/log
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          sleep 1
+          cat > /tmp/list <<'L'
+          N=1 node dev/tests/note_fit.js
+          N=2 node dev/tests/note_fit.js
+          N=3 node dev/tests/note_fit.js
+          N=4 node dev/tests/note_fit.js
+          L
+          sed 's/^ *//' /tmp/list | grep . | xargs -P 4 -d '\n' -I{} bash -c 'n=$(echo "{}" | tr -c "a-zA-Z0-9_\n" "-"); timeout 400 env {} > "dev/tests/out/log/$n.txt" 2>&1; echo "exit $? {}" >> dev/tests/out/log/_all.txt' || true
+      - run: |
+          mkdir -p rlout && cp -r dev/tests/out/. rlout/
+          git config user.name "rl-audit" && git config user.email "rl-audit@users.noreply.github.com"
+          git checkout --orphan "rlout-${GITHUB_SHA::7}"
+          git rm -rq --cached . && git add rlout && git commit -qm "rl audit ${GITHUB_SHA::7}"
+          git push -q origin "HEAD:refs/heads/claude/out-rl-${GITHUB_SHA::7}"
