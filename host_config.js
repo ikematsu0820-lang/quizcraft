@@ -186,7 +186,7 @@ App.Config = {
                 + `<div class="rp-tiles" data-n="2">${tile('single', '1回', single)}${tile('multiple', '複数回', !single)}</div>`;
             const oneTap = conf.oneTapSubmit !== false;
             const advTap = `
-                <label style="display:flex; align-items:center; gap:8px; margin-top:12px; color:#c9c9cf; font-size:0.8em; cursor:pointer;">
+                <label class="cfg-tap">
                     <input type="checkbox" id="config-one-tap" ${oneTap ? 'checked' : ''} style="width:auto; height:auto; min-height:0; margin:0;">タップで確定
                 </label>`;
             return `<p class="rule-basic-note">全員が手元の端末で同時に答えます。</p>${this.advancedBlock('normal', adv + advTap)}`;
@@ -761,7 +761,7 @@ App.Config = {
             const pts = Array.from({ length: n }, (_, i) => (saved[i] !== undefined ? saved[i] : n - i));
             conf.hintPts = pts;
             html = pts.map((p, i) => `
-                <div style="display:flex; align-items:center; gap:10px; margin-bottom:6px;">
+                <div class="cfg-hint-row">
                     <span class="cfg-hint-lbl">ヒント${i + 1}</span>
                     <input type="number" class="hint-pt-input" data-index="${i}" style="width:65px; text-align:center; padding:8px; background:#2a2a30; border:none; color:#fff; border-radius:6px;" value="${p}" min="0">
                     <span style="color:#aaa; font-size:0.85em;">点</span>

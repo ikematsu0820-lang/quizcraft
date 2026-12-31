@@ -12,7 +12,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   h.on('pageerror', e => console.log('ERR', e.message));
   await ctx.route(/gstatic|googleapis\.com\/(?!css)|jsdelivr/, r => r.abort());
   await h.goto(APP); await h.waitForTimeout(800);
-  await h.evaluate(() => { window.open = () => null; window.App.State.currentShowId = 'S'; window.App.Studio.quickStart({ title: 'なんとかクイズ', config: { mode: 'buzz', playerGuide: '分かったら PUSH! を押して、口で答えます。正解すると1点。最高得点で勝利。' }, questions: [{ type: 'free_oral', q: 'Q', correct: ['A'] }] }); });
+  await h.evaluate(() => { window.open = () => null; window.App.State.currentShowId = 'S'; window.App.Studio.quickStart({ title: 'なんとかクイズ', config: { mode: 'buzz' }, questions: [{ type: 'free_oral', q: 'Q', correct: ['A'] }] }); });
   await h.waitForTimeout(1500);
   const code = await h.evaluate(() => window.App.State.currentRoomId);
   // 部屋コードを長いテストの形に（はみ出しの確認）

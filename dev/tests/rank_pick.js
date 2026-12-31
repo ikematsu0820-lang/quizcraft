@@ -99,7 +99,7 @@ const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isM
     await p.evaluate(() => { const s = document.getElementById('rp-part'); if (s) { s.value = 'per'; s.dispatchEvent(new Event('change')); } }); await p.waitForTimeout(300);
     console.log('rules2', await txt());
     console.log('conf', await p.evaluate(() => { const c = window.App.Data.currentConfig; return JSON.stringify({ mode: c.mode, rpBy: c.rpBy, rpPart: c.rpPart }); }));
-    console.log('desc', await p.evaluate(() => window.App.RuleEngine.describe(window.App.Data.currentConfig, window.App.Creator.effectiveQuestionsForRestrictions())));
+    console.log('desc', await p.evaluate(() => JSON.stringify(window.App.RuleCard.build(window.App.Data.currentConfig, window.App.Creator.effectiveQuestionsForRestrictions()))));
     console.log('hostmiss', await p.evaluate(() => JSON.stringify([window.App.QuizCheck.missing({ type: 'sort', rp: 'order', q: 'x', c: ['a', 'b', 'c'], correct: '' }), window.App.QuizCheck.missing({ type: 'sort', rp: 'hb', q: 'x', c: ['a', 'b', 'c'], correct: '' })])));
     await p.screenshot({ path: `${OUT}/rank-rules-host.png`, fullPage: true });
     // 本番で当たりを入れる（上の順位から選ぶ）

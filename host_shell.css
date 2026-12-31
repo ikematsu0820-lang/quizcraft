@@ -705,7 +705,7 @@
 #host-control-view .hc-hint.hidden { display: none; }
 /* パネル: 盤を遊んでいる間は進行ボタンを出さない（「このボードを終える」は「…」の中） */
 #host-control-view.pb-play #console-btn-phase-main { display: none; }
-#host-control-view.pb-play .studio-bottom-bar:not(:has(.hc-judge:not(.hidden))) { padding-top: 0; padding-bottom: 0; }
+#host-control-view.pb-play .studio-bottom-bar:not(:has(.hc-judge:not(.hidden), .hc-pts:not(.hidden))) { padding-top: 0; padding-bottom: 0; }
 
 /* スマホ: 上の帯は1段（第○問・参加者・…）。部屋コードは参加者のページ、メニューに戻るは「…」の中 */
 @media (max-width: 767px) {
@@ -732,3 +732,18 @@
     #host-control-view:not(.hl-before) .simple-studio-header > .header-back-btn { order: 5; margin-left: 0; }
     #host-control-view:not(.hl-before) .simple-studio-controls > .hc-clock { order: 6; flex: 0 0 100%; margin: 0 0 8px; padding: 0 12px 0 16px; }
 }
+
+/* 「？」— 今の問題の配点とルール（rule_card.js 2026-12-31 持ち主）。配点は大きな数のマス、ルールは名前と値の行。今の段は薄い金 */
+.rc-pts { display: grid; grid-template-columns: repeat(var(--rc-n, 3), minmax(0, 1fr)); gap: 6px; margin: 12px 0 0; }
+.rc-pts + .rc-pts { margin-top: 6px; }
+.rc-pt { display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 0; min-height: 60px; padding: 8px 10px; box-sizing: border-box; border-radius: 8px; background: var(--qc-s2); }
+.rc-pt span { color: var(--qc-sub); font-size: var(--fs-xs); line-height: 1.3; }
+.rc-pt b { color: var(--qc-text); font-size: var(--fs-lg); font-weight: 500; line-height: 1.3; }
+.rc-pt.rc-word b { font-size: var(--fs-md); }
+.rc-pt.on { background: var(--qc-accent-soft); }
+.rc-pt.on :is(span, b) { color: var(--qc-accent); }
+.rc-head { margin: 20px 0 4px; color: var(--qc-sub); font-size: var(--fs-xs); }
+.rc-rules { margin: 0; }
+.rc-rules > div { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 7px 0; font-size: var(--fs-sm); line-height: 1.4; }
+.rc-rules dt { flex: 0 0 auto; color: var(--qc-sub); }
+.rc-rules dd { margin: 0; min-width: 0; text-align: right; color: var(--qc-text); }
