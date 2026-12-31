@@ -1,0 +1,37 @@
+# 作業用（dev・main には入れない）
+name: ax audit
+on:
+  push:
+    branches: ['claude/audit-ax*']
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        t: [versus_rules, ax_shots, rule_card, near_pin, scene_match]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - env:
+          PLAYWRIGHT: playwright
+          SHOT: ${{ matrix.t == 'versus_rules' && '1' || '' }}
+          ONLY: 数字予想 超えたら失格,択一 正解の数で競う,num_group,choice
+        run: |
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          sleep 1; rm -rf dev/tests/out; mkdir -p dev/tests/out axout
+          [ -z "$SHOT" ] && unset SHOT
+          (time timeout 420 node dev/tests/${{ matrix.t }}.js) > axout/${{ matrix.t }}.txt 2>&1 || echo "EXIT $?" >> axout/${{ matrix.t }}.txt
+          tail -n 40 axout/${{ matrix.t }}.txt; cp dev/tests/out/{ax-,versus-}*.png axout/ 2>/dev/null || true
+          git config user.name "ax-audit" && git config user.email "ax-audit@users.noreply.github.com"
+          git checkout --orphan "axout-${GITHUB_SHA::7}"
+          git rm -rq --cached . && git add -f axout && git commit -qm "ax audit ${GITHUB_SHA::7}"
+          git push -q origin "HEAD:refs/heads/claude/out-ax-${GITHUB_SHA::7}-${{ matrix.t }}"
