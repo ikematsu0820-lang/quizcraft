@@ -134,13 +134,14 @@ const FLOW = {
         App.Creator.loadSet('k', (await window.__fakeDb.ref('saved_sets/S/k').once('value')).val());
       }, [conf, qs]);
       await p.waitForTimeout(700);
-      await p.evaluate(() => { App.Ui.showView(App.Ui.views.creator); App.Creator.edit(0); }); await p.waitForTimeout(500);
+      await p.evaluate(() => { App.Ui.showView(App.Ui.views.creator); App.Creator.edit(0); document.querySelector('.cp-tab[data-cp-panel="design"]').click(); App.Creator.setPreviewSlide('answer'); }); await p.waitForTimeout(600);
       return row();
     };
     const row = () => p.evaluate(() => {
       const box = document.createElement('div'); App.Reveal.renderDesign(box, App.Data.currentConfig); window.__box = box;
       const T = (k) => [...box.querySelectorAll(`[data-rp="rv-${k}"]`)].filter(b => !b.closest('[style*="hidden"]')).map(b => b.textContent.trim() + (b.classList.contains('on') ? '*' : '')).join('/');
       const tab = document.querySelector('[data-preview-slide="note"]');
+      (window.__tabX = window.__tabX || []).push(Math.round(document.querySelector('[data-preview-slide="answer"]')?.getBoundingClientRect().left || 0));
       return [T('rvNote'), T('rvNoteSize'), tab ? '場面あり' : ''].filter(Boolean).join(' ');
     });
     const pick = async (k, v) => { await p.evaluate(([k, v]) => window.__box.querySelector(`[data-rp="rv-${k}"][data-val="${v}"]`).click(), [k, v]); return row(); };
@@ -148,6 +149,9 @@ const FLOW = {
     await want('新しいセット', await load({ mode: 'buzz' }, [free]), '一緒に*/次の画面/なし 中/大*');
     await want('次の画面を選ぶ', await pick('rvNote', 'next'), '一緒に/次の画面*/なし 場面あり');
     await want('一緒に戻す', await pick('rvNote', 'on'), '一緒に*/次の画面/なし 中/大*');
+    const xs = await p.evaluate(() => window.__tabX); // 選び直しても、場面の並びは動かない
+    if (process.env.DIAG) console.log('場面の位置', xs.join(' '));
+    if (!xs[0] || new Set(xs).size !== 1) ng.push(`場面の並びが動く: ${xs.join(' ')}`);
     await want('前の特大', await load({ mode: 'buzz', rvNote: 'on', rvNoteSize: 'xl' }, [free]), '一緒に*/次の画面/なし 中/大/特大*');
     await want('特大から中', await pick('rvNoteSize', 'm'), '一緒に*/次の画面/なし 中*/大');
     await want('前のなし', await load({ mode: 'buzz', rvNote: 'off' }, [free]), '一緒に/次の画面/なし*');

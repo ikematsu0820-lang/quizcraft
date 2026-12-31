@@ -2614,11 +2614,11 @@ window.App.Creator = {
         const list = MS.scenes(src, src.at), key = JSON.stringify(list.map(x => [x.k, x.t]));
         if (box._key !== key) {
             box._key = key;
-            box.classList.toggle('many', list.length > 5); // 項目の多い形式（競馬・ジャンル×点）は詰めて2段に収める
+            const slot = list.some(x => x.k === 'answer') && !list.some(x => x.k === 'note'); // 解説の出し方を選び直しても、ほかの場面がずれないように、「解説」の場所は空けておく
+            box.classList.toggle('many', list.length + slot > 5); // 項目の多い形式（競馬・ジャンル×点）は詰めて2段に収める
             const css = 'padding:3px var(--slide-pad, 8px); font-size:var(--fs-sm); font-weight:400; border:none; cursor:pointer;';
             box.innerHTML = list.map(x => `<button type="button" data-preview-slide="${x.k}" style="${css}">${x.t}</button>`).join('')
-                // 解説の出し方を選び直しても、ほかの場面がずれないように、「解説」の場所は空けておく
-                + (list.some(x => x.k === 'answer') && !list.some(x => x.k === 'note') ? `<button type="button" tabindex="-1" aria-hidden="true" style="${css} visibility:hidden;">解説</button>` : '');
+                + (slot ? `<button type="button" tabindex="-1" aria-hidden="true" style="${css} visibility:hidden;">解説</button>` : '');
         }
         document.querySelectorAll('#creator-preview-slide-tabs [data-preview-slide]').forEach(btn => {
             const on = btn.dataset.previewSlide === this.previewSlide;
