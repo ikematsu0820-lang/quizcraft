@@ -1,0 +1,58 @@
+形式 15
+free | タイトル・第○問・問題・正解
+num_group | タイトル・第○問・問題・解答・正解
+card_game | タイトル・第○問・問題・カード・正解・セーフ
+free 順番 | タイトル・第○問・問題・正解
+rank_hb | タイトル・第○問・問題・解答・正解
+choice 順番 | タイトル・第○問・問題・正解
+assoc 順番 | タイトル・第○問・問題・ヒント・正解
+panel 見出しだけ | タイトル・第○問・パネル・正解・残りの答え
+前の多答の一覧 | タイトル・第○問・パネル・正解・残りの答え
+slideshow 順番 | タイトル・第○問・問題・正解
+解答を出さない | タイトル・第○問・問題・正解
+NG card_game: 「タイトル」と同じ画面が本番に無い（違う所 step: "standby" ⇔ "reveal_q_num"）
+NG card_game: 「第○問」と同じ画面が本番に無い（違う所 step: "reveal_q_num" ⇔ "standby"）
+NG card_game: 「問題」と同じ画面が本番に無い（違う所 step: "reveal_q" ⇔ "standby"）
+NG card_game: 「カード」と同じ画面が本番に無い（違う所 step: "reveal_q" ⇔ "standby"）
+NG card_game: 「正解」と同じ画面が本番に無い（違う所 step: "reveal_correct" ⇔ "standby"）
+NG card_game: 「セーフ」と同じ画面が本番に無い（違う所 step: "reveal_player" ⇔ "standby"）
+NG free 順番: 「タイトル」と同じ画面が本番に無い（違う所 step: "standby" ⇔ "reveal_q_num"）
+NG free 順番: 「第○問」と同じ画面が本番に無い（違う所 step: "reveal_q_num" ⇔ "standby"）
+NG free 順番: 「問題」と同じ画面が本番に無い（違う所 step: "reveal_q" ⇔ "standby"）
+NG free 順番: 「正解」と同じ画面が本番に無い（違う所 step: "reveal_correct" ⇔ "standby"）
+NG choice 順番: 「タイトル」と同じ画面が本番に無い（違う所 step: "standby" ⇔ "reveal_q_num"）
+NG choice 順番: 「第○問」と同じ画面が本番に無い（違う所 step: "reveal_q_num" ⇔ "standby"）
+NG choice 順番: 「問題」と同じ画面が本番に無い（違う所 step: "reveal_q" ⇔ "standby"）
+NG choice 順番: 「正解」と同じ画面が本番に無い（違う所 step: "reveal_correct" ⇔ "standby"）
+NG assoc 順番: 「タイトル」と同じ画面が本番に無い（違う所 step: "standby" ⇔ "reveal_q_num"）
+NG assoc 順番: 「第○問」と同じ画面が本番に無い（違う所 step: "reveal_q_num" ⇔ "standby"）
+NG assoc 順番: 「問題」と同じ画面が本番に無い（違う所 step: "reveal_q" ⇔ "standby"）
+NG assoc 順番: 「ヒント」と同じ画面が本番に無い（違う所 step: "reveal_q" ⇔ "standby"）
+NG assoc 順番: 「正解」と同じ画面が本番に無い（違う所 step: "reveal_correct" ⇔ "standby"）
+NG panel 見出しだけ: 「正解」の正解した人が違う（s1 ⇔ ）
+NG panel 見出しだけ: 「残りの答え」の正解した人が違う（s1 ⇔ ）
+NG 前の多答の一覧: 「正解」の正解した人が違う（s1 ⇔ ）
+NG 前の多答の一覧: 「残りの答え」の正解した人が違う（s1 ⇔ ）
+NG slideshow 順番: 「タイトル」と同じ画面が本番に無い（違う所 step: "standby" ⇔ "reveal_q_num"）
+NG slideshow 順番: 「第○問」と同じ画面が本番に無い（違う所 step: "reveal_q_num" ⇔ "standby"）
+NG slideshow 順番: 「問題」と同じ画面が本番に無い（違う所 step: "reveal_q" ⇔ "standby"）
+NG slideshow 順番: 「正解」と同じ画面が本番に無い（違う所 step: "reveal_correct" ⇔ "standby"）
+scene match NG 27
+important: 1670（上限 1670）
+sizeOff: 89（上限 89）
+heavy: 104（上限 104）
+universal: 9（上限 9）
+sheetOnly: 0（上限 0）
+popup: 0（上限 0）
+emoji: 0（上限 0）
+oldWord: 0（上限 0）
+please: 38（上限 38）
+can: 2（上限 2）
+polite: 46（上限 46）
+long: 19（上限 20）
+lineBtn: 59（上限 59）
+dashed: 10（上限 10）
+leftLine: 0（上限 0）
+grad: 64（上限 64）
+dupSel: 96（上限 96）
+減った。node dev/tests/ui_guard.js --write で上限を下げる
