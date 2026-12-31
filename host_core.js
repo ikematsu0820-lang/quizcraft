@@ -212,10 +212,20 @@ window.App.Ui = {
         }
         if (target) {
             target.classList.remove('hidden');
-            window.scrollTo(0, 0);
+            this.toTop(target);
             if (target.id === 'host-login-view') document.documentElement.classList.remove('qc-direct'); // 戻ってきた時は見せる
             this.setTabTitle(target.id);
         }
+    },
+
+    // 画面の一番上へ。一覧の5つの画面（.view-fixed）はページではなく見出しの下（.view-body）が動く
+    toTop: function (view) {
+        window.scrollTo(0, 0);
+        const body = view && view.querySelector(':scope > .view-body');
+        if (!body) return;
+        body.scrollTop = 0;
+        // PCのキー（スペース・矢印・PageDown）でそのまま動かせるように
+        if (window.App.Device && window.App.Device.isPC()) { body.tabIndex = -1; body.focus({ preventScroll: true }); }
     },
 
     // タブの名前を画面ごとに（出題用とモニター用のタブが同じ名前で見分けられなかった）
@@ -1217,7 +1227,7 @@ window.App.Dashboard = {
                     row.type = 'button';
                     row.className = 'dash-folder';
                     row.innerHTML = `${window.App.Icons.svg('folder', 22)}<span class="df-name">${this.esc(this._leaf(n))}</span>${badIn[n] ? `<span class="item-bad">未完成あり</span>` : ''}<small>${counts[n]}セット</small><span class="item-chev">${window.App.Icons.svg('chevron', 18)}</span>`;
-                    row.onclick = () => { this._folder = n; this.runFilter(); window.scrollTo(0, 0); };
+                    row.onclick = () => { this._folder = n; this.runFilter(); window.App.Ui.toTop(document.getElementById('saved-items-view')); };
                     listEl.appendChild(row);
                 });
                 // フォルダの下のセットは見れば分かるので、見出しは付けず区切りの余白だけ

@@ -274,7 +274,7 @@ select option {
 
 /* Ensure content takes full space after nav removal */
 @media (max-width: 600px) {
-    .view:not(.landing-view) {
+    .view:not(.landing-view, .view-fixed) {
         padding-bottom: 20px !important;
     }
 }
@@ -370,11 +370,6 @@ select option {
     transform: scale(1.02);
 }
 
-.dashboard-list-area {
-    /* Uses .dashboard-list-area from style_common.css for glass effect */
-    padding: 20px;
-}
-
 .section-title {
     margin: 0 0 15px 0;
     padding-bottom: 10px;
@@ -390,15 +385,13 @@ select option {
     padding-right: 5px;
 }
 
-/* 保存したセット: 一覧の中だけで動かさず、画面ごと動かす（見出し・並び順の分だけ一覧の下が画面の外に出て、見えなかった。2026-12-19） */
-#saved-items-view .scroll-list {
+/* 保存したセット・みんなのセット: 一覧だけの小さな箱では動かさず、見出しの下（.view-body）が丸ごと動く */
+.view-body > .scroll-list {
     max-height: none;
     overflow: visible;
-    padding-bottom: 48px;
 }
-#public-sets-view .scroll-list {
-    max-height: calc(100dvh - 230px);
-}
+/* 削除のあとの「元に戻す」の帯（.sv-undo）が出ている間だけ、一番下の行が隠れない余白 */
+body:has(> #sv-undo:not(.hidden)) #saved-items-view > .view-body { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
 
 /* Scrollbar Styling */
 .scroll-list::-webkit-scrollbar {
@@ -3362,11 +3355,6 @@ input:checked+.pro-slider:before {
     z-index: 6000;
 }
 
-.view:not(#host-control-view):not(#creator-view.cp-on) {
-    padding-bottom: 120px !important;
-    /* Space for sticky bar（司会者の画面は除く — 帯の下に黒い帯が残った。PCの作る画面も除く F7） */
-}
-
 /* Hide flow nav */
 .flow-nav-container {
     display: none !important;
@@ -3427,8 +3415,9 @@ input:checked+.pro-slider:before {
 
 /* Ensure views have space for the flow-nav
    司会者の画面は除く — 下の余白の上で進行のボタンの帯が止まり、帯の下に黒い帯が残っていた（2026-12-19 試した人）
+   一覧の5つの画面（.view-fixed）も除く — 中身が収まるのに、この余白の分だけ画面が動いてかくついていた（2026-12-31 持ち主の録画）
    PCの作る画面（cp-on）も除く — 3列が画面の高さぴったりなので、この余白の分だけ下にずれて黒い余白が出ていた（F7・F14） */
-.view:not(#host-control-view):not(#creator-view.cp-on) {
+.view:not(#host-control-view, .view-fixed):not(#creator-view.cp-on) {
     padding-bottom: 110px !important;
 }
 /* モニターには下の余白を付けない（16:9の舞台が上に寄り、16:10の画面で下にだけ黒い帯が出ていた 2026-12-28 持ち主） */
@@ -5556,12 +5545,7 @@ body:not(:has(#player-game-view:not(.hidden))) #toast-container .toast-msg { bor
  * メニュー・形式選択・保存したセット・サウンド編集の見た目をそろえる
  *   見出し: 戻るは左上（入力画面の「形式選択に戻る」と同じ形）、題名はその右
  * ======================================================= */
-:is(#select-type-view, #saved-items-view, #public-sets-view, #sound-library-view) > .view-header {
-    display: flex !important; flex-direction: row-reverse !important; justify-content: flex-end !important; align-items: center !important;
-    gap: 12px !important; border-bottom: 1px solid #26262d !important; padding: 12px 0 !important; margin: -12px 0 18px !important; /* 地の色は style_common.css（上に残す見出し） */
-}
 :is(#select-type-view, #saved-items-view, #public-sets-view, #sound-library-view) > .view-header :is(h2, h3) { margin: 0 !important; font-size: var(--fs-md) !important; font-weight: 400 !important; color: #fff !important; }
-#host-main-menu-view > .view-header { border-bottom: 1px solid #26262d !important; }
 :is(#host-main-menu-view, #select-type-view, #saved-items-view, #public-sets-view, #sound-library-view) .header-back-btn {
     flex: 0 0 auto; min-height: 40px; padding: 0 14px !important; border-radius: 10px !important; margin: 0 !important;
     background: transparent !important; border: 1px solid #2c2c33 !important; color: #e5e5e8 !important;
@@ -5579,7 +5563,6 @@ body:not(:has(#player-game-view:not(.hidden))) #toast-container .toast-msg { bor
 .qc-row-btn .ic { color: #8b8b95; flex: 0 0 auto; }
 
 /* 保存したセットの一覧 — 入れ子のカードをやめて、1行ずつ線で区切る */
-#saved-items-view .dashboard-list-area, #public-sets-view .dashboard-list-area { background: none !important; border: none !important; box-shadow: none !important; padding: 0 !important; backdrop-filter: none !important; }
 #saved-items-view .scroll-list, #public-sets-view .scroll-list { display: flex; flex-direction: column; gap: 0 !important; padding: 0 !important; background: none !important; border: none !important; }
 #saved-items-view .dash-list-item, #public-sets-view .dash-list-item {
     display: flex !important; align-items: center !important; gap: 10px !important; margin: 0 !important;

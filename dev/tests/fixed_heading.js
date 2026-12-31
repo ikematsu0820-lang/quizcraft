@@ -47,7 +47,8 @@ const REC = () => {
 const bad = []; const lines = [];
 (async () => {
   const b = await chromium.launch(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {});
-  for (const [w, h, name] of SIZES) for (const many of [false, true]) {
+  const one = async ([w, h], many) => {
+    const lines = [];
     const mob = w < 768 || h < 500;
     const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: mob ? 2 : 1, isMobile: mob, hasTouch: mob });
     await ctx.addInitScript({ path: FAKEFB }); await ctx.addInitScript(REC);
@@ -67,11 +68,11 @@ const bad = []; const lines = [];
         const T = (type, yy) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: w / 2, y: yy }] });
         await T('touchStart', y); for (let i = 1; i <= 10; i++) { await T('touchMove', y + dy * i / 10); await p.waitForTimeout(16); } await T('touchEnd');
       };
-      const move = async (y, dy) => { const [fr] = await Promise.all([p.evaluate(([id, ms]) => window.__rec(id, ms), [id, 900]), (async () => { await p.waitForTimeout(40); await drag(y, dy); })()]); return fr; };
+      const move = async (y, dy) => { const [fr] = await Promise.all([p.evaluate(([id, ms]) => window.__rec(id, ms), [id, 500]), (async () => { await p.waitForTimeout(40); await drag(y, dy); })()]); return fr; };
       const span = (fr, key) => { const v = fr.map(f => f[key]); return +(Math.max(...v) - Math.min(...v)).toFixed(1); };
       const up = await move(h * 0.8, -h * 0.5); const down = await move(h * 0.45, h * 0.5); const onHead = await move(m0.h + 26, h * 0.4);
       // 一番下まで
-      let last = null; for (let i = 0; i < 40; i++) { await drag(h * 0.85, -h * 0.7); await p.waitForTimeout(mob ? 60 : 20); const l = await p.evaluate((id) => window.__look(id), id); if (last && l.c === last.c) { if (i > 2) break; } last = l; }
+      let last = null; for (let i = 0; i < 40; i++) { await drag(h * 0.85, -h * 0.7); await p.waitForTimeout(mob ? 40 : 10); const l = await p.evaluate((id) => window.__look(id), id); if (last && l.c === last.c) { if (i > 2) break; } last = l; }
       await p.waitForTimeout(500); const end = await p.evaluate((id) => window.__look(id), id);
       if (OUT) await p.screenshot({ path: `${OUT}/${k}-${w}${many ? '-many' : ''}-2.png` });
       const fits = m0.low <= h; const head = Math.max(span(up, 'h'), span(down, 'h'), span(onHead, 'h'), Math.abs(end.h - m0.h)); const cont = Math.max(span(up, 'c'), Math.abs(end.c - m0.c)); const win = Math.max(span(up, 'win'), span(down, 'win'), span(onHead, 'win'), end.win);
@@ -83,8 +84,36 @@ const bad = []; const lines = [];
       if (end.low > h + 0.5) bad.push(`${at}: 一番下が ${end.low - h}px 見えない`);
       if (page.sw > page.iw) bad.push(`${at}: 横に ${page.sw - page.iw}px はみ出す`);
     }
+    // 長い一覧: シートを出して閉じても同じ所・後ろは動かない・画面を離れる動きの間も同じ所・フォルダを開くと一番上・削除のあとの帯に最後の行が隠れない
+    if (many && !process.env.PRE) {
+      const top = () => p.evaluate(() => document.querySelector('#saved-items-view > .view-body').scrollTop);
+      await p.evaluate(VIEWS.saved[1]); await p.waitForTimeout(700);
+      await p.evaluate(() => { document.querySelector('#saved-items-view > .view-body').scrollTop = 300; });
+      const y0 = await top();
+      await p.evaluate(() => document.querySelectorAll('#dash-set-list .dash-list-item')[8].click()); await p.waitForSelector('#item-menu-modal'); await p.waitForTimeout(450);
+      await drag(h * 0.3, -h * 0.2); await p.waitForTimeout(200); const y1 = await top();
+      await p.keyboard.press('Escape'); await p.waitForTimeout(400); const y2 = await top();
+      if (y0 !== y1 || y0 !== y2) bad.push(`${w}x${h} シート: 後ろが動く ${y0}→${y1}→${y2}`);
+      if (OUT) await p.screenshot({ path: `${OUT}/saved-${w}-many-mid.png` });
+      if (w < 768) {
+        const lv = await p.evaluate(async () => { window.App.Dashboard.enter(); const v = document.getElementById('saved-items-view'); const o = []; for (let i = 0; i < 6; i++) { await new Promise(r => requestAnimationFrame(r)); if (v.classList.contains('qc-leave')) o.push([v.querySelector('.view-body').scrollTop, v.querySelector('.view-header').getBoundingClientRect().top, getComputedStyle(v).display]); } return o; });
+        if (!lv.length || lv.some(x => x[0] !== y0 || x[1] !== 15 || x[2] !== 'flex')) bad.push(`${w}x${h} 離れる動き: ${JSON.stringify(lv.slice(0, 3))}`);
+        await p.waitForTimeout(500); await p.evaluate(VIEWS.saved[1]); await p.waitForTimeout(700);
+        const re = await top(); if (re !== 0) bad.push(`${w}x${h} 開き直し: 一番上でない ${re}`);
+      }
+      await p.evaluate(() => { document.querySelector('#saved-items-view > .view-body').scrollTop = 200; document.querySelector('#dash-set-list .dash-folder').click(); }); await p.waitForTimeout(300);
+      const f = await top(); if (f !== 0) bad.push(`${w}x${h} フォルダ: 一番上でない ${f}`);
+      await p.evaluate(() => { window.App.Dashboard._folder = null; window.App.Dashboard.runFilter(); }); await p.waitForTimeout(200);
+      const un = await p.evaluate(() => { const b = document.createElement('div'); b.id = 'sv-undo'; b.className = 'sv-undo'; b.textContent = '削除'; document.body.appendChild(b); const y = document.querySelector('#saved-items-view > .view-body'); y.scrollTop = 99999; const l = [...document.querySelectorAll('#dash-set-list .dash-list-item')].pop().getBoundingClientRect().bottom; const t = b.getBoundingClientRect().top; b.remove(); return [Math.round(l), Math.round(t)]; });
+      if (un[0] > un[1]) bad.push(`${w}x${h} 元に戻すの帯に最後の行が隠れる ${un}`);
+    }
     await ctx.close();
-  }
+    return lines;
+  };
+  // 同時に2つずつ（1つずつだと遅い。多すぎるとコマが落ちて測れない）
+  const jobs = SIZES.flatMap(s => [[s, false], [s, true]]); const outs = [];
+  await Promise.all([0, 1].map(async () => { while (jobs.length) { const [s, m] = jobs.shift(); outs.push([SIZES.indexOf(s) * 2 + m, await one(s, m)]); } }));
+  outs.sort((a, b) => a[0] - b[0]).forEach(o => lines.push(...o[1]));
   console.log(lines.join('\n'));
   console.log(bad.length ? 'NG ' + bad.join('\nNG ') : 'fixed heading ok');
   await b.close();

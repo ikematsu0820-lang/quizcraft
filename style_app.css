@@ -429,33 +429,7 @@ html body #creator-view.cm-on.cm-edit #qimg-inline.no-img, html body #creator-vi
 
 /* ---------- 1. 幅: スマホは1列、PCは広げる（スマホの1列をPCに持ち込まない） ---------- */
 @media (min-width: 768px) { :root { --qc-col: 920px; } }
-#host-main-menu-view,
-#select-type-view,
-#saved-items-view,
-#public-sets-view,
-#sound-library-view {
-    max-width: calc(var(--qc-col) + var(--qc-gutter) * 2) !important;
-    width: 100%;
-    padding-left: var(--qc-gutter) !important;
-    padding-right: var(--qc-gutter) !important;
-}
-/* 中の箱が独自の幅・余白を持っていたのをやめる（外枠の1列に任せる） */
-#host-main-menu-view .landing-content,
-#sound-library-view > div:not(.view-header),
-#select-type-view > div:not(.view-header):not(#ps-overlay) {
-    max-width: none !important;
-    padding-left: 0 !important;
-    padding-right: 0 !important;
-}
-#saved-items-view .dashboard-list-area,
-#public-sets-view .dashboard-list-area {
-    padding: 0 !important;
-    background: none !important;
-    border: none !important;
-    box-shadow: none !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-}
+/* 一覧の5つの画面の幅と余白は style_common.css の .view-fixed（--view-pad） */
 /* スマホの作成画面（今までの形・台本の形）も同じ1列 */
 #creator-view.cm-on,
 body.cs-on #creator-view {
@@ -481,21 +455,14 @@ body.cs-on #cs-screen .cs-undo {
 }
 
 /* ---------- 3. 戻る（左上・同じ形） ---------- */
-#host-main-menu-view .view-header,
-#select-type-view .view-header,
-#saved-items-view .view-header,
-#public-sets-view .view-header,
-#sound-library-view .view-header {
-    display: flex !important;
-    flex-wrap: nowrap !important;
-    flex-direction: row !important;
-    justify-content: flex-start !important;
-    align-items: center !important;
-    gap: 4px !important;
+.view-fixed > .view-header {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 4px;
     min-height: 52px;
-    padding: 4px 0 !important;
-    margin: 0 0 16px !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+    padding: 4px 0;
+    margin: 0 var(--view-pad);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 #select-type-view .view-header .header-back-btn,
 #saved-items-view .view-header .header-back-btn,
@@ -659,7 +626,8 @@ body.qc-auth-wait::after { content: '読み込み中'; position: fixed; left: 0;
 .qc-page .view-header h3 #dashboard-show-id { color: var(--qc-sub); font-weight: 400; font-size: var(--fs-sm); }
 
 /* メニュー: 大きい2つが主役。スマホは縦、PCは横に並べる */
-.qc-menu { display: flex; flex-direction: column; gap: 12px; padding: 0; max-width: none; }
+.qc-menu { display: flex; flex-direction: column; gap: 12px; text-align: center; }
+.qc-menu > * { flex: none; }
 .qc-menu-main { display: grid; grid-template-columns: 1fr; gap: 12px; }
 .qc-menu-big {
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
@@ -765,10 +733,11 @@ body.cs-kb #cs-screen .cs-paste { display: none; }
 /* ---------- 画面の切り替えの動き（スマホ） ---------- */
 html.qc-anim, html.qc-anim body { overflow-x: hidden !important; }
 .view.hidden.qc-leave {
-    display: block !important; position: fixed !important; top: var(--qc-leave-top, 0px); left: 0; right: 0;
+    display: var(--view-d, block) !important; position: fixed !important; top: var(--qc-leave-top, 0px); left: 0; right: 0;
     margin: 0 auto !important; pointer-events: none; will-change: transform;
 }
-.view.qc-enter { will-change: transform; position: relative; }
+.view.qc-enter { will-change: transform; }
+.view.qc-enter:not(.view-fixed) { position: relative; }
 /* 奥へ: 新しい画面が右から上に重なって入る。前の画面は少し左へずれて暗く */
 .view.qc-enter.qc-fwd { z-index: 2; animation: qc-in-right 0.32s cubic-bezier(.2, .8, .2, 1) both; box-shadow: -12px 0 24px rgba(0, 0, 0, 0.35); background: var(--cs-bg, var(--qc-bg)) !important; }
 .view.qc-leave.qc-fwd { z-index: 1; animation: qc-out-left 0.32s cubic-bezier(.2, .8, .2, 1) both; }

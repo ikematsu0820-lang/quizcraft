@@ -18,7 +18,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     await p.evaluate(() => { window.App.State.currentShowId = 'S'; localStorage.setItem('qc_meta_bf1_S', '1'); });
     const look = () => p.evaluate(() => {
       const b = document.getElementById('dash-new-set');
-      const area = document.querySelector('#saved-items-view .dashboard-list-area');
+      const area = document.querySelector('#saved-items-view .view-body');
       return !b || b.hidden || !b.offsetParent ? '出ない' : (area.firstElementChild === b ? '一番上' : '上でない') + '「' + b.textContent.trim() + '」';
     });
     // セットが無い時
