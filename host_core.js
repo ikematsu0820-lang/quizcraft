@@ -223,7 +223,8 @@ window.App.Ui = {
 
     showView: function (targetId) {
         if (Object.keys(this.views).length === 0) this.cacheViews();
-        Object.values(this.views).forEach(el => { if (el) el.classList.add('hidden'); });
+        // 後から作った画面（司会者なしの待合室など）も全部しまう — 登録した画面だけだと、メニューの上に残った
+        document.querySelectorAll('.view').forEach(el => el.classList.add('hidden'));
         const target = typeof targetId === 'string' ? document.getElementById(targetId) : targetId;
         // 軽いページ（?room= ・?vcode=。index.html の qcHost）は作る・出す側のファイルを持たないので、
         // 解答者・モニター以外の画面へは、全部を読むページに開き直して移る
@@ -337,8 +338,8 @@ window.App.init = function () {
         if (window.App.Viewer && window.App.Viewer.connect) {
             window.App.Viewer.connect(vcode);
         }
-        // 別のタブ・別の端末で開いたモニターには全画面のボタン（司会者の画面の中の縮小表示・解答者のスマホの上は除く）
-        if (!urlParams.has('embed') && !urlParams.has('mute') && window.top === window && window.App.MonitorPair) window.App.MonitorPair.fsButton();
+        // 別のタブ・別の端末で開いたモニターには ‹ と全画面のボタン（司会者の画面の中の縮小表示・解答者のスマホの上は除く）
+        if (!urlParams.has('embed') && !urlParams.has('mute') && window.top === window && window.App.MonitorPair) window.App.MonitorPair.tools();
         return;
     }
 
