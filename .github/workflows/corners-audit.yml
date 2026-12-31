@@ -1,0 +1,36 @@
+# 作業用（dev・main には入れない）: claude/audit-corners に push すると2つのコーナーの検証（dev/tests/corners_audit.js）を動かし、結果を claude/out-corners-* に戻す
+name: Corners audit
+on:
+  push:
+    branches: ['claude/audit-corners']
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Playwright を入れる
+        run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y fonts-noto-cjk
+      - name: 遊ぶ
+        env:
+          PLAYWRIGHT: playwright
+        run: |
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          sleep 1
+          mkdir -p auditout
+          timeout 1500 node dev/tests/corners_audit.js 2>&1 | tee auditout/log.txt || true
+      - name: 戻す
+        run: |
+          cp -r dev/tests/out/corners/. auditout/ || true
+          git config user.name "corners-audit" && git config user.email "corners-audit@users.noreply.github.com"
+          git checkout --orphan "auditout-${GITHUB_SHA::7}"
+          git rm -rq --cached . && git add -f auditout && git commit -qm "corners audit ${GITHUB_SHA::7}"
+          git push -q origin "HEAD:refs/heads/claude/out-corners-${GITHUB_SHA::7}"
