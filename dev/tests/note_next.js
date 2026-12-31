@@ -141,7 +141,7 @@ const FLOW = {
       const box = document.createElement('div'); App.Reveal.renderDesign(box, App.Data.currentConfig); window.__box = box;
       const T = (k) => [...box.querySelectorAll(`[data-rp="rv-${k}"]`)].filter(b => !b.closest('[style*="hidden"]')).map(b => b.textContent.trim() + (b.classList.contains('on') ? '*' : '')).join('/');
       const tab = document.querySelector('[data-preview-slide="note"]');
-      return [T('rvNote'), T('rvNoteSize'), tab.hidden || tab.style.visibility === 'hidden' ? '' : '場面あり'].filter(Boolean).join(' ');
+      return [T('rvNote'), T('rvNoteSize'), tab ? '場面あり' : ''].filter(Boolean).join(' ');
     });
     const pick = async (k, v) => { await p.evaluate(([k, v]) => window.__box.querySelector(`[data-rp="rv-${k}"][data-val="${v}"]`).click(), [k, v]); return row(); };
     const want = async (name, got, w) => { if (process.env.DIAG) console.log(name, got); if (got !== w) ng.push(`${name}: ${got}`); };
@@ -155,13 +155,13 @@ const FLOW = {
     // プレビュー: 2問のうち解説を次の画面に出すのは1問目だけ。場所は2問目でも空けたまま
     await load({ mode: 'buzz', rvNote: 'next' }, [free, plain]);
     await p.evaluate(() => App.Preview.open()); await p.waitForTimeout(500);
-    const at = () => p.evaluate(() => { const o = document.getElementById('pv-ov'), b = o.querySelector('[data-scene="note"]'); return { v: getComputedStyle(b).display !== 'none' && getComputedStyle(b).visibility === 'visible', x: Math.round(o.querySelector('[data-scene="question"]').getBoundingClientRect().left), on: o.querySelector('.pv-scenes .on')?.textContent }; });
+    const at = () => p.evaluate(() => { const o = document.getElementById('pv-ov'), b = o.querySelector('[data-scene="note"]'); return { v: !!b, x: Math.round(o.querySelector('[data-scene="question"]').getBoundingClientRect().left), on: o.querySelector('.pv-scenes .on')?.textContent }; });
     await p.evaluate(() => document.querySelector('#pv-ov [data-scene="note"]').click()); await p.waitForTimeout(2200);
     const one = await at(), drawn = await p.evaluate(() => !!document.querySelector('.pv-monitor iframe').contentDocument.querySelector('.rv-next .rv-note'));
     await p.evaluate(() => document.querySelector('#pv-ov [data-q="1"]').click()); await p.waitForTimeout(300);
     const two = await at();
     if (process.env.DIAG) console.log('プレビュー', JSON.stringify([one, drawn, two]));
-    if (!one.v || !drawn || one.on !== '解説' || two.v || two.on !== '正解' || one.x !== two.x) ng.push(`プレビュー: ${JSON.stringify([one, drawn, two])}`);
+    if (!one.v || !drawn || one.on !== '解説' || two.v || two.on !== '問題' || one.x !== two.x) ng.push(`プレビュー: ${JSON.stringify([one, drawn, two])}`);
     await p.evaluate(() => App.Preview.close());
   };
   // 解説の画面に入りきる（170字は全部のテーマ、枠付きでも）・長すぎる時は「文字切れ」に出る

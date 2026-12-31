@@ -60,6 +60,37 @@ App.PanelBoard = {
         return q;
     },
 
+    // ---- 盤の形（何行×何列・空きのマス・列の数）は、ここだけで決める ----
+    //   作る画面の盤・保存・右上の小さな絵・プレビュー・リハーサル・本番のモニターとスマホが、みんな下の sizeOf・fill・layout を使う
+    //   （2026-12-31 持ち主「なんで、右上と一致しないんだろうね？」— 絵だけが書く行の数で盤を作っていて、3×8 の盤が5マスになっていた）
+    BLANK: () => ({ label: '', answer: '', pts: '', blank: true }),
+    // 決めた縦×横。決めていなければ auto（書いた枚数で並べる）
+    sizeOf: function (d) {
+        const cols = this.gridCols(d);
+        return cols ? { rows: parseInt(d.gridRows) || 0, cols, auto: false } : { rows: 0, cols: 0, auto: true };
+    },
+    // 縦×横のマスの数まで、足りない分を空きのマスで埋める（書いた枚数の方が多い時は減らさない）
+    fill: function (panels, sz, blank) {
+        const out = panels.slice();
+        if (!sz.auto) while (out.length < sz.rows * sz.cols) out.push((blank || this.BLANK)());
+        return out;
+    },
+    // 問題 q を盤に並べた形 → { panels（空きも入れた全部のマス）, lineCols（列の数。null なら枚数で決める） }
+    //   書いている途中の問題（q.pbDraft … fillData）は、作る画面の盤と同じ大きさ。まだ書いていないマスは、保存した時と同じ空きのマス
+    layout: function (q, conf, line) {
+        if (q.panelStyle === 'board') return { panels: (q.panels || []).slice(), lineCols: null };
+        const sz = q.pbDraft || this.sizeOf(q.design || {});
+        let list = q.panels || [], blank = null;
+        if (q.pbDraft && !sz.auto) {
+            const empty = (p) => !p.label && !p.answer && !(!q.panelSay && p.pq) && !p.img && !p.fimg;
+            // 何も書いていない間は、全部のマスをふつうのマスの見た目で（色や形を変えた時に見える）
+            if (list.every(empty)) blank = () => ({ label: '', answer: '', pts: '' });
+            else list = list.map(p => (empty(p) ? this.BLANK() : p));
+        }
+        const panels = this.fill(list, sz, blank);
+        return { panels, lineCols: !sz.auto ? sz.cols : line || (conf || {}).panelFlip ? this.lineCols(q.design || {}, panels.length) : null };
+    },
+
     // 見た目の「パネルの配置」（行数×列数）。未設定なら 0
     gridCols: function (d) {
         const r = parseInt(d && d.gridRows) || 0, c = parseInt(d && d.gridCols) || 0;
@@ -567,13 +598,15 @@ App.PanelBoard = {
         if (outside) { [paste].filter(Boolean).forEach(el => outside.appendChild(el)); outside.classList.remove('hidden'); }
         paste.onclick = () => this.openPaste(list);
     },
-    // 盤面の大きさ（見た目の gridRows・gridCols と同じ値）。陣取りは決めていなければ 5×5
-    boardSize: function (d, conf) {
-        d = d || window.App.Data.currentDesign || {};
-        const r = parseInt(d.gridRows) || 0, c = this.gridCols(d);
-        if (c) return { rows: r, cols: c, auto: false };
-        if ((conf || window.App.Data.currentConfig || {}).panelFlip) return { rows: 5, cols: 5, auto: false };
-        return { rows: 0, cols: 0, auto: true };
+    // 盤の大きさ（縦×横）。陣取りは決めていなければ 5×5。何も渡さなければ、書いている盤（保存してあるセットの盤は、見た目・ルール・問題を渡す）
+    //   はさみを後から付けたセットの、もう保存してある問題は、保存した枚数のまま（遊ぶ時もその枚数で並ぶ）
+    boardSize: function (d, conf, q) {
+        const D = window.App.Data, C = window.App.Creator;
+        const sz = this.sizeOf(d || D.currentDesign || {});
+        if (!sz.auto || !(conf || D.currentConfig || {}).panelFlip) return sz;
+        const was = q || (!d && C && C.editingIndex !== null && C.editingIndex !== undefined ? (D.createdQuestions || [])[C.editingIndex] : null);
+        const n = this.is(was) ? was.panels.length : 0;
+        return n && n !== 25 ? sz : { rows: 5, cols: 5, auto: false };
     },
     sizeRow: function (list) {
         const RP = window.App.RulePanel;
@@ -735,10 +768,10 @@ App.PanelBoard = {
         this._nSel = Math.max(0, Math.min(this._nSel || 0, n - 1));
         // 陣取りは、配置が無ければ 5×5 のマスを最初から並べる（ジャンルと点数の盤面と同じく、マスに書き込む形 — 2026-12-14 持ち主の指示）
         const sz = this.boardSize();
-        const lr = sz.rows, lc = sz.cols;
+        const lc = sz.cols;
         const fiveByFive = !sz.auto;
         // 配置（行×列）があれば、その数だけマスを出す（空のマスを押すとそこまで足す）。無ければ書いた数＋「＋」
-        const total = lc ? Math.max(n, lr * lc) : n;
+        const total = this.fill(rows, sz).length;
         const phone = !!document.querySelector('#creator-view.cm-on');
         const cols = lc || Math.min(phone ? 5 : 8, Math.max(4, this.cols(n + 1)));
         // スマホはマスを横いっぱいに（2026-12-19 持ち主。前は 5行×2列 などで 72px までにして、左右が空いていた）。
@@ -806,6 +839,7 @@ App.PanelBoard = {
     // ---------------------------------------------------------
     // パネルの作成画面 — ジャンルごとに 点・問題・答え を並べて書く
     // ---------------------------------------------------------
+    refit: function () { if (this._fitRO) this.fitBoardBox(true); },
     // PC: 盤面を 16:9 の枠の中で小さくスクロールさせず、枠を下に伸ばして全部見せる
     fitBoardBox: function (on) {
         const pv = document.getElementById('creator-monitor-preview');
@@ -821,6 +855,7 @@ App.PanelBoard = {
             if (!pv.isConnected || !board.isConnected) return;
             pv.style.paddingTop = '56.25%';
             fc.style.overflowY = 'auto';
+            if (document.getElementById('creator-real-stage')) return; // 場面を見ている間は16:9のまま（下に書く欄がはみ出さない）
             // PC: 欄の間の 1% は高さに数えられず、下の行が切れて1行しか見えなかった（F2）— 盤面の時は決まった間に
             if (!document.getElementById('creator-view')?.classList.contains('cm-on')) fc.style.rowGap = '6px';
             const extra = fc.scrollHeight - fc.clientHeight;
@@ -1321,19 +1356,15 @@ App.PanelBoard = {
             const pqEl = row.querySelector('.pb-pq');
             const pq = (pqEl ? pqEl.value : row.dataset.pq || '').trim();
             if (!label && !answer && !(this.panelQ && pq) && !row._img && !row._fimg && !keepEmpty) { if (keepHoles) holes++; return; } // 先頭の空きも残す（前は1枚目より前の空きが詰まり、盤面の位置がずれた）
-            for (; holes > 0; holes--) out.push({ label: '', answer: '', pts: '', blank: true });
+            for (; holes > 0; holes--) out.push(this.BLANK());
             const p = { label, answer, pts: raw === '' ? '' : Number(raw) };
             if (pq) p.pq = pq;
             if (row._img) p.img = row._img;
             if (row._fimg) p.fimg = row._fimg;
             out.push(p);
         });
-        // 陣取りは盤面の形（縦×横）のまま遊ぶので、末尾の空きも盤面の大きさまで残す
-        if (keepHoles && out.length) {
-            const sz = this.boardSize();
-            if (!sz.auto) while (out.length < sz.rows * sz.cols) out.push({ label: '', answer: '', pts: '', blank: true });
-        }
-        return out;
+        // 縦×横を決めた盤はその形のまま遊ぶので、末尾の空きも盤の大きさまで残す
+        return keepHoles && out.length ? this.fill(out, this.boardSize()) : out;
     },
     // 表計算ソフトから（1行1枚: 表の問題[タブ]答え[タブ]点）
     openPaste: function (list) {
@@ -1401,6 +1432,7 @@ App.PanelBoard = {
         const panels = this.readPanels(keepEmpty);
         q.panel = true;
         q.panels = panels;
+        if (keepEmpty) q.pbDraft = this.boardSize(); // 書いている途中の印と盤の大きさ（保存する問題には付けない）
         // 1対1・ジャンル×点は口で答える。1対多は答え方のとおり（手書きは multi_written）
         q.type = !this.board && this.sayQ && this.write ? 'multi_written' : 'multi_oral';
         // 1対1 は表に出すもの（panelFront）も持つ。遊ぶ画面は panelFront を見てマスの表を決める（startPanelBoard）
@@ -1413,6 +1445,139 @@ App.PanelBoard = {
         // 誤答したパネル・次のパネル・1列そろったら はルール（currentConfig）に。問題には持たせない
         q.panelWrong = null; q.panelPick = null; q.panelLine = null;
         return this.seal(q);
+    },
+
+    // ---------------------------------------------------------
+    // 盤の状態（司会者の画面とプレビューが同じ物を使う — scenes.js panelScenes）
+    // ---------------------------------------------------------
+    newGame: function (q, conf = {}) {
+        const mode = conf.mode;
+        // ルールの値を先に（前に問題ごとに入れていたセットは、問題の値）
+        const pWrong = conf.panelWrong || q.panelWrong, pPick = conf.panelPick || q.panelPick;
+        const pLine = conf.panelLine !== undefined && conf.panelLine !== null ? conf.panelLine : q.panelLine;
+        const lay = this.layout(q, conf, parseInt(pLine)); // 盤の形。空きのマスを詰めて保存していたセット（前の形）も、ここで縦×横の形になる
+        const pb = {
+            panels: lay.panels.map(p => ({ ...App.PanelBoard.faceOf(q, p), answer: String(p.answer || ''), pts: p.pts, blank: !!p.blank, hasImg: !!(p && p.img), fimg: (p && !p.blank && q.panelStyle !== 'board' && p.fimg) || null })),
+            panelQ: !!q.panelQ,
+            board: q.panelStyle === 'board',
+            say: q.panelStyle !== 'board' && !!q.panelSay,
+            // 1対多の手書き: 解答者が書いて送る（players/{id}/pbAnswer）、司会はそのマスを押して〇（2026-12-29 持ち主）
+            write: q.panelStyle !== 'board' && !!q.panelSay && /_written$/.test(q.type || ''),
+            // 時間内は何個でも（指名）: 指名した人は時間まで答え続ける。時間が来たら減点なしで次の指名
+            keep: q.panelStyle !== 'board' && !!q.panelSay && mode === 'nominate' && !!conf.multiKeep,
+            status: {},
+            colors: {},
+            sel: null,
+            aim: null, // 答えを開ける: 解答者が開けたいマス（狙いの印。2026-12-26 案Y）
+            seq: 0,
+            last: null,
+            finished: false,
+            revealAll: false,
+            wrongMode: pWrong === 'close' ? 'close' : 'keep',
+            // 前に正解した人が次のパネルを選ぶ（早押し・指名で、解答者がまだいない時）
+            pickWinner: pPick === 'winner' && !q.panelSay,
+            // 1列そろったら +◯点（9枚なら3×3に並べる）
+            lineBonus: q.panelStyle === 'board' ? 0 : (parseInt(pLine) || 0),
+            lineLen: parseInt(conf.panelLineLen) || 0, // 並べる数（0 は1列ぜんぶ）
+            // 番号のパネル: 正解後の表（答え／済／正解）・画像を表に・得点（パネルの点／枚数）・はさんで裏返す（前の陣取りパネル）
+            openShow: q.panelStyle === 'board' || q.panelSay ? 'answer' : (['done', 'ok'].includes(conf.panelOpen) ? conf.panelOpen : 'answer'),
+            imgFront: q.panelStyle !== 'board' && !!conf.panelImgFront,
+            countScore: q.panelStyle !== 'board' && conf.panelScore === 'count',
+            flip: q.panelStyle !== 'board' && !!conf.panelFlip,
+            lineCols: lay.lineCols,
+            linesDone: [],
+            pts: {}, // この盤での点（モニターの下の欄。前は「パネルの点」でも取った枚数を出していた）
+            chooser: null,
+            theme: q.q || '',
+            design: q.design || {},
+        };
+        // 空きのマス（陣取り）は最初から閉じた扱い（選べない・残りの枚数に数えない）
+        pb.panels.forEach((p, i) => { if (p.blank) pb.status[i] = { r: 'closed' }; });
+        return pb;
+    },
+    // 部屋へ書く中身。ans … 今の解答者、chooser … 次のマスを選ぶ人
+    payload: function (pb, { i: i0, mode, ans = null, chooser = null, players = {} }) {
+        const OC = this.ownColors(pb.design);
+        const ownColor = (id) => (id && pb.colors && pb.colors[id] !== undefined) ? OC[pb.colors[id] % OC.length] : null;
+        return {
+            step: 'panelboard',
+            qIndex: i0,
+            currentAnswerer: ans,
+            currentAnswererName: ans ? ((players[ans] && players[ans].name) || '---') : null,
+            isBuzzActive: mode === 'buzz' && !ans && !pb.finished && !chooser,
+            isTurnMode: mode !== 'buzz',
+            isNominateMode: mode === 'nominate' ? true : null,
+            pb: {
+                theme: pb.theme,
+                board: pb.board || null,
+                say: pb.say || null,
+                write: pb.write || null,
+                panelQ: pb.panelQ || null,
+                faceKey: pb.faceKey || null,
+                // 答えは開いたパネルの分だけ送る（解答者の端末から見えないように）
+                panels: pb.panels.map((p, i) => {
+                    const s = pb.status[i] || {};
+                    const done = s.r === 'ok' || s.r === 'closed';
+                    // 正解後の表を「済」「正解」にした時は、答えは最後まで送らない
+                    const stamp = done && !pb.revealAll && pb.openShow && pb.openShow !== 'answer'
+                        ? (pb.openShow === 'ok' && s.r === 'ok' ? '正解' : '済') : null;
+                    const open = (done && !stamp) || pb.revealAll;
+                    // 「済」「正解」の時も、今正解したマスだけは次のパネルを選ぶまで答えを出す（前はモニターに答えが一度も出なかった 2026-12-26 朝）
+                    //   誤答で閉じたマス（誤答のパネル「答えを表示」）も同じに、次のパネルを選ぶまで答えを出す（前は「済」だけで正解が出なかった 2026-12-29 持ち主）
+                    const justOk = stamp && (s.r === 'ok' || s.r === 'closed') && pb.last && pb.last.idx === i && !!pb.last.ok === (s.r === 'ok') && pb.sel === null && !pb.finished;
+                    if (p.blank) return { blank: true, r: 'closed' }; // 空きのマス（陣取り）— 何も出さない
+                    return { label: p.label, pts: p.pts ?? null, r: s.r || null, by: s.by || null, c: s.r === 'ok' ? ownColor(s.pid) : null, answer: open || justOk ? p.answer : null, stamp };
+                }),
+                // 色・名前・枚数か点（得点を「枚数」にした時は枚数、ほかはこの盤での点。多い順）
+                owners: Object.keys(pb.colors || {}).map(id => ({
+                    name: (players[id] && players[id].name) || (Object.values(pb.status).find(x => x.pid === id) || {}).by || '---',
+                    c: ownColor(id),
+                    n: pb.countScore ? Object.values(pb.status).filter(x => x.r === 'ok' && x.pid === id).length : ((pb.pts || {})[id] || 0),
+                    u: pb.countScore ? '枚' : '点',
+                })).sort((a, b) => b.n - a.n),
+                sel: pb.sel,
+                aim: pb.say && pb.aim !== null && pb.aim !== undefined && !pb.finished ? pb.aim : null,
+                lineCols: pb.lineCols || null,
+                lineLen: pb.lineLen || null,
+                openShow: pb.openShow && pb.openShow !== 'answer' ? pb.openShow : null,
+                imgFront: pb.imgFront || null,
+                countScore: pb.countScore || null,
+                lines: pb.linesDone && pb.linesDone.length ? pb.linesDone : null,
+                chooser: chooser,
+                chooserName: chooser ? ((players[chooser] && players[chooser].name) || '---') : null,
+                // 問題付き: 選んだパネルの問題だけ送る（答えは送らない）
+                selQ: pb.panelQ && pb.sel !== null && pb.panels[pb.sel] ? (pb.panels[pb.sel].pq || null) : null,
+                // 選んだマスの画像（画像そのものは送らない。モニターは問題のデータから出す）。問題文の無い画像だけのマスも問題の枠を出す（前は画像が出なかった 2026-12-29 持ち主）
+                //   表が問題のマス（問題付きでない）は、画像を表に出していない時だけ
+                selImg: !pb.say && pb.sel !== null && pb.panels[pb.sel] && pb.panels[pb.sel].hasImg && (pb.panelQ || !pb.imgFront) ? true : null,
+                seq: pb.seq,
+                last: pb.last,
+                finished: pb.finished,
+                revealAll: pb.revealAll,
+            },
+        };
+    },
+    remain: function (pb) { return pb.panels.filter((_, i) => !pb.status[i] || pb.status[i].r !== 'ok' && pb.status[i].r !== 'closed').length; },
+    // そのマスの正解の点。配点「司会が決める」は〇でも点を入れない（マスの点も。点は司会者の画面の点の札で — host_console.js givePts）
+    ptsOf: function (pb, idx, conf, q, info) {
+        return pb.countScore ? 1 : (conf || {}).scoreType === 'host' ? 0 : this.cellPts(conf, q, pb.panels[idx], idx, info);
+    },
+    // 正解した人がマスを取る
+    take: function (pb, idx, pid, name) {
+        pb.status[idx] = { r: 'ok', by: name, pid };
+        if (!pb.colors) pb.colors = {};
+        if (pb.colors[pid] === undefined) pb.colors[pid] = this.joinIndex(pid, Object.keys(pb.colors).length);
+        pb.chooser = pid;
+    },
+    // 判定のあと（last … { idx, ok, name, pid, timeout, pts, … }）
+    settle: function (pb, last) {
+        if (!pb.pts) pb.pts = {};
+        pb.pts[last.pid] = (pb.pts[last.pid] || 0) + last.pts;
+        pb.seq += 1;
+        pb.aim = null;
+        pb.last = last;
+        // 問題付きで誤答してもパネルが残る時は、同じ問題のまま次の人が答える
+        if (last.ok || !pb.panelQ || pb.wrongMode === 'close') pb.sel = null;
     },
 
     // ---------------------------------------------------------
@@ -1432,52 +1597,7 @@ App.PanelBoard = {
         startPanelBoard: function (q) {
             const conf = App.Data.currentConfig || {};
             const mode = conf.mode;
-            // ルールの値を先に（前に問題ごとに入れていたセットは、問題の値）
-            const pWrong = conf.panelWrong || q.panelWrong, pPick = conf.panelPick || q.panelPick;
-            const pLine = conf.panelLine !== undefined && conf.panelLine !== null ? conf.panelLine : q.panelLine;
-            this._pb = {
-                panels: (() => {
-                    const l = (q.panels || []).map(p => ({ ...App.PanelBoard.faceOf(q, p), answer: String(p.answer || ''), pts: p.pts, blank: !!p.blank, hasImg: !!(p && p.img), fimg: (p && !p.blank && q.panelStyle !== 'board' && p.fimg) || null }));
-                    // 縦×横を決めた盤面で、空きのマスを詰めて保存していたセット（前の形）は、足りない分を空きで埋めて盤面の形にする
-                    const d = q.design || {}, gc = q.panelStyle !== 'board' ? App.PanelBoard.gridCols(d) : 0, gr = parseInt(d.gridRows) || 0;
-                    if (gc && gr) while (l.length < gc * gr) l.push({ label: '', answer: '', pts: '', pq: '', blank: true });
-                    return l;
-                })(),
-                panelQ: !!q.panelQ,
-                board: q.panelStyle === 'board',
-                say: q.panelStyle !== 'board' && !!q.panelSay,
-                // 1対多の手書き: 解答者が書いて送る（players/{id}/pbAnswer）、司会はそのマスを押して〇（2026-12-29 持ち主）
-                write: q.panelStyle !== 'board' && !!q.panelSay && /_written$/.test(q.type || ''),
-                // 時間内は何個でも（指名）: 指名した人は時間まで答え続ける。時間が来たら減点なしで次の指名
-                keep: q.panelStyle !== 'board' && !!q.panelSay && mode === 'nominate' && !!conf.multiKeep,
-                status: {},
-                colors: {},
-                sel: null,
-                aim: null, // 答えを開ける: 解答者が開けたいマス（狙いの印。2026-12-26 案Y）
-                seq: 0,
-                last: null,
-                finished: false,
-                revealAll: false,
-                wrongMode: pWrong === 'close' ? 'close' : 'keep',
-                // 前に正解した人が次のパネルを選ぶ（早押し・指名で、解答者がまだいない時）
-                pickWinner: pPick === 'winner' && !q.panelSay,
-                // 1列そろったら +◯点（9枚なら3×3に並べる）
-                lineBonus: q.panelStyle === 'board' ? 0 : (parseInt(pLine) || 0),
-                lineLen: parseInt(conf.panelLineLen) || 0, // 並べる数（0 は1列ぜんぶ）
-                // 番号のパネル: 正解後の表（答え／済／正解）・画像を表に・得点（パネルの点／枚数）・はさんで裏返す（前の陣取りパネル）
-                openShow: q.panelStyle === 'board' || q.panelSay ? 'answer' : (['done', 'ok'].includes(conf.panelOpen) ? conf.panelOpen : 'answer'),
-                imgFront: q.panelStyle !== 'board' && !!conf.panelImgFront,
-                countScore: q.panelStyle !== 'board' && conf.panelScore === 'count',
-                flip: q.panelStyle !== 'board' && !!conf.panelFlip,
-                lineCols: q.panelStyle !== 'board' && (parseInt(pLine) || conf.panelFlip || App.PanelBoard.gridCols(q.design || {})) ? App.PanelBoard.lineCols(q.design || {}, (q.panels || []).length) : null,
-                linesDone: [],
-                pts: {}, // この盤での点（モニターの下の欄。前は「パネルの点」でも取った枚数を出していた）
-                chooser: null,
-                theme: q.q || '',
-                design: q.design || {},
-            };
-            // 空きのマス（陣取り）は最初から閉じた扱い（選べない・残りの枚数に数えない）
-            this._pb.panels.forEach((p, i) => { if (p.blank) this._pb.status[i] = { r: 'closed' }; });
+            this._pb = App.PanelBoard.newGame(q, conf);
             // 見出しの画像（マスの表に出す画像 2026-12-30 持ち主「見出しの方に入れたい時もある」）: 解答者のスマホのマスに出すため、盤を始める時に1回だけ送る（毎回の status には入れない）
             const faces = {};
             this._pb.panels.forEach((p, i) => { if (p.fimg) faces[i] = p.fimg; });
@@ -1500,67 +1620,9 @@ App.PanelBoard = {
             const roomId = App.State.currentRoomId;
             const mode = (App.Data.currentConfig || {}).mode;
             const ans = pb.finished ? null : this.pbAnswerer();
-            const players = App.Data.players || {};
-            const OC = App.PanelBoard.ownColors(pb.design);
-            const ownColor = (id) => (id && pb.colors && pb.colors[id] !== undefined) ? OC[pb.colors[id] % OC.length] : null;
-            const chooser = this.pbChooser();
             window.db.ref(`rooms/${roomId}/status`).update({
-                step: 'panelboard',
-                qIndex: App.State.currentQIndex,
-                currentAnswerer: ans,
-                currentAnswererName: ans ? ((players[ans] && players[ans].name) || '---') : null,
-                isBuzzActive: mode === 'buzz' && !ans && !pb.finished && !chooser,
-                isTurnMode: mode !== 'buzz',
-                isNominateMode: mode === 'nominate' ? true : null,
+                ...App.PanelBoard.payload(pb, { i: App.State.currentQIndex, mode, ans, chooser: this.pbChooser(), players: App.Data.players || {} }),
                 noteQ: this._noteShownQ === App.State.currentQIndex ? this._noteShownQ : null, // 解説の画面（reveal.js noteOn）
-                pb: {
-                    theme: pb.theme,
-                    board: pb.board || null,
-                    say: pb.say || null,
-                    write: pb.write || null,
-                    panelQ: pb.panelQ || null,
-                    faceKey: pb.faceKey || null,
-                    // 答えは開いたパネルの分だけ送る（解答者の端末から見えないように）
-                    panels: pb.panels.map((p, i) => {
-                        const s = pb.status[i] || {};
-                        const done = s.r === 'ok' || s.r === 'closed';
-                        // 正解後の表を「済」「正解」にした時は、答えは最後まで送らない
-                        const stamp = done && !pb.revealAll && pb.openShow && pb.openShow !== 'answer'
-                            ? (pb.openShow === 'ok' && s.r === 'ok' ? '正解' : '済') : null;
-                        const open = (done && !stamp) || pb.revealAll;
-                        // 「済」「正解」の時も、今正解したマスだけは次のパネルを選ぶまで答えを出す（前はモニターに答えが一度も出なかった 2026-12-26 朝）
-                        //   誤答で閉じたマス（誤答のパネル「答えを表示」）も同じに、次のパネルを選ぶまで答えを出す（前は「済」だけで正解が出なかった 2026-12-29 持ち主）
-                        const justOk = stamp && (s.r === 'ok' || s.r === 'closed') && pb.last && pb.last.idx === i && !!pb.last.ok === (s.r === 'ok') && pb.sel === null && !pb.finished;
-                        if (p.blank) return { blank: true, r: 'closed' }; // 空きのマス（陣取り）— 何も出さない
-                        return { label: p.label, pts: p.pts ?? null, r: s.r || null, by: s.by || null, c: s.r === 'ok' ? ownColor(s.pid) : null, answer: open || justOk ? p.answer : null, stamp };
-                    }),
-                    // 色・名前・枚数か点（得点を「枚数」にした時は枚数、ほかはこの盤での点。多い順）
-                    owners: Object.keys(pb.colors || {}).map(id => ({
-                        name: (players[id] && players[id].name) || (Object.values(pb.status).find(x => x.pid === id) || {}).by || '---',
-                        c: ownColor(id),
-                        n: pb.countScore ? Object.values(pb.status).filter(x => x.r === 'ok' && x.pid === id).length : ((pb.pts || {})[id] || 0),
-                        u: pb.countScore ? '枚' : '点',
-                    })).sort((a, b) => b.n - a.n),
-                    sel: pb.sel,
-                    aim: pb.say && pb.aim !== null && pb.aim !== undefined && !pb.finished ? pb.aim : null,
-                    lineCols: pb.lineCols || null,
-                    lineLen: pb.lineLen || null,
-                    openShow: pb.openShow && pb.openShow !== 'answer' ? pb.openShow : null,
-                    imgFront: pb.imgFront || null,
-                    countScore: pb.countScore || null,
-                    lines: pb.linesDone && pb.linesDone.length ? pb.linesDone : null,
-                    chooser: chooser,
-                    chooserName: chooser ? ((players[chooser] && players[chooser].name) || '---') : null,
-                    // 問題付き: 選んだパネルの問題だけ送る（答えは送らない）
-                    selQ: pb.panelQ && pb.sel !== null && pb.panels[pb.sel] ? (pb.panels[pb.sel].pq || null) : null,
-                    // 選んだマスの画像（画像そのものは送らない。モニターは問題のデータから出す）。問題文の無い画像だけのマスも問題の枠を出す（前は画像が出なかった 2026-12-29 持ち主）
-                    //   表が問題のマス（問題付きでない）は、画像を表に出していない時だけ
-                    selImg: !pb.say && pb.sel !== null && pb.panels[pb.sel] && pb.panels[pb.sel].hasImg && (pb.panelQ || !pb.imgFront) ? true : null,
-                    seq: pb.seq,
-                    last: pb.last,
-                    finished: pb.finished,
-                    revealAll: pb.revealAll,
-                },
             });
             this.pbMainButton();
             if (App.HostConsole && App.HostConsole.updateProgress) App.HostConsole.updateProgress(this.currentStepId); // 終えたら上の札も「パネル終了」に
@@ -1640,24 +1702,17 @@ App.PanelBoard = {
             let delta, lineHit = 0;
             let flipped = [];
             if (ok) {
-                // 配点「司会が決める」は〇でも点を入れない（マスの点も。点は司会者の画面の点の札で — host_console.js givePts）
-                const byHost = conf.scoreType === 'host' && !pb.countScore;
-                delta = pb.countScore ? 1 : byHost ? 0 : App.PanelBoard.cellPts(conf, q, panel, idx, { streak: (player.streak || 0) + 1 });
-                pb.status[idx] = { r: 'ok', by: name, pid };
+                delta = App.PanelBoard.ptsOf(pb, idx, conf, q, { streak: (player.streak || 0) + 1 });
+                App.PanelBoard.take(pb, idx, pid, name);
                 // はさんで裏返す — 縦・横・斜めで、相手のパネルの先に自分のパネルがあれば、間を自分の色に
                 if (pb.flip && pb.lineCols) {
                     flipped = App.PanelBoard.flipsFor(pb.panels.length, pb.lineCols, idx, (i) => {
                         const st = pb.status[i];
                         return st && st.r === 'ok' ? st.pid : null;
                     }, pid);
-                    const valueOf = (i) => {
-                        if (pb.countScore) return 1;
-                        if (byHost) return 0;
-                        return App.PanelBoard.cellPts(conf, q, pb.panels[i], i);
-                    };
                     flipped.forEach(i => {
                         const from = pb.status[i].pid;
-                        const v = valueOf(i);
+                        const v = App.PanelBoard.ptsOf(pb, i, conf, q);
                         delta += v;
                         pb.pts[from] = (pb.pts[from] || 0) - v;
                         pb.status[i] = { r: 'ok', by: name, pid };
@@ -1668,9 +1723,6 @@ App.PanelBoard = {
                         });
                     });
                 }
-                if (!pb.colors) pb.colors = {};
-                if (pb.colors[pid] === undefined) pb.colors[pid] = App.PanelBoard.joinIndex(pid, Object.keys(pb.colors).length);
-                pb.chooser = pid;
                 // 1列そろったら +◯点（その人のパネルだけで縦・横・斜めの1列）
                 if (pb.lineBonus && pb.lineCols) {
                     // 並べる数（lineLen）の時は、同じ向きで前にそろえた並びと重なる並びは数えない（3枚から4枚に伸ばしても、もう1回にはしない）
@@ -1691,15 +1743,9 @@ App.PanelBoard = {
                 delta = -this._wrongLoss(q);
                 if (idx !== null && pb.wrongMode === 'close') pb.status[idx] = { r: 'closed', by: name };
             }
-            if (!pb.pts) pb.pts = {};
-            pb.pts[pid] = (pb.pts[pid] || 0) + delta;
-            pb.seq += 1;
             // 答えを開ける: 狙いと違うマスが開いたら、モニターで狙い→開いたマスへ枠が動く
             const aimFrom = pb.say && ok && pb.aim !== null && pb.aim !== undefined && pb.aim !== idx ? pb.aim : null;
-            pb.aim = null;
-            pb.last = { idx, ok: !!ok, name, pid, timeout: !!timeout, pts: delta, line: lineHit || null, lineBonus: lineHit ? pb.lineBonus * lineHit : null, flips: flipped.length ? flipped : null, aim: aimFrom };
-            // 問題付きで誤答してもパネルが残る時は、同じ問題のまま次の人が答える
-            if (ok || !pb.panelQ || pb.wrongMode === 'close') pb.sel = null;
+            App.PanelBoard.settle(pb, { idx, ok: !!ok, name, pid, timeout: !!timeout, pts: delta, line: lineHit || null, lineBonus: lineHit ? pb.lineBonus * lineHit : null, flips: flipped.length ? flipped : null, aim: aimFrom });
             // 得点（パネルの問題は1問の中で何度も答えるので lastResult は付けない）
             window.db.ref(`rooms/${roomId}/players/${pid}`).once('value', snap => {
                 const p = snap.val();
@@ -1715,8 +1761,7 @@ App.PanelBoard = {
             const where = panel ? (pb.board ? `${panel.label || ''} ${panel.pts ?? ''}点` : `${idx + 1}番`) : '';
             App.Ui.showToast(ok ? `〇 ${name}：${where}「${panel.answer}」${lineHit ? `　${pb.lineLen ? pb.lineLen + '枚' : '1列'}そろって +${pb.lineBonus * lineHit}点` : ''}` : (timeout ? `${name} さんは時間切れ` : `✕ ${name}${where ? `：${where}` : ''}`)); // 答えを開ける形はマスを選ばないので「：」の後ろが空だった（2026-12-30 朝）
             // 全部開いたら終わり
-            const remain = pb.panels.filter((_, i) => !pb.status[i] || pb.status[i].r !== 'ok' && pb.status[i].r !== 'closed').length;
-            if (!remain) pb.finished = true;
+            if (!App.PanelBoard.remain(pb)) pb.finished = true;
             if (!keepOn || pb.finished) this.pbNextAnswerer(pid, ok);
             this.pbPush();
             this.renderPanelConsole();
@@ -2220,8 +2265,17 @@ if (window.App.Viewer) Object.assign(window.App.Viewer, App.PanelBoard.viewer);
     // （消さないと、ふつうのセットまで「パネル」扱いになり、＋ 新しい問題・まとめて貼り付けが消えていた）
     const origLoad = C.loadSet;
     if (typeof origLoad === 'function') {
-        C.loadSet = function () { PB.active = false; PB.board = false; PB.numbered = false; return origLoad.apply(this, arguments); };
+        C.loadSet = function () { PB.active = false; PB.board = false; PB.numbered = false; const r = origLoad.apply(this, arguments); keepBoard(this); return r; };
     }
+    // PC: 盤面は1セットに1つなので、新しい問題の欄は出さずに、その盤面を開いたままにする
+    //   （前は追加した時だけで、保存したセットを開くと2問目に空の「多答」が出ていた 2026-12-31）
+    const keepBoard = (c) => {
+        const CM = window.App.CreatorMobile;
+        if (CM && CM.isMobile && CM.isMobile()) return;
+        const i = (window.App.Data.createdQuestions || []).findIndex(q => PB.isBoard(q));
+        if (i >= 0 && c.editingIndex === null) c.edit(i);
+    };
+    wrap('resetForm', function () { setTimeout(() => keepBoard(this), 0); }); // 追加・更新・やめるの後
     // パネルは1セット1盤面 — 盤面がもう有る時に「追加」はしない（直す時は一覧から開く）
     // 盤面のタイトル（問題文の欄）は空でもよい — 空なら「パネル」を入れてから保存する
     const fillTitle = () => {
@@ -2238,15 +2292,6 @@ if (window.App.Viewer) Object.assign(window.App.Viewer, App.PanelBoard.viewer);
             }
             fillTitle();
             const r = origAdd.apply(this, arguments);
-            // PCは追加の後に新しい空の盤面（Q2）が開いていた — 盤面は1つなので、作った盤面を開いたままにする
-            const CM = window.App.CreatorMobile;
-            if (PB.board && !(CM && CM.isMobile && CM.isMobile())) {
-                setTimeout(() => {
-                    const list = window.App.Data.createdQuestions || [];
-                    const i = list.findIndex(q => PB.isBoard(q));
-                    if (i >= 0 && this.editingIndex === null && typeof this.edit === 'function') this.edit(i);
-                }, 0);
-            }
             return r;
         };
     }

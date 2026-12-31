@@ -150,6 +150,9 @@ App.CreatorDesktop = {
             this.thumbSoon();
         });
         document.getElementById('creator-view')?.addEventListener('change', () => this.thumbSoon());
+        // 書く欄が増えた・減った・縦×横が変わった時も描き直す（どの形式も同じ所で。前は打った時だけで、「＋」や「×」では絵が前の数のままだった）
+        const form = document.getElementById('creator-form-container');
+        if (form) new MutationObserver(() => this.thumbSoon()).observe(form, { childList: true, subtree: true });
     },
 
     // 中央にプレビュー（#creator-editor-wrap）、右に設定パネル
@@ -243,7 +246,7 @@ App.CreatorDesktop = {
         const v = this.view();
         if (!v || !v.classList.contains('cp-on') || v.classList.contains('hidden')) return;
         const stage = document.getElementById('cp-thumb-stage');
-        if (stage) window.App.MonitorStage.showCurrent(stage, 'question');
+        if (stage) window.App.MonitorStage.showCurrent(stage, 'board'); // パネルは下の盤と同じ盤（前は1マス目の問題を開いた所で、下と違う絵だった）。盤の無い形式は問題
         this.C().updateRealStage();
     },
 
@@ -350,8 +353,10 @@ App.CreatorDesktop = {
 
         const check = window.App.QuizCheck;
         const bad = check ? check.incompleteIn(qs).length : 0;
-        document.getElementById('cp-new-btn')?.classList.toggle('hidden', C.editingIndex === null);
-        document.getElementById('cp-bulk-btn')?.classList.toggle('hidden', !!(window.App.PanelBoard && window.App.PanelBoard.noBulk()));
+        // ジャンル×点は1セット1盤面 — 盤面ができたら足すボタンは出さない（スマホと同じ creator_mobile.js）
+        const PBn = window.App.PanelBoard, one = !!PBn && qs.some(q => PBn.isBoard(q));
+        document.getElementById('cp-new-btn')?.classList.toggle('hidden', C.editingIndex === null || one);
+        document.getElementById('cp-bulk-btn')?.classList.toggle('hidden', one || !!(PBn && (PBn.board || PBn.noBulk())));
         const warn = document.getElementById('cp-warn');
         if (warn) {
             warn.classList.toggle('hidden', !bad);
@@ -615,6 +620,7 @@ App.CreatorDesktop = {
         // 場面の切り替えはデザインの時だけ（ルールには出さない）。元の display が書き込みなので、ここで切り替える
         const st = document.getElementById('creator-preview-slide-tabs');
         if (st) st.style.display = (isPc && this.activeInlinePanel === 'rules') ? 'none' : 'flex';
+        this.renderPreviewSlideTabs();
         // デザインの選択枠（金の線）は16:9の枠の時だけ。問題を書く時に出ると枠が二重に見えた
         try { C.highlightSelectedObject(); } catch (e) { /* noop */ }
     });
