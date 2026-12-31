@@ -683,24 +683,3 @@ App.Territory.editingCell = function () {
     let c = 0; while (c < n && used.has(c)) c++;
     return c < n ? c : null;
 };
-
-// 作成画面のプレビュー — 盤面全体（お題・表の字）。正解の場面では答えも出す
-App.Territory.previewBoard = function (stage, step) {
-    if (!stage) return;
-    stage.querySelectorAll(':scope > .tp-pv').forEach(e => e.remove());
-    const conf = (window.App.Data && window.App.Data.currentConfig) || {};
-    if (!this.isOn(conf) || step === 'bridge') return;
-    const { n, rows, cols } = this.assignCells();
-    const qs = window.App.Data.createdQuestions || [];
-    const labels = Array(n).fill(''), answers = Array(n).fill(''), qcells = Array(n).fill(false);
-    qs.forEach(q => { if (q.tpCell !== null && q.tpCell !== undefined) { labels[q.tpCell] = String(q.q || ''); answers[q.tpCell] = this.ansText(q); qcells[q.tpCell] = true; } });
-    // 書いている途中の問題も盤面に
-    const cur = this.editingCell();
-    const qt = (document.getElementById('question-text')?.value || '').trim();
-    if (cur !== null && cur !== undefined && cur >= 0 && qt) { labels[cur] = qt; qcells[cur] = true; answers[cur] = (document.getElementById('creator-text-answer')?.value || '').trim(); }
-    const tp = { rows, cols, cells: Array(n).fill(''), qcells, labels, colors: {}, cur: cur ?? -1, phase: 'pick' };
-    const el = document.createElement('div');
-    el.className = 'tp-pv';
-    el.innerHTML = `${conf.tpPrompt ? `<div class="tp-prompt">${this.esc(conf.tpPrompt)}</div>` : ''}<div class="tp-msg">${step === 'answer' ? '盤面と答え（司会者の画面と同じ）' : '「13番、まぐろ」のように番号と答えを言って、正解したマスを取る'}</div><div class="tp-board">${this.boardHtml(tp, {}, { answers: step === 'answer' ? answers : null })}</div>`;
-    stage.appendChild(el);
-};

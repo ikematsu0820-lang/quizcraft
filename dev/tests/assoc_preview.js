@@ -1,7 +1,7 @@
 // 確認用: 連想のプレビューでヒントが見えるか
 const path = require('path'); const fs = require('fs');
 const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
-const APP = 'file://' + path.resolve(__dirname, '../../index.html');
+const APP = process.env.APP_URL || 'http://127.0.0.1:8765/index.html';
 const FAKEFB = path.resolve(__dirname, '../fakefb.js');
 const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
 (async () => {
@@ -19,8 +19,8 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   const hs = await p.$$('.assoc-text-input');
   await hs[0].fill('きてぃちゃん'); await hs[1].fill('スティーブジョブズ'); await hs[2].fill('ジュース');
   await p.evaluate(() => { const a = document.getElementById('creator-assoc-answer') || document.getElementById('creator-text-answer'); a.value = 'りんご'; a.dispatchEvent(new Event('input', { bubbles: true })); });
-  await p.evaluate(() => window.App.CreatorMobile.openPreview()); await p.waitForTimeout(600);
-  console.log(await p.evaluate(() => [...document.querySelectorAll('.cm-stage-main .choice-item')].map(e => e.innerText.replace(/\s+/g, ' ')).join(' | ')));
+  await p.evaluate(() => window.App.CreatorMobile.openPreview()); await p.waitForTimeout(3000);
+  console.log(await p.evaluate(() => [...document.querySelector('#pv-ov .pv-monitor iframe').contentDocument.querySelectorAll('.choice-item')].map(e => e.innerText.replace(/\s+/g, ' ')).join(' | ')));
   await p.screenshot({ path: `${OUT}/assoc-preview.png` });
   await b.close();
 })();

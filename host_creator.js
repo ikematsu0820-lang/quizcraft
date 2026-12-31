@@ -330,7 +330,7 @@ window.App.Creator = {
         if (name === null) return; // キャンセル
         this.editingTitle = name.trim();
         this.renderSetTitle();
-        if (this.previewSlide === 'title') this.updateTitlePreview();
+        if (this.previewSlide === 'title') this.updateRealStage();
     },
 
     // 問題文の入力欄の高さを中身の行数に合わせる — 既定の2行分の高さの
@@ -924,9 +924,7 @@ window.App.Creator = {
             container.appendChild(addBtnWrap);
         }
 
-        this.updateBridgePreview();
-        this.updateResultPreview();
-        this.updateTitlePreview();
+        this.updateRealStage();
         this.renderPreviewSlideTabs();
 
         this.renderRulesSection();
@@ -977,41 +975,24 @@ window.App.Creator = {
     // 消えるので、値はここに持つ（editQuestion/resetForm で入れ替え）。
     qNumText: '',
 
-    // プレビューで「ブリッジ」を選んでいる間だけ、プレビューをモニターの
-    // ブリッジスライド（viewer.js reveal_q_num）と同じ見た目に差し替える
-    // — 問題の編集画面の上に重ねるだけなので、閉じれば元どおり。
-    updateBridgePreview: function () {
+    // タイトル・第○問・正解・結果の場面: 書く欄の上に、本番のモニターそのもの（monitor_stage.js）を重ねる。
+    //   前は場面ごとに別の描き方をした見本で、本番と違っていた（2026-12-31 持ち主「どれが本当なの？」）
+    updateRealStage: function () {
         const preview = document.getElementById('creator-monitor-preview');
         if (!preview) return;
-        let overlay = document.getElementById('creator-bridge-preview');
-        const show = this.previewSlide === 'bridge';
-        if (!show) {
-            if (overlay) overlay.remove();
-            return;
+        let el = document.getElementById('creator-real-stage');
+        if (!this.previewSlide || this.previewSlide === 'question') { if (el) el.remove(); return; }
+        if (!el) {
+            el = document.createElement('div');
+            el.id = 'creator-real-stage';
+            // 押すと、その場面のデザインを開く
+            el.onclick = () => {
+                if (this.previewSlide === 'answer' && window.App.Design) window.App.Design.selectObject('reveal');
+                if (this.activeInlinePanel !== 'design' && !(this.activeInlinePanel === 'rules' && window.App.CreatorDesktop?.isDesktop?.())) this.toggleInlinePanel('design');
+            };
+            preview.appendChild(el);
         }
-        if (!overlay) {
-            overlay = document.createElement('div');
-            overlay.id = 'creator-bridge-preview';
-            overlay.style.cssText = 'position:absolute; inset:0; z-index:50; display:flex; align-items:center; justify-content:center; container-type:size; background-size:cover; background-position:center; cursor:pointer;';
-            // タップでブリッジスライドの設定（デザインのパネル）を開く
-            overlay.onclick = () => { if (this.activeInlinePanel !== 'design' && !(this.activeInlinePanel === 'rules' && window.App.CreatorDesktop?.isDesktop?.())) this.toggleInlinePanel('design'); };
-            preview.appendChild(overlay);
-        }
-        const d = window.App.Data.currentDesign || {};
-        const custom = (this.qNumText || '').trim();
-        const n = (this.editingIndex !== null && this.editingIndex !== undefined)
-            ? this.editingIndex + 1
-            : (window.App.Data.createdQuestions || []).length + 1;
-        const label = custom || `第 ${n} 問`;
-        overlay.style.backgroundColor = d.bridgeBgColor || '#0a0a0a';
-        overlay.style.backgroundImage = (d.bridgeUseBgImage && d.bgImage) ? `url(${d.bgImage})` : 'none';
-        // モニターと同じ演出（bridge_view.js）— 設定を変えるたびに再生し直す
-        if (window.App.Themes) window.App.Themes.applyToElement(overlay, d);
-        if (window.App.BridgeView) {
-            window.App.BridgeView.render(overlay, d, label);
-        } else {
-            overlay.textContent = label;
-        }
+        window.App.MonitorStage.showCurrent(el, this.previewSlide);
     },
 
     // プレビュー内の要素をタップすると、その要素に関係する項目だけに
@@ -1310,16 +1291,7 @@ window.App.Creator = {
         } else if (key === 'design' && window.App.Design && window.App.Design.renderInlineChooser) {
             window.App.Design.renderInlineChooser(document.getElementById('creator-inline-design'), window.App.Data.currentDesign, () => {
                 this.applyDesignToPreview();
-                // While 正解表示 is on, #creator-form-container holds the
-                // reveal box, not the normal editable choice rows —
-                // applyDesignToPreview() only touches the latter (and the
-                // question box/background, which it still applies fine),
-                // so a revealTextColor/revealBorderColor/revealBgColor
-                // pick never showed up on the reveal box until now.
-                if (this._previewRevealOn) this.renderPreviewReveal(this._previewRevealData);
-                this.updateBridgePreview();
-                this.updateResultPreview();
-                this.updateTitlePreview();
+                this.updateRealStage();
                 onChange();
             });
         } else if (key === 'list') {
@@ -2302,18 +2274,6 @@ window.App.Creator = {
 
 
     getData: function () {
-        // 正解表示プレビュー中は #creator-form-container の中身が読み取り
-        // 専用の正解表示ボックスに差し替わっていて、実際の入力欄（選択肢
-        // の行や #creator-text-answer など）が存在しない。そのままここで
-        // .value を読もうとして例外になり、リストに追加/更新ボタンを
-        // 押しても（何のエラーも見えないまま）反応しないように見えて
-        // いた — 保存/更新/編集切替のどこから来ても必ずここを通るので、
-        // 読み取り前に一旦編集画面へ戻す。
-        if (this._previewRevealOn) {
-            this.togglePreviewReveal(false);
-            this.renderPreviewSlideTabs();
-        }
-
         const qText = document.getElementById('question-text').value.trim();
         // 問題の画像があれば、問題文は空でよい（画像だけの問題 — スライドショーのロゴなど。2026-12-18）
         const qImg = !!(window.App.QuestionImage && window.App.QuestionImage.current && window.App.QuestionImage.supports());
@@ -2523,7 +2483,7 @@ window.App.Creator = {
         } else if (type === 'sort') {
             const opts = [], items = [];
             const shChk = document.getElementById('sort-shuffle-chk');
-            data.shuffle = shChk ? shChk.checked : true; // 見本でも混ぜて見せる（creator_mobile.js renderStage）
+            data.shuffle = shChk ? shChk.checked : true; // プレビューでも混ぜて見せる（monitor_stage.js shuffled）
             document.querySelectorAll('.sort-row').forEach((row, i) => {
                 const txt = ((row.querySelector('.sort-text-input') || {}).value || '').trim();
                 if (txt || this.rowImg(row)) {
@@ -2604,7 +2564,7 @@ window.App.Creator = {
     // プレビューに出す画面 — モニターに出る順の4つ（ブリッジスライド/
     // 問題/正解/結果）を上部のボタンで行き来する。正解は編集欄を正解
     // ボックスに差し替える表示（togglePreviewReveal）、ブリッジと結果は
-    // 問題の画面の上に重ねるだけ（updateBridgePreview/updateResultPreview）。
+    // 問題の画面の上に本番のモニターを重ねる（updateRealStage）。
     previewSlide: 'question',
 
     setPreviewSlide: function (slide) {
@@ -2620,9 +2580,7 @@ window.App.Creator = {
         if (!keepRules && (isSlideEdit(slide) || (isSlideEdit(prev) && this.activeInlinePanel === 'design'))) {
             this.toggleInlinePanel('design');
         }
-        this.updateBridgePreview();
-        this.updateResultPreview();
-        this.updateTitlePreview();
+        this.updateRealStage();
         this.renderPreviewSlideTabs();
     },
 
@@ -2639,270 +2597,10 @@ window.App.Creator = {
         });
     },
 
-    // タイトル画面（viewer.js standby — 番組開始前にモニターに出る画面）。
-    // 文言が空欄ならセット名。色・サイズ・背景は design（セット共通）。
-    updateTitlePreview: function () {
-        const preview = document.getElementById('creator-monitor-preview');
-        if (!preview) return;
-        let overlay = document.getElementById('creator-title-preview');
-        if (this.previewSlide !== 'title') {
-            if (overlay) overlay.remove();
-            return;
-        }
-        if (!overlay) {
-            overlay = document.createElement('div');
-            overlay.id = 'creator-title-preview';
-            overlay.style.cssText = 'position:absolute; inset:0; z-index:50; display:flex; flex-direction:column; align-items:center; justify-content:center; container-type:size; background-size:cover; background-position:center; cursor:pointer;';
-            overlay.onclick = () => { if (this.activeInlinePanel !== 'design' && !(this.activeInlinePanel === 'rules' && window.App.CreatorDesktop?.isDesktop?.())) this.toggleInlinePanel('design'); };
-            preview.appendChild(overlay);
-        }
-        const d = window.App.Data.currentDesign || {};
-        const title = (d.titleText || '').trim() || this.editingTitle || 'QuizCraft';
-        overlay.style.backgroundColor = d.titleBgColor || '#0a0a0a';
-        overlay.style.backgroundImage = (d.titleUseBgImage && d.bgImage) ? `url(${d.bgImage})`
-            : (d.titleBgColor ? 'none' : 'radial-gradient(circle at center, #1a1a1a 0%, #000000 100%)');
-        const size = d.titleFontSize ? d.titleFontSize.replace('vw', 'cqw') : '5cqw';
-        const color = d.titleColor || '#ffd700';
-        // 左右・上下（viewer.js と同じ。既定は中央）
-        const tAlign = d.titleAlign || 'center';
-        overlay.style.alignItems = { left: 'flex-start', center: 'center', right: 'flex-end' }[tAlign] || 'center';
-        overlay.style.justifyContent = { top: 'flex-start', bottom: 'flex-end' }[d.titleVAlign] || 'center';
-        overlay.style.padding = '5cqh 4cqw';
-        overlay.style.boxSizing = 'border-box';
-        overlay.innerHTML = '';
-        const t = document.createElement('div');
-        t.style.cssText = `font-size:${size}; font-weight:900; color:${color}; text-shadow:0 0 30px rgba(0,0,0,0.5); text-align:${tAlign}; white-space:pre-wrap; margin-bottom:3cqh;`;
-        t.textContent = title;
-        const room = document.createElement('div');
-        room.style.cssText = 'font-size:2cqw; color:#fff; font-family:monospace; letter-spacing:5px;';
-        room.textContent = 'ROOM ID: XXXXXX';
-        const ready = document.createElement('div');
-        ready.style.cssText = 'margin-top:6cqh; font-size:1.5cqw; color:#c9a24a;';
-        ready.textContent = 'READY TO START...';
-        overlay.append(t, room, ready);
-        // 右下の参加用QRコード（本番では実際のルームの参加URL）
-        if (typeof qrcode !== 'undefined') {
-            try {
-                const qr = qrcode(0, 'M');
-                qr.addData(`${window.location.origin}${window.location.pathname}?room=XXXXXX`);
-                qr.make();
-                const box = document.createElement('div');
-                box.style.cssText = 'position:absolute; right:3cqh; bottom:3cqh; background:#fff; padding:1.5cqh; border-radius:1.5cqh; display:flex; flex-direction:column; align-items:center; gap:1cqh;';
-                box.innerHTML = `<div style="width:22cqh; height:22cqh;">${qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true }).replace('<svg ', '<svg style="width:100%;height:100%;display:block;" ')}</div>
-                    <div style="font-size:2cqh; font-weight:900; color:#111; white-space:nowrap;">スマホで読み取って参加</div>`;
-                overlay.appendChild(box);
-            } catch (e) { /* noop */ }
-        }
-    },
-
-    // 結果の画面（viewer.js reveal_player）の見本 — 一斉解答（規定）は
-    // 各プレイヤーの解答カード、早押し・順番などは正解者の名前が出る。
-    updateResultPreview: function () {
-        const preview = document.getElementById('creator-monitor-preview');
-        if (!preview) return;
-        let overlay = document.getElementById('creator-result-preview');
-        if (this.previewSlide !== 'result') {
-            if (overlay) overlay.remove();
-            return;
-        }
-        if (!overlay) {
-            overlay = document.createElement('div');
-            overlay.id = 'creator-result-preview';
-            overlay.style.cssText = 'position:absolute; inset:0; z-index:50; display:flex; flex-direction:column; align-items:center; justify-content:center; container-type:size; background-size:cover; background-position:center; font-family:sans-serif;';
-            preview.appendChild(overlay);
-        }
-        const d = window.App.Data.currentDesign || {};
-        overlay.style.backgroundColor = d.resultBgColor || d.mainBgColor || '#0a0a0a';
-        overlay.style.backgroundImage = (d.bgImage && d.resultUseBgImage !== false) ? `url(${d.bgImage})` : 'none';
-        overlay.style.cursor = 'pointer';
-        overlay.onclick = () => { if (this.activeInlinePanel !== 'design' && !(this.activeInlinePanel === 'rules' && window.App.CreatorDesktop?.isDesktop?.())) this.toggleInlinePanel('design'); };
-        const mode = (window.App.Data.currentConfig && window.App.Data.currentConfig.mode) || 'normal';
-        if (mode === 'normal') {
-            const cards = ['解答者A', '解答者B', '解答者C', '解答者D'].map(name => `
-                <div style="background:#fff; color:#111; border-radius:1.5cqh; padding:2cqh 1cqw; text-align:center; box-shadow:0 1cqh 3cqh rgba(0,0,0,0.4);">
-                    <div style="font-size:3cqh; color:#666; margin-bottom:1cqh;">${name}</div>
-                    <div style="font-size:6cqh; font-weight:900;">解答</div>
-                </div>`).join('');
-            overlay.innerHTML = `
-                <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:2cqw; width:85%;">${cards}</div>
-                <div style="margin-top:4cqh; font-size:2.6cqh; color:#94a3b8;">本番は各解答者の解答</div>`;
-        } else {
-            const nameSize = d.resultNameSize ? d.resultNameSize.replace('vh', 'cqh') : '12cqh';
-            overlay.innerHTML = `
-                <div style="font-size:4cqh; color:${d.resultLabelColor || '#ccc'}; font-weight:bold; letter-spacing:0.3em; margin-bottom:3cqh;">正解者</div>
-                <div style="font-size:${nameSize}; font-weight:900; color:${d.resultNameColor || '#ffd700'}; text-shadow:0 0 30px rgba(0,0,0,0.5);">解答者名</div>
-                <div style="margin-top:4cqh; font-size:2.6cqh; color:#94a3b8;">※正解者がいない時は「正解者なし」と表示されます</div>`;
-        }
-    },
-
     togglePreviewReveal: function (on) {
         this._previewRevealOn = on;
-        if (on) {
-            this._previewRevealData = this._readFormDataForPreview();
-            this.renderPreviewReveal(this._previewRevealData);
-            // The 正解表示 box is now what's showing where 選択肢 used to
-            // be — select it so the デザイン panel offers its (独自の)
-            // color settings instead of stale 選択肢 ones.
-            if (window.App.Design) window.App.Design.selectObject('reveal');
-        } else {
-            // Rebuild the real editable form from whatever was last read —
-            // #question-text itself was never touched, so nothing typed
-            // there is lost either way. renderForm() itself resets the
-            // selected object back to 'question'.
-            this.renderForm(this.currentType, this._previewRevealData);
-            this.applyDesignToPreview();
-        }
-    },
-
-    renderPreviewReveal: function (data) {
-        const container = document.getElementById('creator-form-container');
-        if (!container) return;
-        const d = window.App.Data.currentDesign || {};
-        const type = data.type || '';
-        container.style.display = 'block';
-        // Tapping the reveal box selects it as the 'reveal' object, same as
-        // tapping 問題文/選択肢 does for those — see wirePreviewObjectSelection.
-        container.onclick = () => {
-            if (window.App.Design) window.App.Design.selectObject('reveal');
-        };
-
-        if (type === 'sort') {
-            // Mirrors viewer.js's renderSortReveal (badge + ordered list),
-            // scaled down to fit the compact 16:9 preview instead of vh/vw.
-            // Wrapper border/background follow revealBorderColor/
-            // revealBgColor (falling back to qBorderColor/qBgColor) — see
-            // App.Design._revealColorApplies().
-            const revealBorder = d.revealBorderColor || d.qBorderColor || '#c9a24a';
-            const revealBg = d.revealBgColor || 'rgba(5,15,50,0.5)';
-            const revealText = d.revealTextColor || d.qTextColor || '#fff';
-            let correctOrder = [];
-            if (typeof data.correct === 'string') correctOrder = data.correct.split('').map(c => c.charCodeAt(0) - 65);
-            const badgeColors = ['#3498db', '#e74c3c', '#2ecc71', '#f39c12', '#9b59b6', '#e91e63', '#1abc9c', '#e67e22', '#16a085', '#c0392b'];
-            const rows = correctOrder.map((origIdx, rank) => {
-                const label = String.fromCharCode(65 + origIdx);
-                const text = (data.c && data.c[origIdx] !== undefined) ? data.c[origIdx] : label;
-                const color = badgeColors[origIdx % badgeColors.length];
-                return `<div style="display:flex; align-items:center; gap:6px; padding:1.5% 3%; margin-bottom:2%;">
-                    <div style="width:18px; height:18px; min-width:18px; border-radius:50%; background:${color}; border:2px solid rgba(255,255,255,0.85); display:flex; align-items:center; justify-content:center; font-size:0.62rem; font-weight:900; color:#fff;">${label}</div>
-                    <div style="font-weight:700; color:${revealText}; font-size:clamp(0.6rem,1.4vw,0.85rem); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${text}</div>
-                </div>`;
-            }).join('');
-            container.innerHTML = `<div style="width:100%; height:100%; box-sizing:border-box; overflow-y:auto; border:2px solid ${revealBorder}; background:${revealBg}; border-radius:8px; padding:2%;">
-                ${rows || '<p style="color:#888; font-size:0.75rem; text-align:center;">並び順が未設定です</p>'}
-            </div>`;
-            return;
-        }
-
-        if (type === 'choice') {
-            // Mirrors viewer.js: dobon(multi)=trap/safe coloring,
-            // single-answer=gold highlight on the correct one, others dimmed.
-            const isDobon = !!data.multi;
-            const correctIdx = data.correctIndex;
-            const trapSet = new Set(Array.isArray(data.correct) ? data.correct.map(Number) : []);
-            const rowsHtml = (data.c || []).map((c, i) => {
-                const label = window.App.ChoiceLabel(i, isDobon ? 'number' : d.cPrefixType);
-                let style;
-                if (isDobon) {
-                    const isTrap = trapSet.has(i);
-                    style = `background:${isTrap ? '#ff5555' : '#2ecc71'}; border:2px solid #fff; color:#fff;`;
-                } else if (trapSet.has(i) || i === correctIdx) {
-                    // 正解は複数ありうる（正解をすべて金色に）
-                    style = `background:linear-gradient(135deg,#ffd700 0%,#ffec3d 100%); color:#1a1000; border:2px solid #fff; font-weight:900;`;
-                } else {
-                    style = `background:rgba(20,20,20,0.85); color:#888; opacity:0.45; border:1px solid rgba(255,255,255,0.08);`;
-                }
-                return `<div style="display:flex; align-items:center; gap:8px; padding:2.5% 3%; border-radius:6px; margin-bottom:2%; ${style}">
-                    <span style="font-weight:900; font-size:0.75rem;">${label}</span>
-                    <span style="flex:1; font-size:clamp(0.6rem,1.4vw,0.85rem); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${c}</span>
-                </div>`;
-            }).join('');
-            container.innerHTML = `<div style="width:100%;">${rowsHtml || '<p style="color:#888; font-size:0.75rem; text-align:center;">選択肢が未設定です</p>'}</div>`;
-            return;
-        }
-
-        if (type.startsWith('multi') || type.startsWith('ranking')) {
-            // （連想はモニターと同じく正解キーワードの箱を出すので、下の共通表示へ）
-            // These are shown fully revealed (all green) — the real monitor
-            // fills them in one at a time as players answer, which isn't
-            // something a static preview can simulate.
-            const rowsHtml = (data.c || []).map((c, i) => `
-                <div style="display:flex; align-items:center; gap:8px; padding:2.5% 3%; border-radius:6px; margin-bottom:2%; background:#15803d; border:2px solid #fff; color:#fff;">
-                    <span style="flex:1; text-align:center; font-family:'M PLUS 1p',sans-serif; font-weight:900; font-size:clamp(0.8rem,2vw,1.2rem); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${c}</span>
-                </div>
-            `).join('');
-            container.innerHTML = `<div style="width:100%;">${rowsHtml || '<p style="color:#888; font-size:0.75rem; text-align:center;">項目が未設定です</p>'}</div>`;
-            return;
-        }
-
-        if (type === 'numgame') {
-            // 数字予想は正解の一枚絵がない — 項目の数が1つずつ公開されていく
-            const unitTxt = data.unit || '';
-            container.innerHTML = `
-                <div style="width:100%; height:100%; display:flex; align-items:center; justify-content:center;">
-                    <div style="text-align:center;">
-                        <div style="font-size:0.62rem; color:#888; letter-spacing:1px; margin-bottom:4px;">${data.ngRule === 'burst' ? 'この数を超えさせたら負け' : 'この数に一番近づけた人が勝ち'}</div>
-                        <div style="font-size:clamp(1.4rem,5vw,2.4rem); font-weight:900; color:#ffd700;">${data.target || 0}${unitTxt}</div>
-                        <p style="color:#666; font-size:0.62rem; margin-top:6px;">項目の数は、選ばれるたびにモニターで1つずつ公開されます（${(data.items || []).length}項目）</p>
-                    </div>
-                </div>
-            `;
-            return;
-        }
-        if (type === 'blackjack') {
-            // No fixed "correct answer" to reveal — it's a live card draw
-            // against a target, so just surface the target number instead.
-            container.innerHTML = `
-                <div style="width:100%; height:100%; display:flex; align-items:center; justify-content:center;">
-                    <div style="text-align:center;">
-                        <div style="font-size:0.62rem; color:#888; letter-spacing:1px; margin-bottom:4px;">TARGET</div>
-                        <div style="font-size:clamp(1.4rem,5vw,2.4rem); font-weight:900; color:#ffd700;">${data.target || 21}</div>
-                        <p style="color:#666; font-size:0.62rem; margin-top:6px;">判定は引いたカードしだい</p>
-                    </div>
-                </div>
-            `;
-            return;
-        }
-
-        // Generic fallback (free_written/free_oral/letter_select/num
-        // predictions/etc.) — mirrors viewer.js's centered "CORRECT ANSWER"
-        // popup, scaled down for the compact preview. revealBorderColor/
-        // revealBgColor/revealTextColor (falling back to the question's own
-        // colors) — this is the one reveal style with independently
-        // editable colors (App.Design._revealColorApplies()).
-        const accent = d.revealBorderColor || d.qBorderColor || '#c9a24a';
-        const revealBg = d.revealBgColor || 'rgba(0,0,0,0.95)';
-        const revealText = d.revealTextColor || '#fff';
-        const ansStr = window.App.Viewer ? window.App.Viewer.getAnswerString(data) : (Array.isArray(data.correct) ? data.correct.join(' / ') : (data.correct || ''));
-        // モニターと同じく、正解ボックスは問題の画面に重ねて「正解の位置」
-        // （中央/上/下/左/右）に出す — コンテナをプレビュー全体に広げて、
-        // その中で絶対配置する（正解表示をオフにすると applyDesignToPreview()
-        // が元に戻す）。横幅は中央/上/下なら問題文の枠と同じ、左右は半分弱。
-        const pos = d.revealLayout || 'center';
-        // align-self は外す — 絶対配置の要素にも効き、'center'（通常時の値）
-        // のままだと上下いっぱいに広がらず高さ0に潰れて、選択枠の線だけが
-        // 横一本に見えていた
-        Object.assign(container.style, { position: 'absolute', top: '0', left: '0', right: '0', bottom: '0', width: 'auto', alignSelf: 'stretch' });
-        const qAreaEl = document.getElementById('creator-monitor-q-area');
-        const qw = qAreaEl ? qAreaEl.offsetWidth : 0;
-        const boxWidth = (pos === 'left' || pos === 'right') ? '42%' : (qw > 0 ? qw + 'px' : '96%');
-        const POS_CSS = {
-            center: 'left:50%; top:50%; transform:translate(-50%,-50%);',
-            top: 'left:50%; top:6%; transform:translateX(-50%);',
-            bottom: 'left:50%; bottom:6%; transform:translateX(-50%);',
-            left: 'left:5%; top:50%; transform:translateY(-50%);',
-            right: 'right:5%; top:50%; transform:translateY(-50%);'
-        };
-        // 正解の文字サイズ（vh — モニターの高さ基準）はプレビューの高さに換算
-        const previewEl = document.getElementById('creator-monitor-preview');
-        const vh = /^([\d.]+)vh$/.exec(d.revealFontSize || '');
-        const ansFont = (vh && previewEl) ? `${(parseFloat(vh[1]) / 100) * previewEl.getBoundingClientRect().height}px` : 'clamp(0.8rem,2.4vw,1.3rem)';
-        const ansAlign = d.revealAlign || 'center';
-        container.innerHTML = `
-            <div style="position:absolute; ${POS_CSS[pos] || POS_CSS.center} width:${boxWidth}; background:${revealBg}; border:3px solid ${accent}; border-radius:10px; padding:3% 4%; text-align:center; box-sizing:border-box;">
-                <div style="font-size:clamp(0.5rem,1.1vw,0.68rem); color:${accent}; font-weight:800; margin-bottom:6px; letter-spacing:1px;">正解</div>
-                <div style="font-size:${ansFont}; text-align:${ansAlign}; font-weight:900; color:${revealText}; word-break:break-all;">${ansStr || '（未設定）'}</div>
-            </div>
-        `;
+        // 正解の場面では、デザインの欄を「正解」の色・大きさに
+        if (window.App.Design) window.App.Design.selectObject(on ? 'reveal' : 'question');
     },
 
     add: function () {
