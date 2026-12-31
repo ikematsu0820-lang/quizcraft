@@ -22,6 +22,9 @@ const QS = [{ type: 'free_oral', q: '一番高い山は？', correct: ['富士�
     if (W < 1100 && (c['問題'] !== 'なし' || c['進行ボタン'] !== 'なし')) out.push(`NG ${W} 1列の画面は参加者だけ ${JSON.stringify(c)}`);
     await p.click('#console-participants-toggle'); await p.waitForTimeout(300);
     if (JSON.stringify(a) !== JSON.stringify(await seen(p))) out.push(`NG ${W} 閉じても戻らない`);
+    // 最終結果の間に押しても、まっ黒にならない（順位が出たまま）
+    const fin = await p.evaluate(() => { App.Studio._renderFinalBoard(); App.Studio.toggleParticipantsPage(true); const r = document.getElementById('host-final-board').getBoundingClientRect(); return Math.round(r.width) + 'x' + Math.round(r.height); });
+    if (/^0x|x0$/.test(fin)) out.push(`NG ${W} 最終結果で参加者を押すと順位が消える ${fin}`);
   }));
   // 見出しの番号（1枚だけのセットは「全1問」を付けない。続きの番号は第7問から）
   await Promise.all([[QS, 0], [QS, 6], [[pn({})], 0], [[pn({ panelSay: true })], 6]].map(async ([qs, base]) => {
