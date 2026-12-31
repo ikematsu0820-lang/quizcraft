@@ -3954,8 +3954,7 @@ App.Studio = {
     // 「1人で挑戦するとき」（soloLife: 0=無制限 / soloClearCount: 0=なし）
     startSoloState: function (config) {
         const c = config || {};
-        const life = c.soloLife === undefined || c.soloLife === null ? 3 : Number(c.soloLife);
-        this.soloState.lives = life > 0 ? life : Infinity;
+        this.soloState.lives = App.Scenes.soloLife(c);
         this.soloState.correct = 0;
         this.soloState.finished = false;
         // 段を上がる（1人プレイの段）— level は上がった段の数
@@ -3967,7 +3966,7 @@ App.Studio = {
         const lifeDisp = document.getElementById('studio-life-display');
         if (lifeDisp) lifeDisp.textContent = Number.isFinite(this.soloState.lives) ? this.soloState.lives : '∞';
         const roomId = App.State.currentRoomId;
-        if (roomId) window.db.ref(`rooms/${roomId}/status`).update({ soloResult: null, soloLives: Number.isFinite(this.soloState.lives) ? this.soloState.lives : null });
+        if (roomId) window.db.ref(`rooms/${roomId}/status`).update({ soloResult: null, ...App.Scenes.st.soloLives(this.soloState.lives) });
     },
 
     // クリア／ゲームオーバーをモニターに出し、司会者の「次へ」でセットを終える
@@ -4072,7 +4071,7 @@ App.Studio = {
             this.soloState.lives--;
             const lifeDisp = document.getElementById('studio-life-display');
             if (lifeDisp) lifeDisp.textContent = Number.isFinite(this.soloState.lives) ? this.soloState.lives : '∞';
-            window.db.ref(`rooms/${roomId}/status`).update({ soloLives: Number.isFinite(this.soloState.lives) ? Math.max(0, this.soloState.lives) : null });
+            window.db.ref(`rooms/${roomId}/status`).update(App.Scenes.st.soloLives(this.soloState.lives));
             if (this.soloState.lives <= 0) this.finishSolo('gameover');
         }
     },
@@ -4096,7 +4095,7 @@ App.Studio = {
         this.syncLadder();
         if (L.miss === 'end') { this.finishSolo('gameover'); return; }
         this.soloState.lives--;
-        window.db.ref(`rooms/${roomId}/status`).update({ soloLives: Number.isFinite(this.soloState.lives) ? Math.max(0, this.soloState.lives) : null });
+        window.db.ref(`rooms/${roomId}/status`).update(App.Scenes.st.soloLives(this.soloState.lives));
         if (this.soloState.lives <= 0) { this.finishSolo('gameover'); return; }
         this.setStep(5);
     },

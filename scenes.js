@@ -51,6 +51,8 @@ App.Scenes = {
     },
     // 「正解」の時に、全員の答えを自動で判定する問題（手書き・口頭は司会者が判定、早押し・ドボンは1人ずつ判定済み）
     autoJudge: function (q, conf) { return (conf || {}).mode !== 'buzz' && ['choice', 'sort', 'letter_select'].includes((q || {}).type) && !this.isDout(q); },
+    // 1人で挑戦の最初のライフ（soloLife: 0=無制限）
+    soloLife: function (conf) { const c = conf || {}, n = c.soloLife === undefined || c.soloLife === null ? 3 : Number(c.soloLife); return n > 0 ? n : Infinity; },
     winnersName: function (q, conf) { return (conf || {}).mode === 'normal' ? '解答' : this.isDout(q) ? 'セーフ' : '正解者'; },
 
     // 司会の段の並び（setStep の番号: 0 タイトル／1 第○問／2 出題／4 解答オープン・正解者／5 正解）
@@ -96,6 +98,8 @@ App.Scenes = {
     st: {
         // 答える順番が決まった時（順番・ソロ）
         turnOrder: (ids, names) => ({ turnOrder: ids, turnOrderNames: names, turnIndex: 0, isTurnMode: true }),
+        // 1人で挑戦の残りライフ（無制限は出さない）
+        soloLives: (n) => ({ soloLives: Number.isFinite(n) ? Math.max(0, n) : null }),
         // 今答える人（null … いなくなった）
         answerer: (p) => ({ currentAnswerer: p ? p.id : null, currentAnswererName: p ? p.name : null }),
         // 早押しで押した人。ids … 押した順
@@ -280,7 +284,9 @@ App.Scenes = {
         let room = { programTitle: o.title };
         const put = (x) => { room = { ...room, ...x }; };
         const add = (k, t, ps, x) => { put(x); out.push({ k, t, ps, status: room }); };
-        if (turn) put(S.st.turnOrder(ids, ids.map(id => ps[id].name)));
+        const line = conf.mode === 'solo' ? ids.slice(0, 1) : ids; // 1人で挑戦は、選んだ1人だけ
+        if (turn) put(S.st.turnOrder(line, line.map(id => ps[id].name)));
+        if (conf.mode === 'solo') put(S.st.soloLives(S.soloLife(conf)));
         if (S.isTerritory(conf)) put({ tp: App.Territory.payload(App.Territory.newBoard(o.qs, conf)) });
         order.forEach((n) => {
             if (n === 0) add('title', 'タイトル', 'wait', S.st.title(c));

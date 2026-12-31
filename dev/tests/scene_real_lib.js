@@ -107,7 +107,7 @@ exports.run = async (p, conf, qs, title, shot, max = 40) => {
       const main = () => { const b = D.getElementById('btn-phase-main'); b.disabled = false; const t = b.textContent; b.click(); return `main:${t}`; };
       const dlg = D.querySelector('.qd-ov:not(.sh-out)');
       if (dlg) { if (/すべて終了/.test(dlg.textContent)) return 'end'; dlg.querySelector('.qd-ok')?.click(); return 'dlg'; }
-      const tos = !S.isTurnOrderConfirmed && D.querySelector('#turn-order-setup .tos-ok');
+      const tos = !S.isTurnOrderConfirmed && (D.querySelector('#turn-order-setup .tos-ok') || (conf.mode === 'solo' && [...D.querySelectorAll('#turn-order-setup *')].find(x => x.onclick && /さくら/.test(x.textContent))));
       if (tos) { tos.click(); return 'turn order'; }
       const label = (D.getElementById('btn-phase-main') || {}).textContent || '';
       if (/^(次の問題へ|最終結果へ|次のセットへ)$/.test(label)) return 'end';
