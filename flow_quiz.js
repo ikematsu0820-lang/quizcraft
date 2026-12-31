@@ -58,12 +58,22 @@ App.Flow = {
             return `<span class="sort-res-item${m ? ` is-${m}` : ''}"><span>${this.esc(r.word)}</span><u class="fl-side fl-${this.KEYS[r.side]}">${this.esc(r.name)}</u>${m ? `<em class="sr-mk">${ic(m === 'hit' ? 'check' : 'wrong')}</em>` : ''}</span>`;
         }).join('')}</span>`;
     },
+    // モニターの問題文（色はデザインの「文字 › 問題文」）
+    qHtml: function (q) { return `<div class="fl-q" style="color:${this.esc((q.design || {}).qTextColor || '')}">${this.esc(q.q || '')}</div>`; },
     // モニターの正解 — グループごとの2つの列
     twoReveal: function (mainText, q) {
         const rows = this.twoRows(q, q.correct);
         ['flexDirection', 'justifyContent', 'alignItems'].forEach(k => { mainText.style[k] = ''; });
-        mainText.innerHTML = `<div class="fl-res"><div class="fl-q">${this.esc(q.q || '')}</div><div class="fl-cols">${['0', '1'].map(s =>
+        mainText.innerHTML = `<div class="fl-res">${this.qHtml(q)}<div class="fl-cols">${['0', '1'].map(s =>
             `<div class="fl-col"><b class="fl-side fl-${this.KEYS[s]}">${this.esc((q.sides || [])[s])}</b>${rows.filter(r => r.side === s).map(r => `<span>${this.esc(r.word)}</span>`).join('')}</div>`).join('')}</div></div>`;
+    },
+    // 正解者の帯・解説まで画面に入る大きさに（言葉が多い時も、帯が言葉に重ならない）
+    fitReveal: function (mainText) {
+        const box = mainText.querySelector('.fl-res'), strip = mainText.querySelector(':scope > .rv-strip');
+        if (!box) return;
+        if (strip) { strip.classList.add('rv-flow'); box.appendChild(strip); }
+        const stage = document.getElementById('viewer-content');
+        for (let k = 1; k >= 0.4; k -= 0.05) { box.style.setProperty('--fl-k', k.toFixed(2)); if (box.scrollHeight <= stage.clientHeight * 0.96) break; }
     },
 
     // 要素が画面から外れたら止まる繰り返し
@@ -133,7 +143,8 @@ App.Flow = {
     mountMonitor: function (mainText, q, st, kind, now) {
         const box = document.createElement('div');
         box.className = `fl-monitor fl-${kind}`;
-        mainText.innerHTML = `<div class="fl-q">${this.esc(q.q || '')}</div>`;
+        box.style.color = (q.design || {}).qTextColor || '';
+        mainText.innerHTML = `${this.qHtml(q)}`;
         mainText.appendChild(box);
         const n = q.c.length;
         let lastKey = '';

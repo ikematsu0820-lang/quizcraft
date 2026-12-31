@@ -640,7 +640,7 @@ App.Reveal = {
             b += R.head('表示タイミング') + tiles('revealPause', [{ v: 'now', t: 'すぐ出す' }, { v: 'tame', t: 'ためる' }]);
             b += R.head('併せて表示');
             b += this.flagRow('rvCount', '正解者数', conf);
-            if (kind === 'choice') b += this.flagRow('rvDist', '選択人数', conf);
+            if (kind === 'choice' && !window.App.Creator.twoOn()) b += this.flagRow('rvDist', '選択人数', conf);
         }
         const nq = this.creatorQ();
         const note = this.noteMode(nq, conf, d);
@@ -687,7 +687,7 @@ App.Reveal = {
             if (g('revealPause') === 'tame') how += '・ためる';
             const w = [];
             if (g('rvCount') !== 'off') w.push('人数');
-            if (kind === 'choice' && g('rvDist') !== 'off') w.push('選んだ人数');
+            if (kind === 'choice' && !window.App.Creator.twoOn() && g('rvDist') !== 'off') w.push('選んだ人数');
             if (w.length) how += '・' + w.join('と');
         }
         rows.push({ key: 'reveal', label: '正解発表', value: how });

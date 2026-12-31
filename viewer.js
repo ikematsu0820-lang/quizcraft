@@ -950,6 +950,7 @@ window.App.Viewer = {
                 window.App.Flow.twoReveal(mainText, q);
                 if (window.App.Reveal.holding(mainText, q, st, q.design || {})) return;
                 window.App.Reveal.choiceExtras(mainText, q, st, q.design || {});
+                window.App.Flow.fitReveal(mainText);
                 return;
             }
 
