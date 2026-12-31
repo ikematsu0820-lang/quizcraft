@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ルーレットの盤の形</title>
+<meta name="claude:search" content="クイズアプリのルーレットの問題を作る画面の案。何を押しても縦の線がそろう盤の形の決め方と、言葉と正解の付け方を、今の画面と左右に並べて見せる。最後に、はい・いいえで答える質問が4つある。">
+<style>
+:root{color-scheme:dark;--bg:#0e0e11;--s1:#17171b;--ink:#ececef;--sub:#9a9aa3;--gold:#c9a24a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1080px;margin:0 auto;padding:28px 16px 72px}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.15;font-weight:500;margin:4px 0 10px}
+h2{font-size:22px;line-height:1.35;font-weight:500;margin:64px 0 6px}
+p{max-width:62ch;margin:6px 0 14px}
+.g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.p{max-width:760px}
+figure{margin:0;background:var(--s1);border-radius:14px;padding:12px}
+figcaption{font-size:14px;color:var(--sub);margin:0 2px 8px}
+.new figcaption{color:var(--gold)}
+img{display:block;width:100%;height:auto;border-radius:8px}
+.g+.g{margin-top:14px}
+ol{list-style:none;counter-reset:q;padding:0;margin:14px 0 0;max-width:760px}
+li{counter-increment:q;position:relative;background:var(--s1);border-radius:14px;padding:14px 16px 14px 52px;margin:10px 0}
+li::before{content:counter(q);position:absolute;left:18px;top:11px;font-size:22px;color:var(--gold)}
+li b{display:block;font-weight:500} li span{color:var(--sub);font-size:15px} li em{font-style:normal;color:var(--gold)}
+@media(max-width:640px){.g:not(.p){grid-template-columns:minmax(0,1fr)}.p{gap:8px}.p figure{padding:8px}figcaption{font-size:13px}}
+</style></head><body><main>
+<h1>何を押しても、縦の線がそろう盤</h1>
+<p>「分ける」を押すたびに上の段だけマスが増えて、幅がばらばらになっていました。案では、同じように4つに分けても下の段とそろい、右上の矢印で1つずつ前に戻せます。</p>
+<div class="g p"><figure class=""><figcaption>今</figcaption><img src="img/now.jpg" width="640" height="689" alt="上の段だけマスの幅が不ぞろいな今の盤" loading="lazy"></figure><figure class="new"><figcaption>案</figcaption><img src="img/same.jpg" width="640" height="689" alt="上の段を4つの倍率に分けても線がそろっている盤" loading="lazy"></figure></div>
+
+<h2>盤の形は、左の × を押して決める</h2>
+<p>マスの数は、1・2・4・8から選びます。半分ずつなので、どの段とも線がそろいます。3つや5つだけ並べた段は、右に空きが残ります。</p>
+<div class="g p"><figure class="new"><figcaption>案（おすすめ）: 段ごとに選ぶ</figcaption><img src="img/sheet.jpg" width="640" height="1057" alt="左の×を押すと下から出る段の設定。横の数を絵で選ぶ" loading="lazy"></figure><figure class=""><figcaption>もう1つの案: どの段も同じ数</figcaption><img src="img/alt.jpg" width="640" height="1057" alt="縦と横の数だけで決まる、全部の段が同じ形の盤" loading="lazy"></figure></div>
+
+<h2>1つの段に、倍率をいくつか並べる</h2>
+<p>マスの間の ＋ で分かれ、− で元の1つに戻ります。分けても、マスの幅と言葉の場所は変わりません。</p>
+<div class="g"><figure class="new"><figcaption>案: PCの段の設定</figcaption><img src="img/pcs.jpg" width="900" height="630" alt="×2と×3に分けた段の設定" loading="lazy"></figure><figure class="new"><figcaption>案: モニター</figcaption><img src="img/ref.jpg" width="1000" height="411" alt="下の段に×10・×20・×30が並ぶモニターの盤" loading="lazy"></figure></div>
+
+<h2>書いていないマスは、広げずに空けておく</h2>
+<p>同じ問題を映したモニターです。今は下の段が広がり、作る画面と形が変わります。</p>
+<div class="g"><figure class=""><figcaption>今</figcaption><img src="img/hn.jpg" width="1000" height="411" alt="下の段の2つのマスが横いっぱいに広がっているモニター" loading="lazy"></figure><figure class="new"><figcaption>案</figcaption><img src="img/ha.jpg" width="1000" height="411" alt="作る画面と同じ幅のまま、右が空いているモニター" loading="lazy"></figure></div>
+
+<h2>言葉のすぐ横で、正解を付ける</h2>
+<p>押す前の切り替えをなくします。マスを押すと書く欄が出て、その右の「正解」で印が付きます。呼び方も、ほかの形式と同じ「正解」にします。</p>
+<div class="g p"><figure class=""><figcaption>今</figcaption><img src="img/wnow.jpg" width="640" height="821" alt="言葉と当たりを切り替える今の画面" loading="lazy"></figure><figure class="new"><figcaption>案（おすすめ）</figcaption><img src="img/w0.jpg" width="640" height="821" alt="書く欄の右に正解のボタンがある画面" loading="lazy"></figure></div>
+<div class="g"><figure class=""><figcaption>今のPC</figcaption><img src="img/pcn.jpg" width="900" height="630" alt="盤の上に切り替えと数の欄が2行あるPCの画面" loading="lazy"></figure><figure class="new"><figcaption>案のPC: マスに乗せると右上に「正解」</figcaption><img src="img/pc.jpg" width="900" height="630" alt="マスの右上に正解の札が出たPCの画面" loading="lazy"></figure></div>
+<div class="g p"><figure class=""><figcaption>もう1つの案: 切り替えは残して「書く／正解」に</figcaption><img src="img/walt.jpg" width="640" height="821" alt="書くと正解を切り替える画面" loading="lazy"></figure></div>
+
+<h2>決めること</h2>
+<ol>
+<li><b>盤の形は、左の × を押して、段ごとに 1・2・4・8 から選ぶ？</b><span><em>おすすめ はい</em>　いいえなら、どの段も同じ数の盤</span></li>
+<li><b>1つの段に倍率をいくつか並べる形を残す？</b><span><em>おすすめ はい</em>　いいえなら、1つの段に倍率は1つだけ</span></li>
+<li><b>書いていないマスは、モニターでも空けたままにする？</b><span><em>おすすめ はい</em>　いいえなら、今のように広げる</span></li>
+<li><b>「言葉／当たり」の切り替えをなくし、書く欄の横の「正解」にする？</b><span><em>おすすめ はい</em>　いいえなら、切り替えを残して「書く／正解」に</span></li>
+</ol>
+</main></body></html>
