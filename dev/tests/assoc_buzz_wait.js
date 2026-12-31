@@ -11,7 +11,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await ctx.route(/gstatic|googleapis\.com\/(?!css)|jsdelivr/, r => r.abort());
   await p.goto(APP); await p.waitForTimeout(800);
   if (process.env.RETRY) await p.evaluate(() => { window.__retry = true; });
-  await p.evaluate(() => { window.App.State.currentShowId = 'S'; window.App.Trial.bots = false; window.App.Trial.begin(Object.assign({ mode: 'buzz' }, window.__retry ? { assocRetry: 'hint' } : {}), [{ type: 'assoc', q: 'これは何？', c: ['黄色い', '細長い', '猿が好き'], correct: ['バナナ'] }]); });
+  await p.evaluate(() => { window.App.State.currentShowId = 'S'; window.App.Trial.bots = false; window.App.Trial.begin(Object.assign({ mode: 'buzz', buzzV: 2 }, window.__retry ? { assocRetry: 'hint' } : {}), [{ type: 'assoc', q: 'これは何？', c: ['黄色い', '細長い', '猿が好き'], correct: ['バナナ'] }]); });
   await p.waitForTimeout(3000);
   const W = 'document.querySelector("#trial-ov .tr-f-host").contentWindow';
   for (let i = 0; i < 6; i++) { const s = await p.evaluate(`${W}.App.Studio.currentStepId`); if (s === 2) break; await p.evaluate(`${W}.document.getElementById("console-btn-phase-main").click()`); await p.waitForTimeout(800); }

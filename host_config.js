@@ -46,12 +46,23 @@ App.Config = {
     DEFAULT_CONFIG: {
         mode: 'normal', gameType: 'score', answerAttempts: 'single',
         // 早押しの誤答者は、答え直しありで始める（2026-12-31 持ち主: 全員が間違えると正解が出てしまう）
-        buzzWrongAction: 'next', buzzPenalty: 'none', buzzPenaltyTime: 3, buzzRestCount: 1, buzzTime: 0,
+        buzzV: 2, buzzWrongAction: 'next', buzzPenalty: 'none', buzzPenaltyTime: 3, buzzRestCount: 1, buzzTime: 0,
         normalLimit: 'unlimited', manualFlip: false, passCount: 10,
         slotMin: 1, slotMax: 10, survivalLives: 1, turnOrder: 'fixed', turnRotateMode: 'per_q',
         soloStyle: 'manual', soloTimeType: 'per_q', soloTimeVal: 0, soloRecovery: 0,
         scoreType: 'uniform', uniformPts: 1, rankPts: [10, 5, 3], rankOtherPts: 1, firstComeCount: 1, firstComePts: 10,
         timeLimitEnabled: 'off', timeLimitSeconds: 30
+    },
+
+    // 前に作ったセットの誤答者も「答え直しあり」に（2026-12-31 持ち主「変えておいて」）
+    //   保存した物は書き換えず、開く時・出題する時に読み替える。印 buzzV が付いたセットは、選んだ決まりのまま
+    //   （連想の「次のヒントで復活」・数秒停止・休みは、選んで決めた物なので変えない）
+    upgradeBuzz: function (conf) {
+        if (!conf || conf.buzzV >= 2) return conf;
+        const pen = conf.buzzPenalty || 'otetski';
+        if (pen === 'otetski' && conf.assocRetry !== 'hint') conf.buzzPenalty = 'none';
+        conf.buzzV = 2;
+        return conf;
     },
 
     // Question-type-driven auto-restriction (same rules the old card list

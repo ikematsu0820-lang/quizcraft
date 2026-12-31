@@ -15,7 +15,7 @@ const PEN = (process.env.PENS || 'otetski,none').split(',');
       h.on('pageerror', e => console.log('ERR', e.message));
       await h.route(/gstatic|googleapis\.com\/(?!css)|jsdelivr/, r => r.abort());
       await h.goto(APP); await h.waitForTimeout(800);
-      await h.evaluate((pen) => { window.open = () => null; window.App.State.currentShowId = 'S'; window.App.Studio.quickStart({ title: 'T', config: { mode: 'buzz', buzzWrongAction: 'next', buzzPenalty: pen }, questions: [{ type: 'free_oral', q: 'Q', correct: ['A'] }] }); }, pen);
+      await h.evaluate((pen) => { window.open = () => null; window.App.State.currentShowId = 'S'; window.App.Studio.quickStart({ title: 'T', config: { mode: 'buzz', buzzWrongAction: 'next', buzzV: 2, buzzPenalty: pen }, questions: [{ type: 'free_oral', q: 'Q', correct: ['A'] }] }); }, pen);
       await h.waitForTimeout(1200);
       const room = await h.evaluate(() => window.App.State.currentRoomId);
       await h.evaluate((room) => { window.App.Ui.showView(window.App.Ui.views.respondent); document.getElementById('room-code-input').value = room; document.getElementById('player-name-input').value = 'はなこ'; document.getElementById('join-room-btn').click(); }, room);

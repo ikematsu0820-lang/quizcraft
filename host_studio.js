@@ -1102,7 +1102,7 @@ App.Studio = {
             qs = this.shuffleArray([...qs]);
         }
         App.Data.studioQuestions = App.SetImages.unpack(qs, media.images).map(q => (q && /^assoc/.test(q.type || '')) ? { ...q, q: App.assocQ(q) } : (App.PanelBoard ? App.PanelBoard.asGrid(q, item.config || {}) : q)); // 連想の問題文をそろえる・一覧の多答はマス目で（2026-12-29）
-        App.Data.currentConfig = this.applyForcedMode(item.config || { mode: 'normal' });
+        App.Data.currentConfig = this.applyForcedMode(App.Config.upgradeBuzz(item.config || { mode: 'normal' }));
         App.Data.currentConfig.periodTitle = item.title || "Untitled";
         // 同じ部屋で次のセットへ（点数を引き継ぐ）: 最初の番号は前の続き、早押しどうしならルールも前のまま（待合室の「このセット」で変えられる）
         //   番組の2つ目からのセットは、番組の中の続きなので番号は1から（今まで通り）
@@ -2253,7 +2253,7 @@ App.Studio = {
             qs = this.shuffleArray([...qs]);
         }
         App.Data.studioQuestions = App.SetImages.unpack(qs, media.images).map(q => (q && /^assoc/.test(q.type || '')) ? { ...q, q: App.assocQ(q) } : (App.PanelBoard ? App.PanelBoard.asGrid(q, child.config || {}) : q)); // 連想の問題文をそろえる・一覧の多答はマス目で（2026-12-29）
-        App.Data.currentConfig = this.applyForcedMode(child.config || { mode: 'normal' });
+        App.Data.currentConfig = this.applyForcedMode(App.Config.upgradeBuzz(child.config || { mode: 'normal' }));
         App.Data.currentConfig.periodTitle = child.title || "Untitled";
         App.State.currentQIndex = 0;
         // 解答者の待機画面に出す「今回の遊び方」

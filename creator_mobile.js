@@ -1855,7 +1855,7 @@ App.CreatorDraft = {
         const qs = window.App.SetImages ? window.App.SetImages.unpack(d.questions || [], d.images || []) : (d.questions || []);
         window.App.Data.createdQuestions = qs;
         window.App.Data.currentDesign = d.design || window.App.Data.currentDesign;
-        window.App.Data.currentConfig = d.config || window.App.Data.currentConfig;
+        window.App.Data.currentConfig = (window.App.Config && window.App.Config.upgradeBuzz(d.config)) || window.App.Data.currentConfig;
         C.editingTitle = d.title || '';
         window.App.State.editingSetId = d.setId || null;
         C.renderSetTitle();

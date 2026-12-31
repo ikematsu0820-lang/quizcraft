@@ -222,7 +222,7 @@ window.App.Creator = {
         delete item.images;
         window.App.Data.createdQuestions = item.questions;
         window.App.Data.currentConfig = window.App.Config
-            ? { ...JSON.parse(JSON.stringify(window.App.Config.DEFAULT_CONFIG)), buzzPenalty: 'otetski', ...(item.config || {}) } // 誤答者を決めていない前のセットは、前の決まり（答え直しなし）のまま
+            ? { ...JSON.parse(JSON.stringify(window.App.Config.DEFAULT_CONFIG)), ...window.App.Config.upgradeBuzz({ ...(item.config || {}) }) }
             : (item.config || {});
 
         // Design is shared across the whole set (Creator.save() copies one

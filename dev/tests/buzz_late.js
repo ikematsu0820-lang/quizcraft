@@ -13,7 +13,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   h.on('pageerror', e => console.log('ERR', e.message));
   await h.route(/gstatic|googleapis\.com\/(?!css)|jsdelivr/, r => r.abort());
   await h.goto(APP); await h.waitForTimeout(800);
-  await h.evaluate(() => { window.open = () => null; window.App.State.currentShowId = 'S'; window.App.Studio.quickStart({ title: 'T', config: { mode: 'buzz', buzzWrongAction: 'next', buzzPenalty: 'otetski' }, questions: [{ type: 'free_oral', q: '日本で一番高い山は？', correct: ['富士山'] }] }); });
+  await h.evaluate(() => { window.open = () => null; window.App.State.currentShowId = 'S'; window.App.Studio.quickStart({ title: 'T', config: { mode: 'buzz', buzzWrongAction: 'next', buzzV: 2, buzzPenalty: 'otetski' }, questions: [{ type: 'free_oral', q: '日本で一番高い山は？', correct: ['富士山'] }] }); });
   await h.waitForTimeout(1200);
   const room = await h.evaluate(() => window.App.State.currentRoomId);
   // この画面は「はなこ」として入る
