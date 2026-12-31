@@ -1055,7 +1055,7 @@ App.CreatorMobile = {
     renderSheetStage: function () {
         if (this._sheet !== 'design') return;
         const stage = document.getElementById('cm-sheet-stage');
-        if (stage) window.App.MonitorStage.showCurrent(stage, 'question');
+        if (stage) window.App.MonitorStage.showCurrent(stage, 'board'); // パネルは盤、ほかは問題
     },
 
     // プレビュー（monitor_stage.js App.Preview）— スマホもPCも同じ1つ

@@ -246,7 +246,7 @@ App.CreatorDesktop = {
         const v = this.view();
         if (!v || !v.classList.contains('cp-on') || v.classList.contains('hidden')) return;
         const stage = document.getElementById('cp-thumb-stage');
-        if (stage) window.App.MonitorStage.showCurrent(stage, 'question');
+        if (stage) window.App.MonitorStage.showCurrent(stage, 'board'); // パネルは下の盤と同じ盤（前は1マス目の問題を開いた所で、下と違う絵だった）。盤の無い形式は問題
         this.C().updateRealStage();
     },
 
@@ -620,6 +620,7 @@ App.CreatorDesktop = {
         // 場面の切り替えはデザインの時だけ（ルールには出さない）。元の display が書き込みなので、ここで切り替える
         const st = document.getElementById('creator-preview-slide-tabs');
         if (st) st.style.display = (isPc && this.activeInlinePanel === 'rules') ? 'none' : 'flex';
+        this.renderPreviewSlideTabs();
         // デザインの選択枠（金の線）は16:9の枠の時だけ。問題を書く時に出ると枠が二重に見えた
         try { C.highlightSelectedObject(); } catch (e) { /* noop */ }
     });
