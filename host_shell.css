@@ -373,6 +373,12 @@
 /* 参加者のページ（「○人」を押した時）— 点の順に1人1行 */
 #host-control-view #console-participants-page { display: flex; flex-direction: column; gap: 6px; }
 #host-control-view #console-participants-page.hidden { display: none; }
+/* 参加者を開いている間（host_studio.js toggleParticipantsPage）。1列の画面は参加者だけのページに。
+   PCの2列は、右の列の解答者が参加者に替わるだけで、問題・小さな並び・下の帯は動かさない（前は左が空になり、「閉じる」が左へ飛んだ 2027-01-01 持ち主） */
+#host-control-view.show-participants .tos { display: none; } /* 順番を決める欄は、参加者と同じ場所 */
+@media (max-width: 1099px) {
+    #host-control-view.show-participants :is(.simple-studio-main > :not(#console-participants-page), .hc-row, .studio-bottom-bar) { display: none; }
+}
 #host-control-view #console-participants-title { min-height: 24px; margin: 0; padding: 0; border: none; color: var(--qc-sub); font-size: var(--fs-xs); }
 #host-control-view #console-participants-grid { display: flex; flex-direction: column; gap: 4px; }
 #host-control-view #console-participants-grid > .pp-row {
@@ -483,6 +489,7 @@
     color: #fff; font-size: 28px; font-weight: 400; cursor: pointer; box-shadow: none;
 }
 #host-control-view .hc-judge-btns button:active { transform: none; filter: brightness(0.92); }
+#host-control-view .hc-judge.is-early .hc-judge-btns { opacity: 0.35; } /* 出題した直後の、まだ受けない間（host_console.js judgeTap） */
 #host-control-view .hc-judge-ok { background: #15803d; }
 #host-control-view .hc-judge-ng { background: #c62828; }
 

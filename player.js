@@ -2437,17 +2437,19 @@ function renderResultScreen(p) {
     const isBetQ = !!(currentQuestion.type === 'sort' && currentQuestion.rp && currentQuestion.rp !== 'hb');
     const betHead = isBetQ ? plBetHead(currentQuestion, p) : '';
     const betChip = betHead ? `<span class="pl-chip">${betHead}</span>` : '';
-    if (p.lastResult === 'win') {
+    // 自分の答えが正解そのものか。数字予想は、一番近くて勝った人の数も正解とは違う（前は差76でも正解の数に自分の印が付き、ぴったり当てたように見えた 2027-01-01 持ち主）
+    const nearOff = isNearQ && nearD !== null && nearD > 0;
+    if (p.lastResult === 'win' && !nearOff) {
         judgeHtml = `${PL.stamp('good')}${badge('badge-correct', isDobR ? 'セーフ' : nearD === 0 ? 'ピタリ！' : isBetQ ? '的中' : '正解')}${PL.gain(p)}${betChip}`;
     } else if (isNearQ && nearD !== null) {
-        // 差を大きく。正解と自分の数を線の上に並べて、どれだけ離れたかを絵で
+        // 差を大きく。正解と自分の数を線の上に並べて、どれだけ離れたかを絵で（勝った人も外れた人も同じ形。違うのは〇✕と点だけ）
         const nearIsDate = REn.isNearDate(currentQuestion); // 日付は線の絵を出さない（数として並べられない）
         const right = nearIsDate ? NaN : Number(String(Array.isArray(currentQuestion.correct) ? currentQuestion.correct[0] : currentQuestion.correct).replace(/[^\d.\-]/g, ''));
         const mine = Number(String(p.lastAnswer).replace(/[^\d.\-]/g, ''));
         const line = isFinite(right) && isFinite(mine) && right !== mine ? (() => {
             const lo = Math.min(right, mine), hi = Math.max(right, mine);
             const pos = (v) => hi === lo ? 50 : 18 + (v - lo) / (hi - lo) * 64;
-            return `<div class="pl-numline"><i class="nl-bar" style="left:${pos(lo)}%; width:${pos(hi) - pos(lo)}%"></i>`
+            return `<div class="pl-numline${p.lastResult === 'win' ? ' is-win' : ''}"><i class="nl-bar" style="left:${pos(lo)}%; width:${pos(hi) - pos(lo)}%"></i>`
                 + `<span class="nl-pt is-ok" style="left:${pos(right)}%"><b>${right}</b><i></i></span>`
                 + `<span class="nl-pt is-me" style="left:${pos(mine)}%"><b>${mine}</b><i>${PL.ic('user', 12)}</i></span></div>`;
         })() : '';
@@ -2456,7 +2458,7 @@ function renderResultScreen(p) {
         const zero = miss && !PL.loss() && roomConfig.playerScoreView !== 'none' ? '<div class="pl-gain is-zero"><b>+0</b><span>点</span></div>' : '';
         // 差0は判定が届く前でも「ピタリ！」（前は発表の瞬間に約1秒「差 0」の画面が出てから「ピタリ！」に変わった 2026-12-30 朝）
         if (nearD === 0 && !miss) judgeHtml = `${PL.stamp('good')}${badge('badge-correct', 'ピタリ！')}${p.lastResult === 'win' ? PL.gain(p) : ''}`;
-        else judgeHtml = `${miss ? PL.stamp('bad') : ''}<div class="pl-diff-k">差</div>${badge('badge-partial pl-diff', `${nearD}${nearIsDate ? '日' : ''}`)}${line}${miss ? PL.loss() || zero : PL.gain(p)}`;
+        else judgeHtml = `${miss ? PL.stamp('bad') : p.lastResult === 'win' ? PL.stamp('good') : ''}<div class="pl-diff-k">差</div>${badge('badge-partial pl-diff', `${nearD}${nearIsDate ? '日' : ''}`)}${line}${miss ? PL.loss() || zero : PL.gain(p)}`;
     } else if (partial) {
         const n = Number(p.partialHits) || 0;
         const total = currentQuestion.sides ? currentQuestion.c.length : currentQuestion.type === 'sort' ? String(p.lastAnswer || '').replace(/[^A-Z]/g, '').length : 0;
@@ -2479,10 +2481,10 @@ function renderResultScreen(p) {
     const sortMine = isRows && !noAns && (p.lastResult === 'lose' || p.lastResult === 'win');
     const correctHtml = isList
         ? `<div class="pl-ans-list">${sortMine ? myAnsText : correctText}</div>`
-        : PL.chip(correctText, isDobR ? 'bomb' : p.lastResult === 'win' && !noAns ? 'okmine' : 'ok');
+        : PL.chip(correctText, isDobR ? 'bomb' : p.lastResult === 'win' && !noAns && !nearOff ? 'okmine' : 'ok');
     // カードで引いたのがドボンの札なら、ドボンの札の行だけ（前は同じ「4 浜松市」が2行並んだ 2026-12-22 夜）
     const mineIsTrap = isDobR && !noAns && (Array.isArray(currentQuestion.correct) ? currentQuestion.correct : [currentQuestion.correct]).map(Number).includes(Number(p.lastAnswer));
-    const mineHtml = hideMyAns || isList || mineIsTrap || p.lastResult === 'win' ? '' : PL.chip(myAnsText, p.lastResult === 'lose' && !partial && !isNearQ ? 'minebad' : 'mine');
+    const mineHtml = hideMyAns || isList || mineIsTrap || (p.lastResult === 'win' && !nearOff) ? '' : PL.chip(myAnsText, p.lastResult === 'lose' && !partial && !isNearQ ? 'minebad' : 'mine');
     // 横向きでも〇✕・正解・自分の答えが一度に見えるよう、判定を左、答えを右に
     ansBox.innerHTML = `
         <div class="result-wrap${judgeHtml ? '' : ' no-judge'}">

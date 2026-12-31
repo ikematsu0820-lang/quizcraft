@@ -7,8 +7,9 @@
    --------------------------------------------------- */
 /* Body styles inherited from style_common.css */
 
-/* Input Override for Host Specifics（スタート画面の部屋コード .qs-code と、点を直接打つ欄 .qc-num は自前の見た目） */
-input:not(.qs-code):not(.cm-note-in):not(:where(.qc-num)),
+/* Input Override for Host Specifics（スタート画面の部屋コード .qs-code と、点を直接打つ欄 .qc-num は自前の見た目。
+   解答者の画面の欄は style_player.css・wiki_search.css が決める — ここが勝って、52pxの欄が36pxに縮んでいた 2027-01-01） */
+input:not(.qs-code):not(.cm-note-in):not(:where(.qc-num, #player-game-view *)),
 select,
 textarea:not(:where(.cm-note-in, .pc-ta)),
 .config-select {
@@ -31,7 +32,7 @@ textarea:not(:where(.cm-note-in, .pc-ta)),
     vertical-align: middle;
 }
 
-input:not(.qs-code):not(.cm-note-in):not(:where(.qc-num)):focus,
+input:not(.qs-code):not(.cm-note-in):not(:where(.qc-num, #player-game-view *)):focus,
 select:focus,
 textarea:not(:where(.cm-note-in, .pc-ta)):focus {
     border-color: var(--color-primary) !important;
@@ -4310,12 +4311,6 @@ input:checked+.pro-slider:before {
     resize: none !important;
 }
 
-/* 出題者画面の「参加者リスト」ページ: 参加者の一覧だけを見せる */
-#host-control-view.show-participants .simple-studio-main > *:not(#console-participants-page),
-#host-control-view.show-participants .hc-row,
-#host-control-view.show-participants .studio-bottom-bar {
-    display: none !important;
-}
 
 /* 問題作成のプレビュー内のチェック（選択肢の正解など）— 全体の入力欄リセット
    （背景・枠・高さ36px）が効いて、チェックの後ろに黒い四角が出ていた */
