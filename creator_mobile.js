@@ -1063,24 +1063,17 @@ App.CreatorMobile = {
     openPreview: function () { window.App.Preview.open(); },
     closePreview: function () { window.App.Preview.close(); },
 
+    // 書く欄が開いているか（スマホは編集画面の時、PCはいつでも）
+    writing: function () { return this.screen === 'edit' || !this.isMobile(); },
     // プレビューに出す問題 — 編集中ならその入力内容、一覧なら先頭の問題
+    //   書いた物だけ。空の欄に出す見本の字は、絵に描く時だけ足す（monitor_stage.js Samples）
     previewQuestion: function () {
         const C = this.C();
         const qs = window.App.Data.createdQuestions || [];
         let q = null;
         // スマホは編集画面の時、PCはいつでも、入力中の内容を見せる
-        if ((this.screen === 'edit' || !this.isMobile()) && C._readFormDataForPreview) {
+        if (this.writing() && C._readFormDataForPreview) {
             try { q = C._readFormDataForPreview(); } catch (e) { q = null; }
-            if (q && !q.q) q.q = '（ここに問題文が入ります）';
-            // まだ書いていない選択肢・項目も見本の文字で出す（色や大きさを変えた時に、どこが変わるか見えるように）
-            const rows = q && q.rp === 'rl' ? 0 : document.querySelectorAll('#creator-choices-list > *').length;
-            if (q && rows && !(Array.isArray(q.c) && q.c.some(Boolean))) q.c = Array(rows).fill('');
-            if (q && Array.isArray(q.c) && q.c.length) {
-                const t = q.type || '';
-                const word = t.startsWith('assoc') ? 'ヒント' : t === 'sort' ? '項目' : t.startsWith('multi') ? '正解' : t.startsWith('ranking') ? '答え' : '選択肢';
-                if (q.sides) { q.sides = q.sides.map((x, i) => x || ['左のグループ', '右のグループ'][i]); q.c = q.c.map((x, i) => x || `言葉${i + 1}`); q.correct = q.c.map((_, i) => ({ 0: '0', 1: '1' }[String(q.correct || '')[i]] || String(i % 2))).join(''); }
-                else q.c = q.c.map((x, i) => x || (word === '選択肢' || word === '項目' ? `${word}${String.fromCharCode(65 + i)}` : `${word}${i + 1}`));
-            }
         }
         if (!q) {
             if (qs.length) {
@@ -1090,7 +1083,7 @@ App.CreatorMobile = {
             }
         }
         // この問題だけのテーマ（入力中の問題）
-        const tid = (this.screen === 'edit' || !this.isMobile()) && C.qReveal ? C.qReveal.themeId : q.themeId;
+        const tid = this.writing() && C.qReveal ? C.qReveal.themeId : q.themeId;
         return this.dress(q, tid);
     },
     // 今のデザインを着せる（保存・本番と同じ組み合わせ）
@@ -1190,7 +1183,7 @@ App.CreatorInput = {
         const QC = window.App.QuizCheck;
         try {
             const pq = M && M.previewQuestion ? M.previewQuestion() : null;
-            const miss = pq && QC ? QC.missing(pq) : [];
+            const miss = pq && QC ? QC.missing({ ...pq, q: pq.q || '（空）' }) : []; // 問題文が空の時は、足す所（C.add）で決める
             if (miss.length) { if (window.App.Ui) window.App.Ui.showToast(`未完成: ${miss.join('・')}`); return; }
         } catch (err) { /* 見本が作れない時はそのまま */ }
         if (M && M.isMobile() && M.screen === 'edit') { M.next(); return; }

@@ -11,6 +11,42 @@
  * =======================================================*/
 window.App = window.App || {};
 
+// 見本の字 — 書いている途中の問題の、まだ空の欄に出す字。決めるのはここだけで、足すのも絵に描く時（MonitorStage.drawn）だけ
+//   保存・リハーサル・再生・本番のモニターには入らない（試験 sample_rows）
+//   空の欄も1つと数えるので、絵の選択肢の数はいつも書く欄と同じ（2026-12-31 持ち主「はい！」— 前は1つ書くと絵もその1つだけになった）
+App.Samples = {
+    Q: '（ここに問題文が入ります）',
+    word: function (q, i) {
+        const abc = i < 26 ? String.fromCharCode(65 + i) : i + 1;
+        if (/^assoc/.test(q.type || '')) return `ヒント${i + 1}`;
+        if (q.sides) return `言葉${i + 1}`;
+        if (q.type === 'sort') return `${q.rp ? '候補' : '項目'}${abc}`;
+        return q.multi || q.mode === 'dobon' ? `カード${i + 1}` : `選択肢${abc}`;
+    },
+    fill: function (q) {
+        const II = App.ItemImage;
+        if (!q) return q;
+        const out = { ...q, q: q.q || this.Q };
+        const rows = II && /^(choice|sort|assoc)/.test(q.type || '') && !q.panel && q.rp !== 'rl' ? II.rows() : []; // ルーレットの候補は盤にある
+        if (!rows.length) return out;
+        const sel = II.ROWS[II.kind(q.type)][1], imgs = II.collect(true) || [];
+        const texts = rows.map(r => (r.querySelector(sel)?.value || '').trim());
+        const at = texts.map((t, i) => (t || imgs[i] ? i : -1)).filter(i => i >= 0); // 書いた欄の、行での番号
+        out.c = texts.map((t, i) => t || (imgs[i] ? '' : this.word(q, i)));
+        if (q.cImg) out.cImg = imgs;
+        // 流れる2択: グループの名前も。まだ分けていない言葉は、左右に交互に置いて見せる
+        if (q.sides) {
+            out.sides = q.sides.map((x, i) => x || ['左のグループ', '右のグループ'][i]);
+            out.correct = rows.map((r, i) => r.dataset.side || String(i % 2)).join('');
+            return out;
+        }
+        // 正解は書いた物の中での番号なので、行での番号に直す
+        if (q.type === 'choice') { out.correct = (q.correct || []).map(k => at[k]); out.correctIndex = out.correct[0]; }
+        if (q.type === 'sort') out.correct = String(q.correct || '').split('').map(ch => String.fromCharCode(65 + at[ch.charCodeAt(0) - 65])).join('');
+        return out;
+    },
+};
+
 App.MonitorStage = {
     W: 1280, H: 720,
     _n: 0,
@@ -124,21 +160,26 @@ App.MonitorStage = {
         return out;
     },
 
+    // 書いている途中の問題を絵に描く形で。まだ空の欄には見本の字（plain … 書いた物だけ。「再生」で遊ぶ時）
+    drawn: function (plain) {
+        const M = App.CreatorMobile, q = M.previewQuestion();
+        return plain || !M.writing() ? q : App.Samples.fill(q);
+    },
     // 今の作る画面の中身: 一覧の問題と、書いている途中の問題（at … 見る問題の位置）
-    source: function () {
+    source: function (plain) {
         const M = App.CreatorMobile, C = App.Creator;
         const qs = App.Data.createdQuestions || [];
         const list = qs.map(q => M.dress(q, q.themeId));
         const editing = C.editingIndex !== null && C.editingIndex !== undefined;
         const writing = editing || !M.isMobile() || M.screen === 'edit';
         let at = 0;
-        if (editing) { at = C.editingIndex; list[at] = Object.assign({}, qs[at], M.previewQuestion()); }
-        else if (writing && ((C.hasDraftQ && C.hasDraftQ()) || !qs.length)) { at = qs.length; list.push(M.previewQuestion()); }
+        if (editing) { at = C.editingIndex; list[at] = Object.assign({}, qs[at], this.drawn(plain)); }
+        else if (writing && ((C.hasDraftQ && C.hasDraftQ()) || !qs.length)) { at = qs.length; list.push(this.drawn(plain)); }
         else if (writing) at = qs.length; // まだ何も書いていない次の問題
         // 陣取り: 書いている途中のマスも盤面に
         const T = App.Territory, conf = App.Data.currentConfig || {};
         if (T && T.isOn(conf) && list[at]) { T.assignCells(); const cell = T.editingCell(); if (list[at].tpCell === undefined || list[at].tpCell === null) list[at].tpCell = cell; }
-        if (!list.length) list.push(M.previewQuestion());
+        if (!list.length) list.push(this.drawn(plain));
         return { questions: list, at, conf, title: (C.editingTitle || '').trim() };
     },
     // 今書いている問題を、その場面で（右上の小さなモニター・デザインの場面）
@@ -147,10 +188,10 @@ App.MonitorStage = {
         if (src) this.show(host, { ...src, idx: src.at, scene });
     },
     // source に、まだ何も書いていない次の問題も足した物（作る画面の用意ができていなければ null）
-    sourceNow: function () {
+    sourceNow: function (plain) {
         try {
-            const src = this.source();
-            if (!src.questions[src.at]) src.questions[src.at] = App.CreatorMobile.previewQuestion();
+            const src = this.source(plain);
+            if (!src.questions[src.at]) src.questions[src.at] = this.drawn(plain);
             return src;
         } catch (e) { console.warn('monitor stage', e); return null; }
     },
@@ -316,7 +357,8 @@ App.Preview = {
         document.body.classList.add('cm-noscroll');
         this.ov = ov;
         ov.querySelector('.pv-close').onclick = () => this.close();
-        ov.querySelector('.pv-play').onclick = () => { const q = this.shown()[this.at]; this.close(); App.Trial.open(q); };
+        ov.querySelector('.pv-play').onclick = () => { const q = this.shown(App.MonitorStage.source(true))[this.at]; this.close(); // 見本の字は遊ぶ問題に入れない
+            App.Trial.open(q); };
         ov.querySelectorAll('[data-lay]').forEach(b => { b.onclick = () => { this.lay = b.dataset.lay; this.draw(); }; });
         ov.querySelectorAll('[data-role]').forEach(b => { b.onclick = () => { this.role = b.dataset.role; this.draw(); }; });
         const terr = App.Territory && App.Territory.isOn(this.src.conf); // 陣取りは盤面全体で1問
@@ -342,9 +384,9 @@ App.Preview = {
     },
     // 択一の新しい配置（stage_boxes.js）の見比べ — 見せる時だけ印を付け、保存した問題は変えない
     lay: '',
-    shown: function () {
-        if (!this.lay) return this.src.questions;
-        return this.src.questions.map(q => (App.StageBoxes.can(q) ? { ...q, design: { ...(q.design || {}), stage2: true } } : q));
+    shown: function (src = this.src) {
+        if (!this.lay) return src.questions;
+        return src.questions.map(q => (App.StageBoxes.can(q) ? { ...q, design: { ...(q.design || {}), stage2: true } } : q));
     },
     move: function (d) {
         const n = this.src.questions.length;
