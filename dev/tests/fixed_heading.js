@@ -57,17 +57,17 @@ const bad = []; const lines = [];
     await p.goto(APP); await p.waitForTimeout(800);
     await p.evaluate(seed, many);
     const cdp = await ctx.newCDPSession(p);
+    const drag = async (y, dy) => {
+      if (!mob) { await p.mouse.move(w / 2, y); for (let i = 0; i < 10; i++) { await p.mouse.wheel(0, -dy / 10); await p.waitForTimeout(16); } return; }
+      const T = (type, yy) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: w / 2, y: yy }] });
+      await T('touchStart', y); for (let i = 1; i <= 10; i++) { await T('touchMove', y + dy * i / 10); await p.waitForTimeout(16); } await T('touchEnd');
+    };
     for (const [k, [id, open]] of Object.entries(VIEWS)) {
       await p.evaluate(open); await p.waitForTimeout(900);
       const at = `${w}x${h} ${k}${many ? ' 多い' : ''}`;
       const m0 = await p.evaluate((id) => window.__look(id), id);
       const page = await p.evaluate(() => ({ sh: document.documentElement.scrollHeight, ih: window.innerHeight, sw: document.documentElement.scrollWidth, iw: window.innerWidth }));
       if (OUT) await p.screenshot({ path: `${OUT}/${k}-${w}${many ? '-many' : ''}-1.png` });
-      const drag = async (y, dy) => {
-        if (!mob) { await p.mouse.move(w / 2, y); for (let i = 0; i < 10; i++) { await p.mouse.wheel(0, -dy / 10); await p.waitForTimeout(16); } return; }
-        const T = (type, yy) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: w / 2, y: yy }] });
-        await T('touchStart', y); for (let i = 1; i <= 10; i++) { await T('touchMove', y + dy * i / 10); await p.waitForTimeout(16); } await T('touchEnd');
-      };
       const move = async (y, dy) => { const [fr] = await Promise.all([p.evaluate(([id, ms]) => window.__rec(id, ms), [id, 500]), (async () => { await p.waitForTimeout(40); await drag(y, dy); })()]); return fr; };
       const span = (fr, key) => { const v = fr.map(f => f[key]); return +(Math.max(...v) - Math.min(...v)).toFixed(1); };
       const up = await move(h * 0.8, -h * 0.5); const down = await move(h * 0.45, h * 0.5); const onHead = await move(m0.h + 26, h * 0.4);
