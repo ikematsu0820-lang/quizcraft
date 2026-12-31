@@ -253,6 +253,7 @@ run saved_new_set "390: 空=一番上「問題を作る」 あり=一番上「�
 run carry_next "carry next all ok"
 run rejoin "rejoin all ok"
 run monitor_pair "PC: 番号=true 部屋=true | つないだ後: 隠れた AAA234 題名あり | 替えた後: BBB234 題名あり 受け取り口=5 . 司会: ついていく=true 行=4821"
+run monitor_code "ない部屋=部屋 ZZZ999 が見つかりません ある部屋=AAA234 題名あり | 空=番号の画面 | スマホ=出ない/下の入口あり | 1時間前=OLD234/モニターの番号 4821/true | 48時間前=番号/-/true 入れ直し=OLD234 | 閉じている=モニター 4821 は開いていません（番号でつなぐ） 開いている=モニター 4821 をつなぎました（4821） あとで閉じた=4821 未接続"
 wait
 for f in "$OUT"/*; do cat "$f"; grep -q "^NG" "$f" && fail=1; done
 exit $fail

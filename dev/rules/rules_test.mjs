@@ -62,6 +62,9 @@ await t('monitor makes pair room', set(ref(M, 'rooms/MON-4821'), { host: 'mon', 
 await t('other takes pair room', set(ref(X, 'rooms/MON-4821'), { host: 'evil', status: { step: 'pair' } }), false);
 await t('host links monitor', set(ref(H, 'rooms/MON-4821/players/hhost1'), { uid: 'host1', name: 'ABC234' }), true);
 await t('host follows new room', set(ref(H, 'rooms/MON-4821/players/hhost1/name'), 'XYZ789'), true);
+await t('host links with time', update(ref(H, 'rooms/MON-4821/players/hhost1'), { name: 'XYZ789', answerPressAt: 1 }), true);
+await t('monitor marks open', set(ref(M, 'rooms/MON-4821/status/on'), true), true);
+await t('other marks open', set(ref(X, 'rooms/MON-4821/status/on'), false), false);
 await t('other moves host link', set(ref(X, 'rooms/MON-4821/players/hhost1/name'), 'EVIL22'), false);
 await t('monitor reads link', get(ref(M, 'rooms/MON-4821/players')), true);
 console.log(`ok=${ok} ng=${ng}`);
