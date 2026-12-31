@@ -83,7 +83,7 @@ exports.run = async (p, conf, qs, title, shot, max = 40) => {
   await p.evaluate(() => {
     __sm.names.forEach((name, i) => __sm.db.ref(`rooms/TEST-S1/players/s${i + 1}`).set({ name, joinedAt: i + 1, isAlive: true, periodScore: [3, 1, 2, 0][i], totalScore: [3, 1, 2, 0][i], periodTime: 0 }));
     __sm.ev = [];
-    __sm.db.ref('rooms/TEST-S1/status').on('value', () => { const r = __sm.store.root.rooms['TEST-S1']; if (r && r.status) __sm.ev.push(JSON.stringify({ status: r.status, players: r.players || {} })); });
+    __sm.watch = setInterval(() => { const r = __sm.store.root.rooms['TEST-S1'], x = r && r.status && JSON.stringify({ status: r.status, players: r.players || {} }); if (x && x !== __sm.ev[__sm.ev.length - 1]) __sm.ev.push(x); }, 40);
     document.querySelector('#sm-real .m').src = `${location.pathname}?local=1&embed=1&vcode=TEST-S1`;
   });
   await p.waitForTimeout(1800);
@@ -108,6 +108,7 @@ exports.run = async (p, conf, qs, title, shot, max = 40) => {
       const label = (D.getElementById('btn-phase-main') || {}).textContent || '';
       if (/^(次の問題へ|最終結果へ|次のセットへ)$/.test(label)) return 'end';
       const ansOf = App.MonitorStage.answersFor(q, conf);
+      if (st.bet && !__sm.bet) { __sm.bet = 1; Object.keys(ps).forEach(k => put(`players/${k}/bet`, { q: st.qIndex, v: 1 })); return 'bet'; }
       const buzz = () => { put('players/s1/buzzTime', { '.sv': 'timestamp' }); put('players/s1/buzzPressAt', { '.sv': 'timestamp' }); return 'buzz'; };
       if (W.App.Territory && W.App.Territory.isOn(conf) && st.tp && st.step === 'answering') {
         const T = W.App.Territory, t = T.tp;
@@ -154,10 +155,10 @@ exports.run = async (p, conf, qs, title, shot, max = 40) => {
     });
     if (log.length) (log[log.length - 1].acts = log[log.length - 1].acts || []).push(act);
     if (act === 'end') break;
-    await p.waitForTimeout(/^pick/.test(act) ? 1900 : 700); // カードのドボンは、最後の1枚のあと自動で正解へ進む（1.2秒）
+    await p.waitForTimeout(/^(pick|judge)/.test(act) ? 1900 : 700); // カードのドボン・スライドショーの順番は、自動で正解へ進む（1.2秒）
   }
   // 途中で変わった状態も全部（1.2秒で次へ進む段も見落とさない）
-  log.events = (await p.evaluate(() => __sm.ev)).filter((x, i, l) => x !== l[i - 1]).map(x => JSON.parse(x));
+  log.events = (await p.evaluate(() => { clearInterval(__sm.watch); return __sm.ev; })).map(x => JSON.parse(x));
   await p.evaluate(() => { document.getElementById('sm-real')?.remove(); delete window.__trialStore; });
   return log;
 };

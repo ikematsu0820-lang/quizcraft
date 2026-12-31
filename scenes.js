@@ -49,6 +49,8 @@ App.Scenes = {
         if (rest) l.unshift(`${n + 1}位以下`);
         return l;
     },
+    // 「正解」の時に、全員の答えを自動で判定する問題（手書き・口頭は司会者が判定、早押し・ドボンは1人ずつ判定済み）
+    autoJudge: function (q, conf) { return (conf || {}).mode !== 'buzz' && ['choice', 'sort', 'letter_select'].includes((q || {}).type) && !this.isDout(q); },
     winnersName: function (q, conf) { return (conf || {}).mode === 'normal' ? '解答' : this.isDout(q) ? 'セーフ' : '正解者'; },
 
     // 司会の段の並び（setStep の番号: 0 タイトル／1 第○問／2 出題／4 解答オープン・正解者／5 正解）
@@ -92,6 +94,14 @@ App.Scenes = {
     NOW: { '.sv': 'timestamp' }, // サーバーの時刻（firebase.database.ServerValue.TIMESTAMP と同じ）
     turnIndex: function (conf, n) { return ['turn', 'solo'].includes((conf || {}).mode) ? (n || 0) : null; },
     st: {
+        // 答える順番が決まった時（順番・ソロ）
+        turnOrder: (ids, names) => ({ turnOrder: ids, turnOrderNames: names, turnIndex: 0, isTurnMode: true }),
+        // 今答える人（null … いなくなった）
+        answerer: (p) => ({ currentAnswerer: p ? p.id : null, currentAnswererName: p ? p.name : null }),
+        // 早押しで押した人。ids … 押した順
+        buzzed: (p, ids) => ({ currentAnswerer: p.id, currentAnswererName: p.name, isBuzzActive: false, buzzOrder: ids }),
+        // 自動の判定（autoJudge）の後。wins … 早い順（または点の多い順）[{ name, ms, out }]、payout … 予想の倍率 [{k,x}]
+        judged: (wins, payout) => ({ speedRanking: wins.slice(0, 10).map((w, i) => ({ name: w.name || '---', ms: w.ms ?? null, rank: w.rank || i + 1, out: w.out || null })), rpPayout: payout && payout.length ? payout : null }),
         title: (o) => ({ step: 'standby', qIndex: o.i, programTitle: o.title, switching: null, turnIndex: App.Scenes.turnIndex(o.conf, o.turn) }),
         bridge: (o) => {
             const bet = App.Scenes.betting(o.conf, o.qs);
@@ -220,56 +230,52 @@ App.Scenes = {
     //   返す1行 … { k: 場面の印, t: 名前, ps: 見本の人の段, status: その時に部屋へ書かれている中身 }
     //   印 'question' は、書いている物が映る場面（作る画面の小さなモニターもこれ）。どの形式にも必ず1つある
     list: function (o) {
-        const S = this, conf = o.conf || {}, i = o.i || 0, q = S.marked(o.q, conf, i);
-        const c = { ...o, q, conf, i, turn: 0 };
-        const out = [];
-        const add = (k, t, ps, make) => out.push({ k, t, ps, status: () => ({ programTitle: o.title, ...make() }) });
-        const ps = o.players('judged'), ids = Object.keys(ps), first = { id: ids[0], name: ps[ids[0]].name };
-        const wins = ids.filter(id => ps[id].lastResult === 'win');
-        const names = wins.map(id => ps[id].name);
-        const ask = () => ({ ...S.st.question({ ...c, who: first }), typeAt: null, typeCps: null });
-        const order = S.order(o.q, conf, i, o.qs);
-        // 前の段で書いた物は、次の段でも残っている（Firebase の update と同じ）
-        const keep = { qNumLabel: S.st.bridge(c).qNumLabel };
+        const S = this, conf = o.conf || {}, i = o.i || 0, q = S.marked(o.q, conf, i), out = [];
+        const all = conf.mode === 'normal', turn = ['turn', 'solo'].includes(conf.mode), dout = S.isDout(q) && !all;
+        const ps = o.players('judged'), ids = Object.keys(ps), one = (n) => ({ id: ids[n], name: ps[ids[n]].name }), first = one(0);
+        const wins = ids.filter(id => ps[id].lastResult === 'win').map(id => ({ id, ...ps[id] }));
+        const names = wins.map(w => w.name), order = S.order(o.q, conf, i, o.qs), c = { ...o, q, conf, i, turn: 0, first };
+        // 部屋の中身は、前の段で書いた物に次の段の物を重ねていく（Firebase の update と同じ）
+        let room = { programTitle: o.title };
+        const put = (x) => { room = { ...room, ...x }; };
+        const add = (k, t, ps, x) => { put(x); out.push({ k, t, ps, status: room }); };
+        if (turn) put(S.st.turnOrder(ids, ids.map(id => ps[id].name)));
+        if (S.isTerritory(conf)) put({ tp: App.Territory.payload(App.Territory.newBoard(o.qs, conf)) });
         order.forEach((n) => {
-            if (n === 0) add('title', 'タイトル', 'wait', () => S.st.title(c));
-            if (n === 1) add('bridge', '第○問', 'wait', () => S.st.bridge(c));
+            if (n === 0) add('title', 'タイトル', 'wait', S.st.title(c));
+            if (n === 1) add('bridge', '第○問', 'wait', S.st.bridge(c));
             if (n === 2) {
-                if (S.isTerritory(conf)) { S.territoryScenes(c, first, add); return; }
-                if (S.isPanel(q)) { S.panelScenes(c, first, add); return; }
+                if (S.isTerritory(conf)) { S.territoryScenes(c, add); return; }
+                if (S.isPanel(q)) { S.panelScenes(c, add); return; }
                 if (q.type === 'numgame') { S.ngScenes(c, ps, add); return; }
+                const f = S.flowTimer(q, conf), ask = { ...S.st.question({ ...c, who: first }), typeAt: null, typeCps: null, timer: S.timer(conf, f) };
                 if (/^assoc/.test(q.type || '')) {
                     // 連想: 出した時はヒントが閉じている → 司会者が1つずつ開く（いちばん場所を取る、全部開いた時を見せる）
-                    add('start', '問題', 'wait', () => ({ ...keep, ...ask() }));
-                    keep.revealedMulti = Object.fromEntries((q.c || []).map((_, k) => [k, true]));
-                    add('question', 'ヒント', 'wait', () => ({ ...keep, ...ask() }));
-                    return;
-                }
-                const f = S.flowTimer(q, conf);
-                add('question', '問題', 'wait', () => ({ ...keep, ...ask(), timer: S.timer(conf, f) }));
-                if (S.isDout(q) && conf.mode !== 'normal') {
+                    add('start', '問題', 'wait', ask);
+                    add('question', 'ヒント', 'wait', { revealedMulti: Object.fromEntries((q.c || []).map((_, k) => [k, true])) });
+                } else add('question', '問題', 'wait', ask);
+                if (dout) {
                     const trap = new Set([].concat(q.correct).map(Number)), safe = (q.c || []).map((_, k) => k).filter(k => !trap.has(k));
-                    const by = (l) => ({ takenChoices: l, takenBy: Object.fromEntries(l.map((k, n) => [k, ps[ids[n % ids.length]].name])) });
-                    add('card', 'カード', 'wait', () => ({ ...keep, ...S.st.question({ ...c, who: { id: ids[1], name: ps[ids[1]].name } }), ...by(safe.slice(0, 1)) }));
-                    Object.assign(keep, by(safe));
-                    names.splice(0, names.length, ...ids.slice(0, safe.length).map(id => ps[id].name));
-                }
+                    const by = (l) => ({ takenChoices: l, takenBy: Object.fromEntries(l.map((k, n) => [k, one(n % ids.length).name])) });
+                    add('card', 'カード', 'wait', { ...by(safe.slice(0, 1)), ...S.st.answerer(one(1)) });
+                    put({ ...by(safe), ...S.st.answerer(null) });
+                } else if (conf.mode === 'buzz') put(S.st.buzzed(first, [first.id]));
+                else if (conf.mode === 'nominate') put(S.st.answerer(first));
+                else if (turn && conf.slideshow) put(S.st.answerer(null)); // 〇のあと、自動で正解へ進む
             }
             // 一斉は、判定が「正解」の時（カードはまだ白い）。ほかは、判定してから名前を出す
-            if (n === 4) add('result', S.winnersName(q, conf), conf.mode === 'normal' ? 'answered' : 'judged', () => ({ ...keep, ...S.st.open({ ...c, names, done: order.includes(5) && order.indexOf(5) < order.indexOf(4) }) }));
+            if (n === 4) add('result', S.winnersName(q, conf), all ? 'answered' : 'judged', { timer: null, ...S.st.open({ ...c, names, done: order.includes(5) && order.indexOf(5) < order.indexOf(4) }) });
             if (n === 5) {
-                const steps = S.rankSteps(q, conf);
-                const wall = order.indexOf(4) >= 0 && order.indexOf(4) < order.indexOf(5) && conf.mode === 'normal' ? { wallQ: i } : {};
-                const gains = conf.mode !== 'normal' ? names.map(nm => ({ n: nm, g: (Object.values(ps).find(p => p.name === nm) || {}).lastGain || 0 })) : null;
-                const hints = keep.revealedMulti && conf.mode !== 'normal' ? names.map(nm => ({ n: nm, h: (q.c || []).length })) : null;
-                const make = (shown) => () => ({ ...keep, ...wall, ...S.st.answer({ ...c, shown, winners: names, gains, hints }) });
-                if (steps && steps.length > 1) steps.forEach((t, k) => add(k === steps.length - 1 ? 'answer' : `place${k + 1}`, t, k === steps.length - 1 ? 'judged' : 'answered', make(k + 1)));
-                else add('answer', '正解', 'judged', make());
+                const steps = S.rankSteps(q, conf), auto = S.autoJudge(q, conf);
+                const gains = auto && all ? null : wins.map(w => ({ n: w.name, g: w.lastGain || 0 }));
+                const hints = !all && room.revealedMulti ? names.map(nm => ({ n: nm, h: (q.c || []).length })) : null;
+                const make = (shown) => ({ timer: null, ...S.st.answer({ ...c, shown, winners: auto && all ? null : names, gains, hints }) });
+                const judged = auto ? o.judged() : {};
+                if (steps && steps.length > 1) steps.forEach((t, k) => { const last = k === steps.length - 1; add(last ? 'answer' : `place${k + 1}`, t, last ? 'judged' : 'answered', { ...make(k + 1), ...(last ? judged : {}) }); });
+                else add('answer', '正解', 'judged', { ...make(), ...judged });
             }
         });
-        if ((order.includes(4) || order.includes(5)) && S.wantScores(conf)) {
-            add('scores', '得点', 'judged', () => S.st.scores({ ...c, gains: wins.map(id => ({ k: id, g: ps[id].lastGain || 0 })) }));
-        }
+        if ((order.includes(4) || order.includes(5)) && S.wantScores(conf)) add('scores', '得点', 'judged', S.st.scores({ ...c, gains: wins.map(w => ({ k: w.id, g: w.lastGain || 0 })) }));
         return out;
     },
     // 出題した時の時計（止めて見せる）。流れる4択は1つ目が流れている所
@@ -283,55 +289,53 @@ App.Scenes = {
     timerHidden: function (kind, conf) { return !!(kind === 'per_q' && (conf || {}).timerOnExpire === 'bomb' && conf.bombHide); },
 
     // パネル: 盤 → 選んだ問題（表に出していない問題文・画像がある時）→ 開いた1マス → 残りの答え
-    panelScenes: function (c, first, add) {
-        const PB = App.PanelBoard, open = c.q.panels.findIndex(p => p && !p.blank);
-        const game = () => PB.newGame(c.q, c.conf);
-        const show = (pb, who) => PB.payload(pb, { i: c.i, mode: c.conf.mode, ans: who || null, players: c.players('judged') });
-        const at = (() => { const l = game().panels; const k = l.findIndex(p => !p.blank && p.pq); return k >= 0 ? k : open; })();
-        const sel = () => { const pb = game(); pb.sel = at; return show(pb, first.id); };
-        const asks = !c.q.panelSay && (() => { const p = sel().pb; return !!(p.selQ || p.selImg); })();
-        const turn = ['turn', 'solo'].includes(c.conf.mode) ? first.id : null;
-        add(asks ? 'board' : 'question', 'パネル', 'wait', () => show(game(), turn));
-        if (asks) add('question', '問題', 'wait', sel);
+    panelScenes: function (c, add) {
+        const PB = App.PanelBoard, pb = PB.newGame(c.q, c.conf), mode = c.conf.mode, players = c.players('judged'), first = c.first;
+        const show = (who) => JSON.parse(JSON.stringify(PB.payload(pb, { i: c.i, mode, ans: who ? first.id : null, players })));
+        const cell = (f) => pb.panels.findIndex(p => !p.blank && f(p)), withQ = cell(p => p.pq), at = withQ >= 0 ? withQ : cell(() => true);
+        const board = show(['turn', 'solo'].includes(mode));
+        pb.sel = at;
+        const picked = show(true), asks = !pb.say && !!(picked.pb.selQ || picked.pb.selImg);
+        add(asks ? 'board' : 'question', 'パネル', 'wait', board);
+        if (asks) add('question', '問題', 'wait', picked);
         if (at < 0) return;
-        const won = () => {
-            const pb = game();
-            const pts = PB.ptsOf(pb, at, c.conf, c.q, { streak: 1 });
-            PB.take(pb, at, first.id, first.name);
-            PB.settle(pb, { idx: at, ok: true, name: first.name, pid: first.id, timeout: false, pts });
-            pb.finished = !PB.remain(pb);
-            return pb;
-        };
-        add('answer', '正解', 'judged', () => show(won()));
-        if (!won().finished) add('rest', '残りの答え', 'judged', () => { const pb = won(); pb.finished = true; pb.revealAll = true; return show(pb); });
+        const pts = PB.ptsOf(pb, at, c.conf, c.q, { streak: 1 });
+        PB.take(pb, at, first.id, first.name);
+        PB.settle(pb, { idx: at, ok: true, name: first.name, pid: first.id, timeout: false, pts });
+        pb.finished = !PB.remain(pb);
+        add('answer', '正解', 'judged', show(false));
+        if (pb.finished) return;
+        Object.assign(pb, { finished: true, revealAll: true });
+        add('rest', '残りの答え', 'judged', show(false));
     },
     // カウントアップ: 盤 → 引いたカード → 結果
     ngScenes: function (c, ps, add) {
-        const N = this.ng, ids = Object.keys(ps), names = Object.fromEntries(ids.map(id => [id, ps[id].name]));
-        const game = () => N.newGame(c.q, c.conf, ids, names);
-        add('question', '問題', 'wait', () => N.payload(game(), c.i, ids[0]));
-        if (!(c.q.items || []).length) return;
-        add('card', 'カード', 'wait', () => { const ng = game(); N.take(ng, ids[0], 0); return N.payload(ng, c.i, ids[0]); });
-        add('end', '結果', 'judged', () => {
-            const ng = game();
-            let loser = null;
-            for (let k = 0; k < ng.items.length && !loser && (ng.rule === 'burst' || k < ids.length); k++) if (N.take(ng, ids[k % ids.length], k) && ng.rule === 'burst') loser = ids[k % ids.length];
-            ng.finished = true; ng.result = N.result(ng, loser); ng.showResult = true;
-            return N.payload(ng, c.i, null);
-        });
+        const N = this.ng, ids = Object.keys(ps), ng = N.newGame(c.q, c.conf, ids, Object.fromEntries(ids.map(id => [id, ps[id].name])));
+        const show = (cur) => JSON.parse(JSON.stringify(N.payload(ng, c.i, cur)));
+        add('question', '問題', 'wait', show(ids[0]));
+        let loser = null;
+        for (let k = 0; k < ng.items.length && !loser && (ng.rule === 'burst' || k < ids.length); k++) {
+            const id = ids[k % ids.length];
+            ng.turnIdx = k % ids.length;
+            if (N.take(ng, id, k) && ng.rule === 'burst') loser = id;
+            if (!k) add('card', 'カード', 'wait', show(id));
+        }
+        if (!ng.used.length) return;
+        ng.finished = true; ng.result = N.result(ng, loser); ng.showResult = true;
+        add('end', '結果', 'judged', show(null));
     },
     // 陣取り: 盤面全体で1問。盤 → 選んだマス → 取ったマス
-    territoryScenes: function (c, first, add) {
-        const T = App.Territory;
-        const make = (fn) => () => {
-            const t = T.newBoard(c.qs, c.conf);
-            const at = Math.max(0, t.qcells.indexOf(true));
-            Object.assign(t, { show: true, phase: 'open', round: 1 });
-            const by = fn ? fn(t, at) : null;
-            return { step: 'answering', qIndex: c.i, isBuzzActive: !fn && t.mode === 'buzz', currentAnswerer: by, currentAnswererName: by ? first.name : null, tp: T.payload(t) };
-        };
-        add('question', 'パネル', 'wait', make());
-        add('cell', '問題', 'wait', make((t, at) => { Object.assign(t, { phase: 'judge', picking: first.id, cur: at }); t.colors[first.id] = 0; return first.id; }));
-        add('answer', '正解', 'judged', make((t, at) => { t.colors[first.id] = 0; t.cells[at] = first.id; Object.assign(t, { phase: 'result', picking: first.id, last: { idx: at, flips: [], by: first.id }, seq: 1 }); return first.id; }));
+    territoryScenes: function (c, add) {
+        const T = App.Territory, t = T.newBoard(c.qs, c.conf), at = Math.max(0, t.qcells.indexOf(true)), first = c.first;
+        const show = () => JSON.parse(JSON.stringify(T.payload(t)));
+        Object.assign(t, { show: true, phase: 'open', round: 1 });
+        if (t.mode === 'turn') { Object.assign(t, { phase: 'pick', picking: first.id }); t.colors[first.id] = 0; }
+        add('question', 'パネル', 'wait', { qIndex: c.i, tp: show(), ...T.openStatus(t), ...(t.mode === 'turn' ? T.pickStatus(t, first.id, first.name) : {}) });
+        t.colors[first.id] = 0;
+        Object.assign(t, { phase: 'judge', picking: first.id, cur: at });
+        add('cell', '問題', 'wait', { tp: show(), ...T.pickStatus(t, first.id, first.name) });
+        t.cells[at] = first.id;
+        Object.assign(t, { phase: 'result', cur: -1, last: { idx: at, flips: [], by: first.id }, seq: 1 });
+        add('answer', '正解', 'judged', { tp: show() });
     },
 };

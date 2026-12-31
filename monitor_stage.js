@@ -18,7 +18,10 @@ App.MonitorStage = {
     // 見本の解答者（解答・正解の場面と、得点の一覧に出す）
     NAMES: ['さくら', 'けんた', 'みさき', 'ゆうた'],
     //   phase … 'wait' まだ答えていない／'answered' 答えたが判定の前／'judged' 判定の後。一斉でない時に答えるのは1人目だけ
-    players: function (q, conf = {}, phase = 'judged') {
+    players: function (q, conf, phase) { return this.sample(q, conf, phase).players; },
+    // 自動の判定のあと部屋に書く物（早い順・倍率）
+    judged: function (q, conf) { const { rows, payout } = this.sample(q, conf); return App.Scenes.st.judged(rows.filter(r => r.win).map(({ p, ms }) => ({ name: p.name, ms })), payout); },
+    sample: function (q, conf = {}, phase = 'judged') {
         const all = !conf.mode || conf.mode === 'normal', dout = !all && App.Scenes.isDout(q);
         const answers = this.answersFor(q, conf), buy = this.betsFor(q);
         const safe = dout ? (q.c || []).length - [].concat(q.correct).length : 0;
@@ -28,17 +31,18 @@ App.MonitorStage = {
             const p = out[`s${i + 1}`] = { name, joinedAt: i + 1, isAlive: true, periodScore: score, totalScore: score };
             if (phase === 'wait' || !(all || win)) return;
             Object.assign(p, { lastAnswer: answers[i], ...buy(i, win) });
-            if (phase === 'judged') rows.push({ p, win });
+            if (phase === 'judged') rows.push({ p, win, ms: 3000 + i * 1000 });
         });
         // 判定と点の決まりは本番と同じ物（順位予想は rank_pick.js、ほかは rule_engine.js）
         const R = App.RankPick, RE = App.RuleEngine, rp = !!(q && q.rp && R);
-        if (rp) { const l = rows.map(({ p }) => ({ p, r: R.score(conf, q, p.lastAnswer, null, p.rpBet) })); R.settle(conf, q, l); l.forEach((x, i) => { rows[i].pts = x.r.pts; rows[i].win = x.r.win; }); }
-        else rows.filter(x => x.win).forEach((x, i) => { x.pts = RE.correctPoints(conf, q, { rank: i, ms: 3000 + i * 1000, streak: 1, bet: 1, pos: 0, hint: (q.c || []).length, nearRank: i, nearDiff: 0, exact: true }); });
+        let payout = null;
+        if (rp) { const l = rows.map(({ p }) => ({ p, r: R.score(conf, q, p.lastAnswer, null, p.rpBet) })); payout = R.settle(conf, q, l); l.forEach((x, i) => { rows[i].pts = x.r.pts; rows[i].win = x.r.win; }); }
+        else rows.filter(x => x.win).forEach((x, i) => { x.pts = RE.correctPoints(conf, q, { rank: i, ms: x.ms, streak: 1, bet: 1, pos: 0, hint: (q.c || []).length, nearRank: i, nearDiff: 0, exact: true }); });
         rows.forEach(({ p, win, pts = 0 }) => Object.assign(p, {
             lastResult: win ? 'win' : 'lose', lastGain: pts > 0 ? pts : null, lastLoss: pts < 0 ? -pts : null,
             periodScore: p.periodScore + pts, totalScore: p.totalScore + pts,
         }));
-        return out;
+        return { players: out, rows, payout };
     },
     // 競馬: 見本の人も本番と同じく、券種とその数だけの候補（2026-12-31 持ち主。前は券種なしで候補を全部選んでいた）
     //   前の2人は問題の最初の券種、後の2人は最後の券種。外れは、本当に当たらない組にする
@@ -153,7 +157,7 @@ App.MonitorStage = {
         const packed = App.SetImages.pack(JSON.parse(JSON.stringify(list)));
         const scenes = this.list(packed.questions[idx] || {}, conf, idx, terr ? packed.questions : o.questions, o.title || '');
         const at = scenes.find(x => x.k === o.scene) || scenes.find(x => x.k === 'question');
-        const room = JSON.parse(JSON.stringify({ config: conf, images: packed.images, questions: packed.questions, players: this.players(packed.questions[idx] || {}, conf, at.ps), status: at.status() }));
+        const room = JSON.parse(JSON.stringify({ config: conf, images: packed.images, questions: packed.questions, players: this.players(packed.questions[idx] || {}, conf, at.ps), status: at.status }));
         const key = JSON.stringify(room);
         const s = this.ensure(host, o.role);
         if (s.key === key) return;
@@ -163,7 +167,7 @@ App.MonitorStage = {
     // その問題の場面（順番・名前・中身は scenes.js）
     list: function (q, conf, i, qs, title) {
         const c = { ...conf, mode: conf.mode || 'normal' };
-        return App.Scenes.list({ q, conf: c, i, qs, title, players: (phase) => this.players(q, c, phase) });
+        return App.Scenes.list({ q, conf: c, i, qs, title, players: (phase) => this.players(q, c, phase), judged: () => this.judged(q, c) });
     },
     // 項目に出す場面 [{ k, t }]（src … source() の形）
     scenes: function (src, idx) {

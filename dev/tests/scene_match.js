@@ -9,12 +9,13 @@ const L = require('./scene_real_lib');
 const { chromium } = require(process.env.PLAYWRIGHT || 'playwright');
 const ONLY = (process.env.ONLY || '').split(',').filter(Boolean), SHOTS = !!process.env.SHOTS;
 
-// 時刻・残り時間・端末あての合図・進み方の記録など、場面の違いでない物
-const SKIP = ['previewSeq', 'timer', 'answerTimer', 'typeAt', 'typeCps', 'answerOpenAt', 'judgeCue'];
+// 時刻・残り時間・端末あての合図・使っていない前の盤（panels）など、場面の違いでない物
+const SKIP = ['previewSeq', 'timer', 'answerTimer', 'typeAt', 'typeCps', 'answerOpenAt', 'judgeCue', 'panels'];
 const clean = (v, top) => {
   if (Array.isArray(v)) return v.map(x => clean(x));
   if (!v || typeof v !== 'object') return v;
   const o = {};
+  if (top && v.speedRanking) v = { ...v, speedRanking: v.speedRanking.map(x => x.name).sort() }; // 早い順は、試験の人は同時に答える
   Object.keys(v).sort().forEach(k => { if (top && SKIP.includes(k)) return; const x = clean(v[k]); if (x === null || x === undefined || x === false || x === '' || (typeof x === 'object' && !Object.keys(x).length)) return; o[k] = x; });
   return o;
 };
@@ -55,7 +56,7 @@ const uniq = (l) => l.filter((x, i) => x !== l[i - 1]);
         S.source = () => JSON.parse(JSON.stringify(src));
         App.Preview.open();
         const c = { ...conf, mode: conf.mode || 'normal', periodTitle: src.title }, pq = S.prepare(q, conf);
-        return S.list(pq, c, 0, src.questions, src.title).map(x => ({ k: x.k, t: x.t, status: JSON.parse(JSON.stringify(x.status())), players: S.players(pq, c, x.ps) }));
+        return S.list(pq, c, 0, src.questions, src.title).map(x => ({ k: x.k, t: x.t, status: JSON.parse(JSON.stringify(x.status)), players: S.players(pq, c, x.ps) }));
       }, [conf, q]);
       // 1. 項目は、その順番で本番に映る。中身も同じ
       let at = 0;

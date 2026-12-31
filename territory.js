@@ -140,6 +140,9 @@ App.Territory = {
         };
     },
 
+    openStatus: (t) => ({ step: 'answering', isBuzzActive: t.mode === 'buzz', currentAnswerer: null, currentAnswererName: null, tpRound: t.round }),
+    pickStatus: (t, id, name) => ({ step: 'answering', isBuzzActive: false, currentAnswerer: id, currentAnswererName: name, tpRound: t.round }),
+
     initBoard: function () {
         const conf = App.Data.currentConfig;
         if (!this.isOn(conf) || !this.room()) { this.tp = null; return; }
@@ -215,7 +218,7 @@ App.Territory = {
         if (t.mode === 'turn') { this.push(); this.askPlayer(this.nextPicker()); return; }
         t.phase = 'open';
         this.push();
-        this.statusUpdate({ step: 'answering', isBuzzActive: t.mode === 'buzz', currentAnswerer: null, currentAnswererName: null, tpRound: t.round });
+        this.statusUpdate(this.openStatus(t));
         this.renderHost(false);
     },
     // この人が答える — マスを選ぶ（本人のスマホからも選べる）
@@ -225,7 +228,7 @@ App.Territory = {
         if (t.colors[pid] === undefined) t.colors[pid] = window.App.PanelBoard && window.App.PanelBoard.joinIndex ? window.App.PanelBoard.joinIndex(pid, Object.keys(t.colors).length) : Object.keys(t.colors).length;
         t.phase = 'pick'; t.picking = pid; t.cur = -1;
         this.push();
-        this.statusUpdate({ isBuzzActive: false, currentAnswerer: pid, currentAnswererName: this.nameOf(pid), tpRound: t.round });
+        this.statusUpdate(this.pickStatus(t, pid, this.nameOf(pid)));
         window.db.ref(`rooms/${this.room()}/players/${pid}/tpPick`).remove();
         if (this._pickRef) this._pickRef.off();
         this._pickRef = window.db.ref(`rooms/${this.room()}/players/${pid}/tpPick`);

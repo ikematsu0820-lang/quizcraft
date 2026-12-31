@@ -499,10 +499,7 @@ App.RankPick = {
                 // 点の多い順（同じなら早い順）— モニターの演出用
                 wins.sort((x, y) => (y.pts - x.pts) || ((x.ms === null ? Infinity : x.ms) - (y.ms === null ? Infinity : y.ms)));
                 wins.forEach(w => studio.recordWinner(w.key, w.p.name, w.pts));
-                window.db.ref(`rooms/${roomId}/status`).update({
-                    speedRanking: wins.slice(0, 10).map((w, i) => ({ name: w.p.name || '---', ms: w.ms, rank: i + 1 })),
-                    rpPayout: payout && payout.length ? payout : null
-                });
+                window.db.ref(`rooms/${roomId}/status`).update(App.Scenes.st.judged(wins.map(w => ({ name: w.p.name, ms: w.ms })), payout));
             });
         });
     },
