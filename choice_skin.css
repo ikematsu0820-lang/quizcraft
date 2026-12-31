@@ -225,7 +225,7 @@
 }
 
 /* ---------- 画面の外枠と上の帯 ---------- */
-#viewer-main-text.cs-framed { position: relative; box-sizing: border-box; padding: 10cqh 4cqh 4cqh !important; }
+#viewer-main-text.cs-framed { position: relative; box-sizing: border-box; padding: 10cqh 4cqh var(--vm-foot, 4cqh) !important; }
 #viewer-main-text.cs-framed::before {
     content: ''; position: absolute; inset: 1.4cqh; z-index: 0; pointer-events: none;
     border-radius: 3cqh;

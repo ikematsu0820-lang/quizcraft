@@ -97,7 +97,7 @@ App.AutoHost = {
                 <div class="seg-ctl ah-seg" role="radiogroup" aria-label="正解のあと">${[['wait', '正解発表'], ['next', 'すぐ次へ']].map(([val, t]) =>
                     `<button type="button" role="radio" data-v="${val}" aria-checked="${(val === 'next') === afterNext}" class="${(val === 'next') === afterNext ? 'on' : ''}">${t}</button>`).join('')}</div>
                 <button type="button" class="ah-go landing-btn btn-player-modern">参加して始める</button>
-                <p class="ah-note">1問${this.sec}秒</p>
+                <p class="ah-note">1問${this.sec}秒・進行中は開いたまま</p>
             </div>`;
         window.App.Ui.showView(v);
         v.querySelector('.ah-back').onclick = () => this.quit();
