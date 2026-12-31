@@ -4655,29 +4655,9 @@ App.Studio = {
         this.renderNumGameConsole();
     },
 
-    // 今の番の人（脱落・ストップした人は飛ばす）
-    ngCurrentId: function () {
-        const ng = this._ng;
-        if (!ng || ng.finished || !ng.order.length) return null;
-        return ng.order[ng.turnIdx % ng.order.length] || null;
-    },
-
-    // 1周が終わった時、残りの項目が引く人数より少なければ、そこで終える
-    //   （前は項目数が人数で割り切れないと、1人だけ多く引けた）
-    ngRoundShort: function (pid) {
-        const ng = this._ng;
-        ng.picks = ng.picks || {};
-        ng.picks[pid] = (ng.picks[pid] || 0) + 1;
-        const active = ng.rule === 'burst' ? ng.order : this.ngActiveIds();
-        if (!active.length) return false;
-        const counts = active.map(id => ng.picks[id] || 0);
-        const roundDone = counts.every(c => c === counts[0]);
-        return roundDone && (ng.items.length - ng.used.length) < active.length;
-    },
-    ngActiveIds: function () {
-        const ng = this._ng;
-        return ng.order.filter(id => !ng.out[id]);
-    },
+    // 今の番の人（脱落・ストップした人は飛ばす）。番・終わりの決まりは scenes.js ng（プレビューも同じ物を使う）
+    ngCurrentId: function () { return this._ng ? App.Scenes.ng.current(this._ng) : null; },
+    ngActiveIds: function () { return App.Scenes.ng.active(this._ng); },
 
     pushNumGame: function () {
         const ng = this._ng;
@@ -4705,10 +4685,8 @@ App.Studio = {
         if (!ng || ng.finished || ng.resolved || pid !== this.ngCurrentId()) return;
         if (isNaN(idx) || idx < 0 || idx >= ng.items.length || ng.used.includes(idx)) return;
         const bust = App.Scenes.ng.take(ng, pid, idx);
-        if (ng.rule === 'burst' && bust) this.ngFinish({ loser: pid });
-        else if (ng.used.length >= ng.items.length) this.ngFinish({});
-        else if (ng.rule === 'blackjack' && !this.ngActiveIds().length) this.ngFinish({});
-        else if (this.ngRoundShort(pid)) this.ngFinish({});
+        const over = App.Scenes.ng.over(ng, pid, bust);
+        if (over) this.ngFinish(over);
         this.pushNumGame();
         this.renderNumGameConsole();
     },
@@ -4730,12 +4708,7 @@ App.Studio = {
     ngAdvance: function () {
         const ng = this._ng;
         if (!ng || ng.finished) return;
-        const n = ng.order.length;
-        for (let k = 1; k <= n; k++) {
-            const i = (ng.turnIdx + k) % n;
-            if (ng.rule === 'burst' || !ng.out[ng.order[i]]) { ng.turnIdx = i; break; }
-        }
-        ng.resolved = false;
+        App.Scenes.ng.next(ng);
         this.pushNumGame();
         this.renderNumGameConsole();
     },
@@ -4744,22 +4717,14 @@ App.Studio = {
         const ng = this._ng;
         ng.finished = true;
         ng.result = App.Scenes.ng.result(ng, loser);
-        // 勝った人に得点（ルール › 正解 › 勝った人。前は問題の配点）・負けた人は減点（ルール › 誤答）
         const q = App.Data.studioQuestions[App.State.currentQIndex] || {};
-        const cf = App.Data.currentConfig || {};
-        const pts = cf.uniformPts !== undefined && cf.uniformPts !== '' ? Number(cf.uniformPts) || 0 : (q.points || 1);
-        const loss = Math.max(0, Number(cf.ngLoss) || 0);
-        // 超えさせた人の負け: 負けは超えさせた人だけ。近い人が勝ち: 勝った人のほかは全員負け
         const roomId = App.State.currentRoomId;
         ng.order.forEach(id => {
-            const win = (ng.result.winners || []).includes(ng.names[id]);
             window.db.ref(`rooms/${roomId}/players/${id}`).once('value', snap => {
                 const p = snap.val();
                 if (!p) return;
-                const lost = !win && (ng.rule === 'burst' ? (ng.result.loser === ng.names[id]) : true);
-                snap.ref.update(win
-                    ? { lastResult: 'win', periodScore: (p.periodScore || 0) + pts, totalScore: (p.totalScore || 0) + pts }
-                    : { lastResult: 'lose', periodScore: (p.periodScore || 0) - (lost ? loss : 0), totalScore: (p.totalScore || 0) - (lost ? loss : 0) });
+                const { win, pts } = App.Scenes.ng.score(ng, id, q, App.Data.currentConfig || {});
+                snap.ref.update({ lastResult: win ? 'win' : 'lose', periodScore: (p.periodScore || 0) + pts, totalScore: (p.totalScore || 0) + pts });
             });
         });
     },

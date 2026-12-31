@@ -22,25 +22,31 @@ App.MonitorStage = {
     // 自動の判定のあと部屋に書く物（早い順・倍率）
     judged: function (q, conf) { const { rows, payout } = this.sample(q, conf); return App.Scenes.st.judged(rows.filter(r => r.win).map(({ p, ms }) => ({ name: p.name, ms })), payout); },
     sample: function (q, conf = {}, phase = 'judged') {
-        const all = !conf.mode || conf.mode === 'normal', dout = !all && App.Scenes.isDout(q);
+        const num = !!q && q.type === 'numgame', all = !conf.mode || conf.mode === 'normal', dout = !all && App.Scenes.isDout(q);
         const answers = this.answersFor(q, conf), buy = this.betsFor(q);
         const safe = dout ? (q.c || []).length - [].concat(q.correct).length : 0;
         const out = {}, rows = [];
         this.NAMES.forEach((name, i) => {
             const score = [3, 1, 2, 0][i], win = all ? i % 2 === 0 : dout ? i < safe : i === 0;
             const p = out[`s${i + 1}`] = { name, joinedAt: i + 1, isAlive: true, periodScore: score, totalScore: score };
-            if (phase === 'wait' || !(all || win)) return;
+            if (num || phase === 'wait' || !(all || win)) return;
             Object.assign(p, { lastAnswer: answers[i], ...buy(i, win) });
             if (phase === 'judged') rows.push({ p, win, ms: 3000 + i * 1000 });
         });
+        if (num) { // カウントアップ: 見本の勝負の勝ち負け（結果が付くのは最後だけ）
+            const N = App.Scenes.ng, ids = Object.keys(out), ng = N.play(N.newGame(q, conf, ids, Object.fromEntries(ids.map(id => [id, out[id].name]))));
+            if (ng.finished && phase === 'judged') ids.forEach(id => { const p = out[id], { win, pts } = N.score(ng, id, q, conf); Object.assign(p, { lastResult: win ? 'win' : 'lose', periodScore: p.periodScore + pts, totalScore: p.totalScore + pts }); });
+            return { players: out, rows: [], payout: null };
+        }
         // 判定と点の決まりは本番と同じ物（順位予想は rank_pick.js、ほかは rule_engine.js）
         const R = App.RankPick, RE = App.RuleEngine, rp = !!(q && q.rp && R);
         let payout = null;
         if (rp) { const l = rows.map(({ p }) => ({ p, r: R.score(conf, q, p.lastAnswer, null, p.rpBet) })); payout = R.settle(conf, q, l); l.forEach((x, i) => { rows[i].pts = x.r.pts; rows[i].win = x.r.win; }); }
         else if (App.Scenes.isPanel(q)) { const PB = App.PanelBoard, pb = PB.newGame(q, conf); rows.filter(x => x.win).forEach(x => { x.pts = PB.ptsOf(pb, App.Scenes.panelAt(pb), conf, q, { streak: 1 }); }); }
-        else rows.filter(x => x.win).forEach((x, i) => { x.pts = RE.correctPoints(conf, q, { rank: i, ms: x.ms, streak: 1, bet: 1, pos: 0, hint: (q.c || []).length, nearRank: i, nearDiff: 0, exact: true }); });
+        else rows.filter(x => x.win).forEach((x, i) => { x.pts = RE.correctPoints(conf, q, { rank: i, ms: x.ms, streak: 1, bet: App.Scenes.betting(conf, [q]) ? 1 : 0, pos: 0, hint: (q.c || []).length, nearRank: i, nearDiff: 0, exact: true }); });
         rows.forEach(({ p, win, pts = 0 }) => Object.assign(p, {
-            lastResult: win ? 'win' : 'lose', lastGain: pts > 0 ? pts : null, lastLoss: pts < 0 ? -pts : null,
+            // パネルは1問の中で何度も答えるので、結果は付かない（panel_board.js pbJudge）
+            ...(App.Scenes.isPanel(q) ? { lastAnswer: null } : { lastResult: win ? 'win' : 'lose', lastGain: pts > 0 ? pts : null, lastLoss: pts < 0 ? -pts : null }),
             periodScore: p.periodScore + pts, totalScore: p.totalScore + pts,
         }));
         return { players: out, rows, payout };

@@ -52,7 +52,7 @@ exports.MORE = [
   ['第○問を出さない', 'free', {}, { isQNumHidden: true }],
   ['正解を出さない', 'choice', {}, { isAnsHidden: true }],
   ['解答を出さない', 'choice', {}, { isResHidden: true }],
-  ['賭ける', 'free', { scoreType: 'bet' }, { title: '日本史' }],
+  ['賭ける', 'choice', { scoreType: 'bet', mode: 'normal' }, { title: '日本史' }],
   ['陣取り', 'free', { mode: 'buzz', gameType: 'territory', tpRows: 3, tpCols: 3 }, { tpCell: 0 }],
 ];
 exports.NAMES = ['さくら', 'けんた', 'みさき', 'ゆうた'];
@@ -104,7 +104,8 @@ exports.run = async (p, conf, qs, title, shot, max = 40) => {
       const main = () => { const b = D.getElementById('btn-phase-main'); b.disabled = false; const t = b.textContent; b.click(); return `main:${t}`; };
       const dlg = D.querySelector('.qd-ov:not(.sh-out)');
       if (dlg) { if (/すべて終了/.test(dlg.textContent)) return 'end'; dlg.querySelector('.qd-ok')?.click(); return 'dlg'; }
-      if (D.getElementById('turn-order-setup') && !S.isTurnOrderConfirmed) { S.turnOrder = Object.keys(ps); S.isTurnOrderConfirmed = true; D.getElementById('turn-order-setup').remove(); }
+      const tos = !S.isTurnOrderConfirmed && D.querySelector('#turn-order-setup .tos-ok');
+      if (tos) { tos.click(); return 'turn order'; }
       const label = (D.getElementById('btn-phase-main') || {}).textContent || '';
       if (/^(次の問題へ|最終結果へ|次のセットへ)$/.test(label)) return 'end';
       const ansOf = App.MonitorStage.answersFor(q, conf);
@@ -150,6 +151,11 @@ exports.run = async (p, conf, qs, title, shot, max = 40) => {
         }
         if (canJudge && !dobon && !__sm.j) { __sm.j = 1; J.querySelector('.hc-judge-ok').click(); return 'judge ok'; }
         return main();
+      }
+      // 手書きの一斉: 司会者が1人ずつ〇✕
+      if (st.step === 'reveal_player' && conf.mode === 'normal' && /written$/.test(q.type)) {
+        const id = Object.keys(ps).find(k => !ps[k].lastResult && !ps[k].pendingResult);
+        if (id) { S.updatePlayerScore(id, App.MonitorStage.players(q, conf)[id].lastResult === 'win'); return `mark ${id}`; }
       }
       return main();
     });

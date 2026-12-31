@@ -198,6 +198,47 @@ App.Scenes = {
             const winners = best < 0 ? [] : ng.order.filter(id => (ng.totals[id] || 0) === best).map(id => ng.names[id]);
             return { winners, best, text: winners.length ? `${ng.target}${ng.unit} に一番近い ${best}${ng.unit}` : '全員が目標を超えました' };
         },
+        current: (ng) => (ng.finished || !ng.order.length ? null : ng.order[ng.turnIdx % ng.order.length] || null),
+        active: (ng) => ng.order.filter(id => !ng.out[id]),
+        // 引いたあと、終わりなら { loser }・{}、続くなら null
+        //   1周が終わった時、残りの項目が引く人数より少なければそこで終える（前は項目数が人数で割り切れないと、1人だけ多く引けた）
+        over: function (ng, pid, bust) {
+            if (ng.rule === 'burst' && bust) return { loser: pid };
+            if (ng.used.length >= ng.items.length) return {};
+            const active = ng.rule === 'burst' ? ng.order : this.active(ng);
+            if (ng.rule === 'blackjack' && !active.length) return {};
+            ng.picks = ng.picks || {};
+            ng.picks[pid] = (ng.picks[pid] || 0) + 1;
+            const counts = active.map(id => ng.picks[id] || 0);
+            return active.length && counts.every(c => c === counts[0]) && ng.items.length - ng.used.length < active.length ? {} : null;
+        },
+        // 次の人へ（脱落・ストップした人は飛ばす）
+        next: function (ng) {
+            const n = ng.order.length;
+            for (let k = 1; k <= n; k++) {
+                const i = (ng.turnIdx + k) % n;
+                if (ng.rule === 'burst' || !ng.out[ng.order[i]]) { ng.turnIdx = i; break; }
+            }
+            ng.resolved = false;
+        },
+        // 勝った人に得点（ルール › 正解 › 勝った人。前は問題の配点）・負けた人は減点（ルール › 誤答）
+        //   超えさせた人の負け: 負けは超えさせた人だけ。近い人が勝ち: 勝った人のほかは全員負け
+        score: function (ng, id, q, conf) {
+            const win = (ng.result.winners || []).includes(ng.names[id]);
+            if (win) return { win, pts: conf.uniformPts !== undefined && conf.uniformPts !== '' ? Number(conf.uniformPts) || 0 : (q.points || 1) };
+            const lost = ng.rule === 'burst' ? ng.result.loser === ng.names[id] : true;
+            return { win, pts: lost ? -Math.max(0, Number(conf.ngLoss) || 0) : 0 };
+        },
+        // 見本: 最後まで1枚ずつ引く。each(ng, 今の人) … 引くたびに呼ぶ
+        play: function (ng, each) {
+            for (let k = 0; k < ng.items.length && !ng.finished; k++) {
+                const id = this.current(ng), over = this.over(ng, id, this.take(ng, id, k));
+                if (over) { ng.finished = true; ng.result = this.result(ng, over.loser); }
+                if (each) each(ng, this.current(ng));
+                if (!over) this.next(ng);
+            }
+            return ng;
+        },
         // cur … 今の番の人（終わったら null）
         payload: function (ng, i, cur) {
             return {
@@ -260,7 +301,7 @@ App.Scenes = {
                     add('card', 'カード', 'wait', { ...by(safe.slice(0, 1)), ...S.st.answerer(one(1)) });
                     put({ ...by(safe), ...S.st.answerer(null) });
                 } else if (conf.mode === 'buzz') put(S.st.buzzed(first, [first.id]));
-                else if (conf.mode === 'nominate') put(S.st.answerer(first));
+                else if (conf.mode === 'nominate') put(S.st.answerer(null)); // 指名は、判定したら外れる
                 else if (turn && conf.slideshow) put(S.st.answerer(null)); // 〇のあと、自動で正解へ進む
             }
             // 一斉は、判定が「正解」の時（カードはまだ白い）。ほかは、判定してから名前を出す
@@ -298,9 +339,9 @@ App.Scenes = {
         const PB = App.PanelBoard, pb = PB.newGame(c.q, c.conf), mode = c.conf.mode, players = c.players('judged'), first = c.first;
         const show = (who) => JSON.parse(JSON.stringify(PB.payload(pb, { i: c.i, mode, ans: who ? first.id : null, players })));
         const at = this.panelAt(pb);
-        const board = show(['turn', 'solo'].includes(mode));
+        const board = show(['turn', 'solo'].includes(mode)), buzz = mode === 'buzz' ? App.Scenes.st.buzzed(first, [first.id]) : {};
         pb.sel = at;
-        const picked = show(true), asks = !pb.say && !!(picked.pb.selQ || picked.pb.selImg);
+        const picked = { ...buzz, ...show(true) }, asks = !pb.say && !!(picked.pb.selQ || picked.pb.selImg);
         add(asks ? 'board' : 'question', 'パネル', 'wait', board);
         if (asks) add('question', '問題', 'wait', picked);
         if (at < 0) return;
@@ -308,7 +349,7 @@ App.Scenes = {
         PB.take(pb, at, first.id, first.name);
         PB.settle(pb, { idx: at, ok: true, name: first.name, pid: first.id, timeout: false, pts });
         pb.finished = !PB.remain(pb);
-        add('answer', '正解', 'judged', show(false));
+        add('answer', '正解', 'judged', { ...(asks ? {} : buzz), ...show(false) });
         if (pb.finished) return;
         Object.assign(pb, { finished: true, revealAll: true });
         add('rest', '残りの答え', 'judged', show(false));
@@ -318,15 +359,9 @@ App.Scenes = {
         const N = this.ng, ids = Object.keys(ps), ng = N.newGame(c.q, c.conf, ids, Object.fromEntries(ids.map(id => [id, ps[id].name])));
         const show = (cur) => JSON.parse(JSON.stringify(N.payload(ng, c.i, cur)));
         add('question', '問題', 'wait', show(ids[0]));
-        let loser = null;
-        for (let k = 0; k < ng.items.length && !loser && (ng.rule === 'burst' || k < ids.length); k++) {
-            const id = ids[k % ids.length];
-            ng.turnIdx = k % ids.length;
-            if (N.take(ng, id, k) && ng.rule === 'burst') loser = id;
-            if (!k) add('card', 'カード', 'wait', show(id));
-        }
-        if (!ng.used.length) return;
-        ng.finished = true; ng.result = N.result(ng, loser); ng.showResult = true;
+        N.play(ng, (_, cur) => { if (ng.used.length === 1) add('card', 'カード', 'wait', show(cur)); });
+        if (!ng.finished) return;
+        ng.showResult = true;
         add('end', '結果', 'judged', show(null));
     },
     // 陣取り: 盤面全体で1問。盤 → 選んだマス → 取ったマス

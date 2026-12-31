@@ -65,12 +65,12 @@ const uniq = (l) => l.filter((x, i) => x !== l[i - 1]);
         const s = clean(x.status, true);
         let best = null;
         for (let i = at; i < real.length; i++) {
-          const d = real[i].s.step === s.step ? diff(s, real[i].s) : ['step'];
+          const d = real[i].s.step === s.step ? diff(s, real[i].s) : ['step', ...Object.keys(s), ...Object.keys(real[i].s)];
           if (!best || d.length < best.d.length) best = { d, i };
           if (!d.length) break;
         }
         x.real = best && best.i;
-        if (!best || best.d.length) { miss.push({ t: x.t, d: best && best.d, pv: s, real: best && real[best.i].s }); say(`「${x.t}」と同じ画面が本番に無い（違う所 ${best ? best.d.map(k => `${k}: ${JSON.stringify(s[k])} ⇔ ${JSON.stringify(real[best.i].s[k])}`).join(' / ').slice(0, 900) : '全部'}）`); return; }
+        if (!best || best.d.length) { miss.push({ t: x.t, d: best && best.d, pv: s, real: best && real[best.i].s }); say(`「${x.t}」と同じ画面が本番に無い（違う所 ${best && best.d[0] === 'step' ? '段ごと' : best ? best.d.map(k => `${k}: ${JSON.stringify(s[k])} ⇔ ${JSON.stringify(real[best.i].s[k])}`).join(' / ').slice(0, 900) : '全部'}）`); return; }
         at = best.i;
         const who = (l) => Object.keys(l).filter(k => l[k].lastResult === 'win').sort().join();
         if (who(x.players) !== who(real[best.i].p)) say(`「${x.t}」の正解した人が違う（${who(x.players)} ⇔ ${who(real[best.i].p)}）`);
