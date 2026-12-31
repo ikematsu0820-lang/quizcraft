@@ -1,0 +1,4 @@
+exit 0 node dev/tests/set_pick.js
+exit 0 node dev/tests/host_people.js
+exit 0 node dev/tests/one_gold.js
+exit 0 node dev/tests/judge_early.js
