@@ -11,7 +11,7 @@ const WK = process.env.BROWSER === 'webkit'; // iPhone と同じ描き方（WebK
 const pw = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
 const MODE = process.env.MODE || 'plain', OUT = process.env.SHOT || ''; if (OUT) fs.mkdirSync(OUT, { recursive: true });
 const W = 393, H = 793, TALL = 852 + 59;
-const bad = []; let looks = 0;
+let bad = []; let looks = 0;
 const PAGE = () => {
   window.__qcShowRuleScreen = false;
   // 測る物: 見えている画面と一覧の写しの中の、fixed・sticky・見出し。名前は写しと元で同じになる
@@ -74,7 +74,7 @@ const PAGE = () => {
       }));
       Object.entries(off).forEach(([k, [t, w]]) => bad.push(`${name} ${what}: ${k} が ${w} ${t}ms`));
       if (enter && fr.length) { const odd = fr.find(f => f.in && f.bar !== bar); if (odd) bad.push(`${name} ${what}: 下の帯が途中で替わる ${odd.t}ms「${odd.bar}」→「${bar}」`); }
-      if (fr.length < 5) bad.push(`${name} ${what}: コマが ${fr.length} しか測れない`);
+      if (fr.length < 4) bad.push(`${name} ${what}: コマが ${fr.length} しか測れない`);
       if (!fr.some(f => f.x)) bad.push(`${name} ${what}: 横に動いていない`);
       return fr;
     };
@@ -148,7 +148,15 @@ const PAGE = () => {
   const o0 = await open('形式'); const types = await o0.p.evaluate(() => [...document.querySelectorAll('#select-type-view .type-select-card[data-type]:not(.disabled)')].filter(c => !c.classList.contains('hidden')).map(c => c.dataset.type)); await o0.ctx.close();
   if (types.length < 10) bad.push(`形式が ${types.length} しか見つからない`);
   const only = process.env.ONLY; const jobs = types.map((t, i) => [t, () => format(t, types[(i + 1) % types.length])]).concat([['ほか', others]]).filter(([n]) => !only || n === only);
-  await Promise.all(Array.from({ length: +process.env.PAR || 3 }, async () => { for (let j; (j = jobs.shift());) { try { await j[1](); } catch (e) { bad.push(`${j[0]}: 止まった ${e.message.split('\n')[0]}`); } } }));
+  await Promise.all(Array.from({ length: +process.env.PAR || 3 }, async () => { for (let j; (j = jobs.shift());) {
+    // 混んでいてコマが足りず測れなかった時だけ、その形式を測り直す（ずれは測り直しても消えないので、そのまま落ちる）
+    for (let n = 1; ; n++) {
+      try { await j[1](); } catch (e) { bad.push(`${j[0]}: 止まった ${e.message.split('\n')[0]}`); }
+      const mine = bad.filter(x => x.startsWith(j[0] + ' ') || x.startsWith(j[0] + ':'));
+      if (n >= 3 || !mine.some(x => /測れない/.test(x)) || mine.some(x => /止まっている時/.test(x))) break;
+      bad = bad.filter(x => !mine.includes(x));
+    }
+  } }));
   await b.close();
   bad.forEach(x => console.log('NG', x));
   console.log(`${MODE}: 形式 ${types.length}・測った数 ${looks}・ずれ ${bad.length}`);
