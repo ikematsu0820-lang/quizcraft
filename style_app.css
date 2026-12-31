@@ -1329,7 +1329,7 @@ body.cs-popping { overflow: hidden; }
 #sm-overlay .sm-list { margin: 0 -10px; }
 #sm-overlay .sm-find { margin: 0; }
 #sm-overlay:has(.ss-foot:not(.hidden)) { scroll-padding-bottom: 150px; }
-#sm-overlay .ss-foot { position: sticky; bottom: 0; margin: 0 -10px; padding: 10px 10px max(10px, env(safe-area-inset-bottom)); background: var(--qc-bg); }
+#sm-overlay .ss-foot { position: sticky; bottom: -24px; margin: 0 -10px; padding: 10px 10px max(10px, env(safe-area-inset-bottom)); background: var(--qc-bg); }
 .ss-foot { flex-wrap: wrap; }
 .ss-foot.hidden { display: none; }
 .ss-seg { display: flex; flex: 1 0 100%; padding: 3px; border-radius: var(--r-ctl, 8px); background: var(--qc-s2); }
