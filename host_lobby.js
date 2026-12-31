@@ -176,7 +176,8 @@ App.HostLobby = {
         this.renderSet();
     },
 
-    // このセット: 早押しの「誤答者」「ほかの人」と「最初の番号」— その回だけ変える（セットに保存したルールは書き換えない）
+    // このセット: 早押しの「誤答者」「ほかの人」— その回だけ変える（セットに保存したルールは書き換えない）。早押しでない時は出さない
+    //   問題の番号は選ばせない（点数を引き継いだ時だけ、前のセットの続きになる。2027-01-01 持ち主「その機能いらないかも」）
     //   同じ部屋で点数を引き継いで次のセットへ進んだ時は、前のセットの値で始まる（host_studio.js setupPeriod の carryNext 2026-12-30 持ち主）
     renderSet: function () {
         const sec = document.querySelector('#host-lobby .hl-set');
@@ -214,7 +215,6 @@ App.HostLobby = {
             rows.push({ k: 'pen', label: '誤答者', v: (this.penOpts(conf).find(o => o.v === pen) || {}).t || '' });
             if (conf.buzzWrongAction !== 'end') rows.push({ k: 'req', label: 'ほかの人', v: (this.REQUEUE.find(o => o.v === this.requeueNow(conf)) || {}).t });
         }
-        rows.push({ k: 'num', label: '最初の番号', v: `第${(Number(conf.qNumBase) || 0) + 1}問` });
         return rows;
     },
     pickSet: async function (k) {
@@ -234,21 +234,9 @@ App.HostLobby = {
             const v = await choose('ほかの人', this.REQUEUE, this.requeueNow(conf));
             if (v === null || v === undefined) return;
             this.applySet(conf.buzzPenalty === 'reset_all' ? { buzzPenalty: 'none', buzzRequeue: v } : { buzzRequeue: v });
-        } else if (k === 'num') {
-            const cont = Number(this.S()._contBase) || 0;
-            const now = Number(conf.qNumBase) || 0;
-            const opts = (cont ? [{ v: cont, t: `第${cont + 1}問（前のセットの続き）` }] : []).concat([{ v: 0, t: '第1問' }], now && now !== cont ? [{ v: now, t: `第${now + 1}問` }] : [], [{ v: 'other', t: 'ほかの番号' }]); // 「ほかの番号」で決めた番号も1行で
-            let v = await choose('最初の番号', opts, now);
-            if (v === null || v === undefined) return;
-            if (v === 'other') {
-                const n = await D.number('第何問から', String(now + 1), { title: '最初の番号', min: 1, max: 999 });
-                if (n === null || n === undefined) return;
-                v = Math.max(1, Math.round(n)) - 1;
-            }
-            this.applySet({ qNumBase: v });
         }
     },
-    // その回だけ変える: 司会者の設定・部屋の設定・遊び方・始めるボタンの番号をそろえる
+    // その回だけ変える: 司会者の設定・部屋の設定・遊び方をそろえる
     applySet: function (patch) {
         const conf = App.Data.currentConfig;
         const code = App.State.currentRoomId;
@@ -256,12 +244,6 @@ App.HostLobby = {
         Object.assign(conf, patch);
         window.App.RuleCard.stamp(conf, App.Data.studioQuestions);
         window.db.ref(`rooms/${code}/config`).update(Object.assign({}, patch, { ruleTiles: conf.ruleTiles }));
-        if ('qNumBase' in patch) {
-            window.db.ref(`rooms/${code}/status`).update({ qNumBase: patch.qNumBase || null });
-            const pc = document.getElementById('btn-phase-main');
-            if (pc && /^第\d+問 開始$/.test(pc.textContent.trim())) { pc.textContent = `第${this.S().qNo()}問 開始`; if (this.S().syncMainButton) this.S().syncMainButton(); }
-            try { const S = this.S(); if (window.App.HostConsole && typeof S.currentStepId === 'number') window.App.HostConsole.updateProgress(S.currentStepId); } catch (e) { /* noop */ }
-        }
         this.renderSet();
     },
 
