@@ -1,0 +1,1 @@
+input=true auto あなた:win 赤井:- 青木:win | after あなた:win 赤井:win 青木:lose | order あなた,赤井,青木 | opened 1/3
