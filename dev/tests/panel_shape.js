@@ -158,7 +158,7 @@ const bad = [];
   }
   // 一問一答の問題を入れても、形は問題が持つ列のまま（qa_cells.js）。空きから入り、足りない分だけ行が増え、ほかの問題とデザインは変わらない
   const qa = await p.evaluate(() => {
-    const one = (n, all, x) => ({ type: 'multi_oral', panel: true, panelFront: 'a', q: '盤', design: {}, panelShape: { c: 5, set: null, tail: null, all: null }, panels: Array.from({ length: all }, (_, i) => (i < n ? { label: '', pq: `問${i}`, answer: `答${i}`, pts: '' } : { label: '', answer: '', pts: '', blank: true })), ...x });
+    const one = (n, all, x) => ({ type: 'multi_oral', panel: true, panelFront: 'a', q: '盤', design: {}, panelShape: { c: 5, set: null, all: null }, panels: Array.from({ length: all }, (_, i) => (i < n ? { label: '', pq: `問${i}`, answer: `答${i}`, pts: '' } : { label: '', answer: '', pts: '', blank: true })), ...x });
     const F = (n) => Array.from({ length: n }, (_, i) => ({ type: 'free_oral', q: `足${i}`, correct: [`正${i}`] }));
     const go = (n, add) => { const r = App.QaCells.plan({ config: { mode: 'nominate' }, questions: [one(n, 10)] }, F(add)), q = r.all[r.all.length - 1]; return `${r.all.length}問 ${q.panels.length}マス 列${q.panelShape.c} 入${r.put} ${Object.keys(r.up).some(k => /design/.test(k)) ? 'デザインを書いた' : ''}`.trim(); };
     return [go(7, 2), go(7, 4), go(10, 2)];

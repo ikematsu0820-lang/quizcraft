@@ -3127,6 +3127,7 @@ App.Studio = {
                         ...this._resultFields(p, true)
                     });
                     this.recordWinner(turnPlayerId, p.name, gain);
+                    this.sendJudgeCue(true, p.name);
                 });
 
                 // 脱落した人・勝ち抜けた人は飛ばす（2026-12-19 通し試し 7）
@@ -3162,6 +3163,7 @@ App.Studio = {
                 const hits = (Number(p.multiHits) || 0) + 1;
                 snap.ref.update({ periodScore: (p.periodScore || 0) + gain, totalScore: (p.totalScore || 0) + gain, multiHits: hits, lastGain: gain, ...(hits === 1 ? { periodCorrect: (p.periodCorrect || 0) + 1 } : {}) });
                 this.recordWinner(pid, p.name);
+                this.sendJudgeCue(true, p.name);
                 App.Ui.showToast(`${p.name || '---'} さん ${hits}個目（+${gain}点）`);
             });
         } else if (nowRevealed && isMultiType && config.mode === 'nominate' && this._nominatedId) {
@@ -3174,6 +3176,7 @@ App.Studio = {
                     const gain = this._correctPts(p, q);
                     snap.ref.update({ periodScore: (p.periodScore || 0) + gain, totalScore: (p.totalScore || 0) + gain, lastResult: 'win', ...this._resultFields(p, true) });
                     this.recordWinner(pid, p.name);
+                    this.sendJudgeCue(true, p.name);
                     App.Ui.showToast(`${p.name || '---'} さん正解（+${gain}点）。次の人を指名`);
                 });
             }
@@ -3887,10 +3890,11 @@ App.Studio = {
         }
     },
 
-    // 判定の合図（ルール › 発表）— 〇✕を大きく出す時だけ、判定した瞬間をモニターへ
+    // 判定の合図 — 〇✕を付けた瞬間を、いつもモニターへ。正解・不正解の音はこの合図で鳴る（viewer.js playSfx）
+    //   〇✕を大きく出すか（判定演出）は、見せる側（reveal.js judgeFlash）だけが決める
+    //   （前はここで「効果音のみ」と未設定を送らずに返していて、その時ほど音が鳴らなかった 2026-12-31 持ち主「ブーとピンポンがならない」）
+    //   判定の道を足した時は、必ずこれを呼ぶ（dev/tests/judge_sound.js が、lastResult を書く所を全部見張る）
     sendJudgeCue: function (ok, name) {
-        const conf = App.Data.currentConfig || {};
-        if (!conf.judgeCue || conf.judgeCue === 'sound') return;
         const roomId = App.State.currentRoomId;
         if (roomId) window.db.ref(`rooms/${roomId}/status`).update({ judgeCue: { ok: !!ok, name: name || '', at: Date.now() } });
     },
@@ -4059,6 +4063,8 @@ App.Studio = {
         const conf = App.Data.currentConfig || {};
         const roomId = App.State.currentRoomId;
         const L = this.ladderOf(conf);
+        const me = (App.Data.players || {})[this.turnOrder[this.turnIndex] || this.turnOrder[0]];
+        this.sendJudgeCue(isCorrect, me && me.name);
         if (L) { this._ladderJudged = App.State.currentQIndex; this.judgeLadder(L, isCorrect); return; }
         if (isCorrect) {
             const soloId = this.turnOrder[this.turnIndex] || this.turnOrder[0];
