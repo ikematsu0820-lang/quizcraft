@@ -510,18 +510,31 @@ button.fp-now { cursor: pointer; }
 /* 順位予想の予想: 券種（rank_pick.js renderBetPick）— 問題文の上 */
 .rp-bet-pick.pb-style-tabs[hidden] { display: none; }
 .rp-bet-pick.pb-style-tabs:not([hidden]) { margin: 8px 0 12px; }
-/* PC: 券種は何個でも選べるので、選んでいる物を塗って分かるように（前は字の色だけで差が弱かった F6） */
-#creator-view:not(.cm-on) .rp-bet-multi, #creator-view:not(.cm-on) .rp-cap { --seg-on-bg: #34343c; --seg-on-c: #ffffff; }
-#creator-view:not(.cm-on) .rp-bet-multi button, #creator-view:not(.cm-on) .rp-cap button { border-radius: 7px; }
+#creator-view:not(.cm-on) .rp-cap { --seg-on-bg: #34343c; --seg-on-c: #ffffff; }
+#creator-view:not(.cm-on) .rp-cap button { border-radius: 7px; }
 /* 倍率の上限（問題ごと — 2026-12-28） */
 .rp-cap-row { display: flex; flex-direction: column; gap: 6px; }
-/* 競馬の倍率（券種ごとに出題者が入れる — rank_pick.js oddsRow 2026-12-29） */
-.rp-odds-row { display: flex; flex-direction: column; gap: 6px; }
-.rp-odds { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; }
-.rp-odds-f { display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 10px; border-radius: 8px; background: var(--qc-s2, #1e1e23); color: var(--qc-sub, #8b8b95); font-size: var(--fs-sm); }
-.rp-odds-f span { flex: 1 1 auto; white-space: nowrap; }
-.rp-odds-f input { flex: 0 0 48px; width: 48px; min-width: 0; border: none; background: transparent; color: var(--qc-text, #ececef); font-size: var(--fs-md); text-align: right; }
-.rp-odds-f input:focus { outline: none; color: var(--qc-accent, #c9a24a); }
+/* 競馬の券種の札（rank_pick.js paintBets 2026-12-31）: 上が名前（使う・使わない）、下が倍率（打つ欄）か点。スマホは4つで1段、PCは1段 */
+.rp-tks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.rp-tk { position: relative; height: 72px; border-radius: 8px; background: var(--qc-s1, #16161a); color: var(--qc-dim, #6b6b74); overflow: hidden; }
+#creator-view .rp-tk button { position: absolute; inset: 0; min-height: 0; margin: 0; padding: 0; display: grid; grid-template-rows: 34px 38px; place-items: center; border: none; background: none; color: inherit; cursor: pointer; }
+.rp-tk b { font-weight: 400; font-size: var(--fs-sm); }
+.rp-tk span { font-size: var(--fs-md); white-space: nowrap; }
+.rp-tk.on { background: #2c2c33; color: var(--qc-text, #ececef); }
+#creator-view .rp-tk.ed button { inset: 0 0 38px; grid-template-rows: 34px; }
+/*   打つ欄は札の下いっぱい（× は数のすぐ左。--n は数の字数） */
+.rp-tk-v { position: absolute; inset: auto 3px 3px; height: 35px; border-radius: 6px; background: var(--qc-bg, #0e0e11); }
+.rp-tk-v i { position: absolute; z-index: 1; top: 0; right: calc(50% + var(--n, 3) * 0.5ch); line-height: 35px; font-style: normal; color: var(--qc-sub, #8b8b95); pointer-events: none; }
+.rp-tk-v input.qc-num { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; padding: 0 0 0 0.6em; border: none; background: transparent; color: inherit; font-size: var(--fs-md); font-variant-numeric: tabular-nums; text-align: center; appearance: textfield; -moz-appearance: textfield; }
+.rp-tk-v input::-webkit-outer-spin-button, .rp-tk-v input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.rp-tk-v input:focus { outline: none; color: var(--qc-accent, #c9a24a); }
+@media (min-width: 768px) {
+    .rp-tks { grid-template-columns: repeat(8, minmax(0, 96px)); }
+    .rp-tk button:hover b { color: var(--qc-text, #ececef); }
+}
+/*   PC: 頭数の − ＋ で足すので「候補を追加」は出さない。8頭でも券種まで見えるように行を低く */
+#creator-view.cp-on:has(#rp-heads) { --cr-minh: 40px; }
+#creator-view:has(#rp-heads) #cp-add-row { display: none; }
 
 /* カード（ダウト／数字を足す）の書く画面（スマホ）: 枚数 → その数の四角 → 押したカードの欄だけ下に — card_grid.js */
 #cg-wrap { width: 100%; }
@@ -558,10 +571,10 @@ button.fp-now { cursor: pointer; }
 .pbg-rowpts:focus { outline: none; }
 
 /* 券種 — 狭い画面では文字を少し小さく（rank_pick.js） */
-.cm-on .rp-bet-pick .seg-ctl button { font-size: var(--fs-xs); padding-left: 2px; padding-right: 2px; }
 
 /* マスの数（縦×横）— 盤面のすぐ上（sizeRow） */
 .pbg-size { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; margin: 0 0 10px; }
+.pbg-size-f { display: inline-flex; align-items: center; gap: 8px; }
 .pbg-size .pbg-size-k { color: #c9c9cf; font-size: var(--fs-sm); }
 .pbg-size .pbg-size-n { margin-left: auto; color: #8b8b94; font-size: var(--fs-sm); }
 #creator-view :is(#creator-form-container, #ig-wrap) .pbg-size .rp-num input { width: 44px; margin: 0; border: none; background: transparent; box-shadow: none; }

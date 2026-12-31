@@ -196,7 +196,7 @@ App.RankPick = {
     rawOdds: function (q, key, ans) {
         const H = (q && q.c || []).length;
         const b = this.bet(key, this.topN(q), H);
-        if (!b || H < 2) return 1.1;
+        if (!b || H < 2) return this.AUTO_MIN;
         const C = (n, k) => { let r = 1; for (let i = 0; i < k; i++) r = r * (n - i) / (i + 1); return r; };
         const P = (n, k) => { let r = 1; for (let i = 0; i < k; i++) r *= (n - i); return r; };
         let p;
@@ -215,8 +215,8 @@ App.RankPick = {
             if (!pairs) return null;
             p = pairs / C(H, 2);
         }
-        if (!(p > 0)) return 1.1;
-        return Math.max(1.1, Math.floor(b.rate / p * 10) / 10);
+        if (!(p > 0)) return this.AUTO_MIN;
+        return Math.max(this.AUTO_MIN, Math.floor(b.rate / p * 10) / 10);
     },
     // 倍率（点の決め方「持ち点を賭ける」）— 出題者が作る画面で券種ごとに決めた倍率（q.odds、2026-12-29 持ち主「倍率は出題者が決めた方がいい」）
     //   決めていない前の問題は、計算した倍率に前の上限（q.oddsMax、無ければ100倍）をかけた値（前と同じ数）
@@ -227,10 +227,9 @@ App.RankPick = {
         return raw === null ? null : Math.min(this.capOf(q), raw);
     },
     fixedOdds: function (q, key) {
-        const v = q && q.odds && Number(q.odds[key]);
-        return v > 0 ? Math.max(1.1, Math.round(v * 10) / 10) : null;
+        return this.oddsNum(q && q.odds && q.odds[key]);
     },
-    // 作る画面に最初に入れる倍率 — 計算した倍率（上限なし）。枠連は、どの枠の組をでたらめに買っても同じ見込みとして1つに
+    // 作る画面に最初に入れる倍率 — 計算した倍率（100倍まで。8頭で始めると3連単が黙って243.6倍になるので、もっと上は出題者が打つ 2026-12-31）。枠連は、どの枠の組をでたらめに買っても同じ見込みとして1つに
     //   前の問題（上限を選んでいた物）は、上限をかけた今の倍率をそのまま（2026-12-29 持ち主）
     defaultOdds: function (q, key, legacyCap) {
         let raw;
@@ -239,53 +238,101 @@ App.RankPick = {
             const size = (w) => W.filter(x => x === w).length;
             let n = 0;
             for (let a = 1; a <= 8; a++) for (let z = a; z <= 8; z++) if (a === z ? size(a) >= 2 : size(a) && size(z)) n++;
-            raw = n && b ? Math.max(1.1, Math.floor(b.rate * n * 10) / 10) : null;
+            raw = n && b ? Math.max(this.AUTO_MIN, Math.floor(b.rate * n * 10) / 10) : null;
         } else raw = this.rawOdds(q, key);
         if (raw === null) return null;
-        return legacyCap != null ? Math.min(legacyCap, raw) : raw;
+        return Math.min(legacyCap != null ? legacyCap : this.ODDS_MAX, raw);
     },
-    // 作る画面の「倍率」の行（競馬で持ち点を賭けるセットの時）— 選んだ券種ごとに数を入れる。空にすると最初の値に戻る
-    //   C.rpOdds … 出題者が入れた数（券種ごと）、C._rpLegacyCap … 前に保存した問題（倍率を決めていない物）の上限
-    oddsDraft: function (C) {
-        const H = [...document.querySelectorAll('#creator-choices-list .sort-text-input')].length;
-        return { type: 'sort', rp: 'bet', bets: (C.rankBets || ['tri']).slice(), c: Array.from({ length: H }, (_, i) => 'h' + i), correct: '' };
+    // ---------------------------------------------------------
+    // 頭数 — 作る画面ではここだけで数える（2026-12-31 持ち主「何頭いるか？の方が大事」「8頭分を入れられるように」）
+    //   欄（行）の数が「頭数」の数字。遊ぶ時の頭数は q.c の数（保存で名前のない馬は落ちる）なので、
+    //   倍率は名前を書いた馬で数える — 書き始める前は欄の数で
+    // ---------------------------------------------------------
+    HEADS: { first: 8, min: 2, max: 18 }, // 18 … JRAの一番多い頭数
+    firstRows: function (C) { return C.rankPick === 'bet' ? this.HEADS.first : 4; },
+    rowEls: function () { return [...document.querySelectorAll('#creator-choices-list .sort-row')]; },
+    named: function (C, r) { return !!(((r.querySelector('.sort-text-input') || {}).value || '').trim() || (C.rowImg && C.rowImg(r))); },
+    heads: function (C) { const l = this.rowEls(); return { rows: l.length, named: l.filter(r => this.named(C, r)).length }; },
+    // 券種 k の倍率を出す頭数 — その券種を売る数まで名前があれば、名前のある馬の数（保存した時と同じ数になる）
+    headsFor: function (C, k) { const h = this.heads(C), b = this.BETS.find(x => x[0] === k); return h.named >= (b ? b[6] : 2) ? h.named : h.rows; },
+    // 頭数の行（択一・並べ替えの「縦×横」と同じ場所・同じ部品 — item_grid.js mount から）
+    mountHeads: function (C, box) {
+        const RP = window.App.RulePanel, n = this.rowEls().length, wrap = document.createElement('div');
+        wrap.id = 'ig-wrap';
+        wrap.innerHTML = `<div class="pbg-size ig-size"><span class="pbg-size-f"><span class="pbg-size-k">頭数</span>${RP.num('rp-heads', n, '', { min: this.HEADS.min, max: Math.max(this.HEADS.max, n) })}</span></div>`;
+        box.prepend(wrap);
+        window.App.ItemGrid.place();
+        const inp = wrap.querySelector('input');
+        inp.onchange = () => this.setHeads(C, parseInt(inp.value) || 0);
     },
-    oddsOf: function (C, k) {
-        const v = C.rpOdds && Number(C.rpOdds[k]);
-        return v > 0 ? v : this.defaultOdds(this.oddsDraft(C), k, C._rpLegacyCap);
+    syncHeads: function () {
+        const inp = document.getElementById('rp-heads'), n = this.rowEls().length;
+        if (!inp || inp === document.activeElement && Number(inp.value) === n) return;
+        inp.value = n;
+        inp.max = Math.max(this.HEADS.max, n);
     },
-    oddsRow: function (C, box) {
-        if (!box || !C) return;
-        let row = box.querySelector('.rp-odds-row');
-        const show = C.rankPick === 'bet' && this.stakeOn(this.cfg(), { rp: 'bet' });
-        if (!show) { if (row) row.remove(); return; }
-        if (!row) { row = document.createElement('div'); row.className = 'rp-odds-row'; box.appendChild(row); }
-        const keys = this.BETS.map(b => b[0]);
-        const on = keys.filter(k => (C.rankBets || ['tri']).includes(k));
-        const H = this.oddsDraft(C).c.length;
-        row.innerHTML = '<span class="pb-style-lbl">倍率</span><div class="rp-odds">' + on.map(k => {
-            const x = this.oddsOf(C, k);
-            return `<label class="rp-odds-f"><span>${this.bet(k, 3, H).name}</span><input type="text" inputmode="decimal" data-odds="${k}" value="${x === null ? '' : x}" aria-label="${this.bet(k, 3, H).name}の倍率"></label>`;
-        }).join('') + '</div>';
-        row.querySelectorAll('[data-odds]').forEach(inp => { inp.onchange = () => {
-            const k = inp.dataset.odds, v = parseFloat(String(inp.value).replace(/[^0-9.]/g, ''));
-            C.rpOdds = Object.assign({}, C.rpOdds || {});
-            if (v > 0) C.rpOdds[k] = Math.max(1.1, Math.round(v * 10) / 10); else delete C.rpOdds[k];
-            const x = this.oddsOf(C, k);
-            inp.value = x === null ? '' : x;
-        }; });
+    // 頭数を変える: 増やすと下に空の欄。減らす時は空の欄から外し、書いた馬が消える時だけ確かめる（着順は残りを詰める — 行の × と同じ道）
+    setHeads: async function (C, want) {
+        const list = document.getElementById('creator-choices-list');
+        const rows = this.rowEls();
+        const n = Math.max(this.HEADS.min, Math.min(Math.max(this.HEADS.max, rows.length), want || rows.length));
+        for (let i = rows.length; i < n; i++) C.addSortInput(list, i);
+        if (n < rows.length) {
+            const empty = rows.filter(r => !this.named(C, r)), full = rows.filter(r => this.named(C, r));
+            const cut = rows.length - n;
+            const gone = full.slice(full.length - Math.max(0, cut - empty.length));
+            const name = (r) => { const t = (r.querySelector('.sort-text-input').value || '').trim(); return t ? `「${t}」` : `${String.fromCharCode(65 + rows.indexOf(r))}の馬`; };
+            if (gone.length && !(await window.App.Dialog.confirm(gone.length > 1 ? `${name(gone[0])}など${gone.length}頭を消しますか？` : `${name(gone[0])}を消しますか？`, { ok: '消す', danger: true }))) { this.syncHeads(); return; }
+            [...empty.slice(Math.max(0, empty.length - cut)), ...gone].reverse().forEach(r => { if (r.isConnected) r.querySelector('.btn-remove-sort').click(); });
+        }
+        this.syncHeads();
+        try { if (C.applyDesignToPreview) C.applyDesignToPreview(); } catch (e) { /* noop */ }
     },
-    // 保存する倍率（選んだ券種だけ。賭けないセットでも、入れた数は残す）
+
+    // ---------------------------------------------------------
+    // 倍率と点の決まり — 競馬とルーレットで同じ（下限・計算・見せ方はここだけ）
+    // ---------------------------------------------------------
+    ODDS_MIN: 0.1, // 出題者が決める倍率の一番小さい数（2026-12-31 持ち主「倍率は1以下にもできるように」）
+    AUTO_MIN: 1.1, // 最初に入る倍率の一番小さい数（元返しの110円）
+    // 打った倍率を小数1桁に。読めない・0 は null（最初の値に戻る）
+    oddsNum: function (v) {
+        const x = parseFloat(String(v ?? '').replace(/[^0-9.]/g, ''));
+        return x > 0 ? Math.max(this.ODDS_MIN, Math.round(x * 10) / 10) : null;
+    },
+    // 当たった時に増える点（賭けた点を引いた分）。1倍より小さいと減る
+    netGain: function (stake, x) { return Math.round(stake * x) - stake; },
+    // 判定で動く点 — 当たれば 賭け点×倍率−賭け点、外れれば −賭け点。どちらも持ち点より多くは減らさない
+    settle: function (win, stake, x, have) {
+        return Math.max(-Math.max(0, have), win ? this.netGain(stake, x) : -stake) || 0;
+    },
+    signed: function (n) { return n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '±0'; },
+    // 券種の値の文字 — 賭ける時は倍率、賭けない時は点。作る画面・解答者・モニターの帯が同じこれを出す
+    payText: function (conf, q, k) {
+        if (this.stakeOn(conf, q)) { const x = this.odds(q, k); return x ? `×${x}` : ''; }
+        return k === 'trio' && conf.rpSetBy === 'per' ? `1つ${this.val(conf, 'rpPerPts')}点` : `${this.val(conf, this.betPtsKey(k))}点`;
+    },
+
+    // 作る画面の倍率（C.rpOdds … 出題者が入れた数。C._rpLegacyCap … 前に保存した問題（倍率を決めていない物）の上限）
+    oddsDraft: function (C, H) { return { type: 'sort', rp: 'bet', bets: (C.rankBets || ['tri']).slice(), c: Array(H).fill('馬'), correct: '' }; },
+    oddsOf: function (C, k, H) { return this.oddsNum(C.rpOdds && C.rpOdds[k]) || this.defaultOdds(this.oddsDraft(C, H || this.headsFor(C, k)), k, C._rpLegacyCap); },
+    // 保存する倍率。選んでいない券種も、出題者が入れた数は残す（また選んだ時に戻る）。最初の値のままの物は、名前のある馬の数で
     collectOdds: function (C) {
         if (C.rankPick !== 'bet') return null;
-        const on = this.BETS.map(b => b[0]).filter(k => (C.rankBets || ['tri']).includes(k));
-        const stake = this.stakeOn(this.cfg(), { rp: 'bet' });
-        const out = {};
-        on.forEach(k => { const v = C.rpOdds && Number(C.rpOdds[k]); const x = v > 0 ? v : stake ? this.oddsOf(C, k) : null; if (x) out[k] = x; });
+        const stake = this.stakeOn(this.cfg(), { rp: 'bet' }), h = this.heads(C), out = {};
+        this.BETS.map(b => b[0]).forEach(k => {
+            const x = this.oddsNum(C.rpOdds && C.rpOdds[k]) || (stake && (C.rankBets || ['tri']).includes(k) ? this.oddsOf(C, k, h.named || h.rows) : null);
+            if (x) out[k] = x;
+        });
         return Object.keys(out).length ? out : null;
     },
-    // 券種の行の下に足す行（競馬は倍率、ルーレットは倍率の上限）
-    extraRows: function (C, box) { this.oddsRow(C, box); this.capRow(C, box); },
+    // 保存した倍率のうち、出題者が入れた数だけ（最初の値と同じ物は、頭数を変えたら付いてくる）
+    typedOdds: function (q) {
+        const out = {};
+        Object.keys(q.odds || {}).forEach(k => { if (this.oddsNum(q.odds[k]) !== this.defaultOdds({ ...q, correct: '' }, k)) out[k] = q.odds[k]; });
+        return Object.keys(out).length ? out : null;
+    },
+    // 点・倍率の決め方が変わった時に描き直す行（競馬は券種の札、ルーレットは倍率の上限）
+    extraRows: function (C, box) { if (C.rankPick === 'bet') this.paintBets(C, box); this.capRow(C, box); },
     // 倍率の上限（2026-12-28 持ち主「上限をつける」。前は8頭の3連単が243.6倍で、1回当てるだけで勝負が決まった）
     ODDS_MAX: 100,
     // 倍率の上限は問題ごとに選べる（q.oddsMax: 10・30・50・100・'none'。無い時は100 — 2026-12-28 持ち主「問題ごとにこっち側で設定」）
@@ -301,7 +348,7 @@ App.RankPick = {
         if (!box || !C) return;
         let row = box.querySelector('.rp-cap-row');
         const mode = C.rankPick;
-        const show = mode === 'rl' && (this.stakeOn(this.cfg(), { rp: mode }) || C.rpOddsMax != null); // 競馬は券種ごとの倍率の行（oddsRow）に（2026-12-29）
+        const show = mode === 'rl' && (this.stakeOn(this.cfg(), { rp: mode }) || C.rpOddsMax != null); // 競馬は券種ごとの倍率（paintBets）
         if (!show) { if (row) row.remove(); return; }
         if (!row) { row = document.createElement('div'); row.className = 'rp-cap-row'; box.appendChild(row); }
         const cur = C.rpOddsMax == null ? this.ODDS_MAX : C.rpOddsMax;
@@ -313,8 +360,6 @@ App.RankPick = {
             this.capRow(C, box);
         }; });
     },
-    // 当たった時に増える点（賭けた点を引いた分 — 判定 judge と同じ計算。前は戻ってくる点を出していて、実際に増える点と食い違った 2026-12-28）
-    netGain: function (stake, x) { return Math.round(stake * x) - stake; },
     // 賭ける点の札（−・数・＋・半分・全部・当たった時に増える点）— 競馬とルーレットで同じ物
     //   半分・全部（2026-12-28 持ち主。前は1点ずつしか変えられず、持ち点が多い人は大きく賭けられなかった）
     stakeHtml: function () {
@@ -340,8 +385,8 @@ App.RankPick = {
     },
     // 今の賭け点を欄に出す（打っている途中の欄は書きかえない）
     showStake: function (el, v) { const inp = el.querySelector('.rp-stake-v'); if (document.activeElement !== inp) inp.value = String(v); },
-    // 当たった時の文字（×243.6 → +728点）
-    stakeText: function (stake, x) { return x ? `×${x} → +${this.netGain(stake, x)}点` : ''; },
+    // 当たった時の文字（×243.6 → +728点、×0.5 → −5点）
+    stakeText: function (stake, x) { return x ? `×${x} → ${this.signed(this.netGain(stake, x))}点` : ''; },
     // 枠連の当たりの枠番（1・2着の枠。小さい順）— モニターの正解・解答者の結果に出す
     wakuWin: function (q) {
         const H = (q && q.c || []).length, c = this.correctStr(q);
@@ -454,7 +499,7 @@ App.RankPick = {
                     if (p.cleared || p.isAlive === false) return;
                     rows.push({ pSnap, p, r: this.score(conf, q, p.lastAnswer, p.hbTries, p.rpBet) });
                 });
-                // 持ち点を賭ける: 当たれば 賭け点×倍率−賭け点 が増える（3点×10倍で+27点）、外れたら賭けた点を失う（持ち点より多くは失わない）
+                // 持ち点を賭ける: 当たれば 賭け点×倍率−賭け点（3点×10倍で+27点、10点×0.5倍で−5点）、外れたら賭けた点を失う（settle）
                 if (this.stakeOn(conf, q)) {
                     const shown = {};
                     rows.forEach(({ p, r }) => {
@@ -463,9 +508,9 @@ App.RankPick = {
                         const have = Number(p.periodScore) || 0;
                         const stake = this.stakeOf(conf, p);
                         const rl = q.rp === 'rl' && App.Roulette;
-                        const x = (rl ? rl.odds(conf, p.lastAnswer, q) : this.odds(q, r.bet, p.lastAnswer)) || 1.1;
-                        if (r.win) { r.pts = this.netGain(stake, x); shown[rl ? rl.ansText(conf, p.lastAnswer) : r.bet] = x; }
-                        else r.pts = -Math.min(stake, Math.max(0, have));
+                        const x = (rl ? rl.odds(conf, p.lastAnswer, q) : this.odds(q, r.bet, p.lastAnswer)) || this.AUTO_MIN;
+                        r.pts = this.settle(r.win, stake, x, have);
+                        if (r.win) shown[rl ? rl.ansText(conf, p.lastAnswer) : r.bet] = x;
                         r.hits = 0;
                     });
                     payout = Object.keys(shown).map(k => ({ k: (this.BETS.find(x => x[0] === k) || [])[1] || k, x: shown[k] }));
@@ -484,8 +529,9 @@ App.RankPick = {
                         periodScore: (p.periodScore || 0) + r.pts,
                         totalScore: (p.totalScore || 0) + r.pts,
                         lastResult: r.win ? 'win' : 'lose',
-                        lastGain: r.pts > 0 ? r.pts : null,
-                        lastLoss: r.pts < 0 ? -r.pts : null, // 外れて失った点（モニターの競馬の板 — keiba_board.js）
+                        // 的中・ハズレは lastResult だけで決める。1倍より小さい倍率で当たると的中でも減る（lastGain がマイナス・0 — 2026-12-31）
+                        lastGain: r.pts > 0 || (r.win && this.stakeOn(conf, q)) ? r.pts : null,
+                        lastLoss: !r.win && r.pts < 0 ? -r.pts : null, // 外れて失った点（モニターの競馬の板 — keiba_board.js）
                         partialHits: !r.win && r.pts > 0 && r.hits ? r.hits : null,
                         lastElapsedMs: ms,
                         ...studio._resultFields(p, r.win)
@@ -563,7 +609,7 @@ App.RankPick = {
         if (C && C.rankPick === 'bet') {
             // 競馬の言葉で（着順）。3連複・3連単は1〜3着
             const bets = C.rankBets || [];
-            const H = [...document.querySelectorAll('#creator-choices-list .sort-text-input')].length;
+            const H = this.heads(C).rows;
             const need = Math.max(this.betNeed({ rp: 'bet', bets, c: Array(H).fill('') }), bets.includes('tri') || bets.includes('trio') ? 3 : 0);
             if (n < need) return `候補（1〜${need}着）`;
             return `候補（${n}着まで）`; // 4位以下も入れられる。賭けは1〜3着（2026-12-28）
@@ -591,12 +637,35 @@ App.RankPick = {
         this.rlHide(to === 'rl');
         const CI = window.App.CreatorInput;
         if (CI && CI.plainEditor) try { CI.plainEditor(); } catch (e) { /* noop */ }
+        this.fitRows(C);
+        if (window.App.ItemGrid) window.App.ItemGrid.mount(C); // 競馬は頭数、ほかは縦×横
         this.renderBetPick(C, document.getElementById('rank-bet-pick'));
+        this.placeBets(C);
         if (CI && CI.sectionLabels) CI.sectionLabels();
         if (C.renderRulesSection) C.renderRulesSection(); // ヒット＆ブローの設定欄もすぐ出す（F3）
         this.head(C);
     },
-    // 券種・倍率（ルーレットは盤）の欄を問題文の上に。PC は見本の枠の上（枠の中だと候補が5つで行が切れていた 2026-12-24 確認 25）
+    // まだ何も書いていない時は、欄の数をその形の最初の数に（競馬は8頭、ほかは4つ）
+    fitRows: function (C) {
+        const list = document.getElementById('creator-choices-list'), rows = this.rowEls(), n = this.firstRows(C);
+        if (!list || rows.some(r => this.named(C, r))) return;
+        rows.slice(n).forEach(r => r.remove());
+        for (let i = rows.length; i < n; i++) C.addSortInput(list, i);
+    },
+    // 置き場所: 競馬の券種は馬の欄の下（2026-12-31 持ち主「上の部分が重すぎるから、下に」）。ルーレットの盤は問題文の上（PCは見本の枠の上）
+    //   スマホの「解説を追加・順番をリセット」の行は後から足されるので、creator_mobile.js sectionLabels からも呼ぶ
+    placeBets: function (C) {
+        const bp = document.getElementById('rank-bet-pick'), cv = document.getElementById('creator-view');
+        const q = document.getElementById('creator-monitor-q-area'), mon = document.getElementById('creator-monitor-preview');
+        if (!bp || !q || !cv) return;
+        const phone = cv.classList.contains('cm-on'), id = (x) => document.getElementById(x);
+        const at = C.rankPick === 'bet'
+            ? (phone ? [id('cm-below-list'), id('creator-form-container')] : [id('creator-outside-opts'), mon]).find(e => e && e.parentNode && e.offsetParent)
+            : null;
+        if (at) { if (at.nextElementSibling !== bp) at.after(bp); return; }
+        const top = !phone && mon && mon.parentNode && mon.parentNode.parentNode ? mon.parentNode : q;
+        if (C.rankPick !== 'bet' && top.previousElementSibling !== bp) top.before(bp);
+    },
     renderBets: function (C) {
         document.querySelectorAll('#rank-bet-pick').forEach(el => el.remove());
         if (!C || C.currentType !== 'sort' || !C.rankPick) return;
@@ -609,10 +678,8 @@ App.RankPick = {
         const bp = document.createElement('div');
         bp.id = 'rank-bet-pick';
         bp.className = 'rp-bet-pick pb-style-tabs';
-        const cv = document.getElementById('creator-view'), mon = document.getElementById('creator-monitor-preview');
-        const frame = mon && mon.parentNode; // 枠（見本を囲む箱）
-        const at = cv && !cv.classList.contains('cm-on') && frame && frame.parentNode ? frame : area;
-        at.parentNode.insertBefore(bp, at);
+        area.before(bp);
+        this.placeBets(C);
         this.renderBetPick(C, bp);
         // 並べ替えの「項目」は、順位予想では「候補」
         document.querySelectorAll('#sort-add-btn, #choice-add-btn').forEach(el => { if (/項目を追加/.test(el.textContent)) el.textContent = '＋ 候補を追加'; });
@@ -657,37 +724,69 @@ App.RankPick = {
         box.classList.remove('rl-editor');
         box.hidden = C.rankPick !== 'bet';
         if (box.hidden) { box.innerHTML = ''; return; }
-        const keys = this.BETS.map(b => b[0]);
-        let on = (C.rankBets || []).filter(k => keys.includes(k));
-        if (!on.length) on = C.rankBets = ['tri'];
-        const btn = ([k, t]) => `<button type="button" role="checkbox" aria-checked="${on.includes(k)}" data-bet="${k}" class="${on.includes(k) ? 'on' : ''}">${t}</button>`;
-        // 頭数（候補の数）で売らない券種は出さない（JRAの決まり。選んだままの物は残す）
-        const H = [...document.querySelectorAll('#creator-choices-list .sort-text-input')].length;
-        const B = this.BETS.filter(b => on.includes(b[0]) || !H || this.sells(b[0], H)).map(b => [b[0], b[1]]);
         const list = document.getElementById('creator-choices-list');
-        if (list && !list._rpWakuWatch) { list._rpWakuWatch = true; let wt = null; list.addEventListener('input', () => { clearTimeout(wt); wt = setTimeout(() => this.paintWaku(C), 300); }); }
-        if (list && !list._rpBetWatch) { list._rpBetWatch = true; new MutationObserver(() => { const bp = document.getElementById('rank-bet-pick'); if (bp && bp.isConnected && C.rankPick === 'bet') this.renderBetPick(C, bp); }).observe(list, { childList: true }); }
-        box.innerHTML = `<span class="pb-style-lbl">券種${on.length > 1 ? '（解答者が選ぶ）' : ''}</span>`
-            + (!box.closest('.cm-on') // PC は見本の枠の上 — 7つを1列に（2段だと枠が下がる）
-                ? `<div class="seg-ctl rp-bet-multi">${B.map(btn).join('')}</div>`
-                : `<div class="seg-ctl rp-bet-multi">${B.slice(0, 4).map(btn).join('')}</div>${B.length > 4 ? `<div class="seg-ctl rp-bet-multi">${B.slice(4).map(btn).join('')}</div>` : ''}`);
+        // 馬を書いた・足した・消した時に、枠番・倍率・頭数を合わせる
+        if (list && !list._rpWatch) {
+            list._rpWatch = true;
+            const again = (rows) => {
+                const bp = document.getElementById('rank-bet-pick');
+                if (!bp || !list.isConnected || C.rankPick !== 'bet') return;
+                if (rows) this.syncHeads();
+                this.paintWaku(C); this.paintBets(C, bp);
+            };
+            let wt = null;
+            list.addEventListener('input', () => { clearTimeout(wt); wt = setTimeout(again, 300); });
+            new MutationObserver(() => again(true)).observe(list, { childList: true });
+        }
+        this.paintWaku(C);
+        this.extraRows(C, box);
+    },
+    // 券種の札（2026-12-31 持ち主「もっとコンパクトにまとめられないかね？」— 前は券種2段と倍率2段で、同じ名前が2回出ていた）
+    //   上の名前を押すと使う・使わない、下の「×3.2」を押すと倍率を打つ。使わない券種はどこを押しても使う側に。
+    //   持ち点を賭けないセットは、同じ所にルールの点（打つのはルール › 正解）
+    paintBets: function (C, box) {
+        if (!box || box.contains(document.activeElement) && document.activeElement.matches('[data-odds]')) return;
+        const conf = this.cfg(), stake = this.stakeOn(conf, { rp: 'bet' });
+        const { rows: H } = this.heads(C);
+        // 選んでいる券種は遊ぶ時と同じ決まりで（頭数で売らない券種は外れる。頭数が戻れば戻る）
+        const on = this.betsOf(this.oddsDraft(C, H));
+        const tile = ([k, t]) => {
+            const use = on.includes(k), x = stake ? this.oddsOf(C, k) : null;
+            const val = !stake ? this.payText(conf, { rp: 'bet' }, k) : x ? `×${x}` : '';
+            const edit = use && stake;
+            return `<div class="rp-tk${use ? ' on' : ''}${edit ? ' ed' : ''}"><button type="button" role="checkbox" aria-checked="${use}" data-bet="${k}"><b>${t}</b>${edit ? '' : `<span>${val}</span>`}</button>`
+                + (edit ? `<span class="rp-tk-v" style="--n:${String(x ?? '').length}"><i>×</i><input type="number" class="qc-num" inputmode="decimal" step="0.1" min="${this.ODDS_MIN}" max="9999" data-odds="${k}" value="${x ?? ''}" aria-label="${t}の倍率" data-np-label="${t}" data-np-unit="倍"></span>` : '') + '</div>';
+        };
+        const focus = box.contains(document.activeElement) && document.activeElement.dataset.bet;
+        const tiles = this.BETS.filter(b => on.includes(b[0]) || !H || this.sells(b[0], H));
+        box.innerHTML = `<span class="pb-style-lbl">券種${on.length > 1 ? '（解答者が選ぶ）' : ''}</span><div class="rp-tks n${tiles.length}">${tiles.map(tile).join('')}</div>`;
+        if (focus) { const f = box.querySelector(`[data-bet="${focus}"]`); if (f) f.focus({ preventScroll: true }); }
         box.querySelectorAll('[data-bet]').forEach(b => { b.onclick = () => {
-            const k = b.dataset.bet;
-            const cur = (C.rankBets || []).filter(x => keys.includes(x));
-            const next = cur.includes(k) ? cur.filter(x => x !== k) : keys.filter(x => cur.includes(x) || x === k);
-            if (!next.length) return; // 1つは残す
-            C.rankBets = next; this.renderBetPick(C, box);
+            const k = b.dataset.bet, cur = C.rankBets || ['tri'];
+            if (on.includes(k) && on.length === 1) return; // 1つは残す
+            C.rankBets = this.BETS.map(x => x[0]).filter(x => x === k ? !on.includes(k) : cur.includes(x));
+            this.renderBetPick(C, box);
             const CI = window.App.CreatorInput; if (CI && CI.sectionLabels) CI.sectionLabels();
             if (C.renderRulesSection) C.renderRulesSection(); // ルールの点の欄も今の券種に（前は保存するまで変わらなかった F3）
         }; });
-        this.paintWaku(C);
-        this.extraRows(C, box);
+        box.querySelectorAll('[data-odds]').forEach(inp => {
+            inp.oninput = () => { inp.parentNode.style.setProperty('--n', String(inp.value).length); };
+            inp.onfocus = () => inp.select();
+            inp.onkeydown = (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); inp.blur(); } };
+            inp.onchange = () => {
+                const v = this.oddsNum(inp.value);
+                C.rpOdds = Object.assign({}, C.rpOdds || {});
+                if (v) C.rpOdds[inp.dataset.odds] = v; else delete C.rpOdds[inp.dataset.odds]; // 空にすると最初の値に戻る
+                inp.value = this.oddsOf(C, inp.dataset.odds) ?? '';
+                inp.oninput();
+            };
+        });
     },
     // 開いた問題・セットから、順位予想かを決める
     syncFrom: function (C, type, data) {
         if (this._keep) return;
         if (type !== 'sort') { if (type) C.rankPick = null; return; }
-        const take = (q) => { const om = q.oddsMax; C.rpOddsMax = om === 'none' ? 'none' : this.CAPS.includes(Number(om)) && Number(om) !== this.ODDS_MAX ? Number(om) : null; C.rpOdds = q.odds ? Object.assign({}, q.odds) : null; C._rpLegacyCap = q.rp !== 'hb' && q.rp !== 'rl' && !q.odds ? this.capOf(q) : null; C.rankPick = this.modeOf(q); C.rankBets = q.rp === 'bet' || !['hb', 'rl'].includes(q.rp) ? this.betsOf(q) : ['tri']; if (q.rp === 'rl') C._rlAns = String(q.correct || ''); };
+        const take = (q) => { const om = q.oddsMax; C.rpOddsMax = om === 'none' ? 'none' : this.CAPS.includes(Number(om)) && Number(om) !== this.ODDS_MAX ? Number(om) : null; C.rpOdds = this.typedOdds(q); C._rpLegacyCap = q.rp !== 'hb' && q.rp !== 'rl' && !q.odds ? this.capOf(q) : null; C.rankPick = this.modeOf(q); C.rankBets = q.rp === 'bet' || !['hb', 'rl'].includes(q.rp) ? this.betsOf(q) : ['tri']; if (q.rp === 'rl') C._rlAns = String(q.correct || ''); };
         if (data && data.rp) { take(data); return; }
         if (data && data.c && data.c.length && !data.rp && data.correct && String(data.correct).length === data.c.length) return; // 並べ替えの問題
         // 新しい問題は、前の問題の遊び方（競馬・ルーレット）だけ引き継ぐ。券種と正解は引き継がない（2026-12-28 持ち主）
@@ -979,7 +1078,7 @@ App.RankPick = {
         if (mode === 'bet') box.appendChild(bets);
         bets.hidden = !(mode === 'bet' && !fixedBet);
         if (mode === 'bet' && !fixedBet) {
-            bets.innerHTML = allowed.map(k => { const b = this.bet(k, N, H); const ox = stake ? this.odds(q, k) : null; const pts = stake ? (ox ? `×${ox}` : '') : k === 'trio' && rc.rpSetBy === 'per' ? `1つ${this.val(rc, 'rpPerPts')}点` : `${this.val(rc, this.betPtsKey(k))}点`; return `<button type="button" class="rp-bet" data-bet="${k}"><b>${b.name}</b><span>${pts}</span></button>`; }).join('');
+            bets.innerHTML = allowed.map(k => { const b = this.bet(k, N, H); const pts = this.payText(rc, q, k); return `<button type="button" class="rp-bet" data-bet="${k}"><b>${b.name}</b><span>${pts}</span></button>`; }).join('');
             bets.querySelectorAll('button').forEach(btn => { btn.onclick = () => {
                 if (hb.done || hb.bet === btn.dataset.bet) return;
                 hb.bet = btn.dataset.bet; setN(); pick = []; wgrid.innerHTML = ''; paint();
