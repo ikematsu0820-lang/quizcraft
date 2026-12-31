@@ -1,0 +1,1223 @@
+{
+ "17-free_ソロ": {
+  "conf": {
+   "mode": "solo",
+   "gameType": "score",
+   "answerAttempts": "single",
+   "buzzV": 2,
+   "buzzWrongAction": "next",
+   "buzzPenalty": "none",
+   "buzzPenaltyTime": 3,
+   "buzzRestCount": 1,
+   "buzzTime": 0,
+   "normalLimit": "unlimited",
+   "manualFlip": false,
+   "passCount": 10,
+   "slotMin": 1,
+   "slotMax": 10,
+   "survivalLives": 1,
+   "turnOrder": "fixed",
+   "turnRotateMode": "per_q",
+   "soloStyle": "manual",
+   "soloTimeType": "per_q",
+   "soloTimeVal": 0,
+   "soloRecovery": 0,
+   "scoreType": "uniform",
+   "uniformPts": 1,
+   "rankPts": [
+    10,
+    5,
+    3
+   ],
+   "rankOtherPts": 1,
+   "firstComeCount": 1,
+   "firstComePts": 10,
+   "timeLimitEnabled": "off",
+   "timeLimitSeconds": 30,
+   "_oneOnOneSuggestedFor": "choice",
+   "_playStyle": "buzz_oral_end_same"
+  },
+  "q": {
+   "layout": "center",
+   "align": "center",
+   "cAlign": "left",
+   "type": "free_oral",
+   "q": "日本一高い山は？",
+   "correct": [
+    "富士山"
+   ]
+  },
+  "miss": [
+   {
+    "t": "正解",
+    "d": [
+     "revealGains"
+    ],
+    "pv": {
+     "correct": "富士山",
+     "currentAnswerer": "s1",
+     "currentAnswererName": "さくら",
+     "isTurnMode": true,
+     "programTitle": "見本のセット",
+     "qIndex": 0,
+     "qNumLabel": "第1問",
+     "qText": "日本一高い山は？",
+     "revealGains": [
+      {
+       "g": 1,
+       "n": "さくら"
+      }
+     ],
+     "revealWinners": [
+      "さくら"
+     ],
+     "soloLives": 3,
+     "step": "reveal_correct",
+     "turnIndex": 0,
+     "turnOrder": [
+      "s1"
+     ],
+     "turnOrderNames": [
+      "さくら"
+     ]
+    },
+    "real": {
+     "correct": "富士山",
+     "currentAnswerer": "s1",
+     "currentAnswererName": "さくら",
+     "isTurnMode": true,
+     "programTitle": "見本のセット",
+     "qIndex": 0,
+     "qNumLabel": "第1問",
+     "qText": "日本一高い山は？",
+     "revealWinners": [
+      "さくら"
+     ],
+     "soloLives": 3,
+     "step": "reveal_correct",
+     "turnIndex": 0,
+     "turnOrder": [
+      "s1"
+     ],
+     "turnOrderNames": [
+      "さくら"
+     ]
+    }
+   }
+  ],
+  "pv": [
+   {
+    "k": "title",
+    "t": "タイトル",
+    "status": {
+     "programTitle": "見本のセット",
+     "turnOrder": [
+      "s1"
+     ],
+     "turnOrderNames": [
+      "さくら"
+     ],
+     "turnIndex": 0,
+     "isTurnMode": true,
+     "soloLives": 3,
+     "step": "standby",
+     "qIndex": 0,
+     "switching": null
+    },
+    "players": {
+     "s1": {
+      "name": "さくら",
+      "joinedAt": 1,
+      "isAlive": true,
+      "periodScore": 3,
+      "totalScore": 3
+     },
+     "s2": {
+      "name": "けんた",
+      "joinedAt": 2,
+      "isAlive": true,
+      "periodScore": 1,
+      "totalScore": 1
+     },
+     "s3": {
+      "name": "みさき",
+      "joinedAt": 3,
+      "isAlive": true,
+      "periodScore": 2,
+      "totalScore": 2
+     },
+     "s4": {
+      "name": "ゆうた",
+      "joinedAt": 4,
+      "isAlive": true,
+      "periodScore": 0,
+      "totalScore": 0
+     }
+    },
+    "real": 1,
+    "monitor": "17-free_ソロ-pv-01.jpg",
+    "player": "17-free_ソロ-pl-01.jpg"
+   },
+   {
+    "k": "bridge",
+    "t": "第○問",
+    "status": {
+     "programTitle": "見本のセット",
+     "turnOrder": [
+      "s1"
+     ],
+     "turnOrderNames": [
+      "さくら"
+     ],
+     "turnIndex": 0,
+     "isTurnMode": true,
+     "soloLives": 3,
+     "step": "reveal_q_num",
+     "qIndex": 0,
+     "switching": null,
+     "qNumLabel": "第1問",
+     "bet": null,
+     "betTitle": null
+    },
+    "players": {
+     "s1": {
+      "name": "さくら",
+      "joinedAt": 1,
+      "isAlive": true,
+      "periodScore": 3,
+      "totalScore": 3
+     },
+     "s2": {
+      "name": "けんた",
+      "joinedAt": 2,
+      "isAlive": true,
+      "periodScore": 1,
+      "totalScore": 1
+     },
+     "s3": {
+      "name": "みさき",
+      "joinedAt": 3,
+      "isAlive": true,
+      "periodScore": 2,
+      "totalScore": 2
+     },
+     "s4": {
+      "name": "ゆうた",
+      "joinedAt": 4,
+      "isAlive": true,
+      "periodScore": 0,
+      "totalScore": 0
+     }
+    },
+    "real": 2,
+    "monitor": "17-free_ソロ-pv-02.jpg",
+    "player": "17-free_ソロ-pl-02.jpg"
+   },
+   {
+    "k": "question",
+    "t": "問題",
+    "status": {
+     "programTitle": "見本のセット",
+     "turnOrder": [
+      "s1"
+     ],
+     "turnOrderNames": [
+      "さくら"
+     ],
+     "turnIndex": 0,
+     "isTurnMode": true,
+     "soloLives": 3,
+     "step": "reveal_q",
+     "qIndex": 0,
+     "switching": null,
+     "qNumLabel": "第1問",
+     "bet": null,
+     "betTitle": null,
+     "qText": "日本一高い山は？",
+     "currentAnswerer": "s1",
+     "currentAnswererName": "さくら",
+     "typeAt": null,
+     "typeCps": null,
+     "timer": null
+    },
+    "players": {
+     "s1": {
+      "name": "さくら",
+      "joinedAt": 1,
+      "isAlive": true,
+      "periodScore": 3,
+      "totalScore": 3
+     },
+     "s2": {
+      "name": "けんた",
+      "joinedAt": 2,
+      "isAlive": true,
+      "periodScore": 1,
+      "totalScore": 1
+     },
+     "s3": {
+      "name": "みさき",
+      "joinedAt": 3,
+      "isAlive": true,
+      "periodScore": 2,
+      "totalScore": 2
+     },
+     "s4": {
+      "name": "ゆうた",
+      "joinedAt": 4,
+      "isAlive": true,
+      "periodScore": 0,
+      "totalScore": 0
+     }
+    },
+    "real": 3,
+    "monitor": "17-free_ソロ-pv-03.jpg",
+    "player": "17-free_ソロ-pl-03.jpg"
+   },
+   {
+    "k": "answer",
+    "t": "正解",
+    "status": {
+     "programTitle": "見本のセット",
+     "turnOrder": [
+      "s1"
+     ],
+     "turnOrderNames": [
+      "さくら"
+     ],
+     "turnIndex": 0,
+     "isTurnMode": true,
+     "soloLives": 3,
+     "step": "reveal_correct",
+     "qIndex": 0,
+     "switching": null,
+     "qNumLabel": "第1問",
+     "bet": null,
+     "betTitle": null,
+     "qText": "日本一高い山は？",
+     "currentAnswerer": "s1",
+     "currentAnswererName": "さくら",
+     "typeAt": null,
+     "typeCps": null,
+     "timer": null,
+     "rpShown": null,
+     "rpLen": null,
+     "rpRest": null,
+     "correct": "富士山",
+     "commentary": "",
+     "revealWinners": [
+      "さくら"
+     ],
+     "revealGains": [
+      {
+       "n": "さくら",
+       "g": 1
+      }
+     ],
+     "revealHints": null
+    },
+    "players": {
+     "s1": {
+      "name": "さくら",
+      "joinedAt": 1,
+      "isAlive": true,
+      "periodScore": 4,
+      "totalScore": 4,
+      "lastAnswer": "富士山",
+      "lastResult": "win",
+      "lastGain": 1,
+      "lastLoss": null
+     },
+     "s2": {
+      "name": "けんた",
+      "joinedAt": 2,
+      "isAlive": true,
+      "periodScore": 1,
+      "totalScore": 1
+     },
+     "s3": {
+      "name": "みさき",
+      "joinedAt": 3,
+      "isAlive": true,
+      "periodScore": 2,
+      "totalScore": 2
+     },
+     "s4": {
+      "name": "ゆうた",
+      "joinedAt": 4,
+      "isAlive": true,
+      "periodScore": 0,
+      "totalScore": 0
+     }
+    },
+    "real": 4,
+    "monitor": "17-free_ソロ-pv-04.jpg",
+    "player": "17-free_ソロ-pl-04.jpg"
+   }
+  ],
+  "real": [
+   {
+    "step": 0,
+    "btn": "第1問 開始",
+    "acts": [
+     "turn order"
+    ],
+    "shot": "17-free_ソロ-real-01.jpg",
+    "status": {
+     "step": "standby",
+     "qIndex": 0,
+     "panels": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "programTitle": "見本のセット",
+     "soloLives": 3,
+     "isTurnMode": true,
+     "isBuzzActive": false
+    }
+   },
+   {
+    "step": 0,
+    "btn": "第1問 開始",
+    "acts": [
+     "main:第1問 開始"
+    ],
+    "shot": "17-free_ソロ-real-02.jpg",
+    "status": {
+     "step": "standby",
+     "qIndex": 0,
+     "panels": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "programTitle": "見本のセット",
+     "soloLives": 3,
+     "isTurnMode": true,
+     "isBuzzActive": false,
+     "turnOrder": [
+      "s1"
+     ],
+     "turnOrderNames": [
+      "さくら"
+     ],
+     "turnIndex": 0
+    }
+   },
+   {
+    "step": 1,
+    "btn": "問題を表示する",
+    "acts": [
+     "main:問題を表示する"
+    ],
+    "shot": "17-free_ソロ-real-03.jpg",
+    "status": {
+     "step": "reveal_q_num",
+     "qIndex": 0,
+     "panels": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "programTitle": "見本のセット",
+     "soloLives": 3,
+     "isTurnMode": true,
+     "isBuzzActive": false,
+     "turnOrder": [
+      "s1"
+     ],
+     "turnOrderNames": [
+      "さくら"
+     ],
+     "turnIndex": 0,
+     "qNumLabel": "第1問"
+    }
+   },
+   {
+    "step": 2,
+    "btn": "正解を表示",
+    "acts": [
+     "judge ok"
+    ],
+    "shot": "17-free_ソロ-real-04.jpg",
+    "status": {
+     "step": "reveal_q",
+     "qIndex": 0,
+     "panels": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "programTitle": "見本のセット",
+     "soloLives": 3,
+     "isTurnMode": true,
+     "isBuzzActive": false,
+     "turnOrder": [
+      "s1"
+     ],
+     "turnOrderNames": [
+      "さくら"
+     ],
+     "turnIndex": 0,
+     "qNumLabel": "第1問",
+     "qText": "日本一高い山は？",
+     "currentAnswerer": "s1",
+     "currentAnswererName": "さくら"
+    }
+   },
+   {
+    "step": 5,
+    "btn": "最終結果へ",
+    "acts": [
+     "end"
+    ],
+    "shot": "17-free_ソロ-real-05.jpg",
+    "status": {
+     "step": "reveal_correct",
+     "qIndex": 0,
+     "panels": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "programTitle": "見本のセット",
+     "soloLives": 3,
+     "isTurnMode": true,
+     "isBuzzActive": false,
+     "turnOrder": [
+      "s1"
+     ],
+     "turnOrderNames": [
+      "さくら"
+     ],
+     "turnIndex": 0,
+     "qNumLabel": "第1問",
+     "qText": "日本一高い山は？",
+     "currentAnswerer": "s1",
+     "currentAnswererName": "さくら",
+     "correct": "富士山",
+     "commentary": "",
+     "revealWinners": [
+      "さくら"
+     ]
+    }
+   }
+  ]
+ },
+ "16-free_順番": {
+  "conf": {
+   "mode": "turn",
+   "gameType": "score",
+   "answerAttempts": "single",
+   "buzzV": 2,
+   "buzzWrongAction": "next",
+   "buzzPenalty": "none",
+   "buzzPenaltyTime": 3,
+   "buzzRestCount": 1,
+   "buzzTime": 0,
+   "normalLimit": "unlimited",
+   "manualFlip": false,
+   "passCount": 10,
+   "slotMin": 1,
+   "slotMax": 10,
+   "survivalLives": 1,
+   "turnOrder": "fixed",
+   "turnRotateMode": "per_q",
+   "soloStyle": "manual",
+   "soloTimeType": "per_q",
+   "soloTimeVal": 0,
+   "soloRecovery": 0,
+   "scoreType": "uniform",
+   "uniformPts": 1,
+   "rankPts": [
+    10,
+    5,
+    3
+   ],
+   "rankOtherPts": 1,
+   "firstComeCount": 1,
+   "firstComePts": 10,
+   "timeLimitEnabled": "off",
+   "timeLimitSeconds": 30,
+   "_oneOnOneSuggestedFor": "choice",
+   "_playStyle": "buzz_oral_end_same"
+  },
+  "q": {
+   "layout": "center",
+   "align": "center",
+   "cAlign": "left",
+   "type": "free_oral",
+   "q": "日本一高い山は？",
+   "correct": [
+    "富士山"
+   ]
+  },
+  "miss": [],
+  "pv": [
+   {
+    "k": "title",
+    "t": "タイトル",
+    "status": {
+     "programTitle": "見本のセット",
+     "turnOrder": [
+      "s1",
+      "s2",
+      "s3",
+      "s4"
+     ],
+     "turnOrderNames": [
+      "さくら",
+      "けんた",
+      "みさき",
+      "ゆうた"
+     ],
+     "turnIndex": 0,
+     "isTurnMode": true,
+     "step": "standby",
+     "qIndex": 0,
+     "switching": null
+    },
+    "players": {
+     "s1": {
+      "name": "さくら",
+      "joinedAt": 1,
+      "isAlive": true,
+      "periodScore": 3,
+      "totalScore": 3
+     },
+     "s2": {
+      "name": "けんた",
+      "joinedAt": 2,
+      "isAlive": true,
+      "periodScore": 1,
+      "totalScore": 1
+     },
+     "s3": {
+      "name": "みさき",
+      "joinedAt": 3,
+      "isAlive": true,
+      "periodScore": 2,
+      "totalScore": 2
+     },
+     "s4": {
+      "name": "ゆうた",
+      "joinedAt": 4,
+      "isAlive": true,
+      "periodScore": 0,
+      "totalScore": 0
+     }
+    },
+    "real": 1,
+    "monitor": "16-free_順番-pv-01.jpg",
+    "player": "16-free_順番-pl-01.jpg"
+   },
+   {
+    "k": "bridge",
+    "t": "第○問",
+    "status": {
+     "programTitle": "見本のセット",
+     "turnOrder": [
+      "s1",
+      "s2",
+      "s3",
+      "s4"
+     ],
+     "turnOrderNames": [
+      "さくら",
+      "けんた",
+      "みさき",
+      "ゆうた"
+     ],
+     "turnIndex": 0,
+     "isTurnMode": true,
+     "step": "reveal_q_num",
+     "qIndex": 0,
+     "switching": null,
+     "qNumLabel": "第1問",
+     "bet": null,
+     "betTitle": null
+    },
+    "players": {
+     "s1": {
+      "name": "さくら",
+      "joinedAt": 1,
+      "isAlive": true,
+      "periodScore": 3,
+      "totalScore": 3
+     },
+     "s2": {
+      "name": "けんた",
+      "joinedAt": 2,
+      "isAlive": true,
+      "periodScore": 1,
+      "totalScore": 1
+     },
+     "s3": {
+      "name": "みさき",
+      "joinedAt": 3,
+      "isAlive": true,
+      "periodScore": 2,
+      "totalScore": 2
+     },
+     "s4": {
+      "name": "ゆうた",
+      "joinedAt": 4,
+      "isAlive": true,
+      "periodScore": 0,
+      "totalScore": 0
+     }
+    },
+    "real": 2,
+    "monitor": "16-free_順番-pv-02.jpg",
+    "player": "16-free_順番-pl-02.jpg"
+   },
+   {
+    "k": "question",
+    "t": "問題",
+    "status": {
+     "programTitle": "見本のセット",
+     "turnOrder": [
+      "s1",
+      "s2",
+      "s3",
+      "s4"
+     ],
+     "turnOrderNames": [
+      "さくら",
+      "けんた",
+      "みさき",
+      "ゆうた"
+     ],
+     "turnIndex": 0,
+     "isTurnMode": true,
+     "step": "reveal_q",
+     "qIndex": 0,
+     "switching": null,
+     "qNumLabel": "第1問",
+     "bet": null,
+     "betTitle": null,
+     "qText": "日本一高い山は？",
+     "currentAnswerer": "s1",
+     "currentAnswererName": "さくら",
+     "typeAt": null,
+     "typeCps": null,
+     "timer": null
+    },
+    "players": {
+     "s1": {
+      "name": "さくら",
+      "joinedAt": 1,
+      "isAlive": true,
+      "periodScore": 3,
+      "totalScore": 3
+     },
+     "s2": {
+      "name": "けんた",
+      "joinedAt": 2,
+      "isAlive": true,
+      "periodScore": 1,
+      "totalScore": 1
+     },
+     "s3": {
+      "name": "みさき",
+      "joinedAt": 3,
+      "isAlive": true,
+      "periodScore": 2,
+      "totalScore": 2
+     },
+     "s4": {
+      "name": "ゆうた",
+      "joinedAt": 4,
+      "isAlive": true,
+      "periodScore": 0,
+      "totalScore": 0
+     }
+    },
+    "real": 3,
+    "monitor": "16-free_順番-pv-03.jpg",
+    "player": "16-free_順番-pl-03.jpg"
+   },
+   {
+    "k": "answer",
+    "t": "正解",
+    "status": {
+     "programTitle": "見本のセット",
+     "turnOrder": [
+      "s1",
+      "s2",
+      "s3",
+      "s4"
+     ],
+     "turnOrderNames": [
+      "さくら",
+      "けんた",
+      "みさき",
+      "ゆうた"
+     ],
+     "turnIndex": 0,
+     "isTurnMode": true,
+     "step": "reveal_correct",
+     "qIndex": 0,
+     "switching": null,
+     "qNumLabel": "第1問",
+     "bet": null,
+     "betTitle": null,
+     "qText": "日本一高い山は？",
+     "currentAnswerer": "s1",
+     "currentAnswererName": "さくら",
+     "typeAt": null,
+     "typeCps": null,
+     "timer": null,
+     "rpShown": null,
+     "rpLen": null,
+     "rpRest": null,
+     "correct": "富士山",
+     "commentary": "",
+     "revealWinners": [
+      "さくら"
+     ],
+     "revealGains": [
+      {
+       "n": "さくら",
+       "g": 1
+      }
+     ],
+     "revealHints": null
+    },
+    "players": {
+     "s1": {
+      "name": "さくら",
+      "joinedAt": 1,
+      "isAlive": true,
+      "periodScore": 4,
+      "totalScore": 4,
+      "lastAnswer": "富士山",
+      "lastResult": "win",
+      "lastGain": 1,
+      "lastLoss": null
+     },
+     "s2": {
+      "name": "けんた",
+      "joinedAt": 2,
+      "isAlive": true,
+      "periodScore": 1,
+      "totalScore": 1
+     },
+     "s3": {
+      "name": "みさき",
+      "joinedAt": 3,
+      "isAlive": true,
+      "periodScore": 2,
+      "totalScore": 2
+     },
+     "s4": {
+      "name": "ゆうた",
+      "joinedAt": 4,
+      "isAlive": true,
+      "periodScore": 0,
+      "totalScore": 0
+     }
+    },
+    "real": 5,
+    "monitor": "16-free_順番-pv-04.jpg",
+    "player": "16-free_順番-pl-04.jpg"
+   }
+  ],
+  "real": [
+   {
+    "step": 0,
+    "btn": "第1問 開始",
+    "acts": [
+     "turn order"
+    ],
+    "shot": "16-free_順番-real-01.jpg",
+    "status": {
+     "step": "standby",
+     "qIndex": 0,
+     "panels": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "programTitle": "見本のセット",
+     "isTurnMode": true,
+     "isBuzzActive": false
+    }
+   },
+   {
+    "step": 0,
+    "btn": "第1問 開始",
+    "acts": [
+     "main:第1問 開始"
+    ],
+    "shot": "16-free_順番-real-02.jpg",
+    "status": {
+     "step": "standby",
+     "qIndex": 0,
+     "panels": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "programTitle": "見本のセット",
+     "isTurnMode": true,
+     "isBuzzActive": false,
+     "turnOrder": [
+      "s1",
+      "s2",
+      "s3",
+      "s4"
+     ],
+     "turnOrderNames": [
+      "さくら",
+      "けんた",
+      "みさき",
+      "ゆうた"
+     ],
+     "turnIndex": 0
+    }
+   },
+   {
+    "step": 1,
+    "btn": "問題を表示する",
+    "acts": [
+     "main:問題を表示する"
+    ],
+    "shot": "16-free_順番-real-03.jpg",
+    "status": {
+     "step": "reveal_q_num",
+     "qIndex": 0,
+     "panels": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "programTitle": "見本のセット",
+     "isTurnMode": true,
+     "isBuzzActive": false,
+     "turnOrder": [
+      "s1",
+      "s2",
+      "s3",
+      "s4"
+     ],
+     "turnOrderNames": [
+      "さくら",
+      "けんた",
+      "みさき",
+      "ゆうた"
+     ],
+     "turnIndex": 0,
+     "qNumLabel": "第1問"
+    }
+   },
+   {
+    "step": 2,
+    "btn": "正解を表示",
+    "acts": [
+     "judge ok",
+     "main:正解を表示"
+    ],
+    "shot": "16-free_順番-real-04.jpg",
+    "status": {
+     "step": "reveal_q",
+     "qIndex": 0,
+     "panels": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "programTitle": "見本のセット",
+     "isTurnMode": true,
+     "isBuzzActive": false,
+     "turnOrder": [
+      "s1",
+      "s2",
+      "s3",
+      "s4"
+     ],
+     "turnOrderNames": [
+      "さくら",
+      "けんた",
+      "みさき",
+      "ゆうた"
+     ],
+     "turnIndex": 0,
+     "qNumLabel": "第1問",
+     "qText": "日本一高い山は？",
+     "currentAnswerer": "s1",
+     "currentAnswererName": "さくら"
+    }
+   },
+   {
+    "step": 5,
+    "btn": "最終結果へ",
+    "acts": [
+     "end"
+    ],
+    "shot": "16-free_順番-real-05.jpg",
+    "status": {
+     "step": "reveal_correct",
+     "qIndex": 0,
+     "panels": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "programTitle": "見本のセット",
+     "isTurnMode": true,
+     "isBuzzActive": false,
+     "turnOrder": [
+      "s1",
+      "s2",
+      "s3",
+      "s4"
+     ],
+     "turnOrderNames": [
+      "さくら",
+      "けんた",
+      "みさき",
+      "ゆうた"
+     ],
+     "turnIndex": 0,
+     "qNumLabel": "第1問",
+     "qText": "日本一高い山は？",
+     "currentAnswerer": "s1",
+     "currentAnswererName": "さくら",
+     "correct": "富士山",
+     "commentary": "",
+     "revealWinners": [
+      "さくら"
+     ],
+     "revealGains": [
+      {
+       "n": "さくら",
+       "g": 1
+      }
+     ]
+    }
+   }
+  ]
+ }
+}
