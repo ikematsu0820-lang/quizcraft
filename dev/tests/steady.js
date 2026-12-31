@@ -137,19 +137,20 @@ const open = async (b, w, h) => {
   const flow = async () => {
     for (const [w, h] of [[390, 844], [375, 667], [844, 390]]) {
       const p = await open(b, w, h);
-      for (const kind of ['pick', 'two']) {
-        const out = await p.evaluate(async (kind) => {
+      for (const mode of ['pick', 'two', 'grab']) {
+        const kind = mode === 'two' ? 'two' : 'pick', grab = mode === 'grab';
+        const out = await p.evaluate(async ([kind, grab]) => {
           const F = App.Flow; const q = kind === 'two' ? { q: '湖か国か', c: ['琵琶湖', 'カナダ', '中国'], sides: ['湖', '国'], correct: ['0', '1', '1'] } : { q: 'q', c: ['カナダ', '中国', 'アメリカ', 'ロシア'], correct: [3] };
           document.querySelectorAll('.view').forEach(v => v.classList.add('hidden')); document.getElementById('player-game-view').classList.remove('hidden');
           const box = document.getElementById('player-input-container'); for (let e = box; e && e.id !== 'player-game-view'; e = e.parentElement) e.classList.remove('hidden');
-          const pos0 = F.position; let pos = { i: -1 }, ans = null; F.position = () => pos; const res = [];
-          const look = (n) => { box.innerHTML = ''; const el = F.mountPlayer(box, q, { kind, status: () => ({}), now: () => 0, answer: () => ans, send: () => { } }); const o = el.getBoundingClientRect(); const r = (s) => { const x = el.querySelector(s).getBoundingClientRect(); return `${Math.round(x.top - o.top)}+${Math.round(x.height)}`; }; res.push(`${r('.fl-now')} ${r('.fl-keys')}`); return el; };
-          look(); pos = { i: 1, frac: 0.3 }; look(); ans = kind === 'two' ? '01_' : 0; look(); pos = { i: 3, ended: true }; const last = look();
-          let thru = ''; if (kind === 'pick') { ans = 'T'; const el = look(); thru = el.querySelector('.fl-mine')?.textContent || ''; }
+          const pos0 = F.position; let pos = { i: -1 }, ans = null, st = {}; F.position = () => pos; const res = [];
+          const look = (n) => { box.innerHTML = ''; const el = F.mountPlayer(box, q, { kind, grab, hide: grab, pressed: () => false, take: () => { }, status: () => st, now: () => 0, answer: () => ans, send: () => { } }); const o = el.getBoundingClientRect(); const r = (s) => { const x = el.querySelector(s).getBoundingClientRect(); return `${Math.round(x.top - o.top)}+${Math.round(x.height)}`; }; res.push(`${r('.fl-now')} ${r('.fl-keys')}`); return el; };
+          look(); pos = { i: 1, frac: 0.3 }; look(); if (grab) st = { takenChoices: [1], takenBy: { 1: '青組' } }; else ans = kind === 'two' ? '01_' : 0; look(); pos = { i: 3, ended: true }; const last = look();
+          let thru = ''; if (kind === 'pick' && !grab) { ans = 'T'; const el = look(); thru = el.querySelector('.fl-mine')?.textContent || ''; }
           F.position = pos0; return { res, thru };
-        }, kind);
-        same(`流れる${kind === 'two' ? '2択' : '4択'} ${w}x${h}`, out.res);
-        if (kind === 'pick') check(`スルーだけの答え ${w}`, out.thru === 'ロシア', out.thru);
+        }, [kind, grab]);
+        same(`流れる${{ pick: '4択', two: '2択', grab: '4択の早い者勝ち' }[mode]} ${w}x${h}`, out.res);
+        if (mode === 'pick') check(`スルーだけの答え ${w}`, out.thru === 'ロシア', out.thru);
       }
       await p.context().close();
     }
