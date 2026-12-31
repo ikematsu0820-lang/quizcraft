@@ -10,7 +10,7 @@ const ROOT = path.resolve(__dirname, '../..');
 const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
 const NOT = {
   'host-main-menu-view': '左上はログアウト', 'host-control-view': '進行中に手が当たって終わらないように', 'prog-config-view': 'スマホからは開かない',
-  'respondent-view': '入口', 'viewer-login-view': '入口',
+  'respondent-view': '入口（右上は「ホーム」で、‹ ではない）', 'viewer-login-view': '入口（同じ）',
 };
 const bad = [];
 (async () => {
@@ -62,7 +62,18 @@ const bad = [];
     for (const id of ['select-type-view', 'saved-items-view', 'public-sets-view', 'sound-library-view']) {
       await p.evaluate((id) => App.Ui.showView(id), id); await p.waitForTimeout(450);
       await swipe(60); await must(`${id} で短いスワイプ`, id);
-      await swipe(260); await must(`${id} でスワイプ`, 'host-main-menu-view');
+      // 一覧が空・読めない時も、画面のどこから始めても（見出し・検索の欄・ボタン・何もない所・一番下）。始めた所の欄やボタンは動かない
+      const spots = await p.evaluate((id) => {
+        const o = { 見出し: [150, 40], 何もない所: [40, 600], 一番下: [40, 830] };
+        document.querySelectorAll(`#${id} .view-body :is(input, button, select)`).forEach(e => { const r = e.getBoundingClientRect(); if (r.width && r.top > 60 && r.bottom < 800 && r.left < 120) o[(e.placeholder || e.textContent || e.id).trim().slice(0, 12)] = [r.left + 12, r.top + r.height / 2]; });
+        return Object.entries(o).slice(0, 9);
+      }, id);
+      if (id === 'public-sets-view' && !spots.some(([n]) => /探す/.test(n))) bad.push('みんなのセット: 検索の欄が見つからない');
+      for (const [n, at] of spots) {
+        await p.evaluate((id) => App.Ui.showView(id), id); await p.waitForTimeout(400);
+        await swipe(250, 0, at); await must(`${id}「${n}」の上からスワイプ`, 'host-main-menu-view');
+        if (await p.evaluate(() => /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || ''))) bad.push(`${id}「${n}」: スワイプで欄に入った`);
+      }
     }
     // フォルダの中は、1つ上へ
     await p.evaluate(() => { localStorage.setItem('qc_meta_bf1_S', '1'); const s = { title: 'あ', createdAt: 1767000000000, folder: '年末', config: { mode: 'normal' }, questions: [{ type: 'free_oral', q: 'い', correct: ['う'] }] }; window.__fakeDb.ref('saved_sets/S').set({ k: s }); window.__fakeDb.ref('saved_sets_meta/S').set({ k: App.Dashboard.buildSetMeta(s) }); App.Dashboard.openSavedItems(); }); await p.waitForTimeout(600);
@@ -78,7 +89,7 @@ const bad = [];
   };
   const o0 = await open('形式'); const types = await o0.p.evaluate(() => [...document.querySelectorAll('#select-type-view .type-select-card[data-type]:not(.disabled)')].map(c => c.dataset.type)); await o0.ctx.close();
   if (types.length < 10) bad.push(`形式が ${types.length} しか見つからない`);
-  const jobs = [['ほか', others], ...types.map(t => [t, () => format(t)])];
+  const only = process.env.ONLY; const jobs = [['ほか', others], ...types.map(t => [t, () => format(t)])].filter(([n]) => !only || n === only);
   await Promise.all(Array.from({ length: 3 }, async () => { for (let j; (j = jobs.shift());) { try { await j[1](); } catch (e) { bad.push(`${j[0]}: 止まった ${e.message.split('\n')[0]}`); } } }));
   await b.close();
   bad.forEach(x => console.log('NG', x));

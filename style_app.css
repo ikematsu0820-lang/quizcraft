@@ -457,6 +457,7 @@ body.cs-on #cs-screen .cs-undo {
 
 :is(#host-main-menu-view, #select-type-view, #saved-items-view, #public-sets-view, #sound-library-view, #creator-view, #host-control-view) .header-back-btn:not(.btn-logout),
 :is(#cs-screen, #cm-edit-head) .qc-back,
+#mon-back,
 #ps-overlay .ps-back {
     display: inline-flex !important;
     align-items: center !important;
@@ -477,6 +478,7 @@ body.cs-on #cs-screen .cs-undo {
 }
 :is(#host-main-menu-view, #select-type-view, #saved-items-view, #public-sets-view, #sound-library-view, #creator-view, #host-control-view) .header-back-btn:not(.btn-logout)::before,
 :is(#cs-screen, #cm-edit-head) .qc-back::before,
+#mon-back::before,
 #ps-overlay .ps-back::before {
     content: '';
     width: 20px;
@@ -696,11 +698,13 @@ body.cs-kb #cs-screen .cs-paste { display: none; }
  * ======================================================= */
 :is(#host-main-menu-view, #select-type-view, #saved-items-view, #public-sets-view, #sound-library-view, #creator-view, #host-control-view) .header-back-btn:not(.btn-logout),
 #creator-view #creator-back-btn.header-back-btn,
+#mon-back,
 :is(#cs-screen, #cm-edit-head) .qc-back {
     width: 44px !important; min-width: 44px; height: 44px !important; padding: 0 !important; justify-content: center !important;
     font-size: 0 !important; color: var(--qc-text) !important; margin-left: -8px !important;
 }
 :is(#host-main-menu-view, #select-type-view, #saved-items-view, #public-sets-view, #sound-library-view, #creator-view, #host-control-view) .header-back-btn:not(.btn-logout)::before,
+#mon-back::before,
 :is(#cs-screen, #cm-edit-head) .qc-back::before { width: 26px !important; height: 26px !important; }
 
 
