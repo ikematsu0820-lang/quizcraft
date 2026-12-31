@@ -30,6 +30,7 @@ const Q = { type: 'multi_oral', panel: true, panelStyle: 'board', panelQ: true, 
   const pts = (p) => p.evaluate(() => Object.values(window.__fakeDb._get(`rooms/${App.State.currentRoomId}/players`)).map(x => x.periodScore || 0).join(','));
   const btn = (p) => p.evaluate(() => { const m = document.getElementById('console-btn-phase-main'); return m.offsetParent ? m.textContent.trim() : ''; });
   const boardAt = (p) => p.evaluate(() => { const r = document.querySelector('#panel-console .pbc-grid').getBoundingClientRect(); return Math.round(r.top) + '/' + Math.round(r.height); });
+  const ptsAt = (p) => p.evaluate(() => { const e = document.querySelector('#hc-pts:not(.hidden)'); return e ? Math.round(e.getBoundingClientRect().top) : 'なし'; });
   const tile = async (p, i) => { await p.evaluate(i => document.querySelector(`#panel-console [data-pb-idx="${i}"]`).click(), i); await p.waitForTimeout(500); };
   const buzz = async (p, id) => { await p.evaluate(id => { const n = Date.now(); window.__fakeDb.ref(`rooms/${App.State.currentRoomId}/players/${id}`).update({ buzzTime: n, buzzPressAt: n }); }, id); await p.waitForTimeout(700); };
   const main = async (p) => { await p.click('#console-btn-phase-main'); await p.waitForTimeout(500); };
@@ -39,11 +40,11 @@ const Q = { type: 'multi_oral', panel: true, panelStyle: 'board', panelQ: true, 
     const p = await start(w, h, { mode: 'buzz', panelWrong: 'keep' });
     const n = `早押し${w}`, shot = (k) => p.screenshot({ path: `${SHOT}/host-${w}-${k}.png` });
     is(`${n} 選ぶ前のボタン`, await btn(p), '');
-    const at0 = await boardAt(p); await shot('1-before');
+    const at0 = await boardAt(p), pt0 = await ptsAt(p); await shot('1-before');
     await tile(p, 0); const at1 = await boardAt(p); await shot('2-selected');
     is(`${n} 選んだ後のボタン`, await btn(p), '正解を表示');
-    is(`${n} 盤の場所`, at1, at0);
-    await buzz(p, 'p0'); is(`${n} 判定の間のボタン`, await btn(p), ''); await shot('3-judging'); await ng(p);
+    is(`${n} 盤の場所`, at1, at0); is(`${n} 点の札の場所`, await ptsAt(p), pt0);
+    await buzz(p, 'p0'); is(`${n} 判定の間のボタン`, await btn(p), ''); is(`${n} 判定の間の点の札`, await ptsAt(p), pt0); await shot('3-judging'); await ng(p);
     await buzz(p, 'p1'); await ng(p); // 2人とも誤答
     is(`${n} 誤答の後のボタン`, await btn(p), '正解を表示');
     if (w === 1280) monSt.push(await st(p));
