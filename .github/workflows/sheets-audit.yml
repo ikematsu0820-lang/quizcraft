@@ -1,0 +1,36 @@
+# 作業用（dev・main には入れない）: claude/audit-sheets* に push すると、下から出るシートとポップアップの出方を1コマずつ測り、claude/out-sheets-* に戻す
+name: Sheets audit
+on:
+  push:
+    branches: ['claude/audit-sheets*']
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Playwright を入れる
+        run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: 撮る
+        run: |
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          sleep 1
+          mkdir -p dev/tests/out/sheets
+          export PLAYWRIGHT=playwright
+          for g in saved create game host player prog more; do CASE=$g SHOT=$PWD/dev/tests/out/sheets timeout 400 node dev/tests/popup_motion.js > dev/tests/out/sheets/log-$g.txt 2>&1 & done
+          wait $(jobs -p | tail -n +2) || true
+          tail -n 60 dev/tests/out/sheets/log-*.txt | cut -c1-300 || true
+      - name: 撮った画面を戻す
+        run: |
+          mkdir -p shout && cp -r dev/tests/out/sheets/. shout/
+          git config user.name "sheets-audit" && git config user.email "sheets-audit@users.noreply.github.com"
+          git checkout --orphan "shout-${GITHUB_SHA::7}"
+          git rm -rq --cached . && git add -f shout && git commit -qm "sheets audit ${GITHUB_SHA::7}"
+          git push -q origin "HEAD:refs/heads/claude/out-sheets-${GITHUB_SHA::7}"
