@@ -1,7 +1,7 @@
 // プレビューの項目（scenes.js）と、本番で映る画面が同じかを、全部の形式で確かめる
 //   本物の司会者の画面を最後まで進めて、部屋に書かれた中身を順に取り、App.Scenes.list の1行ずつと比べる。
 //   落ちる時: 形式を足した（見本が無い）／進行・場面・中身を変えたのに片方だけ／プレビューの下の項目が一覧と違う
-//   SHOTS=1 で両方の写真を dev/tests/out/scenes/ に撮る。ONLY=名前,名前 で一部だけ
+//   SHOTS=1 で両方の写真を dev/tests/out/scenes/ に撮る。ONLY=名前,名前 で一部だけ。SHARD=1/3 で手分け
 const path = require('path'); const fs = require('fs');
 const OUT = path.join(__dirname, 'out', 'scenes'); fs.mkdirSync(OUT, { recursive: true });
 const APP = process.env.APP_URL || 'http://127.0.0.1:8765/index.html';
@@ -37,7 +37,8 @@ const uniq = (l) => l.filter((x, i) => x !== l[i - 1]);
     if (none.length) bad.push(`見本が無い形式: ${none.join('・')}（scene_real_lib.js の FIX に足す）`);
     console.log('形式', cards.length);
     await p.context().close(); }
-  const jobs = [...Object.keys(L.FIX).map(k => [k, k, {}, {}]), ...L.MORE].filter(j => !ONLY.length || ONLY.includes(j[0]));
+  const [part, parts] = (process.env.SHARD || '1/1').split('/').map(Number); // 手分け（1/3 など）
+  const jobs = [...Object.keys(L.FIX).map(k => [k, k, {}, {}]), ...L.MORE].filter((j, i) => (ONLY.length ? ONLY.includes(j[0]) : i % parts === part - 1));
   const one = async ([name, card, cf, qf], n) => {
     const id = `${String(n).padStart(2, '0')}-${name.replace(/\s+/g, '_')}`, say = (t) => bad.push(`${name}: ${t}`);
     const p = await page();
@@ -98,9 +99,10 @@ const uniq = (l) => l.filter((x, i) => x !== l[i - 1]);
     } catch (e) { say(`止まった ${e.message.slice(0, 300)}`); await p.screenshot({ path: `${OUT}/${id}-stop.png` }).catch(() => {}); }
     await p.context().close();
   };
-  const list = jobs.map((j, i) => [j, i]);
-  await Promise.all([0, 1, 2, 3, 4].map(async () => { while (list.length) await one(...list.shift()); }));
-  fs.writeFileSync(`${OUT}/report.json`, JSON.stringify(rep, null, 1)); await b.close();
+  const all = [...Object.keys(L.FIX), ...L.MORE.map(m => m[0])];
+  const list = jobs.map(j => [j, all.indexOf(j[0])]);
+  await Promise.all([0, 1, 2].map(async () => { while (list.length) await one(...list.shift()); }));
+  fs.writeFileSync(`${OUT}/report-${part}.json`, JSON.stringify(rep, null, 1)); await b.close();
   bad.forEach(x => console.log('NG', x));
   console.log(bad.length ? `scene match NG ${bad.length}` : `scene match ok ${jobs.length}`);
   process.exit(bad.length ? 1 : 0);
