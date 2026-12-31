@@ -1751,7 +1751,7 @@ body.pl-venue #question-text-disp { display: none !important; }
 
 /* スライドショーの流れる問題（flow_quiz.js）— 流れている項目を大きく、流れた項目は下に薄く */
 .fl-player { --fl-key-h: 88px; display: flex; flex-direction: column; gap: 12px; padding-bottom: 12px; }
-.fl-player .fl-count { text-align: center; color: rgba(255, 255, 255, 0.7); font-variant-numeric: tabular-nums; }
+.fl-player .fl-count { text-align: center; line-height: 20px; color: rgba(255, 255, 255, 0.7); font-variant-numeric: tabular-nums; }
 .fl-player .fl-now { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; min-height: 22vh; padding: 16px; border-radius: 16px; background: rgba(255, 255, 255, 0.95); color: #111; font-size: 28px; font-weight: 800; text-align: center; line-height: 1.3; }
 .fl-player .fl-now.fl-wait { background: rgba(255, 255, 255, 0.12); color: rgba(255, 255, 255, 0.8); font-size: 20px; }
 .fl-player .fl-bar, .fl-monitor .fl-bar { position: absolute; left: 0; bottom: 0; height: 5px; width: calc((1 - var(--fl-frac, 0)) * 100%); background: var(--pl-gold); }

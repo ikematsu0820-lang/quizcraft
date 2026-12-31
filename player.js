@@ -1047,7 +1047,8 @@ function updateSpeedBadge(st, p) {
 //   （右上に重ねると、帯の秒数が透け、パネルでは盤に乗って読みにくかった）
 function renderAnswerClock(st) {
     if (!(window.App && window.App.TimerView)) return;
-    const at = st.answerTimer && st.answerTimer.pid === myPlayerId && ['question', 'answering', 'reveal_q'].includes(st.step) ? st.answerTimer : null;
+    const on = ['question', 'answering', 'reveal_q'].includes(st.step) || (st.pb && !st.pb.finished); // パネルは段が進まないので、盤が動いている間（前は番の人のスマホに秒が出なかった）
+    const at = on && st.answerTimer && st.answerTimer.pid === myPlayerId ? st.answerTimer : null;
     const tdisp = document.getElementById('answer-timer-disp');
     const band = at && tdisp && tdisp.classList.contains('pl-clock-wrap') && !tdisp.classList.contains('hidden') ? tdisp : null;
     const home = band || document.querySelector('#player-panelboard:not(.hidden) .pbp-status.mine') || document.getElementById('player-game-view');

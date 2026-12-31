@@ -147,7 +147,8 @@ App.Flow = {
             let html = `<div class="fl-count">${pos.i < 0 ? `全${n}個` : `${Math.min(pos.i + 1, n)} / ${n}`}</div>`;
             // ボタンの場所はいつも空けておく（まもなく・終了・答えた後で、言葉の札が動かない）。答えた後は選んだ物をそこに
             const seat = '<div class="fl-keys is-seat"><button type="button" class="answer-btn fl-key" disabled>・</button></div>';
-            const after = () => !two && picked() ? `<div class="fl-keys"><div class="fl-mine">${this.esc(q.c[opts.answer()] || '')}</div></div>` : seat;
+            const mine = two ? null : picked() ? opts.answer() : pos.ended && opts.answer() === RE.FLOW_THRU ? n - 1 : null; // スルーだけの組は、最後の選択肢が答え（前は「T」と出ていた）
+            const after = () => mine === null ? seat : `<div class="fl-keys"><div class="fl-mine">${this.esc(q.c[mine] || '')}</div></div>`;
             if (pos.i < 0) {
                 html += '<div class="fl-now fl-wait">まもなく</div>' + seat;
             } else if (pos.ended) {
