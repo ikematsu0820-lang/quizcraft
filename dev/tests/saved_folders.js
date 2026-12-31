@@ -37,7 +37,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   const inside = await p.evaluate(() => document.querySelector('#saved-items-view .view-header h3').textContent + ': ' + [...document.querySelectorAll('#dash-set-list .item-title')].map(e => e.textContent).join(','));
   console.log('中:', inside);
   // 名前を変える
-  await tap('名前を変える'); await typeIn('本番'); await p.waitForTimeout(500);
+  await p.evaluate(() => document.querySelector('#sv-bar .sv-more').click()); await p.waitForTimeout(400); await tap('名前を変える'); await typeIn('本番'); await p.waitForTimeout(500);
   const renamed = await p.evaluate(() => document.querySelector('#saved-items-view .view-header h3').textContent + ' ' + Object.values(window.__fakeDb._get('saved_sets/S')).map(s => s.folder || '-').join(','));
   // 保存し直しても meta にフォルダが残る（作る画面の保存と同じく update）
   const kept = await p.evaluate(() => { const D = window.App.Dashboard; const m = D.buildSetMeta(window.__fakeDb._get('saved_sets/S/k1')); return m.folder; });
@@ -46,7 +46,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   const back = await p.evaluate(() => document.querySelector('#saved-items-view .view-header h3').textContent);
   // なくす
   await p.evaluate(() => document.querySelector('.dash-folder').click()); await p.waitForTimeout(300);
-  await tap('フォルダを削除'); await tap('フォルダだけ削除（セットは残す）'); await p.waitForTimeout(500);
+  await p.evaluate(() => document.querySelector('#sv-bar .sv-more').click()); await p.waitForTimeout(400); await tap('フォルダを削除'); await tap('フォルダだけ削除（セットは残す）'); await p.waitForTimeout(500);
   await p.screenshot({ path: `${OUT}/folders-gone.png` });
   const gone = await p.evaluate(() => document.querySelectorAll('.dash-folder').length + ' ' + Object.values(window.__fakeDb._get('saved_sets_meta/S')).map(s => s.folder || '-').join(',') + ' / ' + Object.values(window.__fakeDb._get('saved_sets/S')).map(s => s.folder || '-').join(',') + ' / ' + document.querySelector('#saved-items-view .view-header h3').textContent);
   console.log('結果:', renamed, '| meta:', kept, '| 戻る:', back, '| なくす:', gone);

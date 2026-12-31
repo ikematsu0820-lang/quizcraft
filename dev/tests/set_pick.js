@@ -48,7 +48,7 @@ const seed = () => {
 
     // 何個か選ぶボタンの名前は、問題一覧でも保存したセットの一覧でも同じ（2026-12-31 持ち主「選ぶを選択にして欲しいな」。set_send.js pickWord）
     await start();
-    const names = [await text('#dash-sort .sp-pick')], qPick = mob ? '#cs-screen .cs-pickbtn' : '#cp-pick';
+    const names = [await text('#saved-items-view .sp-pick')], qPick = mob ? '#cs-screen .cs-pickbtn' : '#cp-pick';
     await E(() => App.Creator.loadSet('a1', JSON.parse(JSON.stringify(__fakeDb._get('saved_sets/S/a1'))))); await W8(700);
     names.push(await text(qPick)); await click(qPick); await W8(150); names.push(await text(qPick));
     await click(mob ? '#cs-screen .cs-card .cs-card-in' : '#cp-left .cp-qrow'); await W8(150);
@@ -60,29 +60,29 @@ const seed = () => {
     // 選ぶ: 行は動かない
     await start();
     const p0 = await pos();
-    await click('#dash-sort .sp-pick'); await W8(150);
+    await click('#saved-items-view .sp-pick'); await W8(150);
     ok('選んでも行は同じ場所', p0 === await pos(), await pos());
-    ok('0個ではボタンを出さず場所は空ける', !(await text('#sp-bar .sp-fold')) && await E(() => document.getElementById('sp-bar').offsetHeight > 50));
+    ok('0個ではボタンを出さず場所は空ける', !(await text('#sv-bar .sp-fold')) && await E(() => document.getElementById('sv-bar').offsetHeight > 50));
     await tap('早押し②'); await tap('早押し①');
-    ok('数', await text('#dash-sort .sp-n') === '2セット・3問', await text('#dash-sort .sp-n'));
+    ok('数', await text('#saved-items-view .sp-n') === '2セット・3問', await text('#saved-items-view .sp-n'));
     ok('選んだ後も行は同じ場所', p0 === await pos());
-    ok('ボタンはフォルダだけ', await text('#sp-bar') === 'フォルダに入れる' && await sends() === 0, `${await text('#sp-bar')} ${await sends()}`);
-    ok('横にはみ出さない', await E(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('#dash-sort > *, #sp-bar > *')].every(e => e.scrollWidth <= e.clientWidth + 1 && e.getBoundingClientRect().right <= innerWidth)));
+    ok('ボタンはフォルダだけ', await text('#sv-bar') === 'フォルダに入れる' && await sends() === 0, `${await text('#sv-bar')} ${await sends()}`);
+    ok('横にはみ出さない', await E(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('#saved-items-view .view-header > *, #sv-bar > *')].every(e => e.scrollWidth <= e.clientWidth + 1 && e.getBoundingClientRect().right <= innerWidth)));
     await shot('pick');
 
     // フォルダを移っても残る・形式が違ってもパネルでも同じボタン・番組は選べない
     await tap('早押し②');
     await click('#saved-items-view .header-back-btn'); await W8(200);
-    ok('フォルダを移っても選んだまま', await text('#dash-sort .sp-n') === '1セット・2問', await text('#dash-sort .sp-n'));
+    ok('フォルダを移っても選んだまま', await text('#saved-items-view .sp-n') === '1セット・2問', await text('#saved-items-view .sp-n'));
     await tap('たくいつ'); await tap('パネル');
-    ok('形式が違ってもボタンは同じ', await text('#sp-bar') === 'フォルダに入れる', await text('#sp-bar'));
+    ok('形式が違ってもボタンは同じ', await text('#sv-bar') === 'フォルダに入れる', await text('#sv-bar'));
     await shot('mix');
-    await tap('番組1'); ok('番組は選べない', await text('#dash-sort .sp-n') === '3セット・4問', await text('#dash-sort .sp-n'));
+    await tap('番組1'); ok('番組は選べない', await text('#saved-items-view .sp-n') === '3セット・4問', await text('#saved-items-view .sp-n'));
     // 下まで動かしても、数と「やめる」が見える・最後の行が隠れない
-    ok('下へ動かしても上に残る', await E(() => { const y = document.querySelector('#saved-items-view .view-body'); y.scrollTop = 9999; const s = document.getElementById('dash-sort').getBoundingClientRect(), h = document.querySelector('#saved-items-view .view-header').getBoundingClientRect(), l = [...document.querySelectorAll('.dash-list-item')].pop().getBoundingClientRect(); return s.top >= h.bottom - 1 && l.bottom <= document.getElementById('sp-bar').getBoundingClientRect().top + 1; }));
+    ok('下へ動かしても上に残る', await E(() => { const y = document.querySelector('#saved-items-view .view-body'); y.scrollTop = 9999; const s = document.querySelector('#saved-items-view .sp-pick').getBoundingClientRect(), l = [...document.querySelectorAll('.dash-list-item')].pop().getBoundingClientRect(); return s.top >= 0 && l.bottom <= document.getElementById('sv-bar').getBoundingClientRect().top + 1; }));
     // まとめてフォルダへ — 入れる所だけが変わり、中身は同じ
     const before = JSON.parse(await db());
-    await click('#sp-bar .sp-fold'); await W8(400);
+    await click('#sv-bar .sp-fold'); await W8(400);
     await E(() => [...document.querySelectorAll('.qd-ov .qd-btn')].find(x => /^早押し/.test(x.textContent)).click()); await W8(400);
     const after = JSON.parse(await db());
     ok('まとめてフォルダへ', ['a1', 'c1', 'p1'].every(k => after[0][k].folder === '早押し' && after[1][k].folder === '早押し') && !(await E(() => App.SetPick.on)));
@@ -90,7 +90,7 @@ const seed = () => {
 
     // 同じ部屋で次のセットを選んでいる間は出さない
     await E(() => { App.State.reuseRoomId = 'R'; App.Dashboard.runFilter(); });
-    ok('次のセットを選ぶ時は「選択」なし', !(await text('.sp-pick')) && !(await text('#sp-bar')));
+    ok('次のセットを選ぶ時は「選択」なし', !(await text('.sp-pick')) && !(await text('#sv-bar .sp-fold')) && !(await text('#sv-bar .sv-make')));
     await ctx.close();
     return out;
   }));

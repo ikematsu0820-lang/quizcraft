@@ -4,7 +4,7 @@ const APP = process.env.APP_URL || 'http://127.0.0.1:8765/index.html';
 const FAKEFB = path.resolve(__dirname, '../fakefb.js');
 const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
 (async()=>{const b=await chromium.launch(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {});
-const ctx=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});await ctx.addInitScript({path:FAKEFB});await ctx.route(/^https:\/\/[^/]*(gstatic|googleapis\.com\/(?!css)|jsdelivr)/,r=>r.abort());const h=await ctx.newPage();h.on('pageerror',e=>console.log('ERR',e.message));await h.goto(APP);await h.waitForTimeout(800);
+const ctx=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});await ctx.addInitScript({path:FAKEFB});await ctx.addInitScript(()=>{window.__qcSkipJoin=false});await ctx.route(/^https:\/\/[^/]*(gstatic|googleapis\.com\/(?!css)|jsdelivr)/,r=>r.abort());const h=await ctx.newPage();h.on('pageerror',e=>console.log('ERR',e.message));await h.goto(APP);await h.waitForTimeout(800);
 await h.evaluate(()=>{window.open=()=>null;App.State.currentShowId='S';App.Studio.quickStart({title:'早押しクイズ④芸能テレビ映画編',config:{mode:'buzz'},questions:[{type:'free_oral',q:'Q',correct:['A']}]});});await h.waitForTimeout(2500);
 console.log('row:',await h.evaluate(()=>!!document.querySelector('.hl-ttl-chk')));
 await h.evaluate(()=>{const c=document.querySelector('.hl-ttl-chk');c.checked=false;c.dispatchEvent(new Event('change'))});await h.waitForTimeout(300);

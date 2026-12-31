@@ -555,7 +555,7 @@ html.viewer-page:has(#viewer-main-view) { scrollbar-gutter: auto; }
 .tt-board .tt-title { font-weight: 900; line-height: 1.25; }
 .tt-room { display: flex; align-items: baseline; gap: 2cqw; font-weight: 800; font-size: 4cqh; }
 .tt-room b { font-family: ui-monospace, Menlo, monospace; font-size: 7cqh; letter-spacing: 0.12em; }
-.tt-ready { font-size: 3.2cqh; font-weight: 700; opacity: 0.8; animation: pulse 2s infinite; }
+.tt-ready { font-size: 4.2cqh; font-weight: 700; opacity: 0.8; animation: pulse 2s infinite; }
 [data-theme-id="newspaper"] .tt-board { border-radius: 0; box-shadow: none; border-top-style: double; border-bottom-style: double; }
 
 /* =========================================================
@@ -812,8 +812,8 @@ img.q-photo.rv-img-zoom { transform: scale(3.2); }
 .choice-item .choice-prefix.cp-colored { background: var(--cp) !important; color: #fff !important; -webkit-text-stroke: 0 !important; text-shadow: none !important; border-radius: 0.25em; padding: 0 0.35em; min-width: 1.2em; text-align: center; }
 
 /* 待機画面の参加者（viewer.js watchLobby） */
-.vw-lobby { display: flex; flex-wrap: wrap; justify-content: center; gap: 1cqh 1cqw; max-width: 80cqw; }
-.vw-lobby:empty { display: none; }
+.vw-lobby { min-height: 16cqh; align-content: flex-start; display: flex; flex-wrap: wrap; justify-content: center; gap: 1cqh 1cqw; max-width: 64cqw; } /* 右下の QR の下に名前が入らない幅（8人だと最後の人が隠れていた）。高さは8人分を先に空けておく — 人が入っても題名と部屋コードを動かさない */
+.tt-day .vw-lobby-p { background: rgba(0,0,0,0.1); color: inherit; }
 .vw-lobby-n { width: 100%; text-align: center; font-size: 2.6cqh; font-weight: 800; opacity: 0.85; }
 .vw-lobby-p { padding: 0.6cqh 1.6cqw; border-radius: 999px; background: rgba(255,255,255,0.14); font-size: 3cqh; font-weight: 800; color: #fff; animation: vwLobbyIn 0.35s ease both; }
 @keyframes vwLobbyIn { from { transform: scale(0.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
