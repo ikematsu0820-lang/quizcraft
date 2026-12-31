@@ -45,7 +45,8 @@ App.Config = {
     // sane value even if the user never opens a given rules button.
     DEFAULT_CONFIG: {
         mode: 'normal', gameType: 'score', answerAttempts: 'single',
-        buzzWrongAction: 'next', buzzPenalty: 'otetski', buzzPenaltyTime: 3, buzzRestCount: 1, buzzTime: 0,
+        // 早押しの誤答者は、答え直しありで始める（2026-12-31 持ち主: 全員が間違えると正解が出てしまう）
+        buzzWrongAction: 'next', buzzPenalty: 'none', buzzPenaltyTime: 3, buzzRestCount: 1, buzzTime: 0,
         normalLimit: 'unlimited', manualFlip: false, passCount: 10,
         slotMin: 1, slotMax: 10, survivalLives: 1, turnOrder: 'fixed', turnRotateMode: 'per_q',
         soloStyle: 'manual', soloTimeType: 'per_q', soloTimeVal: 0, soloRecovery: 0,
@@ -145,8 +146,8 @@ App.Config = {
     // 早押しの誤答者へのペナルティ — 「問題に対する処理」で選べるものが変わる
     BUZZ_PENALTIES: {
         next: [
-            { v: 'otetski', t: '答え直しなし' },
             { v: 'none', t: '答え直しあり' },
+            { v: 'otetski', t: '答え直しなし' },
             { v: 'time_ban', t: '数秒停止' },
             { v: 'rest', t: '休み' },
         ],

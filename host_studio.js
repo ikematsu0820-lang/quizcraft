@@ -3393,8 +3393,12 @@ App.Studio = {
         return (q.c || []).some((_, i) => !open[i]);
     },
 
+    // 早押しの誤答者の扱い。指名の横取りは、いつも1人1回（誤答者の設定は早押しのセットだけの物）
+    _buzzPen: function () {
+        return this._stealFrom ? 'otetski' : ((App.Data.currentConfig || {}).buzzPenalty || 'otetski');
+    },
     anyoneCanBuzz: function (players, wrongId) {
-        const penalty = (App.Data.currentConfig || {}).buzzPenalty || 'otetski';
+        const penalty = this._buzzPen();
         const stuck = penalty === 'otetski' || penalty === 'rest';
         return Object.entries(players || {}).some(([pid, p]) => {
             if (!p || !p.name || p.isAlive === false || p.cleared || p.lastResult === 'win') return false;
@@ -3558,7 +3562,7 @@ App.Studio = {
     applyBuzzPenalty: function (playerId, action) {
         if (!playerId) return;
         const conf = App.Data.currentConfig || {};
-        const penalty = conf.buzzPenalty || 'otetski';
+        const penalty = this._buzzPen();
         const roomId = App.State.currentRoomId;
         const ref = window.db.ref(`rooms/${roomId}/players/${playerId}`);
         const qAtJudge = App.State.currentQIndex;
