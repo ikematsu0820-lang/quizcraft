@@ -13,7 +13,7 @@
 window.App = window.App || {};
 
 App.SetMerge = {
-    NAMES: { free: '一問一答', choice: '択一', dobon: 'ダウト', sort: '並べ替え', multi: '多答', panel: 'パネル指名', assoc: '連想' },
+    NAMES: { free: '一問一答', choice: '択一', dobon: 'ドボン', sort: '並べ替え', multi: '多答', panel: 'パネル', assoc: '連想' },
 
     // 問題の「形式」— これが同じセットどうしだけ取り込める
     family: function (q) {
@@ -171,7 +171,7 @@ App.SetMerge = {
         const fam = this.currentFamily();
         const name = this.NAMES[fam];
         if (!fam || !name) {
-            window.App.Ui.showToast(fam === 'board' || fam === 'numgame' ? 'パネルと数字予想は、1セットで1つの遊びなので取り込めません' : '先に形式を選んでください');
+            window.App.Ui.showToast(fam === 'board' || fam === 'numgame' ? 'ジャンル×点とカウントアップは、1セットで1つの遊びなので取り込めません' : '先に形式を選んでください');
             return;
         }
         const showId = window.App.State.currentShowId;

@@ -1715,7 +1715,7 @@ function updateUI() {
             const isWinner = (st.bjWinner === (p.name || ''));
             container.innerHTML = `
                 <div style="padding:20px 14px;font-family:sans-serif;text-align:center;display:flex;flex-direction:column;gap:14px;align-items:center;">
-                    <div style="font-size:0.75em;font-weight:700;letter-spacing:0.15em;color:#94a3b8;">数字予想の結果</div>
+                    <div style="font-size:0.75em;font-weight:700;letter-spacing:0.15em;color:#94a3b8;">カウントアップの結果</div>
                     <div style="background:${isWinner ? '#fefce8' : '#f8fafc'};border:2px solid ${isWinner ? '#fde68a' : '#e2e8f0'};border-radius:18px;padding:18px 28px;width:100%;max-width:280px;box-sizing:border-box;">
                         <div style="font-size:0.78em;color:#94a3b8;margin-bottom:6px;">勝った人</div>
                         <div style="font-size:1.8em;font-weight:900;color:${isWinner ? '#d97706' : '#1e293b'};">${st.bjWinner || '---'}</div>
