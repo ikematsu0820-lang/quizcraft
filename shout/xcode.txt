@@ -1,0 +1,80 @@
+    t =   199.98s         Find the Application 'com.apple.springboard'
+    t =   200.01s         Find the Application 'com.apple.springboard'
+    t =   200.03s         Find the Application 'com.apple.springboard'
+    t =   200.06s         Find the Application 'com.apple.springboard'
+    t =   200.43s     Wait for com.apple.springboard to idle
+    t =   201.56s Press Application 'com.apple.springboard'[0.00, 0.00] -> (160.0, 110.0) for 0.0 seconds, then drag to Application 'com.apple.springboard'[0.00, 0.00] -> (160.0, 240.0) with velocity of 700.00 pixels per second, and then hold for 0.1 seconds 
+    t =   201.56s     Wait for com.apple.springboard to idle
+    t =   201.57s     Find the Application 'com.apple.springboard'
+    t =   201.61s     Check for interrupting elements affecting " " Application
+    t =   201.63s         Wait for qc.head.HeadHost to idle
+    t =   203.06s     Synthesize event
+    t =   203.07s         Find the Application 'com.apple.springboard'
+    t =   203.09s         Find the Application 'com.apple.springboard'
+    t =   203.12s         Find the Application 'com.apple.springboard'
+    t =   203.14s         Find the Application 'com.apple.springboard'
+    t =   203.18s         Find the Application 'com.apple.springboard'
+    t =   203.79s     Wait for com.apple.springboard to idle
+    t =   205.01s Press Application 'com.apple.springboard'[0.00, 0.00] -> (160.0, 384.0) for 0.0 seconds, then drag to Application 'com.apple.springboard'[0.00, 0.00] -> (160.0, 192.0) with velocity of 700.00 pixels per second, and then hold for 0.1 seconds 
+    t =   205.01s     Wait for com.apple.springboard to idle
+    t =   205.02s     Find the Application 'com.apple.springboard'
+    t =   205.07s     Check for interrupting elements affecting " " Application
+    t =   205.08s         Wait for qc.head.HeadHost to idle
+    t =   205.16s     Synthesize event
+    t =   205.16s         Find the Application 'com.apple.springboard'
+    t =   205.19s         Find the Application 'com.apple.springboard'
+    t =   205.23s         Find the Application 'com.apple.springboard'
+    t =   205.26s         Find the Application 'com.apple.springboard'
+    t =   205.28s         Find the Application 'com.apple.springboard'
+    t =   205.95s     Wait for com.apple.springboard to idle
+    t =   207.02s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (60.0, 28.0)
+    t =   207.02s     Wait for com.apple.springboard to idle
+    t =   207.03s     Find the Application 'com.apple.springboard'
+    t =   207.07s     Check for interrupting elements affecting " " Application
+    t =   207.08s         Wait for qc.head.HeadHost to idle
+    t =   207.21s     Synthesize event
+    t =   207.21s         Find the Application 'com.apple.springboard'
+    t =   207.24s         Find the Application 'com.apple.springboard'
+    t =   207.30s         Find the Application 'com.apple.springboard'
+    t =   207.64s     Wait for com.apple.springboard to idle
+    t =   208.82s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (150.0, 220.0)
+    t =   208.82s     Wait for com.apple.springboard to idle
+    t =   208.83s     Find the Application 'com.apple.springboard'
+    t =   208.90s     Check for interrupting elements affecting " " Application
+    t =   208.92s         Wait for qc.head.HeadHost to idle
+    t =   209.04s     Synthesize event
+    t =   209.04s         Find the Application 'com.apple.springboard'
+    t =   209.10s         Find the Application 'com.apple.springboard'
+    t =   209.17s         Find the Application 'com.apple.springboard'
+    t =   209.53s     Wait for com.apple.springboard to idle
+    t =   216.12s Press Application 'com.apple.springboard'[0.00, 0.00] -> (160.0, 216.0) for 0.0 seconds, then drag to Application 'com.apple.springboard'[0.00, 0.00] -> (160.0, 120.0) with velocity of 700.00 pixels per second, and then hold for 0.1 seconds 
+    t =   216.12s     Wait for com.apple.springboard to idle
+    t =   216.13s     Find the Application 'com.apple.springboard'
+    t =   216.32s     Check for interrupting elements affecting " " Application
+    t =   216.33s         Wait for qc.head.HeadHost to idle
+    t =   216.84s     Synthesize event
+    t =   216.87s         Find the Application 'com.apple.springboard'
+    t =   216.92s         Find the Application 'com.apple.springboard'
+    t =   216.98s         Find the Application 'com.apple.springboard'
+    t =   217.03s         Find the Application 'com.apple.springboard'
+    t =   217.15s         Find the Application 'com.apple.springboard'
+    t =   217.76s     Wait for com.apple.springboard to idle
+    t =   220.13s Terminate qc.head.HeadHost:13839
+    t =   221.24s Tear Down
+Test Case '-[HeadUITests.T testAll]' passed (221.559 seconds).
+Test Suite 'T' passed at 2026-12-31 08:16:04.443.
+	 Executed 1 test, with 0 failures (0 unexpected) in 221.559 (221.566) seconds
+Test Suite 'HeadUITests.xctest' passed at 2026-12-31 08:16:04.445.
+	 Executed 1 test, with 0 failures (0 unexpected) in 221.559 (221.568) seconds
+Test Suite 'All tests' passed at 2026-12-31 08:16:04.447.
+	 Executed 1 test, with 0 failures (0 unexpected) in 221.559 (221.572) seconds
+2026-12-31 08:16:06.127 xcodebuild[6387:23724] [MT] IDETestOperationsObserverDebug: 303.134 elapsed -- Testing started completed.
+2026-12-31 08:16:06.127 xcodebuild[6387:23724] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-31 08:16:06.127 xcodebuild[6387:23724] [MT] IDETestOperationsObserverDebug: 303.134 sec, +303.134 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/dd/Logs/Test/Test-Head-2026.12.31_08-10-37-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
