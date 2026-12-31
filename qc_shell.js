@@ -24,10 +24,103 @@
     let timer = null;
 
     const visibleView = () => [...document.querySelectorAll('.view')].find(v => !v.classList.contains('hidden') && DEPTH[v.id] !== undefined);
+    const isPhone = () => !(App.Device ? App.Device.isPC() : window.innerWidth >= 768);
+
+    // ---------- 動いている間の画面の箱（ここ1か所） ----------
+    //   画面が横に動く間（transform が付いている間）は、中の position: fixed が、端末の画面ではなく動く画面を基準にする。
+    //   動く画面は端末の画面より高い（下の余白110px・iPhone の 100vh）ので、下の帯・「…」・空の一覧の字が、その分だけ沈んで、止まってから上がっていた（2027-01-01 持ち主）
+    //   → 部品ごとに置き直さず、動いている間だけ、動く画面の箱を端末の画面とぴったり同じ場所・同じ高さにする。中に固定の部品を足しても、何もしなくてよい
+    //   横に動かす時は必ずここを通す（showView・creator_mobile.js runSlide・SwipeBack）。見張りは dev/tests/slide_hold.js
+    const Move = App.ViewMove = {
+        held: new Map(), // 画面 → 今動かしている所の名前
+        from: null,      // 指で動かした所から続けて抜ける時 { el, x }
+
+        // 固定の部品が基準にする場所（端末で違うので、数で決めずに、固定した透明な1枚で測る）
+        screen: function () {
+            const e = document.createElement('div');
+            e.style.cssText = 'position:fixed; inset:0; visibility:hidden; pointer-events:none;';
+            document.body.appendChild(e);
+            const r = e.getBoundingClientRect(); e.remove();
+            return r;
+        },
+        hold: function (el, by) {
+            if (!el || getComputedStyle(el).position === 'fixed') return; // 固定の画面（一覧の5つ・一問一答の書く画面）は、もともと同じ箱
+            const by0 = this.held.get(el);
+            if (by0) { by0.add(by); return; }
+            const s = this.screen(), r = el.getBoundingClientRect(), was = this.snap(el);
+            this.box(el, by, was, { position: 'relative', top: was.y + 'px', marginBottom: (r.height - s.height) + 'px' }); // 下に残っていた長さは余白にして、ページの長さとスクロールの場所を変えない
+        },
+        // was: 動く前の様子（snap）。y は画面の上の端より上に隠れている量で、中身はその分だけ上へずらして、見えている場所を変えない
+        box: function (el, by, was, at) {
+            if (!this.held.has(el)) this.held.set(el, new Set());
+            this.held.get(el).add(by);
+            const flow = getComputedStyle(el).display === 'block';
+            this.unbox(el);
+            Object.assign(el.style, { minHeight: '0', height: was.h + 'px', ...(flow ? { display: 'flow-root' } : {}), ...at });
+            el.style.setProperty('--mv-y', was.y + 'px');
+            el.classList.add('mv-hold');
+            document.documentElement.classList.add('qc-anim');
+            el._mvStick = was.stick.map(([x, top]) => { x.style.translate = ''; const d = top - x.getBoundingClientRect().top; if (Math.abs(d) > 0.5) x.style.translate = `0 ${d}px`; return x; });
+        },
+        unbox: function (el) { ['minHeight', 'height', 'position', 'top', 'marginBottom', 'display'].forEach(k => { el.style[k] = ''; }); },
+        release: function (el, by) {
+            const set = this.held.get(el);
+            if (!set) return;
+            set.delete(by);
+            if (set.size) return;
+            this.held.delete(el);
+            this.unbox(el);
+            el.style.removeProperty('--mv-y');
+            el.classList.remove('mv-hold');
+            if (!this.held.size && !timer) document.documentElement.classList.remove('qc-anim');
+            (el._mvStick || []).forEach(x => { x.style.translate = ''; }); el._mvStick = null;
+        },
+        // 動く前の様子: どこまで動かしてあったかと、上や下に張り付いている部品（sticky の見出しなど）の場所。箱を替えた後や、ページから外れて固定になる離れる画面でも、同じ場所に見せる
+        snap: function (el) {
+            const s = this.screen(), stick = [];
+            const walk = (n) => { for (const c of n.children) { const cs = getComputedStyle(c); if (cs.display === 'none') continue; if (cs.position === 'sticky') stick.push([c, c.getBoundingClientRect().top]); walk(c); } };
+            if (getComputedStyle(el).position !== 'fixed') walk(el);
+            return { y: s.top - el.getBoundingClientRect().top + (parseFloat(el.style.getPropertyValue('--mv-y')) || 0), h: s.height, stick };
+        },
+        leave: function (el, was, by) {
+            if (el.classList.contains('view-fixed')) return;
+            this.box(el, by, was, {});
+        },
+        // 指で x まで動かした画面を、go()（‹ と同じこと）でそのまま抜けさせる。画面が替わらない時（確かめが出た・足りない所がある）は元の位置へ
+        go: function (el, x, go, end) {
+            this.from = { el, x };
+            go();
+            if (!this.from) { end && end(); return; }
+            this.from = null;
+            this.settle(el, end);
+        },
+        // 続きから抜ける動きの始まりの位置（showView・creator_mobile.js slideBack が使う）。指で動かしていない時は 0
+        take: function (el) {
+            const f = this.from;
+            if (!f || f.el !== el) return 0;
+            this.from = null;
+            el.style.transition = ''; el.style.transform = '';
+            el.style.setProperty('--mv-from', f.x + 'px');
+            return f.x;
+        },
+        // 動きが終わる頃に1回。数え始めは最初の1コマから（押した直後の処理が長い端末では、数え終わりが先に来て、動きが途中で切れていた）。戻り値は止める物
+        later: function (ms, done) {
+            let id = 0, off = false;
+            const start = () => { if (off || id) return; id = setTimeout(done, ms); };
+            requestAnimationFrame(start); const spare = setTimeout(start, 400); // 裏に回っている時はコマが来ない
+            return () => { off = true; clearTimeout(id); clearTimeout(spare); };
+        },
+        settle: function (el, after) {
+            el.style.transition = 'transform 0.2s ease-out'; el.style.transform = '';
+            setTimeout(() => { el.style.transition = ''; this.release(el, 'swipe'); after && after(); }, 220);
+        },
+    };
+
     const cleanup = () => {
         document.querySelectorAll('.qc-leave, .qc-enter').forEach(v => {
             v.classList.remove('qc-leave', 'qc-enter', 'qc-fwd', 'qc-back');
-            v.style.removeProperty('--qc-leave-top');
+            v.style.removeProperty('--mv-from');
+            Move.release(v, 'view'); Move.release(v, 'swipe');
         });
         document.documentElement.classList.remove('qc-anim');
     };
@@ -35,7 +128,6 @@
     U.showView = function (targetId) {
         const target = typeof targetId === 'string' ? document.getElementById(targetId) : targetId;
         const cur = visibleView();
-        const y = window.scrollY;
         // 作る画面の ‹ は、来た画面へ戻す（保存したセット・みんなのセットから開いた時に、形式選択へ戻っていた）
         if (target && target.id === 'creator-view' && cur && ['select-type-view', 'saved-items-view', 'public-sets-view'].includes(cur.id)) App._creatorFrom = cur.id;
         // 左上のボタンの名前は、押すと戻る先と同じに（保存したセットから開いても「形式選択」と書いてあった）
@@ -43,23 +135,110 @@
             const back = document.getElementById('creator-back-btn');
             if (back) back.textContent = { 'saved-items-view': '保存したセット', 'public-sets-view': 'みんなのセット' }[App._creatorFrom] || '形式選択';
         }
-        const r = orig.apply(this, arguments);
+        const a = cur && DEPTH[cur.id], b = target && DEPTH[target.id];
+        const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const moves = !!target && !!cur && cur !== target && !still && isPhone() && a !== undefined && b !== undefined && a !== b;
+        let was = null;
         try {
-            const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            if (!target || !cur || cur === target || reduce || (App.Device ? App.Device.isPC() : window.innerWidth >= 768)) return r;
-            const a = DEPTH[cur.id], b = DEPTH[target.id];
-            if (a === undefined || b === undefined || a === b) return r;
+            if (moves) { if (timer) { timer(); timer = null; cleanup(); } was = Move.snap(cur); }
+        } catch (e) { was = null; }
+        const r = orig.apply(this, arguments);
+        // 作る画面は、入ってくる1コマ目から、その形式の一覧の形で（前は0.06秒ほど、前に開いた形式の帯が見えて入れ替わっていた）
+        if (target && target.id === 'creator-view') Promise.resolve().then(() => { try { App.CreatorScript && App.CreatorScript.apply(); } catch (e) { /* noop */ } });
+        try {
+            if (cur && cur !== target) Move.take(cur);
+            if (!was) { if (cur && cur !== target) { cur.style.removeProperty('--mv-from'); Move.release(cur, 'swipe'); } return r; }
             const dir = b > a ? 'qc-fwd' : 'qc-back';
-            if (timer) { clearTimeout(timer); cleanup(); }
             document.documentElement.classList.add('qc-anim');
             // 離れる画面: 隠れた後も、動きが終わるまで同じ位置に見せておく
-            cur.style.setProperty('--qc-leave-top', (-y) + 'px');
             cur.classList.add('qc-leave', dir);
+            Move.leave(cur, was, 'view');
+            Move.hold(target, 'view');
             target.classList.add('qc-enter', dir);
-            timer = setTimeout(() => { timer = null; cleanup(); }, DUR + 40);
+            timer = Move.later(DUR + 40, () => { timer = null; cleanup(); });
         } catch (e) { cleanup(); }
         return r;
     };
+
+    // ---------- 右へスワイプで戻る（‹ と同じ。スマホだけ） ----------
+    //   指に合わせて画面が右へ動き、3割ほど動かすか、さっと払うと戻る。足りなければ元に戻る。
+    //   どの画面で戻れるかは、下の BACK の表1つ。作る画面は形式ごとに書かない（前は一覧の作りごとに付けていて、ジャンル×点だけ付いていなかった 2027-01-01 持ち主）
+    //   ‹ のある画面が表に無いと dev/tests/swipe_back.js が落ちる
+    const S = () => App.CreatorScript, M = () => App.CreatorMobile;
+    const busy = () => document.body.classList.contains('cm-noscroll') || !!document.querySelector('.qd-ov:not(.sh-out), #cm-sheet:not(.hidden), #cs-screen .cs-sheet:not(.hidden), .pbg-drag-ghost');
+    const onScript = () => document.body.classList.contains('cs-on');
+    const press = (id) => { const b = document.querySelector(`#${id} .view-header .header-back-btn`); b && b.click(); };
+    const BACK = [
+        // 作る画面: 一問一答の書く画面 → 一覧
+        { id: 'creator-view', on: () => onScript() && S().pageOpen, target: () => document.querySelector('#cs-screen .cs-epage'),
+            back: (pg) => {
+                pg.style.transition = ''; pg.style.transform = ''; // ここから右へ抜ける（今の位置から続けて動く）
+                S().closePage();
+            } },
+        // 作る画面: ほかの形式の書く画面 → 一覧（右のモードの時の右スワイプは、左のモードへ mode_tabs.js）
+        { id: 'creator-view', on: () => !onScript() && M().screen === 'edit' && !(App.ModeTabs && App.ModeTabs.takesRightSwipe()),
+            start: () => M().swipeStart(), go: () => M().backToList(), end: () => M().swipeEnd() },
+        // 作る画面: 一覧 → 来た画面
+        { id: 'creator-view', on: () => onScript() || M().screen === 'list', go: () => (onScript() ? S().back() : press('creator-view')) },
+        // 行を左にずらして削除を出している時は、戻らずに行を閉じる方を優先。フォルダの中は、画面が替わらないので抜けてから中身を替える
+        { id: 'saved-items-view', on: () => !document.querySelector('#saved-items-view .item-open'), stay: () => !!(App.Dashboard && App.Dashboard._folder) },
+        { id: 'select-type-view' }, { id: 'public-sets-view' }, { id: 'sound-library-view' },
+    ];
+    const now = (v) => (v.matches('.hidden, .qc-enter, .cm-slide-in, .cm-slide-out') || !isPhone() || busy()) ? null : BACK.find(r => r.id === v.id && (!r.on || r.on()));
+    // 横に送れる並び（盤など）の途中・つまみの上では戻らない
+    const skip = (t, v) => {
+        if (!t.closest || t.closest('input[type="range"], #cm-preview, [data-noswipe]')) return true;
+        for (let e = t; e && e !== v; e = e.parentElement) if (e.scrollLeft > 0 && /auto|scroll/.test(getComputedStyle(e).overflowX)) return true;
+        return false;
+    };
+    App.SwipeBack = { BACK, screenOf: now };
+    [...new Set(BACK.map(r => r.id))].forEach(id => {
+        const v = document.getElementById(id);
+        if (!v) return;
+        let sx = 0, sy = 0, st = 0, lx = 0, mode = null, tg = null, row = null;
+        v.addEventListener('touchstart', (e) => {
+            if (mode === 'drag') return; // 2本目の指は見ない
+            row = e.touches.length === 1 && !skip(e.target, v) ? now(v) : null;
+            mode = row ? null : 'no';
+            if (!row) return;
+            sx = lx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now();
+        }, { passive: true });
+        v.addEventListener('touchmove', (e) => {
+            if (mode === 'no' || !row) return;
+            const x = e.touches[0].clientX, dx = x - sx, dy = e.touches[0].clientY - sy;
+            if (!mode) {
+                if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+                // 右向きで、縦より横が大きい時だけ（縦のスクロールはそのまま）。長押しで何かを持っている時も動かさない
+                if (dx <= 0 || Math.abs(dx) < Math.abs(dy) * 1.5 || busy()) { mode = 'no'; return; }
+                tg = row.target ? row.target() : v;
+                if (!tg) { mode = 'no'; return; }
+                mode = 'drag';
+                Move.hold(tg, 'swipe');
+                row.start && row.start();
+                tg.style.transition = 'none';
+            }
+            e.preventDefault();
+            lx = x;
+            tg.style.transform = `translateX(${Math.max(0, x - sx)}px)`;
+        }, { passive: false });
+        const end = (e) => {
+            if (mode !== 'drag') { mode = null; return; }
+            if (e.touches && e.touches.length) return;
+            mode = null;
+            const dx = Math.max(0, lx - sx), w = window.innerWidth || 390, speed = dx / Math.max(1, Date.now() - st);
+            if (e.type === 'touchcancel' || !(dx > w * 0.3 || (speed > 0.5 && dx > 40))) { Move.settle(tg, row.end); return; }
+            if (row.back) { row.back(tg); return; }
+            if (row.stay && row.stay()) {
+                const t = tg;
+                t.style.transition = 'transform 0.22s ease-out'; t.style.transform = 'translateX(100%)';
+                setTimeout(() => { press(id); t.style.transition = ''; t.style.transform = ''; }, 220);
+                return;
+            }
+            Move.go(tg, dx, row.go || (() => press(id)), row.end);
+        };
+        v.addEventListener('touchend', end);
+        v.addEventListener('touchcancel', end);
+    });
 
     // ---------- 見出しを押すと一番上へ ----------
     //   一覧の5つの画面（.view-fixed）はページが動かないので、iPhone の「時計を押すと一番上へ」が効かない。代わりに見出しを押す（2026-12-31 持ち主「足す」）

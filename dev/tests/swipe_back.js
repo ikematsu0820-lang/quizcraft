@@ -1,39 +1,87 @@
-// 確認用: スマホの入力画面を右へスワイプして一覧へ戻る（一問一答・択一）。短いスワイプは元に戻る
+// 見張り: スマホは、‹ のある画面ならどこでも、右へスワイプで ‹ と同じ所へ戻れる（2027-01-01 持ち主「ジャンル点だけ、左から右にスワイプしても変わらないや」）
+//   どの画面で戻れるかは qc_shell.js の BACK の表1つ。ここでは
+//     ・「新しいセット」に並ぶ全部の形式（足せば自動で見る）で、一覧 → 形式選び、書く画面 → 一覧。短いスワイプ・縦のスクロールでは戻らない
+//     ・書きかけがある時は、‹ と同じ確かめが出て、「やめる」でそのまま（全部の形式）
+//     ・index.html の ‹ のある画面が、表か NOT（出さない理由）のどちらにもない時は落ちる
+//     ・数字の欄の上から始めても、数字の盤は開かない（押した時は開く）
+//   動いている間の高さは slide_hold.js が見る
 const path = require('path'); const fs = require('fs');
-const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
-const APP = 'file://' + path.resolve(__dirname, '../../index.html');
-const FAKEFB = path.resolve(__dirname, '../fakefb.js');
+const ROOT = path.resolve(__dirname, '../..');
 const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
+const NOT = {
+  'host-main-menu-view': '左上はログアウト', 'host-control-view': '進行中に手が当たって終わらないように', 'prog-config-view': 'スマホからは開かない',
+  'respondent-view': '入口', 'viewer-login-view': '入口',
+};
+const bad = [];
 (async () => {
   const b = await chromium.launch(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {});
-  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
-  await ctx.addInitScript({ path: FAKEFB });
-  const p = await ctx.newPage();
-  p.on('pageerror', e => console.log('ERR', e.message));
-  await ctx.route(/gstatic|googleapis\.com\/(?!css)|jsdelivr/, r => r.abort());
-  const cdp = await ctx.newCDPSession(p);
-  const touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
-  // x0 から x1 まで、steps 回に分けて指を動かす。mid で途中の画面を撮る
-  const swipe = async (x0, x1, y, { steps = 12, wait = 16, mid } = {}) => {
-    await touch('touchStart', x0, y);
-    for (let i = 1; i <= steps; i++) { await touch('touchMove', x0 + (x1 - x0) * i / steps, y); await p.waitForTimeout(wait); if (mid && i === Math.round(steps / 2)) await p.screenshot({ path: mid }); }
-    await touch('touchEnd'); await p.waitForTimeout(450);
+  const open = async (name) => {
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    await ctx.addInitScript({ path: path.join(ROOT, 'dev/fakefb.js') }); await ctx.addInitScript(() => { window.__qcShowRuleScreen = false; });
+    await ctx.route(/gstatic|googleapis\.com|jsdelivr|googletagmanager/, r => r.abort());
+    const p = await ctx.newPage(); p.on('pageerror', e => console.log('ERR', name, e.message));
+    await p.goto('file://' + path.join(ROOT, 'index.html')); await p.waitForFunction(() => window.App && App.Creator && App.CreatorMobile, null, { timeout: 20000 }); await p.waitForTimeout(500);
+    await p.evaluate(() => { App.State.currentShowId = 'S'; App.Ui.showView('select-type-view'); }); await p.waitForTimeout(450);
+    const cdp = await ctx.newCDPSession(p);
+    const touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+    const swipe = async (dx, dy = 0, at = [40, 430]) => { await touch('touchStart', ...at); for (let i = 1; i <= 8; i++) { await touch('touchMove', at[0] + dx * i / 8, at[1] + dy * i / 8); await p.waitForTimeout(16); } await touch('touchEnd'); await p.waitForTimeout(520); };
+    const where = () => p.evaluate(() => { const v = [...document.querySelectorAll('.view')].find(v => !v.classList.contains('hidden')); return v.id !== 'creator-view' ? v.id : (document.body.classList.contains('cs-on') ? App.CreatorScript.pageOpen : App.CreatorMobile.screen === 'edit') ? '書く画面' : '一覧'; });
+    const must = async (what, want) => { const s = await where(); if (s !== want) { bad.push(`${name} ${what}: ${want} のはずが ${s}`); return false; } return true; };
+    const press = (sel) => p.evaluate((s) => [...document.querySelectorAll(s)].find(b => b.getClientRects().length).click(), sel);
+    return { ctx, p, swipe, must, where, press };
   };
-  const open = (sel) => p.evaluate((s) => document.querySelector(s).classList.contains('open'), sel);
-
-  for (const type of ['free', 'choice']) {
-    await p.goto(APP); await p.waitForTimeout(800);
-    await p.evaluate(() => { window.App.State.currentShowId = 'U1'; window.App.Ui.showView(window.App.Ui.views.selectType); });
-    await p.evaluate((t) => document.querySelector(`#select-type-view .type-select-card[data-type="${t}"]`).click(), type); await p.waitForTimeout(300);
-    await p.evaluate(() => document.querySelector('#ps-overlay .ps-go').click()); await p.waitForTimeout(700);
-    await p.evaluate(() => document.querySelector('#cs-screen .cs-new').click()); await p.waitForTimeout(600);
-    const inEdit = type === 'free' ? () => open('#cs-screen .cs-epage') : () => p.evaluate(() => window.App.CreatorMobile.screen === 'edit');
-    console.log(type, 'edit open:', await inEdit());
-    await swipe(120, 170, 500); // 短い → 戻らない
-    console.log(type, 'after short swipe, still edit:', await inEdit());
-    await swipe(60, 330, 500, { mid: `${OUT}/swipe-${type}-mid.png` }); // 長い → 一覧へ
-    console.log(type, 'after long swipe, edit:', await inEdit(), '| list visible:', await p.evaluate(() => !!document.querySelector('#cs-screen .cs-new') && getComputedStyle(document.querySelector('#cs-screen')).display !== 'none'));
-    await p.screenshot({ path: `${OUT}/swipe-${type}-after.png` });
-  }
+  const format = async (t) => {
+    const { ctx, p, swipe, must, where, press } = await open(t);
+    const card = async () => { await press(`#select-type-view .type-select-card[data-type="${t}"]`); await p.waitForTimeout(550); };
+    await card();
+    if (await where() === '一覧') {
+      await swipe(60); await must('一覧で短いスワイプ', '一覧');
+      await swipe(120, -260); await must('一覧で縦のスクロール', '一覧');
+      await swipe(260); if (!await must('一覧でスワイプ', 'select-type-view')) return ctx.close();
+      await card(); await press('#creator-view .cs-new'); await p.waitForTimeout(500);
+      await p.evaluate(() => document.activeElement && document.activeElement.blur());
+      await swipe(60); await must('書く画面で短いスワイプ', '書く画面');
+      await swipe(260); await must('書く画面でスワイプ', '一覧');
+    }
+    // 書きかけ・保存していない問題がある時の確かめ
+    await p.evaluate(() => { App.Creator.hasUnsavedWork = () => true; });
+    if (await where() === '書く画面') await swipe(260); else { await must('確かめの前', '一覧'); await swipe(260); }
+    const ask = await p.evaluate(() => { const o = document.querySelector('.qd-ov:not(.sh-out)'); return o ? o.innerText.replace(/\s+/g, ' ') : ''; });
+    if (!/保存していない変更があります/.test(ask)) bad.push(`${t}: 保存していない時の確かめが出ない「${ask}」`);
+    else {
+      await press('.qd-ov:not(.sh-out) .qd-cancel, .qd-ov:not(.sh-out) button:last-of-type'); await p.waitForTimeout(450);
+      const s = await p.evaluate(() => { const v = document.getElementById('creator-view'); return `${v.classList.contains('hidden')} ${Math.round(v.getBoundingClientRect().left)} ${v.style.cssText.trim()} ${v.classList.contains('mv-hold')} ${document.querySelectorAll('.cs-ghost-list').length}`; });
+      if (s !== 'false 0  false 0') bad.push(`${t}: 確かめを「やめる」のあと、画面が元どおりでない「${s}」`);
+    }
+    await ctx.close();
+  };
+  const others = async () => {
+    const { ctx, p, swipe, must, press } = await open('ほか');
+    const miss = await p.evaluate((NOT) => { const has = App.SwipeBack.BACK.map(r => r.id); return [...document.querySelectorAll('.view')].filter(v => v.querySelector('.header-back-btn, .qc-back') && !has.includes(v.id) && !NOT[v.id]).map(v => v.id); }, NOT);
+    if (miss.length) bad.push(`‹ があるのにスワイプで戻れない画面: ${miss.join('・')}（qc_shell.js の BACK か、この試験の NOT に）`);
+    for (const id of ['select-type-view', 'saved-items-view', 'public-sets-view', 'sound-library-view']) {
+      await p.evaluate((id) => App.Ui.showView(id), id); await p.waitForTimeout(450);
+      await swipe(60); await must(`${id} で短いスワイプ`, id);
+      await swipe(260); await must(`${id} でスワイプ`, 'host-main-menu-view');
+    }
+    // フォルダの中は、1つ上へ
+    await p.evaluate(() => { localStorage.setItem('qc_meta_bf1_S', '1'); const s = { title: 'あ', createdAt: 1767000000000, folder: '年末', config: { mode: 'normal' }, questions: [{ type: 'free_oral', q: 'い', correct: ['う'] }] }; window.__fakeDb.ref('saved_sets/S').set({ k: s }); window.__fakeDb.ref('saved_sets_meta/S').set({ k: App.Dashboard.buildSetMeta(s) }); App.Dashboard.openSavedItems(); }); await p.waitForTimeout(600);
+    await p.evaluate(() => { App.Dashboard._folder = '年末'; App.Dashboard.runFilter(); }); await p.waitForTimeout(200);
+    await swipe(260); await must('フォルダの中でスワイプ', 'saved-items-view'); const f = await p.evaluate(() => App.Dashboard._folder); if (f) bad.push(`フォルダの中でスワイプ: まだ「${f}」の中`);
+    // 数字の欄の上から
+    await p.evaluate(() => App.Ui.showView('select-type-view')); await p.waitForTimeout(400);
+    await press('#select-type-view .type-select-card[data-type="panel_genre"]'); await p.waitForTimeout(500); await press('#creator-view .cs-new'); await p.waitForTimeout(500);
+    const at = await p.evaluate(() => { document.activeElement && document.activeElement.blur(); const i = [...document.querySelectorAll('#creator-view input[type="number"]')].find(e => e.getClientRects().length && e.getBoundingClientRect().top > 60); const r = i.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+    await swipe(60, 0, at); if (await p.evaluate(() => !!document.getElementById('np-ov'))) bad.push('数字の欄の上から始めたスワイプで、数字の盤が開く');
+    await p.touchscreen.tap(...at); await p.waitForTimeout(400); if (!await p.evaluate(() => !!document.getElementById('np-ov'))) bad.push('数字の欄を押しても、数字の盤が開かない');
+    await ctx.close();
+  };
+  const o0 = await open('形式'); const types = await o0.p.evaluate(() => [...document.querySelectorAll('#select-type-view .type-select-card[data-type]:not(.disabled)')].map(c => c.dataset.type)); await o0.ctx.close();
+  if (types.length < 10) bad.push(`形式が ${types.length} しか見つからない`);
+  const jobs = [['ほか', others], ...types.map(t => [t, () => format(t)])];
+  await Promise.all(Array.from({ length: 3 }, async () => { for (let j; (j = jobs.shift());) { try { await j[1](); } catch (e) { bad.push(`${j[0]}: 止まった ${e.message.split('\n')[0]}`); } } }));
   await b.close();
+  bad.forEach(x => console.log('NG', x));
+  console.log(`形式 ${types.length}・戻れない所 ${bad.length}`);
+  if (bad.length) process.exit(1); else console.log('swipe back ok');
 })();

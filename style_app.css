@@ -705,13 +705,18 @@ body.cs-kb #cs-screen .cs-paste { display: none; }
 
 
 }
-/* ---------- 画面の切り替えの動き（スマホ） ---------- */
-html.qc-anim, html.qc-anim body { overflow-x: hidden !important; }
+/* ---------- 画面の切り替えの動き（スマホ） ----------
+ *   横に動く画面の中の position: fixed は、画面でなく動く物を基準にする。動かす時は必ず qc_shell.js の ViewMove を通す（下の帯などが沈まない） */
+/* 画面の外に出ている分へ、欄に入った時などにページごと横へ送られないように（hidden だと送れてしまい、動きが途中で飛んでいた）。縦の張り付き（見出し）も効いたまま */
+html.qc-anim body { overflow: clip visible !important; }
 .view.hidden.qc-leave {
-    display: var(--view-d, block) !important; position: fixed !important; top: var(--qc-leave-top, 0px); left: 0; right: 0;
+    display: var(--view-d, block) !important; position: fixed !important; top: 0; left: 0; right: 0;
     margin: 0 auto !important; pointer-events: none; will-change: transform;
 }
 .view.qc-enter { will-change: transform; }
+/* 動いている間の画面の箱（qc_shell.js の ViewMove）: 箱は端末の画面とぴったり同じ、中身は動かす前と同じ場所。--mv-from は、指で動かした所から続けて抜ける時の始まり */
+.mv-hold::before { content: ''; display: block; flex: none; margin-top: calc(-1 * var(--mv-y, 0px)); }
+.mv-hold > * { flex-shrink: 0; }
 .view.qc-enter:not(.view-fixed) { position: relative; }
 /* 奥へ: 新しい画面が右から上に重なって入る。前の画面は少し左へずれて暗く */
 .view.qc-enter.qc-fwd { z-index: 2; animation: qc-in-right 0.32s cubic-bezier(.2, .8, .2, 1) both; box-shadow: -12px 0 24px rgba(0, 0, 0, 0.35); background: var(--cs-bg, var(--qc-bg)) !important; }
@@ -721,7 +726,7 @@ html.qc-anim, html.qc-anim body { overflow-x: hidden !important; }
 .view.qc-enter.qc-back { z-index: 1; animation: qc-in-left 0.32s cubic-bezier(.2, .8, .2, 1) both; }
 @keyframes qc-in-right { from { transform: translateX(100%); } to { transform: none; } }
 @keyframes qc-out-left { from { transform: none; opacity: 1; } to { transform: translateX(-28%); opacity: 0.5; } }
-@keyframes qc-out-right { from { transform: none; } to { transform: translateX(100%); } }
+@keyframes qc-out-right { from { transform: translateX(var(--mv-from, 0px)); } to { transform: translateX(100%); } }
 @keyframes qc-in-left { from { transform: translateX(-28%); opacity: 0.5; } to { transform: none; opacity: 1; } }
 
 /* ---------- キーボードが出ている間は、下に固定した帯を隠す（一問一答以外の作成画面） ---------- */
@@ -910,7 +915,7 @@ body.cs-kb #cs-screen .cs-newbar { display: none; }
 #creator-view.cm-slide-in { animation: cmSlideIn 0.3s cubic-bezier(.2, .8, .2, 1); }
 #creator-view.cm-slide-out { animation: cmSlideOut 0.3s cubic-bezier(.4, 0, .6, 1) forwards; }
 @keyframes cmSlideIn { from { transform: translateX(100%); } to { transform: none; } }
-@keyframes cmSlideOut { from { transform: none; } to { transform: translateX(100%); } }
+@keyframes cmSlideOut { from { transform: translateX(var(--mv-from, 0px)); } to { transform: translateX(100%); } }
 .cs-ghost-list .cs-epage { display: none; }
 .cm-head-no { display: none; flex: 1; font-family: var(--cs-disp, inherit); font-weight: 400; font-size: var(--fs-lg); color: var(--qc-accent, #c9a24a); }
 #creator-view:is(.cm-lt, .cm-hq) .cm-head-no { display: block; }
