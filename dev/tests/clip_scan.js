@@ -105,7 +105,7 @@ const scan = () => {
       });
       if (!did && pf) {
         const r = await pf.evaluate(() => {
-          const pc = [...document.querySelectorAll('#player-panelboard .pbp-panel')].find(x => x.offsetParent && !x.disabled && !x.classList.contains('sel')); if (pc) { pc.click(); return 'panel'; }
+          const pc = [...document.querySelectorAll('#player-panelboard button.pbp-panel')].find(x => x.offsetParent && !x.disabled && !x.classList.contains('sel')); if (pc) { pc.click(); return 'panel'; }
           const ng = [...document.querySelectorAll('#player-numgame button')].find(x => !x.disabled && x.offsetParent); if (ng) { ng.click(); return 'ng'; }
           const a = [...document.querySelectorAll('#player-input-container button, #player-game-view .answer-btn')].find(x => !x.disabled && x.offsetParent && !/変更/.test(x.textContent)); if (a && !window.__ans) { window.__ans = true; a.click(); return 'ans'; }
           return '';
