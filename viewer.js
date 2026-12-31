@@ -2235,7 +2235,7 @@ window.App.Viewer = {
         if (window.App.LayoutEditor) window.App.LayoutEditor.applyToViewer(contentBox, q); // 問題と解答の枠の割合
         if (window.App.ChoiceSkin) window.App.ChoiceSkin.applyToViewer(container, contentBox, q, st); // ボタンの形・テロップ・外枠
         if (window.App.ItemImage) window.App.ItemImage.injectViewer(contentBox, q); // 選択肢などの小枠の画像
-        if (window.App.StageBoxes) window.App.StageBoxes.apply(contentBox, q, this.config || {}); // 箱の並び（択一の新しい配置）
+        if (window.App.StageBoxes) window.App.StageBoxes.apply(contentBox, q, this.config || {}, st); // 箱の並び（択一の新しい配置）
         if (window.App.Roulette && window.App.Roulette.isGrid(q)) window.App.Roulette.fitWatch(contentBox.querySelector('.rlb-stage')); // ルーレットの盤の字
         // ダウト: 選ばれてセーフだった選択肢に印（前はモニターで区別されなかった）
         if (q && q.type === 'choice' && (q.mode === 'dobon' || q.mode === 'multi' || q.multi) && Array.isArray(q.c) && st.step !== 'reveal_correct') {
@@ -2735,7 +2735,7 @@ window.App.Viewer = {
             // 名前に押されて文字が折り返し、行の上下からはみ出した時も
             const hit = [...r.getClientRects()].some(t => (t.right > d.left + 2 && t.left < d.right - 2 && t.bottom > d.top + 2 && t.top < d.bottom - 2)
                 || t.top + t.height * 0.04 < b.top || t.bottom - t.height * 0.04 > b.bottom);
-            if (!hit && !(el.classList.contains('has-c-img') && el.closest('.sb-on'))) return;
+            if (!hit && !((el.classList.contains('has-c-img') || el.querySelector(':scope > .cs-stamp')) && el.closest('.sb-on'))) return;
             dist.classList.add('rv-low');
             el.classList.add('has-rv-low');
         });
