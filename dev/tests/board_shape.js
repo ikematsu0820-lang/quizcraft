@@ -78,7 +78,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     await h.evaluate((s) => { window.open = () => null; App.State.currentShowId = 'S'; App.Studio.quickStart({ title: 'T', config: s.config, questions: [s.q] }); }, set);
     await h.waitForTimeout(1200);
     await h.evaluate(() => ['た', 'は'].forEach((n, i) => window.__fakeDb.ref(`rooms/${App.State.currentRoomId}/players/p${i}`).set({ name: n, isAlive: true, joinedAt: i, periodScore: 0 }))); await h.waitForTimeout(400);
-    await h.evaluate(() => [...document.querySelectorAll('button')].find(x => x.textContent.trim() === '順番を確定する' && x.offsetParent)?.click()); await h.waitForTimeout(300); // 順番に引く形は、人がいないと始まらない
+    await h.evaluate(() => { const m = document.getElementById('console-btn-phase-main'); if (m && /決める$/.test(m.textContent.trim())) { m.click(); document.querySelector('#turn-order-setup .tos-ok')?.click(); } }); await h.waitForTimeout(300); // 順番に引く形は、人がいないと始まらない
     for (let i = 0; i < 5; i++) { if (await h.evaluate(() => App.Studio.currentStepId >= 2)) break; await h.evaluate(() => document.getElementById('console-btn-phase-main').click()); await h.waitForTimeout(450); }
     const room = await h.evaluate(() => App.State.currentRoomId);
     const st = await h.evaluate((r) => window.__fakeDb._get(`rooms/${r}`), room);

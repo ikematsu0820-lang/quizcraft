@@ -19,7 +19,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     const room = await h.evaluate(() => App.State.currentRoomId);
     await h.evaluate((room) => { const P = (k, n, o) => window.__fakeDb.ref(`rooms/${room}/players/${k}`).set({ name: n, periodScore: 0, joinOrder: o }); P('x1', '赤井', 1); P('x2', '青木', 2); }, room);
     await h.waitForTimeout(500);
-    if (conf.mode === 'turn') { await h.evaluate(() => [...document.querySelectorAll('button')].find(b => b.textContent.trim() === '順番を確定する' && b.offsetParent)?.click()); await h.waitForTimeout(500); }
+    if (conf.mode === 'turn') { await h.evaluate(() => { const m = document.getElementById('console-btn-phase-main'); if (m && /決める$/.test(m.textContent.trim())) { m.click(); document.querySelector('#turn-order-setup .tos-ok')?.click(); } }); await h.waitForTimeout(500); }
     // 進み方の記録（問題・段・部屋の状態が変わった時刻）
     await h.evaluate((room) => {
       window.__log = []; let last = null;

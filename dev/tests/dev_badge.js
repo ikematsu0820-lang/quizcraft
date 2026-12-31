@@ -119,7 +119,7 @@ const bad = []; const seen = new Set(); let looks = 0;
     const sizes = ['free', 'choice'].includes(t) ? ALL : [SP, WIDE, PC];
     job(sizes, '司会 ' + t, async (o) => {
       const { p } = o; const room = await start(p); await look(o, `司会 ${t} 待合室`);
-      for (let i = 0; i < 7 && await p.evaluate(() => App.Studio.currentStepId) !== 2; i++) { await p.evaluate(() => (document.querySelector('.qd-ov:not(.sh-out) .qd-ok') || document.querySelector('.tos-ok:enabled') || document.getElementById('console-btn-phase-main')).click()); await p.waitForTimeout(400); }
+      for (let i = 0; i < 7 && await p.evaluate(() => App.Studio.currentStepId) !== 2; i++) { await p.evaluate(() => (document.querySelector('.qd-ov:not(.sh-out) .qd-ok') || [...document.querySelectorAll('.tos-ok:enabled')].find(x => x.offsetParent) || document.getElementById('console-btn-phase-main')).click()); await p.waitForTimeout(400); }
       if (await p.evaluate(() => App.Studio.currentStepId) !== 2) bad.push(`${o.size} 司会 ${t}: 出題まで進めない`);
       await look(o, `司会 ${t} 出題`);
       await p.evaluate((room) => { const now = Date.now(); window.__fakeDb.ref(`rooms/${room}/players/p0`).update({ buzzTime: now, buzzPressAt: now, lastAnswer: 'A' }); }, room); await p.waitForTimeout(300); await look(o, `司会 ${t} 判定`);
