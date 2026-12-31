@@ -347,10 +347,13 @@ App.Scenes = {
         const t = App.Studio && App.Studio._timerConf ? App.Studio._timerConf(conf) : { on: false };
         if (!f && (!t.on || t.kind === 'personal')) return null;
         const total = f ? f.totalMs : t.totalMs;
-        return { kind: f ? 'per_q' : t.kind, totalMs: total, remainMs: f ? total - f.flow.lead - f.flow.ms * 0.4 : total, running: false, startAt: null, hidden: !f && this.timerHidden(t.kind, conf), flow: f ? f.flow : null };
+        return { kind: f ? 'per_q' : t.kind, totalMs: total, remainMs: f ? total - f.flow.lead - f.flow.ms * 0.4 : total, running: false, startAt: null, hidden: this.timerHidden(f ? 'per_q' : t.kind, conf), flow: f ? f.flow : null };
     },
-    // 時限爆弾の時間を隠す（G16）— モニターと解答者には出さない（司会者には出す）
-    timerHidden: function (kind, conf) { return !!(kind === 'per_q' && (conf || {}).timerOnExpire === 'bomb' && conf.bombHide); },
+    // 時間をモニターと解答者に出さない（司会者には出す）— 時限爆弾の時間を隠す（G16）／流れる4択の残り枚数「？」（残り時間から枚数が分かる）
+    timerHidden: function (kind, conf) {
+        const c = conf || {};
+        return kind === 'per_q' && !!(c.slideshow ? c.slideKind === 'pick' && App.RuleEngine.flowHide(c) : c.timerOnExpire === 'bomb' && c.bombHide);
+    },
 
     // 見本で選ぶマス（問題文のある最初のマス）
     panelAt: function (pb) {

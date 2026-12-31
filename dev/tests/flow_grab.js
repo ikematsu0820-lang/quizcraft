@@ -58,7 +58,12 @@ const GRAB = { ...BASE, flowBy: 'grab', flowLoss: 5 };
       // そのカードが流れるまで待つ
       until: async (word) => { const t = Date.now(); while (Date.now() - t < 20000) { if (await g.now() === word) return true; await sleep(40); } bad.push(`${name}: 「${word}」が流れない`); return false; },
       // 画面のボタンを押す（同時に押す時は並べて）
-      tap: (is, key = '取る') => p.evaluate(([is, key]) => is.map(i => { const b = [...window.frames['pl' + i].document.querySelectorAll('.fl-player .fl-key')].find(x => x.textContent.trim() === key && !x.disabled); if (b) b.click(); return !!b; }), [is, key]),
+      //   モニターより少し遅れて描くので、スマホにも同じカードが出てから。並べた順に 40ミリ秒ずつ後に押す
+      tap: async (is, key = '取る') => {
+        const word = await g.now(), t = Date.now();
+        while (Date.now() - t < 800 && (await Promise.all(is.map(i => F('pl' + i).evaluate(() => (document.querySelector('.fl-player .fl-text') || {}).textContent)))).some(x => x !== word)) await sleep(20);
+        return p.evaluate(async ([is, key]) => { const out = []; for (const i of is) { const b = [...window.frames['pl' + i].document.querySelectorAll('.fl-player .fl-key')].find(x => x.textContent.trim() === key && !x.disabled); if (b) b.click(); out.push(!!b); await new Promise(r => setTimeout(r, 40)); } return out; }, [is, key]);
+      },
       // 遅れて届く押し（本人の端末が書く物と同じ形で、直接書く）
       late: (n, i, ago) => p.evaluate(([id, n, i, ago]) => {
         const r = window.__trialStore.root.rooms[id], k = Object.keys(r.players).find(x => r.players[x].name === n), t = Date.now();
@@ -77,6 +82,7 @@ const GRAB = { ...BASE, flowBy: 'grab', flowLoss: 5 };
         same(`${name} 「${word}」を取った人`, got, want);
       },
     };
+    let was = [0, 0, 0]; // 前の問題までの合計
     for (let qi = 0; qi < qs.length; qi++) {
       const x = qs[qi], at = `${name} Q${qi + 1}`;
       for (let k = 0; k < 12; k++) { const st = (await g.room()).status || {}; if (st.step === 'reveal_q' && st.qIndex === qi && st.timer) break; await g.press(); await sleep(400); }
@@ -96,12 +102,13 @@ const GRAB = { ...BASE, flowBy: 'grab', flowLoss: 5 };
         const host = await F('host').evaluate(() => [...document.querySelectorAll('#hc-list .desk-row, .desk-row')].filter((x, i, a) => a.indexOf(x) === i).map(x => ({ name: (x.querySelector('.dr-name') || {}).textContent, text: x.textContent.replace(/\s+/g, ' '), mark: ((x.querySelector('.dr-mark') || {}).textContent || '').trim() })));
         const diff = [], res = {};
         for (let i = 0; i < 3; i++) {
-          const n = PAIRS[i], d = Object.values(R.players).find(x => x.name === n), a = d.lastAnswer ?? null, gain = Number(d.lastGain) || 0;
-          res[n] = [a, gain, d.periodScore || 0];
+          const n = PAIRS[i], d = Object.values(R.players).find(x => x.name === n), a = d.lastAnswer ?? null, total = d.periodScore || 0, gain = total - was[i];
+          res[n] = [a, gain, total];
           const list = (a === null ? [] : [].concat(a)).map(Number).filter(k => k >= 0), hit = list.some(k => x.q.correct.includes(k)), h = host.find(v => v.name === n);
           const word = hit ? '正解' : list.length ? '不正解' : '未解答';
-          const pl = await F('pl' + i).evaluate(() => ({ badge: (document.querySelector('.result-badge') || {}).textContent || '', gain: (document.querySelector('.pl-gain b') || {}).textContent || '', text: (document.querySelector('.result-answers') || {}).textContent || '' }));
+          const pl = await F('pl' + i).evaluate(() => ({ total: Number((document.querySelector('#current-score-value') || {}).textContent), badge: (document.querySelector('.result-badge') || {}).textContent || '', gain: (document.querySelector('.pl-gain b') || {}).textContent || '', text: (document.querySelector('.result-answers') || {}).textContent || '' }));
           if (!(grab && !list.length) && pl.badge !== word) diff.push(`${n} スマホ「${pl.badge}」記録「${word}」`);
+          if (pl.total !== total) diff.push(`${n} スマホの合計 ${pl.total} 記録 ${total}`);
           if (gain && !pl.gain.replace('−', '-').includes(String(gain))) diff.push(`${n} スマホ ${pl.gain} 記録 ${gain}`);
           if (list.length ? !h || h.mark !== (hit ? '〇' : '✕') : h && /〇|✕/.test(h.mark)) diff.push(`${n} 司会者 ${h ? h.mark : 'なし'} 記録 ${word}`);
           list.forEach(k => {
@@ -119,6 +126,7 @@ const GRAB = { ...BASE, flowBy: 'grab', flowLoss: 5 };
       same(`${at} 記録`, Object.fromEntries(Object.entries(r).map(([k, v]) => [k, v.slice(0, 2)])), x.want);
       if (x.total) same(`${at} 合計`, PAIRS.map(n => r[n][2]), x.total);
       if (x.after) await x.after(g, r, look);
+      was = PAIRS.map(n => r[n][2]);
       await g.press(); await sleep(500);
     }
     await p.context().close();
@@ -131,6 +139,7 @@ const GRAB = { ...BASE, flowBy: 'grab', flowLoss: 5 };
         plan: async (g) => {
           await g.until('日本'); await g.shot('q1-flow');
           same('早い者 残り枚数', [await g.mon.evaluate(() => document.querySelector('.fl-dots').textContent), await g.pl(0).evaluate(() => document.querySelector('.fl-count').textContent)], ['1 / ?', '1 / ?']);
+          same('早い者 残り時間も出さない', [await g.mon.evaluate(() => !!document.querySelector('.tv-root')), await g.pl(0).evaluate(() => { const c = document.getElementById('pl-clock'); return !!(c && c.offsetParent); })], [false, false]);
           await g.tap([1]); await g.took('日本', '青組', false); await g.shot('q1-miss');
           // 正解のカードを青と赤が同時に押す。先に押した青が取る
           await g.until('フランス');
@@ -164,7 +173,7 @@ const GRAB = { ...BASE, flowBy: 'grab', flowLoss: 5 };
     play('全員', { ...BASE, flowHide: true }, [
       { q: FLAG, seen: FLAG.c, want: { 赤組: [1, 10], 青組: [3, 10], 緑組: [2, 0] },
         plan: async (g) => { await g.until('フランス'); await g.tap([0], 'これ'); await g.until('スイス'); await g.tap([2], 'これ'); await g.until('イタリア'); await g.tap([1], 'これ'); } },
-      { q: Q('赤道が通る国は？', ['エジプト', 'ケニア'], [1]), want: { 赤組: ['-', 0], 青組: [1, 10], 緑組: [null, 0] },
+      { q: Q('赤道が通る国は？', ['エジプト', 'ケニア'], [1]), want: { 赤組: [null, 0], 青組: [1, 10], 緑組: [null, 0] },
         plan: async (g) => { await g.until('エジプト'); await g.tap([0], 'スルー'); await g.until('ケニア'); await g.shot('q2-flow'); await g.tap([0], 'スルー'); await g.tap([1], 'これ'); } },
     ]),
   ]);
@@ -182,16 +191,17 @@ const GRAB = { ...BASE, flowBy: 'grab', flowLoss: 5 };
     same(`${at} 選ぶ`, [await val('flowby', 'grab'), await val('flowhide', 'hide')], [true, true]); await sleep(300);
     same(`${at} 並びは動かない`, await box(), b0);
     same(`${at} 選んだ後`, await conf(), ['grab', 1, true]);
-    same(`${at} 誤答の行`, await p.evaluate(() => { const r = document.querySelector('.rp-flow-loss'); return !!(r && r.getClientRects().length); }), true);
+    same(`${at} 誤答の行`, await p.evaluate(() => { const r = document.getElementById('rp-flow-loss'); return !!(r && r.getClientRects().length); }), true);
     await p.screenshot({ path: `${OUT}/作る-${at}-早い者勝ち.png` });
     if (mob) { await p.evaluate(() => App.CreatorMobile.closeSheet && App.CreatorMobile.closeSheet()); await sleep(400); }
     // まとめ作成: * を2つ付けると正解が2枚 → 保存する形 → 開き直しても同じ
-    const saved = await p.evaluate(() => {
-      const C = App.Creator, bulk = document.getElementById('creator-bulk-input');
+    await p.evaluate((mob) => document.getElementById(mob ? 'cm-bulk-btn' : 'cp-bulk-btn').click(), mob); await sleep(600);
+    await p.evaluate(() => {
+      const bulk = document.getElementById('creator-bulk-input');
       bulk.value = '3色の国旗は？\n日本\n*フランス\nスイス\n*イタリア';
       document.getElementById('creator-bulk-add-btn').click();
-      return JSON.parse(JSON.stringify({ title: 'T', config: App.Data.currentConfig, questions: App.Data.createdQuestions.map(q => App.CreatorMobile.dress(q)) }));
-    }); await sleep(500);
+    }); await sleep(700);
+    const saved = await p.evaluate(() => JSON.parse(JSON.stringify({ title: 'T', config: App.Data.currentConfig, questions: App.Data.createdQuestions.map(q => App.CreatorMobile.dress(q)) })));
     same(`${at} まとめ作成で正解2枚`, saved.questions.map(q => [q.correct, !!q.multiCorrect]), [[[1, 3], true]]);
     await p.evaluate((s) => App.Creator.loadSet('k', s), saved); await sleep(700);
     same(`${at} 開き直し`, await conf(), ['grab', 1, true]);

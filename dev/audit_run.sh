@@ -1,1 +1,1 @@
-for t in flow_grab flow_corners flow_quiz rule_card; do echo "== $t"; timeout 600 node dev/tests/$t.js; echo "exit $?"; done
+for t in flow_grab scene_match rule_card ui_guard judge_sound slide_flow preview_real; do echo "== $t"; timeout 900 node dev/tests/$t.js; echo "exit $?"; done
