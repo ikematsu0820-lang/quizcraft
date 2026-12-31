@@ -1,0 +1,6 @@
+exit 0 node dev/tests/host_people.js
+exit 0 node dev/tests/near_win.js
+exit 0 env APP_URL=file:///home/runner/work/quizcraft/quizcraft/index.html node dev/tests/host_people.js
+exit 1 node dev/tests/judge_early.js
+exit 0 node dev/tests/part_late.js
+exit 0 node dev/tests/send_shape.js
