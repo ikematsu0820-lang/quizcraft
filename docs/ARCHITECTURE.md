@@ -42,6 +42,7 @@
 | 陣取りパネル | `App.Territory` | territory.js |
 | バラエティ枠 | `App.VarietyFrame` | variety_frame.js |
 | 別のセットからの取り込み | `App.SetMerge` | set_merge.js |
+| 一問一答の問題をパネルのマスへ（項目の行き先の表 `FIELDS` と、空いているマスへの入れ方。取り込み・送る・まとめて送る・貼り付けが同じ物を使う） | `App.QaCells` | qa_cells.js |
 | 別のセットへ送る（コピー／移動） | `App.SetSend` | set_send.js |
 | 保存したセットを何個か選んで、まとめて別のセットへコピー・フォルダへ | `App.SetPick` | set_pick.js |
 | 画面の中のダイアログ | `App.Dialog`（`confirm` / `alert` / `prompt` / `number`） | dialog.js |
@@ -80,6 +81,7 @@ saved_sets_meta/{showId}      … 一覧用
 public_sets/{uid}_{key}       … 公開したセットの写し（owner, set, updatedAt）。直せるのは作った人だけ
 public_sets_meta/{uid}_{key}  … みんなのセットの一覧用（title, qCount, typeCat, auto＝司会者なしで進められるか）
 saved_programs/{showId}       … 番組（セットの並び）
+rooms/MV-{部屋}/players/{印} … 開いているモニターと、音が出るか（name: on / off。monitor_sound.js。閉じると消える）
 sound_library, app_defaults   … 音の候補・既定（sound_library/standard = 前のアプリ全体の標準の音（2026-12-29 から読むだけ。音はセットの design、sndOwn の無い前のセットだけがここを使う・写す）、shelf = 上げた音。場面の表は sound_scenes.js）
 ```
 
