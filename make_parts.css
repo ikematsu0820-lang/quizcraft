@@ -73,13 +73,15 @@
 #creator-view.cp-on:not(.cp-design) #cm-mode-slot .seg-ctl button.on { color: var(--qc-text) !important; font-weight: 500; box-shadow: inset 0 -2px 0 var(--qc-text); }
 
 /* ---- 5. 数（縦・横・個数／頭数／ヒント）— 3つ分の幅の格子に左から。名前は上 ---- */
-:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) #creator-form-container > .pbg-size, :is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) #ig-wrap .pbg-size { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; }
-#creator-view.cp-on:not(.cp-design) #creator-form-container > .pbg-size, #creator-view.cp-on:not(.cp-design) #ig-wrap .pbg-size { grid-template-columns: repeat(3, 132px); }
-:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) :is(#creator-form-container > .pbg-size, #ig-wrap) .pbg-size-f { display: flex; flex-direction: column; align-items: stretch; gap: 4px; margin: 0; }
-:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) :is(#creator-form-container > .pbg-size, #ig-wrap) .pbg-size-k { color: var(--mp-label); font-size: var(--fs-sm); line-height: 20px; text-align: center; }
-:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) :is(#creator-form-container > .pbg-size, #ig-wrap) :is(.rp-num, .rp-num-box) { display: flex; flex-wrap: nowrap; gap: 0; width: 100%; height: 40px; }
-:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) :is(#creator-form-container > .pbg-size, #ig-wrap) .rp-step { flex: 0 0 36px; width: 36px; height: 40px; min-height: 0; margin: 0; padding: 0; color: var(--qc-sub); font-size: var(--fs-md); }
-:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) :is(#creator-form-container > .pbg-size, #ig-wrap) .rp-num input.qc-num { flex: 1 1 0; width: 0; min-width: 0; height: 40px !important; min-height: 0; margin: 0; padding: 0; color: var(--qc-text); font-family: inherit; font-size: var(--fs-md) !important; font-weight: 500; line-height: 40px; text-align: center !important; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) :is(#creator-form-container > .pbg-size, #ig-wrap .pbg-size, .rle-top) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; }
+#creator-view.cp-on:not(.cp-design) :is(#creator-form-container > .pbg-size, #ig-wrap .pbg-size, .rle-top) { grid-template-columns: repeat(3, 132px); }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) :is(#creator-form-container > .pbg-size, #ig-wrap, .rle-top) .pbg-size-f { display: flex; flex-direction: column; align-items: stretch; gap: 4px; margin: 0; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) :is(#creator-form-container > .pbg-size, #ig-wrap, .rle-top) .pbg-size-k { color: var(--mp-label); font-size: var(--fs-sm); line-height: 20px; text-align: center; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) :is(#creator-form-container > .pbg-size, #ig-wrap, .rle-top) :is(.rp-num, .rp-num-box) { display: flex; flex-wrap: nowrap; gap: 0; width: 100%; height: 40px; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) :is(#creator-form-container > .pbg-size, #ig-wrap, .rle-top) .rp-step { flex: 0 0 36px; width: 36px; height: 40px; min-height: 0; margin: 0; padding: 0; color: var(--qc-sub); font-size: var(--fs-md); }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) :is(#creator-form-container > .pbg-size, #ig-wrap, .rle-top) .rp-num input.qc-num { flex: 1 1 0; width: 0; min-width: 0; height: 40px !important; min-height: 0; margin: 0; padding: 0; color: var(--qc-text); font-family: inherit; font-size: var(--fs-md) !important; font-weight: 500; line-height: 40px; text-align: center !important; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) .rle-top { margin-bottom: var(--mp-gap); }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) .rle-undo { grid-column: 3; align-self: end; justify-self: end; }
 :is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) #ig-wrap .ig-grid:not([hidden]) { margin: var(--mp-gap) 0 0; }
 
 /* ---- 6. 見出し（印のある行にだけ。右の字は印の真上） ---- */

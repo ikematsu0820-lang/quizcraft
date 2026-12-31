@@ -5,7 +5,7 @@
  *     q.rlBoard = { b: [{ x: 倍率, r: 行, c: 列, w: [言葉…], s: 1 }] }   w は左上から右へ r×c 個（書いていないマスは ''）
  *                 s … 前の段の右に並ぶ段（1行を ×20・×30・×100 に分ける形）
  *     q.correct = '段:マス,段:マス'   当たりのマス（何個でも）
- *     答え      = '段:マス'          players/…/rpStake は賭けた点
+ *     答え      = '段:マス'          players/…/bet は賭けた点
  *   盤の形・当たり・倍率を読むのは grid(q) だけ、盤を描くのは boardHtml だけ。作る画面（roulette_edit.js・panel_cell.js）・
  *   解答者・司会者・モニター・「？」の配点（rule_card.js）・点の計算（rank_pick.js）は、どれもここから読む。
  *   dev/tests/rl_board.js が、全部の画面の盤と点が同じかを見張る。
@@ -23,7 +23,8 @@ App.Roulette = {
     // ---------------------------------------------------------
     // 盤（表）
     // ---------------------------------------------------------
-    MAX: { r: 12, c: 10, b: 16 },
+    MAX: { r: 12, c: 8, b: 16 },
+    COLS: [1, 2, 4, 8], // 1段の横の数。半分ずつなので、どの段とも縦の線がそろう
     // 新しい問題の盤（白紙）
     BLANK: [[2, 1, 1], [3, 1, 2], [5, 2, 4], [10, 1, 4]],
     isGrid: function (q) { return !!(q && q.rp === 'rl' && q.rlBoard); },
@@ -34,30 +35,37 @@ App.Roulette = {
         const src = this.list(q && q.rlBoard && q.rlBoard.b), key = JSON.stringify([src, q && q.correct, !!all]);
         if (this._grid && this._grid.key === key) return this._grid.g;
         const hit = new Set(String((q && q.correct) || '').split(',').filter(Boolean));
-        const lines = [], full = all || !src.some(b => this.list(b.w).some(t => String(t ?? '').trim())); // まだ何も書いていない盤は、白紙の形のまま見せる
+        const full = all || !src.some(b => this.list(b.w).some(t => String(t ?? '').trim())); // まだ何も書いていない盤は、白紙の形のまま見せる
+        const raw = [];
         src.forEach((b, i) => {
-            const c = Math.max(1, Number(b.c) || 1), w = this.list(b.w).map(t => String(t ?? '').trim());
-            let rows = Math.max(1, Number(b.r) || 1), cols = c;
-            const last = w.reduce((n, t, k) => (t ? k : n), -1);
-            if (!lines.length || !b.s) lines.push([]);
-            if (!full) {
-                if (last < 0) return;
-                rows = Math.floor(last / c) + 1;
-                if (rows === 1) cols = last + 1;
-            }
-            const cells = Array.from({ length: rows * cols }, (_, k) => ({ id: `${i}:${k}`, b: i, k, t: w[k] || '', hit: !!w[k] && hit.has(`${i}:${k}`) }));
-            lines[lines.length - 1].push({ i, x: this.rate(b.x), rows, cols, cells });
+            if (!raw.length || !b.s) raw.push([]);
+            const w = this.list(b.w).map(t => String(t ?? '').trim()), r = Math.max(1, Number(b.r) || 1), c = Math.max(1, Number(b.c) || 1), M = this.MAX.c;
+            raw[raw.length - 1].push(c > M ? { i, x: this.rate(b.x), r: Math.ceil(r * c / M), c: M, w } : { i, x: this.rate(b.x), r, c, w }); // 横が8より多い段は、8つずつ折り返す（マスの番号は同じ）
         });
-        // 赤と黒の市松（どの画面でも同じマスは同じ色）
+        // 並んだ倍率が合わせて8マスより多い段は、倍率ごとに別の段にする
+        const rows0 = raw.flatMap(l => (l.reduce((n, b) => n + b.c, 0) > this.MAX.c ? l.map(b => [b]) : [l]));
+        const used = (b) => b.w.reduce((n, t, k) => (t ? Math.floor(k / b.c) + 1 : n), 0);
+        const kept = [];
         let top = 0;
-        const kept = lines.filter(l => l.length);
-        kept.forEach(l => {
+        rows0.forEach(l => {
+            const sum = l.reduce((n, b) => n + b.c, 0), c = this.COLS.find(n => n >= sum);
+            const rows = Math.max(...l.map(b => (full ? b.r : used(b)))); // 遊ぶ盤は、書いていない下の行だけを落とす（横の数と幅は作る画面のまま）
+            if (!rows) return;
             let left = 0;
-            l.forEach(b => { b.cells.forEach((c, k) => { c.red = (top + Math.floor(k / b.cols) + left + k % b.cols) % 2 === 0; }); left += b.cols; });
-            top += Math.max(...l.map(b => b.rows));
+            const line = l.map((b, n) => {
+                const cols = b.c + (n === l.length - 1 ? c - sum : 0);
+                const cells = Array.from({ length: rows * cols }, (_, at) => {
+                    const y = Math.floor(at / cols), x = at % cols, k = y * b.c + x, on = x < b.c && y < b.r, t = (on && b.w[k]) || '';
+                    return { id: on ? `${b.i}:${k}` : '', b: b.i, k: on ? k : -1, t, hit: !!t && hit.has(`${b.i}:${k}`), red: (top + y + left + x) % 2 === 0 };
+                });
+                left += cols;
+                return { i: b.i, x: b.x, rows, cols, cells, off: !full && !cells.some(o => o.t) }; // off … 遊ぶ盤で、1つも書いていない倍率
+            });
+            top += rows;
+            kept.push(Object.assign(line, { cols: c, rows }));
         });
-        const blocks = kept.flat(), cells = blocks.flatMap(b => b.cells);
-        const g = { blocks, lines: kept, cells, hits: cells.filter(c => c.hit) };
+        const blocks = kept.flat().filter(b => !b.off), cells = blocks.flatMap(b => b.cells);
+        const g = { gap: !full, blocks, lines: kept, cells, hits: cells.filter(c => c.hit) };
         this._grid = { key, g };
         return g;
     },
@@ -70,7 +78,7 @@ App.Roulette = {
     missing: function (conf, q) {
         if (this.isGrid(q)) {
             const g = this.grid(q), n = g.cells.filter(c => c.t).length;
-            return [n < 2 ? '盤の言葉' : '', g.hits.length ? '' : '当たりのマス'].filter(Boolean);
+            return [n < 2 ? '盤の言葉' : '', g.hits.length ? '' : '正解のマス'].filter(Boolean);
         }
         return !q.correct ? ['正解'] : this.itemIndex(this.board(conf), q.correct) < 0 ? ['盤にある正解'] : [];
     },
@@ -85,16 +93,21 @@ App.Roulette = {
     //   --f … 縦持ちのスマホの解答者で折り返す列の数（5列以上の段はマスが細くなりすぎる。色は元のマスのまま — roulette.css）
     boardHtml: function (g, o) {
         const p = o || {}, tag = p.tag || 'div', esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-        const cell = (c, b) => {
+        const cell = (c, b, out) => {
             const m = p.cell ? p.cell(c, b) || {} : {};
             const off = tag === 'button' && !c.t && !p.all ? ' disabled' : '';
-            return `<${tag}${tag === 'button' ? ' type="button"' : ''} class="rlb-c ${c.red ? 'is-r' : 'is-k'}${c.t ? '' : ' is-empty'}${m.cls ? ' ' + m.cls : ''}" data-a="${c.id}"${off}${m.attr || ''}>${m.html !== undefined ? m.html : `<span>${esc(c.t)}</span>`}${m.more || ''}</${tag}>`;
+            return `<${tag}${tag === 'button' ? ' type="button"' : ''} class="rlb-c ${c.red ? 'is-r' : 'is-k'}${c.t ? '' : g.gap ? ' is-empty is-gap' : ' is-empty'}${out ? ' is-out' : ''}${m.cls ? ' ' + m.cls : ''}" data-a="${c.id}"${off}${m.attr || ''}>${m.html !== undefined ? m.html : `<span>${esc(c.t)}</span>`}${m.more || ''}</${tag}>`;
         };
-        const cells = (b) => `<div class="rlb-cells" style="--c:${b.cols};--f:${Math.ceil(b.cols / Math.ceil(b.cols / 4))}">${b.cells.map(c => cell(c, b)).join('')}</div>`;
+        const fold = (c) => Math.ceil(c / Math.ceil(c / 4));
+        // is-out … 折り返した時に、書いていないマスだけになる下の行（スマホの解答者では出さない）
+        const cells = (b, l) => {
+            const f = fold(l.cols), n = b.cells.reduce((k, c, i) => (c.t ? i + 1 : k), 0), end = g.gap && n ? Math.ceil(n / f) * f : b.cells.length;
+            return `<div class="rlb-cells" style="--c:${b.cols};--f:${f}">${b.cells.map((c, i) => cell(c, b, i >= end)).join('')}</div>`;
+        };
         const x = (b) => `<div class="rlb-x">${p.x ? p.x(b) : `×${b.x}`}</div>`;
-        return `<div class="rlb${p.cls ? ' ' + p.cls : ''}">${g.lines.map(l => (l.length === 1
-            ? l.map(b => `<div class="rlb-line" data-b="${b.i}" style="--r:${b.rows}">${x(b)}${cells(b)}</div>`).join('')
-            : `<div class="rlb-line is-split" style="--r:${Math.max(...l.map(b => b.rows))}">${l.map(b => `<div class="rlb-part" data-b="${b.i}" style="--n:${b.cols}">${cells(b)}${x(b)}</div>`).join('')}</div>`)).join('')}</div>`;
+        return `<div class="rlb${p.cls ? ' ' + p.cls : ''}">${g.lines.map((l, n) => (l.length === 1
+            ? `<div class="rlb-line" data-l="${n}" data-b="${l[0].i}" style="--r:${l.rows}">${x(l[0])}${cells(l[0], l)}</div>`
+            : `<div class="rlb-line is-split" data-l="${n}" style="--r:${l.rows};--c:${l.cols}"><div class="rlb-x rlb-side">${p.side ? p.side(l, n) : ''}</div><div class="rlb-parts">${l.map(b => `<div class="rlb-part${b.off ? ' is-off' : ''}" data-b="${b.i}" style="--n:${b.cols}">${cells(b, l)}${x(b)}</div>`).join('')}</div></div>`)).join('')}</div>`;
     },
     // マスの字: 1行（長い言葉は横に7割まで詰める）と、2・3行に折った形のうち、いちばん大きく読める形に（まとめて測ってから書く）
     fit: function (root, o) {
@@ -331,7 +344,7 @@ App.Roulette = {
             const ref = window.db && roomId && playerId ? window.db.ref(`rooms/${roomId}/players/${playerId}`) : null;
             // 張った所を書いたら、届くのを待たずに答えも送る（同じ端末の書き込みは順に届く — 前は待つ間の1〜2秒まっ暗だった 2026-12-28 持ち主）
             const upd = { rpBet: 'rl' };
-            if (stake) upd.rpStake = st.v;
+            if (stake) upd.bet = RP.betRow(st.v);
             if (ref) ref.update(upd);
             if (typeof submitAnswer === 'function') submitAnswer(roomId, playerId, st.pick);
         };

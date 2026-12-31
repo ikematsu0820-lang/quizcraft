@@ -95,6 +95,7 @@ const collect = () => {
   });
   await run('択一', async (p) => { await newSet(p, 'choice'); await check(p, '作る画面・択一'); });
   await run('パネル', async (p) => { await newSet(p, 'panel_quiz'); await check(p, '作る画面・パネル'); });
+  await run('ルーレット', async (p) => { await newSet(p, 'rank_rl'); await p.evaluate(() => { const t = document.querySelector('#rl-board .rle-t'); if (t) { t.value = '夏'; t.dispatchEvent(new Event('input', { bubbles: true })); } }); await check(p, '作る画面・ルーレット'); await p.evaluate(() => document.querySelectorAll('#rl-board .rle-xb')[1].click()); await p.waitForTimeout(400); await check(p, 'ルーレットの段の設定'); });
   await run('司会者', async (p) => {
     await p.evaluate(() => window.App.Studio.quickStart({ title: '年末クイズ', config: { mode: 'buzz', timeLimitEnabled: 'on', timerKind: 'per_q', timeLimitSeconds: 30 }, questions: window.__sets.k0.questions }));
     await p.waitForTimeout(1000);

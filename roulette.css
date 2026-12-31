@@ -5,13 +5,17 @@
  * =======================================================*/
 .rlb { --rlb-red: #8c1f28; --rlb-black: #1a1a1f; --rlb-label: #26262d; --rlb-gold: #e0b64f; --rlb-gap: 2px; display: flex; flex-direction: column; gap: 6px; width: 100%; min-width: 0; color: #fff; font-size: var(--rlb-fs, var(--fs-md)); }
 .rlb-line { display: flex; gap: var(--rlb-gap); min-width: 0; }
-.rlb-line.is-split { gap: 6px; padding-left: calc(var(--rlb-lw, 44px) + var(--rlb-gap)); }
-.rlb-part { flex: var(--n) 1 0; min-width: 0; display: flex; flex-direction: column; gap: var(--rlb-gap); }
+.rlb-parts { flex: 1 1 0; min-width: 0; display: flex; gap: var(--rlb-gap); }
+/* 並んだ倍率は、その段の横（--c）のうち --n マス分。すき間まで数えて、上下の段と縦の線をそろえる */
+.rlb-part { flex: none; width: calc((100% + var(--rlb-gap)) * var(--n) / var(--c) - var(--rlb-gap)); min-width: 0; display: flex; flex-direction: column; gap: var(--rlb-gap); }
+.rlb-part.is-off { visibility: hidden; }
 .rlb-x { flex: none; width: var(--rlb-lw, 44px); display: grid; place-items: center; border-radius: 4px; background: var(--rlb-label); color: var(--rlb-gold); font-family: var(--pl-num, inherit); white-space: nowrap; }
 .rlb-part > .rlb-x { width: auto; min-height: var(--rlb-xh, 24px); }
 .rlb-cells { flex: 1 1 0; min-width: 0; display: grid; grid-template-columns: repeat(var(--c), minmax(0, 1fr)); grid-auto-rows: var(--rlb-h, 44px); gap: var(--rlb-gap); }
 .rlb-c { position: relative; min-width: 0; min-height: 0; margin: 0; padding: 0; box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; overflow: hidden; border: 0; border-radius: 4px; background: var(--rlb-black); color: inherit; font: inherit; font-weight: 500; text-align: center; }
 .rlb-c.is-r { background: var(--rlb-red); }
+/* 遊ぶ盤: 書いていないマスは場所だけ空ける（まだ1つも書いていない盤は、白紙の形のまま見せる）。赤のマスも空けるので、赤の後に書く */
+.rlb-c.is-gap { background: transparent; }
 .rlb-c > span { max-width: 100%; line-height: 1.2; word-break: break-all; }
 .rlb-c > span.is-one { max-width: none; white-space: nowrap; }
 
@@ -25,8 +29,9 @@
 /* 縦持ちのスマホ: 列の多い段は折り返し、横に分かれた段は1つずつ縦に並べる */
 @media (max-width: 600px) {
     .rlb-play .rlb-cells { grid-template-columns: repeat(var(--f), minmax(0, 1fr)); }
-    .rlb-play .is-split { flex-direction: column; gap: 8px; padding-left: 0; }
-    .rlb-play .rlb-part { flex-direction: row-reverse; }
+    .rlb-play .rlb-side, .rlb-play .rlb-part.is-off, .rlb-play .rlb-c.is-out { display: none; }
+    .rlb-play .rlb-parts { flex-direction: column; gap: 8px; }
+    .rlb-play .rlb-part { width: 100%; flex-direction: row-reverse; }
     .rlb-play .rlb-part > .rlb-x { width: var(--rlb-lw, 44px); }
 }
 .rlb-foot { position: sticky; bottom: 0; z-index: 2; padding: 8px 0 calc(8px + env(safe-area-inset-bottom, 0px)); background: #0b0b0d; }
@@ -75,23 +80,47 @@ body:has(#player-game-view:not(.hidden) .rl-grid-on), #player-game-view:has(.rl-
 @keyframes rlbRow { from { opacity: 0; } to { opacity: 1; } }
 
 /* ---- 作る画面 ---- */
-.rle-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.pb-style-tabs .rle-face button { flex: none; min-width: 72px; }
-#rank-bet-pick .pbg-size { flex-wrap: nowrap; margin: 0; white-space: nowrap; }
-#creator-view.cm-on #rank-bet-pick .pbg-size .rp-num input { width: 34px; }
-.cm-on .rle-size .rp-step { width: 32px; min-width: 0; }
-.rle-size > button { min-width: 36px; height: 36px; padding: 0 4px; border: 0; border-radius: 8px; background: transparent; color: var(--qc-sub); font-size: var(--fs-sm); }
-.rle-size > .rle-cut { margin-left: auto; }
-.rle-del { display: grid; place-items: center; }
+.rle-undo { width: 44px; height: 40px; margin-left: auto; display: grid; place-items: center; border: 0; border-radius: 8px; background: transparent; color: var(--qc-sub); }
+.rle-undo.is-off { visibility: hidden; }
 .rlb-edit { --rlb-h: 48px; }
 .rlb-edit .rle-c { cursor: pointer; }
-.rlb-edit .rlb-x label { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
-#creator-view #rank-bet-pick #rl-board .rle-x { width: calc(var(--w) * 1ch + 2px); min-width: 0; margin: 0; padding: 0; border: 0; background: transparent; box-shadow: none; color: inherit; font: inherit; text-align: left; -moz-appearance: textfield; appearance: textfield; }
-.rlb-edit .rle-x::-webkit-outer-spin-button, .rlb-edit .rle-x::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-.rlb-edit .is-sel > .rlb-x { background: #3a3a44; }
+.rle-xb { width: 100%; height: 100%; min-height: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; }
+.rle-xb i { display: block; height: 10px; color: var(--qc-dim); line-height: 0; }
+.rle-xb i svg { transform: rotate(90deg); }
+.rlb-edit .rlb-part > .rlb-x i { display: none; }
+.rlb-edit .rlb-part > .rlb-x { font-size: var(--fs-xs); }
 #creator-view .rlb-edit .rle-t { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; padding: 14px 6px 4px; box-sizing: border-box; border: 0; border-radius: 4px; resize: none; background: var(--qc-s3); box-shadow: inset 0 0 0 2px var(--qc-accent); color: var(--qc-text); font: 400 var(--fs-sm)/1.3 var(--cs-body, inherit); text-align: center; opacity: 0; pointer-events: none; }
 #creator-view:not(.cm-on) .rlb-edit .rle-t:focus { opacity: 1; }
-.is-pick .rlb-edit .rle-c:not(.is-hit) { filter: brightness(0.75); }
+/* PC: 乗せた・書いているマスの右上に「正解」 */
+.rle-ok { display: none; position: absolute; top: 3px; right: 3px; padding: 0 5px; border: 0; border-radius: 4px; background: rgba(0, 0, 0, 0.45); color: #d5d5da; font-size: var(--fs-xs); font-weight: 400; line-height: 18px; }
+#creator-view:not(.cm-on) .rle-c:not(.is-empty):is(:hover, :focus-within) .rle-ok { display: block; }
+.rle-c.is-hit .rle-ok { background: rgba(0, 0, 0, 0.7); color: var(--rlb-gold); }
+#creator-view:not(.cm-on) .rle-c.is-hit:is(:hover, :focus-within)::after { content: none; }
+
+/* 段の設定（左の × を押すと出る） */
+.rle-sheet { display: flex; flex-direction: column; gap: 14px; }
+.rle-strip .rlb { gap: var(--rlb-gap); --rlb-h: 40px; }
+.rle-cells { display: grid; grid-template-columns: repeat(var(--c), minmax(0, 1fr)); grid-auto-rows: var(--rlb-h); gap: var(--rlb-gap); max-height: 168px; overflow-y: auto; }
+.rle-xs { display: flex; gap: var(--rlb-gap); }
+.rle-xs .rlb-x { width: calc((100% + var(--rlb-gap)) * var(--n) / var(--c) - var(--rlb-gap)); min-height: 40px; display: flex; align-items: center; justify-content: center; }
+.rle-xs .rlb-x input.rle-xn { width: calc(var(--w) * 1ch + 2px); min-width: 0; margin: 0; padding: 0; border: 0; background: transparent; box-shadow: none; color: inherit; font: inherit; text-align: left; -moz-appearance: textfield; appearance: textfield; }
+.rle-xn::-webkit-outer-spin-button, .rle-xn::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.rle-cuts { position: relative; height: 36px; }
+.rle-cuts button { position: absolute; top: 0; left: calc((100% + var(--rlb-gap)) * var(--k) / var(--c) - var(--rlb-gap) / 2); width: min(44px, calc(100% / var(--c))); height: 36px; transform: translateX(-50%); padding: 0; border: 0; background: none; }
+.rle-cuts button::before { content: '＋'; display: grid; place-items: center; width: 24px; height: 24px; margin: 6px auto 0; border-radius: 50%; background: var(--qc-s3); color: var(--qc-sub); font-size: var(--fs-sm); line-height: 1; }
+.rle-cuts button.on::before { content: '−'; background: var(--qc-accent-soft); color: var(--qc-accent); }
+#rle-r { margin: 0; font-size: var(--fs-md); font-weight: 400; line-height: 1; }
+.rle-row { display: flex; align-items: center; gap: 14px; }
+.rle-row > span:first-child { flex: none; width: 1.5em; color: var(--qc-sub); font-size: var(--fs-sm); }
+.rle-cols { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.rle-cols button { min-height: 52px; padding: 8px 6px 6px; display: flex; flex-direction: column; align-items: center; gap: 5px; border: 0; border-radius: 8px; background: var(--qc-s2); color: var(--qc-sub); font-size: var(--fs-sm); }
+.rle-cols i { width: 100%; max-width: 56px; height: 12px; display: flex; gap: 2px; }
+.rle-cols b { flex: 1; border-radius: 2px; background: currentColor; opacity: 0.55; }
+.rle-cols button.on { background: var(--qc-accent-soft); color: var(--qc-accent); }
+.rle-foot { display: flex; align-items: center; justify-content: space-between; }
+.rle-foot button { min-height: 44px; padding: 0 20px; border: 0; border-radius: 8px; font-size: var(--fs-md); }
+.rle-foot .rle-del { padding: 0; background: none; color: var(--qc-sub); font-size: var(--fs-sm); }
+.rle-foot .rle-done { margin-left: auto; background: var(--qc-accent); color: #111114; font-weight: 500; }
 .rle-paste-ta { width: 100%; height: 180px; box-sizing: border-box; padding: 8px; border: none; border-radius: 8px; background: var(--qc-s2); color: var(--qc-text); font-size: var(--fs-sm); resize: vertical; }
 
 /* スマホの書く画面（panel_cell.js）の中の盤 */
@@ -101,3 +130,8 @@ body:has(#player-game-view:not(.hidden) .rl-grid-on), #player-game-view:has(.rl-
 #pc-ov .pc-cells .rlb-c.is-hit:not(.on) { box-shadow: inset 0 0 0 2px var(--rlb-gold); }
 #pc-ov .pc-cells .rlb-x button { width: 100%; height: 100%; min-height: 24px; padding: 0; background: none; color: inherit; }
 .pc-cells .rlb-c > span { display: block; line-height: 1.2; }
+#pc-ov .pc-faces[hidden] { display: none; }
+#pc-ov .pc-ok[hidden] { display: none; }
+#pc-ov .pc-ok:not([hidden]) { position: relative; z-index: 1; flex: none; height: 36px; margin: 0 6px 0 auto; padding: 0 10px; border-radius: 8px; background: var(--qc-s1); color: var(--qc-sub); font-size: var(--fs-sm); }
+#pc-ov .pc-ok.on { background: var(--qc-accent-soft); color: var(--qc-accent); font-weight: 500; }
+#pc-ov .pc-in:has(.pc-ok:not([hidden])) textarea { right: 62px; padding-right: 4px; }

@@ -1465,7 +1465,7 @@ App.PanelBoard = {
             panelQ: !!q.panelQ,
             board: q.panelStyle === 'board',
             say: q.panelStyle !== 'board' && !!q.panelSay,
-            // 1対多の手書き: 解答者が書いて送る（players/{id}/pbAnswer）、司会はそのマスを押して〇（2026-12-29 持ち主）
+            // 1対多の手書き: 解答者が書いて送る（players/{id}/pbPick の ink → 司会が pbAnswer に）、司会はそのマスを押して〇（2026-12-29 持ち主）
             write: q.panelStyle !== 'board' && !!q.panelSay && /_written$/.test(q.type || ''),
             // 時間内は何個でも（指名）: 指名した人は時間まで答え続ける。時間が来たら減点なしで次の指名
             keep: q.panelStyle !== 'board' && !!q.panelSay && mode === 'nominate' && !!conf.multiKeep,
@@ -1671,6 +1671,11 @@ App.PanelBoard = {
             if (pb.write) { const a = cur && players && players[cur] && players[cur].pbAnswer; const t = a ? a.t : null; if (t !== pb._inkT) { pb._inkT = t; this.renderPanelConsole(); } }
             const pick = cur && players && players[cur] && players[cur].pbPick;
             if (!pick) return;
+            if (pick.ink) { // 1対多の手書きで送った答え
+                if (pb.write) window.db.ref(`rooms/${App.State.currentRoomId}/players/${cur}`).update({ pbPick: null, pbAnswer: { img: pick.ink, t: pick.t } });
+                else window.db.ref(`rooms/${App.State.currentRoomId}/players/${cur}/pbPick`).remove();
+                return;
+            }
             window.db.ref(`rooms/${App.State.currentRoomId}/players/${cur}/pbPick`).remove();
             const idx = parseInt(pick.idx);
             if (isNaN(idx) || idx < 0 || idx >= pb.panels.length) return;
@@ -2483,7 +2488,8 @@ function renderPlayerPanelBoard(st, p) {
         send.textContent = '送信';
         send.onclick = () => {
             if (!pad.hasDrawn()) return;
-            window.db.ref(`rooms/${myRoomId}/players/${myPlayerId}/pbAnswer`).set({ img: pad.getDataUrl(), t: firebase.database.ServerValue.TIMESTAMP });
+            // 解答者が書けるのは pbPick（データベースの決まり）。司会が受け取って pbAnswer に移す
+            window.db.ref(`rooms/${myRoomId}/players/${myPlayerId}/pbPick`).set({ ink: pad.getDataUrl(), t: firebase.database.ServerValue.TIMESTAMP });
             pad.clear();
         };
         // 消すと送信は1行に（手書きの答えの板と同じ形 — player.js の hw-actions）

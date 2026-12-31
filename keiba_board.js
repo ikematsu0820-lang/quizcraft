@@ -179,7 +179,7 @@ App.KeibaBoard = {
             const key = answered ? R.betKeyOf(q, p.rpBet) : null;
             const b = key ? R.bet(key, R.topN(q, conf), H) : null;
             const x = b && stake ? R.odds(q, key, a) : null;
-            const tag = [b ? b.name : '', x ? `×${x}` : '', b && stake && p.rpStake ? `${Math.max(1, Math.floor(Number(p.rpStake) || 1))}点` : ''].filter(Boolean).join(' ');
+            const tag = [b ? b.name : '', x ? `×${x}` : '', b && stake && R.betBy(p) ? `${R.betBy(p)}点` : ''].filter(Boolean).join(' ');
             const wk = R.ansText(q, a);
             const picks = !answered ? '' : wk || String(a).split('').map(ch => (q.c || [])[ch.charCodeAt(0) - 65] || ch).join('　');
             let cls = '', res = '';

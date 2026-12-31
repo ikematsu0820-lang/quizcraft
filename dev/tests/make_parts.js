@@ -32,11 +32,11 @@ const measure = () => {
   put('画像の印', all('#cm-qmore, .qimg-add, .cs-qmore'), e => st(e, 'backgroundColor', 'borderTopWidth'));
   put('切り替え', all('#cm-mode-slot .seg-ctl, .cs-nkind .seg-ctl'), e => st(e, ...FACE));
   put('切り替えの字', all('#cm-mode-slot .seg-ctl button.on, .cs-nkind .seg-ctl button.on'), e => { const s = getComputedStyle(e); return [s.color, s.backgroundColor, s.fontSize, s.fontWeight, s.boxShadow, e.offsetHeight].join(' '); });
-  const nums = all('#ig-wrap .rp-num-box, #creator-form-container > .pbg-size .rp-num-box');
+  const nums = all('#ig-wrap .rp-num-box, #creator-form-container > .pbg-size .rp-num-box, .rle-top .rp-num-box');
   put('数の箱', nums, e => st(e, ...FACE).replace(/^\d+ /, ''));
   put('数の1つ目の左', nums.slice(0, 1), e => Math.round(e.getBoundingClientRect().x - X));
   put('数の間', nums.slice(1), e => Math.round(e.getBoundingClientRect().x - nums[nums.indexOf(e) - 1].getBoundingClientRect().right));
-  put('数の名前', all('.pbg-size-f > .pbg-size-k').filter(e => e.closest('#ig-wrap, #creator-form-container > .pbg-size')), e => text(e));
+  put('数の名前', all('.pbg-size-f > .pbg-size-k').filter(e => e.closest('#ig-wrap, #creator-form-container > .pbg-size, .rle-top')), e => text(e));
   put('数の字', nums.map(e => e.querySelector('input')), e => text(e));
   put('見出し', all('#cm-sec-form'), e => st(e, 'fontSize', 'color'));
   const rows = all('.choice-row, .sort-row, .assoc-row, .ng-row'), half = rows.length > 1 && Math.abs(rows[0].getBoundingClientRect().top - rows[1].getBoundingClientRect().top) < 2;

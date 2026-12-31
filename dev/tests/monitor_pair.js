@@ -43,7 +43,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await h.evaluate(() => { localStorage.setItem('qc_mon_links', JSON.stringify(['4821'])); window.open = () => null; window.App.State.currentShowId = 'S'; window.App.Studio.quickStart({ title: '名言クイズ', config: { mode: 'normal' }, questions: [{ type: 'choice', q: 'Q', c: ['言った', '言ってない'], correct: [0] }] }); });
   await h.waitForTimeout(1800);
   await h.evaluate(() => window.__fakeDb.ref(`rooms/MV-${window.App.State.currentRoomId}/players/m1`).set({ uid: 'mon', name: 'off' })); await h.waitForTimeout(200);
-  const hr = await h.evaluate(() => [window.__fakeDb._get('rooms/MON-4821/players/hlocal/name') === window.App.State.currentRoomId, document.querySelector('#host-lobby .hl-mon-v')?.textContent || '-']);
+  const hr = await h.evaluate(() => [window.__fakeDb._get('rooms/MON-4821/players/hlocal/name') === window.App.State.currentRoomId, document.querySelector('#host-lobby .hl-mon em')?.textContent || '-']);
   await h.evaluate(() => document.querySelector('#host-lobby .hl-mon')?.scrollIntoView({ block: 'center' }));
   await h.screenshot({ path: `${OUT}/monitor-pair-lobby.png` });
   console.log(`${pcLine} . 司会: ついていく=${hr[0]} 行=${hr[1]}`);
