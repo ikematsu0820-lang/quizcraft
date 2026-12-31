@@ -25,7 +25,7 @@ const Q = { type: 'sort', rp: 'rl', q: '夏の言葉といえば？', c: [], rlB
     await ctx.addInitScript({ path: FAKEFB });
     await ctx.route(/gstatic|googleapis\.com\/(?!css)|jsdelivr|qc\.test/, r => r.abort());
     const p = await ctx.newPage(); p.setDefaultTimeout(6000); p.on('pageerror', e => console.log('ERR', e.message));
-    await p.goto(APP); await p.waitForTimeout(800);
+    await p.goto(APP, { timeout: 30000 }); await p.waitForTimeout(800);
     return p;
   };
   const create = async (p) => {
