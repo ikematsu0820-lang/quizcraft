@@ -29,6 +29,26 @@ const CASES = [
     }
     return res;
   }))).flat();
+  // 本当の流れ（1問の再生）で、〇・差・点・答えの札が切れずに全部見える
+  await Promise.all([[390, 844], [375, 667], [844, 390], [1280, 800]].map(async ([W, H]) => {
+    const p = await open(b, 1920, 1080, { http: true });
+    await p.evaluate((q) => { App.State.currentShowId = 'S'; App.Trial.bots = false; App.Trial.begin({ mode: 'normal', nearPin: true }, [q]); }, NUM);
+    await p.waitForTimeout(3500);
+    await p.addStyleTag({ content: `#trial-ov,#trial-ov *{transform:none!important;filter:none!important;contain:none!important} #trial-ov .tr-f-pl{position:fixed!important;left:0!important;top:0!important;width:${W}px!important;height:${H}px!important;z-index:2147483647!important;visibility:visible!important}` });
+    const next = () => p.evaluate(() => document.querySelector('#trial-ov .tr-b')?.click()), step = () => p.evaluate(() => document.querySelector('#trial-ov .tr-f-host').contentWindow.App.Studio.currentStepId);
+    for (let i = 0; i < 3 && await step() < 2; i++) { await next(); await p.waitForTimeout(1500); }
+    const f = p.frames().find(x => /autoName/.test(x.url()));
+    await f.fill('.kb-answer-input', '3700'); await f.evaluate(() => [...document.querySelectorAll('.kb-answer button')].find(x => x.textContent.trim() === '送信').click());
+    for (let i = 0; i < 5 && !await f.evaluate(() => !!document.querySelector('.result-wrap .pl-gain')); i++) { await p.waitForTimeout(900); await next(); await p.waitForTimeout(900); }
+    await p.waitForTimeout(700); await p.screenshot({ path: `${OUT}/near-win-real-${W}.png`, clip: { x: 0, y: 0, width: W, height: H } });
+    const cut = await f.evaluate(() => ['.pl-stamp', '.pl-diff', '.pl-numline', '.pl-gain', '.pl-ans-ok', '.pl-ans-mine'].filter(s => {
+      const e = document.querySelector('.result-wrap ' + s); if (!e) return true;
+      const r = e.getBoundingClientRect(); let t = 0, l = innerHeight;
+      for (let a = e.parentElement; a; a = a.parentElement) if (getComputedStyle(a).overflowY !== 'visible') { const q = a.getBoundingClientRect(); t = Math.max(t, q.top); l = Math.min(l, q.bottom); }
+      return r.top < t - 1 || r.bottom > l + 1;
+    }).map(s => `${s} ${(() => { const r = document.querySelector('.result-wrap ' + s)?.getBoundingClientRect(); return r ? Math.round(r.top) + '〜' + Math.round(r.bottom) : 'なし'; })()}`));
+    if (cut.length) out.push(`NG ${W}x${H} 切れる: ${cut.join('・')}`);
+  }));
   console.log(out.join('\n') || 'near win ok');
   await b.close();
 })();
