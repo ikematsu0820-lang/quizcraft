@@ -1,0 +1,1 @@
+rules near/0/3/ | auto 赤井:lose 青木:win 黄田:win あなた:win | order あなた,青木,黄田,赤井 | pts 赤井:0 青木:3 黄田:3 あなた:7
