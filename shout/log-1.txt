@@ -1,0 +1,7 @@
+形式 15
+NG 見本が無い形式: newform（scene_real_lib.js の FIX に足す）
+NG free: 止まった page.evaluate: TypeError: Cannot read properties of null (reading 'click')
+    at eval (eval at evaluate (:311:30), <anonymous>:1:162)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+scene match NG 2
