@@ -2273,6 +2273,7 @@ window.App.Viewer = {
         if (window.App.LayoutEditor) window.App.LayoutEditor.applyToViewer(contentBox, q); // 問題と解答の枠の割合
         if (window.App.ChoiceSkin) window.App.ChoiceSkin.applyToViewer(container, contentBox, q, st); // ボタンの形・テロップ・外枠
         if (window.App.ItemImage) window.App.ItemImage.injectViewer(contentBox, q); // 選択肢などの小枠の画像
+        if (window.App.StageBoxes) window.App.StageBoxes.apply(contentBox, q, this.config || {}); // 箱の並び（択一の新しい配置）
         // ダウト: 選ばれてセーフだった選択肢に印（前はモニターで区別されなかった）
         if (q && q.type === 'choice' && (q.mode === 'dobon' || q.mode === 'multi' || q.multi) && Array.isArray(q.c) && st.step !== 'reveal_correct') {
             const takenList = Array.isArray(st.takenChoices) ? st.takenChoices.map(Number) : []; // 空の配列はデータベースに残らない
@@ -2553,7 +2554,7 @@ window.App.Viewer = {
 
     // 問題文と選択肢の文字を、はみ出さない範囲で最大1.6倍まで大きくする
     growToFill: function (box) {
-        if (!box || !box.isConnected || !box.clientHeight) return;
+        if (!box || !box.isConnected || !box.clientHeight || box.classList.contains('sb-on')) return;
         box.classList.add('kv-measure'); // 名前のスタンプは測る間だけ外す
         try { this._growToFill(box); } finally { box.classList.remove('kv-measure'); }
         try { this.keepVisible(); } catch (e) { console.warn('keep visible', e); } // 続けて確かめる（別々に動くと、順番しだいで大きさが変わった）
@@ -2659,6 +2660,7 @@ window.App.Viewer = {
             for (let k = 1; k > 0.44; k -= 0.05) { parts.forEach(e => { e.style.fontSize = `${(e.dataset.fs0 * k).toFixed(3)}cqh`; }); if (!cut()) break; }
         }
         if (!qa || !stage || !stage.clientHeight || !box.clientHeight || box.classList.contains('vf-on')) return;
+        if (box.classList.contains('sb-on')) { this.liftStamps([...box.querySelectorAll('.c-area > .choice-item')]); return; } // 箱の並びは stage_boxes.js が決める
         const area = box.querySelector('.c-area');
         const items = area ? [...area.querySelectorAll(':scope > .choice-item')] : [];
         const title = box.querySelector('.q-title');
@@ -2731,7 +2733,7 @@ window.App.Viewer = {
             // 名前に押されて文字が折り返し、行の上下からはみ出した時も
             const hit = [...r.getClientRects()].some(t => (t.right > d.left + 2 && t.left < d.right - 2 && t.bottom > d.top + 2 && t.top < d.bottom - 2)
                 || t.top + t.height * 0.04 < b.top || t.bottom - t.height * 0.04 > b.bottom);
-            if (!hit) return;
+            if (!hit && !(el.classList.contains('has-c-img') && el.closest('.sb-on'))) return;
             dist.classList.add('rv-low');
             el.classList.add('has-rv-low');
         });
@@ -2739,6 +2741,7 @@ window.App.Viewer = {
 
     // 最後の行が1〜2文字だけ（例:「す）」）になっていたら、文字を最大で2割まで小さくして収める
     fixOrphan: function (el) {
+        if (el && el.closest('.sb-on')) return;
         if (!el || !el.isConnected) return;
         const chars = [];
         const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
