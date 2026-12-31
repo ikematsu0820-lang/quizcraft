@@ -1095,13 +1095,11 @@ App.Studio = {
         App.Data.currentConfig.periodTitle = item.title || "Untitled";
         // 同じ部屋で次のセットへ（点数を引き継ぐ）: 最初の番号は前の続き、早押しどうしならルールも前のまま（待合室の「このセット」で変えられる）
         //   番組の2つ目からのセットは、番組の中の続きなので番号は1から（今まで通り）
-        this._contBase = 0;
         App.Data.currentConfig.qNumBase = 0;
         const carryNext = index === 0 ? App.State.carryNext : null;
         App.State.carryNext = null;
         if (carryNext) {
-            this._contBase = Number(carryNext.qNumBase) || 0;
-            App.Data.currentConfig.qNumBase = this._contBase;
+            App.Data.currentConfig.qNumBase = Number(carryNext.qNumBase) || 0;
             if (carryNext.buzz && App.Data.currentConfig.mode === 'buzz') Object.assign(App.Data.currentConfig, carryNext.buzz);
         }
         App.State.currentQIndex = 0;
