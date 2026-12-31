@@ -1,7 +1,7 @@
 /* =========================================================
  * set_send.js — 今のセットの問題を、別のセットへ送る（コピー／移動）
  *
- *   問題一覧の「選ぶ」→ 問題を押して選ぶ（金の丸）→「別のセットへ」→ 送り先のセットと コピー／移動 を選ぶ（「写す／移す」は同じ読みで聞き分けにくいのでやめた 2026-12-29 持ち主）。
+ *   問題一覧の「選択」→ 問題を押して選ぶ（金の丸）→「別のセットへ」→ 送り先のセットと コピー／移動 を選ぶ（「写す／移す」は同じ読みで聞き分けにくいのでやめた 2026-12-29 持ち主）。
  *   送り先は開かずに、保存してある問題の最後に足すだけ（送り先のほかの問題・ルール・デザインには触らない）。
  *   送った問題の見た目は送り先の見た目にそろえ、口頭／手書きは送り先に合わせる（set_merge.js carryCopy）。
  *   受け渡しできるセットは「他セットから追加」と同じ（同じ形式どうし。一問一答の形はスライドショー・数字予想・陣取りとも）。
@@ -58,6 +58,9 @@ App.SetSend = {
     // 今の並びの順に、まだセットにある物だけ
     pickedNow: function () { const qs = this.qs(); return qs.filter(q => this.picked.includes(q)); },
 
+    // 何個か選ぶ状態に入る・出るボタンの名前 — 問題一覧（スマホ・PC）と保存したセットの一覧で同じ（2026-12-31 持ち主「選ぶを選択にして欲しいな」）
+    pickWord: function (on) { return on ? 'やめる' : '選択'; },
+
     // スマホ: カードに丸を付け、押すと選ぶ。上の帯は「◯問・やめる」、下の帯は「別のセットへ」だけ
     decorate: function (box) {
         const scr = document.getElementById('cs-screen');
@@ -69,7 +72,7 @@ App.SetSend = {
         const btn = scr.querySelector('.cs-pickbtn');
         if (btn) {
             btn.classList.toggle('hidden', !ok || !qs.length || !!(S && S.pageOpen));
-            btn.textContent = this.picking ? 'やめる' : '選ぶ';
+            btn.textContent = this.pickWord(this.picking);
         }
         scr.querySelector('.cs-barmerge')?.classList.toggle('hidden', !(this.M() && this.M().canMerge()));
         const n = this.pickedNow().length;
@@ -100,7 +103,7 @@ App.SetSend = {
         const btn = document.getElementById('cp-pick');
         if (btn) {
             btn.classList.toggle('hidden', !ok || !qs.length);
-            btn.textContent = this.picking ? 'やめる' : '選ぶ';
+            btn.textContent = this.pickWord(this.picking);
         }
         document.getElementById('sm-pc-btn')?.classList.toggle('hidden', !(this.M() && this.M().canMerge()));
         const n = this.pickedNow().length;

@@ -28,7 +28,7 @@ if (QC_IS_DEV) {
     } catch (e) { /* 保存が使えない環境 */ }
     // 開発用（テスト版）と、ひと目で分かる印: 右上の角の小さな札と、タブの名前の頭の【テスト版】（2026-12-31 持ち主。前は画面を囲む紫の枠と左のふちの札）
     //   札はここ1か所だけで作り、画面ごとに足さない。押せない飾り（下のボタンの邪魔をしない）
-    //   右のふちの11pxに縦書きで収める — 横書きだと司会者の「…」とリハーサルの「閉じる」にかかる。どの画面でも重ならないことは dev/tests/dev_badge.js が見張る
+    //   右のふちの11px（スマホは9px）に縦書きで収める — 横書きだと司会者の「…」とリハーサルの「閉じる」にかかる。どの画面でも重ならないことは dev/tests/dev_badge.js が見張る
     document.title = '【テスト版】' + document.title;
     document.addEventListener('DOMContentLoaded', () => {
         // お試し・モニターの埋め込みなど、画面の中に入った画面には出さない（外の画面に1つだけ）
@@ -38,7 +38,8 @@ if (QC_IS_DEV) {
         const tag = document.createElement('div');
         tag.id = 'qc-dev-badge';
         tag.textContent = firebaseConfigDev ? 'テスト版' : 'テスト版（データベース未設定）';
-        tag.style.cssText = 'position:fixed;top:0;right:0;z-index:2147483001;pointer-events:none;box-sizing:border-box;width:11px;padding:3px 0 4px;border-radius:0 0 0 6px;background:#a855f7;color:#fff;font:800 10px/11px "Noto Sans JP","Noto Sans CJK JP",sans-serif;letter-spacing:0;writing-mode:vertical-rl;white-space:nowrap;';
+        tag.style.cssText = 'position:fixed;top:0;right:0;z-index:2147483001;pointer-events:none;box-sizing:border-box;width:11px;padding:3px 0 4px;border-radius:0 0 0 6px;background:#a855f7;color:#fff;font:800 10px/11px "Noto Sans JP","Noto Sans CJK JP",sans-serif;letter-spacing:0;writing-mode:vertical-rl;white-space:nowrap;'
+            + (Math.min(screen.width, innerWidth) < 768 ? 'transform:scale(0.8);transform-origin:100% 0;' : ''); // スマホは9px幅に（11pxだと問題一覧の「選択」の押せる所に2pxかかった 2027-01-01）
         document.body.appendChild(tag);
     });
 }
