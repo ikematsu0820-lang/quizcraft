@@ -1,0 +1,34 @@
+# 作業用（dev・main には入れない）: claude/audit-style* に push すると右の欄を撮り、claude/out-style-* に戻す
+name: Style audit
+on:
+  push:
+    branches: ['claude/audit-style*']
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Playwright を入れる
+        run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: 撮る
+        run: |
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          sleep 1
+          [ -f dev/tests/style_env.sh ] && . dev/tests/style_env.sh
+          node dev/tests/style_audit.js 2>&1 | tee /tmp/log.txt | tail -80 || true
+          cp /tmp/log.txt dev/tests/out/style/log.txt
+      - name: 撮った画面を戻す
+        run: |
+          mkdir -p styleout && cp -r dev/tests/out/style/. styleout/
+          git config user.name "style-audit" && git config user.email "style-audit@users.noreply.github.com"
+          git checkout --orphan "styleout-${GITHUB_SHA::7}"
+          git rm -rq --cached . && git add -f styleout && git commit -qm "style audit ${GITHUB_SHA::7}"
+          git push -q origin "HEAD:refs/heads/claude/out-style-${GITHUB_SHA::7}"
