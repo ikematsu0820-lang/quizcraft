@@ -401,34 +401,32 @@
 #host-control-view #console-participants-grid > .pp-row.is-nom { background: var(--qc-accent-soft); }
 
 /* 順番を決める（第1問の前・順番の形式）— host_studio.js renderTurnOrderSetup */
-#host-control-view .tos { display: flex; flex-direction: column; gap: 6px; }
-#host-control-view .tos-title { min-height: 24px; display: flex; align-items: center; color: var(--qc-sub); font-size: var(--fs-xs); }
-#host-control-view .tos-empty { padding: 12px; border-radius: 8px; background: var(--qc-s1); color: var(--qc-dim); font-size: var(--fs-sm); text-align: center; }
-#host-control-view .tos-list { display: flex; flex-direction: column; gap: 4px; max-height: 300px; overflow-y: auto; }
-#host-control-view .tos-row { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 6px 0 12px; border-radius: 8px; background: var(--qc-s1); }
-#host-control-view .tos-row.tos-pick { cursor: pointer; }
-#host-control-view .tos-row.on { background: var(--qc-accent-soft); }
-#host-control-view .tos-row.gone { opacity: 0.5; }
-#host-control-view .tos-num { flex: 0 0 20px; color: var(--qc-sub); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; text-align: center; }
-#host-control-view .tos-check { flex: 0 0 18px; height: 18px; border-radius: 9px; background: var(--qc-s3); }
-#host-control-view .tos-check.on { background: var(--qc-accent); box-shadow: inset 0 0 0 5px var(--qc-accent-soft); }
-#host-control-view .tos-name { flex: 1; min-width: 0; color: var(--qc-text); font-size: var(--fs-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#host-control-view .tos-move { display: flex; gap: 2px; }
-#host-control-view .tos-mv {
+:is(#host-control-view, .qd-box) .tos-list { display: flex; flex-direction: column; gap: 4px; max-height: var(--tos-h, 300px); overflow-y: auto; }
+:is(#host-control-view, .qd-box) .tos-row { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 6px 0 12px; border-radius: 8px; background: var(--tos-row, var(--qc-s1)); }
+:is(#host-control-view, .qd-box) .tos-row.tos-pick { cursor: pointer; }
+:is(#host-control-view, .qd-box) .tos-row.on { background: var(--qc-accent-soft); }
+:is(#host-control-view, .qd-box) .tos-num { flex: 0 0 20px; color: var(--qc-sub); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; text-align: center; }
+:is(#host-control-view, .qd-box) .tos-check { flex: 0 0 18px; height: 18px; border-radius: 9px; background: var(--qc-s3); }
+:is(#host-control-view, .qd-box) .tos-check.on { background: var(--qc-accent); box-shadow: inset 0 0 0 5px var(--qc-accent-soft); }
+:is(#host-control-view, .qd-box) .tos-name { flex: 1; min-width: 0; color: var(--qc-text); font-size: var(--fs-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:is(#host-control-view, .qd-box) .tos-move { display: flex; gap: 2px; }
+:is(#host-control-view, .qd-box) .tos-mv {
     width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; padding: 0; border: none; border-radius: 8px;
     background: none; color: var(--qc-sub); font-size: var(--fs-xs); cursor: pointer;
 }
-#host-control-view .tos-mv:disabled { opacity: 0.25; cursor: default; }
-#host-control-view .tos-foot { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
-#host-control-view .tos-shuffle {
+:is(#host-control-view, .qd-box) .tos-mv:disabled { opacity: 0.25; cursor: default; }
+:is(#host-control-view, .qd-box) .tos-foot { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+:is(#host-control-view, .qd-box) .tos-shuffle {
     flex: 0 0 auto; height: 40px; padding: 0 12px; border: none; border-radius: 8px; background: none;
     color: var(--qc-accent); font-size: var(--fs-sm); cursor: pointer;
 }
-#host-control-view .tos-ok {
-    flex: 1; height: 40px; border: none; border-radius: 8px; background: var(--qc-s2); color: var(--qc-text);
-    font-size: var(--fs-sm); font-weight: 500; cursor: pointer; box-shadow: none;
-}
-#host-control-view :is(.tos-shuffle, .tos-ok):disabled { color: var(--qc-dim); cursor: default; }
+/* 答える順番・挑戦する人のシート（#turn-order-setup・#hb-order-setup）: 見出しの右に「ランダム」、行は一段明るく */
+.qd-box .tos-head { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin: -8px 0 4px; }
+.qd-box .tos-head .qd-title { margin: 0; }
+.qd-box.tos { --tos-row: var(--qc-s2); --tos-h: min(432px, 52vh); }
+.qd-box .tos-list { overscroll-behavior: contain; }
+.qd-box .tos-row { flex: none; }
+.qd-box .tos-head .tos-shuffle { margin-right: -12px; }
 
 /* ---------- ⑤ 下の帯 ---------- */
 #host-control-view .studio-bottom-bar {
@@ -456,12 +454,9 @@
 #host-control-view #console-btn-phase-main.action-quiet,
 #host-control-view:is(.hc-judging, .hc-hint-first, .hc-early-correct) #console-btn-phase-main { background: var(--qc-s2); color: var(--qc-text); }
 #host-control-view #console-btn-phase-main.is-armed { color: var(--qc-accent); }
-#host-control-view #console-btn-phase-main:is(:disabled, .is-off) { opacity: 0.35; cursor: default; }
+#host-control-view #console-btn-phase-main:is(:disabled, .is-off) { background: var(--qc-s2); color: var(--qc-dim); cursor: default; } /* 押せない間は金にしない（暗い金がにごって見えた 2027-01-01 持ち主） */
 #host-control-view.hc-judging-one #console-btn-phase-main { display: none; }
 #host-control-view #studio-mode-display { display: none; }
-/* 「押すと何が起きるか」はお試しの中と、順番の確定の前（「先に順番の確定」）だけ出る（host_console.js updateNext） */
-#host-control-view .hc-next { margin: 0 auto -4px; color: var(--qc-sub); font-size: var(--fs-xs); text-align: center; pointer-events: none; }
-#host-control-view .hc-next:empty { display: none; }
 
 /* 判定（要る時だけ）: 名前と答えの1行、その下に大きな〇✕ */
 #host-control-view .hc-judge { display: flex; flex-direction: column; gap: 10px; margin: 0 auto; }
@@ -501,52 +496,119 @@
 #host-control-view .hc-pts-val button { background: var(--qc-s2); color: var(--qc-text); font-size: var(--fs-md); font-weight: 500; }
 #host-control-view .hc-pts button:active { filter: brightness(1.15); }
 
-/* ---------- 待合室（第1問の前・host_lobby.js） ---------- */
-#host-lobby { display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 608px; margin: 0 auto; color: var(--qc-text); box-sizing: border-box; }
-#host-lobby .hl-top { display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 0; }
-#host-lobby .hl-back { flex: 0 0 auto; height: 36px; min-height: 0; padding: 0 10px; border: none; border-radius: 8px; background: var(--qc-s2); color: var(--qc-text); font-size: var(--fs-xs); font-weight: 400; cursor: pointer; box-shadow: none; }
+/* ---------- 待合室（第1問の前・host_lobby.js。2027-01-01 持ち主が選んだ案A） ----------
+ *   画面の高さにぴったり張り、ページは動かさない。参加者の欄（.hl-who）が残りの高さを全部使い、あふれたらその中だけ動く
+ *   → 人が入っても、設定と進行ボタンの位置は変わらない（dev/tests/lobby_fit.js が測る）。
+ *   行（.hl-row）は「モニター」のシートと同じ部品 */
+#host-control-view.hl-before:not(:has(#studio-loader-ui:not(.hidden))) { height: 100vh; height: 100dvh; overflow: hidden; }
+#host-control-view.hl-before:not(:has(#studio-loader-ui:not(.hidden))) .simple-studio-main { flex: 1 1 0; min-height: 0; padding-bottom: 12px; }
+#host-lobby { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 12px; color: var(--qc-text); font-size: var(--fs-sm); }
+#host-lobby > * { flex: none; }
+#host-lobby .hl-top { display: flex; align-items: center; min-height: 44px; }
+#host-lobby .hl-back { flex: none; display: grid; place-items: center; width: 36px; height: 44px; margin: 0 4px 0 -10px; padding: 0; border: none; border-radius: 8px; background: none; color: var(--qc-sub); cursor: pointer; }
 #host-lobby .hl-title { flex: 1; min-width: 0; font-size: var(--fs-md); font-weight: 500; line-height: 1.35; }
-#host-lobby .hl-tag { margin-right: 8px; padding: 0; background: none; color: var(--qc-accent); font-size: var(--fs-xs); font-weight: 400; }
-#host-lobby .hl-join { display: flex; align-items: center; gap: 16px; padding: 16px; border: none; border-radius: 14px; background: var(--qc-s1); box-shadow: none; }
-#host-lobby .hl-code-wrap { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
-#host-lobby .hl-code { padding: 0; border: none; background: none; color: var(--qc-accent); font-size: clamp(1.3rem, 6.4vw, 2rem); font-weight: 500; letter-spacing: 0.04em; line-height: 1.15; cursor: pointer; overflow-wrap: anywhere; }
-#host-lobby .hl-share { height: 36px; padding: 0 12px; border: none; border-radius: 8px; background: var(--qc-s2); color: var(--qc-text); font-size: var(--fs-sm); font-weight: 400; cursor: pointer; box-shadow: none; }
-#host-lobby .hl-qr { flex: 0 0 112px; width: 112px; padding: 6px; border-radius: 8px; background: #fff; box-sizing: border-box; }
+#host-lobby .hl-tag { margin-right: 8px; color: var(--qc-accent); font-size: var(--fs-xs); font-weight: 400; }
+#host-lobby .hl-join { display: flex; align-items: center; gap: 16px; padding: 16px; border-radius: 14px; background: var(--qc-s1); }
+#host-lobby .hl-code-wrap { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
+#host-lobby .hl-k { color: var(--qc-sub); font-size: var(--fs-xs); }
+#host-lobby .hl-code { padding: 0; border: none; background: none; color: var(--qc-accent); font-size: clamp(28px, 9vw, 40px); font-weight: 500; letter-spacing: 0.04em; line-height: 1.2; cursor: pointer; overflow-wrap: anywhere; }
+#host-lobby .hl-share { height: 44px; margin-top: 8px; padding: 0 14px; border: none; border-radius: 8px; background: var(--qc-s2); color: var(--qc-text); font-size: var(--fs-sm); font-weight: 400; cursor: pointer; }
+#host-lobby .hl-qr { flex: none; width: 128px; padding: 2px; border-radius: 8px; background: #fff; box-sizing: border-box; }
 #host-lobby .hl-qr svg { display: block; width: 100%; height: auto; }
-#host-lobby .hl-sec { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; border: none; background: none; }
-#host-lobby .hl-k { color: var(--qc-sub); font-size: var(--fs-xs); font-weight: 400; }
-#host-lobby .hl-k b { color: var(--qc-text); font-weight: 500; }
-#host-lobby .hl-players, #host-lobby .hl-rules { display: flex; flex-wrap: wrap; gap: 6px; }
-#host-lobby .hl-players { min-height: 32px; } /* 0人の間も場所を空けて、1人目が入っても下が動かないように */
-#host-lobby .hl-p { display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border: none; border-radius: 8px; background: var(--qc-s1); color: var(--qc-text); font-size: var(--fs-sm); font-weight: 400; }
-#host-lobby .hl-seg { display: flex; flex-direction: row; gap: 2px; margin: 0; padding: 3px; border-radius: 8px; background: var(--qc-s2); }
+/* 参加者 */
+#host-lobby .hl-who { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+#host-lobby .hl-who-h { flex: none; display: flex; align-items: center; gap: 8px; height: 40px; color: var(--qc-sub); }
+#host-lobby .hl-who-h b { color: var(--qc-text); font-size: var(--fs-lg); font-weight: 500; font-variant-numeric: tabular-nums; }
+#host-lobby .hl-order { display: flex; align-items: center; gap: 4px; height: 44px; margin: -2px -4px -2px auto; padding: 0 4px; border: none; border-radius: 8px; background: none; color: var(--qc-sub); font-size: var(--fs-sm); font-weight: 400; cursor: pointer; }
+#host-lobby .hl-order.hidden { display: none; }
+#host-lobby .hl-players {
+    --hl-col: 3; --hl-h: 36px;
+    flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: repeat(var(--hl-col), minmax(0, 1fr)); grid-auto-rows: var(--hl-h); align-content: start; gap: 6px;
+    overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
+    max-height: calc(round(down, 100% - 34px, var(--hl-h) + 6px) - 6px); /* 行の途中で切らない（見出し40px と行の間 6px を引く） */
+    /* 空いている所の点。名前の行と同じ間隔で、名前が入ると下に隠れる。色は --qc-s3 と同じ */
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 42'%3E%3Ccircle cx='21' cy='21' r='2.8' fill='%2328282e'/%3E%3C/svg%3E") local -3px -3px / calc((100% + 6px) / var(--hl-col)) calc(var(--hl-h) + 6px);
+}
+#host-lobby .hl-players::-webkit-scrollbar { display: none; }
+#host-lobby .hl-p { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 0 10px; border-radius: 8px; background: var(--hl-p-bg, var(--qc-s1)); overflow: hidden; }
+#host-lobby .hl-p i { flex: none; color: var(--qc-sub); font-size: var(--fs-xs); font-style: normal; font-variant-numeric: tabular-nums; }
+#host-lobby .hl-p b { min-width: 0; font-weight: 400; white-space: nowrap; }
+#host-lobby .hl-p.long { gap: 6px; padding: 0 8px; }
+#host-lobby .hl-p.long b { font-size: var(--fs-xs); line-height: 1.25; white-space: normal; overflow-wrap: anywhere; }
+#host-lobby .hl-p.xl { grid-column: span 2; }
+#host-lobby .hl-p.on { background: color-mix(in srgb, var(--qc-accent) 14%, var(--qc-s1)); color: var(--qc-accent); } /* 下の点が透けないように、薄い金を混ぜた色 */
+/* 設定の面 */
+#host-lobby .hl-card { padding: 4px 0; border-radius: 14px; background: var(--qc-s1); }
+#host-lobby .hl-card .hl-row { padding: 0 14px; }
+#host-lobby .hl-seg { display: flex; gap: 2px; margin: 4px 8px; padding: 3px; border-radius: 8px; background: var(--qc-s2); }
 #host-lobby .hl-seg button {
-    flex: 1 1 0; width: auto; height: 36px; display: flex; align-items: center; justify-content: center; padding: 0 8px; margin: 0;
-    border: none; border-radius: 6px; background: transparent; color: var(--qc-sub); font-size: var(--fs-sm); font-weight: 400; text-align: center; box-shadow: none; cursor: pointer;
+    flex: 1 1 0; min-width: 0; height: 38px; padding: 0 8px; border: none; border-radius: 6px; background: none; color: var(--qc-sub);
+    font-size: var(--fs-sm); font-weight: 400; text-align: center; cursor: pointer;
 }
-#host-lobby .hl-seg button.on { background: var(--qc-s3); color: var(--qc-text); font-weight: 500; box-shadow: none; }
-#host-lobby .hl-pmon {
-    display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; margin: 4px 0 0; padding: 0 12px;
-    border: none; border-radius: 8px; background: var(--qc-s1); color: var(--qc-text); font-size: var(--fs-sm); cursor: pointer;
+#host-lobby .hl-seg button.on { background: var(--qc-s3); color: var(--qc-text); font-weight: 500; }
+/* 下の帯は地のまま（塗りの面にしない） */
+#host-control-view.hl-before:not(:has(#studio-loader-ui:not(.hidden))) .studio-bottom-bar { --bar-bg: none; position: static; flex: none; padding-top: 0; padding-bottom: calc(16px + var(--bb-safe, env(safe-area-inset-bottom, 0px))); border-radius: 0; }
+/* 小さいスマホ */
+@media (max-width: 767px) and (max-height: 700px) {
+    #host-lobby { gap: 10px; }
+    #host-lobby .hl-join { padding: 10px 14px; }
+    #host-lobby .hl-qr { width: 108px; }
+    #host-lobby .hl-share { margin-top: 4px; }
 }
-#host-lobby .hl-pmon.hidden { display: none; }
-#host-lobby .hl-guide-link {
-    display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 48px; padding: 0 12px;
-    border: none; border-radius: 8px; background: var(--qc-s1); color: var(--qc-text); font-size: var(--fs-sm); text-align: left; cursor: pointer;
+/* 横向きのスマホと広いPC: 左に部屋コードと設定（PCはモニターの見え方も）、右に参加者と進行ボタン */
+@media (min-width: 1100px), (min-width: 600px) and (max-height: 500px) {
+    #host-control-view.hl-before:not(:has(#studio-loader-ui:not(.hidden))) {
+        --lb-l: 44%; --lb-pad: 16px; --lb-gap: 24px; --lb-bar: 76px; position: relative;
+    }
+    #host-control-view.hl-before:not(:has(#studio-loader-ui:not(.hidden))) .simple-studio-main {
+        display: grid; grid-template-columns: var(--lb-l) minmax(0, 1fr); grid-template-rows: auto auto auto auto minmax(0, 1fr); gap: 10px var(--lb-gap);
+        max-width: 1180px; padding: 4px var(--lb-pad) 0;
+    }
+    #host-lobby { display: contents; }
+    #host-control-view #host-lobby > * { grid-column: 1; }
+    #host-control-view #host-lobby > .hl-top { grid-column: 1 / -1; grid-row: 1; }
+    #host-control-view #host-lobby > .hl-join { grid-row: 2; padding: 10px 14px; }
+    #host-control-view #host-lobby > .hl-card { grid-row: 4; }
+    #host-control-view #host-lobby > .hl-who { grid-column: 2; grid-row: 2 / 6; align-self: stretch; margin-bottom: var(--lb-bar); }
+    #host-lobby .hl-code { font-size: 32px; }
+    #host-lobby .hl-qr { width: 104px; }
+    #host-lobby .hl-share { margin-top: 4px; }
+    #host-control-view.hl-before:not(:has(#studio-loader-ui:not(.hidden))) .studio-bottom-bar {
+        position: absolute; bottom: 0; left: auto; right: calc(max(0px, (100% - 1180px) / 2) + var(--lb-pad)); box-sizing: border-box; padding-left: 0; padding-right: 0; padding-bottom: 12px;
+        width: calc(min(100%, 1180px) - var(--lb-pad) * 2 - (min(100%, 1180px) - var(--lb-pad) * 2) * 0.44 - var(--lb-gap));
+    }
+    #host-control-view.hl-before .studio-bottom-bar > * { max-width: none; }
 }
-#host-lobby .hl-guide-link svg { color: var(--qc-sub); }
-/* 会場のPCのモニターを番号でつなぐ（monitor_pair.js）— 右につないだ番号 */
-#host-lobby .hl-mon { margin-top: 4px; gap: 8px; }
-#host-lobby .hl-mon.hidden { display: none; }
-#host-lobby .hl-mon span { flex: 1; }
-#host-lobby .hl-mon em { font-style: normal; color: var(--qc-sub); }
-#host-lobby .hl-mon em.on { color: var(--qc-accent); }
-/* このセット（host_lobby.js renderSet）— 早押しの誤答者・ほかの人・最初の番号。右に今の値 */
-#host-lobby .hl-set.hidden { display: none; }
-#host-lobby .hl-set-row { gap: 8px; }
-#host-lobby .hl-set-row + .hl-set-row { margin-top: 4px; } /* 下の「モニター」の行と同じ間 */
-#host-lobby .hl-set-row span { flex: 1; }
-#host-lobby .hl-set-row em { font-style: normal; color: var(--qc-sub); }
+@media (min-width: 1100px) {
+    #host-control-view.hl-before:not(:has(#studio-loader-ui:not(.hidden))) { --lb-l: 400px; --lb-pad: 24px; --lb-gap: 32px; --lb-bar: 92px; }
+    #host-control-view.hl-before:not(:has(#studio-loader-ui:not(.hidden))) .simple-studio-main { gap: 16px var(--lb-gap); padding-top: 12px; }
+    #host-lobby .hl-top { min-height: 56px; }
+    #host-lobby .hl-title { font-size: var(--fs-lg); }
+    #host-control-view #host-lobby > .hl-join { padding: 20px; }
+    #host-lobby .hl-qr { width: 148px; }
+    #host-lobby .hl-code { font-size: 40px; }
+    #host-lobby .hl-share { height: 40px; margin-top: 8px; }
+    #host-control-view #host-lobby > .hl-who { padding: 12px 24px 24px; border-radius: 14px; background: var(--qc-s1); }
+    #host-lobby .hl-players { --hl-col: 5; --hl-h: 48px; --hl-p-bg: var(--qc-s2); }
+    #host-lobby .hl-p { font-size: var(--fs-md); }
+    #host-control-view.hl-before:not(:has(#studio-loader-ui:not(.hidden))) .studio-bottom-bar { width: calc(min(100%, 1180px) - 480px); padding-bottom: 24px; }
+    /* モニターの見え方: 低い画面では、設定が下に切れないように小さく */
+    #host-control-view.hl-before .simple-studio-main > .hc-monitor { grid-column: 1; grid-row: 3; }
+    #host-control-view.hl-before .hc-monitor.on .hc-monitor-frame { width: min(100%, (100vh - 516px) * 16 / 9); margin: 0 auto; }
+}
+@media (min-width: 1100px) and (max-height: 620px) {
+    #host-control-view.hl-before .simple-studio-main > .hc-monitor { display: none; }
+}
+.hl-row {
+    display: flex; align-items: center; gap: 8px; width: 100%; height: 44px; padding: 0; border: none; border-radius: 8px; background: none; box-sizing: border-box;
+    color: var(--qc-text); font-size: var(--fs-sm); font-weight: 400; text-align: left; cursor: pointer;
+}
+.hl-row.hidden { display: none; }
+.hl-row span { flex: 1; min-width: 0; }
+.hl-row em { font-style: normal; color: var(--qc-sub); }
+.hl-row em.need { color: var(--qc-accent); }
+.hl-chev { flex: none; color: var(--qc-sub); }
+.rc-edit button { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin: -12px -4px -12px 0; padding: 0 0 0 8px; border: none; border-radius: 8px; background: none; color: inherit; font: inherit; cursor: pointer; }
 
 /* ---------- 最終結果（host_studio.js _renderFinalBoard） ---------- */
 #host-final-board { display: flex; flex-direction: column; gap: 8px; width: 100%; margin: 0; padding: 0; border: none; border-radius: 0; background: none; color: var(--qc-text); box-sizing: border-box; }
@@ -594,14 +656,14 @@
     /* 問題と盤を別々の行にして、右の列（モニター・解答者）が盤の横から始まるように */
     #host-control-view:not(.pb-active) .simple-studio-main > .console-card-wrapper { display: contents; }
     #host-control-view .simple-studio-main > .console-card-wrapper > * { grid-column: 1; min-width: 0; }
-    #host-control-view .simple-studio-main > :is(#studio-standby-panel, #studio-loader-ui, #host-lobby) { grid-column: 1 / -1; justify-self: center; max-width: 608px; }
-    #host-control-view .simple-studio-main > :is(.simple-player-section, #console-participants-page, .tos) { grid-column: 2; grid-row: 3 / span 8; position: sticky; top: 112px; }
+    #host-control-view .simple-studio-main > :is(#studio-standby-panel, #studio-loader-ui) { grid-column: 1 / -1; justify-self: center; max-width: 608px; }
+    #host-control-view .simple-studio-main > :is(.simple-player-section, #console-participants-page) { grid-column: 2; grid-row: 3 / span 8; position: sticky; top: 112px; }
     #host-control-view .studio-bottom-bar {
         position: fixed; right: max(24px, calc((100% - 1180px) / 2 + 24px)); bottom: 0; left: auto; width: 380px;
         padding: 12px 0 calc(16px + var(--bb-safe, env(safe-area-inset-bottom, 0px))); background: var(--qc-bg); border-radius: 0;
     }
     #host-control-view .studio-bottom-bar > * { max-width: none; }
-    #host-control-view .simple-studio-main > :is(.simple-player-section, #console-participants-page, .tos) { max-height: calc(100vh - 112px - 220px); overflow-y: auto; }
+    #host-control-view .simple-studio-main > :is(.simple-player-section, #console-participants-page) { max-height: calc(100vh - 112px - 220px); overflow-y: auto; }
     #host-control-view #console-participants-toggle { display: inline-flex; }
     /* 上の帯と小さな並びも、中身と同じ幅に */
     #host-control-view .simple-studio-controls > * { width: 100%; max-width: 1180px; margin-left: auto; margin-right: auto; padding-left: 24px; padding-right: 24px; }
@@ -609,15 +671,14 @@
     #host-control-view .simple-studio-main > .hc-monitor { grid-column: 2; grid-row: 1 / span 2; margin: 0; }
     /* 盤は何行にもまたがらせ、モニターが高くても問題のすぐ下から始める */
     #host-control-view .simple-studio-main > .console-card-wrapper > .hs-board { grid-row: span 9; }
-    /* 待合室・最終結果の間は1列（真ん中）。下の帯も真ん中に */
-    #host-control-view:is(.hl-before, .hf-final) .simple-studio-main > *,
-    #host-control-view:is(.hl-before, .hf-final) .simple-studio-main > .console-card-wrapper > * { grid-column: 1 / -1; grid-row: auto; justify-self: center; width: 100%; max-width: 608px; }
-    #host-control-view.hl-before .simple-studio-main > .hc-monitor { order: 1; }
-    #host-control-view:is(.hl-before, .hf-final) .simple-studio-main > :is(.simple-player-section, #console-participants-page, .tos) { grid-column: 1 / -1; grid-row: auto; position: static; max-height: none; overflow: visible; }
-    #host-control-view:is(.hl-before, .hf-final) .studio-bottom-bar {
+    /* 最終結果の間は1列（真ん中）。下の帯も真ん中に */
+    #host-control-view.hf-final .simple-studio-main > *,
+    #host-control-view.hf-final .simple-studio-main > .console-card-wrapper > * { grid-column: 1 / -1; grid-row: auto; justify-self: center; width: 100%; max-width: 608px; }
+    #host-control-view.hf-final .simple-studio-main > :is(.simple-player-section, #console-participants-page) { grid-column: 1 / -1; grid-row: auto; position: static; max-height: none; overflow: visible; }
+    #host-control-view.hf-final .studio-bottom-bar {
         position: sticky; left: auto; right: auto; width: 100%; padding: 12px 16px calc(12px + var(--bb-safe, env(safe-area-inset-bottom, 0px))); border-radius: 20px 20px 0 0;
     }
-    #host-control-view:is(.hl-before, .hf-final) .studio-bottom-bar > * { max-width: 608px; }
+    #host-control-view.hf-final .studio-bottom-bar > * { max-width: 608px; }
 }
 #host-control-view .hc-monitor-head { display: flex; align-items: center; justify-content: space-between; min-height: 32px; margin: 0 0 6px; color: var(--qc-sub); font-size: var(--fs-xs); font-weight: 400; }
 #host-control-view .hc-monitor-head .hc-btn { height: 32px; padding: 0 4px; border: none; border-radius: 8px; background: none; color: var(--qc-accent); font-size: var(--fs-sm); font-weight: 400; cursor: pointer; }
@@ -680,9 +741,9 @@
     #host-control-view .hc-row { height: 52px; }
     #host-control-view .hc-row .hc-back, #host-control-view .hc-clock .hc-btn, #host-control-view .pb-nom-b { height: 44px; }
     .multi-ans-wrapper :is(.mans-open, .mans-expand) { height: 44px; padding: 0 8px; }
-    #host-control-view :is(.tos-mv, .tos-shuffle, .tos-ok) { min-height: 44px; }
+    :is(#host-control-view, .qd-box) :is(.tos-mv, .tos-shuffle) { min-height: 44px; }
     #hs-hb-turn :is(.hb-ord, .hb-skip) { min-height: 44px; }
-    #host-control-view .tos-mv { min-width: 44px; }
+    :is(#host-control-view, .qd-box) .tos-mv { min-width: 44px; }
     #host-control-view .slide-flow-toggle { min-height: 44px; }
 }
 
@@ -714,8 +775,6 @@
 @media (max-width: 767px) {
     #host-control-view:not(:has(#studio-loader-ui:not(.hidden))) .simple-studio-header { display: none; }
     #host-control-view .pp-row > .hc-score :is(button, input) { height: 44px; }
-    #host-lobby :is(.hl-back, .hl-share) { height: 44px; }
-    #host-lobby .hl-seg button { height: 44px; }
 }
 
 /* PC（1100px以上）: 上の帯を1行に（部屋・第○問・1つ戻るの並び・参加者・…・メニュー）。前は3段で、問題が下へ押されていた */

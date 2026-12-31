@@ -110,11 +110,6 @@ App.HostConsole = {
                 early.classList.add('hc-back', 'hc-early');
                 row.insertBefore(early, row.querySelector('#hc-mid'));
             }
-            // 「押すと何が起きるか」は進行ボタンのすぐ上に、矢印付きで（1つ戻るの説明と間違えないように）
-            const next = document.createElement('div');
-            next.id = 'hc-next';
-            next.className = 'hc-next';
-            bar.insertBefore(next, at);
             row.querySelector('#hc-back').onclick = () => this.back();
             // 「…」の「モニターを開く」— 会場で映す画面を、いつでも開けるように（2026-12-22 持ち主の報告: 新しいタブが出ず、映し方が分からなかった）
             const monOpen = document.createElement('button');
@@ -156,8 +151,6 @@ App.HostConsole = {
             row.querySelector('#hc-mid').onclick = () => this.toggleMid();
             row.querySelector('#hc-place').onclick = () => this.togglePlace();
             row.querySelector('#hc-switch').onclick = () => { const S = this.S(); if (S && S.switchSetMidShow) S.switchSetMidShow(); };
-            // 進行ボタンの文字が変わったら「押すと何が起きるか」も変える
-            if (window.MutationObserver) new MutationObserver(() => this.updateNext()).observe(main, { childList: true, characterData: true, subtree: true });
         }
         // PC: モニターの縮小表示（別の端末と同じモニター画面を埋め込む）
         const mainArea = view.querySelector('.simple-studio-main');
@@ -706,15 +699,6 @@ App.HostConsole = {
         }
         return this.PHASE[stepId] || '';
     },
-    updateNext: function () {
-        const main = document.getElementById('console-btn-phase-main');
-        const el = document.getElementById('hc-next');
-        if (!main || !el) return;
-        // 順番を決める前は「第1問 開始」が押せない — その理由だけをボタンのすぐ上に（前は画面の下の方にしか無かった）
-        //   「▼◯◯を押すと…」の案内は、1問の再生の時も出さない（ボタンの名前で分かる 2026-12-20・12-31 持ち主）
-        const S = this.S();
-        el.textContent = document.getElementById('turn-order-setup') && S && !S.isTurnOrderConfirmed ? '先に順番の確定' : '';
-    },
 
     // ---------------------------------------------------------
     // 得点を直す（参加者リスト）・上位3人（スマホ）
@@ -975,7 +959,7 @@ App.HostConsole = {
     // 新しいセットを読み込んだら控えは捨てる
     ['startRoom', 'quickStart', 'quickStartProg'].forEach(n => after(n, function () { H.history = []; H.updateBack(); }));
     after('enterHostMode', function () { H.mount(); setTimeout(() => H.autoMonitor(), 300); });
-    after('updateStudioStatus', function (stepId) { H.mount(); H.updateProgress(stepId); H.updateNext(); H.syncJudge(); H._midOn = false; H.updateMid(stepId); H.watchStatus(); H.syncPts(); setTimeout(() => H.updatePlace(), 300); });
+    after('updateStudioStatus', function (stepId) { H.mount(); H.updateProgress(stepId); H.syncJudge(); H._midOn = false; H.updateMid(stepId); H.watchStatus(); H.syncPts(); setTimeout(() => H.updatePlace(), 300); });
     after('syncNote', function () { H.updateProgress(S.currentStepId); H._midOn = false; H.updateMid(S.currentStepId); });
     after('renderAnswerDesk', function () { H.mount(); H.syncJudge(); H.syncPts(); });
     after('renderUnifiedConsole', function () {

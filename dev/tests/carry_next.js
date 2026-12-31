@@ -1,5 +1,5 @@
 // 確認用: 同じ部屋で次のセットへ（点数を引き継ぐ）— 前のセットの早押しのルール・問題の番号（前の続き）を次のセットで使い、
-//   待合室の「このセット」でルールをその回だけ変えられるか（2026-12-30 持ち主）。番号は選ばせない（2027-01-01 持ち主）
+//   待合室の「配点とルール」でルールをその回だけ変えられるか（2026-12-30 持ち主）。番号は選ばせない（2027-01-01 持ち主）
 const path = require('path'); const fs = require('fs');
 const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
 const APP = 'file://' + path.resolve(__dirname, '../../index.html');
@@ -27,14 +27,18 @@ const check = (name, ok, got) => { console.log(`${ok ? 'OK ' : 'NG '} ${name}${o
     });
     const room = () => h.evaluate(() => window.App.State.currentRoomId);
     const conf = () => h.evaluate(() => { const c = window.App.Data.currentConfig || {}; return { pen: c.buzzPenalty, req: c.buzzRequeue || 'keep', base: c.qNumBase || 0, title: c.periodTitle }; });
-    const rows = () => h.evaluate(() => [...document.querySelectorAll('#host-lobby .hl-set-row')].map(r => r.innerText.replace(/\s+/g, ' ').trim()).join(' / '));
+    // その回だけ変える行は「配点とルール」のシートの中（2027-01-01 持ち主）
+    const openRule = async () => { await h.evaluate(() => document.querySelector('#host-lobby .hl-rule').click()); await h.waitForTimeout(400); };
+    const closeRule = async () => { await h.evaluate(() => document.querySelector('.rc-box .qd-cancel').click()); await h.waitForTimeout(400); };
+    const rows = async () => { await openRule(); const t = await h.evaluate(() => [...document.querySelectorAll('.rc-box .rc-edit')].map(r => r.innerText.replace(/\s+/g, ' ').trim()).join(' / ')); await closeRule(); return t; };
+    const pickRow = async (k) => { await openRule(); await h.evaluate((k) => document.querySelector(`.rc-box .rc-edit [data-k="${k}"]`).click(), k); await h.waitForTimeout(500); };
     const mainBtn = () => h.evaluate(() => (document.getElementById('console-btn-phase-main') || document.getElementById('btn-phase-main')).textContent.trim());
     const pickDialog = async (label) => { await h.waitForTimeout(300); await h.evaluate((l) => { const bt = [...document.querySelectorAll('.qd-ov button')].find(x => x.textContent.trim() === l); if (bt) bt.click(); else console.log('no button', l); }, label); await h.waitForTimeout(500); };
     // 1) 前半: 第1問の後、最後の問題（第10問）まで進んだことにして、同じ部屋で次へ（点数を引き継ぐ）
     await h.evaluate(() => window.App.Dashboard.quick('a')); await h.waitForTimeout(1500);
     await h.evaluate((r) => { window.__fakeDb.ref(`rooms/${r}/players/p1`).set({ name: 'たろう', periodScore: 30, totalScore: 30, isAlive: true }); window.__fakeDb.ref(`rooms/${r}/players/p2`).set({ name: 'はなこ', periodScore: 20, totalScore: 20, isAlive: true }); }, await room());
     await h.waitForTimeout(400);
-    check(`${tag} 最初のセットの待合室に「このセット」`, (await rows()) === '誤答者 答え直しあり / ほかの人 全員押し直し', await rows());
+    check(`${tag} 最初のセットの待合室に、その回だけ変える行`, (await rows()) === '誤答者 答え直しあり / ほかの人 全員押し直し', await rows());
     await h.screenshot({ path: `${OUT}/cn-${tag}-first-lobby.png` });
     await h.evaluate(() => { window.App.State.currentQIndex = 9; });
     h.evaluate((r) => window.App.Studio._goNextSetSameRoom(r, true), await room()); await h.waitForTimeout(800);
@@ -50,25 +54,23 @@ const check = (name, ok, got) => { console.log(`${ok ? 'OK ' : 'NG '} ${name}${o
     check(`${tag} 保存した後半のルールは書き換えない`, await h.evaluate(() => (window.__fakeDb._get('saved_sets/S/b/config') || {}).buzzPenalty === 'otetski'), '');
     await h.screenshot({ path: `${OUT}/cn-${tag}-next-lobby.png` });
     // 2) 待合室で変える
-    await h.evaluate(() => document.querySelector('#host-lobby .hl-set-row[data-k="pen"]').click()); await h.waitForTimeout(500);
+    await pickRow('pen');
     // 選ぶ画面の今の値は薄い金（塗りつぶしは押して進むボタンだけ 2026-12-31 持ち主）
     const soft = await h.evaluate(() => { const c = getComputedStyle(document.querySelector('.qd-ov .qd-now')); return `${c.backgroundColor} ${c.color}`; });
     check(`${tag} 今の値は薄い金の地に金の文字`, /rgba\(201, 162, 74, 0\.1\d\) rgb\(201, 162, 74\)/.test(soft) && !(await h.$('.qd-ov .qd-ok')), soft);
-    await pickDialog('答え直しなし');
+    await pickDialog('答え直しなし'); await closeRule();
     c = await conf();
     check(`${tag} 誤答者を答え直しなしに`, c.pen === 'otetski' && await h.evaluate((r) => (window.__fakeDb._get(`rooms/${r}/config`) || {}).buzzPenalty === 'otetski', await room()), JSON.stringify(c));
-    await h.evaluate(() => document.querySelector('#host-lobby .hl-set-row[data-k="req"]').click()); await h.waitForTimeout(500);
-    await pickDialog('押した順のまま');
+    await pickRow('req');
+    await pickDialog('押した順のまま'); await closeRule();
     check(`${tag} ほかの人を押した順のままに`, (await conf()).req === 'keep', JSON.stringify(await conf()));
-    // 「今回の遊び方」は、待合室で変えたルールの文で開く・行の間は「モニター」の行と同じ
-    const guide = async () => { await h.evaluate(() => document.querySelector('#host-lobby .hl-guide-link:not(.hl-mon):not(.hl-set-row)').click()); await h.waitForTimeout(300); const t = await h.evaluate(() => document.querySelector('.rc-box .rc-body').textContent); await pickDialog('閉じる'); return t; };
-    const g1 = await guide(); check(`${tag} 遊び方: 答え直しなし`, /誤答者答え直しなし/.test(g1) && !/全員押し直し/.test(g1), g1);
-    const gap = await h.evaluate(() => { const g = (a, b) => Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom); const r = document.querySelectorAll('#host-lobby .hl-set-row'); return [g(r[0], r[1]), g(document.querySelector('#host-lobby .hl-seg'), document.querySelector('#host-lobby .hl-mon'))]; });
-    check(`${tag} 行の間は「モニター」の行と同じ`, gap[0] === gap[1], gap.join(','));
+    // 同じシートに、変えたルールがそのまま出る（同じ名前の行を2回出さない）
+    const guide = async () => { await openRule(); const t = await h.evaluate(() => document.querySelector('.rc-box .rc-body').textContent); await closeRule(); return t; };
+    const g1 = await guide(); check(`${tag} 配点とルール: 答え直しなし`, /誤答者答え直しなし/.test(g1) && !/全員押し直し/.test(g1) && g1.split('誤答者').length === 2, g1);
     // 3) 始めると番号が第11問から
-    await h.evaluate(() => document.querySelector('#host-lobby .hl-set-row[data-k="pen"]').click()); await h.waitForTimeout(500);
-    await pickDialog('答え直しあり');
-    const g2 = await guide(); check(`${tag} 遊び方: 答え直しあり`, /誤答者答え直しあり/.test(g2), g2);
+    await pickRow('pen');
+    await pickDialog('答え直しあり'); await closeRule();
+    const g2 = await guide(); check(`${tag} 配点とルール: 答え直しあり`, /誤答者答え直しあり/.test(g2), g2);
     for (let i = 0; i < 6; i++) { const s = await h.evaluate(() => window.App.Studio.currentStepId); if (s === 2) break; await h.evaluate(() => document.getElementById('console-btn-phase-main').click()); await h.waitForTimeout(500); }
     const head = await h.evaluate(() => (document.querySelector('.hc-prog, #hc-prog, [class*="hc-head"]') || {}).innerText || '');
     const lbl = await h.evaluate((r) => window.__fakeDb._get(`rooms/${r}/status/qNumLabel`), await room());
@@ -86,11 +88,11 @@ const check = (name, ok, got) => { console.log(`${ok ? 'OK ' : 'NG '} ${name}${o
     await h.evaluate(() => window.App.Dashboard.quick('b')); await h.waitForTimeout(1800);
     c = await conf();
     check(`${tag} 0点から: 番号は第1問・ルールは保存したもの`, c.base === 0 && c.pen === 'otetski' && c.req === 'keep', JSON.stringify(c));
-    // 5) 早押しでないセットへ引き継ぐ: 番号は続き、「このセット」は出さない
+    // 5) 早押しでないセットへ引き継ぐ: 番号は続き、その回だけ変える行は出さない
     await h.evaluate(() => { window.App.State.currentQIndex = 4; });
     h.evaluate((r) => window.App.Studio._goNextSetSameRoom(r, true), r); await h.waitForTimeout(800);
     await h.evaluate(() => window.App.Dashboard.quick('c')); await h.waitForTimeout(1800);
-    check(`${tag} 択一へ引き継ぎ: 番号は第6問から・「このセット」は出ない`, (await rows()) === '' && (await conf()).base === 5 && /第6問/.test(await mainBtn()) && await h.evaluate(() => !document.querySelector('#host-lobby .hl-set').offsetHeight), await rows() + await mainBtn());
+    check(`${tag} 択一へ引き継ぎ: 番号は第6問から・変える行は出ない`, (await rows()) === '' && (await conf()).base === 5 && /第6問/.test(await mainBtn()), await rows() + await mainBtn());
     await h.screenshot({ path: `${OUT}/cn-${tag}-choice-lobby.png` });
     await ctx.close();
   }

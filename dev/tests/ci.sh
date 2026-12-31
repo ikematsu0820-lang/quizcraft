@@ -83,6 +83,7 @@ run player_correct
 run player_timer
 run player_survival "score: あと2回ミスで脱落"
 run host_lobby
+run lobby_fit "lobby fit ok"
 run host_reveal
 run viewer_reveal
 run rules_tab

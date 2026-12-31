@@ -79,6 +79,7 @@ const SEL = { host: '.tr-f-host' };
     const main = () => ev(`return d.getElementById("btn-phase-main").textContent;`);
     const waitPend = async () => { for (let i = 0; i < 20; i++) { if (await main() === '結果を出す') return true; await p.waitForTimeout(300); } return false; };
     const reveal = async () => { await waitPend(); await ev(`d.getElementById("console-btn-phase-main").click();`); await p.waitForTimeout(900); };
+    await ev(`w.App.RankPick.hbOpenOrder();`); await p.waitForTimeout(500); // 待合室の参加者の右の「順番」で開くシート
     out.push('前=' + await list('#hb-order-setup') + (await ev(`return d.getElementById("turn-order-setup") ? '・確定あり' : '';`)));
     await ev(`d.querySelector('#hb-order-setup .tos-mv[data-i="0"][data-d="1"]').click();`); await p.waitForTimeout(500);
     out.push('▼=' + await list('#hb-order-setup') + (await ev(`return d.getElementById("btn-phase-main").disabled ? '・開始×' : '・開始〇';`)));
