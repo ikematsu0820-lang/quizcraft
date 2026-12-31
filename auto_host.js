@@ -11,6 +11,7 @@ window.App = window.App || {};
 App.AutoHost = {
     active: false,
     // 場面ごとに、次へ進むまでの間（ミリ秒）
+    READY: 2500, // 準備画面を見せる長さ
     WAIT: { 1: 1800, 2: 1500, 4: 3500, 5: 4500, other: 3500 },
     DEFAULT_SEC: 20,
 
@@ -162,7 +163,8 @@ App.AutoHost = {
             const st = this._status || {};
             if (st.step !== 'closed') { this.watchStatus(); return; }
         }
-        let wait = step === 0 ? 300 : (this.WAIT[step] || this.WAIT.other);
+        let wait = step === 0 ? (S._ready ? this.READY : 300) : // 参加の画面 → 準備画面（少し見せる）→ 第1問
+            (this.WAIT[step] || this.WAIT.other);
         // 解説の画面は、読み終わるまで（reveal.js noteMs）
         if (S.noteShowing && S.noteShowing()) wait = window.App.Reveal.noteMs((App.Data.studioQuestions || [])[App.State.currentQIndex]);
         // 「正解したらすぐ次へ」: 正解を見せる段階は短く
