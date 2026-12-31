@@ -105,14 +105,19 @@ App.NumPad = {
 };
 
 // 数字の欄を押した時に、端末のキーボードの代わりに盤を出す
-document.addEventListener('pointerdown', (e) => {
+//   出すのは指を離した時（click）。触れた瞬間に出すと、欄の上から始めたスワイプやスクロールでも盤が開いていた
+const padInput = (e) => {
     const input = e.target && e.target.closest && e.target.closest('input[type="number"]');
-    if (!input || input.disabled || input.dataset.native !== undefined || !App.NumPad.touch()) return;
+    return !input || input.disabled || input.dataset.native !== undefined || !App.NumPad.touch() ? null : input;
+};
+document.addEventListener('pointerdown', (e) => {
+    const input = padInput(e);
+    if (!input) return;
     e.preventDefault(); // フォーカスさせない（キーボードを出さない）
     input.setAttribute('inputmode', 'none');
     input.readOnly = true; // iPhone は読み取り専用の欄ではキーボードを出さない
-    App.NumPad.open(input);
 }, true);
+document.addEventListener('click', (e) => { const input = padInput(e); if (input) App.NumPad.open(input); }, true);
 // 万一フォーカスが入った時もキーボードを閉じる
 document.addEventListener('focusin', (e) => {
     const input = e.target;

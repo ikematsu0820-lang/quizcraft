@@ -1230,7 +1230,7 @@ App.PanelBoard = {
             const pick = !n ? 'leave' : await window.App.Dialog.choose(`追加していないパネル ${n}${unit}`, [
                 { label: swap ? `${n}${unit}に置き換える` : `${n}${unit}を追加`, value: 'put', kind: 'ok' },
                 { label: '書きかけを残して閉じる', value: 'leave', kind: 'danger' },
-                { label: 'やめる', value: null, kind: 'cancel' },
+                { value: null, kind: 'cancel' },
             ]);
             if (pick === 'put') overlay.querySelector('#pb-paste-ok').click();
             else if (pick === 'leave') { close(); window.App.Ui.showToast('書きかけを残しました'); }
@@ -1284,7 +1284,7 @@ App.PanelBoard = {
         if (!II) return;
         const after = (url) => { row._fimg = url || null; this.paintFimg(row); if (done) done(row._fimg); if (II.changed) II.changed(); if (window.App.CreatorDraft) window.App.CreatorDraft.saveSoon(); };
         if (row._fimg) {
-            const v = await window.App.Dialog.choose('', [{ value: 'swap', label: '差し替え' }, { value: 'off', label: '画像を外す', kind: 'danger' }, { value: null, label: 'やめる', kind: 'cancel' }], { list: true });
+            const v = await window.App.Dialog.choose('', [{ value: 'swap', label: '差し替え' }, { value: 'off', label: '画像を外す', kind: 'danger' }, { value: null, kind: 'cancel' }], { list: true });
             if (v === 'off') { after(null); return; }
             if (v !== 'swap') return;
         }
@@ -1914,7 +1914,6 @@ App.PanelBoard = {
             const pb = this._pb;
             const btnMain = document.getElementById('btn-phase-main');
             if (!pb || !btnMain || this.currentStepId !== 2) return;
-            this.disarmCorrect(document.getElementById('console-btn-phase-main')); // 選ぶマス・解答者が変わったら「もう一度押す」はやり直し
             btnMain.classList.remove('action-ready');
             btnMain.classList.add('action-next');
             // 途中で終えるのは目立たせない（主役は盤の操作。前は金色の大きなボタンで、押したくなった 2026-12-20）
@@ -1936,9 +1935,9 @@ App.PanelBoard = {
                 btnMain.textContent = '残りの答えを見せる';
                 btnMain.onclick = () => { pb.revealAll = true; this.clearAnswerTimer(); this.pbPush(); this.renderPanelConsole(); };
             } else if (this.pbCanOpen()) {
-                // ほかの形式の「正解を表示」と同じ名前・同じ2回押し（host_studio.js correctEarly）
+                // ほかの形式の「正解を表示」と同じ名前・同じ確かめ（host_studio.js pressCorrect）
                 btnMain.textContent = this._correctLabel(App.Data.studioQuestions[App.State.currentQIndex]);
-                btnMain.onclick = () => this.pbOpen();
+                btnMain.onclick = this.asCorrect(() => this.pbOpen());
             } else {
                 btnMain.textContent = 'このパネルを終える';
                 btnMain.onclick = () => this.pbEnd();

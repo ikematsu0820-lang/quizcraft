@@ -2,7 +2,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
 // 確認用（スマホ）: 並べ替えの空の項目に番号が付かない・リセット後に次の四角が光る・行の操作は「…」1つ・画面が入る間の下の帯の位置
 const path = require('path');
 (async () => {
-  const b = await chromium.launch();
+  const b = await chromium.launch(require('fs').existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {});
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   await ctx.addInitScript({ path: path.resolve(__dirname, '../fakefb.js') });
   const p = await ctx.newPage();
@@ -18,11 +18,12 @@ const path = require('path');
     window.App.Data.createdQuestions = [{ type: 'sort', q: '並べて', c: ['い', 'ろ', 'は', 'に'], correct: 'ABCD' }];
     M.showList(); await w(300);
     M.slideTo(0); await w(60);
-    // 動いている間、下の帯は見えている下の端に合わせて置く
+    // 動いている間も止まった後も、下の帯は見えている下の端にある（箱をそろえるのは qc_shell.js の ViewMove。全部の形式は slide_hold.js）
     const bar = document.getElementById('cm-edit-bar');
-    const mid = bar.style.bottom === 'auto' && Math.round(bar.getBoundingClientRect().bottom) === window.innerHeight;
+    const low = () => Math.round(bar.getBoundingClientRect().bottom) === window.innerHeight;
+    const mid = low() && M.view().classList.contains('cm-slide-in');
     await w(500);
-    const after = bar.style.top === '' && bar.style.bottom === '';
+    const after = low() && !M.view().classList.contains('cm-slide-in');
     document.querySelector('#ig-wrap .pbg-size-f:last-child .rp-step[data-step="1"]').click(); await w(200);
     const rows = [...document.querySelectorAll('.sort-row')];
     rows[4].querySelector('.sort-rank-box').click(); await w(50);

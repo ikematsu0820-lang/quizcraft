@@ -83,7 +83,11 @@ const home = (p) => p.evaluate(() => ['host-main-menu-view', 'host-login-view'].
         if (!e && await home(p)) break;
         if (!e) { trail.push('戻る手段なし'); await p.screenshot({ path: `${OUT}/way-back-${W0}-${name}.png` }); break; }
         trail.push(e.n); await p.touchscreen.tap(e.x, e.y); await p.waitForTimeout(900);
-        if (await p.$('.qd-ov')) asked = true;
+        if (await p.$('.qd-ov')) {
+          asked = true;
+          // 抜けるか聞く窓の取り消しが「やめる」だと、「モニターをやめる」とも読める（言葉は dialog.js cancelWord）
+          if (await p.evaluate(() => [...document.querySelectorAll('.qd-ov:not(.sh-out) .qd-cancel')].some(x => /やめ/.test(x.textContent)))) bad.push(`${W0} ${name}: 取り消しが「やめる」`);
+        }
       }
       if (!await home(p)) bad.push(`${W0} ${name}: ${trail.join(' → ')}`);
       if (/^(モニター|部屋コードのモニター)$/.test(name) && !asked) bad.push(`${W0} ${name}: 聞かずに抜けた`);

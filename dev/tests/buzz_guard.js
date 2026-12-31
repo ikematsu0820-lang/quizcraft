@@ -1,7 +1,7 @@
 // 確認用: 早押しの出題と正解の押し間違い（2026-12-31 持ち主）
 //   1. 早押しを出す前は問題文を伏せる（下読みで見える）・ボタンの名前と状態の文字
-//   2. 出題中の「正解を表示」は1回では出ない・2回で出る・3秒で戻る・時間切れのあとは1回
-//   3. PC のキー（Enter）も2回・一斉の「先に正解を表示」も2回・一斉のボタンの名前は今まで通り
+//   2. 出題中の「正解を表示」は「正解を表示しますか？」で確かめてから・時間切れのあとは1回（細かい所は correct_ask.js）
+//   3. PC のキー（Enter）・一斉の「先に正解を表示」も同じ・一斉のボタンの名前は今まで通り
 const path = require('path'); const fs = require('fs');
 const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
 const APP = 'file://' + path.resolve(__dirname, '../../index.html');
@@ -42,11 +42,11 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     await p.screenshot({ path: `${OUT}/buzz-guard-${w}-3.png` });
     if (w < 768) await p.click(M); else { await p.evaluate(() => document.activeElement.blur()); await p.keyboard.press('Enter'); }
     await p.waitForTimeout(500);
-    a.push(`1回=${await S(p)}`, await T(p, M));
+    a.push(`1回=${await S(p)}`, await T(p, '.qd-msg'), await T(p, M));
     await p.screenshot({ path: `${OUT}/buzz-guard-${w}-4.png` });
-    await p.waitForTimeout(3000); a.push(`3秒=${await T(p, M)}`);
-    await p.click(M); await p.waitForTimeout(500); await p.click(M); await p.waitForTimeout(400);
-    a.push(`2回=${await S(p)}`);
+    if (w < 768) await p.click('.qd-ok'); else await p.keyboard.press('Enter');
+    await p.waitForTimeout(500);
+    a.push(`表示する=${await S(p)}`);
     // だれかが押したら「解答中」
     out.push(`${w}: ${a.join(' / ')}`);
     await p.close();
@@ -66,9 +66,9 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     await p.click(M); await p.waitForTimeout(1500);
     const E = '#console-btn-open-answers';
     a.push(`金=${await gold(p)}`);
-    await p.click(E); await p.waitForTimeout(500); a.push(`1回=${await S(p)}`, await T(p, E));
+    await p.click(E); await p.waitForTimeout(500); a.push(`1回=${await S(p)}`, await T(p, '.qd-msg'), await T(p, E));
     await p.screenshot({ path: `${OUT}/buzz-guard-early.png` });
-    await p.click(E); await p.waitForTimeout(400); a.push(`2回=${await S(p)}`);
+    await p.click('.qd-ok'); await p.waitForTimeout(400); a.push(`表示する=${await S(p)}`);
     out.push(`一斉: ${a.join(' / ')}`);
     await p.close();
   }
