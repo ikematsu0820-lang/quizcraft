@@ -1,0 +1,28 @@
+# 作業用（dev・main には入れない）: 全部の試験（ci.sh）を8つに分けて同時に
+name: Flowbulk all tests
+on:
+  push:
+    branches: ['claude/audit-flowbulk-all']
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - env:
+          PLAYWRIGHT: playwright
+          SHARD: ${{ matrix.shard }}
+        run: |
+          sed 's/^  n=$((n+1))$/  n=$((n+1)); [ $((n % 8)) -eq "$SHARD" ] || return 0/' dev/tests/ci.sh > dev/tests/ci_part.sh
+          grep -c 'SHARD' dev/tests/ci_part.sh
+          bash dev/tests/ci_part.sh
