@@ -10,7 +10,7 @@
 /* Input Override for Host Specifics（スタート画面の部屋コード .qs-code と、点を直接打つ欄 .qc-num は自前の見た目） */
 input:not(.qs-code):not(.cm-note-in):not(:where(.qc-num)),
 select,
-textarea:not(:where(.cm-note-in)),
+textarea:not(:where(.cm-note-in, .pc-ta)),
 .config-select {
     background: rgba(15, 15, 20, 0.6) !important;
     color: #fff !important;
@@ -33,7 +33,7 @@ textarea:not(:where(.cm-note-in)),
 
 input:not(.qs-code):not(.cm-note-in):not(:where(.qc-num)):focus,
 select:focus,
-textarea:not(:where(.cm-note-in)):focus {
+textarea:not(:where(.cm-note-in, .pc-ta)):focus {
     border-color: var(--color-primary) !important;
     background: rgba(0, 0, 0, 0.6) !important;
     box-shadow: 0 0 10px rgba(201, 162, 74, 0.2);

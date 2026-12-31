@@ -330,6 +330,11 @@ App.PanelBoard = {
     frontNow: function () {
         return ['none', 'a', 'q'].includes(this.front) ? this.front : 'a';
     },
+    // 形の小さな絵（モニターでの見え方）: none・a・q＝1対1の表、board＝ジャンル×点、many＝1対多（開いた所は明るく）
+    formPic: function (k) {
+        const n = k === 'board' || k === 'many' ? 9 : 6;
+        return `<i class="pb-pic pb-pic-${k}" aria-hidden="true"><b></b><s>${Array.from({ length: n }, (_, i) => `<u${k === 'many' && [1, 3, 8].includes(i) ? ' class="o"' : ''}></u>`).join('')}</s></i>`;
+    },
     renderStyleTabs: function (C) {
         document.querySelectorAll('#pb-style-tabs').forEach(el => el.remove());
         const fresh = !(window.App.Data.createdQuestions || []).length && C.editingIndex === null;
@@ -341,24 +346,31 @@ App.PanelBoard = {
         const tabs = document.createElement('div');
         tabs.id = 'pb-style-tabs';
         tabs.className = 'pb-style-tabs';
-        const seg = (id, label, items, cur, key) => `<div class="seg-ctl"${id ? ` id="${id}"` : ''} role="radiogroup" aria-label="${label}">${items.map(([v, t, st]) =>
+        const cv = document.getElementById('creator-view'), slot = document.getElementById('cp-mode-slot');
+        const phone = !!(cv && cv.classList.contains('cm-on'));
+        const seg = (id, label, items, cur, key) => `<div class="${phone ? 'pb-seg' : 'seg-ctl'}"${id ? ` id="${id}"` : ''} role="radiogroup" aria-label="${label}">${items.map(([v, t, st]) =>
             `<button type="button" role="radio" aria-checked="${v === cur}" data-${key}="${v}"${st ? ` data-style="${st}"` : ''} class="${v === cur ? 'on' : ''}">${t}</button>`).join('')}</div>`;
-        // 3段とも名前を左に（形・並べ方・表）、切り替えの左の端をそろえる（2026-12-29 持ち主）
+        // PC: 3段とも名前を左に（形・並べ方・表）、切り替えの左の端をそろえる（2026-12-29 持ち主）
         const row = (k, html) => `<div class="pb-front-row"><span class="pb-front-k">${k}</span>${html}</div>`;
-        tabs.innerHTML = row('形', seg('pb-form-seg', '形', [['one', '1対1'], ['many', '1対多']], form, 'f'))
+        // スマホ: 形はモニターの小さな絵で選び、その下は1段だけ（1対1は表、1対多は答え方）。段の数が変わらないので、下が動かない（2026-12-31 持ち主が案Cを選んだ）
+        //   ジャンル×点は表も答え方も無いので、段の場所だけ空けておく
+        const tile = (k, on, name, attr) => `<button type="button" role="radio" aria-checked="${on}" class="${on ? 'on' : ''}" ${attr}>${this.formPic(k)}<span>${name}</span></button>`;
+        if (phone) tabs.innerHTML = `<div class="pb-pics" id="pb-form-seg" role="radiogroup" aria-label="形">${tile(this.board ? 'a' : this.frontNow(), form === 'one' && !this.board, '1対1', 'data-f="one" data-style="territory"')}${fresh ? tile('board', !!this.board, 'ジャンル×点', 'data-lay="board" data-style="board"') : ''}${tile('many', form === 'many', '1対多', 'data-f="many"')}</div>`
+            + (this.board ? '<div class="pb-pics-gap"></div>' : form === 'many' ? seg('pb-ans-seg', '答え方', [['oral', '口頭'], ['write', '手書き']], this.write ? 'write' : 'oral', 'ans')
+                : seg('pb-front-seg', '表に出すもの', this.FRONTS.map(([v, t]) => [v, v === 'none' ? '表なし' : t]), this.frontNow(), 'front'));
+        else tabs.innerHTML = row('形', seg('pb-form-seg', '形', [['one', '1対1'], ['many', '1対多']], form, 'f'))
             + (form === 'one' && fresh ? row('並べ方', seg('pb-lay-seg', '並べ方', [['grid', 'マス目', 'territory'], ['board', 'ジャンル×点', 'board']], this.board ? 'board' : 'grid', 'lay')) : '')
             + (form === 'one' && !this.board ? row('表', seg('pb-front-seg', '表に出すもの', this.FRONTS, this.frontNow(), 'front')) : '')
             + (form === 'many' ? row('答え方', seg('pb-ans-seg', '答え方', [['oral', '口頭'], ['write', '手書き']], this.write ? 'write' : 'oral', 'ans')) : '');
         // PC は見本の枠の上の切り替えの場所。スマホは書く欄の上（2026-12-29 持ち主）
-        const cv = document.getElementById('creator-view'), slot = document.getElementById('cp-mode-slot');
-        if (cv && !cv.classList.contains('cm-on') && slot) { slot.prepend(tabs); slot.classList.remove('hidden'); }
+        if (!phone && slot) { slot.prepend(tabs); slot.classList.remove('hidden'); }
         else area.parentNode.insertBefore(tabs, area);
         const MT = window.App.ModeTabs;
         // ジャンル×点との行き来は、書きかけがあれば確かめてから（mode_tabs.js）
         const swap = (to, then) => { const go = () => { this.setStyle(C, to); if (then) then(); }; if (MT) MT.guard('panel', this.styleNow(), to, go); else go(); };
         tabs.querySelectorAll('[data-f]').forEach(b => { b.onclick = () => {
             const want = b.dataset.f;
-            if (want === form) return;
+            if (want === form && !this.board) return;
             if (this.board) swap('territory', () => { if (want !== 'one') this.setForm(C, want); });
             else this.setForm(C, want);
         }; });
@@ -384,6 +396,8 @@ App.PanelBoard = {
             if (b.dataset.front === this.frontNow()) return;
             this.front = b.dataset.front;
             tabs.querySelectorAll('[data-front]').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-checked', on); });
+            const pic = tabs.querySelector('.pb-pics [data-f="one"] .pb-pic');
+            if (pic) pic.outerHTML = this.formPic(this.frontNow());
             const list = document.getElementById('pb-list');
             if (list) { this.placeholders(list); this.renderNumGrid(list); }
             try { C.applyDesignToPreview && C.applyDesignToPreview(); } catch (e) { /* noop */ }
@@ -730,12 +744,16 @@ App.PanelBoard = {
             const cls = (a && (this.sayQ || q || lab) ? ' has' : (a || q || lab ? ' part' : '')) + (k === this._nSel ? ' on' : '');
             // マスには表に出す字（1対1 は「表」の切り替えのとおり、1対多は A）。番号は左上に小さく — 作る画面だけの目印（2026-12-29 持ち主）
             const face = this.sayQ ? lab : ({ a: lab, q, none: '' })[this.frontNow()];
-            html += `<button type="button" class="pbg-cell${cls}" data-k="${k}"><b>${k + 1}</b><span>${this.esc(face.slice(0, 24))}</span></button>`;
+            //   スマホ: 表に何も出ないマスは、書いた正解・問題文を薄い字で（書いた字が完了のあと消えて見えない）
+            const under = phone && !face ? a || q || lab : '';
+            html += `<button type="button" class="pbg-cell${cls}${under ? ' under' : ''}" data-k="${k}"><b>${k + 1}</b><span>${this.esc((face || under).slice(0, 24))}</span></button>`;
         }
         grid.innerHTML = html;
         this.fitCells(grid);
         // 「＋」は盤面（グレーの地）の外の下に（2026-12-19 持ち主。前は盤面の中の1マスで、マスと紛れた）
-        let addOut = grid.nextElementSibling && grid.nextElementSibling.classList.contains('pbg-addout') ? grid.nextElementSibling : null;
+        //   スマホは縦×横の行の右の端（2026-12-31 案C）
+        const sizeEl = phone ? grid.parentNode.querySelector('.pbg-size') : null;
+        let addOut = sizeEl ? sizeEl.querySelector('.pbg-addout') : grid.nextElementSibling && grid.nextElementSibling.classList.contains('pbg-addout') ? grid.nextElementSibling : null;
         // 縦×横を決めた盤は、マスが全部埋まったら「＋」を出さない（確認 23）
         if (total === n && sz.auto) {
             if (!addOut) {
@@ -744,7 +762,7 @@ App.PanelBoard = {
                 addOut.className = 'pbg-addout';
                 addOut.setAttribute('aria-label', 'パネルを追加');
                 addOut.textContent = '＋';
-                grid.after(addOut);
+                if (sizeEl) sizeEl.appendChild(addOut); else grid.after(addOut);
             }
             addOut.onclick = () => this.addNumAt(list, list.querySelectorAll('.pb-row').length);
         } else if (addOut) addOut.remove();

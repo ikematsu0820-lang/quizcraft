@@ -1335,13 +1335,6 @@ body.cs-popping { overflow: hidden; }
 /* 画像の行は点の下に1行で（前は点の欄の横に詰めて、狭い画面で点の欄が「画像」の字にかぶった 2026-12-30 持ち主） */
 .csp-blk .csp-fimg { align-items: center; }
 .csp-blk .csp-fimg > span { padding-top: 0; }
-/* 見出しの欄の右の画像のボタン（パネルの見出しの画像） */
-/* 見出し・問題の画像は、欄の右端に重ねる（地なしの灰色の印。欄の幅を削らない 2026-12-30 持ち主: 書きづらい） */
-.csp-fwimg { position: relative; }
-.csp-fwimg > textarea { padding-right: 44px; }
-.csp-fwimg :is(.csp-fimgb, .csp-img) { position: absolute; right: 2px; top: 2px; width: 40px; height: 40px; display: grid; place-items: center; padding: 0; background: none; border: none; border-radius: 8px; color: var(--cs-sub); overflow: hidden; }
-.csp-fwimg :is(.csp-fimgb, .csp-img) svg { width: 20px; height: 20px; }
-.csp-fwimg :is(.csp-fimgb, .csp-img) img { width: 28px; height: 28px; border-radius: 8px; object-fit: cover; }
 /* 点は正解の右に（名前は欄の中の薄い字だけ） */
 .csp-blk .csp-f:has(+ .csp-fpts) { flex: 1 1 0; min-width: 0; }
 .csp-blk .csp-fpts { flex: 0 0 72px; }

@@ -1,0 +1,89 @@
+// 確認用: スマホのパネルの作る画面 — 形はモニターの絵で選び、マスの上に直接書く（panel_cell.js 2026-12-31 持ち主が案Cを選んだ）
+//   ・1対1／ジャンル×点／1対多 を替えても、タイトルも盤も動かない
+//   ・「次へ」で次のマスへ止まらずに進む。最後のマスの次は、空きのある次の面の1つ目。全部書いたら閉じる（点は順番に入れない）
+//   ・変換中の Enter では進まない。マス・面を替えても、書く欄から離れない（キーボードが閉じない）
+//   ・キーボードが出ても（390×450・375×360）、7×7の盤が全部見えて、欄が盤からはみ出さない
+//   ・点は数字の盤の「決定」で次のマスへ
+const path = require('path'); const fs = require('fs');
+const APP = process.env.APP_URL || 'http://127.0.0.1:8765/index.html';
+const FAKEFB = path.resolve(__dirname, '../fakefb.js');
+const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
+(async () => {
+  const b = await chromium.launch(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {});
+  const bad = [];
+  const ng = (ok, t) => { if (!ok) bad.push(t); };
+  const open = async (w, h) => {
+    const ctx = await b.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true });
+    await ctx.addInitScript({ path: FAKEFB });
+    await ctx.route(/gstatic|googleapis\.com\/(?!css)|jsdelivr/, r => r.abort());
+    const p = await ctx.newPage(); p.setDefaultTimeout(6000); p.on('pageerror', e => console.log('ERR', e.message));
+    await p.goto(APP); await p.waitForTimeout(800);
+    await p.evaluate(() => { App.State.currentShowId = 'S'; App.Ui.showView(App.Ui.views.selectType); document.querySelector('#select-type-view .type-select-card[data-type="panel_quiz"]').click(); }); await p.waitForTimeout(900);
+    await p.evaluate(() => [...document.querySelectorAll('button')].find(x => x.offsetParent && ['問題作成', '盤面を作る'].includes(x.textContent.trim()))?.click()); await p.waitForTimeout(700);
+    return p;
+  };
+  const tap = async (p, sel, n = 0) => { await p.locator(sel).nth(n).tap(); await p.waitForTimeout(120); };
+  const size = (p, r, c) => p.evaluate(([r, c]) => { const x = document.getElementById('pbg-rows'), y = document.getElementById('pbg-cols'); x.value = r; y.value = c; y.dispatchEvent(new Event('change')); }, [r, c]);
+  const at = (p) => p.evaluate(() => { const o = document.getElementById('pc-ov'); if (!o) return 'なし'; const a = document.activeElement; return `${o.querySelector('.pc-faces .on').textContent}${o.querySelector('.pc-head b').textContent}${a.matches('#pc-ov textarea.on') ? '' : '・欄の外'}`; });
+  const saved = (p) => p.evaluate(() => App.Creator._readFormDataForPreview().panels.map(x => [x.label, x.pq, x.answer, x.pts].map(v => v ?? '').join('/')).join(' '));
+
+  // ---------- 形を替えても動かない ----------
+  let p = await open(390, 844);
+  const ys = () => p.evaluate(() => [document.getElementById('question-text'), document.querySelector('.pbg-grid')].map(e => Math.round(e.getBoundingClientRect().top)));
+  const pos = {};
+  pos.one = await ys();
+  for (const [k, s] of [['many', '[data-f="many"]'], ['board', '[data-lay="board"]'], ['back', '[data-f="one"]']]) { await tap(p, `#pb-form-seg ${s}`); await p.waitForTimeout(500); pos[k] = await ys(); }
+  ng(pos.one[0] === pos.many[0] && pos.one[1] === pos.many[1] && pos.one[0] === pos.board[0], `動いた ${JSON.stringify(pos)}`);
+  ng(await p.evaluate(() => App.PanelBoard.styleNow() === 'territory' && App.PanelBoard.formNow() === 'one'), '1対1に戻らない');
+  // 表を替えると、絵も替わる
+  await tap(p, '#pb-front-seg [data-front="q"]'); ng(await p.evaluate(() => !!document.querySelector('[data-f="one"] .pb-pic-q')), '絵が替わらない');
+  await tap(p, '#pb-front-seg [data-front="a"]');
+
+  // ---------- 1対1: 次へで続けて書く ----------
+  await size(p, 1, 3); await p.waitForTimeout(400);
+  await tap(p, '.pbg-num .pbg-cell', 0); await p.waitForTimeout(300);
+  ng(await at(p) === '見出し1', `開いた所 ${await at(p)}`);
+  const log = [];
+  for (const f of ['h', 'q', 'a']) for (let i = 1; i <= 3; i++) { log.push(await at(p)); await p.keyboard.type(f + i); await p.keyboard.press('Enter'); await p.waitForTimeout(60); }
+  ng(log.join(' ') === '見出し1 見出し2 見出し3 問題文1 問題文2 問題文3 正解1 正解2 正解3', `順番 ${log.join(' ')}`);
+  ng(await at(p) === 'なし', `書き終わり ${await at(p)}`);
+  ng(await saved(p) === 'h1/q1/a1/ h2/q2/a2/ h3/q3/a3/', `保存 ${await saved(p)}`);
+  // 変換中の Enter・マスと面を替える・点
+  await tap(p, '.pbg-num .pbg-cell', 1); await p.waitForTimeout(300);
+  await p.evaluate(() => document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true, cancelable: true })));
+  const w = [await at(p)];
+  await tap(p, '.pc-cells button', 2); w.push(await at(p));
+  await tap(p, '.pc-faces [data-face="q"]'); w.push(await at(p));
+  ng(w[1] === `${w[0].slice(0, -1)}3` && w[0].endsWith('2') && w[2] === '問題文3', `替える ${w.join(' ')}`);
+  ng(await p.evaluate(() => { const x = document.querySelector('#pc-ov .csp-br'); return getComputedStyle(x).visibility === 'visible'; }), '改行が出ない');
+  await tap(p, '.pc-faces [data-face="a"]'); await tap(p, '.pc-cells button', 0); await tap(p, '.pc-faces [data-face="p"]'); await p.waitForTimeout(500);
+  await tap(p, '#np-ov .np-k[data-k="5"]'); await tap(p, '#np-ov .np-ok'); await p.waitForTimeout(600);
+  const np = await p.evaluate(() => `${document.querySelector('.pc-head b').textContent}${document.getElementById('np-ov') ? '・数字の盤' : ''}`);
+  await p.evaluate(() => App.NumPad.close(false)); await p.waitForTimeout(300);
+  await tap(p, '.pc-done');
+  ng(np === '2・数字の盤' && (await saved(p)).startsWith('h1/q1/a1/5 h2/q2/a2/ '), `点 ${np} ${await saved(p)}`);
+  // 自動の盤: ＋で足して、そこに書く
+  await size(p, '', ''); await p.waitForTimeout(400);
+  await tap(p, '.pbg-size .pbg-addout'); await p.waitForTimeout(300);
+  const added = await p.evaluate(() => document.querySelectorAll('#pb-list .pb-row').length);
+  ng(added === 4, `＋ ${added}`);
+  await p.context().close();
+
+  // ---------- 1対多: 正解から書く・キーボードが出ても盤が全部見える ----------
+  for (const [W, H, K] of [[390, 844, 450], [375, 667, 360]]) {
+    p = await open(W, H);
+    await tap(p, '#pb-form-seg [data-f="many"]'); await p.waitForTimeout(400);
+    await size(p, 7, 7); await p.waitForTimeout(400);
+    await tap(p, '.pbg-num .pbg-cell', 8); await p.waitForTimeout(300);
+    ng(await at(p) === '正解9', `1対多の最初 ${await at(p)}`);
+    await p.setViewportSize({ width: W, height: K }); await p.waitForTimeout(300);
+    for (const k of [0, 6, 42, 48]) {
+      await tap(p, '.pc-cells button', k);
+      const r = await p.evaluate(() => { const R = e => e.getBoundingClientRect(), i = R(document.querySelector('.pc-in')), c = [...document.querySelectorAll('.pc-cells button')].map(R); return { cut: c.filter(x => x.top < 0 || x.bottom > innerHeight + 1).length, h: Math.round(c[0].height), out: i.left < 14 || i.right > innerWidth - 14 || i.bottom > innerHeight || i.top < 90 }; });
+      ng(!r.cut && !r.out && r.h >= 30, `${W}×${K} ${k + 1}番 ${JSON.stringify(r)}`);
+    }
+    await p.context().close();
+  }
+  console.log(bad.length ? `panel cell NG ${bad.join(' | ')}` : 'panel cell ok');
+  await b.close();
+})();

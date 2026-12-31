@@ -71,14 +71,14 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   if (SHOT) await p.screenshot({ path: SHOT.replace('.png', '-panel0.png') });
   await p.evaluate(() => { const r = document.getElementById('pbg-rows'), c = document.getElementById('pbg-cols'); r.value = 5; c.value = 5; c.dispatchEvent(new Event('change')); }); await p.waitForTimeout(500); // 盤の大きさは最初は自動（2026-12-26）— ここは5×5で
   await p.locator('.pbg-num .pbg-cell').nth(6).tap(); await p.waitForTimeout(600);
-  out.push('陣取り:' + await pop(p));
+  // マス目は浮いた表ではなく、盤のままマスの上に書く（panel_cell.js 2026-12-31）。書き方は panel_cell.js の試験で見る
+  out.push('陣取り:' + await pop(p) + '・' + await p.evaluate(() => { const o = document.getElementById('pc-ov'); return `マスの上 ${o.querySelector('.pc-head').textContent.replace(/\s+/g, '').replace('改行完了', '')}（${[...o.querySelectorAll('.pc-faces button')].map(x => x.textContent).join('・')}）${document.activeElement.matches('#pc-ov textarea.on') ? '・ここに書く' : ''}`; }));
   if (SHOT) await p.screenshot({ path: SHOT.replace('.png', '-panel.png') });
-  await fill(p, ['果物', 'りんご', '10'], '野菜');
+  await p.keyboard.type('果物'); await p.keyboard.press('Enter'); await p.keyboard.type('野菜'); await p.waitForTimeout(100);
+  await p.locator('.pc-done').tap(); await p.waitForTimeout(400);
   out.push('マス:' + await cellText(p, '.pbg-num .pbg-cell', 6) + '・次:' + await cellText(p, '.pbg-num .pbg-cell', 7));
   // 盤の下の欄は出さない（浮いた表に同じ中身が出る）
   out.push('下の欄:' + await p.evaluate(() => [...document.querySelectorAll('.pb-row')].some(r => r.offsetParent) ? '見える' : '出ない'));
-  await tab(p, 'ヒントが表'); // 2026-12-26 ジャンル×点はヒントが表の並べ方
-  await p.evaluate(() => document.getElementById('cs-pop') && document.getElementById('cs-pop')._close()); await p.waitForTimeout(300);
   await tab(p, 'ジャンル×点');
   await p.evaluate(() => document.getElementById('cs-pop') && document.getElementById('cs-pop')._close()); await p.waitForTimeout(300);
   const gc = p.locator('.pbg-board .pbg-cell[data-i]');

@@ -1,5 +1,5 @@
 // 確認用: パネルの見出しの画像（2026-12-30 持ち主「見出しの方に入れたい時もある」、5問とも はい）と、問題の画像のボタンを問題の欄の右に
-//   作る画面（スマホの浮く表）・モニター 1920×1080 と 1280×800・司会・解答者のスマホ。最後の1行がまとめ。SHOTDIR を付けると写真も
+//   作る画面（スマホのマスの上に書く画面）・モニター 1920×1080 と 1280×800・司会・解答者のスマホ。最後の1行がまとめ。SHOTDIR を付けると写真も
 const path = require('path'); const fs = require('fs');
 const OUT = path.join(__dirname, 'out', process.env.SHOTDIR || 'x'); fs.mkdirSync(OUT, { recursive: true });
 const APP = 'file://' + path.resolve(__dirname, '../../index.html');
@@ -30,7 +30,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     ];
     return { type: 'multi_oral', q: '冒頭文インディアンポーカー', c: P.map(p => p.answer), correct: P.map(p => p.answer), panel: true, panelQ: true, panelFront: 'a', panels: P, design: { gridRows: 5, gridCols: 2 } };
   };
-  // 作る画面（スマホ）: 浮く表
+  // 作る画面（スマホ）
   {
     const ctx = await b.newContext({ viewport: { width: 393, height: 852 }, isMobile: true, hasTouch: true });
     await ctx.addInitScript({ path: FAKEFB });
@@ -42,23 +42,18 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     await c.evaluate(() => document.querySelector('#select-type-view .type-select-card[data-type="panel_quiz"]').click()); await c.waitForTimeout(400);
     await c.evaluate(() => document.querySelector('#ps-overlay .ps-go')?.click()); await c.waitForTimeout(800);
     await c.evaluate((Q) => window.App.Creator.renderForm(Q.type, Q), Q); await c.waitForTimeout(900);
-    await c.evaluate(() => { const rows = document.querySelectorAll('#pb-list .pb-row'); window.App.CreatorScript.popItem(rows[7] || rows[0]); }); await c.waitForTimeout(900);
-    await c.evaluate(() => { const b = document.querySelectorAll('#cs-pop .csp-blk')[7]; b && b.scrollIntoView({ block: 'start' }); });
-    await c.waitForTimeout(300);
-    await shot(c, { path: `${OUT}/make-pop-8.png` });
-    await c.evaluate(() => { const b = document.querySelectorAll('#cs-pop .csp-blk')[0]; b && b.scrollIntoView({ block: 'start' }); });
-    await c.waitForTimeout(300);
-    await shot(c, { path: `${OUT}/make-pop-1.png` });
-    log.push('作る: ' + await c.evaluate(() => {
-      const blk = document.querySelectorAll('#cs-pop .csp-blk')[7];
-      if (!blk) return '表なし';
-      const num = blk.querySelector('.csp-fnum input'), img = blk.querySelector('.csp-fimg > span');
-      const a = num && num.getBoundingClientRect(), s = img && img.getBoundingClientRect();
-      const over = a && s && s.left < a.right && s.top < a.bottom && s.bottom > a.top;
-      return `画像の字=${!s ? 'なし' : over ? 'かぶる' : 'かぶらない'} 見出しの画像=${blk.querySelector('.csp-fimgb') ? 'あり' : 'なし'}`;
-    }));
+    // マスの上に書く画面（panel_cell.js）: 見出しの面は見出しの画像、問題文の面は問題の画像。画像だけのマスは絵が出る
+    await c.evaluate(() => { const rows = document.querySelectorAll('#pb-list .pb-row'); window.App.CreatorScript.popItem(rows[2]); }); await c.waitForTimeout(700);
+    await shot(c, { path: `${OUT}/make-cell-h.png` });
+    const see = () => c.evaluate(() => `${document.querySelector('.pc-img').hidden ? 'なし' : document.querySelector('.pc-img img') ? '絵' : '印'}（盤の絵${document.querySelectorAll('.pc-cells img').length}）`);
+    const fh = await see();
+    await c.evaluate(() => { const o = window.App.PanelCell; o._f = 'q'; o.go(3); }); await c.waitForTimeout(300);
+    await shot(c, { path: `${OUT}/make-cell-q.png` });
+    const fq = await see();
+    await c.evaluate(() => { const o = window.App.PanelCell; o._f = 'a'; o.go(3); }); await c.waitForTimeout(200);
+    log.push(`作る: 見出し=${fh} 問題文=${fq} 正解=${await see()}`);
     // 閉じて保存の形
-    await c.evaluate(() => document.querySelector('#cs-pop .csp-done')?.click()); await c.waitForTimeout(600);
+    await c.evaluate(() => window.App.PanelCell.close()); await c.waitForTimeout(400);
     log.push('保存: ' + await c.evaluate(() => { const q = { type: 'multi_oral' }; try { window.App.PanelBoard.fillData(q); } catch (e) { return 'エラー ' + e.message; } return (q.panels || []).map((p, i) => p.fimg ? i + 1 : '').filter(Boolean).join(',') || 'なし'; }));
     await ctx.close();
   }

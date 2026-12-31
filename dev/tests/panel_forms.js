@@ -36,7 +36,7 @@ const SAY = ['トヨタ', 'ソニー', 'ホンダ', '日立', 'ユニクロ', '�
     await c.screenshot({ path: `${OUT}/pf-make-2.png` });
     out.push(`表: ${await tabs()} 保存=${await c.evaluate(() => App.Creator._readFormDataForPreview().panelFront)}`);
     await c.evaluate(() => document.querySelector('#pb-front-seg [data-front="a"]').click()); await c.waitForTimeout(400);
-    await c.evaluate(() => document.querySelector('#pb-lay-seg [data-lay="board"]').click()); await c.waitForTimeout(800);
+    await c.evaluate(() => document.querySelector('#pb-form-seg [data-lay="board"]').click()); await c.waitForTimeout(800);
     out.push(`ジャンル: ${await tabs()} board=${await c.evaluate(() => !!App.PanelBoard.board)}`);
     await c.evaluate(() => document.querySelector('#pb-form-seg [data-f="many"]').click()); await c.waitForTimeout(800);
     out.push(`開ける: ${await tabs()} 保存=${await c.evaluate(() => App.Creator._readFormDataForPreview().panelSay)} ${await conf()}`);
