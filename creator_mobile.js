@@ -878,7 +878,8 @@ App.CreatorMobile = {
         const loss = RE ? RE.wrongLoss(conf, {}) : 0;
         let wrong = conf.mode === 'buzz' ? (conf.buzzWrongAction === 'end' ? '終了' : '続行')
             : conf.mode === 'turn' ? ((RE ? RE.turnWrongNext(conf, ((window.App.Data.createdQuestions || [])[0] || {}).type) : conf.turnWrongAction === 'next') ? '次の人へ' : '終了') : '減点';
-        if (loss > 0) wrong += `・−${loss}点`;
+        if (RE && RE.hasRankLoss(conf) && !['survival', 'timerace'].includes(conf.gameType)) wrong += `・1位 −${RE.rankLoss(conf, 0)}点`;
+        else if (loss > 0) wrong += `・−${loss}点`;
         rows.push({ key: 'wrong', label: '誤答時', value: wrong });
         const WIN = {
             score: '得点制',
