@@ -615,7 +615,7 @@ window.App.Creator = {
                 this.oxMode = false;
                 const names = document.createElement('div');
                 names.className = 'two-names';
-                names.innerHTML = ['左のグループ', '右のグループ'].map((t, i) => `<input type="text" id="two-side-${i}" class="two-name fl-${window.App.Flow.KEYS[i]}" placeholder="${t}" aria-label="${t}">`).join('');
+                names.innerHTML = ['左のグループ', '右のグループ'].map((t, i) => `<label class="two-name fl-${window.App.Flow.KEYS[i]}"><i></i><input type="text" id="two-side-${i}" placeholder="${t}" aria-label="${t}"></label>`).join('');
                 container.appendChild(names);
                 names.querySelectorAll('input').forEach((el, i) => { el.value = String(((data && data.sides) || [])[i] || ''); el.oninput = () => this.paintTwo(); });
             }

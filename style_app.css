@@ -1439,9 +1439,11 @@ body.cs-popping { overflow: hidden; }
 
 /* 流れる2択を書く欄 — グループの名前2つと、言葉ごとの左右の切り替え（色は解答者のボタンと同じ青・赤） */
 .two-names { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
-#creator-view .two-name { width: 100%; min-height: 44px; margin: 0; box-sizing: border-box; padding: 0 14px; border: 0; border-radius: 8px; background: var(--qc-s2, #1f1f24); color: var(--qc-text, #f4f4f5); font-size: var(--fs-md); text-align: left; }
-#creator-view .two-name.fl-blue { background: rgba(47, 111, 237, 0.24); }
-#creator-view .two-name.fl-red { background: rgba(229, 56, 79, 0.24); }
+.two-name { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.two-name i { flex: none; width: 14px; height: 14px; border-radius: 4px; }
+#creator-view .two-name input { flex: 1; min-width: 0; min-height: 44px; margin: 0; box-sizing: border-box; }
+.two-name.fl-blue i { background: #2f6fed; }
+.two-name.fl-red i { background: #e5384f; }
 #creator-view .two-pick { flex: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; width: 44%; max-width: 240px; margin-left: 8px; border-radius: 8px; background: var(--qc-bg, #0d0d10); }
 #creator-view .two-pick button { min-width: 0; min-height: 34px; margin: 0; padding: 0 6px; overflow: hidden; border: 0; border-radius: 8px; background: transparent; color: var(--qc-sub, #8b8b95); font-size: var(--fs-sm); font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
 #creator-view .two-pick .fl-blue.on { background: #2f6fed; color: #fff; }
