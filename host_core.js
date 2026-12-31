@@ -1746,7 +1746,20 @@ window.App.Dashboard = {
         const sameRoom = reuse ? String(reuse).replace(/[<>&"']/g, '') : '';
         // 未完成の問題があるセットは、スタート・リハーサルを出さず「直す」だけ（前は押せてから止められた 2026-12-24 確認 9）
         const badN = isSet && window.App.QuizCheck ? window.App.QuizCheck.incompleteIn(data.questions || []).length : 0;
-        const first = sameRoom ? 'im-start' : 'im-row'; // 押す物が1つだけの時は金のまま
+        // 行の並びはここ1か所: 遊ぶ／直す／しまう・渡す／消す。間は細い線（2027-01-01 持ち主 はい。試験 set_menu）
+        const row = (icon, name, act, o = {}) => `<button type="button" class="im-row${o.danger ? ' im-danger' : ''}" onclick="${act}">${I(icon)}<span>${name}</span>${o.note ? `<small class="im-note">${o.note}</small>` : ''}</button>`;
+        const pub = isSet && window.App.PublicSets && !window.__isTrial;
+        const groups = [
+            badN ? [row('pencil', `未完成${badN}問を直す`, `${editAction}; ${close}`)]
+                : [row('play', 'スタート', `${startAction}; ${close}`), row('flask', 'リハーサル', `${testAction}; ${close}`)],
+            [row('pencil', '編集する', `${editAction}; ${close}`),
+                row('type', '名前を変える', `${close}; window.App.Dashboard.renameItem('${key}', '${type}')`)],
+            [row('copy', '複製する', `${copyAction}; ${close}`),
+                isSet && row('folder', 'フォルダに入れる', `${close}; window.App.Dashboard.pickFolder('${key}')`, { note: this.esc(this._leaf(data.folder)) }),
+                pub && data.isPublic && row('globe', '公開をやめる', `window.App.PublicSets.unpublish('${key}').then(() => window.App.Dashboard.loadItems()); ${close}`, { note: '公開中' }),
+                pub && !data.isPublic && window.App.PublicSets.kindOk(data) && row('globe', '公開する', `${close}; window.App.PublicSets.publish('${key}').then(ok => ok && window.App.Dashboard.loadItems())`)],
+            [row('trash', '削除する', `${delAction}; ${close}`, { danger: true })],
+        ];
         const html = `
             <div id="item-menu-modal" class="im-ov">
                 <div class="im-box" role="dialog" aria-label="${title}">
@@ -1754,22 +1767,9 @@ window.App.Dashboard = {
                         <div class="im-title-wrap"><div class="im-title">${title}</div><div class="im-kind">${kind}</div></div>
                         <button type="button" class="im-close" onclick="${close}" aria-label="閉じる">${window.App.Icons.svg('wrong', 18)}</button>
                     </div>
-                    ${badN ? `<button type="button" class="${first}" onclick="${editAction}; ${close}">${I('pencil')}<span>未完成${badN}問を直す</span></button>`
-                        : `<button type="button" class="${first}" onclick="${startAction}; ${close}">${I('play')}<span>スタート</span></button>`}
-                    ${sameRoom ? '' : `
-                    <div class="im-list">
-                        ${badN ? '' : `<button type="button" class="im-row" onclick="${testAction}; ${close}">${I('flask')}<span>リハーサル</span></button>`}
-                        <button type="button" class="im-row" onclick="${editAction}; ${close}">${I('pencil')}<span>編集する</span></button>
-                        <button type="button" class="im-row" onclick="${copyAction}; ${close}">${I('copy')}<span>複製する</span></button>
-                        <button type="button" class="im-row" onclick="${close}; window.App.Dashboard.renameItem('${key}', '${type}')">${I('type')}<span>名前を変える</span></button>
-                        ${isSet ? `<button type="button" class="im-row" onclick="${close}; window.App.Dashboard.pickFolder('${key}')">${I('folder')}<span>フォルダに入れる</span>${data.folder ? `<small class="im-note">今「${this.esc(this._leaf(data.folder))}」</small>` : ''}</button>` : ''}
-                        ${isSet && window.App.PublicSets && !window.__isTrial ? (data.isPublic
-                            ? `<button type="button" class="im-row" onclick="window.App.PublicSets.unpublish('${key}').then(() => window.App.Dashboard.loadItems()); ${close}">${I('globe')}<span>公開をやめる</span><small class="im-note">公開中</small></button>`
-                            : (window.App.PublicSets.kindOk(data)
-                                ? `<button type="button" class="im-row" onclick="${close}; window.App.PublicSets.publish('${key}').then(ok => ok && window.App.Dashboard.loadItems())">${I('globe')}<span>公開する</span></button>`
-                                : '')) : ''}
-                        <button type="button" class="im-row im-danger" onclick="${delAction}; ${close}">${I('trash')}<span>削除する</span></button>
-                    </div>`}
+                    ${sameRoom ? (badN ? `<button type="button" class="im-start" onclick="${editAction}; ${close}">${I('pencil')}<span>未完成${badN}問を直す</span></button>`
+                        : `<button type="button" class="im-start" onclick="${startAction}; ${close}">${I('play')}<span>スタート</span></button>`) : `
+                    <div class="im-list">${groups.map(g => g.filter(Boolean)).filter(g => g.length).map(g => `<div class="im-group">${g.join('')}</div>`).join('')}</div>`}
                 </div>
             </div>
         `;
