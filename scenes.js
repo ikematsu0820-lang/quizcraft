@@ -116,7 +116,8 @@ App.Scenes = {
         taken: (l) => ({ takenChoices: l.map(x => x.k), takenBy: Object.fromEntries(l.map(x => [x.k, x.name])) }),
         // 自動の判定（autoJudge）の後。wins … 早い順（または点の多い順）[{ name, ms, out }]、payout … 予想の倍率 [{k,x}]
         judged: (wins, payout) => ({ speedRanking: wins.slice(0, 10).map((w, i) => ({ name: w.name || '---', ms: w.ms ?? null, rank: w.rank || i + 1, out: w.out || null })), rpPayout: payout && payout.length ? payout : null }),
-        title: (o) => ({ step: 'standby', qIndex: o.i, programTitle: o.title, switching: null, turnIndex: App.Scenes.turnIndex(o.conf, o.turn) }),
+        // ready … 準備画面（参加の QR なし）。無ければ参加の画面 — 決めるのは司会者の端末だけ（host_studio.js _ready）
+        title: (o) => ({ step: 'standby', qIndex: o.i, programTitle: o.title, ready: o.ready ? true : null, switching: null, turnIndex: App.Scenes.turnIndex(o.conf, o.turn) }),
         bridge: (o) => {
             const bet = App.Scenes.betting(o.conf, o.qs);
             return {
@@ -301,7 +302,7 @@ App.Scenes = {
         if (conf.mode === 'solo') put(S.st.soloLives(S.soloLife(conf)));
         if (S.isTerritory(conf)) put({ tp: App.Territory.payload(App.Territory.newBoard(o.qs, conf)) });
         order.forEach((n) => {
-            if (n === 0) add('title', 'タイトル', 'wait', S.st.title(c));
+            if (n === 0) add('title', 'タイトル', 'wait', S.st.title({ ...c, ready: true }));
             if (n === 1) add('bridge', '第○問', 'wait', S.st.bridge(c));
             if (n === 2) {
                 if (S.isTerritory(conf)) { S.territoryScenes(c, add); return; }

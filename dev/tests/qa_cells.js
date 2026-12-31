@@ -173,7 +173,7 @@ const seed = () => {
     // 問題を選ぶ行とセットを選ぶ行は同じ見え方
     await E(seed);
     await E(() => { App.Dashboard.setsData = null; App.Dashboard._folder = ''; App.Dashboard.openSavedItems(); }); await W8(500);
-    const pickLook = async () => { await click('#dash-sort .sp-pick'); await E(() => document.querySelector('#dash-set-list .dash-list-item').click()); await W8(400); const v = await look('#dash-set-list .sp-sel', '#dash-set-list .dash-list-item:not(.sp-sel)'); await click('#dash-sort .sp-pick'); return v; };
+    const pickLook = async () => { await click('#saved-items-view .sp-pick'); await E(() => document.querySelector('#dash-set-list .dash-list-item').click()); await W8(400); const v = await look('#dash-set-list .sp-sel', '#dash-set-list .dash-list-item:not(.sp-sel)'); await click('#saved-items-view .sp-pick'); return v; };
     const his = await pickLook(); ok('問題を選ぶ行はセットを選ぶ行と同じ見え方', JSON.stringify(mine) === JSON.stringify(his), JSON.stringify([mine, his]));
     await ctx.close();
     return out;
