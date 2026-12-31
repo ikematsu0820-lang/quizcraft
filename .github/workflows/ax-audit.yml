@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        t: [versus_rules, ax_shots, rule_card, near_pin, scene_match]
+        t: [versus_rules, near_reveal, near_minus, scene_match, host_pts]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v4
