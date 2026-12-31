@@ -99,6 +99,7 @@
     height: 40px; margin: 0; padding: 0 12px 0 16px; background: var(--qc-s1);
 }
 #host-control-view .hc-clock.hidden { display: none; }
+#host-control-view .hc-clock.is-seat { visibility: hidden; }
 #host-control-view .hc-clock-main, #host-control-view .hc-clock-ans {
     display: flex; align-items: center; gap: 10px; min-width: 0; padding: 0; border: none; border-radius: 0; background: none;
 }

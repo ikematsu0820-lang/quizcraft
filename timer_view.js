@@ -123,7 +123,7 @@ App.TimerView = {
             const sec = Math.ceil(remain / 1000);
             chip.innerHTML = `<span class="tv-answer-label">${label || '解答'}</span><b>${sec}</b><span class="tv-answer-unit">秒</span>`;
             chip.classList.toggle('tv-answer-warn', sec <= 3);
-            if (remain <= 0 && chip._iv) { clearInterval(chip._iv); chip._iv = null; }
+            if ((remain <= 0 || !chip.isConnected) && chip._iv) { clearInterval(chip._iv); chip._iv = null; }
         };
         tick();
         chip._iv = setInterval(tick, 200);

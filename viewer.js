@@ -570,11 +570,13 @@ window.App.Viewer = {
         let chip = document.getElementById('viewer-answerer-chip');
         // 順番・指名（リレーも）でも、今だれの番かを大きく（右下の小さな時計だけだった — テスター70・95）
         const live = ['buzz', 'turn', 'nominate'].includes(mode) && name && ['question', 'answering', 'reveal_q', 'closed'].includes(st.step);
-        if (!live) { chip?.remove(); stage.classList.remove('vc-chip'); return; }
-        const esc = (v) => String(v).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
         // 多答・カードは盤が画面いっぱいなので、名前の帯は出さず右下の札だけ（前は帯が盤の最後の行に重なった 2026-12-28 持ち主）
-        const bq = (this.questions || [])[st.qIndex] || {};
+        //   札の分の下の余白は、解答権のあるセットでは札が無い間も空けておく（出るたびに盤が縮んでいた 2027-01-01 持ち主 はい。高さは style_viewer.css の --vchip-h）
+        const bq = (this.questions || [])[st && st.qIndex] || {};
         const board = /^(multi|ranking)/.test(bq.type || '') || (bq.type === 'choice' && (bq.mode === 'dobon' || bq.mode === 'multi' || bq.multi || mode === 'dobon'));
+        stage.classList.toggle('vc-chip', board && ['buzz', 'turn', 'nominate'].includes(mode));
+        if (!live) { chip?.remove(); return; }
+        const esc = (v) => String(v).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
         if (board) stage.querySelectorAll('.vw-buzz').forEach(e => e.remove());
         else if (!prev || prev.currentAnswerer !== st.currentAnswerer) {
             stage.querySelectorAll('.vw-buzz').forEach(e => e.remove());
@@ -593,10 +595,7 @@ window.App.Viewer = {
         chip.classList.toggle('vw-chip-big', /^free/.test(q.type || ''));
         const cc = this.playerColor(st.currentAnswerer, name);
         if (cc) chip.style.setProperty('--pc', cc); else chip.style.removeProperty('--pc');
-        chip.innerHTML = `<span>解答中</span><b>${esc(name)}</b>`;
-        // 多答・カードの盤は、札の高さの分だけ下を空ける（前は右下の札が盤の最後の行の枠に重なった 2026-12-29 朝）
-        stage.classList.toggle('vc-chip', board);
-        if (board) stage.style.setProperty('--vchip-h', `${chip.offsetHeight}px`);
+        chip.innerHTML = `<span>解答中</span><i></i><b>${esc(name)}</b>`;
     },
 
     // 連想のヒント自動: 次のヒントまでの残り（host_studio.js _hintAuto が status.hintNextAt を書く — テスター79）

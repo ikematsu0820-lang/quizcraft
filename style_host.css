@@ -391,8 +391,8 @@ select option {
     max-height: none;
     overflow: visible;
 }
-/* 削除のあとの「元に戻す」の帯（.sv-undo）が出ている間だけ、一番下の行が隠れない余白 */
-body:has(> #sv-undo:not(.hidden)) #saved-items-view > .view-body { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+/* 削除のあとの「元に戻す」の帯（.sv-undo）で、一番下の行が隠れない余白（帯が消えても開き直すまで残す host_core.js） */
+#saved-items-view.sv-tail > .view-body { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
 
 /* Scrollbar Styling */
 .scroll-list::-webkit-scrollbar {
@@ -3399,9 +3399,12 @@ input:checked+.pro-slider:before {
 /* Ensure views have space for the flow-nav
    司会者の画面は除く — 下の余白の上で進行のボタンの帯が止まり、帯の下に黒い帯が残っていた（2026-12-19 試した人）
    一覧の5つの画面（.view-fixed）も除く — 中身が収まるのに、この余白の分だけ画面が動いてかくついていた（2026-12-31 持ち主の録画）
-   PCの作る画面（cp-on）も除く — 3列が画面の高さぴったりなので、この余白の分だけ下にずれて黒い余白が出ていた（F7・F14） */
+   PCの作る画面（cp-on）も除く — 3列が画面の高さぴったりなので、この余白の分だけ下にずれて黒い余白が出ていた（F7・F14）
+   スマホの問題一覧（cs-on）・ログイン・解答者は --view-foot を小さく — 1問しかなくても一覧が上へ動いて隠れ、小さいスマホの手書きは「送信」が下に切れた（2027-01-01 持ち主 はい） */
+body.cs-on #creator-view, .landing-view { --view-foot: 0px; }
+#player-game-view { --view-foot: calc(16px + env(safe-area-inset-bottom, 0px)); }
 .view:not(#host-control-view, .view-fixed):not(#creator-view.cp-on) {
-    padding-bottom: var(--view-foot, 110px) !important; /* 下の余白がいらない場面は --view-foot で（横向きの1対多 style_player.css） */
+    padding-bottom: var(--view-foot, 110px) !important; /* 下の余白がいらない場面は --view-foot で（下と、横向きの1対多 style_player.css） */
 }
 /* モニターには下の余白を付けない（16:9の舞台が上に寄り、16:10の画面で下にだけ黒い帯が出ていた 2026-12-28 持ち主） */
 #viewer-main-view.view:not(#host-control-view):not(#creator-view.cp-on) { padding-bottom: 0 !important; }
@@ -5771,10 +5774,10 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
 
 /* 保存したセットのフォルダ（host_core.js runFilter・_folderHead）— 一番上にフォルダの行、押すと中に入る */
 #saved-items-view .dash-sec { padding: 16px 4px 6px; color: #8b8b95; font-size: var(--fs-sm); }
-#saved-items-view .dash-folder { display: flex; flex: none; box-sizing: border-box; width: 100%; padding: 14px 4px; border-bottom: 1px solid #1f1f25; border-radius: var(--r-ctl, 8px); cursor: pointer; }
+#saved-items-view .dash-folder { display: flex; flex: none; box-sizing: border-box; width: 100%; padding: 14px 4px; border-bottom: 1px solid #1f1f25; cursor: pointer; }
 #saved-items-view .dash-folder .item-slide { gap: 12px; padding: 0; background: none; border: none; color: #fff; font: inherit; font-size: var(--fs-md); text-align: left; cursor: pointer; }
 #saved-items-view .dash-folder:active { background: #16161a; }
-#saved-items-view .dash-folder svg:first-child { flex: 0 0 auto; color: #c9a24a; }
+#saved-items-view .dash-folder .item-slide > svg:first-child { flex: 0 0 auto; color: #c9a24a; }
 #saved-items-view .dash-folder .df-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #saved-items-view .dash-folder small { color: #8b8b95; font-size: var(--fs-sm); }
 #dash-folder-bar { display: flex; gap: 16px; padding: 4px 4px 8px; }
@@ -5808,7 +5811,7 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
 #dash-new-set { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 4px; background: none; border: none; border-bottom: 1px solid var(--qc-s2); color: var(--qc-text); font: inherit; font-size: var(--fs-md); text-align: left; cursor: pointer; }
 #dash-new-set:active { background: var(--qc-s1); }
 #dash-new-set[hidden] { display: none; }
-#dash-new-set svg:first-child { flex: 0 0 auto; color: var(--qc-accent); }
+#dash-new-set > svg:first-child { flex: 0 0 auto; color: var(--qc-accent); }
 #dash-new-set .df-name { flex: 1; min-width: 0; }
 #dash-folder-bar[hidden] { display: none; }
 .dash-pick .dp-list { max-height: 50vh; overflow: auto; margin: 4px -4px 0; }

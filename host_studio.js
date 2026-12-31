@@ -208,7 +208,7 @@ App.Studio = {
             // 同じ部屋で次のセットへ: 次のセットが届くまでは「切り替え中」のまま（前は状態を丸ごと書き直して題名が消え、
             //   モニターの待機画面が数秒「QuizCraft」になった 2026-12-29 朝）
             roomData.status.switching = true;
-            roomData.status.programTitle = '次のクイズを準備しています';
+            roomData.status.programTitle = '次のクイズ';
             // Update existing room, preserve players
             //   「同じ部屋で次へ」で「0点から始める」を選んだ時は、参加者は残して点数・脱落などを消す
             const resetScores = !!App.State.reuseResetScores;
@@ -2435,7 +2435,7 @@ App.Studio = {
             if (buzz) this.CARRY_BUZZ_KEYS.forEach(k => { if (pc[k] !== undefined) buzz[k] = pc[k]; });
             App.State.carryNext = carry ? { qNumBase: (Number(pc.qNumBase) || 0) + (App.State.currentQIndex || 0) + 1, buzz } : null;
         }
-        // 出題の途中の時計・解答権を片づけ、解答者の画面は「次のクイズを準備しています」の待機に
+        // 出題の途中の時計・解答権を片づけ、解答者の画面は「次のクイズ」の待機に
         try { this.clearTimeLimit(); this.clearAnswerTimer(); } catch (e) { /* noop */ }
         // パネルのボード・数字予想の表示も片づける（前は次のセットの画面の下に、前のボードが残っていた）
         try { this._pb = null; this.renderPanelConsole(); if (this._ng) { this._ng = null; this.renderNumGameConsole(); } } catch (e) { /* noop */ }
@@ -2444,7 +2444,7 @@ App.Studio = {
         if (currentCode) window.db.ref(`rooms/${currentCode}/players`).once('value', snap => {
             snap.forEach(p => { if (p.val()) p.ref.update({ lastAnswer: null, lastResult: null, buzzTime: null, answerTime: null, winRank: null, lastGain: null, lastLoss: null, partialHits: null, multiHits: null }); });
         });
-        if (currentCode) window.db.ref(`rooms/${currentCode}/status`).update({ step: 'standby', qIndex: 0, currentAnswerer: null, currentAnswererName: null, isBuzzActive: false, programTitle: '次のクイズを準備しています', switching: true, pb: null, ng: null, tp: null, timer: null, answerTimer: null }); // switching: 次のセットが届くまで、モニターは前のセットの題名・色で待たない（2026-12-25 朝）
+        if (currentCode) window.db.ref(`rooms/${currentCode}/status`).update({ step: 'standby', qIndex: 0, currentAnswerer: null, currentAnswererName: null, isBuzzActive: false, programTitle: '次のクイズ', switching: true, pb: null, ng: null, tp: null, timer: null, answerTimer: null }); // switching: 次のセットが届くまで、モニターは前のセットの題名・色で待たない（2026-12-25 朝）
         // Reuse Room: Store ID and go to selection
         //   currentRoomId を空にして、次に「問題を出す」を開いた時に必ず出題の準備からやり直す
         //   （残っていると前の出題の画面のまま開き、陣取りの続きなどが始まっていた）

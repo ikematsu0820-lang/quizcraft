@@ -71,8 +71,8 @@ async function newSet(p) {
 
   // ---- 新しいセット（スマホ）: 最初からある音で始まる。前の標準（早押しは電気ベル）は使わない ----
   await newSet(p);
-  const d0 = await p.evaluate(() => ({ own: window.App.Data.currentDesign.sndOwn, buzz: window.App.Sound.resolve(window.App.Data.currentDesign, 'seBuzz').v }));
-  check('new set own', d0.own === 1 && d0.buzz === '@b:chime', JSON.stringify(d0));
+  const d0 = await p.evaluate(() => ({ own: window.App.Data.currentDesign.sndOwn, buzz: window.App.Sound.resolve(window.App.Data.currentDesign, 'seBuzz').v, tick: window.App.Sound.resolve(window.App.Data.currentDesign, 'seTick').v, up: window.App.Sound.resolve(window.App.Data.currentDesign, 'seTimeUp').v }));
+  check('new set own', d0.own === 1 && d0.buzz === '@b:chime' && d0.tick === '@b:kachi' && d0.up === '@b:longbuzz', JSON.stringify(d0));
   await p.evaluate(() => window.App.CreatorMobile.openSheet('menu')); await p.waitForTimeout(300);
   const fxRow = await p.evaluate(() => document.querySelector('#cm-sheet-menu [data-set-key="fx"]')?.textContent.replace(/\s+/g, ' ').trim());
   check('summary row', /最初からある音/.test(fxRow || ''), fxRow);

@@ -1043,6 +1043,18 @@ function updateSpeedBadge(st, p) {
     badge.innerHTML = `<span class="pl-chip">${PL.ic('watch', 15)}<b>${sec}</b>秒</span>${p.lastCorrectRank ? `<span class="pl-chip is-gold">${PL.ic('trophy', 15)}${p.lastCorrectRank}位</span>` : ''}`;
 }
 
+// 自分が答える番の持ち時間（あと◯秒）。置く所は1つ: 問題の時計の帯があれば帯の中、パネルの「あなたの番」が出ていればその中、どちらも無ければ右上
+//   （右上に重ねると、帯の秒数が透け、パネルでは盤に乗って読みにくかった）
+function renderAnswerClock(st) {
+    if (!(window.App && window.App.TimerView)) return;
+    const at = st.answerTimer && st.answerTimer.pid === myPlayerId && ['question', 'answering', 'reveal_q'].includes(st.step) ? st.answerTimer : null;
+    const tdisp = document.getElementById('answer-timer-disp');
+    const band = at && tdisp && tdisp.classList.contains('pl-clock-wrap') && !tdisp.classList.contains('hidden') ? tdisp : null;
+    const home = band || document.querySelector('#player-panelboard:not(.hidden) .pbp-status.mine') || document.getElementById('player-game-view');
+    document.querySelectorAll('#player-game-view .tv-answer-chip').forEach(c => { if (c.parentElement !== home) { if (c._iv) clearInterval(c._iv); c.remove(); } });
+    window.App.TimerView.answerChip(home, at, at && at.personal ? '持ち時間' : 'あと', () => Date.now() + _serverTimeOffset);
+}
+
 function updateUI() {
     const st = localStatus;
     // カードのセーフを大きく見せる間が終わったら、次の人の番の画面（カード・解答中の札）に描き直す
@@ -1126,16 +1138,7 @@ function updateUI() {
             if (body) body.textContent = '';
         }
     }
-    // 自分が答える番の持ち時間
-    if (window.App && window.App.TimerView) {
-        const at = st.answerTimer && st.answerTimer.pid === myPlayerId && ['question', 'answering', 'reveal_q'].includes(st.step) ? st.answerTimer : null;
-        // 問題の時計の帯がある時は、帯の場所に「あと◯秒」を出す（右上に重ねると帯の秒数が透けていた）
-        const tdisp = document.getElementById('answer-timer-disp');
-        const inBand = at && tdisp && tdisp.classList.contains('pl-clock-wrap') && !tdisp.classList.contains('hidden');
-        const other = document.querySelector(inBand ? '#player-game-view > .tv-answer-chip' : '#answer-timer-disp > .tv-answer-chip');
-        if (other) { if (other._iv) clearInterval(other._iv); other.remove(); }
-        window.App.TimerView.answerChip(inBand ? tdisp : document.getElementById('player-game-view'), at, at && at.personal ? '持ち時間' : 'あと', () => Date.now() + _serverTimeOffset);
-    }
+    renderAnswerClock(st);
 
     // 点の欄はいつも renderScoreHeader で書く（サバイバルは点の欄を「あと◯回ミスで脱落」に置き換えていて、
     // ここで点の欄に書こうとしてエラーで止まり、解答者のスマホが「始まるまで」から進まなかった）
@@ -3426,7 +3429,7 @@ function createHandwritingCanvas() {
     const canvas = document.createElement('canvas');
     canvas.className = 'hw-canvas';
     canvas.height = CANVAS_H;
-    canvas.style.cssText = `display:block; width:100%; height:${CANVAS_H}px; background:#fff; touch-action:none; cursor:crosshair;`; // 枠と角はCSS（style_player.css .hw-canvas）
+    canvas.style.cssText = `display:block; width:100%; height:var(--hw-h, ${CANVAS_H}px); background:#fff; touch-action:none; cursor:crosshair;`; // 枠と角はCSS（style_player.css .hw-canvas）
     wrap.appendChild(canvas);
 
     const clearBtn = document.createElement('button');

@@ -145,10 +145,13 @@ App.Flow = {
             if (key === lastKey) return;
             lastKey = key;
             let html = `<div class="fl-count">${pos.i < 0 ? `全${n}個` : `${Math.min(pos.i + 1, n)} / ${n}`}</div>`;
+            // ボタンの場所はいつも空けておく（まもなく・終了・答えた後で、言葉の札が動かない）。答えた後は選んだ物をそこに
+            const seat = '<div class="fl-keys is-seat"><button type="button" class="answer-btn fl-key" disabled>・</button></div>';
+            const after = () => !two && picked() ? `<div class="fl-keys"><div class="fl-mine">${this.esc(q.c[opts.answer()] || '')}</div></div>` : seat;
             if (pos.i < 0) {
-                html += '<div class="fl-now fl-wait">まもなく</div>';
+                html += '<div class="fl-now fl-wait">まもなく</div>' + seat;
             } else if (pos.ended) {
-                html += '<div class="fl-now fl-wait">終了</div>';
+                html += '<div class="fl-now fl-wait">終了</div>' + after();
             } else {
                 const cur = pos.i;
                 html += `<div class="fl-now"><span class="fl-text">${this.esc(q.c[cur])}</span><i class="fl-bar"></i></div>`;
@@ -156,8 +159,8 @@ App.Flow = {
                 else if (!picked()) {
                     const off = thru === cur ? ' disabled' : '';
                     // 最後の項目に「スルー」は無い（ここまで選ばなければ、これが答え）
-                    html += `<div class="fl-keys">${cur < n - 1 ? `<button type="button" class="answer-btn fl-key fl-thru" data-a="thru"${off}>スルー</button>` : ''}<button type="button" class="answer-btn btn-blue fl-key fl-go" data-a="pick"${off}>これ</button></div>`;
-                }
+                    html += `<div class="fl-keys">${cur < n - 1 ? `<button type="button" class="answer-btn fl-key fl-thru${thru === cur ? ' btn-selected' : ''}" data-a="thru"${off}>スルー</button>` : ''}<button type="button" class="answer-btn btn-blue fl-key fl-go" data-a="pick"${off}>これ</button></div>`;
+                } else html += after();
             }
             // 流れた項目は出さない（下に一覧で残ると、後からも選べるように見えた — テスター69）
             box.innerHTML = html;

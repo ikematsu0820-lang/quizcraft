@@ -107,8 +107,9 @@ App.SetSend = {
         const n = this.pickedNow().length;
         left.classList.toggle('cp-picking', this.picking);
         const send = document.getElementById('cp-send');
-        if (send) { send.classList.toggle('hidden', !this.picking || !n); send.textContent = n ? `別のセットへ（${n}問）` : '別のセットへ'; }
-        document.getElementById('cp-pickdel')?.classList.toggle('hidden', !this.picking || !n);
+        if (send) send.textContent = n ? `別のセットへ（${n}問）` : '別のセットへ';
+        // 0問の時は隠すだけで場所は空けておく（1問目を選んだ時に一覧が縮まない）
+        [send, document.getElementById('cp-pickdel')].forEach(b => { if (b) { b.classList.toggle('hidden', !this.picking); b.style.visibility = n ? '' : 'hidden'; } });
         if (!this.picking) return;
         box.querySelectorAll('.cp-qrow').forEach(row => {
             const q = qs[parseInt(row.dataset.idx, 10)];
@@ -169,7 +170,7 @@ App.SetSend = {
             recentKey: 'qc_send_recent',
             selected: () => this._dest,
             onPick: (key) => { this._dest = key; pl.paint(); this.paintFoot(body, picked); },
-            foot: '<div class="sm-foot ss-foot hidden"></div>',
+            foot: '<div class="sm-foot ss-foot"></div>',
         });
         this.paintFoot(body, picked);
     },
@@ -177,15 +178,15 @@ App.SetSend = {
         const foot = body.querySelector('.ss-foot');
         const dest = (this._list || []).find(([k]) => k === this._dest);
         if (!foot) return;
-        foot.classList.toggle('hidden', !dest);
-        if (!dest) { foot.innerHTML = ''; return; }
+        foot.classList.toggle('sp-wait', !dest);
         foot.innerHTML = `
             <div class="ss-seg" role="group" aria-label="コピー・移動">
                 <button type="button" data-how="copy" class="${this._how === 'copy' ? 'on' : ''}">コピー</button>
                 <button type="button" data-how="move" class="${this._how === 'move' ? 'on' : ''}">移動</button>
             </div>
             <p class="ss-note" hidden></p>
-            <button type="button" class="sm-go ss-go">${this.esc(dest[1].title || '名前なし')}${this._how === 'move' ? 'へ移動' : 'にコピー'}</button>`;
+            <button type="button" class="sm-go ss-go">${this.esc((dest && dest[1].title) || '名前なし')}${this._how === 'move' ? 'へ移動' : 'にコピー'}</button>`;
+        if (!dest) return; // 選ぶ前も場所だけ取っておく（選んだ時に一覧が上へずれない）
         this.cellNote(foot.querySelector('.ss-note'), dest, picked);
         foot.querySelectorAll('[data-how]').forEach(b => { b.onclick = () => { this._how = b.dataset.how; this.paintFoot(body, picked); }; });
         const go = foot.querySelector('.ss-go');

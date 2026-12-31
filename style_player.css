@@ -1473,6 +1473,9 @@ body.buzz-flash::after {
 #player-rotate-overlay { display: none !important; }
 
 #player-game-view { position: relative; }
+/* パネルの「あなたの番」の帯の中では、枠も地もなしで字だけ（player.js renderAnswerClock） */
+.pbp-status > .tv-answer-chip { position: static; padding: 0; border: none; background: none; box-shadow: none; font-size: 15px; font-weight: 500; color: inherit; }
+.pbp-status > .tv-answer-chip b { min-width: 1.2em; font-family: var(--pl-num, sans-serif); color: var(--pl-gold2, #e8c76f); text-align: right; }
 #player-game-view > .tv-answer-chip { position: fixed; bottom: auto; top: 64px; right: 14px; font-size: 18px; padding: 4px 14px; border-width: 3px; }
 
 /* 問題文の画像（問題文の上） */
@@ -1747,16 +1750,23 @@ body.pl-venue #question-text-disp { display: none !important; }
 .rp-log-row b { flex: none; color: #fbbf24; font-weight: 500; }
 
 /* スライドショーの流れる問題（flow_quiz.js）— 流れている項目を大きく、流れた項目は下に薄く */
-.fl-player { display: flex; flex-direction: column; gap: 12px; padding-bottom: 12px; }
+.fl-player { --fl-key-h: 88px; display: flex; flex-direction: column; gap: 12px; padding-bottom: 12px; }
 .fl-player .fl-count { text-align: center; color: rgba(255, 255, 255, 0.7); font-variant-numeric: tabular-nums; }
 .fl-player .fl-now { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; min-height: 22vh; padding: 16px; border-radius: 16px; background: rgba(255, 255, 255, 0.95); color: #111; font-size: 28px; font-weight: 800; text-align: center; line-height: 1.3; }
 .fl-player .fl-now.fl-wait { background: rgba(255, 255, 255, 0.12); color: rgba(255, 255, 255, 0.8); font-size: 20px; }
-.fl-player .fl-bar, .fl-monitor .fl-bar { position: absolute; left: 0; bottom: 0; height: 5px; width: calc((1 - var(--fl-frac, 0)) * 100%); background: #fde047; }
+.fl-player .fl-bar, .fl-monitor .fl-bar { position: absolute; left: 0; bottom: 0; height: 5px; width: calc((1 - var(--fl-frac, 0)) * 100%); background: var(--pl-gold); }
 .fl-player .fl-keys { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; }
-.fl-player .fl-key { margin: 0; min-height: 88px; font-size: 22px; justify-content: center; text-align: center; overflow-wrap: anywhere; }
+.fl-player .fl-key { margin: 0; min-height: var(--fl-key-h); font-size: 22px; justify-content: center; text-align: center; overflow-wrap: anywhere; }
 #player-game-view .fl-player .fl-thru { background: #3f3f46; color: #fff; }
 .fl-player .fl-key:disabled { opacity: 0.35; }
 .fl-player .fl-keys:has(.btn-selected) .fl-key:not(.btn-selected) { opacity: 0.45; }
+/* 流れる問題: 「スルー」「これ」の場所はいつも空けておく（まもなく・終了・答えた後で、言葉の札が動かない）。高さはここ1か所（2027-01-01 持ち主 はい） */
+@media (max-height: 700px) { .fl-player { --fl-key-h: 73px; } }
+@media (max-height: 480px) { .fl-player .fl-now { min-height: 24vh; } } /* 横向き: ボタンまで1画面 */
+.fl-player .fl-keys.is-seat { visibility: hidden; }
+.fl-player .fl-mine { display: flex; align-items: center; justify-content: center; min-height: var(--fl-key-h); padding: 8px 14px; box-sizing: border-box; border-radius: 18px; background: #1c1c21; color: var(--pl-gold); font-size: 22px; font-weight: 500; text-align: center; overflow-wrap: anywhere; }
+.fl-player .fl-thru:disabled.btn-selected { opacity: 1; }
+#player-game-view:has(.fl-mine) #player-wait-msg { display: none; } /* 選んだ物はボタンの場所に出る */
 /* 流れる2択のグループの名前（左は青・右は赤 — ボタンと同じ色） */
 .fl-side { font-style: normal; text-decoration: none; }
 .sort-res-item .fl-side { flex: none; max-width: 45%; padding: 2px 10px; border-radius: 8px; color: #fff; font-size: 14px; overflow-wrap: anywhere; }
@@ -2319,23 +2329,23 @@ body.pl-mon #player-lobby-msg .pl-lobby-lamp { margin-top: 20px; }
 #player-panelboard .pbs-tip b { min-width: 0; font-size: 20px; font-weight: 900; line-height: 1.25; overflow-wrap: anywhere; }
 #player-panelboard .pbs-tip small { flex: none; font-size: 13px; font-weight: 700; opacity: 0.75; }
 @keyframes pbsTip { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-#player-panelboard .pbs-row.is-pick { background: rgba(255, 255, 255, 0.14); }
-#player-panelboard .pbs-row { cursor: pointer; }
+:is(#player-panelboard, #pbp-below) .pbs-row.is-pick { background: rgba(255, 255, 255, 0.14); }
+:is(#player-panelboard, #pbp-below) .pbs-row { cursor: pointer; }
 #player-panelboard .pbs-count { align-self: flex-end; display: flex; align-items: baseline; gap: 4px; }
 #player-panelboard .pbs-count b { font-family: var(--pl-num, sans-serif); font-size: 20px; font-weight: 600; line-height: 1; color: var(--pl-gold2, #e8c76f); }
 #player-panelboard .pbs-count span { font-family: var(--pl-num, sans-serif); font-size: 14px; color: #a1a1aa; }
-#player-panelboard .pbs-list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
-#player-panelboard .pbs-row { display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 6px 14px; box-sizing: border-box; border-radius: 12px; background: rgba(255, 255, 255, 0.05); }
+:is(#player-panelboard, #pbp-below) .pbs-list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+:is(#player-panelboard, #pbp-below) .pbs-row { display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 6px 14px; box-sizing: border-box; border-radius: 12px; background: rgba(255, 255, 255, 0.05); }
 /* 開けた人の色は答えの前の小さな丸（左の線はやめた 2026-12-28 持ち主） */
-#player-panelboard .pbs-own { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--own); }
-#player-panelboard .pbs-row i { flex: none; min-width: 1.6em; font-style: normal; font-family: var(--pl-num, sans-serif); font-size: 15px; color: #a1a1aa; }
-#player-panelboard .pbs-row b { flex: 1; min-width: 0; font-size: 17px; font-weight: 700; color: #f4f4f5; line-height: 1.3; overflow-wrap: anywhere; }
-#player-panelboard .pbs-row small { flex: none; font-size: 12px; font-weight: 700; color: #a1a1aa; }
-#player-panelboard .pbs-row.is-new { min-height: 70px; padding: 10px 18px; background: rgba(232, 199, 111, 0.2); }
-#player-panelboard .pbs-row.is-new .pbs-own { width: 14px; height: 14px; }
-#player-panelboard .pbs-row.is-new i { font-size: 22px; color: var(--pl-gold2, #e8c76f); }
-#player-panelboard .pbs-row.is-new b { font-size: 26px; font-weight: 900; }
-#player-panelboard .pbs-row.is-new small { font-size: 14px; color: var(--pl-gold2, #e8c76f); }
+:is(#player-panelboard, #pbp-below) .pbs-own { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--own); }
+:is(#player-panelboard, #pbp-below) .pbs-row i { flex: none; min-width: 1.6em; font-style: normal; font-family: var(--pl-num, sans-serif); font-size: 15px; color: #a1a1aa; }
+:is(#player-panelboard, #pbp-below) .pbs-row b { flex: 1; min-width: 0; font-size: 17px; font-weight: 700; color: #f4f4f5; line-height: 1.3; overflow-wrap: anywhere; }
+:is(#player-panelboard, #pbp-below) .pbs-row small { flex: none; font-size: 12px; font-weight: 700; color: #a1a1aa; }
+:is(#player-panelboard, #pbp-below) .pbs-row.is-new { min-height: 70px; padding: 10px 18px; background: rgba(232, 199, 111, 0.2); }
+:is(#player-panelboard, #pbp-below) .pbs-row.is-new .pbs-own { width: 14px; height: 14px; }
+:is(#player-panelboard, #pbp-below) .pbs-row.is-new i { font-size: 22px; color: var(--pl-gold2, #e8c76f); }
+:is(#player-panelboard, #pbp-below) .pbs-row.is-new b { font-size: 26px; font-weight: 900; }
+:is(#player-panelboard, #pbp-below) .pbs-row.is-new small { font-size: 14px; color: var(--pl-gold2, #e8c76f); }
 /* 横長のマス目の大きさはここ1か所（--pbs-side）: 残った場所の幅と高さから、縦×横の形で出す（container の cqw/cqh）。
    前は画面の高さから決まった数を引いていて、横向きのスマホでは約90px、手書きでは板と重なった（2026-12-31 持ち主「大きくする」）。
    どの並べ方も、変えるのは「幅の上限」だけ。高さや位置を別に計算しない。試験 say_landscape */
@@ -2448,3 +2458,6 @@ body #player-game-view:not(.multi-layout-active) #player-quiz-area:not(.hidden) 
 .rp-foot:empty { display: none; }
 .rp-foot > .rp-stake { margin: 0 0 8px; padding: 0 0 0 12px; gap: 6px; border-radius: 14px; background: rgba(255, 255, 255, 0.04); }
 #player-game-view .rp-foot > .player-control-row { margin-top: 0; }
+/* 1対多の手書き: 板と「送信」の下の、開いた答えと凡例（panel_board.js） */
+#pbp-below:not(:empty) { margin-top: 14px; }
+@media (orientation: landscape) { #pbp-below { display: none; } }
