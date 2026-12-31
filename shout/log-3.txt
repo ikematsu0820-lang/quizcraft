@@ -1,0 +1,42 @@
+形式 15
+choice | タイトル・第○問・問題・解答・正解
+panel_genre | タイトル・第○問・パネル・問題・正解・残りの答え
+rank_pick | タイトル・第○問・問題・解答・4位以下・3位・2位・1位
+slide_flow | タイトル・第○問・問題・解答・正解
+sort 順番 | タイトル・第○問・問題・正解
+free 得点の画面も | タイトル・第○問・問題・正解・得点
+panel 1対1 済の札 | タイトル・第○問・パネル・問題・正解・残りの答え
+panel ジャンル 早押し | タイトル・第○問・パネル・問題・正解・残りの答え
+rank 一度に | タイトル・第○問・問題・解答・正解
+第○問を出さない | タイトル・問題・正解
+陣取り | タイトル・パネル・問題・正解
+NG panel_genre: 「正解」の正解した人が違う（s1 ⇔ ）
+NG panel_genre: 「残りの答え」の正解した人が違う（s1 ⇔ ）
+NG sort 順番: 「タイトル」と同じ画面が本番に無い（違う所 step: "standby" ⇔ "reveal_q_num"）
+NG sort 順番: 「第○問」と同じ画面が本番に無い（違う所 step: "reveal_q_num" ⇔ "standby"）
+NG sort 順番: 「問題」と同じ画面が本番に無い（違う所 step: "reveal_q" ⇔ "standby"）
+NG sort 順番: 「正解」と同じ画面が本番に無い（違う所 step: "reveal_correct" ⇔ "standby"）
+NG panel 1対1 済の札: 「正解」の正解した人が違う（s1 ⇔ ）
+NG panel 1対1 済の札: 「残りの答え」の正解した人が違う（s1 ⇔ ）
+NG panel ジャンル 早押し: 「問題」と同じ画面が本番に無い（違う所 buzzOrder: undefined ⇔ ["s1"]）
+NG panel ジャンル 早押し: 「正解」と同じ画面が本番に無い（違う所 pb: {"board":true,"last":{"idx":0,"name":"さくら","ok":true,"pid":"s1","pts":10},"owners":[{"c":"#3b82f6","n":10,"name":"さくら","u":"点"}],"panelQ":true,"panels":[{"answer":"織田信長","by":"さくら","c":"#3b82f6","label":"歴史","pts":10,"r":"ok"},{"label":"歴史","pts":20},{"label":"地理","pts":10},{"label":"地理","pts":20},{"label":"科学","pts":10},{"label":"科学","pts":20}],"seq":1,"theme":"なんでもクイズ"} ⇔ {"board":true,"panelQ":true,"panels":[{"label":"歴史","pts":10},{"label":"歴史","pts":20},{"label":"地理","pts":10},{"label":"地理","pts":20},{"label":"科学","pts":10},{"label":"科学","pts":20}],"seq":0,"theme":"なんでもクイズ"}）
+NG panel ジャンル 早押し: 「残りの答え」と同じ画面が本番に無い（違う所 buzzOrder: undefined ⇔ ["s1"]）
+scene match NG 11
+important: 1670（上限 1670）
+sizeOff: 89（上限 89）
+heavy: 104（上限 104）
+universal: 9（上限 9）
+sheetOnly: 0（上限 0）
+popup: 0（上限 0）
+emoji: 0（上限 0）
+oldWord: 0（上限 0）
+please: 38（上限 38）
+can: 2（上限 2）
+polite: 46（上限 46）
+long: 19（上限 20）
+lineBtn: 59（上限 59）
+dashed: 10（上限 10）
+leftLine: 0（上限 0）
+grad: 64（上限 64）
+dupSel: 96（上限 96）
+減った。node dev/tests/ui_guard.js --write で上限を下げる
