@@ -1,0 +1,4 @@
+sp 0 overlaps of 16 / short rows=0
+swipe menu=false 16>15>16 bar=「セット2」を削除元に戻す
+pc 0 overlaps of 16 / short rows=0
+exit 0

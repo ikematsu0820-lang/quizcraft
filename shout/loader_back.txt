@@ -1,0 +1,2 @@
+選ぶ画面: セット一覧 | 押した後: saved-items-view 部屋=TEST-6880 | 出題中: 出ない
+exit 0

@@ -1,0 +1,2 @@
+folder delete ok
+exit 0
