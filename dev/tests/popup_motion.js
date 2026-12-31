@@ -397,7 +397,7 @@ const groups = {
       await p.keyboard.press('Escape'); await W(p, 400);
       // セットのメニュー: どの行も1行で、太さは2つまで（400・500）
       await p.evaluate(() => { window.App.Dashboard.openItemMenu('k_s4', 'set'); }); await W(p, 500);
-      eq('セットのメニュー', w, await p.evaluate(() => { const r = [...document.querySelectorAll('.im-row')]; return [new Set(r.map(x => Math.round(x.getBoundingClientRect().height))).size, r.every(x => x.scrollWidth <= x.clientWidth), [...document.querySelectorAll('.im-box *')].filter(x => x.childElementCount === 0 && +getComputedStyle(x).fontWeight > 500).length, document.querySelector('.im-note').textContent]; }), [1, true, 0, '今「早押し」']);
+      eq('セットのメニュー', w, await p.evaluate(() => { const r = [...document.querySelectorAll('.im-row')]; return [new Set(r.map(x => Math.round(x.getBoundingClientRect().height))).size, r.every(x => x.scrollWidth <= x.clientWidth), [...document.querySelectorAll('.im-box *')].filter(x => x.childElementCount === 0 && +getComputedStyle(x).fontWeight > 500).length, document.querySelector('.im-note').textContent]; }), [1, true, 0, '早押し']);
       await p.keyboard.press('Escape'); await W(p, 400);
       if (!p._mob) { // 横向きのスマホ・低い窓: 高い窓も画面の中に収まり、最後まで送れる
         await p.setViewportSize({ width: 844, height: 390 });

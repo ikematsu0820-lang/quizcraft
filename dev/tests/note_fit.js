@@ -56,6 +56,7 @@ const THEMES = process.env.MORE ? ['golden', 'classic', 'pop', 'clean', 'neon', 
       await p.waitForTimeout(1500);
       const r = await p.evaluate(() => {
         const host = document.getElementById('nfh'), doc = host.querySelector('iframe').contentDocument, win = doc.defaultView, m = doc.getElementById('viewer-main-text');
+        App.MonitorStage.settle(host); // 帯が下から出てくる途中を測らない（重い時だけ落ちていた）
         const R = doc.getElementById('viewer-content').getBoundingClientRect(), H = R.height;
         const fs = (e) => parseFloat(win.getComputedStyle(e).fontSize) / H * 100;
         const box = (e) => e.getBoundingClientRect();
@@ -84,6 +85,19 @@ const THEMES = process.env.MORE ? ['golden', 'classic', 'pop', 'clean', 'neon', 
     }
   };
   await Promise.all([work(1280, 720), work(1280, 720), work(1920, 1080), work(1280, 720)]);
+  { // 帯が出てくる途中（画面の下の外）で確かめても、「文字切れ」にしない
+    const p = await page(1280, 720);
+    await p.evaluate(([conf, q, note]) => { const design = {}; App.Themes.apply(design, 'classic'); App.MonitorStage.show(document.getElementById('nfh'), { questions: [{ ...q, commentary: note, design }], idx: 0, conf, title: 'T', scene: 'answer' }); }, [...CASES.連想2, NOTE]);
+    await p.waitForFunction(() => document.querySelector('#nfh iframe')?.contentDocument?.querySelector('.rv-note'), null, { timeout: 15000 });
+    await p.waitForTimeout(1500);
+    const r = await p.evaluate(() => {
+      const host = document.getElementById('nfh'), doc = host.querySelector('iframe').contentDocument, b = doc.querySelector('.rv-band'), H = doc.getElementById('viewer-content').clientHeight;
+      b.style.animation = 'none'; void b.offsetWidth; b.style.animation = '';
+      b.getAnimations().forEach(a => { a.pause(); a.currentTime = 0; });
+      return { below: b.getBoundingClientRect().top > H * 0.9, cut: App.MonitorStage.scan(host) };
+    });
+    if (!r.below || r.cut.length) ng.push(`出てくる途中: ${JSON.stringify(r)}`);
+  }
   console.log(ng.length ? `NG ${ng.join(' | ')}` : 'note fit all ok');
   await b.close();
 })();

@@ -3419,7 +3419,7 @@ input:checked+.pro-slider:before {
    一覧の5つの画面（.view-fixed）も除く — 中身が収まるのに、この余白の分だけ画面が動いてかくついていた（2026-12-31 持ち主の録画）
    PCの作る画面（cp-on）も除く — 3列が画面の高さぴったりなので、この余白の分だけ下にずれて黒い余白が出ていた（F7・F14） */
 .view:not(#host-control-view, .view-fixed):not(#creator-view.cp-on) {
-    padding-bottom: 110px !important;
+    padding-bottom: var(--view-foot, 110px) !important; /* 下の余白がいらない場面は --view-foot で（横向きの1対多 style_player.css） */
 }
 /* モニターには下の余白を付けない（16:9の舞台が上に寄り、16:10の画面で下にだけ黒い帯が出ていた 2026-12-28 持ち主） */
 #viewer-main-view.view:not(#host-control-view):not(#creator-view.cp-on) { padding-bottom: 0 !important; }
@@ -5568,6 +5568,8 @@ body:has(#creator-view.cm-on.cm-edit:not(.hidden)) > .sv-undo { bottom: calc(80p
 .im-close { flex: 0 0 36px; width: 36px; height: 36px; border-radius: 50%; border: none; background: #26262d; color: #c9c9cf; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
 .im-start { width: 100%; min-height: 52px; display: flex; align-items: center; justify-content: center; gap: 8px; border: none; border-radius: 12px; background: var(--qc-accent, #c9a24a); color: #111; font-size: 1rem; font-weight: 500; cursor: pointer; }
 .im-list { margin-top: 8px; display: flex; flex-direction: column; }
+.im-group { display: flex; flex-direction: column; }
+.im-group + .im-group { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--qc-line, #2c2c34); } /* 役目ごとのまとまり（host_core.js openItemMenu の groups） */
 .im-row { display: flex; align-items: center; gap: 12px; min-height: 50px; padding: 0 6px; border: none; background: none; color: #e5e5e8; font-size: 0.95rem; font-weight: 400; text-align: left; cursor: pointer; }
 .im-row > span { flex: none; white-space: nowrap; }
 .im-row .ic { color: #8b8b95; flex: 0 0 auto; }

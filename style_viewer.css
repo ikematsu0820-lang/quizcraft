@@ -1057,9 +1057,18 @@ img.q-photo.rv-img-zoom { transform: scale(3.2); }
 .kb-lg .kb-p { padding: 1.1cqh 0.8cqw; }
 .kb-lg .kb-p1 b { font-size: 2.6cqh; }
 .kb-lg .kb-p1 em { font-size: 2.8cqh; }
-/* 出題中の倍率の帯（候補の下 — 候補はその分だけ上に詰める） */
-#viewer-kodds { position: absolute; left: 2cqw; right: 2cqw; bottom: 3cqh; z-index: 1700; display: flex; gap: 1cqw; pointer-events: none; }
-#viewer-kodds > div { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 0.4cqh; padding: 1.2cqh 0; border-radius: 1.2cqh; background: color-mix(in srgb, var(--th-text, #fff) 7%, transparent); color: var(--th-text, #fff); }
+/* 出題中の倍率の帯（候補の下 — 候補はその分だけ上に詰める）
+   候補が空ける下の余白（--vm-foot）は、帯の位置と高さから出す。枠のあるテーマは帯も枠の内側に置き、枠の余白（choice_skin.css .cs-framed）も同じ値を使う
+   （前は枠の余白のほうが強く、「学校」「新聞記事」で最後の候補に帯が重なった 2027-01-01 持ち主 はい。試験 kodds_room） */
+#viewer-content.has-kodds { --ko-b: 3cqh; --ko-x: 2cqw; --ko-h: 11cqh; --vm-foot: calc(var(--ko-b) + var(--ko-h)); }
+#viewer-content.has-kodds:has(> #viewer-main-text.cs-framed) { --ko-b: 5cqh; --ko-x: calc(4cqh + 2cqw); }
+#viewer-kodds { position: absolute; left: var(--ko-x); right: var(--ko-x); bottom: var(--ko-b); height: var(--ko-h); z-index: 1700; display: flex; gap: 1cqw; pointer-events: none; }
+#viewer-kodds > div { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.4cqh; border-radius: 1.2cqh; background: color-mix(in srgb, var(--th-text, #fff) 7%, transparent); color: var(--th-text, #fff); }
 #viewer-kodds span { font-size: 2.6cqh; opacity: 0.75; }
 #viewer-kodds b { font-family: 'Oswald', 'Bebas Neue', sans-serif; font-size: 4.6cqh; font-weight: 600; color: var(--th-accent, #c9a24a); line-height: 1; }
-#viewer-content.has-kodds #viewer-main-text { box-sizing: border-box; padding-bottom: 14cqh; }
+#viewer-content.has-kodds #viewer-main-text { box-sizing: border-box; padding-bottom: var(--vm-foot); }
+/* 枠のあるテーマは高さが足りないので、問題の枠を詰めて、候補の写真は名前の左に（上に積むと写真が点のように小さい） */
+#viewer-content.has-kodds #viewer-main-text.cs-framed .q-area { margin-top: 0.5cqh; margin-bottom: 1.6cqh; padding-top: 1.4cqh; padding-bottom: 2cqh; }
+#viewer-content.has-kodds .cs-framed .c-has-img .choice-item.has-c-img { flex-direction: row; gap: 1.4cqw; padding-left: 3.4cqw; }
+#viewer-content.has-kodds .cs-framed .c-has-img .c-img { flex: 0 0 auto; width: 5.4cqw; height: 88%; }
+#viewer-content.has-kodds .cs-framed .c-has-img .has-c-img > :not(.choice-prefix):not(.c-img) { width: calc(100% - 6.8cqw); text-align: left; } /* 名前の始まる位置をそろえる（発表の板と同じ） */

@@ -12,7 +12,7 @@
  *     ・画像入りのセットは、画像を Storage に移す（E8）までは公開しない
  *     ・公開する時に「作った人の名前」「紹介文」「複製を許すか（初めは許さない）」を決める
  *     ・一覧は1本。題名で探す＋「新しい順／よく遊ばれている順」。遊んだ回数（plays）を数える
- *     ・選んだ時は紹介文とルールの説明。主役は「司会者なしで遊ぶ」
+ *     ・選んだ時は紹介文とルールの説明。遊び方の2つは同じ見た目（2027-01-01 持ち主）
  *     ・不適切なセットへの備え（通報など）は今は作らない
  * ========================================================= */
 window.App = window.App || {};
@@ -247,8 +247,8 @@ App.PublicSets = {
                     </div>
                     ${it.intro ? `<p class="pub-intro">${this.esc(it.intro)}</p>` : ''}
                     <p class="pub-by">${this.esc(it.author || '名前なし')}・${it.plays || 0}回遊ばれた</p>
-                    <button type="button" class="im-start" data-act="auto">${I('play')}<span>司会者なしで遊ぶ</span></button>
                     <div class="im-list">
+                        <button type="button" class="im-row" data-act="auto">${I('play')}<span>司会者なしで遊ぶ</span></button>
                         <button type="button" class="im-row" data-act="host">${I('monitor')}<span>司会者として遊ぶ</span></button>
                         ${(it.allowCopy || it.owner === this.uid()) ? `<button type="button" class="im-row" data-act="copy">${I('copy')}<span>自分のセットに複製する</span></button>` : ''}
                     </div>

@@ -1995,7 +1995,7 @@ body.pl-venue #question-text-disp { display: none !important; }
 }
 #player-game-view .hw-actions { display: flex; gap: 8px; align-items: stretch; }
 #player-game-view .hw-actions > button:first-child { flex: 0 0 auto; margin: 0 !important; }
-#player-game-view .hw-actions .btn-primary { flex: 1; margin: 0 !important; }
+#player-game-view .hw-actions > :last-child { flex: 1; margin: 0 !important; } /* 送信。書く前（.btn-primary が付く前）も同じ余白に — 書き始めに板の高さが変わって線が曲がった 2027-01-01 */
 #player-game-view .hw-pad { margin-bottom: 6px !important; }
 #player-game-view .player-input-name-tag { display: none; }
 
@@ -2051,9 +2051,8 @@ body.pl-venue #question-text-disp { display: none !important; }
 @media (orientation: landscape) and (max-height: 480px) {
     #player-panelboard:has(> .pbp-seat) { position: relative; padding-left: 216px; }
     #player-panelboard > .pbp-seat { position: absolute; left: 0; top: 24px; width: 200px; }
-    #player-panelboard > .pbp-seat ~ .pbs-wrap { --pbs-side: min(48%, calc(100vh - 160px)); justify-content: flex-start; }
-    #player-panelboard > .pbp-seat ~ .pbs-wrap .pbs-top { width: var(--pbs-side); }
-    #player-panelboard > .pbp-seat ~ .pbs-wrap :is(.pbs-list, .pbs-tip) { left: calc(var(--pbs-side) + 16px); width: auto; }
+    #player-panelboard > .pbp-seat ~ .pbs-wrap { justify-content: flex-start; }
+    #player-panelboard:not(.is-write) > .pbp-seat ~ .pbs-wrap :is(.pbs-list, .pbs-tip) { left: calc(var(--pbs-side) + 16px); width: auto; }
     #player-panelboard .pbp-seat:has(.pbp-buzz) .pbp-res { top: auto; bottom: -24px; transform: none; flex-direction: row; justify-content: center; width: 100%; font-size: 16px; }
 }
 .buzz-btn.buzz-round::before, #player-panelboard .pbp-buzz::before {
@@ -2337,14 +2336,62 @@ body.pl-mon #player-lobby-msg .pl-lobby-lamp { margin-top: 20px; }
 #player-panelboard .pbs-row.is-new i { font-size: 22px; color: var(--pl-gold2, #e8c76f); }
 #player-panelboard .pbs-row.is-new b { font-size: 26px; font-weight: 900; }
 #player-panelboard .pbs-row.is-new small { font-size: 14px; color: var(--pl-gold2, #e8c76f); }
+/* 横長のマス目の大きさはここ1か所（--pbs-side）: 残った場所の幅と高さから、縦×横の形で出す（container の cqw/cqh）。
+   前は画面の高さから決まった数を引いていて、横向きのスマホでは約90px、手書きでは板と重なった（2026-12-31 持ち主「大きくする」）。
+   どの並べ方も、変えるのは「幅の上限」だけ。高さや位置を別に計算しない。試験 say_landscape */
 @media (orientation: landscape) {
     /* マス目はいつも真ん中に置いたまま、開いた答えの一覧は右の空きに（前は1つ開くとマス目が左へ跳び、凡例が下の段に重なった 2026-12-31 持ち主 はい） */
-    #player-panelboard .pbs-wrap { position: relative; flex-direction: row; align-items: flex-start; justify-content: center; }
-    #player-panelboard .pbs-top { width: min(48%, calc(100vh - 300px)); }
+    #player-panelboard .pbs-wrap {
+        --pbs-max: 48cqw; --pbs-cap: calc(100vh - 300px); --pbs-gap: 24px;
+        --pbs-side: min(var(--pbs-max), var(--pbs-cap), calc((100cqh - 26px) * var(--pbs-ar, 1) - 4px));
+        container-type: size; position: relative; flex-direction: row; align-items: flex-start; justify-content: center;
+    }
+    #player-panelboard .pbs-top { width: var(--pbs-side); }
     #player-panelboard .pbs-map { width: 100%; }
-    #player-panelboard .pbs-list, #player-panelboard .pbs-tip { position: absolute; top: 0; right: 0; width: calc(50% - min(24%, calc(50vh - 150px)) - 24px); }
+    #player-panelboard .pbs-list, #player-panelboard .pbs-tip { position: absolute; top: 0; right: 0; width: calc(50cqw - var(--pbs-side) / 2 - var(--pbs-gap)); }
     #player-panelboard .pbs-list { bottom: 0; }
     #player-panelboard .pbs-tip { z-index: 2; }
+    /* 凡例（取った人の色）は下に場所を空けておく。1つ目が開いて出ても、マス目の大きさは変わらない */
+    #player-game-view:has(> #player-panelboard.is-say:not(.hidden)) { --view-foot: calc(12px + env(safe-area-inset-bottom, 0px)); }
+    #player-panelboard.is-say { position: relative; }
+    #player-panelboard.is-say .pbs-wrap { margin-bottom: 34px; }
+    #player-panelboard.is-say > .pbp-legend { position: absolute; left: 0; right: 0; bottom: 0; }
+    /* 手書き: 左に盤、右に一覧。自分の番は一覧の場所に書く板（盤は番が変わっても動かない）。
+       手元にモニターを出す部屋は、盤がモニターにも出ているので、板を盤の上に重ねて広く */
+    body:not(.pl-mon) #player-panelboard.is-say.is-write { --pbs-right: calc(50% - 8px); padding-right: calc(var(--pbs-right) + 16px); }
+    body:not(.pl-mon) #player-panelboard.is-say.is-write > :is(.pbp-theme, .pbp-status) { width: calc(200% + 16px); box-sizing: border-box; }
+    body:not(.pl-mon) #player-panelboard.is-say.is-write .pbs-wrap { --pbs-max: 100cqw; }
+    body:not(.pl-mon) #player-panelboard.is-say.is-write :is(.pbs-list, .pbs-tip) { left: calc(100% + 16px); right: auto; width: 100cqw; }
+    #player-panelboard.is-say:has(~ #pbp-write:not([hidden])) :is(.pbs-list, .pbs-tip, .pbp-legend) { visibility: hidden; }
+    #player-panelboard.is-say ~ #pbp-write:not([hidden]) { position: absolute; z-index: 3; top: var(--pbw-top, 120px); bottom: var(--view-foot, 12px); right: max(16px, env(safe-area-inset-right, 0px)); width: calc(50% - 8px - max(16px, env(safe-area-inset-right, 0px))); margin: 0; }
+    body.pl-mon #player-panelboard.is-say:has(~ #pbp-write:not([hidden])) .pbs-wrap { visibility: hidden; }
+    body.pl-mon #player-panelboard.is-say ~ #pbp-write:not([hidden]) { left: max(16px, env(safe-area-inset-left, 0px)); width: auto; }
+    #player-panelboard.is-say ~ #pbp-write .hw-pad { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+    #player-panelboard.is-say ~ #pbp-write .hw-canvas { flex: 1; min-height: 0; height: auto; }
+}
+/* 横向きのスマホ: 帯と凡例は左の空きに置いて、上の帯の下をまるごとマス目に */
+@media (orientation: landscape) and (max-height: 480px) {
+    #player-game-view:has(> #player-panelboard:not(.hidden)) { --view-foot: calc(12px + env(safe-area-inset-bottom, 0px)); }
+    #player-panelboard.is-say .pbs-wrap { --pbs-cap: 100cqw; --pbs-gap: 16px; margin-bottom: 0; }
+    #player-panelboard.is-say .pbs-row.is-new { min-height: 48px; padding: 8px 14px; }
+    #player-panelboard.is-say .pbs-row.is-new b { font-size: 20px; }
+    #player-panelboard.is-say > .pbp-legend { right: auto; width: calc(26% - 16px); max-height: calc(100% - 100px); overflow: hidden; justify-content: flex-start; padding: 0; }
+    /* 口頭・早押しなし: 帯はマス目の左 */
+    body:not(.pl-mon) #player-panelboard.is-say:not(.is-write):not(:has(> .pbp-seat)) { display: grid; gap: 0; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); }
+    body:not(.pl-mon) #player-panelboard.is-say:not(.is-write):not(:has(> .pbp-seat)) > .pbp-theme { grid-area: 1 / 1; margin-bottom: 8px; }
+    body:not(.pl-mon) #player-panelboard.is-say:not(.is-write):not(:has(> .pbp-seat)) > .pbs-wrap { grid-area: 2 / 1; }
+    body:not(.pl-mon) #player-panelboard.is-say:not(.is-write):not(:has(> .pbp-seat)) > .pbp-status { grid-area: 2 / 1; place-self: start; width: calc(26% - 16px); box-sizing: border-box; z-index: 1; word-break: keep-all; overflow-wrap: anywhere; }
+    /* 手書き: 凡例は右の一覧の下（一覧はその分いつも短く） */
+    body:not(.pl-mon) #player-panelboard.is-say.is-write > .pbp-legend { left: auto; right: 0; width: var(--pbs-right); flex-wrap: nowrap; }
+    body:not(.pl-mon) #player-panelboard.is-say.is-write .pbs-list { bottom: 28px; }
+    /* 手書きの早押し: 左のボタンの残りを、盤と板で半分ずつ */
+    body:not(.pl-mon) #player-panelboard.is-say.is-write:has(> .pbp-seat) { --pbs-right: calc(50% - 116px); }
+    body:not(.pl-mon) #player-panelboard.is-say:has(> .pbp-seat) ~ #pbp-write:not([hidden]) { width: calc(50% - 124px - max(8px, env(safe-area-inset-right, 0px))); }
+    /* 手元にモニターを出す部屋: 開いた答えと凡例はモニターにあるので、マス目だけを広く */
+    body.pl-mon #player-panelboard.is-say .pbs-wrap { --pbs-max: 100cqw; }
+    body.pl-mon #player-panelboard.is-say :is(.pbs-list, .pbp-legend) { display: none; }
+    body.pl-mon #player-panelboard.is-say .pbs-tip { top: auto; left: 0; bottom: 0; width: auto; }
+    body.pl-mon #player-panelboard.is-say > .pbp-status { flex-wrap: nowrap; gap: 8px; overflow: hidden; font-size: 13px; white-space: nowrap; }
 }
 
 /* 結果の行の〇✕（2026-12-25 朝） */

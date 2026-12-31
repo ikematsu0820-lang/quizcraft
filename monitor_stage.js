@@ -283,12 +283,20 @@ App.MonitorStage = {
         return s;
     },
 
+    // 出てくる動きを最後まで進める（回り続ける物はそのまま）。測る前に必ず呼ぶ
+    //   正解の帯は画面の下の外から上がってくる。重い端末ではその途中を測って、切れていないのに「文字切れ」になった（2027-01-01）
+    settle: function (host) {
+        const win = host._ms && host._ms.frame.contentWindow, doc = win && win.document;
+        if (!doc || !doc.getAnimations) return;
+        doc.getAnimations().forEach(a => { const t = a.effect && a.effect.getComputedTiming(); if (t && t.endTime !== Infinity) { try { a.finish(); } catch (e) { /* 止められない動きはそのまま */ } } });
+    },
     // 切れている文字を探す（枠・画面からはみ出した行、読めない小ささ）。「…」で縮める決まりの所と、隠してある所は数えない
     scan: function (host) {
         const win = host._ms && host._ms.frame.contentWindow, doc = win && win.document;
         const root = doc && doc.getElementById('viewer-content');
         if (!root || !doc.getElementById('viewer-main-text')) return [];
         if (doc.querySelector('.sb-on[data-sb-long]')) return ['長い'];
+        this.settle(host);
         const R = root.getBoundingClientRect(), out = [];
         const w = doc.createTreeWalker(root, 4);
         let n;
