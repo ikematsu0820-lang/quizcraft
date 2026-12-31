@@ -1355,7 +1355,7 @@ App.CreatorDraft = {
     restore: function (d) {
         const C = window.App.Creator;
         const qs = window.App.SetImages ? window.App.SetImages.unpack(d.questions || [], d.images || []) : (d.questions || []);
-        window.App.Data.createdQuestions = qs;
+        window.App.Data.createdQuestions = qs.map(q => window.App.PanelBoard.fresh(q));
         window.App.Data.currentDesign = d.design || window.App.Data.currentDesign;
         window.App.Data.currentConfig = (window.App.Config && window.App.Config.upgradeBuzz(d.config)) || window.App.Data.currentConfig;
         C.editingTitle = d.title || '';

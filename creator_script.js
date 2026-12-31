@@ -399,8 +399,8 @@ App.CreatorScript = {
             const ok = new Set(arr(q.correct).map(Number));
             tags = c.map((x, k) => ({ s: x, on: ok.has(k) }));
         } else if (t === 'sort') {
-            const order = typeof q.correct === 'string' ? q.correct.split('') : [];
-            tags = (order.length === c.length ? order.map(ch => c[ch.charCodeAt(0) - 65]) : c).map((x, k) => ({ s: x, n: k + 1, on: true }));
+            const { on, off } = window.App.Creator.sortIdx(q); // 予想は当たりだけに番号（前は当たりでない候補にも 4・5… と付いていた 2027-01-01）
+            tags = on.map((i, k) => ({ s: c[i], n: k + 1, on: true })).concat(off.map((i, k) => (q.rp ? { s: c[i], on: false } : { s: c[i], n: on.length + k + 1, on: true })));
         } else if (t === 'numgame') {
             // 数字予想: 目標（金）と、項目と数（枠だけ）
             const u = q.unit || '';

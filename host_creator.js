@@ -221,7 +221,7 @@ window.App.Creator = {
         // init() を通らないので、ヘッダーの番組IDもここで表示する
         const showIdEl = document.getElementById('creator-show-id');
         if (showIdEl) showIdEl.textContent = window.App.State.currentShowId || '---';
-        item.questions = window.App.SetImages.unpack(item.questions || [], item.images);
+        item.questions = window.App.SetImages.unpack(item.questions || [], item.images).map(q => (window.App.PanelBoard ? window.App.PanelBoard.fresh(q) : q));
         delete item.images;
         window.App.Data.createdQuestions = item.questions;
         window.App.Data.currentConfig = window.App.Config
@@ -646,7 +646,8 @@ window.App.Creator = {
             } else if (data && data.c && data.c.length > 0) {
                 if (data.multi) this.choiceSubtype = 'multi';
                 else this.choiceSubtype = 'single';
-                data.c.forEach((txt, i) => this.addChoiceInput(choicesDiv, i, txt, data.correct.includes(i)));
+                const on = [].concat(data.correct ?? []); // 正解のまだ無い問題は、保存すると correct ごと消える（前は開けなかった 2027-01-01）
+                data.c.forEach((txt, i) => this.addChoiceInput(choicesDiv, i, txt, on.includes(i)));
             }
             else {
                 // 「次の問題も同じ選択肢」（このセットではいつも写す と決めた時）— 直前の問題の選択肢を入れた状態で始める
@@ -1581,7 +1582,7 @@ window.App.Creator = {
     // --- Choice Input: viewer .choice-item style (full-width horizontal row) ---
     //   side … 流れる2択の言葉の振り分け（'0' 左・'1' 右）
     addChoiceInput: function (parent, index, text = "", checked = false, side = '') {
-        const limit = (this.choiceSubtype === 'multi') ? 36 : 20;
+        const limit = this.rowMax('choice');
         if (parent.children.length >= limit) { window.App.Dialog.alert(`選択肢の上限は${limit}個までです`); return; }
 
         const idx = (index !== undefined) ? index : parent.children.length;
@@ -1781,9 +1782,13 @@ window.App.Creator = {
         if (inp) { inp.style.minWidth = '0'; inp.style.padding = '0'; inp.style.margin = '0'; inp.style.lineHeight = '1.2'; }
     },
 
+    // 1問に書ける言葉の数（書く欄とまとめ作成で同じ）
+    rowMax: function (k) {
+        return k === 'choice' ? (this.choiceSubtype === 'multi' ? 36 : 20) : k === 'sort' ? (this.rankPick === 'bet' ? window.App.RankPick.HEADS.max : 20) : 100;
+    },
     addSortInput: function (parent, index, text = "", rank = "") {
         // 競馬は18頭まで（JRAの一番多い頭数 — rank_pick.js HEADS）。前に作った19・20頭の問題はそのまま開く
-        const cap = this.rankPick === 'bet' && index === undefined && window.App.RankPick ? window.App.RankPick.HEADS.max : 20;
+        const cap = index === undefined ? this.rowMax('sort') : 20;
         if (parent.children.length >= cap) { window.App.Dialog.alert(cap < 20 ? `${cap}頭まで` : "並べ替え問題の上限は20個までです"); return; }
         const row = document.createElement('div');
         row.className = 'sort-row';
@@ -2333,78 +2338,36 @@ window.App.Creator = {
                 }
             });
             // 足りなくても追加・保存はできる（未完成としてリストで赤く表示）
-            newQ.c = opts; newQ.correct = corr; newQ.correctIndex = corr.length ? corr[0] : null;
-
-            // Use explicit mode from dropdown
-            newQ.mode = choiceMode;
-            newQ.multi = (newQ.mode === 'multi');
-            // 正解を2つ以上選んだら、すべて選んだ時だけ正解（解答者も複数選べる）
-            newQ.multiCorrect = (!newQ.multi && corr.length > 1) ? true : null;
-            // 〇×形式（○/× を左右半分ずつ）
-            newQ.ox = (!newQ.multi && this.oxMode) ? true : null;
-
-            // Save shuffle setting
             const shuffleChk = document.getElementById('choice-shuffle-chk');
-            newQ.shuffle = this.oxMode ? false : (shuffleChk ? shuffleChk.checked : true);
-
+            Object.assign(newQ, this.fieldsOf('choice', { c: opts, on: corr, multi: choiceMode === 'multi', ox: this.oxMode, shuffle: shuffleChk ? shuffleChk.checked : true }));
         }
         else if (normalizedType === 'letter_select') {
             newQ.steps = this.currentLetterSteps;
             newQ.correct = this.currentLetterSteps.map(s => s.correct).join('');
 
         } else if (normalizedType === 'sort') {
-            const opts = [];
-            const items = [];
-            let allRanked = true;
-
-            document.querySelectorAll('.sort-row').forEach((row, i) => {
+            const opts = [], ranks = [];
+            document.querySelectorAll('.sort-row').forEach((row) => {
                 const txt = row.querySelector('.sort-text-input').value.trim();
-                if (txt || this.rowImg(row)) {
+                if (txt || this.rowImg(row)) { // 空の行は落ちるので、残る行の並びで数える（前は途中に空の行があると正解が1つずれた 2026-12-31）
                     opts.push(txt);
-                    const label = String.fromCharCode(64 + opts.length); // 空の行は落ちるので、残る行の並びで（前は途中に空の行があると正解が1つずれた 2026-12-31）
-                    const rankVal = row.querySelector('.sort-order-input').value;
-                    const rank = parseInt(rankVal);
-                    if (!rankVal) allRanked = false;
-                    items.push({ label, rank });
+                    ranks.push(parseInt(row.querySelector('.sort-order-input').value) || 0);
                 }
             });
-
-            newQ.c = opts;
-            // 順位予想（rank_pick.js）: 番号を付けた候補だけが当たり（上位◯位）。残りはハズレの候補
-            if (this.rankPick) {
-                newQ.rp = this.rankPick;
-                // 予想は選べる券種（1つなら q.bet にも — 前の形を読む所のため）
-                if (this.rankPick === 'bet') { newQ.bets = (this.rankBets || ['tri']).slice(); if (newQ.bets.length === 1) newQ.bet = newQ.bets[0]; else delete newQ.bet; }
-                if (this.rpOddsMax != null && this.rankPick === 'rl') newQ.oddsMax = this.rpOddsMax; else delete newQ.oddsMax; // 倍率の上限（ルーレットだけ。競馬は券種ごとの倍率 — 2026-12-29）
-                { const od = App.RankPick && App.RankPick.collectOdds(this); if (od) newQ.odds = od; else delete newQ.odds; }
-                newQ.correct = items.filter(o => o.rank).sort((a, b) => a.rank - b.rank).map(o => o.label).join('');
-            // 並び順が全部決まっていない時は正解なし（未完成として保存できる）
-            } else if (allRanked) {
-                items.sort((a, b) => a.rank - b.rank);
-                newQ.correct = items.map(o => o.label).join('');
-            } else {
-                newQ.correct = '';
-            }
-
+            const on = opts.map((_, i) => i).filter(i => ranks[i]).sort((a, b) => ranks[a] - ranks[b]);
             const sortShuffleChk = document.getElementById('sort-shuffle-chk');
-            const doShuffle = sortShuffleChk ? sortShuffleChk.checked : true;
-            newQ.initialOrder = doShuffle ? 'random' : 'fixed';
-            newQ.shuffle = doShuffle;
+            Object.assign(newQ, this.fieldsOf('sort', { c: opts, on, shuffle: sortShuffleChk ? sortShuffleChk.checked : true }));
+            if (this.rpOddsMax != null && this.rankPick === 'rl') newQ.oddsMax = this.rpOddsMax; // 倍率の上限（ルーレットだけ。競馬は券種ごとの倍率 — 2026-12-29）
             // 予想のルーレット（roulette.js）— 候補は盤（セットのルール）にあるので、問題は正解の項目の名前だけ
             if (this.rankPick === 'rl') { Object.assign(newQ, App.RouletteEdit.collect(this)); delete newQ.bets; delete newQ.bet; }
         } else if (normalizedType.startsWith('free')) {
-            // 正解は1つの文のまま（「、」で別解に分けるのはやめた 2026-12-19 — 長い正解が切れた）
-            const ans = document.getElementById('creator-text-answer').value.trim();
-            newQ.correct = ans ? [ans] : [];
+            Object.assign(newQ, this.fieldsOf('free', { ans: document.getElementById('creator-text-answer').value.trim() }));
             const wk = this.wikiData();
             if (wk) newQ.wiki = wk;
         } else if (normalizedType.startsWith('assoc')) {
-            const ans = document.getElementById('creator-assoc-answer').value.trim();
-            newQ.correct = ans ? [ans] : [];
-
             const opts = [];
             document.querySelectorAll('.assoc-text-input').forEach(inp => { if (inp.value.trim() || this.rowImg(inp.closest('.assoc-row'))) opts.push(inp.value.trim()); });
-            newQ.c = opts;
+            Object.assign(newQ, this.fieldsOf('assoc', { ans: document.getElementById('creator-assoc-answer').value.trim(), c: opts }));
             newQ.q = window.App.assocQ(newQ);
         } else if (normalizedType.startsWith('multi') || normalizedType.startsWith('ranking')) {
             const opts = [];
@@ -2430,6 +2393,42 @@ window.App.Creator = {
             newQ.values = cardValues;
         }
         return newQ;
+    },
+
+    // 読み取った物から、保存する中身を作る — 書く欄（getData）も、まとめ作成（bulkRead）も、問題の中身はここだけで作る
+    //   （2027-01-01 前は まとめ作成が別に組み立てていて、ヒット＆ブローは全部が当たり、多答はパネルの印なし、競馬は倍率なしで入っていた）
+    //   c … 言葉、on … 印の付いた言葉の番号（択一の正解・ドボン。並べ替えと予想は順に）、ans … 正解の文
+    fieldsOf: function (type, p) {
+        const c = p.c || [], on = p.on || [];
+        if (type === 'choice') {
+            const multi = !!p.multi, ox = !multi && !!p.ox;
+            return {
+                c, correct: on, correctIndex: on.length ? on[0] : null, mode: multi ? 'multi' : 'single', multi,
+                multiCorrect: !multi && on.length > 1 ? true : null, // 正解を2つ以上選んだら、すべて選んだ時だけ正解（解答者も複数選べる）
+                ox: ox || null, shuffle: ox ? false : !!p.shuffle, // 〇×形式（○/× を左右半分ずつ）は混ぜない
+            };
+        }
+        if (type === 'sort') {
+            const letters = on.map(i => String.fromCharCode(65 + i)).join('');
+            const out = { c, correct: this.rankPick || on.length === c.length ? letters : '', initialOrder: p.shuffle ? 'random' : 'fixed', shuffle: !!p.shuffle }; // 並べ替えは、順番が全部決まるまで正解なし（未完成として保存できる）
+            if (this.rankPick) out.rp = this.rankPick; // 予想（rank_pick.js）: 番号を付けた候補だけが当たり（上位◯位）。残りはハズレの候補
+            if (this.rankPick === 'bet') { // 選べる券種（1つなら q.bet にも — 前の形を読む所のため）と倍率
+                out.bets = (this.rankBets || ['tri']).slice();
+                if (out.bets.length === 1) out.bet = out.bets[0];
+                const od = window.App.RankPick.collectOdds(this, p.n);
+                if (od) out.odds = od;
+            }
+            return out;
+        }
+        if (/^(multi|ranking)/.test(type)) return window.App.PanelBoard.manyOf(c, /_written$/.test(type), p.prev);
+        return { correct: p.ans ? [p.ans] : [], ...(p.c ? { c } : {}) }; // 一問一答・連想。正解は1つの文のまま（「、」で別解に分けるのはやめた 2026-12-19 — 長い正解が切れた）
+    },
+    // 新しく足す問題の、最初の点と見た目（見た目は保存する時にセットの物でそろえる）
+    NEW_Q: { points: 1, loss: 0, timeLimit: 0, layout: 'standard', align: 'center' },
+    // 並べ替え・予想の正解を、言葉の番号で: on … 順番の決まった物（順に）、off … 残り
+    sortIdx: function (q) {
+        const n = (q.c || []).length, on = (typeof q.correct === 'string' ? q.correct.split('') : []).map(ch => ch.charCodeAt(0) - 65).filter((i, k, a) => i >= 0 && i < n && a.indexOf(i) === k);
+        return { on, off: Array.from({ length: n }, (_, i) => i).filter(i => !on.includes(i)) };
     },
 
     // Non-validating twin of getData() for the 正解表示 preview toggle —
@@ -2617,11 +2616,7 @@ window.App.Creator = {
         const q = this.getData();
         if (q) {
             // ★ 新規追加時のみデフォルト値を設定
-            q.points = 1;
-            q.loss = 0;
-            q.timeLimit = 0;
-            q.layout = 'standard';
-            q.align = 'center';
+            Object.assign(q, this.NEW_Q);
 
             // 途中に足す（開いた問題の「＋」）: insertAt の場所に入れ、続けて足す時は次の場所へ。無ければ最後に
             const list = window.App.Data.createdQuestions;
@@ -2673,78 +2668,21 @@ window.App.Creator = {
         texts.forEach((t, i) => this.addChoiceInput(list, i, t, false));
     },
 
-    // 一括編集: paste multiple whole questions at once (問題編集's own
-    // ホーム/一括編集 sub-tab). Each line is spreadsheet-paste friendly
-    // (tab-separated columns) — the exact columns depend on the current
-    // question type, described by `spec.hint`/`spec.placeholder` below.
-    // `spec.parseLine(cols)` turns one line's columns into a question
-    // object (or null to skip it as malformed).
-    _bulkSpecs: {
-        free_written: {
-            memo: '日本の首都は？\n東京\n\n富士山の標高は？\n3776',
-            hint: '問題文<span style="color:#c9a24a;">[タブ]</span>答え',
-            placeholder: '日本の首都は？\t東京\n富士山の標高は？\t3776',
-            parseLine: (cols) => {
-                const [q, ans] = cols;
-                if (!q || !ans) return null;
-                return { q, correct: [ans.trim()] };
-            },
-        },
-        choice: {
-            memo: '日本一高い山は？\n*富士山\n北岳\n奥穂高岳\n\n日本の首都は？\n大阪\n*東京\n京都',
-            hint: '問題文<span style="color:#c9a24a;">[タブ]</span>正解<span style="color:#c9a24a;">[タブ]</span>誤答1<span style="color:#c9a24a;">[タブ]</span>誤答2…',
-            placeholder: '日本の首都は？\t東京\t大阪\t京都\t名古屋',
-            parseLine: (cols, self) => {
-                const [q, ...raw] = cols;
-                if (!q || raw.length < 2 || !raw[0]) return null;
-                const mode = self.choiceSubtype === 'multi' ? 'multi' : 'single';
-                // 「*」を付けた選択肢が正解（ダウトではダウト）。印が無ければ、択一は最初が正解
-                const STAR = /^[*＊]\s*/;
-                const opts = raw.map(o => o.replace(STAR, ''));
-                const starred = raw.map((o, i) => STAR.test(o) ? i : -1).filter(i => i >= 0);
-                const correct = starred.length ? starred : (mode === 'multi' ? [] : [0]);
-                return { q, c: opts, correct, correctIndex: correct[0], mode, multi: mode === 'multi', shuffle: true };
-            },
-        },
-        two: { // 流れる2択（書き方は flow_quiz.js の twoRead・twoLines）
-            memo: '動物と植物に分けて\n動物／植物\nライオン：動物\nバラ：植物\nクマ：動物',
-            parseLine: (cols) => window.App.Flow.twoRead(cols),
-        },
-        sort: {
-            memo: '小さい順に並べて\n1\n3\n5\n7',
-            hint: '問題文<span style="color:#c9a24a;">[タブ]</span>項目（正しい順序で）…',
-            placeholder: '小さい順に並べて\t1\t3\t5\t7',
-            parseLine: (cols) => {
-                const [q, ...opts] = cols;
-                if (!q || opts.length < 2) return null;
-                const correct = opts.map((_, i) => String.fromCharCode(65 + i)).join('');
-                return { q, c: opts, correct, initialOrder: 'random', shuffle: true };
-            },
-        },
-        multi: {
-            memo: '都道府県を1つ以上挙げて\n東京都\n大阪府\n北海道',
-            hint: '問題文<span style="color:#c9a24a;">[タブ]</span>答え1<span style="color:#c9a24a;">[タブ]</span>答え2…',
-            placeholder: '都道府県を1つ以上挙げて\t東京都\t大阪府\t北海道',
-            parseLine: (cols) => {
-                const [q, ...opts] = cols;
-                if (!q || opts.length < 1 || !opts[0]) return null;
-                return { q, c: opts, correct: opts };
-            },
-        },
-        assoc: {
-            memo: '*すし\n酢飯\nネタ\n握る',
-            hint: '正解<span style="color:#c9a24a;">[タブ]</span>ヒント1<span style="color:#c9a24a;">[タブ]</span>ヒント2…',
-            placeholder: 'すし\t酢飯\tネタ\t握る',
-            parseLine: (cols) => {
-                const [ans, ...hints] = cols;
-                if (!ans || hints.length < 1 || !hints[0]) return null;
-                return { q: 'ヒントから連想されるものは？', correct: [ans], c: hints };
-            },
-        },
+    // まとめ作成の見本。読み方は bulkRead、書き出しは bulkSerialize、中身は fieldsOf（1問ずつ書く時と同じ）
+    BULK_MEMO: {
+        free_written: '日本の首都は？\n東京\n\n富士山の標高は？\n3776',
+        choice: '日本一高い山は？\n*富士山\n北岳\n奥穂高岳\n\n日本の首都は？\n大阪\n*東京\n京都',
+        dobon: '日本にある山は？\n富士山\n北岳\n*エベレスト\n槍ヶ岳\n\n果物は？\nりんご\n*にんじん\nみかん',
+        two: '動物と植物に分けて\n動物／植物\nライオン：動物\nバラ：植物\nクマ：動物', // 書き方は flow_quiz.js の twoRead・twoLines
+        sort: '小さい順に並べて\n1\n3\n5\n7',
+        rank: '人口の多い都道府県は？\n*東京都\n*神奈川県\n*大阪府\n愛知県\n埼玉県', // 予想は「*」の付いた物が、上から1位・2位…
+        multi: '都道府県を1つ以上挙げて\n東京都\n大阪府\n北海道',
+        assoc: '*すし\n酢飯\nネタ\n握る',
+        territory: '鮪\nまぐろ\n\n鯨\nくじら',
     },
 
     // Maps this.currentType (the raw leaf type renderForm was given) to a
-    // _bulkSpecs key + the exact `type` string new questions should get.
+    // the way of writing (specKey) + the exact `type` string new questions should get.
     _bulkTarget: function () {
         const t = this.currentType || '';
         if (this.twoOn()) return { specKey: 'two', type: 'choice' };
@@ -2775,11 +2713,8 @@ window.App.Creator = {
     _bulkMemo: function (target) {
         const t = target || this._bulkTarget();
         if (!t) return '';
-        const isDobon = !!(window.App.CreatorMobile && window.App.CreatorMobile.formatLabel && window.App.CreatorMobile.formatLabel().kind === 'dobon');
         const isTerritory = !!(window.App.Territory && window.App.Territory.isOn && window.App.Territory.isOn(window.App.Data.currentConfig || {}));
-        if (isTerritory) return '鮪\nまぐろ\n\n鯨\nくじら';
-        if (isDobon) return '日本にある山は？\n富士山\n北岳\n*エベレスト\n槍ヶ岳\n\n果物は？\nりんご\n*にんじん\nみかん';
-        return (this._bulkSpecs[t.specKey] || {}).memo || '';
+        return this.BULK_MEMO[isTerritory ? 'territory' : t.specKey === 'choice' && this.choiceSubtype === 'multi' ? 'dobon' : t.specKey === 'sort' && this.rankPick ? 'rank' : t.specKey] || '';
     },
 
     // まとめ作成の書きかけ — 閉じる・描き直す・追加と編集を切り替える、のどれでも消さない（2026-12-31 持ち主
@@ -2842,14 +2777,9 @@ window.App.Creator = {
             panel.innerHTML = `<p style="color:#666; font-size:var(--fs-sm); text-align:center; padding:30px 0;">この形式では一括追加はご利用いただけません</p>`;
             return;
         }
-        const spec = this._bulkSpecs[target.specKey];
         const mine = this._bulkMine(target);
         if (!mine.length) this._bulkMode = 'add';
         const editMode = this._bulkMode === 'edit';
-        // ダウトは択一の書き方を使うが、「*」の意味が逆（ダウト＝引いたら外れ）
-        const isDobon = !!(window.App.CreatorMobile && window.App.CreatorMobile.formatLabel && window.App.CreatorMobile.formatLabel().kind === 'dobon');
-        // 陣取りパネル: 1問＝1マス。問題文の欄は「マスに出す表の字」
-        const isTerritory = !!(window.App.Territory && window.App.Territory.isOn && window.App.Territory.isOn(window.App.Data.currentConfig || {}));
         const segBtn = (m, label) => `<button type="button" class="bulk-mode-btn${this._bulkMode === m || (m === 'add' && !editMode) ? ' on' : ''}" data-mode="${m}">${label}</button>`;
         const pcClose = document.getElementById('creator-view')?.classList.contains('cp-on')
             ? `<div class="bulk-pc-head"><b>まとめ作成</b><button type="button" id="bulk-pc-close">閉じる</button></div>` : '';
@@ -2891,7 +2821,7 @@ ${this._bulkMemo(target)}"></textarea>
         let bad = 0;
         const rows = r.items.map((it, n) => {
             const x = mine && mine[n];
-            const q = x ? this._bulkMerge({ ...x.q }, it, target.specKey) : { ...it, type: target.type };
+            const q = x ? this._bulkMerge({ ...x.q }, it, target.specKey) : it;
             const no = x ? x.i : from + n - (mine ? mine.length : 0);
             const missing = check ? check.missing(q) : [];
             if (missing.length) bad++;
@@ -2902,25 +2832,49 @@ ${this._bulkMemo(target)}"></textarea>
         pv.querySelector('.bulk-n').innerHTML = r.items.length || r.skipped ? `${r.items.length}問${note ? `<span>${note}</span>` : ''}` : '';
         pv.querySelector('.bulk-rows').innerHTML = rows;
     },
-    // 今の問題へ、読み取った文字の欄だけを重ねる（ほかの設定は残す）
+    // 言葉の並び was → now で、now の言葉が前のどれか（無ければ -1）。同じ言葉どうし → 前の言葉のすぐ後にあった物を書き直した言葉 → 残りの数が同じなら上から順に
+    bulkFrom: function (was, now) {
+        const left = was.map((_, i) => i), take = (k) => (k < 0 ? -1 : left.splice(k, 1)[0]);
+        const from = now.map(t => take(left.findIndex(i => was[i] === t)));
+        from.forEach((i, k) => { if (i < 0) from[k] = take(left.indexOf(k ? (from[k - 1] < 0 ? NaN : from[k - 1] + 1) : 0)); });
+        if (left.length === from.filter(i => i < 0).length) from.forEach((i, k) => { if (i < 0) from[k] = take(0); });
+        return from;
+    },
+    // 今の問題へ、読み取った文字の欄だけを重ねる（ほかの設定は残す）。文字の変わっていない問題には触らない
+    //   画像・見出し・点は、同じ言葉に付いたまま。並べ替えは、書いてある並びのまま順番だけ替える
     _bulkMerge: function (q, p, k) {
-        if (k === 'assoc') { q.correct = p.correct; q.c = p.c; return q; } // 連想の問題文はそのまま
-        q.q = p.q; q.correct = p.correct;
-        if (p.c) q.c = p.c;
+        const text = (x) => this.bulkSerialize([x], { specKey: k });
+        if (text(q) === text(p)) return q;
+        const was = { ...q };
+        if (k !== 'assoc') q.q = p.q; // 連想の問題文はそのまま
+        const pc = k === 'multi' ? p.c.filter(Boolean) : p.c; // 多答は空きのマスを除く
+        if (k === 'multi' && q.panel) return window.App.PanelBoard.putMany(q, pc);
+        if (k === 'free_written') { q.correct = p.correct; return q; }
+        const o = k === 'sort' ? this.sortIdx(was) : null, oldAt = o ? o.on.concat(o.off) : (was.c || []).map((_, i) => i);
+        const n = k === 'sort' ? this.sortIdx(p) : null, newAt = n ? n.on.concat(n.off) : (pc || []).map((_, i) => i);
+        const from = this.bulkFrom(oldAt.map(i => was.c[i]), newAt.map(i => pc[i])).map(i => (i < 0 ? -1 : oldAt[i]));
+        // put … 新しい並びの、それぞれの言葉（newAt の何番目か）
+        const put = newAt.map((_, i) => i);
+        if (o) put.sort((a, b) => (from[a] < 0 ? Infinity : from[a]) - (from[b] < 0 ? Infinity : from[b]) || a - b);
+        q.c = put.map(i => pc[newAt[i]]);
+        if (Array.isArray(was.cImg)) q.cImg = put.map(i => (from[i] >= 0 && was.cImg[from[i]]) || null);
+        if (o) { q.correct = n.on.map((_, i) => String.fromCharCode(65 + put.indexOf(i))).join(''); if (q.rp) window.App.RankPick.reOdds(q, was); return q; }
+        q.correct = k === 'multi' ? q.c.slice() : p.correct;
         if (k === 'two') q.sides = p.sides;
-        if (k === 'choice') {
-            q.correctIndex = p.correctIndex;
-            if (p.multiCorrect) q.multiCorrect = true; else delete q.multiCorrect;
-        }
+        if (k === 'choice') { q.correctIndex = p.correctIndex; q.multiCorrect = p.multiCorrect; }
         return q;
     },
 
-    // まとめて編集: このセットの、まとめて貼り付けできる形式の問題（盤面などは除く）
+    // まとめて編集: このセットの、文字に書き出して読み直しても同じになる問題だけ（盤面・画像だけの言葉のある問題などは、1問ずつ直す）
     _bulkMine: function (target) {
-        const fam = { choice: /^choice/, two: /^choice$/, sort: /^sort$/, multi: /^(multi|ranking)/, assoc: /^assoc/, free_written: /^free_(written|oral)$/ }[target.specKey];
-        const PB = window.App.PanelBoard;
-        return (window.App.Data.createdQuestions || []).map((q, i) => ({ q, i }))
-            .filter(x => x.q && fam && fam.test(x.q.type || '') && !!x.q.sides === (target.specKey === 'two') && !(PB && PB.isBoard && PB.isBoard(x.q)) && x.q.tpCell === undefined);
+        const k = target.specKey, fam = { choice: /^choice/, two: /^choice$/, sort: /^sort$/, multi: /^(multi|ranking)/, assoc: /^assoc/, free_written: /^free_(written|oral)$/ }[k];
+        const RP = window.App.RankPick;
+        const plain = (q) => !!fam && fam.test(q.type || '') && !!q.sides === (k === 'two') && q.tpCell === undefined
+            && (!q.panel || (k === 'multi' && !!q.panelSay && !(q.panels || []).some(p => p && !p.blank && !String(p.answer || '').trim())))
+            && (k !== 'sort' || ((RP && RP.modeOf(q)) || null) === (this.rankPick || null))
+            && (k === 'multi' && q.panel || !(q.c || []).some(x => !String(x ?? '').trim()));
+        const same = (q) => { const t = this.bulkSerialize([q], target), r = this.parseBulkText(t, target); return r.items.length === 1 && !r.skipped && this.bulkSerialize(r.items, target) === t; };
+        return (window.App.Data.createdQuestions || []).map((q, i) => ({ q, i })).filter(x => x.q && plain(x.q) && same(x.q));
     },
 
     // 今の問題を、まとめて貼り付けと同じメモの形に書き出す
@@ -2929,19 +2883,19 @@ ${this._bulkMemo(target)}"></textarea>
         const one = (l) => String(l == null ? '' : l).replace(/\s*\n\s*/g, ' ').trim();
         return qs.map(q => {
             const c = (q.c || []).map(one);
-            const corr = Array.isArray(q.correct) ? q.correct.map(one) : [];
+            const ans = (Array.isArray(q.correct) ? q.correct : []).map(one).join('、'); // 前の別解つきの問題は「、」でつないで1つに
             if (k === 'two') return window.App.Flow.twoLines(q).join('\n');
-            if (k === 'free_written') return [one(q.q), corr.join('、')].join('\n'); // 前の別解つきの問題は「、」でつないで1つに
+            if (k === 'free_written') return [one(q.q), ans].join('\n');
             if (k === 'choice') {
                 const ci = Array.isArray(q.correct) ? q.correct : (q.correctIndex != null ? [q.correctIndex] : []);
                 return [one(q.q), ...c.map((t, i) => (ci.includes(i) ? '*' : '') + t)].join('\n');
             }
             if (k === 'sort') {
-                const order = typeof q.correct === 'string' && q.correct.length === c.length ? q.correct.split('').map(L => c[L.charCodeAt(0) - 65]) : c;
-                return [one(q.q), ...order].join('\n');
+                const { on, off } = this.sortIdx(q);
+                return [one(q.q), ...(on.length === c.length || q.rp ? on.map(i => (q.rp ? '*' : '') + c[i]).concat(off.map(i => c[i])) : c)].join('\n');
             }
-            if (k === 'multi') return [one(q.q), ...c].join('\n');
-            if (k === 'assoc') return [...(corr.length ? corr : ['']).map(a => '*' + a), ...c].join('\n');
+            if (k === 'multi') return [one(q.q), ...c.filter(Boolean)].join('\n');
+            if (k === 'assoc') return ['*' + ans, ...c].join('\n');
             return one(q.q);
         }).join('\n\n');
     },
@@ -2965,7 +2919,7 @@ ${this._bulkMemo(target)}"></textarea>
         const k = target.specKey;
         items.forEach((p, n) => {
             const x = mine[n];
-            if (!x) { qs.push({ ...p, type: target.type, points: 1, loss: 0, timeLimit: 0, layout: 'top', align: 'center' }); return; }
+            if (!x) { qs.push({ ...p, ...this.NEW_Q }); return; }
             this._bulkMerge(x.q, p, k);
         });
         removed.map(x => x.i).sort((a, b) => b - a).forEach(i => qs.splice(i, 1));
@@ -2986,85 +2940,52 @@ ${this._bulkMemo(target)}"></textarea>
     //   入っていなければメモ形式（空行で問題を区切る。1行目が問題、
     //   次の行から選択肢／答え。行頭の「*」「＊」が正解の印）
     parseBulkText: function (text, target) {
-        const spec = this._bulkSpecs[target.specKey];
-        const out = { items: [], skipped: 0, noAnswer: 0, left: '' }; // left: 読めなかった所の文字
-        const raw = String(text || '').replace(/\r/g, '');
-        if (raw.includes('\t')) {
-            raw.split('\n').map(l => l.trim()).filter(l => l).forEach(line => {
-                const parsed = spec.parseLine(line.split('\t').map(x => x.trim()), this);
-                if (parsed) out.items.push(parsed); else { out.skipped++; out.left += (out.left ? '\n' : '') + line; }
-            });
-            this._bulkRankPick(out.items, target);
-            return out;
-        }
-        const STAR = /^[*＊]\s*/;
-        const blocks = raw.split(/\n\s*\n/).map(b => b.split('\n').map(l => l.trim()).filter(l => l)).filter(b => b.length);
-        blocks.forEach(lines => {
-            const key = target.specKey;
-            let parsed = null;
-            if (key === 'assoc') {
-                const starred = lines.filter(l => STAR.test(l)).map(l => l.replace(STAR, ''));
-                const answer = starred.length ? starred : [lines[0].replace(STAR, '')];
-                const hints = lines.filter(l => !STAR.test(l)).filter((l, i) => starred.length || i > 0);
-                if (hints.length) parsed = { q: 'ヒントから連想されるものは？', correct: answer, c: hints };
-            } else if (key === 'two') {
-                parsed = window.App.Flow.twoRead(lines);
-            } else {
-                const q = lines[0].replace(STAR, '');
-                const rest = lines.slice(1);
-                const plain = rest.map(l => l.replace(STAR, ''));
-                if (key === 'choice') {
-                    if (plain.length >= 2) {
-                        const corr = rest.map((l, i) => STAR.test(l) ? i : -1).filter(i => i >= 0);
-                        const mode = this.choiceSubtype === 'multi' ? 'multi' : 'single';
-                        parsed = { q, c: plain, correct: corr, correctIndex: corr.length ? corr[0] : undefined, mode, multi: mode === 'multi', shuffle: true };
-                        if (corr.length > 1 && mode !== 'multi') parsed.multiCorrect = true;
-                        if (!corr.length) out.noAnswer++;
-                    }
-                } else if (key === 'sort') {
-                    if (plain.length >= 2) parsed = { q, c: plain, correct: plain.map((_, i) => String.fromCharCode(65 + i)).join(''), initialOrder: 'random', shuffle: true };
-                } else if (key === 'multi') {
-                    if (plain.length >= 1) parsed = { q, c: plain, correct: plain };
-                } else if (key === 'free_written') {
-                    // 正解は1つの文（行が分かれていたら「、」でつなぐ。別解に分けるのはやめた）
-                    const ans = plain.map(s => s.trim()).filter(Boolean).join('、');
-                    if (ans) parsed = { q, correct: [ans] }; else { parsed = { q, correct: [] }; out.noAnswer++; }
-                }
-            }
-            if (parsed) out.items.push(parsed); else { out.skipped++; out.left += (out.left ? '\n\n' : '') + lines.join('\n'); }
+        const out = { items: [], skipped: 0, left: '' }; // left: 読めなかった所の文字
+        const raw = String(text || '').replace(/\r/g, ''), tab = raw.includes('\t');
+        const blocks = tab ? raw.split('\n').filter(l => l.trim()).map(l => ({ src: l.trim(), lines: l.split('\t').map(x => x.trim()).filter(Boolean) }))
+            : raw.split(/\n\s*\n/).map(b => b.split('\n').map(l => l.trim()).filter(Boolean)).filter(b => b.length).map(lines => ({ src: lines.join('\n'), lines }));
+        blocks.forEach(({ src, lines }) => {
+            const q = this.bulkRead(target, lines, tab, out.items[out.items.length - 1]);
+            if (q) out.items.push(q); else { out.skipped++; out.left += (out.left ? (tab ? '\n' : '\n\n') : '') + src; }
         });
-        this._bulkRankPick(out.items, target);
         return out;
     },
-    // 順位予想のまとめ作成 — 1問ずつ作った時と同じ印（q.rp・券種）を付ける。前は印が無く、保存した時は並べ替えとして完成扱い、
-    //   開いて保存し直すと「当たりより多い候補」で未完成になっていた（2026-12-24 確認 9）
-    _bulkRankPick: function (items, target) {
-        if (!this.rankPick || !target || target.specKey !== 'sort') return;
-        items.forEach(it => {
-            it.rp = this.rankPick;
-            if (this.rankPick === 'bet') { it.bets = (this.rankBets || ['tri']).slice(); if (it.bets.length === 1) it.bet = it.bets[0]; }
-        });
+    // 1問分の行 → 問題（読めなければ null）。中身は fieldsOf で、1問ずつ書いた時と同じに作る。prev … すぐ前に読んだ問題
+    bulkRead: function (target, lines, tab, prev) {
+        const k = target.specKey, STAR = /^[*＊]\s*/, bare = (l) => l.replace(STAR, '');
+        const make = (q, p) => ({ q, type: target.type, ...this.fieldsOf(target.type, { shuffle: true, ...p }) });
+        if (k === 'two') { const t = window.App.Flow.twoRead(lines); return t && t.c.length <= this.rowMax('choice') ? { type: target.type, ...t } : null; }
+        if (k === 'assoc') { // 「*」の行が正解（無ければ1行目）、ほかはヒント
+            const star = lines.some(l => STAR.test(l)), is = (l, i) => (star ? STAR.test(l) : i === 0);
+            const c = lines.filter((l, i) => !is(l, i));
+            return c.length ? make('ヒントから連想されるものは？', { ans: lines.filter(is).map(bare).filter(Boolean).join('、'), c }) : null;
+        }
+        const q = bare(lines[0] || ''), rest = lines.slice(1).filter(bare), c = rest.map(bare);
+        if (k === 'free_written') return tab && !c.length ? null : make(q, { ans: (tab ? c.slice(0, 1) : c).join('、') }); // 正解は1つの文（行が分かれていたら「、」でつなぐ）
+        if (c.length < (k === 'multi' ? 1 : 2) || c.length > this.rowMax(k)) return null;
+        let on = rest.map((l, i) => (STAR.test(l) ? i : -1)).filter(i => i >= 0);
+        if (k === 'choice') {
+            const multi = this.choiceSubtype === 'multi';
+            if (tab && !on.length && !multi) on = [0]; // 表計算からは、印が無ければ最初の列が正解
+            return make(q, { c, on, multi });
+        }
+        if (k === 'sort') { // 並べ替えは書いた順。予想は「*」の付いた物が上から1位・2位…（競馬は、印が無ければ書いた順が着順。当たりを本番で入れるセットは空のまま）
+            const all = !this.rankPick || (!on.length && this.rankPick === 'bet' && (window.App.Data.currentConfig || {}).rpBy !== 'host');
+            return make(q, { c, on: all ? c.map((_, i) => i) : on, n: c.length });
+        }
+        return make(q, { c, prev });
     },
 
     runBulkAdd: function () {
         const target = this._bulkTarget();
         const textarea = document.getElementById('creator-bulk-input');
         if (!target || !textarea) return;
-        const spec = this._bulkSpecs[target.specKey];
 
         if (!textarea.value.trim()) return;
         const { items, skipped, left } = this.parseBulkText(textarea.value, target);
         let added = 0;
         items.forEach(parsed => {
-            window.App.Data.createdQuestions.push({
-                ...parsed,
-                type: target.type,
-                points: 1,
-                loss: 0,
-                timeLimit: 0,
-                layout: 'top',
-                align: 'center',
-            });
+            window.App.Data.createdQuestions.push({ ...parsed, ...this.NEW_Q });
             added++;
         });
 

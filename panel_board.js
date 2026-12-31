@@ -59,9 +59,9 @@ App.PanelBoard = {
         if ((window.App.Data.currentConfig || {}).panelFlip && (!n || n === 25)) return { c: 5, set: true, min: 25 }; // 前の陣取りは、決めていなければ 5×5（はさみを後から付けたセットは、保存した枚数のまま）
         return null;
     },
-    // 新しい盤の形とマス数: 続けて作る時は直前の盤と同じ、はさみは 5×5、ほかは FIRST
-    firstBoard: function () {
-        const last = (window.App.Data.createdQuestions || []).filter(q => this.is(q) && !this.isBoard(q)).pop();
+    // 新しい盤の形とマス数: 続けて作る時は直前の盤と同じ、はさみは 5×5、ほかは FIRST（prev … まとめ作成で、まだセットに入れていない直前の盤）
+    firstBoard: function (prev) {
+        const last = prev || (window.App.Data.createdQuestions || []).filter(q => this.is(q) && !this.isBoard(q)).pop();
         const s = last ? this.shapeOf(last) : null;
         if (s) return { shape: s, n: Math.max(last.panels.length, s.min || 0) };
         const F = this.FIRST;
@@ -462,13 +462,20 @@ App.PanelBoard = {
     //   手書きの多答は1対多の手書き、「時間内は何個でも」は1対多のルールとしてそのまま遊べる（2026-12-29 持ち主）
     asGrid: function (q, conf) {
         if (this.is(q) && q.panelShape && !this.isBoard(q)) return this.played(q, conf);
+        return this.asMany(q);
+    },
+    // 一覧で作った多答・ランキングを1対多に（それ以外はそのまま返す。元の問題は書き換えない）
+    asMany: function (q) {
         if (!q || q.panel || !/^(multi|ranking)_/.test(q.type || '')) return q;
-        const g = this.listToMany(q, /^ranking_/.test(q.type || ''));
-        g.c = g.panels.map(p => p.answer); g.correct = g.c.slice();
+        const l = this.listToMany(q, /^ranking_/.test(q.type || ''));
+        const g = this.stamp(l, { kind: 'many', panels: l.panels, write: /_written$/.test(q.type) });
         if (q.design) g.design = { ...q.design };
         if (/^ranking_/.test(q.type)) g.rankPos = true; // マスの並び＝答えの順位（配点「順位ごと」で使う）
         return g;
     },
+    // 作る画面に入ってくる問題（保存したセットを開く・下書きを戻す・別のセットから写す）を今の形に。前のまとめ作成の多答は、パネルの印が無いまま保存されていた（2027-01-01）
+    //   ランキング（配点「順位ごと」は形式の名前で決まる）と、答えに画像のある物（マスに画像の置き場が無い）は、中身が変わるので前の形のまま
+    fresh: function (q) { return q && /^multi_/.test(q.type || '') && !(Array.isArray(q.cImg) && q.cImg.some(Boolean)) ? this.asMany(q) : q; },
     // マス i の点 — 書いてある点、無ければルールの配点（ランキングの「順位ごと」はそのマスの順位の点）。判定（pbJudge）と司会の「？」（rule_card.js）の両方がここを使う
     ownPts: function (p) { return !!p && p.pts !== '' && p.pts !== null && p.pts !== undefined && !isNaN(Number(p.pts)); },
     cellPts: function (conf, q, p, i, info) {
@@ -1433,21 +1440,47 @@ App.PanelBoard = {
     fillData: function (q, keepEmpty) {
         if (!q || !/^multi/.test(q.type || '')) return q;
         if (!this.active || !(document.getElementById('pb-list') || document.getElementById('pbq-board'))) { if (q.panel) { q.panel = null; q.panels = null; } return q; }
-        const panels = this.readPanels(keepEmpty);
+        const kind = this.board ? 'board' : this.sayQ ? 'many' : 'one';
+        return this.stamp(q, { kind, panels: this.readPanels(keepEmpty), shape: this.shapeData(keepEmpty), write: this.write });
+    },
+    // 盤の問題にする — 書く欄（fillData）・まとめ作成（manyOf）・前の一覧の多答（asMany）は、どれもここを通る。kind … one 1対1／board ジャンル×点／many 多答
+    stamp: function (q, { kind, panels, shape, write }) {
         q.panel = true;
         q.panels = panels;
-        q.panelShape = this.shapeData(keepEmpty);
+        q.panelShape = shape || null;
         // 1対1・ジャンル×点は口で答える。1対多は答え方のとおり（手書きは multi_written）
-        q.type = !this.board && this.sayQ && this.write ? 'multi_written' : 'multi_oral';
+        q.type = kind === 'many' && write ? 'multi_written' : 'multi_oral';
         // 1対1 は表に出すもの（panelFront）も持つ。遊ぶ画面は panelFront を見てマスの表を決める（startPanelBoard）
-        const one = !this.board && !this.sayQ;
-        q.panelFront = one ? this.frontNow() : null;
-        q.panelSay = (!this.board && this.sayQ) || null;
-        q.panelStyle = this.board ? 'board' : null;
+        q.panelFront = kind === 'one' ? this.frontNow() : null;
+        q.panelSay = kind === 'many' || null;
+        q.panelStyle = kind === 'board' ? 'board' : null;
         // 盤面の上に出す題（問題文の欄）。空ならパネル
-        if (this.board && !String(q.q || '').trim()) q.q = 'パネル';
+        if (kind === 'board' && !String(q.q || '').trim()) q.q = 'パネル';
         // 誤答したパネル・次のパネル・1列そろったら はルール（currentConfig）に。問題には持たせない
         q.panelWrong = null; q.panelPick = null; q.panelLine = null;
+        return this.seal(q);
+    },
+    // まとめ作成の多答（言葉の並び → 1問の中身）。盤は1問ずつ書く時と同じ形で始め、足りなければ行が増える
+    manyOf: function (answers, write, prev) {
+        const f = this.firstBoard(prev), s = f.shape;
+        const panels = answers.map(a => ({ ...this.empty(), answer: a }));
+        while (panels.length < f.n) panels.push(this.BLANK());
+        return this.stamp({}, { kind: 'many', panels, shape: { c: s.c, set: s.set || null, all: null }, write });
+    },
+    // まとめて編集の多答: 書き直した言葉を盤に戻す。見出し・点・画像は同じ言葉に付いたまま、マスの場所は上から順（途中の空きは空いたまま）
+    putMany: function (q, answers) {
+        const was = q.panels, at = was.map((p, i) => (p && !p.blank ? i : -1)).filter(i => i >= 0);
+        const from = window.App.Creator.bulkFrom(at.map(i => was[i].answer), answers);
+        const ranked = at.length > 0 && at.every((i, k) => was[i].label === `${k + 1}位`); // ランキングの「◯位」はマスの方に付く
+        const out = was.map(() => this.BLANK());
+        let next = at.length ? at[at.length - 1] + 1 : 0;
+        answers.forEach((a, k) => {
+            const p = { ...(from[k] >= 0 ? was[at[from[k]]] : this.empty()), answer: a };
+            if (ranked) p.label = `${k + 1}位`;
+            out[k < at.length ? at[k] : next++] = p;
+        });
+        if (!q.panelShape) while (out.length > 1 && out[out.length - 1].blank) out.pop();
+        q.panels = out;
         return this.seal(q);
     },
 
