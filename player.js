@@ -347,7 +347,7 @@ const PL = {
     // 入った点（+10点）。0点・点を出さないルールの時は出さない
     gain: function (p) {
         if (roomConfig.playerScoreView === 'none') return '';
-        const g = Number(p && p.lastGain) || (p && p.lastResult === 'win' ? _lastWinDelta : 0);
+        const g = Number(p && p.lastGain) || (p && p.lastResult === 'win' ? -(Number(p.lastLoss) || 0) || _lastWinDelta : 0); // 倍率が1より下の当たりは減る（ルーレット・競馬）
         if (!g) return '';
         const RE = window.App && window.App.RuleEngine;
         const streak = Number(p && p.streak) || 0;
