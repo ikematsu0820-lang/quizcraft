@@ -502,7 +502,7 @@ App.Design = {
                 if (pcInspector) {
                     return `${selectionHeader('question')}${qTitleJump()}`
                         + dsRow('色', chip('文字色', 'qTextColor')) + dsRow('大きさ', seg('サイズ', 'qFontSize', SIZE3))
-                        + dsRow('向き', seg('向き', 'qWritingMode', [{ v: '', t: '横' }, { v: 'vertical', t: '縦' }]))
+                        + dsRow('向き', seg('向き', 'qWritingMode', [{ v: '', t: '横書き' }, { v: 'vertical', t: '縦書き' }]))
                         + dsRow('揃え', seg('左右', 'align', H_ICONS, 'center') + seg('上下', 'qVAlign', V_ICONS));
                 }
                 return `
