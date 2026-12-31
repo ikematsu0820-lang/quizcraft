@@ -1,0 +1,52 @@
+== host_reveal
+after wrong cue {"ok":false,"name":"青木","at":1798727679011} answering
+after correct reveal_correct {"ok":true,"name":"赤井","at":1798727680120} ["赤井"] [{"n":"赤井","g":10}] host step 5 次の問題へ
+q2 answering 1 cue cleared? undefined
+buttons 残りを開く
+revealedMulti {"0":true,"1":true,"2":true,"3":true} 4 / 4 scores ["赤井10","青木0"]
+== lite_pages
+assoc: 軽い=true 司会の部品=false 解答者=同じ モニター=同じ
+sort: 軽い=true 司会の部品=false 解答者=同じ モニター=同じ
+rank: 軽い=true 司会の部品=false 解答者=同じ モニター=同じ
+panel: 軽い=true 司会の部品=false 解答者=同じ モニター=同じ
+dobon: 軽い=true 司会の部品=false 解答者=同じ モニター=同じ
+territory: 軽い=true 司会の部品=false 解答者=同じ モニター=同じ
+written: 軽い=true 司会の部品=false 解答者=同じ モニター=同じ
+軽いページ: 全部同じ
+== monitor_pair
+PC: 番号=true 部屋=true | つないだ後: 隠れた AAA234 題名あり | 替えた後: BBB234 題名あり 受け取り口=5 . 司会: ついていく=true 行=4821
+== player_buzz
+390x844 pad y=617 h=207 | q bottom=0 | overlap=false
+pressed [["あなた",true]]
+375x667 pad y=447 h=201 | q bottom=0 | overlap=false
+pressed [["あなた",true]]
+844x390 pad y=115 h=200 | q bottom=0 | overlap=false
+pressed [["あなた",true]]
+== sound_builtin_files
+listed true onlyFive true ピン・ポーン/電気ベル/電気ブザー/メトロノーム/長いブザー/ジャラーン/なし
+loaded chime:2.62 bell:3.00 buzzer:2.00 kachi:0.60 longbuzz:1.80 jaran:2.00
+defaults true @b:chime,@b:bell,@b:buzzer,@b:kachi,@b:longbuzz,@b:jaran
+others true @none,@none,@none,@none,@none
+old values true @b:chime,@b:bell,@b:buzzer,@b:kachi,@b:longbuzz,@none,@none
+synth off true
+errors 0
+== sound_look
+pc: 幅=同じ ▶=中 名前=切る …=0 印=金 | sp: 切り替え=金 線=なし 場面=100 重なり=同じ高さ …=0
+== sound_per_set
+panel head start ok 最初からある音
+sheet no standard ok ピン・ポーン/電気ベル/電気ブザー/メトロノーム/長いブザー/ジャラーン/拍手/ドラ/なし
+sheet marks current ok ピン・ポーン
+changed one ok {"buzz":"@b:buzzer","head":"変えた所 1","gold":1}
+reset to builtin ok {"buzz":"","own":1,"head":"最初からある音"}
+old set loaded ok {"own":1,"buzz":"@b:bell","correct":"@b:buzzer","qnum":"@none","wrong":"@b:buzzer"}
+pc panel ok {"rows":12,"head":"最初からある音","seen":true}
+sound per set ok
+== viewer_reveal
+CONSOLE Fetch API cannot load file:///home/runner/work/quizcraft/quizcraft/sfx/bell.mp3?v=1. URL scheme "file" is not supported.
+CONSOLE Failed to load resource: net::ERR_FAILED
+CONSOLE Fetch API cannot load file:///home/runner/work/quizcraft/quizcraft/sfx/bell.mp3?v=1. URL scheme "file" is not supported.
+CONSOLE Fetch API cannot load file:///home/runner/work/quizcraft/quizcraft/sfx/bell.mp3?v=1. URL scheme "file" is not supported.
+img asking class q-photo rv-img-blur
+img answer class q-photo
+CONSOLE Fetch API cannot load file:///home/runner/work/quizcraft/quizcraft/sfx/bell.mp3?v=1. URL scheme "file" is not supported.
+CONSOLE Fetch API cannot load file:///home/runner/work/quizcraft/quizcraft/sfx/buzzer.mp3?v=1. URL scheme "file" is not supported.
