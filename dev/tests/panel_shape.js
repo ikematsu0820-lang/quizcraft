@@ -10,9 +10,10 @@ const APP = process.env.APP_URL || 'http://127.0.0.1:8765/index.html';
 const FP = require('./form_pick_lib');
 const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
 const SHOT = process.env.SHOT;
+const bad = [];
 (async () => {
   const b = await chromium.launch(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {});
-  const bad = []; const is = (a, w, t) => { if (JSON.stringify(a) !== JSON.stringify(w)) bad.push(`${t}: ${JSON.stringify(a)}（${JSON.stringify(w)} のはず）`); };
+  const is = (a, w, t) => { if (JSON.stringify(a) !== JSON.stringify(w)) bad.push(`${t}: ${JSON.stringify(a)}（${JSON.stringify(w)} のはず）`); };
   const page = async (w, h) => {
     const phone = w < 768;
     const ctx = await b.newContext({ viewport: { width: w, height: h }, isMobile: phone, hasTouch: phone, deviceScaleFactor: phone && SHOT ? 2 : 1 });
@@ -99,10 +100,6 @@ const SHOT = process.env.SHOT;
     for (let i = 0; i < 5; i++) { if (await p.evaluate(() => App.Studio.currentStepId) === 2) break; await p.evaluate(() => document.getElementById('console-btn-phase-main').click()); await p.waitForTimeout(500); }
     return p.evaluate(() => { const s = window.__fakeDb._get(`rooms/${App.State.currentRoomId}/status`).pb, q = window.__fakeDb._get(`rooms/${App.State.currentRoomId}/questions`)[0]; return { room: App.State.currentRoomId, cells: s.panels.map(x => (x.blank ? '_' : 'o')).join(''), cols: s.lineCols || s.cols || null, set: !!s.lineCols, q: `${q.panels.length} ${(q.design || {}).gridRows || '-'}x${(q.design || {}).gridCols || '-'}` }; });
   };
-  const monitor = async (ctx, room, name, w = 1280, h = 720) => {
-    const m = await ctx.newPage(); m.on('pageerror', e => console.log('ERR', e.message)); await m.setViewportSize({ width: w, height: h });
-    return m;
-  };
   for (const [t, list, want] of [['panel_many', A.slice(0, 7), { cells: 'ooooooo', cols: 5, set: false, q: '7 2x5' }], ['panel_quiz', ['あ', '', 'う'], { cells: 'o_o', cols: 3, set: false, q: '3 1x3' }]]) {
     p = await page(1440, 900); await card(p, t); await write(p, list);
     if (t === 'panel_quiz') await p.evaluate(() => document.querySelectorAll('#pb-list .pb-row').forEach((r, i) => { if (r.querySelector('.pb-answer').value) { r.querySelector('.pb-pq').value = `問${i}`; r.querySelector('.pb-label').value = `見${i}`; } }));
@@ -114,13 +111,13 @@ const SHOT = process.env.SHOT;
     const { q, conf } = await p.evaluate(() => JSON.parse(JSON.stringify({ q: { ...App.Data.createdQuestions[0], design: App.Data.currentDesign }, conf: App.Data.currentConfig })));
     // 開き直すと、書いていた時の盤
     await p.evaluate(() => App.Creator.edit(0)); await p.waitForTimeout(600); await same(p, [2, 5, 10], `${t} 開き直す`);
-    const g = await played(p, q, { ...conf, mode: 'turn' }); const room = g.room; delete g.room;
+    const g = await played(p, q, { ...conf, mode: 'nominate' }); const room = g.room; delete g.room;
     is(g, want, `${t} 本番の盤`);
     is(await p.evaluate(() => document.querySelectorAll('.pbc-tile').length), want.cells.replace(/_/g, '').length, `${t} 司会のマス`);
     if (SHOT) await shot(p, `${t}-司会`);
     // モニターの列とマス
     const m = await page(1280, 720), st = await p.evaluate((r) => window.__fakeDb._get(`rooms/${r}/status`), room), qs = await p.evaluate((r) => window.__fakeDb._get(`rooms/${r}/questions`), room);
-    await m.evaluate(([st, qs]) => { const V = App.Viewer; App.Ui.showView(App.Ui.views.viewerMain); V.config = { mode: 'turn' }; V.questions = qs; V.roomId = 'R'; V.render({ step: 'standby', qIndex: 0 }); V.render(st); }, [st, qs]); await m.waitForTimeout(700);
+    await m.evaluate(([st, qs]) => { const V = App.Viewer; App.Ui.showView(App.Ui.views.viewerMain); V.config = { mode: 'nominate' }; V.questions = qs; V.roomId = 'R'; V.render({ step: 'standby', qIndex: 0 }); V.render(st); }, [st, qs]); await m.waitForTimeout(700);
     is(await m.evaluate(() => { const g = document.querySelector('.pbv-grid'), s = getComputedStyle(g); return `${s.gridTemplateRows.split(' ').length}x${s.gridTemplateColumns.split(' ').length} ${g.querySelectorAll('.pbv-panel').length}+${g.querySelectorAll('.pbv-blank').length}`; }), t === 'panel_many' ? '2x5 7+0' : '1x3 2+1', `${t} モニター`);
     await shot(m, `${t}-モニター`);
     await m.context().close(); await p.context().close();
@@ -132,12 +129,12 @@ const SHOT = process.env.SHOT;
     ['決めていない', { type: 'multi_oral', q: '前', panel: true, panelSay: true, panels: P(7), c: A.slice(0, 7), correct: A.slice(0, 7), design: {} }, [2, 4, 7], '7 なし', { cells: 'ooooooo', cols: null, set: false, q: '7 -x-' }],
     ['3×3', { type: 'multi_oral', q: '前', panel: true, panelFront: 'a', panels: [...P(5), ...Array.from({ length: 4 }, () => ({ label: '', answer: '', pts: '', blank: true }))], c: A.slice(0, 5), correct: A.slice(0, 5), design: { gridRows: 3, gridCols: 3 } }, [3, 3, 9], '9 3', { cells: 'ooooo____', cols: 3, set: true, q: '9 3x3' }]]) {
     p = await page(1440, 900);
-    await p.evaluate((q) => { App.State.currentShowId = 'S'; App.Ui.showView(App.Ui.views.creator); App.Creator.loadSet('k1', { title: 't', config: { mode: 'turn' }, questions: [q] }); }, q); await p.waitForTimeout(600);
+    await p.evaluate((q) => { App.State.currentShowId = 'S'; App.Ui.showView(App.Ui.views.creator); App.Creator.loadSet('k1', { title: 't', config: { mode: 'nominate' }, questions: [q] }); }, q); await p.waitForTimeout(600);
     await p.evaluate(() => App.Creator.edit(0)); await p.waitForTimeout(600);
     await same(p, seen, `前のセット ${t}`);
     const re = await p.evaluate(() => { const d = App.PanelBoard.fillData({ ...App.Data.createdQuestions[0] }, false); return JSON.parse(JSON.stringify({ q: d, s: `${d.panels.length} ${d.panelShape ? d.panelShape.c : 'なし'}` })); });
     is(re.s, back, `前のセット ${t} 保存し直す`);
-    for (const [n, x] of [['そのまま', q], ['保存し直した', { ...re.q, design: q.design }]]) { const h = await page(1440, 900), g = await played(h, x, { mode: 'turn' }); delete g.room; is(g, want, `前のセット ${t} 遊ぶ（${n}）`); await h.context().close(); }
+    for (const [n, x] of [['そのまま', q], ['保存し直した', { ...re.q, design: q.design }]]) { const h = await page(1440, 900), g = await played(h, x, { mode: 'nominate' }); delete g.room; is(g, want, `前のセット ${t} 遊ぶ（${n}）`); await h.context().close(); }
     await p.context().close();
   }
 
@@ -163,4 +160,4 @@ const SHOT = process.env.SHOT;
   bad.forEach(x => console.log('NG ' + x));
   console.log(bad.length ? 'panel shape NG' : 'panel shape ok');
   await b.close();
-})();
+})().catch(e => { bad.forEach(x => console.log('NG ' + x)); console.log('panel shape NG 止まった', e.message); process.exit(1); });
