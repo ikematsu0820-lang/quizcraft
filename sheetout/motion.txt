@@ -1,0 +1,7 @@
+popup saved ok 35
+popup create ok 15
+popup game ok 12
+popup host ok 16
+popup player ok 6
+popup prog ok 10
+popup more ok 0
