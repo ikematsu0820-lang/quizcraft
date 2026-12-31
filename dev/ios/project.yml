@@ -1,0 +1,20 @@
+name: Head
+options: { bundleIdPrefix: qc.head }
+settings: { CODE_SIGNING_ALLOWED: "NO", GENERATE_INFOPLIST_FILE: "YES", SWIFT_VERSION: "5.0" }
+targets:
+  HeadHost:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources: [HeadHost]
+  HeadUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources: [HeadUITests]
+    settings: { INFOPLIST_KEY_NSAppTransportSecurity: "", TEST_TARGET_NAME: HeadHost }
+    dependencies: [{ target: HeadHost }]
+schemes:
+  Head:
+    build: { targets: { HeadHost: all, HeadUITests: [test] } }
+    test: { targets: [HeadUITests] }
