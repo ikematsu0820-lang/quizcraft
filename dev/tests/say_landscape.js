@@ -29,7 +29,7 @@ const MIN = { 844: { '2x5': 50, '7x7': 24 }, 667: { '2x5': 34, '7x7': 20 }, 1280
       // 最初 → ほかの人の番で1つ開く（凡例が出る）→ 自分の番で3つ
       for (const [mine, open] of [[true, []], [false, [1]], [true, [1, 4, 2]]]) {
         await p.evaluate(([room, me, n, C, open, mine, N, write, where, bz]) => window.__fakeDb.ref(`rooms/${room}/status`).update({ step: 'panelboard', qIndex: 0, t: Date.now(), isBuzzActive: false, currentAnswerer: mine ? me : 'x', currentAnswererName: mine ? 'あなた' : '営業部の田中', isTurnMode: !bz, playMode: where === 'venue' ? 'venue' : 'phone', playerMonitor: where === 'mon', pb: { theme: 'くだものの名前', say: true, write, panels: Array.from({ length: n }, (_, i) => open.includes(i) ? { label: '', pts: 10, r: 'ok', answer: N[(i + 8) % 10], c: i % 2 ? '#4b8fe0' : '#4caf7a' } : { label: '', pts: 10 }), lineCols: C, seq: 1, owners: open.length ? [{ c: '#4b8fe0', name: 'あなた', n: 2 }, { c: '#4caf7a', name: '営業部の田中', n: 1 }] : null, last: open.length ? { idx: open[open.length - 1], ok: true, pid: me, pts: 10 } : null } }), [room, me, R * C, C, open, mine, N, write, where, bz]);
-        await p.waitForTimeout(260);
+        await p.waitForFunction(([C, n, w]) => document.querySelectorAll('.pbs-dot').length === C && document.querySelectorAll('.pbs-dot.on').length === n && document.getElementById('player-panelboard').classList.contains('is-write') === w, [R * C, open.length, write]); await p.waitForTimeout(160);
         seen.push(await p.evaluate(() => {
           const pick = (s) => { const e = [...document.querySelectorAll(s)].find(x => x.offsetWidth && getComputedStyle(x).visibility !== 'hidden'); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(Math.round); };
           const map = pick('.pbs-map'), n = pick('.pbs-count'), pad = pick('#pbp-write'), out = [];
@@ -54,10 +54,11 @@ const MIN = { 844: { '2x5': 50, '7x7': 24 }, 667: { '2x5': 34, '7x7': 20 }, 1280
     // 板に線を引いて送れる（板の形を変えても、指の場所に線が出る）
     if (w === 844 && !bz) {
       await p.evaluate(([room, me, N]) => window.__fakeDb.ref(`rooms/${room}/status`).update({ t: Date.now(), playMode: 'venue', playerMonitor: false, currentAnswerer: me, pb: { theme: 'x', say: true, write: true, panels: N.map(() => ({ label: '', pts: 10 })), lineCols: 5, seq: 2 } }), [room, me, N]);
-      await p.waitForTimeout(400);
+      await p.waitForFunction(() => !document.querySelector('.pbp-theme') && document.querySelector('#pbp-write:not([hidden]) canvas')); await p.waitForTimeout(400); // 会場の形に変わってから測る
       const c = await p.evaluate(() => { const r = document.querySelector('#pbp-write canvas').getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; });
-      await p.mouse.move(c[0] + c[2] * 0.8, c[1] + c[3] * 0.8); await p.mouse.down(); await p.mouse.move(c[0] + c[2] * 0.85, c[1] + c[3] * 0.85, { steps: 4 }); await p.mouse.up();
+      await p.mouse.move(c[0] + c[2] * 0.8, c[1] + c[3] * 0.8); await p.mouse.down(); await p.mouse.move(c[0] + c[2] * 0.85, c[1] + c[3] * 0.85, { steps: 4 }); await p.mouse.up(); await p.waitForTimeout(500);
       const d = await p.evaluate(() => { const c = document.querySelector('#pbp-write canvas'), g = c.getContext('2d'), a = g.getImageData(0, 0, c.width, c.height).data; let x = 0, y = 0, n = 0; for (let i = 0; i < a.length; i += 4) if (a[i + 3] > 100 && a[i] < 90) { x += (i / 4) % c.width; y += Math.floor(i / 4 / c.width); n++; } return n ? [x / n / c.width, y / n / c.height] : null; });
+      const h2 = await p.evaluate(() => document.querySelector('#pbp-write canvas').getBoundingClientRect().height); if (Math.abs(h2 - c[3]) > 0.5) bad.push(`書き始めに板の高さが変わる ${c[3]} → ${h2}`);
       if (!d || Math.abs(d[0] - 0.825) > 0.04 || Math.abs(d[1] - 0.825) > 0.06) bad.push(`板の線の場所 ${d}`);
     }
     await ctx.close();

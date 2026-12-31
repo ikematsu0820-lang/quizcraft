@@ -1985,7 +1985,7 @@ body.pl-venue #question-text-disp { display: none !important; }
 }
 #player-game-view .hw-actions { display: flex; gap: 8px; align-items: stretch; }
 #player-game-view .hw-actions > button:first-child { flex: 0 0 auto; margin: 0 !important; }
-#player-game-view .hw-actions .btn-primary { flex: 1; margin: 0 !important; }
+#player-game-view .hw-actions > :last-child { flex: 1; margin: 0 !important; } /* 送信。書く前（.btn-primary が付く前）も同じ余白に — 書き始めに板の高さが変わって線が曲がった 2027-01-01 */
 #player-game-view .hw-pad { margin-bottom: 6px !important; }
 #player-game-view .player-input-name-tag { display: none; }
 

@@ -37,7 +37,8 @@ const WANT = {
         const D = window.App.Dashboard; if (SETS[k]) D.itemCache[k] = Object.assign({ key: k }, SETS[k]); // フォルダの中のセットは、開くまで一覧に無い
         if (k === 'prog') { D.itemCache.prog = { title: '番組', playlist: [{ title: 'A', questions: [] }] }; D.openItemMenu('prog', 'prog'); } else D.openItemMenu(k, 'set');
         for (let i = 0; i < 20 && !document.getElementById('item-menu-modal'); i++) await new Promise(f => setTimeout(f, 60));
-        await new Promise(f => setTimeout(f, 450));
+        for (let i = 0, y = null; i < 40; i++) { const t = document.querySelector('#item-menu-modal .im-box')?.getBoundingClientRect().top; await new Promise(f => setTimeout(f, 120)); if (y !== null && t === y) break; y = t; } // せり上がりが終わるまで
+        await Promise.all(document.getElementById('item-menu-modal')?.getAnimations({ subtree: true }).map(a => a.finished.catch(() => 0)) || []);
         const m = document.getElementById('item-menu-modal'); if (!m) return { text: 'メニューが出ない', out: [] };
         const row = (e) => e.querySelector('span').textContent + (e.querySelector('.im-note') ? `(${e.querySelector('.im-note').textContent})` : '');
         const gs = [...m.querySelectorAll('.im-group')], rows = [...m.querySelectorAll('.im-row')], out = [];
