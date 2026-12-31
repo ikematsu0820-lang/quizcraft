@@ -392,7 +392,7 @@ select option {
     overflow: visible;
 }
 /* 削除のあとの「元に戻す」の帯（.sv-undo）で、一番下の行が隠れない余白（帯が消えても開き直すまで残す host_core.js） */
-#saved-items-view.sv-tail > .view-body { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+:is(body:has(> #sv-undo:not(.hidden)) #saved-items-view, #saved-items-view.sv-tail) > .view-body { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
 
 /* Scrollbar Styling */
 .scroll-list::-webkit-scrollbar {
