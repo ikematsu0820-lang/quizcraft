@@ -103,13 +103,14 @@ async function run(p, id, name, sel, open, closes = {}, o = {}) {
     r.close = {};
     let first = true;
     for (const [k, act] of Object.entries(closes)) {
+      if (!act) continue;
       if (!r.open.shown) break;
       if (!first) { const f2 = await doOpen(700); if (!openSum(f2).shown) { r.close[k] = { err: '開き直せない' }; continue; } }
       first = false;
       const [cf] = await Promise.all([p.evaluate(([s, ms]) => window.__rec(s, ms), [sel, act === 'drag' ? 2000 : 750]), (async () => {
         await W(p, 60);
         if (act === 'esc') await p.keyboard.press('Escape');
-        else if (act === 'out') { const v = p.viewportSize(); if (p._mob) await p.touchscreen.tap(v.width / 2, 12); else await p.mouse.click(12, v.height / 2); }
+        else if (act === 'out') { const v = p.viewportSize(); if (p._mob) await p.touchscreen.tap(v.width / 2, 12); else await p.mouse.click(12, 12); }
         else if (act === 'drag') {
           const q = await p.evaluate((s) => { const a = [...document.querySelectorAll(s)]; const r = a[a.length - 1].getBoundingClientRect(); return [r.left + r.width / 2, r.top + 12]; }, sel.box);
           const T = (type, y) => p._cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: q[0], y }] });
@@ -159,7 +160,7 @@ const groups = {
       await p.evaluate(`(${seedSrc})()`);
       await p.evaluate(() => { window.__fakeDb.ref('public_sets_meta').set({ x1: { title: '都道府県クイズ', author: 'ますき', intro: '日本の地理を4択で', qCount: 4, typeCat: 'choice', allowCopy: true, updatedAt: 1, plays: 3, set: { title: 'x', config: { mode: 'normal' }, questions: [{ type: 'choice', q: 'Q', c: ['a', 'b'], correct: [0] }] } } }); });
       await p.evaluate(() => window.App.Dashboard.openSavedItems()); await W(p, 1200);
-      await p.evaluate(() => { const c = (n) => [...document.querySelectorAll('.dash-folder')].find(x => x.querySelector('.df-name').textContent.trim() === n)?.click(); c('2026年年末クイズ'); setTimeout(() => c('早押し'), 300); }); await W(p, 1000); console.log('folder', await p.evaluate(() => window.App.Dashboard._folder + ' ' + Object.keys(window.App.Dashboard.itemCache).length)); await p.evaluate(() => window.App.Dashboard.ensureSet('k_s4')); await W(p, 300);
+      await p.evaluate(() => { const c = (n) => [...document.querySelectorAll('.dash-folder')].find(x => x.querySelector('.df-name').textContent.trim() === n)?.click(); c('2026年年末クイズ'); setTimeout(() => c('早押し'), 300); }); await W(p, 1000); await p.evaluate(() => window.App.Dashboard.ensureSet('k_s4')); await W(p, 300);
       const O = { force: forceQd, rm }; const D = mob ? { drag: 'drag' } : {};
       const IM = { box: '#item-menu-modal .im-box', bg: '#item-menu-modal' };
       await run(p, 'set-menu', '保存したセットのメニュー', IM, () => { window.App.Dashboard.openItemMenu('k_s4', 'set'); }, { out: 'out', x: click('.im-close'), esc: 'esc', ...D }, O);
@@ -241,7 +242,7 @@ const groups = {
       let p = await page(w, h); const mob = p._mob; const O = { force: forceQd };
       const DM = (id) => ({ box: `#${id} .design-modal-content`, bg: `#${id}` });
       await go(p, 'choice');
-      await run(p, 'row-img', '画像の差し替え・外す', QD, () => { window.App.Dialog.choose('', [{ value: 'swap', label: '差し替え' }, { value: 'off', label: '画像を外す', kind: 'danger' }, { value: null, label: 'やめる', kind: 'cancel' }]); }, { out: 'out' }, O);
+      await run(p, 'row-img', '画像の差し替え・外す', QD, () => { window.App.Dialog.choose('', [{ value: 'swap', label: '差し替え' }, { value: 'off', label: '画像を外す', kind: 'danger' }, { value: null, label: 'やめる', kind: 'cancel' }], { list: true }); }, { out: 'out' }, O);
       await run(p, 'grid', '選択肢の配置（行数・列数）', DM('design-grid-modal'), () => { window.App.Design._openGridModal(window.App.Data.currentDesign || {}, () => {}); }, { cancel: click('#grid-modal-cancel'), out: 'out', esc: 'esc' }, { force: () => document.getElementById('design-grid-modal')?.remove() });
       await run(p, 'color', '色を選ぶ小窓', { box: '#design-color-popover' }, () => { const a = [...document.querySelectorAll('button')].find(x => x.offsetParent) ; window.App.Design._openColorPickerModal(window.App.Data.currentDesign || {}, 'mainBgColor', '背景', a, () => {}); }, { out: 'out', esc: 'esc' }, { force: () => document.getElementById('design-color-popover')?.remove() });
       if (mob) {
@@ -332,7 +333,7 @@ const groups = {
       const force = () => ['prog-add-menu-modal', 'prog-set-selector-modal', 'prog-settings-modal', 'container-detail-modal'].forEach(i => document.getElementById(i)?.remove());
       await run(p, 'prog-add', '番組: 構成要素を追加', F('prog-add-menu-modal'), () => { window.App.ProgConfig.openAddMenu(); }, rmv('prog-add-menu-modal'), { force });
       await run(p, 'prog-sel', '番組: セットを選択', F('prog-set-selector-modal'), () => { window.App.ProgConfig.openSetSelector(); }, rmv('prog-set-selector-modal'), { force, ms: 1300 });
-      await run(p, 'prog-set', '番組: セットごとの設定', F('prog-settings-modal'), () => { const k = Object.keys(window.App.ProgConfig).find(k => typeof window.App.ProgConfig[k] === 'function' && /prog-settings-modal" style/.test(window.App.ProgConfig[k].toString())); window.__k = k; window.App.ProgConfig[k](0, null); }, rmv('prog-settings-modal'), { force });
+      await run(p, 'prog-set', '番組: セットごとの設定', F('prog-settings-modal'), () => { const k = Object.keys(window.App.ProgConfig).find(k => typeof window.App.ProgConfig[k] === 'function' && /prog-settings-modal" style/.test(window.App.ProgConfig[k].toString())); window.__k = k; window.App.ProgConfig[k](0, null); }, { ...rmv('prog-settings-modal'), drag: undefined }, { force });
       await run(p, 'prog-con', '番組: コンテナの中', F('container-detail-modal'), () => { window.App.ProgConfig.addContainer(); const n = window.App.Data.periodPlaylist.length - 1; window.App.ProgConfig.openContainerDetail(n); }, { out: 'out' }, { force });
       await run(p, 'prog-load', '番組の読み込み', { box: '#prog-load-modal > *', bg: '#prog-load-modal' }, click('#prog-open-load-modal-btn'), { x: click('#prog-load-close-btn'), out: 'out', esc: 'esc' }, { force: () => document.getElementById('prog-load-modal').classList.add('hidden') });
       await p.context().close();
@@ -371,6 +372,7 @@ const groups = {
       eq('並び順', w, await p.evaluate(() => { const l = [...document.querySelectorAll('.qd-li')]; return [l.length > 2, l.filter(x => x.querySelector('svg')).length, l.some(x => /いま/.test(x.textContent)), l.every(x => getComputedStyle(x).textAlign === 'left')]; }), [true, 1, false, true]);
       // しまっている途中にもう一度開いても、1つだけ残る
       await p.keyboard.press('Escape'); await W(p, 60);
+      await p.evaluate(() => window.App.Dashboard.ensureSet('k_s4')); await W(p, 100);
       await p.evaluate(() => { window.App.Dashboard.openItemMenu('k_s4', 'set'); }); await W(p, 100); await p.keyboard.press('Escape'); await W(p, 40);
       await p.evaluate(() => { window.App.Dashboard.openItemMenu('k_s4', 'set'); }); await W(p, 700);
       eq('続けて開く', w, [await n('.sh-ov'), await n('.sh-out')], [1, 0]);

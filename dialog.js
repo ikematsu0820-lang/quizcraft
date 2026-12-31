@@ -97,6 +97,7 @@ App.Dialog = {
 .sh-ov.sh-out.sh-clear { transition:none; }
 .sh-ov.sh-out .sh-box { opacity:0; transform:translateY(6px); transition:opacity .14s ease-in, transform .14s ease-in; animation:none; }
 .sh-ov.sh-rise.sh-out .sh-box { opacity:1; transform:translateY(100%); transition:transform .24s cubic-bezier(0.4,0,1,1); }
+.sh-ov:focus, .sh-full:focus { outline:none; }
 .sh-full { animation:shIn .16s ease-out; }
 .sh-full.sh-rise { animation:shUp .34s cubic-bezier(0.2,0.8,0.2,1); }
 .sh-ov.sh-still, .sh-ov.sh-still .sh-box, .sh-full.sh-still { animation:none; }
@@ -226,7 +227,7 @@ App.Dialog = {
  *     o.still  … 描き直しただけ（動かさない）
  *     o.pop    … スマホでも下からにしない（押した所のそばの小窓・真ん中のままの番組の窓）
  *     o.bottom … PC・タブレットでも下から（数字の盤）
- *     o.outside === false … 外側を押しても閉じない（自分で受ける）
+ *     o.outside … 外側（ov そのもの）を押して閉じるか。書かなければ、画面いっぱいの物だけ閉じない
  *   App.Sheet.hide(ov, { keep })  しまい終わったら消す。keep は消さずに .hidden を付ける（使い回す物）
  *   App.Sheet.bar(el, on, { remove })  「元に戻す」などの帯・小さな知らせ
  * ------------------------------------------------------- */
@@ -241,7 +242,7 @@ window.App.Sheet = {
         clearTimeout(ov._shT);
         ov._closing = false;
         ov._shClose = close || (() => this.hide(ov));
-        ov._shOut = !o.full && o.outside !== false;
+        ov._shOut = o.full ? !!o.outside : o.outside !== false;
         ov.classList.remove('sh-out', 'sh-clear', 'sh-keep');
         ov.classList.toggle('sh-rise', !o.pop && (!!o.bottom || this.phone()));
         ov.classList.toggle('sh-still', !!o.still);
@@ -257,6 +258,8 @@ window.App.Sheet = {
         }
         ov.classList.remove('hidden');
         if (!ov.isConnected) document.body.appendChild(ov);
+        // 中のモニターの絵（iframe）が選ばれていると、Esc が届かない
+        if (document.activeElement && document.activeElement.tagName === 'IFRAME') { ov.tabIndex = -1; ov.focus({ preventScroll: true }); }
         ov._shAt = Date.now();
         this._open = this._open.filter(x => x !== ov).concat(ov);
         return ov;

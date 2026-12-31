@@ -5382,7 +5382,7 @@ body:has(> #unified-toggle-container:not([style*="none"])) #viewer-content {
 .sm-qhead b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sm-qhead button { background: transparent; border: 1px solid #3a3a42; color: #c9c9cf; border-radius: 8px; padding: 6px 10px; font-size: 0.78rem; cursor: pointer; }
 .sm-qs { display: flex; flex-direction: column; gap: 6px; max-height: 58vh; overflow-y: auto; }
-.sm-q { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 10px; background: #111114; border: 1px solid #1f1f24; cursor: pointer; }
+.sm-q { position: relative; display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 10px; background: #111114; border: 1px solid #1f1f24; cursor: pointer; }
 .sm-q-text { color: #e5e5e8; font-size: 0.88rem; line-height: 1.5; min-width: 0; }
 .sm-q-text b { color: #c9a24a; margin-right: 4px; }
 .sm-q-text small { display: block; color: #8b8b95; font-size: 0.76rem; }
@@ -6143,9 +6143,10 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
 #dash-new-set .df-name { flex: 1; min-width: 0; }
 #dash-folder-bar[hidden] { display: none; }
 .dash-pick .dp-list { max-height: 50vh; overflow: auto; margin: 4px -4px 0; }
-.dash-pick .dp-row { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 4px; border-bottom: 1px solid #1f1f25; cursor: pointer; }
-:is(.dash-pick .dp-row, .sm-q) input { -webkit-appearance: none; appearance: none; flex: 0 0 auto; width: 22px; height: 22px; min-height: 0; margin: 0; border: none; border-radius: 50%; background: #3a3a42; }
-:is(.dash-pick .dp-row, .sm-q) input:checked { background: var(--qc-accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111' stroke-width='3'%3E%3Cpath d='M6 12.5l4 4L18 8'/%3E%3C/svg%3E") center / 16px; }
+.dash-pick .dp-row { position: relative; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 4px; border-bottom: 1px solid #1f1f25; cursor: pointer; }
+:is(.dash-pick .dp-row, .sm-q) input { position: absolute; width: 1px; height: 1px; min-height: 0; margin: 0; padding: 0; opacity: 0; pointer-events: none; }
+:is(.dash-pick .dp-row, .sm-q) .ss-dot { margin-top: 0; background: #3a3a42; } /* 選ぶ印は「選ぶ」の一覧と同じ丸（style_app.css .ss-dot） */
+:is(.dash-pick .dp-row, .sm-q) input:checked + .ss-dot { background: var(--qc-accent); color: var(--qc-accent-ink); }
 .dash-pick .dp-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #e5e5e8; }
 .dash-pick .dp-row small { flex: 0 0 auto; color: #8b8b95; font-size: var(--fs-sm); }
 .dash-pick .qd-btn:disabled { opacity: 0.4; cursor: default; }

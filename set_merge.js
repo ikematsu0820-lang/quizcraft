@@ -86,7 +86,7 @@ App.SetMerge = {
                 </div>
                 <div class="sm-body">${inner}</div>
             </div>`;
-        window.App.Sheet.show(ov, () => this.close(), { full: true, still: !!old });
+        window.App.Sheet.show(ov, () => this.close(), { full: true, outside: true, still: !!old });
         ov.querySelector('.sm-close').onclick = () => this.close();
         return ov;
     },
@@ -224,7 +224,7 @@ App.SetMerge = {
                 const ans = Array.isArray(q.c) && q.type === 'choice' && q.correct !== undefined ? (Array.isArray(q.correct) ? q.correct : [q.correct]).map(x => q.c[x]).filter(Boolean).join('／')
                     : (q.correct !== undefined && typeof q.correct !== 'object' ? q.correct : (Array.isArray(q.c) ? `${q.c.length}項目` : ''));
                 return `<label class="sm-q${dup ? ' sm-dup' : ''}">
-                    <input type="checkbox" data-i="${i}" ${dup ? '' : 'checked'}>
+                    <input type="checkbox" data-i="${i}" ${dup ? '' : 'checked'}><i class="ss-dot">${window.App.Icons ? window.App.Icons.svg('check') : ''}</i>
                     <span class="sm-q-text"><b>Q${i + 1}</b> ${this.esc(q.q || '（問題文なし）')}${ans ? `<small>${this.esc(ans)}</small>` : ''}${dup ? '<em>同じ問題文が、もう今のセットにあります</em>' : ''}</span>
                 </label>`;
             }).join('');

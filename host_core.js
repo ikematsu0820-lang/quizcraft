@@ -1477,7 +1477,7 @@ window.App.Dashboard = {
                 <div class="qd-box dash-pick" role="dialog" aria-modal="true">
                     <p class="qd-title">「${this.esc(this._leaf(name))}」に入れるセット</p>
                     <div class="dp-list">${sets.map(it => `
-                        <label class="dp-row"><input type="checkbox" value="${this.esc(it.key)}">
+                        <label class="dp-row"><input type="checkbox" value="${this.esc(it.key)}"><i class="ss-dot">${window.App.Icons.svg('check')}</i>
                             <span class="dp-name">${this.esc(it.title || '名前なし')}</span>
                             <small>${this.esc(it.folder ? `今「${this._leaf(it.folder)}」` : this.fmtName(it.format))}</small></label>`).join('')}</div>
                     <div class="qd-btns"><button type="button" class="qd-btn qd-cancel" data-v="no">やめる</button><button type="button" class="qd-btn qd-ok" data-v="ok" disabled>入れる</button></div>
