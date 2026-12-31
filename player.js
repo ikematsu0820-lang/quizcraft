@@ -722,7 +722,7 @@ function joinRoom() {
                 const pick = own ? 'back' : await window.App.Dialog.choose('', [
                     { label: '続きから入る', value: 'back', kind: 'plain' },
                     { label: '別の人として参加', value: 'new', kind: 'plain' },
-                    { label: 'やめる', value: null, kind: 'cancel' },
+                    { value: null, kind: 'cancel' },
                 ], { title: `「${same.p.name}」さんは参加済み` });
                 if (pick !== 'new') {
                     if (!pick || !await comeBack(code, same.pid, same.p.name)) reset();

@@ -1117,7 +1117,7 @@ App.CreatorScript = {
             paint();
             if (ib) ib.onclick = async () => {
                 if (r._img) {
-                    const v = await window.App.Dialog.choose('', [{ value: 'swap', label: '差し替え' }, { value: 'off', label: '画像を外す', kind: 'danger' }, { value: null, label: 'やめる', kind: 'cancel' }], { list: true });
+                    const v = await window.App.Dialog.choose('', [{ value: 'swap', label: '差し替え' }, { value: 'off', label: '画像を外す', kind: 'danger' }, { value: null, kind: 'cancel' }], { list: true });
                     if (v === 'off') { r._img = null; paint(); return; }
                     if (v !== 'swap') return;
                 }

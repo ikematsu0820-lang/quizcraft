@@ -1223,7 +1223,7 @@ App.PanelBoard = {
             const pick = !n ? 'leave' : await window.App.Dialog.choose(`追加していないパネル ${n}${unit}`, [
                 { label: swap ? `${n}${unit}に置き換える` : `${n}${unit}を追加`, value: 'put', kind: 'ok' },
                 { label: '書きかけを残して閉じる', value: 'leave', kind: 'danger' },
-                { label: 'やめる', value: null, kind: 'cancel' },
+                { value: null, kind: 'cancel' },
             ]);
             if (pick === 'put') overlay.querySelector('#pb-paste-ok').click();
             else if (pick === 'leave') { close(); window.App.Ui.showToast('書きかけを残しました'); }
@@ -1277,7 +1277,7 @@ App.PanelBoard = {
         if (!II) return;
         const after = (url) => { row._fimg = url || null; this.paintFimg(row); if (done) done(row._fimg); if (II.changed) II.changed(); if (window.App.CreatorDraft) window.App.CreatorDraft.saveSoon(); };
         if (row._fimg) {
-            const v = await window.App.Dialog.choose('', [{ value: 'swap', label: '差し替え' }, { value: 'off', label: '画像を外す', kind: 'danger' }, { value: null, label: 'やめる', kind: 'cancel' }], { list: true });
+            const v = await window.App.Dialog.choose('', [{ value: 'swap', label: '差し替え' }, { value: 'off', label: '画像を外す', kind: 'danger' }, { value: null, kind: 'cancel' }], { list: true });
             if (v === 'off') { after(null); return; }
             if (v !== 'swap') return;
         }

@@ -462,7 +462,7 @@ App.CreatorDesktop = {
         const pick = await window.App.Dialog.choose('', [
             { label: '追加して移動', value: 'add', kind: 'ok' },
             { label: '消して移動', value: 'drop', kind: 'danger' },
-            { label: 'やめる', value: null, kind: 'cancel' },
+            { value: null, kind: 'cancel' },
         ], { title: '書きかけの問題' });
         if (pick !== 'add') return pick === 'drop';
         const before = qs.length;

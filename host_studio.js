@@ -2418,7 +2418,7 @@ App.Studio = {
         const pick = await window.App.Dialog.choose('', [
             { label: '点数を引き継ぐ', value: 'carry', kind: 'plain' },
             { label: '0点から', value: 'reset', kind: 'plain' },
-            { label: 'やめる', value: null, kind: 'cancel' },
+            { value: null, kind: 'cancel' },
         ], { title });
         return pick ? pick === 'carry' : null;
     },
@@ -2485,7 +2485,7 @@ App.Studio = {
             const next = await window.App.Dialog.choose(`部屋コード ${currentCode}`, [
                 { label: '同じ部屋で次のセットへ', value: 'next', kind: 'plain' },
                 { label: '部屋を閉じてメニューへ', value: 'end', kind: 'plain' },
-                { label: 'やめる', value: null, kind: 'cancel' },
+                { label: '結果に戻る', value: null, kind: 'cancel' },
             ], { title: 'すべて終了' });
             if (!next) return; // 「終える」をもう一度押せばまた聞く（前は外側を押しただけで部屋が閉じた）
             const carry = next === 'next' ? await this._askCarry('次のセットの点数') : null;
