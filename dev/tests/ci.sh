@@ -32,6 +32,7 @@ run style_guard
 run set_save_diff "diff all ok"
 run save_big_set "big save ok"
 run ui_guard
+run player_writes "player writes ok"
 CASE=saved run popup_motion "popup saved ok"
 CASE=create run popup_motion "popup create ok"
 CASE=game run popup_motion "popup game ok"
