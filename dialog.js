@@ -289,7 +289,7 @@ window.App.Sheet = {
     },
     // 一番上に開いている物（しまっている途中の物・消えた物は数えない）
     top: function () {
-        this._open = this._open.filter(x => x.isConnected && !x._closing && !x.classList.contains('hidden'));
+        this._open = this._open.filter(x => x.isConnected && !x._closing && x.getClientRects().length);
         return this._open[this._open.length - 1] || null;
     },
     wire: function () {
