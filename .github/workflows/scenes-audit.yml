@@ -1,0 +1,40 @@
+# 作業用（dev・main には入れない）: claude/audit-scenes* に push すると撮って claude/out-scenes-* に戻す
+name: Scenes audit
+on:
+  push:
+    branches: ['claude/audit-scenes*']
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        n: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Playwright を入れる
+        run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: 撮る
+        env:
+          PLAYWRIGHT: playwright
+          SHARD: ${{ matrix.n }}/4
+        run: |
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          sleep 1
+          mkdir -p dev/tests/out/scenes
+          bash dev/tests/scenes_run.sh 2>&1 | tee dev/tests/out/scenes/log-${{ matrix.n }}.txt || true
+      - name: 撮った画面を戻す
+        run: |
+          mkdir -p shout && cp -r dev/tests/out/scenes/. shout/
+          git config user.name "scenes-audit" && git config user.email "scenes-audit@users.noreply.github.com"
+          git checkout --orphan "shout-${GITHUB_SHA::7}-${{ matrix.n }}"
+          git rm -rq --cached . && git add -f shout && git commit -qm "scenes ${GITHUB_SHA::7}"
+          git push -q origin "HEAD:refs/heads/claude/out-scenes-${GITHUB_SHA::7}-${{ matrix.n }}"
