@@ -94,7 +94,7 @@ App.MonitorPair = {
         document.documentElement.classList.add('mon-pair', 'viewer-page'); // viewer-page: 後ろの画面ごとスクロールしない（style_viewer.css）
         window.App.Ui.showView(window.App.Ui.views.viewerMain);
         this.screen('');
-        this.fsButton();
+        this.tools();
         if (window.App.Auth && window.App.Auth.ensureSignedIn) await window.App.Auth.ensureSignedIn();
         const me = this.uid();
         const first = [this.listenOwn()];
@@ -268,36 +268,45 @@ App.MonitorPair = {
         else V.connect(room);
     },
 
-    // 全画面（PCのモニター）— マウスを動かした時だけ出す
-    fsButton: function () {
-        if (window.__embedMonitor || document.getElementById('mon-fs')) return;
-        const el = document.documentElement;
-        if (!el.requestFullscreen) return;
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.id = 'mon-fs';
-        btn.textContent = '全画面';
-        document.body.appendChild(btn);
-        // 部屋を映している間も、マウスを動かすと番号が見える（別のスマホからつなぎ直す時）
-        const num = document.createElement('div');
-        num.id = 'mon-no';
-        document.body.appendChild(num);
-        let t = null, tn = null;
+    // モニターの上に重ねる物: 左上の ‹・番号・右上の「全画面」。中身は動かさない
+    //   ‹ は、まだ何も映していない間はずっと。映している間は、触れた・マウスを動かした時だけ3秒出す
+    tools: function () {
+        if (window.__embedMonitor || document.getElementById('mon-back')) return;
+        const el = document.documentElement, V = window.App.Viewer;
+        const add = (tag, id, text, name) => { const e = document.createElement(tag); if (tag === 'button') e.type = 'button'; e.id = id; e.textContent = text; if (name) e.setAttribute('aria-label', name); document.body.appendChild(e); return e; };
+        const back = add('button', 'mon-back', '', '戻る');
+        const num = add('div', 'mon-no', '');
+        const fs = el.requestFullscreen ? add('button', 'mon-fs', '全画面') : null;
+        const pairing = el.classList.contains('mon-pair');
+        const live = () => pairing ? !!this._room : !!(V && V._st);
+        const pin = () => back.classList.toggle('pin', !live());
+        let t = null, at = 0;
         const peek = () => {
-            if (this._code && this._room) {
-                num.textContent = `モニターの番号 ${this._code}`;
-                num.classList.add('on');
-                clearTimeout(tn);
-                tn = setTimeout(() => num.classList.remove('on'), 3000);
-            }
-            if (document.fullscreenElement) { btn.classList.remove('on'); return; }
-            btn.classList.add('on');
+            const was = back.classList.contains('on');
+            if (!was) at = Date.now();
+            if (this._code && this._room) num.textContent = `モニターの番号 ${this._code}`;
+            num.classList.toggle('on', !!(this._code && this._room));
+            back.classList.add('on');
+            if (fs) fs.classList.toggle('on', !document.fullscreenElement);
             clearTimeout(t);
-            t = setTimeout(() => btn.classList.remove('on'), 3000);
+            t = setTimeout(() => [back, num, fs].forEach(e => e && e.classList.remove('on')), 3000);
         };
-        btn.onclick = () => { el.requestFullscreen().catch(() => { }); btn.classList.remove('on'); };
-        document.addEventListener('mousemove', peek);
-        document.addEventListener('fullscreenchange', peek);
+        // 出すために触れた指が、出たばかりのボタンに当たらないように
+        const early = () => !back.classList.contains('pin') && Date.now() - at < 500;
+        back.onclick = () => { if (!early()) this.leave(live()); };
+        if (fs) fs.onclick = () => { if (early()) return; el.requestFullscreen().catch(() => { }); fs.classList.remove('on'); };
+        ['mousemove', 'pointerdown', 'fullscreenchange'].forEach(n => document.addEventListener(n, peek, { passive: true }));
+        pin();
+        setInterval(pin, 500);
+    },
+    // 最初の画面へ（ログインしていればメニュー）。本番を映している間は、押し間違いで抜けないように1回聞く
+    leave: async function (live) {
+        const st = window.App.Viewer && window.App.Viewer._st;
+        if (live && !(st && st.step === 'host_ended') && !await window.App.Dialog.confirm('', { title: 'モニターを終える', ok: '終える' })) return;
+        try { sessionStorage.removeItem('qc_mon_room'); } catch (e) { /* noop */ }
+        const go = () => { location.href = location.pathname; };
+        // 司会の画面から別のタブで開いた時は、タブを閉じて司会の画面へ
+        if (/^qc_monitor_/.test(window.name)) { window.close(); setTimeout(go, 300); } else go();
     },
 
     // ---------------------------------------------------------

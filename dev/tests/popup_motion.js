@@ -321,7 +321,7 @@ const groups = {
     // モニター
     const m = await page(1280, 720); await m.evaluate(() => { window.App.Ui.showView(window.App.Ui.views.viewerMain); });
     await run(m, 'mon-sound', 'モニターの「音を出す」', { box: '#viewer-sound' }, () => { const M = window.App.MonitorSound; M.needed = () => true; M.wire(); window.App.Sfx.ready = () => false; window.App.Sfx._gate(true); }, { x: () => window.App.Sfx._gate(false) });
-    await run(m, 'mon-fs', 'モニターの「全画面」', { box: '#mon-fs' }, async (p) => { await p.evaluate(() => { window.App.MonitorPair.fsButton(); }); await p.mouse.move(300, 300); await p.mouse.move(320, 320); }, {}, { ms: 4200 });
+    await run(m, 'mon-fs', 'モニターの「全画面」', { box: '#mon-fs' }, async (p) => { await p.evaluate(() => { window.App.MonitorPair.tools(); }); await p.mouse.move(300, 300); await p.mouse.move(320, 320); }, {}, { ms: 4200 });
     await run(m, 'mon-pair', 'モニターの番号の画面', { box: '#mon-pair' }, () => { window.App.MonitorPair.screen('1234'); }, { linked: () => document.getElementById('mon-pair').classList.add('hidden') });
     await m.context().close();
   },
