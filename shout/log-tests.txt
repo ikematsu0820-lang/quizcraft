@@ -1,0 +1,9 @@
+== panel_size
+pb-phone before 10cells cols=5 10マス
+pb-phone after 10cells cols=2 10マス 10 panels / 5x2
+pb-pc before 10cells cols=5 10マス
+pb-pc after 10cells cols=2 10マス 10 panels / 5x2
+== panel_cell
+panel cell ok
+== popup_motion
+popup saved ok 35

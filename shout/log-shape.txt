@@ -1,0 +1,5 @@
+panel shape ok
+
+real	1m58.933s
+user	0m8.641s
+sys	0m3.577s

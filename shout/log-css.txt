@@ -1,0 +1,16 @@
+390 
+   input, textarea, select, button { text-align:start }
+   input[type="text"], input[type="number"], select, textarea, .modern-input { padding:10px 14px; background:rgba(0, 0, 0, 0.4); border:1px solid rgba(255, 255, 255, 0.15) }
+   .rp-num input { padding:6px 8px; text-align:center; background:#1b1b20; border:1px solid #3a3a42; text-align:center }
+   :is(#creator-inline-rules, #ds-reveal) .rp-num input, .rp-num input { border:none !important; background:transparent !important; text-align:center; padding:8px 2px; text-align:center }
+   input:not(.qs-code):not(.cm-note-in):not(:where(.qc-num)), select, textarea:not(:where(.cm-note-in, .pc-ta)), .config-select { background:rgba(15, 15, 20, 0.6) !important; border:1px solid rgba(255, 255, 255, 0.08) !important; padding:6px 10px; min-height:36px; height:36px; text-align:left !important; min-height:36px; height:36px; text-align:left !important }
+   #creator-view :is(#creator-form-container, #ig-wrap) .pbg-size .rp-num input { border:none; background:transparent }
+   #creator-view.cm-on.pbq-title .pbg-size input:is(#pbg-rows, #pbg-cols, #pbg-n) { height:40px; padding:0; text-align:center; height:40px; text-align:center }
+   :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) :is(# { border:1px solid var(--qc-line) !important }
+1440 
+   input, textarea, select, button { text-align:start }
+   input[type="text"], input[type="number"], select, textarea, .modern-input { padding:10px 14px; background:rgba(0, 0, 0, 0.4); border:1px solid rgba(255, 255, 255, 0.15) }
+   .rp-num input { padding:6px 8px; text-align:center; background:#1b1b20; border:1px solid #3a3a42; text-align:center }
+   :is(#creator-inline-rules, #ds-reveal) .rp-num input, .rp-num input { border:none !important; background:transparent !important; text-align:center; padding:8px 2px; text-align:center }
+   input:not(.qs-code):not(.cm-note-in):not(:where(.qc-num)), select, textarea:not(:where(.cm-note-in, .pc-ta)), .config-select { background:rgba(15, 15, 20, 0.6) !important; border:1px solid rgba(255, 255, 255, 0.08) !important; padding:6px 10px; min-height:36px; height:36px; text-align:left !important; min-height:36px; height:36px; text-align:left !important }
+   #creator-view :is(#creator-form-container, #ig-wrap) .pbg-size .rp-num input { border:none; background:transparent }
