@@ -229,13 +229,14 @@ App.Reveal = {
     noteScreen: function (mainText, q, st, still) {
         const d = q.design || {}, V = window.App.Viewer;
         const plain = (v) => this.esc(String(v ?? '').replace(/<[^>]*>/g, '')).trim();
+        const board = !!(window.App.PanelBoard && window.App.PanelBoard.is(q));
         // 答えが1つに決まらない形式（多答・盤・ドボン）は、正解の代わりに問題文
-        const one = !/^(multi|ranking)/.test(q.type || '') && !(window.App.PanelBoard && window.App.PanelBoard.is(q)) && !(q.type === 'choice' && (q.mode === 'dobon' || q.mode === 'multi' || q.multi));
+        const one = !/^(multi|ranking)/.test(q.type || '') && !board && !(q.type === 'choice' && (q.mode === 'dobon' || q.mode === 'multi' || q.multi));
         const ans = one ? plain(st.correct || (V && V.getAnswerString(q))) : '';
         const head = ans || plain(q.q);
         mainText.innerHTML = '';
         ['flexDirection', 'justifyContent', 'alignItems'].forEach(k => { mainText.style[k] = ''; });
-        if (window.App.ChoiceSkin) window.App.ChoiceSkin.frame(document.getElementById('viewer-content'), mainText, d, st);
+        if (window.App.ChoiceSkin) window.App.ChoiceSkin.frame(document.getElementById('viewer-content'), mainText, board ? { ...d, stageFrame: null } : d, st); // 盤の画面には外枠がないので、解説の画面でも出さない
         const box = document.createElement('div');
         box.className = 'rv-next' + (still ? ' rv-still' : '');
         this.setVars(box, this.colors(d));
