@@ -1,6 +1,7 @@
 // 確認用: どの形式でも、だれも正解しないまま司会者だけで次の問題へ進める（2026-12-31 持ち主「どっちかの正解が出るまでやらないと先に進めない仕様だった」）
 //   形式選びに並ぶ形式を全部、選べる解答権を全部まわす。司会者が押すのは進行ボタン・✕・盤のマス・「…」だけで、〇は一度も押さない。
 //   形式選びに新しい形式が増えて見本（SAMPLE）が無い時も落ちる — 形式を足したら、ここにも足す
+//   出題中の「正解を表示」は、どの形式でも「正解を表示しますか？」が出てから（続けて押しただけでは決まらない）。締め切ったあとは聞かない（2026-12-31 持ち主）
 //   HALF=0/1 で半分ずつ、ONLY=panel_quiz で1つだけ
 const path = require('path'); const fs = require('fs');
 const APP = 'file://' + path.resolve(__dirname, '../../index.html');
@@ -69,7 +70,17 @@ const press = (p, o) => p.evaluate(({ panel, picks }) => {
     if (picks) { const it = [...document.querySelectorAll('#numgame-console [data-ng-idx]')].find(vis); if (it) { it.click(); return '代わりに引く'; } }
   }
   const m = $('#console-btn-phase-main');
-  if (vis(m)) { const t = m.textContent.trim(); S._byHand = true; try { m.click(); } finally { S._byHand = false; } return t; }
+  if (vis(m)) {
+    const t = m.textContent.trim(), correct = /^正解を表示$|を発表$/.test(t) && [2, 3, 4].includes(S.currentStepId), early = S.correctEarly();
+    S._byHand = m; try { m.click(); } finally { S._byHand = null; }
+    if (/もう一度/.test(m.textContent)) T.why.add('2回押しが残っている');
+    if (correct) {
+      const q = () => { const o = $('.qd-ov:not(.sh-out)'); return o && /(表示|発表)しますか？/.test(o.textContent) ? o : null; };
+      if (early !== !!q()) T.why.add(early ? '確かめが出ない' : '締め切ったあとも聞く');
+      if (q()) { T.asked++; q().querySelector('.qd-ok').click(); q()?.querySelector('.qd-ok').click(); if (!q() || S.currentStepId === 5) T.why.add('続けて押すと正解が出る'); }
+    }
+    return t;
+  }
   const more = $('#hc-more');
   if (vis(more)) { more.click(); return '…'; }
   return '';
@@ -96,7 +107,7 @@ const press = (p, o) => p.evaluate(({ panel, picks }) => {
     const s = SAMPLE[k], name = `${k}/${mode}${w ? '/' + w : ''}`;
     const p = await open(b); p._name = name;
     const conf = Object.assign({ mode, gameType: 'score' }, s.conf || {}, w ? { panelWrong: w } : {});
-    await p.evaluate(([q, conf]) => { window.open = () => null; window.__qcSkipZeroCheck = true; window.__nc = { ng: 0, nom: 0, buzz: 0 }; App.State.currentShowId = 'S'; App.Studio.quickStart({ title: 'T', config: conf, questions: [q, JSON.parse(JSON.stringify(q))] }); }, [s.q, conf]);
+    await p.evaluate(([q, conf]) => { window.open = () => null; window.__qcSkipZeroCheck = true; window.__nc = { ng: 0, nom: 0, buzz: 0, asked: 0, why: new Set() }; App.State.currentShowId = 'S'; App.Studio.quickStart({ title: 'T', config: conf, questions: [q, JSON.parse(JSON.stringify(q))] }); }, [s.q, conf]);
     await p.waitForTimeout(1000);
     await p.evaluate(() => { const r = window.__fakeDb.ref(`rooms/${App.State.currentRoomId}/players`); ['たろう', 'はなこ'].forEach((n, i) => r.child('p' + i).set({ name: n, periodScore: 0, totalScore: 0, isAlive: true })); });
     await p.waitForTimeout(500);
@@ -104,12 +115,13 @@ const press = (p, o) => p.evaluate(({ panel, picks }) => {
     for (let i = 0; i < 60 && !done; i++) {
       const t = await press(p, { panel: !!s.panel, picks: !!s.picks });
       if (t && t !== log[log.length - 1]) log.push(t);
-      await p.waitForTimeout(460);
+      await p.waitForTimeout(/^正解を表示$|を発表$/.test(t) ? 520 : 460);
       done = await p.evaluate(() => App.State.currentQIndex === 1);
       if (s.panel && !done) { const o = await p.evaluate(() => { const pb = (window.__fakeDb._get(`rooms/${App.State.currentRoomId}/status`) || {}).pb; return pb ? pb.panels.map(x => `${x.answer || '_'}${x.by ? ':' + x.by : ''}${x.c ? '色' : ''}`).join(',') : ''; }); if (o) opened = o; }
     }
     const pts = await p.evaluate(() => Object.values(window.__fakeDb._get(`rooms/${App.State.currentRoomId}/players`) || {}).map(x => x.periodScore || 0).join(','));
-    const why = [];
+    const T = await p.evaluate(() => ({ asked: window.__nc.asked, why: [...window.__nc.why] }));
+    const why = T.why; asked += T.asked ? 1 : 0;
     if (!done) why.push('次の問題へ進めない');
     if (pts !== '0,0' && !s.picks && k !== 'card_game') why.push(`点が動いた ${pts}`); // カードは引いた結果で点が入る
     if (s.panel && w === 'keep' && opened !== '赤,青,黄') why.push(`開いた答え ${opened}`);
@@ -118,8 +130,9 @@ const press = (p, o) => p.evaluate(({ panel, picks }) => {
     if (why.length) { bad.push(`${name}: ${why.join('・')}`); if (process.env.SHOT) await p.screenshot({ path: `${process.env.SHOT}/nc-${name.replace(/\//g, '-')}.png` }); }
     await p.context().close();
   };
+  let asked = 0;
   const q = cases.slice();
   await Promise.all(Array.from({ length: 4 }, async () => { while (q.length) { const c = q.shift(); try { await run(c); } catch (e) { bad.push(`${c.k}/${c.mode}: ${e.message.split('\n')[0]}`); } } }));
-  console.log(bad.length ? 'no correct NG\n' + bad.join('\n') : `no correct ok（${cases.length}通り）`);
+  console.log(bad.length ? 'no correct NG\n' + bad.join('\n') : `no correct ok（${cases.length}通り・確かめ ${asked}通り）`);
   await b.close();
 })();

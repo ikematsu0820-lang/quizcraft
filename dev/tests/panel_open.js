@@ -34,6 +34,8 @@ const Q = { type: 'multi_oral', panel: true, panelStyle: 'board', panelQ: true, 
   const tile = async (p, i) => { await p.evaluate(i => document.querySelector(`#panel-console [data-pb-idx="${i}"]`).click(), i); await p.waitForTimeout(500); };
   const buzz = async (p, id) => { await p.evaluate(id => { const n = Date.now(); window.__fakeDb.ref(`rooms/${App.State.currentRoomId}/players/${id}`).update({ buzzTime: n, buzzPressAt: n }); }, id); await p.waitForTimeout(700); };
   const main = async (p) => { await p.click('#console-btn-phase-main'); await p.waitForTimeout(500); };
+  // 「正解を表示」→ 窓の「表示する」
+  const reveal = async (p) => { await main(p); await p.click('.qd-ov:not(.sh-out) .qd-ok'); await p.waitForTimeout(700); };
   const ng = async (p) => { await p.click('#hc-judge .hc-judge-ng'); await p.waitForTimeout(700); };
   let mon = null, monSt = [];
   for (const [w, h] of [[390, 844], [1280, 800]]) {
@@ -48,9 +50,9 @@ const Q = { type: 'multi_oral', panel: true, panelStyle: 'board', panelQ: true, 
     await buzz(p, 'p1'); await ng(p); // 2人とも誤答
     is(`${n} 誤答の後のボタン`, await btn(p), '正解を表示');
     if (w === 1280) monSt.push(await st(p));
-    await main(p); is(`${n} 1回目`, await btn(p), 'もう一度押すと正解を表示'); await shot('4-armed');
-    is(`${n} 1回目で開かない`, String((await st(p)).pb.panels[0].answer ?? ''), '');
-    await main(p); await shot('5-opened');
+    await main(p); is(`${n} 確かめ`, await p.evaluate(() => document.querySelector('.qd-msg')?.textContent), '正解を表示しますか？'); await shot('4-ask');
+    is(`${n} 確かめの間は開かない`, String((await st(p)).pb.panels[0].answer ?? ''), '');
+    await p.click('.qd-ov .qd-ok'); await p.waitForTimeout(700); await shot('5-opened');
     const s = await st(p); if (w === 1280) monSt.push(s);
     is(`${n} 開いた答え`, s.pb.panels[0].answer, '山田太郎');
     is(`${n} だれのマスでもない`, `${s.pb.panels[0].by || ''}${s.pb.panels[0].c || ''}`, '');
@@ -60,8 +62,6 @@ const Q = { type: 'multi_oral', panel: true, panelStyle: 'board', panelQ: true, 
     await p.click('#hc-back'); await p.waitForTimeout(700);
     const u = await st(p); is(`${n} 1つ戻る`, `${u.pb.sel}/${u.pb.panels[0].answer || ''}`, '0/');
     is(`${n} 戻した後のボタン`, await btn(p), '正解を表示');
-    // 選び直したら「もう一度押す」はやり直し
-    await main(p); await tile(p, 0); await tile(p, 1); is(`${n} 選び直し`, await btn(p), '正解を表示');
     await p.context().close();
   }
   // 順番: たろうが選ぶ → 2人とも誤答で番が戻っても、開けた後ははなこの番
@@ -70,18 +70,18 @@ const Q = { type: 'multi_oral', panel: true, panelStyle: 'board', panelQ: true, 
     const a = (await st(p)).currentAnswererName;
     await tile(p, 0); for (let i = 0; i < wrongs; i++) await ng(p);
     if (wrongs === 0) await p.screenshot({ path: `${SHOT}/host-1280-turn.png` });
-    await main(p); await main(p);
+    await reveal(p);
     const s = await st(p); is(`順番 誤答${wrongs}回の後の番`, s.currentAnswererName !== a && !!s.currentAnswererName, true); is(`順番 答え`, s.pb.panels[0].answer, '山田太郎');
     await p.context().close();
   }
   // 指名: 開けたら指名し直し
-  { const p = await start(1280, 800, { mode: 'nominate', panelWrong: 'keep' }); await p.evaluate(() => App.Studio.nominatePlayer('p0')); await p.waitForTimeout(300); await tile(p, 0); await main(p); await main(p); const s = await st(p); is('指名し直し', s.currentAnswerer ?? null, null); await p.context().close(); }
+  { const p = await start(1280, 800, { mode: 'nominate', panelWrong: 'keep' }); await p.evaluate(() => App.Studio.nominatePlayer('p0')); await p.waitForTimeout(300); await tile(p, 0); await reveal(p); const s = await st(p); is('指名し直し', s.currentAnswerer ?? null, null); await p.context().close(); }
   // 正解者が次を選ぶ: 前の正解者のまま。1列ボーナスに数えない。最後の1枚なら、そのまま終わりへ
   {
     const L = [0, 1, 2].map(i => ({ label: '', answer: '答' + i, pq: '問' + i })), q = { type: 'multi_oral', panel: true, panelQ: true, q: '盤', panels: L, c: ['答0', '答1', '答2'], correct: ['答0', '答1', '答2'], design: { gridCols: 3, gridRows: 1 } };
     const p = await start(1280, 800, { mode: 'buzz', panelWrong: 'keep', panelPick: 'winner', panelLine: 5 }, q);
     await tile(p, 0); await buzz(p, 'p0'); await p.click('#hc-judge .hc-judge-ok'); await p.waitForTimeout(700);
-    await tile(p, 1); await main(p); await main(p); is('次に選ぶ人', (await st(p)).pb.chooserName, 'たろう');
+    await tile(p, 1); await reveal(p); is('次に選ぶ人', (await st(p)).pb.chooserName, 'たろう');
     await tile(p, 2); await buzz(p, 'p0'); await p.click('#hc-judge .hc-judge-ok'); await p.waitForTimeout(700);
     const s = await st(p); is('1列ボーナス', String(s.pb.lines || ''), ''); is('最後', `${s.pb.finished}/${await btn(p)}`, 'true/最終結果へ');
     await p.context().close();

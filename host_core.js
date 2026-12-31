@@ -823,8 +823,8 @@ window.App._showTestNavBar = function (testId, playerCount) {
     // 写しのボタンの2度押しは1回分だけ（元のボタンへは写しから押すので、元の 0.4秒の受けない間が効かない — 2026-12-25 確かめ直し C12）
     let pressAt = 0;
     const once = (e) => { if (e && e.isTrusted && Date.now() - pressAt < 400) return false; pressAt = Date.now(); return true; };
-    // 写しから押しても、元のボタンの守り（正解の2回押し・〇✕の judgeTap）が効くように
-    const byHand = (e, press) => { const S = window.App.Studio; if (S) S._byHand = !!(e && e.isTrusted); try { press(); } finally { if (S) S._byHand = false; } };
+    // 写しから押しても、元のボタンの守り（正解の確かめ・〇✕の judgeTap）が効くように。_byHand は押したボタン
+    const byHand = (e, press) => { const S = window.App.Studio; if (S) S._byHand = e && e.isTrusted ? e.currentTarget : null; try { press(); } finally { if (S) S._byHand = null; } };
     mMain.onclick = (e) => { if (!once(e)) return; const m = srcMain(); if (m && !mMain.disabled) byHand(e, () => m.click()); setTimeout(syncBar, 50); };
     const pressJudge = (sel) => (e) => { if (!once(e)) return; const b = srcJudge() && srcJudge().querySelector(sel); if (b) byHand(e, () => b.click()); setTimeout(syncBar, 50); };
     mOk.onclick = pressJudge('.hc-judge-ok');
