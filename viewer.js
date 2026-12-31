@@ -2805,9 +2805,9 @@ window.App.Viewer = {
                 const t = totals[id] || 0;
                 const st2 = out[id];
                 return `<div style="display:flex; align-items:center; gap:1vw; padding:1.2vh 1.2vw; border-radius:1.2vh; margin-bottom:1vh;
-                        background:${isTurn ? 'var(--tv-turn, rgba(255,215,0,0.18))' : 'var(--tv-base, rgba(255,255,255,0.06))'}; border:0.3vh solid ${isTurn ? 'var(--th-accent, #ffd700)' : 'transparent'}; opacity:${st2 ? 0.6 : 1};">
-                    <span style="flex:1; min-width:0; color:#fff; font-size:3vh; font-weight:900; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(names[id])}</span>
-                    <span style="color:${st2 === 'bust' ? '#ff5a5a' : 'var(--th-accent, #ffd700)'}; font-size:3.6vh; font-weight:900;">${t}<span style="font-size:0.55em;">${unit}</span></span>
+                        background:${isTurn ? 'var(--tv-good, rgba(255,215,0,0.18))' : 'var(--tv-face, rgba(255,255,255,0.06))'}; border:0.3vh solid ${isTurn ? 'var(--th-accent, #ffd700)' : 'transparent'}; opacity:${st2 ? 0.6 : 1};">
+                    <span style="flex:1; min-width:0; color:${isTurn ? 'var(--tv-good-text, #fff)' : 'var(--tv-face-text, #fff)'}; font-size:${d.stage ? 3.8 : 3}vh; font-weight:900; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(names[id])}</span>
+                    <span style="color:${st2 === 'bust' ? '#ff5a5a' : isTurn ? 'var(--tv-good-text, var(--th-accent, #ffd700))' : 'var(--tv-hot, var(--th-accent, #ffd700))'}; font-size:3.6vh; font-weight:900;">${t}<span style="font-size:0.55em;">${unit}</span></span>
                     ${st2 ? `<span style="font-size:1.8vh; color:${st2 === 'bust' ? '#ff5a5a' : '#aaa'}; font-weight:bold;">${st2 === 'bust' ? '超えた' : 'ストップ'}</span>` : ''}
                 </div>`;
             }).join('')
