@@ -278,7 +278,7 @@ App.Scenes = {
         const S = this, conf = o.conf || {}, i = o.i || 0, q = S.marked(o.q, conf, i), out = [];
         const all = conf.mode === 'normal', turn = ['turn', 'solo'].includes(conf.mode), dout = S.isDout(q) && !all;
         const ps = o.players('judged'), ids = Object.keys(ps), one = (n) => ({ id: ids[n], name: ps[ids[n]].name }), first = one(0);
-        const wins = ids.filter(id => ps[id].lastResult === 'win').map(id => ({ id, ...ps[id] }));
+        const wins = ids.filter((id, k) => conf.mode === 'solo' ? !k : ps[id].lastResult === 'win').map(id => ({ id, ...ps[id] }));
         const names = wins.map(w => w.name), order = S.order(o.q, conf, i, o.qs), c = { ...o, q, conf, i, turn: 0, first };
         // 部屋の中身は、前の段で書いた物に次の段の物を重ねていく（Firebase の update と同じ）
         let room = { programTitle: o.title };
