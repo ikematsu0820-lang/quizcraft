@@ -21,6 +21,7 @@
 | 共通の土台・画面切り替え・画像の受け渡し・伸びる入力欄 | `App.Ui`, `App.State`, `App.Data`, `App.SetImages`, `App.GrowText` | host_core.js |
 | 作成画面（共通） | `App.Creator` | host_creator.js |
 | 作成画面（スマホ） | `App.CreatorMobile`（一覧・1問の入力・セットの設定・下から出るシート） | creator_mobile.js |
+| 問題を書く画面の部品（スマホ・PC共通） | `App.MakeParts`（並び・見出し・足す行・解説）、数は `App.ItemGrid` の `spec`、見た目は make_parts.css | make_parts.js・item_grid.js |
 | 作成画面（PC 3列） | `App.CreatorDesktop` | creator_desktop.js |
 | ルール設定（形式の次） | `App.PlayStyle` | play_style.js |
 | ルールの相性・得点・順位・今のルールの文 | `App.RuleEngine` | rule_engine.js |

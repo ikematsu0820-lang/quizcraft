@@ -2655,9 +2655,8 @@ window.App.Creator = {
         const texts = q.c.map(t => String(t || '').trim());
         if (texts.filter(Boolean).length < 2) return;
         this._sameAsked[setKey] = true;
-        // 主は空で始める方（たいていは次の問題は別の選択肢）
         const r = await window.App.Dialog.choose('次の問題の選択肢', [
-            { label: '空で始める', value: 'blank', kind: 'ok' },
+            { label: '空で始める', value: 'blank' },
             { label: '同じ選択肢で始める', value: 'copy' }
         ]);
         if (!r) { cfg.sameChoicesAsked = true; return; } // 閉じた時も、もう聞かない
