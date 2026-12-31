@@ -165,38 +165,6 @@ App.CreatorScript = {
         $('.cs-ebody').appendChild($('.cs-composer')); // 書く欄は、右から入る画面の中だけに置く
         // 「次へ」「完了」は画面の下に（親指が届く所。キーボードが出ている時はその真上）。保存は一覧の下の「保存」だけ
         $('.cs-ebar').appendChild($('.cs-next'));
-        // 一覧でも右へスワイプで前の画面へ（‹ と同じ。保存していない変更があれば、いつもの確かめが出る）
-        App.SwipeBack.attach(el, {
-            can: () => !this.pageOpen && document.body.classList.contains('cs-on') && $('.cs-sheet').classList.contains('hidden')
-                && !document.querySelector('.qd-ov:not(.sh-out), #cm-sheet:not(.hidden)'),
-            target: () => el,
-            back: () => {
-                this.commitDraftSilently();
-                const C = this.C();
-                const dirty = !!(C && C.hasUnsavedWork && C.hasUnsavedWork());
-                if (dirty) {
-                    // 確かめのダイアログを出すので、画面は元の位置に戻しておく（「やめる」でそのまま続けられる）
-                    el.style.transition = 'transform 0.2s ease-out'; el.style.transform = '';
-                    setTimeout(() => { el.style.transition = ''; }, 220);
-                    this.back();
-                    return;
-                }
-                el.style.transition = 'transform 0.22s ease-out'; el.style.transform = 'translateX(100%)';
-                setTimeout(() => { this.back(); el.style.transition = ''; el.style.transform = ''; }, 220);
-            },
-        });
-        // 右へスワイプで一覧へ（‹ と同じ）
-        App.SwipeBack.attach($('.cs-epage'), {
-            can: () => !!this.pageOpen && $('.cs-sheet').classList.contains('hidden'),
-            target: () => $('.cs-epage'),
-            back: () => {
-                const pg = $('.cs-epage');
-                pg.style.transition = ''; pg.style.transform = ''; // ここから右へ抜ける（今の位置から続けて動く）
-                this.closePage();
-                // 戻れなかった時（何かが足りない等）は元の位置へ
-                if (pg.classList.contains('open')) pg.style.transform = '';
-            }
-        });
         // 上へ・下へ: 押しても入力欄からフォーカスを外さない（キーボードを閉じない）
         el.querySelectorAll('.cs-mv').forEach(b => {
             b.addEventListener('mousedown', (e) => e.preventDefault());
@@ -1375,79 +1343,6 @@ App.CreatorScript = {
 })();
 
 // 形式選び・メニューの「保存したセット」は index.html に直接書いている（読み込み後に書き換えない）
-
-/* ---------------------------------------------------------
- * 右へスワイプで戻る（スマホの入力画面）
- *   指に合わせて画面が右へ動き、3割ほど動かすか、さっと払うと一覧へ戻る。足りなければ元に戻る。
- *   opts.can(): 今スワイプできるか / opts.target(): 動かす画面 / opts.start(): 動かし始めに1回
- *   opts.back(x): 戻ると決まった時（x は今ずれている量）/ opts.cancel(): 元に戻した時
- * ------------------------------------------------------- */
-App.SwipeBack = {
-    attach: function (el, opts) {
-        let sx = 0, sy = 0, st = 0, lx = 0, mode = null, tg = null;
-        const skip = (t) => t.closest && t.closest('input[type="range"], .cs-sheet, #cm-sheet, #cm-preview, [data-noswipe]');
-        el.addEventListener('touchstart', (e) => {
-            mode = null;
-            if (e.touches.length !== 1 || !opts.can() || skip(e.target)) { mode = 'no'; return; }
-            sx = lx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now();
-        }, { passive: true });
-        el.addEventListener('touchmove', (e) => {
-            if (mode === 'no' || e.touches.length !== 1) return;
-            const x = e.touches[0].clientX, dx = x - sx, dy = e.touches[0].clientY - sy;
-            if (!mode) {
-                if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
-                // 右向きで、縦より横が大きい時だけ（縦のスクロールはそのまま）
-                if (dx <= 0 || Math.abs(dx) < Math.abs(dy) * 1.5) { mode = 'no'; return; }
-                mode = 'drag'; tg = opts.target();
-                if (!tg) { mode = 'no'; return; }
-                opts.start && opts.start();
-                tg.style.transition = 'none';
-            }
-            e.preventDefault();
-            lx = x;
-            tg.style.transform = `translateX(${Math.max(0, x - sx)}px)`;
-        }, { passive: false });
-        const end = () => {
-            if (mode !== 'drag') { mode = null; return; }
-            mode = null;
-            const dx = Math.max(0, lx - sx), w = window.innerWidth || 390;
-            const v = dx / Math.max(1, Date.now() - st);
-            if (dx > w * 0.3 || (v > 0.5 && dx > 40)) {
-                opts.back(dx);
-            } else {
-                tg.style.transition = 'transform 0.2s ease-out';
-                tg.style.transform = '';
-                const t = tg;
-                setTimeout(() => { t.style.transition = ''; }, 220);
-                opts.cancel && opts.cancel();
-            }
-        };
-        el.addEventListener('touchend', end);
-        el.addEventListener('touchcancel', end);
-    }
-};
-
-// 形式を選ぶ画面・サウンド編集・保存したセット: 右へスワイプで前の画面へ（上の左の ‹ と同じ。スマホだけ）
-//   保存したセットはフォルダの中なら一覧へ、一覧ならメニューへ（‹ の動きのまま）
-(function () {
-    const hook = () => {
-        ['select-type-view', 'sound-library-view', 'saved-items-view'].forEach(id => {
-            const v = document.getElementById(id);
-            const btn = v && v.querySelector('.view-header .header-back-btn');
-            if (!v || !btn) return;
-            App.SwipeBack.attach(v, {
-                // 行を左にずらして削除を出している時は、戻らずに行を閉じる方を優先
-                can: () => window.innerWidth < 768 && !v.classList.contains('hidden') && !document.querySelector('.qd-ov:not(.sh-out)') && !v.querySelector('.item-open'),
-                target: () => v,
-                back: () => {
-                    v.style.transition = 'transform 0.22s ease-out'; v.style.transform = 'translateX(100%)';
-                    setTimeout(() => { btn.click(); v.style.transition = ''; v.style.transform = ''; }, 220);
-                },
-            });
-        });
-    };
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hook); else hook();
-})();
 
 // 問題を書く画面（一問一答・ほかの形式）の右下の丸いボタン: ルールとデザインを開く（一覧の丸いボタンと同じ形。プレビューは上の右にある）
 //   書いている途中（キーボードが出ている間）は隠す
