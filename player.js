@@ -2090,7 +2090,7 @@ function plBetHead(q, p) {
         name = b ? b.name : '';
         x = stakeOn && key ? RPk.odds(q, key, ans) : null;
     }
-    const stake = stakeOn && p && p.rpStake ? Math.max(1, Math.floor(Number(p.rpStake) || 1)) : 0;
+    const stake = stakeOn ? RPk.betBy(p) : 0;
     const bits = [name, x ? `×${x}` : '', stake ? `${stake}点` : ''].filter(Boolean);
     return bits.length ? `<span class="pl-bet-head">${esc(bits.join('  '))}</span>` : '';
 }

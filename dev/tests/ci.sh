@@ -29,6 +29,7 @@ run() { # 前に付けた CASE=… などは、そのまま同時に流す試験
   one "$@" > "$OUT/$(printf %04d $n)" &
 }
 run style_guard
+run player_writes "player writes ok"
 run set_save_diff "diff all ok"
 run save_big_set "big save ok"
 run ui_guard
@@ -304,7 +305,7 @@ run rejoin "rejoin all ok"
 run monitor_pair "PC: 番号=true 部屋=true | つないだ後: 隠れた AAA234 題名あり | 替えた後: BBB234 題名あり 受け取り口=5 . 司会: ついていく=true 行=接続中"
 run monitor_code "ない部屋=部屋 ZZZ999 が見つかりません ある部屋=AAA234 題名あり | 空=番号の画面 | スマホ=出ない/下の入口あり | 1時間前=OLD234/モニターの番号 4821/true | 48時間前=番号/-/true 入れ直し=OLD234 | 最初のます=____ ない番号=1234 は見つかりません 画面の中=true 閉じている=4821 は開いていません 開いている=閉じた モニターをつなぎました（接続中） あとで閉じた=未接続"
 run monitor_auto "流れ: 番号 → AAA234 → 別の端末 AAA234 → 電波切れ AAA234 → 閉じた直後 AAA234 → そのあと BBB234 → 全部閉じた 番号 印=1/0 閉じたあと=0/0 | 開いた時: 2つ=BBB234 終わった部屋=番号 終わった部屋と前の部屋=AAA234 | スマホのみ: 番号 → モニターあり DDD234 → スマホのみ 番号 → 戻す DDD234 → 落ちて別の端末 AAA234 | 番号: AAA234 スマホのみの部屋=BBB234 | 司会: 知らせ=1 true number 未接続 → ほかの部屋 未接続 → この部屋 接続中 → 閉じた 未接続 リハーサル=知らせない"
-run one_gold "390 フォルダ=3つ同じ 選択=1つ同じ | 1280 フォルダ=3つ同じ 選択=1つ同じ | 司会 並び=同じ 終わり=2つ同じ 外側=部屋はそのまま 点数=2つ同じ | 書きかけ 外側=移らない"
+run one_gold "390 フォルダ=3つ同じ 選択=同じ | 1280 フォルダ=3つ同じ 選択=同じ | 司会 並び=同じ 終わり=2つ同じ 外側=部屋はそのまま 点数=2つ同じ | 書きかけ 外側=移らない"
 run keiba_names "keiba names all ok"
 run derby_nine "derby nine all ok"
 run pc_split_rows "split rows: 1280 choice=2/2 割合=21 | 1280 choice左=2/2 割合=21 | 1280 sort=9/9 割合=21 | 1280 multi=4/4 割合=21 | 1920 choice=2/2 割合=21 | 1920 choice左=2/2 割合=21 | 1920 sort=9/9 割合=21 | 1920 multi=4/4 割合=21 | 390 choice=2/2 割合=21 | 390 choice左=2/2 割合=21 | 390 sort=9/9 割合=21"

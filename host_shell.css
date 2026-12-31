@@ -484,7 +484,7 @@
     color: #fff; font-size: 28px; font-weight: 400; cursor: pointer; box-shadow: none;
 }
 #host-control-view .hc-judge-btns button:active { transform: none; filter: brightness(0.92); }
-#host-control-view .hc-judge.is-early .hc-judge-btns { opacity: 0.35; } /* 出題した直後の、まだ受けない間（host_console.js judgeTap） */
+#host-control-view :is(.hc-judge.is-early .hc-judge-btns, .hc-pts.is-early) { opacity: 0.35; } /* 出題した直後の、まだ受けない間（host_console.js judgeTap） */
 #host-control-view .hc-judge-ok { background: #15803d; }
 #host-control-view .hc-judge-ng { background: #c62828; }
 

@@ -120,7 +120,7 @@ App.RankPick = {
     betTagOf: function (q, p) {
         const name = this.betNameOf(q, p && p.rpBet);
         const conf = this.cfg(), on = this.stakeOn(conf, q);
-        const stake = on && p && p.rpStake ? `${Math.max(1, Math.floor(Number(p.rpStake) || 1))}点` : ''; // 送った時の点（判定の後に持ち点が変わっても同じ数）
+        const stake = on && this.betBy(p) ? `${this.betBy(p)}点` : ''; // 送った時の点（判定の後に持ち点が変わっても同じ数）
         // ルーレットは張った所の倍率も（「×11.7 1点」— 2026-12-28 持ち主「出す」）
         const x = on && q && q.rp === 'rl' && App.Roulette && p ? App.Roulette.odds(conf, p.lastAnswer, q) : null;
         return [name, x ? `×${x}` : '', stake].filter(Boolean).join(' ');
@@ -401,11 +401,14 @@ App.RankPick = {
         const w = c.slice(0, 2).split('').map(ch => W[ch.charCodeAt(0) - 65]).filter(Boolean).sort((a, b) => a - b);
         return w.length === 2 ? w : null;
     },
+    // 解答者が賭けて送った点（players/{id}/bet = { q, v, rp }。解答者が書けるのは bet — データベースの決まり）。送っていなければ 0
+    betBy: function (p) { return Math.max(0, Math.floor(Number(p && (p.rpStake || (p.bet && p.bet.rp && p.bet.v))) || 0)); },
+    betRow: function (v) { return { q: (typeof localStatus !== 'undefined' && localStatus && localStatus.qIndex) || 0, v, rp: true }; },
     // 賭けた点（1点から、持ち点まで。持ち点が少ない人は「少ない人の賭け」まで — 配点「賭ける」と同じ）
     stakeOf: function (conf, p) {
         const RE = window.App && window.App.RuleEngine;
         const max = RE && RE.betMax ? RE.betMax(conf, Number(p && p.periodScore) || 0) : 3;
-        return Math.max(1, Math.min(max, Math.floor(Number(p && p.rpStake) || 1)));
+        return Math.max(1, Math.min(max, this.betBy(p) || 1));
     },
     // 画面に出す答え — ルーレットは張った所の名前、枠連は「枠3・枠6」（それ以外は空 = 今までの記号の並び）
     ansText: function (q, ans) {
@@ -1229,7 +1232,7 @@ App.RankPick = {
                 const ref = window.db && roomId && playerId ? window.db.ref(`rooms/${roomId}/players/${playerId}`) : null;
                 paint();
                 const upd = { rpBet: curBet().key };
-                if (stake) upd.rpStake = this._stake.v;
+                if (stake) upd.bet = this.betRow(this._stake.v);
                 if (ref) ref.update(upd);
                 submitRank(ans);
                 return;
