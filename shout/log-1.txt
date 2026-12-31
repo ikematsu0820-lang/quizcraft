@@ -1,0 +1,5 @@
+形式 15
+sort | タイトル・第○問・問題・解答・正解
+choice | タイトル・第○問・問題・解答・正解
+NG 見本が無い形式: newform（scene_real_lib.js の FIX に足す）
+scene match NG 1
