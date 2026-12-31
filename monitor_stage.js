@@ -370,7 +370,9 @@ App.Preview = {
     drawScenes: function (box) {
         const l = App.MonitorStage.scenes({ ...this.src, questions: this.shown() }, this.at);
         if (!l.some(x => x.k === this.scene)) this.scene = 'question';
-        box.innerHTML = l.map(x => `<button type="button" data-scene="${x.k}" class="${x.k === this.scene ? 'on' : ''}">${x.t}</button>`).join('');
+        box.innerHTML = l.map(x => `<button type="button" data-scene="${x.k}" class="${x.k === this.scene ? 'on' : ''}">${x.t}</button>`).join('')
+            // 解説を次の画面に出す問題がセットにある時は、出さない問題でも場所を空けておく（問題を変えても並びがずれない）
+            + (!l.some(x => x.k === 'note') && this.src.questions.some(q => App.Scenes.hasNote(q, this.src.conf)) ? '<button type="button" tabindex="-1" aria-hidden="true" style="visibility:hidden">解説</button>' : '');
         box.querySelectorAll('[data-scene]').forEach(b => { b.onclick = () => { this.scene = b.dataset.scene; this.draw(); }; });
         box.querySelector('.on').scrollIntoView({ block: 'nearest', inline: 'nearest' });
     },
@@ -386,8 +388,8 @@ App.Preview = {
         for (let i = 0; i < n; i++) {
             if (!live()) return;
             state.textContent = `文字の確認 ${i + 1} / ${n}`;
-            // 文字がいちばん多い2つ: 書いた問題と、最後に開く答え
-            const last = App.MonitorStage.scenes(this.src, i).filter(x => /^(answer|rest)$/.test(x.k)).slice(-1).map(x => x.k);
+            // 文字がいちばん多い所: 書いた問題と、最後に開く答えと、解説の画面
+            const ks = App.MonitorStage.scenes(this.src, i).map(x => x.k), last = [...ks.filter(k => /^(answer|rest)$/.test(k)).slice(-1), ...ks.filter(k => k === 'note')];
             for (const scene of ['question', ...last]) {
                 App.MonitorStage.show(host, { ...this.src, idx: i, scene });
                 if (!i && scene === 'question') await this.ready(host);

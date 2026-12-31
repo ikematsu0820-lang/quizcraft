@@ -80,7 +80,8 @@ App.SlideFlow = {
         if (dlg && dlg.offsetParent) { this.mark(null); this._last.at = Date.now(); return; }
         if (btn.disabled || btn.classList.contains('hidden') || !btn.offsetParent) { this.mark(null); return; }
         // 最初の問題の前（第1問）は少し長く — 始める前に解答者の画面へ移る間（リハーサルで入ってすぐ始まった 2026-12-25 持ち主）
-        const wait = step === 1 && !(window.App.State.currentQIndex || 0) ? this.WAIT_FIRST
+        const wait = S.noteShowing && S.noteShowing() ? window.App.Reveal.noteMs((window.App.Data.studioQuestions || [])[window.App.State.currentQIndex]) // 解説を読み終わるまで
+            : step === 1 && !(window.App.State.currentQIndex || 0) ? this.WAIT_FIRST
             : step === 4 && !this.anyAnswer() ? this.WAIT_NO_ANSWER : (this.WAIT[step] || 2500);
         this.mark(key, wait);
         if (Date.now() - this._last.at < wait) return;

@@ -70,6 +70,8 @@ App.Scenes = {
         if (this.isDout(q)) return show(App.Reveal && App.Reveal.winnerShow(conf) === 'off' ? [5] : [5, 4]);
         return show([4, 5]);
     },
+    // 正解（盤は、答えが全部出たあと）の次に、解説だけの画面をはさむか。出し方を決めるのは reveal.js noteMode
+    hasNote: function (q, conf) { return !!q && !!App.Reveal && App.Reveal.noteMode(q, conf || {}) === 'next' && !!App.Reveal.noteText(q); },
     // 正解のあとに得点の画面をはさむか（ルール › 正解者の発表「得点の画面も」）
     wantScores: function (conf) { return !!App.Reveal && App.Reveal.winnerShow(conf) === 'scores'; },
 
@@ -149,6 +151,8 @@ App.Scenes = {
                 revealHints: o.hints && o.hints.length ? o.hints : null,
             };
         },
+        // 解説の画面。段は正解のまま（解答者の端末は変わらない）、noteQ … 解説を出している問題の番号
+        note: (o) => ({ step: 'reveal_correct', noteQ: o.i }),
         // gains … この問題で入った点 [{ k: 参加者, g }]
         scores: (o) => ({ step: 'intermediate_ranking', rankGains: o.gains && o.gains.length ? o.gains : null, rankLabel: `第${App.RuleEngine.qNo(o.i, (o.conf || {}).qNumBase)}問の結果` }),
     },
@@ -320,6 +324,7 @@ App.Scenes = {
                 const judged = auto ? o.judged() : {};
                 if (steps && steps.length > 1) steps.forEach((t, k) => { const last = k === steps.length - 1; add(last ? 'answer' : `place${k + 1}`, t, last ? 'judged' : 'answered', { ...make(k + 1), ...(last ? judged : {}) }); });
                 else add('answer', '正解', 'judged', { ...make(), ...judged });
+                if (S.hasNote(q, conf)) add('note', '解説', 'judged', S.st.note(c));
             }
         });
         if ((order.includes(4) || order.includes(5)) && S.wantScores(conf)) add('scores', '得点', 'judged', S.st.scores({ ...c, gains: wins.map(w => ({ k: w.id, g: w.lastGain || 0 })) }));
@@ -356,9 +361,11 @@ App.Scenes = {
         PB.settle(pb, { idx: at, ok: true, name: first.name, pid: first.id, timeout: false, pts });
         pb.finished = !PB.remain(pb);
         add('answer', '正解', 'judged', { ...(asks ? {} : buzz), ...show(false) });
-        if (pb.finished) return;
-        Object.assign(pb, { finished: true, revealAll: true });
-        add('rest', '残りの答え', 'judged', show(false));
+        if (!pb.finished) {
+            Object.assign(pb, { finished: true, revealAll: true });
+            add('rest', '残りの答え', 'judged', show(false));
+        }
+        if (this.hasNote(c.q, c.conf)) add('note', '解説', 'judged', { noteQ: c.i });
     },
     // カウントアップ: 盤 → 引いたカード → 結果
     ngScenes: function (c, ps, add) {

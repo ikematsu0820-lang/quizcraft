@@ -89,9 +89,9 @@ const bad = [];
   await card(p, 'panel_quiz');
   const flip = (v) => p.evaluate((v) => { const e = document.getElementById('rp-pb-flip'); e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); }, v);
   await flip('on'); await same(p, [5, 5, 25], 'はさみ'); await flip('off'); await same(p, [2, 5, 10], 'はさみを外す');
-  // 貼り付け: 貼った数だけのマス
+  // 貼り付け: 空きから入り、足りない分は行が増える
   await p.evaluate(() => document.getElementById('pb-paste-btn').click()); await p.waitForTimeout(400);
-  await p.evaluate(() => { document.getElementById('pb-paste-text').value = Array.from({ length: 13 }, (_, i) => `h${i}\tq${i}\ta${i}`).join('\n'); document.getElementById('pb-paste-ok').click(); }); await same(p, [3, 5, 13], '貼り付け');
+  await p.evaluate(() => { document.getElementById('pb-paste-text').value = Array.from({ length: 13 }, (_, i) => `h${i}\tq${i}\ta${i}`).join('\n'); document.getElementById('pb-paste-ok').click(); }); await same(p, [3, 5, 15], '貼り付け');
   await p.context().close();
 
   // 書いていないマス: 多答で7つ・1対1で途中を1つ空けて3つ

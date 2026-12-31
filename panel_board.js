@@ -1644,7 +1644,10 @@ App.PanelBoard = {
             const roomId = App.State.currentRoomId;
             const mode = (App.Data.currentConfig || {}).mode;
             const ans = pb.finished ? null : this.pbAnswerer();
-            window.db.ref(`rooms/${roomId}/status`).update(App.PanelBoard.payload(pb, { i: App.State.currentQIndex, mode, ans, chooser: this.pbChooser(), players: App.Data.players || {} }));
+            window.db.ref(`rooms/${roomId}/status`).update({
+                ...App.PanelBoard.payload(pb, { i: App.State.currentQIndex, mode, ans, chooser: this.pbChooser(), players: App.Data.players || {} }),
+                noteQ: this._noteShownQ === App.State.currentQIndex ? this._noteShownQ : null, // 解説の画面（reveal.js noteOn）
+            });
             this.pbMainButton();
             if (App.HostConsole && App.HostConsole.updateProgress) App.HostConsole.updateProgress(this.currentStepId); // 終えたら上の札も「パネル終了」に
         },
@@ -1901,7 +1904,12 @@ App.PanelBoard = {
             // 全部のマスが答えで開いた時は、見せる答えが残っていないので「残りの答えを見せる」は出さず次へ（2026-12-30 朝 持ち主）
             //   正解者なしで閉じたマスも、答えが出ていれば同じ（取ったマスを「済」にした盤では出ていない）
             const hidden = pb.panels.some((pp, i) => { const r = (pb.status[i] || {}).r; return !(pp && pp.blank) && r !== 'ok' && !(r === 'closed' && (pb.openShow || 'answer') === 'answer'); });
-            if (pb.revealAll || (pb.finished && !hidden)) {
+            const q = (App.Data.studioQuestions || [])[App.State.currentQIndex];
+            if ((pb.revealAll || (pb.finished && !hidden)) && this.noteLeft && this.noteLeft(q)) { // 答えが全部出たあとに解説
+                btnMain.textContent = '解説を表示';
+                btnMain.classList.replace('action-next', 'action-ready');
+                btnMain.onclick = () => this.showNote();
+            } else if (pb.revealAll || (pb.finished && !hidden)) {
                 // 最後の盤なら「最終結果へ」（前は1枚だけのセットでも「次の問題へ」2026-12-25 朝）
                 btnMain.textContent = this._nextLabel ? this._nextLabel() : '次の問題へ';
                 btnMain.onclick = () => { this._pb = null; this.renderPanelConsole(); this.clearTimeLimit(); this.goNext(); };

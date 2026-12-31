@@ -72,6 +72,7 @@ App.QaCells = {
         let rows = size.rows;
         const put = [];
         const pad = () => { list.push(...PB.fill(list, Object.assign({}, size, { rows })).slice(list.length)); }; // 盤の形は panel_board.js
+        if (!list.length) pad(); // 中身を入れ替える時も、盤の形はそのまま
         let k = 0;
         for (const c of cells) {
             while (k < list.length && !this.empty(list[k])) k++;
