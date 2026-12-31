@@ -857,7 +857,7 @@ img.q-photo.rv-img-zoom { transform: scale(3.2); }
 #viewer-main-text.rv-tight .q-area { margin-top: 0; padding-top: 1cqh; padding-bottom: 1cqh; margin-bottom: 1.2cqh; }
 #viewer-main-text.rv-tight .q-area:not(:has(.qimg-slot)) { flex-shrink: 0; }
 #viewer-main-text.rv-tight .c-area.c-area { gap: 0.8cqh; margin-bottom: 0; }
-#viewer-main-text.rv-tight .c-area > .choice-item.choice-item { min-height: 0 !important; margin-bottom: 0; padding-top: 0.5cqh; padding-bottom: 0.5cqh; }
+#viewer-main-text.rv-tight .c-area > .choice-item.choice-item { flex-grow: 1; min-height: 0 !important; margin-bottom: 0; padding-top: 0.5cqh; padding-bottom: 0.5cqh; }
 #viewer-main-text.rv-tight:not(.cs-framed):has(> .rv-inline) .c-area.c-area { margin-bottom: 2.5cqh; }
 #viewer-main-text.cskin-card.rv-tight .cs-item > .cs-badge { margin-top: -0.5cqh !important; margin-bottom: -0.5cqh !important; } /* 行の余白に合わせた札 */
 #viewer-main-text.rv-fit:not(.cs-framed) > .rv-strip.rv-flow { margin-bottom: 2.5cqh; } /* 画面の下の端にくっつけない */
