@@ -1,0 +1,229 @@
+<aside id="cp-right">
+                <div class="cp-tabs" role="tablist">
+                    <button type="button" class="cp-tab cp-tab-on" data-cp-panel="design">デザイン</button>
+                    <button type="button" class="cp-tab" data-cp-panel="rules">ルール</button>
+                </div>
+                <div id="cp-scope" class="cp-scope"></div>
+                <div id="cp-right-slot"><div id="creator-inline-edit-area" class="" style="
+                    height:190px; overflow-y:auto; padding:12px 16px;
+                    background:#111; border-top:1px solid #2a2a2a; box-sizing:border-box;
+                ">
+                    <!-- 問題編集's own ホーム/一括編集 sub-tabs — shown only
+                         alongside the 問題編集 outer tab (toggled together
+                         with #creator-options-extra by toggleInlinePanel). -->
+                    <div id="creator-edit-subtabs" class="hidden" style="display:flex; gap:0; margin:-4px -4px 10px; border-radius:8px; overflow:hidden; border:1px solid #333;">
+                        <button type="button" id="creator-edit-subtab-home-btn" class="creator-edit-subtab-btn" style="flex: 1 1 0%; padding: 8px 2px; font-size: var(--fs-sm); font-weight: 400; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; cursor: pointer; color: rgb(229, 229, 232); background: rgb(38, 38, 45);">この問題の設定</button>
+                        <button type="button" id="creator-edit-subtab-bulk-btn" class="creator-edit-subtab-btn" style="flex: 1 1 0%; padding: 8px 2px; font-size: var(--fs-sm); font-weight: 400; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; cursor: pointer; color: rgb(139, 139, 149); background: rgb(31, 31, 36);">まとめて貼り付け</button>
+                    </div>
+
+                    
+                    <!-- 一括編集: paste multiple whole questions at once,
+                         format depends on the current question type
+                         (populated by App.Creator.renderBulkPanel()). -->
+                    
+                    <!-- リスト編集 — 作成済みの問題一覧（クリックで編集）。
+                         以前は問題編集/ホームの中にあったが、独立タブへ
+                         移管（populated by App.Creator.renderList()）。 -->
+                    <div id="creator-inline-listedit" class="hidden">
+                        <div id="creator-inline-qlist"><p style="color:#666; font-size:var(--fs-sm); text-align:center; padding:20px 0;">0問</p></div>
+                    </div>
+                    <div id="creator-inline-design" class="ds-acc">
+            <div class="ds-tabs">
+                
+                    <button type="button" class="design-subtab-btn" data-tab="theme">テーマ</button>
+                
+                    <button type="button" class="design-subtab-btn" data-tab="text">文字</button>
+                
+                    <button type="button" class="design-subtab-btn" data-tab="object">枠・背景</button>
+                
+                    <button type="button" class="design-subtab-btn" data-tab="reveal">正解発表</button>
+                
+                    <button type="button" class="design-subtab-btn on" data-tab="sound">サウンド</button><div id="design-subtab-body" class="">
+                    <div class="snd-set-head"><span>最初からある音</span></div>
+                    <div class="snd-list snd-in-panel" data-snd-rows=""><div class="snd-group">1問の流れ</div><div class="ds-card"><div class="snd-row">
+                <button type="button" class="snd-row-main" data-scene="seQNum">
+                    <span class="snd-scene">第○問</span>
+                    <span class="snd-name"><span class="snd-name-t">ジャラーン</span></span>
+                    <span class="snd-where"><span role="img" aria-label="モニター"><svg class="ic ic-monitor" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"></rect><path d="M8 21h8M12 17v4"></path></svg></span></span>
+                </button>
+                <button type="button" class="snd-play" data-play="seQNum" aria-label="ジャラーンを聞く"><svg class="ic ic-play" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l14 8-14 8z"></path></svg></button>
+            </div><div class="snd-row">
+                <button type="button" class="snd-row-main" data-scene="bgmThinking">
+                    <span class="snd-scene">出題中</span>
+                    <span class="snd-name is-none"><svg class="ic ic-mute" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"></path><path d="M22 9l-6 6M16 9l6 6"></path></svg>なし</span>
+                    <span class="snd-where"><span role="img" aria-label="モニター"><svg class="ic ic-monitor" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"></rect><path d="M8 21h8M12 17v4"></path></svg></span></span>
+                </button>
+                <span class="snd-play-gap"></span>
+            </div><div class="snd-row">
+                <button type="button" class="snd-row-main" data-scene="seButton">
+                    <span class="snd-scene">押した時</span>
+                    <span class="snd-name is-none"><svg class="ic ic-mute" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"></path><path d="M22 9l-6 6M16 9l6 6"></path></svg>なし</span>
+                    <span class="snd-where"><span role="img" aria-label="解答者のスマホ"><svg class="ic ic-phone" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.2"></rect><path d="M11 18.5h2"></path></svg></span></span>
+                </button>
+                <span class="snd-play-gap"></span>
+            </div><div class="snd-row">
+                <button type="button" class="snd-row-main" data-scene="seBuzz">
+                    <span class="snd-scene">早押し</span>
+                    <span class="snd-name"><span class="snd-name-t">ピン・ポーン</span></span>
+                    <span class="snd-where"><span role="img" aria-label="モニター"><svg class="ic ic-monitor" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"></rect><path d="M8 21h8M12 17v4"></path></svg></span></span>
+                </button>
+                <button type="button" class="snd-play" data-play="seBuzz" aria-label="ピン・ポーンを聞く"><svg class="ic ic-play" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l14 8-14 8z"></path></svg></button>
+            </div><div class="snd-row">
+                <button type="button" class="snd-row-main" data-scene="seFlip">
+                    <span class="snd-scene">解答オープン</span>
+                    <span class="snd-name is-none"><svg class="ic ic-mute" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"></path><path d="M22 9l-6 6M16 9l6 6"></path></svg>なし</span>
+                    <span class="snd-where"><span role="img" aria-label="モニター"><svg class="ic ic-monitor" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"></rect><path d="M8 21h8M12 17v4"></path></svg></span></span>
+                </button>
+                <span class="snd-play-gap"></span>
+            </div></div><div class="snd-group">判定</div><div class="ds-card"><div class="snd-row">
+                <button type="button" class="snd-row-main" data-scene="seCorrect">
+                    <span class="snd-scene">正解</span>
+                    <span class="snd-name"><span class="snd-name-t">電気ベル</span></span>
+                    <span class="snd-where"><span role="img" aria-label="モニター"><svg class="ic ic-monitor" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"></rect><path d="M8 21h8M12 17v4"></path></svg></span><span role="img" aria-label="解答者のスマホ"><svg class="ic ic-phone" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.2"></rect><path d="M11 18.5h2"></path></svg></span></span>
+                </button>
+                <button type="button" class="snd-play" data-play="seCorrect" aria-label="電気ベルを聞く"><svg class="ic ic-play" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l14 8-14 8z"></path></svg></button>
+            </div><div class="snd-row">
+                <button type="button" class="snd-row-main" data-scene="seWrong">
+                    <span class="snd-scene">不正解</span>
+                    <span class="snd-name"><span class="snd-name-t">電気ブザー</span></span>
+                    <span class="snd-where"><span role="img" aria-label="モニター"><svg class="ic ic-monitor" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"></rect><path d="M8 21h8M12 17v4"></path></svg></span><span role="img" aria-label="解答者のスマホ"><svg class="ic ic-phone" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.2"></rect><path d="M11 18.5h2"></path></svg></span></span>
+                </button>
+                <button type="button" class="snd-play" data-play="seWrong" aria-label="電気ブザーを聞く"><svg class="ic ic-play" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l14 8-14 8z"></path></svg></button>
+            </div></div><div class="snd-group">時間</div><div class="ds-card"><div class="snd-row">
+                <button type="button" class="snd-row-main" data-scene="seTick">
+                    <span class="snd-scene">残りわずか</span>
+                    <span class="snd-name is-none"><svg class="ic ic-mute" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"></path><path d="M22 9l-6 6M16 9l6 6"></path></svg>なし</span>
+                    <span class="snd-where"><span role="img" aria-label="モニター"><svg class="ic ic-monitor" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"></rect><path d="M8 21h8M12 17v4"></path></svg></span></span>
+                </button>
+                <span class="snd-play-gap"></span>
+            </div><div class="snd-row">
+                <button type="button" class="snd-row-main" data-scene="seTimeUp">
+                    <span class="snd-scene">時間切れ</span>
+                    <span class="snd-name is-none"><svg class="ic ic-mute" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"></path><path d="M22 9l-6 6M16 9l6 6"></path></svg>なし</span>
+                    <span class="snd-where"><span role="img" aria-label="モニター"><svg class="ic ic-monitor" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"></rect><path d="M8 21h8M12 17v4"></path></svg></span></span>
+                </button>
+                <span class="snd-play-gap"></span>
+            </div></div><div class="snd-group">発表</div><div class="ds-card"><div class="snd-row">
+                <button type="button" class="snd-row-main" data-scene="seResult">
+                    <span class="snd-scene">結果発表</span>
+                    <span class="snd-name is-none"><svg class="ic ic-mute" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"></path><path d="M22 9l-6 6M16 9l6 6"></path></svg>なし</span>
+                    <span class="snd-where"><span role="img" aria-label="モニター"><svg class="ic ic-monitor" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"></rect><path d="M8 21h8M12 17v4"></path></svg></span></span>
+                </button>
+                <span class="snd-play-gap"></span>
+            </div><div class="snd-row">
+                <button type="button" class="snd-row-main" data-scene="seDrumroll">
+                    <span class="snd-scene">順位の前</span>
+                    <span class="snd-name is-none"><svg class="ic ic-mute" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"></path><path d="M22 9l-6 6M16 9l6 6"></path></svg>なし</span>
+                    <span class="snd-where"><span role="img" aria-label="モニター"><svg class="ic ic-monitor" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"></rect><path d="M8 21h8M12 17v4"></path></svg></span></span>
+                </button>
+                <span class="snd-play-gap"></span>
+            </div><div class="snd-row">
+                <button type="button" class="snd-row-main" data-scene="seFanfare">
+                    <span class="snd-scene">優勝</span>
+                    <span class="snd-name is-none"><svg class="ic ic-mute" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"></path><path d="M22 9l-6 6M16 9l6 6"></path></svg>なし</span>
+                    <span class="snd-where"><span role="img" aria-label="モニター"><svg class="ic ic-monitor" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"></rect><path d="M8 21h8M12 17v4"></path></svg></span></span>
+                </button>
+                <span class="snd-play-gap"></span>
+            </div></div></div>
+                    <div class="snd-vols">
+                        <div class="ds-row"><span class="ds-row-l">BGMの音量</span><div class="ds-row-c"><button type="button" class="ds-pick" data-ds-pick="bgmVol" data-ds-title="BGMの音量" data-ds-opts="[[&quot;&quot;,&quot;100&quot;],[&quot;75&quot;,&quot;75&quot;],[&quot;50&quot;,&quot;50&quot;],[&quot;25&quot;,&quot;25&quot;],[&quot;0&quot;,&quot;消す&quot;]]"><span>100</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button></div></div>
+                        <div class="ds-row"><span class="ds-row-l">効果音の音量</span><div class="ds-row-c"><button type="button" class="ds-pick" data-ds-pick="sfxVol" data-ds-title="効果音の音量" data-ds-opts="[[&quot;&quot;,&quot;100&quot;],[&quot;75&quot;,&quot;75&quot;],[&quot;50&quot;,&quot;50&quot;],[&quot;25&quot;,&quot;25&quot;],[&quot;0&quot;,&quot;消す&quot;]]"><span>100</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button></div></div>
+                    </div>
+                </div>
+                
+                    <button type="button" class="design-subtab-btn" data-tab="timer">演出</button>
+                
+            </div>
+            
+        </div>
+                    <!-- ルール設定 — 解答形式/勝利条件/制限時間 の3つのサブタブ
+                         （以前の「解答方式」タブは 解答形式 サブタブへ統合）。 -->
+                    <div id="creator-inline-rules" class="hidden">
+                        <div id="creator-rules-summary"></div>
+                        <div id="creator-rules-subtabs" style="display:flex; gap:0; margin:0 -4px 10px; border-radius:8px; overflow:hidden; border:1px solid #333;" class="hidden"><button type="button" class="creator-rules-subtab-btn on" data-rules-subtab="format">引き方</button><button type="button" class="creator-rules-subtab-btn" data-rules-subtab="time">時間</button><button type="button" class="creator-rules-subtab-btn" data-rules-subtab="correct">1回の勝負</button><button type="button" class="creator-rules-subtab-btn" data-rules-subtab="win">勝敗</button><button type="button" class="creator-rules-subtab-btn" data-rules-subtab="show">見せ方</button></div><div id="creator-rules-sub-format" data-rp-sec="format" class=""><button class="rp-sec-head" type="button" aria-expanded="true">引き方</button>
+                            <!-- 解答形式 (subtype, e.g. 口頭/手書き) and 解答権
+                                 side by side as two pulldowns. -->
+                            <!-- 答え方（口頭/手書き）と解答権のプルダウンは、上のタイル（rule_panel.js）
+                                 から操作する — 値の受け渡しのために残して、見せない -->
+                            <div style="display:none; gap:10px; margin-bottom:10px;">
+                                <div id="creator-opt-subtype-area" class="hidden" style="flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; gap:3px;">
+                                    <select id="creator-opt-subtype" style="
+                                        width:100%; margin:0; padding:6px 8px; background:#1b1b20; border:1px solid #3a3a42;
+                                        border-radius:8px; color:#fff; font-size:var(--fs-sm);
+                                    "></select>
+                                    <span style="font-size:var(--fs-sm); color:#8b8b95; white-space:nowrap;">解答形式</span>
+                                </div>
+                                <div style="flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; gap:3px;">
+                                    <select id="creator-mode-select" style="
+                                        width:100%; margin:0; padding:6px 8px; background:#1b1b20; border:1px solid #3a3a42;
+                                        border-radius:8px; color:#fff; font-size:var(--fs-sm);
+                                    "></select>
+                                    <span style="font-size:var(--fs-sm); color:#8b8b95; white-space:nowrap;">解答権</span>
+                                </div>
+                            </div>
+                            <div id="creator-inline-mode-body" class="rp-card">
+            
+            
+            
+            <div class="rp-row"><span class="rp-row-label">最初の人</span><div class="rp-row-body"><select id="cd-first" style="width:100%; margin:0; padding:6px 8px; background:#1b1b20; border:1px solid #3a3a42; border-radius:8px; color:#fff; font-size:var(--fs-sm);" class="seg-src"><option value="seat" selected="">席順</option><option value="low">点の低い人から</option></select><button type="button" class="rp-pick"><span>席順</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button></div></div></div>
+                        </div><div id="creator-rules-sub-time" class="" data-rp-sec="time"><button class="rp-sec-head" type="button" aria-expanded="true">時間</button>
+                            <div id="creator-inline-timelimit" class="rp-card">
+            
+            <div class="rp-row"><span class="rp-row-label">問題の時間</span><div class="rp-row-body"><button type="button" class="rp-pick is-none"><span>なし</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button><div class="rp-tiles rp-pick-list" data-n="4">
+            <button type="button" class="rp-tile on" data-rp="tclock" data-val="off" title="">
+                <span class="rp-tile-label">なし</span>
+                
+            </button>
+            <button type="button" class="rp-tile " data-rp="tclock" data-val="per_q" title="">
+                <span class="rp-tile-label">1問ごと</span>
+                
+            </button>
+            <button type="button" class="rp-tile " data-rp="tclock" data-val="pool" title="">
+                <span class="rp-tile-label">全体</span>
+                
+            </button>
+            <button type="button" class="rp-tile " data-rp="tclock" data-val="personal" title="">
+                <span class="rp-tile-label">持ち時間</span>
+                
+            </button></div></div></div>
+            
+            
+            <div class="rp-adv-in"><div class="rp-row"><span class="rp-row-label">答える時間</span><div class="rp-row-body"><span class="rp-num"><span class="rp-num-box"><button type="button" class="rp-step" data-step="-1" aria-label="1つ減らす">−</button><input type="number" id="rp-answer-sec" value="" min="0" step="1" inputmode="numeric" placeholder="なし" data-zero="1" style=""><span class="rp-num-unit">秒</span><button type="button" class="rp-step" data-step="1" aria-label="1つ増やす">＋</button></span></span></div></div></div></div>
+                        </div><div id="creator-rules-sub-correct" class="" data-rp-sec="correct"><button class="rp-sec-head" type="button" aria-expanded="true">1回の勝負</button>
+                            <div id="creator-inline-correct" class="rp-card"><div class="rp-row"><span class="rp-row-label">セーフ</span><div class="rp-row-body"><span class="rp-num"><span class="rp-num-box"><button type="button" class="rp-step" data-step="-1" aria-label="1つ減らす">−</button><input type="number" id="cd-safe" value="1" min="0" step="1" inputmode="numeric" placeholder="" style=""><span class="rp-num-unit">点</span><button type="button" class="rp-step" data-step="1" aria-label="1つ増やす">＋</button></span></span></div></div>
+                <div class="rp-row"><span class="rp-row-label">ドボンした人</span><div class="rp-row-body"><button type="button" class="rp-pick"><span>持ち点0</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button><div class="rp-tiles rp-pick-list" data-n="3">
+            <button type="button" class="rp-tile " data-rp="cdHit" data-val="deduct" title="">
+                <span class="rp-tile-label">減点</span>
+                
+            </button>
+            <button type="button" class="rp-tile on" data-rp="cdHit" data-val="zero" title="">
+                <span class="rp-tile-label">持ち点0</span>
+                
+            </button>
+            <button type="button" class="rp-tile " data-rp="cdHit" data-val="out" title="">
+                <span class="rp-tile-label">脱落</span>
+                
+            </button></div></div></div>
+                
+                <div class="rp-row"><span class="rp-row-label">終わり方</span><div class="rp-row-body"><select id="cd-end" style="width:100%; margin:0; padding:6px 8px; background:#1b1b20; border:1px solid #3a3a42; border-radius:8px; color:#fff; font-size:var(--fs-sm);" class="seg-src"><option value="dobon" selected="">ドボンが出たら</option><option value="all">セーフが無くなるまで</option></select><button type="button" class="rp-pick"><span>ドボンが出たら</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button></div></div><div class="rp-host-pts"><div class="rp-row"><span class="rp-row-label">その場の点</span><div class="rp-row-body"><select id="rp-host-on" style="width:100%; margin:0; padding:6px 8px; background:#1b1b20; border:1px solid #3a3a42; border-radius:8px; color:#fff; font-size:var(--fs-sm);" class="seg-src"><option value="off">なし</option><option value="on" selected="">札を出す</option></select><div class="rp-tiles rp-seg" data-n="2"><button type="button" class="rp-tile"><span class="rp-tile-label">なし</span></button><button type="button" class="rp-tile on"><span class="rp-tile-label">札を出す</span></button></div></div></div><div class="rp-row"><span class="rp-row-label">点の札</span><div class="rp-row-body"><input type="text" id="rp-host-pts" value="+1 −1" inputmode="text" autocomplete="off" style="width: 100%; margin: 0px; padding: 6px 8px; background: rgb(27, 27, 32); border: 1px solid rgb(58, 58, 66); border-radius: 8px; color: rgb(255, 255, 255); font-size: var(--fs-sm);"></div></div></div></div>
+                        </div><div id="creator-rules-sub-win" class="" data-rp-sec="win"><button class="rp-sec-head" type="button" aria-expanded="true">勝敗</button>
+                            <div id="creator-inline-gametype" class="rp-card">
+            
+            
+            
+            <div class="rp-adv-in"><div class="rp-row"><span class="rp-row-label">1位同点</span><div class="rp-row-body"><select id="rp-tie" style="width:100%; margin:0; padding:6px 8px; background:#1b1b20; border:1px solid #3a3a42; border-radius:8px; color:#fff; font-size:var(--fs-sm);" class="seg-src"><option value="none" selected="">同順位</option><option value="sudden">サドンデス</option></select><div class="rp-tiles rp-seg" data-n="2"><button type="button" class="rp-tile on"><span class="rp-tile-label">同順位</span></button><button type="button" class="rp-tile"><span class="rp-tile-label">サドンデス</span></button></div></div></div>
+            
+            </div></div>
+                        </div><div id="creator-rules-sub-show" data-rp-sec="show" class=""><button class="rp-sec-head" type="button" aria-expanded="true">見せ方</button><div id="rp-sec-show" class="rp-card"><div class="rp-row"><span class="rp-row-label">解答者の画面</span><div class="rp-row-body"><select id="rp-score-view" style="width:100%; margin:0; padding:6px 8px; background:#1b1b20; border:1px solid #3a3a42; border-radius:8px; color:#fff; font-size:var(--fs-sm);" class="seg-src"><option value="score" selected="">得点のみ</option><option value="score_rank">得点と順位</option><option value="none">なし</option></select><button type="button" class="rp-pick"><span>得点のみ</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button></div></div></div></div>
+                        
+                        <!-- 誤答時処理 — 早押しの誤答時の問題/誤答者の扱い
+                             （App.Config.renderInlineModeChooser が中身を入れる） -->
+                        
+                        <div id="creator-rules-sub-wrong" class="hidden rp-shut" data-rp-sec=""><button class="rp-sec-head" type="button" aria-expanded="false"></button>
+                            <div id="creator-inline-wrong-body" class="rp-card"></div>
+                        </div>
+                        
+                        
+                    <div id="creator-rules-sub-q" data-rp-sec="" class="hidden rp-shut"><button class="rp-sec-head" type="button" aria-expanded="false"></button><div id="rp-sec-q" class="rp-card"></div></div><div id="creator-rules-sub-board" data-rp-sec="" class="hidden rp-shut"><button class="rp-sec-head" type="button" aria-expanded="false"></button><div id="rp-sec-board" class="rp-card"></div></div><div id="creator-rules-sub-reveal" data-rp-sec="" class="hidden rp-shut"><button class="rp-sec-head" type="button" aria-expanded="false"></button><div id="rp-sec-reveal" class="rp-card"></div></div></div>
+                </div></div>
+            </aside>

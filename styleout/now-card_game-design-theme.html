@@ -1,0 +1,368 @@
+<aside id="cp-right">
+                <div class="cp-tabs" role="tablist">
+                    <button type="button" class="cp-tab cp-tab-on" data-cp-panel="design">デザイン</button>
+                    <button type="button" class="cp-tab" data-cp-panel="rules">ルール</button>
+                </div>
+                <div id="cp-scope" class="cp-scope"></div>
+                <div id="cp-right-slot"><div id="creator-inline-edit-area" class="" style="
+                    height:190px; overflow-y:auto; padding:12px 16px;
+                    background:#111; border-top:1px solid #2a2a2a; box-sizing:border-box;
+                ">
+                    <!-- 問題編集's own ホーム/一括編集 sub-tabs — shown only
+                         alongside the 問題編集 outer tab (toggled together
+                         with #creator-options-extra by toggleInlinePanel). -->
+                    <div id="creator-edit-subtabs" class="hidden" style="display:flex; gap:0; margin:-4px -4px 10px; border-radius:8px; overflow:hidden; border:1px solid #333;">
+                        <button type="button" id="creator-edit-subtab-home-btn" class="creator-edit-subtab-btn" style="flex: 1 1 0%; padding: 8px 2px; font-size: var(--fs-sm); font-weight: 400; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; cursor: pointer; color: rgb(229, 229, 232); background: rgb(38, 38, 45);">この問題の設定</button>
+                        <button type="button" id="creator-edit-subtab-bulk-btn" class="creator-edit-subtab-btn" style="flex: 1 1 0%; padding: 8px 2px; font-size: var(--fs-sm); font-weight: 400; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; cursor: pointer; color: rgb(139, 139, 149); background: rgb(31, 31, 36);">まとめて貼り付け</button>
+                    </div>
+
+                    
+                    <!-- 一括編集: paste multiple whole questions at once,
+                         format depends on the current question type
+                         (populated by App.Creator.renderBulkPanel()). -->
+                    
+                    <!-- リスト編集 — 作成済みの問題一覧（クリックで編集）。
+                         以前は問題編集/ホームの中にあったが、独立タブへ
+                         移管（populated by App.Creator.renderList()）。 -->
+                    <div id="creator-inline-listedit" class="hidden">
+                        <div id="creator-inline-qlist"><p style="color:#666; font-size:var(--fs-sm); text-align:center; padding:20px 0;">0問</p></div>
+                    </div>
+                    <div id="creator-inline-design" class="ds-acc">
+            <div class="ds-tabs">
+                
+                    <button type="button" class="design-subtab-btn on" data-tab="theme">テーマ</button><div id="design-subtab-body" class="">
+                <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(110px, 1fr)); gap:14px 10px;">
+                    
+                    <button type="button" class="ds-theme" data-theme-id="golden" aria-pressed="true" style="
+                        display:flex; flex-direction:column; gap:6px; padding:0; min-width:0;
+                        background:none; border:none; cursor:pointer; text-align:left;">
+                        <div style="position:relative; width:100%; aspect-ratio:16/9; box-sizing:border-box; border-radius:6px; background:#0b1a3a; font-family:'Shippori Mincho', 'Hiragino Mincho ProN', serif;
+                            outline:2px solid #c9a24a; outline-offset:2px;
+                            display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; padding:0; overflow:hidden;">
+                            <div style="--th-accent:#d8b35a; container-type:size; position:absolute; inset:0; background:radial-gradient(ellipse 26% 70% at 24% -8%, rgba(255,226,160,0.30), transparent 72%), radial-gradient(ellipse 26% 70% at 76% -8%, rgba(255,226,160,0.26), transparent 72%), radial-gradient(ellipse 70% 40% at 50% 104%, rgba(70,110,210,0.42), transparent 72%), repeating-linear-gradient(90deg, rgba(216,179,90,0.07) 0 1px, transparent 1px 8%), #0b1a3a;">
+            <div style="height:100cqh; box-sizing:border-box; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:5cqh; padding:0 6cqw;">
+            <div style="position:relative; width:100%; height:24cqh; box-sizing:border-box; background:linear-gradient(180deg, #102452, #081634); border-top:0.6cqh solid var(--th-accent); border-bottom:0.6cqh solid var(--th-accent); 
+                display:flex; align-items:center;">
+                <span style="height:100%; padding:0 3cqw; display:flex; align-items:center; background:var(--th-accent); color:#0b1a3a; font-size:8cqh; font-weight:bold;">第1問</span>
+                <span style="flex:1; margin:0 4cqw; height:3.4cqh; border-radius:1cqh; background:#ffffff; opacity:0.75;"></span>
+            </div>
+            <div style="display:flex; gap:3cqw; width:100%;"><div style="flex:1; height:15cqh; display:flex; align-items:center; gap:2cqh; padding:0 2cqh; box-sizing:border-box; border-radius:0.6cqh; border:0.4cqh solid color-mix(in srgb, var(--th-accent) 75%, transparent); background:linear-gradient(180deg, rgba(20,40,88,0.95), rgba(9,22,54,0.95));">
+                <span style="width:9cqh; height:9cqh; box-sizing:border-box; border-radius:50%; background:transparent; color:var(--th-accent); border:0.4cqh solid var(--th-accent); display:flex; align-items:center; justify-content:center; font-size:6cqh; font-weight:bold;">A</span>
+                <span style="flex:1; height:2.4cqh; border-radius:1cqh; background:#f3ead2; opacity:0.45;"></span></div><div style="flex:1; height:15cqh; display:flex; align-items:center; gap:2cqh; padding:0 2cqh; box-sizing:border-box; border-radius:0.6cqh; border:0.4cqh solid transparent; background:linear-gradient(180deg, color-mix(in srgb, var(--th-accent) 70%, #fff), var(--th-accent)); box-shadow:0 0 3cqh color-mix(in srgb, var(--th-accent) 75%, transparent);">
+                <span style="width:9cqh; height:9cqh; box-sizing:border-box; border-radius:50%; background:transparent; color:var(--th-accent); border:0.4cqh solid var(--th-accent); display:flex; align-items:center; justify-content:center; font-size:6cqh; font-weight:bold;">B</span>
+                <span style="flex:1; height:2.4cqh; border-radius:1cqh; background:#0b1a3a; opacity:0.7;"></span></div></div>
+            <div style="display:flex; gap:3cqw; width:100%;"><div style="flex:1; height:15cqh; display:flex; align-items:center; gap:2cqh; padding:0 2cqh; box-sizing:border-box; border-radius:0.6cqh; border:0.4cqh solid color-mix(in srgb, var(--th-accent) 75%, transparent); background:linear-gradient(180deg, rgba(20,40,88,0.95), rgba(9,22,54,0.95));">
+                <span style="width:9cqh; height:9cqh; box-sizing:border-box; border-radius:50%; background:transparent; color:var(--th-accent); border:0.4cqh solid var(--th-accent); display:flex; align-items:center; justify-content:center; font-size:6cqh; font-weight:bold;">C</span>
+                <span style="flex:1; height:2.4cqh; border-radius:1cqh; background:#f3ead2; opacity:0.45;"></span></div><div style="flex:1; height:15cqh; display:flex; align-items:center; gap:2cqh; padding:0 2cqh; box-sizing:border-box; border-radius:0.6cqh; border:0.4cqh solid color-mix(in srgb, var(--th-accent) 75%, transparent); background:linear-gradient(180deg, rgba(20,40,88,0.95), rgba(9,22,54,0.95));">
+                <span style="width:9cqh; height:9cqh; box-sizing:border-box; border-radius:50%; background:transparent; color:var(--th-accent); border:0.4cqh solid var(--th-accent); display:flex; align-items:center; justify-content:center; font-size:6cqh; font-weight:bold;">D</span>
+                <span style="flex:1; height:2.4cqh; border-radius:1cqh; background:#f3ead2; opacity:0.45;"></span></div></div>
+        </div></div>
+                        </div>
+                        <span style="font-size:var(--fs-sm); color:#c9a24a;">夜の特番</span>
+                    </button>
+                
+                    <button type="button" class="ds-theme" data-theme-id="classic" aria-pressed="false" style="
+                        display:flex; flex-direction:column; gap:6px; padding:0; min-width:0;
+                        background:none; border:none; cursor:pointer; text-align:left;">
+                        <div style="position:relative; width:100%; aspect-ratio:16/9; box-sizing:border-box; border-radius:6px; background:#0b0809; font-family:'M PLUS 1p', 'Hiragino Kaku Gothic ProN', sans-serif;
+                            outline:2px solid transparent; outline-offset:2px;
+                            display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; padding:0; overflow:hidden;">
+                            <div style="--th-accent:#e0262b; container-type:size; position:absolute; inset:0; background:radial-gradient(color-mix(in srgb, var(--th-accent) 18%, transparent) 0.14cqh, transparent 0.24cqh) 0 0 / 1.5cqh 1.5cqh, radial-gradient(ellipse 60% 35% at 50% 108%, color-mix(in srgb, var(--th-accent) 45%, transparent), transparent 70%), #0b0809;">
+            <div style="height:100cqh; box-sizing:border-box; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:5cqh; padding:0 6cqw;">
+            <div style="position:relative; width:100%; height:24cqh; box-sizing:border-box; background:#0b0b0d; border-top:0.6cqh solid var(--th-accent); border-bottom:0.6cqh solid var(--th-accent); clip-path:polygon(0 0, 100% 0, 97% 100%, 0 100%);
+                display:flex; align-items:center;">
+                <span style="height:100%; padding:0 3cqw; display:flex; align-items:center; background:var(--th-accent); color:#ffffff; font-size:8cqh; font-weight:bold;">第1問</span>
+                <span style="flex:1; margin:0 4cqw; height:3.4cqh; border-radius:1cqh; background:#ffffff; opacity:0.75;"></span>
+            </div>
+            <div style="display:flex; gap:3cqw; width:100%;"><div style="flex:1; height:15cqh; display:flex; align-items:center; gap:2cqh; padding:0 2cqh; box-sizing:border-box; border-radius:0.3cqh; border:0.4cqh solid rgba(255,255,255,0.14); background:#141417;">
+                <span style="width:9cqh; height:9cqh; box-sizing:border-box; border-radius:0.3cqh; background:var(--th-accent); color:#ffffff; border:0.4cqh solid transparent; display:flex; align-items:center; justify-content:center; font-size:6cqh; font-weight:bold;">A</span>
+                <span style="flex:1; height:2.4cqh; border-radius:1cqh; background:#ffffff; opacity:0.45;"></span></div><div style="flex:1; height:15cqh; display:flex; align-items:center; gap:2cqh; padding:0 2cqh; box-sizing:border-box; border-radius:0.3cqh; border:0.4cqh solid transparent; background:#ffffff; box-shadow:0 0 3cqh color-mix(in srgb, var(--th-accent) 85%, transparent);">
+                <span style="width:9cqh; height:9cqh; box-sizing:border-box; border-radius:0.3cqh; background:var(--th-accent); color:#ffffff; border:0.4cqh solid transparent; display:flex; align-items:center; justify-content:center; font-size:6cqh; font-weight:bold;">B</span>
+                <span style="flex:1; height:2.4cqh; border-radius:1cqh; background:#0b0b0d; opacity:0.7;"></span></div></div>
+            <div style="display:flex; gap:3cqw; width:100%;"><div style="flex:1; height:15cqh; display:flex; align-items:center; gap:2cqh; padding:0 2cqh; box-sizing:border-box; border-radius:0.3cqh; border:0.4cqh solid rgba(255,255,255,0.14); background:#141417;">
+                <span style="width:9cqh; height:9cqh; box-sizing:border-box; border-radius:0.3cqh; background:var(--th-accent); color:#ffffff; border:0.4cqh solid transparent; display:flex; align-items:center; justify-content:center; font-size:6cqh; font-weight:bold;">C</span>
+                <span style="flex:1; height:2.4cqh; border-radius:1cqh; background:#ffffff; opacity:0.45;"></span></div><div style="flex:1; height:15cqh; display:flex; align-items:center; gap:2cqh; padding:0 2cqh; box-sizing:border-box; border-radius:0.3cqh; border:0.4cqh solid rgba(255,255,255,0.14); background:#141417;">
+                <span style="width:9cqh; height:9cqh; box-sizing:border-box; border-radius:0.3cqh; background:var(--th-accent); color:#ffffff; border:0.4cqh solid transparent; display:flex; align-items:center; justify-content:center; font-size:6cqh; font-weight:bold;">D</span>
+                <span style="flex:1; height:2.4cqh; border-radius:1cqh; background:#ffffff; opacity:0.45;"></span></div></div>
+        </div></div>
+                        </div>
+                        <span style="font-size:var(--fs-sm); color:#e5e5e8;">早押し決戦</span>
+                    </button>
+                
+                    <button type="button" class="ds-theme" data-theme-id="pop" aria-pressed="false" style="
+                        display:flex; flex-direction:column; gap:6px; padding:0; min-width:0;
+                        background:none; border:none; cursor:pointer; text-align:left;">
+                        <div style="position:relative; width:100%; aspect-ratio:16/9; box-sizing:border-box; border-radius:6px; background:#9fd8ff; font-family:'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', sans-serif;
+                            outline:2px solid transparent; outline-offset:2px;
+                            display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; padding:0; overflow:hidden;">
+                            <div style="--th-accent:#ff6a2a; container-type:size; position:absolute; inset:0; background:radial-gradient(ellipse 50% 45% at 50% 30%, rgba(255,255,255,0.75), transparent 70%), linear-gradient(180deg, transparent 58%, rgba(255,255,255,0.75) 58.3%, rgba(200,230,248,0.6) 100%), repeating-linear-gradient(90deg, rgba(40,110,170,0.07) 0 0.3cqh, transparent 0.3cqh 7%), #9fd8ff;">
+            <div style="height:100cqh; box-sizing:border-box; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:5cqh; padding:0 6cqw;">
+            <div style="position:relative; width:100%; height:24cqh; box-sizing:border-box; background:#ffffff; border-top:0.6cqh solid transparent; border-bottom:0.6cqh solid transparent; 
+                display:flex; align-items:center;">
+                <span style="height:100%; padding:0 3cqw; display:flex; align-items:center; background:var(--th-accent); color:#ffffff; font-size:8cqh; font-weight:bold;">第1問</span>
+                <span style="flex:1; margin:0 4cqw; height:3.4cqh; border-radius:1cqh; background:#15233f; opacity:0.75;"></span>
+            </div>
+            <div style="display:flex; gap:3cqw; width:100%;"><div style="flex:1; height:15cqh; display:flex; align-items:center; gap:2cqh; padding:0 2cqh; box-sizing:border-box; border-radius:1.8cqh; border:0.4cqh solid transparent; background:var(--cs-btn);">
+                <span style="width:9cqh; height:9cqh; box-sizing:border-box; border-radius:50%; background:#e53935; color:#fff; border:none; display:flex; align-items:center; justify-content:center; font-size:6cqh; font-weight:bold;">A</span>
+                <span style="flex:1; height:2.4cqh; border-radius:1cqh; background:#ffffff; opacity:0.45;"></span></div><div style="flex:1; height:15cqh; display:flex; align-items:center; gap:2cqh; padding:0 2cqh; box-sizing:border-box; border-radius:1.8cqh; border:0.4cqh solid transparent; background:var(--cs-btn); box-shadow:0 0 3cqh rgba(255,255,255,0.95);">
+                <span style="width:9cqh; height:9cqh; box-sizing:border-box; border-radius:50%; background:#1e63d6; color:#fff; border:none; display:flex; align-items:center; justify-content:center; font-size:6cqh; font-weight:bold;">B</span>
+                <span style="flex:1; height:2.4cqh; border-radius:1cqh; background:#ffffff; opacity:0.7;"></span></div></div>
+            <div style="display:flex; gap:3cqw; width:100%;"><div style="flex:1; height:15cqh; display:flex; align-items:center; gap:2cqh; padding:0 2cqh; box-sizing:border-box; border-radius:1.8cqh; border:0.4cqh solid transparent; background:var(--cs-btn);">
+                <span style="width:9cqh; height:9cqh; box-sizing:border-box; border-radius:50%; background:#14a04a; color:#fff; border:none; display:flex; align-items:center; justify-content:center; font-size:6cqh; font-weight:bold;">C</span>
+                <span style="flex:1; height:2.4cqh; border-radius:1cqh; background:#ffffff; opacity:0.45;"></span></div><div style="flex:1; height:15cqh; display:flex; align-items:center; gap:2cqh; padding:0 2cqh; box-sizing:border-box; border-radius:1.8cqh; border:0.4cqh solid transparent; background:var(--cs-btn);">
+                <span style="width:9cqh; height:9cqh; box-sizing:border-box; border-radius:50%; background:#f2a900; color:#fff; border:none; display:flex; align-items:center; justify-content:center; font-size:6cqh; font-weight:bold;">D</span>
+                <span style="flex:1; height:2.4cqh; border-radius:1cqh; background:#ffffff; opacity:0.45;"></span></div></div>
+        </div></div>
+                        </div>
+                        <span style="font-size:var(--fs-sm); color:#e5e5e8;">昼のバラエティ</span>
+                    </button>
+                
+                    <button type="button" class="ds-theme" data-theme-id="clean" aria-pressed="false" style="
+                        display:flex; flex-direction:column; gap:6px; padding:0; min-width:0;
+                        background:none; border:none; cursor:pointer; text-align:left;">
+                        <div style="position:relative; width:100%; aspect-ratio:16/9; box-sizing:border-box; border-radius:6px; background:#e9eef5; font-family:'Shippori Mincho', 'Hiragino Mincho ProN', serif;
+                            outline:2px solid transparent; outline-offset:2px;
+                            display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; padding:0; overflow:hidden;">
+                            <div style="--th-accent:#1d3769; container-type:size; position:absolute; inset:0; background:radial-gradient(ellipse 45% 55% at 50% -6%, rgba(120,170,255,0.38), transparent 72%), linear-gradient(0deg, rgba(20,40,80,0.10), transparent 35%), #e9eef5;">
+            <div style="height:100cqh; box-sizing:border-box; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:5cqh; padding:0 6cqw;">
+            <div style="position:relative; width:100%; height:24cqh; box-sizing:border-box; background:rgba(255,255,255,0.88); border-top:0.6cqh solid #8fa3bf; border-bottom:0.6cqh solid #8fa3bf; 
+                display:flex; align-items:center;">
+                <span style="height:100%; padding:0 3cqw; display:flex; align-items:center; background:var(--th-accent); color:#ffffff; font-size:8cqh; font-weight:bold;">第1問</span>
+                <span style="flex:1; margin:0 4cqw; height:3.4cqh; border-radius:1cqh; background:#14213d; opacity:0.75;"></span>
+            </div>
+            <div style="display:flex; gap:3cqw; width:100%;"><div style="flex:1; height:15cqh; display:flex; align-items:center; gap:2cqh; padding:0 2cqh; box-sizing:border-box; border-radius:0.7cqh; border:0.4cqh solid #a7b6ca; background:rgba(255,255,255,0.82);">
+                <span style="width:9cqh; height:9cqh; box-sizing:border-box; border-radius:0.5cqh; background:var(--th-accent); color:#ffffff; border:0.4cqh solid transparent; display:flex; align-items:center; justify-content:center; font-size:6cqh; font-weight:bold;">A</span>
+                <span style="flex:1; height:2.4cqh; border-radius:1cqh; background:#14213d; opacity:0.45;"></span></div><div style="flex:1; height:15cqh; display:flex; align-items:center; gap:2cqh; padding:0 2cqh; box-sizing:border-box; border-radius:0.7cqh; border:0.4cqh solid transparent; background:var(--th-accent); box-shadow:0 0 3cqh color-mix(in srgb, var(--th-accent) 55%, #6fa0ff);">
+                <span style="width:9cqh; height:9cqh; box-sizing:border-box; border-radius:0.5cqh; background:var(--th-accent); color:#ffffff; border:0.4cqh solid transparent; display:flex; align-items:center; justify-content:center; font-size:6cqh; font-weight:bold;">B</span>
+                <span style="flex:1; height:2.4cqh; border-radius:1cqh; background:#ffffff; opacity:0.7;"></span></div></div>
+            <div style="display:flex; gap:3cqw; width:100%;"><div style="flex:1; height:15cqh; display:flex; align-items:center; gap:2cqh; padding:0 2cqh; box-sizing:border-box; border-radius:0.7cqh; border:0.4cqh solid #a7b6ca; background:rgba(255,255,255,0.82);">
+                <span style="width:9cqh; height:9cqh; box-sizing:border-box; border-radius:0.5cqh; background:var(--th-accent); color:#ffffff; border:0.4cqh solid transparent; display:flex; align-items:center; justify-content:center; font-size:6cqh; font-weight:bold;">C</span>
+                <span style="flex:1; height:2.4cqh; border-radius:1cqh; background:#14213d; opacity:0.45;"></span></div><div style="flex:1; height:15cqh; display:flex; align-items:center; gap:2cqh; padding:0 2cqh; box-sizing:border-box; border-radius:0.7cqh; border:0.4cqh solid #a7b6ca; background:rgba(255,255,255,0.82);">
+                <span style="width:9cqh; height:9cqh; box-sizing:border-box; border-radius:0.5cqh; background:var(--th-accent); color:#ffffff; border:0.4cqh solid transparent; display:flex; align-items:center; justify-content:center; font-size:6cqh; font-weight:bold;">D</span>
+                <span style="flex:1; height:2.4cqh; border-radius:1cqh; background:#14213d; opacity:0.45;"></span></div></div>
+        </div></div>
+                        </div>
+                        <span style="font-size:var(--fs-sm); color:#e5e5e8;">知の殿堂</span>
+                    </button>
+                
+                    <button type="button" class="ds-theme" data-theme-id="neon" aria-pressed="false" style="
+                        display:flex; flex-direction:column; gap:6px; padding:0; min-width:0;
+                        background:none; border:none; cursor:pointer; text-align:left;">
+                        <div style="position:relative; width:100%; aspect-ratio:16/9; box-sizing:border-box; border-radius:6px; background:#07031c; font-family:'M PLUS 1p', 'Hiragino Kaku Gothic ProN', sans-serif;
+                            outline:2px solid transparent; outline-offset:2px;
+                            display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; padding:0; overflow:hidden;">
+                            <div style="--th-accent:#36e3ff; container-type:size; position:absolute; inset:0; background:radial-gradient(ellipse 60% 40% at 50% 0%, rgba(190,60,255,0.25), transparent 70%), linear-gradient(180deg, transparent 70%, rgba(54,227,255,0.10)), repeating-linear-gradient(90deg, rgba(54,227,255,0.12) 0 0.15cqh, transparent 0.15cqh 7%), #07031c;">
+            <div style="height:100cqh; box-sizing:border-box; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:5cqh; padding:0 6cqw;">
+            <div style="position:relative; width:100%; height:24cqh; box-sizing:border-box; background:rgba(8,4,26,0.85); border-top:0.6cqh solid #ff3fb4; border-bottom:0.6cqh solid #ff3fb4; 
+                display:flex; align-items:center;">
+                <span style="height:100%; padding:0 3cqw; display:flex; align-items:center; background:transparent; color:#ff3fb4; font-size:8cqh; font-weight:bold;">第1問</span>
+                <span style="flex:1; margin:0 4cqw; height:3.4cqh; border-radius:1cqh; background:#ffffff; opacity:0.75;"></span>
+            </div>
+            <div style="display:flex; gap:3cqw; width:100%;"><div style="flex:1; height:15cqh; display:flex; align-items:center; gap:2cqh; padding:0 2cqh; box-sizing:border-box; border-radius:1cqh; border:0.4cqh solid var(--th-accent); background:rgba(8,4,26,0.85);">
+                <span style="width:9cqh; height:9cqh; box-sizing:border-box; border-radius:0.8cqh; background:transparent; color:var(--th-accent); border:0.4cqh solid var(--th-accent); display:flex; align-items:center; justify-content:center; font-size:6cqh; font-weight:bold;">A</span>
+                <span style="flex:1; height:2.4cqh; border-radius:1cqh; background:#ffffff; opacity:0.45;"></span></div><div style="flex:1; height:15cqh; display:flex; align-items:center; gap:2cqh; padding:0 2cqh; box-sizing:border-box; border-radius:1cqh; border:0.4cqh solid transparent; background:color-mix(in srgb, var(--th-accent) 24%, #08041a); box-shadow:0 0 3cqh var(--th-accent);">
+                <span style="width:9cqh; height:9cqh; box-sizing:border-box; border-radius:0.8cqh; background:transparent; color:var(--th-accent); border:0.4cqh solid var(--th-accent); display:flex; align-items:center; justify-content:center; font-size:6cqh; font-weight:bold;">B</span>
+                <span style="flex:1; height:2.4cqh; border-radius:1cqh; background:#ffffff; opacity:0.7;"></span></div></div>
+            <div style="display:flex; gap:3cqw; width:100%;"><div style="flex:1; height:15cqh; display:flex; align-items:center; gap:2cqh; padding:0 2cqh; box-sizing:border-box; border-radius:1cqh; border:0.4cqh solid var(--th-accent); background:rgba(8,4,26,0.85);">
+                <span style="width:9cqh; height:9cqh; box-sizing:border-box; border-radius:0.8cqh; background:transparent; color:var(--th-accent); border:0.4cqh solid var(--th-accent); display:flex; align-items:center; justify-content:center; font-size:6cqh; font-weight:bold;">C</span>
+                <span style="flex:1; height:2.4cqh; border-radius:1cqh; background:#ffffff; opacity:0.45;"></span></div><div style="flex:1; height:15cqh; display:flex; align-items:center; gap:2cqh; padding:0 2cqh; box-sizing:border-box; border-radius:1cqh; border:0.4cqh solid var(--th-accent); background:rgba(8,4,26,0.85);">
+                <span style="width:9cqh; height:9cqh; box-sizing:border-box; border-radius:0.8cqh; background:transparent; color:var(--th-accent); border:0.4cqh solid var(--th-accent); display:flex; align-items:center; justify-content:center; font-size:6cqh; font-weight:bold;">D</span>
+                <span style="flex:1; height:2.4cqh; border-radius:1cqh; background:#ffffff; opacity:0.45;"></span></div></div>
+        </div></div>
+                        </div>
+                        <span style="font-size:var(--fs-sm); color:#e5e5e8;">夜の街</span>
+                    </button>
+                
+                    <button type="button" class="ds-theme" data-theme-id="plain" aria-pressed="false" style="
+                        display:flex; flex-direction:column; gap:6px; padding:0; min-width:0;
+                        background:none; border:none; cursor:pointer; text-align:left;">
+                        <div style="position:relative; width:100%; aspect-ratio:16/9; box-sizing:border-box; border-radius:6px; background:#ffffff; font-family:inherit;
+                            outline:2px solid transparent; outline-offset:2px;
+                            display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; padding:0; overflow:hidden;">
+                            <div style="--th-accent:#111111; container-type:size; position:absolute; inset:0; background:#ffffff;">
+            <div style="height:100cqh; box-sizing:border-box; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:5cqh; padding:0 6cqw;">
+            <div style="position:relative; width:100%; height:24cqh; box-sizing:border-box; background:#ffffff; border-top:0.6cqh solid #111111; border-bottom:0.6cqh solid #111111; 
+                display:flex; align-items:center;">
+                <span style="height:100%; padding:0 3cqw; display:flex; align-items:center; background:#111111; color:#ffffff; font-size:8cqh; font-weight:bold;">第1問</span>
+                <span style="flex:1; margin:0 4cqw; height:3.4cqh; border-radius:1cqh; background:#111111; opacity:0.75;"></span>
+            </div>
+            <div style="display:flex; gap:3cqw; width:100%;"><div style="flex:1; height:15cqh; display:flex; align-items:center; gap:2cqh; padding:0 2cqh; box-sizing:border-box; border-radius:0.4cqh; border:0.4cqh solid #111111; background:#ffffff;">
+                <span style="width:9cqh; height:9cqh; box-sizing:border-box; border-radius:0.4cqh; background:#111111; color:#ffffff; border:0.4cqh solid transparent; display:flex; align-items:center; justify-content:center; font-size:6cqh; font-weight:bold;">A</span>
+                <span style="flex:1; height:2.4cqh; border-radius:1cqh; background:#111111; opacity:0.45;"></span></div><div style="flex:1; height:15cqh; display:flex; align-items:center; gap:2cqh; padding:0 2cqh; box-sizing:border-box; border-radius:0.4cqh; border:0.4cqh solid transparent; background:#111111; box-shadow:0 0 3cqh transparent;">
+                <span style="width:9cqh; height:9cqh; box-sizing:border-box; border-radius:0.4cqh; background:#111111; color:#ffffff; border:0.4cqh solid transparent; display:flex; align-items:center; justify-content:center; font-size:6cqh; font-weight:bold;">B</span>
+                <span style="flex:1; height:2.4cqh; border-radius:1cqh; background:#ffffff; opacity:0.7;"></span></div></div>
+            <div style="display:flex; gap:3cqw; width:100%;"><div style="flex:1; height:15cqh; display:flex; align-items:center; gap:2cqh; padding:0 2cqh; box-sizing:border-box; border-radius:0.4cqh; border:0.4cqh solid #111111; background:#ffffff;">
+                <span style="width:9cqh; height:9cqh; box-sizing:border-box; border-radius:0.4cqh; background:#111111; color:#ffffff; border:0.4cqh solid transparent; display:flex; align-items:center; justify-content:center; font-size:6cqh; font-weight:bold;">C</span>
+                <span style="flex:1; height:2.4cqh; border-radius:1cqh; background:#111111; opacity:0.45;"></span></div><div style="flex:1; height:15cqh; display:flex; align-items:center; gap:2cqh; padding:0 2cqh; box-sizing:border-box; border-radius:0.4cqh; border:0.4cqh solid #111111; background:#ffffff;">
+                <span style="width:9cqh; height:9cqh; box-sizing:border-box; border-radius:0.4cqh; background:#111111; color:#ffffff; border:0.4cqh solid transparent; display:flex; align-items:center; justify-content:center; font-size:6cqh; font-weight:bold;">D</span>
+                <span style="flex:1; height:2.4cqh; border-radius:1cqh; background:#111111; opacity:0.45;"></span></div></div>
+        </div></div>
+                        </div>
+                        <span style="font-size:var(--fs-sm); color:#e5e5e8;">シンプル</span>
+                    </button>
+                
+                </div>
+                
+                <div class="ds-h">着せ替え</div>
+                <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(110px, 1fr)); gap:14px 10px;">
+                    
+                    <button type="button" class="ds-theme" data-theme-id="newspaper" aria-pressed="false" style="
+                        display:flex; flex-direction:column; gap:6px; padding:0; min-width:0;
+                        background:none; border:none; cursor:pointer; text-align:left;">
+                        <div style="position:relative; width:100%; aspect-ratio:16/9; box-sizing:border-box; border-radius:6px; background:#f1ead9; font-family:'Shippori Mincho', 'Hiragino Mincho ProN', serif;
+                            outline:2px solid transparent; outline-offset:2px;
+                            display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; padding:4px; overflow:hidden;">
+                            <div style="width:86%; border-radius:3px; overflow:hidden; background:#faf6ec;"><div style="height:3px; background:#b91c1c;"></div><div style="padding:1px 0; text-align:center; color:#1a1a1a; font-size:0.56rem; font-weight:bold;">第1問</div></div><div style="display:flex; gap:3px; width:86%;"><div style="flex:1; height:9px; border-radius:2px; background:linear-gradient(90deg, #b91c1c 0 22%, #faf6ec 22%); box-shadow:0 1px 2px #0004;"></div><div style="flex:1; height:9px; border-radius:2px; background:linear-gradient(90deg, #b91c1c 0 22%, #faf6ec 22%); box-shadow:0 1px 2px #0004;"></div></div><div style="display:flex; gap:3px; width:86%;"><div style="flex:1; height:9px; border-radius:2px; background:linear-gradient(90deg, #b91c1c 0 22%, #faf6ec 22%); box-shadow:0 1px 2px #0004;"></div><div style="flex:1; height:9px; border-radius:2px; background:linear-gradient(90deg, #b91c1c 0 22%, #faf6ec 22%); box-shadow:0 1px 2px #0004;"></div></div>
+                        </div>
+                        <span style="font-size:var(--fs-sm); color:#e5e5e8;">新聞記事</span>
+                    </button>
+                
+                    <button type="button" class="ds-theme" data-theme-id="school" aria-pressed="false" style="
+                        display:flex; flex-direction:column; gap:6px; padding:0; min-width:0;
+                        background:none; border:none; cursor:pointer; text-align:left;">
+                        <div style="position:relative; width:100%; aspect-ratio:16/9; box-sizing:border-box; border-radius:6px; background:#1f3b2d; font-family:'Yusei Magic', 'M PLUS Rounded 1c', sans-serif;
+                            outline:2px solid transparent; outline-offset:2px;
+                            display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; padding:4px; overflow:hidden;">
+                            <div style="width:86%; padding:2px 0; text-align:center; border:1.5px solid rgba(245, 245, 240, 0.35); background:transparent; color:#f5f5f0; font-size:0.56rem; font-weight:bold; border-radius:3px;">第1問</div><div style="display:flex; gap:3px; width:86%;"><div style="flex:1; height:9px; border:1px solid rgba(245, 245, 240, 0.6); background:transparent; border-radius:2px;"></div><div style="flex:1; height:9px; border:1px solid rgba(245, 245, 240, 0.6); background:transparent; border-radius:2px;"></div></div><div style="display:flex; gap:3px; width:86%;"><div style="flex:1; height:9px; border:1px solid rgba(245, 245, 240, 0.6); background:transparent; border-radius:2px;"></div><div style="flex:1; height:9px; border:1px solid rgba(245, 245, 240, 0.6); background:transparent; border-radius:2px;"></div></div>
+                        </div>
+                        <span style="font-size:var(--fs-sm); color:#e5e5e8;">学校</span>
+                    </button>
+                
+                    <button type="button" class="ds-theme" data-theme-id="retro" aria-pressed="false" style="
+                        display:flex; flex-direction:column; gap:6px; padding:0; min-width:0;
+                        background:none; border:none; cursor:pointer; text-align:left;">
+                        <div style="position:relative; width:100%; aspect-ratio:16/9; box-sizing:border-box; border-radius:6px; background:#101010; font-family:'DotGothic16', monospace;
+                            outline:2px solid transparent; outline-offset:2px;
+                            display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; padding:4px; overflow:hidden;">
+                            <div style="width:86%; padding:2px 0; text-align:center; border:1.5px solid #76ff03; background:#000000; color:#76ff03; font-size:0.56rem; font-weight:bold; border-radius:3px;">第1問</div><div style="display:flex; gap:3px; width:86%;"><div style="flex:1; height:9px; border:1px solid #ffffff; background:#000000; border-radius:2px;"></div><div style="flex:1; height:9px; border:1px solid #ffffff; background:#000000; border-radius:2px;"></div></div><div style="display:flex; gap:3px; width:86%;"><div style="flex:1; height:9px; border:1px solid #ffffff; background:#000000; border-radius:2px;"></div><div style="flex:1; height:9px; border:1px solid #ffffff; background:#000000; border-radius:2px;"></div></div>
+                        </div>
+                        <span style="font-size:var(--fs-sm); color:#e5e5e8;">レトロゲーム</span>
+                    </button>
+                
+                </div>
+                
+                <div class="ds-h">ロゴ・飾り</div>
+                <div class="ds-card">
+                    <div class="ds-decor">
+                        <div style="display:flex; gap:var(--ds-g, 8px); align-items:center;">
+                            <button type="button" data-logo-pick="" style="flex:0 0 72px; height:48px; border-radius:8px; cursor:pointer; border:none; background:var(--qc-s2, #222228); color:#c9c9cf; font-size:var(--fs-sm); white-space:nowrap;">ロゴ画像</button>
+                            
+                            <input type="file" accept="image/*" data-logo-input="" style="display: none;">
+                        </div>
+                        
+                        <input type="text" data-decor-text="" value="" placeholder="すみに出す文字" style="width: 100%; box-sizing: border-box; margin: 10px 0px 0px; padding: 8px 10px; background: rgb(27, 27, 32); border: 1px solid rgb(58, 58, 66); border-radius: 8px; color: rgb(255, 255, 255); font-size: var(--fs-sm);">
+                        
+                    </div></div>
+                <div class="ds-h">解答者画面</div>
+                <div class="ds-card"><label style="display:flex; align-items:center; gap:var(--ds-g, 6px); color:var(--ds-flag-c, #e5e5e8); font-size:var(--fs-sm); cursor:pointer;">
+                <input type="checkbox" data-design-flag="playerTheme" checked="" style="width: auto; margin: 0px; accent-color: rgb(201, 162, 74);">解答者画面にもテーマ色</label></div>
+                    <div class="ds-h">色</div>
+                    <div class="ds-card"><div style="display:flex; gap:var(--ds-g, 6px); align-items:flex-start; flex-wrap:wrap;">
+                        <div class="ds-row"><span class="ds-row-l">アクセント</span><div class="ds-row-c"><button type="button" class="ds-chip" data-color-swatch-key="accentColor" data-color-swatch-label="アクセント" title="アクセント" aria-label="アクセント" style="background:transparent;"></button></div></div><div class="ds-row"><span class="ds-row-l">共通の背景</span><div class="ds-row-c"><button type="button" class="ds-chip" data-color-swatch-key="mainBgColor" data-color-swatch-label="共通の背景" title="共通の背景" aria-label="共通の背景" style="background:#0a0a0a;"></button></div></div><div class="ds-row"><span class="ds-row-l">正解の色</span><div class="ds-row-c"><button type="button" class="ds-chip" data-color-swatch-key="revealBgColor" data-color-swatch-label="正解の色" title="正解の色" aria-label="正解の色" style="background:transparent;"></button></div></div><div class="ds-row"><span class="ds-row-l">不正解の色</span><div class="ds-row-c"><button type="button" class="ds-chip" data-color-swatch-key="wrongColor" data-color-swatch-label="不正解の色" title="不正解の色" aria-label="不正解の色" style="background:transparent;"></button></div></div>
+                    </div></div>
+                    </div>
+                
+                    <button type="button" class="design-subtab-btn" data-tab="text">文字</button>
+                
+                    <button type="button" class="design-subtab-btn" data-tab="object">枠・背景</button>
+                
+                    <button type="button" class="design-subtab-btn" data-tab="reveal">正解発表</button>
+                
+                    <button type="button" class="design-subtab-btn" data-tab="sound">サウンド</button>
+                
+                    <button type="button" class="design-subtab-btn" data-tab="timer">演出</button>
+                
+            </div>
+            
+        </div>
+                    <!-- ルール設定 — 解答形式/勝利条件/制限時間 の3つのサブタブ
+                         （以前の「解答方式」タブは 解答形式 サブタブへ統合）。 -->
+                    <div id="creator-inline-rules" class="hidden">
+                        <div id="creator-rules-summary"></div>
+                        <div id="creator-rules-subtabs" style="display:flex; gap:0; margin:0 -4px 10px; border-radius:8px; overflow:hidden; border:1px solid #333;" class="hidden"><button type="button" class="creator-rules-subtab-btn on" data-rules-subtab="format">引き方</button><button type="button" class="creator-rules-subtab-btn" data-rules-subtab="time">時間</button><button type="button" class="creator-rules-subtab-btn" data-rules-subtab="correct">1回の勝負</button><button type="button" class="creator-rules-subtab-btn" data-rules-subtab="win">勝敗</button><button type="button" class="creator-rules-subtab-btn" data-rules-subtab="show">見せ方</button></div><div id="creator-rules-sub-format" data-rp-sec="format" class=""><button class="rp-sec-head" type="button" aria-expanded="true">引き方</button>
+                            <!-- 解答形式 (subtype, e.g. 口頭/手書き) and 解答権
+                                 side by side as two pulldowns. -->
+                            <!-- 答え方（口頭/手書き）と解答権のプルダウンは、上のタイル（rule_panel.js）
+                                 から操作する — 値の受け渡しのために残して、見せない -->
+                            <div style="display:none; gap:10px; margin-bottom:10px;">
+                                <div id="creator-opt-subtype-area" class="hidden" style="flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; gap:3px;">
+                                    <select id="creator-opt-subtype" style="
+                                        width:100%; margin:0; padding:6px 8px; background:#1b1b20; border:1px solid #3a3a42;
+                                        border-radius:8px; color:#fff; font-size:var(--fs-sm);
+                                    "></select>
+                                    <span style="font-size:var(--fs-sm); color:#8b8b95; white-space:nowrap;">解答形式</span>
+                                </div>
+                                <div style="flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; gap:3px;">
+                                    <select id="creator-mode-select" style="
+                                        width:100%; margin:0; padding:6px 8px; background:#1b1b20; border:1px solid #3a3a42;
+                                        border-radius:8px; color:#fff; font-size:var(--fs-sm);
+                                    "></select>
+                                    <span style="font-size:var(--fs-sm); color:#8b8b95; white-space:nowrap;">解答権</span>
+                                </div>
+                            </div>
+                            <div id="creator-inline-mode-body" class="rp-card">
+            
+            
+            
+            <div class="rp-row"><span class="rp-row-label">最初の人</span><div class="rp-row-body"><select id="cd-first" style="width:100%; margin:0; padding:6px 8px; background:#1b1b20; border:1px solid #3a3a42; border-radius:8px; color:#fff; font-size:var(--fs-sm);" class="seg-src"><option value="seat" selected="">席順</option><option value="low">点の低い人から</option></select><button type="button" class="rp-pick"><span>席順</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button></div></div></div>
+                        </div><div id="creator-rules-sub-time" class="" data-rp-sec="time"><button class="rp-sec-head" type="button" aria-expanded="true">時間</button>
+                            <div id="creator-inline-timelimit" class="rp-card">
+            
+            <div class="rp-row"><span class="rp-row-label">問題の時間</span><div class="rp-row-body"><button type="button" class="rp-pick is-none"><span>なし</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button><div class="rp-tiles rp-pick-list" data-n="4">
+            <button type="button" class="rp-tile on" data-rp="tclock" data-val="off" title="">
+                <span class="rp-tile-label">なし</span>
+                
+            </button>
+            <button type="button" class="rp-tile " data-rp="tclock" data-val="per_q" title="">
+                <span class="rp-tile-label">1問ごと</span>
+                
+            </button>
+            <button type="button" class="rp-tile " data-rp="tclock" data-val="pool" title="">
+                <span class="rp-tile-label">全体</span>
+                
+            </button>
+            <button type="button" class="rp-tile " data-rp="tclock" data-val="personal" title="">
+                <span class="rp-tile-label">持ち時間</span>
+                
+            </button></div></div></div>
+            
+            
+            <div class="rp-adv-in"><div class="rp-row"><span class="rp-row-label">答える時間</span><div class="rp-row-body"><span class="rp-num"><span class="rp-num-box"><button type="button" class="rp-step" data-step="-1" aria-label="1つ減らす">−</button><input type="number" id="rp-answer-sec" value="" min="0" step="1" inputmode="numeric" placeholder="なし" data-zero="1" style=""><span class="rp-num-unit">秒</span><button type="button" class="rp-step" data-step="1" aria-label="1つ増やす">＋</button></span></span></div></div></div></div>
+                        </div><div id="creator-rules-sub-correct" class="" data-rp-sec="correct"><button class="rp-sec-head" type="button" aria-expanded="true">1回の勝負</button>
+                            <div id="creator-inline-correct" class="rp-card"><div class="rp-row"><span class="rp-row-label">セーフ</span><div class="rp-row-body"><span class="rp-num"><span class="rp-num-box"><button type="button" class="rp-step" data-step="-1" aria-label="1つ減らす">−</button><input type="number" id="cd-safe" value="1" min="0" step="1" inputmode="numeric" placeholder="" style=""><span class="rp-num-unit">点</span><button type="button" class="rp-step" data-step="1" aria-label="1つ増やす">＋</button></span></span></div></div>
+                <div class="rp-row"><span class="rp-row-label">ドボンした人</span><div class="rp-row-body"><button type="button" class="rp-pick"><span>持ち点0</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button><div class="rp-tiles rp-pick-list" data-n="3">
+            <button type="button" class="rp-tile " data-rp="cdHit" data-val="deduct" title="">
+                <span class="rp-tile-label">減点</span>
+                
+            </button>
+            <button type="button" class="rp-tile on" data-rp="cdHit" data-val="zero" title="">
+                <span class="rp-tile-label">持ち点0</span>
+                
+            </button>
+            <button type="button" class="rp-tile " data-rp="cdHit" data-val="out" title="">
+                <span class="rp-tile-label">脱落</span>
+                
+            </button></div></div></div>
+                
+                <div class="rp-row"><span class="rp-row-label">終わり方</span><div class="rp-row-body"><select id="cd-end" style="width:100%; margin:0; padding:6px 8px; background:#1b1b20; border:1px solid #3a3a42; border-radius:8px; color:#fff; font-size:var(--fs-sm);" class="seg-src"><option value="dobon" selected="">ドボンが出たら</option><option value="all">セーフが無くなるまで</option></select><button type="button" class="rp-pick"><span>ドボンが出たら</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button></div></div><div class="rp-host-pts"><div class="rp-row"><span class="rp-row-label">その場の点</span><div class="rp-row-body"><select id="rp-host-on" style="width:100%; margin:0; padding:6px 8px; background:#1b1b20; border:1px solid #3a3a42; border-radius:8px; color:#fff; font-size:var(--fs-sm);" class="seg-src"><option value="off">なし</option><option value="on" selected="">札を出す</option></select><div class="rp-tiles rp-seg" data-n="2"><button type="button" class="rp-tile"><span class="rp-tile-label">なし</span></button><button type="button" class="rp-tile on"><span class="rp-tile-label">札を出す</span></button></div></div></div><div class="rp-row"><span class="rp-row-label">点の札</span><div class="rp-row-body"><input type="text" id="rp-host-pts" value="+1 −1" inputmode="text" autocomplete="off" style="width: 100%; margin: 0px; padding: 6px 8px; background: rgb(27, 27, 32); border: 1px solid rgb(58, 58, 66); border-radius: 8px; color: rgb(255, 255, 255); font-size: var(--fs-sm);"></div></div></div></div>
+                        </div><div id="creator-rules-sub-win" class="" data-rp-sec="win"><button class="rp-sec-head" type="button" aria-expanded="true">勝敗</button>
+                            <div id="creator-inline-gametype" class="rp-card">
+            
+            
+            
+            <div class="rp-adv-in"><div class="rp-row"><span class="rp-row-label">1位同点</span><div class="rp-row-body"><select id="rp-tie" style="width:100%; margin:0; padding:6px 8px; background:#1b1b20; border:1px solid #3a3a42; border-radius:8px; color:#fff; font-size:var(--fs-sm);" class="seg-src"><option value="none" selected="">同順位</option><option value="sudden">サドンデス</option></select><div class="rp-tiles rp-seg" data-n="2"><button type="button" class="rp-tile on"><span class="rp-tile-label">同順位</span></button><button type="button" class="rp-tile"><span class="rp-tile-label">サドンデス</span></button></div></div></div>
+            
+            </div></div>
+                        </div><div id="creator-rules-sub-show" data-rp-sec="show" class=""><button class="rp-sec-head" type="button" aria-expanded="true">見せ方</button><div id="rp-sec-show" class="rp-card"><div class="rp-row"><span class="rp-row-label">解答者の画面</span><div class="rp-row-body"><select id="rp-score-view" style="width:100%; margin:0; padding:6px 8px; background:#1b1b20; border:1px solid #3a3a42; border-radius:8px; color:#fff; font-size:var(--fs-sm);" class="seg-src"><option value="score" selected="">得点のみ</option><option value="score_rank">得点と順位</option><option value="none">なし</option></select><button type="button" class="rp-pick"><span>得点のみ</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button></div></div></div></div>
+                        
+                        <!-- 誤答時処理 — 早押しの誤答時の問題/誤答者の扱い
+                             （App.Config.renderInlineModeChooser が中身を入れる） -->
+                        
+                        <div id="creator-rules-sub-wrong" class="hidden rp-shut" data-rp-sec=""><button class="rp-sec-head" type="button" aria-expanded="false"></button>
+                            <div id="creator-inline-wrong-body" class="rp-card"></div>
+                        </div>
+                        
+                        
+                    <div id="creator-rules-sub-q" data-rp-sec="" class="hidden rp-shut"><button class="rp-sec-head" type="button" aria-expanded="false"></button><div id="rp-sec-q" class="rp-card"></div></div><div id="creator-rules-sub-board" data-rp-sec="" class="hidden rp-shut"><button class="rp-sec-head" type="button" aria-expanded="false"></button><div id="rp-sec-board" class="rp-card"></div></div><div id="creator-rules-sub-reveal" data-rp-sec="" class="hidden rp-shut"><button class="rp-sec-head" type="button" aria-expanded="false"></button><div id="rp-sec-reveal" class="rp-card"></div></div></div>
+                </div></div>
+            </aside>

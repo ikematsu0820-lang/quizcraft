@@ -1,0 +1,28 @@
+== right_panel
+right panel ok（15形式・選び方138）
+== host_pts
+rules=true 最初=on:+1 −1 なし=false:false on=+1 −1 typed=[10,15,-10] +10 +15 −10 host=host/false/true/false | host=たろう* はなこ +10 +15 −10 〇=0点・正解1 はなこ15 札=15 戻す=0 | 何もなし=+3 −3 | なし=出ない | パネル〇=0 盤の点=はなこ15,たろう0 | スマホ 古い分=なし 新しい分=+15点 モニター=なし
+== design_sizes
+司会390 小さい=0 | モニター16:10 上下=同じ(40) | スペース=押した | PC択一 幅=760以下 | キー2=B利根川 | 375送信=画面の中 | 入った行の線=なし | カード名=15px以上 | 司会パネル390 小さい=0 | パネル列=3
+== host_laptop
+normal main top=704 bottom=756 visible=true scrollH=1171
+turn main top=704 bottom=756 visible=true scrollH=1474
+== style_guard
+important: 1670（上限 1670）
+sizeOff: 92（上限 92）
+heavy: 105（上限 105）
+universal: 9（上限 9）
+== ui_guard
+sheetOnly: 0（上限 0）
+popup: 0（上限 0）
+emoji: 0（上限 0）
+oldWord: 0（上限 0）
+please: 38（上限 38）
+can: 2（上限 2）
+polite: 46（上限 46）
+long: 20（上限 20）
+lineBtn: 59（上限 59）
+dashed: 10（上限 10）
+leftLine: 0（上限 0）
+grad: 64（上限 64）
+dupSel: 96（上限 96）
