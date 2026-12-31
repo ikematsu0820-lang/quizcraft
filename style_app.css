@@ -1331,7 +1331,7 @@ body.cs-popping { overflow: hidden; }
 .cs-pickdel { display: none; }
 #cs-screen.cs-picking .cs-pickdel { display: inline-flex; color: var(--qc-text); }
 #cp-pickdel.hidden { display: none; }
-/* 保存したセットの一覧で何個か選ぶ（set_pick.js。2026-12-31 持ち主）: 行の左に丸、「並び順」の行の左に選んだ数・右に「やめる」、下に「フォルダに入れる」「別のセットへ」。
+/* 保存したセットの一覧で何個か選ぶ（set_pick.js。2026-12-31 持ち主）: 行の左に丸、「並び順」の行の左に選んだ数・右に「やめる」、下に「フォルダに入れる」。
    行の高さと位置は選ぶ前と同じ。使わない物は隠すだけで場所は空けたまま。下へ動かしても、数と「やめる」は見出しの下に残る */
 #dash-sort button[hidden] { display: none; }
 #dash-sort .sp-n { margin-right: auto; color: var(--qc-accent); font-size: var(--fs-md); }
@@ -1344,15 +1344,8 @@ body.cs-popping { overflow: hidden; }
 #saved-items-view .ss-dot.sp-no { visibility: hidden; }
 #sp-bar { flex: none; display: flex; gap: 8px; margin: 0 var(--view-pad); padding: 10px 0 max(12px, env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--qc-s2); }
 #sp-bar > * { flex: 1 1 0; min-width: 0; min-height: 48px; display: grid; place-items: center; border: none; border-radius: var(--r-ctl, 8px); background: var(--qc-s2); color: var(--qc-text); font: 500 var(--fs-md) var(--cs-body); cursor: pointer; }
-#sp-bar .sp-why { background: none; color: var(--qc-sub); font-weight: 400; font-size: var(--fs-sm); cursor: default; }
 #sp-bar.sp-0 > * { visibility: hidden; }
-/* 写す先の一番上の「新しいセット」・下のボタンの場所は開いた時から空けておく */
-.sp-new { display: flex; align-items: center; gap: 10px; width: calc(100% + 20px); min-height: 44px; margin: 8px -10px 0; padding: 0 10px; border: none; border-radius: var(--r-ctl, 8px); background: none; color: var(--qc-text); font: 400 var(--fs-sm) var(--cs-body); text-align: left; cursor: pointer; }
-.sp-new .ic { flex: none; color: var(--qc-accent); }
-.sp-new.on { background: var(--qc-accent-soft); color: var(--qc-accent); }
-.ss-foot.sp-wait { visibility: hidden; }
 @media (hover: hover) and (min-width: 768px) {
-    .sp-new:not(.on):hover { background: var(--qc-hover); }
     #sp-bar button:hover { filter: brightness(1.25); }
 }
 /* PCの元に戻すの帯: 一覧の下の端に重ねる（出ても一覧が縮まない。下からの位置は creator_desktop.js showUndo） */

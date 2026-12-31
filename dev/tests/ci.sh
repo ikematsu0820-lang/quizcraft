@@ -95,7 +95,7 @@ run rules_tab
 run edit_fields
 run bulk_edit
 run bulk_rows "1280 free: 2問 *未完成 1問 / Q1 日本の首都は？ 東京 / Q2 正解の無い問題は？ 未完成：.*1280 choice: 1問 *1件は読めません / Q1 首都は？ 大阪 東京 京都.*390 free: 2問.*Q1 日本の首都は？ 東京"
-run bulk_close "聞く: 追加していない問題 2問.* やめる: 開=true 文字=true | 残す: 開=false 問=0 | 戻る: true .* 追加: 開=false 問=2 .* 追加せずに保存: 問=1 未保存=false .* 追加: 問=3 home .* 入った=2 | 欄=「」"
+run bulk_close "聞く: 追加していない問題 2問.* 続ける: 開=true 文字=true | 残す: 開=false 問=0 | 戻る: true .* 追加: 開=false 問=2 .* 追加せずに保存: 問=1 未保存=false .* 追加: 問=3 home .* 入った=2 | 欄=「」"
 run panel_paste_reopen "reopened: 3 filled"
 run panel_tabs "cell has pbg-cell has on"
 run assoc_drag_pc "4を上へ: 1圧 基 見,2形 語,3詞,4擬 態 的 保存=圧 基 見,形 語,詞,擬 態 的 \| 1を3へ: 1形 語,2詞,3圧 基 見,4擬 態 的"
@@ -295,6 +295,11 @@ run pc_thumb "1280: rules: 書く欄=広い 絵=隅 | design: 書く欄=広い �
 run set_send "set send all ok"
 run send_pick "send pick all ok"
 run set_pick "set pick all ok"
+run near_win "near win ok"
+run part_late "part late ok"
+run judge_early "judge early ok"
+run host_people "host people ok"
+run send_shape "send shape ok"
 run qa_cells "qa cells all ok"
 run empty_list "empty list ok"
 run list_tools "list tools ok"

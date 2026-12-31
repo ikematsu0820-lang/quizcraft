@@ -170,8 +170,9 @@ App.Reveal = {
     },
     signed: (n) => (Number(n) < 0 ? `−${-n}` : `+${n}`), // 予想で1倍より小さい倍率に張ると、当たっても減る（rank_pick.js stakePts）
 
-    // 一緒に出すもの（正解者・人数・世間の正解率・解説）
-    extrasHtml: function (q, st, d, conf) {
+    // 一緒に出すもの（正解者・人数・世間の正解率・解説）。1つの部品が1つの要素 — あとから届いた分は updateLive が部品ごとに差し替える
+    extrasHtml: function (q, st, d, conf) { return this.extrasParts(q, st, d, conf).join(''); },
+    extrasParts: function (q, st, d, conf) {
         const parts = [];
         const t = this.tally(q, st);
         // 連想: 何個目のヒントで当てたか・何点入ったか（一番の見せ場なので、出し方の設定にかかわらず出す F5）
@@ -185,7 +186,8 @@ App.Reveal = {
             parts.push(this.whoHtml(q, st, t));
         }
         // 並べ替え・順位予想の部分点の人も、正解者の帯の下に（前は帯に出ず、点が入ったのが分からなかった 2026-12-25 朝）
-        if (this.winnerShow(conf, d) !== 'off') parts.push(this.partHtml(q, t, conf));
+        const part = this.winnerShow(conf, d) !== 'off' ? this.partHtml(q, t, conf) : '';
+        if (part) parts.push(part);
         const stats = [];
         // 順位予想の配当（rank_pick.js judge）— 券種ごとに何倍になったか
         (st.rpPayout || []).forEach(x => { if (x && x.k) stats.push(`<span class="rv-stat">${this.esc(x.k)} <b class="rv-count">${x.x}</b>倍</span>`); });
@@ -197,7 +199,7 @@ App.Reveal = {
         if (stats.length) parts.push(`<div class="rv-stats">${stats.join('')}</div>`);
         const note = this.noteText(q, st);
         if (note && this.noteMode(q, conf, d) === 'with') parts.push(this.noteHtml(note, conf, d, q));
-        return parts.join('');
+        return parts;
     },
     // 部分点の人。判定は少し遅れて届くので、流れる2択は送った答えからも数える（合った数と点は rule_engine.js partialOf）
     partHtml: function (q, t, conf) {
@@ -465,7 +467,7 @@ App.Reveal = {
             mainText.appendChild(box);
             this.makeRoom(mainText, box);
         }
-        this._live = { q, st };
+        this.live(mainText, q, st, d, conf, box);
     },
 
     // 帯が下の一覧（連想のヒントなど）に重ならないよう、一覧の下に帯の高さ分をあける（style_viewer.css の --rv-room）
@@ -528,24 +530,49 @@ App.Reveal = {
                 if (hit && list) { strip.classList.add('rv-flow'); list.insertAdjacentElement('afterend', strip); }
             });
         }
-        this._live = { q, st };
+        this.live(mainText, q, st, d, conf, mainText.querySelector('.rv-strip'));
     },
 
-    // 解答者の答え・判定が届いたら、人数だけ差し替える
+    // いま出している「一緒に出すもの」の控え（box … 入れ物。まだ何も出していない時は null）
+    live: function (mainText, q, st, d, conf, box) {
+        this._live = { mainText, q, st, d, conf, box, parts: this.extrasParts(q, st, d, conf), nodes: box ? [...box.querySelectorAll('.rv-who, .rv-stats, .rv-note')] : [], at: mainText.firstElementChild };
+    },
+
+    // 解答者の答え・判定が届いたら、一緒に出すものを今の中身に合わせる
+    //   一斉の判定は発表より少し遅れて届く。何が増えるか・減るかは extrasParts だけが決め、ここでは部品ごとに比べて違う物だけ替える
+    //   （前は正解者の名前と人数だけを直していて、部分点の人が出ず、予想の倍率の数が正解の人数に変わっていた 2027-01-01 持ち主）
     updateLive: function () {
         const L = this._live;
         const V = window.App.Viewer;
         if (!L || !V || !V._st || !['reveal_correct', 'answer'].includes(V._st.step) || String(V._st.qIndex) !== String(L.st.qIndex)) return;
+        if (!(L.box || L.at || L.mainText).isConnected) return; // もう別の画面を描いた
         const t = this.tally(L.q, L.st);
-        document.querySelectorAll('#viewer-main-text .rv-count').forEach(el => { el.textContent = t.right; });
-        document.querySelectorAll('#viewer-main-text .rv-dist').forEach(el => this.paintDist(el, t));
-        // 正解者の帯 — 一斉の判定は少し遅れて届くので、名前と獲得点も差し替える
-        if (!/^assoc/.test(L.q.type || '') && this.winnerShow(this.viewerConf(), (L.q && L.q.design) || {}) !== 'off' && t.winners.length) {
-            const html = this.whoHtml(L.q, L.st, t);
-            let more = false;
-            document.querySelectorAll('#viewer-main-text .rv-who:not(.rv-hint):not(.rv-part)').forEach(el => { if (el.outerHTML !== html) { el.outerHTML = html; more = true; } });
-            if (more && document.querySelector('#viewer-main-text .rv-note')) V.keepVisibleSoon(); // 名前が増えた分、解説を合わせ直す
+        L.mainText.querySelectorAll('.rv-dist').forEach(el => this.paintDist(el, t));
+        const parts = this.extrasParts(L.q, L.st, L.d, L.conf);
+        if (parts.join('') === L.parts.join('')) return;
+        const band = L.box && L.box.classList.contains('rv-band');
+        if ((!L.box || !L.nodes.length || !parts.length) && !(L.box && L.box.matches('.rv-box, .th-wall-band'))) {
+            // 選択肢・並べ替えの帯が、まだ無い／空になった: 帯ごと描き直す（同じ発表なので動きは付かない）
+            this.choiceExtras(L.mainText, L.q, L.st, L.d, L.conf);
+            if (L.q.sides && window.App.Flow) window.App.Flow.fitReveal(L.mainText);
+        } else {
+            let home = L.nodes.length ? L.nodes[0].parentElement : L.box;
+            if (band && home === L.box) { home = document.createElement('div'); home.className = 'rv-sub'; L.box.appendChild(home); }
+            const old = L.nodes.map((el, i) => ({ el, html: L.parts[i] }));
+            const nodes = parts.map(html => {
+                const k = old.findIndex(o => o.html === html);
+                if (k >= 0) return old.splice(k, 1)[0].el;
+                const w = document.createElement('div');
+                w.innerHTML = html;
+                return w.firstElementChild;
+            });
+            old.forEach(o => o.el.remove());
+            nodes.forEach((el, i) => { const after = i ? nodes[i - 1].nextSibling : (L.nodes.find(n => n.isConnected) || null); if (el !== after) home.insertBefore(el, after); });
+            if (band && !nodes.length) home.remove();
+            L.parts = parts; L.nodes = nodes;
+            if (band) this.makeRoom(L.mainText, L.box);
         }
+        V.keepVisibleSoon(); // 名前が増えた分、下の一覧や解説を合わせ直す
     },
 
     // 並べ替え: 1つずつ並べる時の間隔（秒）

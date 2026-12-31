@@ -186,7 +186,7 @@ App.SetSend = {
             </div>
             <p class="ss-note" hidden></p>
             <button type="button" class="sm-go ss-go">${this.esc(dest[1].title || '名前なし')}${this._how === 'move' ? 'へ移動' : 'にコピー'}</button>`;
-        this.cellNote(foot.querySelector('.ss-note'), dest, () => picked);
+        this.cellNote(foot.querySelector('.ss-note'), dest, picked);
         foot.querySelectorAll('[data-how]').forEach(b => { b.onclick = () => { this._how = b.dataset.how; this.paintFoot(body, picked); }; });
         const go = foot.querySelector('.ss-go');
         go.onclick = () => this.send(this._dest, this._how === 'move', picked, go);
@@ -194,21 +194,20 @@ App.SetSend = {
         body.querySelector('.sm-set.on')?.scrollIntoView({ block: 'nearest' });
     },
 
-    // 送り先がパネルの時: 入らない数と写らない物を、押す前に下の帯に出す（set_pick.js も使う）
+    // 送り先がパネルの時: 入らない数と写らない物を、押す前に下の帯に出す
     cellNote: async function (el, dest, picked) {
         if (!el || !dest || !this.M().cellSet(dest[1])) return;
         const snap = await window.db.ref(`saved_sets/${window.App.State.currentShowId}/${dest[0]}`).once('value');
-        const qs = await picked();
-        const p = snap.val() && window.App.QaCells.plan(snap.val(), qs);
+        const p = snap.val() && window.App.QaCells.plan(snap.val(), picked);
         if (!p || !el.isConnected) return;
         el.textContent = [p.left.length ? `残り ${p.left.length}問` : '', p.lost ? `写らない：${p.lost}` : ''].filter(Boolean).join('　');
         el.hidden = !el.textContent;
         if (!el.hidden) document.querySelector('#sm-overlay .sm-set.on')?.scrollIntoView({ block: 'nearest' });
     },
 
-    // 送り先 item に picked を足す中身を作る（書き込まない。ほかの問題は書きかえない。まとめて写す set_pick.js も使う）
+    // 送り先 item に picked を足す中身を作る（書き込まない。ほかの問題は書きかえない）
     //   いつもは最後に足す。一問一答 → パネル（1対1・ジャンル×点）は、空いているマスに（qa_cells.js plan）
-    //   戻り値 { wrong: 違う形式の名前 } か { up: 書く所と中身, back: 元の中身, all: 足した後の問題, put: 足した数, left: 入らなかった問題 }
+    //   戻り値 { wrong: 違う形式の名前 } か { up: 書く所と中身, all: 足した後の問題, put: 足した数, left: 入らなかった問題 }
     plan: function (item, picked, fam) {
         const M = this.M();
         const raw = item.questions || [];
@@ -234,9 +233,9 @@ App.SetSend = {
             Object.keys(look).forEach(k => { if (look[k] !== undefined && look[k] !== null) q[k] = JSON.parse(JSON.stringify(look[k])); });
             return strip(q);
         });
-        const up = {}, back = {};
-        added.forEach((q, n) => { up[`questions/${next + n}`] = q; back[`questions/${next + n}`] = null; });
-        return { up, back, all: have.map(([, q]) => q).concat(added), added, put: added.length, left: [] };
+        const up = {};
+        added.forEach((q, n) => { up[`questions/${next + n}`] = q; });
+        return { up, all: have.map(([, q]) => q).concat(added), put: added.length, left: [] };
     },
 
     // 送り先の今の中身を読み、最後に足す
