@@ -1,0 +1,1 @@
+same=true early=true overlap=false afterTap=reveal_player

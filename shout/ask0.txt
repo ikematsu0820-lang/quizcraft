@@ -1,0 +1,6 @@
+correct ask NG
+早押し 375×667 続けて押す: 0/false（0/true のはず）
+早押し 390×844 続けて押す: 0/false（0/true のはず）
+パネル 844×390 「表示する」が重ならない: true（false のはず）
+止まった: locator.boundingBox: Timeout 30000ms exceeded.
+止まった: locator.boundingBox: Timeout 30000ms exceeded.

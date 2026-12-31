@@ -1,0 +1,9 @@
+correct ask NG
+キー Enter 続けて押す: 0/false（0/true のはず）
+キー Space 続けて押す: 0/false（0/true のはず）
+止まった: page.focus: Timeout 30000ms exceeded.
+止まった: page.focus: Timeout 30000ms exceeded.
+リハーサル 390×844 司会 続けて押す: 0/false（0/true のはず）
+リハーサル 1280×800 続けて押す: 0/false（0/true のはず）
+止まった: locator.boundingBox: Timeout 30000ms exceeded.
+止まった: locator.boundingBox: Timeout 30000ms exceeded.
