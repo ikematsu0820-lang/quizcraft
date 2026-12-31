@@ -288,11 +288,16 @@ App.Scenes = {
     // 時限爆弾の時間を隠す（G16）— モニターと解答者には出さない（司会者には出す）
     timerHidden: function (kind, conf) { return !!(kind === 'per_q' && (conf || {}).timerOnExpire === 'bomb' && conf.bombHide); },
 
+    // 見本で選ぶマス（問題文のある最初のマス）
+    panelAt: function (pb) {
+        const cell = (f) => pb.panels.findIndex(p => !p.blank && f(p)), withQ = cell(p => p.pq);
+        return withQ >= 0 ? withQ : cell(() => true);
+    },
     // パネル: 盤 → 選んだ問題（表に出していない問題文・画像がある時）→ 開いた1マス → 残りの答え
     panelScenes: function (c, add) {
         const PB = App.PanelBoard, pb = PB.newGame(c.q, c.conf), mode = c.conf.mode, players = c.players('judged'), first = c.first;
         const show = (who) => JSON.parse(JSON.stringify(PB.payload(pb, { i: c.i, mode, ans: who ? first.id : null, players })));
-        const cell = (f) => pb.panels.findIndex(p => !p.blank && f(p)), withQ = cell(p => p.pq), at = withQ >= 0 ? withQ : cell(() => true);
+        const at = this.panelAt(pb);
         const board = show(['turn', 'solo'].includes(mode));
         pb.sel = at;
         const picked = show(true), asks = !pb.say && !!(picked.pb.selQ || picked.pb.selImg);

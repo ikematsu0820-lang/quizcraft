@@ -37,6 +37,7 @@ App.MonitorStage = {
         const R = App.RankPick, RE = App.RuleEngine, rp = !!(q && q.rp && R);
         let payout = null;
         if (rp) { const l = rows.map(({ p }) => ({ p, r: R.score(conf, q, p.lastAnswer, null, p.rpBet) })); payout = R.settle(conf, q, l); l.forEach((x, i) => { rows[i].pts = x.r.pts; rows[i].win = x.r.win; }); }
+        else if (App.Scenes.isPanel(q)) { const PB = App.PanelBoard, pb = PB.newGame(q, conf); rows.filter(x => x.win).forEach(x => { x.pts = PB.ptsOf(pb, App.Scenes.panelAt(pb), conf, q, { streak: 1 }); }); }
         else rows.filter(x => x.win).forEach((x, i) => { x.pts = RE.correctPoints(conf, q, { rank: i, ms: x.ms, streak: 1, bet: 1, pos: 0, hint: (q.c || []).length, nearRank: i, nearDiff: 0, exact: true }); });
         rows.forEach(({ p, win, pts = 0 }) => Object.assign(p, {
             lastResult: win ? 'win' : 'lose', lastGain: pts > 0 ? pts : null, lastLoss: pts < 0 ? -pts : null,
