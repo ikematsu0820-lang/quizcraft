@@ -5622,7 +5622,7 @@ body:not(:has(#player-game-view:not(.hidden))) #toast-container .toast-msg { bor
 .im-row.im-danger, .im-row.im-danger .ic { color: #f87171; }
 @media (max-width: 767px) {
     .im-ov { align-items: flex-end; padding: 0; }
-    .im-box { max-width: none; border-radius: 16px 16px 0 0; padding-top: 22px; padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
+    .im-box { max-width: none; max-height: calc(100% - 24px); overflow-y: auto; border-radius: 16px 16px 0 0; padding-top: 22px; padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
 }
 #saved-items-view .dash-list-item, #public-sets-view .dash-list-item { flex-direction: row !important; justify-content: flex-start !important; text-align: left !important; }
 #saved-items-view .item-main, #public-sets-view .item-main { display: block !important; text-align: left !important; }

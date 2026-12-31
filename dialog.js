@@ -77,7 +77,7 @@ App.Dialog = {
 .qd-sb { flex:none; width:46px; height:46px; border:none; border-radius:8px; background:#26262b; color:#fff; font-size:20px; font-family:inherit; cursor:pointer; }
 @media (max-width:767px) {
   .qd-ov { align-items:flex-end; padding:0; }
-  .qd-box { max-width:none; border-radius:16px 16px 0 0; padding:22px 16px calc(16px + env(safe-area-inset-bottom)); }
+  .qd-box { max-width:none; max-height:calc(100% - 24px); overflow-y:auto; border-radius:16px 16px 0 0; padding:22px 16px calc(16px + env(safe-area-inset-bottom)); }
 }
 /* 選ぶだけの一覧: 左揃えの行。いまの物は金の字と ✓ */
 .qd-btn.qd-li { display:flex; align-items:center; gap:12px; flex:none; min-height:48px; padding:0 12px; text-align:left; background:none; color:#e5e5e8; font-weight:400; }

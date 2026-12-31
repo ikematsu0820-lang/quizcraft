@@ -376,6 +376,11 @@ const groups = {
       await p.evaluate(() => { window.App.Dashboard.openItemMenu('k_s4', 'set'); }); await W(p, 100); await p.keyboard.press('Escape'); await W(p, 40);
       await p.evaluate(() => { window.App.Dashboard.openItemMenu('k_s4', 'set'); }); await W(p, 700);
       eq('続けて開く', w, [await n('.sh-ov'), await n('.sh-out')], [1, 0]);
+      if (p._mob) { // 小さいスマホで一覧が長くても、見出しが画面の上へはみ出さない
+        await p.keyboard.press('Escape'); await W(p, 400); await p.setViewportSize({ width: 375, height: 667 });
+        await p.evaluate(() => { window.App.Dialog.choose('', Array.from({ length: 20 }, (_, i) => ({ label: '項目' + i, value: i, kind: 'plain' })), { title: '長い一覧', list: true }); }); await W(p, 600);
+        eq('長い一覧', w, await p.evaluate(() => { const b = document.querySelector('.qd-box'), r = b.getBoundingClientRect(); return [r.top >= 20, Math.round(innerHeight - r.bottom), b.scrollHeight > b.clientHeight]; }), [true, 0, true]);
+      }
       await p.context().close();
     }
   },
