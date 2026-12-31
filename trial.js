@@ -206,7 +206,6 @@ App.Trial = {
             } catch (e) { /* noop */ }
         } else if (main && main.offsetParent !== null) {
             mode = 'main';
-            hint = (hd.getElementById('hc-next')?.innerText || '').replace(/\s+/g, ' ').replace(/^▼\s*/, '').trim();
             // 順番の遊び方: 本番では司会者が順番を決めるが、お試しは参加した順で始める
             const pre = () => {
                 const W = this.ov.querySelector('.tr-f-host').contentWindow;

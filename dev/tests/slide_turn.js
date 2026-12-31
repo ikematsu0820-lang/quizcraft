@@ -31,7 +31,7 @@ const IMG = 'data:image/svg+xml;base64,' + Buffer.from('<svg xmlns="http://www.w
     { mode: 'turn', slideshow: true, answerSec: 1, answerSecOnExpire: 'pass', turnWrongAction: 'next', timeLimitEnabled: 'off', scoreType: 'uniform' },
     [{ type: 'free_oral', q: '', image: IMG, correct: ['ロゴ'] }],
     async (h, room) => {
-      await h.evaluate(() => [...document.querySelectorAll('button')].find(b => b.textContent.trim() === '順番を確定する' && b.offsetParent)?.click()); await h.waitForTimeout(500);
+      await h.evaluate(() => { const m = document.getElementById('console-btn-phase-main'); if (m && /決める$/.test(m.textContent.trim())) { m.click(); document.querySelector('#turn-order-setup .tos-ok')?.click(); } }); await h.waitForTimeout(500);
       for (let i = 0; i < 6; i++) { const s = await h.evaluate(() => App.Studio.currentStepId); if (s >= 2) break; await h.evaluate(() => document.getElementById('console-btn-phase-main').click()); await h.waitForTimeout(400); }
       const who = () => h.evaluate((room) => (window.__fakeDb._get(`rooms/${room}/status`) || {}).currentAnswererName || '-', room);
       const seen = [await who()];
@@ -45,7 +45,7 @@ const IMG = 'data:image/svg+xml;base64,' + Buffer.from('<svg xmlns="http://www.w
     { mode: 'turn', slideshow: true, slideKind: 'nonstop', turnWrongAction: 'end', timeLimitEnabled: 'on', timerKind: 'per_q', timeLimitSeconds: 2, scoreType: 'uniform' },
     [{ type: 'free_oral', q: 'Q1', correct: ['a'] }, { type: 'free_oral', q: 'Q2', correct: ['b'] }, { type: 'free_oral', q: 'Q3', correct: ['c'] }],
     async (h, room) => {
-      await h.evaluate(() => [...document.querySelectorAll('button')].find(b => b.textContent.trim() === '順番を確定する' && b.offsetParent)?.click()); await h.waitForTimeout(500);
+      await h.evaluate(() => { const m = document.getElementById('console-btn-phase-main'); if (m && /決める$/.test(m.textContent.trim())) { m.click(); document.querySelector('#turn-order-setup .tos-ok')?.click(); } }); await h.waitForTimeout(500);
       const toAnswering = async () => { for (let i = 0; i < 8; i++) { const s = await h.evaluate(() => App.Studio.currentStepId); if (s === 2) return; await h.evaluate(() => document.getElementById('console-btn-phase-main').click()); await h.waitForTimeout(400); } };
       const who = () => h.evaluate((room) => { const st = window.__fakeDb._get(`rooms/${room}/status`) || {}; return `Q${(st.qIndex ?? App.State.currentQIndex) + 1}:${st.currentAnswererName || '-'}`; }, room);
       const seen = [];

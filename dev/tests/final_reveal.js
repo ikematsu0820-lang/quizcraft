@@ -30,10 +30,9 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await h.context().addInitScript({ path: FAKEFB });
   await h.goto(APP); await h.waitForTimeout(800);
   await h.evaluate(() => { window.open = () => null; window.App.State.currentShowId = 'S'; window.App.Studio.quickStart({ title: 'T', config: { mode: 'normal' }, questions: [{ type: 'choice', q: 'Q', c: ['a', 'b'], correct: [0] }] }); });
-  await h.waitForTimeout(1500);
-  await h.evaluate(() => document.querySelector('.hl-place')?.scrollIntoView({ block: 'center' }));
+  await h.waitForSelector('.hl-seg [data-place="phone"]', { state: 'attached' }); await h.waitForTimeout(700); // 混んでいる時は待合室が出るのが遅い
   await h.screenshot({ path: `${OUT}/lobby-place.png` });
   await h.evaluate(() => document.querySelector('.hl-seg [data-place="phone"]').click()); await h.waitForTimeout(300);
-  console.log('phone:', await h.evaluate(() => JSON.stringify((({ playMode, playerMonitor }) => ({ playMode, playerMonitor }))(window.__fakeDb._get(`rooms/${window.App.State.currentRoomId}/status`) || {}))), '| sfx row hidden:', await h.evaluate(() => document.querySelector('.hl-sfx').classList.contains('hidden')));
+  console.log('phone:', await h.evaluate(() => JSON.stringify((({ playMode, playerMonitor }) => ({ playMode, playerMonitor }))(window.__fakeDb._get(`rooms/${window.App.State.currentRoomId}/status`) || {}))), '| モニターの行がタイトルに:', await h.evaluate(() => document.querySelector('.hl-mon').classList.contains('hidden') && !document.querySelector('.hl-ttl').classList.contains('hidden')));
   await b.close();
 })();

@@ -382,7 +382,7 @@ App.Preview = {
         const M = App.CreatorMobile;
         if (!(M && M._sheet)) document.body.classList.remove('cm-noscroll');
     },
-    // 択一の新しい配置（stage_boxes.js）の見比べ — 見せる時だけ印を付け、保存した問題は変えない
+    // 択一の新しい配置（stage_boxes.js）の見比べ（まだ見本なので、本番のサイトでは出さない）— 見せる時だけ印を付け、保存した問題は変えない
     lay: '',
     shown: function (src = this.src) {
         if (!this.lay) return src.questions;
@@ -400,7 +400,7 @@ App.Preview = {
         ov.classList.toggle('pv-is-player', player);
         ov.querySelectorAll('[data-role]').forEach(b => b.classList.toggle('on', b.dataset.role === this.role));
         this.drawScenes(ov.querySelector('.pv-scenes'));
-        ov.querySelector('.pv-lay').hidden = player || !App.StageBoxes.can(this.src.questions[this.at]);
+        ov.querySelector('.pv-lay').hidden = window.QC_IS_PROD || player || !App.StageBoxes.can(this.src.questions[this.at]);
         ov.querySelectorAll('[data-lay]').forEach(b => b.classList.toggle('on', b.dataset.lay === this.lay));
         ov.querySelectorAll('[data-q]').forEach(b => {
             b.classList.toggle('on', +b.dataset.q === this.at);

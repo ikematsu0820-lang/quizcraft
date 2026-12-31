@@ -120,7 +120,7 @@ App.RankPick = {
     betTagOf: function (q, p) {
         const name = this.betNameOf(q, p && p.rpBet);
         const conf = this.cfg(), on = this.stakeOn(conf, q);
-        const stake = on && p && p.rpStake ? `${Math.max(1, Math.floor(Number(p.rpStake) || 1))}点` : ''; // 送った時の点（判定の後に持ち点が変わっても同じ数）
+        const stake = on && this.betBy(p) ? `${this.betBy(p)}点` : ''; // 送った時の点（判定の後に持ち点が変わっても同じ数）
         // ルーレットは張った所の倍率も（「×11.7 1点」— 2026-12-28 持ち主「出す」）
         const x = on && q && q.rp === 'rl' && App.Roulette && p ? App.Roulette.odds(conf, p.lastAnswer, q) : null;
         return [name, x ? `×${x}` : '', stake].filter(Boolean).join(' ');
@@ -370,7 +370,7 @@ App.RankPick = {
     //   半分・全部（2026-12-28 持ち主。前は1点ずつしか変えられず、持ち点が多い人は大きく賭けられなかった）
     stakeHtml: function () {
         return '<span class="rp-stake-k">賭ける点</span><button type="button" class="rp-stake-b" data-d="-1" aria-label="1点減らす">−</button><input type="number" class="rp-stake-v qc-num" inputmode="numeric" min="1" value="1" aria-label="賭ける点" data-np-label="賭ける点" data-np-unit="点"><button type="button" class="rp-stake-b" data-d="1" aria-label="1点増やす">＋</button>'
-            + '<button type="button" class="rp-stake-q" data-q="half">半分</button><button type="button" class="rp-stake-q" data-q="all">全部</button><span class="rp-stake-x"></span>';
+            + '<span class="rp-stake-qs"><button type="button" class="rp-stake-q" data-q="half">半分</button><button type="button" class="rp-stake-q" data-q="all">全部</button></span><span class="rp-stake-x"></span>';
     },
     // 札のボタンをつなぐ（get/set は今の賭け点、max は上限）
     //   数は直接打てる（2026-12-31 持ち主「上下で変えるしかなく、大変そうだった」）。上限を超えたら、送る前にその場で上限に直して知らせる
@@ -401,11 +401,14 @@ App.RankPick = {
         const w = c.slice(0, 2).split('').map(ch => W[ch.charCodeAt(0) - 65]).filter(Boolean).sort((a, b) => a - b);
         return w.length === 2 ? w : null;
     },
+    // 解答者が賭けて送った点（players/{id}/bet = { q, v, rp }。解答者が書けるのは bet — データベースの決まり）。送っていなければ 0
+    betBy: function (p) { return Math.max(0, Math.floor(Number(p && (p.rpStake || (p.bet && p.bet.rp && p.bet.v))) || 0)); },
+    betRow: function (v) { return { q: (typeof localStatus !== 'undefined' && localStatus && localStatus.qIndex) || 0, v, rp: true }; },
     // 賭けた点（1点から、持ち点まで。持ち点が少ない人は「少ない人の賭け」まで — 配点「賭ける」と同じ）
     stakeOf: function (conf, p) {
         const RE = window.App && window.App.RuleEngine;
         const max = RE && RE.betMax ? RE.betMax(conf, Number(p && p.periodScore) || 0) : 3;
-        return Math.max(1, Math.min(max, Math.floor(Number(p && p.rpStake) || 1)));
+        return Math.max(1, Math.min(max, this.betBy(p) || 1));
     },
     // 画面に出す答え — ルーレットは張った所の名前、枠連は「枠3・枠6」（それ以外は空 = 今までの記号の並び）
     ansText: function (q, ans) {
@@ -418,20 +421,6 @@ App.RankPick = {
     correctText: function (q, conf) {
         if (!q || q.rp !== 'rl' || !App.Roulette) return '';
         return App.Roulette.correctText(conf || this.cfg(), q);
-    },
-    // 待合室（司会者）の「配点とルール」— 競馬は長い文の代わりに札（「持ち点を賭ける」「倍率の上限10倍」「券種は解答者が選ぶ」— 2026-12-29 持ち主 ダービーの点検 10）
-    //   競馬の問題が無いセットは null（今までの文のまま）
-    guideChips: function (conf, qs) {
-        const c = conf || {};
-        const list = (qs || []).filter(q => this.isKeiba(q));
-        if (!list.length) return null;
-        const out = [];
-        const stake = this.stakeOn(c, list[0]);
-        out.push(stake ? '持ち点を賭ける' : '当たりで得点');
-        if (stake) { const caps = [...new Set(list.map(q => this.capOf(q)))]; if (caps.length === 1 && isFinite(caps[0])) out.push(`倍率の上限${caps[0]}倍`); }
-        if (list.some(q => this.betsOf(q).length > 1)) out.push('券種は解答者が選ぶ');
-        if (c.rpReveal === 'one') out.push('下の順位から発表');
-        return out;
     },
     // 点の決め方が「持ち点を賭ける」か（予想の問題だけ）
     stakeOn: function (conf, q) { return !!(conf && conf.rpStake === 'stake' && q && q.rp && q.rp !== 'hb'); },
@@ -887,29 +876,39 @@ App.RankPick = {
         for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
         return a;
     },
-    // 第1問の前（タイトル表示の段）: 答える順番を決める。確定は無く、並べた順がそのまま使われる（2026-12-30 持ち主「全部はい」）
+    // 第1問の前（待合室）: 答える順番。確定は無く、並べた順がそのまま使われる（2026-12-30 持ち主「全部はい」）
+    //   待合室の参加者の欄に番号で出て、右の「順番」でこのシートを開く（host_lobby.js。2027-01-01 持ち主）
+    hbLobbyIds: function () {
+        const S = window.App.Studio, D = window.App.Data || {}, conf = D.currentConfig || {};
+        if (!S || !this.hbTurnSet(conf, D.studioQuestions) || S.currentStepId !== 0 || (window.App.State.currentQIndex || 0) !== 0) return null;
+        return this.hbState(null, conf, D.players || {}, this._hbOrd).order;
+    },
     hostHbOrderSetup: function () {
-        const S = window.App.Studio;
-        const D = window.App.Data || {};
-        const conf = D.currentConfig || {};
-        let box = document.getElementById('hb-order-setup');
-        const on = S && this.hbTurnSet(conf, D.studioQuestions) && S.currentStepId === 0 && (window.App.State.currentQIndex || 0) === 0;
-        if (!on) { if (box) box.remove(); return; }
+        const L = window.App.HostLobby;
+        const ids = this.hbLobbyIds();
+        const ov = document.getElementById('hb-order-setup');
+        if (!ids) { if (ov) window.App.Sheet.hide(ov); return; }
         this.hbOrdWatch();
-        const players = D.players || {};
-        const ids = this.hbState(null, conf, players, this._hbOrd).order;
-        const main = document.getElementById('btn-phase-main');
-        if (!box) {
-            box = document.createElement('div');
-            box.id = 'hb-order-setup';
-            box.className = 'tos';
-            const at = document.querySelector('.simple-player-section');
-            if (at) at.parentNode.insertBefore(box, at); else if (main) main.parentNode.insertBefore(box, main.nextSibling); else return;
-        }
-        if (!ids.length) { box.innerHTML = '<div class="tos-title">答える順番を決める</div><div class="tos-empty">参加者 0人</div>'; return; }
-        box.innerHTML = '<div class="tos-title">答える順番を決める</div><div class="tos-list"></div><div class="tos-foot"><button type="button" class="tos-shuffle">ランダム</button></div>';
-        this.hbOrderRows(box.querySelector('.tos-list'), ids, players, (next) => this.hbOrdSave(next, null));
-        box.querySelector('.tos-shuffle').onclick = () => this.hbOrdSave(this.shuffleIds(ids), null);
+        if (ov) this.hbPaintOrder(ov, ids);
+        if (L && L.renderPlayers) L.renderPlayers();
+    },
+    hbOpenOrder: function () {
+        const ids = this.hbLobbyIds();
+        if (!ids || document.getElementById('hb-order-setup')) return;
+        const ov = document.createElement('div');
+        ov.id = 'hb-order-setup';
+        ov.className = 'qd-ov';
+        ov.innerHTML = '<div class="qd-box tos" role="dialog" aria-modal="true" aria-label="答える順番"><div class="tos-head"><p class="qd-title">答える順番</p><button type="button" class="tos-shuffle">ランダム</button></div><div class="tos-list"></div><div class="qd-btns qd-col"><button type="button" class="qd-btn qd-cancel">閉じる</button></div></div>';
+        const close = () => window.App.Sheet.hide(ov);
+        ov.querySelector('.qd-cancel').onclick = close;
+        this.hbPaintOrder(ov, ids);
+        window.App.Sheet.show(ov, close);
+    },
+    hbPaintOrder: function (ov, ids) {
+        const list = ov.querySelector('.tos-list'), top = list.scrollTop;
+        this.hbOrderRows(list, ids, (window.App.Data || {}).players || {}, (next) => this.hbOrdSave(next, null));
+        list.scrollTop = top;
+        ov.querySelector('.tos-shuffle').onclick = () => this.hbOrdSave(this.shuffleIds(ids), null);
     },
     // 予想の並びを記号で（'CAD' → 'C A D'）。候補は記号つきで見えているので、名前は出さない（切れずに読める）
     hbText: function (q, ans) {
@@ -1233,7 +1232,7 @@ App.RankPick = {
                 const ref = window.db && roomId && playerId ? window.db.ref(`rooms/${roomId}/players/${playerId}`) : null;
                 paint();
                 const upd = { rpBet: curBet().key };
-                if (stake) upd.rpStake = this._stake.v;
+                if (stake) upd.bet = this.betRow(this._stake.v);
                 if (ref) ref.update(upd);
                 submitRank(ans);
                 return;

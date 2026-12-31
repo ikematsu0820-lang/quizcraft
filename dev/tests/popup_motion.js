@@ -257,6 +257,8 @@ const groups = {
       if (mob) { await run(p, 'panel-cell', 'マスの上に書く画面', { box: '#pc-ov' }, () => { document.querySelector('.pbg-num .pbg-cell').click(); }, { x: click('#pc-ov .pc-done'), esc: 'esc' }, { force: () => { window.App.PanelCell.close(); } }); }
       await run(p, 'pb-paste', 'パネルをまとめて貼り付け', DM('pb-paste-modal'), () => { window.App.PanelBoard.openPaste(document.getElementById('pb-list')); }, { cancel: click('#pb-paste-cancel'), out: 'out', esc: 'esc' }, { force: () => document.getElementById('pb-paste-modal')?.remove() });
       await run(p, 'ng-paste', '項目のまとめ作成（前の形式）', DM('ng-paste-modal'), () => { window.App.Creator.openNumGamePaste(document.createElement('div')); }, { cancel: click('#ng-paste-cancel'), out: 'out', esc: 'esc' }, { force: () => document.getElementById('ng-paste-modal')?.remove() });
+      await p.context().close(); p = await page(w, h); await go(p, 'rank_rl');
+      await run(p, 'rl-line', 'ルーレットの段の設定', { box: '.rle-sheet', bg: '.rle-ov' }, click('#rl-board .rle-xb'), { x: click('.rle-ov:not(.sh-out) .rle-done'), out: 'out', esc: 'esc', ...(mob ? { drag: 'drag' } : {}) }, { force: () => document.querySelectorAll('.rle-ov').forEach(x => x.remove()) });
       if (mob) { await p.context().close(); p = await page(w, h); await go(p, 'choice'); await p.evaluate(() => window.App.CreatorMobile.showList()); await W(p, 500);
         await run(p, 'cm-edit', '問題を書く画面（択一など）', { box: '#creator-view' }, () => { window.App.CreatorMobile.slideTo(null); }, { back: () => window.App.CreatorMobile.slideBack() }, { ms: 700 }); }
       await p.context().close();
@@ -273,7 +275,8 @@ const groups = {
     for (const [w, h] of sizes) {
       let p = await page(w, h); const O = { force: forceQd }; const mob = p._mob; const D = mob ? { drag: 'drag' } : {};
       await start(p, { mode: 'normal' }, [1, 2, 3].map(i => ({ type: 'choice', q: '日本で一番高い山は？' + i, c: ['富士山', '北岳', '穂高岳', '槍ヶ岳'], correct: [0] })));
-      await run(p, 'guide', '配点とルール（待合室）', QD, () => { window.App.RuleCard.open(); }, { cancel: click('.qd-cancel'), out: 'out', esc: 'esc', ...D }, O);
+      await run(p, 'guide', '配点とルール（待合室）', QD, () => { document.querySelector('#host-lobby .hl-rule').click(); }, { cancel: click('.qd-cancel'), out: 'out', esc: 'esc', ...D }, O);
+      await run(p, 'lobby-mon', 'モニター（待合室）', QD, () => { window.App.HostLobby.openMon(); }, { cancel: click('.qd-cancel'), out: 'out', esc: 'esc', ...D }, O);
       await to(p, 2);
       await run(p, 'host-more', '司会者の「…」メニュー', QD, () => { window.App.HostConsole.openMore(); }, { out: 'out', cancel: last('.qd-btn'), esc: 'esc', ...D }, O);
       await run(p, 'mon-open', 'モニターを開く', QD, () => { window.App.HostConsole.monitorMenu(); }, { out: 'out', cancel: click('.qd-cancel') }, O);

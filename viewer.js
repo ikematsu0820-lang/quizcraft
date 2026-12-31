@@ -1768,7 +1768,7 @@ window.App.Viewer = {
                 // 持ち点を賭ける時は、券種の行に倍率と賭けた点も（「3連単 ×10 3点」— 2026-12-29 持ち主 ダービーの点検 7）
                 const stk = b && RPK.stakeOn(this.config || {}, q);
                 const x = stk ? RPK.odds(q, key, p.lastAnswer) : null;
-                const head = [showBet ? b.name : '', x ? `×${x}` : '', stk && p.rpStake ? `${Math.max(1, Math.floor(Number(p.rpStake) || 1))}点` : ''].filter(Boolean).join(' ');
+                const head = [showBet ? b.name : '', x ? `×${x}` : '', stk && RPK.betBy(p) ? `${RPK.betBy(p)}点` : ''].filter(Boolean).join(' ');
                 // ルーレットは張った所の名前だけ（前は「1 香川」と順位のような番号が付いた 2026-12-28 持ち主）
                 //   順番のない券種は1行に横並び（前は「・」が大きな黒丸に見えた）
                 ans = q.rp === 'rl' ? (rt || String(ans)) : (head ? `${head}\n` : '') + (b && !b.ordered ? items.join('　') : items.map((t, k) => `${k + 1}  ${t}`).join('\n'));
@@ -2235,7 +2235,7 @@ window.App.Viewer = {
         if (window.App.LayoutEditor) window.App.LayoutEditor.applyToViewer(contentBox, q); // 問題と解答の枠の割合
         if (window.App.ChoiceSkin) window.App.ChoiceSkin.applyToViewer(container, contentBox, q, st); // ボタンの形・テロップ・外枠
         if (window.App.ItemImage) window.App.ItemImage.injectViewer(contentBox, q); // 選択肢などの小枠の画像
-        if (window.App.StageBoxes) window.App.StageBoxes.apply(contentBox, q, this.config || {}); // 箱の並び（択一の新しい配置）
+        if (window.App.StageBoxes) window.App.StageBoxes.apply(contentBox, q, this.config || {}, st); // 箱の並び（択一の新しい配置）
         if (window.App.Roulette && window.App.Roulette.isGrid(q)) window.App.Roulette.fitWatch(contentBox.querySelector('.rlb-stage')); // ルーレットの盤の字
         // ダウト: 選ばれてセーフだった選択肢に印（前はモニターで区別されなかった）
         if (q && q.type === 'choice' && (q.mode === 'dobon' || q.mode === 'multi' || q.multi) && Array.isArray(q.c) && st.step !== 'reveal_correct') {
@@ -2735,7 +2735,7 @@ window.App.Viewer = {
             // 名前に押されて文字が折り返し、行の上下からはみ出した時も
             const hit = [...r.getClientRects()].some(t => (t.right > d.left + 2 && t.left < d.right - 2 && t.bottom > d.top + 2 && t.top < d.bottom - 2)
                 || t.top + t.height * 0.04 < b.top || t.bottom - t.height * 0.04 > b.bottom);
-            if (!hit && !(el.classList.contains('has-c-img') && el.closest('.sb-on'))) return;
+            if (!hit && !((el.classList.contains('has-c-img') || el.querySelector(':scope > .cs-stamp')) && el.closest('.sb-on'))) return;
             dist.classList.add('rv-low');
             el.classList.add('has-rv-low');
         });

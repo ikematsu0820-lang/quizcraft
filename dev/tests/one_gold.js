@@ -42,7 +42,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     await p.screenshot({ path: `${OUT}/one-gold-${W}-folder.png` });
     await p.evaluate(() => { document.querySelector('.sp-pick').click(); document.querySelector('#dash-set-list .dash-list-item').click(); });
     await p.waitForTimeout(200);
-    return `${W} フォルダ=${bar} 選択=${await row(p, '#sp-bar button')}`;
+    return `${W} フォルダ=${bar} 選択=${(await row(p, '#sp-bar button')).replace(/^\d+つ/, '')}`; // 下のボタンの数は変わってもよい
   };
   const host = async () => {
     const p = await open(390, 844);

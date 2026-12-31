@@ -11,18 +11,6 @@ App.Studio = {
             this.enterHostMode(this.isQuick);
         }
     },
-    _enableMainAfterTurnConfirm: function () {
-        const btnMain = document.getElementById('btn-phase-main');
-        setTimeout(() => window.App.HostConsole && window.App.HostConsole.updateNext && window.App.HostConsole.updateNext(), 0);
-        if (!btnMain) return;
-        btnMain.disabled = false;
-        btnMain.style.opacity = '1';
-        btnMain.style.pointerEvents = 'auto';
-        btnMain.style.cursor = 'pointer';
-        btnMain.style.filter = 'none';
-        btnMain.classList.add('action-next');
-        if (this.syncMainButton) this.syncMainButton();
-    },
     // 新しく出題を始める時（同じ部屋で次のセット・もう一度「問題を出す」）に、前の出題の状態を消す
     //   前は陣取りの盤面の進行や、前の問題（第2問・解答受付中・問題文）が残っていた
     resetForNewRoom: function () {
@@ -42,7 +30,8 @@ App.Studio = {
         this.turnIndex = 0;
         this.isTurnOrderConfirmed = false;
         this._nominatedId = null;
-        ['studio-q-number-large', 'hc-next', 'studio-q-text', 'console-card-question', 'console-card-correct', 'studio-correct-text', 'studio-commentary-text', 'studio-step-display'].forEach(id => {
+        this.dropTurnSetup();
+        ['studio-q-number-large', 'studio-q-text', 'console-card-question', 'console-card-correct', 'studio-correct-text', 'studio-commentary-text', 'studio-step-display'].forEach(id => {
             const el = document.getElementById(id);
             if (el) el.textContent = '';
         });
@@ -1280,7 +1269,7 @@ App.Studio = {
         if (stepId !== 1) document.getElementById('hc-bet')?.remove();
         this.setOpenAnswersButton(null); // 解答オープンは一斉解答の出題中/正解表示後だけ
         this.clearTimeLimit(); // Always clear any running time limit timer on step change
-        document.getElementById('turn-order-setup')?.remove(); // Cleanup turn setup UI
+        this.dropTurnSetup();
         // 問題を出す時は、上の札を描く前に「正解を表示した」印を消す（前は前の問題の印が残ったまま描き、問題を出した瞬間に「正解 公開中」が点いていた）
         if (stepId === 2) { this._correctShown = false; this._answersOpened = false; }
         this.updateStudioStatus(stepId); // Sync Status Indicators
@@ -2939,7 +2928,7 @@ App.Studio = {
                     lastGain: null,
                     lastLoss: null, // 競馬の外れて失った点（モニターの板）
                     partialHits: null,
-                    hbTries: null, hbLog: null, rpBet: null, rpStake: null, // ヒット＆ブロー（rank_pick.js）の回数・記録、馬券モードの券種
+                    hbTries: null, hbLog: null, rpBet: null, rpStake: null, ...(pVal.bet && pVal.bet.rp ? { bet: null } : {}), // ヒット＆ブロー（rank_pick.js）の回数・記録、馬券モードの券種
                     multiHits: null, // 1人で何個でも（G17）の数
                     wbDeadline: null,
                     lastElapsedMs: null,   // 前の問題の解答時間・順位を残さない
@@ -6468,18 +6457,11 @@ App.Studio = {
         const stepDisplay = document.getElementById('studio-step-display');
         if (stepDisplay) stepDisplay.textContent = '参加者を設定中';
 
-        const qLabel = `第${this.qNo()}問 開始`;
-
-        // Set up main button (disabled until order confirmed)
+        // Set up main button
         const btnMain = document.getElementById('btn-phase-main');
         if (btnMain) {
             btnMain.classList.remove('hidden');
-            btnMain.textContent = qLabel;
-            btnMain.disabled = true;
-            btnMain.style.opacity = '0.4';
-            btnMain.style.pointerEvents = 'none';
-            btnMain.classList.remove('action-next', 'action-ready');
-            // After confirmation this onclick will be triggered
+            // 順番を決めたあとに押すと、ここが動く（名前と、押せるかどうかは renderTurnOrderSetup）
             btnMain.onclick = () => {
                 this.inPreSetup = false;
                 this.setStep(nextStep);
@@ -6508,360 +6490,147 @@ App.Studio = {
         this.resetPlayerStatus();
     },
 
-    // ★ Turn Mode: Render order setup UI
+    // 始める前に決める物（順番の「答える順番」・ソロ挑戦の「挑戦する人」）
+    //   決める前は、下の進行ボタンがそのまま「順番を決める」。押すとシートが出て、確定すると「第◯問 開始」に変わる（2027-01-01 持ち主）。
+    //   前は待合室の一番下に並べ、押せない「第1問 開始」の上に「先に順番の確定」と書いていた。
+    //   待合室・番組の途中のセット・リハーサルのどこでも、この1枚だけ（#turn-order-setup）。出題の途中は、決める時に自分から開く
     renderTurnOrderSetup: function (btnMain) {
         if (this.turnSetupDismissed) return; // Don't show if already dismissed
-
-        const mode = App.Data.currentConfig ? App.Data.currentConfig.mode : 'turn';
-        const isSolo = (mode === 'solo');
-
+        btnMain = btnMain || document.getElementById('btn-phase-main');
+        if (!btnMain) return;
+        const solo = (App.Data.currentConfig || {}).mode === 'solo';
         const players = App.Data.players || {};
-        const playerIds = Object.keys(players);
+        const ids = Object.keys(players);
+        // 抜けた人を外し、入った人を後ろに足す（ソロ挑戦は、選んだ1人だけ）
+        const fit = (list) => { const kept = (list || []).filter(id => players[id]); return solo ? kept : kept.concat(ids.filter(id => !kept.includes(id))); };
 
-        // Remove existing turn setup UI if present
-        let existingSetup = document.getElementById('turn-order-setup');
-        if (existingSetup) existingSetup.remove();
-
-        // Create container
-        const container = document.createElement('div');
-        container.id = 'turn-order-setup';
-        container.className = 'tos';
-
-        // Title
-        const title = document.createElement('div');
-        title.className = 'tos-title';
-        title.textContent = isSolo ? '挑戦する人を決める' : '答える順番を決める';
-        container.appendChild(title);
-
-        // State check: Confirmed?
-        const isAlreadyConfirmed = !!this.isTurnOrderConfirmed;
-
-        // Force Get Button Element if passed argument is stale/null
-        if (!btnMain) btnMain = document.getElementById('btn-phase-main');
-
-        // Button State Logic - IMMEDIATE APPLICATION
-        if (btnMain) {
-            if (!isAlreadyConfirmed) {
-                // Initially DISABLE the main start button until confirmed
-                btnMain.disabled = true;
-                btnMain.style.opacity = '0.4';
-                btnMain.style.pointerEvents = 'none';
-                btnMain.classList.remove('action-ready');
-                btnMain.classList.remove('action-next');
-            } else {
-                // Ensure enabled if confirmed - BLUE (action-next)
-                btnMain.textContent = `第${this.qNo()}問 開始`;
-                btnMain.disabled = false;
-                btnMain.style.opacity = '1';
-                btnMain.style.pointerEvents = 'auto';
-                btnMain.style.cursor = 'pointer';
-                btnMain.classList.remove('action-ready');
-                btnMain.classList.add('action-next');
-                btnMain.style.filter = 'none';
-            }
-            this.syncMainButton();
+        if (!this.isTurnOrderConfirmed) this.turnOrder = solo ? [] : fit(this.turnOrder);
+        else {
+            // 決めたあとに人が入った・抜けた時は、モニターと解答者にも同じ順番を送る（前は司会者の手元だけ変わっていた）
+            const next = fit(this.turnOrder);
+            if (!next.length) { this.isTurnOrderConfirmed = false; this.turnOrder = []; }
+            else if (next.join() !== this.turnOrder.join()) this.saveTurnOrder(next);
         }
+        if (this._tosDraft) this._tosDraft = fit(this._tosDraft);
 
-        // Restore standard button text (e.g., "第1問 開始")
-        btnMain.textContent = `第${this.qNo()}問 開始`;
+        this.paintTurnSetup();
 
-        // If no players
-        if (playerIds.length === 0) {
-            const emptyMsg = document.createElement('div');
-            emptyMsg.className = 'tos-empty';
-            emptyMsg.innerHTML = '参加者 0人';
-            container.appendChild(emptyMsg);
-
-            // Insert before participant section
-            const participantSection = document.querySelector('.simple-player-section');
-            if (participantSection) {
-                participantSection.parentNode.insertBefore(container, participantSection);
-            } else {
-                btnMain.parentNode.insertBefore(container, btnMain.nextSibling);
-            }
-            return;
-        }
-
-        // Initialize turnOrder with current players if empty or stale
-        // Only add new players; keep existing order for those still present
-        if (!isSolo) {
-            const validOrder = this.turnOrder.filter(id => playerIds.includes(id));
-            const newPlayers = playerIds.filter(id => !validOrder.includes(id));
-            this.turnOrder = [...validOrder, ...newPlayers];
-        } else {
-            // Solo Mode: Single selection
-            if (!isAlreadyConfirmed) {
-                this.turnOrder = []; // Wait for user to select 1 player
-            }
-        }
-
-        // Ensure local variable reflects persistent state
-        let isConfirmed = isAlreadyConfirmed;
-
-        // Create the sortable list
-        const listEl = document.createElement('div');
-        listEl.id = 'turn-order-list';
-        listEl.className = 'tos-list';
-
-        const renderList = () => {
-            listEl.innerHTML = '';
-
-            // Source list depends on mode
-            const listSource = isSolo ? playerIds : this.turnOrder;
-
-            listSource.forEach((pid, idx) => {
-                const pName = players[pid] ? players[pid].name : '(退出済み)';
-                const row = document.createElement('div');
-
-                // Styling
-                if (isSolo) {
-                    const isSelected = (this.turnOrder[0] === pid);
-                    row.className = 'tos-row tos-pick' + (isSelected ? ' on' : '');
-
-                    // In solo mode, clicking a player makes them the challenger and enables the Start button
-                    row.onclick = () => {
-                        this.turnOrder = [pid];
-                        this.isTurnOrderConfirmed = true; // State persistence
-                this._enableMainAfterTurnConfirm(); // 確定したらすぐ「第1問 開始」を押せるように（前は1回目が反応しなかった）
-                        isConfirmed = true;
-
-                        // UI Updates: Enable Start Button immediately
-                        const exactBtn = document.getElementById('btn-phase-main');
-                        if (exactBtn) {
-                            exactBtn.disabled = false;
-                            exactBtn.style.opacity = '1';
-                            exactBtn.style.pointerEvents = 'auto';
-                            exactBtn.style.cursor = 'pointer';
-                            exactBtn.style.filter = 'none';
-                            exactBtn.style.background = '';
-                            exactBtn.classList.add('anim-pop-in');
-                            exactBtn.classList.remove('action-ready');
-                            exactBtn.classList.add('action-next');
-                        }
-                        if (btnMain && btnMain !== exactBtn) {
-                            btnMain.disabled = false;
-                            btnMain.classList.remove('action-ready');
-                            btnMain.classList.add('action-next');
-                        }
-                        this.syncMainButton();
-
-                        // Sync to Firebase
-                        this.turnIndex = 0;
-                        this.turnAdvancedThisQ = false;
-                        const roomId = App.State.currentRoomId;
-                        const turnOrderNames = [players[pid] ? players[pid].name : '---'];
-                        window.db.ref(`rooms/${roomId}/status`).update(App.Scenes.st.turnOrder(this.turnOrder, turnOrderNames));
-
-                        renderList();
-                    };
-                } else {
-                    row.className = 'tos-row';
-                }
-
-                if (!players[pid]) row.classList.add('gone');
-
-                // Badge
-                const numBadge = document.createElement('div');
-                if (isSolo) {
-                    const isSelected = (this.turnOrder[0] === pid);
-                    numBadge.className = 'tos-check' + (isSelected ? ' on' : '');
-                } else {
-                    numBadge.className = 'tos-num';
-                    numBadge.textContent = idx + 1;
-                }
-
-                // Name
-                const nameEl = document.createElement('div');
-                nameEl.className = 'tos-name';
-                nameEl.textContent = pName;
-
-                row.appendChild(numBadge);
-                row.appendChild(nameEl);
-
-                // Turn Mode Buttons (Not used in Solo)
-                if (!isSolo) {
-                    const btnContainer = document.createElement('div');
-                    btnContainer.className = 'tos-move';
-
-                    // Up button
-                    const btnUp = document.createElement('button');
-                    btnUp.type = 'button'; btnUp.className = 'tos-mv'; btnUp.setAttribute('aria-label', '上へ');
-                    btnUp.textContent = '▲';
-                    btnUp.disabled = (idx === 0) || isConfirmed;
-                    if (!btnUp.disabled) {
-                        btnUp.onclick = (e) => {
-                            e.stopPropagation();
-                            if (idx > 0 && !isConfirmed) {
-                                [this.turnOrder[idx], this.turnOrder[idx - 1]] = [this.turnOrder[idx - 1], this.turnOrder[idx]];
-                                renderList();
-                            }
-                        };
-                    }
-
-                    // Down button
-                    const btnDown = document.createElement('button');
-                    btnDown.type = 'button'; btnDown.className = 'tos-mv'; btnDown.setAttribute('aria-label', '下へ');
-                    btnDown.textContent = '▼';
-                    btnDown.disabled = (idx === this.turnOrder.length - 1) || isConfirmed;
-                    if (!btnDown.disabled) {
-                        btnDown.onclick = (e) => {
-                            e.stopPropagation();
-                            if (idx < this.turnOrder.length - 1 && !isConfirmed) {
-                                [this.turnOrder[idx], this.turnOrder[idx + 1]] = [this.turnOrder[idx + 1], this.turnOrder[idx]];
-                                renderList();
-                            }
-                        };
-                    }
-
-                    btnContainer.appendChild(btnUp);
-                    btnContainer.appendChild(btnDown);
-                    row.appendChild(btnContainer);
-                }
-
-                listEl.appendChild(row);
-            });
-        };
-
-        renderList();
-        container.appendChild(listEl);
-
-        // Turn Mode Only: Function Buttons Container (Shuffle + Confirm)
-        if (!isSolo) {
-            const funcBtnContainer = document.createElement('div');
-            funcBtnContainer.className = 'tos-foot';
-
-            // Shuffle button
-            const shuffleBtn = document.createElement('button');
-            shuffleBtn.type = 'button';
-            shuffleBtn.className = 'tos-shuffle';
-            shuffleBtn.textContent = 'ランダム';
-            shuffleBtn.disabled = isConfirmed;
-            shuffleBtn.onclick = () => {
-                if (isConfirmed) return;
-                // Fisher-Yates
-                for (let i = this.turnOrder.length - 1; i > 0; i--) {
-                    const j = Math.floor(Math.random() * (i + 1));
-                    [this.turnOrder[i], this.turnOrder[j]] = [this.turnOrder[j], this.turnOrder[i]];
-                }
-                renderList();
-            };
-            funcBtnContainer.appendChild(shuffleBtn);
-
-            // Confirm Button
-            const confirmBtn = document.createElement('button');
-            confirmBtn.type = 'button';
-            confirmBtn.className = 'tos-ok';
-
-            if (isConfirmed) {
-                confirmBtn.disabled = true;
-                confirmBtn.textContent = '確定済み';
-            } else {
-                confirmBtn.innerHTML = '順番を確定する';
-                // 下に固定した進行ボタンの裏に隠れていたら、見える所まで画面を動かす（隠れたままだと押しても反応しない）
-                setTimeout(() => {
-                    const bar = document.querySelector('#host-control-view .studio-bottom-bar');
-                    if (!bar || !confirmBtn.isConnected) return;
-                    const over = confirmBtn.getBoundingClientRect().bottom - bar.getBoundingClientRect().top;
-                    if (over > -8) window.scrollBy({ top: over + 16, behavior: 'smooth' });
-                }, 120);
-            }
-
-            confirmBtn.onclick = () => {
-                isConfirmed = true;
-                this.isTurnOrderConfirmed = true; // State persistence
-                this._enableMainAfterTurnConfirm(); // 確定したらすぐ「第1問 開始」を押せるように（前は1回目が反応しなかった）
-
-                // UI Updates: Lock inputs
-                confirmBtn.disabled = true;
-                confirmBtn.textContent = '確定済み';
-                shuffleBtn.disabled = true;
-
-                // Re-render list to disable up/down buttons
-                renderList();
-
-                // --- FORCE DOM UPDATE FOR MAIN BUTTON ---
-                const exactBtn = document.getElementById('btn-phase-main');
-                if (exactBtn) {
-                    exactBtn.disabled = false;
-                    exactBtn.style.opacity = '1';
-                    exactBtn.style.pointerEvents = 'auto';
-                    exactBtn.style.cursor = 'pointer';
-                    exactBtn.style.filter = 'none';
-                    exactBtn.style.background = ''; // Clear inline that might override class
-                    exactBtn.classList.add('anim-pop-in');
-
-                    // Use .action-next for BLUE color (as requested)
-                    exactBtn.classList.remove('action-ready');
-                    exactBtn.classList.add('action-next');
-
-                    if (btnMain && btnMain !== exactBtn) {
-                        btnMain.disabled = false;
-                        btnMain.classList.remove('action-ready');
-                        btnMain.classList.add('action-next');
-                    }
-                }
-                this.syncMainButton();
-
-                // Sync to Firebase
-                this.turnIndex = 0;
-                this.turnAdvancedThisQ = false;
-                const roomId = App.State.currentRoomId;
-                const turnOrderNames = this.turnOrder.map(id => {
-                    const p = players[id];
-                    return p ? p.name : '---';
-                });
-                window.db.ref(`rooms/${roomId}/status`).update(App.Scenes.st.turnOrder(this.turnOrder, turnOrderNames));
-                App.Ui.showToast("答える順番を確定しました");
-            };
-            funcBtnContainer.appendChild(confirmBtn);
-            container.appendChild(funcBtnContainer);
-        }
-
-        // Override main button to just clean up
+        // 進行ボタン: 決める前は「順番を決める」（だれもいない間は押せない）。1問の再生は参加した順ですぐ始まるので「第◯問 開始」のまま（trial.js）
+        const ok = this.isTurnOrderConfirmed;
+        btnMain.textContent = ok || window.__isTrial ? `第${this.qNo()}問 開始` : solo ? '挑戦する人を決める' : '順番を決める';
+        const can = ok || ids.length > 0;
+        btnMain.disabled = !can;
+        btnMain.style.opacity = can ? '1' : '0.4';
+        btnMain.style.pointerEvents = can ? 'auto' : 'none';
+        btnMain.style.cursor = 'pointer';
+        btnMain.style.filter = 'none';
+        btnMain.classList.remove('action-ready');
+        btnMain.classList.toggle('action-next', can);
         // Check if already wrapped to avoid double-wrapping on re-renders
         if (!btnMain.onclick || !btnMain.onclick.isTurnSetupWrapper) {
             const originalOnClick = btnMain.onclick;
-
             const newHandler = (e) => {
-                // If NOT confirmed, block everything
                 if (!this.isTurnOrderConfirmed) {
-                    if (e) {
-                        e.preventDefault();
-                        if (e.stopImmediatePropagation) e.stopImmediatePropagation();
-                        else e.stopPropagation();
-                    }
+                    if (e && e.preventDefault) { e.preventDefault(); e.stopImmediatePropagation(); }
+                    this.openTurnSetup();
                     return;
                 }
-
-                // If CONFIRMED, proceed but clean up first
-                console.log("Main Button Clicked: Dismissing Setup");
-
-                // Track dismissal so it doesn't reappear on player update
-                this.turnSetupDismissed = true;
-
-                // Remove setup UI
-                const setupEl = document.getElementById('turn-order-setup');
-                if (setupEl) setupEl.remove();
-
-                // Restore original handler so the NEXT click proceeds as normal
-                btnMain.onclick = originalOnClick;
-
-                // IMPORTANT: Do NOT stop propagation here. 
-                // Let the event bubble to the standard listener (App.Studio.onMainAction).
-                // If originalOnClick exists, call it manually just in case
+                this.turnSetupDismissed = true; // Track dismissal so it doesn't reappear on player update
+                this.dropTurnSetup();
+                btnMain.onclick = originalOnClick; // the NEXT click proceeds as normal
                 if (originalOnClick) originalOnClick(e);
             };
             newHandler.isTurnSetupWrapper = true;
             btnMain.onclick = newHandler;
         }
+        this.syncMainButton();
 
-        // Insert above participant section
-        const participantSection = document.querySelector('.simple-player-section');
-        if (participantSection) {
-            participantSection.parentNode.insertBefore(container, participantSection);
-        } else {
-            btnMain.parentNode.insertBefore(container, btnMain.nextSibling);
+        // 出題の途中（2問目からのソロ挑戦・番組の次のセット）は、ほかにすることがないので自分から開く
+        const L = window.App.HostLobby;
+        if (!ok && ids.length && !(L && L.isBefore()) && !window.__isTrial && !this._tosAsked) { this._tosAsked = true; this.openTurnSetup(); }
+        if (L && L.renderPlayers) L.renderPlayers();
+    },
+    // シートの中身。並べ替えは下書き（_tosDraft）で、「順番を確定」で決まる
+    paintTurnSetup: function () {
+        let box = document.getElementById('turn-order-setup');
+        if (!box) {
+            // 閉じている間は、隠した入れ物に置いておく（.qd-ov を付けたまま隠すと、「窓が出ている」と数えられて PC のキーが効かなくなる）
+            box = document.createElement('div');
+            box.id = 'turn-order-setup';
+            box.className = 'qd-box tos';
+            box.setAttribute('role', 'dialog');
+            box.setAttribute('aria-modal', 'true');
+            const park = document.createElement('div');
+            park.className = 'hidden';
+            park.appendChild(box);
+            document.body.appendChild(park);
         }
+        const solo = (App.Data.currentConfig || {}).mode === 'solo';
+        const players = App.Data.players || {};
+        const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const top = (box.querySelector('.tos-list') || {}).scrollTop || 0;
+        box.setAttribute('aria-label', solo ? '挑戦する人' : '答える順番');
+        box.innerHTML = `<div class="tos-head"><p class="qd-title">${solo ? '挑戦する人' : '答える順番'}</p>${solo ? '' : '<button type="button" class="tos-shuffle">ランダム</button>'}</div>
+            <div id="turn-order-list" class="tos-list"></div>${solo ? '<div class="qd-btns qd-col"><button type="button" class="qd-btn qd-cancel">閉じる</button></div>' : '<div class="qd-btns"><button type="button" class="qd-btn qd-ok tos-ok">順番を確定</button></div>'}`;
+        const list = box.querySelector('.tos-list');
+        if (solo) {
+            Object.keys(players).forEach(pid => {
+                const on = this.isTurnOrderConfirmed && this.turnOrder[0] === pid;
+                const row = document.createElement('div');
+                row.className = 'tos-row tos-pick' + (on ? ' on' : '');
+                row.innerHTML = `<div class="tos-check${on ? ' on' : ''}"></div><div class="tos-name">${esc(players[pid].name || '---')}</div>`;
+                row.onclick = () => this.fixTurnOrder([pid]);
+                list.appendChild(row);
+            });
+            box.querySelector('.qd-cancel').onclick = () => this.closeTurnSetup();
+        } else {
+            const now = this._tosDraft || this.turnOrder;
+            const draw = (ids) => { this._tosDraft = ids; this.paintTurnSetup(); };
+            window.App.RankPick.hbOrderRows(list, now, players, draw);
+            box.querySelector('.tos-shuffle').onclick = () => draw(window.App.RankPick.shuffleIds(now));
+            const okBtn = box.querySelector('.tos-ok');
+            okBtn.disabled = !now.length;
+            okBtn.onclick = () => this.fixTurnOrder(now);
+        }
+        list.scrollTop = top;
+    },
+    openTurnSetup: function () {
+        const box = document.getElementById('turn-order-setup');
+        if (!box || box.closest('.qd-ov')) return;
+        const park = box.parentNode, ov = document.createElement('div');
+        this._tosDraft = null;
+        this.paintTurnSetup();
+        ov.className = 'qd-ov';
+        ov.appendChild(box);
+        park.remove();
+        window.App.Sheet.show(ov, () => this.closeTurnSetup());
+    },
+    closeTurnSetup: function () {
+        if (this.dropTurnSetup(true)) this.paintTurnSetup();
+    },
+    // しまう。もう使わない時（出題が始まった・部屋を離れた）は、隠して置いてある物も消す。しまう窓があったら true
+    dropTurnSetup: function (keep) {
+        const box = document.getElementById('turn-order-setup'), ov = box && box.closest('.qd-ov');
+        this._tosDraft = null;
+        if (!keep) this._tosAsked = false;
+        if (!box) return false;
+        if (ov) { box.id = ''; window.App.Sheet.hide(ov); } else if (!keep) box.parentNode.remove();
+        return !!ov;
+    },
+    // 決めた順番を手元と部屋に
+    saveTurnOrder: function (ids) {
+        this.turnOrder = ids.slice();
+        this.turnIndex = 0;
+        this.turnAdvancedThisQ = false;
+        const players = App.Data.players || {};
+        window.db.ref(`rooms/${App.State.currentRoomId}/status`).update(App.Scenes.st.turnOrder(this.turnOrder, this.turnOrder.map(id => (players[id] || {}).name || '---')));
+    },
+    fixTurnOrder: function (ids) {
+        if (!ids.length) return;
+        this.isTurnOrderConfirmed = true;
+        this.saveTurnOrder(ids);
+        this.closeTurnSetup();
+        this.renderTurnOrderSetup();
     },
 };
 
