@@ -28,6 +28,9 @@ exports.FIX = {
 exports.MORE = [
   ['free 一斉の手書き', 'free', { mode: 'normal' }, { type: 'free_written' }],
   ['free 順番', 'free', { mode: 'turn' }],
+  ['free ソロ', 'free', { mode: 'solo' }],
+  ['free 早押しの手書き', 'free', { mode: 'buzz' }, { type: 'free_written' }],
+  ['card 発表なし', 'card_game', { winnerShow: 'off' }],
   ['free 指名', 'free', { mode: 'nominate' }],
   ['free 得点の画面も', 'free', { winnerShow: 'scores' }],
   ['free 読み上げ', 'free', { readAloud: true }],
@@ -110,7 +113,7 @@ exports.run = async (p, conf, qs, title, shot, max = 40) => {
       if (/^(次の問題へ|最終結果へ|次のセットへ)$/.test(label)) return 'end';
       const ansOf = App.MonitorStage.answersFor(q, conf);
       if (st.bet && !__sm.bet) { __sm.bet = 1; Object.keys(ps).forEach(k => put(`players/${k}/bet`, { q: st.qIndex, v: 1 })); return 'bet'; }
-      const buzz = () => { put('players/s1/buzzTime', { '.sv': 'timestamp' }); put('players/s1/buzzPressAt', { '.sv': 'timestamp' }); return 'buzz'; };
+      const buzz = () => { put('players/s1/buzzTime', { '.sv': 'timestamp' }); put('players/s1/buzzPressAt', { '.sv': 'timestamp' }); if (/written$/.test(q.type || '')) put('players/s1/lastAnswer', ansOf[0]); return 'buzz'; };
       if (W.App.Territory && W.App.Territory.isOn(conf) && st.tp && st.step === 'answering') {
         const T = W.App.Territory, t = T.tp;
         if (t.phase === 'open') { T.askPlayer('s1'); return 'tp:ask'; }
