@@ -107,7 +107,7 @@ const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isM
       const q = { type: 'sort', rp: 'order', q: 'x', c: ['a', 'b', 'c', 'd'], correct: '' };
       const need = window.App.RankPick.needsResult(q);
       const pr = window.App.RankPick.askResult(q, 0);
-      const pickBtn = async (t) => { await new Promise(r => setTimeout(r, 150)); [...document.querySelectorAll('.qd-btn')].find(b => b.textContent.includes(t)).click(); };
+      const pickBtn = async (t) => { await new Promise(r => setTimeout(r, 150)); [...document.querySelectorAll('.qd-ov:not(.sh-out) .qd-btn')].find(b => b.textContent.includes(t)).click(); };
       await pickBtn('c'); await pickBtn('a');
       return `${need}/${await pr}/${q.correct}`;
     });

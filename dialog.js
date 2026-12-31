@@ -242,6 +242,7 @@ window.App.Sheet = {
         const box = o.full ? ov : ov.firstElementChild;
         clearTimeout(ov._shT);
         ov._closing = false;
+        ov.inert = false;
         ov._shClose = close || (() => this.hide(ov));
         ov._shOut = o.full ? !!o.outside : o.outside !== false;
         ov.classList.remove('sh-out', 'sh-clear', 'sh-keep');
@@ -279,11 +280,13 @@ window.App.Sheet = {
             ov.classList.remove('sh-out', 'sh-clear', 'sh-keep');
             if (ov._shBg !== undefined) { ov.style.backgroundColor = ov._shBg; ov._shBg = undefined; }
             ov._closing = false;
+            ov.inert = false;
         };
         if (this.still()) { end(); return; }
         const box = full ? ov : ov.firstElementChild;
         box.classList.remove('sh-drag');
         void box.offsetHeight;
+        ov.inert = true; // しまっている間は、押す・キーのどちらも受けない
         ov.classList.add('sh-out');
         if (!full) { box.style.transform = ''; ov._shBg = ov.style.backgroundColor; ov.style.backgroundColor = 'rgba(0,0,0,0)'; }
         ov._shT = setTimeout(end, rise ? 240 : 140);
