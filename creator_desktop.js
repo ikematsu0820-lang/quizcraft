@@ -235,6 +235,9 @@ App.CreatorDesktop = {
     // ---------------------------------------------------------
     _thumbT: null,
     thumbSoon: function () {
+        // 「縦 × 横」の数字はモニターの並びなので、モニターの絵と同じ時に合わせ直す（写真・画像を後から入れた時も。スマホも）
+        clearTimeout(this._sizeT);
+        this._sizeT = setTimeout(() => window.App.ItemGrid.sync(), 200);
         if (!this.isDesktop()) return;
         clearTimeout(this._thumbT);
         this._thumbT = setTimeout(() => this.renderThumb(), 200);
