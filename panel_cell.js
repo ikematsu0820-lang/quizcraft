@@ -66,10 +66,10 @@ App.PanelCell = {
         // ルーレット: 段ごとに列の数が違う盤（描き方は roulette.js boardHtml）。左の ×◯ も盤の上で押して直す
         rl: {
             row: '.rle-c', rows: (T) => T.all('#rl-board .rle-c'),
-            faces: () => [{ k: 't', name: '言葉', sel: '.rle-t' }, { k: 'h', name: '当たり', sel: '.rle-t', tap: '.rle-h' }],
+            faces: () => [{ k: 't', name: '言葉', sel: '.rle-t', ok: '.rle-h' }],
             first: () => 't',
             no: (T, r) => `×${r.closest('[data-b]').querySelector('.rle-x').value}`,
-            bad: (r) => r.querySelector('.rle-h').checked, mark: 'is-hit', unit: 'マス',
+            bad: (r) => r.classList.contains('is-hit'), mark: 'is-hit', unit: 'マス',
             heads: (T) => T.all('#rl-board .rle-x'),
             board: (T, cls) => {
                 const R = window.App.Roulette, E = window.App.RouletteEdit, C = window.App.Creator, rows = T.rows();
@@ -81,8 +81,7 @@ App.PanelCell = {
                 });
             },
             done: (T) => {
-                const E = window.App.RouletteEdit, C = window.App.Creator, r = T.rows()[T._i], st = E.state(C);
-                if (r) st.sel = Number(r.dataset.a.split(':')[0]);
+                const E = window.App.RouletteEdit, C = window.App.Creator;
                 E.changed(C, document.getElementById('rank-bet-pick'));
             },
         },
@@ -126,7 +125,7 @@ App.PanelCell = {
             <div class="pc-head"><b></b><span></span><button type="button" class="csp-br" tabindex="-1">改行</button><button type="button" class="pc-done">完了</button></div>
             <div class="pc-faces" role="tablist" aria-label="書く面">${this.faces().map(f => `<button type="button" role="tab" data-face="${f.k}">${f.name}</button>`).join('')}</div>
             <div class="pc-scroll"><div class="pc-board"><div class="pc-cells"></div>
-                <div class="pc-in"><textarea rows="1" class="pc-ta" enterkeyhint="next"></textarea><textarea rows="1" class="pc-ta" enterkeyhint="next"></textarea><button type="button" class="pc-num"></button><button type="button" class="pc-img" aria-label="画像"></button><button type="button" class="pc-gdel" aria-label="このジャンルを消す">×</button></div>
+                <div class="pc-in"><textarea rows="1" class="pc-ta" enterkeyhint="next"></textarea><textarea rows="1" class="pc-ta" enterkeyhint="next"></textarea><button type="button" class="pc-ok">正解</button><button type="button" class="pc-num"></button><button type="button" class="pc-img" aria-label="画像"></button><button type="button" class="pc-gdel" aria-label="このジャンルを消す">×</button></div>
             </div><button type="button" class="pc-add" aria-label="パネルを追加">＋</button></div>`;
         const $ = (s) => ov.querySelector(s);
         this._ov = ov;
@@ -160,6 +159,7 @@ App.PanelCell = {
         $('.pc-faces').addEventListener('click', (e) => { const b = e.target.closest('[data-face]'); if (b) { this._f = b.dataset.face; this.go(this._i); } });
         $('.pc-num').onclick = () => this.numpad();
         $('.pc-img').onclick = () => this.pickImg();
+        $('.pc-ok').onclick = () => { const { f, row } = this.cur(), c = row.querySelector(f.ok); c.checked = !c.checked; c.dispatchEvent(new Event('change', { bubbles: true })); if (window.App.CreatorDraft) window.App.CreatorDraft.saveSoon(); this.paint(); this.place(); };
         $('.pc-add').onclick = () => { PB.addRow(this.list(), { label: '', answer: '', pts: '' }); this.go(this.rows().length - 1); };
         $('.pc-done').onclick = () => this.close();
         if (S && S.lineBreakBtn) S.lineBreakBtn($('.csp-br'), ov, 'textarea[data-q]');
@@ -255,6 +255,9 @@ App.PanelCell = {
         } else ov.querySelector('.pc-cells').innerHTML = rows.map((r, k) => cell(r, k)).join('');
         const img = ov.querySelector('.pc-img'), src = f.img && row ? row[f.img] : null;
         ov.querySelector('.pc-in').hidden = !!f.tap;
+        ov.querySelector('.pc-faces').hidden = this.faces().length < 2;
+        const okb = ov.querySelector('.pc-ok'), okOn = !!(f.ok && row.querySelector(f.ok).checked);
+        okb.hidden = !f.ok; okb.classList.toggle('on', okOn); okb.setAttribute('aria-pressed', okOn);
         img.hidden = !f.img;
         img.innerHTML = src ? `<img src="${src}" alt="">` : window.App.Icons ? window.App.Icons.svg('image') : '';
         ov.querySelector('.pc-gdel').hidden = f.k !== 'g';

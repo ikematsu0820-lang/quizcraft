@@ -21,29 +21,37 @@ App.RouletteEdit = {
         C._rlAns = C._rlOld ? String(q.correct || '') : '';
         C._rl = q && q.rp === 'rl' && q.rlBoard ? this.fromQ(q) : null;
     },
+    // 盤は段の並び: { c: 横（COLS のどれか）, r: 縦, p: [{ x: 倍率, n: 横の何マス分 }], cells: [{ t, h }]（左上から r×c） }。p の n を足すと、いつも c
     fromQ: function (q) {
-        const g = this.RL().grid(q, true), src = this.RL().list(q.rlBoard.b);
-        return { sel: 0, face: 't', blocks: g.blocks.map(b => ({ x: b.x, r: b.rows, c: b.cols, s: !!src[b.i].s, cells: b.cells.map(c => ({ t: c.t, h: c.hit })) })) };
+        return { lines: this.RL().grid(q, true).lines.map(l => ({
+            c: l.cols, r: l.rows, p: l.map(b => ({ x: b.x, n: b.cols })),
+            cells: Array.from({ length: l.rows }, (_, y) => l.flatMap(b => b.cells.slice(y * b.cols, (y + 1) * b.cols))).flat().map(c => ({ t: c.t, h: c.hit })),
+        })), past: [] };
     },
     // 新しい問題: 白紙。2問目からは、前の問題と同じ形と倍率で（言葉は空）
     state: function (C) {
         if (!C._rl) {
             const qs = (window.App.Data.createdQuestions || []).filter(q => this.RL().isGrid(q)), last = qs[qs.length - 1];
-            C._rl = last ? this.fromQ(last) : { sel: 0, face: 't', blocks: this.RL().BLANK.map(([x, r, c]) => ({ x, r, c, s: false, cells: [] })) };
-            C._rl.blocks.forEach(b => { b.cells = []; this.pad(b); });
+            C._rl = last ? this.fromQ(last) : { lines: this.RL().BLANK.map(([x, r, c]) => ({ c, r, p: [{ x, n: c }], cells: [] })), past: [] };
+            C._rl.lines.forEach(l => { l.cells = []; this.pad(l); });
         }
         return C._rl;
     },
-    pad: function (b) { while (b.cells.length < b.r * b.c) b.cells.push({ t: '', h: false }); b.cells.length = b.r * b.c; },
-    used: function (b) { return b.cells.reduce((n, c, k) => (c.t.trim() ? k + 1 : n), 0); },
-    words: function (b) { return b.cells.filter(c => c.t.trim()).length; },
-    hasWords: function (C) { return !!(C && C.currentType === 'sort' && C.rankPick === 'rl' && C._rl && C._rl.blocks.some(b => this.words(b))); },
+    pad: function (l) { while (l.cells.length < l.r * l.c) l.cells.push({ t: '', h: false }); l.cells.length = l.r * l.c; },
+    used: function (l) { return l.cells.reduce((n, c, k) => (c.t.trim() ? k + 1 : n), 0); },
+    words: function (l) { return l.cells.filter(c => c.t.trim()).length; },
+    hasWords: function (C) { return !!(C && C.currentType === 'sort' && C.rankPick === 'rl' && C._rl && C._rl.lines.some(l => this.words(l))); },
+    // 段の中の倍率1つ分のマス（行ごとに n マス）
+    cellsOf: function (l, pi) { const from = l.p.slice(0, pi).reduce((n, p) => n + p.n, 0); return Array.from({ length: l.r }, (_, y) => l.cells.slice(y * l.c + from, y * l.c + from + l.p[pi].n)).flat(); },
+    // 保存する形の番号（段:マス）→ 書いているマス・段・倍率
+    at: function (st, i) { let n = 0; for (const l of st.lines) { if (i < n + l.p.length) return { l, pi: i - n, p: l.p[i - n] }; n += l.p.length; } return null; },
+    cellAt: function (st, id) { const [i, k] = String(id).split(':').map(Number), o = this.at(st, i); return o ? this.cellsOf(o.l, o.pi)[k] : null; },
     toQ: function (C) {
-        const st = this.state(C);
+        const bl = this.state(C).lines.flatMap(l => l.p.map((p, pi) => ({ p, s: pi > 0, r: l.r, cells: this.cellsOf(l, pi) })));
         return {
             rp: 'rl', c: [],
-            rlBoard: { b: st.blocks.map(b => Object.assign({ x: b.x, r: b.r, c: b.c, w: b.cells.map(c => c.t.trim()) }, b.s ? { s: 1 } : {})) },
-            correct: st.blocks.flatMap((b, i) => b.cells.map((c, k) => (c.h && c.t.trim() ? `${i}:${k}` : ''))).filter(Boolean).join(','),
+            rlBoard: { b: bl.map(b => Object.assign({ x: b.p.x, r: b.r, c: b.p.n, w: b.cells.map(c => c.t.trim()) }, b.s ? { s: 1 } : {})) },
+            correct: bl.flatMap((b, i) => b.cells.map((c, k) => (c.h && c.t.trim() ? `${i}:${k}` : ''))).filter(Boolean).join(','),
         };
     },
     // 保存・プレビューに入れる中身（host_creator.js）
@@ -56,50 +64,42 @@ App.RouletteEdit = {
     // ---------------------------------------------------------
     render: function (C, box) {
         if (C._rlOld) { this.renderOld(C, box); return; }
-        const st = this.state(C), I = (n) => window.App.Icons ? window.App.Icons.svg(n, 18) : '', M = this.RL().MAX;
-        const num = (t, id, max) => window.App.ItemGrid.countHtml(t, id, { value: '', max }); // ほかの形式の「縦 × 横」と同じ部品
-        box.innerHTML = `<div class="rle-top"><div class="seg-ctl rle-face" role="radiogroup" aria-label="押した時">${[['t', '言葉'], ['h', '当たり']].map(([k, t]) => `<button type="button" role="radio" data-face="${k}">${t}</button>`).join('')}</div>
-                <div class="pbg-size">${num('段', 'rle-n', M.b)}</div></div>
-            <div class="pbg-size rle-size">${num('縦', 'rle-r', M.r)}<span class="pbg-size-k pbg-size-x">×</span>${num('横', 'rle-c', M.c)}
-                <button type="button" class="rle-cut">分ける</button><button type="button" class="rle-del" aria-label="段を消す">${I('trash')}</button></div>
+        const st = this.state(C), I = (n) => window.App.Icons ? window.App.Icons.svg(n, 18) : '';
+        box.innerHTML = `<div class="rle-top pbg-size">${window.App.ItemGrid.countHtml('段', 'rle-n', { value: '', max: this.RL().MAX.b })}<button type="button" class="rle-undo" aria-label="元に戻す">${I('undo')}</button></div>
             <div id="rl-board"></div>`;
         const $ = (s) => box.querySelector(s), board = $('#rl-board');
         this.paint(C, box);
-        box.querySelectorAll('[data-face]').forEach(b => { b.onclick = () => { st.face = b.dataset.face; this.marks(C, box); }; });
         $('#rle-n').onchange = (e) => this.setCount(C, box, Number(e.target.value) || 1);
-        $('#rle-r').onchange = (e) => this.setSize(C, box, 'r', Number(e.target.value) || 1);
-        $('#rle-c').onchange = (e) => this.setSize(C, box, 'c', Number(e.target.value) || 1);
-        $('.rle-cut').onclick = () => this.cut(C, box);
-        $('.rle-del').onclick = () => this.drop(C, box, st.sel);
-        const cellOf = (el) => { const c = el.closest('.rle-c'); if (!c) return null; const [b, k] = c.dataset.a.split(':').map(Number); return { el: c, b, k, v: st.blocks[b].cells[k] }; };
+        $('.rle-undo').onclick = () => this.undo(C, box);
+        const cellOf = (el) => { const c = el.closest('.rle-c'); return c ? { el: c, v: this.cellAt(st, c.dataset.a) } : null; };
         board.oninput = (e) => {
-            if (e.target.matches('.rle-x')) e.target.style.setProperty('--w', Math.max(1, e.target.value.length));
             const c = cellOf(e.target);
-            if (e.target.matches('.rle-t') && c) {
-                c.v.t = e.target.value.replace(/\n/g, ' ');
-                c.el.querySelector('span').textContent = c.v.t;
-                c.el.classList.toggle('is-empty', !c.v.t.trim());
-                this.marks(C, box);
-                clearTimeout(this._ft); this._ft = setTimeout(() => this.RL().fit(board), 150);
-            }
+            if (!e.target.matches('.rle-t') || !c) return;
+            const id = c.el.dataset.a;
+            if (this._kc !== id) { this.keep(st); this._kc = id; } // 同じマスに書いている間は、書く前の1つだけ残す
+            c.v.t = e.target.value.replace(/\n/g, ' ');
+            c.el.querySelector('span').textContent = c.v.t;
+            c.el.classList.toggle('is-empty', !c.v.t.trim());
+            this.marks(C, box);
+            clearTimeout(this._ft); this._ft = setTimeout(() => this.RL().fit(board), 150);
         };
         board.onchange = (e) => {
             const c = cellOf(e.target);
-            if (e.target.matches('.rle-h') && c) { c.v.h = e.target.checked; this.marks(C, box); }
-            if (e.target.matches('.rle-x')) { const b = st.blocks[Number(e.target.closest('[data-b]').dataset.b)]; if (Number(e.target.value) > 0) b.x = Math.max(window.App.RankPick.RATE.min, this.RL().rate(e.target.value)); e.target.value = b.x; e.target.style.setProperty('--w', String(b.x).length); }
+            if (e.target.matches('.rle-h') && c) { this.keep(st); c.v.h = e.target.checked; this.marks(C, box); }
+            if (e.target.matches('.rle-x')) { const o = this.at(st, Number(e.target.closest('[data-b]').dataset.b)); if (Number(e.target.value) > 0) { this.keep(st); o.p.x = Math.max(window.App.RankPick.RATE.min, this.RL().rate(e.target.value)); } this.changed(C, box); }
         };
-        const select = (e) => { const b = e.target.closest('[data-b]'); if (b && Number(b.dataset.b) !== st.sel) { st.sel = Number(b.dataset.b); this.marks(C, box); } };
-        board.addEventListener('pointerdown', select);
-        board.addEventListener('focusin', select);
         board.onclick = (e) => {
+            const x = e.target.closest('.rle-xb');
+            if (x) { this.openLine(C, box, Number(x.closest('[data-l]').dataset.l)); return; }
             const c = cellOf(e.target);
             if (!c) return;
-            if (st.face === 'h') { const h = c.el.querySelector('.rle-h'); h.checked = !h.checked; h.dispatchEvent(new Event('change', { bubbles: true })); this.save(); } // 印は元の欄を通して付ける（プレビュー・書きかけも同じ道で動く）
+            if (e.target.closest('.rle-ok')) { const h = c.el.querySelector('.rle-h'); h.checked = !h.checked; h.dispatchEvent(new Event('change', { bubbles: true })); this.save(); } // 印は元の欄を通して付ける（プレビュー・書きかけも同じ道で動く）
             else if (this.phone()) window.App.PanelCell.open(c.el);
             else c.el.querySelector('.rle-t').focus();
         };
         // Enter で次のマスへ
         board.onkeydown = (e) => {
+            if (e.target.matches('.rle-xb') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.target.click(); return; }
             if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229 || !e.target.matches('.rle-t')) return;
             e.preventDefault();
             const l = [...board.querySelectorAll('.rle-t')], n = l[l.indexOf(e.target) + 1];
@@ -107,27 +107,34 @@ App.RouletteEdit = {
         };
         this.pasteBtn(C, box);
     },
+    // 元に戻す: 形・倍率・言葉・正解のどれも、1つ前へ
+    keep: function (st) { this._kc = null; const s = JSON.stringify(st.lines); if (st.past[st.past.length - 1] !== s) { st.past.push(s); if (st.past.length > 60) st.past.shift(); } },
+    undo: function (C, box) {
+        const st = this.state(C), now = JSON.stringify(st.lines);
+        let s = st.past.pop();
+        while (s === now) s = st.past.pop();
+        if (s) { st.lines = JSON.parse(s); this.changed(C, box); } else this.marks(C, box);
+    },
     save: function () { if (window.App.CreatorDraft) window.App.CreatorDraft.saveSoon(); },
     // 盤を描く（マスは欄を持つ。PCはその欄に書き、スマホは panel_cell.js がこの欄へ入れる）
     paint: function (C, box) {
-        const board = box.querySelector('#rl-board'), RL = this.RL(), M = window.App.RankPick.RATE;
+        const board = box.querySelector('#rl-board'), RL = this.RL(), st = this.state(C), down = window.App.Icons ? window.App.Icons.svg('chevron', 12) : '';
         if (!board) return;
         board.innerHTML = RL.boardHtml(RL.grid(this.toQ(C), true), {
             cls: 'rlb-edit',
-            cell: (c) => ({ cls: 'rle-c', html: `<span>${this.esc(c.t)}</span><textarea class="rle-t pc-ta" rows="1" aria-label="言葉"${this.phone() ? ' tabindex="-1"' : ''}>${this.esc(c.t)}</textarea><input type="hidden" class="rle-h"${this.state(C).blocks[c.b].cells[c.k].h ? ' checked' : ''}>` }),
-            x: (b) => `<label>×<input type="number" class="rle-x qc-num" style="--w:${String(b.x).length}" value="${b.x}" min="${M.min}" max="${M.max}" step="0.1" inputmode="decimal" aria-label="倍率" data-np-label="倍率" data-np-unit="倍"></label>`,
+            cell: (c) => ({ cls: 'rle-c', html: `<span>${this.esc(c.t)}</span><textarea class="rle-t pc-ta" rows="1" aria-label="言葉"${this.phone() ? ' tabindex="-1"' : ''}>${this.esc(c.t)}</textarea><button type="button" class="rle-ok" tabindex="-1">正解</button><input type="hidden" class="rle-h"${this.cellAt(st, c.id).h ? ' checked' : ''}>` }),
+            x: (b) => `<div class="rle-xb" role="button" tabindex="0" aria-label="×${b.x} の段"><span>×${b.x}</span><i>${down}</i><input type="hidden" class="rle-x" value="${b.x}" step="0.1" min="${window.App.RankPick.RATE.min}" data-np-label="倍率" data-np-unit="倍"></div>`,
+            side: () => `<div class="rle-xb" role="button" tabindex="0" aria-label="この段"><i>${down}</i></div>`,
         });
         this.marks(C, box);
         RL.fitWatch(board);
     },
     // 印だけ合わせる（書いている欄は作り直さない）
     marks: function (C, box) {
-        const st = this.state(C), b = st.blocks[st.sel = Math.max(0, Math.min(st.sel, st.blocks.length - 1))], $ = (s) => box.querySelector(s);
-        box.querySelectorAll('[data-face]').forEach(x => { const on = x.dataset.face === st.face; x.classList.toggle('on', on); x.setAttribute('aria-checked', on); });
-        box.querySelectorAll('#rl-board [data-b]').forEach(x => x.classList.toggle('is-sel', Number(x.dataset.b) === st.sel));
-        box.querySelectorAll('#rl-board .rle-c').forEach(x => { const [i, k] = x.dataset.a.split(':').map(Number), c = st.blocks[i].cells[k]; x.classList.toggle('is-hit', c.h); });
-        $('#rl-board').classList.toggle('is-pick', st.face === 'h');
-        $('#rle-n').value = st.blocks.length; $('#rle-r').value = b.r; $('#rle-c').value = b.c;
+        const st = this.state(C), $ = (s) => box.querySelector(s);
+        box.querySelectorAll('#rl-board .rle-c').forEach(x => { const c = this.cellAt(st, x.dataset.a); x.classList.toggle('is-hit', !!(c && c.h && c.t.trim())); });
+        $('#rle-n').value = st.lines.length;
+        $('.rle-undo').classList.toggle('is-off', !st.past.some(s => s !== JSON.stringify(st.lines)));
     },
     // 形を変えた後: 描き直して、小さなモニターと書きかけも合わせる
     changed: function (C, box) {
@@ -135,49 +142,87 @@ App.RouletteEdit = {
         if (C.applyDesignToPreview) C.applyDesignToPreview();
         this.save();
     },
-    // 縦・横: 言葉のあるマスは消さない（入りきらない分は、もう片方を増やす）
-    setSize: function (C, box, k, v) {
-        const st = this.state(C), b = st.blocks[st.sel], M = this.RL().MAX, need = Math.max(1, this.used(b)), o = k === 'r' ? 'c' : 'r';
-        const n = Math.max(1, Math.min(M[k], v)), other = Math.max(b[o], Math.ceil(need / n));
-        if (other <= M[o]) { b[k] = n; b[o] = other; this.pad(b); }
+    // 縦・横: 言葉のあるマスは消さない（入りきらない分は縦を増やす）。並んだ倍率は同じ割合のまま、割れない時は左の倍率1つに
+    setSize: function (C, box, l, k, v) {
+        const st = this.state(C), M = this.RL().MAX, need = Math.max(1, this.used(l));
+        if (k === 'r') { v = Math.max(1, Math.min(M.r, v), Math.ceil(need / l.c)); if (v === l.r) return; this.keep(st); l.r = v; }
+        else {
+            const r = Math.max(l.r, Math.ceil(need / v));
+            if (v === l.c || r > M.r) return;
+            this.keep(st);
+            const p = l.p.map(x => ({ x: x.x, n: x.n * v / l.c }));
+            l.p = p.every(x => Number.isInteger(x.n)) ? p : [{ x: l.p[0].x, n: v }];
+            l.c = v; l.r = r;
+        }
+        this.pad(l);
         this.changed(C, box);
     },
     // 次の段の倍率の見当
     nextX: function (x) { return [2, 3, 5, 10, 20, 30, 50, 100].find(n => n > x) || Math.min(window.App.RankPick.RATE.max, x * 2); },
     setCount: async function (C, box, v) {
-        const st = this.state(C), n = Math.max(1, Math.min(this.RL().MAX.b, v));
-        while (st.blocks.length < n) {
-            const last = st.blocks[st.blocks.length - 1], b = { x: this.nextX(last.x), r: 1, c: last.s ? 4 : last.c, s: false, cells: [] };
-            this.pad(b); st.blocks.push(b); st.sel = st.blocks.length - 1;
+        const st = this.state(C), n = Math.max(1, Math.min(this.RL().MAX.b, v)), lost = st.lines.slice(n);
+        if (n === st.lines.length || (lost.length && !(await this.okToDrop(lost)))) { this.marks(C, box); return; }
+        this.keep(st);
+        while (st.lines.length < n) {
+            const last = st.lines[st.lines.length - 1], l = { c: last.c, r: 1, p: [{ x: this.nextX(Math.max(...last.p.map(p => p.x))), n: last.c }], cells: [] };
+            this.pad(l); st.lines.push(l);
         }
-        const lost = st.blocks.slice(n);
-        if (lost.length && await this.okToDrop(lost)) st.blocks.length = n;
+        st.lines.length = n;
         this.changed(C, box);
     },
     okToDrop: async function (list) {
-        const n = list.reduce((s, b) => s + this.words(b), 0);
+        const n = list.reduce((s, l) => s + this.words(l), 0);
         return !n || await window.App.Dialog.confirm(`言葉 ${n}個も消えます`, { ok: '段を消す', danger: true });
     },
-    drop: async function (C, box, i) {
-        const st = this.state(C), b = st.blocks[i];
-        if (st.blocks.length < 2 || !(await this.okToDrop([b]))) return;
-        if (!b.s && st.blocks[i + 1] && st.blocks[i + 1].s) st.blocks[i + 1].s = false; // 横に並ぶ段の先頭を消した時は、次が先頭に
-        st.blocks.splice(i, 1);
-        st.sel = Math.max(0, i - 1);
+    // 倍率の境目: 縦の線を押すと左右2つの倍率に分かれ、もう一度押すと1つに戻る（マスの幅も言葉の場所も変わらない）
+    cutAt: function (C, box, l, col) {
+        this.keep(this.state(C));
+        let from = 0;
+        for (let i = 0; i < l.p.length; i++) {
+            const p = l.p[i];
+            if (from === col) { l.p[i - 1].n += p.n; l.p.splice(i, 1); break; }
+            if (col < from + p.n) { l.p.splice(i, 1, { x: p.x, n: col - from }, { x: this.nextX(p.x), n: from + p.n - col }); break; }
+            from += p.n;
+        }
         this.changed(C, box);
     },
-    // 1つの段を、左右2つの倍率に（列ごと分けるので、言葉の場所は変わらない）
-    cut: function (C, box) {
-        const st = this.state(C), b = st.blocks[st.sel];
-        if (st.blocks.length >= this.RL().MAX.b) return;
-        const L = Math.ceil(b.c / 2), w = b.c, R = Math.max(1, w - L);
-        const part = (from, n) => Array.from({ length: b.r * n }, (_, k) => b.cells[Math.floor(k / n) * w + from + k % n]);
-        const right = { x: this.nextX(b.x), r: b.r, c: R, s: true, cells: w > 1 ? part(L, R) : [] };
-        b.cells = part(0, L); b.c = L;
-        this.pad(right);
-        st.blocks.splice(st.sel + 1, 0, right);
-        st.sel++;
-        this.changed(C, box);
+    // 段の設定（左の × を押した時）: その段の形・倍率はここだけで決める
+    openLine: function (C, box, n) {
+        const st = this.state(C), RL = this.RL(), RP = window.App.RulePanel, ov = document.createElement('div');
+        ov.className = 'qd-ov rle-ov';
+        ov.innerHTML = `<div class="qd-box rle-sheet" role="dialog" aria-modal="true" aria-label="段"><div class="rle-strip"></div>
+            <div class="rle-row"><span>横</span><div class="rle-cols" role="radiogroup" aria-label="横">${RL.COLS.map(c => `<button type="button" role="radio" data-c="${c}"><i>${'<b></b>'.repeat(c)}</i>${c}</button>`).join('')}</div></div>
+            <div class="rle-row"><span>縦</span>${RP.num('rle-r', '', '', { min: 1, max: RL.MAX.r, cls: 'qc-num' })}</div>
+            <div class="rle-foot"><button type="button" class="rle-del">段を消す</button><button type="button" class="rle-done">完了</button></div></div>`;
+        const $ = (s) => ov.querySelector(s), line = () => st.lines[n];
+        const paint = () => {
+            const l = line(), g = RL.grid(this.toQ(C), true).lines[n], cuts = new Set();
+            l.p.reduce((s, p) => { cuts.add(s); return s + p.n; }, 0);
+            $('.rle-strip').innerHTML = `<div class="rlb rlb-edit"><div class="rle-cells" style="--c:${l.c}">${l.cells.map((c, k) => { const y = Math.floor(k / l.c), o = g.flatMap(b => b.cells.slice(y * b.cols, (y + 1) * b.cols))[k % l.c]; return `<div class="rlb-c ${o.red ? 'is-r' : 'is-k'}"><span>${this.esc(c.t)}</span></div>`; }).join('')}</div>
+                <div class="rle-xs" style="--c:${l.c}">${l.p.map((p, i) => `<label class="rlb-x" style="--n:${p.n}">×<input type="number" class="qc-num rle-xn" data-i="${i}" style="--w:${String(p.x).length}" value="${p.x}" min="${window.App.RankPick.RATE.min}" max="${window.App.RankPick.RATE.max}" step="0.1" inputmode="decimal" aria-label="倍率" data-np-label="倍率" data-np-unit="倍"></label>`).join('')}</div>
+                <div class="rle-cuts" style="--c:${l.c}">${Array.from({ length: l.c - 1 }, (_, i) => `<button type="button" data-cut="${i + 1}" class="${cuts.has(i + 1) ? 'on' : ''}" style="--k:${i + 1}" aria-label="${cuts.has(i + 1) ? '倍率をつなぐ' : '倍率を分ける'}"></button>`).join('')}</div></div>`;
+            ov.querySelectorAll('[data-c]').forEach(b => { const on = Number(b.dataset.c) === l.c; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
+            $('#rle-r').value = l.r;
+            $('.rle-del').hidden = st.lines.length < 2;
+            RL.fit($('.rle-strip'));
+        };
+        ov.onclick = async (e) => {
+            const b = e.target.closest('button');
+            if (!b) return;
+            if (b.dataset.c) this.setSize(C, box, line(), 'c', Number(b.dataset.c));
+            else if (b.dataset.cut) this.cutAt(C, box, line(), Number(b.dataset.cut));
+            else if (b.matches('.rle-done')) { window.App.Sheet.hide(ov); return; }
+            else if (b.matches('.rle-del')) { if (await this.okToDrop([line()])) { this.keep(st); st.lines.splice(n, 1); this.changed(C, box); window.App.Sheet.hide(ov); } return; }
+            else return;
+            paint();
+        };
+        ov.onchange = (e) => {
+            if (e.target.id === 'rle-r') this.setSize(C, box, line(), 'r', Number(e.target.value) || 1);
+            if (e.target.matches('.rle-xn')) { if (Number(e.target.value) > 0) { this.keep(st); line().p[Number(e.target.dataset.i)].x = Math.max(window.App.RankPick.RATE.min, RL.rate(e.target.value)); } this.changed(C, box); }
+            paint();
+        };
+        window.App.Sheet.show(ov, () => window.App.Sheet.hide(ov));
+        paint();
     },
 
     // ---------------------------------------------------------
@@ -197,8 +242,8 @@ App.RouletteEdit = {
             for (let i = 0; i < parts.length; i += this.RL().MAX.c) out[out.length - 1].rows.push(parts.slice(i, i + this.RL().MAX.c));
         });
         return out.filter(b => b.rows.length).slice(0, this.RL().MAX.b).map(b => {
-            const c = Math.max(...b.rows.map(r => r.length));
-            return { x: b.x, r: b.rows.length, c, s: false, cells: b.rows.flatMap(r => Array.from({ length: c }, (_, k) => ({ t: r[k] || '', h: false }))) };
+            const w = Math.max(...b.rows.map(r => r.length)), c = this.RL().COLS.find(n => n >= w);
+            return { c, r: b.rows.length, p: [{ x: b.x, n: c }], cells: b.rows.flatMap(r => Array.from({ length: c }, (_, k) => ({ t: r[k] || '', h: false }))) };
         });
     },
     pasteBtn: function (C, box) {
@@ -232,12 +277,10 @@ App.RouletteEdit = {
         ov.querySelector('#pb-paste-ok').onclick = () => {
             const list = read(), st = this.state(C);
             if (!list.length) return;
-            const all = ov.querySelector('#pb-paste-replace').checked ? list : st.blocks.filter(b => this.words(b)).concat(list);
-            if (all[0]) all[0].s = false;
-            st.blocks = all.slice(0, this.RL().MAX.b);
-            st.sel = 0;
+            this.keep(st);
+            st.lines = (ov.querySelector('#pb-paste-replace').checked ? list : st.lines.filter(l => this.words(l)).concat(list)).slice(0, this.RL().MAX.b);
             this.changed(C, box);
-            window.App.Ui.showToast(`${st.blocks.reduce((n, b) => n + this.words(b), 0)}マスの盤になりました`);
+            window.App.Ui.showToast(`${st.lines.reduce((n, l) => n + this.words(l), 0)}マスの盤になりました`);
             PB.dropPaste();
             close();
         };
