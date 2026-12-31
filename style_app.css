@@ -597,7 +597,7 @@ body.qc-auth-wait::after { content: '読み込み中'; position: fixed; left: 0;
 /* ######## 4. メニューと形式選び（2026-12-05 作り直し。HTMLに直接書いた形に当てる） ######## */
 .qc-page .view-header h3 #dashboard-show-id { color: var(--qc-sub); font-weight: 400; font-size: var(--fs-sm); }
 
-/* メニュー: 大きい2つが主役。スマホは縦、PCは横に並べる */
+/* メニュー: 大きい2つが主役（同じ色。1つだけ金にすると誘導になる 2027-01-01 持ち主）。スマホは縦、PCは横に並べる */
 .qc-menu { display: flex; flex-direction: column; gap: 12px; text-align: center; }
 .qc-menu > * { flex: none; }
 .qc-menu-main { display: grid; grid-template-columns: 1fr; gap: 12px; }
@@ -609,9 +609,6 @@ body.qc-auth-wait::after { content: '読み込み中'; position: fixed; left: 0;
 }
 .qc-menu-big .ic { color: var(--qc-accent); }
 .qc-menu-big:hover { background: var(--qc-s2); }
-#menu-btn-create { background: var(--qc-accent); color: var(--qc-accent-ink); }
-#menu-btn-create .ic { color: var(--qc-accent-ink); }
-#menu-btn-create:hover { background: #d6b25e; }
 .qc-menu-sub { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 8px; }
 .qc-menu-sub .qc-row-btn { background: var(--qc-s1) !important; border: none !important; box-shadow: none !important; color: var(--qc-text) !important; gap: 10px; }
 .qc-menu-sub .qc-row-btn .ic { color: var(--qc-sub); }

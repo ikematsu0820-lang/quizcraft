@@ -42,7 +42,21 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     await p.screenshot({ path: `${OUT}/one-gold-${W}-folder.png` });
     await p.evaluate(() => { document.querySelector('.sp-pick').click(); document.querySelector('#dash-set-list .dash-list-item').click(); });
     await p.waitForTimeout(200);
-    return `${W} フォルダ=${bar} 選択=${(await row(p, '#sp-bar button')).replace(/^\d+つ/, '')}`; // 下のボタンの数は変わってもよい
+    const pick = (await row(p, '#sp-bar button')).replace(/^\d+つ/, ''); // 下のボタンの数は変わってもよい
+    // セットのメニュー・みんなのセット・メニューの大きな2つ
+    await p.evaluate(() => { document.querySelector('.sp-pick').click(); document.querySelector('#dash-set-list .dash-list-item').click(); }); await p.waitForTimeout(500);
+    const menu = await row(p, '#item-menu-modal .im-box button:not(.im-close, .im-danger)');
+    await p.screenshot({ path: `${OUT}/one-gold-${W}-set.png` });
+    await out(p);
+    await p.evaluate(() => { const S = window.App.PublicSets; S._items = { x: { id: 'x', title: '年末クイズ', qCount: 20, author: 'まさき', auto: true, typeCat: 'choice', allowCopy: true } }; S.openMenu('x'); }); await p.waitForTimeout(500);
+    const pub = await row(p, '#item-menu-modal .im-box button:not(.im-close)');
+    await p.screenshot({ path: `${OUT}/one-gold-${W}-pub.png` });
+    await out(p);
+    await p.evaluate(() => window.App.Dashboard.enter()); await p.waitForTimeout(400);
+    const top = await row(p, '.qc-menu-big');
+    await p.screenshot({ path: `${OUT}/one-gold-${W}-menu.png` });
+    const s = (v) => v.replace(/^\d+つ/, '');
+    return `${W} フォルダ=${bar} 選択=${pick} メニュー=${top} セット=${s(menu)} みんな=${s(pub)}`;
   };
   const host = async () => {
     const p = await open(390, 844);

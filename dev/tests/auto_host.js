@@ -24,6 +24,9 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await p.evaluate((room) => window.__fakeDb.ref(`rooms/${room}/players/bot`).set({ name: 'はなこ', isAlive: true, periodScore: 0 }), room);
   await p.waitForTimeout(600);
   console.log('lobby:', await p.evaluate(() => document.getElementById('auto-host-view')?.innerText.replace(/\s+/g, ' ')));
+  // 始めた人の端末が進行を動かすので、始める前に一言だけ出す（2027-01-01 持ち主 はい）。長い文にはしない
+  const note = await p.evaluate(() => document.querySelector('.ah-note')?.textContent || '');
+  if (!/進行中は開いたまま$/.test(note) || note.length > 20) console.log('ERR 待合室の一言', note);
   await p.screenshot({ path: `${OUT}/auto-lobby.png` });
   await p.fill('#ah-name', 'たろう');
   await p.click('.ah-go');
