@@ -1,0 +1,63 @@
+node:internal/process/promises:391
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('.hc-judge-ng')
+    - locator resolved to <button type="button" aria-label="不正解" class="hc-judge-ng">✕</button>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <div class="qd-ov sh-rise sh-ov">…</div> intercepts pointer events
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <div class="qd-ov sh-rise sh-ov">…</div> intercepts pointer events
+    - retrying click action
+      - waiting 100ms
+    58 × waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <div class="qd-ov sh-rise sh-ov">…</div> intercepts pointer events
+     - retrying click action
+       - waiting 500ms
+
+    at /home/runner/work/quizcraft/quizcraft/dev/tests/judge_early.js:26:13
+    at async /home/runner/work/quizcraft/quizcraft/dev/tests/judge_early.js:10:16 {
+  log: [
+    "  - waiting for locator('.hc-judge-ng')",
+    '    - locator resolved to <button type="button" aria-label="不正解" class="hc-judge-ng">✕</button>',
+    '  - attempting click action',
+    '    2 × waiting for element to be visible, enabled and stable',
+    '      - element is visible, enabled and stable',
+    '      - scrolling into view if needed',
+    '      - done scrolling',
+    '      - <div class="qd-ov sh-rise sh-ov">…</div> intercepts pointer events',
+    '    - retrying click action',
+    '    - waiting 20ms',
+    '    2 × waiting for element to be visible, enabled and stable',
+    '      - element is visible, enabled and stable',
+    '      - scrolling into view if needed',
+    '      - done scrolling',
+    '      - <div class="qd-ov sh-rise sh-ov">…</div> intercepts pointer events',
+    '    - retrying click action',
+    '      - waiting 100ms',
+    '    58 × waiting for element to be visible, enabled and stable',
+    '       - element is visible, enabled and stable',
+    '       - scrolling into view if needed',
+    '       - done scrolling',
+    '       - <div class="qd-ov sh-rise sh-ov">…</div> intercepts pointer events',
+    '     - retrying click action',
+    '       - waiting 500ms'
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v20.20.2
