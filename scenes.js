@@ -314,7 +314,7 @@ App.Scenes = {
             if (n === 4) add('result', S.winnersName(q, conf), all ? 'answered' : 'judged', { timer: null, ...S.st.open({ ...c, names, done: order.includes(5) && order.indexOf(5) < order.indexOf(4) }) });
             if (n === 5) {
                 const steps = S.rankSteps(q, conf), auto = all && S.autoJudge(q, conf); // 順番・指名は、答えた時に判定済み
-                const gains = auto ? null : wins.map(w => ({ n: w.name, g: w.lastGain || 0 }));
+                const gains = auto || conf.mode === 'solo' ? null : wins.map(w => ({ n: w.name, g: w.lastGain || 0 }));
                 const hints = !auto && room.revealedMulti ? names.map(nm => ({ n: nm, h: (q.c || []).length })) : null;
                 const make = (shown) => ({ timer: null, ...S.st.answer({ ...c, shown, winners: auto ? null : names, gains, hints }) });
                 const judged = auto ? o.judged() : {};

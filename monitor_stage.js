@@ -46,7 +46,7 @@ App.MonitorStage = {
         else rows.filter(x => x.win).forEach((x, i) => { x.pts = RE.correctPoints(conf, q, { rank: i, ms: x.ms, streak: 1, bet: App.Scenes.betting(conf, [q]) ? 1 : 0, pos: 0, hint: (q.c || []).length, nearRank: i, nearDiff: 0, exact: true }); });
         rows.forEach(({ p, win, pts = 0 }) => Object.assign(p, {
             // パネルは1問の中で何度も答えるので、結果は付かない（panel_board.js pbJudge）
-            ...(App.Scenes.isPanel(q) ? { lastAnswer: null } : { lastResult: win ? 'win' : 'lose', lastGain: pts > 0 ? pts : null, lastLoss: pts < 0 ? -pts : null }),
+            ...(App.Scenes.isPanel(q) ? { lastAnswer: null } : { lastResult: win ? 'win' : 'lose', lastGain: pts > 0 && conf.mode !== 'solo' ? pts : null, lastLoss: pts < 0 ? -pts : null }),
             periodScore: p.periodScore + pts, totalScore: p.totalScore + pts,
         }));
         return { players: out, rows, payout };
