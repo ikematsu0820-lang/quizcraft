@@ -1360,7 +1360,8 @@ body.cs-popping { overflow: hidden; }
 .cs-newbar .cs-new { flex: 1 1 calc(100% - 104px); }
 .cs-newbar .cs-barpaste { flex: 1 0 calc(50% - 4px); }
 .cs-newbar .cs-barpaste.hidden { display: none; }
-.cs-send { display: none; }
+/* 「別のセットへ」は送り先を選ぶだけなので、横のボタンと同じ灰色。金は最後の「コピー」「移動」だけ（保存したセット・スマホとPCの問題一覧で同じ。2027-01-01 持ち主「黄色くなってるのが良くない」） */
+.cs-send { display: none; background: var(--qc-s2); color: var(--qc-text); }
 /* 選んでいる間: 上は「◯問・やめる」、下は「別のセットへ」だけ。削除・並べ替え・丸いボタンは出さない */
 .cs-pickno { display: none; }
 #cs-screen.cs-picking .cs-title { display: none; }
@@ -1384,7 +1385,7 @@ body.cs-popping { overflow: hidden; }
 .cp-pick.hidden, .cp-send.hidden, #sm-pc-btn.hidden { display: none; }
 #cp-left.cp-picking :is(#cp-new-btn, #cp-bulk-btn, #sm-pc-btn, .cm-handle, .cm-qdel, #cp-undo) { display: none; }
 #cp-left.cp-picking .cp-qrow { cursor: pointer; }
-.cp-send { width: 100%; min-height: 44px; margin-top: 8px; border: none; border-radius: var(--r-ctl, 8px); background: var(--qc-accent); color: var(--qc-accent-ink); font: 500 var(--fs-sm) var(--cs-body); cursor: pointer; }
+.cp-send { width: 100%; min-height: 44px; margin-top: 8px; border: none; border-radius: var(--r-ctl, 8px); background: var(--qc-s2); color: var(--qc-text); font: 500 var(--fs-sm) var(--cs-body); cursor: pointer; }
 /* セットの選び方（他セットから追加・別のセットへ）: 番組のセット選びと同じ1列の行（dialog.js の .qd-opt）。
    送り先の 写す／移す は下に止めて、長い一覧でも見える。選んだ行は帯の上に来るよう余白を取る */
 #sm-overlay .sm-list { margin: 0 -10px; }
@@ -1423,7 +1424,6 @@ body.cs-popping { overflow: hidden; }
 #saved-items-view .ss-dot.sp-no { visibility: hidden; }
 #sp-bar { flex: none; display: flex; gap: 8px; margin: 0 var(--view-pad); padding: 10px 0 max(12px, env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--qc-s2); }
 #sp-bar > * { flex: 1 1 0; min-width: 0; min-height: 48px; display: grid; place-items: center; border: none; border-radius: var(--r-ctl, 8px); background: var(--qc-s2); color: var(--qc-text); font: 500 var(--fs-md) var(--cs-body); cursor: pointer; }
-#sp-bar .sp-go { background: var(--qc-accent); color: var(--qc-accent-ink); }
 #sp-bar .sp-why { background: none; color: var(--qc-sub); font-weight: 400; font-size: var(--fs-sm); cursor: default; }
 #sp-bar.sp-0 > * { visibility: hidden; }
 /* 写す先の一番上の「新しいセット」・下のボタンの場所は開いた時から空けておく */
