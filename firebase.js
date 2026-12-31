@@ -26,24 +26,20 @@ if (QC_IS_DEV) {
             Storage.prototype[m] = function (k, ...rest) { return orig.call(this, P + k, ...rest); };
         });
     } catch (e) { /* 保存が使えない環境 */ }
-    // 開発用（テスト版）と、ひと目で分かる印: 画面のふちを紫で囲み、上のまん中に札。タブの名前の頭にも付ける
-    //   どれも押せない飾り（下のボタンなどの邪魔をしない）
+    // 開発用（テスト版）と、ひと目で分かる印: 右上の角の小さな札と、タブの名前の頭の【テスト版】（2026-12-31 持ち主。前は画面を囲む紫の枠と左のふちの札）
+    //   札はここ1か所だけで作り、画面ごとに足さない。押せない飾り（下のボタンの邪魔をしない）
+    //   右のふちの11pxに縦書きで収める — 横書きだと司会者の「…」とリハーサルの「閉じる」にかかる。どの画面でも重ならないことは dev/tests/dev_badge.js が見張る
     document.title = '【テスト版】' + document.title;
     document.addEventListener('DOMContentLoaded', () => {
         // お試し・モニターの埋め込みなど、画面の中に入った画面には出さない（外の画面に1つだけ）
         let inner = false;
         try { inner = window.self !== window.top; } catch (e) { inner = true; }
         if (inner) return;
-        const frame = document.createElement('div');
-        frame.id = 'qc-dev-frame';
-        frame.style.cssText = 'position:fixed;inset:0;z-index:2147483000;pointer-events:none;box-shadow:inset 0 0 0 3px #a855f7;';
-        const tab = document.createElement('div');
-        tab.id = 'qc-dev-tab';
-        tab.textContent = firebaseConfigDev ? 'テスト版' : 'テスト版（データベース未設定）'; // 縦書きで短く
-        // 札は左のふちに縦書きで（上のまん中だと、見出しや「第1問」の帯に重なった 2026-12-22 夜）
-        tab.style.cssText = 'position:fixed;top:50%;left:0;transform:translateY(-50%);z-index:2147483001;pointer-events:none;padding:10px 1px 10px 2px;border-radius:0 8px 8px 0;background:#a855f7;color:#fff;font:800 10px/1.2 sans-serif;letter-spacing:0.1em;writing-mode:vertical-rl;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,0.4);';
-        document.body.appendChild(frame);
-        document.body.appendChild(tab);
+        const tag = document.createElement('div');
+        tag.id = 'qc-dev-badge';
+        tag.textContent = firebaseConfigDev ? 'テスト版' : 'テスト版（データベース未設定）';
+        tag.style.cssText = 'position:fixed;top:0;right:0;z-index:2147483001;pointer-events:none;box-sizing:border-box;width:11px;padding:3px 0 4px;border-radius:0 0 0 6px;background:#a855f7;color:#fff;font:800 10px/11px "Noto Sans JP","Noto Sans CJK JP",sans-serif;letter-spacing:0;writing-mode:vertical-rl;white-space:nowrap;';
+        document.body.appendChild(tag);
     });
 }
 
