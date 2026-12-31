@@ -776,4 +776,220 @@
     <script>qcHost("rule_card.js?v=1")</script>
     <script>qcHost("host_lobby.js?v=28")</script>
     <script>qcHost("monitor_stage.js?v=5")</script>
+    <script>qcHost("trial.js?v=31")</script>
+    <script src="reveal.js?v=44"></script>
+    <script src="stage_boxes.js?v=1"></script>
+    <script src="territory.js?v=22"></script>
+    <script src="item_image.js?v=15"></script>
+    <script src="panel_board.js?v=120"></script>
+    <script>qcHost("card_grid.js?v=2")</script>
+    <script>qcHost("item_grid.js?v=2")</script>
+    <script>qcHost("panel_cell.js?v=4")</script>
+    <script>qcHost("card_rules.js?v=6")</script>
+    <script src="rank_pick.js?v=47"></script>
+    <script src="keiba_board.js?v=5"></script>
+    <script src="roulette.js?v=5"></script>
+    <script>qcHost("public_sets.js?v=9")</script>
+    <script>qcHost("auto_host.js?v=7")</script>
+    <script>qcHost("slide_flow.js?v=8")</script>
+    <script>qcHost("creator_desktop.js?v=47")</script>
+
+
+    <!-- Edit Menu Modal -->
+    <div id="edit-menu-modal" class="design-modal-overlay hidden">
+        <div class="design-modal-content" style="max-width: 500px;">
+            <h3 class="modal-title">編集メニュー</h3>
+            <div id="edit-menu-set-title" style="text-align:center; color:#0ff; margin-bottom:20px; font-size:1.1em;">
+            </div>
+            <div class="design-modal-body">
+                <div style="display:flex; flex-direction:column; gap:12px;">
+                    <button id="edit-menu-questions" class="btn-block btn-primary"
+                        style="padding:15px; font-size:1.1em;">
+                        問題作成
+                    </button>
+                    <button id="edit-menu-rules" class="btn-block btn-info" style="padding:15px; font-size:1.1em;">
+                        ルール設定
+                    </button>
+                    <button id="edit-menu-design" class="btn-block btn-success" style="padding:15px; font-size:1.1em;">
+                        問題デザイン
+                    </button>
+
+                </div>
+            </div>
+            <div class="modal-close-action">
+                <button id="edit-menu-close" class="btn-block btn-dark">閉じる</button>
+            </div>
+        </div>
+    </div>
+    <script>
+    // 一度読んだファイルを端末にしまっておく（sw.js。電波が弱くても画面が崩れないように）
+    if ('serviceWorker' in navigator && location.protocol === 'https:') {
+        window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+    }
+    </script>
+</body>
+
+</html>
+<div id="modal-prod-title" class="design-modal-overlay hidden"
+    onclick="if(event.target===this)this.classList.add('hidden')">
+    <div class="design-modal-content" style="max-width:360px; padding:15px;">
+        <h3 class="modal-title" style="font-size:14px; margin-bottom:10px;">タイトル画面設定</h3>
+        <div class="design-modal-body" style="font-size:12px;">
+            <div class="config-group" style="margin-bottom:8px;">
+                <label class="config-label" style="font-size:11px; margin-bottom:3px;">表示するタイトル名</label>
+                <input type="text" id="design-title-text-value" class="btn-block"
+                    style="padding:6px 8px; font-size:12px;" placeholder="例: プレビュー用タイトル">
+            </div>
+            <div class="color-row" style="padding:6px 0;">
+                <label style="font-size:12px;">背景色</label>
+                <div class="color-picker-wrapper">
+                    <input type="color" id="prod-title-bg-color" class="color-picker-full" value="#000000">
+                    <label class="text-xs ml-5" style="display:inline-flex; align-items:center; font-size:11px;"><input
+                            type="checkbox" id="prod-title-bg-color-transparent" style="margin-right:3px;"> 色なし</label>
+                </div>
+            </div>
+            <div class="color-row" style="padding:6px 0;">
+                <label style="font-size:12px;">文字色</label>
+                <div class="color-picker-wrapper">
+                    <input type="color" id="prod-title-text-color" class="color-picker-full" value="#ffd700">
+                    <label class="text-xs ml-5" style="display:inline-flex; align-items:center; font-size:11px;"><input
+                            type="checkbox" id="prod-title-text-color-transparent" style="margin-right:3px;">
+                        色なし</label>
+                </div>
+            </div>
+            <div class="config-group" style="margin-bottom:8px;">
+                <label class="config-label" style="font-size:11px; margin-bottom:3px;">フォント</label>
+                <select id="prod-title-font" class="btn-block" style="padding:6px 8px; font-size:12px;">
+                    <option value="sans-serif">Sans-serif (標準)</option>
+                    <option value="serif">Serif (明朝)</option>
+                    <option value="monospace">Monospace (等幅)</option>
+                </select>
+            </div>
+            <div class="config-group" style="margin-bottom:8px;">
+                <label class="config-label" style="font-size:11px; margin-bottom:3px;">文字サイズ</label>
+                <input type="text" id="prod-title-size" class="btn-block" style="padding:6px 8px; font-size:12px;"
+                    value="" placeholder="120px">
+            </div>
+            <div class="config-group" style="margin-bottom:8px;">
+                <label class="config-label" style="font-size:11px; margin-bottom:3px;">モーション</label>
+                <select id="prod-title-animation" class="btn-block" style="padding:6px 8px; font-size:12px;">
+                    <option value="fade">フェード</option>
+                    <option value="slide">スライド</option>
+                    <option value="pop">ポップ</option>
+                </select>
+            </div>
+        </div>
+        <div class="modal-close-action" style="margin-top:10px;">
+            <button class="btn-block btn-dark modal-close-btn" style="padding:8px; font-size:13px;"
+                onclick="document.getElementById('modal-prod-title').classList.add('hidden')">閉じる</button>
+        </div>
+    </div>
+</div>
+
+<div id="modal-prod-qnum" class="design-modal-overlay hidden"
+    onclick="if(event.target===this)this.classList.add('hidden')">
+    <div class="design-modal-content" style="max-width:360px; padding:15px;">
+        <h3 class="modal-title" style="font-size:14px; margin-bottom:10px;">問題番号設定</h3>
+        <div class="design-modal-body" style="font-size:12px;">
+            <div class="config-group" style="margin-bottom:8px;">
+                <label class="config-label" style="font-size:11px; margin-bottom:3px;">表示するテキスト</label>
+                <input type="text" id="design-qnum-text-value" class="btn-block"
+                    style="padding:6px 8px; font-size:12px;" placeholder="例: 第1問">
+            </div>
+            <div class="color-row" style="padding:6px 0;">
+                <label style="font-size:12px;">背景色</label>
+                <div class="color-picker-wrapper">
+                    <input type="color" id="prod-qnum-bg-color" class="color-picker-full" value="#000000">
+                    <label class="text-xs ml-5" style="display:inline-flex; align-items:center; font-size:11px;"><input
+                            type="checkbox" id="prod-qnum-bg-color-transparent" style="margin-right:3px;"> 色なし</label>
+                </div>
+            </div>
+            <div class="color-row" style="padding:6px 0;">
+                <label style="font-size:12px;">文字色</label>
+                <div class="color-picker-wrapper">
+                    <input type="color" id="prod-qnum-text-color" class="color-picker-full" value="#ffffff">
+                    <label class="text-xs ml-5" style="display:inline-flex; align-items:center; font-size:11px;"><input
+                            type="checkbox" id="prod-qnum-text-color-transparent" style="margin-right:3px;"> 色なし</label>
+                </div>
+            </div>
+            <div class="config-group" style="margin-bottom:8px;">
+                <label class="config-label" style="font-size:11px; margin-bottom:3px;">フォント</label>
+                <select id="prod-qnum-font" class="btn-block" style="padding:6px 8px; font-size:12px;">
+                    <option value="sans-serif">Sans-serif (標準)</option>
+                    <option value="serif">Serif (明朝)</option>
+                    <option value="monospace">Monospace (等幅)</option>
+                </select>
+            </div>
+            <div class="config-group" style="margin-bottom:8px;">
+                <label class="config-label" style="font-size:11px; margin-bottom:3px;">文字サイズ</label>
+                <input type="text" id="prod-qnum-size" class="btn-block" style="padding:6px 8px; font-size:12px;"
+                    placeholder="10vh">
+            </div>
+            <div class="config-group" style="margin-bottom:8px;">
+                <label class="config-label" style="font-size:11px; margin-bottom:3px;">表示位置</label>
+                <select id="prod-qnum-position" class="btn-block" style="padding:6px 8px; font-size:12px;">
+                    <option value="center">中央</option>
+                    <option value="top">上部</option>
+                    <option value="bottom">下部</option>
+                </select>
+            </div>
+            <div class="config-group" style="margin-bottom:8px;">
+                <label class="config-label" style="font-size:11px; margin-bottom:3px;">モーション</label>
+                <select id="prod-qnum-animation" class="btn-block" style="padding:6px 8px; font-size:12px;">
+                    <option value="fade">フェード</option>
+                    <option value="slide">スライド</option>
+                    <option value="pop">ポップ</option>
+                </select>
+            </div>
+        </div>
+        <div class="modal-close-action" style="margin-top:10px;">
+            <button class="btn-block btn-dark modal-close-btn" style="padding:8px; font-size:13px;"
+                onclick="document.getElementById('modal-prod-qnum').classList.add('hidden')">閉じる</button>
+        </div>
+    </div>
+</div>
+
+<div id="modal-prod-ranking" class="design-modal-overlay hidden">
+    <div class="design-modal-content">
+        <h3 class="modal-title">ランキング設定</h3>
+        <div class="design-modal-body">
+            <div class="color-row">
+                <label>背景色</label>
+                <div class="color-picker-wrapper">
+                    <input type="color" id="prod-ranking-bg-color" class="color-picker-full" value="#000000">
+                </div>
+            </div>
+            <div class="color-row">
+                <label>文字色</label>
+                <div class="color-picker-wrapper">
+                    <input type="color" id="prod-ranking-text-color" class="color-picker-full" value="#ffffff">
+                </div>
+            </div>
+            <div class="color-row">
+                <label>アクセント色</label>
+                <div class="color-picker-wrapper">
+                    <input type="color" id="prod-ranking-accent-color" class="color-picker-full">
+                </div>
+            </div>
+            <div class="config-group">
+                <label class="config-label">フォント</label>
+                <select id="prod-ranking-font" class="btn-block">
+                    <option value="sans-serif">Sans-serif (標準)</option>
+                    <option value="serif">Serif (明朝)</option>
+                    <option value="monospace">Monospace (等幅)</option>
+                </select>
+            </div>
+            <div class="config-group">
+                <label class="config-label">モーション</label>
+                <select id="prod-ranking-animation" class="btn-block">
+                    <option value="fade">フェード</option>
+                    <option value="cascade">カスケード</option>
+                    <option value="pop">ポップ</option>
+                </select>
+            </div>
+        </div>
+        <div class="modal-close-action">
+            <button class="btn-block btn-dark modal-close-btn">閉じる</button>
+        </div>
+    </div>
 </div>
