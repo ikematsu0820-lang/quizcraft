@@ -179,7 +179,9 @@ window.App.Viewer = {
         const btn = document.getElementById('viewer-connect-btn');
         if (btn) { btn.disabled = true; btn.textContent = "Connecting..."; }
 
+        const room = this.roomId;
         window.db.ref(`rooms/${this.roomId}`).once('value', snap => {
+            if (this.roomId !== room) return; // 読んでいる間に、別の部屋へ替わった・離れた（monitor_pair.js）
             if (snap.exists()) {
                 // 司会者の画面の中のモニター（同じタブ）では、タブの名前を「モニター」にしない（前はセットを替えると司会者のタブが「モニター TEST-…」になった 2026-12-20）
                 if (window.App.Ui && window.App.Ui.setTabTitle && !window.App.isUnifiedMode) window.App.Ui.setTabTitle('viewer-main-view');
@@ -200,6 +202,17 @@ window.App.Viewer = {
 
     // 映している部屋を替える（monitor_pair.js — 番号でつないだPCのモニター。ページを読み直すと全画面が外れるので、同じ画面のまま）
     switchRoom: function (code) {
+        this._drop();
+        this.connect(code);
+    },
+    // 部屋から離れる（モニターが待つ画面に戻る時）— 終わりの場面と同じに、音と時計を止める
+    leave: function () {
+        this.render({ step: 'host_ended' });
+        this._drop();
+        this.roomId = null;
+        if (window.App.MonitorSound) window.App.MonitorSound.detach();
+    },
+    _drop: function () {
         (this._subs || []).forEach(([ref, cb]) => ref.off('value', cb));
         this._subs = [];
         if (this._lobbyRef) { this._lobbyRef.off('value', this._lobbyCb); this._lobbyRef = null; }
@@ -207,7 +220,6 @@ window.App.Viewer = {
         if (this._rlW) { this._rlW.ref.off('value', this._rlW.cb); this._rlW = null; } // ルーレットの発表（roulette.js renderReveal）
         this._st = null; this._waitSt = null; this._players = {}; this._scoreBoardSt = null;
         this.config = {}; this.questions = [];
-        this.connect(code);
     },
 
     // 背景・ロゴの絵だけを戻す（解答者のスマホの上のモニター用）— まだ届いていない絵は空に

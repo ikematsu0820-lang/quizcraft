@@ -167,7 +167,7 @@ const groups = {
       await run(p, 'set-menu', '保存したセットのメニュー', IM, () => { window.App.Dashboard.openItemMenu('k_s4', 'set'); }, { out: 'out', x: click('.im-close'), esc: 'esc', ...D }, O);
       await run(p, 'folder-pick', 'フォルダに入れる（写真）', QD, () => { window.App.Dashboard.pickFolder('k_s4'); }, { out: 'out', cancel: last('.qd-cancel'), esc: 'esc', ...D }, O);
       await run(p, 'folder-chain', 'メニュー → フォルダに入れる', QD, () => { [...document.querySelectorAll('.im-row')].find(b => /フォルダに入れる/.test(b.textContent)).click(); }, { out: 'out' }, { ...O, before: async (p) => { await p.evaluate(() => { window.App.Dashboard.openItemMenu('k_s4', 'set'); }); await W(p, 700); } });
-      await run(p, 'confirm', '確認（フォルダをなくす）', QD, () => { window.App.Dashboard.removeFolder('2026年年末クイズ›早押し'); }, { cancel: click('.qd-cancel'), out: 'out', esc: 'esc', ...D }, O);
+      await run(p, 'confirm', '確認（フォルダを削除）', QD, () => { window.App.Dashboard.removeFolder('2026年年末クイズ›早押し'); }, { cancel: click('.qd-cancel'), out: 'out', esc: 'esc', ...D }, O);
       if (rm) { await p.context().close(); continue; }
       await run(p, 'folder-move', 'フォルダを移す', QD, () => { window.App.Dashboard.moveFolder('2026年年末クイズ›早押し'); }, { out: 'out' }, O);
       await run(p, 'folder-chain2', 'フォルダに入れる → 新しいフォルダの名前', QD, () => { [...document.querySelectorAll('.qd-add')].pop().click(); }, { cancel: click('.qd-cancel') }, { ...O, before: async (p) => { await p.evaluate(() => { window.App.Dashboard.pickFolder('k_s4'); }); await W(p, 600); } });

@@ -51,6 +51,12 @@ App.MonitorSound = {
         const rows = window.db.ref(`rooms/${this.PREFIX}${room}/players`);
         this._off = this.small() ? this.standBy(rows) : this.announce(rows);
     },
+    detach: function () {
+        if (this._off) this._off();
+        this._off = null;
+        this.st = null;
+        this.paint();
+    },
     start: function () { this.X().loadFiles(); this.X().probe(); },
 
     // モニター: 開いている印と、音が出るか
@@ -61,7 +67,8 @@ App.MonitorSound = {
         const val = () => (this.X().ready() && !this.X().blocked ? 'on' : 'off');
         const write = () => row.set({ uid, name: val() }).catch(() => row.child('name').set(val())).catch(e => console.warn('monitor sound', e));
         const con = window.db.ref('.info/connected');
-        const cb = (s) => { if (s.val()) row.onDisconnect().remove().then(write, write); };
+        // 行を書いてから「切れたら消す」を頼む。決まりでは無い行は消せず、先に頼むと断られて、閉じても印が残った（2027-01-01）
+        const cb = (s) => { if (s.val()) write().then(() => row.onDisconnect().remove()).catch(e => console.warn('monitor sound', e)); };
         con.on('value', cb);
         const gate = () => row.child('name').set(val()).catch(() => { /* まだ書けていない時は、つながった時に書く */ });
         document.addEventListener('qc-sound-gate', gate);

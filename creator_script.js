@@ -322,7 +322,7 @@ App.CreatorScript = {
         const lo = this.listType();
         if (!qs.length) {
             // 空のセット: 真ん中に「問題はまだありません」だけ。まとめて貼り付けは下の帯
-            box.insertAdjacentHTML('afterbegin', '<div class="cs-none">まだ問題がありません</div>');
+            box.insertAdjacentHTML('afterbegin', this.M().EMPTY);
             if (window.App.SetSend) window.App.SetSend.decorate(box);
             return;
         }

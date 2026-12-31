@@ -35,7 +35,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   p.evaluate(() => { window.App.Dashboard.pickFolder('k1'); }); await p.waitForTimeout(400); await shot('pick'); await tap('やめる');
   res.push('戻る ' + [await back(), await back(), await back()].join(','));
   await shot('top');
-  await open('催し'); await open('年末2026'); await tap('フォルダをなくす'); await tap('なくす'); res.push(`なくす ${await f('k1')},${await f('k0')}`);
+  await open('催し'); await open('年末2026'); await tap('フォルダを削除'); await tap('フォルダだけ削除（セットは残す）'); res.push(`なくす ${await f('k1')},${await f('k0')}`);
   // 一番上に同じ名前「予選」がある時は、移さない
   await p.evaluate(() => window.App.Dashboard._setFolders(['k2'], '予選')); await p.waitForTimeout(300);
   await open('予選'); await tap('フォルダを移す'); await tap('一番上へ出す'); res.push('同名 ' + await f('k1'));

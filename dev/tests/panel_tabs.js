@@ -16,7 +16,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await p.evaluate(() => window.App.Ui.showView(window.App.Ui.views.selectType));
   await p.evaluate(() => document.querySelector('#select-type-view .type-select-card[data-type="panel_quiz"]').click()); await p.waitForTimeout(400); await FP.pick(p, 'board');
   await p.evaluate(() => document.querySelector('#ps-overlay .ps-go')?.click()); await p.waitForTimeout(800);
-  await p.evaluate(() => [...document.querySelectorAll('button')].find(b => b.textContent.trim() === '盤面を作る')?.click()); await p.waitForTimeout(600);
+  await p.evaluate(() => document.getElementById('cm-bar-new').click()); await p.waitForTimeout(600);
   const g = () => p.evaluate(() => [...document.querySelectorAll('#pbq-board .pbq-item')].filter(r => getComputedStyle(r).display !== 'none' && r.closest('.pbq-genre').classList.contains('pbq-on')).length + ' shown / ' + document.querySelectorAll('#pbq-board .pbq-item').length);
   console.log('visible', await g());
   await p.locator('.pbg-head[data-g]').first().tap(); await p.waitForTimeout(300); await p.keyboard.type('文学'); await p.locator('.pc-done').tap(); await p.waitForTimeout(300);
