@@ -765,6 +765,14 @@ img.q-photo.rv-img-zoom { transform: scale(3.2); }
 /* 解説の文字の大きさは reveal.js（fitNote）が決める。下限でも入らない長さは、入る行数で「…」 */
 .rv-note { line-height: 1.45; text-wrap-style: pretty; }
 .rv-note.rv-cut { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
+/* 解説の画面（「次の画面」に出す時 — reveal.js noteScreen） */
+.rv-next { flex: 1; align-self: stretch; min-height: 0; box-sizing: border-box; padding: 7cqh 4cqw; display: flex; flex-direction: column; gap: 4cqh; text-align: left; animation: rvPop 0.35s cubic-bezier(0.2, 1, 0.3, 1) both; }
+.cs-framed > .rv-next { padding: 3.5cqh 2cqw 4cqh; gap: 3cqh; }
+.rv-next-head { flex: none; display: flex; align-items: center; gap: 2.4cqw; padding: 1.8cqh 2.6cqw; border-radius: 1.2cqh; background: var(--rv-bg); color: var(--rv-fg); }
+.rv-next-head .rv-mark { flex: none; font-weight: 900; font-size: 3cqh; letter-spacing: 0.3em; padding: 0.5cqh 1.2cqw 0.5cqh 1.8cqw; border: 0.3cqh solid currentColor; border-radius: 0.8cqh; }
+.rv-next-ans { min-width: 0; font-weight: 900; line-height: 1.2; overflow-wrap: anywhere; }
+.rv-next-body { flex: 1; min-height: 0; display: flex; align-items: center; padding: 0 2.6cqw; }
+.rv-next .rv-note { width: 100%; color: var(--rv-qfg); font-weight: 700; line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; }
 
 /* 早押しで押した人（viewer.js buzzFlash）— 名前を画面の下に → 右上に「解答中」
    2026-12-19: 真ん中にかぶせると問題文・連想のヒントが読めなかったので、下の帯に（持ち主。いずれ位置を選べるように） */

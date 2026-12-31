@@ -2602,8 +2602,8 @@ window.App.Creator = {
         }
         this.updateRealStage();
     },
-    // デザインの欄が「正解」になる場面（正解と、1つずつ開く順位）
-    isRevealSlide: (slide) => slide === 'answer' || /^place/.test(slide || ''),
+    // デザインの欄が「正解」になる場面（正解と、1つずつ開く順位、解説）
+    isRevealSlide: (slide) => slide === 'answer' || slide === 'note' || /^place/.test(slide || ''),
 
     // 場面の切り替え: プレビュー（monitor_stage.js）と同じ一覧から作る。形式とルールで変わる
     renderPreviewSlideTabs: function () {
@@ -2615,7 +2615,10 @@ window.App.Creator = {
         if (box._key !== key) {
             box._key = key;
             box.classList.toggle('many', list.length > 5); // 項目の多い形式（競馬・ジャンル×点）は詰めて2段に収める
-            box.innerHTML = list.map(x => `<button type="button" data-preview-slide="${x.k}" style="padding:3px var(--slide-pad, 8px); font-size:var(--fs-sm); font-weight:400; border:none; cursor:pointer;">${x.t}</button>`).join('');
+            const css = 'padding:3px var(--slide-pad, 8px); font-size:var(--fs-sm); font-weight:400; border:none; cursor:pointer;';
+            box.innerHTML = list.map(x => `<button type="button" data-preview-slide="${x.k}" style="${css}">${x.t}</button>`).join('')
+                // 解説の出し方を選び直しても、ほかの場面がずれないように、「解説」の場所は空けておく
+                + (list.some(x => x.k === 'answer') && !list.some(x => x.k === 'note') ? `<button type="button" tabindex="-1" aria-hidden="true" style="${css} visibility:hidden;">解説</button>` : '');
         }
         document.querySelectorAll('#creator-preview-slide-tabs [data-preview-slide]').forEach(btn => {
             const on = btn.dataset.previewSlide === this.previewSlide;
