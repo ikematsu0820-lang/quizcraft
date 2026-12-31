@@ -164,9 +164,20 @@ App.Dialog = {
         });
     },
 
-    // 3つ以上から選ぶ（縦に並べる）。外を押す・Esc は null
+    // 取り消す側の言葉はここ1か所から。終える・抜ける・戻る・閉じる・やめる を聞く時に「やめる」と出すと、
+    //   「モニターをやめる」とも読めて、どちらを押せば抜けるのか迷う → その時は「続ける」（2027-01-01）
+    //   見るのは見出しと押すボタンの名前だけ（「」の中や行に出る、人が付けた名前は見ない）
+    cancelWord: function (...words) {
+        const s = words.join(' ').replace(/「[^」]*」/g, '');
+        if (/保存せず|書きかけを残|編集を消|消して閉じ/.test(s)) return '編集を続ける'; // 作っている途中で離れる時（「続ける」だけだと、離れるのを続けるとも読める）
+        return /終え|終わ|終了|やめ|抜け|閉じ|戻[るりっ]/.test(s) ? '続ける' : 'やめる';
+    },
+
+    // 3つ以上から選ぶ（縦に並べる）。外を押す・Esc は null。取り消しは { value: null, kind: 'cancel' }（名前は cancelWord が付ける）
     choose: function (message, buttons, opts = {}) {
         this.style();
+        const word = this.cancelWord(...buttons.filter(b => ['ok', 'plain', 'danger', 'del'].includes(b.kind)).map(b => b.label));
+        buttons = buttons.map(b => b.kind === 'cancel' && !b.label ? { ...b, label: word } : b);
         return new Promise(resolve => {
             const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
             // kind: 'ok' … 主役（金）／'del' … 消す（赤）／'plain'・'danger' … もう一つの選択（灰色の塗り）／'now' … 今の値（薄い金）／'row' … 選ぶ物の行（icon・sub）／'add' … 作る（金の文字だけ）／'cancel' … やめる（一段下の灰色）
@@ -200,10 +211,10 @@ App.Dialog = {
         return this._open({ title: opts.title, message, okLabel: opts.ok || '閉じる' });
     },
     confirm: function (message, opts = {}) {
-        return this._open({ title: opts.title, message, okLabel: opts.ok || '決定', cancelLabel: opts.cancel || 'やめる', danger: !!opts.danger });
+        return this._open({ title: opts.title, message, okLabel: opts.ok || '決定', cancelLabel: opts.cancel || this.cancelWord(opts.title, opts.ok), danger: !!opts.danger });
     },
     prompt: function (message, value = '', opts = {}) {
-        return this._open({ title: opts.title, message, input: { value, placeholder: opts.placeholder }, okLabel: opts.ok || '決定', cancelLabel: opts.cancel || 'やめる' });
+        return this._open({ title: opts.title, message, input: { value, placeholder: opts.placeholder }, okLabel: opts.ok || '決定', cancelLabel: opts.cancel || this.cancelWord(opts.title, opts.ok) });
     },
     // 決まったけた数の番号: ますに1つずつ入り、最後のけたで check に渡す。check が文字を返したら、閉じずに赤い字で出す
     //   指で触る端末は、数字の盤（numpad.js と同じ形）をシートの中に出す — 端末のキーボードや別の盤が、ますと赤い字に重ならない
@@ -220,7 +231,7 @@ App.Dialog = {
                     <div class="qd-cells" aria-live="polite">${'<i></i>'.repeat(len)}</div>
                     <div class="qd-err" role="alert"></div>
                     ${pad ? `<div class="np-keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => k(n)).join('')}${k('clr', 'クリア', true)}${k(0)}${k('del', '消す', true)}</div>` : ''}
-                    <div class="qd-btns"><button type="button" class="qd-btn qd-cancel">やめる</button></div>
+                    <div class="qd-btns"><button type="button" class="qd-btn qd-cancel">${this.cancelWord(title)}</button></div>
                 </div>`;
             ov.querySelector('.qd-title').textContent = title || '';
             const cells = [...ov.querySelectorAll('.qd-cells i')], err = ov.querySelector('.qd-err');
@@ -275,7 +286,7 @@ App.Dialog = {
     },
     number: function (message, value = '', opts = {}) {
         const step = opts.min !== undefined && opts.max !== undefined && opts.max - opts.min <= 20 ? { min: opts.min, max: opts.max } : null;
-        return this._open({ title: opts.title, message, input: { type: 'number', value, placeholder: opts.placeholder, step }, okLabel: opts.ok || '決定', cancelLabel: opts.cancel || 'やめる' })
+        return this._open({ title: opts.title, message, input: { type: 'number', value, placeholder: opts.placeholder, step }, okLabel: opts.ok || '決定', cancelLabel: opts.cancel || this.cancelWord(opts.title, opts.ok) })
             .then(v => {
                 if (v === null || String(v).trim() === '') return null;
                 let n = parseFloat(v);

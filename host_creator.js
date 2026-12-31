@@ -2805,7 +2805,7 @@ window.App.Creator = {
         const pick = await window.App.Dialog.choose(p.edit ? '置き換えていない編集' : `追加していない問題 ${p.n}問${p.skipped ? `（読めない所 ${p.skipped}件）` : ''}`, [
             ...(p.n ? [{ label: p.edit ? `${p.n}問に置き換える` : `${p.n}問を追加`, value: 'put', kind: 'ok' }] : []),
             { label: p.edit ? `編集を消して${tail}` : saving ? '追加せずに保存' : '書きかけを残して閉じる', value: 'leave', kind: 'danger' },
-            { label: 'やめる', value: null, kind: 'cancel' },
+            { value: null, kind: 'cancel' },
         ]);
         if (!pick) return false;
         if (pick === 'leave') {
