@@ -1,0 +1,11 @@
+/home/runner/work/quizcraft/quizcraft/dev/tests/fixed_heading.js:94
+      await drag(h * 0.3, -h * 0.2); await p.waitForTimeout(200); const y1 = await top();
+      ^
+
+ReferenceError: drag is not defined
+    at one (/home/runner/work/quizcraft/quizcraft/dev/tests/fixed_heading.js:94:7)
+    at async /home/runner/work/quizcraft/quizcraft/dev/tests/fixed_heading.js:115:134
+    at async Promise.all (index 1)
+    at async /home/runner/work/quizcraft/quizcraft/dev/tests/fixed_heading.js:115:3
+
+Node.js v20.20.2
