@@ -1590,7 +1590,7 @@ window.App.Dashboard = {
         const pub = sets.filter(it => it.isPublic).length;
         const pick = await window.App.Dialog.choose([
             `中の${subs.size ? `フォルダ${subs.size}つ・` : ''}${n}セットも消えます`,
-            ...(pub ? [`公開中の${pub}セットは${this.PUB_GONE}`] : []),
+            ...(pub ? [`${this.PUB_GONE}${pub}セット消えます`] : []),
         ].join('\n'), [
             { label: `フォルダと${n}セットを削除`, value: 'all', kind: 'del' },
             { label: 'フォルダだけ削除（セットは残す）', value: 'only', kind: 'plain' },
@@ -1949,7 +1949,7 @@ window.App.Dashboard = {
 
     // ---- 消す・元に戻す ----
     //   1つずつ・フォルダごと・まとめてコピーの取り消し、どれもここを通る（ほかの所で消さない。試験 dev/tests/folder_delete.js）
-    PUB_GONE: '「みんなのセット」からも消えます',
+    PUB_GONE: '「みんなのセット」からも',
     PUT_MAX: 14 * 1024 * 1024, // 1回で送れる大きさ（Firebase は16MBまで）
     // 1つの物が書いてある場所の全部。セットの置き場所を増やしたら、ここに足す
     _homes: function (path, key) {
@@ -2034,7 +2034,7 @@ window.App.Dashboard = {
     del: async function (path, key) {
         const item = (this.itemCache || {})[key] || {};
         const t = String(item.title || '名前なし');
-        if (!(await window.App.Dialog.confirm(path === 'saved_sets' && item.isPublic ? `本当に削除しますか？\n公開中・${this.PUB_GONE}` : '本当に削除しますか？', { ok: '削除する', danger: true }))) return false;
+        if (!(await window.App.Dialog.confirm(path === 'saved_sets' && item.isPublic ? `本当に削除しますか？\n${this.PUB_GONE}消えます` : '本当に削除しますか？', { ok: '削除する', danger: true }))) return false;
         return this.removeItems(path, [key], `「${t.slice(0, 12)}${t.length > 12 ? '…' : ''}」を削除`);
     },
 
