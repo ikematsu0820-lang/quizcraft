@@ -1,0 +1,58 @@
+>> return 1
+   1
+>> __seed(true); return 1
+   1
+>> App.Dashboard.openSavedItems(); await new Promise(r=>setTimeout(r,900)); return 1
+   1
+>> document.querySelector('#saved-items-view > .view-body').scrollTop=900; return 1
+   1
+>> window.__fr=[]; window.__on=true; const f=()=>{ if(!window.__on) return; window.__fr.push(__look('saved-items-view')); requestAnimationFrame(f); }; requestAnima
+   1
+>> /* tap saved head */ window.__on=false; const s=k=>{const v=window.__fr.map(f=>f[k]); return [Math.min(...v),Math.max(...v),v[v.length-1]]}; return {n:window.__
+   {"n":110,"h":[15,15,15],"c":[-816,84,84],"low":[1336,2236,2236],"win":[0,0,0]}
+>> window.__fr=[]; window.__on=true; const f=()=>{ if(!window.__on) return; window.__fr.push(__look('saved-items-view')); requestAnimationFrame(f); }; requestAnima
+   1
+>> /* tap saved while moving */ window.__on=false; const s=k=>{const v=window.__fr.map(f=>f[k]); return [Math.min(...v),Math.max(...v),v[v.length-1]]}; return {n:w
+   {"n":337,"h":[15,15,15],"c":[-1368,84,84],"low":[784,2236,2236],"win":[0,0,0]}
+>> document.querySelector('#saved-items-view > .view-body').scrollTop=900; return 1
+   1
+>> window.__fr=[]; window.__on=true; const f=()=>{ if(!window.__on) return; window.__fr.push(__look('saved-items-view')); requestAnimationFrame(f); }; requestAnima
+   1
+>> /* tap saved clock */ window.__on=false; const s=k=>{const v=window.__fr.map(f=>f[k]); return [Math.min(...v),Math.max(...v),v[v.length-1]]}; return {n:window._
+   {"n":105,"h":[15,15,15],"c":[-816,-816,-816],"low":[1336,1336,1336],"win":[0,0,0]}
+>> App.PublicSets.open(); await new Promise(r=>setTimeout(r,900)); return 1
+   1
+>> document.querySelector('#public-sets-view > .view-body').scrollTop=900; return 1
+   1
+>> window.__fr=[]; window.__on=true; const f=()=>{ if(!window.__on) return; window.__fr.push(__look('public-sets-view')); requestAnimationFrame(f); }; requestAnima
+   1
+>> /* tap public head */ window.__on=false; const s=k=>{const v=window.__fr.map(f=>f[k]); return [Math.min(...v),Math.max(...v),v[v.length-1]]}; return {n:window._
+   {"n":193,"h":[15,15,15],"c":[-816,84,84],"low":[1766,2666,2666],"win":[0,0,0]}
+>> window.__fr=[]; window.__on=true; const f=()=>{ if(!window.__on) return; window.__fr.push(__look('public-sets-view')); requestAnimationFrame(f); }; requestAnima
+   1
+>> /* tap public while moving */ window.__on=false; const s=k=>{const v=window.__fr.map(f=>f[k]); return [Math.min(...v),Math.max(...v),v[v.length-1]]}; return {n:
+   {"n":393,"h":[15,15,15],"c":[-1320,84,84],"low":[1262,2666,2666],"win":[0,0,0]}
+>> document.querySelector('#public-sets-view > .view-body').scrollTop=900; return 1
+   1
+>> window.__fr=[]; window.__on=true; const f=()=>{ if(!window.__on) return; window.__fr.push(__look('public-sets-view')); requestAnimationFrame(f); }; requestAnima
+   1
+>> /* tap public clock */ window.__on=false; const s=k=>{const v=window.__fr.map(f=>f[k]); return [Math.min(...v),Math.max(...v),v[v.length-1]]}; return {n:window.
+   {"n":93,"h":[15,15,15],"c":[-816,-816,-816],"low":[1766,1766,1766],"win":[0,0,0]}
+>> document.getElementById('menu-btn-sound-library').click(); await new Promise(r=>setTimeout(r,900)); return 1
+   1
+>> document.querySelector('#sound-library-view > .view-body').scrollTop=900; return 1
+   1
+>> window.__fr=[]; window.__on=true; const f=()=>{ if(!window.__on) return; window.__fr.push(__look('sound-library-view')); requestAnimationFrame(f); }; requestAni
+   1
+>> /* tap sound head */ window.__on=false; const s=k=>{const v=window.__fr.map(f=>f[k]); return [Math.min(...v),Math.max(...v),v[v.length-1]]}; return {n:window.__
+   {"n":135,"h":[15,15,15],"c":[-816,84,84],"low":[866,1766,1766],"win":[0,0,0]}
+>> window.__fr=[]; window.__on=true; const f=()=>{ if(!window.__on) return; window.__fr.push(__look('sound-library-view')); requestAnimationFrame(f); }; requestAni
+   1
+>> /* tap sound while moving */ window.__on=false; const s=k=>{const v=window.__fr.map(f=>f[k]); return [Math.min(...v),Math.max(...v),v[v.length-1]]}; return {n:w
+   {"n":246,"h":[15,15,15],"c":[-938,84,84],"low":[744,1766,1766],"win":[0,0,0]}
+>> document.querySelector('#sound-library-view > .view-body').scrollTop=900; return 1
+   1
+>> window.__fr=[]; window.__on=true; const f=()=>{ if(!window.__on) return; window.__fr.push(__look('sound-library-view')); requestAnimationFrame(f); }; requestAni
+   1
+>> /* tap sound clock */ window.__on=false; const s=k=>{const v=window.__fr.map(f=>f[k]); return [Math.min(...v),Math.max(...v),v[v.length-1]]}; return {n:window._
+   {"n":98,"h":[15,15,15],"c":[-816,-816,-816],"low":[866,866,866],"win":[0,0,0]}
