@@ -67,6 +67,14 @@ await t('monitor marks open', set(ref(M, 'rooms/MON-4821/status/on'), true), tru
 await t('other marks open', set(ref(X, 'rooms/MON-4821/status/on'), false), false);
 await t('other moves host link', set(ref(X, 'rooms/MON-4821/players/hhost1/name'), 'EVIL22'), false);
 await t('monitor reads link', get(ref(M, 'rooms/MON-4821/players')), true);
+// 同じアカウントなら番号なし（monitor_pair.js keep）— 本人の待ち合わせの部屋に、司会が開いている部屋を書く
+const S = 'rooms/MON-host1';
+await t('account pair room', set(ref(H, `${S}/host`), 'host1'), true);
+await t('account room says open', set(ref(H, `${S}/status/open/p1`), { room: 'ABC234', at: serverTimestamp(), d: 'x' }), true);
+await t('account host again', set(ref(H, `${S}/host`), 'host1'), true);
+await t('other opens room for account', set(ref(X, `${S}/status/open/p9`), { room: 'EVIL22', at: 1, d: 'x' }), false);
+await t('other takes account pair room', set(ref(X, `${S}/host`), 'evil'), false);
+await t('account row goes away', remove(ref(H, `${S}/status/open/p1`)), true);
 // 音の出るモニターが開いているか（monitor_sound.js）— 部屋の無い所に、参加者の行だけを書く
 await t('monitor says sound', set(ref(M, 'rooms/MV-ABC234/players/m1'), { uid: 'mon', name: 'off' }), true);
 await t('monitor sound on', set(ref(M, 'rooms/MV-ABC234/players/m1/name'), 'on'), true);

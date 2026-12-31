@@ -76,6 +76,12 @@ App.Dialog = {
 .qd-ov .qd-step .qd-input { flex:1; min-width:0; margin:0; text-align:center; font-size:20px; }
 .qd-step .qd-input::-webkit-inner-spin-button, .qd-step .qd-input::-webkit-outer-spin-button { -webkit-appearance:none; margin:0; }
 .qd-step .qd-input { -moz-appearance:textfield; appearance:textfield; }
+.qd-cells { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:10px; margin-top:14px; }
+.qd-cells i { height:72px; border-radius:8px; background:#26262d; display:grid; place-items:center; font-style:normal; font-size:34px; color:#e5e5e8; font-variant-numeric:tabular-nums; }
+.qd-cells i.cur { background:#3a3a43; }
+.qd-err { height:36px; display:grid; place-items:center; font-size:14px; color:var(--qc-bad, #e5484d); }
+.qd-code .qd-btns { margin-top:0; }
+.qd-code .np-keys + .qd-btns { margin-top:8px; }
 .qd-sb { flex:none; width:46px; height:46px; border:none; border-radius:8px; background:#26262b; color:#fff; font-size:20px; font-family:inherit; cursor:pointer; }
 @media (max-width:767px) {
   .qd-ov { align-items:flex-end; padding:0; }
@@ -198,6 +204,74 @@ App.Dialog = {
     },
     prompt: function (message, value = '', opts = {}) {
         return this._open({ title: opts.title, message, input: { value, placeholder: opts.placeholder }, okLabel: opts.ok || '決定', cancelLabel: opts.cancel || 'やめる' });
+    },
+    // 決まったけた数の番号: ますに1つずつ入り、最後のけたで check に渡す。check が文字を返したら、閉じずに赤い字で出す
+    //   指で触る端末は、数字の盤（numpad.js と同じ形）をシートの中に出す — 端末のキーボードや別の盤が、ますと赤い字に重ならない
+    code: function ({ title, check, len = 4 }) {
+        this.style();
+        return new Promise(resolve => {
+            const pad = !!(window.App.NumPad && window.App.NumPad.touch());
+            const k = (v, t, sub) => `<button type="button" class="np-k${sub ? ' np-sub' : ''}" data-k="${v}">${t || v}</button>`;
+            const ov = document.createElement('div');
+            ov.className = 'qd-ov';
+            ov.innerHTML = `
+                <div class="qd-box qd-code" role="dialog" aria-modal="true">
+                    <p class="qd-title"></p>
+                    <div class="qd-cells" aria-live="polite">${'<i></i>'.repeat(len)}</div>
+                    <div class="qd-err" role="alert"></div>
+                    ${pad ? `<div class="np-keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => k(n)).join('')}${k('clr', 'クリア', true)}${k(0)}${k('del', '消す', true)}</div>` : ''}
+                    <div class="qd-btns"><button type="button" class="qd-btn qd-cancel">やめる</button></div>
+                </div>`;
+            ov.querySelector('.qd-title').textContent = title || '';
+            const cells = [...ov.querySelectorAll('.qd-cells i')], err = ov.querySelector('.qd-err');
+            let v = '', busy = false, over = false;
+            const paint = () => cells.forEach((c, i) => { c.textContent = v[i] || ''; c.classList.toggle('cur', !busy && i === v.length); });
+            const done = (r) => {
+                if (over) return;
+                over = true;
+                document.removeEventListener('keydown', onKey, true);
+                document.removeEventListener('paste', onPaste, true);
+                window.App.Sheet.hide(ov);
+                resolve(r);
+            };
+            const key = async (x) => {
+                if (busy || over) return;
+                err.textContent = '';
+                if (x === 'del') v = v.slice(0, -1);
+                else if (x === 'clr') v = '';
+                else v = (v.length >= len ? '' : v) + x; // 違っていた番号のあとは、最初のますから
+                busy = v.length === len && x !== 'del';
+                paint();
+                if (!busy) return;
+                let bad = '通信エラー';
+                try { bad = await check(v); } catch (e) { console.warn('dialog code', e); }
+                busy = false;
+                if (!bad) { done(v); return; }
+                err.textContent = bad;
+            };
+            const mine = () => window.App.Sheet.top() === ov;
+            const onKey = (e) => {
+                if (!mine() || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
+                const d = /^[0-9０-９]$/.test(e.key) ? e.key.normalize('NFKC') : e.key === 'Backspace' ? 'del' : null;
+                if (d === null) return;
+                e.preventDefault();
+                key(d);
+            };
+            const onPaste = (e) => {
+                if (!mine() || busy) return;
+                const s = String((e.clipboardData && e.clipboardData.getData('text')) || '').normalize('NFKC').replace(/\D/g, '');
+                if (s.length !== len) return;
+                e.preventDefault();
+                v = s.slice(0, -1);
+                key(s.slice(-1));
+            };
+            document.addEventListener('keydown', onKey, true);
+            document.addEventListener('paste', onPaste, true);
+            ov.querySelectorAll('.np-k').forEach(b => { b.onclick = () => key(b.dataset.k); });
+            ov.querySelector('.qd-cancel').onclick = () => done(null);
+            paint();
+            window.App.Sheet.show(ov, () => done(null));
+        });
     },
     number: function (message, value = '', opts = {}) {
         const step = opts.min !== undefined && opts.max !== undefined && opts.max - opts.min <= 20 ? { min: opts.min, max: opts.max } : null;
