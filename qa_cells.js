@@ -68,11 +68,10 @@ App.QaCells = {
     // 1対1: 空いているマスから順に。足りなければ行を増やす（10行まで）。size は PanelBoard.boardSize の形
     //   戻り値 { panels, rows, put: 入れたマスの番号, left: 入らなかった数 }
     fillList: function (panels, cells, size) {
-        const list = (panels || []).slice();
-        const hole = () => ({ label: '', answer: '', pts: '', blank: true });
+        const PB = window.App.PanelBoard, list = (panels || []).slice(), hole = PB.BLANK;
         let rows = size.rows;
         const put = [];
-        const pad = () => { while (!size.auto && list.length < rows * size.cols) list.push(hole()); };
+        const pad = () => { list.push(...PB.fill(list, Object.assign({}, size, { rows })).slice(list.length)); }; // 盤の形は panel_board.js
         let k = 0;
         for (const c of cells) {
             while (k < list.length && !this.empty(list[k])) k++;
@@ -164,7 +163,7 @@ App.QaCells = {
             const last = all.filter(q => this.kindOf(q) === 'one').pop();
             const fresh = k < 0;
             // 空きのない盤だけのセットは、同じ形の新しい盤に
-            const base = fresh ? ['type', 'panel', 'panelFront', 'layout', 'align', 'cAlign', 'design', 'points', 'loss', 'timeLimit', 'specialMode', 'panelShape'].reduce((o, f) => { if (last[f] !== undefined) o[f] = last[f]; return o; }, { q: 'パネル', panels: last.panelShape ? last.panels.map(() => ({ label: '', answer: '', pts: '', blank: true })) : [] }) : PB.modern(all[k]);
+            const base = fresh ? ['type', 'panel', 'panelFront', 'layout', 'align', 'cAlign', 'design', 'points', 'loss', 'timeLimit', 'specialMode', 'panelShape'].reduce((o, f) => { if (last[f] !== undefined) o[f] = last[f]; return o; }, { q: 'パネル', panels: last.panelShape ? last.panels.map(() => PB.BLANK()) : [] }) : PB.modern(all[k]);
             const size = sizeOf(base);
             const r = this.fillList(base.panels, cells, size);
             n = r.put.length;

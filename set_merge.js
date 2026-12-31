@@ -8,13 +8,13 @@
  *   ルールと見た目は取り込み先のまま（保存する時にセットの見た目を全問にそろえる）。
  *   口頭／手書きは取り込み先に合わせる。
  *   パネル（1対1・ジャンル×点）には、一問一答の形の問題を空いているマスへ（2026-12-31 持ち主。項目の行き先と入れ方は qa_cells.js）。
- *   カウントアップは、1セットで1つの遊びなので取り込まない。
+ *   カウントアップ（1セットで1つの遊び）とルーレット（盤がセットごと）は取り込まない（問題ごと受け渡しできる形式は NAMES にある物だけ）。
  * =======================================================*/
 
 window.App = window.App || {};
 
 App.SetMerge = {
-    NAMES: { free: '一問一答', choice: '択一', dobon: 'ドボン', sort: '並べ替え', multi: '多答', panel: 'パネル', assoc: '連想' },
+    NAMES: { free: '一問一答', choice: '択一', dobon: 'ドボン', sort: '並べ替え', rp_bet: '競馬', rp_hb: 'ヒット＆ブロー', multi: '多答', panel: 'パネル', assoc: '連想' },
 
     // 問題の「形式」— これが同じセットどうしだけ取り込める
     family: function (q) {
@@ -23,7 +23,7 @@ App.SetMerge = {
         if (t === 'blackjack' || t === 'numgame') return 'numgame';
         if (q.panelStyle === 'board') return 'board';
         if (t === 'choice') return (q.mode === 'dobon' || q.mode === 'multi') ? 'dobon' : 'choice';
-        if (t === 'sort') return 'sort';
+        if (t === 'sort') return q.rp ? `rp_${window.App.RankPick ? window.App.RankPick.modeOf(q) : q.rp}` : 'sort'; // 予想（競馬・ルーレット・ヒット＆ブロー）は並べ替えの形だが、別の遊び
         if (/^free/.test(t) || t === 'letter_select') return 'free';
         if (/^(multi|ranking)/.test(t)) return q.panel ? 'panel' : 'multi';
         if (/^assoc/.test(t)) return 'assoc';
@@ -31,19 +31,23 @@ App.SetMerge = {
     },
 
     // 一覧の軽い情報（saved_sets_meta.typeCat）での大まかな分類
-    CAT_OF: { free: 'free', choice: 'choice', dobon: 'choice', sort: 'sort', multi: 'multi', panel: 'multi', assoc: 'assoc' },
+    CAT_OF: { free: 'free', choice: 'choice', dobon: 'choice', sort: 'sort', rp_bet: 'sort', rp_hb: 'sort', multi: 'multi', panel: 'multi', assoc: 'assoc' },
     // 一覧の札（saved_sets_meta.format）— 分類が分からない（unknown）セットも、札で形式が違えば出さない（並べ替えに数字予想が並んでいた）
-    FORMAT_OF: { free: '一問一答', choice: '択一', dobon: 'ダウト', sort: '並べ替え', multi: '多答', panel: 'パネル', assoc: '連想' },
-    // 一問一答の形（問題文と正解）のセット — 札が違っても、問題はそのまま行き来できる（パネルのマスは入れない）
-    QA_FORMATS: ['一問一答', 'スライドショー', '数字予想', '陣取りパネル'],
+    //   札は host_core.js の Dashboard.formatOf が付ける名前と同じに（前はここだけ「ダウト」のままで、「カード」の札のドボンのセットが1つも出なかった。
+    //   予想・流れる4択も同じ 2026-12-31 — 試験 merge_labels が、作った全部の形式で合うかを見張る）
+    //   一問一答の形（問題文と正解）と、流れる4択は、札が違っても問題はそのまま行き来できる（パネルのマスは入れない）
+    LABELS: {
+        free: ['一問一答', 'スライドショー', '数字予想', '陣取りパネル'], choice: ['択一', 'スライドショー'], dobon: ['カード', 'ダウト'],
+        sort: ['並べ替え'], rp_bet: ['予想'], rp_hb: ['予想'], multi: ['多答'], panel: ['パネル'], assoc: ['連想'],
+    },
 
     // 一覧の軽い情報（saved_sets_meta）で、この形式の問題を受け渡しできるセットか
     accepts: function (fam, m) {
         if (!m || !(m.typeCat === this.CAT_OF[fam] || m.typeCat === 'unknown' || !m.typeCat)) return false;
         if (!m.format) return true;
-        const f = (window.App.Dashboard && window.App.Dashboard.fmtName) ? window.App.Dashboard.fmtName(m.format) : m.format;
-        if (fam === 'free') return this.QA_FORMATS.includes(f);
-        return f === this.FORMAT_OF[fam];
+        if (fam === 'dobon' && m.typeCat === 'unknown') return false; // カウントアップも札は「カード」
+        if (fam === 'panel' && (m.panel === 'board' || /^パネル/.test(m.countLabel || ''))) return false; // ジャンル×点の盤（札は「パネル16枚」）
+        return (this.LABELS[fam] || []).includes(this.fmtOf(m));
     },
     // 一問一答の形の問題を、マスに入れられるパネルのセットか（多答は除く）。札 panel が無い前のセットは readForms で足す
     cellSet: function (m) { return !!m && this.fmtOf(m) === 'パネル' && (m.panel === 'one' || m.panel === 'board'); },
@@ -97,7 +101,7 @@ App.SetMerge = {
         const f = (m && m.format) || '';
         return (window.App.Dashboard && window.App.Dashboard.fmtName) ? window.App.Dashboard.fmtName(f) : f;
     },
-    // 受け渡しに使える形式か（ジャンル×点・カードの数字を足すは1セットで1つの遊びなので使わない）
+    // 問題ごと受け渡しに使える形式か（ジャンル×点・カウントアップは1セットで1つの遊び、ルーレットは盤がセットごとなので使わない）
     usable: function () { return !!this.NAMES[this.currentFamily()]; },
     // 「他セットから追加」を出すか（ジャンル×点にも、一問一答の問題は入れられる）
     canMerge: function () { return this.usable() || this.currentFamily() === 'board'; },
@@ -114,6 +118,7 @@ App.SetMerge = {
         const real = (window.App.Data && window.App.Data.createdQuestions) || [];
         const real0 = real.find(q => q && q.type);
         if (real0) return this.family(real0);
+        if (window.App.PanelBoard && window.App.PanelBoard.board) return 'board'; // 書き始めたばかりのジャンル×点（前は「パネル」と読んで、入れられないセットが並んだ）
         const C = window.App.Creator;
         const qs = C && C.effectiveQuestionsForRestrictions ? C.effectiveQuestionsForRestrictions() : [];
         return this.family(qs[0]);
@@ -222,7 +227,7 @@ App.SetMerge = {
         const t = this._t = fam === 'panel' || fam === 'board' ? this.target() : null;
         const name = this.NAMES[fam] || (t ? this.NAMES.panel : '');
         if (!fam || !name) {
-            window.App.Ui.showToast(fam === 'numgame' ? 'カウントアップは、1セットで1つの遊びなので取り込めません' : '先に形式を選んでください');
+            window.App.Ui.showToast(fam ? 'このセットは1つの遊びなので取り込めません' : '先に形式を選んでください');
             return;
         }
         const showId = window.App.State.currentShowId;
@@ -360,6 +365,7 @@ App.SetMerge = {
         b.textContent = '他セットから追加';
         b.onclick = () => App.SetMerge.open();
         (document.getElementById('cp-bulk-btn') || nb).after(b);
+        b.classList.toggle('hidden', !App.SetMerge.canMerge()); // 一覧を先に描いていた時も、使えない形式では出さない（後は set_send.js decoratePc）
     };
     addPc();
     if (document.getElementById('sm-pc-btn')) return;

@@ -47,16 +47,16 @@ App.PanelBoard = {
 
     // ---- 盤の形（列・行・マス数）はここだけで決める（2026-12-31 持ち主「デフォルトを2行×5列」「今見えてる行列いれておいて」「マス数があれば直感的」）
     //   盤は「マス数」と「列」だけを持つ。行 = マス数 ÷ 列。作る画面の数字・盤・書く行・小さなモニター・本番・形の絵は、どれもここから
-    //   問題には panelShape で持つ: c … 列、set … 縦×横を変えた盤、tail … 末尾の空きも出す盤、all … 書いている途中の見本（全部のマスを出す）
+    //   問題には panelShape で持つ: c … 列、set … 縦×横を変えた盤（末尾の空きも、その形のまま出す）、all … 書いている途中の見本（全部のマスを出す）
     //   panelShape の無い前のセットは今までどおり（デザインの縦×横、それも無ければ数で決まる列）
     FIRST: { cols: 5, rows: 2 }, // 新しい1対1・多答の最初の形
     shapeOf: function (q) {
         const s = q && q.panelShape;
-        if (s && s.c) return { c: s.c, set: !!s.set, old: !!(s.tail && q.panelSay) };
+        if (s && s.c) return { c: s.c, set: !!s.set };
         const d = (q && q.design) || window.App.Data.currentDesign || {}, c = this.gridCols(d);
-        const last = q && Array.isArray(q.panels) && q.panels[q.panels.length - 1];
-        if (c) return { c, set: true, old: !!(q.panelSay && last && last.blank), min: (parseInt(d.gridRows) || 0) * c };
-        if ((window.App.Data.currentConfig || {}).panelFlip) return { c: 5, set: true, min: 25 }; // 前の陣取りは、決めていなければ 5×5
+        const n = q && Array.isArray(q.panels) ? q.panels.length : 0;
+        if (c) return { c, set: true, min: (parseInt(d.gridRows) || 0) * c };
+        if ((window.App.Data.currentConfig || {}).panelFlip && (!n || n === 25)) return { c: 5, set: true, min: 25 }; // 前の陣取りは、決めていなければ 5×5（はさみを後から付けたセットは、保存した枚数のまま）
         return null;
     },
     // 新しい盤の形とマス数: 続けて作る時は直前の盤と同じ、はさみは 5×5、ほかは FIRST
@@ -77,16 +77,34 @@ App.PanelBoard = {
     boardSize: function (d, conf, q) {
         const D = window.App.Data, of = (c, n, own) => ({ rows: Math.max(1, Math.ceil(n / c)), cols: c, auto: false, own });
         if (q && q.panelShape && q.panelShape.c) return of(q.panelShape.c, (q.panels || []).length, true);
-        const c = this.gridCols(d || D.currentDesign);
-        if (!d && !q && this._shape) return of(this._shape.c, document.querySelectorAll('#pb-list .pb-row').length, c !== this._shape.c);
-        if (c) return { rows: parseInt((d || D.currentDesign).gridRows), cols: c, auto: false };
-        return (conf || D.currentConfig || {}).panelFlip ? { rows: 5, cols: 5, auto: false } : { rows: 0, cols: 0, auto: true };
+        const sz = this.sizeOf(d || D.currentDesign || {}), n = this.is(q) ? q.panels.length : 0;
+        if (!d && !q && this._shape) return of(this._shape.c, document.querySelectorAll('#pb-list .pb-row').length, sz.cols !== this._shape.c);
+        return sz.auto && (conf || D.currentConfig || {}).panelFlip && (!n || n === 25) ? { rows: 5, cols: 5, auto: false } : sz;
+    },
+    BLANK: () => ({ label: '', answer: '', pts: '', blank: true }),
+    // デザインで決めた縦×横（形を問題が持たない、前のセット）。決めていなければ auto（書いた枚数で並べる）
+    sizeOf: function (d) {
+        const cols = this.gridCols(d);
+        return cols ? { rows: parseInt(d.gridRows) || 0, cols, auto: false } : { rows: 0, cols: 0, auto: true };
+    },
+    // 縦×横のマスの数まで、足りない分を空きのマスで埋める（書いた枚数の方が多い時は減らさない）
+    fill: function (panels, sz) {
+        const out = panels.slice();
+        if (!sz.auto) while (out.length < sz.rows * sz.cols) out.push(this.BLANK());
+        return out;
+    },
+    // 遊ぶ盤: { panels（空きも入れた全部のマス）, lineCols（列の数。null なら枚数で決める） }。q は asGrid を通した問題（形を問題が持つ盤は played が決めたまま）
+    layout: function (q, conf, line) {
+        const list = q.panels || [], d = q.design || {};
+        if (this.isBoard(q)) return { panels: list.slice(), lineCols: null };
+        const panels = q.panelShape ? list.slice() : this.fill(list, this.sizeOf(d));
+        return { panels, lineCols: line || (conf || {}).panelFlip || this.setCols(d) ? this.lineCols(d, panels.length) : null };
     },
     // 遊ぶ時の盤: 書いていない末尾のマスは出さない（途中の空きは薄い四角のまま）。形はデザインの縦×横に重ねて、モニターも司会も解答者も同じ所を見る
     played: function (q, conf) {
         const s = q.panelShape, ps = q.panels, c = conf || {};
         let n = ps.length;
-        if (!(s.all || s.tail || c.panelFlip || parseInt(c.panelLine))) while (n > 1 && ps[n - 1] && ps[n - 1].blank) n--;
+        if (!(s.all || s.set || c.panelFlip || parseInt(c.panelLine))) while (n > 1 && ps[n - 1] && ps[n - 1].blank) n--;
         const cols = Math.max(1, Math.min(s.c, n)), cut = (a) => (Array.isArray(a) ? a.slice(0, n) : a);
         return { ...q, panels: ps.slice(0, n), c: cut(q.c), correct: cut(q.correct), design: { ...(q.design || {}), gridRows: Math.ceil(n / cols), gridCols: cols, gridAuto: s.set ? null : true } };
     },
@@ -1429,7 +1447,7 @@ App.PanelBoard = {
     // 今の盤の形を、問題に持たせる形で
     shapeData: function (draft) {
         const sh = this.board ? null : this._shape;
-        return sh ? { c: sh.c, set: sh.set || null, tail: sh.old || (sh.set && !this.sayQ) || null, all: draft ? true : null } : null;
+        return sh ? { c: sh.c, set: sh.set || null, all: draft ? true : null } : null;
     },
     fillData: function (q, keepEmpty) {
         if (!q || !/^multi/.test(q.type || '')) return q;
@@ -1460,14 +1478,9 @@ App.PanelBoard = {
         // ルールの値を先に（前に問題ごとに入れていたセットは、問題の値）
         const pWrong = conf.panelWrong || q.panelWrong, pPick = conf.panelPick || q.panelPick;
         const pLine = conf.panelLine !== undefined && conf.panelLine !== null ? conf.panelLine : q.panelLine;
+        const lay = this.layout(q, conf, parseInt(pLine)); // 盤の形。空きのマスを詰めて保存していたセット（前の形）も、ここで縦×横の形になる
         const pb = {
-            panels: (() => {
-                const l = (q.panels || []).map(p => ({ ...App.PanelBoard.faceOf(q, p), answer: String(p.answer || ''), pts: p.pts, blank: !!p.blank, hasImg: !!(p && p.img), fimg: (p && !p.blank && q.panelStyle !== 'board' && p.fimg) || null }));
-                // 縦×横を決めた盤面で、空きのマスを詰めて保存していたセット（前の形）は、足りない分を空きで埋めて盤面の形にする
-                const d = q.design || {}, gc = q.panelStyle !== 'board' ? App.PanelBoard.gridCols(d) : 0, gr = parseInt(d.gridRows) || 0;
-                if (gc && gr && !q.panelShape) while (l.length < gc * gr) l.push({ label: '', answer: '', pts: '', pq: '', blank: true });
-                return l;
-            })(),
+            panels: lay.panels.map(p => ({ ...App.PanelBoard.faceOf(q, p), answer: String(p.answer || ''), pts: p.pts, blank: !!p.blank, hasImg: !!(p && p.img), fimg: (p && !p.blank && q.panelStyle !== 'board' && p.fimg) || null })),
             panelQ: !!q.panelQ,
             board: q.panelStyle === 'board',
             say: q.panelStyle !== 'board' && !!q.panelSay,
@@ -1494,7 +1507,7 @@ App.PanelBoard = {
             imgFront: q.panelStyle !== 'board' && !!conf.panelImgFront,
             countScore: q.panelStyle !== 'board' && conf.panelScore === 'count',
             flip: q.panelStyle !== 'board' && !!conf.panelFlip,
-            lineCols: q.panelStyle !== 'board' && (parseInt(pLine) || conf.panelFlip || App.PanelBoard.setCols(q.design || {})) ? App.PanelBoard.lineCols(q.design || {}, (q.panels || []).length) : null,
+            lineCols: lay.lineCols,
             linesDone: [],
             pts: {}, // この盤での点（モニターの下の欄。前は「パネルの点」でも取った枚数を出していた）
             chooser: null,
@@ -1751,6 +1764,7 @@ App.PanelBoard = {
                 delta = -this._wrongLoss(q);
                 if (idx !== null && pb.wrongMode === 'close') pb.status[idx] = { r: 'closed', by: name };
             }
+            this.sendJudgeCue(!!ok, name); // 正解・不正解の音（前はパネルだけ合図がなく、鳴らなかった 2026-12-31 持ち主）
             // 答えを開ける: 狙いと違うマスが開いたら、モニターで狙い→開いたマスへ枠が動く
             const aimFrom = pb.say && ok && pb.aim !== null && pb.aim !== undefined && pb.aim !== idx ? pb.aim : null;
             App.PanelBoard.settle(pb, { idx, ok: !!ok, name, pid, timeout: !!timeout, pts: delta, line: lineHit || null, lineBonus: lineHit ? pb.lineBonus * lineHit : null, flips: flipped.length ? flipped : null, aim: aimFrom });
@@ -2269,8 +2283,17 @@ if (window.App.Viewer) Object.assign(window.App.Viewer, App.PanelBoard.viewer);
     // （消さないと、ふつうのセットまで「パネル」扱いになり、＋ 新しい問題・まとめて貼り付けが消えていた）
     const origLoad = C.loadSet;
     if (typeof origLoad === 'function') {
-        C.loadSet = function () { PB.active = false; PB.board = false; PB.numbered = false; return origLoad.apply(this, arguments); };
+        C.loadSet = function () { PB.active = false; PB.board = false; PB.numbered = false; const r = origLoad.apply(this, arguments); keepBoard(this); return r; };
     }
+    // PC: 盤面は1セットに1つなので、新しい問題の欄は出さずに、その盤面を開いたままにする
+    //   （前は追加した時だけで、保存したセットを開くと2問目に空の「多答」が出ていた 2026-12-31）
+    const keepBoard = (c) => {
+        const CM = window.App.CreatorMobile;
+        if (CM && CM.isMobile && CM.isMobile()) return;
+        const i = (window.App.Data.createdQuestions || []).findIndex(q => PB.isBoard(q));
+        if (i >= 0 && c.editingIndex === null) c.edit(i);
+    };
+    wrap('resetForm', function () { setTimeout(() => keepBoard(this), 0); }); // 追加・更新・やめるの後
     // パネルは1セット1盤面 — 盤面がもう有る時に「追加」はしない（直す時は一覧から開く）
     // 盤面のタイトル（問題文の欄）は空でもよい — 空なら「パネル」を入れてから保存する
     const fillTitle = () => {
@@ -2287,15 +2310,6 @@ if (window.App.Viewer) Object.assign(window.App.Viewer, App.PanelBoard.viewer);
             }
             fillTitle();
             const r = origAdd.apply(this, arguments);
-            // PCは追加の後に新しい空の盤面（Q2）が開いていた — 盤面は1つなので、作った盤面を開いたままにする
-            const CM = window.App.CreatorMobile;
-            if (PB.board && !(CM && CM.isMobile && CM.isMobile())) {
-                setTimeout(() => {
-                    const list = window.App.Data.createdQuestions || [];
-                    const i = list.findIndex(q => PB.isBoard(q));
-                    if (i >= 0 && this.editingIndex === null && typeof this.edit === 'function') this.edit(i);
-                }, 0);
-            }
             return r;
         };
     }

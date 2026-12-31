@@ -125,44 +125,26 @@ App.Sound = {
     on: function (design, key) { return this.kind(this.resolve(design, key).v) !== 'none'; },
 
     // ---- 鳴らす ----
-    _buf: new Map(), // data → AudioBuffer（null はデコード中）
+    _buf: new Map(), // data → AudioBuffer
+    _loading: new Map(), // data → 読み込み中の Promise
     decode: function (data) {
-        if (!data || this.kind(data) !== 'file' || this._buf.has(data)) return;
         const X = App.Sfx;
-        const ctx = X && X.ctx();
-        if (!ctx) return;
-        this._buf.set(data, null);
-        fetch(data).then(r => r.arrayBuffer())
-            .then(b => new Promise((res, rej) => ctx.decodeAudioData(b, res, rej)))
-            .then(ab => this._buf.set(data, ab))
-            .catch(() => this._buf.delete(data));
+        if (!data || !X || this.kind(data) !== 'file') return null;
+        if (!this._loading.has(data)) {
+            const p = X.fetchBuf(data).then(ab => { this._buf.set(data, ab); return ab; });
+            this._loading.set(data, p);
+            p.catch(() => { this._loading.delete(data); });
+        }
+        return this._loading.get(data);
     },
-    // 上げた音を1回鳴らす（vol 0〜1）。鳴らせたら true
+    // 上げた音を1回鳴らす（vol 0〜1）。鳴らす音があれば true
     playFile: function (data, vol) {
         const X = App.Sfx;
-        if (!data || (X && X.muted())) return false;
-        const v = vol === undefined ? (X ? X.vol : 1) : vol;
+        if (!data || !X || X.muted()) return false;
+        const v = vol === undefined ? X.vol : vol;
         if (!(v > 0)) return true;
-        const ctx = X && X.ctx();
         const buf = this._buf.get(data);
-        if (ctx && buf) {
-            try {
-                if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-                const src = ctx.createBufferSource();
-                src.buffer = buf;
-                const g = ctx.createGain();
-                g.gain.value = v;
-                src.connect(g); g.connect(ctx.destination);
-                src.start(0);
-                return true;
-            } catch (e) { /* 下へ */ }
-        }
-        try {
-            const a = new Audio(data);
-            a.volume = Math.max(0, Math.min(1, v));
-            a.play().catch(() => {});
-        } catch (e) { /* noop */ }
-        this.decode(data);
+        if (buf) X.buffer(buf, v); else X.late(this.decode(data), data, v);
         return true;
     },
     // 値をそのまま鳴らす（opts.last … 残りわずかの最後の1秒）
@@ -172,8 +154,17 @@ App.Sound = {
         if (k === 'builtin') return !!(App.Sfx && App.Sfx.play(v.slice(3), opts));
         return this.playFile(v, opts.vol);
     },
-    // その場面の音を鳴らす
+    // その場面の音を鳴らす — モニターの音は全部ここから。gate（monitor_sound.js）が、今の部屋で鳴らしてよい場面かを1か所で決める
+    gate: null,
+    _judgeAt: {},
     play: function (design, key, opts = {}) {
+        if (this.gate && !this.gate(key)) return false;
+        // 判定の合図と画面の動き（ドボン・ピタリ賞）が続けて同じ音を鳴らさない
+        if (key === 'seCorrect' || key === 'seWrong') {
+            const now = Date.now();
+            if (now - (this._judgeAt[key] || 0) < 1000) return false;
+            this._judgeAt[key] = now;
+        }
         return this.playValue(this.resolve(design, key).v, opts);
     },
     // 問題の音を先に読んでおく
@@ -198,7 +189,7 @@ App.Sound = {
         if (k !== 'file') return;
         el.currentTime = 0;
         el.src = v;
-        el.play().catch(() => {});
+        if (App.Sfx) App.Sfx.element(el);
         this._pvBtn = btn;
         if (btn) btn.classList.add('is-playing');
     },

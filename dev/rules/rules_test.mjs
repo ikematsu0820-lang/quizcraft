@@ -67,6 +67,13 @@ await t('monitor marks open', set(ref(M, 'rooms/MON-4821/status/on'), true), tru
 await t('other marks open', set(ref(X, 'rooms/MON-4821/status/on'), false), false);
 await t('other moves host link', set(ref(X, 'rooms/MON-4821/players/hhost1/name'), 'EVIL22'), false);
 await t('monitor reads link', get(ref(M, 'rooms/MON-4821/players')), true);
+// 音の出るモニターが開いているか（monitor_sound.js）— 部屋の無い所に、参加者の行だけを書く
+await t('monitor says sound', set(ref(M, 'rooms/MV-ABC234/players/m1'), { uid: 'mon', name: 'off' }), true);
+await t('monitor sound on', set(ref(M, 'rooms/MV-ABC234/players/m1/name'), 'on'), true);
+await t('host reads monitor sound', get(ref(H, 'rooms/MV-ABC234/players')), true);
+await t('other changes monitor sound', set(ref(X, 'rooms/MV-ABC234/players/m1/name'), 'off'), false);
+await t('other removes monitor sound', remove(ref(X, 'rooms/MV-ABC234/players/m1')), false);
+await t('monitor leaves', remove(ref(M, 'rooms/MV-ABC234/players/m1')), true);
 console.log(`ok=${ok} ng=${ng}`);
 await env.cleanup();
 process.exit(ng ? 1 : 0);
