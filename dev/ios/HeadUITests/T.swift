@@ -57,5 +57,18 @@ final class T: XCTestCase {
     }
     app.terminate()
   }
-  func testAll() { continueAfterFailure = true; one("b"); one("a") }
+  // 画面を移る時に、描く動きが止まらないか
+  func hop(_ c: String) {
+    ch = c; app = XCUIApplication(bundleIdentifier: "qc.head.HeadHost"); app.launchEnvironment["PAGE"] = c == "b" ? "http://127.0.0.1:8765/before/ios.html" : "http://127.0.0.1:8765/ios.html"
+    app.launch(); js("return 1"); js("__seed(true); return 1"); let H = UIScreen.main.bounds.height
+    let v: [(String, String)] = [("type", "App.Ui.showView('select-type-view')"), ("saved", "App.Dashboard.openSavedItems()"), ("menu", "App.Dashboard.enter()"), ("type", "App.Ui.showView('select-type-view')"), ("menu", "App.Dashboard.enter()"), ("public", "App.PublicSets.open()")]
+    for r in 0..<4 { for (k, open) in v {
+      js("/* \(c) \(r) \(k) */ const t0=performance.now(); let p=t0, g=0, n=0, first=0; \(open); await new Promise(res=>{ const f=()=>{ const t=performance.now(); if(!first) first=t-t0; g=Math.max(g,t-p); p=t; n++; t-t0>1000?res():requestAnimationFrame(f)}; requestAnimationFrame(f); setTimeout(res,5000)}); return {n,first:Math.round(first),maxGap:Math.round(g),took:Math.round(performance.now()-t0)}")
+      let vis = js("return [...document.querySelectorAll('.view:not(.hidden)')].map(x=>x.id).join()")
+      if r % 2 == 0 { shot("\(c)-\(r)-\(k)-\(vis.prefix(6))") }
+      if r % 2 == 0 { drag(110, H*0.5) } else { drag(H*0.75, H*0.4, fast: true) }
+    } }
+    app.terminate()
+  }
+  func testAll() { continueAfterFailure = true; hop("a"); hop("b") }
 }
