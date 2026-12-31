@@ -142,9 +142,14 @@ const GRAB = { ...BASE, flowBy: 'grab', flowLoss: 5 };
           same('早い者 残り時間も出さない', [await g.mon.evaluate(() => !!document.querySelector('.tv-root')), await g.pl(0).evaluate(() => { const c = document.getElementById('pl-clock'); return !!(c && c.offsetParent); })], [false, false]);
           await g.tap([1]); await g.took('日本', '青組', false); await g.shot('q1-miss');
           // 正解のカードを青と赤が同時に押す。先に押した青が取る
-          await g.until('フランス');
+          await g.until('フランス'); await sleep(200);
+          await g.pl(2).evaluate(() => { window.__cardTop = Math.round(document.querySelector('.fl-player .fl-now').getBoundingClientRect().top); });
           same('早い者 誤答の人もまた押せる', await g.tap([1, 0]), [true, true]);
-          await g.took('フランス', '青組', true); await g.shot('q1-take');
+          const top = () => g.pl(2).evaluate(() => Math.round(document.querySelector('.fl-player .fl-now').getBoundingClientRect().top));
+          const t0 = await g.pl(2).evaluate(() => window.__cardTop);
+          await g.took('フランス', '青組', true); await sleep(300); await g.shot('q1-take');
+          same('早い者 取った時にカードが動かない', await top(), t0);
+          same('早い者 取った人は暗くしない', await g.pl(2).evaluate(() => getComputedStyle(document.getElementById('player-input-container')).opacity), '1');
         },
         closed: async (g) => { same('早い者 残りは出さない', await g.now(), 'フランス'); },
         after: async (g, r, look) => {

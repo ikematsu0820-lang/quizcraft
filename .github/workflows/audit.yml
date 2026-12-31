@@ -27,3 +27,20 @@ jobs:
           B=claude/out-cardgrab-${GITHUB_SHA:0:7}
           mkdir /tmp/o && cp -r auditout/. /tmp/o && cd /tmp/o && git init -q -b "$B" && git config user.name ci && git config user.email ci@example.invalid && git add -A && git commit -qm out
           git push -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "$B"
+  full:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy: { fail-fast: false, matrix: { shard: [0,1,2,3,4,5,6,7] } }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - env: { PLAYWRIGHT: playwright, SHARD: "${{ matrix.shard }}" }
+        run: |
+          sed 's/^  n=$((n+1))$/  n=$((n+1)); [ $((n % 8)) -eq "$SHARD_N" ] || return 0/' dev/tests/ci.sh > dev/tests/ci_part.sh
+          grep -c SHARD_N dev/tests/ci_part.sh
+          SHARD_N=$SHARD; export SHARD_N; unset SHARD
+          bash dev/tests/ci_part.sh

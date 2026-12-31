@@ -1025,6 +1025,7 @@ function updateSpeedBadge(st, p) {
         // 秒は正解した人にだけ（外れた人・部分点の人に秒を出すと、下の結果の「不正解」「部分点」と重なっていた 2026-12-21 朝）
         // 並べ替え・数字予想は速さを競わないので出さない
         p.lastResult === 'win' && !(currentQuestion && currentQuestion.type === 'sort') &&
+        !(window.App.RuleEngine && window.App.RuleEngine.grabOn(roomConfig, currentQuestion)) && // 早い者勝ちで取るのは1人だけ
         !(window.App.RuleEngine && window.App.RuleEngine.isNear && window.App.RuleEngine.isNear(roomConfig, currentQuestion));
     if (!show) { if (badge) badge.remove(); return; }
     if (!badge) {
@@ -1954,6 +1955,10 @@ function toggleInputEnabled(enabled) {
         [...cont.children].forEach(ch => { if (!ch.classList.contains('player-multi-grid')) ch.style.opacity = '0.4'; });
         cont.style.pointerEvents = "auto";
         cont.classList.add('input-disabled-safe');
+    } else if (cont.querySelector('.fl-grab')) {
+        // 流れる4択の早い者勝ち: 締め切った時は、取った人の名前と〇を見せている所
+        cont.style.opacity = "1";
+        cont.style.pointerEvents = "auto";
     } else if (cont.querySelector('.answer-btn.btn-selected')) {
         // 選んだ札は明るいまま、ほかだけ暗く（順番で答えた後、全部同じに暗くなり選んだ物が分からなかった — テスター60）
         cont.style.opacity = "1";

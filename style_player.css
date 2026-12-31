@@ -1755,6 +1755,9 @@ body.pl-venue #question-text-disp { display: none !important; }
 .fl-player .fl-key { margin: 0; min-height: 88px; font-size: 22px; justify-content: center; text-align: center; overflow-wrap: anywhere; }
 #player-game-view .fl-player .fl-thru { background: #3f3f46; color: #fff; }
 .fl-player .fl-key:disabled { opacity: 0.35; }
+/* 早い者勝ち: 「取る」と取った人の名前は同じ大きさ（入れ替わっても上のカードが動かない） */
+#player-game-view .fl-player.fl-grab .fl-keys { height: 92px; }
+#player-game-view .fl-player.fl-grab .fl-keys > * { height: 100%; min-height: 0; box-sizing: border-box; }
 /* 早い者勝ち: 取った人の名前と〇✕（スマホはボタンの場所、モニターはカードの下のふち） */
 .fl-took { display: flex; align-items: center; justify-content: center; gap: 0.5em; color: #fff; font-weight: 800; }
 .fl-took span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
