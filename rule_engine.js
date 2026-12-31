@@ -375,8 +375,11 @@ App.RuleEngine = {
             conf.scoreType = 'uniform';
             conf.wrongDeduct = 0; conf.buzzDeduct = 0;
             conf.gameType = 'score';
+            // 流れる2択かは、入っている問題（q.sides）が決める。問題が無い間は選んだ形
+            const sq = (questions || [])[0];
+            if (sq && sq.type === 'choice') conf.slideKind = sq.sides ? 'two' : 'pick';
             const sk = this.slideKind(conf, ctx.firstType);
-            conf.slideKind = sk; // 択一は流れる4択だけ（ふつうの択一のタブはやめた）
+            conf.slideKind = sk; // 択一は流れる4択と流れる2択だけ（ふつうの択一のタブはやめた）
             if (sk === 'relay') {
                 conf.timeLimitEnabled = 'off';
                 if (!(Number(conf.answerSec) > 0)) conf.answerSec = 10;
@@ -562,6 +565,9 @@ App.RuleEngine = {
             // 並べ替えの「合った数×点」— 全部合えば 項目の数×点（部分点より必ず多い）
             const n = Array.isArray(q.correct) ? q.correct.length : String(q.correct || '').length;
             pts = n * (Number(c.sortPartPts) || 1);
+        } else if (this.flowKind(c, q) === 'two') {
+            // 流れる2択: 全部合えば 言葉の数×点 ＋ 全部正解の点
+            pts = q.c.length * this.onePt(c) + (Number(c.flowAllBonus) || 0);
         } else if (c.scoreType === 'near') {
             pts = this.nearRankPts(c, info.nearRank);
         } else if (c.scoreType === 'diff') {
@@ -650,11 +656,35 @@ App.RuleEngine = {
         return a === null || c === null ? null : Math.abs(a - c);
     },
     // スライドショーの「流れる」問題 — 選択肢（項目）が1つずつ流れ、流れた物はもう答えられない（flow_quiz.js）
-    //   pick … 流れる4択（「これ」を1回だけ押す）
+    //   pick … 流れる4択（「これ」を1回だけ押す。違うと思えば「スルー」）
+    //   two  … 流れる2択（q.sides = [左の名前, 右の名前]。言葉ごとに左か右へ分ける）
+    //   答えはどちらも lastAnswer に1つだけ持つ（データベースの決まりに新しい欄を足さない）:
+    //     pick … 選んだ番号。スルーを押しただけなら FLOW_THRU（最後まで選ばなければ、最後の選択肢が答えになる — flowFinal）
+    //     two  … 言葉の順に '0' 左・'1' 右・'_' まだ、を並べた文字（正解 q.correct も同じ形）
+    FLOW_THRU: 'T',
     flowKind: function (conf, q) {
         const c = conf || {};
         if (!c.slideshow || !q || q.type !== 'choice' || !Array.isArray(q.c) || !q.c.length) return null;
-        return 'pick'; // スライドショーの択一は流れる4択だけ（2026-12-18）
+        return q.sides ? 'two' : 'pick';
+    },
+    // 答えが決まったか（どの形式もこれで数える）。流れる間は、スルーだけ・まだ全部分けていない人は決まっていない。over … 締め切った後
+    answered: function (conf, q, ans, over) {
+        if (ans === null || ans === undefined || ans === '') return false;
+        const k = this.flowKind(conf, q);
+        if (k === 'pick') return ans !== this.FLOW_THRU;
+        return k !== 'two' || !!over || (String(ans).length === q.c.length && !String(ans).includes('_'));
+    },
+    // 流れ終わった時の答え（スルーだけの組は最後の選択肢）。ほかはそのまま
+    flowFinal: function (conf, q, ans) { return this.flowKind(conf, q) === 'pick' && ans === this.FLOW_THRU ? q.c.length - 1 : ans; },
+    // 流れる2択: 言葉ごとの合い外れ（まだ・押さなかった言葉は外れ）
+    twoMarks: function (q, ans) { const a = String(ans ?? ''); return String((q || {}).correct || '').split('').map((x, i) => x !== '_' && a[i] === x); },
+    twoHits: function (q, ans) { return this.twoMarks(q, ans).filter(Boolean).length; },
+    onePt: function (conf) { const v = (conf || {}).uniformPts; return v === undefined || v === null || v === '' ? 1 : Number(v) || 0; },
+    // 全部は合わなかった人の、合った数だけの点（並べ替え・流れる2択）。無ければ { hits: 0, pts: 0 }
+    partialOf: function (conf, qs, q, ans) {
+        if (ans === null || ans === undefined || ans === '') return { hits: 0, pts: 0 };
+        if (this.flowKind(conf, q) === 'two') { const hits = this.twoHits(q, ans); return { hits, pts: hits * this.onePt(conf) }; }
+        return this.can('sortPartial', this.context(conf, qs)).ok ? this.sortPartial(conf, q, ans) : { hits: 0, pts: 0 };
     },
     // スライドショーの解答権 — ノンストップ: 全員（書く・一斉）か順番（口頭）／リレー: 口頭・順番／流れる4択: 一斉（早押しのタブは 2026-12-18 持ち主の指示でやめた）
     slideModes: function (ctx, conf) {
@@ -664,14 +694,17 @@ App.RuleEngine = {
     },
     // スライドショーの遊び方（書く画面の上のタブ）— 問題の形と解答権から
     //   nonstop ノンストップ（正解でも不正解でも問題が次へ流れる。答える人は全員＝書く か 順番＝口頭）
-    //   relay リレー（問題は残り、間違い・時間切れで人が変わる）／ pick 流れる4択
+    //   relay リレー（問題は残り、間違い・時間切れで人が変わる）／ pick 流れる4択／ two 流れる2択
     slideKind: function (conf, type) {
         const t = String(type || '');
         if (t === 'free_written') return 'nonstop';
         if (t === 'free_oral') return (conf || {}).slideKind === 'nonstop' ? 'nonstop' : 'relay';
-        return 'pick';
+        return (conf || {}).slideKind === 'two' ? 'two' : 'pick';
     },
-    flowSec: function (conf) { return Math.max(1, parseFloat((conf || {}).flowSec) || 3); },
+    FLOW_SEC: { pick: 3, two: 5 },
+    flowSec: function (conf) { return Math.max(1, parseFloat((conf || {}).flowSec) || this.FLOW_SEC[(conf || {}).slideKind] || 3); },
+    // 流れ始めるまでの、問題を読む時間（秒。前に作ったセットは無し）
+    flowLead: function (conf) { return Math.max(0, parseFloat((conf || {}).flowLead) || 0); },
 
     // 近い順の順位（0始まり。同じ差は同じ順位で、次の順位は人数分とばす）。list は { id, lastAnswer }
     nearRanks: function (q, list) {
