@@ -1,0 +1,23 @@
+pc <label class="mp-ans"><span>正解</span><textarea rows="1" class="grow-ta ans-ta" id="creator-text-answer" style="height: 24px !important;"></textarea></label>
+sp <div class="cs-aline">
+                    <div class="cs-arow">
+                        <span class="cs-albl">正解</span>
+                        <textarea class="cs-a" rows="1" enterkeyhint="next" pla
+pc <div class="rp-tiles rp-seg" data-n="2">
+            <button type="button" class="rp-tile on" data-rp="answerBy" data-val="oral" title="">
+                <span class="rp-tile-label">口頭</span>
+                
+            </button>
+            <button type="button" class="rp-tile " data-rp="answerBy" data-val="written" title="">
+                <span class="rp-tile-label">手書き</span>
+                
+            </button></div>
+sp <div class="rp-tiles rp-seg" data-n="2">
+            <button type="button" class="rp-tile on" data-rp="answerBy" data-val="oral" title="">
+                <span class="rp-tile-label">口頭</span>
+                
+            </button>
+            <button type="button" class="rp-tile " data-rp="answerBy" data-val="written" title="">
+                <span class="rp-tile-label">手書き</span>
+                
+            </button></div>
