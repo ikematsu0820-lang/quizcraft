@@ -82,6 +82,7 @@ run viewer_reveal
 run rules_tab
 run edit_fields
 run bulk_edit
+run bulk_rows "1280 free: 2問 *未完成 1問 / Q1 日本の首都は？ 東京 / Q2 正解の無い問題は？ 未完成：.*1280 choice: 1問 *1件は読めません / Q1 首都は？ 大阪 東京 京都.*390 free: 2問.*Q1 日本の首都は？ 東京"
 run bulk_close "聞く: 追加していない問題 2問.* やめる: 開=true 文字=true | 残す: 開=false 問=0 | 戻る: true .* 追加: 開=false 問=2 .* 追加せずに保存: 問=1 未保存=false .* 追加: 問=3 home .* 入った=2 | 欄=「」"
 run panel_paste_reopen "reopened: 3 filled"
 run panel_tabs "cell has pbg-cell has on"
