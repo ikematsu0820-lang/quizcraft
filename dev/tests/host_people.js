@@ -10,18 +10,20 @@ const QS = [{ type: 'free_oral', q: '一番高い山は？', correct: ['富士�
     const at = (s) => { const e = document.querySelector(s); if (!e || !e.offsetParent || getComputedStyle(e).visibility === 'hidden') return 'なし'; const r = e.getBoundingClientRect(); return `${Math.round(r.right)},${Math.round(r.top)}`; };
     return { '参加者のボタン': at('#console-participants-toggle'), '…': at('#hc-more'), '問題': at('#console-card-question'), '進行ボタン': at('#console-btn-phase-main'), list: at('#console-participants-page'), desk: at('.simple-player-section'), over: document.documentElement.scrollWidth > innerWidth };
   });
+  // 出題の動きが落ち着いてから測る（混んでいる機械では0.5秒で終わらない）
+  const still = async (p) => { let a = JSON.stringify(await seen(p)); for (let i = 0, n = 0; i < 25 && n < 4; i++) { await p.waitForTimeout(200); const z = JSON.stringify(await seen(p)); n = z === a ? n + 1 : 0; a = z; } return JSON.parse(a); };
   await Promise.all([[1280, 800], [1100, 800], [1024, 768], [390, 844]].map(async ([W, H]) => {
     const p = await host(b, W, H, { mode: 'normal' }, [{ type: 'choice', q: 'どっち', c: ['A', 'B'], correct: [0] }, { type: 'choice', q: 'どっち', c: ['A', 'B'], correct: [0] }]);
     await goStep(p, 2); await p.waitForTimeout(500);
-    const a = await seen(p); await p.screenshot({ path: `${OUT}/host-people-${W}-0.png` });
+    const a = await still(p); await p.screenshot({ path: `${OUT}/host-people-${W}-0.png` });
     await p.click('#console-participants-toggle'); await p.waitForTimeout(300);
-    const c = await seen(p); await p.screenshot({ path: `${OUT}/host-people-${W}-1.png` });
+    const c = await still(p); await p.screenshot({ path: `${OUT}/host-people-${W}-1.png` });
     const keys = ['参加者のボタン', '…'].concat(W >= 1100 ? ['問題', '進行ボタン'] : []);
     keys.forEach(k => { if (a[k] !== c[k] || a[k] === 'なし') out.push(`NG ${W} ${k}が動いた ${a[k]} → ${c[k]}`); });
     if (c.list === 'なし' || c.desk !== 'なし' || c.over) out.push(`NG ${W} 参加者の一覧 ${JSON.stringify(c)}`);
     if (W < 1100 && (c['問題'] !== 'なし' || c['進行ボタン'] !== 'なし')) out.push(`NG ${W} 1列の画面は参加者だけ ${JSON.stringify(c)}`);
     await p.click('#console-participants-toggle'); await p.waitForTimeout(300);
-    { const z = await seen(p); if (JSON.stringify(a) !== JSON.stringify(z)) out.push(`NG ${W} 閉じても戻らない ${JSON.stringify([a, z])}`); }
+    { const z = await still(p); if (JSON.stringify(a) !== JSON.stringify(z)) out.push(`NG ${W} 閉じても戻らない ${JSON.stringify([a, z])}`); }
     // 最終結果の間に押しても、まっ黒にならない（順位が出たまま）
     const fin = await p.evaluate(() => { App.Studio._renderFinalBoard(); App.Studio.toggleParticipantsPage(true); const r = document.getElementById('host-final-board').getBoundingClientRect(); return Math.round(r.width) + 'x' + Math.round(r.height); });
     if (/^0x|x0$/.test(fin)) out.push(`NG ${W} 最終結果で参加者を押すと順位が消える ${fin}`);
