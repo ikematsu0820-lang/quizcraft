@@ -89,7 +89,10 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     return r;
   };
   const big = async (p, want) => { await p.evaluate(() => App.Preview.open()); await p.waitForTimeout(600); const r = await thumb(p, '#pv-ov .pv-monitor', want); await p.evaluate(() => App.Preview.close()); return r; };
-  const all = async (p, name, o = {}) => { await p.waitForTimeout(500); const s = await board(p); say(name, { 絵: await thumb(p, '#cp-thumb-stage', s), ...(o.pv ? { プレビュー: await big(p, s) } : {}), ...(o.live ? { モニター: await live(p) } : {}) }, s.n, s.c); };
+  const all = async (p, name, o = {}) => { await p.waitForTimeout(500); const s = await board(p); const th = await thumb(p, '#cp-thumb-stage', s);
+    // 右上の絵は下と同じ盤（問題を開いた所ではない）
+    if (await p.evaluate(() => !!document.querySelector('#cp-thumb-stage iframe').contentDocument.querySelector('.pbv-qcard'))) { bad++; console.log(`NG  ${name}: 絵が盤ではなく問題`); }
+    say(name, { 絵: th, ...(o.pv ? { プレビュー: await big(p, s) } : {}), ...(o.live ? { モニター: await live(p) } : {}) }, s.n, s.c); };
   const PC = { viewport: { width: 1280, height: 800 } };
   const CASES = [
     async () => { // 多答: 写真と同じ（3×8、5つ目を押す）→ 縦×横を変える
