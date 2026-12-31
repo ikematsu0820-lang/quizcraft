@@ -574,7 +574,7 @@ window.App.Viewer = {
         //   札の分の下の余白は、解答権のあるセットでは札が無い間も空けておく（出るたびに盤が縮んでいた 2027-01-01 持ち主 はい。高さは style_viewer.css の --vchip-h）
         const bq = (this.questions || [])[st && st.qIndex] || {};
         const board = /^(multi|ranking)/.test(bq.type || '') || (bq.type === 'choice' && (bq.mode === 'dobon' || bq.mode === 'multi' || bq.multi || mode === 'dobon'));
-        stage.classList.toggle('vc-chip', board && ['buzz', 'turn', 'nominate'].includes(mode));
+        stage.classList.toggle('vc-chip', board && !bq.panel && !(st && st.pb) && ['buzz', 'turn', 'nominate'].includes(mode)); // パネルは札を出さないので、マスいっぱいのまま
         if (!live) { chip?.remove(); return; }
         const esc = (v) => String(v).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
         if (board) stage.querySelectorAll('.vw-buzz').forEach(e => e.remove());

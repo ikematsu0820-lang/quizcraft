@@ -1,4 +1,4 @@
-// 確認用: 保存したセットの一覧の一番上に「問題を作る」— 押すと形式を選ぶ画面へ（メニューに戻らずに作りに行ける 2026-12-29 持ち主）
+// 確認用: 保存したセットの一覧の一番上に「問題を作る」— 押すと形式を選ぶ画面へ（メニューに戻らずに作りに行ける 2026-12-29 持ち主）。フォルダの中では、フォルダの操作（名前のすぐ下 2027-01-01）の次
 //   セットが無い時・フォルダの中でも出る。同じ部屋で次のセットを選んでいる間は出さない
 const path = require('path'); const fs = require('fs');
 const APP = process.env.APP_URL || 'http://127.0.0.1:8765/index.html';
@@ -19,7 +19,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     const look = () => p.evaluate(() => {
       const b = document.getElementById('dash-new-set');
       const area = document.querySelector('#saved-items-view .view-body');
-      return !b || b.hidden || !b.offsetParent ? '出ない' : (area.firstElementChild === b ? '一番上' : '上でない') + '「' + b.textContent.trim() + '」';
+      return !b || b.hidden || !b.offsetParent ? '出ない' : ([...area.children].find(e => e.offsetParent && e.id !== 'dash-folder-bar') === b ? '一番上' : '上でない') + '「' + b.textContent.trim() + '」';
     });
     // セットが無い時
     await p.evaluate(() => window.App.Dashboard.openSavedItems()); await p.waitForTimeout(1000);
