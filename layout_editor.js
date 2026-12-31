@@ -4,9 +4,9 @@
  * ・画面の型が「バラエティ枠」の時は、作成画面のプレビュー自体を枠の
  *   見た目にする（お題の帯・写真・名前・大きなボタン）。帯の文字は
  *   プレビューの上で直接書き換えられ、写真の場所を押すと写真を選べる。
- * ・問題の枠と解答（選択肢）の枠の境目をドラッグして、大きさの割合を
- *   変えられる（design.splitRatio … 問題側が画面の何％か。未設定＝自動）。
- *   ダブルクリックで自動に戻す。モニター（viewer.js）も同じ割合で描く。
+ * ・問題の枠と解答（選択肢）の枠の割合（design.splitRatio … 問題側が画面の
+ *   何％か。未設定＝自動）を、モニター（viewer.js）とプレビューに当てる。
+ *   変えるのはデザインの「問題枠・解答枠の大きさ」（境目のつまみは 2026-12-31 にやめた）。
  * ・プレビューの上部に「標準／バラエティ枠」の切り替えを出す（見た目の
  *   パネルを開かなくても、画面の型が分かって変えられるように）。
  * =======================================================*/
@@ -28,8 +28,8 @@ App.LayoutEditor = {
     },
 
     // PCの書く画面（16:9の枠なし・高さは中身で決まる — creator_desktop.js syncMode）。
-    //   上下に分ける時、ここに割合をかけると解答側の高さが0になり、選択肢・候補の欄が消えていた（2026-12-31 持ち主「3つとも直して」）。
-    //   割合は右上の小さな絵・プレビュー・本番のモニターで見える。つまみも出さない（変えるのはデザインの「問題枠・解答枠の大きさ」）
+    //   書く時は、問題文の位置が左右・下のセットでも、いつも問題が上・解答が下（2026-12-31 持ち主「1〜9は全部はい」。前は左右だと問題文の欄が
+    //   1字ずつ縦に並んだ）。割合もかけない（解答側の高さが0になっていた）。並びと割合は右上の小さな絵・プレビュー・本番のモニターで見える
     isPcWriting: function () {
         const v = document.getElementById('creator-view');
         return !!(v && v.classList.contains('cp-on') && !v.classList.contains('cp-design'));
@@ -116,7 +116,7 @@ App.LayoutEditor = {
             // 問題の枠と解答の枠の割合
             const ori = this.orientation();
             const r = Number(d.splitRatio);
-            if (r && ori && !mobileForm && !(ori === 'column' && this.isPcWriting())) {
+            if (r && ori && !mobileForm && !this.isPcWriting()) {
                 qArea.style.flex = `0 0 ${r}%`;
                 qArea.style.maxHeight = ori === 'column' ? `${r}%` : '';
                 qArea.style.minHeight = '0';
@@ -130,97 +130,7 @@ App.LayoutEditor = {
                 form.style.minHeight = '';
             }
         }
-        this.renderDivider();
         this.renderTemplateSwitch();
-    },
-
-    // ---------------------------------------------------------
-    // 境目のつまみ（ドラッグで割合を変える）
-    // ---------------------------------------------------------
-    renderDivider: function () {
-        const preview = document.getElementById('creator-monitor-preview');
-        const flex = document.getElementById('creator-monitor-flexwrap');
-        const qArea = document.getElementById('creator-monitor-q-area');
-        const form = document.getElementById('creator-form-container');
-        if (!preview || !flex || !qArea || !form) return;
-        let bar = document.getElementById('layout-divider');
-        const M = window.App.CreatorMobile;
-        const ori = this.orientation();
-        const C = this.C();
-        const hide = !ori || (ori === 'column' && this.isPcWriting() && !this.isFrameEditing()) || (M && M.isMobile() && M.screen === 'edit') || (C && C.previewSlide !== 'question') || (C && C._previewRevealOn);
-        if (hide) { bar?.remove(); return; }
-        if (!bar) {
-            bar = document.createElement('div');
-            bar.id = 'layout-divider';
-            bar.title = 'ドラッグで問題と解答の大きさを変える（ダブルクリックで自動）';
-            bar.innerHTML = '<span class="ld-grip"></span><span class="ld-tip"></span>';
-            preview.appendChild(bar);
-            this.wireDivider(bar);
-        }
-        bar.classList.toggle('ld-row', ori === 'row');
-        // つまみの位置 — 問題側の枠と解答側の枠のあいだ
-        const pr = preview.getBoundingClientRect();
-        const a = (this.isFrameEditing() ? form : qArea).getBoundingClientRect();
-        if (ori === 'row') {
-            const qr = qArea.getBoundingClientRect(), fr = form.getBoundingClientRect();
-            const x = qr.right <= fr.left + 2 ? (qr.right + fr.left) / 2 : (fr.right + qr.left) / 2;
-            bar.style.left = `${x - pr.left}px`;
-            bar.style.top = '';
-        } else if (this.isFrameEditing()) {
-            bar.style.top = `${a.top - pr.top - 3}px`;
-            bar.style.left = '';
-        } else {
-            const qr = qArea.getBoundingClientRect(), fr = form.getBoundingClientRect();
-            const y = qr.bottom <= fr.top + 2 ? (qr.bottom + fr.top) / 2 : (fr.bottom + qr.top) / 2;
-            bar.style.top = `${y - pr.top}px`;
-            bar.style.left = '';
-        }
-        const r = Number(this.design().splitRatio);
-        bar.querySelector('.ld-tip').textContent = r ? `問題 ${Math.round(r)}％` : '自動';
-    },
-
-    wireDivider: function (bar) {
-        let dragging = false;
-        const flex = () => document.getElementById('creator-monitor-flexwrap');
-        const onMove = (e) => {
-            if (!dragging) return;
-            const box = flex().getBoundingClientRect();
-            const ori = this.orientation();
-            const d = this.design();
-            const pos = window.App.Design ? window.App.Design.normalizeLayout(d.layout) : 'top';
-            let pct;
-            if (ori === 'row') {
-                pct = (e.clientX - box.left) / box.width * 100;
-                if (pos === 'right') pct = 100 - pct;
-            } else {
-                pct = (e.clientY - box.top) / box.height * 100;
-                if (pos === 'bottom' && !this.isFrameEditing()) pct = 100 - pct;
-            }
-            d.splitRatio = Math.round(Math.max(this.MIN, Math.min(this.MAX, pct)));
-            this.C().applyDesignToPreview();
-        };
-        const onUp = () => {
-            if (!dragging) return;
-            dragging = false;
-            bar.classList.remove('ld-active');
-            document.removeEventListener('pointermove', onMove);
-            document.removeEventListener('pointerup', onUp);
-            App.CreatorDraft && App.CreatorDraft.saveSoon();
-            // 見た目のパネルが開いていれば、数字も合わせる
-            const C = this.C();
-            if (C.activeInlinePanel === 'design') C.renderActivePanelContent('design');
-        };
-        bar.addEventListener('pointerdown', (e) => {
-            e.preventDefault();
-            dragging = true;
-            bar.classList.add('ld-active');
-            document.addEventListener('pointermove', onMove);
-            document.addEventListener('pointerup', onUp);
-        });
-        bar.addEventListener('dblclick', () => {
-            delete this.design().splitRatio;
-            this.C().applyDesignToPreview();
-        });
     },
 
     // プレビュー上部の「標準／バラエティ枠」切り替え（択一の時だけ）
@@ -300,5 +210,4 @@ App.LayoutEditor = {
         const orig = QI.renderControl.bind(QI);
         QI.renderControl = function () { const r = orig(); try { App.LayoutEditor.applyToCreator(); } catch (e) { /* noop */ } return r; };
     }
-    window.addEventListener('resize', () => { try { App.LayoutEditor.renderDivider(); } catch (e) { /* noop */ } });
 })();

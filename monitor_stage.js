@@ -21,11 +21,31 @@ App.MonitorStage = {
     players: function (q) {
         const answers = this.answersFor(q);
         const out = {};
+        const buy = this.betsFor(q);
         this.NAMES.forEach((name, i) => {
             const win = i % 2 === 0;
-            out[`s${i + 1}`] = { name, joinedAt: i + 1, isAlive: true, periodScore: [3, 1, 2, 0][i], totalScore: [3, 1, 2, 0][i], lastAnswer: answers[i], lastResult: win ? 'win' : 'lose' };
+            out[`s${i + 1}`] = { name, joinedAt: i + 1, isAlive: true, periodScore: [3, 1, 2, 0][i], totalScore: [3, 1, 2, 0][i], lastAnswer: answers[i], lastResult: win ? 'win' : 'lose', ...buy(i, win) };
         });
         return out;
+    },
+    // 競馬: 見本の人も本番と同じく、券種とその数だけの候補（2026-12-31 持ち主。前は券種なしで候補を全部選んでいた）
+    //   前の2人は問題の最初の券種、後の2人は最後の券種。外れは、本当に当たらない組にする
+    betsFor: function (q) {
+        const R = App.RankPick;
+        const bets = R && R.isKeiba && q && R.isKeiba(q) && q.type === 'sort' ? R.betsOf(q) : [];
+        const ok = bets.length ? R.correctStr(q) : '';
+        if (!ok) return () => ({});
+        const H = (q.c || []).length, N = R.topN(q);
+        const all = Array.from({ length: H }, (_, i) => String.fromCharCode(65 + i)).join('');
+        const rest = ok + [...all].filter(ch => !ok.includes(ch)).join('');
+        return (i, win) => {
+            const key = bets[i < 2 ? 0 : bets.length - 1], b = R.bet(key, N, H);
+            if (!b) return {};
+            const pick = (s) => key === 'waku' ? s.slice(0, 2).split('').map(ch => R.wakuOf(H)[ch.charCodeAt(0) - 65]).join('') : s.slice(0, b.n);
+            let a = pick(rest);
+            if (!win) for (let k = 1; k < H; k++) { const t = pick(rest.slice(k) + rest.slice(0, k)); if (!R.isCorrect(q, t, key)) { a = t; break; } }
+            return { rpBet: key, lastAnswer: a };
+        };
     },
     // 正解・外れを交互に
     answersFor: function (q) {
@@ -186,7 +206,7 @@ App.MonitorStage = {
             const now = ((s.store.root.rooms || {})[s.id] || {}).players || {};
             const me = Object.keys(now).find(k => now[k] && now[k].name === 'あなた');
             const like = room.players.s1;
-            if (me) at.child(`players/${me}`).update({ lastAnswer: like.lastAnswer ?? null, lastResult: like.lastResult ?? null, periodScore: 0 });
+            if (me) at.child(`players/${me}`).update({ lastAnswer: like.lastAnswer ?? null, rpBet: like.rpBet ?? null, lastResult: like.lastResult ?? null, periodScore: 0 });
         }
         at.update(up);
         clearTimeout(s.t);

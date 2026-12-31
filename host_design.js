@@ -905,7 +905,7 @@ App.Design = {
                 skin: `
                     ${window.App.ChoiceSkin ? window.App.ChoiceSkin.panelHtml(design) : ''}
                     ${(() => {
-                        // 問題の枠と解答の枠の割合（プレビューの境目をドラッグしても変えられる）
+                        // 問題の枠と解答の枠の割合
                         const r = Number(design.splitRatio) || 0;
                         return `
                             <div style="margin:14px 0 6px; color:#8b8b95; font-size:var(--fs-sm); font-weight:400; display:flex; justify-content:space-between;">

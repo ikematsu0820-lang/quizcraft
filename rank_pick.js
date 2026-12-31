@@ -86,6 +86,30 @@ App.RankPick = {
         if (l.length === 1) return l[0];
         return l.includes(bet) ? bet : null;
     },
+    // 候補のボタンの長い名前を「…」で切らない（2026-12-31 持ち主。モニターの板と同じく横に7割まで詰める。もっと長い名前は小さな字で2行 — style_player.css .is-long）
+    fitNames: function (grid) {
+        const run = () => {
+            if (!grid.isConnected) return;
+            const names = [...grid.querySelectorAll('.rp-cand span')];
+            names.forEach(s => { s.classList.remove('is-long', 'is-sq'); s.removeAttribute('style'); });
+            names.map(s => ({ s, w: s.clientWidth, need: s.scrollWidth })).forEach(({ s, w, need }) => {
+                if (!w || need <= w) return;
+                if (w / need < 0.7) {
+                    s.classList.add('is-long');
+                    if (s.scrollHeight > s.clientHeight + 1) { s.style.flex = 'none'; s.style.width = `${w / 0.7}px`; s.style.transform = 'scaleX(0.7)'; }
+                    return;
+                }
+                s.classList.add('is-sq');
+                s.style.transform = `scaleX(${(w / need).toFixed(3)})`;
+            });
+        };
+        requestAnimationFrame(run); // 画面に入って幅が決まってから
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(run);
+        if (this._fitOff) this._fitOff();
+        const on = () => requestAnimationFrame(run); // 横向きにした時
+        window.addEventListener('resize', on);
+        this._fitOff = () => window.removeEventListener('resize', on);
+    },
     // 司会者の画面に出す券種の名前 — 解答者が選ぶ問題だけ（1つに決まっている問題は出さない）
     betNameOf: function (q, bet) {
         if (this.betsOf(q).length < 2) return '';
@@ -1114,6 +1138,7 @@ App.RankPick = {
             };
             grid.appendChild(b);
         });
+        this.fitNames(grid);
         reset.onclick = () => { pick = []; paint(); };
         send.onclick = () => {
             if (!n || pick.length !== n || hb.done || outOfTries()) return;
