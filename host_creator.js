@@ -1041,7 +1041,8 @@ window.App.Creator = {
         const rp = (type === 'sort' && this.rankPick) || undefined;
         const bets = rp === 'bet' ? (this.rankBets || ['tri']).slice() : undefined; // 予想で選べる券種（ルールに出す点の欄）
         const rlBoard = rp === 'rl' && !this._rlOld ? {} : undefined; // ルーレットの新しい盤（ルールの点の欄）
-        return [{ type, mode, panel, rp, bets, rlBoard }, ...real];
+        const sides = this.twoOn() ? ['', ''] : undefined; // 流れる2択（問題が無い間も、択一のセットと混ぜない）
+        return [{ type, mode, panel, rp, bets, rlBoard, sides }, ...real];
     },
 
     renderRulesSection: function () {
@@ -1563,7 +1564,7 @@ window.App.Creator = {
             const val = (row.querySelector('.choice-text-input')?.value || '').trim();
             if (val) { c.push(val); correct += row.dataset.side || '_'; }
         });
-        return { sides: [0, 1].map(i => (document.getElementById(`two-side-${i}`)?.value || '').trim()), c, correct, correctIndex: null, mode: 'single', multi: false, multiCorrect: null, ox: null, shuffle: false };
+        return window.App.Flow.twoData([0, 1].map(i => (document.getElementById(`two-side-${i}`)?.value || '').trim()), c, correct);
     },
     rowBackground: function (checked) {
         const c = this.plainEditing() ? '' : (window.App.Data.currentDesign || {}).cBgColor;
@@ -2705,6 +2706,10 @@ window.App.Creator = {
                 return { q, c: opts, correct, correctIndex: correct[0], mode, multi: mode === 'multi', shuffle: true };
             },
         },
+        two: { // 流れる2択（書き方は flow_quiz.js の twoRead・twoLines）
+            memo: '動物と植物に分けて\n動物／植物\nライオン：動物\nバラ：植物\nクマ：動物',
+            parseLine: (cols) => window.App.Flow.twoRead(cols),
+        },
         sort: {
             memo: '小さい順に並べて\n1\n3\n5\n7',
             hint: '問題文<span style="color:#c9a24a;">[タブ]</span>項目（正しい順序で）…',
@@ -2742,7 +2747,7 @@ window.App.Creator = {
     // _bulkSpecs key + the exact `type` string new questions should get.
     _bulkTarget: function () {
         const t = this.currentType || '';
-        if (this.twoOn()) return null; // 流れる2択は、左右の振り分けを1行に書けない
+        if (this.twoOn()) return { specKey: 'two', type: 'choice' };
         if (t.startsWith('choice')) return { specKey: 'choice', type: 'choice' };
         if (t === 'sort' && this.rankPick === 'rl') return null; // ルーレットは1問に盤が1つ
         if (t === 'sort') return { specKey: 'sort', type: 'sort' };
@@ -2751,6 +2756,19 @@ window.App.Creator = {
         // 一問一答は口頭/手書きどちらでも（口頭がデフォルトになったので）
         if (t === 'free_written' || t === 'free_oral') return { specKey: 'free_written', type: t };
         return null;
+    },
+
+    // 問題一覧の下の「まとめ作成」「他セットから追加」を出すか。スマホの2つの一覧（creator_script.js・creator_mobile.js）と
+    //   PC（creator_desktop.js）は、どれも paintListTools を呼ぶだけで、画面ごとに決めない（前は流れる2択が画面で違った 2027-01-01）
+    listTools: function () {
+        const A = window.App, PB = A.PanelBoard, M = A.CreatorMobile;
+        const board = !!(M && M.isBoardSet && M.isBoardSet()); // ジャンル×点は1セット1盤面
+        return { bulk: !board && !(PB && PB.noBulk()) && !!this._bulkTarget(), merge: !!(A.SetMerge && A.SetMerge.canMerge()) };
+    },
+    LIST_TOOLS: { bulk: '#cm-bulk-btn, .cs-barpaste:not(.cs-barmerge), #cp-bulk-btn', merge: '.cs-barmerge, #sm-pc-btn' },
+    paintListTools: function () {
+        const on = this.listTools();
+        Object.keys(on).forEach(k => document.querySelectorAll(this.LIST_TOOLS[k]).forEach(b => b.classList.toggle('hidden', !on[k])));
     },
 
     // まとめ作成の見本（書く欄の薄い文字・PCの空の一覧で同じ物）。ダウトは「*」が外れ、陣取りは字と答え
@@ -2889,6 +2907,7 @@ ${this._bulkMemo(target)}"></textarea>
         if (k === 'assoc') { q.correct = p.correct; q.c = p.c; return q; } // 連想の問題文はそのまま
         q.q = p.q; q.correct = p.correct;
         if (p.c) q.c = p.c;
+        if (k === 'two') q.sides = p.sides;
         if (k === 'choice') {
             q.correctIndex = p.correctIndex;
             if (p.multiCorrect) q.multiCorrect = true; else delete q.multiCorrect;
@@ -2898,10 +2917,10 @@ ${this._bulkMemo(target)}"></textarea>
 
     // まとめて編集: このセットの、まとめて貼り付けできる形式の問題（盤面などは除く）
     _bulkMine: function (target) {
-        const fam = { choice: /^choice/, sort: /^sort$/, multi: /^(multi|ranking)/, assoc: /^assoc/, free_written: /^free_(written|oral)$/ }[target.specKey];
+        const fam = { choice: /^choice/, two: /^choice$/, sort: /^sort$/, multi: /^(multi|ranking)/, assoc: /^assoc/, free_written: /^free_(written|oral)$/ }[target.specKey];
         const PB = window.App.PanelBoard;
         return (window.App.Data.createdQuestions || []).map((q, i) => ({ q, i }))
-            .filter(x => x.q && fam && fam.test(x.q.type || '') && !(PB && PB.isBoard && PB.isBoard(x.q)) && x.q.tpCell === undefined);
+            .filter(x => x.q && fam && fam.test(x.q.type || '') && !!x.q.sides === (target.specKey === 'two') && !(PB && PB.isBoard && PB.isBoard(x.q)) && x.q.tpCell === undefined);
     },
 
     // 今の問題を、まとめて貼り付けと同じメモの形に書き出す
@@ -2911,6 +2930,7 @@ ${this._bulkMemo(target)}"></textarea>
         return qs.map(q => {
             const c = (q.c || []).map(one);
             const corr = Array.isArray(q.correct) ? q.correct.map(one) : [];
+            if (k === 'two') return window.App.Flow.twoLines(q).join('\n');
             if (k === 'free_written') return [one(q.q), corr.join('、')].join('\n'); // 前の別解つきの問題は「、」でつないで1つに
             if (k === 'choice') {
                 const ci = Array.isArray(q.correct) ? q.correct : (q.correctIndex != null ? [q.correctIndex] : []);
@@ -2987,6 +3007,8 @@ ${this._bulkMemo(target)}"></textarea>
                 const answer = starred.length ? starred : [lines[0].replace(STAR, '')];
                 const hints = lines.filter(l => !STAR.test(l)).filter((l, i) => starred.length || i > 0);
                 if (hints.length) parsed = { q: 'ヒントから連想されるものは？', correct: answer, c: hints };
+            } else if (key === 'two') {
+                parsed = window.App.Flow.twoRead(lines);
             } else {
                 const q = lines[0].replace(STAR, '');
                 const rest = lines.slice(1);
