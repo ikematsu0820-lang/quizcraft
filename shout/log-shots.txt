@@ -1,0 +1,23 @@
+1440 panel_quiz: 縦2 横5 行10 マス10 絵 5列/10 配置ボタン 
+1440 panel_many: 縦2 横5 行10 マス10 絵 5列/10 配置ボタン 
+1440 panel_genre: 縦- 横- 行0 マス0 絵 4列/20 配置ボタン 
+1440 choice: 縦- 横- 行0 マス0 絵  配置ボタン 
+1440 sort: 縦- 横- 行0 マス0 絵  配置ボタン 
+1440 card_game: 縦4 横1 行0 マス0 絵 1列/4 配置ボタン 
+1440 card_sum: 縦- 横- 行0 マス0 絵 なし 配置ボタン 項目の配置 1行×4列
+assoc free,assoc_group,choice,sort,num_group,panel_quiz,panel_genre,panel_many,card_game,card_sum,rank_pick,rank_rl,rank_hb,slideshow,slide_flow
+1440 rank_pick: 縦4 横1 行0 マス0 絵 1列/4 配置ボタン 
+1440 rank_hb: 縦4 横1 行0 マス0 絵 1列/4 配置ボタン 
+390 panel_quiz: 縦2 横5 行10 マス10 絵  配置ボタン 
+390 panel_many: 縦2 横5 行10 マス10 絵  配置ボタン 
+390 panel_genre: 縦- 横- 行0 マス0 絵  配置ボタン 
+390 choice: 縦- 横- 行0 マス0 絵  配置ボタン 
+390 sort: 縦- 横- 行0 マス0 絵  配置ボタン 
+390 card_game: 縦- 横- 行0 マス4 絵  配置ボタン 
+390 card_sum: 縦- 横- 行0 マス4 絵  配置ボタン 項目の配置 1行×4列
+assoc free,assoc_group,choice,sort,num_group,panel_quiz,panel_genre,panel_many,card_game,card_sum,rank_pick,rank_rl,rank_hb,slideshow,slide_flow
+390 rank_pick: 縦4 横1 行0 マス0 絵  配置ボタン 
+390 rank_hb: 縦4 横1 行0 マス0 絵  配置ボタン 
+375 panel_quiz: 縦2 横5 行10 マス10 絵  配置ボタン 
+375 panel_many: 縦2 横5 行10 マス10 絵  配置ボタン 
+375 choice: 縦- 横- 行0 マス0 絵  配置ボタン 
