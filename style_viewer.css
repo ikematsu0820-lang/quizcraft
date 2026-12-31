@@ -569,7 +569,7 @@ html.viewer-page:has(#viewer-main-view) { scrollbar-gutter: auto; }
 .rv-box { color: var(--rv-fg); z-index: 300; }
 .rv-box .rv-ans { font-weight: 900; line-height: 1.2; word-break: break-word; }
 .rv-box .rv-who { font-weight: 800; font-size: 3.6cqh; opacity: 0.92; }
-.rv-box .rv-note { font-size: 3cqh; font-weight: 600; opacity: 0.85; line-height: 1.5; }
+.rv-box .rv-note { font-weight: 600; opacity: 0.85; }
 @keyframes rvBand { from { transform: translateY(110%); } to { transform: none; } }
 @keyframes rvPop { from { transform: scale(0.85); opacity: 0; } to { transform: none; opacity: 1; } }
 /* 帯で（問題文は残す） */
@@ -630,8 +630,8 @@ html.viewer-page:has(#viewer-main-view) { scrollbar-gutter: auto; }
 #viewer-main-text:has(.rv-strip:not(.rv-flow)) .c-ox { margin-bottom: 14cqh; }
 .rv-strip { position: absolute; left: 50%; bottom: 1.5cqh; transform: translateX(-50%); z-index: 20; display: flex; flex-direction: column; align-items: center; gap: 0.8cqh; max-width: 92%; padding: 1.2cqh 3cqw; border-radius: 1.2cqh; background: rgba(0,0,0,0.78); color: #fff; animation: rvPop 0.35s ease-out both; text-align: center; }
 .rv-strip .rv-who { font-weight: 800; font-size: 3.2cqh; }
-.rv-strip .rv-note { font-size: 2.6cqh; opacity: 0.85; }
-.rv-strip.rv-flow { position: static; left: auto; /* 枠付きのデザイン（新聞など）は中身が relative になり、右に半分ずれて切れていた */ transform: none; margin-top: 1cqh; }
+.rv-strip .rv-note { opacity: 0.85; }
+.rv-strip.rv-flow { position: static; left: auto; bottom: auto; /* 枠付きのデザイン（新聞など）は中身が relative になり、右に半分ずれて切れていた */ transform: none; margin-top: 1cqh; }
 /* 描き直しの時は動きを付けない */
 .rv-still, .rv-still *, .rv-still .rv-ch, .rv-still .rv-gain { animation: none !important; }
 /* 画像の答え合わせ */
@@ -761,9 +761,9 @@ img.q-photo.rv-img-zoom { transform: scale(3.2); }
 /* 問題文の行の長さをそろえる（最後の行に1〜2文字だけ残らないように）— 足りない時は viewer.js fixOrphan が文字を少し小さくする */
 .q-area { text-wrap-style: balance; word-break: auto-phrase; }
 
-/* 解説の文字の大きさ（reveal.js rvNoteSize）— 中は今まで通り、大・特大は読みやすく */
-.rv-note.rv-note-l { font-size: 4.4cqh !important; line-height: 1.45 !important; }
-.rv-note.rv-note-xl { font-size: 6cqh !important; line-height: 1.4 !important; }
+/* 解説の文字の大きさは reveal.js（fitNote）が決める。下限でも入らない長さは、入る行数で「…」 */
+.rv-note { line-height: 1.45; text-wrap-style: pretty; }
+.rv-note.rv-cut { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
 
 /* 早押しで押した人（viewer.js buzzFlash）— 名前を画面の下に → 右上に「解答中」
    2026-12-19: 真ん中にかぶせると問題文・連想のヒントが読めなかったので、下の帯に（持ち主。いずれ位置を選べるように） */
@@ -840,16 +840,28 @@ img.q-photo.rv-img-zoom { transform: scale(3.2); }
 #viewer-main-text.cs-framed:has(> .rv-band) { padding-bottom: var(--rv-room, 25cqh) !important; } /* 枠付きのデザインの余白に負けて、帯が問題文とヒントに重なっていた */
 #viewer-main-text:has(.rv-band) .c-area { flex-shrink: 1 !important; min-height: 0 !important; }
 #viewer-main-text:has(.rv-band) .c-area { display: flex !important; flex-direction: column !important; overflow: hidden !important; }
-#viewer-main-text:has(.rv-band) .c-area > .choice-item { flex: 1 1 0 !important; min-height: 0 !important; height: auto !important; margin-bottom: 0.8cqh !important; }
+#viewer-main-text:has(.rv-band) .c-area > .choice-item { flex: 1 1 var(--rv-row, 0px) !important; min-height: 0 !important; height: auto !important; margin-bottom: 0.8cqh !important; }
+#viewer-main-text.rv-fit { --rv-row: auto; } /* 解説のある時は、行の高さを字の行数で分ける（2行のヒントが切れた 2026-12-31） */
+#viewer-main-text.rv-fit:has(.rv-band) .c-area > .choice-item > .choice-prefix { font-size: max(0.7em, 2.2cqh) !important; line-height: 1; margin-right: 2.4cqw; }
+#viewer-main-text.rv-fit:has(.rv-band) .c-area > .choice-item > span:last-child { line-height: 1.2; }
 /* 詰めた行の字は行の高さに合わせて小さく（行を大きさの基準に。上下の余白は詰める）— 連想のヒントの字が行からはみ出した 2026-12-26 */
 #viewer-main-text:has(.rv-band):has(.c-area) .q-area { padding-top: 2cqh; padding-bottom: 2cqh; margin-bottom: 2cqh; } /* 問題の枠の上下を詰めて、ヒントの行に高さを回す */
-#viewer-main-text:has(.rv-band) .c-area > .choice-item { container-type: size; padding-top: 0.3cqh; padding-bottom: 0.3cqh; }
-#viewer-main-text:has(.rv-band) .c-area > .choice-item > span:last-child { font-size: min(1em, 72cqh); line-height: 1.1; }
+#viewer-main-text:not(.rv-fit):has(.rv-band) .c-area > .choice-item { container-type: size; padding-top: 0.3cqh; padding-bottom: 0.3cqh; }
+#viewer-main-text:not(.rv-fit):has(.rv-band) .c-area > .choice-item > span:last-child { font-size: min(1em, 72cqh); line-height: 1.1; }
 /* 正解の帯がある時の連想のヒント: 行の間を詰めて字に高さを回し、「ヒント1」の札も行の高さに収める */
 #viewer-main-text:has(.rv-band) .c-area, #viewer-main-text:has(.rv-band) .c-area.c-fit.kv-tight.kv-tight { gap: 0.4cqh; }
 #viewer-main-text.cs-framed:has(.rv-band) .c-area.c-fit { margin-bottom: 0; }
 #viewer-main-text.cs-framed:has(.rv-band) .c-area > .choice-item.choice-item { margin-bottom: 0 !important; border-width: 0; padding-top: 0; padding-bottom: 0; }
-#viewer-main-text:has(.rv-band) .c-area > .choice-item > .choice-prefix { font-size: min(0.7em, 62cqh) !important; line-height: 1; margin-right: 2.4cqw; }
+#viewer-main-text:not(.rv-fit):has(.rv-band) .c-area > .choice-item > .choice-prefix { font-size: min(0.7em, 62cqh) !important; line-height: 1; margin-right: 2.4cqw; }
+/* 解説が長くて入らない時は、枠と行の余白を詰めて字に回す（viewer.js _fitWithNote） */
+#viewer-main-text.rv-tight .q-area { margin-top: 0; padding-top: 1cqh; padding-bottom: 1cqh; margin-bottom: 1.2cqh; }
+#viewer-main-text.rv-tight .q-area:not(:has(.qimg-slot)) { flex-shrink: 0; }
+#viewer-main-text.rv-tight .c-area.c-area { gap: 0.8cqh; margin-bottom: 0; }
+#viewer-main-text.rv-tight .c-area > .choice-item.choice-item { min-height: 0 !important; margin-bottom: 0; padding-top: 0.5cqh; padding-bottom: 0.5cqh; }
+#viewer-main-text.rv-tight:not(.cs-framed):has(> .rv-inline) .c-area.c-area { margin-bottom: 2.5cqh; }
+#viewer-main-text.cskin-card.rv-tight .cs-item > .cs-badge { margin-top: -0.5cqh !important; margin-bottom: -0.5cqh !important; } /* 行の余白に合わせた札 */
+#viewer-main-text.rv-fit:not(.cs-framed) > .rv-strip.rv-flow { margin-bottom: 2.5cqh; } /* 画面の下の端にくっつけない */
+#viewer-main-text.rv-tight > .rv-strip { max-width: 96%; padding-top: 1cqh; padding-bottom: 1cqh; }
 /* 下の帯の分だけ内側に（viewer.js syncChipSpace） */
 #viewer-content.vc-bottom #viewer-main-text { box-sizing: border-box; min-height: 0; }
 #viewer-content.vc-bottom #viewer-main-text { padding-bottom: calc(var(--vr-h, 6cqh) + 2.5cqh); }
