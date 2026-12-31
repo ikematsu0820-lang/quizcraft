@@ -39,9 +39,8 @@ App.SetPick = {
     familyOf: function (it) {
         const M = this.M();
         const f = M.fmtOf(it);
-        if (M.QA_FORMATS.includes(f)) return 'free';
-        const fam = Object.keys(M.FORMAT_OF).find(k => M.FORMAT_OF[k] === f && M.accepts(k, it));
-        return fam && f !== 'パネル' ? fam : '';
+        const fam = f && Object.keys(M.LABELS).find(k => M.accepts(k, it));
+        return fam && !['パネル', '予想'].includes(f) ? fam : ''; // 予想は札だけでは競馬かルーレットか分からない
     },
     // 選んだ物を1つのセットに入れられるか → { fam } か { why }
     judge: function (sets) {

@@ -94,13 +94,13 @@ App.TimerView = {
 
         // 残りわずか・時間切れの音（モニターだけ — opts.sound が true の時）。音は場面の表（sound_scenes.js）から
         const S = window.App.Sound;
-        if (opts.sound && warn && this._lastTick !== secs && (S ? S.on(design, 'seTick') : s.tick)) {
+        if (S && opts.sound && warn && this._lastTick !== secs && S.on(design, 'seTick')) {
             this._lastTick = secs;
-            if (S) S.play(design, 'seTick', { last: secs <= 1 }); else this.beep(secs <= 1 ? 1320 : 880);
+            S.play(design, 'seTick', { last: secs <= 1 });
         }
-        if (opts.sound && expired && this._lastTick !== 0 && (S ? S.on(design, 'seTimeUp') : s.tick)) {
+        if (S && opts.sound && expired && this._lastTick !== 0 && S.on(design, 'seTimeUp')) {
             this._lastTick = 0;
-            if (S) S.play(design, 'seTimeUp'); else this.beep(220, 0.6);
+            S.play(design, 'seTimeUp');
         }
         if (!warn && !expired) this._lastTick = null;
     },
@@ -157,24 +157,5 @@ App.TimerView = {
                 <div class="tv-fuse-bomb"><span class="tv-num"></span></div>`;
         }
         return '<div class="tv-bar"><div class="tv-bar-fill"></div></div>';
-    },
-
-    _audio: null,
-    beep: function (freq = 880, dur = 0.12) {
-        try {
-            const Ctx = window.AudioContext || window.webkitAudioContext;
-            if (!Ctx) return;
-            this._audio = this._audio || new Ctx();
-            const ctx = this._audio;
-            const o = ctx.createOscillator();
-            const g = ctx.createGain();
-            o.type = 'square';
-            o.frequency.value = freq;
-            g.gain.setValueAtTime(0.08, ctx.currentTime);
-            g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur);
-            o.connect(g).connect(ctx.destination);
-            o.start();
-            o.stop(ctx.currentTime + dur);
-        } catch (e) { /* noop */ }
     },
 };

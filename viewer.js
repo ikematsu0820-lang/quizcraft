@@ -44,64 +44,16 @@ window.App.Viewer = {
             const d = (q && q.design) || {};
             const b = val(d, 'bgmThinking');
             if (b.startsWith('data:') && !seen.has(b)) { seen.add(b); this.getBgmAudio(b); }
-            ['seQNum', 'seResult'].forEach(k => {
-                const s = val(d, k);
-                if (s.startsWith('data:') && !seen.has(s)) { seen.add(s); this.getSeAudio(s); }
-            });
         });
         if (S) S.preload((this.questions || []).map(q => (q && q.design) || {}));
     },
 
-    // モニターで鳴らす効果音（問題番号音）— BGM と同じく曲ごとに Audio を
-    // 1つだけ作って読み込み済みにしておき、鳴らす時は頭出しして再生だけ。
-    _seCache: {}, // data:URI -> { audio, ready: Promise }
-
-    getSeAudio: function (data) {
-        if (!data) return null;
-        if (this._seCache[data]) return this._seCache[data].audio;
-        const audio = new Audio();
-        audio.preload = 'auto';
-        const entry = { audio };
-        entry.ready = fetch(data).then(r => r.blob()).then(blob => {
-            audio.src = URL.createObjectURL(blob);
-            audio.load();
-        }).catch(() => { audio.src = data; });
-        this._seCache[data] = entry;
-        return audio;
-    },
-
-    playMonitorSe: function (data) {
-        if (!data || !data.startsWith('data:')) return;
-        const audio = this.getSeAudio(data);
-        const start = () => {
-            audio.currentTime = 0;
-            audio.volume = window.App.Sfx ? window.App.Sfx.vol : 1;
-            audio.play().catch(err => {
-                if (err && err.name === 'NotAllowedError') this.showSoundUnlock();
-            });
-        };
-        if (audio.src) start(); else this._seCache[data].ready.then(start);
-    },
-
-    // 場面の音（sound_scenes.js）をモニターで鳴らす — 上げた音は読み込み済みの Audio、最初からある音は qc_sfx.js
-    playScene: function (design, key) {
-        const S = window.App.Sound;
-        if (!S) return false;
-        const v = S.resolve(design, key).v;
-        const k = S.kind(v);
-        if (k === 'none') return false;
-        if (k === 'file') {
-            if (window.App.Sfx && window.App.Sfx.muted()) return false;
-            if (v.startsWith('data:')) this.playMonitorSe(v); else S.playFile(v);
-            return true;
-        }
-        return !!(window.App.Sfx && window.App.Sfx.play(v.slice(3)));
-    },
     // 今の問題のデザインで場面の音を鳴らす
-    sceneSfx: function (key) {
+    //   モニターの場面の音は、全部これで鳴らす（鳴らしてよいかは App.Sound.gate、止められた時は App.Sfx が1か所で決める）
+    sceneSfx: function (key, q0) {
         const st = this._st || {};
-        const q = (this.questions || [])[st.qIndex] || (this.questions || [])[0] || {};
-        try { return this.playScene(q.design || {}, key); } catch (e) { return false; }
+        const q = q0 || (this.questions || [])[st.qIndex] || (this.questions || [])[0] || {};
+        try { return window.App.Sound.play(q.design || {}, key); } catch (e) { return false; }
     },
 
     // 結果発表（reveal_player）に切り替わった瞬間に1回だけ結果発表音
@@ -113,7 +65,7 @@ window.App.Viewer = {
         }
         if (this._resultSoundFor === st.qIndex) return;
         this._resultSoundFor = st.qIndex;
-        this.playScene((q && q.design) || {}, 'seResult');
+        this.sceneSfx('seResult', q);
     },
 
     // 「第○問」の表示に切り替わった瞬間に1回だけ問題番号音を鳴らす
@@ -126,7 +78,7 @@ window.App.Viewer = {
         }
         if (this._qNumSoundFor === st.qIndex) return;
         this._qNumSoundFor = st.qIndex;
-        this.playScene((q && q.design) || {}, 'seQNum');
+        this.sceneSfx('seQNum', q);
     },
 
     updateThinkingBgm: function (st, q) {
@@ -136,7 +88,9 @@ window.App.Viewer = {
         const bgmVol = window.App.Sfx ? window.App.Sfx.volOf(d, 'bgmVol') : 1;
         if (this._bgmAudio) this._bgmAudio.volume = bgmVol;
         const bgmV = window.App.Sound ? window.App.Sound.resolve(d, 'bgmThinking').v : d.bgmThinking;
-        const want = (bgmV && bgmV.startsWith('data:')) ? bgmV : null;
+        const S = window.App.Sound;
+        const may = !(window.App.Sfx && window.App.Sfx.muted()) && !(S && S.gate && !S.gate('bgmThinking'));
+        const want = (may && bgmV && bgmV.startsWith('data:')) ? bgmV : null;
         // 早押しで誰かが押した（ピンポン）瞬間は BGM を止める。誤答で
         // 早押し受付に戻ったら、止めた所から続きを流す。
         const buzzedIn = !!(this.config && this.config.mode === 'buzz' && st.currentAnswerer);
@@ -157,9 +111,7 @@ window.App.Viewer = {
                 const entry = this._bgmCache[want];
                 const start = () => {
                     if (this._bgmUrl !== want) return; // 読込中に止められた
-                    this._bgmAudio.play().catch(err => {
-                        if (err && err.name === 'NotAllowedError') this.showSoundUnlock();
-                    });
+                    window.App.Sfx.element(this._bgmAudio);
                 };
                 if (this._bgmAudio.src) start(); else entry.ready.then(start);
             }
@@ -191,20 +143,9 @@ window.App.Viewer = {
             </div>`;
     },
 
-    // モニターのタブは自動で開かれるため、ブラウザの自動再生制限で音が
-    // 止められることがある — その時だけ、クリックで音を有効にする案内を
-    // 出す（クリックした瞬間に BGM を再開）。
-    showSoundUnlock: function () {
-        if (document.getElementById('viewer-sound-unlock')) return;
-        const btn = document.createElement('button');
-        btn.id = 'viewer-sound-unlock';
-        btn.textContent = '音を出す';
-        btn.style.cssText = 'position:fixed; right:16px; bottom:16px; z-index:99999; padding:12px 18px; font-size:16px; font-weight:bold; color:#fff; background:#e53935; border:none; border-radius:10px; cursor:pointer; box-shadow:0 4px 16px rgba(0,0,0,0.5);';
-        btn.onclick = () => {
-            btn.remove();
-            if (this._bgmAudio) this._bgmAudio.play().catch(() => {});
-        };
-        document.body.appendChild(btn);
+    // 音を出せるようになった・鳴らす画面が替わった時に、出題中の音を続きから（monitor_sound.js）
+    syncBgm: function () {
+        if (this._st) this.updateThinkingBgm(this._st, this.questions[this._st.qIndex]);
     },
 
     init: function () {
@@ -234,6 +175,7 @@ window.App.Viewer = {
 
     connect: function (code) {
         this.roomId = code.toUpperCase();
+        if (window.App.MonitorSound) window.App.MonitorSound.attach(this.roomId);
         const btn = document.getElementById('viewer-connect-btn');
         if (btn) { btn.disabled = true; btn.textContent = "Connecting..."; }
 
@@ -338,6 +280,7 @@ window.App.Viewer = {
             // この問題だけのテーマ（q.themeId）
             if (window.App.Themes && window.App.Themes.forQuestion) this.questions = this.questions.map(q => window.App.Themes.forQuestion(q));
             this.preloadBgm();
+            if (window.App.MonitorSound) window.App.MonitorSound.paint();
             // 待機画面は新しいセットの問題が届いた時に描き直す（前はセットを切り替えた直後、問題より先に状態が届き、
             //   前のセットの題名・色のまま数秒〜10秒待った 2026-12-26 朝）
             if (this._st && this._st.step === 'standby' && !this._st.switching && !this._waitSt) this.render(this._st);
@@ -429,12 +372,11 @@ window.App.Viewer = {
         });
     },
 
-    // モニターの効果音（qc_sfx.js）— 会場の時だけ。司会者が待合室で切れる（status.monitorSfx === false）
+    // モニターの効果音 — どの場面で鳴らしてよいか（会場だけ・司会者が切った時）は monitor_sound.js の can
     //   早押しで押した人が決まった時・〇✕の判定・一斉の正解表示・最終結果（開く前はドラムロール、1位でファンファーレ）
     playSfx: function (st, prev) {
         const X = window.App.Sfx;
-        if (!X || X.muted() || !st || !prev) return;
-        if (st.playMode === 'phone' || st.playerMonitor || st.monitorSfx === false) return;
+        if (!X || !st || !prev) return;
         const mode = (this.config || {}).mode;
         let name = null;
         if (st.judgeCue && st.judgeCue.at && (!prev.judgeCue || prev.judgeCue.at !== st.judgeCue.at)) name = st.judgeCue.ok ? 'seCorrect' : 'seWrong';
@@ -447,9 +389,8 @@ window.App.Viewer = {
         }
         if (!name) return;
         const q = (this.questions || [])[st.qIndex] || (this.questions || [])[0] || {};
-        if (!this.playScene(q.design || {}, name)) return;
-        // ブラウザの決まりで、一度も画面を押していないと音が出ない — 押してもらう札を出す
-        if (!X.ready()) this.showSoundHint();
+        X.setFromDesign(q.design || {});
+        this.sceneSfx(name, q);
     },
     watchLobby: function (on) {
         if (!this.roomId || !window.db) return;
@@ -710,17 +651,6 @@ window.App.Viewer = {
         el.innerHTML = rows.map(r => `<div class="${r.win ? 'win' : ''}"><span>${esc(r.name)}</span><i>${r.n}回目</i><b>${r.win ? '当たり' : `${r.hit}ヒット ${r.blow}ブロー`}</b></div>`).join('');
     },
 
-    showSoundHint: function () {
-        if (document.getElementById('viewer-sound-hint')) return;
-        const b = document.createElement('button');
-        b.id = 'viewer-sound-hint';
-        b.type = 'button';
-        b.textContent = '音を出す';
-        b.onclick = () => { window.App.Sfx.unlock(); b.remove(); };
-        document.body.appendChild(b);
-        setTimeout(() => { if (window.App.Sfx.ready()) b.remove(); }, 1500);
-    },
-
     // スライドショーの流れる問題（flow_quiz.js）— 流れている項目を大きく。描いたら true
     flowMonitor: function (mainText, q, st) {
         const RE = window.App.RuleEngine;
@@ -746,6 +676,7 @@ window.App.Viewer = {
         if (tag) side.appendChild(tag);
     },
     render: function (st) {
+        if (window.App.MonitorSound) window.App.MonitorSound.status(st);
         this._scoreBoardSt = null; // 得点の一覧を出す段階なら renderScoreBoard がまた入れる
         const mainText = document.getElementById('viewer-main-text');
         const statusDiv = document.getElementById('viewer-status');

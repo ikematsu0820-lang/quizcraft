@@ -535,8 +535,10 @@ App.Reveal = {
     // ---------------------------------------------------------
     judgeFlash: function (stage, st) {
         const cue = st && st.judgeCue;
-        const mode = this.get('judgeCue', this.viewerConf(), {}, null);
-        if (!cue || !stage || mode === 'sound' || cue.at === this._cueAt) return;
+        const conf = this.viewerConf();
+        const mode = this.get('judgeCue', conf, {}, null);
+        // 合図はどの判定でも届く（音のため）。大きな〇✕は、判定演出を選べる解答権だけ。パネルの盤は、盤の上で結果が分かるので重ねない
+        if (!cue || !stage || mode === 'sound' || !this.hasJudge(conf) || st.step === 'panelboard' || cue.at === this._cueAt) return;
         this._cueAt = cue.at;
         const off = (window.App.Viewer && window.App.Viewer._serverOffset) || 0;
         if (Date.now() + off - cue.at > 15000) return; // 開き直した時に古い判定を出さない

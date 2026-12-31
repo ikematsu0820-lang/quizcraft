@@ -757,6 +757,7 @@ App.CreatorMobile = {
         const barNew = document.getElementById('cm-bar-new');
         if (barNew) { barNew.textContent = boardSet ? '盤面を作る' : '問題作成'; barNew.classList.toggle('hidden', hasBoard); }
         document.getElementById('cm-bar-paste')?.classList.toggle('hidden', noBulk);
+        document.getElementById('cm-bar-merge')?.classList.toggle('hidden', !(window.App.SetMerge && window.App.SetMerge.canMerge())); // 1つの遊びのセットでは出さない（押しても断るだけだった）
         const count = document.getElementById('cm-count');
         if (count) count.textContent = this.formatLabel().count;
 
@@ -1055,7 +1056,7 @@ App.CreatorMobile = {
     renderSheetStage: function () {
         if (this._sheet !== 'design') return;
         const stage = document.getElementById('cm-sheet-stage');
-        if (stage) window.App.MonitorStage.showCurrent(stage, 'question');
+        if (stage) window.App.MonitorStage.showCurrent(stage, 'board'); // パネルは盤、ほかは問題
     },
 
     // プレビュー（monitor_stage.js App.Preview）— スマホもPCも同じ1つ
