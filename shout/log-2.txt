@@ -1,0 +1,88 @@
+形式 15
+assoc_group | タイトル・第○問・問題・ヒント・正解
+panel_quiz | タイトル・第○問・パネル・問題・正解・残りの答え
+card_sum | タイトル・第○問・問題・カード・結果
+slideshow | タイトル・第○問・問題・解答・正解
+free 指名 | タイトル・第○問・問題・正解
+choice 得点の画面も | タイトル・第○問・問題・解答・正解・得点
+panel ジャンル 問題文なし | タイトル・第○問・パネル・正解・残りの答え
+panel 1対1 早押し | タイトル・第○問・パネル・問題・正解・残りの答え
+slideshow 正解の発表なし | タイトル・第○問・問題
+賭ける | タイトル・第○問・問題・正解
+rank 下から1つずつ | タイトル・第○問・問題・解答・4位以下・3位・2位・1位
+NG panel_quiz: 「タイトル」と同じ画面が本番に無い（違う所 panels: undefined ⇔ [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]）
+NG panel_quiz: 「第○問」と同じ画面が本番に無い（違う所 step: "reveal_q_num" ⇔ "standby"）
+NG panel_quiz: 「パネル」と同じ画面が本番に無い（違う所 step: "panelboard" ⇔ "standby"）
+NG panel_quiz: 「問題」と同じ画面が本番に無い（違う所 step: "panelboard" ⇔ "standby"）
+NG panel_quiz: 「正解」と同じ画面が本番に無い（違う所 step: "panelboard" ⇔ "standby"）
+NG panel_quiz: 「残りの答え」と同じ画面が本番に無い（違う所 step: "panelboard" ⇔ "standby"）
+NG assoc_group: 「タイトル」と同じ画面が本番に無い（違う所 panels: undefined ⇔ [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]）
+NG assoc_group: 「第○問」と同じ画面が本番に無い（違う所 step: "reveal_q_num" ⇔ "standby"）
+NG assoc_group: 「問題」と同じ画面が本番に無い（違う所 step: "answering" ⇔ "standby"）
+NG assoc_group: 「ヒント」と同じ画面が本番に無い（違う所 step: "answering" ⇔ "standby"）
+NG assoc_group: 「正解」と同じ画面が本番に無い（違う所 step: "reveal_correct" ⇔ "standby"）
+NG card_sum: 「タイトル」と同じ画面が本番に無い（違う所 step: "standby" ⇔ "reveal_q_num"）
+NG card_sum: 「第○問」と同じ画面が本番に無い（違う所 step: "reveal_q_num" ⇔ "standby"）
+NG card_sum: 「問題」と同じ画面が本番に無い（違う所 step: "numgame" ⇔ "standby"）
+NG card_sum: 「カード」と同じ画面が本番に無い（違う所 step: "numgame" ⇔ "standby"）
+NG card_sum: 「結果」と同じ画面が本番に無い（違う所 step: "numgame" ⇔ "standby"）
+NG slideshow: 「タイトル」と同じ画面が本番に無い（違う所 panels: undefined ⇔ [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]）
+NG slideshow: 「第○問」と同じ画面が本番に無い（違う所 step: "reveal_q_num" ⇔ "standby"）
+NG slideshow: 「問題」と同じ画面が本番に無い（違う所 step: "reveal_q" ⇔ "standby"）
+NG slideshow: 「解答」と同じ画面が本番に無い（違う所 step: "reveal_player" ⇔ "standby"）
+NG slideshow: 「正解」と同じ画面が本番に無い（違う所 step: "reveal_correct" ⇔ "standby"）
+NG free 指名: 「タイトル」と同じ画面が本番に無い（違う所 panels: undefined ⇔ [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]）
+NG free 指名: 「第○問」と同じ画面が本番に無い（違う所 step: "reveal_q_num" ⇔ "standby"）
+NG free 指名: 「問題」と同じ画面が本番に無い（違う所 step: "reveal_q" ⇔ "standby"）
+NG free 指名: 「正解」と同じ画面が本番に無い（違う所 step: "reveal_correct" ⇔ "standby"）
+NG choice 得点の画面も: 「タイトル」と同じ画面が本番に無い（違う所 panels: undefined ⇔ [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]）
+NG choice 得点の画面も: 「第○問」と同じ画面が本番に無い（違う所 step: "reveal_q_num" ⇔ "standby"）
+NG choice 得点の画面も: 「問題」と同じ画面が本番に無い（違う所 step: "reveal_q" ⇔ "standby"）
+NG choice 得点の画面も: 「解答」と同じ画面が本番に無い（違う所 step: "reveal_player" ⇔ "standby"）
+NG choice 得点の画面も: 「正解」と同じ画面が本番に無い（違う所 step: "reveal_correct" ⇔ "standby"）
+NG choice 得点の画面も: 「得点」と同じ画面が本番に無い（違う所 step: "intermediate_ranking" ⇔ "standby"）
+NG panel 1対1 早押し: 「タイトル」と同じ画面が本番に無い（違う所 panels: undefined ⇔ [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]）
+NG panel 1対1 早押し: 「第○問」と同じ画面が本番に無い（違う所 step: "reveal_q_num" ⇔ "standby"）
+NG panel 1対1 早押し: 「パネル」と同じ画面が本番に無い（違う所 step: "panelboard" ⇔ "standby"）
+NG panel 1対1 早押し: 「問題」と同じ画面が本番に無い（違う所 step: "panelboard" ⇔ "standby"）
+NG panel 1対1 早押し: 「正解」と同じ画面が本番に無い（違う所 step: "panelboard" ⇔ "standby"）
+NG panel 1対1 早押し: 「残りの答え」と同じ画面が本番に無い（違う所 step: "panelboard" ⇔ "standby"）
+NG panel ジャンル 問題文なし: 「タイトル」と同じ画面が本番に無い（違う所 panels: undefined ⇔ [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]）
+NG panel ジャンル 問題文なし: 「第○問」と同じ画面が本番に無い（違う所 step: "reveal_q_num" ⇔ "standby"）
+NG panel ジャンル 問題文なし: 「パネル」と同じ画面が本番に無い（違う所 step: "panelboard" ⇔ "standby"）
+NG panel ジャンル 問題文なし: 「正解」と同じ画面が本番に無い（違う所 step: "panelboard" ⇔ "standby"）
+NG panel ジャンル 問題文なし: 「残りの答え」と同じ画面が本番に無い（違う所 step: "panelboard" ⇔ "standby"）
+NG rank 下から1つずつ: 「タイトル」と同じ画面が本番に無い（違う所 panels: undefined ⇔ [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]）
+NG rank 下から1つずつ: 「第○問」と同じ画面が本番に無い（違う所 step: "reveal_q_num" ⇔ "standby"）
+NG rank 下から1つずつ: 「問題」と同じ画面が本番に無い（違う所 step: "reveal_q" ⇔ "standby"）
+NG rank 下から1つずつ: 「解答」と同じ画面が本番に無い（違う所 step: "reveal_player" ⇔ "standby"）
+NG rank 下から1つずつ: 「4位以下」と同じ画面が本番に無い（違う所 step: "reveal_correct" ⇔ "standby"）
+NG rank 下から1つずつ: 「3位」と同じ画面が本番に無い（違う所 step: "reveal_correct" ⇔ "standby"）
+NG rank 下から1つずつ: 「2位」と同じ画面が本番に無い（違う所 step: "reveal_correct" ⇔ "standby"）
+NG rank 下から1つずつ: 「1位」と同じ画面が本番に無い（違う所 step: "reveal_correct" ⇔ "standby"）
+NG slideshow 正解の発表なし: 「タイトル」と同じ画面が本番に無い（違う所 panels: undefined ⇔ [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]）
+NG slideshow 正解の発表なし: 「第○問」と同じ画面が本番に無い（違う所 step: "reveal_q_num" ⇔ "standby"）
+NG slideshow 正解の発表なし: 「問題」と同じ画面が本番に無い（違う所 step: "reveal_q" ⇔ "standby"）
+NG 賭ける: 「タイトル」と同じ画面が本番に無い（違う所 panels: undefined ⇔ [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]）
+NG 賭ける: 「第○問」と同じ画面が本番に無い（違う所 step: "reveal_q_num" ⇔ "standby"）
+NG 賭ける: 「問題」と同じ画面が本番に無い（違う所 step: "answering" ⇔ "standby"）
+NG 賭ける: 「正解」と同じ画面が本番に無い（違う所 step: "reveal_correct" ⇔ "standby"）
+scene match NG 57
+important: 1670（上限 1670）
+sizeOff: 89（上限 89）
+heavy: 104（上限 104）
+universal: 9（上限 9）
+sheetOnly: 0（上限 0）
+popup: 0（上限 0）
+emoji: 0（上限 0）
+oldWord: 0（上限 0）
+please: 38（上限 38）
+can: 2（上限 2）
+polite: 46（上限 46）
+long: 19（上限 20）
+lineBtn: 59（上限 59）
+dashed: 10（上限 10）
+leftLine: 0（上限 0）
+grad: 64（上限 64）
+dupSel: 96（上限 96）
+減った。node dev/tests/ui_guard.js --write で上限を下げる
