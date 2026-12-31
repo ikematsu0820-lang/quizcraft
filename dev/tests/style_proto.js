@@ -117,6 +117,19 @@ html body .px.px.px.px#cp-right input[type="checkbox"]:not(.choice-correct-chk):
 .px-c#cp-right.px#cp-right #creator-inline-rules .rp-num-box input[type="number"] { font-size: 20px !important; text-align: left !important; height: 24px !important; line-height: 24px !important; }
 .px-c#cp-right.px#cp-right #creator-inline-rules .rp-num-box .rp-step { background: var(--px-f) !important; width: 24px !important; height: 24px !important; border-radius: 6px !important; }
 .px-c .px-wide { grid-column: 1 / -1; }
+
+/* 3回目の直し */
+.px#cp-right.px#cp-right .rp-num-box { --qc-bg: transparent; }
+.px .design-subtab-btn { transition: none !important; }
+.px .px-grid > button { padding: 4px 2px !important; }
+.px#cp-right.px#cp-right .cfg-hint-lbl { flex: 1 1 auto !important; width: auto !important; font-size: 14px !important; color: var(--px-l) !important; }
+.px#cp-right .px-hint { display: flex !important; align-items: center; gap: 6px !important; padding: 0 !important; margin: 0 !important; min-height: 32px; }
+.px#cp-right.px#cp-right .px-hint input { width: 56px !important; height: 28px !important; min-height: 0 !important; margin: 0 !important; border-radius: 7px !important; text-align: center; }
+.px#cp-right.px#cp-right .ds-row-c > button:has(> svg):not(.ds-pick) { background: none !important; padding: 0 !important; width: auto !important; font-size: 14px !important; color: var(--px-v) !important; }
+.px-c#cp-right.px#cp-right :is(.rp-row-label, .ds-row-l) { align-self: flex-start !important; }
+.px-c #design-subtab-body > .ds-row, .px-c #design-subtab-body > div > .ds-row { margin-bottom: 6px !important; }
+.px-c .px-h { margin: 14px 0 6px !important; }
+.px-c .ds-sec > div:has(input[type="range"]) { grid-column: 1 / -1; }
 `;
 window.__proto = function (look) {
   const R = document.getElementById('cp-right'); if (!R) return 'no right';
@@ -129,6 +142,11 @@ window.__proto = function (look) {
     const u = n.querySelector('.rp-num-unit'); if (u) v.appendChild(u);
     if (inp.value) v.style.setProperty('--n', (inp.value.length + 0.6) + 'ch');
   });
+  R.querySelectorAll('.cfg-row-head').forEach(h => {
+    const r = h.parentElement; if (r.matches('.rp-row')) return; r.classList.add('rp-row'); r.style.cssText = ''; h.classList.add('rp-row-label');
+    const b = document.createElement('div'); b.className = 'rp-row-body'; [...r.childNodes].forEach(n => { if (n !== h) b.appendChild(n); }); r.appendChild(b); b.querySelectorAll('div').forEach(d => { if (d.style.width || d.style.flex) { d.style.width = 'auto'; d.style.flex = '0 1 auto'; } });
+  });
+  R.querySelectorAll('.cfg-hint-lbl').forEach(l => l.parentElement.classList.add('px-hint'));
   R.querySelectorAll('.rp-pick, .ds-pick').forEach(p => p.classList.toggle('px-none', /^(なし|手動|しない|表示なし|テーマ標準)$/.test(p.textContent.trim())));
   // デザインの中の、直に書いた見出しと並べて選ぶ物
   const B = document.getElementById('design-subtab-body');
