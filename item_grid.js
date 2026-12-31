@@ -38,7 +38,10 @@ App.ItemGrid = {
     },
     // 今モニターに出る行と列。決めていない盤は host_core.js StageCols・NgCols（モニターと同じ決まり）。auto … 決めていない時の形
     shape: function (auto) {
-        const M = window.App.CreatorMobile, q0 = M && M.previewQuestion ? M.previewQuestion() : null;
+        const M = window.App.CreatorMobile, C = window.App.Creator;
+        let q0 = M.previewQuestion();
+        // スマホで書く画面に入る前の見本は別の問題なので、書く欄の中身で数える
+        if (M.isMobile() && M.screen !== 'edit') { const f = C._readFormDataForPreview(), n = document.querySelectorAll('#creator-choices-list > *').length; q0 = M.dress({ ...f, c: (f.c || []).length || !n ? f.c : Array(n).fill('') }); }
         const q = q0 && auto ? { ...q0, design: { ...(q0.design || {}), gridRows: '', gridCols: '' } } : q0;
         const ng = !!q && q.type === 'numgame';
         const n = Math.max(1, ((q && (ng ? q.items : q.c)) || []).length), sz = auto ? { rows: 0, cols: 0 } : this.size();
