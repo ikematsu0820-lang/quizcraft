@@ -3498,7 +3498,7 @@ App.Studio = {
     _correctPts: function (p, q) {
         const RE = window.App.RuleEngine;
         const conf = App.Data.currentConfig || {};
-        const rank = Object.keys(this._qWinners || {}).length;
+        const rank = RE && RE.rankByAnswer(conf) ? this._answerRank(p) : Object.keys(this._qWinners || {}).length;
         const info = { rank, bet: this.betOf(p), streak: ((p && p.streak) || 0) + 1, ms: window.App.RuleEngine ? window.App.RuleEngine.answerElapsedMs(p, this._answerOpenAt) : null };
         if (RE && RE.isNear(conf, q)) {
             info.nearDiff = RE.nearDiff(q, p && p.lastAnswer);
@@ -3523,9 +3523,23 @@ App.Studio = {
         }
         return RE ? RE.correctPoints(conf, q, info) : ((q && q.points) || 1);
     },
-    _wrongLoss: function (q, p) {
+    _wrongLoss: function (q, p, rank) {
         const RE = window.App.RuleEngine;
-        return RE ? RE.wrongLoss(App.Data.currentConfig || {}, q, this.betOf(p), p ? (p.periodScore || 0) : null, p ? p.lastAnswer : null) : ((q && q.loss) || 0);
+        const conf = App.Data.currentConfig || {};
+        if (RE && rank === undefined && RE.lossByRank(conf)) rank = this._answerRank(p);
+        return RE ? RE.wrongLoss(conf, q, this.betOf(p), p ? (p.periodScore || 0) : null, p ? p.lastAnswer : null, rank) : ((q && q.loss) || 0);
+    },
+    // 解答順（間違えた人も入れた、答えた早さの順。0始まり）— players は { id: 解答者 }
+    _answerRanks: function (players, openAt) {
+        const RE = window.App.RuleEngine;
+        return RE.answerRanks(Object.entries(players || {})
+            .filter(([, p]) => p && !p.cleared && p.isAlive !== false && p.lastAnswer !== null && p.lastAnswer !== undefined && p.lastAnswer !== '')
+            .map(([id, p]) => ({ id, ms: RE.answerElapsedMs(p, openAt) })));
+    },
+    // 1人ずつ判定した時（まとめて判定する時は judgeSimultaneous・flushPendingResults が全員分を数える）
+    _answerRank: function (p) {
+        const r = p && p.id !== undefined ? this._answerRanks(App.Data.players, this._answerOpenAt || null)[p.id] : undefined;
+        return r === undefined ? null : r;
     },
     // 正解・誤答と一緒に書く値（連続正解の数・このセットの正解数）
     _resultFields: function (p, isCorrect) {
@@ -4188,6 +4202,10 @@ App.Studio = {
             const openAt = openSnap.val() || this._answerOpenAt || null;
             window.db.ref(`rooms/${roomId}/players`).once('value', snap => {
                 const correct = [];
+                // 解答順（間違えた人も入れた順）で点・減点を決めるルールの時だけ使う
+                const byAnswer = RE.rankByAnswer(conf);
+                const order = byAnswer || RE.lossByRank(conf) ? this._answerRanks(snap.val(), openAt) : {};
+                const orderOf = (key) => order[key] === undefined ? null : order[key];
                 snap.forEach(pSnap => {
                     const p = pSnap.val();
                     if (!p || p.lastResult) return; // 判定済み
@@ -4200,7 +4218,7 @@ App.Studio = {
                         // 並べ替えの部分点（合った位置の数）— 点が付く時は減点しない
                         const part = answered && RE.can('sortPartial', RE.context(conf, App.Data.studioQuestions)).ok ? RE.sortPartial(conf, q, p.lastAnswer) : { hits: 0, pts: 0 };
                         // 無回答は最初は点を引かない（ルールの誤答「無回答」）
-                        const loss = part.pts > 0 ? -part.pts : answered ? this._wrongLoss(q, p) : RE.noAnswerLoss(conf, q, this.betOf(p), p.periodScore || 0);
+                        const loss = part.pts > 0 ? -part.pts : answered ? this._wrongLoss(q, p, orderOf(pSnap.key)) : RE.noAnswerLoss(conf, q, this.betOf(p), p.periodScore || 0);
                         pSnap.ref.update({
                             periodScore: (p.periodScore || 0) - loss,
                             totalScore: (p.totalScore || 0) - loss,
@@ -4217,14 +4235,15 @@ App.Studio = {
                 // ヒット＆ブロー（rank_pick.js）: 少ない回数で当てた人が上。同じ回数なら早い人
                 if (q && q.rp === 'hb') correct.sort((x, y) => ((x.p.hbTries || 99) - (y.p.hbTries || 99)) || ((x.ms === null ? Infinity : x.ms) - (y.ms === null ? Infinity : y.ms)));
                 correct.forEach((c, i) => {
-                    const pts = RE.correctPoints(conf, q, { rank: c.ms === null ? null : i, ms: c.ms, streak: (c.p.streak || 0) + 1, bet: this.betOf(c.p) }); // 賭ける: 賭けた点（前は渡しておらず、正解しても0点だった）
+                    const rank = byAnswer ? orderOf(c.ref.key) : c.ms === null ? null : i;
+                    const pts = RE.correctPoints(conf, q, { rank, ms: c.ms, streak: (c.p.streak || 0) + 1, bet: this.betOf(c.p) }); // 賭ける: 賭けた点（前は渡しておらず、正解しても0点だった）
                     const upd = {
                         periodScore: (c.p.periodScore || 0) + pts,
                         totalScore: (c.p.totalScore || 0) + pts,
                         lastResult: 'win',
                         lastGain: pts, // モニターの正解者の帯・カードに「+点」
                         lastElapsedMs: c.ms,
-                        lastCorrectRank: i + 1,
+                        lastCorrectRank: (byAnswer && rank !== null ? rank : i) + 1,
                         ...this._resultFields(c.p, true)
                     };
                     if (c.ms !== null) {
@@ -4249,7 +4268,7 @@ App.Studio = {
                 }
                 // 正解者の早い順（モニターの演出用）
                 window.db.ref(`rooms/${roomId}/status`).update({
-                    speedRanking: correct.slice(0, 10).map((c, i) => ({ name: c.p.name || '---', ms: c.ms, rank: i + 1, out: outKeys.has(c.ref.key) || null }))
+                    speedRanking: correct.slice(0, 10).map((c, i) => ({ name: c.p.name || '---', ms: c.ms, rank: (byAnswer && orderOf(c.ref.key) !== null ? orderOf(c.ref.key) : i) + 1, out: outKeys.has(c.ref.key) || null }))
                 });
             });
         });
@@ -5453,7 +5472,7 @@ App.Studio = {
             if (!p) return;
             // 答えを出していない人に✕を付けた時は「無回答」の扱い（最初は点を引かない）
             const noAns = p.lastAnswer === null || p.lastAnswer === undefined || p.lastAnswer === '';
-            const loss = noAns && window.App.RuleEngine ? window.App.RuleEngine.noAnswerLoss(config, q, this.betOf(p), p.periodScore || 0) : this._wrongLoss(q, p);
+            const loss = noAns && window.App.RuleEngine ? window.App.RuleEngine.noAnswerLoss(config, q, this.betOf(p), p.periodScore || 0) : this._wrongLoss(q, Object.assign({ id: playerId }, p));
             const pts = isCorrect ? this._correctPts(Object.assign({ id: playerId }, p), q) : -loss;
             const result = isCorrect ? 'win' : 'lose';
             const extra = this._resultFields(p, isCorrect);
@@ -5794,6 +5813,10 @@ App.Studio = {
             const conf = App.Data.currentConfig || {};
             const RE = window.App.RuleEngine;
             const repts = {};
+            // 解答順（間違えた人も入れた順）— 配点の順位・減点に使うルールの時だけ
+            const byAnswer = !!RE && RE.rankByAnswer(conf);
+            const order = byAnswer || (RE && RE.lossByRank(conf)) ? this._answerRanks(snap.val(), this._answerOpenAt || null) : {};
+            const orderOf = (key) => order[key] === undefined ? null : order[key];
             if (RE && conf.scoreType === 'diff' && RE.isNear(conf, q)) {
                 // ニアピンの差で点 — 差の段で点を付け直す
                 snap.forEach(ps => { const p = ps.val(); if (p && !p.lastResult && p.pendingResult === 'win') { const d = RE.nearDiff(q, p.lastAnswer); repts[ps.key] = RE.correctPoints(conf, q, { nearDiff: d, exact: d === 0, streak: (p.streak || 0) + 1 }); } });
@@ -5808,8 +5831,9 @@ App.Studio = {
                 const wins = [];
                 snap.forEach(ps => { const p = ps.val(); if (p && !p.lastResult && p.pendingResult === 'win') wins.push({ key: ps.key, p, ms: RE.answerElapsedMs(p, openAt) }); });
                 wins.sort((a, b) => (a.ms === null ? Infinity : a.ms) - (b.ms === null ? Infinity : b.ms));
-                wins.forEach((w, i) => { repts[w.key] = RE.correctPoints(conf, q, { rank: w.ms === null ? null : i, ms: w.ms, streak: (w.p.streak || 0) + 1, bet: this.betOf(w.p) }); });
+                wins.forEach((w, i) => { repts[w.key] = RE.correctPoints(conf, q, { rank: byAnswer ? orderOf(w.key) : w.ms === null ? null : i, ms: w.ms, streak: (w.p.streak || 0) + 1, bet: this.betOf(w.p) }); });
             }
+            if (RE && RE.lossByRank(conf)) snap.forEach(ps => { const p = ps.val(); if (p && !p.lastResult && p.pendingResult === 'lose' && order[ps.key] !== undefined) repts[ps.key] = -this._wrongLoss(q, p, order[ps.key]); });
             snap.forEach(pSnap => {
                 const p = pSnap.val();
                 if (p.lastResult) return; // already judged
@@ -5823,6 +5847,7 @@ App.Studio = {
                         pendingResult: null,
                         pendingScore: null,
                         autoJudged: null, // 正解を出したので、モニターのカードにも色を付けてよい
+                        ...(byAnswer && p.pendingResult === 'win' && orderOf(pSnap.key) !== null ? { lastCorrectRank: orderOf(pSnap.key) + 1 } : {}),
                         ...this._resultFields(p, p.pendingResult === 'win')
                     });
                 } else {
@@ -5847,6 +5872,7 @@ App.Studio = {
     _fillCorrectRanks: function () {
         const roomId = App.State.currentRoomId;
         if (!roomId) return;
+        if (window.App.RuleEngine && window.App.RuleEngine.rankByAnswer(App.Data.currentConfig || {})) return; // 解答順の時は、点と同じ順位を判定の時に入れる
         window.db.ref(`rooms/${roomId}/players`).once('value', snap => {
             const wins = [];
             snap.forEach(ps => { const p = ps.val(); if (p && p.lastResult === 'win' && typeof p.lastElapsedMs === 'number') wins.push({ ref: ps.ref, ms: p.lastElapsedMs, rank: p.lastCorrectRank }); });
