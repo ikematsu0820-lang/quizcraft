@@ -90,7 +90,7 @@ const seed = () => {
     await merge('qa');
     ok('写らない物を選ぶ時に出す', /写らない：解説/.test(await txt('#sm-overlay')) && /写らない：別解/.test(await txt('#sm-overlay')));
     await shot('1-pick');
-    // 行の見え方は、保存したセットの「選ぶ」と同じ（枠なし・選ぶと薄い金）
+    // 行の見え方は、保存したセットの「選択」と同じ（枠なし・選ぶと薄い金）
     const look = (a, b) => E(([a, b]) => { const f = (s) => { const e = document.querySelector(s), c = getComputedStyle(e), d = getComputedStyle(e.querySelector('.ss-dot')); return [c.backgroundColor, c.borderTopWidth, c.borderLeftWidth, c.borderBottomWidth, d.backgroundColor, d.width].join(' '); }; return [f(a), f(b)]; }, [a, b]);
     await E(() => document.querySelector('#sm-overlay .sm-q input:checked').click()); const mine = await look('#sm-overlay .sm-q:has(input:checked)', '#sm-overlay .sm-q:not(:has(input:checked))'); await E(() => document.querySelector('#sm-overlay .sm-q input:not(:checked)').click());
     ok('追加の数', await txt('#sm-overlay .sm-go') === '6問を追加', await txt('#sm-overlay .sm-go'));

@@ -53,7 +53,7 @@ App.CreatorScript = {
                 <button type="button" class="cs-back qc-back" aria-label="形式選択へ戻る">形式選択</button>
                 <button type="button" class="cs-title"></button>
                 <b class="cs-pickno"></b>
-                <button type="button" class="cs-hbtn cs-pickbtn hidden">選ぶ</button>
+                <button type="button" class="cs-hbtn cs-pickbtn hidden"></button>
             </header>
             <div class="cs-sub">
                 <span class="cs-kind"></span>

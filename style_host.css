@@ -6045,7 +6045,7 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
 .dash-pick .dp-list { max-height: 50vh; overflow: auto; margin: 4px -4px 0; }
 .dash-pick .dp-row { position: relative; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 4px; border-bottom: 1px solid #1f1f25; cursor: pointer; }
 :is(.dash-pick .dp-row, .sm-q) input { position: absolute; width: 1px; height: 1px; min-height: 0; margin: 0; padding: 0; opacity: 0; pointer-events: none; }
-:is(.dash-pick .dp-row, .sm-q) .ss-dot { margin-top: 0; } /* 選ぶ印は「選ぶ」の一覧と同じ丸（style_app.css .ss-dot） */
+:is(.dash-pick .dp-row, .sm-q) .ss-dot { margin-top: 0; } /* 選ぶ印は「選択」の一覧と同じ丸（style_app.css .ss-dot） */
 .dash-pick .dp-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #e5e5e8; }
 .dash-pick .dp-row small { flex: 0 0 auto; color: #8b8b95; font-size: var(--fs-sm); }
 .dash-pick .qd-btn:disabled { opacity: 0.4; cursor: default; }
