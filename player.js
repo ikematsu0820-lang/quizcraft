@@ -23,51 +23,10 @@ function nominateWait(st) {
 // プレイヤーが鳴らすのはボタン/正解/不正解の3つだけなので、images を
 // 丸ごと（シンキングBGMなど数MB）ではなく、必要な番号だけ取ってくる。
 //
-// 鳴らすたびに new Audio(data:URI) を作ると、毎回デコードと再生準備が
-// 走ってスマホでは 0.1〜0.5 秒遅れる。Web Audio でデコード済みの
-// AudioBuffer を持っておき、押した瞬間はそれを鳴らすだけにする。
+// 読み込み（デコード）と鳴らすのは App.Sound・App.Sfx（qc_sfx.js が音の出口。モニターと同じ）。
 const PLAYER_SE_KEYS = ['seButton', 'seCorrect', 'seWrong', 'seBuzz', 'seDrumroll', 'seFanfare']; // スマホで鳴る場面（sound_scenes.js）
 const _playerSoundCache = {};   // `${roomId}/${mediaVer}/${idx}` -> data:URI
-const _decodedSounds = new Map(); // data:URI -> AudioBuffer
-let _audioCtx = null;
-
-function getAudioCtx() {
-    if (_audioCtx) return _audioCtx;
-    const Ctx = window.AudioContext || window.webkitAudioContext;
-    if (!Ctx) return null;
-    try { _audioCtx = new Ctx(); } catch (e) { _audioCtx = null; }
-    return _audioCtx;
-}
-
-// iPhone などはタップ操作の中でしか音を鳴らし始められないので、参加
-// ボタン・早押しボタンなど最初のタップで AudioContext を起こしておく
-// （無音を1回鳴らす）。以降は判定時の正解/不正解音もタップ無しで鳴る。
-function unlockAudio() {
-    const ctx = getAudioCtx();
-    if (!ctx) return;
-    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-    if (unlockAudio._done) return;
-    try {
-        const src = ctx.createBufferSource();
-        src.buffer = ctx.createBuffer(1, 1, 22050);
-        src.connect(ctx.destination);
-        src.start(0);
-        unlockAudio._done = true;
-    } catch (e) { /* noop */ }
-}
-['touchstart', 'touchend', 'mousedown', 'keydown'].forEach(ev =>
-    document.addEventListener(ev, unlockAudio, { capture: true, passive: true }));
-
-function decodeSound(data) {
-    if (!data || _decodedSounds.has(data)) return;
-    const ctx = getAudioCtx();
-    if (!ctx) return;
-    _decodedSounds.set(data, null); // デコード中（二重デコード防止）
-    fetch(data).then(r => r.arrayBuffer())
-        .then(buf => new Promise((res, rej) => ctx.decodeAudioData(buf, res, rej)))
-        .then(audioBuf => _decodedSounds.set(data, audioBuf))
-        .catch(() => _decodedSounds.delete(data));
-}
+function decodeSound(data) { if (window.App && window.App.Sound) window.App.Sound.decode(data); }
 
 // 参照 '@img:N' を実データに解決して design に書き戻し、デコードも始める。
 function resolvePlayerSounds(q, roomId) {
@@ -100,9 +59,8 @@ function playerScene(key, opts = {}) {
     const v = S.resolve((currentQuestion && currentQuestion.design) || {}, key).v;
     const k = S.kind(v);
     if (k === 'none') return false;
-    if (k === 'file') { decodeSound(v); playSound(v); return true; }
-    if (opts.fileOnly) return false;
-    return !!(window.App.Sfx && window.App.Sfx.play(v.slice(3)));
+    if (k !== 'file' && opts.fileOnly) return false;
+    return S.playValue(v);
 }
 // アプリ全体の標準の音も先にデコードしておく
 document.addEventListener('qc-sound-std', () => {
@@ -295,7 +253,7 @@ function offerResume() {
                 <button type="button" class="resume-yes">クイズに戻る</button>
             </div>`;
         card.querySelector('.resume-yes').onclick = (e) => {
-            unlockAudio();
+            window.App.Sfx.unlock();
             const b = e.currentTarget;
             b.disabled = true;
             comeBack(sess.room, sess.id, p.name || sess.name).then(ok => { if (!ok) b.disabled = false; });
@@ -552,32 +510,6 @@ function plQOutcome(p) {
     return out;
 }
 
-function playSound(url) {
-    if (!url) return;
-    const ctx = getAudioCtx();
-    const buf = _decodedSounds.get(url);
-    if (ctx && buf) {
-        try {
-            if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-            const src = ctx.createBufferSource();
-            src.buffer = buf;
-            // 効果音の音量（デザインの「効果音の音量」）— D12
-            const g = ctx.createGain();
-            g.gain.value = (window.App && window.App.Sfx) ? window.App.Sfx.vol : 1;
-            src.connect(g); g.connect(ctx.destination);
-            src.start(0);
-            return;
-        } catch (e) { /* 下の HTMLAudio にフォールバック */ }
-    }
-    // まだデコードできていない時だけ従来の方法で鳴らし、次回用にデコードする
-    try {
-        const audio = new Audio(url);
-        audio.volume = (window.App && window.App.Sfx) ? window.App.Sfx.vol : 1;
-        audio.play().catch(() => {}); // ignore autoplay-block errors
-    } catch (e) { /* noop */ }
-    decodeSound(url);
-}
-
 document.addEventListener('DOMContentLoaded', () => {
     const btn = document.getElementById('join-room-btn');
     if (btn) btn.onclick = joinRoom;
@@ -723,7 +655,7 @@ function showPlayerView(viewId) {
 }
 
 function joinRoom() {
-    unlockAudio(); // 参加ボタンのタップ中に音を解禁しておく（iPhone 対策）
+    window.App.Sfx.unlock(); // 参加ボタンのタップ中に音を解禁しておく（iPhone 対策）
     const codeInput = document.getElementById('room-code-input');
     const nameInput = document.getElementById('player-name-input');
 

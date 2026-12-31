@@ -1642,6 +1642,7 @@ App.PanelBoard = {
             }
             if (!pb.pts) pb.pts = {};
             pb.pts[pid] = (pb.pts[pid] || 0) + delta;
+            this.sendJudgeCue(!!ok, name); // 正解・不正解の音（前はパネルだけ合図がなく、鳴らなかった 2026-12-31 持ち主）
             pb.seq += 1;
             // 答えを開ける: 狙いと違うマスが開いたら、モニターで狙い→開いたマスへ枠が動く
             const aimFrom = pb.say && ok && pb.aim !== null && pb.aim !== undefined && pb.aim !== idx ? pb.aim : null;
