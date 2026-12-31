@@ -2134,9 +2134,9 @@ App.PanelBoard = {
         //   番号は出さないので番号の分の空きも取らない。答えは同じ高さにそろえ、長い名前は横に最大7割まで詰める。それより長い時は言葉の切れ目で2行。
         //   測るのは描いたあとに1回（まとめて測ってから、まとめて直す）。単位は舞台の高さ=100 の cqh
         _pbFit: function (root, o) {
-            const pbv = root.querySelector('.pbv'), grid = pbv && pbv.querySelector('.pbv-grid'), th = pbv && pbv.querySelector('.pbv-theme');
+            const pbv = root.querySelector('.pbv'), grid = pbv && pbv.querySelector('.pbv-grid');
             if (!grid) return;
-            const k = th ? parseFloat(getComputedStyle(th).fontSize) / 5 : 0; // 1cqh の px（帯の字は 5cqh）
+            const k = parseFloat(getComputedStyle(grid).fontSize) / parseFloat(grid.style.fontSize) || 0; // 1cqh の px（盤の字の大きさは cqh で書いてある。帯の字はテーマで変わるので使わない）
             let cw = 23, ch = 70 / o.rows;
             if (k > 0 && grid.clientHeight > 0) {
                 const gs = getComputedStyle(grid);
@@ -2157,11 +2157,23 @@ App.PanelBoard = {
                 if (!short) for (let i = 2; i <= 4; i++) { const x = Math.min(W * 0.92 / Math.ceil(L / i), lh / (i * 1.22)); if (x > f) { f = x; n = i; } }
                 return { e, L, short, two, f1, f, n };
             });
-            const lf = Math.min(o.fontPx * 1.15, ...labels.map(x => x.f)) * (labels.length ? 1 : rate), ln = Math.max(2, ...labels.map(x => x.n));
+            const lf = Math.min(Math.max(o.fontPx * 1.15, H * 0.42 * rate), ...labels.map(x => x.f)) * (labels.length ? 1 : rate), ln = Math.max(2, ...labels.map(x => x.n));
             labels.filter(x => x.short).forEach(x => {
                 if (x.f1 < lf && x.two) App.PanelBoard.twoLines(x.e, x.two);
                 x.e.classList.add('is-short');
                 items.push({ a: x.e, f: lf });
+            });
+            // 絵の下の名前: 絵より先に大きさを決め、盤全体でそろえる（絵は残りの高さいっぱい）。長い名前は言葉の切れ目で2行
+            const names = [...pbv.querySelectorAll('.pbv-flab')].map(e => {
+                const t = e.textContent, two = App.PanelBoard.halve(t), top = H * 0.27 * rate;
+                const f1 = Math.min(top, W / (len(t) * SQ)), f2 = two ? Math.min(top * 0.72, W / (Math.max(...two.map(len)) * SQ)) : 0;
+                return { e, two, f1, f: Math.max(f1, f2) };
+            });
+            const nf = Math.max(H * 0.1, Math.min(...names.map(x => x.f)));
+            names.forEach(x => {
+                if (x.f1 < nf && x.two) App.PanelBoard.twoLines(x.e, x.two);
+                x.e.style.fontSize = `${nf.toFixed(2)}cqh`;
+                items.push({ a: x.e, f: nf });
             });
             const v = { '--pbv-px': px, '--pbv-py': py, '--pbv-pt': py + ptsH, '--pbv-off': ptsF * 0.3, '--pbv-nof': ptsF, '--pbv-lf': lf, '--pbv-h': H };
             Object.keys(v).forEach(n => pbv.style.setProperty(n, `${v[n].toFixed(2)}cqh`));

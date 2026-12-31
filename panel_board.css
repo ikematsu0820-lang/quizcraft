@@ -567,11 +567,12 @@ textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
     #creator-view:not(.cm-on) #pb-list.pb-qmode .pb-row > .cimg-btn { order: 2; }
     #creator-view:not(.cm-on) .pb-row .cimg-btn { border-radius: 8px; }
 }
-/* モニター: マスの中に切らずに全部（縦横の比はそのまま）、絵の大きさの入れ物（.qimg-slot）で角を丸く。見出しの字は下に細く。点の札は絵の上（.pbv-pts の z-index） */
+/* モニター: マスの中に切らずに全部（縦横の比はそのまま）、絵の大きさの入れ物（.qimg-slot）で角を丸く。見出しの字は下に大きく太く（大きさは panel_board.js の _pbFit が決める）。点の札は絵の上（.pbv-pts の z-index） */
 .pbv-panel.fimgface { padding: 0.8cqh; flex-direction: column; justify-content: center; gap: 0.6cqh; overflow: hidden; }
 .pbv-fslot { align-self: stretch; }
 .pbv-fslot .pbv-fimg { display: block; width: min(100cqw, 100cqh * var(--qr, 1)); height: auto; border-radius: max(4px, 4cqmin); }
-.pbv-flab { flex: 0 0 auto; max-width: 100%; font-size: max(1.6cqh, 0.42em); font-weight: 800; line-height: 1.2; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pbv-flab { flex: 0 0 auto; font-size: max(1.6cqh, 0.42em); font-weight: 900; line-height: 1.12; text-align: center; white-space: nowrap; }
+.pbv-flab.is-two > span { display: block; }
 /* 解答者のスマホ: 絵はマスいっぱい（切らない・角を丸く）、見出しの字は下の端の1行の帯（帯の高さは字に合わせる）。点の札は絵の上 */
 #player-panelboard .pbp-panel.has-fimg { position: relative; overflow: hidden; }
 #player-panelboard .pbp-fslot { position: absolute; inset: 4px; }
