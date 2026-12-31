@@ -1,0 +1,8 @@
+ERR 止まった page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:8765/index.html
+Call log:
+  - navigating to "http://127.0.0.1:8765/index.html", waiting until "load"
+
+    at page (/home/runner/work/quizcraft/quizcraft/dev/tests/popup_motion.js:84:11)
+    at async Object.host (/home/runner/work/quizcraft/quizcraft/dev/tests/popup_motion.js:274:15)
+    at async /home/runner/work/quizcraft/quizcraft/dev/tests/popup_motion.js:422:3
+popup host NG 0
