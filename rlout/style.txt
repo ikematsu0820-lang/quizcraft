@@ -1,0 +1,4 @@
+important: 1670（上限 1670）
+sizeOff: 89（上限 89）
+heavy: 104（上限 104）
+universal: 9（上限 9）
