@@ -1,0 +1,79 @@
+形式 15
+sort | タイトル・第○問・問題・解答・正解
+rank_rl | タイトル・第○問・問題・解答・正解
+panel_many | タイトル・第○問・パネル・正解・残りの答え
+free 読み上げ | タイトル・第○問・問題・正解
+free 一斉の手書き | タイトル・第○問・問題・解答・正解
+assoc 一斉の手書き | タイトル・第○問・問題・ヒント・解答・正解
+panel 1対1 問題文が表 | タイトル・第○問・パネル・正解・残りの答え
+panel 多答 手書き | タイトル・第○問・パネル・正解・残りの答え
+rank_hb 順番 | タイトル・第○問・問題・解答・正解
+正解を出さない | タイトル・第○問・問題・解答
+NG sort: 「タイトル」と同じ画面が本番に無い（違う所 panels: undefined ⇔ [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]）
+NG sort: 「第○問」と同じ画面が本番に無い（違う所 step: "reveal_q_num" ⇔ "standby"）
+NG sort: 「問題」と同じ画面が本番に無い（違う所 step: "reveal_q" ⇔ "standby"）
+NG sort: 「解答」と同じ画面が本番に無い（違う所 step: "reveal_player" ⇔ "standby"）
+NG sort: 「正解」と同じ画面が本番に無い（違う所 step: "reveal_correct" ⇔ "standby"）
+NG rank_rl: 「タイトル」と同じ画面が本番に無い（違う所 panels: undefined ⇔ [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]）
+NG rank_rl: 「第○問」と同じ画面が本番に無い（違う所 step: "reveal_q_num" ⇔ "standby"）
+NG rank_rl: 「問題」と同じ画面が本番に無い（違う所 step: "reveal_q" ⇔ "standby"）
+NG rank_rl: 「解答」と同じ画面が本番に無い（違う所 step: "reveal_player" ⇔ "standby"）
+NG rank_rl: 「正解」と同じ画面が本番に無い（違う所 step: "reveal_correct" ⇔ "standby"）
+NG panel_many: 「タイトル」と同じ画面が本番に無い（違う所 panels: undefined ⇔ [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]）
+NG panel_many: 「第○問」と同じ画面が本番に無い（違う所 step: "reveal_q_num" ⇔ "standby"）
+NG panel_many: 「パネル」と同じ画面が本番に無い（違う所 step: "panelboard" ⇔ "standby"）
+NG panel_many: 「正解」と同じ画面が本番に無い（違う所 step: "panelboard" ⇔ "standby"）
+NG panel_many: 「残りの答え」と同じ画面が本番に無い（違う所 step: "panelboard" ⇔ "standby"）
+NG free 読み上げ: 「タイトル」と同じ画面が本番に無い（違う所 panels: undefined ⇔ [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]）
+NG free 読み上げ: 「第○問」と同じ画面が本番に無い（違う所 step: "reveal_q_num" ⇔ "standby"）
+NG free 読み上げ: 「問題」と同じ画面が本番に無い（違う所 step: "answering" ⇔ "standby"）
+NG free 読み上げ: 「正解」と同じ画面が本番に無い（違う所 step: "reveal_correct" ⇔ "standby"）
+NG free 一斉の手書き: 「タイトル」と同じ画面が本番に無い（違う所 panels: undefined ⇔ [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]）
+NG free 一斉の手書き: 「第○問」と同じ画面が本番に無い（違う所 step: "reveal_q_num" ⇔ "standby"）
+NG free 一斉の手書き: 「問題」と同じ画面が本番に無い（違う所 step: "reveal_q" ⇔ "standby"）
+NG free 一斉の手書き: 「解答」と同じ画面が本番に無い（違う所 step: "reveal_player" ⇔ "standby"）
+NG free 一斉の手書き: 「正解」と同じ画面が本番に無い（違う所 step: "reveal_correct" ⇔ "standby"）
+NG assoc 一斉の手書き: 「タイトル」と同じ画面が本番に無い（違う所 panels: undefined ⇔ [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]）
+NG assoc 一斉の手書き: 「第○問」と同じ画面が本番に無い（違う所 step: "reveal_q_num" ⇔ "standby"）
+NG assoc 一斉の手書き: 「問題」と同じ画面が本番に無い（違う所 step: "reveal_q" ⇔ "standby"）
+NG assoc 一斉の手書き: 「ヒント」と同じ画面が本番に無い（違う所 step: "reveal_q" ⇔ "standby"）
+NG assoc 一斉の手書き: 「解答」と同じ画面が本番に無い（違う所 step: "reveal_player" ⇔ "standby"）
+NG assoc 一斉の手書き: 「正解」と同じ画面が本番に無い（違う所 step: "reveal_correct" ⇔ "standby"）
+NG panel 1対1 問題文が表: 「タイトル」と同じ画面が本番に無い（違う所 panels: undefined ⇔ [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]）
+NG panel 1対1 問題文が表: 「第○問」と同じ画面が本番に無い（違う所 step: "reveal_q_num" ⇔ "standby"）
+NG panel 1対1 問題文が表: 「パネル」と同じ画面が本番に無い（違う所 step: "panelboard" ⇔ "standby"）
+NG panel 1対1 問題文が表: 「正解」と同じ画面が本番に無い（違う所 step: "panelboard" ⇔ "standby"）
+NG panel 1対1 問題文が表: 「残りの答え」と同じ画面が本番に無い（違う所 step: "panelboard" ⇔ "standby"）
+NG panel 多答 手書き: 「タイトル」と同じ画面が本番に無い（違う所 panels: undefined ⇔ [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]）
+NG panel 多答 手書き: 「第○問」と同じ画面が本番に無い（違う所 step: "reveal_q_num" ⇔ "standby"）
+NG panel 多答 手書き: 「パネル」と同じ画面が本番に無い（違う所 step: "panelboard" ⇔ "standby"）
+NG panel 多答 手書き: 「正解」と同じ画面が本番に無い（違う所 step: "panelboard" ⇔ "standby"）
+NG panel 多答 手書き: 「残りの答え」と同じ画面が本番に無い（違う所 step: "panelboard" ⇔ "standby"）
+NG rank_hb 順番: 「タイトル」と同じ画面が本番に無い（違う所 panels: undefined ⇔ [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]）
+NG rank_hb 順番: 「第○問」と同じ画面が本番に無い（違う所 step: "reveal_q_num" ⇔ "standby"）
+NG rank_hb 順番: 「問題」と同じ画面が本番に無い（違う所 step: "reveal_q" ⇔ "standby"）
+NG rank_hb 順番: 「解答」と同じ画面が本番に無い（違う所 step: "reveal_player" ⇔ "standby"）
+NG rank_hb 順番: 「正解」と同じ画面が本番に無い（違う所 step: "reveal_correct" ⇔ "standby"）
+NG 正解を出さない: 「タイトル」と同じ画面が本番に無い（違う所 panels: undefined ⇔ [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]）
+NG 正解を出さない: 「第○問」と同じ画面が本番に無い（違う所 step: "reveal_q_num" ⇔ "standby"）
+NG 正解を出さない: 「問題」と同じ画面が本番に無い（違う所 step: "reveal_q" ⇔ "standby"）
+NG 正解を出さない: 「解答」と同じ画面が本番に無い（違う所 step: "reveal_player" ⇔ "standby"）
+scene match NG 49
+important: 1670（上限 1670）
+sizeOff: 89（上限 89）
+heavy: 104（上限 104）
+universal: 9（上限 9）
+sheetOnly: 0（上限 0）
+popup: 0（上限 0）
+emoji: 0（上限 0）
+oldWord: 0（上限 0）
+please: 38（上限 38）
+can: 2（上限 2）
+polite: 46（上限 46）
+long: 19（上限 20）
+lineBtn: 59（上限 59）
+dashed: 10（上限 10）
+leftLine: 0（上限 0）
+grad: 64（上限 64）
+dupSel: 96（上限 96）
+減った。node dev/tests/ui_guard.js --write で上限を下げる
