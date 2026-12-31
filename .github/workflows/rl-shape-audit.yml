@@ -27,7 +27,7 @@ jobs:
           python3 -m http.server 8765 >/dev/null 2>&1 &
           (cd now && python3 -m http.server 8766 >/dev/null 2>&1) &
           sleep 1
-          ONLY=new,same timeout 900 node dev/tests/rl_shape_audit.js > dev/tests/out/rl/log.txt 2>&1 || true
+          ONLY=new390,new375,new1280 timeout 900 node dev/tests/rl_shape_audit.js > dev/tests/out/rl/log.txt 2>&1 || true
           node dev/tests/ui_guard.js > dev/tests/out/rl/ui.txt 2>&1 || true
           node dev/tests/style_guard.js > dev/tests/out/rl/style.txt 2>&1 || true
           tail -5 dev/tests/out/rl/log.txt

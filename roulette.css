@@ -94,7 +94,7 @@ body:has(#player-game-view:not(.hidden) .rl-grid-on), #player-game-view:has(.rl-
 /* PC: 乗せた・書いているマスの右上に「正解」 */
 .rle-ok { display: none; position: absolute; top: 3px; right: 3px; padding: 0 5px; border: 0; border-radius: 4px; background: rgba(0, 0, 0, 0.45); color: #d5d5da; font-size: var(--fs-xs); font-weight: 400; line-height: 18px; }
 #creator-view:not(.cm-on) .rle-c:not(.is-empty):is(:hover, :focus-within) .rle-ok { display: block; }
-.rle-c.is-hit .rle-ok { background: var(--rlb-gold); color: #1a1a1f; }
+.rle-c.is-hit .rle-ok { background: rgba(0, 0, 0, 0.7); color: var(--rlb-gold); }
 #creator-view:not(.cm-on) .rle-c.is-hit:is(:hover, :focus-within)::after { content: none; }
 
 /* 段の設定（左の × を押すと出る） */
@@ -134,5 +134,5 @@ body:has(#player-game-view:not(.hidden) .rl-grid-on), #player-game-view:has(.rl-
 #pc-ov .pc-faces[hidden] { display: none; }
 #pc-ov .pc-ok[hidden] { display: none; }
 #pc-ov .pc-ok:not([hidden]) { position: relative; z-index: 1; flex: none; height: 36px; margin: 0 6px 0 auto; padding: 0 10px; border-radius: 8px; background: var(--qc-s1); color: var(--qc-sub); font-size: var(--fs-sm); }
-#pc-ov .pc-ok.on { background: var(--qc-accent); color: #111114; font-weight: 500; }
+#pc-ov .pc-ok.on { background: var(--qc-accent-soft); color: var(--qc-accent); font-weight: 500; }
 #pc-ov .pc-in:has(.pc-ok:not([hidden])) textarea { right: 62px; padding-right: 4px; }
