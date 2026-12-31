@@ -89,7 +89,7 @@ async function run(p, id, name, sel, open, closes = {}, o = {}) {
       if (!r.open.shown) break;
       if (!first) { const f2 = await doOpen(700); if (!openSum(f2).shown) { r.close[k] = { err: '開き直せない' }; continue; } }
       first = false;
-      const [cf] = await Promise.all([p.evaluate(([s, ms]) => window.__rec(s, ms), [sel, act === 'drag' ? 1300 : 750]), (async () => {
+      const [cf] = await Promise.all([p.evaluate(([s, ms]) => window.__rec(s, ms), [sel, act === 'drag' ? 2000 : 750]), (async () => {
         await W(p, 60);
         if (act === 'esc') await p.keyboard.press('Escape');
         else if (act === 'out') { const v = p.viewportSize(); if (p._mob) await p.touchscreen.tap(v.width / 2, 12); else await p.mouse.click(12, v.height / 2); }
@@ -120,9 +120,9 @@ const groups = {
     for (const rm of [false, true]) for (const [w, h] of (rm ? [[390, 844]] : sizes)) {
       const p = await page(w, h, rm ? { reducedMotion: 'reduce' } : {}); const mob = p._mob;
       await p.evaluate(`(${seedSrc})()`);
-      await p.evaluate(() => { window.__fakeDb.ref('public_sets').set({ x1: { title: '都道府県クイズ', author: 'ますき', intro: '日本の地理を4択で', qCount: 4, typeCat: 'choice', allowCopy: true, createdAt: 1, plays: 3, set: { title: 'x', config: { mode: 'normal' }, questions: [{ type: 'choice', q: 'Q', c: ['a', 'b'], correct: [0] }] } } }); });
+      await p.evaluate(() => { window.__fakeDb.ref('public_sets_meta').set({ x1: { title: '都道府県クイズ', author: 'ますき', intro: '日本の地理を4択で', qCount: 4, typeCat: 'choice', allowCopy: true, updatedAt: 1, plays: 3, set: { title: 'x', config: { mode: 'normal' }, questions: [{ type: 'choice', q: 'Q', c: ['a', 'b'], correct: [0] }] } } }); });
       await p.evaluate(() => window.App.Dashboard.openSavedItems()); await W(p, 1200);
-      await p.evaluate(() => { window.App.Dashboard._folder = '2026年年末クイズ›早押し'; window.App.Dashboard._render(); }); await W(p, 400);
+      await p.evaluate(() => { const c = (n) => [...document.querySelectorAll('.dash-folder')].find(x => x.querySelector('.df-name').textContent.trim() === n)?.click(); c('2026年年末クイズ'); setTimeout(() => c('早押し'), 300); }); await W(p, 1000); console.log('folder', await p.evaluate(() => window.App.Dashboard._folder + ' ' + Object.keys(window.App.Dashboard.itemCache).length)); await p.evaluate(() => window.App.Dashboard.ensureSet('k_s4')); await W(p, 300);
       const O = { force: forceQd, rm }; const D = mob ? { drag: 'drag' } : {};
       const IM = { box: '#item-menu-modal .im-box', bg: '#item-menu-modal' };
       await run(p, 'set-menu', '保存したセットのメニュー', IM, () => { window.App.Dashboard.openItemMenu('k_s4', 'set'); }, { out: 'out', x: click('.im-close'), esc: 'esc', ...D }, O);
@@ -143,7 +143,7 @@ const groups = {
       await run(p, 'toast', '上のお知らせ（保存しました など）', { box: '.toast-msg' }, () => { window.App.Ui.showToast('フォルダから出しました'); }, {}, { ...O, ms: 3400 });
       await run(p, 'sv-undo', 'セットを消した後の「元に戻す」', { box: '#sv-undo' }, () => { window.App.Dashboard.delWithUndo('saved_sets', 'k_s7'); }, { undo: click('#sv-undo button') }, O);
       await p.evaluate(() => { window.App.PublicSets.open(); }); await W(p, 1200);
-      await run(p, 'pub-menu', 'みんなのセットのメニュー', IM, () => { document.querySelector('.pub-item').click(); }, { out: 'out', x: click('.im-close'), esc: 'esc', ...D }, O);
+      await run(p, 'pub-menu', 'みんなのセットのメニュー', IM, () => { window.App.PublicSets.openMenu('x1'); }, { out: 'out', x: click('.im-close'), esc: 'esc', ...D }, O);
       await p.context().close();
     }
   },
@@ -189,7 +189,7 @@ const groups = {
         await p.evaluate(() => window.App.CreatorScript.openPage ? 0 : 0);
         await run(p, 'preview', '再生（モニターで確認）', { box: '#cm-preview', bg: '#cm-preview' }, () => { window.App.CreatorMobile.openPreview(); }, { x: click('#cm-preview-close'), esc: 'esc' }, { ...O, force: () => window.App.CreatorMobile.closePreview() });
       }
-      await run(p, 'trial', '再生（遊んでみる）', { box: '#trial-ov' }, () => { const T = window.App.Trial; T.board = false; T.q = { type: 'free_oral', q: '日本で一番高い山は？', correct: ['富士山'] }; T.run ? 0 : 0; T.open(); }, { x: click('.tr-close'), esc: 'esc' }, { ...O, force: () => window.App.Trial.close(), after: forceQd });
+      await run(p, 'trial', '再生（遊んでみる）', { box: '#trial-ov' }, () => { const T = window.App.Trial; T.board = false; T.q = { type: 'free_oral', q: '日本で一番高い山は？', correct: ['富士山'] }; T.run ? 0 : 0; if (window.App.CreatorMobile.isMobile()) T.open(); else T.begin({ mode: 'buzz' }, [T.q]); }, { x: click('.tr-close'), esc: 'esc' }, { ...O, force: () => window.App.Trial.close(), after: forceQd });
       await p.context().close();
     }
   },
@@ -204,6 +204,9 @@ const groups = {
       let p = await page(w, h); const mob = p._mob; const O = { force: forceQd };
       const DM = (id) => ({ box: `#${id} .design-modal-content`, bg: `#${id}` });
       await go(p, 'choice');
+      const native = () => p.evaluate(() => [...document.querySelectorAll('select, input[type=color], input[type=date]')].filter(x => x.offsetParent && x.getBoundingClientRect().width > 4).map(x => (x.tagName === 'SELECT' ? 'select' : x.type) + ':' + (x.id || x.dataset.key || x.dataset.rvq || x.className)).join(','));
+      if (mob) { for (const k of ['design', 'rules']) { await p.evaluate((k) => window.App.CreatorMobile.openSheet(k), k); await W(p, 600); for (const t of await p.$$eval('#cm-sheet .design-subtab-btn', a => a.map(x => x.dataset.tab))) { await p.evaluate((t) => document.querySelector(`#cm-sheet .design-subtab-btn[data-tab="${t}"]`)?.click(), t); await W(p, 300); console.log('NATIVE', w, k, t, await native()); } if (k === 'rules') console.log('NATIVE', w, k, await native()); await p.evaluate(() => window.App.CreatorMobile.closeSheet()); await W(p, 200); } }
+      else for (const k of ['rules', 'design']) { await p.evaluate((k) => document.querySelector(`.cp-tab[data-cp-panel="${k}"]`)?.click(), k); await W(p, 500); console.log('NATIVE', w, k, await native()); for (const t of await p.$$eval('#cp-right .design-subtab-btn', a => a.map(x => x.dataset.tab))) { await p.evaluate((t) => { const b = document.querySelector(`#cp-right .design-subtab-btn[data-tab="${t}"]`); if (b && !b.classList.contains('on')) b.click(); }, t); await W(p, 300); console.log('NATIVE', w, k, t, await native()); } }
       await run(p, 'row-img', '画像の差し替え・外す', QD, () => { window.App.Dialog.choose('', [{ value: 'swap', label: '差し替え' }, { value: 'off', label: '画像を外す', kind: 'danger' }, { value: null, label: 'やめる', kind: 'cancel' }]); }, { out: 'out' }, O);
       await run(p, 'grid', '選択肢の配置（行数・列数）', DM('design-grid-modal'), () => { window.App.Design._openGridModal(window.App.Data.currentDesign || {}, () => {}); }, { cancel: click('#grid-modal-cancel'), out: 'out', esc: 'esc' }, { force: () => document.getElementById('design-grid-modal')?.remove() });
       await run(p, 'color', '色を選ぶ小窓', { box: '#design-color-popover' }, () => { const a = [...document.querySelectorAll('button')].find(x => x.offsetParent) ; window.App.Design._openColorPickerModal(window.App.Data.currentDesign || {}, 'mainBgColor', '背景', a, () => {}); }, { out: 'out', esc: 'esc' }, { force: () => document.getElementById('design-color-popover')?.remove() });
@@ -242,7 +245,7 @@ const groups = {
       await run(p, 'mon-bar', 'モニターを開けなかった時の帯', { box: '#hc-mon-open' }, () => { window.App.Studio.showMonitorOpenBar('about:blank', 'AAA'); }, { x: click('#hc-mon-open .x') }, O);
       await p.context().close(); p = await page(w, h);
       await start(p, { mode: 'nominate' }, [{ type: 'multi_oral', q: '東北の県', c: ['青森', '岩手', '秋田', '山形', '宮城', '福島'], correct: ['青森', '岩手', '秋田', '山形', '宮城', '福島'] }]); await to(p, 2);
-      await run(p, 'mans', '多答の一覧を広げる', { box: '#mans-full-ov' }, () => { const b = [...document.querySelectorAll('button')].find(x => x.offsetParent && /広げる/.test(x.textContent)); b.click(); }, { x: () => { [...document.querySelectorAll('#mans-full-ov button')].find(x => /戻す|閉じる|縮める|たたむ/.test(x.textContent)).click(); }, esc: 'esc' }, O);
+      await run(p, 'mans', '多答の一覧を広げる', { box: '#mans-full-ov' }, () => { window.App.Studio._multiExpanded = false; const b = document.querySelector('.mans-expand'); if (b) b.click(); else { window.App.Studio._multiExpanded = true; window.App.Studio.renderUnifiedConsole(window.App.Data.players || {}); } }, { x: () => { document.querySelector('#mans-full-ov .mans-expand').click(); }, esc: 'esc' }, O);
       await p.context().close(); p = await page(w, h);
       await start(p, { mode: 'buzz', gameType: 'territory', tpRows: 5, tpCols: 5 }, [[7, '鯨', 'くじら'], [8, '鰆', 'さわら'], [12, '鮪', 'まぐろ']].map(([c, q, a]) => ({ type: 'free_oral', q, correct: [a], tpCell: c })));
       await run(p, 'tp-host', '陣取りの盤面（前の形式）', { box: '#tp-host' }, () => { window.App.Territory.openHost(); }, { x: click('#tp-host .tp-close'), esc: 'esc' }, O);
@@ -269,11 +272,11 @@ const groups = {
       await run(p, 'pl-notice', '解答者へのお知らせ', { box: '#player-notice' }, () => { playerNotice('送れませんでした', 'error'); }, {}, { ...O, ms: 3300 });
       await run(p, 'pl-gift', '司会者が入れた点', { box: '#pl-gift' }, () => { roomConfig = roomConfig || {}; _giftSeenAt = 1; plShowGift({ at: Date.now(), d: 10 }); }, {}, { ...O, ms: 2900 });
       const st = (s) => p.evaluate(([room, s]) => window.__fakeDb.ref(`rooms/${room}/status`).update(Object.assign({ qIndex: 0, t: Date.now() }, s)), [room, s]);
-      await run(p, 'pl-submit', '下の「送信」の帯', { box: '#choice-submit-footer' }, async () => { await st({ step: 'answering' }); }, {}, { ...O, ms: 1500 });
+      await run(p, 'pl-submit', '下の「送信」の帯', { box: '#choice-submit-footer' }, async (p) => { await st({ step: 'answering' }); }, {}, { ...O, ms: 1500 });
       const me = await p.evaluate((room) => Object.keys(window.__fakeDb._get(`rooms/${room}/players`)).find(k => k !== 'z1'), room);
       await run(p, 'pl-dead', '脱落・勝ち抜けの知らせ', { box: '#player-dead-overlay' }, async (p) => { await p.evaluate(([room, me]) => window.__fakeDb.ref(`rooms/${room}/players/${me}`).update({ isAlive: false }), [room, me]); }, {}, { ...O, ms: 4200 });
       await p.evaluate(([room, me]) => window.__fakeDb.ref(`rooms/${room}/players/${me}`).update({ isAlive: true }), [room, me]); await W(p, 500);
-      await run(p, 'pl-rank', '最終結果', { box: '#player-ranking-overlay' }, async () => { await st({ step: 'final_ranking', finalTop: 0, finalReveal: 0 }); }, {}, { ...O, ms: 1500 });
+      await run(p, 'pl-rank', '最終結果', { box: '#player-ranking-overlay' }, async (p) => { await st({ step: 'final_ranking', finalTop: 0, finalReveal: 0 }); }, {}, { ...O, ms: 1500 });
       await run(p, 'pl-ended', '「クイズは終了しました」', { box: '#player-ended .pe-card', bg: '#player-ended' }, () => { showRoomEnded(false); }, {}, O);
       await p.context().close();
     }
