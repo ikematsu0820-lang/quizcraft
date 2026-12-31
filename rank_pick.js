@@ -370,7 +370,7 @@ App.RankPick = {
     //   半分・全部（2026-12-28 持ち主。前は1点ずつしか変えられず、持ち点が多い人は大きく賭けられなかった）
     stakeHtml: function () {
         return '<span class="rp-stake-k">賭ける点</span><button type="button" class="rp-stake-b" data-d="-1" aria-label="1点減らす">−</button><input type="number" class="rp-stake-v qc-num" inputmode="numeric" min="1" value="1" aria-label="賭ける点" data-np-label="賭ける点" data-np-unit="点"><button type="button" class="rp-stake-b" data-d="1" aria-label="1点増やす">＋</button>'
-            + '<button type="button" class="rp-stake-q" data-q="half">半分</button><button type="button" class="rp-stake-q" data-q="all">全部</button><span class="rp-stake-x"></span>';
+            + '<span class="rp-stake-qs"><button type="button" class="rp-stake-q" data-q="half">半分</button><button type="button" class="rp-stake-q" data-q="all">全部</button></span><span class="rp-stake-x"></span>';
     },
     // 札のボタンをつなぐ（get/set は今の賭け点、max は上限）
     //   数は直接打てる（2026-12-31 持ち主「上下で変えるしかなく、大変そうだった」）。上限を超えたら、送る前にその場で上限に直して知らせる
