@@ -389,7 +389,9 @@ App.CreatorScript = {
         const c = arr(q.c).map(x => (x && typeof x === 'object') ? (x.text ?? x.t ?? '') : x);
         const t = q.type || '';
         let tags = [];
-        if (t === 'choice') {
+        if (q.rp === 'rl') { // ルーレットは当たりのマス（正解の文字は roulette.js の1か所から）
+            tags = [{ s: window.App.RankPick.correctText(q), on: true }];
+        } else if (t === 'choice') {
             const ok = new Set(arr(q.correct).map(Number));
             tags = c.map((x, k) => ({ s: x, on: ok.has(k) }));
         } else if (t === 'sort') {
