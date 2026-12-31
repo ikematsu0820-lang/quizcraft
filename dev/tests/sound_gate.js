@@ -1,6 +1,6 @@
 // 確認用: モニターの音が、ブラウザに止められても黙って消えない（2026-12-31 持ち主「音ならない」）
 //   1. 音の出口は qc_sfx.js だけ（ほかのファイルが直接 play や AudioContext を使ったら落ちる）
-//   2. 一度も押していないモニター: 最初の音より前（待合室）から「音を出す」が出る。押すと消え、ためた音は鳴らず、出題中の音は続きから
+//   2. 一度も押していないモニター: 最初の音より前（待合室）から「音を出す」が一番上に見えている（ほかの物の下に隠れていたら落ちる）。押すと消え、ためた音は鳴らず、出題中の音は続きから
 //   3. 場面の表（App.Sound.SCENES）でモニターに印のある場面を、全部、最初からある音か上げた音で鳴らす。場面を足した時は DRIVE に足す（無いと落ちる）
 //   4. 司会者の PC の小さなモニターは、ほかに音の出るモニターが無い時だけ鳴る。スマホのみ・効果音オフでは鳴らない
 //   画面の中で動かす命令は「押した」扱いにならないように CDP の Runtime.evaluate で送る（page.evaluate は押した扱いになる）
@@ -66,7 +66,7 @@ const DRIVE = {
     p.shot = async (f) => { const r = await cdp.send('Page.captureScreenshot', { format: 'png' }); fs.writeFileSync(`${OUT}/${f}.png`, Buffer.from(r.data, 'base64')); }; // p.screenshot も押した扱いになる
     p.on2 = () => p.ev('window.__on.splice(0).length');
     p.bgm = () => p.ev('!!(App.Viewer._bgmAudio && !App.Viewer._bgmAudio.paused)');
-    p.btn = () => p.ev(`(() => { const e = document.getElementById('viewer-sound'); return !!e && !e.classList.contains('sh-bar-out'); })()`);
+    p.btn = () => p.ev(`(() => { const e = document.getElementById('viewer-sound'); if (!e || e.classList.contains('sh-bar-out')) return false; const r = e.getBoundingClientRect(); return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === e; })()`);
     p.row = () => p.ev(`Object.values(window.__fakeDb._get('rooms/MV-AAA234/players') || {}).map(r => r.name).join(',')`);
     await p.waitForTimeout(1600);
     return p;
