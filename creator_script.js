@@ -391,6 +391,8 @@ App.CreatorScript = {
         let tags = [];
         if (q.sides) {
             tags = window.App.Flow.twoRows(q, q.correct).map(r => ({ s: `${r.word}: ${r.name || '—'}`, on: true }));
+        } else if (q.rp === 'rl') { // ルーレットは当たりのマス（正解の文字は roulette.js の1か所から）
+            tags = [{ s: window.App.RankPick.correctText(q), on: true }];
         } else if (t === 'choice') {
             const ok = new Set(arr(q.correct).map(Number));
             tags = c.map((x, k) => ({ s: x, on: ok.has(k) }));

@@ -200,37 +200,16 @@ App.PlayStyle = {
     },
 
     // カードの形「ドボン／カウントアップ」— どちらもカードを選び、ハズレを避けるか数字を足すか（2026-12-13 持ち主の指示）。
-    //   パネルと同じく形式選びで選んで始め、書く画面の上の名前から替える（form_pick.js 2026-12-31 持ち主）。中身の形が違うので、替えられるのはまだ何も保存していない時だけ
+    //   パネルと同じく形式選びで選んで始め、書く画面では上に名前だけ（form_pick.js 2026-12-31 持ち主）
     CARDS: [['dobon', 'ドボン'], ['sum', 'カウントアップ']],
     cardKind: function (C) {
         const t = C && C.currentType;
         return t === 'choice_multi' ? 'dobon' : t === 'numgame' ? 'sum' : null;
     },
-    cardPic: function (k) {
-        return `<i class="pb-pic pb-pic-${k}" aria-hidden="true"><s>${[3, 8, 5, 1, 7, 2, 9, 4].map((n, i) => `<u${k === 'dobon' && i === 5 ? ' class="x"' : ''}>${k === 'sum' ? n : ''}</u>`).join('')}</s></i>`;
-    },
-    pickCard: function (cur) {
-        return window.App.FormPick.choose('カードの形', this.CARDS.map(([k, t]) => [k, t, this.cardPic(k)]), cur);
-    },
-    openCard: function (C, k) {
-        if (k === 'sum') C.initWithType('num_group');
-        else this.open('dobon', (preset) => this.start('dobon', preset));
-    },
-    changeCard: async function (C) {
-        const cur = this.cardKind(C), to = await this.pickCard(cur);
-        if (!to || to === cur) return;
-        const M = window.App.CreatorMobile;
-        const wasEdit = !!(M && M.isMobile && M.isMobile() && M.screen === 'edit');
-        // スマホで書く画面から替えた時は、書く画面のまま（ドボンは一覧から始める形式なので、一覧に戻っていた）
-        const go = () => { this.openCard(C, to); if (wasEdit && M.screen !== 'edit') M.showEdit(); };
-        // 書きかけがあれば確かめてから（mode_tabs.js）
-        if (window.App.ModeTabs) window.App.ModeTabs.guard('card', cur, to, go); else go();
-    },
     renderCardTabs: function (C) {
         const cur = this.cardKind(C);
         if (!cur) return;
-        const fresh = !(window.App.Data.createdQuestions || []).length && C.editingIndex === null;
-        window.App.FormPick.head(this.CARDS.find(c => c[0] === cur)[1], fresh ? () => this.changeCard(C) : null);
+        window.App.FormPick.head(this.CARDS.find(c => c[0] === cur)[1]);
     },
 
     // スライドショーの遊び方「ノンストップ／リレー／流れる4択」（2026-12-18 持ち主の指示で作り直し。早押しは一問一答と同じなのでやめた）
@@ -247,24 +226,16 @@ App.PlayStyle = {
     SLIDE_KINDS: [['nonstop', 'ノンストップ', 'free_written', 'normal'], ['relay', 'リレー', 'free_oral', 'turn'], ['pick', '流れる4択', 'choice_single', 'normal'], ['two', '流れる2択', 'choice_single', 'normal'], ['nonstop_turn', '', 'free_oral', 'turn']],
     SLIDE_TABS: [['free', '一問一答'], ['choice', '流れる4択'], ['two', '流れる2択']],
     slideGroup: function (k) { return k === 'pick' ? 'choice' : k === 'two' ? 'two' : 'free'; },
-    slidePic: function (g) {
-        return `<i class="pb-pic pb-pic-${g === 'choice' ? 'flow' : g === 'two' ? 'flow2' : 'free'}" aria-hidden="true"><b></b><s>${g === 'two' ? '<u></u><u></u>' : g === 'choice' ? '<u></u><u class="o"></u><u></u>' : '<u></u>'}</s></i>`;
-    },
-    // 形の名前（書く画面の上、Q1 の右）。問題がある時は形を変えられないので、名前だけ
+    // 形の名前（書く画面の上、Q1 の右）
     slideHead: function (C) {
         const conf = window.App.Data.currentConfig || {};
         const t = C.currentType || '';
         if (!conf.slideshow || !(/^choice/.test(t) || /^free_(written|oral)$/.test(t)) || t === 'choice_multi') return;
-        const cur = window.App.RuleEngine.slideKind(conf, t), g = this.slideGroup(cur);
-        const fresh = !(window.App.Data.createdQuestions || []).length && C.editingIndex === null;
-        window.App.FormPick.head(this.SLIDE_TABS.find(x => x[0] === g)[1], !fresh ? null : async () => {
-            const to = await window.App.FormPick.choose('スライドショーの形', this.SLIDE_TABS.map(([k, n]) => [k, n, this.slidePic(k)]), g);
-            // 一問一答に切り替えた時はノンストップ（最初の遊び方）から
-            if (to && to !== g) this.switchSlide(C, cur, { free: 'nonstop', choice: 'pick', two: 'two' }[to]);
-        });
+        const g = this.slideGroup(window.App.RuleEngine.slideKind(conf, t));
+        window.App.FormPick.head(this.SLIDE_TABS.find(x => x[0] === g)[1]);
     },
-    //   fresh … 形式を選んだ直後（書きかけは無いので確かめない）
-    switchSlide: function (C, from, to, fresh) {
+    // ノンストップ⇔リレー（ルールの「ゲームスタイル」）、形式選びの「流れる4択」の始まり
+    switchSlide: function (C, from, to) {
         const kind = this.SLIDE_KINDS.find(k => k[0] === to);
         if (!kind) return;
         const same = this.slideGroup(from) === this.slideGroup(to);
@@ -311,7 +282,7 @@ App.PlayStyle = {
                 } catch (e) { /* noop */ }
             }
         };
-        if (same || fresh || !window.App.ModeTabs) go(); else window.App.ModeTabs.guard('slide', this.slideGroup(from), this.slideGroup(to), go);
+        go();
     },
 
     // 流れる4択に〇×の形は使えない（選べない物は出さない）
@@ -341,7 +312,7 @@ App.PlayStyle = {
         if (C && C.renderRulesSection) C.renderRulesSection();
         try { if (C && C.renderList) C.renderList(); } catch (e) { /* noop */ }
         this.updateChip();
-        if (kind) this.switchSlide(C, 'nonstop', kind, true);
+        if (kind) this.switchSlide(C, 'nonstop', kind);
     },
 
     // 入力画面の上の「遊び方：◯◯」

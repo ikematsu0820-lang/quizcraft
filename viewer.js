@@ -1917,7 +1917,7 @@ window.App.Viewer = {
             let g = bar.querySelector('.th-wall-gain');
             const show = revealed && isCorrect && p && p.lastGain && this._wallRevealed.gains;
             if (show && !g) { g = document.createElement('b'); g.className = 'th-wall-gain'; bar.appendChild(g); }
-            if (show) g.textContent = `+${p.lastGain}`;
+            if (show) g.textContent = window.App.Reveal.signed(p.lastGain);
             else if (g) g.remove();
         }
     },
@@ -2224,6 +2224,7 @@ window.App.Viewer = {
         if (window.App.ChoiceSkin) window.App.ChoiceSkin.applyToViewer(container, contentBox, q, st); // ボタンの形・テロップ・外枠
         if (window.App.ItemImage) window.App.ItemImage.injectViewer(contentBox, q); // 選択肢などの小枠の画像
         if (window.App.StageBoxes) window.App.StageBoxes.apply(contentBox, q, this.config || {}); // 箱の並び（択一の新しい配置）
+        if (window.App.Roulette && window.App.Roulette.isGrid(q)) window.App.Roulette.fitWatch(contentBox.querySelector('.rlb-stage')); // ルーレットの盤の字
         // ダウト: 選ばれてセーフだった選択肢に印（前はモニターで区別されなかった）
         if (q && q.type === 'choice' && (q.mode === 'dobon' || q.mode === 'multi' || q.multi) && Array.isArray(q.c) && st.step !== 'reveal_correct') {
             const takenList = Array.isArray(st.takenChoices) ? st.takenChoices.map(Number) : []; // 空の配列はデータベースに残らない
@@ -2369,22 +2370,20 @@ window.App.Viewer = {
             // 文字の大きさを決めていない時、長い問題文は小さめに（選択肢の4つ目が下で切れていた）
             const qLen = String(q.q || '').replace(/<[^>]*>/g, '').length;
             const nC = Array.isArray(q.c) ? q.c.length : 0;
-            const cQFont = isRow ? '6vh' : qLen > 70 || (qLen > 40 && nC > 4) ? '4.4vh' : qLen > 40 ? '5.2vh' : '6vh';
+            const rlRows = window.App.Roulette && window.App.Roulette.isGrid(q) ? window.App.Roulette.grid(q).lines.reduce((n, l) => n + Math.max(...l.map(b => b.rows)), 0) : 0; // 行の多い盤は、問題文を小さくして盤に高さを回す
+            const cQFont = isRow ? '6vh' : rlRows > 7 ? '4.4vh' : qLen > 70 || (qLen > 40 && nC > 4) ? '4.4vh' : qLen > 40 ? '5.2vh' : '6vh';
             // ${q.q} sits directly against the tags — see the note above.
             html += `<div class="q-area" style="color:${textColor}; border-color:${borderColor}; background-color:${d.qBgColor || ''}; text-align:${align}; font-size:${d.qFontSize || cQFont};${qAreaStyle}${qWritingStyle}${qBackdropStyle}${qTextShadowStyle}">${q.q}</div>`;
 
-            if (q.c) {
+            const RL = window.App.Roulette;
+            if (RL && RL.isGrid(q)) html += RL.stageHtml(q, isRow ? `width:${92 - rowQW}vw; height:80vh; flex:none;` : ''); // 予想のルーレットの盤（roulette.js）
+            else if (q.c) {
                 const rows = parseInt(d.gridRows) || 0;
                 const cols = parseInt(d.gridCols) || 0;
-                // 配置が自動で選択肢が5つ以上なら2列に（縦に並べると画面からはみ出す）
-                //   予想（競馬）の候補が7つ以上の時も2列、13以上は3列（前は10頭で行が縮み、文字の下半分が切れた 2026-12-28 持ち主）
-                const rpMany = q.type === 'sort' && !!q.rp && q.rp !== 'hb' && !isRow && q.c.length > 6;
-                const autoTwo = !(rows > 0 && cols > 0) && ((q.type === 'choice' && !q.ox && !isRow && q.c.length > 4) || rpMany);
-                const autoCols = rpMany && q.c.length > 12 ? 3 : 2;
-                // 写真のある択一・並べ替えは選択肢を2列にして、写真に高さを回す（縦×横を決めている時はその通り — 2026-12-30 持ち主）
-                const photoTwo = photoQ && !autoTwo && !(rows > 0 && cols > 0) && q.c.length > 1 && ((q.type === 'choice' && !q.ox) || (q.type === 'sort' && !q.rp));
+                // 配置を決めていない時の列は host_core.js StageCols（作る画面の「縦×横」の数字と同じ決まり。選択肢の画像の並びは item_image.js）
+                const autoN = rows > 0 && cols > 0 || q.ox ? 0 : App.StageCols(q, { noImg: true });
                 const gridStyle = (rows > 0 && cols > 0) ? `display:grid; grid-template-columns: repeat(${cols}, 1fr); gap:2vh;`
-                    : autoTwo || photoTwo ? `display:grid; grid-template-columns: repeat(${photoTwo ? 2 : autoCols}, minmax(0, 1fr)); gap:2vh;` : '';
+                    : autoN > 1 ? `display:grid; grid-template-columns: repeat(${autoN}, minmax(0, 1fr)); gap:2vh;` : '';
                 const cAreaStyle = isRow ? `width:${92 - rowQW}vw; box-sizing:border-box;` : '';
                 // 〇×形式: ○ を左半分、× を右半分に大きく
                 const isOx = !!q.ox && q.type === 'choice';
@@ -2820,7 +2819,7 @@ window.App.Viewer = {
         // 見た目の「項目の配置」（行数×列数）があればそれで、なければ数に合わせて
         const gd = q.design || {};
         const gRows = parseInt(gd.gridRows) || 0, gCols = parseInt(gd.gridCols) || 0;
-        const cols = (gRows > 0 && gCols > 0) ? gCols : items.length > 60 ? 8 : items.length > 30 ? 6 : items.length > 12 ? 5 : 4;
+        const cols = (gRows > 0 && gCols > 0) ? gCols : App.NgCols(items.length);
         const rows = Math.max(gCols ? gRows : 0, Math.ceil(items.length / cols)) || 1;
         // 札の字は札の大きさに合わせる（前は札が大きくても 2.2vh のままで、6枚の盤では豆粒だった 2026-12-26 小さなモニター）
         //   舞台の高さ=100 の単位で見積もる（幅は 177.8）。名前は一番長い名前に合わせて全部の札でそろえる

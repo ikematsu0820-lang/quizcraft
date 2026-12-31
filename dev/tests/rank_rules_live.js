@@ -22,6 +22,8 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   const has = (id) => p.evaluate((id) => { const el = document.getElementById(id); return !!(el && el.offsetParent); }, id);
   const r1 = '券種を足す=' + (await has('rp-bet-' + other) ? '欄あり' : '欄なし');
   await FP.swap(p, 'hb', 400);
+  await p.evaluate(() => { window.App.Creator.rulesSubTab = 'correct'; window.App.Creator.toggleInlinePanel('rules'); }); await p.waitForTimeout(500);
+  await p.evaluate(() => document.querySelector('[data-rp="rpStake"][data-val="fixed"]')?.click()); await p.waitForTimeout(400);
   console.log(r1, 'ヒット＆ブロー=' + (await has('rp-hb-first') ? '欄あり' : '欄なし'));
   await b.close();
 })();

@@ -1,6 +1,5 @@
 // 確認用: パネル・カード・予想・スライドショーは形式選びで形を選び、書く画面には切り替えを並べない（form_pick.js 2026-12-31 持ち主が4問とも「はい」）
-//   ・書く画面の上に形の名前だけ。押すと絵のシートで替えられる。閉じたら今の形のまま
-//   ・1対1 ⇄ 多答は中身がそのまま残る（問題文は多答の間も行に持っておく）。ジャンル×点・カードは、保存した後は名前だけ（押せない）
+//   ・書く画面の上に形の名前だけ。どの形も、書き始めでも保存した後でも押せない（2026-12-31 持ち主「なかで選び直す機能いらないかな」— 前は絵のシートで替えられた）
 //   ・続けて作る2問目は、直前の盤と同じ形・解答形式
 //   ・「マスの表」「解答形式」はルール。見出しの欄は、マスの表が「見出し」の時だけ（書いた字は消さない）
 //   ・一覧の「まとめ作成」は1対1では出さない
@@ -9,7 +8,6 @@
 //   ・呼び名は「新しいセット」の名前（ダウト・パネル指名は出さない）
 const path = require('path'); const fs = require('fs');
 const APP = process.env.APP_URL || 'http://127.0.0.1:8765/index.html';
-const FP = require('./form_pick_lib');
 const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
 (async () => {
   const b = await chromium.launch(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {});
@@ -23,19 +21,14 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     await p.goto(APP); await p.waitForTimeout(800);
     const card = async (t) => { await p.evaluate((t) => { App.State.currentShowId = 'S'; App.Ui.showView(App.Ui.views.selectType); document.querySelector(`#select-type-view .type-select-card[data-type="${t}"]`).click(); }, t); await p.waitForTimeout(500); };
     const press = async (...ts) => { await p.evaluate((ts) => [...document.querySelectorAll('button')].find(x => x.offsetParent && ts.includes(x.textContent.trim()))?.click(), ts); await p.waitForTimeout(700); };
-    const now = () => p.evaluate(() => { const e = document.querySelector('.fp-now'); return e ? `${e.textContent}${e.tagName === 'BUTTON' ? '' : '・押せない'}` : 'なし'; });
+    const now = () => p.evaluate(() => { const e = document.querySelector('.fp-now'); return e ? `${e.textContent}${e.tagName === 'BUTTON' || e.onclick || e.querySelector('svg') ? '・押せる' : ''}` : 'なし'; });
     const bulk = () => p.evaluate(() => [...document.querySelectorAll('button')].filter(x => x.offsetParent && x.textContent.trim() === 'まとめ作成').length);
     const heads = () => p.evaluate(() => [...document.querySelectorAll('#pb-list .pb-row')].filter(r => { const l = r.querySelector('.pb-label'); return l && getComputedStyle(l).display !== 'none'; }).length);
     const write = (q, rows) => p.evaluate(([q, rows]) => { const e = document.getElementById('question-text'); e.value = q; e.dispatchEvent(new Event('input', { bubbles: true })); document.querySelectorAll('#pb-list .pb-row').forEach((r, i) => ['.pb-label', '.pb-pq', '.pb-answer'].forEach((k, j) => { const t = r.querySelector(k); if (t && rows[i]) { t.value = rows[i][j]; t.dispatchEvent(new Event('input', { bubbles: true })); } })); }, [q, rows]);
-    const read = () => p.evaluate(() => App.Creator._readFormDataForPreview().panels.map(x => [x.label, x.pq, x.answer].map(v => v || '').join('/')).join(' '));
+    const read = () => p.evaluate(() => App.Creator._readFormDataForPreview().panels.filter(x => !x.blank).map(x => [x.label, x.pq, x.answer].map(v => v || '').join('/')).join(' '));
     const T = (t) => `${w} ${t}`;
     // 開いて最初にカード
     await card('card_sum'); if (phone) await press('問題作成'); is(await now(), 'カウントアップ', T('最初のカード'));
-    // 形の名前 → シート → やめる
-    await card('panel_quiz'); await p.evaluate(() => document.querySelector('.fp-now').click()); await p.waitForTimeout(400);
-    is(await p.evaluate(() => [...document.querySelectorAll('.fp-box button')].map(x => x.textContent).join(' ')), '1対1 ジャンル×点 多答', T('選ぶ形'));
-    await p.keyboard.press('Escape'); await p.waitForTimeout(500);
-    is(await p.evaluate(() => `${!!document.querySelector('.fp-box')} ${App.PanelBoard.formKey()}`), 'false one', T('やめる'));
     // 1対1
     await card('panel_quiz');
     is(await bulk(), 0, T('1対1のまとめ作成'));
@@ -46,26 +39,23 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     await write('題', [['果物', '赤いのは？', 'りんご'], ['動物', '首が長いのは？', 'キリン']]);
     // 表が見出しの時だけ見出しの欄（スマホはマスの上に書くので PC だけ見る）
     if (!phone) {
-      is(await heads(), 2, T('見出しの欄'));
+      is(await heads(), 10, T('見出しの欄'));
       await p.evaluate(() => { const e = document.getElementById('rp-pb-front'); e.value = 'q'; e.dispatchEvent(new Event('change', { bubbles: true })); }); await p.waitForTimeout(400);
       is(await heads(), 0, T('見出しの欄（表＝問題文）'));
       is(await read(), '果物/赤いのは？/りんご 動物/首が長いのは？/キリン', T('隠しても残る'));
       await p.evaluate(() => { const e = document.getElementById('rp-pb-front'); e.value = 'a'; e.dispatchEvent(new Event('change', { bubbles: true })); }); await p.waitForTimeout(400);
     }
-    // 多答へ、戻す
-    await FP.swap(p, 'many'); is(await now(), '多答', T('多答の名前')); is(await read(), '果物/赤いのは？/りんご 動物/首が長いのは？/キリン', T('多答の中身'));
-    is(await p.evaluate(() => document.getElementById('question-text').placeholder), '問題文', T('多答の上の欄'));
-    await FP.swap(p, 'one'); is(await read(), '果物/赤いのは？/りんご 動物/首が長いのは？/キリン', T('戻した中身'));
     // 手書きの多答を保存 → 2問目も同じ
-    await FP.swap(p, 'many'); await p.evaluate(() => App.PanelBoard.setWrite(true));
+    await card('panel_many'); if (phone) await press('問題作成');
+    is(await now(), '多答', T('多答の名前')); is(await p.evaluate(() => document.getElementById('question-text').placeholder), '問題文', T('多答の上の欄'));
+    await write('題', [['果物', '', 'りんご'], ['動物', '', 'キリン']]);
+    await p.evaluate(() => App.PanelBoard.setWrite(true));
     await p.evaluate(() => App.Creator.renderForm('multi_written', { ...App.Creator._readFormDataForPreview(), type: 'multi_written' })); await p.waitForTimeout(300);
     await press('盤面を保存', '追加して次へ');
     await p.evaluate(() => document.querySelectorAll('.sh-ov').forEach(o => o._shClose && o._shClose())); await p.waitForTimeout(400);
     if (phone) await press('問題作成');
     is(await p.evaluate(() => `${App.Data.createdQuestions.length} ${App.PanelBoard.formKey()} ${App.PanelBoard.write} ${App.Creator._readFormDataForPreview().type} ${App.Creator.editingIndex}`), '1 many true multi_written null', T('2問目'));
-    await p.evaluate(() => document.querySelector('.fp-now').click()); await p.waitForTimeout(400);
-    is(await p.evaluate(() => [...document.querySelectorAll('.fp-box button')].map(x => x.textContent).join(' ')), '1対1 多答', T('保存した後の形'));
-    await p.keyboard.press('Escape'); await p.waitForTimeout(400);
+    is(await now(), '多答', T('保存した後の名前'));
     // 前の「問題が表」のセット: 表の字は問題文。表を替えても字が残る
     is(await p.evaluate(() => {
       const PB = App.PanelBoard, keep = App.Data.createdQuestions;
@@ -76,14 +66,9 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     }), 'q none true 今年の漢字は？//米', T('前の問題が表'));
     // カード
     await card('card_sum'); if (phone) await press('問題作成'); is(await now(), 'カウントアップ', T('カードの名前'));
-    await FP.swap(p, 'dobon'); is(`${await now()} ${await p.evaluate(() => App.Creator.currentType)}`, 'ドボン choice_multi', T('カードを替える'));
-    await p.evaluate(() => { App.Data.createdQuestions = [{ type: 'choice_multi', q: 'x', c: ['a', 'b'], correct: [0] }]; App.PlayStyle.renderCardTabs(App.Creator); });
-    is(await now(), 'ドボン・押せない', T('保存した後のカード'));
-    // 予想・スライドショー
-    for (const [t, first, names, to, name] of [['rank_pick', '競馬', '競馬* ルーレット ヒット＆ブロー', 'hb', 'ヒット＆ブロー'], ['slideshow', '一問一答', '一問一答* 流れる4択 流れる2択', 'choice', '流れる4択']]) {
-      await card(t); if (phone) await press('問題作成');
-      is(await now(), first, T(t)); is((await FP.list(p)).join(' '), names, T(`${t} のシート`));
-      await FP.swap(p, to); is(await now(), name, T(`${t} を替える`));
+    // ほかの形
+    for (const [t, name] of [['panel_genre', 'ジャンル×点'], ['card_game', 'ドボン'], ['rank_pick', '競馬'], ['rank_rl', 'ルーレット'], ['rank_hb', 'ヒット＆ブロー'], ['slideshow', '一問一答'], ['slide_flow', '流れる4択'], ['slide_two', '流れる2択']]) {
+      await card(t); if (phone) await press('問題作成'); is(await now(), name, T(t));
     }
     // 直す時の上の行（ヒット＆ブロー・カウントアップが長い）
     if (phone) for (const [n, q] of [['ヒット＆ブロー', { type: 'sort', rp: 'hb', q: '順位は？', c: ['a', 'b'], correct: '01' }], ['カウントアップ', { type: 'numgame', q: '数は？', items: [{ name: 'a', value: 1 }, { name: 'b', value: 2 }], target: 3 }]]) {

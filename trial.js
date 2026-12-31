@@ -27,7 +27,7 @@ App.Trial = {
         // 陣取りパネルは盤面ごとで1問 — セットの盤面全体で遊ぶ
         if (window.App.Territory && window.App.Territory.isOn(window.App.Data.currentConfig)) { this.openBoard(); return; }
         this._only = only || null;
-        let q = only || M.previewQuestion();
+        let q = window.App.PanelBoard.asSaved(only || M.previewQuestion()); // パネルは、書いていないマスを出さない本番の盤で
         // パネルの上の欄はタイトル（なくても遊べる）— 空欄なら仮の名前で試す（前は「問題文を入れてから」と出て、どこか分からなかった）
         if (q && (q.panel || q.panelStyle === 'board') && (!q.q || /^（ここに問題文/.test(q.q))) q = Object.assign({}, q, { q: 'パネル' });
         if (!q || !q.q || /^（ここに問題文/.test(q.q)) { window.App.Dialog.alert('問題文を入れてから試せます。'); return; }
@@ -454,6 +454,8 @@ App.Trial = {
             const n = q.c.length;
             if (q.multiCorrect) ans = right ? corr : [Math.floor(Math.random() * n)];
             else { const wrong = [...Array(n).keys()].filter(x => !corr.includes(x)); ans = right || !wrong.length ? corr[0] : wrong[Math.floor(Math.random() * wrong.length)]; }
+        } else if (q.rp === 'rl' && window.App.Roulette) {
+            ans = window.App.Roulette.sample((window.App.Data && window.App.Data.currentConfig) || {}, q, right, Math.floor(Math.random() * 97));
         } else if (t === 'sort' && Array.isArray(q.c)) {
             // 並べ替え・順位予想 — 正解は記号の並び（'BDAC'）。前は数の並びだけ読んでいて、仮の参加者が答えなかった（2026-12-19 持ち主の通し試し）
             const letters = q.c.map((_, i) => String.fromCharCode(65 + i));

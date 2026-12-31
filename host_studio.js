@@ -1100,13 +1100,11 @@ App.Studio = {
         App.Data.currentConfig.periodTitle = item.title || "Untitled";
         // 同じ部屋で次のセットへ（点数を引き継ぐ）: 最初の番号は前の続き、早押しどうしならルールも前のまま（待合室の「このセット」で変えられる）
         //   番組の2つ目からのセットは、番組の中の続きなので番号は1から（今まで通り）
-        this._contBase = 0;
         App.Data.currentConfig.qNumBase = 0;
         const carryNext = index === 0 ? App.State.carryNext : null;
         App.State.carryNext = null;
         if (carryNext) {
-            this._contBase = Number(carryNext.qNumBase) || 0;
-            App.Data.currentConfig.qNumBase = this._contBase;
+            App.Data.currentConfig.qNumBase = Number(carryNext.qNumBase) || 0;
             if (carryNext.buzz && App.Data.currentConfig.mode === 'buzz') Object.assign(App.Data.currentConfig, carryNext.buzz);
         }
         App.State.currentQIndex = 0;
@@ -4629,6 +4627,10 @@ App.Studio = {
                     (Array.isArray(a) ? a : [a]).forEach(x => { const i = parseInt(x); if (!isNaN(i) && i >= 0 && i < cnt.length) cnt[i]++; });
                 });
                 cardCorrect.innerHTML = `<div class="hc-choices">${q.c.map((c, i) => `<div class="hc-choice${corr.includes(i) ? (trap ? ' trap' : ' ok') : ''}"><b>${lab(i)}</b><span>${this._esc(c)}</span>${corr.includes(i) ? `<i>${trap ? 'ドボン' : '正解'}</i>` : ''}<em class="${cnt[i] ? '' : 'zero'}">${cnt[i]}人</em></div>`).join('')}</div>`;
+            } else if (window.App.Roulette && window.App.Roulette.isGrid(q)) {
+                // 予想のルーレット: 解答者・モニターと同じ盤に、当たりの印と賭けた人の数（roulette.js）
+                cardCorrect.innerHTML = window.App.Roulette.hostHtml(q, this._answerRows(Object.keys(players || {}).map(id => ({ id, ...players[id] }))));
+                window.App.Roulette.fitWatch(cardCorrect);
             } else if (q.type === 'sort' && Array.isArray(q.c) && q.c.length) {
                 // 並べ替え・順位予想: 候補を全部並べ、正しい順番を左に（前は正解の1行だけで、候補が見えなかった 2026-12-25 朝）
                 const order = Array.isArray(q.correct) ? q.correct.map(Number) : String(q.correct || '').split('').map(ch => ch.charCodeAt(0) - 65);

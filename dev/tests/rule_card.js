@@ -28,6 +28,7 @@ const Q = {
   tan: { type: 'sort', rp: 'bet', bets: ['tan', 'tri'], q: 'Q', c: ['a', 'b', 'c', 'd', 'e'], correct: 'ABC' },
   trio: { type: 'sort', rp: 'bet', bets: ['trio'], q: 'Q', c: ['a', 'b', 'c', 'd', 'e'], correct: 'ABC' },
   hb: { type: 'sort', rp: 'hb', q: 'Q', c: ['a', 'b', 'c', 'd'], correct: 'ABC' }, rl: { type: 'sort', rp: 'rl', q: 'Q', c: [], correct: '東京' },
+  grid: { type: 'sort', rp: 'rl', q: 'Q', c: [], correct: '0:0', rlBoard: { b: [{ x: 2, r: 1, c: 2, w: ['a', 'b'] }, { x: 5, r: 1, c: 2, w: ['c', 'd'] }] } },
   flow: { type: 'choice', q: 'Q', c: ['a', 'b'], correct: [0] }, two: { type: 'choice', q: 'Q', sides: ['左', '右'], c: ['a', 'b'], correct: '01', shuffle: false },
 };
 const clock = { timeLimitEnabled: 'on', timeLimitSeconds: 10, timerKind: 'per_q' };
@@ -60,6 +61,7 @@ const SHOW = {
   cdHit: [{ mode: 'turn' }, 'dobon', 'out'], cdEnd: [{ mode: 'turn' }, 'dobon', 'all'], ngWin: [{ mode: 'turn' }, 'num', 'burst'], ngLoss: [{ mode: 'turn' }, 'num', 2], ngBust: [{ mode: 'turn' }, 'num', 'reset'], ngStop: [{ mode: 'turn' }, 'num', 'off'],
   soloLife: [{ mode: 'solo' }, 'choice', 5], soloClearCount: [{ mode: 'solo' }, 'choice', 5], soloLadder: [{ mode: 'solo' }, 'choice', true], ladderValues: [{ mode: 'solo', soloLadder: true }, 'choice', '10,20'], ladderSafe: [{ mode: 'solo', soloLadder: true }, 'choice', '3'], ladderMiss: [{ mode: 'solo', soloLadder: true }, 'choice', 'zero'],
   rpStake: [{ mode: 'normal' }, 'tan', 'stake'], rpPts: [{ mode: 'normal' }, 'tan', 9], rpPart: [{ mode: 'normal' }, 'tan', 'per'], rpPartPts: [{ mode: 'normal', rpPart: 'per' }, 'tan', 2], rpSetBy: [{ mode: 'normal' }, 'trio', 'per'], rpSetPts: [{ mode: 'normal' }, 'trio', 8], rpPerPts: [{ mode: 'normal', rpSetBy: 'per' }, 'trio', 4],
+  rpRlPts: [{ mode: 'normal', rpStake: 'fixed' }, 'grid', 3],
   rpPay: [{ mode: 'normal' }, 'tan', 'on'], rpHbFirst: [{ mode: 'normal' }, 'hb', 20], rpHbStep: [{ mode: 'normal' }, 'hb', 1], rpHbMax: [{ mode: 'normal' }, 'hb', 3], rpHbTurn: [{ mode: 'normal' }, 'hb', 'turn'],
 };
 // ？に出さない設定（理由）

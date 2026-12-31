@@ -748,8 +748,8 @@ App.CreatorMobile = {
         if (chip) { const F = this.formatLabel(); chip.textContent = F.group || F.name; }
         // パネルは1セット1盤面 — 盤面ができたら「追加」「まとめて貼り付け」は出さない
         const hasBoard = boardSet && qs.length > 0;
-        const noBulk = boardSet || this.C().twoOn(); // 流れる2択も、左右の振り分けを1行に書けない
         document.getElementById('cm-add-btn')?.classList.toggle('hidden', hasBoard);
+        const noBulk = boardSet || this.C().twoOn() || !!(window.App.PanelBoard && window.App.PanelBoard.noBulk()); // 流れる2択も、左右の振り分けを1行に書けない
         document.getElementById('cm-bulk-btn')?.classList.toggle('hidden', noBulk);
         const addBtn = document.getElementById('cm-add-btn');
         if (addBtn) addBtn.textContent = boardSet ? '＋ 盤面を作る' : '＋ 問題作成';
@@ -787,7 +787,7 @@ App.CreatorMobile = {
 
         box.innerHTML = qs.map((q, i) => {
             const missing = check ? check.missing(q) : [];
-            const sub = Array.isArray(q.c) && q.c.length ? q.c.slice(0, 4).join(' / ')
+            const sub = q.rp === 'rl' ? window.App.RankPick.correctText(q) : Array.isArray(q.c) && q.c.length ? q.c.slice(0, 4).join(' / ')
                 : (Array.isArray(q.correct) ? q.correct.join(' / ') : (q.correct || ''));
             return `
                 <div class="cm-qcard${missing.length ? ' cm-bad' : ''}" data-idx="${i}">
@@ -1073,7 +1073,7 @@ App.CreatorMobile = {
             try { q = C._readFormDataForPreview(); } catch (e) { q = null; }
             if (q && !q.q) q.q = '（ここに問題文が入ります）';
             // まだ書いていない選択肢・項目も見本の文字で出す（色や大きさを変えた時に、どこが変わるか見えるように）
-            const rows = document.querySelectorAll('#creator-choices-list > *').length;
+            const rows = q && q.rp === 'rl' ? 0 : document.querySelectorAll('#creator-choices-list > *').length;
             if (q && rows && !(Array.isArray(q.c) && q.c.some(Boolean))) q.c = Array(rows).fill('');
             if (q && Array.isArray(q.c) && q.c.length) {
                 const t = q.type || '';
@@ -1517,6 +1517,7 @@ App.CreatorInput = {
         if (ti && secQ && window.App.CreatorMobile && window.App.CreatorMobile.isMobile() && secQ.nextElementSibling !== ti) flex.insertBefore(ti, qArea);
         label('cm-sec-form', form, form.children.length ? formText : '');
         if (window.App.ItemGrid) window.App.ItemGrid.place(); // 縦×横と盤は見出しの上（item_grid.js）
+        if (C && C.rankPick && window.App.RankPick) window.App.RankPick.placeBets(C); // 競馬の券種は馬の欄の下（rank_pick.js）
         // 択一: 見出しは「選択肢」、印の四角の上に「正解」（〇×・ダウトは四角の列が無いので出さない）
         const secF = document.getElementById('cm-sec-form');
         if (secF && !secF.hidden && formText === '選択肢') {

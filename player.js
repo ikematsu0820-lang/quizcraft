@@ -306,11 +306,14 @@ const PL = {
     gain: function (p) {
         if (roomConfig.playerScoreView === 'none') return '';
         const g = Number(p && p.lastGain) || (p && p.lastResult === 'win' ? _lastWinDelta : 0);
+        // 予想で持ち点を賭けた時は、的中でも ±0・マイナスがある（倍率が1倍以下 — rank_pick.js stakePts）
+        const bet0 = !g && p && p.lastResult === 'win' && p.lastGain === 0 && currentQuestion && currentQuestion.rp && window.App.RankPick.stakeOn(roomConfig, currentQuestion);
+        if (bet0) return '<div class="pl-gain is-zero"><b>±0</b><span>点</span></div>';
         if (!g) return '';
         const RE = window.App && window.App.RuleEngine;
         const streak = Number(p && p.streak) || 0;
         const bonus = RE && RE.streakBonusOf ? RE.streakBonusOf(roomConfig, streak) : 0;
-        return `<div class="pl-gain"><b>${g > 0 ? '+' : '−'}${Math.abs(g)}</b><span>点</span>${bonus > 0 && bonus < g ? `<small>連続${streak}問 +${bonus}</small>` : ''}</div>`;
+        return `<div class="pl-gain${g < 0 ? ' is-minus' : ''}"><b>${g > 0 ? '+' : '−'}${Math.abs(g)}</b><span>点</span>${bonus > 0 && bonus < g ? `<small>連続${streak}問 +${bonus}</small>` : ''}</div>`;
     },
     loss: () => (_lastLoseDelta < 0 && roomConfig.playerScoreView !== 'none') ? `<div class="pl-gain is-minus"><b>−${Math.abs(_lastLoseDelta)}</b><span>点</span></div>` : '',
     // 小さな札（印つき）: ok=正解の✓ / mine=自分 / minebad=自分（外れ）

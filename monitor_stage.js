@@ -50,7 +50,7 @@ App.MonitorStage = {
         if (solo) rows.forEach(r => { r.pts = 0; });
         rows.forEach(({ p, win, pts = 0 }) => Object.assign(p, {
             // 1人で挑戦は、参加者の行に結果も点も付けない（host_studio.js judgeSolo）。パネルは1問の中で何度も答えるので、結果は付かない（panel_board.js pbJudge）
-            ...(App.Scenes.isPanel(q) || solo ? { lastAnswer: null } : { lastResult: win ? 'win' : 'lose', lastGain: pts > 0 ? pts : null, lastLoss: pts < 0 ? -pts : null }),
+            ...(App.Scenes.isPanel(q) || solo ? { lastAnswer: null } : { lastResult: win ? 'win' : 'lose', ...(rp ? R.gainOf(conf, q, { win, pts }) : { lastGain: pts > 0 ? pts : null, lastLoss: pts < 0 ? -pts : null }) }),
             periodScore: p.periodScore + pts, totalScore: p.totalScore + pts,
         }));
         return { players: out, rows, payout };
@@ -77,12 +77,7 @@ App.MonitorStage = {
     // 正解・外れを交互に
     answersFor: function (q, conf) {
         const t = String((q && q.type) || '');
-        if (q && q.rp === 'rl' && App.Roulette) { // ルーレット: 張った所（'段:まとまり'）。当たりは細かい段と大きい段で1人ずつ
-            const R = App.Roulette, b = R.board(conf || {}), all = [];
-            b.tiers.forEach((tier, k) => tier.groups.forEach(g => all.push(`${k}:${g.name}`)));
-            const hit = all.filter(a => R.isCorrect(conf || {}, q, a)), miss = all.filter(a => !hit.includes(a));
-            return [hit[0], miss[0], hit[hit.length - 1], miss[miss.length - 1]].map(a => a ?? '');
-        }
+        if (q && q.rp === 'rl' && App.Roulette) return [true, false, true, false].map((win, n) => App.Roulette.sample(conf || {}, q, win, n));
         if (q && q.sides) { // 流れる2択: 全部合った人と、1つだけ・全部外した人
             const ok = String(q.correct || ''), flip = (all) => [...ok].map((x, i) => (all || !i ? { 0: '1', 1: '0' }[x] || '_' : x)).join('');
             return [ok, flip(false), ok, flip(true)];
@@ -295,6 +290,7 @@ App.Preview = {
     open: function () {
         this.close();
         this.src = App.MonitorStage.source();
+        if (App.PanelBoard) this.src.questions = this.src.questions.map(q => App.PanelBoard.asSaved(q)); // パネルは、書いていないマスを出さない本番の盤で
         this.at = Math.min(this.src.at, this.src.questions.length - 1);
         this.scene = 'question';
         this.role = 'monitor';

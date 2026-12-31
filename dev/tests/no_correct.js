@@ -22,7 +22,9 @@ const SAMPLE = {
   card_game: { q: { type: 'choice', mode: 'dobon', multi: true, q: 'ドボンを避けて', c: ['A', 'B', 'C', 'D'], correct: [1] } },
   card_sum: { q: NUM, picks: true },
   rank_pick: { q: { type: 'sort', rp: 'bet', q: '売上', c: C5, correct: 'CAE' } },
-  rank_rl: { q: { type: 'sort', rp: 'rl', q: 'どこの話', c: [], correct: '秋田' } },
+  rank_rl: { q: { type: 'sort', rp: 'rl', q: 'どこの話', c: [], correct: '1:1', rlBoard: { b: [{ x: 2, r: 1, c: 2, w: ['東日本', '西日本'] }, { x: 5, r: 1, c: 3, w: ['新潟', '秋田', '大阪'] }] } } },
+  // 前に作ったセットの盤（セットに1つ・段から開く）
+  rank_rl_old: { q: { type: 'sort', rp: 'rl', q: 'どこの話', c: [], correct: '秋田' } },
   rank_hb: { q: { type: 'sort', rp: 'hb', q: '順位', c: C5, correct: 'BAC' } },
   slideshow: { q: { type: 'free_oral', q: '問い', correct: ['答え'] }, conf: { slideshow: true, slideKind: 'nonstop', timeLimitEnabled: 'on', timerKind: 'per_q', timeLimitSeconds: 2 } },
   slide_flow: { q: { type: 'choice', q: '問い', c: ['A', 'B', 'C', 'D'], correct: [1] }, conf: { slideshow: true, slideKind: 'pick', flowSec: 1, timeLimitEnabled: 'on', timerKind: 'per_q', timeLimitSeconds: 2 } },

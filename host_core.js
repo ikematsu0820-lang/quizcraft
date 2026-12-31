@@ -56,10 +56,8 @@ window.App.QuizCheck = {
             if (c.length < 2) miss.push('選択肢（2つ以上）');
             if (correct.length === 0) miss.push(q.multi ? 'ドボンのカード' : '正解');
         } else if (t === 'sort' && q.rp === 'rl') {
-            // 予想のルーレット — 正解は盤の項目
-            const R = window.App.Roulette, conf = (window.App.Data && window.App.Data.currentConfig) || {};
-            if (!q.correct) miss.push('正解');
-            else if (R && R.itemIndex(R.board(conf), q.correct) < 0) miss.push('盤にある正解');
+            // 予想のルーレット — 盤の言葉と当たりのマス（roulette.js）
+            miss.push(...window.App.Roulette.missing((window.App.Data && window.App.Data.currentConfig) || {}, q));
         } else if (t === 'sort') {
             if (c.length < 2) miss.push('項目（2つ以上）');
             if (q.rp) { // 順位予想: 当たり（上位）を1つ以上、候補より少なく
@@ -129,6 +127,24 @@ window.App.ChoiceCols = function (q, opts) {
     if (q.type === 'choice' && !q.ox && n > 4 && pos !== 'left' && pos !== 'right') return 2;
     return 1;
 };
+// モニターで選択肢・項目が並ぶ列の数（択一・並べ替え・予想）。モニター（viewer.js）と、作る画面の「縦×横」の数字（item_grid.js）が同じこれを見る
+//   縦×横を決めていればその列。決めていない時: 選択肢が5つ以上は2列、予想の候補が7つ以上は2列・13以上は3列、
+//   写真のある問題は2列（写真に高さを回す 2026-12-30 持ち主）、選択肢に画像があれば ChoiceCols、ほかは1列
+window.App.StageCols = function (q, opts) {
+    if (!q || !Array.isArray(q.c)) return 1;
+    const d = q.design || {}, n = q.c.length, t = q.type;
+    if (t === 'choice' && q.ox) return 2;
+    if ((parseInt(d.gridRows) || 0) > 0 && (parseInt(d.gridCols) || 0) > 0) return parseInt(d.gridCols);
+    const pos = window.App.Design && window.App.Design.normalizeLayout ? window.App.Design.normalizeLayout(q.layout) : 'top';
+    const side = pos === 'left' || pos === 'right';
+    if (t === 'choice' && !side && n > 4) return 2;
+    if (t === 'sort' && q.rp && q.rp !== 'hb' && !side && n > 6) return n > 12 ? 3 : 2;
+    if (q.image && !side && n > 1 && (t === 'choice' || (t === 'sort' && !q.rp))) return 2;
+    if (!(opts && opts.noImg) && Array.isArray(q.cImg) && q.cImg.some(Boolean)) return window.App.ChoiceCols(q);
+    return 1;
+};
+// カウントアップの札の列の数（縦×横を決めていない時）— viewer.js と作る画面の「項目の配置」が同じこれを見る
+window.App.NgCols = function (n) { return n > 60 ? 8 : n > 30 ? 6 : n > 12 ? 5 : 4; };
 // 行の数 — 配置（縦×横）を決めていればその行、自動なら選択肢の数と列の数から
 window.App.ChoiceRows = function (q, opts) {
     if (!q || !Array.isArray(q.c)) return 1;

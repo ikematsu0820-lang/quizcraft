@@ -815,7 +815,7 @@ body.qc-kb:not(.cs-on) #creator-view.cm-on { padding-bottom: 24px !important; }
 
 /* 入力欄・セレクト: 地の明るさと細い線だけ。セレクトはブラウザ標準の見た目をやめる */
 :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) :is(#cp-left, #cp-right, #cm-sheet, #ps-overlay) :is(input:not([type=checkbox]):not([type=radio]), textarea, select):not(#creator-view:not(.cm-on) #creator-monitor-preview *),
-#creator-view.cm-on :is(input:not([type=checkbox]):not([type=radio]), textarea:not(#question-text):not(.assoc-text-input):not(#creator-assoc-answer):not(.cs-pop-on #creator-choices-list textarea):not(.cs-pop-on :is(.pb-row, .pbq-item, .ng-row) *), select):not(#creator-view:not(.cm-on) #creator-monitor-preview *) { /* 連想の欄は読むだけの表（下の「連想のスマホの入力画面」） */
+#creator-view.cm-on :is(input:not([type=checkbox]):not([type=radio]):not(:where(.qc-num)), textarea:not(#question-text):not(:where(.pc-ta)):not(.assoc-text-input):not(#creator-assoc-answer):not(.cs-pop-on #creator-choices-list textarea):not(.cs-pop-on :is(.pb-row, .pbq-item, .ng-row) *), select):not(#creator-view:not(.cm-on) #creator-monitor-preview *) { /* 連想の欄は読むだけの表（下の「連想のスマホの入力画面」） */
     background-color: var(--qc-bg) !important; border: 1px solid var(--qc-line) !important; box-shadow: none !important; color: var(--qc-text) !important;
 }
 :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-main-menu-view, #saved-items-view, #public-sets-view, #sound-library-view, #ps-overlay) :is(input, textarea, select):not(#creator-view:not(.cm-on) #creator-monitor-preview *):focus,
@@ -880,7 +880,7 @@ html body :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-mai
     /*   場面の切り替えは色を JS が直に書くので、変数で渡す（host_creator.js renderPreviewSlideTabs） */
     #creator-view #creator-preview-slide-tabs button:not(.on):hover { --slide-bg: var(--qc-hover); --slide-c: var(--qc-text); }
     :is(#host-main-menu-view, #public-sets-view, #sound-library-view, #creator-view, #host-control-view, #ps-overlay, .qd-ov)
-    :is(.qc-row-btn, #public-set-sort button, .ps-opt, .qimg-add, #choice-add-btn, .pbg-addout, .cimg-btn, #pb-paste-btn,
+    :is(.qc-row-btn, #public-set-sort button, .ps-opt, .qimg-add, #choice-add-btn, .cimg-btn, #pb-paste-btn,
         .hl-back, .hl-share, .hl-guide-link, #console-participants-toggle, #hc-more, #hc-help, #hc-back, .snd-play, .desk-row, #hc-judge button, .hc-pts-val button, #design-subtab-body button, .qd-ov:not(.qd-pick) .qd-plain, .qd-btns:not(.qd-col) > .qd-cancel):not(:disabled, .on, [aria-pressed="true"]):hover { filter: brightness(1.25); }
 }
 

@@ -63,6 +63,29 @@ App.PanelCell = {
             first: () => 't',
             done: (T) => T.cardDone('sum'),
         },
+        // ルーレット: 段ごとに列の数が違う盤（描き方は roulette.js boardHtml）。左の ×◯ も盤の上で押して直す
+        rl: {
+            row: '.rle-c', rows: (T) => T.all('#rl-board .rle-c'),
+            faces: () => [{ k: 't', name: '言葉', sel: '.rle-t' }, { k: 'h', name: '当たり', sel: '.rle-t', tap: '.rle-h' }],
+            first: () => 't',
+            no: (T, r) => `×${r.closest('[data-b]').querySelector('.rle-x').value}`,
+            bad: (r) => r.querySelector('.rle-h').checked, mark: 'is-hit', unit: 'マス',
+            heads: (T) => T.all('#rl-board .rle-x'),
+            board: (T, cls) => {
+                const R = window.App.Roulette, E = window.App.RouletteEdit, C = window.App.Creator, rows = T.rows();
+                const at = new Map(rows.map((r, k) => [r.dataset.a, k])), h = T._h;
+                return R.boardHtml(R.grid(E.toQ(C), true), {
+                    tag: 'button', all: true,
+                    cell: (c) => ({ cls: cls(rows[at.get(c.id)], at.get(c.id)), attr: ` data-k="${at.get(c.id)}"` }),
+                    x: (b) => `<button type="button" data-h="x" data-n="${b.i}" class="${h && h.i === b.i ? 'on' : ''}">×${b.x}</button>`,
+                });
+            },
+            done: (T) => {
+                const E = window.App.RouletteEdit, C = window.App.Creator, r = T.rows()[T._i], st = E.state(C);
+                if (r) st.sel = Number(r.dataset.a.split(':')[0]);
+                E.changed(C, document.getElementById('rank-bet-pick'));
+            },
+        },
     },
     cardDone: function (kind) { const G = window.App.CardGrid; if (!document.getElementById('cg-wrap')) return; G._sel = this._i; G.render(window.App.Creator, kind); },
     kindOf: function (row) { return Object.values(this.KIND).find(K => row.matches(K.row)); },
@@ -74,6 +97,7 @@ App.PanelCell = {
     cur: function () {
         const h = this._h;
         if (h && h.t === 'g') { const row = this.secs()[h.i]; return { f: { k: 'g', sel: '.pbq-gname' }, row, el: row.querySelector('.pbq-gname') }; }
+        if (h && h.t === 'x') return { f: { k: 'x', num: true }, row: null, el: this._K.heads(this)[h.i] };
         if (h) return { f: { k: 'r', num: true }, row: null, el: this._rp };
         const f = this.face(), row = this.rows()[this._i];
         return { f, row, el: row && row.querySelector(f.sel) };
@@ -91,11 +115,6 @@ App.PanelCell = {
         document.getElementById('pc-ov')?.remove(); // しまっている途中の前の画面
         const PB = this.PB(), S = window.App.CreatorScript, sec = row.matches('.pbq-genre') ? row : null;
         const K = this._K = sec ? this.KIND.genre : this.kindOf(row);
-        if (K === this.KIND.panel) {
-            // 縦×横の盤は、行がまだ無いマスの分も足しておく（空の行は保存しない — panel_board.js readPanels）
-            const cells = document.querySelectorAll('#creator-view .pbg-num .pbg-cell[data-k]').length;
-            while (this.rows().length < cells) PB.addRow(this.list(), { label: '', answer: '', pts: '' });
-        }
         this._i = Math.max(0, this.rows().indexOf(sec ? sec.querySelector('.pbq-item') : row));
         this._h = sec ? { t: 'g', i: this.secs().indexOf(sec) } : null;
         // 前に書いていた面のまま（印を付ける面・形やマスの表を替えた後は、最初の面から）
@@ -213,16 +232,21 @@ App.PanelCell = {
     paint: function () {
         const ov = this._ov, { f, row, el } = this.cur(), face = this.face(), rows = this.rows(), K = this._K, h = this._h;
         const G = K === this.KIND.genre ? this.secs() : null;
-        ov.querySelector('.pc-head b').textContent = h ? (h.t === 'g' ? 'ジャンル' : '点') : f.tap ? f.name : this.no(row, this._i);
-        ov.querySelector('.pc-head span').textContent = h || G ? '' : f.tap ? `${rows.filter(K.bad).length}枚` : `／ ${rows.length}`;
+        ov.querySelector('.pc-head b').textContent = h ? ({ g: 'ジャンル', x: '倍率' }[h.t] || '点') : f.tap ? f.name : this.no(row, this._i);
+        ov.querySelector('.pc-head span').textContent = h || G ? '' : f.tap ? `${rows.filter(K.bad).length}${K.unit || '枚'}` : `／ ${rows.length}`;
         ov.querySelectorAll('.pc-faces button').forEach(b => { const on = !h && b.dataset.face === f.k; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+        const clsOf = (r, k) => [!h && !f.tap && k === this._i && 'on', (this.val(r, face).trim() || (face.img && r[face.img])) && 'has', K.bad && K.bad(r) && (K.mark || 'bad')].filter(Boolean).join(' ');
+        ov.querySelector('.pc-cells').classList.toggle('is-board', !!K.board);
         const cell = (r, k, at) => {
             const t = this.val(r, face).replace(/\n/g, ' ').trim(), im = face.img && r[face.img], bad = K.bad && K.bad(r);
             const un = face.under ? r.querySelector(face.under).value.trim() : '';
-            const cls = [!h && !f.tap && k === this._i && 'on', (t || im) && 'has', bad && 'bad'].filter(Boolean).join(' ');
+            const cls = clsOf(r, k);
             return `<button type="button" data-k="${k}" class="${cls}"${at || ''}${face.tap ? ` aria-pressed="${!!bad}"` : ''}>${G ? '' : `<b>${this.esc(this.no(r, k))}</b>`}<span>${t ? this.esc(t.slice(0, 40)) : im ? `<img src="${im}" alt="">` : ''}</span>${un ? `<i>${this.esc(un.slice(0, 20))}</i>` : ''}</button>`;
         };
-        if (G) {
+        if (K.board) {
+            ov.querySelector('.pc-cells').innerHTML = K.board(this, clsOf);
+            window.App.Roulette.fit(ov.querySelector('.pc-cells'));
+        } else if (G) {
             // 上にジャンル名、左に行の点（作る画面・モニターと同じ並び）
             const head = (t, i, txt, at) => `<button type="button" data-h="${t}" data-n="${i}" class="pc-h${h && h.t === t && h.i === i ? ' on' : ''}" style="grid-area:${at}">${txt}</button>`;
             ov.querySelector('.pc-cells').innerHTML = rows.map((r, k) => { const s = r.closest('.pbq-genre'); return cell(r, k, ` style="grid-area:${this.all('.pbq-item', s).indexOf(r) + 2}/${G.indexOf(s) + 2}"`); }).join('')
@@ -238,7 +262,7 @@ App.PanelCell = {
         num.hidden = !f.num;
         num.textContent = f.num ? el.value || (f.name || '点') : '';
         num.classList.toggle('ph', !!f.num && !el.value);
-        ov.querySelector('.pc-add').hidden = K !== this.KIND.panel || !this.PB().boardSize().auto;
+        ov.querySelector('.pc-add').hidden = K !== this.KIND.panel || !!(this.PB()._shape && this.PB()._shape.set);
     },
     // マスの高さ: 見えている高さに全部の行が入るように（低くしすぎない — 入らない時は送る）
     layout: function () {
@@ -247,15 +271,17 @@ App.PanelCell = {
         const sc = ov.querySelector('.pc-scroll'), cells = ov.querySelector('.pc-cells');
         const G = this._K === this.KIND.genre ? this.secs() : null, bd = ov.querySelector('.pc-board');
         const c = G ? G.length : this.cols(), n = this.rows().length, r = G ? Math.max(1, ...G.map(s => this.all('.pbq-item', s).length)) : Math.ceil(n / c), gap = c >= 6 || r >= 6 ? 4 : 6;
+        if (this._K.board) this.boardHeight(sc, cells);
         const add = G ? 36 + gap : ov.querySelector('.pc-add').hidden ? 0 : 50; // 盤のほかに要る高さ（ジャンル名の行・「＋」）
         const h = Math.max(30, Math.min(76, Math.floor((sc.clientHeight - 12 - add - (r - 1) * gap) / r)));
         cells.style.gridTemplateColumns = `${G ? '36px ' : ''}repeat(${c}, minmax(0, 1fr))`;
         cells.style.gridTemplateRows = G ? '36px' : '';
-        cells.style.gridAutoRows = `${h}px`;
+        cells.style.gridAutoRows = this._K.board ? '' : `${h}px`;
+        if (this._K.board) cells.style.gridTemplateColumns = '';
         // ジャンルが多い時は、1列が細くなりすぎる前に横へ送る
         bd.style.width = G ? `${Math.max(sc.clientWidth, 36 + c * (52 + gap))}px` : '';
         cells.style.gap = `${gap}px`;
-        ov.classList.toggle('pc-low', h < 48);
+        ov.classList.toggle('pc-low', !this._K.board && h < 48);
         cells.style.setProperty('--pc-n', String(Math.max(1, Math.floor((h - (h < 48 ? 4 : 20)) / 16))));
         this.place();
         const on = cells.querySelector('.on');
@@ -264,6 +290,13 @@ App.PanelCell = {
         if (top < sc.scrollTop) sc.scrollTop = Math.max(0, top - 8); else if (bot > sc.scrollTop + sc.clientHeight) sc.scrollTop = bot - sc.clientHeight + 8;
         if (lef < sc.scrollLeft) sc.scrollLeft = Math.max(0, lef - 8); else if (rig > sc.scrollLeft + sc.clientWidth) sc.scrollLeft = rig - sc.clientWidth + 8;
         this.place();
+    },
+    // 段ごとの盤: 全部の段が見える高さに（低くしすぎない — 入らない時は送る）
+    boardHeight: function (sc, cells) {
+        const lines = this.all('.rlb-line', cells), sum = lines.reduce((n, l) => n + Number(l.style.getPropertyValue('--r')), 0);
+        const rest = lines.length * 6 + sum * 2 + lines.filter(l => l.matches('.is-split')).length * 26 + 12;
+        cells.style.setProperty('--rlb-h', `${Math.max(36, Math.min(60, Math.floor((sc.clientHeight - rest) / Math.max(1, sum))))}px`);
+        window.App.Roulette.fit(cells);
     },
     // 欄を、選んだマスの真ん中に重ねる（盤からはみ出さない）
     place: function () {
@@ -289,7 +322,7 @@ App.PanelCell = {
     numpad: function () {
         const { f, row, el } = this.cur(), NP = window.App.NumPad, at = this._h ? this._h.i : this._i, h = this._h;
         if (!el || !f.num || !NP) return;
-        el.dataset.npLabel = h ? `${at + 1}行目　点` : `${(f.under && row.querySelector(f.under).value.trim().slice(0, 12)) || this.no(row, at)}　${f.name}`;
+        el.dataset.npLabel = h && h.t === 'x' ? '倍率' : h ? `${at + 1}行目　点` : `${(f.under && row.querySelector(f.under).value.trim().slice(0, 12)) || this.no(row, at)}　${f.name}`;
         if (el.placeholder === f.name) el.placeholder = ''; // 数字の盤に「点」「数」の字を大きく出さない
         NP.open(el);
         const ov = document.getElementById('np-ov');
@@ -297,7 +330,7 @@ App.PanelCell = {
             if (!ov._closing) return;
             this.paint();
             const last = (h ? this.all('.pc-h[data-h="r"]', this._ov).length : this.rows().length) - 1;
-            if (e.target.closest('.np-ok') && at < last) setTimeout(() => { if (this._ov && this._h === h && this.cur().f.num) { if (h) this.goHead('r', at + 1); else this.go(at + 1); } }, 0);
+            if (e.target.closest('.np-ok') && at < last && !(h && h.t === 'x')) setTimeout(() => { if (this._ov && this._h === h && this.cur().f.num) { if (h) this.goHead('r', at + 1); else this.go(at + 1); } }, 0);
         });
     },
     pickImg: async function () {

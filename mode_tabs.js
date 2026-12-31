@@ -1,16 +1,11 @@
 /* =========================================================
- * mode_tabs.js — 書く画面の上の「◯◯モード」の切り替え（スマホ・PC共通）
- *
- *   対象: 多答「通常モード／ランキングモード」（#multi-mode-seg。多答はパネルの「答えを開ける」の一覧 — 2026-12-28）
- *         パネル・カード・予想・スライドショーの形は書く画面の上の名前から（form_pick.js）。書きかけを確かめる guard はここを使う
- *   1. 書きかけのまま切り替える時は確かめる（保存して切り替え・消して切り替え・やめる）。
- *      「保存」は書きかけをとっておき、元のモードに戻った時に書く欄へ戻す（形の違う問題は同じセットに入れられないため）。
- *   2. スマホの書く画面では、左のモードで右へスワイプ → 右のモード、右のモードで左へスワイプ → 左のモード（持ち主の指示）。
+ * mode_tabs.js — 書く画面の上の切り替え（多答「通常／ランキング」#multi-mode-seg）を、スマホのスワイプで替える
+ *   左のモードで左へ払う → 右のモード、右のモードで右へ払う → 左のモード（持ち主の指示）。
+ *   パネル・カード・予想・スライドショーの形は「新しいセット」で選ぶだけ（form_pick.js 2026-12-31）
  * =======================================================*/
 window.App = window.App || {};
 
 App.ModeTabs = {
-    _stash: {},
     SEL: '#multi-mode-seg',
 
     // 今見えている切り替え（無ければ null）
@@ -23,47 +18,6 @@ App.ModeTabs = {
     index: function (seg) {
         const bs = [...seg.querySelectorAll('button')];
         return { bs, i: bs.findIndex(b => b.classList.contains('on')) };
-    },
-
-    // 書く欄に何か書いてあるか（文字の欄だけ。数・スイッチは見ない）
-    hasDraft: function () {
-        const root = document.getElementById('creator-view');
-        if (!root) return false;
-        return [...root.querySelectorAll('textarea, input[type="text"], input:not([type])')].some(el =>
-            el.getClientRects().length && !el.closest('#cm-sheet, .cm-sheet, #creator-rules-section, .rule-panel, .rl-editor') && String(el.value || '').trim() !== '');
-    },
-
-    // 切り替える前に確かめる。group … 切り替えの名前、from/to … モード、go … 実際に切り替える処理
-    guard: async function (group, from, to, go) {
-        const C = window.App.Creator;
-        if (this.hasDraft()) {
-            const pick = await window.App.Dialog.choose('', [
-                { label: '保存して切り替え', value: 'keep', kind: 'ok' },
-                { label: '消して切り替え', value: 'drop', kind: 'danger' },
-                { label: 'やめる', value: null, kind: 'cancel' },
-            ], { title: '書きかけの問題' });
-            if (!pick) return;
-            if (pick === 'keep' && C) {
-                try { this._stash[`${group}:${from}`] = { type: C.currentType, data: JSON.parse(JSON.stringify(C._readFormDataForPreview())) }; } catch (e) { /* noop */ }
-            }
-        }
-        // 問題文の欄は描き直しでも残るので、切り替える前に空にする（前のモードの問題文が新しいモードに残っていた）
-        const qt = document.getElementById('question-text');
-        if (qt) qt.value = '';
-        go();
-        const back = this._stash[`${group}:${to}`];
-        if (back && C) {
-            delete this._stash[`${group}:${to}`];
-            // 切り替えの描き直しが済んでから、とっておいた書きかけを戻す
-            setTimeout(() => {
-                try {
-                    C.renderForm(back.type, back.data);
-                    const q = document.getElementById('question-text');
-                    if (q && back.data && back.data.q) { q.value = back.data.q; q.dispatchEvent(new Event('input', { bubbles: true })); }
-                } catch (e) { console.warn('mode_tabs restore', e); }
-                window.App.Ui && window.App.Ui.showToast('書きかけを戻しました');
-            }, 60);
-        }
     },
 
     // スマホの書く画面のスワイプ。SwipeBack（右へ＝一覧へ）より先に、右のモードの右スワイプはこちらが受ける（左のモードへ）
