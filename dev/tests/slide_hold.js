@@ -7,7 +7,8 @@
 //   使い方: MODE=iphone node dev/tests/slide_hold.js（ONLY=形式の名前、SHOT=フォルダ で動いている途中の写真も残す、PRE=1 は直す前も測れるように落とさない）
 const path = require('path'); const fs = require('fs');
 const ROOT = path.resolve(__dirname, '../..');
-const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
+const WK = process.env.BROWSER === 'webkit'; // iPhone と同じ描き方（WebKit）でも見られるように。指は画面の中で作った物で動かす
+const pw = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
 const MODE = process.env.MODE || 'plain', OUT = process.env.SHOT || ''; if (OUT) fs.mkdirSync(OUT, { recursive: true });
 const W = 393, H = 793, TALL = 852 + 59;
 const bad = []; let looks = 0;
@@ -34,7 +35,7 @@ const PAGE = () => {
   window.__rec = () => { const fr = [], t0 = performance.now(); window.__fr = fr; window.__on = true; const t = () => { if (!window.__on) return; fr.push({ t: Math.round(performance.now() - t0), at: window.__look(), bar: window.__bar(), in: !!document.querySelector('#creator-view.qc-enter'), x: [...document.querySelectorAll('.view, #cs-screen .cs-epage')].some(e => { if (!e.getClientRects().length) return false; const x = Math.abs(e.getBoundingClientRect().left); return x > 4 && x < innerWidth - 4; }) }); requestAnimationFrame(t); }; requestAnimationFrame(t); };
 };
 (async () => {
-  const b = await chromium.launch(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {});
+  const b = await (WK ? pw.webkit : pw.chromium).launch(!WK && fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {});
   const open = async (name) => {
     const ctx = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: OUT ? 2 : 1, isMobile: true, hasTouch: true });
     await ctx.addInitScript({ path: path.join(ROOT, 'dev/fakefb.js') }); await ctx.addInitScript(PAGE);
@@ -46,8 +47,13 @@ const PAGE = () => {
     const p = await ctx.newPage(); p.on('pageerror', e => console.log('ERR', name, e.message));
     await p.goto('file://' + path.join(ROOT, 'index.html')); await p.waitForFunction(() => window.App && App.Creator && App.CreatorMobile, null, { timeout: 20000 }); await p.waitForTimeout(500);
     await p.evaluate(() => { App.State.currentShowId = 'S'; });
-    const cdp = await ctx.newCDPSession(p);
-    const touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+    const cdp = WK ? null : await ctx.newCDPSession(p);
+    const touch = (type, x, y) => WK ? p.evaluate(([type, x, y]) => {
+      if (type === 'touchStart') window.__tt = document.elementFromPoint(x, y);
+      const e = new Event(type.toLowerCase(), { bubbles: true, cancelable: true }); const list = type === 'touchEnd' ? [] : [{ clientX: x, clientY: y, target: window.__tt }];
+      Object.defineProperties(e, { touches: { value: list }, changedTouches: { value: list.length ? list : [{ clientX: window.__lx, clientY: window.__ly, target: window.__tt }] } }); if (list.length) { window.__lx = x; window.__ly = y; }
+      window.__tt.dispatchEvent(e);
+    }, [type, x, y]) : cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
     // 動かす前・動いている間・止まった後を比べる
     const known = {}; // 一覧の写しは、最後に見た一覧と比べる
     const watch = async (what, act, { ms = 520, enter } = {}) => {
