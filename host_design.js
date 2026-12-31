@@ -1625,7 +1625,7 @@ App.Design = {
                 </div>
                 <div id="grid-modal-error" style="color:#ff5555; font-size:var(--fs-sm); text-align:center; min-height:1.2em; margin-bottom:6px;"></div>
                 <div class="qd-btns">
-                    <button type="button" class="qd-btn qd-cancel" id="grid-modal-cancel">やめる</button>
+                    <button type="button" class="qd-btn qd-cancel" id="grid-modal-cancel">${window.App.Dialog.cancelWord()}</button>
                     <button type="button" class="qd-btn qd-ok" id="grid-modal-ok">決定</button>
                 </div>
             </div>

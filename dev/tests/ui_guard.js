@@ -8,6 +8,7 @@
 //     emoji     … 絵文字（絵の文字）。icons.js の線の図を使う
 //     oldWord   … 前の呼び名・やめた言葉（回答・見た目・SE・TOP10 など）。DESIGN.md の呼び名の表に合わせる
 //     sheetOnly … 画面に重ねる物（position:fixed で画面いっぱい）が App.Sheet を通っていない。出方・閉じ方がばらばらに戻る（2026-12-31 持ち主）
+//     cancelWord … 取り消すボタンの言葉を直に書いている（dialog.js の cancelWord から出す）
 //     oneGold   … どちらを選ぶかを聞く窓で、同じ重さの答えの1つだけが金（2027-01-01 持ち主「1個だけ黄色いと誘導になる」）。金と並べてよいのは やめる・消す だけ
 //     leftLine  … 左（片側）だけの色の線（border-left / border-right だけ・box-shadow: inset 3px 0 0 …）。塗りの濃淡か小さな丸で（POLICY 3）
 //   前より増えると失敗（上限は ui_budget.json。減らしたら --write で下げる）
@@ -50,7 +51,7 @@ const OLD_WORDS = [
     [/(^|[^A-Za-zァ-ヶー])(OK|NG)([^A-Za-z]|$)/, '「〇」「✕」「正解」「不正解」'],
 ];
 const lists = {
-    sheetOnly: [], oneGold: [], popup: [], emoji: [], oldWord: [],
+    sheetOnly: [], oneGold: [], cancelWord: [], popup: [], emoji: [], oldWord: [],
     please: hits(/(ください|下さい)/),
     can: hits(/(できます|られます)[。）)]?$/),
     polite: hits(/(ます|ません)。/),
@@ -104,7 +105,7 @@ for (const f of CSS) {
         for (const ch of s) {
             if (ch === '{') {
                 const sel = buf.trim(); buf = '';
-                if (depth === 0 && sel && !sel.startsWith('@')) sel.split(',').map(x => x.trim()).filter(Boolean).forEach(x => { const k = f + ' ' + x; dupCount[k] = (dupCount[k] || 0) + 1; });
+                if (depth === 0 && sel && !sel.startsWith('@')) sel.split(/,(?![^(]*\))/).map(x => x.trim()).filter(Boolean).forEach(x => { const k = f + ' ' + x; dupCount[k] = (dupCount[k] || 0) + 1; });
                 depth++;
             } else if (ch === '}') { depth = Math.max(0, depth - 1); buf = ''; } else if (ch === ';' && depth === 0) buf = ''; else buf += ch;
         }
@@ -141,7 +142,9 @@ for (const f of JS) {
 }
 // 呼び出しのかっこの中を取り出す
 const calls = (s, name) => { const out = []; for (let i = s.indexOf(name); i >= 0; i = s.indexOf(name, i + 1)) { let d = 0, j = i + name.length - 1; for (; j < s.length; j++) { if (s[j] === '(') d++; else if (s[j] === ')' && !--d) break; } out.push(s.slice(i, j + 1)); } return out; };
-const NO = /^(やめる|やめない|続ける|待つ|閉じる)$/; // confirm の左（外側を押した時と同じ）は「しない」だけ。別の答えなら choose で
+// 取り消す側の「やめる」「続ける」は App.Dialog.cancelWord（dialog.js）だけが決める。直に書くと「モニターを終える［やめる］［終える］」のように迷う形が出る
+const NO = /^(待つ|閉じる)$/; // confirm の左（外側を押した時と同じ）に直に書いてよいのは、ほかに言い換えられない「しない」だけ。別の答えなら choose で
+const DIRECT = /^(やめる|やめない|続ける|編集を続ける|キャンセル)$/;
 for (const f of JS) {
     const s = strip(read(f)).replace(/\$\{[^{}]*\}/g, '#');
     calls(s, 'Dialog.choose(').forEach(c => {
@@ -149,9 +152,11 @@ for (const f of JS) {
         const same = items.filter(x => /kind:\s*'plain'/.test(x) || !/kind:/.test(x));
         if (same.length && items.some(x => /kind:\s*'ok'/.test(x))) lists.oneGold.push([f, items.map(x => (x.match(/label:\s*(['"`])(.*?)\1/) || [])[2]).join('／')]);
     });
+    if (f !== 'dialog.js') (s.match(/\{[^{}]*kind:\s*'cancel'[^{}]*\}/g) || []).concat(s.match(/<button[^>]*qd-cancel[^>]*>[^<]*</g) || []).forEach(x => { const w = (x.match(/label:\s*'([^']*)'/) || x.match(/>([^<]*)<$/) || [])[1]; if (DIRECT.test(w || '')) lists.cancelWord.push([f, x]); });
+    ['confirm', 'prompt', 'number'].forEach(n => calls(s, `Dialog.${n}(`).forEach(c => { const m = c.match(/cancel:\s*'([^']*)'/); if (m && DIRECT.test(m[1])) lists.cancelWord.push([f, `${n} の左が「${m[1]}」`]); }));
     calls(s, 'Dialog.confirm(').forEach(c => { const m = c.match(/cancel:\s*'([^']*)'/); if (m && !NO.test(m[1])) lists.oneGold.push([f, `confirm の左が「${m[1]}」`]); });
 }
-const HARD = ['sheetOnly', 'oneGold', 'popup', 'emoji', 'oldWord', 'leftLine'];
+const HARD = ['sheetOnly', 'oneGold', 'cancelWord', 'popup', 'emoji', 'oldWord', 'leftLine'];
 const now = Object.fromEntries(Object.entries(lists).map(([k, v]) => [k, v.length]));
 const budgetFile = path.join(__dirname, 'ui_budget.json');
 let budget = {};

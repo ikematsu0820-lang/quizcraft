@@ -150,7 +150,7 @@ App.PublicSets = {
     unpublish: async function (key) {
         const uid = this.uid();
         if (!uid) return;
-        const ok = await window.App.Dialog.confirm('公開をやめますか？「みんなのセット」から消えます（あなたのセットはそのまま残ります）。', { title: '公開をやめる', ok: '公開をやめる', cancel: 'やめない' });
+        const ok = await window.App.Dialog.confirm('公開をやめますか？「みんなのセット」から消えます（あなたのセットはそのまま残ります）。', { title: '公開をやめる', ok: '公開をやめる' });
         if (!ok) return;
         const [copy, meta] = this.homes(key);
         await window.db.ref(meta).remove().catch(() => {});

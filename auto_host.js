@@ -209,7 +209,7 @@ App.AutoHost = {
 
     quit: async function () {
         if (!this.finished) {
-            const ok = await window.App.Dialog.confirm('自動の進行をやめて、部屋を閉じますか？参加している人も遊べなくなります。', { title: 'やめる', ok: 'やめる', cancel: '続ける', danger: true });
+            const ok = await window.App.Dialog.confirm('自動の進行をやめて、部屋を閉じますか？参加している人も遊べなくなります。', { title: 'やめる', ok: 'やめる', danger: true });
             if (!ok) return;
         }
         this.stop(true);

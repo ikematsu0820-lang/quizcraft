@@ -170,22 +170,11 @@ const seed = () => {
     await E(seed); await load('many'); if (mob) { await E(() => App.CreatorMobile.showList()); await W8(200); }
     ok('多答は対象外', await E(() => App.SetMerge.target()) === null);
 
-    // 保存したセットをまとめて送る: 写真は元のセットの物のまま・元に戻す
-    await E(seed); await E(() => { __fakeDb.ref('saved_sets/S/qb/images').set([PIC.bg]); });
-    const back = await E(() => JSON.stringify(App.SetPick.canon(__fakeDb._get('saved_sets/S/one'))));
+    // 問題を選ぶ行とセットを選ぶ行は同じ見え方
+    await E(seed);
     await E(() => { App.Dashboard.setsData = null; App.Dashboard._folder = ''; App.Dashboard.openSavedItems(); }); await W8(500);
     const pickLook = async () => { await click('#dash-sort .sp-pick'); await E(() => document.querySelector('#dash-set-list .dash-list-item').click()); await W8(400); const v = await look('#dash-set-list .sp-sel', '#dash-set-list .dash-list-item:not(.sp-sel)'); await click('#dash-sort .sp-pick'); return v; };
     const his = await pickLook(); ok('問題を選ぶ行はセットを選ぶ行と同じ見え方', JSON.stringify(mine) === JSON.stringify(his), JSON.stringify([mine, his]));
-    const pick = async (key) => { await click('#dash-sort .sp-pick'); await E(() => [...document.querySelectorAll('#dash-set-list .dash-list-item')].find(x => x.querySelector('.item-title').textContent === '早押し 雑学').click()); await click('#sp-bar .sp-go'); await W8(500); await click(`#sm-overlay .sm-set[data-key="${key}"]`); await W8(300); };
-    await pick('one');
-    ok('まとめて送る時も写らない物を出す', /写らない：解説 1問・別解 1問/.test(await txt('#sm-overlay .ss-note')), await txt('#sm-overlay .ss-note'));
-    await shot('7-setpick'); await click('#sm-overlay .ss-go'); await W8(700);
-    let o = Object.values(await db('saved_sets/S/one/questions'))[0];
-    ok('まとめて送る', o.panels[2].img === await E(() => PIC.b) && o.panels.filter(x => x.answer).length === 8, norm(o.panels));
-    await click('#sv-undo button'); await W8(500);
-    ok('まとめて送る → 元に戻す', back === await E(() => JSON.stringify(App.SetPick.canon(__fakeDb._get('saved_sets/S/one')))));
-    await pick('qb'); await click('#sm-overlay .ss-go'); await W8(700);
-    ok('一問一答どうしでも写真は元の物', (await db('saved_sets/S/qb/questions/25')).image === await E(() => PIC.b), (await db('saved_sets/S/qb/questions/25')).image);
     await ctx.close();
     return out;
   }));

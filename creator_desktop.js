@@ -462,7 +462,7 @@ App.CreatorDesktop = {
         const pick = await window.App.Dialog.choose('', [
             { label: '追加して移動', value: 'add', kind: 'ok' },
             { label: '消して移動', value: 'drop', kind: 'danger' },
-            { label: 'やめる', value: null, kind: 'cancel' },
+            { value: null, kind: 'cancel' },
         ], { title: '書きかけの問題' });
         if (pick !== 'add') return pick === 'drop';
         const before = qs.length;
@@ -597,6 +597,7 @@ App.CreatorDesktop = {
     });
     after('applyDesignToPreview', function () { App.CreatorDesktop.thumbSoon(); });
     after('edit', function () { App.CreatorDesktop.thumbSoon(); });
+    after('renderRulesSection', function () { App.CreatorDesktop.thumbSoon(); }); // ルールの札（ボタン）は change が出ない
     after('resetForm', function () { App.CreatorDesktop.thumbSoon(); });
     // 入力欄を作り直した直後は文字サイズ（小/中/大）が未反映で小さいまま
     // だったので、作り直すたびにデザインを当て直す（PC・スマホ共通）
