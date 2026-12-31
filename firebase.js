@@ -65,7 +65,10 @@ const firebaseConfig = QC_IS_DEV
 // お試し（trial.js）の画面: 通信せず、親のページの「端末の中だけのデータベース」を使う（local_db.js）
 const __localTrial = (() => {
     try {
-        if (!new URLSearchParams(location.search).has('local')) return null;
+        const sp = new URLSearchParams(location.search);
+        if (!sp.has('local')) return null;
+        // 作る画面に出すモニター（monitor_stage.js）は、枠ごとに自分の置き場
+        if (sp.has('store')) return (window.parent.__localStores || {})[sp.get('store')] || null;
         // 親、その親…と上へたどる（お試しの解答者の中に、さらにモニターを入れる時）
         let w = window;
         while (w.parent && w.parent !== w) { w = w.parent; if (w.__trialStore) return w.__trialStore; }

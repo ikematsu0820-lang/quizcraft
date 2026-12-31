@@ -1,7 +1,7 @@
-// 確認用: PCの作る画面で、問題を書く欄が横いっぱいに広がり、右上の隅の小さなモニター（本番と同じ描画）を押すと上に大きく重なる
+// 確認用: PCの作る画面で、問題を書く欄が横いっぱいに広がり、右上の隅の小さなモニター（本番と同じ描画）を押すとプレビュー（monitor_stage.js）が開く
 //   （2026-12-29 持ち主「モニターに映されるのと全く同じものが出てくるから大きくスペース取ってるけど、もう意味ないよね」→ 小さな絵を隅に、押すと大きく）
 //   ・ルールでもデザインでも「問題」の場面は書く欄だけ（16:9の枠なし）。タイトルなどの場面は今までどおり16:9の枠で、絵は隠して場所は空けたまま
-//   ・大きく見ても・閉じても、下の並び（問題文の欄）は動かない。Esc と押すことで閉じる
+//   ・大きく見ても・閉じても、下の並び（問題文の欄）は動かない。Esc と「閉じる」で閉じる
 //   ・スマホ（767px以下）には出さない
 const path = require('path'); const fs = require('fs');
 const APP = process.env.APP_URL || 'http://127.0.0.1:8765/index.html';
@@ -30,29 +30,29 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     await open(p, 'choice', false);
     const parts = [];
     for (const tab of ['rules', 'design']) {
-      await p.evaluate((t) => document.querySelector(`.cp-tab[data-cp-panel="${t}"]`).click(), tab); await p.waitForTimeout(700);
+      await p.evaluate((t) => document.querySelector(`.cp-tab[data-cp-panel="${t}"]`).click(), tab); await p.waitForTimeout(2500);
       const plain = await p.evaluate(() => !document.getElementById('creator-view').classList.contains('cp-design'));
       const c = await box(p, '#cp-center-slot'); const q = await box(p, '#creator-monitor-q-area');
       const wide = q && c && q.w >= c.w - 8;
       const th = await box(p, '#cp-thumb');
-      const drawn = await p.evaluate(() => (document.getElementById('cp-thumb-stage')?.textContent || '').includes('ポケモンの施設'));
+      const drawn = await p.evaluate(() => (document.querySelector('#cp-thumb-stage iframe')?.contentDocument?.getElementById('viewer-main-text')?.textContent || '').includes('ポケモンの施設'));
       parts.push(`${tab}: 書く欄=${plain && wide ? '広い' : `狭い(${q && q.w}/${c && c.w})`} 絵=${th && th.w <= 220 && drawn ? '隅' : JSON.stringify(th) + drawn}`);
     }
     // 打つと小さな絵も変わる
     await p.evaluate(() => { const q = document.getElementById('question-text'); q.value = 'よみうりランドに開園した施設は？'; q.dispatchEvent(new Event('input', { bubbles: true })); });
-    await p.waitForTimeout(700);
-    const follow = await p.evaluate(() => (document.getElementById('cp-thumb-stage')?.textContent || '').includes('よみうりランド'));
+    await p.waitForTimeout(2000);
+    const follow = await p.evaluate(() => (document.querySelector('#cp-thumb-stage iframe')?.contentDocument?.getElementById('viewer-main-text')?.textContent || '').includes('よみうりランド'));
     // 大きく
     const before = await box(p, '#creator-monitor-q-area');
-    await p.click('#cp-thumb'); await p.waitForTimeout(700);
-    const big = await box(p, '#cp-big-stage');
-    const bigTxt = await p.evaluate(() => (document.getElementById('cp-big-stage')?.textContent || '').includes('よみうりランド'));
+    await p.click('#cp-thumb'); await p.waitForTimeout(3000);
+    const big = await box(p, '#pv-ov .pv-monitor');
+    const bigTxt = await p.evaluate(() => (document.querySelector('#pv-ov .pv-monitor iframe')?.contentDocument?.getElementById('viewer-main-text')?.textContent || '').includes('よみうりランド'));
     await p.screenshot({ path: `${OUT}/pc_thumb-${W}-big.png` });
     await p.keyboard.press('Escape'); await p.waitForTimeout(400);
-    const closedEsc = !(await box(p, '#cp-big'));
+    const closedEsc = !(await box(p, '#pv-ov'));
     await p.click('#cp-thumb'); await p.waitForTimeout(500);
-    await p.mouse.click(20, 20); await p.waitForTimeout(400);
-    const closedClick = !(await box(p, '#cp-big'));
+    await p.click('#pv-ov .pv-close'); await p.waitForTimeout(400);
+    const closedClick = !(await box(p, '#pv-ov'));
     const after = await box(p, '#creator-monitor-q-area');
     const still = JSON.stringify(before) === JSON.stringify(after);
     parts.push(`打つと絵も=${follow ? '変わる' : '変わらない'} 大きく=${big && big.w >= W * 0.7 && bigTxt ? '重なる' : JSON.stringify(big)} 閉じる=${closedEsc ? 'Esc' : '×'}/${closedClick ? '押す' : '×'} 並び=${still ? '動かない' : '動いた'}`);

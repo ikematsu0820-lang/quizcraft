@@ -160,7 +160,7 @@ App.KeibaBoard = {
             } else if (this.dead(q, conf, p, open)) cls = ' off';
             return `<div class="kb-p${cls}"><div class="kb-p1"><b>${esc(p.name)}</b>${res ? `<em>${res}</em>` : ''}</div>${many ? '' : `<div class="kb-p2">${answered ? `<span>${esc(tag)}</span><i>${esc(picks)}</i>` : '<span>未解答</span>'}</div>`}</div>`;
         }).join('');
-        return `<div class="kb-plist${many ? ' kb-many' : ''}">${rows}</div>`;
+        return `<div class="kb-plist${many ? ' kb-many' : pl.length <= 6 ? ' kb-few' : ''}">${rows}</div>`;
     },
     // 解答者の点・結果が届いた時は、右の列だけ描き直す（板はめくり直さない）
     updateLive: function (V) {
