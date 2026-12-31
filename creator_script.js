@@ -297,7 +297,7 @@ App.CreatorScript = {
         $('.cs-kind').textContent = name + (chip ? ` ・ ${chip}` : '');
         this.renderCards();
         this.renderComposerHead();
-        try { window.App.PlayStyle.renderSlideTabs(this.C()); } catch (e) { /* noop */ } // スライドショーの出し方のタブ
+        window.App.FormPick.draw(this.C()); // スライドショーの形の名前
         this.fitPad();
     },
 
@@ -412,8 +412,8 @@ App.CreatorScript = {
     capTags: function (html, max = 4) {
         return html.slice(0, max).join('') + (html.length > max ? `<span class="cs-has">+${html.length - max}</span>` : '');
     },
-    cardHtml: function (q, i, missing) {
-        const tags = this.listTags(q);
+    cardHtml: function (q, i, missing, view) { // view: 見せるだけ（まとめ作成の下）
+        const tags = view ? this.tagsOf(q) : this.listTags(q);
         const tagHtml = missing.length ? `<span class="cs-tag none">未完成：${this.esc(missing.join('・'))}</span>`
             : this.capTags(tags.filter(x => String(x.s ?? '').trim()).map(x => `<span class="cs-tag${x.on ? '' : ' alt'}">${x.n ? `<i class="cs-tn">${x.n}</i>` : ''}${this.esc(x.s)}</span>`));
         return `<div class="cs-card${missing.length ? ' bad' : ''}" data-i="${i}">
@@ -425,7 +425,7 @@ App.CreatorScript = {
                     <div class="cs-ctags">${tagHtml}</div>
                 </div>
             </div>
-            <button type="button" class="cs-del">削除</button>
+            ${view ? '' : '<button type="button" class="cs-del">削除</button>'}
         </div>`;
     },
 

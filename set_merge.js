@@ -13,7 +13,7 @@
 window.App = window.App || {};
 
 App.SetMerge = {
-    NAMES: { free: '一問一答', choice: '択一', dobon: 'ダウト', sort: '並べ替え', multi: '多答', panel: 'パネル指名', assoc: '連想' },
+    NAMES: { free: '一問一答', choice: '択一', dobon: 'ドボン', sort: '並べ替え', multi: '多答', panel: 'パネル', assoc: '連想' },
 
     // 問題の「形式」— これが同じセットどうしだけ取り込める
     family: function (q) {
@@ -108,14 +108,14 @@ App.SetMerge = {
         const k = S.editingSetId;
         return (k && meta && meta[k] && meta[k].folder) || (!k && S.newSetFolder) || S.lastSetFolder || '';
     },
-    // body に一覧を描く。o = { start, recentKey, selected: () => key, onPick: key => {}, foot: '' }。戻り値の paint() で描き直す
+    // body に一覧を描く。o = { start, recentKey, selected: () => key, onPick: key => {}, top: '', foot: '' }。戻り値の paint() で描き直す
     pickList: function (body, list, o) {
         window.App.Dialog && window.App.Dialog.style && window.App.Dialog.style();
         const SEP = this.SEP;
         const st = { cur: o.start || '', q: '' };
         while (st.cur && !list.some(([, m]) => this._under(m.folder || '', st.cur))) st.cur = st.cur.split(SEP).slice(0, -1).join(SEP);
         const many = list.length > 8;
-        body.innerHTML = `${many ? '<input class="qd-input qd-find sm-find" type="search" placeholder="名前で探す" enterkeyhint="search">' : ''}<div class="sm-list"></div>${o.foot || ''}`;
+        body.innerHTML = `${many ? '<input class="qd-input qd-find sm-find" type="search" placeholder="名前で探す" enterkeyhint="search">' : ''}${o.top || ''}<div class="sm-list"></div>${o.foot || ''}`;
         const box = body.querySelector('.sm-list');
         const path = (f) => String(f || '').split(SEP).join(' › ');
         const svg = (n, sz) => (window.App.Icons ? window.App.Icons.svg(n, sz || 18) : '');
@@ -171,7 +171,7 @@ App.SetMerge = {
         const fam = this.currentFamily();
         const name = this.NAMES[fam];
         if (!fam || !name) {
-            window.App.Ui.showToast(fam === 'board' || fam === 'numgame' ? 'パネルと数字予想は、1セットで1つの遊びなので取り込めません' : '先に形式を選んでください');
+            window.App.Ui.showToast(fam === 'board' || fam === 'numgame' ? 'ジャンル×点とカウントアップは、1セットで1つの遊びなので取り込めません' : '先に形式を選んでください');
             return;
         }
         const showId = window.App.State.currentShowId;

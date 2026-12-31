@@ -3,6 +3,7 @@ const path = require('path'); const fs = require('fs');
 const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
 const APP = 'file://' + path.resolve(__dirname, '../../index.html');
 const FAKEFB = path.resolve(__dirname, '../fakefb.js');
+const FP = require('./form_pick_lib');
 const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
 (async () => {
   const b = await chromium.launch(require('fs').existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {});
@@ -16,8 +17,8 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await c.evaluate(() => { window.App.State.currentShowId = 'S'; window.App.Ui.showView(window.App.Ui.views.selectType); });
   await c.click('#select-type-view .type-select-card[data-type="slideshow"]'); await c.waitForTimeout(800);
   await c.click('#cs-screen .cs-dialbtn').catch(() => {}); await c.waitForTimeout(500);
-  const tabs = await c.evaluate(() => [...document.querySelectorAll('#slide-kind-tabs button')].map(b => b.textContent).join('/'));
-  await c.evaluate(() => document.querySelector('#slide-kind-tabs [data-kind="choice"]').click()); await c.waitForTimeout(400);
+  const tabs = (await FP.list(c)).join('/');
+  await FP.swap(c, 'choice', 400);
   const hint = await c.evaluate(() => window.App.Creator.currentType);
   await c.evaluate(() => [...document.querySelectorAll('button')].find(b => b.textContent.trim() === '問題作成')?.click()); await c.waitForTimeout(600);
   await c.screenshot({ path: `${OUT}/flow-create.png` });

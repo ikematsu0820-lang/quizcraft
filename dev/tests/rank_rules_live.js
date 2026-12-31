@@ -2,6 +2,7 @@
 const path = require('path'); const fs = require('fs');
 const APP = 'file://' + path.resolve(__dirname, '../../index.html');
 const FAKEFB = path.resolve(__dirname, '../fakefb.js');
+const FP = require('./form_pick_lib');
 const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
 (async () => {
   const b = await chromium.launch(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {});
@@ -20,7 +21,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await p.evaluate((k) => document.querySelector(`#rank-bet-pick [data-bet="${k}"]`)?.click(), other); await p.waitForTimeout(400);
   const has = (id) => p.evaluate((id) => { const el = document.getElementById(id); return !!(el && el.offsetParent); }, id);
   const r1 = '券種を足す=' + (await has('rp-bet-' + other) ? '欄あり' : '欄なし');
-  await p.evaluate(() => document.querySelector('#rank-style-tabs [data-style="hb"]')?.click()); await p.waitForTimeout(400);
+  await FP.swap(p, 'hb', 400);
   console.log(r1, 'ヒット＆ブロー=' + (await has('rp-hb-first') ? '欄あり' : '欄なし'));
   await b.close();
 })();

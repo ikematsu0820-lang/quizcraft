@@ -526,7 +526,7 @@ App.RulePanel = {
     chips: function () {
         const c = this._conf, RE = this.RE(), ctx = this.ctx();
         const out = [];
-        const who = ctx.isDobon ? 'ダウト' : ctx.isBlackjack ? '数字予想' : ctx.nearPin ? '数字予想・一斉' : (RE.WHO[c.mode] || {}).label;
+        const who = ctx.isDobon ? 'ドボン' : ctx.isBlackjack ? 'カウントアップ' : ctx.nearPin ? '数字予想・一斉' : (RE.WHO[c.mode] || {}).label;
         const how = ctx.nearPin ? '' : (RE.ANSWER_BY.find(a => a.value === ctx.answerBy) || {}).label;
         out.push([who, ctx.isPanel ? (ctx.panelWrite ? '手書き' : '口頭') : how].filter(Boolean).join('・'));
         if (!['timerace', 'territory', 'survival'].includes(c.gameType)) {
