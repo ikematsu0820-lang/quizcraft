@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        n: [gate, judge, old, popup]
+        n: [gate, judge, old, popup, s1, s2, s3]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v4
@@ -29,6 +29,7 @@ jobs:
             gate) node dev/tests/sound_gate.js > shout/gate.txt 2>&1;;
             judge) node dev/tests/judge_sound.js > shout/judge.txt 2>&1;;
             old) (for t in sound_builtin_files sound_per_set sound_look host_reveal viewer_reveal player_buzz monitor_pair lite_pages; do (echo "== $t"; timeout 200 node dev/tests/$t.js 2>&1 | tail -8) > /tmp/$t.txt & done; wait; cat /tmp/*.txt) > shout/old.txt;;
+            s?) SHARD=${N:1}/3 node dev/tests/scene_match.js 2>&1 | tail -25 > shout/$N.txt;;
             popup) CASE=player timeout 280 node dev/tests/popup_motion.js 2>&1 | tail -30 > shout/popup.txt;;
           esac
           cp dev/tests/out/sound-gate-*.png shout/ 2>/dev/null
