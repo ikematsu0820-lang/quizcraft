@@ -966,7 +966,12 @@ App.PanelBoard = {
         const rp = this.boardRowPts(board);
         const sec = this.addGenre(board, { name: '', items: (rp.length ? rp : [10, 20, 30, 40]).map(pts => ({ pts, pq: '', answer: '' })) });
         this.showGenre(board, [...board.querySelectorAll('.pbq-genre')].indexOf(sec), 0);
-        sec.querySelector('.pbq-gname')?.focus();
+        this.editGenre(sec);
+    },
+    // ジャンルの名前を書く: スマホは盤の上で（panel_cell.js）、PCは盤の下の欄で
+    editGenre: function (sec) {
+        const CS = window.App.CreatorScript;
+        if (CS && CS.gameOn && CS.gameOn()) window.App.PanelCell.open(sec); else sec.querySelector('.pbq-gname').focus();
     },
     // 盤面のマスを押して、そのパネルだけを下で書く（陣取りの書き方と同じ。前はジャンルごとに全部の欄を並べていた）
     showGenre: function (board, i, item) {
@@ -989,7 +994,7 @@ App.PanelBoard = {
             });
             return;
         }
-        // スマホで1枚ずつ浮かせて書く時（creator_script.js popItem）は、下の欄は出さない（浮いた表に同じ中身が出る 2026-12-25 持ち主）
+        // スマホでマスの上に書く時（panel_cell.js）は、下の欄は出さない（2026-12-25 持ち主）
         const CS = window.App.CreatorScript;
         const popping = !!(CS && CS.gameOn && CS.gameOn());
         rows.forEach(r => {
@@ -1040,7 +1045,7 @@ App.PanelBoard = {
         secs.forEach((sec, k) => sec.classList.toggle('pbq-on', k === sel.g));
         this.showOnly([...board.querySelectorAll('.pbq-item')], selRows[sel.i] || null);
         grid.querySelectorAll('.pbg-cell[data-i]').forEach(b => { b.onclick = (ev) => { ev.stopPropagation(); this.showGenre(board, Number(b.dataset.g), Number(b.dataset.i)); }; });
-        grid.querySelectorAll('.pbg-head[data-g]').forEach(b => { b.onclick = (ev) => { ev.stopPropagation(); this.showGenre(board, Number(b.dataset.g)); secs[Number(b.dataset.g)]?.querySelector('.pbq-gname')?.focus(); }; });
+        grid.querySelectorAll('.pbg-head[data-g]').forEach(b => { b.onclick = (ev) => { ev.stopPropagation(); this.showGenre(board, Number(b.dataset.g)); this.editGenre(secs[Number(b.dataset.g)]); }; });
         // 行の点を変える → その行の全ジャンルの点を同じにする
         grid.querySelectorAll('.pbg-rowpts').forEach(inp => {
             inp.onclick = (ev) => ev.stopPropagation();

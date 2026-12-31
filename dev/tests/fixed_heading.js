@@ -2,7 +2,7 @@
 //   （2026-12-31 持ち主の録画「どうして上側がかくかくしないの？」→「5つの画面を直して」）
 //   本当に指で引いて（PCはホイールで）1コマずつ見る。
 //     ・見出しの上の端は 0 から1pxも動かない（指を見出しに置いて引いても）
-//     ・中身が収まる画面は、中身も動かない　・収まらない画面は一番下まで動き、最後の行が全部見える
+//     ・中身が（下の余白20pxも入れて）収まる画面は、中身も動かない　・収まらない画面は一番下まで動き、最後の行が全部見える
 //     ・ページそのもの（window）は動かない　・横にはみ出さない
 //   PRE=1 は直す前の画面も測れるように、合っているかを見ない。SHOT=フォルダ で写真も残す
 const path = require('path'); const fs = require('fs');
@@ -75,7 +75,7 @@ const bad = []; const lines = [];
       let last = null; for (let i = 0; i < 40; i++) { await drag(h * 0.85, -h * 0.7); await p.waitForTimeout(mob ? 40 : 10); const l = await p.evaluate((id) => window.__look(id), id); if (last && l.c === last.c) { if (i > 2) break; } last = l; }
       await p.waitForTimeout(500); const end = await p.evaluate((id) => window.__look(id), id);
       if (OUT) await p.screenshot({ path: `${OUT}/${k}-${w}${many ? '-many' : ''}-2.png` });
-      const fits = m0.low <= h; const head = Math.max(span(up, 'h'), span(down, 'h'), span(onHead, 'h'), Math.abs(end.h - m0.h)); const cont = Math.max(span(up, 'c'), Math.abs(end.c - m0.c)); const win = Math.max(span(up, 'win'), span(down, 'win'), span(onHead, 'win'), end.win);
+      const fits = m0.low + (process.env.PRE ? 0 : 20) <= h; const head = Math.max(span(up, 'h'), span(down, 'h'), span(onHead, 'h'), Math.abs(end.h - m0.h)); const cont = Math.max(span(up, 'c'), Math.abs(end.c - m0.c)); const win = Math.max(span(up, 'win'), span(down, 'win'), span(onHead, 'win'), end.win);
       lines.push(`${at}: 見出し ${m0.h}→動き${head} / 中身 ${fits ? '収まる' : '長い'} 動き${cont} / 下の端 ${end.low}(${h}) / ページ ${page.sh}/${page.ih} 動き${win} 幅 ${page.sw}/${page.iw}`);
       if (head > 0) bad.push(`${at}: 見出しが ${head}px 動く`);
       if (win > 0) bad.push(`${at}: ページが ${win}px 動く`);
