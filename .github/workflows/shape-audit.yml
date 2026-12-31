@@ -1,0 +1,30 @@
+# 作業用（dev・main には入れない）
+name: Shape audit
+on:
+  push:
+    branches: ['claude/audit-shape*']
+permissions:
+  contents: write
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 28
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y fonts-noto-cjk
+      - run: |
+          mkdir -p shout
+          export PLAYWRIGHT=playwright SHOT=$PWD/shout
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          SRV=$!; sleep 1
+          bash dev/tests/shape_run.sh || true
+          kill $SRV
+      - run: |
+          git config user.name audit && git config user.email audit@users.noreply.github.com
+          git checkout --orphan o && git rm -rq --cached . && git add -f shout && git commit -qm "shape ${GITHUB_SHA::7}"
+          git push -q -f origin "HEAD:refs/heads/claude/out-shape-${GITHUB_SHA::7}"
