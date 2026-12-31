@@ -1901,7 +1901,6 @@ App.PanelBoard = {
             const pb = this._pb;
             const btnMain = document.getElementById('btn-phase-main');
             if (!pb || !btnMain || this.currentStepId !== 2) return;
-            this.disarmCorrect(document.getElementById('console-btn-phase-main')); // 選ぶマス・解答者が変わったら「もう一度押す」はやり直し
             btnMain.classList.remove('action-ready');
             btnMain.classList.add('action-next');
             // 途中で終えるのは目立たせない（主役は盤の操作。前は金色の大きなボタンで、押したくなった 2026-12-20）
@@ -1923,9 +1922,9 @@ App.PanelBoard = {
                 btnMain.textContent = '残りの答えを見せる';
                 btnMain.onclick = () => { pb.revealAll = true; this.clearAnswerTimer(); this.pbPush(); this.renderPanelConsole(); };
             } else if (this.pbCanOpen()) {
-                // ほかの形式の「正解を表示」と同じ名前・同じ2回押し（host_studio.js correctEarly）
+                // ほかの形式の「正解を表示」と同じ名前・同じ確かめ（host_studio.js pressCorrect）
                 btnMain.textContent = this._correctLabel(App.Data.studioQuestions[App.State.currentQIndex]);
-                btnMain.onclick = () => this.pbOpen();
+                btnMain.onclick = this.asCorrect(() => this.pbOpen());
             } else {
                 btnMain.textContent = 'このパネルを終える';
                 btnMain.onclick = () => this.pbEnd();

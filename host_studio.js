@@ -517,19 +517,15 @@ App.Studio = {
         const pcBtn = document.getElementById('btn-phase-main');
         const mobBtn = document.getElementById('console-btn-phase-main');
         if (pcBtn && mobBtn) {
-            if (!mobBtn._armAt) mobBtn.textContent = pcBtn.textContent; // 「もう一度押すと…」の間は書きかえない（armCorrect）
+            mobBtn.textContent = pcBtn.textContent;
 
             // Sync onclick handler safely
             mobBtn.onclick = (e) => {
                 e.preventDefault();
                 // 段が変わった直後（0.4秒）の指の2度押しは受けない — 次の段のボタンを続けて押していた（2026-12-19 S3）
                 if (e && e.isTrusted && Date.now() - (this._stepAt || 0) < 400) return;
-                if (((e && e.isTrusted) || this._byHand) && pcBtn.textContent === this._correctLabel((App.Data.studioQuestions || [])[App.State.currentQIndex]) && this.correctEarly() && !this.armCorrect(mobBtn, `もう一度押すと${pcBtn.textContent}`)) return;
-                if (pcBtn.onclick) {
-                    pcBtn.onclick(e);
-                } else {
-                    pcBtn.click();
-                }
+                if (!pcBtn.onclick) { pcBtn.click(); return; }
+                this.pressCorrect(e, mobBtn, () => pcBtn.onclick);
             };
 
             // Sync visibility
@@ -551,6 +547,7 @@ App.Studio = {
             mobBtn.disabled = pcBtn.disabled;
             mobBtn.classList.toggle('is-off', !!pcBtn.disabled);
         }
+        this.checkAsk();
     },
 
     // 出題中で、まだ正解を出すには早いか（2026-12-31 持ち主「問題のすぐ後の正解もすぐ押してしまった」）
@@ -562,7 +559,7 @@ App.Studio = {
     },
     correctEarly: function () {
         if (this.currentStepId !== 2) return false;
-        if (this._pb) return true; // パネル: 選んだマスの正解を開ける時は、いつも2回押し
+        if (this._pb) return true; // パネル: 選んだマスの正解を開ける時は、いつも確かめる
         const st = (window.App.HostConsole && window.App.HostConsole._status) || {};
         if (st.step === 'closed') return false;
         const mode = (App.Data.currentConfig || {}).mode;
@@ -570,30 +567,29 @@ App.Studio = {
         if (mode === 'normal') return !(ps.length && ps.every(p => this._answered(p)));
         return mode === 'buzz' || !ps.some(p => p.lastResult === 'win' || p.lastResult === 'lose');
     },
-    // 正解は2回押して出す — 1回目は文字が変わるだけ、3秒で元に戻る。2回目なら true
-    armCorrect: function (btn, text) {
-        const now = Date.now();
-        if (btn._armAt) {
-            if (now - btn._armAt < 400) return false; // 指の2度押しは1回分
-            this.disarmCorrect(btn);
-            return true;
-        }
-        btn._armAt = now;
-        btn._armText = btn.textContent;
-        btn.style.minWidth = btn.offsetWidth + 'px'; // 文字が変わっても幅を変えない
-        btn.textContent = text;
-        btn.classList.add('is-armed');
-        btn._armTimer = setTimeout(() => this.disarmCorrect(btn), 3000);
-        return false;
+    // ---- 出題中に正解を出す時の確かめ（2026-12-31 持ち主「表示しますか？的なポップアップが出れば」）----
+    //   正解を出す動きには asCorrect で印を付ける。押す所（進行ボタン・先に正解を表示・パネルのマス・PCのキー・リハーサルの写し）は
+    //   どこも pressCorrect を通るので、確かめを出すかはここだけで決まる。自動の進行（司会者なし・スライドショー）は聞かない
+    asCorrect: function (fn) { fn.opensCorrect = true; return fn; },
+    // get … 今そのボタンに付いている動き（確かめている間に付け替わることがあるので、押すたびに読む）
+    pressCorrect: function (e, btn, get) {
+        const from = e && e.isTrusted ? btn : this._byHand; // _byHand … キー・写しから押した時の、そのボタン
+        const fn = get();
+        if (!from || !fn.opensCorrect || !this.correctEarly()) { fn(e); return; }
+        if (this._ask) return;
+        const pb = this._pb;
+        const now = () => [App.State.currentQIndex, this.currentStepId, this.buzzWinner || '', this._pb ? this._pb.sel : ''].join('|');
+        const was = now();
+        // 問題・場面・選んだマスが変わった、だれかが押して解答中になった、ボタンが別の物になった → もう聞かない
+        const ok = () => now() === was && this._pb === pb && !btn.classList.contains('hidden') && !!(get() || {}).opensCorrect;
+        const label = this._correctLabel((App.Data.studioQuestions || [])[App.State.currentQIndex]);
+        const ask = this._ask = { ok };
+        App.Dialog.confirm(`${label}しますか？`, { ok: `${label.split('を').pop()}する`, from, onOpen: (close) => { ask.close = close; } }).then(yes => {
+            this._ask = null;
+            if (yes && ok()) get()();
+        });
     },
-    disarmCorrect: function (btn) {
-        if (!btn || !btn._armAt) return;
-        clearTimeout(btn._armTimer);
-        btn._armAt = 0;
-        btn.textContent = btn._armText;
-        btn.style.minWidth = '';
-        btn.classList.remove('is-armed');
-    },
+    checkAsk: function () { if (this._ask && this._ask.close && !this._ask.ok()) this._ask.close(); },
 
     // 読込画面でホストが「ソロモード」を選んだ場合、セット側に保存されて
     // いる解答権を無視してこのセッション限定でソロ対戦に上書きする。
@@ -987,7 +983,7 @@ App.Studio = {
         // 出た直後の1.2秒は押しても何もしない（進行ボタンの続けての押し間違いで、先に正解が出ないように）
         if (onClick && btn.classList.contains('hidden')) btn._shownAt = Date.now();
         btn.classList.toggle('hidden', !onClick);
-        btn.onclick = onClick ? (e) => { e.preventDefault(); if (Date.now() - (btn._shownAt || 0) < 1200) return; if (e.isTrusted && this.correctEarly() && !this.armCorrect(btn, 'もう一度押す')) return; onClick(); } : null;
+        btn.onclick = onClick ? (e) => { e.preventDefault(); if (Date.now() - (btn._shownAt || 0) < 1200) return; this.pressCorrect(e, btn, () => onClick); } : null;
     },
 
     // 問題の順番をシャッフルするか — 読込画面で選んだ値があればそれ、
@@ -1261,7 +1257,6 @@ App.Studio = {
         }
         if (stepId === 4 || stepId === 5) this._settleFlow();
         this.currentStepId = stepId;
-        ['console-btn-phase-main', 'console-btn-open-answers'].forEach(id => this.disarmCorrect(document.getElementById(id)));
         this._hintAuto(stepId);
         // 順位予想のヒット＆ブロー「順番」: 今の番とこれまでの予想（rank_pick.js hostHb）
         setTimeout(() => { try { if (window.App.RankPick && window.App.RankPick.hostHb) { window.App.RankPick.hostHb(); window.App.RankPick.hostHbOrderSetup(); } } catch (e) { console.warn('hb turn', e); } }, 0); // 第1問の前は「答える順番を決める」も
@@ -1490,7 +1485,7 @@ App.Studio = {
                     btnMain.textContent = "正解を表示";
                     btnMain.classList.remove('action-ready');
                     btnMain.classList.add('action-next');
-                    btnMain.onclick = () => this.setStep(5); // Go to Answer
+                    btnMain.onclick = this.asCorrect(() => this.setStep(5)); // Go to Answer
 
                     syncBadge.textContent = "BUZZ OPEN";
                     syncBadge.style.background = "#e74c3c";
@@ -1517,7 +1512,7 @@ App.Studio = {
                     btnMain.textContent = "正解を表示";
                     btnMain.classList.remove('action-ready');
                     btnMain.classList.add('action-next');
-                    btnMain.onclick = () => this.setStep(5);
+                    btnMain.onclick = this.asCorrect(() => this.setStep(5));
 
                     if (isSolo) {
                         syncBadge.textContent = `チャレンジャー: ${turnPlayerName}`;
@@ -1564,10 +1559,10 @@ App.Studio = {
                     if (App.Data.currentConfig.mode === 'normal' && !q.isResHidden) {
                         btnMain.textContent = "解答オープン";
                         btnMain.onclick = () => this.setStep(4);
-                        this.setOpenAnswersButton(() => this.setStep(5), '先に正解を表示');
+                        this.setOpenAnswersButton(this.asCorrect(() => this.setStep(5)), '先に正解を表示');
                     } else {
                         btnMain.textContent = this._correctLabel(q);
-                        btnMain.onclick = () => this.setStep(5);
+                        btnMain.onclick = this.asCorrect(() => this.setStep(5));
                     }
 
                     btnMain.classList.remove('action-ready');
@@ -1629,13 +1624,13 @@ App.Studio = {
                     btnMain.textContent = this._correctLabel(q);
                     btnMain.classList.remove('action-next');
                     btnMain.classList.add('action-ready');
-                    btnMain.onclick = () => this.setStep(5);
+                    btnMain.onclick = this.asCorrect(() => this.setStep(5));
                 } else if (!this._correctShown && !q.isAnsHidden) {
                     // 早押し・順番・指名: 正解者を出したら、次は答えをモニターに出す（前は答えを出さずに次の問題へ進んでいた）
                     btnMain.textContent = "正解を表示";
                     btnMain.classList.remove('action-next');
                     btnMain.classList.add('action-ready');
-                    btnMain.onclick = () => this.setStep(5);
+                    btnMain.onclick = this.asCorrect(() => this.setStep(5));
                 } else if (this._wantScores(q)) {
                     btnMain.textContent = '得点を表示';
                     btnMain.classList.remove('action-next');
