@@ -1,0 +1,37 @@
+# 作業用（dev・main には入れない）: claude/audit-sheetcheck* に push すると シートと窓の画面を撮り、claude/out-sheetcheck-* に戻す
+name: sheetcheck
+on:
+  push:
+    branches: ['claude/audit-sheetcheck*']
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Playwright を入れる
+        run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: 撮る
+        run: |
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          sleep 1
+          mkdir -p dev/tests/out/sheetcheck
+          timeout 900 node dev/tests/sheetcheck.js > dev/tests/out/sheetcheck/log.txt 2>&1 || echo "EXIT $?" >> dev/tests/out/sheetcheck/log.txt
+          if ls dev/tests/sheetcheck_proto.* >/dev/null 2>&1; then PROTO=1 timeout 900 node dev/tests/sheetcheck.js >> dev/tests/out/sheetcheck/log.txt 2>&1 || true; fi
+          tail -40 dev/tests/out/sheetcheck/log.txt
+          node dev/tests/ui_guard.js >> dev/tests/out/sheetcheck/log.txt 2>&1 || true
+      - name: 撮った画面を戻す
+        if: always()
+        run: |
+          mkdir -p sheetout && cp -r dev/tests/out/sheetcheck/. sheetout/
+          git config user.name "sheetcheck" && git config user.email "sheetcheck@users.noreply.github.com"
+          git checkout --orphan "sheetout-${GITHUB_SHA::7}"
+          git rm -rq --cached . && git add sheetout && git commit -qm "sheetcheck ${GITHUB_SHA::7}"
+          git push -q origin "HEAD:refs/heads/claude/out-sheetcheck-${GITHUB_SHA::7}"
