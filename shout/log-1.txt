@@ -1,0 +1,11 @@
+形式 15
+free 早押しの手書き | タイトル・第○問・問題・正解者・正解
+card_game | タイトル・第○問・問題・カード・正解・セーフ
+free ソロ | タイトル・第○問・問題・正解
+card 発表なし | タイトル・第○問・問題・カード・正解
+NG free ソロ: 「タイトル」と同じ画面が本番に無い（違う所 turnIndex: 0 ⇔ undefined / turnOrder: ["s1","s2","s3","s4"] ⇔ undefined / turnOrderNames: ["さくら","けんた","みさき","ゆうた"] ⇔ undefined / soloLives: undefined ⇔ 3）
+NG free ソロ: 「第○問」と同じ画面が本番に無い（違う所 段ごと）
+NG free ソロ: 「問題」と同じ画面が本番に無い（違う所 段ごと）
+NG free ソロ: 「正解」と同じ画面が本番に無い（違う所 段ごと）
+NG free ソロ: 場面の並びが違う プレビュー standby → reveal_q_num → reveal_q → reveal_correct ／ 本番 standby
+scene match NG 5
