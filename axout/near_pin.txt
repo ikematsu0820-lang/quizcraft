@@ -1,0 +1,5 @@
+make 数字予想/normal/true/free_written exact=true | unit m | auto 赤井:lose 青木:lose 黄田:lose あなた:win | order あなた,青木,黄田,赤井 | pts 赤井:0 青木:0 黄田:0 あなた:3
+
+real	0m14.823s
+user	0m0.935s
+sys	0m0.369s
