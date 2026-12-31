@@ -1,0 +1,39 @@
+# 作業用（dev・main には入れない）: claude/audit-ax に push すると試験と写真を取り、claude/out-ax-* に戻す
+name: ax audit
+on:
+  push:
+    branches: ['claude/audit-ax*']
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Playwright を入れる
+        run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: 試験と写真
+        env:
+          PLAYWRIGHT: playwright
+        run: |
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          sleep 1; mkdir -p axout; rm -rf dev/tests/out; mkdir -p dev/tests/out
+          SHOT=1 timeout 600 node dev/tests/versus_rules.js > axout/versus.txt 2>&1 || echo "EXIT $?" >> axout/versus.txt
+          timeout 300 node dev/tests/ax_shots.js > axout/shots.txt 2>&1 || true
+          cp dev/tests/out/*.png axout/ || true
+          SM_ONLY= ; for t in rule_card near_pin near_rank near_reveal near_minus near_win judge_rules style_guard ui_guard; do (timeout 500 node dev/tests/$t.js > axout/t-$t.txt 2>&1; echo "EXIT $?" >> axout/t-$t.txt) & done; wait
+          (timeout 600 node dev/tests/scene_match.js > axout/t-scene_match.txt 2>&1; echo "EXIT $?" >> axout/t-scene_match.txt)
+          tail -n 5 axout/*.txt
+      - name: 戻す
+        if: always()
+        run: |
+          git config user.name "ax-audit" && git config user.email "ax-audit@users.noreply.github.com"
+          git checkout --orphan "axout-${GITHUB_SHA::7}"
+          git rm -rq --cached . && git add -f axout && git commit -qm "ax audit ${GITHUB_SHA::7}"
+          git push -q origin "HEAD:refs/heads/claude/out-ax-${GITHUB_SHA::7}"
