@@ -2018,6 +2018,7 @@ window.App.Creator = {
     },
     renumberNumGame: function (list) {
         list.querySelectorAll('.ng-row .ng-no').forEach((el, i) => { el.textContent = i + 1; });
+        document.querySelectorAll('.grid-layout-btn').forEach(b => b._sync && b._sync()); // 「項目の配置」の数も今の札の数に
     },
     // 入力済みの項目（項目名が空の行は飛ばす）。keepEmpty はプレビュー用に空欄も残す
     readNumGameItems: function (keepEmpty) {

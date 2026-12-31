@@ -2426,15 +2426,10 @@ window.App.Viewer = {
             if (q.c) {
                 const rows = parseInt(d.gridRows) || 0;
                 const cols = parseInt(d.gridCols) || 0;
-                // 配置が自動で選択肢が5つ以上なら2列に（縦に並べると画面からはみ出す）
-                //   予想（競馬）の候補が7つ以上の時も2列、13以上は3列（前は10頭で行が縮み、文字の下半分が切れた 2026-12-28 持ち主）
-                const rpMany = q.type === 'sort' && !!q.rp && q.rp !== 'hb' && !isRow && q.c.length > 6;
-                const autoTwo = !(rows > 0 && cols > 0) && ((q.type === 'choice' && !q.ox && !isRow && q.c.length > 4) || rpMany);
-                const autoCols = rpMany && q.c.length > 12 ? 3 : 2;
-                // 写真のある択一・並べ替えは選択肢を2列にして、写真に高さを回す（縦×横を決めている時はその通り — 2026-12-30 持ち主）
-                const photoTwo = photoQ && !autoTwo && !(rows > 0 && cols > 0) && q.c.length > 1 && ((q.type === 'choice' && !q.ox) || (q.type === 'sort' && !q.rp));
+                // 配置を決めていない時の列は host_core.js StageCols（作る画面の「縦×横」の数字と同じ決まり。選択肢の画像の並びは item_image.js）
+                const autoN = rows > 0 && cols > 0 || q.ox ? 0 : App.StageCols(q, { noImg: true });
                 const gridStyle = (rows > 0 && cols > 0) ? `display:grid; grid-template-columns: repeat(${cols}, 1fr); gap:2vh;`
-                    : autoTwo || photoTwo ? `display:grid; grid-template-columns: repeat(${photoTwo ? 2 : autoCols}, minmax(0, 1fr)); gap:2vh;` : '';
+                    : autoN > 1 ? `display:grid; grid-template-columns: repeat(${autoN}, minmax(0, 1fr)); gap:2vh;` : '';
                 const cAreaStyle = isRow ? `width:${92 - rowQW}vw; box-sizing:border-box;` : '';
                 // 〇×形式: ○ を左半分、× を右半分に大きく
                 const isOx = !!q.ox && q.type === 'choice';
@@ -2870,7 +2865,7 @@ window.App.Viewer = {
         // 見た目の「項目の配置」（行数×列数）があればそれで、なければ数に合わせて
         const gd = q.design || {};
         const gRows = parseInt(gd.gridRows) || 0, gCols = parseInt(gd.gridCols) || 0;
-        const cols = (gRows > 0 && gCols > 0) ? gCols : items.length > 60 ? 8 : items.length > 30 ? 6 : items.length > 12 ? 5 : 4;
+        const cols = (gRows > 0 && gCols > 0) ? gCols : App.NgCols(items.length);
         const rows = Math.max(gCols ? gRows : 0, Math.ceil(items.length / cols)) || 1;
         // 札の字は札の大きさに合わせる（前は札が大きくても 2.2vh のままで、6枚の盤では豆粒だった 2026-12-26 小さなモニター）
         //   舞台の高さ=100 の単位で見積もる（幅は 177.8）。名前は一番長い名前に合わせて全部の札でそろえる

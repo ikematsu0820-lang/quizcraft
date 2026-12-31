@@ -28,7 +28,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   const tap = async (p, sel, n = 0) => { await p.locator(sel).nth(n).tap(); await p.waitForTimeout(120); };
   const size = (p, r, c) => p.evaluate(([r, c]) => { const x = document.getElementById('pbg-rows'), y = document.getElementById('pbg-cols'); x.value = r; y.value = c; y.dispatchEvent(new Event('change')); }, [r, c]);
   const at = (p) => p.evaluate(() => { const o = document.querySelector('#pc-ov:not(.sh-out)'); if (!o) return 'なし'; const a = document.activeElement; return `${o.querySelector('.pc-faces .on').textContent}${o.querySelector('.pc-head b').textContent}${a.matches('#pc-ov textarea.on') ? '' : '・欄の外'}`; });
-  const saved = (p) => p.evaluate(() => App.Creator._readFormDataForPreview().panels.map(x => [x.label, x.pq, x.answer, x.pts].map(v => v ?? '').join('/')).join(' '));
+  const saved = (p) => p.evaluate(() => App.Creator._readFormDataForPreview().panels.filter(x => !x.blank).map(x => [x.label, x.pq, x.answer, x.pts].map(v => v ?? '').join('/')).join(' '));
 
   // ---------- 形を替えても動かない ----------
   let p = await open(390, 844);
@@ -65,11 +65,10 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await p.evaluate(() => App.NumPad.close(false)); await p.waitForTimeout(300);
   await tap(p, '.pc-done');
   ng(np === '2・数字の盤' && (await saved(p)).startsWith('h1/q1/a1/5 h2/q2/a2/ '), `点 ${np} ${await saved(p)}`);
-  // 自動の盤: ＋で足して、そこに書く
-  await size(p, '', ''); await p.waitForTimeout(400);
-  await tap(p, '.pbg-size .pbg-addout'); await p.waitForTimeout(300);
-  const added = await p.evaluate(() => document.querySelectorAll('#pb-list .pb-row').length);
-  ng(added === 4, `＋ ${added}`);
+  // マス数の ＋ で1マス増える（1×3 → 4マス。盤の下の「＋」はやめた 2026-12-31 持ち主）
+  await tap(p, '.pbg-size-f:last-child .rp-step', 1); await p.waitForTimeout(300);
+  const added = await p.evaluate(() => `${document.querySelectorAll('#pb-list .pb-row').length} ${['rows', 'cols', 'n'].map(k => document.getElementById('pbg-' + k).value)}`);
+  ng(added === '4 2,3,4', `＋ ${added}`);
   await p.context().close();
 
   // ---------- 1対多: 正解から書く・キーボードが出ても盤が全部見える ----------
