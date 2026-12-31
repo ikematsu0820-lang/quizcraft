@@ -1,0 +1,45 @@
+形式 15
+assoc_group | タイトル・第○問・問題・ヒント・正解
+panel_quiz | タイトル・第○問・パネル・問題・正解・残りの答え
+card_sum | タイトル・第○問・問題・カード・結果
+slideshow | タイトル・第○問・問題・解答・正解
+free 指名 | タイトル・第○問・問題・正解
+choice 得点の画面も | タイトル・第○問・問題・解答・正解・得点
+panel ジャンル 問題文なし | タイトル・第○問・パネル・正解・残りの答え
+panel 1対1 早押し | タイトル・第○問・パネル・問題・正解・残りの答え
+slideshow 正解の発表なし | タイトル・第○問・問題
+賭ける | タイトル・第○問・問題・正解
+rank 下から1つずつ | タイトル・第○問・問題・解答・4位以下・3位・2位・1位
+NG panel_quiz: 「正解」の正解した人が違う（s1 ⇔ ）
+NG panel_quiz: 「残りの答え」の正解した人が違う（s1 ⇔ ）
+NG card_sum: 「タイトル」と同じ画面が本番に無い（違う所 step: "standby" ⇔ "reveal_q_num"）
+NG card_sum: 「第○問」と同じ画面が本番に無い（違う所 step: "reveal_q_num" ⇔ "standby"）
+NG card_sum: 「問題」と同じ画面が本番に無い（違う所 step: "numgame" ⇔ "standby"）
+NG card_sum: 「カード」と同じ画面が本番に無い（違う所 step: "numgame" ⇔ "standby"）
+NG card_sum: 「結果」と同じ画面が本番に無い（違う所 step: "numgame" ⇔ "standby"）
+NG free 指名: 「正解」と同じ画面が本番に無い（違う所 step: "reveal_correct" ⇔ "reveal_q"）
+NG panel 1対1 早押し: 「問題」と同じ画面が本番に無い（違う所 buzzOrder: undefined ⇔ ["s1"]）
+NG panel 1対1 早押し: 「正解」と同じ画面が本番に無い（違う所 pb: {"last":{"idx":0,"name":"さくら","ok":true,"pid":"s1","pts":1},"owners":[{"c":"#3b82f6","n":1,"name":"さくら","u":"点"}],"panelQ":true,"panels":[{"answer":"まぐろ","by":"さくら","c":"#3b82f6","label":"鮪","r":"ok"},{"label":"鰯"},{"label":"鯖"},{"label":"鯛"}],"seq":1,"theme":"魚の漢字"} ⇔ {"panelQ":true,"panels":[{"label":"鮪"},{"label":"鰯"},{"label":"鯖"},{"label":"鯛"}],"seq":0,"theme":"魚の漢字"}）
+NG panel 1対1 早押し: 「残りの答え」と同じ画面が本番に無い（違う所 buzzOrder: undefined ⇔ ["s1"]）
+NG panel ジャンル 問題文なし: 「正解」の正解した人が違う（s1 ⇔ ）
+NG panel ジャンル 問題文なし: 「残りの答え」の正解した人が違う（s1 ⇔ ）
+NG 賭ける: 「正解」と同じ画面が本番に無い（違う所 step: "reveal_correct" ⇔ "answering"）
+scene match NG 14
+important: 1670（上限 1670）
+sizeOff: 89（上限 89）
+heavy: 104（上限 104）
+universal: 9（上限 9）
+sheetOnly: 0（上限 0）
+popup: 0（上限 0）
+emoji: 0（上限 0）
+oldWord: 0（上限 0）
+please: 38（上限 38）
+can: 2（上限 2）
+polite: 46（上限 46）
+long: 19（上限 20）
+lineBtn: 59（上限 59）
+dashed: 10（上限 10）
+leftLine: 0（上限 0）
+grad: 64（上限 64）
+dupSel: 96（上限 96）
+減った。node dev/tests/ui_guard.js --write で上限を下げる
