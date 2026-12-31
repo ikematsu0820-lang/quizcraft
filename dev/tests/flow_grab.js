@@ -182,7 +182,9 @@ const GRAB = { ...BASE, flowBy: 'grab', flowLoss: 5 };
   for (const mob of [true, false]) {
     const at = mob ? 'スマホ' : 'PC', p = await page(mob ? { width: 390, height: 844 } : { width: 1280, height: 800 }, mob);
     await p.evaluate(() => { App.State.currentShowId = 'S'; App.Ui.showView(App.Ui.views.selectType); document.querySelector('#select-type-view .type-select-card[data-type="slide_flow"]').click(); }); await sleep(900);
-    if (mob) { await p.evaluate(() => App.CreatorMobile.openSheet('rules', 'format')); await sleep(600); }
+    // スマホはルールのシート、PCは右の欄の見出しを開く
+    const rules = async () => { await p.evaluate((mob) => { if (mob) return App.CreatorMobile.openSheet('rules', 'format'); document.querySelectorAll('#creator-inline-rules .rp-sec-head[aria-expanded="false"]').forEach(x => x.click()); }, mob); await sleep(600); };
+    await rules();
     const val = (n, v) => p.evaluate(([n, v]) => { const x = document.querySelector(`#creator-inline-rules [data-rp="${n}"][data-val="${v}"]`); if (!x || !x.getClientRects().length) return false; x.click(); return true; }, [n, v]);
     const box = () => p.evaluate(() => ['flowby', 'flowhide'].flatMap(n => [...document.querySelectorAll(`#creator-inline-rules [data-rp="${n}"]`)].map(x => { const r = x.getBoundingClientRect(); return [r.left, r.top, r.width].map(Math.round).join(); })));
     const conf = () => p.evaluate(() => { const c = App.Data.currentConfig; return [c.flowBy || '', c.flowLoss ?? '', !!c.flowHide]; });
@@ -199,6 +201,7 @@ const GRAB = { ...BASE, flowBy: 'grab', flowLoss: 5 };
     await p.evaluate(() => {
       const bulk = document.getElementById('creator-bulk-input');
       bulk.value = '3色の国旗は？\n日本\n*フランス\nスイス\n*イタリア';
+      bulk.dispatchEvent(new Event('input', { bubbles: true }));
       document.getElementById('creator-bulk-add-btn').click();
     }); await sleep(700);
     const saved = await p.evaluate(() => JSON.parse(JSON.stringify({ title: 'T', config: App.Data.currentConfig, questions: App.Data.createdQuestions.map(q => App.CreatorMobile.dress(q)) })));
@@ -207,7 +210,7 @@ const GRAB = { ...BASE, flowBy: 'grab', flowLoss: 5 };
     same(`${at} 開き直し`, await conf(), ['grab', 1, true]);
     same(`${at} 開いただけで変わらない`, await p.evaluate(() => App.Creator.hasUnsavedWork()), false);
     // 全員に戻すと、早い者勝ちの印は残らない
-    if (mob) { await p.evaluate(() => App.CreatorMobile.openSheet('rules', 'format')); await sleep(600); }
+    await rules();
     await val('flowby', 'all'); await val('flowhide', 'show'); await sleep(200);
     same(`${at} 全員に戻す`, (await conf()).filter((x, i) => i !== 1), ['', false]);
     await p.context().close();

@@ -127,7 +127,9 @@ App.MonitorStage = {
         if (t === 'choice') {
             const n = (q.c || []).length || 1;
             const ok = Number(Array.isArray(q.correct) ? q.correct[0] : (q.correctIndex !== undefined ? q.correctIndex : q.correct)) || 0;
-            return [ok, (ok + 1) % n, ok, (ok + 2) % n];
+            const right = q.multiCorrect ? App.RuleEngine.flowCorrects(q) : [ok]; // 正解が2枚以上の時も、外す人は本当に外す
+            const miss = Array.from({ length: n - 1 }, (_, k) => (ok + k + 1) % n).filter(k => !right.includes(k));
+            return [ok, miss[0] ?? ok, ok, miss[1] ?? ok];
         }
         if (t === 'sort') {
             const ok = String(q.correct || '');
