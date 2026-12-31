@@ -868,7 +868,7 @@ html body :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-mai
     :is(#creator-back-btn, #cp-pick, .cp-empty-add, .cp-tab, .creator-rules-subtab-btn, .design-subtab-btn,
         .ds-pick, .ds-seg button, .rp-pick, .rp-tile, .rp-step, #creator-options-extra summary, #creator-set-title, .seg-ctl button, .pb-del,
         #dash-new-set, #dash-new-folder, #dash-sort button, #dash-folder-bar button, .dash-folder, .dash-list-item, .snd-tab, .snd-row-main,
-        .hc-btn, .hl-code, #host-lobby .hl-seg button, .qd-btn.qd-li, .qd-pick .qd-plain, .qd-col .qd-cancel, .pbg-cell):not(:disabled, .on, .cp-tab-on, [aria-checked="true"]):hover {
+        .hc-btn, .hc-pts-who button, .hl-code, #host-lobby .hl-seg button, .qd-btn.qd-li, .qd-pick .qd-plain, .qd-col .qd-cancel, .pbg-cell):not(:disabled, .on, .cp-tab-on, [aria-checked="true"]):hover {
         background-color: var(--qc-hover); border-radius: var(--r-ctl, 8px); transition: background-color 0.12s, color 0.12s;
     }
     /*   灰色の文字は1段明るく（金の文字は金のまま） */
@@ -876,12 +876,12 @@ html body :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-mai
     :is(#creator-back-btn, #cp-pick, .cp-tab, .creator-rules-subtab-btn, .design-subtab-btn, .ds-seg button, .rp-tile, .rp-step, .seg-ctl button, .snd-tab, #dash-sort button):not(:disabled, .on, .cp-tab-on, [aria-checked="true"]):hover { color: var(--qc-text); }
     :is(#creator-view, #host-control-view) :is(.creator-rules-subtab-btn, #creator-set-title, .pb-del, .cp-tab):not(.on, .cp-tab-on):hover { box-shadow: 0 0 0 4px var(--qc-hover); }
     /*   右の欄の見出し（テーマ〜演出）は、欄の形の指定（下の .ds-acc .ds-tabs）より強く */
-    #creator-view.cp-on #cp-right .ds-acc .ds-tabs .design-subtab-btn:not(.on):hover { background: var(--qc-hover); color: var(--qc-text); }
+    #creator-view.cp-on #cp-right :is(.ds-acc .ds-tabs .design-subtab-btn, .rp-sec-head):hover { background: var(--qc-hover); color: var(--qc-text); }
     /*   場面の切り替えは色を JS が直に書くので、変数で渡す（host_creator.js renderPreviewSlideTabs） */
     #creator-view #creator-preview-slide-tabs button:not(.on):hover { --slide-bg: var(--qc-hover); --slide-c: var(--qc-text); }
     :is(#host-main-menu-view, #public-sets-view, #sound-library-view, #creator-view, #host-control-view, #ps-overlay, .qd-ov)
     :is(.qc-row-btn, #public-set-sort button, .ps-opt, .qimg-add, #choice-add-btn, .pbg-addout, .cimg-btn, #pb-paste-btn,
-        .hl-back, .hl-share, .hl-guide-link, #console-participants-toggle, #hc-more, #hc-back, .snd-play, .desk-row, #hc-judge button, #design-subtab-body button, .qd-ov:not(.qd-pick) .qd-plain, .qd-btns:not(.qd-col) > .qd-cancel):not(:disabled, .on, [aria-pressed="true"]):hover { filter: brightness(1.25); }
+        .hl-back, .hl-share, .hl-guide-link, #console-participants-toggle, #hc-more, #hc-back, .snd-play, .desk-row, #hc-judge button, .hc-pts-val button, #design-subtab-body button, .qd-ov:not(.qd-pick) .qd-plain, .qd-btns:not(.qd-col) > .qd-cancel):not(:disabled, .on, [aria-pressed="true"]):hover { filter: brightness(1.25); }
 }
 
 /* ルール設定の画面の見出し */
@@ -1107,32 +1107,85 @@ html:has(body.cs-on), body.cs-on { overscroll-behavior-y: none; }
     #creator-view.cp-on:not(.cp-design) #creator-choices-list { --cl-gap: 8px; }
     #creator-view.cp-on:not(.cp-design) :is(.row-frame, .choice-frame) { border-radius: 8px; }
 
-    /* 右のデザイン: 2段目は縦に開く見出し、3段目（問題文・選択肢・全体背景）は見出しつきの区切り。1行は3つまで */
-    #creator-view.cp-on #cp-right .ds-acc .ds-tabs { display: flex; flex-direction: column; gap: 2px; padding: 0; margin: 0; background: transparent; }
-    #creator-view.cp-on #cp-right .ds-acc .ds-tabs .design-subtab-btn { --stab-h: 40px; --stab-pad: 0 12px; justify-content: flex-start; position: relative; display: flex; align-items: center; justify-content: flex-start; height: 40px; padding: 0 12px; border-radius: 8px; background: transparent; color: #c9c9cf; text-align: left; }
-    #creator-view.cp-on #cp-right .ds-acc .ds-tabs .design-subtab-btn::after { content: ""; position: absolute; right: 14px; top: 50%; width: 7px; height: 7px; margin-top: -5px; border-right: 1.5px solid #8b8b95; border-bottom: 1.5px solid #8b8b95; transform: rotate(45deg); transition: transform 0.15s; }
-    #creator-view.cp-on #cp-right .ds-acc .ds-tabs .design-subtab-btn.on:not(.ds-closed) { background: #222228; color: #fff; }
-    #creator-view.cp-on #cp-right .ds-acc .ds-tabs .design-subtab-btn.on:not(.ds-closed)::after { transform: rotate(-135deg); margin-top: -1px; }
-    /* 開いた中は、名前を左・操作を右の1行（ルールのタブ・スマホと同じ形。左の端は見出しの字とそろえる 2026-12-29 持ち主）
-     *   部品は 色の四角・横の切り替え・今の値と ›・スイッチ。選んだ印は白い字（金にしない） — host_design.js dsRow */
-    #creator-view.cp-on #cp-right .ds-acc #design-subtab-body { padding: 8px 12px 16px; width: 100%; min-width: 0; box-sizing: border-box; } /* 長い音の名前で欄が広がらないように（縦の flex の子は中身の幅まで広がる 2026-12-29） */
-    #creator-view.cp-on #cp-right .ds-sec + .ds-sec { margin-top: 20px; }
-    #creator-view.cp-on #cp-right :is(.ds-sec-h, .ds-ihead) { margin: 0 0 6px; color: var(--qc-text, #e5e5e8); font-size: var(--fs-sm); }
-    #creator-view.cp-on #cp-right .ds-row + .ds-ihead { margin-top: 12px; }
-    #creator-view.cp-on #cp-right div:has(> .ds-row) { flex-wrap: wrap; }
-    #creator-view.cp-on #cp-right .ds-row { flex: 1 1 100%; display: flex; align-items: center; gap: 10px; min-height: 36px; --btn-minh: 28px; }
-    #creator-view.cp-on #cp-right .ds-row + .ds-row { margin-top: 2px; }
-    #creator-view.cp-on #cp-right :is(.ds-row-l, #ds-reveal .rp-row-label) { flex: 0 0 6em; color: var(--qc-sub, #8b8b95); font-size: var(--fs-sm); white-space: nowrap; }
-    #creator-view.cp-on #cp-right .ds-row-c { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 6px; }
-    #creator-view.cp-on #cp-right .ds-row .ds-seg button:has(> svg) { padding: 0 6px; }
-    #creator-view.cp-on #cp-right .ds-row-in { flex: 1 1 auto; min-width: 0; height: 32px; padding: 0 8px; background: var(--qc-s2, #222228); border: none; border-radius: 6px; color: var(--qc-text, #fff); font-size: var(--fs-sm); }
-    #creator-view.cp-on #cp-right .ds-pick { display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 4px; background: none; border: none; color: var(--qc-text, #e5e5e8); font-size: var(--fs-sm); cursor: pointer; }
-    #creator-view.cp-on #cp-right .ds-pick svg { flex: none; color: var(--qc-sub, #8b8b95); }
-    #creator-view.cp-on #cp-right #ds-reveal .rp-row { margin: 0 0 2px; min-height: 36px; gap: 10px; }
-    #creator-view.cp-on #cp-right #ds-reveal .rv-flag { width: 100%; }
-    #creator-view.cp-on #cp-right .ds-sec-look .csp-head { padding: 0; margin: 12px 0 6px; color: var(--qc-sub, #8b8b95); }
-    #creator-view.cp-on #cp-right .ds-seg.cs-seg:not(.cs-grid):has(> button:nth-child(4)) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    #creator-view.cp-on #cp-right { --ds-sw-bd: 1px solid rgba(255, 255, 255, 0.08); --ds-bd: none; --ds-btn-bg: #222228; --ds-on-bg: #2c2c33; --ds-on-c: #fff; }
+    /* 右の欄（デザイン・ルール）— 2026-12-31 持ち主「B 薄い面で分ける」「🔽みたいなので、縮めておいて」
+     *   見出しは▾で開け閉め（最初は全部たたむ）、中身はまとまりごとに薄い面。開閉の中に開閉は作らない
+     *   行はどれも高さ40px・名前を左・操作は右の端。部品は 横の切り替え・今の値と ›・−数＋・スイッチ・色 の高さ28px
+     *   選んだ印は白い字と少し明るい地（金にしない）。「なし」の値は控えめに、入れた値だけ白く */
+    #creator-view.cp-on #cp-right {
+        --px-track: rgba(0, 0, 0, 0.28); --px-on: rgba(255, 255, 255, 0.15);
+        --ds-sw-bd: 1px solid rgba(255, 255, 255, 0.08); --ds-bd: none; --ds-btn-bg: #222228; --ds-on-bg: var(--px-on); --ds-on-c: #fff;
+        --px-card: var(--qc-s2); --ds-chip-bg: var(--px-track); --ds-chip-p: 5px 2px;
+    }
+    #creator-view.cp-on #cp-right .cp-tabs { margin-bottom: 8px; padding: 0 10px; box-shadow: none; }
+    #creator-view.cp-on #cp-right .cp-tab { font-size: var(--fs-md); }
+    /*   見出し（デザインの6つ・ルールの見出し） */
+    #creator-view.cp-on #cp-right .ds-acc .ds-tabs { display: flex; flex-direction: column; gap: 0; padding: 0; margin: 0; background: transparent; }
+    #creator-view.cp-on #cp-right .ds-acc .ds-tabs .design-subtab-btn { --stab-h: 40px; --stab-pad: 0 12px; justify-content: flex-start; }
+    #creator-view.cp-on #cp-right :is(.ds-acc .ds-tabs .design-subtab-btn, .rp-sec-head) { position: relative; display: flex; align-items: center; width: 100%; height: 40px; margin: 0; padding: 0 12px; border: none; border-radius: 8px; background: transparent; color: #c9c9cf; font-size: var(--fs-sm); font-weight: 400; text-align: left; cursor: pointer; }
+    #creator-view.cp-on #cp-right :is(.ds-acc .ds-tabs .design-subtab-btn, .rp-sec-head)::after { content: ""; position: absolute; right: 15px; top: 50%; width: 6px; height: 6px; margin-top: -5px; border-right: 1.5px solid #8b8b95; border-bottom: 1.5px solid #8b8b95; transform: rotate(45deg); }
+    #creator-view.cp-on #cp-right :is(.ds-acc .ds-tabs .design-subtab-btn.on:not(.ds-closed), .rp-sec-head[aria-expanded="true"]) { color: #fff; font-weight: 500; }
+    #creator-view.cp-on #cp-right :is(.ds-acc .ds-tabs .design-subtab-btn.on:not(.ds-closed), .rp-sec-head[aria-expanded="true"])::after { transform: rotate(-135deg); margin-top: -1px; }
+    #creator-view.cp-on #cp-right .rp-shut > .rp-card { display: none; }
+    /*   面と、面の上・中の小さな見出し */
+    #creator-view.cp-on #cp-right .ds-acc #design-subtab-body { padding: 0 0 12px; width: 100%; min-width: 0; box-sizing: border-box; } /* 長い音の名前で欄が広がらないように（縦の flex の子は中身の幅まで広がる 2026-12-29） */
+    #creator-view.cp-on #cp-right :is(.ds-card, .rp-card) { padding: 4px 12px; border-radius: 8px; background: var(--px-card); box-sizing: border-box; --btn-minh: 28px; --qc-s2: var(--px-track); --qc-bg: var(--px-track); } /* 面の中の欄・ボタンは一段沈めた地 */
+    #creator-view.cp-on #cp-right .rp-card { margin-bottom: 12px; }
+    #creator-view.cp-on #cp-right .rp-adv-in { margin: 0; }
+    #creator-view.cp-on #cp-right :is(.ds-sec-h, .ds-h, .snd-group) { margin: 14px 0 6px; padding: 0 12px; color: var(--qc-sub); --fs-sm: var(--fs-xs); font-size: var(--fs-xs); font-weight: 400; }
+    #creator-view.cp-on #cp-right #design-subtab-body > :first-child :is(.ds-sec-h, .snd-group:first-child) { margin-top: 0; }
+    #creator-view.cp-on #cp-right .ds-card :is(.ds-h, .ds-ihead, .csp-head, .rp-head) { margin: 10px 0 6px; padding: 0; color: var(--qc-sub); --fs-sm: var(--fs-xs); font-size: var(--fs-xs); font-weight: 400; }
+    /*   行 */
+    #creator-view.cp-on #cp-right :is(.ds-card, .rp-card) { --ds-flag-c: var(--qc-sub); }
+    #creator-view.cp-on #cp-right div:has(> .ds-row, > label > input[type="checkbox"]) { --ds-g: 0; --ds-mt: 0; --ds-mb: 0; flex-wrap: wrap; gap: 0; margin: 0; }
+    #creator-view.cp-on #cp-right .ds-row { --ds-g: initial; --ds-mt: initial; --ds-mb: initial; }
+    #creator-view.cp-on #cp-right :is(.ds-row, .rp-row) { flex: 1 1 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; margin: 0; }
+    #creator-view.cp-on #cp-right :is(.ds-row-l, .rp-row-label) { flex: 0 1 auto; color: var(--qc-sub); font-size: var(--fs-sm); white-space: nowrap; }
+    #creator-view.cp-on #cp-right :is(.ds-row-c, .rp-row-body) { flex: 0 1 auto; min-width: 0; margin-left: auto; display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
+    #creator-view.cp-on #cp-right :is(.ds-card, .rp-card) label:has(> input[type="checkbox"]) { flex-direction: row-reverse; justify-content: space-between; width: 100%; min-height: 40px; margin: 0; padding: 0; box-sizing: border-box; color: var(--qc-sub); font-size: var(--fs-sm); }
+    #creator-view.cp-on #cp-right :is(.ds-card, .rp-card) div:has(> label > input[type="checkbox"]) { gap: 0; margin: 0; }
+    /*   横の切り替え */
+    #creator-view.cp-on #cp-right :is(.ds-seg, .rp-tiles.rp-seg) { display: inline-flex; flex: 0 0 auto; gap: 0; padding: 2px; border-radius: 6px; background: var(--px-track); --btn-minh: 24px; --rf-accent-soft: var(--px-on); }
+    #creator-view.cp-on #cp-right :is(.ds-seg button, .rp-tiles.rp-seg .rp-tile) { flex: 0 0 auto; min-width: 28px; min-height: 24px; height: 24px; padding: 0 9px; color: var(--qc-sub); font-size: var(--fs-sm); white-space: nowrap; }
+    #creator-view.cp-on #cp-right .rp-tiles.rp-seg .rp-tile-label { white-space: nowrap; }
+    #creator-view.cp-on #cp-right :is(.ds-seg button.on, .rp-tiles.rp-seg .rp-tile.on) { background: var(--px-on); color: #fff; }
+    #creator-view.cp-on #cp-right .ds-seg button:has(> svg) { padding: 0 6px; }
+    /*   4つより多い物（形・見せ方・書体・演出）は、同じ部品を3列に */
+    #creator-view.cp-on #cp-right .ds-seg.cs-seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; margin-bottom: 6px; }
+    #creator-view.cp-on #cp-right .ds-seg.cs-seg button { height: 28px; padding: 0 2px; }
+    /*   今の値と › */
+    #creator-view.cp-on #cp-right :is(.ds-pick, .rp-pick) { width: auto; display: flex; align-items: center; justify-content: flex-end; gap: 4px; height: 28px; min-height: 28px; margin-right: -6px; padding: 0 3px 0 6px; background: none; border: none; color: var(--qc-text); font-size: var(--fs-sm); white-space: nowrap; cursor: pointer; }
+    #creator-view.cp-on #cp-right :is(.ds-pick, .rp-pick).is-none { color: var(--qc-sub); }
+    #creator-view.cp-on #cp-right :is(.ds-pick, .rp-pick) svg { flex: none; color: var(--qc-sub); }
+    /*   −数＋（単位は箱の中） */
+    #creator-view.cp-on #cp-right .rp-num-box { --qc-bg: transparent; --rp-num-h: 28px; --rp-step-w: 28px; --rp-in-w: 32px; --rp-num-fs: var(--fs-sm); --rp-num-ff: inherit; --rp-num-ta: right; align-items: center; min-width: 116px; background: var(--px-track); border-radius: 6px; box-shadow: none; }
+    #creator-view.cp-on #cp-right .rp-num-box input { flex: 1 0 auto; }
+    #creator-view.cp-on #cp-right .rp-num-box input:placeholder-shown { --rp-in-w: 60px; --rp-num-ta: center; }
+    #creator-view.cp-on #cp-right .rp-num-box input::placeholder { color: var(--qc-sub); opacity: 1; }
+    #creator-view.cp-on #cp-right .rp-num-box .rp-num-unit { flex: 1 0 auto; min-width: 28px; }
+    /*   色・字の欄・ヒントの点・順位の表 */
+    #creator-view.cp-on #cp-right .ds-chip { --btn-minh: 20px; flex: 0 0 34px; width: 34px; height: 20px; min-height: 20px; }
+    #creator-view.cp-on #cp-right .ds-row-in { flex: 1 1 auto; min-width: 0; height: 28px; padding: 0 8px; background: var(--px-track); border: none; border-radius: 6px; color: var(--qc-text); font-size: var(--fs-sm); }
+    #creator-view.cp-on #cp-right .rp-row-body:has(> input[type="text"]) { flex: 0 0 140px; }
+    #creator-view.cp-on #cp-right .rp-row-body > input[type="text"] { height: 28px; min-height: 28px; border-radius: 6px; }
+    #creator-view.cp-on #cp-right .cfg-hint-row { min-height: 36px; gap: 6px; margin: 0; }
+    #creator-view.cp-on #cp-right .cfg-hint-lbl { flex: 1 1 auto; }
+    #creator-view.cp-on #cp-right .cfg-tap { font-size: var(--fs-sm); }
+    #creator-view.cp-on #cp-right .rp-ranks { justify-items: end; }
+    #creator-view.cp-on #cp-right .rp-result { margin: 0 0 8px; }
+    #creator-view.cp-on #cp-right .rv-flag { width: 100%; }
+    #creator-view.cp-on #cp-right .ds-split-h { margin-top: 10px; }
+    /*   サウンド */
+    #creator-view.cp-on #cp-right .snd-list { gap: 0; padding: 0; }
+    #creator-view.cp-on #cp-right .snd-row { min-height: 40px; padding: 0; background: none; }
+    #creator-view.cp-on #cp-right .snd-row-main { height: 40px; padding: 0; }
+    #creator-view.cp-on #cp-right .snd-scene { flex: 1 1 auto; width: auto; }
+    #creator-view.cp-on #cp-right .snd-where { order: 1; }
+    #creator-view.cp-on #cp-right .snd-name { order: 2; flex: 0 1 auto; }
+    #creator-view.cp-on #cp-right :is(.snd-play, .snd-play-gap) { width: 28px; height: 28px; }
+    #creator-view.cp-on #cp-right .snd-play { background: var(--px-track); }
+    #creator-view.cp-on #cp-right .snd-set-head { padding: 0 12px; }
+    #creator-view.cp-on #cp-right .snd-set-head:not(:has(.snd-reset)) { display: none; } /* 何も変えていない時は、場面の行だけで分かる */
+    #creator-view.cp-on #cp-right #design-subtab-body > .snd-vols { margin-top: 12px; padding: 4px 12px; border-radius: 8px; background: var(--px-card); }
 
     /* 右は デザイン・ルールだけ。問題ごとの設定（シャッフル・解説など）とまとめ作成は中央の下 */
     #creator-view.cp-on .cp-bulk-hide { display: none; }
@@ -1164,11 +1217,8 @@ html:has(body.cs-on), body.cs-on { overscroll-behavior-y: none; }
         --r-ctl: 4px; --rf-accent-soft: #34343c; --sw-inset: transparent; --sw-led: transparent; --sw-led-glow: transparent;
     }
     /* タブはどれも塗らず、選んだ物だけ白い文字と下線（デザイン／ルール・ルールの5つ・シーン・答え方） */
-    #creator-view.cp-on :is(#creator-rules-subtabs .creator-rules-subtab-btn.on, #creator-preview-slide-tabs button.on, .cp-tab.cp-tab-on) { text-decoration: underline 2px; text-underline-offset: 8px; }
-    #creator-view.cp-on :is(#creator-rules-subtabs .creator-rules-subtab-btn.on, #creator-preview-slide-tabs button.on) { text-underline-offset: 4px; }
-    #creator-view.cp-on #creator-rules-subtabs .creator-rules-subtab-btn { overflow: visible; }
-    #creator-view.cp-on #creator-rules-subtabs { --sw-raise-on: transparent; justify-content: flex-start; gap: 18px; padding: 0; }
-    #creator-view.cp-on #creator-rules-subtabs .creator-rules-subtab-btn { flex: 0 0 auto; padding-left: 2px; padding-right: 2px; }
+    #creator-view.cp-on .cp-tab.cp-tab-on { text-decoration: underline 2px; text-underline-offset: 8px; }
+    #creator-view.cp-on #creator-preview-slide-tabs button.on { text-decoration: underline 2px; text-underline-offset: 4px; }
     #creator-view.cp-on .cp-tab.cp-tab-on { box-shadow: none; }
     #creator-view.cp-on :is(#creator-inline-add-btn, .bulk-add) { --rf-accent: #c9a24a; --rf-accent-ink: #1a1408; }
     #creator-view.cp-on #cp-mode-slot .seg-ctl { gap: 18px; padding: 0; background: none; border: none; border-radius: 0; }
