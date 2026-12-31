@@ -1,0 +1,573 @@
+{
+ "00-free": {
+  "conf": {
+   "mode": "buzz",
+   "gameType": "score",
+   "answerAttempts": "single",
+   "buzzV": 2,
+   "buzzWrongAction": "next",
+   "buzzPenalty": "none",
+   "buzzPenaltyTime": 3,
+   "buzzRestCount": 1,
+   "buzzTime": 0,
+   "normalLimit": "unlimited",
+   "manualFlip": false,
+   "passCount": 10,
+   "slotMin": 1,
+   "slotMax": 10,
+   "survivalLives": 1,
+   "turnOrder": "fixed",
+   "turnRotateMode": "per_q",
+   "soloStyle": "manual",
+   "soloTimeType": "per_q",
+   "soloTimeVal": 0,
+   "soloRecovery": 0,
+   "scoreType": "uniform",
+   "uniformPts": 1,
+   "rankPts": [
+    10,
+    5,
+    3
+   ],
+   "rankOtherPts": 1,
+   "firstComeCount": 1,
+   "firstComePts": 10,
+   "timeLimitEnabled": "off",
+   "timeLimitSeconds": 30,
+   "_oneOnOneSuggestedFor": "choice",
+   "_playStyle": "buzz_oral_end_same"
+  },
+  "q": {
+   "layout": "center",
+   "align": "center",
+   "cAlign": "left",
+   "type": "free_oral",
+   "q": "日本一高い山は？",
+   "correct": [
+    "富士山"
+   ]
+  },
+  "miss": [
+   {
+    "t": "問題",
+    "d": [
+     "mark"
+    ],
+    "pv": {
+     "isBuzzActive": true,
+     "programTitle": "見本のセット",
+     "qIndex": 0,
+     "qNumLabel": "第1問",
+     "qText": "日本一高い山は？",
+     "step": "answering"
+    },
+    "real": {
+     "isBuzzActive": true,
+     "mark": 1,
+     "programTitle": "見本のセット",
+     "qIndex": 0,
+     "qNumLabel": "第1問",
+     "qText": "日本一高い山は？",
+     "step": "answering"
+    }
+   },
+   {
+    "t": "正解",
+    "d": [
+     "mark"
+    ],
+    "pv": {
+     "buzzOrder": [
+      "s1"
+     ],
+     "correct": "富士山",
+     "currentAnswerer": "s1",
+     "currentAnswererName": "さくら",
+     "programTitle": "見本のセット",
+     "qIndex": 0,
+     "qNumLabel": "第1問",
+     "qText": "日本一高い山は？",
+     "revealGains": [
+      {
+       "g": 1,
+       "n": "さくら"
+      }
+     ],
+     "revealWinners": [
+      "さくら"
+     ],
+     "step": "reveal_correct"
+    },
+    "real": {
+     "buzzOrder": [
+      "s1"
+     ],
+     "correct": "富士山",
+     "currentAnswerer": "s1",
+     "currentAnswererName": "さくら",
+     "mark": 1,
+     "programTitle": "見本のセット",
+     "qIndex": 0,
+     "qNumLabel": "第1問",
+     "qText": "日本一高い山は？",
+     "revealGains": [
+      {
+       "g": 1,
+       "n": "さくら"
+      }
+     ],
+     "revealWinners": [
+      "さくら"
+     ],
+     "step": "reveal_correct"
+    }
+   }
+  ],
+  "pv": [
+   {
+    "k": "title",
+    "t": "タイトル",
+    "status": {
+     "programTitle": "見本のセット",
+     "step": "standby",
+     "qIndex": 0,
+     "switching": null,
+     "turnIndex": null
+    },
+    "players": {
+     "s1": {
+      "name": "さくら",
+      "joinedAt": 1,
+      "isAlive": true,
+      "periodScore": 3,
+      "totalScore": 3
+     },
+     "s2": {
+      "name": "けんた",
+      "joinedAt": 2,
+      "isAlive": true,
+      "periodScore": 1,
+      "totalScore": 1
+     },
+     "s3": {
+      "name": "みさき",
+      "joinedAt": 3,
+      "isAlive": true,
+      "periodScore": 2,
+      "totalScore": 2
+     },
+     "s4": {
+      "name": "ゆうた",
+      "joinedAt": 4,
+      "isAlive": true,
+      "periodScore": 0,
+      "totalScore": 0
+     }
+    },
+    "real": 0
+   },
+   {
+    "k": "bridge",
+    "t": "第○問",
+    "status": {
+     "programTitle": "見本のセット",
+     "step": "reveal_q_num",
+     "qIndex": 0,
+     "switching": null,
+     "turnIndex": null,
+     "qNumLabel": "第1問",
+     "bet": null,
+     "betTitle": null
+    },
+    "players": {
+     "s1": {
+      "name": "さくら",
+      "joinedAt": 1,
+      "isAlive": true,
+      "periodScore": 3,
+      "totalScore": 3
+     },
+     "s2": {
+      "name": "けんた",
+      "joinedAt": 2,
+      "isAlive": true,
+      "periodScore": 1,
+      "totalScore": 1
+     },
+     "s3": {
+      "name": "みさき",
+      "joinedAt": 3,
+      "isAlive": true,
+      "periodScore": 2,
+      "totalScore": 2
+     },
+     "s4": {
+      "name": "ゆうた",
+      "joinedAt": 4,
+      "isAlive": true,
+      "periodScore": 0,
+      "totalScore": 0
+     }
+    },
+    "real": 1
+   },
+   {
+    "k": "question",
+    "t": "問題",
+    "status": {
+     "programTitle": "見本のセット",
+     "step": "answering",
+     "qIndex": 0,
+     "switching": null,
+     "turnIndex": null,
+     "qNumLabel": "第1問",
+     "bet": null,
+     "betTitle": null,
+     "qText": "日本一高い山は？",
+     "isBuzzActive": true,
+     "typeAt": null,
+     "typeCps": null,
+     "timer": null
+    },
+    "players": {
+     "s1": {
+      "name": "さくら",
+      "joinedAt": 1,
+      "isAlive": true,
+      "periodScore": 3,
+      "totalScore": 3
+     },
+     "s2": {
+      "name": "けんた",
+      "joinedAt": 2,
+      "isAlive": true,
+      "periodScore": 1,
+      "totalScore": 1
+     },
+     "s3": {
+      "name": "みさき",
+      "joinedAt": 3,
+      "isAlive": true,
+      "periodScore": 2,
+      "totalScore": 2
+     },
+     "s4": {
+      "name": "ゆうた",
+      "joinedAt": 4,
+      "isAlive": true,
+      "periodScore": 0,
+      "totalScore": 0
+     }
+    },
+    "real": 2
+   },
+   {
+    "k": "answer",
+    "t": "正解",
+    "status": {
+     "programTitle": "見本のセット",
+     "step": "reveal_correct",
+     "qIndex": 0,
+     "switching": null,
+     "turnIndex": null,
+     "qNumLabel": "第1問",
+     "bet": null,
+     "betTitle": null,
+     "qText": "日本一高い山は？",
+     "isBuzzActive": false,
+     "typeAt": null,
+     "typeCps": null,
+     "timer": null,
+     "currentAnswerer": "s1",
+     "currentAnswererName": "さくら",
+     "buzzOrder": [
+      "s1"
+     ],
+     "rpShown": null,
+     "rpLen": null,
+     "rpRest": null,
+     "correct": "富士山",
+     "commentary": "",
+     "revealWinners": [
+      "さくら"
+     ],
+     "revealGains": [
+      {
+       "n": "さくら",
+       "g": 1
+      }
+     ],
+     "revealHints": null
+    },
+    "players": {
+     "s1": {
+      "name": "さくら",
+      "joinedAt": 1,
+      "isAlive": true,
+      "periodScore": 4,
+      "totalScore": 4,
+      "lastAnswer": "富士山",
+      "lastResult": "win",
+      "lastGain": 1,
+      "lastLoss": null
+     },
+     "s2": {
+      "name": "けんた",
+      "joinedAt": 2,
+      "isAlive": true,
+      "periodScore": 1,
+      "totalScore": 1
+     },
+     "s3": {
+      "name": "みさき",
+      "joinedAt": 3,
+      "isAlive": true,
+      "periodScore": 2,
+      "totalScore": 2
+     },
+     "s4": {
+      "name": "ゆうた",
+      "joinedAt": 4,
+      "isAlive": true,
+      "periodScore": 0,
+      "totalScore": 0
+     }
+    },
+    "real": 5
+   }
+  ],
+  "real": [
+   {
+    "step": 0,
+    "btn": "第1問 開始",
+    "acts": [
+     "main:第1問 開始"
+    ],
+    "status": {
+     "step": "standby",
+     "qIndex": 0,
+     "panels": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "programTitle": "見本のセット",
+     "isBuzzActive": false
+    }
+   },
+   {
+    "step": 1,
+    "btn": "問題と早押しを出す",
+    "acts": [
+     "main:問題と早押しを出す"
+    ],
+    "status": {
+     "step": "reveal_q_num",
+     "qIndex": 0,
+     "panels": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "programTitle": "見本のセット",
+     "isBuzzActive": false,
+     "qNumLabel": "第1問"
+    }
+   },
+   {
+    "step": 2,
+    "btn": "正解を表示",
+    "acts": [
+     "buzz"
+    ],
+    "status": {
+     "step": "answering",
+     "qIndex": 0,
+     "panels": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "programTitle": "見本のセット",
+     "isBuzzActive": true,
+     "qNumLabel": "第1問",
+     "mark": 1,
+     "qText": "日本一高い山は？"
+    }
+   },
+   {
+    "step": 2,
+    "btn": "正解を表示",
+    "acts": [
+     "judge ok"
+    ],
+    "status": {
+     "step": "answering",
+     "qIndex": 0,
+     "panels": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "programTitle": "見本のセット",
+     "isBuzzActive": false,
+     "qNumLabel": "第1問",
+     "mark": 1,
+     "qText": "日本一高い山は？",
+     "currentAnswerer": "s1",
+     "currentAnswererName": "さくら",
+     "buzzOrder": [
+      "s1"
+     ]
+    }
+   },
+   {
+    "step": 5,
+    "btn": "最終結果へ",
+    "acts": [
+     "end"
+    ],
+    "status": {
+     "step": "reveal_correct",
+     "qIndex": 0,
+     "panels": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "programTitle": "見本のセット",
+     "isBuzzActive": false,
+     "qNumLabel": "第1問",
+     "mark": 1,
+     "qText": "日本一高い山は？",
+     "currentAnswerer": "s1",
+     "currentAnswererName": "さくら",
+     "buzzOrder": [
+      "s1"
+     ],
+     "correct": "富士山",
+     "commentary": "",
+     "revealWinners": [
+      "さくら"
+     ],
+     "revealGains": [
+      {
+       "n": "さくら",
+       "g": 1
+      }
+     ]
+    }
+   }
+  ]
+ }
+}

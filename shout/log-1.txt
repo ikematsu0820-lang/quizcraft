@@ -1,0 +1,5 @@
+形式 15
+free | タイトル・第○問・問題・正解
+NG free: 「問題」と同じ画面が本番に無い（違う所 mark: undefined ⇔ 1）
+NG free: 「正解」と同じ画面が本番に無い（違う所 mark: undefined ⇔ 1）
+scene match NG 2
