@@ -2157,17 +2157,23 @@ function renderPlayerPanelBoard(st, p) {
         gv.insertBefore(box, bar ? bar.nextSibling : gv.firstChild);
     }
     box.classList.remove('hidden');
+    box.classList.toggle('is-write', !!pb.write);
     const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     const panels = pb.panels || [];
     const picker = !pb.finished && pb.chooser === myPlayerId && (pb.sel === null || pb.sel === undefined);
     const say = !!pb.say; // 答えで開く: パネルは押さず、答えを口で言う
     const mine = (st.currentAnswerer === myPlayerId || picker) && !pb.finished;
     const out = p.isAlive === false || p.cleared;
+    // 早押しのパネルは、ボタンの場所をいつも空けておく（押すと帯に替わって盤が約110px上がり、マスを押し間違えた 2026-12-31 持ち主）
+    const buzzSeat = typeof roomConfig !== 'undefined' && !!roomConfig && roomConfig.mode === 'buzz' && !pb.finished;
+    const buzzWon = buzzSeat && st.currentAnswerer === myPlayerId;
     let status;
     // 解答者画面の新しい型（2026-12-22）: 説明の文はやめて、ランプのように一言で
     if (pb.finished) status = '<div class="pbp-status">終了</div>';
     else if (picker) status = '<div class="pbp-status mine">パネルを選ぶ</div>';
     else if (pb.chooser && (pb.sel === null || pb.sel === undefined)) status = `<div class="pbp-status">${esc(pb.chooserName || '---')} さんが選択中</div>`;
+    // 押した後は、ほかの形式と同じくボタンが金に光って「1」
+    else if (buzzWon) status = '<div class="pbp-status is-buzz"><button type="button" class="pbp-buzz pl-lit" aria-label="早押しボタン" disabled><span class="pad-label is-num">1</span></button></div>';
     else if (mine) {
         // パネル（ボード）は番号がないので、ジャンルと点で伝える
         const selName = (i) => pb.board ? `${(panels[i] && panels[i].label) || ''} ${(panels[i] && panels[i].pts) ?? ''}点` : `${i + 1}番`;
@@ -2179,7 +2185,7 @@ function renderPlayerPanelBoard(st, p) {
             ? `<div class="pbp-status mine">あなたの番${hasSel ? `<small>${esc(selName(pb.sel))}</small>` : ''}</div>`
             : `<div class="pbp-status mine">あなたの番${hasSel && !App.PanelBoard.numLabel((panels[pb.sel] || {}).label) && (panels[pb.sel] || {}).label ? `<small>${esc(String(panels[pb.sel].label).slice(0, 16))}</small>` : ''}</div>`; // 番号は出さない（作る画面だけ 2026-12-29 持ち主）
     }
-    else if (st.isBuzzActive && !out) status = '<div class="pbp-status is-buzz"><button type="button" class="pbp-buzz" aria-label="早押しボタン"></button></div>';
+    else if (st.isBuzzActive && !out) status = `<div class="pbp-status is-buzz"><button type="button" class="pbp-buzz${p.buzzTime ? ' pl-lit' : ''}" aria-label="早押しボタン"${p.buzzTime ? ' disabled' : ''}></button></div>`;
     else status = `<div class="pbp-status">${st.currentAnswererName ? `${esc(st.currentAnswererName)} さんが解答中` : st.isNominateMode ? '指名待ち' : '待機中'}</div>`; // 前は「解答者を待っています」で、自分が解答者か分かりにくかった 2026-12-25 朝
     // 自分の判定の結果（前は不正解でも何も出なかった）
     const last = pb.last || {};
@@ -2187,7 +2193,8 @@ function renderPlayerPanelBoard(st, p) {
         const stp = (k) => (typeof PL !== 'undefined' ? PL.stamp(k) : '');
         const res = last.ok ? `<div class="pbp-res ok">${stp('good')}<b>正解</b><em>+${esc(last.pts ?? 0)}点</em>${last.flips ? `<small>${last.flips.length}枚裏返し</small>` : ''}</div>`
             : `<div class="pbp-res ng">${stp('bad')}<b>${last.timeout ? '時間切れ' : '不正解'}</b>${last.pts ? `<em>${esc(last.pts)}点</em>` : ''}</div>`;
-        status = res + status;
+        // 帯の中の左に出す（前は帯の上に1行足して、マス目と一覧が約66px下がり、次の人で戻った 2026-12-31 持ち主 はい）
+        status = status.replace(/^<div class="(pbp-status[^"]*)">/, (m0, c) => `<div class="${c} has-res">${res}`);
     }
     const selP = pb.selQ && pb.sel !== null && pb.sel !== undefined ? panels[pb.sel] : null;
     // 見出しの画像: 盤を始めた時に1回だけ届く（rooms/{id}/pbFace）。届いたら描き直す
@@ -2268,7 +2275,7 @@ function renderPlayerPanelBoard(st, p) {
     const venue = say && !pb.board && !(st.playMode === 'phone' || st.playerMonitor);
     box.innerHTML = `
         ${venue ? '' : `<div class="pbp-theme">${esc(pb.theme || '')}</div>`}
-        ${status}
+        ${buzzSeat ? `<div class="pbp-seat">${status}</div>` : status}
         ${selP ? `<div class="pbp-q">${pb.board ? `<b>${esc(selP.label || '')} ${esc(selP.pts ?? '')}点</b>` : selP.label ? `<b>${esc(selP.label)}</b>` : ''}${esc(pb.selQ)}</div>` : ''}
         ${gridHtml}
         ${App.PanelBoard.legendHtml(pb, esc, 'pbp-legend')}`;
@@ -2346,5 +2353,5 @@ function renderPlayerPanelBoard(st, p) {
         };
     } else box.onclick = null;
     const bz = box.querySelector('.pbp-buzz');
-    if (bz) bz.onclick = () => { const real = document.getElementById('player-buzz-btn'); if (real) { real.disabled = false; real.click(); } bz.disabled = true; bz.classList.add('is-lit'); };
+    if (bz) bz.onclick = () => { const real = document.getElementById('player-buzz-btn'); if (real) { real.disabled = false; real.click(); } bz.disabled = true; bz.classList.add('pl-lit'); };
 }

@@ -435,6 +435,27 @@ App.Themes = {
         const l = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
         return l > 0.6 ? '#111111' : '#ffffff';
     },
+    // 解答者の黒い舞台で見える色 — 暗い色は同じ色味のまま明るく、黒・墨は白に（灰色は「押せない」と紛れる 2026-12-31 持ち主）
+    //   早押しボタンの受け皿（#1c1c21）との明るさの比が3に届かない色だけ直す
+    stageColor: function (c) {
+        const m = String(c || '').match(/^#([0-9a-f]{6})$/i);
+        if (!m) return c;
+        const n = parseInt(m[1], 16);
+        const lin = (v) => (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
+        const lum = ([r, g, b]) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+        const base = lum([28 / 255, 28 / 255, 33 / 255]) + 0.05;
+        const ratio = (rgb) => (lum(rgb) + 0.05) / base;
+        const rgb = [n >> 16, (n >> 8) & 255, n & 255].map(v => v / 255);
+        if (ratio(rgb) >= 3) return c;
+        const max = Math.max(...rgb), min = Math.min(...rgb);
+        if (max - min < 0.1) return '#e9e9ec';
+        // 白を少しずつ混ぜるとくすむので、色味と鮮やかさ（HSL）はそのまま明るさだけ上げる
+        const s = (max - min) / (1 - Math.abs(max + min - 1));
+        let l = (max + min) / 2;
+        const at = (l2) => { const w = (1 - Math.abs(2 * l2 - 1)) * s; return rgb.map(v => l2 - w / 2 + w * (v - min) / (max - min)); };
+        while (l < 0.8 && ratio(at(l)) < 3.2) l += 0.01;
+        return '#' + at(l).map(v => Math.round(v * 255).toString(16).padStart(2, '0')).join('');
+    },
     tokens: function (d) {
         d = d || {};
         const t = {};

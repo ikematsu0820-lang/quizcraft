@@ -19,7 +19,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await c.click('#cs-screen .cs-dialbtn'); await c.waitForTimeout(300); await c.click('.cs-fab[data-sheet="rules"]'); await c.waitForTimeout(600);
   // 配点の「近い順」を押すと、1位・2位…の表（表より下は0点から）
   await c.evaluate(() => document.querySelector('[data-rp="scoreType"][data-val="near"]').click()); await c.waitForTimeout(400);
-  const tile = await c.evaluate(() => { const C = window.App.Data.currentConfig; return `${C.scoreType}/${C.rankOtherPts}/${document.querySelectorAll('#score-type-sheet-detail .rank-pt-input').length}/${window.App.RuleEngine.summary ? '' : ''}`; });
+  const tile = await c.evaluate(() => { const C = window.App.Data.currentConfig; return `${C.scoreType}/${C.rankOtherPts}/${document.querySelectorAll('#rp-ranks .rank-pt-input').length}/${window.App.RuleEngine.summary ? '' : ''}`; });
   await c.screenshot({ path: `${OUT}/near-rank-rules.png` });
   await c.close();
   // 遊ぶ

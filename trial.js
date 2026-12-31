@@ -329,15 +329,15 @@ App.Trial = {
                 // 選択肢は司会者の画面で混ぜてあるので、司会者の問題（混ぜた後）で予想する
                 let q = this.q;
                 try { const HW = this.ov.querySelector('.tr-f-host').contentWindow; q = HW.App.Data.studioQuestions[HW.App.State.currentQIndex] || q; } catch (e) { /* noop */ }
-                const ts = RPK.hbState(q, this.conf, ps);
+                const ts = RPK.hbState(q, this.conf, ps, (this._st || {}).hbOrder || null); // 司会者が決めた答える順番
                 if (ts.pend) return; // 発表待ち — 司会者が結果を出すまで次は出さない
                 const b = this.BOTS.find(x => x.id === ts.cur);
-                const k = `hb:${ts.rows.length}`;
+                const k = `hb:${ts.rows.length}:${ts.cur}`; // 番の途中で順番が変わったら、新しい番の人が予想する
                 if (!b || this._done[k]) return;
                 this._done[k] = true;
                 this._botTimers.push(setTimeout(() => {
                     // 待つ間に司会者が飛ばした・当たりが出た時は出さない
-                    const now = RPK.hbState(q, this.conf, ps);
+                    const now = RPK.hbState(q, this.conf, ps, (this._st || {}).hbOrder || null);
                     if (now.cur !== b.id || now.rows.length !== ts.rows.length) return;
                     const L = (q.c || []).map((_, i) => String.fromCharCode(65 + i)).sort(() => Math.random() - 0.5).slice(0, ts.N).join('');
                     // 解答者と同じく発表待ちで送る（結果と当たりの答えは司会者の「結果を出す」で付く）

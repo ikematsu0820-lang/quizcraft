@@ -691,7 +691,7 @@ window.App.Viewer = {
         const esc = (t) => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
         // 順番の時は、出た順に予想の中身と何ヒット何ブローか・次の番（2026-12-25 持ち主）
         if (RPK.hbTurnOn(this.config || {}, q)) {
-            const ts = RPK.hbState(q, this.config || {}, this._players || {});
+            const ts = RPK.hbState(q, this.config || {}, this._players || {}, st.hbOrder || null); // 司会者が決めた答える順番
             if (!el) { el = document.createElement('div'); el.id = 'viewer-hb-board'; stage.appendChild(el); }
             el.classList.add('hb-turn');
             stage.classList.add('has-hb'); // 候補を左に寄せ、右の列に予想の記録（候補に重ねない 2026-12-27）
@@ -1361,7 +1361,7 @@ window.App.Viewer = {
         }
         const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
         const n = ranking.length;
-        box.innerHTML = `<div class="speed-head">正解者 早押しランキング</div>` + ranking.map((r, i) => {
+        box.innerHTML = `<div class="speed-head">正解者 早い順</div>` + ranking.map((r, i) => {
             // countup は下の順位から順に出す
             const delay = mode === 'countup' ? (n - 1 - i) * 0.7 : i * 0.08;
             return `<div class="speed-row${i === 0 ? ' speed-first' : ''}${r.out ? ' speed-out' : ''}" style="animation-delay:${delay}s"><span class="speed-rank">${r.rank}</span><span class="speed-name">${esc(r.name)}</span><span class="speed-ms">${r.out ? '<b class="speed-out-tag">脱落</b>' : ''}${r.ms === null || r.ms === undefined ? '' : (r.ms / 1000).toFixed(2) + '秒'}</span></div>`;

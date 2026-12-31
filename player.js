@@ -978,28 +978,17 @@ function startPlayerListener(roomId, playerId) {
         // 問題は先に取っておく（第◯問の表示の間や、前の問題のうちに次の問題を）— 出た瞬間にすぐ描く
         //   （前は問題が出てから取りに行き、届くまでの1〜2秒、解答者の画面がまっ暗だった 2026-12-28 持ち主）
         if (typeof st.qIndex === 'number' && !st.switching) { plQPrefetch(roomId, st.qIndex); plQPrefetch(roomId, st.qIndex + 1); }
+        // パネルの盤でも、早押しボタンはセットの色に（前は盤の間だけ色が届かず、どのテーマでも赤だった 2026-12-31 持ち主）
+        if (st.step === 'panelboard' && typeof st.qIndex === 'number' && !st.switching && _plColorOf !== `${roomId}|${st.qIndex}`) {
+            const k = _plColorOf = `${roomId}|${st.qIndex}`;
+            plQGet(roomId, st.qIndex, q => { if (q && _plColorOf === k) plSetColors(q); });
+        }
         if (['answering', 'question', 'answer', 'reveal_q', 'reveal_correct'].includes(st.step)) {
             plQGet(roomId, st.qIndex, q => {
                 if (q) {
                     currentQuestion = q;
-                    // テーマの主の色だけを解答端末にも（書体と地は端末の見やすさを優先して変えない）
-                    if (window.App && window.App.Themes) {
-                        // 見た目 › 解答者のスマホにも色を使う（オフなら書体だけ）
-                        const qd = (window.App.Themes.forQuestion ? window.App.Themes.forQuestion(q) : q).design || {};
-                        const pv = document.getElementById('player-game-view');
-                        const useColor = qd.playerTheme !== 'off';
-                        // 書体は借りない（スマホは番組の金の舞台のまま。2026-12-22 テーマの見直し）
-                        window.App.Themes.applyToElement(pv, useColor
-                            ? { accentColor: qd.accentColor || (window.App.Themes.faintColor(qd.qBorderColor) ? '' : qd.qBorderColor), mainBgColor: qd.mainBgColor, qTextColor: qd.qTextColor }
-                            : {});
-                        if (pv) pv.classList.toggle('pth', useColor && !!(qd.themeId || qd.accentColor));
-                        // セットの色（アクセント、無ければ問題枠の色）を、解答者の札・決定・PUSH・最終結果の色に（2026-12-19 持ち主の決定）
-                        const T = window.App.Themes;
-                        const setColor = useColor ? (qd.accentColor || (T.faintColor(qd.qBorderColor) ? '' : qd.qBorderColor) || '') : '';
-                        const ok = /^#[0-9a-f]{6}$/i.test(setColor);
-                        if (ok) { document.body.style.setProperty('--pl-accent', setColor); document.body.style.setProperty('--pl-on-accent', T.textOn(setColor)); if (pv) pv.style.setProperty('--grad-primary', setColor); }
-                        else { document.body.style.removeProperty('--pl-accent'); document.body.style.removeProperty('--pl-on-accent'); if (pv) pv.style.removeProperty('--grad-primary'); }
-                    }
+                    _plColorOf = `${roomId}|${st.qIndex}`;
+                    plSetColors(q);
                     resolvePlayerSounds(q, roomId);
                     if (window.App && window.App.Sfx) window.App.Sfx.setFromDesign(q.design);
                     // 正解の発表では、同じ問題を描き直さない（前は発表の瞬間に入力の欄を描き直し、判定が届くまでの約1秒、
@@ -1014,6 +1003,28 @@ function startPlayerListener(roomId, playerId) {
         updateUI();
     });
 }
+// セットの色を解答者の画面に（早押しボタン・札・送信・スポットライト）
+function plSetColors(q) {
+    // テーマの主の色だけを解答端末にも（書体と地は端末の見やすさを優先して変えない）
+    if (window.App && window.App.Themes) {
+        // 見た目 › 解答者のスマホにも色を使う（オフなら書体だけ）
+        const qd = (window.App.Themes.forQuestion ? window.App.Themes.forQuestion(q) : q).design || {};
+        const pv = document.getElementById('player-game-view');
+        const useColor = qd.playerTheme !== 'off';
+        // 書体は借りない（スマホは番組の金の舞台のまま。2026-12-22 テーマの見直し）
+        window.App.Themes.applyToElement(pv, useColor
+            ? { accentColor: qd.accentColor || (window.App.Themes.faintColor(qd.qBorderColor) ? '' : qd.qBorderColor), mainBgColor: qd.mainBgColor, qTextColor: qd.qTextColor }
+            : {});
+        if (pv) pv.classList.toggle('pth', useColor && !!(qd.themeId || qd.accentColor));
+        // セットの色（アクセント、無ければ問題枠の色）を、解答者の札・決定・PUSH・最終結果の色に（2026-12-19 持ち主の決定）
+        const T = window.App.Themes;
+        const setColor = T.stageColor(useColor ? (qd.accentColor || (T.faintColor(qd.qBorderColor) ? '' : qd.qBorderColor) || '') : ''); // 暗い色は見える明るさに（2026-12-31 持ち主）
+        const ok = /^#[0-9a-f]{6}$/i.test(setColor);
+        if (ok) { document.body.style.setProperty('--pl-accent', setColor); document.body.style.setProperty('--pl-on-accent', T.textOn(setColor)); if (pv) pv.style.setProperty('--grad-primary', setColor); }
+        else { document.body.style.removeProperty('--pl-accent'); document.body.style.removeProperty('--pl-on-accent'); if (pv) pv.style.removeProperty('--grad-primary'); }
+    }
+}
+let _plColorOf = null; // 色を当てた問題（部屋と番号）
 // いま画面に描いてある問題（部屋と番号・中身）— 正解の発表で同じ問題を描き直さないため
 let _plDrawn = null;
 
@@ -1517,6 +1528,9 @@ function updateUI() {
                     buzzArea.classList.remove('hidden');
                     const b = document.getElementById('player-buzz-btn');
                     if (b) { b.disabled = true; setPad(b, 'lit', '1'); }
+                    // 書く物が無いので、押した後もボタンは真ん中のまま（前は横向き・PCで解答権を取ると右へ飛んだ 2026-12-31 持ち主）
+                    const ic = document.getElementById('player-input-container');
+                    if (ic && !ic.classList.contains('multi-mode-container')) ic.classList.add('pl-hide');
                 }
                 // 手書きは押した時に書いてあった答えをそのまま送る
                 if (isWrittenBuzz() && _pendingBuzzAnswer) {
@@ -1965,7 +1979,7 @@ function getTurnOrderHtml(st, myName) {
     if (!st.turnOrderNames || st.turnOrderNames.length === 0) return "";
 
     const isSolo = (roomConfig.mode === 'solo');
-    const titleText = isSolo ? "チャレンジャー" : "解答順番";
+    const titleText = isSolo ? "チャレンジャー" : "答える順番";
     let itemsHtml = "";
 
     st.turnOrderNames.forEach((name, idx) => {

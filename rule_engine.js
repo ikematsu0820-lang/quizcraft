@@ -196,6 +196,18 @@ App.RuleEngine = {
             ok: (ctx) => !ctx.nearPin && ((ctx.mode === 'normal' && (ctx.autoJudge || (ctx.answerBy === 'written' && !ctx.multiAttempts))) || ctx.wbContinue),
             why: '「早い人ほど高得点」は、全員が同時に答える時と、早押し×手書きで「正解した人は抜けて続ける」時に使えます',
         },
+        // 解答順（間違えた人も入れて、答えた早さの順）で配点の順位・減点を決める — 一斉で、全員の答えがそろってから点を付ける時だけ
+        //   予想・スライドショーは、それぞれの点の決め方があるので除く（2026-12-31 持ち主。連想の一斉も同じ日に足した）
+        answerOrder: {
+            ok: (ctx, conf) => !ctx.nearPin && !ctx.isRankPick && !(conf || {}).slideshow && ctx.mode === 'normal' && (ctx.autoJudge || (ctx.answerBy === 'written' && !ctx.multiAttempts)),
+            why: '',
+        },
+        // 早押しの減点を解答順（その問題で何人目の解答か）で — 誤答しても問題が続く時だけ（終わるなら1人目しかいない 2026-12-31 持ち主）
+        buzzOrderLoss: {
+            ok: (ctx, conf) => ctx.mode === 'buzz' && !(conf || {}).slideshow && !ctx.isMulti && !ctx.isPanel && !ctx.isDobon && !ctx.isBlackjack && ctx.gameType !== 'territory'
+                && ((conf || {}).buzzWrongAction !== 'end' || ctx.wbContinue),
+            why: '',
+        },
         // 並べ替えの部分点 — 全員で答えて自動で判定する時（勝ち方が得点の時）
         sortPartial: {
             ok: (ctx) => ctx.firstType === 'sort' && ctx.mode === 'normal' && ['score', 'winthrough'].includes(ctx.gameType),
@@ -342,6 +354,9 @@ App.RuleEngine = {
             conf.scoreType = 'uniform';
             changed.push('配点「早い人ほど高得点」→「一律」（今の解答権に合わない）');
         }
+        // 解答順が使えない形に変えた時は、順位は正解した人の中で・減点は一律（1位の点）に戻す
+        if (conf.rankBy && !this.can('answerOrder', ctx, conf).ok) conf.rankBy = null;
+        if (conf.lossBy && !this.canLossRank(ctx, conf)) conf.lossBy = null;
         if (conf.scoreType === 'bet' && !this.can('scoreBet', ctx).ok) {
             conf.scoreType = 'uniform';
             changed.push('配点「賭ける」→「一律」（今の解答権に合わない）');
@@ -487,7 +502,7 @@ App.RuleEngine = {
 
     // ---------------------------------------------------------
     // 得点（全員同時の自動判定で、正解者に何点入れるか）
-    //   rank … 正解者の中での速さの順位（0始まり）。不明なら null
+    //   rank … 正解者の中での速さの順位（0始まり）。不明なら null。conf.rankBy 'answer' の時は、間違えた人も入れた解答順
     // ---------------------------------------------------------
     pointsForCorrect: function (conf, q, rank) {
         const c = conf || {};
@@ -761,6 +776,45 @@ App.RuleEngine = {
         return { hits, pts };
     },
 
+    // ---------------------------------------------------------
+    // 解答順（2026-12-31 持ち主「1人目の不正解も傾斜かけられると」— 2択ビーチフラッグ）
+    //   conf.rankBy 'answer' … 配点「早い人ほど高得点」「先着」の順位を、間違えた人も入れた解答順で数える（無ければ正解した人の中の順）
+    //   conf.lossBy 'rank'   … 減点を解答順で変える。lossRankPts [1位, 2位…]・それより下は lossRankOther（無ければ0点）。
+    //                          wrongDeduct には1位の点を写しておく（一律に戻した時の点）
+    //   無解答の人は順位に数えない。同時に答えた人は同じ順位（次の順位は人数分とばす）
+    //   早押しは減点だけ。その問題で何人目の解答か（host_studio.js _buzzTryRank）
+    // ---------------------------------------------------------
+    rankByAnswer: function (conf) { const c = conf || {}; return c.rankBy === 'answer' && ['ranked', 'first'].includes(c.scoreType) && (c.mode || 'normal') === 'normal'; },
+    canLossRank: function (ctx, conf) { return this.can('answerOrder', ctx, conf).ok || this.can('buzzOrderLoss', ctx, conf).ok; },
+    lossByRank: function (conf) { const c = conf || {}; return c.lossBy === 'rank' && !['bet', 'host'].includes(c.scoreType) && ['normal', 'buzz'].includes(c.mode || 'normal'); },
+    // 一斉の判定を、正解を出す時まで控えておくか（そこで答えた早さの順に点を付ける — host_studio.js flushPendingResults）
+    //   一問一答の手書きはいつも。連想の手書きは、点が早さの順で決まる時だけ（前は司会者が〇を付けた順で点が決まっていた 2026-12-31）
+    holdsResult: function (conf, q) {
+        const c = conf || {}, t = (q || {}).type;
+        if ((c.mode || 'normal') !== 'normal' || (c.answerAttempts || 'single') !== 'single') return false;
+        return t === 'free_written' || (t === 'assoc_written' && (['ranked', 'first'].includes(c.scoreType) || Number(c.fastBonus) > 0 || this.lossByRank(c)));
+    },
+    // list は { id, ms }（ms は解答時間。分からない人は順位なし）→ { id: 0始まりの順位 }
+    answerRanks: function (list) {
+        const ok = (list || []).filter(x => typeof x.ms === 'number');
+        const out = {};
+        ok.forEach(x => { out[x.id] = ok.filter(y => y.ms < x.ms).length; });
+        return out;
+    },
+    rankLoss: function (conf, rank) {
+        const c = conf || {};
+        const table = Array.isArray(c.lossRankPts) ? c.lossRankPts : [];
+        const v = rank === null || rank === undefined || rank >= table.length ? c.lossRankOther : table[rank];
+        return Math.max(0, Number(v) || 0);
+    },
+    hasRankLoss: function (conf) { return this.lossByRank(conf) && [...(conf.lossRankPts || []), conf.lossRankOther].some(v => Number(v) > 0); },
+    // 「1位 −10点・2位から下 0点」
+    rankLossText: function (conf) {
+        const t = Array.isArray(conf.lossRankPts) ? conf.lossRankPts : [];
+        const s = (v) => Number(v) > 0 ? `−${Number(v)}点` : '0点';
+        return [...t.map((v, i) => `${i + 1}位 ${s(v)}`), `${t.length + 1}位から下 ${s(conf.lossRankOther)}`].join('・');
+    },
+
     // 間違えた時に引く点（どの解答権でも同じ。未設定の保存済みセットは問題ごとの減点）
     // 判定の決まり（2026-12-14 持ち主と決めた）
     //   無回答: 最初は点を引かない（「誤答と同じ」を選んだ時だけ減点）。賭ける時は賭けた点を失う（賭けて答えないのを防ぐ）
@@ -781,7 +835,8 @@ App.RuleEngine = {
     },
 
     //   have … その人の今の点（賭ける時、持っている点より多くは失わない — 0点の人の賭けでマイナスになった テスター97）
-    wrongLoss: function (conf, q, bet, have, ans) {
+    //   rank … 解答順（0始まり）。減点を解答順で変える時だけ使う
+    wrongLoss: function (conf, q, bet, have, ans, rank) {
         const c = conf || {};
         if (c.scoreType === 'host') return 0; // 司会が決める: ✕でも点は引かない
         // 賭けた点を失う（減点の設定は使わない）
@@ -795,6 +850,7 @@ App.RuleEngine = {
         if (!c.cdHit && !(Number(c.wrongDeduct) > 0) && q && q.type === 'choice' && (q.mode === 'dobon' || q.mode === 'multi')) return Math.max(0, Number(have) || 0);
         // タイムレース（正解数で競う）・サバイバル（ミスの回数で競う）は点を引かない — 引くと「0点」など勝ち方と違う数が出ていた
         if (c.gameType === 'timerace' || c.gameType === 'survival') return 0;
+        if (this.lossByRank(c)) return this.rankLoss(c, rank);
         // 差で引く: ずれた分×点（0点より下にもなる）。答えが読めなければ引かない
         if (this.diffMinus(c, q)) { const nd = this.nearDiff(q, ans); return nd === null ? 0 : Math.round(nd * this.diffRate(c) * 100) / 100; }
         const d = c.mode === 'buzz' && (c.wrongDeduct === undefined || c.wrongDeduct === null || c.wrongDeduct === '') ? c.buzzDeduct : c.wrongDeduct;
@@ -858,6 +914,7 @@ App.RuleEngine = {
         else if (ctx.isPanel) gain = `解答者は「◯番、答え」とパネルを指名し、正解したら${c.panelScore === 'count' ? 'そのパネルを取る（取った枚数が得点）' : 'そのパネルの点'}${c.panelFlip ? '。縦・横・斜めではさんだ相手のパネルは自分の色に' : ''}`;
         else if (c.gameType === 'timerace') gain = '正解した数を数える';
         else if (c.gameType === 'territory') gain = '開いたマスの問題に正解すると、そのマスを取れる（マスの枚数が得点）';
+        else if (st === 'ranked' && this.rankByAnswer(c)) gain = '早く答えた順に高い点（間違えた人も順位に数える）';
         else if (st === 'ranked') gain = '早く正解するほど高い点';
         else if (st === 'time') gain = `正解すると残り秒数×${Number(c.timePtsPer) || 1}点`;
         else if (st === 'hint') gain = '正解すると少ないヒントほど高い点';
@@ -866,7 +923,7 @@ App.RuleEngine = {
         else if (st === 'diff' && ctx.nearPin && c.diffMode === 'minus') gain = `ぴったりで${this.diffExact(c)}点、ずれ1につき${this.diffRate(c)}点を引く（0点より下もある）`;
         else if (st === 'diff' && ctx.nearPin) gain = '正解との差が小さいほど高い点（' + this.nearBands(c).map(x => x.w === 0 ? `ピタリ${x.p}点` : `差${x.w}以内${x.p}点`).join('・') + '）';
         else if (st === 'bet' && this.can('scoreBet', ctx).ok) gain = `問題の前に見出しだけ見て持ち点まで賭け（持ち点が少なくても${this.betMax(c, 0)}点まで）、正解なら賭けた点が増え、誤答なら減る`
-        else if (st === 'first') gain = `先着${parseInt(c.firstN) || 1}人だけ得点`;
+        else if (st === 'first') gain = `先着${parseInt(c.firstN) || 1}人だけ得点${this.rankByAnswer(c) ? '（間違えた人も順位に数える）' : ''}`;
         else if (st === 'host') gain = '〇✕で正解の数を数え、点は司会者がその場で入れる';
         else if (c.gameType === 'survival') gain = '';
         // 並べ替えの「合った数だけ得点」は、全部合っても位置の数×点（前は「正解すると1点」と書いて、全部合うと5点入っていた 2026-12-20 17時）
@@ -907,7 +964,8 @@ App.RuleEngine = {
         if (ctx.mode === 'nominate' && c.stealOnMiss) wrong.push(`指名の人が外したら早押しで横取り${Number(c.stealBonus) > 0 ? `（正解で+${c.stealBonus}点）` : ''}`);
         if (ctx.mode === 'turn' && this.can('turnWrong', ctx).ok) wrong.push(this.turnWrongNext(c, ctx.firstType) ? '誤答したら次の人に解答権が移る' : '誤答したらその問題は終わり');
         const loss = this.wrongLoss(c, {});
-        if (loss > 0) wrong.push(`${loss}点減点`);
+        if (this.hasRankLoss(c) && !['survival', 'timerace'].includes(c.gameType)) wrong.push(`誤答の減点は答えた順に ${this.rankLossText(c)}`);
+        else if (loss > 0) wrong.push(`${loss}点減点`);
         if (wrong.length) parts.push(wrong.join('・') + '。');
 
         // 勝ち方

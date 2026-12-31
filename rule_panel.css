@@ -52,6 +52,15 @@
 .rp-num-unit { color: #c9c9cf; font-size: var(--fs-sm); }
 .rp-num-hint { color: #6b6b74; font-size: var(--fs-sm); }
 
+/* 順位ごとの点の表（rule_panel.js rankTable）— 配点と減点で同じ形。名前・数・点の高さをそろえる */
+.rp-ranks { display: grid; gap: 8px; justify-items: start; margin: 4px 0 12px; }
+.rp-rank { display: flex; align-items: center; gap: 10px; color: var(--qc-sub); font-size: var(--fs-sm); }
+.rp-rank-n { width: 32px; text-align: right; }
+:is(#creator-view, #cm-sheet-body) #creator-inline-rules .rp-rank input[type="number"] { width: 65px; margin: 0; text-align: center; }
+.rp-ranks button { border: none; border-radius: 8px; font-size: var(--fs-sm); font-weight: 400; cursor: pointer; }
+.rp-rank .rp-rank-del { min-height: 0; margin: 0; padding: 6px 10px; background: none; color: var(--qc-sub); }
+.rp-ranks .rp-rank-add { min-height: 0; margin: 0; padding: 6px 14px; background: var(--qc-s3); color: var(--qc-text); }
+
 /* =========================================================
  * 放送卓（スイッチャー）風の見た目 — ルールの画面
  *   ・無彩色のチャコール（青みを抜く）

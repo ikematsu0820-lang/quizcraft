@@ -51,6 +51,24 @@ App.RulePanel = {
         const ph = o.zero || o.placeholder || '';
         return `<span class="rp-num"><span class="rp-num-box"><button type="button" class="rp-step" data-step="-1" aria-label="1つ減らす">−</button><input type="number" id="${id}" value="${v}" ${o.min !== undefined ? `min="${o.min}"` : 'min="0"'} ${o.max !== undefined ? `max="${o.max}"` : ''} step="${o.step || 1}" inputmode="${o.step && o.step < 1 ? 'decimal' : 'numeric'}" placeholder="${ph}" ${o.zero ? 'data-zero="1"' : ''}><button type="button" class="rp-step" data-step="1" aria-label="1つ増やす">＋</button></span><span class="rp-num-unit">${unit || ''}</span></span>`;
     },
+    // 順位ごとの点の表（配点「早い人ほど高得点」・「近い順」と、減点「解答順」で同じ形）
+    rankTable: function (id, pts, other) {
+        const cell = (cls, v) => `<input type="number" class="${cls}" value="${Number(v) || 0}" min="0" inputmode="numeric"><span class="rp-rank-unit">点</span>`;
+        return `<div id="${id}" class="rp-ranks">${pts.map((v, i) => `<div class="rp-rank"><span class="rp-rank-n">${i + 1}位</span>${cell('rank-pt-input', v)}${pts.length > 1 ? `<button type="button" class="rp-rank-del" aria-label="${i + 1}位を消す">✕</button>` : ''}</div>`).join('')}
+            <button type="button" class="rp-rank-add">＋ 順位を追加</button>
+            <div class="rp-rank"><span class="rp-rank-rest">${pts.length + 1}位から下</span>${cell('rank-other-input', other)}</div></div>`;
+    },
+    //   save(点の並び, それより下の点) — 打つたび・足した時・消した時。足す・消すは表だけ描き直す
+    wireRankTable: function (id, add, save) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const n = (x) => Math.max(0, parseInt(x.value) || 0);
+        const read = () => [[...el.querySelectorAll('.rank-pt-input')].map(n), n(el.querySelector('.rank-other-input'))];
+        const put = (pts, other) => { save(pts, other); el.outerHTML = this.rankTable(id, pts, other); this.wireRankTable(id, add, save); };
+        el.querySelectorAll('input').forEach(x => { x.oninput = x.onchange = () => save(...read()); });
+        el.querySelector('.rp-rank-add').onclick = () => { const [p, o] = read(); put([...p, add], o); };
+        el.querySelectorAll('.rp-rank-del').forEach((b, i) => { b.onclick = () => { const [p, o] = read(); p.splice(i, 1); put(p, o); }; });
+    },
     // 入れた数字を読む（空や変な値は既定に）
     readNum: function (el, def, min, max) {
         let n = parseFloat(el.value);
@@ -267,7 +285,7 @@ App.RulePanel = {
                 const D = window.App.Dialog;
                 const open = btns.filter(b => !b.disabled);
                 if (!D || !D.choose) return;
-                const i = await D.choose('', open.map((b, j) => ({ label: labels[btns.indexOf(b)], value: j, kind: b.classList.contains('on') ? 'ok' : 'plain' })), { title: name });
+                const i = await D.choose('', open.map((b, j) => ({ label: labels[btns.indexOf(b)], value: j, kind: b.classList.contains('on') ? 'now' : 'plain' })), { title: name });
                 if (i === null || i === undefined) return;
                 const b = open[i];
                 if (b && !b.classList.contains('on')) b.click();
@@ -301,7 +319,7 @@ App.RulePanel = {
             pick.onclick = async () => {
                 const D = window.App.Dialog;
                 if (!D || !D.choose) return;
-                const v = await D.choose('', opts.map(o => ({ label: o.text, value: o.value, kind: o.value === sel.value ? 'ok' : 'plain' })), { title: name });
+                const v = await D.choose('', opts.map(o => ({ label: o.text, value: o.value, kind: o.value === sel.value ? 'now' : 'plain' })), { title: name });
                 if (v === null || v === undefined || v === sel.value) return;
                 sel.value = v;
                 pick.firstChild.textContent = (opts.find(o => o.value === v) || {}).text || '';
@@ -517,7 +535,8 @@ App.RulePanel = {
                 : st === 'first' ? `先着${parseInt(c.firstN) || 1}人` : `${(c.uniformPts !== undefined && c.uniformPts !== '') ? c.uniformPts : 1}点`);
         }
         const loss = Number(c.wrongDeduct) || (c.mode === 'buzz' ? Number(c.buzzDeduct) || 0 : 0);
-        if (loss > 0 && c.scoreType !== 'bet' && c.gameType !== 'survival' && c.gameType !== 'timerace') out.push(`誤答 −${loss}点`);
+        if (RE.hasRankLoss(c) && c.gameType !== 'survival' && c.gameType !== 'timerace') out.push(`誤答 ${RE.rankLossText(c)}`);
+        else if (loss > 0 && !RE.lossByRank(c) && c.scoreType !== 'bet' && c.gameType !== 'survival' && c.gameType !== 'timerace') out.push(`誤答 −${loss}点`);
         const win = {
             score: '得点制',
             survival: `サバイバル ${c.survivalLives || 1}回で脱落`,
@@ -774,6 +793,8 @@ App.RulePanel = {
         conf.scoreType = st;
         const numSel = (id, list, val, unit) => this.select(id, list.map(n => ({ v: n, t: `${n}${unit}` })), val);
 
+        // 順位は、正解した人の中か、間違えた人も入れた解答順か（早い人ほど高得点・先着で同じ欄 2026-12-31 持ち主）
+        const rankBy = () => RE.can('answerOrder', ctx, conf).ok ? this.row('順位', this.select('rp-rank-by', [{ v: 'correct', t: '正解順' }, { v: 'answer', t: '解答順' }], conf.rankBy === 'answer' ? 'answer' : 'correct')) : '';
         let basic = '';
         if (st === 'host') {
             // 点の札（appendHostPts）だけ。部分点・ボーナスは入らないので出さない
@@ -788,7 +809,7 @@ App.RulePanel = {
         } else if (st === 'first') {
             const n = parseInt(conf.firstN) || 1;
             const pts = conf.firstPts !== undefined && conf.firstPts !== '' ? conf.firstPts : 1;
-            basic = this.row('先着', `<div style="display:flex; gap:10px; flex-wrap:wrap;">${this.num('rp-first-n', n, '人まで', { min: 1 })}${this.num('rp-first-pts', pts, '点')}</div>`);
+            basic = this.row('先着', `<div style="display:flex; gap:10px; flex-wrap:wrap;">${this.num('rp-first-n', n, '人まで', { min: 1 })}${this.num('rp-first-pts', pts, '点')}</div>`) + rankBy();
         } else if (st === 'bet') {
             // 持ち点まで賭ける。持ち点が少ない人（0点の人も）が賭けられる点
             basic = this.result('正解で＋賭け点・誤答で−賭け点') + this.row('少ない人の賭け', this.num('rp-bet-zero', RE.betMax(conf, 0), '点まで', { min: 1 }));
@@ -821,6 +842,10 @@ App.RulePanel = {
                 : this.row('差', `<div style="display:flex; gap:10px; flex-wrap:wrap;">${this.num(`rp-band-w-${i}`, b.w, `${u}以内`, { min: 1 })}${this.num(`rp-band-p-${i}`, b.p, '点')}</div>`)).join('');
         } else if (st === 'time') {
             basic = this.row('1秒あたり', this.num('rp-time-per', Number(conf.timePtsPer) || 1, '点', { min: 1 }));
+        } else if (st === 'ranked' || st === 'near') {
+            // 近い順は、早い人ほど高得点と同じ「1位・2位…の点」の表
+            if (st === 'ranked') basic = rankBy();
+            basic += this.rankTable('rp-ranks', Array.isArray(conf.rankPts) && conf.rankPts.length ? conf.rankPts : [10, 5, 3], conf.rankOtherPts !== undefined ? conf.rankOtherPts : 1);
         } else {
             basic = '<div id="score-type-sheet-detail"></div>';
         }
@@ -852,9 +877,10 @@ App.RulePanel = {
             ${this.tiles('scoreType', types, st)}
             ${basic}
             ${this.adv(adv)}`;
-        if (st === 'hint' || st === 'ranked' || st === 'near') {
-            // 近い順は、早い人ほど高得点と同じ「1位・2位…の点」の表
-            this.Cfg().renderScoreDetailInSheet(st === 'near' ? 'ranked' : st, conf);
+        if (st === 'ranked' || st === 'near') {
+            this.wireRankTable('rp-ranks', 1, (pts, other) => { conf.rankPts = pts; conf.rankOtherPts = other; this.soft(); });
+        } else if (st === 'hint') {
+            this.Cfg().renderScoreDetailInSheet(st, conf);
             box.querySelectorAll('#score-type-sheet-detail input').forEach(inp => {
                 inp.addEventListener('input', () => { this.Cfg()._collectScoreDetailFromSheet(conf); this.soft(); });
             });
@@ -879,6 +905,7 @@ App.RulePanel = {
         const sk = box.querySelector('#rp-streak');
         if (sk) sk.onchange = () => { const was = Number(conf.streakBonus) > 0; conf.streakBonus = parseFloat(sk.value) || 0; if (was !== conf.streakBonus > 0) this.changed(); else this.soft(); };
         const on = (id, fn) => { const el = box.querySelector('#' + id); if (el) el.onchange = () => { fn(el.value); this.soft(); }; };
+        on('rp-rank-by', v => { conf.rankBy = v === 'answer' ? 'answer' : null; });
         on('rp-streak-grow', v => { conf.streakGrow = v === 'grow'; });
         on('rp-streak-break', v => { conf.streakBreak = v; });
         const spSel = box.querySelector('#rp-sort-part');
@@ -982,11 +1009,20 @@ App.RulePanel = {
         // サバイバル（ミスの回数で競う）・タイムレース（正解数で競う）は点を引かないので、減点の欄は出さない（選べない物は出さない）
         const noLoss = conf.gameType === 'survival' || conf.gameType === 'timerace';
         // 賭ける時は、賭けた点がそのまま減る（減点の欄は出さない）
-        const deduct = noLoss || conf.scoreType === 'bet' || conf.scoreType === 'host' || !RE.can('wrongDeduct', ctx).ok ? '' : this.row('減点', this.num('rp-deduct', loss, '点', { zero: 'なし' }));
+        const canLoss = !(noLoss || conf.scoreType === 'bet' || conf.scoreType === 'host' || !RE.can('wrongDeduct', ctx).ok);
+        // 一斉と、誤答しても続く早押しは、減点を解答順（間違えた人も入れた、答えた早さの順）でも変えられる（2026-12-31 持ち主）
+        const byRank = canLoss && RE.canLossRank(ctx, conf);
+        const lossBy = byRank && conf.lossBy === 'rank' ? 'rank' : loss > 0 ? 'flat' : 'none';
+        let deduct = '';
+        if (byRank) {
+            deduct = this.row('減点', this.select('rp-loss-by', [{ v: 'none', t: 'なし' }, { v: 'flat', t: '一律' }, { v: 'rank', t: '解答順' }], lossBy));
+            if (lossBy === 'flat') deduct += this.row('引く点', this.num('rp-deduct', loss, '点', { min: 1 }));
+            if (lossBy === 'rank') deduct += this.rankTable('rp-loss-ranks', conf.lossRankPts && conf.lossRankPts.length ? conf.lossRankPts : [loss || 1], conf.lossRankOther || 0);
+        } else if (canLoss) deduct = this.row('減点', this.num('rp-deduct', loss, '点', { zero: 'なし' }));
         const survival = conf.gameType === 'survival' ? this.row('サバイバル', `<p class="rp-fixed"><b>ミス1回</b></p>`) : '';
         // 判定の決まり（2026-12-14）— 無解答の点（一斉で減点がある時だけ）・部分点の人をミスに数えるか（数える勝ち方の時だけ）
         let judge = '';
-        if (deduct && loss > 0 && conf.mode === 'normal') judge += this.row('無解答', this.select('rp-noans', [{ v: 'none', t: '減点なし' }, { v: 'same', t: '誤答と同じ' }], conf.noAnswerLoss === 'same' ? 'same' : 'none'));
+        if (deduct && (loss > 0 || lossBy === 'rank') && conf.mode === 'normal') judge += this.row('無解答', this.select('rp-noans', [{ v: 'none', t: '減点なし' }, { v: 'same', t: '誤答と同じ' }], conf.noAnswerLoss === 'same' ? 'same' : 'none'));
         if (RE.partialMissMatters(conf, ctx)) judge += this.row('部分点の人', this.select('rp-part-miss', [{ v: 'no', t: 'ミスに数えない' }, { v: 'yes', t: 'ミスに数える' }], conf.partialMiss === true ? 'yes' : 'no'));
         const judgeHtml = judge ? this.adv(judge) : '';
 
@@ -1015,6 +1051,18 @@ App.RulePanel = {
         const dd = box.querySelector('#rp-deduct');
         // 0 と 0 以外をまたいだら描き直す（「無解答」の行を出し入れ）
         if (dd) dd.onchange = () => { const was = loss > 0; conf.wrongDeduct = Math.abs(parseFloat(dd.value) || 0); conf.buzzDeduct = conf.wrongDeduct; if (was !== conf.wrongDeduct > 0) this.changed(); else this.soft(); };
+        const lb = box.querySelector('#rp-loss-by');
+        if (lb) lb.onchange = () => {
+            const v = lb.value;
+            conf.lossBy = v === 'rank' ? 'rank' : null;
+            conf.wrongDeduct = v === 'none' ? 0 : Number(conf.wrongDeduct) || loss || 1; // 描いた後に打ち直した点も使う
+            conf.buzzDeduct = conf.wrongDeduct;
+            // 初めは1位だけ（今の減点のまま）、2位から下は0点
+            if (v === 'rank' && !(Array.isArray(conf.lossRankPts) && conf.lossRankPts.length)) { conf.lossRankPts = [conf.wrongDeduct]; conf.lossRankOther = 0; }
+            this.changed();
+        };
+        // 1位の点は一律の減点にも写しておく（一律に戻した時・解答順が使えない形に変えた時の点）
+        if (lossBy === 'rank') this.wireRankTable('rp-loss-ranks', 1, (pts, other) => { conf.lossRankPts = pts; conf.lossRankOther = other; conf.wrongDeduct = pts[0] || 0; conf.buzzDeduct = conf.wrongDeduct; this.soft(); });
         const na = box.querySelector('#rp-noans');
         if (na) na.onchange = () => { conf.noAnswerLoss = na.value === 'same' ? 'same' : null; this.soft(); };
         const pm = box.querySelector('#rp-part-miss');
