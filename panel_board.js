@@ -2186,7 +2186,8 @@ function renderPlayerPanelBoard(st, p) {
         const stp = (k) => (typeof PL !== 'undefined' ? PL.stamp(k) : '');
         const res = last.ok ? `<div class="pbp-res ok">${stp('good')}<b>正解</b><em>+${esc(last.pts ?? 0)}点</em>${last.flips ? `<small>${last.flips.length}枚裏返し</small>` : ''}</div>`
             : `<div class="pbp-res ng">${stp('bad')}<b>${last.timeout ? '時間切れ' : '不正解'}</b>${last.pts ? `<em>${esc(last.pts)}点</em>` : ''}</div>`;
-        status = res + status;
+        // 帯の中の左に出す（前は帯の上に1行足して、マス目と一覧が約66px下がり、次の人で戻った 2026-12-31 持ち主 はい）
+        status = status.replace(/^<div class="(pbp-status[^"]*)">/, (m0, c) => `<div class="${c} has-res">${res}`);
     }
     const selP = pb.selQ && pb.sel !== null && pb.sel !== undefined ? panels[pb.sel] : null;
     // 見出しの画像: 盤を始めた時に1回だけ届く（rooms/{id}/pbFace）。届いたら描き直す

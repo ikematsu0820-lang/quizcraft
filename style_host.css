@@ -5504,6 +5504,8 @@ body:has(#host-control-view:not(.hidden)) .toast-msg { padding: 8px 18px; font-s
 /* 時計の数字も等幅 */
 /* 案内（トースト）の枠は、回答者の画面以外ではアンバー */
 body:not(:has(#player-game-view:not(.hidden))) #toast-container { --color-primary: #c9a24a; }
+/* 司会・作る画面のお知らせは、金の線の枠と丸い札をやめ、塗りだけ・角14px（2026-12-31 持ち主 はい。決まり: 線で囲んだ札は使わない・角は8/14） */
+body:not(:has(#player-game-view:not(.hidden))) #toast-container .toast-msg { border: none; border-radius: 14px; background: var(--qc-s3, #28282e); backdrop-filter: none; }
 
 /* ---------- 遊び方を選ぶ（軸ごとの段） — 放送卓風 ---------- */
 #ps-overlay, #sm-overlay { background: #0b0b0d !important; }
