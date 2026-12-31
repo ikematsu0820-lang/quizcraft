@@ -31,7 +31,7 @@ const TXT = '日本の首都は？\n東京\n\n富士山の標高は？\n3776m';
   await bulk(); await p.fill('#creator-bulk-input', TXT); await x();
   res.push(`聞く: ${await p.asks()}`);
   await p.screenshot({ path: `${OUT}/bulk-close-sp.png` });
-  await p.pick(/やめる/); res.push(`やめる: 開=${await sheet(p)} 文字=${(await p.val()) === TXT}`);
+  await p.pick(/編集を続ける/); res.push(`続ける: 開=${await sheet(p)} 文字=${(await p.val()) === TXT}`);
   await x(); await p.pick(/残して/); res.push(`残す: 開=${await sheet(p)} 問=${await p.n()}`);
   await bulk(); res.push(`戻る: ${(await p.val()) === TXT}`);
   await p.touchscreen.tap(195, 20); await p.waitForTimeout(400); res.push(`外側: ${(await p.asks()) !== 'なし'}`);

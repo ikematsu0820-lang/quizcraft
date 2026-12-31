@@ -406,7 +406,7 @@ App.Territory = {
                 else if (k === 'finish') this.finish();
                 else if (k === 'finish-early') {
                     // 進行のボタンと間違えて押すと1マスも取らずに終わるので、確かめてから
-                    window.App.Dialog.confirm(`まだ${this.remaining().length}マス残っています。ここで終えて結果発表に進みますか？`, { title: '途中で終える', ok: '結果発表へ', cancel: '続ける' }).then(yes => { if (yes) this.finish(); });
+                    window.App.Dialog.confirm(`まだ${this.remaining().length}マス残っています。ここで終えて結果発表に進みますか？`, { title: '途中で終える', ok: '結果発表へ' }).then(yes => { if (yes) this.finish(); });
                 }
                 else if (k.startsWith('nom:')) this.askPlayer(k.slice(4));
             };
@@ -586,7 +586,7 @@ App.Territory.creatorGuide = function () {
     if (ss) ss.onclick = async () => {
         const D = window.App.Dialog;
         if (!D || !D.choose) return;
-        const k = await D.choose('', [...sizes.map(v => ({ label: `${v}×${v}（${v * v}マス）`, value: v, kind: v === rows && v === cols ? 'now' : 'plain' })), { label: 'やめる', value: null, kind: 'cancel' }], { title: '盤の大きさ', list: true });
+        const k = await D.choose('', [...sizes.map(v => ({ label: `${v}×${v}（${v * v}マス）`, value: v, kind: v === rows && v === cols ? 'now' : 'plain' })), { value: null, kind: 'cancel' }], { title: '盤の大きさ', list: true });
         if (!k) return;
         conf.tpRows = k; conf.tpCols = k;
         el._key = null;
