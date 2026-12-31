@@ -1008,6 +1008,12 @@ window.App.Viewer = {
                 return;
             }
 
+            // 司会者が「解説を表示」を押したあと: 解説の画面（reveal.js noteScreen）
+            if (window.App.Reveal && window.App.Reveal.noteOn(q, st, this.config)) {
+                window.App.Reveal.noteScreen(mainText, q, st, !!prevSt && prevSt.noteQ === st.noteQ && prevSt.step === st.step);
+                return;
+            }
+
             // 一斉: 解答を表示したあとの正解は、解答のカードの並びに重ねて発表（カードが消えて正解だけになっていた 2026-12-23 持ち主）
             if (this.revealOnWall(mainText, q, st, prevSt)) return;
             // 解答のカードを先に出したあとの正解は、途中から開いたモニター（リハーサルのモニターのタブなど）でも同じ形に
@@ -1059,10 +1065,7 @@ window.App.Viewer = {
             if ((rvKind === 'text' || rvKind === 'choice') && window.App.Reveal.holding(mainText, q, st, q.design || {})) return;
 
             // Suppress popup for ANY multi type that has a grid layout (q.c)
-            if (q.type && (q.type.startsWith('multi') || q.type.startsWith('ranking')) && Array.isArray(q.c) && q.c.length > 0) {
-                if (window.App.Reveal) window.App.Reveal.noteStrip(mainText, q, st, q.design || {}); // 全部開いたあとに解説
-                return;
-            }
+            if (q.type && (q.type.startsWith('multi') || q.type.startsWith('ranking')) && Array.isArray(q.c) && q.c.length > 0) return;
 
             // Dobon answer reveal: color-code choice grid (trap=red, safe=green) like multi-answer
             const isDobon = (q.mode === 'dobon' || q.mode === 'multi' || q.multi);
@@ -1209,7 +1212,11 @@ window.App.Viewer = {
         }
         else if (st.step === 'panelboard' && this.renderPanelBoard) {
             statusDiv.textContent = "PANEL";
-            this.renderPanelBoard(viewContainer, mainText, st);
+            const pq = this.questions[st.qIndex] || {}, RV = window.App.Reveal;
+            if (st.pb && st.pb.finished && RV && RV.noteOn(pq, st, this.config)) { // 答えが全部出たあとの解説
+                this.applyDefaultDesign(viewContainer, pq.design);
+                RV.noteScreen(mainText, pq, st, !!prevSt && prevSt.noteQ === st.noteQ && prevSt.step === st.step);
+            } else this.renderPanelBoard(viewContainer, mainText, st);
         }
         else if (st.step === 'bj_result') {
             statusDiv.textContent = "RESULT";

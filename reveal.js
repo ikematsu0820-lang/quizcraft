@@ -8,7 +8,8 @@
  *   revealStyle  band | full | inline | letters    表示方法（答えが文字の形式。問題ごとに count も）
  *   revealSort   all | one                         並べ替えの並べ方
  *   revealPause  now | tame                        表示タイミング（ため演出）
- *   rvWinners / rvGain / rvCount / rvDist / rvRate / rvNote   併せて表示（'on' / 'off'）
+ *   rvWinners / rvGain / rvCount / rvDist / rvRate   併せて表示（'on' / 'off'）
+ *   rvNote   解説（'on' 一緒に / 'next' 次の画面 / 'off' なし）— 読む時は必ず noteMode で
  * 問題ごと（問題を書く画面の「解説」— mountQuestionBox。「この問題のデザイン」は前に設定した問題だけ出す。世間の正解率はやめた）:
  *   q.themeId・q.revealStyle・q.publicRate・q.commentary（q.imgReveal はモニター側だけ。画像クイズで使う予定）
  * 以前の版の design.revealStyle / revealWinners も読む。詳しくは docs/FORMATS.md「正解表示」。
@@ -195,9 +196,54 @@ App.Reveal = {
         if (ww) stats.push(`<span class="rv-stat">枠連 <b class="rv-count">${ww.join('・')}</b></span>`);
         if (this.on('rvCount', conf, d, q) && t.total) stats.push(`<span class="rv-stat">正解 <b class="rv-count">${t.right}</b>人 / ${t.total}人</span>`);
         if (stats.length) parts.push(`<div class="rv-stats">${stats.join('')}</div>`);
-        const note = st.commentary || q.commentary || '';
-        if (this.on('rvNote', conf, d, q) && note) parts.push(this.noteHtml(note, conf, d, q));
+        const note = this.noteText(q, st);
+        if (note && this.noteMode(q, conf, d) === 'with') parts.push(this.noteHtml(note, conf, d, q));
         return parts.join('');
+    },
+
+    // ---------------------------------------------------------
+    // 解説の出し方 — 決めるのはここだけ（2026-12-31 持ち主「一緒に・次の画面・なし」）
+    //   モニター・司会者の進行・自動の進行・プレビュー・デザインの欄は、どれも noteMode を見る。
+    //   with: 正解の画面に一緒に ／ next: 正解のあと、司会者が「解説を表示」で次の画面に ／ off: 出さない
+    //   正解の画面に解説の置き場がない形式（多答・盤・ドボン・競馬・ルーレット・数字予想）は、いつも next
+    //   （前は書いた解説がモニターに一度も出なかった）
+    // ---------------------------------------------------------
+    noteText: function (q, st) { return String((st && st.commentary) || (q && q.commentary) || '').trim(); },
+    noteWith: function (q, conf) {
+        const kind = this.kindOf(q.type);
+        if (!['text', 'choice', 'sort'].includes(kind) || (window.App.PanelBoard && window.App.PanelBoard.is(q))) return false;
+        if (kind === 'choice' && (q.type === 'dobon' || q.mode === 'dobon' || q.mode === 'multi' || q.multi)) return false;
+        if (kind === 'sort' && (q.rp === 'rl' || (window.App.KeibaBoard && window.App.KeibaBoard.applies(q)))) return false;
+        return !((conf || {}).nearPin && /^free/.test(q.type));
+    },
+    noteMode: function (q, conf, d) {
+        if (!q || q.isAnsHidden || this.kindOf(q.type) === 'other') return 'off';
+        const v = this.get('rvNote', conf, d || q.design || {}, q);
+        return v === 'off' ? 'off' : v === 'next' || !this.noteWith(q, conf) ? 'next' : 'with';
+    },
+    // 解説の画面を出している所か（司会者が status.noteQ に問題の番号を書く。正解・盤の段はそのままなので、解答者の端末は変わらない）
+    noteOn: function (q, st, conf) { return !!st && st.noteQ === st.qIndex && this.noteMode(q, conf) === 'next' && !!this.noteText(q, st); },
+    // 読み終わるまでの間（司会者のいない進行で、次へ進むまで）
+    noteMs: function (q) { return Math.min(20000, Math.max(5000, 2000 + this.noteText(q).length * 100)); },
+    // 解説の画面 — 上に正解の帯、下に解説を大きく。読める一番大きい字は fitAlone が決める
+    noteScreen: function (mainText, q, st, still) {
+        const d = q.design || {}, V = window.App.Viewer;
+        const plain = (v) => this.esc(String(v ?? '').replace(/<[^>]*>/g, '')).trim();
+        // 答えが1つに決まらない形式（多答・盤・ドボン）は、正解の代わりに問題文
+        const one = !/^(multi|ranking)/.test(q.type || '') && !(window.App.PanelBoard && window.App.PanelBoard.is(q)) && !(q.type === 'choice' && (q.mode === 'dobon' || q.mode === 'multi' || q.multi));
+        const ans = one ? plain(st.correct || (V && V.getAnswerString(q))) : '';
+        const head = ans || plain(q.q);
+        mainText.innerHTML = '';
+        ['flexDirection', 'justifyContent', 'alignItems'].forEach(k => { mainText.style[k] = ''; });
+        if (window.App.ChoiceSkin) window.App.ChoiceSkin.frame(document.getElementById('viewer-content'), mainText, d, st);
+        const box = document.createElement('div');
+        box.className = 'rv-next' + (still ? ' rv-still' : '');
+        this.setVars(box, this.colors(d));
+        const n = head.length;
+        box.innerHTML = `${head ? `<div class="rv-next-head">${ans ? '<span class="rv-mark">正解</span>' : ''}<b class="rv-next-ans" style="font-size:${n > 60 ? 3.4 : n > 24 ? 4.4 : 6.4}cqh;">${head}</b></div>` : ''}<div class="rv-next-body">${this.noteHtml(this.noteText(q, st), {}, d, q, this.NEXT_MAX)}</div>`;
+        mainText.appendChild(box);
+        this._live = null;
+        if (V && V.keepVisible) V.keepVisible();
     },
 
     // ---------------------------------------------------------
@@ -208,8 +254,9 @@ App.Reveal = {
     // ---------------------------------------------------------
     NOTE_MAX: { m: 3, l: 4.4, xl: 6 },
     NOTE_MIN: 2.6,
-    noteHtml: function (note, conf, d, q) {
-        const max = this.NOTE_MAX[this.get('rvNoteSize', conf, d, q)] || this.NOTE_MAX.l;
+    NEXT_MAX: 6.4, // 次の画面に出す時
+    noteHtml: function (note, conf, d, q, top) {
+        const max = top || this.NOTE_MAX[this.get('rvNoteSize', conf, d, q)] || this.NOTE_MAX.l;
         return `<div class="rv-note" data-max="${max}" style="font-size:${max}cqh;">${this.esc(note)}</div>`;
     },
     // note: 解説（なくてもよい）、others: [{ el, base, lo(解説の大きさ) }] 解説と場所を分け合う文字（cqh）、ok: 全部見えているか
@@ -231,6 +278,7 @@ App.Reveal = {
             fits = at(MIN);
             while (fits && lo < hi) { const mid = Math.ceil((lo + hi) / 2); if (at(mid / 10)) lo = mid; else hi = mid - 1; }
             n = lo / 10;
+            size(note, n); // 最後に試した大きさが、入らなかった大きさのことがある
         }
         let floor = (o) => low(o, n);
         if (!fits) { // 読める大きさのままでは入らない: ほかの文字も下限まで下げ、それでもだめなら解説を入る行数で切る
@@ -255,6 +303,14 @@ App.Reveal = {
         const note = box.querySelector('.rv-note');
         const cqh = (e) => e.getBoundingClientRect && parseFloat(getComputedStyle(e).fontSize) / stage.clientHeight * 100;
         const base = (e) => { if (!e.dataset.rvFs) e.dataset.rvFs = cqh(e).toFixed(3); return +e.dataset.rvFs; };
+        const next = box.querySelector(':scope > .rv-next');
+        if (next) {
+            const body = next.querySelector('.rv-next-body'), ans = next.querySelector('.rv-next-ans');
+            // 帯の字は、帯に入る大きさのまま（解説が長くても、解説と分け合って小さくしない）
+            if (ans) for (let v = base(ans); v > 2.55; v -= 0.2) { ans.style.fontSize = `${v.toFixed(2)}cqh`; if (ans.parentElement.offsetHeight <= stage.clientHeight * 0.24 && ans.scrollWidth <= ans.clientWidth + 1) break; }
+            this.fitNote(note, [], () => note.offsetHeight <= body.clientHeight + 1);
+            return true;
+        }
         const full = box.querySelector(':scope > .rv-full');
         if (full) {
             const ans = full.querySelector('.rv-ans, .rv-letters');
@@ -467,20 +523,6 @@ App.Reveal = {
         this._live = { q, st };
     },
 
-    // 多答: 全部の答えを開いたあと（正解の発表）に、解説だけを下の帯で添える
-    noteStrip: function (mainText, q, st, d, conf) {
-        d = d || {};
-        conf = conf || this.viewerConf();
-        mainText.querySelectorAll('.rv-strip').forEach(e => e.remove());
-        const note = st.commentary || q.commentary || '';
-        if (!note || !this.on('rvNote', conf, d, q)) return;
-        const strip = document.createElement('div');
-        strip.className = 'rv-strip' + (this.stillKey(st) ? ' rv-still' : '');
-        this.setVars(strip, this.colors(d));
-        strip.innerHTML = this.noteHtml(note, conf, d, q);
-        mainText.appendChild(strip);
-    },
-
     // 解答者の答え・判定が届いたら、人数だけ差し替える
     updateLive: function () {
         const L = this._live;
@@ -590,17 +632,32 @@ App.Reveal = {
             b += R.head('併せて表示');
             b += this.flagRow('rvCount', '正解者数', conf);
             if (kind === 'choice') b += this.flagRow('rvDist', '選択人数', conf);
-            b += this.flagRow('rvNote', '解説', conf);
-            if (g('rvNote') !== 'off') b += R.head('解説の文字の大きさ') + tiles('rvNoteSize', [{ v: 'm', t: '中' }, { v: 'l', t: '大' }, { v: 'xl', t: '特大' }]);
+        }
+        const nq = this.creatorQ();
+        const note = this.noteMode(nq, conf, d);
+        if (['text', 'choice', 'sort', 'multi'].includes(kind)) {
+            b += R.head('解説') + R.tiles('rv-rvNote', [...(this.noteWith(nq, conf) ? [{ value: 'on', label: '一緒に' }] : []), { value: 'next', label: '次の画面' }, { value: 'off', label: 'なし' }], note === 'with' ? 'on' : note);
+            // 「特大」は前に選んだセットだけに残す（開いただけで大きさが変わらないように。新しくは選べない 2026-12-31 持ち主）
+            if (this.noteWith(nq, conf)) b += R.head('解説の大きさ') + tiles('rvNoteSize', [{ v: 'm', t: '中' }, { v: 'l', t: '大' }, ...(g('rvNoteSize') === 'xl' ? [{ v: 'xl', t: '特大' }] : [])]);
         }
         box.innerHTML = b;
         if (R.toRows) R.toRows(box);
+        // 大きさは一緒に出す時だけ。場所は空けたまま（選び直しても下の並びがずれない）
+        const sz = box.querySelector('[data-rp="rv-rvNoteSize"]')?.closest('.rp-row');
+        if (sz) sz.style.visibility = note === 'with' ? '' : 'hidden';
         box.querySelectorAll('.rp-tile[data-rp^="rv-"]').forEach(btn => {
-            btn.onclick = () => { conf[btn.dataset.rp.slice(3)] = btn.dataset.val; this.renderDesign(box, conf, onSoft); if (onSoft) onSoft(); };
+            btn.onclick = () => { conf[btn.dataset.rp.slice(3)] = btn.dataset.val; this.renderDesign(box, conf, onSoft); if (onSoft) onSoft(); if (C && C.renderPreviewSlideTabs) C.renderPreviewSlideTabs(); };
         });
         box.querySelectorAll('input[data-rv-flag]').forEach(chk => {
-            chk.onchange = () => { conf[chk.dataset.rvFlag] = chk.checked ? 'on' : 'off'; if (chk.dataset.rvFlag === 'rvNote') this.renderDesign(box, conf, onSoft); if (onSoft) onSoft(); };
+            chk.onchange = () => { conf[chk.dataset.rvFlag] = chk.checked ? 'on' : 'off'; if (onSoft) onSoft(); };
         });
+    },
+
+    // 作る画面で今書いている問題
+    creatorQ: function () {
+        const C = window.App.Creator, M = window.App.CreatorMobile, type = (C && C.currentType) || '';
+        try { if (M.screen === 'edit' || !M.isMobile()) return M.previewQuestion(); } catch (e) { /* 書く欄がまだない */ }
+        return (window.App.Data.createdQuestions || []).find(q => q && this.kindOf(q.type) === this.kindOf(type)) || { type };
     },
 
     // セットの設定の一覧に出す行（判定の合図・正解の出し方・結果と得点）

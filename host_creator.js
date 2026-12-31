@@ -438,7 +438,7 @@ window.App.Creator = {
         this._previewRevealOn = false;
         // 正解の画面は編集中の入力欄と入れ替わる表示なので、描き直したら
         // 問題の画面に戻す（ブリッジ/結果は上に重ねるだけなのでそのまま）
-        if (this.previewSlide === 'answer') this.previewSlide = 'question';
+        if (['answer', 'note'].includes(this.previewSlide)) this.previewSlide = 'question';
         // Same idea for the tap-to-select-object state — a fresh render
         // means whatever was selected before (e.g. 選択肢, or 正解表示 if
         // that was on) may no longer apply to this type/state.
@@ -989,7 +989,7 @@ window.App.Creator = {
             el.id = 'creator-real-stage';
             // 押すと、その場面のデザインを開く
             el.onclick = () => {
-                if (this.previewSlide === 'answer' && window.App.Design) window.App.Design.selectObject('reveal');
+                if (['answer', 'note'].includes(this.previewSlide) && window.App.Design) window.App.Design.selectObject('reveal');
                 if (this.activeInlinePanel !== 'design' && !(this.activeInlinePanel === 'rules' && window.App.CreatorDesktop?.isDesktop?.())) this.toggleInlinePanel('design');
             };
             preview.appendChild(el);
@@ -2577,7 +2577,8 @@ window.App.Creator = {
 
     setPreviewSlide: function (slide) {
         const prev = this.previewSlide;
-        if ((slide === 'answer') !== !!this._previewRevealOn) this.togglePreviewReveal(slide === 'answer');
+        const reveal = slide === 'answer' || slide === 'note';
+        if (reveal !== !!this._previewRevealOn) this.togglePreviewReveal(reveal);
         // togglePreviewReveal(false) は renderForm() を通るので、その後で決める
         this.previewSlide = slide;
         // ブリッジ/結果の画面は、デザインのパネル（テキスト/オブジェクト/
@@ -2593,6 +2594,14 @@ window.App.Creator = {
     },
 
     renderPreviewSlideTabs: function () {
+        // 「解説」は、次の画面に出す時だけ（reveal.js noteMode）
+        const R = window.App.Reveal, nb = document.querySelector('#creator-preview-slide-tabs [data-preview-slide="note"]');
+        const on = !!R && R.noteMode(R.creatorQ(), window.App.Data.currentConfig || {}, window.App.Data.currentDesign || {}) === 'next';
+        if (nb) { // PCは場所を空けたまま（選び直しても、ほかの場面がずれない）
+            nb.hidden = !on && !window.App.CreatorDesktop?.isDesktop?.();
+            nb.style.visibility = on ? '' : 'hidden';
+        }
+        if (!on && this.previewSlide === 'note') { this.setPreviewSlide('answer'); return; }
         document.querySelectorAll('#creator-preview-slide-tabs [data-preview-slide]').forEach(btn => {
             const on = btn.dataset.previewSlide === this.previewSlide;
             // PCは塗らずに白い文字と細い下線（金色は主な操作だけ 2026-12-13）

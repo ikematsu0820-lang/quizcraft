@@ -1458,6 +1458,7 @@ App.PanelBoard = {
                 isBuzzActive: mode === 'buzz' && !ans && !pb.finished && !chooser,
                 isTurnMode: mode !== 'buzz',
                 isNominateMode: mode === 'nominate' ? true : null,
+                noteQ: this._noteShownQ === App.State.currentQIndex ? this._noteShownQ : null, // 解説の画面（reveal.js noteOn）
                 pb: {
                     theme: pb.theme,
                     board: pb.board || null,
@@ -1731,7 +1732,12 @@ App.PanelBoard = {
             document.getElementById('host-control-view')?.classList.toggle('pb-play', !pb.revealAll && !pb.finished);
             // 全部のマスが答えで開いた時は、見せる答えが残っていないので「残りの答えを見せる」は出さず次へ（2026-12-30 朝 持ち主）
             const hidden = pb.panels.some((pp, i) => !(pp && pp.blank) && !(pb.status[i] && pb.status[i].r === 'ok'));
-            if (pb.revealAll || (pb.finished && !hidden)) {
+            const q = (App.Data.studioQuestions || [])[App.State.currentQIndex];
+            if ((pb.revealAll || (pb.finished && !hidden)) && this.noteLeft && this.noteLeft(q)) { // 答えが全部出たあとに解説
+                btnMain.textContent = '解説を表示';
+                btnMain.classList.replace('action-next', 'action-ready');
+                btnMain.onclick = () => this.showNote();
+            } else if (pb.revealAll || (pb.finished && !hidden)) {
                 // 最後の盤なら「最終結果へ」（前は1枚だけのセットでも「次の問題へ」2026-12-25 朝）
                 btnMain.textContent = this._nextLabel ? this._nextLabel() : '次の問題へ';
                 btnMain.onclick = () => { this._pb = null; this.renderPanelConsole(); this.clearTimeLimit(); this.goNext(); };

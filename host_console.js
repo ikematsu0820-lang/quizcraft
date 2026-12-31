@@ -419,7 +419,7 @@ App.HostConsole = {
         this._statusCb = (snap) => { this._status = snap.val(); this.updatePlace && this.updatePlace(); this.syncPts(); };
         window.db.ref(`rooms/${room}/status`).on('value', this._statusCb);
     },
-    STUDIO_KEYS: ['_survivalCounted', '_survivalOutQ', '_clearedCount', 'buzzWinner', 'turnIndex', 'turnAdvancedThisQ', '_qWinners', '_qTries', '_wbWinners', 'revealedMultiIndices', '_nominatedId', '_turnTried', '_pclock', '_correctShown', '_answersOpened', '_poolRemaining', 'soloState', '_deskSelected', '_pb', '_hist'],
+    STUDIO_KEYS: ['_survivalCounted', '_survivalOutQ', '_clearedCount', 'buzzWinner', 'turnIndex', 'turnAdvancedThisQ', '_qWinners', '_qTries', '_wbWinners', 'revealedMultiIndices', '_nominatedId', '_turnTried', '_pclock', '_correctShown', '_answersOpened', '_poolRemaining', 'soloState', '_deskSelected', '_pb', '_hist', '_noteShownQ'],
     snapshot: function (label) {
         const S = this.S();
         if (!S || !this.room()) return;
@@ -444,7 +444,7 @@ App.HostConsole = {
         const orig = S && S[name];
         if (typeof orig !== 'function' || orig._hcWrapped) return;
         const self = this;
-        const isJudge = name !== 'setStep' && name !== 'goNext';
+        const isJudge = !['setStep', 'goNext', 'showNote'].includes(name);
         const w = function () {
             // 判定のすぐ後に自動で進む進行（正解→結果発表など）は、判定と1つにまとめる
             const autoAfterJudge = !isJudge && self._lastJudgeAt && Date.now() - self._lastJudgeAt < 2500;
@@ -472,7 +472,7 @@ App.HostConsole = {
         if (!h || !S || !room) return;
         this._restoring = true;
         try {
-            const sameQ = h.qIndex === window.App.State.currentQIndex;
+            const sameQ = h.qIndex === window.App.State.currentQIndex, noteWas = S._noteShownQ;
             window.App.State.currentQIndex = h.qIndex;
             this.STUDIO_KEYS.forEach(k => { S[k] = h.studio[k] === undefined ? (k === 'buzzWinner' || k === '_nominatedId' ? null : S[k]) : h.studio[k]; });
             if (!sameQ || h.step !== S.currentStepId) {
@@ -506,6 +506,7 @@ App.HostConsole = {
                     if ((window.App.Data.currentConfig || {}).mode === 'buzz' && S._timerConf().pauseOnBuzz) S.pauseTimer();
                 }
                 if (S._deskPlayers && S.renderAnswerDesk) S.renderAnswerDesk(S._deskPlayers);
+                if (S.syncNote && S._noteShownQ !== noteWas) S.syncNote(); // 解説を出す前へ
                 // パネルの盤も、控えた時点に描き直す（始まる前まで戻したら盤を片づける）
                 if (S._pb && S.pbRefresh) S.pbRefresh(); else if (S.renderPanelConsole) S.renderPanelConsole();
                 this._restoring = false;
@@ -665,6 +666,7 @@ App.HostConsole = {
         const conf = window.App.Data.currentConfig || {};
         const players = Object.values(window.App.Data.players || {});
         if (S && S._ng && S._ng.finished) return '結果';
+        if (S && S.noteShowing && S.noteShowing()) return '解説を表示中';
         if (S && S._pb && S._pb.finished) return S._pb.revealAll ? '答え合わせ' : 'パネル終了'; // 前は終えた後も「解答受付中」
         // パネルの途中は、今だれの番かで（前は指名待ちでも「解答受付中」2026-12-25 朝）
         if (S && S._pb && stepId === 2 && S.pbAnswerer) {
@@ -950,6 +952,7 @@ App.HostConsole = {
         return ({ 1: '番号を表示', 2: '問題を表示', 3: '締め切り', 5: '正解を表示' })[step] || '進行';
     });
     H.wrap('goNext', '次の問題へ');
+    H.wrap('showNote', '解説を表示');
     H.wrap('judgeBuzz', function (ok) { return ok ? '〇の判定' : '✕の判定'; });
     H.wrap('judgeWrittenQueue', function (_, ok) { return ok ? '〇の判定' : '✕の判定'; });
     H.wrap('updatePlayerScore', function (_, ok) { return ok ? '〇の判定' : '✕の判定'; });
@@ -963,6 +966,7 @@ App.HostConsole = {
     ['startRoom', 'quickStart', 'quickStartProg'].forEach(n => after(n, function () { H.history = []; H.updateBack(); }));
     after('enterHostMode', function () { H.mount(); setTimeout(() => H.autoMonitor(), 300); });
     after('updateStudioStatus', function (stepId) { H.mount(); H.updateProgress(stepId); H.updateNext(); H.syncJudge(); H._midOn = false; H.updateMid(stepId); H.watchStatus(); H.syncPts(); setTimeout(() => H.updatePlace(), 300); });
+    after('syncNote', function () { H.updateProgress(S.currentStepId); H._midOn = false; H.updateMid(S.currentStepId); });
     after('renderAnswerDesk', function () { H.mount(); H.syncJudge(); H.syncPts(); });
     after('renderUnifiedConsole', function () {
         const v = document.getElementById('host-control-view');

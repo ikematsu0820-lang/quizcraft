@@ -260,6 +260,7 @@ run linebreak "スマホ ボタン=書く間だけ 焦点=問題文のまま Ent
 run list_keep_pos "free: 完了=同じ ‹=同じ 上へ2回=Q22の場所に見える | choice: 完了=同じ ‹=同じ 上へ2回=Q22の場所に見える"
 run stage_boxes "stage boxes all ok"
 run note_fit "note fit all ok"
+run note_next "note next all ok"
 run preview_real "1280: 再生と 同じ・同じ・同じ | 文字切れ Q4 印=4 || 390: 再生と 同じ・同じ・同じ | 文字切れ Q4 印=4"
 run pc_thumb "1280: rules: 書く欄=広い 絵=隅 | design: 書く欄=広い 絵=隅 | 打つと絵も=変わる 大きく=重なる 閉じる=Esc/押す 並び=動かない | タイトル=枠 絵=隠す 帯=同じ高さ 問題に戻る=書く欄 || 1920: rules: 書く欄=広い 絵=隅 | design: 書く欄=広い 絵=隅 | 打つと絵も=変わる 大きく=重なる 閉じる=Esc/押す 並び=動かない | タイトル=枠 絵=隠す 帯=同じ高さ 問題に戻る=書く欄 || 390: 絵=なし"
 run set_send "set send all ok"

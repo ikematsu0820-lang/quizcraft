@@ -150,25 +150,26 @@ App.ChoiceSkin = {
     // ---------------------------------------------------------
     // モニター（viewer.js の標準の画面）— 描いた後に呼ぶ
     // ---------------------------------------------------------
+    // 画面の外枠と上の帯（問題の画面と、解説の画面 reveal.js noteScreen）
+    frame: function (container, box, d, st) {
+        this.applyVars(box, d);
+        if (d.bgFx === 'studio' && !d.bgImage && container) container.style.backgroundImage = this.studioBg(d.mainBgColor);
+        if (!d.stageFrame) return;
+        box.classList.add('cs-framed');
+        const V = window.App.Viewer;
+        box.setAttribute('data-frame-title', d.frameTitle || (st && st.programTitle) || (V && V.config && V.config.periodTitle) || '');
+    },
     applyToViewer: function (container, contentBox, q, st) {
         this.clear(contentBox);
         if (!contentBox || !q) return;
         const d = q.design || {};
         st = st || {};
-        this.applyVars(contentBox, d);
-        if (d.bgFx === 'studio' && !d.bgImage && container) container.style.backgroundImage = this.studioBg(d.mainBgColor);
+        this.frame(container, contentBox, d, st);
         // 問題が出る時の動き — その問題で最初に出す時だけ（描き直すたびに動かない）
         const inKey = `${st.qIndex}`;
         if (['question', 'reveal_q'].includes(st.step) && this._inShown !== inKey) {
             this._inShown = inKey;
             contentBox.classList.add('fx-in-' + this.fxOf(d, 'fxIn'));
-        }
-
-        // 画面の外枠と上の帯
-        if (d.stageFrame) {
-            contentBox.classList.add('cs-framed');
-            const title = d.frameTitle || st.programTitle || (window.App.Viewer && window.App.Viewer.config && window.App.Viewer.config.periodTitle) || '';
-            contentBox.setAttribute('data-frame-title', title);
         }
 
         // 問題文の見せ方

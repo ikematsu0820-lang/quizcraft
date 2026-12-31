@@ -6,7 +6,7 @@
  * ここでは本番のモニターのページ（index.html?vcode=…）を枠の中に開き、端末の中だけのデータベース
  *   （local_db.js）に、司会者が書くのと同じ設定・問題・進行の状態を入れて描かせる。描く所は1つだけ。
  *   MonitorStage.show(枠, { questions, idx, conf, scene, title })
- *     scene … title / bridge / question / result / answer
+ *     scene … title / bridge / question / result / answer / note（解説を次の画面に出す時）
  *   音は鳴らさない（embed=1）。通信・保存はしない。
  * =======================================================*/
 window.App = window.App || {};
@@ -14,7 +14,7 @@ window.App = window.App || {};
 App.MonitorStage = {
     W: 1280, H: 720,
     _n: 0,
-    SCENES: [['title', 'タイトル'], ['bridge', '第○問'], ['question', '問題'], ['result', '解答'], ['answer', '正解']],
+    SCENES: [['title', 'タイトル'], ['bridge', '第○問'], ['question', '問題'], ['result', '解答'], ['answer', '正解'], ['note', '解説']],
 
     // 見本の解答者（解答・正解の場面と、得点の一覧に出す）
     NAMES: ['さくら', 'けんた', 'みさき', 'ゆうた'],
@@ -68,6 +68,7 @@ App.MonitorStage = {
     // 司会者が rooms/{id}/status に書く物と同じ形（host_studio.js setStep・pushNumGame、panel_board.js pbPush、territory.js push）
     statusFor: function (scene, q, conf, idx, title, players) {
         const base = { qIndex: idx, programTitle: title };
+        if (scene === 'note') return { ...this.statusFor('answer', q, conf, idx, title, players), noteQ: idx, commentary: App.Reveal.noteText(q) || '（ここに解説が入ります）' };
         if (scene === 'title') return { ...base, step: 'standby' };
         if (scene === 'bridge') return { ...base, step: 'reveal_q_num', qNumLabel: q.qNumText || `第${App.RuleEngine.qNo(idx, conf.qNumBase)}問` };
         const open = scene === 'answer';
@@ -184,7 +185,7 @@ App.MonitorStage = {
         const q = packed.questions[idx] || {};
         const players = this.players(q);
         const status = this.statusFor(o.scene || 'question', q, conf, idx, o.title || '', players);
-        if (terr && ['question', 'result', 'answer'].includes(o.scene)) { status.step = 'answering'; status.tp = this.territoryFor(packed.questions, conf); }
+        if (terr && ['question', 'result', 'answer', 'note'].includes(o.scene)) { status.step = 'answering'; status.tp = this.territoryFor(packed.questions, conf); }
         const room = JSON.parse(JSON.stringify({ config: conf, images: packed.images, questions: packed.questions, players: /^(title|bridge|question)$/.test(o.scene) && !status.wallQ ? this.waiting(players) : players, status }));
         const key = JSON.stringify(room);
         const s = this.ensure(host, o.role);
@@ -356,10 +357,20 @@ App.Preview = {
         this.at = Math.max(0, Math.min(n - 1, this.at + d));
         this.draw();
     },
+    // 解説を次の画面に出す問題か（reveal.js noteMode）
+    hasNote: function (i) {
+        const q = this.src.questions[i], R = App.Reveal;
+        return !!q && !(App.Territory && App.Territory.isOn(this.src.conf)) && R.noteMode(q, this.src.conf) === 'next' && !!R.noteText(q);
+    },
     draw: function () {
         const ov = this.ov;
         if (!ov) return;
         const player = this.role === 'player';
+        // 「解説」は、出す問題がセットに1つでもあれば場所を取っておき、出さない問題では見せない（問題を変えても並びがずれない）
+        const nb = ov.querySelector('[data-scene="note"]');
+        nb.hidden = !this.src.questions.some((q, i) => this.hasNote(i));
+        nb.style.visibility = this.hasNote(this.at) ? '' : 'hidden';
+        if (this.scene === 'note' && !this.hasNote(this.at)) this.scene = 'answer';
         ov.classList.toggle('pv-is-player', player);
         ov.querySelectorAll('[data-role]').forEach(b => b.classList.toggle('on', b.dataset.role === this.role));
         ov.querySelectorAll('[data-scene]').forEach(b => b.classList.toggle('on', b.dataset.scene === this.scene));
@@ -384,7 +395,7 @@ App.Preview = {
         for (let i = 0; i < n; i++) {
             if (!live()) return;
             state.textContent = `文字の確認 ${i + 1} / ${n}`;
-            for (const scene of ['question', 'answer']) {
+            for (const scene of ['question', 'answer', ...(this.hasNote(i) ? ['note'] : [])]) {
                 App.MonitorStage.show(host, { ...this.src, idx: i, scene });
                 if (!i && scene === 'question') await this.ready(host);
                 await wait(1500);
