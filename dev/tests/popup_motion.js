@@ -14,6 +14,7 @@ const KIND = {
   'pub-form': sheet, 'pub-menu': sheet, sound: sheet, leave: sheet, 'row-img': sheet, plus: sheet, guide: sheet, 'host-more': sheet, 'mon-open': sheet, 'mon-share': sheet, 'select-sheet': sheet, 'pl-leave': sheet, grid: sheet, 'pb-paste': sheet, 'ng-paste': sheet,
   numpad: low, 'prog-add': low, 'prog-sel': low, 'prog-con': low,
   merge: full, send: full, trial: full, preview: full, mans: full, 'tp-host': full, color: 'near',
+  'pop-panel': 'float', // 浮いた表は押した所から浮き上がる（creator_script.js popRise）
   'prog-set': pop, 'prog-load': pop,
   'sv-undo': bar, 'del-undo': bar, 'mon-bar': bar, 'pl-resume': bar, 'pl-gift': bar,
 };
@@ -137,7 +138,7 @@ function check(r) {
   cl.forEach(([n, c]) => { if (c.err) ng(r, `${n}: ${c.err}`); else if (!c.gone) ng(r, `${n} で閉じない`); });
   if (r.rm) { if (r.anims.length) ng(r, `動いている ${r.anims}`); cl.forEach(([n, c]) => { if ((c.anims || []).length) ng(r, `${n}: 動いている ${c.anims}`); }); return; }
   const up = k === low || (ph && (k === sheet || k === full));
-  const [IN, OUTS] = k === bar ? [null, 'opacity:200'] : up ? ['shUp:340', 'transform:240'] : [k === full || k === 'near' ? 'shIn:160' : 'shPop:160', 'opacity:140'];
+  const [IN, OUTS] = k === 'float' ? ['transform:220', 'opacity:160'] : k === bar ? [null, 'opacity:200'] : up ? ['shUp:340', 'transform:240'] : [k === full || k === 'near' ? 'shIn:160' : 'shPop:160', 'opacity:140'];
   if (IN && !r.anims.includes(IN)) ng(r, `出方が違う（${r.anims.join(' ') || '動きなし'}）→ ${IN}`);
   if (k === bar && !r.anims.length) ng(r, '帯が急に出る');
   if (r.id === 'pl-gift' && !r.anims.includes(OUTS)) ng(r, '急に消える');
