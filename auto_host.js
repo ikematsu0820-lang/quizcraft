@@ -163,6 +163,8 @@ App.AutoHost = {
             if (st.step !== 'closed') { this.watchStatus(); return; }
         }
         let wait = step === 0 ? 300 : (this.WAIT[step] || this.WAIT.other);
+        // 解説の画面は、読み終わるまで（reveal.js noteMs）
+        if (S.noteShowing && S.noteShowing()) wait = window.App.Reveal.noteMs((App.Data.studioQuestions || [])[App.State.currentQIndex]);
         // 「正解したらすぐ次へ」: 正解を見せる段階は短く
         if (this.afterNext && (step === 4 || step === 5)) wait = 900;
         // 配点「賭ける」: 全員が賭けるまで待つ（最長15秒）

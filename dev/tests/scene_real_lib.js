@@ -56,6 +56,15 @@ exports.MORE = [
   ['正解を出さない', 'choice', {}, { isAnsHidden: true }],
   ['解答を出さない', 'choice', {}, { isResHidden: true }],
   ['賭ける', 'choice', { scoreType: 'bet', mode: 'normal' }, { title: '日本史' }],
+  // 解説を次の画面に（多答・ジャンル×点・ドボン・競馬・数字予想は、書いてあればいつも）
+  ['解説 次の画面', 'free', { rvNote: 'next', winnerShow: 'scores' }, { commentary: '標高3,776m。' }],
+  ['解説 一斉', 'choice', { rvNote: 'next', mode: 'normal' }, { commentary: '滋賀県にある。' }],
+  ['解説 一緒に', 'choice', {}, { commentary: '滋賀県にある。' }],
+  ['解説 多答', 'panel_many', {}, { commentary: '2020年の国勢調査。' }],
+  ['解説 ジャンル', 'panel_genre', {}, { commentary: '出典は教科書。' }],
+  ['解説 ドボン', 'card_game', {}, { commentary: '海なし県は8つ。' }],
+  ['解説 競馬 下から1つずつ', 'rank_pick', { rpReveal: 'one' }, { commentary: '2025年の売上。' }],
+  ['解説 数字予想', 'num_group', {}, { commentary: '剣ヶ峰の高さ。' }],
   ['陣取り', 'free', { mode: 'buzz', gameType: 'territory', tpRows: 3, tpCols: 3 }, { tpCell: 0 }],
 ];
 exports.NAMES = ['さくら', 'けんた', 'みさき', 'ゆうた'];
