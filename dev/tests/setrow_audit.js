@@ -7,14 +7,14 @@ const PF = process.env.PROTO || '';
 const css = PF && fs.existsSync(path.join(__dirname, 'setrow_proto.css')) ? fs.readFileSync(path.join(__dirname, 'setrow_proto.css'), 'utf8') : '';
 const js = PF && fs.existsSync(path.join(__dirname, 'setrow_proto.js')) ? fs.readFileSync(path.join(__dirname, 'setrow_proto.js'), 'utf8') : '';
 const TAG = PF ? 'after-' : '';
-const VPS = [['390', 390, 844, true], ['375', 375, 667, true], ['pc', 1280, 800, false], ['tab', 900, 1000, false]];
+const VPS = [['390', 390, 844, true], ['375', 375, 667, true], ['pc', 1280, 800, false]];
 const log = (...a) => console.log(TAG, ...a);
 (async () => {
   const b = await chromium.launch();
   for (const [tag, w, hh, mob] of VPS) {
     const ctx = await b.newContext({ viewport: { width: w, height: hh }, deviceScaleFactor: 2, isMobile: mob, hasTouch: mob });
     await ctx.addInitScript({ path: path.resolve(__dirname, '../fakefb.js') });
-    await ctx.route(/gstatic|googleapis\.com\/(?!css)|jsdelivr/, r => r.abort());
+    await ctx.route(/gstatic|googleapis\.com\/(?!css)|jsdelivr/, r => /fonts\.gstatic|qrcode/.test(r.request().url()) ? r.continue() : r.abort());
     const h = await ctx.newPage();
     h.on('pageerror', e => log('ERR', tag, e.message));
     await h.goto(APP); await h.waitForTimeout(900);
@@ -37,7 +37,7 @@ const log = (...a) => console.log(TAG, ...a);
         b: { title: '早押し後半', createdAt: 2, config: { mode: 'buzz', buzzWrongAction: 'next', buzzPenalty: 'otetski' }, questions: q2 },
         c: { title: '択一', createdAt: 3, config: { mode: 'normal' }, questions: [{ type: 'choice', q: 'C1', c: ['x', 'y'], correct: [0] }, { type: 'choice', q: 'C2', c: ['x', 'y'], correct: [0] }] },
         d: { title: 'パネル', createdAt: 4, config: { mode: 'nominate' }, questions: [{ type: 'multi_oral', panel: true, panelQ: true, panelFront: 'a', q: 'ニュースのパネル', panels: P, c: P.map(p => p.answer), correct: P.map(p => p.answer), design: { gridRows: 2, gridCols: 2 } }] },
-        e: { title: '連想', createdAt: 5, config: { mode: 'buzz', buzzWrongAction: 'next', buzzPenalty: 'otetski', assocRetry: 'hint' }, questions: [{ type: 'assoc_oral', q: '連想', hints: ['a', 'b', 'c'], correct: ['A'] }] },
+        e: { title: '連想', createdAt: 5, config: { mode: 'buzz', buzzWrongAction: 'next', buzzPenalty: 'otetski', assocRetry: 'hint' }, questions: [{ type: 'assoc', q: 'これは何？', c: ['黄色い', '甘い', '皮をむく'], correct: ['バナナ'] }] },
         f: { title: '早押し1回で終わり', createdAt: 6, config: { mode: 'buzz', buzzWrongAction: 'end', buzzPenalty: 'none' }, questions: q1 },
       });
     }, [qs('前半', 10), qs('後半', 10)]);
@@ -55,6 +55,8 @@ const log = (...a) => console.log(TAG, ...a);
       await h.evaluate(() => { window.scrollTo(0, 0); document.querySelectorAll('#host-control-view *').forEach(e => { if (e.scrollTop) e.scrollTop = 0; }); });
       if (!mob) { await h.hover('#host-lobby .hl-set-row[data-k="req"]'); await h.waitForTimeout(250); await shot('04-hover'); await h.mouse.move(2, 2); }
       await openRow('pen'); await shot('05-pen'); await press('休み'); log(tag, 'pen→休み', JSON.stringify(await M())); await shot('06-pen-rest');
+      const guide = async (n) => { await h.evaluate(() => document.querySelector('#host-lobby .hl-guide-link:not(.hl-mon):not(.hl-set-row)').click()); await h.waitForTimeout(350); log(tag, n, await h.evaluate(() => document.querySelector('.qd-msg').textContent), '|| 設定:', await h.evaluate(() => window.App.Data.currentConfig.playerGuide)); await shot(n); await press('閉じる'); };
+      await guide('06b-guide-rest');
       await openRow('pen'); await press('答え直しあり');
       await openRow('req'); await shot('07-req'); await press('全員押し直し');
       await openRow('num'); await shot('08-num1'); await press('ほかの番号'); await h.waitForTimeout(200); await shot('09-num-input');
