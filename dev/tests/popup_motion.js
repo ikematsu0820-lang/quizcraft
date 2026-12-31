@@ -371,7 +371,7 @@ const groups = {
       eq('残して閉じる', w, [await n('#pb-paste-modal'), await n('.sh-ov')], [0, 0]);
       // 選ぶだけの一覧: いまの物は1つだけ ✓。「（いま）」とは書かない
       await p.evaluate(() => window.App.Dashboard.openSavedItems()); await W(p, 1000);
-      await p.evaluate(() => { [...document.querySelectorAll('button')].find(b => /^並び順/.test(b.textContent.trim()) && b.offsetParent).click(); }); await W(p, 500);
+      await p.evaluate(() => { document.querySelector('#sv-bar .sv-more').click(); }); await W(p, 500); await p.evaluate(() => { document.querySelector('.im-row[data-f="sort"]').click(); }); await W(p, 500);
       eq('並び順', w, await p.evaluate(() => { const l = [...document.querySelectorAll('.qd-li')]; return [l.length > 2, l.filter(x => x.querySelector('svg')).length, l.some(x => /いま/.test(x.textContent)), l.every(x => getComputedStyle(x).textAlign === 'left')]; }), [true, 1, false, true]);
       // しまっている途中にもう一度開いても、1つだけ残る
       await p.keyboard.press('Escape'); await W(p, 60);
