@@ -425,7 +425,13 @@ App.PanelBoard = {
         const g = this.listToMany(q, /^ranking_/.test(q.type || ''));
         g.c = g.panels.map(p => p.answer); g.correct = g.c.slice();
         if (q.design) g.design = { ...q.design };
+        if (/^ranking_/.test(q.type)) g.rankPos = true; // マスの並び＝答えの順位（配点「順位ごと」で使う）
         return g;
+    },
+    // マス i の点 — 書いてある点、無ければルールの配点（ランキングの「順位ごと」はそのマスの順位の点）。判定（pbJudge）と司会の「？」（rule_card.js）の両方がここを使う
+    ownPts: function (p) { return !!p && p.pts !== '' && p.pts !== null && p.pts !== undefined && !isNaN(Number(p.pts)); },
+    cellPts: function (conf, q, p, i, info) {
+        return this.ownPts(p) ? Number(p.pts) : window.App.RuleEngine.correctPoints(conf, q, Object.assign({}, info, q && q.rankPos ? { pos: i } : null));
     },
 
     // 1対1 ⇄ 1対多（今の中身は引き継ぐ。問題文は行に持っておく）
@@ -1631,10 +1637,9 @@ App.PanelBoard = {
             let delta, lineHit = 0;
             let flipped = [];
             if (ok) {
-                const fixed = panel && panel.pts !== '' && panel.pts !== null && panel.pts !== undefined && !isNaN(Number(panel.pts));
                 // 配点「司会が決める」は〇でも点を入れない（マスの点も。点は司会者の画面の点の札で — host_console.js givePts）
                 const byHost = conf.scoreType === 'host' && !pb.countScore;
-                delta = pb.countScore ? 1 : byHost ? 0 : fixed ? Number(panel.pts) : window.App.RuleEngine.correctPoints(conf, q, { streak: (player.streak || 0) + 1 });
+                delta = pb.countScore ? 1 : byHost ? 0 : App.PanelBoard.cellPts(conf, q, panel, idx, { streak: (player.streak || 0) + 1 });
                 pb.status[idx] = { r: 'ok', by: name, pid };
                 // はさんで裏返す — 縦・横・斜めで、相手のパネルの先に自分のパネルがあれば、間を自分の色に
                 if (pb.flip && pb.lineCols) {
@@ -1645,9 +1650,7 @@ App.PanelBoard = {
                     const valueOf = (i) => {
                         if (pb.countScore) return 1;
                         if (byHost) return 0;
-                        const pp = pb.panels[i] || {};
-                        const f = pp.pts !== '' && pp.pts !== null && pp.pts !== undefined && !isNaN(Number(pp.pts));
-                        return f ? Number(pp.pts) : window.App.RuleEngine.correctPoints(conf, q, {});
+                        return App.PanelBoard.cellPts(conf, q, pb.panels[i], i);
                     };
                     flipped.forEach(i => {
                         const from = pb.status[i].pid;

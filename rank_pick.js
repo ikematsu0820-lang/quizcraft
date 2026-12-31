@@ -1270,34 +1270,7 @@ App.RankPick = {
         if (ctx && ctx.isRankPick) s.push('[data-rp="rpBy"]', '[data-rp="rpHbTurn"]', '#rp-n', '#rp-pts', '#rp-part', '#rp-part-pts', '#rp-set-by', '#rp-set-pts', '#rp-per-pts', '#rp-hb-first', '#rp-hb-step', '#rp-hb-max', '#rp-pay', '[data-rp="rpStake"]', '#rp-stake-zero', '[data-rp="rpReveal"]', ...RPK.BETS.map(b => '#rp-bet-' + b[0]));
         return s;
     };
-    const origDesc = RE.describe;
-    RE.describe = function (conf, questions) {
-        const ctx = this.context(conf || {}, questions);
-        if (!ctx.isRankPick) return origDesc.apply(this, arguments);
-        return RPK.describe(conf || {}, ctx);
-    };
 })();
-
-App.RankPick.describe = function (c, ctx) {
-    const v = (k) => this.val(c, k);
-    const turnHb = c.rpHbTurn === 'turn' && (ctx.rpModes || []).length === 1 && ctx.rpModes[0] === 'hb';
-    const parts = turnHb ? ['参加した順に1人ずつ予想。', '毎回のヒット・ブローを全員に発表。', '最初に全部当てた人の勝ち。'] : ['全員が手元で同時に予想。'];
-    if (c.rpBy === 'host') parts.push(`正解は本番で入れる（上位${v('rpN')}位）。`);
-    const m = ctx.rpModes || [];
-    const bets = ctx.rpBets || [];
-    if (bets.includes('tri') && !(c.rpStake === 'stake')) parts.push(`順位は完全的中で${v('rpPts')}点${c.rpPart === 'per' ? `、位置が合った数×${v('rpPartPts')}点の部分点` : ''}。`);
-    if (bets.includes('trio') && !(c.rpStake === 'stake')) parts.push(c.rpSetBy === 'per' ? `顔ぶれは入った数×${v('rpPerPts')}点。` : `顔ぶれは完全的中で${v('rpSetPts')}点。`);
-    const stake = c.rpStake === 'stake' && (m.includes('bet') || m.includes('rl'));
-    if (m.includes('rl')) parts.push('ルーレットは盤の1か所に張る。');
-    if (stake) parts.push('持ち点から賭ける（3点×10倍の的中で+27点）。', '外れたら賭けた点を失う。'); // 増える点で書く（解答者の画面の「×10 → +27点」と同じ。前は「賭け点×倍率」で+30点に読めた 2026-12-29）
-    const horse = stake ? [] : bets.filter(k => k !== 'tri' && k !== 'trio');
-    if (horse.length) parts.push(`${horse.map(k => `${this.bet(k).name}${v(this.betPtsKey(k))}点`).join('・')}。`);
-    if (m.includes('bet') && ctx.rpChoose) parts.push('券種は解答者が選ぶ。');
-    if (m.includes('bet') && c.rpPay === 'on' && !stake) parts.push('当たった人が少ないほど点が上がる配当つき。');
-    if (m.includes('hb')) parts.push(`ヒット＆ブローは${turnHb ? '自分の' : ''}1回目で当てて${v('rpHbFirst')}点、1回ごとに${v('rpHbStep')}点減る${v('rpHbMax') > 0 ? `（${v('rpHbMax')}回まで）` : ''}。`);
-    parts.push(c.rpReveal === 'one' ? '当たりは下の順位から1つずつ発表。' : '');
-    return parts.join('');
-};
 
 (function () {
     const RP = window.App && window.App.RulePanel;
