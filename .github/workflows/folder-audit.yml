@@ -1,0 +1,36 @@
+# 作業用（dev・main には入れない）
+name: Folder audit
+on:
+  push:
+    branches: ['claude/audit-folder-delete']
+permissions:
+  contents: write
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y fonts-noto-cjk
+      - run: |
+          mkdir -p shout; export PLAYWRIGHT=playwright SHOT=$PWD/shout
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          t() { n=$1; shift; env "$@" timeout 280 node dev/tests/$n.js > shout/$n.txt 2>&1; echo "exit $?" >> shout/$n.txt; }
+          t folder_delete A=1 & P1=$!; unset SHOT
+          (t saved_folders A=1; t nested_folders A=1; t set_pick A=1) & P2=$!
+          (t popup_motion CASE=saved; t public_sets A=1; t saved_list A=1; t saved_new_set A=1) & P3=$!
+          (t hover_guard A=1; t fixed_heading A=1; t saved_newfolder A=1; t saved_smooth A=1; t list_light A=1; t loader_back A=1) & P4=$!
+          wait $P1 $P2 $P3 $P4
+          cp dev/tests/out/folders-top.png dev/tests/out/nested-390-top.png shout/ || true
+          git worktree add -q /tmp/old origin/dev && ln -s $PWD/node_modules /tmp/old/node_modules
+          cd /tmp/old && node dev/tests/saved_folders.js && node dev/tests/nested_folders.js; for f in folders-top nested-390-top; do cp dev/tests/out/$f.png $GITHUB_WORKSPACE/shout/old-$f.png; done || true
+      - run: |
+          git config user.name audit && git config user.email audit@users.noreply.github.com
+          git checkout --orphan o && git rm -rq --cached . && git add -f shout && git commit -qm "folder ${GITHUB_SHA::7}"
+          git push -q -f origin "HEAD:refs/heads/claude/out-folder-delete"
