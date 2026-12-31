@@ -12,16 +12,18 @@ const who = (p) => p.evaluate(() => { const S = App.Studio; return `${S._pb ? S.
     await goStep(p, 1); await p.waitForTimeout(700);
     const at = await p.evaluate(() => { const r = document.getElementById('console-btn-phase-main').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
     const t0 = Date.now(), log = []; let first = null, dim = null;
-    //   盤の多答は進行ボタンが消えるので、ずっと押し続ける。ほかは同じ場所に進行ボタンが残り、続けて押すと「もう一度押すと正解」で止まる
+    //   盤の多答は進行ボタンが消えるので、ずっと押し続ける。ほかは同じ場所に進行ボタンが残り、続けて押すと「正解を表示しますか？」で止まる
     while (Date.now() - t0 < (q === SAY ? 2600 : 900)) { // 0.25秒おきに押す
       log.push(await p.evaluate(([x, y]) => (document.elementFromPoint(x, y)?.textContent || '').trim().slice(0, 12), at));
       await p.mouse.click(...at); await p.waitForTimeout(230); log.push(await who(p));
       if (!first && await p.evaluate(() => App.Studio.currentStepId === 2 && !document.getElementById('hc-judge').classList.contains('hidden'))) { first = await who(p); dim = await p.evaluate(() => getComputedStyle(document.querySelector('.hc-judge-btns')).opacity); await p.screenshot({ path: `${OUT}/judge-early-${W}-${name}.png` }); }
     }
+    await p.waitForTimeout(500); if (await p.isVisible('.qd-ov .qd-cancel')) { await p.click('.qd-ov .qd-cancel'); await p.waitForTimeout(500); } // 進行ボタンの「正解を表示しますか？」は、やめる
     if (first !== await who(p) || !/ 2$/.test(first || '')) ng.push(`続けて押したら変わった ${first} → ${await who(p)}（${log.join('・')}）`);
     if (Number(dim) > 0.5) ng.push(`受けない間が薄くない ${dim}`);
     await p.waitForTimeout(900);
     if (await p.evaluate(() => getComputedStyle(document.querySelector('.hc-judge-btns')).opacity) !== '1') ng.push('薄いまま');
+    if (await p.isVisible('.qd-ov')) { ng.push(`窓が残った「${await p.innerText('.qd-ov')}」`); await p.screenshot({ path: `${OUT}/judge-early-ov-${name}.png` }); return ng.map(x => `NG ${W} ${name}: ${x}`); }
     await p.click('.hc-judge-ng'); await p.waitForTimeout(100); await p.click('.hc-judge-ng'); await p.waitForTimeout(700); // 2度押しは1人分だけ
     const judged = await who(p);
     if (judged === first) ng.push('待っても効かない');
@@ -29,7 +31,7 @@ const who = (p) => p.evaluate(() => { const S = App.Studio; return `${S._pb ? S.
     return ng.map(x => `NG ${W} ${name}: ${x}`);
   }))).flat();
   // リハーサルで解答者を見ている時の、下の帯の写し
-  const p = await host(b, 390, 844, { mode: 'turn' }, [SAY], { http: true });
+  const p = await host(b, 390, 844, { mode: 'turn' }, [SAY]);
   await p.evaluate(() => App._showTestNavBar(App.State.currentRoomId, 1));
   await goStep(p, 1); await p.waitForTimeout(500);
   await p.click('#test-nav [data-tab="player"]'); await p.waitForTimeout(900);
