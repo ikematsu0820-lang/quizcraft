@@ -1,0 +1,136 @@
+形式 15
+free | タイトル・第○問・問題・正解
+num_group | タイトル・第○問・問題・解答・正解
+card_game | タイトル・第○問・問題・カード・正解・セーフ
+free 順番 | タイトル・第○問・問題・正解
+rank_hb | タイトル・第○問・問題・解答・正解
+choice 順番 | タイトル・第○問・問題・正解
+assoc 順番 | タイトル・第○問・問題・ヒント・正解
+panel 見出しだけ | タイトル・第○問・パネル・正解・残りの答え
+前の多答の一覧 | タイトル・第○問・パネル・正解・残りの答え
+slideshow 順番 | タイトル・第○問・問題・正解
+解答を出さない | タイトル・第○問・問題・正解
+NG card_game: 「タイトル」と同じ画面が本番に無い（違う所 step: "standby" ⇔ "reveal_q_num"）
+NG card_game: 「第○問」と同じ画面が本番に無い（違う所 step: "reveal_q_num" ⇔ "standby"）
+NG card_game: 「問題」と同じ画面が本番に無い（違う所 step: "reveal_q" ⇔ "standby"）
+NG card_game: 「カード」と同じ画面が本番に無い（違う所 step: "reveal_q" ⇔ "standby"）
+NG card_game: 「正解」と同じ画面が本番に無い（違う所 step: "reveal_correct" ⇔ "standby"）
+NG card_game: 「セーフ」と同じ画面が本番に無い（違う所 step: "reveal_player" ⇔ "standby"）
+NG free 順番: 「タイトル」と同じ画面が本番に無い（違う所 step: "standby" ⇔ "reveal_q_num"）
+NG free 順番: 「第○問」と同じ画面が本番に無い（違う所 step: "reveal_q_num" ⇔ "standby"）
+NG free 順番: 「問題」と同じ画面が本番に無い（違う所 step: "reveal_q" ⇔ "standby"）
+NG free 順番: 「正解」と同じ画面が本番に無い（違う所 step: "reveal_correct" ⇔ "standby"）
+NG choice 順番: 「タイトル」と同じ画面が本番に無い（違う所 step: "standby" ⇔ "reveal_q_num"）
+NG choice 順番: 「第○問」と同じ画面が本番に無い（違う所 step: "reveal_q_num" ⇔ "standby"）
+NG choice 順番: 「問題」と同じ画面が本番に無い（違う所 step: "reveal_q" ⇔ "standby"）
+NG choice 順番: 「正解」と同じ画面が本番に無い（違う所 step: "reveal_correct" ⇔ "standby"）
+NG assoc 順番: 「タイトル」と同じ画面が本番に無い（違う所 step: "standby" ⇔ "reveal_q_num"）
+NG assoc 順番: 「第○問」と同じ画面が本番に無い（違う所 step: "reveal_q_num" ⇔ "standby"）
+NG assoc 順番: 「問題」と同じ画面が本番に無い（違う所 step: "reveal_q" ⇔ "standby"）
+NG assoc 順番: 「ヒント」と同じ画面が本番に無い（違う所 step: "reveal_q" ⇔ "standby"）
+NG assoc 順番: 「正解」と同じ画面が本番に無い（違う所 step: "reveal_correct" ⇔ "standby"）
+NG panel 見出しだけ: 「正解」の正解した人が違う（s1 ⇔ ）
+NG panel 見出しだけ: 「残りの答え」の正解した人が違う（s1 ⇔ ）
+NG 前の多答の一覧: 「正解」の正解した人が違う（s1 ⇔ ）
+NG 前の多答の一覧: 「残りの答え」の正解した人が違う（s1 ⇔ ）
+NG slideshow 順番: 「タイトル」と同じ画面が本番に無い（違う所 step: "standby" ⇔ "reveal_q_num"）
+NG slideshow 順番: 「第○問」と同じ画面が本番に無い（違う所 step: "reveal_q_num" ⇔ "standby"）
+NG slideshow 順番: 「問題」と同じ画面が本番に無い（違う所 step: "reveal_q" ⇔ "standby"）
+NG slideshow 順番: 「正解」と同じ画面が本番に無い（違う所 step: "reveal_correct" ⇔ "standby"）
+scene match NG 27
+important: 1670（上限 1670）
+sizeOff: 89（上限 89）
+heavy: 104（上限 104）
+universal: 9（上限 9）
+sheetOnly: 0（上限 0）
+popup: 0（上限 0）
+emoji: 0（上限 0）
+oldWord: 0（上限 0）
+please: 38（上限 38）
+can: 2（上限 2）
+polite: 46（上限 46）
+long: 19（上限 20）
+lineBtn: 59（上限 59）
+dashed: 10（上限 10）
+leftLine: 0（上限 0）
+grad: 64（上限 64）
+dupSel: 96（上限 96）
+減った。node dev/tests/ui_guard.js --write で上限を下げる
+プレビュー 390 panel_genre 366 366 タイトル74 第○問54 パネル60 問題46 正解46 残りの答え88
+プレビュー 390 rank_pick 366 366 タイトル69 第○問49 問題41 解答41 4位以下63 3位35 2位35 1位35
+プレビュー 390 free 366 366 タイトル110 第○問91 問題82 正解82
+プレビュー 390 choice 366 366 タイトル94 第○問74 問題66 解答66 正解66
+作る画面 panel_genre タイトル・第○問・パネル・問題・正解・残りの答え
+最後の場面 panel_genre rest,true,false
+プレビュー 1280 panel_genre 1256 1256 タイトル84 第○問64 パネル70 問題56 正解56 残りの答え98
+作る画面 rank_pick タイトル・第○問・問題・解答・4位以下・3位・2位・1位
+最後の場面 rank_pick answer,true,true
+プレビュー 1280 rank_pick 1256 1256 タイトル84 第○問64 問題56 解答56 4位以下78 3位50 2位50 1位50
+作る画面 free タイトル・第○問・問題・正解
+最後の場面 free answer,true,true
+プレビュー 1280 free 1256 1256 タイトル84 第○問64 問題56 正解56
+作る画面 choice タイトル・第○問・問題・解答・正解
+最後の場面 choice answer,true,true
+プレビュー 1280 choice 1256 1256 タイトル84 第○問64 問題56 解答56 正解56
+1280: rules: 書く欄=広い 絵=隅 | design: 書く欄=広い 絵=隅 | 打つと絵も=変わる 大きく=重なる 閉じる=Esc/押す 並び=動かない | タイトル=枠 絵=隠す 帯=同じ高さ 問題に戻る=書く欄 || 1920: rules: 書く欄=広い 絵=隅 | design: 書く欄=広い 絵=隅 | 打つと絵も=変わる 大きく=重なる 閉じる=Esc/押す 並び=動かない | タイトル=枠 絵=隠す 帯=同じ高さ 問題に戻る=書く欄 || 390: 絵=なし
+1280: 再生と 同じ・同じ・同じ | 文字切れ Q4 印=4 || 390: 再生と 同じ・同じ・同じ | 文字切れ Q4 印=4
+derby nine all ok
+node:internal/process/promises:391
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.evaluate: TypeError: Cannot read properties of null (reading 'click')
+    at eval (eval at evaluate (:311:30), <anonymous>:1:91)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+    at /home/runner/work/quizcraft/quizcraft/dev/tests/territory_preview.js:16:11 {
+  log: []
+}
+
+Node.js v20.20.2
+node:internal/process/promises:391
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.fill: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('#question-text')
+    - locator resolved to <textarea rows="1" id="question-text" placeholder="ヒントから連想されるものは？"></textarea>
+    - fill("なんでしょう？")
+  - attempting fill action
+    2 × waiting for element to be visible, enabled and editable
+      - element is not visible
+    - retrying fill action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and editable
+      - element is not visible
+    - retrying fill action
+      - waiting 100ms
+    60 × waiting for element to be visible, enabled and editable
+       - element is not visible
+     - retrying fill action
+       - waiting 500ms
+
+    at /home/runner/work/quizcraft/quizcraft/dev/tests/assoc_preview.js:18:11 {
+  log: [
+    "  - waiting for locator('#question-text')",
+    '    - locator resolved to <textarea rows="1" id="question-text" placeholder="ヒントから連想されるものは？"></textarea>',
+    '    - fill("なんでしょう？")',
+    '  - attempting fill action',
+    '    2 × waiting for element to be visible, enabled and editable',
+    '      - element is not visible',
+    '    - retrying fill action',
+    '    - waiting 20ms',
+    '    2 × waiting for element to be visible, enabled and editable',
+    '      - element is not visible',
+    '    - retrying fill action',
+    '      - waiting 100ms',
+    '    60 × waiting for element to be visible, enabled and editable',
+    '       - element is not visible',
+    '     - retrying fill action',
+    '       - waiting 500ms'
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v20.20.2
