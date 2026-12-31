@@ -84,6 +84,7 @@ const MEAS = (sel) => {
     await tryDo('create', async () => {
       const p = await page();
       const go = async (t) => { await p.evaluate(() => { window.App.State.currentShowId = 'S'; window.App.Ui.showView(window.App.Ui.views.selectType); }); await p.waitForTimeout(400); await p.evaluate((t) => document.querySelector(`#select-type-view .type-select-card[data-type="${t}"]`).click(), t); await p.waitForTimeout(1000); await p.evaluate(() => { const x = [...document.querySelectorAll('button')].find(x => x.offsetParent && x.textContent.trim() === '問題作成'); x && x.click(); }); await p.waitForTimeout(900); };
+      await p.evaluate(() => { window.__qcShowRuleScreen = false; });
       await go('choice');
       await p.evaluate(() => { window.App.Dialog.choose('', [{ value: 'swap', label: '差し替え' }, { value: 'off', label: '画像を外す', kind: 'danger' }, { value: null, label: 'やめる', kind: 'cancel' }], { list: true }); }); await cap(p, 'row-img'); await clear(p);
       await p.evaluate(() => { window.App.ModeTabs ? 0 : 0; window.App.Dialog.choose('', [{ label: '保存して切り替え', value: 'keep', kind: 'ok' }, { label: '消して切り替え', value: 'drop', kind: 'danger' }, { label: 'やめる', value: null, kind: 'plain' }], { title: '書きかけの問題' }); }); await cap(p, 'draft-switch'); await clear(p);
@@ -114,6 +115,9 @@ const MEAS = (sel) => {
       const fr = await p.evaluate(() => new Promise(res => { const t0 = performance.now(), o = []; const tick = () => { const e = document.getElementById('pc-ov'); if (e) { const r = e.getBoundingClientRect(); o.push([Math.round(performance.now() - t0), Math.round(r.top), getComputedStyle(e).opacity, e.getAnimations().map(a => a.animationName).join()]); } if (performance.now() - t0 < 600) requestAnimationFrame(tick); else res(o); }; document.querySelector('.pbg-num .pbg-cell').click(); requestAnimationFrame(tick); }));
       log(tag, 'pc-ov 出方', JSON.stringify(fr.slice(0, 4)), '…', JSON.stringify(fr.slice(-1)));
       await p.screenshot({ path: `${OUT}/${TAG}${tag}-pc-1.png` });
+      await p.evaluate(() => { const e = document.getElementById('pc-ov'); e.style.animation = 'none'; void e.offsetHeight; e.style.animation = ''; });
+      for (const t of [60, 140, 340]) { await p.evaluate((t) => { const a = document.getElementById('pc-ov').getAnimations()[0]; if (a) { a.pause(); a.currentTime = t; } }, t); await p.screenshot({ path: `${OUT}/${TAG}${tag}-pc-f${t}.png` }); }
+      await p.evaluate(() => document.getElementById('pc-ov').getAnimations().forEach(a => a.finish()));
       const g = await p.evaluate(() => new Promise(res => { const t0 = performance.now(); document.querySelector('#pc-ov .pc-done').click(); const tick = () => { if (!document.getElementById('pc-ov') || performance.now() - t0 > 900) res(Math.round(performance.now() - t0)); else requestAnimationFrame(tick); }; tick(); }));
       log(tag, 'pc-ov 消えるまで', g, 'ms');
       await p.context().close();

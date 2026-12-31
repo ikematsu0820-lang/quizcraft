@@ -1,0 +1,17 @@
+/* 1 横向き・低い窓でも切れない */
+@media (min-width: 768px) { .qd-ov .qd-box, .im-ov .im-box { max-height: 100%; overflow-y: auto; } }
+/* 3 三つ以上から選ぶシート: 金は主役1つ、ほかの選択は灰色の塗り、やめるは灰色の文字 */
+.qd-ov:not(.qd-pick) .qd-col:not(.qd-lis) .qd-btn:is(.qd-text-danger, .qd-plain) { background: #26262d; color: #e5e5e8; box-shadow: none; }
+.qd-ov .qd-col:not(.qd-lis) .qd-btn.qd-cancel { background: none; color: #8b8b95; }
+/* 4 左揃えと ✓ の漏れ */
+.qd-pick .qd-btn.qd-plain { text-align: left; padding: 0 12px 0 44px; flex: none; min-height: 48px; color: #e5e5e8; }
+.qd-opt.on { position: relative; padding-right: 44px; }
+.qd-opt.on::after { content: ''; position: absolute; right: 14px; top: 50%; width: 20px; height: 20px; margin-top: -10px; background: var(--qc-accent, #c9a24a); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/contain no-repeat; }
+@media (min-width: 768px) { .snd-opt.on { background: rgba(201, 162, 74, 0.12) !important; } .snd-opt.on .snd-opt-name, .snd-opt.on .snd-check { color: var(--qc-accent) !important; } }
+/* 5 保存したセットのメニュー */
+.im-start { background: var(--qc-accent, #c9a24a) !important; font-weight: 500 !important; color: #111 !important; }
+.im-row { font-weight: 400 !important; border-bottom: none !important; }
+.im-row > span { flex: none; white-space: nowrap; }
+.im-row .im-note { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-xs, 12px); }
+/* 2 マスの上に書く画面 */
+#pc-ov { animation: shUp .34s cubic-bezier(0.2,0.8,0.2,1); }
