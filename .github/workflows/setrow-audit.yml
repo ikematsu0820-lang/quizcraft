@@ -1,0 +1,20 @@
+# 作業用（dev・main には入れない）: claude/audit-setrow* に push すると 「このセット」の行の画面を撮り、claude/out-setrow-* に戻す
+name: setrow audit
+on:
+  push:
+    branches: ['claude/audit-setrow*']
+permissions:
+  contents: write
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - run: PLAYWRIGHT=playwright bash dev/tests/ci.sh
