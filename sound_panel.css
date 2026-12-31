@@ -23,6 +23,7 @@
 .snd-play-gap { width: 36px; flex-shrink: 0; }
 .snd-pool-name { flex: 1; min-width: 0; padding-left: 12px; font-size: var(--fs-sm); color: var(--qc-text); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .snd-check { width: 18px; flex-shrink: 0; display: inline-flex; color: var(--qc-accent); }
+.snd-opt.on { background: var(--qc-accent-soft); } /* 今の物: ほかの選ぶ画面と同じ薄い金の地に金の文字（POLICY 2） */
 .snd-opt.on .snd-opt-name { color: var(--qc-accent); font-weight: 500; }
 
 .snd-add { position: relative; overflow: hidden; flex-shrink: 0; display: flex; align-items: center; justify-content: center; gap: 8px; height: 48px; margin-top: 12px; background: var(--qc-s2); border-radius: var(--r-ctl); color: var(--qc-text); font-size: var(--fs-sm); cursor: pointer; }
@@ -40,10 +41,6 @@
 @media (min-width: 768px) {
     .snd-ov { align-items: center; }
     .snd-sheet { width: 440px; max-height: 80vh; padding: 16px; border-radius: var(--r-card); }
-    /* PCの選んだ印は白い字と少し明るい地（スマホは金） */
-    .snd-opt.on { background: var(--qc-s3); }
-    .snd-opt.on .snd-opt-name, .snd-opt.on .snd-check { color: var(--qc-text); }
-    .snd-opt.on .snd-play { background: var(--qc-s2); }
 }
 
 /* デザインのサウンド（セットごと）— 標準のままの行は控えめ、変えた行は点と明るい文字（PCはアクセントが白に近い） */

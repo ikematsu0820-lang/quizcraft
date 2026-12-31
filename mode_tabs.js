@@ -41,7 +41,7 @@ App.ModeTabs = {
             const pick = await window.App.Dialog.choose('', [
                 { label: '保存して切り替え', value: 'keep', kind: 'ok' },
                 { label: '消して切り替え', value: 'drop', kind: 'danger' },
-                { label: 'やめる', value: null, kind: 'plain' },
+                { label: 'やめる', value: null, kind: 'cancel' },
             ], { title: '書きかけの問題' });
             if (!pick) return;
             if (pick === 'keep' && C) {

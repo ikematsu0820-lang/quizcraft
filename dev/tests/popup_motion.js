@@ -13,7 +13,7 @@ const KIND = {
   'set-menu': sheet, 'folder-pick': sheet, 'folder-chain': sheet, confirm: sheet, 'folder-move': sheet, 'folder-chain2': sheet, rename: sheet, 'rename-over': sheet, sort: sheet, 'pick-sets': sheet, number: sheet, alert: sheet,
   'pub-form': sheet, 'pub-menu': sheet, sound: sheet, leave: sheet, 'row-img': sheet, plus: sheet, guide: sheet, 'host-more': sheet, 'mon-open': sheet, 'mon-share': sheet, 'select-sheet': sheet, 'pl-leave': sheet, grid: sheet, 'pb-paste': sheet, 'ng-paste': sheet,
   numpad: low, 'prog-add': low, 'prog-sel': low, 'prog-con': low,
-  merge: full, send: full, trial: full, preview: full, mans: full, 'tp-host': full, color: 'near',
+  merge: full, send: full, trial: full, preview: full, mans: full, 'tp-host': full, 'panel-cell': full, color: 'near',
   'pop-panel': 'float', // 浮いた表は押した所から浮き上がる（creator_script.js popRise）
   'prog-set': pop, 'prog-load': pop,
   'sv-undo': bar, 'del-undo': bar, 'mon-bar': bar, 'pl-resume': bar, 'pl-gift': bar,
@@ -255,6 +255,7 @@ const groups = {
       await p.context().close(); p = await page(w, h); await go(p, 'panel_quiz');
       if (mob) await run(p, 'pop-panel', '浮いた表（ジャンル×点・カード）', { box: '#cs-pop .csp-card', bg: '#cs-pop' }, async (p) => { await p.evaluate(() => { const B = window.App.PanelBoard; if (!B.board) B.setStyle(window.App.Creator, 'board'); window.App.CreatorScript.popItem(document.querySelector('#pbq-board .pbq-item')); }); }, { x: click('#cs-pop .csp-done'), out: 'out' }, { force: () => document.querySelector('#cs-pop')?._close() });
       await p.evaluate(() => { const B = window.App.PanelBoard; if (B.board) B.setStyle(window.App.Creator, 'territory'); });
+      if (mob) { await W(p, 500); await run(p, 'panel-cell', 'マスの上に書く画面', { box: '#pc-ov' }, () => { document.querySelector('.pbg-num .pbg-cell').click(); }, { x: click('#pc-ov .pc-done'), esc: 'esc' }, { force: () => { window.App.PanelCell.close(); } }); }
       await run(p, 'pb-paste', 'パネルをまとめて貼り付け', DM('pb-paste-modal'), () => { window.App.PanelBoard.openPaste(document.getElementById('pb-list')); }, { cancel: click('#pb-paste-cancel'), out: 'out', esc: 'esc' }, { force: () => document.getElementById('pb-paste-modal')?.remove() });
       await run(p, 'ng-paste', '項目のまとめ作成（前の形式）', DM('ng-paste-modal'), () => { window.App.Creator.openNumGamePaste(document.createElement('div')); }, { cancel: click('#ng-paste-cancel'), out: 'out', esc: 'esc' }, { force: () => document.getElementById('ng-paste-modal')?.remove() });
       if (mob) { await p.context().close(); p = await page(w, h); await go(p, 'choice'); await p.evaluate(() => window.App.CreatorMobile.showList()); await W(p, 500);
@@ -377,8 +378,39 @@ const groups = {
       await p.evaluate(() => { window.App.Dashboard.openItemMenu('k_s4', 'set'); }); await W(p, 100); await p.keyboard.press('Escape'); await W(p, 40);
       await p.evaluate(() => { window.App.Dashboard.openItemMenu('k_s4', 'set'); }); await W(p, 700);
       eq('続けて開く', w, [await n('.sh-ov'), await n('.sh-out')], [1, 0]);
+      // 縦に並ぶシートのボタン: 金は1つ、もう一つの選択は灰色の塗り、やめるは文字だけ。枠は付けない
+      await p.keyboard.press('Escape'); await W(p, 400);
+      const look = (sel) => p.evaluate((sel) => [...document.querySelectorAll(sel)].map(e => { const c = getComputedStyle(e); return `${e.textContent.trim()}:${c.backgroundColor === 'rgb(38, 38, 45)' ? '灰' : /, 0\)$/.test(c.backgroundColor) ? '文字' : '金'}${c.boxShadow === 'none' && !parseFloat(c.borderTopWidth) ? '' : '・枠'}${/start|left/.test(c.textAlign) ? '・左' : ''}`; }), sel);
+      await p.evaluate(() => { window.App.ModeTabs.hasDraft = () => true; window.App.ModeTabs.guard('x', 'a', 'b', () => { }); }); await W(p, 500);
+      eq('三つから選ぶ', w, await look('.qd-col .qd-btn'), ['保存して切り替え:金', '消して切り替え:灰', 'やめる:文字']);
+      await p.keyboard.press('Escape'); await W(p, 400);
+      // 選ぶだけの一覧の漏れ: 音の「…」・「フォルダから出す」は左揃え、出題するセットの今の物に ✓
+      await p.evaluate(() => { window.App.SoundLibrary.itemMenu({ id: 'x', cat: 'se', name: 'ファンファーレ' }); }); await W(p, 500);
+      eq('音の「…」', w, (await look('.qd-btn')).concat(await p.evaluate(() => document.querySelector('.qd-title').textContent)), ['名前を変える:文字・左', '消す:文字・左', 'やめる:文字', 'ファンファーレ']);
+      await p.keyboard.press('Escape'); await W(p, 400);
+      await p.evaluate(() => { window.App.Dashboard.pickFolder('k_s4'); }); await W(p, 500);
+      eq('フォルダから出す', w, await p.evaluate(() => { const X = (e) => { const r = document.createRange(); r.selectNodeContents(e); return Math.round(r.getBoundingClientRect().left); }; return X(document.querySelector('.qd-pick .qd-plain')) - X(document.querySelector('.qd-row .qd-lb')); }), 0);
+      await p.keyboard.press('Escape'); await W(p, 400);
+      await p.evaluate(() => { const s = document.createElement('select'); s.innerHTML = '<option value="a">あ</option><option value="b" selected>い</option>'; window.App.SelectSheet.open(s); }); await W(p, 500);
+      eq('出題するセット', w, await p.evaluate(() => [...document.querySelectorAll('.qd-opt')].map(x => !!x.querySelector('svg'))), [false, true]);
+      await p.keyboard.press('Escape'); await W(p, 400);
+      // セットのメニュー: どの行も1行で、太さは2つまで（400・500）
+      await p.evaluate(() => { window.App.Dashboard.openItemMenu('k_s4', 'set'); }); await W(p, 500);
+      eq('セットのメニュー', w, await p.evaluate(() => { const r = [...document.querySelectorAll('.im-row')]; return [new Set(r.map(x => Math.round(x.getBoundingClientRect().height))).size, r.every(x => x.scrollWidth <= x.clientWidth), [...document.querySelectorAll('.im-box *')].filter(x => x.childElementCount === 0 && +getComputedStyle(x).fontWeight > 500).length, document.querySelector('.im-note').textContent]; }), [1, true, 0, '今「早押し」']);
+      await p.keyboard.press('Escape'); await W(p, 400);
+      if (!p._mob) { // 横向きのスマホ・低い窓: 高い窓も画面の中に収まり、最後まで送れる
+        await p.setViewportSize({ width: 844, height: 390 });
+        for (const [id, sel, last] of [['フォルダに入れる', '.qd-box', '.qd-cancel'], ['セットのメニュー', '.im-box', '.im-danger']]) {
+          await p.evaluate((id) => { if (id === 'フォルダに入れる') window.App.Dashboard.pickFolder('k_s4'); else window.App.Dashboard.openItemMenu('k_s4', 'set'); }, id); await W(p, 500);
+          eq(`横向き ${id}`, w, await p.evaluate(([sel, last]) => { const b = document.querySelector(sel), r = b.getBoundingClientRect(); b.scrollTop = 9999; const l = b.querySelector(last).getBoundingClientRect(); return [r.top >= 0, r.bottom <= innerHeight, l.bottom <= r.bottom]; }, [sel, last]), [true, true, true]);
+          await p.keyboard.press('Escape'); await W(p, 400);
+        }
+      }
       if (p._mob) { // 小さいスマホで一覧が長くても、見出しが画面の上へはみ出さない
-        await p.keyboard.press('Escape'); await W(p, 400); await p.setViewportSize({ width: 375, height: 667 });
+        await p.setViewportSize({ width: 375, height: 667 });
+        await p.evaluate(() => { window.App.Dashboard.openItemMenu('k_s4', 'set'); }); await W(p, 500);
+        eq('小さいスマホのメニュー', w, await p.evaluate(() => new Set([...document.querySelectorAll('.im-row')].map(x => Math.round(x.getBoundingClientRect().height))).size), 1);
+        await p.keyboard.press('Escape'); await W(p, 400);
         await p.evaluate(() => { window.App.Dialog.choose('', Array.from({ length: 20 }, (_, i) => ({ label: '項目' + i, value: i, kind: 'plain' })), { title: '長い一覧', list: true }); }); await W(p, 600);
         eq('長い一覧', w, await p.evaluate(() => { const b = document.querySelector('.qd-box'), r = b.getBoundingClientRect(); return [r.top >= 20, Math.round(innerHeight - r.bottom), b.scrollHeight > b.clientHeight]; }), [true, 0, true]);
       }

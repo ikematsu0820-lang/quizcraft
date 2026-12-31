@@ -1120,7 +1120,7 @@ App.PanelBoard = {
             const pick = !n ? 'leave' : await window.App.Dialog.choose(`追加していないパネル ${n}${unit}`, [
                 { label: swap ? `${n}${unit}に置き換える` : `${n}${unit}を追加`, value: 'put', kind: 'ok' },
                 { label: '書きかけを残して閉じる', value: 'leave', kind: 'danger' },
-                { label: 'やめる', value: null, kind: 'plain' },
+                { label: 'やめる', value: null, kind: 'cancel' },
             ]);
             if (pick === 'put') overlay.querySelector('#pb-paste-ok').click();
             else if (pick === 'leave') { close(); window.App.Ui.showToast('書きかけを残しました'); }

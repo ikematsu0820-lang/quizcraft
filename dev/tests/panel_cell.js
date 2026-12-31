@@ -24,7 +24,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   };
   const tap = async (p, sel, n = 0) => { await p.locator(sel).nth(n).tap(); await p.waitForTimeout(120); };
   const size = (p, r, c) => p.evaluate(([r, c]) => { const x = document.getElementById('pbg-rows'), y = document.getElementById('pbg-cols'); x.value = r; y.value = c; y.dispatchEvent(new Event('change')); }, [r, c]);
-  const at = (p) => p.evaluate(() => { const o = document.getElementById('pc-ov'); if (!o) return 'なし'; const a = document.activeElement; return `${o.querySelector('.pc-faces .on').textContent}${o.querySelector('.pc-head b').textContent}${a.matches('#pc-ov textarea.on') ? '' : '・欄の外'}`; });
+  const at = (p) => p.evaluate(() => { const o = document.querySelector('#pc-ov:not(.sh-out)'); if (!o) return 'なし'; const a = document.activeElement; return `${o.querySelector('.pc-faces .on').textContent}${o.querySelector('.pc-head b').textContent}${a.matches('#pc-ov textarea.on') ? '' : '・欄の外'}`; });
   const saved = (p) => p.evaluate(() => App.Creator._readFormDataForPreview().panels.map(x => [x.label, x.pq, x.answer, x.pts].map(v => v ?? '').join('/')).join(' '));
 
   // ---------- 形を替えても動かない ----------
