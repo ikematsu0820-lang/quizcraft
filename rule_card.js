@@ -11,6 +11,8 @@
 window.App = window.App || {};
 
 App.RuleCard = {
+    NAME: '配点とルール', // 「？」の名前と、待合室で同じ物を開くボタンの名前（2026-12-31 持ち主。前の待合室は「今回の遊び方」）
+
     // 点の並び・ルールの行 — { gain: [[名前, 値, 今か]], other: [[名前, 値]], rules: [[名前, 値]] }
     //   live … { hint 開いたヒントの数, sel 選んだパネルの番号, level ソロ挑戦の上がった段 }
     build: function (conf, questions, q, live) {
@@ -291,16 +293,45 @@ App.RuleCard = {
     // ---------------------------------------------------------
     // 画面
     // ---------------------------------------------------------
-    now: function () {
-        const S = window.App.Studio || {}, D = window.App.Data || {}, qs = D.studioQuestions || [];
+    // 今の問題と今の段（開いたヒントの数・選んだパネル・段）
+    live: function () {
+        const S = window.App.Studio || {}, qs = (window.App.Data || {}).studioQuestions || [];
         const q = qs[window.App.State.currentQIndex || 0] || qs[0];
-        if (!q) return null;
-        const live = {
+        return !q ? null : { qs, q, at: {
             hint: Object.values(S.revealedMultiIndices || {}).filter(Boolean).length,
             sel: S._pb && !S._pb.finished ? S._pb.sel : null,
             level: (S.soloState || {}).level || 0,
-        };
-        return this.build(D.currentConfig, qs, q, live);
+        } };
+    },
+    now: function () {
+        const n = this.live();
+        return n && this.build(window.App.Data.currentConfig, n.qs, n.q, n.at);
+    },
+
+    // ---------------------------------------------------------
+    // 司会者の点の札（その場の点。2026-12-31 持ち主「その問題やマスの配点に合わせる」）— [足す点, 引く点] を「？」に出ている数から読む（別に計算しない）
+    //   足す点 … 今の段（金の所）の点。無ければ一番上の点（順位なら1位、残り秒数なら1秒あたり、ヒント・マスを開ける前なら一番上）
+    //   引く点 … 誤答の点。引かないルールなら足す点と同じ（入れすぎた点を戻せる）
+    //   賭ける形は、選んでいる人の賭けた点（bet）。数で出せない時（賭ける前など）は null → 一律の点（rule_engine.js hostChips）
+    // ---------------------------------------------------------
+    chipPts: function (conf, questions, q, at, bet) {
+        const c = conf || {}, S = window.App.Studio, L = S && S.ladderOf ? S.ladderOf(c) : null;
+        if (L) { const n = Math.min((at || {}).level || 0, L.v.length - 1), up = L.v[n] - S.ladderBank(L, n); return up > 0 ? [up, -up] : null; } // 段の点は積み上げた額なので、1段分
+        const d = this.build(c, questions, q, at);
+        const num = (r) => { const m = r && /^([+−]?)(\d+(?:\.\d+)?)/.exec(r[1]); return m ? (m[1] === '−' ? -1 : 1) * Number(m[2]) : null; };
+        const ups = d.gain.filter(r => num(r) > 0), betting = d.gain.concat(d.other).some(r => r[1] === '−賭けた点');
+        const up = betting ? Number(bet) || 0 : num(ups.find(r => r[2]) || ups[0]) || 0;
+        if (!(up > 0)) return null;
+        const miss = d.other.find(r => /^誤答/.test(r[0])) || d.gain.find(r => num(r) < 0);
+        return [up, betting ? -up : num(miss) < 0 ? num(miss) : -up];
+    },
+    // 今出す札（無ければ null）。パネルは、判定した後も次のマスを選ぶまでそのマスの点のまま（押す直前に数が変わらない）
+    chips: function (pid) {
+        const S = window.App.Studio || {}, D = window.App.Data || {}, conf = D.currentConfig || {}, n = this.live(), pb = S._pb;
+        if (!n) return window.App.RuleEngine.hostChips(conf);
+        if (pb && (n.at.sel === null || n.at.sel === undefined) && pb.last) n.at.sel = pb.last.idx;
+        const p = (D.players || {})[pid];
+        return window.App.RuleEngine.hostChips(conf, () => this.chipPts(conf, n.qs, n.q, n.at, p && S.betOf ? S.betOf(p) : 0));
     },
     //   edit … その回だけ変えられる行（待合室の「誤答者」「ほかの人」— host_lobby.js setRows）。同じ名前の行をボタンに替え、無い行は前の行の下に足す
     html: function (d, edit) {
@@ -325,7 +356,7 @@ App.RuleCard = {
         if (!d || document.querySelector('.rc-box')) return;
         const ov = document.createElement('div');
         ov.className = 'qd-ov';
-        ov.innerHTML = `<div class="qd-box rc-box" role="dialog" aria-modal="true" aria-label="配点とルール"><div class="rc-body"></div><div class="qd-btns qd-col"><button type="button" class="qd-btn qd-cancel">閉じる</button></div></div>`;
+        ov.innerHTML = `<div class="qd-box rc-box" role="dialog" aria-modal="true" aria-label="${this.NAME}"><div class="rc-body"></div><div class="qd-btns qd-col"><button type="button" class="qd-btn qd-cancel">閉じる</button></div></div>`;
         const body = ov.querySelector('.rc-body');
         // 開いたまま問題やセットが進んだら、中身も今の物に
         const paint = () => { const n = this.now(), h = n ? this.html(n, o.edit && o.edit()) : ''; if (h && body._h !== h) { body._h = h; body.innerHTML = h; } };

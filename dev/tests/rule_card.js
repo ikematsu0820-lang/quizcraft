@@ -95,6 +95,24 @@ check('ルールの設定が全部 出す／出さない に入っている', ke
     return Object.entries(SHOW).filter(([k, [c, q, v]]) => B(c, Q[q]) === B({ ...c, [k]: v }, Q[q])).map(([k]) => k);
   }, [SHOW, Q]);
   check(`値を変えると中身が変わる（${Object.keys(SHOW).length}個）`, !same.length, `${same.join('・')} を変えても「？」が変わらない`);
+  // 点の札は「？」に出ている数から — どの設定・形式でも読める（読めないのは、点が人ごとに変わる賭け・司会が決める・タイムレースだけ）
+  const blind = await p.evaluate(([SHOW, Q]) => {
+    const RC = window.App.RuleCard, RE = window.App.RuleEngine, out = [];
+    const see = (name, c, q) => {
+      const a = RC.chipPts(c, [q], q, {}, 0), b = RC.chipPts(c, [q], q, {}, 7), stake = JSON.stringify(b) === '[7,-7]' && !a;
+      if (stake || c.scoreType === 'host' && !q.rp || c.gameType === 'timerace') return;
+      if (!a || !(a[0] > 0) || !(a[1] < 0)) out.push(`${name} ${JSON.stringify(a)}`);
+    };
+    Object.entries(SHOW).forEach(([k, [c, q, v]]) => [c, { ...c, [k]: v }].forEach(x => see(`${k}（${q}）`, x, Q[q])));
+    Object.entries(Q).forEach(([k, q]) => ['normal', 'buzz', 'turn', 'nominate'].forEach(mode => see(`${k}（${mode}）`, { mode, uniformPts: 4, scoreType: 'uniform' }, q)));
+    return [...new Set(out)];
+  }, [SHOW, Q]);
+  check('点の札: どの設定でも配点から出る', !blind.length, blind.join('・'));
+  const chip = await p.evaluate((Q) => { const RC = window.App.RuleCard, f = (c, q, at, bet) => (RC.chipPts(c, [q], q, at || {}, bet) || []).join('/'); return [
+    f({ mode: 'buzz', uniformPts: 10, scoreType: 'uniform', wrongDeduct: 5 }, Q.oral), f({ mode: 'buzz', uniformPts: 10, scoreType: 'uniform' }, Q.oral),
+    f({ mode: 'nominate' }, Q.panel), f({ mode: 'nominate' }, Q.panel, { sel: 2 }), f({ mode: 'normal', scoreType: 'ranked', rankPts: [9, 4] }, Q.choice),
+    f({ mode: 'buzz', scoreType: 'hint', hintPts: [9, 6, 3, 1] }, Q.assoc, { hint: 3 }), f({ mode: 'normal', scoreType: 'bet' }, Q.choice, {}, 6), f({ mode: 'normal', rpStake: 'stake' }, Q.tan, {}, 5)].join(' '); }, Q);
+  check('点の札: 誤答あり・なし・マスの前と後・順位・ヒント・賭け', chip === '10/-5 10/-10 1/-1 30/-30 9/-9 3/-3 6/-6 5/-5', chip);
   const names = await p.evaluate(([SHOW, Q]) => {
     const out = new Set();
     Object.entries(SHOW).forEach(([k, [c, q, v]]) => [c, { ...c, [k]: v }].forEach(x => { const d = window.App.RuleCard.build(x, [Q[q]], Q[q], {}); [...d.gain, ...d.other, ...d.rules].forEach(r => out.add(r[0])); }));
@@ -119,15 +137,19 @@ check('ルールの設定が全部 出す／出さない に入っている', ke
   const to = async (p, s) => { for (let i = 0; i < 6; i++) { if (await p.evaluate(() => window.App.Studio.currentStepId) === s) break; await p.evaluate(() => { document.querySelector('#turn-order-setup .tos-ok')?.click(); document.getElementById('console-btn-phase-main').click(); }); await p.waitForTimeout(500); } };
   const moved = (p, room) => p.evaluate((room) => { const l = window.__fakeDb._get(`rooms/${room}/players`); return Object.keys(l).sort().map(k => (l[k].periodScore || 0) - 100); }, room);
   const cell = (p, name) => p.evaluate((name) => { const d = window.App.RuleCard.now(); const [nm, k] = name.split('×'), r = [...d.gain, ...d.other].find(x => (nm === '今' ? x[2] : x[0] === nm)); return r ? Number(String(r[1]).replace('−', '-').replace(/[^\d.-]/g, '')) * (Number(k) || 1) : null; }, name);
+  // 司会者の点の札（2026-12-31 持ち主「その問題やマスの配点に合わせる」）: 〇✕の直前の札の数が、本物の判定で動いた点と同じか。札はいつも2枚・同じ大きさ
+  const chipsOf = (p) => p.evaluate(() => [...document.querySelectorAll('#hc-pts:not(.hidden) [data-d]')].map(x => Number(x.dataset.d)));
   const judge = async (label, conf, q, act, want, n) => {
     const p = await page(1280, 800);
     try {
       const room = await start(p, conf, q, n); await to(p, 2);
-      const exp = []; const before = async () => { for (const w of want) exp.push(w === 0 ? 0 : await cell(p, w)); };
+      const exp = []; let chips = null; const before = async () => { await p.waitForTimeout(400); chips = await chipsOf(p); for (const w of want) exp.push(w === 0 ? 0 : await cell(p, w)); };
       await act(p, room, before); if (!exp.length) await before();
       await p.waitForTimeout(700);
       const got = (await moved(p, room)).slice(0, want.length);
       check(`${label}: 「？」${want.join('・')} = 入った点 ${got.join('・')}`, exp.every(x => x !== null) && JSON.stringify(exp) === JSON.stringify(got), `「？」は ${exp.join('・')}`);
+      const up = want.findIndex(w => ['正解', '今', '1位'].includes(w)), down = want.indexOf('誤答');
+      if (conf.scoreType !== 'host') check(`${label}: 札 ${(chips || []).join('・')} も同じ`, chips && chips.length === 2 && (up < 0 || chips[0] === got[up]) && (down < 0 || chips[1] === got[down]), `動いた点 ${got.join('・')}`);
     } finally { await p.context().close(); }
   };
   const todo = []; // 4つずつ同時に
@@ -194,6 +216,8 @@ check('ルールの設定が全部 出す／出さない に入っている', ke
     const room = await start(p, { mode: 'buzz', scoreType: 'uniform', uniformPts: 10, buzzPenalty: 'none' }, Q.oral);
     const tiles = await p.evaluate((room) => (window.__fakeDb._get(`rooms/${room}/config`) || {}).ruleTiles.map(t => t.t).join('/'), room);
     check('解答者の札', tiles === '早押し/正解10点/得点制', tiles);
+    const nm = await p.evaluate(() => [document.querySelector('#host-lobby .hl-rule').textContent.trim(), document.getElementById('hc-help').getAttribute('aria-label'), window.App.RuleCard.NAME]);
+    check('待合室のボタンと「？」の名前は同じ', new Set(nm).size === 1 && nm[0] === '配点とルール', nm.join(' / '));
     await p.evaluate(() => document.querySelector('#host-lobby .hl-rule').click()); await p.waitForTimeout(600);
     const a = await text(p); await shot(p, 'lobby-390'); await close(p); await to(p, 2); await press(p);
     const b1 = await text(p); check('待合室の「配点とルール」と「？」は同じ', a && a.replace(/\s*ほかの人\s*押した順のまま/, '') === b1 && /10点/.test(a), `${a} | ${b1}`);

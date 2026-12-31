@@ -123,7 +123,7 @@ App.HostLobby = {
                 </div>
                 ${this.row('hl-mon', 'モニター')}
                 ${this.sw('hl-ttl', 'タイトル')}
-                ${this.started() ? this.row('hl-rule', '配点とルール') : ''}
+                ${this.started() ? this.row('hl-rule', window.App.RuleCard.NAME) : ''}
             </div>`;
         // リハーサルは下の帯の「終える」1つで終える（上にも出ていて、終え方が2つあった 2026-12-24 確認 40）
         const back = box.querySelector('.hl-back');

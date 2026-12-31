@@ -1,14 +1,14 @@
 /* =========================================================
- * set_merge.js — 同じ形式の別のセットから、問題を取り込む
+ * set_merge.js — 同じ形式の別のセットから、問題を追加する
  *
  *   作成画面の「他セットから追加」→ 同じ形式の保存済みセットを選ぶ
  *   一問一答の形（問題と正解）なら、スライドショー・数字予想・陣取りのセットからも持ってこられる（2026-12-29 持ち主）
- *   → 取り込む問題を選ぶ（同じ問題文がある物は知らせて、最初は外しておく）
+ *   → 追加する問題を選ぶ（同じ問題文がある物は知らせて、最初は外しておく）
  *   → 今のセットの最後に足す。
- *   ルールと見た目は取り込み先のまま（保存する時にセットの見た目を全問にそろえる）。
- *   口頭／手書きは取り込み先に合わせる。
+ *   ルールと見た目は追加先のまま（保存する時にセットの見た目を全問にそろえる）。
+ *   口頭／手書きは追加先に合わせる。
  *   パネル（1対1・ジャンル×点）には、一問一答の形の問題を空いているマスへ（2026-12-31 持ち主。項目の行き先と入れ方は qa_cells.js）。
- *   カウントアップ（1セットで1つの遊び）とルーレット（前の盤がセットごと）は取り込まない（問題ごと受け渡しできる形式は NAMES にある物だけ）。
+ *   カウントアップ（1セットで1つの遊び）とルーレット（前の盤がセットごと）は追加できない（問題ごと受け渡しできる形式は NAMES にある物だけ）。
  * =======================================================*/
 
 window.App = window.App || {};
@@ -16,7 +16,7 @@ window.App = window.App || {};
 App.SetMerge = {
     NAMES: { free: '一問一答', choice: '択一', two: '流れる2択', dobon: 'ドボン', sort: '並べ替え', rp_bet: '競馬', rp_hb: 'ヒット＆ブロー', multi: '多答', panel: 'パネル', assoc: '連想' },
 
-    // 問題の「形式」— これが同じセットどうしだけ取り込める
+    // 問題の「形式」— これが同じセットどうしだけ追加できる
     family: function (q) {
         if (!q) return null;
         const t = q.type || '';
@@ -222,13 +222,16 @@ App.SetMerge = {
         return { paint, state: st };
     },
 
+    // 「3問を追加」— 押すボタンと、入れた後の知らせ・元に戻すの帯で同じ言葉（入口の「他セットから追加」とも同じ。2026-12-31 持ち主）
+    addText: function (n) { return `${n}問を追加`; },
+
     // 1. 同じ形式のセットを選ぶ
     open: function (back) {
         const fam = this.currentFamily();
         const t = this._t = fam === 'panel' || fam === 'board' ? this.target() : null;
         const name = this.NAMES[fam] || (t ? this.NAMES.panel : '');
         if (!fam || !name) {
-            window.App.Ui.showToast(fam ? 'このセットは1つの遊びなので取り込めません' : '先に形式を選んでください');
+            window.App.Ui.showToast(fam ? 'このセットは1つの遊びなので追加できません' : '先に形式を選んでください');
             return;
         }
         const showId = window.App.State.currentShowId;
@@ -270,7 +273,7 @@ App.SetMerge = {
             const qs = (window.App.SetImages ? window.App.SetImages.unpack(raw, item.images) : raw).filter(Boolean);
             const t = this._t && this.family(qs[0]) === 'free' ? this._t : null; // マスに入れる
             if (!t && (this.family(qs[0]) !== fam || !this.NAMES[fam])) {
-                body.innerHTML = `<p class="sm-empty">このセットは形式が違うので取り込めません（${this.esc(this.NAMES[this.family(qs[0])] || 'ほかの形式')}）。</p><button type="button" class="ps-back sm-backlist">セットの一覧へ戻る</button>`;
+                body.innerHTML = `<p class="sm-empty">このセットは形式が違うので追加できません（${this.esc(this.NAMES[this.family(qs[0])] || 'ほかの形式')}）。</p><button type="button" class="ps-back sm-backlist">セットの一覧へ戻る</button>`;
                 body.querySelector('.sm-backlist').onclick = () => this.open(true);
                 return;
             }
@@ -304,7 +307,7 @@ App.SetMerge = {
             const sync = () => {
                 const n = boxes.filter(b => b.checked).length;
                 const put = t ? Math.min(n, room.max) : n;
-                go.textContent = put ? `${put}問を取り込む` : t ? '0問' : '取り込む問題を選んでください';
+                go.textContent = this.addText(put);
                 go.disabled = !put;
                 if (!t) return;
                 const r = body.querySelector('.sm-room');
@@ -328,7 +331,7 @@ App.SetMerge = {
         this.close();
         if (phone && (!t.open || M.screen !== 'edit')) M.showEdit(t.i);
         else if (!t.open && t.i !== null) C.edit(t.i);
-        window.App.PanelBoard.putCells(C, picked.map(q => window.App.QaCells.toCell(q, t.kind)), { undo: (n, left) => `${n}問を取り込み${left ? `・残り${left}問` : ''}` });
+        window.App.PanelBoard.putCells(C, picked.map(q => window.App.QaCells.toCell(q, t.kind)), { undo: (n, left) => `${this.addText(n)}${left ? `・残り${left}問` : ''}` });
     },
 
     // 3. 今のセットの最後に足す
@@ -337,7 +340,7 @@ App.SetMerge = {
         const C = window.App.Creator;
         const D = window.App.Data;
         D.createdQuestions = D.createdQuestions || [];
-        // 口頭／手書きは取り込み先に合わせる（今のセットの問題か、編集中の形式から）
+        // 口頭／手書きは追加先に合わせる（今のセットの問題か、編集中の形式から）
         const ref = D.createdQuestions.find(q => q && /_(oral|written)$/.test(q.type || '')) || { type: (C && C.currentType) || '' };
         const suffix = (/_(oral|written)$/.exec(ref.type || '') || [])[1];
         picked.forEach(src => {
@@ -349,7 +352,7 @@ App.SetMerge = {
         if (window.App.CreatorMobile && window.App.CreatorMobile.renderList) window.App.CreatorMobile.renderList();
         if (window.App.CreatorDesktop && window.App.CreatorDesktop.renderList) window.App.CreatorDesktop.renderList();
         if (window.App.CreatorDraft && window.App.CreatorDraft.saveSoon) window.App.CreatorDraft.saveSoon();
-        window.App.Ui.showToast(`${picked.length}問を取り込みました（セットを保存すると確定します）`);
+        window.App.Ui.showToast(this.addText(picked.length));
     },
 };
 

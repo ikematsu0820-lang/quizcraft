@@ -90,11 +90,14 @@ const seed = () => {
     await merge('qa');
     ok('写らない物を選ぶ時に出す', /写らない：解説/.test(await txt('#sm-overlay')) && /写らない：別解/.test(await txt('#sm-overlay')));
     await shot('1-pick');
-    ok('取り込むの数', await txt('#sm-overlay .sm-go') === '6問を取り込む', await txt('#sm-overlay .sm-go'));
+    // 行の見え方は、保存したセットの「選ぶ」と同じ（枠なし・選ぶと薄い金）
+    const look = (a, b) => E(([a, b]) => { const f = (s) => { const e = document.querySelector(s), c = getComputedStyle(e), d = getComputedStyle(e.querySelector('.ss-dot')); return [c.backgroundColor, c.borderTopWidth, c.borderLeftWidth, c.borderBottomWidth, d.backgroundColor, d.width].join(' '); }; return [f(a), f(b)]; }, [a, b]);
+    await E(() => document.querySelector('#sm-overlay .sm-q input:checked').click()); const mine = await look('#sm-overlay .sm-q:has(input:checked)', '#sm-overlay .sm-q:not(:has(input:checked))'); await E(() => document.querySelector('#sm-overlay .sm-q input:not(:checked)').click());
+    ok('追加の数', await txt('#sm-overlay .sm-go') === '6問を追加', await txt('#sm-overlay .sm-go'));
     await go(); await shot('2-one');
     let c = await cells();
     ok('新しい1対1に6問', c.filter(x => !/^\/\/\/$/.test(x)).join() === '/日本でいちばん長い川は？/信濃川/,/この国旗はどこの国？/モルディブ//絵,理科/水の化学式は？/H2O/,/『こころ』の作者は？/夏目漱石/,/大化の改新は何年？/645年/,/世界でいちばん高い山は？/エベレスト/', c.join());
-    ok('元に戻すの帯', await txt('#sv-undo span') === '6問を取り込み', await txt('#sv-undo span'));
+    ok('元に戻すの帯', await txt('#sv-undo span') === '6問を追加', await txt('#sv-undo span'));
     ok('離れる前に聞く', await E(() => App.Creator.hasUnsavedWork()));
     await click('#sv-undo button'); await W8(300);
     ok('元に戻す', (await cells()).every(x => x === '///') && (await cells()).length === blank0, (await cells()).join());
@@ -171,6 +174,8 @@ const seed = () => {
     await E(seed); await E(() => { __fakeDb.ref('saved_sets/S/qb/images').set([PIC.bg]); });
     const back = await E(() => JSON.stringify(App.SetPick.canon(__fakeDb._get('saved_sets/S/one'))));
     await E(() => { App.Dashboard.setsData = null; App.Dashboard._folder = ''; App.Dashboard.openSavedItems(); }); await W8(500);
+    const pickLook = async () => { await click('#dash-sort .sp-pick'); await E(() => document.querySelector('#dash-set-list .dash-list-item').click()); await W8(400); const v = await look('#dash-set-list .sp-sel', '#dash-set-list .dash-list-item:not(.sp-sel)'); await click('#dash-sort .sp-pick'); return v; };
+    const his = await pickLook(); ok('問題を選ぶ行はセットを選ぶ行と同じ見え方', JSON.stringify(mine) === JSON.stringify(his), JSON.stringify([mine, his]));
     const pick = async (key) => { await click('#dash-sort .sp-pick'); await E(() => [...document.querySelectorAll('#dash-set-list .dash-list-item')].find(x => x.querySelector('.item-title').textContent === '早押し 雑学').click()); await click('#sp-bar .sp-go'); await W8(500); await click(`#sm-overlay .sm-set[data-key="${key}"]`); await W8(300); };
     await pick('one');
     ok('まとめて送る時も写らない物を出す', /写らない：解説 1問・別解 1問/.test(await txt('#sm-overlay .ss-note')), await txt('#sm-overlay .ss-note'));
