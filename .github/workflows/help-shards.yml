@@ -1,0 +1,26 @@
+# 作業用（dev・main には入れない）: 全試験を8つに分けて流す
+name: Help shards
+on:
+  push:
+    branches: ['claude/audit-help*']
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        s: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - env:
+          PLAYWRIGHT: playwright
+        run: |
+          awk -v s=${{ matrix.s }} '/^([A-Z_]+=[^ ]* |[A-Z_]+='"'"'[^'"'"']*'"'"' )*run /{ if (n++ % 8 != s) next } { print }' dev/tests/ci.sh > dev/tests/ci_shard.sh
+          bash dev/tests/ci_shard.sh

@@ -1,0 +1,33 @@
+# 作業用（dev・main には入れない）
+name: Help audit
+on:
+  push:
+    branches: ['claude/audit-help*']
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y fonts-noto-cjk
+      - run: |
+          mkdir -p shout
+          export PLAYWRIGHT=playwright
+          SHOT=$PWD/shout timeout 900 node dev/tests/rule_card.js > shout/log.txt 2>&1 || true
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          SRV=$!; sleep 1
+          CASE=host timeout 400 node dev/tests/popup_motion.js > shout/log3.txt 2>&1 || true
+          node dev/tests/ui_guard.js > shout/log4.txt; node dev/tests/style_guard.js >> shout/log4.txt
+          kill $SRV
+          git config user.name "help-audit" && git config user.email "help-audit@users.noreply.github.com"
+          git checkout --orphan "shout-${GITHUB_SHA::7}"
+          git rm -rq --cached . && git add -f shout && git commit -qm "help audit"
+          git push -q origin "HEAD:refs/heads/claude/out-help-${GITHUB_SHA::7}"
