@@ -48,6 +48,35 @@ const PIC = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w
     if (process.env.SHOTDIR) await m.screenshot({ path: `${OUT}/${n}-${w}.png` });
     if (bad.length) { ng++; console.log(`NG ${n} ${w} ${bad.join(' / ')}`); }
   }
+  // 右の列: 参加者が何人でも全員見える（9人・10人で下の人が画面の外に出ていた）。めくる途中と、当たり・ハズレの点が付いたあと
+  const how = [];
+  for (const [w, h] of [[1920, 1080], [1280, 800]]) for (const [n, names] of [[4, LONG], [6, REAL], [6, LONG], [8, REAL], [9, REAL], [10, LONG], [14, REAL], [20, REAL], [28, LONG]]) {
+    await m.setViewportSize({ width: w, height: h });
+    const r = await m.evaluate(async ([names, n, shot]) => {
+      const q = { type: 'sort', rp: 'bet', bets: ['tan', 'tri'], q: '司会', c: names, correct: 'ABCDEFGHI', design: App.Viewer.questions[0].design };
+      const V = App.Viewer; V.questions = [q, q]; V.config = { mode: 'normal' };
+      const mk = (res) => Object.fromEntries(Array.from({ length: n }, (_, i) => ['p' + i, Object.assign({ name: ['中村さとし', 'みゆ', '高橋ゆうじろう'][i % 3] + (i + 1), isAlive: true, lastAnswer: 'ABC', rpBet: 'tri' }, res ? { lastResult: i % 2 ? 'win' : 'lose', lastGain: 215, lastLoss: 30 } : {})]));
+      const out = [];
+      const look = (k) => {
+        const s = document.querySelector('.kb-side').getBoundingClientRect(), ps = [...document.querySelectorAll('.kb-p')];
+        if (ps.length !== n) out.push(`${k} ${ps.length}人`);
+        const off = ps.filter(p => { const b = p.getBoundingClientRect(); return b.bottom > s.bottom + 1.5 || b.right > s.right + 1.5; }).length;
+        if (off) out.push(`${k} ${off}人はみ出す`);
+        const cut = ps.filter(p => { const b = p.querySelector('b'); return b.scrollWidth > b.clientWidth + 1; }).length;
+        if (cut) out.push(`${k} 名前が切れる ${cut}`);
+        if (names[0] === 'サンドウィッチマン' && [...document.querySelectorAll('.kb-p2 i')].some(i => i.offsetParent && i.scrollWidth > i.clientWidth + 1)) out.push(`${k} 馬券が切れる`);
+      };
+      V._players = mk(false); V.render({ step: 'standby', qIndex: 0 }); V.render({ step: 'reveal_correct', qIndex: 0 }); look('発表');
+      V._players = mk(true); App.KeibaBoard.updateLive(V); look('点'); 
+      if (!document.querySelector('.kb-p.win em')) out.push('点が出ない');
+      if (shot) await new Promise(f => setTimeout(f, 2200));
+      return { out, c: document.querySelector('.kb-plist').className.replace('kb-plist', '').trim() || '1行' };
+    }, [names, n, !!process.env.SHOTDIR]);
+    if (process.env.SHOTDIR) await m.screenshot({ path: `${OUT}/side-${n}-${names === LONG ? 'l' : 'r'}-${w}.png` });
+    if (w === 1920) how.push(`${n}${names === LONG ? '長' : ''}:${r.c}`);
+    if (r.out.length) { ng++; console.log(`NG 右の列 ${n}人 ${w} ${r.out.join(' / ')}`); }
+  }
+  console.log(how.join(' '));
   console.log(ng ? `keiba names NG ${ng}` : 'keiba names all ok');
   await b.close();
 })();
