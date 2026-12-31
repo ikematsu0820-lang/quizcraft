@@ -630,7 +630,8 @@ App.PanelBoard = {
     },
     // 縦か横を変える: マス数は 縦×横。書いたマスは消さず、入りきらない時はもう片方を増やす
     reshape: function (list, which, v, from) {
-        const rows = [...list.querySelectorAll('.pb-row')], now = from || this.boardShape(rows.length);
+        const rows = [...list.querySelectorAll('.pb-row')], num = (k) => parseInt((list.parentNode.querySelector(`#pbg-${k}`) || {}).value) || 1;
+        const now = from || { rows: num('rows'), cols: num('cols') }; // もう片方は、今見えている数字のまま
         const need = rows.reduce((n, r, i) => (this.written(r) ? i + 1 : n), 0);
         let r = which === 'rows' ? v : now.rows, c = which === 'cols' ? v : now.cols;
         const over = r * c < need;

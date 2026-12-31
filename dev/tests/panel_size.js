@@ -16,13 +16,13 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await c.click('#select-type-view .type-select-card[data-type="panel_quiz"]').catch(async()=>{ console.log(await c.evaluate(()=>[...document.querySelectorAll('#select-type-view .type-select-card')].map(e=>e.dataset.type).join())); });
   await c.waitForTimeout(500); await FP.pick(c, 'one');
   await c.evaluate(() => [...document.querySelectorAll('button')].find(b => ['問題作成','盤面を作る'].includes(b.textContent.trim()))?.click()); await c.waitForTimeout(600);
-  const st = () => c.evaluate(() => `${document.querySelectorAll('.pbg-num .pbg-cell').length}cells cols=${getComputedStyle(document.querySelector('.pbg-num')).gridTemplateColumns.split(' ').length} ${document.querySelector('.pbg-size-n')?.textContent}`);
+  const st = () => c.evaluate(() => `${document.querySelectorAll('.pbg-num .pbg-cell').length}cells cols=${getComputedStyle(document.querySelector('.pbg-num')).gridTemplateColumns.split(' ').length} ${document.getElementById('pbg-n').value}マス`);
   console.log(name, 'before', await st());
   await c.evaluate(() => { const r = document.getElementById('pbg-rows'); r.value = 5; r.dispatchEvent(new Event('change')); const k = document.getElementById('pbg-cols'); k.value = 2; k.dispatchEvent(new Event('change')); });
   await c.waitForTimeout(400);
   // 1枚目と4枚目を書く
   await c.evaluate(() => { const rows = document.querySelectorAll('#pb-list .pb-row'); rows[0].querySelector('.pb-answer').value = 'A'; });
-  console.log(name, 'after', await st(), await c.evaluate(() => App.PanelBoard.readPanels().length + ' panels / design ' + App.Data.currentDesign.gridRows + 'x' + App.Data.currentDesign.gridCols));
+  console.log(name, 'after', await st(), await c.evaluate(() => App.PanelBoard.readPanels().length + ' panels / ' + document.getElementById('pbg-rows').value + 'x' + document.getElementById('pbg-cols').value));
   await c.screenshot({ path: path.join(__dirname, 'out', name + '.png') });
   await ctx.close();
   }
