@@ -359,7 +359,7 @@ App.CreatorDesktop = {
         // ジャンル×点は1セット1盤面 — 盤面ができたら足すボタンは出さない（スマホと同じ creator_mobile.js）
         const PBn = window.App.PanelBoard, one = !!PBn && qs.some(q => PBn.isBoard(q));
         document.getElementById('cp-new-btn')?.classList.toggle('hidden', C.editingIndex === null || one);
-        document.getElementById('cp-bulk-btn')?.classList.toggle('hidden', one || !!(PBn && (PBn.board || PBn.noBulk())));
+        document.getElementById('cp-bulk-btn')?.classList.toggle('hidden', one || this.C().twoOn() || !!(PBn && (PBn.board || PBn.noBulk()))); // 流れる2択は、左右の振り分けを1行に書けない
         const warn = document.getElementById('cp-warn');
         if (warn) {
             warn.classList.toggle('hidden', !bad);
@@ -368,8 +368,7 @@ App.CreatorDesktop = {
 
         if (!qs.length) {
             // 空のセット: 一言だけ
-            const board = !!(window.App.CreatorMobile && window.App.CreatorMobile.isBoardSet && window.App.CreatorMobile.isBoardSet());
-            box.innerHTML = `<div class="cp-empty"><button type="button" class="cp-empty-add">${board ? '＋ 盤面を作る' : '＋ 問題を追加'}</button></div>`;
+            box.innerHTML = '<div class="cp-empty"><button type="button" class="cp-empty-add">＋ 問題を追加</button></div>';
             box.querySelector('.cp-empty-add').onclick = () => {
                 if (C.editingIndex !== null) this.newQuestion();
                 setTimeout(() => (document.querySelector('#pbq-board .pbq-item.pbg-sel .pbq-q') || document.getElementById('question-text'))?.focus(), 0);

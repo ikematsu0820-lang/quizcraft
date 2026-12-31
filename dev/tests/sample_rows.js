@@ -8,8 +8,8 @@ const ROOT = path.resolve(__dirname, '../..');
 const APP = process.env.APP_URL || 'http://127.0.0.1:8765/index.html';
 const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
 // 形式選びのカード: 見本の字の頭
-const TYPES = { choice: '選択肢', sort: '項目', assoc_group: 'ヒント', card_game: 'カード', rank_pick: '候補', rank_hb: '候補', slide_flow: '選択肢' };
-const SAMPLE = /選択肢[A-Z]|項目[A-Z]|候補[A-Z]|ヒント\d|カード\d|ここに問題文が入ります/;
+const TYPES = { choice: '選択肢', sort: '項目', assoc_group: 'ヒント', card_game: 'カード', rank_pick: '候補', rank_hb: '候補', slide_flow: '選択肢', slide_two: '言葉' };
+const SAMPLE = /選択肢[A-Z]|項目[A-Z]|候補[A-Z]|ヒント\d|カード\d|言葉\d|左のグループ|ここに問題文が入ります/;
 (async () => {
   let bad = 0;
   const ng = (t, w) => { bad++; console.log(`NG  ${t}: ${w}`); };
@@ -40,7 +40,7 @@ const SAMPLE = /選択肢[A-Z]|項目[A-Z]|候補[A-Z]|ヒント\d|カード\d|�
     let got = [], why = '';
     for (let i = 0; i < 30; i++) {
       got = await pic(p, stage);
-      if (t === 'slide_flow') { // 1つずつ流れるので、選択肢の数は下の点の数で見る
+      if (/^slide_/.test(t)) { // 1つずつ流れるので、選択肢の数は下の点の数で見る
         const n = await p.evaluate((s) => document.querySelector(s + ' iframe')?.contentDocument?.querySelectorAll('.fl-dots i').length || 0, stage);
         why = n === want.length ? '' : `数 絵${n} 行${want.length}`;
         if (!why) return;
@@ -77,13 +77,14 @@ const SAMPLE = /選択肢[A-Z]|項目[A-Z]|候補[A-Z]|ヒント\d|カード\d|�
       const rs = App.ItemImage.rows(), order = (i, v) => set(rs[i].querySelector('.sort-order-input'), v);
       const chk = rs[2].querySelector('.choice-correct-chk'); if (chk) { chk.checked = true; chk.dispatchEvent(new Event('change', { bubbles: true })); }
       order(0, 2); order(2, 1);
+      [0, 2].forEach(i => { const s = rs[i].querySelector(`.two-pick [data-side="${i / 2}"]`); if (s) s.click(); }); // 流れる2択: 1つ目は左、3つ目は右
       set(document.getElementById('creator-assoc-answer'), '答え');
       await new Promise(r => setTimeout(r, 300));
       const T = App.Trial, was = T.open; let play = null;
       App.Preview.close(); App.Preview.open(); T.open = (q) => { play = q; }; document.querySelector('#pv-ov .pv-play').click(); T.open = was;
       const D = App.Dialog, al = D.alert; let said = ''; D.alert = (m) => { said = m; }; T.open(); D.alert = al; // 問題文が空なら始めない
       const draw = App.MonitorStage.source(); // 絵の方の正解は、行の場所のまま
-      const ans = (q) => [].concat(q.type === 'sort' ? String(q.correct).split('').map(c => q.c[c.charCodeAt(0) - 65]) : q.type === 'choice' ? q.correct.map(k => q.c[k]) : q.correct);
+      const ans = (q) => [].concat(q.sides ? q.c.filter((x, i) => q.correct[i] === '1' && !/^言葉/.test(x)) : q.type === 'sort' ? String(q.correct).split('').map(c => q.c[c.charCodeAt(0) - 65]) : q.type === 'choice' ? q.correct.map(k => q.c[k]) : q.correct);
       const out = { play: JSON.stringify([play.q, play.c]), said, drawAns: ans(draw.questions[draw.at]) };
       set(document.getElementById('question-text'), '問題です');
       const save = App.Creator.getData();

@@ -19,6 +19,7 @@ App.Samples = {
     word: function (q, i) {
         const abc = i < 26 ? String.fromCharCode(65 + i) : i + 1;
         if (/^assoc/.test(q.type || '')) return `ヒント${i + 1}`;
+        if (q.sides) return `言葉${i + 1}`;
         if (q.type === 'sort') return `${q.rp ? '候補' : '項目'}${abc}`;
         return q.multi || q.mode === 'dobon' ? `カード${i + 1}` : `選択肢${abc}`;
     },
@@ -33,6 +34,12 @@ App.Samples = {
         const at = texts.map((t, i) => (t || imgs[i] ? i : -1)).filter(i => i >= 0); // 書いた欄の、行での番号
         out.c = texts.map((t, i) => t || (imgs[i] ? '' : this.word(q, i)));
         if (q.cImg) out.cImg = imgs;
+        // 流れる2択: グループの名前も。まだ分けていない言葉は、左右に交互に置いて見せる
+        if (q.sides) {
+            out.sides = q.sides.map((x, i) => x || ['左のグループ', '右のグループ'][i]);
+            out.correct = rows.map((r, i) => r.dataset.side || String(i % 2)).join('');
+            return out;
+        }
         // 正解は書いた物の中での番号なので、行での番号に直す
         if (q.type === 'choice') { out.correct = (q.correct || []).map(k => at[k]); out.correctIndex = out.correct[0]; }
         if (q.type === 'sort') out.correct = String(q.correct || '').split('').map(ch => String.fromCharCode(65 + at[ch.charCodeAt(0) - 65])).join('');
@@ -73,6 +80,8 @@ App.MonitorStage = {
         if (rp) { const l = rows.map(({ p }) => ({ p, r: R.score(conf, q, p.lastAnswer, null, p.rpBet) })); payout = R.settle(conf, q, l); l.forEach((x, i) => { rows[i].pts = x.r.pts; rows[i].win = x.r.win; }); }
         else if (App.Scenes.isPanel(q)) { const PB = App.PanelBoard, pb = PB.newGame(q, conf); rows.filter(x => x.win).forEach(x => { x.pts = PB.ptsOf(pb, App.Scenes.panelAt(pb), conf, q, { streak: 1 }); }); }
         else rows.filter(x => x.win).forEach((x, i) => { x.pts = RE.correctPoints(conf, q, { rank: i, ms: x.ms, streak: 1, bet: App.Scenes.betting(conf, [q]) ? 1 : 0, pos: 0, hint: (q.c || []).length, nearRank: i, nearDiff: 0, exact: true }); });
+        // 合った数だけの点（並べ替え・流れる2択）
+        if (!rp && !App.Scenes.isPanel(q)) rows.filter(x => !x.win).forEach(x => { const r = RE.partialOf(conf, [q], q, x.p.lastAnswer); if (r.pts > 0) { x.pts = r.pts; x.p.partialHits = r.hits; } });
         const solo = conf.mode === 'solo';
         if (solo) rows.forEach(r => { r.pts = 0; });
         rows.forEach(({ p, win, pts = 0 }) => Object.assign(p, {
@@ -105,6 +114,10 @@ App.MonitorStage = {
     answersFor: function (q, conf) {
         const t = String((q && q.type) || '');
         if (q && q.rp === 'rl' && App.Roulette) return [true, false, true, false].map((win, n) => App.Roulette.sample(conf || {}, q, win, n));
+        if (q && q.sides) { // 流れる2択: 全部合った人と、1つだけ・全部外した人
+            const ok = String(q.correct || ''), flip = (all) => [...ok].map((x, i) => (all || !i ? { 0: '1', 1: '0' }[x] || '_' : x)).join('');
+            return [ok, flip(false), ok, flip(true)];
+        }
         if (t === 'choice') {
             const n = (q.c || []).length || 1;
             const ok = Number(Array.isArray(q.correct) ? q.correct[0] : (q.correctIndex !== undefined ? q.correctIndex : q.correct)) || 0;

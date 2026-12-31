@@ -23,6 +23,7 @@ exports.FIX = {
   rank_hb: { type: 'sort', rp: 'hb', q: '興行収入の順', c: HORSES, correct: 'BAC', shuffle: false },
   slideshow: { type: 'free_written', q: 'このロゴの会社は？', correct: ['リンゴ社'] },
   slide_flow: { type: 'choice', q: '南半球の国は？', c: ['フランス', 'ブラジル', 'カナダ', 'エジプト'], correct: [1], correctIndex: 1, shuffle: false },
+  slide_two: { type: 'choice', q: '湖か国か', sides: ['湖', '国'], c: ['琵琶湖', 'カナダ', 'サロマ湖', '中国', '霞ヶ浦'], correct: '01010', shuffle: false },
 };
 // 同じ形式でも、ルールで場面が変わる物: [名前, 札, 設定の違い, 問題の違い]
 exports.MORE = [
@@ -178,6 +179,7 @@ exports.run = async (p, conf, qs, title, shot, max = 40) => {
     if (act === 'end') break;
     await p.waitForTimeout(/^(pick|judge)/.test(act) ? 1900 : 700); // カードのドボン・スライドショーの順番は、自動で正解へ進む（1.2秒）
   }
+  await p.waitForTimeout(1200); // 最後の場面の判定が書かれるまで（混んでいる時は遅い）
   // 途中で変わった状態も全部（1.2秒で次へ進む段も見落とさない）
   log.events = (await p.evaluate(() => { clearInterval(__sm.watch); return __sm.ev; })).map(x => JSON.parse(x));
   await p.evaluate(() => { document.getElementById('sm-real')?.remove(); delete window.__trialStore; });

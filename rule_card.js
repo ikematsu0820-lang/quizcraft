@@ -48,6 +48,10 @@ App.RuleCard = {
             const hit = c.cdHit || (Number(c.wrongDeduct) > 0 ? 'deduct' : 'zero');
             gain.push(['ドボンした人', hit === 'out' ? '脱落' : hit === 'zero' ? '持ち点0' : down(RE.wrongLoss(c, q))]);
             miss = false;
+        } else if (RE.flowKind(c, q) === 'two') {
+            gain.push(['正解1つ', pt(RE.onePt(c))]);
+            if (Number(c.flowAllBonus) > 0) other.push(['全部正解', up(Number(c.flowAllBonus))]);
+            miss = false;
         } else if (host) {
             gain.push(['正解', '司会が決める']); miss = false;
         } else if (isPanel) {
@@ -247,8 +251,10 @@ App.RuleCard = {
         if (RE.partialMissMatters(c, ctx) && c.partialMiss === true) add('部分点の人', 'ミスに数える');
 
         // 時間
-        if (c.slideshow && RE.flowKind(c, q)) add('流れる間隔', `${RE.flowSec(c)}秒ごと`);
-        else if (c.timeLimitEnabled === 'on') {
+        if (c.slideshow && RE.flowKind(c, q)) {
+            if (RE.flowLead(c)) add('読む時間', `${RE.flowLead(c)}秒`);
+            add('流れる間隔', `${RE.flowSec(c)}秒ごと`);
+        } else if (c.timeLimitEnabled === 'on') {
             const sec = parseFloat(c.timeLimitSeconds) || 0, one = c.timerKind === 'personal' && ['buzz', 'turn', 'nominate'].includes(mode);
             if (sec > 0) add(c.timerKind === 'pool' ? '全体' : one ? '持ち時間' : '問題の時間', `${sec}秒`);
             if (c.timerOnExpire === 'bomb' && c.timerKind !== 'pool' && !one) add('爆発', Number(c.bombDeduct) > 0 && gt !== 'survival' ? `−${Number(c.bombDeduct)}点` : gt === 'survival' ? 'ミス1回' : '脱落');

@@ -1783,9 +1783,10 @@ function renderStateBanner(st, p) {
     }
     // 答えたあと・締め切り・発表中・観戦中も、このランプ1つで伝える（前は白い札「解答済み」「みんなの解答をモニターに出しています」— 2026-12-22）
     const hasAns = p.lastAnswer !== null && p.lastAnswer !== undefined && p.lastAnswer !== '';
+    const REb = window.App.RuleEngine;
     const out = (!!p.cleared && !(p.clearedQ !== undefined && Number(p.clearedQ) === Number(st.qIndex) && ['reveal_q', 'answering', 'closed', 'judging'].includes(st.step))) || p.isAlive === false;
     if (!kind && q && out && st.step !== 'final_ranking') { kind = 'watch'; title = '観戦中'; }
-    else if (!kind && q && open && hasAns && !isReanswering && (!p.lastResult || resultHiddenUntilReveal(st))) { kind = 'done'; title = '解答済み'; }
+    else if (!kind && q && open && hasAns && REb.answered(roomConfig, q, p.lastAnswer, st.step === 'closed') && !isReanswering && (!p.lastResult || resultHiddenUntilReveal(st))) { kind = 'done'; title = '解答済み'; }
     else if (!kind && q && st.step === 'closed') { kind = 'closed'; title = '締め切り'; }
     else if (!kind && q && rpRevealWait(st, q)) { kind = rpDeadNow(st, q, p) ? 'dead' : 'show'; title = kind === 'dead' ? 'ハズレ確定' : '発表中'; }
     else if (!kind && q && st.step === 'reveal_player' && !p.lastResult) { kind = 'show'; title = '発表中'; }
@@ -2059,6 +2060,7 @@ function describeMyAnswer(ans) {
     const esc = (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     // 手書きは書いた絵をそのまま小さく（「手書きの解答」の字だけで、何を書いたか分からなかった — テスター88）
     if (typeof ans === 'string' && ans.startsWith('data:image')) return `<img class="pl-my-hw" src="${ans}" alt="手書きの解答">`;
+    if (q.sides) return window.App.Flow.twoText(q, ans).replace(/&/g, '&amp;').replace(/</g, '&lt;');
     if (q.type === 'choice') {
         const arr = Array.isArray(ans) ? ans : [ans];
         return arr.map(a => { const i = parseInt(a); return isNaN(i) ? esc(a) : plChoiceText(q, i); }).join('<i class="pl-sep"></i>'); // 〇✕は記号（A/B）を付けない
@@ -2094,6 +2096,17 @@ function plBetHead(q, p) {
 }
 
 function handleNormalResponseUI(p, quizArea, waitMsg) {
+    // 流れる問題は、流れている物を最後まで見せる。押したボタンは flow_quiz.js が片づけるので、「変更」は出さない
+    //   （前は「変更」が出て、押しても何も起きなかった — 流れた物はもう選べない）
+    const REf = window.App.RuleEngine, fk = REf ? REf.flowKind(roomConfig, currentQuestion) : null;
+    if (fk) {
+        quizArea.classList.remove('hidden');
+        document.getElementById('change-btn-area')?.remove();
+        const a = localStatus.step === 'closed' ? REf.flowFinal(roomConfig, currentQuestion, p.lastAnswer) : p.lastAnswer;
+        if (fk === 'pick' && REf.answered(roomConfig, currentQuestion, a)) plMine(waitMsg, a);
+        else if (waitMsg) waitMsg.classList.add('hidden');
+        return;
+    }
     // 既に解答済みなら待機表示
     if (p.lastAnswer != null) {
         // 選び直せるのは受付中だけ（解答を表示・締め切りのあとも「選び直す」が出たままで、押しても何も起きなかった 2026-12-19）
@@ -2340,7 +2353,8 @@ function renderResultScreen(p) {
     ansBox.style.pointerEvents = "auto";
     ansBox.classList.remove('input-disabled-safe'); // ensure no scroll lock
     let correctText = "";
-    if (currentQuestion.type === 'choice') {
+    if (currentQuestion.sides) correctText = window.App.Flow.twoList(currentQuestion);
+    else if (currentQuestion.type === 'choice') {
         if (Array.isArray(currentQuestion.correct)) {
             correctText = currentQuestion.correct.map(i => plChoiceText(currentQuestion, i)).join('<i class="pl-sep"></i>');
         } else {
@@ -2386,7 +2400,8 @@ function renderResultScreen(p) {
     const partial = p.lastResult === 'lose' && Number(p.partialHits) > 0;
     let myAnsText = p.lastAnswer || "(未解答)";
     if (p.lastAnswer !== null) {
-        if (currentQuestion.type === 'choice') {
+        if (currentQuestion.sides) myAnsText = window.App.Flow.twoList(currentQuestion, p.lastAnswer, !!p.lastResult);
+        else if (currentQuestion.type === 'choice') {
             const idx = parseInt(p.lastAnswer);
             if (!isNaN(idx) && currentQuestion.c && currentQuestion.c[idx]) myAnsText = plChoiceText(currentQuestion, idx);
         } else if (currentQuestion.type === 'sort' && currentQuestion.rp === 'rl' && window.App.RankPick) {
@@ -2444,7 +2459,7 @@ function renderResultScreen(p) {
         else judgeHtml = `${miss ? PL.stamp('bad') : ''}<div class="pl-diff-k">差</div>${badge('badge-partial pl-diff', `${nearD}${nearIsDate ? '日' : ''}`)}${line}${miss ? PL.loss() || zero : PL.gain(p)}`;
     } else if (partial) {
         const n = Number(p.partialHits) || 0;
-        const total = currentQuestion.type === 'sort' ? String(p.lastAnswer || '').replace(/[^A-Z]/g, '').length : 0;
+        const total = currentQuestion.sides ? currentQuestion.c.length : currentQuestion.type === 'sort' ? String(p.lastAnswer || '').replace(/[^A-Z]/g, '').length : 0;
         const dots = total > 0 && total <= 12 ? `<div class="pl-dots">${Array.from({ length: total }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div>` : `<span class="pl-chip">${n}個</span>`;
         judgeHtml = `${PL.stamp('part')}${badge('badge-partial', '部分点')}${dots}${PL.gain(p)}`;
     } else if (p.lastResult === 'lose' && !isDobR && plUnanswered(p)) {
@@ -2455,12 +2470,13 @@ function renderResultScreen(p) {
     }
 
     const isMultiResult = currentQuestion.type && (currentQuestion.type.startsWith('multi') || currentQuestion.type.startsWith('ranking') || currentQuestion.type.startsWith('assoc'));
-    const isList = isMultiResult || currentQuestion.type === 'sort';
+    const isRows = currentQuestion.type === 'sort' || !!currentQuestion.sides; // 1行ずつ合い外れを付けて見せる答え
+    const isList = isMultiResult || isRows;
     // 口頭で答える形式（多答・連想・一問一答の口頭）は答えが端末に残らないので、自分の札は出さない。未解答の時も出さない（前は取り消し線の「(未解答)」）
     const noAns = p.lastAnswer === null || p.lastAnswer === undefined || p.lastAnswer === '';
     const hideMyAns = noAns;
     // 並べ替え・順位予想は、自分の並びに✓✕を付けた1つの一覧（外れた時）。正解の一覧と2つ並べない
-    const sortMine = currentQuestion.type === 'sort' && !noAns && (p.lastResult === 'lose' || p.lastResult === 'win');
+    const sortMine = isRows && !noAns && (p.lastResult === 'lose' || p.lastResult === 'win');
     const correctHtml = isList
         ? `<div class="pl-ans-list">${sortMine ? myAnsText : correctText}</div>`
         : PL.chip(correctText, isDobR ? 'bomb' : p.lastResult === 'win' && !noAns ? 'okmine' : 'ok');
@@ -2684,13 +2700,12 @@ function renderPlayerQuestion(q, roomId, playerId) {
     const flowKind = (window.App.Flow && window.App.RuleEngine) ? window.App.RuleEngine.flowKind(roomConfig, q) : null;
     if (flowKind) {
         // スライドショーの流れる問題（flow_quiz.js）— 流れた項目はもう答えられない
-        const has = () => localPlayerData.lastAnswer !== null && localPlayerData.lastAnswer !== undefined && localPlayerData.lastAnswer !== '';
         window.App.Flow.mountPlayer(inputCont, q, {
             kind: flowKind,
             status: () => localStatus,
             now: () => Date.now() + _serverTimeOffset,
-            answered: has,
-            onPick: (i) => submitAnswer(roomId, playerId, i),
+            answer: () => localPlayerData.lastAnswer,
+            send: (a) => submitAnswer(roomId, playerId, a),
         });
     }
     else if (q.type === 'choice') {

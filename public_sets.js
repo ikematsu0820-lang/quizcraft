@@ -22,6 +22,8 @@ App.PublicSets = {
 
     uid: function () { return window.App.State.currentShowId; },
     idOf: function (key) { return `${this.uid()}_${key}`; },
+    // 公開した写しの置き場所（セットを消す時も、ここを見て一緒に消す — host_core.js _homes）
+    homes: function (key) { return [`public_sets/${this.idOf(key)}`, `public_sets_meta/${this.idOf(key)}`]; },
     esc: function (v) { return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); },
 
     // 司会者なしで進められるか — 解答者が一斉にボタンで答えて、自動で判定できる形式だけ
@@ -39,13 +41,13 @@ App.PublicSets = {
     // 公開できる形式か（セットの画面に「公開する」を出すか）— 択一・並べ替えで、司会者なしで遊べる物。順位予想（q.rp）は出さない（2026-12-24 確認 8）
     kindOk: function (data) {
         const qs = Array.isArray(data && data.questions) ? data.questions : Object.values((data && data.questions) || {});
-        return qs.length > 0 && qs.every(q => q && ['choice', 'sort'].includes(q.type) && !q.rp) && this.canAuto(data);
+        return qs.length > 0 && qs.every(q => q && ['choice', 'sort'].includes(q.type) && !q.rp && !q.sides) && this.canAuto(data);
     },
     // 公開できるか — できない時は理由の文を返す（できる時は ''）
     publishBlock: function (data) {
         const qs = Array.isArray(data && data.questions) ? data.questions : Object.values((data && data.questions) || {});
         if (!qs.length) return '問題が1つもないセットは公開できません';
-        if (!qs.every(q => q && ['choice', 'sort'].includes(q.type)) || !this.canAuto(data)) return '公開できるのは択一・並べ替えのセットです';
+        if (!qs.every(q => q && ['choice', 'sort'].includes(q.type) && !q.sides) || !this.canAuto(data)) return '公開できるのは択一・並べ替えのセットです';
         if (this.hasImages(data)) return '画像の入ったセットは、今は公開できません';
         const bad = window.App.QuizCheck ? window.App.QuizCheck.incompleteIn(qs).length : 0;
         if (bad) return `未完成の問題が${bad}問あるため公開できません`;
@@ -145,20 +147,17 @@ App.PublicSets = {
         return true;
     },
 
-    unpublish: async function (key, opts) {
-        opts = opts || {};
+    unpublish: async function (key) {
         const uid = this.uid();
         if (!uid) return;
-        if (!opts.silent) {
-            const ok = await window.App.Dialog.confirm('公開をやめますか？「みんなのセット」から消えます（あなたのセットはそのまま残ります）。', { title: '公開をやめる', ok: '公開をやめる', cancel: 'やめない' });
-            if (!ok) return;
-        }
-        const id = this.idOf(key);
-        await window.db.ref(`public_sets_meta/${id}`).remove().catch(() => {});
-        await window.db.ref(`public_sets/${id}`).remove().catch(() => {});
+        const ok = await window.App.Dialog.confirm('公開をやめますか？「みんなのセット」から消えます（あなたのセットはそのまま残ります）。', { title: '公開をやめる', ok: '公開をやめる', cancel: 'やめない' });
+        if (!ok) return;
+        const [copy, meta] = this.homes(key);
+        await window.db.ref(meta).remove().catch(() => {});
+        await window.db.ref(copy).remove().catch(() => {});
         await window.db.ref(`saved_sets/${uid}/${key}/isPublic`).remove().catch(() => {});
         window.db.ref(`saved_sets_meta/${uid}/${key}/isPublic`).remove().catch(() => {});
-        if (!opts.silent) window.App.Ui.showToast('公開をやめました');
+        window.App.Ui.showToast('公開をやめました');
     },
 
     // セットを保存し直した時 — 公開中なら写しも新しくする（未完成の問題があれば写しは前のまま）

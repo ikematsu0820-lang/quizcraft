@@ -566,6 +566,11 @@ App.Studio = {
 
     // 出題中で、まだ正解を出すには早いか（2026-12-31 持ち主「問題のすぐ後の正解もすぐ押してしまった」）
     //   締め切ったあと・全員が答えたあと・（早押し以外で）だれかを判定したあとは早くない
+    // 答えが決まった人か（流れる問題は、スルーだけの組・まだ分けている途中の組を数えない — rule_engine.js answered）
+    _answered: function (p) {
+        const q = (App.Data.studioQuestions || [])[App.State.currentQIndex];
+        return !!p && window.App.RuleEngine.answered(App.Data.currentConfig, q, p.lastAnswer, this.currentStepId !== 2);
+    },
     correctEarly: function () {
         if (this.currentStepId !== 2) return false;
         if (this._pb) return true; // パネル: 選んだマスの正解を開ける時は、いつも2回押し
@@ -573,7 +578,7 @@ App.Studio = {
         if (st.step === 'closed') return false;
         const mode = (App.Data.currentConfig || {}).mode;
         const ps = Object.values(App.Data.players || {}).filter(p => p && p.name && p.isAlive !== false);
-        if (mode === 'normal') return !(ps.length && ps.every(p => p.lastAnswer !== null && p.lastAnswer !== undefined && p.lastAnswer !== ''));
+        if (mode === 'normal') return !(ps.length && ps.every(p => this._answered(p)));
         return mode === 'buzz' || !ps.some(p => p.lastResult === 'win' || p.lastResult === 'lose');
     },
     // 正解は2回押して出す — 1回目は文字が変わるだけ、3秒で元に戻る。2回目なら true
@@ -1229,6 +1234,21 @@ App.Studio = {
         }, 1000);
     },
 
+    // 流れる4択: スルーだけで終わった組の答えを、最後の選択肢に決める。出題を終える時にここで1回だけ書くので、
+    //   モニター・司会者・解答者・判定・点の記録は、どれも同じ答えを見る
+    _settleFlow: function () {
+        const RE = window.App.RuleEngine, conf = App.Data.currentConfig || {}, roomId = App.State.currentRoomId;
+        const q = (App.Data.studioQuestions || [])[App.State.currentQIndex];
+        if (!roomId || RE.flowKind(conf, q) !== 'pick') return;
+        Object.entries(App.Data.players || {}).forEach(([id, p]) => {
+            const a = p && RE.flowFinal(conf, q, p.lastAnswer);
+            if (!p || a === p.lastAnswer) return;
+            const upd = { lastAnswer: a, answerTime: firebase.database.ServerValue.TIMESTAMP, answerPressAt: null }; // 時刻は、押した時ではなく決まった時
+            Object.assign(p, { lastAnswer: a });
+            window.db.ref(`rooms/${roomId}/players/${id}`).update(upd);
+        });
+    },
+
     setStep: function (stepId) {
         this._stepAt = Date.now(); // 段が変わった時刻 — 直後の2度押しを止める（syncMainButton・hc-judge）
         // 参加者が0人のまま第1問を始めようとした時は、確かめてから（お試し・テストは仮の参加者が後から入るので聞かない）
@@ -1250,6 +1270,7 @@ App.Studio = {
                 return;
             }
         }
+        if (stepId === 4 || stepId === 5) this._settleFlow();
         this.currentStepId = stepId;
         ['console-btn-phase-main', 'console-btn-open-answers'].forEach(id => this.disarmCorrect(document.getElementById(id)));
         this._hintAuto(stepId);
@@ -4201,8 +4222,8 @@ App.Studio = {
                     if (isCor) {
                         correct.push({ ref: pSnap.ref, p, ms: RE.answerElapsedMs(p, openAt) });
                     } else {
-                        // 並べ替えの部分点（合った位置の数）— 点が付く時は減点しない
-                        const part = answered && RE.can('sortPartial', RE.context(conf, App.Data.studioQuestions)).ok ? RE.sortPartial(conf, q, p.lastAnswer) : { hits: 0, pts: 0 };
+                        // 部分点（並べ替えは合った位置の数、流れる2択は合った言葉の数）— 点が付く時は減点しない
+                        const part = RE.partialOf(conf, App.Data.studioQuestions, q, p.lastAnswer);
                         // 無回答は最初は点を引かない（ルールの誤答「無回答」）
                         const loss = part.pts > 0 ? -part.pts : answered ? this._wrongLoss(q, p, orderOf(pSnap.key)) : RE.noAnswerLoss(conf, q, this.betOf(p), p.periodScore || 0);
                         pSnap.ref.update({
@@ -4361,7 +4382,7 @@ App.Studio = {
             let ansText = "WAITING...";
             let isAnswered = false;
 
-            if (p.lastAnswer !== null && p.lastAnswer !== undefined) {
+            if (this._answered(p)) {
                 isAnswered = true;
                 answeredCount++;
                 card.classList.add('has-answered');
@@ -4370,7 +4391,8 @@ App.Studio = {
                 // Actually user said "司会者側でリアルタイムで把握できた方がいい"
                 // Usually host wants to see if they've answered, but maybe not the content until flip to keep it exciting?
                 // But for now let's keep showing the content as it was, but more prominent.
-                if (q && q.type === 'choice') {
+                if (q && q.sides) ansText = this._twoTag(q, p.lastAnswer);
+                else if (q && q.type === 'choice') {
                     if (Array.isArray(p.lastAnswer)) {
                         ansText = p.lastAnswer.map(i => App.ChoiceTag(q, parseInt(i))).join(', ');
                     } else {
@@ -4423,6 +4445,8 @@ App.Studio = {
         this.updateStatsBar(answeredCount, total);
     },
 
+    // 流れる2択の答えの札 — 合った数／言葉の数
+    _twoTag: function (q, ans) { return `${window.App.RuleEngine.twoHits(q, ans)}/${q.c.length}`; },
     renderUnifiedConsole: function (players) {
         const horizontalList = document.getElementById('console-player-horizontal-list');
         const cardQ = document.getElementById('console-card-question');
@@ -4586,6 +4610,10 @@ App.Studio = {
                 container.scrollTop = keepScroll;
                 document.body.classList.toggle('mans-open', !!this._multiExpanded);
 
+            } else if (q.sides) {
+                // 流れる2択: 言葉と正しいグループ、合った人数
+                const ans = Object.values(players || {}).map(p => p && window.App.RuleEngine.twoMarks(q, p.lastAnswer));
+                cardCorrect.innerHTML = `<div class="hc-choices">${window.App.Flow.twoRows(q, q.correct).map((r, i) => { const n = ans.filter(m => m && m[i]).length; return `<div class="hc-choice"><b>${i + 1}</b><span>${this._esc(r.word)}</span><i class="fl-side">${this._esc(r.name)}</i><em class="${n ? '' : 'zero'}">${n}人</em></div>`; }).join('')}</div>`;
             } else if (q.type === 'choice' && Array.isArray(q.c) && q.c.length) {
                 // 択一: 司会者にも A〜D に何が並んでいるかを見せ、正解（ダウトは当たり）に印を付ける
                 const corr = Array.isArray(q.correct) ? q.correct.map(Number) : [Number(q.correctIndex)];
@@ -4990,7 +5018,7 @@ App.Studio = {
         //   （前は1つ正解した人・1度✕だった人の次の番で、〇✕が押せなくなっていた）
         const multiTurnQ = !!(q && /^(multi|ranking)/.test(q.type || '') && ['turn', 'nominate'].includes(mode));
         const isActive = (p) => !!(p && !p._hist && activeId && p.id === activeId && (multiTurnQ || !resultOf(p)));
-        const hasAns = (p) => p && ((p.lastAnswer !== null && p.lastAnswer !== undefined && p.lastAnswer !== '') || isActive(p));
+        const hasAns = (p) => p && (this._answered(p) || isActive(p));
         if (activeId && isActive(sortedPlayers.find(p => p.id === activeId))) this._deskSelected = activeId;
         // 多答の順番・指名は、正解を出したら今の番の金枠を外す（前は発表のあとも残った 2026-12-25 朝）
         if (multiTurnQ && (this.currentStepId || 0) >= 4) this._deskSelected = null;
@@ -5080,7 +5108,7 @@ App.Studio = {
             // 択一 — 名前の横に選んだ記号
             if (answered && q && q.type === 'choice' && p.lastAnswer !== null && p.lastAnswer !== undefined && p.lastAnswer !== '') {
                 const arr = Array.isArray(p.lastAnswer) ? p.lastAnswer : [p.lastAnswer];
-                const sym = arr.map(a => { const i = parseInt(a); return isNaN(i) ? a : App.ChoiceTag(q, i); }).join('・');
+                const sym = q.sides ? this._twoTag(q, p.lastAnswer) : arr.map(a => { const i = parseInt(a); return isNaN(i) ? a : App.ChoiceTag(q, i); }).join('・');
                 const t = document.createElement('span');
                 t.className = 'dr-tag';
                 t.textContent = sym;
@@ -5148,7 +5176,8 @@ App.Studio = {
                 big = true;
             } else {
                 let txt = ans;
-                if (q && q.type === 'choice') {
+                if (q && q.sides) txt = window.App.Flow.twoText(q, ans);
+                else if (q && q.type === 'choice') {
                     const arr = Array.isArray(ans) ? ans : [ans];
                     txt = arr.map(a => { const i = parseInt(a); return isNaN(i) ? a : q.ox ? App.ChoiceTag(q, i) : `${App.ChoiceLabel(i, App.PrefixOf(q))}${q.c && q.c[i] ? `：${q.c[i]}` : ''}`; }).join(' / ');
                 } else if (q && q.type === 'sort' && (Array.isArray(q.c) || q.rp)) {
@@ -5230,7 +5259,7 @@ App.Studio = {
         // 部屋コードもここに（スマホは上の帯を1段にして、部屋の行をやめた 2026-12-28 持ち主「迷わないボタン」）
         if (title) title.textContent = `参加者（${players.length}人）` + (App.State.currentRoomId ? `・部屋 ${App.State.currentRoomId}` : '');
         const html = players.length ? players.map(p => {
-            const answered = p.lastAnswer !== null && p.lastAnswer !== undefined && p.lastAnswer !== '';
+            const answered = this._answered(p);
             const out = p.isAlive === false;
             const canNominate = (App.Data.currentConfig || {}).mode === 'nominate' && [2, 3].includes(this.currentStepId) && !out;
             const nominated = this._nominatedId === p.id;
@@ -5834,7 +5863,7 @@ App.Studio = {
         const q = App.Data.studioQuestions[qIdx];
         if (!q || /_oral$/.test(q.type || '') || q.type === 'numgame' || this._ng || this._pb) return;
         const act = Object.values(players || {}).filter(p => p && p.isAlive !== false && !p.cleared);
-        const done = (p) => (p.lastAnswer !== null && p.lastAnswer !== undefined && p.lastAnswer !== '') || !!p.lastResult || !!p.pendingResult;
+        const done = (p) => this._answered(p) || !!p.lastResult || !!p.pendingResult;
         const all = act.length > 0 && act.every(done);
         if (!all) { if (this._autoCloseTimer) { clearTimeout(this._autoCloseTimer); this._autoCloseTimer = null; } return; }
         if (this._autoCloseTimer) return;
@@ -5930,6 +5959,7 @@ App.Studio = {
         return questions.map(q => {
             if (q.shuffle === false) return q;
             if (q.ox) return q; // まるばつは ○ 左・× 右 で固定
+            if (q.sides) return q; // 流れる2択は、書いた順に流す
             const qCopy = JSON.parse(JSON.stringify(q));
             if (qCopy.type === 'choice' && qCopy.c && qCopy.c.length > 0) {
                 const indices = qCopy.c.map((_, i) => i);

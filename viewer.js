@@ -957,6 +957,15 @@ window.App.Viewer = {
                 return;
             }
 
+            // 流れる2択: グループごとに言葉を並べる（flow_quiz.js）
+            if (q.sides && window.App.Flow) {
+                window.App.Flow.twoReveal(mainText, q);
+                if (window.App.Reveal.holding(mainText, q, st, q.design || {})) return;
+                window.App.Reveal.choiceExtras(mainText, q, st, q.design || {});
+                window.App.Flow.fitReveal(mainText);
+                return;
+            }
+
             // 一斉: 解答を表示したあとの正解は、解答のカードの並びに重ねて発表（カードが消えて正解だけになっていた 2026-12-23 持ち主）
             if (this.revealOnWall(mainText, q, st, prevSt)) return;
             // 解答のカードを先に出したあとの正解は、途中から開いたモニター（リハーサルのモニターのタブなど）でも同じ形に
@@ -1273,13 +1282,13 @@ window.App.Viewer = {
             stage.appendChild(box);
         }
         const players = Object.values(this._players || {}).filter(p => p && p.isAlive !== false);
-        const answered = players.filter(p => p.lastAnswer !== null && p.lastAnswer !== undefined);
+        const RE = window.App.RuleEngine, lq = (this.questions || [])[st.qIndex];
+        const answered = players.filter(p => RE.answered(this.config, lq, p.lastAnswer, st.step === 'closed'));
         box.className = `live-${mode}`;
         if (mode === 'count') {
             box.innerHTML = `<div class="live-count"><span class="live-count-n">${answered.length}</span><span class="live-count-d"> / ${players.length}人 解答</span></div>`;
             return;
         }
-        const RE = window.App.RuleEngine;
         const rows = answered.map(p => ({ name: p.name || '---', ms: RE ? RE.answerElapsedMs(p, st.answerOpenAt) : null }))
             .sort((a, b) => (a.ms === null ? Infinity : a.ms) - (b.ms === null ? Infinity : b.ms))
             .slice(0, 8);
@@ -1735,6 +1744,9 @@ window.App.Viewer = {
             if (q.type === 'choice' && Array.isArray(ans)) {
                 // 複数解答モードは選んだ番号の配列
                 ans = ans.map(a => App.NoChoiceTag(q, this.config) ? (q.c || [])[parseInt(a)] : App.ChoiceLabel(parseInt(a), App.PrefixOf(q))).join(' ');
+            } else if (q.sides) {
+                ans = ans ? window.App.Flow.twoRows(q, ans).map(r => `${r.word}: ${r.name || '—'}`).join('\n') : ans;
+                choiceLines = true;
             } else if (q.type === 'choice' && ans !== null && ans !== undefined) {
                 const idx = parseInt(ans);
                 // 〇✕は記号（A/B）ではなく〇・✕そのもの（前は解答の発表が「A」と出た — 2026-12-19 持ち主の通し試し）
@@ -2884,6 +2896,7 @@ window.App.Viewer = {
     getAnswerString: function (q) {
         if (q && q.type === 'numgame') return `${(q.items || []).length}項目・目標${q.target || 0}${q.unit || ''}`;
         if (!q) return "";
+        if (q.sides && window.App.Flow) return window.App.Flow.twoText(q, q.correct);
         if (q.type === 'choice' && q.c) {
             if (Array.isArray(q.correct)) return q.correct.map(idx => q.c[idx]).join(' / ');
             const idx = q.correctIndex !== undefined ? q.correctIndex : q.correct;

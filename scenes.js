@@ -26,6 +26,8 @@ App.Scenes = {
         const RE = App.RuleEngine;
         return (conf || {}).scoreType === 'bet' && RE.can('scoreBet', RE.context(conf, qs)).ok;
     },
+    // 流れる2択 — 言葉ごとの答えは正解の画面で点と一緒に見せるので、解答だけの画面をはさまない
+    isTwo: function (q, conf) { return App.RuleEngine.flowKind(conf, q) === 'two'; },
     // スライドショーの「正解の発表: なし」— 1問ずつの一問一答（ノンストップ）だけ
     noReveal: function (q, conf) {
         const c = conf || {};
@@ -33,6 +35,7 @@ App.Scenes = {
     },
     // 出さない場面の印をそろえた問題（正解の発表なしは、第◯問を最初の1回だけ残して、解答・正解をはさまない）
     marked: function (q, conf, i) {
+        if (this.isTwo(q, conf)) return { ...q, isResHidden: true };
         return this.noReveal(q, conf) ? { ...q, isQNumHidden: q.isQNumHidden || i > 0, isAnsHidden: true, isResHidden: true } : q;
     },
     // 正解者の名前だけの画面をはさまない問題（早押し・順番・指名で、答えが文字か択一・並べ替えの物。正解の帯に正解者と獲得点 2026-12-23 持ち主）
@@ -79,6 +82,7 @@ App.Scenes = {
         if (!q) return '';
         if (this.isPanel(q)) return `${q.panels.filter(p => !(p && p.blank)).length}枚のパネル`;
         if (q.type === 'numgame') return `${(q.items || []).length}項目・目標${q.target || 0}${q.unit || ''}`;
+        if (this.isTwo(q, conf)) return App.Flow.twoText(q, q.correct);
         if (q.type === 'choice' && q.c) {
             if (Array.isArray(q.correct)) return q.correct.map(i => q.c[i]).join(' / ');
             return q.c[q.correctIndex !== undefined ? q.correctIndex : q.correct];
@@ -266,12 +270,12 @@ App.Scenes = {
         },
     },
 
-    // 流れる4択の時計（項目の数×間隔。最後の項目は1秒長く見せる — テスター69）。流れない問題は null
+    // 流れる問題の時計（問題を読む時間＋項目の数×間隔。4択の最後の項目は1秒長く見せる — テスター69。2択は言葉ごとに同じ秒）。流れない問題は null
     flowTimer: function (q, conf) {
         const RE = App.RuleEngine, kind = RE.flowKind(conf || {}, q);
         if (!kind) return null;
-        const flow = { kind, n: q.c.length, ms: RE.flowSec(conf) * 1000 };
-        return { flow, totalMs: flow.n * flow.ms + 1000 };
+        const flow = { kind, n: q.c.length, ms: RE.flowSec(conf) * 1000, lead: RE.flowLead(conf) * 1000 };
+        return { flow, totalMs: flow.lead + flow.n * flow.ms + (kind === 'pick' ? 1000 : 0) };
     },
 
     // ---------- プレビューに出す項目（遊ぶ順） ----------
@@ -335,7 +339,7 @@ App.Scenes = {
         const t = App.Studio && App.Studio._timerConf ? App.Studio._timerConf(conf) : { on: false };
         if (!f && (!t.on || t.kind === 'personal')) return null;
         const total = f ? f.totalMs : t.totalMs;
-        return { kind: f ? 'per_q' : t.kind, totalMs: total, remainMs: f ? total - f.flow.ms * 0.4 : total, running: false, startAt: null, hidden: !f && this.timerHidden(t.kind, conf), flow: f ? f.flow : null };
+        return { kind: f ? 'per_q' : t.kind, totalMs: total, remainMs: f ? total - f.flow.lead - f.flow.ms * 0.4 : total, running: false, startAt: null, hidden: !f && this.timerHidden(t.kind, conf), flow: f ? f.flow : null };
     },
     // 時限爆弾の時間を隠す（G16）— モニターと解答者には出さない（司会者には出す）
     timerHidden: function (kind, conf) { return !!(kind === 'per_q' && (conf || {}).timerOnExpire === 'bomb' && conf.bombHide); },

@@ -252,14 +252,14 @@ App.SetPick = {
             window.App.Ui.showToast('あとから直したセットなので、そのままにしました');
             return;
         }
-        const up = {};
-        if (isNew) { up[at] = null; up[metaAt] = null; }
+        if (isNew) await D._drop('saved_sets', [at.split('/').pop()]);
         else {
+            const up = {};
             Object.keys(plan.back).forEach(p => { up[`${at}/${p}`] = plan.back[p]; });
             up[`${at}/updatedAt`] = item0.updatedAt === undefined ? null : item0.updatedAt;
             up[metaAt] = oldMeta;
+            await window.db.ref().update(up);
         }
-        await window.db.ref().update(up);
         D.loadItems();
     },
 };
