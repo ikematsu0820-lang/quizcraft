@@ -348,6 +348,7 @@ App.Studio = {
             }
             if (this._ng) this.processNumGamePick(players);
             try { if (window.App.RankPick && window.App.RankPick.hostHb) window.App.RankPick.hostHb(players); } catch (e) { console.warn('hb turn', e); }
+            try { if (window.App.RankPick && window.App.RankPick.hostHbOrderSetup) window.App.RankPick.hostHbOrderSetup(); } catch (e) { console.warn('hb order', e); } // 第1問の前の「答える順番を決める」（入った人を足す）
             if (this._pb) this.processPanelPick(players);
             if (this.currentStepId === 1) this.renderBetCount();
             const count = Object.keys(players).length;
@@ -1265,7 +1266,7 @@ App.Studio = {
         ['console-btn-phase-main', 'console-btn-open-answers'].forEach(id => this.disarmCorrect(document.getElementById(id)));
         this._hintAuto(stepId);
         // 順位予想のヒット＆ブロー「順番」: 今の番とこれまでの予想（rank_pick.js hostHb）
-        setTimeout(() => { try { if (window.App.RankPick && window.App.RankPick.hostHb) window.App.RankPick.hostHb(); } catch (e) { console.warn('hb turn', e); } }, 0);
+        setTimeout(() => { try { if (window.App.RankPick && window.App.RankPick.hostHb) { window.App.RankPick.hostHb(); window.App.RankPick.hostHbOrderSetup(); } } catch (e) { console.warn('hb turn', e); } }, 0); // 第1問の前は「答える順番を決める」も
         if (stepId !== 4) document.getElementById('hc-flip')?.remove();
         if (stepId !== 1) document.getElementById('hc-bet')?.remove();
         this.setOpenAnswersButton(null); // 解答オープンは一斉解答の出題中/正解表示後だけ
@@ -4642,10 +4643,12 @@ App.Studio = {
                 //   順位の入っていない候補も1行に
                 const fold = !!(RPk && RPk.isKeiba && RPk.isKeiba(q));
                 const shownTop = fold ? top.slice(0, 3) : top;
-                const names = (l) => l.map(ix => this._esc(q.c[ix])).join('・');
+                // 順位の横に解答者と同じ記号（A・B・C…）— 予想は記号（E A C D）で届くので、記号と項目を対で見せる（2026-12-30 持ち主「横に選択肢ないと、順番ピンとこない」）
+                const key = (ix) => `<u class="hc-key">${String.fromCharCode(65 + ix)}</u>`;
+                const names = (l) => l.map(ix => `${String.fromCharCode(65 + ix)} ${this._esc(q.c[ix])}`).join('・');
                 const foldRow = (fold && top.length > 3 ? `<div class="hc-choice"><b>4〜</b><span>${names(top.slice(3))}</span></div>` : '')
                     + (fold && rest.length ? `<div class="hc-choice"><b>—</b><span>${names(rest)}</span></div>` : '');
-                cardCorrect.innerHTML = `<div class="hc-choices">${shownTop.map((ix, r) => `<div class="hc-choice"><b>${r + 1}${unit}</b><span>${this._esc(q.c[ix])}</span></div>`).join('')}${foldRow}${fold ? '' : rest.map(ix => `<div class="hc-choice"><b>—</b><span>${this._esc(q.c[ix])}</span></div>`).join('')}</div>`;
+                cardCorrect.innerHTML = `<div class="hc-choices">${shownTop.map((ix, r) => `<div class="hc-choice"><b>${r + 1}${unit}</b>${key(ix)}<span>${this._esc(q.c[ix])}</span></div>`).join('')}${foldRow}${fold ? '' : rest.map(ix => `<div class="hc-choice"><b>—</b>${key(ix)}<span>${this._esc(q.c[ix])}</span></div>`).join('')}</div>`;
             } else {
                 // Single Answer (Normal)
                 cardCorrect.textContent = this.getAnswerString(q) || "---";

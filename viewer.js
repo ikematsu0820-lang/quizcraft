@@ -691,7 +691,7 @@ window.App.Viewer = {
         const esc = (t) => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
         // 順番の時は、出た順に予想の中身と何ヒット何ブローか・次の番（2026-12-25 持ち主）
         if (RPK.hbTurnOn(this.config || {}, q)) {
-            const ts = RPK.hbState(q, this.config || {}, this._players || {});
+            const ts = RPK.hbState(q, this.config || {}, this._players || {}, st.hbOrder || null); // 司会者が決めた答える順番
             if (!el) { el = document.createElement('div'); el.id = 'viewer-hb-board'; stage.appendChild(el); }
             el.classList.add('hb-turn');
             stage.classList.add('has-hb'); // 候補を左に寄せ、右の列に予想の記録（候補に重ねない 2026-12-27）
