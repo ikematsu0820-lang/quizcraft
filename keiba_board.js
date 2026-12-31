@@ -128,7 +128,35 @@ App.KeibaBoard = {
                 <div class="kb-side">${this.sideHtml(V, q, st, open, done)}</div>
             </div>
         </div>`;
+        this.fit(box);
+        box.querySelectorAll('.kb-img').forEach(im => { if (!im.complete) im.onload = () => this.fit(box); }); // 写真の幅が決まると名前の場所が狭くなる
         if (fresh.length && V.sceneSfx) { try { V.sceneSfx('seFlip'); } catch (e) { /* noop */ } }
+    },
+
+    // 長い名前を「…」で切らない（2026-12-31 持ち主「3つとも直して」— 前は「サンドウィッ…」「明石家…」）
+    //   パネルの字と同じ: 横に7割まで詰め、もっと長い名前は言葉の切れ目で2行（panel_board.js halve）。まとめて測ってから、まとめて直す
+    SQ: 0.7,
+    fit: function (root) {
+        const PB = window.App.PanelBoard;
+        const names = [...root.querySelectorAll('.kb-face b')];
+        names.forEach(b => { if (b.classList.contains('is-two')) { b.textContent = b.textContent; b.classList.remove('is-two'); } b.style.fontSize = ''; b.style.transform = ''; });
+        const m = names.map(b => ({ b, w: b.clientWidth, need: b.scrollWidth, h: b.parentElement.clientHeight, f: parseFloat(getComputedStyle(b).fontSize) }));
+        const fix = [];
+        m.forEach(({ b, w, need, h, f }) => {
+            if (!w || need <= w) return;
+            let em = 1;
+            if (w / need < this.SQ) {
+                const two = PB && PB.halve ? PB.halve(b.textContent) : null;
+                em = w / need / this.SQ * 0.97; // 1行のまま字を小さくする時
+                const long = two ? need * Math.max(...two.map(t => [...t].length)) / [...b.textContent].length : 0;
+                const em2 = two ? Math.min(1, h / (f * 2.3), w / long / this.SQ * 0.97) : 0;
+                if (em2 > em) { em = em2; PB.twoLines(b, two); }
+                b.style.fontSize = `${em.toFixed(3)}em`;
+            }
+            fix.push({ b, w });
+        });
+        const wide = fix.map(({ b }) => Math.max(b.scrollWidth, ...[...b.children].map(s => s.scrollWidth)));
+        fix.forEach(({ b, w }, i) => { if (wide[i] > w) b.style.transform = `scaleX(${(w / wide[i]).toFixed(3)})`; });
     },
 
     // 右の列: 解答者ごとの馬券（名前・券種・倍率・賭けた点・選んだ候補）。もう当たらない人は暗く、全部開いたら +点／−点
