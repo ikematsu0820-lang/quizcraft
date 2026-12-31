@@ -73,7 +73,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   const live = async (p) => {
     const set = await p.evaluate(() => { const q = App.Creator.getData(); return q && JSON.parse(JSON.stringify({ config: App.Data.currentConfig, q: App.CreatorMobile.dress(q) })); });
     if (!set) return '保存できない';
-    if (set.q.pbDraft) return '書いている印が残った';
+    if ((set.q.panelShape || {}).all) return '書いている印が残った';
     const h = await page({ viewport: { width: 1280, height: 720 } });
     await h.evaluate((s) => { window.open = () => null; App.State.currentShowId = 'S'; App.Studio.quickStart({ title: 'T', config: s.config, questions: [s.q] }); }, set);
     await h.waitForTimeout(1200);
@@ -97,7 +97,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   const CASES = [
     async () => { // 多答: 写真と同じ（3×8、5つ目を押す）→ 縦×横を変える
       const p = await page(PC); await start(p, 'panel_many');
-      await all(p, '多答 決めていない');
+      await all(p, '多答 最初の形');
       await size(p, 'pbg', 3, 8); await all(p, '多答 3×8 書く前');
       await cell(p, 4); await all(p, '多答 3×8 5つ目を押した');
       await p.screenshot({ path: `${OUT}/board-shape-many.png` });
@@ -114,14 +114,14 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     },
     async () => { // はさんで裏返す: 決めていなければ 5×5
       const p = await page(PC); await start(p, 'panel_quiz');
-      await p.evaluate(() => { App.Data.currentConfig.panelFlip = true; App.PanelBoard.renderNumGrid(document.getElementById('pb-list')); });
+      await p.evaluate(() => { App.Data.currentConfig.panelFlip = true; App.PanelBoard.flipBoard(true); });
       await write(p, [0]); await all(p, 'はさみ 5×5', { pv: 1, live: 1 });
       await p.context().close();
     },
     async () => { // 6枚で保存した後にはさみを付けたセットを直す: 遊ぶ時と同じ6枚のまま
       const p = await page(PC); await start(p, 'panel_quiz');
-      for (let k = 2; k < 6; k++) await p.evaluate(() => document.querySelector('.pbg-addout').click());
-      await write(p); await all(p, '1対1 決めていない 6枚', { live: 1 });
+      await setN(p, 'pbg-n', 6);
+      await write(p); await all(p, '1対1 マスを6に', { live: 1 });
       await p.evaluate(() => { App.Creator.add(); }); await p.waitForTimeout(500);
       await p.evaluate(() => { App.Data.currentConfig.panelFlip = true; App.Creator.edit(0); }); await p.waitForTimeout(600);
       await all(p, 'はさみを後から付けた 6枚', { live: 1 });
