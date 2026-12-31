@@ -400,8 +400,7 @@ App.Preview = {
         ov.classList.toggle('pv-is-player', player);
         ov.querySelectorAll('[data-role]').forEach(b => b.classList.toggle('on', b.dataset.role === this.role));
         this.drawScenes(ov.querySelector('.pv-scenes'));
-        const live = /^\/quizcraft\//.test(location.pathname) && !window.QC_IS_DEV; // 本番では見比べを出さない（見本の間だけ）
-        ov.querySelector('.pv-lay').hidden = live || player || !App.StageBoxes.can(this.src.questions[this.at]);
+        ov.querySelector('.pv-lay').hidden = window.QC_IS_PROD || player || !App.StageBoxes.can(this.src.questions[this.at]);
         ov.querySelectorAll('[data-lay]').forEach(b => b.classList.toggle('on', b.dataset.lay === this.lay));
         ov.querySelectorAll('[data-q]').forEach(b => {
             b.classList.toggle('on', +b.dataset.q === this.at);

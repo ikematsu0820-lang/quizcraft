@@ -67,6 +67,14 @@ await t('monitor marks open', set(ref(M, 'rooms/MON-4821/status/on'), true), tru
 await t('other marks open', set(ref(X, 'rooms/MON-4821/status/on'), false), false);
 await t('other moves host link', set(ref(X, 'rooms/MON-4821/players/hhost1/name'), 'EVIL22'), false);
 await t('monitor reads link', get(ref(M, 'rooms/MON-4821/players')), true);
+// 解答者が送る物は、決まりにある欄だけ — 1対多の手書きは pbPick の ink、競馬・ルーレットの賭けた点は bet（2027-01-01。pbAnswer・rpStake は解答者には書けず、答えと券種が届かなかった）
+{ const P = 'rooms/PUT234/players/p1';
+  await set(ref(H, 'rooms/PUT234'), { host: 'host1', status: { step: 'answering' } });
+  await t('player for writes', set(ref(A, P), { uid: 'pa', name: 'a', isAlive: true, periodScore: 0, periodTime: 0 }), true);
+  await t('player sends ink', set(ref(A, `${P}/pbPick`), { ink: 'data:image/png;base64,AA', t: serverTimestamp() }), true);
+  await t('host keeps ink', update(ref(H, P), { pbPick: null, pbAnswer: { img: 'data:image/png;base64,AA', t: 1 } }), true);
+  await t('player stakes', update(ref(A, P), { rpBet: 'tan', bet: { q: 0, v: 3, rp: true } }), true);
+  await t('player writes other row', set(ref(A, `${P}/pbAnswer`), { img: 'x', t: 1 }), false); }
 // 同じアカウントなら番号なし（monitor_pair.js keep）— 本人の待ち合わせの部屋に、司会が開いている部屋を書く
 const S = 'rooms/MON-host1';
 await t('account pair room', set(ref(H, `${S}/host`), 'host1'), true);

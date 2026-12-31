@@ -5,7 +5,7 @@
  *     q.rlBoard = { b: [{ x: 倍率, r: 行, c: 列, w: [言葉…], s: 1 }] }   w は左上から右へ r×c 個（書いていないマスは ''）
  *                 s … 前の段の右に並ぶ段（1行を ×20・×30・×100 に分ける形）
  *     q.correct = '段:マス,段:マス'   当たりのマス（何個でも）
- *     答え      = '段:マス'          players/…/rpStake は賭けた点
+ *     答え      = '段:マス'          players/…/bet は賭けた点
  *   盤の形・当たり・倍率を読むのは grid(q) だけ、盤を描くのは boardHtml だけ。作る画面（roulette_edit.js・panel_cell.js）・
  *   解答者・司会者・モニター・「？」の配点（rule_card.js）・点の計算（rank_pick.js）は、どれもここから読む。
  *   dev/tests/rl_board.js が、全部の画面の盤と点が同じかを見張る。
@@ -344,7 +344,7 @@ App.Roulette = {
             const ref = window.db && roomId && playerId ? window.db.ref(`rooms/${roomId}/players/${playerId}`) : null;
             // 張った所を書いたら、届くのを待たずに答えも送る（同じ端末の書き込みは順に届く — 前は待つ間の1〜2秒まっ暗だった 2026-12-28 持ち主）
             const upd = { rpBet: 'rl' };
-            if (stake) upd.rpStake = st.v;
+            if (stake) upd.bet = RP.betRow(st.v);
             if (ref) ref.update(upd);
             if (typeof submitAnswer === 'function') submitAnswer(roomId, playerId, st.pick);
         };

@@ -2939,7 +2939,7 @@ App.Studio = {
                     lastGain: null,
                     lastLoss: null, // 競馬の外れて失った点（モニターの板）
                     partialHits: null,
-                    hbTries: null, hbLog: null, rpBet: null, rpStake: null, // ヒット＆ブロー（rank_pick.js）の回数・記録、馬券モードの券種
+                    hbTries: null, hbLog: null, rpBet: null, rpStake: null, ...(pVal.bet && pVal.bet.rp ? { bet: null } : {}), // ヒット＆ブロー（rank_pick.js）の回数・記録、馬券モードの券種
                     multiHits: null, // 1人で何個でも（G17）の数
                     wbDeadline: null,
                     lastElapsedMs: null,   // 前の問題の解答時間・順位を残さない

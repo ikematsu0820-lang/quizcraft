@@ -94,7 +94,7 @@ const PC = { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2 };
     await p.waitForTimeout(2500);
     await p.screenshot({ path: `${OUT}/type-points-stake-${name}.png` });
     await p.evaluate(() => [...document.querySelectorAll('#player-input-container button')].find(x => x.textContent.trim() === '送信').click()); await p.waitForTimeout(600);
-    out.push(`賭け ${name}: 超え=${over.split(' ')[0]} 75=${first} 打ち直し=${again.split(' ')[0]} ＋=${plus.split(' ')[0]} 送信=${(await me())[1].rpStake}`);
+    out.push(`賭け ${name}: 超え=${over.split(' ')[0]} 75=${first} 打ち直し=${again.split(' ')[0]} ＋=${plus.split(' ')[0]} 送信=${(await me())[1].bet.v}`);
     await p.close();
   }
   console.log(out.join(' | '));

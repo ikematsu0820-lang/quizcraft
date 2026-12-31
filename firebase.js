@@ -6,6 +6,7 @@
 // 本番（…/quizcraft/）は quizcraft-56950。公開の仕組みは .github/workflows/pages.yml
 const QC_IS_DEV = /\/quizcraft\/dev(\/|$)/.test(location.pathname);
 window.QC_IS_DEV = QC_IS_DEV;
+window.QC_IS_PROD = !QC_IS_DEV && /\/quizcraft(\/|$)/.test(location.pathname); // 見本など、テスト版だけに出す物を本番で隠す（手元の試験はどちらでもない）
 // 開発用の firebaseConfig（quizcraft-567e3 のウェブアプリ）— 未設定の間は開発用サイトはつながない
 const firebaseConfigDev = {
   apiKey: "AIzaSyB15bPBZzCRsZ6PQshjuDDXybvhPnkbkC4",
