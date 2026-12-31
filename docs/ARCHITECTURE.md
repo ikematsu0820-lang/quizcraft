@@ -42,6 +42,7 @@
 | バラエティ枠 | `App.VarietyFrame` | variety_frame.js |
 | 別のセットからの取り込み | `App.SetMerge` | set_merge.js |
 | 別のセットへ送る（コピー／移動） | `App.SetSend` | set_send.js |
+| 保存したセットを何個か選んで、まとめて別のセットへコピー・フォルダへ | `App.SetPick` | set_pick.js |
 | 画面の中のダイアログ | `App.Dialog`（`confirm` / `alert` / `prompt` / `number`） | dialog.js |
 | プレビュー（本番のモニターそのもの。作る画面の小さなモニター・場面・プレビューは全部これ） | `App.MonitorStage` / `App.Preview` | monitor_stage.js |
 | モニターの箱の並び（新しい配置。いまは択一の見本だけ） | `App.StageBoxes` | stage_boxes.js |

@@ -899,6 +899,7 @@ window.App.Dashboard = {
     },
 
     openSavedItems: function () {
+        if (window.App.SetPick) window.App.SetPick.reset();
         window.App.Ui.showView(window.App.Ui.views.savedItems);
         this.loadItems();
     },
@@ -1231,18 +1232,9 @@ window.App.Dashboard = {
         // 並び順（新しい順・古い順・名前順・形式順）— 選んだ物はこの端末に覚えておく
         const shown = this.setsData.filter(item => (item.folder || '') === inFolder);
         this._sortBar(shown.length);
-        const order = this._sortKey();
-        const ts = (d) => (typeof d.createdAt === 'number') ? d.createdAt : Infinity;
-        const byNew = (a, b) => ts(b) - ts(a);
-        const byName = (a, b) => String(a.title || '').localeCompare(String(b.title || ''), 'ja', { numeric: true }) || byNew(a, b);
-        const fmt = (d) => d.questions ? this.formatOf(d) : (this.fmtName(d.format));
-        const FMT = ['一問一答', '択一', '並べ替え', '予想', '多答', '連想', '数字予想', 'パネル', '陣取りパネル', 'カード', 'スライドショー'];
-        const fmtRank = (d) => { const i = FMT.indexOf(fmt(d)); return i < 0 ? FMT.length : i; };
-        const cmp = order === 'old' ? (a, b) => -byNew(a, b)
-            : order === 'name' ? byName
-            : order === 'format' ? (a, b) => (fmtRank(a) - fmtRank(b)) || byNew(a, b)
-            : byNew;
-
+        const P = window.App.SetPick; // 何個か選んでいる間（set_pick.js）
+        const picking = !!(P && P.on);
+        const cmp = this._setCmp();
         // Render Sets
         shown.slice().sort(cmp).forEach(item => {
             const itemMode = (item.config && item.config.mode) ? item.config.mode : 'normal';
@@ -1270,7 +1262,7 @@ window.App.Dashboard = {
             const bad = d.questions ? window.App.QuizCheck.incompleteIn(d.questions).length : (d.bad || 0);
             const div = document.createElement('div');
             div.className = 'dash-list-item item-type-set';
-            div.setAttribute('onclick', `window.App.Dashboard.openItemMenu('${k}', 'set')`);
+            if (!picking) div.setAttribute('onclick', `window.App.Dashboard.openItemMenu('${k}', 'set')`);
             div.style.cursor = 'pointer';
 
             div.innerHTML = `<div class="item-slide">
@@ -1280,7 +1272,8 @@ window.App.Dashboard = {
                 </div>
                 <span class="item-chev">${window.App.Icons.svg('chevron', 18)}</span></div>
                 <button type="button" class="item-del" tabindex="-1">削除</button>`;
-            this.swipeDelete(div, () => this.delWithUndo('saved_sets', k));
+            if (picking) P.row(div, k);
+            else this.swipeDelete(div, () => this.delWithUndo('saved_sets', k));
             listEl.appendChild(div);
         });
 
@@ -1293,8 +1286,7 @@ window.App.Dashboard = {
                 this.itemCache[k] = item;
                 const div = document.createElement('div');
                 div.className = 'dash-list-item item-type-prog';
-                div.setAttribute('onclick', `window.App.Dashboard.openItemMenu('${k}', 'prog')`);
-                div.style.cursor = 'pointer';
+                if (!picking) { div.setAttribute('onclick', `window.App.Dashboard.openItemMenu('${k}', 'prog')`); div.style.cursor = 'pointer'; }
 
                 div.innerHTML = `<div class="item-slide">
                     <div class="item-main">
@@ -1303,7 +1295,8 @@ window.App.Dashboard = {
                     </div>
                     <span class="item-chev">${window.App.Icons.svg('chevron', 18)}</span></div>
                     <button type="button" class="item-del" tabindex="-1">削除</button>`;
-                this.swipeDelete(div, () => this.delWithUndo('saved_programs', k));
+                if (picking) P.row(div, null); // 番組は選べない（丸の場所だけ空ける）
+                else this.swipeDelete(div, () => this.delWithUndo('saved_programs', k));
                 listEl.appendChild(div);
             });
         }
@@ -1311,6 +1304,7 @@ window.App.Dashboard = {
         if (!hasData) {
             listEl.innerHTML = '<p style="text-align:center; padding:20px; color:#666;">該当するデータがありません</p>';
         }
+        if (P) P.sync();
     },
 
     // ---- フォルダ（保存したセットの一覧）— 名前だけをセットに持たせる。中身の無いフォルダは作らない ----
@@ -1331,13 +1325,27 @@ window.App.Dashboard = {
         const v = await window.App.Dialog.prompt(message, value || '');
         return String(v || '').split(this.FSEP).join(' ').trim().slice(0, 40);
     },
+    // 今の並び順の比べ方（まとめて写す時も、この順に足す — set_pick.js）
+    _setCmp: function () {
+        const order = this._sortKey();
+        const ts = (d) => (typeof d.createdAt === 'number') ? d.createdAt : Infinity;
+        const byNew = (a, b) => ts(b) - ts(a);
+        const byName = (a, b) => String(a.title || '').localeCompare(String(b.title || ''), 'ja', { numeric: true }) || byNew(a, b);
+        const fmt = (d) => d.questions ? this.formatOf(d) : (this.fmtName(d.format));
+        const FMT = ['一問一答', '択一', '並べ替え', '予想', '多答', '連想', '数字予想', 'パネル', '陣取りパネル', 'カード', 'スライドショー'];
+        const fmtRank = (d) => { const i = FMT.indexOf(fmt(d)); return i < 0 ? FMT.length : i; };
+        return order === 'old' ? (a, b) => -byNew(a, b)
+            : order === 'name' ? byName
+            : order === 'format' ? (a, b) => (fmtRank(a) - fmtRank(b)) || byNew(a, b)
+            : byNew;
+    },
     SORTS: [['new', '新しい順'], ['old', '古い順'], ['name', '名前順'], ['format', '形式順']],
     _sortKey: function () {
         let k = this._sort;
         if (!k) { try { k = localStorage.getItem('qc_set_sort'); } catch (e) { } }
         return this.SORTS.some(s => s[0] === k) ? k : 'new';
     },
-    // 一覧の上の右端に「並び順 新しい順」— タップで選ぶ（2セット以上ある時だけ）
+    // 一覧の上の右端に「並び順 新しい順」— タップで選ぶ（2セット以上ある時だけ）。その右に「選ぶ」⇄「やめる」（set_pick.js）
     _sortBar: function (count) {
         let bar = document.getElementById('dash-sort');
         if (!bar) {
@@ -1345,11 +1353,15 @@ window.App.Dashboard = {
             bar.id = 'dash-sort';
             document.getElementById('dash-set-list')?.before(bar);
         }
-        bar.hidden = count < 2;
+        const P = window.App.SetPick;
+        const picking = !!(P && P.on);
+        const canPick = picking || (!!P && count > 0 && !window.App.State.reuseRoomId); // 同じ部屋で次のセットを選んでいる間は出さない
+        bar.hidden = count < 2 && !canPick;
         const key = this._sortKey();
         const label = this.SORTS.find(s => s[0] === key)[1];
-        bar.innerHTML = `<button type="button">並び順<b>${label}</b>${window.App.Icons.svg('chevron', 14)}</button>`;
-        bar.querySelector('button').onclick = async () => {
+        bar.innerHTML = `${picking ? '<span class="sp-n"></span>' : ''}<button type="button" class="ds-order"${count < 2 ? ' hidden' : ''}>並び順<b>${label}</b>${window.App.Icons.svg('chevron', 14)}</button>${canPick ? `<button type="button" class="sp-pick">${picking ? 'やめる' : '選ぶ'}</button>` : ''}`;
+        if (canPick) bar.querySelector('.sp-pick').onclick = () => P.toggle();
+        bar.querySelector('.ds-order').onclick = async () => {
             const v = await window.App.Dialog.choose('', [
                 ...this.SORTS.map(([value, l]) => ({ label: l, value, kind: value === key ? 'now' : 'plain' })),
                 { label: 'やめる', value: null, kind: 'cancel' }
@@ -1422,6 +1434,8 @@ window.App.Dashboard = {
             window.db.ref(`saved_sets_meta/${showId}/${k}/folder`).set(f || null),
         ]));
         (this.setsData || []).forEach(it => { if (it.key in map) { if (map[it.key]) it.folder = map[it.key]; else delete it.folder; } });
+        // 開いているフォルダが空になったら、1つ上へ（中身の無いフォルダは作らない）
+        while (this._folder && !this.setsData.some(it => this._under(it.folder, this._folder))) this._folder = this._parent(this._folder) || null;
         this.runFilter();
     },
     // フォルダ old の中身（中のフォルダも）を、道のりごと to に付け替える
@@ -1434,17 +1448,20 @@ window.App.Dashboard = {
         });
         return this._moveSets(map);
     },
+    // key は1つか、選んだセットの配列（set_pick.js）。入れたら true
     pickFolder: async function (key) {
-        const data = (this.itemCache || {})[key] || {};
-        const now = data.folder || '';
+        const keys = [].concat(key);
+        const data = (this.itemCache || {})[keys[0]] || {};
+        const folders = keys.length > 1 ? keys.map(k => ((this.setsData || []).find(it => it.key === k) || {}).folder || '') : [data.folder || ''];
+        const now = folders.every(f => f === folders[0]) ? folders[0] : '';
         // 選ぶ物（今あるフォルダ）は左揃えの行に件数つき、新しいフォルダは控えめな行、やめるは一段下（2026-12-19 持ち主 — 前は全部が同じ白文字で、金の「新しいフォルダ」だけ目立った）
         const count = (n) => (this.setsData || []).filter(it => this._under(it.folder, n)).length;
         const btns = this.folderNames().filter(n => n !== now).map(n => ({ label: this._pathText(n), value: 'f:' + n, kind: 'row', icon: 'folder', sub: `${count(n)}セット` }));
         if (now) btns.push({ label: `「${this._leaf(now)}」の中に新しいフォルダ`, value: 'sub', kind: 'add' });
         btns.push({ label: '新しいフォルダ', value: 'new', kind: 'add' });
-        if (now) btns.push({ label: 'フォルダから出す', value: 'out', kind: 'plain' });
+        if (folders.some(Boolean)) btns.push({ label: 'フォルダから出す', value: 'out', kind: 'plain' });
         btns.push({ label: 'やめる', value: null, kind: 'cancel' });
-        const pick = await window.App.Dialog.choose(data.title || '名前なし', btns, { title: 'フォルダに入れる' });
+        const pick = await window.App.Dialog.choose(keys.length > 1 ? `${keys.length}セット` : (data.title || '名前なし'), btns, { title: 'フォルダに入れる' });
         if (!pick) return;
         let name = '';
         if (pick === 'new' || pick === 'sub') {
@@ -1452,8 +1469,9 @@ window.App.Dashboard = {
             if (!name) return;
             if (pick === 'sub') name = this._join(now, name);
         } else if (pick.startsWith('f:')) name = pick.slice(2);
-        await this._setFolders([key], name);
+        await this._setFolders(keys, name);
         window.App.Ui.showToast(name ? `「${this._leaf(name)}」に入れました` : 'フォルダから出しました');
+        return true;
     },
     // 「＋ フォルダを作る」（フォルダの中で押したら、その中に）: 名前 → 入れるセットを選ぶ（空のフォルダは持てないので、1つ以上選ぶ）
     createFolder: async function () {
@@ -1893,6 +1911,16 @@ window.App.Dashboard = {
         await window.db.ref(`${path}/${showId}/${key}`).remove();
         if (path === 'saved_sets') window.db.ref(`saved_sets_meta/${showId}/${key}`).remove();
         this.loadItems();
+        const t = String(data.title || '名前なし');
+        this._undoBar(`「${t.slice(0, 12)}${t.length > 12 ? '…' : ''}」を削除`, async () => {
+            await window.db.ref(`${path}/${showId}/${key}`).set(data);
+            if (meta) await window.db.ref(`saved_sets_meta/${showId}/${key}`).set(meta);
+            this.loadItems();
+        });
+    },
+
+    // 画面の下に6秒「元に戻す」— 削除と、まとめてコピー（set_pick.js）
+    _undoBar: function (text, undo) {
         let bar = document.getElementById('sv-undo');
         if (!bar) {
             bar = document.createElement('div');
@@ -1901,17 +1929,14 @@ window.App.Dashboard = {
             bar.innerHTML = '<span></span><button type="button">元に戻す</button>';
             document.body.appendChild(bar);
         }
-        const t = String(data.title || '名前なし');
-        bar.querySelector('span').textContent = `「${t.slice(0, 12)}${t.length > 12 ? '…' : ''}」を削除`;
+        bar.querySelector('span').textContent = text;
         window.App.Sheet.bar(bar, true);
         clearTimeout(this._svUndoT);
         this._svUndoT = setTimeout(() => window.App.Sheet.bar(bar, false), 6000);
-        bar.querySelector('button').onclick = async () => {
+        bar.querySelector('button').onclick = () => {
             window.App.Sheet.bar(bar, false);
             clearTimeout(this._svUndoT);
-            await window.db.ref(`${path}/${showId}/${key}`).set(data);
-            if (meta) await window.db.ref(`saved_sets_meta/${showId}/${key}`).set(meta);
-            this.loadItems();
+            return undo();
         };
     },
 
