@@ -357,7 +357,8 @@ App.Reveal = {
             const col = this.kindOf(q.type) === 'sort' ? mainText.querySelector(':scope > div') : null;
             if (col) { strip.classList.add('rv-flow'); col.appendChild(strip); } else mainText.appendChild(strip);
             // 縦長の画面などで下の帯が選択肢に重なる時は、選択肢の下に並べる（「正解者」がDの行に重なった 2026-12-22 夜）
-            if (!col) requestAnimationFrame(() => {
+            if (mainText.classList.contains('sb-on')) window.App.StageBoxes.answer(mainText);
+            else if (!col) requestAnimationFrame(() => {
                 const items = [...mainText.querySelectorAll('.choice-item')];
                 if (!strip.isConnected || !items.length) return;
                 const sr = strip.getBoundingClientRect();
