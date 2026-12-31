@@ -6271,7 +6271,7 @@ body.tn-on #host-control-view:not(:has(#studio-loader-ui:not(.hidden))) .simple-
 /* 作る画面に出すモニター（monitor_stage.js）: 本番のモニターのページを 1280×720 で開き、枠の幅に縮めて見せる */
 .ms-host { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #000; }
 .ms-frame { position: absolute; top: 0; left: 0; border: none; transform-origin: 0 0; pointer-events: none; }
-#creator-real-stage { position: absolute; inset: 0; z-index: 50; cursor: pointer; }
+#creator-real-stage { position: absolute; inset: 0; z-index: 50; cursor: pointer; background: var(--qc-bg); }
 /* プレビュー（monitor_stage.js App.Preview）: 上に 見る画面・確認・再生・閉じる、まん中に本番の画面、下に場面と問題の番号 */
 #pv-ov { position: fixed; inset: 0; z-index: 2100; display: flex; flex-direction: column; gap: 12px; padding: calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom)); box-sizing: border-box; background: var(--qc-bg); color: var(--qc-text); }
 #pv-ov button { min-height: 44px; margin: 0; padding: 0 14px; border: none; border-radius: 8px; background: transparent; color: var(--qc-sub); font-size: var(--fs-sm); font-weight: 400; white-space: nowrap; cursor: pointer; }

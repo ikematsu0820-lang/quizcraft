@@ -307,10 +307,10 @@ App.Scenes = {
             // 一斉は、判定が「正解」の時（カードはまだ白い）。ほかは、判定してから名前を出す
             if (n === 4) add('result', S.winnersName(q, conf), all ? 'answered' : 'judged', { timer: null, ...S.st.open({ ...c, names, done: order.includes(5) && order.indexOf(5) < order.indexOf(4) }) });
             if (n === 5) {
-                const steps = S.rankSteps(q, conf), auto = S.autoJudge(q, conf);
-                const gains = auto && all ? null : wins.map(w => ({ n: w.name, g: w.lastGain || 0 }));
-                const hints = !all && room.revealedMulti ? names.map(nm => ({ n: nm, h: (q.c || []).length })) : null;
-                const make = (shown) => ({ timer: null, ...S.st.answer({ ...c, shown, winners: auto && all ? null : names, gains, hints }) });
+                const steps = S.rankSteps(q, conf), auto = all && S.autoJudge(q, conf); // 順番・指名は、答えた時に判定済み
+                const gains = auto ? null : wins.map(w => ({ n: w.name, g: w.lastGain || 0 }));
+                const hints = !auto && room.revealedMulti ? names.map(nm => ({ n: nm, h: (q.c || []).length })) : null;
+                const make = (shown) => ({ timer: null, ...S.st.answer({ ...c, shown, winners: auto ? null : names, gains, hints }) });
                 const judged = auto ? o.judged() : {};
                 if (steps && steps.length > 1) steps.forEach((t, k) => { const last = k === steps.length - 1; add(last ? 'answer' : `place${k + 1}`, t, last ? 'judged' : 'answered', { ...make(k + 1), ...(last ? judged : {}) }); });
                 else add('answer', '正解', 'judged', { ...make(), ...judged });
