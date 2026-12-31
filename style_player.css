@@ -2243,8 +2243,11 @@ body.written-buzz .buzz-btn.buzz-round { --dome: clamp(96px, min(28vw, 18vh), 14
 #player-panelboard .pbp-label { font-size: 12px; color: #a1a1aa; }
 #player-panelboard .pbp-panel.closed { background: rgba(255, 255, 255, 0.05); color: rgba(255, 255, 255, 0.4); box-shadow: none; }
 /* 表の字があるマスは文章が主役、番号は左上の小さな札（2026-12-26 持ち主「番号で本来の文章が押しのけられてるのは本末転倒」・案2）
-   字の大きさは盤全体でそろえ、マスに収まる大きさ（panel_board.js pbpFitLabels が --pbp-lf・--pbp-lines を決める） */
+   字の大きさは盤全体でそろえ、マスに収まる大きさ（panel_board.js pbpFitLabels が --pbp-lf・--pbp-lines・段の高さ --pbp-min を決める） */
 #player-panelboard .pbp-panel.has-label { padding: 22px 8px 8px; }
+#player-panelboard .pbp-grid:not(.has-pts) .pbp-panel.has-label { padding: 6px 4px 8px; } /* 点を出さない盤は、上を空けずに字の幅と高さに使う */
+#player-panelboard .pbp-panel.pbp-probe { position: absolute; visibility: hidden; height: auto; display: block; }
+#player-panelboard .pbp-probe .pbp-label { display: block; -webkit-line-clamp: none; }
 #player-panelboard .pbp-panel.has-label .pbp-no { position: absolute; top: 5px; left: 6px; padding: 3px 7px; border-radius: 999px; background: rgba(232, 199, 111, 0.16); font-size: 12px; font-weight: 500; color: var(--pl-gold2, #e8c76f); opacity: 1; }
 #player-panelboard .pbp-panel.has-label .pbp-label { font-size: var(--pbp-lf, 14px); -webkit-line-clamp: var(--pbp-lines, 3); line-height: 1.3; font-weight: 500; color: #f4f4f5; }
 #player-panelboard .pbp-res { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 4px 0; font-weight: 900; font-size: 22px; background: none; }
@@ -2409,7 +2412,7 @@ body.pl-mon #player-lobby-msg .pl-lobby-lamp { margin-top: 20px; }
 }
 #player-panelboard > :not(.pbp-grid, .pbs-wrap) { flex: none; }
 #player-panelboard .pbp-grid { grid-auto-rows: minmax(var(--pbp-min, 30px), 1fr); padding-bottom: 0; }
-#player-panelboard .pbp-grid.has-text { --pbp-min: 54px; }
+#player-panelboard .pbp-grid.has-pic { --pbp-min: 54px; }
 #player-panelboard .pbp-panel.is-open { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 /* 終わってから開いた、だれも取っていないマス（多答も同じ）— 取った人の色・金と間違えない明るい灰色 */
 #player-panelboard .is-open:not(.own, .ok, .closed) { background: #5b5b66; }
@@ -2422,6 +2425,12 @@ body.pl-mon #player-lobby-msg .pl-lobby-lamp { margin-top: 20px; }
 #player-panelboard .pbp-foot > .pbp-legend { min-height: 30px; margin-top: 8px; box-sizing: border-box; }
 /* 小さいスマホの早押しの多答: 開いた答えの一覧が入るよう、マス目を少し小さく */
 @media (orientation: portrait) and (max-height: 740px) { #player-panelboard:has(> .pbp-seat):not(.is-write) .pbs-map { width: min(100%, var(--pbs-w, 380px), 36vh); } }
+@media (orientation: portrait) and (max-height: 560px) { /* リハーサルの小さな枠: 盤を小さくし、押した答えは一覧の上に重ねて出す（下に隠れて読めなかった） */
+    #player-panelboard:not(.is-write) .pbs-map { width: min(100%, var(--pbs-w, 380px), 32vh); }
+    #player-panelboard:has(> .pbp-seat):not(.is-write) .pbs-map { width: min(100%, var(--pbs-w, 380px), 24vh); }
+    #player-panelboard:not(.is-write) .pbs-wrap { position: relative; }
+    #player-panelboard:not(.is-write) .pbs-wrap > .pbs-tip { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; background: #2b2820; }
+}
 /* 横向きのスマホ: 帯・答え・凡例は左、盤は右に高さいっぱい（早押しの盤・多答と同じ並び） */
 @media (orientation: landscape) and (max-height: 480px) {
     body:not(.pl-mon) #player-panelboard:not(.is-say) { --pb-dome: 100px; position: relative; padding-left: 216px; }
@@ -2434,7 +2443,7 @@ body.pl-mon #player-lobby-msg .pl-lobby-lamp { margin-top: 20px; }
 }
 /* 手元にモニターを出す部屋: 題・凡例・今開いた答えはモニターにあるので、盤だけを広く。押した答えは盤の下の端に重ねる */
 body.pl-mon #player-panelboard:not(.is-say) :is(.pbp-theme, .pbp-legend) { display: none; }
-body.pl-mon #player-panelboard .pbp-grid:not(.has-text) { --pbp-min: 20px; }
+body.pl-mon #player-panelboard .pbp-grid:not(.has-pic, .is-board) { --pbp-min: 20px; }
 body.pl-mon #player-panelboard .pbp-ans { height: 0; margin-top: -8px; }
 body.pl-mon #player-panelboard .pbp-ans > .pbs-tip.is-fresh { display: none; }
 @media (orientation: portrait) and (max-height: 740px) { body.pl-mon #player-panelboard:not(.is-say) { --pb-dome: 72px; } }
