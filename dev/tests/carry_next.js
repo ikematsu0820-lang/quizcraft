@@ -21,7 +21,7 @@ const check = (name, ok, got) => { console.log(`${ok ? 'OK ' : 'NG '} ${name}${o
       const qs = (t, n) => Array.from({ length: n }, (_, i) => ({ type: 'free_oral', q: `${t}の問題${i + 1}`, correct: ['A'] }));
       window.__fakeDb.ref('saved_sets/S').set({
         a: { title: '早押し前半', createdAt: 1, config: { mode: 'buzz', buzzWrongAction: 'next', buzzPenalty: 'none', buzzRequeue: 'reset' }, questions: qs('前半', 10) },
-        b: { title: '早押し後半', createdAt: 2, config: { mode: 'buzz', buzzWrongAction: 'next', buzzPenalty: 'otetski' }, questions: qs('後半', 10) },
+        b: { title: '早押し後半', createdAt: 2, config: { mode: 'buzz', buzzWrongAction: 'next', buzzV: 2, buzzPenalty: 'otetski' }, questions: qs('後半', 10) },
         c: { title: '択一', createdAt: 3, config: { mode: 'normal' }, questions: [{ type: 'choice', q: 'C1', c: ['x', 'y'], correct: [0] }] },
       });
     });

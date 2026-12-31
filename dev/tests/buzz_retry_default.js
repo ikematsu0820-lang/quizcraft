@@ -1,5 +1,5 @@
 // 確認用: 新しく作るセットの早押しは「答え直しあり」— 全員が間違えても正解を出さず、また押せる（2026-12-31 持ち主）
-//   前に作ったセットは、保存した決まりのまま。指名の横取りは今まで通り1人1回
+//   前に作ったセットも答え直しありに。選び直して印（buzzV）が付いた物・次のヒントで復活・休みはそのまま。指名の横取りは今まで通り1人1回
 const path = require('path'); const fs = require('fs');
 const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
 const APP = 'file://' + path.resolve(__dirname, '../../index.html');
@@ -44,13 +44,20 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await h.evaluate(() => window.App.Studio.judgeBuzz(true)); await h.waitForTimeout(1200);
   console.log(`新しい: ${conf.buzzPenalty} 全員誤答=${s1} また押す=${again} 正解=${await step(h)}`);
 
-  // 前に作ったセットを開く（決めた物はそのまま、決めていない物は前の決まり）
+  // 前に作ったセットを開く
   h = await open();
-  const old = await h.evaluate(() => [{ buzzPenalty: 'otetski' }, {}, { buzzPenalty: 'none' }].map((c, i) => {
+  const old = await h.evaluate(() => [{ buzzPenalty: 'otetski' }, {}, { buzzPenalty: 'otetski', buzzV: 2 }, { buzzPenalty: 'otetski', assocRetry: 'hint' }, { buzzPenalty: 'rest' }].map((c, i) => {
     window.App.Creator.loadSet(`k${i}`, { title: 'x', config: Object.assign({ mode: 'buzz' }, c), questions: [{ type: 'free_oral', q: 'Q', correct: ['A'] }] });
     return window.App.Data.currentConfig.buzzPenalty;
   }));
   console.log(`前のセット: ${old.join(',')}`);
+
+  // 前に作ったセットをそのまま出題（開き直さない）
+  h = await open();
+  room = await start(h, { mode: 'buzz', buzzWrongAction: 'next', buzzPenalty: 'otetski' });
+  await press(h, room, 'p0'); await wrong(h);
+  await press(h, room, 'p1'); await wrong(h);
+  console.log(`前のセットを出題: 全員誤答=${await step(h)}`);
 
   // 指名の横取り: 外した人は答え直せず、全員外したら終わる
   h = await open();
