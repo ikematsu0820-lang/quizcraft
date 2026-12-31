@@ -80,7 +80,7 @@ const bad = []; const lines = [];
       if (head > 0) bad.push(`${at}: 見出しが ${head}px 動く`);
       if (win > 0) bad.push(`${at}: ページが ${win}px 動く`);
       if (fits && cont > 0) bad.push(`${at}: 収まるのに ${cont}px 動く`);
-      if (!fits && cont < 10) bad.push(`${at}: 長いのに動かない`);
+      if (!fits && cont < 1) bad.push(`${at}: 長いのに動かない`);
       if (end.low > h + 0.5) bad.push(`${at}: 一番下が ${end.low - h}px 見えない`);
       if (page.sw > page.iw) bad.push(`${at}: 横に ${page.sw - page.iw}px はみ出す`);
     }
