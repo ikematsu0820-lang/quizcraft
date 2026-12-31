@@ -31,10 +31,12 @@ App.ItemGrid = {
     },
     // 「縦 × 横」（パネルは「マス」も）の数字 — どの形式も同じ部品（2026-12-31 持ち主「自動ってなってるけど、今見えてる行列いれておいてもいい」）
     sizeHtml: function (id, maxN) {
-        const RP = window.App.RulePanel;
-        const num = (k, max) => RP && RP.num ? RP.num(`${id}-${k}`, '', '', { min: 1, max }) : `<input type="number" id="${id}-${k}" min="1" max="${max}">`;
-        const f = (t, k, max) => `<span class="pbg-size-f"><span class="pbg-size-k">${t}</span>${num(k, max)}</span>`;
+        const f = (t, k, max) => this.countHtml(t, `${id}-${k}`, { max });
         return `${f('縦', 'rows', 10)}<span class="pbg-size-k pbg-size-x">×</span>${f('横', 'cols', 10)}${maxN ? f('マス', 'n', maxN) : ''}`;
+    },
+    // 名前つきの「− 数 ＋」1つ。どの形式の書く画面でも使う（class="pbg-size" の中に並べる）。変わったら欄に change が届く。減らすと中身が消える時に確かめるのは使う側
+    countHtml: function (name, id, opt) {
+        return `<span class="pbg-size-f"><span class="pbg-size-k">${name}</span>${window.App.RulePanel.num(id, (opt || {}).value, '', { min: 1, ...opt, cls: 'qc-num' })}</span>`;
     },
     // 今モニターに出る行と列。決めていない盤は host_core.js StageCols・NgCols（モニターと同じ決まり）。auto … 決めていない時の形
     shape: function (auto) {
