@@ -4908,7 +4908,7 @@ details.rule-adv[open] > summary { border-bottom: 1px solid #2a2a30; }
 #creator-view.cm-on.cm-edit:has(.cm-title-chip) #qimg-inline.no-img { right: auto; left: 64px; }
 :is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) #question-text { max-height: none !important; min-height: 2.6em !important; font-size: var(--fs-lg) !important; line-height: 1.4 !important; }
 :is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) #creator-choices-list { height: auto !important; grid-template-rows: none !important; }
-:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) .choice-row, :is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) .sort-row, :is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) .multi-row, :is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) .assoc-row { height: auto !important; min-height: 52px; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) .choice-row, :is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) .sort-row, :is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) .multi-row, :is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) .assoc-row { height: auto !important; min-height: var(--cr-minh, 52px); }
 #creator-view.cm-on.cm-edit .choice-text-input, #creator-view.cm-on.cm-edit .row-input { font-size: var(--fs-md) !important; min-height: 40px !important; }
 #creator-view.cm-on input, #creator-view.cm-on textarea, #creator-view.cm-on select,
 #cm-sheet-body input[type="text"], #cm-sheet-body input[type="number"], #cm-sheet-body textarea, #cm-sheet-body select { font-size: var(--fs-md) !important; }
