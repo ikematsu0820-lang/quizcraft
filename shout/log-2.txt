@@ -1,0 +1,31 @@
+形式 15
+assoc_group | タイトル・第○問・問題・ヒント・正解
+panel_quiz | タイトル・第○問・パネル・問題・正解・残りの答え
+card_sum | タイトル・第○問・問題・カード・結果
+free 指名 | タイトル・第○問・問題・正解
+slideshow | タイトル・第○問・問題・解答・正解
+choice 得点の画面も | タイトル・第○問・問題・解答・正解・得点
+panel ジャンル 問題文なし | タイトル・第○問・パネル・正解・残りの答え
+panel 1対1 早押し | タイトル・第○問・パネル・問題・正解・残りの答え
+slideshow 正解の発表なし | タイトル・第○問・問題
+賭ける | タイトル・第○問・問題・解答・正解
+rank 下から1つずつ | タイトル・第○問・問題・解答・4位以下・3位・2位・1位
+scene match ok 11
+important: 1670（上限 1670）
+sizeOff: 89（上限 89）
+heavy: 104（上限 104）
+universal: 9（上限 9）
+sheetOnly: 0（上限 0）
+popup: 0（上限 0）
+emoji: 0（上限 0）
+oldWord: 0（上限 0）
+please: 38（上限 38）
+can: 2（上限 2）
+polite: 46（上限 46）
+long: 19（上限 20）
+lineBtn: 59（上限 59）
+dashed: 10（上限 10）
+leftLine: 0（上限 0）
+grad: 64（上限 64）
+dupSel: 96（上限 96）
+減った。node dev/tests/ui_guard.js --write で上限を下げる
