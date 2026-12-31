@@ -27,6 +27,14 @@ App.LayoutEditor = {
         return this.design().layoutTemplate === 'frame' && t === 'choice_single' && !(C && C._previewRevealOn);
     },
 
+    // PCの書く画面（16:9の枠なし・高さは中身で決まる — creator_desktop.js syncMode）。
+    //   上下に分ける時、ここに割合をかけると解答側の高さが0になり、選択肢・候補の欄が消えていた（2026-12-31 持ち主「3つとも直して」）。
+    //   割合は右上の小さな絵・プレビュー・本番のモニターで見える。つまみも出さない（変えるのはデザインの「問題枠・解答枠の大きさ」）
+    isPcWriting: function () {
+        const v = document.getElementById('creator-view');
+        return !!(v && v.classList.contains('cp-on') && !v.classList.contains('cp-design'));
+    },
+
     // 問題文の位置（上下＝縦に分ける／左右＝横に分ける）
     orientation: function () {
         const d = this.design();
@@ -108,7 +116,7 @@ App.LayoutEditor = {
             // 問題の枠と解答の枠の割合
             const ori = this.orientation();
             const r = Number(d.splitRatio);
-            if (r && ori && !mobileForm) {
+            if (r && ori && !mobileForm && !(ori === 'column' && this.isPcWriting())) {
                 qArea.style.flex = `0 0 ${r}%`;
                 qArea.style.maxHeight = ori === 'column' ? `${r}%` : '';
                 qArea.style.minHeight = '0';
@@ -139,7 +147,7 @@ App.LayoutEditor = {
         const M = window.App.CreatorMobile;
         const ori = this.orientation();
         const C = this.C();
-        const hide = !ori || (M && M.isMobile() && M.screen === 'edit') || (C && C.previewSlide !== 'question') || (C && C._previewRevealOn);
+        const hide = !ori || (ori === 'column' && this.isPcWriting() && !this.isFrameEditing()) || (M && M.isMobile() && M.screen === 'edit') || (C && C.previewSlide !== 'question') || (C && C._previewRevealOn);
         if (hide) { bar?.remove(); return; }
         if (!bar) {
             bar = document.createElement('div');

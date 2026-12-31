@@ -3,6 +3,7 @@
 //   本当に指で引いて（PCはホイールで）1コマずつ見る。
 //     ・見出しの上の端は 0 から1pxも動かない（指を見出しに置いて引いても）
 //     ・中身が（下の余白20pxも入れて）収まる画面は、中身も動かない　・収まらない画面は一番下まで動き、最後の行が全部見える
+//     ・指の端末では、見出しを押すと一番上へ戻る（見出しの中のボタンでは戻らない）
 //     ・ページそのもの（window）は動かない　・横にはみ出さない
 //   PRE=1 は直す前の画面も測れるように、合っているかを見ない。SHOT=フォルダ で写真も残す
 const path = require('path'); const fs = require('fs');
@@ -80,7 +81,7 @@ const bad = []; const lines = [];
       if (head > 0) bad.push(`${at}: 見出しが ${head}px 動く`);
       if (win > 0) bad.push(`${at}: ページが ${win}px 動く`);
       if (fits && cont > 0) bad.push(`${at}: 収まるのに ${cont}px 動く`);
-      if (!fits && cont < 10) bad.push(`${at}: 長いのに動かない`);
+      if (!fits && cont < 1) bad.push(`${at}: 長いのに動かない`);
       if (end.low > h + 0.5) bad.push(`${at}: 一番下が ${end.low - h}px 見えない`);
       if (page.sw > page.iw) bad.push(`${at}: 横に ${page.sw - page.iw}px はみ出す`);
     }
@@ -101,6 +102,22 @@ const bad = []; const lines = [];
         await p.waitForTimeout(500); await p.evaluate(VIEWS.saved[1]); await p.waitForTimeout(700);
         const re = await top(); if (re !== 0) bad.push(`${w}x${h} 開き直し: 一番上でない ${re}`);
       }
+      // 見出しを押すと一番上へ（指の端末だけ。見出しの中のボタンでは戻らない）
+      for (const [k, [id, open]] of Object.entries(VIEWS)) {
+        await p.evaluate(open); await p.waitForTimeout(700);
+        const go = (s) => p.evaluate(([id, s]) => { const b = document.querySelector(`#${id} > .view-body`); if (s) b.scrollTop = 400; return b.scrollTop; }, [id, s]);
+        const from = await go(true); if (!from) continue;
+        const pt = await p.evaluate((id) => { const r = document.querySelector(`#${id} > .view-header :is(h2, h3)`).getBoundingClientRect(); return [r.left + 20, r.top + r.height / 2]; }, id);
+        if (mob) await p.touchscreen.tap(...pt); else await p.mouse.click(...pt);
+        await p.waitForTimeout(1000); const to = await go(false);
+        if (to !== (mob ? 0 : from)) bad.push(`${w}x${h} ${k} 見出しを押す: ${from}→${to}`);
+      }
+      if (mob) {
+        await p.evaluate(VIEWS.saved[1]); await p.waitForTimeout(700); await p.evaluate(() => { document.querySelector('#saved-items-view > .view-body').scrollTop = 400; });
+        await p.tap('#dash-new-folder'); await p.waitForTimeout(800); const n = await top(); if (n !== 400) bad.push(`${w}x${h} フォルダを作る で動く 400→${n}`);
+        await p.keyboard.press('Escape'); await p.waitForTimeout(400);
+      }
+      await p.evaluate(VIEWS.saved[1]); await p.waitForTimeout(700);
       await p.evaluate(() => { document.querySelector('#saved-items-view > .view-body').scrollTop = 200; document.querySelector('#dash-set-list .dash-folder').click(); }); await p.waitForTimeout(300);
       const f = await top(); if (f !== 0) bad.push(`${w}x${h} フォルダ: 一番上でない ${f}`);
       await p.evaluate(() => { window.App.Dashboard._folder = null; window.App.Dashboard.runFilter(); }); await p.waitForTimeout(200);

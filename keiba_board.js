@@ -117,6 +117,7 @@ App.KeibaBoard = {
         const ww = done && R.betsOf(q).includes('waku') ? R.wakuWin(q) : null;
         const waku = ww ? `<span>枠連<b>${ww.join('・')}</b></span>` : '';
         box.style.flexDirection = ''; box.style.justifyContent = ''; box.style.alignItems = '';
+        this._side = this.sideHtml(V, q, st, open, done);
         box.innerHTML = `<div class="kb">
             <div class="kb-q">${esc(q.q)}</div>
             <div class="kb-main">
@@ -125,10 +126,39 @@ App.KeibaBoard = {
                     ${restRanks.length ? `<div class="kb-rest" style="--kb-n:${Math.min(restRanks.length, 3)}">${restRanks.map(cell).join('')}</div>` : ''}
                     ${pay || waku ? `<div class="kb-pay">${pay}${waku}</div>` : ''}
                 </div>
-                <div class="kb-side">${this.sideHtml(V, q, st, open, done)}</div>
+                <div class="kb-side">${this._side}</div>
             </div>
         </div>`;
+        this.fit(box);
+        this.fitSide(box.querySelector('.kb-side'));
+        box.querySelectorAll('.kb-img').forEach(im => { if (!im.complete) im.onload = () => this.fit(box); }); // 写真の幅が決まると名前の場所が狭くなる
         if (fresh.length && V.sceneSfx) { try { V.sceneSfx('seFlip'); } catch (e) { /* noop */ } }
+    },
+
+    // 長い名前を「…」で切らない（2026-12-31 持ち主「3つとも直して」— 前は「サンドウィッ…」「明石家…」）
+    //   パネルの字と同じ: 横に7割まで詰め、もっと長い名前は言葉の切れ目で2行（panel_board.js halve）。まとめて測ってから、まとめて直す
+    SQ: 0.7,
+    fit: function (root) {
+        const PB = window.App.PanelBoard;
+        const names = [...root.querySelectorAll('.kb-face b')];
+        names.forEach(b => { if (b.classList.contains('is-two')) { b.textContent = b.textContent; b.classList.remove('is-two'); } b.style.fontSize = ''; b.style.transform = ''; });
+        const m = names.map(b => ({ b, w: b.clientWidth, need: b.scrollWidth, h: b.parentElement.clientHeight, f: parseFloat(getComputedStyle(b).fontSize) }));
+        const fix = [];
+        m.forEach(({ b, w, need, h, f }) => {
+            if (!w || need <= w) return;
+            let em = 1;
+            if (w / need < this.SQ) {
+                const two = PB && PB.halve ? PB.halve(b.textContent) : null;
+                em = w / need / this.SQ * 0.97; // 1行のまま字を小さくする時
+                const long = two ? need * Math.max(...two.map(t => [...t].length)) / [...b.textContent].length : 0;
+                const em2 = two ? Math.min(1, h / (f * 2.3), w / long / this.SQ * 0.97) : 0;
+                if (em2 > em) { em = em2; PB.twoLines(b, two); }
+                b.style.fontSize = `${em.toFixed(3)}em`;
+            }
+            fix.push({ b, w });
+        });
+        const wide = fix.map(({ b }) => Math.max(b.scrollWidth, ...[...b.children].map(s => s.scrollWidth)));
+        fix.forEach(({ b, w }, i) => { if (wide[i] > w) b.style.transform = `scaleX(${(w / wide[i]).toFixed(3)})`; });
     },
 
     // 右の列: 解答者ごとの馬券（名前・券種・倍率・賭けた点・選んだ候補）。もう当たらない人は暗く、全部開いたら +点／−点
@@ -140,7 +170,6 @@ App.KeibaBoard = {
         const H = (q.c || []).length;
         const stake = R.stakeOn(conf, q);
         const pl = Object.values(V._players || {}).filter(p => p && p.name && p.isAlive !== false);
-        const many = pl.length > 10;
         const rows = pl.map(p => {
             const a = p.lastAnswer;
             const answered = !(a === null || a === undefined || a === '');
@@ -158,9 +187,24 @@ App.KeibaBoard = {
                 cls = win ? ' win' : ' lose';
                 res = g > 0 ? `+${g}` : g < 0 ? `−${-g}` : '';
             } else if (this.dead(q, conf, p, open)) cls = ' off';
-            return `<div class="kb-p${cls}"><div class="kb-p1"><b>${esc(p.name)}</b>${res ? `<em>${res}</em>` : ''}</div>${many ? '' : `<div class="kb-p2">${answered ? `<span>${esc(tag)}</span><i>${esc(picks)}</i>` : '<span>未解答</span>'}</div>`}</div>`;
+            return `<div class="kb-p${cls}"><div class="kb-p1"><b>${esc(p.name)}</b>${res ? `<em>${res}</em>` : ''}</div><div class="kb-p2">${answered ? `<span>${esc(tag)}</span><i>${esc(picks)}</i>` : '<span>未解答</span>'}</div></div>`;
         }).join('');
-        return `<div class="kb-plist${many ? ' kb-many' : pl.length <= 6 ? ' kb-few' : ''}">${rows}</div>`;
+        return `<div class="kb-plist">${rows}</div>`;
+    },
+    // 全員が入る詰め方にする: 馬券を折り返して全部 → 馬券は1行（長い時は横に7割まで詰める） → 名前と点だけ → それを小さく → 小さく2列
+    //   （前は人数だけで決めていて、9人・10人だと下の人が画面の外に出ていた 2026-12-31 持ち主「はい、直して」）
+    fitSide: function (side) {
+        const list = side && side.querySelector('.kb-plist');
+        if (!list) return;
+        const n = list.childElementCount;
+        let c;
+        for (c of ['kb-few', '', 'kb-name', 'kb-name kb-many', 'kb-name kb-many kb-two'].slice(n <= 6 ? 0 : n <= 8 ? 1 : 2)) {
+            list.className = `kb-plist ${c}`.trim();
+            if (!side.clientHeight || list.offsetHeight <= side.clientHeight + 1) break;
+        }
+        if (c) return;
+        const long = [...list.querySelectorAll('.kb-p2 i')].map(i => ({ i, r: i.clientWidth / Math.max(1, i.scrollWidth) })).filter(x => x.r < 1 && x.r >= this.SQ);
+        long.forEach(({ i, r }) => { i.style.flex = 'none'; i.style.transform = `scaleX(${r.toFixed(3)})`; });
     },
     // 解答者の点・結果が届いた時は、右の列だけ描き直す（板はめくり直さない）
     updateLive: function (V) {
@@ -173,7 +217,10 @@ App.KeibaBoard = {
         const open = {};
         openList.forEach(r => { open[r] = String.fromCharCode(65 + order[r - 1]); });
         const html = this.sideHtml(V, q, st, open, openList.length >= order.length);
-        if (box.innerHTML !== html) box.innerHTML = html;
+        if (this._side === html && box.childElementCount) return;
+        this._side = html;
+        box.innerHTML = html;
+        this.fitSide(box);
     },
 
     // ---------------------------------------------------------

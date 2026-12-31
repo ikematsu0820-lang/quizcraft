@@ -626,7 +626,7 @@ window.App.bindEvents = function () {
                 const pick = await window.App.Dialog.choose('保存していない変更があります', [
                     { label: '保存する', value: 'save', kind: 'ok' },
                     { label: '保存せずに戻る', value: 'discard', kind: 'danger' },
-                    { label: 'やめる', value: null, kind: 'plain' },
+                    { label: 'やめる', value: null, kind: 'cancel' },
                 ]);
                 if (!pick) return;
                 // 「保存せずに戻る」は下書きも捨てる（次に別の形式を開いた時に「保存していない下書き」と出ていた）
@@ -1696,7 +1696,7 @@ window.App.Dashboard = {
                         <button type="button" class="im-row" onclick="${editAction}; ${close}">${I('pencil')}<span>編集する</span></button>
                         <button type="button" class="im-row" onclick="${copyAction}; ${close}">${I('copy')}<span>複製する</span></button>
                         <button type="button" class="im-row" onclick="${close}; window.App.Dashboard.renameItem('${key}', '${type}')">${I('type')}<span>名前を変える</span></button>
-                        ${isSet ? `<button type="button" class="im-row" onclick="${close}; window.App.Dashboard.pickFolder('${key}')">${I('folder')}<span>フォルダに入れる</span>${data.folder ? `<small class="im-note">今「${this.esc(data.folder)}」</small>` : ''}</button>` : ''}
+                        ${isSet ? `<button type="button" class="im-row" onclick="${close}; window.App.Dashboard.pickFolder('${key}')">${I('folder')}<span>フォルダに入れる</span>${data.folder ? `<small class="im-note">今「${this.esc(this._leaf(data.folder))}」</small>` : ''}</button>` : ''}
                         ${isSet && window.App.PublicSets && !window.__isTrial ? (data.isPublic
                             ? `<button type="button" class="im-row" onclick="window.App.PublicSets.unpublish('${key}').then(() => window.App.Dashboard.loadItems()); ${close}">${I('globe')}<span>公開をやめる</span><small class="im-note">今「みんなのセット」に出ています</small></button>`
                             : (window.App.PublicSets.kindOk(data)
@@ -2013,31 +2013,31 @@ window.App.GrowText = {
         // パネルの表・問題文・裏（.pb-row）も同じ — 長い問題文が1行で切れていた（2026-12-26 持ち主「全文見たい」）
         return !mobile && !!el.closest('#creator-monitor-preview') && !el.classList.contains('row-input') && !el.closest('.pb-row');
     },
-    fit: function (el) {
-        if (!el || !el.isConnected) return;
-        if (this.oneLine(el)) {
-            el.setAttribute('wrap', 'off');
-            el.style.removeProperty('height');
-            return;
-        }
-        el.removeAttribute('wrap');
-        if (!el.offsetParent) return; // 見えていない時は、見えた時に合わせる
+    fit: function (el) { this.fitMany(el ? [el] : []); },
+    fitAll: function (root) { this.fitMany([...(root || document).querySelectorAll('textarea.grow-ta')]); },
+    // まとめて縮める → まとめて測る → まとめて高さを入れる
+    //   （前は1つずつ書いて測っていて、49マスのパネルをPCで開くと欄の数だけ画面全体を並べ直し、10秒以上固まっていた 2026-12-31 持ち主「3つとも直して」）
+    fitMany: function (els) {
+        const list = els.filter(el => el && el.isConnected).map(el => ({ el, one: this.oneLine(el), seen: !!el.offsetParent }));
+        list.forEach(({ el, one }) => { if (one) { el.setAttribute('wrap', 'off'); el.style.removeProperty('height'); } else el.removeAttribute('wrap'); });
+        const fit = list.filter(x => !x.one && x.seen); // 見えていない時は、見えた時に合わせる
+        if (!fit.length) return;
         // 測る間に欄が一瞬縮むと、外側の巻き位置がずれて書くたびに画面が動いていた — 位置を覚えて戻す
-        const keep = [];
-        for (let p = el.parentElement; p; p = p.parentElement) if (p.scrollTop) keep.push([p, p.scrollTop]);
+        const keep = new Map();
+        fit.forEach(({ el }) => { for (let p = el.parentElement; p && !keep.has(p); p = p.parentElement) keep.set(p, p.scrollTop); });
         const wy = window.scrollY;
-        el.style.setProperty('height', 'auto', 'important');
-        const h = el.scrollHeight;
-        if (h > 0) el.style.setProperty('height', h + 'px', 'important');
-        keep.forEach(([p, y]) => { if (p.scrollTop !== y) p.scrollTop = y; });
-        if (window.scrollY !== wy) window.scrollTo(window.scrollX, wy);
-        // PCのプレビューの行は高さを分け合うので、折り返した行だけ文字の分まで広げる
-        const row = el.closest('#creator-monitor-preview .assoc-row, #creator-monitor-preview .multi-row, #creator-monitor-preview .sort-row');
+        fit.forEach(({ el }) => el.style.setProperty('height', 'auto', 'important'));
+        fit.forEach(x => { x.h = x.el.scrollHeight; });
         const M = window.App.CreatorMobile;
-        if (row && !(M && M.isMobile && M.isMobile())) row.style.minHeight = h > 30 ? `${h + 10}px` : '';
-    },
-    fitAll: function (root) {
-        (root || document).querySelectorAll('textarea.grow-ta').forEach(el => this.fit(el));
+        const pc = !(M && M.isMobile && M.isMobile());
+        fit.forEach(({ el, h }) => {
+            if (h > 0) el.style.setProperty('height', h + 'px', 'important');
+            // PCのプレビューの行は高さを分け合うので、折り返した行だけ文字の分まで広げる
+            const row = pc ? el.closest('#creator-monitor-preview .assoc-row, #creator-monitor-preview .multi-row, #creator-monitor-preview .sort-row') : null;
+            if (row) row.style.minHeight = h > 30 ? `${h + 10}px` : '';
+        });
+        keep.forEach((y, p) => { if (y && p.scrollTop !== y) p.scrollTop = y; });
+        if (window.scrollY !== wy) window.scrollTo(window.scrollX, wy);
     },
     init: function () {
         if (this._on) return;
