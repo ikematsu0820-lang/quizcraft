@@ -1,0 +1,128 @@
+// 作業用（dev・main には入れない）: 右の欄の見た目の案 a・b・c を今の画面に当てる
+window.__protoCss = `
+#creator-view.cp-on #cp-right.px { --px-l:#a3a3ad; --px-v:#f2f2f4; --px-d:#75757f; --px-f:rgba(255,255,255,.055); --px-on:rgba(255,255,255,.13); }
+.px .cp-tabs { gap: 20px !important; padding: 0 !important; margin: 0 0 6px !important; box-shadow: none !important; }
+.px .cp-tab { flex: 0 0 auto !important; padding: 0 !important; font-size: 16px !important; min-height: 36px !important; }
+.px .cp-tab:not(.cp-tab-on) { color: var(--px-d) !important; }
+.px #creator-rules-subtabs { display: none !important; }
+/* 見出し: 小さく静かに */
+.px :is(.rp-sec-head, .ds-sec-h, .px-h) { margin: 22px 0 4px !important; font-size: 12px !important; font-weight: 500 !important; letter-spacing: .06em; color: var(--px-d) !important; line-height: 18px !important; }
+.px #cp-right-slot [id^="creator-rules-sub-"]:not(.hidden) ~ [id^="creator-rules-sub-"] .rp-sec-head { margin-top: 22px !important; }
+.px #creator-inline-rules { padding-top: 0 !important; }
+/* 行: 名前は左、操作は右の端 */
+.px :is(.rp-row, .ds-row, .rp-check, .ds-flag, .rv-flag) { display: flex !important; align-items: center; justify-content: space-between; gap: 12px !important; min-height: var(--px-rh, 36px) !important; margin: 0 !important; padding: 0 !important; width: 100%; box-sizing: border-box; }
+.px :is(.rp-row-label, .ds-row-l, .cfg-row-head) { flex: 0 1 auto !important; width: auto !important; font-size: 14px !important; color: var(--px-l) !important; white-space: nowrap; }
+.px :is(.rp-row-body, .ds-row-c) { flex: 0 1 auto !important; margin-left: auto; display: flex; justify-content: flex-end; align-items: center; gap: 6px; min-width: 0; }
+.px div:has(> .ds-row) { display: block !important; margin: 0 !important; }
+.px :is(.rp-check, .ds-flag, .rv-flag) { flex-direction: row-reverse; font-size: 14px !important; color: var(--px-l) !important; }
+.px :is(.rp-check, .ds-flag, .rv-flag) > span { flex: 0 1 auto; margin-right: auto; color: var(--px-l) !important; font-size: 14px !important; }
+html body .px.px.px.px#cp-right input[type="checkbox"]:not(.choice-correct-chk):not(#x *) { width: 34px !important; min-width: 34px !important; flex: 0 0 34px !important; height: 20px !important; max-height: 20px !important; }
+html body .px.px.px.px#cp-right input[type="checkbox"]:not(.choice-correct-chk):not(#x *)::before { width: 16px !important; height: 16px !important; top: 2px !important; left: 2px !important; }
+html body .px.px.px.px#cp-right input[type="checkbox"]:not(.choice-correct-chk):not(#x *):checked::before { transform: translateX(14px) !important; }
+/* 今の値と › */
+.px :is(.rp-pick, .ds-pick) { width: auto !important; min-height: 28px !important; height: 28px !important; padding: 0 !important; gap: 4px !important; background: none !important; color: var(--px-v) !important; font-size: 14px !important; justify-content: flex-end !important; }
+.px :is(.rp-pick, .ds-pick) svg { width: 13px; height: 13px; margin-right: -3px; color: var(--px-d) !important; }
+.px .px-none > span { color: var(--px-d); }
+/* 横の切り替え */
+.px :is(.rp-tiles.rp-seg, .ds-seg:not(.cs-seg)) { display: inline-flex !important; flex: 0 0 auto; gap: 0 !important; padding: 2px !important; margin: 0 !important; background: var(--px-f) !important; border-radius: 7px !important; box-shadow: none !important; }
+.px :is(.rp-seg .rp-tile, .ds-seg:not(.cs-seg) button) { flex: 0 0 auto !important; min-height: 24px !important; height: 24px !important; padding: 0 10px !important; border-radius: 5px !important; background: transparent !important; color: var(--px-l) !important; font-size: 13px !important; box-shadow: none !important; }
+.px .rp-seg .rp-tile-label { font-size: 13px !important; white-space: nowrap !important; }
+.px :is(.rp-seg .rp-tile.on, .ds-seg:not(.cs-seg) button.on) { background: var(--px-on) !important; color: #fff !important; }
+.px .rp-tile::before { display: none !important; }
+.px .ds-seg:not(.cs-seg) button:has(> svg) { padding: 0 6px !important; }
+/* 数 */
+.px .rp-num { flex-wrap: nowrap; }
+.px#cp-right.px .rp-num-box { display: inline-flex !important; align-items: center; height: 28px !important; min-width: 116px; background: var(--px-f) !important; border-radius: 7px !important; box-shadow: none !important; }
+.px#cp-right.px .rp-num-box .rp-step { width: 28px !important; height: 28px !important; font-size: 14px !important; color: var(--px-l) !important; }
+.px#cp-right.px .rp-num-box .px-v { flex: 1; display: flex; align-items: baseline; justify-content: center; gap: 2px; }
+.px#cp-right.px .rp-num-box .px-v input[type="number"] { height: 28px !important; line-height: 28px !important; width: var(--n, 2ch) !important; font-family: inherit !important; font-variant-numeric: tabular-nums; font-size: 14px !important; font-weight: 500 !important; padding: 0 !important; color: var(--px-v) !important; }
+.px#cp-right.px .rp-num-box .px-v input:placeholder-shown { width: 60px !important; }
+.px#cp-right.px .rp-num-box .px-v input::placeholder { color: var(--px-d) !important; opacity: 1; font-size: 14px !important; font-weight: 400; }
+.px .rp-num-unit { font-size: 12px !important; color: var(--px-l) !important; }
+.px input:placeholder-shown + .rp-num-unit { display: none !important; }
+/* 色 */
+.px .ds-chip { width: 34px !important; height: 20px !important; min-height: 0 !important; border-radius: 6px !important; }
+/* デザインの見出し */
+.px#cp-right.px .ds-acc .ds-tabs .design-subtab-btn { padding: 0 !important; height: 40px !important; color: var(--px-l) !important; background: transparent !important; box-shadow: none !important; }
+.px#cp-right.px .ds-acc .ds-tabs .design-subtab-btn.on:not(.ds-closed) { color: #fff !important; font-weight: 500 !important; }
+.px#cp-right.px .ds-acc .ds-tabs .design-subtab-btn::after { right: 3px !important; width: 6px !important; height: 6px !important; border-color: var(--px-d) !important; }
+.px#cp-right.px .ds-acc #design-subtab-body { padding: 0 0 14px !important; }
+.px .ds-sec { margin: 0 !important; }
+.px .ds-sec:first-child .ds-sec-h, .px #design-subtab-body > .px-h:first-child { margin-top: 2px !important; }
+.px :is(.px-sub, .csp-head, .ds-ihead, .rp-head) { margin: 10px 0 6px !important; font-size: 12px !important; color: var(--px-l) !important; letter-spacing: 0 !important; font-weight: 400 !important; }
+/* 並べて選ぶ物（書体・演出・形） */
+.px .px-grid { display: grid !important; gap: 4px !important; margin: 0 0 6px !important; padding: 0 !important; background: none !important; }
+.px .px-grid > button { min-height: 32px !important; padding: 4px 6px !important; border-radius: 7px !important; background: var(--px-f) !important; color: var(--px-l) !important; font-size: 13px !important; border: none !important; }
+.px .px-grid > button.px-on { background: var(--px-on) !important; color: #fff !important; }
+/* 音 */
+.px .snd-row { background: none !important; min-height: 36px !important; margin: 0 !important; }
+.px .snd-row-main { padding: 0 !important; background: none !important; min-height: 36px !important; }
+.px .snd-scene { color: var(--px-l) !important; } .px .snd-play { background: none !important; min-height: 36px !important; }
+.px .snd-list { gap: 0 !important; } .px .snd-set-head { display: none !important; }
+.px :is(.ds-row-in, input[type="text"]) { height: 30px !important; min-height: 0 !important; background: var(--px-f) !important; border-radius: 7px !important; }
+
+/* B: まとまりを面で */
+.px-b [id^="creator-rules-sub-"]:not(.hidden) > *:not(.rp-sec-head):not([style*="display:none"]), .px-b .px-card { background: #1f1f25; border-radius: 10px; padding: 4px 12px !important; }
+.px-b { --px-rh: 40px; }
+.px-b :is(.rp-sec-head, .ds-sec-h, .px-h) { margin: 18px 0 6px 12px !important; }
+.px-b#cp-right.px .cp-tabs { padding-left: 12px !important; }
+.px-b#cp-right.px .ds-acc .ds-tabs .design-subtab-btn { padding: 0 12px !important; }
+.px-b#cp-right.px .ds-acc .ds-tabs .design-subtab-btn::after { right: 15px !important; }
+.px-b { --px-f: rgba(0,0,0,.28) !important; } #creator-view.cp-on #cp-right.px-b { --px-f: rgba(0,0,0,.28); --px-on: rgba(255,255,255,.15); }
+
+/* C: 今の値だけを2列に */
+.px-c [id^="creator-rules-sub-"]:not(.hidden), .px-c .ds-sec, .px-c .px-cgrid { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.px-c [id^="creator-rules-sub-"] > div:not(.rp-sec-head):not([style*="display:none"]), .px-c :is(.rp-adv-in, .rp-host-pts, .rp-panel-block), .px-c .ds-sec div:has(> .ds-row) { display: contents !important; }
+.px-c :is(.rp-sec-head, .ds-sec-h, .px-h) { grid-column: 1 / -1; margin: 14px 0 0 !important; }
+.px-c :is(.px-sub, .px-grid, .csp-head, .ds-decor, .rp-result, .rp-ranks) { grid-column: 1 / -1; }
+.px-c :is(.rp-row, .ds-row, .rp-check, .ds-flag, .rv-flag) { flex-direction: column !important; align-items: flex-start !important; justify-content: center !important; gap: 4px !important; min-height: 58px !important; padding: 8px 12px !important; background: #1f1f25; border-radius: 8px; }
+.px-c :is(.rp-check, .ds-flag, .rv-flag) { flex-direction: row-reverse !important; align-items: center !important; justify-content: space-between !important; }
+.px-c :is(.rp-row-label, .ds-row-l, .rp-check > span, .ds-flag > span) { font-size: 12px !important; line-height: 16px !important; white-space: normal !important; }
+.px-c :is(.rp-row-body, .ds-row-c) { width: 100%; margin: 0 !important; justify-content: flex-start !important; min-height: 24px; }
+.px-c :is(.rp-pick, .ds-pick) { width: 100% !important; justify-content: flex-start !important; height: 24px !important; min-height: 24px !important; font-size: 16px !important; } .px-c .rp-pick span, .px-c .ds-pick span { font-size: 16px; font-weight: 500; white-space: nowrap; }
+.px-c :is(.rp-pick, .ds-pick) svg { display: none; }
+.px-c :is(.rp-tiles.rp-seg, .ds-seg:not(.cs-seg)) { background: none !important; padding: 0 !important; }
+.px-c :is(.rp-seg .rp-tile:not(.on), .ds-seg:not(.cs-seg) button:not(.on)) { display: none !important; }
+.px-c :is(.rp-seg .rp-tile.on, .ds-seg:not(.cs-seg) button.on) { background: none !important; padding: 0 !important; } .px-c .rp-seg .rp-tile-label, .px-c .ds-seg:not(.cs-seg) button.on { font-size: 16px !important; font-weight: 500 !important; }
+.px-c .ds-seg:not(.cs-seg) button:has(> svg) { padding: 0 6px 0 0 !important; }
+.px-c .rp-num { width: 100%; }
+.px-c#cp-right.px .rp-num-box { width: 100%; min-width: 0; background: none !important; height: 24px !important; }
+.px-c#cp-right.px .rp-num-box .px-v { order: -1; justify-content: flex-start; }
+.px-c#cp-right.px .rp-num-box .px-v input[type="number"] { font-size: 20px !important; height: 24px !important; line-height: 24px !important; text-align: left !important; }
+.px-c#cp-right.px .rp-num-box .px-v input::placeholder { font-size: 16px !important; }
+.px-c#cp-right.px .rp-num-box .rp-step { width: 24px !important; height: 24px !important; border-radius: 6px !important; background: var(--px-f) !important; margin-left: 4px !important; }
+`;
+window.__proto = function (look) {
+  const R = document.getElementById('cp-right'); if (!R) return 'no right';
+  if (!document.getElementById('px-css')) { const s = document.createElement('style'); s.id = 'px-css'; s.textContent = window.__protoCss; document.head.appendChild(s); }
+  R.classList.remove('px-a', 'px-b', 'px-c'); R.classList.add('px', 'px-' + look);
+  // 単位を数の箱の中へ
+  R.querySelectorAll('.rp-num').forEach(n => {
+    const box = n.querySelector('.rp-num-box'), inp = n.querySelector('input'); if (!box || !inp || box.querySelector('.px-v')) return;
+    const v = document.createElement('span'); v.className = 'px-v'; inp.before(v); v.appendChild(inp);
+    const u = n.querySelector('.rp-num-unit'); if (u) v.appendChild(u);
+    if (inp.value) v.style.setProperty('--n', (inp.value.length + 0.6) + 'ch');
+  });
+  R.querySelectorAll('.rp-pick, .ds-pick').forEach(p => p.classList.toggle('px-none', /^(なし|手動|しない|表示なし|テーマ標準)$/.test(p.textContent.trim())));
+  // デザインの中の、直に書いた見出しと並べて選ぶ物
+  const B = document.getElementById('design-subtab-body');
+  if (B) {
+    B.querySelectorAll('div').forEach(d => {
+      const st = d.getAttribute('style') || '';
+      if (!d.children.length && d.textContent.trim() && /#8b8b95/.test(st) && /margin/.test(st)) d.classList.add(d.closest('.ds-sec') ? 'px-sub' : 'px-h');
+      const btn = [...d.children].filter(x => x.tagName === 'BUTTON');
+      if (btn.length > 1 && btn.length === d.children.length && !d.matches('.rp-tiles, .ds-tabs') && !btn[0].matches('.ds-theme') && !(d.matches('.ds-seg') && !d.matches('.cs-seg'))) {
+        d.classList.add('px-grid');
+        btn.forEach(b => b.classList.toggle('px-on', b.classList.contains('on') || b.getAttribute('aria-pressed') === 'true' || b.getAttribute('aria-checked') === 'true' || /ds-on-bg/.test(b.getAttribute('style') || '')));
+      }
+    });
+    B.querySelectorAll('.snd-group').forEach(g => g.classList.add('px-h'));
+    if (look === 'b') {
+      B.querySelectorAll('.ds-sec').forEach(s => { if (s.querySelector('.px-card')) return; const c = document.createElement('div'); c.className = 'px-card'; [...s.children].forEach(x => { if (!x.matches('.ds-sec-h')) c.appendChild(x); }); s.appendChild(c); });
+      const wrap = (root) => { if (!root || root.querySelector(':scope > .px-card')) return; let c = null; [...root.children].forEach(x => { if (x.matches('.px-h, .rp-head, section, .snd-set-head, .snd-list')) { c = null; return; } if (!c) { c = document.createElement('div'); c.className = 'px-card'; x.before(c); } c.appendChild(x); }); };
+      if (!B.querySelector('.ds-sec') && !B.querySelector('.ds-theme')) { wrap(B); wrap(B.querySelector('.snd-list')); }
+    }
+    if (look === 'c' && B.querySelector('#ds-reveal')) B.querySelector('#ds-reveal').classList.add('px-cgrid');
+  }
+  return 'ok';
+};

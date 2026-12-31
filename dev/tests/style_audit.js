@@ -6,7 +6,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || 'playwright');
 const PROTO = path.resolve(__dirname, 'style_proto.js');
 const LOOKS = (process.env.LOOKS || 'now').split(',');
 const ONLY = (process.env.ONLY || '').split(',').filter(Boolean);
-const SPS = (process.env.SPS || 'free,choice,card_game,panel_quiz').split(',').filter(Boolean);
+const SPS = (process.env.SPS === undefined ? 'free,choice,card_game,panel_quiz' : process.env.SPS).split(',').filter(Boolean);
 const TYPES = ['free', 'assoc_group', 'choice', 'sort', 'num_group', 'panel_quiz', 'panel_genre', 'panel_many', 'card_game', 'card_sum', 'rank_pick', 'rank_rl', 'rank_hb', 'slideshow', 'slide_flow'].filter(t => !ONLY.length || ONLY.includes(t));
 const dump = (sel) => {
   const root = document.querySelector(sel); if (!root) return null;
