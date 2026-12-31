@@ -219,7 +219,7 @@ body.cs-on #creator-view { background: var(--cs-bg) !important; padding: 0 !impo
     font-family: var(--cs-disp); font-size: var(--fs-lg); font-weight: 400; padding: 0 4px; height: 44px;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.cs-hbtn { height: 44px; padding: 0 12px; background: none; border: none; color: var(--cs-sub); font: 500 0.92rem var(--cs-body); }
+:is(.cs-hbtn, #saved-items-view .sp-pick) { height: 44px; padding: 0 12px; background: none; border: none; color: var(--cs-sub); font: 500 0.92rem var(--cs-body); }
 .cs-hbtn.cs-save { color: var(--cs-gold); font-weight: 400; }
 .cs-sub {
     position: sticky; top: 56px; z-index: 5; display: flex; align-items: center; gap: 2px;
@@ -840,13 +840,13 @@ html body :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-mai
     :is(#host-main-menu-view, #select-type-view, #saved-items-view, #public-sets-view, #sound-library-view, #creator-view, #host-control-view, #ps-overlay, .qd-ov)
     :is(#creator-back-btn, #cp-pick, .cp-empty-add, .cp-tab, .creator-rules-subtab-btn, .design-subtab-btn,
         .ds-pick, .ds-seg button, .rp-pick, .rp-tile, .rp-step, #creator-options-extra summary, #creator-set-title, .seg-ctl button, .pb-del,
-        #dash-new-set, #dash-new-folder, #dash-sort button, #dash-folder-bar button, .dash-folder, .dash-list-item, .snd-tab, .snd-row-main,
+        #saved-items-view .sp-pick, .dash-folder, .dash-list-item, .snd-tab, .snd-row-main,
         .hc-btn, .hc-pts-who button, .hl-code, .hl-back, .hl-order, button.hl-row, .rc-edit button, .tos-shuffle, .tos-pick, #host-lobby .hl-seg button, .qd-btn.qd-li, .qd-pick .qd-plain, .qd-col .qd-cancel, .pbg-cell, .rle-undo, .rle-del):not(:disabled, .on, .cp-tab-on, [aria-checked="true"]):hover {
         background-color: var(--qc-hover); border-radius: var(--r-ctl, 8px); transition: background-color 0.12s, color 0.12s;
     }
     /*   灰色の文字は1段明るく（金の文字は金のまま） */
     :is(#select-type-view, #saved-items-view, #sound-library-view, #creator-view, #ps-overlay)
-    :is(#creator-back-btn, #cp-pick, .cp-tab, .creator-rules-subtab-btn, .design-subtab-btn, .ds-seg button, .rp-tile, .rp-step, .seg-ctl button, .snd-tab, #dash-sort button):not(:disabled, .on, .cp-tab-on, [aria-checked="true"]):hover { color: var(--qc-text); }
+    :is(#creator-back-btn, #cp-pick, .cp-tab, .creator-rules-subtab-btn, .design-subtab-btn, .ds-seg button, .rp-tile, .rp-step, .seg-ctl button, .snd-tab):not(:disabled, .on, .cp-tab-on, [aria-checked="true"]):hover { color: var(--qc-text); }
     :is(#creator-view, #host-control-view) :is(.creator-rules-subtab-btn, #creator-set-title, .pb-del, .cp-tab):not(.on, .cp-tab-on):hover { box-shadow: 0 0 0 4px var(--qc-hover); }
     /*   右の欄の見出し（テーマ〜演出）は、欄の形の指定（下の .ds-acc .ds-tabs）より強く */
     #creator-view.cp-on #cp-right :is(.ds-acc .ds-tabs .design-subtab-btn, .rp-sec-head):hover { background: var(--qc-hover); color: var(--qc-text); }
@@ -1326,22 +1326,26 @@ body.cs-popping { overflow: hidden; }
 .cs-pickdel { display: none; }
 #cs-screen.cs-picking .cs-pickdel { display: inline-flex; color: var(--qc-text); }
 #cp-pickdel.hidden { display: none; }
-/* 保存したセットの一覧で何個か選ぶ（set_pick.js。2026-12-31 持ち主）: 行の左に丸、「並び順」の行の左に選んだ数・右に「やめる」、下に「フォルダに入れる」。
-   行の高さと位置は選ぶ前と同じ。使わない物は隠すだけで場所は空けたまま。下へ動かしても、数と「やめる」は見出しの下に残る */
-#dash-sort button[hidden] { display: none; }
-#dash-sort .sp-n { margin-right: auto; color: var(--qc-accent); font-size: var(--fs-md); }
-#dash-sort .sp-pick { justify-content: flex-end; min-width: 50px; color: var(--qc-text); }
-#saved-items-view.sp-on :is(#dash-new-folder, #dash-new-set, #dash-folder-bar) { visibility: hidden; }
-#saved-items-view.sp-on #dash-sort { position: sticky; top: -16px; z-index: 2; background: var(--bg-main); }
+/* 保存したセットの一覧で何個か選ぶ（set_pick.js。2026-12-31 持ち主）: 行の左に丸、題名の所に選んだ数、右上の「選択」が「やめる」に、下の帯が「フォルダに入れる」に（2027-01-01 持ち主）。
+   行の高さと位置は選ぶ前と同じ。0個の間も帯の場所は空けたまま */
 #saved-items-view.sp-on .dash-list-item .item-slide { gap: 14px; }
 #saved-items-view.sp-on .dash-list-item .item-chev { display: none; }
 #saved-items-view.sp-on .item-slide .ss-dot { margin-top: 0; }
 #saved-items-view .ss-dot.sp-no { visibility: hidden; }
-#sp-bar { flex: none; display: flex; gap: 8px; margin: 0 var(--view-pad); padding: 10px 0 max(12px, env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--qc-s2); }
-#sp-bar > * { flex: 1 1 0; min-width: 0; min-height: 48px; display: grid; place-items: center; border: none; border-radius: var(--r-ctl, 8px); background: var(--qc-s2); color: var(--qc-text); font: 500 var(--fs-md) var(--cs-body); cursor: pointer; }
-#sp-bar.sp-0 > * { visibility: hidden; }
+/* 見出しの右の「選択」— 高さ・余白・字はスマホの問題一覧の .cs-pickbtn（.cs-hbtn）と同じ1つの指定。右の端も同じ場所（画面の端から9px） */
+#saved-items-view .sp-pick { flex: none; margin-right: calc(9px - var(--qc-gutter) - 1px); color: var(--qc-text); font-weight: 400; }
+#saved-items-view .sp-pick[hidden], #sv-bar[hidden] { display: none; }
+#saved-items-view > .view-header h3 { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#saved-items-view .sp-n { color: var(--qc-accent); }
+#saved-items-view > .view-body { padding-top: 4px; }
+/* 下の帯 — 見た目はスマホの問題一覧の下の帯（.cs-newbar）と同じ。選ぶ前も後も同じ帯なので、高さも場所も動かない */
+#sv-bar { flex: none; display: flex; gap: 8px; padding: 10px calc(var(--view-pad) - 1px) calc(10px + env(safe-area-inset-bottom, 0px)); background: var(--qc-s1); border-top: 1px solid var(--qc-line); }
+#sv-bar > button { flex: 1 1 0; min-width: 0; height: 48px; display: flex; align-items: center; justify-content: center; gap: 8px; border: none; border-radius: var(--r-ctl, 8px); background: var(--qc-s2); color: var(--qc-text); font: 500 var(--fs-md) var(--cs-body); cursor: pointer; }
+#sv-bar > .sv-more { flex: 0 0 96px; }
+#sv-bar small { color: var(--qc-sub); font-size: var(--fs-sm); font-weight: 400; }
+#sv-bar.sp-0 > * { visibility: hidden; }
 @media (hover: hover) and (min-width: 768px) {
-    #sp-bar button:hover { filter: brightness(1.25); }
+    #sv-bar button:hover { filter: brightness(1.25); }
 }
 /* PCの元に戻すの帯: 一覧の下の端に重ねる（出ても一覧が縮まない。下からの位置は creator_desktop.js showUndo） */
 #creator-view.cp-on #cp-left { position: relative; }
