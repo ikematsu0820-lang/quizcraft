@@ -8,6 +8,7 @@
 //     emoji     … 絵文字（絵の文字）。icons.js の線の図を使う
 //     oldWord   … 前の呼び名・やめた言葉（回答・見た目・SE・TOP10 など）。DESIGN.md の呼び名の表に合わせる
 //     sheetOnly … 画面に重ねる物（position:fixed で画面いっぱい）が App.Sheet を通っていない。出方・閉じ方がばらばらに戻る（2026-12-31 持ち主）
+//     oneGold   … どちらを選ぶかを聞く窓で、同じ重さの答えの1つだけが金（2027-01-01 持ち主「1個だけ黄色いと誘導になる」）。金と並べてよいのは やめる・消す だけ
 //     leftLine  … 左（片側）だけの色の線（border-left / border-right だけ・box-shadow: inset 3px 0 0 …）。塗りの濃淡か小さな丸で（POLICY 3）
 //   前より増えると失敗（上限は ui_budget.json。減らしたら --write で下げる）
 //     please    … 「〜してください」「お試しください」
@@ -49,7 +50,7 @@ const OLD_WORDS = [
     [/(^|[^A-Za-zァ-ヶー])(OK|NG)([^A-Za-z]|$)/, '「〇」「✕」「正解」「不正解」'],
 ];
 const lists = {
-    sheetOnly: [], popup: [], emoji: [], oldWord: [],
+    sheetOnly: [], oneGold: [], popup: [], emoji: [], oldWord: [],
     please: hits(/(ください|下さい)/),
     can: hits(/(できます|られます)[。）)]?$/),
     polite: hits(/(ます|ません)。/),
@@ -138,7 +139,19 @@ for (const f of JS) {
     const shown = (s.match(/Sheet\.show\(/g) || []).length;
     if (f !== 'index.html' && made > shown) lists.sheetOnly.push([f, `後ろの暗い所 ${made} に App.Sheet.show ${shown}`]);
 }
-const HARD = ['sheetOnly', 'popup', 'emoji', 'oldWord', 'leftLine'];
+// 呼び出しのかっこの中を取り出す
+const calls = (s, name) => { const out = []; for (let i = s.indexOf(name); i >= 0; i = s.indexOf(name, i + 1)) { let d = 0, j = i + name.length - 1; for (; j < s.length; j++) { if (s[j] === '(') d++; else if (s[j] === ')' && !--d) break; } out.push(s.slice(i, j + 1)); } return out; };
+const NO = /^(やめる|やめない|続ける|待つ|閉じる)$/; // confirm の左（外側を押した時と同じ）は「しない」だけ。別の答えなら choose で
+for (const f of JS) {
+    const s = strip(read(f)).replace(/\$\{[^{}]*\}/g, '#');
+    calls(s, 'Dialog.choose(').forEach(c => {
+        const items = c.match(/\{[^{}]*label:[^{}]*\}/g) || [];
+        const same = items.filter(x => /kind:\s*'plain'/.test(x) || !/kind:/.test(x));
+        if (same.length && items.some(x => /kind:\s*'ok'/.test(x))) lists.oneGold.push([f, items.map(x => (x.match(/label:\s*(['"`])(.*?)\1/) || [])[2]).join('／')]);
+    });
+    calls(s, 'Dialog.confirm(').forEach(c => { const m = c.match(/cancel:\s*'([^']*)'/); if (m && !NO.test(m[1])) lists.oneGold.push([f, `confirm の左が「${m[1]}」`]); });
+}
+const HARD = ['sheetOnly', 'oneGold', 'popup', 'emoji', 'oldWord', 'leftLine'];
 const now = Object.fromEntries(Object.entries(lists).map(([k, v]) => [k, v.length]));
 const budgetFile = path.join(__dirname, 'ui_budget.json');
 let budget = {};

@@ -2413,10 +2413,18 @@ App.Studio = {
     },
     // 同じ部屋のまま、次のセットを選びに行く（最後の問題のあとの「同じ部屋で次へ」と、途中の「別のセットに切り替える」で共通）
     //   解答者は部屋に残ったまま。点数を引き継ぐか、0点から始めるかを聞く
+    // 点数を引き継ぐか、0点からか（大会のように続ける時と、毎回やり直す時）。どちらも同じ重さなので同じ色。返り: true / false / null（やめる）
+    _askCarry: async function (title) {
+        const pick = await window.App.Dialog.choose('', [
+            { label: '点数を引き継ぐ', value: 'carry', kind: 'plain' },
+            { label: '0点から', value: 'reset', kind: 'plain' },
+            { label: 'やめる', value: null, kind: 'cancel' },
+        ], { title });
+        return pick ? pick === 'carry' : null;
+    },
     _goNextSetSameRoom: async function (currentCode, carryPicked) {
-        // 点数を引き継ぐか、0点から始めるか（大会のように続ける時と、毎回やり直す時）— 先に聞いた時は聞き直さない
-        const carry = carryPicked !== undefined ? carryPicked
-            : await window.App.Dialog.confirm('次のクイズで、今の点数を引き継ぎますか？', { title: '点数', ok: '点数を引き継ぐ', cancel: '0点から始める' });
+        const carry = carryPicked !== undefined ? carryPicked : await this._askCarry('次のセットの点数');
+        if (carry === null) return;
         App.State.reuseResetScores = !carry;
         // 点数を引き継ぐ時は、次のセットへ前のセットの続きを渡す（2026-12-30 持ち主）
         //   qNumBase … 次のセットの最初の番号のずれ（前のセットの最後に出した問題の続き。前が10問なら第11問から）
@@ -2466,23 +2474,26 @@ App.Studio = {
         const code = App.State.currentRoomId;
         if (!code) return;
         // 確かめるのは1回だけ（前は「切り替える」のあとに点数の確かめがもう1回出た 2026-12-20 16時）
-        const pick = await window.App.Dialog.choose('', [
-            { label: '点数を引き継ぐ', value: 'carry', kind: 'ok' },
-            { label: '0点から', value: 'reset', kind: 'plain' },
-            { label: 'やめる', value: null, kind: 'cancel' },
-        ], { title: '別のセットに切り替える' });
-        if (!pick) return;
-        await this._goNextSetSameRoom(code, pick === 'carry');
+        const carry = await this._askCarry('別のセットに切り替える');
+        if (carry === null) return;
+        await this._goNextSetSameRoom(code, carry);
     },
 
     _askAfterFinal: function () {
         setTimeout(async () => {
             const currentCode = App.State.currentRoomId;
-            const reuse = await window.App.Dialog.confirm(`同じ部屋コード（${currentCode}）のまま、次のクイズ（別のセットや番組）を行いますか？`, { title: 'すべて終了しました', ok: '同じ部屋で次へ', cancel: '終えてメニューへ' });
+            const next = await window.App.Dialog.choose(`部屋コード ${currentCode}`, [
+                { label: '同じ部屋で次のセットへ', value: 'next', kind: 'plain' },
+                { label: '部屋を閉じてメニューへ', value: 'end', kind: 'plain' },
+                { label: 'やめる', value: null, kind: 'cancel' },
+            ], { title: 'すべて終了' });
+            if (!next) return; // 「終える」をもう一度押せばまた聞く（前は外側を押しただけで部屋が閉じた）
+            const carry = next === 'next' ? await this._askCarry('次のセットの点数') : null;
+            if (next === 'next' && carry === null) return;
 
             this._clearFinalBoard();
-            if (reuse) {
-                await this._goNextSetSameRoom(currentCode);
+            if (next === 'next') {
+                await this._goNextSetSameRoom(currentCode, carry);
             } else {
                 // Finish completely
                 if (App.State.currentRoomId) window.db.ref(`rooms/${App.State.currentRoomId}/status`).update({ step: 'host_ended' });

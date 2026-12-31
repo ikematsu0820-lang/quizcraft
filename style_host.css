@@ -6007,8 +6007,7 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
 #saved-items-view .dash-folder .df-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #saved-items-view .dash-folder small { color: #8b8b95; font-size: var(--fs-sm); }
 #dash-folder-bar { display: flex; gap: 16px; padding: 4px 4px 8px; }
-#dash-folder-bar button { padding: 6px 0; background: none; border: none; color: #c9a24a; font: inherit; font-size: var(--fs-sm); cursor: pointer; }
-#dash-folder-bar button[data-f="remove"] { color: #8b8b95; }
+#dash-folder-bar button { padding: 6px 0; background: none; border: none; color: var(--qc-text); font: inherit; font-size: var(--fs-sm); cursor: pointer; }
 
 /* スマホの入力画面: 行の 画像・× は「…」1つにまとめる（item_image.js moreButton）。画像があれば縮小画像だけ残し、押すと同じメニュー */
 #creator-view.cm-on.cm-edit :is(.choice-row, .sort-row, .multi-row, .assoc-row) :is(.cimg-btn:not(.has), .cimg-x, .btn-remove-choice, .btn-remove-sort, .btn-remove-multi, .btn-remove-assoc) { display: none; }
