@@ -55,6 +55,7 @@ App.MonitorStage = {
             const ok = Number(Array.isArray(q.correct) ? q.correct[0] : (q.correctIndex !== undefined ? q.correctIndex : q.correct)) || 0;
             return [ok, (ok + 1) % n, ok, (ok + 2) % n];
         }
+        if (q && q.rp === 'rl' && App.Roulette) return [true, false, true, false].map((win, i) => App.Roulette.sample(App.Data.currentConfig || {}, q, win, i));
         if (t === 'sort') {
             const ok = String(q.correct || '');
             return [ok, ok.split('').reverse().join(''), ok, ok.slice(1) + ok.slice(0, 1)];

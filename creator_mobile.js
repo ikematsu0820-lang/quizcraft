@@ -753,13 +753,14 @@ App.CreatorMobile = {
         // パネルは1セット1盤面 — 盤面ができたら「追加」「まとめて貼り付け」は出さない
         const hasBoard = boardSet && qs.length > 0;
         document.getElementById('cm-add-btn')?.classList.toggle('hidden', hasBoard);
-        document.getElementById('cm-bulk-btn')?.classList.toggle('hidden', boardSet);
+        const noBulk = boardSet || !!(window.App.PanelBoard && window.App.PanelBoard.noBulk());
+        document.getElementById('cm-bulk-btn')?.classList.toggle('hidden', noBulk);
         const addBtn = document.getElementById('cm-add-btn');
         if (addBtn) addBtn.textContent = boardSet ? '＋ 盤面を作る' : '＋ 問題作成';
         // 下の帯のボタンを、一覧の中の「追加」「まとめ作成」に合わせる（一覧の中のボタンは帯に出すので隠す）
         const barNew = document.getElementById('cm-bar-new');
         if (barNew) { barNew.textContent = boardSet ? '盤面を作る' : '問題作成'; barNew.classList.toggle('hidden', hasBoard); }
-        document.getElementById('cm-bar-paste')?.classList.toggle('hidden', boardSet);
+        document.getElementById('cm-bar-paste')?.classList.toggle('hidden', noBulk);
         const count = document.getElementById('cm-count');
         if (count) count.textContent = this.formatLabel().count;
 
@@ -789,7 +790,7 @@ App.CreatorMobile = {
 
         box.innerHTML = qs.map((q, i) => {
             const missing = check ? check.missing(q) : [];
-            const sub = Array.isArray(q.c) && q.c.length ? q.c.slice(0, 4).join(' / ')
+            const sub = q.rp === 'rl' ? window.App.RankPick.correctText(q) : Array.isArray(q.c) && q.c.length ? q.c.slice(0, 4).join(' / ')
                 : (Array.isArray(q.correct) ? q.correct.join(' / ') : (q.correct || ''));
             return `
                 <div class="cm-qcard${missing.length ? ' cm-bad' : ''}" data-idx="${i}">
@@ -1075,7 +1076,7 @@ App.CreatorMobile = {
             try { q = C._readFormDataForPreview(); } catch (e) { q = null; }
             if (q && !q.q) q.q = '（ここに問題文が入ります）';
             // まだ書いていない選択肢・項目も見本の文字で出す（色や大きさを変えた時に、どこが変わるか見えるように）
-            const rows = document.querySelectorAll('#creator-choices-list > *').length;
+            const rows = q && q.rp === 'rl' ? 0 : document.querySelectorAll('#creator-choices-list > *').length;
             if (q && rows && !(Array.isArray(q.c) && q.c.some(Boolean))) q.c = Array(rows).fill('');
             if (q && Array.isArray(q.c) && q.c.length) {
                 const t = q.type || '';

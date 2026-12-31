@@ -221,7 +221,7 @@ App.SetMerge = {
             this._pending = qs;
             const rows = qs.map((q, i) => {
                 const dup = !!norm(q.q) && have.has(norm(q.q));
-                const ans = Array.isArray(q.c) && q.type === 'choice' && q.correct !== undefined ? (Array.isArray(q.correct) ? q.correct : [q.correct]).map(x => q.c[x]).filter(Boolean).join('／')
+                const ans = q.rp === 'rl' ? (window.App.RankPick ? window.App.RankPick.correctText(q, item.config) : '') : Array.isArray(q.c) && q.type === 'choice' && q.correct !== undefined ? (Array.isArray(q.correct) ? q.correct : [q.correct]).map(x => q.c[x]).filter(Boolean).join('／')
                     : (q.correct !== undefined && typeof q.correct !== 'object' ? q.correct : (Array.isArray(q.c) ? `${q.c.length}項目` : ''));
                 return `<label class="sm-q${dup ? ' sm-dup' : ''}">
                     <input type="checkbox" data-i="${i}" ${dup ? '' : 'checked'}><i class="ss-dot">${window.App.Icons ? window.App.Icons.svg('check') : ''}</i>

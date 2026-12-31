@@ -301,7 +301,7 @@ App.RankPick = {
         if (!box || !C) return;
         let row = box.querySelector('.rp-cap-row');
         const mode = C.rankPick;
-        const show = mode === 'rl' && (this.stakeOn(this.cfg(), { rp: mode }) || C.rpOddsMax != null); // 競馬は券種ごとの倍率の行（oddsRow）に（2026-12-29）
+        const show = mode === 'rl' && C._rlOld && (this.stakeOn(this.cfg(), { rp: mode }) || C.rpOddsMax != null); // 競馬は券種ごとの倍率の行（oddsRow）に（2026-12-29）
         if (!show) { if (row) row.remove(); return; }
         if (!row) { row = document.createElement('div'); row.className = 'rp-cap-row'; box.appendChild(row); }
         const cur = C.rpOddsMax == null ? this.ODDS_MAX : C.rpOddsMax;
@@ -313,6 +313,9 @@ App.RankPick = {
             this.capRow(C, box);
         }; });
     },
+    // 出題者が書く倍率の決まり（0.1倍から、小数1桁。2026-12-31 持ち主「倍率は1以下にもできるようにして」）— 1倍より下は、当たっても差し引きで減る
+    RATE: { min: 0.1, max: 999 },
+    rate: function (v) { const n = Math.round(Number(v) * 10) / 10; return n >= this.RATE.min ? Math.min(this.RATE.max, n) : 1; },
     // 当たった時に増える点（賭けた点を引いた分 — 判定 judge と同じ計算。前は戻ってくる点を出していて、実際に増える点と食い違った 2026-12-28）
     netGain: function (stake, x) { return Math.round(stake * x) - stake; },
     // 賭ける点の札（−・数・＋・半分・全部・当たった時に増える点）— 競馬とルーレットで同じ物
@@ -341,7 +344,8 @@ App.RankPick = {
     // 今の賭け点を欄に出す（打っている途中の欄は書きかえない）
     showStake: function (el, v) { const inp = el.querySelector('.rp-stake-v'); if (document.activeElement !== inp) inp.value = String(v); },
     // 当たった時の文字（×243.6 → +728点）
-    stakeText: function (stake, x) { return x ? `×${x} → +${this.netGain(stake, x)}点` : ''; },
+    stakeText: function (stake, x) { return x ? `×${x} → ${this.signed(this.netGain(stake, x))}点` : ''; },
+    signed: function (n) { return n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '±0'; },
     // 枠連の当たりの枠番（1・2着の枠。小さい順）— モニターの正解・解答者の結果に出す
     wakuWin: function (q) {
         const H = (q && q.c || []).length, c = this.correctStr(q);
@@ -359,15 +363,14 @@ App.RankPick = {
     // 画面に出す答え — ルーレットは張った所の名前、枠連は「枠3・枠6」（それ以外は空 = 今までの記号の並び）
     ansText: function (q, ans) {
         if (!q || !q.rp) return '';
-        if (q.rp === 'rl') return App.Roulette ? App.Roulette.ansText(this.cfg(), ans) : String(ans || '');
+        if (q.rp === 'rl') return App.Roulette ? App.Roulette.ansText(this.cfg(), ans, q) : String(ans || '');
         if (/^\d+$/.test(String(ans || ''))) return String(ans).split('').map(d => `${d}枠`).join('・');
         return '';
     },
-    // 正解の文字 — ルーレットは大きい段からの道（東日本 › 東北 › 秋田）
+    // 正解の文字 — ルーレットだけ（roulette.js correctText）
     correctText: function (q, conf) {
         if (!q || q.rp !== 'rl' || !App.Roulette) return '';
-        const ch = App.Roulette.chain(conf || this.cfg(), q);
-        return ch.length ? ch.map(c => c.name).join(' › ') : String(q.correct || '');
+        return App.Roulette.correctText(conf || this.cfg(), q);
     },
     // 待合室（司会者）の「今回の遊び方」— 競馬は長い文の代わりに札（「持ち点を賭ける」「倍率の上限10倍」「券種は解答者が選ぶ」— 2026-12-29 持ち主 ダービーの点検 10）
     //   競馬の問題が無いセットは null（今までの文のまま）
@@ -399,7 +402,7 @@ App.RankPick = {
     //   ヒット＆ブロー 1回目で rpHbFirst、1回ごとに rpHbStep 減る（1点より下にはしない）。rpHbMax 回まで（0＝上限なし）
     // ---------------------------------------------------------
     // 初めの点はほかの形式と同じくらいの小さい数に（前は全部当たり10点 — 2026-12-24 確認 25）。全部当たり > 部分点 の関係は残す
-    D: { rpPts: 3, rpPartPts: 1, rpSetPts: 3, rpPerPts: 1, rpHbFirst: 10, rpHbStep: 2, rpHbMax: 0, rpN: 3,
+    D: { rpPts: 3, rpPartPts: 1, rpSetPts: 3, rpPerPts: 1, rpHbFirst: 10, rpHbStep: 2, rpHbMax: 0, rpN: 3, rpRlPts: 1,
         rpBet_tan: 3, rpBet_fuku: 1, rpBet_waku: 4, rpBet_wide: 2, rpBet_umaren: 5, rpBet_umatan: 8 },
     // 前の馬券モードの 3連単・3連複 の点は、順位・顔ぶれの点が無い時に使う
     OLD_KEY: { rpPts: 'rpBet_tri', rpSetPts: 'rpBet_trio' },
@@ -416,7 +419,7 @@ App.RankPick = {
         const win = q.rp === 'rl' ? false : this.isCorrect(q, a, bet);
         if (q.rp === 'rl') {
             const R = App.Roulette, w = !!(R && R.isCorrect(c, q, a));
-            return { win: w, pts: w && R ? R.pts(c, a) : 0, hits: 0, bet: 'rl' };
+            return { win: w, pts: w && R ? R.pts(c, a, q) : 0, hits: 0, bet: 'rl' };
         }
         if (q.rp === 'hb') {
             const n = Math.max(1, Number(tries) || 1);
@@ -464,7 +467,7 @@ App.RankPick = {
                         const stake = this.stakeOf(conf, p);
                         const rl = q.rp === 'rl' && App.Roulette;
                         const x = (rl ? rl.odds(conf, p.lastAnswer, q) : this.odds(q, r.bet, p.lastAnswer)) || 1.1;
-                        if (r.win) { r.pts = this.netGain(stake, x); shown[rl ? rl.ansText(conf, p.lastAnswer) : r.bet] = x; }
+                        if (r.win) { r.pts = this.netGain(stake, x); shown[rl ? rl.ansText(conf, p.lastAnswer, q) : r.bet] = x; }
                         else r.pts = -Math.min(stake, Math.max(0, have));
                         r.hits = 0;
                     });
@@ -506,7 +509,7 @@ App.RankPick = {
     // 当たりを本番で司会者が入れる（ルール › 答え方 › 当たり）— 当たりが空の問題だけ
     needsResult: function (q) {
         const c = App.Data.currentConfig || {};
-        return !!(q && q.rp && q.rp !== 'hb' && c.rpBy === 'host' && !this.correctStr(q));
+        return !!(q && q.rp && q.rp !== 'hb' && q.rp !== 'rl' && c.rpBy === 'host' && !this.correctStr(q));
     },
     // 上の順位から1つずつ選ぶ。やめたら false
     askResult: async function (q, idx) {
@@ -542,6 +545,7 @@ App.RankPick = {
         const C = window.App.Creator, PS = window.App.PlayStyle;
         if (!C || !PS) return;
         this._keep = true;
+        window.App.RouletteEdit.take(C, null);
         C.rankPick = m; C.rankBets = ['tri'];
         try {
             // 点の決め方は「持ち点を賭ける」から（2026-12-27 持ち主が選んだ）。開け方は「下の順位から1つずつ」から（2026-12-29 持ち主）
@@ -557,7 +561,7 @@ App.RankPick = {
     // スマホの見出し（creator_mobile.js sectionLabels）
     sectionText: function () {
         const C0 = window.App.Creator;
-        if (C0 && C0.rankPick === 'rl') return '盤と正解';
+        if (C0 && C0.rankPick === 'rl') return ''; // 盤は見れば分かる（下に並べる候補も無い）
         const n = this.rankedCount();
         const C = window.App.Creator;
         if (C && C.rankPick === 'bet') {
@@ -612,7 +616,8 @@ App.RankPick = {
         const cv = document.getElementById('creator-view'), mon = document.getElementById('creator-monitor-preview');
         const frame = mon && mon.parentNode; // 枠（見本を囲む箱）
         const at = cv && !cv.classList.contains('cm-on') && frame && frame.parentNode ? frame : area;
-        at.parentNode.insertBefore(bp, at);
+        if (rl && !C._rlOld) area.after(bp); // ルーレットの盤は問題文の下（ほかの形式の書く欄と同じ場所）
+        else at.parentNode.insertBefore(bp, at);
         this.renderBetPick(C, bp);
         // 並べ替えの「項目」は、順位予想では「候補」
         document.querySelectorAll('#sort-add-btn, #choice-add-btn').forEach(el => { if (/項目を追加/.test(el.textContent)) el.textContent = '＋ 候補を追加'; });
@@ -621,7 +626,7 @@ App.RankPick = {
     rlHide: function (on) {
         const cv = document.getElementById('creator-view');
         if (cv) cv.classList.toggle('rp-rl', !!on);
-        const els = ['creator-choices-list', 'sort-add-btn', 'btn-reset-sort-ranks'].map(id => document.getElementById(id));
+        const els = ['creator-form-container', 'creator-choices-list', 'sort-add-btn', 'btn-reset-sort-ranks'].map(id => document.getElementById(id));
         const chk = document.getElementById('sort-shuffle-chk');
         els.push(chk && chk.closest('label'), ...document.querySelectorAll('#creator-view .cr-outside-hint'));
         // 外す時は、自分で隠した物だけを元の表示に戻す — 前は隠していない物の display まで消していて、
@@ -653,7 +658,7 @@ App.RankPick = {
     // 予想の券種 — 選べる物を押して入れる・外す（1つなら問題で決まり、2つ以上なら解答者が選ぶ）
     renderBetPick: function (C, box) {
         if (!box) return;
-        if (C.rankPick === 'rl' && App.Roulette) { box.hidden = false; box.classList.add('rl-editor'); App.Roulette.renderEditor(C, box); this.capRow(C, box); return; }
+        if (C.rankPick === 'rl' && App.Roulette) { box.hidden = false; box.classList.add('rl-editor'); window.App.RouletteEdit.render(C, box); this.capRow(C, box); return; }
         box.classList.remove('rl-editor');
         box.hidden = C.rankPick !== 'bet';
         if (box.hidden) { box.innerHTML = ''; return; }
@@ -687,13 +692,13 @@ App.RankPick = {
     syncFrom: function (C, type, data) {
         if (this._keep) return;
         if (type !== 'sort') { if (type) C.rankPick = null; return; }
-        const take = (q) => { const om = q.oddsMax; C.rpOddsMax = om === 'none' ? 'none' : this.CAPS.includes(Number(om)) && Number(om) !== this.ODDS_MAX ? Number(om) : null; C.rpOdds = q.odds ? Object.assign({}, q.odds) : null; C._rpLegacyCap = q.rp !== 'hb' && q.rp !== 'rl' && !q.odds ? this.capOf(q) : null; C.rankPick = this.modeOf(q); C.rankBets = q.rp === 'bet' || !['hb', 'rl'].includes(q.rp) ? this.betsOf(q) : ['tri']; if (q.rp === 'rl') C._rlAns = String(q.correct || ''); };
+        const take = (q) => { const om = q.oddsMax; C.rpOddsMax = om === 'none' ? 'none' : this.CAPS.includes(Number(om)) && Number(om) !== this.ODDS_MAX ? Number(om) : null; C.rpOdds = q.odds ? Object.assign({}, q.odds) : null; C._rpLegacyCap = q.rp !== 'hb' && q.rp !== 'rl' && !q.odds ? this.capOf(q) : null; C.rankPick = this.modeOf(q); C.rankBets = q.rp === 'bet' || !['hb', 'rl'].includes(q.rp) ? this.betsOf(q) : ['tri']; window.App.RouletteEdit.take(C, q); };
         if (data && data.rp) { take(data); return; }
         if (data && data.c && data.c.length && !data.rp && data.correct && String(data.correct).length === data.c.length) return; // 並べ替えの問題
         // 新しい問題は、前の問題の遊び方（競馬・ルーレット）だけ引き継ぐ。券種と正解は引き継がない（2026-12-28 持ち主）
         const qs = window.App.Data.createdQuestions || [];
         const rp = qs.find(q => q && q.rp);
-        if (rp && !C.rankPick) { C.rankPick = this.modeOf(rp); C.rankBets = null; C._rlAns = ''; C.rpOddsMax = null; C.rpOdds = null; C._rpLegacyCap = null; }
+        if (rp && !C.rankPick) { C.rankPick = this.modeOf(rp); C.rankBets = null; window.App.RouletteEdit.take(C, null); C.rpOddsMax = null; C.rpOdds = null; C._rpLegacyCap = null; }
     },
 
     // ---------------------------------------------------------
@@ -1215,7 +1220,7 @@ App.RankPick = {
     // 次の問題を書き始める時は、前の問題の券種・ルーレットの正解を消す（前は次の問題に「香川」や券種が残った 2026-12-28 持ち主）
     const origReset = C.resetForm;
     if (origReset) C.resetForm = function () {
-        this.rankBets = null; this._rlAns = ''; this.rpOddsMax = null; this.rpOdds = null; this._rpLegacyCap = null;
+        this.rankBets = null; window.App.RouletteEdit.take(this, null); this.rpOddsMax = null; this.rpOdds = null; this._rpLegacyCap = null;
         return origReset.apply(this, arguments);
     };
     // ルールで「持ち点を賭ける」にしたら、その場で倍率の行（ルーレットは上限の行）も出す
@@ -1253,6 +1258,7 @@ App.RankPick = {
         ctx.rpModes = RPK.MODES.map(m => m[0]).filter(m => qs.some(q => RPK.modeOf(q) === m));
         // 予想で使う券種（どれかの問題で選べる物全部）
         ctx.rpBets = RPK.BETS.map(b => b[0]).filter(k => qs.some(q => RPK.betsOf(q).includes(k)));
+        ctx.rlGrid = qs.some(q => App.Roulette && App.Roulette.isGrid(q));
         ctx.rpChoose = qs.some(q => RPK.betsOf(q).length > 1);
         return ctx;
     };
@@ -1267,7 +1273,7 @@ App.RankPick = {
     const origMain = RE.mainRules;
     RE.mainRules = function (ctx) {
         const s = origMain.apply(this, arguments);
-        if (ctx && ctx.isRankPick) s.push('[data-rp="rpBy"]', '[data-rp="rpHbTurn"]', '#rp-n', '#rp-pts', '#rp-part', '#rp-part-pts', '#rp-set-by', '#rp-set-pts', '#rp-per-pts', '#rp-hb-first', '#rp-hb-step', '#rp-hb-max', '#rp-pay', '[data-rp="rpStake"]', '#rp-stake-zero', '[data-rp="rpReveal"]', ...RPK.BETS.map(b => '#rp-bet-' + b[0]));
+        if (ctx && ctx.isRankPick) s.push('[data-rp="rpBy"]', '[data-rp="rpHbTurn"]', '#rp-n', '#rp-pts', '#rp-part', '#rp-part-pts', '#rp-set-by', '#rp-set-pts', '#rp-per-pts', '#rp-hb-first', '#rp-hb-step', '#rp-hb-max', '#rp-pay', '[data-rp="rpStake"]', '#rp-stake-zero', '#rp-rl-pts', '[data-rp="rpReveal"]', ...RPK.BETS.map(b => '#rp-bet-' + b[0]));
         return s;
     };
 })();
@@ -1296,8 +1302,8 @@ App.RankPick = {
         if (!ctx || !ctx.isRankPick) return origFormat.apply(this, arguments);
         const c = this._conf;
         c.mode = 'normal';
-        // ヒット＆ブローだけの時は、当たりは作る時に入れる（本番で入れる道は出さない）
-        const canHost = (ctx.rpModes || []).some(m => m !== 'hb');
+        // 本番で入れられるのは競馬だけ（ヒット＆ブロー・ルーレットの当たりは作る時に入れる）
+        const canHost = (ctx.rpModes || []).includes('bet');
         if (!canHost && c.rpBy === 'host') c.rpBy = 'create';
         const by = c.rpBy === 'host' ? 'host' : 'create';
         const byItems = [{ value: 'create', label: '事前に入れる' }].concat(canHost ? [{ value: 'host', label: '本番で入れる' }] : []);
@@ -1332,7 +1338,8 @@ App.RankPick = {
             }
         }
         modes.forEach(m => {
-            if (m === 'rl') return; // 段ごとの点は盤に書く
+            // ルーレット: 決まった点は、1倍の点×盤の倍率（前の盤は段ごとの点を盤に書く）
+            if (m === 'rl') { if (ctx.rlGrid && c.rpStake !== 'stake') html += this.head('配点') + this.row('1倍の点', this.num('rp-rl-pts', v('rpRlPts'), '点', { min: 1 })); return; }
             if (m === 'bet' && c.rpStake === 'stake') return;
             html += this.head(many ? name[m] : '配点');
             if (m === 'bet') {
@@ -1356,9 +1363,12 @@ App.RankPick = {
                 html += this.row('回数の上限', this.num('rp-hb-max', v('rpHbMax'), '回', { zero: 'なし' }));
             }
         });
+        if (modes.some(m => m !== 'rl')) { // ルーレットの当たりには順位が無い
         html += this.head('開け方'); // 見出しは「発表」。行の名前は「開け方」（2026-12-29 持ち主 — 前は名前の無い行だった）
         html += this.tiles('rpReveal', [{ value: 'one', label: '下の順位から1つずつ' }, { value: 'all', label: '一度に' }], c.rpReveal === 'one' ? 'one' : 'all');
+        }
         box.innerHTML = html;
+        wireNum(this, box, 'rp-rl-pts', 'rpRlPts', 1);
         wireNum(this, box, 'rp-pts', 'rpPts', 0);
         wireNum(this, box, 'rp-part-pts', 'rpPartPts', 1);
         wireNum(this, box, 'rp-set-pts', 'rpSetPts', 0);

@@ -15,6 +15,7 @@ App.Design = {
     _selectedObject: 'question', // 'question' | 'choices' | 'background' | 'reveal'
 
     _hasChoicesObject: function () {
+        if (window.App.Creator && window.App.Creator.currentType === 'sort' && window.App.Creator.rankPick === 'rl') return false; // ルーレットの盤の色と字は決まっている（roulette.css）
         const t = (window.App.Creator && window.App.Creator.currentType) || '';
         return t.startsWith('choice') || t === 'sort' || t.startsWith('multi') || t.startsWith('ranking') || t.startsWith('assoc');
     },

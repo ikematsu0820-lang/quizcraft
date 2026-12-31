@@ -1030,7 +1030,7 @@ window.App.Viewer = {
 
             // 予想のルーレット: 大きい段から1つずつ開け、張った所が当たった人に点（roulette.js）
             if (q.type === 'sort' && q.rp === 'rl' && window.App.Roulette && window.db) {
-                window.App.Roulette.renderReveal(this, mainText, q);
+                window.App.Roulette.renderReveal(this, mainText, q, st);
                 return;
             }
             // Sort answer reveal: replace entire content with ordered list (no choice grid behind it)
@@ -2274,6 +2274,7 @@ window.App.Viewer = {
         if (window.App.ChoiceSkin) window.App.ChoiceSkin.applyToViewer(container, contentBox, q, st); // ボタンの形・テロップ・外枠
         if (window.App.ItemImage) window.App.ItemImage.injectViewer(contentBox, q); // 選択肢などの小枠の画像
         if (window.App.StageBoxes) window.App.StageBoxes.apply(contentBox, q, this.config || {}); // 箱の並び（択一の新しい配置）
+        if (window.App.Roulette && window.App.Roulette.isGrid(q)) window.App.Roulette.fitWatch(contentBox.querySelector('.rlb-stage')); // ルーレットの盤の字
         // ダウト: 選ばれてセーフだった選択肢に印（前はモニターで区別されなかった）
         if (q && q.type === 'choice' && (q.mode === 'dobon' || q.mode === 'multi' || q.multi) && Array.isArray(q.c) && st.step !== 'reveal_correct') {
             const takenList = Array.isArray(st.takenChoices) ? st.takenChoices.map(Number) : []; // 空の配列はデータベースに残らない
@@ -2419,11 +2420,14 @@ window.App.Viewer = {
             // 文字の大きさを決めていない時、長い問題文は小さめに（選択肢の4つ目が下で切れていた）
             const qLen = String(q.q || '').replace(/<[^>]*>/g, '').length;
             const nC = Array.isArray(q.c) ? q.c.length : 0;
-            const cQFont = isRow ? '6vh' : qLen > 70 || (qLen > 40 && nC > 4) ? '4.4vh' : qLen > 40 ? '5.2vh' : '6vh';
+            const rlRows = window.App.Roulette && window.App.Roulette.isGrid(q) ? window.App.Roulette.grid(q).lines.reduce((n, l) => n + Math.max(...l.map(b => b.rows)), 0) : 0; // 行の多い盤は、問題文を小さくして盤に高さを回す
+            const cQFont = isRow ? '6vh' : rlRows > 7 ? '4.4vh' : qLen > 70 || (qLen > 40 && nC > 4) ? '4.4vh' : qLen > 40 ? '5.2vh' : '6vh';
             // ${q.q} sits directly against the tags — see the note above.
             html += `<div class="q-area" style="color:${textColor}; border-color:${borderColor}; background-color:${d.qBgColor || ''}; text-align:${align}; font-size:${d.qFontSize || cQFont};${qAreaStyle}${qWritingStyle}${qBackdropStyle}${qTextShadowStyle}">${q.q}</div>`;
 
-            if (q.c) {
+            const RL = window.App.Roulette;
+            if (RL && RL.isGrid(q)) html += RL.stageHtml(q, isRow ? `width:${92 - rowQW}vw; height:80vh; flex:none;` : ''); // 予想のルーレットの盤（roulette.js）
+            else if (q.c) {
                 const rows = parseInt(d.gridRows) || 0;
                 const cols = parseInt(d.gridCols) || 0;
                 // 配置が自動で選択肢が5つ以上なら2列に（縦に並べると画面からはみ出す）
