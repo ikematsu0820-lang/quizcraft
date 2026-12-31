@@ -985,7 +985,7 @@ window.App.Creator = {
         // 見ていた場面が無くなった（形式・ルールを変えた・別の問題に移った）時は問題へ
         if (this.previewSlide && this.previewSlide !== 'question' && document.querySelector('#creator-preview-slide-tabs [data-preview-slide]') && !document.querySelector(`#creator-preview-slide-tabs [data-preview-slide="${this.previewSlide}"]`)) { this.setPreviewSlide('question'); return; }
         let el = document.getElementById('creator-real-stage');
-        if (!this.previewSlide || this.previewSlide === 'question') { if (el) el.remove(); return; }
+        if (!this.previewSlide || this.previewSlide === 'question') { if (el) { el.remove(); window.App.PanelBoard.refit(); } return; }
         if (!el) {
             el = document.createElement('div');
             el.id = 'creator-real-stage';
@@ -995,6 +995,7 @@ window.App.Creator = {
                 if (this.activeInlinePanel !== 'design' && !(this.activeInlinePanel === 'rules' && window.App.CreatorDesktop?.isDesktop?.())) this.toggleInlinePanel('design');
             };
             preview.appendChild(el);
+            window.App.PanelBoard.refit();
         }
         window.App.MonitorStage.showCurrent(el, this.previewSlide);
     },

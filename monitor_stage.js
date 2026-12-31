@@ -21,17 +21,17 @@ App.MonitorStage = {
     players: function (q, conf, phase) { return this.sample(q, conf, phase).players; },
     // 自動の判定のあと部屋に書く物（早い順・倍率）
     judged: function (q, conf) { const { rows, payout } = this.sample(q, conf); return App.Scenes.st.judged(rows.filter(r => r.win).map(({ p, ms }) => ({ name: p.name, ms })), payout); },
-    sample: function (q, conf = {}, phase = 'judged') {
+    sample: function (q, conf = {}, phase = 'judged') { // 'first' … 1人目だけ判定した所（ドボンの1枚目）
         const num = !!q && q.type === 'numgame', all = !conf.mode || conf.mode === 'normal', dout = !all && App.Scenes.isDout(q);
         const answers = this.answersFor(q, conf), buy = this.betsFor(q);
-        const safe = dout ? (q.c || []).length - [].concat(q.correct).length : 0;
+        const safe = dout ? (q.c || []).map((_, k) => k).filter(k => ![].concat(q.correct).map(Number).includes(k)) : [];
         const out = {}, rows = [];
         this.NAMES.forEach((name, i) => {
-            const score = [3, 1, 2, 0][i], win = all ? i % 2 === 0 : dout ? i < safe : i === 0;
+            const score = [3, 1, 2, 0][i], win = all ? i % 2 === 0 : dout ? i < (phase === 'first' ? 1 : safe.length) : i === 0;
             const p = out[`s${i + 1}`] = { name, joinedAt: i + 1, isAlive: true, periodScore: score, totalScore: score };
             if (num || phase === 'wait' || !(all || win)) return;
-            Object.assign(p, { lastAnswer: answers[i], ...buy(i, win) });
-            if (phase === 'judged') rows.push({ p, win, ms: 3000 + i * 1000 });
+            Object.assign(p, { lastAnswer: dout ? safe[i] : answers[i], ...buy(i, win) });
+            if (phase !== 'answered') rows.push({ p, win, ms: 3000 + i * 1000 });
         });
         if (num) { // カウントアップ: 見本の勝負の勝ち負け（結果が付くのは最後だけ）
             const N = App.Scenes.ng, ids = Object.keys(out), ng = N.play(N.newGame(q, conf, ids, Object.fromEntries(ids.map(id => [id, out[id].name]))));

@@ -802,6 +802,7 @@ App.PanelBoard = {
     // ---------------------------------------------------------
     // パネルの作成画面 — ジャンルごとに 点・問題・答え を並べて書く
     // ---------------------------------------------------------
+    refit: function () { if (this._fitRO) this.fitBoardBox(true); },
     // PC: 盤面を 16:9 の枠の中で小さくスクロールさせず、枠を下に伸ばして全部見せる
     fitBoardBox: function (on) {
         const pv = document.getElementById('creator-monitor-preview');
@@ -817,6 +818,7 @@ App.PanelBoard = {
             if (!pv.isConnected || !board.isConnected) return;
             pv.style.paddingTop = '56.25%';
             fc.style.overflowY = 'auto';
+            if (document.getElementById('creator-real-stage')) return; // 場面を見ている間は16:9のまま（下に書く欄がはみ出さない）
             // PC: 欄の間の 1% は高さに数えられず、下の行が切れて1行しか見えなかった（F2）— 盤面の時は決まった間に
             if (!document.getElementById('creator-view')?.classList.contains('cm-on')) fc.style.rowGap = '6px';
             const extra = fc.scrollHeight - fc.clientHeight;

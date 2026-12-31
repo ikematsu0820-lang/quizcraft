@@ -298,7 +298,7 @@ App.Scenes = {
                 if (dout) {
                     const trap = new Set([].concat(q.correct).map(Number)), safe = (q.c || []).map((_, k) => k).filter(k => !trap.has(k));
                     const by = (l) => ({ takenChoices: l, takenBy: Object.fromEntries(l.map((k, n) => [k, one(n % ids.length).name])) });
-                    add('card', 'カード', 'wait', { ...by(safe.slice(0, 1)), ...S.st.answerer(one(1)) });
+                    add('card', 'カード', 'first', { ...by(safe.slice(0, 1)), ...S.st.answerer(one(1)) });
                     put({ ...by(safe), ...S.st.answerer(null) });
                 } else if (conf.mode === 'buzz') put(S.st.buzzed(first, [first.id]));
                 else if (conf.mode === 'nominate') put(S.st.answerer(null)); // 指名は、判定したら外れる

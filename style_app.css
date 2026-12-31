@@ -1174,7 +1174,7 @@ html:has(body.cs-on), body.cs-on { overscroll-behavior-y: none; }
     #creator-view.cp-on #cp-mode-slot .seg-ctl { gap: 18px; padding: 0; background: none; border: none; border-radius: 0; }
     #creator-view.cp-on #cp-mode-slot .seg-ctl button { flex: 0 0 auto; padding: 4px 2px; border-radius: 0; }
     #creator-view.cp-on #cp-mode-slot .seg-ctl button.on { text-decoration: underline 2px; text-underline-offset: 8px; }
-    #creator-view.cp-on #creator-preview-slide-tabs button { padding: 3px 8px; border-radius: 6px; }
+    #creator-view.cp-on #creator-preview-slide-tabs button { padding: 3px 6px; border-radius: 6px; }
     #creator-view.cp-on .view-header > div:first-child { display: flex; align-items: baseline; gap: 14px; }
     #creator-view.cp-on #creator-set-title { flex: 0 1 auto; min-width: 0; }
 }
@@ -1196,7 +1196,7 @@ body.is-phone #creator-view.cm-on.cm-edit #creator-editor-wrap::after, body.cs-o
 #creator-view:not(.cm-on) :is(#creator-inline-rules, #ds-reveal) .rp-tile .rp-tile-sub { display: none; }
 /* PC: 場面の切り替えは右の「デザイン」の真下（ルールの時は出さない）。プレビューの上の帯は空になるので出さない */
 #creator-view.cp-on #creator-bezel-topbar { display: none; }
-#creator-view.cp-on #cp-center-head #creator-preview-slide-tabs { margin: 0 0 0 auto; padding: 0; gap: 4px; border: none; min-width: 0; flex-wrap: wrap; justify-content: flex-end; }
+#creator-view.cp-on #cp-center-head #creator-preview-slide-tabs { margin: 0 0 0 auto; padding: 0; gap: 0; border: none; min-width: 0; flex-wrap: wrap; justify-content: flex-end; }
 #creator-view.cp-on #cp-center-head #creator-preview-slide-tabs button { flex: 0 0 auto; white-space: nowrap; }
 
 /* PCの作る画面（3列の時）: 画面ごとは動かさず、真ん中の列だけを送る（前は画面ごと動き、左右の列の下に黒い帯が出た F14）。
