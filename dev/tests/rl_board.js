@@ -107,7 +107,7 @@ const Q = { type: 'sort', rp: 'rl', q: '夏の言葉といえば？', c: [], rlB
         await p.screenshot({ path: `${OUT}/rl-board-player-${w}.png` });
         // 判定: 全部のマスで、点が 賭けた点×盤の倍率−賭けた点（当たり）・−賭けた点（外れ）
         if (phone) {
-          const low = await p.evaluate(() => { const d = document.createElement('div'); d.innerHTML = PL.gain({ lastResult: 'win', lastLoss: 5 }); return d.textContent; });
+          const low = await p.evaluate(() => { const d = document.createElement('div'); d.innerHTML = PL.gain({ lastResult: 'win', lastGain: -5 }); return d.textContent; });
           ng(low === '−5点', `1倍より下で当たった人の点 ${low}`);
           const wrong = await p.evaluate(async ([q, cells, room]) => {
             const RP = App.RankPick, RL = App.Roulette, out = [];

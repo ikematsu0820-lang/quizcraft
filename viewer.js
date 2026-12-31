@@ -1905,7 +1905,7 @@ window.App.Viewer = {
             let g = bar.querySelector('.th-wall-gain');
             const show = revealed && isCorrect && p && p.lastGain && this._wallRevealed.gains;
             if (show && !g) { g = document.createElement('b'); g.className = 'th-wall-gain'; bar.appendChild(g); }
-            if (show) g.textContent = `+${p.lastGain}`;
+            if (show) g.textContent = window.App.Reveal.signed(p.lastGain);
             else if (g) g.remove();
         }
     },

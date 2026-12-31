@@ -48,7 +48,7 @@ App.MonitorStage = {
         if (solo) rows.forEach(r => { r.pts = 0; });
         rows.forEach(({ p, win, pts = 0 }) => Object.assign(p, {
             // 1人で挑戦は、参加者の行に結果も点も付けない（host_studio.js judgeSolo）。パネルは1問の中で何度も答えるので、結果は付かない（panel_board.js pbJudge）
-            ...(App.Scenes.isPanel(q) || solo ? { lastAnswer: null } : { lastResult: win ? 'win' : 'lose', lastGain: pts > 0 ? pts : null, lastLoss: pts < 0 ? -pts : null }),
+            ...(App.Scenes.isPanel(q) || solo ? { lastAnswer: null } : { lastResult: win ? 'win' : 'lose', ...(rp ? R.gainOf(conf, q, { win, pts }) : { lastGain: pts > 0 ? pts : null, lastLoss: pts < 0 ? -pts : null }) }),
             periodScore: p.periodScore + pts, totalScore: p.totalScore + pts,
         }));
         return { players: out, rows, payout };
