@@ -1,0 +1,4 @@
+1280 はみ出し 0 壊れた絵 0
+http://127.0.0.1:8765/stylepage/img/c-choice-design-object.jpg
+390 はみ出し 0 壊れた絵 0
+http://127.0.0.1:8765/stylepage/img/c-choice-design-object.jpg
