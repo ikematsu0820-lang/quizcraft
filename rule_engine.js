@@ -74,7 +74,7 @@ App.RuleEngine = {
     modes: function (ctx) {
         // 順番に回して遊ぶ形式（ダウト・数字予想）
         const turnOnly = ctx.isBlackjack || ctx.isDobon;
-        const turnOnlyWhy = ctx.isDobon ? 'ダウトは順番に回して遊ぶ形式です' : '数字予想は順番に回して遊ぶ形式です';
+        const turnOnlyWhy = ctx.isDobon ? 'ドボンは順番に回して遊ぶ形式です' : 'カウントアップは順番に回して遊ぶ形式です';
         if (ctx.nearPin) {
             const why = 'ニアピンは全員が同時に数を答える形式です';
             return [

@@ -83,6 +83,7 @@ run viewer_reveal
 run rules_tab
 run edit_fields
 run bulk_edit
+run bulk_rows "1280 free: 2問 *未完成 1問 / Q1 日本の首都は？ 東京 / Q2 正解の無い問題は？ 未完成：.*1280 choice: 1問 *1件は読めません / Q1 首都は？ 大阪 東京 京都.*390 free: 2問.*Q1 日本の首都は？ 東京"
 run bulk_close "聞く: 追加していない問題 2問.* やめる: 開=true 文字=true | 残す: 開=false 問=0 | 戻る: true .* 追加: 開=false 問=2 .* 追加せずに保存: 問=1 未保存=false .* 追加: 問=3 home .* 入った=2 | 欄=「」"
 run panel_paste_reopen "reopened: 3 filled"
 run panel_tabs "cell has pbg-cell has on"
@@ -263,6 +264,7 @@ run preview_real "1280: 再生と 同じ・同じ・同じ | 文字切れ Q4 印
 run pc_thumb "1280: rules: 書く欄=広い 絵=隅 | design: 書く欄=広い 絵=隅 | 打つと絵も=変わる 大きく=重なる 閉じる=Esc/押す 並び=動かない | タイトル=枠 絵=隠す 帯=同じ高さ 問題に戻る=書く欄 || 1920: rules: 書く欄=広い 絵=隅 | design: 書く欄=広い 絵=隅 | 打つと絵も=変わる 大きく=重なる 閉じる=Esc/押す 並び=動かない | タイトル=枠 絵=隠す 帯=同じ高さ 問題に戻る=書く欄 || 390: 絵=なし"
 run set_send "set send all ok"
 run send_pick "send pick all ok"
+run set_pick "set pick all ok"
 run rehearsal_back "rehearsal back ok"
 run saved_new_set "390: 空=一番上「問題を作る」 あり=一番上「問題を作る」 フォルダ=一番上「問題を作る」 押した後=select-type-view 同じ部屋=出ない | 1280: 空=一番上「問題を作る」 あり=一番上「問題を作る」 フォルダ=一番上「問題を作る」 押した後=select-type-view 同じ部屋=出ない | 保存先: フォルダから=年末›予選/年末›予選 一覧=フォルダの新作,前のセット メニューから=一番上/一番上"
 run carry_next "carry next all ok"

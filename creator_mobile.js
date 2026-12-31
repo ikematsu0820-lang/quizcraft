@@ -23,7 +23,7 @@ App.CreatorMobile = {
 
     TYPE_LABELS: {
         free: '一問一答', assoc_group: '連想', choice: '択一', sort: '並べ替え',
-        multi_group: '多答', dobon: 'ダウト', num_group: '数字予想',
+        multi_group: '多答', dobon: 'ドボン', num_group: '数字予想',
     },
 
     // 作っている形式の名前と中身の量（左上・一覧の札）。形式の選び方の札（creator-q-type）だけでは
@@ -42,14 +42,14 @@ App.CreatorMobile = {
         if (T && T.isOn && T.isOn(conf)) return { name: '陣取りパネル', count: `${qs.length}マス` };
         let info = {};
         try { info = (window.App.Config && window.App.Config.deriveTypeInfo) ? window.App.Config.deriveTypeInfo(qs) : {}; } catch (e) { info = {}; }
-        // カード（ダウト／数字を足す）— name は中の判定に使うので前のまま、見せる名前は group / sub
-        if ((sel && sel.value === 'dobon') || info.isDobon) return { name: 'ダウト', group: 'カード', sub: 'ダウト', count: `${qs.length}問` };
+        // カード（ドボン／カウントアップ）— 中の判定は kind で（名前は見せる物なので使わない）
+        if ((sel && sel.value === 'dobon') || info.isDobon) return { kind: 'dobon', name: 'ドボン', group: 'カード', sub: 'ドボン', count: `${qs.length}問` };
         const t = C.currentType || (qs[0] && qs[0].type) || (sel && sel.value) || '';
         if (conf.nearPin && /^free/.test(t)) return { name: '数字予想', count: `${qs.length}問` };
         if (conf.slideshow) return { name: 'スライドショー', count: `${qs.length}問` };
-        if (/numgame|num_group/.test(t)) return { name: '数字予想', group: 'カード', sub: 'カウントアップ', count: `${qs.length}問` };
+        if (/numgame|num_group/.test(t)) return { name: 'カウントアップ', group: 'カード', sub: 'カウントアップ', count: `${qs.length}問` };
         const name = /^free/.test(t) ? '一問一答' : /^assoc/.test(t) ? '連想' : /^choice/.test(t) ? '択一' : t === 'sort' ? (C.rankPick || qs.some(q => q && q.rp) ? '予想' : '並べ替え')
-            : /^(multi|ranking)/.test(t) ? '多答' : /numgame|num_group/.test(t) ? '数字予想' : (this.TYPE_LABELS[sel && sel.value] || '問題');
+            : /^(multi|ranking)/.test(t) ? '多答' : (this.TYPE_LABELS[sel && sel.value] || '問題');
         return { name, count: `${qs.length}問` };
     },
 
@@ -322,16 +322,15 @@ App.CreatorMobile = {
         view?.classList.toggle('cm-hq', true);
         view?.classList.toggle('cm-plain', this.plainForm());
         const no = document.getElementById('cm-head-no');
+        const insAt = typeof C.insertAt === 'number' ? C.insertAt : null;
+        if (no) no.textContent = `Q${C.editingIndex !== null ? C.editingIndex + 1 : (insAt !== null ? insAt + 1 : qs.length + 1)}`;
+        window.App.FormPick.draw(C); // Q1 の右に今の形の名前（form_pick.js）
         if (board) {
             if (el) el.textContent = 'パネルの盤面';
-            window.App.PanelBoard.renderStyleTabs(C); // 見出しは今の形の名前（form_pick.js）
             document.querySelectorAll('#cm-edit-head .cm-mv, #cm-edit-head .cm-ins').forEach(b => b.classList.add('hidden'));
             if (nextBtn) nextBtn.textContent = '盤面を保存';
             return;
         }
-        const insAt = typeof C.insertAt === 'number' ? C.insertAt : null;
-        if (no) no.textContent = `Q${C.editingIndex !== null ? C.editingIndex + 1 : (insAt !== null ? insAt + 1 : qs.length + 1)}`;
-        if (window.App.PlayStyle) window.App.PlayStyle.renderCardTabs(C); // カードは Q1 の右に形の名前
         document.querySelector('#cm-edit-head .cm-ins')?.classList.toggle('hidden', !lt || C.editingIndex === null);
         document.querySelectorAll('#cm-edit-head .cm-mv').forEach(b => {
             const to = C.editingIndex === null ? -1 : C.editingIndex + (+b.dataset.d);

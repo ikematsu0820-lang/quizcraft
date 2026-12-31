@@ -209,6 +209,7 @@ App.CreatorDesktop = {
         this.renderList();
         this.renderTabs();
         this.renderEditTitle();
+        window.App.FormPick.draw(C); // 最初の描画は Q1 の行ができる前なので、形の名前もここで
         this.arrangeForm(); // 最初の描画は中央の枠ができる前なので、ここでも並べ直す
         this.thumbSoon();
     },

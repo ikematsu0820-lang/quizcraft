@@ -4911,7 +4911,9 @@ details.rule-adv[open] > summary { border-bottom: 1px solid #2a2a30; }
 #creator-view.cm-on.cm-edit .choice-text-input, #creator-view.cm-on.cm-edit .row-input { font-size: var(--fs-md) !important; min-height: 40px !important; }
 #creator-view.cm-on input, #creator-view.cm-on textarea, #creator-view.cm-on select,
 #cm-sheet-body input[type="text"], #cm-sheet-body input[type="number"], #cm-sheet-body textarea, #cm-sheet-body select { font-size: var(--fs-md) !important; }
-#cm-sheet-body #creator-bulk-input { min-height: 52dvh !important; }
+/* まとめ作成: 書く欄・読めた問題・ボタンがパネルにちょうど収まる（書く欄が残りの高さ） */
+#cm-sheet-body #creator-bulk-panel { display: flex; flex-direction: column; height: max(460px, 88dvh - 84px - env(safe-area-inset-bottom)); }
+#cm-sheet-body #creator-bulk-input { min-height: 140px !important; }
 
 /* PCの「本番の見え方」ボタン */
 #cp-center-head { position: relative; }
@@ -5812,14 +5814,11 @@ body:has(.qd-ov:not(.sh-out), .im-ov:not(.sh-out)) :is(#unified-toggle-container
 #creator-view.cp-on #cp-thumb { display: block; flex: 0 0 auto; width: 160px; margin: 0 0 0 20px; padding: 0; border: none; border-radius: 8px; background: transparent; cursor: zoom-in; }
 #creator-view.cp-on.cp-rules #cp-thumb { margin-left: auto; }
 #creator-view.cp-on.cp-design #cp-thumb { visibility: hidden; }
+/* 絵も地も黒くて境目が見えないので、細いフチを内側に重ねる（大きさも位置も動かない。2026-12-31 持ち主） */
+:is(#cp-thumb-stage, #cm-sheet-stage)::after { content: ""; position: absolute; inset: 0; z-index: 9; border: 1px solid #4a4a54; border-radius: inherit; pointer-events: none; }
 #cp-thumb:hover .cm-stage { filter: brightness(1.15); }
 #cp-thumb .cm-stage * { pointer-events: none; }
 @media (min-width: 1600px) { #creator-view.cp-on #cp-thumb { width: 208px; } }
-/* まとめて入力: 書き方の見本（行ごとの意味を色分け）と、1問目の読み取り */
-.bulk-guide { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
-.bulk-guide span { display: inline-flex; align-items: baseline; gap: 6px; padding: 3px 8px; border-radius: 6px; font-size: 0.72rem; color: #e5e5e8; background: #222228; }
-.bulk-guide b { font-size: 0.68rem; color: #8b8b95; font-weight: 700; }
-.bulk-first { margin-top: 4px; padding: 6px 8px; border-radius: 6px; background: #17171b; color: #c9c9cf; font-size: 0.74rem; line-height: 1.5; }
 /* 司会者の画面: 択一の選択肢の一覧（正解に印） */
 .hc-choices { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; text-align: left; } /* 長い選択肢で行が広がり、右の「0人」が切れていた */
 .hc-choice { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px; background: rgba(255, 255, 255, 0.05); color: #c9c9cf; font-size: 0.92rem; font-weight: 700; }
@@ -6067,7 +6066,7 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
 .dash-pick .dp-list { max-height: 50vh; overflow: auto; margin: 4px -4px 0; }
 .dash-pick .dp-row { position: relative; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 4px; border-bottom: 1px solid #1f1f25; cursor: pointer; }
 :is(.dash-pick .dp-row, .sm-q) input { position: absolute; width: 1px; height: 1px; min-height: 0; margin: 0; padding: 0; opacity: 0; pointer-events: none; }
-:is(.dash-pick .dp-row, .sm-q) .ss-dot { margin-top: 0; background: #3a3a42; } /* 選ぶ印は「選ぶ」の一覧と同じ丸（style_app.css .ss-dot） */
+:is(.dash-pick .dp-row, .sm-q) .ss-dot { margin-top: 0; } /* 選ぶ印は「選ぶ」の一覧と同じ丸（style_app.css .ss-dot） */
 :is(.dash-pick .dp-row, .sm-q) input:checked + .ss-dot { background: var(--qc-accent); color: var(--qc-accent-ink); }
 .dash-pick .dp-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #e5e5e8; }
 .dash-pick .dp-row small { flex: 0 0 auto; color: #8b8b95; font-size: var(--fs-sm); }
@@ -6117,6 +6116,7 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
 /* 保存したセット: 並び順（一覧の上の右端） */
 #dash-sort { display: flex; justify-content: flex-end; padding: 0 4px 4px; }
 #dash-sort[hidden] { display: none; }
+#dash-sort { align-items: center; gap: 14px; }
 #dash-sort button { display: inline-flex; align-items: center; gap: 6px; padding: 6px 0 6px 8px; background: none; border: none; color: #8b8b95; font: inherit; font-size: var(--fs-sm); cursor: pointer; }
 #dash-sort b { color: #c9a24a; font-weight: 400; }
 #dash-sort svg { transform: rotate(90deg); color: #c9a24a; }

@@ -6,6 +6,7 @@
 const path = require('path'); const fs = require('fs');
 const APP = process.env.APP_URL || 'http://127.0.0.1:8765/index.html';
 const FAKEFB = path.resolve(__dirname, '../fakefb.js');
+const FP = require('./form_pick_lib');
 const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
 (async () => {
   const b = await chromium.launch(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {});
@@ -20,7 +21,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     await p.evaluate((t) => document.querySelector(`#select-type-view .type-select-card[data-type="${t}"]`).click(), card); await p.waitForTimeout(700);
     await p.evaluate(() => { const g = document.querySelector('#ps-overlay .ps-go'); if (g) g.click(); }); await p.waitForTimeout(800);
     await p.evaluate(() => [...document.querySelectorAll('button')].find(b => b.textContent.trim() === '問題作成' && b.offsetParent)?.click()); await p.waitForTimeout(400);
-    if (hb) { await p.evaluate(() => document.querySelector('#rank-style-tabs [data-style="hb"]')?.click()); await p.waitForTimeout(400); }
+    if (hb) await FP.swap(p, 'hb', 400);
     await p.evaluate((n) => {
       Object.assign(window.App.Data.currentDesign, { gridRows: '3', gridCols: '2' });
       const list = document.getElementById('creator-choices-list');

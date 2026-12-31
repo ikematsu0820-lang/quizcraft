@@ -192,7 +192,36 @@ App.SetSend = {
         body.querySelector('.sm-set.on')?.scrollIntoView({ block: 'nearest' });
     },
 
-    // 送り先の今の中身を読み、最後に足す（ほかの問題は書きかえない）
+    // 送り先 item の最後に picked を足す中身を作る（書き込まない。ほかの問題は書きかえない。まとめて写す set_pick.js も使う）
+    //   戻り値 { wrong: 違う形式の名前 } か { have: 今の問題, added: 足す問題, at: 足す場所の番号 }
+    plan: function (item, picked, fam) {
+        const M = this.M();
+        const raw = item.questions || [];
+        const entries = Array.isArray(raw) ? raw.map((q, i) => [i, q]) : Object.keys(raw).map(k => [Number(k), raw[k]]);
+        const have = entries.filter(([i, q]) => !isNaN(i) && q).sort((a, b) => a[0] - b[0]);
+        const first = have.length ? have[0][1] : null;
+        // 送り先の形式を中身で確かめる（一覧の札だけでは分からないセットがある）
+        if (first && M.family(first) !== fam) return { wrong: M.NAMES[M.family(first)] || 'ほかの形式' };
+        const ref0 = have.map(([, q]) => q).find(q => /_(oral|written)$/.test(q.type || '')) || first || {};
+        const suffix = (/_(oral|written)$/.exec(ref0.type || '') || [])[1];
+        // 見た目は送り先の1問目と同じに（写真の参照 @img:N は同じセットの中なので、そのまま使える）
+        const look = first ? { layout: first.layout, align: first.align, cAlign: first.cAlign, design: first.design }
+            : { layout: 'standard', align: 'center', cAlign: 'left', design: item.design };
+        const next = have.length ? have[have.length - 1][0] + 1 : 0;
+        const strip = (v) => {
+            if (Array.isArray(v)) return v.map(x => (x === undefined ? null : strip(x)));
+            if (v && typeof v === 'object') { const o = {}; Object.keys(v).forEach(k => { if (v[k] !== undefined) o[k] = strip(v[k]); }); return o; }
+            return v;
+        };
+        const added = picked.map(src => {
+            const q = M.carryCopy(src, suffix);
+            Object.keys(look).forEach(k => { if (look[k] !== undefined && look[k] !== null) q[k] = JSON.parse(JSON.stringify(look[k])); });
+            return strip(q);
+        });
+        return { have: have.map(([, q]) => q), added, at: added.map((_, n) => next + n) };
+    },
+
+    // 送り先の今の中身を読み、最後に足す
     send: async function (key, move, picked, btn) {
         const M = this.M();
         const C = this.C();
@@ -205,45 +234,20 @@ App.SetSend = {
             const snap = await ref.once('value');
             const item = snap.val();
             if (!item) { window.App.Ui.showToast('送り先のセットが見つかりません'); return; }
-            const raw = item.questions || [];
-            const entries = Array.isArray(raw) ? raw.map((q, i) => [i, q]) : Object.keys(raw).map(k => [Number(k), raw[k]]);
-            const have = entries.filter(([i, q]) => !isNaN(i) && q);
-            const first = have.length ? have.slice().sort((a, b) => a[0] - b[0])[0][1] : null;
-            // 送り先の形式を中身で確かめる（一覧の札だけでは分からないセットがある）
-            const fam = M.currentFamily();
-            if (first && M.family(first) !== fam) {
-                window.App.Ui.showToast(`形式が違うので送れません（${M.NAMES[M.family(first)] || 'ほかの形式'}）`);
+            const plan = this.plan(item, picked, M.currentFamily());
+            if (plan.wrong) {
+                window.App.Ui.showToast(`形式が違うので送れません（${plan.wrong}）`);
                 return;
             }
-            const ref0 = have.map(([, q]) => q).find(q => q && /_(oral|written)$/.test(q.type || '')) || first || {};
-            const suffix = (/_(oral|written)$/.exec(ref0.type || '') || [])[1];
-            // 見た目は送り先の1問目と同じに（写真の参照 @img:N は同じセットの中なので、そのまま使える）
-            const look = first ? { layout: first.layout, align: first.align, cAlign: first.cAlign, design: first.design }
-                : { layout: 'standard', align: 'center', cAlign: 'left', design: item.design };
-            let next = have.length ? Math.max(...have.map(([i]) => i)) + 1 : 0;
-            const strip = (v) => {
-                if (Array.isArray(v)) return v.map(x => (x === undefined ? null : strip(x)));
-                if (v && typeof v === 'object') { const o = {}; Object.keys(v).forEach(k => { if (v[k] !== undefined) o[k] = strip(v[k]); }); return o; }
-                return v;
-            };
             const updates = {};
-            const added = [];
-            picked.forEach(src => {
-                const q = M.carryCopy(src, suffix);
-                Object.keys(look).forEach(k => { if (look[k] !== undefined && look[k] !== null) q[k] = JSON.parse(JSON.stringify(look[k])); });
-                const clean = strip(q);
-                updates[`questions/${next}`] = clean;
-                added.push(clean);
-                next++;
-            });
+            plan.at.forEach((i, n) => { updates[`questions/${i}`] = plan.added[n]; });
             updates.updatedAt = firebase.database.ServerValue.TIMESTAMP;
             await ref.update(updates);
             // 一覧の軽い情報（問題の数・未完成の数・容量）
             try {
                 const D = window.App.Dashboard;
                 if (D && D.buildSetMeta) {
-                    const all = have.map(([, q]) => q).concat(added);
-                    const m = D.buildSetMeta(Object.assign({}, item, { questions: all }));
+                    const m = D.buildSetMeta(Object.assign({}, item, { questions: plan.have.concat(plan.added) }));
                     const up = { qCount: m.qCount, bad: m.bad, size: m.size };
                     if (m.countLabel) up.countLabel = m.countLabel;
                     await window.db.ref(`saved_sets_meta/${showId}/${key}`).update(up);
