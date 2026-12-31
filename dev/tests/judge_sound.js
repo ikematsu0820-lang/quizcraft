@@ -49,7 +49,7 @@ const SAMPLE = {
   panel_genre: { q: { type: 'multi_oral', panel: true, panelStyle: 'board', panelQ: true, q: '盤', panels: cells({ label: i => (i < 2 ? 'ア' : 'イ'), pq: true, pts: true }), ...P } },
   panel_many: { q: { type: 'multi_oral', panel: true, panelSay: true, q: '色', panels: cells({}), ...P } },
   multi_list: { q: { type: 'multi_oral', q: '色（前の一覧）', ...P } },
-  card_game: { q: { type: 'choice', mode: 'dobon', multi: true, q: 'ドボンを避けて', c: ['A', 'B', 'C', 'D'], correct: [1], shuffle: false }, ng: 1, ok: 0 },
+  card_game: { q: { type: 'choice', mode: 'dobon', multi: true, q: 'ドボンを避けて', c: ['A', 'B', 'C', 'D'], correct: [1], shuffle: false }, ng: 1, ok: 0, okFirst: true },
   slideshow: { q: { type: 'free_oral', q: '問い', correct: ['答え'] }, conf: { slideshow: true, slideKind: 'nonstop', timeLimitEnabled: 'on', timerKind: 'per_q', timeLimitSeconds: 60 } },
   slide_flow: { q: { type: 'choice', q: '問い', c: ['A', 'B', 'C', 'D'], correct: [1], shuffle: false }, conf: { slideshow: true, slideKind: 'pick', flowSec: 1, timeLimitEnabled: 'on', timerKind: 'per_q', timeLimitSeconds: 60 }, ng: 0, ok: 1 },
   territory: { q: { type: 'free_oral', q: '問い', correct: ['答え'], tpCell: 0 }, conf: { gameType: 'territory', tpRows: 2, tpCols: 2 }, extra: [1, 2, 3].map(i => ({ type: 'free_oral', q: '問い' + i, correct: ['答え'], tpCell: i })), modes: ['buzz', 'turn', 'nominate'] },
@@ -141,8 +141,10 @@ const NO_JUDGE = ['card_sum', 'rank_pick', 'rank_rl', 'rank_hb'];
       await p.waitForTimeout(1900);
       return how;
     };
-    const h1 = await judge(0, false), one = await E(() => window.__snd.splice(0));
-    const h2 = await judge(1, true), two = await E(() => window.__snd.splice(0));
+    // ✕ → 〇（ドボンは✕で問題が終わるので、〇 → ✕）
+    const got = {};
+    for (const [n, ok] of (s.okFirst ? [true, false] : [false, true]).entries()) got[ok] = [await judge(n, ok), await E(() => window.__snd.splice(0))];
+    const [h1, one] = got[false], [h2, two] = got[true];
     const big = await E(() => window.__big.join('')), board = await E(() => !!App.Studio._pb); // 盤の上で結果が分かる形には重ねない
     const J = (a) => a.filter(x => /^se(Buzz|Correct|Wrong)$/.test(x)).join(',');
     const bz = mode === 'buzz' ? 'seBuzz,' : '';
@@ -150,7 +152,7 @@ const NO_JUDGE = ['card_sum', 'rank_pick', 'rank_rl', 'rank_hb'];
     if (h1 || h2) why.push(h1 || h2);
     if (J(one) !== bz + 'seWrong') why.push(`✕で ${J(one) || 'なし'}`);
     if (J(two) !== bz + 'seCorrect') why.push(`〇で ${J(two) || 'なし'}`);
-    const wantBig = cue === 'sound' || mode === 'solo' || board ? '' : '✕〇';
+    const wantBig = cue === 'sound' || mode === 'solo' || board ? '' : s.okFirst ? '〇✕' : '✕〇';
     if (big !== wantBig) why.push(`大きな〇✕「${big}」`);
     console.log(`${why.length ? 'NG' : 'ok'} ${name}: ✕ ${J(one)} | 〇 ${J(two)} | 大きく「${big}」${why.length ? ' | ' + why.join('・') : ''}`);
     if (why.length) bad.push(`${name}: ${why.join('・')}`);
