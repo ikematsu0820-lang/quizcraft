@@ -1,0 +1,24 @@
+NG  1280 panel_many: 空の時は panel のセットを探すのに、問題は multi
+NG  390 panel_many: 空の時は panel のセットを探すのに、問題は multi
+NG  390 rank_hb: 見本を貼ると「1問未完成 1問」
+NG  390 rank_hb: 見本の問題が未完成（当たりより多い候補）
+NG  1280 rank_hb: 見本を貼ると「1問未完成 1問」
+NG  1280 rank_hb: 見本の問題が未完成（当たりより多い候補）
+list tools NG
+                        ロシア
+                    赤組 | 赤組 3 10点 計10 / 青組 0 0点 計0 / 緑組 - 0点 計0 | 変更 なし | 食い違い なし
+                        琵琶湖
+                    赤組 | 赤組 1 10点 計20 / 青組 3 0点 計0 / 緑組 3 0点 計0 | 変更 なし | 食い違い なし
+flow corners ok
+                        ロシア
+                    赤組 | 赤組 3 10点 計10 / 青組 0 0点 計0 / 緑組 - 0点 計0 | 変更 なし | 食い違い なし
+                        琵琶湖
+                    赤組 | 赤組 1 10点 計20 / 青組 3 0点 計0 / 緑組 3 0点 計0 | 変更 なし | 食い違い なし
+flow corners ok
+                        ロシア
+                    赤組 | 赤組 3 10点 計10 / 青組 0 0点 計0 / 緑組 - 0点 計0 | 変更 なし | 食い違い なし
+                        琵琶湖
+                    赤組 | 赤組 1 10点 計20 / 青組 3 0点 計0 / 緑組 3 0点 計0 | 変更 なし | 食い違い なし
+flow corners ok
+いまの多答 {"q":{"q":"果物を挙げて","c":["りんご","みかん","ぶどう"],"correct":["りんご","みかん","ぶどう"],"type":"multi_oral","points":1,"loss":0,"timeLimit":0,"layout":"top","align":"center"},"fam":"multi","fmt":{"name":"パネル","count":"1問"},"form":true,"say":true,"list":{"q":"果物を挙げて","type":"multi_oral","_titleEnabled":false,"ox":false,"c":["りんご","みかん","ぶどう"],"correct":["りんご","みかん","ぶどう"],"image":null,"bgImage":null,"cImg":null,"panel":true,"panels":[{"label":"","answer":"りんご","pts":""},{"label":"","answer":"みかん","pts":""},{"label":"","answer":"ぶどう","pts":""}],"panelShape":null,"panelFront":null,"panelSay":true,"panelStyle":null,"panelWrong":null,"panelPick":null,"panelLine":null,"panelQ":null}}
+いまの多答 {"q":{"q":"果物を挙げて","c":["りんご","みかん","ぶどう"],"correct":["りんご","みかん","ぶどう"],"type":"multi_oral","points":1,"loss":0,"timeLimit":0,"layout":"top","align":"center"},"fam":"multi","fmt":{"name":"パネル","count":"1問"},"form":true,"say":true,"list":{"q":"果物を挙げて","type":"multi_oral","_titleEnabled":false,"ox":false,"c":["りんご","みかん","ぶどう"],"correct":["りんご","みかん","ぶどう"],"image":null,"bgImage":null,"cImg":null,"panel":true,"panels":[{"label":"","answer":"りんご","pts":""},{"label":"","answer":"みかん","pts":""},{"label":"","answer":"ぶどう","pts":""}],"panelShape":null,"panelFront":null,"panelSay":true,"panelStyle":null,"panelWrong":null,"panelPick":null,"panelLine":null,"panelQ":null}}
