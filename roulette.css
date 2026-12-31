@@ -88,6 +88,7 @@ body:has(#player-game-view:not(.hidden) .rl-grid-on), #player-game-view:has(.rl-
 .rle-xb i { display: block; height: 10px; color: var(--qc-dim); line-height: 0; }
 .rle-xb i svg { transform: rotate(90deg); }
 .rlb-edit .rlb-part > .rlb-x i { display: none; }
+.rlb-edit .rlb-part > .rlb-x { font-size: var(--fs-xs); }
 #creator-view .rlb-edit .rle-t { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; padding: 14px 6px 4px; box-sizing: border-box; border: 0; border-radius: 4px; resize: none; background: var(--qc-s3); box-shadow: inset 0 0 0 2px var(--qc-accent); color: var(--qc-text); font: 400 var(--fs-sm)/1.3 var(--cs-body, inherit); text-align: center; opacity: 0; pointer-events: none; }
 #creator-view:not(.cm-on) .rlb-edit .rle-t:focus { opacity: 1; }
 /* PC: 乗せた・書いているマスの右上に「正解」 */
@@ -108,6 +109,7 @@ body:has(#player-game-view:not(.hidden) .rl-grid-on), #player-game-view:has(.rl-
 .rle-cuts button { position: absolute; top: 0; left: calc((100% + var(--rlb-gap)) * var(--k) / var(--c) - var(--rlb-gap) / 2); width: min(44px, calc(100% / var(--c))); height: 36px; transform: translateX(-50%); padding: 0; border: 0; background: none; }
 .rle-cuts button::before { content: '＋'; display: grid; place-items: center; width: 24px; height: 24px; margin: 6px auto 0; border-radius: 50%; background: var(--qc-s3); color: var(--qc-sub); font-size: var(--fs-sm); line-height: 1; }
 .rle-cuts button.on::before { content: '−'; background: var(--qc-accent-soft); color: var(--qc-accent); }
+#rle-r { font-size: var(--fs-md); line-height: 1; }
 .rle-row { display: flex; align-items: center; gap: 14px; }
 .rle-row > span:first-child { flex: none; width: 1.5em; color: var(--qc-sub); font-size: var(--fs-sm); }
 .rle-cols { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }

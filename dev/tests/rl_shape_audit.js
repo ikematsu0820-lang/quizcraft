@@ -30,7 +30,7 @@ const REF={type:'sort',rp:'rl',q:'夏の言葉といえば？',c:[],rlBoard:{b:[
 const PHOTO={type:'sort',rp:'rl',q:'夏の言葉といえば？',c:[],rlBoard:{b:[{x:2,r:1,c:1,w:['夏']},{x:3,r:1,c:1,w:['海'],s:1},{x:5,r:1,c:1,w:['山'],s:1},{x:10,r:1,c:3,w:['花火','祭り','浴衣'],s:1},{x:20,r:1,c:4,w:['セミ','プール','風鈴','宿題']}]},correct:'0:0,3:2'};
 const BIG={type:'sort',rp:'rl',q:'夏の言葉といえば？',c:[],rlBoard:{b:[{x:2,r:1,c:1,w:['夏']},{x:3,r:2,c:4,w:['海','ビーチ','サマー','太陽','砂浜','波','島','素肌']},{x:4,r:2,c:8,w:'セミ 渚 花畑 プール 岬 江ノ島 汗 陽射し 花火 サーファー 南風 水着 スイカ 灯台 日焼け 小麦色'.split(' ')},{x:20,r:1,c:4,w:['線香花火','ウォータースライダー','蚊取り線香','墓参り']},{x:30,r:1,c:3,w:['宿題','ラジオ体操','麦わら帽子'],s:1},{x:100,r:1,c:1,w:['クリスマス'],s:1}]},correct:'0:0,2:9,5:0'};
 const mon=async(p,q)=>{await p.evaluate(q=>{const V=App.Viewer;App.Ui.showView(App.Ui.views.viewerMain);V.config={mode:'normal',rpStake:'stake'};V.questions=[q];V.roomId='R';window.__fakeDb.ref('rooms/R/players').set({a:{name:'さくら',lastAnswer:'0:0',lastResult:'win',lastGain:2,rpStake:2}});V.render({step:'standby',qIndex:0});V.render({step:'reveal_q',qIndex:0});},q);await p.waitForTimeout(900);};
-for(const [t,app] of[['now',NOW],['new',NEW]])for(const [n,q] of[['hole',HOLE],['ref',REF],['photo',PHOTO],['big',BIG]])job(`mon-${t}-${n}`,async()=>{
+for(const [t,app] of[['now',NOW],['new',NEW]])for(const [n,q] of[['hole',HOLE],['ref',REF],['big',BIG]])job(`mon-${t}-${n}`,async()=>{
  let p=await open(app,1920);await mon(p,q);await shot(p,`${t}-mon-${n}`);log(t,'mon',n,await lines(p,'.rlb-stage'));await p.context().close();
  for(const w of[390,1280]){p=await open(app,w);await make(p);await p.evaluate(q=>App.Creator.renderForm('sort',q),q);await p.waitForTimeout(700);await p.evaluate(()=>window.scrollTo(0,0));await shot(p,`${t}-make-${n}-${w}`);log(t,'make',n,w,await lines(p,'#rl-board'));await p.context().close();}
  if(n!=='hole'){for(const w of[390,1280]){p=await open(app,w);await p.evaluate(q=>{document.querySelectorAll('.view').forEach(v=>v.classList.add('hidden'));document.getElementById('player-game-view').classList.remove('hidden');document.getElementById('player-quiz-area').classList.remove('hidden');roomConfig={rpStake:'stake'};App.Roulette.renderPlayer(document.getElementById('player-input-container'),q,'R','P');},q);await shot(p,`${t}-play-${n}-${w}`);log(t,'play',n,w,await lines(p,'.rlb-play'));await p.context().close();}}
@@ -47,11 +47,11 @@ for(const w of[390,375,1280])job('new'+w,async()=>{const p=await open(NEW,w),tap
  await p.locator('.rle-sheet [data-cut="2"]')[tap]();await p.locator('.rle-done')[tap]();await p.waitForTimeout(500);await shot(p,`new-cut-${w}`);log('new lines',w,await lines(p,'#rl-board'));
  for(let i=0;i<12;i++){const on=await p.evaluate(()=>{const u=document.querySelector('.rle-undo');if(u.classList.contains('is-off'))return false;u.click();return true;});await p.waitForTimeout(60);if(!on){log('undo',i,await shape(p));break;}}
  if(w<768){await p.locator('#rl-board .rle-c').nth(0).tap();await p.waitForTimeout(500);for(const x of W1){await p.keyboard.type(x);await p.keyboard.press('Enter');await p.waitForTimeout(60);}
-  if(!await p.evaluate(()=>!!document.querySelector('#pc-ov')))await p.locator('#rl-board .rle-c').nth(0).tap();await p.waitForTimeout(400);
+  await p.waitForTimeout(700);await shot(p,`new-made-${w}`);await p.locator('#rl-board .rle-c').nth(0).tap();await p.waitForTimeout(500);
   for(const k of[0,5]){await p.locator('#pc-ov [data-k]').nth(k).tap();await p.waitForTimeout(150);if(k===5)await shot(p,`new-write0-${w}`);await p.locator('#pc-ov .pc-ok').tap();await p.waitForTimeout(150);}
   await shot(p,`new-write-${w}`);await p.setViewportSize({width:SZ[w][0],height:SZ[w][1]-330});await shot(p,`new-writekb-${w}`);await p.setViewportSize({width:SZ[w][0],height:SZ[w][1]});
   await p.locator('#pc-ov [data-h="x"]').nth(1).tap();await p.waitForTimeout(700);await shot(p,`new-x-${w}`);for(const k of['4'])await p.locator(`#np-ov .np-k[data-k="${k}"]`).tap();await p.locator('#np-ov .np-ok').tap();await p.waitForTimeout(400);
-  await p.locator('#pc-ov .pc-done').tap();await p.waitForTimeout(500);
+  await p.locator('#pc-ov .pc-done').tap();await p.waitForTimeout(500);await X(2);await shot(p,`new-sheet3-${w}`);await p.locator('.rle-done').tap();await p.waitForTimeout(400);
  }else{await p.locator('#rl-board .rle-c').nth(0).click();for(const x of W1){await p.keyboard.type(x);await p.keyboard.press('Enter');}
   for(const k of[0,5]){await p.locator('#rl-board .rle-c').nth(k).hover();await p.locator('#rl-board .rle-ok').nth(k).click();}
   await p.locator('#rl-board .rle-c').nth(4).hover();await shot(p,`new-hover-${w}`);await p.locator('#rl-board .rle-c').nth(4).click();await shot(p,`new-edit-${w}`);await p.mouse.move(5,5);}
@@ -61,6 +61,11 @@ for(const w of[390,375,1280])job('new'+w,async()=>{const p=await open(NEW,w),tap
  // 言葉のある段の横を減らす
  await p.waitForTimeout(500);await X(2);await p.waitForTimeout(500);await p.locator('.rle-sheet [data-c="2"]')[tap]();await p.waitForTimeout(200);log('言葉のある段の横2',await shape(p));await p.locator('.rle-sheet [data-c="4"]')[tap]();await p.waitForTimeout(200);log('横4',await shape(p));await shot(p,`new-sheetw-${w}`);
  await p.context().close();});
+for(const w of[390,1280])job('same'+w,async()=>{const p=await open(NEW,w),tap=w<768?'tap':'click';await make(p);
+ for(let i=0;i<4;i++){}
+ await p.locator('#rl-board .rlb-line').nth(0).locator('.rle-xb').first()[tap]();await p.waitForTimeout(500);await p.locator('.rle-sheet [data-c="4"]')[tap]();for(const c of[1,2,3]){await p.locator(`.rle-sheet [data-cut="${c}"]`)[tap]();await p.waitForTimeout(80);}
+ await shot(p,`same-sheet-${w}`);await p.locator('.rle-done')[tap]();await p.waitForTimeout(400);await step(p,'rle-n',-1,3);await step(p,'rle-n',1,4);log('same',w,await shape(p),await lines(p,'#rl-board'));await shot(p,`same-board-${w}`);
+ await p.evaluate(()=>document.querySelector('.rle-undo').click());await p.waitForTimeout(100);log('undo1',await shape(p));await p.context().close();});
 // ---- もう1つの案: 盤ぜんぶ同じ縦×横
 for(const w of[390,1280])job('alt'+w,async()=>{const p=await open(NEW,w);await make(p);await p.evaluate(()=>{const E=App.RouletteEdit,C=App.Creator,st=E.state(C);const W=['夏','海','太陽','','花火','すいか','かき氷','浴衣','セミ','プール','祭り','風鈴','線香花火','宿題','ひまわり','麦わら帽子'];st.lines=[2,3,5,10].map((x,i)=>({c:4,r:1,p:[{x,n:4}],cells:W.slice(i*4,i*4+4).map((t,k)=>({t,h:i*4+k===0||i*4+k===6}))}));E.changed(C,document.getElementById('rank-bet-pick'));
   const top=document.querySelector('.rle-top'),u=top.querySelector('.rle-undo');top.innerHTML=App.ItemGrid.countHtml('縦','ax',{value:4,max:12})+'<span class="pbg-size-k pbg-size-x">×</span>'+App.ItemGrid.countHtml('横','ay',{value:4,max:10});top.appendChild(u);const s=document.createElement('style');s.textContent='.rle-xb i{display:none!important}.rlb{gap:2px!important}';document.head.appendChild(s);});await shot(p,`alt-same-${w}`);await p.context().close();});

@@ -145,14 +145,14 @@ App.RouletteEdit = {
     // 縦・横: 言葉のあるマスは消さない（入りきらない分は縦を増やす）。並んだ倍率は同じ割合のまま、割れない時は左の倍率1つに
     setSize: function (C, box, l, k, v) {
         const st = this.state(C), M = this.RL().MAX, need = Math.max(1, this.used(l));
-        if (k === 'r') { v = Math.max(1, Math.min(M.r, v), Math.ceil(need / l.c)); if (v === l.r) return; this.keep(st); l.r = v; }
+        if (k === 'r') { v = Math.max(1, Math.min(M.r, v), Math.ceil(need / l.c)); if (v === l.r) return; this.keep(st); l.r = l.want = v; }
         else {
-            const r = Math.max(l.r, Math.ceil(need / v));
+            const want = l.want || l.r, r = Math.max(want, Math.ceil(need / v)); // 言葉が入りきらずに増えた行は、横を戻すと消える
             if (v === l.c || r > M.r) return;
             this.keep(st);
             const p = l.p.map(x => ({ x: x.x, n: x.n * v / l.c }));
             l.p = p.every(x => Number.isInteger(x.n)) ? p : [{ x: l.p[0].x, n: v }];
-            l.c = v; l.r = r;
+            l.c = v; l.r = r; l.want = want;
         }
         this.pad(l);
         this.changed(C, box);
