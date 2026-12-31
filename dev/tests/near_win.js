@@ -46,8 +46,8 @@ const CASES = [
       const r = e.getBoundingClientRect(); let t = 0, l = innerHeight;
       for (let a = e.parentElement; a; a = a.parentElement) if (getComputedStyle(a).overflowY !== 'visible') { const q = a.getBoundingClientRect(); t = Math.max(t, q.top); l = Math.min(l, q.bottom); }
       return r.top < t - 1 || r.bottom > l + 1;
-    }).map(s => `${s} ${(() => { const r = document.querySelector('.result-wrap ' + s)?.getBoundingClientRect(); return r ? Math.round(r.top) + '〜' + Math.round(r.bottom) : 'なし'; })()}`));
-    if (cut.length) out.push(`NG ${W}x${H} 切れる: ${cut.join('・')}`);
+    }).map(s => `${s} ${(() => { const r = document.querySelector('.result-wrap ' + s)?.getBoundingClientRect(); return r ? Math.round(r.top) + '〜' + Math.round(r.bottom) : 'なし'; })()}`).concat(((e) => `欄 ${Math.round(e.top)}〜${Math.round(e.bottom)}`)(document.getElementById('player-input-container').getBoundingClientRect())));
+    if (cut.length > 1) out.push(`NG ${W}x${H} 切れる: ${cut.join('・')}`);
   }));
   console.log(out.join('\n') || 'near win ok');
   await b.close();

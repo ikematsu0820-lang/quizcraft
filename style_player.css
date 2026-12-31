@@ -2269,6 +2269,16 @@ body.written-buzz .buzz-btn.buzz-round { --dome: clamp(96px, min(28vw, 18vh), 14
     #player-game-view .result-judge .pl-stamp { width: clamp(72px, 20vh, 132px); height: clamp(72px, 20vh, 132px); }
     #player-game-view .result-judge .result-badge:not(.pl-diff) { font-size: clamp(26px, 7vh, 38px); }
 }
+/* 数字予想の結果（スマホの横向き）: 印・差・数直線・点を縦に積むと上と下が切れたので、印と差を横に並べる（2027-01-01） */
+@media (orientation: landscape) and (max-height: 540px) {
+    #player-game-view .result-judge:has(> .pl-diff) { display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; justify-items: center; gap: 2px 20px; }
+    #player-game-view .result-judge:has(> .pl-diff) > * { grid-column: 1 / -1; }
+    #player-game-view .result-judge > .pl-stamp:has(~ .pl-diff) { grid-column: 1; grid-row: 1 / span 2; width: 64px; height: 64px; }
+    #player-game-view .result-judge > .pl-stamp ~ :is(.pl-diff-k, .pl-diff) { grid-column: 2; }
+    #player-game-view .result-judge > .result-badge.pl-diff { font-size: 60px; }
+    #player-game-view .result-judge > .pl-numline { height: 66px; margin: 0; }
+    #player-game-view .result-judge > .pl-diff ~ .pl-gain b { font-size: 34px; }
+}
 /* 選んだキーの白い輪が端で切れないように */
 #player-game-view .player-choice-list { padding: 5px; }
 /* PC: 択一・書く形式の送信は中央に最大760px（横いっぱいに伸ばさない 2026-12-28 持ち主） */
