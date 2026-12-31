@@ -1373,7 +1373,7 @@ window.App.Dashboard = {
         if (!k) { try { k = localStorage.getItem('qc_set_sort'); } catch (e) { } }
         return this.SORTS.some(s => s[0] === k) ? k : 'new';
     },
-    // 一覧の上の右端に「並び順 新しい順」— タップで選ぶ（2セット以上ある時だけ）。その右に「選ぶ」⇄「やめる」（set_pick.js）
+    // 一覧の上の右端に「並び順 新しい順」— タップで選ぶ（2セット以上ある時だけ）。その右に「選択」⇄「やめる」（set_pick.js）
     _sortBar: function (count) {
         let bar = document.getElementById('dash-sort');
         if (!bar) {
@@ -1387,7 +1387,7 @@ window.App.Dashboard = {
         bar.hidden = count < 2 && !canPick;
         const key = this._sortKey();
         const label = this.SORTS.find(s => s[0] === key)[1];
-        bar.innerHTML = `${picking ? '<span class="sp-n"></span>' : ''}<button type="button" class="ds-order"${count < 2 ? ' hidden' : ''}>並び順<b>${label}</b>${window.App.Icons.svg('chevron', 14)}</button>${canPick ? `<button type="button" class="sp-pick">${picking ? 'やめる' : '選ぶ'}</button>` : ''}`;
+        bar.innerHTML = `${picking ? '<span class="sp-n"></span>' : ''}<button type="button" class="ds-order"${count < 2 ? ' hidden' : ''}>並び順<b>${label}</b>${window.App.Icons.svg('chevron', 14)}</button>${canPick ? `<button type="button" class="sp-pick">${window.App.SetSend.pickWord(picking)}</button>` : ''}`;
         if (canPick) bar.querySelector('.sp-pick').onclick = () => P.toggle();
         bar.querySelector('.ds-order').onclick = async () => {
             const v = await window.App.Dialog.choose('', [
