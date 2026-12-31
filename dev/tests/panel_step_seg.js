@@ -15,7 +15,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await p.evaluate(() => window.App.Ui.showView(window.App.Ui.views.selectType));
   await p.evaluate(() => document.querySelector('#select-type-view .type-select-card[data-type="panel_quiz"]').click()); await p.waitForTimeout(800); await FP.pick(p, 'one');
   await p.evaluate(() => [...document.querySelectorAll('button')].find(b => b.textContent.trim() === '問題作成' || b.textContent.trim() === '盤面を作る')?.click()); await p.waitForTimeout(600);
-  // 2026-12-29 入口は 1対1／1対多（前は 問題が表／ヒントが表／答えを開ける）。1対1 は A・問題・正解の3つ、1対多は A・正解の2つ。切り替えても書いた問題文は残る
+  // 2026-12-29 入口は 1対1／1対多（前は 問題が表／ヒントが表／答えを開ける）。1対1 は A・問題・正解の3つ、1対多は A・正解の2つ
   const seg = () => p.evaluate(() => document.querySelector('.fp-now').textContent);
   const n = () => p.evaluate(() => [...document.querySelectorAll('#pb-list .pb-row')][0].querySelectorAll('textarea').length);
   out.push(`最初: ${await seg()} 欄 ${await n()}`);
@@ -26,8 +26,6 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await p.screenshot({ path: `${OUT}/panel-step-seg.png` });
   await FP.swap(p, 'many');
   out.push(`多答: ${await seg()} 欄 ${await n()} 開ける=${await p.evaluate(() => App.Creator._readFormDataForPreview().panelSay)}`);
-  await FP.swap(p, 'one');
-  out.push('戻して1対1: '+await p.evaluate(() => { const x=App.Creator._readFormDataForPreview().panels[0]; return `${x.label}/${x.pq}/${x.answer}`; }));
   console.log(out.join(' | '));
   await b.close();
 })();

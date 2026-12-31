@@ -53,7 +53,7 @@ const seed = () => {
     });
     const keysOf = (o, ks) => Object.keys(o).filter(x => ks.some(k => x.endsWith('/' + k) || x.endsWith('_' + k)) && !x.startsWith('saved_programs'));
     const same = (x, y, but = []) => { const ks = new Set([...Object.keys(x), ...Object.keys(y)]); return [...ks].filter(k => x[k] !== y[k] && !but.some(s => k.startsWith(s))).join(','); };
-    const text = (s) => E((s) => { const x = [...document.querySelectorAll(s)].filter(e => e.offsetParent && !e.closest('.sh-out')).pop(); return x ? x.innerText.replace(/\s*\n\s*/g, ' / ') : ''; }, s);
+    const text = (s) => E((s) => { const x = [...document.querySelectorAll(s)].filter(e => e.getClientRects().length && !e.closest('.sh-out')).pop(); return x ? x.innerText.replace(/\s*\n\s*/g, ' / ') : ''; }, s);
     const tap = async (l) => { ok(`「${l}」がある`, await E((l) => { const x = [...document.querySelectorAll('button')].filter(x => x.offsetParent && !x.closest('.sh-out') && x.textContent.trim() === l).pop(); if (x) x.click(); return !!x; }, l)); await W8(450); };
     const rows = () => E(() => [...document.querySelectorAll('#dash-set-list :is(.df-name, .item-title)')].map(e => e.textContent).join(','));
     const title = () => text('#saved-items-view .view-header h3');
@@ -65,8 +65,9 @@ const seed = () => {
     const before = await all();
     await shot('1-フォルダの中');
     await tap('フォルダを削除');
-    ok('確かめの文', await text('.qd-box') === `「${F}」を削除 / 中のフォルダ1つ・3セットも消えます / 公開中の1セットは「みんなのセット」からも消えます / フォルダと3セットを削除 / フォルダだけ削除（セットは残す） / やめる`, await text('.qd-box'));
+    ok('確かめの文', await text('.qd-box') === `「${F}」を削除 / 中のフォルダ1つ・3セットも消えます / 「みんなのセット」からも1セット消えます / フォルダと3セットを削除 / フォルダだけ削除（セットは残す） / やめる`, await text('.qd-box'));
     ok('ボタンの字が切れない', await E(() => [...document.querySelectorAll('.qd-box *')].every(e => e.scrollWidth <= e.clientWidth + 1 || getComputedStyle(e).display === 'inline')));
+    ok('確かめの文が途中で折れない', await E(() => { const m = document.querySelector('.qd-msg'); return Math.round(m.getBoundingClientRect().height / parseFloat(getComputedStyle(m).lineHeight)) === 2; }));
     await shot('2-確かめ');
     await tap('やめる');
     ok('やめる: 何も変わらない', !same(before, await all()), same(before, await all()));
@@ -79,7 +80,7 @@ const seed = () => {
     ok('ほかは前のまま', !same(before, now, keysOf(before, IN)), same(before, now, keysOf(before, IN)));
     ok('1回の書き込み', await E(() => __fakeDbLog.length === 1 && __fakeDbLog[0].keys.length === 8), await E(() => JSON.stringify(__fakeDbLog)));
     ok('1つ上へ', await title() === '保存したセット' && await rows() === '2026年年末クイズ用2,練習,フォルダなし,一番上の公開中,年末の番組', `${await title()} ${await rows()}`);
-    ok('帯', await text('#sv-undo') === '3セットを削除 / 元に戻す' || await text('#sv-undo') === '3セットを削除 元に戻す' || /^3セットを削除/.test(await text('#sv-undo')), await text('#sv-undo'));
+    ok('帯', /^3セットを削除.*元に戻す$/.test(await text('#sv-undo')), await text('#sv-undo'));
     await shot('3-消した後');
     await undo(); now = await all();
     ok('元に戻す: 遊ばれた回数のほかは前のまま', !same(before, now, ['public_sets_meta/U1_a']) && !!now['public_sets_meta/U1_a'], same(before, now));
@@ -137,7 +138,7 @@ const seed = () => {
 
     // 1つずつ: 公開中はメニューからでもずらしてでも確かめ、消える場所はフォルダごとと同じ。フォルダの最後の1つを消すと1つ上へ、戻すと元の所へ
     await start(); E(() => { App.Dashboard.delWithUndo('saved_sets', 'g'); }); await W8(450);
-    ok('公開中の1つ', await text('.qd-msg') === '本当に削除しますか？ / 公開中・「みんなのセット」からも消えます', await text('.qd-msg'));
+    ok('公開中の1つ', await text('.qd-msg') === '本当に削除しますか？ / 「みんなのセット」からも消えます', await text('.qd-msg'));
     await tap('削除する'); now = await all();
     ok('公開中の1つ: どこにも残らない', !keysOf(now, ['g']).length && !same(before, now, keysOf(before, ['g'])), keysOf(now, ['g']).join());
     await undo(); ok('公開中の1つ: 戻る', !same(before, await all(), ['public_sets_meta/U1_g']));

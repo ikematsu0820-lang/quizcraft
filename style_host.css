@@ -6025,7 +6025,7 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
 
 /* 保存したセットのフォルダ（host_core.js runFilter・_folderHead）— 一番上にフォルダの行、押すと中に入る */
 #saved-items-view .dash-sec { padding: 16px 4px 6px; color: #8b8b95; font-size: var(--fs-sm); }
-#saved-items-view .dash-folder { display: flex; flex: none; box-sizing: border-box; width: 100%; padding: 14px 4px; border-bottom: 1px solid #1f1f25; cursor: pointer; }
+#saved-items-view .dash-folder { display: flex; flex: none; box-sizing: border-box; width: 100%; padding: 14px 4px; border-bottom: 1px solid #1f1f25; border-radius: var(--r-ctl, 8px); cursor: pointer; }
 #saved-items-view .dash-folder .item-slide { gap: 12px; padding: 0; background: none; border: none; color: #fff; font: inherit; font-size: var(--fs-md); text-align: left; cursor: pointer; }
 #saved-items-view .dash-folder:active { background: #16161a; }
 #saved-items-view .dash-folder svg:first-child { flex: 0 0 auto; color: #c9a24a; }
