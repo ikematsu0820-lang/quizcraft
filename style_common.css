@@ -104,23 +104,34 @@ body {
     overflow-x: hidden;
 }
 
-/* 一覧の画面（メニュー・形式選び・保存したセット・みんなのセット・サウンド編集）: 下へスクロールしても上の見出しを残す（2026-12-23 持ち主）
- *   - 高さは見えている高さ（iPhone の Safari の 100vh はバーが隠れた時の高さで、中身が短くても画面全体が動き、見出しもつられて動いた）
- *   - 見出しの sticky が効くように、画面と body をスクロールの箱にしない（横のはみ出しは html の overflow-x で切れる）
- *   - overflow: clip は使わない。iPhone でスクロールした所が二重に描かれた（2026-12-25 持ち主の録画・作る画面）
- *   作る画面・司会者の画面・解答者の画面は前のまま */
-:is(#host-main-menu-view, #select-type-view, #saved-items-view, #public-sets-view, #sound-library-view) { min-height: 100dvh; overflow-x: visible; }
-body:has(> :is(#host-main-menu-view, #select-type-view, #saved-items-view, #public-sets-view, #sound-library-view):not(.hidden)) { overflow: visible; }
-:is(#host-main-menu-view, #select-type-view, #saved-items-view, #public-sets-view, #sound-library-view) > .view-header {
-    position: sticky; top: 0; z-index: 20;
-    background: var(--bg-main, #050505);
-}
-
 /* Mobile-friendly width: limit to typical smartphone width (390px) for all non‑monitor views */
 @media (max-width: 600px) {
     .view:not(.monitor-view) {
         max-width: 390px;
     }
+}
+
+/* 一覧の5つの画面（メニュー・新しいセット・保存したセット・みんなのセット・サウンド編集）: 見出しは画面の上に固定し、下の中身（.view-body）だけを動かす
+ *   （2026-12-31 持ち主の録画「どうして上側がかくかくしないの？」→「5つの画面を直して」）
+ *   - 画面そのものは見えている所にぴったり張り、ページは動かさない。前は position: sticky で、上の余白の15pxだけ見出しも動いてから止まった
+ *   - 中身が収まる時は動かない。前は使っていない下の帯のための余白（110px）が付いていて、収まるのに35px動いた
+ *   - 端のはね返りは中身だけに出る（見出しは動かない。2026-12-23 持ち主）
+ *   作る画面・司会者の画面・解答者の画面は前のまま。見張りは dev/tests/fixed_heading.js */
+.view.view-fixed {
+    --view-pad: max(var(--qc-gutter), calc((100% - var(--qc-col)) / 2)); /* 広い画面では1列の幅。左右の余白で真ん中へ寄せ、スクロールの帯は画面の端に */
+    --view-d: flex; /* 離れる時の動き（style_app.css .qc-leave）の間も同じ並び */
+    position: fixed; inset: 0; display: flex; flex-direction: column;
+    max-width: none; min-height: 0; padding: 15px 0 0; border: none; overflow: hidden;
+}
+.view-fixed > .view-header { flex: none; }
+.view-fixed > .view-body {
+    flex: 1 1 auto; min-height: 0; width: auto; max-width: none; margin: 0;
+    padding: 16px var(--view-pad) max(20px, env(safe-area-inset-bottom, 0px));
+    overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; outline: none;
+}
+/* マウスのある画面: スクロールの帯（10px）の場所をいつも空け、その分だけ右の余白を減らす（見出しと右の端がずれない・長さで横に動かない） */
+@media (hover: hover) and (pointer: fine) {
+    .view-fixed > .view-body { scrollbar-gutter: stable; padding-right: calc(var(--view-pad) - 10px); }
 }
 
 
@@ -132,7 +143,6 @@ body:has(> :is(#host-main-menu-view, #select-type-view, #saved-items-view, #publ
 .landing-view,
 .login-form-area,
 .panel-section,
-.dashboard-list-area,
 .modal-content {
     background: var(--bg-glass);
     backdrop-filter: blur(14px);
