@@ -1,0 +1,3 @@
+ERR 1280 mans: esc で閉じない
+ERR 1280 tp-host: esc で閉じない
+popup host NG 16

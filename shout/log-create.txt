@@ -1,0 +1,5 @@
+ERR 390 merge: out で閉じない
+ERR 390 send: out で閉じない
+ERR 1280 merge: out で閉じない
+ERR 1280 send: out で閉じない
+popup create NG 15

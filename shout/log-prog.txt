@@ -1,0 +1,3 @@
+ERR 390 prog-set: drag で閉じない
+ERR 1280 prog-sel: out で閉じない
+popup prog NG 10
