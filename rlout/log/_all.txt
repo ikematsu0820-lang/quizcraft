@@ -1,0 +1,8 @@
+exit 0 SEED=7 node dev/tests/rl_shape.js
+exit 0 SEED=99 node dev/tests/rl_shape.js
+exit 0 node dev/tests/rl_shape.js
+exit 0 CASE=game node dev/tests/popup_motion.js
+exit 0 node dev/tests/form_pick.js
+exit 0 node dev/tests/hover_guard.js
+exit 0 node dev/tests/no_correct.js
+exit 0 node dev/tests/scene_match.js
