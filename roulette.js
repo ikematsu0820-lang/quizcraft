@@ -127,7 +127,7 @@ App.Roulette = {
         const b = this.board(conf), g = this.groupOf(b, ans);
         if (!g || !b.items.length) return null;
         const cap = App.RankPick ? App.RankPick.capOf(q) : 100; // 競馬と同じ上限。問題ごとに選べる（2026-12-28）
-        return Math.min(cap, Math.max(1.1, Math.floor(b.items.length / g.of.length * 10) / 10));
+        return Math.min(cap, Math.max(App.RankPick ? App.RankPick.AUTO_MIN : 1.1, Math.floor(b.items.length / g.of.length * 10) / 10));
     },
     // 決まった点
     pts: function (conf, ans) {
@@ -309,7 +309,7 @@ App.Roulette = {
             }; });
             RP.showStake(stk, st.v);
             const x = st.pick && stake ? this.odds(rc, st.pick, q) : null;
-            stk.querySelector('.rp-stake-x').textContent = RP.stakeText(st.v, x);
+            stk.querySelector('.rp-stake-x').textContent = RP.stakeText(st.v, x, st.have);
             wrap.hidden = st.done; stk.hidden = !stake || st.done; row.hidden = st.done;
             box.classList.toggle('rp-done', st.done);
             const ok = !!st.pick && !st.done;
@@ -346,7 +346,7 @@ App.Roulette = {
             if (seq !== viewer._renderSeq) { ref.off('value', cb); return; }
             const list = Object.values(snap.val() || {}).filter(p => p && p.name && p.lastAnswer)
                 .map(p => ({ name: p.name, a: this.parse(p.lastAnswer), ans: this.ansText(conf, p.lastAnswer), win: p.lastResult === 'win' }));
-            const gainOf = (p) => { const x = Object.values(snap.val() || {}).find(y => y && y.name === p.name); return x && x.lastResult === 'win' && Number(x.lastGain) > 0 ? `+${x.lastGain}` : ''; };
+            const gainOf = (p) => { const x = Object.values(snap.val() || {}).find(y => y && y.name === p.name); return x && x.lastResult === 'win' && x.lastGain != null ? App.RankPick.signed(Number(x.lastGain)) : ''; };
             container.style.flexDirection = 'column'; container.style.justifyContent = 'center'; container.style.alignItems = 'center';
             container.innerHTML = `<div class="vr-rl">
                 <div class="vr-chain">${chain.map((c, i) => `<div class="vr-step" style="animation-delay:${first ? i * 1.2 : 0}s"><small>${esc(c.tier)}</small><b>${esc(c.name)}</b></div>`).join('<i class="vr-sep">›</i>')}</div>

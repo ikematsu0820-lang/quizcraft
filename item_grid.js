@@ -64,8 +64,10 @@ App.ItemGrid = {
 
     mount: function (C) {
         document.querySelectorAll('#ig-wrap').forEach(el => el.remove());
-        const k = this.kind(C);
         const box = document.getElementById('creator-form-container');
+        // 競馬は縦×横の代わりに頭数（2026-12-31 持ち主）。モニターの列は頭数から決まる（host_core.js StageCols）
+        if (box && C && C.currentType === 'sort' && C.rankPick === 'bet') { window.App.RankPick.mountHeads(C, box); return; }
+        const k = this.kind(C);
         if (!k || !box) return;
         const wrap = document.createElement('div');
         wrap.id = 'ig-wrap';

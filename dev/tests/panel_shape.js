@@ -142,7 +142,7 @@ const bad = [];
     ['択一4 選択肢の画像', { type: 'choice', c: C(4), cImg: [img, img, img, img], correct: [0] }, '1x4'], ['択一4 横3', { type: 'choice', c: C(4), correct: [0], design: { gridRows: 2, gridCols: 3 } }, '2x3'],
     ['並べ替え5', { type: 'sort', c: C(5), correct: ord(5) }, '5x1'], ['競馬8', { type: 'sort', rp: 'bet', c: C(8), correct: 'ABC' }, '4x2'], ['競馬14', { type: 'sort', rp: 'bet', c: C(14), correct: 'ABC' }, '5x3']]) {
     await p.evaluate((q) => { App.State.currentShowId = 'S'; App.Ui.showView(App.Ui.views.creator); App.Creator.loadSet('k' + Math.random(), { title: 't', config: { mode: 'normal' }, questions: [{ q: 'お題は？', ...q }] }); App.Creator.edit(0); }, q); await p.waitForTimeout(900);
-    const v = await p.evaluate(() => ['rows', 'cols'].map(k => (document.getElementById(`ig-${k}`) || {}).value).join('x')); is(v, want, `${t} 数字`);
+    const v = await p.evaluate(() => (document.getElementById('rp-heads') || {}).value || ['rows', 'cols'].map(k => (document.getElementById(`ig-${k}`) || {}).value).join('x')); is(v, q.rp ? String(q.c.length) : want, `${t} 数字`); // 競馬は縦×横の代わりに頭数（keiba_heads）
     let m = null; for (let i = 0; i < 12; i++) { m = await mini(p); if (m && m.c === Number(want.split('x')[1])) break; await p.waitForTimeout(250); }
     is(m && m.c, Number(want.split('x')[1]), `${t} モニターの列`);
     if (t === '択一4') {
