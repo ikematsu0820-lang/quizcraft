@@ -417,6 +417,9 @@ App.Trial = {
                 // 「あなた」が先に押して答える側を試せるよう、仮の参加者は少し待ってから押す
                 const wait = 5500 + Math.random() * 4000 + i * 900;
                 this._botTimers.push(setTimeout(() => this.botBuzz(b), wait));
+            } else if (mode === 'normal' && window.App.RuleEngine.grabOn(conf, q)) {
+                this._done[key] = true;
+                this.botGrab(b, st.qIndex, new Set());
             } else if (mode === 'normal') {
                 this._done[key] = true;
                 // 流れる2択は、最後の言葉が出てから（先に全部分けると、流れ終わる前に締め切られる）
@@ -435,16 +438,38 @@ App.Trial = {
         const now = Date.now();
         this.db.ref(`rooms/${this.id}/players/${b.id}`).update({ buzzTime: now, buzzPressAt: now });
     },
+    // 流れる4択の早い者勝ち: カードが出るたびに、少し見てから取るかを決める（正解はだいたい取り、誤答もたまに取る）
+    botGrab: function (b, qi, seen) {
+        if (!this.db || !this.bots) return;
+        const room = (this.store.root.rooms || {})[this.id] || {}, st = room.status || {}, me = (room.players || {})[b.id], q = this.liveQ(null);
+        if (!me || st.qIndex !== qi || st.step !== 'reveal_q' || !q) return;
+        const F = window.App.Flow, pos = F.position(st, q, Date.now());
+        if (pos.i >= 0 && !seen.has(pos.i) && !F.tookBy(st, q, pos.i)) {
+            seen.add(pos.i);
+            const ok = window.App.RuleEngine.flowCorrects(q).includes(pos.i), fix = window.__botRight;
+            const ms = (Number(((st.timer || {}).flow || {}).ms) || 3000) * (0.5 + Math.random() * 0.45); // 「あなた」が先に取れるように、後の半分で
+            if (typeof fix === 'boolean' ? ok === fix : Math.random() < (ok ? 0.6 : 0.12)) this._botTimers.push(setTimeout(() => {
+                const now = ((this.store.root.rooms || {})[this.id] || {}).status || {};
+                if (now.step !== 'reveal_q' || now.qIndex !== qi || F.position(now, q, Date.now()).i !== pos.i || F.tookBy(now, q, pos.i)) return;
+                this.db.ref(`rooms/${this.id}/players/${b.id}/ngPick`).set({ q: qi, i: pos.i, t: Date.now(), at: Date.now() });
+            }, ms));
+        }
+        this._botTimers.push(setTimeout(() => this.botGrab(b, qi, seen), 200));
+    },
+    // 司会者が実際に出した問題（項目を混ぜたあと）
+    liveQ: function (q) {
+        try {
+            const W = this.ov && this.ov.querySelector('.tr-f-host')?.contentWindow;
+            const st = ((this.store.root.rooms || {})[this.id] || {}).status || {};
+            return (W && W.App && W.App.Data && (W.App.Data.studioQuestions || [])[st.qIndex || 0]) || q;
+        } catch (e) { return q; }
+    },
     botAnswer: function (b, q) {
         if (!this.db || !this.bots) return;
         const st = (this.store.root.rooms || {})[this.id]?.status || {};
         if (!['reveal_q', 'answering'].includes(st.step)) return;
-        // 司会者が実際に出した問題（項目を混ぜたあと）で答える — 前は混ぜる前の問題で答え、正しい順でも不正解になっていた
-        try {
-            const W = this.ov && this.ov.querySelector('.tr-f-host')?.contentWindow;
-            const live = W && W.App && W.App.Data && (W.App.Data.studioQuestions || [])[st.qIndex || 0];
-            if (live) q = live;
-        } catch (e) { /* noop */ }
+        // 混ぜたあとの問題で答える — 前は混ぜる前の問題で答え、正しい順でも不正解になっていた
+        q = this.liveQ(q);
         const right = typeof window.__botRight === 'boolean' ? window.__botRight : Math.random() < 0.5; // 試験では正誤を決められる
         const t = String(q.type || '');
         let ans = null;
@@ -454,7 +479,7 @@ App.Trial = {
         } else if (t === 'choice' && Array.isArray(q.c)) {
             const corr = (Array.isArray(q.correct) ? q.correct : [q.correct]).map(Number).filter(n => !isNaN(n));
             const n = q.c.length;
-            if (q.multiCorrect) ans = right ? corr : [Math.floor(Math.random() * n)];
+            if (q.multiCorrect && !window.App.RuleEngine.flowKind(this.conf, q)) ans = right ? corr : [Math.floor(Math.random() * n)];
             else { const wrong = [...Array(n).keys()].filter(x => !corr.includes(x)); ans = right || !wrong.length ? corr[0] : wrong[Math.floor(Math.random() * wrong.length)]; }
         } else if (q.rp === 'rl' && window.App.Roulette) {
             ans = window.App.Roulette.sample((window.App.Data && window.App.Data.currentConfig) || {}, q, right, Math.floor(Math.random() * 97));

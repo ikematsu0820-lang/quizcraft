@@ -329,7 +329,7 @@ App.PlayStyle = {
         if (conf.slideshow) {
             const k = RE.slideKind(conf, ctx.firstType === 'choice' ? 'choice' : ctx.firstType);
             const name = ((this.SLIDE_KINDS.find(x => x[0] === k)) || [])[1] || who;
-            return k === 'relay' ? `${name}・1人${Number(conf.answerSec) || 10}秒` : RE.FLOW_SEC[k] ? `${name}・${RE.flowSec(conf)}秒ごと`
+            return k === 'relay' ? `${name}・1人${Number(conf.answerSec) || 10}秒` : RE.FLOW_SEC[k] ? `${name}${k === 'pick' && conf.flowBy === 'grab' ? '・早い者勝ち' : ''}・${RE.flowSec(conf)}秒ごと`
                 : `${name}・${ctx.mode === 'turn' ? '順番' : '全員'}・1問${parseFloat(conf.timeLimitSeconds) || 10}秒`;
         }
         const by = (RE.HOW[ctx.answerBy] || {}).label || '';

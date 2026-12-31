@@ -24,6 +24,7 @@ App.RuleCard = {
         const gain = [], other = [], more = [];
         const isPanel = !!q.panel, isDobon = q.type === 'choice' && (q.mode === 'dobon' || q.mode === 'multi' || q.multi), isCount = q.type === 'numgame';
         const race = c.gameType === 'timerace', terr = c.gameType === 'territory', host = c.scoreType === 'host' && !race;
+        const grab = RE.grabOn(c, q);
         const near = RE.isNear(c, q), solo = c.mode === 'solo';
         const S = window.App.Studio, L = solo && S && S.ladderOf ? S.ladderOf(c) : null;
         const st = c.scoreType || 'uniform';
@@ -110,7 +111,7 @@ App.RuleCard = {
                 t.forEach((_, i) => other.push([`誤答 ${i + 1}位`, down(RE.rankLoss(c, i))]));
                 other.push([`誤答 ${t.length + 1}位から`, down(RE.rankLoss(c, t.length))]);
             } else other.push(['誤答', down(RE.wrongLoss(c, q))]);
-            if (ctx.mode === 'normal' && c.gameType !== 'survival' && (RE.hasRankLoss(c) || RE.wrongLoss(c, q) > 0)) other.push(['無解答', c.noAnswerLoss === 'same' ? (RE.hasRankLoss(c) ? down(RE.noAnswerLoss(c, q)) : down(RE.wrongLoss(c, q))) : '0点']);
+            if (ctx.mode === 'normal' && !grab && c.gameType !== 'survival' && (RE.hasRankLoss(c) || RE.wrongLoss(c, q) > 0)) other.push(['無解答', c.noAnswerLoss === 'same' ? (RE.hasRankLoss(c) ? down(RE.noAnswerLoss(c, q)) : down(RE.wrongLoss(c, q))) : '0点']);
         }
 
         // ---- ボーナス ----
@@ -194,7 +195,7 @@ App.RuleCard = {
         const RE = window.App.RuleEngine, out = [];
         const add = (n, v) => { if (v) out.push([n, v]); };
         const mode = c.mode || 'normal';
-        const who = k.solo ? 'ソロ挑戦' : q.rp ? (c.rpHbTurn === 'turn' && q.rp === 'hb' ? '順番' : '一斉') : (RE.WHO[mode] || {}).label;
+        const who = RE.grabOn(c, q) ? '早い者勝ち' : k.solo ? 'ソロ挑戦' : q.rp ? (c.rpHbTurn === 'turn' && q.rp === 'hb' ? '順番' : '一斉') : (RE.WHO[mode] || {}).label;
         const how = k.isDobon || k.isCount || q.rp || k.near ? '' : k.isPanel ? (ctx.panelWrite ? '手書き' : '口頭') : (RE.HOW[ctx.answerBy] || {}).label;
         add('解答', [who, how].filter(Boolean).join('・'));
         if (mode === 'turn' && c.turnFirst === 'low') add('最初の人', '点の低い人から');
@@ -256,6 +257,7 @@ App.RuleCard = {
         if (c.slideshow && RE.flowKind(c, q)) {
             if (RE.flowLead(c)) add('読む時間', `${RE.flowLead(c)}秒`);
             add('流れる間隔', `${RE.flowSec(c)}秒ごと`);
+            if (RE.flowHide(c)) add('残り枚数', '？');
         } else if (c.timeLimitEnabled === 'on') {
             const sec = parseFloat(c.timeLimitSeconds) || 0, one = c.timerKind === 'personal' && ['buzz', 'turn', 'nominate'].includes(mode);
             if (sec > 0) add(c.timerKind === 'pool' ? '全体' : one ? '持ち時間' : '問題の時間', `${sec}秒`);
@@ -279,7 +281,7 @@ App.RuleCard = {
         const d = this.build(c, qs, q);
         const row = (n) => (d.rules.find(r => r[0] === n) || [])[1];
         const who = String(row('解答') || '').split('・')[0];
-        const icon = { 早押し: 'bolt', 一斉: 'users', 順番: 'refresh' }[who] || 'user';
+        const icon = { 早押し: 'bolt', 早い者勝ち: 'bolt', 一斉: 'users', 順番: 'refresh' }[who] || 'user';
         const g = d.gain, sc = q.rp ? (window.App.RankPick.stakeOn(c, q) ? ['hash', '持ち点を賭ける'] : null) : c.gameType === 'timerace' || q.panel ? (c.scoreType === 'host' ? this.SCORE.host : null) : this.SCORE[c.scoreType];
         const how = sc || (q.panel && g.length > 1 ? ['correct', 'マスの点'] : g.length ? ['correct', `${g[0][0]}${g[0][1]}`] : null);
         const win = { survival: ['wrong', 'サバイバル'], winthrough: ['flag', '勝ち抜け'], timerace: ['watch', 'タイムレース'], territory: ['grid', '陣取り'] }[c.gameType] || ['trophy', '得点制'];

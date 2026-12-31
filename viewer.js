@@ -393,7 +393,7 @@ window.App.Viewer = {
         let name = null;
         if (st.judgeCue && st.judgeCue.at && (!prev.judgeCue || prev.judgeCue.at !== st.judgeCue.at)) name = st.judgeCue.ok ? 'seCorrect' : 'seWrong';
         else if (mode === 'buzz' && st.currentAnswerer && st.currentAnswerer !== prev.currentAnswerer) name = 'seBuzz';
-        else if (mode === 'normal' && st.step === 'reveal_correct' && prev.step !== 'reveal_correct') name = 'seCorrect';
+        else if (mode === 'normal' && st.step === 'reveal_correct' && prev.step !== 'reveal_correct' && !(st.takenChoices && window.App.RuleEngine.grabOn(this.config, (this.questions || [])[st.qIndex]))) name = 'seCorrect'; // 早い者勝ちは、取った時に鳴っている
         else if (st.step === 'final_ranking' && typeof st.finalTop === 'number' && st.finalTop) {
             const rev = st.finalReveal || 0;
             const prevRev = prev.step === 'final_ranking' ? (prev.finalReveal || 0) : -1;
@@ -667,7 +667,7 @@ window.App.Viewer = {
         const RE = window.App.RuleEngine;
         const kind = window.App.Flow && RE ? RE.flowKind(this.config || {}, q) : null;
         if (!kind) return false;
-        window.App.Flow.mountMonitor(mainText, q, st, kind, () => Date.now() + (this._serverOffset || 0));
+        window.App.Flow.mountMonitor(mainText, q, st, kind, () => Date.now() + (this._serverOffset || 0), this.config || {});
         return true;
     },
 

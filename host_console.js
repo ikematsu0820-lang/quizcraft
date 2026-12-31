@@ -453,7 +453,7 @@ App.HostConsole = {
         this._statusCb = (snap) => { this._status = snap.val(); this.updatePlace && this.updatePlace(); this.syncPts(); };
         window.db.ref(`rooms/${room}/status`).on('value', this._statusCb);
     },
-    STUDIO_KEYS: ['_survivalCounted', '_survivalOutQ', '_clearedCount', 'buzzWinner', 'turnIndex', 'turnAdvancedThisQ', '_qWinners', '_qTries', '_wbWinners', 'revealedMultiIndices', '_nominatedId', '_turnTried', '_pclock', '_correctShown', '_answersOpened', '_poolRemaining', 'soloState', '_deskSelected', '_pb', '_hist', '_noteShownQ'],
+    STUDIO_KEYS: ['_survivalCounted', '_survivalOutQ', '_clearedCount', 'buzzWinner', 'turnIndex', 'turnAdvancedThisQ', '_qWinners', '_qTries', '_grabTakes', '_wbWinners', 'revealedMultiIndices', '_nominatedId', '_turnTried', '_pclock', '_correctShown', '_answersOpened', '_poolRemaining', 'soloState', '_deskSelected', '_pb', '_hist', '_noteShownQ'],
     snapshot: function (label) {
         const S = this.S();
         if (!S || !this.room()) return;
@@ -530,6 +530,7 @@ App.HostConsole = {
                 if (S._timer && h.timerRemain !== null) {
                     S._timer.remainMs = h.timerRemain;
                     S._timer.startLocal = Date.now();
+                    if (window.App.Flow.Grab.won(S)) S._timer.running = false; // 早い者勝ちで取られた後 — 流れは止めたまま
                     S._writeTimer(); S._armTimer();
                 }
                 // 早押しの解答者・順番の人の時計を、控えた時点の人で始め直す

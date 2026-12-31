@@ -28,6 +28,8 @@ App.Scenes = {
     },
     // 流れる2択 — 言葉ごとの答えは正解の画面で点と一緒に見せるので、解答だけの画面をはさまない
     isTwo: function (q, conf) { return App.RuleEngine.flowKind(conf, q) === 'two'; },
+    // 流れる4択の早い者勝ち — だれが何を取ったかは流れている間に見せているので、解答だけの画面をはさまない
+    isGrab: function (q, conf) { return App.RuleEngine.grabOn(conf, q); },
     // スライドショーの「正解の発表: なし」— 1問ずつの一問一答（ノンストップ）だけ
     noReveal: function (q, conf) {
         const c = conf || {};
@@ -35,7 +37,7 @@ App.Scenes = {
     },
     // 出さない場面の印をそろえた問題（正解の発表なしは、第◯問を最初の1回だけ残して、解答・正解をはさまない）
     marked: function (q, conf, i) {
-        if (this.isTwo(q, conf)) return { ...q, isResHidden: true };
+        if (this.isTwo(q, conf) || this.isGrab(q, conf)) return { ...q, isResHidden: true };
         return this.noReveal(q, conf) ? { ...q, isQNumHidden: q.isQNumHidden || i > 0, isAnsHidden: true, isResHidden: true } : q;
     },
     // 正解者の名前だけの画面をはさまない問題（早押し・順番・指名で、答えが文字か択一・並べ替えの物。正解の帯に正解者と獲得点 2026-12-23 持ち主）
@@ -110,6 +112,8 @@ App.Scenes = {
         answerer: (p) => ({ currentAnswerer: p ? p.id : null, currentAnswererName: p ? p.name : null }),
         // 早押しで押した人。ids … 押した順
         buzzed: (p, ids) => ({ currentAnswerer: p.id, currentAnswererName: p.name, isBuzzActive: false, buzzOrder: ids }),
+        // 流れる4択の早い者勝ちで取られたカード（取られた順）[{ k 番号, name }]
+        taken: (l) => ({ takenChoices: l.map(x => x.k), takenBy: Object.fromEntries(l.map(x => [x.k, x.name])) }),
         // 自動の判定（autoJudge）の後。wins … 早い順（または点の多い順）[{ name, ms, out }]、payout … 予想の倍率 [{k,x}]
         judged: (wins, payout) => ({ speedRanking: wins.slice(0, 10).map((w, i) => ({ name: w.name || '---', ms: w.ms ?? null, rank: w.rank || i + 1, out: w.out || null })), rpPayout: payout && payout.length ? payout : null }),
         // ready … 準備画面（参加の QR なし）。無ければ参加の画面 — 決めるのは司会者の端末だけ（host_studio.js _ready）
@@ -271,12 +275,12 @@ App.Scenes = {
         },
     },
 
-    // 流れる問題の時計（問題を読む時間＋項目の数×間隔。4択の最後の項目は1秒長く見せる — テスター69。2択は言葉ごとに同じ秒）。流れない問題は null
+    // 流れる問題の時計（問題を読む時間＋項目の数×間隔。4択の最後の項目は1秒長く見せる — テスター69。残り枚数を隠す時と2択は、どれも同じ秒）。流れない問題は null
     flowTimer: function (q, conf) {
         const RE = App.RuleEngine, kind = RE.flowKind(conf || {}, q);
         if (!kind) return null;
         const flow = { kind, n: q.c.length, ms: RE.flowSec(conf) * 1000, lead: RE.flowLead(conf) * 1000 };
-        return { flow, totalMs: flow.lead + flow.n * flow.ms + (kind === 'pick' ? 1000 : 0) };
+        return { flow, totalMs: flow.lead + flow.n * flow.ms + (kind === 'pick' && !RE.flowHide(conf) ? 1000 : 0) };
     },
 
     // ---------- プレビューに出す項目（遊ぶ順） ----------
@@ -315,6 +319,10 @@ App.Scenes = {
                     const by = (l) => ({ takenChoices: l, takenBy: Object.fromEntries(l.map((k, n) => [k, one(n % ids.length).name])) });
                     add('card', 'カード', 'first', { ...by(safe.slice(0, 1)), ...S.st.answerer(one(1)) });
                     put({ ...by(safe), ...S.st.answerer(null) });
+                } else if (S.isGrab(q, conf)) {
+                    // 早い者勝ち: 正解のカードが取られた所（流れはそのカードで止まり、締め切る — flow_quiz.js Grab）
+                    const took = ids.flatMap(id => App.RuleEngine.flowTaken(ps[id].lastAnswer).map(k => ({ k, name: ps[id].name }))).sort((a, b) => a.k - b.k);
+                    if (took.length) add('card', 'カード', 'answered', { step: 'closed', ...S.st.taken(took) });
                 } else if (conf.mode === 'buzz') put(S.st.buzzed(first, [first.id]));
                 else if (conf.mode === 'nominate') put(S.st.answerer(null)); // 指名は、判定したら外れる
                 else if (turn && conf.slideshow) put(S.st.answerer(null)); // 〇のあと、自動で正解へ進む
@@ -340,10 +348,13 @@ App.Scenes = {
         const t = App.Studio && App.Studio._timerConf ? App.Studio._timerConf(conf) : { on: false };
         if (!f && (!t.on || t.kind === 'personal')) return null;
         const total = f ? f.totalMs : t.totalMs;
-        return { kind: f ? 'per_q' : t.kind, totalMs: total, remainMs: f ? total - f.flow.lead - f.flow.ms * 0.4 : total, running: false, startAt: null, hidden: !f && this.timerHidden(t.kind, conf), flow: f ? f.flow : null };
+        return { kind: f ? 'per_q' : t.kind, totalMs: total, remainMs: f ? total - f.flow.lead - f.flow.ms * 0.4 : total, running: false, startAt: null, hidden: this.timerHidden(f ? 'per_q' : t.kind, conf), flow: f ? f.flow : null };
     },
-    // 時限爆弾の時間を隠す（G16）— モニターと解答者には出さない（司会者には出す）
-    timerHidden: function (kind, conf) { return !!(kind === 'per_q' && (conf || {}).timerOnExpire === 'bomb' && conf.bombHide); },
+    // 時間をモニターと解答者に出さない（司会者には出す）— 時限爆弾の時間を隠す（G16）／流れる4択の残り枚数「？」（残り時間から枚数が分かる）
+    timerHidden: function (kind, conf) {
+        const c = conf || {};
+        return kind === 'per_q' && !!(c.slideshow ? c.slideKind === 'pick' && App.RuleEngine.flowHide(c) : c.timerOnExpire === 'bomb' && c.bombHide);
+    },
 
     // 見本で選ぶマス（問題文のある最初のマス）
     panelAt: function (pb) {
