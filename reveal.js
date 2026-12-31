@@ -659,7 +659,7 @@ App.Reveal = {
     // 作る画面で今書いている問題
     creatorQ: function () {
         const C = window.App.Creator, M = window.App.CreatorMobile, type = (C && C.currentType) || '';
-        try { if (M.screen === 'edit' || !M.isMobile()) return M.previewQuestion(); } catch (e) { /* 書く欄がまだない */ }
+        try { if (M.writing()) return window.App.MonitorStage.drawn(); } catch (e) { /* 書く欄がまだない */ }
         return (window.App.Data.createdQuestions || []).find(q => q && this.kindOf(q.type) === this.kindOf(type)) || { type };
     },
 

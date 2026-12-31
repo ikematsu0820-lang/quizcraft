@@ -2384,7 +2384,7 @@ window.App.Creator = {
                 const txt = row.querySelector('.sort-text-input').value.trim();
                 if (txt || this.rowImg(row)) {
                     opts.push(txt);
-                    const label = String.fromCharCode(65 + i);
+                    const label = String.fromCharCode(64 + opts.length); // 書いた項目の中での記号（空の行をはさむと、無い項目の記号になっていた 2026-12-31）
                     const rankVal = row.querySelector('.sort-order-input').value;
                     const rank = parseInt(rankVal);
                     if (!rankVal) allRanked = false;
@@ -2502,7 +2502,7 @@ window.App.Creator = {
                 const txt = ((row.querySelector('.sort-text-input') || {}).value || '').trim();
                 if (txt || this.rowImg(row)) {
                     opts.push(txt);
-                    const label = String.fromCharCode(65 + i);
+                    const label = String.fromCharCode(64 + opts.length); // 書いた項目の中での記号（空の行をはさむと、無い項目の記号になっていた 2026-12-31）
                     // 番号を付けていない項目に、前は入力した順を補っていた — 正解の順を入れていないのに、入力した順が黙って正解になった（2026-12-19 持ち主の通し試し）
                     const rank = parseInt((row.querySelector('.sort-order-input') || {}).value) || 0;
                     items.push({ label, rank });

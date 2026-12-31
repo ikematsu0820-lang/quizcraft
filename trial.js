@@ -29,8 +29,8 @@ App.Trial = {
         this._only = only || null;
         let q = only || M.previewQuestion();
         // パネルの上の欄はタイトル（なくても遊べる）— 空欄なら仮の名前で試す（前は「問題文を入れてから」と出て、どこか分からなかった）
-        if (q && (q.panel || q.panelStyle === 'board') && (!q.q || /^（ここに問題文/.test(q.q))) q = Object.assign({}, q, { q: 'パネル' });
-        if (!q || !q.q || /^（ここに問題文/.test(q.q)) { window.App.Dialog.alert('問題文を入れてから試せます。'); return; }
+        if (q && (q.panel || q.panelStyle === 'board') && !q.q) q = Object.assign({}, q, { q: 'パネル' });
+        if (!q || !q.q) { window.App.Dialog.alert('問題文を入れてから試せます。'); return; }
         const QC = window.App.QuizCheck;
         if (QC) {
             const bad = QC.incompleteIn([q]);
