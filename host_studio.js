@@ -966,14 +966,12 @@ App.Studio = {
     // 一問一答の「読み上げ」— ルームには問題文を送らない（モニター・解答者の端末から先読みできないように）。
     // 司会者の画面は App.Data.studioQuestions（問題文あり）を使う
     readAloudOn: function (q) {
-        const RE = window.App.RuleEngine;
-        return !!(RE && RE.readAloud && q && RE.readAloud(App.Data.currentConfig, { qType: q.type }));
+        return App.Scenes.readAloud(q, App.Data.currentConfig);
     },
     // 早押しで、出題のボタンを押すと早押しが始まる問題か（パネル・数字の順番は中で別に進む）
     buzzWaits: function (q) {
         return (App.Data.currentConfig || {}).mode === 'buzz' && !!q && q.type !== 'numgame' && !(window.App.PanelBoard && window.App.PanelBoard.is(q));
     },
-    roomQText: function (q) { return this.readAloudOn(q) ? null : q.q; },
 
     syncRoomQuestions: function (roomId) {
         const packed = App.SetImages.pack(App.Data.studioQuestions);
@@ -1008,8 +1006,7 @@ App.Studio = {
     // ブリッジスライド（第○問）の文言 — 問題ごとの文言が無ければ「第N問」
     // 配点「賭ける」が使える今のルールか
     isBetting: function () {
-        const RE = window.App.RuleEngine, conf = App.Data.currentConfig || {};
-        return !!RE && conf.scoreType === 'bet' && RE.can('scoreBet', RE.context(conf, App.Data.studioQuestions)).ok;
+        return App.Scenes.betting(App.Data.currentConfig, App.Data.studioQuestions);
     },
     // この問題で賭けた点（players/{id}/bet = { q: 問題の番号, v: 点 }。前の問題の分は数えない）
     betOf: function (p) {
@@ -1338,7 +1335,11 @@ App.Studio = {
 
         let q = App.Data.studioQuestions[App.State.currentQIndex];
         // スライドショーの「正解の発表: なし」— 第◯問（最初の問題の前の1回だけ残す）・解答・正解の画面をはさまず、問題だけを続けて出す
-        if (q && this._slideNoReveal()) q = Object.assign({}, q, { isQNumHidden: q.isQNumHidden || (App.State.currentQIndex || 0) > 0, isAnsHidden: true, isResHidden: true });
+        if (q) q = App.Scenes.marked(q, App.Data.currentConfig, App.State.currentQIndex || 0);
+        // この問題で通る段の並び（scenes.js order — プレビューの項目も同じ並びから作る）と、部屋へ書く中身を作る時に渡す物
+        const SC = App.Scenes, conf = App.Data.currentConfig || {};
+        const order = q ? SC.order(q, conf, App.State.currentQIndex || 0, App.Data.studioQuestions, this._showBridge) : [];
+        const now = { q, conf, i: App.State.currentQIndex, qs: App.Data.studioQuestions, turn: this.turnIndex };
         if (!q && stepId !== 0) {
             console.error("setStep: Question not found for index", App.State.currentQIndex);
             // Allow Step 0 (Standby) to proceed even if Q is logic is tricky
@@ -1401,13 +1402,7 @@ App.Studio = {
                 this.updateMonitorScaling();
                 this.updateNextPreview();
                 this.resetPlayerStatus();
-                window.db.ref(`rooms/${roomId}/status`).update({
-                    step: 'standby',
-                    qIndex: App.State.currentQIndex,
-                    programTitle: pTitle,
-                    switching: null,
-                    turnIndex: (App.Data.currentConfig.mode === 'turn' || App.Data.currentConfig.mode === 'solo') ? this.turnIndex : null
-                });
+                window.db.ref(`rooms/${roomId}/status`).update(SC.st.title({ ...now, title: pTitle }));
 
                 // ★ Turn/Solo Mode: Show order/challenger setup UI on Q1
                 if ((App.Data.currentConfig.mode === 'turn' || App.Data.currentConfig.mode === 'solo') && App.State.currentQIndex === 0) {
@@ -1419,7 +1414,7 @@ App.Studio = {
                 // 配点「賭ける」— 見出し（無ければ第◯問）だけ見せて、解答者が賭ける。この段は飛ばさない
                 const betting = this.isBetting();
                 // 読込画面で「第○問を表示する」を外した時も飛ばす
-                if (!betting && (q.isQNumHidden || this._showBridge === false)) {
+                if (!order.includes(1)) {
                     this.setStep(2);
                     return;
                 }
@@ -1443,14 +1438,7 @@ App.Studio = {
                 }
 
                 if (betting) { syncBadge.textContent = "賭ける時間"; this.renderBetCount(); }
-                window.db.ref(`rooms/${roomId}/status`).update({
-                    step: 'reveal_q_num',
-                    qIndex: App.State.currentQIndex,
-                    qNumLabel: this.qNumLabel(q),
-                    bet: betting || null,
-                    betTitle: betting ? (q.title || null) : null,
-                    turnIndex: (App.Data.currentConfig.mode === 'turn' || App.Data.currentConfig.mode === 'solo') ? this.turnIndex : null
-                });
+                window.db.ref(`rooms/${roomId}/status`).update(SC.st.bridge(now));
                 break;
 
             case 2: // 出題中 (Question Display)
@@ -1498,17 +1486,7 @@ App.Studio = {
                     syncBadge.textContent = "BUZZ OPEN";
                     syncBadge.style.background = "#e74c3c";
 
-                    // Use 'answering' step so Player.js shows the buzz button logic
-                    window.db.ref(`rooms/${roomId}/status`).update({
-                        step: 'answering',
-                        qIndex: App.State.currentQIndex,
-                        qText: this.roomQText(currentQ),
-                        isBuzzActive: true, // Active immediately
-                        // 問題文の文字送り（H7）— モニターがこの時刻から1文字ずつ出し、押した所で止めて「／」
-                        //   読み上げ（問題文を画面に出さない）の時は文字送りしない
-                        typeAt: Number(App.Data.currentConfig.typeCps) > 0 && /^free/.test(currentQ.type || '') && !this.readAloudOn(currentQ) ? firebase.database.ServerValue.TIMESTAMP : null,
-                        typeCps: Number(App.Data.currentConfig.typeCps) > 0 && /^free/.test(currentQ.type || '') && !this.readAloudOn(currentQ) ? Number(App.Data.currentConfig.typeCps) : null,
-                    });
+                    window.db.ref(`rooms/${roomId}/status`).update(SC.st.question({ ...now, q: currentQ }));
 
                     // Start time limit for buzz mode too
                     this.startTimeLimit(roomId);
@@ -1560,16 +1538,7 @@ App.Studio = {
                         bjUpdate.bjCurrentTotal = curTotal;
                         bjUpdate.bjPickedHistory = this.bjPickedHistory || [];
                     }
-                    window.db.ref(`rooms/${roomId}/status`).update({
-                        step: 'reveal_q',
-                        qIndex: App.State.currentQIndex,
-                        qText: this.roomQText(currentQ),
-                        currentAnswerer: turnPlayerId,
-                        currentAnswererName: turnPlayerName,
-                        turnIndex: this.turnIndex, // Sync turn status
-                        isTurnMode: true,
-                        ...bjUpdate
-                    });
+                    window.db.ref(`rooms/${roomId}/status`).update({ ...SC.st.question({ ...now, q: currentQ, turn: this.turnIndex, who: { id: turnPlayerId, name: turnPlayerName } }), ...bjUpdate });
 
                     // Start time limit for turn/solo mode
                     this.startTimeLimit(roomId);
@@ -1604,15 +1573,7 @@ App.Studio = {
                     const lw = this._lastWinner;
                     const lwp = lw && (App.Data.players || {})[lw.id];
                     const nominator = isNominate && App.Data.currentConfig.nominateBy === 'winner' && lwp && lwp.isAlive !== false && !lwp.cleared ? lw : null;
-                    window.db.ref(`rooms/${roomId}/status`).update({
-                        step: 'reveal_q',
-                        qIndex: App.State.currentQIndex,
-                        qText: this.roomQText(currentQ),
-                        // 解答の受付開始（サーバー時刻）— 解答時間＝押した時刻との差
-                        answerOpenAt: firebase.database.ServerValue.TIMESTAMP,
-                        isNominateMode: isNominate,
-                        ...(isNominate ? { isTurnMode: true, currentAnswerer: null, currentAnswererName: null, nominator: nominator ? nominator.id : null, nominatorName: nominator ? nominator.name : null } : {})
-                    });
+                    window.db.ref(`rooms/${roomId}/status`).update(SC.st.question({ ...now, q: currentQ, nominator }));
                     if (isNominate) App.Ui.showToast(nominator ? `${nominator.name} さんの指名を聞いて、名前を押す` : '「参加者リスト」で名前を押して解答者を指名');
                     // 受付開始のサーバー時刻を手元に控える（判定時に使う）
                     this._answerOpenAt = null;
@@ -1682,21 +1643,13 @@ App.Studio = {
                 syncBadge.style.background = "#c9a24a"; // Purple
 
                 if (App.Data.currentConfig.mode === 'normal') {
-                    window.db.ref(`rooms/${roomId}/status`).update({
-                        step: 'reveal_player',
-                        qIndex: App.State.currentQIndex,
-                        resultShowWinners: null,
-                        resultWinners: null,
-                        openedAns: null,
-                        ansDone: this._correctShown ? true : null, // 正解を出した後 — モニターは答えの一覧を出したままにする（2026-12-23 朝）
-                        wallQ: App.State.currentQIndex // 解答のカードを出した印 — 途中から開いたモニターも、正解をカードの並びに重ねる（2026-12-26 朝 #40）
-                    });
+                    window.db.ref(`rooms/${roomId}/status`).update(SC.st.open({ ...now, done: this._correctShown }));
                     if (App.Data.currentConfig.openStyle === 'one') this.renderFlipPanel();
                 } else {
                     // 早押し・順番などは各自の解答カードに意味がないので、
                     // 正解者（または正解者なし）をモニターに出す
                     const qIdxAtOpen = App.State.currentQIndex;
-                    const ansDone = this._correctShown ? true : null;
+                    const done = this._correctShown;
                     window.db.ref(`rooms/${roomId}/players`).once('value', snap => {
                         if (App.State.currentQIndex !== qIdxAtOpen) return;
                         const winners = Object.assign({}, this._qWinners || {});
@@ -1707,13 +1660,7 @@ App.Studio = {
                             }
                         });
                         const names = Object.values(winners);
-                        window.db.ref(`rooms/${roomId}/status`).update({
-                            step: 'reveal_player',
-                            qIndex: qIdxAtOpen,
-                            resultShowWinners: true,
-                            resultWinners: names.length ? names : null,
-                            ansDone
-                        });
+                        window.db.ref(`rooms/${roomId}/status`).update(SC.st.open({ ...now, names, done }));
                     });
                 }
                 break;
@@ -1722,7 +1669,7 @@ App.Studio = {
                 // 答える人の持ち時間は正解を出したら止める（前は正解の表示中も数え続けた 2026-12-22 夜）
                 if (this.clearAnswerTimer) this.clearAnswerTimer();
                 if (q.isAnsHidden) {
-                    if (App.Data.currentConfig.mode !== 'buzz' && ['choice', 'sort', 'letter_select'].includes(q.type) && !this._isDoutQ(q)) { // ダウトは1人ずつ判定済み（前はここで全員を判定し、セーフの人・まだ選んでいない人まで✕になった）
+                    if (App.Scenes.autoJudge(q, App.Data.currentConfig)) { // ダウトは1人ずつ判定済み（前はここで全員を判定し、セーフの人・まだ選んでいない人まで✕になった）
                         this.judgeSimultaneous();
                     }
                     if (this._holdsResult(q)) {
@@ -1835,38 +1782,27 @@ App.Studio = {
                 }
 
                 // 順位予想の「下の順位から1つずつ」— 司会者が押すたびに1つ開く。全部開くまで判定しない（解答者の端末に先に正解が出ないように）
-                const RPK = window.App.RankPick;
-                const rpOne = !!(RPK && q.rp && q.rp !== 'hb' && App.Data.currentConfig.rpReveal === 'one');
-                // 競馬で4位以下まで入れてある時は、4位以下をまとめて1回目に開け、そのあと3位→2位→1位（2026-12-29 持ち主「4位以下を発表し、3位、2位1位って順番に出る方が盛り上がる」）
-                const rpRest = rpOne && RPK.restOrder(q, App.Data.currentConfig).length ? 1 : 0;
-                const rpTop = rpOne ? RPK.revealLen(q) : 0;
-                const rpLen = rpTop + rpRest; // 押す回数（4位以下の1回を含む）
-                if (rpOne && this._rpShownQ !== App.State.currentQIndex) { this._rpShownQ = App.State.currentQIndex; this._rpShown = 1; }
-                const rpWait = rpOne && this._rpShown < rpLen;
+                //   競馬で4位以下まで入れてある時は、4位以下をまとめて1回目に開け、そのあと3位→2位→1位（2026-12-29 持ち主「4位以下を発表し、3位、2位1位って順番に出る方が盛り上がる」）
+                const steps = SC.rankSteps(q, conf); // 押す回数ぶんの名前（4位以下の1回を含む）
+                if (steps && this._rpShownQ !== App.State.currentQIndex) { this._rpShownQ = App.State.currentQIndex; this._rpShown = 1; }
+                const rpWait = !!steps && this._rpShown < steps.length;
                 if (rpWait) {
-                    btnMain.textContent = `${rpTop - (this._rpShown - rpRest)}位を発表`;
+                    btnMain.textContent = `${steps[this._rpShown]}を発表`;
                     btnMain.classList.remove('action-next');
                     btnMain.classList.add('action-ready');
                     btnMain.onclick = () => { this._rpShown++; this.setStep(5); };
                 }
-                window.db.ref(`rooms/${roomId}/status`).update({
-                    rpShown: rpOne ? Math.min(this._rpShown, rpLen) : null,
-                    rpLen: rpOne ? rpLen : null,
-                    rpRest: rpRest || null,
-                    step: 'reveal_correct',
-                    qIndex: App.State.currentQIndex,
-                    correct: this.getAnswerString(q),
-                    commentary: q.commentary || "",
-                    // 正解の出し方の「正解者の名前」用（早押し・順番・指名で正解した人）
-                    revealWinners: Object.values(this._qWinners || {}).length ? Object.values(this._qWinners || {}) : null,
-                    // 正解者の名前に添える点（ルール › 発表 › 結果・得点）
-                    revealGains: Object.keys(this._qGains || {}).length ? Object.entries(this._qGains).map(([n, g]) => ({ n, g })) : null,
-                    revealHints: Object.keys(this._qHints || {}).length ? Object.entries(this._qHints).map(([n, h]) => ({ n, h })) : null
-                });
+                window.db.ref(`rooms/${roomId}/status`).update(SC.st.answer({
+                    ...now,
+                    shown: this._rpShown,
+                    winners: Object.values(this._qWinners || {}), // 早押し・順番・指名で正解した人
+                    gains: Object.entries(this._qGains || {}).map(([n, g]) => ({ n, g })), // 正解者の名前に添える点（ルール › 発表 › 結果・得点）
+                    hints: Object.entries(this._qHints || {}).map(([n, h]) => ({ n, h })),
+                }));
 
                 // Automatic Judging for Choice / Sort / Letter Select (Skip for Buzz or Written)
                 if (rpWait) break;
-                if (App.Data.currentConfig.mode !== 'buzz' && ['choice', 'sort', 'letter_select'].includes(q.type) && !this._isDoutQ(q)) { // ダウトは1人ずつ判定済み（前はここで全員を判定し、セーフの人・まだ選んでいない人まで✕になった）
+                if (App.Scenes.autoJudge(q, App.Data.currentConfig)) { // ダウトは1人ずつ判定済み（前はここで全員を判定し、セーフの人・まだ選んでいない人まで✕になった）
                     this.judgeSimultaneous();
                 }
 
@@ -1892,11 +1828,7 @@ App.Studio = {
     // スライドショーの「正解の発表: なし」（タイムショック風 2026-12-25 持ち主: 答えも待たず、問題だけが淡々と5秒で続き、ちょうど1分で終わる）
     //   1問ずつの一問一答（ノンストップ）だけ。リレー・流れる4択は今まで通り
     _slideNoReveal: function () {
-        const c = App.Data.currentConfig || {};
-        if (!c.slideshow || !c.slideNoReveal) return false;
-        const q = (App.Data.studioQuestions || [])[App.State.currentQIndex || 0] || {};
-        const RE = window.App.RuleEngine;
-        return !RE || !RE.slideKind || RE.slideKind(c, q.type) === 'nonstop';
+        return App.Scenes.noReveal((App.Data.studioQuestions || [])[App.State.currentQIndex || 0], App.Data.currentConfig);
     },
     // 判定のあと正解発表へ飛ぶ前に: 問題の時計が動いている間は飛ばない（時間どおりに次の問題へ進むため）
     _holdForClock: function () {
@@ -3457,7 +3389,7 @@ App.Studio = {
             info.innerHTML = `<span style="color:orange; font-weight:bold;">早押し: ${name}</span>`;
             info.classList.add('anim-pop-in');
             setTimeout(() => info.classList.remove('anim-pop-in'), 400);
-            window.db.ref(`rooms/${App.State.currentRoomId}/status`).update({ currentAnswerer: this.buzzWinner, currentAnswererName: name, isBuzzActive: false, buzzOrder: (this._lastBuzzOrder = candidates.map(c => c[0])) });
+            window.db.ref(`rooms/${App.State.currentRoomId}/status`).update(App.Scenes.st.buzzed({ id: this.buzzWinner, name }, (this._lastBuzzOrder = candidates.map(c => c[0]))));
             // 誰かが押したら時計を止める（ルール「制限時間」の詳細設定）。読み上げ中の待ちは、文字送りが止まるのでいつも止める
             this._pauseRead();
             if (this._timerConf().pauseOnBuzz) this.pauseTimer();
@@ -3991,18 +3923,11 @@ App.Studio = {
     // 正解者の名前だけの画面をはさまない問題（早押し・順番・指名で、答えが文字か択一・並べ替えの物）
     //   カード（ドボン）・パネル・多答・数字予想などは、その形式の結果の画面を残す
     _skipWinnerScreen: function (q) {
-        const conf = App.Data.currentConfig || {};
-        if (!q || conf.mode === 'normal' || q.isAnsHidden || this._isDoutQ(q)) return false;
-        if (window.App.PanelBoard && window.App.PanelBoard.is(q)) return false;
-        if (this.wbOn && this.wbOn()) return false;
-        const k = window.App.Reveal ? window.App.Reveal.kindOf(q.type) : '';
-        return k === 'text' || k === 'choice' || k === 'sort';
+        return App.Scenes.skipWinners(q, App.Data.currentConfig);
     },
     // 正解のあとに「得点の画面」を出すか（ルール › 正解者の発表）
-    _wantScores: function (q) {
-        if (this._scoresShown || !window.App.Reveal) return false;
-        if (window.App.Reveal.winnerShow(App.Data.currentConfig) !== 'scores') return false;
-        return true;
+    _wantScores: function () {
+        return !this._scoresShown && App.Scenes.wantScores(App.Data.currentConfig);
     },
     // この問題で入った点（出題した時との差）を、点の順の一覧でモニターに出す
     showQScores: function () {
@@ -4019,7 +3944,7 @@ App.Studio = {
                 const g = (p.periodScore || 0) - (start[ps.key] !== undefined ? start[ps.key] : (p.periodScore || 0));
                 if (g) gains.push({ k: ps.key, g });
             });
-            window.db.ref(`rooms/${roomId}/status`).update({ step: 'intermediate_ranking', rankGains: gains.length ? gains : null, rankLabel: `第${this.qNo(qAt)}問の結果` });
+            window.db.ref(`rooms/${roomId}/status`).update(App.Scenes.st.scores({ i: qAt, conf: App.Data.currentConfig, gains }));
         });
         const btnMain = document.getElementById('console-btn-phase-main');
         if (btnMain) {
@@ -4034,8 +3959,7 @@ App.Studio = {
     // 「1人で挑戦するとき」（soloLife: 0=無制限 / soloClearCount: 0=なし）
     startSoloState: function (config) {
         const c = config || {};
-        const life = c.soloLife === undefined || c.soloLife === null ? 3 : Number(c.soloLife);
-        this.soloState.lives = life > 0 ? life : Infinity;
+        this.soloState.lives = App.Scenes.soloLife(c);
         this.soloState.correct = 0;
         this.soloState.finished = false;
         // 段を上がる（1人プレイの段）— level は上がった段の数
@@ -4047,7 +3971,7 @@ App.Studio = {
         const lifeDisp = document.getElementById('studio-life-display');
         if (lifeDisp) lifeDisp.textContent = Number.isFinite(this.soloState.lives) ? this.soloState.lives : '∞';
         const roomId = App.State.currentRoomId;
-        if (roomId) window.db.ref(`rooms/${roomId}/status`).update({ soloResult: null, soloLives: Number.isFinite(this.soloState.lives) ? this.soloState.lives : null });
+        if (roomId) window.db.ref(`rooms/${roomId}/status`).update({ soloResult: null, ...App.Scenes.st.soloLives(this.soloState.lives) });
     },
 
     // クリア／ゲームオーバーをモニターに出し、司会者の「次へ」でセットを終える
@@ -4154,7 +4078,7 @@ App.Studio = {
             this.soloState.lives--;
             const lifeDisp = document.getElementById('studio-life-display');
             if (lifeDisp) lifeDisp.textContent = Number.isFinite(this.soloState.lives) ? this.soloState.lives : '∞';
-            window.db.ref(`rooms/${roomId}/status`).update({ soloLives: Number.isFinite(this.soloState.lives) ? Math.max(0, this.soloState.lives) : null });
+            window.db.ref(`rooms/${roomId}/status`).update(App.Scenes.st.soloLives(this.soloState.lives));
             if (this.soloState.lives <= 0) this.finishSolo('gameover');
         }
     },
@@ -4178,7 +4102,7 @@ App.Studio = {
         this.syncLadder();
         if (L.miss === 'end') { this.finishSolo('gameover'); return; }
         this.soloState.lives--;
-        window.db.ref(`rooms/${roomId}/status`).update({ soloLives: Number.isFinite(this.soloState.lives) ? Math.max(0, this.soloState.lives) : null });
+        window.db.ref(`rooms/${roomId}/status`).update(App.Scenes.st.soloLives(this.soloState.lives));
         if (this.soloState.lives <= 0) { this.finishSolo('gameover'); return; }
         this.setStep(5);
     },
@@ -4312,18 +4236,16 @@ App.Studio = {
                     });
                 }
                 // 正解者の早い順（モニターの演出用）
-                window.db.ref(`rooms/${roomId}/status`).update({
-                    speedRanking: correct.slice(0, 10).map((c, i) => ({ name: c.p.name || '---', ms: c.ms, rank: (byAnswer && orderOf(c.ref.key) !== null ? orderOf(c.ref.key) : i) + 1, out: outKeys.has(c.ref.key) || null }))
-                });
+                const { speedRanking } = App.Scenes.st.judged(correct.map((c, i) => ({ name: c.p.name, ms: c.ms, rank: (byAnswer && orderOf(c.ref.key) !== null ? orderOf(c.ref.key) : i) + 1, out: outKeys.has(c.ref.key) })));
+                window.db.ref(`rooms/${roomId}/status`).update({ speedRanking });
             });
         });
     },
 
     // 「正解を表示」の呼び名 — 競馬を下から1つずつ開ける時、4位以下まで入っていれば最初は「4位以下を発表」
     _correctLabel: function (q) {
-        const RPK = window.App.RankPick, conf = App.Data.currentConfig || {};
-        const rest = !!(RPK && q && q.rp && q.rp !== 'hb' && conf.rpReveal === 'one' && RPK.restOrder(q, conf).length);
-        return rest ? `${RPK.revealLen(q, conf) + 1}位以下を発表` : '正解を表示';
+        const first = (App.Scenes.rankSteps(q, App.Data.currentConfig) || [])[0] || '';
+        return /以下$/.test(first) ? `${first}を発表` : '正解を表示';
     },
 
     // 「正解者を表示」の呼び名 — カードのドボンはセーフ／ドボンの言葉にそろえる（2026-12-22 夜）
@@ -4331,7 +4253,7 @@ App.Studio = {
         const q = (App.Data.studioQuestions || [])[App.State.currentQIndex];
         return this._isDoutQ(q) ? 'セーフの人を表示' : '正解者を表示'; // 解答者の画面と同じく、ドボンのある択一は全部セーフ／ドボン
     },
-    _isDoutQ: function (q) { return !!(q && q.type === 'choice' && (q.mode === 'dobon' || q.mode === 'multi' || q.multi)); },
+    _isDoutQ: function (q) { return App.Scenes.isDout(q); },
     judgeBuzzAuto: function (playerId, player, q) {
         if (!player || !q) return;
         let isCor = false;
@@ -4401,23 +4323,7 @@ App.Studio = {
         }
     },
 
-    getAnswerString: function (q) {
-        if (!q) return "";
-        if (window.App.PanelBoard && window.App.PanelBoard.is(q)) return `${q.panels.filter(p => !(p && p.blank)).length}枚のパネル`;
-        if (q.type === 'numgame') return `${(q.items || []).length}項目・目標${q.target || 0}${q.unit || ''}`;
-        if (q.type === 'choice' && q.c) {
-            if (Array.isArray(q.correct)) return q.correct.map(i => q.c[i]).join(' / ');
-            const idx = q.correctIndex !== undefined ? q.correctIndex : q.correct;
-            return q.c[idx];
-        }
-        if (q.type === 'letter_select') return q.steps ? q.steps.map(s => s.correct).join('') : q.correct;
-        if (q.type === 'sort' && q.rp === 'rl' && window.App.RankPick) return window.App.RankPick.correctText(q, App.Data.currentConfig || {});
-        if (q.type === 'sort') {
-            if (Array.isArray(q.correct)) return q.correct.map(idx => q.c[idx]).map((x, i) => `${i + 1}. ${x}`).join('　');
-            if (typeof q.correct === 'string') return (q.rp && window.App.RankPick ? q.correct.slice(0, window.App.RankPick.revealLen(q)) : q.correct).split('').map(char => q.c[char.charCodeAt(0) - 65]).map((x, i) => `${i + 1}. ${x}`).join('　');
-        }
-        return Array.isArray(q.correct) ? q.correct.join(' / ') : q.correct;
-    },
+    getAnswerString: function (q) { return App.Scenes.answerText(q, App.Data.currentConfig); },
 
     toggleAns: function () { document.getElementById('studio-correct-display').classList.toggle('hidden'); },
 
@@ -4747,32 +4653,7 @@ App.Studio = {
         if (conf.turnFirst === 'low') order = order.map((id, i) => ({ id, i, s: Number((players[id] || {}).periodScore) || 0 })).sort((a, b) => (a.s - b.s) || (a.i - b.i)).map(x => x.id);
         const names = {};
         order.forEach(id => { names[id] = (players[id] && players[id].name) || '---'; });
-        const items = (q.items || []).map(it => ({ name: String(it.name || ''), value: Number(it.value) || 0 }));
-        this._ng = {
-            rule: (conf.ngWin || (q.ngRule === 'burst' ? 'burst' : 'near')) === 'burst' ? 'burst' : 'blackjack',
-            bustReset: conf.ngBust === 'reset', // 超えたら0に戻って続ける（前は脱落だけ）
-            canStop: conf.ngStop !== 'off',
-            target: Number(q.target) || 100,
-            unit: q.unit || '',
-            theme: q.q || '',
-            items,
-            used: [],
-            values: {},
-            order,
-            names,
-            totals: {},
-            shared: 0,
-            out: {},
-            turnIdx: 0,
-            resolved: false,
-            last: null,
-            seq: 0,
-            finished: false,
-            result: null,
-            showResult: false,
-            history: []
-        };
-        order.forEach(id => { this._ng.totals[id] = 0; });
+        this._ng = App.Scenes.ng.newGame(q, conf, order, names);
         // 前のゲームの選択が残らないように
         order.forEach(id => window.db.ref(`rooms/${roomId}/players/${id}/ngPick`).remove());
         if (!order.length) App.Ui.showToast('参加者 0人');
@@ -4780,52 +4661,16 @@ App.Studio = {
         this.renderNumGameConsole();
     },
 
-    // 今の番の人（脱落・ストップした人は飛ばす）
-    ngCurrentId: function () {
-        const ng = this._ng;
-        if (!ng || ng.finished || !ng.order.length) return null;
-        return ng.order[ng.turnIdx % ng.order.length] || null;
-    },
-
-    // 1周が終わった時、残りの項目が引く人数より少なければ、そこで終える
-    //   （前は項目数が人数で割り切れないと、1人だけ多く引けた）
-    ngRoundShort: function (pid) {
-        const ng = this._ng;
-        ng.picks = ng.picks || {};
-        ng.picks[pid] = (ng.picks[pid] || 0) + 1;
-        const active = ng.rule === 'burst' ? ng.order : this.ngActiveIds();
-        if (!active.length) return false;
-        const counts = active.map(id => ng.picks[id] || 0);
-        const roundDone = counts.every(c => c === counts[0]);
-        return roundDone && (ng.items.length - ng.used.length) < active.length;
-    },
-    ngActiveIds: function () {
-        const ng = this._ng;
-        return ng.order.filter(id => !ng.out[id]);
-    },
+    // 今の番の人（脱落・ストップした人は飛ばす）。番・終わりの決まりは scenes.js ng（プレビューも同じ物を使う）
+    ngCurrentId: function () { return this._ng ? App.Scenes.ng.current(this._ng) : null; },
+    ngActiveIds: function () { return App.Scenes.ng.active(this._ng); },
 
     pushNumGame: function () {
         const ng = this._ng;
         if (!ng) return;
         const roomId = App.State.currentRoomId;
         const cur = this.ngCurrentId();
-        window.db.ref(`rooms/${roomId}/status`).update({
-            step: 'numgame',
-            qIndex: App.State.currentQIndex,
-            currentAnswerer: cur,
-            currentAnswererName: cur ? ng.names[cur] : null,
-            isTurnMode: true,
-            ng: {
-                rule: ng.rule, target: ng.target, unit: ng.unit, theme: ng.theme,
-                items: ng.items.map(it => it.name),
-                values: ng.values, used: ng.used.length ? ng.used : null,
-                order: ng.order, names: ng.names, totals: ng.totals, shared: ng.shared, canStop: ng.canStop, bustReset: ng.bustReset || null,
-                out: Object.keys(ng.out).length ? ng.out : null,
-                turn: cur, resolved: ng.resolved, last: ng.last, seq: ng.seq,
-                finished: ng.finished, result: ng.result, showResult: ng.showResult,
-                history: ng.history.slice(-8)
-            }
-        });
+        window.db.ref(`rooms/${roomId}/status`).update(App.Scenes.ng.payload(ng, App.State.currentQIndex, cur));
         this.updateNumGameMainButton();
     },
 
@@ -4845,29 +4690,9 @@ App.Studio = {
         const ng = this._ng;
         if (!ng || ng.finished || ng.resolved || pid !== this.ngCurrentId()) return;
         if (isNaN(idx) || idx < 0 || idx >= ng.items.length || ng.used.includes(idx)) return;
-        const item = ng.items[idx];
-        ng.used.push(idx);
-        ng.values[idx] = item.value;
-        let total, bust = false;
-        if (ng.rule === 'burst') {
-            ng.shared += item.value;
-            total = ng.shared;
-            bust = ng.shared > ng.target;
-        } else {
-            ng.totals[pid] = (ng.totals[pid] || 0) + item.value;
-            total = ng.totals[pid];
-            bust = total > ng.target;
-            if (bust && ng.bustReset) ng.totals[pid] = 0;
-            else if (bust) ng.out[pid] = 'bust';
-        }
-        ng.seq += 1;
-        ng.last = { pid, name: ng.names[pid], idx, item: item.name, value: item.value, total, bust };
-        ng.history.push({ name: ng.names[pid], item: item.name, value: item.value });
-        ng.resolved = true;
-        if (ng.rule === 'burst' && bust) this.ngFinish({ loser: pid });
-        else if (ng.used.length >= ng.items.length) this.ngFinish({});
-        else if (ng.rule === 'blackjack' && !this.ngActiveIds().length) this.ngFinish({});
-        else if (this.ngRoundShort(pid)) this.ngFinish({});
+        const bust = App.Scenes.ng.take(ng, pid, idx);
+        const over = App.Scenes.ng.over(ng, pid, bust);
+        if (over) this.ngFinish(over);
         this.pushNumGame();
         this.renderNumGameConsole();
     },
@@ -4889,12 +4714,7 @@ App.Studio = {
     ngAdvance: function () {
         const ng = this._ng;
         if (!ng || ng.finished) return;
-        const n = ng.order.length;
-        for (let k = 1; k <= n; k++) {
-            const i = (ng.turnIdx + k) % n;
-            if (ng.rule === 'burst' || !ng.out[ng.order[i]]) { ng.turnIdx = i; break; }
-        }
-        ng.resolved = false;
+        App.Scenes.ng.next(ng);
         this.pushNumGame();
         this.renderNumGameConsole();
     },
@@ -4902,32 +4722,15 @@ App.Studio = {
     ngFinish: function ({ loser }) {
         const ng = this._ng;
         ng.finished = true;
-        if (ng.rule === 'burst') {
-            ng.result = loser
-                ? { loser: ng.names[loser], winners: ng.order.filter(id => id !== loser).map(id => ng.names[id]), text: `${ng.names[loser]} さんが ${ng.target}${ng.unit} を超えました` }
-                : { winners: [], text: '最後まで誰も超えませんでした' };
-        } else {
-            let best = -1;
-            ng.order.forEach(id => { const t = ng.totals[id] || 0; if (t <= ng.target && t > best) best = t; });
-            const winners = best < 0 ? [] : ng.order.filter(id => (ng.totals[id] || 0) === best).map(id => ng.names[id]);
-            ng.result = { winners, best, text: winners.length ? `${ng.target}${ng.unit} に一番近い ${best}${ng.unit}` : '全員が目標を超えました' };
-        }
-        // 勝った人に得点（ルール › 正解 › 勝った人。前は問題の配点）・負けた人は減点（ルール › 誤答）
+        ng.result = App.Scenes.ng.result(ng, loser);
         const q = App.Data.studioQuestions[App.State.currentQIndex] || {};
-        const cf = App.Data.currentConfig || {};
-        const pts = cf.uniformPts !== undefined && cf.uniformPts !== '' ? Number(cf.uniformPts) || 0 : (q.points || 1);
-        const loss = Math.max(0, Number(cf.ngLoss) || 0);
-        // 超えさせた人の負け: 負けは超えさせた人だけ。近い人が勝ち: 勝った人のほかは全員負け
         const roomId = App.State.currentRoomId;
         ng.order.forEach(id => {
-            const win = (ng.result.winners || []).includes(ng.names[id]);
             window.db.ref(`rooms/${roomId}/players/${id}`).once('value', snap => {
                 const p = snap.val();
                 if (!p) return;
-                const lost = !win && (ng.rule === 'burst' ? (ng.result.loser === ng.names[id]) : true);
-                snap.ref.update(win
-                    ? { lastResult: 'win', periodScore: (p.periodScore || 0) + pts, totalScore: (p.totalScore || 0) + pts }
-                    : { lastResult: 'lose', periodScore: (p.periodScore || 0) - (lost ? loss : 0), totalScore: (p.totalScore || 0) - (lost ? loss : 0) });
+                const { win, pts } = App.Scenes.ng.score(ng, id, q, App.Data.currentConfig || {});
+                snap.ref.update({ lastResult: win ? 'win' : 'lose', periodScore: (p.periodScore || 0) + pts, totalScore: (p.totalScore || 0) + pts });
             });
         });
     },
@@ -5440,7 +5243,7 @@ App.Studio = {
         if (!p) return;
         this._nominatedId = playerId;
         this._deskSelected = playerId;
-        window.db.ref(`rooms/${roomId}/status`).update({ currentAnswerer: playerId, currentAnswererName: p.name || '---', isTurnMode: true });
+        window.db.ref(`rooms/${roomId}/status`).update({ ...App.Scenes.st.answerer({ id: playerId, name: p.name || '---' }), isTurnMode: true });
         App.Ui.showToast(`${p.name || '---'} さんを指名しました`);
         this.toggleParticipantsPage(false);
         this.startAnswerTimer(playerId);
@@ -6163,8 +5966,8 @@ App.Studio = {
     _timer: null,
     _poolRemaining: null,
 
-    _timerConf: function () {
-        const c = App.Data.currentConfig || {};
+    _timerConf: function (conf) {
+        const c = conf || App.Data.currentConfig || {};
         return {
             on: c.timeLimitEnabled === 'on',
             // 1人ずつの持ち時間は、1人ずつ答える解答権（早押し・順番・指名）の時だけ
@@ -6196,7 +5999,7 @@ App.Studio = {
                 running: !!t.running,
                 startAt: t.running ? firebase.database.ServerValue.TIMESTAMP : null,
                 // 時限爆弾の時間を隠す（G16）— モニターと解答者には出さない（司会者には出す）
-                hidden: !!(t.kind === 'per_q' && (App.Data.currentConfig || {}).timerOnExpire === 'bomb' && (App.Data.currentConfig || {}).bombHide),
+                hidden: App.Scenes.timerHidden(t.kind, App.Data.currentConfig),
                 flow: t.flow || null
             } : null,
             // 旧形式の表示用（使わなくなったので消しておく）
@@ -6229,15 +6032,9 @@ App.Studio = {
             }
         }
         // スライドショーの流れる問題 — 時計は「項目の数×間隔」。流れる位置は時計から出す（止めれば流れも止まる）
-        const RE = window.App.RuleEngine;
-        const fq = App.Data.studioQuestions[App.State.currentQIndex];
-        const fk = RE && RE.flowKind ? RE.flowKind(App.Data.currentConfig || {}, fq) : null;
-        let flow = null;
-        if (fk) {
-            flow = { kind: fk, n: fq.c.length, ms: RE.flowSec(App.Data.currentConfig) * 1000 };
-            // 最後の項目は1秒長く見せる（流れ終わってすぐ締め切りで、最後のはほぼ見えなかった — テスター69。位置は最後の項目のまま）
-            tc.on = true; tc.kind = 'per_q'; tc.totalMs = flow.n * flow.ms + 1000;
-        }
+        const ft = App.Scenes.flowTimer(App.Data.studioQuestions[App.State.currentQIndex], App.Data.currentConfig);
+        const flow = ft ? ft.flow : null;
+        if (ft) { tc.on = true; tc.kind = 'per_q'; tc.totalMs = ft.totalMs; }
         if (!tc.on || tc.totalMs <= 0) return;
         if (tc.kind === 'personal') return; // 1人ずつの持ち時間は、答える人の時計（startAnswerTimer）で数える
         let remain = tc.totalMs;
@@ -6635,15 +6432,9 @@ App.Studio = {
         // Firebase: standby state
         const roomId = App.State.currentRoomId;
         if (roomId) {
-            const pTitle = App.Data.currentConfig?.periodTitle || '';
-            window.db.ref(`rooms/${roomId}/status`).update({
-                step: 'standby',
-                qIndex: App.State.currentQIndex || 0, // 前は0に戻り、見出しが前の問題のままに見えた
-                programTitle: pTitle,
-                switching: null,
-                turnIndex: null,
-                isTurnMode: true
-            });
+            // qIndex … 前は0に戻り、見出しが前の問題のままに見えた。turnIndex は順番を決めるまで空
+            const conf = App.Data.currentConfig || {};
+            window.db.ref(`rooms/${roomId}/status`).update({ ...App.Scenes.st.title({ i: App.State.currentQIndex || 0, conf, title: conf.periodTitle || '' }), turnIndex: null, isTurnMode: true });
         }
 
         // Render player selection UI (disables btnMain until user confirms)
@@ -6797,12 +6588,7 @@ App.Studio = {
                         this.turnAdvancedThisQ = false;
                         const roomId = App.State.currentRoomId;
                         const turnOrderNames = [players[pid] ? players[pid].name : '---'];
-                        window.db.ref(`rooms/${roomId}/status`).update({
-                            turnOrder: this.turnOrder,
-                            turnOrderNames: turnOrderNames,
-                            turnIndex: 0,
-                            isTurnMode: true
-                        });
+                        window.db.ref(`rooms/${roomId}/status`).update(App.Scenes.st.turnOrder(this.turnOrder, turnOrderNames));
 
                         renderList();
                     };
@@ -6962,12 +6748,7 @@ App.Studio = {
                     const p = players[id];
                     return p ? p.name : '---';
                 });
-                window.db.ref(`rooms/${roomId}/status`).update({
-                    turnOrder: this.turnOrder,
-                    turnOrderNames: turnOrderNames,
-                    turnIndex: 0,
-                    isTurnMode: true
-                });
+                window.db.ref(`rooms/${roomId}/status`).update(App.Scenes.st.turnOrder(this.turnOrder, turnOrderNames));
                 App.Ui.showToast("答える順番を確定しました");
             };
             funcBtnContainer.appendChild(confirmBtn);
