@@ -14,7 +14,6 @@ const KIND = {
   'pub-form': sheet, 'pub-menu': sheet, sound: sheet, leave: sheet, 'row-img': sheet, plus: sheet, guide: sheet, 'host-more': sheet, 'mon-open': sheet, 'mon-share': sheet, 'select-sheet': sheet, 'pl-leave': sheet, grid: sheet, 'pb-paste': sheet, 'ng-paste': sheet,
   numpad: low, 'prog-add': low, 'prog-sel': low, 'prog-con': low,
   merge: full, send: full, trial: full, preview: full, mans: full, 'tp-host': full, color: 'near',
-  'pop-panel': 'float', // 浮いた表は押した所から浮き上がる（creator_script.js popRise）
   'prog-set': pop, 'prog-load': pop,
   'sv-undo': bar, 'del-undo': bar, 'mon-bar': bar, 'pl-resume': bar, 'pl-gift': bar,
 };
@@ -253,8 +252,6 @@ const groups = {
       if (mob) await run(p, 'pop-assoc', '浮いた表（連想・選択肢）', { box: '#cs-pop .csp-card', bg: '#cs-pop' }, () => { window.App.CreatorScript.popEdit({ kind: 'hint', k: 0 }); }, { x: click('#cs-pop .csp-done'), out: 'out', esc: 'esc' }, { force: () => document.querySelector('#cs-pop')?._close() });
       if (mob) await run(p, 'dock', 'キーボードの上の書く欄', { box: '#edit-dock' }, () => { const e = [...document.querySelectorAll('#creator-view input[type=text], #creator-view textarea')].find(x => x.offsetParent); window.App.EditDock.open(e); }, { close: () => window.App.EditDock.close() }, O);
       await p.context().close(); p = await page(w, h); await go(p, 'panel_quiz');
-      if (mob) await run(p, 'pop-panel', '浮いた表（ジャンル×点・カード）', { box: '#cs-pop .csp-card', bg: '#cs-pop' }, async (p) => { await p.evaluate(() => { const B = window.App.PanelBoard; if (!B.board) B.setStyle(window.App.Creator, 'board'); window.App.CreatorScript.popItem(document.querySelector('#pbq-board .pbq-item')); }); }, { x: click('#cs-pop .csp-done'), out: 'out' }, { force: () => document.querySelector('#cs-pop')?._close() });
-      await p.evaluate(() => { const B = window.App.PanelBoard; if (B.board) B.setStyle(window.App.Creator, 'territory'); });
       await run(p, 'pb-paste', 'パネルをまとめて貼り付け', DM('pb-paste-modal'), () => { window.App.PanelBoard.openPaste(document.getElementById('pb-list')); }, { cancel: click('#pb-paste-cancel'), out: 'out', esc: 'esc' }, { force: () => document.getElementById('pb-paste-modal')?.remove() });
       await run(p, 'ng-paste', '項目のまとめ作成（前の形式）', DM('ng-paste-modal'), () => { window.App.Creator.openNumGamePaste(document.createElement('div')); }, { cancel: click('#ng-paste-cancel'), out: 'out', esc: 'esc' }, { force: () => document.getElementById('ng-paste-modal')?.remove() });
       if (mob) { await p.context().close(); p = await page(w, h); await go(p, 'choice'); await p.evaluate(() => window.App.CreatorMobile.showList()); await W(p, 500);
