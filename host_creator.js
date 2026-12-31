@@ -2557,7 +2557,8 @@ window.App.Creator = {
     // 書いている問題があるか（問題文か、問題の画像）— 画像だけの問題も、一覧へ戻る・保存する時に追加する
     hasDraftQ: function () {
         const t = (document.getElementById('question-text')?.value || '').trim();
-        const QI = window.App.QuestionImage;
+        const QI = window.App.QuestionImage, PB = window.App.PanelBoard;
+        if (PB && PB.draftHas && PB.draftHas()) return true; // パネルはマスに書いてあれば（題が空のまま保存すると、1対1の盤が消えていた 2026-12-31）
         return !!(t || (QI && QI.current && QI.supports && QI.supports()));
     },
     rowImg: function (row) {

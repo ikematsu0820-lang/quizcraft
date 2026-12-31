@@ -381,16 +381,20 @@ App.PanelBoard = {
     },
     // 1対1 の問題の表。panelFront の無い前のセットは 問題が表＝q・ヒントが表＝a
     frontOf: function (q) { return q.panelFront || (q.panelQ ? 'a' : 'q'); },
+    // 前の「問題が表」（表の字が問題文）の盤を、今の形（見出し・問題文に分けて、表は問題文）に読み替える。元は書き換えない
+    modern: function (q) {
+        if (!q || q.panelSay || this.isBoard(q) || q.panelFront || q.panelQ) return q;
+        return { ...q, panelFront: 'q', panels: (q.panels || []).map(p => (p && !p.blank && !p.pq ? { ...p, pq: p.label, label: '' } : p)) };
+    },
     // ルールの「マスの表」「解答形式」— セットの全部の盤にそろえる（書いている盤も）
     setFront: function (v) {
         const C = window.App.Creator, list = document.getElementById('pb-list');
         this.front = v;
         (window.App.Data.createdQuestions || []).forEach(q => {
             if (!this.is(q) || this.isBoard(q) || q.panelSay) return;
-            // 前の「問題が表」は表の字が問題文 — 見出し・問題文に分けてから替える（renderEditor と同じ読み替え）
-            if (!q.panelFront && !q.panelQ) q.panels = q.panels.map(p => (p && !p.blank && !p.pq ? { ...p, pq: p.label, label: '' } : p));
+            q.panels = this.modern(q).panels; // 前の「問題が表」は、見出し・問題文に分けてから替える
             q.panelFront = v;
-            q.panelQ = (v !== 'q' && (q.panels || []).some(p => p && p.pq)) || null;
+            this.seal(q);
         });
         document.getElementById('creator-view')?.classList.toggle('pb-nohead', this.formNow() === 'one' && v !== 'a');
         if (list) { this.placeholders(list); this.renderNumGrid(list); }
@@ -519,7 +523,7 @@ App.PanelBoard = {
             // 表に出すもの。前のセット: 問題が表（表の字＝問題）は「問題文」、ヒントが表は「A」。保存してあるデータは書き換えず、ここで新しい形に読み替える
             const legacyQ = data && data.panel && !data.panelFront && !data.panelQ && Array.isArray(data.panels) && data.panels.length;
             this.front = data && data.panelFront ? data.panelFront : legacyQ ? 'q' : (this.front && C.editingIndex === null ? this.front : 'a');
-            if (legacyQ) panels = panels.map(p => (p && !p.blank && !p.pq ? { ...p, pq: p.label, label: '' } : p));
+            if (legacyQ) panels = this.modern(data).panels;
         }
         container.innerHTML = '';
         container.style.overflowY = 'auto';
@@ -558,11 +562,11 @@ App.PanelBoard = {
         paste.onclick = () => this.openPaste(list);
     },
     // 盤面の大きさ（見た目の gridRows・gridCols と同じ値）。陣取りは決めていなければ 5×5
-    boardSize: function () {
-        const d = window.App.Data.currentDesign || {};
+    boardSize: function (d, conf) {
+        d = d || window.App.Data.currentDesign || {};
         const r = parseInt(d.gridRows) || 0, c = this.gridCols(d);
         if (c) return { rows: r, cols: c, auto: false };
-        if ((window.App.Data.currentConfig || {}).panelFlip) return { rows: 5, cols: 5, auto: false };
+        if ((conf || window.App.Data.currentConfig || {}).panelFlip) return { rows: 5, cols: 5, auto: false };
         return { rows: 0, cols: 0, auto: true };
     },
     sizeRow: function (list) {
@@ -827,7 +831,7 @@ App.PanelBoard = {
         //   （前は開き直すたびに空のパネル・空のジャンルを足していて、置き換えて保存した盤面に空欄が戻り「未完成」になっていた）
         //   2026-12-14 持ち主の指示: 開き直した時も、書いていない 10〜40点の行を空欄で戻す（行は全ジャンルで点をそろえる）。空欄は保存の時にまた抜ける
         const saved = (data && Array.isArray(data.panels) && data.panels.length) ? this.alignRows(this.genresFrom(data.panels)) : null;
-        const genres = saved || this.padGenres((data && Array.isArray(data.boardGenres)) ? data.boardGenres : []);
+        const genres = saved || (data && data.boardExact ? data.boardGenres : this.padGenres((data && Array.isArray(data.boardGenres)) ? data.boardGenres : []));
         container.innerHTML = '';
         container.style.overflowY = 'auto';
         const board = document.createElement('div');
@@ -1095,22 +1099,71 @@ App.PanelBoard = {
         items.appendChild(row);
         return row;
     },
-    // 盤面の入力 → パネルの並び（label = ジャンル名）。keepEmpty はプレビュー用に空欄も残す
-    readBoard: function (keepEmpty) {
-        const out = [];
-        document.querySelectorAll('#pbq-board .pbq-genre').forEach((sec, gi) => {
-            const name = (sec.querySelector('.pbq-gname')?.value || '').trim() || `ジャンル${gi + 1}`;
-            sec.querySelectorAll('.pbq-item').forEach(row => {
+    // 盤面の入力 → ジャンルごとのまとまり（空欄も。名前は書いたまま）
+    readGenres: function () {
+        return [...document.querySelectorAll('#pbq-board .pbq-genre')].map(sec => ({
+            name: (sec.querySelector('.pbq-gname')?.value || '').trim(),
+            items: [...sec.querySelectorAll('.pbq-item')].map(row => {
                 const raw = (row.querySelector('.pbq-pts')?.value || '').trim();
-                const pq = (row.querySelector('.pbq-q')?.value || '').trim();
-                const answer = (row.querySelector('.pbq-a')?.value || '').trim();
-                if (!pq && !answer && !row._img && !keepEmpty) return; // 画像だけのマスも残す
-                const item = { label: name, pts: raw === '' ? '' : Number(raw), pq, answer };
-                if (row._img) item.img = row._img;
-                out.push(item);
-            });
-        });
+                return { pts: raw === '' ? '' : Number(raw), pq: (row.querySelector('.pbq-q')?.value || '').trim(), answer: (row.querySelector('.pbq-a')?.value || '').trim(), img: row._img || null };
+            }),
+        }));
+    },
+    // ジャンルごとのまとまり → パネルの並び（label = ジャンル名）。keepEmpty はプレビュー用に空欄も残す
+    panelsOf: function (genres, keepEmpty) {
+        const out = [];
+        genres.forEach((g, gi) => g.items.forEach(it => {
+            if (!it.pq && !it.answer && !it.img && !keepEmpty) return; // 画像だけのマスも残す
+            const p = { label: g.name || `ジャンル${gi + 1}`, pts: it.pts, pq: it.pq, answer: it.answer };
+            if (it.img) p.img = it.img;
+            out.push(p);
+        }));
         return out;
+    },
+    readBoard: function (keepEmpty) { return this.panelsOf(this.readGenres(), keepEmpty); },
+    // 書いている盤に何か書いてあるか
+    draftHas: function () { return this.active && this.readPanels(true).some(p => !window.App.QaCells.empty(p) || (!this.board && (p.label || p.fimg))); },
+
+    // 書いている盤の空いているマスに cells を入れる（qa_cells.js）。o.clear は今の中身を消してから（まとめて貼り付けの置き換え）
+    //   戻り値 { put, left }。元に戻すの帯は o.undo の字で
+    putCells: function (C, cells, o = {}) {
+        const QC = window.App.QaCells, D = window.App.Data, d = D.currentDesign || (D.currentDesign = {});
+        const i = C.editingIndex, board = this.board;
+        const read = () => ({ cur: C._readFormDataForPreview(), genres: board ? this.readGenres() : null, rows: d.gridRows, cols: d.gridCols });
+        const draw = (st, sel) => {
+            ['rows', 'cols'].forEach(k => { const f = k === 'rows' ? 'gridRows' : 'gridCols'; if (st[k]) d[f] = st[k]; else delete d[f]; });
+            C.renderForm(st.cur.type, board ? { ...st.cur, panels: [], boardGenres: st.genres, boardExact: true } : st.cur);
+            // 開いている問題は一覧の方にも入れる（保存せずに離れる時に聞けるように）
+            const q = i !== null && i !== undefined ? (D.createdQuestions || [])[i] : null;
+            if (q) { q.panels = this.readPanels(false); if (!board && !this.sayQ) q.panelFront = this.frontNow(); this.seal(q); }
+            if (sel && board) this.showGenre(document.getElementById('pbq-board'), sel[0], sel[1]);
+            else if (sel !== undefined && !board) { this._nSel = sel; this.renderNumGrid(document.getElementById('pb-list')); }
+            const M = window.App.CreatorMobile;
+            if (M && M.isMobile() && window.App.ItemImage) window.App.ItemImage.decorateAll();
+            C.renderList();
+            if (C.applyDesignToPreview) C.applyDesignToPreview();
+            if (window.App.CreatorDraft) window.App.CreatorDraft.saveSoon();
+        };
+        const was = read(), st = { ...was };
+        let r;
+        if (board) {
+            r = QC.fillGenres(o.clear ? [] : was.genres, cells, (this._bSel || {}).g || 0);
+            st.genres = r.genres;
+        } else {
+            const size = this.boardSize();
+            r = QC.fillList(o.clear ? [] : was.cur.panels, cells, size);
+            st.cur = { ...was.cur, panels: r.panels };
+            if (!size.auto && r.rows !== size.rows) { st.rows = r.rows; st.cols = size.cols; }
+        }
+        draw(st, r.put[0]);
+        if (o.undo && r.put.length && window.App.Dashboard) {
+            const now = JSON.stringify(read());
+            window.App.Dashboard._undoBar(o.undo(r.put.length, r.left), () => {
+                if (C.editingIndex !== i || JSON.stringify(read()) !== now) { window.App.Ui.showToast('あとから直した盤なので、そのままにしました'); return; }
+                draw(was);
+            });
+        }
+        return { put: r.put.length, left: r.left };
     },
     // 貼り付けの窓: 追加していない文字は閉じても残し、閉じる前に入れるかどうかを聞く（host_creator.js settleBulk と同じ）
     keepPaste: function (overlay, key, unit, count, close) {
@@ -1154,22 +1207,14 @@ App.PanelBoard = {
         const readRows = () => {
             return overlay.querySelector('#pb-paste-text').value.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(l => {
                 const [name, pts, pq, answer] = l.split(/\t|,|，/).map(x => x.trim());
-                return { name: name || '', pts: pts !== undefined && pts !== '' && !isNaN(Number(pts)) ? Number(pts) : '', pq: pq || '', answer: answer || '' };
+                return { genre: name || '', pts: pts !== undefined && pts !== '' && !isNaN(Number(pts)) ? Number(pts) : '', pq: pq || '', answer: answer || '' };
             }).filter(r => r.pq || r.answer);
         };
         this.keepPaste(overlay, 'pb-board', '問', () => readRows().length, close);
         overlay.querySelector('#pb-paste-ok').onclick = () => {
             const rows = readRows();
             if (!rows.length) { window.App.Dialog.alert('「ジャンル[タブ]点[タブ]問題文[タブ]答え」の行が見つかりませんでした'); return; }
-            if (overlay.querySelector('#pb-paste-replace').checked) board.innerHTML = '';
-            const secOf = (name) => [...board.querySelectorAll('.pbq-genre')].find(sec => sec.querySelector('.pbq-gname').value.trim() === name);
-            rows.forEach(r => {
-                const sec = secOf(r.name) || this.addGenre(board, { name: r.name, items: [] });
-                this.addBoardItem(sec.querySelector('.pbq-items'), r);
-            });
-            // ジャンルのタブ（件数）を入れた中身で描き直す（前はタブを押すまで「0/0」のままだった）
-            this._gTab = Math.min(this._gTab || 0, board.querySelectorAll('.pbq-genre').length - 1);
-            if (this.showGenre) this.showGenre(board, Math.max(0, this._gTab)); else this.renderGenreTabs(board);
+            this.putCells(window.App.Creator, rows, { clear: overlay.querySelector('#pb-paste-replace').checked });
             window.App.Ui.showToast(`${rows.length}問を盤面に入れました`);
             this.dropPaste();
             close();
@@ -1316,10 +1361,8 @@ App.PanelBoard = {
         overlay.querySelector('#pb-paste-ok').onclick = () => {
             const rows = readRows();
             if (!rows.length) { window.App.Dialog.alert(this.panelQ ? '「表[タブ]問題文[タブ]答え」の行が見つかりませんでした' : '「表の問題[タブ]答え」の行が見つかりませんでした'); return; }
-            if (overlay.querySelector('#pb-paste-replace').checked) list.innerHTML = '';
-            else list.querySelectorAll('.pb-row').forEach(r => { if (!r.querySelector('.pb-label').value.trim() && !r.querySelector('.pb-answer').value.trim()) r.remove(); });
-            rows.forEach(r => this.addRow(list, r));
-            window.App.Ui.showToast(`${rows.length}枚のパネルを追加しました`);
+            const r = this.putCells(window.App.Creator, rows, { clear: overlay.querySelector('#pb-paste-replace').checked });
+            window.App.Ui.showToast(`${r.put}枚のパネルを追加しました${r.left ? `・残り${r.left}枚` : ''}`);
             this.dropPaste();
             close();
         };
@@ -1335,6 +1378,16 @@ App.PanelBoard = {
         if (conf.panelLine === undefined && data.panelLine) conf.panelLine = parseInt(data.panelLine) || 0;
     },
 
+    // マスの中身から決まる値（遊び方の印と、多答として読む所のための答え）を合わせる
+    //   panelQ（選ぶと問題が出る）は、問題文を表に出さず、問題文を書いたマスがある時だけ（問題文が無ければ A が問題 — 前の「問題が表」と同じ遊び方）
+    SEALED: ['panels', 'c', 'correct', 'panelQ', 'panelFront'],
+    seal: function (q) {
+        const ps = q.panels || [];
+        q.panelQ = this.isBoard(q) ? true : q.panelSay ? null : (this.frontOf(q) !== 'q' && ps.some(p => p && p.pq)) || null;
+        q.c = ps.map(p => (p && p.answer) || '');
+        q.correct = q.c.slice();
+        return q;
+    },
     // 保存する問題データに入れる
     fillData: function (q, keepEmpty) {
         if (!q || !/^multi/.test(q.type || '')) return q;
@@ -1345,20 +1398,15 @@ App.PanelBoard = {
         // 1対1・ジャンル×点は口で答える。1対多は答え方のとおり（手書きは multi_written）
         q.type = !this.board && this.sayQ && this.write ? 'multi_written' : 'multi_oral';
         // 1対1 は表に出すもの（panelFront）も持つ。遊ぶ画面は panelFront を見てマスの表を決める（startPanelBoard）
-        //   panelQ（選ぶと問題が出る）は、問題文を表に出さず、問題文を書いたマスがある時だけ（問題文が無ければ A が問題 — 前の「問題が表」と同じ遊び方）
         const one = !this.board && !this.sayQ;
         q.panelFront = one ? this.frontNow() : null;
-        q.panelQ = this.board ? true : one ? (this.frontNow() !== 'q' && panels.some(p => p && p.pq)) || null : null;
         q.panelSay = (!this.board && this.sayQ) || null;
         q.panelStyle = this.board ? 'board' : null;
         // 盤面の上に出す題（問題文の欄）。空ならパネル
         if (this.board && !String(q.q || '').trim()) q.q = 'パネル';
         // 誤答したパネル・次のパネル・1列そろったら はルール（currentConfig）に。問題には持たせない
         q.panelWrong = null; q.panelPick = null; q.panelLine = null;
-        // 多答として読む所（一覧・未完成の判定など）のために答えも c/correct に
-        q.c = panels.map(p => p.answer);
-        q.correct = q.c.slice();
-        return q;
+        return this.seal(q);
     },
 
     // ---------------------------------------------------------
