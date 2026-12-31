@@ -3,6 +3,7 @@ const path = require('path'); const fs = require('fs');
 const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
 const APP = 'file://' + path.resolve(__dirname, '../../index.html');
 const FAKEFB = path.resolve(__dirname, '../fakefb.js');
+const FP = require('./form_pick_lib');
 const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
 const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true };
 (async () => {
@@ -22,7 +23,7 @@ const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isM
     await p.evaluate(() => { window.App.State.currentShowId = 'S'; window.App.Ui.showView(window.App.Ui.views.selectType); });
     await p.evaluate(() => document.querySelector('#select-type-view .type-select-card[data-type="rank_pick"]').click()); await p.waitForTimeout(800);
     await p.evaluate(() => [...document.querySelectorAll('button')].find(b => b.textContent.trim() === '問題作成' && b.offsetParent)?.click()); await p.waitForTimeout(700);
-    const tabs = () => p.evaluate(() => [...document.querySelectorAll('#rank-style-tabs button')].map(b => b.textContent + (b.classList.contains('on') ? '*' : '')).join(' '));
+    const tabs = async () => (await FP.list(p)).join(' ');
     console.log('tabs', await tabs(), '| label', await p.evaluate(() => window.App.CreatorMobile.formatLabel().name));
     await p.evaluate(() => {
       document.getElementById('question-text').value = '今年の売上ランキング、上位3つは？';
@@ -36,7 +37,7 @@ const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isM
     console.log('section', await p.evaluate(() => document.getElementById('cm-sec-form')?.textContent || [...document.querySelectorAll('.cm-sec')].map(e => e.textContent).join('|')));
     await p.screenshot({ path: `${OUT}/rank-create.png`, fullPage: true });
     // モードを切り替えても中身は残る
-    await p.evaluate(() => document.querySelector('#rank-style-tabs [data-style="hb"]').click()); await p.waitForTimeout(400);
+    await FP.swap(p, 'hb', 400);
     console.log('hb', await tabs(), await p.evaluate(() => [...document.querySelectorAll('.sort-text-input')].map(t => t.value).join(',') + ' / ' + [...document.querySelectorAll('.sort-order-input')].map(h => h.value || '_').join('')));
     await p.evaluate(() => [...document.querySelectorAll('button')].find(b => b.textContent.trim() === '追加して次へ' && b.offsetParent)?.click()); await p.waitForTimeout(600);
     console.log('saved', await p.evaluate(() => JSON.stringify((window.App.Data.createdQuestions || []).map(q => ({ type: q.type, rp: q.rp, c: q.c, correct: q.correct })))));

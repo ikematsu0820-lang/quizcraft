@@ -20,7 +20,7 @@ App.Config = {
             const mode = questions[0].mode;
 
             if (type === 'choice') {
-                if (mode === 'dobon' || mode === 'multi') typeDisplay = "2-2) ダウト問題";
+                if (mode === 'dobon' || mode === 'multi') typeDisplay = "2-2) ドボン";
                 else typeDisplay = "2-1) 単一解答";
             }
             else if (type === 'letter_select') typeDisplay = APP_TEXT.Creator.TypeLetterSelect;
@@ -259,7 +259,7 @@ App.Config = {
                 <label class="config-label" style="font-size:0.8em;">回し方</label>
                 <select id="config-turn-rotate-mode" class="btn-block config-select" style="margin-top:4px; padding:4px;">
                     <option value="per_q" ${currentRotate === 'per_q' ? 'selected' : ''}>毎問交代</option>
-                    <option value="until_end" ${currentRotate === 'until_end' ? 'selected' : ''}>ダウトが出るまで続ける</option>
+                    <option value="until_end" ${currentRotate === 'until_end' ? 'selected' : ''}>ドボンが出るまで続ける</option>
                 </select>
             `;
         } else if (mode === 'solo') {

@@ -300,6 +300,7 @@ textarea.grow-ta { resize: none; overflow: hidden; line-height: 1.4; white-space
 textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
 /* PC: パネルの表・問題文・裏は長い文を折り返して全部見せる（host_core.js GrowText）— 行の上をそろえ、空の欄の案内は1行のまま */
 #creator-view:not(.cm-on) .pb-row { --pb-row-al: flex-start; }
+#creator-view:not(.cm-on) .pb-row > .pb-no, #creator-view:not(.cm-on) .pb-row > .pb-del { line-height: 28px; }
 #creator-view:not(.cm-on) .pb-row textarea.grow-ta:placeholder-shown { white-space: nowrap; }
 #creator-view.cm-on .pb-row textarea.grow-ta { padding: 9px 10px !important; }
 #creator-view.cm-on.cm-edit #creator-form-container textarea.grow-ta { padding: 9px var(--row-in-pr, 10px) 9px 10px !important; }
@@ -381,7 +382,7 @@ textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
 #creator-view.cm-on.cm-edit .pb-row .row-more { grid-area: del; }
 .pbp-res small { display: block; font-size: 0.7em; }
 
-/* 作り方・遊び方の切り替え（スライドショー・予想）— 見出し＋切り替え */
+/* 問題文の上の欄（予想の券種・倍率・ルーレットの盤）— 見出し＋切り替え */
 .pb-style-tabs { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; margin: 10px 0 12px; }
 .pb-style-lbl { color: var(--qc-sub, #8b8b95); font-size: var(--fs-sm); }
 .pb-style-tabs .seg-ctl { display: flex; }
@@ -396,10 +397,16 @@ textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
 .fp-pics > button > span { display: block; font-size: var(--fs-sm, 14px); line-height: 40px; white-space: nowrap; }
 @media (hover: hover) { .fp-pics > button:not(.on):hover { background: #303038; } }
 /* 書く画面の上の形の名前（押すと替えられる） */
-.fp-now { display: inline-flex; align-items: center; gap: 2px; box-sizing: border-box; min-height: 44px; margin: 0 0 0 12px; padding: 0; border: none; background: none; color: var(--qc-text); font: 400 var(--fs-md)/1.2 var(--cs-body, inherit); vertical-align: middle; }
+.fp-now { display: inline-flex; align-items: center; gap: 2px; box-sizing: border-box; min-height: 44px; padding: 0; border: none; background: none; color: var(--qc-text); font: 400 var(--fs-md)/1.2 var(--cs-body, inherit); white-space: nowrap; }
 button.fp-now { cursor: pointer; }
 .fp-now .ic { transform: rotate(90deg); color: var(--qc-sub); }
-.fp-only .fp-now { margin: 0; color: inherit; font-size: inherit; }
+.cm-head-no:has(+ .fp-now), .cs-eno:has(+ .fp-now) { flex: none; }
+#creator-view .fp-now { margin: 0 auto 0 4px; }
+/* スマホで問題を直す時は、上の行に ＋・上へ・下へ が並ぶ。押せない名前は出さず、押せる名前（予想）は下の行に */
+#cm-edit-head:has(.cm-mv:not(.hidden)) { flex-wrap: wrap; }
+#cm-edit-head:has(.cm-mv:not(.hidden)) .cm-head-no, .cs-ehead:has(.cs-mv:not(.hidden)) .cs-eno { flex: 1; }
+#creator-view #cm-edit-head:has(.cm-mv:not(.hidden)) span.fp-now, #creator-view .cs-ehead:has(.cs-mv:not(.hidden)) span.fp-now { display: none; }
+#creator-view #cm-edit-head:has(.cm-mv:not(.hidden)) button.fp-now { order: 1; flex: 0 0 auto; margin: 0 40% 0 0; }
 #cp-center-head .fp-now { align-self: flex-end; min-height: 36px; margin: 0 0 -8px 8px; padding: 0 6px 0 8px; border-radius: 8px; }
 @media (hover: hover) { #cp-center-head button.fp-now:hover { background: var(--qc-hover); } }
 .pb-pic { --pv-cell: #1b2f63; --pv-ink: #d5d9e6; display: flex; flex-direction: column; gap: 4px; height: 72px; padding: 5px; border-radius: 4px; background: #000; overflow: hidden; }
@@ -423,6 +430,20 @@ button.fp-now { cursor: pointer; }
 .pb-pic-dobon .x { background: var(--qc-bad, #ef4444); }
 .pb-pic-sum u { color: var(--pv-ink); font: 400 var(--fs-xs)/1 var(--cs-disp, inherit); }
 .pb-pic-sum u::after { content: none; }
+/* 予想: 上から順の行＝競馬、円い盤＝ルーレット、金と白の印＝ヒット＆ブロー。スライドショー: 大きな1枚＝一問一答、流れる札＝流れる4択 */
+.pb-pic-bet s, .pb-pic-free s, .pb-pic-flow s { grid-template-columns: 1fr; }
+.pb-pic-bet u::after, .pb-pic-free u::after, .pb-pic-flow u::after { width: 48%; }
+.pb-pic-bet u:first-child::after { width: 66%; background: var(--qc-accent); }
+.pb-pic-bet u:last-child::after { width: 30%; }
+.pb-pic-rl { align-items: center; justify-content: center; }
+.pb-pic-rl svg { height: 56px; fill: none; stroke: var(--pv-cell); stroke-width: 15; }
+.pb-pic-rl circle + circle { stroke: var(--pv-ink); stroke-dasharray: 1; }
+.pb-pic-hb s { grid-template-columns: repeat(4, 14px); gap: 8px 9px; place-content: center; }
+.pb-pic-hb u { height: 14px; border-radius: 50%; }
+.pb-pic-hb u::after { content: none; }
+.pb-pic-hb .h { background: var(--qc-accent); }
+.pb-pic-hb .b, .pb-pic-flow .o { background: var(--pv-ink); }
+.pb-pic-flow .o::after { background: var(--pv-cell); }
 /* 1対1 で表が見出しでない時は、見出しの欄を出さない（書いた字は持っておく） */
 #creator-view.pb-nohead .pb-label, #creator-view.pb-nohead .pb-label + .pb-fimg, #creator-view.pb-nohead .pb-tag-front { display: none; }
 /* スマホのパネルの作る画面: タイトル → 縦×横と＋ → 盤。左右の端をそろえ、タイトルは押せる欄だと分かる地に */
@@ -486,12 +507,9 @@ button.fp-now { cursor: pointer; }
 #pc-ov .pc-num.ph { color: var(--qc-dim); }
 #pc-ov .pc-add { width: 100%; height: 44px; margin-top: 6px; border-radius: 8px; background: var(--qc-s1); color: var(--qc-accent); font-size: var(--fs-lg); }
 
-/* 順位予想の切り替え — 名前の長さに合わせて幅を分ける（「ヒット＆ブロー」が切れていた） */
-#creator-view #rank-style-tabs .rp-seg button { flex: 1 1 auto; }
-/* 順位予想の予想: 券種（rank_pick.js renderBetPick）— 切り替えの下に縦に並べる */
-.pb-style-tabs .rp-bet-pick:not([hidden]) { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+/* 順位予想の予想: 券種（rank_pick.js renderBetPick）— 問題文の上 */
 .rp-bet-pick.pb-style-tabs[hidden] { display: none; }
-.rp-bet-pick.pb-style-tabs:not([hidden]) { margin: 0 0 12px; }
+.rp-bet-pick.pb-style-tabs:not([hidden]) { margin: 8px 0 12px; }
 /* PC: 券種は何個でも選べるので、選んでいる物を塗って分かるように（前は字の色だけで差が弱かった F6） */
 #creator-view:not(.cm-on) .rp-bet-multi, #creator-view:not(.cm-on) .rp-cap { --seg-on-bg: #34343c; --seg-on-c: #ffffff; }
 #creator-view:not(.cm-on) .rp-bet-multi button, #creator-view:not(.cm-on) .rp-cap button { border-radius: 7px; }
@@ -539,8 +557,8 @@ button.fp-now { cursor: pointer; }
 .pbg-ptcell:focus-within { box-shadow: inset 0 0 0 2px var(--qc-accent, #c9a24a); }
 .pbg-rowpts:focus { outline: none; }
 
-/* 順位予想のモード（4つ）— 狭い画面では文字を少し小さく（rank_pick.js） */
-#rank-style-tabs .seg-ctl button { font-size: var(--fs-xs); padding-left: 2px; padding-right: 2px; }
+/* 券種 — 狭い画面では文字を少し小さく（rank_pick.js） */
+.cm-on .rp-bet-pick .seg-ctl button { font-size: var(--fs-xs); padding-left: 2px; padding-right: 2px; }
 
 /* マスの数（縦×横）— 盤面のすぐ上（sizeRow） */
 .pbg-size { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; margin: 0 0 10px; }

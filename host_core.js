@@ -49,7 +49,7 @@ window.App.QuizCheck = {
             if (panels.some(p => p && !String(p.answer || '').trim())) miss.push('答え（未入力のパネルあり）');
         } else if (t === 'choice') {
             if (c.length < 2) miss.push('選択肢（2つ以上）');
-            if (correct.length === 0) miss.push(q.multi ? 'ダウト（×の選択肢）' : '正解');
+            if (correct.length === 0) miss.push(q.multi ? 'ドボンのカード' : '正解');
         } else if (t === 'sort' && q.rp === 'rl') {
             // 予想のルーレット — 正解は盤の項目
             const R = window.App.Roulette, conf = (window.App.Data && window.App.Data.currentConfig) || {};
@@ -1359,9 +1359,8 @@ window.App.Dashboard = {
         bar.hidden = count < 2 && !canPick;
         const key = this._sortKey();
         const label = this.SORTS.find(s => s[0] === key)[1];
-        bar.innerHTML = `${picking ? '<span class="sp-n"></span>' : ''}${count < 2 ? '' : `<button type="button" class="ds-order">並び順<b>${label}</b>${window.App.Icons.svg('chevron', 14)}</button>`}${canPick ? `<button type="button" class="sp-pick">${picking ? 'やめる' : '選ぶ'}</button>` : ''}`;
+        bar.innerHTML = `${picking ? '<span class="sp-n"></span>' : ''}<button type="button" class="ds-order"${count < 2 ? ' hidden' : ''}>並び順<b>${label}</b>${window.App.Icons.svg('chevron', 14)}</button>${canPick ? `<button type="button" class="sp-pick">${picking ? 'やめる' : '選ぶ'}</button>` : ''}`;
         if (canPick) bar.querySelector('.sp-pick').onclick = () => P.toggle();
-        if (count < 2) return;
         bar.querySelector('.ds-order').onclick = async () => {
             const v = await window.App.Dialog.choose('', [
                 ...this.SORTS.map(([value, l]) => ({ label: l, value, kind: value === key ? 'now' : 'plain' })),
