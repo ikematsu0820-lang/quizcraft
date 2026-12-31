@@ -58,12 +58,6 @@
     color: #999 !important;
 }
 
-#respondent-view .landing-title {
-    background: none !important;
-    -webkit-text-fill-color: initial !important;
-    color: #111 !important;
-}
-
 #ranking-view .ranking-title-main {
     background: none !important;
     -webkit-text-fill-color: initial !important;
@@ -1239,7 +1233,7 @@
     background-attachment: fixed !important;
     color: #fff !important;
 }
-#respondent-view .landing-title { color: #fff !important; -webkit-text-fill-color: #fff !important; }
+#respondent-view .landing-title { background: none; -webkit-text-fill-color: #fff; }
 #respondent-view .login-form-area {
     background: rgba(255, 255, 255, 0.96) !important;
     border: none !important;
