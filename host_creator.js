@@ -829,7 +829,10 @@ window.App.Creator = {
             multiDiv.style.cssText = 'display:flex; flex-direction:column; gap:var(--cl-gap, 1%); flex:1; min-height:0; width:100%;';
             container.appendChild(multiDiv);
 
-            if (data && data.c && data.c.length > 0) data.c.forEach((txt, i) => this.addMultiInput(multiDiv, i, txt, isRanking));
+            // 行を並べ終えてから見た目を1回だけ当てる（49マスのパネルは行ごとに全部当て直していて、開くのに1秒以上かかっていた 2026-12-31）
+            if (data && data.c && data.c.length > 0) {
+                try { data.c.forEach((txt, i) => { this._bulkRows = i < data.c.length - 1; this.addMultiInput(multiDiv, i, txt, isRanking); }); } finally { this._bulkRows = false; }
+            }
             else for (let i = 0; i < 4; i++) this.addMultiInput(multiDiv, i, '', isRanking);
 
             // ランキングモードのチェックと＋正解を追加はタブの外（プレビュー直下）
@@ -1951,6 +1954,7 @@ window.App.Creator = {
             this.updateRowSizes(parent);
         };
         parent.appendChild(row);
+        if (this._bulkRows) return;
         this.updateRowSizes(parent);
         this.applyDesignToPreview();
     },
