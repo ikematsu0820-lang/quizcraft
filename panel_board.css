@@ -384,63 +384,15 @@ textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
 .pb-style-lbl { color: var(--qc-sub, #8b8b95); font-size: var(--fs-sm); }
 .pb-style-tabs .seg-ctl { display: flex; }
 .pb-style-tabs .seg-ctl button { flex: 1 1 0; min-height: 40px; font-size: var(--fs-sm); cursor: pointer; }
-/* 形を選ぶシート（form_pick.js。作り始めと、書く画面の上の名前から）: モニターの小さな絵。今の形は金の字と薄い金の塗り */
-.fp-ov .fp-box { max-width: 460px; }
-.fp-box .qd-title { margin: 0 0 14px; }
-.fp-pics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.fp-pics[data-n="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.fp-pics > button { min-width: 0; padding: 8px 8px 0; border: none; border-radius: 8px; background: #26262d; color: #e5e5e8; font-family: inherit; cursor: pointer; }
-.fp-pics > button.on { background: var(--qc-accent-soft, rgba(201, 162, 74, 0.12)); color: var(--qc-accent, #c9a24a); }
-.fp-pics > button > span { display: block; font-size: var(--fs-sm, 14px); line-height: 40px; white-space: nowrap; }
-@media (hover: hover) { .fp-pics > button:not(.on):hover { background: #303038; } }
-/* 書く画面の上の形の名前（押すと替えられる） */
+/* 書く画面の上の形の名前（form_pick.js） */
 .fp-now { display: inline-flex; align-items: center; gap: 2px; box-sizing: border-box; min-height: 44px; padding: 0; border: none; background: none; color: var(--qc-text); font: 400 var(--fs-md)/1.2 var(--cs-body, inherit); white-space: nowrap; }
-button.fp-now { cursor: pointer; }
-.fp-now .ic { transform: rotate(90deg); color: var(--qc-sub); }
 .cm-head-no:has(+ .fp-now), .cs-eno:has(+ .fp-now) { flex: none; }
 #creator-view .fp-now { margin: 0 auto 0 4px; }
-/* スマホで問題を直す時は、上の行に ＋・上へ・下へ が並ぶ。押せない名前は出さず、押せる名前（予想）は下の行に */
+/* スマホで問題を直す時は、上の行に ＋・上へ・下へ が並ぶ。名前は出さない */
 #cm-edit-head:has(.cm-mv:not(.hidden)) { flex-wrap: wrap; }
 #cm-edit-head:has(.cm-mv:not(.hidden)) .cm-head-no, .cs-ehead:has(.cs-mv:not(.hidden)) .cs-eno { flex: 1; }
-#creator-view #cm-edit-head:has(.cm-mv:not(.hidden)) span.fp-now, #creator-view .cs-ehead:has(.cs-mv:not(.hidden)) span.fp-now { display: none; }
-#creator-view #cm-edit-head:has(.cm-mv:not(.hidden)) button.fp-now { order: 1; flex: 0 0 auto; margin: 0 40% 0 0; }
+#creator-view #cm-edit-head:has(.cm-mv:not(.hidden)) .fp-now, #creator-view .cs-ehead:has(.cs-mv:not(.hidden)) .fp-now { display: none; }
 #cp-center-head .fp-now { align-self: flex-end; min-height: 36px; margin: 0 0 -8px 8px; padding: 0 6px 0 8px; border-radius: 8px; }
-@media (hover: hover) { #cp-center-head button.fp-now:hover { background: var(--qc-hover); } }
-.pb-pic { --pv-cell: #1b2f63; --pv-ink: #d5d9e6; display: flex; flex-direction: column; gap: 4px; height: 72px; padding: 5px; border-radius: 4px; background: #000; overflow: hidden; }
-.pb-pic b { flex: 0 0 10px; display: grid; place-items: center; border: solid var(--qc-accent); border-width: 1px 0; background: #1c1c1f; }
-.pb-pic b::after { content: ''; width: 34%; height: 2px; border-radius: 1px; background: var(--pv-ink); }
-.pb-pic s { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(var(--pv-cols, 3), 1fr); gap: 3px; text-decoration: none; }
-.pb-pic u { display: grid; place-items: center; min-height: 0; border-radius: 2px; background: var(--pv-cell); text-decoration: none; }
-.pb-pic u::after { content: ''; width: 0; height: 2px; border-radius: 1px; background: var(--pv-ink); }
-.pb-pic-a u::after { width: 44%; }
-.pb-pic-q u::after { width: 74%; margin-top: -4px; box-shadow: 0 4px 0 var(--pv-ink); }
-.pb-pic-board u:nth-child(-n+3) { background: #39393f; }
-.pb-pic-board u:nth-child(-n+3)::after { width: 50%; }
-.pb-pic-board u:nth-child(n+4)::after { width: 22%; background: var(--qc-accent); }
-.pb-pic-many b { flex-basis: 14px; }
-.pb-pic-many b::after { width: 72%; height: 3px; }
-.pb-pic-many .o { background: var(--pv-ink); }
-.pb-pic-many .o::after { width: 50%; background: var(--pv-cell); }
-/* カード: 赤い1枚＝ドボン、数字＝カウントアップ */
-.pb-pic:is(.pb-pic-dobon, .pb-pic-sum) s { grid-template-columns: repeat(4, 1fr); }
-.pb-pic-dobon u::after { width: 40%; }
-.pb-pic-dobon .x { background: var(--qc-bad, #ef4444); }
-.pb-pic-sum u { color: var(--pv-ink); font: 400 var(--fs-xs)/1 var(--cs-disp, inherit); }
-.pb-pic-sum u::after { content: none; }
-/* 予想: 上から順の行＝競馬、円い盤＝ルーレット、金と白の印＝ヒット＆ブロー。スライドショー: 大きな1枚＝一問一答、流れる札＝流れる4択 */
-.pb-pic-bet s, .pb-pic-free s, .pb-pic-flow s { grid-template-columns: 1fr; }
-.pb-pic-bet u::after, .pb-pic-free u::after, .pb-pic-flow u::after { width: 48%; }
-.pb-pic-bet u:first-child::after { width: 66%; background: var(--qc-accent); }
-.pb-pic-bet u:last-child::after { width: 30%; }
-.pb-pic-rl { align-items: center; justify-content: center; }
-.pb-pic-rl svg { height: 56px; fill: none; stroke: var(--pv-cell); stroke-width: 15; }
-.pb-pic-rl circle + circle { stroke: var(--pv-ink); stroke-dasharray: 1; }
-.pb-pic-hb s { grid-template-columns: repeat(4, 14px); gap: 8px 9px; place-content: center; }
-.pb-pic-hb u { height: 14px; border-radius: 50%; }
-.pb-pic-hb u::after { content: none; }
-.pb-pic-hb .h { background: var(--qc-accent); }
-.pb-pic-hb .b, .pb-pic-flow .o { background: var(--pv-ink); }
-.pb-pic-flow .o::after { background: var(--pv-cell); }
 /* 1対1 で表が見出しでない時は、見出しの欄を出さない（書いた字は持っておく） */
 #creator-view.pb-nohead .pb-label, #creator-view.pb-nohead .pb-label + .pb-fimg, #creator-view.pb-nohead .pb-tag-front { display: none; }
 /* スマホのパネルの作る画面: タイトル → 縦×横と＋ → 盤。左右の端をそろえ、タイトルは押せる欄だと分かる地に */
@@ -579,7 +531,7 @@ button.fp-now { cursor: pointer; }
 .pbg-size .pbg-size-k { color: #c9c9cf; font-size: var(--fs-sm); }
 .pbg-size-f { display: inline-flex; align-items: center; gap: 8px; }
 .pbg-size-f:nth-child(4) { margin-left: 12px; }
-#creator-view :is(#creator-form-container, #ig-wrap) .pbg-size .rp-num input { width: 44px; margin: 0; border: none; background: transparent; box-shadow: none; }
+#creator-view :is(#creator-form-container, #rank-bet-pick, #ig-wrap) .pbg-size .rp-num input { width: 44px; margin: 0; border: none; background: transparent; box-shadow: none; }
 
 /* 長押しで動かす（cellDrag） */
 .pbg-cell[data-k], .pbg-cell[data-i] { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
@@ -604,10 +556,9 @@ button.fp-now { cursor: pointer; }
     #creator-view:not(.cm-on) #pb-list .pb-row.pbg-sel { background: var(--qc-accent-soft); border-radius: 8px; }
 }
 /* 予想のルーレット（roulette.js）— 候補の一覧の代わりに、盤（ひな形・書き方）と正解 */
-#creator-view.rp-rl #creator-choices-list, #creator-view.rp-rl #btn-reset-sort-ranks, #creator-view.rp-rl #sort-add-btn,
+#creator-view.rp-rl #btn-reset-sort-ranks, #creator-view.rp-rl #sort-add-btn,
 #creator-view.rp-rl label:has(#sort-shuffle-chk), #creator-view.rp-rl .cr-outside-hint { display: none; }
 .rp-bet-pick.rl-editor:not([hidden]) { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
-.rl-presets button { border-radius: 7px; }
 .rp-waku-tag { flex: none; margin-left: 6px; padding: 2px 8px; border-radius: 99px; background: var(--qc-s2); color: var(--qc-sub); font-size: var(--fs-xs); }
 .rl-grid { display: flex; flex-direction: column; gap: 10px; }
 .rl-t { display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: 14px; background: var(--qc-s1); }

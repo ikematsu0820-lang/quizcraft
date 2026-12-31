@@ -23,7 +23,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await p.evaluate(() => App.CreatorMobile.openSheet('rules', 'format')); await p.waitForTimeout(500);
   const main = await p.evaluate(() => [...document.querySelectorAll('#creator-inline-rules .rp-head, #creator-inline-rules .rp-row-label, #creator-inline-rules .rp-fixed')].filter(e => e.offsetParent).map(e => e.textContent.trim()).join(' / '));
   // 遊び方のタブ（一問一答／流れる4択）: ノンストップ（最初・全員）→ ノンストップの順番 → リレー（順番・1人ずつの時間・過ぎたら次の人へ）→ 流れる4択。ルールは点と秒数だけ
-  const tabs = (await FP.list(p)).join('/');
+  const tabs = await p.evaluate(() => document.querySelector('.fp-now').textContent);
   const rulesOf = () => p.evaluate(() => [...document.querySelectorAll('#creator-inline-rules .rp-head, #creator-inline-rules .rp-row-label, #creator-inline-rules .rp-nav')].filter(e => e.offsetParent).map(e => e.textContent.trim()).join(','));
   // 2026-12-20: タブは 一問一答／流れる4択。ノンストップ⇔リレーはルールのゲームスタイル
   const sw = async (k) => {
