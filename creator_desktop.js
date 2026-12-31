@@ -498,8 +498,13 @@ App.CreatorDesktop = {
         const qs = window.App.Data.createdQuestions;
         if (C.editingIndex !== null) return true; // 既存の問題は C.edit() が自動で反映する
         if (!C.hasDraftQ()) return true; // 画像だけの問題も書きかけに数える
-        // 問いは短く（括弧の説明はやめた 2026-12-24 確認 30）。追加しないと書きかけは消える
-        if (!(await window.App.Dialog.confirm('書きかけの問題', { ok: '追加して移動', cancel: '消して移動' }))) return true;
+        // 問いは短く（括弧の説明はやめた 2026-12-24 確認 30）。外側を押した時は移らない（前は書きかけが消えた 2027-01-01）
+        const pick = await window.App.Dialog.choose('', [
+            { label: '追加して移動', value: 'add', kind: 'ok' },
+            { label: '消して移動', value: 'drop', kind: 'danger' },
+            { label: 'やめる', value: null, kind: 'cancel' },
+        ], { title: '書きかけの問題' });
+        if (pick !== 'add') return pick === 'drop';
         const before = qs.length;
         C.add();
         return qs.length > before;

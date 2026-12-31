@@ -720,7 +720,7 @@ function joinRoom() {
             if (same) {
                 const own = same.mine || !!(sess && sess.room === code && sess.id === same.pid);
                 const pick = own ? 'back' : await window.App.Dialog.choose('', [
-                    { label: '続きから入る', value: 'back', kind: 'ok' },
+                    { label: '続きから入る', value: 'back', kind: 'plain' },
                     { label: '別の人として参加', value: 'new', kind: 'plain' },
                     { label: 'やめる', value: null, kind: 'cancel' },
                 ], { title: `「${same.p.name}」さんは参加済み` });

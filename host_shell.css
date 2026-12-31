@@ -87,10 +87,10 @@
 }
 /* 押せない「1つ戻る」は見せない。場所は空けたまま（出たり消えたりで問題や盤が上下に動くと押し間違える — 2026-12-28 持ち主） */
 #host-control-view .hc-row .hc-back:disabled { visibility: hidden; cursor: default; }
-#host-control-view .hc-row :is(.hc-early, .hc-mid, .hc-place, .hc-switch) { background: none; color: var(--qc-accent); padding: 0 6px; }
+/* ときどき押す物（先に正解を表示・途中経過）は「1つ戻る」と同じ見た目。金は途中経過を出している間（.on）だけ */
 #host-control-view .hc-row .hc-early:not(.hidden) { margin-left: auto; }
 #host-control-view .hc-row .hc-early.hidden ~ .hc-mid:not(.hidden) { margin-left: auto; }
-#host-control-view .hc-row .hc-mid.on { background: var(--qc-accent-soft); }
+#host-control-view .hc-row .hc-mid.on { background: var(--qc-accent-soft); color: var(--qc-accent); }
 #host-control-view .hc-row .hidden { display: none; }
 
 /* 時計: 動いている間だけ、上の帯の直下に細い帯 */
@@ -198,9 +198,8 @@
 .multi-ans-wrapper .mans-q:not(:empty) + .mans-count { flex: 0 0 auto; }
 .multi-ans-wrapper :is(.mans-open, .mans-expand) {
     flex: 0 0 auto; height: 32px; min-height: 0; padding: 0 4px; border: none; border-radius: 8px;
-    background: none; color: var(--qc-accent); font-size: var(--fs-sm); font-weight: 400; cursor: pointer;
+    background: none; color: var(--qc-text); font-size: var(--fs-sm); font-weight: 400; cursor: pointer;
 }
-.multi-ans-wrapper .mans-expand { color: var(--qc-sub); }
 /* 連想: 次のヒントを開くが主役の間は、少しはっきり（押し間違えて正解を出した — テスター81） */
 #host-control-view.hc-hint-first .mans-hint-next { display: none; } /* 下の帯の「ヒント◯を開く」（#hc-hint）で押す 2026-12-28 */
 #host-control-view.hc-judging-one .mans-hint-next { background: none; color: var(--qc-dim); }
@@ -308,7 +307,7 @@
 #host-control-view .pbc-j:disabled { background: var(--qc-s2); color: var(--qc-dim); }
 #host-control-view .pbc-pass {
     flex: 0 0 auto; height: 44px; padding: 0 12px; border: none; border-radius: 8px; background: none;
-    color: var(--qc-accent); font-size: var(--fs-sm); cursor: pointer;
+    color: var(--qc-text); font-size: var(--fs-sm); cursor: pointer;
 }
 #host-control-view .pbc-pass:disabled { color: var(--qc-dim); cursor: default; }
 #host-control-view .pb-nom { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
@@ -422,7 +421,7 @@
 #host-control-view .tos-foot { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
 #host-control-view .tos-shuffle {
     flex: 0 0 auto; height: 40px; padding: 0 12px; border: none; border-radius: 8px; background: none;
-    color: var(--qc-accent); font-size: var(--fs-sm); cursor: pointer;
+    color: var(--qc-text); font-size: var(--fs-sm); cursor: pointer;
 }
 #host-control-view .tos-ok {
     flex: 1; height: 40px; border: none; border-radius: 8px; background: var(--qc-s2); color: var(--qc-text);
