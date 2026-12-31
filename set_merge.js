@@ -369,7 +369,7 @@ App.SetMerge = {
         b.textContent = '他セットから追加';
         b.onclick = () => App.SetMerge.open();
         (document.getElementById('cp-bulk-btn') || nb).after(b);
-        b.classList.toggle('hidden', !App.SetMerge.canMerge()); // 一覧を先に描いていた時も、使えない形式では出さない（後は set_send.js decoratePc）
+        App.Creator.paintListTools(); // 一覧を先に描いていた時も、使えない形式では出さない
     };
     addPc();
     if (document.getElementById('sm-pc-btn')) return;
