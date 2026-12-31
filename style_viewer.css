@@ -966,16 +966,19 @@ img.q-photo.rv-img-zoom { transform: scale(3.2); }
  * 会場のPCのモニター（monitor_pair.js ?monitor=1）
  *   番号の画面: 4けたを大きく。司会のスマホが入れると隠れて、部屋のモニターに変わる
  *   全画面のボタン: マウスを動かした時だけ右上に出る（全画面の間は出さない）
+ *   左上の ‹: 番号を待つ間はずっと、部屋を映している間は触れた・マウスを動かした時だけ（ホーム画面から開くと、ほかに戻る手段がない 2027-01-01 持ち主）
  * ======================================================= */
 #mon-pair { position: fixed; inset: 0; z-index: 2147483647; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3vh; background: radial-gradient(circle at 50% 45%, #1d1d22, #050506); color: var(--th-text, #fff); }
 #mon-pair.hidden { display: none; }
 #mon-pair .mp-num { font: 500 min(30vh, 18vw)/1 Oswald, sans-serif; letter-spacing: 0.08em; min-height: 1em; }
 #mon-pair .mp-k { font-size: min(3.6vh, 2.2vw); color: color-mix(in srgb, var(--th-text, #fff) 60%, transparent); }
-#mon-fs { position: fixed; top: 16px; right: 16px; z-index: 2147483647; padding: 10px 16px; border: none; border-radius: 8px; background: rgba(255, 255, 255, 0.12); color: #fff; font: 500 16px "Noto Sans JP", sans-serif; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+#mon-fs { position: fixed; top: calc(10px + env(safe-area-inset-top, 0px)); right: calc(16px + env(safe-area-inset-right, 0px)); z-index: 2147483647; padding: 10px 16px; border: none; border-radius: 8px; background: rgba(255, 255, 255, 0.12); color: #fff; font: 500 16px "Noto Sans JP", sans-serif; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
 #mon-fs.on { opacity: 1; pointer-events: auto; }
-#mon-no { position: fixed; top: 16px; left: 16px; z-index: 2147483647; padding: 10px 16px; border-radius: 8px; background: rgba(0, 0, 0, 0.7); color: #fff; font: 500 16px "Noto Sans JP", sans-serif; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+#mon-back { position: fixed; top: calc(10px + env(safe-area-inset-top, 0px)); left: calc(16px + env(safe-area-inset-left, 0px)); z-index: 2147483647; visibility: hidden; opacity: 0; transition: opacity 0.2s, visibility 0.2s; }
+#mon-back:is(.on, .pin) { visibility: visible; opacity: 1; }
+#mon-no { position: fixed; top: calc(10px + env(safe-area-inset-top, 0px)); left: calc(64px + env(safe-area-inset-left, 0px)); z-index: 2147483647; padding: 10px 16px; border-radius: 8px; background: rgba(0, 0, 0, 0.7); color: #fff; font: 500 16px "Noto Sans JP", sans-serif; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
 #mon-no.on { opacity: 1; }
-@media (prefers-reduced-motion: reduce) { #mon-fs, #mon-no { transition: none; } }
+@media (prefers-reduced-motion: reduce) { #mon-fs, #mon-no, #mon-back { transition: none; } }
 
 /* 予想のルーレット（roulette.js）: 大きい段から1つずつ開け、当たった人に点。外れた人はその段で暗く */
 .vr-rl { width: 88%; display: flex; flex-direction: column; align-items: center; gap: 4cqh; color: #fff; }

@@ -45,6 +45,48 @@ App.Flow = {
             return { word, side, name: side ? String((q.sides || [])[side] || '') : '', ok: ok[i] };
         });
     },
+    // 問題の形（書く画面とまとめ作成で同じ）— correct は言葉の順に '0' 左・'1' 右・'_' まだ
+    twoData: function (sides, c, correct) {
+        return { sides, c, correct, correctIndex: null, mode: 'single', multi: false, multiCorrect: null, ox: null, shuffle: false };
+    },
+    // まとめ作成の書き方（書き出す twoLines と、読む twoRead は対）
+    //   問題文 → 「動物／植物」（左／右）→ 流す順に「ライオン：動物」。名前が空・同じ時は「左」「右」。まだの言葉は「ライオン：」
+    SIDE: ['左', '右'],
+    _twoNamed: function (sides) { return !!sides[0] && !!sides[1] && sides[0] !== sides[1]; },
+    twoLines: function (q) {
+        const one = (v) => String(v ?? '').replace(/\s*\n\s*/g, ' ').trim();
+        const sides = [0, 1].map(i => one((q.sides || [])[i]).replace(/／/g, '/'));
+        const names = this._twoNamed(sides) ? sides : this.SIDE;
+        return [one(q.q), sides.join('／'), ...this.twoRows(q, q.correct).map(r => `${one(r.word)}：${r.side ? names[r.side] : ''}`)];
+    },
+    twoRead: function (lines) {
+        const [q, ...rest] = lines.map(l => String(l || '').trim()).filter(Boolean);
+        if (!q || !rest.length) return null;
+        // 「言葉：名前」の言葉（違えば null）
+        const cut = (l, name) => {
+            if (!l.endsWith(name)) return null;
+            const head = l.slice(0, l.length - name.length).trimEnd();
+            return /.[:：]$/.test(head) ? head.slice(0, -1).trim() : null;
+        };
+        const pair = rest[0].split(rest[0].includes('／') ? '／' : '/').map(x => x.trim());
+        // 「AC／DC：バンド」は言葉（コロンのある行は、下の言葉がその名前を使っている時だけグループの行）
+        const head = pair.length === 2 && (!/[:：]/.test(rest[0]) || rest.slice(1).some(l => pair.some(n => n && cut(l, n))));
+        const words = head ? rest.slice(1) : rest;
+        // グループの行が無ければ、先に出た名前から左・右
+        const seen = [...new Set(words.map(l => ((/.[:：]\s*([^:：]+)$/.exec(l) || [])[1] || '').trim()).filter(Boolean))];
+        const sides = head ? pair : seen.every(n => this.SIDE.includes(n)) ? ['', ''] : [seen[0], seen[1] || ''];
+        if (!words.length) return null;
+        const names = this._twoNamed(sides) ? [sides, this.SIDE] : [this.SIDE, sides];
+        const c = [];
+        let correct = '';
+        words.forEach(l => {
+            let word = null, side = '_';
+            for (const set of names) for (const i of [0, 1]) if (word === null && set[i] && (word = cut(l, set[i])) !== null) side = String(i);
+            c.push(word !== null ? word : cut(l, '') ?? l);
+            correct += side;
+        });
+        return { q, ...this.twoData(sides, c, correct) };
+    },
     // 「動物: ライオン・クマ ／ 植物: バラ」
     twoText: function (q, ans) {
         const rows = this.twoRows(q, ans);

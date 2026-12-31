@@ -223,7 +223,8 @@ window.App.Ui = {
 
     showView: function (targetId) {
         if (Object.keys(this.views).length === 0) this.cacheViews();
-        Object.values(this.views).forEach(el => { if (el) el.classList.add('hidden'); });
+        // 後から作った画面（司会者なしの待合室など）も全部しまう — 登録した画面だけだと、メニューの上に残った
+        document.querySelectorAll('.view').forEach(el => el.classList.add('hidden'));
         const target = typeof targetId === 'string' ? document.getElementById(targetId) : targetId;
         // 軽いページ（?room= ・?vcode=。index.html の qcHost）は作る・出す側のファイルを持たないので、
         // 解答者・モニター以外の画面へは、全部を読むページに開き直して移る
@@ -337,8 +338,8 @@ window.App.init = function () {
         if (window.App.Viewer && window.App.Viewer.connect) {
             window.App.Viewer.connect(vcode);
         }
-        // 別のタブ・別の端末で開いたモニターには全画面のボタン（司会者の画面の中の縮小表示・解答者のスマホの上は除く）
-        if (!urlParams.has('embed') && !urlParams.has('mute') && window.top === window && window.App.MonitorPair) window.App.MonitorPair.fsButton();
+        // 別のタブ・別の端末で開いたモニターには ‹ と全画面のボタン（司会者の画面の中の縮小表示・解答者のスマホの上は除く）
+        if (!urlParams.has('embed') && !urlParams.has('mute') && window.top === window && window.App.MonitorPair) window.App.MonitorPair.tools();
         return;
     }
 
@@ -822,9 +823,12 @@ window.App._showTestNavBar = function (testId, playerCount) {
     // 写しのボタンの2度押しは1回分だけ（元のボタンへは写しから押すので、元の 0.4秒の受けない間が効かない — 2026-12-25 確かめ直し C12）
     let pressAt = 0;
     const once = (e) => { if (e && e.isTrusted && Date.now() - pressAt < 400) return false; pressAt = Date.now(); return true; };
-    mMain.onclick = (e) => { if (!once(e)) return; const m = srcMain(), S = window.App.Studio; if (m && !mMain.disabled) { if (S) S._byHand = !!(e && e.isTrusted); try { m.click(); } finally { if (S) S._byHand = false; } } setTimeout(syncBar, 50); };
-    mOk.onclick = (e) => { if (!once(e)) return; const b = srcJudge() && srcJudge().querySelector('.hc-judge-ok'); if (b) b.click(); setTimeout(syncBar, 50); };
-    mNg.onclick = (e) => { if (!once(e)) return; const b = srcJudge() && srcJudge().querySelector('.hc-judge-ng'); if (b) b.click(); setTimeout(syncBar, 50); };
+    // 写しから押しても、元のボタンの守り（正解の2回押し・〇✕の judgeTap）が効くように
+    const byHand = (e, press) => { const S = window.App.Studio; if (S) S._byHand = !!(e && e.isTrusted); try { press(); } finally { if (S) S._byHand = false; } };
+    mMain.onclick = (e) => { if (!once(e)) return; const m = srcMain(); if (m && !mMain.disabled) byHand(e, () => m.click()); setTimeout(syncBar, 50); };
+    const pressJudge = (sel) => (e) => { if (!once(e)) return; const b = srcJudge() && srcJudge().querySelector(sel); if (b) byHand(e, () => b.click()); setTimeout(syncBar, 50); };
+    mOk.onclick = pressJudge('.hc-judge-ok');
+    mNg.onclick = pressJudge('.hc-judge-ng');
 
     // 保存したセットから始めたリハーサルは、終えたらそのセットの作る画面へ（URL の set=… — testItem）。ほかは今まで通りメニューへ
     const fromSet = (() => { try { return new URLSearchParams(window.location.search).get('set') || ''; } catch (e) { return ''; } })();
@@ -1353,7 +1357,7 @@ window.App.Dashboard = {
         const v = await window.App.Dialog.prompt(message, value || '');
         return String(v || '').split(this.FSEP).join(' ').trim().slice(0, 40);
     },
-    // 今の並び順の比べ方（まとめて写す時も、この順に足す — set_pick.js）
+    // 今の並び順の比べ方
     _setCmp: function () {
         const order = this._sortKey();
         const ts = (d) => (typeof d.createdAt === 'number') ? d.createdAt : Infinity;
@@ -1955,7 +1959,7 @@ window.App.Dashboard = {
     },
 
     // ---- 消す・元に戻す ----
-    //   1つずつ・フォルダごと・まとめてコピーの取り消し、どれもここを通る（ほかの所で消さない。試験 dev/tests/folder_delete.js）
+    //   1つずつ・フォルダごと、どれもここを通る（ほかの所で消さない。試験 dev/tests/folder_delete.js）
     PUB_GONE: '「みんなのセット」からも',
     PUT_MAX: 14 * 1024 * 1024, // 1回で送れる大きさ（Firebase は16MBまで）
     // 1つの物が書いてある場所の全部。セットの置き場所を増やしたら、ここに足す
@@ -2045,7 +2049,7 @@ window.App.Dashboard = {
         return this.removeItems(path, [key], `「${t.slice(0, 12)}${t.length > 12 ? '…' : ''}」を削除`);
     },
 
-    // 画面の下に6秒「元に戻す」— 削除と、まとめてコピー（set_pick.js）
+    // 画面の下に6秒「元に戻す」— 削除（パネルにまとめて入れた時も。panel_board.js）
     _undoBar: function (text, undo) {
         let bar = document.getElementById('sv-undo');
         if (!bar) {

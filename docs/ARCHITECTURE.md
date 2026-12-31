@@ -46,7 +46,7 @@
 | 一問一答の問題をパネルのマスへ（項目の行き先の表 `FIELDS` と、空いているマスへの入れ方。取り込み・送る・まとめて送る・貼り付けが同じ物を使う） | `App.QaCells` | qa_cells.js |
 | ルーレットの盤（読み方 `grid`・描き方 `boardHtml`・当たりと倍率。前の盤 `conf.rlText` も）／作る画面 | `App.Roulette` / `App.RouletteEdit` | roulette.js / roulette_edit.js / roulette.css |
 | 別のセットへ送る（コピー／移動） | `App.SetSend` | set_send.js |
-| 保存したセットを何個か選んで、まとめて別のセットへコピー・フォルダへ | `App.SetPick` | set_pick.js |
+| 保存したセットを何個か選んで、まとめてフォルダへ | `App.SetPick` | set_pick.js |
 | 画面の中のダイアログ | `App.Dialog`（`confirm` / `alert` / `prompt` / `number`） | dialog.js |
 | プレビュー（本番のモニターそのもの。作る画面の小さなモニター・場面・プレビューは全部これ） | `App.MonitorStage` / `App.Preview` | monitor_stage.js |
 | モニターの箱の並び（新しい配置。いまは択一の見本だけ） | `App.StageBoxes` | stage_boxes.js |
