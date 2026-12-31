@@ -56,7 +56,7 @@ const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isM
     window.App.Studio.judgeSimultaneous();
     await new Promise(r => setTimeout(r, 700));
     const pl = window.__fakeDb._get(`rooms/${room}/players`);
-    return Object.values(pl).sort((a, b) => String(a.name).localeCompare(String(b.name))).map(x => `${x.name}:${x.rpBet}:${App.RankPick.betBy(x)}:${x.lastResult}/${x.periodScore}`).join(' ');
+    return Object.values(pl).sort((a, b) => String(a.name).localeCompare(String(b.name))).map(x => `${x.name}:${x.rpBet}:${x.rpStake || (x.bet && x.bet.v)}:${x.lastResult}/${x.periodScore}`).join(' ');
   }, room);
   console.log(`決まり ${rules} || 券種 ${betBtns} || 賭け ${stake} || 判定 ${res}`);
   await b.close();
