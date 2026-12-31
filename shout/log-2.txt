@@ -1,0 +1,28 @@
+scene match ok 3
+scene match ok 3
+scene match ok 3
+scene match ok 3
+scene match ok 3
+scene match ok 3
+scene match ok 3
+scene match ok 3
+形式 15
+node:internal/process/promises:391
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.goto: Timeout 8000ms exceeded.
+Call log:
+  - navigating to "http://127.0.0.1:8765/index.html", waiting until "load"
+
+    at page (/home/runner/work/quizcraft/quizcraft/dev/tests/scene_match.js:32:13)
+    at async one (/home/runner/work/quizcraft/quizcraft/dev/tests/scene_match.js:45:15)
+    at async /home/runner/work/quizcraft/quizcraft/dev/tests/scene_match.js:108:69
+    at async /home/runner/work/quizcraft/quizcraft/dev/tests/scene_match.js:108:3 {
+  log: [
+    '  - navigating to "http://127.0.0.1:8765/index.html", waiting until "load"'
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v20.20.2

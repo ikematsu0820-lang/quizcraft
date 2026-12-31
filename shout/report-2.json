@@ -1,0 +1,1780 @@
+{
+ "04-num_group": {
+  "conf": {
+   "mode": "normal",
+   "gameType": "score",
+   "answerAttempts": "single",
+   "buzzV": 2,
+   "buzzWrongAction": "next",
+   "buzzPenalty": "none",
+   "buzzPenaltyTime": 3,
+   "buzzRestCount": 1,
+   "buzzTime": 0,
+   "normalLimit": "unlimited",
+   "manualFlip": false,
+   "passCount": 10,
+   "slotMin": 1,
+   "slotMax": 10,
+   "survivalLives": 1,
+   "turnOrder": "fixed",
+   "turnRotateMode": "per_q",
+   "soloStyle": "manual",
+   "soloTimeType": "per_q",
+   "soloTimeVal": 0,
+   "soloRecovery": 0,
+   "scoreType": "uniform",
+   "uniformPts": 1,
+   "rankPts": [
+    10,
+    5,
+    3
+   ],
+   "rankOtherPts": 1,
+   "firstComeCount": 1,
+   "firstComePts": 10,
+   "timeLimitEnabled": "off",
+   "timeLimitSeconds": 30,
+   "_oneOnOneSuggestedFor": "free_written",
+   "nearPin": true,
+   "writeBy": null,
+   "_playStyle": "near"
+  },
+  "q": {
+   "layout": "center",
+   "align": "center",
+   "cAlign": "left",
+   "type": "free_written",
+   "q": "富士山の高さは？",
+   "correct": [
+    "3776"
+   ],
+   "unit": "m"
+  },
+  "miss": [],
+  "pv": [
+   {
+    "k": "title",
+    "t": "タイトル",
+    "status": {
+     "programTitle": "見本のセット",
+     "step": "standby",
+     "qIndex": 0,
+     "switching": null,
+     "turnIndex": null
+    },
+    "players": {
+     "s1": {
+      "name": "さくら",
+      "joinedAt": 1,
+      "isAlive": true,
+      "periodScore": 3,
+      "totalScore": 3
+     },
+     "s2": {
+      "name": "けんた",
+      "joinedAt": 2,
+      "isAlive": true,
+      "periodScore": 1,
+      "totalScore": 1
+     },
+     "s3": {
+      "name": "みさき",
+      "joinedAt": 3,
+      "isAlive": true,
+      "periodScore": 2,
+      "totalScore": 2
+     },
+     "s4": {
+      "name": "ゆうた",
+      "joinedAt": 4,
+      "isAlive": true,
+      "periodScore": 0,
+      "totalScore": 0
+     }
+    },
+    "real": 0
+   },
+   {
+    "k": "bridge",
+    "t": "第○問",
+    "status": {
+     "programTitle": "見本のセット",
+     "step": "reveal_q_num",
+     "qIndex": 0,
+     "switching": null,
+     "turnIndex": null,
+     "qNumLabel": "第1問",
+     "bet": null,
+     "betTitle": null
+    },
+    "players": {
+     "s1": {
+      "name": "さくら",
+      "joinedAt": 1,
+      "isAlive": true,
+      "periodScore": 3,
+      "totalScore": 3
+     },
+     "s2": {
+      "name": "けんた",
+      "joinedAt": 2,
+      "isAlive": true,
+      "periodScore": 1,
+      "totalScore": 1
+     },
+     "s3": {
+      "name": "みさき",
+      "joinedAt": 3,
+      "isAlive": true,
+      "periodScore": 2,
+      "totalScore": 2
+     },
+     "s4": {
+      "name": "ゆうた",
+      "joinedAt": 4,
+      "isAlive": true,
+      "periodScore": 0,
+      "totalScore": 0
+     }
+    },
+    "real": 1
+   },
+   {
+    "k": "question",
+    "t": "問題",
+    "status": {
+     "programTitle": "見本のセット",
+     "step": "reveal_q",
+     "qIndex": 0,
+     "switching": null,
+     "turnIndex": null,
+     "qNumLabel": "第1問",
+     "bet": null,
+     "betTitle": null,
+     "qText": "富士山の高さは？",
+     "answerOpenAt": {
+      ".sv": "timestamp"
+     },
+     "isNominateMode": false,
+     "typeAt": null,
+     "typeCps": null,
+     "timer": null
+    },
+    "players": {
+     "s1": {
+      "name": "さくら",
+      "joinedAt": 1,
+      "isAlive": true,
+      "periodScore": 3,
+      "totalScore": 3
+     },
+     "s2": {
+      "name": "けんた",
+      "joinedAt": 2,
+      "isAlive": true,
+      "periodScore": 1,
+      "totalScore": 1
+     },
+     "s3": {
+      "name": "みさき",
+      "joinedAt": 3,
+      "isAlive": true,
+      "periodScore": 2,
+      "totalScore": 2
+     },
+     "s4": {
+      "name": "ゆうた",
+      "joinedAt": 4,
+      "isAlive": true,
+      "periodScore": 0,
+      "totalScore": 0
+     }
+    },
+    "real": 2
+   },
+   {
+    "k": "result",
+    "t": "解答",
+    "status": {
+     "programTitle": "見本のセット",
+     "step": "reveal_player",
+     "qIndex": 0,
+     "switching": null,
+     "turnIndex": null,
+     "qNumLabel": "第1問",
+     "bet": null,
+     "betTitle": null,
+     "qText": "富士山の高さは？",
+     "answerOpenAt": {
+      ".sv": "timestamp"
+     },
+     "isNominateMode": false,
+     "typeAt": null,
+     "typeCps": null,
+     "timer": null,
+     "resultShowWinners": null,
+     "resultWinners": null,
+     "openedAns": null,
+     "ansDone": null,
+     "wallQ": 0
+    },
+    "players": {
+     "s1": {
+      "name": "さくら",
+      "joinedAt": 1,
+      "isAlive": true,
+      "periodScore": 3,
+      "totalScore": 3,
+      "lastAnswer": "3776"
+     },
+     "s2": {
+      "name": "けんた",
+      "joinedAt": 2,
+      "isAlive": true,
+      "periodScore": 1,
+      "totalScore": 1,
+      "lastAnswer": "3800"
+     },
+     "s3": {
+      "name": "みさき",
+      "joinedAt": 3,
+      "isAlive": true,
+      "periodScore": 2,
+      "totalScore": 2,
+      "lastAnswer": "3776"
+     },
+     "s4": {
+      "name": "ゆうた",
+      "joinedAt": 4,
+      "isAlive": true,
+      "periodScore": 0,
+      "totalScore": 0,
+      "lastAnswer": "3700"
+     }
+    },
+    "real": 5
+   },
+   {
+    "k": "answer",
+    "t": "正解",
+    "status": {
+     "programTitle": "見本のセット",
+     "step": "reveal_correct",
+     "qIndex": 0,
+     "switching": null,
+     "turnIndex": null,
+     "qNumLabel": "第1問",
+     "bet": null,
+     "betTitle": null,
+     "qText": "富士山の高さは？",
+     "answerOpenAt": {
+      ".sv": "timestamp"
+     },
+     "isNominateMode": false,
+     "typeAt": null,
+     "typeCps": null,
+     "timer": null,
+     "resultShowWinners": null,
+     "resultWinners": null,
+     "openedAns": null,
+     "ansDone": null,
+     "wallQ": 0,
+     "rpShown": null,
+     "rpLen": null,
+     "rpRest": null,
+     "correct": "3776",
+     "commentary": "",
+     "revealWinners": [
+      "さくら",
+      "みさき"
+     ],
+     "revealGains": [
+      {
+       "n": "さくら",
+       "g": 1
+      },
+      {
+       "n": "みさき",
+       "g": 1
+      }
+     ],
+     "revealHints": null
+    },
+    "players": {
+     "s1": {
+      "name": "さくら",
+      "joinedAt": 1,
+      "isAlive": true,
+      "periodScore": 4,
+      "totalScore": 4,
+      "lastAnswer": "3776",
+      "lastResult": "win",
+      "lastGain": 1,
+      "lastLoss": null
+     },
+     "s2": {
+      "name": "けんた",
+      "joinedAt": 2,
+      "isAlive": true,
+      "periodScore": 1,
+      "totalScore": 1,
+      "lastAnswer": "3800",
+      "lastResult": "lose",
+      "lastGain": null,
+      "lastLoss": null
+     },
+     "s3": {
+      "name": "みさき",
+      "joinedAt": 3,
+      "isAlive": true,
+      "periodScore": 3,
+      "totalScore": 3,
+      "lastAnswer": "3776",
+      "lastResult": "win",
+      "lastGain": 1,
+      "lastLoss": null
+     },
+     "s4": {
+      "name": "ゆうた",
+      "joinedAt": 4,
+      "isAlive": true,
+      "periodScore": 0,
+      "totalScore": 0,
+      "lastAnswer": "3700",
+      "lastResult": "lose",
+      "lastGain": null,
+      "lastLoss": null
+     }
+    },
+    "real": 6
+   }
+  ],
+  "real": [
+   {
+    "step": 0,
+    "btn": "第1問 開始",
+    "acts": [
+     "main:第1問 開始"
+    ],
+    "status": {
+     "step": "standby",
+     "qIndex": 0,
+     "panels": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "programTitle": "見本のセット",
+     "isBuzzActive": false
+    }
+   },
+   {
+    "step": 1,
+    "btn": "問題を表示する",
+    "acts": [
+     "main:問題を表示する"
+    ],
+    "status": {
+     "step": "reveal_q_num",
+     "qIndex": 0,
+     "panels": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "programTitle": "見本のセット",
+     "isBuzzActive": false,
+     "qNumLabel": "第1問"
+    }
+   },
+   {
+    "step": 2,
+    "btn": "解答オープン",
+    "acts": [
+     "answer",
+     "main:解答オープン"
+    ],
+    "status": {
+     "step": "reveal_q",
+     "qIndex": 0,
+     "panels": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "programTitle": "見本のセット",
+     "isBuzzActive": false,
+     "qNumLabel": "第1問",
+     "qText": "富士山の高さは？",
+     "answerOpenAt": 1798732579795,
+     "isNominateMode": false
+    }
+   },
+   {
+    "step": 4,
+    "btn": "正解を表示",
+    "acts": [
+     "main:正解を表示"
+    ],
+    "status": {
+     "step": "reveal_player",
+     "qIndex": 0,
+     "panels": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "programTitle": "見本のセット",
+     "isBuzzActive": false,
+     "qNumLabel": "第1問",
+     "qText": "富士山の高さは？",
+     "answerOpenAt": 1798732579795,
+     "isNominateMode": false,
+     "wallQ": 0
+    }
+   },
+   {
+    "step": 5,
+    "btn": "最終結果へ",
+    "acts": [
+     "end"
+    ],
+    "status": {
+     "step": "reveal_correct",
+     "qIndex": 0,
+     "panels": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "programTitle": "見本のセット",
+     "isBuzzActive": false,
+     "qNumLabel": "第1問",
+     "qText": "富士山の高さは？",
+     "answerOpenAt": 1798732579795,
+     "isNominateMode": false,
+     "wallQ": 0,
+     "correct": "3776",
+     "commentary": "",
+     "revealWinners": [
+      "さくら",
+      "みさき"
+     ],
+     "revealGains": [
+      {
+       "n": "さくら",
+       "g": 1
+      },
+      {
+       "n": "みさき",
+       "g": 1
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "13-slideshow": {
+  "conf": {
+   "mode": "normal",
+   "gameType": "score",
+   "answerAttempts": "single",
+   "buzzV": 2,
+   "buzzWrongAction": "next",
+   "buzzPenalty": "none",
+   "buzzPenaltyTime": 3,
+   "buzzRestCount": 1,
+   "buzzTime": 0,
+   "normalLimit": "unlimited",
+   "manualFlip": false,
+   "passCount": 10,
+   "slotMin": 1,
+   "slotMax": 10,
+   "survivalLives": 1,
+   "turnOrder": "fixed",
+   "turnRotateMode": "per_q",
+   "soloStyle": "manual",
+   "soloTimeType": "per_q",
+   "soloTimeVal": 0,
+   "soloRecovery": 0,
+   "scoreType": "uniform",
+   "uniformPts": 1,
+   "rankPts": [
+    10,
+    5,
+    3
+   ],
+   "rankOtherPts": 1,
+   "firstComeCount": 1,
+   "firstComePts": 10,
+   "timeLimitEnabled": "on",
+   "timeLimitSeconds": 10,
+   "_oneOnOneSuggestedFor": "free_written",
+   "slideshow": true,
+   "slideKind": "nonstop",
+   "writeBy": "keyboard",
+   "timerKind": "per_q",
+   "_playStyle": "slideshow",
+   "wrongDeduct": 0,
+   "buzzDeduct": 0,
+   "answerSec": 0
+  },
+  "q": {
+   "layout": "center",
+   "align": "center",
+   "cAlign": "left",
+   "type": "free_written",
+   "q": "このロゴの会社は？",
+   "correct": [
+    "リンゴ社"
+   ]
+  },
+  "miss": [],
+  "pv": [
+   {
+    "k": "title",
+    "t": "タイトル",
+    "status": {
+     "programTitle": "見本のセット",
+     "step": "standby",
+     "qIndex": 0,
+     "switching": null,
+     "turnIndex": null
+    },
+    "players": {
+     "s1": {
+      "name": "さくら",
+      "joinedAt": 1,
+      "isAlive": true,
+      "periodScore": 3,
+      "totalScore": 3
+     },
+     "s2": {
+      "name": "けんた",
+      "joinedAt": 2,
+      "isAlive": true,
+      "periodScore": 1,
+      "totalScore": 1
+     },
+     "s3": {
+      "name": "みさき",
+      "joinedAt": 3,
+      "isAlive": true,
+      "periodScore": 2,
+      "totalScore": 2
+     },
+     "s4": {
+      "name": "ゆうた",
+      "joinedAt": 4,
+      "isAlive": true,
+      "periodScore": 0,
+      "totalScore": 0
+     }
+    },
+    "real": 0
+   },
+   {
+    "k": "bridge",
+    "t": "第○問",
+    "status": {
+     "programTitle": "見本のセット",
+     "step": "reveal_q_num",
+     "qIndex": 0,
+     "switching": null,
+     "turnIndex": null,
+     "qNumLabel": "第1問",
+     "bet": null,
+     "betTitle": null
+    },
+    "players": {
+     "s1": {
+      "name": "さくら",
+      "joinedAt": 1,
+      "isAlive": true,
+      "periodScore": 3,
+      "totalScore": 3
+     },
+     "s2": {
+      "name": "けんた",
+      "joinedAt": 2,
+      "isAlive": true,
+      "periodScore": 1,
+      "totalScore": 1
+     },
+     "s3": {
+      "name": "みさき",
+      "joinedAt": 3,
+      "isAlive": true,
+      "periodScore": 2,
+      "totalScore": 2
+     },
+     "s4": {
+      "name": "ゆうた",
+      "joinedAt": 4,
+      "isAlive": true,
+      "periodScore": 0,
+      "totalScore": 0
+     }
+    },
+    "real": 1
+   },
+   {
+    "k": "question",
+    "t": "問題",
+    "status": {
+     "programTitle": "見本のセット",
+     "step": "reveal_q",
+     "qIndex": 0,
+     "switching": null,
+     "turnIndex": null,
+     "qNumLabel": "第1問",
+     "bet": null,
+     "betTitle": null,
+     "qText": "このロゴの会社は？",
+     "answerOpenAt": {
+      ".sv": "timestamp"
+     },
+     "isNominateMode": false,
+     "typeAt": null,
+     "typeCps": null,
+     "timer": {
+      "kind": "per_q",
+      "totalMs": 10000,
+      "remainMs": 10000,
+      "running": false,
+      "startAt": null,
+      "hidden": false,
+      "flow": null
+     }
+    },
+    "players": {
+     "s1": {
+      "name": "さくら",
+      "joinedAt": 1,
+      "isAlive": true,
+      "periodScore": 3,
+      "totalScore": 3
+     },
+     "s2": {
+      "name": "けんた",
+      "joinedAt": 2,
+      "isAlive": true,
+      "periodScore": 1,
+      "totalScore": 1
+     },
+     "s3": {
+      "name": "みさき",
+      "joinedAt": 3,
+      "isAlive": true,
+      "periodScore": 2,
+      "totalScore": 2
+     },
+     "s4": {
+      "name": "ゆうた",
+      "joinedAt": 4,
+      "isAlive": true,
+      "periodScore": 0,
+      "totalScore": 0
+     }
+    },
+    "real": 2
+   },
+   {
+    "k": "result",
+    "t": "解答",
+    "status": {
+     "programTitle": "見本のセット",
+     "step": "reveal_player",
+     "qIndex": 0,
+     "switching": null,
+     "turnIndex": null,
+     "qNumLabel": "第1問",
+     "bet": null,
+     "betTitle": null,
+     "qText": "このロゴの会社は？",
+     "answerOpenAt": {
+      ".sv": "timestamp"
+     },
+     "isNominateMode": false,
+     "typeAt": null,
+     "typeCps": null,
+     "timer": null,
+     "resultShowWinners": null,
+     "resultWinners": null,
+     "openedAns": null,
+     "ansDone": null,
+     "wallQ": 0
+    },
+    "players": {
+     "s1": {
+      "name": "さくら",
+      "joinedAt": 1,
+      "isAlive": true,
+      "periodScore": 3,
+      "totalScore": 3,
+      "lastAnswer": "リンゴ社"
+     },
+     "s2": {
+      "name": "けんた",
+      "joinedAt": 2,
+      "isAlive": true,
+      "periodScore": 1,
+      "totalScore": 1,
+      "lastAnswer": "不明"
+     },
+     "s3": {
+      "name": "みさき",
+      "joinedAt": 3,
+      "isAlive": true,
+      "periodScore": 2,
+      "totalScore": 2,
+      "lastAnswer": "リンゴ社"
+     },
+     "s4": {
+      "name": "ゆうた",
+      "joinedAt": 4,
+      "isAlive": true,
+      "periodScore": 0,
+      "totalScore": 0,
+      "lastAnswer": "不明"
+     }
+    },
+    "real": 4
+   },
+   {
+    "k": "answer",
+    "t": "正解",
+    "status": {
+     "programTitle": "見本のセット",
+     "step": "reveal_correct",
+     "qIndex": 0,
+     "switching": null,
+     "turnIndex": null,
+     "qNumLabel": "第1問",
+     "bet": null,
+     "betTitle": null,
+     "qText": "このロゴの会社は？",
+     "answerOpenAt": {
+      ".sv": "timestamp"
+     },
+     "isNominateMode": false,
+     "typeAt": null,
+     "typeCps": null,
+     "timer": null,
+     "resultShowWinners": null,
+     "resultWinners": null,
+     "openedAns": null,
+     "ansDone": null,
+     "wallQ": 0,
+     "rpShown": null,
+     "rpLen": null,
+     "rpRest": null,
+     "correct": "リンゴ社",
+     "commentary": "",
+     "revealWinners": [
+      "さくら",
+      "みさき"
+     ],
+     "revealGains": [
+      {
+       "n": "さくら",
+       "g": 1
+      },
+      {
+       "n": "みさき",
+       "g": 1
+      }
+     ],
+     "revealHints": null
+    },
+    "players": {
+     "s1": {
+      "name": "さくら",
+      "joinedAt": 1,
+      "isAlive": true,
+      "periodScore": 4,
+      "totalScore": 4,
+      "lastAnswer": "リンゴ社",
+      "lastResult": "win",
+      "lastGain": 1,
+      "lastLoss": null
+     },
+     "s2": {
+      "name": "けんた",
+      "joinedAt": 2,
+      "isAlive": true,
+      "periodScore": 1,
+      "totalScore": 1,
+      "lastAnswer": "不明",
+      "lastResult": "lose",
+      "lastGain": null,
+      "lastLoss": null
+     },
+     "s3": {
+      "name": "みさき",
+      "joinedAt": 3,
+      "isAlive": true,
+      "periodScore": 3,
+      "totalScore": 3,
+      "lastAnswer": "リンゴ社",
+      "lastResult": "win",
+      "lastGain": 1,
+      "lastLoss": null
+     },
+     "s4": {
+      "name": "ゆうた",
+      "joinedAt": 4,
+      "isAlive": true,
+      "periodScore": 0,
+      "totalScore": 0,
+      "lastAnswer": "不明",
+      "lastResult": "lose",
+      "lastGain": null,
+      "lastLoss": null
+     }
+    },
+    "real": 7
+   }
+  ],
+  "real": [
+   {
+    "step": 0,
+    "btn": "第1問 開始",
+    "acts": [
+     "main:第1問 開始"
+    ],
+    "status": {
+     "step": "standby",
+     "qIndex": 0,
+     "panels": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "programTitle": "見本のセット",
+     "isBuzzActive": false
+    }
+   },
+   {
+    "step": 1,
+    "btn": "問題を表示する",
+    "acts": [
+     "main:問題を表示する"
+    ],
+    "status": {
+     "step": "reveal_q_num",
+     "qIndex": 0,
+     "panels": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "programTitle": "見本のセット",
+     "isBuzzActive": false,
+     "qNumLabel": "第1問"
+    }
+   },
+   {
+    "step": 2,
+    "btn": "解答オープン",
+    "acts": [
+     "answer",
+     "main:解答オープン"
+    ],
+    "status": {
+     "step": "reveal_q",
+     "qIndex": 0,
+     "panels": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "programTitle": "見本のセット",
+     "isBuzzActive": false,
+     "qNumLabel": "第1問",
+     "qText": "このロゴの会社は？",
+     "answerOpenAt": 1798732582178,
+     "isNominateMode": false,
+     "timer": {
+      "kind": "per_q",
+      "totalMs": 10000,
+      "remainMs": 10000,
+      "running": true,
+      "startAt": 1798732582179,
+      "hidden": false
+     }
+    }
+   },
+   {
+    "step": 4,
+    "btn": "正解を表示",
+    "acts": [
+     "mark s2",
+     "mark s4",
+     "main:正解を表示"
+    ],
+    "status": {
+     "step": "reveal_player",
+     "qIndex": 0,
+     "panels": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "programTitle": "見本のセット",
+     "isBuzzActive": false,
+     "qNumLabel": "第1問",
+     "qText": "このロゴの会社は？",
+     "answerOpenAt": 1798732582178,
+     "isNominateMode": false,
+     "wallQ": 0
+    }
+   },
+   {
+    "step": 5,
+    "btn": "最終結果へ",
+    "acts": [
+     "end"
+    ],
+    "status": {
+     "step": "reveal_correct",
+     "qIndex": 0,
+     "panels": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "programTitle": "見本のセット",
+     "isBuzzActive": false,
+     "qNumLabel": "第1問",
+     "qText": "このロゴの会社は？",
+     "answerOpenAt": 1798732582178,
+     "isNominateMode": false,
+     "wallQ": 0,
+     "correct": "リンゴ社",
+     "commentary": "",
+     "revealWinners": [
+      "さくら",
+      "みさき"
+     ],
+     "revealGains": [
+      {
+       "n": "さくら",
+       "g": 1
+      },
+      {
+       "n": "みさき",
+       "g": 1
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "15-free_一斉の手書き": {
+  "conf": {
+   "mode": "normal",
+   "gameType": "score",
+   "answerAttempts": "single",
+   "buzzV": 2,
+   "buzzWrongAction": "next",
+   "buzzPenalty": "none",
+   "buzzPenaltyTime": 3,
+   "buzzRestCount": 1,
+   "buzzTime": 0,
+   "normalLimit": "unlimited",
+   "manualFlip": false,
+   "passCount": 10,
+   "slotMin": 1,
+   "slotMax": 10,
+   "survivalLives": 1,
+   "turnOrder": "fixed",
+   "turnRotateMode": "per_q",
+   "soloStyle": "manual",
+   "soloTimeType": "per_q",
+   "soloTimeVal": 0,
+   "soloRecovery": 0,
+   "scoreType": "uniform",
+   "uniformPts": 1,
+   "rankPts": [
+    10,
+    5,
+    3
+   ],
+   "rankOtherPts": 1,
+   "firstComeCount": 1,
+   "firstComePts": 10,
+   "timeLimitEnabled": "off",
+   "timeLimitSeconds": 30,
+   "_oneOnOneSuggestedFor": "choice",
+   "_playStyle": "buzz_oral_end_same"
+  },
+  "q": {
+   "layout": "center",
+   "align": "center",
+   "cAlign": "left",
+   "type": "free_written",
+   "q": "日本一高い山は？",
+   "correct": [
+    "富士山"
+   ]
+  },
+  "miss": [],
+  "pv": [
+   {
+    "k": "title",
+    "t": "タイトル",
+    "status": {
+     "programTitle": "見本のセット",
+     "step": "standby",
+     "qIndex": 0,
+     "switching": null,
+     "turnIndex": null
+    },
+    "players": {
+     "s1": {
+      "name": "さくら",
+      "joinedAt": 1,
+      "isAlive": true,
+      "periodScore": 3,
+      "totalScore": 3
+     },
+     "s2": {
+      "name": "けんた",
+      "joinedAt": 2,
+      "isAlive": true,
+      "periodScore": 1,
+      "totalScore": 1
+     },
+     "s3": {
+      "name": "みさき",
+      "joinedAt": 3,
+      "isAlive": true,
+      "periodScore": 2,
+      "totalScore": 2
+     },
+     "s4": {
+      "name": "ゆうた",
+      "joinedAt": 4,
+      "isAlive": true,
+      "periodScore": 0,
+      "totalScore": 0
+     }
+    },
+    "real": 0
+   },
+   {
+    "k": "bridge",
+    "t": "第○問",
+    "status": {
+     "programTitle": "見本のセット",
+     "step": "reveal_q_num",
+     "qIndex": 0,
+     "switching": null,
+     "turnIndex": null,
+     "qNumLabel": "第1問",
+     "bet": null,
+     "betTitle": null
+    },
+    "players": {
+     "s1": {
+      "name": "さくら",
+      "joinedAt": 1,
+      "isAlive": true,
+      "periodScore": 3,
+      "totalScore": 3
+     },
+     "s2": {
+      "name": "けんた",
+      "joinedAt": 2,
+      "isAlive": true,
+      "periodScore": 1,
+      "totalScore": 1
+     },
+     "s3": {
+      "name": "みさき",
+      "joinedAt": 3,
+      "isAlive": true,
+      "periodScore": 2,
+      "totalScore": 2
+     },
+     "s4": {
+      "name": "ゆうた",
+      "joinedAt": 4,
+      "isAlive": true,
+      "periodScore": 0,
+      "totalScore": 0
+     }
+    },
+    "real": 1
+   },
+   {
+    "k": "question",
+    "t": "問題",
+    "status": {
+     "programTitle": "見本のセット",
+     "step": "reveal_q",
+     "qIndex": 0,
+     "switching": null,
+     "turnIndex": null,
+     "qNumLabel": "第1問",
+     "bet": null,
+     "betTitle": null,
+     "qText": "日本一高い山は？",
+     "answerOpenAt": {
+      ".sv": "timestamp"
+     },
+     "isNominateMode": false,
+     "typeAt": null,
+     "typeCps": null,
+     "timer": null
+    },
+    "players": {
+     "s1": {
+      "name": "さくら",
+      "joinedAt": 1,
+      "isAlive": true,
+      "periodScore": 3,
+      "totalScore": 3
+     },
+     "s2": {
+      "name": "けんた",
+      "joinedAt": 2,
+      "isAlive": true,
+      "periodScore": 1,
+      "totalScore": 1
+     },
+     "s3": {
+      "name": "みさき",
+      "joinedAt": 3,
+      "isAlive": true,
+      "periodScore": 2,
+      "totalScore": 2
+     },
+     "s4": {
+      "name": "ゆうた",
+      "joinedAt": 4,
+      "isAlive": true,
+      "periodScore": 0,
+      "totalScore": 0
+     }
+    },
+    "real": 2
+   },
+   {
+    "k": "result",
+    "t": "解答",
+    "status": {
+     "programTitle": "見本のセット",
+     "step": "reveal_player",
+     "qIndex": 0,
+     "switching": null,
+     "turnIndex": null,
+     "qNumLabel": "第1問",
+     "bet": null,
+     "betTitle": null,
+     "qText": "日本一高い山は？",
+     "answerOpenAt": {
+      ".sv": "timestamp"
+     },
+     "isNominateMode": false,
+     "typeAt": null,
+     "typeCps": null,
+     "timer": null,
+     "resultShowWinners": null,
+     "resultWinners": null,
+     "openedAns": null,
+     "ansDone": null,
+     "wallQ": 0
+    },
+    "players": {
+     "s1": {
+      "name": "さくら",
+      "joinedAt": 1,
+      "isAlive": true,
+      "periodScore": 3,
+      "totalScore": 3,
+      "lastAnswer": "富士山"
+     },
+     "s2": {
+      "name": "けんた",
+      "joinedAt": 2,
+      "isAlive": true,
+      "periodScore": 1,
+      "totalScore": 1,
+      "lastAnswer": "不明"
+     },
+     "s3": {
+      "name": "みさき",
+      "joinedAt": 3,
+      "isAlive": true,
+      "periodScore": 2,
+      "totalScore": 2,
+      "lastAnswer": "富士山"
+     },
+     "s4": {
+      "name": "ゆうた",
+      "joinedAt": 4,
+      "isAlive": true,
+      "periodScore": 0,
+      "totalScore": 0,
+      "lastAnswer": "不明"
+     }
+    },
+    "real": 4
+   },
+   {
+    "k": "answer",
+    "t": "正解",
+    "status": {
+     "programTitle": "見本のセット",
+     "step": "reveal_correct",
+     "qIndex": 0,
+     "switching": null,
+     "turnIndex": null,
+     "qNumLabel": "第1問",
+     "bet": null,
+     "betTitle": null,
+     "qText": "日本一高い山は？",
+     "answerOpenAt": {
+      ".sv": "timestamp"
+     },
+     "isNominateMode": false,
+     "typeAt": null,
+     "typeCps": null,
+     "timer": null,
+     "resultShowWinners": null,
+     "resultWinners": null,
+     "openedAns": null,
+     "ansDone": null,
+     "wallQ": 0,
+     "rpShown": null,
+     "rpLen": null,
+     "rpRest": null,
+     "correct": "富士山",
+     "commentary": "",
+     "revealWinners": [
+      "さくら",
+      "みさき"
+     ],
+     "revealGains": [
+      {
+       "n": "さくら",
+       "g": 1
+      },
+      {
+       "n": "みさき",
+       "g": 1
+      }
+     ],
+     "revealHints": null
+    },
+    "players": {
+     "s1": {
+      "name": "さくら",
+      "joinedAt": 1,
+      "isAlive": true,
+      "periodScore": 4,
+      "totalScore": 4,
+      "lastAnswer": "富士山",
+      "lastResult": "win",
+      "lastGain": 1,
+      "lastLoss": null
+     },
+     "s2": {
+      "name": "けんた",
+      "joinedAt": 2,
+      "isAlive": true,
+      "periodScore": 1,
+      "totalScore": 1,
+      "lastAnswer": "不明",
+      "lastResult": "lose",
+      "lastGain": null,
+      "lastLoss": null
+     },
+     "s3": {
+      "name": "みさき",
+      "joinedAt": 3,
+      "isAlive": true,
+      "periodScore": 3,
+      "totalScore": 3,
+      "lastAnswer": "富士山",
+      "lastResult": "win",
+      "lastGain": 1,
+      "lastLoss": null
+     },
+     "s4": {
+      "name": "ゆうた",
+      "joinedAt": 4,
+      "isAlive": true,
+      "periodScore": 0,
+      "totalScore": 0,
+      "lastAnswer": "不明",
+      "lastResult": "lose",
+      "lastGain": null,
+      "lastLoss": null
+     }
+    },
+    "real": 9
+   }
+  ],
+  "real": [
+   {
+    "step": 0,
+    "btn": "第1問 開始",
+    "acts": [
+     "main:第1問 開始"
+    ],
+    "status": {
+     "step": "standby",
+     "qIndex": 0,
+     "panels": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "programTitle": "見本のセット",
+     "isBuzzActive": false
+    }
+   },
+   {
+    "step": 1,
+    "btn": "問題を表示する",
+    "acts": [
+     "main:問題を表示する"
+    ],
+    "status": {
+     "step": "reveal_q_num",
+     "qIndex": 0,
+     "panels": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "programTitle": "見本のセット",
+     "isBuzzActive": false,
+     "qNumLabel": "第1問"
+    }
+   },
+   {
+    "step": 2,
+    "btn": "解答オープン",
+    "acts": [
+     "answer",
+     "main:解答オープン"
+    ],
+    "status": {
+     "step": "reveal_q",
+     "qIndex": 0,
+     "panels": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "programTitle": "見本のセット",
+     "isBuzzActive": false,
+     "qNumLabel": "第1問",
+     "qText": "日本一高い山は？",
+     "answerOpenAt": 1798732582965,
+     "isNominateMode": false
+    }
+   },
+   {
+    "step": 4,
+    "btn": "正解を表示",
+    "acts": [
+     "mark s1",
+     "mark s2",
+     "mark s3",
+     "mark s4",
+     "main:正解を表示"
+    ],
+    "status": {
+     "step": "reveal_player",
+     "qIndex": 0,
+     "panels": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "programTitle": "見本のセット",
+     "isBuzzActive": false,
+     "qNumLabel": "第1問",
+     "qText": "日本一高い山は？",
+     "answerOpenAt": 1798732582965,
+     "isNominateMode": false,
+     "wallQ": 0
+    }
+   },
+   {
+    "step": 5,
+    "btn": "最終結果へ",
+    "acts": [
+     "end"
+    ],
+    "status": {
+     "step": "reveal_correct",
+     "qIndex": 0,
+     "panels": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "programTitle": "見本のセット",
+     "isBuzzActive": false,
+     "qNumLabel": "第1問",
+     "qText": "日本一高い山は？",
+     "answerOpenAt": 1798732582965,
+     "isNominateMode": false,
+     "wallQ": 0,
+     "correct": "富士山",
+     "commentary": "",
+     "revealWinners": [
+      "さくら",
+      "みさき"
+     ],
+     "revealGains": [
+      {
+       "n": "さくら",
+       "g": 1
+      },
+      {
+       "n": "みさき",
+       "g": 1
+      }
+     ]
+    }
+   }
+  ]
+ }
+}
