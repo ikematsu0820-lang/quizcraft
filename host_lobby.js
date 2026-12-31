@@ -80,7 +80,7 @@ App.HostLobby = {
         let box = document.getElementById('host-lobby');
         const code = App.State.currentRoomId;
         const key = code + (this.started() ? ':s' : ':b');
-        if (box && box.dataset.code === key) { this.renderPlayers(); this.renderHint(); this.renderSet(); return; }
+        if (box && box.dataset.code === key) { this.renderPlayers(); this.renderSet(); return; }
         if (!box) { box = document.createElement('div'); box.id = 'host-lobby'; main.prepend(box); }
         box.dataset.code = key;
         // 作り直したので参加者の欄も書き直す（前は名前が変わらないと書き直さず、「番組を開始」の後に 0人 のままになっていた）
@@ -121,7 +121,7 @@ App.HostLobby = {
                 <label class="hl-pmon hl-sfx"><span>モニターの効果音</span><input type="checkbox" class="hl-sfx-chk" checked></label>
                 <label class="hl-pmon hl-ttl"><span>タイトル</span><input type="checkbox" class="hl-ttl-chk" checked></label>
             </div>
-            <p class="hl-hint"></p>`;
+            `;
         // リハーサルは下の帯の「終える」1つで終える（上にも出ていて、終え方が2つあった 2026-12-24 確認 40）
         const back = box.querySelector('.hl-back');
         if (back) back.onclick = () => this.back();
@@ -133,7 +133,6 @@ App.HostLobby = {
         // 遊び方は長い文なので、押した時だけ出す（2026-12-11 持ち主の希望）
         const gl = box.querySelector('.hl-guide-link:not(.hl-mon)');
         if (gl) gl.onclick = () => window.App.Dialog.alert(this.conf().playerGuide || guide, /* 待合室で変えたルールの文で */ { title: '今回の遊び方', ok: '閉じる' });
-        box.querySelector('.hl-players').onclick = (e) => { if (e.target.closest('.hl-how')) this.howToJoin(); };
         // 遊ぶ場所: 会場（モニターあり）／スマホだけ — 出題のたびに待合室で選ぶ（持ち主と決めた）
         //   status.playMode … 'phone' ならスマホだけ（解答者のスマホにモニターと同じ画面・音もスマホ）。無ければ会場
         //   status.playerMonitor … 前からある「スマホにモニターを映す」の印（スマホだけの時に付ける）
@@ -175,7 +174,6 @@ App.HostLobby = {
             };
         }
         this.renderPlayers();
-        this.renderHint();
         this.renderSet();
     },
 
@@ -280,42 +278,12 @@ App.HostLobby = {
         box.querySelector('.hl-count').textContent = ps.length;
         box.querySelector('.hl-players').innerHTML = ps.length
             ? names.map(n => `<span class="hl-p">${this.esc(n)}</span>`).join('')
-            // リハーサルは解答者がすぐ入るので、空の時の文は出さない（数秒「まだ参加者がいません」と出ていた 2026-12-24 確認 40）
-            : (this.isTest() ? '' : `<span class="hl-empty"><button type="button" class="hl-how">参加方法</button></span>`);
-        this.renderHint();
-    },
-
-    // 参加者向けの説明（ロビーをすっきりさせるため、押したときだけ出す）
-    howToJoin() {
-        window.App.Dialog.alert(
-            '参加者は、次のどれかで参加できます。\n\n' +
-            '・スマホのカメラでQRコードを読み取る\n' +
-            '・参加画面を開いて部屋コードを入力する\n' +
-            '・「招待リンクを送る」で届いたリンクを開く\n\n' +
-            '参加すると、ここに名前が並びます。',
-            { title: '参加方法' });
+            : ''; // 空の時は「参加者 0人」だけ。場所は空けたまま（host_shell.css .hl-players）
     },
 
     // 「番組を開始」を押したか（押す前は読み込んだセットの設定を見る — 前のセットの設定が残っていることがある）
     started: function () { return !!(App.Data.studioQuestions && App.Data.studioQuestions.length); },
     conf: function () { return (this.started() ? App.Data.currentConfig : (((App.Data.periodPlaylist || [])[0] || {}).config)) || {}; },
-
-    renderHint: function () {
-        const el = document.querySelector('#host-lobby .hl-hint');
-        if (!el) return;
-        // 始める前の案内はボタンの真上（host_console.js updateNext）だけ — ここに同じ事を重ねない
-        el.classList.toggle('hidden', !this.started());
-        if (!this.started()) { el.textContent = ''; return; }
-        const mode = (App.Data.currentConfig || {}).mode;
-        const n = Object.keys(App.Data.players || {}).length;
-        // 「全員そろったら…」の案内はやめた（言わなくても分かる 2026-12-19 持ち主）。順番を決める形だけ残す
-        const txt = (mode === 'turn' || mode === 'solo')
-            ? (n ? '' // 順番の箱の見出しと同じ事になるので出さない（2026-12-20 16時）
-                : '参加者が入るのを待っています')
-            : '';
-        el.textContent = txt;
-        if (!txt) el.classList.add('hidden');
-    },
 
     copy: function (text, msg) {
         const done = () => App.Ui.showToast(msg);

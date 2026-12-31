@@ -705,7 +705,7 @@ window.App.Creator = {
             container.appendChild(sortDiv);
 
             // 順番をリセットはプレビューの外（行の高さを広く取るため）
-            outsideHint(this.rankPick ? '当たりを上から順にチェック' : '正しい順にチェック');
+            outsideHint(this.rankPick ? '当たり' : '正しい順');
             outsideButton('btn-reset-sort-ranks', '順番をリセット', () => this.resetSortRanks(sortDiv));
 
             // See the choice branch's comment above re: data.c.length.
@@ -869,7 +869,6 @@ window.App.Creator = {
             ruleSel.id = 'ng-rule';
             ruleSel.innerHTML = `<option value="blackjack">近づけた人が勝ち</option><option value="burst">超えたら負け</option>`;
             ruleSel.value = (data && data.ngRule === 'burst') ? 'burst' : 'blackjack';
-            ruleSel.title = '近づけた人が勝ち: 各自の合計を目標に近づける（超えたら脱落・ストップ可）／超えたら負け: 全員で足していき、目標を超えさせた人の負け';
             ruleSel.style.cssText = 'height:var(--ng-ctl-h, 26px); min-height:0; margin:0; padding:0 6px; width:auto;';
             const target = document.createElement('input');
             target.type = 'number'; target.id = 'ng-target'; target.min = '1';
@@ -2033,7 +2032,6 @@ window.App.Creator = {
         overlay.innerHTML = `
             <div class="design-modal-content">
                 <h3 class="modal-title">項目のまとめ作成</h3>
-                <p style="color:#8b8b95; font-size:var(--fs-sm); margin:0 0 8px;">1行に1項目。項目名[タブ]数 の形で、表計算ソフトの2列をそのまま貼り付けられます（数のカンマは無視します）</p>
                 <textarea id="ng-paste-text" placeholder="マクドナルド	2900
 スターバックス	1900" style="width:100%; height:180px; min-height:180px; padding:8px; box-sizing:border-box; font-size:var(--fs-sm); background:var(--qc-s2); color:var(--qc-text); border:none; border-radius:8px; resize:vertical;"></textarea>
                 <label class="qc-sw-row" style="margin:8px 0;"><span>今の一覧を置き換え</span><input type="checkbox" class="qc-sw" id="ng-paste-replace"></label>
@@ -2813,9 +2811,6 @@ window.App.Creator = {
             const pcClose0 = document.getElementById('creator-view')?.classList.contains('cp-on')
                 ? `<div class="bulk-pc-head"><b>まとめ作成</b><button type="button" id="bulk-pc-close">閉じる</button></div>` : '';
             panel.innerHTML = `${pcClose0}
-                <p style="color:#c9c9cf; font-size:var(--fs-sm); line-height:1.6; margin:0 0 8px;">パネルは、盤面の下の「まとめ作成」で入れます。</p>
-                <div class="bulk-guide"><span class="bg-q"><b>1行に1問</b>ジャンル［タブ］点［タブ］問題文［タブ］答え</span></div>
-                <p style="color:#6b6b74; font-size:var(--fs-sm); line-height:1.5; margin:6px 0 10px;">ジャンル・点・問題文・答えの4列（表計算から貼り付け・カンマ区切りも可）</p>
                 <button type="button" id="bulk-open-board-paste" style="display:block; width:100%; padding:10px 4px; font-size:var(--fs-sm); font-weight:400; background:rgba(201, 162, 74,0.08); border:none; border-radius:8px; color:#c9a24a; cursor:pointer;">盤面のまとめ作成を開く</button>`;
             panel.querySelector('#bulk-pc-close')?.addEventListener('click', () => document.getElementById('creator-edit-subtab-home-btn')?.click());
             panel.querySelector('#bulk-open-board-paste').onclick = () => { const b = document.getElementById('pbq-board'); if (b) PB.openBoardPaste(b); };
@@ -2833,22 +2828,12 @@ window.App.Creator = {
         const isDobon = !!(window.App.CreatorMobile && window.App.CreatorMobile.formatLabel && window.App.CreatorMobile.formatLabel().name === 'ダウト');
         // 陣取りパネル: 1問＝1マス。問題文の欄は「マスに出す表の字」
         const isTerritory = !!(window.App.Territory && window.App.Territory.isOn && window.App.Territory.isOn(window.App.Data.currentConfig || {}));
-        const memoHint = isTerritory ? '1行目にマスに出す字（例: 鮪）、次の行に答え。空いているマスに番号の順で入ります' : isDobon ? '1行目に問題、次の行から選択肢。ダウト（引いたら外れ）の前に「*」' : {
-            choice: '1行目に問題、次の行から選択肢。正解の前に「*」',
-            free_written: '1行目に問題、2行目に答え',
-            sort: '1行目に問題、次の行から正しい順に項目',
-            multi: '1行目に問題、次の行から答え',
-            assoc: '「*」を付けた行が答え、ほかの行がヒント',
-        }[target.specKey] || '';
         const segBtn = (m, label) => `<button type="button" class="bulk-mode-btn${this._bulkMode === m || (m === 'add' && !editMode) ? ' on' : ''}" data-mode="${m}">${label}</button>`;
         const pcClose = document.getElementById('creator-view')?.classList.contains('cp-on')
             ? `<div class="bulk-pc-head"><b>まとめ作成</b><button type="button" id="bulk-pc-close">閉じる</button></div>` : '';
-        // 説明は1行だけ。書き方は書く欄の見本で見せる（札や長い説明は重ねない）
-        // 書き方だけ1行（「〜に対応しています」などの説明はやめた 2026-12-24 確認 30）
-        const note = editMode ? `${memoHint}。上から順にQ1・Q2…へ` : `${memoHint}。空行で次の問題`;
+        // 書き方の説明は出さない。書く欄の見本と、下の「何問として読めるか」で分かる（2026-12-31 持ち主「説明文なくても成立する場所はどんどん削って」）
         panel.innerHTML = `${pcClose}
             ${mine.length ? `<div class="bulk-mode">${segBtn('add', 'まとめて追加')}${segBtn('edit', 'まとめて編集')}</div>` : ''}
-            <p class="bulk-note">${note}</p>
             <textarea id="creator-bulk-input" class="bulk-input${editMode ? ' is-edit' : ''}" placeholder="例:
 ${this._bulkMemo(target)}"></textarea>
             <div id="creator-bulk-preview" class="bulk-preview"></div>
@@ -3156,7 +3141,7 @@ ${this._bulkMemo(target)}"></textarea>
         const badCount = window.App.QuizCheck ? window.App.QuizCheck.incompleteIn(questions).length : 0;
         list.innerHTML = `
             <div style="color:#8b8b95; font-size:var(--fs-sm); font-weight:400; margin-bottom:6px;">作成済みの問題（クリックで編集） (${questions.length})</div>
-            ${badCount ? `<div style="color:#f87171; font-size:0.72rem; margin-bottom:6px;">未完成の問題が${badCount}問あります。完成するまで出題できない</div>` : ''}
+            ${badCount ? `<div style="color:#f87171; font-size:0.72rem; margin-bottom:6px;">未完成 ${badCount}問</div>` : ''}
             ${rows}
         `;
 

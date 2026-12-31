@@ -409,10 +409,10 @@ App.RulePanel = {
         if (mb && (k === 'nonstop' || k === 'relay')) {
             const PS = window.App.PlayStyle, C = window.App.Creator;
             const go = (to) => { if (PS && C) PS.switchSlide(C, k, to); };
-            mb.innerHTML = `${fixedKind}${this.head('ゲームスタイル')}${this.tiles('slidestyle', [{ value: 'nonstop', label: 'ノンストップ', sub: '問題が次へ流れる' }, { value: 'relay', label: 'リレー', sub: '解答者が替わる' }], k)}`
+            mb.innerHTML = `${fixedKind}${this.head('ゲームスタイル')}${this.tiles('slidestyle', [{ value: 'nonstop', label: 'ノンストップ' }, { value: 'relay', label: 'リレー' }], k)}`
                 + (k === 'nonstop' ? `${this.head('答える人')}${this.tiles('slidewho', [{ value: 'all', label: '全員' }, { value: 'turn', label: '順番' }], conf.mode === 'turn' ? 'turn' : 'all')}` : '')
                 // 正解の発表（2026-12-25 持ち主のタイムショック風: 答えも待たず、問題だけが続く）— なしは第◯問・解答・正解の画面をはさまない（host_studio.js _slideNoReveal）
-                + (k === 'nonstop' ? `${this.head('正解の発表')}${this.tiles('slidereveal', [{ value: 'each', label: '1問ごと' }, { value: 'none', label: 'なし', sub: '問題だけが続く' }], conf.slideNoReveal ? 'none' : 'each')}` : '');
+                + (k === 'nonstop' ? `${this.head('正解の発表')}${this.tiles('slidereveal', [{ value: 'each', label: '1問ごと' }, { value: 'none', label: 'なし' }], conf.slideNoReveal ? 'none' : 'each')}` : '');
             mb.querySelectorAll('[data-rp="slidestyle"]').forEach(b => {
                 b.onclick = () => { if (b.dataset.val !== k) go(b.dataset.val); };
             });
@@ -605,7 +605,7 @@ App.RulePanel = {
             const sm = RE.slideModes(ctx, conf);
             box.innerHTML = `
                 ${this.head('解答権')}
-                ${this.tiles('mode', sm.map(m => ({ value: m, label: RE.WHO[m].label, sub: m === 'turn' ? '時間切れで次の人へ' : '' })), conf.mode || 'normal')}
+                ${this.tiles('mode', sm.map(m => ({ value: m, label: RE.WHO[m].label })), conf.mode || 'normal')}
                 ${this.head('進め方')}
                 ${this.row('正解のあと', this.select('rp-auto-next', [{ v: 'wait', t: '正解発表' }, { v: 'next', t: 'すぐ次へ' }], conf.autoNextOnCorrect ? 'next' : 'wait'))}`;
             const an = box.querySelector('#rp-auto-next');
@@ -812,7 +812,7 @@ App.RulePanel = {
             basic = this.row('先着', `<div style="display:flex; gap:10px; flex-wrap:wrap;">${this.num('rp-first-n', n, '人まで', { min: 1 })}${this.num('rp-first-pts', pts, '点')}</div>`) + rankBy();
         } else if (st === 'bet') {
             // 持ち点まで賭ける。持ち点が少ない人（0点の人も）が賭けられる点
-            basic = this.result('正解で＋賭け点・誤答で−賭け点') + this.row('少ない人の賭け', this.num('rp-bet-zero', RE.betMax(conf, 0), '点まで', { min: 1 }));
+            basic = this.row('少ない人の賭け', this.num('rp-bet-zero', RE.betMax(conf, 0), '点まで', { min: 1 }));
         } else if (st === 'pos') {
             // ランキングの答えの数まで（セットで一番多い数）。初めは上の順位ほど高い点
             const lens = (this._questions || window.App.Data.createdQuestions || []).filter(q => q && /^ranking/.test(q.type || '')).map(q => Math.max((q.c || []).length, Array.isArray(q.correct) ? q.correct.length : 0));
@@ -854,7 +854,7 @@ App.RulePanel = {
         if (RE.can('sortPartial', ctx).ok) {
             const sp = ['per', 'min'].includes(conf.sortPartial) ? conf.sortPartial : 'none';
             // 「合った数×点」の時は、全部合った時も 項目の数×点（同じ点の欄は使わない）
-            if (sp === 'per' && st === 'uniform') basic = this.result(`全部一致で 項目数×${Number(conf.sortPartPts) || 1}点`);
+            if (sp === 'per' && st === 'uniform') basic = '';
             basic += this.row('部分点', this.select('rp-sort-part', [{ v: 'none', t: 'なし' }, { v: 'per', t: '合った数だけ得点' }, { v: 'min', t: '◯個合えば得点' }], sp));
             if (sp === 'per') basic += this.row('1つあたり', this.num('rp-sort-pts', Number(conf.sortPartPts) || 1, '点', { min: 1 }));
             if (sp === 'min') basic += this.row('条件', `<div style="display:flex; gap:10px; flex-wrap:wrap;">${this.num('rp-sort-min', Number(conf.sortPartMin) || 2, '個合えば', { min: 1 })}${this.num('rp-sort-minpts', Number(conf.sortPartMinPts) || 1, '点', { min: 1 })}</div>`);
@@ -1000,7 +1000,6 @@ App.RulePanel = {
         //   1対多のマス目でも使える（2026-12-29 持ち主 — 一覧と1対多をまとめた）
         if (conf.mode === 'nominate' && ctx.isMulti && (!ctx.isPanel || ctx.panelSay)) {
             basic += this.row('指名した人', this.select('rp-multi-keep', [{ v: 'off', t: '1つで交代' }, { v: 'on', t: '時間内は何個でも' }], conf.multiKeep ? 'on' : 'off'));
-            if (conf.multiKeep) basic += this.result(`${Number(conf.answerSec) || 30}秒の間、正解するたびに点。同じ答えは数えない`);
         }
 
         // 減点（どの解答権でも共通）
@@ -1134,8 +1133,7 @@ App.RulePanel = {
                 { v: 'on', t: '裏返す' },
             ], conf.panelFlip ? 'on' : 'off'))
                 + this.row('1列ボーナス', this.num('rp-pb-line', Number(conf.panelLine) || 0, '点', { zero: 'なし' }))
-                + (Number(conf.panelLine) ? this.row('並べる数', this.num('rp-pb-len', len, '枚', { zero: '1列' })) : '')
-                + this.result([conf.panelFlip ? 'はさんだ相手のパネルが自分の色に' : '', Number(conf.panelLine) ? (len ? `${len}枚並べて上乗せ` : '1列で上乗せ') : ''].filter(Boolean).join('・')), (d) => {
+                + (Number(conf.panelLine) ? this.row('並べる数', this.num('rp-pb-len', len, '枚', { zero: '1列' })) : ''), (d) => {
                 d.querySelector('#rp-pb-flip').onchange = (e) => { conf.panelFlip = e.target.value === 'on' || null; this.changed(); };
                 d.querySelector('#rp-pb-line').onchange = (e) => { conf.panelLine = this.readNum(e.target, 0, 0, 999); this.changed(); };
                 const le = d.querySelector('#rp-pb-len');
@@ -1152,7 +1150,7 @@ App.RulePanel = {
         add('creator-inline-wrong-body', this.head('パネル') + this.row('誤答のパネル', this.select('rp-pb-wrong', [
             { v: 'keep', t: '残す' },
             { v: 'close', t: '答えを表示' },
-        ], conf.panelWrong === 'close' ? 'close' : 'keep')) + this.result(conf.panelWrong === 'close' ? '' : 'ほかの人も選択可'), (d) => {
+        ], conf.panelWrong === 'close' ? 'close' : 'keep')), (d) => {
             d.querySelector('#rp-pb-wrong').onchange = (e) => { conf.panelWrong = e.target.value === 'close' ? 'close' : 'keep'; this.changed(); };
         });
     },
@@ -1194,11 +1192,9 @@ App.RulePanel = {
             const tieOpts = [{ v: 'none', t: '同順位' }].concat(RE.can('tieBreakTime', ctx).ok ? [{ v: 'time', t: '合計時間' }] : []).concat([{ v: 'sudden', t: 'サドンデス' }]);
             const tb = tieOpts.some(o => o.v === conf.tieBreak) ? conf.tieBreak : 'none';
             adv = this.row('1位同点', this.select('rp-tie', tieOpts, tb));
-            if (tb === 'sudden') adv += this.row('サドンデス', this.num('rp-sudden-n', Math.max(1, parseInt(conf.suddenCount) || 1), '問', { min: 1 }))
-                + this.result('最後の問題は1位同点の時だけ出題');
+            if (tb === 'sudden') adv += this.row('サドンデス用', this.num('rp-sudden-n', Math.max(1, parseInt(conf.suddenCount) || 1), '問', { min: 1 }));
         } else if (gt === 'survival') {
-            basic = this.row('脱落', this.num('rp-lives', conf.survivalLives || 1, '回ミス', { min: 1 }))
-                + this.result(conf.mode === 'normal' ? '不正解・無解答でミス1回' : '不正解でミス1回');
+            basic = this.row('脱落', this.num('rp-lives', conf.survivalLives || 1, '回ミス', { min: 1 }));
             const endN = Number(conf.survivalEndCount) || 0;
             adv += this.row('終了', this.num('rp-surv-end', endN, '人残り', { zero: '1' })); // 2026-12-13 詳細設定へ（表は勝ち方の大枠だけ）
             // 残りの全員が同じ問題で外した時（W1 2026-12-20 持ち主: ルールで選べる）
@@ -1217,7 +1213,7 @@ App.RulePanel = {
             adv = this.row('失格', this.num('rp-win-dq', Number(conf.winDqMisses) || 0, '回ミス', { zero: 'なし' }));
             adv += this.row('終了', this.num('rp-win-quota', Number(conf.winQuota) || 0, '人勝ち抜け', { zero: '最後まで' }));
         } else if (gt === 'timerace') {
-            basic = this.result('正解数、同数なら合計時間');
+            basic = this.row('同点', '<p class="rp-fixed"><b>合計時間</b></p>');
         }
 
         box.innerHTML = `
@@ -1284,8 +1280,8 @@ App.RulePanel = {
             if (cur === 'bomb') {
                 // 時限爆弾: 時間を隠す・罰を減点に（G16）
                 const surv = conf.gameType === 'survival';
-                expire += this.result(`時計は次の人へ回っても継続。0の時の人が${surv ? 'ミス1回' : Number(conf.bombDeduct) > 0 ? conf.bombDeduct + '点減点' : '脱落'}`);
-                if (!surv && conf.gameType !== 'timerace') expire += this.row('爆発', this.num('rp-bomb-deduct', Number(conf.bombDeduct) || 0, '点減点', { zero: '脱落' }));
+                if (surv || conf.gameType === 'timerace') expire += this.row('爆発', `<p class="rp-fixed"><b>${surv ? 'ミス1回' : '脱落'}</b></p>`);
+                else expire += this.row('爆発', this.num('rp-bomb-deduct', Number(conf.bombDeduct) || 0, '点減点', { zero: '脱落' }));
                 expire += `<label class="rp-check"><input type="checkbox" id="rp-bomb-hide" ${conf.bombHide ? 'checked' : ''}><span>残り時間を隠す</span></label>`;
             }
             // スルーで全員から点を引く（G18）— 点で競う時だけ
@@ -1337,12 +1333,11 @@ App.RulePanel = {
             ${conf.slideshow ? `<p class="rp-fixed" id="rp-slide-clock"><b>${flowOn ? '流れ終わるまで' : '1問ごと'}</b></p>` : this.tiles('tclock', tiles, clock)}
             ${flowOn ? this.row('流れる間隔', this.num('rp-flow-sec', window.App.RuleEngine.flowSec(conf), '秒ごと', { min: 1, step: 0.5 })) : ''}
             ${on && !flowOn ? this.row(kind === 'personal' ? '1人' : kind === 'pool' ? '全体' : '1問', this.num('rp-t-secs', secs, '秒', { min: 1 })) : ''}
-            ${on && kind === 'personal' ? this.result('自分の番だけ減る・0秒で脱落') : ''}
             ${this.adv(`
             ${canSec ? `${this.row('答える時間', this.num('rp-answer-sec', ansSec, '秒', { zero: 'なし' }))}${ansExpire}` : ''}
             ${expire ? `${hd('時間切れ')}${expire}` : ''}
             ${adv}
-            ${conf.mode === 'buzz' && /^free/.test(ctx.firstType || '') && !conf.readAloud ? `${hd('問題文')}${this.row('文字送り', this.select('rp-type-cps', [{ v: '0', t: 'なし' }, { v: '5', t: 'ゆっくり' }, { v: '8', t: 'ふつう' }, { v: '12', t: '速い' }], String(Number(conf.typeCps) || 0)))}${Number(conf.typeCps) ? this.result('1文字ずつ表示、押した所に「／」') : ''}` : ''}
+            ${conf.mode === 'buzz' && /^free/.test(ctx.firstType || '') && !conf.readAloud ? `${hd('問題文')}${this.row('文字送り', this.select('rp-type-cps', [{ v: '0', t: 'なし' }, { v: '5', t: 'ゆっくり' }, { v: '8', t: 'ふつう' }, { v: '12', t: '速い' }], String(Number(conf.typeCps) || 0)))}` : ''}
             ${ctx.isAssoc ? `${hd('ヒント')}${this.row('開く間隔', this.num('rp-hint-sec', Number(conf.hintAutoSec) || 0, '秒ごと', { zero: '手動' }))}` : ''}`.trim())}`;
         const tc = box.querySelector('#rp-type-cps');
         if (tc) tc.onchange = () => { conf.typeCps = parseInt(tc.value) || 0; this.changed(); };

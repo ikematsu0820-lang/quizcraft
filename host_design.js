@@ -34,7 +34,7 @@ App.Design = {
     _normalizedSelection: function () {
         let sel = this._selectedObject || 'question';
         if (sel === 'choices' && !this._hasChoicesObject()) sel = 'question';
-        if (sel === 'reveal' && !(window.App.Creator && window.App.Creator._previewRevealOn)) sel = 'question';
+        if (sel === 'reveal' && !(window.App.Creator && window.App.Creator._previewRevealOn && this._revealColorApplies())) sel = 'question'; // 正解の色が決まっている形式は選べない
         // 一問一答で「タイトルを追加」がオンの時だけタイトルを選べる
         const c = window.App.Creator;
         if (sel === 'qtitle' && !(c && c.titleEnabled && (c.currentType || '').startsWith('free'))) sel = 'question';
@@ -407,12 +407,14 @@ App.Design = {
             if (secSel || !(c && c.titleEnabled && (c.currentType || '').startsWith('free'))) return ''; // PC はタイトルの区切りが別にある
             return `<button type="button" data-select-object="qtitle" style="
                 width:100%; margin:0 0 8px; padding:5px 8px; background:var(--qc-s2, #222228); border:none;
-                border-radius:6px; color:#ffd700; font-size:var(--fs-sm); cursor:pointer;">タイトルの文字・枠・背景を変える</button>`;
+                border-radius:6px; color:#ffd700; font-size:var(--fs-sm); cursor:pointer;">タイトルのデザイン</button>`;
         };
         const OBJECT_TITLES = { question: '問題文', qtitle: 'タイトル', choices: choicesLabel, background: '共通の背景', reveal: '正解発表' };
         // 何を編集するかの切り替え（プレビューを押して選ぶのと同じ。スマホの下から出るパネルでも選べるように）
         // PC: 問題文・選択肢・全体背景をタブにせず、見出しつきで縦に並べる（secSel = いま描いている区切り）
-        const curSel = () => secSel || this._normalizedSelection();
+        //   文字のタブに「共通の背景」は出さない（文字の設定が無い。前は選ぶと「設定なし」の文だけ出た）
+        const inText = () => !secSel && this._activeDesignTab === 'text';
+        const curSel = () => { const s = secSel || this._normalizedSelection(); return s === 'background' && inText() ? 'question' : s; };
         const objList = () => {
             const c = window.App.Creator;
             const objs = [['question', OBJECT_TITLES.question]];
@@ -428,8 +430,9 @@ App.Design = {
             const objs = [['question', OBJECT_TITLES.question]];
             if (c && c.titleEnabled && (c.currentType || '').startsWith('free')) objs.push(['qtitle', OBJECT_TITLES.qtitle]);
             if (this._hasChoicesObject()) objs.push(['choices', OBJECT_TITLES.choices]);
-            objs.push(['background', OBJECT_TITLES.background]);
+            if (!inText()) objs.push(['background', OBJECT_TITLES.background]);
             if (sel === 'reveal') objs.push(['reveal', OBJECT_TITLES.reveal]);
+            if (objs.length < 2) return '';
             return `<div class="ds-target" role="radiogroup">${objs.map(([k, t]) => `<button type="button" role="radio" aria-checked="${k === sel}" class="ds-obj${k === sel ? ' on' : ''}" data-select-object="${k}">${t}</button>`).join('')}</div>`;
         };
 
@@ -479,7 +482,6 @@ App.Design = {
                     if (!this._revealColorApplies()) {
                         return `
                             ${selectionHeader(sel)}
-                            <p style="color:#666; font-size:var(--fs-sm); text-align:center; padding:20px 0;">この問題形式の正解表示は、色が決まった専用の演出のため変更できません</p>
                         `;
                     }
                     return `
@@ -495,7 +497,6 @@ App.Design = {
                 if (sel === 'background') {
                     return `
                         ${selectionHeader(sel)}
-                        <p style="color:#666; font-size:var(--fs-sm); text-align:center; padding:20px 0;">共通の背景に文字の設定なし</p>
                     `;
                 }
                 if (pcInspector) {
@@ -606,7 +607,6 @@ App.Design = {
                     if (!this._revealColorApplies()) {
                         return `
                             ${selectionHeader(sel)}
-                            <p style="color:#666; font-size:var(--fs-sm); text-align:center; padding:20px 0;">この問題形式の正解表示は、色が決まった専用の演出のため変更できません</p>
                         `;
                     }
                     // 正解の位置は中央に大きく出す正解表示だけ（並べ替えは
@@ -974,7 +974,7 @@ App.Design = {
             } else if (TV) {
                 timer = `
                     ${fxHead('残りわずか')}
-                    <button type="button" data-goto-rules-time style="display:block; width:100%; padding:10px; border-radius:8px; background:#1b1b20; border:none; color:#e5e5e8; font-size:var(--fs-sm); font-weight:400; cursor:pointer;">制限時間なし（ルールの「時間」）</button>`;
+                    <button type="button" data-goto-rules-time style="display:block; width:100%; padding:10px; border-radius:8px; background:#1b1b20; border:none; color:#e5e5e8; font-size:var(--fs-sm); font-weight:400; cursor:pointer;">制限時間なし</button>`;
             }
             return `
                 ${fxHead('強さ')}
@@ -995,7 +995,7 @@ App.Design = {
             const ctx = (window.App.Config && window.App.Config._ruleContext) ? window.App.Config._ruleContext(window.App.Data.currentConfig || {}) : { mode: 'normal', autoJudge: true };
             const head = `<div style="margin:14px 0 6px; padding-top:10px; border-top:1px solid #2a2a30; color:#e5e5e8; font-size:var(--fs-sm); font-weight:400;">解答の進み具合（モニター）</div>`;
             if (ctx.mode !== 'normal') {
-                return head + `<p style="color:#6b6b74; font-size:var(--fs-sm); margin:0;">全員が同時に答える時に設定できます。早押し・順番などは、〇×を判定した瞬間にモニターへ出ます。</p>`;
+                return ''; // 1人ずつ判定する形式には設定が無い
             }
             if (!design.liveAnswerView) design.liveAnswerView = 'none';
             if (!design.speedReveal) design.speedReveal = 'none';
@@ -1298,7 +1298,7 @@ App.Design = {
                     secSel = k;
                     let h = '';
                     try { h = bodyHtml[tab](); } finally { secSel = null; }
-                    if (/共通の背景に文字の設定なし|専用の演出のため変更できません/.test(h)) return '';
+                    if (!h.trim()) return ''; // この場面に中身が無い見出しは出さない
                     return `<section class="ds-sec"><div class="ds-sec-h">${t}</div>${h}</section>`;
                 }).join('') + (() => {
                     // 前はテーマの「詳細設定 ▸」の中 — 書体・飾りは文字に、選択肢の形・並び・問題文の見せ方は枠・背景に
@@ -1602,9 +1602,6 @@ App.Design = {
         overlay.innerHTML = `
             <div class="design-modal-content">
                 <h3 class="modal-title">${gridLabel}</h3>
-                <p style="color:#888; font-size:var(--fs-sm); margin:0 0 16px;">
-                    左上から順に並び、余ったマスは空欄${choiceCount ? `（いま${choiceCount}${unit}）` : ''}
-                </p>
                 <div style="display:flex; gap:12px; margin-bottom:6px;">
                     <div style="flex:1;">
                         <label style="color:#8b8b95; font-size:var(--fs-sm); display:block; margin-bottom:4px; text-align:center;">行数</label>

@@ -576,7 +576,7 @@ App.Reveal = {
         look.open = lookSet() || !!this._lookOpen;
         look.innerHTML = `<summary><span>この問題のデザイン</span><small>${this.esc(lookSum())}</small></summary>
             <div class="rv-qgrid">
-                ${Th && Th.list ? `<label><span>テーマ</span><select data-rvq="themeId">${opts([{ v: '', t: 'セットと同じ' }, ...Th.list.map(t => ({ v: t.id, t: t.name }))], s.themeId)}</select><small>決勝の問題だけ金色に、など。背景画像・ロゴ・音はセットのまま</small></label>` : ''}
+                ${Th && Th.list ? `<label><span>テーマ</span><select data-rvq="themeId">${opts([{ v: '', t: 'セットと同じ' }, ...Th.list.map(t => ({ v: t.id, t: t.name }))], s.themeId)}</select></label>` : ''}
                 ${kind === 'text' ? `<label><span>正解の表示方法</span><select data-rvq="revealStyle">${opts([{ v: '', t: `セットと同じ（${setStyle}）` }, ...this.STYLES.map(o => ({ v: o.v, t: o.t })), { v: 'count', t: '数字のカウント（答えが数字の時）' }], s.revealStyle)}</select></label>` : ''}
             </div>`;
         look.addEventListener('toggle', () => { this._lookOpen = look.open; });

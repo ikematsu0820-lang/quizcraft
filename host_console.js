@@ -543,7 +543,7 @@ App.HostConsole = {
         const phone = this.isPhone();
         window.db.ref(`rooms/${room}/status`).update({ playMode: phone ? null : 'phone', playerMonitor: phone ? null : true });
         if (this._status) { this._status.playMode = phone ? null : 'phone'; this._status.playerMonitor = phone ? null : true; }
-        window.App.Ui.showToast(phone ? 'モニターありに切り替えました' : 'スマホのみに切り替えました（各自のスマホに問題を表示）');
+        window.App.Ui.showToast(phone ? 'モニターありに切り替えました' : 'スマホのみに切り替えました');
         this.updatePlace();
     },
     // 上の「…」の中身（下の並びから外したボタン。見えている物だけ）
@@ -693,44 +693,14 @@ App.HostConsole = {
         }
         return this.PHASE[stepId] || '';
     },
-    NEXT: [
-        [/番組を開始/, 'モニターにタイトルを出し、参加者を待つ画面にします'],
-        // 「第1問 開始」の前の案内はやめた（ボタンの名前で分かる 2026-12-19 持ち主）
-        [/早押しを出す/, '解答者のスマホに早押しボタンを出し、解答を受け付けます'],
-        [/問題を表示/, '問題をモニターと解答者に出し、解答を受け付けます'],
-        [/正解を表示/, 'モニターに正解を出します（解答の受付は締め切り）'],
-        [/正解者を表示/, 'この問題で正解した人をモニターに出します'],
-        [/解答オープン/, '全員の解答をモニターに並べます'],
-        [/次の問題/, '次の問題へ進みます'],
-        [/次のセット/, '次のセットへ進みます'],
-        [/最終結果/, '最終結果を出します'],
-        [/位を発表/, 'モニターにその順位の人を出します（上位は1人ずつ）'],
-        [/^終える$/, '次のクイズに進むか、終えるかを選びます'],
-    ],
-    // お試し（はじめての人向けの体験。親の画面に案内の帯がある）の中か
-    inTutorial: function () {
-        try { return !!(window.__isTrial && window.parent !== window && window.parent.document.getElementById('trial-ov')); } catch (e) { return false; }
-    },
     updateNext: function () {
         const main = document.getElementById('console-btn-phase-main');
         const el = document.getElementById('hc-next');
         if (!main || !el) return;
-        const t = (main.textContent || '').trim();
-        // 順番を決める前は「第1問 開始」が押せない — その理由をボタンのすぐ上に（前は画面の下の方にしか無かった）
+        // 順番を決める前は「第1問 開始」が押せない — その理由だけをボタンのすぐ上に（前は画面の下の方にしか無かった）
+        //   「▼◯◯を押すと…」の案内は、1問の再生の時も出さない（ボタンの名前で分かる 2026-12-20・12-31 持ち主）
         const S = this.S();
-        const tutorial = this.inTutorial();
-        if (document.getElementById('turn-order-setup') && S && !S.isTurnOrderConfirmed) {
-            el.textContent = tutorial ? '▲ 先に「順番を確定する」を押すと、「' + t + '」が押せます' : '先に順番の確定';
-            return;
-        }
-        // 「▼◯◯を押すと…」の案内は、はじめての人向けのお試しだけ（本番の画面ではボタンの名前で分かる 2026-12-20 持ち主）
-        if (!tutorial) { el.textContent = ''; return; }
-        // 番組を開始の前は、言い切りの1文だけ（待合室の案内と重ねない）
-        if (/番組を開始/.test(t)) { el.textContent = '開始するとモニターにタイトルが表示され、参加待機画面になります'; return; }
-        const hit = this.NEXT.find(([re]) => re.test(t));
-        // スマホだけで遊ぶ時はモニターが無いので「全員の画面」と言う
-        const say = hit ? (this.isPhone() ? hit[1].replace(/モニターと解答者/g, '全員の画面').replace(/モニター/g, '全員の画面') : hit[1]) : '';
-        el.textContent = hit ? `▼ 「${t}」を押すと、${say}` : '';
+        el.textContent = document.getElementById('turn-order-setup') && S && !S.isTurnOrderConfirmed ? '先に順番の確定' : '';
     },
 
     // ---------------------------------------------------------
@@ -871,9 +841,9 @@ App.HostConsole = {
         // 番号でつなぐ: 会場のPCで「会場のモニター」を開くと出る4けたを入れる（monitor_pair.js — 2026-12-26 持ち主と決めた）
         const wide = !!(window.App.Device && window.App.Device.isWide());
         const linked = window.App.MonitorPair ? window.App.MonitorPair.links()[0] : null;
-        const rows = [{ kind: 'row', icon: 'hash', label: '番号でつなぐ', sub: linked ? `つないだモニター ${linked}` : '会場のPC', value: 'pair' }];
-        if (wide) rows.push({ kind: 'row', icon: 'monitor', label: '別のタブ', sub: 'このPC・プロジェクター', value: 'tab' });
-        rows.push({ kind: 'row', icon: 'phone', label: '別の端末', sub: 'QR・リンク', value: 'share' });
+        const rows = [{ kind: 'row', icon: 'hash', label: '番号でつなぐ', sub: linked ? `つないだモニター ${linked}` : '', value: 'pair' }];
+        if (wide) rows.push({ kind: 'row', icon: 'monitor', label: '別のタブ', value: 'tab' });
+        rows.push({ kind: 'row', icon: 'phone', label: '別の端末', value: 'share' });
         rows.push({ kind: 'cancel', label: '閉じる', value: null });
         const v = await window.App.Dialog.choose('', rows, { title: 'モニターを開く' });
         if (v === 'pair') { if (window.App.MonitorPair) window.App.MonitorPair.ask(); }

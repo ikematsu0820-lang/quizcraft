@@ -5722,7 +5722,7 @@ body:has(.qd-ov:not(.sh-out), .im-ov:not(.sh-out)) :is(#unified-toggle-container
 }
 /* お試しの司会者バー: 説明を上、ボタンを下に（ボタンが多い時は横に流す） */
 #trial-ov .tr-bar { flex-direction: column; align-items: stretch; gap: 8px; }
-#trial-ov .tr-hint { flex: 0 0 auto; }
+#trial-ov .tr-hint { flex: 0 0 auto; min-height: 1.4em; }
 #trial-ov .tr-btns { flex-wrap: wrap; justify-content: flex-end; }
 #trial-ov .tr-b { flex: 0 0 auto; white-space: nowrap; }
 /* 問題一覧の下に来たセットの設定: 上と少し間をあける */
@@ -5908,7 +5908,6 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
 /* 出題の途中で別のセットに切り替える（host_studio.js switchSetMidShow） */
 
 /* みんなのセット（public_sets.js） */
-#public-sets-view .pub-lead { margin: 0 0 12px; color: #8b8b95; font-size: var(--fs-sm); line-height: 1.6; }
 #public-sets-view .pub-search { width: 100%; box-sizing: border-box; margin-bottom: 12px; }
 #public-sets-view .ps-empty { color: #8b8b95; text-align: center; padding: 30px 0; }
 .item-meta .pub-auto { color: #34d399; font-weight: 400; }
@@ -5922,7 +5921,7 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
 #auto-host-view .ah-back { background: none; border: 1px solid #3a3a42; color: #c9c9cf; border-radius: 999px; padding: 6px 14px; font-weight: 700; cursor: pointer; }
 #auto-host-view .ah-tag { color: #34d399; font-weight: 800; font-size: 0.8rem; }
 #auto-host-view .ah-title { margin: 4px 0 0; font-size: 1.35rem; font-weight: 800; color: #fff; }
-#auto-host-view .ah-lead, #auto-host-view .ah-note { margin: 0; color: #8b8b95; font-size: 0.85rem; line-height: 1.6; }
+#auto-host-view .ah-note { margin: 0; color: #8b8b95; font-size: 0.85rem; line-height: 1.6; }
 #auto-host-view .ah-join { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #141418; border: 1px solid #26262c; border-radius: 14px; padding: 14px; }
 #auto-host-view .ah-code { font-size: 2rem; font-weight: 800; letter-spacing: 0.08em; color: #c9a24a; }
 #auto-host-view .ah-qr { width: 120px; background: #fff; border-radius: 8px; padding: 4px; }
@@ -5956,18 +5955,14 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
 .item-meta .pub-author { color: #c9c9cf; }
 .item-meta .pub-plays { color: #8b8b95; }
 .im-box .pub-intro { margin: 10px 2px 0; color: #e5e5e8; font-size: var(--fs-sm); line-height: 1.6; }
-.im-box .pub-rule { margin: 8px 2px 0; color: #9a9aa3; font-size: var(--fs-sm); line-height: 1.6; }
-.im-box .pub-rule b { margin-right: 6px; color: #c9c9cf; }
 .im-box .pub-by { margin: 6px 2px 12px; color: #8b8b95; font-size: var(--fs-sm); }
 /* 公開する時のフォーム */
-#pub-form .pf-lead { margin: 8px 2px 12px; color: #9a9aa3; font-size: 0.82rem; line-height: 1.6; }
 #pub-form .pf-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
 #pub-form .pf-field > span { color: #c9c9cf; font-size: 0.8rem; font-weight: 700; }
 #pub-form .pf-field textarea { resize: vertical; min-height: 56px; font-family: inherit; }
 #pub-form .pf-check { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 10px; background: #1d1d22; margin-bottom: 12px; cursor: pointer; }
 #pub-form .pf-check input { margin-top: 3px; width: 18px; height: 18px; accent-color: #c9a24a; }
 #pub-form .pf-check span { display: flex; flex-direction: column; }
-#pub-form .pf-check small { color: #8b8b95; font-size: 0.76rem; }
 #pub-form .pf-btns { display: flex; gap: 8px; }
 #pub-form .pf-btns > * { flex: 1; margin: 0; }
 #pub-form .pf-cancel { border: none; border-radius: 12px; background: #1d1d22; color: #e5e5e8; font-weight: 700; cursor: pointer; }

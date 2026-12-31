@@ -540,10 +540,10 @@ App.RankPick = {
             const bets = C.rankBets || [];
             const H = [...document.querySelectorAll('#creator-choices-list .sort-text-input')].length;
             const need = Math.max(this.betNeed({ rp: 'bet', bets, c: Array(H).fill('') }), bets.includes('tri') || bets.includes('trio') ? 3 : 0);
-            if (n < need) return `候補（1〜${need}着を上から順にチェック）`;
+            if (n < need) return `候補（1〜${need}着）`;
             return `候補（${n}着まで）`; // 4位以下も入れられる。賭けは1〜3着（2026-12-28）
         }
-        return n ? `候補（当たり: 上位${n}位）` : '候補（当たりを上から順にチェック）';
+        return n ? `候補（当たり: 上位${n}位）` : '候補（当たり）';
     },
     renderTabs: function (C) {
         document.querySelectorAll('#rank-style-tabs, #rank-bet-pick').forEach(el => el.remove());
@@ -1329,12 +1329,11 @@ App.RankPick.describe = function (c, ctx) {
             html += this.head('点の決め方');
             html += this.tiles('rpStake', [{ value: 'fixed', label: '決まった点' }, { value: 'stake', label: '持ち点を賭ける' }], c.rpStake === 'stake' ? 'stake' : 'fixed');
             if (c.rpStake === 'stake') {
-                html += this.result('的中 3点×10倍 → +27点・ハズレ −3点'); // 増える点で（解答者の画面と同じ見せ方 2026-12-29）
                 html += this.row('少ない人の賭け', this.num('rp-stake-zero', window.App.RuleEngine.betMax(c, 0), '点まで', { min: 1 }));
             }
         }
         modes.forEach(m => {
-            if (m === 'rl') { if (c.rpStake !== 'stake') { html += this.head(many ? name[m] : '配点'); html += this.result('段ごとの点は盤の「# 段の名前 点」'); } return; }
+            if (m === 'rl') return; // 段ごとの点は盤に書く
             if (m === 'bet' && c.rpStake === 'stake') return;
             html += this.head(many ? name[m] : '配点');
             if (m === 'bet') {

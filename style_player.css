@@ -59,11 +59,6 @@
 }
 
 #respondent-view .landing-title,
-#respondent-view .landing-subtitle {
-    background: none !important;
-    -webkit-text-fill-color: initial !important;
-    color: #111 !important;
-}
 
 #ranking-view .ranking-title-main {
     background: none !important;
@@ -1241,7 +1236,6 @@
     color: #fff !important;
 }
 #respondent-view .landing-title,
-#respondent-view .landing-subtitle { color: #fff !important; -webkit-text-fill-color: #fff !important; }
 #respondent-view .login-form-area {
     background: rgba(255, 255, 255, 0.96) !important;
     border: none !important;
@@ -1622,7 +1616,6 @@ body.pl-mon #player-input-container .player-multi-grid { display: none; }
 /* 解答者の入室画面 — ホームと同じ暗い背景・オレンジにそろえる（紫と英語の「Entry」だけ浮いていた）。ホームに戻るボタンも見えるように */
 #respondent-view#respondent-view { background: transparent !important; color: #e5e5e8 !important; }
 #respondent-view#respondent-view .landing-title { color: #fff !important; font-size: 2.2em; }
-#respondent-view#respondent-view .landing-subtitle { color: #f59e0b !important; letter-spacing: 0.08em; font-size: 0.95em; }
 #respondent-view#respondent-view .login-form-area { background: rgba(255, 255, 255, 0.04) !important; border: 1px solid rgba(255, 255, 255, 0.12) !important; box-shadow: none !important; }
 #respondent-view#respondent-view input, #respondent-view#respondent-view .modern-input { background: rgba(255, 255, 255, 0.06) !important; border: 1px solid rgba(255, 255, 255, 0.18) !important; color: #fff !important; }
 #respondent-view#respondent-view input::placeholder { color: #8b8b95 !important; }

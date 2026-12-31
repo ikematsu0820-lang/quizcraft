@@ -774,7 +774,7 @@ App.CreatorMobile = {
         const warn = document.getElementById('cm-warn');
         if (warn) {
             warn.classList.toggle('hidden', !bad);
-            warn.textContent = bad ? `未完成の問題が${bad}問あります。完成するまで出題できない` : '';
+            warn.textContent = bad ? `未完成 ${bad}問` : '';
         }
 
         if (!qs.length) {
@@ -1182,7 +1182,7 @@ App.CreatorInput = {
         // 最後の欄 — 追加して次の問題へ。ただし最後の欄（正解など）が空の時は追加しない
         //   （問題文のあと Enter を2回押すと、正解が空のまま未完成で追加されていた）
         if (!String(e.target.value || '').trim()) {
-            if (window.App.Ui) window.App.Ui.showToast('この欄を入れてから Enter で追加します（空のまま追加する時は「追加して次へ」）');
+            if (window.App.Ui) window.App.Ui.showToast('この欄が空');
             return;
         }
         // 未完成（並べ替えの正解の順がまだ など）は Enter では追加しない — 前は未完成のまま追加され、
@@ -1490,9 +1490,8 @@ App.CreatorInput = {
             : t.startsWith('multi') ? '正解（すべて）'
             : t.startsWith('assoc') ? 'ヒント'
             : t === 'sort' && C && C.rankPick ? (window.App.RankPick ? window.App.RankPick.sectionText() : '候補')
-            : t === 'sort' ? (C && C.sortOpenCount === 0 && C.nextSortRank > 1 ? '並べる項目（順番決定）'
-                : '並べる項目（正しい順にチェック）')
-            : t.startsWith('choice') ? ((C && C.oxMode) ? '正解を選択' : (C && C.choiceSubtype === 'multi') ? 'カード（ドボンに印）' : '選択肢')
+            : t === 'sort' ? '並べる項目（正しい順）'
+            : t.startsWith('choice') ? ((C && C.oxMode) ? '正解を選択' : (C && C.choiceSubtype === 'multi') ? 'カード' : '選択肢')
             : '';
         // 択一など（一覧の流れの形式）は一問一答と同じく見出しを出さず、欄の中に「問題文」
         const Mo = window.App.CreatorMobile;

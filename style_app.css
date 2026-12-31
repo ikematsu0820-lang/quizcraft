@@ -611,7 +611,6 @@ body.qc-auth-wait::after { content: '読み込み中'; position: fixed; left: 0;
     background: var(--qc-s2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239b9283' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 12px center / 18px no-repeat !important;
     border: 1px solid var(--qc-line) !important; color: var(--qc-text) !important; font-size: 1rem !important;
 }
-.studio-mode-note { margin: -6px 2px 14px; color: var(--qc-sub); font-size: 0.82rem; line-height: 1.5; }
 #studio-solo-rules { margin: 0 0 14px; }
 /* 2つのチェックは、押せる範囲の広い行に（チェックの箱は金） */
 #studio-loader-ui label { min-height: 40px; }
@@ -863,13 +862,13 @@ html body :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-mai
     :is(#creator-back-btn, #cp-pick, .cp-empty-add, .cp-tab, .creator-rules-subtab-btn, .design-subtab-btn,
         .ds-pick, .ds-seg button, .rp-pick, .rp-tile, .rp-step, #creator-options-extra summary, #creator-set-title, .seg-ctl button, .pb-del,
         #dash-new-set, #dash-new-folder, #dash-sort button, #dash-folder-bar button, .dash-folder, .dash-list-item, .snd-tab, .snd-row-main,
-        .hc-btn, .hl-code, .hl-how, #host-lobby .hl-seg button, .qd-btn.qd-li, .qd-pick .qd-plain, .qd-col .qd-cancel, .pbg-cell):not(:disabled, .on, .cp-tab-on, [aria-checked="true"]):hover {
+        .hc-btn, .hl-code, #host-lobby .hl-seg button, .qd-btn.qd-li, .qd-pick .qd-plain, .qd-col .qd-cancel, .pbg-cell):not(:disabled, .on, .cp-tab-on, [aria-checked="true"]):hover {
         background-color: var(--qc-hover); border-radius: var(--r-ctl, 8px); transition: background-color 0.12s, color 0.12s;
     }
     /*   灰色の文字は1段明るく（金の文字は金のまま） */
     :is(#select-type-view, #saved-items-view, #sound-library-view, #creator-view, #ps-overlay)
     :is(#creator-back-btn, #cp-pick, .cp-tab, .creator-rules-subtab-btn, .design-subtab-btn, .ds-seg button, .rp-tile, .rp-step, .seg-ctl button, .snd-tab, #dash-sort button):not(:disabled, .on, .cp-tab-on, [aria-checked="true"]):hover { color: var(--qc-text); }
-    :is(#creator-view, #host-control-view) :is(.creator-rules-subtab-btn, #creator-set-title, .pb-del, .cp-tab, .hl-how):not(.on, .cp-tab-on):hover { box-shadow: 0 0 0 4px var(--qc-hover); }
+    :is(#creator-view, #host-control-view) :is(.creator-rules-subtab-btn, #creator-set-title, .pb-del, .cp-tab):not(.on, .cp-tab-on):hover { box-shadow: 0 0 0 4px var(--qc-hover); }
     /*   右の欄の見出し（テーマ〜演出）は、欄の形の指定（下の .ds-acc .ds-tabs）より強く */
     #creator-view.cp-on #cp-right .ds-acc .ds-tabs .design-subtab-btn:not(.on):hover { background: var(--qc-hover); color: var(--qc-text); }
     /*   場面の切り替えは色を JS が直に書くので、変数で渡す（host_creator.js renderPreviewSlideTabs） */
@@ -967,7 +966,6 @@ body:not(.cs-kb) #cs-screen .cs-cards:has(.cs-card) { padding-bottom: 128px; }
 #cm-sheet .cm-sheet-head .cm-ghost-btn { border: none; padding: 0 4px; color: var(--qc-sub, #8b8b95); }
 
 /* まとめて貼り付け: 説明は1行、書く欄は枠なしで広く、下に金のボタン1つ */
-.bulk-note { margin: 0 0 10px; color: var(--qc-sub, #8b8b95); font-size: var(--fs-sm); line-height: 1.6; }
 #creator-bulk-input.bulk-input {
     display: block; width: 100%; flex: 1 1 auto; min-height: 160px; margin: 0 0 8px; padding: 12px;
     background: rgba(0, 0, 0, 0.28); border: none; border-radius: var(--r-ctl, 8px); outline: none;

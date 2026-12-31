@@ -654,10 +654,6 @@ App.Studio = {
             // 選んでいる方は .on（見た目は host_shell.css）
             if (normalBtn) normalBtn.classList.toggle('on', !isSolo);
             if (soloBtn) soloBtn.classList.toggle('on', isSolo);
-            // 2つの違いを1行で（選んでいる方の説明）
-            const note = document.getElementById('studio-mode-note');
-            if (note) note.textContent = slide ? (isSolo ? '正解発表も次の問題も自動' : '流れは自動、止める・次へは司会者')
-                : isSolo ? '1人ずつの挑戦' : 'セットのルールのとおり、みんなで答える';
             // ソロ挑戦の決まり（ミス上限・クリア・段）— 2026-12-14 セットのルールの「勝敗」から、ここへ移した
             const sb = document.getElementById('studio-solo-rules');
             if (sb) {
@@ -807,11 +803,6 @@ App.Studio = {
             const val = select.value;
             if (!val) return;
 
-            if (this._forcedMode === 'solo') {
-                const ok = await window.App.Dialog.confirm('・1人ずつの挑戦になり、セットの「解答権」は使いません\n・制限時間はセットの設定のままです', { title: 'ソロ挑戦で始めます', ok: '始める' });
-                if (!ok) return;
-            }
-
             // 選んだセットの中身（まだ届いていなければここで読む）
             if (val.startsWith('set:')) {
                 btn.disabled = true;
@@ -930,8 +921,7 @@ App.Studio = {
                 try { this.setupPeriod(0); } catch (e) { window.App.Dialog.alert("開始エラー: " + e.message); }
             };
             this.syncMainButton();
-            if (isHandoff) App.Ui.showToast('「番組を開始」を押すとモニター画面が開きます');
-            else this.openMonitorTab();
+            if (!isHandoff) this.openMonitorTab();
             // 「番組を開始」の前から、待合室（部屋コード・QR・招待リンク）を出す
             try { if (window.App.HostLobby) window.App.HostLobby.sync(); } catch (e) { /* noop */ }
         };
@@ -1248,7 +1238,7 @@ App.Studio = {
         // 参加者が0人のまま第1問を始めようとした時は、確かめてから（お試し・テストは仮の参加者が後から入るので聞かない）
         if (stepId === 1 && (App.State.currentQIndex || 0) === 0 && !this._zeroStartOk && !window.__isTrial && !window.__qcSkipZeroCheck
             && Object.keys(App.Data.players || {}).length === 0 && window.App.Dialog) {
-            window.App.Dialog.confirm('参加者がまだいません。このまま第1問を始めますか？\n（部屋コードかQRで入ってもらってから始めると、全員が最初から遊べます）', { title: '参加者0人', ok: 'このまま始める', cancel: '待つ' })
+            window.App.Dialog.confirm('参加者がまだいません。このまま第1問を始めますか？', { title: '参加者0人', ok: 'このまま始める', cancel: '待つ' })
                 .then(yes => { if (yes) { this._zeroStartOk = true; this.setStep(1); } });
             return;
         }
@@ -2518,7 +2508,7 @@ App.Studio = {
         const code = App.State.currentRoomId;
         if (!code) return;
         // 確かめるのは1回だけ（前は「切り替える」のあとに点数の確かめがもう1回出た 2026-12-20 16時）
-        const pick = await window.App.Dialog.choose('同じ部屋のまま、別のセットへ', [
+        const pick = await window.App.Dialog.choose('', [
             { label: '点数を引き継ぐ', value: 'carry', kind: 'ok' },
             { label: '0点から', value: 'reset', kind: 'plain' },
             { label: 'やめる', value: null, kind: 'cancel' },
@@ -4648,7 +4638,7 @@ App.Studio = {
                     const foot = document.createElement('div');
                     foot.className = 'mans-foot';
                     const who = (App.Data.players || {})[this.turnOrder && this.turnOrder[this.turnIndex]] || null;
-                    foot.innerHTML = `<span class="mans-who">${who ? `${String(who.name || '').replace(/</g, '&lt;')} さんの番 ／ ` : ''}${(App.Data.currentConfig || {}).mode === 'turn' ? '言った答えを押すと正解' : '出た答えを押して開ける'}</span><button type="button" class="mans-ng" aria-label="不正解">✕</button>`;
+                    foot.innerHTML = `<span class="mans-who">${who ? `${String(who.name || '').replace(/</g, '&lt;')} さんの番 ／ ` : ''}答えを押して正解</span><button type="button" class="mans-ng" aria-label="不正解">✕</button>`;
                     foot.querySelector('.mans-ng').onclick = (e) => {
                         e.stopPropagation();
                         const ng = document.querySelector('#hc-judge .hc-judge-ng') || document.querySelector('[data-desk-judge="0"]');
@@ -5005,14 +4995,14 @@ App.Studio = {
                 : (ng.result.loser ? `負け：${esc(ng.result.loser)}` : '引き分け')}</div>` : '';
         box.innerHTML = `
             <div style="color:#8b8b95; font-size:12px; margin-bottom:6px; border-bottom:1px solid #333; padding-bottom:5px;">
-                数字予想 ／ ${isBJ ? `${ng.target}${unit} に一番近い人が勝ち（超えたらアウト）` : `超えたら負け（${ng.target}${unit} を超えさせた人の負け）`}
+                数字予想 ／ ${isBJ ? `目標 ${ng.target}${unit}・超えたらアウト` : `${ng.target}${unit} を超えたら負け`}
                 ${!isBJ ? `<span style="float:right; color:#dcc078; font-weight:bold;">いまの合計 ${ng.shared}${unit}</span>` : ''}
             </div>
             <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap:6px; margin-bottom:8px;">${players}</div>
             <div style="color:#e5e5e8; font-size:14px; padding:8px 10px; background:#1a1a1a; border-radius:8px; margin-bottom:8px;">${lastHtml}</div>
             ${resultHtml}
             ${isBJ && canHostPick && ng.canStop !== false ? `<button type="button" id="ng-host-stand" style="margin:0 0 8px; padding:6px 14px; border-radius:8px; background:#2c2c33; color:#e5e5e8; border:1px solid #3a3a42; cursor:pointer;">${esc(ng.names[cur])} さんをストップにする</button>` : ''}
-            <div style="color:#6b6b74; font-size:11px; margin-bottom:4px;">項目（押すと今の番の人の代わりに選べます・かっこ内は出題者だけに見える数）</div>
+            <div style="color:#6b6b74; font-size:11px; margin-bottom:4px;">項目</div>
             <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(92px, 1fr)); gap:4px; max-height:240px; overflow-y:auto;">${grid}</div>`;
         box.querySelectorAll('[data-ng-idx]').forEach(b => {
             b.onclick = () => { const c = this.ngCurrentId(); if (c) this.ngApplyPick(c, parseInt(b.dataset.ngIdx)); };

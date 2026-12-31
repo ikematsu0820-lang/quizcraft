@@ -348,14 +348,12 @@ App.Territory = {
         const act = (k, label, cls = '') => `<button type="button" class="tp-act ${cls}" data-act="${k}">${label}</button>`;
         if (t.phase === 'open' && t.mode === 'buzz') {
             title = '早押し受付中';
-            hint = '押した人が「◯番、答え」と言います';
         } else if (t.phase === 'open' && t.mode === 'nominate') {
             title = '答える人を指名';
             const ids = Object.keys(players).filter(id => (players[id] || {}).isAlive !== false && (players[id] || {}).lastResult !== 'lose');
             acts = ids.map(id => act('nom:' + id, this.esc((players[id] || {}).name || ''), 'tp-nom')).join('');
         } else if (t.phase === 'pick') {
             title = `${who}が答えます`;
-            hint = '言ったマスを押す（本人のスマホからも選べます）';
         } else if (t.phase === 'judge') {
             title = `${who}　${t.cur + 1}番「${this.esc(t.labels[t.cur] || '')}」`;
             hint = `答え：<b class="tp-answer">${this.esc((this.answers || [])[t.cur] || '')}</b>`;
@@ -493,8 +491,8 @@ App.Territory = {
         this._lastSeq = tp.seq;
         const nm = (pid) => `<b style="color:${this.colorOf(tp, pid)}">${this.esc((players[pid] || {}).name || '')}</b>`;
         let msg = '陣取りの盤面';
-        if (tp.phase === 'open') msg = tp.mode === 'buzz' ? '早押し — 押したら「◯番、答え」' : '司会者が答える人を指名します';
-        else if (tp.phase === 'pick') msg = mine ? 'あなたの番 — マスを選んで、答えを言う' : `${nm(tp.picking)} さん、何番？`;
+        if (tp.phase === 'open') msg = tp.mode === 'buzz' ? '早押し' : '指名待ち';
+        else if (tp.phase === 'pick') msg = mine ? 'あなたの番' : `${nm(tp.picking)} さん、何番？`;
         else if (tp.phase === 'judge') msg = `${nm(tp.picking)} さん　${tp.cur + 1}番「${this.esc((tp.labels || [])[tp.cur] || '')}」`;
         else if (tp.phase === 'result' && tp.last) msg = tp.last.wrong ? `${nm(tp.last.by)} さん　${tp.last.idx + 1}番は不正解` : `${nm(tp.last.by)} さんが ${tp.last.idx + 1}番を取りました${(tp.last.flips || []).length ? `（${tp.last.flips.length}枚ひっくり返し）` : ''}`;
         // 1回目のタップで光らせたマスは、描き直しても光らせたまま（前は0.7秒ごとの描き直しで消え、2回目が1回目に戻って選べなかった）
@@ -621,7 +619,7 @@ App.Territory.openCell = function (c) {
         if (!tag) { tag = document.createElement('div'); tag.id = 'tp-editing-tag'; }
         const area = qt.closest('#creator-monitor-q-area') || qt.parentElement;
         if (area && tag.parentNode !== area.parentNode) area.parentNode.insertBefore(tag, area);
-        tag.innerHTML = `<b>${c + 1}番</b>のマスを書いています　<span>上の欄＝マスに出す字・下の欄＝答え</span>`;
+        tag.innerHTML = `<b>${c + 1}番</b>のマス`;
         // 入力欄が見えていない時だけ、少しだけ動かす（大きく下に飛んでいた）
         qt.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
         qt.focus({ preventScroll: true });

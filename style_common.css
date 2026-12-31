@@ -357,16 +357,6 @@ textarea:focus,
     -webkit-text-fill-color: transparent;
 }
 
-.landing-subtitle {
-    color: var(--color-primary);
-    font-size: 1.1em;
-    letter-spacing: 3px;
-    margin: 5px 0 20px 0;
-    text-transform: uppercase;
-    opacity: 0.9;
-    font-weight: 600;
-}
-
 /* Absolute Header for Login/Entrance views */
 .view.landing-view .view-header {
     position: absolute;
@@ -1321,7 +1311,7 @@ body.tp-open :is(#unified-toggle-container, #test-nav, #test-subnav) { display: 
 .tp-prompt { text-align: center; font-weight: 900; color: #fbbf24; letter-spacing: 0.06em; }
 #tp-host .tp-prompt { margin-top: 6px; font-size: 0.95rem; }
 #tp-host .tp-foot { flex-wrap: wrap; }
-#tp-host .tp-hint { flex: 1 1 100%; color: #c9c9cf; font-size: 0.9rem; }
+#tp-host .tp-hint { flex: 1 1 100%; min-height: 1.6em; color: #c9c9cf; font-size: 0.9rem; }
 #tp-host .tp-acts { margin-left: auto; }
 #tp-host .tp-hint .tp-answer { color: #fbbf24; font-size: 1.25em; }
 #tp-host .tp-acts { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -1349,7 +1339,6 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 /* 陣取り: 今どのマスを書いているか（territory.js openCell） */
 #tp-editing-tag { margin: 0 0 6px; padding: 6px 12px; border-radius: 8px; background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.5); color: #fde68a; font-size: 0.85rem; }
 #tp-editing-tag b { color: #fbbf24; font-size: 1rem; }
-#tp-editing-tag span { color: #a1a1aa; font-size: 0.75rem; }
 #creator-view:not(.cm-edit):not(.cp-on) #tp-editing-tag { display: none; }
 /* 陣取りのモニター: お題と色ごとの枚数も、テーマの文字の色で（明るいテーマの背景で読めなかった） */
 #tp-remote.tp-mon .tp-prompt { color: var(--th-text, #fbbf24); opacity: 0.85; }

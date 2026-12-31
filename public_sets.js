@@ -78,15 +78,8 @@ App.PublicSets = {
             author: String(info.author || '').trim().slice(0, 20) || null,
             intro: String(info.intro || '').trim().slice(0, 100) || null,
             allowCopy: !!info.allowCopy,
-            ruleText: this.ruleText(data),
             updatedAt: firebase.database.ServerValue.TIMESTAMP,
         };
-    },
-
-    ruleText: function (data) {
-        const RE = window.App.RuleEngine;
-        const qs = Array.isArray(data.questions) ? data.questions : Object.values(data.questions || {});
-        try { return RE && RE.describe ? String(RE.describe(data.config || {}, qs)).slice(0, 300) : null; } catch (e) { return null; }
     },
 
     // 公開する時に決めてもらう — 作った人の名前・紹介文・複製を許すか（画面の中のフォーム。ブラウザ標準のポップアップは使わない）
@@ -100,10 +93,9 @@ App.PublicSets = {
                 <div id="pub-form" class="im-ov">
                     <div class="im-box pf-box" role="dialog" aria-label="公開する">
                         <div class="im-head"><div class="im-title-wrap"><div class="im-title">公開する</div><div class="im-kind">${this.esc(title || '名前なし')}</div></div></div>
-                        <p class="pf-lead">公開すると、ほかの人も遊べます。直せるのはあなただけ。</p>
-                        <label class="pf-field"><span>作った人の名前</span><input type="text" class="modern-input pf-author" maxlength="20" placeholder="空なら「名前なし」"></label>
-                        <label class="pf-field"><span>紹介文（1〜2行）</span><textarea class="modern-input pf-intro" maxlength="100" rows="2" placeholder="例: 日本の地理を4択で。小学生から遊べます"></textarea></label>
-                        <label class="pf-check"><input type="checkbox" class="pf-copy"><span><b>複製を許す</b><small>ほかの人が自分のセットに写して、書き換えられます</small></span></label>
+                        <label class="pf-field"><span>作った人の名前</span><input type="text" class="modern-input pf-author" maxlength="20" placeholder="名前なし"></label>
+                        <label class="pf-field"><span>紹介文</span><textarea class="modern-input pf-intro" maxlength="100" rows="2"></textarea></label>
+                        <label class="pf-check"><input type="checkbox" class="pf-copy"><span><b>複製を許す</b></span></label>
                         <div class="pf-btns"><button type="button" class="pf-cancel">やめる</button><button type="button" class="im-start pf-ok"><span>公開する</span></button></div>
                     </div>
                 </div>`;
@@ -149,7 +141,7 @@ App.PublicSets = {
         await window.db.ref(`saved_sets/${uid}/${key}/publishInfo`).set({ author: info.author || null, intro: info.intro || null, allowCopy: !!info.allowCopy });
         await window.db.ref(`saved_sets/${uid}/${key}/isPublic`).set(true);
         window.db.ref(`saved_sets_meta/${uid}/${key}/isPublic`).set(true).catch(() => {});
-        if (!opts.silent) window.App.Ui.showToast('公開しました（「みんなのセット」に出ます）');
+        if (!opts.silent) window.App.Ui.showToast('公開しました');
         return true;
     },
 
@@ -255,11 +247,10 @@ App.PublicSets = {
                         <button type="button" class="im-close" data-act="close" aria-label="閉じる">${window.App.Icons.svg('wrong', 18)}</button>
                     </div>
                     ${it.intro ? `<p class="pub-intro">${this.esc(it.intro)}</p>` : ''}
-                    ${it.ruleText ? `<p class="pub-rule"><b>ルール</b>${this.esc(it.ruleText)}</p>` : ''}
                     <p class="pub-by">${this.esc(it.author || '名前なし')}・${it.plays || 0}回遊ばれた</p>
                     <button type="button" class="im-start" data-act="auto">${I('play')}<span>司会者なしで遊ぶ</span></button>
                     <div class="im-list">
-                        <button type="button" class="im-row" data-act="host">${I('monitor')}<span>司会者として遊ぶ</span><small class="im-note">あなたが進めて、モニターに出す</small></button>
+                        <button type="button" class="im-row" data-act="host">${I('monitor')}<span>司会者として遊ぶ</span></button>
                         ${(it.allowCopy || it.owner === this.uid()) ? `<button type="button" class="im-row" data-act="copy">${I('copy')}<span>自分のセットに複製する</span></button>` : ''}
                     </div>
                 </div>

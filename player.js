@@ -647,7 +647,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (isWrittenBuzz() && !wbPushFirst()) {
                 if (!_currentPad || !_currentPad.hasDrawn()) {
                     const RE0 = window.App && window.App.RuleEngine;
-                    playerNotice(RE0 && RE0.wikiOn(roomConfig, currentQuestion) ? '先に答えを選んでから PUSH!' : '先に答えを書いてから PUSH! を押してください');
+                    playerNotice(RE0 && RE0.wikiOn(roomConfig, currentQuestion) ? '先に答えを選んでから PUSH!' : '先に答えを書いてから PUSH!');
                     return;
                 }
                 // 押した順に並べる時は、押すと同時に答えも送る（解答権を待たない）
@@ -1303,9 +1303,6 @@ function updateUI() {
                 <div style="font-size:0.85em; color:#aaa; margin-bottom:20px;">司会者がクイズセットを選択中...</div>
                 <div style="display:flex; flex-direction:column; gap:8px; padding:0 10px;">
                     ${setsListHtml}
-                </div>
-                <div style="margin-top:25px; font-size:0.8em; color:#666; animation:pulse 2s infinite;">
-                    しばらくお待ちください
                 </div>
             </div>
             <style>@keyframes pulse { 0%{opacity:0.5;} 50%{opacity:1;} 100%{opacity:0.5;} }</style>
@@ -2072,16 +2069,16 @@ function renderPlayerNumGame(st, p) {
     let status;
     if (ng.finished && !ng.showResult) {
         // 司会者が「結果発表」を押すまでは勝ち負けを出さない（モニターと同じ時に出す）
-        status = `<div class="ng-status">ゲーム終了 — 結果発表を待っています</div>`;
+        status = `<div class="ng-status">ゲーム終了</div>`;
     } else if (ng.finished) {
         const r = ng.result || {};
         const iWon = (r.winners || []).includes(myName);
         const iLost = !isBJ && r.loser === myName;
         status = `<div class="ng-status ${iWon ? 'win' : (iLost || isBJ) ? 'lose' : ''}">${isBJ ? (iWon ? 'あなたの勝ち！' : '結果発表') : (iLost ? 'あなたの負け…' : 'セーフ！')}<small>${esc(r.text || '')}</small></div>`;
     } else if (isMyTurn && ng.resolved) {
-        status = `<div class="ng-status">選びました。次の人を待っています</div>`;
+        status = `<div class="ng-status">選択済み</div>`;
     } else if (isMyTurn) {
-        status = `<div class="ng-status mine">あなたの番 — 項目を選ぶ</div>`;
+        status = `<div class="ng-status mine">あなたの番</div>`;
     } else if (out[myPlayerId]) {
         status = `<div class="ng-status">${out[myPlayerId] === 'bust' ? '目標を超えました…' : 'ストップしました'}（${myTotal}${unit}）</div>`;
     } else {

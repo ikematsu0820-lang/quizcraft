@@ -85,7 +85,6 @@ App.AutoHost = {
             <div class="ah-box">
                 <div class="ah-top"><button type="button" class="ah-back">やめる</button><span class="ah-tag">司会者なし</span></div>
                 <h2 class="ah-title">${this.esc(this.title)}</h2>
-                <p class="ah-lead">問題は自動で進みます。みんな自分のスマホで答えます。</p>
                 <div class="ah-join">
                     <div><div class="ah-k">部屋コード</div><div class="ah-code">${this.esc(code)}</div></div>
                     ${qr ? `<div class="ah-qr">${qr}</div>` : ''}
@@ -98,7 +97,7 @@ App.AutoHost = {
                 <div class="seg-ctl ah-seg" role="radiogroup" aria-label="正解のあと">${[['wait', '正解発表'], ['next', 'すぐ次へ']].map(([val, t]) =>
                     `<button type="button" role="radio" data-v="${val}" aria-checked="${(val === 'next') === afterNext}" class="${(val === 'next') === afterNext ? 'on' : ''}">${t}</button>`).join('')}</div>
                 <button type="button" class="ah-go landing-btn btn-player-modern">参加して始める</button>
-                <p class="ah-note">1問${this.sec}秒・全員が答えたら次へ。終わるまでこの画面を閉じない</p>
+                <p class="ah-note">1問${this.sec}秒</p>
             </div>`;
         window.App.Ui.showView(v);
         v.querySelector('.ah-back').onclick = () => this.quit();

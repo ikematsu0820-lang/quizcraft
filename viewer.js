@@ -187,7 +187,7 @@ window.App.Viewer = {
             <div style="position:absolute; right:3vh; bottom:3vh; display:flex; flex-direction:column; align-items:center; gap:1vh;
                 background:#fff; padding:1.5vh; border-radius:1.5vh; box-shadow:0 0 30px rgba(0,0,0,0.5);">
                 <div style="width:22vh; height:22vh;">${svg.replace('<svg ', '<svg style="width:100%;height:100%;display:block;" ')}</div>
-                <div style="font-size:2vh; font-weight:900; color:#111; white-space:nowrap;">スマホで読み取って参加</div>
+                <div style="font-size:2vh; font-weight:900; color:#111; white-space:nowrap;">スマホで参加</div>
             </div>`;
     },
 
@@ -198,7 +198,7 @@ window.App.Viewer = {
         if (document.getElementById('viewer-sound-unlock')) return;
         const btn = document.createElement('button');
         btn.id = 'viewer-sound-unlock';
-        btn.textContent = 'クリックして音を出せるようにする';
+        btn.textContent = '音を出す';
         btn.style.cssText = 'position:fixed; right:16px; bottom:16px; z-index:99999; padding:12px 18px; font-size:16px; font-weight:bold; color:#fff; background:#e53935; border:none; border-radius:10px; cursor:pointer; box-shadow:0 4px 16px rgba(0,0,0,0.5);';
         btn.onclick = () => {
             btn.remove();
@@ -715,7 +715,7 @@ window.App.Viewer = {
         const b = document.createElement('button');
         b.id = 'viewer-sound-hint';
         b.type = 'button';
-        b.textContent = '押すと効果音が鳴ります';
+        b.textContent = '音を出す';
         b.onclick = () => { window.App.Sfx.unlock(); b.remove(); };
         document.body.appendChild(b);
         setTimeout(() => { if (window.App.Sfx.ready()) b.remove(); }, 1500);
@@ -2854,7 +2854,7 @@ window.App.Viewer = {
             <div style="display:flex; flex-direction:column; height:100%; padding:2vh 2vw; box-sizing:border-box; font-family:'M PLUS 1p',sans-serif;">
                 <div style="display:flex; align-items:baseline; gap:2vw; margin-bottom:1.5vh;">
                     <div style="flex:1; min-width:0; color:#fff; font-size:3.4vh; font-weight:900; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(ng.theme || q.q || '')}</div>
-                    <div style="color:var(--th-accent, #ffd700); font-size:3vh; font-weight:900; white-space:nowrap;">${isBJ ? `${ng.target}${unit} に一番近い人が勝ち（超えたらアウト）` : `${ng.target}${unit} を超えさせた人の負け`}</div>
+                    <div style="color:var(--th-accent, #ffd700); font-size:3vh; font-weight:900; white-space:nowrap;">${isBJ ? `目標 ${ng.target}${unit}・超えたらアウト` : `${ng.target}${unit} を超えたら負け`}</div>
                 </div>
                 <div style="flex:1; min-height:0; display:flex; gap:2vw;">
                     <div style="flex:0 0 26%; overflow:hidden;">${scoreHtml}</div>

@@ -433,7 +433,7 @@ window.App.init = function () {
 // テスト版の入口: Google を使わず、共有アカウント1つで出題者に入る（auth.js DEV_HOST）
 window.App.devEntrance = function () {
     const sub = document.getElementById('qs-host-label');
-    if (sub) sub.textContent = '問題を作る・出題する人（テスト版はログインなし）';
+    if (sub) sub.textContent = '問題を作る・出題する人';
     const btn = document.getElementById('host-login-submit-btn');
     if (btn) btn.innerHTML = '<span>出題者として入る</span>';
     document.getElementById('qc-import-box')?.remove();
@@ -1698,7 +1698,7 @@ window.App.Dashboard = {
                         <button type="button" class="im-row" onclick="${close}; window.App.Dashboard.renameItem('${key}', '${type}')">${I('type')}<span>名前を変える</span></button>
                         ${isSet ? `<button type="button" class="im-row" onclick="${close}; window.App.Dashboard.pickFolder('${key}')">${I('folder')}<span>フォルダに入れる</span>${data.folder ? `<small class="im-note">今「${this.esc(this._leaf(data.folder))}」</small>` : ''}</button>` : ''}
                         ${isSet && window.App.PublicSets && !window.__isTrial ? (data.isPublic
-                            ? `<button type="button" class="im-row" onclick="window.App.PublicSets.unpublish('${key}').then(() => window.App.Dashboard.loadItems()); ${close}">${I('globe')}<span>公開をやめる</span><small class="im-note">今「みんなのセット」に出ています</small></button>`
+                            ? `<button type="button" class="im-row" onclick="window.App.PublicSets.unpublish('${key}').then(() => window.App.Dashboard.loadItems()); ${close}">${I('globe')}<span>公開をやめる</span><small class="im-note">公開中</small></button>`
                             : (window.App.PublicSets.kindOk(data)
                                 ? `<button type="button" class="im-row" onclick="${close}; window.App.PublicSets.publish('${key}').then(ok => ok && window.App.Dashboard.loadItems())">${I('globe')}<span>公開する</span></button>`
                                 : '')) : ''}
