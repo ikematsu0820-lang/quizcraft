@@ -348,7 +348,7 @@ const PL = {
     gain: function (p) {
         if (roomConfig.playerScoreView === 'none') return '';
         const g = Number(p && p.lastGain) || (p && p.lastResult === 'win' ? _lastWinDelta : 0);
-        // 予想で持ち点を賭けた時は、的中でも ±0・マイナスがある（倍率が1倍以下 — rank_pick.js settle）
+        // 予想で持ち点を賭けた時は、的中でも ±0・マイナスがある（倍率が1倍以下 — rank_pick.js stakePts）
         const bet0 = !g && p && p.lastResult === 'win' && p.lastGain === 0 && currentQuestion && currentQuestion.rp && window.App.RankPick.stakeOn(roomConfig, currentQuestion);
         if (bet0) return '<div class="pl-gain is-zero"><b>±0</b><span>点</span></div>';
         if (!g) return '';

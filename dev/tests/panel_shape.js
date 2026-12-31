@@ -156,6 +156,14 @@ const bad = [];
       is([await st('cols', 1), await st('cols', 1), await st('rows', -1), await st('cols', -1), await st('cols', -1), await st('cols', -1)], ['2x2 2', '2x3 2', '1x4 1', '2x3 2', '2x2 2', '4x1 -'], '択一 縦×横を変える');
     }
   }
+  // 一問一答の問題を入れても、形は問題が持つ列のまま（qa_cells.js）。空きから入り、足りない分だけ行が増え、ほかの問題とデザインは変わらない
+  const qa = await p.evaluate(() => {
+    const one = (n, all, x) => ({ type: 'multi_oral', panel: true, panelFront: 'a', q: '盤', design: {}, panelShape: { c: 5, set: null, tail: null, all: null }, panels: Array.from({ length: all }, (_, i) => (i < n ? { label: '', pq: `問${i}`, answer: `答${i}`, pts: '' } : { label: '', answer: '', pts: '', blank: true })), ...x });
+    const F = (n) => Array.from({ length: n }, (_, i) => ({ type: 'free_oral', q: `足${i}`, correct: [`正${i}`] }));
+    const go = (n, add) => { const r = App.QaCells.plan({ config: { mode: 'nominate' }, questions: [one(n, 10)] }, F(add)), q = r.all[r.all.length - 1]; return `${r.all.length}問 ${q.panels.length}マス 列${q.panelShape.c} 入${r.put} ${Object.keys(r.up).some(k => /design/.test(k)) ? 'デザインを書いた' : ''}`.trim(); };
+    return [go(7, 2), go(7, 4), go(10, 2)];
+  });
+  is(qa, ['1問 10マス 列5 入2', '1問 15マス 列5 入4', '2問 10マス 列5 入2'], '一問一答を入れる');
   await p.context().close();
   bad.forEach(x => console.log('NG ' + x));
   console.log(bad.length ? 'panel shape NG' : 'panel shape ok');

@@ -441,7 +441,7 @@ window.App.Creator = {
         this._previewRevealOn = false;
         // 正解の画面は編集中の入力欄と入れ替わる表示なので、描き直したら
         // 問題の画面に戻す（ブリッジ/結果は上に重ねるだけなのでそのまま）
-        if (this.previewSlide === 'answer') this.previewSlide = 'question';
+        if (this.isRevealSlide(this.previewSlide)) this.previewSlide = 'question';
         // Same idea for the tap-to-select-object state — a fresh render
         // means whatever was selected before (e.g. 選択肢, or 正解表示 if
         // that was on) may no longer apply to this type/state.
@@ -931,7 +931,6 @@ window.App.Creator = {
         }
 
         this.updateRealStage();
-        this.renderPreviewSlideTabs();
 
         this.renderRulesSection();
         this.applyDesignToPreview();
@@ -986,17 +985,21 @@ window.App.Creator = {
     updateRealStage: function () {
         const preview = document.getElementById('creator-monitor-preview');
         if (!preview) return;
+        this.renderPreviewSlideTabs();
+        // 見ていた場面が無くなった（形式・ルールを変えた・別の問題に移った）時は問題へ
+        if (this.previewSlide && this.previewSlide !== 'question' && document.querySelector('#creator-preview-slide-tabs [data-preview-slide]') && !document.querySelector(`#creator-preview-slide-tabs [data-preview-slide="${this.previewSlide}"]`)) { this.setPreviewSlide('question'); return; }
         let el = document.getElementById('creator-real-stage');
-        if (!this.previewSlide || this.previewSlide === 'question') { if (el) el.remove(); return; }
+        if (!this.previewSlide || this.previewSlide === 'question') { if (el) { el.remove(); window.App.PanelBoard.refit(); } return; }
         if (!el) {
             el = document.createElement('div');
             el.id = 'creator-real-stage';
             // 押すと、その場面のデザインを開く
             el.onclick = () => {
-                if (this.previewSlide === 'answer' && window.App.Design) window.App.Design.selectObject('reveal');
+                if (this.isRevealSlide(this.previewSlide) && window.App.Design) window.App.Design.selectObject('reveal');
                 if (this.activeInlinePanel !== 'design' && !(this.activeInlinePanel === 'rules' && window.App.CreatorDesktop?.isDesktop?.())) this.toggleInlinePanel('design');
             };
             preview.appendChild(el);
+            window.App.PanelBoard.refit();
         }
         window.App.MonitorStage.showCurrent(el, this.previewSlide);
     },
@@ -2565,7 +2568,8 @@ window.App.Creator = {
     // 書いている問題があるか（問題文か、問題の画像）— 画像だけの問題も、一覧へ戻る・保存する時に追加する
     hasDraftQ: function () {
         const t = (document.getElementById('question-text')?.value || '').trim();
-        const QI = window.App.QuestionImage;
+        const QI = window.App.QuestionImage, PB = window.App.PanelBoard;
+        if (PB && PB.draftHas && PB.draftHas()) return true; // パネルはマスに書いてあれば（題が空のまま保存すると、1対1の盤が消えていた 2026-12-31）
         return !!(t || (QI && QI.current && QI.supports && QI.supports()));
     },
     rowImg: function (row) {
@@ -2585,7 +2589,8 @@ window.App.Creator = {
 
     setPreviewSlide: function (slide) {
         const prev = this.previewSlide;
-        if ((slide === 'answer') !== !!this._previewRevealOn) this.togglePreviewReveal(slide === 'answer');
+        const reveal = this.isRevealSlide(slide);
+        if (reveal !== !!this._previewRevealOn) this.togglePreviewReveal(reveal);
         // togglePreviewReveal(false) は renderForm() を通るので、その後で決める
         this.previewSlide = slide;
         // ブリッジ/結果の画面は、デザインのパネル（テキスト/オブジェクト/
@@ -2597,10 +2602,22 @@ window.App.Creator = {
             this.toggleInlinePanel('design');
         }
         this.updateRealStage();
-        this.renderPreviewSlideTabs();
     },
+    // デザインの欄が「正解」になる場面（正解と、1つずつ開く順位）
+    isRevealSlide: (slide) => slide === 'answer' || /^place/.test(slide || ''),
 
+    // 場面の切り替え: プレビュー（monitor_stage.js）と同じ一覧から作る。形式とルールで変わる
     renderPreviewSlideTabs: function () {
+        const box = document.getElementById('creator-preview-slide-tabs'), MS = window.App.MonitorStage;
+        if (!box || !MS || window.App.CreatorMobile.isMobile()) return; // スマホには出ない（場面はプレビューで見る）
+        const src = MS.sourceNow();
+        if (!src) return;
+        const list = MS.scenes(src, src.at), key = JSON.stringify(list.map(x => [x.k, x.t]));
+        if (box._key !== key) {
+            box._key = key;
+            box.classList.toggle('many', list.length > 5); // 項目の多い形式（競馬・ジャンル×点）は詰めて2段に収める
+            box.innerHTML = list.map(x => `<button type="button" data-preview-slide="${x.k}" style="padding:3px var(--slide-pad, 8px); font-size:var(--fs-sm); font-weight:400; border:none; cursor:pointer;">${x.t}</button>`).join('');
+        }
         document.querySelectorAll('#creator-preview-slide-tabs [data-preview-slide]').forEach(btn => {
             const on = btn.dataset.previewSlide === this.previewSlide;
             // PCは塗らずに白い文字と細い下線（金色は主な操作だけ 2026-12-13）
@@ -3445,7 +3462,6 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('cancel-update-btn')?.addEventListener('click', () => window.App.Creator.resetForm());
     document.getElementById('save-to-cloud-btn')?.addEventListener('click', () => window.App.Creator.save());
 
-    window.App.Creator.renderPreviewSlideTabs();
     document.getElementById('question-text')?.addEventListener('input', () => {
         window.App.Creator.fitQuestionTextHeight();
     });

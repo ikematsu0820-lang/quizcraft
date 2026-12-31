@@ -140,7 +140,7 @@ const judge = async (b) => {
     out.judge = await run(Q, {}, { 半分: { periodScore: 20, lastAnswer: 'C', rpBet: 'tan', rpStake: 10 }, 同じ: { periodScore: 20, lastAnswer: 'CA', rpBet: 'umatan', rpStake: 10 }, 外れ: { periodScore: 20, lastAnswer: 'B', rpBet: 'tan', rpStake: 10 }, 零点: { periodScore: 0, lastAnswer: 'C', rpBet: 'tan', rpStake: 3 } });
     const R = App.RankPick;
     out.text = [R.stakeText(10, 0.5), R.stakeText(10, 1), R.stakeText(3, 10)];
-    out.settle = [R.settle(true, 10, 0.5, 20), R.settle(true, 3, 0.1, 0), R.settle(false, 5, 9, 2), R.settle(true, 3, 10, 0)];
+    out.settle = [R.stakePts(true, 10, 0.5, 20), R.stakePts(true, 3, 0.1, 0), R.stakePts(false, 5, 9, 2), R.stakePts(true, 3, 10, 0)];
     // モニターの板: 減った的中も「的中」の色で、点は −5 ／ ±0
     const KB = App.KeibaBoard, conf = { rpStake: 'stake' };
     const V = { config: conf, _players: { a: { name: 'a', lastAnswer: 'C', rpBet: 'tan', rpStake: 10, lastResult: 'win', lastGain: -5 }, b: { name: 'b', lastAnswer: 'CA', rpBet: 'umatan', rpStake: 10, lastResult: 'win', lastGain: 0 }, c: { name: 'c', lastAnswer: 'B', rpBet: 'tan', rpStake: 10, lastResult: 'lose', lastLoss: 10 } } };

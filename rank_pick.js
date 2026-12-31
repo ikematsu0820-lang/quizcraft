@@ -302,8 +302,13 @@ App.RankPick = {
     // 当たった時に増える点（賭けた点を引いた分）。1倍より小さいと減る
     netGain: function (stake, x) { return Math.round(stake * x) - stake; },
     // 判定で動く点 — 当たれば 賭け点×倍率−賭け点、外れれば −賭け点。どちらも持ち点より多くは減らさない
-    settle: function (win, stake, x, have) {
+    stakePts: function (win, stake, x, have) {
         return Math.max(-Math.max(0, have), win ? this.netGain(stake, x) : -stake) || 0;
+    },
+    // 動いた点の書き方（本番の判定と、プレビューの見本の人）。的中・ハズレは lastResult だけで決める —
+    //   1倍以下の倍率だと的中でも lastGain が0・マイナス。lastLoss は外れて失った点（モニターの競馬の板）
+    gainOf: function (conf, q, r) {
+        return { lastGain: r.pts > 0 || (r.win && this.stakeOn(conf, q)) ? r.pts : null, lastLoss: !r.win && r.pts < 0 ? -r.pts : null };
     },
     signed: function (n) { return n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '±0'; },
     // 券種の値の文字 — 賭ける時は倍率、賭けない時は点。作る画面・解答者・モニターの帯が同じこれを出す
@@ -482,6 +487,33 @@ App.RankPick = {
         }
         return { win, pts: win && key ? this.val(c, this.betPtsKey(key)) : 0, hits: 0, bet: key };
     },
+    // 点を決める（rows … [{ p, r: score() }]。r.pts を書き換えて、モニターに出す倍率を返す）。プレビューの見本も使う（monitor_stage.js players）
+    settle: function (conf, q, rows) {
+        // 持ち点を賭ける: 当たれば 賭け点×倍率−賭け点（3点×10倍で+27点、10点×0.5倍で−5点）、外れたら賭けた点を失う（stakePts）
+        if (this.stakeOn(conf, q)) {
+            const shown = {};
+            rows.forEach(({ p, r }) => {
+                const answered = !(p.lastAnswer === null || p.lastAnswer === undefined || p.lastAnswer === '');
+                if (!answered) { r.pts = 0; return; }
+                const have = Number(p.periodScore) || 0;
+                const stake = this.stakeOf(conf, p);
+                const rl = q.rp === 'rl' && App.Roulette;
+                const x = (rl ? rl.odds(conf, p.lastAnswer, q) : this.odds(q, r.bet, p.lastAnswer)) || this.AUTO_MIN;
+                r.pts = this.stakePts(r.win, stake, x, have);
+                if (r.win) shown[rl ? rl.ansText(conf, p.lastAnswer) : r.bet] = x;
+                r.hits = 0;
+            });
+            return Object.keys(shown).map(k => ({ k: (this.BETS.find(x => x[0] === k) || [])[1] || k, x: shown[k] }));
+        } else if (q.rp !== 'hb' && conf.rpPay === 'on') {
+        // 配当: 同じ券種で予想した人数 ÷ 当たった人数 を点に掛ける（当たった人が少ないほど高い）
+            const bets = {}, hits = {};
+            rows.forEach(({ r }) => { if (!r.bet) return; bets[r.bet] = (bets[r.bet] || 0) + 1; if (r.win) hits[r.bet] = (hits[r.bet] || 0) + 1; });
+            rows.forEach(({ r }) => { if (r.win && r.bet) r.pts = Math.round(r.pts * bets[r.bet] / hits[r.bet]); });
+            // モニターに何倍になったかを出す（reveal.js extrasHtml F5）
+            return Object.keys(hits).map(k => ({ k: (this.BETS.find(x => x[0] === k) || [])[1] || k, x: Math.round(bets[k] / hits[k] * 10) / 10 }));
+        }
+        return null;
+    },
     // 一斉の判定（host_studio.js judgeSimultaneous から）— 当たった人も外れた人も、点が付けば入れる
     judge: function (studio, q) {
         const roomId = App.State.currentRoomId;
@@ -492,36 +524,13 @@ App.RankPick = {
             window.db.ref(`rooms/${roomId}/players`).once('value', snap => {
                 const wins = [];
                 const rows = [];
-                let payout = null;
                 snap.forEach(pSnap => {
                     const p = pSnap.val();
                     if (!p || p.lastResult) return;
                     if (p.cleared || p.isAlive === false) return;
                     rows.push({ pSnap, p, r: this.score(conf, q, p.lastAnswer, p.hbTries, p.rpBet) });
                 });
-                // 持ち点を賭ける: 当たれば 賭け点×倍率−賭け点（3点×10倍で+27点、10点×0.5倍で−5点）、外れたら賭けた点を失う（settle）
-                if (this.stakeOn(conf, q)) {
-                    const shown = {};
-                    rows.forEach(({ p, r }) => {
-                        const answered = !(p.lastAnswer === null || p.lastAnswer === undefined || p.lastAnswer === '');
-                        if (!answered) { r.pts = 0; return; }
-                        const have = Number(p.periodScore) || 0;
-                        const stake = this.stakeOf(conf, p);
-                        const rl = q.rp === 'rl' && App.Roulette;
-                        const x = (rl ? rl.odds(conf, p.lastAnswer, q) : this.odds(q, r.bet, p.lastAnswer)) || this.AUTO_MIN;
-                        r.pts = this.settle(r.win, stake, x, have);
-                        if (r.win) shown[rl ? rl.ansText(conf, p.lastAnswer) : r.bet] = x;
-                        r.hits = 0;
-                    });
-                    payout = Object.keys(shown).map(k => ({ k: (this.BETS.find(x => x[0] === k) || [])[1] || k, x: shown[k] }));
-                } else if (q.rp !== 'hb' && conf.rpPay === 'on') {
-                // 配当: 同じ券種で予想した人数 ÷ 当たった人数 を点に掛ける（当たった人が少ないほど高い）
-                    const bets = {}, hits = {};
-                    rows.forEach(({ r }) => { if (!r.bet) return; bets[r.bet] = (bets[r.bet] || 0) + 1; if (r.win) hits[r.bet] = (hits[r.bet] || 0) + 1; });
-                    rows.forEach(({ r }) => { if (r.win && r.bet) r.pts = Math.round(r.pts * bets[r.bet] / hits[r.bet]); });
-                    // モニターに何倍になったかを出す（reveal.js extrasHtml F5）
-                    payout = Object.keys(hits).map(k => ({ k: (this.BETS.find(x => x[0] === k) || [])[1] || k, x: Math.round(bets[k] / hits[k] * 10) / 10 }));
-                }
+                const payout = this.settle(conf, q, rows);
                 rows.forEach(({ pSnap, p, r }) => {
                     const answered = !(p.lastAnswer === null || p.lastAnswer === undefined);
                     const ms = answered && RE ? RE.answerElapsedMs(p, openAt) : null;
@@ -529,9 +538,7 @@ App.RankPick = {
                         periodScore: (p.periodScore || 0) + r.pts,
                         totalScore: (p.totalScore || 0) + r.pts,
                         lastResult: r.win ? 'win' : 'lose',
-                        // 的中・ハズレは lastResult だけで決める。1倍より小さい倍率で当たると的中でも減る（lastGain がマイナス・0 — 2026-12-31）
-                        lastGain: r.pts > 0 || (r.win && this.stakeOn(conf, q)) ? r.pts : null,
-                        lastLoss: !r.win && r.pts < 0 ? -r.pts : null, // 外れて失った点（モニターの競馬の板 — keiba_board.js）
+                        ...this.gainOf(conf, q, r),
                         partialHits: !r.win && r.pts > 0 && r.hits ? r.hits : null,
                         lastElapsedMs: ms,
                         ...studio._resultFields(p, r.win)
@@ -541,10 +548,7 @@ App.RankPick = {
                 // 点の多い順（同じなら早い順）— モニターの演出用
                 wins.sort((x, y) => (y.pts - x.pts) || ((x.ms === null ? Infinity : x.ms) - (y.ms === null ? Infinity : y.ms)));
                 wins.forEach(w => studio.recordWinner(w.key, w.p.name, w.pts));
-                window.db.ref(`rooms/${roomId}/status`).update({
-                    speedRanking: wins.slice(0, 10).map((w, i) => ({ name: w.p.name || '---', ms: w.ms, rank: i + 1 })),
-                    rpPayout: payout && payout.length ? payout : null
-                });
+                window.db.ref(`rooms/${roomId}/status`).update(App.Scenes.st.judged(wins.map(w => ({ name: w.p.name, ms: w.ms })), payout));
             });
         });
     },

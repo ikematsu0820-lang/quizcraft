@@ -707,6 +707,9 @@
 #host-control-view.pb-play:not(.pb-open) #console-btn-phase-main { display: none; }
 #host-control-view.pb-play:not(.pb-open) .studio-bottom-bar:not(:has(.hc-judge:not(.hidden), .hc-pts:not(.hidden))) { padding-top: 0; padding-bottom: 0; }
 
+/* 点の札は一番下で動かさない。〇✕と「正解を表示」はその上で入れ替わる（前は「正解を表示」が出るたびに札が上下した） */
+#host-control-view.pb-play .hc-pts { order: 1; }
+
 /* スマホ: 上の帯は1段（第○問・参加者・…）。部屋コードは参加者のページ、メニューに戻るは「…」の中 */
 @media (max-width: 767px) {
     #host-control-view:not(:has(#studio-loader-ui:not(.hidden))) .simple-studio-header { display: none; }

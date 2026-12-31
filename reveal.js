@@ -166,7 +166,7 @@ App.Reveal = {
         const names = (st.revealWinners && st.revealWinners.length) ? t.winners : this.orderWinners(t.winners);
         return `<div class="rv-who">正解者${names.map(n => `<span class="rv-name">${this.esc(n)}${gains[n] ? `<b class="rv-gain">${this.signed(gains[n])}</b>` : ''}</span>`).join('')}</div>`;
     },
-    signed: (n) => (Number(n) < 0 ? `−${-n}` : `+${n}`), // 予想で1倍より小さい倍率に張ると、当たっても減る（rank_pick.js settle）
+    signed: (n) => (Number(n) < 0 ? `−${-n}` : `+${n}`), // 予想で1倍より小さい倍率に張ると、当たっても減る（rank_pick.js stakePts）
 
     // 一緒に出すもの（正解者・人数・世間の正解率・解説）
     extrasHtml: function (q, st, d, conf) {

@@ -355,13 +355,9 @@ App.CreatorMobile = {
         const C = this.C();
         const qs = window.App.Data.createdQuestions;
         const text = C.hasDraftQ(); // 画像だけの問題も追加する
-        // パネルの盤面は、問題文（盤面の題）が空でも、マスに書いてあれば追加してから保存する
-        //   （前は題が空だと盤面を足さずに保存し、盤面が丸ごと消えていた）
-        const PB = window.App.PanelBoard;
-        let boardDraft = false;
-        try { boardDraft = !!(PB && PB.board && PB.readBoard && PB.readBoard(false).length); } catch (e) { /* noop */ }
+        // パネルの盤は、題が空でもマスに書いてあれば追加してから保存する（hasDraftQ）
         if (C.editingIndex === null) {
-            if (text || boardDraft) {
+            if (text) {
                 const before = qs.length;
                 C.add();
                 if (qs.length === before) return; // 入力不足（お知らせ済み）
