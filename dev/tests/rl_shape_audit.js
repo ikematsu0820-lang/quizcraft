@@ -16,7 +16,7 @@ const shape=p=>p.evaluate(()=>App.Creator._readFormDataForPreview().rlBoard.b.ma
 const lines=(p,sel)=>p.evaluate(sel=>{const root=[...document.querySelectorAll(sel)].filter(e=>e.offsetParent).pop();if(!root)return 'なし';return [...root.querySelectorAll('.rlb-line')].map(l=>[...new Set([...l.querySelectorAll('.rlb-c')].flatMap(c=>{const r=c.getBoundingClientRect();return[Math.round(r.left*10)/10,Math.round(r.right*10)/10];}))].join(',')).join(' | ');},sel);
 const W1=['夏','海','太陽','花火','すいか','かき氷','浴衣','セミ','プール','祭り','風鈴','線香花火','宿題','ひまわり','麦わら帽子'];
 const step=async(p,id,d,n=1)=>{for(let i=0;i<n;i++){await p.evaluate(([id,d])=>document.getElementById(id).parentNode.querySelector(`[data-step="${d}"]`).click(),[id,d]);await p.waitForTimeout(120);}};
-const jobs=[];const job=(n,f)=>jobs.push(f().catch(e=>log('FAIL',n,e.message.split('\n').slice(0,3).join(' '))));
+const jobs=[];const ONLY=(process.env.ONLY||'').split(',').filter(Boolean);const job=(n,f)=>!(ONLY.length&&!ONLY.some(o=>n.startsWith(o)))&&jobs.push(f().catch(e=>log('FAIL',n,e.message.split('\n').slice(0,3).join(' '))));
 // ---- 今
 for(const w of[390,1280])job('now'+w,async()=>{const p=await open(NOW,w);await make(p);await shot(p,`now-blank-${w}`);
  await p.evaluate(()=>document.querySelector('.rle-face [data-face="h"]').click());
@@ -48,7 +48,7 @@ for(const w of[390,375,1280])job('new'+w,async()=>{const p=await open(NEW,w),tap
  for(let i=0;i<12;i++){const on=await p.evaluate(()=>{const u=document.querySelector('.rle-undo');if(u.classList.contains('is-off'))return false;u.click();return true;});await p.waitForTimeout(60);if(!on){log('undo',i,await shape(p));break;}}
  if(w<768){await p.locator('#rl-board .rle-c').nth(0).tap();await p.waitForTimeout(500);for(const x of W1){await p.keyboard.type(x);await p.keyboard.press('Enter');await p.waitForTimeout(60);}
   await p.waitForTimeout(700);await shot(p,`new-made-${w}`);await p.locator('#rl-board .rle-c').nth(0).tap();await p.waitForTimeout(500);
-  for(const k of[0,5]){await p.locator('#pc-ov [data-k]').nth(k).tap();await p.waitForTimeout(150);if(k===5)await shot(p,`new-write0-${w}`);await p.locator('#pc-ov .pc-ok').tap();await p.waitForTimeout(150);}
+  for(const k of[0,5]){if(k)await p.locator('#pc-ov [data-k]').nth(k).tap();await p.waitForTimeout(150);if(k===5)await shot(p,`new-write0-${w}`);await p.locator('#pc-ov .pc-ok').tap();await p.waitForTimeout(150);}
   await shot(p,`new-write-${w}`);await p.setViewportSize({width:SZ[w][0],height:SZ[w][1]-330});await shot(p,`new-writekb-${w}`);await p.setViewportSize({width:SZ[w][0],height:SZ[w][1]});
   await p.locator('#pc-ov [data-h="x"]').nth(1).tap();await p.waitForTimeout(700);await shot(p,`new-x-${w}`);for(const k of['4'])await p.locator(`#np-ov .np-k[data-k="${k}"]`).tap();await p.locator('#np-ov .np-ok').tap();await p.waitForTimeout(400);
   await p.locator('#pc-ov .pc-done').tap();await p.waitForTimeout(500);await X(2);await shot(p,`new-sheet3-${w}`);await p.locator('.rle-done').tap();await p.waitForTimeout(400);

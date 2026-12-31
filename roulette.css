@@ -109,7 +109,7 @@ body:has(#player-game-view:not(.hidden) .rl-grid-on), #player-game-view:has(.rl-
 .rle-cuts button { position: absolute; top: 0; left: calc((100% + var(--rlb-gap)) * var(--k) / var(--c) - var(--rlb-gap) / 2); width: min(44px, calc(100% / var(--c))); height: 36px; transform: translateX(-50%); padding: 0; border: 0; background: none; }
 .rle-cuts button::before { content: '＋'; display: grid; place-items: center; width: 24px; height: 24px; margin: 6px auto 0; border-radius: 50%; background: var(--qc-s3); color: var(--qc-sub); font-size: var(--fs-sm); line-height: 1; }
 .rle-cuts button.on::before { content: '−'; background: var(--qc-accent-soft); color: var(--qc-accent); }
-#rle-r { font-size: var(--fs-md); line-height: 1; }
+#rle-r { margin: 0; font-size: var(--fs-md); font-weight: 400; line-height: 1; }
 .rle-row { display: flex; align-items: center; gap: 14px; }
 .rle-row > span:first-child { flex: none; width: 1.5em; color: var(--qc-sub); font-size: var(--fs-sm); }
 .rle-cols { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
