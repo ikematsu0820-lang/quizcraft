@@ -1,0 +1,80 @@
+    t =   223.96s     Wait for com.apple.springboard to idle
+    t =   225.07s Press Application 'com.apple.springboard'[0.00, 0.00] -> (160.0, 360.0) for 0.0 seconds, then drag to Application 'com.apple.springboard'[0.00, 0.00] -> (160.0, 192.0) with velocity of 2500.00 pixels per second, and then hold for 0.0 seconds 
+    t =   225.07s     Wait for com.apple.springboard to idle
+    t =   225.08s     Find the Application 'com.apple.springboard'
+    t =   225.12s     Check for interrupting elements affecting " " Application
+    t =   225.12s         Wait for qc.head.HeadHost to idle
+    t =   225.23s     Synthesize event
+    t =   225.23s         Find the Application 'com.apple.springboard'
+    t =   225.27s         Find the Application 'com.apple.springboard'
+    t =   225.31s         Find the Application 'com.apple.springboard'
+    t =   225.35s         Find the Application 'com.apple.springboard'
+    t =   225.39s         Find the Application 'com.apple.springboard'
+    t =   225.74s     Wait for com.apple.springboard to idle
+    t =   226.98s Press Application 'com.apple.springboard'[0.00, 0.00] -> (160.0, 360.0) for 0.0 seconds, then drag to Application 'com.apple.springboard'[0.00, 0.00] -> (160.0, 192.0) with velocity of 2500.00 pixels per second, and then hold for 0.0 seconds 
+    t =   226.98s     Wait for com.apple.springboard to idle
+    t =   226.98s     Find the Application 'com.apple.springboard'
+    t =   227.02s     Check for interrupting elements affecting " " Application
+    t =   227.03s         Wait for qc.head.HeadHost to idle
+    t =   227.06s     Synthesize event
+    t =   227.07s         Find the Application 'com.apple.springboard'
+    t =   227.09s         Find the Application 'com.apple.springboard'
+    t =   227.13s         Find the Application 'com.apple.springboard'
+    t =   227.16s         Find the Application 'com.apple.springboard'
+    t =   227.19s         Find the Application 'com.apple.springboard'
+    t =   227.52s     Wait for com.apple.springboard to idle
+    t =   228.63s Press Application 'com.apple.springboard'[0.00, 0.00] -> (160.0, 360.0) for 0.0 seconds, then drag to Application 'com.apple.springboard'[0.00, 0.00] -> (160.0, 192.0) with velocity of 2500.00 pixels per second, and then hold for 0.0 seconds 
+    t =   228.63s     Wait for com.apple.springboard to idle
+    t =   228.63s     Find the Application 'com.apple.springboard'
+    t =   228.67s     Check for interrupting elements affecting " " Application
+    t =   228.68s         Wait for qc.head.HeadHost to idle
+    t =   228.71s     Synthesize event
+    t =   228.71s         Find the Application 'com.apple.springboard'
+    t =   228.74s         Find the Application 'com.apple.springboard'
+    t =   228.78s         Find the Application 'com.apple.springboard'
+    t =   228.81s         Find the Application 'com.apple.springboard'
+    t =   228.86s         Find the Application 'com.apple.springboard'
+    t =   229.20s     Wait for com.apple.springboard to idle
+    t =   230.33s Press Application 'com.apple.springboard'[0.00, 0.00] -> (160.0, 360.0) for 0.0 seconds, then drag to Application 'com.apple.springboard'[0.00, 0.00] -> (160.0, 192.0) with velocity of 2500.00 pixels per second, and then hold for 0.0 seconds 
+    t =   230.33s     Wait for com.apple.springboard to idle
+    t =   230.34s     Find the Application 'com.apple.springboard'
+    t =   230.37s     Check for interrupting elements affecting " " Application
+    t =   230.38s         Wait for qc.head.HeadHost to idle
+    t =   230.45s     Synthesize event
+    t =   230.45s         Find the Application 'com.apple.springboard'
+    t =   230.49s         Find the Application 'com.apple.springboard'
+    t =   230.53s         Find the Application 'com.apple.springboard'
+    t =   230.58s         Find the Application 'com.apple.springboard'
+    t =   230.62s         Find the Application 'com.apple.springboard'
+    t =   230.96s     Wait for com.apple.springboard to idle
+    t =   232.09s Press Application 'com.apple.springboard'[0.00, 0.00] -> (160.0, 360.0) for 0.0 seconds, then drag to Application 'com.apple.springboard'[0.00, 0.00] -> (160.0, 192.0) with velocity of 2500.00 pixels per second, and then hold for 0.0 seconds 
+    t =   232.09s     Wait for com.apple.springboard to idle
+    t =   232.10s     Find the Application 'com.apple.springboard'
+    t =   232.14s     Check for interrupting elements affecting " " Application
+    t =   232.14s         Wait for qc.head.HeadHost to idle
+    t =   232.26s     Synthesize event
+    t =   232.27s         Find the Application 'com.apple.springboard'
+    t =   232.31s         Find the Application 'com.apple.springboard'
+    t =   232.35s         Find the Application 'com.apple.springboard'
+    t =   232.38s         Find the Application 'com.apple.springboard'
+    t =   232.43s         Find the Application 'com.apple.springboard'
+    t =   232.78s     Wait for com.apple.springboard to idle
+    t =   232.78s Terminate qc.head.HeadHost:12148
+    t =   234.83s Tear Down
+Test Case '-[HeadUITests.T testAll]' passed (235.858 seconds).
+Test Suite 'T' passed at 2026-12-31 08:33:27.571.
+	 Executed 1 test, with 0 failures (0 unexpected) in 235.858 (235.869) seconds
+Test Suite 'HeadUITests.xctest' passed at 2026-12-31 08:33:27.580.
+	 Executed 1 test, with 0 failures (0 unexpected) in 235.858 (235.878) seconds
+Test Suite 'All tests' passed at 2026-12-31 08:33:27.583.
+	 Executed 1 test, with 0 failures (0 unexpected) in 235.858 (235.884) seconds
+2026-12-31 08:34:27.165 xcodebuild[4321:18789] [MT] IDETestOperationsObserverDebug: 371.075 elapsed -- Testing started completed.
+2026-12-31 08:34:27.165 xcodebuild[4321:18789] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-31 08:34:27.165 xcodebuild[4321:18789] [MT] IDETestOperationsObserverDebug: 371.075 sec, +371.075 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/dd/Logs/Test/Test-Head-2026.12.31_08-27-39-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

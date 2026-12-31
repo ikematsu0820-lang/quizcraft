@@ -1,0 +1,200 @@
+>> return 1
+   1
+>> __seed(true); return 1
+   1
+>> /* a 0 type */ const t0=performance.now(); let p=t0, g=0, n=0, first=0; App.Ui.showView('select-type-view'); await new Promise(res=>{ const f=()=>{ const t=perf
+   {"n":27,"first":333,"maxGap":333,"took":1011}
+>> return [...document.querySelectorAll('.view:not(.hidden)')].map(x=>x.id).join()
+   select-type-view
+>> /* a 0 saved */ const t0=performance.now(); let p=t0, g=0, n=0, first=0; App.Dashboard.openSavedItems(); await new Promise(res=>{ const f=()=>{ const t=performa
+   {"n":48,"first":20,"maxGap":144,"took":1001}
+>> return [...document.querySelectorAll('.view:not(.hidden)')].map(x=>x.id).join()
+   saved-items-view
+>> /* a 0 menu */ const t0=performance.now(); let p=t0, g=0, n=0, first=0; App.Dashboard.enter(); await new Promise(res=>{ const f=()=>{ const t=performance.now();
+   {"n":50,"first":45,"maxGap":116,"took":1002}
+>> return [...document.querySelectorAll('.view:not(.hidden)')].map(x=>x.id).join()
+   host-main-menu-view
+>> /* a 0 type */ const t0=performance.now(); let p=t0, g=0, n=0, first=0; App.Ui.showView('select-type-view'); await new Promise(res=>{ const f=()=>{ const t=perf
+   {"n":59,"first":13,"maxGap":39,"took":1002}
+>> return [...document.querySelectorAll('.view:not(.hidden)')].map(x=>x.id).join()
+   select-type-view
+>> /* a 0 menu */ const t0=performance.now(); let p=t0, g=0, n=0, first=0; App.Dashboard.enter(); await new Promise(res=>{ const f=()=>{ const t=performance.now();
+   {"n":56,"first":13,"maxGap":63,"took":1003}
+>> return [...document.querySelectorAll('.view:not(.hidden)')].map(x=>x.id).join()
+   host-main-menu-view
+>> /* a 0 public */ const t0=performance.now(); let p=t0, g=0, n=0, first=0; App.PublicSets.open(); await new Promise(res=>{ const f=()=>{ const t=performance.now(
+   {"n":45,"first":32,"maxGap":162,"took":1001}
+>> return [...document.querySelectorAll('.view:not(.hidden)')].map(x=>x.id).join()
+   public-sets-view
+>> /* a 1 type */ const t0=performance.now(); let p=t0, g=0, n=0, first=0; App.Ui.showView('select-type-view'); await new Promise(res=>{ const f=()=>{ const t=perf
+   {"n":58,"first":30,"maxGap":32,"took":1016}
+>> return [...document.querySelectorAll('.view:not(.hidden)')].map(x=>x.id).join()
+   select-type-view
+>> /* a 1 saved */ const t0=performance.now(); let p=t0, g=0, n=0, first=0; App.Dashboard.openSavedItems(); await new Promise(res=>{ const f=()=>{ const t=performa
+   {"n":55,"first":61,"maxGap":61,"took":1003}
+>> return [...document.querySelectorAll('.view:not(.hidden)')].map(x=>x.id).join()
+   saved-items-view
+>> /* a 1 menu */ const t0=performance.now(); let p=t0, g=0, n=0, first=0; App.Dashboard.enter(); await new Promise(res=>{ const f=()=>{ const t=performance.now();
+   {"n":59,"first":25,"maxGap":46,"took":1016}
+>> return [...document.querySelectorAll('.view:not(.hidden)')].map(x=>x.id).join()
+   host-main-menu-view
+>> /* a 1 type */ const t0=performance.now(); let p=t0, g=0, n=0, first=0; App.Ui.showView('select-type-view'); await new Promise(res=>{ const f=()=>{ const t=perf
+   {"n":59,"first":8,"maxGap":34,"took":1007}
+>> return [...document.querySelectorAll('.view:not(.hidden)')].map(x=>x.id).join()
+   select-type-view
+>> /* a 1 menu */ const t0=performance.now(); let p=t0, g=0, n=0, first=0; App.Dashboard.enter(); await new Promise(res=>{ const f=()=>{ const t=performance.now();
+   {"n":60,"first":9,"maxGap":30,"took":1005}
+>> return [...document.querySelectorAll('.view:not(.hidden)')].map(x=>x.id).join()
+   host-main-menu-view
+>> /* a 1 public */ const t0=performance.now(); let p=t0, g=0, n=0, first=0; App.PublicSets.open(); await new Promise(res=>{ const f=()=>{ const t=performance.now(
+   {"n":59,"first":26,"maxGap":40,"took":1016}
+>> return [...document.querySelectorAll('.view:not(.hidden)')].map(x=>x.id).join()
+   public-sets-view
+>> /* a 2 type */ const t0=performance.now(); let p=t0, g=0, n=0, first=0; App.Ui.showView('select-type-view'); await new Promise(res=>{ const f=()=>{ const t=perf
+   {"n":57,"first":31,"maxGap":72,"took":1009}
+>> return [...document.querySelectorAll('.view:not(.hidden)')].map(x=>x.id).join()
+   select-type-view
+>> /* a 2 saved */ const t0=performance.now(); let p=t0, g=0, n=0, first=0; App.Dashboard.openSavedItems(); await new Promise(res=>{ const f=()=>{ const t=performa
+   {"n":58,"first":20,"maxGap":39,"took":1007}
+>> return [...document.querySelectorAll('.view:not(.hidden)')].map(x=>x.id).join()
+   saved-items-view
+>> /* a 2 menu */ const t0=performance.now(); let p=t0, g=0, n=0, first=0; App.Dashboard.enter(); await new Promise(res=>{ const f=()=>{ const t=performance.now();
+   {"n":58,"first":18,"maxGap":66,"took":1006}
+>> return [...document.querySelectorAll('.view:not(.hidden)')].map(x=>x.id).join()
+   host-main-menu-view
+>> /* a 2 type */ const t0=performance.now(); let p=t0, g=0, n=0, first=0; App.Ui.showView('select-type-view'); await new Promise(res=>{ const f=()=>{ const t=perf
+   {"n":58,"first":14,"maxGap":58,"took":1001}
+>> return [...document.querySelectorAll('.view:not(.hidden)')].map(x=>x.id).join()
+   select-type-view
+>> /* a 2 menu */ const t0=performance.now(); let p=t0, g=0, n=0, first=0; App.Dashboard.enter(); await new Promise(res=>{ const f=()=>{ const t=performance.now();
+   {"n":60,"first":9,"maxGap":31,"took":1007}
+>> return [...document.querySelectorAll('.view:not(.hidden)')].map(x=>x.id).join()
+   host-main-menu-view
+>> /* a 2 public */ const t0=performance.now(); let p=t0, g=0, n=0, first=0; App.PublicSets.open(); await new Promise(res=>{ const f=()=>{ const t=performance.now(
+   {"n":55,"first":32,"maxGap":68,"took":1009}
+>> return [...document.querySelectorAll('.view:not(.hidden)')].map(x=>x.id).join()
+   public-sets-view
+>> /* a 3 type */ const t0=performance.now(); let p=t0, g=0, n=0, first=0; App.Ui.showView('select-type-view'); await new Promise(res=>{ const f=()=>{ const t=perf
+   {"n":58,"first":12,"maxGap":45,"took":1004}
+>> return [...document.querySelectorAll('.view:not(.hidden)')].map(x=>x.id).join()
+   select-type-view
+>> /* a 3 saved */ const t0=performance.now(); let p=t0, g=0, n=0, first=0; App.Dashboard.openSavedItems(); await new Promise(res=>{ const f=()=>{ const t=performa
+   {"n":52,"first":46,"maxGap":100,"took":1016}
+>> return [...document.querySelectorAll('.view:not(.hidden)')].map(x=>x.id).join()
+   saved-items-view
+>> /* a 3 menu */ const t0=performance.now(); let p=t0, g=0, n=0, first=0; App.Dashboard.enter(); await new Promise(res=>{ const f=()=>{ const t=performance.now();
+   {"n":56,"first":34,"maxGap":84,"took":1011}
+>> return [...document.querySelectorAll('.view:not(.hidden)')].map(x=>x.id).join()
+   host-main-menu-view
+>> /* a 3 type */ const t0=performance.now(); let p=t0, g=0, n=0, first=0; App.Ui.showView('select-type-view'); await new Promise(res=>{ const f=()=>{ const t=perf
+   {"n":60,"first":15,"maxGap":28,"took":1009}
+>> return [...document.querySelectorAll('.view:not(.hidden)')].map(x=>x.id).join()
+   select-type-view
+>> /* a 3 menu */ const t0=performance.now(); let p=t0, g=0, n=0, first=0; App.Dashboard.enter(); await new Promise(res=>{ const f=()=>{ const t=performance.now();
+   {"n":59,"first":20,"maxGap":42,"took":1012}
+>> return [...document.querySelectorAll('.view:not(.hidden)')].map(x=>x.id).join()
+   host-main-menu-view
+>> /* a 3 public */ const t0=performance.now(); let p=t0, g=0, n=0, first=0; App.PublicSets.open(); await new Promise(res=>{ const f=()=>{ const t=performance.now(
+   {"n":57,"first":14,"maxGap":77,"took":1008}
+>> return [...document.querySelectorAll('.view:not(.hidden)')].map(x=>x.id).join()
+   public-sets-view
+>> return 1
+   1
+>> __seed(true); return 1
+   1
+>> /* b 0 type */ const t0=performance.now(); let p=t0, g=0, n=0, first=0; App.Ui.showView('select-type-view'); await new Promise(res=>{ const f=()=>{ const t=perf
+   {"n":3,"first":20,"maxGap":1057,"took":1247}
+>> return [...document.querySelectorAll('.view:not(.hidden)')].map(x=>x.id).join()
+   select-type-view
+>> /* b 0 saved */ const t0=performance.now(); let p=t0, g=0, n=0, first=0; App.Dashboard.openSavedItems(); await new Promise(res=>{ const f=()=>{ const t=performa
+   {"n":1,"first":1768,"maxGap":1768,"took":1779}
+>> return [...document.querySelectorAll('.view:not(.hidden)')].map(x=>x.id).join()
+   saved-items-view
+>> /* b 0 menu */ const t0=performance.now(); let p=t0, g=0, n=0, first=0; App.Dashboard.enter(); await new Promise(res=>{ const f=()=>{ const t=performance.now();
+   {"n":55,"first":18,"maxGap":51,"took":1009}
+>> return [...document.querySelectorAll('.view:not(.hidden)')].map(x=>x.id).join()
+   host-main-menu-view
+>> /* b 0 type */ const t0=performance.now(); let p=t0, g=0, n=0, first=0; App.Ui.showView('select-type-view'); await new Promise(res=>{ const f=()=>{ const t=perf
+   {"n":57,"first":14,"maxGap":78,"took":1006}
+>> return [...document.querySelectorAll('.view:not(.hidden)')].map(x=>x.id).join()
+   select-type-view
+>> /* b 0 menu */ const t0=performance.now(); let p=t0, g=0, n=0, first=0; App.Dashboard.enter(); await new Promise(res=>{ const f=()=>{ const t=performance.now();
+   {"n":58,"first":9,"maxGap":46,"took":1009}
+>> return [...document.querySelectorAll('.view:not(.hidden)')].map(x=>x.id).join()
+   host-main-menu-view
+>> /* b 0 public */ const t0=performance.now(); let p=t0, g=0, n=0, first=0; App.PublicSets.open(); await new Promise(res=>{ const f=()=>{ const t=performance.now(
+   {"n":42,"first":35,"maxGap":154,"took":1008}
+>> return [...document.querySelectorAll('.view:not(.hidden)')].map(x=>x.id).join()
+   public-sets-view
+>> /* b 1 type */ const t0=performance.now(); let p=t0, g=0, n=0, first=0; App.Ui.showView('select-type-view'); await new Promise(res=>{ const f=()=>{ const t=perf
+   {"n":58,"first":20,"maxGap":48,"took":1016}
+>> return [...document.querySelectorAll('.view:not(.hidden)')].map(x=>x.id).join()
+   select-type-view
+>> /* b 1 saved */ const t0=performance.now(); let p=t0, g=0, n=0, first=0; App.Dashboard.openSavedItems(); await new Promise(res=>{ const f=()=>{ const t=performa
+   {"n":46,"first":39,"maxGap":148,"took":1007}
+>> return [...document.querySelectorAll('.view:not(.hidden)')].map(x=>x.id).join()
+   saved-items-view
+>> /* b 1 menu */ const t0=performance.now(); let p=t0, g=0, n=0, first=0; App.Dashboard.enter(); await new Promise(res=>{ const f=()=>{ const t=performance.now();
+   {"n":56,"first":30,"maxGap":52,"took":1009}
+>> return [...document.querySelectorAll('.view:not(.hidden)')].map(x=>x.id).join()
+   host-main-menu-view
+>> /* b 1 type */ const t0=performance.now(); let p=t0, g=0, n=0, first=0; App.Ui.showView('select-type-view'); await new Promise(res=>{ const f=()=>{ const t=perf
+   {"n":57,"first":7,"maxGap":57,"took":1001}
+>> return [...document.querySelectorAll('.view:not(.hidden)')].map(x=>x.id).join()
+   select-type-view
+>> /* b 1 menu */ const t0=performance.now(); let p=t0, g=0, n=0, first=0; App.Dashboard.enter(); await new Promise(res=>{ const f=()=>{ const t=performance.now();
+   {"n":57,"first":17,"maxGap":74,"took":1013}
+>> return [...document.querySelectorAll('.view:not(.hidden)')].map(x=>x.id).join()
+   host-main-menu-view
+>> /* b 1 public */ const t0=performance.now(); let p=t0, g=0, n=0, first=0; App.PublicSets.open(); await new Promise(res=>{ const f=()=>{ const t=performance.now(
+   {"n":52,"first":29,"maxGap":113,"took":1015}
+>> return [...document.querySelectorAll('.view:not(.hidden)')].map(x=>x.id).join()
+   public-sets-view
+>> /* b 2 type */ const t0=performance.now(); let p=t0, g=0, n=0, first=0; App.Ui.showView('select-type-view'); await new Promise(res=>{ const f=()=>{ const t=perf
+   {"n":58,"first":14,"maxGap":78,"took":1001}
+>> return [...document.querySelectorAll('.view:not(.hidden)')].map(x=>x.id).join()
+   select-type-view
+>> /* b 2 saved */ const t0=performance.now(); let p=t0, g=0, n=0, first=0; App.Dashboard.openSavedItems(); await new Promise(res=>{ const f=()=>{ const t=performa
+   {"n":52,"first":29,"maxGap":86,"took":1016}
+>> return [...document.querySelectorAll('.view:not(.hidden)')].map(x=>x.id).join()
+   saved-items-view
+>> /* b 2 menu */ const t0=performance.now(); let p=t0, g=0, n=0, first=0; App.Dashboard.enter(); await new Promise(res=>{ const f=()=>{ const t=performance.now();
+   {"n":55,"first":16,"maxGap":88,"took":1016}
+>> return [...document.querySelectorAll('.view:not(.hidden)')].map(x=>x.id).join()
+   host-main-menu-view
+>> /* b 2 type */ const t0=performance.now(); let p=t0, g=0, n=0, first=0; App.Ui.showView('select-type-view'); await new Promise(res=>{ const f=()=>{ const t=perf
+   {"n":56,"first":24,"maxGap":60,"took":1015}
+>> return [...document.querySelectorAll('.view:not(.hidden)')].map(x=>x.id).join()
+   select-type-view
+>> /* b 2 menu */ const t0=performance.now(); let p=t0, g=0, n=0, first=0; App.Dashboard.enter(); await new Promise(res=>{ const f=()=>{ const t=performance.now();
+   {"n":57,"first":11,"maxGap":49,"took":1008}
+>> return [...document.querySelectorAll('.view:not(.hidden)')].map(x=>x.id).join()
+   host-main-menu-view
+>> /* b 2 public */ const t0=performance.now(); let p=t0, g=0, n=0, first=0; App.PublicSets.open(); await new Promise(res=>{ const f=()=>{ const t=performance.now(
+   {"n":50,"first":20,"maxGap":120,"took":1005}
+>> return [...document.querySelectorAll('.view:not(.hidden)')].map(x=>x.id).join()
+   public-sets-view
+>> /* b 3 type */ const t0=performance.now(); let p=t0, g=0, n=0, first=0; App.Ui.showView('select-type-view'); await new Promise(res=>{ const f=()=>{ const t=perf
+   {"n":58,"first":20,"maxGap":45,"took":1016}
+>> return [...document.querySelectorAll('.view:not(.hidden)')].map(x=>x.id).join()
+   select-type-view
+>> /* b 3 saved */ const t0=performance.now(); let p=t0, g=0, n=0, first=0; App.Dashboard.openSavedItems(); await new Promise(res=>{ const f=()=>{ const t=performa
+   {"n":45,"first":46,"maxGap":145,"took":1001}
+>> return [...document.querySelectorAll('.view:not(.hidden)')].map(x=>x.id).join()
+   saved-items-view
+>> /* b 3 menu */ const t0=performance.now(); let p=t0, g=0, n=0, first=0; App.Dashboard.enter(); await new Promise(res=>{ const f=()=>{ const t=performance.now();
+   {"n":54,"first":27,"maxGap":67,"took":1014}
+>> return [...document.querySelectorAll('.view:not(.hidden)')].map(x=>x.id).join()
+   host-main-menu-view
+>> /* b 3 type */ const t0=performance.now(); let p=t0, g=0, n=0, first=0; App.Ui.showView('select-type-view'); await new Promise(res=>{ const f=()=>{ const t=perf
+   {"n":58,"first":17,"maxGap":63,"took":1013}
+>> return [...document.querySelectorAll('.view:not(.hidden)')].map(x=>x.id).join()
+   select-type-view
+>> /* b 3 menu */ const t0=performance.now(); let p=t0, g=0, n=0, first=0; App.Dashboard.enter(); await new Promise(res=>{ const f=()=>{ const t=performance.now();
+   {"n":58,"first":7,"maxGap":63,"took":1003}
+>> return [...document.querySelectorAll('.view:not(.hidden)')].map(x=>x.id).join()
+   host-main-menu-view
+>> /* b 3 public */ const t0=performance.now(); let p=t0, g=0, n=0, first=0; App.PublicSets.open(); await new Promise(res=>{ const f=()=>{ const t=performance.now(
+   {"n":56,"first":14,"maxGap":63,"took":1011}
+>> return [...document.querySelectorAll('.view:not(.hidden)')].map(x=>x.id).join()
+   public-sets-view
