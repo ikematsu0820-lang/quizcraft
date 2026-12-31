@@ -1,0 +1,30 @@
+# 作業用（dev・main には入れない）: claude/proto-ax に push すると案の写真を撮り、claude/out-axp-* に戻す
+name: ax proto
+on:
+  push:
+    branches: ['claude/proto-ax*']
+permissions:
+  contents: write
+jobs:
+  proto:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - env:
+          PLAYWRIGHT: playwright
+        run: |
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          sleep 1; rm -rf dev/tests/out; mkdir -p dev/tests/out axout
+          timeout 300 node dev/tests/ax_proto.js > axout/log.txt 2>&1 || true
+          cp dev/tests/out/*.png axout/; cat axout/log.txt
+          git config user.name "ax-proto" && git config user.email "ax-proto@users.noreply.github.com"
+          git checkout --orphan "axout-${GITHUB_SHA::7}"
+          git rm -rq --cached . && git add -f axout && git commit -qm "ax proto ${GITHUB_SHA::7}"
+          git push -q origin "HEAD:refs/heads/claude/out-axp-${GITHUB_SHA::7}"
