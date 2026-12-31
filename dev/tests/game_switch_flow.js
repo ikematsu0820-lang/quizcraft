@@ -42,7 +42,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   // セットを切り替える → ダウトを同じ部屋で
   h.evaluate((room) => window.App.Studio._goNextSetSameRoom(room), room);
   await w(500);
-  await h.evaluate(() => document.querySelector('.qd-ok') && document.querySelector('.qd-ok').click());
+  await h.evaluate(() => [...document.querySelectorAll('.qd-btn')].find(b => b.textContent.includes('点数を引き継ぐ'))?.click());
   await w(800);
   const board = await h.evaluate(() => !!document.getElementById('panel-console') + '/' + document.getElementById('host-control-view').classList.contains('pb-active'));
   const dq = { type: 'choice', multi: true, q: '関東の都県でないのは', c: ['東京', '横浜', '千葉', '埼玉'], correct: [1] };
