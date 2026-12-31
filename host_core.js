@@ -1736,7 +1736,7 @@ window.App.Dashboard = {
         // Test
         const testAction = `window.App.Dashboard.testItem('${key}', '${type}')`;
 
-        // 下から出る操作のシート — 一番使う「スタート」だけ大きく、ほかは同じ形の行で
+        // 下から出る操作のシート — 全部同じ形の行（「スタート」だけ金にすると誘導になる 2027-01-01 持ち主）
         const I = (n) => window.App.Icons.svg(n, 20);
         const close = "window.App.Sheet.hide(document.getElementById('item-menu-modal'))"; // 下へしまう動き
         const kind = isSet ? `セット・${(data.questions || []).length}問` : `番組・${(data.playlist || []).length}セット`;
@@ -1746,6 +1746,7 @@ window.App.Dashboard = {
         const sameRoom = reuse ? String(reuse).replace(/[<>&"']/g, '') : '';
         // 未完成の問題があるセットは、スタート・リハーサルを出さず「直す」だけ（前は押せてから止められた 2026-12-24 確認 9）
         const badN = isSet && window.App.QuizCheck ? window.App.QuizCheck.incompleteIn(data.questions || []).length : 0;
+        const first = sameRoom ? 'im-start' : 'im-row'; // 押す物が1つだけの時は金のまま
         const html = `
             <div id="item-menu-modal" class="im-ov">
                 <div class="im-box" role="dialog" aria-label="${title}">
@@ -1753,8 +1754,8 @@ window.App.Dashboard = {
                         <div class="im-title-wrap"><div class="im-title">${title}</div><div class="im-kind">${kind}</div></div>
                         <button type="button" class="im-close" onclick="${close}" aria-label="閉じる">${window.App.Icons.svg('wrong', 18)}</button>
                     </div>
-                    ${badN ? `<button type="button" class="im-start" onclick="${editAction}; ${close}">${I('pencil')}<span>未完成${badN}問を直す</span></button>`
-                        : `<button type="button" class="im-start" onclick="${startAction}; ${close}">${I('play')}<span>スタート</span></button>`}
+                    ${badN ? `<button type="button" class="${first}" onclick="${editAction}; ${close}">${I('pencil')}<span>未完成${badN}問を直す</span></button>`
+                        : `<button type="button" class="${first}" onclick="${startAction}; ${close}">${I('play')}<span>スタート</span></button>`}
                     ${sameRoom ? '' : `
                     <div class="im-list">
                         ${badN ? '' : `<button type="button" class="im-row" onclick="${testAction}; ${close}">${I('flask')}<span>リハーサル</span></button>`}

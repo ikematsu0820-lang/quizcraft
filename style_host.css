@@ -5574,6 +5574,8 @@ body:has(#creator-view.cm-on.cm-edit:not(.hidden)) > .sv-undo { bottom: calc(80p
 .im-start { width: 100%; min-height: 52px; display: flex; align-items: center; justify-content: center; gap: 8px; border: none; border-radius: 12px; background: var(--qc-accent, #c9a24a); color: #111; font-size: 1rem; font-weight: 500; cursor: pointer; }
 .im-list { margin-top: 8px; display: flex; flex-direction: column; }
 .im-row { display: flex; align-items: center; gap: 12px; min-height: 50px; padding: 0 6px; border: none; background: none; color: #e5e5e8; font-size: 0.95rem; font-weight: 400; text-align: left; cursor: pointer; }
+.im-box > .im-row { width: 100%; margin-top: 8px; } /* セットのメニューの1つ目（スタート）。下の並びと続けて同じ見た目 */
+.im-box > .im-row + .im-list { margin-top: 0; }
 .im-row > span { flex: none; white-space: nowrap; }
 .im-row .ic { color: #8b8b95; flex: 0 0 auto; }
 .im-row.im-danger, .im-row.im-danger .ic { color: #f87171; }
