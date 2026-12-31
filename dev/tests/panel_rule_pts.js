@@ -16,8 +16,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     await p.evaluate(async (st) => {
       const w = (t) => new Promise(r => setTimeout(r, t));
       App.State.currentShowId = 'S'; App.Ui.showView(App.Ui.views.selectType); await w(300);
-      document.querySelector('#select-type-view .type-select-card[data-type="panel_quiz"]').click(); await w(500);
-      if (st === 'board') document.querySelector('#pb-step-seg [data-q="1"]')?.click(); document.querySelector(`#pb-style-tabs [data-style="${st}"]`).click(); await w(800);
+      document.querySelector(`#select-type-view .type-select-card[data-type="${st === 'board' ? 'panel_genre' : 'panel_quiz'}"]`).click(); await w(1000);
       App.Data.currentConfig.mode = 'buzz';
       const a = document.getElementById('cm-add-btn'); if (a && a.offsetParent) a.click(); await w(600);
       document.querySelector('[data-cm-sheet=rules]').click(); await w(700);

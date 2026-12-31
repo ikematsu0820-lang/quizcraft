@@ -132,6 +132,7 @@ App.PanelBoard = {
         this.write = false; // 前のセットの手書きの印を残さない
         this.setStyle(C, form === 'board' ? 'board' : 'territory');
         if (form === 'many') this.setForm(C, 'many');
+        try { C.renderList && C.renderList(); } catch (e) { /* noop */ } // 一覧の「まとめ作成」は形が決まってから
     },
     startNumberSet: function (C) {
         this.active = true;
@@ -279,13 +280,14 @@ App.PanelBoard = {
             document.getElementById('creator-view')?.classList.toggle('pbq-title', !!on);
             const qt = document.getElementById('question-text');
             if (!qt) return;
-            if (on) { if (!qt.dataset.ph0) qt.dataset.ph0 = qt.placeholder; qt.placeholder = this.sayQ ? '問題文' : 'タイトル'; qt.rows = 1; qt.style.removeProperty('height'); }
+            if (on) { if (!qt.dataset.ph0) qt.dataset.ph0 = qt.placeholder; qt.placeholder = this.sayQ && !this.board ? '問題文' : 'タイトル'; qt.rows = 1; qt.style.removeProperty('height'); }
             else if (qt.dataset.ph0) { qt.placeholder = qt.dataset.ph0; delete qt.dataset.ph0; }
         };
         markBoard(false);
         markTitle(false);
         this.fitBoardBox(false);
-        document.querySelectorAll('#pb-style-tabs').forEach(el => el.remove());
+        window.App.FormPick.clear();
+        if (window.App.PlayStyle) window.App.PlayStyle.renderCardTabs(C); // カードの形の名前（play_style.js）
         document.querySelectorAll('#cm-mode-slot .pb-qmode-wrap').forEach(el => el.remove()); // 前の描画の「パネルごとに問題を出す」
         if (!isMultiFamily) { this.active = false; return; }
         // 前の多答（一覧・ランキング・手書き・何個でも）は、ほかのセットを開いた後の印が残っていても必ず1対多のマス目で開く（2026-12-29 — パネルの後に手書きの多答を開くと1対1に見えた）
@@ -300,6 +302,13 @@ App.PanelBoard = {
         if (data && data.panelStyle === 'board') { this.board = true; this.active = true; this.panelQ = true; }
         // 番号を指名のセットは、どの問題もパネル（多答の切り替えは出さない）
         if (!this.board && this.panelSet()) { this.active = true; this.numbered = true; }
+        // 続けて作る盤は、直前の盤と同じ形・表・答え方で始める（前は1対多の次も1対1に戻った）
+        if (!data && !this.board && this.numbered && C.editingIndex === null) {
+            const last = (window.App.Data.createdQuestions || []).filter(q => this.is(q) && !this.isBoard(q)).pop();
+            const say = last ? !!last.panelSay : !!this.sayQ, ty = say && (last ? /_written$/.test(last.type || '') : this.write) ? 'multi_written' : 'multi_oral';
+            data = { type: ty, panel: true, panelSay: say || null, panelQ: say ? null : true, panelFront: say ? null : last ? this.frontOf(last) : this.frontNow(), panels: [] };
+            if (ty !== type) { C.renderForm(ty, data); return; }
+        }
         // パネルは形式そのものなので、多答の「通常／ランキング」は出さない。代わりに作り方の切り替え
         if (this.board) {
             markBoard(true);
@@ -342,68 +351,59 @@ App.PanelBoard = {
         const n = k === 'board' || k === 'many' ? 9 : 6;
         return `<i class="pb-pic pb-pic-${k}" aria-hidden="true"><b></b><s>${Array.from({ length: n }, (_, i) => `<u${k === 'many' && [1, 3, 8].includes(i) ? ' class="o"' : ''}></u>`).join('')}</s></i>`;
     },
-    renderStyleTabs: function (C) {
-        document.querySelectorAll('#pb-style-tabs').forEach(el => el.remove());
-        const fresh = !(window.App.Data.createdQuestions || []).length && C.editingIndex === null;
-        const area = document.getElementById('creator-monitor-q-area');
-        if (!area || !area.parentNode) return;
-        const form = this.formNow();
-        // ジャンル×点を保存したあとは、ほかの形に移せない（選べない物は出さない）。表に出すものも無い（盤はジャンルと点）
-        if (this.board && !fresh) return;
-        const tabs = document.createElement('div');
-        tabs.id = 'pb-style-tabs';
-        tabs.className = 'pb-style-tabs';
-        const cv = document.getElementById('creator-view'), slot = document.getElementById('cp-mode-slot');
-        const phone = !!(cv && cv.classList.contains('cm-on'));
-        const seg = (id, label, items, cur, key) => `<div class="${phone ? 'pb-seg' : 'seg-ctl'}"${id ? ` id="${id}"` : ''} role="radiogroup" aria-label="${label}">${items.map(([v, t, st]) =>
-            `<button type="button" role="radio" aria-checked="${v === cur}" data-${key}="${v}"${st ? ` data-style="${st}"` : ''} class="${v === cur ? 'on' : ''}">${t}</button>`).join('')}</div>`;
-        // PC: どの段も名前を左に（形・表・答え方）、切り替えの左の端をそろえる（2026-12-29 持ち主）
-        const row = (k, html) => `<div class="pb-front-row"><span class="pb-front-k">${k}</span>${html}</div>`;
-        // スマホ: 形はモニターの小さな絵で選び、その下は1段だけ（1対1は表、1対多は答え方）。段の数が変わらないので、下が動かない（2026-12-31 持ち主が案Cを選んだ）
-        //   ジャンル×点は表も答え方も無いので、段の場所だけ空けておく
-        const tile = (k, on, name, attr) => `<button type="button" role="radio" aria-checked="${on}" class="${on ? 'on' : ''}" ${attr}>${this.formPic(k)}<span>${name}</span></button>`;
-        if (phone) tabs.innerHTML = `<div class="pb-pics" id="pb-form-seg" role="radiogroup" aria-label="形">${tile(this.board ? 'a' : this.frontNow(), form === 'one' && !this.board, '1対1', 'data-f="one" data-style="territory"')}${fresh ? tile('board', !!this.board, 'ジャンル×点', 'data-f="board" data-style="board"') : ''}${tile('many', form === 'many', '多答', 'data-f="many"')}</div>`
-            + (this.board ? '<div class="pb-pics-gap"></div>' : form === 'many' ? seg('pb-ans-seg', '答え方', [['oral', '口頭'], ['write', '手書き']], this.write ? 'write' : 'oral', 'ans')
-                : seg('pb-front-seg', '表に出すもの', this.FRONTS.map(([v, t]) => [v, v === 'none' ? '表なし' : t]), this.frontNow(), 'front'));
-        else tabs.innerHTML = row('形', seg('pb-form-seg', '形', [['one', '1対1', 'territory'], ...(fresh ? [['board', 'ジャンル×点', 'board']] : []), ['many', '多答']], this.board ? 'board' : form, 'f'))
-            + (form === 'one' && !this.board ? row('表', seg('pb-front-seg', '表に出すもの', this.FRONTS, this.frontNow(), 'front')) : '')
-            + (form === 'many' ? row('答え方', seg('pb-ans-seg', '答え方', [['oral', '口頭'], ['write', '手書き']], this.write ? 'write' : 'oral', 'ans')) : '');
-        // PC は見本の枠の上の切り替えの場所。スマホは書く欄の上（2026-12-29 持ち主）
-        if (!phone && slot) { slot.prepend(tabs); slot.classList.remove('hidden'); }
-        else area.parentNode.insertBefore(tabs, area);
+    // パネルの形。形式選びで選んで始め（start）、書く画面には切り替えを並べない — 上の形の名前を押して替える（2026-12-31 持ち主「パネルから問題作成に行く時、一対多か一対一かのどっちか選ばせる」）
+    FORMS: [['one', '1対1'], ['board', 'ジャンル×点'], ['many', '多答']],
+    formKey: function () { return this.board ? 'board' : this.formNow(); },
+    formName: function (k) { return (this.FORMS.find(f => f[0] === (k || this.formKey())) || [])[1] || ''; },
+    // まだ盤面を1つも保存していないか（ジャンル×点は中身の形が違うので、保存した後は行き来できない）
+    freshSet: function (C) { return !(window.App.Data.createdQuestions || []).length && C.editingIndex === null; },
+    pickForm: function (keys, cur) {
+        return window.App.FormPick.choose('パネルの形', this.FORMS.filter(f => keys.includes(f[0])).map(([k, t]) => [k, t, this.formPic(k === 'one' ? 'a' : k)]), cur);
+    },
+    // 書く画面の上の形の名前を押した時
+    changeForm: async function (C) {
+        const cur = this.formKey();
+        const to = await this.pickForm(this.freshSet(C) ? ['one', 'board', 'many'] : ['one', 'many'], cur);
+        if (!to || to === cur) return;
         const MT = window.App.ModeTabs;
-        // ジャンル×点との行き来は、書きかけがあれば確かめてから（mode_tabs.js）
-        const swap = (to, then) => { const go = () => { this.setStyle(C, to); if (then) then(); }; if (MT) MT.guard('panel', this.styleNow(), to, go); else go(); };
-        tabs.querySelectorAll('[data-f]').forEach(b => { b.onclick = () => {
-            const want = b.dataset.f;
-            if (want === (this.board ? 'board' : form)) return;
-            if (want === 'board') swap('board');
-            else if (this.board) swap('territory', () => { if (want !== 'one') this.setForm(C, want); });
-            else this.setForm(C, want);
-        }; });
-        // 1対多の答え方: 口頭（言った答えのマスを司会が開ける）／手書き（解答者が書いて送り、司会がそのマスを押す）— 2026-12-29 持ち主
-        tabs.querySelectorAll('[data-ans]').forEach(b => { b.onclick = () => {
-            const w = b.dataset.ans === 'write';
-            if (w === !!this.write) return;
-            this.write = w;
-            tabs.querySelectorAll('[data-ans]').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-checked', on); });
-            const c = window.App.Data.currentConfig || (window.App.Data.currentConfig = {});
-            if (w && c.mode === 'buzz') c.mode = 'turn'; // 手書きは順番か指名
-            try { C.renderRulesSection && C.renderRulesSection(); } catch (e) { /* noop */ }
-            try { window.App.PlayStyle && window.App.PlayStyle.updateChip(); } catch (e) { /* noop */ }
-            if (window.App.CreatorDraft) window.App.CreatorDraft.saveSoon();
-        }; });
-        tabs.querySelectorAll('[data-front]').forEach(b => { b.onclick = () => {
-            if (b.dataset.front === this.frontNow()) return;
-            this.front = b.dataset.front;
-            tabs.querySelectorAll('[data-front]').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-checked', on); });
-            const pic = tabs.querySelector('.pb-pics [data-f="one"] .pb-pic');
-            if (pic) pic.outerHTML = this.formPic(this.frontNow());
-            const list = document.getElementById('pb-list');
-            if (list) { this.placeholders(list); this.renderNumGrid(list); }
-            try { C.applyDesignToPreview && C.applyDesignToPreview(); } catch (e) { /* noop */ }
-            if (window.App.CreatorDraft) window.App.CreatorDraft.saveSoon();
-        }; });
+        // ジャンル×点との行き来は、書きかけがあれば確かめてから（mode_tabs.js）。1対1 ⇄ 1対多は中身がそのまま残る
+        const swap = (st, then) => { const go = () => { this.setStyle(C, st); if (then) then(); }; if (MT) MT.guard('panel', this.styleNow(), st, go); else go(); };
+        if (to === 'board') swap('board');
+        else if (this.board) swap('territory', () => { if (to !== this.formNow()) this.setForm(C, to); });
+        else this.setForm(C, to);
+    },
+    renderStyleTabs: function (C) {
+        const can = !this.board || this.freshSet(C);
+        window.App.FormPick.head(this.formName(), can ? () => this.changeForm(C) : null, true);
+    },
+    // まとめ作成（1行目に問題、次の行から答え）は1対多の書き方なので、1対1だけのセットでは出さない
+    noBulk: function () {
+        return this.panelSet() && !this.board && this.formKey() === 'one' && !(window.App.Data.createdQuestions || []).some(q => q && q.panelSay);
+    },
+    // 1対1 の問題の表。panelFront の無い前のセットは 問題が表＝q・ヒントが表＝a
+    frontOf: function (q) { return q.panelFront || (q.panelQ ? 'a' : 'q'); },
+    // ルールの「マスの表」「解答形式」— セットの全部の盤にそろえる（書いている盤も）
+    setFront: function (v) {
+        const C = window.App.Creator, list = document.getElementById('pb-list');
+        this.front = v;
+        (window.App.Data.createdQuestions || []).forEach(q => {
+            if (!this.is(q) || this.isBoard(q) || q.panelSay) return;
+            // 前の「問題が表」は表の字が問題文 — 見出し・問題文に分けてから替える（renderEditor と同じ読み替え）
+            if (!q.panelFront && !q.panelQ) q.panels = q.panels.map(p => (p && !p.blank && !p.pq ? { ...p, pq: p.label, label: '' } : p));
+            q.panelFront = v;
+            q.panelQ = (v !== 'q' && (q.panels || []).some(p => p && p.pq)) || null;
+        });
+        document.getElementById('creator-view')?.classList.toggle('pb-nohead', this.formNow() === 'one' && v !== 'a');
+        if (list) { this.placeholders(list); this.renderNumGrid(list); }
+        try { C.applyDesignToPreview && C.applyDesignToPreview(); } catch (e) { /* noop */ }
+        if (window.App.CreatorDraft) window.App.CreatorDraft.saveSoon();
+    },
+    setWrite: function (on) {
+        this.write = on;
+        (window.App.Data.createdQuestions || []).forEach(q => { if (this.is(q) && q.panelSay) q.type = on ? 'multi_written' : 'multi_oral'; });
+        const c = window.App.Data.currentConfig || (window.App.Data.currentConfig = {});
+        if (on && c.mode === 'buzz') c.mode = 'turn'; // 手書きは順番か指名
+        if (window.App.CreatorDraft) window.App.CreatorDraft.saveSoon();
     },
 
     // 前の多答（一覧で作った物・ランキング）を、1対多のマス目として開く。保存してあるデータは書き換えない（保存し直した時に新しい形になる）
@@ -524,6 +524,7 @@ App.PanelBoard = {
         }
         container.innerHTML = '';
         container.style.overflowY = 'auto';
+        document.getElementById('creator-view')?.classList.toggle('pb-nohead', !this.sayQ && this.frontNow() !== 'a');
         const list = document.createElement('div');
         list.id = 'pb-list';
         // 問題付きは1枚の欄が多いので1列に

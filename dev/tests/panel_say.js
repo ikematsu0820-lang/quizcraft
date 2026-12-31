@@ -3,6 +3,7 @@
 const path = require('path'); const fs = require('fs');
 const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
 const APP = process.env.APP_URL || 'http://127.0.0.1:8765/index.html';
+const FP = require('./form_pick_lib');
 const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
 (async () => {
   const b = await chromium.launch(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {});
@@ -14,15 +15,15 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   // 作る画面
   const c = await ctx.newPage(); c.on('pageerror', e => console.log('ERR', e.message));
   await c.goto(APP); await c.waitForTimeout(800);
-  await c.evaluate(() => { App.State.currentShowId = 'S'; App.Ui.showView(App.Ui.views.selectType); document.querySelector('#select-type-view .type-select-card[data-type="panel_quiz"]').click(); }); await c.waitForTimeout(800);
+  await c.evaluate(() => { App.State.currentShowId = 'S'; App.Ui.showView(App.Ui.views.selectType); document.querySelector('#select-type-view .type-select-card[data-type="panel_quiz"]').click(); }); await c.waitForTimeout(800); await FP.pick(c, 'one');
   await c.evaluate(() => [...document.querySelectorAll('button')].find(b => ['問題作成', '盤面を作る'].includes(b.textContent.trim()))?.click()); await c.waitForTimeout(600);
   // 2026-12-29 入口は 1対1／1対多（答えを開ける＝1対多）
-  const seg = async (q) => { await c.evaluate((q) => document.querySelector(`#pb-form-seg [data-f="${q}"]`).click(), q); await c.waitForTimeout(500); };
+  const seg = async (q) => { await FP.swap(c, q); };
   await seg('many');
   await c.evaluate(() => { document.getElementById('question-text').value = '首都を答えて'; const r = document.querySelector('#pb-list .pb-row'); const t = r.querySelector('.pb-answer'); t.value = '東京'; t.dispatchEvent(new Event('input', { bubbles: true })); });
-  await c.evaluate(() => document.getElementById('pb-form-seg').scrollIntoView({ block: 'center' })); await c.waitForTimeout(300);
+  await c.evaluate(() => document.querySelector('.fp-now').scrollIntoView({ block: 'center' })); await c.waitForTimeout(300);
   await c.screenshot({ path: `${OUT}/panel-say-make.png` });
-  const mk = await c.evaluate(() => { const q = App.Creator._readFormDataForPreview(); const s = App.PanelBoard.boardSize(); return `${document.querySelector('#pb-form-seg .on').textContent} 保存=${q.panelSay} はさみ=${App.Data.currentConfig.panelFlip ? 'あり' : 'なし'} 盤=${s.rows}x${s.cols}`; });
+  const mk = await c.evaluate(() => { const q = App.Creator._readFormDataForPreview(); const s = App.PanelBoard.boardSize(); return `${document.querySelector('.fp-now').textContent} 保存=${q.panelSay} はさみ=${App.Data.currentConfig.panelFlip ? 'あり' : 'なし'} 盤=${s.rows}x${s.cols}`; });
   await seg('one');
   out.push(`作る: ${mk} 戻す=${await c.evaluate(() => (App.Data.currentConfig.panelFlip ? 'あり' : 'なし'))}`);
   await c.close();

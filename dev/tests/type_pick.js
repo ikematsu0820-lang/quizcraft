@@ -4,11 +4,12 @@
 const path = require('path'); const fs = require('fs');
 const APP = process.env.APP_URL || 'http://127.0.0.1:8765/index.html';
 const FAKEFB = path.resolve(__dirname, '../fakefb.js');
+const FP = require('./form_pick_lib');
 const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
 // [カード, 開いた時に選ばれている切り替え, 同じ物を切り替えで作る時の元のカードと押す所]
 const CASES = [
-  ['panel_quiz', '1対1'], ['panel_genre', 'ジャンル×点', 'panel_quiz', '[data-style="board"]'], ['panel_many', '多答', 'panel_quiz', '[data-f="many"]'],
-  ['card_game', 'ドボン'], ['card_sum', 'カウントアップ', 'card_game', '[data-style="sum"]'],
+  ['panel_quiz', '1対1'], ['panel_genre', 'ジャンル×点', 'panel_quiz', 'board'], ['panel_many', '多答', 'panel_quiz', 'many'],
+  ['card_game', 'ドボン'], ['card_sum', 'カウントアップ', 'card_game', 'sum'],
   ['rank_pick', '競馬'], ['rank_rl', 'ルーレット', 'rank_pick', '[data-style="rl"]'], ['rank_hb', 'ヒット＆ブロー', 'rank_pick', '[data-style="hb"]'],
   ['slideshow', '一問一答'], ['slide_flow', '流れる4択', 'slideshow', '[data-kind="choice"]'],
 ];
@@ -29,7 +30,7 @@ const bad = [];
     const look = () => p.evaluate(() => {
       const C = App.Creator, D = App.Data;
       const f = C._readFormDataForPreview();
-      return { on: [...document.querySelectorAll('#pb-form-seg .on, #card-style-tabs .on, #rank-style-tabs .on[data-style], #slide-kind-tabs .on')].map(x => x.textContent.trim()).join(),
+      return { on: [...document.querySelectorAll('.fp-now, #rank-style-tabs .on[data-style], #slide-kind-tabs .on')].map(x => x.textContent.trim()).join(),
         type: C.currentType, rank: C.rankPick || '', conf: D.currentConfig, design: D.currentDesign, form: f, rules: (document.getElementById('creator-rules-section') || {}).innerText || '' };
     });
     await p.evaluate(() => App.Ui.showView(App.Ui.views.selectType)); await p.waitForTimeout(300);
@@ -45,7 +46,8 @@ const bad = [];
       if (t === 'panel_many' && a.type !== 'multi_oral') bad.push(`${w} 多答 ${a.type}`);
       if (!from) continue;
       await pick(from);
-      await p.evaluate((s) => [...document.querySelectorAll(`#pb-form-seg ${s}, #card-style-tabs ${s}, #rank-style-tabs ${s}, #slide-kind-tabs ${s}`)][0].click(), sel); await p.waitForTimeout(700);
+      if (/^\w+$/.test(sel)) await FP.swap(p, sel, 700); // パネル・カードは上の形の名前から（form_pick.js）
+      else { await p.evaluate((s) => [...document.querySelectorAll(`#rank-style-tabs ${s}, #slide-kind-tabs ${s}`)][0].click(), sel); await p.waitForTimeout(700); }
       const c = await look();
       const flat = (v) => JSON.stringify(v && typeof v === 'object' ? Object.entries(v).sort((x, y) => (x[0] < y[0] ? -1 : 1)) : v); // 並びの違いは見ない
       for (const k of Object.keys(a)) if (flat(a[k]) !== flat(c[k])) bad.push(`${w} ${t} ${k} が切り替えと違う\n   ${JSON.stringify(a[k])}\n   ${JSON.stringify(c[k])}`);

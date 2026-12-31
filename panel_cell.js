@@ -25,14 +25,14 @@ App.PanelCell = {
             faces: (T) => {
                 const many = T.many(), count = document.getElementById('creator-view')?.classList.contains('pb-count');
                 return [
-                    { k: 'h', name: '見出し', sel: '.pb-label', img: '_fimg' },
+                    many || T.PB().frontNow() === 'a' ? { k: 'h', name: '見出し', sel: '.pb-label', img: '_fimg' } : null,
                     many ? null : { k: 'q', name: '問題文', sel: '.pb-pq', img: '_img', q: true },
                     { k: 'a', name: '正解', sel: '.pb-answer', img: many ? '_img' : null },
                     count ? null : { k: 'p', name: '点', sel: '.pb-pts', num: true },
                 ].filter(Boolean);
             },
             // 初めては、1対1は見出し（表が問題文なら問題文）、1対多は正解から
-            first: (T) => T.many() ? 'a' : T.PB().frontNow() === 'q' ? 'q' : 'h',
+            first: (T) => T.many() ? 'a' : T.PB().frontNow() === 'a' ? 'h' : 'q',
             done: (T) => { T.PB()._nSel = T._i; if (T.list()) T.PB().renderNumGrid(T.list()); },
         },
         // ジャンル×点: 縦の列ごとに（ジャンルの上から下へ、次のジャンルへ）
@@ -98,8 +98,8 @@ App.PanelCell = {
         }
         this._i = Math.max(0, this.rows().indexOf(sec ? sec.querySelector('.pbq-item') : row));
         this._h = sec ? { t: 'g', i: this.secs().indexOf(sec) } : null;
-        // 前に書いていた面のまま（印を付ける面だけは、書く面から）
-        const key = `${K.row}${K === this.KIND.panel && this.many()}`;
+        // 前に書いていた面のまま（印を付ける面・形やマスの表を替えた後は、最初の面から）
+        const key = `${K.row}${K === this.KIND.panel && (this.many() || PB.frontNow())}`;
         if (this._fFor !== key || this.face().tap) { this._fFor = key; this._f = K.first(this); }
         const ov = document.createElement('div');
         ov.id = 'pc-ov';

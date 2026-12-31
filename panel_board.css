@@ -381,22 +381,28 @@ textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
 #creator-view.cm-on.cm-edit .pb-row .row-more { grid-area: del; }
 .pbp-res small { display: block; font-size: 0.7em; }
 
-/* 作り方・遊び方の切り替え（panel_board.js renderStyleTabs・play_style.js renderCardTabs）— 多答の「答え方」と同じ見出し＋切り替え */
+/* 作り方・遊び方の切り替え（スライドショー・予想）— 見出し＋切り替え */
 .pb-style-tabs { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; margin: 10px 0 12px; }
 .pb-style-lbl { color: var(--qc-sub, #8b8b95); font-size: var(--fs-sm); }
 .pb-style-tabs .seg-ctl { display: flex; }
 .pb-style-tabs .seg-ctl button { flex: 1 1 0; min-height: 40px; font-size: var(--fs-sm); cursor: pointer; }
-/* 入口の3段（形・並べ方・表）— 名前は左に小さく */
-.pb-front-row { display: flex; align-items: center; gap: 10px; }
-.pb-front-row .pb-front-k { flex: 0 0 3.6em; color: #8b8b95; font-size: var(--fs-sm); } /* 形・並べ方・表の3段で切り替えの左の端をそろえる */
-.pb-front-row .seg-ctl { flex: 1 1 auto; }
-/* スマホの入口（2026-12-31 持ち主が案Cを選んだ）: 形はモニターの小さな絵で選び、下は1段だけ。どの形でも高さは同じ。選んだ物は金の字と薄い金の塗り */
-.pb-pics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.pb-pics:not(:has(> :nth-child(3))) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-#creator-view .pb-pics > button { min-width: 0; padding: 6px 6px 0; border: none; border-radius: 8px; background: var(--qc-s2); color: var(--qc-sub); font: 400 var(--fs-sm)/32px inherit; cursor: pointer; }
-#creator-view .pb-pics > button.on { background: var(--qc-accent-soft); color: var(--qc-accent); }
-.pb-pics > button > span { display: block; font-size: var(--fs-sm); line-height: 32px; white-space: nowrap; }
-.pb-pic { --pv-cell: #1b2f63; --pv-ink: #d5d9e6; display: flex; flex-direction: column; gap: 4px; height: 60px; padding: 5px; border-radius: 4px; background: #000; overflow: hidden; }
+/* 形を選ぶシート（form_pick.js。作り始めと、書く画面の上の名前から）: モニターの小さな絵。今の形は金の字と薄い金の塗り */
+.fp-ov .fp-box { max-width: 460px; }
+.fp-box .qd-title { margin: 0 0 14px; }
+.fp-pics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.fp-pics[data-n="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.fp-pics > button { min-width: 0; padding: 8px 8px 0; border: none; border-radius: 8px; background: #26262d; color: #e5e5e8; font-family: inherit; cursor: pointer; }
+.fp-pics > button.on { background: var(--qc-accent-soft, rgba(201, 162, 74, 0.12)); color: var(--qc-accent, #c9a24a); }
+.fp-pics > button > span { display: block; font-size: var(--fs-sm, 14px); line-height: 40px; white-space: nowrap; }
+@media (hover: hover) { .fp-pics > button:not(.on):hover { background: #303038; } }
+/* 書く画面の上の形の名前（押すと替えられる） */
+.fp-now { display: inline-flex; align-items: center; gap: 2px; box-sizing: border-box; min-height: 44px; margin: 0 0 0 12px; padding: 0; border: none; background: none; color: var(--qc-text); font: 400 var(--fs-md)/1.2 var(--cs-body, inherit); vertical-align: middle; }
+button.fp-now { cursor: pointer; }
+.fp-now .ic { transform: rotate(90deg); color: var(--qc-sub); }
+.fp-only .fp-now { margin: 0; color: inherit; font-size: inherit; }
+#cp-center-head .fp-now { align-self: flex-end; min-height: 36px; margin: 0 0 -8px 8px; padding: 0 6px 0 8px; border-radius: 8px; }
+@media (hover: hover) { #cp-center-head button.fp-now:hover { background: var(--qc-hover); } }
+.pb-pic { --pv-cell: #1b2f63; --pv-ink: #d5d9e6; display: flex; flex-direction: column; gap: 4px; height: 72px; padding: 5px; border-radius: 4px; background: #000; overflow: hidden; }
 .pb-pic b { flex: 0 0 10px; display: grid; place-items: center; border: solid var(--qc-accent); border-width: 1px 0; background: #1c1c1f; }
 .pb-pic b::after { content: ''; width: 34%; height: 2px; border-radius: 1px; background: var(--pv-ink); }
 .pb-pic s { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; text-decoration: none; }
@@ -411,22 +417,25 @@ textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
 .pb-pic-many b::after { width: 72%; height: 3px; }
 .pb-pic-many .o { background: var(--pv-ink); }
 .pb-pic-many .o::after { width: 50%; background: var(--pv-cell); }
-.pb-seg { display: flex; height: 44px; padding: 3px; box-sizing: border-box; border-radius: 8px; background: var(--qc-s1); }
-.pb-pics-gap { height: 44px; }
-#creator-view .pb-seg button { flex: 1 1 0; min-width: 0; border: none; border-radius: 8px; background: transparent; color: var(--qc-sub); font-size: var(--fs-sm); cursor: pointer; }
-#creator-view .pb-seg button.on { background: var(--qc-accent-soft); color: var(--qc-accent); }
-/* スマホのパネルの作る画面: 絵 → 1段 → タイトル → 縦×横と＋ → 盤。左右の端をそろえ、タイトルは押せる欄だと分かる地に */
-#creator-view.cm-on.cm-edit .pb-style-tabs:has(.pb-pics) { gap: 8px; margin: 0 0 -8px; }
-#creator-view.cm-on.cm-edit.cs-pop-on:has(.pb-pics) #creator-monitor-q-area { --cm-q-bg: var(--qc-s1); --cm-q-bw: 0; padding: 12px 14px; }
-#creator-view.cm-on.cm-edit:has(.pb-pics) #cm-sec-form { display: none; }
-#creator-view.cm-on:has(.pb-pics) .pbg-size { flex-wrap: nowrap; margin: 0 0 10px; white-space: nowrap; }
-#creator-view.cm-on:has(.pb-pics) .pbg-size input:is(#pbg-rows, #pbg-cols) { width: 36px; padding: 0; text-align: center; }
-#creator-view.cm-on:has(.pb-pics) .pbg-size .pbg-addout { flex: 0 0 44px; width: 44px; margin: 0 0 0 auto; border-radius: 8px; }
-#creator-view.cm-on:has(.pb-pics) .pbg-size .pbg-size-n:empty { display: none; }
-#creator-view.cm-on:has(.pb-pics) .pbg-num { padding: 0; background: none; }
-#creator-view.cm-on:has(.pb-pics) .pbg-num .pbg-cell { background: var(--qc-s1); box-shadow: none; }
-#creator-view.cm-on:has(.pb-pics) .pbg-num .pbg-cell.has { background: var(--qc-s2); }
-#creator-view.cm-on:has(.pb-pics) .pbg-num .pbg-cell.under > span { color: var(--qc-dim); }
+/* カード: 赤い1枚＝ドボン、数字＝カウントアップ */
+.pb-pic:is(.pb-pic-dobon, .pb-pic-sum) s { grid-template-columns: repeat(4, 1fr); }
+.pb-pic-dobon u::after { width: 40%; }
+.pb-pic-dobon .x { background: var(--qc-bad, #ef4444); }
+.pb-pic-sum u { color: var(--pv-ink); font: 400 var(--fs-xs)/1 var(--cs-disp, inherit); }
+.pb-pic-sum u::after { content: none; }
+/* 1対1 で表が見出しでない時は、見出しの欄を出さない（書いた字は持っておく） */
+#creator-view.pb-nohead .pb-label, #creator-view.pb-nohead .pb-label + .pb-fimg, #creator-view.pb-nohead .pb-tag-front { display: none; }
+/* スマホのパネルの作る画面: タイトル → 縦×横と＋ → 盤。左右の端をそろえ、タイトルは押せる欄だと分かる地に */
+#creator-view.cm-on.cm-edit.cs-pop-on.pbq-title #creator-monitor-q-area { --cm-q-bg: var(--qc-s1); --cm-q-bw: 0; padding: 12px 14px; }
+#creator-view.cm-on.cm-edit.pbq-title #cm-sec-form { display: none; }
+#creator-view.cm-on.pbq-title .pbg-size { flex-wrap: nowrap; margin: 0 0 10px; white-space: nowrap; }
+#creator-view.cm-on.pbq-title .pbg-size input:is(#pbg-rows, #pbg-cols) { width: 36px; padding: 0; text-align: center; }
+#creator-view.cm-on.pbq-title .pbg-size .pbg-addout { flex: 0 0 44px; width: 44px; margin: 0 0 0 auto; border-radius: 8px; }
+#creator-view.cm-on.pbq-title .pbg-size .pbg-size-n:empty { display: none; }
+#creator-view.cm-on.pbq-title .pbg-num { padding: 0; background: none; }
+#creator-view.cm-on.pbq-title .pbg-num .pbg-cell { background: var(--qc-s1); box-shadow: none; }
+#creator-view.cm-on.pbq-title .pbg-num .pbg-cell.has { background: var(--qc-s2); }
+#creator-view.cm-on.pbq-title .pbg-num .pbg-cell.under > span { color: var(--qc-dim); }
 
 /* マスの上に書く画面（panel_cell.js）— 見えている高さにぴったり。キーボードの上には何も乗せない */
 #pc-ov { position: fixed; left: 0; right: 0; top: 0; z-index: 2000; display: flex; flex-direction: column; box-sizing: border-box; padding: env(safe-area-inset-top, 0px) 16px 0; background: var(--qc-bg); color: var(--qc-text); font: 400 var(--fs-md)/1.4 var(--cs-body); }

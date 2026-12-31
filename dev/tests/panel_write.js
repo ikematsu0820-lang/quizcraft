@@ -21,9 +21,11 @@ const A = ['赤', '緑', '青', '黄'];
     await c.goto(APP); await c.waitForTimeout(800);
     await c.evaluate(() => { App.State.currentShowId = 'S'; App.Creator.initWithType('multi_group'); App.Creator.renderForm('multi_written', { type: 'multi_written', q: '色', c: ['赤', '緑'], correct: ['赤', '緑'] }); });
     await c.waitForTimeout(700);
-    const seg = (id) => c.evaluate((id) => [...document.querySelectorAll(`#${id} button`)].map(x => x.textContent + (x.classList.contains('on') ? '*' : '')).join(' ') || 'なし', id);
-    out.push(`作る: 形=${await seg('pb-form-seg')} 答え方=${await seg('pb-ans-seg')} 保存=${await c.evaluate(() => { const d = App.Creator._readFormDataForPreview(); return `${d.type}/${d.panel ? 'パネル' : '一覧'}`; })}`);
-    await c.evaluate(() => document.querySelector('#pb-ans-seg [data-ans="oral"]').click()); await c.waitForTimeout(300);
+    const form = () => c.evaluate(() => document.querySelector('.fp-now')?.textContent || 'なし');
+    // 解答形式はルールの「解答」（2026-12-31 — 前は書く画面の切り替え）
+    const rule = async () => { await c.evaluate(() => App.CreatorMobile.openSheet('rules')); await c.waitForTimeout(600); return c.evaluate(() => [...document.querySelectorAll('[data-rp="pbWrite"]')].map(x => x.textContent.trim() + (x.classList.contains('on') ? '*' : '')).join(' ') || 'なし'); };
+    out.push(`作る: 形=${await form()} 答え方=${await rule()} 保存=${await c.evaluate(() => { const d = App.Creator._readFormDataForPreview(); return `${d.type}/${d.panel ? 'パネル' : '一覧'}`; })}`);
+    await c.evaluate(() => document.querySelector('[data-rp="pbWrite"][data-val="oral"]').click()); await c.waitForTimeout(300);
     out.push(`口頭に: ${await c.evaluate(() => App.Creator._readFormDataForPreview().type)}`);
     await ctx.close();
   }

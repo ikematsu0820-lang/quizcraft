@@ -324,13 +324,14 @@ App.CreatorMobile = {
         const no = document.getElementById('cm-head-no');
         if (board) {
             if (el) el.textContent = 'パネルの盤面';
-            if (no) no.textContent = '盤面';
+            window.App.PanelBoard.renderStyleTabs(C); // 見出しは今の形の名前（form_pick.js）
             document.querySelectorAll('#cm-edit-head .cm-mv, #cm-edit-head .cm-ins').forEach(b => b.classList.add('hidden'));
             if (nextBtn) nextBtn.textContent = '盤面を保存';
             return;
         }
         const insAt = typeof C.insertAt === 'number' ? C.insertAt : null;
         if (no) no.textContent = `Q${C.editingIndex !== null ? C.editingIndex + 1 : (insAt !== null ? insAt + 1 : qs.length + 1)}`;
+        if (window.App.PlayStyle) window.App.PlayStyle.renderCardTabs(C); // カードは Q1 の右に形の名前
         document.querySelector('#cm-edit-head .cm-ins')?.classList.toggle('hidden', !lt || C.editingIndex === null);
         document.querySelectorAll('#cm-edit-head .cm-mv').forEach(b => {
             const to = C.editingIndex === null ? -1 : C.editingIndex + (+b.dataset.d);
@@ -1498,7 +1499,7 @@ App.CreatorInput = {
         const lt = !!(Mo && Mo.plainForm());
         label('cm-sec-q', qArea, (PB && PB.board) ? '' : lt ? '' : '問題文'); // 盤面の題名は欄の中に（PCと同じ）
         const qt = document.getElementById('question-text');
-        if (qt) qt.placeholder = (PB && (PB.board || PB.numbered)) ? 'タイトル' : t.startsWith('assoc') ? window.App.ASSOC_Q : '問題文'; // 連想は空なら決まりの文 // パネルは1行の「タイトル」
+        if (qt) qt.placeholder = (PB && (PB.board || PB.numbered)) ? (PB.formKey() === 'many' ? '問題文' : 'タイトル') : t.startsWith('assoc') ? window.App.ASSOC_Q : '問題文'; // 連想は空なら決まりの文 // パネルは1行の「タイトル」
         // 一問一答の「見出し」— 問題文の上に出す小さな見出し（ジャンル名など）。
         //   切り替えを「問題文」の横に置き、オンにしても下の欄が押し出されないように
         const chk = document.getElementById('free-title-chk');

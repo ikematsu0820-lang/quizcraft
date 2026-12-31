@@ -17,7 +17,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     await ctx.route(/gstatic|googleapis\.com\/(?!css)|jsdelivr/, r => r.abort());
     const c = await ctx.newPage(); c.on('pageerror', e => console.log('ERR', e.message));
     await c.goto(APP); await c.waitForTimeout(800);
-    const tabs = () => c.evaluate(() => [...document.querySelectorAll('#pb-form-seg button')].map(b => b.textContent + (b.classList.contains('on') ? '*' : '')).join(' ') || 'なし');
+    const tabs = () => c.evaluate(() => document.querySelector('.fp-now')?.textContent || 'なし');
     const data = () => c.evaluate(() => { const d = App.Creator._readFormDataForPreview(); return `panel=${d.panel ? 'あり' : 'なし'} 開ける=${d.panelSay ? 1 : 0} 正解=${(d.panels || []).map(p => p.answer).join(',')} A=${(d.panels || []).map(p => p.label).join(',')}`; });
     await c.evaluate(() => { App.State.currentShowId = 'S'; App.Creator.initWithType('multi_group'); App.Creator.renderForm('multi_oral', { type: 'multi_oral', q: '信号機の色をすべて答えて', c: ['赤', '青', '黄'], correct: ['赤', '青', '黄'] }); }); await c.waitForTimeout(700);
     out.push(`${dev} 多答: ${await tabs()} ${await data()} 問題文=${await c.evaluate(() => document.getElementById('question-text').value)}`);
