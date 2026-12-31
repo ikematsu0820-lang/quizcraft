@@ -636,7 +636,7 @@ App.Reveal = {
         const nq = this.creatorQ();
         const note = this.noteMode(nq, conf, d);
         if (['text', 'choice', 'sort', 'multi'].includes(kind)) {
-            b += R.head('解説') + R.tiles('rv-rvNote', [...(this.noteWith(nq, conf) ? [{ value: 'on', label: '一緒に' }] : []), { value: 'next', label: '次の画面' }, { value: 'off', label: 'なし' }], note === 'with' ? 'on' : note);
+            b += R.head('解説') + R.tiles('rv-rvNote', [...(this.noteWith(nq, conf) ? [{ value: 'on', label: '一緒に' }] : []), { value: 'next', label: '次の画面' }, { value: 'off', label: 'なし' }], note === 'with' ? 'on' : note).replace('rp-tiles', 'rp-tiles rp-sum');
             // 「特大」は前に選んだセットだけに残す（開いただけで大きさが変わらないように。新しくは選べない 2026-12-31 持ち主）
             if (this.noteWith(nq, conf)) b += R.head('解説の大きさ') + tiles('rvNoteSize', [{ v: 'm', t: '中' }, { v: 'l', t: '大' }, ...(g('rvNoteSize') === 'xl' ? [{ v: 'xl', t: '特大' }] : [])]);
         }

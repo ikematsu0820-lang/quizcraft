@@ -302,7 +302,10 @@ App.RulePanel = {
 
     // 札の並び（.rp-tiles）を、すぐ上の小見出しを名前にした1行にする
     toRows: function (root) {
-        const avail = Math.max(240, (root.clientWidth || 358) - 2);
+        // たたんである間は幅が0なので、見えている親の幅で測る（開いた時と、選んで描き直した後で、横の並びと「今の値 ›」が入れ替わった 2026-12-31）
+        let wide = root;
+        while (wide && !wide.clientWidth) wide = wide.parentElement;
+        const avail = Math.max(240, ((wide && wide.clientWidth) || 358) - 2);
         // 1文字の幅と左右の余白 — PCは札の余白が広いので、きつめに測る（「サバイバル」「得点と順位」が2行に折れていた 2026-12-29）
         const Mo = window.App.CreatorMobile, onPhone = !!(Mo && Mo.isMobile && Mo.isMobile());
         const fitW = (l) => l.length * (onPhone ? 13 : 15) + (onPhone ? 8 : 18);
@@ -320,7 +323,8 @@ App.RulePanel = {
             const labels = btns.map(b => (b.querySelector('.rp-tile-label') || b).textContent.trim());
             // 1つあたりの幅に名前が収まるか（14pxの字・左右の余白）
             const per = (name ? avail - 104 : avail) / Math.max(1, btns.length);
-            const fits = btns.length <= 4 && labels.every(l => fitW(l) <= per);
+            //   rp-sum: 長さのちがう短い言葉は、同じ幅で割らずに合わせた幅で（解説「一緒に・次の画面・なし」）
+            const fits = btns.length <= 4 && (tiles.classList.contains('rp-sum') ? labels.reduce((n, l) => n + fitW(l), 0) <= avail - 128 : labels.every(l => fitW(l) <= per));
             if (fits) { tiles.classList.add('rp-seg'); return; }
             // 収まらない時は、今の値と › の1行。押すと一覧（App.Dialog.choose）から選ぶ
             tiles.classList.add('rp-pick-list');
