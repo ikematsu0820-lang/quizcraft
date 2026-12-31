@@ -894,7 +894,8 @@ App.Design = {
                     <div style="display:flex; gap:var(--ds-g, 6px); align-items:flex-start; margin-top:var(--ds-mt, 8px);">
                         ${miniSelect('影', 'tfx_shadow', FX_SHADOW)}${fxSwatch('影の色', 'tfx_shadowColor', eff.shadowColor)}${fxSwatch('文字の色', 'tfx_fill', eff.fill)}
                     </div>
-                    <div style="display:flex; gap:var(--ds-g, 14px); flex-wrap:wrap; margin-top:var(--ds-mt, 10px);">
+                    ${head('飾りを付ける所')}
+                    <div style="display:flex; gap:var(--ds-g, 14px); flex-wrap:wrap;">
                         ${flag('tfxQ', '問題文')}${flag('tfxC', '選択肢・パネル')}${flag('tfxB', '第◯問')}
                     </div>`,
                 panelColors: `

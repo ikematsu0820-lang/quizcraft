@@ -369,7 +369,7 @@ App.RankPick = {
         const ch = App.Roulette.chain(conf || this.cfg(), q);
         return ch.length ? ch.map(c => c.name).join(' › ') : String(q.correct || '');
     },
-    // 待合室（司会者）の「今回の遊び方」— 競馬は長い文の代わりに札（「持ち点を賭ける」「倍率の上限10倍」「券種は解答者が選ぶ」— 2026-12-29 持ち主 ダービーの点検 10）
+    // 待合室（司会者）の「配点とルール」— 競馬は長い文の代わりに札（「持ち点を賭ける」「倍率の上限10倍」「券種は解答者が選ぶ」— 2026-12-29 持ち主 ダービーの点検 10）
     //   競馬の問題が無いセットは null（今までの文のまま）
     guideChips: function (conf, qs) {
         const c = conf || {};

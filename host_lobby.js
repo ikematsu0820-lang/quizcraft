@@ -2,7 +2,7 @@
  * host_lobby.js — 司会者の「待合室」（第1問を始める前の画面）
  *
  * 始まる前に要るのは「人を集める」ことだけなので、その間は
- *   部屋コード（大きく）・QR・招待リンク・入ってきた参加者・今回の遊び方・戻る
+ *   部屋コード（大きく）・QR・招待リンク・入ってきた参加者・配点とルール・戻る
  * だけを出し、判定ボタン・解答ボード・問題／正解の枠・上の帯は隠す
  * （#host-control-view.hl-before — style_host.css）。
  * テストプレイ（部屋コードが TEST-…）でも同じ画面。ただし部屋コード・招待リンク・QR は出さない（2026-12-21 持ち主の指示）。
@@ -108,7 +108,7 @@ App.HostLobby = {
                 <div class="hl-k">参加者 <b class="hl-count">0</b>人</div>
                 <div class="hl-players"></div>
             </div>
-            ${chips ? `<div class="hl-sec"><div class="hl-k">今回の遊び方</div><div class="hl-rules">${chips.map(t => `<span class="hl-p">${this.esc(t)}</span>`).join('')}</div></div>` : (App.Data.studioQuestions || []).length ? `<div class="hl-sec"><button type="button" class="hl-guide-link"><span>今回の遊び方</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button></div>` : ''}
+            ${chips ? `<div class="hl-sec"><div class="hl-k">${window.App.RuleCard.NAME}</div><div class="hl-rules">${chips.map(t => `<span class="hl-p">${this.esc(t)}</span>`).join('')}</div></div>` : (App.Data.studioQuestions || []).length ? `<div class="hl-sec"><button type="button" class="hl-guide-link"><span>${window.App.RuleCard.NAME}</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button></div>` : ''}
             <div class="hl-sec hl-set"></div>
             <div class="hl-sec hl-place">
                 <div class="hl-k">プレイ環境</div>

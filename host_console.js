@@ -148,7 +148,7 @@ App.HostConsole = {
                 help.type = 'button';
                 help.id = 'hc-help';
                 help.className = 'hc-more hidden';
-                help.setAttribute('aria-label', '配点とルール');
+                help.setAttribute('aria-label', window.App.RuleCard.NAME);
                 help.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8.6a4 4 0 1 1 5.6 3.7c-1.1.5-1.6 1.2-1.6 2.5"/><path d="M12 18.6v.1"/></svg>';
                 tog.parentNode.insertBefore(help, more);
                 help.onclick = () => window.App.RuleCard.open();
@@ -774,18 +774,17 @@ App.HostConsole = {
         const el = document.getElementById('hc-pts');
         if (!el) return;
         const RE = window.App.RuleEngine;
-        const conf = window.App.Data.currentConfig || {};
-        const list = RE && RE.hostChips ? RE.hostChips(conf) : null;
         const S = this.S();
         const step = S && S.currentStepId;
         const ps = Object.entries(window.App.Data.players || {}).filter(([, p]) => p && p.name);
         // 問題の間だけ（待合室・最終結果では出さない）
-        const show = !!(list && ps.length && this.room() && typeof step === 'number' && step >= 1 && step <= 5);
+        const show = !!(ps.length && this.room() && typeof step === 'number' && step >= 1 && step <= 5 && RE.hostChips(window.App.Data.currentConfig));
         el.classList.toggle('hidden', !show);
         if (!show) { el._h = null; return; }
         const auto = this.ptsAuto();
         if (auto !== this._ptsAuto) { this._ptsAuto = auto; if (auto) this._ptsSel = auto; }
         if (!ps.some(([id]) => id === this._ptsSel)) this._ptsSel = auto && ps.some(([id]) => id === auto) ? auto : ps[0][0];
+        const list = window.App.RuleCard.chips(this._ptsSel); // 点は「？」と同じ中身から（今の問題・マス・段・その人の賭けた点）
         const html = `<div class="hc-pts-who">${ps.map(([id, p]) => `<button type="button" data-who="${this.esc(id)}" class="${id === this._ptsSel ? 'on' : ''}">${this.esc(p.name)}</button>`).join('')}</div>`
             + `<div class="hc-pts-val">${list.map(n => `<button type="button" data-d="${n}" class="${n > 0 ? 'up' : 'down'}">${RE.chipText(n)}</button>`).join('')}</div>`;
         if (el._h === html) return;

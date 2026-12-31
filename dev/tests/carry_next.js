@@ -75,7 +75,7 @@ const check = (name, ok, got) => { console.log(`${ok ? 'OK ' : 'NG '} ${name}${o
     await h.evaluate(() => document.querySelector('#host-lobby .hl-set-row[data-k="req"]').click()); await h.waitForTimeout(500);
     await pickDialog('押した順のまま');
     check(`${tag} ほかの人を押した順のままに`, (await conf()).req === 'keep', JSON.stringify(await conf()));
-    // 「今回の遊び方」は、待合室で変えたルールの文で開く・行の間は「モニター」の行と同じ
+    // 「配点とルール」は、待合室で変えたルールの文で開く・行の間は「モニター」の行と同じ
     const guide = async () => { await h.evaluate(() => document.querySelector('#host-lobby .hl-guide-link:not(.hl-mon):not(.hl-set-row)').click()); await h.waitForTimeout(300); const t = await h.evaluate(() => document.querySelector('.rc-box .rc-body').textContent); await pickDialog('閉じる'); return t; };
     const g1 = await guide(); check(`${tag} 遊び方: 答え直しなし`, /誤答者答え直しなし/.test(g1) && !/全員押し直し/.test(g1), g1);
     const gap = await h.evaluate(() => { const g = (a, b) => Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom); const r = document.querySelectorAll('#host-lobby .hl-set-row'); return [g(r[0], r[1]), g(r[1], r[2]), g(document.querySelector('#host-lobby .hl-seg'), document.querySelector('#host-lobby .hl-mon'))]; });

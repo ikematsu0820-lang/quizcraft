@@ -510,24 +510,26 @@ App.RulePanel = {
         const forced = conf.scoreType === 'host';
         const list = RE.hostChips(conf);
         const on = !!list;
-        const txt = (list || []).map(n => RE.chipText(n)).join(' ');
+        // 自分で書いていない札は、その問題やマスの配点に付いてくる（rule_card.js chipPts）— 数でなく「配点と同じ」と薄く出す。消すとここに戻る
+        const own = Array.isArray(conf.hostPts) && conf.hostPts.length > 0;
+        const txt = own || forced ? (list || []).map(n => RE.chipText(n)).join(' ') : '';
         const html = (forced ? '' : this.row('その場の点', this.select('rp-host-on', [{ v: 'off', t: 'なし' }, { v: 'on', t: '札を出す' }], on ? 'on' : 'off')))
-            + (on ? this.row('点の札', `<input type="text" id="rp-host-pts" value="${txt}" inputmode="text" autocomplete="off" style="${this.SEL}">`) : '');
+            + (on ? this.row('点の札', `<input type="text" id="rp-host-pts" value="${txt}" placeholder="配点と同じ" inputmode="text" autocomplete="off" style="${this.SEL}">`) : '');
         const wrap = document.createElement('div');
         wrap.className = 'rp-host-pts';
         wrap.innerHTML = html;
         box.appendChild(wrap);
         const sel = wrap.querySelector('#rp-host-on');
         if (sel) sel.onchange = () => {
-            if (sel.value === 'on') delete conf.hostPts; // 書いていない札は、一律の点の ＋・−（正解の点を変えると付いてくる）
+            if (sel.value === 'on') delete conf.hostPts; // 書いていない札は、配点と同じ
             else conf.hostPts = false;
             this.changed();
         };
         const inp = wrap.querySelector('#rp-host-pts');
         if (inp) inp.onchange = () => {
             const v = RE.parseChips(inp.value);
-            conf.hostPts = v.length ? v : RE.hostChips({ scoreType: 'host', uniformPts: conf.uniformPts });
-            inp.value = conf.hostPts.map(n => RE.chipText(n)).join(' ');
+            if (v.length) conf.hostPts = v; else delete conf.hostPts;
+            inp.value = v.length || forced ? RE.hostChips(conf).map(n => RE.chipText(n)).join(' ') : '';
             this.soft();
         };
     },
@@ -945,8 +947,7 @@ App.RulePanel = {
         box.querySelectorAll('[data-rp="scoreType"]').forEach(b => {
             b.onclick = () => {
                 conf.scoreType = b.dataset.val;
-                // 司会が決める: 札の点がまだ無ければ、今の一律の点の ＋・− から
-                if (conf.scoreType === 'host' && !(Array.isArray(conf.hostPts) && conf.hostPts.length)) conf.hostPts = RE.hostChips({ scoreType: 'host', uniformPts: conf.uniformPts });
+                // 司会が決める: 札は書いてある点、無ければ一律の点の ＋・−（書き込まない — ほかの配点に戻した時に、札だけ前の点で残っていた）
                 // 近い順は、表より下の人は0点から（〇は点が入る人だけ）。早い人ほど高得点とは同じ形式で並ばないので、表を共用する
                 if (conf.scoreType === 'near') conf.rankOtherPts = 0;
                 this.changed();
@@ -1012,7 +1013,6 @@ App.RulePanel = {
                 if (v === cur) return;
                 conf.panelScore = v === 'count' ? 'count' : null;
                 conf.scoreType = v === 'host' ? 'host' : 'uniform';
-                if (v === 'host' && !(Array.isArray(conf.hostPts) && conf.hostPts.length)) conf.hostPts = RE.hostChips({ scoreType: 'host', uniformPts: conf.uniformPts });
                 this.changed();
             };
         });

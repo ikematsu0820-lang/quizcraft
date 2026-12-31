@@ -471,16 +471,17 @@ App.RuleEngine = {
 
     // ---------------------------------------------------------
     // 司会者の点の札（2026-12-28 持ち主「その場で点を与えるを選んでおけば、余計なボタンが出題者画面に出ない」）
-    //   conf.hostPts … 札の点の並び（例 [10, 15, -10]）。無ければ一律の点の ＋・− の札（最初から出す。2026-12-31 持ち主「最初っから普通に入れておいて」）、false は「なし」
+    //   conf.hostPts … 札の点の並び（例 [10, 15, -10]）。無ければ今の問題・マスの配点の ＋・− の2枚（最初から出す。2026-12-31 持ち主「最初っから普通に入れておいて」）、false は「なし」
+    //   auto() … 今の配点の [足す点, 引く点]（rule_card.js chipPts が「？」と同じ中身から出す。出せない時は null → 一律の点）
     //   配点「司会が決める」（scoreType 'host'）は、「なし」でも札を出す
     // ---------------------------------------------------------
-    hostChips: function (conf) {
+    hostChips: function (conf, auto) {
         const c = conf || {};
         if (c.gameType === 'timerace') return null;
         if (Array.isArray(c.hostPts) && c.hostPts.length) return this.cleanChips(c.hostPts);
         if (c.scoreType === 'host' || c.hostPts !== false) {
             const n = Math.max(1, Math.abs(parseInt(c.uniformPts)) || 1);
-            return [n, -n];
+            return (c.scoreType !== 'host' && auto && auto()) || [n, -n];
         }
         return null;
     },
