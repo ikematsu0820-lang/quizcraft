@@ -722,11 +722,12 @@ window.App.Creator = {
                     if (rank > maxR) maxR = rank;
                     this.addSortInput(sortDiv, i, txt, rank || "");
                 });
+                for (let i = data.c.length; i < (this.rankPick === 'bet' && data._heads || 0); i++) this.addSortInput(sortDiv, i); // 書いている途中の空の馬（書く欄を描き直した時）
                 this.nextSortRank = maxR + 1;
                 this.paintSortNext(sortDiv);
             } else {
                 this.nextSortRank = 1;
-                for (let i = 0; i < 4; i++) this.addSortInput(sortDiv, i);
+                for (let i = 0, n = (this.rankPick === 'bet' && data && data._heads) || (window.App.RankPick ? window.App.RankPick.firstRows(this) : 4); i < n; i++) this.addSortInput(sortDiv, i);
             }
 
             // Add-item button + Shuffle option in options panel
@@ -1806,7 +1807,9 @@ window.App.Creator = {
     },
 
     addSortInput: function (parent, index, text = "", rank = "") {
-        if (parent.children.length >= 20) { window.App.Dialog.alert("並べ替え問題の上限は20個までです"); return; }
+        // 競馬は18頭まで（JRAの一番多い頭数 — rank_pick.js HEADS）。前に作った19・20頭の問題はそのまま開く
+        const cap = this.rankPick === 'bet' && index === undefined && window.App.RankPick ? window.App.RankPick.HEADS.max : 20;
+        if (parent.children.length >= cap) { window.App.Dialog.alert(cap < 20 ? `${cap}頭まで` : "並べ替え問題の上限は20個までです"); return; }
         const row = document.createElement('div');
         row.className = 'sort-row';
         row.style.cssText = `
@@ -2384,7 +2387,7 @@ window.App.Creator = {
                 const txt = row.querySelector('.sort-text-input').value.trim();
                 if (txt || this.rowImg(row)) {
                     opts.push(txt);
-                    const label = String.fromCharCode(65 + i);
+                    const label = String.fromCharCode(64 + opts.length); // 空の行は落ちるので、残る行の並びで（前は途中に空の行があると正解が1つずれた 2026-12-31）
                     const rankVal = row.querySelector('.sort-order-input').value;
                     const rank = parseInt(rankVal);
                     if (!rankVal) allRanked = false;
@@ -2502,7 +2505,7 @@ window.App.Creator = {
                 const txt = ((row.querySelector('.sort-text-input') || {}).value || '').trim();
                 if (txt || this.rowImg(row)) {
                     opts.push(txt);
-                    const label = String.fromCharCode(65 + i);
+                    const label = String.fromCharCode(64 + opts.length); // 残る行の並びで（保存と同じ）
                     // 番号を付けていない項目に、前は入力した順を補っていた — 正解の順を入れていないのに、入力した順が黙って正解になった（2026-12-19 持ち主の通し試し）
                     const rank = parseInt((row.querySelector('.sort-order-input') || {}).value) || 0;
                     items.push({ label, rank });
@@ -2512,6 +2515,7 @@ window.App.Creator = {
             if (this.rankPick) {
                 // 順位予想: 番号を付けた候補だけ（付けていない候補は当たりにしない）
                 data.rp = this.rankPick;
+                if (this.rankPick === 'bet') data._heads = document.querySelectorAll('.sort-row').length; // 名前のない馬も含む欄の数（保存はしない）
                 if (this.rankPick === 'bet') { data.bets = (this.rankBets || ['tri']).slice(); if (data.bets.length === 1) data.bet = data.bets[0]; else delete data.bet; }
                 if (this.rpOddsMax != null && this.rankPick === 'rl') data.oddsMax = this.rpOddsMax; else delete data.oddsMax;
                 { const od = App.RankPick && App.RankPick.collectOdds(this); if (od) data.odds = od; else delete data.odds; }

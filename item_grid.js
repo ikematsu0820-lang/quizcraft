@@ -29,11 +29,17 @@ App.ItemGrid = {
         const r = parseInt(d.gridRows) || 0, c = parseInt(d.gridCols) || 0;
         return r > 0 && c > 0 ? { rows: r, cols: c } : { rows: 0, cols: 0 };
     },
+    // 名前つきの「− 数 ＋」1つ。どの形式の書く画面でも使う（class="pbg-size" の中に並べる）。変わったら欄に change が届く。減らすと中身が消える時に確かめるのは使う側
+    countHtml: function (name, id, opt) {
+        return `<span class="pbg-size-f"><span class="pbg-size-k">${name}</span>${window.App.RulePanel.num(id, (opt || {}).value, '', { min: 1, ...opt, cls: 'qc-num' })}</span>`;
+    },
 
     mount: function (C) {
         document.querySelectorAll('#ig-wrap').forEach(el => el.remove());
-        const k = this.kind(C);
         const box = document.getElementById('creator-form-container');
+        // 競馬は縦×横の代わりに頭数（2026-12-31 持ち主）。モニターの列は頭数から決まる（viewer.js）
+        if (box && C && C.currentType === 'sort' && C.rankPick === 'bet') { window.App.RankPick.mountHeads(C, box); return; }
+        const k = this.kind(C);
         if (!k || !box) return;
         const RP = window.App.RulePanel;
         const sz = this.size();

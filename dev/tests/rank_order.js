@@ -48,7 +48,7 @@ const Q = { type: 'sort', rp: 'bet', bets: ['tan', 'wide', 'umaren', 'umatan', '
     await pc.waitForTimeout(400);
     await pc.evaluate(() => { ['tan', 'umatan'].forEach(k => document.querySelector(`#rank-bet-pick [data-bet="${k}"]`).click()); });
     await pc.waitForTimeout(400);
-    const row = () => pc.evaluate(() => [...document.querySelectorAll('#rank-bet-pick .rp-odds-f')].map(l => l.querySelector('span').textContent + l.querySelector('input').value).join(' ') || 'なし');
+    const row = () => pc.evaluate(() => [...document.querySelectorAll('#rank-bet-pick .rp-tk.on')].map(l => l.querySelector('b').textContent + l.querySelector('input').value).join(' ') || 'なし');
     const before = await row();
     await pc.evaluate(() => { const i = document.querySelector('#rank-bet-pick [data-odds="tri"]'); i.value = '50'; i.dispatchEvent(new Event('change')); });
     await pc.waitForTimeout(200);

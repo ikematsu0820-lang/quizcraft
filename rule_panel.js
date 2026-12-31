@@ -49,7 +49,7 @@ App.RulePanel = {
         // 0 に意味がある欄（なし・しない など）は、0 の時は空にして、その意味を欄の中に薄く出す（「0＝なし」と書かない）
         if (o.zero && Number(v) === 0) v = '';
         const ph = o.zero || o.placeholder || '';
-        return `<span class="rp-num"><span class="rp-num-box"><button type="button" class="rp-step" data-step="-1" aria-label="1つ減らす">−</button><input type="number" id="${id}" value="${v}" ${o.min !== undefined ? `min="${o.min}"` : 'min="0"'} ${o.max !== undefined ? `max="${o.max}"` : ''} step="${o.step || 1}" inputmode="${o.step && o.step < 1 ? 'decimal' : 'numeric'}" placeholder="${ph}" ${o.zero ? 'data-zero="1"' : ''}><button type="button" class="rp-step" data-step="1" aria-label="1つ増やす">＋</button></span><span class="rp-num-unit">${unit || ''}</span></span>`;
+        return `<span class="rp-num"><span class="rp-num-box"><button type="button" class="rp-step" data-step="-1" aria-label="1つ減らす">−</button><input type="number" id="${id}"${o.cls ? ` class="${o.cls}"` : ''} value="${v}" ${o.min !== undefined ? `min="${o.min}"` : 'min="0"'} ${o.max !== undefined ? `max="${o.max}"` : ''} step="${o.step || 1}" inputmode="${o.step && o.step < 1 ? 'decimal' : 'numeric'}" placeholder="${ph}" ${o.zero ? 'data-zero="1"' : ''}><button type="button" class="rp-step" data-step="1" aria-label="1つ増やす">＋</button></span><span class="rp-num-unit">${unit || ''}</span></span>`;
     },
     // 順位ごとの点の表（配点「早い人ほど高得点」・「近い順」と、減点「解答順」で同じ形）
     rankTable: function (id, pts, other) {

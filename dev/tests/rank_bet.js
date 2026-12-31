@@ -34,7 +34,7 @@ const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isM
     await p.evaluate(() => { window.App.State.currentShowId = 'S'; window.App.Ui.showView(window.App.Ui.views.selectType); });
     await p.evaluate(() => document.querySelector('#select-type-view .type-select-card[data-type="rank_pick"]').click()); await p.waitForTimeout(800);
     await p.evaluate(() => [...document.querySelectorAll('button')].find(b => b.textContent.trim() === '問題作成' && b.offsetParent)?.click()); await p.waitForTimeout(700);
-    const pick = () => p.evaluate(() => (document.querySelector('#rank-bet-pick .pb-style-lbl')?.textContent || '') + ' ' + [...document.querySelectorAll('#rank-bet-pick button')].map(b => b.textContent + (b.classList.contains('on') ? '*' : '')).join(' '));
+    const pick = () => p.evaluate(() => (document.querySelector('#rank-bet-pick .pb-style-lbl')?.textContent || '') + ' ' + [...document.querySelectorAll('#rank-bet-pick .rp-tk')].map(t => t.querySelector('b').textContent + (t.classList.contains('on') ? '*' : '')).join(' '));
     const tabs = (await FP.list(p)).join(' ');
     const p1 = await pick();
     // ワイドを足して（2つ → 解答者が選ぶ）、順位を外す（ワイドだけ → 決まり）
