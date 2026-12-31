@@ -1,0 +1,30 @@
+ok 音の出口は qc_sfx.js だけ 
+ok 待合室から「音を出す」 
+ok 音が出ない印 off
+ok 止められた音はためない 
+ok 出題中も「音を出す」 
+ok どこを押しても消える 
+ok 押した瞬間に前の音が鳴らない 
+ok 出題中の音は続きから 
+ok 音が出る印 on
+ok 鳴る seQNum 1回 seQNum
+ok 鳴る bgmThinking 
+ok 鳴る seBuzz 1回 seBuzz
+ok 鳴る seFlip 3回 seResult,seFlip,seFlip
+ok 鳴る seCorrect 1回 seCorrect
+ok 鳴る seWrong 1回 seWrong
+ok 鳴る seTick 1回 seTick
+ok 鳴る seTimeUp 2回 seTick,seTimeUp
+ok 鳴る seResult 2回 seResult,seFlip
+ok 鳴る seDrumroll 1回 seDrumroll
+ok 鳴る seFanfare 1回 seFanfare
+ok モニターの効果音オフ 0
+ok 小さなモニターに「音を出す」は出ない 
+ok 小さなモニターは印を書かない 
+ok モニターが無い: 鳴る 
+ok 止められたモニターだけ: 鳴る 
+ok 音の出るモニターが開いた: 黙る true→false
+ok モニターを閉じた: また鳴る 
+ok スマホのみ: 鳴らない 
+ok 解答者のスマホの上のモニター: 鳴らない 
+sound gate ok
