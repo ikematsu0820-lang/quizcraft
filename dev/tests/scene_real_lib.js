@@ -61,7 +61,9 @@ exports.NAMES = ['さくら', 'けんた', 'みさき', 'ゆうた'];
 exports.pick = async (p, card) => {
   await p.evaluate((t) => { App.State.currentShowId = 'S'; App.Ui.showView(App.Ui.views.selectType); document.querySelector(`#select-type-view .type-select-card[data-type="${t}"]`).click(); }, card);
   await p.waitForTimeout(700);
-  return p.evaluate(() => JSON.parse(JSON.stringify({ conf: App.Data.currentConfig || {}, design: App.Data.currentDesign || {} })));
+  await p.evaluate(() => document.querySelector('#ps-overlay .ps-go')?.click());
+  await p.waitForTimeout(500);
+  return p.evaluate(() => JSON.parse(JSON.stringify({ conf: App.Data.currentConfig || {}, look: App.CreatorMobile.dress({}, null) })));
 };
 
 // 本物の司会者の画面とモニターを枠で開き、1問を最後まで進める。shot(名前) … 場面が変わるたびに呼ぶ
@@ -79,7 +81,9 @@ exports.run = async (p, conf, qs, title, shot, max = 40) => {
   }, [conf, qs, title, exports.NAMES]);
   for (let k = 0; k < 60; k++) { await p.waitForTimeout(150); if (await p.evaluate(() => { const r = (__sm.store.root.rooms || {})['TEST-S1']; const W = document.querySelector('#sm-real .h').contentWindow; return !!(r && r.status && W.App && (W.App.Data.studioQuestions || []).length); })) break; }
   await p.evaluate(() => {
-    __sm.names.forEach((name, i) => __sm.db.ref(`rooms/TEST-S1/players/s${i + 1}`).set({ name, joinedAt: i + 1, isAlive: true, periodScore: 0, totalScore: 0, periodTime: 0 }));
+    __sm.names.forEach((name, i) => __sm.db.ref(`rooms/TEST-S1/players/s${i + 1}`).set({ name, joinedAt: i + 1, isAlive: true, periodScore: [3, 1, 2, 0][i], totalScore: [3, 1, 2, 0][i], periodTime: 0 }));
+    __sm.ev = [];
+    __sm.db.ref('rooms/TEST-S1/status').on('value', () => { const r = __sm.store.root.rooms['TEST-S1']; if (r && r.status) __sm.ev.push(JSON.stringify({ status: r.status, players: r.players || {} })); });
     document.querySelector('#sm-real .m').src = `${location.pathname}?local=1&embed=1&vcode=TEST-S1`;
   });
   await p.waitForTimeout(1800);
@@ -103,7 +107,7 @@ exports.run = async (p, conf, qs, title, shot, max = 40) => {
       if (D.getElementById('turn-order-setup') && !S.isTurnOrderConfirmed) { S.turnOrder = Object.keys(ps); S.isTurnOrderConfirmed = true; D.getElementById('turn-order-setup').remove(); }
       const label = (D.getElementById('btn-phase-main') || {}).textContent || '';
       if (/^(次の問題へ|最終結果へ|次のセットへ)$/.test(label)) return 'end';
-      const ansOf = App.MonitorStage.answersFor(q);
+      const ansOf = App.MonitorStage.answersFor(q, conf);
       const buzz = () => { put('players/s1/buzzTime', { '.sv': 'timestamp' }); put('players/s1/buzzPressAt', { '.sv': 'timestamp' }); return 'buzz'; };
       if (W.App.Territory && W.App.Territory.isOn(conf) && st.tp && st.step === 'answering') {
         const T = W.App.Territory, t = T.tp;
@@ -129,7 +133,7 @@ exports.run = async (p, conf, qs, title, shot, max = 40) => {
       if (['reveal_q', 'answering'].includes(st.step)) {
         if (/^assoc/.test(q.type)) { const n = q.c.findIndex((_, i) => !(S.revealedMultiIndices || {})[i]); if (n >= 0) { S.toggleMultiAnswer(n); return `hint${n + 1}`; } }
         if (conf.mode === 'normal' || !conf.mode) {
-          if (!__sm.ans) { __sm.ans = 1; const smp = App.MonitorStage.players(q); Object.keys(smp).forEach(k => __sm.db.ref(`rooms/TEST-S1/players/${k}`).update({ lastAnswer: smp[k].lastAnswer ?? '不明', rpBet: smp[k].rpBet || null, answeredAt: { '.sv': 'timestamp' } })); return 'answer'; }
+          if (!__sm.ans) { __sm.ans = 1; const smp = App.MonitorStage.players(q, conf); Object.keys(smp).forEach(k => __sm.db.ref(`rooms/TEST-S1/players/${k}`).update({ lastAnswer: smp[k].lastAnswer ?? '不明', rpBet: smp[k].rpBet || null, answeredAt: { '.sv': 'timestamp' } })); return 'answer'; }
           return main();
         }
         const J = D.getElementById('hc-judge');
@@ -150,8 +154,10 @@ exports.run = async (p, conf, qs, title, shot, max = 40) => {
     });
     if (log.length) (log[log.length - 1].acts = log[log.length - 1].acts || []).push(act);
     if (act === 'end') break;
-    await p.waitForTimeout(700);
+    await p.waitForTimeout(/^pick/.test(act) ? 1900 : 700); // カードのドボンは、最後の1枚のあと自動で正解へ進む（1.2秒）
   }
+  // 途中で変わった状態も全部（1.2秒で次へ進む段も見落とさない）
+  log.events = (await p.evaluate(() => __sm.ev)).filter((x, i, l) => x !== l[i - 1]).map(x => JSON.parse(x));
   await p.evaluate(() => { document.getElementById('sm-real')?.remove(); delete window.__trialStore; });
   return log;
 };

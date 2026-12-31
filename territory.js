@@ -103,8 +103,8 @@ App.Territory = {
     S: function () { return window.App.Studio; },
     room: function () { return App.State.currentRoomId; },
     tp: null,
-    mode: function () {
-        const m = (App.Data.currentConfig || {}).mode;
+    mode: function (conf) {
+        const m = (conf || App.Data.currentConfig || {}).mode;
         return m === 'turn' || m === 'nominate' ? m : 'buzz';
     },
     ansText: function (q) {
@@ -112,24 +112,39 @@ App.Territory = {
         return Array.isArray(c) ? c.filter(Boolean).join('・') : String(c ?? '');
     },
 
+    // 始まる前の盤（司会者の画面とプレビューが同じ物を使う — scenes.js territoryScenes）
+    //   マスと問題を結ぶ（q.tpCell）。決まっていない問題は空いているマスへ
+    newBoard: function (qs, conf) {
+        const { rows, cols } = this.size(conf), n = rows * cols, used = new Set();
+        qs.forEach(q => { const c = parseInt(q.tpCell); if (!isNaN(c) && c >= 0 && c < n && !used.has(c)) used.add(c); else q.tpCell = null; });
+        qs.forEach(q => { if (q.tpCell === null || q.tpCell === undefined) { let c = 0; while (c < n && used.has(c)) c++; if (c < n) { q.tpCell = c; used.add(c); } } });
+        const labels = Array(n).fill('');
+        qs.forEach(q => { if (q.tpCell !== null && q.tpCell !== undefined) labels[q.tpCell] = String(q.q || ''); });
+        return {
+            rows, cols, cells: Array(n).fill(''), qcells: Array.from({ length: n }, (_, i) => used.has(i)), labels,
+            colors: {}, phase: '', picking: '', cur: -1, show: false, last: null, seq: 0, round: 0, order: [], pi: 0,
+            mode: this.mode(conf), prompt: String((conf || {}).tpPrompt || ''),
+        };
+    },
+    answersOf: function (qs, t) {
+        const out = Array(t.cells.length).fill('');
+        qs.forEach(q => { if (q.tpCell !== null && q.tpCell !== undefined) out[q.tpCell] = this.ansText(q); });
+        return out;
+    },
+    // 部屋へ書く中身
+    payload: function (t) {
+        return {
+            rows: t.rows, cols: t.cols, cells: t.cells.map(v => v || ''), qcells: t.qcells || null, labels: t.labels.map(v => v || ''),
+            cur: t.cur ?? -1, colors: t.colors, picking: t.picking || '', phase: t.phase || '', mode: t.mode, prompt: t.prompt || '',
+            show: !!t.show, last: t.last || null, seq: t.seq || 0, round: t.round || 0,
+        };
+    },
+
     initBoard: function () {
         const conf = App.Data.currentConfig;
         if (!this.isOn(conf) || !this.room()) { this.tp = null; return; }
-        const { rows, cols } = this.size(conf);
-        const n = rows * cols;
-        // マスと問題を結ぶ（q.tpCell）。決まっていない問題は空いているマスへ
-        const qs = App.Data.studioQuestions || [];
-        const used = new Set();
-        qs.forEach(q => { const c = parseInt(q.tpCell); if (!isNaN(c) && c >= 0 && c < n && !used.has(c)) used.add(c); else q.tpCell = null; });
-        qs.forEach(q => { if (q.tpCell === null || q.tpCell === undefined) { let c = 0; while (c < n && used.has(c)) c++; if (c < n) { q.tpCell = c; used.add(c); } } });
-        const labels = Array(n).fill(''), answers = Array(n).fill('');
-        qs.forEach(q => { if (q.tpCell !== null && q.tpCell !== undefined) { labels[q.tpCell] = String(q.q || ''); answers[q.tpCell] = this.ansText(q); } });
-        this.answers = answers;
-        this.tp = {
-            rows, cols, cells: Array(n).fill(''), qcells: Array.from({ length: n }, (_, i) => used.has(i)), labels,
-            colors: {}, phase: '', picking: '', cur: -1, show: false, last: null, seq: 0, round: 0, order: [], pi: 0,
-            mode: this.mode(), prompt: String(conf.tpPrompt || ''),
-        };
+        this.tp = this.newBoard(App.Data.studioQuestions || [], conf);
+        this.answers = this.answersOf(App.Data.studioQuestions || [], this.tp);
         this.started = false;
         this.push();
     },
@@ -155,12 +170,7 @@ App.Territory = {
     },
     push: function () {
         if (!this.tp || !this.room()) return;
-        const t = this.tp;
-        window.db.ref(`rooms/${this.room()}/status/tp`).set({
-            rows: t.rows, cols: t.cols, cells: t.cells.map(v => v || ''), qcells: t.qcells || null, labels: t.labels.map(v => v || ''),
-            cur: t.cur ?? -1, colors: t.colors, picking: t.picking || '', phase: t.phase || '', mode: t.mode, prompt: t.prompt || '',
-            show: !!t.show, last: t.last || null, seq: t.seq || 0, round: t.round || 0,
-        });
+        window.db.ref(`rooms/${this.room()}/status/tp`).set(this.payload(this.tp));
     },
     statusUpdate: function (obj) {
         if (this.room()) window.db.ref(`rooms/${this.room()}/status`).update(obj);

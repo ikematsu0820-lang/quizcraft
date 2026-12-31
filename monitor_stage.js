@@ -6,7 +6,7 @@
  * ここでは本番のモニターのページ（index.html?vcode=…）を枠の中に開き、端末の中だけのデータベース
  *   （local_db.js）に、司会者が書くのと同じ設定・問題・進行の状態を入れて描かせる。描く所は1つだけ。
  *   MonitorStage.show(枠, { questions, idx, conf, scene, title })
- *     scene … title / bridge / question / result / answer
+ *     scene … App.Scenes.list の印（場面の順番・名前・中身の元は scenes.js。ここには書かない）。無い印は 'question'
  *   音は鳴らさない（embed=1）。通信・保存はしない。
  * =======================================================*/
 window.App = window.App || {};
@@ -14,18 +14,30 @@ window.App = window.App || {};
 App.MonitorStage = {
     W: 1280, H: 720,
     _n: 0,
-    SCENES: [['title', 'タイトル'], ['bridge', '第○問'], ['question', '問題'], ['result', '解答'], ['answer', '正解']],
 
     // 見本の解答者（解答・正解の場面と、得点の一覧に出す）
     NAMES: ['さくら', 'けんた', 'みさき', 'ゆうた'],
-    players: function (q) {
-        const answers = this.answersFor(q);
-        const out = {};
-        const buy = this.betsFor(q);
+    //   phase … 'wait' まだ答えていない／'answered' 答えたが判定の前／'judged' 判定の後。一斉でない時に答えるのは1人目だけ
+    players: function (q, conf = {}, phase = 'judged') {
+        const all = !conf.mode || conf.mode === 'normal', dout = !all && App.Scenes.isDout(q);
+        const answers = this.answersFor(q, conf), buy = this.betsFor(q);
+        const safe = dout ? (q.c || []).length - [].concat(q.correct).length : 0;
+        const out = {}, rows = [];
         this.NAMES.forEach((name, i) => {
-            const win = i % 2 === 0;
-            out[`s${i + 1}`] = { name, joinedAt: i + 1, isAlive: true, periodScore: [3, 1, 2, 0][i], totalScore: [3, 1, 2, 0][i], lastAnswer: answers[i], lastResult: win ? 'win' : 'lose', ...buy(i, win) };
+            const score = [3, 1, 2, 0][i], win = all ? i % 2 === 0 : dout ? i < safe : i === 0;
+            const p = out[`s${i + 1}`] = { name, joinedAt: i + 1, isAlive: true, periodScore: score, totalScore: score };
+            if (phase === 'wait' || !(all || win)) return;
+            Object.assign(p, { lastAnswer: answers[i], ...buy(i, win) });
+            if (phase === 'judged') rows.push({ p, win });
         });
+        // 判定と点の決まりは本番と同じ物（順位予想は rank_pick.js、ほかは rule_engine.js）
+        const R = App.RankPick, RE = App.RuleEngine, rp = !!(q && q.rp && R);
+        if (rp) { const l = rows.map(({ p }) => ({ p, r: R.score(conf, q, p.lastAnswer, null, p.rpBet) })); R.settle(conf, q, l); l.forEach((x, i) => { rows[i].pts = x.r.pts; rows[i].win = x.r.win; }); }
+        else rows.filter(x => x.win).forEach((x, i) => { x.pts = RE.correctPoints(conf, q, { rank: i, ms: 3000 + i * 1000, streak: 1, bet: 1, pos: 0, hint: (q.c || []).length, nearRank: i, nearDiff: 0, exact: true }); });
+        rows.forEach(({ p, win, pts = 0 }) => Object.assign(p, {
+            lastResult: win ? 'win' : 'lose', lastGain: pts > 0 ? pts : null, lastLoss: pts < 0 ? -pts : null,
+            periodScore: p.periodScore + pts, totalScore: p.totalScore + pts,
+        }));
         return out;
     },
     // 競馬: 見本の人も本番と同じく、券種とその数だけの候補（2026-12-31 持ち主。前は券種なしで候補を全部選んでいた）
@@ -48,8 +60,14 @@ App.MonitorStage = {
         };
     },
     // 正解・外れを交互に
-    answersFor: function (q) {
+    answersFor: function (q, conf) {
         const t = String((q && q.type) || '');
+        if (q && q.rp === 'rl' && App.Roulette) { // ルーレット: 張った所（'段:まとまり'）。当たりは細かい段と大きい段で1人ずつ
+            const R = App.Roulette, b = R.board(conf || {}), all = [];
+            b.tiers.forEach((tier, k) => tier.groups.forEach(g => all.push(`${k}:${g.name}`)));
+            const hit = all.filter(a => R.isCorrect(conf || {}, q, a)), miss = all.filter(a => !hit.includes(a));
+            return [hit[0], miss[0], hit[hit.length - 1], miss[miss.length - 1]].map(a => a ?? '');
+        }
         if (t === 'choice') {
             const n = (q.c || []).length || 1;
             const ok = Number(Array.isArray(q.correct) ? q.correct[0] : (q.correctIndex !== undefined ? q.correctIndex : q.correct)) || 0;
@@ -63,60 +81,6 @@ App.MonitorStage = {
         const n = Number(ok);
         if (ok && !isNaN(n)) return [ok, String(n + 24), ok, String(Math.max(0, n - 76))];
         return [ok, '不明', ok, '不明'];
-    },
-
-    // 司会者が rooms/{id}/status に書く物と同じ形（host_studio.js setStep・pushNumGame、panel_board.js pbPush、territory.js push）
-    statusFor: function (scene, q, conf, idx, title, players) {
-        const base = { qIndex: idx, programTitle: title };
-        if (scene === 'title') return { ...base, step: 'standby' };
-        if (scene === 'bridge') return { ...base, step: 'reveal_q_num', qNumLabel: q.qNumText || `第${App.RuleEngine.qNo(idx, conf.qNumBase)}問` };
-        const open = scene === 'answer';
-        const PB = App.PanelBoard;
-        if (PB && PB.is(q)) {
-            const board = PB.isBoard(q);
-            const first = q.panelQ && scene === 'question' ? q.panels.findIndex(p => !p.blank && PB.faceOf(q, p).pq) : -1;
-            const line = parseInt(conf.panelLine !== undefined && conf.panelLine !== null ? conf.panelLine : q.panelLine) || 0;
-            return { ...base, step: 'panelboard', pb: {
-                theme: q.q || '', seq: 0, sel: first >= 0 ? first : null, finished: open, revealAll: open,
-                selQ: first >= 0 ? PB.faceOf(q, q.panels[first]).pq : null,
-                board: board || null, say: (!board && q.panelSay) || null, panelQ: q.panelQ || null,
-                imgFront: (!board && conf.panelImgFront) || null,
-                selImg: first >= 0 && q.panels[first].img ? true : null,
-                lineCols: !board && (line || conf.panelFlip || PB.gridCols(q.design || {})) ? PB.lineCols(q.design || {}, q.panels.length) : null,
-                panels: q.panels.map(p => (p.blank ? { blank: true, r: 'closed' } : { label: PB.faceOf(q, p).label, pts: p.pts ?? null, r: null, answer: open ? p.answer : null })),
-            } };
-        }
-        if (q.type === 'numgame') {
-            const items = q.items || [];
-            return { ...base, step: 'numgame', ng: {
-                rule: q.ngRule, target: q.target, unit: q.unit, theme: q.q || '', items: items.map(it => it.name || ''), order: [], names: {}, totals: {},
-                values: open ? Object.fromEntries(items.map((it, i) => [i, it.value])) : {}, used: open ? items.map((_, i) => i) : [],
-            } };
-        }
-        if (scene === 'question') {
-            // 連想はヒントを全部開いた形で（本番は1つずつ開く。いちばん場所を取る時を見る）
-            const hints = /^assoc/.test(q.type || '') ? Object.fromEntries((q.c || []).map((_, i) => [i, true])) : null;
-            return { ...base, step: conf.mode === 'buzz' ? 'answering' : 'reveal_q', revealedMulti: hints };
-        }
-        const wins = Object.values(players).filter(p => p.lastResult === 'win').map(p => p.name);
-        const wall = conf.mode === 'normal' || !conf.mode;
-        if (scene === 'result') {
-            return wall ? { ...base, step: 'reveal_player', wallQ: idx } : { ...base, step: 'reveal_player', resultShowWinners: true, resultWinners: wins.slice(0, 1) };
-        }
-        const V = App.Viewer;
-        return { ...base, step: 'reveal_correct', correct: (V && V.getAnswerString && V.getAnswerString(q)) || '', commentary: q.commentary || '',
-            wallQ: wall ? idx : null, revealWinners: wall ? null : wins.slice(0, 1),
-            revealedMulti: /^assoc/.test(q.type || '') ? Object.fromEntries((q.c || []).map((_, i) => [i, true])) : null };
-    },
-
-    // 陣取り: 盤面全体で1問（territory.js initBoard・push と同じ形）
-    territoryFor: function (questions, conf) {
-        const T = App.Territory;
-        const { rows, cols } = T.size(conf);
-        const n = rows * cols, labels = Array(n).fill(''), qcells = Array(n).fill(false);
-        questions.forEach(q => { const c = parseInt(q.tpCell); if (c >= 0 && c < n) { labels[c] = String(q.q || ''); qcells[c] = true; } });
-        const mode = conf.mode === 'turn' || conf.mode === 'nominate' ? conf.mode : 'buzz';
-        return { rows, cols, cells: Array(n).fill(''), qcells, labels, cur: -1, colors: {}, picking: '', phase: 'open', mode, prompt: String(conf.tpPrompt || ''), show: true, last: null, seq: 0, round: 0 };
     },
 
     // 司会者が部屋へ送る前にする支度（host_studio.js setupPeriod・syncRoomQuestions と同じ）
@@ -165,10 +129,16 @@ App.MonitorStage = {
     },
     // 今書いている問題を、その場面で（右上の小さなモニター・デザインの場面）
     showCurrent: function (host, scene) {
-        let src;
-        try { src = this.source(); } catch (e) { console.warn('monitor stage', e); return; }
-        if (!src.questions[src.at]) { src.questions[src.at] = App.CreatorMobile.previewQuestion(); }
-        this.show(host, { ...src, idx: src.at, scene });
+        const src = this.sourceNow();
+        if (src) this.show(host, { ...src, idx: src.at, scene });
+    },
+    // source に、まだ何も書いていない次の問題も足した物（作る画面の用意ができていなければ null）
+    sourceNow: function () {
+        try {
+            const src = this.source();
+            if (!src.questions[src.at]) src.questions[src.at] = App.CreatorMobile.previewQuestion();
+            return src;
+        } catch (e) { console.warn('monitor stage', e); return null; }
     },
 
     show: function (host, o) {
@@ -181,36 +151,45 @@ App.MonitorStage = {
         const list = o.questions.map((q, i) => (i === idx || terr ? this.prepare(q, conf) : { type: 'free_oral', q: '' }));
         if (o.scene === 'title') list[0] = this.prepare(o.questions[0], conf);
         const packed = App.SetImages.pack(JSON.parse(JSON.stringify(list)));
-        const q = packed.questions[idx] || {};
-        const players = this.players(q);
-        const status = this.statusFor(o.scene || 'question', q, conf, idx, o.title || '', players);
-        if (terr && ['question', 'result', 'answer'].includes(o.scene)) { status.step = 'answering'; status.tp = this.territoryFor(packed.questions, conf); }
-        const room = JSON.parse(JSON.stringify({ config: conf, images: packed.images, questions: packed.questions, players: /^(title|bridge|question)$/.test(o.scene) && !status.wallQ ? this.waiting(players) : players, status }));
+        const scenes = this.list(packed.questions[idx] || {}, conf, idx, terr ? packed.questions : o.questions, o.title || '');
+        const at = scenes.find(x => x.k === o.scene) || scenes.find(x => x.k === 'question');
+        const room = JSON.parse(JSON.stringify({ config: conf, images: packed.images, questions: packed.questions, players: this.players(packed.questions[idx] || {}, conf, at.ps), status: at.status() }));
         const key = JSON.stringify(room);
         const s = this.ensure(host, o.role);
         if (s.key === key) return;
         s.key = key;
         this.put(s, room);
     },
-    // まだ答えていない時の解答者（得点だけ）
-    waiting: function (players) {
-        return Object.fromEntries(Object.entries(players).map(([k, p]) => [k, { ...p, lastAnswer: null, lastResult: null }]));
+    // その問題の場面（順番・名前・中身は scenes.js）
+    list: function (q, conf, i, qs, title) {
+        const c = { ...conf, mode: conf.mode || 'normal' };
+        return App.Scenes.list({ q, conf: c, i, qs, title, players: (phase) => this.players(q, c, phase) });
+    },
+    // 項目に出す場面 [{ k, t }]（src … source() の形）
+    scenes: function (src, idx) {
+        const q = src.questions[idx];
+        return this.list(this.prepare(q, src.conf || {}) || {}, src.conf || {}, idx, src.questions, src.title);
     },
 
     put: function (s, room) {
         const at = s.db.ref(`rooms/${s.id}`);
         // 進行の状態が変わった時に描くので、問題などを先に入れてから書く
         const up = { config: room.config, images: room.images.length ? room.images : null, questions: room.questions, players: room.players };
-        if (s.role === 'player') { // 参加している「あなた」は残す（正解・外れは見本の1人目と同じ — 正解した時の画面）
+        s.room = room;
+        let status = room.status;
+        if (s.role === 'player') { // 参加している「あなた」は残す。見本の1人目が「あなた」（番が来た時・正解した時の画面）
             delete up.players;
             const now = ((s.store.root.rooms || {})[s.id] || {}).players || {};
             const me = Object.keys(now).find(k => now[k] && now[k].name === 'あなた');
             const like = room.players.s1;
-            if (me) at.child(`players/${me}`).update({ lastAnswer: like.lastAnswer ?? null, rpBet: like.rpBet ?? null, lastResult: like.lastResult ?? null, periodScore: 0 });
+            if (me) {
+                at.child(`players/${me}`).update(Object.fromEntries(['lastAnswer', 'rpBet', 'lastResult', 'lastGain', 'lastLoss', 'periodScore', 'totalScore'].map(k => [k, like[k] ?? null])));
+                status = JSON.parse(JSON.stringify(status).split('"s1"').join(JSON.stringify(me)).split(JSON.stringify(like.name)).join('"あなた"'));
+            }
         }
         at.update(up);
         clearTimeout(s.t);
-        s.t = setTimeout(() => at.child('status').set({ ...room.status, previewSeq: ++s.seq }), 0);
+        s.t = setTimeout(() => at.child('status').set({ ...status, previewSeq: ++s.seq }), 0);
     },
 
     ensure: function (host, role) {
@@ -240,6 +219,8 @@ App.MonitorStage = {
         s.ro.observe(host);
         fit();
         if (role === 'player') {
+            // 参加し終わったら、今の場面をその人の画面に
+            s.db.ref(`rooms/${id}/players`).on('child_added', (x) => { if ((x.val() || {}).name === 'あなた' && s.room) this.put(s, s.room); });
             // 解答者の画面は音を鳴らさない・全画面にしない（枠の中）
             frame.addEventListener('load', () => { try { frame.contentWindow.HTMLMediaElement.prototype.play = () => Promise.resolve(); } catch (e) { /* noop */ } });
             setTimeout(() => { if (frame.isConnected) frame.src = `${location.pathname}?local=1&store=${key}&mute=1&room=${id}&autoName=${encodeURIComponent('あなた')}`; }, 50);
@@ -313,7 +294,7 @@ App.Preview = {
             </div>
             <div class="pv-mid"><div class="pv-stage pv-monitor"></div><div class="pv-stage pv-player"></div></div>
             <div class="pv-lay" hidden><button type="button" data-lay="">今の配置</button><button type="button" data-lay="new">新しい配置</button></div>
-            <div class="pv-scenes">${App.MonitorStage.SCENES.map(([k, t]) => `<button type="button" data-scene="${k}">${t}</button>`).join('')}</div>
+            <div class="pv-scenes"></div>
             <div class="pv-qs"></div>
             <div class="pv-check" aria-hidden="true"></div>`;
         window.App.Sheet.show(ov, () => this.close(), { full: true });
@@ -323,7 +304,6 @@ App.Preview = {
         ov.querySelector('.pv-play').onclick = () => { const q = this.shown()[this.at]; this.close(); App.Trial.open(q); };
         ov.querySelectorAll('[data-lay]').forEach(b => { b.onclick = () => { this.lay = b.dataset.lay; this.draw(); }; });
         ov.querySelectorAll('[data-role]').forEach(b => { b.onclick = () => { this.role = b.dataset.role; this.draw(); }; });
-        ov.querySelectorAll('[data-scene]').forEach(b => { b.onclick = () => { this.scene = b.dataset.scene; this.draw(); }; });
         const terr = App.Territory && App.Territory.isOn(this.src.conf); // 陣取りは盤面全体で1問
         const box = ov.querySelector('.pv-qs');
         box.innerHTML = terr ? '' : this.src.questions.map((q, i) => `<button type="button" data-q="${i}" aria-label="Q${i + 1}">${i + 1}</button>`).join('');
@@ -362,7 +342,7 @@ App.Preview = {
         const player = this.role === 'player';
         ov.classList.toggle('pv-is-player', player);
         ov.querySelectorAll('[data-role]').forEach(b => b.classList.toggle('on', b.dataset.role === this.role));
-        ov.querySelectorAll('[data-scene]').forEach(b => b.classList.toggle('on', b.dataset.scene === this.scene));
+        this.drawScenes(ov.querySelector('.pv-scenes'));
         ov.querySelector('.pv-lay').hidden = player || !App.StageBoxes.can(this.src.questions[this.at]);
         ov.querySelectorAll('[data-lay]').forEach(b => b.classList.toggle('on', b.dataset.lay === this.lay));
         ov.querySelectorAll('[data-q]').forEach(b => {
@@ -371,6 +351,14 @@ App.Preview = {
         });
         ov.querySelector('.pv-qs .on')?.scrollIntoView({ block: 'nearest', inline: 'center' });
         App.MonitorStage.show(ov.querySelector(player ? '.pv-player' : '.pv-monitor'), { ...this.src, questions: this.shown(), idx: this.at, scene: this.scene, role: player ? 'player' : undefined });
+    },
+    // 下の項目: 今の問題で本番に映る場面だけを、遊ぶ順に（問題ごとに違う）
+    drawScenes: function (box) {
+        const l = App.MonitorStage.scenes({ ...this.src, questions: this.shown() }, this.at);
+        if (!l.some(x => x.k === this.scene)) this.scene = 'question';
+        box.innerHTML = l.map(x => `<button type="button" data-scene="${x.k}" class="${x.k === this.scene ? 'on' : ''}">${x.t}</button>`).join('');
+        box.querySelectorAll('[data-scene]').forEach(b => { b.onclick = () => { this.scene = b.dataset.scene; this.draw(); }; });
+        box.querySelector('.on').scrollIntoView({ block: 'nearest', inline: 'nearest' });
     },
     // 全部の問題の「問題」と「正解」を見えない所で描いて、文字が切れていないか確かめる
     check: async function () {
@@ -384,7 +372,9 @@ App.Preview = {
         for (let i = 0; i < n; i++) {
             if (!live()) return;
             state.textContent = `文字の確認 ${i + 1} / ${n}`;
-            for (const scene of ['question', 'answer']) {
+            // 文字がいちばん多い2つ: 書いた問題と、最後に開く答え
+            const last = App.MonitorStage.scenes(this.src, i).filter(x => /^(answer|rest)$/.test(x.k)).slice(-1).map(x => x.k);
+            for (const scene of ['question', ...last]) {
                 App.MonitorStage.show(host, { ...this.src, idx: i, scene });
                 if (!i && scene === 'question') await this.ready(host);
                 await wait(1500);
