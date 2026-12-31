@@ -1,0 +1,19 @@
+ERR 390 Failed to execute 'observe' on 'MutationObserver': parameter 1 is not of type 'Node'.
+node:internal/process/promises:391
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.evaluate: TypeError: Cannot set properties of undefined (setting 'currentShowId')
+    at eval (eval at evaluate (:311:30), <anonymous>:1:101)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+    at start (/home/runner/work/quizcraft/quizcraft/dev/tests/panel_open.js:22:13)
+    at async /home/runner/work/quizcraft/quizcraft/dev/tests/panel_open.js:39:15 {
+  log: []
+}
+
+Node.js v20.20.2
+
+real	0m1.719s
+user	0m0.527s
+sys	0m0.063s
