@@ -18,11 +18,12 @@ const who = (p) => p.evaluate(() => { const S = App.Studio; return `${S._pb ? S.
       await p.mouse.click(...at); await p.waitForTimeout(230); log.push(await who(p));
       if (!first && await p.evaluate(() => App.Studio.currentStepId === 2 && !document.getElementById('hc-judge').classList.contains('hidden'))) { first = await who(p); dim = await p.evaluate(() => getComputedStyle(document.querySelector('.hc-judge-btns')).opacity); await p.screenshot({ path: `${OUT}/judge-early-${W}-${name}.png` }); }
     }
-    if (await p.isVisible('.qd-ov')) { await p.keyboard.press('Escape'); await p.waitForTimeout(500); } // 進行ボタンの「正解を表示しますか？」は、やめる
+    await p.waitForTimeout(500); if (await p.isVisible('.qd-ov .qd-cancel')) { await p.click('.qd-ov .qd-cancel'); await p.waitForTimeout(500); } // 進行ボタンの「正解を表示しますか？」は、やめる
     if (first !== await who(p) || !/ 2$/.test(first || '')) ng.push(`続けて押したら変わった ${first} → ${await who(p)}（${log.join('・')}）`);
     if (Number(dim) > 0.5) ng.push(`受けない間が薄くない ${dim}`);
     await p.waitForTimeout(900);
     if (await p.evaluate(() => getComputedStyle(document.querySelector('.hc-judge-btns')).opacity) !== '1') ng.push('薄いまま');
+    if (await p.isVisible('.qd-ov')) { ng.push(`窓が残った「${await p.innerText('.qd-ov')}」`); await p.screenshot({ path: `${OUT}/judge-early-ov-${name}.png` }); return ng.map(x => `NG ${W} ${name}: ${x}`); }
     await p.click('.hc-judge-ng'); await p.waitForTimeout(100); await p.click('.hc-judge-ng'); await p.waitForTimeout(700); // 2度押しは1人分だけ
     const judged = await who(p);
     if (judged === first) ng.push('待っても効かない');
