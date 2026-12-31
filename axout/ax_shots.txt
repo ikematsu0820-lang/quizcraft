@@ -1,0 +1,10 @@
+390 num_group out 見える=false 「超えたらなし失格なし失格」 ["out",null,null]
+390 choice most 見える=false 「複数正解全部で正解正解の数で競う全部で正解正解の数で競う」 [null,true,null]
+390 free 2 見える=true 「相手に点−＋回の誤答」 [null,null,2]
+1280 num_group out 見える=false 「超えたらなし失格なし失格」 ["out",null,null]
+1280 choice most 見える=false 「複数正解全部で正解正解の数で競う正解の数で競う」 [null,true,null]
+1280 free 2 見える=false 「相手に点−回の誤答＋」 [null,null,2]
+
+real	0m53.168s
+user	0m3.321s
+sys	0m1.243s
