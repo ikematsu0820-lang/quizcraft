@@ -24,9 +24,9 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await p.evaluate((room) => window.__fakeDb.ref(`rooms/${room}/players/p1`).set({ name: 'たろう', periodScore: 3, isAlive: true }), room);
   for (let i = 0; i < 4; i++) { const s = await p.evaluate(() => window.App.Studio.currentStepId); if (s === 2) break; await p.evaluate(() => document.getElementById('console-btn-phase-main').click()); await p.waitForTimeout(500); }
   await p.screenshot({ path: path.join(__dirname, 'out', 'switch-set.png') }); console.log('switch button visible:', await p.evaluate(() => { const b = document.getElementById('hc-switch'); return !!b && !b.classList.contains('hidden'); }));
-  const clickOk = () => p.evaluate(() => document.querySelector('.qd-ok')?.click());
+  const carry = () => p.evaluate(() => [...document.querySelectorAll('.qd-btn')].find(b => b.textContent.includes('点数を引き継ぐ')).click());
   p.evaluate(() => window.App.Studio.switchSetMidShow());
-  await p.waitForTimeout(400); await clickOk(); await p.waitForTimeout(400); await clickOk(); await p.waitForTimeout(600);
+  await p.waitForTimeout(400); await carry(); await p.waitForTimeout(800);
   console.log('status:', await p.evaluate((room) => JSON.stringify((({ step, programTitle }) => ({ step, programTitle }))(window.__fakeDb._get(`rooms/${room}/status`))), room), '| view saved:', await p.evaluate(() => !document.getElementById('saved-items-view').classList.contains('hidden')));
   await p.evaluate(() => window.App.Dashboard.quick('b')); await p.waitForTimeout(1500);
   console.log('after switch:', await p.evaluate(() => `${window.App.State.currentRoomId} ${(window.App.Data.periodPlaylist[0] || {}).title}`), '| same room:', await p.evaluate((room) => window.App.State.currentRoomId === room, room), '| player kept:', await p.evaluate((room) => JSON.stringify(window.__fakeDb._get(`rooms/${room}/players/p1`)), room));

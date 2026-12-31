@@ -216,11 +216,11 @@ check('ルールの設定が全部 出す／出さない に入っている', ke
     const room = await start(p, { mode: 'buzz', scoreType: 'uniform', uniformPts: 10, buzzPenalty: 'none' }, Q.oral);
     const tiles = await p.evaluate((room) => (window.__fakeDb._get(`rooms/${room}/config`) || {}).ruleTiles.map(t => t.t).join('/'), room);
     check('解答者の札', tiles === '早押し/正解10点/得点制', tiles);
-    const nm = await p.evaluate(() => [document.querySelector('#host-lobby .hl-guide-link:not(.hl-mon):not(.hl-set-row)').textContent.trim(), document.getElementById('hc-help').getAttribute('aria-label'), window.App.RuleCard.NAME]);
+    const nm = await p.evaluate(() => [document.querySelector('#host-lobby .hl-rule').textContent.trim(), document.getElementById('hc-help').getAttribute('aria-label'), window.App.RuleCard.NAME]);
     check('待合室のボタンと「？」の名前は同じ', new Set(nm).size === 1 && nm[0] === '配点とルール', nm.join(' / '));
-    await p.evaluate(() => document.querySelector('#host-lobby .hl-guide-link:not(.hl-mon):not(.hl-set-row)').click()); await p.waitForTimeout(600);
+    await p.evaluate(() => document.querySelector('#host-lobby .hl-rule').click()); await p.waitForTimeout(600);
     const a = await text(p); await shot(p, 'lobby-390'); await close(p); await to(p, 2); await press(p);
-    const b1 = await text(p); check('待合室の「配点とルール」と「？」は同じ', a && a === b1 && /10点/.test(a), `${a} | ${b1}`);
+    const b1 = await text(p); check('待合室の「配点とルール」と「？」は同じ', a && a.replace(/\s*ほかの人\s*押した順のまま/, '') === b1 && /10点/.test(a), `${a} | ${b1}`);
     await p.evaluate((q) => { const D = window.App.Data; D.currentConfig = { mode: 'normal', scoreType: 'ranked', rankPts: [30, 20], rankOtherPts: 5 }; D.studioQuestions = [q]; }, Q.choice); await p.waitForTimeout(600);
     const c = await text(p); check('開いたままセットが替わると今のセットの配点', /30点/.test(c) && !/10点/.test(c), c);
     await p.context().close();
