@@ -751,7 +751,7 @@ App.CreatorMobile = {
         // パネルは1セット1盤面 — 盤面ができたら「追加」「まとめて貼り付け」は出さない
         const hasBoard = boardSet && qs.length > 0;
         document.getElementById('cm-add-btn')?.classList.toggle('hidden', hasBoard);
-        const noBulk = boardSet || !!(window.App.PanelBoard && window.App.PanelBoard.noBulk());
+        const noBulk = boardSet || this.C().twoOn() || !!(window.App.PanelBoard && window.App.PanelBoard.noBulk()); // 流れる2択も、左右の振り分けを1行に書けない
         document.getElementById('cm-bulk-btn')?.classList.toggle('hidden', noBulk);
         // 下の帯のボタンを、一覧の中の「追加」「まとめ作成」に合わせる（一覧の中のボタンは帯に出すので隠す）
         const barNew = document.getElementById('cm-bar-new');
@@ -1475,7 +1475,7 @@ App.CreatorInput = {
             : t.startsWith('assoc') ? 'ヒント'
             : t === 'sort' && C && C.rankPick ? (window.App.RankPick ? window.App.RankPick.sectionText() : '候補')
             : t === 'sort' ? '並べる項目（正しい順）'
-            : t.startsWith('choice') ? ((C && C.oxMode) ? '正解を選択' : (C && C.choiceSubtype === 'multi') ? 'カード' : '選択肢')
+            : t.startsWith('choice') ? ((C && C.oxMode) ? '正解を選択' : (C && C.choiceSubtype === 'multi') ? 'カード' : C && C.twoOn() ? '言葉' : '選択肢')
             : '';
         // 択一など（一覧の流れの形式）は一問一答と同じく見出しを出さず、欄の中に「問題文」
         const Mo = window.App.CreatorMobile;

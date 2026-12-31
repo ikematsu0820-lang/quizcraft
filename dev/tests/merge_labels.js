@@ -10,7 +10,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
 // 形式選びのカード: 受け渡しできる相手（空なら、できない形式）
 const TYPES = {
   free: ['free', 'num_group', 'slideshow'], num_group: ['free', 'num_group', 'slideshow'], slideshow: ['free', 'num_group', 'slideshow'],
-  choice: ['choice', 'slide_flow'], slide_flow: ['choice', 'slide_flow'], sort: ['sort'], assoc_group: ['assoc_group'],
+  choice: ['choice', 'slide_flow'], slide_flow: ['choice', 'slide_flow'], slide_two: ['slide_two'], sort: ['sort'], assoc_group: ['assoc_group'],
   card_game: ['card_game'], card_sum: [], panel_many: ['panel_quiz', 'panel_many'],
   // 1対1・ジャンル×点には、一問一答の形の問題もマスに入る（中身は qa_cells が見る）
   panel_quiz: ['panel_quiz', 'panel_many', 'free', 'num_group', 'slideshow'], panel_genre: ['free', 'num_group', 'slideshow'],

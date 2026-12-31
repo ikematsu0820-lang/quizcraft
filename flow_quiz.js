@@ -2,10 +2,13 @@
  * flow_quiz.js — スライドショーの「流れる」問題（App.Flow）
  *
  *   選択肢（項目）が1つずつ一定の間隔で流れ、流れた物はもう答えられない。
- *     pick … 流れる4択。「これ」を1回だけ押す（押した項目が答え。先に押せば後の項目は見ない）
+ *     pick … 流れる4択。「これ」を1回だけ押す（押した項目が答え。先に押せば後の項目は見ない）。
+ *            違うと思えば「スルー」（その項目はもう選べない）。最後まで選ばなければ最後の選択肢が答え。何も押さない組は未解答
+ *     two  … 流れる2択。言葉を1つずつ、左か右のグループに分ける（その言葉が出ている間は変えられる）
  *   流れる位置は時計（status.timer）から出す。止めれば流れも止まる。
- *     status.timer.flow = { kind, n, ms } … host_studio.js startTimeLimit が書く
- *   判定は rule_engine.js（flowKind）と host_studio.js judgeSimultaneous。
+ *     status.timer.flow = { kind, n, ms, lead } … scenes.js flowTimer（lead: 流れ始めるまでの、問題を読む時間）
+ *   答えの持ち方・点・答えたかどうかは rule_engine.js（FLOW_THRU・flowFinal・answered・twoMarks・partialOf）だけで決める。
+ *   流れる2択の答えの文字（どの画面も）は、下の twoText・twoRows から作る。
  *   解答者のスマホ（player.js）とモニター（viewer.js）が同じ数え方を使う。
  * =======================================================*/
 
@@ -25,9 +28,52 @@ App.Flow = {
         if (!f || !window.App.TimerView) return { i: -1, n, ended: !!(st && st.step && !['standby', 'question', 'answering', 'reveal_q'].includes(st.step)) };
         const remain = window.App.TimerView.remainingMs(t, serverNow);
         const elapsed = Math.max(0, (Number(t.totalMs) || 0) - remain);
-        const ms = Number(f.ms) || 3000;
+        const ms = Number(f.ms) || 3000, lead = Number(f.lead) || 0;
         const ended = remain <= 0 || st.step === 'closed';
-        return { i: ended ? n : Math.min(n - 1, Math.floor(elapsed / ms)), n, ended, frac: ended || elapsed >= n * ms ? 1 : (elapsed % ms) / ms };
+        if (!ended && elapsed < lead) return { i: -1, n, ended: false, frac: 0 };
+        const run = elapsed - lead;
+        return { i: ended ? n : Math.min(n - 1, Math.floor(run / ms)), n, ended, frac: ended || run >= n * ms ? 1 : (run % ms) / ms };
+    },
+
+    // ---------- 流れる2択の答え ----------
+    KEYS: ['blue', 'red'], // 左・右の色（解答者のボタンとモニターで同じ）
+    // 言葉ごとの [{ word, side: 選んだ側（'0'/'1'、まだは ''）, name: グループの名前, ok }]
+    twoRows: function (q, ans) {
+        const a = String(ans ?? ''), ok = window.App.RuleEngine.twoMarks(q, a);
+        return (q.c || []).map((word, i) => {
+            const side = a[i] === '0' || a[i] === '1' ? a[i] : '';
+            return { word, side, name: side ? String((q.sides || [])[side] || '') : '', ok: ok[i] };
+        });
+    },
+    // 「動物: ライオン・クマ ／ 植物: バラ」
+    twoText: function (q, ans) {
+        const rows = this.twoRows(q, ans);
+        return ['0', '1'].map(s => ({ n: (q.sides || [])[s] || '', w: rows.filter(r => r.side === s).map(r => r.word) })).filter(x => x.w.length).map(x => `${x.n}: ${x.w.join('・')}`).join(' ／ ');
+    },
+    // 解答者の結果の一覧 — 言葉と正しいグループ。marks … 自分の答えの合い外れを付ける
+    twoList: function (q, ans, marks) {
+        const mine = this.twoRows(q, ans), ic = (n) => (typeof PL === 'undefined' ? '' : PL.ic(n, 16)); // PL … player.js の絵
+        return `<span class="sort-res-list">${this.twoRows(q, q.correct).map((r, i) => {
+            const m = marks ? (mine[i].ok ? 'hit' : 'miss') : '';
+            return `<span class="sort-res-item${m ? ` is-${m}` : ''}"><span>${this.esc(r.word)}</span><u class="fl-side fl-${this.KEYS[r.side]}">${this.esc(r.name)}</u>${m ? `<em class="sr-mk">${ic(m === 'hit' ? 'check' : 'wrong')}</em>` : ''}</span>`;
+        }).join('')}</span>`;
+    },
+    // モニターの問題文（色はデザインの「文字 › 問題文」）
+    qHtml: function (q) { return `<div class="fl-q" style="color:${this.esc((q.design || {}).qTextColor || '')}">${this.esc(q.q || '')}</div>`; },
+    // モニターの正解 — グループごとの2つの列
+    twoReveal: function (mainText, q) {
+        const rows = this.twoRows(q, q.correct);
+        ['flexDirection', 'justifyContent', 'alignItems'].forEach(k => { mainText.style[k] = ''; });
+        mainText.innerHTML = `<div class="fl-res">${this.qHtml(q)}<div class="fl-cols">${['0', '1'].map(s =>
+            `<div class="fl-col"><b class="fl-side fl-${this.KEYS[s]}">${this.esc((q.sides || [])[s])}</b>${rows.filter(r => r.side === s).map(r => `<span>${this.esc(r.word)}</span>`).join('')}</div>`).join('')}</div></div>`;
+    },
+    // 正解者の帯・解説まで画面に入る大きさに（言葉が多い時も、帯が言葉に重ならない）
+    fitReveal: function (mainText) {
+        const box = mainText.querySelector('.fl-res'), strip = mainText.querySelector(':scope > .rv-strip');
+        if (!box) return;
+        if (strip) { strip.classList.add('rv-flow'); box.appendChild(strip); }
+        const stage = document.getElementById('viewer-content');
+        for (let k = 1; k >= 0.4; k -= 0.05) { box.style.setProperty('--fl-k', k.toFixed(2)); if (box.scrollHeight <= stage.clientHeight * 0.96) break; }
     },
 
     // 要素が画面から外れたら止まる繰り返し
@@ -41,17 +87,18 @@ App.Flow = {
     },
 
     // ---------- 解答者のスマホ ----------
-    //   opts: { kind, status(), now(), answered(), onPick(i) }
+    //   opts: { kind, status(), now(), answer(): 今の答え, send(答え) }
     mountPlayer: function (container, q, opts) {
         const box = document.createElement('div');
         box.className = `fl-player fl-${opts.kind}`;
         container.appendChild(box);
-        const n = q.c.length;
-        let lastKey = '';
+        const n = q.c.length, two = opts.kind === 'two', RE = window.App.RuleEngine;
+        const picked = () => { const a = opts.answer(); return a !== null && a !== undefined && a !== '' && a !== RE.FLOW_THRU; };
+        const sideAt = (i) => String(opts.answer() ?? '')[i] || '';
+        let lastKey = '', thru = -1; // thru … スルーした項目（その項目はもう選べない）
         const draw = () => {
             const pos = this.position(opts.status(), q, opts.now());
-            const done = opts.answered();
-            const key = `${pos.i}|${pos.ended}|${done}`;
+            const key = `${pos.i}|${pos.ended}|${two ? sideAt(pos.i) : `${picked()}|${thru}`}`;
             box.style.setProperty('--fl-frac', String(pos.frac || 0));
             if (key === lastKey) return;
             lastKey = key;
@@ -63,15 +110,27 @@ App.Flow = {
             } else {
                 const cur = pos.i;
                 html += `<div class="fl-now"><span class="fl-text">${this.esc(q.c[cur])}</span><i class="fl-bar"></i></div>`;
-                if (!done) html += '<button type="button" class="answer-btn btn-blue fl-go" data-a="pick">これ</button>';
+                if (two) html += `<div class="fl-keys">${['0', '1'].map(s => `<button type="button" class="answer-btn btn-${this.KEYS[s]} fl-key${sideAt(cur) === s ? ' btn-selected' : ''}" data-a="${s}">${this.esc((q.sides || [])[s])}</button>`).join('')}</div>`;
+                else if (!picked()) {
+                    const off = thru === cur ? ' disabled' : '';
+                    // 最後の項目に「スルー」は無い（ここまで選ばなければ、これが答え）
+                    html += `<div class="fl-keys">${cur < n - 1 ? `<button type="button" class="answer-btn fl-key fl-thru" data-a="thru"${off}>スルー</button>` : ''}<button type="button" class="answer-btn btn-blue fl-key fl-go" data-a="pick"${off}>これ</button></div>`;
+                }
             }
             // 流れた項目は出さない（下に一覧で残ると、後からも選べるように見えた — テスター69）
             box.innerHTML = html;
-            box.querySelectorAll('.fl-go').forEach(b => {
+            box.querySelectorAll('.fl-key').forEach(b => {
                 b.onclick = () => {
                     const now = this.position(opts.status(), q, opts.now());
-                    if (now.i < 0 || now.ended) return;
-                    if (!opts.answered()) opts.onPick(now.i);
+                    if (now.i !== pos.i || now.ended) return; // 押した時に次の項目へ変わっていたら数えない
+                    if (two) {
+                        const a = Array.from({ length: n }, (_, k) => sideAt(k) || '_');
+                        a[now.i] = b.dataset.a;
+                        opts.send(a.join(''));
+                    } else if (!picked() && thru !== now.i) {
+                        if (b.dataset.a === 'thru') { thru = now.i; opts.send(RE.FLOW_THRU); } else opts.send(now.i);
+                    }
+                    draw();
                 };
             });
         };
@@ -84,7 +143,8 @@ App.Flow = {
     mountMonitor: function (mainText, q, st, kind, now) {
         const box = document.createElement('div');
         box.className = `fl-monitor fl-${kind}`;
-        mainText.innerHTML = `<div class="fl-q">${this.esc(q.q || '')}</div>`;
+        box.style.color = (q.design || {}).qTextColor || '';
+        mainText.innerHTML = `${this.qHtml(q)}`;
         mainText.appendChild(box);
         const n = q.c.length;
         let lastKey = '';
@@ -97,7 +157,9 @@ App.Flow = {
             const cur = pos.i < 0 ? '<span class="fl-wait">まもなく</span>' : pos.ended ? '<span class="fl-wait">終了</span>' : `<span class="fl-text">${this.esc(q.c[pos.i])}</span>`;
             const dots = [];
             for (let k = 0; k < n; k++) dots.push(`<i class="${k < pos.i || pos.ended ? 'fl-d-past' : k === pos.i ? 'fl-d-now' : ''}"></i>`);
-            box.innerHTML = `<div class="fl-now">${cur}${pos.i >= 0 && !pos.ended ? '<i class="fl-bar"></i>' : ''}</div><div class="fl-dots">${dots.join('')}</div>`;
+            // 流れる2択: 2つのグループは、読む時間から出しておく
+            const sides = kind === 'two' ? `<div class="fl-sides">${['0', '1'].map(s => `<b class="fl-side fl-${this.KEYS[s]}">${this.esc((q.sides || [])[s])}</b>`).join('')}</div>` : '';
+            box.innerHTML = `<div class="fl-now">${cur}${pos.i >= 0 && !pos.ended ? '<i class="fl-bar"></i>' : ''}</div>${sides}<div class="fl-dots">${dots.join('')}</div>`;
         };
         this._loop(box, draw);
         return box;

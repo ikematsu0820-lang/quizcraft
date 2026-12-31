@@ -217,14 +217,15 @@ App.PlayStyle = {
     //   ルールはタブで決まる（rule_engine.js normalize）。変えられるのは点と秒数（ノンストップは答える人も）だけ
     //   ノンストップ … 答える人は 全員（スマホに打つ）／順番（口頭。1人1問、間違えても次の問題は次の人へ）
     //   リレー … 口頭で順番、間違い・時間切れで次の人へ（ファイブツアーズの形）
+    //   流れる2択 … 言葉が1つずつ流れ、左右のグループに分ける（2026-12-31 持ち主「全部作る」）
     //   流れる4択 … 選択肢が1つずつ流れ、流れた物はもう選べない（ふつうの択一・してる・してないはやめた）
     //   問題がある時は、ノンストップ⇔リレーの間だけ切り替えられる（流れる4択は形が違う）
     //   nonstop_turn はタブには出さない（ノンストップの「答える人: 順番」— rule_panel.js renderSlide から）
     //   2026-12-20 持ち主の指示: ノンストップとリレーはやることが同じなので、タブは「一問一答」1つにまとめ、
     //   どちらにするかはルールの「ゲームスタイル」で決める（rule_panel.js renderSlide）。タブは 一問一答／流れる4択
-    SLIDE_KINDS: [['nonstop', 'ノンストップ', 'free_written', 'normal'], ['relay', 'リレー', 'free_oral', 'turn'], ['pick', '流れる4択', 'choice_single', 'normal'], ['nonstop_turn', '', 'free_oral', 'turn']],
-    SLIDE_TABS: [['free', '一問一答'], ['choice', '流れる4択']],
-    slideGroup: function (k) { return k === 'pick' ? 'choice' : 'free'; },
+    SLIDE_KINDS: [['nonstop', 'ノンストップ', 'free_written', 'normal'], ['relay', 'リレー', 'free_oral', 'turn'], ['pick', '流れる4択', 'choice_single', 'normal'], ['two', '流れる2択', 'choice_single', 'normal'], ['nonstop_turn', '', 'free_oral', 'turn']],
+    SLIDE_TABS: [['free', '一問一答'], ['choice', '流れる4択'], ['two', '流れる2択']],
+    slideGroup: function (k) { return k === 'pick' ? 'choice' : k === 'two' ? 'two' : 'free'; },
     // 形の名前（書く画面の上、Q1 の右）
     slideHead: function (C) {
         const conf = window.App.Data.currentConfig || {};
@@ -241,7 +242,9 @@ App.PlayStyle = {
         const go = () => {
             const conf = window.App.Data.currentConfig || (window.App.Data.currentConfig = {});
             conf.slideKind = to === 'nonstop_turn' ? 'nonstop' : to;
-            if (to === 'pick' && !conf.flowSec) conf.flowSec = 3;
+            // 流れる形は、流れる間隔と、流れ始めるまでの読む時間を最初の値に
+            const RE = window.App.RuleEngine;
+            if (RE.FLOW_SEC[to] && !same) { conf.flowSec = RE.FLOW_SEC[to]; conf.flowLead = RE.FLOW_LEAD; }
             if (to === 'nonstop') conf.writeBy = 'keyboard'; // ノンストップの全員 … スマホに打つ（同じ文字は先に〇）
             else if (conf.writeBy) conf.writeBy = null;
             conf.mode = kind[3];
@@ -258,7 +261,7 @@ App.PlayStyle = {
             // 形式の選び（#creator-q-type）も同じ系統に — スマホの台本の形（creator_script.js active）はこれを見る
             const tsel = document.getElementById('creator-q-type');
             if (tsel && !same) tsel.value = this.slideGroup(to) === 'free' ? 'free' : 'choice';
-            if (C.currentType !== kind[2]) {
+            if (C.currentType !== kind[2] || !same) { // 流れる4択と流れる2択は同じ形式の名前でも、書く欄が違う
                 let data = null;
                 try { if (same && C._readFormDataForPreview) data = C._readFormDataForPreview(); } catch (e) { data = null; }
                 C.renderForm(kind[2], data || undefined);
@@ -285,7 +288,7 @@ App.PlayStyle = {
     // 流れる4択に〇×の形は使えない（選べない物は出さない）
     slideCheckLabel: function () {
         const conf = window.App.Data.currentConfig || {};
-        const flow = !!conf.slideshow && conf.slideKind === 'pick';
+        const flow = !!conf.slideshow && ['pick', 'two'].includes(conf.slideKind);
         document.querySelectorAll('#choice-ox-seg').forEach(el => {
             el.classList.toggle('hidden', flow);
             const slot = el.parentElement;
@@ -300,7 +303,7 @@ App.PlayStyle = {
     },
 
     // スライドショー — 最初は「ノンストップ」の全員（画像を出して、スマホに打つ）・1問10秒（2026-12-18 持ち主の指示）
-    //   kind … 'pick' なら「流れる4択」で始める
+    //   kind … 'pick' なら「流れる4択」、'two' なら「流れる2択」で始める
     startSlideshow: function (kind) {
         this.start('free', { type: 'free_written', id: 'slideshow', label: 'スライドショー',
             conf: { mode: 'normal', scoreType: 'uniform', slideshow: true, slideKind: 'nonstop', writeBy: 'keyboard', timeLimitEnabled: 'on', timerKind: 'per_q', timeLimitSeconds: 10 } });
@@ -309,7 +312,7 @@ App.PlayStyle = {
         if (C && C.renderRulesSection) C.renderRulesSection();
         try { if (C && C.renderList) C.renderList(); } catch (e) { /* noop */ }
         this.updateChip();
-        if (kind === 'pick') this.switchSlide(C, 'nonstop', 'pick');
+        if (kind) this.switchSlide(C, 'nonstop', kind);
     },
 
     // 入力画面の上の「遊び方：◯◯」
@@ -328,7 +331,7 @@ App.PlayStyle = {
         if (conf.slideshow) {
             const k = RE.slideKind(conf, ctx.firstType === 'choice' ? 'choice' : ctx.firstType);
             const name = ((this.SLIDE_KINDS.find(x => x[0] === k)) || [])[1] || who;
-            return k === 'relay' ? `${name}・1人${Number(conf.answerSec) || 10}秒` : k === 'pick' ? `${name}・${RE.flowSec(conf)}秒ごと`
+            return k === 'relay' ? `${name}・1人${Number(conf.answerSec) || 10}秒` : RE.FLOW_SEC[k] ? `${name}・${RE.flowSec(conf)}秒ごと`
                 : `${name}・${ctx.mode === 'turn' ? '順番' : '全員'}・1問${parseFloat(conf.timeLimitSeconds) || 10}秒`;
         }
         const by = (RE.HOW[ctx.answerBy] || {}).label || '';

@@ -702,8 +702,7 @@ App.HostConsole = {
         }
         if (stepId === 2 && conf.mode === 'normal') {
             const alive = players.filter(p => p && p.name && p.isAlive !== false);
-            const has = (p) => p.lastAnswer !== null && p.lastAnswer !== undefined && p.lastAnswer !== '';
-            if (alive.length && alive.every(has)) return '全員解答';
+            if (alive.length && alive.every(p => S._answered(p))) return '全員解答';
         }
         return this.PHASE[stepId] || '';
     },

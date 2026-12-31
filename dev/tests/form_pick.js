@@ -67,7 +67,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     // カード
     await card('card_sum'); if (phone) await press('問題作成'); is(await now(), 'カウントアップ', T('カードの名前'));
     // ほかの形
-    for (const [t, name] of [['panel_genre', 'ジャンル×点'], ['card_game', 'ドボン'], ['rank_pick', '競馬'], ['rank_rl', 'ルーレット'], ['rank_hb', 'ヒット＆ブロー'], ['slideshow', '一問一答'], ['slide_flow', '流れる4択']]) {
+    for (const [t, name] of [['panel_genre', 'ジャンル×点'], ['card_game', 'ドボン'], ['rank_pick', '競馬'], ['rank_rl', 'ルーレット'], ['rank_hb', 'ヒット＆ブロー'], ['slideshow', '一問一答'], ['slide_flow', '流れる4択'], ['slide_two', '流れる2択']]) {
       await card(t); if (phone) await press('問題作成'); is(await now(), name, T(t));
     }
     // 直す時の上の行（ヒット＆ブロー・カウントアップが長い）

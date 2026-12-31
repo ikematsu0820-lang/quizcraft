@@ -96,6 +96,7 @@ App.Reveal = {
     isRight: function (p, q) {
         if (!p) return false;
         if (p.lastResult === 'win' || p.pendingResult === 'win') return true;
+        if (q.sides) return !!p.lastAnswer && String(p.lastAnswer) === String(q.correct); // 流れる2択: 全部合った
         if (this.kindOf(q.type) === 'choice' && p.lastAnswer !== undefined && p.lastAnswer !== null && p.lastAnswer !== '') {
             const corr = (Array.isArray(q.correct) ? q.correct : [q.correctIndex !== undefined ? q.correctIndex : q.correct]).map(Number);
             if (Array.isArray(p.lastAnswer)) return JSON.stringify(p.lastAnswer.map(Number).sort()) === JSON.stringify(corr.slice().sort());
@@ -184,10 +185,7 @@ App.Reveal = {
             parts.push(this.whoHtml(q, st, t));
         }
         // 並べ替え・順位予想の部分点の人も、正解者の帯の下に（前は帯に出ず、点が入ったのが分からなかった 2026-12-25 朝）
-        if (this.winnerShow(conf, d) !== 'off') {
-            const part = Object.values(this.players()).filter(p => p && p.name && p.lastResult === 'lose' && Number(p.partialHits) > 0 && !t.winners.includes(p.name));
-            if (part.length) parts.push(`<div class="rv-who rv-part">部分点${part.map(p => `<span class="rv-name">${this.esc(p.name)}${Number(p.lastGain) > 0 ? `<b class="rv-gain">+${Number(p.lastGain)}</b>` : ''}</span>`).join('')}</div>`);
-        }
+        if (this.winnerShow(conf, d) !== 'off') parts.push(this.partHtml(q, t, conf));
         const stats = [];
         // 順位予想の配当（rank_pick.js judge）— 券種ごとに何倍になったか
         (st.rpPayout || []).forEach(x => { if (x && x.k) stats.push(`<span class="rv-stat">${this.esc(x.k)} <b class="rv-count">${x.x}</b>倍</span>`); });
@@ -200,6 +198,14 @@ App.Reveal = {
         const note = this.noteText(q, st);
         if (note && this.noteMode(q, conf, d) === 'with') parts.push(this.noteHtml(note, conf, d, q));
         return parts.join('');
+    },
+    // 部分点の人。判定は少し遅れて届くので、流れる2択は送った答えからも数える（合った数と点は rule_engine.js partialOf）
+    partHtml: function (q, t, conf) {
+        const RE = window.App.RuleEngine;
+        const gain = (p) => p.lastResult ? (p.lastResult === 'lose' && Number(p.partialHits) > 0 ? Number(p.lastGain) || 0 : null)
+            : q.sides ? RE.partialOf(conf, [q], q, p.lastAnswer).pts || null : null;
+        const part = Object.values(this.players()).filter(p => p && p.name && !t.winners.includes(p.name)).map(p => ({ n: p.name, g: gain(p) })).filter(x => x.g !== null);
+        return part.length ? `<div class="rv-who rv-part">部分点${part.map(x => `<span class="rv-name">${this.esc(x.n)}${x.g > 0 ? `<b class="rv-gain">+${x.g}</b>` : ''}</span>`).join('')}</div>` : '';
     },
 
     // ---------------------------------------------------------
@@ -537,7 +543,7 @@ App.Reveal = {
         if (!/^assoc/.test(L.q.type || '') && this.winnerShow(this.viewerConf(), (L.q && L.q.design) || {}) !== 'off' && t.winners.length) {
             const html = this.whoHtml(L.q, L.st, t);
             let more = false;
-            document.querySelectorAll('#viewer-main-text .rv-who:not(.rv-hint)').forEach(el => { if (el.outerHTML !== html) { el.outerHTML = html; more = true; } });
+            document.querySelectorAll('#viewer-main-text .rv-who:not(.rv-hint):not(.rv-part)').forEach(el => { if (el.outerHTML !== html) { el.outerHTML = html; more = true; } });
             if (more && document.querySelector('#viewer-main-text .rv-note')) V.keepVisibleSoon(); // 名前が増えた分、解説を合わせ直す
         }
     },
@@ -635,7 +641,7 @@ App.Reveal = {
             b += R.head('表示タイミング') + tiles('revealPause', [{ v: 'now', t: 'すぐ出す' }, { v: 'tame', t: 'ためる' }]);
             b += R.head('併せて表示');
             b += this.flagRow('rvCount', '正解者数', conf);
-            if (kind === 'choice') b += this.flagRow('rvDist', '選択人数', conf);
+            if (kind === 'choice' && !window.App.Creator.twoOn()) b += this.flagRow('rvDist', '選択人数', conf);
         }
         const nq = this.creatorQ();
         const note = this.noteMode(nq, conf, d);
@@ -682,7 +688,7 @@ App.Reveal = {
             if (g('revealPause') === 'tame') how += '・ためる';
             const w = [];
             if (g('rvCount') !== 'off') w.push('人数');
-            if (kind === 'choice' && g('rvDist') !== 'off') w.push('選んだ人数');
+            if (kind === 'choice' && !window.App.Creator.twoOn() && g('rvDist') !== 'off') w.push('選んだ人数');
             if (w.length) how += '・' + w.join('と');
         }
         rows.push({ key: 'reveal', label: '正解発表', value: how });

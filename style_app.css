@@ -675,7 +675,7 @@ body.qc-auth-wait::after { content: '読み込み中'; position: fixed; left: 0;
     .ts-grid { gap: 14px; }
     .ts-formats .ts-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
     .ts-two .ts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .ts-grid .type-select-card { align-items: flex-start; justify-content: space-between; gap: 14px; min-height: 132px; padding: 16px; text-align: left; }
+    .ts-grid .type-select-card { align-items: flex-start; justify-content: space-between; gap: 14px; min-height: 126px; padding: 16px; text-align: left; }
     .ts-pic { width: 36px; height: 36px; }
 }
 @media (min-width: 1100px) { .ts-name { font-size: var(--fs-md); } }
@@ -1444,3 +1444,16 @@ body.cs-popping { overflow: hidden; }
 /* 字は決まりの12px・マスの真ん中、角は8px。高さ18px（30pxでは表の上半分を取り、書く欄が狭かった 2026-12-30 持ち主） */
 .csp-map i { display: flex; align-items: center; justify-content: center; height: 18px; border-radius: 8px; background: #1b1b20; color: #8b8b95; font: 400 var(--fs-xs)/1 var(--cs-body); font-style: normal; padding: 0; box-sizing: border-box; cursor: pointer; }
 .csp-map i.on { background: var(--cs-gold); color: #1a1408; }
+
+/* 流れる2択を書く欄 — グループの名前2つと、言葉ごとの左右の切り替え（色は解答者のボタンと同じ青・赤） */
+.two-names { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+.two-name { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.two-name i { flex: none; width: 14px; height: 14px; border-radius: 4px; }
+#creator-view .two-name input { flex: 1; min-width: 0; min-height: 44px; margin: 0; box-sizing: border-box; }
+.two-name.fl-blue i { background: #2f6fed; }
+.two-name.fl-red i { background: #e5384f; }
+#creator-view .two-pick { flex: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; width: 44%; max-width: 240px; margin-left: 8px; border-radius: 8px; background: var(--qc-bg, #0d0d10); }
+#creator-view .two-pick button { min-width: 0; min-height: 34px; margin: 0; padding: 0 6px; overflow: hidden; border: 0; border-radius: 8px; background: transparent; color: var(--qc-sub, #8b8b95); font-size: var(--fs-sm); font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
+#creator-view .two-pick .fl-blue.on { background: #2f6fed; color: #fff; }
+#creator-view .two-pick .fl-red.on { background: #e5384f; color: #fff; }
+#creator-view.cm-on .two-pick button { min-height: 40px; }

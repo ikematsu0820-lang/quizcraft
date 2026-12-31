@@ -1,6 +1,6 @@
 // 確認用: 形式選びの括り（問題の形式・パネル・カード・予想・スライドショー 2026-12-31 持ち主 — 前は「ゲーム」に4つ）
 //   ・括りの中の遊び方を押すと、その遊び方で開き、上に名前が出る
-//   ・前に手書きの多答を開いた後でも、「多答」は口頭から　・スマホは15個が1画面に収まり、名前が切れない
+//   ・前に手書きの多答を開いた後でも、「多答」は口頭から　・スマホは全部が1画面に収まり、名前が切れない
 const path = require('path'); const fs = require('fs');
 const APP = process.env.APP_URL || 'http://127.0.0.1:8765/index.html';
 const FAKEFB = path.resolve(__dirname, '../fakefb.js');
@@ -10,7 +10,7 @@ const CASES = [
   ['panel_quiz', '1対1'], ['panel_genre', 'ジャンル×点'], ['panel_many', '多答'],
   ['card_game', 'ドボン'], ['card_sum', 'カウントアップ'],
   ['rank_pick', '競馬'], ['rank_rl', 'ルーレット'], ['rank_hb', 'ヒット＆ブロー'],
-  ['slideshow', '一問一答'], ['slide_flow', '流れる4択'],
+  ['slideshow', '一問一答'], ['slide_flow', '流れる4択'], ['slide_two', '流れる2択'],
 ];
 const bad = [];
 (async () => {
