@@ -40,9 +40,9 @@
     </script>
     <style>html, body { background: #050505; color: #e5e5e5; }</style>
     <link rel="stylesheet" href="style_common.css?v=143" onerror="qcCssRetry(this)">
-    <link rel="stylesheet" href="style_host.css?v=305" onerror="qcCssRetry(this)">
+    <link rel="stylesheet" href="style_host.css?v=307" onerror="qcCssRetry(this)">
     <link rel="stylesheet" href="style_player.css?v=204" onerror="qcCssRetry(this)">
-    <link rel="stylesheet" href="style_viewer.css?v=173" onerror="qcCssRetry(this)">
+    <link rel="stylesheet" href="style_viewer.css?v=174" onerror="qcCssRetry(this)">
     <link rel="stylesheet" href="choice_skin.css?v=8">
     <link rel="stylesheet" href="theme_tv.css?v=2">
     <link rel="stylesheet" href="rule_panel.css?v=26">
@@ -65,9 +65,10 @@
 
             <!-- クイズに参加する（スマホで開く人の大半はこちら — 一番上に） -->
             <div class="qs-join">
-                <label class="qs-label" for="room-id-input">部屋コードを入れて参加</label>
+                <label class="qs-label" for="room-id-input">部屋コード</label>
                 <input type="text" id="room-id-input" class="qs-code" placeholder="6桁の部屋コード" maxlength="6" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go">
                 <button id="join-quiz-btn" type="button" class="qs-join-btn">クイズに参加する</button>
+                <button id="qs-mon-btn" type="button" class="qs-mon-btn">モニターに映す</button>
             </div>
 
             <!-- 問題を作る・出題する（下に控えめに） -->
@@ -716,7 +717,7 @@
     <script src="qc_sfx.js?v=7"></script>
     <script src="dialog.js?v=16"></script>
     <script src="numpad.js?v=5"></script>
-    <script src="host_core.js?v=374"></script>
+    <script src="host_core.js?v=375"></script>
     <script src="sound_scenes.js?v=7"></script>
     <script src="qc_shell.js?v=4"></script>
     <script src="rule_engine.js?v=80"></script>
@@ -736,8 +737,8 @@
     <script>qcHost("host_prog_config.js?v=244")</script>
     <script>qcHost("host_studio.js?v=432")</script>
     <script src="player.js?v=388"></script>
-    <script src="viewer.js?v=387"></script>
-    <script src="monitor_pair.js?v=3"></script>
+    <script src="viewer.js?v=389"></script>
+    <script src="monitor_pair.js?v=4"></script>
     <script>qcHost("creator_mobile.js?v=154")</script>
     <script src="variety_frame.js?v=16"></script>
     <script src="layout_editor.js?v=5"></script>
@@ -748,10 +749,11 @@
     <script>qcHost("set_merge.js?v=16")</script>
     <script>qcHost("set_send.js?v=4")</script>
     <script>qcHost("host_console.js?v=70")</script>
-    <script>qcHost("host_lobby.js?v=25")</script>
-    <script>qcHost("monitor_stage.js?v=2")</script>
+    <script>qcHost("host_lobby.js?v=26")</script>
+    <script>qcHost("monitor_stage.js?v=3")</script>
     <script>qcHost("trial.js?v=31")</script>
-    <script src="reveal.js?v=41"></script>
+    <script src="reveal.js?v=42"></script>
+    <script src="stage_boxes.js?v=1"></script>
     <script src="territory.js?v=21"></script>
     <script src="item_image.js?v=15"></script>
     <script src="panel_board.js?v=112"></script>

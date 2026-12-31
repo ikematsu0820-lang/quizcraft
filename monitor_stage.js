@@ -232,6 +232,7 @@ App.MonitorStage = {
         const win = host._ms && host._ms.frame.contentWindow, doc = win && win.document;
         const root = doc && doc.getElementById('viewer-content');
         if (!root || !doc.getElementById('viewer-main-text')) return [];
+        if (doc.querySelector('.sb-on[data-sb-long]')) return ['長い'];
         const R = root.getBoundingClientRect(), out = [];
         const w = doc.createTreeWalker(root, 4);
         let n;
@@ -291,6 +292,7 @@ App.Preview = {
                 <button type="button" class="pv-close">閉じる</button>
             </div>
             <div class="pv-mid"><div class="pv-stage pv-monitor"></div><div class="pv-stage pv-player"></div></div>
+            <div class="pv-lay" hidden><button type="button" data-lay="">今の配置</button><button type="button" data-lay="new">新しい配置</button></div>
             <div class="pv-scenes">${App.MonitorStage.SCENES.map(([k, t]) => `<button type="button" data-scene="${k}">${t}</button>`).join('')}</div>
             <div class="pv-qs"></div>
             <div class="pv-check" aria-hidden="true"></div>`;
@@ -298,7 +300,8 @@ App.Preview = {
         document.body.classList.add('cm-noscroll');
         this.ov = ov;
         ov.querySelector('.pv-close').onclick = () => this.close();
-        ov.querySelector('.pv-play').onclick = () => { const q = this.src.questions[this.at]; this.close(); App.Trial.open(q); };
+        ov.querySelector('.pv-play').onclick = () => { const q = this.shown()[this.at]; this.close(); App.Trial.open(q); };
+        ov.querySelectorAll('[data-lay]').forEach(b => { b.onclick = () => { this.lay = b.dataset.lay; this.draw(); }; });
         ov.querySelectorAll('[data-role]').forEach(b => { b.onclick = () => { this.role = b.dataset.role; this.draw(); }; });
         ov.querySelectorAll('[data-scene]').forEach(b => { b.onclick = () => { this.scene = b.dataset.scene; this.draw(); }; });
         const terr = App.Territory && App.Territory.isOn(this.src.conf); // 陣取りは盤面全体で1問
@@ -322,6 +325,12 @@ App.Preview = {
         const M = App.CreatorMobile;
         if (!(M && M._sheet)) document.body.classList.remove('cm-noscroll');
     },
+    // 択一の新しい配置（stage_boxes.js）の見比べ — 見せる時だけ印を付け、保存した問題は変えない
+    lay: '',
+    shown: function () {
+        if (!this.lay) return this.src.questions;
+        return this.src.questions.map(q => (App.StageBoxes.can(q) ? { ...q, design: { ...(q.design || {}), stage2: true } } : q));
+    },
     move: function (d) {
         const n = this.src.questions.length;
         this.at = Math.max(0, Math.min(n - 1, this.at + d));
@@ -334,12 +343,14 @@ App.Preview = {
         ov.classList.toggle('pv-is-player', player);
         ov.querySelectorAll('[data-role]').forEach(b => b.classList.toggle('on', b.dataset.role === this.role));
         ov.querySelectorAll('[data-scene]').forEach(b => b.classList.toggle('on', b.dataset.scene === this.scene));
+        ov.querySelector('.pv-lay').hidden = player || !App.StageBoxes.can(this.src.questions[this.at]);
+        ov.querySelectorAll('[data-lay]').forEach(b => b.classList.toggle('on', b.dataset.lay === this.lay));
         ov.querySelectorAll('[data-q]').forEach(b => {
             b.classList.toggle('on', +b.dataset.q === this.at);
             b.classList.toggle('bad', !!this.bad[b.dataset.q]);
         });
         ov.querySelector('.pv-qs .on')?.scrollIntoView({ block: 'nearest', inline: 'center' });
-        App.MonitorStage.show(ov.querySelector(player ? '.pv-player' : '.pv-monitor'), { ...this.src, idx: this.at, scene: this.scene, role: player ? 'player' : undefined });
+        App.MonitorStage.show(ov.querySelector(player ? '.pv-player' : '.pv-monitor'), { ...this.src, questions: this.shown(), idx: this.at, scene: this.scene, role: player ? 'player' : undefined });
     },
     // 全部の問題の「問題」と「正解」を見えない所で描いて、文字が切れていないか確かめる
     check: async function () {

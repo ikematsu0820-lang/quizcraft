@@ -507,6 +507,7 @@ window.App.bindEvents = function () {
     };
 
     document.getElementById('join-quiz-btn')?.addEventListener('click', handleJoinQuiz);
+    document.getElementById('qs-mon-btn')?.addEventListener('click', () => { if (window.App.MonitorPair) window.App.MonitorPair.open(); });
     document.getElementById('room-id-input')?.addEventListener('keyup', (e) => {
         if (e.key === 'Enter') handleJoinQuiz();
     });

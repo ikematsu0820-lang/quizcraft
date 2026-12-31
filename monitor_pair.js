@@ -11,6 +11,10 @@
  *   参加者の行は、データベースの決まり（database.rules.json）でだれでも自分の分を作れて、
  *   name は本人が書き換えられる — 決まりを足さずに使える（dev/rules/rules_test.mjs に試験）。
  *   番号は端末に覚えておく（モニター: qc_mon_pair、司会: qc_mon_links）。
+ *
+ *   いちばん簡単なつなぎ方は番号なし: PCのトップで部屋コードを入れて「モニターに映す」（open — 2026-12-31 持ち主）。
+ *   モニターが開いているかは rooms/MON-1234/status/on（閉じるとデータベースが false にする）。
+ *   つないだ時刻は、司会が書く行の answerPressAt（参加者が自分で書ける数の欄を借りる）。
  * =======================================================*/
 window.App = window.App || {};
 
@@ -20,6 +24,22 @@ App.MonitorPair = {
     _ref: null,
     _cb: null,
     _room: null,
+    FRESH: 6 * 3600 * 1000, // 開き直した時に、前につないだ部屋へ戻る時間（これより前の部屋は映さず番号を出す）
+
+    // トップの「モニターに映す」: 部屋コードの部屋を映す。空のままなら番号の画面
+    open: async function () {
+        const inp = document.getElementById('room-id-input');
+        const code = inp ? inp.value.trim().toUpperCase() : '';
+        const go = (q) => { location.href = `${location.pathname}?${q}`; };
+        if (!code) { go('monitor=1'); return; }
+        let found = false;
+        try {
+            if (window.App.Auth && window.App.Auth.ensureSignedIn) await window.App.Auth.ensureSignedIn();
+            found = this.validRoom(code) && (await window.db.ref(`rooms/${code}/status`).once('value')).exists();
+        } catch (e) { console.warn('monitor open', e); window.App.Ui.showToast('通信エラー'); return; }
+        if (!found) { window.App.Ui.showToast(`部屋 ${code} が見つかりません`); inp.focus(); return; }
+        go(`vcode=${encodeURIComponent(code)}`);
+    },
 
     store: function (k, v) {
         try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; }
@@ -59,7 +79,16 @@ App.MonitorPair = {
         this._code = code;
         this.store('qc_mon_pair', code);
         this.screen(code);
+        this.presence(code);
         this.listen(code);
+    },
+
+    // 開いている印（電波が切れて戻った時・同じPCの別のタブが閉じた時も付け直す）
+    presence: function (code) {
+        const on = window.db.ref(`rooms/${this.PREFIX}${code}/status/on`);
+        const mark = () => on.set(true).catch(e => console.warn('monitor on', e));
+        window.db.ref('.info/connected').on('value', s => { if (s.val()) on.onDisconnect().set(false).then(mark, mark); });
+        on.on('value', s => { if (s.val() !== true) mark(); });
     },
 
     // 番号の画面（つながったら隠す）
@@ -79,15 +108,22 @@ App.MonitorPair = {
         if (this._ref) this._ref.off('value', this._cb);
         this._ref = window.db.ref(`rooms/${this.PREFIX}${code}/players`);
         const seen = {};
+        // 読み直した時は同じ部屋へ、開き直した時は最近つないだ部屋だけへ（前は何日も前の部屋が映り、番号が見えなかった 2026-12-31）
+        let first = true;
+        let tab = null;
+        try { tab = sessionStorage.getItem('qc_mon_room'); } catch (e) { /* noop */ }
         this._cb = (snap) => {
             // 新しく書かれた・書き換わった行の部屋へ（司会が2台つないだ時は、あとから書いた方）
-            let next = null;
+            let next = null, last = -1;
             Object.entries(snap.val() || {}).forEach(([k, p]) => {
                 const v = p && p.name;
-                if (!this.validRoom(v) || seen[k] === v) return;
-                seen[k] = v;
-                next = v;
+                const at = Number(p && p.answerPressAt) || 0;
+                if (!this.validRoom(v) || seen[k] === `${v}@${at}`) return;
+                seen[k] = `${v}@${at}`;
+                if (first && v !== tab && Date.now() - at > this.FRESH) return;
+                if (at >= last) { last = at; next = v; }
             });
+            first = false;
             if (next) this.show(next);
         };
         this._ref.on('value', this._cb);
@@ -100,6 +136,7 @@ App.MonitorPair = {
             if (!s.exists()) return; // まだ部屋ができていない
             const first = !this._room;
             this._room = room;
+            try { sessionStorage.setItem('qc_mon_room', room); } catch (e) { /* noop */ }
             document.getElementById('mon-pair')?.classList.add('hidden');
             const V = window.App.Viewer;
             if (!V) return;
@@ -118,8 +155,18 @@ App.MonitorPair = {
         btn.id = 'mon-fs';
         btn.textContent = '全画面';
         document.body.appendChild(btn);
-        let t = null;
+        // 部屋を映している間も、マウスを動かすと番号が見える（別のスマホからつなぎ直す時）
+        const num = document.createElement('div');
+        num.id = 'mon-no';
+        document.body.appendChild(num);
+        let t = null, tn = null;
         const peek = () => {
+            if (this._code && this._room) {
+                num.textContent = `モニターの番号 ${this._code}`;
+                num.classList.add('on');
+                clearTimeout(tn);
+                tn = setTimeout(() => num.classList.remove('on'), 3000);
+            }
             if (document.fullscreenElement) { btn.classList.remove('on'); return; }
             btn.classList.add('on');
             clearTimeout(t);
@@ -149,6 +196,7 @@ App.MonitorPair = {
         if (!room) return false;
         const ok = await this.link(code, room);
         if (!ok) { window.App.Ui.showToast(`モニター ${code} が見つかりません`); return false; }
+        if (ok === 'off') { window.App.Ui.showToast(`モニター ${code} は開いていません`); return false; }
         this.saveLinks([code].concat(now.filter(v => v !== code)));
         window.App.Ui.showToast(`モニター ${code} をつなぎました`);
         try { if (window.App.HostLobby) window.App.HostLobby.renderMon(); } catch (e) { /* noop */ }
@@ -156,19 +204,37 @@ App.MonitorPair = {
     },
 
     // モニターの待ち合わせの部屋に、映す部屋コードを書く
-    link: async function (code, room) {
+    //   返り: 'on' つながった ／ 'off' モニターが閉じている ／ false 番号がない
+    //   later … 閉じていても書いておく（あとからモニターを開くと、その部屋が映る）
+    link: async function (code, room, later) {
         const me = this.uid();
         if (!me || !this.validRoom(room)) return false;
         const base = window.db.ref(`rooms/${this.PREFIX}${code}`);
         try {
             const host = (await base.child('host').once('value')).val();
             if (!host) return false;
+            const live = (await base.child('status/on').once('value')).val() === true;
+            if (!live && !later) return 'off';
+            const at = firebase.database.ServerValue.TIMESTAMP;
             const row = base.child(`players/h${me}`);
             const had = (await row.child('uid').once('value')).val();
-            if (had) await row.child('name').set(room);
-            else await row.set({ uid: me, name: room });
-            return true;
+            if (had) await row.update({ name: room, answerPressAt: at });
+            else await row.set({ uid: me, name: room, answerPressAt: at });
+            return live ? 'on' : 'off';
         } catch (e) { console.warn('monitor link', e); return false; }
+    },
+
+    // 司会: つないだモニターが今開いているかを見張る（待合室の「モニター」の行 — 待合室を閉じたら unwatch）
+    watch: function (code, cb) {
+        if (this._w && this._w.code === code) { cb(this._w.on); return; }
+        this.unwatch();
+        const w = this._w = { code, on: null, ref: window.db.ref(`rooms/${this.PREFIX}${code}/status/on`) };
+        w.cb = (s) => { w.on = s.val() === true; cb(w.on); };
+        w.ref.on('value', w.cb);
+    },
+    unwatch: function () {
+        if (this._w) this._w.ref.off('value', this._w.cb);
+        this._w = null;
     },
 
     // 部屋を作ったら、つないだモニターをその部屋へ（リハーサルの部屋は映さない）
@@ -176,7 +242,7 @@ App.MonitorPair = {
         if (!this.validRoom(room) || /^TEST-/.test(room)) return;
         const list = this.links();
         if (!list.length) return;
-        Promise.all(list.map(c => this.link(c, room).then(ok => ok && c))).then(res => {
+        Promise.all(list.map(c => this.link(c, room, true).then(ok => ok && c))).then(res => {
             const kept = res.filter(Boolean);
             if (kept.length !== list.length) this.saveLinks(kept);
             try { if (window.App.HostLobby) window.App.HostLobby.renderMon(); } catch (e) { /* noop */ }

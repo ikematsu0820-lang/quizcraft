@@ -33,7 +33,9 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     });
     await p.waitForTimeout(500);
     // 舞台の高さを100とした、問題の枠と選択肢の場所・文字の大きさ
-    const geo = (sel) => p.evaluate((sel) => {
+    //   測り直しが落ち着くまで待つ（混んでいる時は書体・画像が遅れて届く）
+    const geo = async (sel) => { let a = await once(sel); for (let k = 0; k < 12; k++) { await p.waitForTimeout(700); const b = await once(sel); if (JSON.stringify(a) === JSON.stringify(b)) return b; a = b; } return a; };
+    const once = (sel) => p.evaluate((sel) => {
       const doc = document.querySelector(sel).contentDocument, win = doc.defaultView;
       const R = doc.getElementById('viewer-content').getBoundingClientRect();
       const n = (x) => x / R.height * 100;
