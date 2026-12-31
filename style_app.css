@@ -846,7 +846,7 @@ html body :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-mai
     :is(#creator-back-btn, #cp-pick, .cp-empty-add, .cp-tab, .creator-rules-subtab-btn, .design-subtab-btn,
         .ds-pick, .ds-seg button, .rp-pick, .rp-tile, .rp-step, #creator-options-extra summary, #creator-set-title, .seg-ctl button, .pb-del,
         #dash-new-set, #dash-new-folder, #dash-sort button, #dash-folder-bar button, .dash-folder, .dash-list-item, .snd-tab, .snd-row-main,
-        .hc-btn, .hc-pts-who button, .hl-code, .hl-back, .hl-order, button.hl-row, .rc-edit button, .tos-shuffle, .tos-pick, #host-lobby .hl-seg button, .qd-btn.qd-li, .qd-pick .qd-plain, .qd-col .qd-cancel, .pbg-cell, .rle-undo, .rle-del):not(:disabled, .on, .cp-tab-on, [aria-checked="true"]):hover {
+        .hc-btn, .hc-pts-who button, .hl-code, #studio-header-room-id, .hl-back, .hl-order, button.hl-row, .rc-edit button, .tos-shuffle, .tos-pick, #host-lobby .hl-seg button, .qd-btn.qd-li, .qd-pick .qd-plain, .qd-col .qd-cancel, .pbg-cell, .rle-undo, .rle-del):not(:disabled, .on, .cp-tab-on, [aria-checked="true"]):hover {
         background-color: var(--qc-hover); border-radius: var(--r-ctl, 8px); transition: background-color 0.12s, color 0.12s;
     }
     /*   灰色の文字は1段明るく（金の文字は金のまま） */
