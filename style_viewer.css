@@ -898,6 +898,12 @@ img.q-photo.rv-img-zoom { transform: scale(3.2); }
 .fl-monitor { display: flex; flex-direction: column; align-items: center; gap: 3cqh; width: 100%; }
 .fl-monitor .fl-now { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; width: 70cqw; min-height: 30cqh; padding: 3cqh 4cqw; border-radius: 3cqh; background: rgba(255, 255, 255, 0.95); box-shadow: 0 0 0 0.2cqh rgba(0, 0, 0, 0.12); color: #111; font-size: 10cqh; font-weight: 900; text-align: center; text-wrap: balance; line-height: 1.2; box-sizing: border-box; }
 .fl-monitor .fl-bar { height: 1.2cqh; }
+/* 早い者勝ち: 取った人の名前が入る下のふちを、いつも空けておく（取られてもカードの大きさは変わらない） */
+.fl-monitor.fl-grab .fl-now { min-height: 38cqh; padding: 10cqh 4cqw; }
+.fl-monitor .fl-took { position: absolute; left: 0; right: 0; bottom: 0; height: 9cqh; padding: 0 4cqw; font-size: 5.5cqh; line-height: 1; }
+.fl-monitor .fl-took.is-ok { background: var(--th-good, #22c55e); color: var(--th-good-text, #06210f); }
+.fl-monitor .fl-took.is-ng { background: var(--th-bad, #ef4444); color: var(--th-bad-text, #fff); }
+.fl-monitor .fl-dots b { font-size: 4cqh; font-weight: 500; line-height: 1; opacity: 0.7; font-variant-numeric: tabular-nums; }
 /* 流れる2択: 言葉の下に2つのグループ。正解は、グループごとの列に言葉を並べる */
 .fl-sides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2cqw; width: 70cqw; }
 .fl-monitor .fl-side { padding: calc(1.6cqh * var(--fl-k, 1)) 1.5cqw; border-radius: 2cqh; color: #fff; font-size: calc(6cqh * var(--fl-k, 1)); font-weight: 900; line-height: 1.2; text-align: center; text-wrap: balance; overflow-wrap: anywhere; }
