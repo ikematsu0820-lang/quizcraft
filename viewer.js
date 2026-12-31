@@ -1768,7 +1768,7 @@ window.App.Viewer = {
                 // 持ち点を賭ける時は、券種の行に倍率と賭けた点も（「3連単 ×10 3点」— 2026-12-29 持ち主 ダービーの点検 7）
                 const stk = b && RPK.stakeOn(this.config || {}, q);
                 const x = stk ? RPK.odds(q, key, p.lastAnswer) : null;
-                const head = [showBet ? b.name : '', x ? `×${x}` : '', stk && p.rpStake ? `${Math.max(1, Math.floor(Number(p.rpStake) || 1))}点` : ''].filter(Boolean).join(' ');
+                const head = [showBet ? b.name : '', x ? `×${x}` : '', stk && RPK.betBy(p) ? `${RPK.betBy(p)}点` : ''].filter(Boolean).join(' ');
                 // ルーレットは張った所の名前だけ（前は「1 香川」と順位のような番号が付いた 2026-12-28 持ち主）
                 //   順番のない券種は1行に横並び（前は「・」が大きな黒丸に見えた）
                 ans = q.rp === 'rl' ? (rt || String(ans)) : (head ? `${head}\n` : '') + (b && !b.ordered ? items.join('　') : items.map((t, k) => `${k + 1}  ${t}`).join('\n'));
