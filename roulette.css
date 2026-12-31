@@ -92,7 +92,6 @@ body:has(#player-game-view:not(.hidden) .rl-grid-on), #player-game-view:has(.rl-
 #creator-view .rlb-edit .rle-t { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; padding: 14px 6px 4px; box-sizing: border-box; border: 0; border-radius: 4px; resize: none; background: var(--qc-s3); box-shadow: inset 0 0 0 2px var(--qc-accent); color: var(--qc-text); font: 400 var(--fs-sm)/1.3 var(--cs-body, inherit); text-align: center; opacity: 0; pointer-events: none; }
 #creator-view:not(.cm-on) .rlb-edit .rle-t:focus { opacity: 1; }
 .is-pick .rlb-edit .rle-c:not(.is-hit) { filter: brightness(0.75); }
-#rle-paste { margin-left: 4px; padding: 5px 12px; border: none; border-radius: 8px; background: var(--qc-accent-soft); color: var(--qc-accent); font-size: var(--fs-sm); cursor: pointer; }
 .rle-paste-ta { width: 100%; height: 180px; box-sizing: border-box; padding: 8px; border: none; border-radius: 8px; background: var(--qc-s2); color: var(--qc-text); font-size: var(--fs-sm); resize: vertical; }
 
 /* スマホの書く画面（panel_cell.js）の中の盤 */

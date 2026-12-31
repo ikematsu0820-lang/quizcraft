@@ -237,13 +237,12 @@ App.CreatorMobile = {
         if (on && this.screen === 'list') this.renderList();
         if (on && this.screen === 'edit') this.renderEditHead();
         // スマホ ⇔ PC で入力欄の見た目（見やすさ優先／本番どおり）を切り替える
-        if (changed && !on) App.CreatorInput.arrangeListControls(false);
         if (changed && window.App.Creator && !view.classList.contains('hidden')) {
             try { window.App.Creator.applyDesignToPreview(); } catch (e) { /* noop */ }
         }
     },
 
-    // パネルの盤面を書いているか（ジャンル選択モード・陣取りモード）— 下のボタンは「盤面を保存」
+    // パネルの盤面を書いているか（ジャンル選択モード・陣取りモード）— 下のボタンは「保存」
     panelBoardEdit: function () {
         const PB = window.App.PanelBoard;
         return !!(PB && (PB.board || (PB.numbered && PB.active)));
@@ -328,7 +327,7 @@ App.CreatorMobile = {
         if (board) {
             if (el) el.textContent = 'パネルの盤面';
             document.querySelectorAll('#cm-edit-head .cm-mv, #cm-edit-head .cm-ins').forEach(b => b.classList.add('hidden'));
-            if (nextBtn) nextBtn.textContent = '盤面を保存';
+            if (nextBtn) nextBtn.textContent = '保存';
             return;
         }
         document.querySelector('#cm-edit-head .cm-ins')?.classList.toggle('hidden', !lt || C.editingIndex === null);
@@ -466,40 +465,18 @@ App.CreatorMobile = {
         return this.listType() || !!(T && T.isOn && T.isOn(window.App.Data.currentConfig || {}));
     },
 
-    // 入力画面の「＋」（択一など）— 一問一答の「＋」と同じく、いつもは隠しておく物をここから
-    //   解説（正解表示に添える・答えが文字／択一／並べ替え）と、問題文の画像（入っていない時の入口）
-    //   解説はいつも見える欄（noteRow）にしたので、「＋」には入れない
-    plusItems: function () {
-        const items = [];
-        if (document.getElementById('free-title-chk')?.closest('label') && /^free/.test((this.C() && this.C().currentType) || '')) items.push('title');
-        const qi = document.getElementById('qimg-inline');
-        if (qi && qi.classList.contains('no-img')) items.push('img');
-        return items;
-    },
-    // 問題文の横の「…」— 問題の画像・見出し（App.QuestionImage.menu）
     qMore: function () {
         const qa = document.getElementById('creator-monitor-q-area');
         const QI = window.App.QuestionImage;
         if (!qa || !QI) return;
-        const chk = () => document.getElementById('free-title-chk');
-        const titleOk = () => !!(chk() && chk().closest('label') && /^free/.test((this.C() && this.C().currentType) || ''));
         let b = document.getElementById('cm-qmore');
-        if (!QI.supports() && !titleOk()) { b?.remove(); return; }
-        const open = () => QI.menu({
-            img: QI.current,
-            setImg: QI.supports() ? (url) => { QI.current = url || null; QI.renderControl(); window.App.CreatorDraft && window.App.CreatorDraft.saveSoon && window.App.CreatorDraft.saveSoon(); } : null,
-            title: titleOk() ? { on: !!chk().checked, run: () => { chk().click(); this.sectionLabels(); } } : null
-        });
-        if (!b) { b = QI.moreButton('q-more'); b.id = 'cm-qmore'; }
+        if (!QI.supports()) { b?.remove(); return; }
         // 画像の印。画像がまだ無ければ、押すとすぐ写真を選ぶ（2026-12-19 持ち主）。入れた後は 変更・削除 のメニュー
-        //   一問一答は見出しもここから付けるので、今までどおり「…」とメニュー
-        const direct = QI.supports() && !titleOk();
-        const ic = direct ? 'image' : 'dots';
-        if (b.dataset.ic !== ic && window.App.Icons) { b.innerHTML = window.App.Icons.svg(ic, 20); b.dataset.ic = ic; b.setAttribute('aria-label', direct ? '問題の画像' : '問題文の画像・見出し'); }
+        const put = (url) => { QI.current = url || null; QI.renderControl(); this.renderSheetStage(); window.App.CreatorDraft?.saveSoon(); };
+        if (!b) { b = QI.moreButton('q-more'); b.id = 'cm-qmore'; b.innerHTML = window.App.Icons.svg('image', 20); b.setAttribute('aria-label', '問題の画像'); }
         b.onclick = (e) => {
             e.stopPropagation();
-            if (direct && !QI.current) { window.App.ItemImage.pick((url) => { QI.current = url || null; QI.renderControl(); window.App.CreatorMobile && window.App.CreatorMobile.renderSheetStage && window.App.CreatorMobile.renderSheetStage(); window.App.CreatorDraft && window.App.CreatorDraft.saveSoon && window.App.CreatorDraft.saveSoon(); }, 1000, 1000); return; }
-            open();
+            if (QI.current) QI.menu({ img: QI.current, setImg: put }); else window.App.ItemImage.pick(put, 1000, 1000);
         };
         if (b.parentNode !== qa) qa.appendChild(b);
         // 入れた画像を押しても同じメニュー
@@ -511,86 +488,6 @@ App.CreatorMobile = {
                 if (v && v.classList.contains('cm-on') && v.classList.contains('cm-edit')) document.getElementById('cm-qmore')?.click();
             });
         }
-    },
-    plusButton: function () {
-        let b = document.getElementById('cm-plus-btn');
-        if (!b) {
-            b = document.createElement('button');
-            b.type = 'button'; b.id = 'cm-plus-btn'; b.className = 'cs-plus';
-            b.onclick = () => this.openPlus();
-        }
-        // 中身を書いて出す（「＋」だけだと何が入っているか分からなかった）
-        const items = this.plusItems();
-        const names = { title: '見出し', img: '画像' };
-        b.textContent = '＋ ' + items.map(k => names[k]).filter(Boolean).join('・');
-        return b;
-    },
-    // 解説の欄（いつも見える）— 書いた物は今までの欄（#creator-outside-opts の解説）にそのまま写す
-    noteRow: function () {
-        const src = document.querySelector('#creator-outside-opts [data-rvq="commentary"]');
-        if (!src) return null;
-        let row = document.getElementById('cm-note-row');
-        if (!row) {
-            row = document.createElement('label');
-            row.id = 'cm-note-row';
-            // 長い解説も全文見えるよう、折り返す欄にして中身の高さに合わせる（前は1行の欄で横に切れていた 2026-12-28 持ち主）
-            row.innerHTML = '<span>解説</span><textarea class="cm-note-in" rows="1" placeholder="" autocomplete="off" enterkeyhint="done"></textarea>';
-            const ta = row.querySelector('textarea');
-            ta.addEventListener('input', (e) => {
-                this.fitNote(e.target);
-                const s = document.querySelector('#creator-outside-opts [data-rvq="commentary"]');
-                if (!s) return;
-                s.value = e.target.value;
-                s.dispatchEvent(new Event('input', { bubbles: true }));
-            });
-            // 改行キーは今まで通り書き終わり（1行の欄と同じ動き）
-            ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing && !e.shiftKey) { e.preventDefault(); ta.blur(); } });
-        }
-        const inp = row.querySelector('textarea');
-        if (document.activeElement !== inp) inp.value = src.value;
-        requestAnimationFrame(() => this.fitNote(inp)); // 画面に置かれてから高さを測る
-        return row;
-    },
-    fitNote: function (ta) {
-        if (!ta || !ta.isConnected) return;
-        ta.style.height = 'auto';
-        ta.style.height = ta.scrollHeight + 2 + 'px';
-    },
-    openPlus: function () {
-        let sh = document.getElementById('cm-plus-sheet');
-        if (!sh) {
-            sh = document.createElement('div');
-            sh.id = 'cm-plus-sheet';
-            sh.className = 'cs-sheet hidden';
-            sh.innerHTML = `<div class="cs-sheet-panel">
-                    <label class="cs-field cm-plus-note"><span>解説</span><textarea rows="3" placeholder=""></textarea></label>
-                    <button type="button" class="cs-bulk cm-plus-title">見出しを付ける</button>
-                    <button type="button" class="cs-bulk cm-plus-img">画像を入れる</button>
-                    <button type="button" class="cs-sheet-ok">閉じる</button>
-                </div>`;
-            document.body.appendChild(sh);
-            const close = sh._close = () => { window.App.Sheet.hide(sh, { keep: true }); App.CreatorInput.arrangeListControls(true); };
-            sh.querySelector('.cs-sheet-ok').onclick = close;
-            // 解説は今までの欄（#creator-outside-opts の解説）にそのまま書き写す — 保存の流れは今までどおり
-            sh.querySelector('.cm-plus-note textarea').addEventListener('input', (e) => {
-                const src = document.querySelector('#creator-outside-opts [data-rvq="commentary"]');
-                if (!src) return;
-                src.value = e.target.value;
-                src.dispatchEvent(new Event('input', { bubbles: true }));
-            });
-            sh.querySelector('.cm-plus-img').onclick = () => { close(); document.querySelector('#qimg-inline .qimg-pick')?.click(); };
-            // 見出し（陣取りなど答えが文字の形式）: 問題文の上の小さな見出しを付ける・外す
-            sh.querySelector('.cm-plus-title').onclick = () => { document.getElementById('free-title-chk')?.click(); App.CreatorInput.sectionLabels(); close(); };
-        }
-        const items = this.plusItems();
-        const src = document.querySelector('#creator-outside-opts [data-rvq="commentary"]');
-        const note = sh.querySelector('.cm-plus-note');
-        note.classList.add('hidden'); // 解説は画面の欄（noteRow）で書く
-        sh.querySelector('.cm-plus-img').classList.toggle('hidden', !items.includes('img'));
-        const tb = sh.querySelector('.cm-plus-title');
-        tb.classList.toggle('hidden', !items.includes('title'));
-        tb.textContent = document.getElementById('free-title-chk')?.checked ? '見出しを外す' : '見出しを付ける';
-        window.App.Sheet.show(sh, sh._close);
     },
 
     // 択一・並べ替え・多答・連想・ダウト・数字予想か（一覧は一問一答と同じ画面 creator_script.js）
@@ -1221,45 +1118,25 @@ App.CreatorInput = {
             preview.removeAttribute('data-frame-title');
         }
         document.querySelector('#creator-monitor-q-area > .qs-num')?.remove();
-        set(document.getElementById('creator-monitor-flexwrap'), { 'flex-direction': 'column', 'justify-content': 'flex-start' });
-        set(document.getElementById('creator-monitor-q-area'), {
-            width: '100%', 'align-self': 'stretch', display: 'flex', 'flex-direction': 'column', 'align-items': 'stretch',
-            'justify-content': 'flex-start', 'min-height': '0', 'background-color': 'var(--cm-q-bg, #0b0b0e)', 'border-width': 'var(--cm-q-bw, 1px)', 'border-style': 'solid', // 連想は読むだけの表にするので CSS の変数で消せるように
-        });
-        // 枠の色と入力中のアンバーは CSS（style_host.css の「入力欄をひと目で分かるように」）に任せる
-        const qa0 = document.getElementById('creator-monitor-q-area');
-        if (qa0) { qa0.style.removeProperty('border-color'); qa0.style.removeProperty('box-shadow'); }
-        set(document.getElementById('creator-form-container'), { position: 'static', width: '100%', 'align-self': 'stretch', flex: '1 1 auto' });
-        const title = document.getElementById('question-title');
-        set(title, { 'font-size': '16px', 'text-align': 'left' });
-        const qText = document.getElementById('question-text');
-        if (qText) {
-            set(qText, { 'font-size': '18px', color: '#fff', 'text-align': 'left', 'writing-mode': 'horizontal-tb', width: '100%' });
-            ['max-height', 'min-height', 'align-self'].forEach(k => qText.style.removeProperty(k));
-            if (C && C.fitQuestionTextHeight) {
-                // 縦書きの設定でも、入力中は横書きで高さを合わせる
-                const d = window.App.Data.currentDesign || {};
-                const wm = d.qWritingMode;
-                d.qWritingMode = '';
-                // 元に無かった時は消して戻す（undefined を残すと保存できなくなる）
-                try { C.fitQuestionTextHeight(); } finally { if (wm === undefined) delete d.qWritingMode; else d.qWritingMode = wm; }
-            }
-        }
-        document.querySelectorAll('#creator-form-container .choice-text-input, #creator-form-container .row-input').forEach(el => {
-            set(el, { 'font-size': '17px', color: '#fff', 'text-align': 'left', 'line-height': '1.3' });
-        });
+        this.bareInputs();
         const list = document.getElementById('creator-choices-list');
         // 予想のルーレットは候補の一覧を使わない（盤と正解は rank_pick.js の箱 — roulette.js）
         if (list && C && C.rankPick === 'rl') set(list, { display: 'none' });
-        else if (list && !(C && C.oxMode)) set(list, { display: 'flex', 'flex-direction': 'column', 'grid-template-columns': 'none' });
-        // 選択肢・項目の枠の色（見た目の設定）も入力中は既定の色に
-        document.querySelectorAll('#creator-form-container .choice-frame, #creator-form-container .row-frame').forEach(f => {
-            f.style.borderColor = 'rgba(255,255,255,0.1)';
-            if (f.classList.contains('row-frame')) f.style.background = '';
-        });
-        this.sectionLabels();
-        this.arrangeListControls(true);
+        window.App.MakeParts.draw();
         this.segmentSelects(document.getElementById('creator-outside-opts'));
+    },
+
+    // 見た目の設定が欄に直接付けた色・大きさ・向きを外す（スマホ・PCで同じ）。書く欄の形は make_parts.css だけが決める
+    bareInputs: function () {
+        const strip = (el, keep) => { if (!el) return; const v = keep.map(k => [k, el.style.getPropertyValue(k), el.style.getPropertyPriority(k)]); el.removeAttribute('style'); v.forEach(([k, x, pr]) => { if (x) el.style.setProperty(k, x, pr); }); };
+        ['creator-monitor-flexwrap', 'creator-monitor-q-area', 'question-title', 'creator-form-container'].forEach(id => strip(document.getElementById(id), ['display']));
+        strip(document.getElementById('question-text'), []);
+        document.querySelectorAll('#creator-form-container :is(.choice-text-input, .row-input)').forEach(el => strip(el, ['height', 'display']));
+        document.querySelectorAll('#creator-form-container :is(.choice-row, .sort-row, .assoc-row, .multi-row, .choice-frame, .row-frame, .choice-label-text, .row-label, .sort-rank-box, #creator-choices-list)').forEach(el => strip(el, ['display']));
+        // 縦書きの設定でも、書く欄は横書きで高さを合わせる
+        const C = window.App.Creator, d = window.App.Data.currentDesign || {}, wm = d.qWritingMode;
+        d.qWritingMode = '';
+        try { C && C.fitQuestionTextHeight && C.fitQuestionTextHeight(); } finally { if (wm === undefined) delete d.qWritingMode; else d.qWritingMode = wm; } // 元に無かった時は消して戻す（undefined を残すと保存できなくなる）
     },
 
     // PCの問題の入力画面も、テーマの書体・色・飾り・背景は映さない（本番と同じ見た目だと思って編集しないように）。
@@ -1284,17 +1161,7 @@ App.CreatorInput = {
         });
         let p = preview.parentElement;
         while (p && p !== document.body) { p.classList.remove('theme-font', 'tfx-q', 'tfx-c', 'tfx-b', 'tfx-fill'); p = p.parentElement; }
-        const qa = document.getElementById('creator-monitor-q-area');
-        // 入力欄の形（枠・入力中のアンバー）は CSS に任せる。テーマが付けた色だけ消す
-        set(qa, { 'background-color': 'var(--pc-q-bg, #0b0b0e)' });
-        if (qa) { qa.style.removeProperty('border-color'); qa.style.removeProperty('box-shadow'); }
-        const qText = document.getElementById('question-text');
-        set(qText, { color: '#fff', 'text-shadow': 'none' });
-        document.querySelectorAll('#creator-form-container .choice-text-input, #creator-form-container .row-input').forEach(el => set(el, { color: '#fff', 'text-shadow': 'none' }));
-        document.querySelectorAll('#creator-form-container .choice-frame, #creator-form-container .row-frame').forEach(f => {
-            f.style.borderColor = 'var(--pc-row-line, rgba(255,255,255,0.12))';
-            f.style.background = 'var(--pc-row-bg, #16161a)';
-        });
+        this.bareInputs();
     },
 
     // スマホでは、選ぶものが少ないプルダウン（2〜3個、または短い言葉の6個まで）を
@@ -1348,182 +1215,6 @@ App.CreatorInput = {
             requestAnimationFrame(() => { queued = false; this.segmentSelects(body); });
         });
         this._sheetObserver.observe(body, { childList: true, subtree: true });
-    },
-
-    // スマホの入力画面はモニターの見た目どおりではないので、操作は意味の近い所に置く:
-    // 「＋ ○○を追加」「まとめて貼り付け」は一覧の真下、多答の「通常／ランキング／パネル指名」は一覧の真上。
-    // PC に戻ったら（on=false）元の場所（プレビュー直下の行）へ戻す。
-    LIST_ADD_IDS: ['choice-add-btn', 'assoc-add-btn', 'multi-add-btn', 'pb-add-btn', 'pb-paste-btn', 'ng-add-btn', 'ng-paste-btn', 'btn-reset-sort-ranks'],
-    arrangeListControls: function (on) {
-        const flex = document.getElementById('creator-monitor-flexwrap');
-        const form = document.getElementById('creator-form-container');
-        const outside = document.getElementById('creator-outside-opts');
-        if (!flex || !form || !outside) return;
-        const M = window.App.CreatorMobile;
-        if (on && !(M && M.isMobile())) return;
-        const slot = (id, before) => {
-            let el = document.getElementById(id);
-            if (!el) { el = document.createElement('div'); el.id = id; el.className = 'cm-list-slot'; }
-            if (el.parentNode !== flex || el.nextSibling !== before) flex.insertBefore(el, before);
-            return el;
-        };
-        const below = slot('cm-below-list', form.nextSibling);
-        // 〇×形式は、書く欄の下の設定の行に（多答の答え方は問題文のすぐ下 — cm-mode-slot）
-        const above = slot('cm-above-list', null);
-        if (!on) {
-            document.getElementById('cm-mode-lbl')?.remove();
-            document.getElementById('cm-plus-btn')?.remove();
-            document.getElementById('cm-qmore')?.remove();
-            const ms = document.getElementById('cm-mode-slot');
-            [...above.children, ...below.children, ...(ms ? ms.children : [])].forEach(el => {
-                if (el.dataset.cmFrom === 'extra') document.getElementById('creator-options-extra')?.prepend(el);
-                else if (el.id !== 'cm-mode-lbl') outside.appendChild(el);
-            });
-            ms?.remove();
-            return;
-        }
-        // 設定の行の頭: 択一の「〇×形式」、多答の「答え方」（通常／ランキング／パネル指名）
-        // 今の形式の切り替えだけ（択一は 〇×形式 のチェックがある時だけ）
-        if (!document.getElementById('choice-ox-chk')) document.querySelectorAll('#choice-ox-seg').forEach(el => el.remove());
-        const seg = document.querySelector('#creator-view #multi-mode-seg') || document.querySelector('#creator-view #choice-ox-seg');
-        let segLbl = document.getElementById('cm-mode-lbl');
-        if (seg && !segLbl) { segLbl = document.createElement('span'); segLbl.id = 'cm-mode-lbl'; }
-        if (segLbl) segLbl.textContent = seg && seg.dataset.panelStyle ? '作り方' : '答え方'; // パネルは陣取り／ジャンルと点数
-        if (seg) seg.setAttribute('aria-label', segLbl.textContent); // 見出し（答え方・作り方）は出さず、読み上げだけに（2026-12-14 持ち主の指示）
-        [...above.children].forEach(el => el.remove()); // 前は〇×形式をここ（一番下）に置いていた
-        // 書く欄そのものが変わる切り替えは、問題文の上に（2026-12-13 持ち主と決めた。前は問題文のすぐ下）
-        //   多答の答え方（通常／ランキング／パネル指名）と「パネルごとに問題を出す」、択一の「通常／〇×」
-        const wantSlot = !!seg;
-        const qTop = document.getElementById('cm-sec-q') || document.getElementById('creator-monitor-q-area');
-        const modeSlot = wantSlot ? slot('cm-mode-slot', qTop && qTop.parentNode === flex ? qTop : (document.getElementById('cm-sec-form') || form)) : document.getElementById('cm-mode-slot');
-        if (modeSlot) {
-            const qm = document.querySelector('#creator-outside-opts .pb-qmode-wrap, #cm-mode-slot .pb-qmode-wrap');
-            const items = [seg, seg && seg.id === 'multi-mode-seg' ? qm : null].filter(Boolean);
-            [...modeSlot.children].forEach(el => { if (!items.includes(el)) { if (el.classList.contains('pb-qmode-wrap') || el.id === 'multi-mode-seg' || el.id === 'choice-ox-seg') outside.appendChild(el); else el.remove(); } });
-            items.forEach(el => { if (el.parentNode !== modeSlot) modeSlot.appendChild(el); });
-            if (!items.length) modeSlot.remove();
-        }
-        const want = this.LIST_ADD_IDS.map(id => document.getElementById(id)).filter(Boolean);
-        // 「＋」— 一問一答と同じく、画像・解説はここから（いつもは問題文と答えだけ）
-        // 画像・見出しは問題文の横の「…」へ移した（下の「＋ 画像」はやめた）
-        document.getElementById('cm-plus-btn')?.remove();
-        const plus = null;
-        if (M) M.qMore();
-        // 並べ替えの「＋ 項目を追加」は ID が無く、この問題の設定（#creator-options-extra）にある
-        const extraAdd = below.querySelector('[data-cm-from="extra"]')
-            || [...document.querySelectorAll('#creator-options-extra button')].find(b => b.textContent.trim().startsWith('＋'));
-        if (extraAdd) { extraAdd.dataset.cmFrom = 'extra'; want.unshift(extraAdd); }
-        if (plus) want.push(plus); // 項目の「＋ ◯◯を追加」と並べると紛らわしいので、右の端に
-        // 解説は、書いてある時・書いている時だけ欄を出す。ほかは「＋ ◯◯を追加」の横に「＋ 解説を追加」（2026-12-12 持ち主の案）
-        let note = M && M.plainForm() ? M.noteRow() : null;
-        const noteIn = note && note.querySelector('textarea');
-        const showNote = !!(note && (noteIn.value.trim() || M._noteOpen || document.activeElement === noteIn || (window.App.EditDock && window.App.EditDock.target === noteIn)));
-        if (note && !showNote) {
-            let nb = document.getElementById('cm-note-add-btn');
-            if (!nb) {
-                nb = document.createElement('button');
-                nb.type = 'button';
-                nb.id = 'cm-note-add-btn';
-                nb.textContent = '＋ 解説を追加';
-                nb.onclick = () => {
-                    M._noteOpen = true;
-                    this.arrangeListControls(true);
-                    const inp = document.querySelector('#cm-note-row textarea');
-                    if (!inp) return;
-                    if (window.App.EditDock && window.App.EditDock.open) window.App.EditDock.open(inp); else inp.focus();
-                };
-            }
-            want.splice(want.length && want[0].id !== 'btn-reset-sort-ranks' ? 1 : 0, 0, nb); // 「＋ ◯◯を追加」のすぐ右
-            note = null;
-        }
-        [...below.children].forEach(el => { if (!want.includes(el)) el.remove(); });
-        want.forEach(el => below.appendChild(el)); // 追加 → 解説 → 貼り付け → その他 → ＋ の順に並べ直す
-        // 解説の欄は、一覧の下の段の下に1行で（答えの欄があればその下）
-        // どの形式も「書く欄 → 解説 → 設定のスイッチ」の順（2026-12-11 統一）。
-        //   正解の欄が下の行にある形式（連想など）はその下、ほかは設定の行の上
-        if (note) {
-            const anchor = document.getElementById('creator-outside-opts');
-            const hasAnswer = !!(anchor && anchor.querySelector('input[type="text"][id$="-answer"]'));
-            if (anchor && anchor.parentNode) {
-                if (hasAnswer) { if (note.previousElementSibling !== anchor) anchor.after(note); }
-                else if (note.nextElementSibling !== anchor) anchor.before(note);
-            }
-        } else document.getElementById('cm-note-row')?.remove();
-    },
-
-    // 何を書く欄かが分かるよう、問題文・答えの欄の上に小さな見出し（スマホだけ表示）
-    sectionLabels: function () {
-        const flex = document.getElementById('creator-monitor-flexwrap');
-        const qArea = document.getElementById('creator-monitor-q-area');
-        const form = document.getElementById('creator-form-container');
-        if (!flex || !qArea || !form) return;
-        const label = (id, before, text) => {
-            let el = document.getElementById(id);
-            if (!el) { el = document.createElement('div'); el.id = id; el.className = 'cm-sec'; }
-            if (el.nextSibling !== before) flex.insertBefore(el, before);
-            el.textContent = text;
-            el.hidden = !text;
-        };
-        const C = window.App.Creator;
-        const t = (C && C.currentType) || '';
-        const PB = window.App.PanelBoard;
-        const formText = (PB && PB.board && document.getElementById('pbq-board')) ? 'ジャンルと問題'
-            : (PB && PB.active && document.getElementById('pb-list')) ? 'パネル'
-            : t === 'numgame' ? 'カード'
-            : t.startsWith('ranking') ? '順位と答え'
-            : t.startsWith('multi') ? '正解（すべて）'
-            : t.startsWith('assoc') ? 'ヒント'
-            : t === 'sort' && C && C.rankPick ? (window.App.RankPick ? window.App.RankPick.sectionText() : '候補')
-            : t === 'sort' ? '並べる項目（正しい順）'
-            : t.startsWith('choice') ? ((C && C.oxMode) ? '正解を選択' : (C && C.choiceSubtype === 'multi') ? 'カード' : C && C.twoOn() ? '言葉' : '選択肢')
-            : '';
-        // 択一など（一覧の流れの形式）は一問一答と同じく見出しを出さず、欄の中に「問題文」
-        const Mo = window.App.CreatorMobile;
-        const lt = !!(Mo && Mo.plainForm());
-        label('cm-sec-q', qArea, (PB && PB.board) ? '' : lt ? '' : '問題文'); // 盤面の題名は欄の中に（PCと同じ）
-        const qt = document.getElementById('question-text');
-        if (qt) qt.placeholder = (PB && (PB.board || PB.numbered)) ? (PB.formKey() === 'many' ? '問題文' : 'タイトル') : t.startsWith('assoc') ? window.App.ASSOC_Q : '問題文'; // 連想は空なら決まりの文 // パネルは1行の「タイトル」
-        // 一問一答の「見出し」— 問題文の上に出す小さな見出し（ジャンル名など）。
-        //   切り替えを「問題文」の横に置き、オンにしても下の欄が押し出されないように
-        const chk = document.getElementById('free-title-chk');
-        const secQ = document.getElementById('cm-sec-q');
-        if (secQ && chk && t.startsWith('free') && lt) {
-            // 陣取りなど: 見出しの切り替えは「＋」の中へ（一問一答と同じ）。元の切り替えは隠したまま
-            secQ.innerHTML = '';
-            const lb = chk.closest('label'); if (lb) { lb.classList.add('cm-title-moved'); lb.style.setProperty('display', 'none', 'important'); }
-        } else if (secQ && chk && t.startsWith('free')) {
-            const on = chk.checked;
-            secQ.innerHTML = `<span>問題文</span><button type="button" class="cm-title-chip${on ? ' on' : ''}">${on ? '見出しを外す' : '＋ 見出し'}</button>`;
-            secQ.querySelector('.cm-title-chip').onclick = () => { chk.click(); this.sectionLabels(); };
-            const lb = chk.closest('label'); if (lb) { lb.classList.add('cm-title-moved'); lb.style.setProperty('display', 'none', 'important'); }
-        }
-        // 見出しの欄は「問題文」の見出しの下・問題文の上に
-        const ti = document.getElementById('question-title');
-        if (ti && secQ && window.App.CreatorMobile && window.App.CreatorMobile.isMobile() && secQ.nextElementSibling !== ti) flex.insertBefore(ti, qArea);
-        label('cm-sec-form', form, form.children.length ? formText : '');
-        if (window.App.ItemGrid) window.App.ItemGrid.place(); // 縦×横と盤は見出しの上（item_grid.js）
-        if (C && C.rankPick && window.App.RankPick) window.App.RankPick.placeBets(C); // 競馬の券種は馬の欄の下（rank_pick.js）
-        // 択一: 見出しは「選択肢」、印の四角の上に「正解」（〇×・ダウトは四角の列が無いので出さない）
-        const secF = document.getElementById('cm-sec-form');
-        if (secF && !secF.hidden && formText === '選択肢') {
-            secF.innerHTML = `<span>${formText}</span><span class="cm-sec-right">正解</span>`;
-            requestAnimationFrame(() => this.alignSecRight());
-            if (!this._secResize) { this._secResize = true; window.addEventListener('resize', () => this.alignSecRight()); }
-        }
-
-    },
-
-    // 「正解」の文字を、1行目の印の四角の真上に置く
-    alignSecRight: function () {
-        const sec = document.getElementById('cm-sec-form');
-        const sp = sec && sec.querySelector('.cm-sec-right');
-        if (!sp) return;
-        const row = document.querySelector('#creator-form-container .choice-row');
-        const vis = b => b && b.getClientRects().length && b.getBoundingClientRect().width > 0 && getComputedStyle(b).opacity !== '0';
-        const box = row && [row.querySelector('.choice-mark-box'), row.querySelector('.choice-correct-chk')].find(vis);
-        if (!box) { sp.style.left = ''; return; }
-        const r = box.getBoundingClientRect(), sr = sec.getBoundingClientRect();
-        sp.style.left = (r.left + r.width / 2 - sr.left) + 'px';
     },
 
     init: function () {
@@ -1723,7 +1414,6 @@ App.CreatorDraft = {
     after('renderForm', function () {
         setTimeout(() => {
             App.CreatorInput.enforceMobileSize();
-            App.CreatorInput.arrangeListControls(true);
             // パネルの盤面に切り替わった時など、見出しとボタンの文言を合わせ直す
             const M = App.CreatorMobile;
             if (M.isMobile() && M.screen === 'edit') M.renderEditHead();
@@ -1739,7 +1429,7 @@ App.CreatorDraft = {
     const origRender = C.renderForm;
     if (typeof origRender === 'function') {
         C.renderForm = function () {
-            ['cm-above-list', 'cm-below-list'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = ''; });
+            ['cm-mode-slot', 'cm-below-list'].forEach(id => document.getElementById(id)?.replaceChildren());
             return origRender.apply(this, arguments);
         };
     }
@@ -1931,12 +1621,7 @@ window.App.EditDock = {
         if (t) this.finish(t);
         this.target = null;
         // 解説を開いたが何も書かずに閉じた時は、欄をしまって「＋ 解説を追加」に戻す
-        //   （書いた時は中身があるので欄のまま。次の問題では空なので、また「＋ 解説を追加」）
-        if (t && t.closest('#cm-note-row')) {
-            const M = window.App.CreatorMobile;
-            if (M) M._noteOpen = false;
-            if (!t.value.trim()) window.App.CreatorInput && window.App.CreatorInput.arrangeListControls(true);
-        }
+        if (t && t.closest('#cm-note-row')) { window.App.MakeParts._noteOpen = false; window.App.MakeParts.draw(); }
     },
 };
 document.addEventListener('DOMContentLoaded', () => window.App.EditDock.init());

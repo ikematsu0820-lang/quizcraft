@@ -17,15 +17,14 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await p.evaluate(() => document.querySelector('#select-type-view .type-select-card[data-type="card_game"]').click()); await p.waitForTimeout(800); await FP.pick(p, 'dobon');
   await p.evaluate(() => [...document.querySelectorAll('button')].find(b => b.textContent.trim() === '盤面を作る' || b.textContent.trim() === '問題作成')?.click()); await p.waitForTimeout(600);
   const st = () => p.evaluate(() => ({
-    count: document.getElementById('cg-count-input')?.value,
+    count: document.getElementById('ig-n')?.value,
     cells: [...document.querySelectorAll('#cg-wrap .pbg-cell')].map(c => c.textContent.trim() + (c.classList.contains('on') ? '*' : '') + (c.classList.contains('cg-bad') ? '!' : '')).join(' '),
     visibleRows: [...document.querySelectorAll('#creator-choices-list .choice-row, #ng-items-list .ng-row')].filter(r => r.offsetParent).length,
-    addBtn: !!document.querySelector('#choice-add-btn, #ng-add-btn')?.offsetParent,
   }));
   console.log('dobon open', await st());
   await p.screenshot({ path: `${OUT}/card-grid-dobon-start.png` });
   // 枚数を 7 に
-  await p.evaluate(() => { const i = document.getElementById('cg-count-input'); i.value = 7; i.dispatchEvent(new Event('change')); }); await p.waitForTimeout(300);
+  await p.evaluate(() => { const i = document.getElementById('ig-n'); i.value = 7; i.dispatchEvent(new Event('change')); }); await p.waitForTimeout(300);
   console.log('dobon 7', await st());
   // 3枚目を押して書き、ダウトの印
   await p.evaluate(() => document.querySelector('#cg-wrap .pbg-cell[data-k="2"]').click()); await p.waitForTimeout(200);
@@ -34,10 +33,10 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   console.log('dobon mark', await st(), await p.evaluate(() => window.App.Creator._readFormDataForPreview && JSON.stringify(window.App.Creator._readFormDataForPreview().correct)));
   await p.screenshot({ path: `${OUT}/card-grid-dobon.png`, fullPage: true });
   // 減らす（書いた中身があるので確かめが出る）
-  await p.evaluate(() => document.querySelector('#cg-wrap .cg-step[data-d="-1"]').click()); await p.waitForTimeout(300);
+  await p.evaluate(() => document.querySelector('#ig-wrap .pbg-size-f:last-child .rp-step[data-step="-1"]').click()); await p.waitForTimeout(300);
   console.log('dobon -1', await st());
-  await p.evaluate(() => { const i = document.getElementById('cg-count-input'); i.value = 2; i.dispatchEvent(new Event('change')); }); await p.waitForTimeout(400);
-  console.log('dialog', await p.evaluate(() => document.body.innerText.includes('書いた中身も消える')));
+  await p.evaluate(() => { const i = document.getElementById('ig-n'); i.value = 2; i.dispatchEvent(new Event('change')); }); await p.waitForTimeout(400);
+  console.log('dialog', await p.evaluate(() => document.body.innerText.includes('中身も消しますか')));
   await p.screenshot({ path: `${OUT}/card-grid-dobon-confirm.png` });
   await p.evaluate(() => document.querySelector('.qd-cancel').click()); await p.waitForTimeout(300);
   console.log('cancel', await st());
@@ -47,7 +46,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   console.log('switch dialog', await p.evaluate(() => [...document.querySelectorAll('.qd-ov .qd-btn')].map(b => b.textContent).join('/')));
   await p.evaluate(() => [...document.querySelectorAll('.qd-ov .qd-btn')].find(b => b.textContent === '消して切り替え')?.click()); await p.waitForTimeout(600);
   console.log('sum open', await st());
-  await p.evaluate(() => document.querySelector('#cg-wrap .cg-step[data-d="1"]').click()); await p.waitForTimeout(300);
+  await p.evaluate(() => document.querySelector('#ig-wrap .pbg-size-f:last-child .rp-step[data-step="1"]').click()); await p.waitForTimeout(300);
   await p.evaluate(() => { const r = document.querySelector('#ng-items-list .ng-row.pbg-sel'); r.querySelector('.ng-name').value = 'ハート7'; r.querySelector('.ng-value').value = '7'; r.querySelector('.ng-value').dispatchEvent(new Event('input', { bubbles: true })); }); await p.waitForTimeout(300);
   console.log('sum 5', await st());
   await p.screenshot({ path: `${OUT}/card-grid-sum.png`, fullPage: true });
@@ -68,7 +67,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     const grid = await p.evaluate(() => !!document.getElementById('cg-wrap'));
     if (w < 768) {
       await p.evaluate(() => [...document.querySelectorAll('button')].find(b => b.textContent.trim() === '問題作成')?.click()); await p.waitForTimeout(600);
-      await p.evaluate(() => { const i = document.getElementById('cg-count-input'); i.value = 5; i.dispatchEvent(new Event('change')); });
+      await p.evaluate(() => { const i = document.getElementById('ig-n'); i.value = 5; i.dispatchEvent(new Event('change')); });
       await p.evaluate(() => {
         document.getElementById('question-text').value = 'テスト';
         document.querySelectorAll('#creator-choices-list .choice-text-input').forEach((t, i) => { t.value = '札' + (i + 1); });

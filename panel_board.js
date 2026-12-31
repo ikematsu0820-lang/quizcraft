@@ -339,9 +339,6 @@ App.PanelBoard = {
         // パネルの盤面を書いている間の印（PCで盤面を16:9の小さな枠に閉じ込めない・上の欄の説明）
         const markBoard = (on) => {
             document.getElementById('creator-view')?.classList.toggle('pbq-edit', !!on);
-            // パネルは1セット1盤面 — 「追加して次へ」は出さない（押すと2つ目の盤面ができていた）
-            const addB = document.getElementById('creator-inline-add-btn');
-            if (addB) addB.style.display = on ? 'none' : 'flex';
         };
         // パネル（3つの作り方すべて）の上の欄は「タイトル」— 1行の高さ（2026-12-14 持ち主の指示。前は「問題文」「題名（任意）」で大きな欄だった）
         const markTitle = (on) => {
@@ -355,7 +352,6 @@ App.PanelBoard = {
         markTitle(false);
         this.fitBoardBox(false);
         window.App.FormPick.draw(C); // カード・予想・スライドショーの形の名前（パネルは下で）
-        document.querySelectorAll('#cm-mode-slot .pb-qmode-wrap').forEach(el => el.remove()); // 前の描画の「パネルごとに問題を出す」
         if (!isMultiFamily) { this.active = false; return; }
         // 前の多答（一覧・ランキング・手書き・何個でも）は、ほかのセットを開いた後の印が残っていても必ず1対多のマス目で開く（2026-12-29 — パネルの後に手書きの多答を開くと1対1に見えた）
         if (data && !data.panel && Array.isArray(data.c) && data.c.some(a => String(a ?? '').trim())) {
@@ -381,7 +377,6 @@ App.PanelBoard = {
             markBoard(true);
             markTitle(true);
             rk.closest('label')?.classList.add('ctl-hidden');
-            document.getElementById('multi-add-btn')?.remove();
             this.renderBoardEditor(C, data);
             this.renderStyleTabs(C);
             return;
@@ -391,8 +386,6 @@ App.PanelBoard = {
         if (!this.active) { const g = this.listToMany({ ...(data || C._readFormDataForPreview()), type: type || (data && data.type) }, isRanking); C.renderForm(g.type, g); return; }
         rk.closest('label')?.classList.add('ctl-hidden');
         document.querySelectorAll('#multi-mode-seg').forEach(el => el.remove());
-        // 正解の追加は使わない（パネルの追加に置き換え）
-        document.getElementById('multi-add-btn')?.remove();
         this.renderEditor(C, data);
         if (this.numbered) { markTitle(true); this.renderStyleTabs(C); }
     },
@@ -608,7 +601,7 @@ App.PanelBoard = {
         const outside = document.getElementById('creator-outside-opts');
         const mk = (html) => { const d = document.createElement('span'); d.innerHTML = html; return d.firstElementChild; };
         this.seedRules(data);
-        const paste = mk(`<button type="button" id="pb-paste-btn" style="margin-left:auto; background:var(--qc-accent-soft); border:none; border-radius:8px; color:var(--qc-accent); padding:5px 12px; cursor:pointer; font-size:var(--fs-sm);">まとめて貼り付け</button>`);
+        const paste = mk('<button type="button" id="pb-paste-btn" class="mp-add mp-off">まとめて貼り付け</button>');
         // 「＋ パネルを追加」はやめた — 2つ並んでいた（2026-12-19）。足すのは縦×横の右の「マス」
         // 書き方の補足（点が空欄ならルールの配点 など）はやめた — 説明の文を置かない（2026-12-24 確認 30）
         // パネルの配置（行数×列数）は盤面の上の「縦×横」で決める（sizeRow）
@@ -619,7 +612,7 @@ App.PanelBoard = {
     written: function (row) {
         return ['.pb-label', '.pb-answer', '.pb-pq'].some(s => ((row.querySelector(s) || {}).value || '').trim()) || !!(row._img || row._fimg);
     },
-    // 縦 × 横 とマス数（2026-12-31 持ち主）。どれも今見えている盤の数で、どれを変えても残りがそろう
+    // 縦・横・マス（2026-12-31 持ち主）。どれも今見えている盤の数で、どれを変えても残りがそろう
     sizeRow: function (list) {
         const row = document.createElement('div');
         row.className = 'pbg-size';
@@ -796,7 +789,7 @@ App.PanelBoard = {
         // スマホはマスを横いっぱいに（2026-12-19 持ち主。前は 5行×2列 などで 72px までにして、左右が空いていた）。
         //   列が少ない時は正方形だと縦に長くなりすぎるので、高さはそろえる（pbg-wide）
         // PC は横長の低いマス（正方形だと盤面だけで枠が埋まり、下の書く行が見えなかった 2026-12-20 持ち主）
-        grid.style.gridTemplateColumns = `repeat(${cols}, minmax(0, ${phone ? '1fr' : '104px'}))`;
+        grid.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
         grid.classList.toggle('pbg-wide', phone && cols < 5);
         const val = (r, c) => ((r.querySelector(c) || {}).value || '').trim();
         let html = '';
@@ -878,7 +871,7 @@ App.PanelBoard = {
         container.style.overflowY = 'auto';
         const board = document.createElement('div');
         board.id = 'pbq-board';
-        container.appendChild(board);
+        container.append(this.boardSize(board), board);
         this._gTab = 0;
         this._bSel = { g: 0, i: 0 };
         genres.forEach(g => this.addGenre(board, g));
@@ -895,9 +888,7 @@ App.PanelBoard = {
         const outside = document.getElementById('creator-outside-opts');
         const mk = (html) => { const d = document.createElement('span'); d.innerHTML = html; return d.firstElementChild; };
         this.seedRules(data);
-        const btn = (id, text) => mk(`<button type="button" id="${id}" style="margin-left:4px; background:var(--qc-accent-soft); border:none; border-radius:8px; color:var(--qc-accent); padding:5px 12px; cursor:pointer; font-size:var(--fs-sm);">${text}</button>`);
-        // 「＋ ジャンルを追加」は盤面の上の「＋」と同じなので出さない（2026-12-14 持ち主の指示）
-        const paste = btn('pb-paste-btn', 'まとめて貼り付け');
+        const paste = mk('<button type="button" id="pb-paste-btn" class="mp-add mp-off">まとめて貼り付け</button>');
         if (outside) { [paste].forEach(el => outside.appendChild(el)); outside.classList.remove('hidden'); }
         paste.onclick = () => this.openBoardPaste(board);
     },
@@ -1008,12 +999,37 @@ App.PanelBoard = {
         });
         return out;
     },
-    addNewGenre: function (board) {
-        // 新しいジャンルは今の行の点で（行が無ければ 10〜40）
-        const rp = this.boardRowPts(board);
-        const sec = this.addGenre(board, { name: '', items: (rp.length ? rp : [10, 20, 30, 40]).map(pts => ({ pts, pq: '', answer: '' })) });
-        this.showGenre(board, [...board.querySelectorAll('.pbq-genre')].indexOf(sec), 0);
-        this.editGenre(sec);
+    // 盤の上の「縦・横」（1対1・多答と同じ部品 — 2027-01-01 持ち主。前は表の端の「＋」）。縦＝点の行、横＝ジャンル
+    boardSize: function (board) {
+        const row = document.createElement('div'), G = window.App.ItemGrid;
+        row.className = 'pbg-size';
+        row.innerHTML = G.sizeHtml('pbg');
+        ['rows', 'cols'].forEach(k => {
+            const el = row.querySelector(`#pbg-${k}`);
+            el.onchange = async () => { const v = Math.min(10, parseInt(el.value) || 0); if (v > 0) await this.resizeBoard(board, k, v); this.renderGenreTabs(board); };
+        });
+        return row;
+    },
+    // 後ろから増やす・減らす。書いた問題が消える時は確かめる
+    resizeBoard: async function (board, which, v) {
+        const secs = [...board.querySelectorAll('.pbq-genre')], items = (s) => [...s.querySelectorAll('.pbq-item')], rp = this.boardRowPts(board);
+        const wrote = (r) => ['.pbq-q', '.pbq-a'].some(q => ((r.querySelector(q) || {}).value || '').trim()) || !!r._img;
+        const gone = which === 'cols' ? secs.slice(v) : secs.flatMap(s => items(s).slice(v));
+        if (gone.some(g => which === 'cols' ? items(g).some(wrote) || g.querySelector('.pbq-gname').value.trim() : wrote(g))) {
+            const what = which === 'cols' ? `${v + 1}つ目から後のジャンル` : `${rp[v] || v + 1}点から下`;
+            if (!(await window.App.Dialog.confirm(`${what}の中身も消しますか？`, { ok: '消す', danger: true }))) return;
+        }
+        gone.forEach(g => g.remove());
+        if (which === 'cols') for (let k = secs.length; k < v; k++) this.addGenre(board, { name: '', items: (rp.length ? rp : [10, 20, 30, 40]).map(pts => ({ pts, pq: '', answer: '' })) }); // 新しいジャンルは今の行の点で
+        else for (let n = rp.length; n < v; n++) {
+            // 点は前の行＋前の行との差。1行だけなら＋10
+            const nums = this.boardRowPts(board).map(Number).filter(x => !isNaN(x)), last = nums.length ? nums[nums.length - 1] : 0;
+            const pts = last + (nums.length > 1 ? (last - nums[nums.length - 2]) || 10 : 10);
+            secs.forEach(s => { const box = s.querySelector('.pbq-items'); while (items(s).length < n) this.addBoardItem(box, { pts: '', pq: '', answer: '' }); this.addBoardItem(box, { pts, pq: '', answer: '' }); });
+        }
+        this.renumberGenres(board);
+        try { window.App.Creator.applyDesignToPreview(); } catch (e) { /* noop */ }
+        if (window.App.CreatorDraft) window.App.CreatorDraft.saveSoon();
     },
     // ジャンルの名前を書く: スマホは盤の上で（panel_cell.js）、PCは盤の下の欄で
     editGenre: function (sec) {
@@ -1074,10 +1090,11 @@ App.PanelBoard = {
         sel.i = Math.max(0, Math.min(sel.i, selRows.length - 1));
         this._bSel = sel; this._gTab = sel.g;
         const val = (r, c) => ((r.querySelector(c) || {}).value || '').trim();
-        // 左の列は行ごとの点（その行の全ジャンルの点をまとめて変える）。下の「＋」で行ごと足す（2026-12-14 持ち主の指示）
-        const rowPts = this.boardRowPts(board);
+        // 左の列は行ごとの点（その行の全ジャンルの点をまとめて変える 2026-12-14 持ち主の指示）
+        const rowPts = this.boardRowPts(board), size = board.parentNode && board.parentNode.querySelector(':scope > .pbg-size');
+        if (size) { size.querySelector('#pbg-rows').value = rowPts.length; size.querySelector('#pbg-cols').value = secs.length; }
         const ptsCol = `<div class="pbg-col pbg-col-pts"><span class="pbg-head pbg-pts-head">点</span>${rowPts.map((v, j) =>
-            `<label class="pbg-ptcell"><input type="number" inputmode="numeric" class="pbg-rowpts" data-j="${j}" value="${this.esc(v)}" aria-label="${j + 1}行目の点"></label>`).join('')}<button type="button" class="pbg-cell pbg-add pbg-rowadd" aria-label="行を追加">＋</button></div>`;
+            `<label class="pbg-ptcell"><input type="number" inputmode="numeric" class="pbg-rowpts" data-j="${j}" value="${this.esc(v)}" aria-label="${j + 1}行目の点"></label>`).join('')}</div>`;
         grid.innerHTML = ptsCol + secs.map((sec, k) => {
             const name = sec.querySelector('.pbq-gname').value.trim() || String(k + 1);
             const cells = [...sec.querySelectorAll('.pbq-item')].map((r, j) => {
@@ -1088,7 +1105,7 @@ App.PanelBoard = {
                 return `<button type="button" class="pbg-cell${cls}" data-g="${k}" data-i="${j}">${own}<span>${this.esc(a.slice(0, 12))}</span></button>`;
             }).join('');
             return `<div class="pbg-col"><button type="button" class="pbg-head${k === sel.g ? ' on' : ''}" data-g="${k}"><i style="background:${this.CAT_COLORS[k % this.CAT_COLORS.length]}"></i><span>${this.esc(name)}</span></button>${cells}</div>`;
-        }).join('') + `<div class="pbg-col pbg-col-add"><button type="button" class="pbg-head pbg-gadd" aria-label="ジャンルを追加">＋</button></div>`;
+        }).join('');
         secs.forEach((sec, k) => sec.classList.toggle('pbq-on', k === sel.g));
         this.showOnly([...board.querySelectorAll('.pbq-item')], selRows[sel.i] || null);
         grid.querySelectorAll('.pbg-cell[data-i]').forEach(b => { b.onclick = (ev) => { ev.stopPropagation(); this.showGenre(board, Number(b.dataset.g), Number(b.dataset.i)); }; });
@@ -1102,21 +1119,6 @@ App.PanelBoard = {
             };
             inp.onchange = () => { this.sortRows(board); this.renderGenreTabs(board); }; // 10点を後から足しても上に並ぶ
         });
-        // 行を足す — 全ジャンルに1マスずつ（点は前の行＋前の行との差。1行だけなら＋10）
-        grid.querySelector('.pbg-rowadd').onclick = (ev) => {
-            ev.stopPropagation();
-            const nums = rowPts.map(Number).filter(n => !isNaN(n));
-            const last = nums.length ? nums[nums.length - 1] : 0;
-            const step = nums.length > 1 ? (last - nums[nums.length - 2]) || 10 : 10;
-            const n = rowPts.length;
-            secs.forEach(sec => {
-                const items = sec.querySelector('.pbq-items');
-                while (items.querySelectorAll('.pbq-item').length < n) this.addBoardItem(items, { pts: '', pq: '', answer: '' });
-                this.addBoardItem(items, { pts: last + step, pq: '', answer: '' });
-            });
-            this.showGenre(board, sel.g, n);
-        };
-        grid.querySelector('.pbg-gadd').onclick = (ev) => { ev.stopPropagation(); this.addNewGenre(board); };
         // 長押しで動かす — 問題文・答え・画像を入れ替える（点はマスの行のまま）
         this.cellDrag(grid, (from, to) => {
             const row = (b) => (secs[Number(b.dataset.g)]?.querySelectorAll('.pbq-item') || [])[Number(b.dataset.i)];

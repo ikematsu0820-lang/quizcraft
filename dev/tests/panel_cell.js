@@ -112,8 +112,8 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   ng(await bd() === '地理/20/q2/ 地理/100/q1/a1', `ジャンルの保存 ${await bd()}`);
   ng(await p.evaluate(() => [...document.querySelectorAll('.pbg-rowpts')].map(x => x.value).join() === '20,30,40,100'), '点の並び');
   ng(await p.evaluate(() => ![...document.querySelectorAll('.pbq-gname')].some(x => x.offsetParent)), 'ジャンル名の欄が下に残る');
-  // ジャンルを足すと、名前から。多くても欄は見えている所に
-  for (let i = 0; i < 4; i++) { await tap(p, '.pbg-gadd'); await p.waitForTimeout(200); ng(await head() === 'ジャンル/-', `足す ${await head()}`); await p.keyboard.type('g' + i); await tap(p, '.pc-done'); await p.waitForTimeout(200); }
+  // 横の数でジャンルを足して、見出しを押して名前を書く。多くても欄は見えている所に
+  for (let i = 0; i < 4; i++) { await tap(p, '.pbg-size-f:nth-child(2) .rp-step[data-step="1"]'); await p.waitForTimeout(300); await tap(p, '.pbg-head[data-g]', 3 + i); await p.waitForTimeout(200); ng(await head() === 'ジャンル/-', `足す ${await head()}`); await p.keyboard.type('g' + i); await tap(p, '.pc-done'); await p.waitForTimeout(200); }
   await tap(p, '.pbg-head[data-g]', 6); await p.setViewportSize({ width: 390, height: 450 }); await p.waitForTimeout(300);
   const far = await p.evaluate(() => { const i = document.querySelector('.pc-in').getBoundingClientRect(), o = document.querySelector('.pc-cells .on').getBoundingClientRect(), c = [...document.querySelectorAll('.pc-cells button')].map(x => x.getBoundingClientRect()); return { v: document.activeElement.value, out: i.left < 14 || i.right > 376 || o.right > 376 || o.left < 14, cut: c.some(x => x.bottom > 451) }; });
   ng(far.v === 'g3' && !far.out && !far.cut, `多いジャンル ${JSON.stringify(far)}`);
@@ -121,6 +121,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
 
   // ---------- カード ----------
   p = await open(390, 844, 'card_game');
+  await p.evaluate(() => { const i = document.getElementById('ig-n'); i.value = 4; i.dispatchEvent(new Event('change')); }); await p.waitForTimeout(300);
   await tap(p, '#cg-wrap .pbg-cell', 0); await p.waitForTimeout(300);
   await type('c1', 'c2', 'c3', 'c4');
   ng(await head() === 'ドボン/ドボン・欄の外', `カードの後 ${await head()}`);
@@ -130,6 +131,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   ng(db === 'c1,c2,c3,c4/2/2', `ドボン ${db}`);
   await p.context().close();
   p = await open(390, 844, 'card_sum');
+  await p.evaluate(() => { const i = document.getElementById('ig-n'); i.value = 4; i.dispatchEvent(new Event('change')); }); await p.waitForTimeout(300);
   await tap(p, '#cg-wrap .pbg-cell', 0); await p.waitForTimeout(300);
   await type('n1', 'n2', 'n3', 'n4'); await p.waitForTimeout(500);
   const nl = await p.evaluate(() => document.querySelector('#np-ov .np-label')?.textContent);

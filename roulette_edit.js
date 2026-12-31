@@ -206,7 +206,7 @@ App.RouletteEdit = {
         document.getElementById('rle-paste')?.remove();
         if (!outside) return;
         const b = document.createElement('button');
-        b.type = 'button'; b.id = 'rle-paste'; b.textContent = 'まとめて貼り付け';
+        b.type = 'button'; b.id = 'rle-paste'; b.className = 'mp-add mp-off'; b.textContent = 'まとめて貼り付け';
         b.onclick = () => this.openPaste(C, box);
         outside.appendChild(b);
         outside.classList.remove('hidden');
@@ -290,7 +290,7 @@ App.RouletteEdit = {
             <div class="rl-grid">${tableHtml()}</div>
             <label class="rl-ans-row"><span class="pb-style-lbl">正解</span><select id="rl-ans">${ansHtml()}</select></label>`;
         const sel = box.querySelector('#rl-ans');
-        sel.onchange = () => { C._rlAns = sel.value; const CI = window.App.CreatorInput; if (CI && CI.sectionLabels) CI.sectionLabels(); };
+        sel.onchange = () => { C._rlAns = sel.value; window.App.MakeParts.draw(); };
         const grid = box.querySelector('.rl-grid');
         const fit = () => requestAnimationFrame(() => { if (window.App.GrowText && grid.isConnected) window.App.GrowText.fitAll(grid); });
         fit();

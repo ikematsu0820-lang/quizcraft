@@ -472,49 +472,39 @@ window.App.Creator = {
         };
         const outsideCheck = (id, label, checked, onChange) => {
             const lbl = document.createElement('label');
-            lbl.style.cssText = 'display:flex; align-items:center; gap:6px; cursor:pointer; color:#c9c9cf; font-size:var(--fs-sm); white-space:nowrap;';
-            lbl.innerHTML = `<input type="checkbox" id="${id}" ${checked ? 'checked' : ''} style="accent-color:#c9a24a; cursor:pointer;"><span>${label}</span>`;
+            lbl.className = 'ctl-hidden'; // 値を持つだけ。見せるのは切り替え・「＋ 見出しを追加」
+            lbl.innerHTML = `<input type="checkbox" id="${id}" ${checked ? 'checked' : ''}><span>${label}</span>`;
             lbl.querySelector('input').onchange = (e) => onChange(e.target.checked);
             addOutside(lbl);
         };
         // 正解の入力欄（一問一答・連想）— プレビュー直下の行に置く
         const outsideAnswerInput = (id, value) => {
             const wrap = document.createElement('label');
-            wrap.style.cssText = 'display:flex; align-items:center; gap:6px; color:#c9c9cf; font-size:var(--fs-sm); white-space:nowrap; flex:1; min-width:180px;';
+            wrap.className = 'mp-ans';
             // 数字予想は数を入れる（後ろの文字は単位として出る — rule_engine.js nearUnit）2026-12-24 確認 22
             const near = id === 'creator-text-answer' && !!(window.App.Data.currentConfig || {}).nearPin;
-            wrap.innerHTML = `<span>${near ? '正解の数' : '正解'}</span>`;
+            wrap.innerHTML = '<span>正解</span>';
             // 長い正解も折り返して全部見える欄（文字量で縦に伸びる。Enter は改行せず次へ — creator_mobile.js）
             //   2026-12-19 持ち主: 前は1行の欄で、長い正解が横に切れていた
             const inp = document.createElement('textarea');
             inp.rows = 1;
             inp.className = 'grow-ta ans-ta';
             inp.id = id;
-            inp.placeholder = near ? '3776m' : '';
             inp.value = value || '';
-            inp.style.cssText = 'flex:1; min-width:0; min-height:26px; margin:0; background:#1b1b20; border:1px solid #3a3a42; border-radius:6px; color:#fff; font-size:var(--fs-sm); box-sizing:border-box; resize:none; overflow:hidden; line-height:1.45; font-family:inherit; white-space:pre-wrap;';
-            inp.style.setProperty('padding', '4px 8px', 'important');
             // 貼り付けた改行は「、」に（正解は1つの文。別解の区切りはやめた 2026-12-19）
             inp.addEventListener('input', () => { if (/[\r\n]/.test(inp.value)) inp.value = inp.value.replace(/\s*[\r\n]+\s*/g, '、').replace(/^、|、$/g, ''); });
             wrap.appendChild(inp);
-            if (near) this.nearKindPc(wrap, inp);
             addOutside(wrap);
+            if (near) this.nearKindPc(wrap, inp);
         };
-        // 形式ごとの案内文もプレビューの外に出して、行の高さを広く取る
-        const outsideHint = (text) => {
-            const hint = document.createElement('span');
-            hint.className = 'cr-outside-hint'; // スマホでは欄の見出しに同じ案内があるので出さない（creator_mobile.js）
-            hint.style.cssText = 'color:#6b6b74; font-size:var(--fs-sm); white-space:nowrap;';
-            hint.textContent = text;
-            addOutside(hint);
-        };
+        // 下の行に並ぶボタン（まとめて貼り付け・順番をリセット）。置き場所は make_parts.js
         const outsideButton = (id, label, onClick) => {
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.id = id;
+            btn.className = 'mp-add mp-off';
             btn.textContent = label;
-            btn.style.cssText = 'margin-left:auto; background:rgba(201, 162, 74,0.08); border:none; border-radius:8px; color:#c9a24a; padding:5px 12px; cursor:pointer; font-size:var(--fs-sm);';
-            btn.onclick = /-add-btn$/.test(id) ? () => this.focusAdded(onClick) : onClick;
+            btn.onclick = onClick;
             addOutside(btn);
         };
         // タイトル入力欄は一問一答のときだけ（下の free 分岐で表示を決める）
@@ -570,8 +560,6 @@ window.App.Creator = {
         if (type === 'choice') {
             const subtype = this.choiceSubtype || 'single';
             const isDobon = (this.choiceSubtype === 'multi');
-            // 下の帯の名前 — カードは決めた言葉の「ドボン」（2026-12-21 持ち主・2026-12-24 確認 31）
-            const msg = isDobon ? "ドボン" : "正解";
             // ダウトの印は正解（金）と分けて赤（style_app.css .cf-dobon）
             container.classList.toggle('cf-dobon', isDobon);
 
@@ -593,7 +581,6 @@ window.App.Creator = {
                 // 見せるのは「通常／〇×」の切り替え（多答の答え方と同じ形）。状態はチェックが持つ
                 const oxLbl = document.getElementById('choice-ox-chk')?.closest('label');
                 if (oxLbl) {
-                    oxLbl.classList.add('ctl-hidden');
                     document.querySelectorAll('#choice-ox-seg').forEach(el => el.remove());
                     const seg = document.createElement('div');
                     seg.className = 'seg-ctl';
@@ -620,14 +607,10 @@ window.App.Creator = {
                 names.querySelectorAll('input').forEach((el, i) => { el.value = String(((data && data.sides) || [])[i] || ''); el.oninput = () => this.paintTwo(); });
             }
 
-            // 案内はプレビューの外（下のオプション行）に出して、選択肢の
-            // 高さをできるだけ広く取る
-            if (!two) outsideHint(msg);
-
             // Choices list — flex column, each row gets flex:1 to auto-fill the container
             const choicesDiv = document.createElement('div');
             choicesDiv.id = 'creator-choices-list';
-            choicesDiv.style.cssText = 'display:flex; flex-direction:column; gap:var(--cl-gap, 1%); flex:1; min-height:0; width:100%;';
+            choicesDiv.classList.toggle('cf-cards', isDobon);
             container.appendChild(choicesDiv);
 
             // data.c.length check (not just truthiness) matters here — the
@@ -674,23 +657,17 @@ window.App.Creator = {
                 // 続けて作る時は、直前の択一と同じ数の空欄で始める（3択のセットなら次も3択）
                 const lastN = last && last.type === 'choice' && !last.ox && Array.isArray(last.c) && last.c.length >= 2 ? last.c.length : 4;
                 if (carry) carry.forEach((txt, i) => this.addChoiceInput(choicesDiv, i, txt, false));
-                else for (let i = 0; i < lastN; i++) this.addChoiceInput(choicesDiv, i);
+                else for (let i = 0, n = isDobon ? window.App.CardGrid.start() : lastN; i < n; i++) this.addChoiceInput(choicesDiv, i);
             }
 
-            // ＋選択肢を追加 はタブの外（プレビュー直下）、シャッフルは その他 タブ
-            if (!this.oxMode) outsideButton('choice-add-btn', two ? '＋ 言葉を追加' : '＋ 選択肢を追加', () => this.addChoiceInput(choicesDiv));
+            // 数は「個数」で決める（item_grid.js）
             // 「次の問題も同じ選択肢」は、追加した時に聞く（_askSameChoices）
             // 〇×は2つだけで並びを混ぜる意味がないので、シャッフルは出さない（保存時は混ぜない）
             // 流れる2択は書いた順に流すので、これも出さない
             if (optionsExtra && (this.oxMode || two)) optionsExtra.innerHTML = '';
             else if (optionsExtra) {
                 optionsExtra.innerHTML = `
-                    <div style="margin-bottom:14px;">
-                        <label style="display:flex; align-items:center; gap:6px; cursor:pointer; color:#8b8b95; font-size:var(--fs-sm);">
-                            <input type="checkbox" id="choice-shuffle-chk" ${data?.shuffle !== false ? 'checked' : ''}>
-                            <span>${this.choiceSubtype === 'multi' ? 'カードをシャッフル' : '選択肢をシャッフル'}</span>
-                        </label>
-                    </div>
+                    <label class="mp-set"><span>${this.choiceSubtype === 'multi' ? 'カードをシャッフル' : '選択肢をシャッフル'}</span><input type="checkbox" id="choice-shuffle-chk" ${data?.shuffle !== false ? 'checked' : ''}></label>
                 `;
             }
         }
@@ -721,11 +698,8 @@ window.App.Creator = {
         else if (type === 'sort') {
             const sortDiv = document.createElement('div');
             sortDiv.id = 'creator-choices-list';
-            sortDiv.style.cssText = 'display:flex; flex-direction:column; gap:var(--cl-gap, 1%); flex:1; min-height:0; width:100%;';
             container.appendChild(sortDiv);
 
-            // 順番をリセットはプレビューの外（行の高さを広く取るため）
-            outsideHint(this.rankPick ? '当たり' : '正しい順');
             outsideButton('btn-reset-sort-ranks', '順番をリセット', () => this.resetSortRanks(sortDiv));
 
             // See the choice branch's comment above re: data.c.length.
@@ -749,27 +723,8 @@ window.App.Creator = {
 
             // Add-item button + Shuffle option in options panel
             if (optionsExtra) {
-                // Shuffle checkbox (set via innerHTML first — innerHTML += after an
-                // appendChild would strip that element's JS-attached listeners)
                 optionsExtra.innerHTML = `
-                    <div style="margin-bottom:12px;">
-                        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:#8b8b95; font-size:var(--fs-sm);">
-                            <input type="checkbox" id="sort-shuffle-chk" ${data?.shuffle !== false ? 'checked' : ''}>
-                            <span>${this.rankPick ? '候補をシャッフル' : '項目をシャッフル'}</span>
-                        </label>
-                    </div>
-                `;
-
-                const addBtnDiv = document.createElement('div');
-                addBtnDiv.style.cssText = 'margin-bottom:14px;';
-                const addBtn = document.createElement('button');
-                addBtn.type = 'button';
-                addBtn.id = 'sort-add-btn';
-                addBtn.textContent = '＋ 項目を追加';
-                addBtn.style.cssText = 'background:rgba(201, 162, 74,0.08); border:none; border-radius:8px; color:#c9a24a; padding:8px 20px; cursor:pointer; font-size:var(--fs-sm); width:100%;';
-                addBtn.onclick = () => this.focusAdded(() => this.addSortInput(sortDiv));
-                addBtnDiv.appendChild(addBtn);
-                optionsExtra.insertBefore(addBtnDiv, optionsExtra.firstChild);
+                    <label class="mp-set"><span>${this.rankPick ? '候補をシャッフル' : '項目をシャッフル'}</span><input type="checkbox" id="sort-shuffle-chk" ${data?.shuffle !== false ? 'checked' : ''}></label>`;
             }
         }
         else if (type.startsWith('free')) {
@@ -801,13 +756,7 @@ window.App.Creator = {
                 // オンにしたらタイトルを選択して、すぐ文字の設定ができるように
                 if (window.App.Design) window.App.Design.selectObject(on ? 'qtitle' : 'question');
             });
-            // 正解を左、タイトルを追加を右に並べる（区切りの線はやめた 2026-12-28）
             outsideAnswerInput('creator-text-answer', freeAnsCorrect);
-            const titleChkLabel = document.getElementById('free-title-chk')?.closest('label');
-            if (titleChkLabel && outsideOpts) {
-                titleChkLabel.style.paddingLeft = '12px';
-                outsideOpts.appendChild(titleChkLabel);
-            }
             // Wiki検索の書き方 — 正解の記事（wiki_search.js）
             this._wiki = (data && data.wiki) ? JSON.parse(JSON.stringify(data.wiki)) : null;
             this.renderWikiBlock();
@@ -816,7 +765,6 @@ window.App.Creator = {
 
             const assocDiv = document.createElement('div');
             assocDiv.id = 'creator-choices-list';
-            assocDiv.style.cssText = 'display:flex; flex-direction:column; gap:var(--cl-gap, 1%); flex:1; min-height:0; width:100%;';
             container.appendChild(assocDiv);
 
             if (data && data.c && data.c.length > 0) {
@@ -827,13 +775,6 @@ window.App.Creator = {
 
             // 正解キーワードはプレビュー直下の行に（見つけやすいように）
             outsideAnswerInput('creator-assoc-answer', (data && data.correct) ? (Array.isArray(data.correct) ? data.correct.join('、') : data.correct) : '');
-
-            // ＋ヒントを追加も択一と同じくプレビュー直下
-            outsideButton('assoc-add-btn', '＋ ヒントを追加', () => {
-                this.addAssocInput(assocDiv, undefined, '');
-                // 配点の「ヒントごとの点」の欄を、ヒントの数に合わせて足す（5つ目を足しても欄が4つのままだった — テスター75）
-                if ((window.App.Data.currentConfig || {}).scoreType === 'hint' && this.renderRulesSection) this.renderRulesSection();
-            });
 
             // Sub-type
             setupOptSubtype([
@@ -847,7 +788,6 @@ window.App.Creator = {
 
             const multiDiv = document.createElement('div');
             multiDiv.id = 'creator-choices-list';
-            multiDiv.style.cssText = 'display:flex; flex-direction:column; gap:var(--cl-gap, 1%); flex:1; min-height:0; width:100%;';
             container.appendChild(multiDiv);
 
             // 行を並べ終えてから見た目を1回だけ当てる（49マスのパネルは行ごとに全部当て直していて、開くのに1秒以上かかっていた 2026-12-31）
@@ -862,9 +802,6 @@ window.App.Creator = {
                 // 書いた答えは引き継ぐ（前は切り替えると全部消えていた 2026-12-19 持ち主の通し試し）
                 this.renderForm(newType, this._readFormDataForPreview());
             });
-            outsideButton('multi-add-btn', isRanking ? '＋ ランキングを追加' : '＋ 正解を追加',
-                () => this.addMultiInput(multiDiv, undefined, '', isRanking));
-
             // Sub-type: just 手書き/口頭 now — ランキングかどうかは上の
             // チェックボックスが持つので、ここは組み合わせを気にせず
             // written/oral の2択のみ。
@@ -877,12 +814,10 @@ window.App.Creator = {
             // 数字予想: テーマ（問題文）＋ 項目と数の一覧（50〜100個も想定）。
             // 遊び方（ルール・目標・単位）はプレビュー直下の行で。
             const items = (data && Array.isArray(data.items) && data.items.length) ? data.items
-                : [{ name: '', value: '' }, { name: '', value: '' }, { name: '', value: '' }, { name: '', value: '' }];
+                : Array.from({ length: window.App.CardGrid.start() }, () => ({ name: '', value: '' }));
             container.innerHTML = '';
-            container.style.overflowY = 'auto';
             const list = document.createElement('div');
             list.id = 'ng-items-list';
-            list.style.cssText = 'display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap:4px 8px; width:100%; align-content:start;'; // 狭い画面は1列（項目名が「槍ヶ岳」なども切れないように）
             container.appendChild(list);
             items.forEach(it => this.addNumGameRow(list, it.name, it.value));
 
@@ -890,27 +825,17 @@ window.App.Creator = {
             ruleSel.id = 'ng-rule';
             ruleSel.innerHTML = `<option value="blackjack">近づけた人が勝ち</option><option value="burst">超えたら負け</option>`;
             ruleSel.value = (data && data.ngRule === 'burst') ? 'burst' : 'blackjack';
-            ruleSel.style.cssText = 'height:var(--ng-ctl-h, 26px); min-height:0; margin:0; padding:0 6px; width:auto;';
             const target = document.createElement('input');
             target.type = 'number'; target.id = 'ng-target'; target.min = '1';
             target.value = (data && data.target) || 100;
-            target.style.cssText = 'width:80px; height:var(--ng-ctl-h, 26px); min-height:0; margin:0; padding:0 6px;';
             const unit = document.createElement('input');
-            unit.type = 'text'; unit.id = 'ng-unit'; unit.placeholder = '例: 店舗';
+            unit.type = 'text'; unit.id = 'ng-unit'; 
             unit.value = (data && data.unit) || '';
-            unit.style.cssText = 'width:var(--ng-unit-w, 110px); height:var(--ng-ctl-h, 26px); min-height:0; margin:0; padding:0 6px;';
-            const wrap = (label, el) => { const l = document.createElement('label'); l.style.cssText = 'display:flex; align-items:center; gap:4px; color:#fff; font-size:var(--fs-sm); white-space:nowrap;'; l.append(label, el); return l; };
-            addOutside(wrap('勝利条件', ruleSel));
-            addOutside(wrap('目標', target));
-            addOutside(wrap('単位', unit));
-            // 遊び方の説明文は出さない（ルールの選択肢の名前で分かる）
-            // モニターの項目の盤面の並び（行数×列数）
-            if (window.App.Design && window.App.Design.gridLayoutButton) addOutside(window.App.Design.gridLayoutButton('項目'));
-            outsideButton('ng-paste-btn', 'まとめ作成', () => this.openNumGamePaste(list));
-            const addBtn = document.getElementById('ng-paste-btn');
-            outsideButton('ng-add-btn', '＋ 項目を追加', () => this.addNumGameRow(list, '', ''));
-            const add2 = document.getElementById('ng-add-btn');
-            if (add2 && addBtn) add2.style.marginLeft = '4px';
+            const wrap = (label, el, cls) => { const l = document.createElement('label'), k = document.createElement('span'); l.className = cls; k.textContent = label; l.append(k, el); return l; };
+            addOutside(wrap('勝利条件', ruleSel, 'ctl-hidden')); // 決めるのはルール（card_rules.js）。値だけ持つ
+            addOutside(wrap('目標', target, 'mp-ans'));
+            addOutside(wrap('単位', unit, 'mp-ans mp-unit'));
+            outsideButton('ng-paste-btn', 'まとめて貼り付け', () => this.openNumGamePaste(list));
         }
         else if (type === 'blackjack') {
             const targetVal = data ? data.target : 21;
@@ -1231,67 +1156,58 @@ window.App.Creator = {
         if (this.editSubTab === 'bulk') this.renderBulkPanel();
     },
 
-    // 「＋ ◯◯を追加」— 足した欄に入力を移す（前は押しても欄が増えるだけで、もう一度押して選んでいた F6）
-    // 数字予想の「数字／日付」（PC）— 正解の欄の前に切り替え。日付はカレンダーで選び、正解の欄に「3月15日」で入れる（2026-12-29 持ち主）
-    //   正解の欄（#creator-text-answer）はそのまま保存に使う。日付の間は欄を隠してカレンダーを出す
+    // 数字予想の「数字／日付」（PC）— 日付はカレンダーで選び、正解の欄に「3月15日」で入れる（2026-12-29 持ち主）
     // 遊び方を選ぶ前に書く画面が描かれるので、数字予想に決まった後で切り替えを足す（play_style.js start）
     ensureNearKindPc: function () {
         if (!(window.App.Data.currentConfig || {}).nearPin) return;
         const inp = document.getElementById('creator-text-answer');
         const wrap = inp && inp.closest('label');
-        if (!wrap || wrap.querySelector('.cr-nkind')) return;
+        if (!wrap || document.querySelector('#creator-view .cr-nkind')) return;
         this.nearKindPc(wrap, inp);
     },
+    //   数字は「正解」と「単位」の2つに分けて書く（スマホと同じ）。保存する欄には 3776m のように続けて入れる
     nearKindPc: function (wrap, inp) {
         const RE = window.App.RuleEngine, CS = window.App.CreatorScript || {};
-        const lbl = wrap.querySelector('span');
-        const seg = document.createElement('div');
-        seg.className = 'seg-ctl cr-nkind';
-        seg.setAttribute('role', 'radiogroup');
-        seg.innerHTML = '<button type="button" role="radio" data-k="num">数字</button><button type="button" role="radio" data-k="date">日付</button>';
-        const di = document.createElement('input');
-        di.type = 'date';
-        di.className = 'cr-ndate';
-        di.setAttribute('aria-label', '正解の日付');
+        const make = (html) => { const d = document.createElement('div'); d.innerHTML = html; return d.firstElementChild; };
+        const seg = make('<div class="seg-ctl cr-nkind" role="radiogroup"><button type="button" role="radio" data-k="num">数字</button><button type="button" role="radio" data-k="date">日付</button></div>');
+        const num = make('<input type="text" inputmode="decimal" class="cr-nnum" aria-label="正解の数">');
+        const di = make('<input type="date" class="cr-ndate" aria-label="正解の日付">');
+        const ul = make('<label class="mp-ans mp-unit"><span>単位</span><input type="text" class="cr-nunit"></label>'), unit = ul.querySelector('input');
         const p2 = (n) => String(n).padStart(2, '0');
+        const put = (v) => { inp.value = v; inp.dispatchEvent(new Event('input', { bubbles: true })); };
         let kind = RE.nearDate(inp.value) ? 'date' : (inp.value.trim() ? 'num' : (CS._nkLast || 'num'));
         const sync = () => {
             seg.querySelectorAll('button').forEach(b => { const on = b.dataset.k === kind; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
-            inp.classList.toggle('hidden', kind === 'date');
+            num.classList.toggle('hidden', kind === 'date');
+            ul.classList.toggle('hidden', kind === 'date');
             di.classList.toggle('hidden', kind !== 'date');
-            if (lbl) lbl.textContent = kind === 'date' ? '正解の日付' : '正解の数';
-            const d = RE.nearDate(inp.value);
+            const d = RE.nearDate(inp.value), m = d ? null : inp.value.normalize('NFKC').match(/^(-?[\d,]*(?:\.\d+)?)\s*(.*)$/);
             di.value = d ? `${d.y || new Date().getFullYear()}-${p2(d.m)}-${p2(d.d)}` : '';
+            num.value = m ? m[1] || m[2] : '';
+            unit.value = m && m[1] ? m[2].trim() : (CS._unitLast || '');
         };
         seg.querySelectorAll('button').forEach(b => {
             b.onclick = () => {
                 if (b.dataset.k === kind) return;
                 kind = b.dataset.k; CS._nkLast = kind;
                 // 隠れた欄に前の形の答えが残らないように
-                if (kind === 'date' ? !RE.nearDate(inp.value) : !!RE.nearDate(inp.value)) { inp.value = ''; inp.dispatchEvent(new Event('input', { bubbles: true })); }
+                if (kind === 'date' ? !RE.nearDate(inp.value) : !!RE.nearDate(inp.value)) put('');
                 sync();
-                if (kind === 'date') { if (CS.autoDiff) CS.autoDiff.call(CS); try { di.showPicker ? di.showPicker() : di.focus(); } catch (e) { di.focus(); } } else inp.focus();
+                if (kind === 'date') { if (CS.autoDiff) CS.autoDiff.call(CS); try { di.showPicker ? di.showPicker() : di.focus(); } catch (e) { di.focus(); } } else num.focus();
             };
         });
+        num.addEventListener('input', () => put(num.value.trim() ? num.value.trim() + unit.value.trim() : ''));
+        unit.addEventListener('input', () => { CS._unitLast = unit.value.trim(); put(num.value.trim() ? num.value.trim() + unit.value.trim() : ''); });
         di.addEventListener('focus', sync);
         di.addEventListener('change', () => {
             const m = String(di.value || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
-            inp.value = m ? `${+m[2]}月${+m[3]}日` : '';
-            inp.dispatchEvent(new Event('input', { bubbles: true }));
+            put(m ? `${+m[2]}月${+m[3]}日` : '');
         });
-        wrap.insertBefore(seg, wrap.firstChild);
-        inp.after(di);
+        inp.classList.add('cr-nval'); // 保存に使う欄（見せない）
+        inp.after(num, di);
+        wrap.before(seg);
+        wrap.after(ul);
         sync();
-    },
-
-    focusAdded: function (add) {
-        const SEL = '#creator-view input[type="text"], #creator-view input:not([type]), #creator-view textarea';
-        if (document.getElementById('creator-view')?.classList.contains('cm-on')) { add(); return; } // スマホは今のまま
-        const before = new Set(document.querySelectorAll(SEL));
-        add();
-        const fresh = [...document.querySelectorAll(SEL)].filter(el => !before.has(el) && el.offsetParent !== null);
-        const el = fresh[0];
-        if (el) { el.focus({ preventScroll: true }); el.scrollIntoView({ block: 'nearest' }); }
     },
 
     // Renders the given panel's content. Called on open (toggleInlinePanel)
@@ -1962,8 +1878,7 @@ window.App.Creator = {
             box.style.boxShadow = `inset 0 0 0 2px ${val ? '#3a3a42' : next ? '#c9a24a' : '#2a2a30'}`; // 付けた番号は文字の金で見せ、枠は静かに
         });
         this.sortOpenCount = open;
-        const CI = window.App.CreatorInput;
-        if (CI && CI.sectionLabels) CI.sectionLabels();
+        window.App.MakeParts.draw();
     },
 
     updateSortLabels: function (parent) {
@@ -2065,13 +1980,12 @@ window.App.Creator = {
     addNumGameRow: function (list, name, value) {
         const row = document.createElement('div');
         row.className = 'ng-row';
-        row.style.cssText = 'display:flex; align-items:center; gap:4px; min-width:0;';
         const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
         row.innerHTML = `
-            <span class="ng-no" style="flex:0 0 1.8em; color:#6b6b74; font-size:var(--fs-sm); text-align:right;"></span>
-            <input type="text" class="ng-name row-input" placeholder="項目名" value="${esc(name)}" style="flex:1; min-width:0; height:var(--ng-h, 24px) !important; min-height:0; margin:0; padding:0 6px !important; background:var(--ng-bg, #0b0b0d) !important; border:var(--ng-bd, 1px solid #2c2c33) !important; border-radius:var(--ng-r, 4px); color:#fff; font-size:var(--ng-fs, var(--fs-sm));">
-            <input type="number" class="ng-value" placeholder="数" value="${esc(value)}" style="flex:0 0 70px; width:70px; height:var(--ng-h, 24px); min-height:0; margin:0; padding:0 6px; background:var(--ng-bg, #0b0b0d) !important; border:var(--ng-bd, 1px solid #2c2c33) !important; border-radius:var(--ng-r, 4px); color:#dcc078 !important; font-size:var(--ng-fs, var(--fs-sm)); text-align:right !important;">
-            <button type="button" class="ng-del" title="削除" style="flex:0 0 auto; background:none; border:none; color:rgba(255,255,255,0.35); cursor:pointer; padding:0 4px;">×</button>`;
+            <span class="ng-no"></span>
+            <input type="text" class="ng-name row-input" placeholder="項目名" value="${esc(name)}">
+            <input type="number" class="ng-value" placeholder="数" value="${esc(value)}">
+            <button type="button" class="ng-del" title="削除">×</button>`;
         row.querySelector('.ng-del').onclick = () => { row.remove(); this.renumberNumGame(list); };
         list.appendChild(row);
         this.renumberNumGame(list);
@@ -2079,7 +1993,6 @@ window.App.Creator = {
     },
     renumberNumGame: function (list) {
         list.querySelectorAll('.ng-row .ng-no').forEach((el, i) => { el.textContent = i + 1; });
-        document.querySelectorAll('.grid-layout-btn').forEach(b => b._sync && b._sync()); // 「項目の配置」の数も今の札の数に
     },
     // 入力済みの項目（項目名が空の行は飛ばす）。keepEmpty はプレビュー用に空欄も残す
     readNumGameItems: function (keepEmpty) {
@@ -3271,7 +3184,8 @@ ${this._bulkMemo(target)}"></textarea>
     syncActionLabels: function () {
         const editing = this.editingIndex !== null;
         const add = document.getElementById('creator-inline-add-btn');
-        if (add) add.textContent = editing ? '直して次へ' : '追加して次へ';
+        const board = !!(window.App.CreatorMobile && window.App.CreatorMobile.panelBoardEdit());
+        if (add) add.textContent = board ? '保存' : editing ? '直して次へ' : '追加して次へ';
         const save = document.getElementById('creator-inline-save-btn');
         if (save) {
             const label = '保存';
@@ -3512,6 +3426,8 @@ document.addEventListener('DOMContentLoaded', () => {
     // Shortcuts inside the 問題編集 inline panel, so add/save are reachable
     // without leaving that panel or opening the cart modal.
     document.getElementById('creator-inline-add-btn')?.addEventListener('click', () => {
+        const CM = window.App.CreatorMobile;
+        if (CM && CM.panelBoardEdit()) { CM.finish(); return; } // パネルは盤面を入れて、そのままセットを保存（スマホの「保存」と同じ）
         if (window.App.Creator.editingIndex !== null) window.App.Creator.updateAndNext();
         else window.App.Creator.add();
         // すぐ次の問題を打てるように、問題文の欄へ（スマホは文字盤が急に出るので戻さない）

@@ -71,11 +71,11 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     await d.evaluate(() => { window.App.State.currentShowId = 'S'; window.App.Ui.showView(document.getElementById('select-type-view')); });
     await d.click('#select-type-view .type-select-card[data-type="num_group"]'); await d.waitForTimeout(900);
     const vis = (s) => d.evaluate((s) => { const e = document.querySelector(s); return !!(e && e.offsetParent); }, s);
-    const pc0 = `${await vis('#creator-outside-opts .cr-nkind') ? '切替あり' : '切替なし'}/${await vis('#creator-text-answer') ? '欄' : '-'}`;
+    const pc0 = `${await vis('#cm-mode-slot .cr-nkind') ? '切替あり' : '切替なし'}/${await vis('#creator-outside-opts .cr-nnum') ? '欄' : '-'}`;
     await d.evaluate(() => { const di = document.querySelector('#creator-outside-opts .cr-ndate'); if (di) di.showPicker = () => {}; });
-    await d.evaluate(() => document.querySelector('#creator-outside-opts .cr-nkind button[data-k="date"]')?.click()); await d.waitForTimeout(300);
+    await d.evaluate(() => document.querySelector('#cm-mode-slot .cr-nkind button[data-k="date"]')?.click()); await d.waitForTimeout(300);
     await d.evaluate(() => { const di = document.querySelector('#creator-outside-opts .cr-ndate'); di.value = '2026-03-15'; di.dispatchEvent(new Event('change', { bubbles: true })); }); await d.waitForTimeout(200);
-    const pc1 = `${await vis('#creator-text-answer') ? '欄' : '-'}/${await vis('#creator-outside-opts .cr-ndate') ? 'カレンダー' : '-'}/${await d.evaluate(() => document.getElementById('creator-text-answer').value)}/${await d.evaluate(() => window.App.Data.currentConfig.scoreType)}/${await d.evaluate(() => { const t = document.querySelector('[data-rp="scoreType"].on'); return t ? t.textContent.trim() : '-'; })}`;
+    const pc1 = `${await vis('#creator-outside-opts .cr-nnum') ? '欄' : '-'}/${await vis('#creator-outside-opts .cr-ndate') ? 'カレンダー' : '-'}/${await d.evaluate(() => document.getElementById('creator-text-answer').value)}/${await d.evaluate(() => window.App.Data.currentConfig.scoreType)}/${await d.evaluate(() => { const t = document.querySelector('[data-rp="scoreType"].on'); return t ? t.textContent.trim() : '-'; })}`;
     await d.screenshot({ path: `${OUT}/near-minus-pc.png` });
     out.push(`pc ${pc0} -> ${pc1}`);
     await ctx.close();

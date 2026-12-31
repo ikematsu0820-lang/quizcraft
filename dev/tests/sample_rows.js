@@ -64,7 +64,7 @@ const SAMPLE = /選択肢[A-Z]|項目[A-Z]|候補[A-Z]|ヒント\d|カード\d|�
     await put(p, 1, 'にばんめ'); await p.waitForTimeout(300);
     if (await sz() !== sz0) ng(t, `1つ書いたら縦×横が ${sz0} → ${await sz()}`); // 絵と同じ数え方 await same(p, '2つ目だけ書いた', t);
     if (t === 'choice') await p.screenshot({ path: `${OUT}/sample-rows.png` });
-    await p.evaluate(() => document.querySelector('#choice-add-btn, #creator-form-container [id$="-add-btn"]').click()); await p.waitForTimeout(200);
+    await p.evaluate(() => document.querySelector('#ig-wrap .pbg-size-f:last-child .rp-step[data-step="1"]').click()); await p.waitForTimeout(200);
     if ((await rows(p)).length !== n0 + 1) ng(t, '欄が増えない'); await same(p, '足した', t);
     await p.evaluate(() => { const r = App.ItemImage.rows(); [...r[r.length - 1].querySelectorAll('button')].filter(x => /^[×✕]$/.test(x.textContent.trim()) || /削除/.test(x.title + x.getAttribute('aria-label'))).pop().click(); }); await p.waitForTimeout(200);
     if ((await rows(p)).length !== n0) ng(t, '欄が減らない'); await same(p, '消した', t);

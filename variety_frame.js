@@ -220,19 +220,13 @@ App.QuestionImage = {
         pv.style.backgroundPosition = 'center';
     },
 
-    // 問題文の横の「…」— 問題の画像（と、見出しを付けられる形式なら見出し）はここから（2026-12-11 全形式でそろえた）
-    //   setImg が無ければ画像は出さない（画像を出す所が無い形式）。title = { on, run }
-    menu: async function ({ img, setImg, title }) {
-        const btns = [];
-        if (title) btns.push({ label: title.on ? '見出しを直す' : '見出しを付ける', value: 'title', kind: 'plain' });
-        if (setImg) {
-            btns.push({ label: img ? '問題の画像を変更' : '問題の画像を入れる', value: 'img', kind: 'plain' });
-            if (img) btns.push({ label: '問題の画像を削除', value: 'unimg', kind: 'plain' });
-        }
+    // 問題文の右の画像の印から。入れた画像の 変更・削除
+    menu: async function ({ img, setImg }) {
+        const btns = [{ label: img ? '問題の画像を変更' : '問題の画像を入れる', value: 'img', kind: 'plain' }];
+        if (img) btns.push({ label: '問題の画像を削除', value: 'unimg', kind: 'plain' });
         btns.push({ label: 'やめる', value: null, kind: 'cancel' });
         const pick = await window.App.Dialog.choose('', btns, { title: '問題文', list: true });
-        if (pick === 'title') title.run();
-        else if (pick === 'img') window.App.ItemImage.pick((url) => setImg(url), 1000, 1000);
+        if (pick === 'img') window.App.ItemImage.pick((url) => setImg(url), 1000, 1000);
         else if (pick === 'unimg') setImg(null);
     },
     moreButton: function (cls) {

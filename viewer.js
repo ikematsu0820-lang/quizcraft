@@ -2832,7 +2832,7 @@ window.App.Viewer = {
         const gd = q.design || {};
         const gRows = parseInt(gd.gridRows) || 0, gCols = parseInt(gd.gridCols) || 0;
         const cols = (gRows > 0 && gCols > 0) ? gCols : App.NgCols(items.length);
-        const rows = Math.max(gCols ? gRows : 0, Math.ceil(items.length / cols)) || 1;
+        const rows = Math.ceil(items.length / cols) || 1; // 書いていない札の段は空けない（作る画面は 4×5 の枠から始まる）
         // 札の字は札の大きさに合わせる（前は札が大きくても 2.2vh のままで、6枚の盤では豆粒だった 2026-12-26 小さなモニター）
         //   舞台の高さ=100 の単位で見積もる（幅は 177.8）。名前は一番長い名前に合わせて全部の札でそろえる
         const textW = (t) => [...String(t)].reduce((n, ch) => n + (/[ -~｡-ﾟ]/.test(ch) ? 0.6 : 1), 0);

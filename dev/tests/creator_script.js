@@ -42,8 +42,8 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await p.fill('#cs-screen .cs-a', '信濃川（千曲川）');
   if (await p.isVisible('#cs-screen .cs-note-add')) { await p.click('#cs-screen .cs-note-add'); await p.waitForTimeout(200); } // 解説は「＋ 解説を追加」から（2026-12-13）
   await p.fill('#cs-screen .cs-n', '長さは367km');
-  // 見出しは問題文の横の「…」から
-  await p.click('#cs-screen .cs-qmore'); await p.click('.qd-btn:has-text("見出しを付ける")'); await p.fill('#cs-screen .cs-in-title', '地理');
+  // 見出しは「＋ 見出しを追加」から（2027-01-01 どの形式も足す物は同じ行に）
+  await p.click('#cs-screen .cs-title-add'); await p.fill('#cs-screen .cs-in-title', '地理');
   await p.screenshot({ path: `${OUT}/script-sheet.png` });
   await p.click('#cs-screen .cs-sheet-ok'); await p.waitForTimeout(100);
   await p.screenshot({ path: `${OUT}/script-edit.png` });

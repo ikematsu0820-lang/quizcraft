@@ -70,19 +70,20 @@ App.CreatorScript = {
                 <div class="cs-titlechip hidden"></div>
                 <div class="cs-qwrap">
                     <textarea class="cs-q" rows="1" enterkeyhint="next" placeholder="問題文"></textarea>
-                    <!-- 問題の画像・見出しは問題文の横の「…」から（2026-12-11 全形式でそろえた） -->
                     <!-- 問題文の改行（書いている間だけ。Enter は今どおり正解の欄へ — 2026-12-30 持ち主） -->
                     <button type="button" class="cs-qbr" tabindex="-1">改行</button>
-                    <button type="button" class="cs-qmore" aria-label="問題文の画像・見出し">${I('dots')}</button>
+                    <button type="button" class="cs-qmore" aria-label="問題の画像">${window.App.Icons ? window.App.Icons.svg('image', 20) : ''}</button>
                 </div>
                 <div class="cs-qimg hidden"></div>
                 <!-- 数字予想: 正解が数か日付かを切り替える。数は数字のキーボード＋単位、日付はカレンダー（2026-12-29 持ち主） -->
                 <div class="cs-nkind hidden"><div class="seg-ctl seg-short" role="radiogroup"><button type="button" role="radio" data-k="num">数字</button><button type="button" role="radio" data-k="date">日付</button></div></div>
-                <div class="cs-arow">
-                    <span class="cs-albl">正解</span>
-                    <textarea class="cs-a" rows="1" enterkeyhint="next" placeholder="" autocomplete="off"></textarea>
-                    <input class="cs-unit hidden" type="text" enterkeyhint="next" placeholder="単位" autocomplete="off" aria-label="単位">
-                    <label class="cs-date hidden"><span class="cs-date-v"></span><i>${I('calendar')}</i><input class="cs-date-in" type="date" aria-label="正解の日付"></label>
+                <div class="cs-aline">
+                    <div class="cs-arow">
+                        <span class="cs-albl">正解</span>
+                        <textarea class="cs-a" rows="1" enterkeyhint="next" placeholder="" autocomplete="off"></textarea>
+                        <label class="cs-date hidden"><span class="cs-date-v"></span><i>${I('calendar')}</i><input class="cs-date-in" type="date" aria-label="正解の日付"></label>
+                    </div>
+                    <label class="cs-arow"><span class="cs-albl">単位</span><input class="cs-unit hidden" type="text" enterkeyhint="next" autocomplete="off" aria-label="単位"></label>
                 </div>
                 <div class="cs-alts"></div>
                 <div class="cs-wiki"></div>
@@ -92,7 +93,7 @@ App.CreatorScript = {
                     <textarea class="cs-n" rows="1" enterkeyhint="next" placeholder="" autocomplete="off"></textarea>
                 </div>
                 <!-- 解説は、書いてある時・書いている時だけ欄を出す。ほかは「＋ 解説を追加」（ほかの形式とそろえた。2026-12-13） -->
-                <button type="button" class="cs-note-add">＋ 解説を追加</button>
+                <div class="cs-adds"><button type="button" class="mp-add cs-note-add">＋ 解説を追加</button><button type="button" class="mp-add cs-title-add">＋ 見出しを追加</button></div>
                 <div class="cs-brow">
                     <button type="button" class="cs-next">追加して次へ</button>
                 </div>
@@ -204,6 +205,7 @@ App.CreatorScript = {
         });
         $('.cs-ins').onclick = () => this.insertAfter();
         $('.cs-qmore').onclick = () => this.qMenu();
+        $('.cs-title-add').onclick = () => this.openSheet();
         this.lineBreakBtn($('.cs-qbr'), $('.cs-qwrap'), '.cs-q');
         $('.cs-sheet-ok').onclick = () => this.closeSheet();
         $('.cs-undo button').onclick = () => this.undoDelete();
@@ -475,8 +477,7 @@ App.CreatorScript = {
         tc.classList.toggle('hidden', !this._title);
         tc.innerHTML = this._title ? `<span>見出し ${this.esc(this._title)}</span>` : '';
         tc.onclick = () => this.openSheet();
-        const pl = el.querySelector('.cs-plus');
-        if (pl) pl.textContent = this._title ? '見出しを直す' : '＋ 見出し';
+        el.querySelector('.cs-title-add').classList.toggle('hidden', !!this._title);
     },
 
     renderAlts: function (focusLast) {
@@ -652,13 +653,10 @@ App.CreatorScript = {
         try { if (di.showPicker) di.showPicker(); else di.focus(); } catch (e) { di.focus(); }
     },
 
-    // 問題文の横の「…」— 問題の画像・見出し
+    // 問題文の右の画像の印（ほかの形式と同じ — creator_mobile.js qMore）
     qMenu: function () {
-        window.App.QuestionImage.menu({
-            img: this._img,
-            setImg: (url) => { this._img = url || null; this.renderQImg(); },
-            title: { on: !!this._title, run: () => this.openSheet() }
-        });
+        const put = (url) => { this._img = url || null; this.renderQImg(); };
+        if (this._img) window.App.QuestionImage.menu({ img: this._img, setImg: put }); else window.App.ItemImage.pick(put, 1000, 1000);
     },
     renderQImg: function () {
         const box = document.querySelector('#cs-screen .cs-qimg');
@@ -927,9 +925,9 @@ App.CreatorScript = {
     // ---------------------------------------------------------
     POP: {
         assoc: { name: 'ヒント', no: 'num', del: '.btn-remove-assoc' },
-        choice: { name: '選択肢', no: 'abc', del: '.btn-remove-choice', add: '#choice-add-btn' },
-        multi: { name: '正解', no: 'num', del: '.btn-remove-multi', add: '#multi-add-btn' },
-        sort: { name: '項目', no: 'abc', del: '.btn-remove-sort', add: '#sort-add-btn' },
+        choice: { name: '選択肢', no: 'abc', del: '.btn-remove-choice' },
+        multi: { name: '正解', no: 'num', del: '.btn-remove-multi' },
+        sort: { name: '項目', no: 'abc', del: '.btn-remove-sort' },
     },
     popKind: function () {
         const view = document.getElementById('creator-view');
@@ -1174,12 +1172,11 @@ App.CreatorScript = {
             // 浮いた表で消した行だけを入力画面で消す（入力画面の ✕ と同じ。並びと印は残る）
             const keep = new Set(want.map(w => w.src).filter(Boolean));
             formRows().forEach(x => { if (keep.has(x)) return; const b = x.querySelector(P.del); if (b) b.click(); else x.remove(); });
-            // 足した行は入力画面の「＋」で足す（形式ごとの行の作りのまま）
+            // 足した行は入力画面の「個数」と同じ道で足す（item_grid.js）
             const adds = want.filter(w => !w.src);
             adds.forEach(w => {
                 const before = new Set(formRows());
-                if (isAssoc) C.addAssocInput(list, undefined, '');
-                else { const ab = document.querySelector('#creator-view ' + P.add); if (ab) ab.click(); }
+                window.App.ItemGrid.addOne();
                 w.src = formRows().find(x => !before.has(x)) || null;
             });
             if (adds.length && document.activeElement && document.activeElement.closest && document.activeElement.closest('#creator-view')) document.activeElement.blur();

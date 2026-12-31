@@ -263,7 +263,7 @@
 .pbq-genre { border: 1px solid #263040; border-radius: 10px; padding: 8px; background: rgba(255,255,255,0.03); display: flex; flex-direction: column; gap: 6px; }
 .pbq-ghead { display: flex; align-items: center; gap: 8px; }
 .pbq-chip { flex: 0 0 14px; height: 14px; border-radius: 4px; }
-#pbq-board :is(input, textarea) { margin: 0; min-height: 0; background: var(--pbq-in-bg, rgba(255,255,255,0.06)) !important; border: var(--pbq-in-bd, 1px solid #334155) !important; border-radius: 4px; color: #fff !important; padding: 0 8px !important; box-sizing: border-box; height: 28px; font-size: var(--fs-sm); }
+#pbq-board .pbq-genre :is(input, textarea) { margin: 0; min-height: 0; background: var(--pbq-in-bg, rgba(255,255,255,0.06)) !important; border: var(--pbq-in-bd, 1px solid #334155) !important; border-radius: 4px; color: #fff !important; padding: 0 8px !important; box-sizing: border-box; height: 28px; font-size: var(--fs-sm); }
 .pbq-gname { flex: 1; min-width: 0; font-weight: 400; }
 .pbq-items { display: flex; flex-direction: column; gap: 4px; }
 .pbq-item { display: flex; align-items: center; gap: 4px; }
@@ -278,16 +278,12 @@
 #creator-view.cm-on .pbq-item .pbq-q { grid-area: q; }
 #creator-view.cm-on .pbq-item .pbq-a { grid-area: a; }
 #creator-view.cm-on .pbq-item .pbq-del { grid-area: del; }
-#creator-view.cm-on #pbq-board input { height: 42px !important; font-size: var(--fs-md) !important; }
+#creator-view.cm-on #pbq-board .pbq-genre input { height: 42px !important; font-size: var(--fs-md) !important; }
 #creator-view.cm-on #pbq-board textarea { min-height: 42px !important; font-size: var(--fs-md) !important; padding: 9px 10px !important; }
 #creator-view.cm-on .pbq-add { align-self: stretch; min-height: 40px; font-size: var(--fs-sm); }
 .pbp-cat { background: rgba(255, 255, 255, 0.12); color: #fff; font-weight: 900; font-size: 0.75em; text-align: center; padding: 5px 2px; border-radius: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* スマホ: パネルの「追加」「まとめて貼り付け」は、ほかの入力画面の追加ボタンと同じ控えめな形に */
-#creator-view.cm-on.cm-edit :is(#pb-add-btn, #pb-paste-btn) {
-    background: #1b1b20 !important; border: none !important; border-radius: 8px !important;
-    color: #e5e5e8 !important; font-weight: 400; min-height: 44px;
-}
 #creator-view.cm-on.cm-edit #pb-list { gap: 0 !important; }
 #creator-view.cm-on.cm-edit .pb-row input {
     background: #09090b !important; border: none !important; border-radius: 6px !important;
@@ -303,7 +299,6 @@ textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
 #creator-view:not(.cm-on) .pb-row > .pb-no, #creator-view:not(.cm-on) .pb-row > .pb-del { line-height: 28px; }
 #creator-view:not(.cm-on) .pb-row textarea.grow-ta:placeholder-shown { white-space: nowrap; }
 #creator-view.cm-on .pb-row textarea.grow-ta { padding: 9px 10px !important; }
-#creator-view.cm-on.cm-edit #creator-form-container textarea.grow-ta { padding: 9px var(--row-in-pr, 10px) 9px 10px !important; }
 
 /* パネルの作成: 盤面のマスを押して、そのパネルだけを下で書く（陣取りと同じ書き方）— panel_board.js renderGenreTabs / renderNumGrid */
 #pbq-board .pbq-genre:not(.pbq-on), #creator-view.cs-pop-on #pbq-board .pbq-genre { display: none; } /* スマホはジャンル名も盤の上で書く（panel_cell.js） */
@@ -312,8 +307,6 @@ textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
 .pbg-board::-webkit-scrollbar { display: none; }
 .pbg-num { display: grid; gap: 6px; justify-content: center; }
 .pbg-col { flex: 1 0 64px; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-.pbg-col-add { flex: 0 0 40px; }
-.pbg-col-add .pbg-gadd { flex: 0 0 36px; }
 .pbg-head {
     display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 0 6px; border: none; border-radius: 8px;
     background: transparent; color: #c9c9cf; font-size: var(--fs-sm); cursor: pointer; min-width: 0;
@@ -321,7 +314,6 @@ textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
 .pbg-head span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pbg-head i { flex: 0 0 10px; width: 10px; height: 10px; border-radius: 3px; }
 .pbg-head.on { color: var(--qc-text, #ececef); background: #1f1f24; }
-.pbg-gadd { color: var(--qc-accent, #c9a24a); font-size: var(--fs-md); background: #1b1b20; }
 .pbg-cell {
     min-width: 0; min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 4px;
     border: none; border-radius: 8px; background: #09090b; box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.85); color: #55555e; cursor: pointer; overflow: hidden;
@@ -342,8 +334,6 @@ textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
 .pbg-cell.has b { color: var(--qc-accent, #c9a24a); }
 .pbg-cell.on { box-shadow: inset 0 0 0 2px var(--qc-accent, #c9a24a); }
 .pbg-cell.pbg-slot span { color: #3a3a42; }
-.pbg-cell.pbg-add { min-height: 36px; background: transparent; box-shadow: none; color: var(--qc-accent, #c9a24a); font-size: var(--fs-md); }
-.pbg-num .pbg-cell.pbg-add { min-height: 0; background: #1b1b20; }
 /* スマホで列が少ない盤面（5行×2列など）: マスは横いっぱい、高さはそろえる */
 .pbg-num.pbg-wide .pbg-cell { aspect-ratio: auto; height: 72px; }
 #creator-view:not(.cm-on) .pbg-num .pbg-cell { aspect-ratio: auto; height: 40px; gap: 0; padding: 2px 6px; }
@@ -395,20 +385,7 @@ textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
 #cp-center-head .fp-now { align-self: flex-end; min-height: 36px; margin: 0 0 -8px 8px; padding: 0 6px 0 8px; border-radius: 8px; }
 /* 1対1 で表が見出しでない時は、見出しの欄を出さない（書いた字は持っておく） */
 #creator-view.pb-nohead .pb-label, #creator-view.pb-nohead .pb-label + .pb-fimg, #creator-view.pb-nohead .pb-tag-front { display: none; }
-/* スマホのパネルの作る画面: タイトル → 縦×横と＋ → 盤。左右の端をそろえ、タイトルは押せる欄だと分かる地に */
-#creator-view.cm-on.cm-edit.cs-pop-on.pbq-title #creator-monitor-q-area { --cm-q-bg: var(--qc-s1); --cm-q-bw: 0; padding: 12px 14px; }
-#creator-view.cm-on.cm-edit.pbq-title #cm-sec-form { display: none; }
 /*   縦・横・マス数は3つを同じ幅で横に並べ、名前は上に（2026-12-31 持ち主「縦横のところの右にマス数があれば」）*/
-#creator-view.cm-on.pbq-title .pbg-size { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 10px; }
-#creator-view.cm-on.pbq-title .pbg-size-f { flex-direction: column; align-items: stretch; gap: 4px; margin: 0; text-align: center; }
-#creator-view.cm-on.pbq-title .pbg-size-x { display: none; }
-#creator-view.cm-on.pbq-title .pbg-size .rp-num { display: flex; }
-#creator-view.cm-on.pbq-title .pbg-size .rp-num-box { display: flex; width: 100%; height: 40px; }
-#creator-view.cm-on.pbq-title .pbg-size .rp-step { flex: 0 0 36px; }
-#creator-view.cm-on.pbq-title .pbg-size input:is(#pbg-rows, #pbg-cols, #pbg-n) { flex: 1 1 0; width: 0; min-width: 0; height: 40px; padding: 0; text-align: center; }
-#creator-view.cm-on.pbq-title .pbg-num { padding: 0; background: none; }
-#creator-view.cm-on.pbq-title .pbg-num .pbg-cell { background: var(--qc-s1); box-shadow: none; }
-#creator-view.cm-on.pbq-title .pbg-num .pbg-cell.has { background: var(--qc-s2); }
 #creator-view.cm-on.pbq-title .pbg-num .pbg-cell.under > span { color: var(--qc-dim); }
 
 /* マスの上に書く画面（panel_cell.js）— 見えている高さにぴったり。キーボードの上には何も乗せない */
@@ -462,7 +439,7 @@ textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
 
 /* 順位予想の予想: 券種（rank_pick.js renderBetPick）— 問題文の上 */
 .rp-bet-pick.pb-style-tabs[hidden] { display: none; }
-.rp-bet-pick.pb-style-tabs:not([hidden]) { margin: 8px 0 12px; }
+
 #creator-view:not(.cm-on) .rp-cap { --seg-on-bg: #34343c; --seg-on-c: #ffffff; }
 #creator-view:not(.cm-on) .rp-cap button { border-radius: 7px; }
 /* 倍率の上限（問題ごと — 2026-12-28） */
@@ -486,24 +463,9 @@ textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
     #creator-view .rp-tk :is(button span, .rp-tk-v, input.qc-num) { font-size: var(--fs-sm); }
     .rp-tk button:hover b { color: var(--qc-text, #ececef); }
 }
-/*   PC: 頭数の − ＋ で足すので「候補を追加」は出さない。8頭でも券種まで見えるように行を低く */
-#creator-view.cp-on:has(#rp-heads) { --cr-minh: 40px; }
-#creator-view:has(#rp-heads) #cp-add-row { display: none; }
 
 /* カード（ダウト／数字を足す）の書く画面（スマホ）: 枚数 → その数の四角 → 押したカードの欄だけ下に — card_grid.js */
 #cg-wrap { width: 100%; }
-#cg-wrap .cg-count { display: flex; align-items: center; gap: 6px; margin: 0 0 10px; }
-#cg-wrap .cg-count-lbl { flex: 1 1 auto; color: #8b8b95; font-size: var(--fs-sm); }
-#cg-wrap .cg-step {
-    flex: 0 0 44px; height: 44px; border: none; border-radius: 10px; background: #1b1b20;
-    color: var(--qc-accent, #c9a24a); font-size: var(--fs-md); cursor: pointer;
-}
-#cg-wrap #cg-count-input {
-    flex: 0 0 72px; width: 72px; height: 44px; margin: 0; padding: 0;
-    color: var(--qc-text, #ececef);
-    font-size: var(--fs-md);
-}
-#cg-wrap .cg-grid { margin-bottom: 12px; }
 /* ダウトの印を付けたカードは赤（ダウトの四角と同じ色 — style_app.css .cf-dobon） */
 #cg-wrap .pbg-cell.cg-bad { background: rgba(220, 38, 38, 0.22); box-shadow: none; color: #fecaca; }
 #cg-wrap .pbg-cell.cg-bad b { color: #f87171; }
@@ -513,7 +475,6 @@ textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
    高さはマスと同じ 52px の箱で決める（入力欄の高さは作る画面の共通の決まりに任せて、箱の中で真ん中に） */
 .pbg-board .pbg-col { flex-basis: 52px; }
 .pbg-board .pbg-col-pts { flex: 0 0 44px; }
-.pbg-board .pbg-col-add { flex: 0 0 32px; }
 .pbg-pts-head { cursor: default; color: #8b8b95; }
 .pbg-ptcell { box-sizing: border-box; height: 52px; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: #1b1b20; cursor: text; }
 .pbg-rowpts {
@@ -530,8 +491,7 @@ textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
 .pbg-size { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; margin: 0 0 10px; }
 .pbg-size .pbg-size-k { color: #c9c9cf; font-size: var(--fs-sm); }
 .pbg-size-f { display: inline-flex; align-items: center; gap: 8px; }
-.pbg-size-f:nth-child(4) { margin-left: 12px; }
-#creator-view :is(#creator-form-container, #rank-bet-pick, #ig-wrap) .pbg-size .rp-num input { width: 44px; margin: 0; border: none; background: transparent; box-shadow: none; }
+#creator-view #rank-bet-pick .pbg-size .rp-num input { width: 44px; margin: 0; border: none; background: transparent; box-shadow: none; }
 
 /* 長押しで動かす（cellDrag） */
 .pbg-cell[data-k], .pbg-cell[data-i] { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
@@ -556,8 +516,7 @@ textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
     #creator-view:not(.cm-on) #pb-list .pb-row.pbg-sel { background: var(--qc-accent-soft); border-radius: 8px; }
 }
 /* 予想のルーレット（roulette.js）— 候補の一覧の代わりに、盤（ひな形・書き方）と正解 */
-#creator-view.rp-rl #btn-reset-sort-ranks, #creator-view.rp-rl #sort-add-btn,
-#creator-view.rp-rl label:has(#sort-shuffle-chk), #creator-view.rp-rl .cr-outside-hint { display: none; }
+#creator-view.rp-rl label:has(#sort-shuffle-chk) { display: none; }
 .rp-bet-pick.rl-editor:not([hidden]) { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
 .rp-waku-tag { flex: none; margin-left: 6px; padding: 2px 8px; border-radius: 99px; background: var(--qc-s2); color: var(--qc-sub); font-size: var(--fs-xs); }
 .rl-grid { display: flex; flex-direction: column; gap: 10px; }
@@ -578,8 +537,6 @@ textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
 .rl-ans-row select { flex: 1; min-width: 0; padding: 8px 10px; border: 0; border-radius: 8px; background: var(--qc-s2); color: var(--qc-text); font-size: var(--fs-md); }
 
 /* 択一・並べ替えの書く画面の縦×横と小さな盤（item_grid.js）— パネルの盤と同じ見え方 */
-#ig-wrap { margin: 0 0 10px; }
-#ig-wrap .ig-grid { margin: 0 0 4px; }
 #ig-wrap .ig-grid[hidden] { display: none; }
 #ig-wrap .pbg-cell { aspect-ratio: auto; height: 52px; }
 /* PC の書く画面は見本の枠がそのまま盤なので、小さな盤は出さず縦×横だけ */
