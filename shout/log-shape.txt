@@ -1,0 +1,7 @@
+NG 択一4 写真 数字: "4x1"（"2x2" のはず）
+NG 択一4 選択肢の画像 数字: "2x2"（"1x4" のはず）
+panel shape NG
+
+real	1m59.629s
+user	0m8.645s
+sys	0m3.476s
