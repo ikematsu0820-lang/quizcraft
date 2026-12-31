@@ -309,7 +309,7 @@ App.Roulette = {
             }; });
             RP.showStake(stk, st.v);
             const x = st.pick && stake ? this.odds(rc, st.pick, q) : null;
-            stk.querySelector('.rp-stake-x').textContent = RP.stakeText(st.v, x);
+            stk.querySelector('.rp-stake-x').textContent = RP.stakeText(st.v, x, st.have);
             wrap.hidden = st.done; stk.hidden = !stake || st.done; row.hidden = st.done;
             box.classList.toggle('rp-done', st.done);
             const ok = !!st.pick && !st.done;

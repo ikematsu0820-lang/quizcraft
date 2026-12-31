@@ -139,7 +139,7 @@ const judge = async (b) => {
     const Q = { type: 'sort', rp: 'bet', bets: ['tan', 'umatan'], q: 'x', c: ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'], correct: 'CAF', odds: { tan: 0.5, umatan: 1 }, shuffle: false, initialOrder: 'fixed' };
     out.judge = await run(Q, {}, { 半分: { periodScore: 20, lastAnswer: 'C', rpBet: 'tan', rpStake: 10 }, 同じ: { periodScore: 20, lastAnswer: 'CA', rpBet: 'umatan', rpStake: 10 }, 外れ: { periodScore: 20, lastAnswer: 'B', rpBet: 'tan', rpStake: 10 }, 零点: { periodScore: 0, lastAnswer: 'C', rpBet: 'tan', rpStake: 3 } });
     const R = App.RankPick;
-    out.text = [R.stakeText(10, 0.5), R.stakeText(10, 1), R.stakeText(3, 10)];
+    out.text = [R.stakeText(10, 0.5, 20), R.stakeText(10, 1, 20), R.stakeText(3, 10, 0), R.stakeText(3, 0.5, 0)];
     out.settle = [R.stakePts(true, 10, 0.5, 20), R.stakePts(true, 3, 0.1, 0), R.stakePts(false, 5, 9, 2), R.stakePts(true, 3, 10, 0)];
     // モニターの板: 減った的中も「的中」の色で、点は −5 ／ ±0
     const KB = App.KeibaBoard, conf = { rpStake: 'stake' };
@@ -159,7 +159,7 @@ const judge = async (b) => {
     return out;
   });
   eq('判定', r.judge, '半分 win 15 -5 - 連続2 / 同じ win 20 0 - 連続2 / 外れ lose 10 - 10 連続0 / 零点 win 0 0 - 連続2');
-  eq('増える点の字', r.text, ['×0.5 → −5点', '×1 → ±0点', '×10 → +27点']);
+  eq('増える点の字', r.text, ['×0.5 → −5点', '×1 → ±0点', '×10 → +27点', '×0.5 → ±0点']);
   eq('持ち点まで', r.settle, [-5, 0, -2, 27]);
   eq('モニターの板', r.board, ['win −5', 'win ±0', 'lose −10']);
   eq('モニターの列', r.cols, [1, 2, 2, 3, 3, 4]);

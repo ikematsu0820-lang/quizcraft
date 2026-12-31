@@ -390,8 +390,8 @@ App.RankPick = {
     },
     // 今の賭け点を欄に出す（打っている途中の欄は書きかえない）
     showStake: function (el, v) { const inp = el.querySelector('.rp-stake-v'); if (document.activeElement !== inp) inp.value = String(v); },
-    // 当たった時の文字（×243.6 → +728点、×0.5 → −5点）
-    stakeText: function (stake, x) { return x ? `×${x} → ${this.signed(this.netGain(stake, x))}点` : ''; },
+    // 当たった時の文字（×243.6 → +728点、×0.5 → −5点）。判定と同じ計算で（持ち点より多くは減らない）
+    stakeText: function (stake, x, have) { return x ? `×${x} → ${this.signed(this.stakePts(true, stake, x, have))}点` : ''; },
     // 枠連の当たりの枠番（1・2着の枠。小さい順）— モニターの正解・解答者の結果に出す
     wakuWin: function (q) {
         const H = (q && q.c || []).length, c = this.correctStr(q);
@@ -1178,7 +1178,7 @@ App.RankPick = {
                     this.showStake(st, this._stake.v);
                     const b = curBet();
                     const x = b ? this.odds(q, b.key, pick.join('')) : null;
-                    st.querySelector('.rp-stake-x').textContent = b && x && (!wk || pick.length === n) ? this.stakeText(this._stake.v, x) : '';
+                    st.querySelector('.rp-stake-x').textContent = b && x && (!wk || pick.length === n) ? this.stakeText(this._stake.v, x, this._stake.have) : '';
                     st.hidden = hb.done;
                 }
             }
