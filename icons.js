@@ -43,6 +43,7 @@ App.Icons = {
         chevron: '<path d="m9 6 6 6-6 6"/>',
         play: '<path d="M6 4l14 8-14 8z"/>',
         plus: '<path d="M12 5v14M5 12h14"/>',
+        undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
         // 解答者画面（2026-12-22 新しい型）
         lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
         eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',

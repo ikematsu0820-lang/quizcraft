@@ -246,6 +246,7 @@ run rank_order "倍率 決めた 単勝3 ワイド4 馬連6 馬単10 3連複15 3
 CASE=same run rl_board "rl board ok"
 CASE=make run rl_board "rl board ok"
 CASE=pc run rl_board "rl board ok"
+run rl_shape "rl shape ok"
 run rl_reveal "道 東西東日本›地方東北›都道府県秋田 | 当赤井秋田+138 / 当青木東日本+2 / 外黄田関東"
 run ox_labels "モニター: 赤井 赤井 〇 青木 青木 ✕ | 司会者: 〇赤井,✕青木 | 青木 ✕"
 run choice_img_only "choice: c=.* 画像=有,有 正解=.0. 未完成=なし 開き直し=画像,画像 | sort: c=.* 画像=有,有 正解=.BA. 未完成=なし 開き直し=画像,画像 | assoc_group: c=.* 画像=有,有 .* 未完成=なし 開き直し=画像,画像 | qimg: 書きかけ=あり 問題=1問 画像=有 未完成=なし | panel: 1枚に画像"
