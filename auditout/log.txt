@@ -1,0 +1,113 @@
+free,assoc_group,choice,sort,num_group,panel_quiz,panel_genre,panel_many,card_game,card_sum,rank_pick,rank_rl,rank_hb,slideshow,slide_flow,slide_two
+続けて free なし {"bar":["まとめ作成#cs-barpaste","他セットから追加#cs-barpaste cs-barmerge"],"screen":"edit","body":"cm-creator-active,cs-on","type":"free_oral","fam":"free","can":true,"noBulk":false,"tgt":{"specKey":"free_written","type":"free_oral"},"n":0}
+続けて assoc_group なし {"bar":["まとめ作成#cs-barpaste","他セットから追加#cs-barpaste cs-barmerge"],"screen":"list","body":"cs-on,cm-creator-active,cs-lo","type":"assoc_oral","fam":"assoc","can":true,"noBulk":false,"tgt":{"specKey":"assoc","type":"assoc_oral"},"n":0}
+続けて choice なし {"bar":["まとめ作成#cs-barpaste","他セットから追加#cs-barpaste cs-barmerge"],"screen":"list","body":"cs-on,cs-lo,cm-creator-active","type":"choice_single","fam":"choice","can":true,"noBulk":false,"tgt":{"specKey":"choice","type":"choice"},"n":0}
+続けて sort なし {"bar":["まとめ作成#cs-barpaste","他セットから追加#cs-barpaste cs-barmerge"],"screen":"list","body":"cs-on,cs-lo,cm-creator-active","type":"sort","fam":"sort","can":true,"noBulk":false,"tgt":{"specKey":"sort","type":"sort"},"n":0}
+続けて num_group なし {"bar":["まとめ作成#cs-barpaste","他セットから追加#cs-barpaste cs-barmerge"],"screen":"edit","body":"cs-on,cm-creator-active","type":"free_written","fam":"free","can":true,"noBulk":false,"tgt":{"specKey":"free_written","type":"free_written"},"n":0}
+続けて panel_quiz なし {"bar":["他セットから追加#cs-barpaste cs-barmerge"],"screen":"list","body":"cs-on,cm-creator-active,cs-lo","type":"multi_oral","fam":"panel","can":true,"noBulk":true,"tgt":{"specKey":"multi","type":"multi_oral"},"n":0}
+続けて panel_genre なし {"bar":["他セットから追加#cm-bar-merge"],"screen":"list","body":"cm-creator-active","type":"multi_oral","fam":"board","can":true,"noBulk":false,"tgt":{"specKey":"multi","type":"multi_oral"},"n":0}
+続けて panel_many なし {"bar":["まとめ作成#cs-barpaste","他セットから追加#cs-barpaste cs-barmerge"],"screen":"list","body":"cm-creator-active,cs-on,cs-lo","type":"multi_oral","fam":"panel","can":true,"noBulk":false,"tgt":{"specKey":"multi","type":"multi_oral"},"n":0}
+続けて card_game なし {"bar":["まとめ作成#cs-barpaste","他セットから追加#cs-barpaste cs-barmerge"],"screen":"list","body":"cs-on,cs-lo,cm-creator-active","type":"choice_multi","fam":"dobon","can":true,"noBulk":false,"tgt":{"specKey":"choice","type":"choice"},"n":0}
+続けて card_sum なし {"bar":["まとめ作成#cs-barpaste"],"screen":"list","body":"cs-on,cs-lo,cm-creator-active","type":"numgame","fam":"numgame","can":false,"noBulk":false,"tgt":null,"n":0}
+続けて rank_pick なし {"bar":["まとめ作成#cs-barpaste","他セットから追加#cs-barpaste cs-barmerge"],"screen":"list","body":"cs-on,cs-lo,cm-creator-active","type":"sort","fam":"rp_bet","can":true,"noBulk":false,"tgt":{"specKey":"sort","type":"sort"},"n":0}
+続けて rank_rl なし {"bar":[],"screen":"list","body":"cs-on,cs-lo,cm-creator-active","type":"sort","fam":"rp_rl","can":false,"noBulk":true,"tgt":null,"n":0}
+続けて rank_hb なし {"bar":["まとめ作成#cs-barpaste","他セットから追加#cs-barpaste cs-barmerge"],"screen":"list","body":"cs-on,cs-lo,cm-creator-active","type":"sort","fam":"rp_hb","can":true,"noBulk":false,"tgt":{"specKey":"sort","type":"sort"},"n":0}
+続けて slideshow なし {"bar":["まとめ作成#cs-barpaste","他セットから追加#cs-barpaste cs-barmerge"],"screen":"edit","body":"cs-on,cm-creator-active","type":"free_written","fam":"free","can":true,"noBulk":false,"tgt":{"specKey":"free_written","type":"free_written"},"kind":"nonstop","n":0}
+続けて slide_flow cm-back-btncm-ghost-btn qc-back {"bar":[],"screen":"edit","body":"","type":"choice_single","fam":"choice","can":true,"noBulk":false,"tgt":{"specKey":"choice","type":"choice"},"kind":"pick","n":0}
+続けて slide_two cm-back-btncm-ghost-btn qc-back {"bar":[],"screen":"edit","body":"","type":"choice_single","fam":"choice","can":true,"noBulk":false,"tgt":null,"kind":"two","n":0}
+1280 free  
+   書く {"bar":["まとめ作成#cp-bulk-btn","他セットから追加#sm-pc-btn"],"screen":"edit","body":"","type":"free_oral","fam":"free","can":true,"noBulk":false,"tgt":{"specKey":"free_written","type":"free_oral"},"n":0} 
+   一覧 {"bar":["まとめ作成#cp-bulk-btn","他セットから追加#sm-pc-btn"],"screen":"edit","body":"","type":"free_oral","fam":"free","can":true,"noBulk":false,"tgt":{"specKey":"free_written","type":"free_oral"},"n":0}
+390 free なし 
+   書く {"bar":["まとめ作成#cs-barpaste","他セットから追加#cs-barpaste cs-barmerge"],"screen":"edit","body":"cm-creator-active,cs-on","type":"free_oral","fam":"free","can":true,"noBulk":false,"tgt":{"specKey":"free_written","type":"free_oral"},"n":0} 
+   一覧 {"bar":["まとめ作成#cs-barpaste","他セットから追加#cs-barpaste cs-barmerge"],"screen":"edit","body":"cm-creator-active,cs-on","type":"free_oral","fam":"free","can":true,"noBulk":false,"tgt":{"specKey":"free_written","type":"free_oral"},"n":0}
+1280 assoc_group  
+   書く {"bar":["まとめ作成#cp-bulk-btn","他セットから追加#sm-pc-btn"],"screen":"edit","body":"","type":"assoc_oral","fam":"assoc","can":true,"noBulk":false,"tgt":{"specKey":"assoc","type":"assoc_oral"},"n":0} 
+   一覧 {"bar":["まとめ作成#cp-bulk-btn","他セットから追加#sm-pc-btn"],"screen":"edit","body":"","type":"assoc_oral","fam":"assoc","can":true,"noBulk":false,"tgt":{"specKey":"assoc","type":"assoc_oral"},"n":0}
+390 assoc_group なし 
+   書く {"bar":["まとめ作成#cs-barpaste","他セットから追加#cs-barpaste cs-barmerge"],"screen":"list","body":"cm-creator-active,cs-on,cs-lo","type":"assoc_oral","fam":"assoc","can":true,"noBulk":false,"tgt":{"specKey":"assoc","type":"assoc_oral"},"n":0} 
+   一覧 {"bar":["まとめ作成#cs-barpaste","他セットから追加#cs-barpaste cs-barmerge"],"screen":"list","body":"cm-creator-active,cs-on,cs-lo","type":"assoc_oral","fam":"assoc","can":true,"noBulk":false,"tgt":{"specKey":"assoc","type":"assoc_oral"},"n":0}
+1280 choice  
+   書く {"bar":["まとめ作成#cp-bulk-btn","他セットから追加#sm-pc-btn"],"screen":"edit","body":"","type":"choice_single","fam":"choice","can":true,"noBulk":false,"tgt":{"specKey":"choice","type":"choice"},"n":0} 
+   一覧 {"bar":["まとめ作成#cp-bulk-btn","他セットから追加#sm-pc-btn"],"screen":"edit","body":"","type":"choice_single","fam":"choice","can":true,"noBulk":false,"tgt":{"specKey":"choice","type":"choice"},"n":0}
+390 choice なし 
+   書く {"bar":["まとめ作成#cs-barpaste","他セットから追加#cs-barpaste cs-barmerge"],"screen":"list","body":"cm-creator-active,cs-on,cs-lo","type":"choice_single","fam":"choice","can":true,"noBulk":false,"tgt":{"specKey":"choice","type":"choice"},"n":0} 
+   一覧 {"bar":["まとめ作成#cs-barpaste","他セットから追加#cs-barpaste cs-barmerge"],"screen":"list","body":"cm-creator-active,cs-on,cs-lo","type":"choice_single","fam":"choice","can":true,"noBulk":false,"tgt":{"specKey":"choice","type":"choice"},"n":0}
+1280 sort  
+   書く {"bar":["まとめ作成#cp-bulk-btn","他セットから追加#sm-pc-btn"],"screen":"edit","body":"","type":"sort","fam":"sort","can":true,"noBulk":false,"tgt":{"specKey":"sort","type":"sort"},"n":0} 
+   一覧 {"bar":["まとめ作成#cp-bulk-btn","他セットから追加#sm-pc-btn"],"screen":"edit","body":"","type":"sort","fam":"sort","can":true,"noBulk":false,"tgt":{"specKey":"sort","type":"sort"},"n":0}
+1280 num_group  
+   書く {"bar":["まとめ作成#cp-bulk-btn","他セットから追加#sm-pc-btn"],"screen":"edit","body":"","type":"free_written","fam":"free","can":true,"noBulk":false,"tgt":{"specKey":"free_written","type":"free_written"},"n":0} 
+   一覧 {"bar":["まとめ作成#cp-bulk-btn","他セットから追加#sm-pc-btn"],"screen":"edit","body":"","type":"free_written","fam":"free","can":true,"noBulk":false,"tgt":{"specKey":"free_written","type":"free_written"},"n":0}
+390 sort なし 
+   書く {"bar":["まとめ作成#cs-barpaste","他セットから追加#cs-barpaste cs-barmerge"],"screen":"list","body":"cm-creator-active,cs-on,cs-lo","type":"sort","fam":"sort","can":true,"noBulk":false,"tgt":{"specKey":"sort","type":"sort"},"n":0} 
+   一覧 {"bar":["まとめ作成#cs-barpaste","他セットから追加#cs-barpaste cs-barmerge"],"screen":"list","body":"cm-creator-active,cs-on,cs-lo","type":"sort","fam":"sort","can":true,"noBulk":false,"tgt":{"specKey":"sort","type":"sort"},"n":0}
+1280 panel_quiz  
+   書く {"bar":["他セットから追加#sm-pc-btn"],"screen":"edit","body":"","type":"multi_oral","fam":"panel","can":true,"noBulk":true,"tgt":{"specKey":"multi","type":"multi_oral"},"n":0} 
+   一覧 {"bar":["他セットから追加#sm-pc-btn"],"screen":"edit","body":"","type":"multi_oral","fam":"panel","can":true,"noBulk":true,"tgt":{"specKey":"multi","type":"multi_oral"},"n":0}
+390 num_group なし 
+   書く {"bar":["まとめ作成#cs-barpaste","他セットから追加#cs-barpaste cs-barmerge"],"screen":"edit","body":"cm-creator-active,cs-on","type":"free_written","fam":"free","can":true,"noBulk":false,"tgt":{"specKey":"free_written","type":"free_written"},"n":0} 
+   一覧 {"bar":["まとめ作成#cs-barpaste","他セットから追加#cs-barpaste cs-barmerge"],"screen":"edit","body":"cm-creator-active,cs-on","type":"free_written","fam":"free","can":true,"noBulk":false,"tgt":{"specKey":"free_written","type":"free_written"},"n":0}
+1280 panel_genre  
+   書く {"bar":["他セットから追加#sm-pc-btn"],"screen":"edit","body":"","type":"multi_oral","fam":"board","can":true,"noBulk":false,"tgt":{"specKey":"multi","type":"multi_oral"},"n":0} 
+   一覧 {"bar":["他セットから追加#sm-pc-btn"],"screen":"edit","body":"","type":"multi_oral","fam":"board","can":true,"noBulk":false,"tgt":{"specKey":"multi","type":"multi_oral"},"n":0}
+390 panel_quiz なし 
+   書く {"bar":["他セットから追加#cs-barpaste cs-barmerge"],"screen":"list","body":"cm-creator-active,cs-on,cs-lo","type":"multi_oral","fam":"panel","can":true,"noBulk":true,"tgt":{"specKey":"multi","type":"multi_oral"},"n":0} 
+   一覧 {"bar":["他セットから追加#cs-barpaste cs-barmerge"],"screen":"list","body":"cm-creator-active,cs-on,cs-lo","type":"multi_oral","fam":"panel","can":true,"noBulk":true,"tgt":{"specKey":"multi","type":"multi_oral"},"n":0}
+1280 panel_many  
+   書く {"bar":["まとめ作成#cp-bulk-btn","他セットから追加#sm-pc-btn"],"screen":"edit","body":"","type":"multi_oral","fam":"panel","can":true,"noBulk":false,"tgt":{"specKey":"multi","type":"multi_oral"},"n":0} 
+   一覧 {"bar":["まとめ作成#cp-bulk-btn","他セットから追加#sm-pc-btn"],"screen":"edit","body":"","type":"multi_oral","fam":"panel","can":true,"noBulk":false,"tgt":{"specKey":"multi","type":"multi_oral"},"n":0}
+1280 card_game  
+   書く {"bar":["まとめ作成#cp-bulk-btn","他セットから追加#sm-pc-btn"],"screen":"edit","body":"","type":"choice_multi","fam":"dobon","can":true,"noBulk":false,"tgt":{"specKey":"choice","type":"choice"},"n":0} 
+   一覧 {"bar":["まとめ作成#cp-bulk-btn","他セットから追加#sm-pc-btn"],"screen":"edit","body":"","type":"choice_multi","fam":"dobon","can":true,"noBulk":false,"tgt":{"specKey":"choice","type":"choice"},"n":0}
+390 panel_genre なし 
+   書く {"bar":["他セットから追加#cm-bar-merge"],"screen":"list","body":"cm-creator-active","type":"multi_oral","fam":"board","can":true,"noBulk":false,"tgt":{"specKey":"multi","type":"multi_oral"},"n":0} 
+   一覧 {"bar":["他セットから追加#cm-bar-merge"],"screen":"list","body":"cm-creator-active","type":"multi_oral","fam":"board","can":true,"noBulk":false,"tgt":{"specKey":"multi","type":"multi_oral"},"n":0}
+1280 card_sum  
+   書く {"bar":["まとめ作成#cp-bulk-btn"],"screen":"edit","body":"","type":"numgame","fam":"numgame","can":false,"noBulk":false,"tgt":null,"n":0} 
+   一覧 {"bar":["まとめ作成#cp-bulk-btn"],"screen":"edit","body":"","type":"numgame","fam":"numgame","can":false,"noBulk":false,"tgt":null,"n":0}
+390 panel_many なし 
+   書く {"bar":["まとめ作成#cs-barpaste","他セットから追加#cs-barpaste cs-barmerge"],"screen":"list","body":"cm-creator-active,cs-on,cs-lo","type":"multi_oral","fam":"panel","can":true,"noBulk":false,"tgt":{"specKey":"multi","type":"multi_oral"},"n":0} 
+   一覧 {"bar":["まとめ作成#cs-barpaste","他セットから追加#cs-barpaste cs-barmerge"],"screen":"list","body":"cm-creator-active,cs-on,cs-lo","type":"multi_oral","fam":"panel","can":true,"noBulk":false,"tgt":{"specKey":"multi","type":"multi_oral"},"n":0}
+1280 rank_pick  
+   書く {"bar":["まとめ作成#cp-bulk-btn","他セットから追加#sm-pc-btn"],"screen":"edit","body":"","type":"sort","fam":"rp_bet","can":true,"noBulk":false,"tgt":{"specKey":"sort","type":"sort"},"n":0} 
+   一覧 {"bar":["まとめ作成#cp-bulk-btn","他セットから追加#sm-pc-btn"],"screen":"edit","body":"","type":"sort","fam":"rp_bet","can":true,"noBulk":false,"tgt":{"specKey":"sort","type":"sort"},"n":0}
+1280 rank_rl  
+   書く {"bar":[],"screen":"edit","body":"","type":"sort","fam":"rp_rl","can":false,"noBulk":true,"tgt":null,"n":0} 
+   一覧 {"bar":[],"screen":"edit","body":"","type":"sort","fam":"rp_rl","can":false,"noBulk":true,"tgt":null,"n":0}
+1280 rank_hb  
+   書く {"bar":["まとめ作成#cp-bulk-btn","他セットから追加#sm-pc-btn"],"screen":"edit","body":"","type":"sort","fam":"rp_hb","can":true,"noBulk":false,"tgt":{"specKey":"sort","type":"sort"},"n":0} 
+   一覧 {"bar":["まとめ作成#cp-bulk-btn","他セットから追加#sm-pc-btn"],"screen":"edit","body":"","type":"sort","fam":"rp_hb","can":true,"noBulk":false,"tgt":{"specKey":"sort","type":"sort"},"n":0}
+390 card_game なし 
+   書く {"bar":["まとめ作成#cs-barpaste","他セットから追加#cs-barpaste cs-barmerge"],"screen":"list","body":"cm-creator-active,cs-on,cs-lo","type":"choice_multi","fam":"dobon","can":true,"noBulk":false,"tgt":{"specKey":"choice","type":"choice"},"n":0} 
+   一覧 {"bar":["まとめ作成#cs-barpaste","他セットから追加#cs-barpaste cs-barmerge"],"screen":"list","body":"cm-creator-active,cs-on,cs-lo","type":"choice_multi","fam":"dobon","can":true,"noBulk":false,"tgt":{"specKey":"choice","type":"choice"},"n":0}
+1280 slideshow  
+   書く {"bar":["まとめ作成#cp-bulk-btn","他セットから追加#sm-pc-btn"],"screen":"edit","body":"","type":"free_written","fam":"free","can":true,"noBulk":false,"tgt":{"specKey":"free_written","type":"free_written"},"kind":"nonstop","n":0} 
+   一覧 {"bar":["まとめ作成#cp-bulk-btn","他セットから追加#sm-pc-btn"],"screen":"edit","body":"","type":"free_written","fam":"free","can":true,"noBulk":false,"tgt":{"specKey":"free_written","type":"free_written"},"kind":"nonstop","n":0}
+1280 slide_flow  
+   書く {"bar":["まとめ作成#cp-bulk-btn","他セットから追加#sm-pc-btn"],"screen":"edit","body":"","type":"choice_single","fam":"choice","can":true,"noBulk":false,"tgt":{"specKey":"choice","type":"choice"},"kind":"pick","n":0} 
+   一覧 {"bar":["まとめ作成#cp-bulk-btn","他セットから追加#sm-pc-btn"],"screen":"edit","body":"","type":"choice_single","fam":"choice","can":true,"noBulk":false,"tgt":{"specKey":"choice","type":"choice"},"kind":"pick","n":0}
+390 card_sum なし 
+   書く {"bar":["まとめ作成#cs-barpaste"],"screen":"list","body":"cm-creator-active,cs-on,cs-lo","type":"numgame","fam":"numgame","can":false,"noBulk":false,"tgt":null,"n":0} 
+   一覧 {"bar":["まとめ作成#cs-barpaste"],"screen":"list","body":"cm-creator-active,cs-on,cs-lo","type":"numgame","fam":"numgame","can":false,"noBulk":false,"tgt":null,"n":0}
+1280 slide_two  
+   書く {"bar":["他セットから追加#sm-pc-btn"],"screen":"edit","body":"","type":"choice_single","fam":"choice","can":true,"noBulk":false,"tgt":null,"kind":"two","n":0} 
+   一覧 {"bar":["他セットから追加#sm-pc-btn"],"screen":"edit","body":"","type":"choice_single","fam":"choice","can":true,"noBulk":false,"tgt":null,"kind":"two","n":0}
+390 rank_pick なし 
+   書く {"bar":["まとめ作成#cs-barpaste","他セットから追加#cs-barpaste cs-barmerge"],"screen":"list","body":"cm-creator-active,cs-on,cs-lo","type":"sort","fam":"rp_bet","can":true,"noBulk":false,"tgt":{"specKey":"sort","type":"sort"},"n":0} 
+   一覧 {"bar":["まとめ作成#cs-barpaste","他セットから追加#cs-barpaste cs-barmerge"],"screen":"list","body":"cm-creator-active,cs-on,cs-lo","type":"sort","fam":"rp_bet","can":true,"noBulk":false,"tgt":{"specKey":"sort","type":"sort"},"n":0}
+390 rank_rl なし 
+   書く {"bar":[],"screen":"list","body":"cm-creator-active,cs-on,cs-lo","type":"sort","fam":"rp_rl","can":false,"noBulk":true,"tgt":null,"n":0} 
+   一覧 {"bar":[],"screen":"list","body":"cm-creator-active,cs-on,cs-lo","type":"sort","fam":"rp_rl","can":false,"noBulk":true,"tgt":null,"n":0}
+390 rank_hb なし 
+   書く {"bar":["まとめ作成#cs-barpaste","他セットから追加#cs-barpaste cs-barmerge"],"screen":"list","body":"cm-creator-active,cs-on,cs-lo","type":"sort","fam":"rp_hb","can":true,"noBulk":false,"tgt":{"specKey":"sort","type":"sort"},"n":0} 
+   一覧 {"bar":["まとめ作成#cs-barpaste","他セットから追加#cs-barpaste cs-barmerge"],"screen":"list","body":"cm-creator-active,cs-on,cs-lo","type":"sort","fam":"rp_hb","can":true,"noBulk":false,"tgt":{"specKey":"sort","type":"sort"},"n":0}
+390 slideshow なし 
+   書く {"bar":["まとめ作成#cs-barpaste","他セットから追加#cs-barpaste cs-barmerge"],"screen":"edit","body":"cm-creator-active,cs-on","type":"free_written","fam":"free","can":true,"noBulk":false,"tgt":{"specKey":"free_written","type":"free_written"},"kind":"nonstop","n":0} 
+   一覧 {"bar":["まとめ作成#cs-barpaste","他セットから追加#cs-barpaste cs-barmerge"],"screen":"edit","body":"cm-creator-active,cs-on","type":"free_written","fam":"free","can":true,"noBulk":false,"tgt":{"specKey":"free_written","type":"free_written"},"kind":"nonstop","n":0}
+390 slide_flow cm-back-btncm-ghost-btn qc-back 
+   書く {"bar":[],"screen":"edit","body":"cm-creator-active","type":"choice_single","fam":"choice","can":true,"noBulk":false,"tgt":{"specKey":"choice","type":"choice"},"kind":"pick","n":0} 
+   一覧 {"bar":[],"screen":"edit","body":"","type":"choice_single","fam":"choice","can":true,"noBulk":false,"tgt":{"specKey":"choice","type":"choice"},"kind":"pick","n":0}
+390 slide_two cm-back-btncm-ghost-btn qc-back 
+   書く {"bar":[],"screen":"edit","body":"cm-creator-active","type":"choice_single","fam":"choice","can":true,"noBulk":false,"tgt":null,"kind":"two","n":0} 
+   一覧 {"bar":[],"screen":"edit","body":"","type":"choice_single","fam":"choice","can":true,"noBulk":false,"tgt":null,"kind":"two","n":0}
