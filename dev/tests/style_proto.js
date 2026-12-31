@@ -1,6 +1,6 @@
 // 作業用（dev・main には入れない）: 右の欄の見た目の案 a・b・c を今の画面に当てる
 window.__protoCss = `
-#creator-view.cp-on #cp-right.px { --px-l:#a3a3ad; --px-v:#f2f2f4; --px-d:#75757f; --px-f:rgba(255,255,255,.055); --px-on:rgba(255,255,255,.13); }
+#creator-view.cp-on #cp-right.px { --px-l:#a3a3ad; --px-v:#f2f2f4; --px-d:#85858f; --px-f:rgba(255,255,255,.055); --px-on:rgba(255,255,255,.13); }
 .px .cp-tabs { gap: 20px !important; padding: 0 !important; margin: 0 0 6px !important; box-shadow: none !important; }
 .px .cp-tab { flex: 0 0 auto !important; padding: 0 !important; font-size: 16px !important; min-height: 36px !important; }
 .px .cp-tab:not(.cp-tab-on) { color: var(--px-d) !important; }
@@ -74,7 +74,7 @@ html body .px.px.px.px#cp-right input[type="checkbox"]:not(.choice-correct-chk):
 .px-c [id^="creator-rules-sub-"]:not(.hidden), .px-c .ds-sec, .px-c .px-cgrid { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 .px-c [id^="creator-rules-sub-"] > div:not(.rp-sec-head):not([style*="display:none"]), .px-c :is(.rp-adv-in, .rp-host-pts, .rp-panel-block), .px-c .ds-sec div:has(> .ds-row) { display: contents !important; }
 .px-c :is(.rp-sec-head, .ds-sec-h, .px-h) { grid-column: 1 / -1; margin: 14px 0 0 !important; }
-.px-c :is(.px-sub, .px-grid, .csp-head, .ds-decor, .rp-result, .rp-ranks) { grid-column: 1 / -1; }
+.px-c :is(.px-sub, .px-grid, .csp-head, .ds-ihead, .rp-head, .ds-decor, .rp-result, .rp-ranks) { grid-column: 1 / -1; }
 .px-c :is(.rp-row, .ds-row, .rp-check, .ds-flag, .rv-flag) { flex-direction: column !important; align-items: flex-start !important; justify-content: center !important; gap: 4px !important; min-height: 58px !important; padding: 8px 12px !important; background: #1f1f25; border-radius: 8px; }
 .px-c :is(.rp-check, .ds-flag, .rv-flag) { flex-direction: row-reverse !important; align-items: center !important; justify-content: space-between !important; }
 .px-c :is(.rp-row-label, .ds-row-l, .rp-check > span, .ds-flag > span) { font-size: 12px !important; line-height: 16px !important; white-space: normal !important; }
@@ -91,6 +91,32 @@ html body .px.px.px.px#cp-right input[type="checkbox"]:not(.choice-correct-chk):
 .px-c#cp-right.px .rp-num-box .px-v input[type="number"] { font-size: 20px !important; height: 24px !important; line-height: 24px !important; text-align: left !important; }
 .px-c#cp-right.px .rp-num-box .px-v input::placeholder { font-size: 16px !important; }
 .px-c#cp-right.px .rp-num-box .rp-step { width: 24px !important; height: 24px !important; border-radius: 6px !important; background: var(--px-f) !important; margin-left: 4px !important; }
+
+/* 2回目の直し */
+.px#cp-right.px#cp-right :is(.ds-sec-h, .px-h) { font-size: 12px !important; color: var(--px-d) !important; }
+.px#cp-right.px#cp-right :is(.px-sub, .csp-head, .ds-ihead, .rp-head) { margin: 12px 0 6px !important; font-size: 12px !important; color: var(--px-d) !important; }
+.px#cp-right.px#cp-right .ds-row, .px#cp-right.px#cp-right .rp-row { min-height: var(--px-rh, 36px) !important; margin: 0 !important; }
+.px .rp-adv-in { margin: 0 !important; }
+.px#cp-right.px#cp-right label:has(> input[type="checkbox"]):not(.hidden) { display: flex !important; flex-direction: row-reverse; align-items: center; justify-content: space-between !important; gap: 12px !important; width: 100%; min-height: var(--px-rh, 36px) !important; margin: 0 !important; padding: 0 !important; box-sizing: border-box; font-size: 14px !important; color: var(--px-l) !important; }
+.px#cp-right.px#cp-right div:has(> label > input[data-design-flag]) { gap: 0 !important; margin: 0 !important; }
+.px#cp-right.px#cp-right #creator-inline-rules .rp-num-box input[type="number"] { --rp-in-w: var(--n, 2.4ch); width: var(--n, 2.4ch) !important; height: 28px !important; line-height: 28px !important; font-family: inherit !important; font-size: 14px !important; font-weight: 500 !important; font-variant-numeric: tabular-nums; background: none !important; padding: 0 !important; }
+.px#cp-right.px#cp-right #creator-inline-rules .rp-num-box input:placeholder-shown { width: 60px !important; }
+.px#cp-right.px#cp-right #creator-inline-rules .rp-num-box .rp-step { background: none !important; }
+.px#cp-right.px#cp-right .rp-num-unit { font-size: 12px !important; }
+.px .snd-row { display: flex !important; padding: 0 !important; } .px#cp-right .snd-row-main { flex: 1 !important; background: none !important; height: 36px !important; } .px#cp-right .snd-play { flex: 0 0 28px; width: 28px !important; min-height: 28px !important; height: 28px !important; background: var(--px-f) !important; }
+.px#cp-right .snd-play svg { width: 11px; height: 11px; } .px#cp-right .snd-play-gap { width: 28px !important; flex: 0 0 28px; } .px#cp-right .snd-scene { flex: 1 1 auto; } .px#cp-right .snd-name { flex: 0 1 auto; order: 2; color: var(--px-v); } .px#cp-right .snd-name.is-none { color: var(--px-d); } .px#cp-right .snd-where { order: 1; } .px#cp-right .snd-group { padding: 0 !important; }
+.px#cp-right .px-hit { background: none !important; border: none !important; }
+.px-c#cp-right.px#cp-right :is(.rp-row, .ds-row) { min-height: 58px !important; }
+.px-c#cp-right.px#cp-right label:has(> input[type="checkbox"]):not(.hidden) { min-height: 58px !important; padding: 8px 12px !important; background: #1f1f25; border-radius: 8px; font-size: 12px !important; }
+.px-c#cp-right.px#cp-right div:has(> label > input[data-design-flag]) { display: contents !important; }
+.px-c .rp-row-label { text-align: left; align-self: flex-start; }
+.px-c#cp-right.px#cp-right .rp-seg .rp-tile.on { background: none !important; padding: 0 !important; justify-content: flex-start !important; }
+.px-c .rp-num { display: flex !important; }
+.px-c#cp-right.px#cp-right #creator-inline-rules .rp-num-box { display: flex !important; width: 100% !important; padding: 0 !important; }
+.px-c#cp-right.px#cp-right #creator-inline-rules .rp-num-box .px-v { justify-content: flex-start; }
+.px-c#cp-right.px#cp-right #creator-inline-rules .rp-num-box input[type="number"] { font-size: 20px !important; text-align: left !important; height: 24px !important; line-height: 24px !important; }
+.px-c#cp-right.px#cp-right #creator-inline-rules .rp-num-box .rp-step { background: var(--px-f) !important; width: 24px !important; height: 24px !important; border-radius: 6px !important; }
+.px-c .px-wide { grid-column: 1 / -1; }
 `;
 window.__proto = function (look) {
   const R = document.getElementById('cp-right'); if (!R) return 'no right';
@@ -111,12 +137,25 @@ window.__proto = function (look) {
       const st = d.getAttribute('style') || '';
       if (!d.children.length && d.textContent.trim() && /#8b8b95/.test(st) && /margin/.test(st)) d.classList.add(d.closest('.ds-sec') ? 'px-sub' : 'px-h');
       const btn = [...d.children].filter(x => x.tagName === 'BUTTON');
-      if (btn.length > 1 && btn.length === d.children.length && !d.matches('.rp-tiles, .ds-tabs') && !btn[0].matches('.ds-theme') && !(d.matches('.ds-seg') && !d.matches('.cs-seg'))) {
+      if (btn.length > 1 && btn.length === d.children.length && !d.matches('.rp-tiles, .ds-tabs, .snd-row') && !btn[0].matches('.ds-theme') && !(d.matches('.ds-seg') && !d.matches('.cs-seg'))) {
         d.classList.add('px-grid');
         btn.forEach(b => b.classList.toggle('px-on', b.classList.contains('on') || b.getAttribute('aria-pressed') === 'true' || b.getAttribute('aria-checked') === 'true' || /ds-on-bg/.test(b.getAttribute('style') || '')));
       }
     });
     B.querySelectorAll('.snd-group').forEach(g => g.classList.add('px-h'));
+    // 2〜3つで収まる物は、名前を左・切り替えを右の1行に
+    B.querySelectorAll('.px-grid').forEach(g => {
+      const bs = [...g.children], h = g.previousElementSibling, len = bs.reduce((n, b) => n + b.textContent.trim().length, 0);
+      if (g.dataset.pxDone) return; g.dataset.pxDone = 1;
+      if (g.matches('.cs-seg')) g.style.setProperty('grid-template-columns', `repeat(${Math.min(3, bs.length)}, minmax(0, 1fr))`, 'important');
+      if (bs.length > 3 || !h || !h.matches('.px-h, .px-sub, .csp-head') || h.textContent.trim().length * 14 + len * 13 + bs.length * 20 > 316) return;
+      const r = document.createElement('div'); r.className = 'ds-row'; r.innerHTML = `<span class="ds-row-l">${h.textContent.trim()}</span><div class="ds-row-c"><div class="ds-seg"></div></div>`;
+      const s = r.querySelector('.ds-seg'); bs.forEach(b => { const on = b.classList.contains('px-on'); b.removeAttribute('style'); b.className = on ? 'on' : ''; s.appendChild(b); });
+      h.remove(); g.replaceWith(r);
+    });
+    const go = B.querySelector('[data-goto-rules-time]');
+    if (go && !go.closest('.ds-row')) { const h = go.previousElementSibling, r = document.createElement('div'); r.className = 'ds-row'; r.innerHTML = '<span class="ds-row-l">残りわずか</span><div class="ds-row-c"><button type="button" class="ds-pick px-none"><span>制限時間なし</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></button></div>'; if (h) h.remove(); go.replaceWith(r); }
+    B.querySelectorAll('div').forEach(d => { if (!d.children.length && /^解答の進み具合/.test(d.textContent.trim())) { d.classList.add('px-h'); d.style.borderTop = 'none'; d.style.paddingTop = '0'; if (d.parentElement !== B) { d.parentElement.style.borderTop = 'none'; } } });
     if (look === 'b') {
       B.querySelectorAll('.ds-sec').forEach(s => { if (s.querySelector('.px-card')) return; const c = document.createElement('div'); c.className = 'px-card'; [...s.children].forEach(x => { if (!x.matches('.ds-sec-h')) c.appendChild(x); }); s.appendChild(c); });
       const wrap = (root) => { if (!root || root.querySelector(':scope > .px-card')) return; let c = null; [...root.children].forEach(x => { if (x.matches('.px-h, .rp-head, section, .snd-set-head, .snd-list')) { c = null; return; } if (!c) { c = document.createElement('div'); c.className = 'px-card'; x.before(c); } c.appendChild(x); }); };
@@ -124,5 +163,12 @@ window.__proto = function (look) {
     }
     if (look === 'c' && B.querySelector('#ds-reveal')) B.querySelector('#ds-reveal').classList.add('px-cgrid');
   }
+  if (look === 'c') R.querySelectorAll('[id^="creator-rules-sub-"]:not(.hidden), .ds-sec, .px-cgrid').forEach(s => {
+    let n = 0, last = null; const vis = e => e.getClientRects().length;
+    s.querySelectorAll('.px-wide').forEach(x => x.classList.remove('px-wide'));
+    const all = [...s.querySelectorAll('.rp-row, .ds-row, label, .rp-sec-head, .ds-sec-h, .px-sub, .px-grid, .csp-head, .ds-ihead, .rp-head')].filter(vis);
+    all.forEach(e => { if (e.matches('.rp-row, .ds-row, label')) { n++; last = e; } else { if (n % 2 && last) last.classList.add('px-wide'); n = 0; last = null; } });
+    if (n % 2 && last) last.classList.add('px-wide');
+  });
   return 'ok';
 };

@@ -76,7 +76,7 @@ const dump = (sel) => {
     } catch (e) { console.log('STOP', id, e.message.slice(0, 200)); }
     await ctx.close();
   };
-  const jobs = []; for (const l of LOOKS) { TYPES.forEach(t => jobs.push([l, t, false])); SPS.forEach(t => jobs.push([l, t, true])); }
-  await Promise.all([0, 1, 2, 3].map(async () => { while (jobs.length) await job(...jobs.shift()); }));
+  const jobs = []; for (const l of LOOKS) { TYPES.filter(t => l === 'a' || l === 'now' || !process.env.FEW || process.env.FEW.split(',').includes(t)).forEach(t => jobs.push([l, t, false])); SPS.forEach(t => jobs.push([l, t, true])); }
+  await Promise.all([0, 1, 2, 3, 4, 5].map(async () => { while (jobs.length) await job(...jobs.shift()); }));
   fs.writeFileSync(`${OUT}/report-${LOOKS.join('_')}.json`, JSON.stringify(report)); console.log('done', Object.keys(report).length); await b.close();
 })();
