@@ -118,6 +118,19 @@ const counts = async (b, w, h) => {
     await set('ig-cols', 4); eq(n(t + ' 横4'), await now(sel), [4, 4, 15, 15]);
     await set('ig-n', 16); eq(n(t + ' 16枚'), await now(sel), [4, 4, 16, 16]);
   }
+  // マスを押して書く画面も同じ並び
+  if (w < 768) {
+    await form(p, 'card_game');
+    await p.locator('#cg-wrap .pbg-cell').nth(6).tap(); await wait(500);
+    eq(n('書く画面も横5'), await p.evaluate(() => new Set([...document.querySelectorAll('.pc-cells button')].filter(b => b.dataset.k).map(b => Math.round(b.getBoundingClientRect().x))).size), 5);
+    await p.evaluate(() => document.querySelector('.pc-done').click()); await wait(300);
+  }
+  // ドボンの印を付けたカードは赤（どのカードがドボンか、盤だけ見て分かる）
+  await form(p, 'card_game');
+  if (w < 768) {
+    await p.evaluate(() => document.querySelectorAll('#creator-choices-list .choice-correct-chk')[3].click()); await wait(300);
+    eq(n('ドボンのカードは赤'), await p.evaluate(() => { const c = [...document.querySelectorAll('#cg-wrap .pbg-cell')].map(x => getComputedStyle(x).backgroundColor); return [c[3] !== c[4], /^rgba?\(2\d\d, 38, 38/.test(c[3])]; }), [true, true]);
+  }
   await form(p, 'choice');
   const C = '#creator-choices-list .choice-row';
   eq(n('択一の最初'), await now(C), [4, 1, 4, 4]);

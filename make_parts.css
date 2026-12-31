@@ -93,6 +93,7 @@
 :is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) :is(.choice-label-text, .row-label, .multi-no, .ng-no) { justify-content: center; flex: 0 0 40px !important; width: 40px; min-width: 0 !important; margin: 0 !important; padding: 0; color: var(--qc-sub) !important; font-family: inherit !important; font-size: var(--fs-md) !important; font-weight: 400 !important; line-height: 24px; text-align: center !important; text-shadow: none !important; }
 :is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) :is(.choice-row, .sort-row, .assoc-row, .multi-row) textarea { flex: 1; min-width: 0; min-height: 24px !important; margin: 10px 0 !important; padding: 0 !important; }
 :is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) :is(.choice-mark-box, .sort-rank-box) { order: 9; flex: none; display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 28px !important; height: 28px !important; min-height: 0; margin: 0 0 0 8px !important; padding: 0; border: none !important; border-radius: 7px !important; background: var(--qc-bg) !important; box-shadow: none !important; color: transparent; font-family: inherit; font-size: var(--fs-sm) !important; font-weight: 500; cursor: pointer; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) .cf-ox .choice-row { padding: 0 !important; }
 :is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) .choice-mark-box svg { width: 18px; height: 18px; }
 :is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) :is(.choice-correct-chk:checked ~ .choice-mark-box, .sort-rank-box:not(:empty)) { background: var(--mp-gold) !important; color: var(--qc-accent-ink) !important; }
 :is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) .cf-dobon .choice-correct-chk:checked ~ .choice-mark-box { background: #b3372f !important; color: #fff !important; }
@@ -110,9 +111,9 @@
 :is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) #pbq-board { gap: var(--mp-gap); }
 :is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) .pbg-cell { color: var(--qc-text); }
 :is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) .pbg-cell b { font-family: inherit; font-weight: 400; color: var(--qc-sub); }
-#creator-view.cm-on.cm-edit .pbg-cell.on { box-shadow: none !important; }
-#creator-view.cp-on:not(.cp-design) .pbg-cell.on { box-shadow: inset 0 0 0 2px var(--mp-gold) !important; }
-:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) .pbg-cell.cg-bad { background: rgba(220, 38, 38, 0.22) !important; color: #fecaca; }
+#creator-view.cm-on.cm-edit #creator-form-container .pbg-cell.on { box-shadow: none !important; }
+#creator-view.cp-on:not(.cp-design) #creator-form-container .pbg-cell.on { box-shadow: inset 0 0 0 2px var(--mp-gold) !important; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) #creator-form-container .pbg-cell.cg-bad { background: rgba(220, 38, 38, 0.22) !important; color: #fecaca; }
 :is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) .pbg-cell.ig-empty { opacity: .45; }
 :is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) .pbg-ptcell .pbg-rowpts { height: 100%; min-height: 0; margin: 0; padding: 0 !important; border: none !important; background: transparent !important; box-shadow: none; text-align: center !important; font-family: inherit; font-size: var(--fs-md) !important; color: var(--qc-text) !important; }
 :is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) .pbg-pts-head { visibility: hidden; }
@@ -134,6 +135,7 @@
 :is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) :is(.mp-ans, #cm-note-row) :is(textarea, input), #cs-screen .cs-ebody .cs-arow :is(textarea, input:not([type="date"])) { flex: 1; width: 0; min-width: 0; min-height: 24px !important; margin: 10px 0 !important; padding: 0 !important; border-radius: 0; }
 :is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) :is(.mp-ans, #cm-note-row, .two-name) input, #cs-screen .cs-ebody .cs-unit { flex: 1; width: 0; min-width: 0; min-height: 0; height: 24px !important; margin: 10px 0; padding: 0; }
 :is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) .mp-ans .hidden { display: none; }
+:is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) :is(.mp-ans, #cm-note-row, .choice-row, .sort-row, .assoc-row, .multi-row) textarea, #cs-screen .cs-ebody textarea { resize: none; }
 
 /* ---- 10. 足す行 — ＋ は金、ほかは灰色 ---- */
 :is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) #cm-below-list:not([hidden]), #cs-screen .cs-ebody .cs-adds { display: flex; flex-wrap: nowrap; align-items: center; gap: 20px; min-height: var(--mp-h); margin: 0; }
