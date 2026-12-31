@@ -19,7 +19,7 @@ const rnd = (n) => { seed = (seed * 1103515245 + 12345) % 2147483648; return Mat
     await ctx.addInitScript({ path: FAKEFB });
     await ctx.route(/gstatic|googleapis\.com\/(?!css)|jsdelivr/, r => r.abort());
     const p = await ctx.newPage(); p.setDefaultTimeout(6000); p.on('pageerror', e => console.log('ERR', e.message));
-    await p.goto(APP); await p.waitForTimeout(800);
+    await p.goto(APP, { timeout: 30000 }); await p.waitForTimeout(800);
     return p;
   };
   const create = async (p) => {
