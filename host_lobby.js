@@ -104,14 +104,7 @@ App.HostLobby = {
                 ${this.isTest() ? '' : '<button type="button" class="hl-back" aria-label="戻る"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></button>'}
                 <div class="hl-title">${this.isTest() ? '<span class="hl-tag">リハーサル</span>' : ''}${this.esc(title)}</div>
             </div>
-            ${this.isTest() ? '' : `<div class="hl-join">
-                <div class="hl-code-wrap">
-                    <div class="hl-k">部屋コード</div>
-                    <button type="button" class="hl-code" title="押すとコピー">${this.esc(code)}</button>
-                    <button type="button" class="hl-share">招待リンクを送る</button>
-                </div>
-                <div class="hl-qr">${this.qrSvg(this.joinUrl())}</div>
-            </div>`}
+            ${this.joinHtml()}
             <div class="hl-who">
                 <div class="hl-who-h"><span>参加者</span><b class="hl-count">0</b><button type="button" class="hl-order hidden"></button></div>
                 <div class="hl-players"></div>
@@ -128,11 +121,7 @@ App.HostLobby = {
         // リハーサルは下の帯の「終える」1つで終える（上にも出ていて、終え方が2つあった 2026-12-24 確認 40）
         const back = box.querySelector('.hl-back');
         if (back) back.onclick = () => this.back();
-        // テストは仮の参加者で試すので、部屋コード・招待リンク・QR は出さない（2026-12-21 持ち主の指示）
-        const codeBtn = box.querySelector('.hl-code');
-        if (codeBtn) codeBtn.onclick = () => this.copy(code, '部屋コードをコピーしました');
-        const shareBtn = box.querySelector('.hl-share');
-        if (shareBtn) shareBtn.onclick = () => this.share();
+        this.wireJoin(box);
         // 本番中の「？」と同じ配点とルール（rule_card.js）。その回だけ変える行もその中に
         const rule = box.querySelector('.hl-rule');
         if (rule) rule.onclick = () => window.App.RuleCard.open({ edit: () => this.setRows(App.Data.currentConfig || {}), pick: (k) => this.pickSet(k) });
@@ -288,6 +277,45 @@ App.HostLobby = {
     // 「番組を開始」を押したか（押す前は読み込んだセットの設定を見る — 前のセットの設定が残っていることがある）
     started: function () { return !!(App.Data.studioQuestions && App.Data.studioQuestions.length); },
     conf: function () { return (this.started() ? App.Data.currentConfig : (((App.Data.periodPlaylist || [])[0] || {}).config)) || {}; },
+
+    // 部屋コードと QR の札。出題の途中に来た人にも、この同じ札を見せる: 1列の画面は「参加者」のページの下、PCの2列は上の帯の部屋コードを押す（openJoin）
+    //   テストは仮の参加者で試すので、部屋コード・招待リンク・QR は出さない（2026-12-21 持ち主の指示）
+    joinHtml: function () {
+        return this.isTest() ? '' : `<div class="hl-join">
+                <div class="hl-code-wrap">
+                    <div class="hl-k">部屋コード</div>
+                    <button type="button" class="hl-code" title="押すとコピー">${this.esc(App.State.currentRoomId)}</button>
+                    <button type="button" class="hl-share">招待リンクを送る</button>
+                </div>
+                <div class="hl-qr">${this.qrSvg(this.joinUrl())}</div>
+            </div>`;
+    },
+    wireJoin: function (box) {
+        const codeBtn = box.querySelector('.hl-code'), shareBtn = box.querySelector('.hl-share');
+        if (codeBtn) codeBtn.onclick = () => this.copy(App.State.currentRoomId, '部屋コードをコピーしました');
+        if (shareBtn) shareBtn.onclick = () => this.share();
+    },
+    openJoin: function () {
+        const html = App.State.currentRoomId && this.joinHtml();
+        if (!html || document.querySelector('.hl-sheet')) return;
+        const ov = document.createElement('div');
+        ov.className = 'qd-ov';
+        ov.innerHTML = `<div class="qd-box hl-sheet" role="dialog" aria-modal="true" aria-label="参加"><p class="qd-title">参加</p>${html}<div class="qd-btns qd-col"><button type="button" class="qd-btn qd-cancel">閉じる</button></div></div>`;
+        const close = () => window.App.Sheet.hide(ov);
+        ov.querySelector('.qd-cancel').onclick = close;
+        this.wireJoin(ov);
+        window.App.Sheet.show(ov, close);
+    },
+    // 札を page の一番下に置く（上に置くと、点を直す行が下へずれて下の帯に隠れた）。部屋が替わった時だけ作り直す
+    mountJoin: function (page) {
+        const code = App.State.currentRoomId || '';
+        if (!page || page._joinOf === code) return;
+        page._joinOf = code;
+        page.querySelector('.hl-join')?.remove();
+        if (!code) return;
+        page.insertAdjacentHTML('beforeend', this.joinHtml());
+        this.wireJoin(page);
+    },
 
     copy: function (text, msg) {
         const done = () => App.Ui.showToast(msg);

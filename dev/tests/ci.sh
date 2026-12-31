@@ -92,6 +92,7 @@ run player_timer
 run player_survival "score: あと2回ミスで脱落"
 run host_lobby
 run lobby_fit "lobby fit ok"
+run ready_screen "ready screen ok"
 run host_reveal
 run viewer_reveal
 run rules_tab
@@ -308,8 +309,10 @@ run send_shape "send shape ok"
 run qa_cells "qa cells all ok"
 run empty_list "empty list ok"
 run list_tools "list tools ok"
+run bulk_same "bulk same ok"
 run rehearsal_back "rehearsal back ok"
-run saved_new_set "390: 空=一番上「問題を作る」 あり=一番上「問題を作る」 フォルダ=一番上「問題を作る」 押した後=select-type-view 同じ部屋=出ない | 1280: 空=一番上「問題を作る」 あり=一番上「問題を作る」 フォルダ=一番上「問題を作る」 押した後=select-type-view 同じ部屋=出ない | 保存先: フォルダから=年末›予選/年末›予選 一覧=フォルダの新作,前のセット メニューから=一番上/一番上"
+run saved_top "saved top ok"
+run saved_new_set "390: 空=下の帯「問題を作る」 あり=下の帯「問題を作る」 フォルダ=下の帯「問題を作る」 押した後=select-type-view 同じ部屋=出ない | 1280: 空=下の帯「問題を作る」 あり=下の帯「問題を作る」 フォルダ=下の帯「問題を作る」 押した後=select-type-view 同じ部屋=出ない | 保存先: フォルダから=年末›予選/年末›予選 一覧=フォルダの新作,前のセット メニューから=一番上/一番上"
 run carry_next "carry next all ok"
 run rejoin "rejoin all ok"
 run monitor_pair "PC: 番号=true 部屋=true | つないだ後: 隠れた AAA234 題名あり | 替えた後: BBB234 題名あり 受け取り口=5 . 司会: ついていく=true 行=接続中"
@@ -317,7 +320,7 @@ run monitor_code "ない部屋=部屋 ZZZ999 が見つかりません ある部�
 run monitor_auto "流れ: 番号 → AAA234 → 別の端末 AAA234 → 電波切れ AAA234 → 閉じた直後 AAA234 → そのあと BBB234 → 全部閉じた 番号 印=1/0 閉じたあと=0/0 | 開いた時: 2つ=BBB234 終わった部屋=番号 終わった部屋と前の部屋=AAA234 | スマホのみ: 番号 → モニターあり DDD234 → スマホのみ 番号 → 戻す DDD234 → 落ちて別の端末 AAA234 | 番号: AAA234 スマホのみの部屋=BBB234 | 司会: 知らせ=1 true number 未接続 → ほかの部屋 未接続 → この部屋 接続中 → 閉じた 未接続 リハーサル=知らせない"
 # どの画面からも、見えている「戻る」だけでメニューか入口に着く（ホーム画面から開いたスマホには、ブラウザの戻るが無い）
 run way_back "way back ok"
-run one_gold "390 フォルダ=3つ同じ 選択=同じ メニュー=2つ同じ セット=同じ みんな=同じ | 1280 フォルダ=3つ同じ 選択=同じ メニュー=2つ同じ セット=同じ みんな=同じ | 司会 並び=同じ 終わり=2つ同じ 外側=部屋はそのまま 点数=2つ同じ | 書きかけ 外側=移らない"
+run one_gold "390 フォルダ=2つ同じ 選択=同じ メニュー=2つ同じ セット=同じ みんな=同じ | 1280 フォルダ=2つ同じ 選択=同じ メニュー=2つ同じ セット=同じ みんな=同じ | 司会 並び=同じ 終わり=2つ同じ 外側=部屋はそのまま 点数=2つ同じ | 書きかけ 外側=移らない"
 run keiba_names "keiba names all ok"
 run derby_nine "derby nine all ok"
 run kodds_room "kodds room ok"

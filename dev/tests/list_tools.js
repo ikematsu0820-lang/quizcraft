@@ -14,8 +14,6 @@ const TOOLS = {
   panel_quiz: MERGE, panel_genre: MERGE, // 盤の「まとめて貼り付け」で書く
   card_sum: NONE, rank_rl: NONE, // 1セットで1つの遊び
 };
-// 前からの宿題（直したら消す）: 多答のまとめ作成は前の多答の形で入る（開くと今の形になる）／ヒット＆ブローは、当たりを1問ずつ減らすまで未完成
-const LATER = { panel_many: ['fam'], rank_hb: ['miss'] };
 (async () => {
   const b = await chromium.launch(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {});
   const open = async (mob) => {
@@ -35,7 +33,7 @@ const LATER = { panel_many: ['fam'], rank_hb: ['miss'] };
   const TOOL = (e) => /^(まとめ作成|他セットから追加)$/.test(e.textContent.trim()) && e.getClientRects().length > 0;
   const tools = (p) => p.evaluate((f) => [...document.querySelectorAll('#creator-view button, .cs-newbar button')].filter((e, i, a) => a.indexOf(e) === i).filter(eval(f)).map(e => e.textContent.trim()).join('・'), String(TOOL));
   const check = async (t, mob) => {
-    const at = `${mob ? 390 : 1280} ${t}`, later = LATER[t] || [];
+    const at = `${mob ? 390 : 1280} ${t}`;
     const p = await open(mob);
     await p.click(`#select-type-view .type-select-card[data-type="${t}"]`); await p.waitForTimeout(500);
     await p.evaluate(() => document.querySelector('#ps-overlay .ps-go')?.click()); await p.waitForTimeout(500);
@@ -54,7 +52,7 @@ const LATER = { panel_many: ['fam'], rank_hb: ['miss'] };
     await p.fill('#creator-bulk-input', sample); await p.waitForTimeout(150);
     if (/slide_/.test(t)) await p.screenshot({ path: `${OUT}/${mob ? 390 : 1280}-${t}-2.png` });
     const say = await p.evaluate(() => document.querySelector('#creator-bulk-preview .bulk-n').innerText.replace(/\s+/g, ' '));
-    if (!/^\d+問$/.test(say) && !later.includes('miss')) ng(at, `見本を貼ると「${say}」`);
+    if (!/^\d+問$/.test(say)) ng(at, `見本を貼ると「${say}」`);
     await p.click('#creator-bulk-add-btn'); await p.waitForTimeout(700);
     if (/slide_/.test(t)) await p.screenshot({ path: `${OUT}/${mob ? 390 : 1280}-${t}-3.png` });
     const r = await p.evaluate(async (fam) => {
@@ -72,8 +70,8 @@ const LATER = { panel_many: ['fam'], rank_hb: ['miss'] };
       return out;
     }, fam);
     if (!r.n) ng(at, '見本を貼っても追加されない');
-    if (r.fam !== fam && !later.includes('fam')) ng(at, `空の時は ${fam} のセットを探すのに、問題は ${r.fam}`);
-    if (r.miss && !later.includes('miss')) ng(at, `見本の問題が未完成（${r.miss}）`);
+    if (r.fam !== fam) ng(at, `空の時は ${fam} のセットを探すのに、問題は ${r.fam}`);
+    if (r.miss) ng(at, `見本の問題が未完成（${r.miss}）`);
     [r.saved, r.edit].filter(Boolean).forEach(x => ng(at, x));
     const after = await tools(p);
     if (after !== TOOLS[t]) ng(at, `開き直した一覧のボタン「${after}」（「${TOOLS[t]}」のはず）`);

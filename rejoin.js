@@ -62,6 +62,8 @@ App.Rejoin = {
     PER_Q: ['lastAnswer', 'lastResult', 'pendingResult', 'pendingScore', 'buzzTime', 'buzzPressAt', 'answerTime', 'answerPressAt', 'answerHint', 'buzzBannedUntil',
         'winRank', 'lastGain', 'lastLoss', 'partialHits', 'multiHits', 'hbTries', 'hbLog', 'rpBet', 'rpStake', 'bet', 'wbDeadline', 'lastElapsedMs', 'lastCorrectRank',
         'autoJudged', 'pbPick', 'pbAnswer', 'ngPick', 'tpPick', 'ptsGift'],
+    // セットごとの値（ミス・連続正解・正解数・勝ち抜け）— 次のセットで数え直す（host_studio.js resetSurvival も同じ一覧）
+    PER_SET: ['survivalMisses', 'streak', 'periodCorrect', 'cleared', 'clearedRank'],
     _busy: {},
     _seen: null, // { code, players } — 前に見た参加者（抜けた人を見つける）
     _set: 0,     // 出題を始めるたびに変わる番号（次のセットの同じ番号の問題と取り違えない）
@@ -100,7 +102,10 @@ App.Rejoin = {
                 upd[`players/${pid}/uid`] = (req && req.uid) || null; // 今いる行の持ち主だけ替える
             } else {
                 const p = Object.assign({}, left || { name: req.name, isAlive: true, periodScore: 0, periodTime: 0 });
+                const setOf = (k) => String(k || '').split(':').slice(0, 2).join(':');
                 if (p.leftQ !== this.qKey()) this.PER_Q.forEach(k => { delete p[k]; });
+                // 抜けている間に次のセットへ進んでいたら、前のセットの勝ち抜け・ミスは持ち込まない（前は「勝ち抜け」のまま戻り、次のセットで答えられなかった）
+                if (setOf(p.leftQ) !== setOf(this.qKey())) this.PER_SET.forEach(k => { delete p[k]; });
                 delete p.leftQ;
                 if (req && req.uid) p.uid = req.uid; else delete p.uid;
                 upd[`players/${pid}`] = p;

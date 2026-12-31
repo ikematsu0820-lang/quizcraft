@@ -133,6 +133,9 @@ App.Studio = {
         let keepPlayers = false;
 
         this._reusedRoom = null;
+        // 1問の再生と、待つ画面を見ない試験（dev/fakefb.js）は人を集めない
+        const noJoin = !!(window.__isTrial || window.__qcSkipJoin);
+        this._ready = noJoin;
         if (App.State.reuseRoomId) {
             code = App.State.reuseRoomId;
             keepPlayers = true;
@@ -223,12 +226,48 @@ App.Studio = {
                 });
                 return Object.keys(upd).length ? window.db.ref(`rooms/${code}/players`).update(upd) : null;
             });
-            window.db.ref(`rooms/${code}`).update(roomData).then(resetPlayers).then(onRoomReady).catch(onRoomError);
+            // 準備画面まで進んだ部屋は、次のセットも準備画面から（部屋に残っている印から読むので、画面を開き直した後・別のタブでも同じ）
+            const room = window.db.ref(`rooms/${code}`);
+            Promise.all([room.child('status/ready').once('value'), room.child('players').once('value')]).then(([ready, players]) => {
+                this._ready = noJoin || this._readyWith(ready.val(), players.val());
+                roomData.status.ready = this._ready || null;
+                return room.update(roomData);
+            }).then(resetPlayers).then(onRoomReady).catch(onRoomError);
         } else {
             // New room, reset players
             roomData.players = {};
+            roomData.status.ready = this._ready || null;
             window.db.ref(`rooms/${code}`).set(roomData).then(onRoomReady).catch(onRoomError);
         }
+    },
+
+    // ---- 参加の画面 → 準備画面 → 第1問 ----（2027-01-01 持ち主「2つ目のセットでも横にQRコードが出て、読み込み直しだと思って出てしまう」「始まる前に準備画面を」）
+    //   モニターの始まる前の画面は2つ: 参加の画面（QR・部屋コード・参加者）と、準備画面（題名と「まもなく始まります」だけ。viewer.js の STANDBY）。
+    //   参加の画面は部屋を開けた時だけ。司会者が進行ボタン「準備画面を表示」で進め、その部屋では戻らない（次のセット・番組の途中のセットも準備画面から）。
+    //   どちらを出すかは _ready だけで決め、部屋の status.ready に書く（モニターはそれを見るだけ）。だれもいない部屋は、人を集めるので参加の画面から
+    _ready: false,
+    _readyWith: function (ready, players) { return !!ready && Object.values(players || {}).some(p => p && p.name); },
+    // 参加の画面の間は、進行ボタンを「準備画面を表示」にする。準備画面になっていれば false（呼んだ側がいつもの名前にする）
+    joinGate: function (btn) {
+        if (this._ready) return false;
+        btn.textContent = '準備画面を表示';
+        btn.disabled = false;
+        ['opacity', 'pointerEvents', 'cursor', 'filter'].forEach(k => { btn.style[k] = ''; });
+        btn.classList.remove('action-ready');
+        btn.classList.add('action-next');
+        btn.onclick = async () => {
+            if (!await this.zeroOk()) return;
+            this._ready = true;
+            if (this.inPreSetup) this.showPreQuizSetup(); else this.setStep(0);
+        };
+        this.syncMainButton();
+        return true;
+    },
+    // 参加者が0人の時だけ確かめる（1つの部屋で1回。お試し・テストは仮の参加者が後から入るので聞かない）
+    zeroOk: async function () {
+        if (this._zeroStartOk || window.__isTrial || window.__qcSkipZeroCheck || Object.keys(App.Data.players || {}).length || !window.App.Dialog) return true;
+        if (!await window.App.Dialog.confirm('', { title: '参加者0人', ok: '進める', cancel: '待つ' })) return false;
+        return this._zeroStartOk = true;
     },
 
     // Opens the monitor/viewer screen in a background tab the first time a
@@ -292,22 +331,7 @@ App.Studio = {
             const el = document.getElementById(id);
             if (el) {
                 el.textContent = code;
-                el.onclick = () => {
-                    const shareUrl = `${window.location.origin}${window.location.pathname}?room=${code}`;
-                    const shareText = `QuizCraftに参加してください！\n部屋コード: ${code}\nURL: ${shareUrl}`;
-
-                    if (navigator.share) {
-                        navigator.share({
-                            title: 'QuizCraft',
-                            text: shareText,
-                            url: shareUrl
-                        }).catch(() => {
-                            navigator.clipboard.writeText(code).then(() => App.Ui.showToast('部屋コードをコピーしました'));
-                        });
-                    } else {
-                        navigator.clipboard.writeText(code).then(() => App.Ui.showToast('部屋コードをコピーしました'));
-                    }
-                };
+                el.onclick = () => { if (App.HostLobby) App.HostLobby.openJoin(); }; // 出題の途中に来た人に見せる QR
             }
         });
 
@@ -905,10 +929,15 @@ App.Studio = {
             btnMain.classList.remove('hidden');
             btnMain.className = 'btn-block btn-large-action action-ready';
             btnMain.onclick = null;
-            btnMain.onclick = () => {
+            btnMain.onclick = async () => {
                 // 別タブで開いた時は、ボタンを押した瞬間（ブラウザが新しい
                 // タブを許可するタイミング）にモニターを開く
                 if (isHandoff) this.openMonitorTab();
+                // ここまでが参加の画面だったので、そのまま準備画面へ（別タブの時は、今モニターが開いたので参加の画面から）
+                else if (!this._ready) {
+                    if (!await this.zeroOk()) return;
+                    this._ready = true;
+                }
                 try { this.setupPeriod(0); } catch (e) { window.App.Dialog.alert("開始エラー: " + e.message); }
             };
             this.syncMainButton();
@@ -1236,12 +1265,16 @@ App.Studio = {
 
     setStep: function (stepId) {
         this._stepAt = Date.now(); // 段が変わった時刻 — 直後の2度押しを止める（syncMainButton・hc-judge）
-        // 参加者が0人のまま第1問を始めようとした時は、確かめてから（お試し・テストは仮の参加者が後から入るので聞かない）
+        // 参加者が0人のまま第1問を始めようとした時は、確かめてから
         if (stepId === 1 && (App.State.currentQIndex || 0) === 0 && !this._zeroStartOk && !window.__isTrial && !window.__qcSkipZeroCheck
             && Object.keys(App.Data.players || {}).length === 0 && window.App.Dialog) {
-            window.App.Dialog.confirm('参加者がまだいません。このまま第1問を始めますか？', { title: '参加者0人', ok: 'このまま始める', cancel: '待つ' })
-                .then(yes => { if (yes) { this._zeroStartOk = true; this.setStep(1); } });
+            this.zeroOk().then(yes => { if (yes) this.setStep(1); });
             return;
+        }
+        // 進行ボタンを通らずに始めた時も、この部屋の次のセットは準備画面から
+        if (stepId >= 1 && !this._ready && App.State.currentRoomId) {
+            this._ready = true;
+            window.db.ref(`rooms/${App.State.currentRoomId}/status`).update({ ready: true });
         }
         if (stepId <= 2) this._noteShownQ = null; // 解説を出した印も問題ごと
         if (stepId === 1 || stepId === 2) this._rpShownQ = null; // 順位予想の「下から1つずつ」の開いた数は問題ごと
@@ -1377,7 +1410,7 @@ App.Studio = {
 
                 // If it's Q1 with title, check if Title should be shown
                 if (App.State.currentQIndex === 0) {
-                    if (firstQ.isTitleHidden) {
+                    if (firstQ.isTitleHidden && this._ready) { // 題名を出さないセットも、参加の画面では止まる
                         titleBanner.classList.add('hidden');
                         this.setStep(1); // Skip Title, go to Q Number
                         return;
@@ -1406,7 +1439,8 @@ App.Studio = {
                 this.updateMonitorScaling();
                 this.updateNextPreview();
                 this.resetPlayerStatus();
-                window.db.ref(`rooms/${roomId}/status`).update(SC.st.title({ ...now, title: pTitle }));
+                window.db.ref(`rooms/${roomId}/status`).update(SC.st.title({ ...now, title: pTitle, ready: this._ready }));
+                this.joinGate(btnMain);
 
                 // ★ Turn/Solo Mode: Show order/challenger setup UI on Q1
                 if ((App.Data.currentConfig.mode === 'turn' || App.Data.currentConfig.mode === 'solo') && App.State.currentQIndex === 0) {
@@ -2439,7 +2473,7 @@ App.Studio = {
         if (currentCode) window.db.ref(`rooms/${currentCode}/players`).once('value', snap => {
             snap.forEach(p => { if (p.val()) p.ref.update({ lastAnswer: null, lastResult: null, buzzTime: null, answerTime: null, winRank: null, lastGain: null, lastLoss: null, partialHits: null, multiHits: null }); });
         });
-        if (currentCode) window.db.ref(`rooms/${currentCode}/status`).update({ step: 'standby', qIndex: 0, currentAnswerer: null, currentAnswererName: null, isBuzzActive: false, programTitle: '次のクイズを準備しています', switching: true, pb: null, ng: null, tp: null, timer: null, answerTimer: null }); // switching: 次のセットが届くまで、モニターは前のセットの題名・色で待たない（2026-12-25 朝）
+        if (currentCode) window.db.ref(`rooms/${currentCode}/status`).update({ step: 'standby', qIndex: 0, currentAnswerer: null, currentAnswererName: null, isBuzzActive: false, ready: this._readyWith(this._ready, App.Data.players) || null, programTitle: '次のクイズを準備しています', switching: true, pb: null, ng: null, tp: null, timer: null, answerTimer: null }); // switching: 次のセットが届くまで、モニターは前のセットの題名・色で待たない（2026-12-25 朝）
         // Reuse Room: Store ID and go to selection
         //   currentRoomId を空にして、次に「問題を出す」を開いた時に必ず出題の準備からやり直す
         //   （残っていると前の出題の画面のまま開き、陣取りの続きなどが始まっていた）
@@ -2589,7 +2623,7 @@ App.Studio = {
                 const v = p.val();
                 if (!v) return;
                 const upd = {};
-                ['survivalMisses', 'streak', 'periodCorrect', 'cleared', 'clearedRank'].forEach(k => { if (v[k]) upd[k] = null; });
+                App.Rejoin.PER_SET.forEach(k => { if (v[k]) upd[k] = null; });
                 if (Object.keys(upd).length) p.ref.update(upd);
             });
         });
@@ -5252,7 +5286,9 @@ App.Studio = {
         const title = document.getElementById('console-participants-title');
         if (!grid) return;
         // 部屋コードもここに（スマホは上の帯を1段にして、部屋の行をやめた 2026-12-28 持ち主「迷わないボタン」）
-        if (title) title.textContent = `参加者（${players.length}人）` + (App.State.currentRoomId ? `・部屋 ${App.State.currentRoomId}` : '');
+        //   出題の途中に来た人は、ここの QR から（モニターの QR は参加の画面だけ。待合室と同じ部品 — リハーサルは出さない）
+        if (title) title.textContent = `参加者（${players.length}人）`;
+        if (App.HostLobby) App.HostLobby.mountJoin(document.getElementById('console-participants-page'));
         const html = players.length ? players.map(p => {
             const answered = this._answered(p);
             const out = p.isAlive === false;
@@ -6473,7 +6509,7 @@ App.Studio = {
         if (roomId) {
             // qIndex … 前は0に戻り、見出しが前の問題のままに見えた。turnIndex は順番を決めるまで空
             const conf = App.Data.currentConfig || {};
-            window.db.ref(`rooms/${roomId}/status`).update({ ...App.Scenes.st.title({ i: App.State.currentQIndex || 0, conf, title: conf.periodTitle || '' }), turnIndex: null, isTurnMode: true });
+            window.db.ref(`rooms/${roomId}/status`).update({ ...App.Scenes.st.title({ i: App.State.currentQIndex || 0, conf, title: conf.periodTitle || '', ready: this._ready }), turnIndex: null, isTurnMode: true });
         }
 
         // Render player selection UI (disables btnMain until user confirms)
@@ -6493,6 +6529,8 @@ App.Studio = {
         if (this.turnSetupDismissed) return; // Don't show if already dismissed
         btnMain = btnMain || document.getElementById('btn-phase-main');
         if (!btnMain) return;
+        // 参加の画面の間は、まだ決めない（人がそろってから）
+        if (this.joinGate(btnMain)) { if (window.App.HostLobby && window.App.HostLobby.renderPlayers) window.App.HostLobby.renderPlayers(); return; }
         const solo = (App.Data.currentConfig || {}).mode === 'solo';
         const players = App.Data.players || {};
         const ids = Object.keys(players);

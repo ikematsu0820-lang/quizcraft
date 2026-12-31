@@ -173,7 +173,8 @@ const groups = {
       await run(p, 'folder-chain2', 'フォルダに入れる → 新しいフォルダの名前', QD, () => { [...document.querySelectorAll('.qd-add')].pop().click(); }, { cancel: click('.qd-cancel') }, { ...O, before: async (p) => { await p.evaluate(() => { window.App.Dashboard.pickFolder('k_s4'); }); await W(p, 600); } });
       await run(p, 'rename', '名前を変える（入力）', QD, () => { window.App.Dashboard.renameFolder('2026年年末クイズ›早押し'); }, { cancel: click('.qd-cancel'), out: 'out', esc: 'esc', ...D }, O);
       await run(p, 'rename-over', 'メニューの上に名前を変える', QD, () => { [...document.querySelectorAll('.im-row')].find(b => /名前を変える/.test(b.textContent)).click(); }, { cancel: click('.qd-cancel') }, { ...O, before: async (p) => { await p.evaluate(() => { document.getElementById('item-menu-modal')?.remove(); window.App.Dashboard.openItemMenu('k_s4', 'set'); }); await W(p, 700); }, after: forceQd });
-      await run(p, 'sort', '並び順', QD, () => { [...document.querySelectorAll('button')].find(b => /^並び順/.test(b.textContent.trim()) && b.offsetParent).click(); }, { out: 'out' }, O);
+      await run(p, 'list-menu', '一覧の「…」', IM, () => { document.querySelector('#sv-bar .sv-more').click(); }, { out: 'out', x: click('.im-close'), esc: 'esc', ...D }, O);
+      await run(p, 'sort', '「…」→ 並び順', QD, () => { document.querySelector('.im-row[data-f="sort"]').click(); }, { out: 'out' }, { ...O, before: async (p) => { await p.evaluate(() => { document.querySelector('#sv-bar .sv-more').click(); }); await W(p, 700); } });
       await run(p, 'pick-sets', '入れるセットを選ぶ', QD, () => { window.App.Dashboard.pickSets('2026年年末クイズ›決勝'); }, { cancel: click('.qd-cancel'), out: 'out', esc: 'esc' }, O);
       await run(p, 'number', 'リハーサルの人数', QD, () => { window.App.Dashboard.testItem('k_s4', 'set'); }, { cancel: click('.qd-cancel') }, O);
       if (mob) await run(p, 'numpad', '数字の盤', { box: '#np-ov .np-panel', bg: '#np-ov' }, async (p) => { const q = await p.locator('.qd-input').boundingBox(); await p.touchscreen.tap(q.x + q.width / 2, q.y + 20); }, { ok: click('.np-ok'), out: 'out', esc: 'esc', drag: 'drag' }, { ...O, force: () => document.querySelectorAll('#np-ov').forEach(x => x.remove()), before: async (p) => { await W(p, 500); if (!await p.$('.qd-input')) { await p.evaluate(() => { window.App.Dashboard.testItem('k_s4', 'set'); }); await W(p, 700); } } , after: forceQd });
@@ -370,7 +371,7 @@ const groups = {
       eq('残して閉じる', w, [await n('#pb-paste-modal'), await n('.sh-ov')], [0, 0]);
       // 選ぶだけの一覧: いまの物は1つだけ ✓。「（いま）」とは書かない
       await p.evaluate(() => window.App.Dashboard.openSavedItems()); await W(p, 1000);
-      await p.evaluate(() => { [...document.querySelectorAll('button')].find(b => /^並び順/.test(b.textContent.trim()) && b.offsetParent).click(); }); await W(p, 500);
+      await p.evaluate(() => { document.querySelector('#sv-bar .sv-more').click(); }); await W(p, 500); await p.evaluate(() => { document.querySelector('.im-row[data-f="sort"]').click(); }); await W(p, 500);
       eq('並び順', w, await p.evaluate(() => { const l = [...document.querySelectorAll('.qd-li')]; return [l.length > 2, l.filter(x => x.querySelector('svg')).length, l.some(x => /いま/.test(x.textContent)), l.every(x => getComputedStyle(x).textAlign === 'left')]; }), [true, 1, false, true]);
       // しまっている途中にもう一度開いても、1つだけ残る
       await p.keyboard.press('Escape'); await W(p, 60);

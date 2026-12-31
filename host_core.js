@@ -1215,21 +1215,8 @@ window.App.Dashboard = {
 
         // フォルダ — 一番上ではフォルダの行と、フォルダに入っていないセット。フォルダの中ではそのセットだけ
         const inFolder = this._folder || '';
-        this._folderHead(inFolder);
+        this._listHead(inFolder);
         let hasData = false;
-        // 一番上に「問題を作る」— メニューに戻らずに新しいセットを作りに行ける（2026-12-29 持ち主）
-        //   一覧の外（並び順・フォルダの帯より上）に1つだけ。同じ部屋で次のセットを選んでいる間は出さない
-        let mk = document.getElementById('dash-new-set');
-        if (!mk && listEl.parentNode) {
-            mk = document.createElement('button');
-            mk.type = 'button';
-            mk.id = 'dash-new-set';
-            mk.innerHTML = `${window.App.Icons.svg('pencil', 22)}<span class="df-name">問題を作る</span><span class="item-chev">${window.App.Icons.svg('chevron', 18)}</span>`;
-            // フォルダの中で押したら、作ったセットは保存した時にそのフォルダへ（Creator.save の newSetFolder 2026-12-29 持ち主）
-            mk.onclick = () => { const f = this._folder || null; document.getElementById('menu-btn-create')?.click(); window.App.State.newSetFolder = f; };
-            listEl.parentNode.prepend(mk);
-        }
-        if (mk) mk.hidden = !!window.App.State.reuseRoomId;
         {
             const counts = {};
             const badIn = {};
@@ -1261,9 +1248,7 @@ window.App.Dashboard = {
             }
         }
 
-        // 並び順（新しい順・古い順・名前順・形式順）— 選んだ物はこの端末に覚えておく
-        const shown = this.setsData.filter(item => (item.folder || '') === inFolder);
-        this._sortBar(shown.length);
+        const shown = this._here();
         const P = window.App.SetPick; // 何個か選んでいる間（set_pick.js）
         const picking = !!(P && P.on);
         const cmp = this._setCmp();
@@ -1377,72 +1362,86 @@ window.App.Dashboard = {
         if (!k) { try { k = localStorage.getItem('qc_set_sort'); } catch (e) { } }
         return this.SORTS.some(s => s[0] === k) ? k : 'new';
     },
-    // 一覧の上の右端に「並び順 新しい順」— タップで選ぶ（2セット以上ある時だけ）。その右に「選択」⇄「やめる」（set_pick.js）
-    _sortBar: function (count) {
-        let bar = document.getElementById('dash-sort');
-        if (!bar) {
-            bar = document.createElement('div');
-            bar.id = 'dash-sort';
-            document.getElementById('dash-set-list')?.before(bar);
-        }
-        const P = window.App.SetPick;
-        const picking = !!(P && P.on);
-        const canPick = picking || (!!P && count > 0 && !window.App.State.reuseRoomId); // 同じ部屋で次のセットを選んでいる間は出さない
-        bar.hidden = count < 2 && !canPick;
+    // 並び順（新しい順・古い順・名前順・形式順）を選ぶ — 選んだ物はこの端末に覚えておく
+    _sortName: function () { return this.SORTS.find(s => s[0] === this._sortKey())[1]; },
+    askSort: async function () {
         const key = this._sortKey();
-        const label = this.SORTS.find(s => s[0] === key)[1];
-        bar.innerHTML = `${picking ? '<span class="sp-n"></span>' : ''}<button type="button" class="ds-order"${count < 2 ? ' hidden' : ''}>並び順<b>${label}</b>${window.App.Icons.svg('chevron', 14)}</button>${canPick ? `<button type="button" class="sp-pick">${window.App.SetSend.pickWord(picking)}</button>` : ''}`;
-        if (canPick) bar.querySelector('.sp-pick').onclick = () => P.toggle();
-        bar.querySelector('.ds-order').onclick = async () => {
-            const v = await window.App.Dialog.choose('', [
-                ...this.SORTS.map(([value, l]) => ({ label: l, value, kind: value === key ? 'now' : 'plain' })),
-                { value: null, kind: 'cancel' }
-            ], { list: true, title: '並び順' });
-            if (!v) return;
-            this._sort = v;
-            try { localStorage.setItem('qc_set_sort', v); } catch (e) { }
-            this.runFilter();
-        };
+        const v = await window.App.Dialog.choose('', [
+            ...this.SORTS.map(([value, l]) => ({ label: l, value, kind: value === key ? 'now' : 'plain' })),
+            { value: null, kind: 'cancel' }
+        ], { list: true, title: '並び順' });
+        if (!v) return;
+        this._sort = v;
+        try { localStorage.setItem('qc_set_sort', v); } catch (e) { }
+        this.runFilter();
     },
+    // 今いる場所のすぐ下のセット（中のフォルダのセットは入れない）
+    _here: function () { return (this.setsData || []).filter(it => (it.folder || '') === (this._folder || '')); },
 
-    _folderHead: function (name) {
+    // 一覧の見出しと下の帯（2027-01-01 持ち主「案c」「問題を作成以外は…のなか」「セットを選択するときも位置は共通してる方が」）
+    //   見出し: ‹・題名・右上に「選択」⇄「やめる」— 場所はスマホの問題一覧（#cs-screen .cs-pickbtn）と同じ。試験 saved_top が測る
+    //   下の帯: 「問題を作る」と「…」。選んでいる間は同じ帯が「フォルダに入れる」（set_pick.js sync）
+    //   一番上でもフォルダの中でも同じ場所。ほかの操作を足す時は「…」の openListMenu へ（一覧の上に段を足さない）
+    _listHead: function (name) {
         const view = document.getElementById('saved-items-view');
         if (!view) return;
-        const h = view.querySelector('.view-header h3');
-        const back = view.querySelector('.view-header .header-back-btn');
-        if (h) h.textContent = this._leaf(name) || '保存したセット';
-        const up = this._parent(name);
-        if (back) {
-            back.textContent = name ? (this._leaf(up) || '保存したセット') : 'メニュー';
-            // フォルダの中では1つ上（上のフォルダか「保存したセット」）へ戻る（ほかの戻るの動き＝メニューへ、は止める）
-            back.onclick = name ? (e) => { e.stopImmediatePropagation(); this._folder = up || null; this.runFilter(); } : () => this.enter();
-        }
-        // 「＋ フォルダを作る」は見出しの右横（セットがある時だけ。フォルダの中なら、その中に作る）
-        let nf = document.getElementById('dash-new-folder');
+        const S = window.App.State, P = window.App.SetPick;
+        const picking = !!(P && P.on), reuse = !!S.reuseRoomId;
         const head = view.querySelector('.view-header');
-        if (!nf && head) {
-            nf = document.createElement('button');
-            nf.type = 'button';
-            nf.id = 'dash-new-folder';
-            nf.textContent = '＋ フォルダを作る';
-            nf.onclick = () => this.createFolder();
-            head.appendChild(nf);
+        const h = head.querySelector('h3'), back = head.querySelector('.header-back-btn');
+        if (picking) h.innerHTML = '<span class="sp-n"></span>'; // 選んだ数（set_pick.js sync）
+        else h.textContent = this._leaf(name) || '保存したセット';
+        const up = this._parent(name);
+        back.textContent = name ? (this._leaf(up) || '保存したセット') : 'メニュー';
+        // フォルダの中では1つ上（上のフォルダか「保存したセット」）へ戻る（ほかの戻るの動き＝メニューへ、は止める）
+        back.onclick = name ? (e) => { e.stopImmediatePropagation(); this._folder = up || null; this.runFilter(); } : () => this.enter();
+        let pick = head.querySelector('.sp-pick');
+        if (!pick) {
+            pick = document.createElement('button');
+            pick.type = 'button';
+            pick.className = 'sp-pick';
+            pick.onclick = () => window.App.SetPick.toggle();
+            head.appendChild(pick);
         }
-        if (nf) nf.hidden = !(this.setsData || []).length || !!(name && window.App.State.reuseRoomId);
-        let bar = document.getElementById('dash-folder-bar');
+        pick.textContent = window.App.SetSend.pickWord(picking);
+        pick.hidden = !picking && (!P || !this._here().length || reuse); // 同じ部屋で次のセットを選んでいる間は出さない
+
+        let bar = document.getElementById('sv-bar');
         if (!bar) {
             bar = document.createElement('div');
-            bar.id = 'dash-folder-bar';
-            document.getElementById('dash-set-list')?.before(bar);
+            bar.id = 'sv-bar';
+            view.appendChild(bar);
         }
-        // フォルダの中だけ: 名前を変える・移す・削除
-        // 同じ部屋で次のセットを選んでいる間は出さない（出題中にフォルダを変えることはない 2026-12-20 16時）
-        if (!name || window.App.State.reuseRoomId) { bar.hidden = true; return; }
-        bar.hidden = false;
-        bar.innerHTML = `<button type="button" data-f="rename">名前を変える</button><button type="button" data-f="move">フォルダを移す</button><button type="button" data-f="remove">フォルダを削除</button>`;
-        bar.querySelector('[data-f="rename"]').onclick = () => this.renameFolder(this._folder);
-        bar.querySelector('[data-f="move"]').onclick = () => this.moveFolder(this._folder);
-        bar.querySelector('[data-f="remove"]').onclick = () => this.removeFolder(this._folder);
+        bar.classList.remove('sp-0');
+        // 同じ部屋で次のセットを選んでいる間は、並び順だけ（作る・フォルダを変えることはない 2026-12-20 16時）
+        const canSort = this._here().length > 1;
+        bar.hidden = reuse && !canSort;
+        if (reuse) {
+            bar.innerHTML = `<button type="button" class="sv-sort">並び順<small>${this._sortName()}</small></button>`;
+            bar.querySelector('.sv-sort').onclick = () => this.askSort();
+            return;
+        }
+        bar.innerHTML = `<button type="button" class="sv-make">問題を作る</button>${(this.setsData || []).length ? `<button type="button" class="sv-more" aria-label="並び順・フォルダ">${window.App.Icons.svg('dots', 22)}</button>` : ''}`;
+        // フォルダの中で押したら、作ったセットは保存した時にそのフォルダへ（Creator.save の newSetFolder 2026-12-29 持ち主）
+        bar.querySelector('.sv-make').onclick = () => { const f = this._folder || null; document.getElementById('menu-btn-create')?.click(); S.newSetFolder = f; };
+        const more = bar.querySelector('.sv-more');
+        if (more) more.onclick = () => this.openListMenu();
+    },
+    // 「…」— 並びはここ1か所: 見る・足す／このフォルダを直す／消す
+    openListMenu: function () {
+        const f = this._folder || '';
+        const n = (this.setsData || []).filter(it => !f || this._under(it.folder || '', f)).length;
+        const acts = {
+            sort: () => this.askSort(), add: () => this.createFolder(),
+            rename: () => this.renameFolder(f), move: () => this.moveFolder(f), remove: () => this.removeFolder(f),
+        };
+        const row = (id, icon, name, o) => this._menuRow(icon, name, `data-f="${id}"`, o);
+        const ov = this._openMenu(this.esc(this._leaf(f) || '保存したセット'), `${n}セット`, [
+            [this._here().length > 1 && row('sort', 'list', '並び順', { note: this._sortName() }), row('add', 'plus', 'フォルダを作る')],
+            f ? [row('rename', 'type', '名前を変える'), row('move', 'folder', 'フォルダを移す')] : [],
+            f ? [row('remove', 'trash', 'フォルダを削除', { danger: true })] : [],
+        ]);
+        ov.querySelectorAll('[data-f]').forEach(b => { b.onclick = () => { window.App.Sheet.hide(ov); acts[b.dataset.f](); }; });
     },
     folderNames: function () {
         // 途中のフォルダ（中にフォルダだけがある物）も入れる。並びは親のすぐ下に子
@@ -1508,7 +1507,7 @@ window.App.Dashboard = {
         window.App.Ui.showToast(name ? `「${this._leaf(name)}」に入れました` : 'フォルダから出しました');
         return true;
     },
-    // 「＋ フォルダを作る」（フォルダの中で押したら、その中に）: 名前 → 入れるセットを選ぶ（空のフォルダは持てないので、1つ以上選ぶ）
+    // 「…」の「フォルダを作る」（フォルダの中で押したら、その中に）: 名前 → 入れるセットを選ぶ（空のフォルダは持てないので、1つ以上選ぶ）
     createFolder: async function () {
         const here = this._folder || '';
         const name = await this._askFolderName('新しいフォルダの名前');
@@ -1751,7 +1750,7 @@ window.App.Dashboard = {
         // 未完成の問題があるセットは、スタート・リハーサルを出さず「直す」だけ（前は押せてから止められた 2026-12-24 確認 9）
         const badN = isSet && window.App.QuizCheck ? window.App.QuizCheck.incompleteIn(data.questions || []).length : 0;
         // 行の並びはここ1か所: 遊ぶ／直す／しまう・渡す／消す。間は細い線（2027-01-01 持ち主 はい。試験 set_menu）
-        const row = (icon, name, act, o = {}) => `<button type="button" class="im-row${o.danger ? ' im-danger' : ''}" onclick="${act}">${I(icon)}<span>${name}</span>${o.note ? `<small class="im-note">${o.note}</small>` : ''}</button>`;
+        const row = (icon, name, act, o) => this._menuRow(icon, name, `onclick="${act}"`, o);
         const pub = isSet && window.App.PublicSets && !window.__isTrial;
         const groups = [
             badN ? [row('pencil', `未完成${badN}問を直す`, `${editAction}; ${close}`)]
@@ -1764,21 +1763,30 @@ window.App.Dashboard = {
                 pub && !data.isPublic && window.App.PublicSets.kindOk(data) && row('globe', '公開する', `${close}; window.App.PublicSets.publish('${key}').then(ok => ok && window.App.Dashboard.loadItems())`)],
             [row('trash', '削除する', `${delAction}; ${close}`, { danger: true })],
         ];
-        const html = `
-            <div id="item-menu-modal" class="im-ov">
+        this._openMenu(title, kind, groups, !sameRoom ? '' : badN ? `<button type="button" class="im-start" onclick="${editAction}; ${close}">${I('pencil')}<span>未完成${badN}問を直す</span></button>`
+            : `<button type="button" class="im-start" onclick="${startAction}; ${close}">${I('play')}<span>スタート</span></button>`);
+    },
+    // 下から出る操作のシートの形（セットのメニューと、一覧の「…」で同じ）。title は esc 済み、groups は行のまとまり（間は細い線）
+    _menuRow: function (icon, name, attr, o = {}) {
+        return `<button type="button" class="im-row${o.danger ? ' im-danger' : ''}" ${attr}>${window.App.Icons.svg(icon, 20)}<span>${name}</span>${o.note ? `<small class="im-note">${o.note}</small>` : ''}</button>`;
+    },
+    _openMenu: function (title, kind, groups, only) {
+        document.getElementById('item-menu-modal')?.remove();
+        const ov = document.createElement('div');
+        ov.id = 'item-menu-modal';
+        ov.className = 'im-ov';
+        ov.innerHTML = `
                 <div class="im-box" role="dialog" aria-label="${title}">
                     <div class="im-head">
                         <div class="im-title-wrap"><div class="im-title">${title}</div><div class="im-kind">${kind}</div></div>
-                        <button type="button" class="im-close" onclick="${close}" aria-label="閉じる">${window.App.Icons.svg('wrong', 18)}</button>
+                        <button type="button" class="im-close" aria-label="閉じる">${window.App.Icons.svg('wrong', 18)}</button>
                     </div>
-                    ${sameRoom ? (badN ? `<button type="button" class="im-start" onclick="${editAction}; ${close}">${I('pencil')}<span>未完成${badN}問を直す</span></button>`
-                        : `<button type="button" class="im-start" onclick="${startAction}; ${close}">${I('play')}<span>スタート</span></button>`) : `
-                    <div class="im-list">${groups.map(g => g.filter(Boolean)).filter(g => g.length).map(g => `<div class="im-group">${g.join('')}</div>`).join('')}</div>`}
-                </div>
-            </div>
-        `;
-        document.body.insertAdjacentHTML('beforeend', html);
-        window.App.Sheet.show(document.getElementById('item-menu-modal'));
+                    ${only || `<div class="im-list">${groups.map(g => g.filter(Boolean)).filter(g => g.length).map(g => `<div class="im-group">${g.join('')}</div>`).join('')}</div>`}
+                </div>`;
+        ov.querySelector('.im-close').onclick = () => window.App.Sheet.hide(ov);
+        document.body.appendChild(ov);
+        window.App.Sheet.show(ov);
+        return ov;
     },
 
     // Quick Start: セットを直接スタジオに送る

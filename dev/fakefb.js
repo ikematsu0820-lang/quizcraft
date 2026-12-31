@@ -2,6 +2,8 @@
 try { localStorage.setItem('qc_ps_seen', '1'); } catch (e) { /* noop */ }
 // 参加者0人で始める時の確認も出さない（試験は参加者を後から入れるため）
 window.__qcSkipZeroCheck = true;
+// 参加の画面を飛ばして準備画面から（多くの試験は「第1問 開始」から進める。飛ばさない確認は ready_screen・lobby_fit）
+window.__qcSkipJoin = true;
 // 試験はルール設定の画面から進めるものがあるので、確認用の環境では出す
 window.__qcShowRuleScreen = true;
 // メモリ上の Firebase（画面確認用）— on/once('value')・update・set・remove・push・transaction
