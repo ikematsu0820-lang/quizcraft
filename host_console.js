@@ -127,7 +127,7 @@ App.HostConsole = {
             // 「…」だけに出す物（2026-12-28 持ち主「迷わないボタン」）: メニューに戻る・この端末でモニターを見る（スマホ）・このボードを終える（パネル）
             [['hc-exit', 'メニューに戻る', () => document.getElementById('host-close-studio-btn-simple')?.click()],
              ['hc-mon-here', 'この端末でモニターを見る', () => document.querySelector('#unified-toggle-container [data-role="viewer"]')?.click()],
-             ['hc-pb-end', 'このパネルを終える', () => document.getElementById('console-btn-phase-main')?.onclick?.({ preventDefault() { } })]].forEach(([id, t, fn]) => {
+             ['hc-pb-end', 'このパネルを終える', () => this.S()?.pbEnd?.()]].forEach(([id, t, fn]) => {
                 const b = document.createElement('button');
                 b.type = 'button'; b.id = id; b.className = 'hc-back hc-menu-only hidden'; b.textContent = t; b.onclick = fn;
                 row.appendChild(b);
@@ -561,7 +561,7 @@ App.HostConsole = {
         const view = document.getElementById('host-control-view');
         const set = (id, on) => document.getElementById(id)?.classList.toggle('hidden', !on);
         const S = this.S();
-        if (view && !(S && S._pb)) view.classList.remove('pb-play');
+        if (view && !(S && S._pb)) view.classList.remove('pb-play', 'pb-open');
         // スマホは上の帯を1段にしたので、メニューに戻るは「…」の中（リハーサル・お試しは下の帯の「終える」）
         set('hc-exit', phone && !!this.room() && !window.__isTrial && !document.getElementById('test-nav') && !!document.getElementById('host-close-studio-btn-simple'));
         set('hc-mon-here', phone && !!document.querySelector('#unified-toggle-container [data-role="viewer"]'));

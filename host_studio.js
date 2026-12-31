@@ -568,6 +568,7 @@ App.Studio = {
     //   締め切ったあと・全員が答えたあと・（早押し以外で）だれかを判定したあとは早くない
     correctEarly: function () {
         if (this.currentStepId !== 2) return false;
+        if (this._pb) return true; // パネル: 選んだマスの正解を開ける時は、いつも2回押し
         const st = (window.App.HostConsole && window.App.HostConsole._status) || {};
         if (st.step === 'closed') return false;
         const mode = (App.Data.currentConfig || {}).mode;
