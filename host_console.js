@@ -143,6 +143,15 @@ App.HostConsole = {
                 more.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="19" cy="12" r="1.8" fill="currentColor"/></svg>';
                 tog.parentNode.insertBefore(more, tog.nextSibling);
                 more.onclick = () => this.openMore();
+                // 「？」— 今の問題の配点とルール（rule_card.js。2026-12-31 持ち主「配点何点だっけ？って瞬間多かった」）
+                const help = document.createElement('button');
+                help.type = 'button';
+                help.id = 'hc-help';
+                help.className = 'hc-more hidden';
+                help.setAttribute('aria-label', '配点とルール');
+                help.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8.6a4 4 0 1 1 5.6 3.7c-1.1.5-1.6 1.2-1.6 2.5"/><path d="M12 18.6v.1"/></svg>';
+                tog.parentNode.insertBefore(help, more);
+                help.onclick = () => window.App.RuleCard.open();
             }
             row.querySelector('#hc-mid').onclick = () => this.toggleMid();
             row.querySelector('#hc-place').onclick = () => this.togglePlace();
@@ -571,6 +580,9 @@ App.HostConsole = {
     updateMore: function () {
         const m = document.getElementById('hc-more');
         if (m) m.classList.toggle('hidden', !this.moreItems().length);
+        const h = document.getElementById('hc-help');
+        const L = window.App.HostLobby;
+        if (h) h.classList.toggle('hidden', !this.room() || !(window.App.Data.studioQuestions || []).length || !!(L && L.isBefore && L.isBefore()));
     },
     isPhone: function () { const st = this._status || {}; return st.playMode === 'phone' || !!st.playerMonitor; },
     updatePlace: function () {

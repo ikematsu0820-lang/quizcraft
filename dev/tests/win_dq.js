@@ -13,7 +13,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await ctx.route(/gstatic|googleapis\.com\/(?!css)|jsdelivr/, r => r.abort());
   await h.goto(APP); await h.waitForTimeout(800);
   const conf = { mode: 'buzz', gameType: 'winthrough', winTarget: 3, winBy: 'correct', winDqMisses: 2, buzzWrongPenalty: 'rest', buzzRestCount: 1 };
-  const desc = await h.evaluate((c) => window.App.RuleEngine.describe(c, [{ type: 'free_oral', q: 'Q', correct: 'A' }]).match(/[^。]*勝ち抜け[^。]*/)[0], conf);
+  const desc = await h.evaluate((c) => JSON.stringify(window.App.RuleCard.build(c, [{ type: 'free_oral', q: 'Q', correct: 'A' }]).rules), conf);
   // 数え方: 2問続けて✕で失格、勝ち抜けた人は数えない
   await h.evaluate((c) => { window.open = () => null; window.App.State.currentShowId = 'S'; window.App.Studio.quickStart({ title: 'T', config: c, questions: [{ type: 'free_oral', q: 'Q1', correct: 'A' }, { type: 'free_oral', q: 'Q2', correct: 'A' }] }); }, conf);
   await h.waitForTimeout(1200);
