@@ -1048,10 +1048,11 @@ function updateSpeedBadge(st, p) {
 function renderAnswerClock(st) {
     if (!(window.App && window.App.TimerView)) return;
     const on = ['question', 'answering', 'reveal_q'].includes(st.step) || (st.pb && !st.pb.finished); // パネルは段が進まないので、盤が動いている間（前は番の人のスマホに秒が出なかった）
-    const at = on && st.answerTimer && st.answerTimer.pid === myPlayerId ? st.answerTimer : null;
+    const pbox = document.querySelector('#player-panelboard:not(.hidden)'), turn = pbox && pbox.querySelector('.pbp-status.mine');
+    const at = on && (!pbox || turn || pbox.querySelector('.pbp-buzz.pl-lit')) && st.answerTimer && st.answerTimer.pid === myPlayerId ? st.answerTimer : null; // パネルで番が終わったら、残りの秒も消す
     const tdisp = document.getElementById('answer-timer-disp');
     const band = at && tdisp && tdisp.classList.contains('pl-clock-wrap') && !tdisp.classList.contains('hidden') ? tdisp : null;
-    const home = band || document.querySelector('#player-panelboard:not(.hidden) .pbp-status.mine') || document.getElementById('player-game-view');
+    const home = band || turn || document.getElementById('player-game-view');
     document.querySelectorAll('#player-game-view .tv-answer-chip').forEach(c => { if (c.parentElement !== home) { if (c._iv) clearInterval(c._iv); c.remove(); } });
     window.App.TimerView.answerChip(home, at, at && at.personal ? '持ち時間' : 'あと', () => Date.now() + _serverTimeOffset);
 }
