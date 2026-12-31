@@ -27,7 +27,7 @@ App.Trial = {
         // 陣取りパネルは盤面ごとで1問 — セットの盤面全体で遊ぶ
         if (window.App.Territory && window.App.Territory.isOn(window.App.Data.currentConfig)) { this.openBoard(); return; }
         this._only = only || null;
-        let q = only || M.previewQuestion();
+        let q = window.App.PanelBoard.asSaved(only || M.previewQuestion()); // パネルは、書いていないマスを出さない本番の盤で
         // パネルの上の欄はタイトル（なくても遊べる）— 空欄なら仮の名前で試す（前は「問題文を入れてから」と出て、どこか分からなかった）
         if (q && (q.panel || q.panelStyle === 'board') && !q.q) q = Object.assign({}, q, { q: 'パネル' });
         if (!q || !q.q) { window.App.Dialog.alert('問題文を入れてから試せます。'); return; }

@@ -90,7 +90,7 @@ App.SetMerge = {
     },
     targetRoom: function (t) {
         const PB = window.App.PanelBoard, QC = window.App.QaCells, ps = this.targetPanels(t);
-        if (t.kind !== 'board') return QC.room(ps, PB.boardSize(null, null, t.i !== null ? window.App.Data.createdQuestions[t.i] : null));
+        if (t.kind !== 'board') return QC.room(ps, PB.boardSize(null, null, t.i !== null && !t.open ? window.App.Data.createdQuestions[t.i] : null));
         // 保存した盤は空欄が抜けているので、開いた時と同じ形で数える
         const n = (t.open || t.i === null ? ps : PB.alignRows(PB.genresFrom(ps)).flatMap(g => g.items)).filter(p => QC.empty(p)).length;
         return { blank: n, max: n };
