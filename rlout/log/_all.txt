@@ -1,0 +1,8 @@
+exit 0 CASE=pc node dev/tests/rl_board.js
+exit 0 CASE=make node dev/tests/rl_board.js
+exit 0 CASE=same node dev/tests/rl_board.js
+exit 1 node dev/tests/rl_shape.js
+exit 0 node dev/tests/rank_rl.js
+exit 0 node dev/tests/rule_card.js
+exit 0 node dev/tests/hover_guard.js
+exit 0 node dev/tests/design_sizes.js
