@@ -53,11 +53,6 @@ const bad = [];
     await shot(p, `${t}-${w}-最初`);
     is(await p.evaluate(() => document.querySelectorAll('.pbg-addout').length), 0, T('盤の下の＋'));
     is(await p.evaluate(() => /自動/.test(document.querySelector('.pbg-size').textContent + [...document.querySelectorAll('.pbg-size input')].map(x => x.placeholder).join(''))), false, T('自動の字'));
-    // 形の絵
-    await p.evaluate(() => document.querySelector('.fp-now').click()); await p.waitForTimeout(500);
-    is(await p.evaluate(() => ['one', 'many'].map(f => { const g = document.querySelector(`.fp-box [data-f="${f}"] s`); return `${getComputedStyle(g).gridTemplateColumns.split(' ').length}/${g.children.length}`; })), ['5/10', '5/10'], T('形の絵'));
-    await shot(p, `${t}-${w}-形の絵`);
-    await p.keyboard.press('Escape'); await p.waitForTimeout(400);
     // どれを変えてもそろう
     await step(p, 'rows', 1); await same(p, [3, 5, 15], T('縦＋'));
     await step(p, 'rows', -1); await step(p, 'cols', -1); await same(p, [2, 4, 8], T('横−'));

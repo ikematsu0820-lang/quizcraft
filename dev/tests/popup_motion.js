@@ -379,7 +379,7 @@ const groups = {
       // 縦に並ぶシートのボタン: 金は1つ、もう一つの選択は灰色の塗り、やめるは文字だけ。枠は付けない
       await p.keyboard.press('Escape'); await W(p, 400);
       const look = (sel) => p.evaluate((sel) => [...document.querySelectorAll(sel)].map(e => { const c = getComputedStyle(e); return `${e.textContent.trim()}:${c.backgroundColor === 'rgb(38, 38, 45)' ? '灰' : /, 0\)$/.test(c.backgroundColor) ? '文字' : '金'}${c.boxShadow === 'none' && !parseFloat(c.borderTopWidth) ? '' : '・枠'}${/start|left/.test(c.textAlign) ? '・左' : ''}`; }), sel);
-      await p.evaluate(() => { window.App.ModeTabs.hasDraft = () => true; window.App.ModeTabs.guard('x', 'a', 'b', () => { }); }); await W(p, 500);
+      await p.evaluate(() => { window.App.Dialog.choose('', [{ label: '保存して切り替え', value: 'keep', kind: 'ok' }, { label: '消して切り替え', value: 'drop', kind: 'danger' }, { label: 'やめる', value: null, kind: 'cancel' }], { title: '書きかけの問題' }); }); await W(p, 500);
       eq('三つから選ぶ', w, await look('.qd-col .qd-btn'), ['保存して切り替え:金', '消して切り替え:灰', 'やめる:文字']);
       await p.keyboard.press('Escape'); await W(p, 400);
       // 選ぶだけの一覧の漏れ: 音の「…」・「フォルダから出す」は左揃え、出題するセットの今の物に ✓

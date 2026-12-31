@@ -17,7 +17,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await c.evaluate(() => { window.App.State.currentShowId = 'S'; window.App.Ui.showView(window.App.Ui.views.selectType); });
   await c.click('#select-type-view .type-select-card[data-type="slideshow"]'); await c.waitForTimeout(800);
   await c.click('#cs-screen .cs-dialbtn').catch(() => {}); await c.waitForTimeout(500);
-  const tabs = (await FP.list(c)).join('/');
+  const tabs = await c.evaluate(() => document.querySelector('.fp-now').textContent);
   await FP.swap(c, 'choice', 400);
   const hint = await c.evaluate(() => window.App.Creator.currentType);
   await c.evaluate(() => [...document.querySelectorAll('button')].find(b => b.textContent.trim() === '問題作成')?.click()); await c.waitForTimeout(600);

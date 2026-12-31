@@ -113,8 +113,8 @@ const make = async (b, w, h) => {
   eq(n('5頭にした'), await t(() => [...document.querySelectorAll('.rp-tk.on input')].map(i => i.value).join()), '4,30');
   // 7. ほかの形に替えると縦×横に戻り、欄は4つから。競馬に戻すと8頭
   await t(() => { App.Creator.resetForm(); }); await wait(300);
-  eq(n('ヒット＆ブロー'), await t(() => { App.RankPick.changeMode(App.Creator, 'hb'); return [!!document.getElementById('rp-heads'), !!document.getElementById('ig-rows'), T.rows()]; }), [false, true, 4]);
-  eq(n('競馬に戻す'), await t(() => { App.RankPick.changeMode(App.Creator, 'bet'); return [T.heads(), T.rows(), !!document.getElementById('ig-rows')]; }), [8, 8, false]);
+  eq(n('ヒット＆ブロー'), await t(() => { App.RankPick.start('hb'); return [!!document.getElementById('rp-heads'), !!document.getElementById('ig-rows'), T.rows()]; }), [false, true, 4]);
+  eq(n('競馬に戻す'), await t(() => { App.RankPick.start('bet'); return [T.heads(), T.rows(), !!document.getElementById('ig-rows')]; }), [8, 8, false]);
   // 書いている途中で書く欄を描き直しても、空の馬の数は変わらない
   eq(n('描き直し'), await t(() => { T.step(1); T.step(1); T.write(0, 'x'); const C = App.Creator; C.renderForm('sort', C._readFormDataForPreview()); return [T.heads(), T.rows()]; }), [10, 10]);
   // 一番下まで動かせば、丸い「…」が下の物に重ならない

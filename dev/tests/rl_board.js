@@ -226,13 +226,11 @@ const Q = { type: 'sort', rp: 'rl', q: '夏の言葉といえば？', c: [], rlB
       const mini = await p.evaluate(() => { const f = document.querySelector('#cp-thumb iframe'); try { return [...f.contentDocument.querySelectorAll('.rlb-stage .rlb-c')].map(e => e.textContent.trim()).join('/'); } catch (e) { return 'なし'; } });
       ng(mini === '金/災/震', `小さなモニター ${mini}`);
       await p.screenshot({ path: `${OUT}/rl-board-pc.png` });
-      // 競馬に替えて戻しても、書いた盤は残る
-      await p.evaluate(() => App.RankPick.changeMode(App.Creator, 'bet')); await p.waitForTimeout(300);
-      ng(await p.evaluate(() => !!document.getElementById('creator-choices-list').offsetParent && !App.Creator._readFormDataForPreview().rlBoard), '競馬に替えた時の候補の一覧');
-      await p.evaluate(() => App.RankPick.changeMode(App.Creator, 'rl')); await p.waitForTimeout(300);
-      ng((await p.evaluate(() => App.Creator._readFormDataForPreview().correct)) === '0:0,1:1', '戻すと盤が消える');
       // デザインに、盤で使わない「候補」の色や並べ方を出さない
       ng(await p.evaluate(() => !App.Design._hasChoicesObject()), 'デザインに候補の欄');
+      // 競馬で始め直すと、盤は無く候補の一覧（形は「新しいセット」で選ぶだけ。書く画面では替えられない 2026-12-31 持ち主）
+      await p.evaluate(() => App.RankPick.start('bet')); await p.waitForTimeout(300);
+      ng(await p.evaluate(() => !!document.getElementById('creator-choices-list').offsetParent && !App.Creator._readFormDataForPreview().rlBoard), '競馬の候補の一覧');
       await p.context().close();
     },
   };

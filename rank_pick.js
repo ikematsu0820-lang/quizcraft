@@ -621,41 +621,9 @@ App.RankPick = {
         }
         return n ? `候補（当たり: 上位${n}位）` : '候補（当たり）';
     },
-    // 予想の形の名前（書く画面の上、Q1 の右）。押すと絵のシートで替える（form_pick.js 2026-12-31 持ち主「全部はい」— 前は書く画面の上に3つの切り替え）
-    modePic: function (k) {
-        const u = (n, c) => Array.from({ length: n }, (_, i) => `<u${c && c[i] ? ` class="${c[i]}"` : ''}></u>`).join('');
-        return `<i class="pb-pic pb-pic-${k}" aria-hidden="true">${k === 'rl' ? '<svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="20"/><circle cx="28" cy="28" r="20" pathLength="12"/></svg>' : `<s>${k === 'bet' ? u(3) : u(8, ['h', 'b', '', '', 'h', 'h', 'b', ''])}</s>`}</i>`;
-    },
+    // 予想の形の名前（書く画面の上、Q1 の右。形は形式選びで選ぶ form_pick.js 2026-12-31 持ち主）
     head: function (C) {
-        if (!C.rankPick) return;
-        const cur = this.MODES.some(m => m[0] === C.rankPick) ? C.rankPick : 'bet';
-        window.App.FormPick.head(this.MODES.find(m => m[0] === cur)[1], async () => {
-            const to = await window.App.FormPick.choose('予想の形', this.MODES.map(([k, t]) => [k, t, this.modePic(k)]), cur);
-            if (to && to !== cur) this.changeMode(C, to);
-        });
-    },
-    // 書く欄の形は3つとも同じなので、描き直さずに印だけ変える
-    //   （前は書く画面を描き直していて、切り替えるたびに欄が縮んでから伸びていた — 2026-12-14 持ち主の指摘）
-    changeMode: function (C, to) {
-        C.rankPick = to;
-        if (to === 'bet' && !(C.rankBets || []).length) C.rankBets = ['tri'];
-        this.rlHide(to === 'rl');
-        const CI = window.App.CreatorInput;
-        if (CI && CI.plainEditor) try { CI.plainEditor(); } catch (e) { /* noop */ }
-        this.fitRows(C);
-        if (window.App.ItemGrid) window.App.ItemGrid.mount(C); // 競馬は頭数、ほかは縦×横
-        this.renderBetPick(C, document.getElementById('rank-bet-pick'));
-        this.placeBets(C);
-        if (CI && CI.sectionLabels) CI.sectionLabels();
-        if (C.renderRulesSection) C.renderRulesSection(); // ヒット＆ブローの設定欄もすぐ出す（F3）
-        this.head(C);
-    },
-    // まだ何も書いていない時は、欄の数をその形の最初の数に（競馬は8頭、ほかは4つ）
-    fitRows: function (C) {
-        const list = document.getElementById('creator-choices-list'), rows = this.rowEls(), n = this.firstRows(C);
-        if (!list || rows.some(r => this.named(C, r))) return;
-        rows.slice(n).forEach(r => r.remove());
-        for (let i = rows.length; i < n; i++) C.addSortInput(list, i);
+        if (C.rankPick) window.App.FormPick.head((this.MODES.find(m => m[0] === C.rankPick) || this.MODES[0])[1]);
     },
     // 置き場所: 競馬の券種は馬の欄の下（2026-12-31 持ち主「上の部分が重すぎるから、下に」）。ルーレットの盤は問題文の下、前の盤（段の表）は問題文の上（PCは見本の枠の上）
     //   スマホの「解説を追加・順番をリセット」の行は後から足されるので、creator_mobile.js sectionLabels からも呼ぶ

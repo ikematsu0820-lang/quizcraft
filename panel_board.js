@@ -401,7 +401,7 @@ App.PanelBoard = {
     //   1対1: マスごとに A（任意）・問題文・正解。表に出すもの（セットごと）は なし／A／問題文。ジャンル×点の盤は1対1の並べ方
     //   1対多: 1つの問題文に、マスごとの正解（多答・ランキング）。A はマスの表の字（任意）。いつもマス目（前の「一覧」はやめた）
     //   ビンゴ（1列ボーナス）・オセロ（はさみ）はどちらにもルールの「盤のルール」で付け外し
-    //   1対1 ⇄ 1対多 はいつでも（A・正解はそのまま、問題文は行に持っておく）。ジャンル×点との行き来は中身の形が違うので、まだ盤面を保存していない時だけ
+    //   1対1 ⇄ 1対多 はの選び直しは書く画面に無い（2026-12-31 持ち主）
     styleNow: function () {
         return this.board ? 'board' : 'territory';
     },
@@ -413,35 +413,12 @@ App.PanelBoard = {
     frontNow: function () {
         return ['none', 'a', 'q'].includes(this.front) ? this.front : 'a';
     },
-    // 形の小さな絵（モニターでの見え方）: none・a・q＝1対1の表、board＝ジャンル×点、many＝1対多（開いた所は明るく）
-    formPic: function (k) {
-        const F = this.FIRST, own = k !== 'board', n = own ? F.cols * F.rows : 9;
-        return `<i class="pb-pic pb-pic-${k}" aria-hidden="true"><b></b><s${own ? ` style="--pv-cols:${F.cols}"` : ''}>${Array.from({ length: n }, (_, i) => `<u${k === 'many' && [1, 3, 8].includes(i) ? ' class="o"' : ''}></u>`).join('')}</s></i>`;
-    },
-    // パネルの形。形式選びで選んで始め（start）、書く画面には切り替えを並べない — 上の形の名前を押して替える（2026-12-31 持ち主「パネルから問題作成に行く時、一対多か一対一かのどっちか選ばせる」）
+    // パネルの形。形式選びで選んで始め（start）、書く画面では上に名前だけ（2026-12-31 持ち主「パネルから問題作成に行く時、一対多か一対一かのどっちか選ばせる」）
     FORMS: [['one', '1対1'], ['board', 'ジャンル×点'], ['many', '多答']],
     formKey: function () { return this.board ? 'board' : this.formNow(); },
     formName: function (k) { return (this.FORMS.find(f => f[0] === (k || this.formKey())) || [])[1] || ''; },
-    // まだ盤面を1つも保存していないか（ジャンル×点は中身の形が違うので、保存した後は行き来できない）
-    freshSet: function (C) { return !(window.App.Data.createdQuestions || []).length && C.editingIndex === null; },
-    pickForm: function (keys, cur) {
-        return window.App.FormPick.choose('パネルの形', this.FORMS.filter(f => keys.includes(f[0])).map(([k, t]) => [k, t, this.formPic(k === 'one' ? 'a' : k)]), cur);
-    },
-    // 書く画面の上の形の名前を押した時
-    changeForm: async function (C) {
-        const cur = this.formKey();
-        const to = await this.pickForm(this.freshSet(C) ? ['one', 'board', 'many'] : ['one', 'many'], cur);
-        if (!to || to === cur) return;
-        const MT = window.App.ModeTabs;
-        // ジャンル×点との行き来は、書きかけがあれば確かめてから（mode_tabs.js）。1対1 ⇄ 1対多は中身がそのまま残る
-        const swap = (st, then) => { const go = () => { this.setStyle(C, st); if (then) then(); }; if (MT) MT.guard('panel', this.styleNow(), st, go); else go(); };
-        if (to === 'board') swap('board');
-        else if (this.board) swap('territory', () => { if (to !== this.formNow()) this.setForm(C, to); });
-        else this.setForm(C, to);
-    },
-    renderStyleTabs: function (C) {
-        const can = !this.board || this.freshSet(C);
-        window.App.FormPick.head(this.formName(), can ? () => this.changeForm(C) : null);
+    renderStyleTabs: function () {
+        window.App.FormPick.head(this.formName());
     },
     // まとめ作成（1行目に問題、次の行から答え）は1対多の書き方なので、1対1だけのセットでは出さない。
     // ルーレットは盤の「まとめて貼り付け」で書く（roulette_edit.js）
