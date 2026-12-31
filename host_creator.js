@@ -2609,7 +2609,8 @@ window.App.Creator = {
         const list = MS.scenes(src, src.at), key = JSON.stringify(list.map(x => [x.k, x.t]));
         if (box._key !== key) {
             box._key = key;
-            box.innerHTML = list.map(x => `<button type="button" data-preview-slide="${x.k}" style="padding:3px 8px; font-size:var(--fs-sm); font-weight:400; border:none; cursor:pointer;">${x.t}</button>`).join('');
+            box.classList.toggle('many', list.length > 5); // 項目の多い形式（競馬・ジャンル×点）は詰めて2段に収める
+            box.innerHTML = list.map(x => `<button type="button" data-preview-slide="${x.k}" style="padding:3px var(--slide-pad, 8px); font-size:var(--fs-sm); font-weight:400; border:none; cursor:pointer;">${x.t}</button>`).join('');
         }
         document.querySelectorAll('#creator-preview-slide-tabs [data-preview-slide]').forEach(btn => {
             const on = btn.dataset.previewSlide === this.previewSlide;
