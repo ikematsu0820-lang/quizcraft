@@ -1090,6 +1090,7 @@ window.App.Dashboard = {
         else if (setData.config && setData.config.gameType === 'territory') meta.countLabel = `${questions.length}マス`;
         if (typeof setData.createdAt === 'number') meta.createdAt = setData.createdAt;
         if (setData.folder) meta.folder = setData.folder; // 入っているフォルダ（保存したセットの一覧）
+        if (meta.format === 'パネル' && window.App.QaCells) meta.panel = window.App.QaCells.formOf(questions); // 盤の形 — 一問一答の問題を入れられるか（qa_cells.js）
         meta.bad = window.App.QuizCheck.incompleteIn(questions).length; // 未完成の問題の数（一覧で知らせる）
         return meta;
     },

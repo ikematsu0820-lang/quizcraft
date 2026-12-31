@@ -97,13 +97,18 @@ App.SetPick = {
     },
 
     // 写す先を選ぶ（問題を1問ずつ送る時と同じ画面）
-    openDest: function () {
+    openDest: async function () {
         const M = this.M(), D = this.D();
         const sets = this.sets();
         const { fam } = this.judge(sets);
         if (!fam) return;
-        const list = (D.setsData || []).filter(it => !this.keys.includes(it.key) && M.accepts(fam, it))
+        // 前のパネルのセットは、盤の形を読んでから（一問一答を入れられるか）
+        if (fam === 'free') await M.readForms(window.App.State.currentShowId, Object.fromEntries((D.setsData || []).map(it => [it.key, it])));
+        if (!this.on || document.querySelector('#sm-overlay:not(.sh-out)')) return;
+        const list = (D.setsData || []).filter(it => !this.keys.includes(it.key) && M.canSend(fam, it))
             .map(it => [it.key, it]).sort((a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0));
+        let src = null;
+        const picked = () => (src = src || this.read(sets.map(it => it.key)).then(ss => ss.flatMap(s => this.qsOf(s)))); // 入らない数・写らない物を出す時だけ読む
         const ov = M.overlay(`<span class="ps-format">${this.label(sets)}</span>別のセットへ`, '');
         ov.classList.add('ss-overlay');
         this._dest = null;
@@ -114,7 +119,7 @@ App.SetPick = {
             selected: () => this._dest,
             onPick: (key) => pick(key),
             top: `<button type="button" class="sp-new">${window.App.Icons.svg('plus', 18)}<span>新しいセット</span></button>`,
-            foot: '<div class="sm-foot ss-foot sp-wait"><button type="button" class="sm-go ss-go">コピー</button></div>',
+            foot: '<div class="sm-foot ss-foot sp-wait"><p class="ss-note" hidden></p><button type="button" class="sm-go ss-go">コピー</button></div>',
         });
         const foot = body.querySelector('.ss-foot'), go = body.querySelector('.ss-go'), nw = body.querySelector('.sp-new');
         const pick = (key) => {
@@ -126,6 +131,10 @@ App.SetPick = {
             const it = list.find(([k]) => k === key);
             go.textContent = it ? `${it[1].title || '名前なし'}にコピー` : '新しいセットにコピー';
             body.querySelector('.sm-set.on')?.scrollIntoView({ block: 'nearest' });
+            const old = body.querySelector('.ss-note'), note = old.cloneNode(false); // 前に選んだ先の分があとから届いても出さない
+            note.hidden = true;
+            old.replaceWith(note);
+            window.App.SetSend.cellNote(note, it, picked);
         };
         nw.onclick = () => pick('new');
         go.onclick = async () => {
@@ -137,6 +146,23 @@ App.SetPick = {
             }
             this.copy(sets.map(it => it.key), fam, this._dest, title, go, ov);
         };
+    },
+
+    // 選んだセットの中身（写真の参照 @img:N は元のセットの番号なので、写真そのものに戻してから渡す — 写す先で違う写真になっていた 2026-12-31）
+    read: function (keys) {
+        const showId = window.App.State.currentShowId;
+        return Promise.all(keys.map(k => window.db.ref(`saved_sets/${showId}/${k}`).once('value').then(s => s.val())));
+    },
+    qsOf: function (s) {
+        const qs = (Array.isArray(s.questions) ? s.questions : Object.values(s.questions || {})).filter(Boolean);
+        return window.App.SetImages ? window.App.SetImages.unpack(qs, s.images) : qs;
+    },
+    // 保存先と同じ形（順番・空の値は数えない）で比べる
+    canon: function (v) {
+        if (!v || typeof v !== 'object') return v;
+        const o = {};
+        Object.keys(v).sort().forEach(k => { const x = this.canon(v[k]); if (x !== undefined && x !== null && !(typeof x === 'object' && !Object.keys(x).length)) o[k] = x; });
+        return o;
     },
 
     // まとめてコピー。選んだセットは読むだけ
@@ -163,13 +189,13 @@ App.SetPick = {
             if (go) { go.disabled = false; go.textContent = label; }
         };
         try {
-            const src = await Promise.all(keys.map(k => get(`saved_sets/${showId}/${k}`)));
+            const src = await this.read(keys);
             const isNew = dest === 'new';
             const item0 = isNew ? null : await get(`saved_sets/${showId}/${dest}`);
             if (!alive() || ended) return;
             if (src.some(s => !s) || (!isNew && !item0)) { toast('セットが見つかりません'); D.loadItems(); return; }
             const qsOf = (s) => (Array.isArray(s.questions) ? s.questions : Object.values(s.questions || {})).filter(Boolean);
-            const picked = src.flatMap(qsOf);
+            const picked = src.flatMap(s => this.qsOf(s || {}));
             const wrong = src.find(s => qsOf(s).some(q => M.family(q) !== fam));
             if (!picked.length || wrong) { toast(wrong ? `「${wrong.title || '名前なし'}」は形式が違うので写せません` : '0問'); return; }
 
@@ -191,10 +217,11 @@ App.SetPick = {
             } else {
                 plan = S.plan(item0, picked, fam);
                 if (plan.wrong) { toast(`形式が違うので写せません（${plan.wrong}）`); return; }
-                plan.at.forEach((i, n) => { up[`${at}/questions/${i}`] = plan.added[n]; });
+                if (!plan.put) { toast('空きのマスがありません'); return; }
+                Object.keys(plan.up).forEach(p => { up[`${at}/${p}`] = plan.up[p]; });
                 up[`${at}/updatedAt`] = firebase.database.ServerValue.TIMESTAMP;
-                const m = D.buildSetMeta(Object.assign({}, item0, { questions: plan.have.concat(plan.added) }));
-                ['qCount', 'bad', 'size', 'countLabel', 'format', 'typeCat'].forEach(k => { if (m[k] !== undefined) up[`${metaAt}/${k}`] = m[k]; });
+                const m = D.buildSetMeta(Object.assign({}, item0, { questions: plan.all }));
+                ['qCount', 'bad', 'size', 'countLabel', 'format', 'typeCat', 'panel'].forEach(k => { if (m[k] !== undefined) up[`${metaAt}/${k}`] = m[k]; });
             }
             if (D.dataSize(up) > this.MAX) { toast(`${D.formatSize(D.dataSize(up))}は大きすぎて一度に写せません`); return; }
             // つながっていない時は送らない（あとでつながった時に、知らないうちに写るのを防ぐ）
@@ -203,12 +230,12 @@ App.SetPick = {
             clearInterval(shut); // ここから先は、閉じても最後まで写す
             await window.db.ref().update(up);
             if (!isNew) M.remember('qc_send_recent', key);
-            const n = plan.added.length;
+            const n = plan.put;
             if (ov && ov.isConnected) M.close();
             this._dest = null; // しまう動きの間に続けて押しても、もう一度写さない
             this.reset();
             D.loadItems();
-            D._undoBar(`${n}問をコピー`, () => this.undo(at, metaAt, isNew, plan, item0, oldMeta).catch(e => { console.error('set_pick undo', e); toast(`元に戻せませんでした（${(e && (e.code || e.message)) || e}）`); }));
+            D._undoBar(`${n}問をコピー${plan.left.length ? `・残り${plan.left.length}問` : ''}`, () => this.undo(at, metaAt, isNew, plan, item0, oldMeta).catch(e => { console.error('set_pick undo', e); toast(`元に戻せませんでした（${(e && (e.code || e.message)) || e}）`); }));
         } catch (e) {
             console.error('set_pick', e);
             if (alive()) toast(`コピーできませんでした（${(e && (e.code || e.message)) || e}）`);
@@ -221,16 +248,15 @@ App.SetPick = {
     undo: async function (at, metaAt, isNew, plan, item0, oldMeta) {
         const D = this.D();
         const now = (await window.db.ref(`${at}/questions`).once('value')).val() || {};
-        const idx = isNew ? plan.added.map((_, i) => i) : plan.at;
-        const total = Object.values(now).filter(Boolean).length;
-        if (total !== (isNew ? 0 : plan.have.length) + idx.length || idx.some(i => !now[i] || now[i].q !== plan.added[idx.indexOf(i)].q)) {
+        const flat = (qs) => JSON.stringify(this.canon(Object.values(qs).filter(Boolean)));
+        if (flat(now) !== flat(isNew ? plan.added : plan.all)) {
             window.App.Ui.showToast('あとから直したセットなので、そのままにしました');
             return;
         }
         const up = {};
         if (isNew) { up[at] = null; up[metaAt] = null; }
         else {
-            idx.forEach(i => { up[`${at}/questions/${i}`] = null; });
+            Object.keys(plan.back).forEach(p => { up[`${at}/${p}`] = plan.back[p]; });
             up[`${at}/updatedAt`] = item0.updatedAt === undefined ? null : item0.updatedAt;
             up[metaAt] = oldMeta;
         }
