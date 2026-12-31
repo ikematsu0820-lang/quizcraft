@@ -1,0 +1,14 @@
+name: audit-slide
+on: { push: { branches: [claude/audit-slide-webkit] } }
+permissions: { contents: read }
+jobs:
+  webkit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy: { fail-fast: false, matrix: { mode: [plain, iphone] } }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm install --no-save playwright@1.63.0 && npx playwright install --with-deps webkit
+      - run: MODE=${{ matrix.mode }} BROWSER=webkit PLAYWRIGHT=playwright node dev/tests/slide_hold.js | cut -c1-240
