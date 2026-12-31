@@ -29,7 +29,7 @@ const who = (p) => p.evaluate(() => { const S = App.Studio; return `${S._pb ? S.
     return ng.map(x => `NG ${W} ${name}: ${x}`);
   }))).flat();
   // リハーサルで解答者を見ている時の、下の帯の写し
-  const p = await host(b, 390, 844, { mode: 'turn' }, [SAY], { http: true });
+  const p = await host(b, 390, 844, { mode: 'turn' }, [SAY]);
   await p.evaluate(() => App._showTestNavBar(App.State.currentRoomId, 1));
   await goStep(p, 1); await p.waitForTimeout(500);
   await p.click('#test-nav [data-tab="player"]'); await p.waitForTimeout(900);
