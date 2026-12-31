@@ -74,16 +74,17 @@ App.MonitorStage = {
         const PB = App.PanelBoard;
         if (PB && PB.is(q)) {
             const board = PB.isBoard(q);
-            const first = q.panelQ && scene === 'question' ? q.panels.findIndex(p => !p.blank && PB.faceOf(q, p).pq) : -1;
+            const first = q.panelQ && scene === 'question' ? q.panels.findIndex(p => !p.blank && PB.faceOf(q, p).pq) : -1; // 空きは後ろに足すだけなので、番号は q.panels と同じ
             const line = parseInt(conf.panelLine !== undefined && conf.panelLine !== null ? conf.panelLine : q.panelLine) || 0;
+            const lay = PB.layout(q, conf, line);
             return { ...base, step: 'panelboard', pb: {
                 theme: q.q || '', seq: 0, sel: first >= 0 ? first : null, finished: open, revealAll: open,
                 selQ: first >= 0 ? PB.faceOf(q, q.panels[first]).pq : null,
                 board: board || null, say: (!board && q.panelSay) || null, panelQ: q.panelQ || null,
                 imgFront: (!board && conf.panelImgFront) || null,
                 selImg: first >= 0 && q.panels[first].img ? true : null,
-                lineCols: !board && (line || conf.panelFlip || PB.gridCols(q.design || {})) ? PB.lineCols(q.design || {}, q.panels.length) : null,
-                panels: q.panels.map(p => (p.blank ? { blank: true, r: 'closed' } : { label: PB.faceOf(q, p).label, pts: p.pts ?? null, r: null, answer: open ? p.answer : null })),
+                lineCols: lay.lineCols,
+                panels: lay.panels.map(p => (p.blank ? { blank: true, r: 'closed' } : { label: PB.faceOf(q, p).label, pts: p.pts ?? null, r: null, answer: open ? p.answer : null })),
             } };
         }
         if (q.type === 'numgame') {

@@ -760,6 +760,7 @@ App.CreatorMobile = {
         const barNew = document.getElementById('cm-bar-new');
         if (barNew) { barNew.textContent = boardSet ? '盤面を作る' : '問題作成'; barNew.classList.toggle('hidden', hasBoard); }
         document.getElementById('cm-bar-paste')?.classList.toggle('hidden', boardSet);
+        document.getElementById('cm-bar-merge')?.classList.toggle('hidden', !(window.App.SetMerge && window.App.SetMerge.usable())); // 1つの遊びのセットでは出さない（押しても断るだけだった）
         const count = document.getElementById('cm-count');
         if (count) count.textContent = this.formatLabel().count;
 
