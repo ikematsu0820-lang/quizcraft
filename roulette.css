@@ -8,14 +8,14 @@
 .rlb-parts { flex: 1 1 0; min-width: 0; display: flex; gap: var(--rlb-gap); }
 /* 並んだ倍率は、その段の横（--c）のうち --n マス分。すき間まで数えて、上下の段と縦の線をそろえる */
 .rlb-part { flex: none; width: calc((100% + var(--rlb-gap)) * var(--n) / var(--c) - var(--rlb-gap)); min-width: 0; display: flex; flex-direction: column; gap: var(--rlb-gap); }
-/* 遊ぶ盤: 書いていないマスは場所だけ空ける（まだ1つも書いていない盤は、白紙の形のまま見せる） */
-.rlb-c.is-gap { background: transparent; }
 .rlb-part.is-off { visibility: hidden; }
 .rlb-x { flex: none; width: var(--rlb-lw, 44px); display: grid; place-items: center; border-radius: 4px; background: var(--rlb-label); color: var(--rlb-gold); font-family: var(--pl-num, inherit); white-space: nowrap; }
 .rlb-part > .rlb-x { width: auto; min-height: var(--rlb-xh, 24px); }
 .rlb-cells { flex: 1 1 0; min-width: 0; display: grid; grid-template-columns: repeat(var(--c), minmax(0, 1fr)); grid-auto-rows: var(--rlb-h, 44px); gap: var(--rlb-gap); }
 .rlb-c { position: relative; min-width: 0; min-height: 0; margin: 0; padding: 0; box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; overflow: hidden; border: 0; border-radius: 4px; background: var(--rlb-black); color: inherit; font: inherit; font-weight: 500; text-align: center; }
 .rlb-c.is-r { background: var(--rlb-red); }
+/* 遊ぶ盤: 書いていないマスは場所だけ空ける（まだ1つも書いていない盤は、白紙の形のまま見せる）。赤のマスも空けるので、赤の後に書く */
+.rlb-c.is-gap { background: transparent; }
 .rlb-c > span { max-width: 100%; line-height: 1.2; word-break: break-all; }
 .rlb-c > span.is-one { max-width: none; white-space: nowrap; }
 
