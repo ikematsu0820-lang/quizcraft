@@ -1,0 +1,28 @@
+== note 1
+note fit all ok
+== scene 1
+num_group | タイトル・第○問・問題・解答・正解
+choice | タイトル・第○問・問題・解答・正解
+rank_hb | タイトル・第○問・問題・解答・正解
+scene match ok 3
+== note 2
+note fit all ok
+== scene 2
+num_group | タイトル・第○問・問題・解答・正解
+rank_hb | タイトル・第○問・問題・解答・正解
+choice | タイトル・第○問・問題・解答・正解
+scene match ok 3
+== note 3
+note fit all ok
+== scene 3
+num_group | タイトル・第○問・問題・解答・正解
+choice | タイトル・第○問・問題・解答・正解
+rank_hb | タイトル・第○問・問題・解答・正解
+scene match ok 3
+== note 4
+note fit all ok
+== scene 4
+num_group | タイトル・第○問・問題・解答・正解
+choice | タイトル・第○問・問題・解答・正解
+rank_hb | タイトル・第○問・問題・解答・正解
+scene match ok 3
