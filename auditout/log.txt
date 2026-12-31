@@ -1,0 +1,448 @@
+
+作る slideshow 1280: 選び  形 choice_single
+ルールの項目: 流れる間隔 / 正解 / その場の点 / 点の札
+入れた値: rp-uniform=10 rp-flow-sec=4 | 設定 {"mode":"normal","slideshow":true,"slideKind":"pick","flowSec":4,"uniformPts":10,"t":["on","per_q",10]}
+1問入れた: {"shuffleDefault":true,"dlg":"次の問題の選択肢 空で始める 同じ選択肢で始める","qs":[{"q":"日本でいちばん面積の大きい湖は？","c":["霞ヶ浦","琵琶湖","サロマ湖","猪苗代湖"],"correct":[1],"shuffle":false}],"next":["","","",""]}
+
+作る choice 1280: 選び 形式選択/一斉/順番/指名/一律/早い人ほど高得点/このルールで作成 形 choice_single
+ルールの項目: 解答権 / 解答回数 / 問題の時間 / 減点 / 配点 / 正解 / 一番乗り / 連続正解 / 全問正解 / その場の点 / 点の札 / 勝利条件 / 1位同点 / 答えの見せ方 / 解答者の画面
+入れた値: rp-t-secs=5 rp-uniform=5 rp-allcor=25 | 設定 {"mode":"normal","uniformPts":5,"allCorrectBonus":25,"t":["on","per_q",5]}
+1問入れた: {"shuffleDefault":true,"dlg":"次の問題の選択肢 空で始める 同じ選択肢で始める","qs":[{"q":"大阪府","c":["東京都より広い","東京都より狭い"],"correct":[1],"shuffle":false}],"next":["",""]}
+流れる4択の設定 {"mode":"normal","gameType":"score","answerAttempts":"single","buzzV":2,"buzzWrongAction":"next","buzzPenalty":"none","buzzPenaltyTime":3,"buzzRestCount":1,"buzzTime":0,"normalLimit":"unlimited","manualFlip":false,"passCount":10,"slotMin":1,"slotMax":10,"survivalLives":1,"turnOrder":"fixed","turnRotateMode":"per_q","soloStyle":"manual","soloTimeType":"per_q","soloTimeVal":0,"soloRecovery":0,"scoreType":"uniform","uniformPts":10,"rankPts":[10,5,3],"rankOtherPts":1,"firstComeCount":1,"firstComePts":10,"timeLimitEnabled":"on","timeLimitSeconds":10,"_oneOnOneSuggestedFor":"choice","slideshow":true,"slideKind":"pick","writeBy":null,"timerKind":"per_q","_playStyle":"slideshow","wrongDeduct":0,"buzzDeduct":0,"answerSec":0,"flowSec":4}
+択一の設定 {"mode":"normal","gameType":"score","answerAttempts":"single","buzzV":2,"buzzWrongAction":"next","buzzPenalty":"none","buzzPenaltyTime":3,"buzzRestCount":1,"buzzTime":0,"normalLimit":"unlimited","manualFlip":false,"passCount":10,"slotMin":1,"slotMax":10,"survivalLives":1,"turnOrder":"fixed","turnRotateMode":"per_q","soloStyle":"manual","soloTimeType":"per_q","soloTimeVal":0,"soloRecovery":0,"scoreType":"uniform","uniformPts":5,"rankPts":[10,5,3],"rankOtherPts":1,"firstComeCount":1,"firstComePts":10,"timeLimitEnabled":"on","timeLimitSeconds":5,"_oneOnOneSuggestedFor":"choice","_playStyle":"all_oral_end_same","timerKind":"per_q","allCorrectBonus":25}
+
+===== through-one 司会者あり {"mode":"normal","gameType":"score","answerAttempts":"single","buzzV":2,"buzzWrongAction":"next","buzzPenalty":"none","buzzPenaltyTime":3,"buzzRestCount":1,"buzzTime":0,"normalLimit":"unlimited","manualFlip":false,"passCount":10,"slotMin":1,"slotMax":10,"survivalLives":1,"turnOrder":"fixed","turnRotateMode":"per_q","soloStyle":"manual","soloTimeType":"per_q","soloTimeVal":0,"soloRecovery":0,"scoreType":"uniform","uniformPts":10,"rankPts":[10,5,3],"rankOtherPts":1,"firstComeCount":1,"firstComePts":10,"timeLimitEnabled":"on","timeLimitSeconds":10,"_oneOnOneSuggestedFor":"choice","slideshow":true,"slideKind":"pick","writeBy":null,"timerKind":"per_q","_playStyle":"slideshow","wrongDeduct":0,"buzzDeduct":0,"answerSec":0,"flowSec":4}
+参加 赤組,青組,緑組
+0.0s 場面: Q1 standby
+0.6s 流れ: 
+0.6s 点: 緑組 答null - 0点 / 赤組 答null - 0点 / 青組 答null - 0点
+0.6s 進行: 第1問 開始
+0.7s 赤組の押せる物: 
+0.7s 青組の押せる物: 
+0.7s 緑組の押せる物: 
+   0.7s 司会者「第1問 開始」
+0.8s 場面: Q1 reveal_q_num
+1.5s 進行: 問題を表示する
+4.1s 場面: Q1 reveal_q
+4.8s 流れ: 霞ヶ浦
+5.0s 進行: 解答オープン
+5.0s 赤組の押せる物: これ
+5.0s 青組の押せる物: これ
+5.0s 緑組の押せる物: これ
+8.1s 流れ: 琵琶湖
+   8.4s 赤組 「琵琶湖」で「これ」を押した
+8.6s 点: 緑組 答null - 0点 / 赤組 答1 - 0点 / 青組 答null - 0点
+8.6s 赤組の押せる物: 変更
+12.3s 流れ: サロマ湖
+16.1s 流れ: 猪苗代湖
+21.2s 場面: Q1 closed
+21.8s 流れ: 終了
+22.0s 赤組の押せる物: 
+22.0s 青組の押せる物: 
+22.0s 緑組の押せる物: 
+22.1s 場面: Q1 reveal_player
+22.9s 流れ: 
+22.9s 進行: 正解を表示
+25.3s 場面: Q1 reveal_correct
+26.0s 進行: 最終結果へ
+   26.0s 司会者「最終結果へ」
+26.2s 場面: Q1 final_ranking
+26.8s 点: 緑組 答null lose 0点 / 赤組 答1 win 10点 / 青組 答null lose 0点
+26.8s 進行: 2位を発表（2人）
+司会者が押した回数 2
+終わりの点の札 赤組|青組|緑組|+10|−10
+   止める→ 自動 停止中・再開
+   再開→ 自動で進行中・止める
+
+===== through 司会者あり {"mode":"normal","gameType":"score","answerAttempts":"single","buzzV":2,"buzzWrongAction":"next","buzzPenalty":"none","buzzPenaltyTime":3,"buzzRestCount":1,"buzzTime":0,"normalLimit":"unlimited","manualFlip":false,"passCount":10,"slotMin":1,"slotMax":10,"survivalLives":1,"turnOrder":"fixed","turnRotateMode":"per_q","soloStyle":"manual","soloTimeType":"per_q","soloTimeVal":0,"soloRecovery":0,"scoreType":"uniform","uniformPts":10,"rankPts":[10,5,3],"rankOtherPts":1,"firstComeCount":1,"firstComePts":10,"timeLimitEnabled":"on","timeLimitSeconds":10,"_oneOnOneSuggestedFor":"choice","slideshow":true,"slideKind":"pick","writeBy":null,"timerKind":"per_q","_playStyle":"slideshow","wrongDeduct":0,"buzzDeduct":0,"answerSec":0,"flowSec":4}
+参加 赤組,青組,緑組
+0.0s 場面: Q1 standby
+0.8s 流れ: 
+0.8s 点: 緑組 答null - 0点 / 赤組 答null - 0点 / 青組 答null - 0点
+0.8s 進行: 第1問 開始
+0.8s 赤組の押せる物: 
+0.8s 青組の押せる物: 
+0.8s 緑組の押せる物: 
+   0.8s 司会者「第1問 開始」
+0.9s 場面: Q1 reveal_q_num
+1.6s 進行: 問題を表示する
+4.1s 場面: Q1 reveal_q
+5.0s 流れ: 霞ヶ浦
+5.1s 進行: 解答オープン
+5.1s 赤組の押せる物: これ
+5.1s 青組の押せる物: これ
+   5.1s 青組 「霞ヶ浦」で「これ」を押した
+5.1s 緑組の押せる物: これ
+5.3s 点: 緑組 答null - 0点 / 赤組 答null - 0点 / 青組 答0 - 0点
+5.3s 青組の押せる物: 変更
+   5.3s 青組 「霞ヶ浦」で「変更」を押した
+5.4s 青組の押せる物: 
+8.2s 流れ: 琵琶湖
+   8.4s 赤組 「琵琶湖」で「これ」を押した
+8.6s 点: 緑組 答null - 0点 / 赤組 答1 - 0点 / 青組 答0 - 0点
+8.6s 赤組の押せる物: 変更
+12.2s 流れ: サロマ湖
+16.1s 流れ: 猪苗代湖
+21.1s 場面: Q1 closed
+21.8s 流れ: 終了
+22.0s 赤組の押せる物: 
+22.0s 緑組の押せる物: 
+22.2s 場面: Q1 reveal_player
+22.8s 流れ: 
+22.8s 進行: 正解を表示
+25.4s 場面: Q1 reveal_correct
+26.1s 点: 緑組 答null lose 0点 / 赤組 答1 win 10点 / 青組 答0 lose 0点
+26.1s 進行: 次の問題へ
+29.3s 場面: Q2 reveal_q_num
+29.9s 点: 緑組 答null - 0点 / 赤組 答null - 10点 / 青組 答null - 0点
+29.9s 進行: 問題を表示する
+31.0s 場面: Q2 reveal_q
+31.6s 流れ: カナダ
+31.8s 進行: 解答オープン
+31.8s 赤組の押せる物: これ
+31.8s 青組の押せる物: これ
+31.8s 緑組の押せる物: これ
+34.9s 流れ: 中国
+39.0s 流れ: アメリカ
+   39.2s 緑組 「アメリカ」で「これ」を押した
+39.4s 点: 緑組 答2 - 0点 / 赤組 答null - 10点 / 青組 答null - 0点
+39.4s 緑組の押せる物: 変更
+43.0s 流れ: ロシア
+   43.1s 赤組 「ロシア」で「これ」を押した
+43.3s 点: 緑組 答2 - 0点 / 赤組 答3 - 10点 / 青組 答null - 0点
+43.3s 赤組の押せる物: 変更
+47.9s 場面: Q2 closed
+48.5s 赤組の押せる物: 
+48.5s 青組の押せる物: 
+48.5s 緑組の押せる物: 
+48.6s 流れ: 終了
+48.9s 場面: Q2 reveal_player
+49.6s 流れ: 
+49.6s 進行: 正解を表示
+52.2s 場面: Q2 reveal_correct
+52.8s 点: 緑組 答2 lose 0点 / 赤組 答3 win 20点 / 青組 答null lose 0点
+52.8s 進行: 最終結果へ
+   52.8s 司会者「最終結果へ」
+53.0s 場面: Q2 final_ranking
+53.6s 進行: 2位を発表（2人）
+司会者が押した回数 2
+終わりの点の札 赤組|青組|緑組|+10|−10
+札を押した後 赤組 20 / 青組 10 / 緑組 0
+
+===== through-auto 司会者なし {"mode":"normal","gameType":"score","answerAttempts":"single","buzzV":2,"buzzWrongAction":"next","buzzPenalty":"none","buzzPenaltyTime":3,"buzzRestCount":1,"buzzTime":0,"normalLimit":"unlimited","manualFlip":false,"passCount":10,"slotMin":1,"slotMax":10,"survivalLives":1,"turnOrder":"fixed","turnRotateMode":"per_q","soloStyle":"manual","soloTimeType":"per_q","soloTimeVal":0,"soloRecovery":0,"scoreType":"uniform","uniformPts":10,"rankPts":[10,5,3],"rankOtherPts":1,"firstComeCount":1,"firstComePts":10,"timeLimitEnabled":"on","timeLimitSeconds":10,"_oneOnOneSuggestedFor":"choice","slideshow":true,"slideKind":"pick","writeBy":null,"timerKind":"per_q","_playStyle":"slideshow","wrongDeduct":0,"buzzDeduct":0,"answerSec":0,"flowSec":4}
+参加 青組,緑組
+0.1s 場面: Q1 standby
+0.8s 流れ: 
+0.8s 点: 緑組 答null - 0点 / 赤組 答null - 0点 / 青組 答null - 0点
+0.8s 進行: 第1問 開始
+0.8s 赤組の押せる物: 
+0.8s 青組の押せる物: 
+0.8s 緑組の押せる物: 
+2.1s 場面: Q1 reveal_q_num
+2.8s 進行: 問題を表示する
+4.5s 場面: Q1 reveal_q
+5.2s 流れ: 霞ヶ浦
+5.5s 進行: 解答オープン
+5.5s 赤組の押せる物: これ
+5.5s 青組の押せる物: これ
+   5.5s 青組 「霞ヶ浦」で「これ」を押した
+5.5s 緑組の押せる物: これ
+5.6s 点: 緑組 答null - 0点 / 赤組 答null - 0点 / 青組 答0 - 0点
+5.7s 青組の押せる物: 変更
+   5.7s 青組 「霞ヶ浦」で「変更」を押した
+5.8s 青組の押せる物: 
+8.5s 流れ: 琵琶湖
+   8.7s 赤組 「琵琶湖」で「これ」を押した
+8.8s 点: 緑組 答null - 0点 / 赤組 答1 - 0点 / 青組 答0 - 0点
+8.8s 赤組の押せる物: 変更
+12.6s 流れ: サロマ湖
+16.4s 流れ: 猪苗代湖
+21.5s 場面: Q1 closed
+22.2s 流れ: 終了
+22.3s 赤組の押せる物: 
+22.3s 緑組の押せる物: 
+22.5s 場面: Q1 reveal_player
+23.3s 流れ: 
+23.3s 進行: 正解を表示
+25.8s 場面: Q1 reveal_correct
+26.5s 進行: 次の問題へ
+26.6s 点: 緑組 答null lose 0点 / 赤組 答1 win 10点 / 青組 答0 lose 0点
+30.9s 場面: Q2 reveal_q_num
+31.6s 点: 緑組 答null - 0点 / 赤組 答null - 10点 / 青組 答null - 0点
+31.6s 進行: 問題を表示する
+33.3s 場面: Q2 reveal_q
+34.0s 流れ: カナダ
+34.2s 進行: 解答オープン
+34.2s 赤組の押せる物: これ
+34.2s 青組の押せる物: これ
+34.2s 緑組の押せる物: これ
+37.3s 流れ: 中国
+41.4s 流れ: アメリカ
+   41.6s 緑組 「アメリカ」で「これ」を押した
+41.7s 点: 緑組 答2 - 0点 / 赤組 答null - 10点 / 青組 答null - 0点
+41.7s 緑組の押せる物: 変更
+45.2s 流れ: ロシア
+   45.4s 赤組 「ロシア」で「これ」を押した
+45.6s 点: 緑組 答2 - 0点 / 赤組 答3 - 10点 / 青組 答null - 0点
+45.6s 赤組の押せる物: 変更
+50.2s 場面: Q2 closed
+50.9s 流れ: 終了
+51.1s 赤組の押せる物: 
+51.1s 青組の押せる物: 
+51.1s 緑組の押せる物: 
+51.2s 場面: Q2 reveal_player
+51.9s 流れ: 
+51.9s 進行: 正解を表示
+54.6s 場面: Q2 reveal_correct
+55.3s 進行: 最終結果へ
+55.5s 点: 緑組 答2 lose 0点 / 赤組 答3 win 20点 / 青組 答null lose 0点
+59.6s 場面: Q2 final_ranking
+60.3s 進行: 2位を発表（2人）
+64.8s 進行: 1位を発表
+司会者が押した回数 0
+終わりの点の札 
+
+===== through-read 司会者あり {"mode":"normal","gameType":"score","answerAttempts":"single","buzzV":2,"buzzWrongAction":"next","buzzPenalty":"none","buzzPenaltyTime":3,"buzzRestCount":1,"buzzTime":0,"normalLimit":"unlimited","manualFlip":false,"passCount":10,"slotMin":1,"slotMax":10,"survivalLives":1,"turnOrder":"fixed","turnRotateMode":"per_q","soloStyle":"manual","soloTimeType":"per_q","soloTimeVal":0,"soloRecovery":0,"scoreType":"uniform","uniformPts":10,"rankPts":[10,5,3],"rankOtherPts":1,"firstComeCount":1,"firstComePts":10,"timeLimitEnabled":"on","timeLimitSeconds":10,"_oneOnOneSuggestedFor":"choice","slideshow":true,"slideKind":"pick","writeBy":null,"timerKind":"per_q","_playStyle":"slideshow","wrongDeduct":0,"buzzDeduct":0,"answerSec":0,"flowSec":4}
+参加 赤組,青組,緑組
+0.0s 場面: Q1 standby
+0.8s 流れ: 
+0.8s 点: 緑組 答null - 0点 / 赤組 答null - 0点 / 青組 答null - 0点
+0.8s 進行: 第1問 開始
+0.8s 赤組の押せる物: 
+0.8s 青組の押せる物: 
+0.8s 緑組の押せる物: 
+   0.8s 司会者「第1問 開始」
+0.9s 場面: Q1 reveal_q_num
+1.6s 進行: 問題を表示する
+   8.7s 司会者「問題を表示する」
+8.8s 場面: Q1 reveal_q
+9.5s 流れ: 霞ヶ浦
+9.6s 進行: 解答オープン
+9.6s 赤組の押せる物: これ
+9.7s 青組の押せる物: これ
+9.7s 緑組の押せる物: これ
+12.9s 流れ: 琵琶湖
+   13.0s 赤組 「琵琶湖」で「これ」を押した
+13.2s 点: 緑組 答null - 0点 / 赤組 答1 - 0点 / 青組 答null - 0点
+13.2s 赤組の押せる物: 変更
+16.9s 流れ: サロマ湖
+20.8s 流れ: 猪苗代湖
+25.8s 場面: Q1 closed
+26.4s 流れ: 終了
+26.5s 赤組の押せる物: 
+26.6s 青組の押せる物: 
+26.6s 緑組の押せる物: 
+26.9s 場面: Q1 reveal_player
+27.6s 流れ: 
+27.6s 進行: 正解を表示
+30.1s 場面: Q1 reveal_correct
+30.7s 点: 緑組 答null lose 0点 / 赤組 答1 win 10点 / 青組 答null lose 0点
+30.7s 進行: 最終結果へ
+   30.8s 司会者「最終結果へ」
+30.9s 場面: Q1 final_ranking
+31.5s 進行: 2位を発表（2人）
+司会者が押した回数 3
+終わりの点の札 赤組|青組|緑組|+10|−10
+
+===== hole-send 司会者なし {"mode":"normal","gameType":"score","answerAttempts":"single","buzzV":2,"buzzWrongAction":"next","buzzPenalty":"none","buzzPenaltyTime":3,"buzzRestCount":1,"buzzTime":0,"normalLimit":"unlimited","manualFlip":false,"passCount":10,"slotMin":1,"slotMax":10,"survivalLives":1,"turnOrder":"fixed","turnRotateMode":"per_q","soloStyle":"manual","soloTimeType":"per_q","soloTimeVal":0,"soloRecovery":0,"scoreType":"uniform","uniformPts":5,"rankPts":[10,5,3],"rankOtherPts":1,"firstComeCount":1,"firstComePts":10,"timeLimitEnabled":"on","timeLimitSeconds":5,"_oneOnOneSuggestedFor":"choice","_playStyle":"all_oral_end_same","timerKind":"per_q","allCorrectBonus":25,"oneTapSubmit":false}
+参加 青組,緑組
+0.0s 場面: Q1 standby
+0.8s 流れ: 
+0.8s 点: 緑組 答null - 0点 / 赤組 答null - 0点 / 青組 答null - 0点
+0.8s 進行: 第1問 開始
+0.9s 赤組の押せる物: 
+0.9s 青組の押せる物: 
+0.9s 緑組の押せる物: 
+2.0s 場面: Q1 reveal_q_num
+2.7s 進行: 問題を表示する
+4.5s 場面: Q1 reveal_q
+5.4s 進行: 解答オープン
+5.4s 赤組の押せる物: A東京都より広い|B東京都より狭い
+   5.4s 赤組 「」で「東京都より広い」を押した
+5.4s 青組の押せる物: A東京都より広い|B東京都より狭い
+   5.4s 青組 「」で「東京都より狭い」を押した
+5.4s 緑組の押せる物: A東京都より広い|B東京都より狭い
+5.6s 赤組の押せる物: A東京都より広い|B東京都より狭い|送信
+   5.6s 赤組 「」で「東京都より狭い」を押した
+5.6s 青組の押せる物: A東京都より広い|B東京都より狭い|送信
+   5.7s 赤組 「」で「送信」を押した
+5.9s 点: 緑組 答null - 0点 / 赤組 答1 - 0点 / 青組 答null - 0点
+5.9s 赤組の押せる物: 変更
+9.5s 場面: Q1 closed
+10.2s 赤組の押せる物: 
+10.3s 場面: Q1 reveal_player
+11.1s 進行: 正解を表示
+13.7s 場面: Q1 reveal_correct
+14.4s 進行: 次の問題へ
+14.4s 青組の押せる物: 送信
+14.4s 緑組の押せる物: 
+14.5s 点: 緑組 答null lose 0点 / 赤組 答1 win 5点 / 青組 答null lose 0点
+18.9s 場面: Q2 reveal_q_num
+19.6s 点: 緑組 答null - 0点 / 赤組 答null - 5点 / 青組 答null - 0点
+19.6s 進行: 問題を表示する
+21.3s 場面: Q2 reveal_q
+22.1s 進行: 解答オープン
+22.1s 赤組の押せる物: A東京都より広い|B東京都より狭い
+   22.1s 赤組 「」で「東京都より狭い」を押した
+22.1s 青組の押せる物: A東京都より広い|B東京都より狭い
+   22.1s 青組 「」で「東京都より広い」を押した
+22.1s 緑組の押せる物: A東京都より広い|B東京都より狭い
+22.3s 赤組の押せる物: A東京都より広い|B東京都より狭い|送信
+   22.3s 赤組 「」で「東京都より広い」を押した
+22.3s 青組の押せる物: A東京都より広い|B東京都より狭い|送信
+   22.4s 赤組 「」で「送信」を押した
+22.6s 点: 緑組 答null - 0点 / 赤組 答0 - 5点 / 青組 答null - 0点
+22.6s 赤組の押せる物: 変更
+26.3s 場面: Q2 closed
+27.0s 赤組の押せる物: 
+27.2s 場面: Q2 reveal_player
+27.9s 進行: 正解を表示
+30.5s 場面: Q2 reveal_correct
+31.2s 進行: 最終結果へ
+31.2s 青組の押せる物: 送信
+31.2s 緑組の押せる物: 
+31.3s 点: 緑組 答null lose 0点 / 赤組 答0 win 10点 / 青組 答null lose 0点
+35.8s 場面: Q2 final_ranking
+36.5s 点: 緑組 答null lose 0点 / 赤組 答0 win 35点 / 青組 答null lose 0点
+36.5s 進行: 2位を発表（2人）
+40.8s 進行: 1位を発表
+司会者が押した回数 0
+終わりの点の札 
+
+===== hole-next 司会者なし {"mode":"normal","gameType":"score","answerAttempts":"single","buzzV":2,"buzzWrongAction":"next","buzzPenalty":"none","buzzPenaltyTime":3,"buzzRestCount":1,"buzzTime":0,"normalLimit":"unlimited","manualFlip":false,"passCount":10,"slotMin":1,"slotMax":10,"survivalLives":1,"turnOrder":"fixed","turnRotateMode":"per_q","soloStyle":"manual","soloTimeType":"per_q","soloTimeVal":0,"soloRecovery":0,"scoreType":"uniform","uniformPts":5,"rankPts":[10,5,3],"rankOtherPts":1,"firstComeCount":1,"firstComePts":10,"timeLimitEnabled":"on","timeLimitSeconds":5,"_oneOnOneSuggestedFor":"choice","_playStyle":"all_oral_end_same","timerKind":"per_q","allCorrectBonus":25}
+参加 緑組,青組
+0.0s 場面: Q1 standby
+0.7s 流れ: 
+0.7s 点: 緑組 答null - 0点 / 赤組 答null - 0点 / 青組 答null - 0点
+0.7s 進行: 第1問 開始
+0.7s 赤組の押せる物: 
+0.7s 青組の押せる物: 
+0.7s 緑組の押せる物: 
+2.0s 進行: 問題を表示する
+2.2s 場面: Q1 reveal_q_num
+4.5s 場面: Q1 reveal_q
+5.3s 進行: 解答オープン
+5.3s 赤組の押せる物: A東京都より広い|B東京都より狭い
+   5.3s 赤組 「」で「東京都より広い」を押した
+5.3s 青組の押せる物: A東京都より広い|B東京都より狭い
+   5.3s 青組 「」で「東京都より狭い」を押した
+5.4s 緑組の押せる物: A東京都より広い|B東京都より狭い
+   5.4s 緑組 「」で「東京都より狭い」を押した
+5.5s 点: 緑組 答1 - 0点 / 赤組 答0 - 0点 / 青組 答1 - 0点
+5.5s 赤組の押せる物: 変更
+   5.5s 赤組 「」で「変更」を押した
+5.5s 青組の押せる物: 変更
+5.5s 緑組の押せる物: 変更
+5.6s 赤組の押せる物: A東京都より広い|B東京都より狭い
+   5.6s 赤組 「」で「東京都より狭い」を押した
+5.8s 点: 緑組 答1 - 0点 / 赤組 答1 - 0点 / 青組 答1 - 0点
+5.8s 赤組の押せる物: 変更
+8.6s 場面: Q1 reveal_player
+9.2s 進行: 正解を表示
+9.2s 赤組の押せる物: 
+9.2s 青組の押せる物: 
+9.2s 緑組の押せる物: 
+10.2s 場面: Q1 reveal_correct
+10.9s 点: 緑組 答1 win 5点 / 赤組 答1 win 5点 / 青組 答1 win 5点
+10.9s 進行: 次の問題へ
+11.7s 場面: Q2 reveal_q_num
+12.6s 点: 緑組 答null - 5点 / 赤組 答null - 5点 / 青組 答null - 5点
+12.6s 進行: 問題を表示する
+14.1s 場面: Q2 reveal_q
+15.0s 進行: 解答オープン
+15.0s 赤組の押せる物: A東京都より広い|B東京都より狭い
+   15.0s 赤組 「」で「東京都より広い」を押した
+15.0s 青組の押せる物: A東京都より広い|B東京都より狭い
+   15.0s 青組 「」で「東京都より広い」を押した
+15.0s 緑組の押せる物: A東京都より広い|B東京都より狭い
+   15.0s 緑組 「」で「東京都より広い」を押した
+15.1s 点: 緑組 答0 - 5点 / 赤組 答0 - 5点 / 青組 答0 - 5点
+15.1s 赤組の押せる物: 変更
+15.2s 青組の押せる物: 変更
+15.2s 緑組の押せる物: 変更
+18.1s 場面: Q2 closed
+18.8s 赤組の押せる物: 
+18.8s 青組の押せる物: 
+18.8s 緑組の押せる物: 
+18.9s 場面: Q2 reveal_player
+19.6s 進行: 正解を表示
+20.1s 場面: Q2 reveal_correct
+20.9s 点: 緑組 答0 win 10点 / 赤組 答0 win 10点 / 青組 答0 win 10点
+20.9s 進行: 次の問題へ
+21.7s 場面: Q3 reveal_q_num
+22.4s 点: 緑組 答null - 10点 / 赤組 答null - 10点 / 青組 答null - 10点
+22.4s 進行: 問題を表示する
+24.1s 場面: Q3 reveal_q
+24.8s 進行: 解答オープン
+24.8s 赤組の押せる物: A東京都より広い|B東京都より狭い
+   24.8s 赤組 「」で「東京都より広い」を押した
+24.8s 青組の押せる物: A東京都より広い|B東京都より狭い
+   24.8s 青組 「」で「東京都より狭い」を押した
+24.8s 緑組の押せる物: A東京都より広い|B東京都より狭い
+   24.8s 緑組 「」で「東京都より広い」を押した
+25.0s 点: 緑組 答0 - 10点 / 赤組 答0 - 10点 / 青組 答1 - 10点
+25.0s 赤組の押せる物: 変更
+25.0s 青組の押せる物: 変更
+25.0s 緑組の押せる物: 変更
+27.9s 場面: Q3 closed
+28.6s 赤組の押せる物: 
+28.6s 青組の押せる物: 
+28.6s 緑組の押せる物: 
+28.7s 場面: Q3 reveal_player
+29.6s 進行: 正解を表示
+29.7s 場面: Q3 reveal_correct
+30.5s 点: 緑組 答0 win 15点 / 赤組 答0 win 15点 / 青組 答1 lose 10点
+30.5s 進行: 次の問題へ
+31.3s 場面: Q4 reveal_q_num
+32.0s 点: 緑組 答null - 15点 / 赤組 答null - 15点 / 青組 答null - 10点
+32.0s 進行: 問題を表示する
+33.7s 場面: Q4 reveal_q
+34.5s 進行: 解答オープン
+34.5s 赤組の押せる物: A東京都より広い|B東京都より狭い
+   34.5s 赤組 「」で「東京都より狭い」を押した
+34.5s 青組の押せる物: A東京都より広い|B東京都より狭い
+   34.5s 青組 「」で「東京都より狭い」を押した
+34.5s 緑組の押せる物: A東京都より広い|B東京都より狭い
+34.6s 点: 緑組 答null - 15点 / 赤組 答1 - 15点 / 青組 答1 - 10点
+34.6s 赤組の押せる物: 変更
+34.6s 青組の押せる物: 変更
+38.7s 場面: Q4 closed
+39.3s 赤組の押せる物: 
+39.3s 青組の押せる物: 
+39.5s 場面: Q4 reveal_player
+40.2s 進行: 正解を表示
+40.5s 場面: Q4 reveal_correct
+41.2s 進行: 次の問題へ
+41.2s 緑組の押せる物: 
+41.3s 点: 緑組 答null lose 15点 / 赤組 答1 win 20点 / 青組 答1 win 15点
+42.1s 場面: Q5 reveal_q_num
+42.8s 点: 緑組 答null - 15点 / 赤組 答null - 20点 / 青組 答null - 15点
+42.8s 進行: 問題を表示する
+44.5s 場面: Q5 reveal_q
+45.3s 進行: 解答オープン
+45.3s 赤組の押せる物: A東京都より広い|B東京都より狭い
+   45.3s 赤組 「」で「東京都より広い」を押した
+45.3s 青組の押せる物: A東京都より広い|B東京都より狭い
+   45.3s 青組 「」で「東京都より広い」を押した
+45.3s 緑組の押せる物: A東京都より広い|B東京都より狭い
+   45.3s 緑組 「」で「東京都より広い」を押した
+45.4s 点: 緑組 答0 - 15点 / 赤組 答0 - 20点 / 青組 答0 - 15点
+45.4s 赤組の押せる物: 変更
+45.4s 青組の押せる物: 変更
+45.4s 緑組の押せる物: 変更
+48.4s 場面: Q5 closed
+49.0s 赤組の押せる物: 
+49.0s 青組の押せる物: 
+49.0s 緑組の押せる物: 
+49.2s 場面: Q5 reveal_player
+49.9s 進行: 正解を表示
+50.1s 場面: Q5 reveal_correct
+50.8s 点: 緑組 答0 win 20点 / 赤組 答0 win 25点 / 青組 答0 win 20点
+50.8s 進行: 最終結果へ
+51.6s 場面: Q5 final_ranking
+52.3s 点: 緑組 答0 win 20点 / 赤組 答0 win 50点 / 青組 答0 win 20点
+52.3s 進行: 2位を発表（2人）
+53.3s 進行: 1位を発表
+54.9s 進行: 終える
+司会者が押した回数 0
+終わりの点の札 
