@@ -488,9 +488,22 @@ App.RulePanel = {
                 };
             });
         }
+        // 流れる4択の答え方 — 全員（1人1回）か、早い者勝ち（流れているカードを最初に押した人が取る。2027-01-01 持ち主のカード奪取クイズ）
+        const grab = k === 'pick' && conf.flowBy === 'grab';
+        if (mb && k === 'pick') {
+            mb.innerHTML = `${fixedKind}${this.head('答え方')}${this.tiles('flowby', [{ value: 'all', label: '全員' }, { value: 'grab', label: '早い者勝ち' }], grab ? 'grab' : 'all')}`
+                + `${this.head('残り枚数')}${this.tiles('flowhide', [{ value: 'show', label: '表示' }, { value: 'hide', label: '？' }], RE.flowHide(conf) ? 'hide' : 'show')}`;
+            const pick = (name, on, set) => mb.querySelectorAll(`[data-rp="${name}"]`).forEach(b => { b.onclick = () => { if (b.dataset.val === on) return; set(b.dataset.val); this.changed(); }; });
+            pick('flowby', grab ? 'grab' : 'all', (v) => { 
+                if (v !== 'grab') { delete conf.flowBy; return; }
+                conf.flowBy = 'grab';
+                if (conf.flowLoss === undefined || conf.flowLoss === null) conf.flowLoss = RE.onePt(conf); // 誤答の点は、最初は正解と同じ
+            });
+            pick('flowhide', RE.flowHide(conf) ? 'hide' : 'show', (v) => { if (v === 'hide') conf.flowHide = true; else delete conf.flowHide; });
+        }
         const cor = document.getElementById('creator-inline-correct');
         // 流れる2択は、言葉1つごとの点と、全部合った時に足す点
-        if (cor) cor.innerHTML = `${this.head('配点')}${this.row(k === 'two' ? '正解1つ' : '正解', this.num('rp-uniform', pts, '点', { min: 0 }))}${k === 'two' ? this.row('全部正解', this.num('rp-flow-all', Number(conf.flowAllBonus) || 0, '点', { min: 0, zero: 'なし' })) : ''}`;
+        if (cor) cor.innerHTML = `${this.head('配点')}${this.row(k === 'two' ? '正解1つ' : '正解', this.num('rp-uniform', pts, '点', { min: 0 }))}${k === 'two' ? this.row('全部正解', this.num('rp-flow-all', Number(conf.flowAllBonus) || 0, '点', { min: 0, zero: 'なし' })) : ''}${grab ? this.row('誤答', this.num('rp-flow-loss', RE.grabLoss(conf), '点減点', { min: 0, zero: 'なし' })) : ''}`;
         this.appendHostPts(cor);
         const tm = document.getElementById('creator-inline-timelimit');
         if (tm) {
@@ -504,6 +517,7 @@ App.RulePanel = {
         on('rp-flow-sec', (el) => { conf.flowSec = this.readNum(el, 3, 1, 60); });
         on('rp-flow-lead', (el) => { conf.flowLead = this.readNum(el, 0, 0, 60); });
         on('rp-flow-all', (el) => { conf.flowAllBonus = this.readNum(el, 0, 0, 999); });
+        on('rp-flow-loss', (el) => { conf.flowLoss = this.readNum(el, 0, 0, 999); });
         on('rp-t-secs', (el) => { conf.timeLimitSeconds = this.readNum(el, 10, 1, 3600); });
         this.arrange();
         this.applyView();

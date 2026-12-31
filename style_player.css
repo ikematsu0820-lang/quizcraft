@@ -1755,6 +1755,14 @@ body.pl-venue #question-text-disp { display: none !important; }
 .fl-player .fl-key { margin: 0; min-height: 88px; font-size: 22px; justify-content: center; text-align: center; overflow-wrap: anywhere; }
 #player-game-view .fl-player .fl-thru { background: #3f3f46; color: #fff; }
 .fl-player .fl-key:disabled { opacity: 0.35; }
+/* 早い者勝ち: 取った人の名前と〇✕（スマホはボタンの場所、モニターはカードの下のふち） */
+.fl-took { display: flex; align-items: center; justify-content: center; gap: 0.5em; color: #fff; font-weight: 800; }
+.fl-took span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fl-took.is-ok .fl-mk::before { content: '〇'; font-style: normal; }
+.fl-took.is-ng .fl-mk::before { content: '✕'; font-style: normal; }
+.fl-player .fl-took { min-height: 88px; padding: 0 16px; border-radius: 14px; font-size: 22px; }
+.fl-player .fl-took.is-ok { background: var(--pl-good, #22c55e); color: #06210f; }
+.fl-player .fl-took.is-ng { background: var(--pl-bad, #ef4444); }
 .fl-player .fl-keys:has(.btn-selected) .fl-key:not(.btn-selected) { opacity: 0.45; }
 /* 流れる2択のグループの名前（左は青・右は赤 — ボタンと同じ色） */
 .fl-side { font-style: normal; text-decoration: none; }

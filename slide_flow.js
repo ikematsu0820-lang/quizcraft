@@ -82,6 +82,7 @@ App.SlideFlow = {
         // 最初の問題の前（第1問）は少し長く — 始める前に解答者の画面へ移る間（リハーサルで入ってすぐ始まった 2026-12-25 持ち主）
         const wait = S.noteShowing && S.noteShowing() ? window.App.Reveal.noteMs((window.App.Data.studioQuestions || [])[window.App.State.currentQIndex]) // 解説を読み終わるまで
             : step === 1 && !(window.App.State.currentQIndex || 0) ? this.WAIT_FIRST
+            : step === 2 && window.App.Flow.Grab.won(S) ? window.App.Flow.Grab.HOLD + this.WAIT[2] // 早い者勝ち: 取った人を見せてから
             : step === 4 && !this.anyAnswer() ? this.WAIT_NO_ANSWER : (this.WAIT[step] || 2500);
         this.mark(key, wait);
         if (Date.now() - this._last.at < wait) return;

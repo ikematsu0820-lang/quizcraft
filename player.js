@@ -307,7 +307,8 @@ const PL = {
         if (roomConfig.playerScoreView === 'none') return '';
         const g = Number(p && p.lastGain) || (p && p.lastResult === 'win' ? _lastWinDelta : 0);
         // 予想で持ち点を賭けた時は、的中でも ±0・マイナスがある（倍率が1倍以下 — rank_pick.js stakePts）
-        const bet0 = !g && p && p.lastResult === 'win' && p.lastGain === 0 && currentQuestion && currentQuestion.rp && window.App.RankPick.stakeOn(roomConfig, currentQuestion);
+        //   早い者勝ちも、誤答のカードを取った分を引いた点（rule_engine.js grabMiss）
+        const bet0 = !g && p && p.lastResult === 'win' && p.lastGain === 0 && currentQuestion && (currentQuestion.rp ? window.App.RankPick.stakeOn(roomConfig, currentQuestion) : window.App.RuleEngine.grabOn(roomConfig, currentQuestion));
         if (bet0) return '<div class="pl-gain is-zero"><b>±0</b><span>点</span></div>';
         if (!g) return '';
         const RE = window.App && window.App.RuleEngine;
@@ -611,8 +612,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!view || view.classList.contains('hidden')) return;
         const shown = (el) => el && !el.disabled && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
         if (e.code === 'Space') {
-            const b = document.getElementById('player-buzz-btn');
-            if (shown(b)) { e.preventDefault(); b.click(); }
+            const b = [document.getElementById('player-buzz-btn'), view.querySelector('.fl-grab .fl-go')].find(shown); // 流れる4択の早い者勝ちも
+            if (b) { e.preventDefault(); b.click(); }
             return;
         }
         let n = -1;
@@ -1565,7 +1566,8 @@ function updateUI() {
         quizArea.classList.remove('hidden');
         toggleInputEnabled(false);
         // 上のランプが「締め切り」。自分が送った答えは締め切りのあとも見せる（手書きは時間切れで画面から消えていた）
-        if (currentQuestion && currentQuestion.type && !/_oral$/.test(currentQuestion.type)) plMine(waitMsg, p.lastAnswer);
+        //   早い者勝ちは、取った物がカードの所に出ている
+        if (currentQuestion && currentQuestion.type && !/_oral$/.test(currentQuestion.type) && !window.App.RuleEngine.grabOn(roomConfig, currentQuestion)) plMine(waitMsg, p.lastAnswer);
         else waitMsg.classList.add('hidden');
     }
     else if (st.step === 'reveal_player' && currentQuestion && document.querySelector('#player-input-container .result-wrap')) {
@@ -1786,6 +1788,7 @@ function renderStateBanner(st, p) {
     const REb = window.App.RuleEngine;
     const out = (!!p.cleared && !(p.clearedQ !== undefined && Number(p.clearedQ) === Number(st.qIndex) && ['reveal_q', 'answering', 'closed', 'judging'].includes(st.step))) || p.isAlive === false;
     if (!kind && q && out && st.step !== 'final_ranking') { kind = 'watch'; title = '観戦中'; }
+    else if (!kind && q && REb.grabOn(roomConfig, q) && (open || window.App.Flow.won(st, q) >= 0)) { /* 早い者勝ち: 間違えても次のカードを取れる。取られた後は、カードに取った人が出ている */ }
     else if (!kind && q && open && hasAns && REb.answered(roomConfig, q, p.lastAnswer, st.step === 'closed') && !isReanswering && (!p.lastResult || resultHiddenUntilReveal(st))) { kind = 'done'; title = '解答済み'; }
     else if (!kind && q && st.step === 'closed') { kind = 'closed'; title = '締め切り'; }
     else if (!kind && q && rpRevealWait(st, q)) { kind = rpDeadNow(st, q, p) ? 'dead' : 'show'; title = kind === 'dead' ? 'ハズレ確定' : '発表中'; }
@@ -2102,6 +2105,7 @@ function handleNormalResponseUI(p, quizArea, waitMsg) {
     if (fk) {
         quizArea.classList.remove('hidden');
         document.getElementById('change-btn-area')?.remove();
+        if (REf.grabOn(roomConfig, currentQuestion)) { if (waitMsg) waitMsg.classList.add('hidden'); return; } // 早い者勝ち: 取った物はカードの所に出る
         const a = localStatus.step === 'closed' ? REf.flowFinal(roomConfig, currentQuestion, p.lastAnswer) : p.lastAnswer;
         if (fk === 'pick' && REf.answered(roomConfig, currentQuestion, a)) plMine(waitMsg, a);
         else if (waitMsg) waitMsg.classList.add('hidden');
@@ -2398,9 +2402,12 @@ function renderResultScreen(p) {
 
     // 部分点（並べ替え・順位予想で一部合った）— 「不正解」とは出さず、合った物は取り消し線にしない（2026-12-19 持ち主の通し試し）
     const partial = p.lastResult === 'lose' && Number(p.partialHits) > 0;
+    // 流れる4択の早い者勝ち: 取った誤答のカード（正解を取った人も、その分の点が引かれている）
+    const REg = window.App.RuleEngine, grabMiss = REg.grabOn(roomConfig, currentQuestion) ? REg.flowTaken(p.lastAnswer).filter(i => !REg.flowCorrects(currentQuestion).includes(i)) : null;
     let myAnsText = p.lastAnswer || "(未解答)";
     if (p.lastAnswer !== null) {
         if (currentQuestion.sides) myAnsText = window.App.Flow.twoList(currentQuestion, p.lastAnswer, !!p.lastResult);
+        else if (grabMiss) myAnsText = describeMyAnswer(grabMiss);
         else if (currentQuestion.type === 'choice') {
             const idx = parseInt(p.lastAnswer);
             if (!isNaN(idx) && currentQuestion.c && currentQuestion.c[idx]) myAnsText = plChoiceText(currentQuestion, idx);
@@ -2482,7 +2489,7 @@ function renderResultScreen(p) {
         : PL.chip(correctText, isDobR ? 'bomb' : p.lastResult === 'win' && !noAns ? 'okmine' : 'ok');
     // カードで引いたのがドボンの札なら、ドボンの札の行だけ（前は同じ「4 浜松市」が2行並んだ 2026-12-22 夜）
     const mineIsTrap = isDobR && !noAns && (Array.isArray(currentQuestion.correct) ? currentQuestion.correct : [currentQuestion.correct]).map(Number).includes(Number(p.lastAnswer));
-    const mineHtml = hideMyAns || isList || mineIsTrap || p.lastResult === 'win' ? '' : PL.chip(myAnsText, p.lastResult === 'lose' && !partial && !isNearQ ? 'minebad' : 'mine');
+    const mineHtml = hideMyAns || isList || mineIsTrap || (grabMiss ? !grabMiss.length : p.lastResult === 'win') ? '' : PL.chip(myAnsText, (grabMiss || p.lastResult === 'lose') && !partial && !isNearQ ? 'minebad' : 'mine');
     // 横向きでも〇✕・正解・自分の答えが一度に見えるよう、判定を左、答えを右に
     ansBox.innerHTML = `
         <div class="result-wrap${judgeHtml ? '' : ' no-judge'}">
@@ -2706,6 +2713,14 @@ function renderPlayerQuestion(q, roomId, playerId) {
             now: () => Date.now() + _serverTimeOffset,
             answer: () => localPlayerData.lastAnswer,
             send: (a) => submitAnswer(roomId, playerId, a),
+            hide: window.App.RuleEngine.flowHide(roomConfig),
+            // 早い者勝ち: 押した物だけを送る。だれが取ったかは司会者の端末が決める（flow_quiz.js Grab）
+            grab: window.App.RuleEngine.grabOn(roomConfig, q),
+            pressed: () => !!(localPlayerData && localPlayerData.ngPick && localPlayerData.ngPick.q === localStatus.qIndex),
+            take: (i) => {
+                playerScene('seButton');
+                window.db.ref(`rooms/${myRoomId}/players/${myPlayerId}/ngPick`).set({ q: localStatus.qIndex, i, t: firebase.database.ServerValue.TIMESTAMP, at: Date.now() + _serverTimeOffset });
+            },
         });
     }
     else if (q.type === 'choice') {
