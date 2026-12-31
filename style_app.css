@@ -652,6 +652,7 @@ body.qc-auth-wait::after { content: '読み込み中'; position: fixed; left: 0;
 /* 形式選び: 名前と小さな絵のタイル。説明文はゲームの4つだけ */
 #select-type-view .view-header h2 { flex: 1; }
 .ts-wrap .type-group-head { margin: 4px 2px 10px; font-size: var(--fs-sm); font-weight: 400; letter-spacing: 0.08em; color: var(--qc-sub); text-align: left; }
+.ts-wrap .type-group-head:first-child { margin-top: 0; }
 .ts-wrap .type-group-head ~ .type-group-head { margin-top: 28px; }
 .ts-grid { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .ts-grid .type-select-card {
