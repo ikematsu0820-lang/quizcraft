@@ -1,0 +1,30 @@
+NATIVE 390 design theme 
+NATIVE 390 design text 
+NATIVE 390 design object 
+NATIVE 390 design reveal 
+NATIVE 390 rules 
+{"id":"row-img","name":"画像の差し替え・外す","w":390,"rm":false,"open":{"shown":true,"dy":10,"dx":0,"dw":0,"op0":0,"h":208,"ms":143,"bgMs":110,"frames":51},"close":{"out":{"gone":true,"dy":0,"dx":0,"op":1,"ms":0}}}
+{"id":"grid","name":"選択肢の配置（行数・列数）","w":390,"rm":false,"open":{"shown":true,"dy":0,"dx":0,"dw":0,"op0":1,"h":289.8,"ms":0,"bgMs":0,"frames":51},"close":{"cancel":{"gone":true,"dy":0,"dx":0,"op":1,"ms":0},"out":{"gone":false,"dy":0,"dx":0,"op":1,"ms":null},"esc":{"gone":false,"dy":0,"dx":0,"op":1,"ms":null}}}
+{"id":"color","name":"色を選ぶ小窓","w":390,"rm":false,"open":{"shown":true,"dy":0,"dx":0,"dw":0,"op0":1,"h":364.4,"ms":0,"bgMs":0,"frames":51},"close":{"out":{"gone":true,"dy":0,"dx":0,"op":1,"ms":0},"esc":{"gone":false,"dy":0,"dx":0,"op":1,"ms":null}}}
+{"id":"plus","name":"「…」のシート","w":390,"rm":false,"open":{"shown":true,"dy":0,"dx":0,"dw":0,"op0":1,"h":138,"ms":0,"bgMs":0,"frames":51},"close":{"x":{"gone":true,"dy":0,"dx":0,"op":1,"ms":0},"out":{"gone":true,"dy":0,"dx":0,"op":1,"ms":0},"esc":{"gone":false,"dy":0,"dx":0,"op":1,"ms":null},"drag":{"gone":false,"dy":0,"dx":0,"op":1,"ms":null,"maxDy":0}}}
+{"id":"ed-fab","name":"右下の丸いボタン（書く画面）","w":390,"rm":false,"open":{"shown":true,"dy":12,"dx":0,"dw":0,"op0":0,"h":48,"ms":250,"bgMs":0,"frames":55},"close":{"again":{"gone":false,"dy":12,"dx":0,"op":0,"ms":null}}}
+{"id":"pop-assoc","name":"浮いた表（連想・選択肢）","w":390,"rm":false,"open":{"shown":true,"dy":180,"dx":5.5,"dw":-11,"op0":0.3,"h":334,"ms":198,"bgMs":148,"frames":52},"close":{"x":{"gone":true,"dy":4.9,"dx":5.3,"op":0.017,"ms":133},"out":{"gone":true,"dy":4.9,"dx":5.3,"op":0.017,"ms":134},"esc":{"gone":false,"dy":0,"dx":0,"op":1,"ms":null}}}
+{"id":"dock","name":"キーボードの上の書く欄","w":390,"rm":false,"open":{"shown":true,"dy":-742,"dx":0,"dw":0,"op0":0,"h":102,"ms":970,"bgMs":0,"frames":43},"close":{"close":{"gone":true,"dy":0,"dx":0,"op":1,"ms":0}}}
+{"id":"pop-panel","name":"浮いた表（パネル・カード）","w":390,"rm":false,"open":{"shown":true,"dy":0,"dx":0,"dw":0,"op0":1,"h":828,"ms":0,"bgMs":133,"frames":51},"close":{"x":{"gone":true,"dy":12.2,"dx":5.4,"op":0.002,"ms":149},"out":{"gone":true,"dy":12.2,"dx":5.4,"op":0.002,"ms":150}}}
+{"id":"pb-paste","name":"パネルをまとめて貼り付け","w":390,"rm":false,"open":{"shown":true,"dy":0,"dx":0,"dw":0,"op0":1,"h":366,"ms":0,"bgMs":0,"frames":51},"close":{"cancel":{"gone":true,"dy":0,"dx":0,"op":1,"ms":0},"out":{"gone":false,"dy":0,"dx":0,"op":1,"ms":null},"esc":{"gone":false,"dy":0,"dx":0,"op":1,"ms":null}}}
+{"id":"ng-paste","name":"項目のまとめ作成（前の形式）","w":390,"rm":false,"open":{"shown":true,"dy":0,"dx":0,"dw":0,"op0":1,"h":430,"ms":0,"bgMs":0,"frames":51},"close":{"cancel":{"gone":true,"dy":0,"dx":0,"op":1,"ms":0},"out":{"gone":false,"dy":0,"dx":0,"op":1,"ms":null},"esc":{"gone":false,"dy":0,"dx":0,"op":1,"ms":null}}}
+{"id":"cm-edit","name":"問題を書く画面（択一など）","w":390,"rm":false,"open":{"shown":true,"dy":0,"dx":0,"dw":0,"op0":1,"h":844,"ms":213,"bgMs":0,"frames":34},"close":{"back":{"gone":false,"dy":0,"dx":0,"op":1,"ms":null}}}
+NATIVE 1280 rules 
+NATIVE 1280 design 
+NATIVE 1280 design theme 
+NATIVE 1280 design text 
+NATIVE 1280 design object 
+NATIVE 1280 design reveal 
+NATIVE 1280 design sound 
+NATIVE 1280 design timer 
+{"id":"row-img","name":"画像の差し替え・外す","w":1280,"rm":false,"open":{"shown":true,"dy":10,"dx":0,"dw":0,"op0":0,"h":206,"ms":150,"bgMs":117,"frames":52},"close":{"out":{"gone":true,"dy":0,"dx":0,"op":1,"ms":0}}}
+{"id":"grid","name":"選択肢の配置（行数・列数）","w":1280,"rm":false,"open":{"shown":true,"dy":0,"dx":0,"dw":0,"op0":1,"h":289.8,"ms":0,"bgMs":0,"frames":50},"close":{"cancel":{"gone":true,"dy":0,"dx":0,"op":1,"ms":0},"out":{"gone":false,"dy":0,"dx":0,"op":1,"ms":null},"esc":{"gone":false,"dy":0,"dx":0,"op":1,"ms":null}}}
+{"id":"color","name":"色を選ぶ小窓","w":1280,"rm":false,"open":{"shown":true,"dy":0,"dx":0,"dw":0,"op0":1,"h":364.4,"ms":0,"bgMs":0,"frames":52},"close":{"out":{"gone":true,"dy":0,"dx":0,"op":1,"ms":0},"esc":{"gone":false,"dy":0,"dx":0,"op":1,"ms":null}}}
+{"id":"pb-paste","name":"パネルをまとめて貼り付け","w":1280,"rm":false,"open":{"shown":true,"dy":0,"dx":0,"dw":0,"op0":1,"h":366,"ms":0,"bgMs":0,"frames":49},"close":{"cancel":{"gone":true,"dy":0,"dx":0,"op":1,"ms":0},"out":{"gone":false,"dy":0,"dx":0,"op":1,"ms":null},"esc":{"gone":false,"dy":0,"dx":0,"op":1,"ms":null}}}
+{"id":"ng-paste","name":"項目のまとめ作成（前の形式）","w":1280,"rm":false,"open":{"shown":true,"dy":0,"dx":0,"dw":0,"op0":1,"h":412,"ms":0,"bgMs":0,"frames":50},"close":{"cancel":{"gone":true,"dy":0,"dx":0,"op":1,"ms":0},"out":{"gone":false,"dy":0,"dx":0,"op":1,"ms":null},"esc":{"gone":false,"dy":0,"dx":0,"op":1,"ms":null}}}
+done 16

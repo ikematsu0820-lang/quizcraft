@@ -1,0 +1,21 @@
+{"id":"pl-resume","name":"参加中のクイズに戻る","w":390,"rm":false,"open":{"shown":true,"dy":10,"dx":0,"dw":0,"op0":0,"h":132,"ms":301,"bgMs":0,"frames":48},"close":{"x":{"gone":true,"dy":0,"dx":0,"op":1,"ms":0}}}
+{"id":"pl-leave","name":"退出の確認","w":390,"rm":false,"open":{"shown":true,"dy":10,"dx":0,"dw":0,"op0":0,"h":146.1,"ms":166,"bgMs":132,"frames":39},"close":{"cancel":{"gone":true,"dy":0,"dx":0,"op":1,"ms":0},"out":{"gone":true,"dy":0,"dx":0,"op":1,"ms":0},"esc":{"gone":true,"dy":0,"dx":0,"op":1,"ms":0},"drag":{"gone":false,"dy":0,"dx":0,"op":1,"ms":null,"maxDy":0}}}
+{"id":"pl-notice","name":"解答者へのお知らせ","w":390,"rm":false,"open":{"shown":true,"dy":70.5,"dx":0,"dw":0,"op0":1,"h":47,"ms":2848,"bgMs":0,"frames":195},"close":{}}
+{"id":"pl-gift","name":"司会者が入れた点","w":390,"rm":false,"open":{"shown":true,"dy":12,"dx":0,"dw":0,"op0":0,"h":74,"ms":231,"bgMs":0,"frames":144},"close":{}}
+{"id":"pl-submit","name":"下の「送信」の帯","w":390,"rm":false,"open":{"shown":false},"close":{}}
+{"id":"pl-dead","name":"脱落・勝ち抜けの知らせ","w":390,"rm":false,"open":{"shown":true,"dy":0,"dx":0,"dw":0,"op0":1,"h":844,"ms":0,"bgMs":0,"frames":156},"close":{}}
+{"id":"pl-rank","name":"最終結果","w":390,"rm":false,"open":{"shown":true,"dy":0,"dx":0,"dw":0,"op0":1,"h":844,"ms":0,"bgMs":0,"frames":87},"close":{}}
+{"id":"pl-ended","name":"「クイズは終了しました」","w":390,"rm":false,"open":{"shown":true,"dy":0,"dx":0,"dw":0,"op0":1,"h":171,"ms":0,"bgMs":0,"frames":51},"close":{}}
+{"id":"pl-resume","name":"参加中のクイズに戻る","w":1280,"rm":false,"open":{"shown":true,"dy":10,"dx":0,"dw":0,"op0":0,"h":132,"ms":294,"bgMs":0,"frames":43},"close":{"x":{"gone":true,"dy":0,"dx":0,"op":1,"ms":0}}}
+{"id":"pl-leave","name":"退出の確認","w":1280,"rm":false,"open":{"shown":true,"dy":10,"dx":0,"dw":0,"op0":0,"h":142.8,"ms":150,"bgMs":117,"frames":51},"close":{"cancel":{"gone":true,"dy":0,"dx":0,"op":1,"ms":0},"out":{"gone":true,"dy":0,"dx":0,"op":1,"ms":0},"esc":{"gone":true,"dy":0,"dx":0,"op":1,"ms":0}}}
+{"id":"pl-notice","name":"解答者へのお知らせ","w":1280,"rm":false,"open":{"shown":true,"dy":70.5,"dx":0,"dw":0,"op0":1,"h":47,"ms":2848,"bgMs":0,"frames":195},"close":{}}
+{"id":"pl-gift","name":"司会者が入れた点","w":1280,"rm":false,"open":{"shown":true,"dy":12,"dx":0,"dw":0,"op0":0,"h":74,"ms":228,"bgMs":0,"frames":144},"close":{}}
+{"id":"pl-submit","name":"下の「送信」の帯","w":1280,"rm":false,"open":{"shown":false},"close":{}}
+{"id":"pl-dead","name":"脱落・勝ち抜けの知らせ","w":1280,"rm":false,"open":{"shown":true,"dy":0,"dx":0,"dw":0,"op0":1,"h":800,"ms":0,"bgMs":0,"frames":156},"close":{}}
+{"id":"pl-rank","name":"最終結果","w":1280,"rm":false,"open":{"shown":true,"dy":0,"dx":0,"dw":0,"op0":1,"h":800,"ms":0,"bgMs":0,"frames":87},"close":{}}
+{"id":"pl-ended","name":"「クイズは終了しました」","w":1280,"rm":false,"open":{"shown":true,"dy":0,"dx":0,"dw":0,"op0":1,"h":171,"ms":0,"bgMs":0,"frames":51},"close":{}}
+{"id":"mon-hint","name":"モニター「押すと効果音が鳴ります」","w":1280,"rm":false,"open":{"shown":true,"dy":0,"dx":0,"dw":0,"op0":1,"h":40,"ms":0,"bgMs":0,"frames":52},"close":{"x":{"gone":true,"dy":0,"dx":0,"op":1,"ms":0}}}
+{"id":"mon-unlock","name":"モニター「クリックして音を出せるようにする」","w":1280,"rm":false,"open":{"shown":true,"dy":0,"dx":0,"dw":0,"op0":1,"h":45,"ms":0,"bgMs":0,"frames":52},"close":{"x":{"gone":true,"dy":0,"dx":0,"op":1,"ms":0}}}
+{"id":"mon-fs","name":"モニターの「全画面」","w":1280,"rm":false,"open":{"shown":true,"dy":0,"dx":0,"dw":0,"op0":0,"h":44,"ms":3218,"bgMs":0,"frames":249},"close":{}}
+{"id":"mon-pair","name":"モニターの番号の画面","w":1280,"rm":false,"open":{"shown":true,"dy":0,"dx":0,"dw":0,"op0":1,"h":720,"ms":0,"bgMs":0,"frames":51},"close":{"linked":{"gone":true,"dy":0,"dx":0,"op":1,"ms":0}}}
+done 20
