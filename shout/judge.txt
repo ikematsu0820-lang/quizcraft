@@ -1,0 +1,64 @@
+合図の無い判定 なし
+ok free/buzz/big: ✕ seBuzz,seWrong | 〇 seBuzz,seCorrect | 大きく「✕〇」
+ok free/buzz/sound: ✕ seBuzz,seWrong | 〇 seBuzz,seCorrect | 大きく「」
+ok free/buzz/big_name: ✕ seBuzz,seWrong | 〇 seBuzz,seCorrect | 大きく「✕〇」
+ok free/buzz/未設定: ✕ seBuzz,seWrong | 〇 seBuzz,seCorrect | 大きく「✕〇」
+NG free/turn/未設定: ✕ seWrong | 〇  | 大きく「✕」 | 〇✕のボタンが無い・〇で なし・大きな〇✕「✕」
+NG free/turn/sound: ✕ seWrong | 〇  | 大きく「」 | 〇✕のボタンが無い・〇で なし
+NG free/turn/big: ✕ seWrong | 〇  | 大きく「✕」 | 〇✕のボタンが無い・〇で なし・大きな〇✕「✕」
+NG free/turn/big_name: ✕ seWrong | 〇  | 大きく「✕」 | 〇✕のボタンが無い・〇で なし・大きな〇✕「✕」
+ok free/nominate/未設定: ✕ seWrong | 〇 seCorrect | 大きく「✕〇」
+ok free/nominate/sound: ✕ seWrong | 〇 seCorrect | 大きく「」
+ok free/nominate/big: ✕ seWrong | 〇 seCorrect | 大きく「✕〇」
+ok free/nominate/big_name: ✕ seWrong | 〇 seCorrect | 大きく「✕〇」
+ok assoc_group/buzz/sound: ✕ seBuzz,seWrong | 〇 seBuzz,seCorrect | 大きく「」
+ok assoc_group/nominate/sound: ✕ seWrong | 〇 seCorrect | 大きく「」
+NG choice/turn/未設定: ✕ seCorrect | 〇  | 大きく「〇」 | ✕で seCorrect・〇で なし・大きな〇✕「〇」
+ok assoc_group/turn/未設定: ✕ seWrong | 〇 seCorrect | 大きく「✕〇」
+NG choice/nominate/sound: ✕ seWrong | 〇 seWrong | 大きく「」 | 〇で seWrong
+NG sort/nominate/sound: ✕ seWrong | 〇 seWrong | 大きく「」 | 〇で seWrong
+NG num_group/buzz/未設定: ✕ seBuzz | 〇  | 大きく「」 | 〇✕のボタンが無い・✕で seBuzz・〇で なし・大きな〇✕「」
+NG sort/turn/未設定: ✕ seWrong | 〇  | 大きく「✕」 | 〇✕のボタンが無い・〇で なし・大きな〇✕「✕」
+NG num_group/nominate/未設定: ✕  | 〇  | 大きく「」 | 〇✕のボタンが無い・✕で なし・〇で なし・大きな〇✕「」
+ok panel_quiz/buzz/sound: ✕ seBuzz,seWrong | 〇 seBuzz,seCorrect | 大きく「」
+NG num_group/turn/sound: ✕  | 〇  | 大きく「」 | 〇✕のボタンが無い・✕で なし・〇で なし
+ok panel_quiz/turn/未設定: ✕ seWrong | 〇 seCorrect | 大きく「」
+ok panel_quiz/nominate/sound: ✕ seWrong | 〇 seCorrect | 大きく「」
+ok panel_genre/buzz/未設定: ✕ seBuzz,seWrong | 〇 seBuzz,seCorrect | 大きく「」
+ok panel_genre/nominate/未設定: ✕ seWrong | 〇 seCorrect | 大きく「」
+ok panel_genre/turn/sound: ✕ seWrong | 〇 seCorrect | 大きく「」
+ok panel_many/buzz/sound: ✕ seBuzz,seWrong | 〇 seBuzz,seCorrect | 大きく「」
+ok panel_many/turn/未設定: ✕ seWrong | 〇 seCorrect | 大きく「」
+ok panel_many/nominate/sound: ✕ seWrong | 〇 seCorrect | 大きく「」
+NG multi_list/turn/未設定: ✕ seWrong | 〇 seCorrect | 大きく「」 | 大きな〇✕「」
+ok multi_list/nominate/sound: ✕ seWrong | 〇 seCorrect | 大きく「」
+ok slideshow/buzz/sound: ✕ seBuzz,seWrong | 〇 seBuzz,seCorrect | 大きく「」
+NG card_game/turn/未設定: ✕ seCorrect | 〇 seCorrect | 大きく「〇〇」 | ✕で seCorrect・大きな〇✕「〇〇」
+NG slideshow/turn/未設定: ✕ seWrong | 〇  | 大きく「✕」 | 〇✕のボタンが無い・〇で なし・大きな〇✕「✕」
+ok slideshow/nominate/sound: ✕ seWrong | 〇 seCorrect | 大きく「」
+NG territory/buzz/未設定: ✕  | 〇  | 大きく「」 | 盤:・✕で なし・〇で なし・大きな〇✕「」
+NG slide_flow/nominate/sound: ✕ seCorrect | 〇 seWrong | 大きく「」 | ✕で seCorrect・〇で seWrong
+NG slide_flow/turn/未設定: ✕ seWrong | 〇  | 大きく「✕」 | 〇✕のボタンが無い・〇で なし・大きな〇✕「✕」
+NG territory/turn/sound: ✕  | 〇  | 大きく「」 | 盤:・✕で なし・〇で なし
+NG territory/nominate/未設定: ✕  | 〇  | 大きく「」 | 盤:・✕で なし・〇で なし・大きな〇✕「」
+ok solo/solo/sound: ✕ seWrong | 〇 seCorrect | 大きく「」
+judge sound NG
+free/turn/未設定: 〇✕のボタンが無い・〇で なし・大きな〇✕「✕」
+free/turn/sound: 〇✕のボタンが無い・〇で なし
+free/turn/big: 〇✕のボタンが無い・〇で なし・大きな〇✕「✕」
+free/turn/big_name: 〇✕のボタンが無い・〇で なし・大きな〇✕「✕」
+choice/turn/未設定: ✕で seCorrect・〇で なし・大きな〇✕「〇」
+choice/nominate/sound: 〇で seWrong
+sort/nominate/sound: 〇で seWrong
+num_group/buzz/未設定: 〇✕のボタンが無い・✕で seBuzz・〇で なし・大きな〇✕「」
+sort/turn/未設定: 〇✕のボタンが無い・〇で なし・大きな〇✕「✕」
+num_group/nominate/未設定: 〇✕のボタンが無い・✕で なし・〇で なし・大きな〇✕「」
+num_group/turn/sound: 〇✕のボタンが無い・✕で なし・〇で なし
+multi_list/turn/未設定: 大きな〇✕「」
+card_game/turn/未設定: ✕で seCorrect・大きな〇✕「〇〇」
+slideshow/turn/未設定: 〇✕のボタンが無い・〇で なし・大きな〇✕「✕」
+territory/buzz/未設定: 盤:・✕で なし・〇で なし・大きな〇✕「」
+slide_flow/nominate/sound: ✕で seCorrect・〇で seWrong
+slide_flow/turn/未設定: 〇✕のボタンが無い・〇で なし・大きな〇✕「✕」
+territory/turn/sound: 盤:・✕で なし・〇で なし
+territory/nominate/未設定: 盤:・✕で なし・〇で なし・大きな〇✕「」
