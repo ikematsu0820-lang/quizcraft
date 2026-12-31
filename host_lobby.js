@@ -47,8 +47,15 @@ App.HostLobby = {
         const v = document.querySelector('#host-lobby .hl-mon-v');
         if (!v) return;
         const n = window.App.MonitorPair ? window.App.MonitorPair.links()[0] : null;
-        v.textContent = n ? n : '番号でつなぐ';
-        v.classList.toggle('on', !!n);
+        // 閉じているモニターは「未接続」（前は番号だけ出て、つながって見えた 2026-12-31）
+        const paint = (on) => {
+            const el = document.querySelector('#host-lobby .hl-mon-v');
+            if (!el) return;
+            el.textContent = !n ? '番号でつなぐ' : on === false ? `${n} 未接続` : n;
+            el.classList.toggle('on', !!n && on === true);
+        };
+        if (n) window.App.MonitorPair.watch(n, paint);
+        else { if (window.App.MonitorPair) window.App.MonitorPair.unwatch(); paint(false); }
     },
 
     // 状態に合わせて出し入れ（setStep などのあとに呼ばれる）
@@ -59,6 +66,7 @@ App.HostLobby = {
         view.classList.toggle('hl-before', on);
         if (!on) {
             document.getElementById('host-lobby')?.remove();
+            if (window.App.MonitorPair) window.App.MonitorPair.unwatch();
             if (this._timer) { clearInterval(this._timer); this._timer = null; }
             return;
         }

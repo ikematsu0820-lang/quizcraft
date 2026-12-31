@@ -250,7 +250,7 @@ window.App.Viewer = {
                 // 解答者のスマホの上のモニター: 知らせは出さず、少し待ってつなぎ直す
                 setTimeout(() => this.connect(code), 2000);
             } else {
-                window.App.Dialog.alert("Room not found");
+                window.App.Dialog.alert('部屋が見つかりません');
                 if (btn) { btn.disabled = false; btn.textContent = "接続する"; }
             }
         });
