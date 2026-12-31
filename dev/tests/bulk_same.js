@@ -206,6 +206,7 @@ const bad = [], ng = (t, x) => bad.push(`${t}: ${x}`);
       ok('一覧: 当たりだけに番号', App.CreatorScript.listTags({ type: 'sort', rp: 'hb', c: ['い', 'ろ', 'は'], correct: 'CA' }).map(x => `${x.n || ''}${x.s}`).join() === '1は,2い,ろ', App.CreatorScript.listTags({ type: 'sort', rp: 'hb', c: ['い', 'ろ', 'は'], correct: 'CA' }));
       // 書く欄に入らない数は、まとめ作成でも読まない（開いた時に消えるため）
       await begin('sort', {}); const over = C.parseBulkText('多い\n' + Array.from({ length: 21 }, (_, i) => i).join('\n'), C._bulkTarget()); ok('上限: 21個の並べ替え', over.skipped === 1 && !over.items.length, over);
+      await begin('choice', {}); const gap = C.parseBulkText('\t東京\t大阪\t京都\n首都は？\t東京\t\t大阪', C._bulkTarget()); ok('表計算: 1列目が空の行は読まず、途中の空の列は飛ばす', gap.skipped === 1 && gap.items.length === 1 && gap.items[0].c.join() === '東京,大阪', gap);
       return out;
     });
     r.forEach(x => ng(at, x));

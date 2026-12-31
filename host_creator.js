@@ -2942,7 +2942,7 @@ ${this._bulkMemo(target)}"></textarea>
     parseBulkText: function (text, target) {
         const out = { items: [], skipped: 0, left: '' }; // left: 読めなかった所の文字
         const raw = String(text || '').replace(/\r/g, ''), tab = raw.includes('\t');
-        const blocks = tab ? raw.split('\n').filter(l => l.trim()).map(l => ({ src: l.trim(), lines: l.split('\t').map(x => x.trim()).filter(Boolean) }))
+        const blocks = tab ? raw.split('\n').filter(l => l.trim()).map(l => ({ src: l.trim(), lines: l.split('\t').map(x => x.trim()).filter((x, i) => x || !i) })) // 途中の空の列は無い物として読む
             : raw.split(/\n\s*\n/).map(b => b.split('\n').map(l => l.trim()).filter(Boolean)).filter(b => b.length).map(lines => ({ src: lines.join('\n'), lines }));
         blocks.forEach(({ src, lines }) => {
             const q = this.bulkRead(target, lines, tab, out.items[out.items.length - 1]);
@@ -2954,6 +2954,7 @@ ${this._bulkMemo(target)}"></textarea>
     bulkRead: function (target, lines, tab, prev) {
         const k = target.specKey, STAR = /^[*＊]\s*/, bare = (l) => l.replace(STAR, '');
         const make = (q, p) => ({ q, type: target.type, ...this.fieldsOf(target.type, { shuffle: true, ...p }) });
+        if (!lines[0]) return null; // 1列目が空の行
         if (k === 'two') { const t = window.App.Flow.twoRead(lines); return t && t.c.length <= this.rowMax('choice') ? { type: target.type, ...t } : null; }
         if (k === 'assoc') { // 「*」の行が正解（無ければ1行目）、ほかはヒント
             const star = lines.some(l => STAR.test(l)), is = (l, i) => (star ? STAR.test(l) : i === 0);
