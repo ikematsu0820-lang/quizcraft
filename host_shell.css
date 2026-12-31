@@ -703,9 +703,9 @@
     background: var(--qc-accent); color: var(--qc-accent-ink); font-size: var(--fs-md); font-weight: 500; cursor: pointer; box-shadow: none;
 }
 #host-control-view .hc-hint.hidden { display: none; }
-/* パネル: 盤を遊んでいる間は進行ボタンを出さない（「このボードを終える」は「…」の中） */
-#host-control-view.pb-play #console-btn-phase-main { display: none; }
-#host-control-view.pb-play .studio-bottom-bar:not(:has(.hc-judge:not(.hidden), .hc-pts:not(.hidden))) { padding-top: 0; padding-bottom: 0; }
+/* パネル: 盤を遊んでいる間は進行ボタンを出さない（「このパネルを終える」は「…」の中）。マスを選んでいる間（pb-open）だけ「正解を表示」 */
+#host-control-view.pb-play:not(.pb-open) #console-btn-phase-main { display: none; }
+#host-control-view.pb-play:not(.pb-open) .studio-bottom-bar:not(:has(.hc-judge:not(.hidden), .hc-pts:not(.hidden))) { padding-top: 0; padding-bottom: 0; }
 
 /* スマホ: 上の帯は1段（第○問・参加者・…）。部屋コードは参加者のページ、メニューに戻るは「…」の中 */
 @media (max-width: 767px) {
