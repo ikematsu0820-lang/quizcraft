@@ -194,6 +194,8 @@ App.Trial = {
                     // 途中で打ち切る「正解を表示」も（本番は判定の下に出ている。前はお試しで押せず、全部当たるまで終われなかった）
                     if (main && main.offsetParent !== null && /正解を表示/.test(main.textContent || '')) btns.push({ t: '正解を表示', cls: 'sub', el: main, k: 'main' });
                 }
+                // パネル: 正解者なしで正解だけ開ける（本番は判定の下に出ている）
+                if (S && S._pb && !S._pb.say && vis(main) && S.pbCanOpen()) btns.push({ t: main.textContent.trim(), cls: 'sub', el: main, k: 'main' });
                 // 答えで開くパネル: まだ開いていないマスの答えを札で
                 if (S && S._pb && S._pb.say) {
                     btns = [...S._pb.panels.map((p, i) => ({ p, i })).filter(x => !x.p.blank && x.p.answer && !(S._pb.status[x.i] || {}).r)
