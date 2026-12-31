@@ -22,7 +22,6 @@ App.RankPick = {
     // 遊び方（ルールの見出し・作る画面のタブ）。予想 は前の 順位・顔ぶれ・馬券 をまとめた物
     // 2026-12-27 持ち主の指示で「予想」の中を 競馬・ルーレット・ヒット＆ブロー に（競馬は前の「予想」）
     MODES: [['bet', '競馬'], ['rl', 'ルーレット'], ['hb', 'ヒット＆ブロー']],
-    TAB: { bet: '競馬', rl: 'ルーレット', hb: 'ヒット＆ブロー' },
     modeOf: function (q) { return !q || !q.rp ? null : q.rp === 'hb' ? 'hb' : q.rp === 'rl' ? 'rl' : 'bet'; },
     // 券種 — JRAの8つ（2026-12-27 持ち主「予想を競馬にするなら、ちゃんと競馬に則って」）
     //   [key, 名前, 選ぶ数, 着順どおりか, 当たりに要る上位の数, 中身, 売る頭数（候補の数）, 払戻率]
@@ -571,52 +570,52 @@ App.RankPick = {
         }
         return n ? `候補（当たり: 上位${n}位）` : '候補（当たり）';
     },
-    renderTabs: function (C) {
-        document.querySelectorAll('#rank-style-tabs, #rank-bet-pick').forEach(el => el.remove());
+    // 予想の形の名前（書く画面の上、Q1 の右）。押すと絵のシートで替える（form_pick.js 2026-12-31 持ち主「全部はい」— 前は書く画面の上に3つの切り替え）
+    modePic: function (k) {
+        const u = (n, c) => Array.from({ length: n }, (_, i) => `<u${c && c[i] ? ` class="${c[i]}"` : ''}></u>`).join('');
+        return `<i class="pb-pic pb-pic-${k}" aria-hidden="true">${k === 'rl' ? '<svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="20"/><circle cx="28" cy="28" r="20" pathLength="12"/></svg>' : `<s>${k === 'bet' ? u(3) : u(8, ['h', 'b', '', '', 'h', 'h', 'b', ''])}</s>`}</i>`;
+    },
+    head: function (C) {
+        if (!C.rankPick) return;
+        const cur = this.MODES.some(m => m[0] === C.rankPick) ? C.rankPick : 'bet';
+        window.App.FormPick.head(this.MODES.find(m => m[0] === cur)[1], async () => {
+            const to = await window.App.FormPick.choose('予想の形', this.MODES.map(([k, t]) => [k, t, this.modePic(k)]), cur);
+            if (to && to !== cur) this.changeMode(C, to);
+        });
+    },
+    // 書く欄の形は3つとも同じなので、描き直さずに印だけ変える
+    //   （前は書く画面を描き直していて、切り替えるたびに欄が縮んでから伸びていた — 2026-12-14 持ち主の指摘）
+    changeMode: function (C, to) {
+        C.rankPick = to;
+        if (to === 'bet' && !(C.rankBets || []).length) C.rankBets = ['tri'];
+        this.rlHide(to === 'rl');
+        const CI = window.App.CreatorInput;
+        if (CI && CI.plainEditor) try { CI.plainEditor(); } catch (e) { /* noop */ }
+        this.renderBetPick(C, document.getElementById('rank-bet-pick'));
+        if (CI && CI.sectionLabels) CI.sectionLabels();
+        if (C.renderRulesSection) C.renderRulesSection(); // ヒット＆ブローの設定欄もすぐ出す（F3）
+        this.head(C);
+    },
+    // 券種・倍率（ルーレットは盤）の欄を問題文の上に。PC は見本の枠の上（枠の中だと候補が5つで行が切れていた 2026-12-24 確認 25）
+    renderBets: function (C) {
+        document.querySelectorAll('#rank-bet-pick').forEach(el => el.remove());
         if (!C || C.currentType !== 'sort' || !C.rankPick) return;
         const area = document.getElementById('creator-monitor-q-area');
         if (!area || !area.parentNode) return;
-        const cur = ['hb', 'rl'].includes(C.rankPick) ? C.rankPick : 'bet';
-        this.rlHide(cur === 'rl');
+        const rl = C.rankPick === 'rl';
+        this.rlHide(rl);
         // スマホの書く画面は描いた後に一覧の形を付け直すので、少し後にもう一度
-        if (cur === 'rl') [0, 300].forEach(ms => setTimeout(() => { if (C.rankPick === 'rl') this.rlHide(true); }, ms));
-        else this.rlHide(false);
-        const tabs = document.createElement('div');
-        tabs.id = 'rank-style-tabs';
-        tabs.className = 'pb-style-tabs';
-        tabs.innerHTML = `<div class="seg-ctl rp-seg" role="radiogroup" aria-label="遊び方">${this.MODES.map(([v, t]) =>
-            `<button type="button" role="radio" aria-checked="${v === cur}" data-style="${v}" class="${v === cur ? 'on' : ''}">${this.TAB[v] || t}</button>`).join('')}</div>`;
-        area.parentNode.insertBefore(tabs, area);
-        // 券種 — スマホは切り替えの下、PC は見本の枠の上（枠の中だと問題の欄が潰れる）
+        if (rl) [0, 300].forEach(ms => setTimeout(() => { if (C.rankPick === 'rl') this.rlHide(true); }, ms));
         const bp = document.createElement('div');
         bp.id = 'rank-bet-pick';
-        bp.className = 'rp-bet-pick';
+        bp.className = 'rp-bet-pick pb-style-tabs';
         const cv = document.getElementById('creator-view'), mon = document.getElementById('creator-monitor-preview');
         const frame = mon && mon.parentNode; // 枠（見本を囲む箱）
-        // PC は遊び方の切り替えも枠の外の上に（枠の中だと候補が5つで行が切れていた 2026-12-24 確認 25）
-        if (cv && !cv.classList.contains('cm-on') && frame && frame.parentNode) { bp.classList.add('pb-style-tabs'); frame.parentNode.insertBefore(tabs, frame); frame.parentNode.insertBefore(bp, frame); }
-        else tabs.appendChild(bp);
+        const at = cv && !cv.classList.contains('cm-on') && frame && frame.parentNode ? frame : area;
+        at.parentNode.insertBefore(bp, at);
         this.renderBetPick(C, bp);
         // 並べ替えの「項目」は、順位予想では「候補」
         document.querySelectorAll('#sort-add-btn, #choice-add-btn').forEach(el => { if (/項目を追加/.test(el.textContent)) el.textContent = '＋ 候補を追加'; });
-        // 券種の札（スマホではタブの箱の中）は除く — 前は券種の札まで切り替えの動きで上書きしていた
-        tabs.querySelectorAll('button[data-style]').forEach(b => {
-            b.onclick = () => {
-                if (b.dataset.style === (['hb', 'rl'].includes(C.rankPick) ? C.rankPick : 'bet')) return;
-                // 書く欄の形は3つとも同じなので、描き直さずに印だけ変える
-                //   （前は書く画面を描き直していて、切り替えるたびに欄が縮んでから伸びていた — 2026-12-14 持ち主の指摘）
-                C.rankPick = b.dataset.style;
-                if (C.rankPick === 'bet' && !(C.rankBets || []).length) C.rankBets = ['tri'];
-                this.rlHide(C.rankPick === 'rl');
-                const CI2 = window.App.CreatorInput;
-                if (CI2 && CI2.plainEditor) try { CI2.plainEditor(); } catch (e) { /* noop */ }
-                tabs.querySelectorAll('button[data-style]').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-checked', String(on)); });
-                this.renderBetPick(C, document.getElementById('rank-bet-pick'));
-                const CI = window.App.CreatorInput;
-                if (CI && CI.sectionLabels) CI.sectionLabels();
-                if (C.renderRulesSection) C.renderRulesSection(); // ヒット＆ブローの設定欄もすぐ出す（F3）
-            };
-        });
     },
     // ルーレットの時は候補の一覧（とその追加・リセット・シャッフル・案内）を隠す（盤と正解は券種の箱に出す）
     rlHide: function (on) {
@@ -669,7 +668,7 @@ App.RankPick = {
         if (list && !list._rpWakuWatch) { list._rpWakuWatch = true; let wt = null; list.addEventListener('input', () => { clearTimeout(wt); wt = setTimeout(() => this.paintWaku(C), 300); }); }
         if (list && !list._rpBetWatch) { list._rpBetWatch = true; new MutationObserver(() => { const bp = document.getElementById('rank-bet-pick'); if (bp && bp.isConnected && C.rankPick === 'bet') this.renderBetPick(C, bp); }).observe(list, { childList: true }); }
         box.innerHTML = `<span class="pb-style-lbl">券種${on.length > 1 ? '（解答者が選ぶ）' : ''}</span>`
-            + (box.classList.contains('pb-style-tabs') // PC は見本の枠の上 — 7つを1列に（2段だと枠が下がる）
+            + (!box.closest('.cm-on') // PC は見本の枠の上 — 7つを1列に（2段だと枠が下がる）
                 ? `<div class="seg-ctl rp-bet-multi">${B.map(btn).join('')}</div>`
                 : `<div class="seg-ctl rp-bet-multi">${B.slice(0, 4).map(btn).join('')}</div>${B.length > 4 ? `<div class="seg-ctl rp-bet-multi">${B.slice(4).map(btn).join('')}</div>` : ''}`);
         box.querySelectorAll('[data-bet]').forEach(b => { b.onclick = () => {
@@ -1230,7 +1229,7 @@ App.RankPick = {
     C.renderForm = function (type, data) {
         try { App.RankPick.syncFrom(this, type, data); } catch (e) { /* noop */ }
         const r = orig.apply(this, arguments);
-        try { App.RankPick.renderTabs(this); } catch (e) { console.warn('rank_pick tabs', e); }
+        try { App.RankPick.renderBets(this); } catch (e) { console.warn('rank_pick bets', e); }
         return r;
     };
     C.renderForm._rankPick = true;

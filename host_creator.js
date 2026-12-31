@@ -128,7 +128,7 @@ window.App.Creator = {
             { v: 'free', t: APP_TEXT.Creator.TypeFree },
             { v: 'choice', t: APP_TEXT.Creator.TypeChoice },
             { v: 'sort', t: APP_TEXT.Creator.TypeSort },
-            { v: 'dobon', t: 'ダウト' },
+            { v: 'dobon', t: 'ドボン' },
             { v: 'multi_group', t: APP_TEXT.Creator.TypeMulti },
             { v: 'assoc_group', t: APP_TEXT.Creator.TypeAssoc },
             { v: 'num_group', t: '数字予想' }
@@ -168,7 +168,7 @@ window.App.Creator = {
                 { v: 'assoc_written', t: APP_TEXT.Creator.TypeAssocWritten }
             ];
             if (mainVal === 'num_group') return [
-                { v: 'numgame', t: '数字予想' }
+                { v: 'numgame', t: 'カウントアップ' }
             ];
             return [];
         };
@@ -2755,7 +2755,7 @@ window.App.Creator = {
     _bulkMemo: function (target) {
         const t = target || this._bulkTarget();
         if (!t) return '';
-        const isDobon = !!(window.App.CreatorMobile && window.App.CreatorMobile.formatLabel && window.App.CreatorMobile.formatLabel().name === 'ダウト');
+        const isDobon = !!(window.App.CreatorMobile && window.App.CreatorMobile.formatLabel && window.App.CreatorMobile.formatLabel().kind === 'dobon');
         const isTerritory = !!(window.App.Territory && window.App.Territory.isOn && window.App.Territory.isOn(window.App.Data.currentConfig || {}));
         if (isTerritory) return '鮪\nまぐろ\n\n鯨\nくじら';
         if (isDobon) return '日本にある山は？\n富士山\n北岳\n*エベレスト\n槍ヶ岳\n\n果物は？\nりんご\n*にんじん\nみかん';
@@ -2827,7 +2827,7 @@ window.App.Creator = {
         if (!mine.length) this._bulkMode = 'add';
         const editMode = this._bulkMode === 'edit';
         // ダウトは択一の書き方を使うが、「*」の意味が逆（ダウト＝引いたら外れ）
-        const isDobon = !!(window.App.CreatorMobile && window.App.CreatorMobile.formatLabel && window.App.CreatorMobile.formatLabel().name === 'ダウト');
+        const isDobon = !!(window.App.CreatorMobile && window.App.CreatorMobile.formatLabel && window.App.CreatorMobile.formatLabel().kind === 'dobon');
         // 陣取りパネル: 1問＝1マス。問題文の欄は「マスに出す表の字」
         const isTerritory = !!(window.App.Territory && window.App.Territory.isOn && window.App.Territory.isOn(window.App.Data.currentConfig || {}));
         const segBtn = (m, label) => `<button type="button" class="bulk-mode-btn${this._bulkMode === m || (m === 'add' && !editMode) ? ' on' : ''}" data-mode="${m}">${label}</button>`;
@@ -2838,7 +2838,7 @@ window.App.Creator = {
             ${mine.length ? `<div class="bulk-mode">${segBtn('add', 'まとめて追加')}${segBtn('edit', 'まとめて編集')}</div>` : ''}
             <textarea id="creator-bulk-input" class="bulk-input${editMode ? ' is-edit' : ''}" placeholder="例:
 ${this._bulkMemo(target)}"></textarea>
-            <div id="creator-bulk-preview" class="bulk-preview"></div>
+            <div id="creator-bulk-preview" class="bulk-preview"><div class="bulk-n"></div><div class="bulk-rows"></div></div>
             <button type="button" id="creator-bulk-add-btn" class="bulk-add" disabled>${editMode ? 'この内容で置き換える' : 'まとめて追加'}</button>
         `;
         panel.querySelector('#bulk-pc-close')?.addEventListener('click', () => this.closeBulkPc());
@@ -2853,29 +2853,45 @@ ${this._bulkMemo(target)}"></textarea>
             const r = this.parseBulkText(ta.value, target);
             addBtn.disabled = !r.items.length;
             if (!editMode) addBtn.textContent = 'まとめて追加';
-            pv.textContent = ta.value.trim() ? `${r.items.length}問を認識しました${r.skipped ? `（${r.skipped}件は読めません）` : ''}${r.noAnswer ? `／正解が無い問題 ${r.noAnswer}問` : ''}` : '';
-            // 1問目がどう読めたか（書き方の取り違えに、追加する前に気づけるように）
-            const it = r.items[0];
-            if (it) {
-                const k = target.specKey;
-                const corr = Array.isArray(it.correct) ? it.correct : [];
-                let line = '';
-                if (k === 'free_written') line = `問題「${it.q}」 正解「${corr.join('、') || '（なし）'}」`;
-                else if (k === 'choice') line = `問題「${it.q}」 選択肢${(it.c || []).length}つ 正解「${corr.map(i => (it.c || [])[i]).join('、') || '（なし）'}」`;
-                else if (k === 'sort') line = `問題「${it.q}」 正しい順「${(it.c || []).join(' → ')}」`;
-                else if (k === 'multi') line = `問題「${it.q}」 答え${(it.c || []).length}つ「${(it.c || []).join('、')}」`;
-                else if (k === 'assoc') line = `答え「${corr.join('、')}」 ヒント${(it.c || []).length}つ「${(it.c || []).join('、')}」`;
-                const d = document.createElement('div');
-                d.className = 'bulk-first';
-                d.textContent = `Q1 プレビュー: ${line}`;
-                pv.appendChild(d);
-            }
+            this._bulkShow(pv, r, target, editMode ? mine : null);
         };
         // 書きかけを戻す。編集の方は、その間に問題が変わっていたら今の問題から
         const kept = this._bulkDraft[(editMode ? 'edit:' : '') + target.specKey];
         ta.value = editMode ? (kept && kept.base === base ? kept.text : base) : (kept || '');
         if (ta.value) ta.oninput();
         panel.querySelector('#creator-bulk-add-btn').onclick = () => (editMode ? this.runBulkEdit() : this.runBulkAdd());
+    },
+
+    // 書いた物がどう読めたか — 数と、問題一覧と同じ見た目の行だけ（2026-12-31 持ち主「プレビューが文字文字しい」）。
+    //   場所の高さは決めてあり、打っても動かない。続きはその中で送る
+    _bulkShow: function (pv, r, target, mine) {
+        const S = window.App.CreatorScript, D = window.App.CreatorDesktop, check = window.App.QuizCheck;
+        const from = (window.App.Data.createdQuestions || []).length;
+        const pc = !!(D && D.isDesktop());
+        let bad = 0;
+        const rows = r.items.map((it, n) => {
+            const x = mine && mine[n];
+            const q = x ? this._bulkMerge({ ...x.q }, it, target.specKey) : { ...it, type: target.type };
+            const no = x ? x.i : from + n - (mine ? mine.length : 0);
+            const missing = check ? check.missing(q) : [];
+            if (missing.length) bad++;
+            return pc ? `<div class="cp-qrow${missing.length ? ' cm-bad' : ''}"><span class="cp-qnum">Q${no + 1}</span><span class="cp-qtext">${D.rowBody(q, missing)}</span></div>`
+                : S.cardHtml(q, no, missing, true);
+        }).join('');
+        const note = [bad ? `未完成 ${bad}問` : '', r.skipped ? `${r.skipped}件は読めません` : ''].filter(Boolean).join('・');
+        pv.querySelector('.bulk-n').innerHTML = r.items.length || r.skipped ? `${r.items.length}問${note ? `<span>${note}</span>` : ''}` : '';
+        pv.querySelector('.bulk-rows').innerHTML = rows;
+    },
+    // 今の問題へ、読み取った文字の欄だけを重ねる（ほかの設定は残す）
+    _bulkMerge: function (q, p, k) {
+        if (k === 'assoc') { q.correct = p.correct; q.c = p.c; return q; } // 連想の問題文はそのまま
+        q.q = p.q; q.correct = p.correct;
+        if (p.c) q.c = p.c;
+        if (k === 'choice') {
+            q.correctIndex = p.correctIndex;
+            if (p.multiCorrect) q.multiCorrect = true; else delete q.multiCorrect;
+        }
+        return q;
     },
 
     // まとめて編集: このセットの、まとめて貼り付けできる形式の問題（盤面などは除く）
@@ -2928,14 +2944,7 @@ ${this._bulkMemo(target)}"></textarea>
         items.forEach((p, n) => {
             const x = mine[n];
             if (!x) { qs.push({ ...p, type: target.type, points: 1, loss: 0, timeLimit: 0, layout: 'top', align: 'center' }); return; }
-            const q = x.q;
-            if (k === 'assoc') { q.correct = p.correct; q.c = p.c; return; } // 連想の問題文はそのまま
-            q.q = p.q; q.correct = p.correct;
-            if (p.c) q.c = p.c;
-            if (k === 'choice') {
-                q.correctIndex = p.correctIndex;
-                if (p.multiCorrect) q.multiCorrect = true; else delete q.multiCorrect;
-            }
+            this._bulkMerge(x.q, p, k);
         });
         removed.map(x => x.i).sort((a, b) => b - a).forEach(i => qs.splice(i, 1));
         if (this.editingIndex !== null) this.resetForm();

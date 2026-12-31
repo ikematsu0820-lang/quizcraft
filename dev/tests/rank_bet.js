@@ -3,6 +3,7 @@ const path = require('path'); const fs = require('fs');
 const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
 const APP = 'file://' + path.resolve(__dirname, '../../index.html');
 const FAKEFB = path.resolve(__dirname, '../fakefb.js');
+const FP = require('./form_pick_lib');
 const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
 const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true };
 (async () => {
@@ -34,12 +35,12 @@ const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isM
     await p.evaluate(() => document.querySelector('#select-type-view .type-select-card[data-type="rank_pick"]').click()); await p.waitForTimeout(800);
     await p.evaluate(() => [...document.querySelectorAll('button')].find(b => b.textContent.trim() === '問題作成' && b.offsetParent)?.click()); await p.waitForTimeout(700);
     const pick = () => p.evaluate(() => (document.querySelector('#rank-bet-pick .pb-style-lbl')?.textContent || '') + ' ' + [...document.querySelectorAll('#rank-bet-pick button')].map(b => b.textContent + (b.classList.contains('on') ? '*' : '')).join(' '));
-    const tabs = await p.evaluate(() => [...document.querySelectorAll('#rank-style-tabs [data-style]')].map(b => b.textContent + (b.classList.contains('on') ? '*' : '')).join(' '));
+    const tabs = (await FP.list(p)).join(' ');
     const p1 = await pick();
     // ワイドを足して（2つ → 解答者が選ぶ）、順位を外す（ワイドだけ → 決まり）
     await p.evaluate(() => document.querySelector('#rank-bet-pick [data-bet="wide"]').click()); await p.waitForTimeout(300);
     const p2 = await pick();
-    await p.evaluate(() => document.getElementById('rank-style-tabs')?.scrollIntoView({ block: 'start' })); await p.screenshot({ path: path.join(OUT, `rank_bet_${nm}.png`) });
+    await p.evaluate(() => document.getElementById('rank-bet-pick')?.scrollIntoView({ block: 'start' })); await p.screenshot({ path: path.join(OUT, `rank_bet_${nm}.png`) });
     await p.evaluate(() => document.querySelector('#rank-bet-pick [data-bet="tri"]').click()); await p.waitForTimeout(300);
     await p.evaluate(() => {
       document.getElementById('question-text').value = '売上ランキング';

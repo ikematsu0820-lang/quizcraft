@@ -286,8 +286,7 @@ App.PanelBoard = {
         markBoard(false);
         markTitle(false);
         this.fitBoardBox(false);
-        window.App.FormPick.clear();
-        if (window.App.PlayStyle) window.App.PlayStyle.renderCardTabs(C); // カードの形の名前（play_style.js）
+        window.App.FormPick.draw(C); // カード・予想・スライドショーの形の名前（パネルは下で）
         document.querySelectorAll('#cm-mode-slot .pb-qmode-wrap').forEach(el => el.remove()); // 前の描画の「パネルごとに問題を出す」
         if (!isMultiFamily) { this.active = false; return; }
         // 前の多答（一覧・ランキング・手書き・何個でも）は、ほかのセットを開いた後の印が残っていても必ず1対多のマス目で開く（2026-12-29 — パネルの後に手書きの多答を開くと1対1に見えた）
@@ -374,7 +373,7 @@ App.PanelBoard = {
     },
     renderStyleTabs: function (C) {
         const can = !this.board || this.freshSet(C);
-        window.App.FormPick.head(this.formName(), can ? () => this.changeForm(C) : null, true);
+        window.App.FormPick.head(this.formName(), can ? () => this.changeForm(C) : null);
     },
     // まとめ作成（1行目に問題、次の行から答え）は1対多の書き方なので、1対1だけのセットでは出さない
     noBulk: function () {
@@ -1201,7 +1200,7 @@ App.PanelBoard = {
         const row = document.createElement('div');
         row.className = 'pb-row';
         row.style.cssText = 'display:flex; align-items:var(--pb-row-al, center); gap:4px; min-width:0;';
-        const inp = 'height:24px !important; min-height:0; margin:0; padding:0 6px !important; background:var(--pb-in-bg, rgba(255,255,255,0.06)) !important; border:var(--pb-in-bd, 1px solid #334155) !important; border-radius:4px; color:#fff; font-size:var(--fs-sm);';
+        const inp = 'height:28px !important; min-height:0; margin:0; padding:4px 8px !important; background:var(--pb-in-bg, rgba(255,255,255,0.06)) !important; border:var(--pb-in-bd, none) !important; border-radius:8px; color:#fff; font-size:var(--fs-sm);';
         // 見出しの画像（マスの表に出す 2026-12-30 持ち主「見出しの方に入れたい時もある」）— 見出しの欄の右の小さなボタン
         const fbtn = '<button type="button" class="pb-fimg" aria-label="見出しの画像"></button>';
         row.innerHTML = `

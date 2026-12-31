@@ -49,7 +49,7 @@ window.App.QuizCheck = {
             if (panels.some(p => p && !String(p.answer || '').trim())) miss.push('答え（未入力のパネルあり）');
         } else if (t === 'choice') {
             if (c.length < 2) miss.push('選択肢（2つ以上）');
-            if (correct.length === 0) miss.push(q.multi ? 'ダウト（×の選択肢）' : '正解');
+            if (correct.length === 0) miss.push(q.multi ? 'ドボンのカード' : '正解');
         } else if (t === 'sort' && q.rp === 'rl') {
             // 予想のルーレット — 正解は盤の項目
             const R = window.App.Roulette, conf = (window.App.Data && window.App.Data.currentConfig) || {};

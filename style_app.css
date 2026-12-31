@@ -66,7 +66,7 @@
 
 /* ---------- 主役のボタン: 平らな塗り（グラデーションと光る影をやめる） ---------- */
 /*   司会者の進行ボタンは host_shell.css だけで決める（ここで強く金に塗っていたので、連想のヒントを開く間・判定中も金のままだった 2026-12-25 確かめ直し C20） */
-#creator-inline-add-btn, #cm-next-btn, .im-start, .ps-go,
+#creator-inline-add-btn, #cm-next-btn, .bulk-add, .im-start, .ps-go,
 .ah-go, #auto-host-view .btn-primary {
     background: var(--rf-accent) !important; background-image: none !important;
     color: var(--rf-accent-ink) !important;
@@ -978,11 +978,14 @@ body:not(.cs-kb) #cs-screen .cs-cards:has(.cs-card) { padding-bottom: 128px; }
 }
 #creator-bulk-input.bulk-input::placeholder { color: #5c5c66; }
 #creator-bulk-input.bulk-input.is-edit { min-height: 50vh; }
-.bulk-preview { min-height: 1.2em; margin: 0 0 8px; color: var(--qc-sub, #8b8b95); font-size: var(--fs-sm); line-height: 1.5; }
-.bulk-preview .bulk-first { margin: 2px 0 0; padding: 0; background: none; color: #c9c9cf; font-size: var(--fs-sm); }
+.bulk-preview { flex: 0 0 auto; margin: 0 0 12px; }
+.bulk-n { height: 24px; color: var(--qc-text); font-size: var(--fs-sm); line-height: 24px; }
+.bulk-n span { margin-left: 12px; color: #f87171; }
+.bulk-rows { height: 200px; margin-top: 4px; overflow-y: auto; overscroll-behavior: contain; }
+.bulk-rows :is(.cp-qrow, .cs-card-in) { cursor: default; }
+.bulk-rows .cs-card-in { padding: 10px 0; background: none; }
 .bulk-add {
-    display: block; width: 100%; min-height: 48px; margin: 0; border: none; border-radius: var(--r-ctl, 8px);
-    background: linear-gradient(135deg, #c9a24a 0%, #a8863a 100%); color: #fff;
+    display: block; flex: 0 0 auto; width: 100%; min-height: 48px; margin: 0; border: none; border-radius: var(--r-ctl, 8px);
     font-size: var(--fs-md); font-weight: 500; cursor: pointer;
 }
 .bulk-add:disabled { opacity: 0.35; cursor: default; }
@@ -1135,7 +1138,9 @@ html:has(body.cs-on), body.cs-on { overscroll-behavior-y: none; }
     #cp-extra { display: none; }
     #creator-view.cp-on #cp-extra { display: block; margin-top: 16px; }
     #creator-view.cp-on #cp-extra #creator-options-extra:empty { display: none; }
-    #creator-view.cp-on #cp-extra #creator-bulk-panel:not(.hidden) { height: auto; min-height: 420px; }
+    #creator-view.cp-on #cp-extra #creator-bulk-panel:not(.hidden) { height: max(480px, 100dvh - 128px); }
+    #creator-view.cp-on:has(#cp-mode-slot:not(.hidden)) #cp-extra #creator-bulk-panel:not(.hidden) { height: max(480px, 100dvh - 172px); }
+    #creator-view.cp-on #creator-bulk-input.is-edit { min-height: 160px; }
     #cp-mode-slot { display: none; }
     /* 問題ごとの欄（解説など）も文字の4段にそろえる（PCだけ。スマホは cm-edit 側で決めている） */
     #creator-view.cp-on .rv-qbox > summary, #creator-view.cp-on .rv-qbox > summary small { font-size: var(--fs-sm); font-weight: 400; }
@@ -1164,7 +1169,7 @@ html:has(body.cs-on), body.cs-on { overscroll-behavior-y: none; }
     #creator-view.cp-on #creator-rules-subtabs { --sw-raise-on: transparent; justify-content: flex-start; gap: 18px; padding: 0; }
     #creator-view.cp-on #creator-rules-subtabs .creator-rules-subtab-btn { flex: 0 0 auto; padding-left: 2px; padding-right: 2px; }
     #creator-view.cp-on .cp-tab.cp-tab-on { box-shadow: none; }
-    #creator-view.cp-on #creator-inline-add-btn { --rf-accent: #c9a24a; --rf-accent-ink: #1a1408; }
+    #creator-view.cp-on :is(#creator-inline-add-btn, .bulk-add) { --rf-accent: #c9a24a; --rf-accent-ink: #1a1408; }
     #creator-view.cp-on #cp-mode-slot .seg-ctl { gap: 18px; padding: 0; background: none; border: none; border-radius: 0; }
     #creator-view.cp-on #cp-mode-slot .seg-ctl button { flex: 0 0 auto; padding: 4px 2px; border-radius: 0; }
     #creator-view.cp-on #cp-mode-slot .seg-ctl button.on { text-decoration: underline 2px; text-underline-offset: 8px; }

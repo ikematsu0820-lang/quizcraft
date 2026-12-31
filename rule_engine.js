@@ -74,7 +74,7 @@ App.RuleEngine = {
     modes: function (ctx) {
         // 順番に回して遊ぶ形式（ダウト・数字予想）
         const turnOnly = ctx.isBlackjack || ctx.isDobon;
-        const turnOnlyWhy = ctx.isDobon ? 'ダウトは順番に回して遊ぶ形式です' : '数字予想は順番に回して遊ぶ形式です';
+        const turnOnlyWhy = ctx.isDobon ? 'ドボンは順番に回して遊ぶ形式です' : 'カウントアップは順番に回して遊ぶ形式です';
         if (ctx.nearPin) {
             const why = 'ニアピンは全員が同時に数を答える形式です';
             return [
@@ -871,7 +871,7 @@ App.RuleEngine = {
     playerGuide: function (conf, questions) {
         const c = conf || {};
         const ctx = this.context(c, questions);
-        if (ctx.isDobon) return '順番に1人ずつ、選択肢を1つ選びます。ダウト（はずれ）を選んだら、その問題は終わりです。';
+        if (ctx.isDobon) return '順番に1人ずつ、選択肢を1つ選びます。ドボンを選んだら、その問題は終わりです。';
         if (ctx.isBlackjack) return '順番に1人ずつ項目を選び、合計を目標の数に近づけます。';
         if (ctx.panelSay) return ctx.mode === 'buzz' ? '分かったら PUSH! を押し、答えは口頭。当たると、そのマスが開きます。' : '自分の番に、答えを口頭で。当たると、そのマスが開きます。';
         if (ctx.isPanel) return ctx.mode === 'buzz' ? '分かったら PUSH! を押し、パネルの番号と答えを口で言います。' : '自分の番が来たら、パネルの番号と答えを口で言います。';

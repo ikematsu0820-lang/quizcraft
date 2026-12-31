@@ -246,30 +246,20 @@ App.PlayStyle = {
     SLIDE_KINDS: [['nonstop', 'ノンストップ', 'free_written', 'normal'], ['relay', 'リレー', 'free_oral', 'turn'], ['pick', '流れる4択', 'choice_single', 'normal'], ['nonstop_turn', '', 'free_oral', 'turn']],
     SLIDE_TABS: [['free', '一問一答'], ['choice', '流れる4択']],
     slideGroup: function (k) { return k === 'pick' ? 'choice' : 'free'; },
-    renderSlideTabs: function (C) {
-        document.querySelectorAll('#slide-kind-tabs').forEach(el => el.remove());
+    slidePic: function (g) {
+        return `<i class="pb-pic pb-pic-${g === 'choice' ? 'flow' : 'free'}" aria-hidden="true"><b></b><s>${g === 'choice' ? '<u></u><u class="o"></u><u></u>' : '<u></u>'}</s></i>`;
+    },
+    // 形の名前（書く画面の上、Q1 の右）。問題がある時は形を変えられないので、名前だけ
+    slideHead: function (C) {
         const conf = window.App.Data.currentConfig || {};
-        const t = (C && C.currentType) || '';
-        if (!conf.slideshow || !C || !(/^choice/.test(t) || /^free_(written|oral)$/.test(t)) || t === 'choice_multi') return;
-        // スマホの一問一答は台本の形（creator_script.js）— タブは問題文の欄の上に
-        const CS = window.App.CreatorScript;
-        const area = (CS && CS.active && CS.active() && document.querySelector('#cs-screen .cs-qwrap')) || document.getElementById('creator-monitor-q-area');
-        if (!area || !area.parentNode) return;
-        const cur = window.App.RuleEngine.slideKind(conf, t);
-        const curGroup = this.slideGroup(cur);
-        const hasQs = (window.App.Data.createdQuestions || []).length > 0 || C.editingIndex !== null;
-        // タブは問題の形で2つ（一問一答／流れる4択）。問題がある時は形を変えられないので、タブは出さない（選べない物は出さない）
-        const kinds = this.SLIDE_TABS.filter(([g]) => !hasQs || g === curGroup);
-        if (kinds.length < 2) return;
-        const tabs = document.createElement('div');
-        tabs.id = 'slide-kind-tabs';
-        tabs.className = 'pb-style-tabs';
-        tabs.innerHTML = `<div class="seg-ctl" role="radiogroup" aria-label="遊び方">${kinds.map(([g, label]) =>
-            `<button type="button" role="radio" aria-checked="${g === curGroup}" data-kind="${g}" class="${g === curGroup ? 'on' : ''}">${label}</button>`).join('')}</div>`;
-        area.parentNode.insertBefore(tabs, area);
-        tabs.querySelectorAll('button').forEach(b => {
+        const t = C.currentType || '';
+        if (!conf.slideshow || !(/^choice/.test(t) || /^free_(written|oral)$/.test(t)) || t === 'choice_multi') return;
+        const cur = window.App.RuleEngine.slideKind(conf, t), g = this.slideGroup(cur);
+        const fresh = !(window.App.Data.createdQuestions || []).length && C.editingIndex === null;
+        window.App.FormPick.head(this.SLIDE_TABS.find(x => x[0] === g)[1], !fresh ? null : async () => {
+            const to = await window.App.FormPick.choose('スライドショーの形', this.SLIDE_TABS.map(([k, n]) => [k, n, this.slidePic(k)]), g);
             // 一問一答に切り替えた時はノンストップ（最初の遊び方）から
-            b.onclick = () => { if (b.dataset.kind !== curGroup) this.switchSlide(C, cur, b.dataset.kind === 'free' ? 'nonstop' : 'pick'); };
+            if (to && to !== g) this.switchSlide(C, cur, to === 'free' ? 'nonstop' : 'pick');
         });
     },
     //   fresh … 形式を選んだ直後（書きかけは無いので確かめない）
@@ -302,7 +292,7 @@ App.PlayStyle = {
                 try { if (same && C._readFormDataForPreview) data = C._readFormDataForPreview(); } catch (e) { data = null; }
                 C.renderForm(kind[2], data || undefined);
             } else {
-                this.renderSlideTabs(C);
+                window.App.FormPick.draw(C);
                 this.slideCheckLabel();
             }
             if (C.renderRulesSection) C.renderRulesSection();
@@ -344,7 +334,7 @@ App.PlayStyle = {
         this.start('free', { type: 'free_written', id: 'slideshow', label: 'スライドショー',
             conf: { mode: 'normal', scoreType: 'uniform', slideshow: true, slideKind: 'nonstop', writeBy: 'keyboard', timeLimitEnabled: 'on', timerKind: 'per_q', timeLimitSeconds: 10 } });
         const C = window.App.Creator;
-        this.renderSlideTabs(C); // 書く画面は設定より先に描かれるので、出し方のタブはここで
+        window.App.FormPick.draw(C); // 書く画面は設定より先に描かれるので、形の名前はここで
         if (C && C.renderRulesSection) C.renderRulesSection();
         try { if (C && C.renderList) C.renderList(); } catch (e) { /* noop */ }
         this.updateChip();
@@ -359,8 +349,8 @@ App.PlayStyle = {
         if (!RE || !C) return '';
         const qs = C.effectiveQuestionsForRestrictions ? C.effectiveQuestionsForRestrictions() : (window.App.Data.createdQuestions || []);
         const ctx = RE.context(conf, qs);
-        if (ctx.isDobon) return 'ダウト（順番に回す）';
-        if (ctx.isBlackjack) return '数字予想（順番に引く）';
+        if (ctx.isDobon) return 'ドボン（順番に回す）';
+        if (ctx.isBlackjack) return 'カウントアップ（順番に引く）';
         if (ctx.nearPin) return '数字予想（一斉に近い数）';
         const who = ctx.mode === 'solo' ? '1人で' : ((RE.WHO[ctx.mode] || {}).label || '');
         // スライドショー — 解答権と時間（順番は1人ずつの時間・過ぎたら次の人へ）
@@ -412,14 +402,14 @@ App.PlayStyle = {
     };
 })();
 
-// 書く画面を描くたびに、スライドショーのタブも描き直す（カードの形の名前は panel_board.js の afterRenderForm から）
+// 書く画面を描くたびに、流れる4択の〇×の形を隠す（形の名前は panel_board.js の afterRenderForm から）
 (function () {
     const C = window.App && window.App.Creator;
     if (!C || !C.renderForm || C.renderForm._cardTabs) return;
     const orig = C.renderForm;
     C.renderForm = function () {
         const r = orig.apply(this, arguments);
-        try { window.App.PlayStyle.renderSlideTabs(this); window.App.PlayStyle.slideCheckLabel(); requestAnimationFrame(() => window.App.PlayStyle.slideCheckLabel()); } catch (e) { /* noop */ }
+        try { window.App.PlayStyle.slideCheckLabel(); requestAnimationFrame(() => window.App.PlayStyle.slideCheckLabel()); } catch (e) { /* noop */ }
         return r;
     };
     C.renderForm._cardTabs = true;
