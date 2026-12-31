@@ -82,7 +82,7 @@ App.Dialog = {
 /* 選ぶだけの一覧: 左揃えの行。いまの物は金の字と ✓ */
 .qd-btn.qd-li { display:flex; align-items:center; gap:12px; flex:none; min-height:48px; padding:0 12px; text-align:left; background:none; color:#e5e5e8; font-weight:400; }
 .qd-btn.qd-li > span { flex:1; min-width:0; }
-.qd-btn.qd-li.now { background:rgba(201,162,74,0.12); color:var(--qc-accent, #c9a24a); }
+.qd-btn.qd-li.qd-now { background:rgba(201,162,74,0.12); color:var(--qc-accent, #c9a24a); }
 .qd-btns.qd-lis { gap:2px; margin:10px -8px 0; }
 .qd-lis .qd-btn.qd-cancel { margin-top:8px; flex:none; background:none; color:#8b8b95; }
 /* シート・窓・画面いっぱいの物・帯の出方（App.Sheet）— sh-rise が付いた物は下から、付かない物はふわっと */
@@ -176,7 +176,7 @@ App.Dialog = {
                     ${opts.title ? `<p class="qd-title">${esc(opts.title)}</p>` : ''}
                     ${message ? `<div class="qd-msg">${esc(message)}</div>` : ''}
                     ${opts.check ? `<label class="qd-check"><input type="checkbox" class="qd-check-in"><span>${esc(opts.check)}</span></label>` : ''}
-                    <div class="qd-btns qd-col${list ? ' qd-lis' : ''}">${buttons.map((b, i) => `<button type="button" class="qd-btn ${list && b.kind !== 'cancel' ? 'qd-li' + (b.kind === 'now' ? ' now on' : '') : cls[b.kind] || 'qd-plain'}" data-i="${i}">${inner(b)}</button>`).join('')}</div>
+                    <div class="qd-btns qd-col${list ? ' qd-lis' : ''}">${buttons.map((b, i) => `<button type="button" class="qd-btn ${list && b.kind !== 'cancel' ? 'qd-li' + (b.kind === 'now' ? ' qd-now on' : '') : cls[b.kind] || 'qd-plain'}" data-i="${i}">${inner(b)}</button>`).join('')}</div>
                 </div>`;
             // opts.check があれば { value, checked } を返す（「次から聞かない」など）
             const done = (v) => {

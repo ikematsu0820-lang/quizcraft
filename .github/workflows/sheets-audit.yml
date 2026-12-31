@@ -25,6 +25,7 @@ jobs:
           mkdir -p dev/tests/out/sheets
           export PLAYWRIGHT=playwright
           for g in saved create game host player prog more; do CASE=$g SHOT=$PWD/dev/tests/out/sheets timeout 400 node dev/tests/popup_motion.js > dev/tests/out/sheets/log-$g.txt 2>&1 & done
+          for t in carry_next hover_guard rank_pick type_points; do timeout 300 node dev/tests/$t.js > dev/tests/out/sheets/log-t-$t.txt 2>&1; echo "exit $?" >> dev/tests/out/sheets/log-t-$t.txt; done &
           wait $(jobs -p | tail -n +2) || true
           tail -n 60 dev/tests/out/sheets/log-*.txt | cut -c1-300 || true
       - name: 撮った画面を戻す
