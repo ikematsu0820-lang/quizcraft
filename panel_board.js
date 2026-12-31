@@ -421,7 +421,13 @@ App.PanelBoard = {
         const g = this.listToMany(q, /^ranking_/.test(q.type || ''));
         g.c = g.panels.map(p => p.answer); g.correct = g.c.slice();
         if (q.design) g.design = { ...q.design };
+        if (/^ranking_/.test(q.type)) g.rankPos = true; // マスの並び＝答えの順位（配点「順位ごと」で使う）
         return g;
+    },
+    // マス i の点 — 書いてある点、無ければルールの配点（ランキングの「順位ごと」はそのマスの順位の点）。判定（pbJudge）と司会の「？」（rule_card.js）の両方がここを使う
+    ownPts: function (p) { return !!p && p.pts !== '' && p.pts !== null && p.pts !== undefined && !isNaN(Number(p.pts)); },
+    cellPts: function (conf, q, p, i, info) {
+        return this.ownPts(p) ? Number(p.pts) : window.App.RuleEngine.correctPoints(conf, q, Object.assign({}, info, q && q.rankPos ? { pos: i } : null));
     },
 
     // 1対1 ⇄ 1対多（今の中身は引き継ぐ。問題文は行に持っておく）
@@ -1479,9 +1485,7 @@ App.PanelBoard = {
     remain: function (pb) { return pb.panels.filter((_, i) => !pb.status[i] || pb.status[i].r !== 'ok' && pb.status[i].r !== 'closed').length; },
     // そのマスの正解の点。配点「司会が決める」は〇でも点を入れない（マスの点も。点は司会者の画面の点の札で — host_console.js givePts）
     ptsOf: function (pb, idx, conf, q, info) {
-        const p = pb.panels[idx] || {};
-        const fixed = p.pts !== '' && p.pts !== null && p.pts !== undefined && !isNaN(Number(p.pts));
-        return pb.countScore ? 1 : (conf || {}).scoreType === 'host' ? 0 : fixed ? Number(p.pts) : App.RuleEngine.correctPoints(conf, q, info || {});
+        return pb.countScore ? 1 : (conf || {}).scoreType === 'host' ? 0 : this.cellPts(conf, q, pb.panels[idx], idx, info);
     },
     // 正解した人がマスを取る
     take: function (pb, idx, pid, name) {

@@ -30,16 +30,6 @@ App.CardRules = {
         // スマホの書く画面は、別の所に「勝利条件」の切り替えを作っている — それも隠す
         document.querySelectorAll('[data-ng-rule-row], .cm-ng-rule').forEach(el => el.classList.add('hidden'));
     },
-    describe: function (c, ctx) {
-        const pts = c.uniformPts !== undefined && c.uniformPts !== '' ? Number(c.uniformPts) : 1;
-        if (ctx.isDobon) {
-            const hit = c.cdHit === 'out' ? 'ドボンした人は脱落' : (c.cdHit === 'zero' || (!c.cdHit && !(Number(c.wrongDeduct) > 0))) ? 'ドボンした人は持ち点が0' : Number(c.wrongDeduct) > 0 ? `ドボンした人は−${Number(c.wrongDeduct)}点` : 'ドボンした人は点なし';
-            return `順番に1人ずつカードを引く${c.turnFirst === 'low' ? '（点の低い人から）' : ''}。セーフで${pts}点、${hit}。${c.cdEnd === 'all' ? 'セーフのカードが無くなるまで続ける。' : 'ドボンが出たら終わり。'}`;
-        }
-        const loss = Number(c.ngLoss) > 0 ? `負けた人は−${Number(c.ngLoss)}点。` : '';
-        if (c.ngWin === 'burst') return `順番にカードを引き、全員で数を足していく。目標を超えさせた人の負け（ほかの人に${pts}点）。${loss}`;
-        return `順番にカードを引き、自分の数を足していく。目標に一番近い人が勝ちで${pts}点。${c.ngBust === 'reset' ? '超えたら0に戻る' : '超えたらアウト'}${c.ngStop === 'off' ? '、ストップはできない' : '、途中でストップできる'}。${loss}`;
-    },
 };
 
 (function () {
@@ -60,18 +50,6 @@ App.CardRules = {
         const s = origMain.apply(this, arguments);
         if (ctx && ctx.isCard) s.push('#cd-first', '#cd-safe', '[data-rp="cdHit"]', '#cd-deduct', '#cd-end', '[data-rp="ngWin"]', '#cd-win-pts', '#cd-bust', '#cd-stop', '#cd-loss');
         return s;
-    };
-    const origDesc = RE.describe;
-    RE.describe = function (conf, questions) {
-        const ctx = this.context(conf || {}, questions);
-        if (!ctx.isCard) return origDesc.apply(this, arguments);
-        return CR.describe(conf || {}, ctx);
-    };
-    const origGuide = RE.playerGuide;
-    if (origGuide) RE.playerGuide = function (conf, questions) {
-        const ctx = this.context(conf || {}, questions);
-        if (!ctx.isCard) return origGuide.apply(this, arguments);
-        return CR.describe(conf || {}, ctx);
     };
 
     const origFormat = RP.renderFormat, origCorrect = RP.renderCorrect, origWrong = RP.renderWrong;

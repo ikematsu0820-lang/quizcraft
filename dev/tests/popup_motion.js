@@ -273,7 +273,7 @@ const groups = {
     for (const [w, h] of sizes) {
       let p = await page(w, h); const O = { force: forceQd }; const mob = p._mob; const D = mob ? { drag: 'drag' } : {};
       await start(p, { mode: 'normal' }, [1, 2, 3].map(i => ({ type: 'choice', q: '日本で一番高い山は？' + i, c: ['富士山', '北岳', '穂高岳', '槍ヶ岳'], correct: [0] })));
-      await run(p, 'guide', '今回の遊び方（待合室）', QD, () => { window.App.Dialog.alert('一斉に答える\n正解した人に10点', { title: '今回の遊び方', ok: '閉じる' }); }, { ok: click('.qd-ok'), out: 'out' }, O);
+      await run(p, 'guide', '今回の遊び方（待合室）', QD, () => { window.App.RuleCard.open(); }, { cancel: click('.qd-cancel'), out: 'out', esc: 'esc', ...D }, O);
       await to(p, 2);
       await run(p, 'host-more', '司会者の「…」メニュー', QD, () => { window.App.HostConsole.openMore(); }, { out: 'out', cancel: last('.qd-btn'), esc: 'esc', ...D }, O);
       await run(p, 'mon-open', 'モニターを開く', QD, () => { window.App.HostConsole.monitorMenu(); }, { out: 'out', cancel: click('.qd-cancel') }, O);
