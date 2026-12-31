@@ -2854,7 +2854,7 @@ window.App.Viewer = {
             <div style="display:flex; flex-direction:column; height:100%; padding:2vh 2vw; box-sizing:border-box; font-family:'M PLUS 1p',sans-serif;">
                 <div style="display:flex; align-items:baseline; gap:2vw; margin-bottom:1.5vh;">
                     <div style="flex:1; min-width:0; color:#fff; font-size:3.4vh; font-weight:900; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(ng.theme || q.q || '')}</div>
-                    <div style="color:var(--th-accent, #ffd700); font-size:3vh; font-weight:900; white-space:nowrap;">${isBJ ? `目標 ${ng.target}${unit}・超えたらアウト` : `${ng.target}${unit} を超えたら負け`}</div>
+                    <div style="color:var(--th-accent, #ffd700); font-size:3vh; font-weight:900; white-space:nowrap;">${isBJ ? `目標 ${ng.target}${unit}・超えたら${ng.bustReset ? '0に戻る' : 'アウト'}` : `${ng.target}${unit} を超えたら負け`}</div>
                 </div>
                 <div style="flex:1; min-height:0; display:flex; gap:2vw;">
                     <div style="flex:0 0 26%; overflow:hidden;">${scoreHtml}</div>

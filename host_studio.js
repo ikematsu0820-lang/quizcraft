@@ -4812,7 +4812,7 @@ App.Studio = {
                 rule: ng.rule, target: ng.target, unit: ng.unit, theme: ng.theme,
                 items: ng.items.map(it => it.name),
                 values: ng.values, used: ng.used.length ? ng.used : null,
-                order: ng.order, names: ng.names, totals: ng.totals, shared: ng.shared, canStop: ng.canStop,
+                order: ng.order, names: ng.names, totals: ng.totals, shared: ng.shared, canStop: ng.canStop, bustReset: ng.bustReset || null,
                 out: Object.keys(ng.out).length ? ng.out : null,
                 turn: cur, resolved: ng.resolved, last: ng.last, seq: ng.seq,
                 finished: ng.finished, result: ng.result, showResult: ng.showResult,
@@ -4995,7 +4995,7 @@ App.Studio = {
                 : (ng.result.loser ? `負け：${esc(ng.result.loser)}` : '引き分け')}</div>` : '';
         box.innerHTML = `
             <div style="color:#8b8b95; font-size:12px; margin-bottom:6px; border-bottom:1px solid #333; padding-bottom:5px;">
-                数字予想 ／ ${isBJ ? `目標 ${ng.target}${unit}・超えたらアウト` : `${ng.target}${unit} を超えたら負け`}
+                数字予想 ／ ${isBJ ? `目標 ${ng.target}${unit}・超えたら${ng.bustReset ? '0に戻る' : 'アウト'}` : `${ng.target}${unit} を超えたら負け`}
                 ${!isBJ ? `<span style="float:right; color:#dcc078; font-weight:bold;">いまの合計 ${ng.shared}${unit}</span>` : ''}
             </div>
             <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap:6px; margin-bottom:8px;">${players}</div>
