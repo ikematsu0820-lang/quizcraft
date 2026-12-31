@@ -980,7 +980,8 @@ img.q-photo.rv-img-zoom { transform: scale(3.2); }
 .kb-big em { font-size: 8cqh; }
 .kb-face { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 1.6cqw; height: 100%; }
 .kb-face i { flex: none; font-style: normal; font-family: 'Arial Black', sans-serif; color: var(--th-accent, #c9a24a); font-size: 0.6em; }
-.kb-face b { min-width: 0; font-weight: 900; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kb-face b { min-width: 0; font-weight: 900; line-height: 1.15; white-space: nowrap; transform-origin: 0 50%; } /* 長い名前は keiba_board.js fit が詰める・2行にする */
+.kb-face b.is-two { display: flex; flex-direction: column; }
 .kb-big .kb-face { font-size: 9cqh; }
 .kb-img { flex: none; height: 80%; max-width: 20cqw; object-fit: contain; border-radius: 0.8cqh; }
 .kb-flip { animation: kbFlip 0.55s cubic-bezier(0.2, 0.9, 0.3, 1) both; transform-origin: 50% 50%; }
@@ -988,6 +989,7 @@ img.q-photo.rv-img-zoom { transform: scale(3.2); }
 .kb-rest .kb-row { gap: 1cqw; padding: 0 1.2cqw; }
 .kb-rest .kb-row em { font-size: 3.6cqh; }
 .kb-rest .kb-face { font-size: 3.8cqh; gap: 0.8cqw; }
+.kb-rest .kb-img { max-width: 3.6cqw; } /* 小さい行は写真より名前が読めるように */
 .kb-pay { flex: none; display: flex; justify-content: center; flex-wrap: wrap; gap: 1cqh 2.4cqw; font-size: 3cqh; }
 .kb-pay b { margin-left: 0.8cqw; font-family: 'Oswald', 'Bebas Neue', sans-serif; font-size: 4cqh; font-weight: 600; color: var(--th-accent, #c9a24a); }
 .kb-main { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 34cqw; gap: 1.6cqw; }
