@@ -618,6 +618,7 @@ App.CreatorDesktop = {
         // 場面の切り替えはデザインの時だけ（ルールには出さない）。元の display が書き込みなので、ここで切り替える
         const st = document.getElementById('creator-preview-slide-tabs');
         if (st) st.style.display = (isPc && this.activeInlinePanel === 'rules') ? 'none' : 'flex';
+        this.renderPreviewSlideTabs();
         // デザインの選択枠（金の線）は16:9の枠の時だけ。問題を書く時に出ると枠が二重に見えた
         try { C.highlightSelectedObject(); } catch (e) { /* noop */ }
     });
