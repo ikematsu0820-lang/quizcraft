@@ -1,0 +1,33 @@
+name: ask-audit
+on:
+  push:
+    branches: ['claude/audit-ask']
+permissions:
+  contents: write
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y fonts-noto-cjk
+      - env: { PLAYWRIGHT: playwright }
+        run: |
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          sleep 1; mkdir -p shout
+          (SHOT=shout HALF=0 node dev/tests/correct_ask.js > shout/ask0.txt 2>&1) &
+          (SHOT=shout HALF=1 node dev/tests/correct_ask.js > shout/ask1.txt 2>&1) &
+          (node dev/tests/buzz_guard.js > shout/buzz.txt 2>&1; node dev/tests/panel_open.js > shout/panel.txt 2>&1; node dev/tests/early_correct_btn.js > shout/early.txt 2>&1; node dev/tests/test_mainbar.js > shout/mainbar.txt 2>&1) &
+          wait %2 %3 %4
+          HALF=0 SHOT=shout node dev/tests/no_correct.js > shout/nc0.txt 2>&1 || true
+          HALF=1 SHOT=shout node dev/tests/no_correct.js > shout/nc1.txt 2>&1 || true
+          tail -n 60 shout/*.txt
+      - run: |
+          B=claude/out-ask-${GITHUB_SHA::7}
+          git config user.name audit; git config user.email audit@users.noreply.github.com
+          git checkout --orphan out; git rm -rfq --cached .; git add -f shout; git commit -qm shout; git push -q origin HEAD:refs/heads/$B
