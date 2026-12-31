@@ -188,8 +188,8 @@ App.HostConsole = {
         const S = this.S();
         if (Date.now() - (this._keyAt || 0) < 400 || Date.now() - ((S && S._stepAt) || 0) < 400) return;
         this._keyAt = Date.now();
-        if (S) S._byHand = true; // 正解の2回押し（host_studio.js correctEarly）と〇✕の守り（judgeTap）は、キーでも同じ
-        try { el.click(); } finally { if (S) S._byHand = false; }
+        if (S) S._byHand = el; // 正解の確かめ（host_studio.js pressCorrect）と〇✕の守り（judgeTap）は、キーでも同じ
+        try { el.click(); } finally { if (S) S._byHand = null; }
     },
 
     // ---------------------------------------------------------
@@ -254,7 +254,8 @@ App.HostConsole = {
         const view = document.getElementById('host-control-view');
         if (!S || !view || !S.correctEarly) return;
         const q = (window.App.Data.studioQuestions || [])[window.App.State.currentQIndex || 0] || {};
-        view.classList.toggle('hc-early-correct', S.correctEarly() && !/^assoc/.test(q.type || '') && document.getElementById('btn-phase-main')?.textContent === S._correctLabel(q));
+        view.classList.toggle('hc-early-correct', S.correctEarly() && !/^assoc/.test(q.type || '') && !!(document.getElementById('btn-phase-main')?.onclick || {}).opensCorrect);
+        S.checkAsk();
         const buzz = S.buzzWaits(q);
         const ph = document.querySelector('#studio-q-number-large .hc-phase');
         if (!ph) return;

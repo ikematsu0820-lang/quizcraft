@@ -642,7 +642,7 @@ window.App.bindEvents = function () {
                 const pick = await window.App.Dialog.choose('保存していない変更があります', [
                     { label: '保存する', value: 'save', kind: 'ok' },
                     { label: '保存せずに戻る', value: 'discard', kind: 'danger' },
-                    { label: 'やめる', value: null, kind: 'cancel' },
+                    { value: null, kind: 'cancel' },
                 ]);
                 if (!pick) return;
                 // 「保存せずに戻る」は下書きも捨てる（次に別の形式を開いた時に「保存していない下書き」と出ていた）
@@ -823,8 +823,8 @@ window.App._showTestNavBar = function (testId, playerCount) {
     // 写しのボタンの2度押しは1回分だけ（元のボタンへは写しから押すので、元の 0.4秒の受けない間が効かない — 2026-12-25 確かめ直し C12）
     let pressAt = 0;
     const once = (e) => { if (e && e.isTrusted && Date.now() - pressAt < 400) return false; pressAt = Date.now(); return true; };
-    // 写しから押しても、元のボタンの守り（正解の2回押し・〇✕の judgeTap）が効くように
-    const byHand = (e, press) => { const S = window.App.Studio; if (S) S._byHand = !!(e && e.isTrusted); try { press(); } finally { if (S) S._byHand = false; } };
+    // 写しから押しても、元のボタンの守り（正解の確かめ・〇✕の judgeTap）が効くように。_byHand は押したボタン
+    const byHand = (e, press) => { const S = window.App.Studio; if (S) S._byHand = e && e.isTrusted ? e.currentTarget : null; try { press(); } finally { if (S) S._byHand = null; } };
     mMain.onclick = (e) => { if (!once(e)) return; const m = srcMain(); if (m && !mMain.disabled) byHand(e, () => m.click()); setTimeout(syncBar, 50); };
     const pressJudge = (sel) => (e) => { if (!once(e)) return; const b = srcJudge() && srcJudge().querySelector(sel); if (b) byHand(e, () => b.click()); setTimeout(syncBar, 50); };
     mOk.onclick = pressJudge('.hc-judge-ok');
@@ -1411,7 +1411,7 @@ window.App.Dashboard = {
         bar.querySelector('.ds-order').onclick = async () => {
             const v = await window.App.Dialog.choose('', [
                 ...this.SORTS.map(([value, l]) => ({ label: l, value, kind: value === key ? 'now' : 'plain' })),
-                { label: 'やめる', value: null, kind: 'cancel' }
+                { value: null, kind: 'cancel' }
             ], { list: true, title: '並び順' });
             if (!v) return;
             this._sort = v;
@@ -1510,7 +1510,7 @@ window.App.Dashboard = {
         if (now) btns.push({ label: `「${this._leaf(now)}」の中に新しいフォルダ`, value: 'sub', kind: 'add' });
         btns.push({ label: '新しいフォルダ', value: 'new', kind: 'add' });
         if (folders.some(Boolean)) btns.push({ label: 'フォルダから出す', value: 'out', kind: 'plain' });
-        btns.push({ label: 'やめる', value: null, kind: 'cancel' });
+        btns.push({ value: null, kind: 'cancel' });
         const pick = await window.App.Dialog.choose(keys.length > 1 ? `${keys.length}セット` : (data.title || '名前なし'), btns, { title: 'フォルダに入れる' });
         if (!pick) return;
         let name = '';
@@ -1552,7 +1552,7 @@ window.App.Dashboard = {
                         <label class="dp-row"><input type="checkbox" value="${this.esc(it.key)}"><i class="ss-dot">${window.App.Icons.svg('check')}</i>
                             <span class="dp-name">${this.esc(it.title || '名前なし')}</span>
                             <small>${this.esc(it.folder ? `今「${this._leaf(it.folder)}」` : this.fmtName(it.format))}</small></label>`).join('')}</div>
-                    <div class="qd-btns"><button type="button" class="qd-btn qd-cancel" data-v="no">やめる</button><button type="button" class="qd-btn qd-ok" data-v="ok" disabled>入れる</button></div>
+                    <div class="qd-btns"><button type="button" class="qd-btn qd-cancel" data-v="no">${window.App.Dialog.cancelWord()}</button><button type="button" class="qd-btn qd-ok" data-v="ok" disabled>入れる</button></div>
                 </div>`;
             const ok = ov.querySelector('[data-v="ok"]');
             const picked = () => [...ov.querySelectorAll('.dp-row input:checked')].map(c => c.value);
@@ -1582,7 +1582,7 @@ window.App.Dashboard = {
         const btns = names.filter(n => n !== up && !this._under(n, old)).map(n => ({ label: this._pathText(n), value: 'f:' + n, kind: 'row', icon: 'folder', sub: `${count(n)}セット` }));
         btns.push({ label: '新しいフォルダ', value: 'new', kind: 'add' });
         if (up) btns.push({ label: '一番上へ出す', value: 'out', kind: 'plain' });
-        btns.push({ label: 'やめる', value: null, kind: 'cancel' });
+        btns.push({ value: null, kind: 'cancel' });
         const pick = await window.App.Dialog.choose(this._leaf(old), btns, { title: 'フォルダを移す' });
         if (!pick) return;
         let to = '';
@@ -1619,7 +1619,7 @@ window.App.Dashboard = {
         ].join('\n'), [
             { label: `フォルダと${n}セットを削除`, value: 'all', kind: 'del' },
             { label: 'フォルダだけ削除（セットは残す）', value: 'only', kind: 'plain' },
-            { label: 'やめる', value: null, kind: 'cancel' },
+            { value: null, kind: 'cancel' },
         ], { title: `「${this._leaf(name)}」を削除` });
         if (pick === 'all') await this.removeItems('saved_sets', sets.map(it => it.key), `${n}セットを削除`);
         if (pick !== 'only') return;

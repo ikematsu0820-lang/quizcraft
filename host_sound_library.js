@@ -169,7 +169,7 @@ window.App.SoundLibrary = {
         const pick = await D.choose('', [
             { label: '名前を変える', value: 'rename', kind: 'plain' },
             { label: '消す', value: 'remove', kind: 'danger' },
-            { label: 'やめる', value: null, kind: 'cancel' },
+            { value: null, kind: 'cancel' },
         ], { title: it.name, list: true });
         if (pick === 'rename') {
             const name = await D.prompt('名前', it.name);

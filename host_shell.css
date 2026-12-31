@@ -459,7 +459,6 @@
 #host-control-view #console-btn-phase-main.action-stop { background: #c62828; color: #fff; }
 #host-control-view #console-btn-phase-main.action-quiet,
 #host-control-view:is(.hc-judging, .hc-hint-first, .hc-early-correct) #console-btn-phase-main { background: var(--qc-s2); color: var(--qc-text); }
-#host-control-view #console-btn-phase-main.is-armed { color: var(--qc-accent); }
 #host-control-view #console-btn-phase-main:is(:disabled, .is-off) { background: var(--qc-s2); color: var(--qc-dim); cursor: default; } /* 押せない間は金にしない（暗い金がにごって見えた 2027-01-01 持ち主） */
 #host-control-view.hc-judging-one #console-btn-phase-main { display: none; }
 #host-control-view #studio-mode-display { display: none; }
