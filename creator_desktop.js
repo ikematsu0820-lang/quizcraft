@@ -113,27 +113,27 @@ App.CreatorDesktop = {
         const banner = document.getElementById('cm-draft-banner');
         const anchor = (banner && banner.parentNode === view) ? banner : header;
         view.insertBefore(layout, anchor ? anchor.nextSibling : view.firstChild);
-        // 上の帯の右: キーの一覧（?）・再生・リハーサル・保存（保存は move で入れる）
-        // 見る物は2つだけ: 再生＝今の1問を本番と同じ3画面で、リハーサル＝セットの通し（2026-12-22 テーマの見直し）
+        // 上の帯の右: キーの一覧（?）・プレビュー・リハーサル・保存（保存は move で入れる）
+        // 見る物は2つだけ: プレビュー＝本番のモニター・解答者の画面（1問だけ遊ぶ「再生」もその中）、リハーサル＝セットの通し（2026-12-31）
         const top = document.createElement('div');
         top.id = 'cp-top-actions';
         top.innerHTML = `
             <span class="cp-keys" tabindex="0" aria-label="キー操作">?<span class="cp-keys-tip" role="tooltip"><span>Enter：次の欄・最後の欄で追加</span><span>Shift + Enter：問題文の改行</span><span>Ctrl / ⌘ + S：保存</span></span></span>
-            <button type="button" id="cp-preview-btn" class="cp-preview-btn">再生</button>
+            <button type="button" id="cp-preview-btn" class="cp-preview-btn">プレビュー</button>
             <button type="button" id="cp-rehearsal-btn" class="cp-preview-btn">リハーサル</button>`;
         if (header) header.appendChild(top);
 
         document.getElementById('cp-new-btn').onclick = () => { this.C().insertAt = null; this.newQuestion(); };
         document.getElementById('cp-ins').onclick = () => this.insertAfter();
-        document.getElementById('cp-thumb').onclick = () => this.openBig();
+        document.getElementById('cp-thumb').onclick = () => window.App.Preview.open();
         document.getElementById('cp-pick').onclick = () => window.App.SetSend && window.App.SetSend.toggle();
         document.getElementById('cp-send').onclick = () => window.App.SetSend && window.App.SetSend.openDest();
         document.getElementById('cp-pickdel').onclick = () => window.App.SetSend && window.App.SetSend.removePicked();
         document.querySelector('#cp-undo button').onclick = () => this.undoDelete();
         // まとめて貼り付け: 右の「この問題」の中の「まとめて貼り付け」を開く（見つけにくいので一覧の下にも入口）
         document.getElementById('cp-bulk-btn').onclick = () => this.openBulk();
-        // 再生: 今の1問をその場で遊ぶ（trial.js）。リハーサル: 保存してセット全体を通す
-        document.getElementById('cp-preview-btn').onclick = () => window.App.Trial && window.App.Trial.open();
+        // リハーサル: 保存してセット全体を通す
+        document.getElementById('cp-preview-btn').onclick = () => window.App.Preview.open();
         document.getElementById('cp-rehearsal-btn').onclick = () => this.rehearse();
         layout.querySelectorAll('[data-cp-panel]').forEach(btn => {
             btn.onclick = () => this.C().toggleInlinePanel(btn.dataset.cpPanel);
@@ -233,7 +233,7 @@ App.CreatorDesktop = {
     },
 
     // ---------------------------------------------------------
-    // 右上の小さなモニター（本番と同じ描画 — CreatorMobile.renderStage）
+    // 右上の小さなモニター（本番のモニターそのもの — monitor_stage.js）。押すとプレビュー
     // ---------------------------------------------------------
     _thumbT: null,
     thumbSoon: function () {
@@ -243,39 +243,10 @@ App.CreatorDesktop = {
     },
     renderThumb: function () {
         const v = this.view();
-        const M = window.App.CreatorMobile;
-        if (!v || !v.classList.contains('cp-on') || v.classList.contains('hidden') || !M || !M.renderStage || !M.previewQuestion) return;
-        let q = null;
-        try { q = M.previewQuestion(); } catch (e) { q = null; }
-        if (!q) return;
+        if (!v || !v.classList.contains('cp-on') || v.classList.contains('hidden')) return;
         const stage = document.getElementById('cp-thumb-stage');
-        if (stage) M.renderStage(stage, q, 'question');
-        if (this._bigOpen) { const big = document.getElementById('cp-big-stage'); if (big) M.renderStage(big, q, 'question'); }
-    },
-
-    // 押すと大きく: 画面の上に重ねる（下の並びは動かさない）。どこを押しても・Esc でも閉じる
-    _bigOpen: false,
-    openBig: function () {
-        let ov = document.getElementById('cp-big');
-        if (!ov) {
-            ov = document.createElement('div');
-            ov.id = 'cp-big';
-            ov.className = 'hidden';
-            ov.setAttribute('role', 'dialog');
-            ov.setAttribute('aria-modal', 'true');
-            ov.setAttribute('aria-label', 'モニター');
-            ov.innerHTML = '<div id="cp-big-frame"><div id="cp-big-stage" class="cm-stage"></div></div><button type="button" id="cp-big-close" class="cp-big-close">閉じる</button>';
-            ov.onclick = () => this.closeBig();
-            document.body.appendChild(ov);
-        }
-        this._bigOpen = true;
-        ov.classList.remove('hidden');
-        this.renderThumb();
-        document.getElementById('cp-big-close')?.focus({ preventScroll: true });
-    },
-    closeBig: function () {
-        this._bigOpen = false;
-        document.getElementById('cp-big')?.classList.add('hidden');
+        if (stage) window.App.MonitorStage.showCurrent(stage, 'question');
+        this.C().updateRealStage();
     },
 
     // 場面の切り替え（タイトル〜結果）: PCはプレビューの真上（Q1 の行の右。切り替えて変わるのはプレビュー
@@ -594,7 +565,6 @@ App.CreatorDesktop = {
     onKey: function (e) {
         const view = this.view();
         if (!view || view.classList.contains('hidden') || !this.isDesktop()) return;
-        if (e.key === 'Escape' && this._bigOpen) { e.preventDefault(); this.closeBig(); return; }
         if (!(e.ctrlKey || e.metaKey)) return;
         const C = this.C();
         if (e.key === 'Enter') {

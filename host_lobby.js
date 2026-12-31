@@ -132,7 +132,7 @@ App.HostLobby = {
         if (shareBtn) shareBtn.onclick = () => this.share();
         // 遊び方は長い文なので、押した時だけ出す（2026-12-11 持ち主の希望）
         const gl = box.querySelector('.hl-guide-link:not(.hl-mon)');
-        if (gl) gl.onclick = () => window.App.Dialog.alert(guide, { title: '今回の遊び方', ok: '閉じる' });
+        if (gl) gl.onclick = () => window.App.Dialog.alert(this.conf().playerGuide || guide, /* 待合室で変えたルールの文で */ { title: '今回の遊び方', ok: '閉じる' });
         box.querySelector('.hl-players').onclick = (e) => { if (e.target.closest('.hl-how')) this.howToJoin(); };
         // 遊ぶ場所: 会場（モニターあり）／スマホだけ — 出題のたびに待合室で選ぶ（持ち主と決めた）
         //   status.playMode … 'phone' ならスマホだけ（解答者のスマホにモニターと同じ画面・音もスマホ）。無ければ会場
@@ -224,7 +224,7 @@ App.HostLobby = {
         const D = window.App.Dialog;
         const conf = App.Data.currentConfig || {};
         if (!D || !this.started()) return;
-        const choose = (title, opts, now) => D.choose('', opts.map(o => ({ label: o.t, value: o.v, kind: o.v === now ? 'ok' : 'plain' })), { title });
+        const choose = (title, opts, now) => D.choose('', opts.map(o => ({ label: o.t, value: o.v, kind: o.v === now ? 'now' : 'plain' })), { title });
         if (k === 'pen') {
             const v = await choose('誤答者', this.penOpts(conf), this.penNow(conf));
             if (v === null || v === undefined) return;
@@ -240,8 +240,8 @@ App.HostLobby = {
         } else if (k === 'num') {
             const cont = Number(this.S()._contBase) || 0;
             const now = Number(conf.qNumBase) || 0;
-            const opts = (cont ? [{ v: cont, t: `第${cont + 1}問（前のセットの続き）` }] : []).concat([{ v: 0, t: '第1問' }, { v: 'other', t: 'ほかの番号' }]);
-            let v = await choose('最初の番号', opts, now === cont || now === 0 ? now : 'other');
+            const opts = (cont ? [{ v: cont, t: `第${cont + 1}問（前のセットの続き）` }] : []).concat([{ v: 0, t: '第1問' }], now && now !== cont ? [{ v: now, t: `第${now + 1}問` }] : [], [{ v: 'other', t: 'ほかの番号' }]); // 「ほかの番号」で決めた番号も1行で
+            let v = await choose('最初の番号', opts, now);
             if (v === null || v === undefined) return;
             if (v === 'other') {
                 const n = await D.number('第何問から', String(now + 1), { title: '最初の番号', min: 1, max: 999 });

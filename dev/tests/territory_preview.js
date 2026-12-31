@@ -1,7 +1,7 @@
 // 確認用（docs/ARCHITECTURE.md の「確かめ方」）。陣取りパネルの問題を書く画面とプレビュー
 const path = require('path'); const fs = require('fs');
 const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
-const APP = 'file://' + path.resolve(__dirname, '../../index.html');
+const APP = process.env.APP_URL || 'http://127.0.0.1:8765/index.html';
 const FAKEFB = path.resolve(__dirname, '../fakefb.js');
 const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
 (async () => {

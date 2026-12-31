@@ -89,7 +89,7 @@ html.viewer-page:has(#viewer-main-view) { scrollbar-gutter: auto; }
     color: #fff;
     text-align: center;
     white-space: pre-wrap;
-    border: 6px solid var(--color-primary);
+    border: 0.83cqh solid var(--color-primary);
     background: rgba(0, 0, 0, 0.5);
     padding: 5cqh;
     margin-bottom: 5cqh;
@@ -126,6 +126,10 @@ html.viewer-page:has(#viewer-main-view) { scrollbar-gutter: auto; }
 .c-area.c-fit > .choice-item { flex: 0 1 auto; min-height: 0; overflow: hidden; }
 /* 最後の行が16:9の枠の下の端にぴったり付いて、枠の丸い角や小窓で下の線が切れていた（並べ替えのE 2026-12-26）— 下に少し余白 */
 .c-area.c-fit { margin-bottom: 2.5cqh; }
+.cskin .c-area.c-fit.kv-tight[style] > .cs-item { min-height: 0; }
+/* 数が多い時は、行のすき間と余白を詰めて文字に回す（8つの並べ替えで、余白ばかりで文字が一番小さくなっていた） */
+.c-area.c-fit.kv-tight:has(> .choice-item:nth-child(5)) { gap: 1cqh; }
+#viewer-main-text .c-area.c-fit.kv-tight:has(> :nth-child(5)) > .choice-item { padding-top: 0.6cqh; padding-bottom: 0.6cqh; }
 
 .choice-item:last-child {
     border-bottom: none;
@@ -138,7 +142,7 @@ html.viewer-page:has(#viewer-main-view) { scrollbar-gutter: auto; }
     color: var(--th-accent, var(--color-primary));
     font-weight: 900;
     font-family: 'Arial Black', sans-serif;
-    margin-right: 30px;
+    margin-right: 4.17cqh; /* 前は30px。画面の大きさで折り返しが変わらないように */
     font-size: 1.2em;
 }
 
@@ -610,7 +614,13 @@ html.viewer-page:has(#viewer-main-view) { scrollbar-gutter: auto; }
 .rv-num { font-variant-numeric: tabular-nums; }
 /* 択一: 選んだ人数・下の帯 */
 .rv-dist { position: absolute; top: 50%; right: 1.6cqw; transform: translateY(-50%); z-index: 12; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 0.6cqh 0.8cqw; max-width: 46cqw; pointer-events: none; }
-.rv-dist.rv-empty { display: none; } /* 誰も選んでいない選択肢には押さない */
+#viewer-main-text .choice-item > .rv-dist { position: absolute; z-index: 12; } /* デザイン付きの選択肢（.cs-item > *）に負けて行の中に入り、文字を折り返させていた */
+.rv-dist.rv-empty, #viewer-main-text .choice-item > .rv-dist.rv-empty { display: none; } /* 誰も選んでいない選択肢には押さない */
+/* 選択肢の文字に重なる時は、下のふちに（viewer.js liftStamps） */
+.rv-dist.rv-low { top: auto; bottom: 0; transform: translateY(58%); }
+.rv-dist.rv-low .rv-stamp { font-size: 2.6cqh; padding: 0.3cqh 1cqw; }
+.c-area.c-fit > .choice-item.has-rv-low { position: relative; z-index: 11; overflow: visible; }
+#viewer-main-text.kv-measure .choice-item > .rv-dist { display: none; }
 /* 名前のスタンプ — 選択肢の上から押す（塗りだけ、線では囲まない）。押した瞬間に大きいところから縮む */
 .rv-stamp { display: block; max-width: 22cqw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0.5cqh 1.2cqw; border-radius: 0.8cqh; background: #fff; color: #111; font-size: 3.2cqh; font-weight: 900; font-family: inherit; line-height: 1.2; box-shadow: 0 0.4cqh 1.2cqh rgba(0,0,0,0.35); transform: rotate(var(--tilt, -4deg)); animation: rvStamp 0.28s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
 @keyframes rvStamp { from { transform: rotate(var(--tilt, -4deg)) scale(1.8); opacity: 0; } to { transform: rotate(var(--tilt, -4deg)); opacity: 1; } }
@@ -621,7 +631,7 @@ html.viewer-page:has(#viewer-main-view) { scrollbar-gutter: auto; }
 .rv-strip { position: absolute; left: 50%; bottom: 1.5cqh; transform: translateX(-50%); z-index: 20; display: flex; flex-direction: column; align-items: center; gap: 0.8cqh; max-width: 92%; padding: 1.2cqh 3cqw; border-radius: 1.2cqh; background: rgba(0,0,0,0.78); color: #fff; animation: rvPop 0.35s ease-out both; text-align: center; }
 .rv-strip .rv-who { font-weight: 800; font-size: 3.2cqh; }
 .rv-strip .rv-note { font-size: 2.6cqh; opacity: 0.85; }
-.rv-strip.rv-flow { position: static; transform: none; margin-top: 1cqh; }
+.rv-strip.rv-flow { position: static; left: auto; /* 枠付きのデザイン（新聞など）は中身が relative になり、右に半分ずれて切れていた */ transform: none; margin-top: 1cqh; }
 /* 描き直しの時は動きを付けない */
 .rv-still, .rv-still *, .rv-still .rv-ch, .rv-still .rv-gain { animation: none !important; }
 /* 画像の答え合わせ */
@@ -826,6 +836,8 @@ img.q-photo.rv-img-zoom { transform: scale(3.2); }
 
 /* 正解の帯（下に出す時）の分だけ、ヒント・答えの一覧を上に詰める — 連想の残りのヒントに帯が重なっていた */
 #viewer-main-text:has(.rv-band) { padding-bottom: var(--rv-room, 25cqh) !important; box-sizing: border-box !important; } /* 帯の高さに合わせる（reveal.js makeRoom — 正解者の行がある帯は25cqhより高く、ヒント4が隠れた 2026-12-26） */
+#viewer-main-text.cs-framed:has(> .rv-band):has(.c-area) .q-area { margin-top: 1cqh; padding-top: 1cqh; padding-bottom: 1cqh; margin-bottom: 1cqh; }
+#viewer-main-text.cs-framed:has(> .rv-band) { padding-bottom: var(--rv-room, 25cqh) !important; } /* 枠付きのデザインの余白に負けて、帯が問題文とヒントに重なっていた */
 #viewer-main-text:has(.rv-band) .c-area { flex-shrink: 1 !important; min-height: 0 !important; }
 #viewer-main-text:has(.rv-band) .c-area { display: flex !important; flex-direction: column !important; overflow: hidden !important; }
 #viewer-main-text:has(.rv-band) .c-area > .choice-item { flex: 1 1 0 !important; min-height: 0 !important; height: auto !important; margin-bottom: 0.8cqh !important; }
@@ -833,6 +845,11 @@ img.q-photo.rv-img-zoom { transform: scale(3.2); }
 #viewer-main-text:has(.rv-band):has(.c-area) .q-area { padding-top: 2cqh; padding-bottom: 2cqh; margin-bottom: 2cqh; } /* 問題の枠の上下を詰めて、ヒントの行に高さを回す */
 #viewer-main-text:has(.rv-band) .c-area > .choice-item { container-type: size; padding-top: 0.3cqh; padding-bottom: 0.3cqh; }
 #viewer-main-text:has(.rv-band) .c-area > .choice-item > span:last-child { font-size: min(1em, 72cqh); line-height: 1.1; }
+/* 正解の帯がある時の連想のヒント: 行の間を詰めて字に高さを回し、「ヒント1」の札も行の高さに収める */
+#viewer-main-text:has(.rv-band) .c-area, #viewer-main-text:has(.rv-band) .c-area.c-fit.kv-tight.kv-tight { gap: 0.4cqh; }
+#viewer-main-text.cs-framed:has(.rv-band) .c-area.c-fit { margin-bottom: 0; }
+#viewer-main-text.cs-framed:has(.rv-band) .c-area > .choice-item.choice-item { margin-bottom: 0 !important; border-width: 0; padding-top: 0; padding-bottom: 0; }
+#viewer-main-text:has(.rv-band) .c-area > .choice-item > .choice-prefix { font-size: min(0.7em, 62cqh) !important; line-height: 1; margin-right: 2.4cqw; }
 /* 下の帯の分だけ内側に（viewer.js syncChipSpace） */
 #viewer-content.vc-bottom #viewer-main-text { box-sizing: border-box; min-height: 0; }
 #viewer-content.vc-bottom #viewer-main-text { padding-bottom: calc(var(--vr-h, 6cqh) + 2.5cqh); }
@@ -953,7 +970,7 @@ img.q-photo.rv-img-zoom { transform: scale(3.2); }
    正解: 1〜3位は大きな行、4位以下は小さな行を横に。伏せた行は順位の数字だけ。めくった行は記号と名前
    右の列に解答者ごとの馬券（もう当たらない人は暗く、全部開いたら当たり+点・ハズレ−点）。光・グラデーションは付けない */
 .kb { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 1.6cqh; padding: 3cqh 4cqw; box-sizing: border-box; color: var(--th-text, #fff); }
-.kb-q { flex: none; padding: 1.4cqh 2cqw; border-radius: 1.2cqh; background: rgba(255, 255, 255, 0.06); font-size: 4.4cqh; font-weight: 800; text-align: center; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kb-q { flex: none; padding: 1.4cqh 2cqw; border-radius: 1.2cqh; background: rgba(255, 255, 255, 0.06); font-size: 4.4cqh; font-weight: 800; text-align: center; line-height: 1.3; }
 .kb-board { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 1.2cqh; }
 .kb-top { flex: 1 1 auto; min-height: 0; display: grid; grid-template-rows: repeat(var(--kb-n, 3), minmax(0, 1fr)); gap: 1.2cqh; }
 .kb-rest { flex: none; display: grid; grid-template-columns: repeat(var(--kb-n, 6), minmax(0, 1fr)); grid-auto-rows: 9cqh; gap: 1cqh; }
@@ -983,6 +1000,8 @@ img.q-photo.rv-img-zoom { transform: scale(3.2); }
 .kb-p2 { display: flex; align-items: baseline; gap: 1cqw; min-width: 0; font-size: 2.4cqh; }
 .kb-p2 span { flex: none; color: var(--th-accent, #c9a24a); }
 .kb-p2 i { flex: 1 1 auto; min-width: 0; font-style: normal; opacity: 0.8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* 6人までは馬券を全部見せる（名前の途中では折らない）。前は3つ目が「…」で隠れた */
+.kb-few .kb-p2 i { white-space: normal; word-break: keep-all; line-height: 1.3; }
 .kb-p.off { opacity: 0.3; }
 .kb-p.win { background: var(--th-accent, #c9a24a); color: var(--th-on-accent, #111); }
 .kb-p.win .kb-p2 span { color: inherit; }

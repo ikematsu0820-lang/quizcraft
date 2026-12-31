@@ -181,7 +181,7 @@ App.ItemImage = {
         const C = window.App.Creator;
         if (window.App.CreatorMobile && window.App.CreatorMobile.renderSheetStage) window.App.CreatorMobile.renderSheetStage();
         if (window.App.CreatorDraft) window.App.CreatorDraft.saveSoon();
-        if (C && C._previewRevealOn && C.renderPreviewReveal) C.renderPreviewReveal();
+        if (C && C.updateRealStage) C.updateRealStage();
     },
 
     // 文字のある行の順に画像を集める（q.c と同じ並び）。1枚も無ければ null
@@ -265,7 +265,7 @@ App.ItemImage.injectViewer = function (contentBox, q) {
         const src = q.cImg[i];
         if (!src || el.querySelector('.c-img')) return;
         const pre = el.querySelector('.choice-prefix');
-        const text = [...el.children].filter(c => c !== pre).pop();
+        const text = el.querySelector(':scope > .cs-label') || [...el.children].filter(c => c !== pre && !/rv-dist|cs-count|cs-stamp/.test(c.className)).pop(); // 名前のスタンプは文字ではない（画像が文字の下になり、記号が文字に重なっていた）
         const img = document.createElement('img');
         img.className = 'c-img';
         img.src = src;

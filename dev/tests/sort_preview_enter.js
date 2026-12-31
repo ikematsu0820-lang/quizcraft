@@ -1,6 +1,6 @@
 // 確認用: 並べ替え — 見本もシャッフルのとおり混ぜる（4）・最後の項目の Enter は未完成なら追加しない・打った字が消えない（5）・本番の混ぜで画像も一緒に動く（2026-12-20 持ち主）
 const path = require('path'); const fs = require('fs');
-const APP = 'file://' + path.resolve(__dirname, '../../index.html');
+const APP = process.env.APP_URL || 'http://127.0.0.1:8765/index.html';
 const FAKEFB = path.resolve(__dirname, '../fakefb.js');
 const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
 (async () => {
@@ -20,7 +20,10 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     ['北海道', '東京', '大阪', '沖縄'].forEach((t, i) => { const r = document.querySelectorAll('.sort-row .sort-text-input')[i]; if (r) { r.value = t; r.dispatchEvent(new Event('input', { bubbles: true })); } });
   });
   await p.waitForTimeout(300);
-  const prev = () => p.evaluate(() => { window.App.CreatorMobile.openPreview(); const st = document.getElementById('cm-preview-stage'); const t = st.innerText; window.App.CreatorMobile.closePreview(); return ['北海道', '東京', '大阪', '沖縄'].map(w => ({ w, i: t.indexOf(w) })).filter(x => x.i >= 0).sort((a, b) => a.i - b.i).map(x => x.w).join(','); });
+  const prev = async () => {
+    await p.evaluate(() => window.App.CreatorMobile.openPreview()); await p.waitForTimeout(3500);
+    return p.evaluate(() => { const t = document.querySelector('#pv-ov .pv-monitor iframe').contentDocument.getElementById('viewer-main-text').innerText; window.App.CreatorMobile.closePreview(); return ['北海道', '東京', '大阪', '沖縄'].map(w => ({ w, i: t.indexOf(w) })).filter(x => x.i >= 0).sort((a, b) => a.i - b.i).map(x => x.w).join(','); });
+  };
   await p.evaluate(() => { const bx = document.querySelectorAll('.sort-row .sort-rank-box'); bx.forEach(b => b.click()); }); await p.waitForTimeout(600);
   const on = await prev();
   await p.evaluate(() => { const c = document.getElementById('sort-shuffle-chk'); c.click(); }); await p.waitForTimeout(600);
