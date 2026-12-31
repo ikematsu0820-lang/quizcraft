@@ -1,0 +1,6 @@
+当たり tanF:o tanA:x fukuD:x fukuB:x wideDF:o wideFB:x umarenAF:o umarenFD:x umatanFA:o umatanAF:x trioDAF:o trioFAB:x triFAD:o triFDA:x
+phone 作る: 競馬 | 券種 単勝 複勝 馬連 ワイド 馬単 3連複 3連単* | 券種（解答者が選ぶ） 単勝 複勝 馬連 ワイド* 馬単 3連複 3連単* | 券種 単勝 複勝 馬連 ワイド* 馬単 3連複 3連単 | 候補（1〜3着） | {"rp":"bet","bets":["wide"],"bet":"wide","correct":"DA","miss":["当たり（上位3位まで）"]}
+pc 作る: 競馬 | 券種 単勝 複勝 馬連 ワイド 馬単 3連複 3連単* | 券種（解答者が選ぶ） 単勝 複勝 馬連 ワイド* 馬単 3連複 3連単* | 券種 単勝 複勝 馬連 ワイド* 馬単 3連複 3連単 | 候補（1〜3着） | {"rp":"bet","bets":["wide"],"bet":"wide","correct":"DA","miss":["当たり（上位3位まで）"]}
+解答者: 単勝3点,複勝1点,馬連5点,ワイド2点,馬単8点,3連複3点,3連単3点 | 券種を選ぶ / 枠3 → 馬単: 1・2着（着順どおり） / 枠3
+判定: あなた:umatan:win/24 x:umatan:lose/0 y:umatan:lose/0 z:fuku:lose/0 w:fuku:win/2 v:tri:win/3
+ルール: 点の決め方 決まった点 持ち点を賭ける 少ない人の賭け − ＋ 点まで その場の点 なし 札を出す 点の札 | {"gain":[["3連単","×1.1"]],"other":[["外れ","−賭けた点"]],"rules":[["解答","一斉"],["賭ける点","持ち点まで"],["少ない人の賭け","3点まで"],["勝利条件","得点制"]]}

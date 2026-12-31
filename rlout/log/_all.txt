@@ -1,0 +1,8 @@
+exit 0 CASE=make node dev/tests/rl_board.js
+exit 0 CASE=pc node dev/tests/rl_board.js
+exit 0 CASE=same node dev/tests/rl_board.js
+exit 0 node dev/tests/rl_shape.js
+exit 0 SEED=5 node dev/tests/rl_shape.js
+exit 0 CASE=rl node dev/tests/rank_bet.js
+exit 0 node dev/tests/rl_shape_audit.js
+exit 0 node dev/tests/hover_guard.js
