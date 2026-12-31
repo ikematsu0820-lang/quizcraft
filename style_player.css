@@ -1988,7 +1988,8 @@ body.pl-venue #question-text-disp { display: none !important; }
 /* 「決定」の帯 — 暗い帯に金のボタン */
 #choice-submit-footer { background: rgba(10, 10, 12, 0.85) !important; border-top: none !important; box-shadow: none !important; }
 /* 答えを送るボタンは、どの形式も同じ形（平らな塗りと下の厚みだけ。色はセットの色）。ここ1か所で決める — 前は形式ごとに書いていて、打って送る形だけ角の立った四角だった（2027-01-01 持ち主） */
-#choice-submit-footer .btn-primary, #player-game-view :is(.hw-actions, .kb-answer) .btn-primary, #player-game-view :is(.sort-submit, .ws-send).btn-primary {
+#choice-submit-footer .btn-primary, #player-game-view :is(.hw-actions, .kb-answer, .player-control-row) .btn-primary, #player-game-view :is(.ws-send, .pbp-send).btn-primary {
+    min-height: 48px;
     background: var(--pl-accent, #c9a24a); color: var(--pl-on-accent, #1a1408); font-weight: 900; letter-spacing: 0.08em; border: none; border-radius: 16px;
     box-shadow: inset 0 -5px 0 rgba(0, 0, 0, 0.2);
 }

@@ -8,11 +8,12 @@ const CASES = {
   '手書き': { conf: { mode: 'normal' }, q: { type: 'free_written', q: '一番高い山は？', correct: ['富士山'] }, draw: true },
   '数字予想': { conf: { mode: 'normal', nearPin: true }, q: { type: 'free_written', q: '高さは？', correct: ['3776m'] }, type: '3700' },
   '並べ替え': { conf: { mode: 'normal' }, q: { type: 'sort', q: '順に', c: ['い', 'ろ', 'は'], correct: 'ABC' }, tap: '.sort-pick-btn' },
-  '択一': { conf: { mode: 'normal' }, q: { type: 'choice', q: 'どれ', c: ['い', 'ろ', 'は'], correct: [0] }, tap: '.answer-btn' },
+  'ルーレット': { conf: { mode: 'normal' }, q: { type: 'sort', rp: 'rl', q: 'どこ', c: [], correct: '1:1', rlBoard: { b: [{ x: 2, r: 1, c: 2, w: ['東日本', '西日本'] }, { x: 5, r: 1, c: 3, w: ['新潟', '秋田', '大阪'] }] } }, tap: '.rlb-c' },
+  '択一': { conf: { mode: 'normal' }, q: { type: 'choice', q: 'どれ', c: ['い', 'ろ', 'は'], correct: [0, 1], multiCorrect: true }, tap: '.answer-btn' },
 };
 const MARKS = {
   'パネル': { conf: { mode: 'nominate' }, q: { type: 'multi_oral', panel: true, q: 'パネル', panels: W9.map((a, i) => ({ label: 'ヒント' + (i + 1), pts: 10, answer: a })), c: W9, correct: W9 }, sel: '.pbp-panel.sel', pick: [0, 2, 6, 8] },
-  'ルーレット': { conf: { mode: 'normal' }, q: { type: 'sort', rp: 'rl', q: 'どこ', c: [], correct: '1:1', rlBoard: { b: [{ x: 2, r: 1, c: 2, w: ['東日本', '西日本'] }, { x: 5, r: 1, c: 3, w: ['新潟', '秋田', '大阪'] }] } }, sel: '.rl-bet.sel', tap: '.rl-bet' },
+  'ルーレット': { conf: { mode: 'normal' }, q: { type: 'sort', rp: 'rl', q: 'どこ', c: [], correct: '1:1', rlBoard: { b: [{ x: 2, r: 1, c: 2, w: ['東日本', '西日本'] }, { x: 5, r: 1, c: 3, w: ['新潟', '秋田', '大阪'] }] } }, sel: '.rlb-c.is-sel', tap: '.rlb-c' },
 };
 (async () => {
   const b = await launch(), out = [], looks = {};
@@ -31,7 +32,7 @@ const MARKS = {
     const [p, f] = await start(c);
     if (c.type) await f.fill('.kb-answer-input', c.type);
     if (c.box) { await shot(p, name + '-空'); await f.fill(c.box, '富士山'); }
-    if (c.tap) for (let i = 0; i < (c.q.type === 'sort' ? 3 : 1); i++) { await f.evaluate((s) => [...document.querySelectorAll(s)].find(x => !x.disabled && !x.classList.contains('used'))?.click(), c.tap); await p.waitForTimeout(200); }
+    if (c.tap) for (let i = 0; i < ((c.q.type === 'sort' && c.q.c.length) || 1); i++) { await f.evaluate(([s, i]) => document.querySelectorAll(s)[i]?.click(), [c.tap, i]); await p.waitForTimeout(200); }
     if (c.draw) await f.evaluate(() => { const cv = document.querySelector('#player-input-container canvas'), r = cv.getBoundingClientRect(), ev = (t, x, y) => cv.dispatchEvent(new PointerEvent(t, { clientX: r.left + x, clientY: r.top + y, bubbles: true, pointerId: 1, isPrimary: true })); ev('pointerdown', 30, 30); ev('pointermove', 90, 60); ev('pointermove', 140, 90); ev('pointerup', 140, 90); });
     await p.waitForTimeout(400); await shot(p, name);
     const r = await f.evaluate((box) => {

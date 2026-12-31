@@ -104,7 +104,7 @@ for (const f of CSS) {
         for (const ch of s) {
             if (ch === '{') {
                 const sel = buf.trim(); buf = '';
-                if (depth === 0 && sel && !sel.startsWith('@')) sel.split(',').map(x => x.trim()).filter(Boolean).forEach(x => { const k = f + ' ' + x; dupCount[k] = (dupCount[k] || 0) + 1; });
+                if (depth === 0 && sel && !sel.startsWith('@')) sel.split(/,(?![^(]*\))/).map(x => x.trim()).filter(Boolean).forEach(x => { const k = f + ' ' + x; dupCount[k] = (dupCount[k] || 0) + 1; });
                 depth++;
             } else if (ch === '}') { depth = Math.max(0, depth - 1); buf = ''; } else if (ch === ';' && depth === 0) buf = ''; else buf += ch;
         }

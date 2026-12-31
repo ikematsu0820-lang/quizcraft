@@ -9,7 +9,7 @@ const open = async (b, W, H, o = {}) => {
   const phone = !o.desktop && (W < 768 || H < 500);
   const ctx = await b.newContext({ viewport: { width: W, height: H }, isMobile: phone, hasTouch: phone });
   await ctx.addInitScript({ path: path.resolve(__dirname, '../fakefb.js') });
-  await ctx.addInitScript(() => { if (window !== window.parent) { window.firebase = window.parent.firebase; window.__fakeDb = window.parent.__fakeDb; } });
+  await ctx.addInitScript(() => { if (window === window.parent) return; try { window.firebase = window.parent.firebase; window.__fakeDb = window.parent.__fakeDb; } catch (e) { /* ファイルで開いた時の別の画面 */ } });
   await ctx.route(/gstatic|googleapis\.com\/(?!css)|jsdelivr|qc\.test/, r => r.abort());
   const p = await ctx.newPage();
   p.on('pageerror', e => console.log('ERR', e.message));

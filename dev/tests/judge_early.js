@@ -27,7 +27,7 @@ const who = (p) => p.evaluate(() => { const S = App.Studio; return `${S._pb ? S.
     return ng.map(x => `NG ${W} ${name}: ${x}`);
   }))).flat();
   // リハーサルで解答者を見ている時の、下の帯の写し
-  const p = await host(b, 390, 844, { mode: 'turn' }, [SAY]);
+  const p = await host(b, 390, 844, { mode: 'turn' }, [SAY], { http: true });
   await p.evaluate(() => App._showTestNavBar(App.State.currentRoomId, 1));
   await goStep(p, 1); await p.waitForTimeout(500);
   await p.click('#test-nav [data-tab="player"]'); await p.waitForTimeout(900);
@@ -35,7 +35,9 @@ const who = (p) => p.evaluate(() => { const S = App.Studio; return `${S._pb ? S.
   await p.mouse.click(...at); await p.waitForTimeout(500); const f = await who(p);
   for (let i = 0; i < 6; i++) { await p.mouse.click(...at); await p.waitForTimeout(260); }
   if (f !== await who(p) || !/ 2$/.test(f)) out.push(`NG リハーサルの写し: ${f} → ${await who(p)}`);
-  await p.waitForTimeout(900); await p.click('.tn-ng'); await p.waitForTimeout(600);
+  await p.waitForTimeout(900); await p.screenshot({ path: `${OUT}/judge-early-rehearsal.png` });
+  if (!await p.isVisible('.tn-ng')) out.push(`NG リハーサルの写し: ✕がない ${await who(p)} ${await p.evaluate(() => [document.getElementById('hc-judge').className, document.getElementById('test-mainbar').innerText].join('|'))}`);
+  else { await p.click('.tn-ng'); await p.waitForTimeout(600); }
   if (f === await who(p)) out.push('NG リハーサルの写し: 待っても効かない');
   console.log(out.join('\n') || 'judge early ok');
   await b.close();

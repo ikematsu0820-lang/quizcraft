@@ -90,7 +90,7 @@ const seed = () => {
 
     // 同じ部屋で次のセットを選んでいる間は出さない
     await E(() => { App.State.reuseRoomId = 'R'; App.Dashboard.runFilter(); });
-    ok('次のセットを選ぶ時は「選択」なし', !(await text('.sp-pick')) && !!(await text('.ds-order')));
+    ok('次のセットを選ぶ時は「選択」なし', !(await text('.sp-pick')) && !(await text('#sp-bar')));
     await ctx.close();
     return out;
   }));
