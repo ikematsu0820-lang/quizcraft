@@ -1,0 +1,30 @@
+形式 15
+sort | タイトル・第○問・問題・解答・正解
+rank_rl | タイトル・第○問・問題・解答・正解
+panel_many | タイトル・第○問・パネル・正解・残りの答え
+free 読み上げ | タイトル・第○問・問題・正解
+free 一斉の手書き | タイトル・第○問・問題・解答・正解
+assoc 一斉の手書き | タイトル・第○問・問題・ヒント・解答・正解
+panel 1対1 問題文が表 | タイトル・第○問・パネル・正解・残りの答え
+panel 多答 手書き | タイトル・第○問・パネル・正解・残りの答え
+rank_hb 順番 | タイトル・第○問・問題・解答・正解
+正解を出さない | タイトル・第○問・問題・解答
+scene match ok 10
+important: 1670（上限 1670）
+sizeOff: 89（上限 89）
+heavy: 104（上限 104）
+universal: 9（上限 9）
+sheetOnly: 0（上限 0）
+popup: 0（上限 0）
+emoji: 0（上限 0）
+oldWord: 0（上限 0）
+please: 38（上限 38）
+can: 2（上限 2）
+polite: 46（上限 46）
+long: 19（上限 20）
+lineBtn: 59（上限 59）
+dashed: 10（上限 10）
+leftLine: 0（上限 0）
+grad: 64（上限 64）
+dupSel: 96（上限 96）
+減った。node dev/tests/ui_guard.js --write で上限を下げる
