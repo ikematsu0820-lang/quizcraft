@@ -121,7 +121,7 @@ exports.run = async (p, conf, qs, title, shot, max = 40) => {
       if (st.step === 'panelboard') {
         const pb = S._pb;
         if (pb.finished) return main();
-        if (__sm.judged) return main();
+        if (__sm.judged) { if (S.pbEnd) { S.pbEnd(); return 'pbEnd'; } return main(); }
         if (!S.pbAnswerer()) { if (conf.mode === 'buzz') return buzz(); S.nominatePlayer('s1'); return 'nominate'; }
         if (pb.say) { __sm.judged = 1; S.pbSelect(0); return 'say'; }
         if (pb.sel === null) { S.pbSelect(0); return 'select'; }
