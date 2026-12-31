@@ -671,7 +671,7 @@ body.qc-auth-wait::after { content: '読み込み中'; position: fixed; left: 0;
     .ts-grid { gap: 14px; }
     .ts-formats .ts-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
     .ts-two .ts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .ts-grid .type-select-card { align-items: flex-start; justify-content: space-between; gap: 14px; min-height: 132px; padding: 16px; text-align: left; }
+    .ts-grid .type-select-card { align-items: flex-start; justify-content: space-between; gap: 14px; min-height: 126px; padding: 16px; text-align: left; }
     .ts-pic { width: 36px; height: 36px; }
 }
 @media (min-width: 1100px) { .ts-name { font-size: var(--fs-md); } }
@@ -1439,9 +1439,9 @@ body.cs-popping { overflow: hidden; }
 
 /* 流れる2択を書く欄 — グループの名前2つと、言葉ごとの左右の切り替え（色は解答者のボタンと同じ青・赤） */
 .two-names { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
-#creator-view .two-name { width: 100%; min-height: 44px; margin: 0; box-sizing: border-box; padding: 0 14px; border: 0; border-radius: 8px; background: var(--qc-s2, #1f1f24); color: var(--qc-text, #f4f4f5); font-size: 16px; text-align: left; }
-#creator-view .two-name.fl-blue { box-shadow: inset 4px 0 0 #2f6fed; }
-#creator-view .two-name.fl-red { box-shadow: inset 4px 0 0 #e5384f; }
+#creator-view .two-name { width: 100%; min-height: 44px; margin: 0; box-sizing: border-box; padding: 0 14px; border: 0; border-radius: 8px; background: var(--qc-s2, #1f1f24); color: var(--qc-text, #f4f4f5); font-size: var(--fs-md); text-align: left; }
+#creator-view .two-name.fl-blue { background: rgba(47, 111, 237, 0.24); }
+#creator-view .two-name.fl-red { background: rgba(229, 56, 79, 0.24); }
 #creator-view .two-pick { flex: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; width: 44%; max-width: 240px; margin-left: 8px; border-radius: 8px; background: var(--qc-bg, #0d0d10); }
 #creator-view .two-pick button { min-width: 0; min-height: 34px; margin: 0; padding: 0 6px; overflow: hidden; border: 0; border-radius: 8px; background: transparent; color: var(--qc-sub, #8b8b95); font-size: var(--fs-sm); font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
 #creator-view .two-pick .fl-blue.on { background: #2f6fed; color: #fff; }

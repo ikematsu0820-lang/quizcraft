@@ -26,6 +26,7 @@ const SAMPLE = {
   rank_hb: { q: { type: 'sort', rp: 'hb', q: '順位', c: C5, correct: 'BAC' } },
   slideshow: { q: { type: 'free_oral', q: '問い', correct: ['答え'] }, conf: { slideshow: true, slideKind: 'nonstop', timeLimitEnabled: 'on', timerKind: 'per_q', timeLimitSeconds: 2 } },
   slide_flow: { q: { type: 'choice', q: '問い', c: ['A', 'B', 'C', 'D'], correct: [1] }, conf: { slideshow: true, slideKind: 'pick', flowSec: 1, timeLimitEnabled: 'on', timerKind: 'per_q', timeLimitSeconds: 2 } },
+  slide_two: { q: { type: 'choice', q: '問い', sides: ['左', '右'], c: ['A', 'B'], correct: '01', shuffle: false }, conf: { slideshow: true, slideKind: 'two', flowSec: 1, timeLimitEnabled: 'on', timerKind: 'per_q', timeLimitSeconds: 2 } },
 };
 const open = async (b) => {
   const ctx = await b.newContext({ viewport: { width: 1280, height: 800 } });

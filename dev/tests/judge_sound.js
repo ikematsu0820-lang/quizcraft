@@ -52,6 +52,7 @@ const SAMPLE = {
   card_game: { q: { type: 'choice', mode: 'dobon', multi: true, q: 'ドボンを避けて', c: ['A', 'B', 'C', 'D'], correct: [1], shuffle: false }, ng: 1, ok: 0, okFirst: true },
   slideshow: { q: { type: 'free_oral', q: '問い', correct: ['答え'] }, conf: { slideshow: true, slideKind: 'nonstop', timeLimitEnabled: 'on', timerKind: 'per_q', timeLimitSeconds: 60 } },
   slide_flow: { q: { type: 'choice', q: '問い', c: ['A', 'B', 'C', 'D'], correct: [1], shuffle: false }, conf: { slideshow: true, slideKind: 'pick', flowSec: 1, timeLimitEnabled: 'on', timerKind: 'per_q', timeLimitSeconds: 60 }, ng: 0, ok: 1 },
+  slide_two: { q: { type: 'choice', q: '問い', sides: ['左', '右'], c: ['A', 'B', 'C', 'D'], correct: '0110', shuffle: false }, conf: { slideshow: true, slideKind: 'two', flowSec: 1, timeLimitEnabled: 'on', timerKind: 'per_q', timeLimitSeconds: 60 }, ng: '1110', ok: '0110' },
   territory: { q: { type: 'free_oral', q: '問い', correct: ['答え'], tpCell: 0 }, conf: { gameType: 'territory', tpRows: 2, tpCols: 2 }, extra: [1, 2, 3].map(i => ({ type: 'free_oral', q: '問い' + i, correct: ['答え'], tpCell: i })), modes: ['buzz', 'turn', 'nominate'] },
   solo: { q: { type: 'free_oral', q: '問い', correct: ['答え'] }, conf: { soloLives: 3 }, modes: ['solo'] },
 };

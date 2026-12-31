@@ -28,7 +28,7 @@ const Q = {
   tan: { type: 'sort', rp: 'bet', bets: ['tan', 'tri'], q: 'Q', c: ['a', 'b', 'c', 'd', 'e'], correct: 'ABC' },
   trio: { type: 'sort', rp: 'bet', bets: ['trio'], q: 'Q', c: ['a', 'b', 'c', 'd', 'e'], correct: 'ABC' },
   hb: { type: 'sort', rp: 'hb', q: 'Q', c: ['a', 'b', 'c', 'd'], correct: 'ABC' }, rl: { type: 'sort', rp: 'rl', q: 'Q', c: [], correct: '東京' },
-  flow: { type: 'choice', q: 'Q', c: ['a', 'b'], correct: [0] },
+  flow: { type: 'choice', q: 'Q', c: ['a', 'b'], correct: [0] }, two: { type: 'choice', q: 'Q', sides: ['左', '右'], c: ['a', 'b'], correct: '01', shuffle: false },
 };
 const clock = { timeLimitEnabled: 'on', timeLimitSeconds: 10, timerKind: 'per_q' };
 const wb = { mode: 'buzz', wbAfterCorrect: 'continue' };
@@ -56,7 +56,7 @@ const SHOW = {
   tieBreak: [{ mode: 'normal' }, 'choice', 'time'], suddenCount: [{ mode: 'normal', tieBreak: 'sudden' }, 'choice', 3], partialMiss: [{ mode: 'normal', gameType: 'winthrough', winDqMisses: 2, sortPartial: 'min' }, 'sort', true],
   timeLimitEnabled: [{ mode: 'normal', timeLimitSeconds: 10 }, 'choice', 'on'], timeLimitSeconds: [{ mode: 'normal', ...clock }, 'choice', 25], timerKind: [{ mode: 'normal', ...clock }, 'choice', 'pool'], timerOnExpire: [{ mode: 'turn', ...clock }, 'oral', 'bomb'],
   bombDeduct: [{ mode: 'turn', ...clock, timerOnExpire: 'bomb' }, 'oral', 4], skipDeduct: [{ mode: 'turn', ...clock, timerOnExpire: 'skip' }, 'oral', 2], timerBonusCorrect: [{ mode: 'normal', ...clock, timerKind: 'pool' }, 'choice', 3], timerPenaltyWrong: [{ mode: 'normal', ...clock, timerKind: 'pool' }, 'choice', 3],
-  answerSec: [{ mode: 'buzz' }, 'oral', 7], answerSecOnExpire: [{ mode: 'buzz', answerSec: 7 }, 'oral', 'pass'], hintAutoSec: [{ mode: 'buzz' }, 'assoc', 6], flowSec: [{ mode: 'normal', slideshow: true, slideKind: 'pick' }, 'flow', 5],
+  answerSec: [{ mode: 'buzz' }, 'oral', 7], answerSecOnExpire: [{ mode: 'buzz', answerSec: 7 }, 'oral', 'pass'], hintAutoSec: [{ mode: 'buzz' }, 'assoc', 6], flowSec: [{ mode: 'normal', slideshow: true, slideKind: 'pick' }, 'flow', 5], flowLead: [{ mode: 'normal', slideshow: true, slideKind: 'pick' }, 'flow', 4], flowAllBonus: [{ mode: 'normal', slideshow: true, slideKind: 'two' }, 'two', 25],
   cdHit: [{ mode: 'turn' }, 'dobon', 'out'], cdEnd: [{ mode: 'turn' }, 'dobon', 'all'], ngWin: [{ mode: 'turn' }, 'num', 'burst'], ngLoss: [{ mode: 'turn' }, 'num', 2], ngBust: [{ mode: 'turn' }, 'num', 'reset'], ngStop: [{ mode: 'turn' }, 'num', 'off'],
   soloLife: [{ mode: 'solo' }, 'choice', 5], soloClearCount: [{ mode: 'solo' }, 'choice', 5], soloLadder: [{ mode: 'solo' }, 'choice', true], ladderValues: [{ mode: 'solo', soloLadder: true }, 'choice', '10,20'], ladderSafe: [{ mode: 'solo', soloLadder: true }, 'choice', '3'], ladderMiss: [{ mode: 'solo', soloLadder: true }, 'choice', 'zero'],
   rpStake: [{ mode: 'normal' }, 'tan', 'stake'], rpPts: [{ mode: 'normal' }, 'tan', 9], rpPart: [{ mode: 'normal' }, 'tan', 'per'], rpPartPts: [{ mode: 'normal', rpPart: 'per' }, 'tan', 2], rpSetBy: [{ mode: 'normal' }, 'trio', 'per'], rpSetPts: [{ mode: 'normal' }, 'trio', 8], rpPerPts: [{ mode: 'normal', rpSetBy: 'per' }, 'trio', 4],

@@ -23,6 +23,7 @@ exports.FIX = {
   rank_hb: { type: 'sort', rp: 'hb', q: '興行収入の順', c: HORSES, correct: 'BAC', shuffle: false },
   slideshow: { type: 'free_written', q: 'このロゴの会社は？', correct: ['リンゴ社'] },
   slide_flow: { type: 'choice', q: '南半球の国は？', c: ['フランス', 'ブラジル', 'カナダ', 'エジプト'], correct: [1], correctIndex: 1, shuffle: false },
+  slide_two: { type: 'choice', q: '湖か国か', sides: ['湖', '国'], c: ['琵琶湖', 'カナダ', 'サロマ湖', '中国', '霞ヶ浦'], correct: '01010', shuffle: false },
 };
 // 同じ形式でも、ルールで場面が変わる物: [名前, 札, 設定の違い, 問題の違い]
 exports.MORE = [

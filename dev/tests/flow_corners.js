@@ -5,6 +5,13 @@ const path = require('path'); const fs = require('fs');
 const OUT = path.join(__dirname, 'out', 'flow_corners'); fs.mkdirSync(OUT, { recursive: true });
 const APP = 'http://127.0.0.1:8765/index.html';
 const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
+const bad = [];
+// 組ごとの [答え, 点]（未解答は null）
+const WANT = {
+  '4択1': [[3, 10], [0, 0], [null, 0]], // スルーだけの赤は4つ目が答え。見ているだけの緑には点が入らない
+  '4択2': [[1, 10], [3, 0], [3, 0]],
+  '2択1': [['01010', 50], ['01011', 20], ['01_1_', 15]], // 5点×5＋25、4つ合い、3つ合い
+};
 const PAIRS = ['赤組', '青組', '緑組'];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const [PW, PH] = (process.env.PHONE || '390x844').split('x').map(Number);
@@ -80,23 +87,28 @@ const [PW, PH] = (process.env.PHONE || '390x844').split('x').map(Number);
       const pl = [];
       for (let i = 0; i < 3; i++) pl.push(await F('pl' + i).evaluate(() => ({ badge: (document.querySelector('.result-badge') || {}).textContent || '', gain: ((document.querySelector('.pl-gain b') || {}).textContent || ''), rows: [...document.querySelectorAll('.pl-ans-list .sort-res-item')].map(x => x.classList.contains('is-hit') ? '○' : x.classList.contains('is-miss') ? '×' : '・').join(''), text: (document.querySelector('.result-answers') || {}).textContent || '' })));
       // 食い違い: 記録・司会者・モニター・解答者が、同じ答えと点か
-      const bad = [], q = questions[qi];
+      const diff = [], q = questions[qi];
       db.forEach((d, i) => {
         const h = host.find(x => x.name === d.name), hits = q.sides ? [...String(d.ans || '')].filter((x, k) => x === q.correct[k]).length : 0;
         const word = d.res === 'win' ? '正解' : d.part ? '部分点' : d.ans === null ? '未解答' : '不正解';
-        if (pl[i].badge !== word) bad.push(`${d.name} 解答者「${pl[i].badge}」記録「${word}」`);
-        if (d.gain && !pl[i].gain.includes(String(d.gain))) bad.push(`${d.name} 解答者 ${pl[i].gain} 記録 ${d.gain}`);
-        if (d.ans === null ? h : !h || h.mark !== (d.res === 'win' ? '〇' : d.part ? '△' : '✕')) bad.push(`${d.name} 司会者 ${h ? h.mark : 'なし'} 記録 ${word}`);
-        if (d.gain > 0 ? !mon.includes(`${d.name}+${d.gain}`) : mon.some(x => x.startsWith(d.name))) bad.push(`${d.name} モニター ${mon.join('・')} 記録 ${d.gain}`);
+        if (pl[i].badge !== word) diff.push(`${d.name} 解答者「${pl[i].badge}」記録「${word}」`);
+        if (d.gain && !pl[i].gain.includes(String(d.gain))) diff.push(`${d.name} 解答者 ${pl[i].gain} 記録 ${d.gain}`);
+        if (d.ans === null ? h : !h || h.mark !== (d.res === 'win' ? '〇' : d.part ? '△' : '✕')) diff.push(`${d.name} 司会者 ${h ? h.mark : 'なし'} 記録 ${word}`);
+        if (d.gain > 0 ? !mon.includes(`${d.name}+${d.gain}`) : mon.some(x => x.startsWith(d.name))) diff.push(`${d.name} モニター ${mon.join('・')} 記録 ${d.gain}`);
         if (q.sides) {
-          if (h && h.tag !== `${hits}/${q.c.length}`) bad.push(`${d.name} 司会者 ${h.tag} 記録 ${hits}`);
-          if (d.ans !== null && pl[i].rows.split('○').length - 1 !== hits) bad.push(`${d.name} 解答者 ${pl[i].rows} 記録 ${hits}`);
+          if (h && h.tag !== `${hits}/${q.c.length}`) diff.push(`${d.name} 司会者 ${h.tag} 記録 ${hits}`);
+          if (d.ans !== null && pl[i].rows.split('○').length - 1 !== hits) diff.push(`${d.name} 解答者 ${pl[i].rows} 記録 ${hits}`);
         } else if (d.ans !== null) {
-          if (!stamps[d.ans] || !stamps[d.ans].includes(d.name)) bad.push(`${d.name} モニターの印が ${q.c[d.ans]} に無い`);
-          if (!pl[i].text.includes(q.c[d.ans])) bad.push(`${d.name} 解答者の画面に ${q.c[d.ans]} が無い`);
-        } else if (stamps.some(s => s.includes(d.name))) bad.push(`${d.name} 見ていただけなのにモニターに印`);
+          if (!stamps[d.ans] || !stamps[d.ans].includes(d.name)) diff.push(`${d.name} モニターの印が ${q.c[d.ans]} に無い`);
+          if (!pl[i].text.includes(q.c[d.ans])) diff.push(`${d.name} 解答者の画面に ${q.c[d.ans]} が無い`);
+        } else if (stamps.some(s => s.includes(d.name))) diff.push(`${d.name} 見ていただけなのにモニターに印`);
       });
-      console.log(`${name} Q${qi + 1}: 読む ${wait ? `${((first - ask) / 1000).toFixed(0)}秒` : 'なし'} | 流れた ${seen.join(',')} | 締め切り ${before} | 進行 ${steps.join('→')} | 正解 ${monAns} | ${db.map(d => `${d.name} ${d.ans === null ? '-' : d.ans} ${d.gain}点 計${d.total}`).join(' / ')} | 変更 ${[...dead].join() || 'なし'} | 食い違い ${bad.join('、') || 'なし'}`);
+      if (wait !== 'まもなく' || first - ask < 1500) bad.push(`${name} Q${qi + 1}: 問題を読む間が無い`);
+      if (seen.join() !== q.c.join()) bad.push(`${name} Q${qi + 1}: 流れた ${seen.join()}`);
+      if (dead.size) bad.push(`${name} Q${qi + 1}: 「${[...dead].join()}」が出た`);
+      db.forEach((d, i) => { const [a, g] = WANT[`${name}${qi + 1}`][i]; if (d.ans !== a || d.gain !== g) bad.push(`${name} Q${qi + 1} ${d.name}: ${d.ans} ${d.gain}点（${a} ${g}点のはず）`); });
+      diff.forEach(x => bad.push(`${name} Q${qi + 1} 食い違い: ${x}`));
+      console.log(`${name} Q${qi + 1}: 読む ${wait ? `${((first - ask) / 1000).toFixed(0)}秒` : 'なし'} | 流れた ${seen.join(',')} | 締め切り ${before} | 進行 ${steps.join('→')} | 正解 ${monAns} | ${db.map(d => `${d.name} ${d.ans === null ? '-' : d.ans} ${d.gain}点 計${d.total}`).join(' / ')} | 変更 ${[...dead].join() || 'なし'} | 食い違い ${diff.join('、') || 'なし'}`);
       await press(); await sleep(500);
     }
     await ctx.close();
@@ -122,4 +134,7 @@ const [PW, PH] = (process.env.PHONE || '390x844').split('x').map(Number);
     ]),
   ]);
   await b.close();
+  bad.forEach(x => console.log('NG ' + x));
+  console.log(bad.length ? 'flow corners NG' : 'flow corners ok');
+  process.exit(bad.length ? 1 : 0);
 })();

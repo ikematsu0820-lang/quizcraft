@@ -80,7 +80,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     await p.evaluate(() => { App.Data.createdQuestions = [{ type: 'choice_multi', q: 'x', c: ['a', 'b'], correct: [0] }]; App.PlayStyle.renderCardTabs(App.Creator); });
     is(await now(), 'ドボン・押せない', T('保存した後のカード'));
     // 予想・スライドショー
-    for (const [t, first, names, to, name] of [['rank_pick', '競馬', '競馬* ルーレット ヒット＆ブロー', 'hb', 'ヒット＆ブロー'], ['slideshow', '一問一答', '一問一答* 流れる4択', 'choice', '流れる4択']]) {
+    for (const [t, first, names, to, name] of [['rank_pick', '競馬', '競馬* ルーレット ヒット＆ブロー', 'hb', 'ヒット＆ブロー'], ['slideshow', '一問一答', '一問一答* 流れる4択 流れる2択', 'choice', '流れる4択']]) {
       await card(t); if (phone) await press('問題作成');
       is(await now(), first, T(t)); is((await FP.list(p)).join(' '), names, T(`${t} のシート`));
       await FP.swap(p, to); is(await now(), name, T(`${t} を替える`));
