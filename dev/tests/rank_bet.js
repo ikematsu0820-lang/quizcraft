@@ -103,7 +103,7 @@ const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isM
     await p.evaluate(() => { const s = document.getElementById('rp-pay'); if (s) { s.value = 'on'; s.dispatchEvent(new Event('change')); } }); await p.waitForTimeout(300);
     const txt = await p.evaluate(() => (document.getElementById('creator-inline-correct')?.innerText || '').replace(/\s+/g, ' ').trim());
     await p.screenshot({ path: `${OUT}/rank-bet-rules.png`, fullPage: true });
-    console.log('ルール:', txt, '|', await p.evaluate(() => window.App.RuleEngine.describe(window.App.Data.currentConfig, window.App.Creator.effectiveQuestionsForRestrictions())));
+    console.log('ルール:', txt, '|', await p.evaluate(() => JSON.stringify(window.App.RuleCard.build(window.App.Data.currentConfig, window.App.Creator.effectiveQuestionsForRestrictions()))));
     await p.close();
   }
   await b.close();

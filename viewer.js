@@ -2426,15 +2426,10 @@ window.App.Viewer = {
             if (q.c) {
                 const rows = parseInt(d.gridRows) || 0;
                 const cols = parseInt(d.gridCols) || 0;
-                // 配置が自動で選択肢が5つ以上なら2列に（縦に並べると画面からはみ出す）
-                //   予想（競馬）の候補が7つ以上の時も2列、13以上は3列（前は10頭で行が縮み、文字の下半分が切れた 2026-12-28 持ち主）
-                const rpMany = q.type === 'sort' && !!q.rp && q.rp !== 'hb' && !isRow && q.c.length > 6;
-                const autoTwo = !(rows > 0 && cols > 0) && ((q.type === 'choice' && !q.ox && !isRow && q.c.length > 4) || rpMany);
-                const autoCols = rpMany && q.c.length > 12 ? 3 : 2;
-                // 写真のある択一・並べ替えは選択肢を2列にして、写真に高さを回す（縦×横を決めている時はその通り — 2026-12-30 持ち主）
-                const photoTwo = photoQ && !autoTwo && !(rows > 0 && cols > 0) && q.c.length > 1 && ((q.type === 'choice' && !q.ox) || (q.type === 'sort' && !q.rp));
+                // 配置を決めていない時の列は host_core.js StageCols（作る画面の「縦×横」の数字と同じ決まり。選択肢の画像の並びは item_image.js）
+                const autoN = rows > 0 && cols > 0 || q.ox ? 0 : App.StageCols(q, { noImg: true });
                 const gridStyle = (rows > 0 && cols > 0) ? `display:grid; grid-template-columns: repeat(${cols}, 1fr); gap:2vh;`
-                    : autoTwo || photoTwo ? `display:grid; grid-template-columns: repeat(${photoTwo ? 2 : autoCols}, minmax(0, 1fr)); gap:2vh;` : '';
+                    : autoN > 1 ? `display:grid; grid-template-columns: repeat(${autoN}, minmax(0, 1fr)); gap:2vh;` : '';
                 const cAreaStyle = isRow ? `width:${92 - rowQW}vw; box-sizing:border-box;` : '';
                 // 〇×形式: ○ を左半分、× を右半分に大きく
                 const isOx = !!q.ox && q.type === 'choice';
@@ -2556,7 +2551,11 @@ window.App.Viewer = {
     growToFill: function (box) {
         if (!box || !box.isConnected || !box.clientHeight || box.classList.contains('sb-on')) return;
         box.classList.add('kv-measure'); // 名前のスタンプは測る間だけ外す
-        try { this._growToFill(box); } finally { box.classList.remove('kv-measure'); }
+        // 解説の帯も外して、問題を出している時と同じ大きさを元にする（解説と分け合うのは keepVisible）
+        const strip = box.querySelector(':scope > .rv-strip:has(.rv-note)');
+        if (strip) strip.style.display = 'none';
+        box.classList.remove('rv-fit', 'rv-tight');
+        try { this._growToFill(box); } finally { box.classList.remove('kv-measure'); if (strip) strip.style.display = ''; }
         try { this.keepVisible(); } catch (e) { console.warn('keep visible', e); } // 続けて確かめる（別々に動くと、順番しだいで大きさが変わった）
         // 画像があとから届いたら測り直す
         box.querySelectorAll('.q-area img, .c-area img').forEach(im => {
@@ -2651,6 +2650,10 @@ window.App.Viewer = {
         const box = document.getElementById('viewer-main-text');
         const stage = document.getElementById('viewer-content');
         const qa = box && box.querySelector('.q-area');
+        // 解説のある正解の画面は、問題・ヒント・答えを先に置いて、解説を残りに収める（reveal.js fitNote）
+        const R = window.App.Reveal;
+        const vf = box && (box.classList.contains('vf-on') || box.classList.contains('sb-on'));
+        if (R && box && stage && stage.clientHeight && !vf && R.fitAlone(box, stage)) return;
         // 並べ替えの正解の一覧: 帯が出て低くなった分・長い項目が2行になった分だけ、文字と丸を小さく
         const rows = box && stage && box.querySelector('.sa-rows');
         if (rows && stage.clientHeight) {
@@ -2668,10 +2671,11 @@ window.App.Viewer = {
         const band = !!box.querySelector(':scope > .rv-band');
         const cqh = (px) => `${(px / stage.clientHeight * 100).toFixed(3)}cqh`;
         const fits = (e) => e.scrollHeight <= e.clientHeight + 1 && e.scrollWidth <= e.clientWidth + 1;
+        const inline = box.querySelector(':scope > .rv-inline');
         const over = () => {
             const bottom = box.clientHeight - (parseFloat(getComputedStyle(box).paddingBottom) || 0) + 1;
             const top = this.topIn(box, title || qa);
-            const kids = [qa, ...items, strip && strip.classList.contains('rv-flow') ? strip : null].filter(Boolean);
+            const kids = [qa, ...items, inline, strip && strip.classList.contains('rv-flow') ? strip : null].filter(Boolean);
             return top < -1 || kids.some(e => this.topIn(box, e) + e.offsetHeight > bottom) || !fits(qa) || items.some(e => !fits(e) || this.imgSquashed(e))
                 || (band && items.some(e => e.clientHeight < stage.clientHeight * 0.036)); // 帯の上のヒントの行は枠に合わせて縮むので、読める高さが残ったかで見る
         };
@@ -2687,9 +2691,41 @@ window.App.Viewer = {
         requestAnimationFrame(() => texts.forEach((e, i) => { e.style.transition = trans[i]; }));
         if (qa.dataset.mh !== undefined) { qa.style.minHeight = qa.dataset.mh; delete qa.dataset.mh; }
         if (area && area.dataset.kvTight) { area.classList.remove('kv-tight'); delete area.dataset.kvTight; }
+        const note = box.querySelector('.rv-note');
+        box.classList.toggle('rv-fit', !!(note || inline));
+        box.classList.remove('rv-tight');
+        if (R && (note || inline)) {
+            try { this._fitWithNote(box, stage, qa, title, items, area, note, over); } finally { box.classList.remove('kv-measure'); }
+            this.liftStamps(items);
+            return;
+        }
         if (area && !area.classList.contains('kv-tight') && over()) { area.classList.add('kv-tight'); area.dataset.kvTight = '1'; }
         try { if (over() || this.photoSquashed(qa)) this._shrinkToFit(box, qa, title, items, over, cqh); } finally { box.classList.remove('kv-measure'); }
         this.liftStamps(items);
+    },
+    // 解説（か、問題文の下の正解）がある時の合わせ方 — 枠の高さの決まりは、そのままで入らない時だけゆるめる
+    _fitWithNote: function (box, stage, qa, title, items, area, note, over) {
+        const R = window.App.Reveal, H = stage.clientHeight;
+        const texts = [title, qa, ...items].filter(Boolean);
+        const font = (el) => (parseFloat(getComputedStyle(el).fontSize) || 0) / H * 100;
+        texts.forEach(e => { if (e.dataset.fsCss === undefined) { e.dataset.fsCss = e.style.fontSize || ''; e.dataset.fs0 = font(e) * H / 100; } e.dataset.kv = e.style.fontSize || ''; });
+        const ox = !!(area && area.classList.contains('c-ox'));
+        const others = texts.map(el => (ox && items.includes(el) ? { el, base: font(el), lo: () => 12, min: 9 } : { el, base: font(el), lo: (n) => Math.max(3.6, n * 1.15) }));
+        const band = box.querySelector(':scope > .rv-band');
+        const slot = qa.querySelector('.qimg-slot');
+        const ok = () => {
+            if (band) R.setRoom(box, band, stage);
+            const pad = parseFloat(getComputedStyle(box).paddingTop) || 0; // 外枠の見出しの下から
+            return !over() && this.topIn(box, title || qa) >= pad - 1 && !(area && area.scrollHeight > area.clientHeight + 1) && !(slot && (slot.clientHeight < H * 0.2 || this.photoSquashed(qa)));
+        };
+        if (area) { area.classList.add('kv-tight'); area.dataset.kvTight = '1'; }
+        // 枠の高さはそのままで、解説が選んだ大きさのまま入るなら、それで終わり
+        const first = R.fitNote(note, others, ok);
+        if (first.top && first.ok) return;
+        if (qa.dataset.mh === undefined) qa.dataset.mh = qa.style.minHeight || '';
+        qa.style.minHeight = '0';
+        box.classList.add('rv-tight');
+        R.fitNote(note, others, ok);
     },
     _shrinkToFit: function (box, qa, title, items, over, cqh) {
         const size = (el, px) => el.style.setProperty('font-size', cqh(px), 'important');
@@ -2829,7 +2865,7 @@ window.App.Viewer = {
         // 見た目の「項目の配置」（行数×列数）があればそれで、なければ数に合わせて
         const gd = q.design || {};
         const gRows = parseInt(gd.gridRows) || 0, gCols = parseInt(gd.gridCols) || 0;
-        const cols = (gRows > 0 && gCols > 0) ? gCols : items.length > 60 ? 8 : items.length > 30 ? 6 : items.length > 12 ? 5 : 4;
+        const cols = (gRows > 0 && gCols > 0) ? gCols : App.NgCols(items.length);
         const rows = Math.max(gCols ? gRows : 0, Math.ceil(items.length / cols)) || 1;
         // 札の字は札の大きさに合わせる（前は札が大きくても 2.2vh のままで、6枚の盤では豆粒だった 2026-12-26 小さなモニター）
         //   舞台の高さ=100 の単位で見積もる（幅は 177.8）。名前は一番長い名前に合わせて全部の札でそろえる

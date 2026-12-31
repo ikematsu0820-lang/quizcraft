@@ -27,7 +27,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     const bulk = () => p.evaluate(() => [...document.querySelectorAll('button')].filter(x => x.offsetParent && x.textContent.trim() === 'まとめ作成').length);
     const heads = () => p.evaluate(() => [...document.querySelectorAll('#pb-list .pb-row')].filter(r => { const l = r.querySelector('.pb-label'); return l && getComputedStyle(l).display !== 'none'; }).length);
     const write = (q, rows) => p.evaluate(([q, rows]) => { const e = document.getElementById('question-text'); e.value = q; e.dispatchEvent(new Event('input', { bubbles: true })); document.querySelectorAll('#pb-list .pb-row').forEach((r, i) => ['.pb-label', '.pb-pq', '.pb-answer'].forEach((k, j) => { const t = r.querySelector(k); if (t && rows[i]) { t.value = rows[i][j]; t.dispatchEvent(new Event('input', { bubbles: true })); } })); }, [q, rows]);
-    const read = () => p.evaluate(() => App.Creator._readFormDataForPreview().panels.map(x => [x.label, x.pq, x.answer].map(v => v || '').join('/')).join(' '));
+    const read = () => p.evaluate(() => App.Creator._readFormDataForPreview().panels.filter(x => !x.blank).map(x => [x.label, x.pq, x.answer].map(v => v || '').join('/')).join(' '));
     const T = (t) => `${w} ${t}`;
     // 開いて最初にカード
     await card('card_sum'); if (phone) await press('問題作成'); is(await now(), 'カウントアップ', T('最初のカード'));
@@ -46,7 +46,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     await write('題', [['果物', '赤いのは？', 'りんご'], ['動物', '首が長いのは？', 'キリン']]);
     // 表が見出しの時だけ見出しの欄（スマホはマスの上に書くので PC だけ見る）
     if (!phone) {
-      is(await heads(), 2, T('見出しの欄'));
+      is(await heads(), 10, T('見出しの欄'));
       await p.evaluate(() => { const e = document.getElementById('rp-pb-front'); e.value = 'q'; e.dispatchEvent(new Event('change', { bubbles: true })); }); await p.waitForTimeout(400);
       is(await heads(), 0, T('見出しの欄（表＝問題文）'));
       is(await read(), '果物/赤いのは？/りんご 動物/首が長いのは？/キリン', T('隠しても残る'));
