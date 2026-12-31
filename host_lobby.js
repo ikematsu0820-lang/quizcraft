@@ -278,7 +278,7 @@ App.HostLobby = {
     started: function () { return !!(App.Data.studioQuestions && App.Data.studioQuestions.length); },
     conf: function () { return (this.started() ? App.Data.currentConfig : (((App.Data.periodPlaylist || [])[0] || {}).config)) || {}; },
 
-    // 部屋コードと QR の札（待合室と、出題の途中の「参加者」のページで同じ物）
+    // 部屋コードと QR の札。出題の途中に来た人にも、この同じ札を見せる: 1列の画面は「参加者」のページの下、PCの2列は上の帯の部屋コードを押す（openJoin）
     //   テストは仮の参加者で試すので、部屋コード・招待リンク・QR は出さない（2026-12-21 持ち主の指示）
     joinHtml: function () {
         return this.isTest() ? '' : `<div class="hl-join">
@@ -295,14 +295,25 @@ App.HostLobby = {
         if (codeBtn) codeBtn.onclick = () => this.copy(App.State.currentRoomId, '部屋コードをコピーしました');
         if (shareBtn) shareBtn.onclick = () => this.share();
     },
-    // 札を page の before の前に置く（部屋が替わった時だけ作り直す）
-    mountJoin: function (page, before) {
+    openJoin: function () {
+        const html = App.State.currentRoomId && this.joinHtml();
+        if (!html || document.querySelector('.hl-sheet')) return;
+        const ov = document.createElement('div');
+        ov.className = 'qd-ov';
+        ov.innerHTML = `<div class="qd-box hl-sheet" role="dialog" aria-modal="true" aria-label="参加"><p class="qd-title">参加</p>${html}<div class="qd-btns qd-col"><button type="button" class="qd-btn qd-cancel">閉じる</button></div></div>`;
+        const close = () => window.App.Sheet.hide(ov);
+        ov.querySelector('.qd-cancel').onclick = close;
+        this.wireJoin(ov);
+        window.App.Sheet.show(ov, close);
+    },
+    // 札を page の一番下に置く（上に置くと、点を直す行が下へずれて下の帯に隠れた）。部屋が替わった時だけ作り直す
+    mountJoin: function (page) {
         const code = App.State.currentRoomId || '';
         if (!page || page._joinOf === code) return;
         page._joinOf = code;
         page.querySelector('.hl-join')?.remove();
         if (!code) return;
-        before.insertAdjacentHTML('beforebegin', this.joinHtml());
+        page.insertAdjacentHTML('beforeend', this.joinHtml());
         this.wireJoin(page);
     },
 

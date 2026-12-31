@@ -70,6 +70,13 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
       await p.evaluate((r) => window.__fakeDb.ref(`rooms/${r}/status/titleOff`).set(true), r); await p.waitForTimeout(200);
       ok('題名なしでも空にならない', await p.evaluate(() => document.getElementById('viewer-main-text').innerText.trim() !== '' || !!document.querySelector('.tt-ready')));
     })(),
+    // PCの2列: 出題の途中は、上の帯の部屋コードを押すと QR（右の列は下の帯に隠れるので置かない）
+    (async () => {
+      const p = await open(); await p.setViewportSize({ width: 1280, height: 800 }); await quick(p, 'a'); await seat(p); await p.evaluate(() => App.Studio.setStep(2)); await p.waitForTimeout(400);
+      await p.click('#studio-header-room-id'); await p.waitForTimeout(400);
+      const r = await p.evaluate(() => { const e = document.querySelector('.hl-sheet .hl-qr svg'); const b = e && e.getBoundingClientRect(); return b ? [b.top > 0, b.bottom < innerHeight, b.width > 90] : null; });
+      ok('PC: 部屋コードを押すと QR', r && r.every(Boolean), r);
+    })(),
     // 3. 順番: 準備画面 → 順番を決める。準備画面を飛ばして始めても、次のセットに QR は戻らない
     (async () => {
       const p = await open(); await quick(p, 't'); await seat(p); await p.waitForTimeout(300);

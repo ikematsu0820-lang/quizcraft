@@ -331,22 +331,7 @@ App.Studio = {
             const el = document.getElementById(id);
             if (el) {
                 el.textContent = code;
-                el.onclick = () => {
-                    const shareUrl = `${window.location.origin}${window.location.pathname}?room=${code}`;
-                    const shareText = `QuizCraftに参加してください！\n部屋コード: ${code}\nURL: ${shareUrl}`;
-
-                    if (navigator.share) {
-                        navigator.share({
-                            title: 'QuizCraft',
-                            text: shareText,
-                            url: shareUrl
-                        }).catch(() => {
-                            navigator.clipboard.writeText(code).then(() => App.Ui.showToast('部屋コードをコピーしました'));
-                        });
-                    } else {
-                        navigator.clipboard.writeText(code).then(() => App.Ui.showToast('部屋コードをコピーしました'));
-                    }
-                };
+                el.onclick = () => { if (App.HostLobby) App.HostLobby.openJoin(); }; // 出題の途中に来た人に見せる QR
             }
         });
 
@@ -5303,7 +5288,7 @@ App.Studio = {
         // 部屋コードもここに（スマホは上の帯を1段にして、部屋の行をやめた 2026-12-28 持ち主「迷わないボタン」）
         //   出題の途中に来た人は、ここの QR から（モニターの QR は参加の画面だけ。待合室と同じ部品 — リハーサルは出さない）
         if (title) title.textContent = `参加者（${players.length}人）`;
-        if (App.HostLobby) App.HostLobby.mountJoin(document.getElementById('console-participants-page'), title);
+        if (App.HostLobby) App.HostLobby.mountJoin(document.getElementById('console-participants-page'));
         const html = players.length ? players.map(p => {
             const answered = this._answered(p);
             const out = p.isAlive === false;
