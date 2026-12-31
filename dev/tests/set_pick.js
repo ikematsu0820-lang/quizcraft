@@ -47,6 +47,13 @@ const seed = () => {
     const toast = () => E(() => [...document.querySelectorAll('#toast-container .toast-msg')].map(x => x.textContent).join('|'));
     const go = async (t) => { await click('#sp-bar .sp-go'); await W8(450); if (t === 'new') await click('.sp-new'); else { while (await E(() => !!document.querySelector('#sm-overlay .qd-up'))) await click('#sm-overlay .qd-up'); await E((t) => [...document.querySelectorAll('#sm-overlay .sm-set')].find(x => x.querySelector('.sm-name').textContent === t).click(), t); } await W8(150); };
 
+    // 何個か選ぶボタンの名前は、問題一覧でも保存したセットの一覧でも同じ（2026-12-31 持ち主「選ぶを選択にして欲しいな」。set_send.js pickWord）
+    await start();
+    const names = [await text('#dash-sort .sp-pick')], qPick = mob ? '#cs-screen .cs-pickbtn' : '#cp-pick';
+    await E(() => App.Creator.loadSet('a1', JSON.parse(JSON.stringify(__fakeDb._get('saved_sets/S/a1'))))); await W8(700);
+    names.push(await text(qPick)); await click(qPick); await W8(150); names.push(await text(qPick)); await click(qPick);
+    ok('ボタンの名前はどの一覧でも「選択」⇄「やめる」', names.join() === '選択,選択,やめる', names.join());
+
     // 選ぶ: 行は動かない
     await start();
     const p0 = await pos();
@@ -140,7 +147,7 @@ const seed = () => {
     ok('つながったら写る・2回押しても1回', Object.keys(await get('saved_sets/S/d1/questions')).length === 5, (await toast()) + JSON.stringify(Object.values(await get('saved_sets/S/d1/questions')).map(x => x && x.q)));
     // 同じ部屋で次のセットを選んでいる間は出さない
     await E(() => { App.State.reuseRoomId = 'R'; App.Dashboard.runFilter(); });
-    ok('次のセットを選ぶ時は「選ぶ」なし', !(await text('.sp-pick')) && !!(await text('.ds-order')));
+    ok('次のセットを選ぶ時は「選択」なし', !(await text('.sp-pick')) && !!(await text('.ds-order')));
     await ctx.close();
     return out;
   }));

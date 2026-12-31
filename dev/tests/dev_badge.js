@@ -108,7 +108,8 @@ const bad = []; const seen = new Set(); let looks = 0;
     await look(o, '作る ' + t);
     if (['choice', 'panel_quiz'].includes(t)) for (const k of ['rules', 'design']) { await p.evaluate(([k, sp]) => { if (sp) App.CreatorMobile.openSheet(k); else App.Creator.toggleInlinePanel(k); }, [k, sp]); await p.waitForTimeout(400); await look(o, `作る ${t} ${k}`); }
   });
-  job(ALL, '作る 保存した物', async (o) => { await o.p.evaluate(() => App.Creator.loadSet('k0', JSON.parse(JSON.stringify(window.__set)))); await o.p.waitForTimeout(500); await look(o, '作る 保存した物'); });
+  job(ALL, '作る 保存した物', async (o) => { await o.p.evaluate(() => App.Creator.loadSet('k0', JSON.parse(JSON.stringify(window.__set)))); await o.p.waitForTimeout(500); await look(o, '作る 保存した物');
+    const gap = await o.p.evaluate(() => { const x = document.querySelector('#cs-screen .cs-pickbtn'); return x && x.offsetParent ? document.getElementById('qc-dev-badge').getBoundingClientRect().left - x.getBoundingClientRect().right : 0; }); if (gap < -0.1) bad.push(`${o.size} 「選択」の押せる所に札が ${-gap}px かかる`); });
   // 司会者と解答者
   for (const [t, mode] of [['free', 'buzz'], ['choice', 'normal'], ['panel_quiz', 'nominate'], ['panel_many', 'turn'], ['rank_pick', 'normal'], ['assoc_group', 'buzz']]) {
     const start = async (p) => {

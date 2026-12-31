@@ -74,7 +74,7 @@ App.CreatorDesktop = {
             <aside id="cp-left">
                 <div class="cp-col-head">
                     <span>問題一覧</span>
-                    <button type="button" id="cp-pick" class="cp-pick hidden">選ぶ</button>
+                    <button type="button" id="cp-pick" class="cp-pick hidden"></button>
                 </div>
                 <div id="cp-warn" class="cm-warn hidden"></div>
                 <div id="cp-qlist"></div>
