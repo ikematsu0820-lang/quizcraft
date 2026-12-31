@@ -1839,7 +1839,7 @@ body.pl-venue #question-text-disp { display: none !important; }
 .pl-my-hw { display: block; max-width: 100%; max-height: 18vh; margin: 6px auto 0; background: #fff; border-radius: 8px; }
 
 /* 書いて答える問題: 押すボタンが出ていない時は、下をあけない。多答の答えの一覧を、残りいっぱいに（2026-12-22 持ち主の報告） */
-#player-game-view:has(.hw-pad, .multi-mode-container):not(:has(#player-buzz-area:not(.hidden))) { padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important; }
+#player-game-view:has(> #player-panelboard:not(.hidden) > .pbp-seat), #player-game-view:has(.hw-pad, .multi-mode-container):not(:has(#player-buzz-area:not(.hidden))) { padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important; }
 #player-game-view .multi-mode-container:has(> .hw-pad) > .player-multi-grid:not(.pm-dense) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-content: start; }
 
 /* =========================================================
@@ -2083,7 +2083,31 @@ body.pl-venue #question-text-disp { display: none !important; }
     isolation: isolate; overflow: visible; animation: none !important;
     touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
 }
-.buzz-btn.buzz-round::before {
+/* パネルの盤の早押しも同じボタン（盤の上に置くので少し小さく。前は真ん中がピンクで外へ光る別の形 2026-12-31 持ち主） */
+#player-panelboard { --pb-dome: clamp(92px, calc(34vw - 28px), 142px); }
+#player-panelboard .pbp-buzz {
+    --dome: var(--pb-dome);
+    position: relative; isolation: isolate; display: flex; align-items: center; justify-content: center;
+    width: calc(var(--dome) + 28px); height: calc(var(--dome) + 28px); margin: 0; padding: 0; border: none; border-radius: 50%;
+    background: radial-gradient(circle, #1c1c21 62%, #0c0c0e 100%); box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.6);
+    color: #3d2c0a; cursor: pointer; touch-action: none; -webkit-user-select: none; user-select: none;
+}
+/* ボタンの場所（帯だけの時も同じ高さ — 盤が動かない） */
+#player-panelboard .pbp-seat { flex: none; display: flex; flex-direction: column; justify-content: center; position: relative; min-height: calc(var(--pb-dome) + 48px); }
+/* 自分の判定は、ボタンの左の空きに縦に（ボタンも盤も動かさない） */
+#player-panelboard .pbp-seat:has(.pbp-buzz) .pbp-res { position: absolute; left: 0; top: 50%; transform: translateY(-50%); flex-direction: column; gap: 4px; width: calc(50% - var(--pb-dome) / 2 - 22px); margin: 0; padding: 0; line-height: 1.2; }
+/* 小さいスマホで盤の下に書く時は、送信まで1画面に入るようボタンを小さく */
+@media (orientation: portrait) and (max-height: 740px) { #player-panelboard.is-write { --pb-dome: 60px; } #player-panelboard.is-write .pbp-seat { min-height: 92px; } #player-panelboard.is-write .pbp-status.is-buzz { padding: 2px 0; } }
+/* 横向きのスマホは、ボタンを左・盤を右に並べる（縦に積むと盤が見えない） */
+@media (orientation: landscape) and (max-height: 480px) {
+    #player-panelboard:has(> .pbp-seat) { position: relative; padding-left: 216px; }
+    #player-panelboard > .pbp-seat { position: absolute; left: 0; top: 24px; width: 200px; }
+    #player-panelboard > .pbp-seat ~ .pbs-wrap { --pbs-side: min(48%, calc(100vh - 160px)); justify-content: flex-start; }
+    #player-panelboard > .pbp-seat ~ .pbs-wrap .pbs-top { width: var(--pbs-side); }
+    #player-panelboard > .pbp-seat ~ .pbs-wrap :is(.pbs-list, .pbs-tip) { left: calc(var(--pbs-side) + 16px); width: auto; }
+    #player-panelboard .pbp-seat:has(.pbp-buzz) .pbp-res { top: auto; bottom: -24px; transform: none; flex-direction: row; justify-content: center; width: 100%; font-size: 16px; }
+}
+.buzz-btn.buzz-round::before, #player-panelboard .pbp-buzz::before {
     content: ""; position: absolute; left: 14px; top: 14px; width: var(--dome); height: var(--dome); z-index: -1; border-radius: 50%;
     /* 左上の白い光と外へのぼかしはやめた（光る球は作り物っぽい 2026-12-28 持ち主）。ほんの少しだけ上を明るく */
     background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--pl-accent, #f0344a) 82%, #fff) 0%, var(--pl-accent, #f0344a) 55%, color-mix(in srgb, var(--pl-accent, #f0344a) 78%, #000) 100%);
@@ -2091,15 +2115,15 @@ body.pl-venue #question-text-disp { display: none !important; }
     transition: transform 0.06s ease-out, filter 0.15s;
 }
 .buzz-btn.buzz-round::after { content: none !important; display: none !important; }
-.buzz-btn.buzz-round:active::before, .buzz-btn.buzz-round.buzz-pressed::before { transform: scale(0.96) translateY(3px); }
+.buzz-btn.buzz-round:active::before, .buzz-btn.buzz-round.buzz-pressed::before, #player-panelboard .pbp-buzz:active::before { transform: scale(0.96) translateY(3px); }
 .buzz-btn.buzz-round:disabled { opacity: 1 !important; filter: none !important; transform: translateX(-50%) !important; pointer-events: none; }
 .buzz-btn.buzz-round.pad-off::before { background: radial-gradient(circle at 50% 35%, #55555d 0%, #3f3f46 55%, #2a2a30 100%); box-shadow: inset 0 -10px 0 rgba(0, 0, 0, 0.25); }
 .buzz-btn.buzz-round.pad-off { color: rgba(255, 255, 255, 0.4); }
 .buzz-btn.buzz-round.pad-queue::before { filter: saturate(0.45) brightness(0.6); box-shadow: inset 0 -10px 0 rgba(0, 0, 0, 0.25); }
-.buzz-btn.buzz-round.pl-lit::before { background: radial-gradient(circle at 50% 35%, #fbe6a6 0%, #f6cf62 55%, #c99a2a 100%); box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.15), 0 0 0 14px rgba(246, 207, 98, 0.34); transform: scale(0.96) translateY(3px); } /* 押せた印は明るい金と金の輪（外へのぼかしはやめた）。金のセットでも押す前と見分けられるよう、輪を濃く・沈んだまま（2026-12-30 朝）。塗りは押す前と同じ「上を少しだけ明るく」— 真ん中が白い灯りは光って見えた（2026-12-31 持ち主 はい） */
+.buzz-btn.buzz-round.pl-lit::before, #player-panelboard .pbp-buzz.pl-lit::before { background: radial-gradient(circle at 50% 35%, #fbe6a6 0%, #f6cf62 55%, #c99a2a 100%); box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.15), 0 0 0 14px rgba(246, 207, 98, 0.34); transform: scale(0.96) translateY(3px); } /* 押せた印は明るい金と金の輪（外へのぼかしはやめた）。金のセットでも押す前と見分けられるよう、輪を濃く・沈んだまま（2026-12-30 朝）。塗りは押す前と同じ「上を少しだけ明るく」— 真ん中が白い灯りは光って見えた（2026-12-31 持ち主 はい） */
 .buzz-btn.buzz-round.pl-lit { color: #3d2c0a; text-shadow: none; }
-.buzz-btn .pad-label { display: inline-flex; align-items: center; justify-content: center; max-width: 80%; white-space: nowrap; line-height: 1; font-family: 'Noto Sans JP', sans-serif; font-size: clamp(14px, calc(var(--dome) * 0.11), 22px); }
-.buzz-btn .pad-label.is-num { font-family: var(--pl-num, sans-serif); font-size: calc(var(--dome) * 0.42); }
+.buzz-btn .pad-label, .pbp-buzz .pad-label { display: inline-flex; align-items: center; justify-content: center; max-width: 80%; white-space: nowrap; line-height: 1; font-family: 'Noto Sans JP', sans-serif; font-size: clamp(14px, calc(var(--dome) * 0.11), 22px); }
+.buzz-btn .pad-label.is-num, .pbp-buzz .pad-label.is-num { font-family: var(--pl-num, sans-serif); font-size: calc(var(--dome) * 0.42); }
 /* 下の余白は押し面＋iPhone の下の帯（safe-area）の分（前は帯の分が無く、連想のヒント4つ目と押し面が重なった 2026-12-28 持ち主） */
 #player-game-view:has(#player-buzz-area:not(.hidden) .buzz-btn.buzz-round) { padding-bottom: calc(var(--pl-dome, clamp(150px, min(46vw, 30vh), 230px)) + 64px + env(safe-area-inset-bottom, 0px)) !important; }
 /* 縦持ちで連想のヒントの一覧が出る時は、押し面を手書きの時と同じ大きさに（ヒントを広く見せる 2026-12-28） */
@@ -2109,11 +2133,13 @@ body.pl-venue #question-text-disp { display: none !important; }
 }
 body.written-buzz .buzz-btn.buzz-round { --dome: clamp(96px, min(28vw, 18vh), 140px); }
 @media (orientation: landscape) {
-    .buzz-btn.buzz-round { --dome: clamp(130px, 44vh, 230px); left: auto !important; right: var(--pad-right, calc(22vw - var(--dome) / 2 - 14px)) !important; top: 50% !important; bottom: auto !important; transform: translateY(-50%) !important; }
+    .buzz-btn.buzz-round { --dome: clamp(130px, 44vh, 230px); left: auto !important; right: var(--pad-right, calc(22vw - var(--dome) / 2 - 14px)) !important; top: calc(50% + var(--pad-drop, 0px)) !important; bottom: auto !important; transform: translateY(-50%) !important; }
     .buzz-btn.buzz-round:disabled { transform: translateY(-50%) !important; }
     /* 会場で手元に問題文も書く欄も無い時は、左半分が空くので押し面を真ん中に（前は右に寄って左が空いた 2026-12-25 朝） */
     body.pl-venue:not(.pl-mon):has(#player-input-container.pl-hide) .buzz-btn.buzz-round { --pad-right: calc(50vw - var(--dome) / 2 - 14px); }
 }
+/* 横向きのスマホ: 真ん中のボタンが上のランプに重ならないよう少し下げる（2026-12-31） */
+@media (orientation: landscape) and (max-height: 480px) { body.pl-venue .buzz-btn.buzz-round { --pad-drop: 20px; } }
 
 /* 勝ち抜け・脱落 — 暗い舞台に金のスポットライトと順位のメダル（前は全面のオレンジと影付き文字） */
 .overlay-dead { background: radial-gradient(90% 55% at 50% 40%, rgba(60, 20, 20, 0.95) 0%, rgba(12, 10, 12, 0.97) 60%); }
@@ -2252,8 +2278,6 @@ body.written-buzz .buzz-btn.buzz-round { --dome: clamp(96px, min(28vw, 18vh), 14
 #player-panelboard .pbp-status small { display: inline; margin: 0; font-family: var(--pl-num, sans-serif); color: var(--pl-gold2, #e8c76f); opacity: 1; font-size: 15px; }
 #player-panelboard .pbp-status.mine { background: rgba(232, 199, 111, 0.2); color: #fff6dd; } /* 線と光はやめた 2026-12-28 */
 #player-panelboard .pbp-status.is-buzz { background: none; box-shadow: none; padding: 10px 0; }
-#player-panelboard .pbp-buzz { width: clamp(120px, 34vw, 170px); aspect-ratio: 1; border: none; border-radius: 50%; padding: 0; background: radial-gradient(circle at 50% 35%, #ff8a8a, var(--pl-accent, #e5384f) 55%, color-mix(in srgb, var(--pl-accent, #e5384f) 70%, #000)); box-shadow: 0 10px 0 color-mix(in srgb, var(--pl-accent, #e5384f) 50%, #000), 0 18px 30px rgba(0, 0, 0, 0.5); cursor: pointer; }
-#player-panelboard .pbp-buzz.is-lit, #player-panelboard .pbp-buzz:disabled { background: radial-gradient(circle at 50% 35%, #fff2c4, var(--pl-gold2, #e8c76f) 55%, #9c7a2c); box-shadow: 0 6px 0 #6b5320, 0 0 40px rgba(232, 199, 111, 0.6); transform: translateY(4px); }
 #player-panelboard .pbp-panel { position: relative; border: none; border-radius: 12px; background: linear-gradient(180deg, #34343d, #24242a); color: #f4f4f5; box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.3); }
 #player-panelboard .pbp-panel .pbp-no { position: static; line-height: 1; font-family: var(--pl-num, sans-serif); font-size: clamp(22px, 7vw, 38px); font-weight: 700; color: #f4f4f5; }
 #player-panelboard .pbp-panel .pbp-pts { position: absolute; right: 8px; bottom: 5px; font-family: var(--pl-num, sans-serif); font-size: 13px; color: #a1a1aa; }
