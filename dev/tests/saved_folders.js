@@ -46,7 +46,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   const back = await p.evaluate(() => document.querySelector('#saved-items-view .view-header h3').textContent);
   // なくす
   await p.evaluate(() => document.querySelector('.dash-folder').click()); await p.waitForTimeout(300);
-  await tap('フォルダをなくす'); await tap('なくす'); await p.waitForTimeout(500);
+  await tap('フォルダを削除'); await tap('フォルダだけ削除（セットは残す）'); await p.waitForTimeout(500);
   await p.screenshot({ path: `${OUT}/folders-gone.png` });
   const gone = await p.evaluate(() => document.querySelectorAll('.dash-folder').length + ' ' + Object.values(window.__fakeDb._get('saved_sets_meta/S')).map(s => s.folder || '-').join(',') + ' / ' + Object.values(window.__fakeDb._get('saved_sets/S')).map(s => s.folder || '-').join(',') + ' / ' + document.querySelector('#saved-items-view .view-header h3').textContent);
   console.log('結果:', renamed, '| meta:', kept, '| 戻る:', back, '| なくす:', gone);

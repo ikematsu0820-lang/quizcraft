@@ -1353,10 +1353,10 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 #np-ov .np-val { color: #fff; font-size: 34px; font-weight: 500; font-variant-numeric: tabular-nums; }
 #np-ov .np-val.ph { color: #55555e; }
 #np-ov .np-unit { color: #8b8b95; font-size: var(--fs-md); min-width: 1em; }
-#np-ov .np-keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-#np-ov .np-k { height: 56px; margin: 0; border: none; border-radius: 10px; background: #26262d; color: #fff; font-family: inherit; font-size: 24px; font-weight: 500; }
-#np-ov .np-k.np-sub { font-size: var(--fs-sm); color: #b5b5bd; }
-#np-ov .np-k:active, #np-ov .np-ok:active { filter: brightness(1.25); }
+:is(#np-ov, .qd-code) .np-keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+:is(#np-ov, .qd-code) .np-k { height: 56px; margin: 0; border: none; border-radius: 10px; background: #26262d; color: #fff; font-family: inherit; font-size: 24px; font-weight: 500; }
+:is(#np-ov, .qd-code) .np-k.np-sub { font-size: var(--fs-sm); color: #b5b5bd; }
+:is(#np-ov, .qd-code) .np-k:active, #np-ov .np-ok:active { filter: brightness(1.25); }
 #np-ov .np-ok { height: 52px; margin: 0; border: none; border-radius: 10px; background: var(--qc-accent, #c9a24a); color: #111; font-family: inherit; font-size: var(--fs-md); font-weight: 500; }
 
 /* 残り時間の段階とタイムアップ（timer_view.js — H6） */

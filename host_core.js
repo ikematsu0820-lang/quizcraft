@@ -999,6 +999,7 @@ window.App.Dashboard = {
             const progs = progSnap.val() || {};
             this.setsData = Object.keys(meta).map(k => ({ ...meta[k], key: k })).sort((a, b) => getTs(b) - getTs(a));
             this.progsData = Object.keys(progs).map(k => ({ ...progs[k], key: k })).sort((a, b) => getTs(b) - getTs(a));
+            this._climb(); // 開いていたフォルダが、もう無い時（別の端末で消した・前に開いたフォルダを覚えていた）
             this._ensureFilterUi(listEl);
             this._render();
             // 次に開いた時にすぐ出せるよう、一覧の分だけ（中身の問題は入れない）この端末に覚えておく
@@ -1234,10 +1235,12 @@ window.App.Dashboard = {
                 const sec = (t) => { const h = document.createElement('div'); h.className = 'dash-sec'; h.textContent = t; listEl.appendChild(h); };
                 sec('フォルダ');
                 names.forEach(n => {
-                    const row = document.createElement('button');
-                    row.type = 'button';
+                    const row = document.createElement('div');
                     row.className = 'dash-folder';
-                    row.innerHTML = `${window.App.Icons.svg('folder', 22)}<span class="df-name">${this.esc(this._leaf(n))}</span>${badIn[n] ? `<span class="item-bad">未完成あり</span>` : ''}<small>${counts[n]}セット</small><span class="item-chev">${window.App.Icons.svg('chevron', 18)}</span>`;
+                    row.innerHTML = `<button type="button" class="item-slide">${window.App.Icons.svg('folder', 22)}<span class="df-name">${this.esc(this._leaf(n))}</span>${badIn[n] ? `<span class="item-bad">未完成あり</span>` : ''}<small>${counts[n]}セット</small><span class="item-chev">${window.App.Icons.svg('chevron', 18)}</span></button><button type="button" class="item-del" tabindex="-1">削除</button>`;
+                    // セットの行と同じく、左へずらすと「削除」（何個か選んでいる間は出さない）
+                    if (window.App.SetPick && window.App.SetPick.on) row.querySelector('.item-del').remove();
+                    else this.swipeDelete(row, async () => { await this.removeFolder(n); row._closeSwipe(); });
                     row.onclick = () => { this._folder = n; this.runFilter(); window.App.Ui.toTop(document.getElementById('saved-items-view')); };
                     listEl.appendChild(row);
                 });
@@ -1420,11 +1423,11 @@ window.App.Dashboard = {
             bar.id = 'dash-folder-bar';
             document.getElementById('dash-set-list')?.before(bar);
         }
-        // フォルダの中だけ: 名前を変える・移す・なくす
+        // フォルダの中だけ: 名前を変える・移す・削除
         // 同じ部屋で次のセットを選んでいる間は出さない（出題中にフォルダを変えることはない 2026-12-20 16時）
         if (!name || window.App.State.reuseRoomId) { bar.hidden = true; return; }
         bar.hidden = false;
-        bar.innerHTML = `<button type="button" data-f="rename">名前を変える</button><button type="button" data-f="move">フォルダを移す</button><button type="button" data-f="remove">フォルダをなくす</button>`;
+        bar.innerHTML = `<button type="button" data-f="rename">名前を変える</button><button type="button" data-f="move">フォルダを移す</button><button type="button" data-f="remove">フォルダを削除</button>`;
         bar.querySelector('[data-f="rename"]').onclick = () => this.renameFolder(this._folder);
         bar.querySelector('[data-f="move"]').onclick = () => this.moveFolder(this._folder);
         bar.querySelector('[data-f="remove"]').onclick = () => this.removeFolder(this._folder);
@@ -1446,19 +1449,22 @@ window.App.Dashboard = {
     // { セットのキー: 入れるフォルダ（空なら一番上） }
     _moveSets: async function (map) {
         const showId = window.App.State.currentShowId;
-        await Promise.all(Object.entries(map).flatMap(([k, f]) => [
-            window.db.ref(`saved_sets/${showId}/${k}/folder`).set(f || null),
-            window.db.ref(`saved_sets_meta/${showId}/${k}/folder`).set(f || null),
-        ]));
+        // 中身と一覧の札を1回の書き込みで一緒に送る（途中で切れても、一部だけ移ることはない）
+        const up = {};
+        Object.entries(map).forEach(([k, f]) => ['saved_sets', 'saved_sets_meta'].forEach(p => { up[`${p}/${showId}/${k}/folder`] = f || null; }));
+        await window.db.ref().update(up);
         (this.setsData || []).forEach(it => { if (it.key in map) { if (map[it.key]) it.folder = map[it.key]; else delete it.folder; } });
-        // 開いているフォルダが空になったら、1つ上へ（中身の無いフォルダは作らない）
-        while (this._folder && !this.setsData.some(it => this._under(it.folder, this._folder))) this._folder = this._parent(this._folder) || null;
+        this._climb();
         this.runFilter();
     },
+    // 開いているフォルダが空になったら、1つ上へ（中身の無いフォルダは作らない）
+    _climb: function () {
+        while (this._folder && !(this.setsData || []).some(it => this._under(it.folder, this._folder))) this._folder = this._parent(this._folder) || null;
+    },
     // フォルダ old の中身（中のフォルダも）を、道のりごと to に付け替える
-    _repath: function (old, to) {
+    _repath: function (old, to, sets) {
         const map = {};
-        (this.setsData || []).forEach(it => {
+        (sets || this.setsData || []).forEach(it => {
             if (!this._under(it.folder, old)) return;
             const rest = it.folder.slice(old.length + this.FSEP.length);
             map[it.key] = rest ? this._join(to, rest) : to;
@@ -1565,13 +1571,36 @@ window.App.Dashboard = {
         await this._repath(old, path);
         window.App.Ui.showToast(to ? `「${this._leaf(to)}」に移しました` : '一番上に移しました');
     },
+    // フォルダを削除 — 中のセットごとか、フォルダだけ（中身は1つ上へ）かを、消える数を見せて選ぶ（2026-12-31 持ち主「中の問題セットもきえますよ？的なポップアップ」）
     removeFolder: async function (name) {
         if (!name) return;
-        if (!(await window.App.Dialog.confirm(`フォルダ「${this._leaf(name)}」をなくしますか？（中のセットは消えず、1つ上に出ます）`, { ok: 'なくす', danger: true }))) return;
-        const up = this._parent(name);
-        this._folder = up || null;
-        await this._repath(name, up);
-        window.App.Ui.showToast('フォルダをなくしました');
+        // 数は、開いた時の一覧でなく今の一覧から（別の端末で足した・移した物とずれない）。消すのは、この数に入れた物だけ
+        let list;
+        try {
+            await this._online();
+            list = await this._get(`saved_sets_meta/${window.App.State.currentShowId}`);
+        } catch (e) { this._failed('読み込めませんでした', e); return; }
+        const sets = Object.entries(list || {}).map(([key, m]) => ({ ...m, key })).filter(it => this._under(it.folder, name));
+        if (!sets.length) { this.loadItems(); return; }
+        const n = sets.length;
+        const subs = new Set();
+        sets.forEach(it => { for (let p = it.folder; p !== name; p = this._parent(p)) subs.add(p); });
+        const pub = sets.filter(it => it.isPublic).length;
+        const pick = await window.App.Dialog.choose([
+            `中の${subs.size ? `フォルダ${subs.size}つ・` : ''}${n}セットも消えます`,
+            ...(pub ? [`${this.PUB_GONE}${pub}セット消えます`] : []),
+        ].join('\n'), [
+            { label: `フォルダと${n}セットを削除`, value: 'all', kind: 'del' },
+            { label: 'フォルダだけ削除（セットは残す）', value: 'only', kind: 'plain' },
+            { label: 'やめる', value: null, kind: 'cancel' },
+        ], { title: `「${this._leaf(name)}」を削除` });
+        if (pick === 'all') await this.removeItems('saved_sets', sets.map(it => it.key), `${n}セットを削除`);
+        if (pick !== 'only') return;
+        try {
+            await this._online();
+            await this._repath(name, this._parent(name), sets); // 中にいた時は、空になったフォルダから1つ上へ（_climb）
+            window.App.Ui.showToast('フォルダだけ削除しました');
+        } catch (e) { this._failed('削除できませんでした', e); }
     },
 
     renameItem: async function (key, type) {
@@ -1889,7 +1918,7 @@ window.App.Dashboard = {
             const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; dx = 0; lock = null;
             base = row.classList.contains('item-open') ? W : 0;
             // ほかの行で開いている「削除」は閉じる
-            document.querySelectorAll('.dash-list-item.item-open').forEach(r => { if (r !== row && r._closeSwipe) r._closeSwipe(); });
+            document.querySelectorAll('.item-open').forEach(r => { if (r !== row && r._closeSwipe) r._closeSwipe(); });
         }, { passive: true });
         slide.addEventListener('touchmove', (e) => {
             if (x0 === null) return;
@@ -1916,24 +1945,95 @@ window.App.Dashboard = {
         btn.addEventListener('click', (e) => { e.stopPropagation(); e.preventDefault(); onDelete(); });
     },
 
-    // すぐ消して、6秒「元に戻す」を出す（公開中のセットは「みんなのセット」も消えるので、今までどおり確かめる）
-    delWithUndo: async function (path, key) {
-        const showId = window.App.State.currentShowId;
-        const item = this.itemCache && this.itemCache[key];
-        if (path === 'saved_sets' && item && item.isPublic) { this.del(path, key); return; }
-        const snap = await window.db.ref(`${path}/${showId}/${key}`).once('value');
-        const data = snap.val();
-        if (!data) return;
-        const meta = path === 'saved_sets' ? (await window.db.ref(`saved_sets_meta/${showId}/${key}`).once('value')).val() : null;
-        await window.db.ref(`${path}/${showId}/${key}`).remove();
-        if (path === 'saved_sets') window.db.ref(`saved_sets_meta/${showId}/${key}`).remove();
-        this.loadItems();
-        const t = String(data.title || '名前なし');
-        this._undoBar(`「${t.slice(0, 12)}${t.length > 12 ? '…' : ''}」を削除`, async () => {
-            await window.db.ref(`${path}/${showId}/${key}`).set(data);
-            if (meta) await window.db.ref(`saved_sets_meta/${showId}/${key}`).set(meta);
+    // ---- 消す・元に戻す ----
+    //   1つずつ・フォルダごと・まとめてコピーの取り消し、どれもここを通る（ほかの所で消さない。試験 dev/tests/folder_delete.js）
+    PUB_GONE: '「みんなのセット」からも',
+    PUT_MAX: 14 * 1024 * 1024, // 1回で送れる大きさ（Firebase は16MBまで）
+    // 1つの物が書いてある場所の全部。セットの置き場所を増やしたら、ここに足す
+    _homes: function (path, key) {
+        const id = window.App.State.currentShowId;
+        const P = window.App.PublicSets;
+        return path === 'saved_sets'
+            ? [`saved_sets/${id}/${key}`, `saved_sets_meta/${id}/${key}`, ...(P ? P.homes(key) : [])]
+            : [`${path}/${id}/${key}`];
+    },
+    // つながっていない時は待たずにやめる（あとでつながった時に、知らないうちに消えるのを防ぐ）
+    _online: async function () {
+        if (await this._get('.info/connected') === false) throw Object.assign(new Error('offline'), { code: 'offline' });
+    },
+    _get: (path) => window.db.ref(path).once('value').then(s => s.val()),
+    _failed: function (text, e) {
+        console.error('dashboard', e);
+        window.App.Ui.showToast(e && e.code === 'offline' ? '通信が切れています' : `${text}（${(e && (e.code || e.message)) || e}）`);
+    },
+    // 全部の場所から1回の書き込みで消す（途中で切れても、一部だけ消えることはない）。返すのは [キー, 場所, 中身]
+    _drop: async function (path, keys) {
+        await this._online();
+        const all = await Promise.all(keys.flatMap(k => this._homes(path, k).map(async (p) => [k, p, await this._get(p)])));
+        const was = all.filter(x => x[2] !== null); // 無い場所は書かない（公開していないのに公開の場所へ書くと、決まりで全部が断られる）
+        if (was.length) await window.db.ref().update(Object.fromEntries(was.map(x => [x[1], null])));
+        return was;
+    },
+    // 消した物を戻す。1セットは必ず1回の書き込みで（中身だけ・一覧だけ戻ることはない）。大きい時だけ分ける。戻した分は was から抜く
+    _putBack: async function (was) {
+        while (was.length) {
+            const up = {}, done = new Set();
+            let size = 0;
+            for (const k of new Set(was.map(x => x[0]))) {
+                const mine = was.filter(x => x[0] === k);
+                size += this.dataSize(mine);
+                if (done.size && size > this.PUT_MAX) break;
+                // 遊ばれた回数は、決まりで1ずつしか書けないので戻さない（0から）
+                mine.forEach(([, p, v]) => { up[p] = p.startsWith('public_sets_meta/') ? { ...v, plays: null } : v; });
+                done.add(k);
+            }
+            await this._online();
+            await window.db.ref().update(up);
+            was.splice(0, was.length, ...was.filter(x => !done.has(x[0])));
+        }
+    },
+    // 消して、6秒「元に戻す」を出す。消えたら true
+    removeItems: async function (path, keys, text) {
+        if (this._dropping || !keys.length) return false;
+        this._dropping = true;
+        const slow = setTimeout(() => window.App.Ui.showToast('削除中…'), 400);
+        try {
+            const was = await this._drop(path, keys);
+            const from = this._folder;
+            ['setsData', 'progsData'].forEach(f => { if (this[f]) this[f] = this[f].filter(it => !keys.includes(it.key)); });
+            this._climb();
+            const at = this._folder;
             this.loadItems();
-        });
+            const undo = async () => {
+                try { await this._putBack(was); if (this._folder === at) this._folder = from; } catch (e) {
+                    this._failed('元に戻せませんでした', e);
+                    this._undoBar(`${new Set(was.map(x => x[0])).size}件がまだ消えたまま`, undo);
+                }
+                this.loadItems();
+            };
+            this._undoBar(text, undo);
+            return true;
+        } catch (e) {
+            this._failed('削除できませんでした', e);
+            return false;
+        } finally {
+            clearTimeout(slow);
+            this._dropping = false;
+        }
+    },
+    // 行を左へずらした「削除」— すぐ消す（公開中のセットは「みんなのセット」からも消えるので、確かめる）
+    delWithUndo: function (path, key) {
+        const item = (this.itemCache || {})[key] || {};
+        if (path === 'saved_sets' && item.isPublic) return this.del(path, key);
+        const t = String(item.title || '名前なし');
+        return this.removeItems(path, [key], `「${t.slice(0, 12)}${t.length > 12 ? '…' : ''}」を削除`);
+    },
+    // メニューの「削除する」— 確かめてから
+    del: async function (path, key) {
+        const item = (this.itemCache || {})[key] || {};
+        const t = String(item.title || '名前なし');
+        if (!(await window.App.Dialog.confirm(path === 'saved_sets' && item.isPublic ? `本当に削除しますか？\n${this.PUB_GONE}消えます` : '本当に削除しますか？', { ok: '削除する', danger: true }))) return false;
+        return this.removeItems(path, [key], `「${t.slice(0, 12)}${t.length > 12 ? '…' : ''}」を削除`);
     },
 
     // 画面の下に6秒「元に戻す」— 削除と、まとめてコピー（set_pick.js）
@@ -1955,20 +2055,6 @@ window.App.Dashboard = {
             clearTimeout(this._svUndoT);
             return undo();
         };
-    },
-
-    del: async function (path, key) {
-        if (!(await window.App.Dialog.confirm('本当に削除しますか？', { ok: '削除する', danger: true }))) return;
-        const showId = window.App.State.currentShowId;
-        window.db.ref(`${path}/${showId}/${key}`).remove().then(() => {
-            // Keep saved_sets_meta from accumulating orphaned entries for
-            // sets that no longer exist.
-            if (path === 'saved_sets') window.db.ref(`saved_sets_meta/${showId}/${key}`).remove();
-            // 公開中だったら「みんなのセット」からも消す
-            if (path === 'saved_sets' && window.App.PublicSets) window.App.PublicSets.unpublish(key, { silent: true });
-            window.App.Ui.showToast("削除しました");
-            this.loadItems();
-        });
     },
 
     openEditMenuInSheet: function (key) {

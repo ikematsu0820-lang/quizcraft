@@ -67,6 +67,14 @@ await t('monitor marks open', set(ref(M, 'rooms/MON-4821/status/on'), true), tru
 await t('other marks open', set(ref(X, 'rooms/MON-4821/status/on'), false), false);
 await t('other moves host link', set(ref(X, 'rooms/MON-4821/players/hhost1/name'), 'EVIL22'), false);
 await t('monitor reads link', get(ref(M, 'rooms/MON-4821/players')), true);
+// 同じアカウントなら番号なし（monitor_pair.js keep）— 本人の待ち合わせの部屋に、司会が開いている部屋を書く
+const S = 'rooms/MON-host1';
+await t('account pair room', set(ref(H, `${S}/host`), 'host1'), true);
+await t('account room says open', set(ref(H, `${S}/status/open/p1`), { room: 'ABC234', at: serverTimestamp(), d: 'x' }), true);
+await t('account host again', set(ref(H, `${S}/host`), 'host1'), true);
+await t('other opens room for account', set(ref(X, `${S}/status/open/p9`), { room: 'EVIL22', at: 1, d: 'x' }), false);
+await t('other takes account pair room', set(ref(X, `${S}/host`), 'evil'), false);
+await t('account row goes away', remove(ref(H, `${S}/status/open/p1`)), true);
 // 音の出るモニターが開いているか（monitor_sound.js）— 部屋の無い所に、参加者の行だけを書く
 await t('monitor says sound', set(ref(M, 'rooms/MV-ABC234/players/m1'), { uid: 'mon', name: 'off' }), true);
 await t('monitor sound on', set(ref(M, 'rooms/MV-ABC234/players/m1/name'), 'on'), true);
@@ -74,6 +82,19 @@ await t('host reads monitor sound', get(ref(H, 'rooms/MV-ABC234/players')), true
 await t('other changes monitor sound', set(ref(X, 'rooms/MV-ABC234/players/m1/name'), 'off'), false);
 await t('other removes monitor sound', remove(ref(X, 'rooms/MV-ABC234/players/m1')), false);
 await t('monitor leaves', remove(ref(M, 'rooms/MV-ABC234/players/m1')), true);
+// セットを消す・元に戻す（host_core.js _drop・_putBack）— 中身・一覧・公開の写しを1回の書き込みで
+const me = env.authenticatedContext('own1', { firebase: { sign_in_provider: 'google.com' } }).database();
+const pubSet = { owner: 'own1', set: { title: 'a' }, updatedAt: 1 }, pubMeta = { owner: 'own1', title: 'a', updatedAt: 1 };
+const four = { 'saved_sets/own1/a': { title: 'a' }, 'saved_sets_meta/own1/a': { title: 'a', isPublic: true }, 'public_sets/own1_a': pubSet, 'public_sets_meta/own1_a': pubMeta };
+const gone = (o) => Object.fromEntries(Object.keys(o).map(k => [k, null]));
+const all = { ...four, 'saved_sets/own1/b': { title: 'b' }, 'saved_sets_meta/own1/b': { title: 'b' } };
+await t('own sets', update(ref(me), all), true);
+await t('someone plays', set(ref(A, 'public_sets_meta/own1_a/plays'), 1), true);
+await t('other deletes', update(ref(X), gone(all)), false);
+await t('delete with a copy that is not there', update(ref(me), { ...gone(all), 'public_sets/own1_b': null }), false); // だから、無い場所は書かない
+await t('delete all at once', update(ref(me), gone(all)), true);
+await t('put back with plays', update(ref(me), { ...all, 'public_sets_meta/own1_a': { ...pubMeta, plays: 5 } }), false); // だから、遊ばれた回数は戻さない
+await t('put back', update(ref(me), { ...all, 'public_sets_meta/own1_a': { ...pubMeta, plays: null } }), true);
 console.log(`ok=${ok} ng=${ng}`);
 await env.cleanup();
 process.exit(ng ? 1 : 0);

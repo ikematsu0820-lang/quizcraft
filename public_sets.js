@@ -22,6 +22,8 @@ App.PublicSets = {
 
     uid: function () { return window.App.State.currentShowId; },
     idOf: function (key) { return `${this.uid()}_${key}`; },
+    // 公開した写しの置き場所（セットを消す時も、ここを見て一緒に消す — host_core.js _homes）
+    homes: function (key) { return [`public_sets/${this.idOf(key)}`, `public_sets_meta/${this.idOf(key)}`]; },
     esc: function (v) { return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); },
 
     // 司会者なしで進められるか — 解答者が一斉にボタンで答えて、自動で判定できる形式だけ
@@ -145,20 +147,17 @@ App.PublicSets = {
         return true;
     },
 
-    unpublish: async function (key, opts) {
-        opts = opts || {};
+    unpublish: async function (key) {
         const uid = this.uid();
         if (!uid) return;
-        if (!opts.silent) {
-            const ok = await window.App.Dialog.confirm('公開をやめますか？「みんなのセット」から消えます（あなたのセットはそのまま残ります）。', { title: '公開をやめる', ok: '公開をやめる', cancel: 'やめない' });
-            if (!ok) return;
-        }
-        const id = this.idOf(key);
-        await window.db.ref(`public_sets_meta/${id}`).remove().catch(() => {});
-        await window.db.ref(`public_sets/${id}`).remove().catch(() => {});
+        const ok = await window.App.Dialog.confirm('公開をやめますか？「みんなのセット」から消えます（あなたのセットはそのまま残ります）。', { title: '公開をやめる', ok: '公開をやめる', cancel: 'やめない' });
+        if (!ok) return;
+        const [copy, meta] = this.homes(key);
+        await window.db.ref(meta).remove().catch(() => {});
+        await window.db.ref(copy).remove().catch(() => {});
         await window.db.ref(`saved_sets/${uid}/${key}/isPublic`).remove().catch(() => {});
         window.db.ref(`saved_sets_meta/${uid}/${key}/isPublic`).remove().catch(() => {});
-        if (!opts.silent) window.App.Ui.showToast('公開をやめました');
+        window.App.Ui.showToast('公開をやめました');
     },
 
     // セットを保存し直した時 — 公開中なら写しも新しくする（未完成の問題があれば写しは前のまま）
