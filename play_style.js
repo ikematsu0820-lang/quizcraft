@@ -199,41 +199,38 @@ App.PlayStyle = {
         this.updateChip();
     },
 
-    // カードの作り方のタブ「ダウト／数字を足す」— どちらもカードを選び、ハズレを避けるか数字を足すか（2026-12-13 持ち主の指示）。
-    //   パネルのタブ（panel_board.js renderStyleTabs）と同じ形・同じ所。中身の形が違うので、まだ何も保存していない時だけ
+    // カードの形「ドボン／カウントアップ」— どちらもカードを選び、ハズレを避けるか数字を足すか（2026-12-13 持ち主の指示）。
+    //   パネルと同じく形式選びで選んで始め、書く画面の上の名前から替える（form_pick.js 2026-12-31 持ち主）。中身の形が違うので、替えられるのはまだ何も保存していない時だけ
+    CARDS: [['dobon', 'ドボン'], ['sum', 'カウントアップ']],
     cardKind: function (C) {
         const t = C && C.currentType;
         return t === 'choice_multi' ? 'dobon' : t === 'numgame' ? 'sum' : null;
     },
+    cardPic: function (k) {
+        return `<i class="pb-pic pb-pic-${k}" aria-hidden="true"><s>${[3, 8, 5, 1, 7, 2, 9, 4].map((n, i) => `<u${k === 'dobon' && i === 5 ? ' class="x"' : ''}>${k === 'sum' ? n : ''}</u>`).join('')}</s></i>`;
+    },
+    pickCard: function (cur) {
+        return window.App.FormPick.choose('カードの形', this.CARDS.map(([k, t]) => [k, t, this.cardPic(k)]), cur);
+    },
+    openCard: function (C, k) {
+        if (k === 'sum') C.initWithType('num_group');
+        else this.open('dobon', (preset) => this.start('dobon', preset));
+    },
+    changeCard: async function (C) {
+        const cur = this.cardKind(C), to = await this.pickCard(cur);
+        if (!to || to === cur) return;
+        const M = window.App.CreatorMobile;
+        const wasEdit = !!(M && M.isMobile && M.isMobile() && M.screen === 'edit');
+        // スマホで書く画面から替えた時は、書く画面のまま（ドボンは一覧から始める形式なので、一覧に戻っていた）
+        const go = () => { this.openCard(C, to); if (wasEdit && M.screen !== 'edit') M.showEdit(); };
+        // 書きかけがあれば確かめてから（mode_tabs.js）
+        if (window.App.ModeTabs) window.App.ModeTabs.guard('card', cur, to, go); else go();
+    },
     renderCardTabs: function (C) {
-        document.querySelectorAll('#card-style-tabs').forEach(el => el.remove());
         const cur = this.cardKind(C);
-        if (!cur || (window.App.Data.createdQuestions || []).length || C.editingIndex !== null) return;
-        const area = document.getElementById('creator-monitor-q-area');
-        if (!area || !area.parentNode) return;
-        const tabs = document.createElement('div');
-        tabs.id = 'card-style-tabs';
-        tabs.className = 'pb-style-tabs';
-        // 多答の「答え方」と同じ形（見出し＋切り替え）— 2026-12-14 持ち主の指示
-        tabs.innerHTML = `<div class="seg-ctl" role="radiogroup" aria-label="遊び方">${[['dobon', 'ドボン'], ['sum', 'カウントアップ']].map(([v, t]) =>
-            `<button type="button" role="radio" aria-checked="${v === cur}" data-style="${v}" class="${v === cur ? 'on' : ''}">${t}</button>`).join('')}</div>`;
-        area.parentNode.insertBefore(tabs, area);
-        tabs.querySelectorAll('button').forEach(b => {
-            b.onclick = () => {
-                if (b.dataset.style === cur) return;
-                // スマホで書く画面から押した時は、書く画面のまま（ダウトは一覧から始める形式なので、一覧に戻っていた）
-                const M = window.App.CreatorMobile;
-                const wasEdit = !!(M && M.isMobile && M.isMobile() && M.screen === 'edit');
-                const stay = () => { if (wasEdit && M.screen !== 'edit') M.showEdit(); };
-                const to = b.dataset.style;
-                const go = () => {
-                    if (to === 'sum') { C.initWithType('num_group'); stay(); }
-                    else this.open('dobon', (preset) => { this.start('dobon', preset); stay(); });
-                };
-                // 書きかけがあれば確かめてから（mode_tabs.js）
-                if (window.App.ModeTabs) window.App.ModeTabs.guard('card', cur, to, go); else go();
-            };
-        });
+        if (!cur) return;
+        const fresh = !(window.App.Data.createdQuestions || []).length && C.editingIndex === null;
+        window.App.FormPick.head(this.CARDS.find(c => c[0] === cur)[1], fresh ? () => this.changeCard(C) : null);
     },
 
     // スライドショーの遊び方「ノンストップ／リレー／流れる4択」（2026-12-18 持ち主の指示で作り直し。早押しは一問一答と同じなのでやめた）
@@ -415,14 +412,13 @@ App.PlayStyle = {
     };
 })();
 
-// 書く画面を描くたびに、カードのタブも描き直す
+// 書く画面を描くたびに、スライドショーのタブも描き直す（カードの形の名前は panel_board.js の afterRenderForm から）
 (function () {
     const C = window.App && window.App.Creator;
     if (!C || !C.renderForm || C.renderForm._cardTabs) return;
     const orig = C.renderForm;
     C.renderForm = function () {
         const r = orig.apply(this, arguments);
-        try { window.App.PlayStyle.renderCardTabs(this); } catch (e) { /* noop */ }
         try { window.App.PlayStyle.renderSlideTabs(this); window.App.PlayStyle.slideCheckLabel(); requestAnimationFrame(() => window.App.PlayStyle.slideCheckLabel()); } catch (e) { /* noop */ }
         return r;
     };

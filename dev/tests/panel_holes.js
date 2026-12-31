@@ -3,6 +3,7 @@ const path = require('path'); const fs = require('fs');
 const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
 const APP = 'file://' + path.resolve(__dirname, '../../index.html');
 const FAKEFB = path.resolve(__dirname, '../fakefb.js');
+const FP = require('./form_pick_lib');
 const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
 (async () => {
   const b = await chromium.launch(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {});
@@ -14,9 +15,8 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await ctx.route(/gstatic|googleapis\.com\/(?!css)|jsdelivr/, r => r.abort());
   await p.goto(APP); await p.waitForTimeout(800);
   await p.evaluate(() => { window.App.State.currentShowId = 'S'; window.App.Ui.showView(window.App.Ui.views.selectType); });
-  await p.evaluate(() => document.querySelector('#select-type-view .type-select-card[data-type="panel_quiz"]').click()); await p.waitForTimeout(800);
+  await p.evaluate(() => document.querySelector('#select-type-view .type-select-card[data-type="panel_quiz"]').click()); await p.waitForTimeout(800); await FP.pick(p, 'one');
   await p.evaluate(() => [...document.querySelectorAll('button')].find(b => b.textContent.trim() === '問題作成' && b.offsetParent)?.click()); await p.waitForTimeout(600);
-  await p.evaluate(() => document.querySelector('#pb-style-tabs [data-style="territory"]')?.click()); await p.waitForTimeout(600);
   // 縦3×横3
   const setNum = (id, v) => p.evaluate(([id, v]) => { const e = document.getElementById(id); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }, [id, v]);
   await setNum('pbg-rows', '3'); await p.waitForTimeout(200); await setNum('pbg-cols', '3'); await p.waitForTimeout(400);

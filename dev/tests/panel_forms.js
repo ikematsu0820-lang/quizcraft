@@ -8,6 +8,7 @@ const path = require('path'); const fs = require('fs');
 const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
 const APP = process.env.APP_URL || 'http://127.0.0.1:8765/index.html';
 const FAKEFB = path.resolve(__dirname, '../fakefb.js');
+const FP = require('./form_pick_lib');
 const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
 const LONG = ['京都てるほー', '5万人の規模が想定されていた', '6月9日に86歳で亡くなった', '東京都葛飾区で運営されている、', '8月、北京で人型ロボット「ライトニング」が100mを9秒32で走った', '100人を超える社員や元社員が、', '食中毒', '年末に発表された今年の漢字は', '新しい紙幣の顔になった人物は', '日本で初めて開かれた'];
 const ANS = ['RYO', '大阪・関西万博', '長嶋茂雄', '葛飾区立図書館', '人型ロボット', '大手広告会社', 'ノロウイルス', '米', '渋沢栄一', '国際博覧会'];
@@ -23,25 +24,23 @@ const SAY = ['トヨタ', 'ソニー', 'ホンダ', '日立', 'ユニクロ', '�
     await ctx.route(/gstatic|googleapis\.com\/(?!css)|jsdelivr/, r => r.abort());
     const c = await ctx.newPage(); c.on('pageerror', e => console.log('ERR', e.message));
     await c.goto(APP); await c.waitForTimeout(800);
-    await c.evaluate(() => { App.State.currentShowId = 'S'; App.Ui.showView(App.Ui.views.selectType); document.querySelector('#select-type-view .type-select-card[data-type="panel_quiz"]').click(); }); await c.waitForTimeout(800);
+    await c.evaluate(() => { App.State.currentShowId = 'S'; App.Ui.showView(App.Ui.views.selectType); document.querySelector('#select-type-view .type-select-card[data-type="panel_quiz"]').click(); }); await c.waitForTimeout(500); await FP.pick(c, 'one');
     await c.evaluate(() => [...document.querySelectorAll('button')].find(b => ['問題作成', '盤面を作る'].includes(b.textContent.trim()))?.click()); await c.waitForTimeout(600);
-    const tabs = () => c.evaluate(() => [...document.querySelectorAll('#pb-style-tabs button')].map(b => b.textContent + (b.classList.contains('on') ? '*' : '')).join(' '));
+    const tabs = () => c.evaluate(() => document.querySelector('.fp-now')?.textContent);
     const conf = () => c.evaluate(() => { const k = App.Data.currentConfig || {}; return `はさみ=${k.panelFlip ? 'あり' : 'なし'} 1列=${Number(k.panelLine) ? 'あり' : 'なし'} 取ったマス=${k.panelOpen || 'answer'}`; });
-    await c.evaluate(() => document.getElementById('pb-style-tabs')?.scrollIntoView({ block: 'start' })); await c.waitForTimeout(300);
     await c.screenshot({ path: `${OUT}/pf-make-1.png` });
     out.push(`作る: ${await tabs()} ${await conf()}`);
-    // 2026-12-29 入口は 1対1／1対多。1対1 の「表」は なし／A／問題文
-    await c.evaluate(() => document.querySelector('#pb-front-seg [data-front="q"]').click()); await c.waitForTimeout(400);
-    await c.evaluate(() => document.getElementById('pb-style-tabs')?.scrollIntoView({ block: 'start' })); await c.waitForTimeout(300);
+    // 2026-12-31 形は作り始めに選び、上の名前から替える。1対1 の「マスの表」（なし／見出し／問題文）はルール
+    await c.evaluate(() => App.PanelBoard.setFront('q')); await c.waitForTimeout(400);
     await c.screenshot({ path: `${OUT}/pf-make-2.png` });
     out.push(`表: ${await tabs()} 保存=${await c.evaluate(() => App.Creator._readFormDataForPreview().panelFront)}`);
-    await c.evaluate(() => document.querySelector('#pb-front-seg [data-front="a"]').click()); await c.waitForTimeout(400);
-    await c.evaluate(() => document.querySelector('#pb-form-seg [data-f="board"]').click()); await c.waitForTimeout(800);
+    await c.evaluate(() => App.PanelBoard.setFront('a')); await c.waitForTimeout(400);
+    await FP.swap(c, 'board');
     out.push(`ジャンル: ${await tabs()} board=${await c.evaluate(() => !!App.PanelBoard.board)}`);
-    await c.evaluate(() => document.querySelector('#pb-form-seg [data-f="many"]').click()); await c.waitForTimeout(800);
+    await FP.swap(c, 'many');
     out.push(`開ける: ${await tabs()} 保存=${await c.evaluate(() => App.Creator._readFormDataForPreview().panelSay)} ${await conf()}`);
     // ルール: 盤のルール
-    await c.evaluate(() => document.querySelector('#pb-form-seg [data-f="one"]').click()); await c.waitForTimeout(600);
+    await FP.swap(c, 'one');
     await c.evaluate(() => { const a = document.getElementById('cm-add-btn'); if (a && a.offsetParent) a.click(); }); await c.waitForTimeout(600);
     await c.evaluate(() => document.querySelector('[data-cm-sheet=rules]')?.click()); await c.waitForTimeout(700);
     out.push(`ルールの見出し: ${await c.evaluate(() => [...document.querySelectorAll('.rp-head')].filter(e => e.offsetParent).map(h => h.textContent.trim()).filter(t => /盤|パネル/.test(t)).join('/'))}`);
@@ -56,8 +55,8 @@ const SAY = ['トヨタ', 'ソニー', 'ホンダ', '日立', 'ユニクロ', '�
     await ctx.route(/gstatic|googleapis\.com\/(?!css)|jsdelivr/, r => r.abort());
     const c = await ctx.newPage(); c.on('pageerror', e => console.log('ERR', e.message));
     await c.goto(APP); await c.waitForTimeout(800);
-    await c.evaluate(() => { App.State.currentShowId = 'S'; App.Ui.showView(App.Ui.views.selectType); document.querySelector('#select-type-view .type-select-card[data-type="panel_quiz"]').click(); }); await c.waitForTimeout(900);
-    out.push(`PC: ${await c.evaluate(() => [...document.querySelectorAll('#pb-style-tabs button')].map(b => b.textContent + (b.classList.contains('on') ? '*' : '')).join(' '))} 札=${await c.evaluate(() => (document.getElementById('cp-format') || {}).textContent || '')}`);
+    await c.evaluate(() => { App.State.currentShowId = 'S'; App.Ui.showView(App.Ui.views.selectType); document.querySelector('#select-type-view .type-select-card[data-type="panel_quiz"]').click(); }); await c.waitForTimeout(500); await FP.pick(c, 'one');
+    out.push(`PC: ${await c.evaluate(() => document.querySelector('.fp-now')?.textContent)} 札=${await c.evaluate(() => (document.getElementById('cp-format') || {}).textContent || '')}`);
     await c.screenshot({ path: `${OUT}/pf-make-pc.png` });
     await ctx.close();
   }

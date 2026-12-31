@@ -6,6 +6,7 @@ const path = require('path'); const fs = require('fs');
 const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
 const APP = 'file://' + path.resolve(__dirname, '../../index.html');
 const FAKEFB = path.resolve(__dirname, '../fakefb.js');
+const FP = require('./form_pick_lib');
 const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
 const DOT = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 (async () => {
@@ -21,7 +22,7 @@ const DOT = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJA
     await p.goto(APP); await p.waitForTimeout(800);
     await p.evaluate(() => window.App.Ui.showView(window.App.Ui.views.selectType));
     await p.evaluate((k) => (document.querySelector(`#select-type-view .type-select-card[data-type="${k === 'qimg' ? 'free' : k}"]`) || { click: () => App.PlayStyle.open('multi_group', (pr) => App.PlayStyle.start('multi_group', pr)) }).click(), kind);
-    await p.waitForTimeout(300);
+    await p.waitForTimeout(300); if (kind === 'panel_quiz') await FP.pick(p, 'one');
     await p.evaluate(() => document.querySelector('#ps-overlay .ps-go')?.click()); await p.waitForTimeout(700);
     const r = await p.evaluate(async ([kind, DOT]) => {
       const C = window.App.Creator;

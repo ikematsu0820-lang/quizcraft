@@ -5,6 +5,7 @@ const path = require('path'); const fs = require('fs');
 const APP = process.env.APP_URL || 'http://127.0.0.1:8765/index.html';
 const FAKEFB = path.resolve(__dirname, '../fakefb.js');
 const SHOT = process.env.SHOT || '';
+const FP = require('./form_pick_lib');
 const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
 (async () => {
   const b = await chromium.launch(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {});
@@ -16,7 +17,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     p.on('pageerror', e => console.log('ERR', e.message));
     await p.goto(APP); await p.waitForTimeout(800);
     await p.evaluate(() => { window.App.State.currentShowId = 'S'; window.App.Ui.showView(window.App.Ui.views.selectType); }); await p.waitForTimeout(300);
-    await p.evaluate((t) => document.querySelector(`#select-type-view .type-select-card[data-type="${t}"]`).click(), t); await p.waitForTimeout(900);
+    await p.evaluate((t) => document.querySelector(`#select-type-view .type-select-card[data-type="${t}"]`).click(), t); await p.waitForTimeout(500); await FP.pick(p, t === 'card_game' ? 'dobon' : 'one');
     await p.evaluate(() => { const x = [...document.querySelectorAll('button')].find(x => x.offsetParent && x.textContent.trim() === '問題作成'); x && x.click(); }); await p.waitForTimeout(1500);
     return p;
   };
@@ -24,8 +25,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   const pop = (p) => p.evaluate(() => { const o = document.querySelector('#pc-ov:not(.sh-out)'); if (!o) return document.getElementById('cs-pop') ? '浮いた表' : 'なし'; return `${o.querySelector('.pc-head').textContent.replace(/\s+/g, '').replace(/(改行)?完了/, '')}（${[...o.querySelectorAll('.pc-faces button')].map(x => x.textContent).join('・')}）${document.activeElement.matches('#pc-ov textarea.on') ? '・ここに書く' : ''}`; });
   const done = async (p) => { await p.locator('.pc-done').tap(); await p.waitForTimeout(500); };
   const tab = async (p, name) => {
-    await p.evaluate((name) => { const x = [...document.querySelectorAll('.seg-ctl button, [role=radio]')].find(x => x.offsetParent && x.textContent.trim() === name); x && x.click(); }, name);
-    await p.waitForTimeout(600);
+    await FP.swap(p, name);
     // 書いた中身がある時の確かめは、進む方を押す
     const msg = await p.evaluate(() => { const d = document.querySelector('.qd-ov'); if (!d) return ''; const t = d.innerText.replace(/\s+/g, ' '); const bs = [...d.querySelectorAll('button')]; (bs.find(x => !/やめる|キャンセル|戻る/.test(x.textContent)) || bs[0]).click(); return t; });
     if (msg) console.error('確かめ:', msg);
@@ -46,7 +46,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await p.locator('.pc-faces button').nth(1).tap(); await p.locator('.pc-cells button').nth(1).tap(); await done(p);
   out.push('マス:' + await cellText(p, '#cg-wrap .pbg-cell', 1) + (await p.evaluate(() => document.querySelectorAll('#cg-wrap .pbg-cell')[1].classList.contains('cg-bad')) ? '・ドボン' : '') + '・次:' + await cellText(p, '#cg-wrap .pbg-cell', 2));
   out.push('下の欄:' + await p.evaluate(() => [...document.querySelectorAll('#creator-choices-list .choice-row')].some(r => r.offsetParent) ? '見える' : '出ない'));
-  await tab(p, 'カウントアップ');
+  await tab(p, 'sum');
   await p.locator('#cg-wrap .pbg-cell').nth(2).tap(); await p.waitForTimeout(600);
   out.push('カウントアップ:' + await pop(p));
   await p.keyboard.type('ラーメン');
@@ -69,7 +69,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   out.push('マス:' + await cellText(p, '.pbg-num .pbg-cell', 6) + '・次:' + await cellText(p, '.pbg-num .pbg-cell', 7));
   // 盤の下の欄は出さない
   out.push('下の欄:' + await p.evaluate(() => [...document.querySelectorAll('.pb-row')].some(r => r.offsetParent) ? '見える' : '出ない'));
-  await tab(p, 'ジャンル×点');
+  await tab(p, 'board');
   const gc = p.locator('.pbg-board .pbg-cell[data-i]');
   out.push('ジャンルのマス:' + (await gc.count() > 0));
   if (await gc.count()) {

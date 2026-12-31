@@ -29,12 +29,9 @@ App.CreatorDesktop = {
         const slot = document.getElementById('cp-mode-slot');
         if (slot) {
             const seg = document.querySelector('#creator-view #multi-mode-seg') || document.querySelector('#creator-view #choice-ox-seg');
-            // パネルの形・並べ方の切り替え（panel_board.js renderStyleTabs）も同じ所の先頭に（2026-12-29 持ち主 — 前は枠の中で答えの欄が狭くなった）
-            const tabs = document.querySelector('#creator-view #pb-style-tabs');
-            [...slot.children].forEach(el => { if (el !== seg && el !== tabs) document.getElementById('creator-outside-opts')?.appendChild(el); });
-            if (tabs && tabs.parentNode !== slot) slot.prepend(tabs);
+            [...slot.children].forEach(el => { if (el !== seg) document.getElementById('creator-outside-opts')?.appendChild(el); });
             if (seg && seg.parentNode !== slot) slot.appendChild(seg);
-            slot.classList.toggle('hidden', !seg && !tabs);
+            slot.classList.toggle('hidden', !seg);
         }
         const list = document.getElementById('creator-choices-list') || document.getElementById('ng-items-list');
         const btns = this.ADD_IDS.map(id => document.getElementById(id)).filter(Boolean);
@@ -346,13 +343,14 @@ App.CreatorDesktop = {
         if (!fmt && title) { fmt = document.createElement('span'); fmt.id = 'cp-format'; title.insertAdjacentElement('afterend', fmt); }
         if (fmt) {
             const PB = window.App.PanelBoard, conf = window.App.Data.currentConfig || {};
-            const sub = FL.name === 'パネル' && PB ? (PB.board ? 'ヒントが表' : ({ '0': '問題が表', '1': 'ヒントが表', say: '答えを開ける' })[PB.formNow ? PB.formNow() : '0']) : '';
+            const sub = FL.name === 'パネル' && PB ? PB.formName() : '';
             fmt.textContent = sub ? `${FL.name} / ${sub}` : FL.group ? `${FL.group} / ${FL.sub}` : FL.name;
         }
 
         const check = window.App.QuizCheck;
         const bad = check ? check.incompleteIn(qs).length : 0;
         document.getElementById('cp-new-btn')?.classList.toggle('hidden', C.editingIndex === null);
+        document.getElementById('cp-bulk-btn')?.classList.toggle('hidden', !!(window.App.PanelBoard && window.App.PanelBoard.noBulk()));
         const warn = document.getElementById('cp-warn');
         if (warn) {
             warn.classList.toggle('hidden', !bad);

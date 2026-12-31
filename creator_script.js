@@ -291,6 +291,7 @@ App.CreatorScript = {
         if (!el) return;
         const $ = (s) => el.querySelector(s);
         $('.cs-title').textContent = (document.getElementById('creator-set-title')?.textContent || '').trim() || 'セット名';
+        $('.cs-barpaste:not(.cs-barmerge)').hidden = !!(window.App.PanelBoard && window.App.PanelBoard.noBulk());
         const chip = window.App.PlayStyle && window.App.PlayStyle.shortLabel ? window.App.PlayStyle.shortLabel() : '';
         const name = this.listType() ? this.M().formatLabel().name : '一問一答';
         $('.cs-kind').textContent = name + (chip ? ` ・ ${chip}` : '');

@@ -9,6 +9,7 @@
 const path = require('path'); const fs = require('fs');
 const APP = process.env.APP_URL || 'http://127.0.0.1:8765/index.html';
 const FAKEFB = path.resolve(__dirname, '../fakefb.js');
+const FP = require('./form_pick_lib');
 const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
 (async () => {
   const b = await chromium.launch(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {});
@@ -34,12 +35,12 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   const ys = () => p.evaluate(() => [document.getElementById('question-text'), document.querySelector('.pbg-grid')].map(e => Math.round(e.getBoundingClientRect().top)));
   const pos = {};
   pos.one = await ys();
-  for (const [k, s] of [['many', '[data-f="many"]'], ['board', '[data-f="board"]'], ['back', '[data-f="one"]']]) { await tap(p, `#pb-form-seg ${s}`); await p.waitForTimeout(500); pos[k] = await ys(); }
+  for (const [k, f] of [['many', 'many'], ['board', 'board'], ['back', 'one']]) { await FP.swap(p, f); pos[k] = await ys(); }
   ng(pos.one[0] === pos.many[0] && pos.one[1] === pos.many[1] && pos.one[0] === pos.board[0], `動いた ${JSON.stringify(pos)}`);
   ng(await p.evaluate(() => App.PanelBoard.styleNow() === 'territory' && App.PanelBoard.formNow() === 'one'), '1対1に戻らない');
-  // 表を替えると、絵も替わる
-  await tap(p, '#pb-front-seg [data-front="q"]'); ng(await p.evaluate(() => !!document.querySelector('[data-f="one"] .pb-pic-q')), '絵が替わらない');
-  await tap(p, '#pb-front-seg [data-front="a"]');
+  // マスの表（ルール）が「見出し」の時だけ、見出しの面を出す
+  const faces = async (v) => { await p.evaluate((v) => App.PanelBoard.setFront(v), v); await tap(p, '.pbg-num .pbg-cell', 0); await p.waitForTimeout(300); const t = await p.evaluate(() => [...document.querySelectorAll('.pc-faces button')].map(x => x.textContent).join('・')); await tap(p, '.pc-done'); await p.waitForTimeout(400); return t; };
+  const fq = await faces('q'), fa = await faces('a'); ng(!/見出し/.test(fq) && /^見出し/.test(fa), `見出しの面 ${fq} / ${fa}`);
 
   // ---------- 1対1: 次へで続けて書く ----------
   await size(p, 1, 3); await p.waitForTimeout(400);
@@ -73,8 +74,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
 
   // ---------- 1対多: 正解から書く・キーボードが出ても盤が全部見える ----------
   for (const [W, H, K] of [[390, 844, 450], [375, 667, 360]]) {
-    p = await open(W, H);
-    await tap(p, '#pb-form-seg [data-f="many"]'); await p.waitForTimeout(400);
+    p = await open(W, H, 'panel_many');
     await size(p, 7, 7); await p.waitForTimeout(400);
     await tap(p, '.pbg-num .pbg-cell', 8); await p.waitForTimeout(300);
     ng(await at(p) === '正解9', `1対多の最初 ${await at(p)}`);
@@ -88,8 +88,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   }
 
   // ---------- ジャンル×点 ----------
-  p = await open(390, 844);
-  await tap(p, '#pb-form-seg [data-f="board"]'); await p.waitForTimeout(600);
+  p = await open(390, 844, 'panel_genre');
   const type = async (...ws) => { for (const w of ws) { await p.keyboard.type(w); await p.keyboard.press('Enter'); await p.waitForTimeout(60); } };
   const head = () => p.evaluate(() => { const o = document.querySelector('#pc-ov:not(.sh-out)'); return o ? `${o.querySelector('.pc-head b').textContent}/${o.querySelector('.pc-faces .on')?.textContent || '-'}${document.activeElement.matches('#pc-ov textarea.on') ? '' : '・欄の外'}` : 'なし'; });
   const bd = () => p.evaluate(() => App.PanelBoard.readBoard().map(x => [x.label, x.pts, x.pq, x.answer].join('/')).join(' '));
@@ -131,8 +130,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   const db = await p.evaluate(() => { const q = App.Creator._readFormDataForPreview(); return `${q.c.join()}/${q.correct}/${[...document.querySelectorAll('#cg-wrap .cg-bad')].map(x => x.dataset.k)}`; });
   ng(db === 'c1,c2,c3,c4/2/2', `ドボン ${db}`);
   await p.context().close();
-  p = await open(390, 844, 'card_game');
-  await p.evaluate(() => document.querySelector('#card-style-tabs [data-style="sum"]').click()); await p.waitForTimeout(800);
+  p = await open(390, 844, 'card_sum');
   await tap(p, '#cg-wrap .pbg-cell', 0); await p.waitForTimeout(300);
   await type('n1', 'n2', 'n3', 'n4'); await p.waitForTimeout(500);
   const nl = await p.evaluate(() => document.querySelector('#np-ov .np-label')?.textContent);

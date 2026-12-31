@@ -3,6 +3,7 @@ const path = require('path'); const fs = require('fs');
 const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
 const APP = 'file://' + path.resolve(__dirname, '../../index.html');
 const FAKEFB = path.resolve(__dirname, '../fakefb.js');
+const FP = require('./form_pick_lib');
 const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
 const TXT = '日本の首都は？\n東京\n\n富士山の標高は？\n3776m';
 (async () => {
@@ -64,8 +65,7 @@ const TXT = '日本の首都は？\n東京\n\n富士山の標高は？\n3776m';
   // パネルの盤
   p = await open({ viewport: { width: 1280, height: 800 } });
   await p.evaluate(() => { window.App.State.currentShowId = 'S'; window.App.Ui.showView(window.App.Ui.views.selectType); });
-  await p.evaluate(() => document.querySelector('#select-type-view .type-select-card[data-type="panel_quiz"]').click()); await p.waitForTimeout(800);
-  await p.evaluate(() => (document.querySelector('#pb-step-seg [data-q="1"]')?.click(), document.querySelector('#pb-style-tabs [data-style="board"]')?.click())); await p.waitForTimeout(500);
+  await p.evaluate(() => document.querySelector('#select-type-view .type-select-card[data-type="panel_quiz"]').click()); await p.waitForTimeout(800); await FP.pick(p, 'board');
   const pb = async () => { await p.evaluate(() => document.getElementById('pb-paste-btn').click()); await p.waitForTimeout(200); };
   await pb(); await p.fill('#pb-paste-text', '文学\t10\t作者は？\t夏目漱石\n科学\t10\t水は？\tH2O'); await p.click('#pb-paste-cancel'); await p.waitForTimeout(200);
   res.push(`盤: ${await p.asks()}`); await p.pick(/残して/); await pb();

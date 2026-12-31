@@ -217,7 +217,7 @@ App.RulePanel = {
             move('#rp-open-style, #rp-result-each, #rp-score-view', 'show');
         }
         // 盤のルール（はさみ・1列ボーナス・並べる数）も「盤」へ（2026-12-29 持ち主）
-        if (kind === 'panel') move('#rp-pb-style, #rp-pb-pick, #rp-pb-open, #rp-pb-img, #rp-pb-flip, #rp-pb-line, #rp-pb-len', 'board');
+        if (kind === 'panel') move('#rp-pb-front, #rp-pb-open, #rp-pb-pick, #rp-pb-img, #rp-pb-flip, #rp-pb-line, #rp-pb-len', 'board');
         if (kind === 'rank') move('[data-rp="rpReveal"]', 'reveal');
         // パネルの一覧（前の多答）: 指名した人（1つで交代／時間内は何個でも）は答え方なので「解答」へ
         move('#rp-multi-keep', 'format');
@@ -528,7 +528,7 @@ App.RulePanel = {
         const out = [];
         const who = ctx.isDobon ? 'ダウト' : ctx.isBlackjack ? '数字予想' : ctx.nearPin ? '数字予想・一斉' : (RE.WHO[c.mode] || {}).label;
         const how = ctx.nearPin ? '' : (RE.ANSWER_BY.find(a => a.value === ctx.answerBy) || {}).label;
-        out.push([who, ctx.isPanel ? '口頭' : how].filter(Boolean).join('・'));
+        out.push([who, ctx.isPanel ? (ctx.panelWrite ? '手書き' : '口頭') : how].filter(Boolean).join('・'));
         if (!['timerace', 'territory', 'survival'].includes(c.gameType)) {
             const st = c.scoreType;
             out.push(this.panelOwnPts(ctx) ? (c.panelScore === 'count' && !ctx.panelBoard ? '枚数' : 'マスの点') : st === 'host' ? '司会が決める' : st === 'bet' ? '賭ける' : st === 'ranked' ? '早い人ほど高得点' : st === 'near' ? '近い順' : st === 'time' ? '残り秒数' : st === 'hint' ? '少ないヒントほど高得点' : st === 'pos' ? '順位ごとの点'
@@ -628,9 +628,10 @@ App.RulePanel = {
             }
             return;
         }
-        // パネル（パネル指名・パネル）は口頭で「◯番、答え」と言う形式 — 答え方は選ばない
+        // パネル: 1対1は口頭で「◯番、答え」と言う形式。1対多は口頭／手書き（前は書く画面の上の切り替え 2026-12-31）
+        const PBw = window.App.PanelBoard, sayNow = !!(PBw && PBw.active && PBw.formKey() === 'many');
         const answerHtml = ctx.isPanel
-            ? `${this.head('解答形式')}<p class="rp-fixed"><b>口頭</b></p>`
+            ? (sayNow ? `${this.head('解答形式')}${this.tiles('pbWrite', [{ value: 'oral', label: '口頭' }, { value: 'write', label: '手書き' }], PBw.write ? 'write' : 'oral')}` : `${this.head('解答形式')}<p class="rp-fixed"><b>口頭</b></p>`)
             : this.answerByHtml(answerTiles, by, ctx);
         box.innerHTML = `
             ${this.head('解答権')}
@@ -671,6 +672,7 @@ App.RulePanel = {
         // 問題文を画面に表示（外すと司会者の読み上げだけ = conf.readAloud）
         const qs = box.querySelector('#rp-q-show');
         if (qs) qs.onchange = () => { conf.readAloud = !qs.checked || null; this.changed(); };
+        box.querySelectorAll('[data-rp="pbWrite"]').forEach(b => { b.onclick = () => { PBw.setWrite(b.dataset.val === 'write'); this.changed(); }; });
         box.querySelectorAll('[data-rp="answerBy"]').forEach(b => {
             b.onclick = () => {
                 const v = b.dataset.val;
@@ -1091,10 +1093,6 @@ App.RulePanel = {
             box.appendChild(d);
             wire(d);
         };
-        // ジャンル×点の盤を保存した後は書く画面の上の形の切り替えが消えるので、ここに今の形の名前だけ（2026-12-24 確認 23・2026-12-26 3つの形）
-        if ((window.App.Data.createdQuestions || []).length && PB && PB.styleNow && PB.styleNow() === 'board') {
-            add('creator-inline-mode-body', this.row('形', `<p class="rp-fixed" id="rp-pb-style"><b>ジャンル×点</b></p>`), () => {});
-        }
         // 次のパネル — 早押し・指名の時だけ（順番などは次に答える人が決まっている）
         // 答えで開くパネルは、パネルを選ばず、開いたら必ず答えが出る — 選べない物は出さない
         const say = !!ctx.panelSay || !!(PB && PB.active && PB.sayQ && document.getElementById('pb-list'));
@@ -1106,6 +1104,10 @@ App.RulePanel = {
                 d.querySelector('#rp-pb-pick').onchange = (e) => { conf.panelPick = e.target.value === 'winner' ? 'winner' : null; this.soft(); };
             });
         }
+        // マスの表に出すもの（1対1。前は書く画面の上の切り替え）
+        if (!board && !say) add('creator-inline-mode-body', this.row('マスの表', this.select('rp-pb-front', PB.FRONTS.map(([v, t]) => ({ v, t })), PB.frontNow())), (d) => {
+            d.querySelector('#rp-pb-front').onchange = (e) => { PB.setFront(e.target.value); this.soft(); };
+        });
         // 番号のパネル: 正解後の表（答え／済／正解）・画像の位置（画像のあるパネルがある時だけ）
         if (!board) {
             const hasImg = [...document.querySelectorAll('.pb-row')].some(r => r._img);

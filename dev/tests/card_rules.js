@@ -3,6 +3,7 @@ const path = require('path'); const fs = require('fs');
 const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
 const APP = 'file://' + path.resolve(__dirname, '../../index.html');
 const FAKEFB = path.resolve(__dirname, '../fakefb.js');
+const FP = require('./form_pick_lib');
 const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
 const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true };
 const ZERO = process.env.CASE === 'zero'; // ドボン「0点」だけ流す
@@ -23,7 +24,7 @@ const ZERO = process.env.CASE === 'zero'; // ドボン「0点」だけ流す
   if (!ZERO) {
     const p = await page();
     await p.evaluate(() => { window.App.State.currentShowId = 'S'; window.App.Ui.showView(window.App.Ui.views.selectType); });
-    await p.evaluate(() => document.querySelector('#select-type-view .type-select-card[data-type="card_game"]').click()); await p.waitForTimeout(800);
+    await p.evaluate(() => document.querySelector('#select-type-view .type-select-card[data-type="card_game"]').click()); await p.waitForTimeout(800); await FP.pick(p, 'dobon');
     await click(p, 'ルール'); await p.waitForTimeout(600);
     console.log('dobon', await rules(p));
     await p.evaluate(() => document.querySelector('[data-rp="cdHit"][data-val="out"]').click()); await p.waitForTimeout(300);
@@ -33,7 +34,7 @@ const ZERO = process.env.CASE === 'zero'; // ドボン「0点」だけ流す
     console.log('dconf', await p.evaluate(() => { const c = window.App.Data.currentConfig; return [c.mode, c.cdHit, c.cdEnd, window.App.RuleEngine.describe(c, window.App.Creator.effectiveQuestionsForRestrictions())].join(' / '); }));
     await click(p, '閉じる'); await p.waitForTimeout(300);
     await click(p, '問題作成'); await p.waitForTimeout(600);
-    await p.evaluate(() => document.querySelector('#card-style-tabs [data-style="sum"]').click()); await p.waitForTimeout(900);
+    await FP.swap(p, 'sum');
     await p.evaluate(() => document.querySelector('.qd-ok')?.click()); await p.waitForTimeout(600);
     console.log('form 勝利条件 visible', await p.evaluate(() => [...document.querySelectorAll('*')].some(e => e.offsetParent && e.children.length === 0 && e.textContent.trim() === '勝利条件')));
     await p.screenshot({ path: `${OUT}/card-form-sum.png`, fullPage: true });

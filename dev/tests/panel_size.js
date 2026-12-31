@@ -2,6 +2,7 @@
 const path = require('path');
 require('fs').mkdirSync(path.join(__dirname, 'out'), { recursive: true }); // 写真は dev/tests/out に（リポジトリの一番上に出さない）
 const APP = 'file://' + path.resolve(__dirname, '../../index.html');
+const FP = require('./form_pick_lib');
 const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
 (async () => {
   const b = await chromium.launch(require('fs').existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {});
@@ -13,9 +14,8 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await c.goto(APP); await c.waitForTimeout(800);
   await c.evaluate(() => { window.App.State.currentShowId = 'S'; window.App.Ui.showView(window.App.Ui.views.selectType); });
   await c.click('#select-type-view .type-select-card[data-type="panel_quiz"]').catch(async()=>{ console.log(await c.evaluate(()=>[...document.querySelectorAll('#select-type-view .type-select-card')].map(e=>e.dataset.type).join())); });
-  await c.waitForTimeout(800);
+  await c.waitForTimeout(500); await FP.pick(c, 'one');
   await c.evaluate(() => [...document.querySelectorAll('button')].find(b => ['問題作成','盤面を作る'].includes(b.textContent.trim()))?.click()); await c.waitForTimeout(600);
-  await c.evaluate(() => document.querySelector('[data-style="territory"]')?.click()); await c.waitForTimeout(800);
   const st = () => c.evaluate(() => `${document.querySelectorAll('.pbg-num .pbg-cell').length}cells cols=${getComputedStyle(document.querySelector('.pbg-num')).gridTemplateColumns.split(' ').length} ${document.querySelector('.pbg-size-n')?.textContent}`);
   console.log(name, 'before', await st());
   await c.evaluate(() => { const r = document.getElementById('pbg-rows'); r.value = 5; r.dispatchEvent(new Event('change')); const k = document.getElementById('pbg-cols'); k.value = 2; k.dispatchEvent(new Event('change')); });

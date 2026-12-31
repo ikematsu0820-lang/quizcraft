@@ -6,6 +6,7 @@
 const path = require('path'); const fs = require('fs');
 const APP = 'file://' + path.resolve(__dirname, '../../index.html');
 const FAKEFB = path.resolve(__dirname, '../fakefb.js');
+const FP = require('./form_pick_lib');
 const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
 const W = 1280, H = 800;
 const collect = () => {
@@ -71,6 +72,7 @@ const collect = () => {
   const newSet = async (p, type) => {
     await p.evaluate(() => window.App.Ui.showView(window.App.Ui.views.selectType)); await p.waitForTimeout(300);
     await p.evaluate((t) => document.querySelector(`#select-type-view .type-select-card[data-type="${t}"]`).click(), type); await p.waitForTimeout(600);
+    if (type === 'panel_quiz') { await p.evaluate(() => document.querySelector('.fp-now').click()); await p.waitForTimeout(500); await check(p, 'パネルの形を替える'); await p.keyboard.press('Escape'); await p.waitForTimeout(400); }
     await p.evaluate(() => document.querySelector('#ps-overlay .ps-go')?.click()); await p.waitForTimeout(900);
   };
   await run('メニュー', async (p) => { await p.evaluate(() => window.App.Ui.showView(window.App.Ui.views.dashboard)); await p.waitForTimeout(500); await check(p, 'メニュー'); });

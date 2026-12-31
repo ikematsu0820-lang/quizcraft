@@ -19,6 +19,7 @@ const KIND = {
 };
 const APP = 'http://127.0.0.1:8765/index.html';
 const FAKEFB = path.resolve(__dirname, '../fakefb.js');
+const FP = require('./form_pick_lib');
 const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
 const seedSrc = fs.readFileSync(path.join(__dirname, 'send_pick.js'), 'utf8').match(/const seed = (\(\) => \{[\s\S]*?\n\});/)[1];
 const REC = () => {
@@ -234,6 +235,7 @@ const groups = {
     const go = async (p, t) => {
       await p.evaluate(() => { window.App.State.currentShowId = 'S'; window.App.Ui.showView(window.App.Ui.views.selectType); }); await W(p, 400);
       await p.evaluate((t) => document.querySelector(`#select-type-view .type-select-card[data-type="${t}"]`).click(), t); await W(p, 900);
+      if (t === 'panel_quiz') await FP.pick(p, 'one');
       await p.evaluate(() => document.querySelector('#ps-overlay .ps-go')?.click()); await W(p, 700);
       await p.evaluate(() => { const x = [...document.querySelectorAll('button')].find(x => x.offsetParent && x.textContent.trim() === '問題作成'); x && x.click(); }); await W(p, 1000);
     };

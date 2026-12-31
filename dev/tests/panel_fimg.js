@@ -4,6 +4,7 @@ const path = require('path'); const fs = require('fs');
 const OUT = path.join(__dirname, 'out', process.env.SHOTDIR || 'x'); fs.mkdirSync(OUT, { recursive: true });
 const APP = 'file://' + path.resolve(__dirname, '../../index.html');
 const FAKEFB = path.resolve(__dirname, '../fakefb.js');
+const FP = require('./form_pick_lib');
 const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
 (async () => {
   const b = await chromium.launch(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {});
@@ -39,7 +40,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     await c.goto(APP); await c.waitForTimeout(800);
     const Q = mk(await pic(c));
     await c.evaluate(() => window.App.Ui.showView(window.App.Ui.views.selectType));
-    await c.evaluate(() => document.querySelector('#select-type-view .type-select-card[data-type="panel_quiz"]').click()); await c.waitForTimeout(400);
+    await c.evaluate(() => document.querySelector('#select-type-view .type-select-card[data-type="panel_quiz"]').click()); await c.waitForTimeout(400); await FP.pick(c, 'one');
     await c.evaluate(() => document.querySelector('#ps-overlay .ps-go')?.click()); await c.waitForTimeout(800);
     await c.evaluate((Q) => window.App.Creator.renderForm(Q.type, Q), Q); await c.waitForTimeout(900);
     // マスの上に書く画面（panel_cell.js）: 見出しの面は見出しの画像、問題文の面は問題の画像。画像だけのマスは絵が出る

@@ -4,6 +4,7 @@ const path = require('path'); const fs = require('fs');
 const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
 const APP = 'file://' + path.resolve(__dirname, '../../index.html');
 const FAKEFB = path.resolve(__dirname, '../fakefb.js');
+const FP = require('./form_pick_lib');
 const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
 (async () => {
   const b = await chromium.launch(require('fs').existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {});
@@ -14,7 +15,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     const c = await ctx.newPage(); c.on('pageerror', e => console.log('ERR', e.message));
     await c.goto(APP); await c.waitForTimeout(800);
     await c.evaluate(() => { window.App.State.currentShowId = 'S'; window.App.Ui.showView(window.App.Ui.views.selectType); });
-    await c.click('#select-type-view .type-select-card[data-type="panel_quiz"]'); await c.waitForTimeout(800);
+    await c.click('#select-type-view .type-select-card[data-type="panel_quiz"]'); await c.waitForTimeout(800); await FP.pick(c, mob ? 'board' : 'one');
     await c.evaluate(() => [...document.querySelectorAll('button')].find(b => ['問題作成', '盤面を作る'].includes(b.textContent.trim()))?.click()); await c.waitForTimeout(600);
     return c;
   };
@@ -24,7 +25,6 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
 
   // スマホ: ジャンル選択モード。1列目の10点に書いて、2列目の30点へ長押しで動かす
   const p = await open(390, 844, true);
-  await p.evaluate(() => (document.querySelector('#pb-step-seg [data-q="1"]')?.click(), document.querySelector('[data-style="board"]')?.click())); await p.waitForTimeout(600);
   await p.evaluate(() => { const r = document.querySelector('#pbq-board .pbq-genre .pbq-item'); r.querySelector('.pbq-q').value = '反省ビジネスの守銭奴が'; r.querySelector('.pbq-a').value = '良ちゃん'; r.querySelector('.pbq-a').dispatchEvent(new Event('input', { bubbles: true })); });
   await p.waitForTimeout(300);
   await show(p, '.pbg-board'); await p.waitForTimeout(200);
