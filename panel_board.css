@@ -347,9 +347,6 @@ textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
 /* スマホで列が少ない盤面（5行×2列など）: マスは横いっぱい、高さはそろえる */
 .pbg-num.pbg-wide .pbg-cell { aspect-ratio: auto; height: 72px; }
 #creator-view:not(.cm-on) .pbg-num .pbg-cell { aspect-ratio: auto; height: 40px; gap: 0; padding: 2px 6px; }
-/* 「＋」は盤面の外の下（マスと紛れないように） */
-.pbg-addout { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; margin: -4px 0 10px; border: none; border-radius: 10px; background: #1b1b20; color: var(--qc-accent, #c9a24a); font-size: var(--fs-md); cursor: pointer; }
-.pbg-addout:active { background: #26262d; }
 
 /* 取ったパネルは人ごとの色で塗る（陣取りと同じ見え方）。下に色・名前・枚数 */
 /*   字は色の明るさで黒か白（--own-text: panel_board.js onText）。白い縁はやめて塗りだけ（2026-12-29 持ち主「視認性が悪い」） */
@@ -412,7 +409,7 @@ button.fp-now { cursor: pointer; }
 .pb-pic { --pv-cell: #1b2f63; --pv-ink: #d5d9e6; display: flex; flex-direction: column; gap: 4px; height: 72px; padding: 5px; border-radius: 4px; background: #000; overflow: hidden; }
 .pb-pic b { flex: 0 0 10px; display: grid; place-items: center; border: solid var(--qc-accent); border-width: 1px 0; background: #1c1c1f; }
 .pb-pic b::after { content: ''; width: 34%; height: 2px; border-radius: 1px; background: var(--pv-ink); }
-.pb-pic s { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; text-decoration: none; }
+.pb-pic s { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(var(--pv-cols, 3), 1fr); gap: 3px; text-decoration: none; }
 .pb-pic u { display: grid; place-items: center; min-height: 0; border-radius: 2px; background: var(--pv-cell); text-decoration: none; }
 .pb-pic u::after { content: ''; width: 0; height: 2px; border-radius: 1px; background: var(--pv-ink); }
 .pb-pic-a u::after { width: 44%; }
@@ -449,10 +446,14 @@ button.fp-now { cursor: pointer; }
 /* スマホのパネルの作る画面: タイトル → 縦×横と＋ → 盤。左右の端をそろえ、タイトルは押せる欄だと分かる地に */
 #creator-view.cm-on.cm-edit.cs-pop-on.pbq-title #creator-monitor-q-area { --cm-q-bg: var(--qc-s1); --cm-q-bw: 0; padding: 12px 14px; }
 #creator-view.cm-on.cm-edit.pbq-title #cm-sec-form { display: none; }
-#creator-view.cm-on.pbq-title .pbg-size { flex-wrap: nowrap; margin: 0 0 10px; white-space: nowrap; }
-#creator-view.cm-on.pbq-title .pbg-size input:is(#pbg-rows, #pbg-cols) { width: 36px; padding: 0; text-align: center; }
-#creator-view.cm-on.pbq-title .pbg-size .pbg-addout { flex: 0 0 44px; width: 44px; margin: 0 0 0 auto; border-radius: 8px; }
-#creator-view.cm-on.pbq-title .pbg-size .pbg-size-n:empty { display: none; }
+/*   縦・横・マス数は3つを同じ幅で横に並べ、名前は上に（2026-12-31 持ち主「縦横のところの右にマス数があれば」）*/
+#creator-view.cm-on.pbq-title .pbg-size { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 10px; }
+#creator-view.cm-on.pbq-title .pbg-size-f { flex-direction: column; align-items: stretch; gap: 4px; margin: 0; text-align: center; }
+#creator-view.cm-on.pbq-title .pbg-size-x { display: none; }
+#creator-view.cm-on.pbq-title .pbg-size .rp-num { display: flex; }
+#creator-view.cm-on.pbq-title .pbg-size .rp-num-box { display: flex; width: 100%; height: 40px; }
+#creator-view.cm-on.pbq-title .pbg-size .rp-step { flex: 0 0 36px; }
+#creator-view.cm-on.pbq-title .pbg-size input:is(#pbg-rows, #pbg-cols, #pbg-n) { flex: 1 1 0; width: 0; min-width: 0; height: 40px; padding: 0; text-align: center; }
 #creator-view.cm-on.pbq-title .pbg-num { padding: 0; background: none; }
 #creator-view.cm-on.pbq-title .pbg-num .pbg-cell { background: var(--qc-s1); box-shadow: none; }
 #creator-view.cm-on.pbq-title .pbg-num .pbg-cell.has { background: var(--qc-s2); }
@@ -577,10 +578,9 @@ button.fp-now { cursor: pointer; }
 .pbg-size { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; margin: 0 0 10px; }
 .pbg-size-f { display: inline-flex; align-items: center; gap: 8px; }
 .pbg-size .pbg-size-k { color: #c9c9cf; font-size: var(--fs-sm); }
-.pbg-size .pbg-size-n { margin-left: auto; color: #8b8b94; font-size: var(--fs-sm); }
+.pbg-size-f { display: inline-flex; align-items: center; gap: 8px; }
+.pbg-size-f:nth-child(4) { margin-left: 12px; }
 #creator-view :is(#creator-form-container, #ig-wrap) .pbg-size .rp-num input { width: 44px; margin: 0; border: none; background: transparent; box-shadow: none; }
-/* 空の時の「自動」を欄に収める（切れて「自重」に見えた 2026-12-29） */
-#creator-view .pbg-size .rp-num input::placeholder { font-size: var(--fs-xs); }
 
 /* 長押しで動かす（cellDrag） */
 .pbg-cell[data-k], .pbg-cell[data-i] { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
@@ -629,7 +629,6 @@ button.fp-now { cursor: pointer; }
 
 /* 択一・並べ替えの書く画面の縦×横と小さな盤（item_grid.js）— パネルの盤と同じ見え方 */
 #ig-wrap { margin: 0 0 10px; }
-#ig-wrap .pbg-size-n.ig-short { color: var(--qc-bad, #ef4444); }
 #ig-wrap .ig-grid { margin: 0 0 4px; }
 #ig-wrap .ig-grid[hidden] { display: none; }
 #ig-wrap .pbg-cell { aspect-ratio: auto; height: 52px; }

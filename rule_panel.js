@@ -1191,7 +1191,7 @@ App.RulePanel = {
             ], conf.panelFlip ? 'on' : 'off'))
                 + this.row('1列ボーナス', this.num('rp-pb-line', Number(conf.panelLine) || 0, '点', { zero: 'なし' }))
                 + (Number(conf.panelLine) ? this.row('並べる数', this.num('rp-pb-len', len, '枚', { zero: '1列' })) : ''), (d) => {
-                d.querySelector('#rp-pb-flip').onchange = (e) => { conf.panelFlip = e.target.value === 'on' || null; this.changed(); };
+                d.querySelector('#rp-pb-flip').onchange = (e) => { conf.panelFlip = e.target.value === 'on' || null; window.App.PanelBoard.flipBoard(!!conf.panelFlip); this.changed(); };
                 d.querySelector('#rp-pb-line').onchange = (e) => { conf.panelLine = this.readNum(e.target, 0, 0, 999); this.changed(); };
                 const le = d.querySelector('#rp-pb-len');
                 if (le) le.onchange = (e) => {
