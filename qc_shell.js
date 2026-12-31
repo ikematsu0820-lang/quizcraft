@@ -110,9 +110,12 @@
             requestAnimationFrame(start); const spare = setTimeout(start, 400); // 裏に回っている時はコマが来ない
             return () => { off = true; clearTimeout(id); clearTimeout(spare); };
         },
+        // 元の位置へ戻す。箱を元に戻すのは、動きを必ず止めてから（端末が重い時は動きが遅れて残り、その間だけ帯が沈んでいた）
         settle: function (el, after) {
             el.style.transition = 'transform 0.2s ease-out'; el.style.transform = '';
-            setTimeout(() => { el.style.transition = ''; this.release(el, 'swipe'); after && after(); }, 220);
+            const end = () => { off(); el._mvEnd = null; el.style.transition = 'none'; void el.offsetWidth; this.release(el, 'swipe'); el.style.transition = ''; after && after(); };
+            const off = this.later(220, end);
+            el._mvEnd = end; // 戻る途中でまた指を置いた時は、先に終わらせる
         },
     };
 
@@ -213,6 +216,7 @@
                 tg = row.target ? row.target() : v;
                 if (!tg) { mode = 'no'; return; }
                 mode = 'drag';
+                tg._mvEnd && tg._mvEnd();
                 Move.hold(tg, 'swipe');
                 row.start && row.start();
                 tg.style.transition = 'none';
