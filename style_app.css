@@ -1407,8 +1407,8 @@ body.cs-popping { overflow: hidden; }
 #dash-sort .sp-pick { justify-content: flex-end; min-width: 50px; color: var(--qc-text); }
 #saved-items-view.sp-on :is(#dash-new-folder, #dash-new-set, #dash-folder-bar) { visibility: hidden; }
 #saved-items-view.sp-on #dash-sort { position: sticky; top: -16px; z-index: 2; background: var(--bg-main); }
-#saved-items-view.sp-on .item-slide { gap: 14px; }
-#saved-items-view.sp-on .item-slide .item-chev { display: none; }
+#saved-items-view.sp-on .dash-list-item .item-slide { gap: 14px; }
+#saved-items-view.sp-on .dash-list-item .item-chev { display: none; }
 #saved-items-view.sp-on .item-slide .ss-dot { margin-top: 0; }
 #saved-items-view .ss-dot.sp-no { visibility: hidden; }
 #saved-items-view .dash-list-item.sp-sel { background: var(--qc-accent-soft); }

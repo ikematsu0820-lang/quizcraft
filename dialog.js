@@ -163,8 +163,8 @@ App.Dialog = {
         this.style();
         return new Promise(resolve => {
             const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-            // kind: 'ok' … 主役（金）／'plain'・'danger' … もう一つの選択（灰色の塗り）／'now' … 今の値（薄い金）／'row' … 選ぶ物の行（icon・sub）／'add' … 作る（金の文字だけ）／'cancel' … やめる（一段下の灰色）
-            const cls = { ok: 'qd-ok', now: 'qd-now on', danger: 'qd-plain', plain: 'qd-plain', row: 'qd-row', add: 'qd-add', cancel: 'qd-cancel' };
+            // kind: 'ok' … 主役（金）／'del' … 消す（赤）／'plain'・'danger' … もう一つの選択（灰色の塗り）／'now' … 今の値（薄い金）／'row' … 選ぶ物の行（icon・sub）／'add' … 作る（金の文字だけ）／'cancel' … やめる（一段下の灰色）
+            const cls = { ok: 'qd-ok', now: 'qd-now on', danger: 'qd-plain', plain: 'qd-plain', row: 'qd-row', add: 'qd-add', cancel: 'qd-cancel', del: 'qd-ok qd-danger' };
             const svg = (n) => (window.App.Icons ? window.App.Icons.svg(n, 20) : '');
             const list = !!opts.list;
             const inner = (b) => b.kind === 'row'
