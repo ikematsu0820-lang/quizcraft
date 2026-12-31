@@ -28,7 +28,7 @@ const uniq = (l) => l.filter((x, i) => x !== l[i - 1]);
     const ctx = await b.newContext({ viewport: { width: 1280, height: 800 } });
     await ctx.addInitScript({ path: path.resolve(__dirname, '../fakefb.js') });
     await ctx.route(/gstatic|googleapis\.com\/(?!css)|jsdelivr/, r => r.abort());
-    const p = await ctx.newPage(); p.setDefaultTimeout(8000);
+    const p = await ctx.newPage(); p.setDefaultTimeout(20000); p.setDefaultNavigationTimeout(60000); // 混んでいる時は開くのも遅い
     await p.goto(APP); await p.waitForTimeout(900);
     return p;
   };
@@ -73,7 +73,10 @@ const uniq = (l) => l.filter((x, i) => x !== l[i - 1]);
         if (!best || best.d.length) { miss.push({ t: x.t, d: best && best.d, pv: s, real: best && real[best.i].s }); say(`「${x.t}」と同じ画面が本番に無い（違う所 ${best && best.d[0] === 'step' ? '段ごと' : best ? best.d.map(k => `${k}: ${JSON.stringify(s[k])} ⇔ ${JSON.stringify(real[best.i].s[k])}`).join(' / ').slice(0, 900) : '全部'}）`); return; }
         at = best.i;
         const who = (l) => Object.keys(l).filter(k => l[k].lastResult === 'win').sort().join();
-        if (who(x.players) !== who(real[best.i].p)) say(`「${x.t}」の正解した人が違う（${who(x.players)} ⇔ ${who(real[best.i].p)}）`);
+        // 正解した人は、場面が出た少し後に書かれる（判定は別の書き込み）。同じ場面が続いている間に、そろえばよい
+        let w = best.i;
+        for (let i = best.i; i < real.length && !(real[i].s.step === s.step ? diff(s, real[i].s) : [1]).length; i++) { w = i; if (who(real[i].p) === who(x.players)) break; }
+        if (who(x.players) !== who(real[w].p)) say(`「${x.t}」の正解した人が違う（${who(x.players)} ⇔ ${who(real[w].p)}）`);
       });
       // 2. 本番に映る段は、どれも項目にある
       const a = uniq(pv.map(x => x.status.step)).join(' → '), r = uniq(real.map(x => x.s.step)).join(' → ');
