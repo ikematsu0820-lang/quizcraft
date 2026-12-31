@@ -879,6 +879,7 @@ window.App._showTestNavBar = function (testId, playerCount) {
 window.App.Dashboard = {
     enter: function () {
         this._folder = null; // メニューに戻ったら、次に開く保存したセットは一番上から
+        this._spots = {};
         window.App.Ui.showView(window.App.Ui.views.dashboard);
         const idEl = document.getElementById('dashboard-show-id');
         const A = window.App.Auth;
@@ -924,9 +925,21 @@ window.App.Dashboard = {
         } catch (e) { }
     },
 
+    // 一覧で見ていた場所をフォルダごとに覚える（true）・戻す（false）。前は、編集やフォルダから戻るたびに一番上へ飛んだ（2027-01-01 持ち主 はい）
+    //   メニューに戻ったら忘れる（enter）
+    _spots: {},
+    _spot: function (keep) {
+        const box = document.querySelector('#saved-items-view > .view-body');
+        if (!box) return;
+        const k = this._folder || '';
+        if (keep) this._spots[k] = box.scrollTop; else box.scrollTop = this._spots[k] || 0;
+    },
+
     openSavedItems: function () {
         if (window.App.SetPick) window.App.SetPick.reset();
         window.App.Ui.showView(window.App.Ui.views.savedItems);
+        document.getElementById('saved-items-view').classList.remove('sv-tail');
+        this._spot(false); // 編集などから戻った時は、開いた時に見ていた所へ
         this.loadItems();
     },
 
@@ -1240,7 +1253,7 @@ window.App.Dashboard = {
                     // セットの行と同じく、左へずらすと「削除」（何個か選んでいる間は出さない）
                     if (window.App.SetPick && window.App.SetPick.on) row.querySelector('.item-del').remove();
                     else this.swipeDelete(row, async () => { await this.removeFolder(n); row._closeSwipe(); });
-                    row.onclick = () => { this._folder = n; this.runFilter(); window.App.Ui.toTop(document.getElementById('saved-items-view')); };
+                    row.onclick = () => { this._spot(true); this._folder = n; this.runFilter(); window.App.Ui.toTop(document.getElementById('saved-items-view')); };
                     listEl.appendChild(row);
                 });
                 // フォルダの下のセットは見れば分かるので、見出しは付けず区切りの余白だけ
@@ -1319,7 +1332,7 @@ window.App.Dashboard = {
         }
 
         if (!hasData) {
-            listEl.innerHTML = '<p style="text-align:center; padding:20px; color:#666;">該当するデータがありません</p>';
+            listEl.innerHTML = '';
         }
         if (P) P.sync();
     },
@@ -1394,7 +1407,7 @@ window.App.Dashboard = {
         const up = this._parent(name);
         back.textContent = name ? (this._leaf(up) || '保存したセット') : 'メニュー';
         // フォルダの中では1つ上（上のフォルダか「保存したセット」）へ戻る（ほかの戻るの動き＝メニューへ、は止める）
-        back.onclick = name ? (e) => { e.stopImmediatePropagation(); this._folder = up || null; this.runFilter(); } : () => this.enter();
+        back.onclick = name ? (e) => { e.stopImmediatePropagation(); this._folder = up || null; this.runFilter(); this._spot(false); } : () => this.enter();
         let pick = head.querySelector('.sp-pick');
         if (!pick) {
             pick = document.createElement('button');
@@ -1681,6 +1694,7 @@ window.App.Dashboard = {
     esc: function (v) { return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); },
 
     openItemMenu: function (key, type) {
+        this._spot(true);
         // 選んだ時のフォルダを覚えておく — 同じ部屋で別のセットに切り替える時に、そのフォルダから開く（前は一番上の一覧に戻った 2026-12-26 朝）
         window.App.State.lastSetFolder = this._folder || null;
         try { sessionStorage.setItem('qcLastSetFolder', this._folder || ''); } catch (e) { /* noop */ } // リハーサルは開き直すので残す
@@ -2069,6 +2083,7 @@ window.App.Dashboard = {
         }
         bar.querySelector('span').textContent = text;
         window.App.Sheet.bar(bar, true);
+        document.getElementById('saved-items-view').classList.add('sv-tail'); // 帯の分の余白。帯が消えても、開き直すまで残す（一番下で消した時に、行が下へずれない）
         clearTimeout(this._svUndoT);
         this._svUndoT = setTimeout(() => window.App.Sheet.bar(bar, false), 6000);
         bar.querySelector('button').onclick = () => {

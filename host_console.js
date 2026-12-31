@@ -212,7 +212,10 @@ App.HostConsole = {
         const t = S._timer;
         const a = S._answerLocal;
         const has = !!(t || a);
-        box.classList.toggle('hidden', !has);
+        // パネルで答える時間を決めたセットは、番と番の間も時計の場所を空けておく（番が来るたびに盤が下がって、マスを押し間違えた 2027-01-01）
+        const seat = !has && !!S._pb && !S._pb.finished && Number((window.App.Data.currentConfig || {}).answerSec) > 0;
+        box.classList.toggle('hidden', !has && !seat);
+        box.classList.toggle('is-seat', seat);
         if (!has) return;
         const mainEl = box.querySelector('.hc-clock-main');
         mainEl.classList.toggle('hidden', !t);

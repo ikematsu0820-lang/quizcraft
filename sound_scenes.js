@@ -10,7 +10,7 @@
  *       '@b:<名前>'  … 最初からある音（qc_sfx.js が作る音）
  *       'data:…'     … 上げた音（セットには音の中身が写る。'@img:N' は部屋の images から戻す）
  *   残りわずか・時間切れ: セットの値が空の時は、前の「秒読み音」スイッチ（timerTickSound）が
- *   オンのセットだけ標準を鳴らす（前のセットが急に鳴り出さないように）。
+ *   オンのセットだけ標準を鳴らす（前のセットが急に鳴り出さないように）。新しいセットは最初からオン（fresh）。
  *   上げた音の一覧と画面（サウンド編集・選ぶシート）は host_sound_library.js。
  * =======================================================*/
 window.App = window.App || {};
@@ -97,6 +97,8 @@ App.Sound = {
         if (sc && sc.timer && !d.timerTickSound) return { v: '@none', from };
         return { v: d.sndOwn ? this.defValue(key) : this.stdValue(key), from };
     },
+    // 新しいセットの始まり・「最初の音に戻す」: どの場面も最初からある音（残りわずか・時間切れも鳴らす 2027-01-01 持ち主 はい）
+    fresh: function (design) { design.sndOwn = 1; design.timerTickSound = true; },
     // 前のセット（sndOwn なし）に、前の標準の音を写してセットの音にする（鳴る音は変わらない）。
     //   新しいセットは最初から sndOwn（host_creator.js init）。写したら true
     own: function (design) {

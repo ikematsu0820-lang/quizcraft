@@ -204,10 +204,12 @@ body {
     transition: all 0.2s;
 }
 
-.header-back-btn:hover {
-    background: rgba(255, 255, 255, 0.15);
-    color: white;
-    border-color: rgba(255, 255, 255, 0.3);
+@media (hover: hover) { /* 指の端末では、押した後に灰色の地が残る */
+    .header-back-btn:hover {
+        background: rgba(255, 255, 255, 0.15);
+        color: white;
+        border-color: rgba(255, 255, 255, 0.3);
+    }
 }
 
 /* --- Buttons (Premium Style) --- */

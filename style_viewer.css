@@ -802,11 +802,14 @@ img.q-photo.rv-img-zoom { transform: scale(3.2); }
 #viewer-hb-board b { color: #e4e4e7; }
 #viewer-hb-board .win b { color: var(--th-accent, #f59e0b); }
 /* 解答中の札は右下のすみに（前は右上で、問題の枠の線に乗った 2026-12-25 朝） */
-#viewer-answerer-chip { position: absolute; bottom: 2cqh; right: 2.5cqw; z-index: 1800; display: flex; align-items: center; gap: 1.2cqw; padding: 1cqh 2cqw; border-radius: 999px; background: rgba(0,0,0,0.72); border: 0.3cqh solid var(--pc, var(--th-accent, #f59e0b)); color: #fff; pointer-events: none; }
+#viewer-answerer-chip { position: absolute; bottom: 2cqh; right: 2.5cqw; z-index: 1800; display: flex; align-items: center; gap: 1.2cqw; padding: 1cqh 2cqw; border-radius: 999px; background: rgba(0,0,0,0.72); color: #fff; pointer-events: none; }
+#viewer-answerer-chip i { width: 1.8cqh; height: 1.8cqh; border-radius: 50%; background: var(--pc, var(--th-accent, #f59e0b)); }
 #viewer-answerer-chip span { font-size: 2.4cqh; color: var(--th-accent, #f59e0b); font-weight: 800; }
 #viewer-answerer-chip b { font-size: 3.6cqh; font-weight: 900; }
 /* 多答・カードの盤は、右下の札の分だけ下を空ける（viewer.js buzzFlash — 札が最後の行の枠に重なっていた 2026-12-29 朝） */
-#viewer-content.vc-chip #viewer-main-text { box-sizing: border-box; min-height: 0; padding-bottom: calc(var(--vchip-h, 6cqh) + 3cqh); }
+#viewer-content.vc-chip { --vchip-h: 7.4cqh; }
+#viewer-content.vc-chip #viewer-answerer-chip { height: var(--vchip-h); box-sizing: border-box; }
+#viewer-content.vc-chip #viewer-main-text { box-sizing: border-box; min-height: 0; padding-bottom: calc(var(--vchip-h) + 3cqh); }
 
 /* 択一の記号はスマホのボタンと同じ色（A青・B赤・C緑・D黄…）— 画面同士で見比べやすく（viewer.js） */
 .choice-item .choice-prefix.cp-colored { background: var(--cp) !important; color: #fff !important; -webkit-text-stroke: 0 !important; text-shadow: none !important; border-radius: 0.25em; padding: 0 0.35em; min-width: 1.2em; text-align: center; }
@@ -896,22 +899,23 @@ img.q-photo.rv-img-zoom { transform: scale(3.2); }
 /* スライドショーの流れる問題（flow_quiz.js）— 問題文の下に、流れている項目を大きく */
 .fl-q { font-size: 6cqh; font-weight: 800; text-align: center; line-height: 1.3; margin: 0 6cqw 4cqh; }
 .fl-monitor { display: flex; flex-direction: column; align-items: center; gap: 3cqh; width: 100%; }
-.fl-monitor .fl-now { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; width: 70cqw; min-height: 30cqh; padding: 3cqh 4cqw; border-radius: 3cqh; background: rgba(255, 255, 255, 0.95); box-shadow: 0 0 0 0.2cqh rgba(0, 0, 0, 0.12); color: #111; font-size: 10cqh; font-weight: 900; text-align: center; text-wrap: balance; line-height: 1.2; box-sizing: border-box; }
-.fl-monitor .fl-bar { height: 1.2cqh; }
+/* 流れる札は、デザインの「選択肢の色」（解答オープンのカード .th-card-front と同じ取り方。前はどのテーマでも白い札と黄色い帯 2027-01-01 持ち主 はい） */
+.fl-monitor .fl-now { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; width: 70cqw; min-height: 30cqh; padding: 3cqh 4cqw; border-radius: 3cqh; background: var(--th-card, var(--th-panel, #1f1f24)); box-shadow: 0 0 0 0.3cqh var(--th-card-line, var(--th-line, rgba(255, 255, 255, 0.25))); color: var(--th-card-text, var(--th-text, #fff)); font-size: 10cqh; font-weight: 900; text-align: center; text-wrap: balance; line-height: 1.2; box-sizing: border-box; }
+.fl-monitor .fl-bar { height: 1.2cqh; background: var(--th-accent, #fde047); }
 /* 流れる2択: 言葉の下に2つのグループ。正解は、グループごとの列に言葉を並べる */
 .fl-sides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2cqw; width: 70cqw; }
-.fl-monitor .fl-side { padding: calc(1.6cqh * var(--fl-k, 1)) 1.5cqw; border-radius: 2cqh; color: #fff; font-size: calc(6cqh * var(--fl-k, 1)); font-weight: 900; line-height: 1.2; text-align: center; text-wrap: balance; overflow-wrap: anywhere; }
+:is(.fl-monitor, .fl-col) .fl-side { padding: calc(1.6cqh * var(--fl-k, 1)) 1.5cqw; border-radius: 2cqh; color: #fff; font-size: calc(6cqh * var(--fl-k, 1)); font-weight: 900; line-height: 1.2; text-align: center; text-wrap: balance; overflow-wrap: anywhere; }
 .fl-two .fl-now { min-height: 24cqh; }
 .fl-res { display: flex; flex-direction: column; align-items: center; gap: calc(3cqh * var(--fl-k, 1)); width: 100%; }
 .fl-res .fl-q { font-size: calc(6cqh * var(--fl-k, 1)); margin-bottom: 0; }
 .fl-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3cqw; width: 84cqw; }
 .fl-col { display: flex; flex-direction: column; gap: calc(1.2cqh * var(--fl-k, 1)); min-width: 0; }
-.fl-col > span { padding: calc(1.2cqh * var(--fl-k, 1)) 1.5cqw; border-radius: 1.5cqh; background: rgba(255, 255, 255, 0.95); box-shadow: 0 0 0 0.2cqh rgba(0, 0, 0, 0.12); color: #111; font-size: calc(4.6cqh * var(--fl-k, 1)); font-weight: 800; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
-.fl-monitor .fl-wait { font-size: 7cqh; color: #555; }
+.fl-col > span { padding: calc(1.2cqh * var(--fl-k, 1)) 1.5cqw; border-radius: 1.5cqh; background: var(--th-card, var(--th-panel, #1f1f24)); box-shadow: 0 0 0 0.3cqh var(--th-card-line, var(--th-line, rgba(255, 255, 255, 0.25))); color: var(--th-card-text, var(--th-text, #fff)); font-size: calc(4.6cqh * var(--fl-k, 1)); font-weight: 800; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
+.fl-monitor .fl-wait { font-size: 7cqh; opacity: 0.6; }
 .fl-monitor .fl-dots { display: flex; gap: 1.2cqw; }
 .fl-monitor .fl-dots i { width: 1.6cqh; height: 1.6cqh; border-radius: 50%; background: currentColor; opacity: 0.3; }
 .fl-monitor .fl-dots i.fl-d-past { opacity: 0.12; }
-.fl-monitor .fl-dots i.fl-d-now { background: #fde047; opacity: 1; }
+.fl-monitor .fl-dots i.fl-d-now { background: var(--th-accent, #fde047); opacity: 1; }
 
 /* 数字予想の正解発表（viewer.js renderNearReveal） */
 .vn { width: 86%; display: flex; flex-direction: column; align-items: center; gap: 2.4cqh; color: #fff; }
