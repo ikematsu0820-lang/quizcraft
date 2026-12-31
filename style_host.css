@@ -6286,9 +6286,10 @@ body.tn-on #host-control-view:not(:has(#studio-loader-ui:not(.hidden))) .simple-
 .pv-player { display: none; width: min(100cqw, 100cqh * 390 / 760); aspect-ratio: 390 / 760; border-radius: 14px; }
 .pv-is-player .pv-monitor { display: none; }
 .pv-is-player .pv-player { display: block; }
-.pv-scenes, .pv-lay:not([hidden]) { display: flex; justify-content: center; }
-.pv-qs { display: flex; gap: 4px; overflow-x: auto; flex: 0 0 auto; }
-.pv-qs::before, .pv-qs::after { content: ''; margin: auto; }
+.pv-lay:not([hidden]) { display: flex; justify-content: center; }
+.pv-scenes, .pv-qs { display: flex; overflow-x: auto; flex: 0 0 auto; }
+.pv-qs { gap: 4px; }
+:is(.pv-scenes, .pv-qs)::before, :is(.pv-scenes, .pv-qs)::after { content: ''; margin: auto; }
 #pv-ov .pv-qs button { flex: 0 0 44px; padding: 0; background: var(--qc-s1); }
 #pv-ov .pv-qs button.bad { color: var(--qc-bad); }
 #pv-ov .pv-qs button.on { background: var(--qc-accent); color: #1b1300; }
@@ -6297,5 +6298,5 @@ body.tn-on #host-control-view:not(:has(#studio-loader-ui:not(.hidden))) .simple-
     .pv-head { flex-wrap: wrap; }
     .pv-state { order: 5; flex: 0 0 100%; text-align: center; }
     #pv-ov .pv-play { margin-left: auto; }
-    #pv-ov .pv-scenes button { flex: 1; padding: 0 4px; }
+    #pv-ov .pv-scenes button { flex: 1 0 auto; padding: 0 6px; }
 }

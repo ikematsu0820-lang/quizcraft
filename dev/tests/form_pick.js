@@ -1,10 +1,12 @@
-// 確認用: パネル・カードは形式選びで形を選び、書く画面には切り替えを並べない（form_pick.js 2026-12-31 持ち主が4問とも「はい」）
+// 確認用: パネル・カード・予想・スライドショーは形式選びで形を選び、書く画面には切り替えを並べない（form_pick.js 2026-12-31 持ち主が4問とも「はい」）
 //   ・書く画面の上に形の名前だけ。押すと絵のシートで替えられる。閉じたら今の形のまま
 //   ・1対1 ⇄ 多答は中身がそのまま残る（問題文は多答の間も行に持っておく）。ジャンル×点・カードは、保存した後は名前だけ（押せない）
 //   ・続けて作る2問目は、直前の盤と同じ形・解答形式
 //   ・「マスの表」「解答形式」はルール。見出しの欄は、マスの表が「見出し」の時だけ（書いた字は消さない）
 //   ・一覧の「まとめ作成」は1対1では出さない
 //   ・前の「問題が表」のセット（panelFront 無し・表の字が問題文）で表を替えても、字がなくならない
+//   ・開いて最初にカードを選んでも名前が出る（PCは Q1 の行がまだ無い時に描いて抜けていた）。名前はどの形式も Q1 の右。スマホで問題を直す時も上の行からはみ出さない
+//   ・呼び名は「新しいセット」の名前（ダウト・パネル指名は出さない）
 const path = require('path'); const fs = require('fs');
 const APP = process.env.APP_URL || 'http://127.0.0.1:8765/index.html';
 const FP = require('./form_pick_lib');
@@ -27,6 +29,8 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     const write = (q, rows) => p.evaluate(([q, rows]) => { const e = document.getElementById('question-text'); e.value = q; e.dispatchEvent(new Event('input', { bubbles: true })); document.querySelectorAll('#pb-list .pb-row').forEach((r, i) => ['.pb-label', '.pb-pq', '.pb-answer'].forEach((k, j) => { const t = r.querySelector(k); if (t && rows[i]) { t.value = rows[i][j]; t.dispatchEvent(new Event('input', { bubbles: true })); } })); }, [q, rows]);
     const read = () => p.evaluate(() => App.Creator._readFormDataForPreview().panels.map(x => [x.label, x.pq, x.answer].map(v => v || '').join('/')).join(' '));
     const T = (t) => `${w} ${t}`;
+    // 開いて最初にカード
+    await card('card_sum'); if (phone) await press('問題作成'); is(await now(), 'カウントアップ', T('最初のカード'));
     // 形の名前 → シート → やめる
     await card('panel_quiz'); await p.evaluate(() => document.querySelector('.fp-now').click()); await p.waitForTimeout(400);
     is(await p.evaluate(() => [...document.querySelectorAll('.fp-box button')].map(x => x.textContent).join(' ')), '1対1 ジャンル×点 多答', T('選ぶ形'));
@@ -37,6 +41,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     is(await bulk(), 0, T('1対1のまとめ作成'));
     if (phone) await press('問題作成');
     is(await now(), '1対1', T('名前'));
+    is(await p.evaluate(() => document.querySelector('.fp-now').previousElementSibling.textContent), 'Q1', T('名前の左'));
     is(await p.evaluate(() => document.querySelectorAll('#creator-view .pb-seg, #pb-style-tabs, #pb-front-seg, #pb-ans-seg').length), 0, T('書く画面の切り替え'));
     await write('題', [['果物', '赤いのは？', 'りんご'], ['動物', '首が長いのは？', 'キリン']]);
     // 表が見出しの時だけ見出しの欄（スマホはマスの上に書くので PC だけ見る）
@@ -74,6 +79,21 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     await FP.swap(p, 'dobon'); is(`${await now()} ${await p.evaluate(() => App.Creator.currentType)}`, 'ドボン choice_multi', T('カードを替える'));
     await p.evaluate(() => { App.Data.createdQuestions = [{ type: 'choice_multi', q: 'x', c: ['a', 'b'], correct: [0] }]; App.PlayStyle.renderCardTabs(App.Creator); });
     is(await now(), 'ドボン・押せない', T('保存した後のカード'));
+    // 予想・スライドショー
+    for (const [t, first, names, to, name] of [['rank_pick', '競馬', '競馬* ルーレット ヒット＆ブロー', 'hb', 'ヒット＆ブロー'], ['slideshow', '一問一答', '一問一答* 流れる4択', 'choice', '流れる4択']]) {
+      await card(t); if (phone) await press('問題作成');
+      is(await now(), first, T(t)); is((await FP.list(p)).join(' '), names, T(`${t} のシート`));
+      await FP.swap(p, to); is(await now(), name, T(`${t} を替える`));
+    }
+    // 直す時の上の行（ヒット＆ブロー・カウントアップが長い）
+    if (phone) for (const [n, q] of [['ヒット＆ブロー', { type: 'sort', rp: 'hb', q: '順位は？', c: ['a', 'b'], correct: '01' }], ['カウントアップ', { type: 'numgame', q: '数は？', items: [{ name: 'a', value: 1 }, { name: 'b', value: 2 }], target: 3 }]]) {
+      await p.setViewportSize({ width: 375, height: 667 });
+      await p.evaluate(q => { App.Ui.showView(App.Ui.views.creator); App.Creator.loadSet('k1', { title: 't', config: { mode: 'turn' }, questions: [q, q] }); }, q); await p.waitForTimeout(600);
+      await p.evaluate(() => App.CreatorMobile.showEdit(0)); await p.waitForTimeout(500);
+      is(await p.evaluate(() => [...document.querySelectorAll('#cm-edit-head > *')].filter(x => x.getClientRects().length).filter(x => { const r = x.getBoundingClientRect(); return r.right > innerWidth || (x.matches('.cm-mv') && x.clientWidth < 44); }).map(x => x.textContent)), [], T(`${n} を直す時の上の行`));
+    }
+    // 呼び名
+    is(await p.evaluate(() => [App.SetMerge.NAMES.dobon, App.SetMerge.NAMES.panel, App.QuizCheck.missing({ type: 'choice', multi: true, q: 'x', c: ['a', 'b'], correct: [] }).join()].join(' ')), 'ドボン パネル ドボンのカード', T('呼び名'));
     await ctx.close();
   }));
   bad.forEach(x => console.log('NG ' + x));

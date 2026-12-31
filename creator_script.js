@@ -297,7 +297,7 @@ App.CreatorScript = {
         $('.cs-kind').textContent = name + (chip ? ` ・ ${chip}` : '');
         this.renderCards();
         this.renderComposerHead();
-        try { window.App.PlayStyle.renderSlideTabs(this.C()); } catch (e) { /* noop */ } // スライドショーの出し方のタブ
+        window.App.FormPick.draw(this.C()); // スライドショーの形の名前
         this.fitPad();
     },
 

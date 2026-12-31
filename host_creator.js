@@ -128,7 +128,7 @@ window.App.Creator = {
             { v: 'free', t: APP_TEXT.Creator.TypeFree },
             { v: 'choice', t: APP_TEXT.Creator.TypeChoice },
             { v: 'sort', t: APP_TEXT.Creator.TypeSort },
-            { v: 'dobon', t: 'ダウト' },
+            { v: 'dobon', t: 'ドボン' },
             { v: 'multi_group', t: APP_TEXT.Creator.TypeMulti },
             { v: 'assoc_group', t: APP_TEXT.Creator.TypeAssoc },
             { v: 'num_group', t: '数字予想' }
@@ -168,7 +168,7 @@ window.App.Creator = {
                 { v: 'assoc_written', t: APP_TEXT.Creator.TypeAssocWritten }
             ];
             if (mainVal === 'num_group') return [
-                { v: 'numgame', t: '数字予想' }
+                { v: 'numgame', t: 'カウントアップ' }
             ];
             return [];
         };
@@ -2769,7 +2769,7 @@ window.App.Creator = {
     _bulkMemo: function (target) {
         const t = target || this._bulkTarget();
         if (!t) return '';
-        const isDobon = !!(window.App.CreatorMobile && window.App.CreatorMobile.formatLabel && window.App.CreatorMobile.formatLabel().name === 'ダウト');
+        const isDobon = !!(window.App.CreatorMobile && window.App.CreatorMobile.formatLabel && window.App.CreatorMobile.formatLabel().kind === 'dobon');
         const isTerritory = !!(window.App.Territory && window.App.Territory.isOn && window.App.Territory.isOn(window.App.Data.currentConfig || {}));
         if (isTerritory) return '鮪\nまぐろ\n\n鯨\nくじら';
         if (isDobon) return '日本にある山は？\n富士山\n北岳\n*エベレスト\n槍ヶ岳\n\n果物は？\nりんご\n*にんじん\nみかん';
@@ -2841,7 +2841,7 @@ window.App.Creator = {
         if (!mine.length) this._bulkMode = 'add';
         const editMode = this._bulkMode === 'edit';
         // ダウトは択一の書き方を使うが、「*」の意味が逆（ダウト＝引いたら外れ）
-        const isDobon = !!(window.App.CreatorMobile && window.App.CreatorMobile.formatLabel && window.App.CreatorMobile.formatLabel().name === 'ダウト');
+        const isDobon = !!(window.App.CreatorMobile && window.App.CreatorMobile.formatLabel && window.App.CreatorMobile.formatLabel().kind === 'dobon');
         // 陣取りパネル: 1問＝1マス。問題文の欄は「マスに出す表の字」
         const isTerritory = !!(window.App.Territory && window.App.Territory.isOn && window.App.Territory.isOn(window.App.Data.currentConfig || {}));
         const segBtn = (m, label) => `<button type="button" class="bulk-mode-btn${this._bulkMode === m || (m === 'add' && !editMode) ? ' on' : ''}" data-mode="${m}">${label}</button>`;
