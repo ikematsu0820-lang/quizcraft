@@ -1,0 +1,7 @@
+形式 15
+free ソロ | タイトル・第○問・問題・正解
+scene match ok 1
+panel open ok
+ok slide_flow/turn: 順番の確定 > 第1問 開始 > 問題を表示する > 正解を表示 > もう一度押すと正解を表示 > 次の問題へ
+ok slide_flow/nominate: 第1問 開始 > 問題を表示する > 指名 > 正解を表示 > もう一度押すと正解を表示 > 次の問題へ
+no correct ok（45通り）
