@@ -1067,7 +1067,7 @@ App.Design = {
                     let opts = [];
                     try { opts = JSON.parse(btn.dataset.dsOpts || '[]'); } catch (e) { return; }
                     const cur = String(design[key] ?? '');
-                    const v = await D.choose('', opts.map(([val, t]) => ({ label: t, value: val, kind: val === cur ? 'ok' : 'plain' })), { title: btn.dataset.dsTitle || '' });
+                    const v = await D.choose('', opts.map(([val, t]) => ({ label: t, value: val, kind: val === cur ? 'now' : 'plain' })), { title: btn.dataset.dsTitle || '' });
                     if (v === null || v === undefined || v === cur) return;
                     design[key] = v;
                     if (onChange) onChange();
