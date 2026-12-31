@@ -1107,8 +1107,8 @@ App.Studio = {
             if (carryNext.buzz && App.Data.currentConfig.mode === 'buzz') Object.assign(App.Data.currentConfig, carryNext.buzz);
         }
         App.State.currentQIndex = 0;
-        // 解答者の待機画面に出す「今回の遊び方」
-        if (window.App.RuleEngine && App.RuleEngine.playerGuide) App.Data.currentConfig.playerGuide = App.RuleEngine.playerGuide(App.Data.currentConfig, App.Data.studioQuestions);
+        // 解答者の待合室に出すルールの札（rule_card.js）
+        App.RuleCard.stamp(App.Data.currentConfig, App.Data.studioQuestions);
 
         const roomId = App.State.currentRoomId;
         if (!roomId) {
@@ -2264,8 +2264,8 @@ App.Studio = {
         App.Data.currentConfig = this.applyForcedMode(App.Config.upgradeBuzz(child.config || { mode: 'normal' }));
         App.Data.currentConfig.periodTitle = child.title || "Untitled";
         App.State.currentQIndex = 0;
-        // 解答者の待機画面に出す「今回の遊び方」
-        if (window.App.RuleEngine && App.RuleEngine.playerGuide) App.Data.currentConfig.playerGuide = App.RuleEngine.playerGuide(App.Data.currentConfig, App.Data.studioQuestions);
+        // 解答者の待合室に出すルールの札（rule_card.js）
+        App.RuleCard.stamp(App.Data.currentConfig, App.Data.studioQuestions);
 
         const roomId = App.State.currentRoomId;
         if (!roomId) {
@@ -5534,8 +5534,9 @@ App.Studio = {
         window.db.ref(`rooms/${roomId}/players/${playerId}`).once('value', snap => {
             const p = snap.val();
             if (!p) return;
-            // 答えを出していない人に✕を付けた時は「無回答」の扱い（最初は点を引かない）
-            const noAns = p.lastAnswer === null || p.lastAnswer === undefined || p.lastAnswer === '';
+            // 一斉で答えを出していない人に✕を付けた時は「無解答」の扱い（最初は点を引かない）
+            //   順番・指名は、口頭の答えが端末に届かないだけ・時間切れも誤答なので、減点の設定どおりに引く（前は口頭の✕でも点が引かれなかった 2026-12-31）
+            const noAns = (config.mode || 'normal') === 'normal' && (p.lastAnswer === null || p.lastAnswer === undefined || p.lastAnswer === '');
             const loss = noAns && window.App.RuleEngine ? window.App.RuleEngine.noAnswerLoss(config, q, this.betOf(p), p.periodScore || 0) : this._wrongLoss(q, Object.assign({ id: playerId }, p));
             const pts = isCorrect ? this._correctPts(Object.assign({ id: playerId }, p), q) : -loss;
             const result = isCorrect ? 'win' : 'lose';

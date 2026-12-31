@@ -4,6 +4,7 @@
 
 App.Design = {
     _activeDesignTab: 'theme',
+    _dsCollapsed: true, // PC: 見出しは最初たたんでおく（host_creator.js resetPanels）
 
     // オブジェクト選択 — プレビュー内の要素（問題文/選択肢/全体背景、正解
     // 表示中はその正解ボックス）をタップすると、テキスト/オブジェクト
@@ -260,6 +261,8 @@ App.Design = {
             }
             return label;
         };
+        // PC: まとまりの中身は薄い面に（2026-12-31 持ち主「B 薄い面で分ける」）。スマホは今のまま
+        const face = (h) => pcRows && h.trim() ? `<div class="ds-card">${h}</div>` : h;
         const dsRow = (label, inner) => `<div class="ds-row"><span class="ds-row-l">${label}</span><div class="ds-row-c">${inner}</div></div>`;
         const chev = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
         const escAttr = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
@@ -278,7 +281,7 @@ App.Design = {
             </div>
         `;
         const colorRow = (items) => `
-            <div style="display:flex; gap:6px; margin-bottom:8px; flex-wrap:wrap;">
+            <div style="display:flex; gap:var(--ds-g, 6px); margin-bottom:var(--ds-mb, 8px); flex-wrap:wrap;">
                 ${items.map(([label, key, extra]) => colorSwatch(label, key, extra || '')).join('')}
             </div>
         `;
@@ -309,7 +312,7 @@ App.Design = {
             if (segFits(options)) {
                 return dsRow(shortLabel(label), `<div class="ds-seg" role="radiogroup" aria-label="${label}">${options.map(o => `<button type="button" role="radio" aria-checked="${o === on}" class="${o === on ? 'on' : ''}" data-ds-key="${key}" data-ds-val="${escAttr(o.v)}">${o.t}</button>`).join('')}</div>`);
             }
-            return dsRow(shortLabel(label), `<button type="button" class="ds-pick" data-ds-pick="${key}" data-ds-title="${escAttr(shortLabel(label))}" data-ds-opts="${escAttr(JSON.stringify(options.map(o => [String(o.v), String(o.t)])))}"><span>${on ? on.t : ''}</span>${chev}</button>`);
+            return dsRow(shortLabel(label), `<button type="button" class="ds-pick${on && /^(なし|表示なし|テーマ標準)$/.test(on.t) ? ' is-none' : ''}" data-ds-pick="${key}" data-ds-title="${escAttr(shortLabel(label))}" data-ds-opts="${escAttr(JSON.stringify(options.map(o => [String(o.v), String(o.t)])))}"><span>${on ? on.t : ''}</span>${chev}</button>`);
         };
         const miniSelectOld = (label, key, options) => `
             <div class="ds-mini ds-cell" style="display:flex; flex-direction:column; align-items:center; gap:3px;">
@@ -454,7 +457,7 @@ App.Design = {
                 if (sel === 'qtitle') {
                     return `
                         ${selectionHeader(sel)}
-                        <div style="display:flex; gap:6px; margin-bottom:6px; align-items:center;">
+                        <div style="display:flex; gap:var(--ds-g, 6px); margin-bottom:var(--ds-mb, 6px); align-items:center;">
                             ${colorSwatch('文字色', 'qTitleColor')}
                             ${miniSelect('サイズ', 'qTitleFontSize', Q_TITLE_SIZE_OPTS)}
                             ${miniSelect('左右', 'qTitleAlign', ALIGN_OPTS)}
@@ -464,14 +467,14 @@ App.Design = {
                 if (sel === 'choices') {
                     return `
                         ${selectionHeader(sel)}
-                        <div style="display:flex; gap:6px; margin-bottom:6px; align-items:center;">
+                        <div style="display:flex; gap:var(--ds-g, 6px); margin-bottom:var(--ds-mb, 6px); align-items:center;">
                             ${rowLabel(choicesLabel)}
                             ${colorSwatch('文字色', 'cTextColor')}
                             ${miniSelect('サイズ', 'cFontSize', C_SIZE_OPTS)}
                             ${isPanel ? '' : miniSelect('左右', 'cAlign', ALIGN_OPTS)}
                         </div>
                         ${(((window.App.Creator && window.App.Creator.currentType) || '').startsWith('choice') && !(window.App.Creator && window.App.Creator.oxMode) && !(window.App.Creator && window.App.Creator.choiceSubtype === 'multi')) ? `
-                        <div style="display:flex; gap:6px; margin-bottom:6px; align-items:center;">
+                        <div style="display:flex; gap:var(--ds-g, 6px); margin-bottom:var(--ds-mb, 6px); align-items:center;">
                             ${rowLabel('記号')}
                             ${colorSwatch('文字色', 'cPrefixColor')}
                             ${miniSelect('種類', 'cPrefixType', [{ v: '', t: 'A B C' }, { v: 'lower', t: 'a b c' }, { v: 'number', t: '1 2 3' }])}
@@ -486,7 +489,7 @@ App.Design = {
                     }
                     return `
                         ${selectionHeader(sel)}
-                        <div style="display:flex; gap:6px; margin-bottom:6px; align-items:center;">
+                        <div style="display:flex; gap:var(--ds-g, 6px); margin-bottom:var(--ds-mb, 6px); align-items:center;">
                             ${rowLabel('正解表示')}
                             ${colorSwatch('文字色', 'revealTextColor')}
                             ${miniSelect('サイズ', 'revealFontSize', REVEAL_SIZE_OPTS)}
@@ -508,7 +511,7 @@ App.Design = {
                 return `
                     ${selectionHeader('question')}
                     ${qTitleJump()}
-                    <div style="display:flex; gap:6px; margin-bottom:6px; align-items:center;">
+                    <div style="display:flex; gap:var(--ds-g, 6px); margin-bottom:var(--ds-mb, 6px); align-items:center;">
                         ${colorSwatch('文字色', 'qTextColor')}
                         ${miniSelect('サイズ', 'qFontSize', Q_SIZE_OPTS)}
                         ${miniSelect('左右', 'align', ALIGN_OPTS)}
@@ -522,7 +525,7 @@ App.Design = {
                 if (sel === 'qtitle') {
                     return `
                         ${selectionHeader(sel)}
-                        <div style="display:flex; gap:6px;">
+                        <div style="display:flex; gap:var(--ds-g, 6px);">
                             ${colorSwatch('タイトル枠', 'qTitleBorderColor')}
                             ${colorSwatch('タイトル背景', 'qTitleBgColor')}
                         </div>
@@ -536,7 +539,7 @@ App.Design = {
                             [`${choicesLabel}枠`, 'cBorderColor'],
                             [`${choicesLabel}背景`, 'cBgColor'],
                         ])}
-                        ${document.querySelector('#ig-wrap, #pb-list, #pbq-board') ? '' /* 並べ方（縦×横）は書く画面の問題の下に移した（択一・並べ替え・パネル 2026-12-29 持ち主） */ : pcRows ? dsRow('配置', `<button type="button" id="design-grid-config-btn" class="ds-pick"><span id="design-grid-summary">${gridSummary()}</span>${chev}</button>`) : `<div style="display:flex; gap:6px; margin-top:8px;">
+                        ${document.querySelector('#ig-wrap, #pb-list, #pbq-board') ? '' /* 並べ方（縦×横）は書く画面の問題の下に移した（択一・並べ替え・パネル 2026-12-29 持ち主） */ : pcRows ? dsRow('配置', `<button type="button" id="design-grid-config-btn" class="ds-pick"><span id="design-grid-summary">${gridSummary()}</span>${chev}</button>`) : `<div style="display:flex; gap:var(--ds-g, 6px); margin-top:var(--ds-mt, 8px);">
                             <button type="button" id="design-grid-config-btn" style="
                                 flex:1; min-width:0; padding:6px 6px; background:var(--ds-btn-bg, #1b1b20); border:var(--ds-bd, 1px solid #3a3a42);
                                 border-radius:8px; color:#fff; font-size:var(--fs-sm); cursor:pointer;
@@ -546,11 +549,11 @@ App.Design = {
                                 <span id="design-grid-summary" style="color:#c9a24a; font-weight:400;">${gridSummary()}</span>
                             </button>
                         </div>`}
-                        ${isPanel ? '' : `<div style="display:flex; gap:6px; margin-top:8px;">
+                        ${isPanel ? '' : `<div style="display:flex; gap:var(--ds-g, 6px); margin-top:var(--ds-mt, 8px);">
                             ${miniSelect(`${choicesLabel}の高さ`, 'cHeight', [{ v: '', t: '標準' }, { v: 'fill', t: '目いっぱい' }])}
                         </div>`}
                         ${window.App.ItemImage && window.App.ItemImage.supports() ? `
-                        <div style="display:flex; gap:6px; margin-top:8px;">
+                        <div style="display:flex; gap:var(--ds-g, 6px); margin-top:var(--ds-mt, 8px);">
                             ${miniSelect('画像の見せ方', 'cImgMode', [{ v: '', t: '画像と文字' }, { v: 'only', t: '画像だけ' }])}
                             ${miniSelect('画像の大きさ', 'cImgSize', [{ v: 'small', t: '小' }, { v: '', t: '中' }, { v: 'large', t: '大' }, { v: 'fill', t: 'いっぱい' }])}
                         </div>
@@ -586,10 +589,10 @@ App.Design = {
                     }
                     return `
                         ${selectionHeader(sel)}
-                        <div style="display:flex; gap:6px;">
+                        <div style="display:flex; gap:var(--ds-g, 6px);">
                             ${colorSwatch('背景色', 'mainBgColor')}
-                            <div style="display:flex; flex-direction:column; align-items:center; gap:3px; flex:1 1 38px; min-width:0;">
-                                <div style="display:flex; width:100%; gap:4px;">
+                            <div style="display:flex; flex-direction:column; align-items:center; gap:var(--ds-g, 3px); flex:1 1 38px; min-width:0;">
+                                <div style="display:flex; width:100%; gap:var(--ds-g, 4px);">
                                     ${imgBtns}
                                 </div>
                                 <span style="font-size:var(--fs-sm); color:#8b8b95; white-space:nowrap;">背景画像</span>
@@ -615,7 +618,7 @@ App.Design = {
                     const REVEAL_LAYOUT_OPTS = [{ v: 'center', t: '中央' }, { v: 'top', t: '上側' }, { v: 'bottom', t: '下側' }, { v: 'left', t: '左側' }, { v: 'right', t: '右側' }];
                     return `
                         ${selectionHeader(sel)}
-                        <div style="display:flex; gap:6px; margin-bottom:8px;">
+                        <div style="display:flex; gap:var(--ds-g, 6px); margin-bottom:var(--ds-mb, 8px);">
                             ${colorSwatch('正解枠', 'revealBorderColor')}
                             ${colorSwatch('正解背景', 'revealBgColor')}
                             ${isSortType ? '' : miniSelect('正解の位置', 'revealLayout', REVEAL_LAYOUT_OPTS)}
@@ -626,7 +629,7 @@ App.Design = {
                 return `
                     ${selectionHeader('question')}
                     ${qTitleJump()}
-                    <div style="display:flex; gap:6px;">
+                    <div style="display:flex; gap:var(--ds-g, 6px);">
                         ${colorSwatch('問題枠', 'qBorderColor')}
                         ${colorSwatch('問題背景', 'qBgColor')}
                         ${miniSelect('枠の大きさ', 'qBoxSize', BOX_SIZE_OPTS)}
@@ -634,7 +637,7 @@ App.Design = {
                             .concat(((window.App.Creator && window.App.Creator.currentType) || '').startsWith('free') ? [{ v: 'center', t: '中央' }] : []))}
                     </div>
                     ${window.App.QuestionImage && window.App.QuestionImage.supports() ? `
-                    <div style="display:flex; gap:6px; margin-top:8px;">
+                    <div style="display:flex; gap:var(--ds-g, 6px); margin-top:var(--ds-mt, 8px);">
                         ${miniSelect('画像の置き方', 'qImgLayout', [{ v: '', t: '文字の上' }, { v: 'side', t: '文字の横' }])}
                     </div>
                         <label class="ds-flag"><input type="checkbox" data-design-flag="playerImages" ${design.playerImages === 'off' ? '' : 'checked'}><span>解答者画面にも画像</span></label>` : ''}
@@ -665,7 +668,7 @@ App.Design = {
         const slide = (window.App.Creator && window.App.Creator.previewSlide) || 'question';
         const slideHeader = () => ''; // 前は「編集中 ○○画面」の札。場面の切り替えで分かるのでやめた（2026-12-29 持ち主）
         const bgImageCheck = (key, checked) => `
-            <label style="display:flex; align-items:center; gap:6px; margin-top:8px; color:#c9c9cf; font-size:var(--fs-sm); cursor:pointer;">
+            <label style="display:flex; align-items:center; gap:var(--ds-g, 6px); margin-top:var(--ds-mt, 8px); color:var(--ds-flag-c, #c9c9cf); font-size:var(--fs-sm); cursor:pointer;">
                 <input type="checkbox" data-check-key="${key}" ${checked ? 'checked' : ''} style="accent-color:#c9a24a; cursor:pointer;">共通の背景の画像を使う
             </label>
         `;
@@ -689,14 +692,14 @@ App.Design = {
                     width:100%; height:${CONTROL_HEIGHT}; min-height:${CONTROL_HEIGHT}; padding:0 8px; margin:0 0 8px; background:#1b1b20; border:1px solid #3a3a42;
                     border-radius:6px; color:#fff; box-sizing:border-box;
                 ">
-                <div style="display:flex; gap:6px; align-items:center;">
+                <div style="display:flex; gap:var(--ds-g, 6px); align-items:center;">
                     ${colorSwatch('文字色', 'bridgeTextColor')}
                     ${miniSelect('サイズ', 'bridgeFontSize', BRIDGE_SIZE_OPTS)}
                 </div>
             `,
             object: () => `
                 ${slideHeader('つなぎ画面')}
-                <div style="display:flex; gap:6px;">
+                <div style="display:flex; gap:var(--ds-g, 6px);">
                     ${colorSwatch('背景色', 'bridgeBgColor')}
                 </div>
                 ${bgImageCheck('bridgeUseBgImage', !!design.bridgeUseBgImage)}
@@ -713,7 +716,7 @@ App.Design = {
                     <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px;">
                         ${BV.STYLES.map(st => `
                             <button type="button" data-bridge-style="${st.id}" style="padding:10px 4px; border-radius:8px; cursor:pointer; font-size:var(--fs-sm); font-weight:400;
-                                background:${cur === st.id ? 'var(--ds-on-bg, rgba(201, 162, 74,0.16))' : '#1b1b20'}; border:none; color:${cur === st.id ? 'var(--ds-on-c, #c9a24a)' : '#e5e5e8'};">${st.name}</button>
+                                background:${cur === st.id ? 'var(--ds-on-bg, rgba(201, 162, 74,0.16))' : 'var(--ds-chip-bg, #1b1b20)'}; border:none; color:${cur === st.id ? 'var(--ds-on-c, #c9a24a)' : '#e5e5e8'};">${st.name}</button>
                         `).join('')}
                     </div>
 `;
@@ -722,7 +725,7 @@ App.Design = {
         const resultBody = {
             text: () => `
                 ${slideHeader('結果発表')}
-                <div style="display:flex; gap:6px; align-items:center;">
+                <div style="display:flex; gap:var(--ds-g, 6px); align-items:center;">
                     ${colorSwatch('見出しの色', 'resultLabelColor')}
                     ${colorSwatch('正解者の色', 'resultNameColor')}
                     ${miniSelect('正解者のサイズ', 'resultNameSize', RESULT_SIZE_OPTS)}
@@ -730,7 +733,7 @@ App.Design = {
             `,
             object: () => `
                 ${slideHeader('結果発表')}
-                <div style="display:flex; gap:6px;">
+                <div style="display:flex; gap:var(--ds-g, 6px);">
                     ${colorSwatch('背景色', 'resultBgColor')}
                 </div>
                 ${bgImageCheck('resultUseBgImage', design.resultUseBgImage !== false)}
@@ -751,7 +754,7 @@ App.Design = {
                     width:100%; height:${CONTROL_HEIGHT}; min-height:${CONTROL_HEIGHT}; padding:0 8px; margin:0 0 8px; background:#1b1b20; border:1px solid #3a3a42;
                     border-radius:6px; color:#fff; box-sizing:border-box;
                 ">
-                <div style="display:flex; gap:6px; align-items:center;">
+                <div style="display:flex; gap:var(--ds-g, 6px); align-items:center;">
                     ${colorSwatch('文字色', 'titleColor')}
                     ${miniSelect('サイズ', 'titleFontSize', TITLE_SIZE_OPTS)}
                     ${miniSelect('左右', 'titleAlign', [{ v: '', t: '中央' }, { v: 'left', t: '左寄せ' }, { v: 'right', t: '右寄せ' }])}
@@ -760,7 +763,7 @@ App.Design = {
             `,
             object: () => `
                 ${slideHeader('タイトル画面')}
-                <div style="display:flex; gap:6px;">
+                <div style="display:flex; gap:var(--ds-g, 6px);">
                     ${colorSwatch('背景色', 'titleBgColor')}
                 </div>
                 ${bgImageCheck('titleUseBgImage', !!design.titleUseBgImage)}
@@ -815,9 +818,9 @@ App.Design = {
                 <button type="button" data-palette="${i}" aria-label="${p.name}" aria-pressed="${palIdx === i}" style="width:56px; height:32px; padding:0; border:none; border-radius:6px; overflow:hidden; display:flex; cursor:pointer;
                     outline:2px solid ${palIdx === i ? '#c9a24a' : 'transparent'}; outline-offset:2px;"><span style="flex:2; background:${p.bg};"></span><span style="flex:1; background:${p.accent};"></span></button>`).join('') : '';
             // 段の見出し
-            const head = (t) => `<div style="margin:14px 0 6px; color:#8b8b95; font-size:var(--fs-sm); font-weight:400;">${t}</div>`;
-            const chipBase = 'min-width:0; padding:8px 4px; border-radius:6px; cursor:pointer; text-align:center; box-sizing:border-box;';
-            const chip = (on) => `${chipBase} background:${on ? 'var(--ds-on-bg, rgba(201, 162, 74,0.16))' : '#1b1b20'}; border:none; color:${on ? 'var(--ds-on-c, #c9a24a)' : '#e5e5e8'};`;
+            const head = (t) => pcRows ? `<div class="ds-h">${t}</div>` : `<div style="margin:14px 0 6px; color:#8b8b95; font-size:var(--fs-sm); font-weight:400;">${t}</div>`;
+            const chipBase = 'min-width:0; padding:var(--ds-chip-p, 8px 4px); border-radius:6px; cursor:pointer; text-align:center; box-sizing:border-box;';
+            const chip = (on) => `${chipBase} background:${on ? 'var(--ds-on-bg, rgba(201, 162, 74,0.16))' : 'var(--ds-chip-bg, #1b1b20)'}; border:none; color:${on ? 'var(--ds-on-c, #c9a24a)' : '#e5e5e8'};`;
             // 書体 — 名前をその書体で見せる
             const curFont = design.fontFamily || '';
             const fontChips = Object.entries(Themes.FONTS).map(([k, f]) => {
@@ -834,7 +837,7 @@ App.Design = {
                     <span style="display:block; margin-top:4px; font-size:var(--fs-sm); color:${curFx === k ? 'var(--ds-on-c, #c9a24a)' : '#8b8b95'};">${f.name}</span>
                 </button>`;
             }).join('');
-            const flag = (k, label) => `<label style="display:flex; align-items:center; gap:6px; color:#e5e5e8; font-size:var(--fs-sm); cursor:pointer;">
+            const flag = (k, label) => `<label style="display:flex; align-items:center; gap:var(--ds-g, 6px); color:var(--ds-flag-c, #e5e5e8); font-size:var(--fs-sm); cursor:pointer;">
                 <input type="checkbox" data-design-flag="${k}" ${design[k] !== 'off' ? 'checked' : ''} style="width:auto; margin:0; accent-color:#c9a24a;">${label}</label>`;
             const FX_STROKE = [{ v: '', t: 'テーマ標準' }, { v: 'none', t: 'なし' }, { v: 'thin', t: '細い' }, { v: 'thick', t: '太い' }];
             const FX_SHADOW = [{ v: '', t: 'テーマ標準' }, { v: 'none', t: 'なし' }, { v: 'drop', t: 'ふんわり' }, { v: 'offset', t: 'ずらし' }, { v: 'glow', t: '光る' }, { v: 'solid', t: '立体' }];
@@ -847,21 +850,21 @@ App.Design = {
                 <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(110px, 1fr)); gap:14px 10px;">
                     ${Themes.list.filter(t => !t.group && !t.hidden).map(card).join('')}
                 </div>
-                ${palettes ? `${head('色の組')}<div style="display:flex; gap:10px; flex-wrap:wrap;">${palettes}</div>` : ''}
+                ${palettes ? `${head('色の組')}<div style="display:flex; gap:var(--ds-g, 10px); flex-wrap:wrap;">${palettes}</div>` : ''}
                 ${head('着せ替え')}
                 <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(110px, 1fr)); gap:14px 10px;">
                     ${Themes.list.filter(t => t.group === 'dress').map(card).join('')}
                 </div>
                 
                 ${head('ロゴ・飾り')}
-                ${(() => {
+                ${face((() => {
                     const POS = [{ v: 'tl', t: '左上' }, { v: 'tr', t: '右上' }, { v: 'bl', t: '左下' }, { v: 'br', t: '右下' }];
                     const posChips = (key, def) => POS.map(o => `<button type="button" data-decor="${key}" data-val="${o.v}" style="${chip((design[key] || def) === o.v)} padding:6px 2px; font-size:var(--fs-sm);">${o.t}</button>`).join('');
                     const logo = design.logoImage || '';
                     const hasLogo = /^(data:|http)/.test(logo);
                     return `
                     <div class="ds-decor">
-                        <div style="display:flex; gap:8px; align-items:center;">
+                        <div style="display:flex; gap:var(--ds-g, 8px); align-items:center;">
                             <button type="button" data-logo-pick style="flex:0 0 72px; height:48px; border-radius:8px; cursor:pointer; border:none; background:${hasLogo ? `var(--qc-s2, #222228) center/contain no-repeat url(${logo})` : 'var(--qc-s2, #222228)'}; color:#c9c9cf; font-size:var(--fs-sm); white-space:nowrap;">${hasLogo ? '' : 'ロゴ画像'}</button>
                             ${hasLogo ? '<button type="button" data-logo-clear style="flex:0 0 auto; height:48px; padding:0 10px; border:none; border-radius:8px; background:none; color:var(--qc-bad, #ff8888); cursor:pointer; font-size:var(--fs-sm);">削除</button>' : ''}
                             <input type="file" accept="image/*" data-logo-input style="display:none;">
@@ -871,48 +874,48 @@ App.Design = {
                         <input type="text" data-decor-text value="${String(design.cornerText || '').replace(/"/g, '&quot;')}" placeholder="すみに出す文字" style="width:100%; box-sizing:border-box; margin:10px 0 0; padding:8px 10px; background:#1b1b20; border:1px solid #3a3a42; border-radius:8px; color:#fff; font-size:var(--fs-sm);">
                         ${design.cornerText ? `<div style="display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:4px; margin-top:6px;">${posChips('cornerPos', 'tl')}</div>` : ''}
                     </div>`;
-                })()}
+                })())}
                 ${head('解答者画面')}
-                ${flag('playerTheme', '解答者画面にもテーマ色')}`,
+                ${face(flag('playerTheme', '解答者画面にもテーマ色'))}`,
                 fonts: `
                     ${head('書体')}
                     <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px;">${fontChips}</div>`,
                 colors: `
                     ${head('色')}
-                    <div style="display:flex; gap:6px; align-items:flex-start; flex-wrap:wrap;">
+                    ${face(`<div style="display:flex; gap:var(--ds-g, 6px); align-items:flex-start; flex-wrap:wrap;">
                         ${colorSwatch('アクセント', 'accentColor')}${colorSwatch('共通の背景', 'mainBgColor')}${colorSwatch('正解の色', 'revealBgColor')}${colorSwatch('不正解の色', 'wrongColor')}
-                    </div>`,
+                    </div>`)}`,
                 fx: `
                     ${head('文字の飾り')}
                     <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px;">${fxChips}</div>
-                    <div style="display:flex; gap:6px; align-items:flex-start;">
+                    <div style="display:flex; gap:var(--ds-g, 6px); align-items:flex-start;">
                         ${miniSelect('縁の太さ', 'tfx_stroke', FX_STROKE)}${fxSwatch('縁の色', 'tfx_strokeColor', eff.strokeColor)}
                     </div>
-                    <div style="display:flex; gap:6px; align-items:flex-start; margin-top:8px;">
+                    <div style="display:flex; gap:var(--ds-g, 6px); align-items:flex-start; margin-top:var(--ds-mt, 8px);">
                         ${miniSelect('影', 'tfx_shadow', FX_SHADOW)}${fxSwatch('影の色', 'tfx_shadowColor', eff.shadowColor)}${fxSwatch('文字の色', 'tfx_fill', eff.fill)}
                     </div>
-                    <div style="display:flex; gap:14px; flex-wrap:wrap; margin-top:10px;">
+                    <div style="display:flex; gap:var(--ds-g, 14px); flex-wrap:wrap; margin-top:var(--ds-mt, 10px);">
                         ${flag('tfxQ', '問題文')}${flag('tfxC', '選択肢・パネル')}${flag('tfxB', '第◯問')}
                     </div>`,
                 panelColors: `
                     ${isPanel ? `${head('パネルの色')}
-                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    ${face(`<div style="display:flex; gap:var(--ds-g, 6px); flex-wrap:wrap;">
                         ${colorSwatch('パネル', 'pbBg')}${colorSwatch('数字', 'pbText')}${!design.stage || design.stage === 'plain' ? colorSwatch('枠', 'pbBorder') : ''}
                     </div>
-                    <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;">
+                    <div style="display:flex; gap:var(--ds-g, 6px); flex-wrap:wrap; margin-top:var(--ds-mt, 8px);">
                         ${colorSwatch('正解した時', 'pbOk')}${colorSwatch('その文字', 'pbOkText')}${colorSwatch('取られた後', 'pbDone')}
-                    </div>` : ''}`,
+                    </div>`)}` : ''}`,
                 skin: `
-                    ${window.App.ChoiceSkin ? window.App.ChoiceSkin.panelHtml(design) : ''}
+                    ${window.App.ChoiceSkin ? window.App.ChoiceSkin.panelHtml(design, pcRows ? dsRow : null) : ''}
                     ${(() => {
                         // 問題の枠と解答の枠の割合
                         const r = Number(design.splitRatio) || 0;
                         return `
-                            <div style="margin:14px 0 6px; color:#8b8b95; font-size:var(--fs-sm); font-weight:400; display:flex; justify-content:space-between;">
+                            <div class="ds-split-h">
                                 <span>問題枠・解答枠の大きさ</span>
                                 <span id="split-ratio-val" style="color:#e5e5e8;">${r ? `問題 ${r}％` : '自動'}</span>
                             </div>
-                            <div style="display:flex; gap:8px; align-items:center;">
+                            <div style="display:flex; gap:var(--ds-g, 8px); align-items:center;">
                                 <input type="range" id="split-ratio-range" min="15" max="80" step="1" value="${r || 40}" style="flex:1; height:auto !important; min-height:0 !important; margin:0; accent-color:#c9a24a;">
                                 <div class="ds-seg"><button type="button" id="split-ratio-auto" class="${r ? '' : 'on'}" aria-pressed="${!r}">自動</button></div>
                             </div>`;
@@ -937,12 +940,16 @@ App.Design = {
         const TV = window.App.TimerView;
         // 演出 — 番組の流れの場面ごとに、動きを選ぶ（2026-12-22 テーマの見直し）
         //   強さ（fxLevel）は全部の動きの大きさ・速さにかかる（theme_presets.js setTvVars の --fx-k）
-        const fxHead = (t) => `<div style="margin:16px 0 6px; color:#8b8b95; font-size:var(--fs-sm); font-weight:400;">${t}</div>`;
+        const fxHead = (t) => pcRows ? `<div class="ds-h">${t}</div>` : `<div style="margin:16px 0 6px; color:#8b8b95; font-size:var(--fs-sm); font-weight:400;">${t}</div>`;
         const fxChips = (key, opts, cur, cols) => `
             <div style="display:grid; grid-template-columns:repeat(${cols || 3}, minmax(0, 1fr)); gap:6px;">
-                ${opts.map(o => `<button type="button" data-fx-key="${key}" data-fx-val="${o.v}" aria-pressed="${cur === o.v}" style="padding:9px 4px; border-radius:8px; cursor:pointer; font-size:var(--fs-sm); font-weight:400; border:none;
-                    background:${cur === o.v ? 'var(--ds-on-bg, rgba(201, 162, 74,0.16))' : '#1b1b20'}; color:${cur === o.v ? 'var(--ds-on-c, #c9a24a)' : '#e5e5e8'};">${o.t}</button>`).join('')}
+                ${opts.map(o => `<button type="button" data-fx-key="${key}" data-fx-val="${o.v}" aria-pressed="${cur === o.v}" style="padding:var(--ds-chip-p, 9px 4px); border-radius:8px; cursor:pointer; font-size:var(--fs-sm); font-weight:400; border:none;
+                    background:${cur === o.v ? 'var(--ds-on-bg, rgba(201, 162, 74,0.16))' : 'var(--ds-chip-bg, #1b1b20)'}; color:${cur === o.v ? 'var(--ds-on-c, #c9a24a)' : '#e5e5e8'};">${o.t}</button>`).join('')}
             </div>`;
+        // PC: 3つまでの選択は「名前を左・切り替えを右」の1行に。4つからは名前の下に並べる
+        const fxRow = (label, key, opts, cur, cols) => pcRows && opts.length <= 3 && segFits(opts)
+            ? dsRow(label, `<div class="ds-seg" role="radiogroup" aria-label="${label}">${opts.map(o => `<button type="button" role="radio" aria-checked="${cur === o.v}" class="${cur === o.v ? 'on' : ''}" data-fx-key="${key}" data-fx-val="${o.v}" aria-pressed="${cur === o.v}">${o.t}</button>`).join('')}</div>`)
+            : `${fxHead(label)}${fxChips(key, opts, cur, cols)}`;
         const timerBody = () => {
             const CS = window.App.ChoiceSkin, BV = window.App.BridgeView;
             const FX = CS && CS.FX;
@@ -954,37 +961,36 @@ App.Design = {
                 if (design.timerWarnSec === undefined || design.timerWarnSec === '') design.timerWarnSec = '5';
                 const chk = (key, label, def) => {
                     const on = design[key] === undefined ? def : !!design[key];
-                    return `<label style="display:flex; align-items:center; gap:6px; color:#c9c9cf; font-size:var(--fs-sm); cursor:pointer;">
+                    return `<label style="display:flex; align-items:center; gap:var(--ds-g, 6px); color:var(--ds-flag-c, #c9c9cf); font-size:var(--fs-sm); cursor:pointer;">
                         <input type="checkbox" data-timer-chk="${key}" ${on ? 'checked' : ''} style="width:auto; height:auto; min-height:0; margin:0; accent-color:#c9a24a;">${label}</label>`;
                 };
                 timer = `
                     ${fxHead('残りわずか')}
                     <div id="design-timer-demo"></div>
                     <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px; margin-bottom:8px;">
-                        ${TV.STYLES.map(st => `<button type="button" data-timer-style="${st.id}" aria-pressed="${cur === st.id}" style="padding:9px 4px; border-radius:8px; cursor:pointer; font-size:var(--fs-sm); font-weight:400; border:none;
-                            background:${cur === st.id ? 'var(--ds-on-bg, rgba(201, 162, 74,0.16))' : '#1b1b20'}; color:${cur === st.id ? 'var(--ds-on-c, #c9a24a)' : '#e5e5e8'};">${st.name}</button>`).join('')}
+                        ${TV.STYLES.map(st => `<button type="button" data-timer-style="${st.id}" aria-pressed="${cur === st.id}" style="padding:var(--ds-chip-p, 9px 4px); border-radius:8px; cursor:pointer; font-size:var(--fs-sm); font-weight:400; border:none;
+                            background:${cur === st.id ? 'var(--ds-on-bg, rgba(201, 162, 74,0.16))' : 'var(--ds-chip-bg, #1b1b20)'}; color:${cur === st.id ? 'var(--ds-on-c, #c9a24a)' : '#e5e5e8'};">${st.name}</button>`).join('')}
                     </div>
-                    <div style="display:flex; align-items:center; gap:6px; margin-bottom:8px;">
+                    <div style="display:flex; align-items:center; gap:var(--ds-g, 6px); margin-bottom:var(--ds-mb, 8px);">
                         ${miniSelect('始める時間', 'timerWarnSec', [3, 5, 10, 15].map(n => ({ v: String(n), t: `残り${n}秒から` })))}
                     </div>
-                    <div style="display:flex; flex-direction:column; gap:6px;">
+                    <div style="display:flex; flex-direction:column; gap:var(--ds-g, 6px);">
                         ${chk('timerWarnBlink', '点滅', true)}
                         ${chk('timerWarnEdge', '画面のふちを赤く', false)}
                     </div>`;
             } else if (TV) {
-                timer = `
+                timer = pcRows ? dsRow('残りわずか', `<button type="button" class="ds-pick is-none" data-goto-rules-time><span>制限時間なし</span>${chev}</button>`) : `
                     ${fxHead('残りわずか')}
                     <button type="button" data-goto-rules-time style="display:block; width:100%; padding:10px; border-radius:8px; background:#1b1b20; border:none; color:#e5e5e8; font-size:var(--fs-sm); font-weight:400; cursor:pointer;">制限時間なし</button>`;
             }
-            return `
-                ${fxHead('強さ')}
-                ${fxChips('fxLevel', [{ v: 'soft', t: '控えめ' }, { v: 'normal', t: '標準' }, { v: 'big', t: '派手' }], lv)}
-                ${BV ? `${fxHead('第○問')}${fxChips('bridgeStyle', BV.STYLES.map(st => ({ v: st.id, t: st.name })), design.bridgeStyle || 'plain')}` : ''}
+            return `${face(`
+                ${fxRow('強さ', 'fxLevel', [{ v: 'soft', t: '控えめ' }, { v: 'normal', t: '標準' }, { v: 'big', t: '派手' }], lv)}
+                ${BV ? `${fxHead('第○問')}${fxChips('bridgeStyle', BV.STYLES.map(st => ({ v: st.id, t: st.name })), design.bridgeStyle || 'plain', pcRows ? 2 : 3)}` : ''}
                 ${FX ? `
                     ${fxHead('問題が出る')}${fxChips('fxIn', FX.fxIn, CS.fxOf(design, 'fxIn'), 2)}
                     ${fxHead('正解')}${fxChips('fxReveal', FX.fxReveal, CS.fxOf(design, 'fxReveal'), 2)}
-                    ${fxHead('不正解')}${fxChips('fxWrong', FX.fxWrong, CS.fxOf(design, 'fxWrong'))}` : ''}
-                ${timer}
+                    ${fxRow('不正解', 'fxWrong', FX.fxWrong, CS.fxOf(design, 'fxWrong'))}` : ''}
+                ${timer}`)}
                 ${liveSection()}
             `;
         };
@@ -993,32 +999,32 @@ App.Design = {
         const liveSection = () => {
             const RE = window.App.RuleEngine;
             const ctx = (window.App.Config && window.App.Config._ruleContext) ? window.App.Config._ruleContext(window.App.Data.currentConfig || {}) : { mode: 'normal', autoJudge: true };
-            const head = `<div style="margin:14px 0 6px; padding-top:10px; border-top:1px solid #2a2a30; color:#e5e5e8; font-size:var(--fs-sm); font-weight:400;">解答の進み具合（モニター）</div>`;
+            const head = pcRows ? '<div class="ds-h">解答の進み具合（モニター）</div>' : `<div style="margin:14px 0 6px; padding-top:10px; border-top:1px solid #2a2a30; color:#e5e5e8; font-size:var(--fs-sm); font-weight:400;">解答の進み具合（モニター）</div>`;
             if (ctx.mode !== 'normal') {
                 return ''; // 1人ずつ判定する形式には設定が無い
             }
             if (!design.liveAnswerView) design.liveAnswerView = 'none';
             if (!design.speedReveal) design.speedReveal = 'none';
             const speedOk = RE ? RE.can('tieBreakTime', ctx).ok : true; // 解答時間が測れる形式
-            return head + `
-                <div style="display:flex; gap:6px; margin-bottom:6px;">
+            return head + face(`
+                <div style="display:flex; gap:var(--ds-g, 6px); margin-bottom:var(--ds-mb, 6px);">
                     ${miniSelect('答えている間', 'liveAnswerView', [
                         { v: 'none', t: '表示なし' },
                         { v: 'count', t: '解答人数のみ' },
                         { v: 'names', t: '答えた順に名前とタイム' },
                     ])}
                 </div>
-                ${speedOk ? `<div style="display:flex; gap:6px;">
+                ${speedOk ? `<div style="display:flex; gap:var(--ds-g, 6px);">
                     ${miniSelect('正解表示後', 'speedReveal', [
                         { v: 'none', t: '表示なし' },
                         { v: 'top', t: '正解者 早い順10人' },
                         { v: 'countup', t: '下位から順に発表' },
                     ])}
-                </div>` : ''}`;
+                </div>` : ''}`);
         };
         if (!activeBody.timer) activeBody.timer = timerBody;
         // 正解表示 — 判定演出・正解の出し方・併せて表示（reveal.js）
-        if (slide !== 'bridge' && slide !== 'result' && slide !== 'title' && window.App.Reveal && window.App.Reveal.renderDesign) activeBody.reveal = () => '<div id="ds-reveal"></div>';
+        if (slide !== 'bridge' && slide !== 'result' && slide !== 'title' && window.App.Reveal && window.App.Reveal.renderDesign) activeBody.reveal = () => '<div id="ds-reveal" class="ds-card"></div>';
 
         // スマホのセット設定では「見た目」と「音・演出」を別の行から開く（_tabsMode）
         const allTabs = [
@@ -1103,7 +1109,7 @@ App.Design = {
             body.querySelector('[data-goto-rules-time]')?.addEventListener('click', () => {
                 const C = window.App.Creator, M = window.App.CreatorMobile;
                 if (!C) return;
-                C.rulesSubTab = 'main'; // 時間は1画面にある
+                C.rulesSubTab = 'time'; // PCは「時間」の見出しを開けて、そこまで動かす
                 if (M && M.isMobile()) M.openSheet('rules', 'time');
                 else C.toggleInlinePanel('rules');
             });
@@ -1299,17 +1305,19 @@ App.Design = {
                     let h = '';
                     try { h = bodyHtml[tab](); } finally { secSel = null; }
                     if (!h.trim()) return ''; // この場面に中身が無い見出しは出さない
-                    return `<section class="ds-sec"><div class="ds-sec-h">${t}</div>${h}</section>`;
+                    return `<section class="ds-sec"><div class="ds-sec-h">${t}</div>${face(h)}</section>`;
                 }).join('') + (() => {
                     // 前はテーマの「詳細設定 ▸」の中 — 書体・飾りは文字に、選択肢の形・並び・問題文の見せ方は枠・背景に
                     const P = lookParts();
                     if (!P) return '';
-                    if (tab === 'text') return `<section class="ds-sec ds-sec-look"><div class="ds-sec-h">書体・飾り</div>${P.fonts}${P.fx}</section>`;
-                    return `<section class="ds-sec ds-sec-look"><div class="ds-sec-h">形・並び</div>${P.skin}</section>`;
+                    if (tab === 'text') return `<section class="ds-sec ds-sec-look"><div class="ds-sec-h">書体・飾り</div>${face(P.fonts + P.fx)}</section>`;
+                    return `<section class="ds-sec ds-sec-look"><div class="ds-sec-h">形・並び</div>${face(P.skin)}</section>`;
                 })();
             } else {
-                body.innerHTML = activeBody[tab]();
+                const h = activeBody[tab]();
+                body.innerHTML = pcAcc && activeBody !== bodyHtml && ['text', 'object', 'timer'].includes(tab) ? face(h) : h; // タイトル・第○問・結果の場面も1枚の面に
             }
+            if (pcAcc && tab === 'sound') this._soundCards(body.querySelector('.snd-list'));
             wireBody(body);
             // PC: 開いている見出しの真下に中身（縦に開く形）
             if (pcAcc) {
@@ -1348,6 +1356,17 @@ App.Design = {
             };
         });
         renderBody();
+    },
+
+    // PC のサウンド: 場面のまとまりごとに薄い面へ（スマホは行ごとの地のまま）
+    _soundCards: function (list) {
+        if (!list) return;
+        let c = null;
+        [...list.children].forEach(x => {
+            if (x.matches('.snd-group')) { c = null; return; }
+            if (!c) { c = document.createElement('div'); c.className = 'ds-card'; x.before(c); }
+            c.appendChild(x);
+        });
     },
 
     // カラーパレットピッカー — a tile-grid accordion (6 curated palettes)

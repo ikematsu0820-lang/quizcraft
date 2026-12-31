@@ -5263,6 +5263,7 @@ body:has(> #unified-toggle-container:not([style*="none"])) #viewer-content {
 .ds-qbg-pick.has { border: 1px solid #c9a24a; }
 .ds-qbg-clear { flex: 0 0 28px; height: 32px; padding: 0; margin: 0; border: 1px dashed #ff8888; border-radius: 6px; background: none; color: #ff8888; cursor: pointer; }
 #cm-sheet-body .ds-qbg-pick, #cm-sheet-body .ds-qbg-clear { height: 42px; }
+.ds-split-h { display: flex; justify-content: space-between; margin: 14px 0 6px; color: #8b8b95; font-size: var(--fs-sm); font-weight: 400; }
 .ds-flag { display: flex; align-items: center; gap: 6px; margin-top: 8px; color: #c9c9cf; font-size: 0.7rem; cursor: pointer; }
 
 /* ---------- 形式選択: 問題の形式／ゲーム の見出し ---------- */

@@ -31,7 +31,7 @@ const ZERO = process.env.CASE === 'zero'; // ドボン「0点」だけ流す
     await p.evaluate(() => { const s = document.getElementById('cd-end'); s.value = 'all'; s.dispatchEvent(new Event('change')); }); await p.waitForTimeout(300);
     console.log('dobon2', await rules(p));
     await p.screenshot({ path: `${OUT}/card-rules-dobon.png`, fullPage: true });
-    console.log('dconf', await p.evaluate(() => { const c = window.App.Data.currentConfig; return [c.mode, c.cdHit, c.cdEnd, window.App.RuleEngine.describe(c, window.App.Creator.effectiveQuestionsForRestrictions())].join(' / '); }));
+    console.log('dconf', await p.evaluate(() => { const c = window.App.Data.currentConfig; return [c.mode, c.cdHit, c.cdEnd, JSON.stringify(window.App.RuleCard.build(c, window.App.Creator.effectiveQuestionsForRestrictions()))].join(' / '); }));
     await click(p, '閉じる'); await p.waitForTimeout(300);
     await click(p, '問題作成'); await p.waitForTimeout(600);
     await FP.swap(p, 'sum');
