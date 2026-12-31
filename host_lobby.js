@@ -44,18 +44,15 @@ App.HostLobby = {
 
     // 「モニター」の行の右: つないだ番号（まだなら「番号でつなぐ」）
     renderMon: function () {
-        const v = document.querySelector('#host-lobby .hl-mon-v');
-        if (!v) return;
-        const n = window.App.MonitorPair ? window.App.MonitorPair.links()[0] : null;
-        // 閉じているモニターは「未接続」（前は番号だけ出て、つながって見えた 2026-12-31）
-        const paint = (on) => {
+        const room = App.State.currentRoomId;
+        if (!document.querySelector('#host-lobby .hl-mon-v') || !window.App.MonitorPair || !room) return;
+        // この部屋を映しているモニターがあるか。番号は出さない（前につないだ番号が、今の番号に見えた 2027-01-01 持ち主）
+        window.App.MonitorPair.watch(room, (on) => {
             const el = document.querySelector('#host-lobby .hl-mon-v');
             if (!el) return;
-            el.textContent = !n ? '番号でつなぐ' : on === false ? `${n} 未接続` : n;
-            el.classList.toggle('on', !!n && on === true);
-        };
-        if (n) window.App.MonitorPair.watch(n, paint);
-        else { if (window.App.MonitorPair) window.App.MonitorPair.unwatch(); paint(false); }
+            el.textContent = on ? '接続中' : '未接続';
+            el.classList.toggle('on', on);
+        });
     },
 
     // 状態に合わせて出し入れ（setStep などのあとに呼ばれる）
