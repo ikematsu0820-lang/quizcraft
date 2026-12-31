@@ -60,8 +60,9 @@ const SAMPLE = /選択肢[A-Z]|項目[A-Z]|候補[A-Z]|ヒント\d|カード\d|�
     await p.evaluate((t) => { App.State.currentShowId = 'S'; App.Ui.showView(App.Ui.views.selectType); document.querySelector(`#select-type-view .type-select-card[data-type="${t}"]`).click(); }, t); await p.waitForTimeout(900);
     await p.evaluate(() => document.querySelector('#ps-overlay .ps-go')?.click()); await p.waitForTimeout(400);
     await same(p, '書く前', t);
-    const n0 = (await rows(p)).length;
-    await put(p, 1, 'にばんめ'); await same(p, '2つ目だけ書いた', t);
+    const n0 = (await rows(p)).length, sz = () => p.evaluate(() => ['rows', 'cols'].map(k => (document.getElementById('ig-' + k) || {}).value).join('×')), sz0 = await sz();
+    await put(p, 1, 'にばんめ'); await p.waitForTimeout(300);
+    if (await sz() !== sz0) ng(t, `1つ書いたら縦×横が ${sz0} → ${await sz()}`); // 絵と同じ数え方 await same(p, '2つ目だけ書いた', t);
     if (t === 'choice') await p.screenshot({ path: `${OUT}/sample-rows.png` });
     await p.evaluate(() => document.querySelector('#choice-add-btn, #creator-form-container [id$="-add-btn"]').click()); await p.waitForTimeout(200);
     if ((await rows(p)).length !== n0 + 1) ng(t, '欄が増えない'); await same(p, '足した', t);
