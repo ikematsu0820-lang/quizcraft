@@ -12,7 +12,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   const open = async () => {
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }); // スマホは、司会者とモニターが同じページで動く
     await ctx.addInitScript({ path: path.resolve(__dirname, '../fakefb.js') });
-    await ctx.addInitScript(() => { window.qrcode = () => ({ addData() { }, make() { }, createSvgTag: () => '<svg viewBox="0 0 9 9"></svg>' }); window.open = () => null; });
+    await ctx.addInitScript(() => { window.qrcode = () => ({ addData() { }, make() { }, createSvgTag: () => '<svg viewBox="0 0 9 9"></svg>' }); window.open = () => null; window.__qcSkipJoin = false; });
     await ctx.route(/gstatic|googleapis\.com\/(?!css)|jsdelivr/, r => r.abort());
     const p = await ctx.newPage(); p.on('pageerror', e => console.log('ERR', e.message));
     await p.goto(APP); await p.waitForTimeout(700);
@@ -41,7 +41,9 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     (async () => {
       const p = await open(); await quick(p, 'a'); const r = await seat(p); await p.waitForTimeout(300);
       let v = await mon(p); ok('部屋を開けた時は参加の画面', isJoin(v), v); ok('進行ボタン', await btn(p) === '準備画面を表示', await btn(p));
-      await press(p); const first = v = await mon(p); ok('準備画面', isReady(v, '前半'), v); ok('進行ボタン', await btn(p) === '第1問 開始', await btn(p));
+      const place = () => p.evaluate(() => [...document.querySelectorAll('#host-lobby .hl-join, #host-lobby .hl-players, #host-lobby .hl-row, #console-btn-phase-main')].map(e => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(Math.round).join(); }).join(' '));
+      const at = await place();
+      await press(p); const first = v = await mon(p); ok('進めても待合室は動かない', at === await place(), [at, await place()]); ok('準備画面', isReady(v, '前半'), v); ok('進行ボタン', await btn(p) === '第1問 開始', await btn(p));
       ok('待合室に QR', await p.evaluate(() => !!document.querySelector('#host-lobby .hl-qr svg')));
       await press(p); await press(p); ok('第1問', await p.evaluate(() => App.Studio.currentStepId) === 2);
       await p.evaluate(() => document.getElementById('console-participants-toggle').click());

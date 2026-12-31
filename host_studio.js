@@ -133,7 +133,9 @@ App.Studio = {
         let keepPlayers = false;
 
         this._reusedRoom = null;
-        this._ready = false;
+        // 1問の再生と、待つ画面を見ない試験（dev/fakefb.js）は人を集めない
+        const noJoin = !!(window.__isTrial || window.__qcSkipJoin);
+        this._ready = noJoin;
         if (App.State.reuseRoomId) {
             code = App.State.reuseRoomId;
             keepPlayers = true;
@@ -227,13 +229,14 @@ App.Studio = {
             // 準備画面まで進んだ部屋は、次のセットも準備画面から（部屋に残っている印から読むので、画面を開き直した後・別のタブでも同じ）
             const room = window.db.ref(`rooms/${code}`);
             Promise.all([room.child('status/ready').once('value'), room.child('players').once('value')]).then(([ready, players]) => {
-                this._ready = !!window.__isTrial || this._readyWith(ready.val(), players.val()); // 1問の再生は人を集めない
+                this._ready = noJoin || this._readyWith(ready.val(), players.val());
                 roomData.status.ready = this._ready || null;
                 return room.update(roomData);
             }).then(resetPlayers).then(onRoomReady).catch(onRoomError);
         } else {
             // New room, reset players
             roomData.players = {};
+            roomData.status.ready = this._ready || null;
             window.db.ref(`rooms/${code}`).set(roomData).then(onRoomReady).catch(onRoomError);
         }
     },
