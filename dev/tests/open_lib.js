@@ -1,19 +1,19 @@
 // 試験の共通の開き方: 見本のデータベースで、決まった大きさの画面を1枚開く
 const path = require('path'); const fs = require('fs');
 const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
-const FILE = 'file://' + path.resolve(__dirname, '../../index.html');
-const HTTP = process.env.APP_URL || 'http://127.0.0.1:8765/index.html'; // 画面の中に画面を出す時（リハーサル・再生）
+// いつもサーバーから開く。ファイルから開くと、画面の中の画面（司会者のPCの小さなモニター・リハーサル・再生）が見本のデータベースを借りられず「部屋が見つかりません」になる
+const URL0 = process.env.APP_URL || 'http://127.0.0.1:8765/index.html';
 const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
 const launch = () => chromium.launch(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {});
 const open = async (b, W, H, o = {}) => {
   const phone = !o.desktop && (W < 768 || H < 500);
   const ctx = await b.newContext({ viewport: { width: W, height: H }, isMobile: phone, hasTouch: phone });
   await ctx.addInitScript({ path: path.resolve(__dirname, '../fakefb.js') });
-  await ctx.addInitScript(() => { if (window === window.parent) return; try { window.firebase = window.parent.firebase; window.__fakeDb = window.parent.__fakeDb; } catch (e) { /* ファイルで開いた時の別の画面 */ } });
+  await ctx.addInitScript(() => { if (window === window.parent) return; try { window.firebase = window.parent.firebase; window.__fakeDb = window.parent.__fakeDb; } catch (e) { /* 別の所の画面 */ } });
   await ctx.route(/gstatic|googleapis\.com\/(?!css)|jsdelivr|qc\.test/, r => r.abort());
   const p = await ctx.newPage();
   p.on('pageerror', e => console.log('ERR', e.message));
-  await p.goto(o.http ? HTTP : FILE); await p.waitForTimeout(900);
+  await p.goto(URL0); await p.waitForTimeout(900);
   return p;
 };
 // 司会者の画面を開いて、参加者を入れ、第1問の番号まで進める
