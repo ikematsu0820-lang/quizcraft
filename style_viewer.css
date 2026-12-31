@@ -900,13 +900,12 @@ img.q-photo.rv-img-zoom { transform: scale(3.2); }
 .fl-monitor .fl-bar { height: 1.2cqh; }
 /* 流れる2択: 言葉の下に2つのグループ。正解は、グループごとの列に言葉を並べる */
 .fl-sides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2cqw; width: 70cqw; }
-.fl-sides .fl-side, .fl-col .fl-side { padding: 1.6cqh 1.5cqw; border-radius: 2cqh; color: #fff; font-size: 6cqh; font-weight: 900; line-height: 1.2; text-align: center; text-wrap: balance; overflow-wrap: anywhere; }
+.fl-monitor .fl-side { padding: calc(1.6cqh * var(--fl-k, 1)) 1.5cqw; border-radius: 2cqh; color: #fff; font-size: calc(6cqh * var(--fl-k, 1)); font-weight: 900; line-height: 1.2; text-align: center; text-wrap: balance; overflow-wrap: anywhere; }
 .fl-two .fl-now { min-height: 24cqh; }
 .fl-res { display: flex; flex-direction: column; align-items: center; gap: calc(3cqh * var(--fl-k, 1)); width: 100%; }
 .fl-res .fl-q { font-size: calc(6cqh * var(--fl-k, 1)); margin-bottom: 0; }
 .fl-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3cqw; width: 84cqw; }
 .fl-col { display: flex; flex-direction: column; gap: calc(1.2cqh * var(--fl-k, 1)); min-width: 0; }
-.fl-col .fl-side { font-size: calc(6cqh * var(--fl-k, 1)); padding: calc(1.6cqh * var(--fl-k, 1)) 1.5cqw; }
 .fl-col > span { padding: calc(1.2cqh * var(--fl-k, 1)) 1.5cqw; border-radius: 1.5cqh; background: rgba(255, 255, 255, 0.95); box-shadow: 0 0 0 0.2cqh rgba(0, 0, 0, 0.12); color: #111; font-size: calc(4.6cqh * var(--fl-k, 1)); font-weight: 800; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
 .fl-monitor .fl-wait { font-size: 7cqh; color: #555; }
 .fl-monitor .fl-dots { display: flex; gap: 1.2cqw; }
