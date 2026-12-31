@@ -8,7 +8,7 @@
  *   ルールと見た目は取り込み先のまま（保存する時にセットの見た目を全問にそろえる）。
  *   口頭／手書きは取り込み先に合わせる。
  *   パネル（1対1・ジャンル×点）には、一問一答の形の問題を空いているマスへ（2026-12-31 持ち主。項目の行き先と入れ方は qa_cells.js）。
- *   カウントアップ（1セットで1つの遊び）とルーレット（盤がセットごと）は取り込まない（問題ごと受け渡しできる形式は NAMES にある物だけ）。
+ *   カウントアップ（1セットで1つの遊び）とルーレット（前の盤がセットごと）は取り込まない（問題ごと受け渡しできる形式は NAMES にある物だけ）。
  * =======================================================*/
 
 window.App = window.App || {};
@@ -101,7 +101,7 @@ App.SetMerge = {
         const f = (m && m.format) || '';
         return (window.App.Dashboard && window.App.Dashboard.fmtName) ? window.App.Dashboard.fmtName(f) : f;
     },
-    // 問題ごと受け渡しに使える形式か（ジャンル×点・カウントアップは1セットで1つの遊び、ルーレットは盤がセットごとなので使わない）
+    // 問題ごと受け渡しに使える形式か（ジャンル×点・カウントアップは1セットで1つの遊び、ルーレットは前の盤がセットごとなので使わない）
     usable: function () { return !!this.NAMES[this.currentFamily()]; },
     // 「他セットから追加」を出すか（ジャンル×点にも、一問一答の問題は入れられる）
     canMerge: function () { return this.usable() || this.currentFamily() === 'board'; },
@@ -279,7 +279,7 @@ App.SetMerge = {
             const room = t ? this.targetRoom(t) : null;
             const rows = qs.map((q, i) => {
                 const dup = !!norm(q.q) && have.has(norm(q.q));
-                const ans = Array.isArray(q.c) && q.type === 'choice' && q.correct !== undefined ? (Array.isArray(q.correct) ? q.correct : [q.correct]).map(x => q.c[x]).filter(Boolean).join('／')
+                const ans = q.rp === 'rl' ? (window.App.RankPick ? window.App.RankPick.correctText(q, item.config) : '') : Array.isArray(q.c) && q.type === 'choice' && q.correct !== undefined ? (Array.isArray(q.correct) ? q.correct : [q.correct]).map(x => q.c[x]).filter(Boolean).join('／')
                     : (q.correct !== undefined && typeof q.correct !== 'object' ? q.correct : (Array.isArray(q.c) ? `${q.c.length}項目` : ''));
                 return `<label class="sm-q${dup ? ' sm-dup' : ''}">
                     <input type="checkbox" data-i="${i}" ${dup || t ? '' : 'checked'}><i class="ss-dot">${window.App.Icons ? window.App.Icons.svg('check') : ''}</i>

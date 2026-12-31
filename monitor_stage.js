@@ -23,8 +23,8 @@ App.Samples = {
         return q.multi || q.mode === 'dobon' ? `カード${i + 1}` : `選択肢${abc}`;
     },
     fill: function (q) {
-        const M = App.CreatorMobile, II = App.ItemImage;
-        if (!q || !M.writing()) return q;
+        const II = App.ItemImage;
+        if (!q) return q;
         const out = { ...q, q: q.q || this.Q };
         const rows = II && /^(choice|sort|assoc)/.test(q.type || '') && !q.panel && q.rp !== 'rl' ? II.rows() : []; // ルーレットの候補は盤にある
         if (!rows.length) return out;
@@ -77,7 +77,7 @@ App.MonitorStage = {
         if (solo) rows.forEach(r => { r.pts = 0; });
         rows.forEach(({ p, win, pts = 0 }) => Object.assign(p, {
             // 1人で挑戦は、参加者の行に結果も点も付けない（host_studio.js judgeSolo）。パネルは1問の中で何度も答えるので、結果は付かない（panel_board.js pbJudge）
-            ...(App.Scenes.isPanel(q) || solo ? { lastAnswer: null } : { lastResult: win ? 'win' : 'lose', lastGain: pts > 0 ? pts : null, lastLoss: pts < 0 ? -pts : null }),
+            ...(App.Scenes.isPanel(q) || solo ? { lastAnswer: null } : { lastResult: win ? 'win' : 'lose', ...(rp ? R.gainOf(conf, q, { win, pts }) : { lastGain: pts > 0 ? pts : null, lastLoss: pts < 0 ? -pts : null }) }),
             periodScore: p.periodScore + pts, totalScore: p.totalScore + pts,
         }));
         return { players: out, rows, payout };
@@ -104,12 +104,7 @@ App.MonitorStage = {
     // 正解・外れを交互に
     answersFor: function (q, conf) {
         const t = String((q && q.type) || '');
-        if (q && q.rp === 'rl' && App.Roulette) { // ルーレット: 張った所（'段:まとまり'）。当たりは細かい段と大きい段で1人ずつ
-            const R = App.Roulette, b = R.board(conf || {}), all = [];
-            b.tiers.forEach((tier, k) => tier.groups.forEach(g => all.push(`${k}:${g.name}`)));
-            const hit = all.filter(a => R.isCorrect(conf || {}, q, a)), miss = all.filter(a => !hit.includes(a));
-            return [hit[0], miss[0], hit[hit.length - 1], miss[miss.length - 1]].map(a => a ?? '');
-        }
+        if (q && q.rp === 'rl' && App.Roulette) return [true, false, true, false].map((win, n) => App.Roulette.sample(conf || {}, q, win, n));
         if (t === 'choice') {
             const n = (q.c || []).length || 1;
             const ok = Number(Array.isArray(q.correct) ? q.correct[0] : (q.correctIndex !== undefined ? q.correctIndex : q.correct)) || 0;
@@ -154,8 +149,8 @@ App.MonitorStage = {
 
     // 書いている途中の問題を絵に描く形で。まだ空の欄には見本の字（plain … 書いた物だけ。「再生」で遊ぶ時）
     drawn: function (plain) {
-        const q = App.CreatorMobile.previewQuestion();
-        return plain ? q : App.Samples.fill(q);
+        const M = App.CreatorMobile, q = M.previewQuestion();
+        return plain || !M.writing() ? q : App.Samples.fill(q);
     },
     // 今の作る画面の中身: 一覧の問題と、書いている途中の問題（at … 見る問題の位置）
     source: function (plain) {

@@ -443,8 +443,10 @@ App.PanelBoard = {
         const can = !this.board || this.freshSet(C);
         window.App.FormPick.head(this.formName(), can ? () => this.changeForm(C) : null);
     },
-    // まとめ作成（1行目に問題、次の行から答え）は1対多の書き方なので、1対1だけのセットでは出さない
+    // まとめ作成（1行目に問題、次の行から答え）は1対多の書き方なので、1対1だけのセットでは出さない。
+    // ルーレットは盤の「まとめて貼り付け」で書く（roulette_edit.js）
     noBulk: function () {
+        if (window.App.Creator && window.App.Creator.rankPick === 'rl') return true;
         return this.panelSet() && !this.board && this.formKey() === 'one' && !(window.App.Data.createdQuestions || []).some(q => q && q.panelSay);
     },
     // 1対1 の問題の表。panelFront の無い前のセットは 問題が表＝q・ヒントが表＝a

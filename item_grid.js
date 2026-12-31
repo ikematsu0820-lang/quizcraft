@@ -19,6 +19,7 @@ App.ItemGrid = {
         if (document.getElementById('cg-wrap') || document.getElementById('pb-list') || document.getElementById('pbq-board')) return null;
         const t = (C && C.currentType) || '';
         if (/^choice/.test(t)) return { row: '.choice-row', inp: '.choice-text-input', no: (r, k) => (r.querySelector('.choice-label-text')?.textContent || '').trim() || String(k + 1) };
+        if (t === 'sort' && C.rankPick === 'rl') return null; // ルーレットは自分の盤（roulette_edit.js）
         if (t === 'sort') return { row: '.sort-row', inp: '.row-input', no: (r, k) => String.fromCharCode(65 + k) }; // 下の一覧・浮いた表の盤と同じ A〜D（2026-12-29）
         return null;
     },
@@ -41,9 +42,8 @@ App.ItemGrid = {
     // 今モニターに出る行と列。決めていない盤は host_core.js StageCols・NgCols（モニターと同じ決まり）。auto … 決めていない時の形
     shape: function (auto) {
         const M = window.App.CreatorMobile, C = window.App.Creator;
-        let q0 = M.previewQuestion();
-        // スマホで書く画面に入る前の見本は別の問題なので、書く欄の中身で数える
-        if (M.isMobile() && M.screen !== 'edit') { const f = C._readFormDataForPreview(), n = document.querySelectorAll('#creator-choices-list > *').length; q0 = M.dress({ ...f, c: (f.c || []).length || !n ? f.c : Array(n).fill('') }); }
+        // 空の欄も数えた、絵と同じ問題で。スマホで書く画面に入る前の見本は別の問題なので、書く欄の中身から
+        const q0 = M.writing() ? window.App.MonitorStage.drawn() : window.App.Samples.fill(M.dress(C._readFormDataForPreview()));
         const q = q0 && auto ? { ...q0, design: { ...(q0.design || {}), gridRows: '', gridCols: '' } } : q0;
         const ng = !!q && q.type === 'numgame';
         const n = Math.max(1, ((q && (ng ? q.items : q.c)) || []).length), sz = auto ? { rows: 0, cols: 0 } : this.size();
@@ -64,8 +64,10 @@ App.ItemGrid = {
 
     mount: function (C) {
         document.querySelectorAll('#ig-wrap').forEach(el => el.remove());
-        const k = this.kind(C);
         const box = document.getElementById('creator-form-container');
+        // 競馬は縦×横の代わりに頭数（2026-12-31 持ち主）。モニターの列は頭数から決まる（host_core.js StageCols）
+        if (box && C && C.currentType === 'sort' && C.rankPick === 'bet') { window.App.RankPick.mountHeads(C, box); return; }
+        const k = this.kind(C);
         if (!k || !box) return;
         const wrap = document.createElement('div');
         wrap.id = 'ig-wrap';

@@ -449,6 +449,8 @@ App.Trial = {
             const n = q.c.length;
             if (q.multiCorrect) ans = right ? corr : [Math.floor(Math.random() * n)];
             else { const wrong = [...Array(n).keys()].filter(x => !corr.includes(x)); ans = right || !wrong.length ? corr[0] : wrong[Math.floor(Math.random() * wrong.length)]; }
+        } else if (q.rp === 'rl' && window.App.Roulette) {
+            ans = window.App.Roulette.sample((window.App.Data && window.App.Data.currentConfig) || {}, q, right, Math.floor(Math.random() * 97));
         } else if (t === 'sort' && Array.isArray(q.c)) {
             // 並べ替え・順位予想 — 正解は記号の並び（'BDAC'）。前は数の並びだけ読んでいて、仮の参加者が答えなかった（2026-12-19 持ち主の通し試し）
             const letters = q.c.map((_, i) => String.fromCharCode(65 + i));

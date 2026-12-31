@@ -157,8 +157,9 @@ App.RuleCard = {
             return;
         }
         if (q.rp === 'rl') {
-            const b = RL.board(c);
-            b.tiers.forEach((t, i) => {
+            // 段ごと: マスの数と、倍率（決まった点の時は点）
+            if (RL.isGrid(q)) RL.grid(q).blocks.forEach(b => gain.push([`${b.cells.filter(x => x.t).length}マス`, stake ? `×${b.x}` : `${RL.blockPts(c, b)}点`]));
+            else RL.board(c).tiers.forEach((t, i) => {
                 if (!stake) { gain.push([t.name, `${t.pts}点`]); return; }
                 const x = t.groups.map(g => RL.odds(c, `${i}:${g.name}`, q)), lo = Math.min(...x), hi = Math.max(...x);
                 gain.push([t.name, lo === hi ? `×${lo}` : `×${lo}〜${hi}`]);

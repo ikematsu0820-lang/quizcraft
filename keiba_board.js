@@ -188,7 +188,7 @@ App.KeibaBoard = {
                 const win = p.lastResult === 'win';
                 const g = win ? Number(p.lastGain) || 0 : -(Number(p.lastLoss) || 0);
                 cls = win ? ' win' : ' lose';
-                res = g > 0 ? `+${g}` : g < 0 ? `−${-g}` : '';
+                res = g || (win && stake) ? R.signed(g) : ''; // 倍率が1倍以下だと、的中でも ±0・−（印は的中のまま）
             } else if (this.dead(q, conf, p, open)) cls = ' off';
             return `<div class="kb-p${cls}"><div class="kb-p1"><b>${esc(p.name)}</b>${res ? `<em>${res}</em>` : ''}</div><div class="kb-p2">${answered ? `<span>${esc(tag)}</span><i>${esc(picks)}</i>` : '<span>未解答</span>'}</div></div>`;
         }).join('');
@@ -257,7 +257,7 @@ App.KeibaBoard = {
         const stake = R.stakeOn(conf, q);
         const cells = R.betsOf(q).filter(k => !(stake && k === 'waku')).map(k => {
             const b = R.bet(k, R.topN(q, conf), H);
-            const v = stake ? `×${R.odds(q, k)}` : k === 'trio' && conf.rpSetBy === 'per' ? `1つ${R.val(conf, 'rpPerPts')}点` : `${R.val(conf, R.betPtsKey(k))}点`;
+            const v = R.payText(conf, q, k);
             return b ? `<div><span>${this.esc(b.name)}</span><b>${this.esc(v)}</b></div>` : '';
         }).join('');
         if (!el) { el = document.createElement('div'); el.id = 'viewer-kodds'; stage.appendChild(el); }
