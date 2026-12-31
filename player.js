@@ -1965,7 +1965,7 @@ function getTurnOrderHtml(st, myName) {
     if (!st.turnOrderNames || st.turnOrderNames.length === 0) return "";
 
     const isSolo = (roomConfig.mode === 'solo');
-    const titleText = isSolo ? "チャレンジャー" : "解答順番";
+    const titleText = isSolo ? "チャレンジャー" : "答える順番";
     let itemsHtml = "";
 
     st.turnOrderNames.forEach((name, idx) => {

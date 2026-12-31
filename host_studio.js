@@ -1252,7 +1252,7 @@ App.Studio = {
             return;
         }
         if (stepId === 1 || stepId === 2) this._rpShownQ = null; // 順位予想の「下から1つずつ」の開いた数は問題ごと
-        // 問題を出したら、前の場面のお知らせ（「解答順番を確定しました」など）は片づける（問題の画面まで残っていた 2026-12-25 朝）
+        // 問題を出したら、前の場面のお知らせ（「答える順番を確定しました」など）は片づける（問題の画面まで残っていた 2026-12-25 朝）
         if (stepId === 2) document.querySelectorAll('#toast-container .toast-msg').forEach(el => el.remove());
         // 順位予想で当たりを本番で入れる時は、正解を出す前に司会者が入れる（rank_pick.js）
         if (stepId === 5 && window.App.RankPick && window.App.RankPick.needsResult) {
@@ -5410,7 +5410,7 @@ App.Studio = {
         const btn = document.getElementById('console-participants-toggle');
         if (page) page.classList.toggle('hidden', !this._showParticipants);
         if (desk) desk.classList.toggle('hidden', this._showParticipants);
-        // 参加者リストのページは参加者だけ（解答順番の設定・問題/正解・進行ボタンは隠す）
+        // 参加者リストのページは参加者だけ（答える順番の設定・問題/正解・進行ボタンは隠す）
         document.getElementById('host-control-view')?.classList.toggle('show-participants', !!this._showParticipants);
         this.paintParticipantsToggle();
     },
@@ -6913,7 +6913,7 @@ App.Studio = {
                     turnIndex: 0,
                     isTurnMode: true
                 });
-                App.Ui.showToast("解答順番を確定しました");
+                App.Ui.showToast("答える順番を確定しました");
             };
             funcBtnContainer.appendChild(confirmBtn);
             container.appendChild(funcBtnContainer);

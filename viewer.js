@@ -1360,7 +1360,7 @@ window.App.Viewer = {
         }
         const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
         const n = ranking.length;
-        box.innerHTML = `<div class="speed-head">正解者 早押しランキング</div>` + ranking.map((r, i) => {
+        box.innerHTML = `<div class="speed-head">正解者 早い順</div>` + ranking.map((r, i) => {
             // countup は下の順位から順に出す
             const delay = mode === 'countup' ? (n - 1 - i) * 0.7 : i * 0.08;
             return `<div class="speed-row${i === 0 ? ' speed-first' : ''}${r.out ? ' speed-out' : ''}" style="animation-delay:${delay}s"><span class="speed-rank">${r.rank}</span><span class="speed-name">${esc(r.name)}</span><span class="speed-ms">${r.out ? '<b class="speed-out-tag">脱落</b>' : ''}${r.ms === null || r.ms === undefined ? '' : (r.ms / 1000).toFixed(2) + '秒'}</span></div>`;
