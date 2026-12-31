@@ -2328,6 +2328,13 @@ function pbpFitLabels(box) {
     // 行数は収まるだけ（見積もりより折り返しが多く、長い問題が2行で「…」に切れた 2026-12-29 持ち主）
     box.style.setProperty('--pbp-lines', String(Math.max(2, Math.min(5, Math.floor(h / (f * 1.3))))));
 }
+// 1対多の手書き（横長）: 書く板の上の端を、マス目の上の端にそろえる（帯・題・早押しの場所の高さを別に数えない。CSS の --pbw-top）
+function placePbWrite() {
+    const wr = document.getElementById('pbp-write'), map = document.querySelector('#player-panelboard.is-say .pbs-wrap');
+    if (!wr || wr.hidden || !map) return;
+    wr.style.setProperty('--pbw-top', `${Math.round(map.getBoundingClientRect().top - wr.parentElement.getBoundingClientRect().top)}px`);
+}
+window.addEventListener('resize', placePbWrite); // 向きを変えた時
 function renderPlayerPanelBoard(st, p) {
     let pb = st.pb || {};
     let box = document.getElementById('player-panelboard');
@@ -2340,6 +2347,7 @@ function renderPlayerPanelBoard(st, p) {
     }
     box.classList.remove('hidden');
     box.classList.toggle('is-write', !!pb.write);
+    box.classList.toggle('is-say', !!pb.say && !pb.board);
     const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     const panels = pb.panels || [];
     const picker = !pb.finished && pb.chooser === myPlayerId && (pb.sel === null || pb.sel === undefined);
@@ -2443,7 +2451,7 @@ function renderPlayerPanelBoard(st, p) {
             const [a, sub] = ansOf(panels[pick] || {});
             tip = `<div class="pbs-tip" data-i="${pick}"><b>${esc(a)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div>`;
         }
-        gridHtml = `<div class="pbs-wrap"><div class="pbs-top"><div class="pbs-map" style="grid-template-columns:repeat(${cols}, minmax(0, 1fr)); --pbs-w:${cols * 60}px">${dots}</div>`
+        gridHtml = `<div class="pbs-wrap" style="--pbs-ar:${(cols / Math.ceil(panels.length / cols)).toFixed(4)}"><div class="pbs-top"><div class="pbs-map" style="grid-template-columns:repeat(${cols}, minmax(0, 1fr)); --pbs-w:${cols * 60}px">${dots}</div>`
             + `<div class="pbs-count"><b>${openIdx.length}</b><span>/ ${total}</span></div></div>`
             + tip + `<div class="pbs-list">${rows}</div></div>`;
     } else if (pb.board) {
@@ -2495,7 +2503,7 @@ function renderPlayerPanelBoard(st, p) {
         box.after(wr);
         requestAnimationFrame(() => pad.initSize());
     }
-    if (wr) { wr.hidden = !canWrite; if (wr.previousElementSibling !== box) box.after(wr); }
+    if (wr) { wr.hidden = !canWrite; if (wr.previousElementSibling !== box) box.after(wr); placePbWrite(); }
     box.querySelectorAll('.pbp-panel:not([disabled])').forEach(b => {
         b.onclick = () => {
             // 印を先に覚えてから送る（送るとすぐ描き直されるので、前は押したマスの金の枠が消えていた 2026-12-30 朝）

@@ -300,6 +300,9 @@ run monitor_auto "流れ: 番号 → AAA234 → 別の端末 AAA234 → 電波�
 run one_gold "390 フォルダ=3つ同じ 選択=2つ同じ | 1280 フォルダ=3つ同じ 選択=2つ同じ | 司会 並び=同じ 終わり=2つ同じ 外側=部屋はそのまま 点数=2つ同じ | 書きかけ 外側=移らない"
 run keiba_names "keiba names all ok"
 run derby_nine "derby nine all ok"
+run kodds_room "kodds room ok"
+run say_landscape "say landscape ok"
+run set_menu "set menu ok"
 run pc_split_rows "split rows: 1280 choice=2/2 割合=21 | 1280 choice左=2/2 割合=21 | 1280 sort=9/9 割合=21 | 1280 multi=4/4 割合=21 | 1920 choice=2/2 割合=21 | 1920 choice左=2/2 割合=21 | 1920 sort=9/9 割合=21 | 1920 multi=4/4 割合=21 | 390 choice=2/2 割合=21 | 390 choice左=2/2 割合=21 | 390 sort=9/9 割合=21"
 run pc_panel49 "panel49 12801: 49マス 固まらない 切れ=0 長い文=折り返す 巻き位置=同じ | 1280多: 49マス 固まらない 切れ=0 長い文=折り返す 巻き位置=同じ | 19201: 49マス 固まらない 切れ=0 長い文=折り返す 巻き位置=同じ | 1920多: 49マス 固まらない 切れ=0 長い文=折り返す 巻き位置=同じ"
 wait
