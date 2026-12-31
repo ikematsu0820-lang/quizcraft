@@ -1,0 +1,16 @@
+sheetOnly: 0（上限 0）
+oneGold: 0（上限 0）
+cancelWord: 0（上限 0）
+popup: 0（上限 0）
+emoji: 0（上限 0）
+oldWord: 0（上限 0）
+please: 37（上限 37）
+can: 2（上限 2）
+polite: 30（上限 30）
+long: 19（上限 19）
+lineBtn: 59（上限 59）
+dashed: 10（上限 10）
+leftLine: 0（上限 0）
+grad: 62（上限 62）
+dupSel: 86（上限 86）
+EXIT 0

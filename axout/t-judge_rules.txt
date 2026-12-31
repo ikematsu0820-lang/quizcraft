@@ -1,0 +1,6 @@
+無解答 なし: 赤井:win/6 青木:lose/3 黄田:lose/5
+無解答 同じ: 赤井:win/6 青木:lose/3 黄田:lose/3
+ミス: false,true,true,false,3
+欄 減点なし: 00
+欄 減点と失格: 11
+EXIT 0

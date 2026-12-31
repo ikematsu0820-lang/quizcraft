@@ -1,0 +1,2 @@
+near win ok
+EXIT 0
