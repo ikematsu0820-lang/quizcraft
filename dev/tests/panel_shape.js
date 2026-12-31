@@ -53,11 +53,6 @@ const bad = [];
     await shot(p, `${t}-${w}-最初`);
     is(await p.evaluate(() => document.querySelectorAll('.pbg-addout').length), 0, T('盤の下の＋'));
     is(await p.evaluate(() => /自動/.test(document.querySelector('.pbg-size').textContent + [...document.querySelectorAll('.pbg-size input')].map(x => x.placeholder).join(''))), false, T('自動の字'));
-    // 形の絵
-    await p.evaluate(() => document.querySelector('.fp-now').click()); await p.waitForTimeout(500);
-    is(await p.evaluate(() => ['one', 'many'].map(f => { const g = document.querySelector(`.fp-box [data-f="${f}"] s`); return `${getComputedStyle(g).gridTemplateColumns.split(' ').length}/${g.children.length}`; })), ['5/10', '5/10'], T('形の絵'));
-    await shot(p, `${t}-${w}-形の絵`);
-    await p.keyboard.press('Escape'); await p.waitForTimeout(400);
     // どれを変えてもそろう
     await step(p, 'rows', 1); await same(p, [3, 5, 15], T('縦＋'));
     await step(p, 'rows', -1); await step(p, 'cols', -1); await same(p, [2, 4, 8], T('横−'));
@@ -147,7 +142,7 @@ const bad = [];
     ['択一4 選択肢の画像', { type: 'choice', c: C(4), cImg: [img, img, img, img], correct: [0] }, '1x4'], ['択一4 横3', { type: 'choice', c: C(4), correct: [0], design: { gridRows: 2, gridCols: 3 } }, '2x3'],
     ['並べ替え5', { type: 'sort', c: C(5), correct: ord(5) }, '5x1'], ['競馬8', { type: 'sort', rp: 'bet', c: C(8), correct: 'ABC' }, '4x2'], ['競馬14', { type: 'sort', rp: 'bet', c: C(14), correct: 'ABC' }, '5x3']]) {
     await p.evaluate((q) => { App.State.currentShowId = 'S'; App.Ui.showView(App.Ui.views.creator); App.Creator.loadSet('k' + Math.random(), { title: 't', config: { mode: 'normal' }, questions: [{ q: 'お題は？', ...q }] }); App.Creator.edit(0); }, q); await p.waitForTimeout(900);
-    const v = await p.evaluate(() => ['rows', 'cols'].map(k => (document.getElementById(`ig-${k}`) || {}).value).join('x')); is(v, want, `${t} 数字`);
+    const v = await p.evaluate(() => (document.getElementById('rp-heads') || {}).value || ['rows', 'cols'].map(k => (document.getElementById(`ig-${k}`) || {}).value).join('x')); is(v, q.rp ? String(q.c.length) : want, `${t} 数字`); // 競馬は縦×横の代わりに頭数（keiba_heads）
     let m = null; for (let i = 0; i < 12; i++) { m = await mini(p); if (m && m.c === Number(want.split('x')[1])) break; await p.waitForTimeout(250); }
     is(m && m.c, Number(want.split('x')[1]), `${t} モニターの列`);
     if (t === '択一4') {

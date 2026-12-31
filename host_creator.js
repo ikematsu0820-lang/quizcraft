@@ -722,11 +722,12 @@ window.App.Creator = {
                     if (rank > maxR) maxR = rank;
                     this.addSortInput(sortDiv, i, txt, rank || "");
                 });
+                for (let i = data.c.length; i < (this.rankPick === 'bet' && data._heads || 0); i++) this.addSortInput(sortDiv, i); // 書いている途中の空の馬（書く欄を描き直した時）
                 this.nextSortRank = maxR + 1;
                 this.paintSortNext(sortDiv);
             } else {
                 this.nextSortRank = 1;
-                for (let i = 0; i < 4; i++) this.addSortInput(sortDiv, i);
+                for (let i = 0, n = (this.rankPick === 'bet' && data && data._heads) || (window.App.RankPick ? window.App.RankPick.firstRows(this) : 4); i < n; i++) this.addSortInput(sortDiv, i);
             }
 
             // Add-item button + Shuffle option in options panel
@@ -1097,7 +1098,8 @@ window.App.Creator = {
         // 順位予想（rank_pick.js）は独自のルール（点・当たりの入れ方・発表）
         const rp = (type === 'sort' && this.rankPick) || undefined;
         const bets = rp === 'bet' ? (this.rankBets || ['tri']).slice() : undefined; // 予想で選べる券種（ルールに出す点の欄）
-        return [{ type, mode, panel, rp, bets }, ...real];
+        const rlBoard = rp === 'rl' && !this._rlOld ? {} : undefined; // ルーレットの新しい盤（ルールの点の欄）
+        return [{ type, mode, panel, rp, bets, rlBoard }, ...real];
     },
 
     renderRulesSection: function () {
@@ -1806,7 +1808,9 @@ window.App.Creator = {
     },
 
     addSortInput: function (parent, index, text = "", rank = "") {
-        if (parent.children.length >= 20) { window.App.Dialog.alert("並べ替え問題の上限は20個までです"); return; }
+        // 競馬は18頭まで（JRAの一番多い頭数 — rank_pick.js HEADS）。前に作った19・20頭の問題はそのまま開く
+        const cap = this.rankPick === 'bet' && index === undefined && window.App.RankPick ? window.App.RankPick.HEADS.max : 20;
+        if (parent.children.length >= cap) { window.App.Dialog.alert(cap < 20 ? `${cap}頭まで` : "並べ替え問題の上限は20個までです"); return; }
         const row = document.createElement('div');
         row.className = 'sort-row';
         row.style.cssText = `
@@ -2385,7 +2389,7 @@ window.App.Creator = {
                 const txt = row.querySelector('.sort-text-input').value.trim();
                 if (txt || this.rowImg(row)) {
                     opts.push(txt);
-                    const label = String.fromCharCode(65 + i);
+                    const label = String.fromCharCode(64 + opts.length); // 空の行は落ちるので、残る行の並びで（前は途中に空の行があると正解が1つずれた 2026-12-31）
                     const rankVal = row.querySelector('.sort-order-input').value;
                     const rank = parseInt(rankVal);
                     if (!rankVal) allRanked = false;
@@ -2415,7 +2419,7 @@ window.App.Creator = {
             newQ.initialOrder = doShuffle ? 'random' : 'fixed';
             newQ.shuffle = doShuffle;
             // 予想のルーレット（roulette.js）— 候補は盤（セットのルール）にあるので、問題は正解の項目の名前だけ
-            if (this.rankPick === 'rl') { newQ.rp = 'rl'; newQ.c = []; newQ.correct = ((document.getElementById('rl-ans') || {}).value) || this._rlAns || ''; delete newQ.bets; delete newQ.bet; }
+            if (this.rankPick === 'rl') { Object.assign(newQ, App.RouletteEdit.collect(this)); delete newQ.bets; delete newQ.bet; }
         } else if (normalizedType.startsWith('free')) {
             // 正解は1つの文のまま（「、」で別解に分けるのはやめた 2026-12-19 — 長い正解が切れた）
             const ans = document.getElementById('creator-text-answer').value.trim();
@@ -2503,7 +2507,7 @@ window.App.Creator = {
                 const txt = ((row.querySelector('.sort-text-input') || {}).value || '').trim();
                 if (txt || this.rowImg(row)) {
                     opts.push(txt);
-                    const label = String.fromCharCode(65 + i);
+                    const label = String.fromCharCode(64 + opts.length); // 残る行の並びで（保存と同じ）
                     // 番号を付けていない項目に、前は入力した順を補っていた — 正解の順を入れていないのに、入力した順が黙って正解になった（2026-12-19 持ち主の通し試し）
                     const rank = parseInt((row.querySelector('.sort-order-input') || {}).value) || 0;
                     items.push({ label, rank });
@@ -2513,6 +2517,7 @@ window.App.Creator = {
             if (this.rankPick) {
                 // 順位予想: 番号を付けた候補だけ（付けていない候補は当たりにしない）
                 data.rp = this.rankPick;
+                if (this.rankPick === 'bet') data._heads = document.querySelectorAll('.sort-row').length; // 名前のない馬も含む欄の数（保存はしない）
                 if (this.rankPick === 'bet') { data.bets = (this.rankBets || ['tri']).slice(); if (data.bets.length === 1) data.bet = data.bets[0]; else delete data.bet; }
                 if (this.rpOddsMax != null && this.rankPick === 'rl') data.oddsMax = this.rpOddsMax; else delete data.oddsMax;
                 { const od = App.RankPick && App.RankPick.collectOdds(this); if (od) data.odds = od; else delete data.odds; }
@@ -2530,7 +2535,7 @@ window.App.Creator = {
                 data.correct = ''; // 並び順が全部決まっていない — 未完成（お試し・一覧の未完成の印で分かる）
             }
             // 予想のルーレット（roulette.js）— 候補は盤（セットのルール）にあるので、問題は正解の項目の名前だけ
-            if (this.rankPick === 'rl') { data.rp = 'rl'; data.c = []; data.correct = ((document.getElementById('rl-ans') || {}).value) || this._rlAns || ''; delete data.bets; delete data.bet; }
+            if (this.rankPick === 'rl') { Object.assign(data, App.RouletteEdit.collect(this)); delete data.bets; delete data.bet; }
         } else if (type.startsWith('free')) {
             const ans = ((document.getElementById('creator-text-answer') || {}).value || '').trim();
             data.correct = ans ? [ans] : [];
@@ -2564,9 +2569,9 @@ window.App.Creator = {
     // 書いている問題があるか（問題文か、問題の画像）— 画像だけの問題も、一覧へ戻る・保存する時に追加する
     hasDraftQ: function () {
         const t = (document.getElementById('question-text')?.value || '').trim();
-        const QI = window.App.QuestionImage, PB = window.App.PanelBoard;
+        const QI = window.App.QuestionImage, PB = window.App.PanelBoard, RL = window.App.RouletteEdit;
         if (PB && PB.draftHas && PB.draftHas()) return true; // パネルはマスに書いてあれば（題が空のまま保存すると、1対1の盤が消えていた 2026-12-31）
-        return !!(t || (QI && QI.current && QI.supports && QI.supports()));
+        return !!(t || (QI && QI.current && QI.supports && QI.supports()) || (RL && RL.hasWords(this))); // ルーレットも盤に言葉があれば
     },
     rowImg: function (row) {
         return !!(row && row._img && window.App.ItemImage && window.App.ItemImage.supports());
@@ -2767,6 +2772,7 @@ window.App.Creator = {
     _bulkTarget: function () {
         const t = this.currentType || '';
         if (t.startsWith('choice')) return { specKey: 'choice', type: 'choice' };
+        if (t === 'sort' && this.rankPick === 'rl') return null; // ルーレットは1問に盤が1つ
         if (t === 'sort') return { specKey: 'sort', type: 'sort' };
         if (t.startsWith('multi') || t.startsWith('ranking')) return { specKey: 'multi', type: t };
         if (t.startsWith('assoc')) return { specKey: 'assoc', type: t };

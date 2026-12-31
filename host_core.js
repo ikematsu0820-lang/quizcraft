@@ -51,10 +51,8 @@ window.App.QuizCheck = {
             if (c.length < 2) miss.push('選択肢（2つ以上）');
             if (correct.length === 0) miss.push(q.multi ? 'ドボンのカード' : '正解');
         } else if (t === 'sort' && q.rp === 'rl') {
-            // 予想のルーレット — 正解は盤の項目
-            const R = window.App.Roulette, conf = (window.App.Data && window.App.Data.currentConfig) || {};
-            if (!q.correct) miss.push('正解');
-            else if (R && R.itemIndex(R.board(conf), q.correct) < 0) miss.push('盤にある正解');
+            // 予想のルーレット — 盤の言葉と当たりのマス（roulette.js）
+            miss.push(...window.App.Roulette.missing((window.App.Data && window.App.Data.currentConfig) || {}, q));
         } else if (t === 'sort') {
             if (c.length < 2) miss.push('項目（2つ以上）');
             if (q.rp) { // 順位予想: 当たり（上位）を1つ以上、候補より少なく
