@@ -275,7 +275,8 @@ App.PlayStyle = {
             b.onclick = () => { if (b.dataset.kind !== curGroup) this.switchSlide(C, cur, b.dataset.kind === 'free' ? 'nonstop' : 'pick'); };
         });
     },
-    switchSlide: function (C, from, to) {
+    //   fresh … 形式を選んだ直後（書きかけは無いので確かめない）
+    switchSlide: function (C, from, to, fresh) {
         const kind = this.SLIDE_KINDS.find(k => k[0] === to);
         if (!kind) return;
         const same = this.slideGroup(from) === this.slideGroup(to);
@@ -320,7 +321,7 @@ App.PlayStyle = {
                 } catch (e) { /* noop */ }
             }
         };
-        if (same || !window.App.ModeTabs) go(); else window.App.ModeTabs.guard('slide', this.slideGroup(from), this.slideGroup(to), go);
+        if (same || fresh || !window.App.ModeTabs) go(); else window.App.ModeTabs.guard('slide', this.slideGroup(from), this.slideGroup(to), go);
     },
 
     // 流れる4択に〇×の形は使えない（選べない物は出さない）
@@ -341,7 +342,8 @@ App.PlayStyle = {
     },
 
     // スライドショー — 最初は「ノンストップ」の全員（画像を出して、スマホに打つ）・1問10秒（2026-12-18 持ち主の指示）
-    startSlideshow: function () {
+    //   kind … 'pick' なら「流れる4択」で始める
+    startSlideshow: function (kind) {
         this.start('free', { type: 'free_written', id: 'slideshow', label: 'スライドショー',
             conf: { mode: 'normal', scoreType: 'uniform', slideshow: true, slideKind: 'nonstop', writeBy: 'keyboard', timeLimitEnabled: 'on', timerKind: 'per_q', timeLimitSeconds: 10 } });
         const C = window.App.Creator;
@@ -349,6 +351,7 @@ App.PlayStyle = {
         if (C && C.renderRulesSection) C.renderRulesSection();
         try { if (C && C.renderList) C.renderList(); } catch (e) { /* noop */ }
         this.updateChip();
+        if (kind === 'pick') this.switchSlide(C, 'nonstop', 'pick', true);
     },
 
     // 入力画面の上の「遊び方：◯◯」

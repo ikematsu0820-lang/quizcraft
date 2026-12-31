@@ -126,6 +126,13 @@ App.PanelBoard = {
     panelSet: function () {
         return !!this.numbered || (window.App.Data.createdQuestions || []).some(q => this.is(q) && !this.isBoard(q));
     },
+    // 形式選びの「パネル」の3つ（one＝1対1・board＝ジャンル×点・many＝多答）から始める
+    start: function (C, form) {
+        C.initWithType('multi_group');
+        this.write = false; // 前のセットの手書きの印を残さない
+        this.setStyle(C, form === 'board' ? 'board' : 'territory');
+        if (form === 'many') this.setForm(C, 'many');
+    },
     startNumberSet: function (C) {
         this.active = true;
         this.board = false;
@@ -350,16 +357,15 @@ App.PanelBoard = {
         const phone = !!(cv && cv.classList.contains('cm-on'));
         const seg = (id, label, items, cur, key) => `<div class="${phone ? 'pb-seg' : 'seg-ctl'}"${id ? ` id="${id}"` : ''} role="radiogroup" aria-label="${label}">${items.map(([v, t, st]) =>
             `<button type="button" role="radio" aria-checked="${v === cur}" data-${key}="${v}"${st ? ` data-style="${st}"` : ''} class="${v === cur ? 'on' : ''}">${t}</button>`).join('')}</div>`;
-        // PC: 3段とも名前を左に（形・並べ方・表）、切り替えの左の端をそろえる（2026-12-29 持ち主）
+        // PC: どの段も名前を左に（形・表・答え方）、切り替えの左の端をそろえる（2026-12-29 持ち主）
         const row = (k, html) => `<div class="pb-front-row"><span class="pb-front-k">${k}</span>${html}</div>`;
         // スマホ: 形はモニターの小さな絵で選び、その下は1段だけ（1対1は表、1対多は答え方）。段の数が変わらないので、下が動かない（2026-12-31 持ち主が案Cを選んだ）
         //   ジャンル×点は表も答え方も無いので、段の場所だけ空けておく
         const tile = (k, on, name, attr) => `<button type="button" role="radio" aria-checked="${on}" class="${on ? 'on' : ''}" ${attr}>${this.formPic(k)}<span>${name}</span></button>`;
-        if (phone) tabs.innerHTML = `<div class="pb-pics" id="pb-form-seg" role="radiogroup" aria-label="形">${tile(this.board ? 'a' : this.frontNow(), form === 'one' && !this.board, '1対1', 'data-f="one" data-style="territory"')}${fresh ? tile('board', !!this.board, 'ジャンル×点', 'data-lay="board" data-style="board"') : ''}${tile('many', form === 'many', '1対多', 'data-f="many"')}</div>`
+        if (phone) tabs.innerHTML = `<div class="pb-pics" id="pb-form-seg" role="radiogroup" aria-label="形">${tile(this.board ? 'a' : this.frontNow(), form === 'one' && !this.board, '1対1', 'data-f="one" data-style="territory"')}${fresh ? tile('board', !!this.board, 'ジャンル×点', 'data-f="board" data-style="board"') : ''}${tile('many', form === 'many', '多答', 'data-f="many"')}</div>`
             + (this.board ? '<div class="pb-pics-gap"></div>' : form === 'many' ? seg('pb-ans-seg', '答え方', [['oral', '口頭'], ['write', '手書き']], this.write ? 'write' : 'oral', 'ans')
                 : seg('pb-front-seg', '表に出すもの', this.FRONTS.map(([v, t]) => [v, v === 'none' ? '表なし' : t]), this.frontNow(), 'front'));
-        else tabs.innerHTML = row('形', seg('pb-form-seg', '形', [['one', '1対1'], ['many', '1対多']], form, 'f'))
-            + (form === 'one' && fresh ? row('並べ方', seg('pb-lay-seg', '並べ方', [['grid', 'マス目', 'territory'], ['board', 'ジャンル×点', 'board']], this.board ? 'board' : 'grid', 'lay')) : '')
+        else tabs.innerHTML = row('形', seg('pb-form-seg', '形', [['one', '1対1', 'territory'], ...(fresh ? [['board', 'ジャンル×点', 'board']] : []), ['many', '多答']], this.board ? 'board' : form, 'f'))
             + (form === 'one' && !this.board ? row('表', seg('pb-front-seg', '表に出すもの', this.FRONTS, this.frontNow(), 'front')) : '')
             + (form === 'many' ? row('答え方', seg('pb-ans-seg', '答え方', [['oral', '口頭'], ['write', '手書き']], this.write ? 'write' : 'oral', 'ans')) : '');
         // PC は見本の枠の上の切り替えの場所。スマホは書く欄の上（2026-12-29 持ち主）
@@ -370,15 +376,10 @@ App.PanelBoard = {
         const swap = (to, then) => { const go = () => { this.setStyle(C, to); if (then) then(); }; if (MT) MT.guard('panel', this.styleNow(), to, go); else go(); };
         tabs.querySelectorAll('[data-f]').forEach(b => { b.onclick = () => {
             const want = b.dataset.f;
-            if (want === form && !this.board) return;
-            if (this.board) swap('territory', () => { if (want !== 'one') this.setForm(C, want); });
-            else this.setForm(C, want);
-        }; });
-        tabs.querySelectorAll('[data-lay]').forEach(b => { b.onclick = () => {
-            const want = b.dataset.lay;
-            if ((want === 'board') === !!this.board) return;
+            if (want === (this.board ? 'board' : form)) return;
             if (want === 'board') swap('board');
-            else swap('territory', () => this.setForm(C, 'one'));
+            else if (this.board) swap('territory', () => { if (want !== 'one') this.setForm(C, want); });
+            else this.setForm(C, want);
         }; });
         // 1対多の答え方: 口頭（言った答えのマスを司会が開ける）／手書き（解答者が書いて送り、司会がそのマスを押す）— 2026-12-29 持ち主
         tabs.querySelectorAll('[data-ans]').forEach(b => { b.onclick = () => {

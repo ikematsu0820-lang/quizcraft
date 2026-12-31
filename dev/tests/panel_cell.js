@@ -34,7 +34,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   const ys = () => p.evaluate(() => [document.getElementById('question-text'), document.querySelector('.pbg-grid')].map(e => Math.round(e.getBoundingClientRect().top)));
   const pos = {};
   pos.one = await ys();
-  for (const [k, s] of [['many', '[data-f="many"]'], ['board', '[data-lay="board"]'], ['back', '[data-f="one"]']]) { await tap(p, `#pb-form-seg ${s}`); await p.waitForTimeout(500); pos[k] = await ys(); }
+  for (const [k, s] of [['many', '[data-f="many"]'], ['board', '[data-f="board"]'], ['back', '[data-f="one"]']]) { await tap(p, `#pb-form-seg ${s}`); await p.waitForTimeout(500); pos[k] = await ys(); }
   ng(pos.one[0] === pos.many[0] && pos.one[1] === pos.many[1] && pos.one[0] === pos.board[0], `動いた ${JSON.stringify(pos)}`);
   ng(await p.evaluate(() => App.PanelBoard.styleNow() === 'territory' && App.PanelBoard.formNow() === 'one'), '1対1に戻らない');
   // 表を替えると、絵も替わる
@@ -89,7 +89,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
 
   // ---------- ジャンル×点 ----------
   p = await open(390, 844);
-  await tap(p, '#pb-form-seg [data-lay="board"]'); await p.waitForTimeout(600);
+  await tap(p, '#pb-form-seg [data-f="board"]'); await p.waitForTimeout(600);
   const type = async (...ws) => { for (const w of ws) { await p.keyboard.type(w); await p.keyboard.press('Enter'); await p.waitForTimeout(60); } };
   const head = () => p.evaluate(() => { const o = document.querySelector('#pc-ov:not(.sh-out)'); return o ? `${o.querySelector('.pc-head b').textContent}/${o.querySelector('.pc-faces .on')?.textContent || '-'}${document.activeElement.matches('#pc-ov textarea.on') ? '' : '・欄の外'}` : 'なし'; });
   const bd = () => p.evaluate(() => App.PanelBoard.readBoard().map(x => [x.label, x.pts, x.pq, x.answer].join('/')).join(' '));

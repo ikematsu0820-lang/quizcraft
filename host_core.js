@@ -543,28 +543,21 @@ window.App.bindEvents = function () {
                 return;
             }
             const type = card.getAttribute('data-type');
-            // パネル: まず陣取りで開き、作り方（陣取り／ジャンルと点数）は盤面の画面の上のタブで選ぶ
-            //   （2026-12-13 持ち主の指示で、形式を押した時のダイアログからタブへ戻した — panel_board.js renderStyleTabs）
-            if (type === 'panel_quiz' && window.App.Creator && window.App.PanelBoard) {
-                window.App.Creator.initWithType('multi_group');
-                window.App.PanelBoard.setStyle(window.App.Creator, 'territory'); // 最初のタブ（陣取り）で開く
-                return;
-            }
-            // カード（2026-12-13 持ち主の指示でダウトと数字予想の「順番に引く」を1つに）— まずダウトで開き、作り方は上のタブ（play_style.js renderCardTabs）
-            if (type === 'card_game' && window.App.PlayStyle && window.App.Creator) {
-                window.App.PlayStyle.open('dobon', (preset) => window.App.PlayStyle.start('dobon', preset));
-                return;
-            }
-            // 順位予想（rank_pick.js）— 一斉の並べ替えの形で始め、モードは書く画面の上の切り替え
-            if (type === 'rank_pick' && window.App.RankPick) {
-                window.App.RankPick.start();
-                return;
-            }
-            // スライドショー（2026-12-14）— 択一で作り、問題が自動で流れる（出題は司会者なしの自動進行）
-            if (type === 'slideshow' && window.App.PlayStyle && window.App.Creator) {
-                window.App.PlayStyle.startSlideshow();
-                return;
-            }
+            // パネル・カード・予想・スライドショーは、括りの中の遊び方を直接選んで開く（2026-12-31 持ち主 — 前は最初の1つで開いて、上の切り替えで選んだ）
+            const C = window.App.Creator, PB = window.App.PanelBoard, PS = window.App.PlayStyle, RP = window.App.RankPick;
+            const direct = C && PB && PS && RP && {
+                panel_quiz: () => PB.start(C, 'one'),
+                panel_genre: () => PB.start(C, 'board'),
+                panel_many: () => PB.start(C, 'many'),
+                card_game: () => PS.open('dobon', (preset) => PS.start('dobon', preset)),
+                card_sum: () => C.initWithType('num_group'),
+                rank_pick: () => RP.start('bet'),
+                rank_rl: () => RP.start('rl'),
+                rank_hb: () => RP.start('hb'),
+                slideshow: () => PS.startSlideshow(),
+                slide_flow: () => PS.startSlideshow('pick'),
+            }[type];
+            if (direct) { direct(); return; }
             // 数字予想は「一斉に近い数（ニアピン）」だけ（順番に引くはカードへ移した）
             if (type === 'num_group' && window.App.PlayStyle && window.App.Creator) {
                 window.App.PlayStyle.startNear();
