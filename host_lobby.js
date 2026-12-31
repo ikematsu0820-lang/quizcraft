@@ -224,7 +224,7 @@ App.HostLobby = {
         const D = window.App.Dialog;
         const conf = App.Data.currentConfig || {};
         if (!D || !this.started()) return;
-        const choose = (title, opts, now) => D.choose('', opts.map(o => ({ label: o.t, value: o.v, kind: o.v === now ? 'now' : 'plain' })), { title });
+        const choose = (title, opts, now) => D.choose('', opts.map(o => ({ label: o.t, value: o.v, kind: o.v === now ? 'now' : 'plain' })), { title, list: true });
         if (k === 'pen') {
             const v = await choose('誤答者', this.penOpts(conf), this.penNow(conf));
             if (v === null || v === undefined) return;

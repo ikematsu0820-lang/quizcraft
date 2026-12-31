@@ -18,8 +18,8 @@ App.Dialog = {
         this._css = true;
         const s = document.createElement('style');
         s.textContent = `
-.qd-ov { position:fixed; inset:0; z-index:2147483647; background:rgba(0,0,0,0.6); display:flex; align-items:center; justify-content:center; padding:16px; box-sizing:border-box; animation:qdFade .12s ease-out; }
-.qd-box { width:100%; max-width:380px; background:#16161a; border-radius:14px; box-shadow:0 20px 60px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.05); padding:20px 18px 16px; box-sizing:border-box; color:#e5e5e8; font-family:inherit; animation:qdUp .16s ease-out; }
+.qd-ov { position:fixed; inset:0; z-index:2147483647; background:rgba(0,0,0,0.6); display:flex; align-items:center; justify-content:center; padding:16px; box-sizing:border-box; }
+.qd-box { width:100%; max-width:380px; background:#16161a; border-radius:14px; box-shadow:0 20px 60px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.05); padding:20px 18px 16px; box-sizing:border-box; color:#e5e5e8; font-family:inherit; }
 .qd-title { font-size:1rem; font-weight:500; margin:0 0 8px; color:#fff; }
 .qd-msg { font-size:0.9rem; line-height:1.6; color:#c9c9cf; white-space:pre-wrap; word-break:break-word; max-height:50vh; overflow:auto; }
 .qd-input { width:100%; box-sizing:border-box; margin:12px 0 0; height:46px; padding:0 12px; border:none; border-radius:8px; background:#09090b; box-shadow:inset 0 1px 4px rgba(0,0,0,0.85); color:#fff; font-size:16px; font-family:inherit; outline:none; }
@@ -51,9 +51,7 @@ App.Dialog = {
 .qd-btn.qd-text-danger { background:none; color:#e5e5e8; box-shadow:inset 0 0 0 1px rgba(255,255,255,0.16); } /* 消える方の選択も色は付けず、枠だけ（前は赤字） */
 /* 行から選ぶシート（フォルダに入れる など 2026-12-19 持ち主）: 選ぶ物は左揃えの行（アイコン・名前・件数・›）、
    作るのは金の文字だけの控えめな行、やめるは一段下の灰色。見出しは操作の名前、2行目に対象 */
-.qd-ov.qd-pick { background:rgba(0,0,0,0.72); -webkit-backdrop-filter:blur(2px); backdrop-filter:blur(2px); }
-.qd-pick .qd-box { background:#1c1c22; box-shadow:0 -1px 0 rgba(255,255,255,0.1), 0 20px 60px rgba(0,0,0,0.6); }
-.qd-pick .qd-title { font-weight:700; margin:0 0 2px; }
+.qd-pick .qd-title { margin:0 0 2px; }
 .qd-pick .qd-msg { color:#8b8b95; font-size:0.85em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .qd-pick .qd-btns { gap:6px; margin-top:14px; }
 .qd-btn.qd-row { display:flex; align-items:center; gap:12px; flex:none; min-height:54px; padding:0 12px; text-align:left; background:rgba(255,255,255,0.05); color:#e5e5e8; }
@@ -65,12 +63,6 @@ App.Dialog = {
 .qd-btn.qd-add { display:flex; align-items:center; gap:12px; flex:none; min-height:48px; padding:0 12px; text-align:left; background:none; color:var(--qc-accent, #c9a24a); }
 .qd-btn.qd-add .qd-ic { display:flex; }
 .qd-pick .qd-btn.qd-cancel { margin-top:8px; flex:none; background:none; color:#8b8b95; }
-/* 選ぶシートの見出しは押せる行と見分けがつく灰色の小さな字（前は行と同じ白い字で、押せそうに見えた 2026-12-19 持ち主） */
-.qd-sheet .qd-title { color:#8b8b95; font-size:var(--fs-xs, 12px); font-weight:400; letter-spacing:0.06em; margin:0 0 6px; padding:0 2px; }
-@media (max-width:600px) {
-  .qd-sheet::before { content:''; display:block; width:36px; height:4px; border-radius:2px; background:rgba(255,255,255,0.2); margin:-10px auto 14px; }
-  .qd-pick .qd-box::before { content:''; display:block; width:36px; height:4px; border-radius:2px; background:rgba(255,255,255,0.2); margin:-10px auto 14px; }
-}
 /* PCは文字の4段（--fs-*）にそろえる（スマホは今のまま） */
 @media (min-width: 768px) {
   .qd-title { font-size:var(--fs-md, 16px); }
@@ -83,12 +75,42 @@ App.Dialog = {
 .qd-step .qd-input::-webkit-inner-spin-button, .qd-step .qd-input::-webkit-outer-spin-button { -webkit-appearance:none; margin:0; }
 .qd-step .qd-input { -moz-appearance:textfield; appearance:textfield; }
 .qd-sb { flex:none; width:46px; height:46px; border:none; border-radius:8px; background:#26262b; color:#fff; font-size:20px; font-family:inherit; cursor:pointer; }
-@keyframes qdFade { from { opacity:0; } }
-@keyframes qdUp { from { transform:translateY(10px); opacity:0; } }
-@media (max-width:600px) {
+@media (max-width:767px) {
   .qd-ov { align-items:flex-end; padding:0; }
-  .qd-box { max-width:none; border-radius:16px 16px 0 0; padding:22px 16px calc(16px + env(safe-area-inset-bottom)); }
-}`;
+  .qd-box { max-width:none; max-height:calc(100% - 24px); overflow-y:auto; border-radius:16px 16px 0 0; padding:22px 16px calc(16px + env(safe-area-inset-bottom)); }
+}
+/* 選ぶだけの一覧: 左揃えの行。いまの物は金の字と ✓ */
+.qd-btn.qd-li { display:flex; align-items:center; gap:12px; flex:none; min-height:48px; padding:0 12px; text-align:left; background:none; color:#e5e5e8; font-weight:400; }
+.qd-btn.qd-li > span { flex:1; min-width:0; }
+.qd-btn.qd-li.qd-now { background:rgba(201,162,74,0.12); color:var(--qc-accent, #c9a24a); }
+.qd-btns.qd-lis { gap:2px; margin:10px -8px 0; }
+.qd-lis .qd-btn.qd-cancel { margin-top:8px; flex:none; background:none; color:#8b8b95; }
+/* シート・窓・画面いっぱいの物・帯の出方（App.Sheet）— sh-rise が付いた物は下から、付かない物はふわっと */
+.sh-ov { animation:shFade .2s ease-out; }
+.sh-ov.sh-rise { animation-duration:.26s; }
+.sh-ov.sh-keep { animation:none; }
+.sh-box { animation:shPop .16s ease-out; }
+.sh-rise .sh-box { animation:shUp .34s cubic-bezier(0.2,0.8,0.2,1); }
+.sh-rise .sh-box:not(.sh-drag) { transition:transform .22s cubic-bezier(0.2,0.8,0.2,1); }
+.sh-rise .sh-box::before { content:''; display:block; flex:none; position:static; width:36px; height:4px; border-radius:2px; background:rgba(255,255,255,0.2); margin:-10px auto 14px; }
+.sh-ov.sh-out { transition:background-color .14s ease-in; pointer-events:none; animation:none; }
+.sh-ov.sh-rise.sh-out { transition-duration:.24s; }
+.sh-ov.sh-out.sh-clear { transition:none; }
+.sh-ov.sh-out .sh-box { opacity:0; transform:translateY(6px); transition:opacity .14s ease-in, transform .14s ease-in; animation:none; }
+.sh-ov.sh-rise.sh-out .sh-box { opacity:1; transform:translateY(100%); transition:transform .24s cubic-bezier(0.4,0,1,1); }
+.sh-ov:focus, .sh-full:focus { outline:none; }
+.sh-full { animation:shIn .16s ease-out; }
+.sh-full.sh-rise { animation:shUp .34s cubic-bezier(0.2,0.8,0.2,1); }
+.sh-ov.sh-still, .sh-ov.sh-still .sh-box, .sh-full.sh-still { animation:none; }
+.sh-full.sh-out { opacity:0; transition:opacity .14s ease-in; animation:none; pointer-events:none; }
+.sh-full.sh-rise.sh-out { opacity:1; transform:translateY(100%); transition:transform .24s cubic-bezier(0.4,0,1,1); }
+.sh-bar { animation:shIn .2s ease-out; }
+.sh-bar.sh-bar-out { opacity:0; transition:opacity .2s ease-in; animation:none; pointer-events:none; }
+@keyframes shFade { from { background-color:rgba(0,0,0,0); } }
+@keyframes shPop { from { transform:translateY(10px); opacity:0; } }
+@keyframes shUp { from { transform:translateY(100%); } }
+@keyframes shIn { from { opacity:0; } }
+@media (prefers-reduced-motion: reduce) { .sh-ov, .sh-ov.sh-rise, .sh-box, .sh-rise .sh-box, .sh-full, .sh-full.sh-rise, .sh-bar { animation:none; } }`;
         document.head.appendChild(s);
     },
 
@@ -118,22 +140,20 @@ App.Dialog = {
             }; });
             const done = (v) => {
                 document.removeEventListener('keydown', onKey, true);
-                ov.remove();
+                window.App.Sheet.hide(ov);
                 resolve(v);
             };
             const okVal = () => (inp ? inp.value : true);
             const cancelVal = inp ? null : false;
             const onKey = (e) => {
-                if (e.key === 'Escape') { e.preventDefault(); done(cancelLabel ? cancelVal : okVal()); }
-                else if (e.key === 'Enter' && !e.isComposing && (inp ? document.activeElement === inp : true)) { e.preventDefault(); done(okVal()); }
+                if (e.key === 'Enter' && !e.isComposing && (inp ? document.activeElement === inp : true)) { e.preventDefault(); done(okVal()); }
             };
             document.addEventListener('keydown', onKey, true);
             ov.querySelector('.qd-ok').onclick = () => done(okVal());
             const c = ov.querySelector('.qd-cancel');
             if (c) c.onclick = () => done(cancelVal);
-            ov.onclick = (e) => { if (e.target === ov && cancelLabel) done(cancelVal); };
-            document.body.appendChild(ov);
-            setTimeout(() => { if (inp) { inp.focus(); inp.select(); } else ov.querySelector('.qd-ok').focus(); }, 30);
+            window.App.Sheet.show(ov, () => done(cancelLabel ? cancelVal : okVal()));
+            setTimeout(() => { if (inp) { inp.focus({ preventScroll: true }); inp.select(); } else ov.querySelector('.qd-ok').focus({ preventScroll: true }); }, 30);
         });
     },
 
@@ -145,9 +165,10 @@ App.Dialog = {
             // kind: 'now' … 今の値（薄い金）／'row' … 選ぶ物の行（icon・sub）／'add' … 作る（金の文字だけ）／'cancel' … やめる（一段下の灰色）
             const cls = { ok: 'qd-ok', now: 'qd-now on', danger: 'qd-text-danger', plain: 'qd-plain', row: 'qd-row', add: 'qd-add', cancel: 'qd-cancel' };
             const svg = (n) => (window.App.Icons ? window.App.Icons.svg(n, 20) : '');
+            const list = !!opts.list;
             const inner = (b) => b.kind === 'row'
                 ? `<span class="qd-ic">${svg(b.icon || 'folder')}</span><span class="qd-lb">${esc(b.label)}</span>${b.sub ? `<span class="qd-sub">${esc(b.sub)}</span>` : ''}<span class="qd-chev">${svg('chevron')}</span>`
-                : b.kind === 'add' ? `<span class="qd-ic">${svg(b.icon || 'plus')}</span><span>${esc(b.label)}</span>` : esc(b.label);
+                : list && b.kind !== 'cancel' ? `<span>${esc(b.label)}</span>${b.kind === 'now' ? svg('check') : ''}` : b.kind === 'add' ? `<span class="qd-ic">${svg(b.icon || 'plus')}</span><span>${esc(b.label)}</span>` : esc(b.label);
             const ov = document.createElement('div');
             ov.className = 'qd-ov' + (buttons.some(b => b.kind === 'row' || b.kind === 'add') ? ' qd-pick' : '');
             ov.innerHTML = `
@@ -155,20 +176,16 @@ App.Dialog = {
                     ${opts.title ? `<p class="qd-title">${esc(opts.title)}</p>` : ''}
                     ${message ? `<div class="qd-msg">${esc(message)}</div>` : ''}
                     ${opts.check ? `<label class="qd-check"><input type="checkbox" class="qd-check-in"><span>${esc(opts.check)}</span></label>` : ''}
-                    <div class="qd-btns qd-col">${buttons.map((b, i) => `<button type="button" class="qd-btn ${cls[b.kind] || 'qd-plain'}" data-i="${i}">${inner(b)}</button>`).join('')}</div>
+                    <div class="qd-btns qd-col${list ? ' qd-lis' : ''}">${buttons.map((b, i) => `<button type="button" class="qd-btn ${list && b.kind !== 'cancel' ? 'qd-li' + (b.kind === 'now' ? ' qd-now on' : '') : cls[b.kind] || 'qd-plain'}" data-i="${i}">${inner(b)}</button>`).join('')}</div>
                 </div>`;
             // opts.check があれば { value, checked } を返す（「次から聞かない」など）
             const done = (v) => {
-                document.removeEventListener('keydown', onKey, true);
                 const checked = !!ov.querySelector('.qd-check-in')?.checked;
-                ov.remove();
+                window.App.Sheet.hide(ov);
                 resolve(opts.check ? { value: v, checked } : v);
             };
-            const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); done(null); } };
-            document.addEventListener('keydown', onKey, true);
             ov.querySelectorAll('.qd-btn').forEach(b => { b.onclick = () => done(buttons[+b.dataset.i].value); });
-            ov.onclick = (e) => { if (e.target === ov) done(null); };
-            document.body.appendChild(ov);
+            window.App.Sheet.show(ov, () => done(null));
         });
     },
 
@@ -200,52 +217,155 @@ App.Dialog = {
  *   <select> はそのまま残して値と change を使う。押した時だけシートを出す。
  *   option の data-main / data-sub があれば、1行目（大きく）・2行目（小さく）に分けて出す
  * ------------------------------------------------------- */
-// 下から出るシート（保存したセット・みんなのセットの操作）: スマホでは下からせり上がり、
-//   下へスワイプ・×・外側を押すと下へしまう（2026-12-12）。ov はシートの外側（.im-ov）
-window.App.BottomSheet = {
-    mobile: function () { return window.matchMedia('(max-width: 600px)').matches; },
-    attach: function (ov) {
-        const box = ov && ov.firstElementChild;
-        if (!box || !this.mobile()) return;
-        ov.classList.add('bs-on');
-        box.classList.add('bs-in');
-        let y0 = null, dy = 0, t0 = 0, drag = false;
+/* ---------------------------------------------------------
+ * 重ねて出す物は全部ここを通す（2026-12-31 持ち主 8つとも はい。見張りは dev/tests/ui_guard.js sheetOnly）
+ *   スマホ … 下から 0.34秒でせり上がり、下へ 0.24秒でしまう。つまみが付き、下へ引いても閉じる
+ *   PC    … 0.16秒でふわっと出て、0.14秒で消える
+ *   Esc・外側を押す … close（「やめる」と同じ）。シートから次のシートへは、後ろの暗さはそのまま
+ *
+ *   App.Sheet.show(ov, close, o)  ov は後ろの暗い所、最初の子が箱
+ *     o.full   … 画面いっぱいの物（ov そのものが動く。つまみ・引く・外側なし）
+ *     o.still  … 描き直しただけ（動かさない）
+ *     o.pop    … スマホでも下からにしない（押した所のそばの小窓・真ん中のままの番組の窓）
+ *     o.bottom … PC・タブレットでも下から（数字の盤）
+ *     o.outside … 外側（ov そのもの）を押して閉じるか。書かなければ、画面いっぱいの物だけ閉じない
+ *   App.Sheet.hide(ov, { keep })  しまい終わったら消す。keep は消さずに .hidden を付ける（使い回す物）
+ *   App.Sheet.bar(el, on, { remove })  「元に戻す」などの帯・小さな知らせ
+ * ------------------------------------------------------- */
+window.App.Sheet = {
+    _open: [], // 開いている物（後ろが一番上）
+    phone: function () { return window.matchMedia('(max-width: 767px)').matches; },
+    still: function () { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; },
+    show: function (ov, close, o = {}) {
+        window.App.Dialog.style();
+        this.wire();
+        const box = o.full ? ov : ov.firstElementChild;
+        clearTimeout(ov._shT);
+        ov._closing = false;
+        ov.inert = false;
+        ov._shClose = close || (() => this.hide(ov));
+        ov._shOut = o.full ? !!o.outside : o.outside !== false;
+        ov.classList.remove('sh-out', 'sh-clear', 'sh-keep');
+        ov.classList.toggle('sh-rise', !o.pop && (!!o.bottom || this.phone()));
+        ov.classList.toggle('sh-still', !!o.still);
+        if (ov._shBg !== undefined) { ov.style.backgroundColor = ov._shBg; ov._shBg = undefined; }
+        if (o.full) ov.classList.add('sh-full'); else {
+            // 前のシートがしまっている途中なら、後ろの暗さはそのまま引き継ぐ
+            const prev = [...document.querySelectorAll('.sh-ov.sh-out')];
+            if (prev.length) { ov.classList.add('sh-keep'); prev.forEach(p => p.classList.add('sh-clear')); }
+            ov.classList.add('sh-ov');
+            box.classList.add('sh-box');
+            box.style.transform = ''; box.style.animation = '';
+            this.drag(ov, box);
+        }
+        ov.classList.remove('hidden');
+        if (!ov.isConnected) document.body.appendChild(ov);
+        // 中のモニターの絵（iframe）が選ばれていると、Esc が届かない
+        if (document.activeElement && document.activeElement.tagName === 'IFRAME') { ov.tabIndex = -1; ov.focus({ preventScroll: true }); }
+        ov._shAt = Date.now();
+        this._open = this._open.filter(x => x !== ov).concat(ov);
+        return ov;
+    },
+    hide: function (ov, o = {}) {
+        if (!ov || !ov.isConnected || ov._closing || ov.classList.contains('hidden')) return;
+        ov._closing = true;
+        this._open = this._open.filter(x => x !== ov);
+        const full = ov.classList.contains('sh-full'), rise = ov.classList.contains('sh-rise');
+        // 次のシートを出してから前をしまう順番でも、後ろの暗さはそのまま引き継ぐ
+        const next = this.top();
+        if (!full && next && Date.now() - next._shAt < 50) { next.classList.add('sh-keep'); ov.classList.add('sh-clear'); }
+        const end = () => {
+            if (!o.keep) { ov.remove(); return; }
+            ov.classList.add('hidden');
+            ov.classList.remove('sh-out', 'sh-clear', 'sh-keep');
+            if (ov._shBg !== undefined) { ov.style.backgroundColor = ov._shBg; ov._shBg = undefined; }
+            ov._closing = false;
+            ov.inert = false;
+        };
+        if (this.still()) { end(); return; }
+        const box = full ? ov : ov.firstElementChild;
+        box.classList.remove('sh-drag');
+        void box.offsetHeight;
+        ov.inert = true; // しまっている間は、押す・キーのどちらも受けない
+        ov.classList.add('sh-out');
+        if (!full) { box.style.transform = ''; ov._shBg = ov.style.backgroundColor; ov.style.backgroundColor = 'rgba(0,0,0,0)'; }
+        ov._shT = setTimeout(end, rise ? 240 : 140);
+    },
+    // 一番上に開いている物（しまっている途中の物・消えた物は数えない）
+    top: function () {
+        this._open = this._open.filter(x => x.isConnected && !x._closing && x.getClientRects().length);
+        return this._open[this._open.length - 1] || null;
+    },
+    wire: function () {
+        if (this._wired) return;
+        this._wired = true;
+        document.addEventListener('keydown', (e) => {
+            if (e.key !== 'Escape' || e.isComposing || e.defaultPrevented) return; // 変換中の Esc は文字の取り消し
+            const ov = this.top();
+            if (!ov) return;
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            ov._shClose();
+        }, true);
+        // 外側を押す（箱の中で押して外で離した時は閉じない — 文字を選ぶ時）
+        let from = null;
+        document.addEventListener('pointerdown', (e) => { from = e.target; }, true);
+        document.addEventListener('click', (e) => {
+            const ov = e.target, f = from;
+            from = null;
+            if (!ov || !ov._shOut || ov._closing || (f && f !== ov)) return;
+            ov._shClose();
+        });
+    },
+    // 下へ引く。中を上へ戻している途中（スクロールが上でない）はスクロールを優先
+    drag: function (ov, box) {
+        if (box._shDrag) return;
+        box._shDrag = true;
+        let x0 = 0, y0 = null, dy = 0, t0 = 0, on = false;
+        const busy = (el) => {
+            if (!ov.classList.contains('sh-rise') || ov._closing) return true;
+            if (el.closest('input[type="range"], [data-noswipe]') || (el === document.activeElement && el.matches('textarea, input'))) return true;
+            for (; el && el !== ov; el = el.parentElement) if (el.scrollTop > 0) return true;
+            return false;
+        };
         box.addEventListener('touchstart', (e) => {
-            const sc = e.target.closest('.im-list');
-            if (sc && sc.scrollTop > 0) { y0 = null; return; } // 中を上へ戻している時はスクロールを優先
-            y0 = e.touches[0].clientY; t0 = Date.now(); dy = 0; drag = false;
+            y0 = null;
+            if (e.touches.length !== 1 || busy(e.target)) return;
+            x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; t0 = Date.now(); dy = 0; on = false;
         }, { passive: true });
         box.addEventListener('touchmove', (e) => {
             if (y0 === null) return;
             dy = e.touches[0].clientY - y0;
-            if (!drag && dy > 8) { drag = true; box.classList.remove('bs-in'); box.classList.add('bs-drag'); }
-            if (!drag) return;
+            if (!on) {
+                if (dy < -4 || Math.abs(e.touches[0].clientX - x0) > Math.max(10, dy)) { y0 = null; return; }
+                if (dy <= 8) return;
+                on = true;
+                box.style.animation = 'none';
+                box.classList.add('sh-drag');
+            }
             e.preventDefault();
             box.style.transform = `translateY(${Math.max(0, dy)}px)`;
         }, { passive: false });
         const end = () => {
-            if (y0 === null) return;
-            y0 = null;
-            if (!drag) return;
-            box.classList.remove('bs-drag');
+            if (y0 === null || !on) { y0 = null; return; }
+            y0 = null; on = false;
             const fast = dy > 40 && dy / Math.max(1, Date.now() - t0) > 0.5;
-            if (dy > box.offsetHeight * 0.25 || fast) this.close(ov);
-            else box.style.transform = '';
+            if (dy > Math.min(160, box.offsetHeight * 0.25) || fast) ov._shClose();
+            // 戻す（閉じる前に聞く物は、聞いている間は元の場所に）
+            if (!ov._closing) { box.classList.remove('sh-drag'); box.style.transform = ''; }
         };
         box.addEventListener('touchend', end);
         box.addEventListener('touchcancel', end);
     },
-    close: function (ov) {
-        if (!ov || !ov.isConnected || ov._closing) return;
-        ov._closing = true;
-        const box = ov.firstElementChild;
-        if (!box || !ov.classList.contains('bs-on') || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { ov.remove(); return; }
-        box.classList.remove('bs-in', 'bs-drag');
-        void box.offsetHeight;
-        box.classList.add('bs-out');
-        box.style.transform = 'translateY(100%)';
-        ov.classList.add('bs-fade');
-        setTimeout(() => ov.remove(), 240);
+    bar: function (el, on, o = {}) {
+        if (!el) return;
+        window.App.Dialog.style();
+        clearTimeout(el._shT);
+        if (on) { el.classList.remove('hidden', 'sh-bar-out'); el.classList.add('sh-bar'); return; }
+        const end = () => { if (o.remove) el.remove(); else { el.classList.add('hidden'); el.classList.remove('sh-bar-out'); } };
+        if (this.still() || el.classList.contains('hidden')) { end(); return; }
+        el.classList.add('sh-bar', 'sh-bar-out');
+        el._shT = setTimeout(end, 200);
     },
 };
 
@@ -339,8 +459,7 @@ window.App.SelectSheet = {
         </div>`;
         const list = ov.querySelector('.qd-list');
         const done = (o) => {
-            document.removeEventListener('keydown', onKey, true);
-            ov.remove();
+            window.App.Sheet.hide(ov);
             if (o && select.value !== o.value) {
                 select.value = o.value;
                 select.dispatchEvent(new Event('change', { bubbles: true }));
@@ -352,13 +471,10 @@ window.App.SelectSheet = {
             list.querySelectorAll('.qd-fold').forEach(b => { b.onclick = () => { cur = b.dataset.f; paint(); list.scrollTop = 0; }; });
             list.querySelectorAll('.qd-up').forEach(b => { b.onclick = () => { cur = b.dataset.up; paint(); list.scrollTop = 0; }; });
         };
-        const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); done(null); } };
-        document.addEventListener('keydown', onKey, true);
-        ov.onclick = (e) => { if (e.target === ov) done(null); };
         const find = ov.querySelector('.qd-find');
         if (find) find.oninput = () => { q = find.value; paint(); list.scrollTop = 0; };
         paint();
-        document.body.appendChild(ov);
+        window.App.Sheet.show(ov, () => done(null));
         list.querySelector('.qd-opt.on')?.scrollIntoView({ block: 'nearest' });
     },
 };

@@ -229,8 +229,8 @@ App.QuestionImage = {
             btns.push({ label: img ? '問題の画像を変更' : '問題の画像を入れる', value: 'img', kind: 'plain' });
             if (img) btns.push({ label: '問題の画像を削除', value: 'unimg', kind: 'plain' });
         }
-        btns.push({ label: 'やめる', value: null, kind: 'plain' });
-        const pick = await window.App.Dialog.choose('問題文', btns);
+        btns.push({ label: 'やめる', value: null, kind: 'cancel' });
+        const pick = await window.App.Dialog.choose('', btns, { title: '問題文', list: true });
         if (pick === 'title') title.run();
         else if (pick === 'img') window.App.ItemImage.pick((url) => setImg(url), 1000, 1000);
         else if (pick === 'unimg') setImg(null);

@@ -362,14 +362,14 @@ body.cs-kb .cs-composer { padding-bottom: 8px; }
 @keyframes cs-shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
 
 /* ---------- ＋ のパネル ---------- */
-.cs-sheet { position: fixed; inset: 0; z-index: 40; }
+.cs-sheet { position: fixed; inset: 0; z-index: 40; display: flex; align-items: flex-end; background: rgba(0, 0, 0, 0.6); }
 .cs-sheet.hidden { display: none; }
-.cs-sheet-bg { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.55); }
 .cs-sheet-panel {
-    position: absolute; left: 0; right: 0; bottom: 0; display: grid; gap: 14px;
-    padding: 18px 16px calc(16px + env(safe-area-inset-bottom, 0px)); background: var(--cs-s1);
-    border-radius: 10px 10px 0 0;
+    flex: 1; min-width: 0; display: grid; gap: 14px;
+    padding: 22px 16px calc(16px + env(safe-area-inset-bottom, 0px)); background: var(--qc-s1);
+    border-radius: 16px 16px 0 0;
 }
+.cs-sheet-panel::before { margin-bottom: 0; }
 .cs-field { display: grid; gap: 4px; }
 .cs-field span { font-size: var(--fs-sm); color: var(--cs-sub); }
 .cs-field input, .cs-field textarea {
@@ -377,8 +377,8 @@ body.cs-kb .cs-composer { padding-bottom: 8px; }
     border-bottom: 1px solid var(--cs-line); outline: none; color: var(--cs-text); font: 500 1rem var(--cs-body); resize: none;
 }
 .cs-field input:focus, .cs-field textarea:focus { border-bottom-color: var(--cs-gold); }
-.cs-bulk { justify-self: start; min-height: 44px; padding: 0; background: none; border: none; color: var(--cs-text); font: 500 0.92rem var(--cs-body); text-decoration: underline; text-decoration-color: var(--cs-line); text-underline-offset: 4px; }
-.cs-sheet-ok { height: 46px; border: none; border-radius: 4px; background: var(--cs-s2); color: var(--cs-text); font: 700 0.95rem var(--cs-body); }
+.cs-bulk { width: 100%; min-height: 48px; padding: 0; background: none; border: none; color: var(--cs-text); font: 400 var(--fs-md) var(--cs-body); text-align: left; }
+.cs-sheet-ok { height: 46px; border: none; border-radius: 10px; background: #26262d; color: var(--cs-text); font: 500 var(--fs-md) var(--cs-body); }
 
 /* アプリ全体の入力欄の見た目（枠・地・光る縁）を、この画面では外す — 書く欄は線1本だけ */
 #cs-screen .cs-q, #cs-screen .cs-a, #cs-screen .cs-n, #cs-screen .cs-alt input, :is(#cs-screen, #cm-plus-sheet) .cs-field input, :is(#cs-screen, #cm-plus-sheet) .cs-field textarea {
@@ -896,7 +896,7 @@ html body :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-mai
     :is(#creator-back-btn, #cp-pick, .cp-empty-add, .cp-tab, .creator-rules-subtab-btn, .design-subtab-btn,
         .ds-pick, .ds-seg button, .rp-pick, .rp-tile, .rp-step, #creator-options-extra summary, #creator-set-title, .seg-ctl button, .pb-del,
         #dash-new-set, #dash-new-folder, #dash-sort button, #dash-folder-bar button, .dash-folder, .dash-list-item, .snd-tab, .snd-row-main,
-        .hc-btn, .hl-code, .hl-how, #host-lobby .hl-seg button, .qd-btn.qd-plain, .pbg-cell):not(:disabled, .on, .cp-tab-on, [aria-checked="true"]):hover {
+        .hc-btn, .hl-code, .hl-how, #host-lobby .hl-seg button, .qd-btn:is(.qd-plain, .qd-li), .qd-lis .qd-cancel, .pbg-cell):not(:disabled, .on, .cp-tab-on, [aria-checked="true"]):hover {
         background-color: var(--qc-hover); border-radius: var(--r-ctl, 8px); transition: background-color 0.12s, color 0.12s;
     }
     /*   灰色の文字は1段明るく（金の文字は金のまま） */

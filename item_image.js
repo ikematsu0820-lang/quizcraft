@@ -152,9 +152,9 @@ App.ItemImage = {
         if (can) btns.push({ label: has ? '画像を変更' : '画像を入れる', value: 'img', kind: 'plain' });
         if (can && has) btns.push({ label: '画像を削除', value: 'unimg', kind: 'plain' });
         if (!imgOnly) btns.push({ label: 'この項目を消す', value: 'del', kind: 'danger' });
-        btns.push({ label: 'やめる', value: null, kind: 'plain' });
+        btns.push({ label: 'やめる', value: null, kind: 'cancel' });
         const txt = (row.querySelector('textarea, input[type="text"]')?.value || '').trim();
-        const pick = await window.App.Dialog.choose(txt ? `「${txt.length > 24 ? txt.slice(0, 24) + '…' : txt}」` : '', btns);
+        const pick = await window.App.Dialog.choose(txt ? `「${txt.length > 24 ? txt.slice(0, 24) + '…' : txt}」` : '', btns, { list: true });
         if (pick === 'img') this.pick((url) => { row._img = url; this.decorateRow(row); this.changed(); });
         else if (pick === 'unimg') { row._img = null; this.decorateRow(row); this.changed(); }
         else if (pick === 'del') row.querySelector('.btn-remove-choice, [class^="btn-remove"], .ng-del, .pb-del')?.click();

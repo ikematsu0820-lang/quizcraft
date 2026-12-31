@@ -7,6 +7,7 @@
 //     popup     … ブラウザ標準のポップアップ（alert / confirm / prompt）。App.Dialog を使う
 //     emoji     … 絵文字（絵の文字）。icons.js の線の図を使う
 //     oldWord   … 前の呼び名・やめた言葉（回答・見た目・SE・TOP10 など）。DESIGN.md の呼び名の表に合わせる
+//     sheetOnly … 画面に重ねる物（position:fixed で画面いっぱい）が App.Sheet を通っていない。出方・閉じ方がばらばらに戻る（2026-12-31 持ち主）
 //     leftLine  … 左（片側）だけの色の線（border-left / border-right だけ・box-shadow: inset 3px 0 0 …）。塗りの濃淡か小さな丸で（POLICY 3）
 //   前より増えると失敗（上限は ui_budget.json。減らしたら --write で下げる）
 //     please    … 「〜してください」「お試しください」
@@ -48,7 +49,7 @@ const OLD_WORDS = [
     [/(^|[^A-Za-zァ-ヶー])(OK|NG)([^A-Za-z]|$)/, '「〇」「✕」「正解」「不正解」'],
 ];
 const lists = {
-    popup: [], emoji: [], oldWord: [],
+    sheetOnly: [], popup: [], emoji: [], oldWord: [],
     please: hits(/(ください|下さい)/),
     can: hits(/(できます|られます)[。）)]?$/),
     polite: hits(/(ます|ません)。/),
@@ -117,7 +118,29 @@ for (const f of JS) {
     (s.match(/border-(left|right)\s*:\s*[1-9][^;"'`]*/g) || []).filter(m => !/transparent/.test(m)).forEach(m => lists.leftLine.push([f, m]));
     (s.match(/inset\s+-?[1-9][\d.]*(px|cqh|cqw|em)\s+0(px)?\s+0(px)?[\s,;'"`]/g) || []).forEach(m => lists.leftLine.push([f, m.trim()]));
 }
-const HARD = ['popup', 'emoji', 'oldWord', 'leftLine'];
+// 重ねて出す物は App.Sheet.show（dialog.js）を通す。画面いっぱいの position:fixed を新しく書いたら、
+//   App.Sheet を通して SHEET に足し、dev/tests/popup_motion.js の一覧にも足す
+//   OTHER … 番組の場面・出たままの物・自分の動きが決まっている物（一覧とルールのシート #cm-sheet・浮いた表 #cs-pop・右から入る画面）と、今は使っていない前の画面
+const SHEET = ['qd-ov', 'im-ov', 'design-modal-overlay', 'modal-overlay', 'snd-ov', 'cs-sheet', 'np-ov', 'sm-overlay', 'trial-ov', 'tp-host', 'mans-full', 'pv-ov',
+    'prog-add-menu-modal', 'prog-set-selector-modal', 'prog-settings-modal', 'container-detail-modal'];
+const OTHER = ['cm-sheet', 'cs-pop', 'cs-epage', 'ps-overlay', 'letter-modal-overlay', 'quick-inspector-overlay', 'test-iframe-overlay', 'tp-remote', 'player-ended', 'overlay-ranking', 'overlay-dead', 'mon-pair', 'overlay-result', 'player-rotate-overlay', 'viewer-main-view'];
+const covers = (d) => /position:\s*fixed/.test(d) && !/pointer-events:\s*none/.test(d) && (/inset:\s*0(px)?\s*(;|$|!)/.test(d) || (/(^|[;\s])top:\s*0/.test(d) && /left:\s*0/.test(d) && (/height:\s*100(%|vh|dvh)/.test(d) || /bottom:\s*0/.test(d))));
+for (const f of CSS) {
+    const s = strip(read(f)), re = /([^{}]+)\{([^}]*)\}/g; let m;
+    while ((m = re.exec(s))) {
+        const sel = m[1].trim();
+        if (covers(m[2]) && !/::(before|after)\s*$/.test(sel) && !SHEET.concat(OTHER).some(k => new RegExp('[#.]' + k.replace('.', '\\.') + '(?![\\w-])').test(sel))) lists.sheetOnly.push([f, sel.slice(0, 80)]);
+    }
+}
+for (const f of JS) {
+    const s = strip(read(f));
+    (s.match(/<[a-z]+[^<>]*style="[^"]*position:\s*fixed[^"]*"/g) || []).forEach(t => { if (covers(t.replace(/"$/, ';')) && !SHEET.some(k => t.includes(`"${k}"`))) lists.sheetOnly.push([f, t.slice(0, 80)]); });
+    // 後ろの暗い所を作った数だけ、App.Sheet.show で出しているか
+    const made = (s.match(/className\s*=\s*['"`](qd-ov|im-ov|design-modal-overlay|snd-ov)\b/g) || []).length + (s.match(/class="(im-ov|qd-ov|design-modal-overlay|snd-ov)"/g) || []).length;
+    const shown = (s.match(/Sheet\.show\(/g) || []).length;
+    if (f !== 'index.html' && made > shown) lists.sheetOnly.push([f, `後ろの暗い所 ${made} に App.Sheet.show ${shown}`]);
+}
+const HARD = ['sheetOnly', 'popup', 'emoji', 'oldWord', 'leftLine'];
 const now = Object.fromEntries(Object.entries(lists).map(([k, v]) => [k, v.length]));
 const budgetFile = path.join(__dirname, 'ui_budget.json');
 let budget = {};

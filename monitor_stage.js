@@ -296,7 +296,7 @@ App.Preview = {
             <div class="pv-scenes">${App.MonitorStage.SCENES.map(([k, t]) => `<button type="button" data-scene="${k}">${t}</button>`).join('')}</div>
             <div class="pv-qs"></div>
             <div class="pv-check" aria-hidden="true"></div>`;
-        document.body.appendChild(ov);
+        window.App.Sheet.show(ov, () => this.close(), { full: true });
         document.body.classList.add('cm-noscroll');
         this.ov = ov;
         ov.querySelector('.pv-close').onclick = () => this.close();
@@ -309,8 +309,7 @@ App.Preview = {
         box.innerHTML = terr ? '' : this.src.questions.map((q, i) => `<button type="button" data-q="${i}" aria-label="Q${i + 1}">${i + 1}</button>`).join('');
         box.querySelectorAll('[data-q]').forEach(b => { b.onclick = () => { this.at = +b.dataset.q; this.draw(); }; });
         this._key = (e) => {
-            if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); this.close(); }
-            else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); this.move(e.key === 'ArrowRight' ? 1 : -1); }
+            if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); this.move(e.key === 'ArrowRight' ? 1 : -1); }
         };
         document.addEventListener('keydown', this._key, true);
         ov.querySelector('.pv-close').focus({ preventScroll: true });
@@ -321,7 +320,7 @@ App.Preview = {
         this._run = (this._run || 0) + 1; // 確かめの続きを止める
         if (!this.ov) return;
         document.removeEventListener('keydown', this._key, true);
-        this.ov.remove();
+        window.App.Sheet.hide(this.ov);
         this.ov = null;
         const M = App.CreatorMobile;
         if (!(M && M._sheet)) document.body.classList.remove('cm-noscroll');

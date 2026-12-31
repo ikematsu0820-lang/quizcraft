@@ -212,12 +212,11 @@ window.App.SoundLibrary = {
         ov.id = 'snd-sheet';
         ov.className = 'snd-ov';
         ov.innerHTML = `<div class="snd-sheet" role="dialog" aria-modal="true" aria-label="${sc.label}">
-            <div class="snd-grab" aria-hidden="true"></div>
             <div class="snd-sheet-head"><span class="snd-sheet-title">${sc.label}</span>${this.whereHtml(sc.where)}<button type="button" class="snd-close">閉じる</button></div>
             <div class="snd-sheet-body">${html}</div>
             ${this.addHtml()}
         </div>`;
-        document.body.appendChild(ov);
+        window.App.Sheet.show(ov, () => close());
         // スマホでセットの設定のシートの上に出す時は、同じ高さから重ねる（つまみが2本並ばないように 2026-12-29 持ち主）
         const under = window.App.Device && window.App.Device.isPhone() && document.querySelector('#cm-sheet:not(.hidden) .cm-sheet-panel');
         if (under) {
@@ -225,10 +224,7 @@ window.App.SoundLibrary = {
             const sheetEl = ov.querySelector('.snd-sheet');
             if (top > 0) { sheetEl.style.height = `${window.innerHeight - top}px`; sheetEl.style.maxHeight = 'none'; }
         }
-        const close = () => { ov.remove(); document.removeEventListener('keydown', onKey, true); };
-        const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); close(); } };
-        document.addEventListener('keydown', onKey, true);
-        ov.onclick = (e) => { if (e.target === ov) close(); };
+        const close = () => window.App.Sheet.hide(ov);
         ov.querySelector('.snd-close').onclick = close;
         const choose = (v) => {
             close();

@@ -72,8 +72,10 @@ App.SetMerge = {
     esc: function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); },
 
     // 重ねる画面（形式選択の遊び方と同じ見た目）
+    //   すでに開いている時（セットを選び直す）は、動かさずに中だけ入れ替える
     overlay: function (title, inner) {
-        this.close();
+        const old = document.querySelector('#sm-overlay:not(.sh-out)');
+        document.querySelectorAll('#sm-overlay').forEach(x => x.remove());
         const ov = document.createElement('div');
         ov.id = 'sm-overlay';
         ov.innerHTML = `
@@ -84,12 +86,11 @@ App.SetMerge = {
                 </div>
                 <div class="sm-body">${inner}</div>
             </div>`;
-        document.body.appendChild(ov);
+        window.App.Sheet.show(ov, () => this.close(), { full: true, outside: true, still: !!old });
         ov.querySelector('.sm-close').onclick = () => this.close();
-        ov.onclick = (e) => { if (e.target === ov) this.close(); };
         return ov;
     },
-    close: function () { document.getElementById('sm-overlay')?.remove(); },
+    close: function () { window.App.Sheet.hide(document.getElementById('sm-overlay')); },
 
     // ---- セットの選び方（他セットから追加・別のセットへ 共通）----
     //   番組のセット選び（dialog.js のシート）と同じ: フォルダごとに開き（‹ の行で上へ）、9つ以上は「名前で探す」、
@@ -223,7 +224,7 @@ App.SetMerge = {
                 const ans = Array.isArray(q.c) && q.type === 'choice' && q.correct !== undefined ? (Array.isArray(q.correct) ? q.correct : [q.correct]).map(x => q.c[x]).filter(Boolean).join('／')
                     : (q.correct !== undefined && typeof q.correct !== 'object' ? q.correct : (Array.isArray(q.c) ? `${q.c.length}項目` : ''));
                 return `<label class="sm-q${dup ? ' sm-dup' : ''}">
-                    <input type="checkbox" data-i="${i}" ${dup ? '' : 'checked'}>
+                    <input type="checkbox" data-i="${i}" ${dup ? '' : 'checked'}><i class="ss-dot">${window.App.Icons ? window.App.Icons.svg('check') : ''}</i>
                     <span class="sm-q-text"><b>Q${i + 1}</b> ${this.esc(q.q || '（問題文なし）')}${ans ? `<small>${this.esc(ans)}</small>` : ''}${dup ? '<em>同じ問題文が、もう今のセットにあります</em>' : ''}</span>
                 </label>`;
             }).join('');

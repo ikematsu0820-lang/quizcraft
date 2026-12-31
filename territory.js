@@ -329,13 +329,17 @@ App.Territory = {
     openHost: function () { this._hostOpen = true; this.renderHost(false); },
     closeHost: function () {
         this._hostOpen = false;
-        document.getElementById('tp-host')?.remove();
+        window.App.Sheet.hide(document.getElementById('tp-host'));
         document.body.classList.remove('tp-open');
     },
     renderHost: function (fresh) {
         if (!this._hostOpen || !this.tp) return;
-        let ov = document.getElementById('tp-host');
-        if (!ov) { ov = document.createElement('div'); ov.id = 'tp-host'; document.body.appendChild(ov); }
+        let ov = document.querySelector('#tp-host:not(.sh-out)');
+        if (!ov) {
+            document.getElementById('tp-host')?.remove(); // しまっている途中の物
+            ov = document.createElement('div'); ov.id = 'tp-host';
+            window.App.Sheet.show(ov, () => this.closeHost(), { full: true });
+        }
         document.body.classList.add('tp-open');
         const t = this.tp;
         const players = App.Data.players || {};
@@ -571,7 +575,7 @@ App.Territory.creatorGuide = function () {
     if (ss) ss.onclick = async () => {
         const D = window.App.Dialog;
         if (!D || !D.choose) return;
-        const k = await D.choose('', [...sizes.map(v => ({ label: `${v}×${v}（${v * v}マス）`, value: v, kind: v === rows && v === cols ? 'now' : 'plain' })), { label: 'やめる', value: null, kind: 'plain' }], { title: '盤の大きさ' });
+        const k = await D.choose('', [...sizes.map(v => ({ label: `${v}×${v}（${v * v}マス）`, value: v, kind: v === rows && v === cols ? 'now' : 'plain' })), { label: 'やめる', value: null, kind: 'cancel' }], { title: '盤の大きさ', list: true });
         if (!k) return;
         conf.tpRows = k; conf.tpCols = k;
         el._key = null;

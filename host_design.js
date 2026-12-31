@@ -1067,7 +1067,7 @@ App.Design = {
                     let opts = [];
                     try { opts = JSON.parse(btn.dataset.dsOpts || '[]'); } catch (e) { return; }
                     const cur = String(design[key] ?? '');
-                    const v = await D.choose('', opts.map(([val, t]) => ({ label: t, value: val, kind: val === cur ? 'now' : 'plain' })), { title: btn.dataset.dsTitle || '' });
+                    const v = await D.choose('', opts.map(([val, t]) => ({ label: t, value: val, kind: val === cur ? 'now' : 'plain' })), { title: btn.dataset.dsTitle || '', list: true });
                     if (v === null || v === undefined || v === cur) return;
                     design[key] = v;
                     if (onChange) onChange();
@@ -1360,8 +1360,7 @@ App.Design = {
     // dropdown, so the live preview above stays visible and updates as
     // colors are picked, instead of being covered by the picker.
     _openColorPickerModal: function (design, key, label, anchorEl, onChange) {
-        const existing = document.getElementById('design-color-popover');
-        if (existing) existing.remove();
+        document.getElementById('design-color-popover')?.remove();
 
         const isHex = v => /^#[0-9a-fA-F]{6}$/.test(v || '');
         const sameColor = (a, b) => (a || '').toLowerCase() === (b || '').toLowerCase();
@@ -1370,7 +1369,7 @@ App.Design = {
         pop.id = 'design-color-popover';
         pop.style.cssText = `
             position:fixed; width:236px; max-height:70vh; overflow-y:auto; z-index:10001;
-            background:rgba(20,20,24,0.98); border:1px solid rgba(255,255,255,0.12); border-radius:10px;
+            background:#1e1e23; border-radius:14px;
             box-shadow:0 12px 30px rgba(0,0,0,0.6); padding:10px;
         `;
         pop.innerHTML = `
@@ -1395,7 +1394,12 @@ App.Design = {
             </div>
             ${key === 'mainBgColor' ? '<div id="color-popover-bgimg"></div>' : ''}
         `;
-        document.body.appendChild(pop);
+        // 押した所のそばの小窓。暗い後ろは無く、ふわっと出て消えるだけ（Esc・外側で閉じる）
+        const close = () => {
+            window.App.Sheet.hide(pop);
+            document.removeEventListener('mousedown', onOutsideClick, true);
+        };
+        window.App.Sheet.show(pop, close, { full: true, pop: true });
 
         // Positioned once the real content (palette grid) is in, below —
         // computed after renderAccordion() further down, not here, since
@@ -1542,8 +1546,7 @@ App.Design = {
         // confirm-style modal) is expected to dismiss that way.
         const onOutsideClick = (e) => {
             if (pop.contains(e.target) || e.target === anchorEl) return;
-            pop.remove();
-            document.removeEventListener('mousedown', onOutsideClick, true);
+            close();
         };
         setTimeout(() => document.addEventListener('mousedown', onOutsideClick, true), 0);
     },
@@ -1597,9 +1600,9 @@ App.Design = {
         overlay.id = 'design-grid-modal';
         overlay.className = 'design-modal-overlay';
         overlay.innerHTML = `
-            <div class="design-modal-content" style="max-width:300px; padding:22px !important;">
-                <h3 class="modal-title" style="font-size:1.05em; margin-bottom:6px;">${gridLabel}</h3>
-                <p style="color:#888; font-size:var(--fs-sm); text-align:center; margin:0 0 16px;">
+            <div class="design-modal-content">
+                <h3 class="modal-title">${gridLabel}</h3>
+                <p style="color:#888; font-size:var(--fs-sm); margin:0 0 16px;">
                     左上から順に並び、余ったマスは空欄${choiceCount ? `（いま${choiceCount}${unit}）` : ''}
                 </p>
                 <div style="display:flex; gap:12px; margin-bottom:6px;">
@@ -1621,15 +1624,14 @@ App.Design = {
                     </div>
                 </div>
                 <div id="grid-modal-error" style="color:#ff5555; font-size:var(--fs-sm); text-align:center; min-height:1.2em; margin-bottom:6px;"></div>
-                <div style="display:flex; gap:10px; margin-top:10px;">
-                    <button type="button" id="grid-modal-cancel" style="flex:1; padding:10px; border-radius:8px; background:#333; border:none; color:#ccc; cursor:pointer;">キャンセル</button>
-                    <button type="button" id="grid-modal-ok" style="flex:1; padding:10px; border-radius:8px; background:#c9a24a; border:none; color:#000; font-weight:400; cursor:pointer;">決定</button>
+                <div class="qd-btns">
+                    <button type="button" class="qd-btn qd-cancel" id="grid-modal-cancel">やめる</button>
+                    <button type="button" class="qd-btn qd-ok" id="grid-modal-ok">決定</button>
                 </div>
             </div>
         `;
-        document.body.appendChild(overlay);
-
-        const close = () => overlay.remove();
+        const close = () => window.App.Sheet.hide(overlay);
+        window.App.Sheet.show(overlay, close);
         // −／＋で行数・列数を変える（キーボードを出さない）。「自動」の時は、今の数が入る形から始める
         const rowsEl = overlay.querySelector('#grid-modal-rows');
         const colsEl = overlay.querySelector('#grid-modal-cols');

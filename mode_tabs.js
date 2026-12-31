@@ -79,7 +79,7 @@ App.ModeTabs = {
         const inEdit = () => {
             const v = document.getElementById('creator-view');
             return v && !v.classList.contains('hidden') && v.classList.contains('cm-on') && v.classList.contains('cm-edit')
-                && window.innerWidth < 768 && !document.body.classList.contains('cm-noscroll') && !document.querySelector('.qd-ov');
+                && window.innerWidth < 768 && !document.body.classList.contains('cm-noscroll') && !document.querySelector('.qd-ov:not(.sh-out)');
         };
         const skip = (el) => {
             if (!el || !el.closest) return true;

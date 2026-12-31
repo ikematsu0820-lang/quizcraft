@@ -86,7 +86,7 @@ window.App.ProgConfig = {
             'prog-go-studio-btn': () => this.goToStudio(),
             'prog-open-load-modal-btn': () => this.openLoadModal(),
             'prog-load-exec-btn': () => this.loadSelectedProgram(),
-            'prog-load-close-btn': () => document.getElementById('prog-load-modal').classList.add('hidden')
+            'prog-load-close-btn': () => this.closeWin('prog-load-modal', { keep: true })
         };
 
         Object.keys(map).forEach(id => {
@@ -159,6 +159,7 @@ window.App.ProgConfig = {
 
     // --- Container / Playlist Logic ---
 
+    closeWin: function (id, o) { window.App.Sheet.hide(document.getElementById(id), o); },
     openAddMenu: function () {
         // Bottom sheet for choosing Single or Container
         if (document.getElementById('prog-add-menu-modal')) {
@@ -166,24 +167,24 @@ window.App.ProgConfig = {
         }
 
         const modalHtml = `
-            <div id="prog-add-menu-modal" style="position:fixed; top:0; left:0; right:0; bottom:0; z-index:9999; display:flex; flex-direction:column; justify-content:flex-end;">
-                <div class="modal-bg" style="position:absolute; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6);" onclick="document.getElementById('prog-add-menu-modal').remove()"></div>
-                <div class="modal-content" style="position:relative; background:#1a1a1a; padding:20px; border-radius:16px 16px 0 0; box-shadow:0 -5px 20px rgba(0,0,0,0.5); animation:slideUp 0.3s ease-out;">
+            <div id="prog-add-menu-modal" style="position:fixed; top:0; left:0; right:0; bottom:0; z-index:9999; display:flex; flex-direction:column; justify-content:flex-end; background:rgba(0,0,0,0.6);">
+                <div class="modal-content" style="position:relative; background:#1a1a1a; padding:20px; border-radius:16px 16px 0 0; box-shadow:0 -5px 20px rgba(0,0,0,0.5);">
                     <h3 style="margin:0 0 15px 0; font-size:1.1em; color:#fff; text-align:center;">構成要素を追加</h3>
                     
-                    <button class="btn-block btn-primary" onclick="window.App.ProgConfig.openSetSelector(); document.getElementById('prog-add-menu-modal').remove()" style="margin-bottom:10px; padding:15px; font-weight:bold; font-size:1.1em; text-align:center;">
+                    <button class="btn-block btn-primary" onclick="window.App.ProgConfig.openSetSelector(); window.App.ProgConfig.closeWin('prog-add-menu-modal')" style="margin-bottom:10px; padding:15px; font-weight:bold; font-size:1.1em; text-align:center;">
                         シングル
                     </button>
 
-                    <button class="btn-block btn-info" onclick="window.App.ProgConfig.addContainer(); document.getElementById('prog-add-menu-modal').remove()" style="margin-bottom:20px; padding:15px; font-weight:bold; font-size:1.1em; text-align:center;">
+                    <button class="btn-block btn-info" onclick="window.App.ProgConfig.addContainer(); window.App.ProgConfig.closeWin('prog-add-menu-modal')" style="margin-bottom:20px; padding:15px; font-weight:bold; font-size:1.1em; text-align:center;">
                         マルチ
                     </button>
 
-                    <button onclick="document.getElementById('prog-add-menu-modal').remove()" class="btn-dark btn-block" style="padding:12px;">キャンセル</button>
+                    <button onclick="window.App.ProgConfig.closeWin('prog-add-menu-modal')" class="btn-dark btn-block" style="padding:12px;">キャンセル</button>
                 </div>
             </div>
         `;
         document.body.insertAdjacentHTML('beforeend', modalHtml);
+        window.App.Sheet.show(document.getElementById('prog-add-menu-modal'), null, { bottom: true });
         this._syncElimUnit();
     },
 
@@ -276,7 +277,7 @@ window.App.ProgConfig = {
             const dateStr = set.createdAt ? new Date(set.createdAt).toLocaleDateString('ja-JP') : '';
             const mode = set.config ? set.config.mode : 'normal';
             listHtml += `
-                <div onclick="window.App.ProgConfig.addSetToPlaylistByKey('${set.key}', ${cIdxArg}); document.getElementById('prog-set-selector-modal').remove()" style="padding:15px; border-bottom:1px solid #333; cursor:pointer; display:flex; justify-content:space-between; align-items:center;">
+                <div onclick="window.App.ProgConfig.addSetToPlaylistByKey('${set.key}', ${cIdxArg}); window.App.ProgConfig.closeWin('prog-set-selector-modal')" style="padding:15px; border-bottom:1px solid #333; cursor:pointer; display:flex; justify-content:space-between; align-items:center;">
                     <div>
                         <div style="font-weight:bold; color:#fff; font-size:1em; margin-bottom:4px;">${set.title}</div>
                         <div style="font-size:0.8em; color:#aaa;">${dateStr} / ${Number(set.qCount) || (set.questions ? set.questions.length : 0)}問 (${mode})</div>
@@ -287,12 +288,11 @@ window.App.ProgConfig = {
         });
 
         const modalHtml = `
-            <div id="prog-set-selector-modal" style="position:fixed; top:0; left:0; right:0; bottom:0; z-index:10005; display:flex; flex-direction:column; justify-content:flex-end;">
-                 <div class="modal-bg" style="position:absolute; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8);" onclick="document.getElementById('prog-set-selector-modal').remove()"></div>
-                 <div class="modal-content" style="position:relative; background:#1a1a1a; padding:20px 20px 40px 20px; border-radius:16px 16px 0 0; box-shadow:0 -5px 20px rgba(0,0,0,0.5); height:70%; display:flex; flex-direction:column; animation:slideUp 0.3s ease-out;">
+            <div id="prog-set-selector-modal" style="position:fixed; top:0; left:0; right:0; bottom:0; z-index:10005; display:flex; flex-direction:column; justify-content:flex-end; background:rgba(0,0,0,0.6);">
+                 <div class="modal-content" style="position:relative; background:#1a1a1a; padding:20px 20px 40px 20px; border-radius:16px 16px 0 0; box-shadow:0 -5px 20px rgba(0,0,0,0.5); height:70%; display:flex; flex-direction:column;">
                     <div style="flex-shrink:0; display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; border-bottom:1px solid #333; padding-bottom:10px;">
                         <h3 style="margin:0; color:#fff; font-size:1.2em;">セットを選択</h3>
-                        <button onclick="document.getElementById('prog-set-selector-modal').remove()" style="background:none; border:none; color:#aaa; font-size:2em; line-height:1;">×</button>
+                        <button onclick="window.App.ProgConfig.closeWin('prog-set-selector-modal')" style="background:none; border:none; color:#aaa; font-size:2em; line-height:1;">×</button>
                     </div>
                     <div style="overflow-y:auto; flex:1;">
                         ${listHtml}
@@ -301,6 +301,7 @@ window.App.ProgConfig = {
             </div>
         `;
         document.body.insertAdjacentHTML('beforeend', modalHtml);
+        window.App.Sheet.show(document.getElementById('prog-set-selector-modal'), null, { bottom: true });
     },
 
     renderPlaylist: function () {
@@ -435,12 +436,11 @@ window.App.ProgConfig = {
         }
 
         const modalHtml = `
-            <div id="prog-settings-modal" style="position:fixed; top:0; left:0; right:0; bottom:0; z-index:9999; display:flex; flex-direction:column; justify-content:center; align-items:center;">
-                <div class="modal-bg" style="position:absolute; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6);" onclick="document.getElementById('prog-settings-modal').remove()"></div>
-                <div class="modal-content" style="position:relative; width:90%; max-width:500px; background:#1a1a1a; padding:20px; border-radius:16px; box-shadow:0 5px 25px rgba(0,0,0,0.5); animation:popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);">
+            <div id="prog-settings-modal" style="position:fixed; top:0; left:0; right:0; bottom:0; z-index:9999; display:flex; flex-direction:column; justify-content:center; align-items:center; background:rgba(0,0,0,0.6);">
+                <div class="modal-content" style="position:relative; width:90%; max-width:500px; background:#1a1a1a; padding:20px; border-radius:16px; box-shadow:0 5px 25px rgba(0,0,0,0.5);">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; border-bottom:1px solid #333; padding-bottom:10px;">
                         <h3 style="margin:0; font-size:1.1em; color:#fff;">${title || 'Untitled'}</h3>
-                        <button onclick="document.getElementById('prog-settings-modal').remove()" style="background:none; border:none; color:#aaa; font-size:1.5em; cursor:pointer;">×</button>
+                        <button onclick="window.App.ProgConfig.closeWin('prog-settings-modal')" style="background:none; border:none; color:#aaa; font-size:1.5em; cursor:pointer;">×</button>
                     </div>
 
                     <div style="margin-bottom:20px;">
@@ -464,12 +464,13 @@ window.App.ProgConfig = {
                         </label>
                     </div>
 
-                    <button onclick="document.getElementById('prog-settings-modal').remove()" class="btn-primary btn-block" style="padding:12px; font-weight:bold;">完了</button>
+                    <button onclick="window.App.ProgConfig.closeWin('prog-settings-modal')" class="btn-primary btn-block" style="padding:12px; font-weight:bold;">完了</button>
                 </div>
             </div>
                         `;
 
         document.body.insertAdjacentHTML('beforeend', modalHtml);
+        window.App.Sheet.show(document.getElementById('prog-settings-modal'), null, { pop: true });
     },
 
     // セットごとの設定（足切り・順位発表）を書き換える — 以前はこの関数が
@@ -525,7 +526,7 @@ window.App.ProgConfig = {
         arr.splice(childIdx, 1);
         this.renderPlaylist();
         // Refresh the detail sheet if open
-        if (document.getElementById('container-detail-modal')) {
+        if (document.querySelector('#container-detail-modal:not(.sh-out)')) {
             this.openContainerDetail(parentIdx);
         }
     },
@@ -541,7 +542,9 @@ window.App.ProgConfig = {
         }
         if (!item.options) item.options = [];
 
+        // 開いたままの描き直し（選択肢を外した時）は、動かさずに中だけ入れ替える
         const existing = document.getElementById('container-detail-modal');
+        const still = !!existing && !existing._closing;
         if (existing) existing.remove();
 
         const options = item.options;
@@ -576,9 +579,8 @@ window.App.ProgConfig = {
         }
 
         const modalHtml = `
-            <div id="container-detail-modal" style="position:fixed; top:0; left:0; right:0; bottom:0; z-index:9999; display:flex; flex-direction:column; justify-content:flex-end;">
-                <div class="modal-bg" style="position:absolute; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6);" onclick="document.getElementById('container-detail-modal').remove()"></div>
-                <div class="modal-content" style="position:relative; background:#1a1a1a; padding:20px; border-radius:16px 16px 0 0; box-shadow:0 -5px 20px rgba(0,0,0,0.5); max-height:80vh; display:flex; flex-direction:column; animation:slideUp 0.3s ease-out;">
+            <div id="container-detail-modal" style="position:fixed; top:0; left:0; right:0; bottom:0; z-index:9999; display:flex; flex-direction:column; justify-content:flex-end; background:rgba(0,0,0,0.6);">
+                <div class="modal-content" style="position:relative; background:#1a1a1a; padding:20px; border-radius:16px 16px 0 0; box-shadow:0 -5px 20px rgba(0,0,0,0.5); max-height:80vh; display:flex; flex-direction:column;">
                     <div style="flex-shrink:0; display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; border-bottom:1px solid #333; padding-bottom:10px;">
                         <div>
                             <h3 style="margin:0; font-size:1.1em; color:#fff;">
@@ -590,18 +592,19 @@ window.App.ProgConfig = {
                             </h3>
                             <div style="font-size:0.8em; color:#888; margin-top:4px;">${options.length}択</div>
                         </div>
-                        <button onclick="document.getElementById('container-detail-modal').remove(); window.App.ProgConfig.renderPlaylist();" style="background:none; border:none; color:#aaa; font-size:2em; line-height:1; cursor:pointer;">×</button>
+                        <button onclick="window.App.ProgConfig.closeWin('container-detail-modal'); window.App.ProgConfig.renderPlaylist();" style="background:none; border:none; color:#aaa; font-size:2em; line-height:1; cursor:pointer;">×</button>
                     </div>
                     <div style="overflow-y:auto; flex:1; padding-bottom:10px;">
                         ${optionsHtml}
                     </div>
-                    <button onclick="document.getElementById('container-detail-modal').remove(); window.App.ProgConfig.openSetSelector(${index})" class="btn-primary btn-block" style="padding:14px; font-weight:bold; font-size:1em; flex-shrink:0; margin-top:10px;">
+                    <button onclick="window.App.ProgConfig.closeWin('container-detail-modal'); window.App.ProgConfig.openSetSelector(${index})" class="btn-primary btn-block" style="padding:14px; font-weight:bold; font-size:1em; flex-shrink:0; margin-top:10px;">
                         ＋ 選択肢を追加
                     </button>
                 </div>
             </div>
         `;
         document.body.insertAdjacentHTML('beforeend', modalHtml);
+        window.App.Sheet.show(document.getElementById('container-detail-modal'), null, { bottom: true, still });
     },
 
     updateOptionLabel: function (containerIndex, optionIndex, value) {
@@ -668,7 +671,7 @@ window.App.ProgConfig = {
         const modal = document.getElementById('prog-load-modal');
         const select = document.getElementById('prog-load-select');
         if (!modal || !select) return;
-        modal.classList.remove('hidden');
+        window.App.Sheet.show(modal, () => this.closeWin('prog-load-modal', { keep: true }), { pop: true });
         select.innerHTML = '<option value="">読み込み中...</option>';
         window.db.ref(`saved_programs/${window.App.State.currentShowId}`).once('value', snap => {
             select.innerHTML = '<option value="">-- プログラムを選択 --</option>';
@@ -692,7 +695,7 @@ window.App.ProgConfig = {
         try {
             const data = JSON.parse(opt.dataset.json);
             this.loadProgramData(data);
-            document.getElementById('prog-load-modal').classList.add('hidden');
+            this.closeWin('prog-load-modal', { keep: true });
         } catch (err) { console.error(err); }
     },
 

@@ -32,6 +32,13 @@ run style_guard
 run set_save_diff "diff all ok"
 run save_big_set "big save ok"
 run ui_guard
+CASE=saved run popup_motion "popup saved ok"
+CASE=create run popup_motion "popup create ok"
+CASE=game run popup_motion "popup game ok"
+CASE=host run popup_motion "popup host ok"
+CASE=player run popup_motion "popup player ok"
+CASE=prog run popup_motion "popup prog ok"
+CASE=more run popup_motion "popup more ok"
 run buzz_pass "all wrong -> step 5"
 run buzz_retry_default "新しい: none 全員誤答=2 また押す=たろう 正解=5"
 run buzz_retry_default "前のセット: none,none,otetski,otetski,rest"

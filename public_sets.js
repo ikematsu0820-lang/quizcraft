@@ -112,8 +112,8 @@ App.PublicSets = {
             ov.querySelector('.pf-author').value = prev.author || lastAuthor;
             ov.querySelector('.pf-intro').value = prev.intro || '';
             ov.querySelector('.pf-copy').checked = !!prev.allowCopy;
-            const done = (v) => { ov.remove(); resolve(v); };
-            ov.onclick = (e) => { if (e.target === ov) done(null); };
+            const done = (v) => { window.App.Sheet.hide(ov); resolve(v); };
+            window.App.Sheet.show(ov, () => done(null));
             ov.querySelector('.pf-cancel').onclick = () => done(null);
             ov.querySelector('.pf-ok').onclick = () => {
                 const info = { author: ov.querySelector('.pf-author').value.trim(), intro: ov.querySelector('.pf-intro').value.trim(), allowCopy: ov.querySelector('.pf-copy').checked };
@@ -266,10 +266,9 @@ App.PublicSets = {
             </div>`;
         document.body.insertAdjacentHTML('beforeend', html);
         const ov = document.getElementById('item-menu-modal');
-        window.App.BottomSheet.attach(ov);
-        const close = () => window.App.BottomSheet.close(ov);
+        const close = () => window.App.Sheet.hide(ov);
+        window.App.Sheet.show(ov, close);
         ov.onclick = (e) => {
-            if (e.target === ov) return close();
             const b = e.target.closest('[data-act]');
             if (!b) return;
             close();

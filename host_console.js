@@ -168,7 +168,7 @@ App.HostConsole = {
     onKey: function (e) {
         if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || !(window.App.Device && window.App.Device.isPC())) return;
         const view = document.getElementById('host-control-view');
-        if (!view || view.classList.contains('hidden') || document.querySelector('.qd-ov')) return;
+        if (!view || view.classList.contains('hidden') || document.querySelector('.qd-ov:not(.sh-out)')) return;
         // 文字を書く所・押す物にいる時は、その物の動きのまま（スペースでボタンが2回押されないように）
         const t = e.target;
         if (t && t.closest && t.closest('input, textarea, select, button, [contenteditable="true"], [role="button"]')) return;
@@ -565,7 +565,7 @@ App.HostConsole = {
     openMore: async function () {
         const items = this.moreItems();
         if (!items.length) return;
-        const v = await window.App.Dialog.choose('', items.map((b, i) => ({ label: b.textContent, value: String(i), kind: /^(hc-test-end|hc-pb-end)$/.test(b.id) ? 'danger' : 'plain' })).concat([{ label: '閉じる', value: null, kind: 'plain' }]), { title: 'メニュー' });
+        const v = await window.App.Dialog.choose('', items.map((b, i) => ({ label: b.textContent, value: String(i), kind: /^(hc-test-end|hc-pb-end)$/.test(b.id) ? 'danger' : 'plain' })).concat([{ label: '閉じる', value: null, kind: 'cancel' }]), { title: 'メニュー', list: true });
         if (v !== null && items[+v]) items[+v].click();
     },
     updateMore: function () {
@@ -895,13 +895,10 @@ App.HostConsole = {
             <div class="hc-mon-url">${esc(url)}</div>
             <div class="qd-btns qd-col"><button type="button" class="qd-btn qd-ok">リンクをコピー</button><button type="button" class="qd-btn qd-cancel">閉じる</button></div>
         </div>`;
-        const close = () => { document.removeEventListener('keydown', onKey, true); ov.remove(); };
-        const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); close(); } };
-        document.addEventListener('keydown', onKey, true);
+        const close = () => window.App.Sheet.hide(ov);
         ov.querySelector('.qd-ok').onclick = () => { if (L && L.copy) L.copy(url, 'モニターのリンクをコピーしました'); close(); };
         ov.querySelector('.qd-cancel').onclick = close;
-        ov.onclick = (e) => { if (e.target === ov) close(); };
-        document.body.appendChild(ov);
+        window.App.Sheet.show(ov, close);
     },
 
     // ---------------------------------------------------------

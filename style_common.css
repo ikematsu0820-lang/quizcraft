@@ -133,8 +133,7 @@ body:has(> :is(#host-main-menu-view, #select-type-view, #saved-items-view, #publ
 .login-form-area,
 .panel-section,
 .dashboard-list-area,
-.modal-content,
-.design-modal-content {
+.modal-content {
     background: var(--bg-glass);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
@@ -1342,8 +1341,9 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 #tp-remote.tp-mon .tp-legend { color: var(--th-text, #e5e5e8); }
 /* 数字の盤（numpad.js） */
 /* 数字の盤は、知らせの窓（dialog.js .qd-ov 2147483647）の上にも出す（リハーサルの人数を打てなかった 2026-12-25 持ち主）。後から足すので同じ値でも上に重なる */
-#np-ov { position: fixed; inset: 0; z-index: 2147483647; background: rgba(0,0,0,0.45); display: flex; align-items: flex-end; justify-content: center; }
-#np-ov .np-panel { width: 100%; max-width: 480px; box-sizing: border-box; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); border-radius: 16px 16px 0 0; background: #17171c; border-top: 1px solid #2c2c33; display: flex; flex-direction: column; gap: 12px; }
+#np-ov { position: fixed; inset: 0; z-index: 2147483647; background: rgba(0,0,0,0.6); display: flex; align-items: flex-end; justify-content: center; }
+#np-ov .np-panel { width: 100%; max-width: 480px; box-sizing: border-box; padding: 22px 16px calc(16px + env(safe-area-inset-bottom)); border-radius: 16px 16px 0 0; background: #16161a; display: flex; flex-direction: column; gap: 12px; }
+#np-ov .np-panel::before { margin-bottom: 2px; } /* すき間（gap）があるので、つまみの下は詰める */
 #np-ov .np-head { display: flex; align-items: baseline; gap: 10px; padding: 4px 4px 0; }
 #np-ov .np-label { flex: 1; min-width: 0; color: #8b8b95; font-size: var(--fs-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #np-ov .np-val { color: #fff; font-size: 34px; font-weight: 500; font-variant-numeric: tabular-nums; }
@@ -1353,15 +1353,6 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 #np-ov .np-k { height: 56px; margin: 0; border: none; border-radius: 10px; background: #26262d; color: #fff; font-family: inherit; font-size: 24px; font-weight: 500; }
 #np-ov .np-k.np-sub { font-size: var(--fs-sm); color: #b5b5bd; }
 #np-ov .np-k:active, #np-ov .np-ok:active { filter: brightness(1.25); }
-#np-ov { animation: np-fade 0.2s ease-out; }
-#np-ov .np-panel { animation: np-up 0.24s cubic-bezier(0.2, 0.8, 0.2, 1); }
-#np-ov.np-out { pointer-events: none; animation: np-fade-out 0.2s ease-in forwards; }
-#np-ov.np-out .np-panel { animation: np-down 0.2s ease-in forwards; }
-@keyframes np-fade { from { background: rgba(0,0,0,0); } }
-@keyframes np-fade-out { to { background: rgba(0,0,0,0); } }
-@keyframes np-up { from { transform: translateY(100%); } }
-@keyframes np-down { to { transform: translateY(100%); } }
-@media (prefers-reduced-motion: reduce) { #np-ov, #np-ov .np-panel, #np-ov.np-out, #np-ov.np-out .np-panel { animation-duration: 0.01s; } }
 #np-ov .np-ok { height: 52px; margin: 0; border: none; border-radius: 10px; background: var(--qc-accent, #c9a24a); color: #111; font-family: inherit; font-size: var(--fs-md); font-weight: 500; }
 
 /* 残り時間の段階とタイムアップ（timer_view.js — H6） */

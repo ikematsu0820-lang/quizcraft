@@ -1347,10 +1347,10 @@ window.App.Dashboard = {
         const label = this.SORTS.find(s => s[0] === key)[1];
         bar.innerHTML = `<button type="button">並び順<b>${label}</b>${window.App.Icons.svg('chevron', 14)}</button>`;
         bar.querySelector('button').onclick = async () => {
-            const v = await window.App.Dialog.choose('並び順', [
-                ...this.SORTS.map(([value, l]) => ({ label: l + (value === key ? '（いま）' : ''), value })),
-                { label: 'やめる', value: null, kind: 'plain' }
-            ]);
+            const v = await window.App.Dialog.choose('', [
+                ...this.SORTS.map(([value, l]) => ({ label: l, value, kind: value === key ? 'now' : 'plain' })),
+                { label: 'やめる', value: null, kind: 'cancel' }
+            ], { list: true, title: '並び順' });
             if (!v) return;
             this._sort = v;
             try { localStorage.setItem('qc_set_sort', v); } catch (e) { }
@@ -1478,7 +1478,7 @@ window.App.Dashboard = {
                 <div class="qd-box dash-pick" role="dialog" aria-modal="true">
                     <p class="qd-title">「${this.esc(this._leaf(name))}」に入れるセット</p>
                     <div class="dp-list">${sets.map(it => `
-                        <label class="dp-row"><input type="checkbox" value="${this.esc(it.key)}">
+                        <label class="dp-row"><input type="checkbox" value="${this.esc(it.key)}"><i class="ss-dot">${window.App.Icons.svg('check')}</i>
                             <span class="dp-name">${this.esc(it.title || '名前なし')}</span>
                             <small>${this.esc(it.folder ? `今「${this._leaf(it.folder)}」` : this.fmtName(it.format))}</small></label>`).join('')}</div>
                     <div class="qd-btns"><button type="button" class="qd-btn qd-cancel" data-v="no">やめる</button><button type="button" class="qd-btn qd-ok" data-v="ok" disabled>入れる</button></div>
@@ -1487,11 +1487,10 @@ window.App.Dashboard = {
             const picked = () => [...ov.querySelectorAll('.dp-row input:checked')].map(c => c.value);
             const sync = () => { const n = picked().length; ok.disabled = !n; ok.textContent = n ? `${n}セットを入れる` : '入れる'; };
             ov.querySelectorAll('.dp-row input').forEach(c => { c.onchange = sync; });
-            const done = (v) => { ov.remove(); resolve(v); };
+            const done = (v) => { window.App.Sheet.hide(ov); resolve(v); };
             ok.onclick = () => done(picked());
             ov.querySelector('[data-v="no"]').onclick = () => done(null);
-            ov.onclick = (e) => { if (e.target === ov) done(null); };
-            document.body.appendChild(ov);
+            window.App.Sheet.show(ov, () => done(null));
         });
     },
     renameFolder: async function (old) {
@@ -1549,8 +1548,6 @@ window.App.Dashboard = {
                 if (type === 'set') window.db.ref(`saved_sets_meta/${showId}/${key}/title`).set(newTitle);
                 window.App.Ui.showToast("名前を変更しました");
                 this.loadItems();
-                const modal = document.getElementById('item-menu-modal');
-                if (modal) modal.remove();
             });
         }
     },
@@ -1649,7 +1646,7 @@ window.App.Dashboard = {
 
         // Edit 
         const editAction = isSet
-            ? `window.App.Dashboard.transitionToCreator('${key}'); document.getElementById('item-menu-modal')?.remove()`
+            ? `window.App.Dashboard.transitionToCreator('${key}')`
             : `window.App.ProgConfig.loadProgramForDashboard(window.App.Dashboard.itemCache['${key}'])`;
 
         // Copy
@@ -1666,7 +1663,7 @@ window.App.Dashboard = {
 
         // 下から出る操作のシート — 一番使う「スタート」だけ大きく、ほかは同じ形の行で
         const I = (n) => window.App.Icons.svg(n, 20);
-        const close = "window.App.BottomSheet.close(document.getElementById('item-menu-modal'))"; // 下へしまう動き
+        const close = "window.App.Sheet.hide(document.getElementById('item-menu-modal'))"; // 下へしまう動き
         const kind = isSet ? `セット・${(data.questions || []).length}問` : `番組・${(data.playlist || []).length}セット`;
         // 「同じ部屋で次へ」でセットを選んでいる間は、スタートだけ（テストプレイ・編集・削除は今は要らない）
         const reuse = window.App.State.reuseRoomId;
@@ -1675,7 +1672,7 @@ window.App.Dashboard = {
         // 未完成の問題があるセットは、スタート・リハーサルを出さず「直す」だけ（前は押せてから止められた 2026-12-24 確認 9）
         const badN = isSet && window.App.QuizCheck ? window.App.QuizCheck.incompleteIn(data.questions || []).length : 0;
         const html = `
-            <div id="item-menu-modal" class="im-ov" onclick="if(event.target===this)window.App.BottomSheet.close(this)">
+            <div id="item-menu-modal" class="im-ov">
                 <div class="im-box" role="dialog" aria-label="${title}">
                     <div class="im-head">
                         <div class="im-title-wrap"><div class="im-title">${title}</div><div class="im-kind">${kind}</div></div>
@@ -1688,7 +1685,7 @@ window.App.Dashboard = {
                         ${badN ? '' : `<button type="button" class="im-row" onclick="${testAction}; ${close}">${I('flask')}<span>リハーサル</span></button>`}
                         <button type="button" class="im-row" onclick="${editAction}; ${close}">${I('pencil')}<span>編集する</span></button>
                         <button type="button" class="im-row" onclick="${copyAction}; ${close}">${I('copy')}<span>複製する</span></button>
-                        <button type="button" class="im-row" onclick="window.App.Dashboard.renameItem('${key}', '${type}')">${I('type')}<span>名前を変える</span></button>
+                        <button type="button" class="im-row" onclick="${close}; window.App.Dashboard.renameItem('${key}', '${type}')">${I('type')}<span>名前を変える</span></button>
                         ${isSet ? `<button type="button" class="im-row" onclick="${close}; window.App.Dashboard.pickFolder('${key}')">${I('folder')}<span>フォルダに入れる</span>${data.folder ? `<small class="im-note">今「${this.esc(data.folder)}」</small>` : ''}</button>` : ''}
                         ${isSet && window.App.PublicSets && !window.__isTrial ? (data.isPublic
                             ? `<button type="button" class="im-row" onclick="window.App.PublicSets.unpublish('${key}').then(() => window.App.Dashboard.loadItems()); ${close}">${I('globe')}<span>公開をやめる</span><small class="im-note">今「みんなのセット」に出ています</small></button>`
@@ -1701,7 +1698,7 @@ window.App.Dashboard = {
             </div>
         `;
         document.body.insertAdjacentHTML('beforeend', html);
-        window.App.BottomSheet.attach(document.getElementById('item-menu-modal'));
+        window.App.Sheet.show(document.getElementById('item-menu-modal'));
     },
 
     // Quick Start: セットを直接スタジオに送る
@@ -1903,11 +1900,11 @@ window.App.Dashboard = {
         }
         const t = String(data.title || '名前なし');
         bar.querySelector('span').textContent = `「${t.slice(0, 12)}${t.length > 12 ? '…' : ''}」を削除`;
-        bar.classList.remove('hidden');
+        window.App.Sheet.bar(bar, true);
         clearTimeout(this._svUndoT);
-        this._svUndoT = setTimeout(() => bar.classList.add('hidden'), 6000);
+        this._svUndoT = setTimeout(() => window.App.Sheet.bar(bar, false), 6000);
         bar.querySelector('button').onclick = async () => {
-            bar.classList.add('hidden');
+            window.App.Sheet.bar(bar, false);
             clearTimeout(this._svUndoT);
             await window.db.ref(`${path}/${showId}/${key}`).set(data);
             if (meta) await window.db.ref(`saved_sets_meta/${showId}/${key}`).set(meta);

@@ -1116,17 +1116,17 @@ App.PanelBoard = {
         overlay.id = 'pb-paste-modal';
         overlay.className = 'design-modal-overlay';
         overlay.innerHTML = `
-            <div class="design-modal-content" style="max-width:460px; padding:20px !important;">
-                <h3 class="modal-title" style="font-size:var(--fs-md); margin-bottom:8px;">盤面をまとめて貼り付け</h3>
+            <div class="design-modal-content">
+                <h3 class="modal-title">盤面をまとめて貼り付け</h3>
                 <textarea id="pb-paste-text" placeholder="文学	10	『こころ』の作者は？	夏目漱石\n科学	10	水の化学式は？	H2O" style="width:100%; height:180px; min-height:180px; padding:8px; box-sizing:border-box; font-size:var(--fs-sm); background:var(--qc-s2); color:var(--qc-text); border:none; border-radius:8px; resize:vertical;"></textarea>
                 <label class="qc-sw-row" style="margin:8px 0;"><span>今の盤面を置き換え</span><input type="checkbox" class="qc-sw" id="pb-paste-replace" checked></label>
-                <div style="display:flex; gap:8px;">
-                    <button type="button" id="pb-paste-cancel" style="flex:1; padding:9px; border-radius:8px; background:var(--qc-s2); border:none; color:var(--qc-text); cursor:pointer;">閉じる</button>
-                    <button type="button" id="pb-paste-ok" style="flex:2; padding:9px; border-radius:8px; background:var(--qc-accent); border:none; color:var(--qc-accent-ink); cursor:pointer;">追加</button>
+                <div class="qd-btns">
+                    <button type="button" class="qd-btn qd-cancel" id="pb-paste-cancel">閉じる</button>
+                    <button type="button" class="qd-btn qd-ok" id="pb-paste-ok">追加</button>
                 </div>
             </div>`;
-        document.body.appendChild(overlay);
-        const close = () => overlay.remove();
+        const close = () => window.App.Sheet.hide(overlay);
+        window.App.Sheet.show(overlay, () => overlay.querySelector('#pb-paste-cancel').click()); // 書きかけがあれば聞いてから
         const readRows = () => {
             return overlay.querySelector('#pb-paste-text').value.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(l => {
                 const [name, pts, pq, answer] = l.split(/\t|,|，/).map(x => x.trim());
@@ -1164,7 +1164,7 @@ App.PanelBoard = {
         if (!II) return;
         const after = (url) => { row._fimg = url || null; this.paintFimg(row); if (done) done(row._fimg); if (II.changed) II.changed(); if (window.App.CreatorDraft) window.App.CreatorDraft.saveSoon(); };
         if (row._fimg) {
-            const v = await window.App.Dialog.choose('', [{ value: 'swap', label: '差し替え' }, { value: 'off', label: '画像を外す', kind: 'danger' }, { value: null, label: 'やめる', kind: 'cancel' }]);
+            const v = await window.App.Dialog.choose('', [{ value: 'swap', label: '差し替え' }, { value: 'off', label: '画像を外す', kind: 'danger' }, { value: null, label: 'やめる', kind: 'cancel' }], { list: true });
             if (v === 'off') { after(null); return; }
             if (v !== 'swap') return;
         }
@@ -1267,17 +1267,17 @@ App.PanelBoard = {
         overlay.id = 'pb-paste-modal';
         overlay.className = 'design-modal-overlay';
         overlay.innerHTML = `
-            <div class="design-modal-content" style="max-width:440px; padding:20px !important;">
-                <h3 class="modal-title" style="font-size:var(--fs-md); margin-bottom:8px;">パネルをまとめて貼り付け</h3>
+            <div class="design-modal-content">
+                <h3 class="modal-title">パネルをまとめて貼り付け</h3>
                 <textarea id="pb-paste-text" placeholder="${this.panelQ ? '果物	りんごの生産量日本一の都道府県は？	青森県\n野菜	ねぎの生産量日本一の都道府県は？	埼玉県	2' : '青森	青森市\n岩手	盛岡市	2'}" style="width:100%; height:180px; min-height:180px; padding:8px; box-sizing:border-box; font-size:var(--fs-sm); background:var(--qc-s2); color:var(--qc-text); border:none; border-radius:8px; resize:vertical;"></textarea>
                 <label class="qc-sw-row" style="margin:8px 0;"><span>今のパネルを置き換え</span><input type="checkbox" class="qc-sw" id="pb-paste-replace" checked></label>
-                <div style="display:flex; gap:8px;">
-                    <button type="button" id="pb-paste-cancel" style="flex:1; padding:9px; border-radius:8px; background:var(--qc-s2); border:none; color:var(--qc-text); cursor:pointer;">閉じる</button>
-                    <button type="button" id="pb-paste-ok" style="flex:2; padding:9px; border-radius:8px; background:var(--qc-accent); border:none; color:var(--qc-accent-ink); cursor:pointer;">追加</button>
+                <div class="qd-btns">
+                    <button type="button" class="qd-btn qd-cancel" id="pb-paste-cancel">閉じる</button>
+                    <button type="button" class="qd-btn qd-ok" id="pb-paste-ok">追加</button>
                 </div>
             </div>`;
-        document.body.appendChild(overlay);
-        const close = () => overlay.remove();
+        const close = () => window.App.Sheet.hide(overlay);
+        window.App.Sheet.show(overlay, () => overlay.querySelector('#pb-paste-cancel').click()); // 書きかけがあれば聞いてから
         const readRows = () => {
             const num = (v) => v !== undefined && v !== '' && !isNaN(Number(v)) ? Number(v) : '';
             return overlay.querySelector('#pb-paste-text').value.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(l => {

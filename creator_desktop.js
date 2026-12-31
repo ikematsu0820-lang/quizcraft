@@ -456,7 +456,7 @@ App.CreatorDesktop = {
         u.querySelector('span').textContent = text;
         const left = document.getElementById('cp-left'), list = document.getElementById('cp-qlist');
         if (left && list) u.style.bottom = Math.max(8, left.getBoundingClientRect().bottom - list.getBoundingClientRect().bottom + 8) + 'px';
-        u.classList.remove('hidden');
+        window.App.Sheet.bar(u, true);
         clearTimeout(this._undoT);
         this._undoT = setTimeout(() => this.hideUndo(), 4000);
         if (!this._undoWired) {
@@ -468,7 +468,7 @@ App.CreatorDesktop = {
     },
     hideUndo: function () {
         clearTimeout(this._undoT);
-        document.getElementById('cp-undo')?.classList.add('hidden');
+        window.App.Sheet.bar(document.getElementById('cp-undo'), false);
     },
 
     undoDelete: function () {
