@@ -131,6 +131,8 @@ App.KeibaBoard = {
         </div>`;
         this.fit(box);
         this.fitSide(box.querySelector('.kb-side'));
+        // 書体が後から届いた時は、測り直す（字の幅と行の高さが変わる）
+        if (document.fonts && document.fonts.status === 'loading') document.fonts.ready.then(() => { const s2 = box.querySelector('.kb-side'); if (s2) { this.fit(box); this.refitSide(s2); } });
         box.querySelectorAll('.kb-img').forEach(im => { if (!im.complete) im.onload = () => this.fit(box); }); // 写真の幅が決まると名前の場所が狭くなる
         if (fresh.length && V.sceneSfx) { try { V.sceneSfx('seFlip'); } catch (e) { /* noop */ } }
     },
@@ -150,8 +152,9 @@ App.KeibaBoard = {
             if (w / need < this.SQ) {
                 const two = PB && PB.halve ? PB.halve(b.textContent) : null;
                 em = w / need / this.SQ * 0.97; // 1行のまま字を小さくする時
+                // 2行の時は、枠の上下に少し余白を残す（2026-12-31 持ち主。前は枠すれすれ）
                 const long = two ? need * Math.max(...two.map(t => [...t].length)) / [...b.textContent].length : 0;
-                const em2 = two ? Math.min(1, h / (f * 2.3), w / long / this.SQ * 0.97) : 0;
+                const em2 = two ? Math.min(1, h * 0.86 / (f * 2.3), w / long / this.SQ * 0.97) : 0;
                 if (em2 > em) { em = em2; PB.twoLines(b, two); }
                 b.style.fontSize = `${em.toFixed(3)}em`;
             }
@@ -191,21 +194,32 @@ App.KeibaBoard = {
         }).join('');
         return `<div class="kb-plist">${rows}</div>`;
     },
-    // 全員が入る詰め方にする: 馬券を折り返して全部 → 馬券は1行（長い時は横に7割まで詰める） → 名前と点だけ → それを小さく → 小さく2列
-    //   （前は人数だけで決めていて、9人・10人だと下の人が画面の外に出ていた 2026-12-31 持ち主「はい、直して」）
+    // 全員が入る詰め方にする: 馬券を折り返して全部 → 馬券は1行 → 行の余白を詰める → 名前と点だけ → それを小さく → 同じ字のまま2列 → 小さく2列
+    //   （前は人数だけで決めていて、9人・10人だと下の人が画面の外に出ていた 2026-12-31 持ち主「はい、直して」。8人は本番の書体だと行が高く、
+    //    馬券が消えていた・15人で字が急に小さくなった 2026-12-31 持ち主「1〜9は全部はい」）
+    STEPS: ['kb-few', '', 'kb-tight', 'kb-name', 'kb-name kb-many', 'kb-name kb-many kb-two kb-lg', 'kb-name kb-many kb-two'],
     fitSide: function (side) {
         const list = side && side.querySelector('.kb-plist');
         if (!list) return;
         const n = list.childElementCount;
         let c;
-        for (c of ['kb-few', '', 'kb-name', 'kb-name kb-many', 'kb-name kb-many kb-two'].slice(n <= 6 ? 0 : n <= 8 ? 1 : 2)) {
+        for (c of this.STEPS.slice(n <= 6 ? 0 : n <= 8 ? 1 : 3)) {
             list.className = `kb-plist ${c}`.trim();
             if (!side.clientHeight || list.offsetHeight <= side.clientHeight + 1) break;
         }
-        if (c) return;
-        const long = [...list.querySelectorAll('.kb-p2 i')].map(i => ({ i, r: i.clientWidth / Math.max(1, i.scrollWidth) })).filter(x => x.r < 1 && x.r >= this.SQ);
-        long.forEach(({ i, r }) => { i.style.flex = 'none'; i.style.transform = `scaleX(${r.toFixed(3)})`; });
+        // 1行に入らない字は横に7割まで詰め、馬券はそれでも長ければ字も少し小さく（画面の高さの2%まで）。それより長い時だけ「…」
+        const rows = c === 'kb-few' ? [] : [...list.querySelectorAll(/kb-name/.test(c) ? '.kb-p1 b' : '.kb-p2 i')];
+        const long = rows.map(el => ({ el, r: el.clientWidth / Math.max(1, el.scrollWidth) })).filter(x => x.r < 1);
+        long.forEach(({ el, r }) => {
+            const min = el.tagName === 'I' ? this.SMALL : 1;
+            if (r < this.SQ * min) return;
+            if (r < this.SQ) el.style.fontSize = `${(r / this.SQ * 0.99).toFixed(3)}em`;
+            el.style.overflow = 'visible'; el.style.textOverflow = 'clip'; el.style.transformOrigin = '0 50%';
+            el.style.transform = `scaleX(${Math.max(this.SQ, r).toFixed(3)})`;
+        });
     },
+    SMALL: 0.84,
+    refitSide: function (side) { side.querySelectorAll('.kb-p1 b, .kb-p2 i').forEach(el => el.removeAttribute('style')); this.fitSide(side); },
     // 解答者の点・結果が届いた時は、右の列だけ描き直す（板はめくり直さない）
     updateLive: function (V) {
         const st = V._st;

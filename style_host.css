@@ -4273,8 +4273,7 @@ input:checked+.pro-slider:before {
 .ds-seg button svg { display: block; }
 #creator-view .ds-cell.ds-mini { --sel-minh: 32px; --sel-pad: 0 16px 0 4px; --sel-arrow: right 3px center; --sel-arrow-size: 12px; }
 
-/* 問題作成: プレビュー側（白枠の中の入力行）は明るめに — 文字ははっきり
-   白、入力欄は薄いグレー。パネル側（下のタブ類）は暗めにして目立たせない */
+/* 問題作成: 下の入力行。入力欄は、選択肢・連想などと同じ暗い地に白い字（2026-12-31 持ち主。前は一問一答・数字予想・スライドの正解だけ白い欄だった） */
 #creator-view #creator-outside-opts {
     background: #26262c !important;
 }
@@ -4284,12 +4283,12 @@ input:checked+.pro-slider:before {
     color: #fff !important;
 }
 #creator-view:not(:has(#creator-assoc-answer)) #creator-outside-opts :is(input[type="text"], textarea.ans-ta) {
-    background: #d9dde3 !important;
-    color: #111 !important;
-    border: 1px solid #b8bec8 !important;
+    background: var(--qc-s3) !important;
+    color: #fff !important;
+    border: none !important;
 }
 #creator-view #creator-outside-opts :is(input[type="text"], textarea.ans-ta)::placeholder {
-    color: #6b7280 !important;
+    color: var(--qc-dim) !important;
 }
 
 /* パネル（デザイン/ルール設定/その他の中身）の背景を少し明るくして、
@@ -4967,18 +4966,6 @@ details.rule-adv[open] > summary { border-bottom: 1px solid #2a2a30; }
 #creator-monitor-preview.cvf .choice-correct-chk { position: absolute; left: 8px; top: 8px; margin: 0 !important; }
 #creator-monitor-preview.cvf .choice-frame > button { position: absolute; right: 4px; top: 2px; }
 
-/* 境目のつまみ（ドラッグで問題と回答の大きさを変える） */
-#layout-divider { position: absolute; left: 3%; right: 3%; height: 14px; margin-top: -7px; z-index: 40; cursor: row-resize; display: flex; align-items: center; justify-content: center; touch-action: none; }
-#layout-divider.ld-row { top: 3% !important; bottom: 3%; left: auto; right: auto; width: 14px; height: auto; margin: 0 0 0 -7px; cursor: col-resize; }
-#layout-divider .ld-grip { position: absolute; left: 0; right: 0; top: 6px; border-top: 2px dashed rgba(201, 162, 74, 0.0); transition: border-color 0.15s; }
-#layout-divider.ld-row .ld-grip { left: 6px; right: auto; top: 0; bottom: 0; border-top: none; border-left: 2px dashed rgba(201, 162, 74, 0.0); }
-#creator-monitor-preview:hover #layout-divider .ld-grip { border-color: rgba(201, 162, 74, 0.3); }
-#layout-divider:hover .ld-grip, #layout-divider.ld-active .ld-grip { border-color: rgba(201, 162, 74, 0.85); }
-#layout-divider .ld-tip { position: relative; padding: 1px 8px; border-radius: 4px; background: #e5e5e8; color: #111114; font-size: 0.62rem; font-weight: bold; opacity: 0; transition: opacity 0.15s; pointer-events: none; }
-/* 「自動」の札はつまみに触れた時だけ（プレビューに触れるたびに問題文へ重なっていた） */
-#layout-divider:hover .ld-tip, #layout-divider.ld-active .ld-tip { opacity: 1; }
-/* パネルの上の欄（1行のタイトル）は大きさを変えない — つまみが欄に重なり、押しても書けなかった（2026-12-19 持ち主） */
-@media (min-width: 768px) { #creator-view.pbq-title #layout-divider { display: none; } }
 
 /* プレビュー上部の「標準／バラエティ枠」 */
 #creator-bezel-topbar { display: flex; justify-content: flex-start; }

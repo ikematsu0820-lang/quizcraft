@@ -1372,6 +1372,8 @@ window.App.Creator = {
         let layout = window.App.Design ? window.App.Design.normalizeLayout(d.layout) : (d.layout || 'top');
         // 中央は一問一答だけ — 他の形式では上側として描く
         if (layout === 'center' && !isFreeLayout) layout = 'top';
+        // PCで書く時は、いつも問題が上・解答が下（layout_editor.js isPcWriting）。並びは右上の小さな絵で見る
+        if (layout !== 'center' && window.App.LayoutEditor && window.App.LayoutEditor.isPcWriting()) layout = 'top';
         const isRow = (layout === 'left' || layout === 'right');
         if (flexWrap) {
             flexWrap.style.flexDirection = { top: 'column', bottom: 'column-reverse', left: 'row', right: 'row-reverse' }[layout] || 'column';
@@ -3444,8 +3446,6 @@ document.addEventListener('DOMContentLoaded', () => {
     window.App.Creator.renderPreviewSlideTabs();
     document.getElementById('question-text')?.addEventListener('input', () => {
         window.App.Creator.fitQuestionTextHeight();
-        // 問題文の行が増えたら境目のつまみも付いて動く（問題文の真ん中に線が残っていた）
-        try { window.App.LayoutEditor && window.App.LayoutEditor.renderDivider(); } catch (e) { /* noop */ }
     });
 });
 

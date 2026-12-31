@@ -77,8 +77,6 @@ for (const f of CSS) {
 }
 
 // 左（片側）だけの線 — 場所を問わず1つでもあれば失敗（2026-12-28 持ち主。12/22 の作り直しで並べる枠に戻ってしまった）
-//   区切りを動かすつまみ（作る画面の #layout-divider .ld-grip）は線そのものが道具なので数えない
-const LEFT_EXEMPT = /ld-grip/;
 const sideOnly = (body) => {
     const side = body.match(/border-(left|right)\s*:\s*([^;]+)/);
     if (side && !/^\s*(none|0|0px)\b/.test(side[2]) && !/transparent/.test(side[2]) && /\d/.test(side[2]) && !/(^|;)\s*border\s*:\s*[^;]*[1-9]/.test(body) && !/border-(top|bottom)\s*:\s*[^;]*[1-9]/.test(body)) return `border-${side[1]}: ${side[2].trim()}`;
@@ -93,7 +91,7 @@ for (const f of CSS) {
     const re = /([^{}]+)\{([^}]*)\}/g; let m;
     while ((m = re.exec(s))) {
         const sel = m[1].trim(), body = m[2];
-        const hit = !LEFT_EXEMPT.test(sel) && sideOnly(body);
+        const hit = sideOnly(body);
         if (hit) lists.leftLine.push([f, `${sel.slice(0, 60)} { ${hit} }`]);
         if (GRAD_CSS.includes(f)) {
             (body.match(/gradient\(/g) || []).forEach(() => lists.grad.push([f, sel.slice(0, 60)]));

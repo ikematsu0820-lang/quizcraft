@@ -267,6 +267,7 @@ run rejoin "rejoin all ok"
 run monitor_pair "PC: 番号=true 部屋=true | つないだ後: 隠れた AAA234 題名あり | 替えた後: BBB234 題名あり 受け取り口=5 . 司会: ついていく=true 行=4821"
 run monitor_code "ない部屋=部屋 ZZZ999 が見つかりません ある部屋=AAA234 題名あり | 空=番号の画面 | スマホ=出ない/下の入口あり | 1時間前=OLD234/モニターの番号 4821/true | 48時間前=番号/-/true 入れ直し=OLD234 | 閉じている=モニター 4821 は開いていません（番号でつなぐ） 開いている=モニター 4821 をつなぎました（4821） あとで閉じた=4821 未接続"
 run keiba_names "keiba names all ok"
+run derby_nine "derby nine all ok"
 run pc_split_rows "split rows: 1280 choice=2/2 割合=21 | 1280 choice左=2/2 割合=21 | 1280 sort=9/9 割合=21 | 1280 multi=4/4 割合=21 | 1920 choice=2/2 割合=21 | 1920 choice左=2/2 割合=21 | 1920 sort=9/9 割合=21 | 1920 multi=4/4 割合=21 | 390 choice=2/2 割合=21 | 390 choice左=2/2 割合=21 | 390 sort=9/9 割合=21"
 run pc_panel49 "panel49 12801: 49マス 固まらない 切れ=0 長い文=折り返す 巻き位置=同じ | 1280多: 49マス 固まらない 切れ=0 長い文=折り返す 巻き位置=同じ | 19201: 49マス 固まらない 切れ=0 長い文=折り返す 巻き位置=同じ | 1920多: 49マス 固まらない 切れ=0 長い文=折り返す 巻き位置=同じ"
 wait
