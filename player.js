@@ -371,14 +371,10 @@ function plWait(el, tone, html) {
     el.innerHTML = html;
 }
 // 待合室のルールの絵札 — 解答権・配点・勝敗を3枚で（前は「今回の遊び方」の説明文 2026-12-22）
+//   中身は司会者の端末が、司会の「？」と同じ所（rule_card.js tiles）から作って部屋の設定に入れる。ここでは書かない
 function plRuleTiles() {
-    const c = roomConfig || {};
-    const who = { normal: ['users', '一斉'], buzz: ['bolt', '早押し'], turn: ['refresh', '順番'], nominate: ['user', '指名'], solo: ['user', '1人'] }[c.mode];
-    const pts = Number(c.uniformPts) || 1;
-    const how = { uniform: ['correct', `正解${pts}点`], ranked: ['watch', '早い人ほど<br>高得点'], time: ['watch', '残り秒で得点'], hint: ['list', '少ないヒント<br>ほど高得点'], first: ['flag', `先着${parseInt(c.firstN) || 1}人`], bet: ['hash', '賭け'], near: ['hash', '近い順'], pos: ['list', '順位で得点'] }[c.scoreType || 'uniform'];
-    const win = { survival: ['wrong', 'サバイバル'], winthrough: ['flag', '勝ち抜け'], timerace: ['watch', 'タイムレース'], territory: ['grid', '陣取り'] }[c.gameType] || ['trophy', '得点制'];
-    const tile = (t) => t ? `<div class="pl-tile"><i>${PL.ic(t[0], 26)}</i><b>${t[1]}</b></div>` : '';
-    return `<div class="pl-tiles">${tile(who)}${tile(how)}${tile(win)}</div>`;
+    const list = Object.values((roomConfig || {}).ruleTiles || {});
+    return list.length ? `<div class="pl-tiles">${list.map(t => `<div class="pl-tile"><i>${PL.ic(t.i, 26)}</i><b>${String(t.t || '').replace(/&/g, '&amp;').replace(/</g, '&lt;')}</b></div>`).join('')}</div>` : '';
 }
 // 自分の答えを小さな札で（択一は選んだキーが光って残るので出さない）
 function plMine(el, a) {

@@ -76,14 +76,14 @@ const check = (name, ok, got) => { console.log(`${ok ? 'OK ' : 'NG '} ${name}${o
     await pickDialog('押した順のまま');
     check(`${tag} ほかの人を押した順のままに`, (await conf()).req === 'keep', JSON.stringify(await conf()));
     // 「今回の遊び方」は、待合室で変えたルールの文で開く・行の間は「モニター」の行と同じ
-    const guide = async () => { await h.evaluate(() => document.querySelector('#host-lobby .hl-guide-link:not(.hl-mon):not(.hl-set-row)').click()); await h.waitForTimeout(300); const t = await h.evaluate(() => document.querySelector('.qd-ov .qd-msg').textContent); await pickDialog('閉じる'); return t; };
-    const g1 = await guide(); check(`${tag} 遊び方: 答え直しなし`, /もう押せない/.test(g1) && /次に押していた人へ/.test(g1), g1);
+    const guide = async () => { await h.evaluate(() => document.querySelector('#host-lobby .hl-guide-link:not(.hl-mon):not(.hl-set-row)').click()); await h.waitForTimeout(300); const t = await h.evaluate(() => document.querySelector('.rc-box .rc-body').textContent); await pickDialog('閉じる'); return t; };
+    const g1 = await guide(); check(`${tag} 遊び方: 答え直しなし`, /誤答者答え直しなし/.test(g1) && !/全員押し直し/.test(g1), g1);
     const gap = await h.evaluate(() => { const g = (a, b) => Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom); const r = document.querySelectorAll('#host-lobby .hl-set-row'); return [g(r[0], r[1]), g(r[1], r[2]), g(document.querySelector('#host-lobby .hl-seg'), document.querySelector('#host-lobby .hl-mon'))]; });
     check(`${tag} 行の間は「モニター」の行と同じ`, gap[0] === gap[2] && gap[1] === gap[2], gap.join(','));
     // 3) 始めると番号が第11問から
     await h.evaluate(() => document.querySelector('#host-lobby .hl-set-row[data-k="pen"]').click()); await h.waitForTimeout(500);
     await pickDialog('答え直しあり');
-    const g2 = await guide(); check(`${tag} 遊び方: 答え直しあり`, /もう一度押せる/.test(g2), g2);
+    const g2 = await guide(); check(`${tag} 遊び方: 答え直しあり`, /誤答者答え直しあり/.test(g2), g2);
     for (let i = 0; i < 6; i++) { const s = await h.evaluate(() => window.App.Studio.currentStepId); if (s === 2) break; await h.evaluate(() => document.getElementById('console-btn-phase-main').click()); await h.waitForTimeout(500); }
     const head = await h.evaluate(() => (document.querySelector('.hc-prog, #hc-prog, [class*="hc-head"]') || {}).innerText || '');
     const lbl = await h.evaluate((r) => window.__fakeDb._get(`rooms/${r}/status/qNumLabel`), await room());

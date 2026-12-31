@@ -88,7 +88,6 @@ App.HostLobby = {
         const conf = this.conf();
         const pl0 = (App.Data.periodPlaylist || [])[0] || {};
         const title = conf.periodTitle || (this.started() ? '' : pl0.title) || '';
-        const guide = conf.playerGuide || '';
         // 競馬は遊び方を札で（長い文の窓を開かずに見える — 2026-12-29 持ち主 ダービーの点検 10）
         const RPg = window.App.RankPick;
         const chips = RPg && RPg.guideChips ? RPg.guideChips(conf, App.Data.studioQuestions || []) : null;
@@ -109,7 +108,7 @@ App.HostLobby = {
                 <div class="hl-k">参加者 <b class="hl-count">0</b>人</div>
                 <div class="hl-players"></div>
             </div>
-            ${chips ? `<div class="hl-sec"><div class="hl-k">今回の遊び方</div><div class="hl-rules">${chips.map(t => `<span class="hl-p">${this.esc(t)}</span>`).join('')}</div></div>` : guide ? `<div class="hl-sec"><button type="button" class="hl-guide-link"><span>今回の遊び方</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button></div>` : ''}
+            ${chips ? `<div class="hl-sec"><div class="hl-k">今回の遊び方</div><div class="hl-rules">${chips.map(t => `<span class="hl-p">${this.esc(t)}</span>`).join('')}</div></div>` : (App.Data.studioQuestions || []).length ? `<div class="hl-sec"><button type="button" class="hl-guide-link"><span>今回の遊び方</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button></div>` : ''}
             <div class="hl-sec hl-set"></div>
             <div class="hl-sec hl-place">
                 <div class="hl-k">プレイ環境</div>
@@ -130,9 +129,9 @@ App.HostLobby = {
         if (codeBtn) codeBtn.onclick = () => this.copy(code, '部屋コードをコピーしました');
         const shareBtn = box.querySelector('.hl-share');
         if (shareBtn) shareBtn.onclick = () => this.share();
-        // 遊び方は長い文なので、押した時だけ出す（2026-12-11 持ち主の希望）
+        // 遊び方は押した時だけ出す（2026-12-11 持ち主の希望）。本番中の「？」と同じ配点とルールの行（rule_card.js）
         const gl = box.querySelector('.hl-guide-link:not(.hl-mon)');
-        if (gl) gl.onclick = () => window.App.Dialog.alert(this.conf().playerGuide || guide, /* 待合室で変えたルールの文で */ { title: '今回の遊び方', ok: '閉じる' });
+        if (gl) gl.onclick = () => window.App.RuleCard.open();
         // 遊ぶ場所: 会場（モニターあり）／スマホだけ — 出題のたびに待合室で選ぶ（持ち主と決めた）
         //   status.playMode … 'phone' ならスマホだけ（解答者のスマホにモニターと同じ画面・音もスマホ）。無ければ会場
         //   status.playerMonitor … 前からある「スマホにモニターを映す」の印（スマホだけの時に付ける）
@@ -255,9 +254,8 @@ App.HostLobby = {
         const code = App.State.currentRoomId;
         if (!conf || !code) return;
         Object.assign(conf, patch);
-        const RE = window.App.RuleEngine;
-        if (RE && RE.playerGuide) conf.playerGuide = RE.playerGuide(conf, App.Data.studioQuestions);
-        window.db.ref(`rooms/${code}/config`).update(Object.assign({}, patch, { playerGuide: conf.playerGuide || null }));
+        window.App.RuleCard.stamp(conf, App.Data.studioQuestions);
+        window.db.ref(`rooms/${code}/config`).update(Object.assign({}, patch, { ruleTiles: conf.ruleTiles }));
         if ('qNumBase' in patch) {
             window.db.ref(`rooms/${code}/status`).update({ qNumBase: patch.qNumBase || null });
             const pc = document.getElementById('btn-phase-main');
