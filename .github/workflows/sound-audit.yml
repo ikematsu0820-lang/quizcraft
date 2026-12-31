@@ -9,6 +9,10 @@ jobs:
   audit:
     runs-on: ubuntu-latest
     timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        n: [gate, judge, old, popup]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v4
@@ -16,15 +20,18 @@ jobs:
       - run: |
           npm install --no-save playwright@1.63.0
           npx playwright install --with-deps chromium
-      - env: { PLAYWRIGHT: playwright }
+      - env: { PLAYWRIGHT: playwright, N: "${{ matrix.n }}" }
+        shell: bash {0}
         run: |
           python3 -m http.server 8765 >/dev/null 2>&1 &
           sleep 1; mkdir -p shout
-          (node dev/tests/sound_gate.js > shout/gate.txt 2>&1) & A=$!
-          (node dev/tests/judge_sound.js > shout/judge.txt 2>&1) & B=$!
-          wait $A $B
-          (for t in sound_builtin_files sound_per_set sound_look host_reveal viewer_reveal player_buzz monitor_pair lite_pages; do echo "== $t"; timeout 200 node dev/tests/$t.js 2>&1 | tail -8; done) > shout/old.txt
-          (CASE=player timeout 280 node dev/tests/popup_motion.js 2>&1 | tail -30) > shout/popup.txt
-          cp dev/tests/out/sound-gate-*.png shout/ || true
+          case $N in
+            gate) node dev/tests/sound_gate.js > shout/gate.txt 2>&1;;
+            judge) node dev/tests/judge_sound.js > shout/judge.txt 2>&1;;
+            old) (for t in sound_builtin_files sound_per_set sound_look host_reveal viewer_reveal player_buzz monitor_pair lite_pages; do (echo "== $t"; timeout 200 node dev/tests/$t.js 2>&1 | tail -8) > /tmp/$t.txt & done; wait; cat /tmp/*.txt) > shout/old.txt;;
+            popup) CASE=player timeout 280 node dev/tests/popup_motion.js 2>&1 | tail -30 > shout/popup.txt;;
+          esac
+          cp dev/tests/out/sound-gate-*.png shout/ 2>/dev/null
+          cat shout/*.txt
           git config user.name sound-audit; git config user.email sound-audit@users.noreply.github.com
-          S=${GITHUB_SHA::7}; git checkout --orphan "shout-$S"; git rm -rq --cached .; git add -f shout; git commit -qm "sound $S"; git push -q origin "HEAD:refs/heads/claude/out-sound-$S"
+          S=${GITHUB_SHA::7}-$N; git checkout -q --orphan "shout-$S"; git rm -rq --cached .; git add -f shout; git commit -qm "sound $S"; git push -q origin "HEAD:refs/heads/claude/out-sound-$S"
