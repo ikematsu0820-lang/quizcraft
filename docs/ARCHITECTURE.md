@@ -95,7 +95,7 @@ sound_library, app_defaults   … 音の候補・既定（sound_library/standard
 
 | step | 中身 |
 |---|---|
-| `standby` | 待合室・タイトル |
+| `standby` | 参加の画面（`ready` なし: QR・部屋コード・参加者）／準備画面（`ready: true`: 題名と「まもなく始まります」）。決めるのは host_studio.js の `_ready` だけ |
 | `reveal_q_num` | 第○問（ブリッジ） |
 | `reveal_q` / `answering` | 出題中（`currentAnswerer`, `isBuzzActive`, `timer`, `answerTimer`, `judgeCue` …） |
 | `closed` | 締め切り（TIME UP） |
