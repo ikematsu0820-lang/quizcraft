@@ -1,9 +1,10 @@
 /* =========================================================
- * panel_cell.js — スマホのパネル: マスの上に直接書く（2026-12-31 持ち主が案C「マスの上に書く」を選んだ）
+ * panel_cell.js — スマホ: マスの上に直接書く（2026-12-31 持ち主が案C「マスの上に書く」を選び、ジャンル×点・カードも同じ形に）
  *
- *   マスを押すと、盤のまま書く画面になる。上のタブで書く面（見出し／問題文／正解／点）を選び、選んだマスの上に欄を1つだけ重ねる。
+ *   マスを押すと、盤のまま書く画面になる。上のタブで書く面（見出し／問題文／正解／点 など — KIND）を選び、選んだマスの上に欄を1つだけ重ねる。
  *   「次へ」で次のマスへ。最後のマスまで来たら、まだ空きのある次の面の1つ目へ。点は順番に入れない（押した時だけ — numpad.js）。
- *   書いた字はすぐ元の行（#pb-list .pb-row）に入る。PC・ジャンル×点・カードは今までどおり（creator_script.js popItem）。
+ *   ジャンル×点は、上のジャンル名と左の点も盤の上で書く。ドボンは、ドボンの面でカードを押すと印が付く。
+ *   書いた字はすぐ元の行（.pb-row / .pbq-item / .choice-row / .ng-row）に入る。PCは今までどおり。
  * =======================================================*/
 window.App = window.App || {};
 
@@ -11,19 +12,72 @@ App.PanelCell = {
     PB: function () { return window.App.PanelBoard; },
     esc: function (s) { return String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); },
     list: function () { return document.getElementById('pb-list'); },
-    rows: function () { return [...document.querySelectorAll('#pb-list .pb-row')]; },
     many: function () { return this.PB().formNow() === 'many'; },
-    // 書く面: 元の行の欄と、一緒に付ける画像（見出しの画像＝マスの表、問題の画像＝選んだ時。1対多は開いた時なので正解に）
-    faces: function () {
-        const many = this.many(), count = document.getElementById('creator-view')?.classList.contains('pb-count');
-        return [
-            { k: 'h', name: '見出し', sel: '.pb-label', img: '_fimg' },
-            many ? null : { k: 'q', name: '問題文', sel: '.pb-pq', img: '_img' },
-            { k: 'a', name: '正解', sel: '.pb-answer', img: many ? '_img' : null },
-            count ? null : { k: 'p', name: '点', sel: '.pb-pts', img: null },
-        ].filter(Boolean);
+    all: function (sel, root) { return [...(root || document).querySelectorAll(sel)]; },
+    secs: function () { return this.all('#pbq-board .pbq-genre'); },
+    gname: function (sec) { return sec.querySelector('.pbq-gname').value.trim() || sec.querySelector('.pbq-gname').placeholder; },
+
+    // 盤の種類ごと: 行・書く面・閉じた後に元の画面を描き直す事。面の印は q=改行できる・num=数字の盤・must=「次へ」で続けて入れる・tap=押すと印が付く
+    KIND: {
+        // パネル（1対1・1対多）: 見出しの画像＝マスの表、問題の画像＝選んだ時。1対多は開いた時なので正解に
+        panel: {
+            row: '.pb-row', rows: (T) => T.all('#pb-list .pb-row'),
+            faces: (T) => {
+                const many = T.many(), count = document.getElementById('creator-view')?.classList.contains('pb-count');
+                return [
+                    { k: 'h', name: '見出し', sel: '.pb-label', img: '_fimg' },
+                    many ? null : { k: 'q', name: '問題文', sel: '.pb-pq', img: '_img', q: true },
+                    { k: 'a', name: '正解', sel: '.pb-answer', img: many ? '_img' : null },
+                    count ? null : { k: 'p', name: '点', sel: '.pb-pts', num: true },
+                ].filter(Boolean);
+            },
+            // 初めては、1対1は見出し（表が問題文なら問題文）、1対多は正解から
+            first: (T) => T.many() ? 'a' : T.PB().frontNow() === 'q' ? 'q' : 'h',
+            done: (T) => { T.PB()._nSel = T._i; if (T.list()) T.PB().renderNumGrid(T.list()); },
+        },
+        // ジャンル×点: 縦の列ごとに（ジャンルの上から下へ、次のジャンルへ）
+        genre: {
+            row: '.pbq-item', rows: (T) => T.all('#pbq-board .pbq-item'),
+            faces: () => [{ k: 'q', name: '問題文', sel: '.pbq-q', img: '_img', q: true }, { k: 'a', name: '正解', sel: '.pbq-a' }, { k: 'p', name: '点', sel: '.pbq-pts', num: true }],
+            first: () => 'q',
+            no: (T, r) => `${T.gname(r.closest('.pbq-genre'))} ${r.querySelector('.pbq-pts').value}`.trim(),
+            done: (T) => {
+                const board = document.getElementById('pbq-board'), r = T.rows()[T._i], sec = T._h && T._h.t === 'g' ? T.secs()[T._h.i] : r && r.closest('.pbq-genre');
+                if (!board) return;
+                T.PB()._bSel = { g: Math.max(0, T.secs().indexOf(sec)), i: r && sec === r.closest('.pbq-genre') ? T.all('.pbq-item', sec).indexOf(r) : 0 };
+                T.PB().sortRows(board); // 点を変えた行は、書き終えてから小さい順に
+                T.PB().renderGenreTabs(board);
+            },
+        },
+        dobon: {
+            row: '.choice-row', rows: (T) => T.all('#creator-choices-list .choice-row'),
+            faces: () => [{ k: 't', name: 'カード', sel: '.choice-text-input', img: '_img' }, { k: 'd', name: 'ドボン', sel: '.choice-text-input', img: '_img', tap: '.choice-correct-chk' }],
+            first: () => 't',
+            no: (T, r, k) => (r.querySelector('.choice-label-text')?.textContent || '').trim() || k + 1,
+            bad: (r) => r.querySelector('.choice-correct-chk').checked,
+            done: (T) => T.cardDone('dobon'),
+        },
+        sum: {
+            row: '.ng-row', rows: (T) => T.all('#ng-items-list .ng-row'),
+            faces: () => [{ k: 't', name: 'カード', sel: '.ng-name' }, { k: 'n', name: '数', sel: '.ng-value', num: true, must: true, under: '.ng-name' }],
+            first: () => 't',
+            done: (T) => T.cardDone('sum'),
+        },
     },
+    cardDone: function (kind) { const G = window.App.CardGrid; if (!document.getElementById('cg-wrap')) return; G._sel = this._i; G.render(window.App.Creator, kind); },
+    kindOf: function (row) { return Object.values(this.KIND).find(K => row.matches(K.row)); },
+    rows: function () { return this._K.rows(this); },
+    faces: function () { return this._K.faces(this); },
+    no: function (r, k) { return this._K.no ? this._K.no(this, r, k) : k + 1; },
     face: function () { return this.faces().find(f => f.k === this._f) || this.faces()[0]; },
+    // 今書いている所: いつもはマスの今の面。ジャンル×点は、上のジャンル名（t:'g'）と左の行の点（t:'r'）も
+    cur: function () {
+        const h = this._h;
+        if (h && h.t === 'g') { const row = this.secs()[h.i]; return { f: { k: 'g', sel: '.pbq-gname' }, row, el: row.querySelector('.pbq-gname') }; }
+        if (h) return { f: { k: 'r', num: true }, row: null, el: this._rp };
+        const f = this.face(), row = this.rows()[this._i];
+        return { f, row, el: row && row.querySelector(f.sel) };
+    },
     val: function (row, f) { return row ? (row.querySelector(f.sel) || {}).value || '' : ''; },
     // 盤の列の数は、作る画面の盤と同じ
     cols: function () {
@@ -31,24 +85,29 @@ App.PanelCell = {
         return Math.max(1, (g ? g.style.gridTemplateColumns.match(/repeat\((\d+)/) || [] : [])[1] || 4);
     },
 
+    // row = 押したマスの行（ジャンル名を押した時は .pbq-genre）
     open: function (row) {
         if (this._ov) return;
         document.getElementById('pc-ov')?.remove(); // しまっている途中の前の画面
-        const PB = this.PB(), S = window.App.CreatorScript;
-        // 縦×横の盤は、行がまだ無いマスの分も足しておく（空の行は保存しない — panel_board.js readPanels）
-        const cells = document.querySelectorAll('#creator-view .pbg-num .pbg-cell[data-k]').length;
-        while (this.rows().length < cells) PB.addRow(this.list(), { label: '', answer: '', pts: '' });
-        this._i = Math.max(0, this.rows().indexOf(row));
-        // 前に書いていた面のまま。初めては、1対1は見出し（表が問題文なら問題文）、1対多は正解
-        const key = `${this.many()}`;
-        if (this._fFor !== key) { this._fFor = key; this._f = this.many() ? 'a' : PB.frontNow() === 'q' ? 'q' : 'h'; }
+        const PB = this.PB(), S = window.App.CreatorScript, sec = row.matches('.pbq-genre') ? row : null;
+        const K = this._K = sec ? this.KIND.genre : this.kindOf(row);
+        if (K === this.KIND.panel) {
+            // 縦×横の盤は、行がまだ無いマスの分も足しておく（空の行は保存しない — panel_board.js readPanels）
+            const cells = document.querySelectorAll('#creator-view .pbg-num .pbg-cell[data-k]').length;
+            while (this.rows().length < cells) PB.addRow(this.list(), { label: '', answer: '', pts: '' });
+        }
+        this._i = Math.max(0, this.rows().indexOf(sec ? sec.querySelector('.pbq-item') : row));
+        this._h = sec ? { t: 'g', i: this.secs().indexOf(sec) } : null;
+        // 前に書いていた面のまま（印を付ける面だけは、書く面から）
+        const key = `${K.row}${K === this.KIND.panel && this.many()}`;
+        if (this._fFor !== key || this.face().tap) { this._fFor = key; this._f = K.first(this); }
         const ov = document.createElement('div');
         ov.id = 'pc-ov';
         ov.innerHTML = `
             <div class="pc-head"><b></b><span></span><button type="button" class="csp-br" tabindex="-1">改行</button><button type="button" class="pc-done">完了</button></div>
             <div class="pc-faces" role="tablist" aria-label="書く面">${this.faces().map(f => `<button type="button" role="tab" data-face="${f.k}">${f.name}</button>`).join('')}</div>
             <div class="pc-scroll"><div class="pc-board"><div class="pc-cells"></div>
-                <div class="pc-in"><textarea rows="1" class="pc-ta" enterkeyhint="next"></textarea><textarea rows="1" class="pc-ta" enterkeyhint="next"></textarea><button type="button" class="pc-num"></button><button type="button" class="pc-img" aria-label="画像"></button></div>
+                <div class="pc-in"><textarea rows="1" class="pc-ta" enterkeyhint="next"></textarea><textarea rows="1" class="pc-ta" enterkeyhint="next"></textarea><button type="button" class="pc-num"></button><button type="button" class="pc-img" aria-label="画像"></button><button type="button" class="pc-gdel" aria-label="このジャンルを消す">×</button></div>
             </div><button type="button" class="pc-add" aria-label="パネルを追加">＋</button></div>`;
         const $ = (s) => ov.querySelector(s);
         this._ov = ov;
@@ -65,7 +124,20 @@ App.PanelCell = {
         });
         // 押しても書いている欄から離れない（キーボードを出したまま、次のマス・次の面へ）
         ov.addEventListener('mousedown', (e) => { if (!e.target.closest('textarea')) e.preventDefault(); });
-        $('.pc-cells').addEventListener('click', (e) => { const c = e.target.closest('[data-k]'); if (c) this.go(Number(c.dataset.k)); });
+        $('.pc-cells').addEventListener('click', (e) => {
+            const c = e.target.closest('button');
+            if (!c) return;
+            if (c.dataset.h) this.goHead(c.dataset.h, Number(c.dataset.n)); else this.go(Number(c.dataset.k), true);
+        });
+        // 行の点は、その行の全ジャンルに入れる（作る画面の左の列と同じ）
+        this._rp = document.createElement('input');
+        this._rp.type = 'number';
+        this._rp.addEventListener('input', (e) => { const j = this._h.i; this.secs().forEach(x => { const r = this.all('.pbq-item', x)[j]; if (r) r.querySelector('.pbq-pts').value = e.target.value; }); });
+        $('.pc-gdel').onclick = async () => {
+            const n = this.secs().length;
+            await this.cur().row.querySelector('.pbq-gdel').onclick();
+            if (this._ov && this.secs().length < n) { this._i = 0; this.goHead('g', Math.min(this._h.i, this.secs().length - 1)); }
+        };
         $('.pc-faces').addEventListener('click', (e) => { const b = e.target.closest('[data-face]'); if (b) { this._f = b.dataset.face; this.go(this._i); } });
         $('.pc-num').onclick = () => this.numpad();
         $('.pc-img').onclick = () => this.pickImg();
@@ -79,14 +151,14 @@ App.PanelCell = {
         if (vv) { vv.addEventListener('resize', this._fit); vv.addEventListener('scroll', this._fit); }
         window.addEventListener('resize', this._fit);
         this._fit();
-        this.go(this._i);
+        if (sec) this.enter(); else this.go(this._i);
     },
 
     // 書いた字を元の行へ（欄が覚えているマスと面に入れる）
     write: function (ta) {
         const b = ta._b;
         if (!b || !b.el.isConnected) return;
-        const v = b.f.k === 'q' ? ta.value : ta.value.replace(/\n/g, ' ');
+        const v = b.f.q ? ta.value : ta.value.replace(/\n/g, ' ');
         if (b.el.value === v) return;
         b.el.value = v;
         b.el.dispatchEvent(new Event('input', { bubbles: true }));
@@ -96,81 +168,111 @@ App.PanelCell = {
         if (window.App.CreatorDraft) window.App.CreatorDraft.saveSoon();
     },
 
-    go: function (i) {
+    go: function (i, hit) {
         const rows = this.rows(), f = this.face();
+        this._h = null;
         this._i = Math.max(0, Math.min(i, rows.length - 1));
         this._f = f.k;
-        const prev = this._ta;
-        if (f.k === 'p') {
+        // 印の面: 押したカードに付ける・外す（元の欄の印と同じ道で）
+        if (hit && f.tap) { const c = rows[this._i].querySelector(f.tap); c.checked = !c.checked; c.dispatchEvent(new Event('change', { bubbles: true })); if (window.App.CreatorDraft) window.App.CreatorDraft.saveSoon(); }
+        this.enter();
+    },
+    goHead: function (t, i) { this._h = { t, i }; this.enter(); },
+    // 今の所の欄を出す
+    enter: function () {
+        const { f, el } = this.cur(), prev = this._ta;
+        if (f.num || f.tap) {
             this._ta = null;
             if (prev) prev.blur();
+            if (f.k === 'r') el.value = this.PB().boardRowPts(document.getElementById('pbq-board'))[this._h.i] ?? '';
         } else {
             const ta = this._tas.find(t => t !== prev);
             ta._b = null;
-            ta.value = this.val(rows[this._i], f);
-            ta._b = { el: rows[this._i].querySelector(f.sel), f };
-            if (f.k === 'q') ta.dataset.q = '1'; else delete ta.dataset.q;
+            ta.value = el.value;
+            ta._b = { el, f };
+            if (f.q) ta.dataset.q = '1'; else delete ta.dataset.q;
             this._ta = ta;
         }
         this._tas.forEach(t => t.classList.toggle('on', t === this._ta));
         this.paint();
         this.layout();
         if (this._ta) { this._ta.focus({ preventScroll: true }); this._ta.setSelectionRange(this._ta.value.length, this._ta.value.length); }
-        else this.numpad();
+        else if (f.num) this.numpad();
     },
     next: function () {
         const rows = this.rows();
+        // ジャンル名は次のジャンルへ、最後まで来たら最初のマスへ
+        if (this._h) { if (this._h.i < this.secs().length - 1) this.goHead('g', this._h.i + 1); else { this._f = this._K.first(this); this.go(0); } return; }
         if (this._i < rows.length - 1) { this.go(this._i + 1); return; }
-        const fs = this.faces().filter(f => f.k !== 'p');
-        const to = fs.slice(fs.findIndex(f => f.k === this._f) + 1).find(f => rows.some(r => !this.val(r, f).trim() && !(f.img && r[f.img])));
+        const fs = this.faces().filter(f => !f.num || f.must);
+        const to = fs.slice(fs.findIndex(f => f.k === this._f) + 1).find(f => f.tap ? !rows.some(r => r.querySelector(f.tap).checked) : rows.some(r => !this.val(r, f).trim() && !(f.img && r[f.img])));
         if (to) { this._f = to.k; this.go(0); } else this.close();
     },
 
     // 盤のマス: 今の面の字（画像だけなら絵の印）と、左上の小さな番号
     paint: function () {
-        const ov = this._ov, f = this.face(), rows = this.rows();
-        ov.querySelector('.pc-head b').textContent = this._i + 1;
-        ov.querySelector('.pc-head span').textContent = `／ ${rows.length}`;
-        ov.querySelectorAll('.pc-faces button').forEach(b => { const on = b.dataset.face === f.k; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
-        ov.querySelector('.pc-cells').innerHTML = rows.map((r, k) => {
-            const t = this.val(r, f).replace(/\n/g, ' ').trim(), im = f.img && r[f.img];
-            return `<button type="button" data-k="${k}" class="${k === this._i ? 'on' : ''}${t || im ? ' has' : ''}"><b>${k + 1}</b><span>${t ? this.esc(t.slice(0, 40)) : im ? `<img src="${im}" alt="">` : ''}</span></button>`;
-        }).join('');
-        const row = rows[this._i], img = ov.querySelector('.pc-img'), src = f.img && row ? row[f.img] : null;
+        const ov = this._ov, { f, row, el } = this.cur(), face = this.face(), rows = this.rows(), K = this._K, h = this._h;
+        const G = K === this.KIND.genre ? this.secs() : null;
+        ov.querySelector('.pc-head b').textContent = h ? (h.t === 'g' ? 'ジャンル' : '点') : f.tap ? f.name : this.no(row, this._i);
+        ov.querySelector('.pc-head span').textContent = h || G ? '' : f.tap ? `${rows.filter(K.bad).length}枚` : `／ ${rows.length}`;
+        ov.querySelectorAll('.pc-faces button').forEach(b => { const on = !h && b.dataset.face === f.k; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+        const cell = (r, k, at) => {
+            const t = this.val(r, face).replace(/\n/g, ' ').trim(), im = face.img && r[face.img], bad = K.bad && K.bad(r);
+            const un = face.under ? r.querySelector(face.under).value.trim() : '';
+            const cls = [!h && !f.tap && k === this._i && 'on', (t || im) && 'has', bad && 'bad'].filter(Boolean).join(' ');
+            return `<button type="button" data-k="${k}" class="${cls}"${at || ''}${face.tap ? ` aria-pressed="${!!bad}"` : ''}>${G ? '' : `<b>${this.esc(this.no(r, k))}</b>`}<span>${t ? this.esc(t.slice(0, 40)) : im ? `<img src="${im}" alt="">` : ''}</span>${un ? `<i>${this.esc(un.slice(0, 20))}</i>` : ''}</button>`;
+        };
+        if (G) {
+            // 上にジャンル名、左に行の点（作る画面・モニターと同じ並び）
+            const head = (t, i, txt, at) => `<button type="button" data-h="${t}" data-n="${i}" class="pc-h${h && h.t === t && h.i === i ? ' on' : ''}" style="grid-area:${at}">${txt}</button>`;
+            ov.querySelector('.pc-cells').innerHTML = rows.map((r, k) => { const s = r.closest('.pbq-genre'); return cell(r, k, ` style="grid-area:${this.all('.pbq-item', s).indexOf(r) + 2}/${G.indexOf(s) + 2}"`); }).join('')
+                + G.map((s, i) => head('g', i, `<span>${this.esc(this.gname(s))}</span>`, `1/${i + 2}`)).join('')
+                + this.PB().boardRowPts(document.getElementById('pbq-board')).map((v, i) => head('r', i, this.esc(v || '点'), `${i + 2}/1`)).join('');
+        } else ov.querySelector('.pc-cells').innerHTML = rows.map((r, k) => cell(r, k)).join('');
+        const img = ov.querySelector('.pc-img'), src = f.img && row ? row[f.img] : null;
+        ov.querySelector('.pc-in').hidden = !!f.tap;
         img.hidden = !f.img;
         img.innerHTML = src ? `<img src="${src}" alt="">` : window.App.Icons ? window.App.Icons.svg('image') : '';
+        ov.querySelector('.pc-gdel').hidden = f.k !== 'g';
         const num = ov.querySelector('.pc-num');
-        num.hidden = f.k !== 'p';
-        num.textContent = f.k === 'p' ? this.val(row, f) || '点' : '';
-        num.classList.toggle('ph', !this.val(row, f));
-        ov.querySelector('.pc-add').hidden = !this.PB().boardSize().auto;
+        num.hidden = !f.num;
+        num.textContent = f.num ? el.value || (f.name || '点') : '';
+        num.classList.toggle('ph', !!f.num && !el.value);
+        ov.querySelector('.pc-add').hidden = K !== this.KIND.panel || !this.PB().boardSize().auto;
     },
     // マスの高さ: 見えている高さに全部の行が入るように（低くしすぎない — 入らない時は送る）
     layout: function () {
         const ov = this._ov;
         if (!ov) return;
         const sc = ov.querySelector('.pc-scroll'), cells = ov.querySelector('.pc-cells');
-        const c = this.cols(), n = this.rows().length, r = Math.ceil(n / c), gap = c >= 6 || r >= 6 ? 4 : 6;
-        const add = ov.querySelector('.pc-add').hidden ? 0 : 50;
+        const G = this._K === this.KIND.genre ? this.secs() : null, bd = ov.querySelector('.pc-board');
+        const c = G ? G.length : this.cols(), n = this.rows().length, r = G ? Math.max(1, ...G.map(s => this.all('.pbq-item', s).length)) : Math.ceil(n / c), gap = c >= 6 || r >= 6 ? 4 : 6;
+        const add = G ? 36 + gap : ov.querySelector('.pc-add').hidden ? 0 : 50; // 盤のほかに要る高さ（ジャンル名の行・「＋」）
         const h = Math.max(30, Math.min(76, Math.floor((sc.clientHeight - 12 - add - (r - 1) * gap) / r)));
-        cells.style.gridTemplateColumns = `repeat(${c}, minmax(0, 1fr))`;
+        cells.style.gridTemplateColumns = `${G ? '36px ' : ''}repeat(${c}, minmax(0, 1fr))`;
+        cells.style.gridTemplateRows = G ? '36px' : '';
         cells.style.gridAutoRows = `${h}px`;
+        // ジャンルが多い時は、1列が細くなりすぎる前に横へ送る
+        bd.style.width = G ? `${Math.max(sc.clientWidth, 36 + c * (52 + gap))}px` : '';
         cells.style.gap = `${gap}px`;
         ov.classList.toggle('pc-low', h < 48);
         cells.style.setProperty('--pc-n', String(Math.max(1, Math.floor((h - (h < 48 ? 4 : 20)) / 16))));
-        this._g = { c, h, gap };
         this.place();
-        const on = cells.children[this._i];
-        if (on) { const top = on.offsetTop, bot = top + h; if (top < sc.scrollTop) sc.scrollTop = Math.max(0, top - 8); else if (bot > sc.scrollTop + sc.clientHeight) sc.scrollTop = bot - sc.clientHeight + 8; }
+        const on = cells.querySelector('.on');
+        if (!on) return;
+        const top = on.offsetTop, bot = top + on.offsetHeight, lef = on.offsetLeft, rig = lef + on.offsetWidth;
+        if (top < sc.scrollTop) sc.scrollTop = Math.max(0, top - 8); else if (bot > sc.scrollTop + sc.clientHeight) sc.scrollTop = bot - sc.clientHeight + 8;
+        if (lef < sc.scrollLeft) sc.scrollLeft = Math.max(0, lef - 8); else if (rig > sc.scrollLeft + sc.clientWidth) sc.scrollLeft = rig - sc.clientWidth + 8;
+        this.place();
     },
     // 欄を、選んだマスの真ん中に重ねる（盤からはみ出さない）
     place: function () {
-        const ov = this._ov, box = ov && ov.querySelector('.pc-in'), on = ov && ov.querySelector('.pc-cells').children[this._i];
-        if (!on || !this._g) return;
-        const bd = ov.querySelector('.pc-board'), W = bd.clientWidth, k = this._f;
-        const w = Math.max(on.offsetWidth, k === 'q' ? W - 4 : k === 'p' ? 88 : Math.min(W - 4, 210));
+        const ov = this._ov, box = ov && ov.querySelector('.pc-in'), on = ov && ov.querySelector('.pc-cells .on');
+        if (!on) return;
+        const bd = ov.querySelector('.pc-board'), sc = ov.querySelector('.pc-scroll'), W = sc.clientWidth, L = sc.scrollLeft, { f } = this.cur();
+        const w = Math.max(on.offsetWidth, f.q ? W - 4 : f.num ? 88 : Math.min(W - 4, 210));
         box.style.width = `${w}px`;
-        let h = Math.max(48, Math.min(this._g.h, 56));
+        let h = Math.max(48, Math.min(on.offsetHeight, 56));
         if (this._ta) {
             this._ta.style.height = 'auto';
             const th = Math.min(this._ta.scrollHeight, Math.max(48, ov.querySelector('.pc-scroll').clientHeight - 24));
@@ -178,30 +280,32 @@ App.PanelCell = {
             h = Math.max(h, th);
         }
         box.style.height = `${h}px`;
-        const x = on.offsetLeft + on.offsetWidth / 2 - w / 2, y = on.offsetTop + this._g.h / 2 - h / 2;
-        box.style.left = `${Math.max(2, Math.min(x, W - w - 2))}px`;
+        const x = on.offsetLeft + on.offsetWidth / 2 - w / 2, y = on.offsetTop + on.offsetHeight / 2 - h / 2;
+        box.style.left = `${L + Math.max(2, Math.min(x - L, W - w - 2))}px`;
         box.style.top = `${Math.max(2, Math.min(y, Math.max(2, bd.clientHeight - h - 2)))}px`;
     },
 
     // 点: どの数字の欄とも同じ盤で（numpad.js）。「決定」で次のマスへ
     numpad: function () {
-        const f = this.face(), row = this.rows()[this._i], el = row && row.querySelector(f.sel), NP = window.App.NumPad;
-        if (!el || f.k !== 'p' || !NP) return;
-        el.dataset.npLabel = `${this._i + 1}　点`;
+        const { f, row, el } = this.cur(), NP = window.App.NumPad, at = this._h ? this._h.i : this._i, h = this._h;
+        if (!el || !f.num || !NP) return;
+        el.dataset.npLabel = h ? `${at + 1}行目　点` : `${(f.under && row.querySelector(f.under).value.trim().slice(0, 12)) || this.no(row, at)}　${f.name}`;
+        if (el.placeholder === f.name) el.placeholder = ''; // 数字の盤に「点」「数」の字を大きく出さない
         NP.open(el);
-        const ov = document.getElementById('np-ov'), at = this._i;
+        const ov = document.getElementById('np-ov');
         ov.addEventListener('click', (e) => {
             if (!ov._closing) return;
             this.paint();
-            if (e.target.closest('.np-ok') && this._ov && this._f === 'p' && at < this.rows().length - 1) setTimeout(() => { if (this._ov && this._f === 'p') this.go(at + 1); }, 0);
+            const last = (h ? this.all('.pc-h[data-h="r"]', this._ov).length : this.rows().length) - 1;
+            if (e.target.closest('.np-ok') && at < last) setTimeout(() => { if (this._ov && this._h === h && this.cur().f.num) { if (h) this.goHead('r', at + 1); else this.go(at + 1); } }, 0);
         });
     },
     pickImg: async function () {
-        const f = this.face(), row = this.rows()[this._i], II = window.App.ItemImage;
+        const { f, row } = this.cur(), II = window.App.ItemImage;
         if (!row || !II || !f.img) return;
         const after = (url) => {
             row[f.img] = url || null;
-            if (f.img === '_fimg') this.PB().paintFimg(row); else if (II.decorateRow) II.decorateRow(row, row.querySelector('.pb-del') || undefined);
+            if (f.img === '_fimg') this.PB().paintFimg(row); else if (II.decorateRow) II.decorateRow(row, row.querySelector('.pb-del, .pbq-del') || undefined);
             II.changed();
             if (this._ov) { this.paint(); this.place(); }
         };
@@ -221,14 +325,13 @@ App.PanelCell = {
         const vv = window.visualViewport;
         if (vv) { vv.removeEventListener('resize', this._fit); vv.removeEventListener('scroll', this._fit); }
         window.removeEventListener('resize', this._fit);
-        this._ov = this._ta = this._g = null;
+        this._ov = this._ta = null;
         // キーボードの上までしかない高さのまましまうと下が先に見えるので、画面の下まで伸ばしてからしまう
         ov.style.height = `${window.innerHeight - (parseInt(ov.style.top, 10) || 0)}px`;
         window.App.Sheet.hide(ov);
         document.body.classList.remove('cs-popping');
-        const PB = this.PB(), C = window.App.Creator;
-        PB._nSel = this._i;
-        if (this.list()) PB.renderNumGrid(this.list());
+        const C = window.App.Creator;
+        this._K.done(this);
         if (C && C.applyDesignToPreview) C.applyDesignToPreview();
         if (window.App.CreatorDraft) window.App.CreatorDraft.saveSoon();
     },

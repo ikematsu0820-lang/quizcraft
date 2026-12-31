@@ -1297,7 +1297,7 @@ body.cs-popping { overflow: hidden; }
 #creator-view.cm-on.cm-edit.cs-pop-on #creator-assoc-answer { background: transparent; border: none; box-shadow: none; padding-left: 0; }
 #creator-view.cm-on.cm-edit.cs-pop-on #creator-choices-list :is(.row-frame, .choice-frame) { background: transparent; border-color: transparent; box-shadow: none; }
 #creator-view.cm-on.cm-edit.cs-pop-on :is(#creator-choices-list .row-more, #creator-choices-list .row-del, #assoc-add-btn, #choice-add-btn, #multi-add-btn, #sort-add-btn) { display: none; }
-/* ゲーム形式の盤の下の1枚（パネル・カード）も読むだけ。マスか行を押すと、その1枚が浮く（popItem） */
+/* ゲーム形式の盤の下の1枚（パネル・カード）も読むだけ。マスか行を押すと、盤のままマスの上に書く（panel_cell.js） */
 #creator-view.cm-on.cm-edit.cs-pop-on :is(.pb-row, .ng-row) { --pb-in-bg: transparent; --pb-in-bd: 1px solid transparent; --ng-bg: transparent; --ng-bd: 1px solid transparent; }
 #creator-view.cm-on.cm-edit.cs-pop-on :is(.pb-row, .pbq-item, .ng-row) :is(textarea, input) { background: transparent; border-color: transparent; box-shadow: none; caret-color: transparent; cursor: pointer; }
 .csp-qrow { display: flex; align-items: flex-start; gap: 6px; }
@@ -1307,42 +1307,6 @@ body.cs-popping { overflow: hidden; }
 .csp-head .csp-sec { flex: 1; color: var(--cs-sub); font-size: var(--fs-sm); }
 .csp-head b { flex: 0 0 auto; margin-right: 8px; }
 .csp-body > .csp-ans { margin-top: 0; }
-/* ゲーム形式の1枚（パネル・カード — creator_script.js popItem）: 名前と欄を1行ずつ */
-.csp-item { display: flex; flex-direction: column; gap: 8px; }
-.csp-f { display: flex; align-items: flex-start; gap: 10px; }
-.csp-f > span { flex: 0 0 3.6em; padding-top: 12px; color: var(--cs-sub); font-size: var(--fs-sm); }
-.csp-f > :is(textarea, input) { flex: 1; min-width: 0; }
-.csp-fnum > input { flex: 0 0 120px; }
-.csp-fimg .csp-img { flex: 0 0 56px; height: 56px; display: grid; place-items: center; padding: 0; background: var(--qc-s2, #1f1f24); border: none; border-radius: 8px; color: var(--cs-sub); overflow: hidden; }
-.csp-fimg .csp-img svg { width: 22px; height: 22px; }
-.csp-fchk { align-items: center; }
-.csp-fchk > span { padding-top: 0; }
-/* ゲーム形式の全部の1枚を並べた表（popItem）— 1枚ごとに番号と欄。今書いている1枚は番号を金に */
-.csp-items { display: flex; flex-direction: column; gap: 14px; }
-.csp-blk { display: flex; gap: 8px; }
-.csp-bno { flex: 0 0 2em; padding-top: 12px; color: var(--cs-sub); font-size: var(--fs-sm); text-align: right; }
-.csp-blk.on .csp-bno { color: var(--cs-gold); }
-.csp-blk .csp-item { flex: 1; min-width: 0; gap: 6px; }
-.csp-blk .csp-f > span { flex-basis: 3em; white-space: nowrap; } /* 「見出し」の3文字ぴったり（2026-12-30 持ち主: 書きづらい） */
-.csp-nshort .csp-bno { flex-basis: 1.4em; } /* 番号が2桁までの時は番号の列も詰める */
-.csp-blk .csp-item { flex-direction: row; flex-wrap: wrap; }
-.csp-blk .csp-f { flex: 1 1 100%; }
-.csp-blk :is(.csp-fnum, .csp-fchk) { flex: 0 0 auto; }
-.csp-blk .csp-fnum > input { flex: 0 0 96px; width: 96px; }
-/* 画像の行は点の下に1行で（前は点の欄の横に詰めて、狭い画面で点の欄が「画像」の字にかぶった 2026-12-30 持ち主） */
-.csp-blk .csp-fimg { align-items: center; }
-.csp-blk .csp-fimg > span { padding-top: 0; }
-/* 点は正解の右に（名前は欄の中の薄い字だけ） */
-.csp-blk .csp-f:has(+ .csp-fpts) { flex: 1 1 0; min-width: 0; }
-.csp-blk .csp-fpts { flex: 0 0 72px; }
-.csp-blk .csp-fpts > span { display: none; }
-.csp-blk .csp-fpts > input { flex: 0 0 72px; width: 72px; align-self: stretch; height: auto; } /* 正解の欄と同じ高さ */
-/* パネル・カードの表は下の端（キーボードの真上）まで伸ばし、後ろの画面を透かさない。短い表（択一など）は中身の高さのまま */
-#cs-pop:has(.csp-items) { padding-bottom: 0; }
-#cs-pop .csp-card:has(.csp-items) { height: 100%; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
-#cs-pop .csp-items { padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
-.csp-blk .csp-fimg .csp-img { flex-basis: 44px; height: 44px; }
-.csp-blk .csp-fimg .csp-img svg { width: 20px; height: 20px; }
 
 /* PC: 行の番号をつかんで順番を入れ替える（host_creator.js _dragByNumber） */
 #creator-view:not(.cm-on) .row-grip { cursor: grab; touch-action: none; user-select: none; }

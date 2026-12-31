@@ -938,26 +938,13 @@ App.CreatorScript = {
         if (k === 'multi' && window.App.PanelBoard && window.App.PanelBoard.active) return null;
         return k;
     },
-    // ゲーム形式（パネルの陣取り・ジャンル、カードのドボン・カウントアップ）: マスを押すと、その1枚の中身だけ浮かせる（popItem）
+    // ゲーム形式（パネルの陣取り・ジャンル、カードのドボン・カウントアップ）: マスを押すと、盤のままマスの上に書く（panel_cell.js）
     gameOn: function () {
         const view = document.getElementById('creator-view');
         if (!view || !view.classList.contains('cm-edit') || view.classList.contains('hidden') || !this.M() || !this.M().isMobile()) return false;
         return !!((window.App.PanelBoard && window.App.PanelBoard.active) || document.getElementById('cg-wrap'));
     },
     popOn: function () { return !!this.popKind() || this.gameOn(); },
-    // 1枚の欄（行の種類ごと）。title は浮いた表の見出し
-    ITEM: {
-        '.pb-row': { name: 'パネル' }, // マスの上に書く（panel_cell.js）
-        '.pbq-item': { name: 'パネル', fields: [['.pbq-q', '問題'], ['.pbq-a', '答え'], ['.pbq-pts', '点']], no: (r) => { const g = r.closest('.pbq-genre'); return `${(g?.querySelector('.pbq-gname')?.value || '').trim()} ${[...r.parentElement.querySelectorAll('.pbq-item')].indexOf(r) + 1}`.trim(); } },
-        '.ng-row': { name: 'カード', fields: [['.ng-name', '項目名'], ['.ng-value', '数']], no: (r) => r.querySelector('.ng-no')?.textContent },
-        card: { name: 'カード', fields: [['.choice-text-input', 'カード'], ['.choice-correct-chk', 'ドボン']], no: (r) => r.querySelector('.choice-label-text')?.textContent },
-    },
-    itemSpec: function (row) {
-        if (!row) return null;
-        if (row.matches('.choice-row')) return document.getElementById('cg-wrap') ? this.ITEM.card : null;
-        const k = ['.pb-row', '.pbq-item', '.ng-row'].find(x => row.matches(x));
-        return k ? this.ITEM[k] : null;
-    },
     popWire: function () {
         if (this._popWired) return;
         this._popWired = true;
@@ -970,7 +957,7 @@ App.CreatorScript = {
         const mark = () => {
             const on = this.popOn();
             if (view.classList.contains('cs-pop-on') !== on) view.classList.toggle('cs-pop-on', on);
-            // ゲーム形式は盤の下の1枚の欄を出さない（浮いた表で書く）— 盤が先に描かれた時の分もここで隠す
+            // ゲーム形式は盤の下の1枚の欄を出さない（マスの上に書く）— 盤が先に描かれた時の分もここで隠す
             if (on && this.gameOn()) view.querySelectorAll(':is(.pb-row, .pbq-item, .ng-row, .choice-row).pbg-sel').forEach(r => { if (r.style.display !== 'none') r.style.setProperty('display', 'none', 'important'); });
         };
         if (view) {
@@ -988,18 +975,18 @@ App.CreatorScript = {
             const el = e.target.closest(SEL);
             return el && !e.target.closest(SKIP) && this.popKind() ? el : null;
         };
-        const open = (el) => { if (el.matches('#creator-monitor-q-area, .assoc-row, .multi-row, .sort-row, #creator-assoc-answer') || (el.matches('.choice-row') && !document.getElementById('cg-wrap'))) this.popEdit(focusOf(el)); else this.popItem(el, this._popHit); };
+        const open = (el) => { if (el.matches('#creator-monitor-q-area, .assoc-row, .multi-row, .sort-row, #creator-assoc-answer') || (el.matches('.choice-row') && !document.getElementById('cg-wrap'))) this.popEdit(focusOf(el)); else window.App.PanelCell.open(el); };
         // 押した時だけ浮かせる（画面を開いた時に問題文へ自動で入る分では浮かせない — カードで開いてすぐ浮いていた）
         let touchAt = 0;
         document.addEventListener('pointerdown', () => { touchAt = Date.now(); }, true);
         document.addEventListener('keydown', (e) => { if (e.key === 'Tab') touchAt = Date.now(); }, true);
-        // マスを押したら、選んだ1枚を浮かせる（マスの選び方・足し方は今まで通り — panel_board.js / card_grid.js）
+        // マスを押したら、選んだ1枚を書く（マスの選び方・足し方は今まで通り — panel_board.js / card_grid.js）
         document.addEventListener('click', (e) => {
             const cell = e.target.closest && e.target.closest('#creator-view .pbg-grid .pbg-cell:is([data-k], [data-i])');
-            if (!cell || !this.gameOn() || document.getElementById('cs-pop')) return;
+            if (!cell || !this.gameOn()) return;
             setTimeout(() => {
                 const row = document.querySelector('#creator-view :is(.pb-row, .pbq-item, .ng-row, .choice-row).pbg-sel');
-                if (row && this.itemSpec(row)) this.popItem(row);
+                if (row) window.App.PanelCell.open(row);
             }, 0);
         }, true); // マスは押すと描き直されるので、先に拾う
         const focusOf = (el) => el.id === 'creator-monitor-q-area' ? { kind: 'q' } : el.id === 'creator-assoc-answer' ? { kind: 'ans' }
@@ -1008,7 +995,6 @@ App.CreatorScript = {
         // 指で押した時はその欄にキーボードを出さず（画面がずれない）、浮いた表を出す。スクロールの指は見逃す
         document.addEventListener('touchstart', (e) => {
             const el = target(e); t0 = el ? { el, x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
-            this._popHit = el ? e.target : null; // 押した欄（1枚の中のどれか）
         }, { passive: true, capture: true });
         document.addEventListener('touchend', (e) => {
             if (!t0) return;
@@ -1023,14 +1009,12 @@ App.CreatorScript = {
             const el = target(e);
             if (!el) return;
             e.preventDefault();
-            this._popHit = e.target;
             open(el);
         }, true);
         document.addEventListener('focusin', (e) => {
             const el = target(e);
             if (!el || document.getElementById('cs-pop')) return;
             e.target.blur();
-            this._popHit = e.target;
             if (Date.now() - touchAt < 800) open(el);
         }, true);
     },
@@ -1041,7 +1025,7 @@ App.CreatorScript = {
         const canImg = !!(II && II.supports && II.supports());
         const I = (n) => window.App.Icons ? window.App.Icons.svg(n) : '';
         const K = this.popKind();
-        // ゲーム形式は問題文だけ（1枚の中身は popItem）
+        // ゲーム形式は問題文だけ（1枚の中身は panel_cell.js）
         if (!K && !(this.gameOn() && focus && focus.kind === 'q')) return;
         const P = K ? this.POP[K] : { name: '', no: 'num' };
         const [ROW, INP] = K ? II.ROWS[K] : ['.cs-none', '.cs-none'];
@@ -1255,16 +1239,8 @@ App.CreatorScript = {
         pc.style.transition = ''; pc.style.transform = ''; pc.style.opacity = '';
     },
 
-    // ゲーム形式（パネル・カード）: 全部の1枚を浮いた表に並べ、押した1枚から続けて書ける（一気に書き込む 2026-12-25 持ち主）
-    //   完了で行の欄に戻す。1枚の中は欄ごとに名前（表・裏・点など）。改行で次の欄、最後の1枚の最後で閉じる
     // 書いている所の小さな盤（2列以上の時 — 解答者のスマホの盤のように、どこを書いているかが分かる 2026-12-29 持ち主）
     //   番号はマスの左上に小さく。作る画面だけの目印で、遊ぶ画面には出さない
-    gridColsOf: function (scope) {
-        const g = scope && scope.parentNode && scope.parentNode.querySelector('.pbg-num');
-        if (g) return (getComputedStyle(g).gridTemplateColumns || '').split(' ').filter(Boolean).length;
-        const d = (window.App.Data && window.App.Data.currentDesign) || {};
-        return parseInt(d.gridRows) > 0 && parseInt(d.gridCols) > 0 ? parseInt(d.gridCols) : 0;
-    },
     miniMap: function (n, cols, at, label) {
         if (!(cols >= 2) || n < 2) return '';
         const lab = label || ((k) => k + 1);
@@ -1272,131 +1248,6 @@ App.CreatorScript = {
     },
     markMap: function (ov, i) {
         ov.querySelectorAll('.csp-map i').forEach(m => m.classList.toggle('on', Number(m.dataset.i) === i));
-    },
-
-    popItem: function (row, hit) {
-        const spec = this.itemSpec(row);
-        if (!spec || document.getElementById('cs-pop')) return;
-        // パネルのマス目は、盤のままマスの上に書く（panel_cell.js 2026-12-31 持ち主が案Cを選んだ）
-        if (row.matches('.pb-row') && window.App.PanelCell) { window.App.PanelCell.open(row); return; }
-        const C = this.C();
-        const II = window.App.ItemImage;
-        const I = (n) => window.App.Icons ? window.App.Icons.svg(n) : '';
-        // 同じ盤の全部の1枚（ジャンルの盤は全ジャンル）
-        const kindSel = ['.pbq-item', '.ng-row', '.choice-row'].find(x => row.matches(x));
-        const scope = row.closest('#pbq-board, #pb-list, #ng-items-list, #creator-choices-list') || row.parentElement;
-        const rows = [...scope.querySelectorAll(kindSel)];
-        const at = Math.max(0, rows.indexOf(row));
-        const ov = document.createElement('div');
-        ov.id = 'cs-pop';
-        const items = rows.map((r) => {
-            const fields = spec.fields.map(([sel, label]) => ({ el: r.querySelector(sel), label, sel })).filter(f => f.el);
-            return { r, fields, img: r._img || null, canImg: !!(r.querySelector('.cimg-btn') && II && II.pick), no: (spec.no(r) || '').toString().trim() };
-        });
-        const fieldHtml = (f, i, k) => {
-            const id = `data-i="${i}" data-k="${k}"`;
-            if (f.el.type === 'checkbox') return `<label class="csp-f csp-fchk"><span>${this.esc(f.label)}</span><input type="checkbox" class="qc-sw" ${id}${f.el.checked ? ' checked' : ''}></label>`;
-            if (f.el.type === 'number') return `<label class="csp-f csp-fnum${/pts$/.test(f.sel) ? ' csp-fpts' : ''}"><span>${this.esc(f.label)}</span><input type="number" inputmode="numeric" ${id} enterkeyhint="next" value="${this.esc(f.el.value)}" placeholder="${this.esc(f.el.placeholder || '')}"></label>`;
-            const isQ = f.sel === '.pbq-q'; // 問題文だけ改行できる（見出し・正解は1行 — 2026-12-30 持ち主）
-            return `<label class="csp-f"><span>${this.esc(f.label)}</span><textarea rows="1" ${id}${isQ ? ' data-q="1"' : ''} enterkeyhint="next" placeholder="${this.esc(f.el.placeholder || '')}">${this.esc(f.el.value)}</textarea></label>`;
-        };
-        ov.innerHTML = `
-            <div class="csp-card" role="dialog" aria-modal="true" aria-label="${this.esc(spec.name)}">
-                <div class="csp-head"><b>${this.esc(spec.name)}</b><span class="csp-sec">${rows.length}</span>${spec.fields.some(([sel]) => sel === '.pbq-q') ? '<button type="button" class="csp-br" tabindex="-1">改行</button>' : ''}<button type="button" class="csp-done">完了</button></div>
-                ${this.miniMap(rows.length, this.gridColsOf(scope), at)}
-                <div class="csp-body csp-items${items.every(it => String(it.no || '').length <= 2) ? ' csp-nshort' : ''}">
-                    ${items.map((it, i) => `<div class="csp-blk${i === at ? ' on' : ''}" data-i="${i}"><div class="csp-bno">${this.esc(it.no || i + 1)}</div><div class="csp-item">${it.fields.map((f, k) => fieldHtml(f, i, k)).join('')}${it.canImg ? `<div class="csp-f csp-fimg"><span>画像</span><button type="button" class="csp-img" data-i="${i}" aria-label="画像"></button></div>` : ''}</div></div>`).join('')}
-                </div>
-            </div>`;
-        const grow = (ta) => { if (ta.tagName !== 'TEXTAREA') return; ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; };
-        // 欄を移ったら、その1枚を表の上の端に合わせる（端末は押した欄だけを見せるので、見出しが半分隠れていた 2026-12-30 持ち主）
-        //   1枚が表に入りきらない時は、端末の動かし方のまま。キーボードが上がり終わる間にも合わせ直す
-        const align = () => {
-            const a = document.activeElement, blk = a && a.closest && a.closest('#cs-pop .csp-blk'), bd = blk && blk.parentElement;
-            if (!blk || blk.offsetHeight > bd.clientHeight) return;
-            bd.scrollTop = blk.offsetTop - bd.offsetTop - 4;
-        };
-        const alignSoon = () => { requestAnimationFrame(align); setTimeout(align, 150); setTimeout(align, 400); };
-        this.lineBreakBtn(ov.querySelector('.csp-br'), ov, 'textarea[data-q]');
-        const texts = [...ov.querySelectorAll('textarea[data-k], input[type="number"][data-k]')];
-        texts.forEach((el, n) => {
-            el.addEventListener('input', () => grow(el));
-            el.addEventListener('focus', () => { ov.querySelectorAll('.csp-blk.on').forEach(b => b.classList.remove('on')); el.closest('.csp-blk').classList.add('on'); this.markMap(ov, Number(el.dataset.i)); alignSoon(); });
-            el.onkeydown = (e) => {
-                if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229) return;
-                e.preventDefault();
-                const nx = texts[n + 1];
-                if (nx) { nx.focus({ preventScroll: true }); nx.scrollIntoView({ block: 'nearest' }); } else close();
-            };
-        });
-        const paint = (i) => { const b = ov.querySelector(`.csp-img[data-i="${i}"]`); if (b) b.innerHTML = items[i].img ? `<img src="${items[i].img}" alt="">` : I('image'); };
-        items.forEach((_, i) => paint(i));
-        ov.querySelectorAll('.csp-img').forEach(b => {
-            const i = Number(b.dataset.i);
-            b.onclick = async () => {
-                if (items[i].img) {
-                    const v = await window.App.Dialog.choose('', [{ value: 'swap', label: '差し替え' }, { value: 'off', label: '画像を外す', kind: 'danger' }, { value: null, label: 'やめる', kind: 'cancel' }], { list: true });
-                    if (v === 'off') { items[i].img = null; paint(i); return; }
-                    if (v !== 'swap') return;
-                }
-                II.pick((url) => { items[i].img = url; paint(i); });
-            };
-        });
-        const commit = () => {
-            let imgChanged = false;
-            ov.querySelectorAll('[data-k]').forEach(el => {
-                const it = items[Number(el.dataset.i)], f = it && it.fields[Number(el.dataset.k)];
-                if (!f) return;
-                const src = f.el;
-                if (src.type === 'checkbox') { if (src.checked !== el.checked) { src.checked = el.checked; src.dispatchEvent(new Event('change', { bubbles: true })); } return; }
-                const v = src.type === 'number' || el.dataset.q ? el.value : el.value.replace(/\n/g, ' ');
-                if (src.value !== v) { src.value = v; src.dispatchEvent(new Event('input', { bubbles: true })); src.dispatchEvent(new Event('change', { bubbles: true })); }
-            });
-            items.forEach(it => {
-                if ((it.r._img || null) === it.img) return;
-                it.r._img = it.img; imgChanged = true;
-                if (II && II.decorateRow) II.decorateRow(it.r, it.r.querySelector('.pb-del, .pbq-del') || undefined);
-            });
-            if (imgChanged && II && II.changed) II.changed();
-            if (C && C.applyDesignToPreview) C.applyDesignToPreview();
-            if (window.App.CreatorDraft) window.App.CreatorDraft.saveSoon();
-        };
-        const vv = window.visualViewport;
-        let fitH = 0;
-        const fit = () => { const h = (vv ? vv.height : window.innerHeight) | 0; ov.style.setProperty('--csp-vh', h + 'px'); ov.style.top = ((vv ? vv.offsetTop : 0) | 0) + 'px'; if (fitH && h !== fitH) alignSoon(); fitH = h; };
-        const close = () => {
-            if (ov._closing) return;
-            ov._closing = true;
-            document.activeElement && document.activeElement.blur && document.activeElement.blur();
-            commit();
-            if (vv) { vv.removeEventListener('resize', fit); vv.removeEventListener('scroll', fit); }
-            ov.classList.add('csp-out');
-            setTimeout(() => { ov.remove(); document.body.classList.remove('cs-popping'); }, 160);
-        };
-        ov.querySelectorAll('.csp-map i[data-i]').forEach(m => { m.onclick = () => {
-            const i = Number(m.dataset.i), b = ov.querySelector(`.csp-blk[data-i="${i}"]`), bd = ov.querySelector('.csp-body');
-            if (b && bd) bd.scrollTop = b.offsetTop - bd.offsetTop - 4;
-            const t = texts.find(x => Number(x.dataset.i) === i);
-            if (t) t.focus({ preventScroll: true });
-            this.markMap(ov, i);
-        }; });
-        ov.querySelector('.csp-done').onclick = close;
-        ov.onclick = (e) => { if (e.target === ov) close(); };
-        ov._close = close;
-        document.body.appendChild(ov);
-        document.body.classList.add('cs-popping');
-        texts.forEach(grow);
-        fit();
-        if (vv) { vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); }
-        this.popRise(ov, row);
-        // 押した1枚を表の上に出し、押した欄（なければその1枚の最初の空いている欄）にすぐ書ける
-        const blk = ov.querySelector(`.csp-blk[data-i="${at}"]`);
-        const body = ov.querySelector('.csp-body');
-        if (blk && body) body.scrollTop = blk.offsetTop - body.offsetTop - 4;
-        const mine = texts.filter(x => Number(x.dataset.i) === at);
-        const hk = hit ? items[at].fields.findIndex(x => x.el === hit || x.el.contains(hit)) : -1;
-        const f = mine.find(x => Number(x.dataset.k) === hk) || mine.find(x => !x.value) || mine[0];
-        if (f) { f.focus({ preventScroll: true }); try { f.setSelectionRange(f.value.length, f.value.length); } catch (e) { } }
     },
 
     remove: function (i) { this.removeMany([i]); },

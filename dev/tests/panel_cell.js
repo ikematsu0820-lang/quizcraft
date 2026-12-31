@@ -4,6 +4,8 @@
 //   ・変換中の Enter では進まない。マス・面を替えても、書く欄から離れない（キーボードが閉じない）
 //   ・キーボードが出ても（390×450・375×360）、7×7の盤が全部見えて、欄が盤からはみ出さない
 //   ・点は数字の盤の「決定」で次のマスへ
+//   ・ジャンル×点: ジャンル名も盤の上で（× で消す）、縦に進む。左の点はその行の全ジャンルに入り、並べ直すのは閉じてから
+//   ・カード: ドボンの面はカードを押すと印。カウントアップはカードを書き終えたら「数」へ続く（2026-12-31 持ち主「カードなどもそろえて」）
 const path = require('path'); const fs = require('fs');
 const APP = process.env.APP_URL || 'http://127.0.0.1:8765/index.html';
 const FAKEFB = path.resolve(__dirname, '../fakefb.js');
@@ -12,13 +14,13 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   const b = await chromium.launch(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {});
   const bad = [];
   const ng = (ok, t) => { if (!ok) bad.push(t); };
-  const open = async (w, h) => {
+  const open = async (w, h, type = 'panel_quiz') => {
     const ctx = await b.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true });
     await ctx.addInitScript({ path: FAKEFB });
     await ctx.route(/gstatic|googleapis\.com\/(?!css)|jsdelivr/, r => r.abort());
     const p = await ctx.newPage(); p.setDefaultTimeout(6000); p.on('pageerror', e => console.log('ERR', e.message));
     await p.goto(APP); await p.waitForTimeout(800);
-    await p.evaluate(() => { App.State.currentShowId = 'S'; App.Ui.showView(App.Ui.views.selectType); document.querySelector('#select-type-view .type-select-card[data-type="panel_quiz"]').click(); }); await p.waitForTimeout(900);
+    await p.evaluate((t) => { App.State.currentShowId = 'S'; App.Ui.showView(App.Ui.views.selectType); document.querySelector(`#select-type-view .type-select-card[data-type="${t}"]`).click(); }, type); await p.waitForTimeout(900);
     await p.evaluate(() => [...document.querySelectorAll('button')].find(x => x.offsetParent && ['問題作成', '盤面を作る'].includes(x.textContent.trim()))?.click()); await p.waitForTimeout(700);
     return p;
   };
@@ -84,6 +86,62 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     }
     await p.context().close();
   }
+
+  // ---------- ジャンル×点 ----------
+  p = await open(390, 844);
+  await tap(p, '#pb-form-seg [data-lay="board"]'); await p.waitForTimeout(600);
+  const type = async (...ws) => { for (const w of ws) { await p.keyboard.type(w); await p.keyboard.press('Enter'); await p.waitForTimeout(60); } };
+  const head = () => p.evaluate(() => { const o = document.querySelector('#pc-ov:not(.sh-out)'); return o ? `${o.querySelector('.pc-head b').textContent}/${o.querySelector('.pc-faces .on')?.textContent || '-'}${document.activeElement.matches('#pc-ov textarea.on') ? '' : '・欄の外'}` : 'なし'; });
+  const bd = () => p.evaluate(() => App.PanelBoard.readBoard().map(x => [x.label, x.pts, x.pq, x.answer].join('/')).join(' '));
+  await tap(p, '.pbg-head[data-g]', 1); await p.waitForTimeout(300);
+  ng(await head() === 'ジャンル/-', `ジャンル名 ${await head()}`);
+  await type('地理', '食べ物', '音楽');
+  ng(await head() === 'ジャンル1 10/問題文', `名前の後 ${await head()}`);
+  await p.evaluate(() => App.PanelCell.go(4)); await type('q1', 'q2'); // （同じ段は問題文の欄の下に隠れるので、直に移る）
+  ng(await head() === '地理 30/問題文', `縦に進む ${await head()}`);
+  await tap(p, '.pc-faces [data-face="a"]'); await tap(p, '.pc-cells [data-k="4"]'); await type('a1');
+  // 行の点: 1行目を 100 に → 閉じるまで並びは同じ、閉じたら後ろへ。次の行へ続く
+  await tap(p, '.pc-h[data-h="r"]', 0); await p.waitForTimeout(500);
+  for (const k of [1, 0, 0]) await tap(p, `#np-ov .np-k[data-k="${k}"]`);
+  await tap(p, '#np-ov .np-ok'); await p.waitForTimeout(600);
+  const rp = await p.evaluate(() => `${[...document.querySelectorAll('.pc-h[data-h="r"]')].map(x => x.textContent).join(',')}・${document.querySelector('#np-ov .np-label')?.textContent}`);
+  ng(rp === '100,20,30,40・2行目　点', `行の点 ${rp}`);
+  await p.evaluate(() => App.NumPad.close(false)); await p.waitForTimeout(300);
+  // ジャンルを消す（空のジャンルはそのまま消える）
+  await tap(p, '.pc-h[data-h="g"]', 0); await tap(p, '.pc-gdel'); await p.waitForTimeout(400);
+  ng(await p.evaluate(() => document.querySelectorAll('.pc-h[data-h="g"]').length) === 3 && await head() === 'ジャンル/-', `消す ${await head()}`);
+  await tap(p, '.pc-done'); await p.waitForTimeout(300);
+  ng(await bd() === '地理/20/q2/ 地理/100/q1/a1', `ジャンルの保存 ${await bd()}`);
+  ng(await p.evaluate(() => [...document.querySelectorAll('.pbg-rowpts')].map(x => x.value).join() === '20,30,40,100'), '点の並び');
+  ng(await p.evaluate(() => ![...document.querySelectorAll('.pbq-gname')].some(x => x.offsetParent)), 'ジャンル名の欄が下に残る');
+  // ジャンルを足すと、名前から。多くても欄は見えている所に
+  for (let i = 0; i < 4; i++) { await tap(p, '.pbg-gadd'); await p.waitForTimeout(200); ng(await head() === 'ジャンル/-', `足す ${await head()}`); await p.keyboard.type('g' + i); await tap(p, '.pc-done'); await p.waitForTimeout(200); }
+  await tap(p, '.pbg-head[data-g]', 6); await p.setViewportSize({ width: 390, height: 450 }); await p.waitForTimeout(300);
+  const far = await p.evaluate(() => { const i = document.querySelector('.pc-in').getBoundingClientRect(), o = document.querySelector('.pc-cells .on').getBoundingClientRect(), c = [...document.querySelectorAll('.pc-cells button')].map(x => x.getBoundingClientRect()); return { v: document.activeElement.value, out: i.left < 14 || i.right > 376 || o.right > 376 || o.left < 14, cut: c.some(x => x.bottom > 451) }; });
+  ng(far.v === 'g3' && !far.out && !far.cut, `多いジャンル ${JSON.stringify(far)}`);
+  await p.context().close();
+
+  // ---------- カード ----------
+  p = await open(390, 844, 'card_game');
+  await tap(p, '#cg-wrap .pbg-cell', 0); await p.waitForTimeout(300);
+  await type('c1', 'c2', 'c3', 'c4');
+  ng(await head() === 'ドボン/ドボン・欄の外', `カードの後 ${await head()}`);
+  await tap(p, '.pc-cells button', 2); await tap(p, '.pc-cells button', 1); await tap(p, '.pc-cells button', 1);
+  await tap(p, '.pc-done'); await p.waitForTimeout(300);
+  const db = await p.evaluate(() => { const q = App.Creator._readFormDataForPreview(); return `${q.c.join()}/${q.correct}/${[...document.querySelectorAll('#cg-wrap .cg-bad')].map(x => x.dataset.k)}`; });
+  ng(db === 'c1,c2,c3,c4/2/2', `ドボン ${db}`);
+  await p.context().close();
+  p = await open(390, 844, 'card_game');
+  await p.evaluate(() => document.querySelector('#card-style-tabs [data-style="sum"]').click()); await p.waitForTimeout(800);
+  await tap(p, '#cg-wrap .pbg-cell', 0); await p.waitForTimeout(300);
+  await type('n1', 'n2', 'n3', 'n4'); await p.waitForTimeout(500);
+  const nl = await p.evaluate(() => document.querySelector('#np-ov .np-label')?.textContent);
+  ng(nl === 'n1　数', `数へ続く ${nl}`);
+  for (const k of [5, 6, 7, 8]) { await tap(p, `#np-ov:last-of-type .np-k[data-k="${k}"]`); await tap(p, '#np-ov .np-ok'); await p.waitForTimeout(600); }
+  await tap(p, '.pc-done'); await p.waitForTimeout(300);
+  const sm = await p.evaluate(() => App.Creator.readNumGameItems().map(x => x.name + x.value).join());
+  ng(sm === 'n15,n26,n37,n48', `カウントアップ ${sm}`);
+  await p.context().close();
   console.log(bad.length ? `panel cell NG ${bad.join(' | ')}` : 'panel cell ok');
   await b.close();
 })();
