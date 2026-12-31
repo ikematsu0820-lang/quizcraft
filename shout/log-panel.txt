@@ -1,0 +1,5 @@
+panel open ok
+
+real	1m2.770s
+user	0m3.117s
+sys	0m1.188s
