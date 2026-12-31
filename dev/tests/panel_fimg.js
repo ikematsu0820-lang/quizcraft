@@ -43,7 +43,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     await c.evaluate(() => document.querySelector('#ps-overlay .ps-go')?.click()); await c.waitForTimeout(800);
     await c.evaluate((Q) => window.App.Creator.renderForm(Q.type, Q), Q); await c.waitForTimeout(900);
     // マスの上に書く画面（panel_cell.js）: 見出しの面は見出しの画像、問題文の面は問題の画像。画像だけのマスは絵が出る
-    await c.evaluate(() => { const rows = document.querySelectorAll('#pb-list .pb-row'); window.App.CreatorScript.popItem(rows[2]); }); await c.waitForTimeout(700);
+    await c.evaluate(() => { const rows = document.querySelectorAll('#pb-list .pb-row'); window.App.PanelCell.open(rows[2]); }); await c.waitForTimeout(700);
     await shot(c, { path: `${OUT}/make-cell-h.png` });
     const see = () => c.evaluate(() => `${document.querySelector('.pc-img').hidden ? 'なし' : document.querySelector('.pc-img img') ? '絵' : '印'}（盤の絵${document.querySelectorAll('.pc-cells img').length}）`);
     const fh = await see();

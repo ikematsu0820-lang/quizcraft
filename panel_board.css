@@ -305,7 +305,7 @@ textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
 #creator-view.cm-on.cm-edit #creator-form-container textarea.grow-ta { padding: 9px var(--row-in-pr, 10px) 9px 10px !important; }
 
 /* パネルの作成: 盤面のマスを押して、そのパネルだけを下で書く（陣取りと同じ書き方）— panel_board.js renderGenreTabs / renderNumGrid */
-#pbq-board .pbq-genre:not(.pbq-on) { display: none; }
+#pbq-board .pbq-genre:not(.pbq-on), #creator-view.cs-pop-on #pbq-board .pbq-genre { display: none; } /* スマホはジャンル名も盤の上で書く（panel_cell.js） */
 .pbg-grid { margin: 0 0 10px; padding: 10px; border-radius: 12px; background: var(--qc-s1, #16161a); }
 .pbg-board { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
 .pbg-board::-webkit-scrollbar { display: none; }
@@ -449,20 +449,28 @@ textarea.grow-ta[wrap="off"] { white-space: pre; overflow-x: hidden; }
 .pc-cells span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--pc-n, 2); overflow: hidden; font-size: var(--fs-sm); line-height: 16px; text-align: center; word-break: break-all; }
 .pc-cells img { display: block; height: 28px; border-radius: 4px; }
 #pc-ov .pc-cells button.has { background: var(--qc-s2); }
+/* ジャンル×点: 上のジャンル名と左の点。ドボンの印は赤（作る画面のマスと同じ）。数の面は、下に薄くカードの名前 */
+#pc-ov .pc-cells button.pc-h { padding: 2px; background: none; color: var(--qc-sub); font-size: var(--fs-sm); }
+#pc-ov .pc-cells button.pc-h[data-h="r"] { position: sticky; left: 0; z-index: 1; background: var(--qc-bg); color: var(--qc-accent); }
+.pc-cells .pc-h span { --pc-n: 2; font-size: var(--fs-xs); }
+#pc-ov .pc-cells button.bad { background: rgba(220, 38, 38, 0.22); color: #fecaca; }
+.pc-cells i { position: absolute; left: 4px; right: 4px; bottom: 5px; overflow: hidden; color: var(--qc-dim); font-size: var(--fs-xs); font-style: normal; line-height: 1.2; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
+#pc-ov.pc-low .pc-cells i { display: none; }
 #pc-ov .pc-cells button.on { box-shadow: inset 0 0 0 2px var(--qc-accent); }
 /* 低いマス（7×7など）: 字のあるマスは番号を出さず、空きのマスは番号を真ん中に */
 #pc-ov.pc-low .pc-cells button { padding: 2px; border-radius: 4px; }
 .pc-low .pc-cells span { font-size: var(--fs-xs); }
 .pc-low .pc-cells button.has b { display: none; }
 .pc-low .pc-cells b { position: static; }
-.pc-low .pc-cells button:not(.has) span { display: none; }
+.pc-low .pc-cells button:not(.has, .pc-h) span { display: none; }
 .pc-low .pc-cells img { height: 22px; }
-.pc-in { position: absolute; z-index: 2; display: flex; align-items: center; box-sizing: border-box; border-radius: 8px; background: var(--qc-s3); box-shadow: 0 0 0 2px var(--qc-accent), 0 8px 20px rgba(0, 0, 0, 0.5); }
+.pc-in[hidden] { display: none; }
+.pc-in:not([hidden]) { position: absolute; z-index: 2; display: flex; align-items: center; box-sizing: border-box; border-radius: 8px; background: var(--qc-s3); box-shadow: 0 0 0 2px var(--qc-accent), 0 8px 20px rgba(0, 0, 0, 0.5); }
 #pc-ov .pc-in textarea { position: absolute; left: 0; right: 44px; top: 50%; transform: translateY(-50%); width: auto; margin: 0; padding: 12px 4px 12px 12px; box-sizing: border-box; border: none; outline: none; resize: none; overflow-y: auto; background: none; box-shadow: none; color: var(--qc-text); caret-color: var(--qc-accent); font: 400 var(--fs-md)/24px var(--cs-body); opacity: 0; pointer-events: none; }
 #pc-ov .pc-in textarea:focus { border: none; outline: none; background: none; box-shadow: none; }
 #pc-ov .pc-in textarea.on { opacity: 1; pointer-events: auto; }
-#pc-ov .pc-in:has(.pc-img[hidden]) textarea { right: 0; padding-right: 12px; }
-#pc-ov .pc-img { flex: 0 0 44px; height: 44px; margin-left: auto; display: grid; place-items: center; color: var(--qc-sub); }
+#pc-ov .pc-in:has(.pc-img[hidden]):has(.pc-gdel[hidden]) textarea { right: 0; padding-right: 12px; }
+#pc-ov :is(.pc-img, .pc-gdel):not([hidden]) { flex: 0 0 44px; height: 44px; margin-left: auto; display: grid; place-items: center; color: var(--qc-sub); }
 .pc-img svg { width: 20px; height: 20px; }
 .pc-img img { width: 30px; height: 30px; border-radius: 8px; object-fit: cover; }
 #pc-ov .pc-num { flex: 1; height: 44px; text-align: center; }
