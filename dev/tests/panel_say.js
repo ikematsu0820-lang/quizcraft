@@ -23,7 +23,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await c.evaluate(() => { document.getElementById('question-text').value = '首都を答えて'; const r = document.querySelector('#pb-list .pb-row'); const t = r.querySelector('.pb-answer'); t.value = '東京'; t.dispatchEvent(new Event('input', { bubbles: true })); });
   await c.evaluate(() => document.querySelector('.fp-now').scrollIntoView({ block: 'center' })); await c.waitForTimeout(300);
   await c.screenshot({ path: `${OUT}/panel-say-make.png` });
-  const mk = await c.evaluate(() => { const q = App.Creator._readFormDataForPreview(); const s = App.PanelBoard.boardSize(); return `${document.querySelector('.fp-now').textContent} 保存=${q.panelSay} はさみ=${App.Data.currentConfig.panelFlip ? 'あり' : 'なし'} 盤=${s.rows}x${s.cols}`; });
+  const mk = await c.evaluate(() => { const q = App.Creator._readFormDataForPreview(); const n = (k) => document.getElementById('pbg-' + k).value, s = { rows: n('rows'), cols: n('cols') }; return `${document.querySelector('.fp-now').textContent} 保存=${q.panelSay} はさみ=${App.Data.currentConfig.panelFlip ? 'あり' : 'なし'} 盤=${s.rows}x${s.cols}`; });
   await seg('one');
   out.push(`作る: ${mk} 戻す=${await c.evaluate(() => (App.Data.currentConfig.panelFlip ? 'あり' : 'なし'))}`);
   await c.close();
