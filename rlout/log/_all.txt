@@ -1,0 +1,2 @@
+exit 0 node dev/tests/rl_shape_audit.js
+exit 0 SEED=21 node dev/tests/rl_shape.js
