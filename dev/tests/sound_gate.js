@@ -63,6 +63,7 @@ const DRIVE = {
     const cdp = await ctx.newCDPSession(p);
     p.ev = async (expr) => { const r = await cdp.send('Runtime.evaluate', { expression: expr, returnByValue: true, awaitPromise: true, userGesture: false }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text); return r.result.value; };
     p.st = (s) => p.ev(`(() => { const s = ${JSON.stringify(s)}; if (s.timer) s.timer = { running: true, startAt: Date.now(), remainMs: s.timer.ms * 1000, totalMs: 10000 }; if (s.judgeCue) s.judgeCue.at = Date.now(); window.__fakeDb.ref('rooms/AAA234/status').set(s); })()`);
+    p.shot = async (f) => { const r = await cdp.send('Page.captureScreenshot', { format: 'png' }); fs.writeFileSync(`${OUT}/${f}.png`, Buffer.from(r.data, 'base64')); }; // p.screenshot も押した扱いになる
     p.on2 = () => p.ev('window.__on.splice(0).length');
     p.bgm = () => p.ev('!!(App.Viewer._bgmAudio && !App.Viewer._bgmAudio.paused)');
     p.btn = () => p.ev(`(() => { const e = document.getElementById('viewer-sound'); return !!e && !e.classList.contains('sh-bar-out'); })()`);
@@ -75,11 +76,11 @@ const DRIVE = {
   let p = await open('?vcode=AAA234');
   check('待合室から「音を出す」', await p.btn());
   check('音が出ない印', await p.row() === 'off', await p.row());
-  await p.screenshot({ path: `${OUT}/sound-gate-lobby.png` });
+  await p.shot('sound-gate-lobby');
   for (const s of [DRIVE.seQNum[1], base, DRIVE.seBuzz[1], DRIVE.seWrong[1], base]) { await p.st(s); await p.waitForTimeout(600); }
   check('止められた音はためない', (await p.on2()) === 0);
   check('出題中も「音を出す」', await p.btn());
-  await p.screenshot({ path: `${OUT}/sound-gate-question.png` });
+  await p.shot('sound-gate-question');
   await p.mouse.click(640, 200); await p.waitForTimeout(700);
   check('どこを押しても消える', !(await p.btn()));
   check('押した瞬間に前の音が鳴らない', (await p.on2()) === 0);

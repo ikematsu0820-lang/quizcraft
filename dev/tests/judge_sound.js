@@ -42,16 +42,16 @@ const P = { c: ['赤', '青', '黄', '緑'], correct: ['赤', '青', '黄', '緑
 const SAMPLE = {
   free: { q: { type: 'free_oral', q: '問い', correct: ['答え'] } },
   assoc_group: { q: { type: 'assoc_oral', q: 'これは何', c: ['赤い', '丸い', '果物'], correct: 'りんご' } },
-  choice: { q: { type: 'choice', q: '問い', c: ['A', 'B', 'C'], correct: [1] }, ng: 0, ok: 1 },
-  sort: { q: { type: 'sort', q: '小さい順', c: ['3', '1', '2'], correct: 'BCA' }, ng: 'ABC', ok: 'BCA' },
-  num_group: { q: { type: 'free_written', q: '何人', correct: ['100'] } },
+  choice: { q: { type: 'choice', q: '問い', c: ['A', 'B', 'C'], correct: [1], shuffle: false }, ng: 0, ok: 1 },
+  sort: { q: { type: 'sort', q: '小さい順', c: ['3', '1', '2'], correct: 'BCA', shuffle: false }, ng: 'ABC', ok: 'BCA' },
+  num_group: { q: { type: 'free_written', q: '何人', correct: ['100'] }, write: ['50', '100'] },
   panel_quiz: { q: { type: 'multi_oral', panel: true, panelQ: true, q: '盤', panels: cells({ pq: true, pts: true }), ...P } },
   panel_genre: { q: { type: 'multi_oral', panel: true, panelStyle: 'board', panelQ: true, q: '盤', panels: cells({ label: i => (i < 2 ? 'ア' : 'イ'), pq: true, pts: true }), ...P } },
   panel_many: { q: { type: 'multi_oral', panel: true, panelSay: true, q: '色', panels: cells({}), ...P } },
   multi_list: { q: { type: 'multi_oral', q: '色（前の一覧）', ...P } },
-  card_game: { q: { type: 'choice', mode: 'dobon', multi: true, q: 'ドボンを避けて', c: ['A', 'B', 'C', 'D'], correct: [1] }, ng: 1, ok: 0 },
+  card_game: { q: { type: 'choice', mode: 'dobon', multi: true, q: 'ドボンを避けて', c: ['A', 'B', 'C', 'D'], correct: [1], shuffle: false }, ng: 1, ok: 0 },
   slideshow: { q: { type: 'free_oral', q: '問い', correct: ['答え'] }, conf: { slideshow: true, slideKind: 'nonstop', timeLimitEnabled: 'on', timerKind: 'per_q', timeLimitSeconds: 60 } },
-  slide_flow: { q: { type: 'choice', q: '問い', c: ['A', 'B', 'C', 'D'], correct: [1] }, conf: { slideshow: true, slideKind: 'pick', flowSec: 1, timeLimitEnabled: 'on', timerKind: 'per_q', timeLimitSeconds: 60 }, ng: 0, ok: 1 },
+  slide_flow: { q: { type: 'choice', q: '問い', c: ['A', 'B', 'C', 'D'], correct: [1], shuffle: false }, conf: { slideshow: true, slideKind: 'pick', flowSec: 1, timeLimitEnabled: 'on', timerKind: 'per_q', timeLimitSeconds: 60 }, ng: 0, ok: 1 },
   territory: { q: { type: 'free_oral', q: '問い', correct: ['答え'], tpCell: 0 }, conf: { gameType: 'territory', tpRows: 2, tpCols: 2 }, extra: [1, 2, 3].map(i => ({ type: 'free_oral', q: '問い' + i, correct: ['答え'], tpCell: i })), modes: ['buzz', 'turn', 'nominate'] },
   solo: { q: { type: 'free_oral', q: '問い', correct: ['答え'] }, conf: { soloLives: 3 }, modes: ['solo'] },
 };
@@ -84,7 +84,7 @@ const NO_JUDGE = ['card_sum', 'rank_pick', 'rank_rl', 'rank_hb'];
   const run = async ({ k, mode, cue }) => {
     const s = SAMPLE[k], name = `${k}/${mode}/${cue || '未設定'}`;
     const p = await open(); p._name = name;
-    const conf = Object.assign({ mode, gameType: 'score', buzzWrongAction: 'next' }, s.conf || {}, cue ? { judgeCue: cue } : {});
+    const conf = Object.assign({ mode, gameType: 'score', buzzWrongAction: 'next', turnWrongAction: 'next' }, s.conf || {}, cue ? { judgeCue: cue } : {});
     const qs = [s.q].concat(s.extra || [JSON.parse(JSON.stringify(s.q))]).map(q => ({ ...q, design: { sndOwn: 1 } }));
     await p.evaluate(([qs, conf]) => { window.open = () => null; App.State.currentShowId = 'S'; App.Studio.quickStart({ title: 'T', config: conf, questions: qs }); }, [qs, conf]);
     await p.waitForTimeout(1000);
@@ -106,7 +106,7 @@ const NO_JUDGE = ['card_sum', 'rank_pick', 'rank_rl', 'rank_hb'];
         const T = App.Territory && App.Territory.tp;
         const tos = document.querySelector('.tos-ok'); if (vis(tos)) { tos.click(); return 'tos'; }
         const d = document.querySelector('.qd-ov:not(.sh-out) .qd-ok'); if (d) { d.click(); return 'dlg'; }
-        if (App.Studio.currentStepId >= 2 || T) return '';
+        if (T ? !!T.phase : App.Studio.currentStepId >= 2) return '';
         const m = document.getElementById('console-btn-phase-main'); App.Studio._byHand = true; try { m.click(); } finally { App.Studio._byHand = false; } return 'main';
       });
       if (!go) break; await p.waitForTimeout(450);
@@ -118,13 +118,14 @@ const NO_JUDGE = ['card_sum', 'rank_pick', 'rank_rl', 'rank_hb'];
       await E(([mode, n]) => {
         const id = 'p' + n, S = App.Studio, T = App.Territory && App.Territory.isOn(App.Data.currentConfig) ? App.Territory : null, now = Date.now();
         if (S._pb && !S._pb.say && S._pb.sel === null) S.pbSelect([0, 1, 2, 3].find(i => !S._pb.status[i]));
+        if (T && T.tp.phase === 'result') T.openRound();
         if (T) { if (mode !== 'buzz' && T.tp.phase === 'open') T.askPlayer(id); }
         else if (mode === 'nominate') S.nominatePlayer(id);
         if (mode === 'buzz') window.__fakeDb.ref(`rooms/${App.State.currentRoomId}/players/${id}`).update({ buzzTime: now, buzzPressAt: now });
       }, [mode, n]);
       await p.waitForTimeout(500);
       // 判定（答えを送ると自動で決まる形式は、答えを送る）
-      const how = await E(([ok, a]) => {
+      const how = await E(async ([ok, a, w]) => {
         const S = App.Studio, T = App.Territory && App.Territory.isOn(App.Data.currentConfig) ? App.Territory : null;
         const st = window.__fakeDb._get(`rooms/${App.State.currentRoomId}/status`) || {};
         if (T) { if (T.tp.phase === 'pick') T.choose(T.remaining()[0]); if (T.tp.phase !== 'judge') return '盤:' + T.tp.phase; T.judge(ok); return ''; }
@@ -132,23 +133,24 @@ const NO_JUDGE = ['card_sum', 'rank_pick', 'rank_rl', 'rank_hb'];
         if (a !== null && st.currentAnswerer) { window.__fakeDb.ref(`rooms/${App.State.currentRoomId}/players/${st.currentAnswerer}`).update({ lastAnswer: a, answerTime: Date.now() }); return ''; }
         if (ok && /^(multi|ranking)/.test((App.Data.studioQuestions[App.State.currentQIndex] || {}).type)) { S.toggleMultiAnswer(0); return ''; }
         if (App.Data.currentConfig.mode === 'solo') { S.judgeBuzz(ok); return ''; }
+        if (w && st.currentAnswerer) { window.__fakeDb.ref(`rooms/${App.State.currentRoomId}/players/${st.currentAnswerer}`).update({ lastAnswer: w, answerTime: Date.now() }); await new Promise(r => setTimeout(r, 500)); }
         const btn = document.querySelector('#hc-judge:not(.hidden) .hc-judge-' + (ok ? 'ok' : 'ng'));
-        if (!btn) return '〇✕のボタンが無い';
+        if (!btn) return '〇✕のボタンが無い ' + App.Studio.currentStepId + ' Q' + App.State.currentQIndex + ' ' + (st.currentAnswererName || '-');
         btn.click(); return '';
-      }, [ok, s.ng === undefined ? null : ok ? s.ok : s.ng]);
+      }, [ok, s.ng === undefined ? null : ok ? s.ok : s.ng, s.write ? s.write[ok ? 1 : 0] : null]);
       await p.waitForTimeout(1900);
       return how;
     };
     const h1 = await judge(0, false), one = await E(() => window.__snd.splice(0));
     const h2 = await judge(1, true), two = await E(() => window.__snd.splice(0));
-    const big = await E(() => window.__big.join(''));
+    const big = await E(() => window.__big.join('')), board = await E(() => !!App.Studio._pb); // 盤の上で結果が分かる形には重ねない
     const J = (a) => a.filter(x => /^se(Buzz|Correct|Wrong)$/.test(x)).join(',');
     const bz = mode === 'buzz' ? 'seBuzz,' : '';
     const why = [];
     if (h1 || h2) why.push(h1 || h2);
     if (J(one) !== bz + 'seWrong') why.push(`✕で ${J(one) || 'なし'}`);
     if (J(two) !== bz + 'seCorrect') why.push(`〇で ${J(two) || 'なし'}`);
-    const wantBig = cue === 'sound' || mode === 'solo' || /^panel/.test(k) ? '' : '✕〇';
+    const wantBig = cue === 'sound' || mode === 'solo' || board ? '' : '✕〇';
     if (big !== wantBig) why.push(`大きな〇✕「${big}」`);
     console.log(`${why.length ? 'NG' : 'ok'} ${name}: ✕ ${J(one)} | 〇 ${J(two)} | 大きく「${big}」${why.length ? ' | ' + why.join('・') : ''}`);
     if (why.length) bad.push(`${name}: ${why.join('・')}`);
