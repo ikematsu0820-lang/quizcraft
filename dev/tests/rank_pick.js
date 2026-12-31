@@ -23,7 +23,7 @@ const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isM
     await p.evaluate(() => { window.App.State.currentShowId = 'S'; window.App.Ui.showView(window.App.Ui.views.selectType); });
     await p.evaluate(() => document.querySelector('#select-type-view .type-select-card[data-type="rank_pick"]').click()); await p.waitForTimeout(800);
     await p.evaluate(() => [...document.querySelectorAll('button')].find(b => b.textContent.trim() === '問題作成' && b.offsetParent)?.click()); await p.waitForTimeout(700);
-    const tabs = async () => (await FP.list(p)).join(' ');
+    const tabs = async () => await p.evaluate(() => document.querySelector('.fp-now').textContent);
     console.log('tabs', await tabs(), '| label', await p.evaluate(() => window.App.CreatorMobile.formatLabel().name));
     await p.evaluate(() => {
       document.getElementById('question-text').value = '今年の売上ランキング、上位3つは？';

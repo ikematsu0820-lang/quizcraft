@@ -75,12 +75,7 @@ App.MonitorStage = {
     // 正解・外れを交互に
     answersFor: function (q, conf) {
         const t = String((q && q.type) || '');
-        if (q && q.rp === 'rl' && App.Roulette) { // ルーレット: 張った所（'段:まとまり'）。当たりは細かい段と大きい段で1人ずつ
-            const R = App.Roulette, b = R.board(conf || {}), all = [];
-            b.tiers.forEach((tier, k) => tier.groups.forEach(g => all.push(`${k}:${g.name}`)));
-            const hit = all.filter(a => R.isCorrect(conf || {}, q, a)), miss = all.filter(a => !hit.includes(a));
-            return [hit[0], miss[0], hit[hit.length - 1], miss[miss.length - 1]].map(a => a ?? '');
-        }
+        if (q && q.rp === 'rl' && App.Roulette) return [true, false, true, false].map((win, n) => App.Roulette.sample(conf || {}, q, win, n));
         if (t === 'choice') {
             const n = (q.c || []).length || 1;
             const ok = Number(Array.isArray(q.correct) ? q.correct[0] : (q.correctIndex !== undefined ? q.correctIndex : q.correct)) || 0;
