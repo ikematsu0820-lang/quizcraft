@@ -202,6 +202,10 @@ body.cs-on #creator-view > :not(#cs-screen) { display: none !important; }
 body.cs-on #cm-edit-bar, body.cs-on #cm-list-bar { display: none !important; }
 body.cs-on #creator-view { background: var(--cs-bg) !important; padding: 0 !important; min-height: 100dvh; }
 
+/* ジャンル×点・陣取りの一覧も、ほかの形式の一覧（#cs-screen）と同じ地と見出し（2027-01-01 持ち主「この文言どうなの？」から） */
+#creator-view.cm-on.cm-list { --cv-head-pb: 4px; --cv-head-mb: 12px; background: var(--cs-bg); padding-top: 0; min-height: 100dvh; }
+#creator-view.cm-on.cm-list > .view-header { box-sizing: border-box; height: 57px; margin: 0 -15px; padding: 8px 8px 0; border-bottom-color: var(--cs-line); }
+#creator-view.cm-on.cm-list #creator-set-title span { visibility: hidden; }
 #cs-screen { color: var(--cs-text); font-family: var(--cs-body); font-weight: 400; background: var(--cs-bg); min-height: 100dvh; }
 
 /* ---------- 上: 戻る・セット名・見る・保存 ---------- */
@@ -1413,8 +1417,8 @@ body.cs-popping { overflow: hidden; }
 #dash-sort .sp-pick { justify-content: flex-end; min-width: 50px; color: var(--qc-text); }
 #saved-items-view.sp-on :is(#dash-new-folder, #dash-new-set, #dash-folder-bar) { visibility: hidden; }
 #saved-items-view.sp-on #dash-sort { position: sticky; top: -16px; z-index: 2; background: var(--bg-main); }
-#saved-items-view.sp-on .item-slide { gap: 14px; }
-#saved-items-view.sp-on .item-slide .item-chev { display: none; }
+#saved-items-view.sp-on .dash-list-item .item-slide { gap: 14px; }
+#saved-items-view.sp-on .dash-list-item .item-chev { display: none; }
 #saved-items-view.sp-on .item-slide .ss-dot { margin-top: 0; }
 #saved-items-view .ss-dot.sp-no { visibility: hidden; }
 #sp-bar { flex: none; display: flex; gap: 8px; margin: 0 var(--view-pad); padding: 10px 0 max(12px, env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--qc-s2); }

@@ -87,7 +87,7 @@ App.CreatorMobile = {
             </div>
             <div class="cm-section-head cm-set-head">セットの設定<span>タップで変更</span></div>
             <div id="cm-settings"></div>
-            <!-- 下の帯は一問一答の一覧と同じ: 問題作成（盤面を作る）・保存／まとめ作成。プレビュー・ルール・デザインは右下の丸いボタン -->
+            <!-- 下の帯は一問一答の一覧と同じ: 問題作成・保存／まとめ作成。プレビュー・ルール・デザインは右下の丸いボタン -->
             <div id="cm-list-bar" class="cm-bottom-bar cs-newbar">
                 <div class="cs-fabs">
                     <div class="cs-dial">
@@ -738,6 +738,8 @@ App.CreatorMobile = {
     // ---------------------------------------------------------
     // ① 問題一覧
     // ---------------------------------------------------------
+    // 空の一覧の一言とボタンの名前 — どの形式も同じ（ジャンル×点だけ「まだ盤面がない」「盤面を作る」だった 2027-01-01 持ち主「この文言どうなの？」）
+    EMPTY: '<div class="cs-none">まだ問題がありません</div>',
     renderList: function () {
         const box = document.getElementById('cm-qcards');
         if (!box) return;
@@ -751,11 +753,9 @@ App.CreatorMobile = {
         document.getElementById('cm-add-btn')?.classList.toggle('hidden', hasBoard);
         const noBulk = boardSet || !!(window.App.PanelBoard && window.App.PanelBoard.noBulk());
         document.getElementById('cm-bulk-btn')?.classList.toggle('hidden', noBulk);
-        const addBtn = document.getElementById('cm-add-btn');
-        if (addBtn) addBtn.textContent = boardSet ? '＋ 盤面を作る' : '＋ 問題作成';
         // 下の帯のボタンを、一覧の中の「追加」「まとめ作成」に合わせる（一覧の中のボタンは帯に出すので隠す）
         const barNew = document.getElementById('cm-bar-new');
-        if (barNew) { barNew.textContent = boardSet ? '盤面を作る' : '問題作成'; barNew.classList.toggle('hidden', hasBoard); }
+        if (barNew) barNew.classList.toggle('hidden', hasBoard);
         document.getElementById('cm-bar-paste')?.classList.toggle('hidden', noBulk);
         document.getElementById('cm-bar-merge')?.classList.toggle('hidden', !(window.App.SetMerge && window.App.SetMerge.canMerge())); // 1つの遊びのセットでは出さない（押しても断るだけだった）
         const count = document.getElementById('cm-count');
@@ -775,15 +775,7 @@ App.CreatorMobile = {
             warn.textContent = bad ? `未完成 ${bad}問` : '';
         }
 
-        if (!qs.length) {
-            const isBoardSet = boardSet;
-            box.innerHTML = `
-                <div class="cm-empty">
-                    <div class="cm-empty-title">${isBoardSet ? 'まだ盤面がない' : 'まだ問題がありません'}</div>
-                    
-                </div>`;
-            return;
-        }
+        if (!qs.length) { box.innerHTML = this.EMPTY; return; }
 
         box.innerHTML = qs.map((q, i) => {
             const missing = check ? check.missing(q) : [];

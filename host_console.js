@@ -853,8 +853,7 @@ App.HostConsole = {
     monitorMenu: async function () {
         // 番号でつなぐ: 会場のPCで「会場のモニター」を開くと出る4けたを入れる（monitor_pair.js — 2026-12-26 持ち主と決めた）
         const wide = !!(window.App.Device && window.App.Device.isWide());
-        const linked = window.App.MonitorPair ? window.App.MonitorPair.links()[0] : null;
-        const rows = [{ kind: 'row', icon: 'hash', label: '番号でつなぐ', sub: linked ? `つないだモニター ${linked}` : '', value: 'pair' }];
+        const rows = [{ kind: 'row', icon: 'hash', label: '番号でつなぐ', value: 'pair' }];
         if (wide) rows.push({ kind: 'row', icon: 'monitor', label: '別のタブ', value: 'tab' });
         rows.push({ kind: 'row', icon: 'phone', label: '別の端末', value: 'share' });
         rows.push({ kind: 'cancel', label: '閉じる', value: null });
