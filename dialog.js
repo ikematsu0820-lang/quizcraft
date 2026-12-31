@@ -19,7 +19,7 @@ App.Dialog = {
         const s = document.createElement('style');
         s.textContent = `
 .qd-ov { position:fixed; inset:0; z-index:2147483647; background:rgba(0,0,0,0.6); display:flex; align-items:center; justify-content:center; padding:16px; box-sizing:border-box; }
-.qd-box { width:100%; max-width:380px; background:#16161a; border-radius:14px; box-shadow:0 20px 60px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.05); padding:20px 18px 16px; box-sizing:border-box; color:#e5e5e8; font-family:inherit; }
+.qd-box { width:100%; max-width:380px; max-height:100%; overflow-y:auto; background:#16161a; border-radius:14px; box-shadow:0 20px 60px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.05); padding:20px 18px 16px; box-sizing:border-box; color:#e5e5e8; font-family:inherit; }
 .qd-title { font-size:1rem; font-weight:500; margin:0 0 8px; color:#fff; }
 .qd-msg { font-size:0.9rem; line-height:1.6; color:#c9c9cf; white-space:pre-wrap; word-break:break-word; max-height:50vh; overflow:auto; }
 .qd-input { width:100%; box-sizing:border-box; margin:12px 0 0; height:46px; padding:0 12px; border:none; border-radius:8px; background:#09090b; box-shadow:inset 0 1px 4px rgba(0,0,0,0.85); color:#fff; font-size:16px; font-family:inherit; outline:none; }
@@ -35,7 +35,8 @@ App.Dialog = {
 .qd-opt { display:block; width:100%; box-sizing:border-box; text-align:left; padding:12px 10px; border:none; border-radius:10px; background:none; color:#e5e5e8; font-family:inherit; font-size:0.95rem; line-height:1.4; cursor:pointer; }
 .qd-opt small { display:block; margin-top:2px; color:#8b8b95; font-size:0.78rem; }
 .qd-opt:active { background:rgba(255,255,255,0.05); }
-.qd-opt.on { background:rgba(201,162,74,0.12); color:var(--qc-accent, #c9a24a); }
+.qd-opt.on { position:relative; padding-right:44px; background:rgba(201,162,74,0.12); color:var(--qc-accent, #c9a24a); }
+.qd-opt.on > .ic { position:absolute; right:14px; top:50%; margin-top:-10px; color:inherit; }
 .qd-grp { padding:10px 10px 4px; color:#8b8b95; font-size:0.75rem; letter-spacing:0.06em; }
 .qd-sheet .qd-find { margin:0 0 8px; }
 .qd-sheet .qd-find ~ .qd-list { height:60vh; }
@@ -46,9 +47,9 @@ App.Dialog = {
 .qd-opt.qd-up .ic { transform:scaleX(-1); }
 .qd-check { display:flex; align-items:center; gap:10px; margin-top:14px; font-size:0.9rem; color:#c9c9cf; cursor:pointer; }
 .qd-check input { width:20px; height:20px; margin:0; accent-color:var(--qc-accent, #c9a24a); }
-.qd-btn.qd-plain { background:none; color:#c9c9cf; }
+.qd-btn.qd-plain { background:#26262d; color:#e5e5e8; } /* 主役（金）でない方の選択。消える方の選択も同じ形で、色も枠も付けない */
+.qd-col .qd-btn.qd-cancel { background:none; color:#8b8b95; } /* 縦に並ぶシートの「やめる」は灰色の文字だけ（2026-12-31 持ち主） */
 .qd-btn.qd-now { background:var(--qc-accent-soft, rgba(201,162,74,0.12)); color:var(--qc-accent, #c9a24a); } /* 選ぶ画面の今の値: 薄い金の地に金の文字（前は金の塗りつぶしで、押すボタンに見えた 2026-12-31 持ち主） */
-.qd-btn.qd-text-danger { background:none; color:#e5e5e8; box-shadow:inset 0 0 0 1px rgba(255,255,255,0.16); } /* 消える方の選択も色は付けず、枠だけ（前は赤字） */
 /* 行から選ぶシート（フォルダに入れる など 2026-12-19 持ち主）: 選ぶ物は左揃えの行（アイコン・名前・件数・›）、
    作るのは金の文字だけの控えめな行、やめるは一段下の灰色。見出しは操作の名前、2行目に対象 */
 .qd-pick .qd-title { margin:0 0 2px; }
@@ -62,7 +63,8 @@ App.Dialog = {
 .qd-row .qd-chev { flex:none; color:#6b6b75; display:flex; }
 .qd-btn.qd-add { display:flex; align-items:center; gap:12px; flex:none; min-height:48px; padding:0 12px; text-align:left; background:none; color:var(--qc-accent, #c9a24a); }
 .qd-btn.qd-add .qd-ic { display:flex; }
-.qd-pick .qd-btn.qd-cancel { margin-top:8px; flex:none; background:none; color:#8b8b95; }
+.qd-pick .qd-btn.qd-plain { flex:none; min-height:48px; padding:0 12px 0 44px; text-align:left; background:none; } /* 「フォルダから出す」など: 上の行の名前と左をそろえる */
+.qd-pick .qd-btn.qd-cancel, .qd-lis .qd-btn.qd-cancel { margin-top:8px; flex:none; }
 /* PCは文字の4段（--fs-*）にそろえる（スマホは今のまま） */
 @media (min-width: 768px) {
   .qd-title { font-size:var(--fs-md, 16px); }
@@ -77,14 +79,13 @@ App.Dialog = {
 .qd-sb { flex:none; width:46px; height:46px; border:none; border-radius:8px; background:#26262b; color:#fff; font-size:20px; font-family:inherit; cursor:pointer; }
 @media (max-width:767px) {
   .qd-ov { align-items:flex-end; padding:0; }
-  .qd-box { max-width:none; max-height:calc(100% - 24px); overflow-y:auto; border-radius:16px 16px 0 0; padding:22px 16px calc(16px + env(safe-area-inset-bottom)); }
+  .qd-box { max-width:none; max-height:calc(100% - 24px); border-radius:16px 16px 0 0; padding:22px 16px calc(16px + env(safe-area-inset-bottom)); }
 }
 /* 選ぶだけの一覧: 左揃えの行。いまの物は金の字と ✓ */
 .qd-btn.qd-li { display:flex; align-items:center; gap:12px; flex:none; min-height:48px; padding:0 12px; text-align:left; background:none; color:#e5e5e8; font-weight:400; }
 .qd-btn.qd-li > span { flex:1; min-width:0; }
 .qd-btn.qd-li.qd-now { background:rgba(201,162,74,0.12); color:var(--qc-accent, #c9a24a); }
 .qd-btns.qd-lis { gap:2px; margin:10px -8px 0; }
-.qd-lis .qd-btn.qd-cancel { margin-top:8px; flex:none; background:none; color:#8b8b95; }
 /* シート・窓・画面いっぱいの物・帯の出方（App.Sheet）— sh-rise が付いた物は下から、付かない物はふわっと */
 .sh-ov { animation:shFade .2s ease-out; }
 .sh-ov.sh-rise { animation-duration:.26s; }
@@ -162,8 +163,8 @@ App.Dialog = {
         this.style();
         return new Promise(resolve => {
             const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-            // kind: 'now' … 今の値（薄い金）／'row' … 選ぶ物の行（icon・sub）／'add' … 作る（金の文字だけ）／'cancel' … やめる（一段下の灰色）
-            const cls = { ok: 'qd-ok', now: 'qd-now on', danger: 'qd-text-danger', plain: 'qd-plain', row: 'qd-row', add: 'qd-add', cancel: 'qd-cancel' };
+            // kind: 'ok' … 主役（金）／'plain'・'danger' … もう一つの選択（灰色の塗り）／'now' … 今の値（薄い金）／'row' … 選ぶ物の行（icon・sub）／'add' … 作る（金の文字だけ）／'cancel' … やめる（一段下の灰色）
+            const cls = { ok: 'qd-ok', now: 'qd-now on', danger: 'qd-plain', plain: 'qd-plain', row: 'qd-row', add: 'qd-add', cancel: 'qd-cancel' };
             const svg = (n) => (window.App.Icons ? window.App.Icons.svg(n, 20) : '');
             const list = !!opts.list;
             const inner = (b) => b.kind === 'row'
@@ -414,7 +415,7 @@ window.App.SelectSheet = {
             const i = opts.push(o) - 1;
             const main = o.dataset.main || o.textContent;
             const sub = [o.dataset.sub || '', extraSub || ''].filter(Boolean).join('・');
-            return `<button type="button" class="qd-opt${o.value === select.value && o.value !== '' ? ' on' : ''}" data-i="${i}"><span>${esc(main)}</span>${sub ? `<small>${esc(sub)}</small>` : ''}</button>`;
+            return `<button type="button" class="qd-opt${o.value === select.value && o.value !== '' ? ' on' : ''}" data-i="${i}"><span>${esc(main)}</span>${sub ? `<small>${esc(sub)}</small>` : ''}${o.value === select.value && o.value !== '' ? svg('check', 20) : ''}</button>`;
         };
         const build = () => {
             opts.length = 0;

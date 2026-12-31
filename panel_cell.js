@@ -87,7 +87,8 @@ App.PanelCell = {
 
     // row = 押したマスの行（ジャンル名を押した時は .pbq-genre）
     open: function (row) {
-        if (document.getElementById('pc-ov')) return;
+        if (this._ov) return;
+        document.getElementById('pc-ov')?.remove(); // しまっている途中の前の画面
         const PB = this.PB(), S = window.App.CreatorScript, sec = row.matches('.pbq-genre') ? row : null;
         const K = this._K = sec ? this.KIND.genre : this.kindOf(row);
         if (K === this.KIND.panel) {
@@ -145,7 +146,7 @@ App.PanelCell = {
         if (S && S.lineBreakBtn) S.lineBreakBtn($('.csp-br'), ov, 'textarea[data-q]');
         const vv = window.visualViewport;
         this._fit = () => { ov.style.height = `${(vv ? vv.height : window.innerHeight) | 0}px`; ov.style.top = `${(vv ? vv.offsetTop : 0) | 0}px`; this.layout(); };
-        document.body.appendChild(ov);
+        window.App.Sheet.show(ov, () => this.close(), { full: true }); // 下から出て、下へしまう（dialog.js）
         document.body.classList.add('cs-popping');
         if (vv) { vv.addEventListener('resize', this._fit); vv.addEventListener('scroll', this._fit); }
         window.addEventListener('resize', this._fit);
@@ -325,7 +326,9 @@ App.PanelCell = {
         if (vv) { vv.removeEventListener('resize', this._fit); vv.removeEventListener('scroll', this._fit); }
         window.removeEventListener('resize', this._fit);
         this._ov = this._ta = null;
-        ov.remove();
+        // キーボードの上までしかない高さのまましまうと下が先に見えるので、画面の下まで伸ばしてからしまう
+        ov.style.height = `${window.innerHeight - (parseInt(ov.style.top, 10) || 0)}px`;
+        window.App.Sheet.hide(ov);
         document.body.classList.remove('cs-popping');
         const C = window.App.Creator;
         this._K.done(this);

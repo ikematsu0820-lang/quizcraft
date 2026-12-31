@@ -988,6 +988,7 @@ img.q-photo.rv-img-zoom { transform: scale(3.2); }
 @keyframes kbFlip { from { opacity: 0; transform: rotateX(90deg); } to { opacity: 1; transform: none; } }
 .kb-rest .kb-row { gap: 1cqw; padding: 0 1.2cqw; }
 .kb-rest .kb-row em { font-size: 3.6cqh; }
+.kb-rest .kb-row em small { font-size: 0.6em; } /* 画面の高さの2%より小さいと、プレビューが「文字切れ」と知らせる */
 .kb-rest .kb-face { font-size: 3.8cqh; gap: 0.8cqw; }
 .kb-rest .kb-img { max-width: 3.6cqw; } /* 小さい行は写真より名前が読めるように */
 .kb-pay { flex: none; display: flex; justify-content: center; flex-wrap: wrap; gap: 1cqh 2.4cqw; font-size: 3cqh; }

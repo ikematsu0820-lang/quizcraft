@@ -16,7 +16,7 @@ const PIC = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w
   await m.route(/gstatic|googleapis|jsdelivr/, r => r.abort());
   await m.goto(APP); await m.waitForTimeout(800);
   let ng = 0;
-  for (const [w, h] of [[1920, 1080], [1280, 800]]) for (const [n, names, img, order, ppl] of [['real', REAL, false, 'ABCDEFGHI', 6], ['real2', REAL, false, 'CDEBAFGHI', 2], ['long', LONG, false, 'BADCEFGHI', 9], ['pic', REAL, true, 'ABCDEFGHI', 3]]) {
+  for (const [w, h] of [[1920, 1080], [1280, 800]]) for (const [n, names, img, order, ppl] of [['real', REAL, false, 'ABCDEFGHI', 6], ['real2', REAL, false, 'CDEBAFGHI', 2], ['long', LONG, false, 'BADCEFGHI', 8], ['pic', REAL, true, 'ABCDEFGHI', 3]]) {
     await m.setViewportSize({ width: w, height: h });
     const bad = await m.evaluate(async ([names, img, order, ppl, PIC, qi]) => {
       const d = {}; App.Themes.apply(d, 'classic');
@@ -40,6 +40,9 @@ const PIC = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w
         if (sx < 0.69) out.push(`詰めすぎ ${t} ${sx.toFixed(2)}`);
         if ([...n.children].some(s => [...s.textContent].length < 2)) out.push(`1字だけの行 ${t}`);
       });
+      // プレビューの「文字切れ」の判定（monitor_stage.js scan）にも引っかからない — 切れていないのに赤い印が出ていた
+      const sc = App.MonitorStage.scan({ _ms: { frame: { contentWindow: window } } });
+      if (sc.length) out.push(`文字切れの印 ${sc.join(',')}`);
       return out;
     }, [names, img, order, ppl, PIC, ['real', 'real2', 'long', 'pic'].indexOf(n)]);
     if (process.env.SHOTDIR) await m.screenshot({ path: `${OUT}/${n}-${w}.png` });

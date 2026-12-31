@@ -166,11 +166,11 @@ window.App.SoundLibrary = {
     itemMenu: async function (it) {
         if (!it) return;
         const D = window.App.Dialog;
-        const pick = await D.choose(it.name, [
+        const pick = await D.choose('', [
             { label: '名前を変える', value: 'rename', kind: 'plain' },
             { label: '消す', value: 'remove', kind: 'danger' },
             { label: 'やめる', value: null, kind: 'cancel' },
-        ]);
+        ], { title: it.name, list: true });
         if (pick === 'rename') {
             const name = await D.prompt('名前', it.name);
             if (name === null || !String(name).trim()) return;
