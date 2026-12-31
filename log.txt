@@ -1,0 +1,302 @@
+== flow_grab
+ok  早い者 残り枚数: ["1 / ?","1 / ?"]
+ok  早い者 残り時間も出さない: [false,false]
+ok  早い者 「日本」を取った人: "日本青組✕ 青組✕ 青組✕ 青組✕"
+ok  早い者 誤答の人もまた押せる: [true,true]
+ok  早い者 「フランス」を取った人: "フランス青組〇 青組〇 青組〇 青組〇"
+ok  早い者 Q1 流れたカード: ["日本","フランス"]
+ok  早い者 残りは出さない: "フランス"
+早い者 Q1: モニター {"names":["青組+5"],"stamps":[["青組"],["青組"],[],[],[]]} / 司会者 A・B〇 青組 / 食い違い なし
+ok  早い者 Q1 記録: {"赤組":[null,0],"青組":[[0,1],5],"緑組":[null,0]}
+ok  早い者 Q1 合計: [0,5,0]
+ok  1つ戻る: ["closed",[0,1],[0,0,0]]
+早い者 Q1: モニター {"names":["青組+5"],"stamps":[["青組"],["青組"],[],[],[]]} / 司会者 A・B〇 青組 / 食い違い なし
+ok  1つ戻る → もう一度 正解: {"赤組":[null,0,0],"青組":[[0,1],5,5],"緑組":[null,0,0]}
+ok  全員 Q1 流れたカード: ["日本","フランス","スイス","イタリア","カナダ"]
+全員 Q1: モニター {"names":["赤組+10","青組+10"],"stamps":[[],["赤組"],["緑組"],["青組"],[]]} / 司会者 B〇 赤組 | D〇 青組 | C✕ 緑組 / 食い違い なし
+ok  全員 Q1 記録: {"赤組":[1,10],"青組":[3,10],"緑組":[2,0]}
+ok  早い者 Q2 流れたカード: ["スイス","日本","チェコ"]
+早い者 Q2: モニター {"names":[],"stamps":[[],[],[]]} / 司会者  / 食い違い なし
+ok  早い者 Q2 記録: {"赤組":[null,0],"青組":[null,0],"緑組":[null,0]}
+ok  早い者 Q2 合計: [0,5,0]
+全員 Q2: モニター {"names":["青組+10"],"stamps":[[],["青組"]]} / 司会者 B〇 青組 / 食い違い なし
+ok  全員 Q2 記録: {"赤組":[null,0],"青組":[1,10],"緑組":[null,0]}
+ok  早い者 「エジプト」を取った人: "エジプト青組✕ 青組✕ 青組✕ 青組✕"
+ok  早い者 2枚前の押しは消える: [null,null]
+ok  早い者 「ケニア」を取った人: "ケニア緑組〇 緑組〇 緑組〇 緑組〇"
+ok  早い者 Q3 流れたカード: ["エジプト","インド","チリ","ケニア"]
+早い者 Q3: モニター {"names":["緑組+10"],"stamps":[["青組"],[],[],["緑組"]]} / 司会者 D〇 緑組 | A✕ 青組 / 食い違い なし
+ok  早い者 Q3 記録: {"赤組":[null,0],"青組":[[0],-5],"緑組":[[3],10]}
+ok  早い者 Q3 合計: [0,0,10]
+ok  早い者 「チリ」を取った人: "チリ赤組〇 赤組〇 赤組〇 赤組〇"
+早い者 Q4: モニター {"names":["赤組+10"],"stamps":[[],["赤組"]]} / 司会者 B〇 赤組 / 食い違い なし
+ok  早い者 Q4 記録: {"赤組":[[1],10],"青組":[null,0],"緑組":[null,0]}
+ok  早い者 Q4 合計: [10,0,10]
+ok  スマホ 初め: ["","",false]
+ok  スマホ 選ぶ: [true,true]
+ok  スマホ 並びは動かない: ["131,252,119","252,252,119","131,302,119","252,302,119"]
+ok  スマホ 選んだ後: ["grab",1,true]
+ok  スマホ 誤答の行: true
+NG  スマホ まとめ作成で正解2枚: []
+ok  スマホ 開き直し: ["grab",1,true]
+ok  スマホ 開いただけで変わらない: false
+ok  スマホ 全員に戻す: ["",false]
+ok  PC 初め: ["","",false]
+NG  PC 選ぶ: [false,false]
+ok  PC 並びは動かない: ["0,0,0","0,0,0","0,0,0","0,0,0"]
+NG  PC 選んだ後: ["","",false]
+NG  PC 誤答の行: false
+NG  PC まとめ作成で正解2枚: []
+NG  PC 開き直し: ["","",false]
+ok  PC 開いただけで変わらない: false
+ok  PC 全員に戻す: ["",false]
+ok  司会者なし 合計: ["たろう5","はなこ10"]
+ok  リハーサル: ["reveal_correct",[1],[["A（仮）",10]]]
+NG スマホ まとめ作成で正解2枚: []（[[[1,3],true]] のはず）
+NG PC 選ぶ: [false,false]（[true,true] のはず）
+NG PC 選んだ後: ["","",false]（["grab",1,true] のはず）
+NG PC 誤答の行: false（true のはず）
+NG PC まとめ作成で正解2枚: []（[[[1,3],true]] のはず）
+NG PC 開き直し: ["","",false]（["grab",1,true] のはず）
+flow grab NG
+exit 1
+== scene_match
+形式 16
+choice | タイトル・第○問・問題・解答・正解
+free | タイトル・第○問・問題・正解
+assoc_group | タイトル・第○問・問題・ヒント・正解
+sort | タイトル・第○問・問題・解答・正解
+num_group | タイトル・第○問・問題・解答・正解
+panel_quiz | タイトル・第○問・パネル・問題・正解・残りの答え
+panel_genre | タイトル・第○問・パネル・問題・正解・残りの答え
+panel_many | タイトル・第○問・パネル・正解・残りの答え
+card_game | タイトル・第○問・問題・カード・正解・セーフ
+rank_pick | タイトル・第○問・問題・解答・4位以下・3位・2位・1位
+card_sum | タイトル・第○問・問題・カード・結果
+rank_rl | タイトル・第○問・問題・解答・正解
+rank_hb | タイトル・第○問・問題・解答・正解
+slideshow | タイトル・第○問・問題・解答・正解
+slide_flow | タイトル・第○問・問題・解答・正解
+slide_two | タイトル・第○問・問題・正解
+free 一斉の手書き | タイトル・第○問・問題・解答・正解
+free 順番 | タイトル・第○問・問題・正解
+free ソロ | タイトル・第○問・問題・正解
+free 早押しの手書き | タイトル・第○問・問題・正解者・正解
+free 指名 | タイトル・第○問・問題・正解
+card 発表なし | タイトル・第○問・問題・カード・正解
+free 読み上げ | タイトル・第○問・問題・正解
+choice 順番 | タイトル・第○問・問題・正解
+sort 順番 | タイトル・第○問・問題・正解
+free 得点の画面も | タイトル・第○問・問題・正解・得点
+assoc 一斉の手書き | タイトル・第○問・問題・ヒント・解答・正解
+assoc 順番 | タイトル・第○問・問題・ヒント・正解
+choice 得点の画面も | タイトル・第○問・問題・解答・正解・得点
+panel 1対1 早押し | タイトル・第○問・パネル・問題・正解・残りの答え
+panel 1対1 済の札 | タイトル・第○問・パネル・問題・正解・残りの答え
+panel 1対1 問題文が表 | タイトル・第○問・パネル・正解・残りの答え
+panel 見出しだけ | タイトル・第○問・パネル・正解・残りの答え
+panel ジャンル 問題文なし | タイトル・第○問・パネル・正解・残りの答え
+panel ジャンル 早押し | タイトル・第○問・パネル・問題・正解・残りの答え
+panel 多答 手書き | タイトル・第○問・パネル・正解・残りの答え
+前の多答の一覧 | タイトル・第○問・パネル・正解・残りの答え
+rank 下から1つずつ | タイトル・第○問・問題・解答・4位以下・3位・2位・1位
+rank 一度に | タイトル・第○問・問題・解答・正解
+rank_rl 賭けない | タイトル・第○問・問題・解答・正解
+rank_rl 前の盤 | タイトル・第○問・問題・解答・正解
+rank_hb 順番 | タイトル・第○問・問題・解答・正解
+slideshow 順番 | タイトル・第○問・問題・正解
+slideshow 正解の発表なし | タイトル・第○問・問題
+slide_flow 早い者勝ち | タイトル・第○問・問題・カード・正解
+slide_flow 正解2枚 | タイトル・第○問・問題・解答・正解
+第○問を出さない | タイトル・問題・正解
+正解を出さない | タイトル・第○問・問題・解答
+解答を出さない | タイトル・第○問・問題・正解
+賭ける | タイトル・第○問・問題・解答・正解
+解説 一斉 | タイトル・第○問・問題・解答・正解・解説
+解説 一緒に | タイトル・第○問・問題・解答・正解
+解説 多答 | タイトル・第○問・パネル・正解・残りの答え・解説
+解説 ルーレット | タイトル・第○問・問題・解答・正解・解説
+解説 次の画面 | タイトル・第○問・問題・正解・解説・得点
+解説 ジャンル | タイトル・第○問・パネル・問題・正解・残りの答え・解説
+解説 ドボン | タイトル・第○問・問題・カード・正解・解説・セーフ
+解説 数字予想 | タイトル・第○問・問題・解答・正解・解説
+解説 競馬 下から1つずつ | タイトル・第○問・問題・解答・4位以下・3位・2位・1位・解説
+陣取り | タイトル・パネル・問題・正解
+NG slide_flow 正解2枚: 「正解」と同じ画面が本番に無い（違う所 speedRanking: ["さくら","みさき"] ⇔ undefined）
+scene match NG 1
+exit 1
+== rule_card
+ok  ルールの設定が全部 出す／出さない に入っている
+ok  値を変えると中身が変わる（109個）
+ok  点の札: どの設定でも配点から出る
+ok  点の札: 誤答あり・なし・マスの前と後・順位・ヒント・賭け
+ok  行の名前はルールの画面の言葉（122個）
+ok  並べ替え 部分点: 「？」正解・2個合えば = 入った点 9・4
+ok  並べ替え 部分点: 札 9・-9 も同じ
+ok  択一 早い順: 「？」1位・2位・3位から・誤答 = 入った点 8・5・2・-3
+ok  択一 早い順: 札 8・-3 も同じ
+ok  連想 ヒント2つ目: 「？」今 = 入った点 6
+ok  連想 ヒント2つ目: 札 6・-6 も同じ
+ok  早押し 誤答→正解: 「？」正解・誤答 = 入った点 7・-3
+ok  早押し 誤答→正解: 札 7・-3 も同じ
+ok  パネル 選んだマス: 「？」今・誤答 = 入った点 30・-5
+ok  パネル 選んだマス: 札 30・-5 も同じ
+ok  並べ替え 合った数: 「？」正解・1つあたり×2 = 入った点 12・6
+ok  並べ替え 合った数: 札 12・-12 も同じ
+ok  パネル 点のないマス: 「？」今 = 入った点 4
+ok  パネル 点のないマス: 札 4・-4 も同じ
+ok  カウントアップ: 「？」勝った人・負けた人 = 入った点 6・-2
+ok  カウントアップ: 札 6・-2 も同じ
+ok  数字予想 近い順: 「？」1位・2位・3位から = 入った点 6・2・0
+ok  数字予想 近い順: 札 6・-6 も同じ
+ok  競馬 決まった点: 「？」単勝・3連単 = 入った点 4・9
+ok  競馬 決まった点: 札 4・-4 も同じ
+ok  指名 口頭の✕: 「？」誤答 = 入った点 -3
+ok  指名 口頭の✕: 札 4・-3 も同じ
+ok  順番 口頭の✕: 「？」誤答 = 入った点 -3
+ok  順番 口頭の✕: 札 4・-3 も同じ
+ok  390 hayaoshi: 「？」は「…」の左・44px・待合室では出ない
+ok  390 hayaoshi: 字が切れない・画面に入る
+    hayaoshi: 配点 正解 10点 誤答 −5点 ルール 解答 早押し・口頭 誤答後 続行 誤答者 答え直しあり 勝ち抜け 50点 失格 3回ミス 答える時間 5秒 時間切れ 誤答 閉じる
+ok  司会が決める: 「？」その場の点 = 入った点 10
+ok  390 hayaoshi: Esc で閉じる
+ok  ランキング 2位の答え: 「？」2位 = 入った点 6
+ok  ランキング 2位の答え: 札 9・-9 も同じ
+ok  390 rensou: 「？」は「…」の左・44px・待合室では出ない
+ok  390 rensou: 字が切れない・画面に入る
+    rensou: 配点 ヒント1 50点 ヒント2 40点 ヒント3 30点 ヒント4 20点 誤答 0点 ルール 解答 早押し・口頭 誤答後 続行 誤答者 答え直しあり 勝利条件 得点制 閉じる
+ok  390 rensou: Esc で閉じる
+ok  390 takuitsu: 「？」は「…」の左・44px・待合室では出ない
+ok  390 dobon: 「？」は「…」の左・44px・待合室では出ない
+ok  390 takuitsu: 字が切れない・画面に入る
+    takuitsu: 配点 1位 10点 2位 5点 3位 3点 4位から 1点 誤答 0点 ルール 解答 一斉・ボタン 勝利条件 得点制 問題の時間 10秒 閉じる
+ok  390 panel: 「？」は「…」の左・44px・待合室では出ない
+ok  390 dobon: 字が切れない・画面に入る
+    dobon: 配点 セーフ 3点 ドボンした人 持ち点0 ルール 解答 順番 終わり方 ドボンが出たら 勝利条件 得点制 閉じる
+ok  390 takuitsu: Esc で閉じる
+ok  390 dobon: Esc で閉じる
+ok  390 panel: 字が切れない・画面に入る
+    panel: 配点 1マス 5点 2マス 10点 1マス 30点 誤答 0点 1列ボーナス +20点 ルール 解答 指名・口頭 勝利条件 得点制 閉じる
+ok  390 panel: Esc で閉じる
+ok  390 keiba: 「？」は「…」の左・44px・待合室では出ない
+ok  390 keiba: 字が切れない・画面に入る
+    keiba: 配点 単勝 ×4 3連単 ×43.5 外れ −賭けた点 ルール 解答 一斉 賭ける点 持ち点まで 少ない人の賭け 3点まで 勝利条件 得点制 閉じる
+ok  390 keiba: Esc で閉じる
+ok  390 hitblow: 「？」は「…」の左・44px・待合室では出ない
+ok  390 roulette: 「？」は「…」の左・44px・待合室では出ない
+ok  390 hitblow: 字が切れない・画面に入る
+ok  375 hayaoshi: 「？」は「…」の左・44px・待合室では出ない
+    hitblow: 配点 1回目 10点 2回目 8点 3回目 6点 4回目 4点 5回目 2点 6回目から 1点 ルール 解答 一斉 勝利条件 得点制 閉じる
+ok  390 roulette: 字が切れない・画面に入る
+    roulette: 配点 東西 5点 地方 15点 都道府県 40点 外れ 0点 ルール 解答 一斉 勝利条件 得点制 閉じる
+ok  390 hitblow: Esc で閉じる
+ok  390 roulette: Esc で閉じる
+ok  375 hayaoshi: 字が切れない・画面に入る
+ok  375 hayaoshi: Esc で閉じる
+ok  375 takuitsu: 「？」は「…」の左・44px・待合室では出ない
+ok  375 takuitsu: 字が切れない・画面に入る
+ok  375 takuitsu: Esc で閉じる
+ok  1280 hayaoshi: 「？」は「…」の左・36px・待合室では出ない
+ok  1280 rensou: 「？」は「…」の左・36px・待合室では出ない
+ok  1280 takuitsu: 「？」は「…」の左・36px・待合室では出ない
+ok  1280 hayaoshi: 字が切れない・画面に入る
+ok  1280 rensou: 字が切れない・画面に入る
+ok  1280 hayaoshi: Esc で閉じる
+ok  1280 takuitsu: 字が切れない・画面に入る
+ok  1280 rensou: Esc で閉じる
+ok  1280 takuitsu: Esc で閉じる
+ok  1280 panel: 「？」は「…」の左・36px・待合室では出ない
+ok  1280 panel: 字が切れない・画面に入る
+ok  1280 panel: Esc で閉じる
+ok  1280 dobon: 「？」は「…」の左・36px・待合室では出ない
+ok  1280 keiba: 「？」は「…」の左・36px・待合室では出ない
+ok  1280 hitblow: 「？」は「…」の左・36px・待合室では出ない
+ok  1280 dobon: 字が切れない・画面に入る
+ok  1280 keiba: 字が切れない・画面に入る
+ok  1280 hitblow: 字が切れない・画面に入る
+ok  1280 dobon: Esc で閉じる
+ok  1280 keiba: Esc で閉じる
+ok  1280 hitblow: Esc で閉じる
+ok  1280 roulette: 「？」は「…」の左・36px・待合室では出ない
+ok  1280 roulette: 字が切れない・画面に入る
+ok  1280 roulette: Esc で閉じる
+ok  1920 hayaoshi: 「？」は「…」の左・36px・待合室では出ない
+ok  1920 hayaoshi: 字が切れない・画面に入る
+ok  1920 hayaoshi: Esc で閉じる
+ok  解答者の札
+ok  待合室のボタンと「？」の名前は同じ
+ok  待合室の「配点とルール」と「？」は同じ
+ok  開いたままセットが替わると今のセットの配点
+rule card ok
+exit 0
+== ui_guard
+sheetOnly: 0（上限 0）
+oneGold: 0（上限 0）
+popup: 0（上限 0）
+emoji: 0（上限 0）
+oldWord: 0（上限 0）
+please: 37（上限 37）
+can: 2（上限 2）
+polite: 30（上限 30）
+long: 19（上限 19）
+lineBtn: 59（上限 59）
+dashed: 10（上限 10）
+leftLine: 0（上限 0）
+grad: 64（上限 64）
+dupSel: 93（上限 93）
+exit 0
+== judge_sound
+合図の無い判定 なし
+ok free/buzz/big: ✕ seBuzz,seWrong | 〇 seBuzz,seCorrect | 大きく「✕〇」
+ok free/buzz/big_name: ✕ seBuzz,seWrong | 〇 seBuzz,seCorrect | 大きく「✕〇」
+ok free/buzz/未設定: ✕ seBuzz,seWrong | 〇 seBuzz,seCorrect | 大きく「✕〇」
+ok free/buzz/sound: ✕ seBuzz,seWrong | 〇 seBuzz,seCorrect | 大きく「」
+ok free/turn/未設定: ✕ seWrong | 〇 seCorrect | 大きく「✕〇」
+ok free/turn/sound: ✕ seWrong | 〇 seCorrect | 大きく「」
+ok free/turn/big: ✕ seWrong | 〇 seCorrect | 大きく「✕〇」
+ok free/turn/big_name: ✕ seWrong | 〇 seCorrect | 大きく「✕〇」
+ok free/nominate/未設定: ✕ seWrong | 〇 seCorrect | 大きく「✕〇」
+ok free/nominate/big: ✕ seWrong | 〇 seCorrect | 大きく「✕〇」
+ok free/nominate/big_name: ✕ seWrong | 〇 seCorrect | 大きく「✕〇」
+ok free/nominate/sound: ✕ seWrong | 〇 seCorrect | 大きく「」
+ok assoc_group/buzz/sound: ✕ seBuzz,seWrong | 〇 seBuzz,seCorrect | 大きく「」
+ok assoc_group/nominate/sound: ✕ seWrong | 〇 seCorrect | 大きく「」
+ok choice/turn/未設定: ✕ seWrong | 〇 seCorrect | 大きく「✕〇」
+ok assoc_group/turn/未設定: ✕ seWrong | 〇 seCorrect | 大きく「✕〇」
+ok choice/nominate/sound: ✕ seWrong | 〇 seCorrect | 大きく「」
+ok sort/nominate/sound: ✕ seWrong | 〇 seCorrect | 大きく「」
+ok sort/turn/未設定: ✕ seWrong | 〇 seCorrect | 大きく「✕〇」
+ok num_group/buzz/未設定: ✕ seBuzz,seWrong | 〇 seBuzz,seCorrect | 大きく「✕〇」
+ok panel_quiz/buzz/sound: ✕ seBuzz,seWrong | 〇 seBuzz,seCorrect | 大きく「」
+ok num_group/nominate/未設定: ✕ seWrong | 〇 seCorrect | 大きく「✕〇」
+ok num_group/turn/sound: ✕ seWrong | 〇 seCorrect | 大きく「」
+ok panel_quiz/turn/未設定: ✕ seWrong | 〇 seCorrect | 大きく「」
+ok panel_quiz/nominate/sound: ✕ seWrong | 〇 seCorrect | 大きく「」
+ok panel_genre/buzz/未設定: ✕ seBuzz,seWrong | 〇 seBuzz,seCorrect | 大きく「」
+ok panel_genre/turn/sound: ✕ seWrong | 〇 seCorrect | 大きく「」
+ok panel_genre/nominate/未設定: ✕ seWrong | 〇 seCorrect | 大きく「」
+ok panel_many/buzz/sound: ✕ seBuzz,seWrong | 〇 seBuzz,seCorrect | 大きく「」
+ok panel_many/turn/未設定: ✕ seWrong | 〇 seCorrect | 大きく「」
+ok panel_many/nominate/sound: ✕ seWrong | 〇 seCorrect | 大きく「」
+ok multi_list/turn/未設定: ✕ seWrong | 〇 seCorrect | 大きく「」
+ok multi_list/nominate/sound: ✕ seWrong | 〇 seCorrect | 大きく「」
+ok slideshow/buzz/sound: ✕ seBuzz,seWrong | 〇 seBuzz,seCorrect | 大きく「」
+ok card_game/turn/未設定: ✕ seWrong | 〇 seCorrect | 大きく「〇✕」
+ok slideshow/turn/未設定: ✕ seWrong | 〇 seCorrect | 大きく「✕〇」
+ok slideshow/nominate/sound: ✕ seWrong | 〇 seCorrect | 大きく「」
+ok slide_flow/nominate/sound: ✕ seWrong | 〇 seCorrect | 大きく「」
+ok slide_flow/turn/未設定: ✕ seWrong | 〇 seCorrect | 大きく「✕〇」
+ok slide_two/turn/未設定: ✕ seWrong | 〇 seCorrect | 大きく「✕〇」
+ok slide_two/nominate/sound: ✕ seWrong | 〇 seCorrect | 大きく「」
+ok territory/buzz/未設定: ✕ seBuzz,seWrong | 〇 seBuzz,seCorrect | 大きく「✕〇」
+ok territory/turn/sound: ✕ seWrong | 〇 seCorrect | 大きく「」
+ok territory/nominate/未設定: ✕ seWrong | 〇 seCorrect | 大きく「✕〇」
+ok solo/solo/sound: ✕ seWrong | 〇 seCorrect | 大きく「」
+judge sound ok（45通り）
+exit 0
+== slide_flow
+札: スライドショー | 開始前の切り替え false | 進み: Q1:問題を表示する → Q1:解答オープン → Q1:正解を表示 → Q1:次の問題へ → Q2:問題を表示する → Q2:解答オープン → Q2:正解を表示 → Q2:最終結果へ | 自動で進行中・止める | 赤井 2点 | 押すと 自動 停止中・再開 | 塗り true
+exit 0
+== preview_real
+1280: 再生と 同じ・同じ・同じ | 文字切れ Q4 印=4 || 390: 再生と 同じ・同じ・同じ | 文字切れ Q4 印=4
+exit 0
