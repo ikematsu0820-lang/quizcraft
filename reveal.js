@@ -196,9 +196,97 @@ App.Reveal = {
         if (this.on('rvCount', conf, d, q) && t.total) stats.push(`<span class="rv-stat">正解 <b class="rv-count">${t.right}</b>人 / ${t.total}人</span>`);
         if (stats.length) parts.push(`<div class="rv-stats">${stats.join('')}</div>`);
         const note = st.commentary || q.commentary || '';
-        // 解説の文字の大きさ（デザイン › 正解表示）— 中・大・特大
-        if (this.on('rvNote', conf, d, q) && note) parts.push(`<div class="rv-note rv-note-${this.esc(this.get('rvNoteSize', conf, d, q))}">${this.esc(note)}</div>`);
+        if (this.on('rvNote', conf, d, q) && note) parts.push(this.noteHtml(note, conf, d, q));
         return parts.join('');
+    },
+
+    // ---------------------------------------------------------
+    // 解説の文字の大きさ（2026-12-31 持ち主「解説がかなり圧迫される」）
+    //   デザインで選んだ大きさ（中・大・特大）は「一番大きい時」。問題・ヒント・選択肢・正解・名前が読める大きさで
+    //   全部見えることを先に守り、解説はその残りに入る大きさまで小さくする（下限は舞台の高さの2.6%）。
+    //   下限でも入らない長さは、入る行数で「…」（プレビューの「文字切れ」に出る）
+    // ---------------------------------------------------------
+    NOTE_MAX: { m: 3, l: 4.4, xl: 6 },
+    NOTE_MIN: 2.6,
+    noteHtml: function (note, conf, d, q) {
+        const max = this.NOTE_MAX[this.get('rvNoteSize', conf, d, q)] || this.NOTE_MAX.l;
+        return `<div class="rv-note" data-max="${max}" style="font-size:${max}cqh;">${this.esc(note)}</div>`;
+    },
+    // note: 解説（なくてもよい）、others: [{ el, base, lo(解説の大きさ) }] 解説と場所を分け合う文字（cqh）、ok: 全部見えているか
+    //   1 ほかの文字を「解説より大きく、読める大きさ」に置いて、入る一番大きい解説を探す
+    //   2 その解説のまま、ほかの文字を入る一番大きい所まで戻す
+    fitNote: function (note, others, ok) {
+        const MIN = this.NOTE_MIN;
+        const size = (el, v) => el.style.setProperty('font-size', `${v.toFixed(2)}cqh`, 'important');
+        // 問題や選択肢より大きな解説にはしない
+        const max = note ? Math.max(MIN, Math.min(parseFloat(note.dataset.max) || this.NOTE_MAX.l, ...others.filter(o => !o.sub).map(o => o.base))) : MIN;
+        const lines = (n) => { note.classList.toggle('rv-cut', !!n); note.style.setProperty('-webkit-line-clamp', n || ''); };
+        const low = (o, n) => Math.min(o.base, o.lo(n));
+        const at = (n) => { if (note) size(note, n); others.forEach(o => size(o.el, low(o, n))); return ok(); };
+        if (note) lines(0);
+        let n = MIN, fits = at(max);
+        if (fits) n = max;
+        else if (note) {
+            let lo = Math.round(MIN * 10), hi = Math.round(max * 10) - 1;
+            fits = at(MIN);
+            while (fits && lo < hi) { const mid = Math.ceil((lo + hi) / 2); if (at(mid / 10)) lo = mid; else hi = mid - 1; }
+            n = lo / 10;
+        }
+        let floor = (o) => low(o, n);
+        if (!fits) { // 読める大きさのままでは入らない: ほかの文字も下限まで下げ、それでもだめなら解説を入る行数で切る
+            floor = (o) => Math.min(o.base, o.min || MIN);
+            const least = () => { others.forEach(o => size(o.el, floor(o))); return ok(); };
+            fits = least();
+            if (!fits && note) {
+                let lo = 1, hi = Math.max(1, Math.round(note.offsetHeight / (parseFloat(getComputedStyle(note).lineHeight) || 1)) - 1);
+                while (lo < hi) { const mid = Math.ceil((lo + hi) / 2); lines(mid); if (ok()) lo = mid; else hi = mid - 1; }
+                lines(lo);
+                fits = ok();
+            }
+        }
+        const set = (k) => { others.forEach(o => size(o.el, Math.max(floor(o), o.base * k))); return ok(); };
+        let lo = 0, hi = 20;
+        if (fits) while (lo < hi) { const mid = Math.ceil((lo + hi) / 2); if (set(mid * 0.05)) lo = mid; else hi = mid - 1; }
+        set(lo * 0.05);
+        return { top: n >= max - 0.05, ok: fits };
+    },
+    // 問題の枠のない正解の画面（全画面・解答のカードの上の帯・得点の一覧の上の帯）と、並べ替えの一覧
+    fitAlone: function (box, stage) {
+        const note = box.querySelector('.rv-note');
+        const cqh = (e) => e.getBoundingClientRect && parseFloat(getComputedStyle(e).fontSize) / stage.clientHeight * 100;
+        const base = (e) => { if (!e.dataset.rvFs) e.dataset.rvFs = cqh(e).toFixed(3); return +e.dataset.rvFs; };
+        const full = box.querySelector(':scope > .rv-full');
+        if (full) {
+            const ans = full.querySelector('.rv-ans, .rv-letters');
+            const inside = () => { const a = full.firstElementChild, z = full.lastElementChild; return a.offsetTop >= stage.clientHeight * 0.03 && z.offsetTop + z.offsetHeight <= full.clientHeight - stage.clientHeight * 0.03 && ans.scrollWidth <= ans.clientWidth + 1; };
+            this.fitNote(note, [{ el: ans, base: base(ans), lo: (n) => n * 2.4 }], inside);
+            return true;
+        }
+        const wall = box.querySelector(':scope > .th-wall-band');
+        if (wall) {
+            if (!note) return true;
+            const grid = box.querySelector(':scope > .th-wall');
+            const rows = grid ? getComputedStyle(grid).gridTemplateRows.split(' ').length : 0;
+            const keep = Math.min(60, Math.max(40, rows * 15)); // 解答のカードに残す高さ
+            const was = note.style.fontSize + note.style.webkitLineClamp;
+            this.fitNote(note, [], () => wall.offsetHeight <= stage.clientHeight * (1 - keep / 100));
+            const V = window.App.Viewer;
+            if (grid && was !== note.style.fontSize + note.style.webkitLineClamp) V.fitAnswerText(grid);
+            return true;
+        }
+        const rows = box.querySelector('.sa-rows');
+        if (rows) {
+            if (!note) return false;
+            const col = rows.parentElement;
+            const parts = [...rows.querySelectorAll('.sa-t, .sa-n')];
+            parts.forEach(e => { if (!e.dataset.fs0) e.dataset.fs0 = cqh(e); });
+            this.fitNote(note, parts.map(el => { const s = el.classList.contains('sa-n') ? 0.8 : 1; return { el, sub: s < 1, base: +el.dataset.fs0, lo: (n) => s * Math.max(3.4, n * 1.15), min: s * this.NOTE_MIN }; }),
+                () => col.scrollHeight <= col.clientHeight + 1 && rows.scrollHeight <= rows.clientHeight + 1 && ![...rows.children].some(r => [...r.children].some(e => e.offsetHeight > r.clientHeight + 1)));
+            return true;
+        }
+        const band = box.querySelector(':scope > .rv-band');
+        if (band && note && !box.querySelector('.q-area')) { this.fitNote(note, [], () => band.offsetHeight <= stage.clientHeight * 0.5); return true; }
+        return false;
     },
 
     // ---------------------------------------------------------
@@ -323,9 +411,14 @@ App.Reveal = {
         requestAnimationFrame(() => {
             const stage = document.getElementById('viewer-content');
             if (!band.isConnected || !stage || !stage.clientHeight || !band.offsetHeight) return;
-            const unit = stage.clientHeight / 100; // 1cqh の px
-            mainText.style.setProperty('--rv-room', `${Math.max(25, band.offsetHeight / unit + 6 + 2).toFixed(2)}cqh`);
+            this.setRoom(mainText, band, stage);
+            const V = window.App.Viewer;
+            if (V && band.querySelector('.rv-note')) V.keepVisible(); // 解説が大きいまま一瞬見えないように
         });
+    },
+    setRoom: function (mainText, band, stage) {
+        const unit = stage.clientHeight / 100; // 1cqh の px
+        mainText.style.setProperty('--rv-room', `${Math.max(25, band.offsetHeight / unit + 6 + 2).toFixed(2)}cqh`);
     },
 
     // ---------------------------------------------------------
@@ -358,7 +451,11 @@ App.Reveal = {
             if (col) { strip.classList.add('rv-flow'); col.appendChild(strip); } else mainText.appendChild(strip);
             // 縦長の画面などで下の帯が選択肢に重なる時は、選択肢の下に並べる（「正解者」がDの行に重なった 2026-12-22 夜）
             if (mainText.classList.contains('sb-on')) window.App.StageBoxes.answer(mainText);
-            else if (!col) requestAnimationFrame(() => {
+            // 解説がある時は、いつも選択肢の下に並べる（下に重ねると、長い解説が選択肢を隠した）
+            else if (!col && strip.querySelector('.rv-note') && mainText.querySelector('.c-area')) {
+                strip.classList.add('rv-flow');
+                mainText.querySelector('.c-area').insertAdjacentElement('afterend', strip);
+            } else if (!col) requestAnimationFrame(() => {
                 const items = [...mainText.querySelectorAll('.choice-item')];
                 if (!strip.isConnected || !items.length) return;
                 const sr = strip.getBoundingClientRect();
@@ -380,7 +477,7 @@ App.Reveal = {
         const strip = document.createElement('div');
         strip.className = 'rv-strip' + (this.stillKey(st) ? ' rv-still' : '');
         this.setVars(strip, this.colors(d));
-        strip.innerHTML = `<div class="rv-note rv-note-${this.esc(this.get('rvNoteSize', conf, d, q))}">${this.esc(note)}</div>`;
+        strip.innerHTML = this.noteHtml(note, conf, d, q);
         mainText.appendChild(strip);
     },
 
@@ -395,7 +492,9 @@ App.Reveal = {
         // 正解者の帯 — 一斉の判定は少し遅れて届くので、名前と獲得点も差し替える
         if (!/^assoc/.test(L.q.type || '') && this.winnerShow(this.viewerConf(), (L.q && L.q.design) || {}) !== 'off' && t.winners.length) {
             const html = this.whoHtml(L.q, L.st, t);
-            document.querySelectorAll('#viewer-main-text .rv-who:not(.rv-hint)').forEach(el => { if (el.outerHTML !== html) el.outerHTML = html; });
+            let more = false;
+            document.querySelectorAll('#viewer-main-text .rv-who:not(.rv-hint)').forEach(el => { if (el.outerHTML !== html) { el.outerHTML = html; more = true; } });
+            if (more && document.querySelector('#viewer-main-text .rv-note')) V.keepVisibleSoon(); // 名前が増えた分、解説を合わせ直す
         }
     },
 
