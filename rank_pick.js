@@ -292,12 +292,13 @@ App.RankPick = {
     // ---------------------------------------------------------
     // 倍率と点の決まり — 競馬とルーレットで同じ（下限・計算・見せ方はここだけ）
     // ---------------------------------------------------------
-    ODDS_MIN: 0.1, // 出題者が決める倍率の一番小さい数（2026-12-31 持ち主「倍率は1以下にもできるように」）
+    // 出題者が書く倍率の決まり（0.1倍から、小数1桁。2026-12-31 持ち主「倍率は1以下にもできるようにして」）— 1倍より下は、当たっても差し引きで減る
+    RATE: { min: 0.1, max: 999 },
     AUTO_MIN: 1.1, // 最初に入る倍率の一番小さい数（元返しの110円）
     // 打った倍率を小数1桁に。読めない・0 は null（最初の値に戻る）
     oddsNum: function (v) {
         const x = parseFloat(String(v ?? '').replace(/[^0-9.]/g, ''));
-        return x > 0 ? Math.max(this.ODDS_MIN, Math.round(x * 10) / 10) : null;
+        return x > 0 ? Math.min(this.RATE.max, Math.max(this.RATE.min, Math.round(x * 10) / 10)) : null;
     },
     // 当たった時に増える点（賭けた点を引いた分）。1倍より小さいと減る
     netGain: function (stake, x) { return Math.round(stake * x) - stake; },
@@ -759,7 +760,7 @@ App.RankPick = {
             const val = !stake ? this.payText(conf, { rp: 'bet' }, k) : x ? `×${x}` : '';
             const edit = use && stake;
             return `<div class="rp-tk${use ? ' on' : ''}${edit ? ' ed' : ''}"><button type="button" role="checkbox" aria-checked="${use}" data-bet="${k}"><b>${t}</b>${edit ? '' : `<span>${val}</span>`}</button>`
-                + (edit ? `<span class="rp-tk-v" style="--n:${String(x ?? '').length}"><i>×</i><input type="number" class="qc-num" inputmode="decimal" step="0.1" min="${this.ODDS_MIN}" max="9999" data-odds="${k}" value="${x ?? ''}" aria-label="${t}の倍率" data-np-label="${t}" data-np-unit="倍"></span>` : '') + '</div>';
+                + (edit ? `<span class="rp-tk-v" style="--n:${String(x ?? '').length}"><i>×</i><input type="number" class="qc-num" inputmode="decimal" step="0.1" min="${this.RATE.min}" max="${this.RATE.max}" data-odds="${k}" value="${x ?? ''}" aria-label="${t}の倍率" data-np-label="${t}" data-np-unit="倍"></span>` : '') + '</div>';
         };
         const focus = box.contains(document.activeElement) && document.activeElement.dataset.bet;
         const tiles = this.BETS.filter(b => on.includes(b[0]) || !H || this.sells(b[0], H));
