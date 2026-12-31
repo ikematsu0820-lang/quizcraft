@@ -1,0 +1,40 @@
+name: Eight audit
+on:
+  push:
+    branches: ['claude/audit-eight*']
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y fonts-noto-cjk >/dev/null
+      - env:
+          PLAYWRIGHT: ${{ github.workspace }}/node_modules/playwright
+        run: |
+          mkdir -p dev/tests/out/log
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          if [ -f before.txt ]; then
+            git worktree add /tmp/before "$(cat before.txt)" -f >/dev/null
+            cp dev/tests/{open_lib,near_win,part_late,judge_early,host_people,send_shape}.js /tmp/before/dev/tests/
+            (cd /tmp/before && python3 -m http.server 8766 >/dev/null 2>&1 &)
+          fi
+          sleep 1
+          grep . list.txt | xargs -P 4 -d '\n' -I{} bash -c 'n=$(echo "{}" | tr -c "a-zA-Z0-9_\n" "-"); (timeout 280 env $(echo "{}") > "dev/tests/out/log/$n.txt" 2>&1); echo "exit $? {}" >> dev/tests/out/log/_all.txt' || true
+      - if: always()
+        run: |
+          mkdir -p eight && cp -r dev/tests/out/. eight/
+          [ -d /tmp/before/dev/tests/out ] && mkdir -p eight/before && cp -r /tmp/before/dev/tests/out/. eight/before/ || true
+          git config user.name "eight-audit" && git config user.email "eight-audit@users.noreply.github.com"
+          git checkout --orphan "eightout-${GITHUB_SHA::7}"
+          git rm -rq --cached . && git add -f eight && git commit -qm "eight audit ${GITHUB_SHA::7}"
+          git push -q origin "HEAD:refs/heads/claude/out-eight-${GITHUB_SHA::7}"
