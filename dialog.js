@@ -5,7 +5,7 @@
  *   App.Dialog.alert('保存しました')                                       → Promise（待たなくてよい）
  *   await App.Dialog.prompt('セット名', '初期値', { placeholder })          → 文字 / null（やめた）
  *   await App.Dialog.number('得点', 10, { min, max })                       → 数 / null
- *   await App.Dialog.choose('…', [{ label, value, kind: 'ok'|'danger'|'plain' }]) → 押したボタンの value / null（外を押した）
+ *   await App.Dialog.choose('…', [{ label, value, kind: 'ok'|'now'|'danger'|'plain' }]) → 押したボタンの value / null（外を押した）
  *
  * 見た目は放送卓風（黒×アンバー）。スマホでは下から出る。
  * =======================================================*/
@@ -47,6 +47,7 @@ App.Dialog = {
 .qd-check { display:flex; align-items:center; gap:10px; margin-top:14px; font-size:0.9rem; color:#c9c9cf; cursor:pointer; }
 .qd-check input { width:20px; height:20px; margin:0; accent-color:var(--qc-accent, #c9a24a); }
 .qd-btn.qd-plain { background:none; color:#c9c9cf; }
+.qd-btn.qd-now { background:var(--qc-accent-soft, rgba(201,162,74,0.12)); color:var(--qc-accent, #c9a24a); } /* 選ぶ画面の今の値: 薄い金の地に金の文字（前は金の塗りつぶしで、押すボタンに見えた 2026-12-31 持ち主） */
 .qd-btn.qd-text-danger { background:none; color:#e5e5e8; box-shadow:inset 0 0 0 1px rgba(255,255,255,0.16); } /* 消える方の選択も色は付けず、枠だけ（前は赤字） */
 /* 行から選ぶシート（フォルダに入れる など 2026-12-19 持ち主）: 選ぶ物は左揃えの行（アイコン・名前・件数・›）、
    作るのは金の文字だけの控えめな行、やめるは一段下の灰色。見出しは操作の名前、2行目に対象 */
@@ -161,8 +162,8 @@ App.Dialog = {
         this.style();
         return new Promise(resolve => {
             const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-            // kind: 'row' … 選ぶ物の行（icon・sub）／'add' … 作る（金の文字だけ）／'cancel' … やめる（一段下の灰色）
-            const cls = { ok: 'qd-ok', danger: 'qd-text-danger', plain: 'qd-plain', row: 'qd-row', add: 'qd-add', cancel: 'qd-cancel' };
+            // kind: 'now' … 今の値（薄い金）／'row' … 選ぶ物の行（icon・sub）／'add' … 作る（金の文字だけ）／'cancel' … やめる（一段下の灰色）
+            const cls = { ok: 'qd-ok', now: 'qd-now on', danger: 'qd-text-danger', plain: 'qd-plain', row: 'qd-row', add: 'qd-add', cancel: 'qd-cancel' };
             const svg = (n) => (window.App.Icons ? window.App.Icons.svg(n, 20) : '');
             const list = !!opts.list;
             const inner = (b) => b.kind === 'row'
@@ -175,7 +176,7 @@ App.Dialog = {
                     ${opts.title ? `<p class="qd-title">${esc(opts.title)}</p>` : ''}
                     ${message ? `<div class="qd-msg">${esc(message)}</div>` : ''}
                     ${opts.check ? `<label class="qd-check"><input type="checkbox" class="qd-check-in"><span>${esc(opts.check)}</span></label>` : ''}
-                    <div class="qd-btns qd-col${list ? ' qd-lis' : ''}">${buttons.map((b, i) => `<button type="button" class="qd-btn ${list && b.kind !== 'cancel' ? 'qd-li' + (b.kind === 'now' ? ' now' : '') : cls[b.kind] || 'qd-plain'}" data-i="${i}">${inner(b)}</button>`).join('')}</div>
+                    <div class="qd-btns qd-col${list ? ' qd-lis' : ''}">${buttons.map((b, i) => `<button type="button" class="qd-btn ${list && b.kind !== 'cancel' ? 'qd-li' + (b.kind === 'now' ? ' now on' : '') : cls[b.kind] || 'qd-plain'}" data-i="${i}">${inner(b)}</button>`).join('')}</div>
                 </div>`;
             // opts.check があれば { value, checked } を返す（「次から聞かない」など）
             const done = (v) => {

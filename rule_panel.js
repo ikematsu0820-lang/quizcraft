@@ -793,6 +793,8 @@ App.RulePanel = {
         conf.scoreType = st;
         const numSel = (id, list, val, unit) => this.select(id, list.map(n => ({ v: n, t: `${n}${unit}` })), val);
 
+        // 順位は、正解した人の中か、間違えた人も入れた解答順か（早い人ほど高得点・先着で同じ欄 2026-12-31 持ち主）
+        const rankBy = () => RE.can('answerOrder', ctx, conf).ok ? this.row('順位', this.select('rp-rank-by', [{ v: 'correct', t: '正解順' }, { v: 'answer', t: '解答順' }], conf.rankBy === 'answer' ? 'answer' : 'correct')) : '';
         let basic = '';
         if (st === 'host') {
             // 点の札（appendHostPts）だけ。部分点・ボーナスは入らないので出さない
@@ -807,7 +809,7 @@ App.RulePanel = {
         } else if (st === 'first') {
             const n = parseInt(conf.firstN) || 1;
             const pts = conf.firstPts !== undefined && conf.firstPts !== '' ? conf.firstPts : 1;
-            basic = this.row('先着', `<div style="display:flex; gap:10px; flex-wrap:wrap;">${this.num('rp-first-n', n, '人まで', { min: 1 })}${this.num('rp-first-pts', pts, '点')}</div>`);
+            basic = this.row('先着', `<div style="display:flex; gap:10px; flex-wrap:wrap;">${this.num('rp-first-n', n, '人まで', { min: 1 })}${this.num('rp-first-pts', pts, '点')}</div>`) + rankBy();
         } else if (st === 'bet') {
             // 持ち点まで賭ける。持ち点が少ない人（0点の人も）が賭けられる点
             basic = this.result('正解で＋賭け点・誤答で−賭け点') + this.row('少ない人の賭け', this.num('rp-bet-zero', RE.betMax(conf, 0), '点まで', { min: 1 }));
@@ -841,8 +843,8 @@ App.RulePanel = {
         } else if (st === 'time') {
             basic = this.row('1秒あたり', this.num('rp-time-per', Number(conf.timePtsPer) || 1, '点', { min: 1 }));
         } else if (st === 'ranked' || st === 'near') {
-            // 近い順は、早い人ほど高得点と同じ「1位・2位…の点」の表。順位は、正解した人の中か、間違えた人も入れた解答順か（2026-12-31 持ち主）
-            if (st === 'ranked' && RE.can('answerOrder', ctx, conf).ok) basic = this.row('順位', this.select('rp-rank-by', [{ v: 'correct', t: '正解順' }, { v: 'answer', t: '解答順' }], conf.rankBy === 'answer' ? 'answer' : 'correct'));
+            // 近い順は、早い人ほど高得点と同じ「1位・2位…の点」の表
+            if (st === 'ranked') basic = rankBy();
             basic += this.rankTable('rp-ranks', Array.isArray(conf.rankPts) && conf.rankPts.length ? conf.rankPts : [10, 5, 3], conf.rankOtherPts !== undefined ? conf.rankOtherPts : 1);
         } else {
             basic = '<div id="score-type-sheet-detail"></div>';
@@ -1008,8 +1010,8 @@ App.RulePanel = {
         const noLoss = conf.gameType === 'survival' || conf.gameType === 'timerace';
         // 賭ける時は、賭けた点がそのまま減る（減点の欄は出さない）
         const canLoss = !(noLoss || conf.scoreType === 'bet' || conf.scoreType === 'host' || !RE.can('wrongDeduct', ctx).ok);
-        // 一斉は、減点を解答順（間違えた人も入れた、答えた早さの順）でも変えられる（2026-12-31 持ち主）
-        const byRank = canLoss && RE.can('answerOrder', ctx, conf).ok;
+        // 一斉と、誤答しても続く早押しは、減点を解答順（間違えた人も入れた、答えた早さの順）でも変えられる（2026-12-31 持ち主）
+        const byRank = canLoss && RE.canLossRank(ctx, conf);
         const lossBy = byRank && conf.lossBy === 'rank' ? 'rank' : loss > 0 ? 'flat' : 'none';
         let deduct = '';
         if (byRank) {

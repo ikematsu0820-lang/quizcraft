@@ -121,7 +121,7 @@ for (const f of JS) {
 // 重ねて出す物は App.Sheet.show（dialog.js）を通す。画面いっぱいの position:fixed を新しく書いたら、
 //   App.Sheet を通して SHEET に足し、dev/tests/popup_motion.js の一覧にも足す
 //   OTHER … 番組の場面・出たままの物・自分の動きが決まっている物（一覧とルールのシート #cm-sheet・浮いた表 #cs-pop・右から入る画面）と、今は使っていない前の画面
-const SHEET = ['qd-ov', 'im-ov', 'design-modal-overlay', 'modal-overlay', 'snd-ov', 'cs-sheet', 'np-ov', 'sm-overlay', 'trial-ov', 'tp-host', 'mans-full', 'cm-preview', 'cp-big',
+const SHEET = ['qd-ov', 'im-ov', 'design-modal-overlay', 'modal-overlay', 'snd-ov', 'cs-sheet', 'np-ov', 'sm-overlay', 'trial-ov', 'tp-host', 'mans-full', 'pv-ov',
     'prog-add-menu-modal', 'prog-set-selector-modal', 'prog-settings-modal', 'container-detail-modal'];
 const OTHER = ['cm-sheet', 'cs-pop', 'cs-epage', 'ps-overlay', 'letter-modal-overlay', 'quick-inspector-overlay', 'test-iframe-overlay', 'tp-remote', 'player-ended', 'overlay-ranking', 'overlay-dead', 'mon-pair', 'overlay-result', 'player-rotate-overlay', 'viewer-main-view'];
 const covers = (d) => /position:\s*fixed/.test(d) && !/pointer-events:\s*none/.test(d) && (/inset:\s*0(px)?\s*(;|$|!)/.test(d) || (/(^|[;\s])top:\s*0/.test(d) && /left:\s*0/.test(d) && (/height:\s*100(%|vh|dvh)/.test(d) || /bottom:\s*0/.test(d))));

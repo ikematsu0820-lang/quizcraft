@@ -27,7 +27,7 @@ const KIND = process.argv[2] || 'choice';
     await p.fill('#creator-text-answer', '富士山');
   }
   await p.evaluate(() => window.App.CreatorMobile.openPreview()); await p.waitForTimeout(300);
-  await p.click('#cm-preview-try'); await p.waitForTimeout(2500);
+  await p.click('#pv-ov .pv-play'); await p.waitForTimeout(2500);
   const bar = () => p.evaluate(() => { const o = document.getElementById('trial-ov'); return o ? o.querySelector('.tr-hint').textContent + ' | ' + [...o.querySelectorAll('.tr-b')].map(b => b.textContent).join(' / ') : 'no overlay'; });
   const press = (i = 0) => p.evaluate((i) => document.querySelectorAll('#trial-ov .tr-b')[i]?.click(), i);
   const plFrame = () => p.frames().find(f => /autoName/.test(f.url()));

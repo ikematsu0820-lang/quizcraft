@@ -43,7 +43,8 @@
 | 別のセットからの取り込み | `App.SetMerge` | set_merge.js |
 | 別のセットへ送る（コピー／移動） | `App.SetSend` | set_send.js |
 | 画面の中のダイアログ | `App.Dialog`（`confirm` / `alert` / `prompt` / `number`） | dialog.js |
-| お試し（プレビューの「お試し」— 1問をその場で遊ぶ） | `App.Trial` | trial.js |
+| プレビュー（本番のモニターそのもの。作る画面の小さなモニター・場面・プレビューは全部これ） | `App.MonitorStage` / `App.Preview` | monitor_stage.js |
+| お試し（プレビューの「再生」— 1問をその場で遊ぶ） | `App.Trial` | trial.js |
 | 公開セット（みんなのセット）— 公開する・やめる、一覧、司会者として遊ぶ・複製 | `App.PublicSets` | public_sets.js |
 | 司会者なしで自動で進める（始めた人の端末が見えない所で司会者の画面を動かし、本人は解答者として参加） | `App.AutoHost` | auto_host.js |
 | スライドショーを司会者ありで遊ぶ時の自動の進行（第1問 開始のあとは、締め切り→解答→正解→次の問題を自動で押す。進行ボタンの下で止める・再開。「1つ戻る」でも止まる） | `App.SlideFlow` | slide_flow.js |
@@ -130,7 +131,12 @@ sound_library, app_defaults   … 音の候補・既定（sound_library/standard
   - 外の通信は `page.route(/gstatic|googleapis|jsdelivr/, r => r.abort())` で止める。
 - 画面の言葉を全部拾うときは、`dev/tests/words.js`（作る画面を順に開いて、見えている文字を集める）。
 
-## 6. お試し（trial.js / local_db.js）
+## 6. プレビューとお試し（monitor_stage.js / trial.js / local_db.js）
+
+- プレビューは描き直さない。本番のモニターのページ（`?vcode=`）を1280×720の枠で開き、端末の中のデータベースに司会者と同じ合図（status）を書いて映す。見え方を直す時は viewer.js だけを直す。
+- 開くと全部の問題の「問題」「正解」を裏で映し、文字が切れる問題を「文字切れ Q3」と番号の印で知らせる（`App.MonitorStage.scan`）。
+- モニターの文字は `App.Viewer.keepVisible` が最後に測り、はみ出す時だけ縮める。測る位置は `topIn`（動きの途中でも変わらない並びの位置）。
+- 試験: `dev/tests/preview_real.js`（プレビューと再生の、場所と文字の大きさが同じか）。
 
 - プレビューの「お試し」で、今書いている1問を、その場で遊べる。
 - 本番と同じ `index.html` を iframe で3つ開き、通信の代わりに、親のページの `LocalDb` の置き場（`window.__trialStore`）でつなぐ。

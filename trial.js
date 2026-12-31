@@ -19,13 +19,15 @@ App.Trial = {
 
     esc: function (v) { return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); },
 
-    open: function () {
+    // only を渡すと、その問題だけ（プレビューで見ている問題 — monitor_stage.js）
+    open: function (only) {
         const M = window.App.CreatorMobile;
         if (!M || !window.LocalDb) return;
         if (this.ov) return; // 続けて押しても、お試しは1つだけ（前は2つ目が重なって始まった）
         // 陣取りパネルは盤面ごとで1問 — セットの盤面全体で遊ぶ
         if (window.App.Territory && window.App.Territory.isOn(window.App.Data.currentConfig)) { this.openBoard(); return; }
-        let q = M.previewQuestion();
+        this._only = only || null;
+        let q = only || M.previewQuestion();
         // パネルの上の欄はタイトル（なくても遊べる）— 空欄なら仮の名前で試す（前は「問題文を入れてから」と出て、どこか分からなかった）
         if (q && (q.panel || q.panelStyle === 'board') && (!q.q || /^（ここに問題文/.test(q.q))) q = Object.assign({}, q, { q: 'パネル' });
         if (!q || !q.q || /^（ここに問題文/.test(q.q)) { window.App.Dialog.alert('問題文を入れてから試せます。'); return; }
@@ -79,7 +81,7 @@ App.Trial = {
                 <button type="button" class="tr-close">閉じる</button>
             </div>
             <div class="tr-body">
-                <div class="tr-mon"><iframe title="モニター" class="tr-f-mon"></iframe></div>
+                <div class="tr-mon"><div class="tr-mon-box"><iframe title="モニター" class="tr-f-mon"></iframe></div></div>
                 <div class="tr-pl"><div class="tr-label">あなた（解答者）</div><iframe title="解答者" class="tr-f-pl"></iframe></div>
             </div>
             <div class="tr-bar"><div class="tr-hint">準備しています</div><div class="tr-btns"></div></div>
@@ -97,6 +99,10 @@ App.Trial = {
 
     start: function () {
         const ov = this.ov;
+        // モニターは会場と同じ大きさ（1280×720）で描いてから縮める（前は小さな窓のまま描き、文字の折り返しと大きさがプレビューとずれた）
+        const box = ov.querySelector('.tr-mon-box'), mon = ov.querySelector('.tr-f-mon');
+        const fit = () => { if (box.clientWidth) mon.style.transform = `scale(${box.clientWidth / 1280})`; };
+        new ResizeObserver(fit).observe(box); fit();
         ov.querySelector('.tr-f-host').src = this.url(`testHost=${this.id}&tp=0&sid=${encodeURIComponent((window.App.State && window.App.State.currentShowId) || 'TRIAL')}`);
         // 司会者が部屋を作ったら、モニターと解答者を開く
         const wait = () => {
@@ -155,7 +161,7 @@ App.Trial = {
             mode = 'end';
             hint = '再生の終わり';
             btns = [
-                { t: 'もう一度', cls: 'sub', run: () => { this.close(); this.open(); }, k: 'again' },
+                { t: 'もう一度', cls: 'sub', run: () => { const only = this._only; this.close(); this.open(only); }, k: 'again' },
                 { t: '問題に戻る', cls: 'ok', run: () => this.close(), k: 'back' },
             ];
         } else if (dlg) {

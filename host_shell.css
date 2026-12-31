@@ -543,6 +543,7 @@
 /* このセット（host_lobby.js renderSet）— 早押しの誤答者・ほかの人・最初の番号。右に今の値 */
 #host-lobby .hl-set.hidden { display: none; }
 #host-lobby .hl-set-row { gap: 8px; }
+#host-lobby .hl-set-row + .hl-set-row { margin-top: 4px; } /* 下の「モニター」の行と同じ間 */
 #host-lobby .hl-set-row span { flex: 1; }
 #host-lobby .hl-set-row em { font-style: normal; color: var(--qc-sub); }
 #host-lobby .hl-hint { margin: 0; color: var(--qc-sub); font-size: var(--fs-sm); }

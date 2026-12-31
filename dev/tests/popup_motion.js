@@ -13,7 +13,7 @@ const KIND = {
   'set-menu': sheet, 'folder-pick': sheet, 'folder-chain': sheet, confirm: sheet, 'folder-move': sheet, 'folder-chain2': sheet, rename: sheet, 'rename-over': sheet, sort: sheet, 'pick-sets': sheet, number: sheet, alert: sheet,
   'pub-form': sheet, 'pub-menu': sheet, sound: sheet, leave: sheet, 'row-img': sheet, plus: sheet, guide: sheet, 'host-more': sheet, 'mon-open': sheet, 'mon-share': sheet, 'select-sheet': sheet, 'pl-leave': sheet, grid: sheet, 'pb-paste': sheet, 'ng-paste': sheet,
   numpad: low, 'prog-add': low, 'prog-sel': low, 'prog-con': low,
-  merge: full, send: full, trial: full, preview: full, mans: full, 'tp-host': full, 'cp-big': full, color: 'near',
+  merge: full, send: full, trial: full, preview: full, mans: full, 'tp-host': full, color: 'near',
   'prog-set': pop, 'prog-load': pop,
   'sv-undo': bar, 'del-undo': bar, 'mon-bar': bar, 'pl-resume': bar, 'pl-gift': bar,
 };
@@ -201,7 +201,6 @@ const groups = {
         await run(p, 'cm-design', 'デザインのシート', CM, () => { window.App.CreatorMobile.openSheet('design'); }, { x: click('#cm-sheet .cm-ghost-btn'), out: 'out' }, { ...O, force: () => window.App.CreatorMobile.closeSheet() });
       } else {
         await p.evaluate(() => { document.querySelector('.cp-tab[data-cp-panel="design"]')?.click(); }); await W(p, 700);
-        await run(p, 'cp-big', '大きなモニターの見本', { box: '#cp-big' }, click('#cp-thumb'), { x: click('#cp-big-close'), out: 'out', esc: 'esc' }, { ...O, force: () => window.App.CreatorDesktop.closeBig() });
         await run(p, 'keys-tip', 'キー操作の説明', { box: '.cp-keys-tip' }, async (p) => { await p.hover('.cp-keys'); }, { leave: async () => {} }, O);
       }
       // 音を選ぶシート
@@ -225,8 +224,8 @@ const groups = {
         await p.evaluate(() => window.App.CreatorMobile.showList()); await W(p, 400);
         await run(p, 'epage', '問題を書く画面（一問一答）', { box: '#cs-screen .cs-epage' }, () => { document.querySelector('#cs-screen .cs-card .cs-card-in').click(); }, { back: () => { const e = document.querySelector('.cs-epage'); (e.querySelector('.cs-eback, [aria-label="戻る"], .cs-ehead button')).click(); } }, O);
         await p.evaluate(() => window.App.CreatorScript.openPage ? 0 : 0);
-        await run(p, 'preview', '再生（モニターで確認）', { box: '#cm-preview', bg: '#cm-preview' }, () => { window.App.CreatorMobile.openPreview(); }, { x: click('#cm-preview-close'), esc: 'esc' }, { ...O, force: () => window.App.CreatorMobile.closePreview() });
       }
+      await run(p, 'preview', 'プレビュー', { box: '#pv-ov' }, () => { window.App.Preview.open(); }, { x: click('#pv-ov .pv-close'), esc: 'esc' }, { ...O, force: () => window.App.Preview.close() });
       await run(p, 'trial', '再生（遊んでみる）', { box: '#trial-ov' }, () => { const T = window.App.Trial; T.board = false; T.q = { type: 'free_oral', q: '日本で一番高い山は？', correct: ['富士山'] }; T.run ? 0 : 0; if (window.App.CreatorMobile.isMobile()) T.open(); else T.begin({ mode: 'buzz' }, [T.q]); }, { x: click('.tr-close'), esc: 'esc' }, { ...O, force: () => window.App.Trial.close(), after: forceQd });
       await p.context().close();
     }
