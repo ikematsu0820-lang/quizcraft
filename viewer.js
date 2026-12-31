@@ -194,7 +194,7 @@ window.App.Viewer = {
                 // 解答者のスマホの上のモニター: 知らせは出さず、少し待ってつなぎ直す
                 setTimeout(() => this.connect(code), 2000);
             } else {
-                window.App.Dialog.alert('部屋が見つかりません');
+                window.App.Dialog.alert('部屋が見つかりません').then(() => { if (new URLSearchParams(location.search).has('vcode') && window.top === window) location.href = location.pathname; }); // 何も映らない画面に残さない
                 if (btn) { btn.disabled = false; btn.textContent = "接続する"; }
             }
         });
@@ -1967,7 +1967,7 @@ window.App.Viewer = {
         grid.style.minHeight = '0';
         mainText.style.flexDirection = 'column';
         mainText.style.justifyContent = 'flex-start';
-        R._live = { q, st };
+        R.live(mainText, q, st, d, conf, band);
         Object.values(this._answerCards || {}).forEach(c => { if (c.isConnected) c.style.transform = 'rotateY(180deg)'; }); // 1人ずつめくる時も、正解で全部開く
         this.updateAnswerWall(this._players);
         requestAnimationFrame(() => { try { this.fitAnswerText(grid); } catch (e) { /* noop */ } });

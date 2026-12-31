@@ -1648,7 +1648,8 @@ body.pl-venue #question-text-disp { display: none !important; }
 
 /* 一斉 × キーボードの答え（player.js） */
 .kb-answer { display: flex; gap: 8px; align-items: stretch; }
-.kb-answer-input { flex: 1; min-width: 0; height: 52px; padding: 0 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.08); color: #fff; font-family: inherit; font-size: 18px; }
+.kb-answer .kb-answer-input { flex: 1; min-width: 0; height: 52px; margin: 0; padding: 0 16px; border: none; border-radius: 16px; background: rgba(255,255,255,0.08); color: #fff; font-family: inherit; font-size: 18px; }
+.kb-answer .kb-answer-input:focus, .bet-box .bet-input:focus { border-color: transparent; box-shadow: inset 0 0 0 2px var(--pl-gold2, #e8c76f); }
 .kb-answer .btn-primary { flex: 0 0 auto; width: auto; min-width: 88px; margin: 0; }
 .kb-answer-unit { flex: 0 0 auto; align-self: center; color: #fff; font-size: 18px; }
 /* 配点「賭ける」（player.js renderBetLobby） */
@@ -1794,6 +1795,7 @@ body.pl-venue #question-text-disp { display: none !important; }
  * ======================================================= */
 #player-game-view {
     --pl-gold: #c9a24a; --pl-gold2: #e8c76f; --pl-good: #22c55e; --pl-bad: #ef4444;
+    --grad-primary: var(--pl-accent, #c9a24a); /* セットの色が無い時も金（前は古い青のグラデーションが残っていた）。色がある時は player.js が上書き */
     --pl-s1: rgba(255, 255, 255, 0.05); --pl-s2: rgba(255, 255, 255, 0.08); --pl-dim: #a1a1aa;
     --pl-num: 'Oswald', 'Bebas Neue', 'Arial Narrow', 'Noto Sans JP', sans-serif;
     --pl-card: rgba(255, 255, 255, 0.06); --pl-ink: #f4f4f5; --pl-name: #a1a1aa; --pl-sub: #a1a1aa;
@@ -1894,6 +1896,7 @@ body.pl-venue #question-text-disp { display: none !important; }
 .pl-numline .nl-pt i { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; color: #fff; }
 .pl-numline .nl-pt.is-ok b { color: #4ade80; } .pl-numline .nl-pt.is-ok i { background: var(--pl-good, #22c55e); }
 .pl-numline .nl-pt.is-me i { background: var(--pl-bad, #ef4444); }
+.pl-numline.is-win .nl-bar { background: var(--pl-good, #22c55e); } .pl-numline.is-win .nl-pt.is-me i { background: var(--pl-gold, #c9a24a); }
 .pl-dots { display: flex; gap: 8px; justify-content: center; }
 .pl-dots i { width: 14px; height: 14px; border-radius: 7px; background: rgba(255, 255, 255, 0.14); }
 .pl-dots i.on { background: var(--pl-gold2, #e8c76f); }
@@ -1984,14 +1987,15 @@ body.pl-venue #question-text-disp { display: none !important; }
 .pl-change-btn { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px; border: none; border-radius: 22px; background: rgba(255, 255, 255, 0.07); color: #a1a1aa; font-size: 14px; font-weight: 500; cursor: pointer; }
 /* 「決定」の帯 — 暗い帯に金のボタン */
 #choice-submit-footer { background: rgba(10, 10, 12, 0.85) !important; border-top: none !important; box-shadow: none !important; }
-#choice-submit-footer .btn-primary, #player-game-view .hw-actions .btn-primary {
-    background: linear-gradient(180deg, #e2c169, var(--pl-accent, #c9a24a) 40%, color-mix(in srgb, var(--pl-accent, #c9a24a) 78%, #000)) !important;
-    color: var(--pl-on-accent, #1a1408) !important; font-weight: 900 !important; letter-spacing: 0.08em; border-radius: 16px;
-    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.28), inset 0 -5px 0 rgba(0, 0, 0, 0.2);
+/* 答えを送るボタンは、どの形式も同じ形（平らな塗りと下の厚みだけ。色はセットの色）。ここ1か所で決める — 前は形式ごとに書いていて、打って送る形だけ角の立った四角だった（2027-01-01 持ち主） */
+#choice-submit-footer .btn-primary, #player-game-view :is(.hw-actions, .kb-answer, .player-control-row) .btn-primary, #player-game-view :is(.ws-send, .pbp-send).btn-primary {
+    min-height: 48px;
+    background: var(--pl-accent, #c9a24a); color: var(--pl-on-accent, #1a1408); font-weight: 900; letter-spacing: 0.08em; border: none; border-radius: 16px;
+    box-shadow: inset 0 -5px 0 rgba(0, 0, 0, 0.2);
 }
 #player-game-view .hw-actions { display: flex; gap: 8px; align-items: stretch; }
 #player-game-view .hw-actions > button:first-child { flex: 0 0 auto; margin: 0 !important; }
-#player-game-view .hw-actions > :last-child { flex: 1; margin: 0 !important; } /* 送信。書く前（.btn-primary が付く前）も同じ余白に — 書き始めに板の高さが変わって線が曲がった 2027-01-01 */
+#player-game-view .hw-actions > :last-child { flex: 1; min-height: 48px; margin: 0 !important; } /* 送信。書く前（.btn-primary が付く前）も同じ余白に — 書き始めに板の高さが変わって線が曲がった 2027-01-01 */
 #player-game-view .hw-pad { margin-bottom: 6px !important; }
 #player-game-view .player-input-name-tag { display: none; }
 
@@ -2188,11 +2192,6 @@ body.written-buzz .buzz-btn.buzz-round { --dome: clamp(96px, min(28vw, 18vh), 14
 #player-game-view .kb-near-key:active { transform: translateY(2px); box-shadow: none; }
 #player-game-view .kb-near-key.is-del { color: #a1a1aa; }
 #player-game-view .kb-answer.is-near .kb-near-send { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 56px; margin: 0; }
-#player-game-view .kb-answer.is-near .kb-near-send, #player-game-view .sort-submit.btn-primary {
-    background: linear-gradient(180deg, color-mix(in srgb, var(--pl-accent, #c9a24a) 70%, #fff), var(--pl-accent, #c9a24a) 40%, color-mix(in srgb, var(--pl-accent, #c9a24a) 78%, #000)) var(--pl-accent, #c9a24a);
-    color: var(--pl-on-accent, #1a1408); font-weight: 900; letter-spacing: 0.08em; border: none; border-radius: 16px;
-    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.28), inset 0 -5px 0 rgba(0, 0, 0, 0.2);
-}
 /* 判定のない結果（早押しで押さなかった人など）: 上が大きく空かないよう真ん中に、正解の札の上に「正解」の見出し（2026-12-23 朝） */
 #player-game-view .result-wrap.no-judge { min-height: 50vh; justify-content: center; }
 #player-game-view .result-wrap.no-judge .result-judge { display: none; }
@@ -2268,6 +2267,16 @@ body.written-buzz .buzz-btn.buzz-round { --dome: clamp(96px, min(28vw, 18vh), 14
     #player-game-view .result-answers { flex: 1; min-width: 0; }
     #player-game-view .result-judge .pl-stamp { width: clamp(72px, 20vh, 132px); height: clamp(72px, 20vh, 132px); }
     #player-game-view .result-judge .result-badge:not(.pl-diff) { font-size: clamp(26px, 7vh, 38px); }
+}
+/* 数字予想の結果（スマホの横向き）: 印・差・数直線・点を縦に積むと上と下が切れたので、印と差を横に並べる（2027-01-01） */
+@media (orientation: landscape) and (max-height: 540px) {
+    #player-game-view .result-judge:has(> .pl-diff) { display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; justify-items: center; gap: 2px 20px; }
+    #player-game-view .result-judge:has(> .pl-diff) > * { grid-column: 1 / -1; }
+    #player-game-view .result-judge > .pl-stamp:has(~ .pl-diff) { grid-column: 1; grid-row: 1 / span 2; width: 64px; height: 64px; }
+    #player-game-view .result-judge > .pl-stamp ~ :is(.pl-diff-k, .pl-diff) { grid-column: 2; }
+    #player-game-view .result-judge > .result-badge.pl-diff { font-size: 60px; }
+    #player-game-view .result-judge > .pl-numline { height: 66px; margin: 0; }
+    #player-game-view .result-judge > .pl-diff ~ .pl-gain b { font-size: 34px; }
 }
 /* 選んだキーの白い輪が端で切れないように */
 #player-game-view .player-choice-list { padding: 5px; }

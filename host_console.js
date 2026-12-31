@@ -86,7 +86,7 @@ App.HostConsole = {
             bar.insertBefore(pts, at);
             pts.onclick = (e) => {
                 const b = e.target.closest('button');
-                if (!b) return;
+                if (!b || (e.isTrusted && this.tooEarly())) return;
                 if (b.dataset.who) { this._ptsSel = b.dataset.who; this.syncPts(); return; }
                 if (b.dataset.d) this.givePts(this._ptsSel, Number(b.dataset.d));
             };
@@ -184,11 +184,11 @@ App.HostConsole = {
         else if (k === 'x' || k === 'X') el = document.querySelector('#hc-judge:not(.hidden) .hc-judge-ng');
         if (!shown(el)) return;
         e.preventDefault();
-        // 2度押し・段が変わった直後・〇✕が出た直後（0.4秒）は受けない（指の2度押しと同じ守り）
+        // 2度押し・段が変わった直後（0.4秒）は受けない（指の2度押しと同じ守り）。〇✕は judgeTap が見る
         const S = this.S();
-        if (Date.now() - (this._keyAt || 0) < 400 || Date.now() - ((S && S._stepAt) || 0) < 400 || Date.now() - (this._judgeShownAt || 0) < 400) return;
+        if (Date.now() - (this._keyAt || 0) < 400 || Date.now() - ((S && S._stepAt) || 0) < 400) return;
         this._keyAt = Date.now();
-        if (S) S._byHand = true; // 正解の2回押しは、キーでも同じ（host_studio.js correctEarly）
+        if (S) S._byHand = true; // 正解の2回押し（host_studio.js correctEarly）と〇✕の守り（judgeTap）は、キーでも同じ
         try { el.click(); } finally { if (S) S._byHand = false; }
     },
 
@@ -297,12 +297,34 @@ App.HostConsole = {
     // ---------------------------------------------------------
     clickDesk: function (v) {
         const S = this.S();
-        // 〇✕が出た直後・段が変わった直後（0.4秒）は受けない — 進行ボタンの2度押しが〇に当たって正解になっていた（2026-12-19 S3）
         const ev = window.event;
-        if (ev && ev.isTrusted && (Date.now() - (this._judgeShownAt || 0) < 400 || Date.now() - ((S && S._stepAt) || 0) < 400)) return;
+        if (((ev && ev.isTrusted) || (S && S._byHand)) && !this.judgeTap()) return;
         if (S && S._pb && S.pbJudge) { S.pbJudge(v === '1'); return; } // パネル: 選んだパネルの判定
         const b = document.querySelector(`#console-judge-panel [data-desk-judge="${v}"]`);
         if (b) b.click();
+    },
+    // 〇✕の押し間違いの守り。押してよければ true。人が押す道（指・PCのキー・リハーサルの下の帯の写し・1問の再生）は全部ここを通る — 道ごとに秒を書かない
+    //   ・〇✕が出た直後・段が変わった直後・判定した直後の0.4秒は受けない（進行ボタンの2度押しが〇に当たった 2026-12-19 S3。続けて押すと次の人まで✕になる）
+    //   ・問題を出した直後の1.2秒は受けない。〇✕は「問題を表示する」と同じ場所に出るので、続けて押すと1人目が✕になった（2027-01-01 持ち主）。
+    //     その間に押した時は、押すのをやめて0.6秒たつまで受けない（何回続けて押しても当たらない）
+    JUDGE_WAIT: 1200,
+    judgeEarly: function () {
+        const S = this.S();
+        return S && S.currentStepId === 2 ? Math.max(0, this.JUDGE_WAIT - (Date.now() - (S._stepAt || 0))) : 0;
+    },
+    // 点の札（人の名前・＋−）も〇✕と同じ場所に一緒に出るので、同じ間は受けない
+    tooEarly: function () {
+        const now = Date.now();
+        if (!this.judgeEarly() && now - (this._judgeMissAt || 0) >= 600) return false;
+        this._judgeMissAt = now;
+        return true;
+    },
+    judgeTap: function () {
+        const S = this.S(), now = Date.now(), near = (t, ms) => now - (t || 0) < ms;
+        if (this.tooEarly()) return false;
+        if (near(this._judgeShownAt, 400) || near(S && S._stepAt, 400) || near(this._judgedAt, 400)) return false;
+        this._judgedAt = now;
+        return true;
     },
     syncJudge: function () {
         const bar = document.getElementById('hc-judge');
@@ -336,6 +358,12 @@ App.HostConsole = {
             : can && [2, 3].includes(step) && !(S && S._ng) && !auto && !tpOn && !nrDone;
         if (show && bar.classList.contains('hidden')) this._judgeShownAt = Date.now();
         bar.classList.toggle('hidden', !show);
+        // 受けない間は〇✕を薄く（場所は動かさない）
+        const wait = show ? this.judgeEarly() : 0;
+        const pts = document.getElementById('hc-pts');
+        [bar, pts].forEach(x => x && x.classList.toggle('is-early', wait > 0));
+        clearTimeout(this._earlyT);
+        if (wait) this._earlyT = setTimeout(() => [bar, pts].forEach(x => x && x.classList.remove('is-early')), wait);
         // 〇✕だけ。「一覧外の正解」の文字と「既出」のボタンはやめた（司会者が分かっている 2026-12-22 持ち主の指示）
         const multi = !pb && /^(multi|ranking)/.test(q.type || '');
         // 書いて答える問題は、すぐ上の解答ボードに名前と答えが出ているので、下では繰り返さない（2026-12-22 持ち主の指示）
@@ -629,12 +657,11 @@ App.HostConsole = {
         const qs = window.App.Data.studioQuestions || [];
         if (!el || !qs.length) return;
         const i = (window.App.State.currentQIndex || 0) + 1;
-        // パネルの盤は「第◯問」ではなく盤（1枚の盤で「第1問／全1問」と出ていた 2026-12-24 確認 40）
-        const q = qs[i - 1] || {};
-        const board = !!q.panel && (q.type === 'choice' || /^multi/.test(q.type || ''));
-        const base = Number((window.App.Data.currentConfig || {}).qNumBase) || 0; // 最初の番号を前のセットの続きにした時は「第11問／第11〜20問」
-        const head = board ? (qs.length > 1 ? `<b>パネル${i}</b><span class="hc-of">／${qs.length}</span>` : '<b>パネル</b>') : base ? `<b>第${base + i}問</b><span class="hc-of">／第${base + 1}〜${base + qs.length}問</span>` : `<b>第${i}問</b><span class="hc-of">／全${qs.length}問</span>`;
-        el.innerHTML = `${head}<span class="hc-phase">${this.phaseText(stepId)}</span>`;
+        // 番号はどの形式もモニター・開始ボタンと同じ「第◯問」（host_studio.js qNo の1か所。前はパネルだけ「パネル1／2」で、モニターの「第7問」と違った 2027-01-01 持ち主）
+        //   全部の数は2問以上の時だけ（1枚の盤で「第1問／全1問」と出ていた 2026-12-24 確認 40）。最初の番号を前のセットの続きにした時は「第11問／第11〜20問」
+        const no = (k) => this.S().qNo(k), first = no(0);
+        const of = qs.length < 2 ? '' : `<span class="hc-of">／${first > 1 ? `第${first}〜${no(qs.length - 1)}問` : `全${qs.length}問`}</span>`;
+        el.innerHTML = `<b>第${no(i - 1)}問</b>${of}<span class="hc-phase">${this.phaseText(stepId)}</span>`;
         this.paintShown(stepId);
     },
     // 問題・正解の見出しに「未公開／公開中」の札 — 番号を表示中なのに、司会者の画面の問題と正解が
