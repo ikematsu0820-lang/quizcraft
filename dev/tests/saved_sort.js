@@ -1,4 +1,4 @@
-// 確認用: 保存したセットの「並び順」（新しい順・古い順・名前順・形式順）。選んだ物は覚えておく
+// 確認用: 保存したセットの「…」の「並び順」（新しい順・古い順・名前順・形式順）。選んだ物は覚えておく
 const path = require('path'); const fs = require('fs');
 const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
 // http で開く（python3 -m http.server 8765）— ファイルから開くと、覚えた並び順が開き直しでたまに消えて見えた
@@ -27,10 +27,10 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   // メニューが開ききる前に押すと空振りする — 選んだ名前が出るまでやり直す（たまに落ちていた 2026-12-19）
   const pick = async (label) => {
     for (let t = 0; t < 3; t++) {
-      await p.click('#dash-sort button'); await p.waitForTimeout(300);
+      await p.click('#sv-bar .sv-more'); await p.waitForTimeout(450); await p.click('.im-row[data-f="sort"]'); await p.waitForTimeout(450);
       await p.evaluate((l) => { const b = [...document.querySelectorAll('button')].filter(x => x.offsetParent && x.textContent.trim().startsWith(l)).pop(); b && b.click(); }, label);
       await p.waitForTimeout(300);
-      if (await p.evaluate((l) => (document.querySelector('#dash-sort b') || {}).textContent === l, label)) break;
+      if (await p.evaluate((l) => window.App.Dashboard._sortName() === l, label)) break;
     }
   };
   const out = ['新しい順:' + await names()];
@@ -39,7 +39,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await p.screenshot({ path: `${OUT}/saved-sort.png` });
   await p.reload(); await p.waitForTimeout(800);
   await p.evaluate(() => { window.App.State.currentShowId = 'S'; window.App.Dashboard.openSavedItems(); }); await p.waitForTimeout(1200);
-  out.push('覚える:' + await p.evaluate(() => document.querySelector('#dash-sort b').textContent));
+  out.push('覚える:' + await p.evaluate(() => window.App.Dashboard._sortName()));
   console.log('並び順: ' + out.join(' | '));
   await b.close();
 })();

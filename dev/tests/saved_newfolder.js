@@ -1,4 +1,4 @@
-// 確認用: 保存したセットの「＋ フォルダを作る」（名前 → セットを選ぶ）と、未完成の問題があるセットの印
+// 確認用: 保存したセットの「…」の「フォルダを作る」（名前 → セットを選ぶ）と、未完成の問題があるセットの印
 const path = require('path'); const fs = require('fs');
 const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
 const APP = 'file://' + path.resolve(__dirname, '../../index.html');
@@ -25,7 +25,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await p.screenshot({ path: `${OUT}/newfolder-top.png` });
   const bad = await p.evaluate(() => [...document.querySelectorAll('#dash-set-list .dash-list-item')].map(e => e.querySelector('.item-title').textContent + ':' + (e.querySelector('.item-bad')?.textContent || '-')).join(','));
   const tap = async (label) => { await p.evaluate((l) => { const b = [...document.querySelectorAll('button')].filter(x => x.offsetParent && x.textContent.trim() === l).pop(); b && b.click(); }, label); await p.waitForTimeout(400); };
-  await tap('＋ フォルダを作る');
+  await p.evaluate(() => document.querySelector('#sv-bar .sv-more').click()); await p.waitForTimeout(400); await tap('フォルダを作る');
   await p.evaluate(() => { const i = [...document.querySelectorAll('input')].filter(x => x.offsetParent).pop(); i.value = '年末'; }); await tap('決定');
   await p.evaluate(() => { document.querySelectorAll('.dp-row input')[1].click(); document.querySelectorAll('.dp-row input')[2].click(); }); await p.waitForTimeout(200);
   await p.screenshot({ path: `${OUT}/newfolder-pick.png` });

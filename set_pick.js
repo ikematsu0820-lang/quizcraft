@@ -1,7 +1,7 @@
 /* =========================================================
  * set_pick.js — 保存したセットの一覧で何個か選び、まとめてフォルダへ
  *
- *   「並び順」の右の「選択」→ 行の左の丸 → 下の「フォルダに入れる」（2026-12-31 持ち主）。フォルダを移っても、選んだ物はそのまま。
+ *   右上の「選択」→ 行の左の丸 → 下の「フォルダに入れる」（2026-12-31 持ち主）。フォルダを移っても、選んだ物はそのまま。
  *   問題を別のセットへコピー・移動するのは、セットの中の問題一覧から（set_send.js）。ここには置かない
  *   （2027-01-01 持ち主「問題別にコピーしたいとかだと思うから、セットの中に入ってからの話かな」）。
  * =======================================================*/
@@ -47,22 +47,16 @@ App.SetPick = {
         paint();
     },
 
-    // 選んだ数と下のボタン（一覧を描き直した時と、選ぶたび）
+    // 選んだ数（題名の所）と下の帯（一覧を描き直した時と、選ぶたび）。見出しと帯そのものは host_core.js _listHead
     sync: function () {
         const view = this.view();
         if (!view) return;
         view.classList.toggle('sp-on', this.on);
-        let bar = document.getElementById('sp-bar');
-        if (!this.on) { if (bar) bar.remove(); return; }
+        const bar = document.getElementById('sv-bar');
+        if (!this.on || !bar) return;
         const sets = this.sets();
         this.keys = sets.map(it => it.key);
-        const n = view.querySelector('.sp-n');
-        if (n) n.textContent = this.label(sets);
-        if (!bar) {
-            bar = document.createElement('div');
-            bar.id = 'sp-bar';
-            view.appendChild(bar);
-        }
+        view.querySelector('.sp-n').textContent = this.label(sets);
         bar.classList.toggle('sp-0', !sets.length);
         bar.innerHTML = '<button type="button" class="sp-fold">フォルダに入れる</button>';
         bar.querySelector('.sp-fold').onclick = async () => { if (await this.D().pickFolder(this.keys.slice())) this.stop(); };

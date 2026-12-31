@@ -20,25 +20,26 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   });
   await p.evaluate(() => window.App.Dashboard.openSavedItems()); await p.waitForTimeout(1200);
   const tap = async (l) => { await p.evaluate((l) => { const b = [...document.querySelectorAll('button')].filter(x => x.offsetParent && (x.textContent.trim() === l || x.querySelector('.qd-lb')?.textContent.trim() === l)).pop(); if (!b) throw new Error('ボタンが無い: ' + l); b.click(); }, l); await p.waitForTimeout(400); };
+  const menu = async (l) => { await p.evaluate(() => document.querySelector('#sv-bar .sv-more').click()); await p.waitForTimeout(400); await tap(l); }; // 下の帯の「…」の中
   const typeIn = async (v) => { await p.evaluate((v) => { [...document.querySelectorAll('input')].filter(x => x.offsetParent).pop().value = v; }, v); await tap('決定'); };
   const f = (k) => p.evaluate((k) => { const g = (r) => window.__fakeDb._get(`${r}/S/${k}/folder`) || '-'; return g('saved_sets') === g('saved_sets_meta') ? g('saved_sets') : 'ずれ'; }, k);
   const open = async (n) => { await p.evaluate((n) => [...document.querySelectorAll('.dash-folder')].find(e => e.querySelector('.df-name').textContent === n).click(), n); await p.waitForTimeout(300); };
   const shot = (n) => p.screenshot({ path: `${OUT}/nested-${W}-${n}.png` });
   const back = async () => { await p.click('#saved-items-view .header-back-btn'); await p.waitForTimeout(300); return p.evaluate(() => document.querySelector('#saved-items-view .view-header h3').textContent); };
   const res = [];
-  await open('年末'); await tap('＋ フォルダを作る'); await typeIn('予選');
+  await open('年末'); await menu('フォルダを作る'); await typeIn('予選');
   await p.evaluate(() => document.querySelector('.dp-row input[value="k1"]').click()); await tap('1セットを入れる'); await shot('in');
   res.push('作る ' + await f('k1'));
-  await tap('名前を変える'); await typeIn('年末2026'); res.push('名前 ' + await f('k1'));
-  await tap('フォルダを移す'); await tap('新しいフォルダ'); await typeIn('催し'); res.push('移す ' + await f('k1'));
+  await menu('名前を変える'); await typeIn('年末2026'); res.push('名前 ' + await f('k1'));
+  await menu('フォルダを移す'); await tap('新しいフォルダ'); await typeIn('催し'); res.push('移す ' + await f('k1'));
   await open('予選'); await shot('deep');
   p.evaluate(() => { window.App.Dashboard.pickFolder('k1'); }); await p.waitForTimeout(400); await shot('pick'); await tap('やめる');
   res.push('戻る ' + [await back(), await back(), await back()].join(','));
   await shot('top');
-  await open('催し'); await open('年末2026'); await tap('フォルダを削除'); await tap('フォルダだけ削除（セットは残す）'); res.push(`なくす ${await f('k1')},${await f('k0')}`);
+  await open('催し'); await open('年末2026'); await menu('フォルダを削除'); await tap('フォルダだけ削除（セットは残す）'); res.push(`なくす ${await f('k1')},${await f('k0')}`);
   // 一番上に同じ名前「予選」がある時は、移さない
   await p.evaluate(() => window.App.Dashboard._setFolders(['k2'], '予選')); await p.waitForTimeout(300);
-  await open('予選'); await tap('フォルダを移す'); await tap('一番上へ出す'); res.push('同名 ' + await f('k1'));
+  await open('予選'); await menu('フォルダを移す'); await tap('一番上へ出す'); res.push('同名 ' + await f('k1'));
   console.log(res.join(' | '));
   await b.close();
 })();

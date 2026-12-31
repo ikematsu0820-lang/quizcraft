@@ -121,7 +121,7 @@ body {
     --view-pad: calc(max(var(--qc-gutter), (100% - var(--qc-col)) / 2) + 1px); /* 広い画面では1列の幅。左右の余白で真ん中へ寄せ、スクロールの帯は画面の端に */
     --view-d: flex; /* 離れる時の動き（style_app.css .qc-leave）の間も同じ並び */
     position: fixed; inset: 0; display: flex; flex-direction: column;
-    max-width: none; min-height: 0; padding: 15px 0 0; border: none; background: var(--bg-main); overflow: hidden;
+    max-width: none; min-height: 0; padding: 4px 0 0; border: none; background: var(--bg-main); overflow: hidden; /* 上の4px＝見出しの高さをスマホの問題一覧（.cs-head）と同じに */
 }
 /* 1列の両わきの細い線（前からの見た目） */
 .view-fixed::before {
