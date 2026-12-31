@@ -1,6 +1,6 @@
 // 確認用: 解答者の盤 — 開いたマスは場所と色だけ、押すと答え（2027-01-01 持ち主「座標だけ示されて、そこ押すとなんだったか表示する形」）
 //   1対1（表 なし・見出し・問題文、取ったマス 済）・ジャンル×点・多答（口頭・手書き） × 2×5・7×7・形を決めていない9枚 × 縦向き・横向き・PC × 早押しあり／なし × 会場・スマホだけ・手元にモニター
-//   落とすもの: 開いたマスの中の字や絵・押しても答えが全部出ない・出た答えが切れる／画面の外・押した時や開いた時に盤が動く・開いたマスを押して選択が変わる・まだ開いていない答えが画面にある・上の題や帯が切れる・画面ごと動く
+//   落とすもの: 開いたマスの中の字や絵・押しても答えが全部出ない・出た答えが切れる／画面の外・押した時や開いた時に盤が動く・開いたマスを押して選択が変わる・まだ開いていない答えが画面にある・上の題や帯が切れる・画面ごと動く・まだ開いていないマスの字が切れる（390×460 はリハーサルの小さな枠）
 //   盤の中身は本物の部屋へ書く形（PanelBoard.newGame → payload）から。出力: 全部よければ「player board ok」。SHOTDIR を付けると写真も
 const path = require('path'); const fs = require('fs');
 const OUT = path.join(__dirname, 'out', process.env.SHOTDIR || ''); fs.mkdirSync(OUT, { recursive: true });
@@ -67,7 +67,9 @@ const SIZES = { one: [[2, 5], [7, 7], [0, 9]], many: [[2, 5], [7, 7], [0, 9]], b
             if (bar.t < -1 || (seen(th) && rect(th).t < bar.b - 1) || rect(stt).t < bar.b - 1) no('上の行が切れる');
             if (!flow && document.scrollingElement.scrollHeight > innerHeight + 1) no(`画面ごと動く ${document.scrollingElement.scrollHeight}>${innerHeight}`);
             if (!flow && (rect(body).b > innerHeight + 1 || rect(body).r > innerWidth + 1)) no('盤が画面の外');
-            if (!F.front || F.front === 'none') if (F.form !== 'many' && body.scrollHeight > body.clientHeight + 1) no('字のない盤が1画面に入らない');
+            if (!F.front || F.front === 'none') if (F.form !== 'many' && innerHeight !== 460 && body.scrollHeight > body.clientHeight + 1) no('字のない盤が1画面に入らない');
+            // まだ開いていないマスの表の字が、途中で切れない（長い時は5行までで「…」）・マスからはみ出ない
+            cells().filter(e => !e.classList.contains('is-open')).forEach(e => { const l = e.querySelector('.pbp-label'); if (!l || !l.textContent.trim()) return; const lh = parseFloat(getComputedStyle(l).lineHeight), a = rect(l), c = rect(e), lines = Math.round(l.clientHeight / lh); if (a.b > c.b - 1 || a.t < c.t || (l.scrollHeight > l.clientHeight + 2 && lines < 5)) no(`表の字が切れる「${l.textContent.slice(0, 6)}」`); });
             [['題', th], ['帯', stt], ['凡例', $('.pbp-legend')], ['答え', $('.pbp-ans')]].forEach(([t, e]) => { if (seen(e) && rect(e).b > rect(e).t && !(where === 'mon' && t === '答え') && over(rect(e), rect(body)) && !flow) no(`${t}と盤が重なる`); });
             if (seen($('.pbp-legend')) && seen($('.pbs-tip')) && over(rect($('.pbp-legend')), rect($('.pbs-tip')))) no('凡例と答えが重なる');
             // まだ開いていない答えは、送る中身にも画面にも無い
@@ -107,7 +109,7 @@ const SIZES = { one: [[2, 5], [7, 7], [0, 9]], many: [[2, 5], [7, 7], [0, 9]], b
     }
     await ctx.close();
   };
-  const jobs = []; for (const [w, h] of [[393, 646], [390, 844], [375, 667], [844, 390], [667, 375], [1280, 800]]) for (const bz of [false, true]) jobs.push([w, h, bz]);
+  const jobs = []; for (const [w, h] of [[393, 646], [390, 844], [375, 667], [390, 460], [844, 390], [667, 375], [1280, 800]]) for (const bz of [false, true]) jobs.push([w, h, bz]);
   if (process.env.HALF) jobs.splice(0, jobs.length, ...jobs.filter((_, i) => i % 2 === Number(process.env.HALF))); // 早押しなし（0）・あり（1）に分けて流す
   let k = 0; await Promise.all([0, 1, 2].map(async () => { while (k < jobs.length) await run(...jobs[k++]); }));
   await b.close();

@@ -321,9 +321,10 @@ App.RankPick = {
     oddsDraft: function (C, H) { return { type: 'sort', rp: 'bet', bets: (C.rankBets || ['tri']).slice(), c: Array(H).fill('馬'), correct: '' }; },
     oddsOf: function (C, k, H) { return this.oddsNum(C.rpOdds && C.rpOdds[k]) || this.defaultOdds(this.oddsDraft(C, H || this.headsFor(C, k)), k, C._rpLegacyCap); },
     // 保存する倍率。選んでいない券種も、出題者が入れた数は残す（また選んだ時に戻る）。最初の値のままの物は、名前のある馬の数で
-    collectOdds: function (C) {
+    //   n … 名前のある馬の数（まとめ作成。無ければ書いている欄で数える）
+    collectOdds: function (C, n) {
         if (C.rankPick !== 'bet') return null;
-        const stake = this.stakeOn(this.cfg(), { rp: 'bet' }), h = this.heads(C), out = {};
+        const stake = this.stakeOn(this.cfg(), { rp: 'bet' }), h = n ? { named: n } : this.heads(C), out = {};
         this.BETS.map(b => b[0]).forEach(k => {
             const x = this.oddsNum(C.rpOdds && C.rpOdds[k]) || (stake && (C.rankBets || ['tri']).includes(k) ? this.oddsOf(C, k, h.named || h.rows) : null);
             if (x) out[k] = x;
@@ -335,6 +336,13 @@ App.RankPick = {
         const out = {};
         Object.keys(q.odds || {}).forEach(k => { if (this.oddsNum(q.odds[k]) !== this.defaultOdds({ ...q, correct: '' }, k)) out[k] = q.odds[k]; });
         return Object.keys(out).length ? out : null;
+    },
+    // 馬が増えた・減った時: 出題者が入れた倍率はそのまま、最初の値のままの物だけ今の頭数で（まとめて編集。was … 直す前の問題）
+    reOdds: function (q, was) {
+        if (!q.odds || !this.isKeiba(q)) return;
+        const typed = this.typedOdds(was) || {}, out = {};
+        Object.keys(q.odds).forEach(k => { out[k] = typed[k] || this.defaultOdds({ ...q, correct: '' }, k); });
+        q.odds = out;
     },
     // 点・倍率の決め方が変わった時に描き直す行（競馬は券種の札、ルーレットは倍率の上限）
     extraRows: function (C, box) { if (C.rankPick === 'bet') this.paintBets(C, box); this.capRow(C, box); },
