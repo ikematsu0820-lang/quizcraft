@@ -11,99 +11,140 @@
  * 強さは「.cskin-tv.cskin」のように重ねて上げ、上塗りの印は使わない。
  * =======================================================*/
 
-/* ---------- 2 部品: 問題のテロップ ---------- */
-.qskin-tv.qskin-tv .q-area {
-    position: relative;
-    margin-top: 3cqh;
-    padding: 3.4cqh 5cqh;
-    border: none;
-    border-top: 0.6cqh solid var(--tv-telop-line, var(--th-accent, #c9a24a));
-    border-bottom: 0.6cqh solid var(--tv-telop-line, var(--th-accent, #c9a24a));
-    border-radius: 0;
-    background: var(--tv-telop, #0d1626);
-    color: var(--tv-q-text, #ffffff);
-    box-shadow: 0 1.2cqh 3cqh rgba(0, 0, 0, 0.3);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    text-shadow: none;
+/* ---------- 2 部品: 問題の板（太い枠・左の札・中の面） ---------- */
+.tv-on .qskin-tv.qskin-tv .q-area {
+    --f: 1.5cqh; --tag: 0cqh;
+    position: relative; isolation: isolate;
+    margin-top: 3cqh; margin-bottom: 3.4cqh;
+    padding: calc(var(--f) + 1.8cqh) 4cqh calc(var(--f) + 1.8cqh) calc(var(--tag) + 4cqh);
+    border: 0; border-radius: calc(var(--tv-radius) + 0.8cqh);
+    background: var(--tv-q-frame);
+    box-shadow: inset 0 0 0 0.4cqh var(--tv-q-rim), 0 1cqh 0 var(--tv-depth);
+    color: var(--tv-q-text);
+    font-weight: 900; line-height: 1.32;
+    backdrop-filter: none; -webkit-backdrop-filter: none; text-shadow: none;
     overflow: hidden;
 }
-.qskin-tv.qskin-tv .q-area:has(> .qs-num) { padding-left: 21cqh; }
-.qskin-tv.qskin-tv .qs-num {
-    position: absolute; left: 0; top: 0; bottom: 0;
+.tv-on .qskin-tv.qskin-tv .q-area::before {
+    content: ''; position: absolute; z-index: -1;
+    inset: var(--f) var(--f) var(--f) calc(var(--tag) + var(--f));
+    background: var(--tv-q); border-radius: var(--tv-radius);
+}
+.tv-on .qskin-tv.qskin-tv .q-area:has(> .qs-num) { --tag: 17cqh; }
+.tv-on .qskin-tv.qskin-tv .qs-num {
+    position: absolute; left: var(--f); top: var(--f); bottom: var(--f); width: calc(var(--tag) - var(--f) * 0.4);
     display: flex; align-items: center; justify-content: center;
-    width: 17cqh;
-    font-size: 3.6cqh; font-weight: 900; letter-spacing: 0.08em; line-height: 1;
-    background: var(--tv-num-bg, var(--th-accent, #c9a24a));
-    color: var(--tv-num-text, #ffffff);
-    text-shadow: none;
-    writing-mode: horizontal-tb;
+    background: var(--tv-tag); color: var(--tv-tag-text); border-radius: var(--tv-radius);
+    font-size: 5cqh; font-weight: 900; letter-spacing: 0; line-height: 1; text-shadow: none; writing-mode: horizontal-tb;
 }
-.tv-cut .qskin-tv.qskin-tv .q-area { clip-path: polygon(2.4cqh 0, 100% 0, calc(100% - 2.4cqh) 100%, 0 100%); }
-.tv-cut .qskin-tv.qskin-tv .qs-num { padding-left: 1.6cqh; }
-.tv-lineglow .qskin-tv.qskin-tv .q-area { box-shadow: 0 0 2.4cqh color-mix(in srgb, var(--tv-telop-line) 55%, transparent); }
-.tv-lineglow .qskin-tv.qskin-tv .qs-num { border-right: 0.3cqh solid var(--tv-num-text); }
+.tv-key { color: var(--tv-key); font-weight: inherit; }
 
-/* ---------- 2 部品: 選択肢のパネル ---------- */
-.cskin-tv.cskin .cs-item {
-    gap: 2.2cqh;
-    padding: 1.8cqh 3cqh 1.8cqh 2cqh;
-    color: var(--tv-c-text, #ffffff);
-    background: var(--tv-panel, #141417);
-    border: 0.25cqh solid var(--tv-edge, transparent);
-    border-radius: var(--tv-radius, 0.6cqh);
-    box-shadow: 0 0.8cqh 2cqh rgba(0, 0, 0, 0.22);
-    text-shadow: none;
-    font-weight: 800;
-}
-.cskin-tv.cskin .cs-badge {
-    display: flex; align-items: center; justify-content: center;
-    width: 1.7em; height: 1.7em; min-width: 0; margin: 0; padding: 0;
-    font-size: 0.78em; font-weight: 800; line-height: 1;
-    background: var(--tv-chip-bg, transparent);
-    color: var(--tv-chip-text, inherit);
-    border: 0.3cqh solid var(--tv-chip-line, transparent);
-    border-radius: var(--tv-chip-radius, 50%);
-    box-sizing: border-box;
-}
-.cskin-tv.cskin .cs-label { text-shadow: none; }
-.tv-lineglow .cskin-tv.cskin .cs-item { box-shadow: 0 0 1.6cqh color-mix(in srgb, var(--tv-edge) 45%, transparent), inset 0 0 1.2cqh color-mix(in srgb, var(--tv-edge) 18%, transparent); }
+/* ---------- 2 部品: 行（番号の札と板）— 択一・並べ替え・連想・カード・競馬の候補が同じ物（choice_skin.js tvRows） ---------- */
+.tv-on .c-area { gap: 2.4cqh; overflow: visible; }
+/* 行は残りの高さいっぱいに。下は正解者の帯の分をいつも空けて、正解の画面でも行が動かない */
+.tv-on .qskin-tv .c-area.c-fit { margin-bottom: 11cqh; align-content: stretch; justify-content: flex-start; }
+.tv-on .qskin-tv .c-area.c-fit > .tv-row { flex: 1 1 0; max-height: 17cqh; }
+.tv-on .qskin-tv .c-area.c-fit[style*="grid"] { grid-auto-rows: minmax(0, 1fr); }
+.tv-on .qskin-tv .c-area.c-fit[style*="grid"] > .tv-row { max-height: 30cqh; }
 
-/* 4色に分ける時は、パネルそのものを色にして記号は白（記号と地の色がずれない） */
-.cskin-tv.cskin.cpal-four .cs-item {
-    color: #ffffff;
-    background: var(--cs-btn);
-    border-color: transparent;
+.tv-on .tv-row.tv-row {
+    position: relative; gap: 2.4cqh; padding: 0 3cqh 0 0;
+    color: var(--tv-face-text); background: var(--tv-face);
+    border: 0; border-radius: var(--tv-radius);
+    box-shadow: inset 0 0 0 0.45cqh var(--tv-rim), 0 0.9cqh 0 var(--tv-depth);
+    font-weight: 900; letter-spacing: 0; text-shadow: none;
 }
-.cskin-tv.cskin.cpal-four .cs-badge { background: #ffffff; color: var(--cs-btn); border-color: transparent; }
-.tv-depth .cskin-tv.cskin .cs-item { box-shadow: 0 0.9cqh 0 color-mix(in srgb, var(--cs-btn, #000) 55%, #000); }
+.tv-on .tv-row.tv-row > .tv-no.tv-no {
+    position: static; align-self: stretch; display: flex; align-items: center; justify-content: center; flex: none;
+    min-width: 1.5em; width: auto; height: auto; margin: 0; padding: 0 0.3em; box-sizing: border-box;
+    background: var(--tv-num); color: var(--tv-num-text); border: 0; border-radius: var(--tv-radius) 0 0 var(--tv-radius);
+    font-family: inherit; font-size: 1em; font-weight: 900; line-height: 1; text-shadow: none; opacity: 1; white-space: nowrap;
+}
+.tvk-ball .tv-row.tv-row { padding-left: 1.4cqh; }
+.tvk-ball .tv-row.tv-row > .tv-no.tv-no {
+    align-self: center; width: 1.42em; height: 1.42em; min-width: 0; margin: 0; padding: 0; font-size: 0.86em; border-radius: 50%;
+    box-shadow: 0 0 0 0.45cqh #ffffff;
+}
+.tv-on .tv-row.tv-row > .tv-no.tv-no.tv-hint { width: auto; height: auto; align-self: stretch; margin: 0; padding: 0 1.4cqw; font-size: 0.62em; border-radius: var(--tv-radius) 0 0 var(--tv-radius); box-shadow: none; }
+.tvk-ball .tv-row.tv-row:has(> .tv-hint) { padding-left: 0; }
+.tv-on .tv-row > .tv-name { padding: 0.7cqh 0; word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance; line-height: 1.15; }
+.tv-on .tv-row > .tv-name.tv-keep { overflow-wrap: normal; }
+.tv-on .c-area:has(> :nth-child(5)) > .tv-row > .tv-no.tv-no.tv-no { font-size: 0.72em; min-width: 1.7em; }
+.tv-on .c-area[style*="grid"]:has(> :nth-child(5)) > .tv-row { gap: 1cqh; padding-right: 1cqh; }
+.tv-on .tv-row.tv-shut { background: color-mix(in srgb, var(--tv-face) 45%, var(--tv-base)); }
 
 /* 押した（1人が答える形式） */
-.cskin-tv.cskin .cs-item.cs-lit {
-    filter: none;
-    box-shadow: 0 0 0 0.5cqh var(--th-accent, #ffffff), 0 0 calc(3cqh * var(--fx-k, 1)) color-mix(in srgb, var(--th-accent, #ffffff) 60%, transparent);
-}
+.cskin-tv.cskin .cs-item.cs-lit { filter: none; animation: none; box-shadow: 0 0 0 0.9cqh var(--tv-good, #ffd62e), 0 0.9cqh 0 0.9cqh var(--tv-depth, #000); }
 
 /* ---------- 正解発表: 正解だけが光って前へ、ほかは沈む ---------- */
 .cskin-tv.cskin.cs-answer .cs-item.cs-correct {
-    z-index: 6;
-    color: var(--tv-good-text, #111111);
-    background: var(--tv-good, #ffffff);
-    border-color: transparent;
-    transform: scale(1.03);
-    box-shadow: 0 0 calc(4cqh * var(--fx-k, 1)) calc(0.6cqh * var(--fx-k, 1)) var(--tv-glow, transparent);
+    z-index: 6; color: var(--tv-good-text); background: var(--tv-good); transform: scale(1.02);
+    box-shadow: inset 0 0 0 0.45cqh var(--tv-rim), 0 0 0 0.9cqh #ffffff, 0 1cqh 0 0.9cqh var(--tv-depth);
     animation: tvWin calc(0.5s * var(--fx-k, 1)) cubic-bezier(0.2, 1.4, 0.4, 1) both;
 }
-.cskin-tv.cskin.cs-answer .cs-item.cs-correct .cs-badge { background: transparent; color: inherit; border-color: currentColor; }
-.cskin-tv.cskin.cpal-four.cs-answer .cs-item.cs-correct { color: #ffffff; background: var(--cs-btn); box-shadow: 0 0 0 0.7cqh #ffffff, 0 0 calc(4cqh * var(--fx-k, 1)) calc(1cqh * var(--fx-k, 1)) rgba(255, 255, 255, 0.9); }
-.cskin-tv.cskin.cpal-four.cs-answer .cs-item.cs-correct .cs-badge { background: #ffffff; color: var(--cs-btn); border-color: transparent; }
-.cskin-tv.cskin.cs-answer .cs-item.cs-dim { opacity: 0.3; filter: saturate(0.3); transform: scale(0.97); }
+.cskin-tv.cskin.cs-answer .cs-item.cs-dim { opacity: 1; filter: brightness(0.5) saturate(0.6); transform: none; }
 .cskin-tv.cskin .cs-count { background: rgba(0, 0, 0, 0.3); }
 @keyframes tvWin { 0% { transform: scale(0.97); } 60% { transform: scale(1.06); } 100% { transform: scale(1.03); } }
 
+/* ---------- 2 部品: 地に直に書く字（題名・第◯問・結果の見出し） ---------- */
+.tv-on :is(.bv-text, .bv-count, .th-rank-title, .fl-q, .vn-head, .tt-room, .tv-ink) { color: var(--tv-ink); -webkit-text-stroke: 1.1cqh var(--tv-out); paint-order: stroke fill; text-shadow: 0 0.6cqh 0 var(--tv-out); font-weight: 900; }
+.tv-on :is(.bv-text, .bv-count) { -webkit-text-stroke-width: 2.4cqh; }
+
+/* 〇✕の札 */
+.tv-on .c-ox { gap: 3cqh; margin-bottom: 11cqh; }
+.tv-on .c-ox > .choice-item { border: 0; border-radius: var(--tv-radius); box-shadow: inset 0 0 0 0.8cqh var(--tv-rim), 0 1.2cqh 0 var(--tv-depth); }
+
+/* 行の中の強い色（順位・記号・倍率） */
+.tv-on :is(.kb-row em, .kb-face i, .kb-p:not(.win) .kb-p2 span) { color: var(--tv-hot); }
+.tv-on .kb-pay { color: var(--tv-ink); -webkit-text-stroke: 0.8cqh var(--tv-out); paint-order: stroke fill; font-weight: 900; }
+.tv-on .kb-pay b { color: #ffe14a; }
+
+/* 並べ替え・順位の正解 */
+.tv-on .sa-mark { padding: 0.6cqh 2.4cqw; background: #d0121e; border-radius: var(--tv-radius); }
+.tv-on .sa-rows { --tv-line0: 0; gap: 1.2cqh; }
+.tv-on .sa-rows > div { background: var(--tv-face); border: 0; border-radius: var(--tv-radius); box-shadow: inset 0 0 0 0.45cqh var(--tv-rim); }
+
+/* カウントアップの盤 */
+.tv-on .ng-head { padding: 1cqh 2cqw; background: var(--tv-q); border-radius: var(--tv-radius); box-shadow: 0 0 0 0.8cqh var(--tv-q-frame); margin: 1cqh 0.6cqw 2.4cqh; }
+.tv-on .ng-grid { padding: 0.8cqh; background: var(--tv-base); border-radius: var(--tv-radius); box-shadow: 0 0 0 0.35cqh var(--tv-q-rim); }
+
+/* 残り秒数の玉 — 右下の角に重ねる。地や板のどの色の上でも読める赤と白 */
+.tv-on .tv-root.tv-ball { top: auto; right: 1.6cqh; bottom: 1.4cqh; width: 14cqh; height: 14cqh; }
+.tv-on .tv-ball .tv-ball-orb { background: #d0121e; box-shadow: 0 0 0 0.8cqh #ffffff, 0 0.8cqh 0 0.8cqh rgba(0, 0, 0, 0.55); }
+.tv-on .tv-ball .tv-num { font-family: inherit; font-size: 8.6cqh; -webkit-text-stroke: 0; text-shadow: none; }
+
+/* 結果の一覧 */
+.tv-on .th-rank-title { letter-spacing: 0.08em; }
+.tv-on .th-rank-row { color: var(--tv-face-text); background: var(--tv-face); border-radius: var(--tv-radius); box-shadow: inset 0 0 0 0.45cqh var(--tv-rim), 0 0.7cqh 0 var(--tv-depth); }
+.tv-on .th-rank-row.th-rank-1 { color: var(--tv-good-text); background: var(--tv-good); }
+.tv-on .th-rank-row .th-rank-no { color: var(--tv-hot); font-weight: 900; }
+.tv-on .th-rank-row.th-rank-1 .th-rank-no { color: inherit; }
+
+/* 正解の帯・正解者の帯 */
+.tv-on .rv-box.rv-band { border: 0; padding: 1.8cqh 4cqw; box-shadow: 0 0 0 1cqh var(--tv-q-frame), 0 0 0 1.35cqh var(--tv-q-rim), 0 2.2cqh 0 var(--tv-depth); }
+.tv-on .rv-band .rv-mark { border: 0; padding: 1cqh 1.4cqw; letter-spacing: 0.1em; font-size: 5cqh; background: #d0121e; color: #ffffff; border-radius: var(--tv-radius); }
+.tv-on .rv-strip { background: var(--tv-base); border-radius: var(--tv-radius); box-shadow: 0 0 0 0.35cqh var(--tv-q-rim); }
+
+/* タイトルの札 */
+.tv-on .tt-board { padding: 5cqh 6cqw; background: var(--tv-q); border: 1.6cqh solid var(--tv-q-frame); border-radius: calc(var(--tv-radius) + 0.8cqh); box-shadow: 0 0 0 0.5cqh var(--tv-q-rim), 0 1.6cqh 0 0.5cqh var(--tv-depth); }
+.tv-on :is(.tt-ready, .vw-lobby) { font-weight: 900; -webkit-text-stroke: 0.7cqh var(--tv-out); paint-order: stroke fill; }
+
+/* ---------- 盤（パネル）: 台の上に板を隙間なく並べる ---------- */
+.tv-on .pbv { padding: 2.4cqh 2cqw; gap: 2cqh; }
+.tv-on .pbv-theme { padding: 1.4cqh 3cqw; font-size: 6cqh; line-height: 1.2; color: var(--tv-q-text); background: var(--tv-q); border: 1cqh solid var(--tv-q-frame); border-radius: calc(var(--tv-radius) + 0.8cqh); box-shadow: 0 0 0 0.35cqh var(--tv-q-rim), 0 1cqh 0 var(--tv-depth); text-shadow: none; }
+.tv-on .pbv-dense .pbv-theme { padding-block: 0.4cqh; font-size: 5cqh; border-width: 0.6cqh; }
+.tv-on .pbv-grid { gap: 1cqh; padding: 1cqh; background: var(--tv-base); border-radius: calc(var(--tv-radius) + 0.8cqh); box-shadow: 0 0 0 0.35cqh var(--tv-q-rim); }
+.tv-on .pbv-panel { border: 0; border-radius: var(--tv-radius); box-shadow: none; color: var(--tv-face-text); text-shadow: none; }
+.tv-on .pbv-panel.yet:not(.imgface) { background-color: var(--tv-face); }
+.tv-on :is(.pbv-label, .pbv-big, .pbv-qtext, .bq-cat, .bq-pts) { text-shadow: none; }
+.tv-on .pbv-panel.ok:not(.own) { background-color: var(--tv-good); color: var(--tv-good-text); }
+.tv-on .bq-cat { border-radius: var(--tv-radius); background: var(--tv-tag); color: var(--tv-tag-text); font-size: 0.8em; }
+.tv-on .bq-face .bq-pts { color: var(--tv-face-text); font-family: inherit; }
+.tv-on .pbv-qcard:not(.mini) { background: var(--tv-q); color: var(--tv-q-text); border: 1.5cqh solid var(--tv-q-frame); border-radius: calc(var(--tv-radius) + 0.8cqh); box-shadow: 0 0 0 0.4cqh var(--tv-q-rim), 0 1cqh 0 var(--tv-depth); }
+
 /* ---------- 4 動き: 正解の見せ方（design.fxReveal） ---------- */
 /* 塗る: 光と動きなし */
-.cskin-tv.cskin.fx-rv-fill.cs-answer .cs-item.cs-correct { transform: none; box-shadow: none; animation: none; }
+.cskin-tv.cskin.fx-rv-fill.cs-answer .cs-item.cs-correct { transform: none; animation: none; }
 /* ほかが消える */
 .cskin-tv.cskin.fx-rv-fade.cs-answer .cs-item.cs-dim { opacity: 0; transition: opacity calc(0.6s * var(--fx-k, 1)) ease; }
 /* 溜めてから開く: 全部を暗くして光が選択肢の上を回り、正解だけが開く */
@@ -170,3 +211,17 @@
 }
 #creator-monitor-preview.cskin-tv.cpal-four .choice-frame { background: var(--cs-btn); border-color: transparent; }
 #creator-monitor-preview.cskin-tv.cpal-four .choice-label-text { background: #ffffff; color: var(--cs-btn); border-color: transparent; }
+
+/* ---------- 札の形の違い（theme_presets.js tv.shape） ---------- */
+/* 貼り札: 板の左上に、少し傾けて重ねる */
+.tvk-sticker .qskin-tv.qskin-tv .q-area { --tag: 0cqh; overflow: visible; margin-top: 5cqh; padding-top: calc(var(--f) + 2.6cqh); }
+.tvk-sticker .qskin-tv.qskin-tv .q-area:has(> .qs-num) { --tag: 0cqh; }
+.tvk-sticker .qskin-tv.qskin-tv .qs-num {
+    left: 1.6cqh; top: -2.8cqh; bottom: auto; width: auto; padding: 1cqh 2.4cqh; z-index: 2; font-size: 5cqh; transform: rotate(-4deg);
+    box-shadow: 0 0 0 0.6cqh var(--tv-q-frame);
+}
+/* 斜めの札 */
+.tvk-slant .qskin-tv.qskin-tv .q-area:has(> .qs-num) { --tag: 20cqh; }
+.tvk-slant .qskin-tv.qskin-tv .q-area::before { left: var(--f); }
+.tvk-slant .qskin-tv.qskin-tv .qs-num { font-size: 5.6cqh; font-style: italic; padding-right: 2.4cqh; box-sizing: border-box; clip-path: polygon(0 0, 100% 0, calc(100% - 4cqh) 100%, 0 100%); border-radius: 0; }
+.tvk-slant .tv-row.tv-row > .tv-no.tv-no { padding: 0 0.62em 0 0.4em; font-style: italic; clip-path: polygon(0 0, 100% 0, calc(100% - 0.36em) 100%, 0 100%); }

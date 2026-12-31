@@ -159,6 +159,27 @@ App.ChoiceSkin = {
         const V = window.App.Viewer;
         box.setAttribute('data-frame-title', d.frameTitle || (st && st.programTitle) || (V && V.config && V.config.periodTitle) || '');
     },
+    // 問題文の「」の中は、テロップの色の字にする（番組のセットのテーマだけ）
+    keyWords: function (qa) {
+        const el = qa.querySelector(':scope > .qs-text');
+        if (!el || el.querySelector('.tv-key') || el.children.length) return;
+        el.innerHTML = el.innerHTML.replace(/[「『][^「」『』]+[」』]/g, (m) => `<b class="tv-key">${m}</b>`);
+    },
+    // 番組のセットのテーマ: 行（択一・並べ替え・連想・カード・競馬）はどの形式も同じ部品 — 番号の札と板（theme_tv.css .tv-row）
+    tvRows: function (box, q, d) {
+        if (!d.stage || q.ox) return;
+        box.querySelectorAll('.c-area > .choice-item').forEach((el, i) => {
+            el.classList.add('tv-row');
+            if (/^assoc/.test(q.type || '')) el.classList.toggle('tv-shut', !!el.querySelector(':scope > span:last-child[style*="hidden"]'));
+            ['background', 'backgroundColor', 'border', 'borderColor', 'color', 'transform', 'boxShadow'].forEach(k => { el.style[k] = ''; });
+            if (!d.cAlign && /grid/.test(el.parentElement.style.display) && el.lastElementChild) el.lastElementChild.style.textAlign = 'center';
+            const name = el.lastElementChild;
+            if (name) { name.classList.add('tv-name'); name.classList.toggle('tv-keep', [...name.textContent].length <= 12); } // 短い名前は途中で折らない（入らない時は字を縮める）
+            if (d.cPalette === 'four' && q.type === 'choice' && q.c.length <= 4) el.style.setProperty('--tv-num', this.btnColor(d, i));
+            const pre = el.querySelector('.choice-prefix');
+            if (pre && pre.style.display !== 'none') { pre.className = `choice-prefix tv-no${/^assoc/.test(q.type || '') ? ' tv-hint' : ''}`; pre.removeAttribute('style'); }
+        });
+    },
     applyToViewer: function (container, contentBox, q, st) {
         this.clear(contentBox);
         if (!contentBox || !q) return;
@@ -192,11 +213,13 @@ App.ChoiceSkin = {
                 tag.textContent = (d.qSkin === 'board' || d.qSkin === 'tv') ? this.boardLabel(st) : this.qNumLabel(st);
                 qa.insertBefore(tag, qa.firstChild);
             }
+            if (d.stage) this.keyWords(qa);
             // 枠の色などを直接書いている所はテロップ・ボードの見た目に任せる
             ['borderColor', 'backgroundColor', 'boxShadow'].forEach(k => { qa.style[k] = ''; });
             if (d.qTextColor !== 'transparent') qa.style.color = d.qSkin === 'tv' ? 'var(--tv-q-text)' : 'var(--qs-text)';
         }
 
+        this.tvRows(contentBox, q, d);
         if (!this.appliesToChoices(q)) return;
         contentBox.classList.add('cskin', 'cskin-' + d.cSkin);
         if (d.cPalette === 'four') contentBox.classList.add('cpal-four');
@@ -284,7 +307,7 @@ App.ChoiceSkin = {
         this.applyVars(preview, d);
         if (d.bgFx === 'studio' && !d.bgImage) preview.style.backgroundImage = this.studioBg(d.mainBgColor);
         const stage = window.App.Themes && window.App.Themes.stageBg(d);
-        if (stage) preview.style.backgroundImage = stage;
+        if (stage) { preview.style.background = stage; preview.style.backgroundColor = d.mainBgColor; }
         if (d.stageFrame) {
             preview.classList.add('cs-framed');
             preview.setAttribute('data-frame-title', d.frameTitle || (C && C.editingTitle) || 'お題');

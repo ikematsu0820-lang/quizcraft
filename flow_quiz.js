@@ -101,7 +101,7 @@ App.Flow = {
         }).join('')}</span>`;
     },
     // モニターの問題文（色はデザインの「文字 › 問題文」）
-    qHtml: function (q) { return `<div class="fl-q" style="color:${this.esc((q.design || {}).qTextColor || '')}">${this.esc(q.q || '')}</div>`; },
+    qHtml: function (q) { return `<div class="fl-q" style="color:var(--tv-ink, ${this.esc((q.design || {}).qTextColor || 'inherit')})">${this.esc(q.q || '')}</div>`; },
     // モニターの正解 — グループごとの2つの列
     twoReveal: function (mainText, q) {
         const rows = this.twoRows(q, q.correct);

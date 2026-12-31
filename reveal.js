@@ -430,7 +430,7 @@ App.Reveal = {
         const raw = String(st.correct || '');
         const ans = this.esc(raw);
         const len = raw.length;
-        const size = d.revealFontSize || null;
+        const size = d.revealFontSize ? window.App.Themes.size(d, d.revealFontSize) : null;
         const extras = this.extrasHtml(q, st, d, conf);
         const num = style === 'count' ? this.numParts(raw) : null;
         if (style === 'count' && !num) style = 'full';

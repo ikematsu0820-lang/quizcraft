@@ -2014,7 +2014,7 @@ App.PanelBoard = {
             const pb = st.pb || {};
             const q = previewQ || this.questions[st.qIndex] || {};
             const d = q.design || {};
-            this.applyDefaultDesign(container, { mainBgColor: d.mainBgColor || '#0a0a0a', bgImage: d.bgImage });
+            this.applyDefaultDesign(container, d);
             if (window.App.ChoiceSkin && d.bgFx === 'studio' && !d.bgImage) container.style.backgroundImage = window.App.ChoiceSkin.studioBg(d.mainBgColor);
             const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
             const panels = pb.panels || [];

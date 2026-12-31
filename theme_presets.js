@@ -20,6 +20,7 @@ App.Themes = {
     FONTS: {
         '':        { name: '標準',           css: '' },
         'gothic':  { name: '太ゴシック',       css: "'M PLUS 1p', 'Hiragino Kaku Gothic ProN', sans-serif", google: 'M+PLUS+1p:wght@800;900' },
+        'telop':   { name: 'テレビ太字',       css: "'LINE Seed JP', 'M PLUS 1p', 'Hiragino Kaku Gothic ProN', sans-serif", google: 'LINE+Seed+JP:wght@800' },
         'heavy':   { name: '極太',             css: "'Dela Gothic One', 'M PLUS 1p', sans-serif", google: 'Dela+Gothic+One' },
         'rounded': { name: '丸ゴシック',       css: "'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', sans-serif", google: 'M+PLUS+Rounded+1c:wght@700;800' },
         'pop':     { name: 'ポップ',           css: "'RocknRoll One', 'M PLUS Rounded 1c', sans-serif", google: 'RocknRoll+One' },
@@ -93,119 +94,111 @@ App.Themes = {
     // 着せ替え（group: 'dress'）: 新聞・学校・レトロは今までの描き方のまま
     list: [
         {
-            id: 'golden', name: '夜の特番', desc: '紺と金・2本のスポット',
-            fx: 'none', font: 'mincho', accent: '#d8b35a', timer: 'bar_top', bridge: { style: 'band', bg: '#081634', text: '#ffffff' },
+            id: 'golden', name: '夜の特番', desc: '青いガラスと金の札',
+            fx: 'none', font: 'telop', accent: '#ffd24a', timer: 'ball', bridge: { style: 'band', bg: '#102f8a', text: '#ffffff' },
             tv: {
-                light: 'radial-gradient(ellipse 26% 70% at 24% -8%, rgba(255,226,160,0.30), transparent 72%), radial-gradient(ellipse 26% 70% at 76% -8%, rgba(255,226,160,0.26), transparent 72%), radial-gradient(ellipse 70% 40% at 50% 104%, rgba(70,110,210,0.42), transparent 72%), repeating-linear-gradient(90deg, rgba(216,179,90,0.07) 0 1px, transparent 1px 8%)',
-                telop: 'linear-gradient(180deg, #102452, #081634)', telopLine: 'var(--th-accent)', numBg: 'var(--th-accent)', numText: '#0b1a3a', qText: '#ffffff',
-                panel: 'linear-gradient(180deg, rgba(20,40,88,0.95), rgba(9,22,54,0.95))', edge: 'color-mix(in srgb, var(--th-accent) 75%, transparent)', radius: '0.6cqh',
-                chipBg: 'transparent', chipLine: 'var(--th-accent)', chipText: 'var(--th-accent)', chipRadius: '50%', cText: '#f3ead2',
-                good: 'linear-gradient(180deg, color-mix(in srgb, var(--th-accent) 70%, #fff), var(--th-accent))', goodText: '#0b1a3a', glow: 'color-mix(in srgb, var(--th-accent) 75%, transparent)',
+                ground: 'glass', ball: '1', four: true,
+                q: '#f6f8ff', qText: '#10164a', qFrame: 'color-mix(in srgb, var(--th-bg) 42%, #0a0a3c)', qRim: '#dfe9ff', key: '#d8131f', tag: 'transparent', tagText: 'var(--th-accent)',
+                face: 'color-mix(in srgb, var(--th-bg) 26%, #070720)', faceText: '#ffffff', rim: '#c9d8ff', depth: '#04041a', radius: '2.4cqh', num: '#ffb800', numText: '#ffffff',
+                base: 'color-mix(in srgb, var(--th-bg) 45%, #9fc0ff)', ink: '#ffffff', out: '#0a0f45', hot: '#ffd62e', good: '#ffd62e', goodText: '#1a1200',
             },
-            palettes: [{ name: '紺と金', bg: '#0b1a3a', accent: '#d8b35a' }, { name: '黒と金', bg: '#0d0d10', accent: '#d8b35a' }, { name: '深緑と金', bg: '#0c2a22', accent: '#d8b35a' }, { name: 'えんじと金', bg: '#3a0b14', accent: '#e0bf70' }],
+            palettes: [{ name: '青と金', bg: '#1a4fd0', accent: '#ffd24a' }, { name: '紫と金', bg: '#6a2bc4', accent: '#ffd24a' }, { name: '緑と金', bg: '#0b7d57', accent: '#ffd24a' }, { name: 'えんじと金', bg: '#a3173a', accent: '#ffd24a' }],
             colors: {
-                mainBgColor: '#0b1a3a',
-                qTextColor: '#ffffff', qBgColor: '#0b1a3a', qBorderColor: '#d8b35a',
-                cTextColor: '#f3ead2', cBgColor: '#0f2149', cBorderColor: '#d8b35a',
-                revealTextColor: '#0b1a3a', revealBorderColor: '#d8b35a', revealBgColor: '#d8b35a',
-                pbBg: '#13285a', pbText: '#f3ead2', pbBorder: '#d8b35a', pbOk: '#d8b35a', pbOkText: '#0b1a3a', pbDone: '#0d1733', pbDoneText: '#4b5a80', pbGloss: 'none',
+                mainBgColor: '#1a4fd0',
+                qTextColor: '#10164a', qBgColor: '#f6f8ff', qBorderColor: '#ffd24a',
+                cTextColor: '#ffffff', cBgColor: '#0c1440', cBorderColor: '#c9d8ff',
+                revealTextColor: '#1a1200', revealBorderColor: '#ffd62e', revealBgColor: '#ffd62e',
+                pbBg: '#0c1440', pbText: '#ffffff', pbBorder: '#c9d8ff', pbOk: '#ffd62e', pbOkText: '#1a1200', pbDone: '#8d93a0', pbDoneText: '#e9ebf0', pbGloss: 'none',
             },
         },
         {
-            id: 'classic', name: '早押し決戦', desc: '黒と赤・光の壁',
-            fx: 'none', font: 'gothic', accent: '#e0262b', timer: 'bar_top', bridge: { style: 'count', bg: '#0b0809', text: '#ffffff' },
+            id: 'classic', name: '早押し決戦', desc: '赤い光の筋と黄色の札',
+            fx: 'none', font: 'gothic', accent: '#ffe014', timer: 'ball', bridge: { style: 'count', bg: '#a30f17', text: '#ffffff' },
             tv: {
-                light: 'radial-gradient(color-mix(in srgb, var(--th-accent) 18%, transparent) 0.14cqh, transparent 0.24cqh) 0 0 / 1.5cqh 1.5cqh, radial-gradient(ellipse 60% 35% at 50% 108%, color-mix(in srgb, var(--th-accent) 45%, transparent), transparent 70%)',
-                telop: '#0b0b0d', telopLine: 'var(--th-accent)', numBg: 'var(--th-accent)', numText: '#ffffff', qText: '#ffffff', telopCut: '1',
-                panel: '#141417', edge: 'rgba(255,255,255,0.14)', radius: '0.3cqh',
-                chipBg: 'var(--th-accent)', chipLine: 'transparent', chipText: '#ffffff', chipRadius: '0.3cqh', cText: '#ffffff',
-                good: '#ffffff', goodText: '#0b0b0d', glow: 'color-mix(in srgb, var(--th-accent) 85%, transparent)',
+                ground: 'rays', slant: '1', cols: 2,
+                q: '#0b0b0d', qText: '#ffffff', qFrame: '#0b0b0d', qRim: 'var(--th-accent)', key: 'var(--th-accent)', tag: 'var(--th-accent)', tagText: '#0b0b0d',
+                face: '#ffffff', faceText: '#0b0b0d', rim: '#0b0b0d', depth: '#0b0b0d', radius: '0.8cqh', num: 'color-mix(in srgb, var(--th-bg) 88%, #000)', numText: '#ffffff',
+                base: '#0b0b0d', ink: '#ffffff', out: '#0b0b0d', hot: '#c8141f', good: '#ffe014', goodText: '#0b0b0d',
             },
-            palettes: [{ name: '黒と赤', bg: '#0b0809', accent: '#e0262b' }, { name: '黒と青', bg: '#06080d', accent: '#2f7cf6' }, { name: '黒と緑', bg: '#060b08', accent: '#1fbf63' }, { name: '黒と橙', bg: '#0c0806', accent: '#f07a1a' }],
+            palettes: [{ name: '赤と黄', bg: '#d0141e', accent: '#ffe014' }, { name: '青と黄', bg: '#1560d8', accent: '#ffe014' }, { name: '緑と黄', bg: '#0b8a3e', accent: '#ffe014' }, { name: '橙と黄', bg: '#e2590c', accent: '#ffe014' }],
             colors: {
-                mainBgColor: '#0b0809',
-                qTextColor: '#ffffff', qBgColor: '#0b0b0d', qBorderColor: '#e0262b',
-                cTextColor: '#ffffff', cBgColor: '#141417', cBorderColor: '#3a3a3f',
-                revealTextColor: '#0b0b0d', revealBorderColor: '#ffffff', revealBgColor: '#ffffff',
-                pbBg: '#141417', pbText: '#ffffff', pbBorder: '#e0262b', pbOk: '#e0262b', pbOkText: '#ffffff', pbDone: '#0d0d10', pbDoneText: '#4b4b55', pbGloss: 'none',
+                mainBgColor: '#d0141e',
+                qTextColor: '#ffffff', qBgColor: '#0b0b0d', qBorderColor: '#ffe014',
+                cTextColor: '#0b0b0d', cBgColor: '#ffffff', cBorderColor: '#0b0b0d',
+                revealTextColor: '#1a1200', revealBorderColor: '#ffd62e', revealBgColor: '#ffd62e',
+                pbBg: '#ffffff', pbText: '#0b0b0d', pbBorder: '#0b0b0d', pbOk: '#ffd62e', pbOkText: '#1a1200', pbDone: '#8d93a0', pbDoneText: '#e9ebf0', pbGloss: 'none',
             },
         },
         {
-            id: 'pop', name: '昼のバラエティ', desc: '明るいスタジオ・4色のパネル',
-            fx: 'none', font: 'rounded', accent: '#ff6a2a', timer: 'number', bridge: { style: 'count', bg: '#bfe6ff', text: '#15233f' },
+            id: 'pop', name: '昼のバラエティ', desc: '星柄の地と黒い枠の板',
+            fx: 'none', font: 'telop', accent: '#ff3d2e', timer: 'ball', bridge: { style: 'count', bg: '#35c3cf', text: '#ffffff' },
             tv: {
-                light: 'radial-gradient(ellipse 50% 45% at 50% 30%, rgba(255,255,255,0.75), transparent 70%), linear-gradient(180deg, transparent 58%, rgba(255,255,255,0.75) 58.3%, rgba(200,230,248,0.6) 100%), repeating-linear-gradient(90deg, rgba(40,110,170,0.07) 0 0.3cqh, transparent 0.3cqh 7%)',
-                telop: '#ffffff', telopLine: 'transparent', numBg: 'var(--th-accent)', numText: '#ffffff', qText: '#15233f',
-                panel: 'var(--cs-btn)', edge: 'transparent', radius: '1.8cqh', depth: '1',
-                chipBg: '#ffffff', chipLine: 'transparent', chipText: 'var(--cs-btn)', chipRadius: '50%', cText: '#ffffff',
-                good: 'var(--cs-btn)', goodText: '#ffffff', glow: 'rgba(255,255,255,0.95)', ring: '1',
-                four: true,
+                ground: 'stars', sticker: '1', cols: 2, four: true,
+                q: '#ffffff', qText: '#111111', qFrame: '#17181c', qRim: '#ffffff', key: '#e0141e', tag: '#ffe12b', tagText: '#111111',
+                face: '#ffffff', faceText: '#111111', rim: '#17181c', depth: '#17181c', radius: '0.6cqh', num: '#17181c', numText: '#ffffff',
+                base: '#17181c', ink: '#ffffff', out: '#17181c', hot: '#e0141e', good: '#ffe12b', goodText: '#111111',
             },
-            palettes: [{ name: '空色', bg: '#9fd8ff', accent: '#ff6a2a' }, { name: '若草', bg: '#bfe8a8', accent: '#e5484d' }, { name: '桃色', bg: '#ffc9dc', accent: '#2f6fe4' }, { name: '山吹', bg: '#ffe08a', accent: '#e5484d' }],
+            palettes: [{ name: '水色', bg: '#35c3cf', accent: '#ff3d2e' }, { name: '若草', bg: '#7cc84a', accent: '#ff3d2e' }, { name: '桃色', bg: '#ff8fb8', accent: '#2f6fe4' }, { name: '山吹', bg: '#ffc02e', accent: '#e5281e' }],
             colors: {
-                mainBgColor: '#9fd8ff',
-                qTextColor: '#15233f', qBgColor: '#ffffff', qBorderColor: '#ff6a2a',
-                cTextColor: '#ffffff', cBgColor: '#2f6fe4', cBorderColor: '#ffffff',
-                revealTextColor: '#ffffff', revealBorderColor: '#ffffff', revealBgColor: '#ff6a2a',
-                pbBg: '#2f6fe4', pbText: '#ffffff', pbBorder: '#ffffff', pbOk: '#ff6a2a', pbOkText: '#ffffff', pbDone: '#d9f1ff', pbDoneText: '#7fb3d6', pbGloss: 'none',
+                mainBgColor: '#35c3cf',
+                qTextColor: '#111111', qBgColor: '#ffffff', qBorderColor: '#ff3d2e',
+                cTextColor: '#111111', cBgColor: '#ffffff', cBorderColor: '#17181c',
+                revealTextColor: '#1a1200', revealBorderColor: '#ffd62e', revealBgColor: '#ffd62e',
+                pbBg: '#ffffff', pbText: '#111111', pbBorder: '#17181c', pbOk: '#ffd62e', pbOkText: '#1a1200', pbDone: '#8d93a0', pbDoneText: '#e9ebf0', pbGloss: 'none',
             },
         },
         {
-            id: 'clean', name: '知の殿堂', desc: '白い光と紺・すりガラス',
-            fx: 'none', font: 'mincho', accent: '#1d3769', timer: 'ring', bridge: { style: 'spotlight', bg: '#e9eef5', text: '#14213d' },
+            id: 'clean', name: '知の殿堂', desc: '青い枠と白い板',
+            fx: 'none', font: 'gothic', accent: '#c81e2a', timer: 'ball', bridge: { style: 'spotlight', bg: '#143b86', text: '#ffffff' },
             tv: {
-                light: 'radial-gradient(ellipse 45% 55% at 50% -6%, rgba(120,170,255,0.38), transparent 72%), linear-gradient(0deg, rgba(20,40,80,0.10), transparent 35%)',
-                telop: 'rgba(255,255,255,0.88)', telopLine: '#8fa3bf', numBg: 'var(--th-accent)', numText: '#ffffff', qText: '#14213d',
-                panel: 'rgba(255,255,255,0.82)', edge: '#a7b6ca', radius: '0.7cqh',
-                chipBg: 'var(--th-accent)', chipLine: 'transparent', chipText: '#ffffff', chipRadius: '0.5cqh', cText: '#14213d',
-                good: 'var(--th-accent)', goodText: '#ffffff', glow: 'color-mix(in srgb, var(--th-accent) 55%, #6fa0ff)',
+                ground: 'grid',
+                q: '#fffdf0', qText: '#101010', qFrame: '#e0b93c', qRim: '#fff6cf', key: '#d0121e', tag: '#c8141f', tagText: '#ffffff',
+                face: '#f4f5f7', faceText: '#101010', rim: '#b9c1cf', depth: 'color-mix(in srgb, var(--th-bg) 45%, #000)', radius: '0.4cqh', num: 'color-mix(in srgb, var(--th-bg) 78%, #000)', numText: '#ffffff',
+                base: 'color-mix(in srgb, var(--th-bg) 62%, #000)', ink: '#ffffff', out: '#0b1c46', hot: '#c8141f', good: '#ffd83a', goodText: '#101010',
             },
-            palettes: [{ name: '白と紺', bg: '#e9eef5', accent: '#1d3769' }, { name: '白とえんじ', bg: '#f3efee', accent: '#7a1f2b' }, { name: '白と深緑', bg: '#eef3f0', accent: '#1f5a43' }, { name: '白と墨', bg: '#efefef', accent: '#222222' }],
+            palettes: [{ name: '青と白', bg: '#1c4fae', accent: '#c81e2a' }, { name: 'えんじと白', bg: '#8e1a30', accent: '#1c4fae' }, { name: '深緑と白', bg: '#12694c', accent: '#c81e2a' }, { name: '墨と白', bg: '#3a3f4a', accent: '#c81e2a' }],
             colors: {
-                mainBgColor: '#e9eef5',
-                qTextColor: '#14213d', qBgColor: '#ffffff', qBorderColor: '#8fa3bf',
-                cTextColor: '#14213d', cBgColor: '#ffffff', cBorderColor: '#a7b6ca',
-                revealTextColor: '#ffffff', revealBorderColor: '#1d3769', revealBgColor: '#1d3769',
-                pbBg: '#ffffff', pbText: '#14213d', pbBorder: '#a7b6ca', pbOk: '#1d3769', pbOkText: '#ffffff', pbDone: '#dfe5ee', pbDoneText: '#94a3b8', pbGloss: 'none',
+                mainBgColor: '#1c4fae',
+                qTextColor: '#101010', qBgColor: '#fffdf0', qBorderColor: '#e0b93c',
+                cTextColor: '#101010', cBgColor: '#f4f5f7', cBorderColor: '#b9c1cf',
+                revealTextColor: '#1a1200', revealBorderColor: '#ffd62e', revealBgColor: '#ffd62e',
+                pbBg: '#f4f5f7', pbText: '#101010', pbBorder: '#b9c1cf', pbOk: '#ffd62e', pbOkText: '#1a1200', pbDone: '#8d93a0', pbDoneText: '#e9ebf0', pbGloss: 'none',
             },
         },
         {
-            id: 'neon', name: '夜の街', desc: '紫の闇に水色の線',
-            fx: 'none', font: 'gothic', accent: '#36e3ff', timer: 'ring', bridge: { style: 'shutter', bg: '#07031c', text: '#ffffff' },
+            id: 'neon', name: '夜の街', desc: '桃色の灯りと水色の札',
+            fx: 'none', font: 'telop', accent: '#27e6ff', timer: 'ball', bridge: { style: 'shutter', bg: '#3b0b74', text: '#ffffff' },
             tv: {
-                light: 'radial-gradient(ellipse 60% 40% at 50% 0%, rgba(190,60,255,0.25), transparent 70%), linear-gradient(180deg, transparent 70%, rgba(54,227,255,0.10)), repeating-linear-gradient(90deg, rgba(54,227,255,0.12) 0 0.15cqh, transparent 0.15cqh 7%)',
-                telop: 'rgba(8,4,26,0.85)', telopLine: '#ff3fb4', numBg: 'transparent', numText: '#ff3fb4', qText: '#ffffff',
-                panel: 'rgba(8,4,26,0.85)', edge: 'var(--th-accent)', radius: '1cqh', lineGlow: '1',
-                chipBg: 'transparent', chipLine: 'var(--th-accent)', chipText: 'var(--th-accent)', chipRadius: '0.8cqh', cText: '#ffffff',
-                good: 'color-mix(in srgb, var(--th-accent) 24%, #08041a)', goodText: '#ffffff', glow: 'var(--th-accent)',
+                ground: 'lights', cols: 2,
+                q: '#12041f', qText: '#ffffff', qFrame: '#ff2ea6', qRim: '#ffd1ec', key: '#fff04a', tag: '#ff2ea6', tagText: '#ffffff',
+                face: '#12041f', faceText: '#ffffff', rim: 'var(--th-accent)', depth: 'color-mix(in srgb, var(--th-accent) 45%, #000)', radius: '1.6cqh', num: 'var(--th-accent)', numText: '#12041f',
+                base: '#ff2ea6', ink: '#ffffff', out: '#2a0350', hot: '#27e6ff', good: '#fff04a', goodText: '#12041f',
             },
-            palettes: [{ name: '紫と水色', bg: '#07031c', accent: '#36e3ff' }, { name: '紺と桃色', bg: '#050816', accent: '#ff3fb4' }, { name: '黒と黄緑', bg: '#05070a', accent: '#b6ff3a' }, { name: '黒と橙', bg: '#0a0505', accent: '#ff8a1f' }],
+            palettes: [{ name: '紫と水色', bg: '#5a12a8', accent: '#27e6ff' }, { name: '紺と黄緑', bg: '#15309c', accent: '#b6ff3a' }, { name: '桃と黄', bg: '#c0127a', accent: '#ffe94a' }, { name: '黒と橙', bg: '#3a1a10', accent: '#ff9a2e' }],
             colors: {
-                mainBgColor: '#07031c',
-                qTextColor: '#ffffff', qBgColor: '#0a0520', qBorderColor: '#ff3fb4',
-                cTextColor: '#ffffff', cBgColor: '#0a0520', cBorderColor: '#36e3ff',
-                revealTextColor: '#07031c', revealBorderColor: '#36e3ff', revealBgColor: '#36e3ff',
-                pbBg: '#14002a', pbText: '#ffffff', pbBorder: '#36e3ff', pbOk: '#36e3ff', pbOkText: '#07031c', pbDone: '#0c0016', pbDoneText: '#5a3a6a', pbGloss: 'none',
+                mainBgColor: '#5a12a8',
+                qTextColor: '#ffffff', qBgColor: '#12041f', qBorderColor: '#ff2ea6',
+                cTextColor: '#ffffff', cBgColor: '#12041f', cBorderColor: '#27e6ff',
+                revealTextColor: '#1a1200', revealBorderColor: '#ffd62e', revealBgColor: '#ffd62e',
+                pbBg: '#12041f', pbText: '#ffffff', pbBorder: '#27e6ff', pbOk: '#ffd62e', pbOkText: '#1a1200', pbDone: '#8d93a0', pbDoneText: '#e9ebf0', pbGloss: 'none',
             },
         },
         {
-            // 白地に黒い線だけ — 自分の背景画像やロゴを載せる時の土台
             id: 'plain', name: 'シンプル', desc: '白と黒の線だけ',
-            fx: 'none', font: '', accent: '#111111', timer: 'bar_top', bridge: { style: 'plain', bg: '#ffffff', text: '#111111' },
+            fx: 'none', font: 'gothic', accent: '#111111', timer: 'ball', bridge: { style: 'plain', bg: '#ffffff', text: '#111111' },
             tv: {
-                light: 'none',
-                telop: '#ffffff', telopLine: '#111111', numBg: '#111111', numText: '#ffffff', qText: '#111111',
-                panel: '#ffffff', edge: '#111111', radius: '0.4cqh',
-                chipBg: '#111111', chipLine: 'transparent', chipText: '#ffffff', chipRadius: '0.4cqh', cText: '#111111',
-                good: '#111111', goodText: '#ffffff', glow: 'transparent',
+                ground: '',
+                q: '#ffffff', qText: '#111111', qFrame: '#111111', qRim: '#111111', key: '#d0121e', tag: '#111111', tagText: '#ffffff',
+                face: '#ffffff', faceText: '#111111', rim: '#111111', depth: '#111111', radius: '0.4cqh', num: '#111111', numText: '#ffffff',
+                base: '#111111', ink: '#111111', out: '#ffffff', hot: '#d0121e', good: '#ffd83a', goodText: '#111111',
             },
-            palettes: [{ name: '白と黒', bg: '#ffffff', accent: '#111111' }, { name: '黒と白', bg: '#111111', accent: '#f2f2f2' }],
+            palettes: [{ name: '白と黒', bg: '#ffffff', accent: '#111111' }],
             colors: {
                 mainBgColor: '#ffffff',
                 qTextColor: '#111111', qBgColor: '#ffffff', qBorderColor: '#111111',
                 cTextColor: '#111111', cBgColor: '#ffffff', cBorderColor: '#111111',
-                revealTextColor: '#ffffff', revealBorderColor: '#111111', revealBgColor: '#111111',
-                pbBg: '#ffffff', pbText: '#111111', pbBorder: '#111111', pbOk: '#111111', pbOkText: '#ffffff', pbDone: '#e5e5e5', pbDoneText: '#9ca3af', pbGloss: 'none',
+                revealTextColor: '#1a1200', revealBorderColor: '#ffd62e', revealBgColor: '#ffd62e',
+                pbBg: '#ffffff', pbText: '#111111', pbBorder: '#111111', pbOk: '#ffd62e', pbOkText: '#1a1200', pbDone: '#8d93a0', pbDoneText: '#e9ebf0', pbGloss: 'none',
             },
         },
         {
@@ -335,16 +328,43 @@ App.Themes = {
         return design;
     },
 
+    // 番組のセットのテーマの字の大きさ — 小・中・大（4・6・9vh）の1段ずつを、テロップの太さに合う大きさに。長い文ははじめから少し小さく
+    size: function (d, v, len) {
+        const n = parseFloat(v);
+        if (!d || !d.stage || !n || !/vh$/.test(v)) return v;
+        return `${(n * (n <= 4 ? 1.3 : 1.4) * (len > 40 ? 0.72 : len > 24 ? 0.84 : 1)).toFixed(2)}vh`;
+    },
+
     // 舞台の光（番組のセットのテーマだけ）— 背景の色の上に重ねる。背景の画像がある時は使わない
     stageBg: function (d) {
         if (!d || !d.stage || d.bgImage) return '';
         const t = this.get(d.stage);
-        return (t && t.tv && t.tv.light && t.tv.light !== 'none') ? t.tv.light : '';
+        return (t && t.tv && this.GROUND[t.tv.ground]) || '';
     },
-    TV_VARS: [['telop', '--tv-telop'], ['telopLine', '--tv-telop-line'], ['numBg', '--tv-num-bg'], ['numText', '--tv-num-text'], ['qText', '--tv-q-text'],
-        ['panel', '--tv-panel'], ['edge', '--tv-edge'], ['radius', '--tv-radius'], ['chipBg', '--tv-chip-bg'], ['chipLine', '--tv-chip-line'], ['chipText', '--tv-chip-text'],
-        ['chipRadius', '--tv-chip-radius'], ['cText', '--tv-c-text'], ['good', '--tv-good'], ['goodText', '--tv-good-text'], ['glow', '--tv-glow']],
-    TV_FLAGS: [['telopCut', 'tv-cut'], ['depth', 'tv-depth'], ['ring', 'tv-ring'], ['lineGlow', 'tv-lineglow']],
+    // 舞台の地 — 画面のすみまで敷く柄。色はテーマの --th-bg から作る（色の組を替えると地も替わる）。大きさは舞台の%
+    GROUND: (() => {
+        const svg = (w, h, body) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${w} ${h}' preserveAspectRatio='none'>${body}</svg>`)}")`;
+        const star = (x, y, r, t, at) => `<path transform='translate(${x} ${y}) rotate(${t}) scale(${r})' d='M0-1 .29-.4 .95-.31 .48.15 .59.81 0 .5-.59.81-.48.15-.95-.31-.29-.4Z' ${at}/>`;
+        const line = "fill='none' stroke='#fff' stroke-width='.09' stroke-linejoin='round'";
+        const glint = (x, y, r) => `<path transform='translate(${x} ${y}) scale(${r})' d='M0-1Q.08-.08 1 0 .08.08 0 1-.08.08-1 0-.08-.08 0-1Z' fill='#fff'/>`;
+        const mix = (a, c) => `color-mix(in srgb, var(--th-bg) ${a}%, ${c})`;
+        return {
+            // 星をちらした斜めの帯
+            stars: `${svg(400, 400, `<g opacity='.42'>${star(70, 80, 40, -12, line)}${star(300, 150, 26, 14, line)}${star(170, 285, 34, 8, line)}${star(355, 345, 44, -18, line)}</g><g opacity='.5' fill='#fff'>${star(190, 60, 11, 20, '')}${star(60, 220, 9, 0, '')}${star(270, 260, 8, 10, '')}${star(90, 370, 12, -10, '')}</g>`)} 0 0 / 22.5% 40%, repeating-linear-gradient(115deg, ${mix(82, '#fff')} 0 3.2%, ${mix(100, '#fff')} 3.2% 6.4%)`,
+            // 下の真ん中から広がる光の筋
+            rays: `radial-gradient(circle at 50% 46%, ${mix(35, '#fff')} 0, transparent 46%), repeating-conic-gradient(from 0deg at 50% 46%, ${mix(100, '#000')} 0 6deg, ${mix(66, '#000')} 6deg 12deg)`,
+            // ガラスの板と丸い光
+            glass: `${svg(1600, 900, `<g fill='#fff'><path d='M60 0H250L190 900H0Z' opacity='.16'/><path d='M330 0H400L370 900H300Z' opacity='.1'/><path d='M1180 0H1420L1500 900H1260Z' opacity='.12'/><path d='M1520 0H1600V900H1580Z' opacity='.16'/></g><g fill='none' stroke='#fff' stroke-width='3' opacity='.5'><circle cx='560' cy='90' r='66'/><circle cx='110' cy='620' r='58'/><circle cx='1490' cy='700' r='92'/><circle cx='1330' cy='120' r='24'/><circle cx='260' cy='420' r='26'/></g><g opacity='.5'>${star(90, 160, 74, -14, "fill='#fff' fill-opacity='.35' stroke='#fff' stroke-width='.05'")}${star(1500, 130, 110, 12, "fill='#fff' fill-opacity='.3' stroke='#fff' stroke-width='.04'")}${star(1380, 860, 80, 8, "fill='#fff' fill-opacity='.3' stroke='#fff' stroke-width='.05'")}${star(60, 850, 60, 20, "fill='#fff' fill-opacity='.3' stroke='#fff' stroke-width='.05'")}</g>${[[330, 70, 16], [210, 250, 22], [40, 400, 14], [1560, 420, 24], [1440, 560, 14], [900, 40, 14], [1200, 60, 18], [170, 780, 20], [1290, 640, 12], [700, 870, 16], [1100, 850, 20]].map(g => glint(...g)).join('')}`)} 0 0 / 100% 100%, linear-gradient(160deg, ${mix(42, '#5fe6e0')}, ${mix(100, '#000')} 55%, ${mix(70, '#0a0a50')})`,
+            // 青い枠の間に走る細い格子
+            grid: `${svg(1600, 900, `<g fill='none' stroke='#fff' opacity='.16' stroke-width='3'><path d='M-40 260 560-90M-40 520 1000-90M600 990 1640 380M1040 990 1640 640'/></g><g fill='#fff' opacity='.1'><path d='M0 0H420L0 245Z'/><path d='M1600 900H1180L1600 655Z'/></g>`)} 0 0 / 100% 100%, radial-gradient(ellipse 80% 70% at 50% 45%, ${mix(74, '#fff')}, transparent 72%), linear-gradient(180deg, ${mix(100, '#000')}, ${mix(72, '#000')})`,
+            // 街の灯り
+            lights: `${svg(1600, 900, `<g fill='#fff'>${[[120, 140, 46, .2], [300, 60, 22, .35], [210, 330, 30, .16], [70, 560, 60, .14], [330, 760, 40, .2], [1500, 110, 58, .2], [1330, 60, 26, .32], [1420, 320, 34, .16], [1540, 560, 48, .18], [1300, 800, 56, .16], [760, 50, 20, .3], [960, 860, 30, .22], [600, 850, 18, .32], [1120, 60, 34, .16]].map(([x, y, r, o]) => `<circle cx='${x}' cy='${y}' r='${r}' opacity='${o}'/>`).join('')}</g>`)} 0 0 / 100% 100%, repeating-linear-gradient(115deg, transparent 0 4%, color-mix(in srgb, var(--th-accent) 22%, transparent) 4% 5%), linear-gradient(150deg, ${mix(70, '#ff2ea6')}, ${mix(100, '#000')} 60%, ${mix(60, '#000')})`,
+        };
+    })(),
+    TV_VARS: [['q', '--tv-q'], ['qText', '--tv-q-text'], ['qFrame', '--tv-q-frame'], ['qRim', '--tv-q-rim'], ['key', '--tv-key'], ['tag', '--tv-tag'], ['tagText', '--tv-tag-text'],
+        ['face', '--tv-face'], ['faceText', '--tv-face-text'], ['rim', '--tv-rim'], ['depth', '--tv-depth'], ['radius', '--tv-radius'], ['num', '--tv-num'], ['numText', '--tv-num-text'],
+        ['base', '--tv-base'], ['ink', '--tv-ink'], ['out', '--tv-out'], ['hot', '--tv-hot'], ['good', '--tv-good'], ['goodText', '--tv-good-text']],
+    TV_FLAGS: [['ball', 'tvk-ball'], ['sticker', 'tvk-sticker'], ['slant', 'tvk-slant']],
     setTvVars: function (el, d) {
         const t = d && d.stage && this.get(d.stage);
         const tv = t && t.tv;

@@ -800,9 +800,9 @@ window.App.Viewer = {
                         <div class="tt-board" style="--tt-line:${lineColor}; background:${boardBg}; color:${titleColor}; text-align:${tAlign};${st.titleOff ? ' display:none;' : ''}">
                             <div class="tt-title" style="font-size:${td.titleFontSize || '11cqh'}; color:${titleColor}; background:transparent; border:none; padding:0; width:auto; white-space:pre-wrap;">${esc(title).replace(/[／/]/g, '\u2060$&')}</div>
                         </div>
-                        <div class="tt-room" style="color:${subColor};"><span>部屋コード</span><b style="color:${accent};">${esc(this.roomId)}</b></div>
-                        <div class="tt-ready" style="color:${subColor};">まもなく始まります</div>
-                        <div class="vw-lobby" style="color:${subColor};"></div>
+                        <div class="tt-room" style="color:var(--tv-ink, ${subColor});"><span>部屋コード</span><b style="color:${accent};">${esc(this.roomId)}</b></div>
+                        <div class="tt-ready" style="color:var(--tv-ink, ${subColor});">まもなく始まります</div>
+                        <div class="vw-lobby" style="color:var(--tv-ink, ${subColor});"></div>
                         ${this.joinQrHtml()}
                     </div>
                     <style>@keyframes pulse { 0%{opacity:0.6;} 50%{opacity:1;} 100%{opacity:0.6;} }</style>
@@ -2280,15 +2280,7 @@ window.App.Viewer = {
         // const revealedMulti = st.revealedMulti || {}; // Remove this line if using argument
 
         // Background
-        container.style.backgroundColor = d.mainBgColor || '#0a0a0a';
-        this.setCinemaShadow(!!d.bgImage);
-        if (d.bgImage) {
-            container.style.backgroundImage = `url(${d.bgImage})`;
-            container.style.backgroundSize = "cover";
-            container.style.backgroundPosition = "center";
-        } else {
-            container.style.backgroundImage = (d.mainBgColor === '#0a0a0a') ? "radial-gradient(circle at center, #1a1a1a 0%, #000000 100%)" : "none";
-        }
+        this.applyDefaultDesign(container, d);
 
         let html = '';
 
@@ -2342,7 +2334,7 @@ window.App.Viewer = {
                 : photoBox ? ` width:${q.title ? '100%' : '96%'}; height:${q.title ? 78 : 86}cqh; box-sizing:border-box;`
                 : autoBig ? ` width:${q.title ? '100%' : '96%'}; min-height:${q.title ? '50vh' : '60vh'}; display:flex; flex-direction:column; justify-content:center;`
                 : ` width:${q.title ? '100%' : '96%'};${qBoxSizeStyle}`;
-            const qFont = d.qFontSize || (autoBig ? (String(q.q || '').length > 40 ? '6.5vh' : '9vh') : '6vh');
+            const qFont = window.App.Themes.size(isRow ? {} : d, d.qFontSize || (autoBig ? (String(q.q || '').length > 40 ? '6.5vh' : '9vh') : '6vh'), String(q.q || '').length);
             if (autoBig || photoBox) contentBox.style.justifyContent = 'center';
             const qAreaHtml = `<div class="q-area" style="color:${textColor}; border-color:${borderColor}; background-color:${d.qBgColor || ''}; text-align:${align}; font-size:${qFont};${qSizeStyle}${qWritingStyle}${qBackdropStyle}${qTextShadowStyle}">${q.q}</div>`;
             if (q.title) {
@@ -2383,9 +2375,10 @@ window.App.Viewer = {
             const qLen = String(q.q || '').replace(/<[^>]*>/g, '').length;
             const nC = Array.isArray(q.c) ? q.c.length : 0;
             const rlRows = window.App.Roulette && window.App.Roulette.isGrid(q) ? window.App.Roulette.grid(q).lines.reduce((n, l) => n + Math.max(...l.map(b => b.rows)), 0) : 0; // 行の多い盤は、問題文を小さくして盤に高さを回す
+            const tv = !isRow && window.App.Themes ? (v, n) => window.App.Themes.size(d, v, n) : (v) => v; // 番組のセットのテーマは字を大きく（入らない時は growToFill・keepVisible が縮める）
             const cQFont = isRow ? '6vh' : rlRows > 7 ? '4.4vh' : qLen > 70 || (qLen > 40 && nC > 4) ? '4.4vh' : qLen > 40 ? '5.2vh' : '6vh';
             // ${q.q} sits directly against the tags — see the note above.
-            html += `<div class="q-area" style="color:${textColor}; border-color:${borderColor}; background-color:${d.qBgColor || ''}; text-align:${align}; font-size:${d.qFontSize || cQFont};${qAreaStyle}${qWritingStyle}${qBackdropStyle}${qTextShadowStyle}">${q.q}</div>`;
+            html += `<div class="q-area" style="color:${textColor}; border-color:${borderColor}; background-color:${d.qBgColor || ''}; text-align:${align}; font-size:${rlRows > 7 ? cQFont : tv(d.qFontSize || cQFont, qLen)};${qAreaStyle}${qWritingStyle}${qBackdropStyle}${qTextShadowStyle}">${q.q}</div>`;
 
             const RL = window.App.Roulette;
             if (RL && RL.isGrid(q)) html += RL.stageHtml(q, isRow ? `width:${92 - rowQW}vw; height:80vh; flex:none;` : ''); // 予想のルーレットの盤（roulette.js）
@@ -2419,7 +2412,7 @@ window.App.Viewer = {
 
                 // 択一など: 問題文（写真付きなど）の下に残った高さに収める — 足りない時だけ行が縮む
                 const fill = d.cHeight === 'fill' && !isOx && !isMultiQ;
-                const fitStyle = `${photoQ ? 'flex:0 1 auto; min-height:0;' : 'flex:1 1 auto; min-height:0;'}${gridStyle ? (fill ? ' grid-auto-rows:minmax(0, 1fr);' : ' grid-auto-rows:minmax(0, max-content);') : ''}`;
+                const fitStyle = `${photoQ ? 'flex:0 1 auto; min-height:0;' : 'flex:1 1 auto; min-height:0;'}${gridStyle ? (fill || d.stage ? ' grid-auto-rows:minmax(0, 1fr);' : ' grid-auto-rows:minmax(0, max-content);') : ''}`;
                 html += `<div class="c-area${isOx ? ' c-ox' : ''}${isOx || isMultiQ ? '' : ' c-fit'}${fill ? ' c-stretch' : ''}" style="${isOx ? oxAreaStyle : isMultiQ ? multiAreaStyle : `${gridStyle} ${cAreaStyle} ${fitStyle}`}">`;
                 q.c.forEach((c, i) => {
                     if (isOx) {
@@ -2491,7 +2484,7 @@ window.App.Viewer = {
                     }
 
                     // 順位予想のヒット＆ブロー「順番」は右の列に予想の記録が出るので、候補の字を狭まった分だけ小さく（2026-12-27）
-                    const cFont = window.App.RankPick && window.App.RankPick.hbTurnOn(this.config || {}, q) ? `calc(${d.cFontSize || '6vh'} * 0.78)` : (d.cFontSize || '6vh');
+                    const cFont = window.App.RankPick && window.App.RankPick.hbTurnOn(this.config || {}, q) ? `calc(${d.cFontSize || '6vh'} * 0.78)` : tv(d.cFontSize || '6vh');
                     html += `<div class="choice-item" style="${colorStyle} ${bgStyle} ${bStyle} ${transformStyle} font-size:${cFont}; transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);">
                         <span class="choice-prefix${q.type === 'choice' && !d.cPrefixColor && !q.ox ? ' cp-colored' : ''}" style="${q.type === 'choice' && !d.cPrefixColor && !q.ox ? `--cp:${(q.mode || (App.Viewer.config || {}).mode) === 'dobon' ? 'var(--th-accent, #c9a24a)' : ['#2563eb', '#e11d48', '#059669', '#f59e0b', '#7c3aed', '#0d9488'][i % 6]};` : ''} color:${isRevealed || isMissed ? '#fff' : isAssoc && isHidden ? 'rgba(255,255,255,0.32); text-shadow:none' : (q.type === 'choice' && d.cPrefixColor ? d.cPrefixColor : 'var(--th-accent, var(--color-primary, #c9a24a))')}; ${(isMultiType && !q.type.startsWith('ranking') && !isAssoc) || (q.type === 'choice' && App.NoChoiceTag(q, App.Viewer.config)) ? 'display:none;' : ''}${isAssoc ? ' font-size:0.7em; opacity:0.85;' : ''}">${prefixLabel}</span>
                         <span style="flex:1; text-align:${d.cAlign || 'left'}; ${isHidden ? 'visibility:hidden;' : ''}">${c}</span>
@@ -2772,7 +2765,7 @@ window.App.Viewer = {
         const ng = st.ng || {};
         const q = previewQ || this.questions[st.qIndex] || {};
         const d = q.design || {};
-        this.applyDefaultDesign(container, { mainBgColor: d.mainBgColor || '#0a0a0a', bgImage: d.bgImage });
+        this.applyDefaultDesign(container, d);
         const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         const unit = esc(ng.unit || '');
         const isBJ = ng.rule !== 'burst';
@@ -2812,7 +2805,7 @@ window.App.Viewer = {
                 const t = totals[id] || 0;
                 const st2 = out[id];
                 return `<div style="display:flex; align-items:center; gap:1vw; padding:1.2vh 1.2vw; border-radius:1.2vh; margin-bottom:1vh;
-                        background:${isTurn ? 'rgba(255,215,0,0.18)' : 'rgba(255,255,255,0.06)'}; border:0.3vh solid ${isTurn ? 'var(--th-accent, #ffd700)' : 'transparent'}; opacity:${st2 ? 0.6 : 1};">
+                        background:${isTurn ? 'var(--tv-turn, rgba(255,215,0,0.18))' : 'var(--tv-base, rgba(255,255,255,0.06))'}; border:0.3vh solid ${isTurn ? 'var(--th-accent, #ffd700)' : 'transparent'}; opacity:${st2 ? 0.6 : 1};">
                     <span style="flex:1; min-width:0; color:#fff; font-size:3vh; font-weight:900; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(names[id])}</span>
                     <span style="color:${st2 === 'bust' ? '#ff5a5a' : 'var(--th-accent, #ffd700)'}; font-size:3.6vh; font-weight:900;">${t}<span style="font-size:0.55em;">${unit}</span></span>
                     ${st2 ? `<span style="font-size:1.8vh; color:${st2 === 'bust' ? '#ff5a5a' : '#aaa'}; font-weight:bold;">${st2 === 'bust' ? '超えた' : 'ストップ'}</span>` : ''}
@@ -2845,22 +2838,22 @@ window.App.Viewer = {
         const cell = items.map((name, i) => {
             const isUsed = used.has(i);
             const isLast = ng.last && ng.last.idx === i;
-            return `<div style="border-radius:0.9vh; padding:0.5vh 0.4vw; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; min-height:0; overflow:hidden;
-                    background:${isLast ? 'var(--th-accent, #ffd700)' : isUsed ? 'rgba(255,255,255,0.08)' : 'color-mix(in srgb, var(--th-accent, #c9a24a) 24%, #16161a)'}; color:${isLast ? '#1a1000' : isUsed ? '#888' : '#fff'};">
+            return `<div class="ng-cell" style="border-radius:var(--tv-radius, 0.9vh); padding:0.5vh 0.4vw; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; min-height:0; overflow:hidden;
+                    background:${isLast ? 'var(--tv-good, var(--th-accent, #ffd700))' : isUsed ? 'var(--tv-used, rgba(255,255,255,0.08))' : 'var(--tv-face, color-mix(in srgb, var(--th-accent, #c9a24a) 24%, #16161a))'}; color:${isLast ? 'var(--tv-good-text, #1a1000)' : isUsed ? 'var(--tv-used-text, #888)' : 'var(--tv-face-text, #fff)'};">
                 <div style="font-size:${nameFs.toFixed(2)}vh; font-weight:bold; line-height:1.15; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:100%;">${esc(name)}</div>
-                ${isUsed ? `<div style="font-size:${valFs.toFixed(2)}vh; font-weight:900; line-height:1.15; white-space:nowrap; color:${isLast ? '#1a1000' : 'var(--th-accent, #ffd700)'};">${values[i] ?? ''}${unit}</div>` : ''}
+                ${isUsed ? `<div style="font-size:${valFs.toFixed(2)}vh; font-weight:900; line-height:1.15; white-space:nowrap; color:${isLast ? 'var(--tv-good-text, #1a1000)' : 'var(--tv-ink, var(--th-accent, #ffd700))'};">${values[i] ?? ''}${unit}</div>` : ''}
             </div>`;
         }).join('');
 
         mainText.innerHTML = `
             <div style="display:flex; flex-direction:column; height:100%; padding:2vh 2vw; box-sizing:border-box; font-family:'M PLUS 1p',sans-serif;">
-                <div style="display:flex; align-items:baseline; gap:2vw; margin-bottom:1.5vh;">
-                    <div style="flex:1; min-width:0; color:#fff; font-size:3.4vh; font-weight:900; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(ng.theme || q.q || '')}</div>
-                    <div style="color:var(--th-accent, #ffd700); font-size:3vh; font-weight:900; white-space:nowrap;">${isBJ ? `目標 ${ng.target}${unit}・超えたら${ng.bustReset ? '0に戻る' : 'アウト'}` : `${ng.target}${unit} を超えたら負け`}</div>
+                <div class="ng-head" style="display:flex; align-items:baseline; gap:2vw; margin-bottom:1.5vh;">
+                    <div style="flex:1; min-width:0; color:var(--tv-q-text, #fff); font-size:${d.stage ? 5 : 3.4}vh; font-weight:900; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(ng.theme || q.q || '')}</div>
+                    <div style="color:var(--tv-key, var(--th-accent, #ffd700)); font-size:${d.stage ? 4 : 3}vh; font-weight:900; white-space:nowrap;">${isBJ ? `目標 ${ng.target}${unit}・超えたら${ng.bustReset ? '0に戻る' : 'アウト'}` : `${ng.target}${unit} を超えたら負け`}</div>
                 </div>
                 <div style="flex:1; min-height:0; display:flex; gap:2vw;">
                     <div style="flex:0 0 26%; overflow:hidden;">${scoreHtml}</div>
-                    <div style="flex:1; min-width:0; display:grid; grid-template-columns:repeat(${cols}, 1fr); grid-template-rows:repeat(${rows}, 1fr); gap:0.6vh;">${cell}</div>
+                    <div class="ng-grid" style="flex:1; min-width:0; display:grid; grid-template-columns:repeat(${cols}, 1fr); grid-template-rows:repeat(${rows}, 1fr); gap:0.6vh;">${cell}</div>
                 </div>
             </div>`;
 
@@ -2960,8 +2953,8 @@ window.App.Viewer = {
             const n = correctOrder.length;
             const fs = n <= 4 ? 7 : n <= 6 ? 5.5 : n <= 8 ? 4.2 : 3.2;
             return `<div style="flex:1 1 0;min-height:0;display:flex;align-items:center;gap:2vw;padding:0 2vw;animation:${anim};border-bottom:1px solid rgba(255,255,255,0.08);">
-                <div class="sa-n" style="box-sizing:border-box;width:1.75em;height:1.75em;min-width:1.75em;border-radius:50%;background:${color};border:3px solid rgba(255,255,255,0.85);display:flex;align-items:center;justify-content:center;font-size:${fs * 0.8}vh;font-weight:900;color:${App.ChoiceSkin && App.ChoiceSkin.isLight && App.ChoiceSkin.isLight(color) ? '#1a1a1a' : '#fff'};flex-shrink:0;box-shadow:0 2px 10px rgba(0,0,0,0.35);">${rank + 1}</div>
-                ${hide ? '' : itemImg}<div class="sa-t" style="font-size:${fs}vh;font-weight:900;color:${revealText};line-height:1.2;">${hide ? '' : text}</div>
+                <div class="sa-n" style="box-sizing:border-box;width:1.75em;height:1.75em;min-width:1.75em;border-radius:50%;background:var(--tv-num, ${color});border:var(--tv-line0, 3px) solid rgba(255,255,255,0.85);display:flex;align-items:center;justify-content:center;font-size:${fs * 0.8}vh;font-weight:900;color:${App.ChoiceSkin && App.ChoiceSkin.isLight && App.ChoiceSkin.isLight(color) ? 'var(--tv-num-text, #1a1a1a)' : 'var(--tv-num-text, #fff)'};flex-shrink:0;box-shadow:0 2px 10px rgba(0,0,0,0.35);">${rank + 1}</div>
+                ${hide ? '' : itemImg}<div class="sa-t" style="font-size:${fs}vh;font-weight:900;color:var(--tv-face-text, ${revealText});line-height:1.2;">${hide ? '' : text}</div>
             </div>`;
         }).join('');
 
@@ -2972,9 +2965,9 @@ window.App.Viewer = {
             <style>@keyframes slideInLeft { from { opacity:0; transform:translateX(-40px); } to { opacity:1; transform:translateX(0); } }</style>
             <div style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;padding:2vh 3vw;box-sizing:border-box;overflow:hidden;">
                 ${q.image ? `<img class="q-photo" src="${q.image}" alt="" style="max-height:16vh; margin:0 auto 1vh;">` : ''}
-                <div style="flex-shrink:0;font-size:4vh;font-weight:800;color:${textColor};text-align:center;padding:1.6vh 2.5vw;background:${qBgColor};border-radius:12px;border:3px solid ${borderColor};width:90%;max-width:90vw;margin-bottom:1.5vh;line-height:1.35;white-space:pre-wrap;">${q.q}</div>
-                <div style="flex-shrink:0;font-size:3.2vh;color:var(--th-accent, #ffd700);font-weight:900;letter-spacing:0.25em;margin-bottom:1.2vh;">正　解</div>
-                <div class="sa-rows" style="width:90%;max-width:90vw;flex:1;min-height:0;display:flex;flex-direction:column;gap:0.7vh;background:${revealBg};border:3px solid ${revealBorder};border-radius:14px;padding:1.2vh 1.2vw;overflow:hidden;">
+                <div class="sa-q" style="flex-shrink:0;font-size:${d.stage ? 5.6 : 4}vh;font-weight:900;color:var(--tv-q-text, ${textColor});text-align:center;padding:1.6vh 2.5vw;background:var(--tv-q, ${qBgColor});border-radius:var(--tv-radius, 12px);border:var(--tv-line, 3px) solid var(--tv-q-frame, ${borderColor});width:90%;max-width:90vw;margin-bottom:1.5vh;line-height:1.35;white-space:pre-wrap;">${q.q}</div>
+                <div class="sa-mark" style="flex-shrink:0;${d.stage ? 'font-size:4.4vh;color:#fff;letter-spacing:0.1em;margin:0.8vh 0 1.6vh;' : 'font-size:3.2vh;color:var(--th-accent, #ffd700);letter-spacing:0.25em;margin-bottom:1.2vh;'}font-weight:900;">${d.stage ? '正解' : '正　解'}</div>
+                <div class="sa-rows" style="width:90%;max-width:90vw;flex:1;min-height:0;display:flex;flex-direction:column;gap:0.7vh;${d.stage ? 'padding:0.5vh;' : `background:${revealBg};border:3px solid ${revealBorder};border-radius:14px;padding:1.2vh 1.2vw;`}overflow:hidden;">
                     ${rows}
                 </div>
                 ${restIdx.length && (oneByOne ? (restStep || shownFrom === 0) : true) ? `<div class="rp-rest" style="flex-shrink:0;width:90%;max-width:90vw;margin-top:1vh;display:flex;flex-wrap:wrap;justify-content:center;gap:0.6vh 2.2vw;font-size:2.6vh;font-weight:700;color:${revealText};opacity:0.85;animation:${oneByOne ? (restNow ? 'slideInLeft 0.5s ease-out both' : 'none') : `slideInLeft 0.5s ease-out ${(restUp ? 0.4 : 0.4 + correctOrder.length * 0.3).toFixed(2)}s both`};">${restIdx.map((ix, k) => `<span style="white-space:nowrap;"><b style="opacity:0.7;margin-right:0.6vw;">${correctOrder.length + k + 1}位</b>${(q.c && q.c[ix] !== undefined) ? q.c[ix] : String.fromCharCode(65 + ix)}</span>`).join('')}</div>` : ''}
@@ -3052,17 +3045,12 @@ window.App.Viewer = {
 
     applyDefaultDesign: function (container, design) {
         const d = design || { mainBgColor: '#0a0a0a' };
-        container.style.backgroundColor = d.mainBgColor || '#0a0a0a';
         this.setCinemaShadow(!!d.bgImage);
-        if (d.bgImage) {
-            container.style.backgroundImage = `url(${d.bgImage})`;
-            container.style.backgroundSize = "cover";
-            container.style.backgroundPosition = "center";
-        } else {
-            // 番組のセットのテーマは、背景の色の上に舞台の光を重ねる（theme_presets.js stageBg）
-            const stage = window.App.Themes && window.App.Themes.stageBg(d);
-            container.style.backgroundImage = stage || ((d.mainBgColor === '#0a0a0a') ? "radial-gradient(circle at center, #1a1a1a 0%, #000000 100%)" : "none");
-        }
+        // どの場面の背景もここで描く。番組のセットのテーマは、背景の色の上に舞台の柄を敷く（theme_presets.js stageBg）
+        //   前は問題・盤・カウントアップの画面だけ別に描いていて、舞台の光が消えていた（2027-01-01）
+        container.style.background = d.bgImage ? `center / cover url(${d.bgImage})`
+            : (window.App.Themes && window.App.Themes.stageBg(d)) || (!d.mainBgColor || d.mainBgColor === '#0a0a0a' ? 'radial-gradient(circle at center, #1a1a1a 0%, #000000 100%)' : 'none');
+        container.style.backgroundColor = d.mainBgColor || '#0a0a0a';
     },
 
     renderPanelGrid: function (panels) {
