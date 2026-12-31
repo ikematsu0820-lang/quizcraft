@@ -119,6 +119,7 @@
 | 並べ方 | `revealSort` | `all` 一括表示／`one` 1つずつ表示 | 並べ替え |
 | 表示タイミング | `revealPause` | `now` 即表示／`tame` ため演出（「正解は…」を約1.8秒） | 文字・択一・並べ替え |
 | 併せて表示 | `rvWinners`（既定オン）, `rvGain`, `rvCount`, `rvDist`（択一）, `rvNote`（既定オン）。世間の正解率（`rvRate` / `q.publicRate`）はやめた | `on` / `off` | 文字・択一・並べ替え |
+| 解説 | `rvNote`（`on` 一緒に／`next` 次の画面／`off` なし）、`rvNoteSize`（`m`・`l`。`xl` は前のセットだけ）。読む時は `App.Reveal.noteMode`。出している間は `status.noteQ` に問題の番号 |
 | 問題ごと | `q.commentary`（解説）。`q.themeId`, `q.revealStyle` はモニターが読むが、作る画面では前に設定した問題だけ出す（セットと同じに戻すため） | | |
 
 **しくみ**

@@ -341,7 +341,7 @@ App.Roulette = {
     // ---------------------------------------------------------
     // モニターの発表 — 大きい段から1つずつ開け、張った所が当たった人に点
     // ---------------------------------------------------------
-    renderReveal: function (viewer, container, q, st) {
+    renderReveal: function (viewer, container, q) {
         const grid = this.isGrid(q);
         const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         const conf = viewer.config || {};
@@ -354,7 +354,7 @@ App.Roulette = {
             if (seq !== viewer._renderSeq) { ref.off('value', cb); return; }
             const list = Object.values(snap.val() || {}).filter(p => p && p.name && p.lastAnswer)
                 .map(p => ({ name: p.name, a: this.parse(p.lastAnswer), ans: this.ansText(conf, p.lastAnswer, q), win: p.lastResult === 'win' }));
-            if (grid) { this.revealGrid(container, q, snap.val() || {}, first, this.noteOf(viewer, q, st)); first = false; return; }
+            if (grid) { this.revealGrid(container, q, snap.val() || {}, first); first = false; return; }
             const gainOf = (p) => { const x = Object.values(snap.val() || {}).find(y => y && y.name === p.name); return x && x.lastResult === 'win' && Number(x.lastGain) > 0 ? `+${x.lastGain}` : ''; };
             container.style.flexDirection = 'column'; container.style.justifyContent = 'center'; container.style.alignItems = 'center';
             container.innerHTML = `<div class="vr-rl">
@@ -373,7 +373,7 @@ App.Roulette = {
     // モニターの問題の画面: 問題文の下（または横）に盤（viewer.js renderQuestionLayout が置く）
     stageHtml: function (q, style) { return `<div class="rlb-stage" style="${style || ''}">${this.boardHtml(this.grid(q), { cls: 'rlb-mon' })}</div>`; },
     // モニターの正解: 盤の当たりのマスを倍率の低い段から1つずつ光らせ、右に解答者の賭けた言葉と増えた点（点の多い順）
-    revealGrid: function (container, q, players, first, note) {
+    revealGrid: function (container, q, players, first) {
         const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         const g = this.grid(q), order = g.hits.map(c => c.id), step = Math.min(0.8, 4 / Math.max(1, order.length));
         const at = (id) => (first && order.includes(id) ? 0.4 + order.indexOf(id) * step : 0), end = first ? 0.6 + order.length * step : 0;
@@ -383,15 +383,9 @@ App.Roulette = {
         const pt = (p) => (p.win === null ? '' : p.d > 0 ? `+${p.d}` : p.d < 0 ? `−${-p.d}` : p.win ? '±0' : '');
         container.innerHTML = `<div class="rlb-rev${list.length ? '' : ' is-alone'}">${q.q ? `<div class="rlb-rev-q"><span>${q.q}</span></div>` : ''}
             <div class="rlb-stage">${this.boardHtml(g, { cls: 'rlb-mon is-open', cell: (c) => (c.hit ? { cls: 'is-hit', attr: ` style="animation-delay:${at(c.id)}s"` } : {}) })}</div>
-            ${list.length ? `<div class="rlb-rows" style="--n:${Math.max(6, list.length)}">${list.map(p => `<div class="rlb-row${p.c.hit ? ' is-hit' : ''}" style="animation-delay:${p.c.hit ? at(p.c.id) : end}s"><b>${esc(p.name)}</b><span>${esc(p.c.t)} ×${p.x}</span><em>${pt(p)}</em></div>`).join('')}</div>` : ''}${note || ''}</div>`;
-        const nt = container.querySelector('.rv-note');
-        if (nt) App.Reveal.fitNote(nt, [], () => nt.offsetHeight <= container.clientHeight * 0.18); // 解説は盤の下に、盤を小さくしすぎない大きさで
+            ${list.length ? `<div class="rlb-rows" style="--n:${Math.max(6, list.length)}">${list.map(p => `<div class="rlb-row${p.c.hit ? ' is-hit' : ''}" style="animation-delay:${p.c.hit ? at(p.c.id) : end}s"><b>${esc(p.name)}</b><span>${esc(p.c.t)} ×${p.x}</span><em>${pt(p)}</em></div>`).join('')}</div>` : ''}</div>`;
         if (!first) container.querySelector('.rlb-rev').classList.add('is-still');
         this.fitWatch(container);
-    },
-    noteOf: function (viewer, q, st) {
-        const R = App.Reveal, d = q.design || {}, conf = viewer.config || {}, t = (st && st.commentary) || q.commentary || '';
-        return R && t && R.on('rvNote', conf, d, q) ? R.noteHtml(t, conf, d, q) : '';
     },
     // 司会者の盤: 当たりのマスに印、賭けた人の数
     hostHtml: function (q, answers) {

@@ -1240,6 +1240,7 @@ App.Studio = {
                 .then(yes => { if (yes) { this._zeroStartOk = true; this.setStep(1); } });
             return;
         }
+        if (stepId <= 2) this._noteShownQ = null; // 解説を出した印も問題ごと
         if (stepId === 1 || stepId === 2) this._rpShownQ = null; // 順位予想の「下から1つずつ」の開いた数は問題ごと
         // 問題を出したら、前の場面のお知らせ（「答える順番を確定しました」など）は片づける（問題の画面まで残っていた 2026-12-25 朝）
         if (stepId === 2) document.querySelectorAll('#toast-container .toast-msg').forEach(el => el.remove());
@@ -1702,28 +1703,20 @@ App.Studio = {
                 const normal = App.Data.currentConfig.mode === 'normal';
                 // 次の問題へ進んでよいか（解答オープン済み・正解者は正解の帯で出した・出さない設定・正解した人がいない）
                 const done = this._answersOpened || q.isResHidden || (!normal && (this._skipWinnerScreen(q) || wsOff || noWinner));
-                if (done && this._wantScores(q)) {
+                this._afterCorrect = () => {
+                    const go = (label, ready, fn) => {
+                        btnMain.textContent = label;
+                        btnMain.classList.toggle('action-ready', ready);
+                        btnMain.classList.toggle('action-next', !ready);
+                        btnMain.onclick = fn;
+                    };
+                    if (this.noteLeft(q)) go('解説を表示', true, () => this.showNote()); // 解説が「次の画面」の時
                     // ルール「正解者の発表: 得点の画面も」— 正解のあとに、この問題で入った点と順位
-                    btnMain.textContent = '得点を表示';
-                    btnMain.classList.remove('action-next');
-                    btnMain.classList.add('action-ready');
-                    btnMain.onclick = () => this.showQScores();
-                } else if (done) {
-                    btnMain.textContent = this._nextLabel();
-                    btnMain.classList.remove('action-ready');
-                    btnMain.classList.add('action-next');
-                    btnMain.onclick = () => this.goNext();
-                } else if (normal) {
-                    btnMain.textContent = "解答オープン";
-                    btnMain.classList.remove('action-next');
-                    btnMain.classList.add('action-ready');
-                    btnMain.onclick = () => this.setStep(4);
-                } else {
-                    btnMain.textContent = this._winnersLabel();
-                    btnMain.classList.remove('action-next');
-                    btnMain.classList.add('action-ready'); // Ready for next
-                    btnMain.onclick = () => this.setStep(4);
-                }
+                    else if (done && this._wantScores(q)) go('得点を表示', true, () => this.showQScores());
+                    else if (done) go(this._nextLabel(), false, () => this.goNext());
+                    else go(normal ? '解答オープン' : this._winnersLabel(), true, () => this.setStep(4));
+                };
+                this._afterCorrect();
 
                 syncBadge.textContent = "ANSWER";
                 syncBadge.style.background = "#2ecc71";
@@ -1792,13 +1785,13 @@ App.Studio = {
                     btnMain.classList.add('action-ready');
                     btnMain.onclick = () => { this._rpShown++; this.setStep(5); };
                 }
-                window.db.ref(`rooms/${roomId}/status`).update(SC.st.answer({
+                window.db.ref(`rooms/${roomId}/status`).update({ noteQ: this._noteShownQ === App.State.currentQIndex ? this._noteShownQ : null, ...SC.st.answer({ // noteQ …「1つ戻る」で戻った時は、出していた解説のまま
                     ...now,
                     shown: this._rpShown,
                     winners: Object.values(this._qWinners || {}), // 早押し・順番・指名で正解した人
                     gains: Object.entries(this._qGains || {}).map(([n, g]) => ({ n, g })), // 正解者の名前に添える点（ルール › 発表 › 結果・得点）
                     hints: Object.entries(this._qHints || {}).map(([n, h]) => ({ n, h })),
-                }));
+                }) });
 
                 // Automatic Judging for Choice / Sort / Letter Select (Skip for Buzz or Written)
                 if (rpWait) break;
@@ -1833,6 +1826,30 @@ App.Studio = {
     // 判定のあと正解発表へ飛ぶ前に: 問題の時計が動いている間は飛ばない（時間どおりに次の問題へ進むため）
     _holdForClock: function () {
         return this._slideNoReveal() && !!this.timeLimitTimer;
+    },
+
+    // 解説の画面（出し方は reveal.js noteMode）— 正解か、盤の答えが全部出たあとに、進行ボタンの「解説を表示」で出す
+    _noteShownQ: null,
+    // これから出す解説があるか。司会者なしの部屋で「すぐ次へ」を選んだ時は飛ばす
+    noteLeft: function (q) {
+        const AH = window.App.AutoHost;
+        return this._noteShownQ !== App.State.currentQIndex && !(AH && AH.active && AH.afterNext) && App.Scenes.hasNote(q, App.Data.currentConfig);
+    },
+    noteShowing: function () { return this._noteShownQ !== null && this._noteShownQ === App.State.currentQIndex && (this.currentStepId === 5 || !!this._pb); },
+    showNote: function () {
+        const q = (App.Data.studioQuestions || [])[App.State.currentQIndex];
+        if (!this.noteLeft(q)) return;
+        this._stepAt = Date.now(); // 続けて2度押して、解説を飛ばさないように
+        this._noteShownQ = App.State.currentQIndex;
+        this.syncNote();
+    },
+    // モニターと進行ボタンを、解説を出しているかに合わせる（出した時・「1つ戻る」で出す前に戻った時）
+    syncNote: function () {
+        if (this._pb) { this.pbRefresh(); return; }
+        if (this.currentStepId !== 5 || !this._afterCorrect) return;
+        window.db.ref(`rooms/${App.State.currentRoomId}/status`).update({ ...App.Scenes.st.note({ i: App.State.currentQIndex }), noteQ: this._noteShownQ });
+        this._afterCorrect();
+        this.syncMainButton();
     },
 
     goNext: function () {
@@ -2863,9 +2880,11 @@ App.Studio = {
             multiRest: null,      // 「残りを開く」で開いた答え（だれも言っていない）
             ansDone: null,        // 正解を出した後の印（正解者の画面でも答えを出したまま）
             wallQ: null,          // 解答のカードを出した印（viewer.js の正解の画面）
+            noteQ: null,          // 解説の画面を出した印（reveal.js noteOn）
             wbWinners: null,      // 早押し×手書きの抜けた順
             rpPayout: null, rpShown: null, rpLen: null, rpRest: null, revealHints: null // 順位予想の配当・下から開いた数、連想のヒントの数
         });
+        this._noteShownQ = null;
         this._qWinners = {}; // この問題の正解者（結果発表で表示）
         this._qTries = [];   // 早押しで判定した解答（減点が解答順の時、何人目かを数える）
         this._hist = null;   // この問題で判定した解答の記録（順番・指名で次の周に消える答えを残す）

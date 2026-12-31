@@ -56,7 +56,6 @@ body:has(#player-game-view:not(.hidden) .rl-grid-on), #player-game-view:has(.rl-
 .rlb-rev { flex: 1 1 auto; align-self: stretch; width: 96%; height: 100%; margin: 0 auto; box-sizing: border-box; padding: 3cqh 0; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 29cqw; gap: 1.5cqh 2cqw; }
 .rlb-rev.is-alone { grid-template-columns: minmax(0, 1fr); }
 .rlb-rev-q { grid-column: 1 / -1; padding: 1.4cqh 2cqw; border-radius: 1.2cqh; background: rgba(0, 0, 0, 0.55); color: #fff; font-size: 4.6cqh; line-height: 1.25; text-align: center; }
-.rlb-rev > .rv-note { grid-column: 1 / -1; text-align: center; }
 .rlb-rev .rlb-stage { width: auto; padding: 0; }
 .rlb-mon.is-open .rlb-c { animation: rlbDim 0.5s ease both; }
 .rlb-mon.is-open .rlb-c::after { content: none; }
