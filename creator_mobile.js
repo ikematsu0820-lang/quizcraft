@@ -590,16 +590,14 @@ App.CreatorMobile = {
             sh = document.createElement('div');
             sh.id = 'cm-plus-sheet';
             sh.className = 'cs-sheet hidden';
-            sh.innerHTML = `<div class="cs-sheet-bg"></div>
-                <div class="cs-sheet-panel">
+            sh.innerHTML = `<div class="cs-sheet-panel">
                     <label class="cs-field cm-plus-note"><span>解説</span><textarea rows="3" placeholder=""></textarea></label>
                     <button type="button" class="cs-bulk cm-plus-title">見出しを付ける</button>
                     <button type="button" class="cs-bulk cm-plus-img">画像を入れる</button>
                     <button type="button" class="cs-sheet-ok">閉じる</button>
                 </div>`;
             document.body.appendChild(sh);
-            const close = () => { sh.classList.add('hidden'); App.CreatorInput.arrangeListControls(true); };
-            sh.querySelector('.cs-sheet-bg').onclick = close;
+            const close = sh._close = () => { window.App.Sheet.hide(sh, { keep: true }); App.CreatorInput.arrangeListControls(true); };
             sh.querySelector('.cs-sheet-ok').onclick = close;
             // 解説は今までの欄（#creator-outside-opts の解説）にそのまま書き写す — 保存の流れは今までどおり
             sh.querySelector('.cm-plus-note textarea').addEventListener('input', (e) => {
@@ -620,7 +618,7 @@ App.CreatorMobile = {
         const tb = sh.querySelector('.cm-plus-title');
         tb.classList.toggle('hidden', !items.includes('title'));
         tb.textContent = document.getElementById('free-title-chk')?.checked ? '見出しを外す' : '見出しを付ける';
-        sh.classList.remove('hidden');
+        window.App.Sheet.show(sh, sh._close);
     },
 
     // 択一・並べ替え・多答・連想・ダウト・数字予想か（一覧は一問一答と同じ画面 creator_script.js）
@@ -1092,13 +1090,13 @@ App.CreatorMobile = {
     // ---------------------------------------------------------
     openPreview: function () {
         this._previewStep = 'question';
-        document.getElementById('cm-preview').classList.remove('hidden');
+        window.App.Sheet.show(document.getElementById('cm-preview'), () => this.closePreview(), { full: true });
         document.body.classList.add('cm-noscroll');
         this.renderPreview();
     },
 
     closePreview: function () {
-        document.getElementById('cm-preview')?.classList.add('hidden');
+        window.App.Sheet.hide(document.getElementById('cm-preview'), { keep: true });
         if (!this._sheet) document.body.classList.remove('cm-noscroll');
     },
 

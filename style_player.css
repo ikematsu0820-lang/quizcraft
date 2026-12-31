@@ -433,69 +433,6 @@
     }
 }
 
-/* 確認モーダル */
-.confirm-modal-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0, 0, 0, 0.85);
-    z-index: 2000;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    backdrop-filter: blur(8px);
-}
-
-.confirm-modal {
-    background: #fff;
-    color: var(--color-text);
-    padding: 30px;
-    border-radius: 20px;
-    width: 85%;
-    max-width: 320px;
-    text-align: center;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
-    border: 1px solid rgba(0, 0, 0, 0.05);
-    animation: popIn 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-}
-
-.confirm-modal h3 {
-    margin: 0 0 20px 0;
-    font-size: 1.3em;
-    font-weight: 800;
-}
-
-.confirm-btns {
-    display: flex;
-    gap: 15px;
-    justify-content: center;
-    margin-top: 20px;
-}
-
-.btn-confirm-yes {
-    background: var(--color-danger);
-    color: #fff;
-    border: none;
-    padding: 12px 24px;
-    border-radius: 50px;
-    font-weight: bold;
-    flex: 1;
-    margin: 0;
-}
-
-.btn-confirm-no {
-    background: rgba(0, 0, 0, 0.05);
-    color: #666;
-    border: none;
-    padding: 12px 24px;
-    border-radius: 50px;
-    font-weight: bold;
-    flex: 1;
-    margin: 0;
-}
-
 /* --- Accessibility Result Symbols --- */
 .result-symbol {
     font-size: 100px;

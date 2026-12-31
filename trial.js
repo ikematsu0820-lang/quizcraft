@@ -70,7 +70,6 @@ App.Trial = {
     },
 
     render: function () {
-        document.getElementById('trial-ov')?.remove();
         const ov = document.createElement('div');
         ov.id = 'trial-ov';
         ov.innerHTML = `
@@ -85,7 +84,7 @@ App.Trial = {
             </div>
             <div class="tr-bar"><div class="tr-hint">準備しています</div><div class="tr-btns"></div></div>
             <iframe title="司会者" class="tr-f-host" tabindex="-1" aria-hidden="true"></iframe>`;
-        document.body.appendChild(ov);
+        window.App.Sheet.show(ov, () => this.close(), { full: true });
         document.body.classList.add('cm-noscroll');
         ov.querySelector('.tr-close').onclick = () => this.close();
         ov.querySelector('.tr-bots input').onchange = (e) => this.setBots(e.target.checked);
@@ -121,7 +120,7 @@ App.Trial = {
         if (this._stRef) this._stRef.off();
         if (this._plRef) { this._plRef.off(); this._plRef = null; }
         this._hbTick = null;
-        this.ov?.remove();
+        window.App.Sheet.hide(this.ov);
         this.ov = null;
         if (this.store) { this.store.listeners.length = 0; this.store = null; }
         try { delete window.__trialStore; } catch (e) { window.__trialStore = null; }
@@ -139,7 +138,7 @@ App.Trial = {
         if (!hd || !hd.body) return;
         const vis = (el) => el && !el.classList.contains('hidden') && el.offsetParent !== null;
         let mode = '', hint = '', btns = [];
-        const dlg = hd.querySelector('.qd-ov');
+        const dlg = hd.querySelector('.qd-ov:not(.sh-out)');
         const judge = hd.getElementById('hc-judge');
         const main = hd.getElementById('console-btn-phase-main');
         const tph = hd.getElementById('tp-host');

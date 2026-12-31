@@ -269,13 +269,13 @@ App.CreatorDesktop = {
             document.body.appendChild(ov);
         }
         this._bigOpen = true;
-        ov.classList.remove('hidden');
+        window.App.Sheet.show(ov, () => this.closeBig(), { full: true }); // 絵と「閉じる」を一緒にふわっと
         this.renderThumb();
         document.getElementById('cp-big-close')?.focus({ preventScroll: true });
     },
     closeBig: function () {
         this._bigOpen = false;
-        document.getElementById('cp-big')?.classList.add('hidden');
+        window.App.Sheet.hide(document.getElementById('cp-big'), { keep: true });
     },
 
     // 場面の切り替え（タイトル〜結果）: PCはプレビューの真上（Q1 の行の右。切り替えて変わるのはプレビュー
@@ -485,7 +485,7 @@ App.CreatorDesktop = {
         u.querySelector('span').textContent = text;
         const left = document.getElementById('cp-left'), list = document.getElementById('cp-qlist');
         if (left && list) u.style.bottom = Math.max(8, left.getBoundingClientRect().bottom - list.getBoundingClientRect().bottom + 8) + 'px';
-        u.classList.remove('hidden');
+        window.App.Sheet.bar(u, true);
         clearTimeout(this._undoT);
         this._undoT = setTimeout(() => this.hideUndo(), 4000);
         if (!this._undoWired) {
@@ -497,7 +497,7 @@ App.CreatorDesktop = {
     },
     hideUndo: function () {
         clearTimeout(this._undoT);
-        document.getElementById('cp-undo')?.classList.add('hidden');
+        window.App.Sheet.bar(document.getElementById('cp-undo'), false);
     },
 
     undoDelete: function () {
@@ -594,7 +594,6 @@ App.CreatorDesktop = {
     onKey: function (e) {
         const view = this.view();
         if (!view || view.classList.contains('hidden') || !this.isDesktop()) return;
-        if (e.key === 'Escape' && this._bigOpen) { e.preventDefault(); this.closeBig(); return; }
         if (!(e.ctrlKey || e.metaKey)) return;
         const C = this.C();
         if (e.key === 'Enter') {

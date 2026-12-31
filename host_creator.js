@@ -2055,20 +2055,24 @@ window.App.Creator = {
         overlay.id = 'ng-paste-modal';
         overlay.className = 'design-modal-overlay';
         overlay.innerHTML = `
-            <div class="design-modal-content" style="max-width:420px; padding:20px !important;">
-                <h3 class="modal-title" style="font-size:var(--fs-md); margin-bottom:8px;">項目のまとめ作成</h3>
+            <div class="design-modal-content">
+                <h3 class="modal-title">項目のまとめ作成</h3>
                 <p style="color:#8b8b95; font-size:var(--fs-sm); margin:0 0 8px;">1行に1項目。項目名[タブ]数 の形で、表計算ソフトの2列をそのまま貼り付けられます（数のカンマは無視します）</p>
                 <textarea id="ng-paste-text" placeholder="マクドナルド	2900
-スターバックス	1900" style="width:100%; height:180px !important; min-height:180px !important; padding:8px; box-sizing:border-box; font-family:monospace; font-size:var(--fs-sm); background:#0c0c0f; color:#fff; border:1px solid #3a3a42; border-radius:8px; resize:vertical;"></textarea>
-                <label style="display:flex; align-items:center; gap:6px; color:#c9c9cf; font-size:var(--fs-sm); margin:8px 0;"><input type="checkbox" id="ng-paste-replace"> 今の一覧を置き換える（外すと末尾に追加）</label>
-                <div style="display:flex; gap:8px;">
-                    <button type="button" id="ng-paste-cancel" style="flex:1; padding:9px; border-radius:8px; background:#333; border:none; color:#ccc; cursor:pointer;">閉じる</button>
-                    <button type="button" id="ng-paste-ok" style="flex:2; padding:9px; border-radius:8px; background:linear-gradient(135deg,#c9a24a,#a8863a); border:none; color:#fff; font-weight:400; cursor:pointer;">追加する</button>
+スターバックス	1900" style="width:100%; height:180px; min-height:180px; padding:8px; box-sizing:border-box; font-size:var(--fs-sm); background:var(--qc-s2); color:var(--qc-text); border:none; border-radius:8px; resize:vertical;"></textarea>
+                <label class="qc-sw-row" style="margin:8px 0;"><span>今の一覧を置き換え</span><input type="checkbox" class="qc-sw" id="ng-paste-replace"></label>
+                <div class="qd-btns">
+                    <button type="button" class="qd-btn qd-cancel" id="ng-paste-cancel">閉じる</button>
+                    <button type="button" class="qd-btn qd-ok" id="ng-paste-ok">追加</button>
                 </div>
             </div>`;
-        document.body.appendChild(overlay);
-        const close = () => overlay.remove();
-        overlay.querySelector('#ng-paste-cancel').onclick = close;
+        const close = () => window.App.Sheet.hide(overlay);
+        // 書きかけは、ほかの貼り付けの窓と同じく聞いてから閉じる（外側を押して消えないように）
+        overlay.querySelector('#ng-paste-cancel').onclick = async () => {
+            if (overlay.querySelector('#ng-paste-text').value.trim() && !(await window.App.Dialog.confirm('追加していない項目があります', { ok: '消して閉じる', danger: true }))) return;
+            close();
+        };
+        window.App.Sheet.show(overlay, () => overlay.querySelector('#ng-paste-cancel').click());
         overlay.querySelector('#ng-paste-ok').onclick = () => {
             const text = overlay.querySelector('#ng-paste-text').value;
             // 「項目名 ＋ 区切り（タブ/空白/カンマ）＋ 数」— 数の中のカンマ（2,900）は外す

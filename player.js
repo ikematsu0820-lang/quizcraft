@@ -300,7 +300,7 @@ function offerResume() {
             b.disabled = true;
             comeBack(sess.room, sess.id, p.name || sess.name).then(ok => { if (!ok) b.disabled = false; });
         };
-        card.querySelector('.resume-no').onclick = () => card.remove();
+        card.querySelector('.resume-no').onclick = () => window.App.Sheet.bar(card, false, { remove: true });
     });
 }
 
@@ -875,7 +875,8 @@ function plShowGift(g) {
     el.className = 'pl-gain' + (d < 0 ? ' is-minus' : '');
     el.innerHTML = `<b>${d > 0 ? '+' : '−'}${Math.abs(d)}</b><span>点</span>`;
     clearTimeout(plShowGift._t);
-    plShowGift._t = setTimeout(() => document.getElementById('pl-gift')?.remove(), 2400);
+    window.App.Sheet.bar(el, true);
+    plShowGift._t = setTimeout(() => window.App.Sheet.bar(el, false, { remove: true }), 2400);
 }
 
 function startPlayerListener(roomId, playerId) {
@@ -2638,33 +2639,6 @@ function unlockChoices() {
         btn.disabled = false;
         btn.classList.remove('btn-selected', 'btn-dimmed');
     });
-}
-
-function openConfirmModal() {
-    const old = document.getElementById('confirm-modal-overlay');
-    if (old) old.remove();
-
-    const html = `
-        <div id="confirm-modal-overlay" class="confirm-modal-overlay">
-            <div class="confirm-modal">
-                <h3>答えを変更しますか？</h3>
-                <div class="confirm-btns">
-                    <button id="btn-yes" class="btn-confirm-yes">はい</button>
-                    <button id="btn-no" class="btn-confirm-no">いいえ</button>
-                </div>
-            </div>
-        </div>
-    `;
-    document.body.insertAdjacentHTML('beforeend', html);
-
-    document.getElementById('btn-yes').onclick = () => {
-        isReanswering = true;
-        updateUI();
-        document.getElementById('confirm-modal-overlay').remove();
-    };
-    document.getElementById('btn-no').onclick = () => {
-        document.getElementById('confirm-modal-overlay').remove();
-    };
 }
 
 // 最終結果を1人ずつ開く時の音 — 開く前はドラムロール、1位でファンファーレ（モニターと同じ）

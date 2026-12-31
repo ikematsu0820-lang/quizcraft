@@ -26,9 +26,7 @@ App.NumPad = {
     },
 
     open: function (input) {
-        this.close(false);
-        const old = document.getElementById('np-ov');
-        if (old) old.remove();
+        document.getElementById('np-ov')?.remove();
         this._input = input;
         this._buf = input.value === '' ? '' : String(input.value);
         this._fresh = true;
@@ -51,7 +49,7 @@ App.NumPad = {
             </div>`;
         ov.querySelector('.np-label').textContent = this.labelOf(input);
         ov.querySelector('.np-unit').textContent = unit;
-        document.body.appendChild(ov);
+        window.App.Sheet.show(ov, () => this.close(true), { bottom: true, outside: false });
         this.paint();
         const at = Date.now();
         ov.addEventListener('click', (e) => {
@@ -88,8 +86,7 @@ App.NumPad = {
     close: function (apply) {
         const ov = document.getElementById('np-ov');
         const input = this._input;
-        // 下へ引っ込めてから消す（出る時は下から上へ。style_common.css）
-        if (ov && !ov.classList.contains('np-out')) { ov.classList.add('np-out'); setTimeout(() => ov.remove(), 200); }
+        window.App.Sheet.hide(ov);
         this._input = null;
         if (!apply || !input) return;
         let v = this._buf.replace(/\.$/, '');

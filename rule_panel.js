@@ -285,7 +285,7 @@ App.RulePanel = {
                 const D = window.App.Dialog;
                 const open = btns.filter(b => !b.disabled);
                 if (!D || !D.choose) return;
-                const i = await D.choose('', open.map((b, j) => ({ label: labels[btns.indexOf(b)], value: j, kind: b.classList.contains('on') ? 'ok' : 'plain' })), { title: name });
+                const i = await D.choose('', open.map((b, j) => ({ label: labels[btns.indexOf(b)], value: j, kind: b.classList.contains('on') ? 'now' : 'plain' })), { title: name, list: true });
                 if (i === null || i === undefined) return;
                 const b = open[i];
                 if (b && !b.classList.contains('on')) b.click();
@@ -319,7 +319,7 @@ App.RulePanel = {
             pick.onclick = async () => {
                 const D = window.App.Dialog;
                 if (!D || !D.choose) return;
-                const v = await D.choose('', opts.map(o => ({ label: o.text, value: o.value, kind: o.value === sel.value ? 'ok' : 'plain' })), { title: name });
+                const v = await D.choose('', opts.map(o => ({ label: o.text, value: o.value, kind: o.value === sel.value ? 'now' : 'plain' })), { title: name, list: true });
                 if (v === null || v === undefined || v === sel.value) return;
                 sel.value = v;
                 pick.firstChild.textContent = (opts.find(o => o.value === v) || {}).text || '';

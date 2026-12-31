@@ -128,7 +128,6 @@ App.CreatorScript = {
                 <div class="cs-ebar"></div>
             </div>
             <div class="cs-sheet hidden">
-                <div class="cs-sheet-bg"></div>
                 <div class="cs-sheet-panel">
                     <label class="cs-field"><span>見出し</span><input class="cs-in-title" type="text" placeholder="日本史"></label>
                     <button type="button" class="cs-sheet-ok">閉じる</button>
@@ -168,7 +167,7 @@ App.CreatorScript = {
         // 一覧でも右へスワイプで前の画面へ（‹ と同じ。保存していない変更があれば、いつもの確かめが出る）
         App.SwipeBack.attach(el, {
             can: () => !this.pageOpen && document.body.classList.contains('cs-on') && $('.cs-sheet').classList.contains('hidden')
-                && !document.querySelector('.qd-ov, #cm-sheet:not(.hidden)'),
+                && !document.querySelector('.qd-ov:not(.sh-out), #cm-sheet:not(.hidden)'),
             target: () => el,
             back: () => {
                 this.commitDraftSilently();
@@ -206,7 +205,6 @@ App.CreatorScript = {
         $('.cs-ins').onclick = () => this.insertAfter();
         $('.cs-qmore').onclick = () => this.qMenu();
         this.lineBreakBtn($('.cs-qbr'), $('.cs-qwrap'), '.cs-q');
-        $('.cs-sheet-bg').onclick = () => this.closeSheet();
         $('.cs-sheet-ok').onclick = () => this.closeSheet();
         $('.cs-undo button').onclick = () => this.undoDelete();
         // キーボードの「次へ」: 問題文 → 正解 → 追加して次の問題へ
@@ -1132,7 +1130,7 @@ App.CreatorScript = {
             paint();
             if (ib) ib.onclick = async () => {
                 if (r._img) {
-                    const v = await window.App.Dialog.choose('', [{ value: 'swap', label: '差し替え' }, { value: 'off', label: '画像を外す', kind: 'danger' }, { value: null, label: 'やめる', kind: 'cancel' }]);
+                    const v = await window.App.Dialog.choose('', [{ value: 'swap', label: '差し替え' }, { value: 'off', label: '画像を外す', kind: 'danger' }, { value: null, label: 'やめる', kind: 'cancel' }], { list: true });
                     if (v === 'off') { r._img = null; paint(); return; }
                     if (v !== 'swap') return;
                 }
@@ -1238,21 +1236,23 @@ App.CreatorScript = {
         fit();
         if (vv) { vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); }
         // 押した欄にすぐ書ける（指で押した流れの中なので、キーボードも出る）
-        // 押した所から浮き上がる
-        const src = sec === 'q' ? document.getElementById('creator-monitor-q-area') : sec === 'ans' && aEl ? aEl.closest('label') || aEl : list;
-        const pc = ov.querySelector('.csp-card');
-        if (src && pc && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
-            const a = src.getBoundingClientRect(), b = pc.getBoundingClientRect();
-            pc.style.transition = 'none';
-            pc.style.transform = `translateY(${(a.top - b.top) | 0}px) scale(0.97)`;
-            pc.style.opacity = '0.3';
-            pc.getBoundingClientRect();
-            pc.style.transition = ''; pc.style.transform = ''; pc.style.opacity = '';
-        }
+        this.popRise(ov, sec === 'q' ? document.getElementById('creator-monitor-q-area') : sec === 'ans' && aEl ? aEl.closest('label') || aEl : list);
         const f = sec === 'q' ? ov.querySelector('.csp-q')
             : sec === 'ans' ? ov.querySelector('.csp-ans textarea')
             : (box.querySelectorAll('.csp-row textarea')[focus.k] || box.querySelector('textarea'));
         if (f) { f.focus({ preventScroll: true }); try { f.setSelectionRange(f.value.length, f.value.length); } catch (e) { } }
+    },
+
+    // 浮いた表: 押した所から浮き上がる
+    popRise: function (ov, src) {
+        const pc = ov.querySelector('.csp-card');
+        if (!src || !pc || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+        const a = src.getBoundingClientRect(), b = pc.getBoundingClientRect();
+        pc.style.transition = 'none';
+        pc.style.transform = `translateY(${(a.top - b.top) | 0}px) scale(0.97)`;
+        pc.style.opacity = '0.3';
+        pc.getBoundingClientRect();
+        pc.style.transition = ''; pc.style.transform = ''; pc.style.opacity = '';
     },
 
     // ゲーム形式（パネル・カード）: 全部の1枚を浮いた表に並べ、押した1枚から続けて書ける（一気に書き込む 2026-12-25 持ち主）
@@ -1348,7 +1348,7 @@ App.CreatorScript = {
             b.onclick = async (e) => {
                 e.preventDefault(); e.stopPropagation();
                 if (items[i].fimg) {
-                    const v = await window.App.Dialog.choose('', [{ value: 'swap', label: '差し替え' }, { value: 'off', label: '画像を外す', kind: 'danger' }, { value: null, label: 'やめる', kind: 'cancel' }]);
+                    const v = await window.App.Dialog.choose('', [{ value: 'swap', label: '差し替え' }, { value: 'off', label: '画像を外す', kind: 'danger' }, { value: null, label: 'やめる', kind: 'cancel' }], { list: true });
                     if (v === 'off') { items[i].fimg = null; paintF(i); return; }
                     if (v !== 'swap') return;
                 }
@@ -1359,7 +1359,7 @@ App.CreatorScript = {
             const i = Number(b.dataset.i);
             b.onclick = async () => {
                 if (items[i].img) {
-                    const v = await window.App.Dialog.choose('', [{ value: 'swap', label: '差し替え' }, { value: 'off', label: '画像を外す', kind: 'danger' }, { value: null, label: 'やめる', kind: 'cancel' }]);
+                    const v = await window.App.Dialog.choose('', [{ value: 'swap', label: '差し替え' }, { value: 'off', label: '画像を外す', kind: 'danger' }, { value: null, label: 'やめる', kind: 'cancel' }], { list: true });
                     if (v === 'off') { items[i].img = null; paint(i); return; }
                     if (v !== 'swap') return;
                 }
@@ -1413,6 +1413,7 @@ App.CreatorScript = {
         texts.forEach(grow);
         fit();
         if (vv) { vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); }
+        this.popRise(ov, row);
         // 押した1枚を表の上に出し、押した欄（なければその1枚の最初の空いている欄）にすぐ書ける
         const blk = ov.querySelector(`.csp-blk[data-i="${at}"]`);
         const body = ov.querySelector('.csp-body');
@@ -1447,7 +1448,7 @@ App.CreatorScript = {
         const u = document.querySelector('#cs-screen .cs-undo');
         if (!u) return;
         u.querySelector('span').textContent = text;
-        u.classList.remove('hidden');
+        window.App.Sheet.bar(u, true);
         clearTimeout(this._undoT);
         this._undoT = setTimeout(() => this.hideUndo(), 4000);
         if (!this._undoWired) {
@@ -1459,7 +1460,7 @@ App.CreatorScript = {
     },
     hideUndo: function () {
         clearTimeout(this._undoT);
-        document.querySelector('#cs-screen .cs-undo')?.classList.add('hidden');
+        window.App.Sheet.bar(document.querySelector('#cs-screen .cs-undo'), false);
     },
     undoDelete: function () {
         if (!this._undo) return;
@@ -1476,16 +1477,16 @@ App.CreatorScript = {
     openSheet: function () {
         const el = document.getElementById('cs-screen');
         el.querySelector('.cs-in-title').value = this._title;
-        el.querySelector('.cs-sheet').classList.remove('hidden');
+        window.App.Sheet.show(el.querySelector('.cs-sheet'), () => this.closeSheet());
         setTimeout(() => el.querySelector('.cs-in-title').focus(), 50);
     },
     closeSheet: function () {
         const el = document.getElementById('cs-screen');
         if (!el) return;
         const sh = el.querySelector('.cs-sheet');
-        if (sh.classList.contains('hidden')) return;
+        if (sh.classList.contains('hidden') || sh._closing) return;
         this._title = el.querySelector('.cs-in-title').value.trim();
-        sh.classList.add('hidden');
+        window.App.Sheet.hide(sh, { keep: true });
         this.renderComposerHead();
         this.fitPad();
     },
@@ -1608,7 +1609,7 @@ App.SwipeBack = {
             if (!v || !btn) return;
             App.SwipeBack.attach(v, {
                 // 行を左にずらして削除を出している時は、戻らずに行を閉じる方を優先
-                can: () => window.innerWidth < 768 && !v.classList.contains('hidden') && !document.querySelector('.qd-ov') && !v.querySelector('.item-open'),
+                can: () => window.innerWidth < 768 && !v.classList.contains('hidden') && !document.querySelector('.qd-ov:not(.sh-out)') && !v.querySelector('.item-open'),
                 target: () => v,
                 back: () => {
                     v.style.transition = 'transform 0.22s ease-out'; v.style.transform = 'translateX(100%)';

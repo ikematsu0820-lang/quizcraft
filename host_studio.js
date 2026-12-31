@@ -281,10 +281,11 @@ App.Studio = {
         }
         bar.querySelector('button').onclick = () => {
             const w = window.open(url, `qc_monitor_${code}`);
-            if (w) { this._monitorTabOpened = true; bar.remove(); }
+            if (w) { this._monitorTabOpened = true; window.App.Sheet.bar(bar, false, { remove: true }); }
             else App.Ui.showToast('ブラウザがモニターのタブを止めています。アドレスバーの右のポップアップの許可を押してください');
         };
-        bar.querySelector('.x').onclick = () => bar.remove();
+        bar.querySelector('.x').onclick = () => window.App.Sheet.bar(bar, false, { remove: true });
+        window.App.Sheet.bar(bar, true);
     },
 
     enterHostMode: function (isQuick) {
@@ -1960,7 +1961,7 @@ App.Studio = {
                 this.revealedMultiIndices = {};
                 this._multiExpanded = false;
                 document.body.classList.remove('mans-open');
-                document.getElementById('mans-full-ov')?.remove();
+                window.App.Sheet.hide(document.getElementById('mans-full-ov'));
                 // Clear from Firebase immediately to prevent ghost reveals
                 const roomId = App.State.currentRoomId;
                 if (roomId) {
@@ -4610,9 +4611,12 @@ App.Studio = {
                     wrapper.appendChild(foot);
                 }
                 // 広げた一覧は画面の一番上の層に（親の重なり順に閉じ込められて、下のバーに隠れないように）
-                document.getElementById('mans-full-ov')?.remove();
-                if (this._multiExpanded) { wrapper.id = 'mans-full-ov'; document.body.appendChild(wrapper); }
-                else cardCorrect.appendChild(wrapper);
+                const wasFull = document.querySelector('#mans-full-ov:not(.sh-out)');
+                if (this._multiExpanded) {
+                    document.getElementById('mans-full-ov')?.remove();
+                    wrapper.id = 'mans-full-ov';
+                    window.App.Sheet.show(wrapper, () => wrapper.querySelector('.mans-expand')?.click(), { full: true, still: !!wasFull });
+                } else { window.App.Sheet.hide(wasFull); cardCorrect.appendChild(wrapper); }
                 container.scrollTop = keepScroll;
                 document.body.classList.toggle('mans-open', !!this._multiExpanded);
 
@@ -6483,7 +6487,8 @@ App.Studio = {
                 // Render panel grid
                 this.renderPanelSelectionGrid();
 
-                modal.classList.remove('hidden');
+                // 選び終える（完了）まで閉じられない — 外側・Esc では進めない
+                window.App.Sheet.show(modal, () => { }, { outside: false });
             });
         });
     },
@@ -6525,7 +6530,7 @@ App.Studio = {
     // Close panel selection
     closePanelSelection: function () {
         const modal = document.getElementById('panel-selection-modal');
-        if (modal) modal.classList.add('hidden');
+        window.App.Sheet.hide(modal, { keep: true });
         this.setStep(4);
     },
 

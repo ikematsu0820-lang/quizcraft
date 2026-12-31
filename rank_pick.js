@@ -496,7 +496,7 @@ App.RankPick = {
         const pick = [];
         for (let i = 0; i < n; i++) {
             const left = items.filter(it => !pick.includes(it.label));
-            const v = await D.choose('', left.map(it => ({ label: `${it.label}  ${it.txt}`, value: it.label })), { title: `当たり ${i + 1}位` });
+            const v = await D.choose('', left.map(it => ({ label: `${it.label}  ${it.txt}`, value: it.label })), { title: `当たり ${i + 1}位`, list: true });
             if (!v) return false;
             pick.push(v);
         }

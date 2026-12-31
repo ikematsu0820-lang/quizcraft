@@ -362,14 +362,14 @@ body.cs-kb .cs-composer { padding-bottom: 8px; }
 @keyframes cs-shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
 
 /* ---------- ＋ のパネル ---------- */
-.cs-sheet { position: fixed; inset: 0; z-index: 40; }
+.cs-sheet { position: fixed; inset: 0; z-index: 40; display: flex; align-items: flex-end; background: rgba(0, 0, 0, 0.6); }
 .cs-sheet.hidden { display: none; }
-.cs-sheet-bg { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.55); }
 .cs-sheet-panel {
-    position: absolute; left: 0; right: 0; bottom: 0; display: grid; gap: 14px;
-    padding: 18px 16px calc(16px + env(safe-area-inset-bottom, 0px)); background: var(--cs-s1);
-    border-radius: 10px 10px 0 0;
+    flex: 1; min-width: 0; display: grid; gap: 14px;
+    padding: 22px 16px calc(16px + env(safe-area-inset-bottom, 0px)); background: var(--qc-s1);
+    border-radius: 16px 16px 0 0;
 }
+.cs-sheet-panel::before { margin-bottom: 0; }
 .cs-field { display: grid; gap: 4px; }
 .cs-field span { font-size: var(--fs-sm); color: var(--cs-sub); }
 .cs-field input, .cs-field textarea {

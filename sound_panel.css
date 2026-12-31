@@ -30,17 +30,16 @@
 .snd-sheet .snd-add { background: var(--qc-s3); }
 
 /* 選ぶシート — スマホは下から、PCは真ん中 */
-.snd-ov { position: fixed; inset: 0; z-index: 3000; display: flex; align-items: flex-end; justify-content: center; background: rgba(0, 0, 0, 0.55); }
-.snd-sheet { width: 100%; max-width: 520px; max-height: 86vh; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; padding: 8px 16px calc(16px + env(safe-area-inset-bottom, 0px)); background: var(--qc-s1); color: var(--qc-text); border-radius: var(--r-card) var(--r-card) 0 0; }
-.snd-grab { width: 36px; height: 4px; flex-shrink: 0; align-self: center; margin: 0 0 6px; border-radius: 2px; background: var(--qc-s3); }
+.snd-ov { position: fixed; inset: 0; z-index: 3000; display: flex; align-items: flex-end; justify-content: center; background: rgba(0, 0, 0, 0.6); }
+.snd-sheet { width: 100%; max-width: 520px; max-height: 86vh; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; padding: 22px 16px calc(16px + env(safe-area-inset-bottom, 0px)); background: var(--qc-s1); color: var(--qc-text); border-radius: 16px 16px 0 0; }
+.snd-sheet::before { margin-bottom: 0; } /* つまみ（dialog.js）。すき間（gap）があるので下は詰める */
 .snd-sheet-head { display: flex; align-items: center; gap: 10px; min-height: 40px; flex-shrink: 0; }
-.snd-sheet-title { font-size: var(--fs-lg); font-weight: 500; }
+.snd-sheet-title { color: #fff; font-size: var(--fs-md); font-weight: 500; }
 .snd-close { margin-left: auto; height: 36px; background: none; border: 0; color: var(--qc-sub); font: inherit; font-size: var(--fs-sm); cursor: pointer; }
 .snd-sheet-body { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
 @media (min-width: 768px) {
     .snd-ov { align-items: center; }
-    .snd-sheet { width: 440px; max-height: 80vh; padding-bottom: 16px; border-radius: var(--r-card); }
-    .snd-grab { display: none; }
+    .snd-sheet { width: 440px; max-height: 80vh; padding: 16px; border-radius: var(--r-card); }
     /* PCの選んだ印は白い字と少し明るい地（スマホは金） */
     .snd-opt.on { background: var(--qc-s3); }
     .snd-opt.on .snd-opt-name, .snd-opt.on .snd-check { color: var(--qc-text); }

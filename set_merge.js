@@ -72,8 +72,10 @@ App.SetMerge = {
     esc: function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); },
 
     // 重ねる画面（形式選択の遊び方と同じ見た目）
+    //   すでに開いている時（セットを選び直す）は、動かさずに中だけ入れ替える
     overlay: function (title, inner) {
-        this.close();
+        const old = document.querySelector('#sm-overlay:not(.sh-out)');
+        document.querySelectorAll('#sm-overlay').forEach(x => x.remove());
         const ov = document.createElement('div');
         ov.id = 'sm-overlay';
         ov.innerHTML = `
@@ -84,12 +86,11 @@ App.SetMerge = {
                 </div>
                 <div class="sm-body">${inner}</div>
             </div>`;
-        document.body.appendChild(ov);
+        window.App.Sheet.show(ov, () => this.close(), { full: true, still: !!old });
         ov.querySelector('.sm-close').onclick = () => this.close();
-        ov.onclick = (e) => { if (e.target === ov) this.close(); };
         return ov;
     },
-    close: function () { document.getElementById('sm-overlay')?.remove(); },
+    close: function () { window.App.Sheet.hide(document.getElementById('sm-overlay')); },
 
     // ---- セットの選び方（他セットから追加・別のセットへ 共通）----
     //   番組のセット選び（dialog.js のシート）と同じ: フォルダごとに開き（‹ の行で上へ）、9つ以上は「名前で探す」、
