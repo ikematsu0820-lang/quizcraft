@@ -1093,7 +1093,7 @@ App.RulePanel = {
         };
         // ジャンル×点の盤を保存した後は書く画面の上の形の切り替えが消えるので、ここに今の形の名前だけ（2026-12-24 確認 23・2026-12-26 3つの形）
         if ((window.App.Data.createdQuestions || []).length && PB && PB.styleNow && PB.styleNow() === 'board') {
-            add('creator-inline-mode-body', this.row('形', `<p class="rp-fixed" id="rp-pb-style"><b>ヒントが表・ジャンル×点</b></p>`), () => {});
+            add('creator-inline-mode-body', this.row('形', `<p class="rp-fixed" id="rp-pb-style"><b>ジャンル×点</b></p>`), () => {});
         }
         // 次のパネル — 早押し・指名の時だけ（順番などは次に答える人が決まっている）
         // 答えで開くパネルは、パネルを選ばず、開いたら必ず答えが出る — 選べない物は出さない
