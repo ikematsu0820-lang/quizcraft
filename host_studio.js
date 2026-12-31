@@ -2862,7 +2862,7 @@ App.Studio = {
         window.db.ref(`rooms/${roomId}/status`).update({ currentAnswerer: null, currentAnswererName: null, isTurnMode: null, isBuzzActive: true, stealOpen: true });
         if (this.currentStepId !== 2) this.currentStepId = 2;
         const bonus = Number(conf.stealBonus) || 0;
-        App.Ui.showToast(`横取りチャンス — 早押しで答えられます${bonus > 0 ? `（正解で+${bonus}点）` : ''}`);
+        App.Ui.showToast(`横取りチャンス${bonus > 0 ? `（正解で+${bonus}点）` : ''}`);
     },
     closeSteal: function () {
         if (!this._stealFrom) return;
