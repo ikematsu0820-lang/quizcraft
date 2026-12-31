@@ -21,7 +21,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     return p;
   };
   // マスの上に書く画面（panel_cell.js）: 上の番号と枚数・書く面・書く所が盤の上か
-  const pop = (p) => p.evaluate(() => { const o = document.getElementById('pc-ov'); if (!o) return document.getElementById('cs-pop') ? '浮いた表' : 'なし'; return `${o.querySelector('.pc-head').textContent.replace(/\s+/g, '').replace(/(改行)?完了/, '')}（${[...o.querySelectorAll('.pc-faces button')].map(x => x.textContent).join('・')}）${document.activeElement.matches('#pc-ov textarea.on') ? '・ここに書く' : ''}`; });
+  const pop = (p) => p.evaluate(() => { const o = document.querySelector('#pc-ov:not(.sh-out)'); if (!o) return document.getElementById('cs-pop') ? '浮いた表' : 'なし'; return `${o.querySelector('.pc-head').textContent.replace(/\s+/g, '').replace(/(改行)?完了/, '')}（${[...o.querySelectorAll('.pc-faces button')].map(x => x.textContent).join('・')}）${document.activeElement.matches('#pc-ov textarea.on') ? '・ここに書く' : ''}`; });
   const done = async (p) => { await p.locator('.pc-done').tap(); await p.waitForTimeout(500); };
   const tab = async (p, name) => {
     await p.evaluate((name) => { const x = [...document.querySelectorAll('.seg-ctl button, [role=radio]')].find(x => x.offsetParent && x.textContent.trim() === name); x && x.click(); }, name);

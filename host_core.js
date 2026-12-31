@@ -626,7 +626,7 @@ window.App.bindEvents = function () {
                 const pick = await window.App.Dialog.choose('保存していない変更があります', [
                     { label: '保存する', value: 'save', kind: 'ok' },
                     { label: '保存せずに戻る', value: 'discard', kind: 'danger' },
-                    { label: 'やめる', value: null, kind: 'plain' },
+                    { label: 'やめる', value: null, kind: 'cancel' },
                 ]);
                 if (!pick) return;
                 // 「保存せずに戻る」は下書きも捨てる（次に別の形式を開いた時に「保存していない下書き」と出ていた）
@@ -1696,7 +1696,7 @@ window.App.Dashboard = {
                         <button type="button" class="im-row" onclick="${editAction}; ${close}">${I('pencil')}<span>編集する</span></button>
                         <button type="button" class="im-row" onclick="${copyAction}; ${close}">${I('copy')}<span>複製する</span></button>
                         <button type="button" class="im-row" onclick="${close}; window.App.Dashboard.renameItem('${key}', '${type}')">${I('type')}<span>名前を変える</span></button>
-                        ${isSet ? `<button type="button" class="im-row" onclick="${close}; window.App.Dashboard.pickFolder('${key}')">${I('folder')}<span>フォルダに入れる</span>${data.folder ? `<small class="im-note">今「${this.esc(data.folder)}」</small>` : ''}</button>` : ''}
+                        ${isSet ? `<button type="button" class="im-row" onclick="${close}; window.App.Dashboard.pickFolder('${key}')">${I('folder')}<span>フォルダに入れる</span>${data.folder ? `<small class="im-note">今「${this.esc(this._leaf(data.folder))}」</small>` : ''}</button>` : ''}
                         ${isSet && window.App.PublicSets && !window.__isTrial ? (data.isPublic
                             ? `<button type="button" class="im-row" onclick="window.App.PublicSets.unpublish('${key}').then(() => window.App.Dashboard.loadItems()); ${close}">${I('globe')}<span>公開をやめる</span><small class="im-note">今「みんなのセット」に出ています</small></button>`
                             : (window.App.PublicSets.kindOk(data)
