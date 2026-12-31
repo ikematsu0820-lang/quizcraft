@@ -389,7 +389,9 @@ App.CreatorScript = {
         const c = arr(q.c).map(x => (x && typeof x === 'object') ? (x.text ?? x.t ?? '') : x);
         const t = q.type || '';
         let tags = [];
-        if (t === 'choice') {
+        if (q.sides) {
+            tags = window.App.Flow.twoRows(q, q.correct).map(r => ({ s: `${r.word}: ${r.name || '—'}`, on: true }));
+        } else if (t === 'choice') {
             const ok = new Set(arr(q.correct).map(Number));
             tags = c.map((x, k) => ({ s: x, on: ok.has(k) }));
         } else if (t === 'sort') {
@@ -952,7 +954,7 @@ App.CreatorScript = {
         // 入力画面は書けそうに見せない（#creator-view.cs-pop-on — style_app.css）。問題文・行・正解のどこを押しても浮かせる
         //   問題文の画像・行の画像（縮小画像）・正解の印・順番の札・解説のボタンは今まで通り
         const SEL = '#creator-view #creator-monitor-q-area, #creator-view :is(.assoc-row, .choice-row, .multi-row, .sort-row), #creator-view #creator-assoc-answer';
-        const SKIP = '.qimg-pick, .cimg-btn, .cm-qmore, #cm-note-add-btn, #cm-note-row, .choice-mark-box, .choice-correct-chk, .sort-rank-box';
+        const SKIP = '.qimg-pick, .cimg-btn, .cm-qmore, #cm-note-add-btn, #cm-note-row, .choice-mark-box, .choice-correct-chk, .sort-rank-box, .two-pick';
         // 書けそうに見せない印は、入力画面が開いた時・形式やまるばつが変わった時に付け直す
         const view = document.getElementById('creator-view');
         const mark = () => {
@@ -1028,7 +1030,7 @@ App.CreatorScript = {
         const K = this.popKind();
         // ゲーム形式は問題文だけ（1枚の中身は panel_cell.js）
         if (!K && !(this.gameOn() && focus && focus.kind === 'q')) return;
-        const P = K ? this.POP[K] : { name: '', no: 'num' };
+        const P = K === 'choice' && this.C().twoOn() ? { ...this.POP.choice, name: '言葉', no: 'num' } : K ? this.POP[K] : { name: '', no: 'num' };
         const [ROW, INP] = K ? II.ROWS[K] : ['.cs-none', '.cs-none'];
         const isAssoc = K === 'assoc';
         const qEl = document.getElementById('question-text');

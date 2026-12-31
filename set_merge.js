@@ -14,7 +14,7 @@
 window.App = window.App || {};
 
 App.SetMerge = {
-    NAMES: { free: '一問一答', choice: '択一', dobon: 'ドボン', sort: '並べ替え', rp_bet: '競馬', rp_hb: 'ヒット＆ブロー', multi: '多答', panel: 'パネル', assoc: '連想' },
+    NAMES: { free: '一問一答', choice: '択一', two: '流れる2択', dobon: 'ドボン', sort: '並べ替え', rp_bet: '競馬', rp_hb: 'ヒット＆ブロー', multi: '多答', panel: 'パネル', assoc: '連想' },
 
     // 問題の「形式」— これが同じセットどうしだけ取り込める
     family: function (q) {
@@ -22,6 +22,7 @@ App.SetMerge = {
         const t = q.type || '';
         if (t === 'blackjack' || t === 'numgame') return 'numgame';
         if (q.panelStyle === 'board') return 'board';
+        if (q.sides) return 'two'; // 流れる2択は、択一とは問題の中身が違う
         if (t === 'choice') return (q.mode === 'dobon' || q.mode === 'multi') ? 'dobon' : 'choice';
         if (t === 'sort') return q.rp ? `rp_${window.App.RankPick ? window.App.RankPick.modeOf(q) : q.rp}` : 'sort'; // 予想（競馬・ルーレット・ヒット＆ブロー）は並べ替えの形だが、別の遊び
         if (/^free/.test(t) || t === 'letter_select') return 'free';
@@ -31,13 +32,13 @@ App.SetMerge = {
     },
 
     // 一覧の軽い情報（saved_sets_meta.typeCat）での大まかな分類
-    CAT_OF: { free: 'free', choice: 'choice', dobon: 'choice', sort: 'sort', rp_bet: 'sort', rp_hb: 'sort', multi: 'multi', panel: 'multi', assoc: 'assoc' },
+    CAT_OF: { free: 'free', choice: 'choice', two: 'two', dobon: 'choice', sort: 'sort', rp_bet: 'sort', rp_hb: 'sort', multi: 'multi', panel: 'multi', assoc: 'assoc' },
     // 一覧の札（saved_sets_meta.format）— 分類が分からない（unknown）セットも、札で形式が違えば出さない（並べ替えに数字予想が並んでいた）
     //   札は host_core.js の Dashboard.formatOf が付ける名前と同じに（前はここだけ「ダウト」のままで、「カード」の札のドボンのセットが1つも出なかった。
     //   予想・流れる4択も同じ 2026-12-31 — 試験 merge_labels が、作った全部の形式で合うかを見張る）
     //   一問一答の形（問題文と正解）と、流れる4択は、札が違っても問題はそのまま行き来できる（パネルのマスは入れない）
     LABELS: {
-        free: ['一問一答', 'スライドショー', '数字予想', '陣取りパネル'], choice: ['択一', 'スライドショー'], dobon: ['カード', 'ダウト'],
+        free: ['一問一答', 'スライドショー', '数字予想', '陣取りパネル'], choice: ['択一', 'スライドショー'], two: ['スライドショー'], dobon: ['カード', 'ダウト'],
         sort: ['並べ替え'], rp_bet: ['予想'], rp_hb: ['予想'], multi: ['多答'], panel: ['パネル'], assoc: ['連想'],
     },
 
@@ -279,7 +280,7 @@ App.SetMerge = {
             const room = t ? this.targetRoom(t) : null;
             const rows = qs.map((q, i) => {
                 const dup = !!norm(q.q) && have.has(norm(q.q));
-                const ans = Array.isArray(q.c) && q.type === 'choice' && q.correct !== undefined ? (Array.isArray(q.correct) ? q.correct : [q.correct]).map(x => q.c[x]).filter(Boolean).join('／')
+                const ans = q.sides ? window.App.Flow.twoText(q, q.correct) : Array.isArray(q.c) && q.type === 'choice' && q.correct !== undefined ? (Array.isArray(q.correct) ? q.correct : [q.correct]).map(x => q.c[x]).filter(Boolean).join('／')
                     : (q.correct !== undefined && typeof q.correct !== 'object' ? q.correct : (Array.isArray(q.c) ? `${q.c.length}項目` : ''));
                 return `<label class="sm-q${dup ? ' sm-dup' : ''}">
                     <input type="checkbox" data-i="${i}" ${dup || t ? '' : 'checked'}><i class="ss-dot">${window.App.Icons ? window.App.Icons.svg('check') : ''}</i>

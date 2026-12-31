@@ -748,14 +748,15 @@ App.CreatorMobile = {
         if (chip) { const F = this.formatLabel(); chip.textContent = F.group || F.name; }
         // パネルは1セット1盤面 — 盤面ができたら「追加」「まとめて貼り付け」は出さない
         const hasBoard = boardSet && qs.length > 0;
+        const noBulk = boardSet || this.C().twoOn(); // 流れる2択も、左右の振り分けを1行に書けない
         document.getElementById('cm-add-btn')?.classList.toggle('hidden', hasBoard);
-        document.getElementById('cm-bulk-btn')?.classList.toggle('hidden', boardSet);
+        document.getElementById('cm-bulk-btn')?.classList.toggle('hidden', noBulk);
         const addBtn = document.getElementById('cm-add-btn');
         if (addBtn) addBtn.textContent = boardSet ? '＋ 盤面を作る' : '＋ 問題作成';
         // 下の帯のボタンを、一覧の中の「追加」「まとめ作成」に合わせる（一覧の中のボタンは帯に出すので隠す）
         const barNew = document.getElementById('cm-bar-new');
         if (barNew) { barNew.textContent = boardSet ? '盤面を作る' : '問題作成'; barNew.classList.toggle('hidden', hasBoard); }
-        document.getElementById('cm-bar-paste')?.classList.toggle('hidden', boardSet);
+        document.getElementById('cm-bar-paste')?.classList.toggle('hidden', noBulk);
         document.getElementById('cm-bar-merge')?.classList.toggle('hidden', !(window.App.SetMerge && window.App.SetMerge.canMerge())); // 1つの遊びのセットでは出さない（押しても断るだけだった）
         const count = document.getElementById('cm-count');
         if (count) count.textContent = this.formatLabel().count;
@@ -1077,7 +1078,8 @@ App.CreatorMobile = {
             if (q && Array.isArray(q.c) && q.c.length) {
                 const t = q.type || '';
                 const word = t.startsWith('assoc') ? 'ヒント' : t === 'sort' ? '項目' : t.startsWith('multi') ? '正解' : t.startsWith('ranking') ? '答え' : '選択肢';
-                q.c = q.c.map((x, i) => x || (word === '選択肢' || word === '項目' ? `${word}${String.fromCharCode(65 + i)}` : `${word}${i + 1}`));
+                if (q.sides) { q.sides = q.sides.map((x, i) => x || ['左のグループ', '右のグループ'][i]); q.c = q.c.map((x, i) => x || `言葉${i + 1}`); q.correct = q.c.map((_, i) => ({ 0: '0', 1: '1' }[String(q.correct || '')[i]] || String(i % 2))).join(''); }
+                else q.c = q.c.map((x, i) => x || (word === '選択肢' || word === '項目' ? `${word}${String.fromCharCode(65 + i)}` : `${word}${i + 1}`));
             }
         }
         if (!q) {
@@ -1488,7 +1490,7 @@ App.CreatorInput = {
             : t.startsWith('assoc') ? 'ヒント'
             : t === 'sort' && C && C.rankPick ? (window.App.RankPick ? window.App.RankPick.sectionText() : '候補')
             : t === 'sort' ? '並べる項目（正しい順）'
-            : t.startsWith('choice') ? ((C && C.oxMode) ? '正解を選択' : (C && C.choiceSubtype === 'multi') ? 'カード' : '選択肢')
+            : t.startsWith('choice') ? ((C && C.oxMode) ? '正解を選択' : (C && C.choiceSubtype === 'multi') ? 'カード' : C && C.twoOn() ? '言葉' : '選択肢')
             : '';
         // 択一など（一覧の流れの形式）は一問一答と同じく見出しを出さず、欄の中に「問題文」
         const Mo = window.App.CreatorMobile;

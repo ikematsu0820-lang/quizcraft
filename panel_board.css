@@ -444,6 +444,9 @@ button.fp-now { cursor: pointer; }
 .pb-pic-hb .h { background: var(--qc-accent); }
 .pb-pic-hb .b, .pb-pic-flow .o { background: var(--pv-ink); }
 .pb-pic-flow .o::after { background: var(--pv-cell); }
+.pb-pic-flow2 b { flex-basis: 26px; }
+.pb-pic-flow2 s { grid-template-columns: repeat(2, 1fr); }
+.pb-pic-flow2 u::after { width: 44%; }
 /* 1対1 で表が見出しでない時は、見出しの欄を出さない（書いた字は持っておく） */
 #creator-view.pb-nohead .pb-label, #creator-view.pb-nohead .pb-label + .pb-fimg, #creator-view.pb-nohead .pb-tag-front { display: none; }
 /* スマホのパネルの作る画面: タイトル → 縦×横と＋ → 盤。左右の端をそろえ、タイトルは押せる欄だと分かる地に */

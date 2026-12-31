@@ -447,6 +447,12 @@ App.RulePanel = {
     },
 
     // スライドショー — ルールは遊び方（書く画面の上のタブ）で決まる。ここは点と秒数だけ（詳細設定も無い。2026-12-18 持ち主の指示）
+    // 流れる4択・流れる2択の時間
+    flowRows: function (conf) {
+        const RE = this.RE();
+        return this.row('読む時間', this.num('rp-flow-lead', RE.flowLead(conf), '秒', { min: 0, step: 0.5, zero: 'なし' }))
+            + this.row('流れる間隔', this.num('rp-flow-sec', RE.flowSec(conf), '秒ごと', { min: 1, step: 0.5 }));
+    },
     renderSlide: function () {
         const conf = this._conf, RE = this.RE(), ctx = this.ctx();
         ['creator-inline-mode-body', 'creator-inline-wrong-body', 'creator-inline-gametype'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = ''; });
@@ -458,7 +464,7 @@ App.RulePanel = {
         const mb = document.getElementById('creator-inline-mode-body');
         // 問題を入れた後は書く画面の上のタブ（一問一答／流れる4択）が消えるので、ここに今の遊び方の名前だけ（2026-12-24 確認 20）
         const fixedKind = (window.App.Data.createdQuestions || []).length || (window.App.Creator && window.App.Creator.editingIndex !== null)
-            ? this.row('遊び方', `<p class="rp-fixed"><b>${k === 'pick' ? '流れる4択' : '一問一答'}</b></p>`) : '';
+            ? this.row('遊び方', `<p class="rp-fixed"><b>${window.App.PlayStyle.SLIDE_TABS.find(x => x[0] === window.App.PlayStyle.slideGroup(k))[1]}</b></p>`) : '';
         if (mb) mb.innerHTML = fixedKind;
         if (mb && (k === 'nonstop' || k === 'relay')) {
             const PS = window.App.PlayStyle, C = window.App.Creator;
@@ -483,18 +489,21 @@ App.RulePanel = {
             });
         }
         const cor = document.getElementById('creator-inline-correct');
-        if (cor) cor.innerHTML = `${this.head('配点')}${this.row('正解', this.num('rp-uniform', pts, '点', { min: 0 }))}`;
+        // 流れる2択は、言葉1つごとの点と、全部合った時に足す点
+        if (cor) cor.innerHTML = `${this.head('配点')}${this.row(k === 'two' ? '正解1つ' : '正解', this.num('rp-uniform', pts, '点', { min: 0 }))}${k === 'two' ? this.row('全部正解', this.num('rp-flow-all', Number(conf.flowAllBonus) || 0, '点', { min: 0, zero: 'なし' })) : ''}`;
         this.appendHostPts(cor);
         const tm = document.getElementById('creator-inline-timelimit');
         if (tm) {
             tm.innerHTML = `${this.head('時間')}${k === 'relay' ? this.row('答える時間', this.num('rp-answer-sec', Number(conf.answerSec) || 10, '秒', { min: 1 }))
-                : k === 'pick' ? this.row('流れる間隔', this.num('rp-flow-sec', RE.flowSec(conf), '秒ごと', { min: 1, step: 0.5 }))
+                : RE.FLOW_SEC[k] ? this.flowRows(conf)
                 : this.row('1問', this.num('rp-t-secs', parseFloat(conf.timeLimitSeconds) || 10, '秒', { min: 1 }))}`;
         }
         const on = (id, fn) => { const el = document.getElementById(id); if (el) el.onchange = (e) => { fn(e.target); this.soft(); try { window.App.PlayStyle && window.App.PlayStyle.updateChip(); } catch (er) { /* noop */ } }; };
         on('rp-uniform', (el) => { conf.uniformPts = this.readNum(el, 1, 0, 999); });
         on('rp-answer-sec', (el) => { conf.answerSec = this.readNum(el, 10, 1, 600); });
         on('rp-flow-sec', (el) => { conf.flowSec = this.readNum(el, 3, 1, 60); });
+        on('rp-flow-lead', (el) => { conf.flowLead = this.readNum(el, 0, 0, 60); });
+        on('rp-flow-all', (el) => { conf.flowAllBonus = this.readNum(el, 0, 0, 999); });
         on('rp-t-secs', (el) => { conf.timeLimitSeconds = this.readNum(el, 10, 1, 3600); });
         this.arrange();
         this.applyView();
@@ -1372,7 +1381,7 @@ App.RulePanel = {
 
         const hd = (t) => this.head(t);
         // スライドショーの流れる問題（flow_quiz.js）— 時計は「項目の数×流れる間隔」
-        const flowOn = !!conf.slideshow && conf.slideKind === 'pick';
+        const flowOn = !!conf.slideshow && !!window.App.RuleEngine.FLOW_SEC[conf.slideKind];
         // スライドショーの順番 — 1人ずつの答える時間だけ（過ぎたら次の人へ。ファイブツアーズの形）
         if (conf.slideshow && conf.mode === 'turn') {
             const ae = conf.answerSecOnExpire === 'wrong' ? 'wrong' : 'pass';
@@ -1388,7 +1397,7 @@ App.RulePanel = {
         box.innerHTML = `
             ${hd('問題の時間')}
             ${conf.slideshow ? `<p class="rp-fixed" id="rp-slide-clock"><b>${flowOn ? '流れ終わるまで' : '1問ごと'}</b></p>` : this.tiles('tclock', tiles, clock)}
-            ${flowOn ? this.row('流れる間隔', this.num('rp-flow-sec', window.App.RuleEngine.flowSec(conf), '秒ごと', { min: 1, step: 0.5 })) : ''}
+            ${flowOn ? this.flowRows(conf) : ''}
             ${on && !flowOn ? this.row(kind === 'personal' ? '1人' : kind === 'pool' ? '全体' : '1問', this.num('rp-t-secs', secs, '秒', { min: 1 })) : ''}
             ${this.adv(`
             ${canSec ? `${this.row('答える時間', this.num('rp-answer-sec', ansSec, '秒', { zero: 'なし' }))}${ansExpire}` : ''}
@@ -1414,6 +1423,7 @@ App.RulePanel = {
             };
         });
         const q = (id) => box.querySelector('#' + id);
+        if (q('rp-flow-lead')) q('rp-flow-lead').onchange = (e) => { conf.flowLead = this.readNum(e.target, 0, 0, 60); this.soft(); };
         if (q('rp-flow-sec')) q('rp-flow-sec').onchange = (e) => { conf.flowSec = this.readNum(e.target, 3, 1, 60); this.soft(); };
         if (q('rp-t-secs')) q('rp-t-secs').onchange = (e) => { conf.timeLimitSeconds = this.readNum(e.target, 10, 1, 3600); this.soft(); };
         if (q('rp-answer-sec')) q('rp-answer-sec').onchange = (e) => { conf.answerSec = this.readNum(e.target, 0, 0, 600); this.changed(); };

@@ -317,6 +317,7 @@ App.CreatorDesktop = {
         const qs = window.App.Data.createdQuestions || [];
         const at = typeof C.insertAt === 'number' ? C.insertAt : null;
         el.textContent = C.editingIndex !== null ? `Q${C.editingIndex + 1}` : `Q${at !== null ? at + 1 : qs.length + 1}`; // 等幅の番号だけ（前は「新しい問題（Q1）」「Q1 を編集」 2026-12-13）
+        document.getElementById('cp-bulk-btn')?.classList.toggle('hidden', C.twoOn()); // 流れる2択は、左右の振り分けを1行に書けない
         // ＋（この後ろに足す）は、問題を開いている時だけ。パネルの盤面は1セット1盤面なので出さない
         const board = !!(window.App.CreatorMobile && window.App.CreatorMobile.isBoardSet && window.App.CreatorMobile.isBoardSet());
         document.getElementById('cp-ins')?.classList.toggle('hidden', C.editingIndex === null || board);

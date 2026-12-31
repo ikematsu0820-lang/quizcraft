@@ -608,9 +608,21 @@ window.App.Creator = {
                 this.oxMode = false;
             }
 
+            // スライドショーの流れる2択は、2つのグループの名前と、左か右を選ぶ言葉の行
+            const two = this.twoOn();
+            container.classList.toggle('cf-two', two);
+            if (two) {
+                this.oxMode = false;
+                const names = document.createElement('div');
+                names.className = 'two-names';
+                names.innerHTML = ['左のグループ', '右のグループ'].map((t, i) => `<input type="text" id="two-side-${i}" class="two-name fl-${window.App.Flow.KEYS[i]}" placeholder="${t}" aria-label="${t}">`).join('');
+                container.appendChild(names);
+                names.querySelectorAll('input').forEach((el, i) => { el.value = String(((data && data.sides) || [])[i] || ''); el.oninput = () => this.paintTwo(); });
+            }
+
             // 案内はプレビューの外（下のオプション行）に出して、選択肢の
             // 高さをできるだけ広く取る
-            outsideHint(msg);
+            if (!two) outsideHint(msg);
 
             // Choices list — flex column, each row gets flex:1 to auto-fill the container
             const choicesDiv = document.createElement('div');
@@ -644,6 +656,10 @@ window.App.Creator = {
                     row.querySelector('.choice-frame')?.prepend(face);
                 });
                 this.paintOx(choicesDiv);
+            } else if (two) {
+                const c = (data && data.c) || [];
+                if (c.length) c.forEach((txt, i) => this.addChoiceInput(choicesDiv, i, txt, false, String(data.correct || '')[i]));
+                else for (let i = 0; i < 5; i++) this.addChoiceInput(choicesDiv, i);
             } else if (data && data.c && data.c.length > 0) {
                 if (data.multi) this.choiceSubtype = 'multi';
                 else this.choiceSubtype = 'single';
@@ -662,10 +678,11 @@ window.App.Creator = {
             }
 
             // ＋選択肢を追加 はタブの外（プレビュー直下）、シャッフルは その他 タブ
-            if (!this.oxMode) outsideButton('choice-add-btn', '＋ 選択肢を追加', () => this.addChoiceInput(choicesDiv));
+            if (!this.oxMode) outsideButton('choice-add-btn', two ? '＋ 言葉を追加' : '＋ 選択肢を追加', () => this.addChoiceInput(choicesDiv));
             // 「次の問題も同じ選択肢」は、追加した時に聞く（_askSameChoices）
             // 〇×は2つだけで並びを混ぜる意味がないので、シャッフルは出さない（保存時は混ぜない）
-            if (optionsExtra && this.oxMode) optionsExtra.innerHTML = '';
+            // 流れる2択は書いた順に流すので、これも出さない
+            if (optionsExtra && (this.oxMode || two)) optionsExtra.innerHTML = '';
             else if (optionsExtra) {
                 optionsExtra.innerHTML = `
                     <div style="margin-bottom:14px;">
@@ -1605,6 +1622,31 @@ window.App.Creator = {
             if (f) { f.style.background = 'transparent'; f.style.border = 'none'; f.style.padding = '0'; }
         });
     },
+    // 流れる2択を書いている所か
+    twoOn: function () {
+        const conf = window.App.Data.currentConfig || {};
+        return !!conf.slideshow && conf.slideKind === 'two' && this.currentType === 'choice_single';
+    },
+    // 言葉の行の左右の切り替えに、今のグループの名前を出す
+    paintTwo: function () {
+        const names = [0, 1].map(i => (document.getElementById(`two-side-${i}`)?.value || '').trim() || ['左', '右'][i]);
+        document.querySelectorAll('#creator-choices-list .choice-row').forEach(row => row.querySelectorAll('.two-pick button').forEach((b, i) => {
+            const on = row.dataset.side === String(i);
+            b.textContent = names[i];
+            b.classList.toggle('on', on);
+            b.setAttribute('aria-checked', String(on));
+        }));
+    },
+    // 書いた2つのグループと言葉（追加・保存とプレビューで同じ物を読む）
+    readTwo: function () {
+        const c = [];
+        let correct = '';
+        document.querySelectorAll('#creator-choices-list .choice-row').forEach(row => {
+            const val = (row.querySelector('.choice-text-input')?.value || '').trim();
+            if (val) { c.push(val); correct += row.dataset.side || '_'; }
+        });
+        return { sides: [0, 1].map(i => (document.getElementById(`two-side-${i}`)?.value || '').trim()), c, correct, correctIndex: null, mode: 'single', multi: false, multiCorrect: null, ox: null, shuffle: false };
+    },
     rowBackground: function (checked) {
         const c = this.plainEditing() ? '' : (window.App.Data.currentDesign || {}).cBgColor;
         const rgb = this.choiceSubtype === 'multi' ? '220, 38, 38' : '201, 162, 74'; // ダウトは赤
@@ -1618,7 +1660,8 @@ window.App.Creator = {
     },
 
     // --- Choice Input: viewer .choice-item style (full-width horizontal row) ---
-    addChoiceInput: function (parent, index, text = "", checked = false) {
+    //   side … 流れる2択の言葉の振り分け（'0' 左・'1' 右）
+    addChoiceInput: function (parent, index, text = "", checked = false, side = '') {
         const limit = (this.choiceSubtype === 'multi') ? 36 : 20;
         if (parent.children.length >= limit) { window.App.Dialog.alert(`選択肢の上限は${limit}個までです`); return; }
 
@@ -1723,13 +1766,27 @@ window.App.Creator = {
         delBtn.onclick = (e) => { e.stopPropagation(); row.remove(); this.updateLabels(parent); this.updateRowSizes(parent); };
 
         frame.appendChild(inp);
-        frame.appendChild(chk);
-        if (!this.oxMode) frame.appendChild(markBox);
+        const two = this.twoOn();
+        if (two) {
+            // 流れる2択: 正解の印の代わりに、左右のどちらか
+            row.dataset.side = side === '0' || side === '1' ? side : '';
+            const seg = document.createElement('div');
+            seg.className = 'two-pick';
+            seg.setAttribute('role', 'radiogroup');
+            seg.innerHTML = [0, 1].map(i => `<button type="button" role="radio" class="fl-${window.App.Flow.KEYS[i]}" data-side="${i}"></button>`).join('');
+            seg.querySelectorAll('button').forEach(b => { b.onclick = (e) => { e.stopPropagation(); row.dataset.side = b.dataset.side; this.paintTwo(); seg.dispatchEvent(new Event('change', { bubbles: true })); }; });
+            frame.appendChild(seg);
+            row.onclick = null;
+        } else {
+            frame.appendChild(chk);
+            if (!this.oxMode) frame.appendChild(markBox);
+        }
         frame.appendChild(delBtn);
         row.appendChild(labelSpan);
         row.appendChild(frame);
 
         parent.appendChild(row);
+        if (two) this.paintTwo();
         this.updateLabels(parent);
         this.updateRowSizes(parent);
         this.applyDesignToPreview();
@@ -2344,7 +2401,8 @@ window.App.Creator = {
             newQ.title = (this.titleEnabled && title) ? title : null;
         }
 
-        if (normalizedType === 'choice') {
+        if (normalizedType === 'choice' && this.twoOn()) Object.assign(newQ, this.readTwo());
+        else if (normalizedType === 'choice') {
             const rows = document.querySelectorAll('.choice-row');
             const opts = [], corr = [];
             rows.forEach((row, i) => {
@@ -2480,7 +2538,8 @@ window.App.Creator = {
         // タイトル欄のオン/オフは描き直しても保つ（値は入力欄にそのまま残る）
         const data = { q: qText, type, _titleEnabled: !!this.titleEnabled, ox: !!this.oxMode };
 
-        if (type === 'choice') {
+        if (type === 'choice' && this.twoOn()) Object.assign(data, this.readTwo());
+        else if (type === 'choice') {
             const opts = [], corr = [];
             document.querySelectorAll('.choice-row').forEach((row, i) => {
                 const val = ((row.querySelector('.choice-text-input') || {}).value || '').trim();
@@ -2673,7 +2732,7 @@ window.App.Creator = {
         const setKey = (window.App.State.editingSetId || 'new') + '|' + (this.editingTitle || '');
         this._sameAsked = this._sameAsked || {};
         if (this._sameAsked[setKey]) return;
-        if (!q || q.type !== 'choice' || q.ox || q.multi || !Array.isArray(q.c)) return;
+        if (!q || q.type !== 'choice' || q.ox || q.multi || q.sides || !Array.isArray(q.c)) return;
         const texts = q.c.map(t => String(t || '').trim());
         if (texts.filter(Boolean).length < 2) return;
         this._sameAsked[setKey] = true;
@@ -2765,6 +2824,7 @@ window.App.Creator = {
     // _bulkSpecs key + the exact `type` string new questions should get.
     _bulkTarget: function () {
         const t = this.currentType || '';
+        if (this.twoOn()) return null; // 流れる2択は、左右の振り分けを1行に書けない
         if (t.startsWith('choice')) return { specKey: 'choice', type: 'choice' };
         if (t === 'sort') return { specKey: 'sort', type: 'sort' };
         if (t.startsWith('multi') || t.startsWith('ranking')) return { specKey: 'multi', type: t };

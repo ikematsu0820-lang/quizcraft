@@ -1269,13 +1269,13 @@ window.App.Viewer = {
             stage.appendChild(box);
         }
         const players = Object.values(this._players || {}).filter(p => p && p.isAlive !== false);
-        const answered = players.filter(p => p.lastAnswer !== null && p.lastAnswer !== undefined);
+        const RE = window.App.RuleEngine, lq = (this.questions || [])[st.qIndex];
+        const answered = players.filter(p => RE.answered(this.config, lq, p.lastAnswer, st.step === 'closed'));
         box.className = `live-${mode}`;
         if (mode === 'count') {
             box.innerHTML = `<div class="live-count"><span class="live-count-n">${answered.length}</span><span class="live-count-d"> / ${players.length}人 解答</span></div>`;
             return;
         }
-        const RE = window.App.RuleEngine;
         const rows = answered.map(p => ({ name: p.name || '---', ms: RE ? RE.answerElapsedMs(p, st.answerOpenAt) : null }))
             .sort((a, b) => (a.ms === null ? Infinity : a.ms) - (b.ms === null ? Infinity : b.ms))
             .slice(0, 8);

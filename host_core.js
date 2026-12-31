@@ -47,6 +47,11 @@ window.App.QuizCheck = {
             const panels = arr(q.panels).filter(p => !(p && p.blank)).filter(p => !(q.panelStyle === 'board' && p && !String(p.pq || '').trim() && !String(p.answer || '').trim()));
             if (panels.length < 1) miss.push('パネル');
             if (panels.some(p => p && !String(p.answer || '').trim())) miss.push('答え（未入力のパネルあり）');
+        } else if (q.sides) {
+            // 流れる2択 — 2つのグループの名前と、どちらかに分けた言葉
+            if (arr(q.sides).filter(s => String(s || '').trim()).length < 2) miss.push('グループの名前');
+            if (c.length < 1) miss.push('言葉');
+            else if (!/^[01]+$/.test(q.correct || '') || q.correct.length !== c.length) miss.push('左右の振り分け');
         } else if (t === 'choice') {
             if (c.length < 2) miss.push('選択肢（2つ以上）');
             if (correct.length === 0) miss.push(q.multi ? 'ドボンのカード' : '正解');
@@ -105,7 +110,7 @@ window.App.PrefixOf = function (q) {
 // 作る画面での記号の種類（いまの形式とデザインから）
 window.App.CreatorPrefix = function () {
     const C = window.App.Creator;
-    if (C && C.choiceSubtype === 'multi' && String(C.currentType || '').startsWith('choice')) return 'number';
+    if (C && ((C.choiceSubtype === 'multi' && String(C.currentType || '').startsWith('choice')) || C.twoOn())) return 'number'; // 流れる2択の言葉も数字
     return (window.App.Data.currentDesign || {}).cPrefixType;
 };
 // 選択肢の記号 — 〇✕の問題は記号（A/B）ではなく〇・✕そのもの（2026-12-19 持ち主の通し試し）
@@ -556,6 +561,7 @@ window.App.bindEvents = function () {
                 rank_hb: () => RP.start('hb'),
                 slideshow: () => PS.startSlideshow(),
                 slide_flow: () => PS.startSlideshow('pick'),
+                slide_two: () => PS.startSlideshow('two'),
             }[type];
             if (direct) { direct(); return; }
             // 数字予想は「一斉に近い数（ニアピン）」だけ（順番に引くはカードへ移した）
@@ -1070,6 +1076,7 @@ window.App.Dashboard = {
             : (setData.questions ? Object.values(setData.questions) : []);
         const getQCategory = (qs) => {
             if (!qs || qs.length === 0) return 'unknown';
+            if (qs[0].sides) return 'two'; // 流れる2択（択一とは問題を混ぜられない）
             const t = qs[0].type;
             if (['free_oral', 'free_written', 'letter_select'].includes(t)) return 'free';
             if (t === 'choice') return 'choice';
@@ -1175,6 +1182,7 @@ window.App.Dashboard = {
         const getQCategory = (item) => {
             if (item.typeCat) return item.typeCat;
             if (!item.questions || item.questions.length === 0) return 'unknown';
+            if (item.questions[0].sides) return 'two';
             const t = item.questions[0].type;
             if (['free_oral', 'free_written', 'letter_select'].includes(t)) return 'free';
             if (t === 'choice') return 'choice';

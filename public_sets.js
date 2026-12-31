@@ -39,13 +39,13 @@ App.PublicSets = {
     // 公開できる形式か（セットの画面に「公開する」を出すか）— 択一・並べ替えで、司会者なしで遊べる物。順位予想（q.rp）は出さない（2026-12-24 確認 8）
     kindOk: function (data) {
         const qs = Array.isArray(data && data.questions) ? data.questions : Object.values((data && data.questions) || {});
-        return qs.length > 0 && qs.every(q => q && ['choice', 'sort'].includes(q.type) && !q.rp) && this.canAuto(data);
+        return qs.length > 0 && qs.every(q => q && ['choice', 'sort'].includes(q.type) && !q.rp && !q.sides) && this.canAuto(data);
     },
     // 公開できるか — できない時は理由の文を返す（できる時は ''）
     publishBlock: function (data) {
         const qs = Array.isArray(data && data.questions) ? data.questions : Object.values((data && data.questions) || {});
         if (!qs.length) return '問題が1つもないセットは公開できません';
-        if (!qs.every(q => q && ['choice', 'sort'].includes(q.type)) || !this.canAuto(data)) return '公開できるのは択一・並べ替えのセットです';
+        if (!qs.every(q => q && ['choice', 'sort'].includes(q.type) && !q.sides) || !this.canAuto(data)) return '公開できるのは択一・並べ替えのセットです';
         if (this.hasImages(data)) return '画像の入ったセットは、今は公開できません';
         const bad = window.App.QuizCheck ? window.App.QuizCheck.incompleteIn(qs).length : 0;
         if (bad) return `未完成の問題が${bad}問あるため公開できません`;

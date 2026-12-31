@@ -18,6 +18,7 @@ App.ItemGrid = {
     kind: function (C) {
         if (document.getElementById('cg-wrap') || document.getElementById('pb-list') || document.getElementById('pbq-board')) return null;
         const t = (C && C.currentType) || '';
+        if (C && C.twoOn()) return null; // 流れる2択の言葉は並べずに1つずつ流す
         if (/^choice/.test(t)) return { row: '.choice-row', inp: '.choice-text-input', no: (r, k) => (r.querySelector('.choice-label-text')?.textContent || '').trim() || String(k + 1) };
         if (t === 'sort') return { row: '.sort-row', inp: '.row-input', no: (r, k) => String.fromCharCode(65 + k) }; // 下の一覧・浮いた表の盤と同じ A〜D（2026-12-29）
         return null;

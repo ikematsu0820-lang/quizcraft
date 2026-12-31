@@ -377,7 +377,7 @@ App.RuleEngine = {
             conf.gameType = 'score';
             // 流れる2択かは、入っている問題（q.sides）が決める。問題が無い間は選んだ形
             const sq = (questions || [])[0];
-            if (sq && sq.type === 'choice') conf.slideKind = sq.sides ? 'two' : 'pick';
+            if (sq && sq.type === 'choice' && Array.isArray(sq.c)) conf.slideKind = sq.sides ? 'two' : 'pick';
             const sk = this.slideKind(conf, ctx.firstType);
             conf.slideKind = sk; // 択一は流れる4択と流れる2択だけ（ふつうの択一のタブはやめた）
             if (sk === 'relay') {
@@ -702,6 +702,7 @@ App.RuleEngine = {
         return (conf || {}).slideKind === 'two' ? 'two' : 'pick';
     },
     FLOW_SEC: { pick: 3, two: 5 },
+    FLOW_LEAD: 3, // 新しく作るセットの、問題を読む時間
     flowSec: function (conf) { return Math.max(1, parseFloat((conf || {}).flowSec) || this.FLOW_SEC[(conf || {}).slideKind] || 3); },
     // 流れ始めるまでの、問題を読む時間（秒。前に作ったセットは無し）
     flowLead: function (conf) { return Math.max(0, parseFloat((conf || {}).flowLead) || 0); },

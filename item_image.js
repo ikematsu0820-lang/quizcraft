@@ -35,7 +35,7 @@ App.ItemImage = {
         const C = window.App.Creator;
         const k = this.kind(C && C.currentType);
         if (!k) return false;
-        if (k === 'choice' && C.oxMode) return false;
+        if (k === 'choice' && (C.oxMode || C.twoOn())) return false; // 流れる2択は言葉だけ
         const PB = window.App.PanelBoard;
         if (k === 'multi' && PB && PB.active) return false;
         return true;

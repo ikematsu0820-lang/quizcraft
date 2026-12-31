@@ -417,7 +417,9 @@ App.Trial = {
                 this._botTimers.push(setTimeout(() => this.botBuzz(b), wait));
             } else if (mode === 'normal') {
                 this._done[key] = true;
-                const wait = 1500 + Math.random() * 4000 + i * 500;
+                // 流れる2択は、最後の言葉が出てから（先に全部分けると、流れ終わる前に締め切られる）
+                const two = q && q.sides && window.App.Scenes.flowTimer(q, conf);
+                const wait = two ? two.totalMs - two.flow.ms * 0.7 : 1500 + Math.random() * 4000 + i * 500;
                 this._botTimers.push(setTimeout(() => this.botAnswer(b, q), wait));
             }
             // 順番・指名は司会者が判定するだけなので、仮の参加者は何もしない
@@ -444,7 +446,10 @@ App.Trial = {
         const right = typeof window.__botRight === 'boolean' ? window.__botRight : Math.random() < 0.5; // 試験では正誤を決められる
         const t = String(q.type || '');
         let ans = null;
-        if (t === 'choice' && Array.isArray(q.c)) {
+        if (q.sides) { // 流れる2択: 外す人は1つだけ反対に
+            const at = Math.floor(Math.random() * q.c.length);
+            ans = [...String(q.correct || '')].map((x, i) => (right || i !== at ? x : x === '0' ? '1' : '0')).join('');
+        } else if (t === 'choice' && Array.isArray(q.c)) {
             const corr = (Array.isArray(q.correct) ? q.correct : [q.correct]).map(Number).filter(n => !isNaN(n));
             const n = q.c.length;
             if (q.multiCorrect) ans = right ? corr : [Math.floor(Math.random() * n)];
