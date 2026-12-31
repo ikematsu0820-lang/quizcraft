@@ -77,9 +77,12 @@ App.MonitorStage = {
         // 判定と点の決まりは本番と同じ物（順位予想は rank_pick.js、ほかは rule_engine.js）
         const R = App.RankPick, RE = App.RuleEngine, rp = !!(q && q.rp && R);
         let payout = null;
+        // 数字予想は、見本の答えを本番と同じ決まりで並べて、勝ちと順位を決める（前は1・3人目が勝ちと決めていて、「近い順」で3位の点が見本に出なかった 2027-01-01）
+        const near = !rp && RE.isNear(conf, q), nl = near ? rows.map((r, i) => ({ id: i, lastAnswer: r.p.lastAnswer })) : [], nr = near ? RE.nearRanks(conf, q, nl) : null;
+        if (near) { const w = RE.nearWinIds(conf, q, nl).map(String); rows.forEach((r, i) => { r.win = w.includes(String(i)); }); }
         if (rp) { const l = rows.map(({ p }) => ({ p, r: R.score(conf, q, p.lastAnswer, null, p.rpBet) })); payout = R.settle(conf, q, l); l.forEach((x, i) => { rows[i].pts = x.r.pts; rows[i].win = x.r.win; }); }
         else if (App.Scenes.isPanel(q)) { const PB = App.PanelBoard, pb = PB.newGame(q, conf); rows.filter(x => x.win).forEach(x => { x.pts = PB.ptsOf(pb, App.Scenes.panelAt(pb), conf, q, { streak: 1 }); }); }
-        else rows.filter(x => x.win).forEach((x, i) => { x.pts = RE.correctPoints(conf, q, { rank: i, ms: x.ms, streak: 1, bet: App.Scenes.betting(conf, [q]) ? 1 : 0, pos: 0, hint: (q.c || []).length, nearRank: i, nearDiff: 0, exact: true }); });
+        else rows.filter(x => x.win).forEach((x, i) => { x.pts = RE.correctPoints(conf, q, { rank: i, ms: x.ms, streak: 1, bet: App.Scenes.betting(conf, [q]) ? 1 : 0, pos: 0, hint: (q.c || []).length, ...(near ? { nearRank: nr[rows.indexOf(x)], nearDiff: RE.nearDiff(q, x.p.lastAnswer), exact: RE.nearDiff(q, x.p.lastAnswer) === 0 } : {}) }); });
         // 合った数だけの点（並べ替え・流れる2択）
         if (!rp && !App.Scenes.isPanel(q)) rows.filter(x => !x.win).forEach(x => { const r = RE.partialOf(conf, [q], q, x.p.lastAnswer); if (r.pts > 0) { x.pts = r.pts; x.p.partialHits = r.hits; } else if (RE.mostOn(conf, q)) x.p.partialHits = RE.mostHits(q, x.p.lastAnswer) || null; });
         const solo = conf.mode === 'solo';

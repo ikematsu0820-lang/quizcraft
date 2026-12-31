@@ -2443,6 +2443,8 @@ function renderResultScreen(p) {
     const betChip = betHead ? `<span class="pl-chip">${betHead}</span>` : '';
     // 自分の答えが正解そのものか。数字予想は、一番近くて勝った人の数も正解とは違う（前は差76でも正解の数に自分の印が付き、ぴったり当てたように見えた 2027-01-01 持ち主）
     const nearOff = isNearQ && nearD !== null && nearD > 0;
+    // 正解と自分の答えを別の行にするか — 数字予想のほか、正解の数で競って勝った人も、全部は当てていないことがある
+    const mineOff = nearOff || (plMost() && REn.mostHits(currentQuestion, p.lastAnswer) < currentQuestion.correct.length);
     if (p.lastResult === 'win' && !nearOff) {
         judgeHtml = `${PL.stamp('good')}${badge('badge-correct', isDobR ? 'セーフ' : nearD === 0 ? 'ピタリ！' : isBetQ ? '的中' : '正解')}${PL.gain(p)}${betChip}`;
     } else if (isNearQ && nearD !== null) {
@@ -2474,6 +2476,9 @@ function renderResultScreen(p) {
         judgeHtml = `${badge('badge-wrong', '未解答')}${PL.loss()}`;
     } else if (p.lastResult === 'lose') {
         judgeHtml = `${PL.stamp(isDobR ? 'bomb' : 'bad')}${badge('badge-wrong', isDobR ? 'ドボン' : isBetQ ? 'ハズレ' : '不正解')}${dobWho}${PL.loss()}${betChip}`;
+    } else if (localStatus && localStatus.gaveTo && localStatus.gaveTo.n === p.name && Number(localStatus.gaveTo.g) > 0 && roomConfig.playerScoreView !== 'none') {
+        // 早押し「誤答◯回で相手に点」で点が入った人（正解ではないので〇は付けない）
+        judgeHtml = `<div class="pl-gain"><b>+${Number(localStatus.gaveTo.g)}</b><span>点</span></div>`;
     }
 
     const isMultiResult = currentQuestion.type && (currentQuestion.type.startsWith('multi') || currentQuestion.type.startsWith('ranking') || currentQuestion.type.startsWith('assoc'));
@@ -2486,10 +2491,10 @@ function renderResultScreen(p) {
     const sortMine = isRows && !noAns && (p.lastResult === 'lose' || p.lastResult === 'win');
     const correctHtml = isList
         ? `<div class="pl-ans-list">${sortMine ? myAnsText : correctText}</div>`
-        : PL.chip(correctText, isDobR ? 'bomb' : p.lastResult === 'win' && !noAns && !nearOff ? 'okmine' : 'ok');
+        : PL.chip(correctText, isDobR ? 'bomb' : p.lastResult === 'win' && !noAns && !mineOff ? 'okmine' : 'ok');
     // カードで引いたのがドボンの札なら、ドボンの札の行だけ（前は同じ「4 浜松市」が2行並んだ 2026-12-22 夜）
     const mineIsTrap = isDobR && !noAns && (Array.isArray(currentQuestion.correct) ? currentQuestion.correct : [currentQuestion.correct]).map(Number).includes(Number(p.lastAnswer));
-    const mineHtml = hideMyAns || isList || mineIsTrap || (p.lastResult === 'win' && !nearOff) ? '' : PL.chip(myAnsText, p.lastResult === 'lose' && !partial && !isNearQ ? 'minebad' : 'mine');
+    const mineHtml = hideMyAns || isList || mineIsTrap || (p.lastResult === 'win' && !mineOff) ? '' : PL.chip(myAnsText, p.lastResult === 'lose' && !partial && !isNearQ ? 'minebad' : 'mine');
     // 横向きでも〇✕・正解・自分の答えが一度に見えるよう、判定を左、答えを右に
     ansBox.innerHTML = `
         <div class="result-wrap${judgeHtml ? '' : ' no-judge'}">
