@@ -49,9 +49,9 @@ const ORDER = { lossBy: 'rank', lossRankPts: [10], lossRankOther: 0, wrongDeduct
     await p.close(); return r;
   };
   // 早押し: seq = 押した順の [正解か]。order は司会者が判定する順（一覧の時）
-  const buzz = async (conf, seq, order) => {
+  const buzz = async (conf, seq, order, full) => {
     const p = await open('free_written', Object.assign({ mode: 'buzz', scoreType: 'uniform', uniformPts: 10, buzzWrongAction: 'next' }, conf));
-    const r = await p.evaluate(async ({ seq, order }) => {
+    const r = await p.evaluate(async ({ seq, order, full }) => {
       const S = window.App.Studio, room = window.App.State.currentRoomId, db = window.__fakeDb, wait = (t) => new Promise(r => setTimeout(r, t));
       const at = Date.now() - 5000, pl = {};
       seq.forEach((_, i) => { pl['p' + i] = { name: 'P' + i, isAlive: true, periodScore: 20, totalScore: 20, lastAnswer: 'x' + i, buzzTime: at + i * 1000 }; });
@@ -62,8 +62,10 @@ const ORDER = { lossBy: 'rank', lossRankPts: [10], lossRankOther: 0, wrongDeduct
         await wait(500);
       }
       const now = db._get(`rooms/${room}/players`);
-      return seq.map((_, i) => { const d = now['p' + i].periodScore - 20; return `${d > 0 ? '+' : ''}${d}`; }).join(' ');
-    }, { seq, order });
+      const st = db._get(`rooms/${room}/status`) || {};
+      return seq.map((_, i) => { const x = now['p' + i], d = x.periodScore - 20; return `${d > 0 ? '+' : ''}${d}${full && x.winRank ? `(${x.winRank}番目 +${x.lastGain} 計${x.totalScore - 20})` : ''}`; }).join(' ')
+        + (full ? ` | ${(st.wbWinners || []).map(x => `${x.name}+${x.gain}`).join(' ')} | ${Object.values(S._qWinners).join(' ')}` : '');
+    }, { seq, order, full });
     await p.close(); return r;
   };
   const both = [[true, 1], [true, 5]], miss = [[false, 1], [true, 5]];
@@ -90,6 +92,17 @@ const ORDER = { lossBy: 'rank', lossRankPts: [10], lossRankOther: 0, wrongDeduct
       check('早押し 一律（前のまま）', await buzz({ wrongDeduct: 10 }, [false, false, true], [0, 1, 2]), '-10 -10 +10');
       check('一覧 後ろから判定しても押した順', await buzz(Object.assign({ wbJudge: 'queue', wbAfterCorrect: 'continue' }, ORDER), [false, false, true], [2, 1, 0]), '-10 0 +10');
       check('一覧 1人目正解・2人目誤答', await buzz(Object.assign({ wbJudge: 'queue', wbAfterCorrect: 'continue' }, ORDER), [true, false], [0, 1]), '+10 0');
+    })(),
+    // 早押し手書きの一覧 ×「正解者は抜けて続ける」: 後ろから〇を付けても、点と順番は押した順（2026-12-31 持ち主「はい」）
+    (async () => {
+      const Q = { wbJudge: 'queue', wbAfterCorrect: 'continue' }, QR = Object.assign({}, RANKED, Q, { mode: 'buzz' }), all = [true, true, true];
+      const want = '+10(1番目 +10 計10) +5(2番目 +5 計5) +3(3番目 +3 計3) | P0+10 P1+5 P2+3 | P0 P1 P2';
+      check('一覧 早い人ほど高得点 後ろから', await buzz(QR, all, [2, 1, 0], true), want);
+      check('一覧 早い人ほど高得点 前から', await buzz(QR, all, [0, 1, 2], true), want);
+      check('一覧 間の人が誤答', await buzz(QR, [true, false, true], [2, 1, 0]), '+10 0 +5');
+      check('一覧 先着1人', await buzz(Object.assign({ scoreType: 'first', firstN: 1, firstPts: 10 }, Q), all, [1, 2, 0]), '+10 0 0');
+      check('一覧 一番乗り', await buzz(Object.assign({ fastBonus: 5 }, Q), all, [1, 0, 2]), '+15 +10 +10');
+      check('1人ずつは前のまま', await buzz(Object.assign({}, QR, { wbJudge: 'one' }), all, [0, 1, 2]), '+10 +5 +3');
     })(),
   ]);
   // 選べる所・選べない所（選べない形に変えたら元に戻る）

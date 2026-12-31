@@ -3863,6 +3863,35 @@ App.Studio = {
         this._wbTimers = {};
     },
 
+    // 押した順に一覧 ×「正解者は抜けて続ける」— 正解した人の点と「◯番目に正解」を、判定した順でなく押した順で（2026-12-31 持ち主「はい」）
+    //   先に押した人へ後から〇を付けたら、もう〇の付いた人の点・順番を付け直す（fix）
+    _wbPressRanks: function (pid, p, q) {
+        if (!this.wbOn('queue') || !this.wbOn('continue')) return null;
+        const RE = window.App.RuleEngine, conf = App.Data.currentConfig || {}, roomId = App.State.currentRoomId;
+        const tries = this._qTries || [];
+        const me = Object.assign({}, tries[tries.length - 1], { ok: true, name: p.name || '---', streak: (p.streak || 0) + 1, ms: RE.answerElapsedMs(p, this._answerOpenAt) });
+        const wins = tries.slice(0, -1).filter(t => t.ok).concat([me]).sort((a, b) => a.at - b.at)
+            .map((t, i) => Object.assign({}, t, { was: t.gain, wasRank: t.rank, rank: i + 1, gain: RE.correctPoints(conf, q, { rank: i, ms: t.ms, streak: t.streak }) }));
+        this._qTries = tries.filter(t => !t.ok && t !== tries[tries.length - 1]).concat(wins.map(({ was, wasRank, ...t }) => t));
+        const mine = wins.find(t => t.id === pid);
+        return {
+            gain: mine.gain, rank: mine.rank,
+            fix: () => {
+                wins.forEach(t => {
+                    if (t.id === pid || (t.was === t.gain && t.wasRank === t.rank)) return;
+                    const ref = window.db.ref(`rooms/${roomId}/players/${t.id}`), d = t.gain - t.was;
+                    ref.update({ winRank: t.rank, lastGain: t.gain });
+                    if (d) ['periodScore', 'totalScore'].forEach(k => ref.child(k).transaction(v => (Number(v) || 0) + d));
+                    if (this._qGains) this._qGains[t.name] = t.gain;
+                });
+                // 結果発表・モニターの抜けた順も、押した順に並べる
+                this._qWinners = Object.fromEntries(wins.map(t => [t.id, t.name]));
+                this._wbWinners = wins.map(t => ({ id: t.id, name: t.name, gain: t.gain }));
+                window.db.ref(`rooms/${roomId}/status`).update({ wbWinners: this._wbWinners });
+            },
+        };
+    },
+
     // 押した順に並べた答えを、解答ボードで1つずつ判定する
     judgeWrittenQueue: function (playerId, isCorrect) {
         const roomId = App.State.currentRoomId;
@@ -3875,13 +3904,15 @@ App.Studio = {
             if (!p || p.lastResult) return;
             if (isCorrect) {
                 this._noteTry(playerId, p);
-                const gain = this._correctPts(p, q);
-                const winRank = Object.keys(this._qWinners || {}).length + 1;
+                const again = this._wbPressRanks(playerId, p, q); // 抜けて続ける時は、判定した順でなく押した順の点・順番
+                const gain = again ? again.gain : this._correctPts(p, q);
+                const winRank = again ? again.rank : Object.keys(this._qWinners || {}).length + 1;
                 snap.ref.update({ periodScore: (p.periodScore || 0) + gain, totalScore: (p.totalScore || 0) + gain, lastResult: 'win', winRank, lastGain: gain, ...this._resultFields(p, true) });
                 this.recordWinner(playerId, p.name, gain);
                 this.sendJudgeCue(true, p.name);
                 this.wbClearTimer(playerId);
                 if (this.wbOn('continue')) this.wbNoteWin(playerId, p.name, gain);
+                if (again) again.fix();
                 if (!this.wbOn('continue')) {
                     window.db.ref(`rooms/${roomId}/status`).update({ isBuzzActive: false });
                     this.setStep(this.stepAfterCorrect());
