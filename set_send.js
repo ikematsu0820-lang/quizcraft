@@ -74,7 +74,6 @@ App.SetSend = {
             btn.classList.toggle('hidden', !ok || !qs.length || !!(S && S.pageOpen));
             btn.textContent = this.pickWord(this.picking);
         }
-        scr.querySelector('.cs-barmerge')?.classList.toggle('hidden', !(this.M() && this.M().canMerge()));
         const n = this.pickedNow().length;
         scr.classList.toggle('cs-picking', this.picking);
         scr.classList.toggle('cs-pick0', this.picking && !n);
@@ -105,7 +104,6 @@ App.SetSend = {
             btn.classList.toggle('hidden', !ok || !qs.length);
             btn.textContent = this.pickWord(this.picking);
         }
-        document.getElementById('sm-pc-btn')?.classList.toggle('hidden', !(this.M() && this.M().canMerge()));
         const n = this.pickedNow().length;
         left.classList.toggle('cp-picking', this.picking);
         const send = document.getElementById('cp-send');

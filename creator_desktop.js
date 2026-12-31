@@ -287,7 +287,7 @@ App.CreatorDesktop = {
 
     openBulk: function () {
         const C = this.C();
-        if (C._bulkTarget && !C._bulkTarget()) { window.App.Ui.showToast('この形式ではまとめ作成は使えません'); return; }
+        if (!C.listTools().bulk) { window.App.Ui.showToast('この形式ではまとめ作成は使えません'); return; }
         if (!this.isDesktop() && C.activeInlinePanel !== 'edit') C.toggleInlinePanel('edit');
         document.getElementById('creator-edit-subtab-bulk-btn')?.click();
         setTimeout(() => document.getElementById('creator-bulk-input')?.focus(), 50);
@@ -319,7 +319,7 @@ App.CreatorDesktop = {
         // ジャンル×点は1セット1盤面 — 盤面ができたら足すボタンは出さない（スマホと同じ creator_mobile.js）
         const PBn = window.App.PanelBoard, one = !!PBn && qs.some(q => PBn.isBoard(q));
         document.getElementById('cp-new-btn')?.classList.toggle('hidden', C.editingIndex === null || one);
-        document.getElementById('cp-bulk-btn')?.classList.toggle('hidden', one || this.C().twoOn() || !!(PBn && (PBn.board || PBn.noBulk()))); // 流れる2択は、左右の振り分けを1行に書けない
+        C.paintListTools(); // まとめ作成・他セットから追加
         const warn = document.getElementById('cp-warn');
         if (warn) {
             warn.classList.toggle('hidden', !bad);

@@ -26,6 +26,8 @@ const [PW, PH] = (process.env.PHONE || '390x844').split('x').map(Number);
     const p = await ctx.newPage();
     p.on('pageerror', e => console.log('ERR', name, e.message));
     await p.goto(APP); await sleep(800);
+    // 文字だけの問題は、まとめ作成に貼った文字として読む
+    questions = await p.evaluate(qs => qs.map(q => typeof q === 'string' ? { type: 'choice', ...App.Flow.twoRead(q.split('\n')) } : q), questions);
     const id = 'TEST-T1234';
     await p.evaluate(([id, conf, questions]) => {
       window.__trialStore = window.LocalDb.createStore();
@@ -127,7 +129,7 @@ const [PW, PH] = (process.env.PHONE || '390x844').split('x').map(Number);
       [{ 霞ヶ浦: 'スルー', 琵琶湖: 'これ' }, { 霞ヶ浦: 'スルー' }, { 琵琶湖: ['スルー', 'これ'] }],
     ]),
     play('2択', { ...base, slideKind: 'two', flowSec: 1.5, flowLead: 2, uniformPts: 5, flowAllBonus: 25 }, [
-      { type: 'choice', q: T, sides: ['湖', '国'], c: Object.keys(all), correct: '01010', correctIndex: null, shuffle: false },
+      [T, '湖／国', ...Object.entries(all).map(([w, g]) => `${w}：${g}`)].join('\n'),
     ], [
       // 赤: 全部合う、青: 1つ変えて合い・1つ間違い、緑: 2つ押さない
       [all, { ...all, カナダ: ['湖', '国'], 霞ヶ浦: '国' }, { 琵琶湖: '湖', カナダ: '国', 中国: '国' }],
