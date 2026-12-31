@@ -405,7 +405,7 @@ button.fp-now { cursor: pointer; }
 /* スマホで問題を直す時は、上の行に ＋・上へ・下へ が並ぶ。押せない名前は出さず、押せる名前（予想）は下の行に */
 #cm-edit-head:has(.cm-mv:not(.hidden)) { flex-wrap: wrap; }
 #cm-edit-head:has(.cm-mv:not(.hidden)) .cm-head-no, .cs-ehead:has(.cs-mv:not(.hidden)) .cs-eno { flex: 1; }
-#creator-view :is(#cm-edit-head, .cs-ehead):has(.cm-mv:not(.hidden), .cs-mv:not(.hidden)) span.fp-now { display: none; }
+#creator-view #cm-edit-head:has(.cm-mv:not(.hidden)) span.fp-now, #creator-view .cs-ehead:has(.cs-mv:not(.hidden)) span.fp-now { display: none; }
 #creator-view #cm-edit-head:has(.cm-mv:not(.hidden)) button.fp-now { order: 1; flex: 0 0 auto; margin: 0 40% 0 0; }
 #cp-center-head .fp-now { align-self: flex-end; min-height: 36px; margin: 0 0 -8px 8px; padding: 0 6px 0 8px; border-radius: 8px; }
 @media (hover: hover) { #cp-center-head button.fp-now:hover { background: var(--qc-hover); } }
@@ -431,8 +431,8 @@ button.fp-now { cursor: pointer; }
 .pb-pic-sum u { color: var(--pv-ink); font: 400 var(--fs-xs)/1 var(--cs-disp, inherit); }
 .pb-pic-sum u::after { content: none; }
 /* 予想: 上から順の行＝競馬、円い盤＝ルーレット、金と白の印＝ヒット＆ブロー。スライドショー: 大きな1枚＝一問一答、流れる札＝流れる4択 */
-.pb-pic:is(.pb-pic-bet, .pb-pic-free, .pb-pic-flow) s { grid-template-columns: 1fr; }
-.pb-pic:is(.pb-pic-bet, .pb-pic-free, .pb-pic-flow) u::after { width: 48%; }
+.pb-pic-bet s, .pb-pic-free s, .pb-pic-flow s { grid-template-columns: 1fr; }
+.pb-pic-bet u::after, .pb-pic-free u::after, .pb-pic-flow u::after { width: 48%; }
 .pb-pic-bet u:first-child::after { width: 66%; background: var(--qc-accent); }
 .pb-pic-bet u:last-child::after { width: 30%; }
 .pb-pic-rl { align-items: center; justify-content: center; }
@@ -442,7 +442,7 @@ button.fp-now { cursor: pointer; }
 .pb-pic-hb u { height: 14px; border-radius: 50%; }
 .pb-pic-hb u::after { content: none; }
 .pb-pic-hb .h { background: var(--qc-accent); }
-.pb-pic:is(.pb-pic-hb, .pb-pic-flow) :is(.b, .o) { background: var(--pv-ink); }
+.pb-pic-hb .b, .pb-pic-flow .o { background: var(--pv-ink); }
 .pb-pic-flow .o::after { background: var(--pv-cell); }
 /* 1対1 で表が見出しでない時は、見出しの欄を出さない（書いた字は持っておく） */
 #creator-view.pb-nohead .pb-label, #creator-view.pb-nohead .pb-label + .pb-fimg, #creator-view.pb-nohead .pb-tag-front { display: none; }
