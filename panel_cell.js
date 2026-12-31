@@ -91,11 +91,6 @@ App.PanelCell = {
         document.getElementById('pc-ov')?.remove(); // しまっている途中の前の画面
         const PB = this.PB(), S = window.App.CreatorScript, sec = row.matches('.pbq-genre') ? row : null;
         const K = this._K = sec ? this.KIND.genre : this.kindOf(row);
-        if (K === this.KIND.panel) {
-            // 縦×横の盤は、行がまだ無いマスの分も足しておく（空の行は保存しない — panel_board.js readPanels）
-            const cells = document.querySelectorAll('#creator-view .pbg-num .pbg-cell[data-k]').length;
-            while (this.rows().length < cells) PB.addRow(this.list(), { label: '', answer: '', pts: '' });
-        }
         this._i = Math.max(0, this.rows().indexOf(sec ? sec.querySelector('.pbq-item') : row));
         this._h = sec ? { t: 'g', i: this.secs().indexOf(sec) } : null;
         // 前に書いていた面のまま（印を付ける面・形やマスの表を替えた後は、最初の面から）
@@ -238,7 +233,7 @@ App.PanelCell = {
         num.hidden = !f.num;
         num.textContent = f.num ? el.value || (f.name || '点') : '';
         num.classList.toggle('ph', !!f.num && !el.value);
-        ov.querySelector('.pc-add').hidden = K !== this.KIND.panel || !this.PB().boardSize().auto;
+        ov.querySelector('.pc-add').hidden = K !== this.KIND.panel || !!(this.PB()._shape && this.PB()._shape.set);
     },
     // マスの高さ: 見えている高さに全部の行が入るように（低くしすぎない — 入らない時は送る）
     layout: function () {
