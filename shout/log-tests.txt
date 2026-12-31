@@ -1,0 +1,76 @@
+== panel_size
+pb-phone before 10cells cols=5 10マス
+pb-phone after 10cells cols=2 10マス 10 panels / 5x2
+pb-pc before 10cells cols=5 10マス
+pb-pc after 10cells cols=2 10マス 10 panels / 5x2
+== panel_say
+作る: 多答 保存=true はさみ=なし 盤=2x5 戻す=なし | 伏せ ,,西 | 司会 ✕だけ=true | 〇 東京 枚=1 | ✕ 印=あり 点=0 | 解答者 押せる=0 答え漏れ=なし | 1つ戻る=伏せ 残り=東京 枚=1 | 全部 パネル終了
+== panel_cell
+panel cell ok
+== form_pick
+form pick ok
+== panel_holes
+マス 9 | 保存 まぐろ,_,_,_,さんま,_,_,_,いわし | {"flip":false}
+見本・お試しの問題 まぐろ,_,_,_,さんま,_,_,_,いわし
+はさみなしの保存 まぐろ,_,_,_,さんま,_,_,_,いわし
+前の形: パネル ooo______ 列 3
+モニター: 3列 3行
+== panel_flip
+裏返し: 1,2,3,0,済済済,false
+== panel_step_seg
+最初: 1対1 欄 3 | 保存 表=a 問題付き=true | 多答: 多答 欄 2 開ける=true | 戻して1対1: 鮪/「鮪」の読み方は？/まぐろ
+== panel_drag
+スマホ: ジャンル2/30/良ちゃん | 選択 1-2 | タップ 2-1
+PC: _,_,_,_,_,_,まぐろ,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_
+== panel_territory_grid
+list settings shown false
+tabs 1対1
+rowinfo pb-row pbg-sel:none:pb-list | pb-row:none:pb-list | pb-row:none:pb-list | pb-row:none:pb-list
+cells 25
+node:internal/process/promises:391
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.evaluate: TypeError: Cannot set properties of undefined (setting 'value')
+    at eval (eval at evaluate (:311:30), <anonymous>:1:124)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+    at /home/runner/work/quizcraft/quizcraft/dev/tests/panel_territory_grid.js:26:11 {
+  log: []
+}
+
+Node.js v20.20.2
+== pc_panel49
+  （1280 1対1 止まった合計 210ms）
+  （1280 1対多 止まった合計 204ms）
+  （1920 1対1 止まった合計 207ms）
+  （1920 1対多 止まった合計 206ms）
+panel49 12801: 49マス 固まらない 切れ=0 長い文=折り返す 巻き位置=同じ | 1280多: 49マス 固まらない 切れ=0 長い文=折り返す 巻き位置=同じ | 19201: 49マス 固まらない 切れ=0 長い文=折り返す 巻き位置=同じ | 1920多: 49マス 固まらない 切れ=0 長い文=折り返す 巻き位置=同じ
+== panel_paste_reopen
+replace checked: true
+after paste: 3 rows / 3 genres
+saved panels: 3 | missing: []
+reopened: 3 filled / 12 rows
+preview-check missing: []
+bulk panel: まとめ作成閉じる 盤面のまとめ作成を開く
+== panel_wrap_pc
+表=全部 問題文=全部 裏=全部 空の行=1行
+== panel_title_click
+territory 書けた=テスト つまみ=なし | board 書けた=テスト つまみ=なし
+== game_pop
+/home/runner/work/quizcraft/quizcraft/node_modules/playwright-core/lib/coreBundle.js:60788
+    throw new Error(`path: unsupported mime type "${mimeType}"`);
+          ^
+
+Error: path: unsupported mime type "null"
+    at determineScreenshotType (/home/runner/work/quizcraft/quizcraft/node_modules/playwright-core/lib/coreBundle.js:60788:11)
+    at _Page.screenshot (/home/runner/work/quizcraft/quizcraft/node_modules/playwright-core/lib/coreBundle.js:61787:23)
+    at /home/runner/work/quizcraft/quizcraft/dev/tests/game_pop.js:40:21
+
+Node.js v20.20.2
+== panel_rules
+パネルのルール: 書く画面に設定: 0 | 答え方の下: none | 写す: close,5 | ルール: 次のパネル/マスの表/取ったマス/はさみ/1列ボーナス/並べる数/誤答のパネル | 始める: close,5
+== panel_forms
+作る: 1対1 はさみ=なし 1列=なし 取ったマス=answer | 表: 1対1 保存=q | ジャンル: ジャンル×点 board=true | 開ける: 多答 保存=true はさみ=なし 1列=なし 取ったマス=answer | ルールの見出し:  | PC: 1対1 札=パネル / 1対1 | モニター ポーカー: 切れ=なし 狙い=0 | モニター ポーカー縦: 切れ=なし 狙い=0 | モニター 問題が表: 切れ=なし 狙い=0 | モニター 番号: 切れ=なし 狙い=0 | モニター 狙い: 切れ=なし 狙い=1 | モニター 動く: 切れ=なし 狙い=0 動く枠=あり | ポーカー解答者: 文章のマス=10 札=なし 文=14px 切れ=0 | ポーカー正解後: モニター  人型ロボット8月、北京で人型ロボット「ライトニング」が100mを9秒32で走った  | 狙い: 司会=5 枠=1 モニター=1 解答者=1 | 開いた: 動く枠=1 狙い=null
+== panel_write
+作る: 形=多答 答え方=口頭 手書き* 保存=multi_written/パネル | 口頭に: multi_oral | 手書き: 板=1人 書いた答え=あり マス=ok 判定後の答え=なし 次=別の人 | 何個でも: 〇の後=同じ ✕の後=同じ 時間=交代 開いた=1
