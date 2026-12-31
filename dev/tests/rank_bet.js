@@ -50,7 +50,7 @@ const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isM
       [3, 0].forEach(i => list.querySelectorAll('.sort-rank-box')[i].click());
     });
     await p.waitForTimeout(300);
-    const sec = await p.evaluate(() => window.App.RankPick.sectionText());
+    const sec = await p.evaluate(() => window.App.MakeParts.headText(window.App.Creator).join("・"));
     await p.screenshot({ path: `${OUT}/rank-bet-create-${nm}.png` });
     const q = await p.evaluate(() => window.App.Creator.getData ? (() => { const d = window.App.Creator.getData('sort'); return d ? { rp: d.rp, bets: d.bets, bet: d.bet, correct: d.correct, miss: window.App.QuizCheck.missing({ type: 'sort', q: 'x', ...d }) } : null; })() : null);
     console.log(nm, '作る:', tabs, '|', p1, '|', p2, '|', await pick(), '|', sec, '|', JSON.stringify(q));

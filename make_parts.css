@@ -98,6 +98,7 @@
 :is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) :is(.choice-correct-chk:checked ~ .choice-mark-box, .sort-rank-box:not(:empty)) { background: var(--mp-gold) !important; color: var(--qc-accent-ink) !important; }
 :is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) .cf-dobon .choice-correct-chk:checked ~ .choice-mark-box { background: #b3372f !important; color: #fff !important; }
 :is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) :is(.row-more, .cimg-btn) { flex: none; }
+#creator-view.cp-on:not(.cp-design) :is(.choice-label-text, .row-label) { cursor: default; }
 :is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) .ng-row .ng-name { flex: 1; min-width: 0; height: var(--mp-h) !important; margin: 0; padding: 0 !important; }
 :is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) .ng-row .ng-value { flex: 0 0 76px !important; width: 76px !important; height: var(--mp-h) !important; margin: 0; padding: 0 !important; text-align: right !important; }
 :is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) .ng-row :is(.ng-name, .ng-value)::-webkit-inner-spin-button { -webkit-appearance: none; }
@@ -141,6 +142,7 @@
 :is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) #cm-below-list:not([hidden]), #cs-screen .cs-ebody .cs-adds { display: flex; flex-wrap: nowrap; align-items: center; gap: 20px; min-height: var(--mp-h); margin: 0; }
 :is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) #cm-below-list > .mp-add, #cs-screen .cs-ebody .cs-adds > .mp-add { flex: none; width: auto; min-height: var(--mp-h); margin: 0; padding: 0; border: none !important; border-radius: 0; background: none !important; box-shadow: none; color: var(--mp-gold) !important; font-size: var(--fs-sm); font-weight: 400; line-height: 20px; white-space: nowrap; cursor: pointer; }
 :is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) #cm-below-list > .mp-add.mp-off { color: var(--qc-sub) !important; }
+@media (hover: hover) { #creator-view.cp-on:not(.cp-design) :is(#cm-below-list > .mp-add, .pbg-cell, .pbg-head[data-g], .choice-mark-box, .sort-rank-box):hover { filter: brightness(1.3); } #creator-view.cp-on:not(.cp-design) #cm-mode-slot .seg-ctl button:not(.on):hover { color: var(--qc-text) !important; } }
 
 /* ---- 11. 設定の行（シャッフル） ---- */
 #creator-view.cp-on:not(.cp-design) .mp-set { --qc-accent: var(--mp-gold); --qc-accent-ink: #1a1408; }

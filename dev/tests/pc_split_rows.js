@@ -37,7 +37,7 @@ const QS = {
       const ins = [...document.querySelectorAll('#creator-form-container :is(.choice-text-input, .row-input, .pb-answer)')].filter(e => e.value.trim());
       const vis = ins.filter(e => {
         let r = e.getBoundingClientRect(); if (r.height < 14 || r.width < 60) return false;
-        for (let p = e.parentElement; p && p.id !== 'creator-view'; p = p.parentElement) if (getComputedStyle(p).overflowY !== 'visible') { const q = p.getBoundingClientRect(); if (r.bottom > q.bottom + 1 + (p.scrollHeight - p.clientHeight > 1 && /auto|scroll/.test(getComputedStyle(p).overflowY) ? 1e6 : 0) || r.top < q.top - 1) return false; }
+        for (let p = e.parentElement; p && p.id !== 'creator-view'; p = p.parentElement) if (getComputedStyle(p).overflowY !== 'visible' && getComputedStyle(p).display !== 'contents') { const q = p.getBoundingClientRect(); if (r.bottom > q.bottom + 1 + (p.scrollHeight - p.clientHeight > 1 && /auto|scroll/.test(getComputedStyle(p).overflowY) ? 1e6 : 0) || r.top < q.top - 1) return false; }
         return true;
       });
       const q = document.getElementById('question-text').getBoundingClientRect();

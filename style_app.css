@@ -976,7 +976,7 @@ body.cs-on, body.cs-on #creator-view { overflow-x: clip; overflow-y: visible; }
 html:has(body.cs-on), body.cs-on { overscroll-behavior-y: none; }
 
 /* 形式の作る画面を一問一答にそろえる（スマホ・一覧の流れの形式 = #creator-view.cm-lt）
- *   ・問題文の見出しは出さない（欄の中に「問題文」）。画像と解説は「＋」から（creator_mobile.js openPlus）
+ *   ・問題文の見出しは出さない（欄の中に「問題文」）。画像は欄の右上の印、解説は下の足す行から（make_parts.js）
  *   ・〇×形式・多答の答え方は、書く欄の下の設定の行に */
 #creator-view.cm-plain.cm-edit .ng-row .ng-del { display: none; }
 .cs-tag .cs-tn { font-style: normal; margin-right: 6px; opacity: 0.6; font-size: var(--fs-xs); }

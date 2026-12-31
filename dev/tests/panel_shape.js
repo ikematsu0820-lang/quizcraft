@@ -147,7 +147,7 @@ const bad = [];
     is(m && m.c, Number(want.split('x')[1]), `${t} モニターの列`);
     if (t === '択一4') {
       await shot(p, '択一');
-      const st = (k, d) => p.evaluate(([k, d]) => { document.getElementById(`ig-${k}`).parentNode.querySelector(`[data-step="${d}"]`).click(); return ['rows', 'cols'].map(k => document.getElementById(`ig-${k}`).value).join('x') + ` ${App.Data.currentDesign.gridRows || '-'}`; }, [k, d]);
+      const st = (k, d) => p.evaluate(async ([k, d]) => { document.getElementById(`ig-${k}`).parentNode.querySelector(`[data-step="${d}"]`).click(); await new Promise(r => setTimeout(r, 200)); return ['rows', 'cols'].map(k => document.getElementById(`ig-${k}`).value).join('x') + ` ${App.Data.currentDesign.gridRows || '-'}`; }, [k, d]);
       is([await st('cols', 1), await st('cols', 1), await st('rows', -1), await st('cols', -1), await st('cols', -1), await st('cols', -1)], ['2x2 2', '2x3 2', '1x4 1', '2x3 2', '2x2 2', '4x1 -'], '択一 縦×横を変える');
     }
   }

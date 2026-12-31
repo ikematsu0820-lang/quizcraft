@@ -871,7 +871,7 @@ App.PanelBoard = {
         container.style.overflowY = 'auto';
         const board = document.createElement('div');
         board.id = 'pbq-board';
-        container.append(this.boardSize(board), board);
+        container.append(this.genreSize(board), board);
         this._gTab = 0;
         this._bSel = { g: 0, i: 0 };
         genres.forEach(g => this.addGenre(board, g));
@@ -1000,7 +1000,7 @@ App.PanelBoard = {
         return out;
     },
     // 盤の上の「縦・横」（1対1・多答と同じ部品 — 2027-01-01 持ち主。前は表の端の「＋」）。縦＝点の行、横＝ジャンル
-    boardSize: function (board) {
+    genreSize: function (board) {
         const row = document.createElement('div'), G = window.App.ItemGrid;
         row.className = 'pbg-size';
         row.innerHTML = G.sizeHtml('pbg');
