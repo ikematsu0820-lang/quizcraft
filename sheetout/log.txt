@@ -1,0 +1,38 @@
+now- KB 390 lobby-num-input no input
+now- KB 390 mon-pair no input
+now- KB 390 rename {"visH":450,"pan":324,"input":[16,720,358,46],"box":[0,655,390,189],"inputVisible":46,"boxVisible":119,"hidden":["やめる","決定"]}
+now- KB 390 select-sheet {"visH":450,"pan":0,"input":[16,268,358,46],"box":[0,206,390,638],"inputVisible":46,"boxVisible":244,"hidden":["2026年年末クイズ11","ロゴの当てっこスライドショー・8問","今年の漢字一問一答・5問"]}
+now- KB 390 paste {"visH":450,"pan":269,"input":[16,531,358,180],"box":[0,468,390,376],"inputVisible":180,"boxVisible":251,"hidden":["閉じる","追加"]}
+now- 390 rp-pick 2
+now- 390 pc-ov 出方 [[23,844,"1","shUp"],[24,844,"1","shUp"],[39,677,"1","shUp"],[56,515,"1","shUp"]] … [[606,0,"1",""]]
+now- 390 pc-ov 消えるまで 247 ms
+now- KB 375 lobby-num-input no input
+now- KB 375 mon-pair no input
+now- KB 375 rename {"visH":360,"pan":237,"input":[16,543,343,46],"box":[0,478,375,189],"inputVisible":46,"boxVisible":119,"hidden":["やめる","決定"]}
+now- KB 375 select-sheet {"visH":360,"pan":0,"input":[16,197,343,46],"box":[0,135,375,532],"inputVisible":46,"boxVisible":225,"hidden":["2025年年末クイズ3","2026年年末クイズ11","ロゴの当てっこスライドショー・8問","今年の漢字一問一答・5問"]}
+now- KB 375 paste {"visH":360,"pan":182,"input":[16,354,343,180],"box":[0,291,375,376],"inputVisible":180,"boxVisible":251,"hidden":["閉じる","追加"]}
+now- 375 rp-pick 2
+now- 375 pc-ov 出方 [[24,667,"1","shUp"],[25,667,"1","shUp"],[32,535,"1","shUp"],[49,407,"1","shUp"]] … [[615,0,"1",""]]
+now- 375 pc-ov 消えるまで 255 ms
+now- KB land lobby-num-input no input
+now- KB land mon-pair no input
+now- KB land rename {"visH":170,"pan":44,"input":[250,160,344,46],"box":[232,106,380,178],"inputVisible":46,"boxVisible":108,"hidden":["やめる","決定"]}
+now- KB land select-sheet {"visH":170,"pan":0,"input":[250,69,344,46],"box":[232,17,380,356],"inputVisible":46,"boxVisible":153,"hidden":["2025年年末クイズ3","2026年年末クイズ11","ロゴの当てっこスライドショー・8問","今年の漢字一問一答・5問"]}
+now- KB land paste {"visH":170,"pan":87,"input":[220,69,404,180],"box":[202,16,440,358],"inputVisible":162,"boxVisible":170,"hidden":["閉じる","追加"]}
+now- land ds-pick ["縁の太さ","影"]
+now- land rp-pick 1
+now- pc ds-pick ["縁の太さ","影"]
+now- pc rp-pick 5
+sheetOnly: 0（上限 0）
+popup: 0（上限 0）
+emoji: 0（上限 0）
+oldWord: 0（上限 0）
+please: 40（上限 40）
+can: 4（上限 4）
+polite: 55（上限 55）
+long: 26（上限 26）
+lineBtn: 59（上限 59）
+dashed: 12（上限 12）
+leftLine: 0（上限 0）
+grad: 64（上限 64）
+dupSel: 97（上限 97）
