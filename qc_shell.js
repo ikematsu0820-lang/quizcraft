@@ -246,7 +246,7 @@
 
     // ---------- 見出しを押すと一番上へ ----------
     //   一覧の5つの画面（.view-fixed）はページが動かないので、iPhone の「時計を押すと一番上へ」が効かない。代わりに見出しを押す（2026-12-31 持ち主「足す」）
-    //   指の端末だけ。見出しの中のボタン（‹・ログアウト・フォルダを作る）はそのまま
+    //   指の端末だけ。見出しの中のボタン（‹・ログアウト・選択）はそのまま
     //   （iPhone は押せる物でない所の click を document まで届けないので、見出しに直に付ける）
     document.querySelectorAll('.view-fixed > .view-header').forEach(head => {
         head.addEventListener('click', (e) => {

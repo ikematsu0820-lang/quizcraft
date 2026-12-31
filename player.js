@@ -1258,12 +1258,8 @@ function updateUI() {
         const score = p.periodScore || 0;
 
         // セットの題名はモニターに出るので、手元には出さない（2026-12-22 持ち主の指示）
-        let displayQNum = st.qNumLabel || "";
-
-        // フォールバック: QNumLabelがない場合はインデックスから生成
-        if (st.step === 'reveal_q_num' && !displayQNum) {
-            displayQNum = `第${window.App.RuleEngine.qNo(st.qIndex, st.qNumBase)}問`;
-        }
+        //   「つぎは 第◯問」は番号の場面だけ（前はセットを替えている間、前のセットの最後の番号「つぎは 第10問」が残った 2027-01-01）
+        const displayQNum = st.step === 'reveal_q_num' ? (st.qNumLabel || `第${window.App.RuleEngine.qNo(st.qIndex, st.qNumBase)}問`) : '';
 
         // 番組を始める前（第◯問が無い）は、ルールの絵札と入った人の顔、下のランプ「まもなく開始」（2026-12-22 新しい型）
         const before = !displayQNum;
@@ -1273,7 +1269,7 @@ function updateUI() {
 
         setPlayerQNo(''); // 待機の画面では上の帯の「第◯問」は出さない
         lobby.innerHTML = before ? `
-            ${plRuleTiles()}
+            ${st.switching ? `<div class="pl-hold">${plRuleTiles()}</div>` : plRuleTiles()}
             ${turnOrderHtml}
             <div id="player-lobby-roster"></div>
             <div class="psb psb-ask pl-lobby-lamp"><i class="psb-dot"></i><b>まもなく開始</b></div>
