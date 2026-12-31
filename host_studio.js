@@ -1733,8 +1733,7 @@ App.Studio = {
                     if (App.Data.currentConfig.mode !== 'buzz' && ['choice', 'sort', 'letter_select'].includes(q.type) && !this._isDoutQ(q)) { // ダウトは1人ずつ判定済み（前はここで全員を判定し、セーフの人・まだ選んでいない人まで✕になった）
                         this.judgeSimultaneous();
                     }
-                    if (App.Data.currentConfig.mode === 'normal' && q.type === 'free_written' &&
-                        (App.Data.currentConfig.answerAttempts || 'single') === 'single') {
+                    if (this._holdsResult(q)) {
                         this.flushPendingResults();
                     }
                     this._correctShown = true; // 正解は非表示設定 — 表示済み扱いで先へ
@@ -1880,8 +1879,7 @@ App.Studio = {
                 }
 
                 // ★ Flush pending results for single-attempt free_written
-                if (App.Data.currentConfig.mode === 'normal' && q.type === 'free_written' &&
-                    (App.Data.currentConfig.answerAttempts || 'single') === 'single') {
+                if (this._holdsResult(q)) {
                     this.flushPendingResults();
                 }
                 break;
@@ -2485,7 +2483,7 @@ App.Studio = {
         // パネルのボード・数字予想の表示も片づける（前は次のセットの画面の下に、前のボードが残っていた）
         try { this._pb = null; this.renderPanelConsole(); if (this._ng) { this._ng = null; this.renderNumGameConsole(); } } catch (e) { /* noop */ }
         // 前のセットの最後の問題の判定（〇✕・解答・解答の記録）も消す（前は次のセットの最初の画面の解答の欄に「正解1・テスト3 〇」が残った 2026-12-28 持ち主）
-        this._hist = null; this._qWinners = {}; this._qGains = {}; this._lastBuzzOrder = null;
+        this._hist = null; this._qWinners = {}; this._qTries = []; this._qGains = {}; this._lastBuzzOrder = null;
         if (currentCode) window.db.ref(`rooms/${currentCode}/players`).once('value', snap => {
             snap.forEach(p => { if (p.val()) p.ref.update({ lastAnswer: null, lastResult: null, buzzTime: null, answerTime: null, winRank: null, lastGain: null, lastLoss: null, partialHits: null, multiHits: null }); });
         });
@@ -2945,6 +2943,7 @@ App.Studio = {
             rpPayout: null, rpShown: null, rpLen: null, rpRest: null, revealHints: null // 順位予想の配当・下から開いた数、連想のヒントの数
         });
         this._qWinners = {}; // この問題の正解者（結果発表で表示）
+        this._qTries = [];   // 早押しで判定した解答（減点が解答順の時、何人目かを数える）
         this._hist = null;   // この問題で判定した解答の記録（順番・指名で次の周に消える答えを残す）
         this._lastBuzzOrder = null;
         this._qGains = {};   // 正解者ごとに入った点（正解の発表で「+10」）
@@ -3527,7 +3526,7 @@ App.Studio = {
     _wrongLoss: function (q, p, rank) {
         const RE = window.App.RuleEngine;
         const conf = App.Data.currentConfig || {};
-        if (RE && rank === undefined && RE.lossByRank(conf)) rank = this._answerRank(p);
+        if (RE && rank === undefined && RE.lossByRank(conf)) rank = conf.mode === 'buzz' ? this._buzzTryRank(p && p.id, p, App.Data.players) : this._answerRank(p);
         return RE ? RE.wrongLoss(conf, q, this.betOf(p), p ? (p.periodScore || 0) : null, p ? p.lastAnswer : null, rank) : ((q && q.loss) || 0);
     },
     // 解答順（間違えた人も入れた、答えた早さの順。0始まり）— players は { id: 解答者 }
@@ -3549,9 +3548,21 @@ App.Studio = {
             : { streak: 0 };
     },
 
-    buzzWrongLoss: function (q) {
-        return this._wrongLoss(q);
+    // 早押しの減点が解答順の時の、その問題で何人目の解答か（0始まり）。judgeBuzz・judgeWrittenQueue が判定のたびに _qTries へ控える
+    //   押した順に一覧の時は、司会者がどの順に判定しても押した順で数える（まだ判定していない、先に押した人も数える）
+    _buzzTryRank: function (pid, p, players) {
+        const tries = this._qTries || [];
+        if (!this.wbOn('queue')) return tries.length;
+        const at = (x) => this.buzzEffectiveTime(x);
+        const mine = at(p);
+        const waiting = Object.entries(players || {}).filter(([id, x]) => id !== pid && x && x.buzzTime && !x.lastResult && x.isAlive !== false && !x.cleared && at(x) < mine);
+        return tries.filter(t => t.at < mine).length + waiting.length;
     },
+    _noteTry: function (pid, p) {
+        this._qTries = (this._qTries || []).concat([{ id: pid, at: p && p.buzzTime ? this.buzzEffectiveTime(p) : 0 }]);
+    },
+    // 一斉の判定を、正解を出す時まで控えておく問題か（決まりは rule_engine.js）
+    _holdsResult: function (q) { const RE = window.App.RuleEngine; return !!(RE && RE.holdsResult(App.Data.currentConfig || {}, q)); },
 
     // 早押しで誤答した人へのペナルティ — ルールの詳細設定「誤答した人」
     //   none      … もう一度押せる（✖を見せてから解答権を戻す）
@@ -3623,6 +3634,7 @@ App.Studio = {
             if (isCorrect) {
                 // 正解時
                 const winnerId = this.buzzWinner;
+                this._noteTry(winnerId, p);
                 const gain = this._correctPts(Object.assign({ id: winnerId }, p), App.Data.studioQuestions[App.State.currentQIndex]);
                 const winRank = Object.keys(this._qWinners || {}).length + 1;
                 snap.ref.update({ periodScore: (p.periodScore || 0) + gain, totalScore: (p.totalScore || 0) + gain, lastResult: 'win', winRank, lastGain: gain, ...this._resultFields(p, true) });
@@ -3654,7 +3666,8 @@ App.Studio = {
             } else {
                 // 不正解時
                 this.sendJudgeCue(false, p && p.name);
-                const loss = this.buzzWrongLoss(App.Data.studioQuestions[App.State.currentQIndex]);
+                const loss = this._wrongLoss(App.Data.studioQuestions[App.State.currentQIndex], Object.assign({ id: snap.key }, p));
+                this._noteTry(snap.key, p);
                 snap.ref.update({
                     lastResult: 'lose',
                     buzzTime: null,
@@ -3861,6 +3874,7 @@ App.Studio = {
             const p = snap.val();
             if (!p || p.lastResult) return;
             if (isCorrect) {
+                this._noteTry(playerId, p);
                 const gain = this._correctPts(p, q);
                 const winRank = Object.keys(this._qWinners || {}).length + 1;
                 snap.ref.update({ periodScore: (p.periodScore || 0) + gain, totalScore: (p.totalScore || 0) + gain, lastResult: 'win', winRank, lastGain: gain, ...this._resultFields(p, true) });
@@ -3876,7 +3890,8 @@ App.Studio = {
                 App.Ui.showToast(`${p.name || '---'} さん正解（${Object.keys(this._qWinners || {}).length}人目・+${gain}点）`);
                 this.wbAfterJudge();
             } else {
-                const loss = this._wrongLoss(q);
+                const loss = this._wrongLoss(q, Object.assign({ id: playerId }, p));
+                this._noteTry(playerId, p);
                 this.sendJudgeCue(false, p.name);
                 snap.ref.update({
                     lastResult: 'lose', buzzTime: null, lastAnswer: null, answerTime: null, wbDeadline: null,
@@ -5492,7 +5507,7 @@ App.Studio = {
             else if (this._qWinners && this._qWinners[playerId]) delete this._qWinners[playerId]; // 〇を✕に付け直した
             if (config.mode !== 'normal') { this.clearAnswerTimer(); this.sendJudgeCue(isCorrect, p.name); }
 
-            if (isNormalFreeWritten && answerAttempts === 'single') {
+            if (this._holdsResult(q)) {
                 // ★ Single attempt mode: store as pending, don't reveal to player yet
                 snap.ref.update({
                     pendingScore: pts,
@@ -5834,7 +5849,13 @@ App.Studio = {
                 const wins = [];
                 snap.forEach(ps => { const p = ps.val(); if (p && !p.lastResult && p.pendingResult === 'win') wins.push({ key: ps.key, p, ms: RE.answerElapsedMs(p, openAt) }); });
                 wins.sort((a, b) => (a.ms === null ? Infinity : a.ms) - (b.ms === null ? Infinity : b.ms));
-                wins.forEach((w, i) => { repts[w.key] = RE.correctPoints(conf, q, { rank: byAnswer ? orderOf(w.key) : w.ms === null ? null : i, ms: w.ms, streak: (w.p.streak || 0) + 1, bet: this.betOf(w.p) }); });
+                const opened = Math.max(1, Object.values(this.revealedMultiIndices || {}).filter(Boolean).length); // 連想: 送った時のヒントの数が無ければ、今開いている数
+                wins.forEach((w, i) => { repts[w.key] = RE.correctPoints(conf, q, { rank: byAnswer ? orderOf(w.key) : w.ms === null ? null : i, ms: w.ms, streak: (w.p.streak || 0) + 1, bet: this.betOf(w.p), hint: Number(w.p.answerHint) || opened }); });
+                // 正解の帯の「+◯」も、付け直した点に（前は司会者が〇を付けた順の点のままだった 2026-12-31）
+                if (wins.length) {
+                    wins.forEach(w => { (this._qGains = this._qGains || {})[w.p.name || '---'] = repts[w.key]; });
+                    window.db.ref(`rooms/${roomId}/status`).update({ revealGains: Object.entries(this._qGains).map(([n, g]) => ({ n, g })) });
+                }
             }
             if (RE && RE.lossByRank(conf)) snap.forEach(ps => { const p = ps.val(); if (p && !p.lastResult && p.pendingResult === 'lose' && order[ps.key] !== undefined) repts[ps.key] = -this._wrongLoss(q, p, order[ps.key]); });
             snap.forEach(pSnap => {

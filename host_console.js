@@ -419,7 +419,7 @@ App.HostConsole = {
         this._statusCb = (snap) => { this._status = snap.val(); this.updatePlace && this.updatePlace(); this.syncPts(); };
         window.db.ref(`rooms/${room}/status`).on('value', this._statusCb);
     },
-    STUDIO_KEYS: ['_survivalCounted', '_survivalOutQ', '_clearedCount', 'buzzWinner', 'turnIndex', 'turnAdvancedThisQ', '_qWinners', '_wbWinners', 'revealedMultiIndices', '_nominatedId', '_turnTried', '_pclock', '_correctShown', '_answersOpened', '_poolRemaining', 'soloState', '_deskSelected', '_pb', '_hist'],
+    STUDIO_KEYS: ['_survivalCounted', '_survivalOutQ', '_clearedCount', 'buzzWinner', 'turnIndex', 'turnAdvancedThisQ', '_qWinners', '_qTries', '_wbWinners', 'revealedMultiIndices', '_nominatedId', '_turnTried', '_pclock', '_correctShown', '_answersOpened', '_poolRemaining', 'soloState', '_deskSelected', '_pb', '_hist'],
     snapshot: function (label) {
         const S = this.S();
         if (!S || !this.room()) return;

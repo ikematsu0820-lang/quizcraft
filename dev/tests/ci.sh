@@ -58,6 +58,7 @@ run loss_by_rank "解答順: 1人目誤答・2人目正解 -10 0(2位) / 1人目
 run loss_by_rank "前のまま: 1人目誤答・2人目正解 -10 +10(1位) / 1人目正解・2人目誤答 +10(1位) -10 / 2人とも誤答 -10 -10 / 2人とも正解 +10(1位) 0(2位) / 1人目誤答・もう1人無解答 -10 0"
 run loss_by_rank "手書き: 1人目誤答・2人目正解 -10 0(2位) / 1人目正解・2人目誤答 +10(1位) 0 / 2人とも誤答 -10 0 / 1人目誤答・もう1人無解答 -10 0"
 run loss_by_rank "スマホ: 初め 減点 なし 一律 解答順 | answer 10/0 減点 rank 10,4/0 一律なら10 | 順番なら uniform/null/null/10"
+run answer_order_more "全部そろった"
 run public_sets "plays after republish: 3"
 run creator_script "saved: 日本一クイズ:4"
 run auto_host "たろう=1"

@@ -197,9 +197,15 @@ App.RuleEngine = {
             why: '「早い人ほど高得点」は、全員が同時に答える時と、早押し×手書きで「正解した人は抜けて続ける」時に使えます',
         },
         // 解答順（間違えた人も入れて、答えた早さの順）で配点の順位・減点を決める — 一斉で、全員の答えがそろってから点を付ける時だけ
-        //   連想（ヒントのたびに答える）・予想・スライドショーは、それぞれの点の決め方があるので除く（2026-12-31 持ち主）
+        //   予想・スライドショーは、それぞれの点の決め方があるので除く（2026-12-31 持ち主。連想の一斉も同じ日に足した）
         answerOrder: {
-            ok: (ctx, conf) => !ctx.nearPin && !ctx.isRankPick && !ctx.isAssoc && !(conf || {}).slideshow && ctx.mode === 'normal' && (ctx.autoJudge || (ctx.answerBy === 'written' && !ctx.multiAttempts)),
+            ok: (ctx, conf) => !ctx.nearPin && !ctx.isRankPick && !(conf || {}).slideshow && ctx.mode === 'normal' && (ctx.autoJudge || (ctx.answerBy === 'written' && !ctx.multiAttempts)),
+            why: '',
+        },
+        // 早押しの減点を解答順（その問題で何人目の解答か）で — 誤答しても問題が続く時だけ（終わるなら1人目しかいない 2026-12-31 持ち主）
+        buzzOrderLoss: {
+            ok: (ctx, conf) => ctx.mode === 'buzz' && !(conf || {}).slideshow && !ctx.isMulti && !ctx.isPanel && !ctx.isDobon && !ctx.isBlackjack && ctx.gameType !== 'territory'
+                && ((conf || {}).buzzWrongAction !== 'end' || ctx.wbContinue),
             why: '',
         },
         // 並べ替えの部分点 — 全員で答えて自動で判定する時（勝ち方が得点の時）
@@ -349,7 +355,8 @@ App.RuleEngine = {
             changed.push('配点「早い人ほど高得点」→「一律」（今の解答権に合わない）');
         }
         // 解答順が使えない形に変えた時は、順位は正解した人の中で・減点は一律（1位の点）に戻す
-        if ((conf.rankBy || conf.lossBy) && !this.can('answerOrder', ctx, conf).ok) { conf.rankBy = null; conf.lossBy = null; }
+        if (conf.rankBy && !this.can('answerOrder', ctx, conf).ok) conf.rankBy = null;
+        if (conf.lossBy && !this.canLossRank(ctx, conf)) conf.lossBy = null;
         if (conf.scoreType === 'bet' && !this.can('scoreBet', ctx).ok) {
             conf.scoreType = 'uniform';
             changed.push('配点「賭ける」→「一律」（今の解答権に合わない）');
@@ -771,13 +778,22 @@ App.RuleEngine = {
 
     // ---------------------------------------------------------
     // 解答順（2026-12-31 持ち主「1人目の不正解も傾斜かけられると」— 2択ビーチフラッグ）
-    //   conf.rankBy 'answer' … 配点「早い人ほど高得点」の順位を、間違えた人も入れた解答順で数える（無ければ正解した人の中の順）
+    //   conf.rankBy 'answer' … 配点「早い人ほど高得点」「先着」の順位を、間違えた人も入れた解答順で数える（無ければ正解した人の中の順）
     //   conf.lossBy 'rank'   … 減点を解答順で変える。lossRankPts [1位, 2位…]・それより下は lossRankOther（無ければ0点）。
     //                          wrongDeduct には1位の点を写しておく（一律に戻した時の点）
     //   無解答の人は順位に数えない。同時に答えた人は同じ順位（次の順位は人数分とばす）
+    //   早押しは減点だけ。その問題で何人目の解答か（host_studio.js _buzzTryRank）
     // ---------------------------------------------------------
-    rankByAnswer: function (conf) { const c = conf || {}; return c.rankBy === 'answer' && c.scoreType === 'ranked' && (c.mode || 'normal') === 'normal'; },
-    lossByRank: function (conf) { const c = conf || {}; return c.lossBy === 'rank' && !['bet', 'host'].includes(c.scoreType) && (c.mode || 'normal') === 'normal'; },
+    rankByAnswer: function (conf) { const c = conf || {}; return c.rankBy === 'answer' && ['ranked', 'first'].includes(c.scoreType) && (c.mode || 'normal') === 'normal'; },
+    canLossRank: function (ctx, conf) { return this.can('answerOrder', ctx, conf).ok || this.can('buzzOrderLoss', ctx, conf).ok; },
+    lossByRank: function (conf) { const c = conf || {}; return c.lossBy === 'rank' && !['bet', 'host'].includes(c.scoreType) && ['normal', 'buzz'].includes(c.mode || 'normal'); },
+    // 一斉の判定を、正解を出す時まで控えておくか（そこで答えた早さの順に点を付ける — host_studio.js flushPendingResults）
+    //   一問一答の手書きはいつも。連想の手書きは、点が早さの順で決まる時だけ（前は司会者が〇を付けた順で点が決まっていた 2026-12-31）
+    holdsResult: function (conf, q) {
+        const c = conf || {}, t = (q || {}).type;
+        if ((c.mode || 'normal') !== 'normal' || (c.answerAttempts || 'single') !== 'single') return false;
+        return t === 'free_written' || (t === 'assoc_written' && (['ranked', 'first'].includes(c.scoreType) || Number(c.fastBonus) > 0 || this.lossByRank(c)));
+    },
     // list は { id, ms }（ms は解答時間。分からない人は順位なし）→ { id: 0始まりの順位 }
     answerRanks: function (list) {
         const ok = (list || []).filter(x => typeof x.ms === 'number');
@@ -907,7 +923,7 @@ App.RuleEngine = {
         else if (st === 'diff' && ctx.nearPin && c.diffMode === 'minus') gain = `ぴったりで${this.diffExact(c)}点、ずれ1につき${this.diffRate(c)}点を引く（0点より下もある）`;
         else if (st === 'diff' && ctx.nearPin) gain = '正解との差が小さいほど高い点（' + this.nearBands(c).map(x => x.w === 0 ? `ピタリ${x.p}点` : `差${x.w}以内${x.p}点`).join('・') + '）';
         else if (st === 'bet' && this.can('scoreBet', ctx).ok) gain = `問題の前に見出しだけ見て持ち点まで賭け（持ち点が少なくても${this.betMax(c, 0)}点まで）、正解なら賭けた点が増え、誤答なら減る`
-        else if (st === 'first') gain = `先着${parseInt(c.firstN) || 1}人だけ得点`;
+        else if (st === 'first') gain = `先着${parseInt(c.firstN) || 1}人だけ得点${this.rankByAnswer(c) ? '（間違えた人も順位に数える）' : ''}`;
         else if (st === 'host') gain = '〇✕で正解の数を数え、点は司会者がその場で入れる';
         else if (c.gameType === 'survival') gain = '';
         // 並べ替えの「合った数だけ得点」は、全部合っても位置の数×点（前は「正解すると1点」と書いて、全部合うと5点入っていた 2026-12-20 17時）
