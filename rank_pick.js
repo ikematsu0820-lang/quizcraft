@@ -257,9 +257,9 @@ App.RankPick = {
     headsFor: function (C, k) { const h = this.heads(C), b = this.BETS.find(x => x[0] === k); return h.named >= (b ? b[6] : 2) ? h.named : h.rows; },
     // 頭数の行（択一・並べ替えの「縦×横」と同じ場所・同じ部品 — item_grid.js mount から）
     mountHeads: function (C, box) {
-        const RP = window.App.RulePanel, n = this.rowEls().length, wrap = document.createElement('div');
+        const n = this.rowEls().length, wrap = document.createElement('div');
         wrap.id = 'ig-wrap';
-        wrap.innerHTML = `<div class="pbg-size ig-size"><span class="pbg-size-f"><span class="pbg-size-k">頭数</span>${RP.num('rp-heads', n, '', { min: this.HEADS.min, max: Math.max(this.HEADS.max, n) })}</span></div>`;
+        wrap.innerHTML = `<div class="pbg-size ig-size">${window.App.ItemGrid.countHtml('頭数', 'rp-heads', { value: n, min: this.HEADS.min, max: Math.max(this.HEADS.max, n) })}</div>`;
         box.prepend(wrap);
         window.App.ItemGrid.place();
         const inp = wrap.querySelector('input');
@@ -759,7 +759,7 @@ App.RankPick = {
         };
         const focus = box.contains(document.activeElement) && document.activeElement.dataset.bet;
         const tiles = this.BETS.filter(b => on.includes(b[0]) || !H || this.sells(b[0], H));
-        box.innerHTML = `<span class="pb-style-lbl">券種${on.length > 1 ? '（解答者が選ぶ）' : ''}</span><div class="rp-tks n${tiles.length}">${tiles.map(tile).join('')}</div>`;
+        box.innerHTML = `<span class="pb-style-lbl">券種${on.length > 1 ? '（解答者が選ぶ）' : ''}</span><div class="rp-tks" style="--c:${tiles.length}">${tiles.map(tile).join('')}</div>`;
         if (focus) { const f = box.querySelector(`[data-bet="${focus}"]`); if (f) f.focus({ preventScroll: true }); }
         box.querySelectorAll('[data-bet]').forEach(b => { b.onclick = () => {
             const k = b.dataset.bet, cur = C.rankBets || ['tri'];
