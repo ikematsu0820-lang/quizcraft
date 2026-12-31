@@ -1,0 +1,5 @@
+versus rules ok
+
+real	1m1.126s
+user	0m14.768s
+sys	0m4.125s
