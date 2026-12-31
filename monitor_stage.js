@@ -63,7 +63,7 @@ App.MonitorStage = {
         const safe = dout ? (q.c || []).map((_, k) => k).filter(k => ![].concat(q.correct).map(Number).includes(k)) : [];
         const out = {}, rows = [];
         this.NAMES.forEach((name, i) => {
-            const score = [3, 1, 2, 0][i], win = all ? i % 2 === 0 : dout ? i < (phase === 'first' ? 1 : safe.length) : i === 0;
+            const score = [3, 1, 2, 0][i], win = App.RuleEngine.mostOn(conf, q) ? i === 0 : all ? i % 2 === 0 : dout ? i < (phase === 'first' ? 1 : safe.length) : i === 0;
             const p = out[`s${i + 1}`] = { name, joinedAt: i + 1, isAlive: true, periodScore: score, totalScore: score };
             if (num || phase === 'wait' || !(all || win)) return;
             Object.assign(p, { lastAnswer: dout ? safe[i] : answers[i], ...buy(i, win) });
@@ -81,7 +81,7 @@ App.MonitorStage = {
         else if (App.Scenes.isPanel(q)) { const PB = App.PanelBoard, pb = PB.newGame(q, conf); rows.filter(x => x.win).forEach(x => { x.pts = PB.ptsOf(pb, App.Scenes.panelAt(pb), conf, q, { streak: 1 }); }); }
         else rows.filter(x => x.win).forEach((x, i) => { x.pts = RE.correctPoints(conf, q, { rank: i, ms: x.ms, streak: 1, bet: App.Scenes.betting(conf, [q]) ? 1 : 0, pos: 0, hint: (q.c || []).length, nearRank: i, nearDiff: 0, exact: true }); });
         // 合った数だけの点（並べ替え・流れる2択）
-        if (!rp && !App.Scenes.isPanel(q)) rows.filter(x => !x.win).forEach(x => { const r = RE.partialOf(conf, [q], q, x.p.lastAnswer); if (r.pts > 0) { x.pts = r.pts; x.p.partialHits = r.hits; } });
+        if (!rp && !App.Scenes.isPanel(q)) rows.filter(x => !x.win).forEach(x => { const r = RE.partialOf(conf, [q], q, x.p.lastAnswer); if (r.pts > 0) { x.pts = r.pts; x.p.partialHits = r.hits; } else if (RE.mostOn(conf, q)) x.p.partialHits = RE.mostHits(q, x.p.lastAnswer) || null; });
         const solo = conf.mode === 'solo';
         if (solo) rows.forEach(r => { r.pts = 0; });
         rows.forEach(({ p, win, pts = 0 }) => Object.assign(p, {
@@ -120,6 +120,8 @@ App.MonitorStage = {
         }
         if (t === 'choice') {
             const n = (q.c || []).length || 1;
+            // 正解の数で競う: 全部当てた人・1つだけの人・外れを1つ選んだ人・1つだけの人
+            if (App.RuleEngine.mostOn(conf, q)) { const all = q.correct.map(Number), miss = [...Array(n).keys()].find(i => !all.includes(i)); return [all, all.slice(0, 1), miss === undefined ? all.slice(0, 1) : all.concat(miss), all.slice(-1)]; }
             const ok = Number(Array.isArray(q.correct) ? q.correct[0] : (q.correctIndex !== undefined ? q.correctIndex : q.correct)) || 0;
             return [ok, (ok + 1) % n, ok, (ok + 2) % n];
         }

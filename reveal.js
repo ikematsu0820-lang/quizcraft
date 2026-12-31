@@ -106,10 +106,14 @@ App.Reveal = {
     },
     tally: function (q, st) {
         const list = Object.values(this.players()).filter(p => p && p.name);
+        // 複数正解「正解の数で競う」— 判定が届く前も、司会者と同じ決まりで一番多い1人だけ
+        const RE = window.App.RuleEngine, most = RE.mostOn(this.viewerConf(), q);
+        const mostId = most ? RE.mostWinId(q, Object.entries(this.players()).filter(([, p]) => p && p.name && p.isAlive !== false && !p.cleared).map(([id, p]) => ({ id, lastAnswer: p.lastAnswer }))) : null;
+        const right1 = (p) => most ? p === this.players()[mostId] : this.isRight(p, q);
         const judged = this.hasJudge(this.viewerConf());
         const winners = (st.revealWinners && st.revealWinners.length) ? st.revealWinners
-            : judged ? [] : list.filter(p => this.isRight(p, q)).map(p => p.name);
-        const right = judged ? winners.length : list.filter(p => this.isRight(p, q)).length;
+            : judged ? [] : list.filter(right1).map(p => p.name);
+        const right = judged ? winners.length : list.filter(right1).length;
         const dist = {}, who = {};
         list.forEach(p => {
             const a = p.lastAnswer;
@@ -188,6 +192,8 @@ App.Reveal = {
         // 並べ替え・順位予想の部分点の人も、正解者の帯の下に（前は帯に出ず、点が入ったのが分からなかった 2026-12-25 朝）
         const part = this.winnerShow(conf, d) !== 'off' ? this.partHtml(q, t, conf) : '';
         if (part) parts.push(part);
+        // 早押し「誤答◯回で相手に点」で点が入った人（正解者ではない）
+        if (st.gaveTo && st.gaveTo.n && this.winnerShow(conf, d) !== 'off') parts.push(`<div class="rv-who rv-part">相手に点<span class="rv-name">${this.esc(st.gaveTo.n)}<b class="rv-gain">+${Number(st.gaveTo.g) || 0}</b></span></div>`);
         const stats = [];
         // 順位予想の配当（rank_pick.js judge）— 券種ごとに何倍になったか
         (st.rpPayout || []).forEach(x => { if (x && x.k) stats.push(`<span class="rv-stat">${this.esc(x.k)} <b class="rv-count">${x.x}</b>倍</span>`); });
@@ -204,6 +210,11 @@ App.Reveal = {
     // 部分点の人。判定は少し遅れて届くので、流れる2択は送った答えからも数える（合った数と点は rule_engine.js partialOf）
     partHtml: function (q, t, conf) {
         const RE = window.App.RuleEngine;
+        // 正解の数で競う時は、当てた数を多い順に（同じ数でだれにも点が入らない時も、これで分かる）
+        if (RE.mostOn(conf, q)) {
+            const l = Object.values(this.players()).filter(p => p && p.name).map(p => ({ n: p.name, h: RE.mostHits(q, p.lastAnswer) })).filter(x => x.h > 0).sort((a, b) => b.h - a.h);
+            return l.length ? `<div class="rv-who rv-part">正解の数${l.map(x => `<span class="rv-name">${this.esc(x.n)}<b class="rv-gain">${x.h}</b></span>`).join('')}</div>` : '';
+        }
         const gain = (p) => p.lastResult ? (p.lastResult === 'lose' && Number(p.partialHits) > 0 ? Number(p.lastGain) || 0 : null)
             : q.sides ? RE.partialOf(conf, [q], q, p.lastAnswer).pts || null : null;
         const part = Object.values(this.players()).filter(p => p && p.name && !t.winners.includes(p.name)).map(p => ({ n: p.name, g: gain(p) })).filter(x => x.g !== null);

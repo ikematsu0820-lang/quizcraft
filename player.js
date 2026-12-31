@@ -315,6 +315,7 @@ const PL = {
         const bonus = RE && RE.streakBonusOf ? RE.streakBonusOf(roomConfig, streak) : 0;
         return `<div class="pl-gain${g < 0 ? ' is-minus' : ''}"><b>${g > 0 ? '+' : '−'}${Math.abs(g)}</b><span>点</span>${bonus > 0 && bonus < g ? `<small>連続${streak}問 +${bonus}</small>` : ''}</div>`;
     },
+    zero: () => roomConfig.playerScoreView !== 'none' ? '<div class="pl-gain is-zero"><b>+0</b><span>点</span></div>' : '',
     loss: () => (_lastLoseDelta < 0 && roomConfig.playerScoreView !== 'none') ? `<div class="pl-gain is-minus"><b>−${Math.abs(_lastLoseDelta)}</b><span>点</span></div>` : '',
     // 小さな札（印つき）: ok=正解の✓ / mine=自分 / minebad=自分（外れ）
     chip: function (html, mark) {
@@ -385,6 +386,8 @@ function winMessageHtml(p, st) {
     }
     return `<div class="pl-res">${PL.stamp('good')}${PL.verdict(word, 'good')}${PL.gain(p)}${rest ? `<span class="pl-chip">${PL.ic('users', 15)}${rest}</span>` : ''}</div>`;
 }
+// 複数正解「正解の数で競う」の問題か（決まりは rule_engine.js）
+function plMost() { const RE = window.App && window.App.RuleEngine; return !!(RE && RE.mostOn(roomConfig, currentQuestion)); }
 // 不正解の時（部分点は△と合った数）
 function loseMessageHtml(p, again) {
     if (plIsDob()) return `<div class="pl-res">${PL.stamp('bomb')}${PL.verdict('ドボン', 'bad')}${PL.loss()}</div>`;
@@ -395,7 +398,7 @@ function loseMessageHtml(p, again) {
         : multiTurn && mode === 'nominate' && !roomConfig.multiKeep ? '次の指名で再挑戦'
         // 判定の直後は解答権がまだ自分のままに見えるので、「もう一度あなたの番」は自分1人の時だけ（前は次の人の番なのに出ていた 2026-12-26 朝）
         : multiTurn ? ((localStatus && (localStatus.turnOrderNames || []).length === 1) ? 'もう一度あなたの番' : '次の番で再挑戦') : '';
-    if (p && Number(p.partialHits) > 0) return `<div class="pl-res">${PL.stamp('part')}${PL.verdict('部分点', 'part')}${PL.gain(p)}</div>`;
+    if (p && Number(p.partialHits) > 0) return `<div class="pl-res">${PL.stamp('part')}${PL.verdict(plMost() ? `${Number(p.partialHits)}個正解` : '部分点', 'part')}${PL.gain(p) || (plMost() ? PL.zero() : '')}</div>`;
     return `<div class="pl-res">${PL.stamp('bad')}${PL.verdict('不正解', 'bad')}${PL.loss()}${again ? `<span class="pl-chip">${PL.ic('refresh', 15)}もう一度</span>` : ''}${rest ? `<span class="pl-chip">${rest}</span>` : ''}</div>`;
 }
 
@@ -2402,8 +2405,9 @@ function renderResultScreen(p) {
     if (p.lastAnswer !== null) {
         if (currentQuestion.sides) myAnsText = window.App.Flow.twoList(currentQuestion, p.lastAnswer, !!p.lastResult);
         else if (currentQuestion.type === 'choice') {
-            const idx = parseInt(p.lastAnswer);
-            if (!isNaN(idx) && currentQuestion.c && currentQuestion.c[idx]) myAnsText = plChoiceText(currentQuestion, idx);
+            // 複数正解は選んだ物を全部（前は1つ目だけだった 2027-01-01）
+            const mine = (p.lastAnswer && typeof p.lastAnswer === 'object' ? Object.values(p.lastAnswer) : [p.lastAnswer]).map(x => parseInt(x)).filter(i => !isNaN(i) && currentQuestion.c && currentQuestion.c[i] !== undefined);
+            if (mine.length) myAnsText = mine.map(i => plChoiceText(currentQuestion, i)).join('<i class="pl-sep"></i>');
         } else if (currentQuestion.type === 'sort' && currentQuestion.rp === 'rl' && window.App.RankPick) {
             myAnsText = String(window.App.RankPick.ansText(currentQuestion, p.lastAnswer)).replace(/&/g, '&amp;').replace(/</g, '&lt;');
         } else if (currentQuestion.type === 'sort') {
@@ -2455,15 +2459,16 @@ function renderResultScreen(p) {
         })() : '';
         // 外れた人には✕と+0点（前は差だけで、当たったのか外れたのか分からなかった 2026-12-22 夜）
         const miss = p.lastResult === 'lose';
-        const zero = miss && !PL.loss() && roomConfig.playerScoreView !== 'none' ? '<div class="pl-gain is-zero"><b>+0</b><span>点</span></div>' : '';
+        const zero = miss && !PL.loss() ? PL.zero() : '';
         // 差0は判定が届く前でも「ピタリ！」（前は発表の瞬間に約1秒「差 0」の画面が出てから「ピタリ！」に変わった 2026-12-30 朝）
         if (nearD === 0 && !miss) judgeHtml = `${PL.stamp('good')}${badge('badge-correct', 'ピタリ！')}${p.lastResult === 'win' ? PL.gain(p) : ''}`;
-        else judgeHtml = `${miss ? PL.stamp('bad') : p.lastResult === 'win' ? PL.stamp('good') : ''}<div class="pl-diff-k">差</div>${badge('badge-partial pl-diff', `${nearD}${nearIsDate ? '日' : ''}`)}${line}${miss ? PL.loss() || zero : PL.gain(p)}`;
+        else judgeHtml = `${miss ? PL.stamp('bad') : p.lastResult === 'win' ? PL.stamp('good') : ''}<div class="pl-diff-k">${REn.nearOut(roomConfig, currentQuestion, p.lastAnswer) ? '失格・差' : '差'}</div>${badge('badge-partial pl-diff', `${nearD}${nearIsDate ? '日' : ''}`)}${line}${miss ? PL.loss() || zero : PL.gain(p)}`;
     } else if (partial) {
         const n = Number(p.partialHits) || 0;
         const total = currentQuestion.sides ? currentQuestion.c.length : currentQuestion.type === 'sort' ? String(p.lastAnswer || '').replace(/[^A-Z]/g, '').length : 0;
         const dots = total > 0 && total <= 12 ? `<div class="pl-dots">${Array.from({ length: total }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div>` : `<span class="pl-chip">${n}個</span>`;
-        judgeHtml = `${PL.stamp('part')}${badge('badge-partial', '部分点')}${dots}${PL.gain(p)}`;
+        // 正解の数で競う: 当てたが一番ではない人（0点）
+        judgeHtml = plMost() ? `${PL.stamp('part')}${badge('badge-partial', `${n}個正解`)}${PL.zero()}` : `${PL.stamp('part')}${badge('badge-partial', '部分点')}${dots}${PL.gain(p)}`;
     } else if (p.lastResult === 'lose' && !isDobR && plUnanswered(p)) {
         // 全員で答える形で何も送らなかった人は「未解答」（前は答えていないのに「不正解」と✕ 2026-12-23 朝）
         judgeHtml = `${badge('badge-wrong', '未解答')}${PL.loss()}`;

@@ -71,6 +71,7 @@ App.RuleCard = {
                 } else RE.nearBands(c).forEach(b => gain.push([b.w === 0 ? 'ピタリ' : `差${b.w}${u}以内`, pt(b.p)]));
             } else gain.push(['一番近い人', pt(pts())]);
             if (st !== 'diff' && Number(c.nearExactBonus) > 0) other.push(['ピタリ賞', up(Number(c.nearExactBonus))]);
+            if (RE.can('nearOver', ctx, c).ok && c.nearOver === 'out') more.push(['超えたら', '失格']);
             miss = false;
         } else if (race) {
             gain.push(['正解', pt(1)]); miss = false;
@@ -96,7 +97,8 @@ App.RuleCard = {
             gain.push(['1秒あたり', pt(Number(c.timePtsPer) || 1)], ['最大', pt(pts({ ms: 0 }))]);
         } else if (q.type === 'sort' && c.sortPartial === 'per') {
             gain.push(['正解', pt(pts())], ['1つあたり', pt(Number(c.sortPartPts) || 1)]);
-        } else gain.push([/^(multi|ranking)/.test(q.type || '') ? '1つ当てるごと' : '正解', pt(pts())]);
+        } else gain.push([/^(multi|ranking)/.test(q.type || '') ? '1つ当てるごと' : RE.mostOn(c, q) ? '最多正解' : '正解', pt(pts())]);
+        if (RE.mostOn(c, q)) more.push(['複数正解', '正解の数で競う']);
 
         // 並べ替えの部分点（全部正解の点と別に入る物）
         if (q.type === 'sort' && !q.rp && !host && !race && c.sortPartial === 'per' && st !== 'uniform') other.push(['1つあたり', pt(Number(c.sortPartPts) || 1)]);
@@ -212,6 +214,7 @@ App.RuleCard = {
             const pen = c.buzzPenalty === 'reset_all' ? 'none' : (c.buzzPenalty || 'otetski');
             if (pen === 'rest') add('誤答者', `${parseInt(c.buzzRestCount) || 1}問休み`);
             else if (!end) add('誤答者', ctx.isAssoc && c.assocRetry === 'hint' ? '次のヒントで復活' : pen === 'none' ? '答え直しあり' : pen === 'time_ban' ? `${parseInt(c.buzzPenaltyTime) || 3}秒停止` : '答え直しなし');
+            if (RE.wrongGiveN(c, q)) add('相手に点', `誤答${RE.wrongGiveN(c, q)}回`);
             if (!end && (c.buzzRequeue === 'reset' || c.buzzPenalty === 'reset_all')) add('ほかの人', '全員押し直し');
             if (ctx.wbContinue) add('正解後', parseInt(c.wbWinCount) ? `${parseInt(c.wbWinCount)}人正解まで続ける` : '正解者は抜けて続ける');
         } else if (mode === 'turn' && RE.can('turnWrong', ctx).ok) add('誤答後', RE.turnWrongNext(c, ctx.firstType) ? '次の人へ' : '終了');

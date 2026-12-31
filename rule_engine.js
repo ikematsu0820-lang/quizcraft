@@ -233,6 +233,22 @@ App.RuleEngine = {
             ok: (ctx) => ctx.nearPin,
             why: '「差で点」は数字予想の一斉（ニアピン）で使えます',
         },
+        // 数字予想：正解を超えた人は失格（差で引く時は、超えた分も引く点になるので使わない 2027-01-01 持ち主）
+        nearOver: {
+            ok: (ctx, conf) => ctx.nearPin && !((conf || {}).scoreType === 'diff' && conf.diffMode === 'minus'),
+            why: '',
+        },
+        // 択一の複数正解：正解の数で競う（2027-01-01 持ち主）— 全員が同時に答え、点で競う時。賭けは1人しか当たらない形と合わないので除く
+        multiMost: {
+            ok: (ctx, conf) => ctx.mode === 'normal' && ctx.isPlainChoice && !(conf || {}).slideshow && ['score', 'winthrough'].includes(ctx.gameType) && (conf || {}).scoreType !== 'bet',
+            why: '',
+        },
+        // 早押し：誤答◯回で相手に点（2027-01-01 持ち主）— 誤答しても問題が続き、1人が正解したら終わる早押しだけ
+        wrongGive: {
+            ok: (ctx, conf) => ctx.mode === 'buzz' && !(conf || {}).slideshow && /^(free|assoc)/.test(ctx.firstType) && (conf || {}).buzzWrongAction !== 'end'
+                && !ctx.wbContinue && !ctx.wbQueue && ['score', 'winthrough'].includes(ctx.gameType) && !['host', 'time'].includes((conf || {}).scoreType),
+            why: '',
+        },
         // 配点：ヒント数に応じて傾斜（連想だけ）
         scoreHint: {
             ok: (ctx) => ctx.isAssoc,
@@ -395,6 +411,7 @@ App.RuleEngine = {
             }
         }
         if (conf.scoreType === 'host' && !this.can('scoreHost', ctx, conf).ok) conf.scoreType = 'uniform';
+        ['nearOver', 'multiMost', 'wrongGive'].forEach(k => { if (conf[k] && !this.can(k, ctx, conf).ok) conf[k] = null; });
         if (conf.hostPts !== undefined && !this.can('hostPts', ctx, conf).ok) delete conf.hostPts;
         if (conf.scoreType === 'first_come') conf.scoreType = 'uniform'; // 廃止済み
         if (conf.scoreType === 'first' && !this.can('scoreFirst', ctx).ok) conf.scoreType = 'uniform';
@@ -709,8 +726,8 @@ App.RuleEngine = {
     flowLead: function (conf) { return Math.max(0, parseFloat((conf || {}).flowLead) || 0); },
 
     // 近い順の順位（0始まり。同じ差は同じ順位で、次の順位は人数分とばす）。list は { id, lastAnswer }
-    nearRanks: function (q, list) {
-        const ds = (list || []).map(p => ({ id: p.id, d: this.nearDiff(q, p.lastAnswer) })).filter(x => x.d !== null);
+    nearRanks: function (conf, q, list) {
+        const ds = this.nearIn(conf, q, list).map(p => ({ id: p.id, d: this.nearDiff(q, p.lastAnswer) })).filter(x => x.d !== null);
         const out = {};
         ds.forEach(x => { out[x.id] = ds.filter(y => y.d < x.d).length; });
         return out;
@@ -723,6 +740,19 @@ App.RuleEngine = {
         if (rank === null || rank === undefined) return 0;
         return rank < table.length ? (Number(table[rank]) || 0) : other;
     },
+    // 超えたら失格（conf.nearOver 'out'）— 正解より大きい数・遅い日付を答えた人か。順位・〇にも、司会者・モニター・解答者の「失格」の字にも、これだけを使う
+    nearOut: function (conf, q, ans) {
+        if ((conf || {}).nearOver !== 'out' || !this.isNear(conf, q) || this.diffMinus(conf, q)) return false;
+        const cd = this.nearDate(q && q.correct);
+        if (cd) {
+            const ad = this.nearDate(ans), y = cd.y || 2000;
+            return !!ad && Date.UTC(ad.y || y, ad.m - 1, ad.d) > Date.UTC(y, cd.m - 1, cd.d);
+        }
+        const a = this.nearValue(ans), c = this.nearValue(q && q.correct);
+        return a !== null && c !== null && a > c;
+    },
+    // 順位を付ける人（失格の人を除く）
+    nearIn: function (conf, q, list) { return (list || []).filter(p => !this.nearOut(conf, q, p.lastAnswer)); },
     // 差で点 — 差が ◯以内 なら ◯点 の段（上から見て最初に入る段）。段の外は0点
     NEAR_BANDS: [{ w: 0, p: 10 }, { w: 3, p: 5 }, { w: 7, p: 3 }, { w: 30, p: 1 }],
     nearBands: function (conf) {
@@ -743,14 +773,14 @@ App.RuleEngine = {
     // 〇を付ける人 — 一番近い人たち（同じ差は全員）。配点が「近い順」なら、点が入る順位の人みんな。「差で点」なら点が入る人みんな
     nearWinIds: function (conf, q, list) {
         if ((conf || {}).scoreType === 'diff' && conf.diffMode === 'minus') return (list || []).filter(p => this.nearDiff(q, p.lastAnswer) === 0).map(p => p.id);
-        if ((conf || {}).scoreType === 'diff') return (list || []).filter(p => this.nearBandPts(conf, this.nearDiff(q, p.lastAnswer)) > 0).map(p => p.id);
-        if ((conf || {}).scoreType !== 'near') return this.nearWinners(q, list);
-        const rk = this.nearRanks(q, list);
+        if ((conf || {}).scoreType === 'diff') return this.nearIn(conf, q, list).filter(p => this.nearBandPts(conf, this.nearDiff(q, p.lastAnswer)) > 0).map(p => p.id);
+        if ((conf || {}).scoreType !== 'near') return this.nearWinners(conf, q, list);
+        const rk = this.nearRanks(conf, q, list);
         return Object.keys(rk).filter(id => this.nearRankPts(conf, rk[id]) > 0);
     },
     // 一番近い人たち（同じ差は全員）。list は { id, lastAnswer }
-    nearWinners: function (q, list) {
-        const ds = (list || []).map(p => ({ id: p.id, d: this.nearDiff(q, p.lastAnswer) })).filter(x => x.d !== null);
+    nearWinners: function (conf, q, list) {
+        const ds = this.nearIn(conf, q, list).map(p => ({ id: p.id, d: this.nearDiff(q, p.lastAnswer) })).filter(x => x.d !== null);
         if (!ds.length) return [];
         const best = Math.min(...ds.map(x => x.d));
         return ds.filter(x => x.d === best).map(x => x.id);
@@ -793,6 +823,44 @@ App.RuleEngine = {
         // 記事を選んでいない問題も、正解・別解の文字があれば文字の一致で決める（司会者の判定を待たない）
         return (this.wikiDecides(q) || names.some(t => t !== null && t !== undefined && norm(t))) ? false : null;
     },
+
+    // ---------------------------------------------------------
+    // 択一の複数正解「正解の数で競う」（conf.multiMost）— 選んだ正解の数が一番多い1人だけが〇。
+    //   1つでも外れを選んだ人は0個。一番多い人が2人以上なら、だれにも点は入らない（減点もしない）
+    //   一番でない人（1個以上）は lastResult 'lose' ＋ partialHits（ミスに数えない・点なし）
+    //   司会者の判定・モニター・解答者・見本は、どれもこの4つだけで決める（別に数えない）
+    // ---------------------------------------------------------
+    mostOn: function (conf, q) {
+        const c = conf || {};
+        return !!c.multiMost && !!q && q.type === 'choice' && !!q.multiCorrect && Array.isArray(q.correct) && this.can('multiMost', this.context(c, [q]), c).ok;
+    },
+    mostHits: function (q, ans) {
+        if (ans === null || ans === undefined || ans === '') return 0;
+        const picks = [...new Set((typeof ans === 'object' ? Object.values(ans) : [ans]).map(Number))], ok = q.correct.map(Number);
+        return picks.every(i => ok.includes(i)) ? picks.length : 0;
+    },
+    // list は { id, lastAnswer }。勝った人の id（いなければ null）
+    mostWinId: function (q, list) {
+        const h = (list || []).map(p => ({ id: p.id, n: this.mostHits(q, p.lastAnswer) })), best = Math.max(0, ...h.map(x => x.n));
+        const top = h.filter(x => x.n === best);
+        return best > 0 && top.length === 1 ? top[0].id : null;
+    },
+    // 一番でない人の呼び名（並べ替えなどは「部分点」）
+    partWord: function (conf, q) { return this.mostOn(conf, q) ? '点なし' : '部分点'; },
+
+    // ---------------------------------------------------------
+    // 早押し「誤答◯回で相手に点」（conf.wrongGive）— その問題で◯回誤答した人はもう押せない。
+    //   押せる人が1人だけ残ったら、その人に正解の点が入って問題は終わる（2人ならそのまま相手に）
+    //   「答え直しなし」「休み」は1回で押せなくなるので、いつも1回
+    // ---------------------------------------------------------
+    wrongGiveN: function (conf, q) {
+        const c = conf || {}, n = parseInt(c.wrongGive) || 0;
+        if (n <= 0 || !q || !this.can('wrongGive', this.context(c, [q]), c).ok) return 0;
+        return this.oneMissOut(c) ? 1 : n;
+    },
+    oneMissOut: function (conf) { const c = conf || {}; return ['otetski', 'rest'].includes(c.buzzPenalty || 'otetski') && c.assocRetry !== 'hint'; },
+    // 相手に入る点 — 正解の点（一番乗り・連続正解の上乗せはしない）。hint … 開いたヒントの数
+    givePts: function (conf, q, hint) { return this.correctPoints({ ...(conf || {}), fastBonus: 0, streakBonus: 0 }, q, { rank: 0, hint }); },
 
     // 並べ替えの部分点 — 正しい位置にある項目の数で点を付ける（全部合っていれば普通の正解）
     //   conf.sortPartial: 'per'（合った数×◯点）／'min'（◯個以上で◯点）
