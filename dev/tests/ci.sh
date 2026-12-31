@@ -266,6 +266,7 @@ run preview_real "1280: 再生と 同じ・同じ・同じ | 文字切れ Q4 印
 run pc_thumb "1280: rules: 書く欄=広い 絵=隅 | design: 書く欄=広い 絵=隅 | 打つと絵も=変わる 大きく=重なる 閉じる=Esc/押す 並び=動かない | タイトル=枠 絵=隠す 帯=同じ高さ 問題に戻る=書く欄 || 1920: rules: 書く欄=広い 絵=隅 | design: 書く欄=広い 絵=隅 | 打つと絵も=変わる 大きく=重なる 閉じる=Esc/押す 並び=動かない | タイトル=枠 絵=隠す 帯=同じ高さ 問題に戻る=書く欄 || 390: 絵=なし"
 run set_send "set send all ok"
 run send_pick "send pick all ok"
+run set_pick "set pick all ok"
 run rehearsal_back "rehearsal back ok"
 run saved_new_set "390: 空=一番上「問題を作る」 あり=一番上「問題を作る」 フォルダ=一番上「問題を作る」 押した後=select-type-view 同じ部屋=出ない | 1280: 空=一番上「問題を作る」 あり=一番上「問題を作る」 フォルダ=一番上「問題を作る」 押した後=select-type-view 同じ部屋=出ない | 保存先: フォルダから=年末›予選/年末›予選 一覧=フォルダの新作,前のセット メニューから=一番上/一番上"
 run carry_next "carry next all ok"
