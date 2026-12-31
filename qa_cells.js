@@ -3,7 +3,7 @@
  *
  *   2026-12-31 持ち主「一問一答で作った問題を持ってくることもできる仕様に」（作った後に流用したい）。
  *   一問一答の項目がマスのどこへ行くかは FIELDS の1か所だけ。空いているマスに順に入れる動きも fillList / fillGenres の1か所だけ。
- *   「他セットから追加」（set_merge.js）・「別のセットへ」（set_send.js・set_pick.js）・パネルの「まとめて貼り付け」（panel_board.js）が同じ物を使う。
+ *   「他セットから追加」（set_merge.js）・「別のセットへ」（set_send.js）・パネルの「まとめて貼り付け」（panel_board.js）が同じ物を使う。
  *   一問一答に項目を足したら FIELDS にも足す（dev/tests/qa_cells.js が、表に無い項目を見つけて落ちる）。
  * =======================================================*/
 
@@ -142,7 +142,7 @@ App.QaCells = {
     },
 
     // 保存してあるパネルのセット item に picked（一問一答）を入れた形を作る（書き込まない。set_send.js plan から）
-    //   戻り値 { up: 書く所と中身, back: 元の中身, all: 入れた後の問題, put: 入れた数, left: 入らなかった問題, lost } か null（入れられる盤が無い）
+    //   戻り値 { up: 書く所と中身, all: 入れた後の問題, put: 入れた数, left: 入らなかった問題, lost } か null（入れられる盤が無い）
     plan: function (item, picked) {
         const PB = window.App.PanelBoard;
         const raw = item.questions || [];
@@ -152,8 +152,8 @@ App.QaCells = {
         if (kind !== 'one' && kind !== 'board') return null;
         const cells = picked.map(q => this.toCell(q, kind));
         const all = qs.map(q => Object.assign({}, q));
-        const up = {}, back = {};
-        const set = (path, v, old) => { up[path] = v === undefined ? null : v; back[path] = old === undefined ? null : old; };
+        const up = {};
+        const set = (path, v) => { up[path] = v === undefined ? null : v; };
         const sizeOf = (q) => PB.boardSize(q.design || item.design || {}, item.config || {}, q);
         let k = this.boardAt(all, sizeOf), n;
         if (kind === 'board') {
@@ -179,13 +179,12 @@ App.QaCells = {
                 all.forEach((x, i) => {
                     const d = x.design || {};
                     x.design = Object.assign({}, d, { gridRows: r.rows, gridCols: size.cols });
-                    if (i < ent.length) { set(`questions/${ent[i][0]}/design/gridRows`, r.rows, d.gridRows); set(`questions/${ent[i][0]}/design/gridCols`, size.cols, d.gridCols); }
+                    if (i < ent.length) { set(`questions/${ent[i][0]}/design/gridRows`, r.rows); set(`questions/${ent[i][0]}/design/gridCols`, size.cols); }
                 });
-                const d = item.design || {};
-                set('design/gridRows', r.rows, d.gridRows); set('design/gridCols', size.cols, d.gridCols);
+                set('design/gridRows', r.rows); set('design/gridCols', size.cols);
             }
         }
-        if (k >= 0) PB.SEALED.forEach(f => { if (all[k][f] !== undefined || qs[k][f] !== undefined) set(`questions/${ent[k][0]}/${f}`, all[k][f], qs[k][f]); });
-        return { up, back, all, put: n, left: picked.slice(n), lost: this.lostLine(picked.slice(0, n), kind) };
+        if (k >= 0) PB.SEALED.forEach(f => { if (all[k][f] !== undefined || qs[k][f] !== undefined) set(`questions/${ent[k][0]}/${f}`, all[k][f]); });
+        return { up, all, put: n, left: picked.slice(n), lost: this.lostLine(picked.slice(0, n), kind) };
     },
 };

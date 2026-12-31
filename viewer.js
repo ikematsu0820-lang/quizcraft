@@ -1967,7 +1967,7 @@ window.App.Viewer = {
         grid.style.minHeight = '0';
         mainText.style.flexDirection = 'column';
         mainText.style.justifyContent = 'flex-start';
-        R._live = { q, st };
+        R.live(mainText, q, st, d, conf, band);
         Object.values(this._answerCards || {}).forEach(c => { if (c.isConnected) c.style.transform = 'rotateY(180deg)'; }); // 1人ずつめくる時も、正解で全部開く
         this.updateAnswerWall(this._players);
         requestAnimationFrame(() => { try { this.fitAnswerText(grid); } catch (e) { /* noop */ } });
