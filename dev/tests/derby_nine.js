@@ -103,7 +103,7 @@ const DERBY = { type: 'sort', rp: 'bet', bets: ['tan', 'fuku', 'tri'], q: '司�
       const lum = (c) => { const v = c.match(/[\d.]+/g).map(Number); return c.startsWith('color(') ? [v.slice(-4, -1).map(x => x * 255), v.length > 3 ? v[v.length - 1] : 1] : [v.slice(0, 3), v[3] === undefined ? 1 : v[3]]; };
       const [rc, al] = lum(getComputedStyle(document.querySelector('.kb-row')).backgroundColor);
       const bg = (String(d.mainBgColor || '').match(/^#([0-9a-f]{6})$/i) || [])[1];
-      if (bg) { const B = [0, 2, 4].map(i => parseInt(bg.slice(i, i + 2), 16)); const df = B.reduce((t, x, i) => t + Math.abs((rc[i] - x) * al), 0) / 3; if (df < 5) out.push(`行の地が見えない ${df.toFixed(1)}`); }
+      if (bg) { const B = [0, 2, 4].map(i => parseInt(bg.slice(i, i + 2), 16)); const df = B.reduce((t, x, i) => t + Math.abs((rc[i] - x) * al), 0) / 3; if (df < 5 && !/inset/.test(getComputedStyle(document.querySelector('.kb-row')).boxShadow)) out.push(`行の地が見えない ${df.toFixed(1)}`); }
       return out;
     }, [o, DERBY]);
     const go = async (tag, o) => { const r = await draw(o); if (r.length) bad.push(`板 ${tag}: ${r.join('・')}`); await shot(m, `board-${tag}`); };

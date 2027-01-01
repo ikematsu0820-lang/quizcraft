@@ -63,8 +63,8 @@ const [part, parts] = (process.env.SHARD || '1/1').split('/').map(Number), ONLY 
       }, [theme, q, look[card].conf]);
       for (const scene of scenes.filter(s => !['title', 'rest', 'end'].includes(s))) {
         n++;
-        const r = await p.evaluate(async ([theme, scene]) => {
-          const h = document.getElementById('tvt'), out = []; App.MonitorStage.show(h, { ...window.__tv, scene });
+        const look1 = (again) => p.evaluate(async ([theme, scene, again]) => {
+          const h = document.getElementById('tvt'), out = []; if (!again) App.MonitorStage.show(h, { ...window.__tv, scene });
           let D, V; for (let i = 0; i < 100; i++) { await new Promise(r => setTimeout(r, 60)); D = h.querySelector('iframe')?.contentDocument; V = D && D.getElementById('viewer-content'); if (V && V.querySelector('.th-corner') && D.getElementById('viewer-main-text').childElementCount) break; }
           await new Promise(r => setTimeout(r, 900)); // 出る動きが終わるまで
           const W = D.defaultView, M = D.getElementById('viewer-main-text'), cs = (e) => W.getComputedStyle(e), box = V.getBoundingClientRect();
@@ -77,6 +77,7 @@ const [part, parts] = (process.env.SHARD || '1/1').split('/').map(Number), ONLY 
           const clear = (v) => v === 'transparent' || /, 0(\.[0-4]\d*)?\)$/.test(v) || / \/ 0(\.[0-4]\d*)?\)$/.test(v);
           // 地に直に書いた字は、ふちどりがある（柄の上では、ふちどりのない字は読めない）
           const bare = (e) => { const own = parseFloat(cs(e).webkitTextStrokeWidth) || 0; if (own > 0) return false; for (let x = e; x && x !== V; x = x.parentElement) if (!clear(cs(x).backgroundColor) || cs(x).backgroundImage !== 'none' || cs(x, '::before').content !== 'none' && !clear(cs(x, '::before').backgroundColor)) return false; return true; };
+          if (cr && [...M.querySelectorAll('*')].some(e => { if (!col.slice(0, 2).includes(cs(e).backgroundColor)) return false; const r = e.getBoundingClientRect(); return r.width && r.right > cr.left + 2 && r.top < cr.bottom - 2 && r.bottom > cr.top; })) out.push('番組名の札が問題の板に重なる');
           const w = D.createTreeWalker(M, 4); let over = '', hit = '', thin = '';
           while (w.nextNode()) {
             const s = w.currentNode.textContent.trim(), e = w.currentNode.parentElement; if (!s || /^(STYLE|SCRIPT)$/.test(e.tagName) || cs(e).visibility === 'hidden' || !e.offsetWidth) continue;
@@ -91,7 +92,8 @@ const [part, parts] = (process.env.SHARD || '1/1').split('/').map(Number), ONLY 
           if (thin) out.push(`地の上にふちどりのない字「${thin.slice(0, 60)}」`);
           if (over && scene !== 'bridge') out.push(`字が外に出る「${over.slice(0, 12)}」`); if (hit) out.push(`番組名の札に重なる「${hit.slice(0, 12)}」`);
           return out;
-        }, [theme, scene]);
+        }, [theme, scene, again]);
+        let r = await look1(false); for (let k = 0; k < 2 && r.length; k++) r = await look1(true); // 出る動きの途中だった時のために、もう一度見る
         r.forEach(t => bad.push(`${theme} ${card} ${scene}: ${t}`));
         if (SHOT) await p.screenshot({ path: `${SHOT}/${theme}-${card}-${scene}.png` });
       }

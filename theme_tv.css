@@ -111,10 +111,13 @@
 .tv-on #viewer-kodds > div { border-radius: var(--tv-radius); background: var(--tv-q-frame); }
 .tv-on .pbv-legend { color: var(--tv-ink); font-weight: 900; -webkit-text-stroke: 0.6cqh var(--tv-out); paint-order: stroke fill; }
 
+/* 発表の行（競馬・数字予想）は、地と同じ色のテーマでも見えるようにふちを付ける */
+.tv-on :is(.kb-row, .kb-p, .vn-row) { box-shadow: inset 0 0 0 0.35cqh var(--tv-rim); }
+
 /* 行の中の強い色（順位・記号・倍率） */
 .tv-on :is(.kb-row em, .kb-face i, .kb-p:not(.win) .kb-p2 span) { color: var(--tv-hot); }
 .tv-on .kb-pay { color: var(--tv-ink); -webkit-text-stroke: 0.8cqh var(--tv-out); paint-order: stroke fill; font-weight: 900; }
-.tv-on .kb-pay b { color: #ffe14a; }
+.tv-on .kb-pay b { color: inherit; }
 
 /* 並べ替え・順位の正解 */
 .tv-on .sa-mark { padding: 0.6cqh 2.4cqw; background: #d0121e; border-radius: var(--tv-radius); }
@@ -203,6 +206,7 @@
 
 /* ---------- 番組名の札: 右上のふちに付ける。どの場面でも上を同じだけ空ける（viewer.js renderDecor） ---------- */
 .tv-on.th-named #viewer-main-text { padding-top: 5cqh; }
+.tv-on.th-named .kb { top: 4cqh; }
 .tv-on.th-named > .th-corner:is(.th-at-tr, .th-at-tl) { top: 0; max-width: 60cqw; padding: 0.7cqh 1.8cqw; border-radius: 0 0 0 1.2cqh; background: var(--tv-name, var(--tv-tag)); color: var(--tv-tag-text); font-size: 3.4cqh; line-height: 1.2; letter-spacing: 0.04em; }
 .tv-on.th-named > .th-corner.th-at-tr { right: 0; }
 .tv-on.th-named > .th-corner.th-at-tl { left: 0; border-radius: 0 0 1.2cqh 0; }
