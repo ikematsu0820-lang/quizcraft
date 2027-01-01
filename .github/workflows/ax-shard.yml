@@ -1,0 +1,28 @@
+# 作業用（dev・main には入れない）: 全部の試験を8つに分けて流す
+name: ax shard
+on:
+  push:
+    branches: ['claude/shard-ax*']
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        i: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - env:
+          PLAYWRIGHT: playwright
+          I: ${{ matrix.i }}
+        run: |
+          sed -i 's/^  n=\$((n+1))$/  n=$((n+1)); [ $((n % 12)) -eq $I ] || return 0/' dev/tests/ci.sh
+          grep -c 'n % 12' dev/tests/ci.sh
+          bash dev/tests/ci.sh
