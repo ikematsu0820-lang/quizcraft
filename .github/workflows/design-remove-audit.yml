@@ -7,7 +7,7 @@ permissions:
 jobs:
   audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
         with: { fetch-depth: 0 }
@@ -33,11 +33,16 @@ jobs:
           sleep 1
           node dev/tests/dr_shots.js > dr/shots.txt 2>&1 || true
           r() { n=$1; shift; (timeout 280 env "$@"; echo "exit $?") > dr/$n.txt 2>&1; }
+          # 前のテスト版で、解答者画面の色だけを試さないと、同じ設定が「変わらない」になるか
+          sed -i "s/ playerTheme: \['off'\],//; s/'playerTheme', 'playerImages'\]/'playerImages']/" /tmp/before/dev/tests/design_keys.js
+          (cd /tmp/before; (timeout 280 env APP_URL=http://127.0.0.1:8766/index.html ONLY=sort,card_game node dev/tests/design_keys.js; echo "exit $?") > $GITHUB_WORKSPACE/dr/before_keys.txt 2>&1)
           r old_decor node dev/tests/old_decor.js
-          r mut_a APP_URL=http://127.0.0.1:8771/index.html node dev/tests/old_decor.js
-          r mut_b APP_URL=http://127.0.0.1:8772/index.html node dev/tests/old_decor.js
           r mut_c APP_URL=http://127.0.0.1:8773/index.html node dev/tests/old_decor.js
-          r keys ONLY=choice node dev/tests/design_keys.js
+          r keys ONLY=sort,card_game,rank_hb,slide_two node dev/tests/design_keys.js
+          r live ONLY=sort,card_game,rank_hb,slide_two,choice node dev/tests/design_live.js
+          r num0 HALF=0 node dev/tests/num_fields.js
+          r num1 HALF=1 node dev/tests/num_fields.js
+          for i in 1 2; do r swipe$i node dev/tests/swipe_back.js; r judge$i node dev/tests/judge_early.js; done
       - if: always()
         run: |
           git config user.name "dr-audit" && git config user.email "dr-audit@users.noreply.github.com"
