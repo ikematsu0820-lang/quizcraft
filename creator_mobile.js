@@ -799,6 +799,8 @@ App.CreatorMobile = {
             }
             C.renderActivePanelContent('design');
         } else if (kind === 'rules') {
+            // 先にシートを出してから描く — 隠れたままだと画面の幅で測り、開いた時だけ横の切り替えが右へはみ出した（選んで描き直すと直る 2027-01-01）
+            document.getElementById('cm-sheet').classList.remove('hidden');
             C.rulesSubTab = sub || 'main'; // 要約でタップした時は、その見出しを開けて、そこまで動かす（rule_panel.js applyView）
             C.renderActivePanelContent('rules');
         } else if (kind === 'bulk') {
