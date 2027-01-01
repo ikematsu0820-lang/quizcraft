@@ -6,8 +6,8 @@ const APP = 'file://' + path.resolve(__dirname, '../../index.html');
 const SHOT = process.env.SHOT || ''; if (SHOT) fs.mkdirSync(SHOT, { recursive: true });
 const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
 const ONLY = (process.env.ONLY || '').split(',').filter(Boolean);
-// 一問一答の2つは同じ画面の中で書き続ける形（浮いた表は無い）— 「追加して次へ」の後は、そのまま次の問題文を書ける
-const KEEP = ['free', 'slideshow'];
+// 一問一答・数字予想は同じ画面の中で書き続ける形（浮いた表は無い）— 「追加して次へ」の後は、そのまま次の問題文を書ける
+const KEEP = ['free', 'num_group', 'slideshow'];
 const bad = [], log = [];
 const one = async (b, t) => {
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
@@ -29,7 +29,7 @@ const one = async (b, t) => {
     await p.evaluate(() => { window.__auto.length = 0; });
     await act(); await wait(1000);
     const r = await p.evaluate(() => ({ auto: [...new Set(window.__auto)], on: (() => { const a = document.activeElement; return a && /^(TEXTAREA|INPUT)$/.test(a.tagName) && !a.closest('.qd-ov') ? a.id || a.className : ''; })(),
-      write: !!document.querySelector('#creator-view.cm-edit:not(.hidden)') || [...document.querySelectorAll('#cs-screen .cs-q')].some(e => e.getBoundingClientRect().width && !e.closest('[inert]')) }));
+      write: App.CreatorScript.active() ? !!App.CreatorScript.pageOpen : !!document.querySelector('#creator-view.cm-edit:not(.hidden)') }));
     seen.push(`${name}${r.write ? '' : '（一覧）'}=${r.auto.join('・') || 'なし'}`);
     if (!ok && (r.auto.length || r.on)) bad.push(`${t} ${name}: 勝手に開いた ${r.auto.join('・')} ${r.on}`);
     await shot(name);
