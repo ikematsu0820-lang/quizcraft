@@ -44,7 +44,8 @@ const PAGE = () => {
     for (let k = 0; k < 10; k++) { now.forEach((a, i) => { a.currentTime = T[i].delay + T[i].duration * (k + 0.5) / 10; }); window.__fr.push(shape(`動きの${k * 10 + 5}%・${Math.round(T[0].duration * (k + 0.5) / 10)}`)); }
     now.forEach((a, i) => { a.currentTime = was[i] || 0; });
   };
-  new MutationObserver(seek).observe(document, { subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
+  // 測るのは次に描く直前（rAF）。付いたその場だと、アプリが同じコマの中で前の形式の部品を片付ける前の、画面に出ない姿を測ってしまう
+  new MutationObserver(() => { if (window.__on && !window.__due) { window.__due = true; requestAnimationFrame(() => { window.__due = false; seek(); }); } }).observe(document, { subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
   window.__rec = () => { const fr = [], t0 = performance.now(); window.__fr = fr; window.__on = true; const t = () => { if (!window.__on) return; fr.push(shape(Math.round(performance.now() - t0))); requestAnimationFrame(t); }; requestAnimationFrame(t); };
   // 止まったか: 画面の動きが残っておらず、続けて3コマ同じ
   window.__still = () => new Promise(res => { const t0 = performance.now(); let was = '', n = 0; const f = () => { const now = JSON.stringify(window.__look()); n = !moving().some(a => a.playState !== 'finished') && !document.querySelector('.view.qc-enter, .view.qc-leave') && now === was ? n + 1 : 0; was = now; if (n >= 3 || performance.now() - t0 > 8000) res(n >= 3); else requestAnimationFrame(f); }; requestAnimationFrame(f); });
