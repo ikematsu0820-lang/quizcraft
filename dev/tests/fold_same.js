@@ -5,7 +5,7 @@
 //   3. デザイン: 全部開けて中の物を1つずつ押しても、どの見出しも閉じない・押した見出しの場所が動かない・ほかの見出しの中身が古いまま残らない
 //   4. 「名前を付けて残す」は1つだけ。「残りわずか」の動く見本は、ほかの見出しを触っても止まらない
 //   5. スマホのデザインは横のタブのまま（▾は無い）
-//   HALF=0・1 で形式を半分ずつ。SHOT=出力先 で写真も撮る
+//   HALF=0・1 で形式を半分ずつ、ONLY=choice で1つだけ。SHOT=出力先 で写真も撮る
 const path = require('path'); const fs = require('fs');
 const APP = 'file://' + path.resolve(process.env.ROOT || path.resolve(__dirname, '../..'), 'index.html');
 const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
@@ -28,7 +28,7 @@ const SHOT = process.env.SHOT; if (SHOT) fs.mkdirSync(SHOT, { recursive: true })
   };
   const p0 = await open(true);
   const HALF = process.env.HALF;
-  const types = (await p0.evaluate(() => [...document.querySelectorAll('#select-type-view .type-select-card[data-type]')].map(x => x.dataset.type))).filter((t, i) => !HALF || i % 2 === Number(HALF));
+  const types = (await p0.evaluate(() => [...document.querySelectorAll('#select-type-view .type-select-card[data-type]')].map(x => x.dataset.type))).filter((t, i) => process.env.ONLY ? t === process.env.ONLY : !HALF || i % 2 === Number(HALF));
   // 5. スマホのデザイン
   await start(p0, types[0]);
   const sp = await p0.evaluate(async () => {
@@ -97,7 +97,7 @@ const SHOT = process.env.SHOT; if (SHOT) fs.mkdirSync(SHOT, { recursive: true })
         if (t === 'choice') { // 動く見本
           const run = await p.evaluate(async () => {
             App.Data.currentConfig.timeLimitEnabled = 'on'; App.Creator.renderActivePanelContent('design');
-            const a = !!App.Design._timerDemoId; document.querySelector('#cp-right .ds-fold:not([data-tab="timer"]) [data-ds-key]').click();
+            const a = !!App.Design._timerDemoId; document.querySelector('#cp-right .ds-fold:not([data-tab="timer"]) [data-ds-key]')?.click();
             await new Promise(r => setTimeout(r, 300)); const b = !!App.Design._timerDemoId;
             document.querySelector('#cp-right .fold-head[data-tab="timer"]').click(); await new Promise(r => setTimeout(r, 300));
             return [a, b, !!App.Design._timerDemoId].join();
