@@ -80,6 +80,14 @@ App.ChoiceSkin = {
         return this.isFaint(c) ? '#0d1626' : c;
     },
 
+    // 第◯問の札 — 数字は1つのまとまりにする（縦書きの札で、10問目からも横に並ぶ）
+    numTag: function (tag, text) {
+        const box = document.createElement('span');
+        tag.textContent = '';
+        tag.append(box);
+        String(text).split(/(\d+)/).forEach(s => { if (!s) return; const b = /^\d/.test(s) ? document.createElement('b') : null; if (b) b.textContent = s; box.append(b || s); });
+    },
+
     qNumLabel: function (st, fallbackIdx) {
         if (st && st.qNumLabel) return st.qNumLabel;
         const i = st && st.qIndex !== undefined ? st.qIndex : (fallbackIdx || 0);
@@ -210,7 +218,7 @@ App.ChoiceSkin = {
             if (d.qNumBadge !== false && !qa.querySelector('.qs-num')) {
                 const tag = document.createElement('span');
                 tag.className = 'qs-num';
-                tag.textContent = (d.qSkin === 'board' || d.qSkin === 'tv') ? this.boardLabel(st) : this.qNumLabel(st);
+                this.numTag(tag, (d.qSkin === 'board' || d.qSkin === 'tv') ? this.boardLabel(st) : this.qNumLabel(st));
                 qa.insertBefore(tag, qa.firstChild);
             }
             if (d.stage) this.keyWords(qa);
@@ -326,7 +334,7 @@ App.ChoiceSkin = {
                     if (!tag) { tag = document.createElement('span'); tag.className = 'qs-num'; qa.insertBefore(tag, qa.firstChild); }
                     const idx = (C && C.editingIndex !== null && C.editingIndex !== undefined && C.editingIndex >= 0)
                         ? C.editingIndex : ((window.App.Data.createdQuestions || []).length);
-                    tag.textContent = (d.qSkin === 'board' || d.qSkin === 'tv') ? `第${idx + 1}問` : `Q${idx + 1}`;
+                    this.numTag(tag, (d.qSkin === 'board' || d.qSkin === 'tv') ? `第${idx + 1}問` : `Q${idx + 1}`);
                 }
             }
         } else {

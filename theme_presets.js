@@ -91,7 +91,7 @@ App.Themes = {
     // 一覧の順番がそのまま選択画面の並び。
     // 番組のセット（tv）: 舞台・部品・色の組・動きの4枚で描く（theme_tv.css）。字には影も光も付けない。
     //   id は前のテーマを引き継ぐ（前に作ったセットは fresh が読み替える）
-    // 着せ替え（group: 'dress'）: 新聞・学校・レトロは今までの描き方のまま
+    // 着せ替え（group: 'dress'）: 新聞・学校・レトロ。描き方は番組のセットと同じ（tv）
     list: [
         {
             id: 'golden', name: '夜の特番', desc: '青いガラスと金の札',
@@ -202,43 +202,60 @@ App.Themes = {
             },
         },
         {
-            // 新聞記事 — 生成りの紙に墨の文字、明朝の見出し、罫線で区切る
-            id: 'newspaper', group: 'dress', name: '新聞記事', desc: '生成りの紙に明朝の見出し',
-            fx: 'none', font: 'mincho', accent: '#b91c1c', timer: 'number', frame: '#1a1a1a',
-            bridge: { style: 'typewriter', bg: '#f1ead9', text: '#1a1a1a' },
-            skin: { c: 'card', pal: '', q: 'board', fx: '', frame: true },
+            // 新聞記事 — 紙面を敷きつめた地に、白い切り抜き。縦書きの黒い札、正解は黄色いマーカー
+            id: 'newspaper', group: 'dress', name: '新聞記事', desc: '紙面の地と縦書きの札',
+            fx: 'none', font: 'mincho', accent: '#c8141f', timer: 'ball', bridge: { style: 'typewriter', bg: '#e4dbc4', text: '#141414' },
+            tv: {
+                ground: 'paper', tate: '1', qPat: 'rules',
+                q: '#fffdf4', qText: '#141414', qFrame: '#141414', qRim: '#fffdf4', key: 'var(--th-accent)', tag: '#141414', tagText: '#fffdf4', name: 'var(--th-accent)',
+                face: '#fffdf4', faceText: '#141414', rim: '#141414', depth: '#141414', radius: '0cqh', num: '#141414', numText: '#fffdf4',
+                base: '#141414', ink: '#141414', out: '#fffdf4', hot: 'var(--th-accent)', good: '#ffe22e', goodText: '#141414',
+            },
+            palettes: [{ name: '生成りと赤', bg: '#e4dbc4', accent: '#c8141f' }, { name: 'うす桃と赤', bg: '#eebfae', accent: '#c8141f' }, { name: '灰と青', bg: '#c4cbd1', accent: '#1749a8' }, { name: 'うす緑と赤', bg: '#bfd0b4', accent: '#c8141f' }],
             colors: {
-                mainBgColor: '#f1ead9',
-                qTextColor: '#1a1a1a', qBgColor: '#faf6ec', qBorderColor: '#1a1a1a',
-                cTextColor: '#1a1a1a', cBgColor: '#faf6ec', cBorderColor: '#1a1a1a',
-                revealTextColor: '#faf6ec', revealBorderColor: '#b91c1c', revealBgColor: '#b91c1c',
-                pbBg: '#faf6ec', pbText: '#1a1a1a', pbBorder: '#1a1a1a', pbOk: '#b91c1c', pbOkText: '#faf6ec', pbDone: '#e4dcc6', pbDoneText: '#9a8f75', pbGloss: 'none',
+                mainBgColor: '#e4dbc4',
+                qTextColor: '#141414', qBgColor: '#fffdf4', qBorderColor: '#141414',
+                cTextColor: '#141414', cBgColor: '#fffdf4', cBorderColor: '#141414',
+                revealTextColor: '#141414', revealBorderColor: '#ffe22e', revealBgColor: '#ffe22e',
+                pbBg: '#fffdf4', pbText: '#141414', pbBorder: '#141414', pbOk: '#ffe22e', pbOkText: '#141414', pbDone: '#8d93a0', pbDoneText: '#e9ebf0', pbGloss: 'none',
             },
         },
         {
-            // 学校 — 黒板の緑に木の枠、チョークの白と黄色、手書きの文字
-            id: 'school', group: 'dress', name: '学校', desc: '黒板とチョークの教室',
-            fx: 'none', fxOver: { tfx_shadow: 'drop', tfx_shadowColor: 'rgba(255,255,255,0.35)' }, font: 'hand', accent: '#fde047', timer: 'clock', frame: '#8b5a2b',
-            bridge: { style: 'typewriter', bg: '#1f3b2d', text: '#f5f5f0' },
-            skin: { c: '', pal: '', q: '', fx: '', frame: true },
+            // 学校 — 木の枠の黒板に、問題はチョークの字、選択肢は磁石で留めた紙
+            id: 'school', group: 'dress', name: '学校', desc: '黒板のチョークと磁石の紙',
+            fx: 'none', font: 'hand', accent: '#ffe04a', timer: 'clock', bridge: { style: 'typewriter', bg: '#1f5a43', text: '#ffffff' },
+            tv: {
+                ground: 'board', ball: '1', four: true, cols: 2, chalk: '1',
+                q: 'color-mix(in srgb, var(--th-bg) 78%, #000)', qText: '#ffffff', qFrame: '#f4f6ee', qRim: 'transparent', key: 'var(--th-accent)', tag: '#ffe04a', tagText: '#1c2b24',
+                face: '#fffef8', faceText: '#1c2b24', rim: '#d9ddd0', depth: 'color-mix(in srgb, var(--th-bg) 45%, #000)', radius: '0.5cqh', num: '#d8232a', numText: '#ffffff',
+                base: '#9a6a3a', ink: '#ffffff', out: 'color-mix(in srgb, var(--th-bg) 62%, #000)', hot: '#d8232a', good: '#ffe04a', goodText: '#1c2b24', strip: '#7a4f27',
+            },
+            palettes: [{ name: '緑', bg: '#1f5a43', accent: '#ffe04a' }, { name: '青', bg: '#1f4a78', accent: '#ffe04a' }, { name: '黒', bg: '#33383c', accent: '#ffe04a' }, { name: 'えんじ', bg: '#7a2f3a', accent: '#ffe04a' }],
             colors: {
-                mainBgColor: '#1f3b2d',
-                qTextColor: '#f5f5f0', qBgColor: 'transparent', qBorderColor: 'rgba(245, 245, 240, 0.35)',
-                cTextColor: '#f5f5f0', cBgColor: 'transparent', cBorderColor: 'rgba(245, 245, 240, 0.6)',
-                revealTextColor: '#1f3b2d', revealBorderColor: '#fde047', revealBgColor: '#fde047',
-                pbBg: '#2a4a38', pbText: '#f5f5f0', pbBorder: '#f5f5f0', pbOk: '#fde047', pbOkText: '#1f3b2d', pbDone: '#18301f', pbDoneText: '#4d6b58', pbGloss: 'none',
+                mainBgColor: '#1f5a43',
+                qTextColor: '#ffffff', qBgColor: '#184634', qBorderColor: '#f4f6ee',
+                cTextColor: '#1c2b24', cBgColor: '#fffef8', cBorderColor: '#d9ddd0',
+                revealTextColor: '#1c2b24', revealBorderColor: '#ffe04a', revealBgColor: '#ffe04a',
+                pbBg: '#fffef8', pbText: '#1c2b24', pbBorder: '#d9ddd0', pbOk: '#ffe04a', pbOkText: '#1c2b24', pbDone: '#8d93a0', pbDoneText: '#e9ebf0', pbGloss: 'none',
             },
         },
         {
-            id: 'retro', group: 'dress', name: 'レトロゲーム', desc: 'ドット文字のゲーム画面',
-            fx: 'solid', font: 'pixel', accent: '#76ff03', timer: 'number', bridge: { style: 'typewriter', bg: '#101010', text: '#76ff03' },
-            skin: { c: '', pal: '', q: '', fx: '' },
+            // レトロゲーム — ドットで描いた景色に、角の欠けた黒い窓
+            id: 'retro', group: 'dress', name: 'レトロゲーム', desc: 'ドットの景色と黒い窓',
+            fx: 'none', font: 'pixel', accent: '#ffe600', timer: 'ball', bridge: { style: 'typewriter', bg: '#2a1a78', text: '#ffffff' },
+            tv: {
+                ground: 'dots', pixel: '1', four: true, cols: 2,
+                q: '#08081a', qText: '#ffffff', qFrame: '#ffffff', qRim: '#08081a', key: 'var(--th-accent)', tag: '#08081a', tagText: 'var(--th-accent)',
+                face: '#08081a', faceText: '#ffffff', rim: '#ffffff', depth: '#08081a', radius: '0cqh', num: '#d8131f', numText: '#ffffff',
+                base: '#ffffff', ink: '#ffffff', out: '#08081a', hot: 'var(--th-accent)', good: '#ffe600', goodText: '#08081a', strip: '#08081a',
+            },
+            palettes: [{ name: '紫', bg: '#2a1a78', accent: '#ffe600' }, { name: '青', bg: '#2f86e0', accent: '#ffe600' }, { name: '赤', bg: '#c2405a', accent: '#ffe600' }, { name: '緑', bg: '#1d8a5a', accent: '#ffe600' }],
             colors: {
-                mainBgColor: '#101010',
-                qTextColor: '#76ff03', qBgColor: '#000000', qBorderColor: '#76ff03',
-                cTextColor: '#ffffff', cBgColor: '#000000', cBorderColor: '#ffffff',
-                revealTextColor: '#000000', revealBorderColor: '#ffeb3b', revealBgColor: '#ffeb3b',
-                pbBg: '#000000', pbText: '#76ff03', pbBorder: '#76ff03', pbOk: '#ffeb3b', pbOkText: '#000000', pbDone: '#101010', pbDoneText: '#2e5e10', pbGloss: 'none',
+                mainBgColor: '#2a1a78',
+                qTextColor: '#ffffff', qBgColor: '#08081a', qBorderColor: '#ffffff',
+                cTextColor: '#ffffff', cBgColor: '#08081a', cBorderColor: '#ffffff',
+                revealTextColor: '#08081a', revealBorderColor: '#ffe600', revealBgColor: '#ffe600',
+                pbBg: '#08081a', pbText: '#ffffff', pbBorder: '#ffffff', pbOk: '#ffe600', pbOkText: '#08081a', pbDone: '#8d93a0', pbDoneText: '#e9ebf0', pbGloss: 'none',
             },
         },
         {
@@ -406,12 +423,58 @@ App.Themes = {
             grid: `${svg(1600, 900, `<g fill='none' stroke='#fff' opacity='.16' stroke-width='3'><path d='M-40 260 560-90M-40 520 1000-90M600 990 1640 380M1040 990 1640 640'/></g><g fill='#fff' opacity='.1'><path d='M0 0H420L0 245Z'/><path d='M1600 900H1180L1600 655Z'/></g>`)} 0 0 / 100% 100%, radial-gradient(ellipse 80% 70% at 50% 45%, ${mix(74, '#fff')}, transparent 72%), linear-gradient(180deg, ${mix(100, '#000')}, ${mix(72, '#000')})`,
             // 街の灯り
             lights: `${svg(1600, 900, `<g fill='#fff'>${[[120, 140, 46, .2], [300, 60, 22, .35], [210, 330, 30, .16], [70, 560, 60, .14], [330, 760, 40, .2], [1500, 110, 58, .2], [1330, 60, 26, .32], [1420, 320, 34, .16], [1540, 560, 48, .18], [1300, 800, 56, .16], [760, 50, 20, .3], [960, 860, 30, .22], [600, 850, 18, .32], [1120, 60, 34, .16]].map(([x, y, r, o]) => `<circle cx='${x}' cy='${y}' r='${r}' opacity='${o}'/>`).join('')}</g>`)} 0 0 / 100% 100%, repeating-linear-gradient(115deg, transparent 0 4%, color-mix(in srgb, var(--th-accent) 22%, transparent) 4% 5%), linear-gradient(150deg, ${mix(70, '#ff2ea6')}, ${mix(100, '#000')} 60%, ${mix(60, '#000')})`,
+            // 紙面: 縦の字の段・見出し・写真を敷きつめる
+            paper: (() => {
+                let b = ''; const ink = `fill='#000'`;
+                const col = (x, y, h, w) => { for (let i = 0; i * 13 < w - 6; i++) b += `<path d='M${x + 5 + i * 13} ${y}V${y + h - ((i * 37) % 5 === 0 ? 46 : 0)}' stroke='#000' stroke-width='7' stroke-dasharray='8 3.4 7 2.6 8 3' opacity='.3'/>`; };
+                const head = (x, y, w, h) => { b += `<rect x='${x}' y='${y}' width='${w}' height='${h}' ${ink} opacity='.34'/>`; };
+                const pic = (x, y, w, h) => { b += `<rect x='${x}' y='${y}' width='${w}' height='${h}' ${ink} opacity='.16'/><path d='M${x} ${y + h}L${x + w * 0.34} ${y + h * 0.4}L${x + w * 0.55} ${y + h * 0.7}L${x + w * 0.74} ${y + h * 0.5}L${x + w} ${y + h}Z' ${ink} opacity='.2'/><circle cx='${x + w * 0.78}' cy='${y + h * 0.26}' r='${h * 0.1}' ${ink} opacity='.2'/>`; };
+                const line = (d) => { b += `<path d='${d}' stroke='#000' stroke-width='2.5' opacity='.5' fill='none'/>`; };
+                head(24, 18, 62, 250); col(100, 20, 246, 190); pic(310, 20, 250, 168); col(310, 200, 66, 250); col(580, 20, 246, 330); head(930, 18, 44, 250); col(990, 20, 246, 200); head(1210, 18, 120, 30); col(1210, 62, 204, 120); pic(1350, 20, 226, 150); col(1350, 184, 82, 226);
+                line('M20 284H1580M20 292H1580');
+                col(24, 312, 250, 260); head(304, 308, 48, 256); col(366, 312, 250, 120); line('M500 300V580'); pic(520, 312, 300, 200); col(520, 526, 40, 300); col(840, 312, 250, 250); line('M1106 300V580'); head(1126, 308, 60, 256); col(1200, 312, 250, 376);
+                line('M20 582H1580');
+                pic(24, 602, 230, 180); col(24, 796, 88, 230); col(274, 602, 282, 300); head(594, 600, 54, 284); col(664, 602, 282, 180); line('M862 590V890'); head(884, 600, 260, 42); col(884, 656, 228, 260); col(1160, 602, 282, 150); pic(1330, 602, 246, 190); col(1330, 806, 78, 246);
+                return `${svg(1600, 900, b)} 0 0 / 100% 100%, linear-gradient(180deg, ${mix(100, '#000')}, ${mix(88, '#000')})`;
+            })(),
+            // 黒板: 木の枠、チョークの落書き、下の受け皿
+            board: (() => {
+                const ck = (c, o, w) => `fill='none' stroke='${c}' stroke-width='${w}' stroke-linecap='round' stroke-linejoin='round' opacity='${o}'`;
+                const petals = (x, y, r, c) => Array.from({ length: 7 }, (_, i) => { const a = i / 7 * 6.283; return `<circle cx='${x + Math.cos(a) * r}' cy='${y + Math.sin(a) * r}' r='${r * 0.46}' ${ck(c, 0.6, 4)}/>`; }).join('') + `<path d='M${x - r * 0.2} ${y}a${r * 0.2} ${r * 0.2} 0 1 1 ${r * 0.24} ${r * 0.18}a${r * 0.42} ${r * 0.42} 0 1 1 ${r * 0.34} -${r * 0.34}' ${ck(c, 0.6, 4)}/>`;
+                const b = `<g fill='#fff'><path d='M90 120L760 60 800 190 130 260Z' opacity='.05'/><path d='M700 330L1520 250 1540 430 740 500Z' opacity='.06'/><path d='M60 560L820 620 800 780 80 740Z' opacity='.05'/></g>`
+                    + `<g ${ck('#fff', 0.5, 5)}><path d='M46 300l16-44 16 44M52 286h20M96 258v42M84 278h24'/><path d='M1500 300h56M1500 318h56'/><path d='M1502 96a40 40 0 1 0 58 54M1540 84l8 26 26 2-20 16 8 26'/><path d='M40 800l60-92 60 92zM100 708v92'/><path d='M1440 830c20-40 40-40 52 0 12 40 34 40 50 0'/></g>`
+                    + petals(1512, 560, 40, '#ffb3c4') + petals(74, 470, 30, '#ffe04a')
+                    + `<g fill='#a8743f'><path d='M0 0H1600V18H0ZM0 0H20V900H0ZM1580 0H1600V900H1580Z'/></g><path d='M0 868H1600V900H0Z' fill='#8a5a2c'/><path d='M0 868H1600V874H0Z' fill='#c08a50'/><path d='M20 18H1580V23H20ZM20 18H25V868H20Z' fill='#000' opacity='.35'/>`
+                    + `<g><rect x='150' y='856' width='66' height='12' rx='4' fill='#fff'/><rect x='232' y='856' width='46' height='12' rx='4' fill='#ffd84a'/><rect x='292' y='856' width='54' height='12' rx='4' fill='#ff9db3'/><rect x='1330' y='840' width='130' height='28' rx='4' fill='#2f4fa8'/><rect x='1330' y='858' width='130' height='10' fill='#e8e2d0'/></g>`;
+                return `${svg(1600, 900, b)} 0 0 / 100% 100%, linear-gradient(180deg, ${mix(100, '#000')}, ${mix(88, '#000')})`;
+            })(),
+            // ドットの景色: 空の帯・星と雲・階段の山・下の石の段
+            dots: (() => {
+                const r = (x, y, w, h, c, o) => `<rect x='${x}' y='${y}' width='${w}' height='${h}' fill='${c}'${o ? ` opacity='${o}'` : ''}/>`;
+                let b = '';
+                [[0, .0], [14, .08], [26, .16], [38, .25], [50, .35], [60, .46]].forEach(([y, o], i, a) => { if (!o) return; b += r(0, y, 160, (a[i + 1] || [84])[0] - y, '#fff', o); for (let x = i % 2; x < 160; x += 2) b += r(x, y - 1, 1, 1, '#fff', o); });
+                [[6, 8], [22, 3], [37, 11], [58, 5], [79, 9], [97, 3], [113, 12], [131, 5], [149, 9], [12, 21], [150, 24], [88, 18]].forEach(([x, y], i) => { b += i % 3 ? r(x, y, 1, 1, '#fff') : r(x - 1, y, 3, 1, '#fff') + r(x, y - 1, 1, 3, '#fff'); });
+                const cloud = (x, y) => r(x + 3, y, 5, 2, '#fff') + r(x + 10, y + 1, 4, 1, '#fff') + r(x + 1, y + 2, 15, 2, '#fff') + r(x, y + 4, 18, 1, '#fff');
+                b += cloud(3, 31) + cloud(140, 36) + cloud(66, 1);
+                const hill = (cx, top, step, o) => { for (let y = top, w = 4; y < 82; y += 2, w += step) b += r(cx - w / 2, y, w, 2, '#000', o); };
+                hill(22, 52, 5, .28); hill(84, 58, 6, .28); hill(54, 66, 6, .22); hill(112, 68, 7, .22);
+                // お城の影と、石の床
+                const castle = (x, y) => r(x, y, 20, 34, '#000', .4) + [0, 4, 8, 12, 16].map(d => r(x + d, y - 2, 2, 2, '#000', .4)).join('') + r(x - 5, y - 8, 6, 42, '#000', .4) + r(x + 19, y - 8, 6, 42, '#000', .4) + [-5, -1, 19, 23].map(d => r(x + d, y - 10, 2, 2, '#000', .4)).join('') + r(x - 3, y - 3, 2, 3, '#ffe27a') + r(x + 21, y - 3, 2, 3, '#ffe27a') + r(x + 8, y + 6, 3, 4, '#ffe27a');
+                b += castle(134, 44);
+                b += r(0, 80, 160, 10, '#000', .55);
+                for (let y = 0; y < 2; y++) for (let x = -6 * y; x < 160; x += 12) b += r(x, 81 + y * 5, 11, 4, '#fff', .32) + r(x, 81 + y * 5, 11, 1, '#fff', .3);
+                return `${svg(160, 90, `<g shape-rendering='crispEdges'>${b}</g>`)} 0 0 / 100% 100%, linear-gradient(var(--th-bg), var(--th-bg))`;
+            })(),
         };
     })(),
+    // 板の柄（tv.qPat）— 問題の板の面に重ねる。上下の罫線
+    Q_PAT: {
+        rules: ['top', 'bottom'].map(v => `linear-gradient(#141414, #141414) center ${v} 1cqh / calc(100% - 2cqh) 0.3cqh no-repeat`).join(', '),
+    },
     TV_VARS: [['q', '--tv-q'], ['qText', '--tv-q-text'], ['qFrame', '--tv-q-frame'], ['qRim', '--tv-q-rim'], ['key', '--tv-key'], ['tag', '--tv-tag'], ['tagText', '--tv-tag-text'], ['name', '--tv-name'],
         ['face', '--tv-face'], ['faceText', '--tv-face-text'], ['rim', '--tv-rim'], ['depth', '--tv-depth'], ['radius', '--tv-radius'], ['num', '--tv-num'], ['numText', '--tv-num-text'],
-        ['base', '--tv-base'], ['ink', '--tv-ink'], ['out', '--tv-out'], ['hot', '--tv-hot'], ['good', '--tv-good'], ['goodText', '--tv-good-text']],
-    TV_FLAGS: [['ball', 'tvk-ball'], ['sticker', 'tvk-sticker'], ['slant', 'tvk-slant']],
+        ['base', '--tv-base'], ['ink', '--tv-ink'], ['out', '--tv-out'], ['hot', '--tv-hot'], ['good', '--tv-good'], ['goodText', '--tv-good-text'], ['strip', '--tv-strip']],
+    TV_FLAGS: [['ball', 'tvk-ball'], ['sticker', 'tvk-sticker'], ['slant', 'tvk-slant'], ['tate', 'tvk-tate'], ['pixel', 'tvk-pixel'], ['chalk', 'tvk-chalk']],
     // 自分で変えた色は、テーマの部品の色より先に使う（テーマのままの色の時は、部品の色を使う）
     OWN_VARS: [['qBgColor', '--tv-q'], ['qTextColor', '--tv-q-text'], ['qBorderColor', '--tv-q-frame'], ['cBgColor', '--tv-face'], ['cTextColor', '--tv-face-text'], ['cBorderColor', '--tv-rim'],
         ['revealBgColor', '--tv-good'], ['revealTextColor', '--tv-good-text'], ['pbBg', '--tv-pb'], ['pbText', '--tv-pb-text'], ['pbOk', '--tv-pb-ok'], ['pbOkText', '--tv-pb-ok-text']],
@@ -419,6 +482,8 @@ App.Themes = {
         const t = d && d.stage && this.get(d.stage);
         const tv = t && t.tv;
         this.TV_VARS.forEach(([k, v]) => { if (tv && tv[k] !== undefined) el.style.setProperty(v, tv[k]); else el.style.removeProperty(v); });
+        const pat = tv && this.Q_PAT[tv.qPat];
+        if (pat) el.style.setProperty('--tv-q-pat', pat); else el.style.removeProperty('--tv-q-pat');
         const own = tv && this.plainOf(t.id, d.paletteIdx);
         this.OWN_VARS.forEach(([k, v]) => {
             if (own && d[k] && !this.same(d[k], own[k])) el.style.setProperty(v, d[k]);

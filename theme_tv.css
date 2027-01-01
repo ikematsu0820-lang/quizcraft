@@ -11,13 +11,16 @@
  * 強さは「.cskin-tv.cskin」のように重ねて上げ、上塗りの印は使わない。
  * =======================================================*/
 
+/* 部品のふちと厚み（行・札・名前）。角ばった枠のテーマは下の tvk-pixel で替える */
+.tv-on { --tv-radius2: calc(var(--tv-radius) + 0.8cqh); --tv-edge: inset 0 0 0 0.45cqh var(--tv-rim), 0 0.9cqh 0 var(--tv-depth); }
+
 /* ---------- 2 部品: 問題の板（太い枠・左の札・中の面） ---------- */
 .tv-on .qskin-tv.qskin-tv .q-area {
     --f: 1.5cqh; --tag: 0cqh;
     position: relative; isolation: isolate;
     margin-top: 3cqh; margin-bottom: 3.4cqh;
     padding: calc(var(--f) + 1.8cqh) 4cqh calc(var(--f) + 1.8cqh) calc(var(--tag) + 4cqh);
-    border: 0; border-radius: calc(var(--tv-radius) + 0.8cqh);
+    border: 0; border-radius: var(--tv-radius2);
     background: var(--tv-q-frame);
     box-shadow: inset 0 0 0 0.4cqh var(--tv-q-rim), 0 1cqh 0 var(--tv-depth);
     color: var(--tv-q-text);
@@ -28,7 +31,7 @@
 .tv-on .qskin-tv.qskin-tv .q-area::before {
     content: ''; position: absolute; z-index: -1;
     inset: var(--f) var(--f) var(--f) calc(var(--tag) + var(--f));
-    background: var(--tv-q); border-radius: var(--tv-radius);
+    background: var(--tv-q-pat, none), var(--tv-q); border-radius: var(--tv-radius);
 }
 .tv-on .qskin-tv.qskin-tv .q-area:has(> .qs-num) { --tag: 17cqh; }
 .tv-on .qskin-tv.qskin-tv .qs-num {
@@ -51,7 +54,7 @@
     position: relative; gap: 2.4cqh; padding: 0 3cqh 0 0;
     color: var(--tv-face-text); background: var(--tv-face);
     border: 0; border-radius: var(--tv-radius);
-    box-shadow: inset 0 0 0 0.45cqh var(--tv-rim), 0 0.9cqh 0 var(--tv-depth);
+    box-shadow: var(--tv-edge);
     font-weight: 900; letter-spacing: 0; text-shadow: none;
 }
 .tv-on .tv-row.tv-row > .tv-no.tv-no {
@@ -92,9 +95,9 @@
 
 .tv-on .dist-bar::after { color: var(--tv-ink); }
 /* 正解者の名前の札 */
-.tv-on .th-winners-name { padding: 1cqh 3cqw; background: var(--tv-good); color: var(--tv-good-text); border-radius: var(--tv-radius); box-shadow: inset 0 0 0 0.45cqh var(--tv-rim), 0 0.9cqh 0 var(--tv-depth); text-shadow: none; }
+.tv-on .th-winners-name { padding: 1cqh 3cqw; background: var(--tv-good); color: var(--tv-good-text); border-radius: var(--tv-radius); box-shadow: var(--tv-edge); text-shadow: none; }
 /* 得点・脱落の札 */
-.tv-on :is(.sb-card, .th-elim-card) { border: 0; border-radius: var(--tv-radius); background: var(--tv-face); color: var(--tv-face-text); box-shadow: inset 0 0 0 0.45cqh var(--tv-rim), 0 0.7cqh 0 var(--tv-depth); }
+.tv-on :is(.sb-card, .th-elim-card) { border: 0; border-radius: var(--tv-radius); background: var(--tv-face); color: var(--tv-face-text); box-shadow: var(--tv-edge); }
 .tv-on :is(.sb-name, .sb-score) { color: inherit; }
 .tv-on .sb-card.sb-now { background: var(--tv-good); color: var(--tv-good-text); }
 
@@ -107,12 +110,13 @@
 .tv-on .tv-row.tv-row.dt-rest { opacity: 1; filter: brightness(0.62) saturate(0.7); }
 .tv-on .tv-row > .tv-name:first-child, .tv-on .tv-row > .choice-prefix[style*="none"] + .tv-name { padding-left: 3cqh; }
 /* 競馬の倍率・盤の下の持ち主 */
-.tv-on #viewer-kodds b { color: #ffe14a; font-family: inherit; font-weight: 900; }
-.tv-on #viewer-kodds > div { border-radius: var(--tv-radius); background: var(--tv-q-frame); }
+.tv-on #viewer-kodds span { opacity: 1; }
+.tv-on #viewer-kodds b { color: var(--tv-key); font-family: inherit; font-weight: 900; }
+.tv-on #viewer-kodds > div { border-radius: var(--tv-radius); background: var(--tv-q); color: var(--tv-q-text); box-shadow: inset 0 0 0 0.45cqh var(--tv-q-frame); }
 .tv-on .pbv-legend { color: var(--tv-ink); font-weight: 900; -webkit-text-stroke: 0.6cqh var(--tv-out); paint-order: stroke fill; }
 
 /* 早押しの「文字」のマス: 行と同じ板。下の段は letter_pick.css（--lp-foot）が空けているので、正解者の帯の分は重ねて空けない */
-.tv-on #viewer-pick i:not(.lp-dot) { background: var(--tv-face); color: var(--tv-face-text); border-radius: var(--tv-radius); box-shadow: inset 0 0 0 0.45cqh var(--tv-rim), 0 0.9cqh 0 var(--tv-depth); }
+.tv-on #viewer-pick i:not(.lp-dot) { background: var(--tv-face); color: var(--tv-face-text); border-radius: var(--tv-radius); box-shadow: var(--tv-edge); }
 .tv-on #viewer-pick i.is-now { background: var(--tv-good); color: var(--tv-good-text); }
 .tv-on.lp-assoc .qskin-tv .c-area.c-fit { margin-bottom: 1.4cqh; }
 
@@ -134,7 +138,8 @@
 
 /* カウントアップの盤 */
 .tv-on .ng-head { padding: 1cqh 2cqw; background: var(--tv-q); border-radius: var(--tv-radius); box-shadow: 0 0 0 0.8cqh var(--tv-q-frame); margin: 1cqh 0.6cqw 2.4cqh; }
-.tv-on .ng-grid { padding: 0.8cqh; background: var(--tv-base); border-radius: var(--tv-radius); box-shadow: 0 0 0 0.35cqh var(--tv-q-rim); }
+.tv-on .ng-grid { padding: 0.8cqh; }
+.tv-on .ng-grid > .ng-cell { box-shadow: 0 0 0 0.6vh var(--tv-base); }
 
 /* 残り秒数の玉 — 右下の角に重ねる。地や板のどの色の上でも読める赤と白 */
 .tv-on .tv-root.tv-ball { top: auto; right: 1.6cqh; bottom: 1.4cqh; width: 14cqh; height: 14cqh; }
@@ -143,7 +148,7 @@
 
 /* 結果の一覧 */
 .tv-on .th-rank-title { letter-spacing: 0.08em; }
-.tv-on .th-rank-row { color: var(--tv-face-text); background: var(--tv-face); border-radius: var(--tv-radius); box-shadow: inset 0 0 0 0.45cqh var(--tv-rim), 0 0.7cqh 0 var(--tv-depth); }
+.tv-on .th-rank-row { color: var(--tv-face-text); background: var(--tv-face); border-radius: var(--tv-radius); box-shadow: var(--tv-edge); }
 .tv-on .th-rank-row.th-rank-1 { color: var(--tv-good-text); background: var(--tv-good); }
 .tv-on .th-rank-row .th-rank-no { color: var(--tv-hot); font-weight: 900; }
 .tv-on .th-rank-row.th-rank-1 .th-rank-no { color: inherit; }
@@ -154,21 +159,21 @@
 .tv-on .rv-strip { background: var(--tv-strip, var(--tv-q-frame)); border-radius: var(--tv-radius); box-shadow: 0 0 0 0.35cqh var(--tv-q-rim); }
 
 /* タイトルの札 */
-.tv-on .tt-board { padding: 5cqh 6cqw; background: var(--tv-q); border: 1.6cqh solid var(--tv-q-frame); border-radius: calc(var(--tv-radius) + 0.8cqh); box-shadow: 0 0 0 0.5cqh var(--tv-q-rim), 0 1.6cqh 0 0.5cqh var(--tv-depth); }
+.tv-on .tt-board { padding: 5cqh 6cqw; background: var(--tv-q); border: 1.6cqh solid var(--tv-q-frame); border-radius: var(--tv-radius2); box-shadow: 0 0 0 0.5cqh var(--tv-q-rim), 0 1.6cqh 0 0.5cqh var(--tv-depth); }
 .tv-on :is(.tt-ready, .vw-lobby) { font-weight: 900; -webkit-text-stroke: 0.7cqh var(--tv-out); paint-order: stroke fill; }
 
 /* ---------- 盤（パネル）: 台の上に板を隙間なく並べる ---------- */
 .tv-on .pbv { padding: 2.4cqh 2cqw; gap: 2cqh; }
-.tv-on .pbv-theme { padding: 1.4cqh 3cqw; font-size: 6cqh; line-height: 1.2; color: var(--tv-q-text); background: var(--tv-q); border: 1cqh solid var(--tv-q-frame); border-radius: calc(var(--tv-radius) + 0.8cqh); box-shadow: 0 0 0 0.35cqh var(--tv-q-rim), 0 1cqh 0 var(--tv-depth); text-shadow: none; }
+.tv-on .pbv-theme { padding: 1.4cqh 3cqw; font-size: 6cqh; line-height: 1.2; color: var(--tv-q-text); background: var(--tv-q); border: 1cqh solid var(--tv-q-frame); border-radius: var(--tv-radius2); box-shadow: 0 0 0 0.35cqh var(--tv-q-rim), 0 1cqh 0 var(--tv-depth); text-shadow: none; }
 .tv-on .pbv-dense .pbv-theme { padding-block: 0.4cqh; font-size: 5cqh; border-width: 0.6cqh; }
-.tv-on .pbv-grid { gap: 1cqh; padding: 1cqh; background: var(--tv-base); border-radius: calc(var(--tv-radius) + 0.8cqh); box-shadow: 0 0 0 0.35cqh var(--tv-q-rim); }
+.tv-on .pbv-grid { gap: 1cqh; padding: 1cqh; background: var(--tv-base); border-radius: var(--tv-radius2); box-shadow: 0 0 0 0.35cqh var(--tv-q-rim); }
 .tv-on .pbv-panel { border: 0; border-radius: var(--tv-radius); box-shadow: none; color: var(--tv-pb-text, var(--tv-face-text)); text-shadow: none; }
 .tv-on .pbv-panel.yet:not(.imgface) { background-color: var(--tv-pb, var(--tv-face)); }
 .tv-on :is(.pbv-label, .pbv-big, .pbv-qtext, .bq-cat, .bq-pts) { text-shadow: none; }
 .tv-on .pbv-panel.ok:not(.own) { background-color: var(--tv-pb-ok, var(--tv-good)); color: var(--tv-pb-ok-text, var(--tv-good-text)); }
 .tv-on .bq-cat { border-radius: var(--tv-radius); background: var(--tv-tag); color: var(--tv-tag-text); font-size: 0.8em; }
 .tv-on .bq-face .bq-pts { color: var(--tv-pb-text, var(--tv-face-text)); font-family: inherit; }
-.tv-on .pbv-qcard:not(.mini) { background: var(--tv-q); color: var(--tv-q-text); border: 1.5cqh solid var(--tv-q-frame); border-radius: calc(var(--tv-radius) + 0.8cqh); box-shadow: 0 0 0 0.4cqh var(--tv-q-rim), 0 1cqh 0 var(--tv-depth); }
+.tv-on .pbv-qcard:not(.mini) { background: var(--tv-q); color: var(--tv-q-text); border: 1.5cqh solid var(--tv-q-frame); border-radius: var(--tv-radius2); box-shadow: 0 0 0 0.4cqh var(--tv-q-rim), 0 1cqh 0 var(--tv-depth); }
 
 /* ---------- 4 動き: 正解の見せ方（design.fxReveal） ---------- */
 /* 塗る: 光と動きなし */
@@ -247,3 +252,16 @@
 .tvk-slant .qskin-tv.qskin-tv .q-area::before { left: var(--f); }
 .tvk-slant .qskin-tv.qskin-tv .qs-num { font-size: 5.6cqh; font-style: italic; padding-right: 2.4cqh; box-sizing: border-box; clip-path: polygon(0 0, 100% 0, calc(100% - 4cqh) 100%, 0 100%); border-radius: 0; }
 .tvk-slant .tv-row.tv-row > .tv-no.tv-no { padding: 0 0.62em 0 0.4em; font-style: italic; clip-path: polygon(0 0, 100% 0, calc(100% - 0.36em) 100%, 0 100%); }
+/* 縦書きの札（新聞の見出し） */
+.tvk-tate .qskin-tv.qskin-tv .q-area:has(> .qs-num) { --tag: 11.5cqh; }
+.tvk-tate .qskin-tv.qskin-tv .qs-num { container-type: size; }
+/* 低い板でも3文字が収まるように、字の大きさは札の高さから決める */
+.tvk-tate .qskin-tv.qskin-tv .qs-num > span { writing-mode: vertical-rl; font-size: min(28cqh, 44cqw); letter-spacing: 0.04em; }
+.qs-num b { font-weight: inherit; text-combine-upright: all; }
+/* 角の欠けた枠（ドット絵の窓） */
+:is(.tvk-tate, .tvk-pixel) { --tv-radius2: 0cqh; }
+.tvk-pixel { --px: 0.6cqh; --tv-edge: 0 calc(-1 * var(--px)) 0 var(--tv-rim), 0 var(--px) 0 var(--tv-rim), calc(-1 * var(--px)) 0 0 var(--tv-rim), var(--px) 0 0 var(--tv-rim); }
+.tvk-pixel .qskin-tv.qskin-tv .q-area { --f: 0cqh; box-shadow: var(--tv-edge); }
+.tvk-pixel .tv-ball .tv-ball-orb { border-radius: 0; }
+/* チョークの囲み: 細い白い線と、地の黒板の色 */
+.tvk-chalk .qskin-tv.qskin-tv .q-area { --f: 0.7cqh; box-shadow: none; }
