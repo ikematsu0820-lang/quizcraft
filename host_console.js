@@ -123,7 +123,7 @@ App.HostConsole = {
             [['hc-exit', 'メニューに戻る', () => document.getElementById('host-close-studio-btn-simple')?.click()],
              ['hc-mon-here', 'この端末でモニターを見る', () => document.querySelector('#unified-toggle-container [data-role="viewer"]')?.click()],
              ['hc-pb-end', 'このパネルを終える', () => this.S()?.pbEnd?.()],
-             ['hc-sd-end', '同順位で終える', () => { this.snapshot('同順位で終える'); this.S()?.sdStop?.(); }]].forEach(([id, t, fn]) => {
+             ['hc-sd-end', '同順位で終える', () => this.S()?.sdStop?.()]].forEach(([id, t, fn]) => {
                 const b = document.createElement('button');
                 b.type = 'button'; b.id = id; b.className = 'hc-back hc-menu-only hidden'; b.textContent = t; b.onclick = fn;
                 row.appendChild(b);
@@ -985,6 +985,7 @@ App.HostConsole = {
     });
     H.wrap('goNext', '次の問題へ');
     H.wrap('showNote', '解説を表示');
+    H.wrap('sdStop', '同順位で終える');
     H.wrap('judgeBuzz', function (ok) { return ok ? '〇の判定' : '✕の判定'; });
     H.wrap('judgeWrittenQueue', function (_, ok) { return ok ? '〇の判定' : '✕の判定'; });
     H.wrap('updatePlayerScore', function (_, ok) { return ok ? '〇の判定' : '✕の判定'; });

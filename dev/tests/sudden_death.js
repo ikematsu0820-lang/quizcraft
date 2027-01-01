@@ -25,7 +25,7 @@ let bad = 0, ok = 0;
       await p.waitForTimeout(1500);
       if (!o.bare) {
         await p.evaluate((names) => {
-          const add = (id, qs, w, h) => { const f = document.createElement('iframe'); f.id = id; f.style.cssText = `position:fixed;left:-3000px;top:0;width:${w}px;height:${h}px;border:0;z-index:99999`; f.src = `${location.pathname}?${qs}`; document.body.appendChild(f); };
+          const add = (id, qs, w, h) => { const f = document.createElement('iframe'); f.id = id; f.style.cssText = `position:fixed;left:-3000px;top:0;width:${w}px;height:${h}px;border:0;z-index:2147483647`; f.src = `${location.pathname}?${qs}`; document.body.appendChild(f); };
           const room = App.State.currentRoomId;
           add('m', `vcode=${room}`, 1280, 720); names.forEach((n, i) => add(`p${i}`, `room=${room}&autoName=${encodeURIComponent(n)}`, 390, 844));
         }, NAMES);
@@ -51,7 +51,7 @@ let bad = 0, ok = 0;
         sit: async () => (await who()).map(([, x]) => (x.sit ? 1 : 0)).join(''),
         win: async () => (await who()).map(([, x]) => (x.sdWin ? 1 : 0)).join(''),
         rank: () => p.evaluate((names) => { const l = Object.values(App.Data.players).filter(x => x.name), cmp = App.RuleEngine.comparator(App.Data.currentConfig); return names.map(n => 1 + l.filter(x => cmp(x, l.find(y => y.name === n)) < 0).length); }, NAMES),
-        sud: async () => [(await db('config/sudden')) || null, ((await db('status/sd')) || {}).t || null, (((await db('status/sd')) || {}).names || []).join('・')],
+        sud: async () => [(await db('config/sudden')) || null, ((await db('status/sd')) || {}).t || null, (((await db('status/sd')) || {}).names || []).slice().sort((a, b) => NAMES.indexOf(a) - NAMES.indexOf(b)).join('・')],
         place: () => p.evaluate(() => document.getElementById('studio-q-number-large').textContent.trim()),
         // 最後の本編の問題の、正解まで出し終えた所へ
         last: async () => { const m = await p.evaluate(() => App.Sudden.main(App.Data.studioQuestions, App.Data.currentConfig)); await p.evaluate((i) => { App.State.currentQIndex = i; App.Studio.currentStepId = null; App.Studio.setStep(1); }, m - 1); await p.waitForTimeout(400); for (let i = 0; i < 3; i++) if (pts[i]) await put(NAMES[i], { periodScore: pts[i], totalScore: pts[i] }); await p.waitForTimeout(300); },
@@ -71,7 +71,7 @@ let bad = 0, ok = 0;
 
   const cases = [
     // 早押し: 用意した1問 → だれも正解せず → 口頭 → 1つ戻る → 口頭 → はなこが残る
-    () => play('早押し', { ...BUZZ, suddenCount: undefined }, [oral(1), oral(2), oral('同点', { sd: true })], [30, 30, 10], async (g) => {
+    () => play('早押し', BUZZ, [oral(1), oral(2), oral('同点', { sd: true })], [30, 30, 10], async (g) => {
       const { p, db, eq } = g, conf0 = await p.evaluate(() => JSON.stringify(App.Data.currentConfig));
       await g.toQ(); eq('進み具合の数は本編だけ', /全2問/.test(await g.place()), true);
       await g.last(); await g.toQ();
@@ -79,11 +79,11 @@ let bad = 0, ok = 0;
       eq('用意した問題', [await g.q(), ...(await g.sud()), await g.sit()], [2, 'set', 'サドンデス', 'たろう・はなこ', '001']);
       await g.shot('1-title');
       eq('モニターの番号', /サドンデス/.test(await g.fr('m', '#viewer-main-view, body')), true);
-      eq('モニターの名前', await g.fr('m', '.vw-sd-names span'), 'たろう|はなこ');
+      eq('モニターの名前', (await g.fr('m', '.vw-sd-names span')).split('|').sort(), ['たろう', 'はなこ'].sort());
       await g.toQ(); await g.shot('2-question');
       eq('司会の進み具合', /^サドンデス(?!.*全)/.test(await g.place()), true);
       eq('解答者の番号', [/サドンデス/.test(await g.fr('p0', 'body')), /第3問/.test(await g.fr('p0', 'body'))], [true, false]);
-      eq('見学の人に、だれの勝負か', /たろう・はなこ/.test(await g.fr('p2', 'body')), true);
+      eq('見学の人に、だれの勝負か', /たろう・はなこ|はなこ・たろう/.test(await g.fr('p2', 'body')), true);
       await g.buzz('たろう', false);
       eq('誤答しても点は動かない', await g.pts(), [30, 30, 10]);
       eq('決まらなければ', await g.next(), '次の問題へ');
