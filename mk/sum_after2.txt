@@ -1,0 +1,3 @@
+card_sum: 設定 28 | 変わらない rv-winnerShow
+    playerTheme theme palette ground bgImage q.bgImage logo cornerText rv-judgeCue rv-winnerShow rv-playerScoreView mainBgColor accentColor tagColor revealBgColor revealTextColor wrongColor tfx_fill tfx_stroke tfx_shadow textFx fontFamily bgFx bgmVol sfxVol fxLevel bridgeStyle fxWrong
+design keys NG
