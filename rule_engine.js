@@ -167,6 +167,8 @@ App.RuleEngine = {
         letter: { label: '文字', sub: '1文字ずつ選んで自動判定' },
         four: { label: '4択', sub: '4つから選んで自動判定' },
     },
+    //   問題をどう出すか（conf.readAloud。ルールの「出題」と、司会者の問題の札で同じ名前）
+    ASK: { label: '問題の出し方', show: '画面に出す', read: '読み上げ' },
     // 解答形式の名前（HOW）の鍵 — 文字・4択は口頭の問題のまま、セットの設定で変わる
     howKey: function (conf, ctx) { const c = conf || {}; return c.ansPick && this.can('ansPick', ctx, c).ok ? c.ansPick : ctx.answerBy; },
     // 答える時間の名前 — 文字は1文字ごとに数え直す
