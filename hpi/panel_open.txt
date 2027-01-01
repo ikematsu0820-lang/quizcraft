@@ -1,0 +1,2 @@
+panel open ok
+exit 0
