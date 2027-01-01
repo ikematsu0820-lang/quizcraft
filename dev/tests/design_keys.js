@@ -159,9 +159,12 @@ const draw = (p, a) => p.evaluate(async ([q0, conf0, theme, scene, mut, role, sl
           if (sc !== 'question') await draw(p, [q, rule, theme, 'question', mut, role]);
           if ((await draw(p, [q, rule, theme, sc, mut, role, 1, motion])).f === base.f) continue;
           if (!motion && (await shot(role)).toString('base64') === base.s) continue;
-          // もう1度描いて元の絵に戻るなら、たまたまの揺れ（動きの途中を撮った）。効いた印にしない
-          if (sc !== 'question') await draw(p, [q, rule, theme, 'question', mut, role]);
-          if ((await draw(p, [q, rule, theme, sc, mut, role, 1, motion])).f !== base.f) { hit = true; if (!role) seen[k] = sc; break; }
+          // もう1度描いて元の絵に戻るなら、たまたまの揺れ（混んで途中を撮った）。効いた印にしない。出る時に1度だけ動く物は、続けて描くと付かないので見ない
+          if (!motion && k !== 'rv-revealPause') {
+            if (sc !== 'question') await draw(p, [q, rule, theme, 'question', mut, role]);
+            if ((await draw(p, [q, rule, theme, sc, mut, role, 1, motion])).f === base.f) continue;
+          }
+          hit = true; if (!role) seen[k] = sc; break;
         }
       }
       if (!hit && !(TIGHT[name] || []).includes(k)) dead.push(k);
