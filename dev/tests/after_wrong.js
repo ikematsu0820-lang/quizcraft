@@ -91,7 +91,7 @@ let bad = 0; const check = (name, ok, got) => { if (ok) console.log('ok  ' + nam
     const read = () => p.evaluate(() => { const r = document.querySelector('.rc-box'); if (!r) return 'なし'; const e = [...r.querySelectorAll('dt, span')].find(x => x.textContent.trim() === '誤答後'); return e ? e.nextElementSibling.textContent.trim() : '行なし'; });
     await p.evaluate(() => document.querySelector('#host-lobby .hl-rule').click()); await p.waitForTimeout(500);
     check(`${T} 待合室`, await read() === want, await read());
-    await p.keyboard.press('Escape'); await p.waitForFunction(() => !document.querySelector('.rc-box')); // 混んでいても、閉じ終わってから次を開く
+    await p.evaluate(() => document.querySelector('.rc-box .qd-cancel').click()); await p.waitForFunction(() => !document.querySelector('.rc-box')); // 混んでいても、閉じ終わってから次を開く
     await p.evaluate(() => { const r = `rooms/${App.State.currentRoomId}/players`; ['たろう', 'はなこ'].forEach((n, i) => window.__fakeDb.ref(`${r}/p${i}`).set({ name: n, isAlive: true, periodScore: 0, totalScore: 0 })); App.RuleCard.open(); }); await p.waitForTimeout(600);
     check(`${T} 「？」`, await read() === want, await read());
     const c = await cut(p, '.rc-box dd, .rc-box dt'); check(`${T} 折れ・切れなし`, !c.length, c);
