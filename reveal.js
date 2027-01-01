@@ -664,7 +664,8 @@ App.Reveal = {
         return `<label class="rv-flag"><input type="checkbox" data-rv-flag="${key}" ${on ? 'checked' : ''}><span>${label}</span></label>`;
     },
     // 正解発表の設定が1つでもあるか。無い形式（カウントアップ）は「解答者の画面」だけになるので、見出しもその名前に
-    hasDesign: function () { const b = document.createElement('div'); this.renderDesign(b, window.App.Data.currentConfig || {}); return !!b.querySelector('[data-rp^="rv-"]:not([data-rp="rv-playerScoreView"]), [data-rv-flag]'); },
+    hasDesign: function () { const b = document.createElement('div'); this.renderDesign(b, window.App.Data.currentConfig || {}); return this.hasMore(b); },
+    hasMore: (box) => !!box.querySelector('[data-rp^="rv-"]:not([data-rp="rv-playerScoreView"]), [data-rv-flag]'),
     tabName: function () { return this.hasDesign() ? '正解発表' : '解答者の画面'; },
     // デザイン › 正解表示 — 判定演出と正解表示（値はセットのルールと同じ所 currentConfig に持つ）
     renderDesign: function (box, conf, onSoft) {
@@ -701,6 +702,7 @@ App.Reveal = {
             if (this.noteWith(nq, conf)) b += R.head('解説の大きさ') + tiles('rvNoteSize', [{ v: 'm', t: '中' }, { v: 'l', t: '大' }, ...(g('rvNoteSize') === 'xl' ? [{ v: 'xl', t: '特大' }] : [])]);
         }
         box.innerHTML = b;
+        if (!this.hasMore(box)) box.querySelector('.rp-head').remove(); // 見出しが「解答者の画面」の時は、同じ名前を2回並べない
         if (R.toRows) R.toRows(box);
         // 大きさは一緒に出す時だけ。場所は空けたまま（選び直しても下の並びがずれない）
         const sz = box.querySelector('[data-rp="rv-rvNoteSize"]')?.closest('.rp-row');

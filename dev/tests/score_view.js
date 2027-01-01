@@ -23,8 +23,10 @@ if (direct.length) bad.push(`値を直に読んでいる: ${direct}`);
       document.querySelector(`[data-free="${side}"]`).click(); await wait(60);
       const go = async (k) => { const t = document.querySelector(`.design-subtab-btn[data-tab="${k}"]`); if (!t.classList.contains('on') || t.classList.contains('ds-closed')) t.click(); await wait(40); return [...document.querySelectorAll('#design-subtab-body .rp-tiles:has([data-rp="rv-playerScoreView"])')]; };
       for (const k of [...document.querySelectorAll('.design-subtab-btn')].map(x => x.dataset.tab)) for (const e of await go(k)) {
-        const row = e.closest('.rp-row'), c = (row.querySelector('.rp-pick') || e).getBoundingClientRect(), l = row.querySelector('.rp-row-label').getBoundingClientRect(); // 見えている操作と名前が重ならず、画面の中にある
-        seen.push({ k, tab: document.querySelector(`.design-subtab-btn[data-tab="${k}"]`).textContent.trim() === (document.querySelector('#design-subtab-body :is([data-rp^="rv-"]:not([data-rp="rv-playerScoreView"]), [data-rv-flag])') ? '正解発表' : '解答者の画面'), name: row.querySelector('.rp-row-label').textContent.trim(), now: e.querySelector('.on').textContent.trim(), out: !c.height || !l.height || c.right > innerWidth || l.right > c.left + 1 });
+        const row = e.closest('.rp-row'), c = (row.querySelector('.rp-pick') || e).getBoundingClientRect(), lab = row.querySelector('.rp-row-label'), l = lab && lab.getBoundingClientRect(); // 見えている操作と名前が重ならず、画面の中にある
+        const more = !!document.querySelector('#design-subtab-body :is([data-rp^="rv-"]:not([data-rp="rv-playerScoreView"]), [data-rv-flag])'), tab = document.querySelector(`.design-subtab-btn[data-tab="${k}"]`).textContent.trim();
+        // 正解発表の設定と並ぶ時は行の名前、これだけの時は見出しの名前が「解答者の画面」（2回は並べない）
+        seen.push({ k, name: more ? tab === '正解発表' && lab?.textContent.trim() : lab ? '2回並ぶ' : tab, now: e.querySelector('.on').textContent.trim(), out: !c.height || (l && !l.height) || c.right > innerWidth || (l && l.right > c.left + 1) });
       }
       if (seen[0]) await go(seen[0].k);
       return seen;
@@ -39,7 +41,7 @@ if (direct.length) bad.push(`値を直に読んでいる: ${direct}`);
       if (!r.heads.length || r.heads.includes('見せ方') || r.left) ng(`${t}: ルールに見せ方が残る（${r.heads}）`);
       if (r.at && r.at !== r.heads[0] && r.at !== '解答') ng(`${t}: 「答えの見せ方」が「${r.at}」にある`);
       await panel('design');
-      for (const side of ['off', 'on']) { const s = await open(side); if (s.length !== 1 || s[0].k !== 'reveal' || !s[0].tab || s[0].name !== '解答者の画面' || s[0].now !== '得点のみ' || s[0].out) ng(`${t} ${side === 'on' ? '形と色' : 'テーマ'}: ${JSON.stringify(s)}`); }
+      for (const side of ['off', 'on']) { const s = await open(side); if (s.length !== 1 || s[0].k !== 'reveal' || s[0].name !== '解答者の画面' || s[0].now !== '得点のみ' || s[0].out) ng(`${t} ${side === 'on' ? '形と色' : 'テーマ'}: ${JSON.stringify(s)}`); }
       if (await val() !== undefined) ng(`${t}: 開いただけで値が入る（${await val()}）`);
     }
     // 2. 一斉にすると「解答」に出る
