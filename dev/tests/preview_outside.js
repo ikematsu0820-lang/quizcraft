@@ -29,9 +29,11 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
       P.close = function () { if (this.ov) window.__closed++; return was.apply(this, arguments); };
     });
     await p.waitForTimeout(500);
-    const open = async (role, wait = 700) => {
+    // 文字の確認の言葉が出ると、スマホは上の段が1行ふえて枠が下がる。出てから測る・押す
+    const open = async (role, wait) => {
       await p.evaluate((role) => { App.Preview.open(); window.__closed = 0; if (role === 'player') document.querySelector('#pv-ov [data-role="player"]').click(); }, role);
-      await p.waitForTimeout(wait);
+      if (wait) { await p.waitForTimeout(wait); return; }
+      await p.waitForFunction(() => document.querySelector('#pv-ov .pv-state').textContent && !document.getElementById('pv-ov').getAnimations().length); await p.waitForTimeout(100);
     };
     const press = (x, y) => (m ? p.touchscreen.tap(x, y) : p.mouse.click(x, y));
     const isOpen = () => p.evaluate(() => !!document.querySelector('#pv-ov:not(.sh-out)'));
