@@ -273,11 +273,7 @@ App.CreatorMobile = {
         this.apply();
         if (window.App.ItemImage) window.App.ItemImage.decorateAll(); // 行の「…」は入力画面になってから付ける
         window.scrollTo(0, 0);
-        if (index === null || index === undefined) this.focusQuestion();
-    },
-
-    focusQuestion: function () {
-        setTimeout(() => document.getElementById('question-text')?.focus(), 50);
+        // 問題文には入らない — 書く所が開くのは、その欄を押した時だけ（2027-01-01 持ち主。creator_script.js popWire）
     },
 
     renderEditHead: function () {
@@ -394,7 +390,6 @@ App.CreatorMobile = {
         this.renderEditHead();
         window.scrollTo(0, 0);
         this.showSavedNote(savedAt, added);
-        this.focusQuestion();
     },
 
     // 「追加して次へ」のあと — 入れた問題と、いま新しい（次の）問題にいることを、ひと目で分かるように
