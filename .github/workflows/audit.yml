@@ -1,0 +1,22 @@
+name: shard audit
+on: { push: { branches: ['claude/audit-shards*'] } }
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy: { fail-fast: false, matrix: { k: [letter1, letter2, panel, panelold] } }
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - env: { PLAYWRIGHT: playwright }
+        run: |
+          if [ ${{ matrix.k }} = panelold ]; then git diff 48268624 48268624^ -- host_core.js host_creator.js | git apply --3way || { git status; exit 1; }; fi
+          python3 -m http.server 8765 >/dev/null 2>&1 & sleep 1
+          t=letter_pick; case ${{ matrix.k }} in panel*) t=pc_panel49;; esac
+          for j in 1 2 3 4 5; do (while :; do node dev/tests/scene_match.js; node dev/tests/fixed_heading.js; done >/dev/null 2>&1) & done
+          for k in 1 2 3 4; do timeout 300 node dev/tests/$t.js | grep -v '^連想' | tail -6 || true; done
