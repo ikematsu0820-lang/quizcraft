@@ -159,9 +159,7 @@ const draw = (p, a) => p.evaluate(async ([q0, conf0, theme, scene, mut, role, sl
           if (sc !== 'question') await draw(p, [q, rule, theme, 'question', mut, role]);
           if ((await draw(p, [q, rule, theme, sc, mut, role, 1, motion])).f === base.f) continue;
           if (!motion && (await shot(role)).toString('base64') === base.s) continue;
-          // もう1度描いて元の絵に戻るなら、たまたまの揺れ（動きの途中を撮った）。効いた印にしない。動きは前の絵から替わった時だけ出るので、元の絵に戻してから同じ順で描く
-          if (sc !== 'question') await draw(p, [q, rule, theme, 'question', pre, role]);
-          await draw(p, [q, rule, theme, sc, pre, role, 1, motion]);
+          // もう1度描いて元の絵に戻るなら、たまたまの揺れ（動きの途中を撮った）。効いた印にしない
           if (sc !== 'question') await draw(p, [q, rule, theme, 'question', mut, role]);
           if ((await draw(p, [q, rule, theme, sc, mut, role, 1, motion])).f !== base.f) { hit = true; if (!role) seen[k] = sc; break; }
         }
