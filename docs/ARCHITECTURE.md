@@ -38,7 +38,7 @@
 | 正解表示・判定演出・問題ごとの欄 | `App.Reveal` | reveal.js |
 | 司会者の進行 | `App.Studio`（`setStep`, `judgeBuzz`, `goNext` …） | host_studio.js |
 | 司会者の本番中の部品（時計・判定・1つ戻る・得点） | `App.HostConsole` | host_console.js |
-| 司会の「？」・待合室の「配点とルール」・解答者の待合室の札・司会者の点の札の点 | `App.RuleCard` | rule_card.js |
+| 司会の「？」・待合室の「配点とルール」・解答者の待合室の札・司会者の「その場の点」 | `App.RuleCard` | rule_card.js |
 | 待合室 | `App.HostLobby` | host_lobby.js |
 | モニター | `App.Viewer`（`render(st)`, `renderQuestionLayout`, `renderDecor` …） | viewer.js |
 | 解答者 | 関数の集まり | player.js |

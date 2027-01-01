@@ -79,10 +79,18 @@ App.HostConsole = {
                 const src = document.querySelector('#host-control-view .mans-hint-next');
                 if (src) src.click();
             };
-            // 点の札（ルールで「その場の点」か配点「司会が決める」を選んだセットだけ出す — syncPts）
+            // その場の点（ルールで「その場の点」か配点「司会が決める」を選んだセットだけ出す — syncPts）
+            //   上から 名前・前のセットで書いた札・打つ欄と ＋− 。打っている欄を作り直さないよう、枠は1回だけ作って中身だけ替える
             const pts = document.createElement('div');
             pts.id = 'hc-pts';
             pts.className = 'hc-pts hidden';
+            pts.innerHTML = `<div class="hc-pts-who"></div><div class="hc-pts-val hc-pts-own"></div>
+                <div class="hc-pts-in"><label class="hc-pts-n"><input type="number" id="hc-pts-n" class="qc-num" min="0" max="${window.App.RuleEngine.HOST_PT_MAX}" data-zero="1" data-np-label="その場の点" data-np-unit="点" aria-label="その場の点" autocomplete="off"><span>点</span></label><div class="hc-pts-val hc-pts-pair"></div></div>`;
+            const num = pts.querySelector('#hc-pts-n');
+            num.oninput = () => this.typePts(num.value);
+            num.onchange = () => { this.typePts(num.value); num.value = this.ptsTyped() || ''; };
+            num.onkeydown = (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); num.blur(); } };
+            num.onblur = () => this.syncPts();
             bar.insertBefore(pts, at);
             pts.onclick = (e) => {
                 const b = e.target.closest('button');
@@ -317,7 +325,7 @@ App.HostConsole = {
         const S = this.S();
         return S && S.currentStepId === 2 ? Math.max(0, this.JUDGE_WAIT - (Date.now() - (S._stepAt || 0))) : 0;
     },
-    // 点の札（人の名前・＋−）も〇✕と同じ場所に一緒に出るので、同じ間は受けない
+    // その場の点（人の名前・＋−）も〇✕と同じ場所に一緒に出るので、同じ間は受けない
     tooEarly: function () {
         const now = Date.now();
         if (!this.judgeEarly() && now - (this._judgeMissAt || 0) >= 600) return false;
@@ -334,7 +342,7 @@ App.HostConsole = {
     syncJudge: function () {
         const bar = document.getElementById('hc-judge');
         if (!bar) return;
-        this.syncPts(); // 判定の人が変わったら、点の札の名前も合わせる
+        this.syncPts(); // 判定の人が変わったら、その場の点の名前も合わせる
         this.syncLadder();
         const ok = document.querySelector('#console-judge-panel [data-desk-judge="1"]');
         const can = !!(ok && ok.style.opacity !== '0.3' && ok.style.cursor === 'pointer');
@@ -789,10 +797,18 @@ App.HostConsole = {
         });
     },
     // ---------------------------------------------------------
-    // 点の札 — 〇✕とは別に、選んだ人へその場で点を足す・引く（2026-12-28 持ち主）
-    //   〇✕は正解の数を数えるだけ・点は札で（配点「司会が決める」）、または〇✕の点に札で足す（その場の点）
+    // その場の点 — 〇✕とは別に、選んだ人へ点を足す・引く（2026-12-28 持ち主）。点は司会者が数字で打つ（2027-01-01 持ち主「点の札も入力式にするから」）
+    //   〇✕は正解の数を数えるだけ・点はここで（配点「司会が決める」）、または〇✕の点に足す（その場の点）
     //   名前は入った順（点の順だと〇のたびに並びが変わる）。最初は今の解答者を選んである
+    //   打つ前は今の配点。打った数は残るので、続けて押せる。「司会が決める」は打ち直すまで、ほかの配点は次の問題で今の配点に戻る
     // ---------------------------------------------------------
+    _ptsKey: function () { return (window.App.Data.currentConfig || {}).scoreType === 'host' ? 'set' : window.App.State.currentQIndex; },
+    ptsTyped: function () { return this._ptsN && this._ptsN.key === this._ptsKey() ? this._ptsN.n : 0; },
+    typePts: function (v) {
+        const n = window.App.RuleEngine.hostNum(v);
+        this._ptsN = n ? { n, key: this._ptsKey() } : null;
+        this.syncPts();
+    },
     ptsAuto: function () {
         const S = this.S() || {};
         const st = this._status || {};
@@ -806,18 +822,23 @@ App.HostConsole = {
         const step = S && S.currentStepId;
         const ps = Object.entries(window.App.Data.players || {}).filter(([, p]) => p && p.name);
         // 問題の間だけ（待合室・最終結果では出さない）
-        const show = !!(ps.length && this.room() && typeof step === 'number' && step >= 1 && step <= 5 && RE.hostChips(window.App.Data.currentConfig));
-        el.classList.toggle('hidden', !show);
-        if (!show) { el._h = null; return; }
+        const on = ps.length && this.room() && typeof step === 'number' && step >= 1 && step <= 5;
         const auto = this.ptsAuto();
-        if (auto !== this._ptsAuto) { this._ptsAuto = auto; if (auto) this._ptsSel = auto; }
-        if (!ps.some(([id]) => id === this._ptsSel)) this._ptsSel = auto && ps.some(([id]) => id === auto) ? auto : ps[0][0];
-        const list = window.App.RuleCard.chips(this._ptsSel); // 点は「？」と同じ中身から（今の問題・マス・段・その人の賭けた点）
-        const html = `<div class="hc-pts-who">${ps.map(([id, p]) => `<button type="button" data-who="${this.esc(id)}" class="${id === this._ptsSel ? 'on' : ''}">${this.esc(p.name)}</button>`).join('')}</div>`
-            + `<div class="hc-pts-val">${list.map(n => `<button type="button" data-d="${n}" class="${n > 0 ? 'up' : 'down'}">${RE.chipText(n)}</button>`).join('')}</div>`;
-        if (el._h === html) return;
-        el._h = html;
-        el.innerHTML = html;
+        if (on) {
+            if (auto !== this._ptsAuto) { this._ptsAuto = auto; if (auto) this._ptsSel = auto; }
+            if (!ps.some(([id]) => id === this._ptsSel)) this._ptsSel = auto && ps.some(([id]) => id === auto) ? auto : ps[0][0];
+        }
+        const typed = this.ptsTyped(), give = on ? window.App.RuleCard.chips(this._ptsSel, typed) : null; // 点は「？」と同じ中身から（今の問題・マス・段・その人の賭けた点）
+        el.classList.toggle('hidden', !give);
+        if (!give) return;
+        const put = (c, html) => { const x = el.querySelector(c); if (x._h !== html) { x._h = html; x.innerHTML = html; } };
+        const chip = (n) => `<button type="button" data-d="${n}" class="${n > 0 ? 'up' : 'down'}">${RE.chipText(n)}</button>`;
+        put('.hc-pts-who', ps.map(([id, p]) => `<button type="button" data-who="${this.esc(id)}" class="${id === this._ptsSel ? 'on' : ''}">${this.esc(p.name)}</button>`).join(''));
+        put('.hc-pts-own', give.own.map(chip).join(''));
+        put('.hc-pts-pair', give.pair.map(chip).join(''));
+        const num = el.querySelector('#hc-pts-n');
+        num.placeholder = String(give.base[0]);
+        if (num !== document.activeElement && window.App.NumPad._input !== num) num.value = typed || '';
     },
     givePts: function (pid, d) {
         const room = this.room();
@@ -1001,7 +1022,8 @@ App.HostConsole = {
         return /^assoc/.test(q.type || '') ? 'ヒントを開く' : '答えを開く';
     });
     // 新しいセットを読み込んだら控えは捨てる
-    ['startRoom', 'quickStart', 'quickStartProg'].forEach(n => after(n, function () { H.history = []; H.updateBack(); }));
+    ['startRoom', 'quickStart', 'quickStartProg'].forEach(n => after(n, function () { H.history = []; H._ptsN = null; H.updateBack(); }));
+    after('resetForNewRoom', function () { H._ptsN = null; }); // その場の点に打った数は、次のセットへ持ち越さない
     after('enterHostMode', function () { H.mount(); setTimeout(() => H.autoMonitor(), 300); });
     after('updateStudioStatus', function (stepId) { H.mount(); H.updateProgress(stepId); H.syncJudge(); H._midOn = false; H.updateMid(stepId); H.watchStatus(); H.syncPts(); setTimeout(() => H.updatePlace(), 300); });
     after('syncNote', function () { H.updateProgress(S.currentStepId); H._midOn = false; H.updateMid(S.currentStepId); });
