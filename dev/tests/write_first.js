@@ -49,8 +49,9 @@ const PAGE = () => {
   const format = async (t, prev) => {
     const { ctx, p, press, must, shot, still } = await open(t);
     const CARD = (x) => `#select-type-view .type-select-card[data-type="${x}"]`;
-    // 前に別の形式で書きかけて、そのまま離れた後でも（一問一答の字・開いたままの書く画面）
-    await press(CARD(prev)); await p.evaluate(() => { document.querySelectorAll('#cs-screen .cs-q, #question-text').forEach(e => { e.value = '前の書きかけ'; }); App.Ui.showView('select-type-view'); }); await still();
+    // 前に別の形式で書きかけて、一覧へ戻ってから離れた後でも
+    await press(CARD(prev)); await p.evaluate(() => { document.querySelectorAll('#cs-screen .cs-q').forEach(e => { e.value = '前の書きかけ'; }); }); await press(BACK);
+    await p.evaluate(() => App.Ui.showView('select-type-view')); await still();
     await p.evaluate(() => window.__rec()); await press(CARD(t));
     const fr = await p.evaluate(() => { window.__on = false; return window.__fr; });
     const odd = fr.findIndex((x, i) => i > 0 && !/^(書く画面|select-type-view)$/.test(x));
@@ -81,7 +82,7 @@ const PAGE = () => {
   };
   const o0 = await open('形式'); const types = await o0.p.evaluate(() => [...document.querySelectorAll('#select-type-view .type-select-card[data-type]:not(.disabled)')].map(c => c.dataset.type)); await o0.ctx.close();
   if (types.length < 16) bad.push(`形式が ${types.length} しか見つからない`);
-  const jobs = types.filter(t => !process.env.ONLY || process.env.ONLY.split(',').includes(t)).map((t) => [t, t === 'free' ? 'choice' : 'free']);
+  const jobs = types.filter(t => !process.env.ONLY || process.env.ONLY.split(',').includes(t)).map((t) => [t, t === 'free' ? 'num_group' : 'free']);
   await Promise.all(Array.from({ length: 3 }, async () => { for (let j; (j = jobs.shift());) { try { await format(...j); } catch (e) { bad.push(`${j[0]}: 止まった ${e.message.split('\n')[0]}`); } } }));
   await b.close();
   bad.forEach(x => console.log('NG', x));
