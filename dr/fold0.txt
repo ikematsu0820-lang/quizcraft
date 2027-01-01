@@ -1,0 +1,2 @@
+fold same ok（8形式・押した物973）
+exit 0

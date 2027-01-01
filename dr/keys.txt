@@ -1,0 +1,4 @@
+deck: 設定 36 | 変わらない tagColor
+card_game: 設定 58
+design keys NG
+exit 1
