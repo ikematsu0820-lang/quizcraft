@@ -102,7 +102,7 @@ const draw = (p, a) => p.evaluate(async ([q0, conf0, theme, scene, mut, role, sl
   if (main) [...main.classList].filter(x => /^fx-in-/.test(x)).forEach(x => main.classList.remove(x));
   doc.getAnimations().forEach(x => { const t = x.effect && x.effect.getComputedTiming(); try { if (t && t.endTime !== Infinity) x.finish(); else { x.pause(); x.currentTime = 0; } } catch (e) { /* 終わった動き */ } });
   await new Promise(r => requestAnimationFrame(() => r()));
-  const FP = ['visibility', 'opacity', 'color', 'backgroundColor', 'backgroundImage', 'borderTopColor', 'borderTopWidth', 'boxShadow', 'textShadow', 'webkitTextStrokeWidth', 'webkitTextStrokeColor', 'fontFamily', 'fontSize', 'textAlign', 'writingMode', 'transform', 'clipPath', 'filter', 'justifyContent', 'alignItems'].slice(0, hid ? -2 : undefined); // hid … 出していない設定を見る時。揃えの値だけが変わって、位置が同じ物は数えない
+  const FP = ['borderTopLeftRadius', 'visibility', 'opacity', 'color', 'backgroundColor', 'backgroundImage', 'borderTopColor', 'borderTopWidth', 'boxShadow', 'textShadow', 'webkitTextStrokeWidth', 'webkitTextStrokeColor', 'fontFamily', 'fontSize', 'textAlign', 'writingMode', 'transform', 'clipPath', 'filter', 'justifyContent', 'alignItems'].slice(0, hid ? -2 : undefined); // hid … 出していない設定を見る時。揃えの値だけが変わって、位置が同じ物は数えない
   const INK = ['color', 'textShadow', 'webkitTextStrokeWidth', 'webkitTextStrokeColor', 'fontFamily', 'fontSize', 'textAlign'];
   const out = []; const add = (e, ps) => {
     const cs = win().getComputedStyle(e, ps); if (ps && cs.content === 'none') return;

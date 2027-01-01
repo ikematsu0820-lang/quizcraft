@@ -51,6 +51,12 @@ const AFTER = () => { const v = [...document.querySelectorAll('.view')].find(v =
     // 混んでいると開くのが遅れるので、開き切るまで待つ。開かなければ下の must で落ちる
     const ready = (sel) => p.waitForFunction((sel) => { const e = document.querySelector(sel), r = e && e.getBoundingClientRect(); return r && r.width && Math.abs(r.left) < 1 && !document.querySelector('.qc-under, .qc-peek, .qc-drag, .cs-ghost-list, [data-peek]') && !document.getAnimations().some(a => a.playState === 'running' && a.effect && a.effect.target && a.effect.target.contains(e)); }, sel, { timeout: 3000 }).catch(() => {});
     await card();
+    if (t === 'deck') { // フリーは一覧と書く画面が1つ。絵と1枚ずつの列の上では戻らず（物を動かす所）、それより下の欄ではほかの一覧と同じに戻る
+      if (!await must('選んだ時', '一覧')) return ctx.close();
+      await swipe(190, 0, [60, 170]); await must('絵の上でスワイプ', '一覧'); await swipe(60); await must('短いスワイプ', '一覧');
+      await p.evaluate(() => { App.Creator.hasUnsavedWork = () => false; }); await swipe(260); if (!await must('スワイプ', 'select-type-view')) return ctx.close();
+      await card(); await p.evaluate(() => { App.Creator.hasUnsavedWork = () => true; }); await swipe(260);
+    } else {
     if (!await must('選んだ時', '書く画面')) return ctx.close();
     await swipe(260); if (!await must('開いてすぐの書く画面でスワイプ', '一覧')) return ctx.close();
     await swipe(60); await must('一覧で短いスワイプ', '一覧');
@@ -65,6 +71,7 @@ const AFTER = () => { const v = [...document.querySelectorAll('.view')].find(v =
     // 書きかけ・保存していない問題がある時の確かめ
     await p.evaluate(() => { App.Creator.hasUnsavedWork = () => true; });
     if (await where() === '書く画面') await swipe(260); else { await must('確かめの前', '一覧'); await swipe(260); }
+    }
     const ask = await p.evaluate(() => { const o = document.querySelector('.qd-ov:not(.sh-out)'); return o ? o.innerText.replace(/\s+/g, ' ') : ''; });
     if (!/保存していない変更があります/.test(ask)) bad.push(`${t}: 保存していない時の確かめが出ない「${ask}」`);
     else {
