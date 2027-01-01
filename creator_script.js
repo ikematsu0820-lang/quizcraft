@@ -300,12 +300,13 @@ App.CreatorScript = {
         }
         const tpl = document.createElement('template');
         const check = window.App.QuizCheck;
-        tpl.innerHTML = qs.map((q, i) => {
+        const SD = window.App.Sudden;
+        tpl.innerHTML = SD.rows(qs.map((q, i) => {
             if (lo) return this.cardHtml(q, i, check ? check.missing(q) : []);
             const ans = Array.isArray(q.correct) ? q.correct : (q.correct ? [q.correct] : []);
             return `<div class="cs-card${i === this.editIdx ? ' on' : ''}${ans.length ? '' : ' bad'}" data-i="${i}">
                 <div class="cs-card-in">
-                    <b class="cs-cno">Q${i + 1}</b>
+                    <b class="cs-cno">${SD.no(qs, SD.conf(), i, true)}</b>
                     <div class="cs-cbody">
                         ${q.title ? `<span class="cs-ctitle">${this.esc(q.title)}</span>` : ''}
                         <p class="cs-cq">${this.esc(q.q)}</p>
@@ -314,9 +315,11 @@ App.CreatorScript = {
                 </div>
                 <button type="button" class="cs-del">削除</button>
             </div>`;
-        }).join('');
+        }));
         const cards = [...tpl.content.children];
         cards.forEach(c => box.appendChild(c));
+        const add = box.querySelector('.sd-add');
+        if (add) add.onclick = () => this.openNew('sd');
         box.querySelectorAll('.cs-card').forEach(card => {
             const i = parseInt(card.dataset.i, 10);
             card.querySelector('.cs-card-in').onclick = () => {
@@ -330,13 +333,11 @@ App.CreatorScript = {
         if (window.Sortable) {
             if (box._csSort) box._csSort.destroy();
             box._csSort = window.Sortable.create(box, {
-                delay: 350, delayOnTouchOnly: true, animation: 150, draggable: '.cs-card', disabled: inList,
+                delay: 350, delayOnTouchOnly: true, animation: 150, draggable: '.cs-card, .sd-head', filter: '.sd-head', preventOnFilter: false, disabled: inList,
                 ghostClass: 'cs-ghost', chosenClass: 'cs-chosen',
                 onEnd: (evt) => {
                     if (evt.oldIndex === evt.newIndex) return;
-                    const arr = this.qs();
-                    const [m] = arr.splice(evt.oldIndex, 1);
-                    arr.splice(evt.newIndex, 0, m);
+                    window.App.Sudden.drop(box);
                     if (this.editIdx !== null) this.editIdx = null;
                     this.C().renderList && this.C().renderList();
                     this.render();
@@ -394,13 +395,13 @@ App.CreatorScript = {
     capTags: function (html, max = 4) {
         return html.slice(0, max).join('') + (html.length > max ? `<span class="cs-has">+${html.length - max}</span>` : '');
     },
-    cardHtml: function (q, i, missing, view) { // view: 見せるだけ（まとめ作成の下）
+    cardHtml: function (q, i, missing, view) { // view: 見せるだけ（まとめ作成の下）。その時の i は番号の字
         const tags = view ? this.tagsOf(q) : this.listTags(q);
         const tagHtml = missing.length ? `<span class="cs-tag none">未完成：${this.esc(missing.join('・'))}</span>`
             : this.capTags(tags.filter(x => String(x.s ?? '').trim()).map(x => `<span class="cs-tag${x.on ? '' : ' alt'}">${this.tagText(x)}</span>`));
         return `<div class="cs-card${missing.length ? ' bad' : ''}" data-i="${i}">
             <div class="cs-card-in">
-                <b class="cs-cno">Q${i + 1}</b>
+                <b class="cs-cno">${view ? i : window.App.Sudden.no(this.qs(), window.App.Sudden.conf(), i, true)}</b>
                 <div class="cs-cbody">
                     ${q.title ? `<span class="cs-ctitle">${this.esc(q.title)}</span>` : ''}
                     <p class="cs-cq">${this.esc(q.q || '')}</p>
@@ -436,17 +437,15 @@ App.CreatorScript = {
     renderComposerHead: function () {
         const el = document.getElementById('cs-screen');
         if (!el) return;
-        const at = this.C() && this.C().insertAt;
-        const n = this.editIdx !== null ? this.editIdx + 1 : (typeof at === 'number' ? at + 1 : this.qs().length + 1);
-        el.querySelector('.cs-no').textContent = `Q${n}`;
+        const SD = window.App.Sudden, no = this.editIdx !== null ? SD.no(this.qs(), SD.conf(), this.editIdx) : SD.slotNo(this.C());
+        el.querySelector('.cs-no').textContent = no;
         el.querySelector('.cs-ins')?.classList.toggle('hidden', this.editIdx === null); // 新しい問題には出さない
         el.querySelector('.cs-mode').textContent = this.editIdx === null ? '' : 'を直す';
         el.querySelector('.cs-cancel').classList.toggle('hidden', this.editIdx === null);
-        el.querySelector('.cs-eno').textContent = `Q${n}`;
+        el.querySelector('.cs-eno').textContent = no;
         el.querySelectorAll('.cs-mv').forEach(b => {
-            const to = this.editIdx === null ? -1 : this.editIdx + (+b.dataset.d);
             b.classList.toggle('hidden', this.editIdx === null); // 新しい問題には、上へ・下へは無い
-            b.disabled = to < 0 || to >= this.qs().length;
+            b.disabled = SD.step(this.editIdx, +b.dataset.d) === null;
         });
         el.querySelector('.cs-next').textContent = this.editIdx === null ? '追加して次へ' : '完了'; // PCと同じ呼び名
         const tc = el.querySelector('.cs-titlechip');
@@ -705,10 +704,10 @@ App.CreatorScript = {
 
     // やめる: 直すのをやめて一覧へ（キーボードを閉じる）
     // 新しい問題: 右から書く画面を出す（キーボードは出さない。ほかの形式とそろえる）
-    openNew: function () {
-        if (this.listType()) return this.M().slideTo(null);
+    openNew: function (at) { // at 'sd' … 「サドンデス」の見出しの＋（同点用の問題）
+        if (this.listType()) { if (this.C()) this.C().insertAt = at === 'sd' ? 'sd' : null; return this.M().slideTo(null); }
         if (!this.pageOpen) this._listY = window.scrollY;
-        if (this.C()) this.C().insertAt = null; // 「問題作成」は最後に足す
+        if (this.C()) this.C().insertAt = at === 'sd' ? 'sd' : null; // 「問題作成」は最後に足す
         this._ins = false;
         this.editIdx = null;
         this.pageOpen = true;
@@ -797,12 +796,11 @@ App.CreatorScript = {
 
     // 上へ・下へ: 直している問題を1つずらす（書く欄はそのまま、前後のカードを入れ替える）
     move: function (d) {
-        const qs = this.qs(), i = this.editIdx, j = i === null ? -1 : i + d;
-        if (i === null || j < 0 || j >= qs.length) return;
+        const SD = window.App.Sudden;
+        if (SD.step(this.editIdx, d) === null) return;
         const C = this.C();
         if (C.editingIndex !== null && C.editingIndex !== undefined) this.quiet(() => C.resetForm());
-        [qs[i], qs[j]] = [qs[j], qs[i]];
-        this.editIdx = j;
+        this.editIdx = SD.step(this.editIdx, d, true);
         this.renderCards();
         this.renderComposerHead();
         C.renderList && C.renderList();
@@ -1050,7 +1048,7 @@ App.CreatorScript = {
         // 押した所（問題文・行・正解）だけを浮かせる（2026-12-25 持ち主: 分けて）
         const sec = focus && ((focus.kind === 'ans' && isAssoc) || focus.kind === 'hint') ? focus.kind : 'q';
         const qs = this.qs();
-        const no = `Q${C.editingIndex === null || C.editingIndex === undefined ? qs.length + 1 : C.editingIndex + 1}`;
+        const SD = window.App.Sudden, no = C.editingIndex === null || C.editingIndex === undefined ? SD.slotNo(C) : SD.no(qs, SD.conf(), C.editingIndex);
         const ov = document.createElement('div');
         ov.id = 'cs-pop';
         ov.innerHTML = `
@@ -1302,6 +1300,7 @@ App.CreatorScript = {
         const qs = this.qs();
         const list = [...new Set(idxs)].filter(i => i >= 0 && i < qs.length).sort((a, b) => b - a);
         if (!list.length) return;
+        const no = window.App.Sudden.no(qs, window.App.Sudden.conf(), list[list.length - 1]);
         const items = list.map(i => ({ i, q: qs.splice(i, 1)[0] })).reverse(); // 小さい番号から（戻す順）
         this._undo = { items };
         if (this.editIdx !== null) {
@@ -1313,7 +1312,7 @@ App.CreatorScript = {
         window.App.CreatorDraft && window.App.CreatorDraft.saveSoon();
         const q = items[0].q;
         this.showUndo(items.length > 1 ? `${items.length}問を削除しました`
-            : `Q${items[0].i + 1}「${String(q.q).slice(0, 14)}${String(q.q).length > 14 ? '…' : ''}」を削除しました`);
+            : `${no}「${String(q.q).slice(0, 14)}${String(q.q).length > 14 ? '…' : ''}」を削除しました`);
     },
     // 元に戻すの帯: 4秒で消える。ほかの所を押す・打つと、すぐ消える（2026-12-29 持ち主）
     showUndo: function (text) {

@@ -519,7 +519,7 @@ App.RuleEngine = {
     // ---------------------------------------------------------
     hostChips: function (conf, auto) {
         const c = conf || {};
-        if (c.gameType === 'timerace') return null;
+        if (c.gameType === 'timerace' || c.sudden) return null;
         if (Array.isArray(c.hostPts) && c.hostPts.length) return this.cleanChips(c.hostPts);
         if (c.scoreType === 'host' || c.hostPts !== false) {
             const n = Math.max(1, Math.abs(parseInt(c.uniformPts)) || 1);
@@ -577,8 +577,8 @@ App.RuleEngine = {
         const c = conf || {};
         // タイムレースは正解した数を数える — 1問1点（配点・ボーナスは使わない）
         if (c.gameType === 'timerace') return 1;
-        // 司会が決める: 〇は正解数だけ数え、点は入れない（ボーナスも札で）
-        if (c.scoreType === 'host') return 0;
+        // 司会が決める: 〇は正解数だけ数え、点は入れない（ボーナスも札で）。サドンデス（sudden.js）は点を動かさない
+        if (c.scoreType === 'host' || c.sudden) return 0;
         let pts;
         if (c.scoreType === 'pos' && info.pos !== undefined && info.pos !== null) {
             // ランキングの答えの順位ごとの点（表より下の順位・一覧外の正解は表の最後の点）
@@ -720,7 +720,7 @@ App.RuleEngine = {
     // 答え → 番号の並び（データベースは並びを物で返すことがある）
     flowTaken: function (ans) { return (ans === null || ans === undefined || ans === '' ? [] : typeof ans === 'object' ? Object.values(ans) : [ans]).map(Number).filter(n => !isNaN(n)); },
     // 早い者勝ちの誤答1枚で引く点（決めていなければ正解と同じ点）と、取った誤答ぶん全部
-    grabLoss: function (conf) { const v = (conf || {}).flowLoss; return v === undefined || v === null || v === '' ? this.onePt(conf) : Math.max(0, Number(v) || 0); },
+    grabLoss: function (conf) { if ((conf || {}).sudden) return 0; const v = (conf || {}).flowLoss; return v === undefined || v === null || v === '' ? this.onePt(conf) : Math.max(0, Number(v) || 0); },
     // 取ったカードを1枚ずつ [{ i 番号, ok 正解か }]。引く点・だれが取ったか・司会者の「取ったカード」・解答者の結果は、どれもここから（人ごとにまとめると、誤答と正解の両方を取った人の誤答が消えた 2027-01-01 持ち主）
     flowMarks: function (q, ans) { const ok = this.flowCorrects(q); return this.flowTaken(ans).map(i => ({ i, ok: ok.includes(i) })); },
     grabMiss: function (conf, q, ans) { return this.flowMarks(q, ans).filter(x => !x.ok).length * this.grabLoss(conf); },
@@ -745,7 +745,7 @@ App.RuleEngine = {
     onePt: function (conf) { const v = (conf || {}).uniformPts; return v === undefined || v === null || v === '' ? 1 : Number(v) || 0; },
     // 全部は合わなかった人の、合った数だけの点（並べ替え・流れる2択）。無ければ { hits: 0, pts: 0 }
     partialOf: function (conf, qs, q, ans) {
-        if (ans === null || ans === undefined || ans === '') return { hits: 0, pts: 0 };
+        if ((conf || {}).sudden || ans === null || ans === undefined || ans === '') return { hits: 0, pts: 0 };
         if (this.flowKind(conf, q) === 'two') { const hits = this.twoHits(q, ans); return { hits, pts: hits * this.onePt(conf) }; }
         return this.can('sortPartial', this.context(conf, qs)).ok ? this.sortPartial(conf, q, ans) : { hits: 0, pts: 0 };
     },
@@ -992,7 +992,7 @@ App.RuleEngine = {
     //   rank … 解答順（0始まり）。減点を解答順で変える時だけ使う
     wrongLoss: function (conf, q, bet, have, ans, rank) {
         const c = conf || {};
-        if (c.scoreType === 'host') return 0; // 司会が決める: ✕でも点は引かない
+        if (c.scoreType === 'host' || c.sudden) return 0; // 司会が決める・サドンデス: ✕でも点は引かない
         if (this.grabOn(c, q)) return this.grabLoss(c); // 流れる4択の早い者勝ち: 1枚ごと
         // 賭けた点を失う（減点の設定は使わない）
         if (c.scoreType === 'bet' && c.gameType !== 'survival' && c.gameType !== 'timerace') {
@@ -1026,7 +1026,7 @@ App.RuleEngine = {
     comparator: function (conf, field) {
         const f = field || 'periodScore';
         const timeField = f === 'totalScore' ? 'totalCorrectTime' : 'periodCorrectTime';
-        const useTime = (conf && conf.tieBreak) === 'time';
+        const useTime = (conf && conf.tieBreak) === 'time', sudden = (conf && conf.tieBreak) === 'sudden';
         const winThrough = (conf && conf.gameType) === 'winthrough';
         return (a, b) => {
             // 勝ち抜けは、勝ち抜けた人が先（勝ち抜けた順）、その後に得点順
@@ -1039,6 +1039,8 @@ App.RuleEngine = {
             }
             const d = (Number(b[f]) || 0) - (Number(a[f]) || 0);
             if (d !== 0) return d;
+            // 1位同点「サドンデス」で残った人が上（点は動かさない — sudden.js）
+            if (sudden) { const w = (Number(b.sdWin) || 0) - (Number(a.sdWin) || 0); if (w) return w; }
             if (useTime) {
                 const ta = a[timeField] !== undefined && a[timeField] !== null ? Number(a[timeField]) : Infinity;
                 const tb = b[timeField] !== undefined && b[timeField] !== null ? Number(b[timeField]) : Infinity;
