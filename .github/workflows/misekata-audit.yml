@@ -25,19 +25,15 @@ jobs:
           python3 -m http.server 8765 >/dev/null 2>&1 &
           git worktree add /tmp/before origin/dev -f >/dev/null
           (cd /tmp/before && python3 -m http.server 8766 >/dev/null 2>&1 &)
-          mkdir -p /tmp/m-read /tmp/m-look; cp -r . /tmp/m-read; cp -r . /tmp/m-look
-          sed -i "s/? v : this.DEF.playerScoreView; }/? v : 'none'; }/" /tmp/m-read/reveal.js
-          sed -i "s/'time', '時間'], \['wrong', '誤答'\], \['correct', '点'\], \['win', '勝敗'\]/&, ['show', '見せ方']/; s/\['win', '勝敗'\]\],/['win', '見せ方']],/" /tmp/m-look/rule_panel.js
-          (cd /tmp/m-read && python3 -m http.server 8771 >/dev/null 2>&1 &); (cd /tmp/m-look && python3 -m http.server 8772 >/dev/null 2>&1 &)
           sleep 1
-          node dev/tests/mk_shots.js > mk/shots.txt 2>&1 || true
           r() { n=$1; shift; (timeout 280 env "$@"; echo "exit $?") > mk/$n.txt 2>&1; }
-          P=''
-          r score_view node dev/tests/score_view.js & P="$P $!"
-          r mut_read APP_URL=http://127.0.0.1:8771/index.html node dev/tests/score_view.js & P="$P $!"
-          r mut_look APP_URL=http://127.0.0.1:8772/index.html node dev/tests/score_view.js & P="$P $!"
-          wait $P || true
-          r keys ONLY=choice,free,card_game,slideshow LIST=1 node dev/tests/design_keys.js
+          for i in 1 2 3; do
+            P=''
+            r sum_after$i ONLY=card_sum LIST=1 node dev/tests/design_keys.js & P="$P $!"
+            (cd /tmp/before && timeout 280 env APP_URL=http://127.0.0.1:8766/index.html ONLY=card_sum LIST=1 node dev/tests/design_keys.js; echo "exit $?") > mk/sum_before$i.txt 2>&1 & P="$P $!"
+            wait $P || true
+          done
+          r score_view node dev/tests/score_view.js
       - if: always()
         run: |
           git config user.name "mk-audit" && git config user.email "mk-audit@users.noreply.github.com"
