@@ -1,0 +1,17 @@
+sheetOnly: 0（上限 0）
+oneGold: 0（上限 0）
+cancelWord: 0（上限 0）
+popup: 0（上限 0）
+emoji: 0（上限 0）
+oldWord: 0（上限 0）
+please: 36（上限 36）
+can: 2（上限 2）
+polite: 29（上限 29）
+long: 18（上限 19）
+lineBtn: 59（上限 59）
+dashed: 10（上限 10）
+leftLine: 0（上限 0）
+grad: 62（上限 62）
+dupSel: 85（上限 85）
+減った。node dev/tests/ui_guard.js --write で上限を下げる
+exit 0

@@ -1,0 +1,2 @@
+rule fold ok（16形式・48通り）
+exit 0
