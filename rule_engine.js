@@ -762,6 +762,11 @@ App.RuleEngine = {
         if (t === 'free_oral') return (conf || {}).slideKind === 'nonstop' ? 'nonstop' : 'relay';
         return (conf || {}).slideKind === 'two' ? 'two' : 'pick';
     },
+    // スライドショーの「正解の発表: なし」— 問題だけが時間どおりに続く（1問ずつの一問一答だけ）
+    slideNoReveal: function (conf, type) {
+        const c = conf || {};
+        return !!(c.slideshow && c.slideNoReveal && this.slideKind(c, type) === 'nonstop');
+    },
     FLOW_SEC: { pick: 3, two: 5 },
     FLOW_LEAD: 3, // 新しく作るセットの、問題を読む時間
     flowSec: function (conf) { return Math.max(1, parseFloat((conf || {}).flowSec) || this.FLOW_SEC[(conf || {}).slideKind] || 3); },
