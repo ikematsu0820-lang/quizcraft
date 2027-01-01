@@ -1,0 +1,31 @@
+NG free 何も書かずに ‹: 一覧 のはずが select-type-view
+NG free: 何も書かずに戻った一覧が {"n":0,"none":false,"save":false,"name":false}
+NG free: #creator-view .cs-new が無い
+NG free 問題作成: 書く画面 のはずが select-type-view
+NG free: 選んで開いた画面と「問題作成」で開いた画面が違う
+   選んだ時: 問題一覧 Q1 一問一答 正解 ＋ 解説を追加 ＋ 見出しを追加 追加して次へ / Bbutton,Bbutton,Ttextarea,Bbutton,Ttextarea,Bbutton,Bbutton,Bbutton
+   問題作成: 問題一覧 Q1一問一答 上へ 下へ Q1 やめる 改行 数字日付 正解 日付を選ぶ 単位 解説 ＋ 解説を追加＋ 見出しを追加 追加して次へ / 
+NG free: .cs-eback, #cm-back-btn, body.cs-on #cs-screen .cs-back, body:not(.cs-on) #creator-back-btn が無い
+NG free: .cs-eback, #cm-back-btn, body.cs-on #cs-screen .cs-back, body:not(.cs-on) #creator-back-btn が無い
+NG free 書いて ‹: 一覧 のはずが 書く画面
+NG num_group: 開く途中に書く画面でない物が見える（10コマ目 途中・全部で21コマ）
+NG panel_quiz: 開く途中に書く画面でない物が見える（-1コマ目 undefined・全部で3コマ）
+NG num_group 何も書かずに ‹: 一覧 のはずが select-type-view
+NG num_group: 何も書かずに戻った一覧が {"n":0,"none":false,"save":false,"name":false}
+NG num_group: #creator-view .cs-new が無い
+NG num_group 問題作成: 書く画面 のはずが select-type-view
+NG num_group: 選んで開いた画面と「問題作成」で開いた画面が違う
+   選んだ時: 問題一覧 Q1 数字予想 数字 日付 正解 単位 ＋ 解説を追加 ＋ 見出しを追加 追加して次へ / Bbutton,Bbutton,Ttextarea,Bbutton,Bbutton,Bbutton,Ttextarea,Itext,Bbutton,Bbutton,Bbutton
+   問題作成: 問題一覧 Q1数字予想 上へ 下へ Q1 やめる 改行 数字日付 正解 日付を選ぶ 単位 解説 ＋ 解説を追加＋ 見出しを追加 追加して次へ / 
+NG num_group: .cs-eback, #cm-back-btn, body.cs-on #cs-screen .cs-back, body:not(.cs-on) #creator-back-btn が無い
+NG num_group: .cs-eback, #cm-back-btn, body.cs-on #cs-screen .cs-back, body:not(.cs-on) #creator-back-btn が無い
+NG slideshow 何も書かずに ‹: 一覧 のはずが select-type-view
+NG slideshow: 何も書かずに戻った一覧が {"n":0,"none":false,"save":false,"name":false}
+NG slideshow: #creator-view .cs-new が無い
+NG slideshow 問題作成: 書く画面 のはずが select-type-view
+NG slideshow: 選んで開いた画面と「問題作成」で開いた画面が違う
+   選んだ時: 問題一覧 Q1 一問一答 正解 ＋ 解説を追加 ＋ 見出しを追加 追加して次へ / Bbutton,Bbutton,Ttextarea,Bbutton,Ttextarea,Bbutton,Bbutton,Bbutton
+   問題作成: 問題一覧 Q1一問一答 上へ 下へ Q1 やめる 改行 数字日付 正解 日付を選ぶ 単位 解説 ＋ 解説を追加＋ 見出しを追加 追加して次へ / 
+NG slideshow: .cs-eback, #cm-back-btn, body.cs-on #cs-screen .cs-back, body:not(.cs-on) #creator-back-btn が無い
+NG slideshow: .cs-eback, #cm-back-btn, body.cs-on #cs-screen .cs-back, body:not(.cs-on) #creator-back-btn が無い
+write first NG 24

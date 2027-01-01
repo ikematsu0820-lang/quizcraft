@@ -1,0 +1,2 @@
+plain: 形式 16・測った数 56634・ずれ 0
+slide hold ok

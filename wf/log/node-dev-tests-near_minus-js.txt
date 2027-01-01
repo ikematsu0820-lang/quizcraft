@@ -1,0 +1,1 @@
+auto uniform->diff | tiles 1位だけ/近い順/差で点/司会 | modes 段ごと*/差で引く | minus 10/1/minus | pts 10/-3/-17/-78 | pc 切替あり/欄 -> -/カレンダー/3月15日/diff/差で点

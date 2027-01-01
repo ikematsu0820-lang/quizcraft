@@ -1,0 +1,14 @@
+exit 1 SHOT=dev/tests/out/shots/wf node dev/tests/write_first.js
+exit 0 node dev/tests/wf_shots.js
+exit 0 node dev/tests/swipe_back.js
+exit 0 MODE=plain node dev/tests/slide_hold.js
+exit 0 node dev/tests/empty_list.js
+exit 0 node dev/tests/no_auto_open.js
+exit 0 node dev/tests/creator_script.js
+exit 0 node dev/tests/toast_seat.js
+exit 0 node dev/tests/list_tools.js
+exit 0 node dev/tests/near_kind.js
+exit 0 MODE=iphone node dev/tests/slide_hold.js
+exit 0 node dev/tests/near_minus.js
+exit 0 node dev/tests/linebreak.js
+exit 0 node dev/tests/choice_img_only.js

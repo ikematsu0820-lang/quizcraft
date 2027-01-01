@@ -1,0 +1,10 @@
+on: true | focus: is-phone cm-creator-active cs-editing cs-on
+new page: true | focus: is-phone cm-creator-active cs-editing cs-on
+data: [["free_oral","日本一高い山は？","富士山","",""],["free_oral","日本一長い川は？","信濃川","",""],["free_oral","日本一大きい湖は？","琵琶湖","",""],["free_oral","「ふじさん」を漢字で書くと？","富士山、不二山","",""]]
+no answer count: 4 | focus: cs-a cs-shake
+edit head: 問題一覧 Q2 上へ 下へ | q: 日本一長い川は？
+after edit: [["free_oral","日本一高い山は？","富士山","",""],["free_oral","日本一長い川は？","信濃川（千曲川）","地理","長さは367km"],["free_oral","日本一大きい湖は？","琵琶湖","",""],["free_oral","「ふじさん」を漢字で書くと？","富士山、不二山","",""]] | page: false
+deleted: 3 Q1「日本一高い山は？」を削除しました
+undone: 日本一高,日本一長,日本一大,「ふじさ
+saved: 日本一クイズ:4
+pc on: false
