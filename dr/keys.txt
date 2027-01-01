@@ -1,0 +1,4 @@
+sort: 設定 55
+card_game: 設定 58
+design keys ok
+exit 0
