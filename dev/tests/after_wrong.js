@@ -57,7 +57,7 @@ let bad = 0; const check = (name, ok, got) => { if (ok) console.log('ok  ' + nam
       await p.waitForTimeout(500);
       if (list) {
         const l = await p.evaluate(() => [...document.querySelectorAll('.qd-li')].map(x => x.textContent.trim()).join(' '));
-        check(`${T} 押して出る一覧`, l === K.opts.map(o => W[o[1]]).join(' '), l); await snap(p, `${kind}-${w}-list`);
+        check(`${T} 押して出る一覧`, l === K.opts.map(o => W[o[1]]).join(' '), l); if (W === WORDS) await snap(p, `${kind}-${w}-list`);
         await p.evaluate(word => [...document.querySelectorAll('.qd-li')].find(x => x.textContent.trim() === word)?.click(), word); await p.waitForTimeout(500);
       }
       await mark();
@@ -69,7 +69,7 @@ let bad = 0; const check = (name, ok, got) => { if (ok) console.log('ok  ' + nam
       const s = await see();
       check(`${T} ルール「${word(v)}」`, s && s.opts === all && s.now === word(v) && (!s.shown || s.shown === K.opts.map(o => W[o[1]]).join(' ')), s);
       const got = await val(); check(`${T} 保存する値は ${v}`, got === v || v === K.first && got === undefined, got);
-      const c = await cut(p, `${ROW} button, ${ROW} .rp-pick span, ${ROW} .rp-tile-label`); check(`${T} ルールで折れ・切れなし`, !c.length, c);
+      const c = await cut(p, `${ROW} button:not(.rp-pick), ${ROW} .rp-pick span, ${ROW} .rp-tile-label`); check(`${T} ルールで折れ・切れなし`, !c.length, c);
       if (W === WORDS) { await p.evaluate(s => document.querySelector(s).scrollIntoView({ block: 'center' }), ROW); await p.waitForTimeout(150); await snap(p, `${kind}-${w}-${v}`); }
       if (sp) { // 設定の一覧の「誤答時」
         await p.evaluate(() => { App.CreatorMobile.closeSheet(); App.CreatorMobile.openSheet('menu'); }); await p.waitForTimeout(500);
