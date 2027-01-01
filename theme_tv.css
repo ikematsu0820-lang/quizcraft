@@ -229,7 +229,7 @@
 [data-theme-id="neon"].tv-on { --tv-win: var(--tv-q-frame); }
 /* 学校: 帯は出さず、黒板にチョークで囲んで書く */
 .tvk-chalk .bv-tv-bar { display: none; }
-.tvk-chalk .bv-tv-plate { color: #ffffff; border: 1.2cqh solid var(--tv-q-frame); border-radius: 3cqh; }
+.tvk-chalk .bv-tv-plate { color: #ffffff; background: var(--tv-q); border: 1.2cqh solid var(--tv-q-frame); border-radius: 3cqh; }
 .tvk-chalk .bv-tv-plate :is(.bv-tv-no, .bv-tv-label) { color: var(--th-accent); }
 /* デザインの「第◯問」で自分で選んだ文字の色 */
 .bv-tv.is-own.is-own .bv-tv-plate :is(.bv-tv-side, .bv-tv-no, .bv-tv-label, .bv-tv-sub) { color: var(--bv-own); }
