@@ -162,6 +162,7 @@ window.App.LetterPick = {
         stage.classList.toggle('lp-on', on);
         // 連想は下までヒントが並ぶので、マスを低くし、解答中の名前を左下・時間を右下の1段にまとめて、その分だけヒントの下を空ける（2027-01-01 ヒント5つ以上で字が小さく、4択では名前と時間に重なった）
         stage.classList.toggle('lp-assoc', !!k && /^assoc/.test(q.type));
+        if (k && Array.isArray(q.c)) stage.style.setProperty('--lp-rows', Math.ceil(q.c.length / 2)); // ヒントが6つ以上なら2列
         const now = on && st.currentAnswerer ? (st.pickNow && st.pickNow.pid === st.currentAnswerer ? st.pickNow : { s: '' }) : null;
         let el = document.getElementById('viewer-pick');
         if (!now) { el?.remove(); return; }

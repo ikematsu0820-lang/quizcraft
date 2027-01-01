@@ -132,7 +132,7 @@ const only = (process.env.LP_ONLY || '').split(',').filter(Boolean);
     const hit = new Set(); b.over.forEach(([k, r]) => b.rows.forEach((x, i) => { if (r[0] < x.b[2] && x.b[0] < r[2] && r[1] < x.b[3] && x.b[1] < r[3]) hit.add(`${k}×${i + 1}`); }));
     if (hit.size) g.say(`重なり ${[...hit].join('・')}`);
     b.over.forEach(([k, r], i) => b.over.slice(i + 1).forEach(([k2, q]) => { if (r[0] < q[2] && q[0] < r[2] && r[1] < q[3] && q[1] < r[3]) g.say(`重なり ${k}×${k2}`); }));
-    const small = Math.min(...b.rows.map(x => x.f)); if (small < b.H * 0.028) g.say(`ヒントの字が小さい ${small}px / ${b.H}`);
+    const small = Math.min(...b.rows.map(x => x.f)); if (small < b.H * 0.033) g.say(`ヒントの字が小さい ${small}px / ${b.H}`);
     if (b.rows.some(x => x.b[3] > b.H)) g.say('ヒントが下に切れた');
     console.log(`連想 ヒント${n} ${key}${long ? ' 長い' : ''}: 字 ${small}px 最後の下 ${Math.max(...b.rows.map(x => x.b[3]))} ${JSON.stringify(b.over)}`);
   });
@@ -194,7 +194,7 @@ const only = (process.env.LP_ONLY || '').split(',').filter(Boolean);
     } catch (e) { bad.push(`NG ルール: ${e.message.slice(0, 200)}`); } finally { await p.context().close(); }
   };
   const todo = CASES.filter(c => !only.length || only.includes(c[0])).map(c => () => run(c));
-  if (!only.length) todo.push(...[5, 8, 10].flatMap(n => [() => hints(n, L, '文字'), () => hints(n, F, '4択')]), () => hints(5, L, '文字', true), () => hints(5, F, '4択', true), () => hints(4, L, '文字'), () => hints(10, { ...base, answerSec: 0 }, '口頭'), ...more, rules, bots, () => make('390', 390, 844, true, 'free'), () => make('1280', 1280, 800, false, 'free'), () => make('連想390', 390, 844, true, 'assoc_group'), () => make('連想1280', 1280, 800, false, 'assoc_group'));
+  if (!only.length) todo.push(...[5, 8, 10].flatMap(n => [() => hints(n, L, '文字'), () => hints(n, F, '4択')]), () => hints(5, L, '文字', true), () => hints(5, F, '4択', true), () => hints(4, L, '文字'), () => hints(10, L, '文字', true), ...more, rules, bots, () => make('390', 390, 844, true, 'free'), () => make('1280', 1280, 800, false, 'free'), () => make('連想390', 390, 844, true, 'assoc_group'), () => make('連想1280', 1280, 800, false, 'assoc_group'));
   await Promise.all([0, 1, 2, 3].map(async () => { while (todo.length) await todo.shift()(); }));
   console.log(bad.join('\n') || 'letter pick ok');
   await b.close(); process.exitCode = bad.length ? 1 : 0;
