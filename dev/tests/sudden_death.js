@@ -19,7 +19,7 @@ let bad = 0, ok = 0;
     try {
       await p.evaluate(([c, qs]) => {
         window.open = () => null; App.State.currentShowId = 'S';
-        window.__fakeDb.ref('saved_sets/S').set({ a: { title: 'T', createdAt: 1, config: c, questions: qs }, b: { title: '次のセット', createdAt: 2, config: { mode: 'buzz', buzzV: 2 }, questions: [{ type: 'free_oral', q: '次1', correct: ['A'] }, { type: 'free_oral', q: '次2', correct: ['A'] }] } });
+        window.__fakeDb.ref('saved_sets/S').set({ a: { title: 'T', createdAt: 1, config: c, questions: qs }, b: { title: '次のセット', createdAt: 2, config: { mode: 'buzz', buzzV: 2, buzzWrongAction: 'next', buzzPenalty: 'otetski' }, questions: [{ type: 'free_oral', q: '次1', correct: ['A'] }, { type: 'free_oral', q: '次2', correct: ['A'] }] } });
         App.Dashboard.quick('a');
       }, [conf, qs]);
       await p.waitForTimeout(1500);
@@ -138,6 +138,14 @@ let bad = 0, ok = 0;
       await p.evaluate(() => [...document.querySelectorAll('.qd-ov button')].find(x => x.textContent.trim() === '終える').click()); await p.waitForTimeout(900);
       eq('同順位で終わる', [await g.db('status/step'), await g.db('config/mode'), await g.sit(), await g.win(), await g.rank()], ['final_ranking', 'normal', '000', '000', [1, 1, 3]]);
       eq('上の見出しも最終結果', /^最終結果/.test(await g.place()), true);
+    }, { bare: true }),
+    // 一斉のセットの口頭の途中で、早押しのセットへ: 口頭の早押しのルールを引き継がない
+    () => play('途中で替える', ALL, [pick(1), pick(2)], [30, 30, 10], async (g) => {
+      const { p, eq } = g;
+      await g.toQ(); await g.last(); await g.toQ(); await g.next(); await g.toQ(); eq('口頭の途中', (await g.sud())[0], 'oral');
+      p.evaluate(() => App.Studio._goNextSetSameRoom(App.State.currentRoomId, true)).catch(() => {}); await p.waitForTimeout(900);
+      await p.evaluate(() => App.Dashboard.quick('b')); await p.waitForTimeout(1900);
+      eq('次のセットは自分のルール', [...(await g.sud()), await g.sit(), await g.db('config/mode'), await g.db('config/buzzPenalty'), await g.db('config/scoreType') === 'host'], [null, null, '', '000', 'buzz', 'otetski', false]);
     }, { bare: true }),
     // 前のセット（最後の2問を取っておく）: 混ぜても同点用は後ろのまま。引き継ぎの番号は本編の数まで
     () => play('前のセット', { ...BUZZ, suddenCount: 2, shuffleQuestions: true }, [1, 2, 3, 4, 5].map(n => oral(n)), [10, 10, 0], async (g) => {
