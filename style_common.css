@@ -1203,7 +1203,7 @@ button.btn-player-hero:hover {
  * ------------------------------------------------------- */
 .tfx-q :is(.q-area, .q-title, .pbv-theme, .pbv-qtext, .tt-title, .rv-ans),
 .tfx-c :is(.choice-item, .choice-item *, .pbv-label, .pbv-big, .pbv-ans, .bq-cat, .bq-pts),
-.tfx-b :is(.bv-text, .bv-count-num, .bv-count-side, .bv-shutter, .bv-shutter *, .bv-band) {
+.tfx-b :is(.bv-text, .bv-tv-main *, .bv-count-num, .bv-count-side, .bv-shutter, .bv-shutter *, .bv-band) {
     -webkit-text-stroke: var(--tfx-stroke) !important;
     paint-order: stroke fill;
     text-shadow: var(--tfx-shadow) !important;
