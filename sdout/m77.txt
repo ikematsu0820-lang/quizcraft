@@ -1,0 +1,4 @@
+== player.js: if (st && st.sd) return st.sd.t; → 
+NG 早押し: 解答者の番号 [true,true] ≠ [true,false]
+サドンデス: 38か所 NG 1
+

@@ -1,0 +1,6 @@
+== host_creator.js: SD.main(window.App.Data.createdQuestions, SD.conf()) → (window.App.Data.createdQuestions || []).length
+NG PC択一: まとめ作成の番号 "Q6" ≠ "Q4"
+NG スマホ択一: まとめ作成の番号 "Q6" ≠ "Q4"
+NG スマホ一問一答: まとめ作成の番号 "Q6" ≠ "Q4"
+サドンデスの一覧: 50か所 NG 3
+

@@ -1,0 +1,3 @@
+== sudden.js: this.arrange(qs, this.conf()); → 
+サドンデスの一覧: 53か所 すべて同じ
+
