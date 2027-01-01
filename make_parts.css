@@ -49,10 +49,10 @@
 }
 /*   PCの道具の角は4px（style_app.css の --r-ctl）。書く欄だけは面と同じ角 — 面と書く欄で角の元を分けない */
 #creator-view.cp-on:not(.cp-design) #cp-center :is(input, textarea) { --r-ctl: var(--mp-r); }
-/*   面の中の書く欄は透明。字は16px */
+/*   面の中の書く欄は透明。字は16px。開いた時にテーマの色から変わっていくのを見せない（transition） */
 :is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) :is(#question-text, #question-title, :is(.choice-row, .sort-row, .assoc-row, .multi-row, .ng-row, .mp-ans, #cm-note-row, .two-name) :is(textarea, input:not([type="checkbox"], [type="radio"], [type="hidden"]))),
 #cs-screen .cs-ebody :is(.cs-q, .cs-arow :is(textarea, input)) {
-    border: none !important; box-shadow: none !important; outline: none; color: var(--qc-text) !important; font-family: inherit; font-size: var(--fs-md) !important; font-weight: 400 !important; line-height: 24px !important; text-align: left !important; text-shadow: none !important;
+    border: none !important; box-shadow: none !important; outline: none; transition: none; color: var(--qc-text) !important; font-family: inherit; font-size: var(--fs-md) !important; font-weight: 400 !important; line-height: 24px !important; text-align: left !important; text-shadow: none !important;
 }
 :is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) :is(.choice-row, .sort-row, .assoc-row, .multi-row, .ng-row, .mp-ans, #cm-note-row, .two-name) :is(textarea, input:not([type="checkbox"], [type="radio"], [type="hidden"])),
 #cs-screen .cs-ebody :is(.cs-q, .cs-arow :is(textarea, input)), :is(#creator-view.cm-on.cm-edit, #creator-view.cp-on:not(.cp-design)) #question-text { background: transparent !important; }

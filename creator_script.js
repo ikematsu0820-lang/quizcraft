@@ -592,7 +592,7 @@ App.CreatorScript = {
         else this._nk = this._nkLast || 'num';
         const unit = el.querySelector('.cs-unit');
         if (!dt && s) {
-            const m = s.normalize('NFKC').match(/^(-?[\d,]*(?:\.\d+)?)\s*(.*)$/);
+            const m = RE.nearText(s).match(/^(-?[\d,]*(?:\.\d+)?)\s*(.*)$/);
             el.querySelector('.cs-a').value = m && m[1] ? m[1] : s;
             unit.value = m && m[1] ? m[2].trim() : '';
         } else {
