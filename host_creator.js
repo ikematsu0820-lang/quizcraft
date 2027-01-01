@@ -422,7 +422,40 @@ window.App.Creator = {
         this.renderForm(type);
     },
 
+    // 書く欄を描く。行をいくつ並べても、行ごとの仕上げは最後に1回だけ（layRows）
     renderForm: function (type, data = null) {
+        if (!document.getElementById('creator-form-container')) return;
+        this._laying = true;
+        try { this._buildForm(type, data); } finally { this._laying = false; }
+        this._fitRows(document.getElementById('creator-choices-list'));
+        this.updateRealStage();
+        this.renderRulesSection();
+        this.applyDesignToPreview();
+        this.wirePreviewObjectSelection();
+    },
+    // 行をまとめて足す: 高さ・見た目・画像のボタンは、全部並べてから1回だけ合わせる（2027-01-01: 1行ごとに全部の欄を測り直していて、
+    //   ドボンの20マスはスマホで開くまで4〜6秒かかった）。行を足す所（add◯◯Input）の最後は rowsDone、続けて足す所は layRows で包む
+    layRows: function (list, fn) {
+        const outer = this._laying;
+        this._laying = true;
+        try { fn(); } finally { this._laying = outer; }
+        this.rowsDone(list);
+    },
+    rowsDone: function (list) {
+        if (this._laying) return;
+        this._fitRows(list);
+        this.applyDesignToPreview();
+    },
+    _fitRows: function (list) {
+        if (!list) return;
+        if (list.querySelector('.choice-row')) { this.updateLabels(list); return; } // 高さも中で合わせる
+        const sort = !!list.querySelector('.sort-row');
+        if (sort) this.updateSortLabels(list);
+        this.updateRowSizes(list);
+        if (sort) this.paintSortNext(list);
+    },
+
+    _buildForm: function (type, data) {
         const container = document.getElementById('creator-form-container');
         const optionsExtra = document.getElementById('creator-options-extra');
         const optSubArea = document.getElementById('creator-opt-subtype-area');
@@ -795,10 +828,7 @@ window.App.Creator = {
             multiDiv.id = 'creator-choices-list';
             container.appendChild(multiDiv);
 
-            // 行を並べ終えてから見た目を1回だけ当てる（49マスのパネルは行ごとに全部当て直していて、開くのに1秒以上かかっていた 2026-12-31）
-            if (data && data.c && data.c.length > 0) {
-                try { data.c.forEach((txt, i) => { this._bulkRows = i < data.c.length - 1; this.addMultiInput(multiDiv, i, txt, isRanking); }); } finally { this._bulkRows = false; }
-            }
+            if (data && data.c && data.c.length > 0) data.c.forEach((txt, i) => this.addMultiInput(multiDiv, i, txt, isRanking));
             else for (let i = 0; i < 4; i++) this.addMultiInput(multiDiv, i, '', isRanking);
 
             // ランキングモードのチェックと＋正解を追加はタブの外（プレビュー直下）
@@ -877,11 +907,6 @@ window.App.Creator = {
             container.appendChild(addBtnWrap);
         }
 
-        this.updateRealStage();
-
-        this.renderRulesSection();
-        this.applyDesignToPreview();
-        this.wirePreviewObjectSelection();
     },
 
     // 解答形式（口頭/手書き）はセット全体の設定 — 切り替えたら、リストに
@@ -1177,9 +1202,11 @@ window.App.Creator = {
         const RE = window.App.RuleEngine, CS = window.App.CreatorScript || {};
         const make = (html) => { const d = document.createElement('div'); d.innerHTML = html; return d.firstElementChild; };
         const seg = make('<div class="seg-ctl cr-nkind" role="radiogroup"><button type="button" role="radio" data-k="num">数字</button><button type="button" role="radio" data-k="date">日付</button></div>');
-        const num = make('<input type="text" inputmode="decimal" class="cr-nnum" aria-label="正解の数">');
+        const num = make('<input type="text" data-num="free" class="cr-nnum" aria-label="正解の数">');
         const di = make('<input type="date" class="cr-ndate" aria-label="正解の日付">');
         const ul = make('<label class="mp-ans mp-unit"><span>単位</span><input type="text" class="cr-nunit"></label>'), unit = ul.querySelector('input');
+        num.id = 'cr-nnum'; di.id = 'cr-ndate';
+        num._npUnit = () => unit.value.trim();
         const p2 = (n) => String(n).padStart(2, '0');
         const put = (v) => { inp.value = v; inp.dispatchEvent(new Event('input', { bubbles: true })); };
         let kind = RE.nearDate(inp.value) ? 'date' : (inp.value.trim() ? 'num' : (CS._nkLast || 'num'));
@@ -1188,6 +1215,7 @@ window.App.Creator = {
             num.classList.toggle('hidden', kind === 'date');
             ul.classList.toggle('hidden', kind === 'date');
             di.classList.toggle('hidden', kind !== 'date');
+            wrap.htmlFor = (kind === 'date' ? di : num).id; // 「正解」の字を押した時も、見えている欄へ（隠した欄に当たっていた）
             const d = RE.nearDate(inp.value), m = d ? null : inp.value.normalize('NFKC').match(/^(-?[\d,]*(?:\.\d+)?)\s*(.*)$/);
             di.value = d ? `${d.y || new Date().getFullYear()}-${p2(d.m)}-${p2(d.d)}` : '';
             num.value = m ? m[1] || m[2] : '';
@@ -1712,9 +1740,7 @@ window.App.Creator = {
 
         parent.appendChild(row);
         if (two) this.paintTwo();
-        this.updateLabels(parent);
-        this.updateRowSizes(parent);
-        this.applyDesignToPreview();
+        this.rowsDone(parent);
     },
 
     // 並べ替え/多答/連想の行を択一と同じ「左横の記号 ＋ 枠」に組み替える
@@ -1868,10 +1894,7 @@ window.App.Creator = {
             this.updateRowSizes(parent);
         };
         parent.appendChild(row);
-        this.updateSortLabels(parent);
-        this.updateRowSizes(parent);
-        this.applyDesignToPreview();
-        this.paintSortNext(parent);
+        this.rowsDone(parent);
     },
 
     // 並べ替え: 番号の付いた四角は青、次に押せる四角（中身があって番号がまだ）は金の枠で光らせる。
@@ -1948,9 +1971,7 @@ window.App.Creator = {
             this.updateRowSizes(parent);
         };
         parent.appendChild(row);
-        if (this._bulkRows) return;
-        this.updateRowSizes(parent);
-        this.applyDesignToPreview();
+        this.rowsDone(parent);
     },
 
     addAssocInput: function (parent, index, text = "") {
@@ -1983,8 +2004,7 @@ window.App.Creator = {
             this.updateRowSizes(parent);
         };
         parent.appendChild(row);
-        this.updateRowSizes(parent);
-        this.applyDesignToPreview();
+        this.rowsDone(parent);
     },
 
     // 数字予想の項目1行（項目名・数・削除）
@@ -2054,7 +2074,7 @@ window.App.Creator = {
             if (!rows.length) { window.App.Dialog.alert('「項目名[タブ]数」の行が見つかりませんでした'); return; }
             if (overlay.querySelector('#ng-paste-replace').checked) list.innerHTML = '';
             else list.querySelectorAll('.ng-row').forEach(r => { if (!r.querySelector('.ng-name').value.trim() && !r.querySelector('.ng-value').value.trim()) r.remove(); });
-            rows.forEach(r => this.addNumGameRow(list, r.name, r.value));
+            this.layRows(list, () => rows.forEach(r => this.addNumGameRow(list, r.name, r.value)));
             window.App.Ui.showToast(`${rows.length}項目を追加しました`);
             close();
         };
@@ -2682,7 +2702,7 @@ window.App.Creator = {
         const typed = [...list.querySelectorAll('.choice-text-input')].some(i => i.value.trim());
         if (typed) return;
         list.innerHTML = '';
-        texts.forEach((t, i) => this.addChoiceInput(list, i, t, false));
+        this.layRows(list, () => texts.forEach((t, i) => this.addChoiceInput(list, i, t, false)));
     },
 
     // まとめ作成の見本。読み方は bulkRead、書き出しは bulkSerialize、中身は fieldsOf（1問ずつ書く時と同じ）

@@ -141,7 +141,10 @@ App.RuleCard = {
         const PB = window.App.PanelBoard, all = q.panels || [];
         if (c.panelScore === 'count' && q.panelStyle !== 'board') { gain.push(['1マス', '1枚']); return; }
         const val = (p, i) => PB.cellPts(c, q, p, i);
-        if (q.rankPos && c.scoreType === 'pos') { all.forEach((p, i) => gain.push([`${i + 1}位`, `${val(p, i)}点`, i === at.sel])); return; }
+        if (c.scoreType === 'pos' && window.App.RuleEngine.isRanking(q)) {
+            all.map((p, i) => ({ p, i, n: PB.rankAt(p, i) })).filter(x => x.p && !x.p.blank).sort((a, b) => a.n - b.n).forEach(x => gain.push([`${x.n + 1}位`, `${val(x.p, x.i)}点`, x.i === at.sel]));
+            return;
+        }
         const live = all.map((p, i) => (p && !p.blank ? val(p, i) : null)).filter(v => v !== null);
         const kinds = [...new Set(live)].sort((a, b) => a - b);
         const sel = at.sel !== null && at.sel !== undefined && all[at.sel] ? val(all[at.sel], at.sel) : null;

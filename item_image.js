@@ -221,7 +221,7 @@ App.ItemImage = {
         };
     };
     after('renderForm', function (_, args) { II.restore(args[1]); II.decorateAll(); });
-    ['addChoiceInput', 'addSortInput', 'addMultiInput', 'addAssocInput', 'addNumGameRow'].forEach(n => after(n, function () { II.decorateAll(); }));
+    ['addChoiceInput', 'addSortInput', 'addMultiInput', 'addAssocInput', 'addNumGameRow', 'layRows'].forEach(n => after(n, function () { if (!this._laying) II.decorateAll(); })); // まとめて足す時は最後に1回
     after('getData', function (q) {
         if (!q || II.kind(q.type) !== II.kind(C.currentType)) return q;
         q.cImg = II.collect(false);

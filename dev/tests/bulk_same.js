@@ -183,7 +183,7 @@ const bad = [], ng = (t, x) => bad.push(`${t}: ${x}`);
       await openSet('今の多答の'); const list2 = await others(); ok('今の多答: 前の多答も出る', list2.split(',').includes('前の多答の'), list2);
       App.SetMerge.importQuestions(old); ok('取り込んだ前の多答も同じ形', D.createdQuestions.length === 3 && D.createdQuestions.every(q => q.panel && q.panelSay), D.createdQuestions);
       await openSet('前の手書きの'); ok('前の手書き: 手書きのまま', Q().type === 'multi_written' && App.PanelBoard.is(Q()), Q());
-      await openSet('前のランキングの'); ok('ランキング: 形式の名前（「順位ごと」の点の元）が残る', Q().type === 'ranking_oral', Q().type);
+      await openSet('前のランキングの'); { const c = App.Data.currentConfig, g = Q().panels.map((x, i) => App.PanelBoard.cellPts(c, Q(), x, i)).join(); ok('ランキング: 今の形で開いても「順位ごと」の点', c.scoreType === 'pos' && g === '3,2', `${c.scoreType} ${g}`); }
       // 前のまとめ作成のヒット＆ブロー（全部が当たり）: 並びは消さず、まとめて編集で印を外せば完成
       await put('前のヒットの', { mode: 'normal' }, [{ type: 'sort', rp: 'hb', q: '県は？', c: ['い', 'ろ', 'は', 'に'], correct: 'ABCD', shuffle: true, initialOrder: 'random' }]);
       await openSet('前のヒットの'); ok('前のヒット＆ブロー: 並びが残る', Q().correct === 'ABCD' && Q().c.join('') === 'いろはに', Q());
