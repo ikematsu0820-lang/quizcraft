@@ -10,11 +10,11 @@ jobs:
       fail-fast: false
       matrix:
         v: [new, old]
-        t: [rejoin, flow_grab]
+        t: [judge_early]
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: ${{ matrix.v == 'old' && '72c292a7' || '' }}
+          ref: ${{ matrix.v == 'old' && '7a80f6c4950a42af128a928493e88841507ce4d6' || '' }}
           fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
