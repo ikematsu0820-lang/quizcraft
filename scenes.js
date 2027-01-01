@@ -31,10 +31,7 @@ App.Scenes = {
     // 流れる4択の早い者勝ち — だれが何を取ったかは流れている間に見せているので、解答だけの画面をはさまない
     isGrab: function (q, conf) { return App.RuleEngine.grabOn(conf, q); },
     // スライドショーの「正解の発表: なし」— 1問ずつの一問一答（ノンストップ）だけ
-    noReveal: function (q, conf) {
-        const c = conf || {};
-        return !!(c.slideshow && c.slideNoReveal && App.RuleEngine.slideKind(c, (q || {}).type) === 'nonstop');
-    },
+    noReveal: function (q, conf) { return App.RuleEngine.slideNoReveal(conf, (q || {}).type); },
     // 出さない場面の印をそろえた問題（正解の発表なしは、第◯問を最初の1回だけ残して、解答・正解をはさまない）
     marked: function (q, conf, i) {
         if (this.isTwo(q, conf) || this.isGrab(q, conf)) return { ...q, isResHidden: true };
@@ -121,7 +118,7 @@ App.Scenes = {
         bridge: (o) => {
             const bet = App.Scenes.betting(o.conf, o.qs);
             return {
-                step: 'reveal_q_num', qIndex: o.i,
+                step: 'reveal_q_num', qIndex: o.i, qNumOf: o.i, // qNumOf … 見出しがどの問題の物か（次の問題で第◯問の画面を飛ばしても、前の番号が残らないように — choice_skin.js labelOf）
                 qNumLabel: (o.q && o.q.qNumText) || `第${App.RuleEngine.qNo(o.i, (o.conf || {}).qNumBase)}問`,
                 bet: bet || null, betTitle: bet ? (o.q.title || null) : null,
                 turnIndex: App.Scenes.turnIndex(o.conf, o.turn),
