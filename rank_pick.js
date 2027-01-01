@@ -524,10 +524,11 @@ App.RankPick = {
                 snap.forEach(pSnap => {
                     const p = pSnap.val();
                     if (!p || p.lastResult) return;
-                    if (p.cleared || p.isAlive === false) return;
+                    if (p.cleared || p.sit || p.isAlive === false) return;
                     rows.push({ pSnap, p, r: this.score(conf, q, p.lastAnswer, p.hbTries, p.rpBet) });
                 });
                 const payout = this.settle(conf, q, rows);
+                if (conf.sudden) rows.forEach(({ r }) => { r.pts = 0; }); // サドンデスは点を動かさない（sudden.js）
                 rows.forEach(({ pSnap, p, r }) => {
                     const answered = !(p.lastAnswer === null || p.lastAnswer === undefined);
                     const ms = answered && RE ? RE.answerElapsedMs(p, openAt) : null;
