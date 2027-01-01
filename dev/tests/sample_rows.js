@@ -7,8 +7,8 @@ const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
 const ROOT = path.resolve(__dirname, '../..');
 const APP = process.env.APP_URL || 'http://127.0.0.1:8765/index.html';
 const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/playwright');
-// 形式選びのカード: 見本の字の頭
-const TYPES = { choice: '選択肢', sort: '項目', assoc_group: 'ヒント', card_game: 'カード', rank_pick: '候補', rank_hb: '候補', slide_flow: '選択肢', slide_two: '言葉' };
+// 形式選びのカード: 見本の字の頭（ドボンは無し — 空のカードは本番でも番号だけの札なので、そのまま。dobon_blank.js）
+const TYPES = { choice: '選択肢', sort: '項目', assoc_group: 'ヒント', card_game: null, rank_pick: '候補', rank_hb: '候補', slide_flow: '選択肢', slide_two: '言葉' };
 const SAMPLE = /選択肢[A-Z]|項目[A-Z]|候補[A-Z]|ヒント\d|カード\d|言葉\d|左のグループ|ここに問題文が入ります/;
 (async () => {
   let bad = 0;
@@ -46,9 +46,9 @@ const SAMPLE = /選択肢[A-Z]|項目[A-Z]|候補[A-Z]|ヒント\d|カード\d|�
         if (!why) return;
         await p.waitForTimeout(200); continue;
       }
-      const empty = want.filter(x => !x).length;
+      const empty = TYPES[t] ? want.filter(x => !x).length : 0;
       why = got.length !== want.length ? `数 絵${got.length} 行${want.length}`
-        : got.filter(x => (x.match(new RegExp(TYPES[t], 'g')) || []).length > (t === 'assoc_group' ? 1 : 0)).length !== empty ? `見本 ${got} ← ${empty}つ`
+        : got.filter(x => (x.match(new RegExp(TYPES[t] || SAMPLE.source, 'g')) || []).length > (t === 'assoc_group' ? 1 : 0)).length !== empty ? `見本 ${got} ← ${empty}つ`
         : !want.every((x, k) => !x || (mix ? got.some(g => g.includes(x)) : got[k].includes(x))) ? `場所 ${got} ← ${want}` : '';
       if (!why) return;
       await p.waitForTimeout(200);
@@ -90,8 +90,9 @@ const SAMPLE = /選択肢[A-Z]|項目[A-Z]|候補[A-Z]|ヒント\d|カード\d|�
       const save = App.Creator.getData();
       return { ...out, save: JSON.stringify([save.q, save.c]), n: save.c.length, saveAns: ans(save), playN: play.c.length };
     });
-    if (SAMPLE.test(got.play) || got.playN !== 2) ng(t, `再生 ${got.play}`);
-    if (SAMPLE.test(got.save) || got.n !== 2) ng(t, `保存 ${got.save}`);
+    const n = TYPES[t] ? 2 : n0;
+    if (SAMPLE.test(got.play) || got.playN !== n) ng(t, `再生 ${got.play}`);
+    if (SAMPLE.test(got.save) || got.n !== n) ng(t, `保存 ${got.save}`);
     if (!/問題文/.test(got.said)) ng(t, `問題文が空なのに始まる（${got.said}）`);
     const want = t === 'assoc_group' ? '答え' : /sort|rank/.test(t) ? 'さん,いち' : 'さん';
     if (got.saveAns.join() !== want || got.drawAns.join() !== want) ng(t, `正解 保存=${got.saveAns} 絵=${got.drawAns} ← ${want}`);

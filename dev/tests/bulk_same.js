@@ -84,6 +84,7 @@ const bad = [], ng = (t, x) => bad.push(`${t}: ${x}`);
       else {
         const [row, inp] = /^assoc/.test(t) ? ['.assoc-row', '.assoc-text-input'] : t === 'sort' ? ['.sort-row', '.sort-text-input'] : ['.choice-row', '.choice-text-input'];
         while (all(row).length < h.c.length) App.ItemGrid.addOne();
+        if (C.blankCards()) await App.ItemGrid.setCount(C, h.c.length); // ドボンは枚数の数だけ札が並ぶので、枚数も同じにする
         const rows = all(row); h.c.forEach((x, i) => put(rows[i].querySelector(inp), x));
         if (h.ans !== undefined) put(document.getElementById('creator-assoc-answer'), h.ans);
         if (h.sides) { h.sides.forEach((x, i) => put(document.getElementById(`two-side-${i}`), x)); h.side.forEach((s, i) => rows[i].querySelector(`[data-side="${s}"]`).click()); }

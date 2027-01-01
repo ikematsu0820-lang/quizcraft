@@ -283,7 +283,7 @@ App.SetMerge = {
             const room = t ? this.targetRoom(t) : null;
             const rows = qs.map((q, i) => {
                 const dup = !!norm(q.q) && have.has(norm(q.q));
-                const ans = q.sides ? window.App.Flow.twoText(q, q.correct) : q.rp === 'rl' ? (window.App.RankPick ? window.App.RankPick.correctText(q, item.config) : '') : Array.isArray(q.c) && q.type === 'choice' && q.correct !== undefined ? (Array.isArray(q.correct) ? q.correct : [q.correct]).map(x => q.c[x]).filter(Boolean).join('／')
+                const ans = q.sides ? window.App.Flow.twoText(q, q.correct) : q.rp === 'rl' ? (window.App.RankPick ? window.App.RankPick.correctText(q, item.config) : '') : Array.isArray(q.c) && q.type === 'choice' && q.correct !== undefined ? (Array.isArray(q.correct) ? q.correct : [q.correct]).map(x => window.App.ChoiceName(q, x)).filter(Boolean).join('／')
                     : (q.correct !== undefined && typeof q.correct !== 'object' ? q.correct : (Array.isArray(q.c) ? `${q.c.length}項目` : ''));
                 return `<label class="sm-q${dup ? ' sm-dup' : ''}">
                     <input type="checkbox" data-i="${i}" ${dup || t ? '' : 'checked'}><i class="ss-dot">${window.App.Icons ? window.App.Icons.svg('check') : ''}</i>
