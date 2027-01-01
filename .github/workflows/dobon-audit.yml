@@ -1,0 +1,32 @@
+# 作業用（dev・main には入れない）
+name: dobon audit
+on:
+  push:
+    branches: ['claude/audit-dobon']
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - env:
+          PLAYWRIGHT: playwright
+        run: |
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          sleep 1; mkdir -p dbout/shots
+          one() { local s=""; [ "$1" = dobon_blank ] && s="$PWD/dbout/shots"; (SHOW=1 SHOT=$s timeout 420 node dev/tests/$1.js) > dbout/$1.txt 2>&1 || echo "EXIT $?" >> dbout/$1.txt; }
+          for t in slide_hold dobon_blank; do while [ "$(jobs -rp | wc -l)" -ge 4 ]; do sleep 0.5; done; one $t & done
+          sleep 2; while [ "$(jobs -rp | wc -l)" -gt 1 ]; do sleep 1; done
+          cp dev/tests/out/make_parts_390_card_game.png dev/tests/out/make_parts_390_choice.png dbout/shots/ 2>/dev/null || true
+          git config user.name "dobon-audit" && git config user.email "dobon-audit@users.noreply.github.com"
+          git checkout --orphan out
+          git rm -rq --cached . && git add -f dbout && git commit -qm "dobon audit ${GITHUB_SHA::7}"
+          git push -qf origin "HEAD:refs/heads/claude/out-dobon"
