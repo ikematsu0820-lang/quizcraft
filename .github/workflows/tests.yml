@@ -13,5 +13,9 @@ jobs:
       - run: npm install --no-save playwright@1.63.0 && npx playwright install --with-deps chromium
       - env: { PLAYWRIGHT: playwright }
         run: |
-          for s in 1 2 3; do (SHARD=$s/3 node dev/tests/scene_match.js > /tmp/o$s 2>&1; echo "shard $s exit $?" >> /tmp/o$s) & done; wait
-          grep -hE "^NG|^ERR|scene match|exit" /tmp/o*; ! grep -q "scene match NG" /tmp/o*
+          set +e
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          sleep 1
+          for s in 1 2 3; do SHARD=$s/3 node dev/tests/scene_match.js > /tmp/o$s 2>&1 & p="$p $!"; done; wait $p
+          for s in 1 2 3; do echo "== $s"; grep -E "^NG|^ERR|scene match" /tmp/o$s || tail -5 /tmp/o$s; done
+          [ "$(cat /tmp/o* | grep -c 'scene match ok')" = 3 ]
