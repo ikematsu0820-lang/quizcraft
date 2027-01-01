@@ -109,7 +109,7 @@ App.Reveal = {
         const list = Object.values(this.players()).filter(p => p && p.name);
         // 複数正解「正解の数で競う」— 判定が届く前も、司会者と同じ決まりで一番多い1人だけ
         const RE = window.App.RuleEngine, most = RE.mostOn(this.viewerConf(), q);
-        const mostId = most ? RE.mostWinId(q, Object.entries(this.players()).filter(([, p]) => p && p.name && p.isAlive !== false && !p.cleared).map(([id, p]) => ({ id, lastAnswer: p.lastAnswer }))) : null;
+        const mostId = most ? RE.mostWinId(q, Object.entries(this.players()).filter(([, p]) => p && p.name && p.isAlive !== false && !p.cleared && !p.sit).map(([id, p]) => ({ id, lastAnswer: p.lastAnswer }))) : null;
         const right1 = (p) => most ? p === this.players()[mostId] : this.isRight(p, q);
         const judged = this.hasJudge(this.viewerConf());
         const winners = (st.revealWinners && st.revealWinners.length) ? st.revealWinners
@@ -658,6 +658,8 @@ App.Reveal = {
         const on = this.get(key, conf, window.App.Data.currentDesign || {}, null) !== 'off';
         return `<label class="rv-flag"><input type="checkbox" data-rv-flag="${key}" ${on ? 'checked' : ''}><span>${label}</span></label>`;
     },
+    // 出す設定が1つでもあるか（無い形式は、見出しごと出さない）
+    hasDesign: function () { const b = document.createElement('div'); this.renderDesign(b, window.App.Data.currentConfig || {}); return !!b.innerHTML; },
     // デザイン › 正解表示 — 判定演出と正解表示（値はセットのルールと同じ所 currentConfig に持つ）
     renderDesign: function (box, conf, onSoft) {
         if (!box || !conf) return;
@@ -717,8 +719,8 @@ App.Reveal = {
         const kind = this.kindOf(C && C.currentType);
         const d = window.App.Data.currentDesign || {};
         const g = (k) => this.get(k, conf, d, null);
-        const rows = [];
-        if (this.hasJudge(conf)) {
+        const rows = [], K = window.App.DesignKeys; // デザインの「正解発表」に出ている設定だけ
+        if (K.on('judgeCue')) {
             const cue = { sound: '効果音のみ', big: '〇✕を大きく', big_name: '〇✕＋名前' }[g('judgeCue')] || '効果音のみ';
             rows.push({ key: 'judge', label: '判定演出', value: cue });
         }
@@ -732,8 +734,8 @@ App.Reveal = {
             if (kind === 'choice' && !window.App.Creator.twoOn() && g('rvDist') !== 'off') w.push('選んだ人数');
             if (w.length) how += '・' + w.join('と');
         }
-        rows.push({ key: 'reveal', label: '正解発表', value: how });
-        if (window.App.DesignKeys.on('winnerShow')) rows.push({ key: 'winners', label: '正解者の発表', value: { with: '正解と同時', scores: '得点の画面も', off: 'なし' }[this.winnerShow(conf, d)] });
+        if (this.hasDesign()) rows.push({ key: 'reveal', label: '正解発表', value: how });
+        if (K.on('winnerShow')) rows.push({ key: 'winners', label: '正解者の発表', value: { with: '正解と同時', scores: '得点の画面も', off: 'なし' }[this.winnerShow(conf, d)] });
         return rows;
     },
     // 以前の版（見た目の設定）の要約

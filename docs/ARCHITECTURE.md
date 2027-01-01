@@ -25,11 +25,12 @@
 | 作成画面（PC 3列） | `App.CreatorDesktop` | creator_desktop.js |
 | ルール設定（形式の次） | `App.PlayStyle` | play_style.js |
 | ルールの相性・得点・順位・今のルールの文 | `App.RuleEngine` | rule_engine.js |
+| 1位同点の「サドンデス」（どれが同点用か・何問が本編か・呼び名・その間のルール） | `App.Sudden` | sudden.js（進め方は host_studio.js の `_sd…`） |
 | ルールのシート（見出しは▾で開け閉め） | `App.RulePanel`（部品: tiles/row/select/num/note） | rule_panel.js |
 | ルールの古い部品（早押しの細かい設定など） | `App.Config` | host_config.js |
 | デザインのシート | `App.Design` | host_design.js |
 | デザインの設定と形式の表（出す／出さない） | `App.DesignKeys` | design_keys.js |
-| デザインの「テーマ／自由に作る」・形の見本 | `App.FreeBuild` | free_build.js, free_build.css |
+| デザインの「テーマ／形と色」・形の見本 | `App.FreeBuild` | free_build.js, free_build.css |
 | 名前を付けて残したデザイン（`saved_sets/<本人>/_looks`・`_lookpics`。「_」で始まる鍵はセットではない） | `App.MyLooks` | my_looks.js |
 | テーマ・書体・文字の飾り・テーマの値 | `App.Themes`（`apply`, `applyToElement`, `setTokens`, `forQuestion`, `FONTS`, `TEXT_FX`） | theme_presets.js |
 | 択一の見せ方 | `App.ChoiceSkin` | choice_skin.js |

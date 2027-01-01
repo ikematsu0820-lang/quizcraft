@@ -302,8 +302,8 @@ App.CreatorMobile = {
         view?.classList.toggle('cm-hq', true);
         view?.classList.toggle('cm-plain', this.plainForm());
         const no = document.getElementById('cm-head-no');
-        const insAt = typeof C.insertAt === 'number' ? C.insertAt : null;
-        if (no) no.textContent = `Q${C.editingIndex !== null ? C.editingIndex + 1 : (insAt !== null ? insAt + 1 : qs.length + 1)}`;
+        const SD = window.App.Sudden;
+        if (no) no.textContent = C.editingIndex !== null ? SD.no(qs, SD.conf(), C.editingIndex) : SD.slotNo(C);
         window.App.FormPick.draw(C); // Q1 の右に今の形の名前（form_pick.js）
         if (board) {
             if (el) el.textContent = 'パネルの盤面';
@@ -313,9 +313,8 @@ App.CreatorMobile = {
         }
         document.querySelector('#cm-edit-head .cm-ins')?.classList.toggle('hidden', !lt || C.editingIndex === null);
         document.querySelectorAll('#cm-edit-head .cm-mv').forEach(b => {
-            const to = C.editingIndex === null ? -1 : C.editingIndex + (+b.dataset.d);
             b.classList.toggle('hidden', !lt || C.editingIndex === null); // 新しい問題には、上へ・下へは無い
-            b.disabled = to < 0 || to >= qs.length;
+            b.disabled = SD.step(C.editingIndex, +b.dataset.d) === null;
         });
         if (lt) {
             // PCと同じ呼び名: 新しい問題は「追加して次へ」（続けて書く）、直す時は「完了」（一覧へ戻る）
@@ -380,7 +379,7 @@ App.CreatorMobile = {
             const before = qs.length;
             C.add();
             if (qs.length === before) return; // 入力不足（アラート済み）
-            savedAt = qs.length - 1; added = true;
+            savedAt = C.lastAddedIndex; added = true;
         } else {
             const i = C.editingIndex;
             C.update();
@@ -404,7 +403,7 @@ App.CreatorMobile = {
         let note = document.getElementById('cm-saved-note');
         if (!note) { note = document.createElement('div'); note.id = 'cm-saved-note'; head.parentNode.insertBefore(note, head.nextSibling); }
         const text = String(q.q || '').replace(/\s+/g, ' ');
-        note.innerHTML = `<span class="cm-sn-mark">✓</span><span class="cm-sn-text"><b>Q${idx + 1}</b>「${this.esc(text.length > 18 ? text.slice(0, 18) + '…' : text)}」を${added ? '追加' : '保存'}しました</span><button type="button" class="cm-sn-fix">直す</button>`;
+        note.innerHTML = `<span class="cm-sn-mark">✓</span><span class="cm-sn-text"><b>${window.App.Sudden.no(qs, window.App.Sudden.conf(), idx)}</b>「${this.esc(text.length > 18 ? text.slice(0, 18) + '…' : text)}」を${added ? '追加' : '保存'}しました</span><button type="button" class="cm-sn-fix">直す</button>`;
         note.classList.remove('cm-sn-in'); void note.offsetWidth; note.classList.add('cm-sn-in');
         note.querySelector('.cm-sn-fix').onclick = () => { note.remove(); this.showEdit(idx); };
         const title = document.getElementById('cm-edit-title');
@@ -584,9 +583,8 @@ App.CreatorMobile = {
     move: function (d) {
         const C = this.C();
         const qs = window.App.Data.createdQuestions || [];
-        const i = C.editingIndex, j = i === null ? -1 : i + d;
-        if (i === null || j < 0 || j >= qs.length) return;
-        [qs[i], qs[j]] = [qs[j], qs[i]];
+        const j = window.App.Sudden.step(C.editingIndex, d, true);
+        if (j === null) return;
         C.editingIndex = j;
         this.renderEditHead();
         if (window.App.CreatorDraft) window.App.CreatorDraft.saveSoon();
@@ -631,21 +629,24 @@ App.CreatorMobile = {
 
         if (!qs.length) { box.innerHTML = this.EMPTY; return; }
 
-        box.innerHTML = qs.map((q, i) => {
+        const SD = window.App.Sudden;
+        box.innerHTML = SD.rows(qs.map((q, i) => {
             const missing = check ? check.missing(q) : [];
             const sub = q.rp === 'rl' ? window.App.RankPick.correctText(q) : Array.isArray(q.c) && q.c.length ? q.c.slice(0, 4).join(' / ')
                 : (Array.isArray(q.correct) ? q.correct.join(' / ') : (q.correct || ''));
             return `
                 <div class="cm-qcard${missing.length ? ' cm-bad' : ''}" data-idx="${i}">
-                    <span class="cm-qnum">Q${i + 1}</span>
+                    <span class="cm-qnum">${SD.no(qs, SD.conf(), i, true)}</span>
                     <div class="cm-qbody">
                         <div class="cm-qtext">${this.esc(q.q || '（問題文なし）')}</div>
                         <div class="cm-qsub">${missing.length ? `未完成：${this.esc(missing.join('・'))}` : this.esc(sub)}</div>
                     </div>
-                    <button type="button" class="cm-qdel" data-idx="${i}" aria-label="Q${i + 1}を削除">×</button>
+                    <button type="button" class="cm-qdel" data-idx="${i}" aria-label="${SD.no(qs, SD.conf(), i)}を削除">×</button>
                     <span class="cm-handle" aria-label="ドラッグで並べ替え">⋮⋮</span>
                 </div>`;
-        }).join('');
+        }));
+        const add = box.querySelector('.sd-add');
+        if (add) add.onclick = () => { this.C().insertAt = 'sd'; this.slideTo(null); };
 
         box.querySelectorAll('.cm-qcard').forEach(card => {
             card.onclick = (e) => {
@@ -667,9 +668,7 @@ App.CreatorMobile = {
                 handle: '.cm-handle', animation: 150,
                 onEnd: (evt) => {
                     if (evt.oldIndex === evt.newIndex) return;
-                    const arr = window.App.Data.createdQuestions;
-                    const [moved] = arr.splice(evt.oldIndex, 1);
-                    arr.splice(evt.newIndex, 0, moved);
+                    window.App.Sudden.drop(box);
                     this.renderList();
                     if (window.App.CreatorDraft) window.App.CreatorDraft.saveSoon();
                 },
@@ -718,10 +717,10 @@ App.CreatorMobile = {
         if (Number(conf.answerSec) > 0) time += `・答えは${Number(conf.answerSec)}秒以内`;
         rows.push({ key: 'time', label: '時間', value: time });
         // 正解者の発表は正解表示の行（App.Reveal.summaryRows）に入れた（前の「1問ごとの結果」 2026-12-23）
-        // テーマを選んでいない時は、既定の見た目（スタジオ）。自分で作った見た目は、残した名前か「自由に作る」
-        const T = window.App.Themes, theme = T && T.get(d.themeId), L = window.App.MyLooks, mine = T && T.isModified(d) ? L.match(L.list(), d) || { name: '自由に作る' } : null;
+        // テーマを選んでいない時は、既定の見た目（スタジオ）。自分で作った見た目は、残した名前か「自分で作ったデザイン」（テーマの一覧と同じ）。行の名前は、押すと開く側
+        const T = window.App.Themes, theme = T && T.get(d.themeId), L = window.App.MyLooks, mine = T && T.isModified(d) ? L.match(L.list(), d) || { name: L.OWN } : null, FB = window.App.FreeBuild;
         const look = mine ? mine.name : theme ? theme.name : d.themeId ? 'オリジナル' : 'スタジオ（標準）';
-        rows.push({ key: 'design', label: 'テーマ', value: look });
+        rows.push({ key: 'design', label: FB.NAME[FB.on(d) ? 'on' : 'off'], value: look });
         // 判定演出・正解表示（デザイン › 正解表示）
         if (window.App.Reveal) window.App.Reveal.summaryRows(conf).forEach(r => rows.push(r));
         // 音・演出（見た目とは別）— このセットで最初からある音から変えた場面の数（音はセットごと 2026-12-29）
@@ -1320,6 +1319,7 @@ App.CreatorDraft = {
         window.App.Data.createdQuestions = qs.map(q => window.App.PanelBoard.fresh(q));
         window.App.Data.currentDesign = d.design || window.App.Data.currentDesign;
         window.App.Data.currentConfig = (window.App.Config && window.App.Config.upgradeBuzz(d.config)) || window.App.Data.currentConfig;
+        window.App.Data.createdQuestions = window.App.Sudden.open(window.App.Data.createdQuestions, window.App.Data.currentConfig); // 前の下書きの「サドンデス用 ◯問」も印に
         C.editingTitle = d.title || '';
         window.App.State.editingSetId = d.setId || null;
         C.renderSetTitle();

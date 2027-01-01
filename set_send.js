@@ -238,7 +238,7 @@ App.SetSend = {
             Object.keys(look).forEach(k => { if (look[k] !== undefined && look[k] !== null) q[k] = JSON.parse(JSON.stringify(look[k])); });
             return strip(q);
         });
-        const up = {};
+        const up = window.App.Sudden.fix(item); // 前の「サドンデス用 ◯問」のセットは、後ろに足すと同点用の問題がずれるので印に直す
         added.forEach((q, n) => { up[`questions/${next + n}`] = q; });
         return { up, all: have.map(([, q]) => q).concat(added), put: added.length, left: [] };
     },

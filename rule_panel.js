@@ -183,7 +183,7 @@ App.RulePanel = {
     // 描いた行を1枚の並びに組み直す
     //   1. 札の並び → 名前の付いた1行（2〜4つで収まれば横の切り替え、収まらなければ今の値と ›）
     //   2. 決まっていて選べない物（解答権「一斉」・解答形式「ボタン」など）は出さない
-    //   3. 行を見出しへ移す（問題文 → 出題、答えの見せ方・結果 → 見せ方 など）
+    //   3. 行を見出しへ移す（問題の出し方 → 出題、答えの見せ方・結果 → 見せ方 など）
     //   4. 見出しを付けて、流れの順に並べる
     arrange: function () {
         const root = document.getElementById('creator-inline-rules');
@@ -213,7 +213,7 @@ App.RulePanel = {
             });
         };
         if (kind !== 'slide') {
-            move('#rp-q-show, #rp-type-cps, #rp-hint-sec', 'q');
+            move('#rp-ask, #rp-type-cps, #rp-hint-sec', 'q');
             move('#rp-open-style, #rp-result-each, #rp-score-view', 'show');
         }
         // 盤のルール（はさみ・1列ボーナス・並べる数）も「盤」へ（2026-12-29 持ち主）
@@ -551,6 +551,12 @@ App.RulePanel = {
         try { window.App.PlayStyle && window.App.PlayStyle.updateChip(); } catch (e) { /* noop */ }
     },
 
+    // 「1位同点」を替えたら、問題一覧の「サドンデス」の見出しも出し入れする
+    sdList: function () {
+        const C = window.App.Creator, v = document.getElementById('creator-view');
+        if (C && C.renderList && v && !v.classList.contains('hidden')) C.renderList();
+    },
+
     // 文字を打っている間は描き直さず、遊び方の文だけ更新する
     soft: function () { this.renderSummary(); this.refreshWinShort(); },
 
@@ -714,9 +720,7 @@ App.RulePanel = {
             ${conf.mode === 'turn' ? this.adv(this.row('最初の人', this.select('rp-turn-first', [{ v: 'seat', t: '席順' }, { v: 'low', t: '点の低い人から' }], conf.turnFirst === 'low' ? 'low' : 'seat'))) : ''}
             ${conf.mode === 'normal' && !ctx.isDobon && !ctx.isBlackjack ? this.adv(this.row('答えの見せ方', this.select('rp-open-style', [{ v: 'all', t: '一斉' }, { v: 'one', t: '1人ずつ' }], conf.openStyle === 'one' ? 'one' : 'all'))) : ''}
             ${ctx.writtenBuzz ? this.writtenBuzzHtml(conf) : ''}
-            ${/^free/.test((window.App.Creator && window.App.Creator.currentType) || ctx.firstType || '') ? `
-            ${this.head('問題文')}
-            <label class="rp-check"><input type="checkbox" id="rp-q-show" ${conf.readAloud ? '' : 'checked'}><span>画面に表示</span></label>` : ''}`;
+            ${/^free/.test((window.App.Creator && window.App.Creator.currentType) || ctx.firstType || '') ? this.row(RE.ASK.label, this.select('rp-ask', [{ v: 'show', t: RE.ASK.show }, { v: 'read', t: RE.ASK.read }], conf.readAloud ? 'read' : 'show')) : ''}`;
 
         // 解答権ごとの詳細（全員：解答回数・1タップ確定／順番：回し方）
         const detail = box.querySelector('#rp-mode-detail');
@@ -740,9 +744,9 @@ App.RulePanel = {
         if (nb) nb.onchange = () => { conf.nominateBy = nb.value === 'winner' ? 'winner' : null; this.soft(); };
         const tf = box.querySelector('#rp-turn-first');
         if (tf) tf.onchange = () => { conf.turnFirst = tf.value === 'low' ? 'low' : null; this.soft(); };
-        // 問題文を画面に表示（外すと司会者の読み上げだけ = conf.readAloud）
-        const qs = box.querySelector('#rp-q-show');
-        if (qs) qs.onchange = () => { conf.readAloud = !qs.checked || null; this.changed(); };
+        // 問題の出し方 — 画面に出す／読み上げ（= conf.readAloud。モニターは得点の一覧、文字送りなし）
+        const ask = box.querySelector('#rp-ask');
+        if (ask) ask.onchange = () => { conf.readAloud = ask.value === 'read' || null; this.changed(); };
         box.querySelectorAll('[data-rp="pbWrite"]').forEach(b => { b.onclick = () => { PBw.setWrite(b.dataset.val === 'write'); this.changed(); }; });
         box.querySelectorAll('[data-rp="answerBy"]').forEach(b => {
             b.onclick = () => {
@@ -1296,11 +1300,10 @@ App.RulePanel = {
 
         const check = (id, label, on) => `<label class="rp-check"><input type="checkbox" id="${id}" ${on ? 'checked' : ''}><span>${label}</span></label>`;
         if (gt === 'score') {
-            // 同点の扱い — 同じ順位／解答時間の合計／サドンデス（G13: 最後の◯問を取っておき、1位が同点の時だけ同点の人に出す）
+            // 同点の扱い — 同じ順位／解答時間の合計／サドンデス（同点の人だけで、1人に決まるまで。同点用の問題は一覧の一番下 — sudden.js）
             const tieOpts = [{ v: 'none', t: '同順位' }].concat(RE.can('tieBreakTime', ctx).ok ? [{ v: 'time', t: '合計時間' }] : []).concat([{ v: 'sudden', t: 'サドンデス' }]);
             const tb = tieOpts.some(o => o.v === conf.tieBreak) ? conf.tieBreak : 'none';
             adv = this.row('1位同点', this.select('rp-tie', tieOpts, tb));
-            if (tb === 'sudden') adv += this.row('サドンデス用', this.num('rp-sudden-n', Math.max(1, parseInt(conf.suddenCount) || 1), '問', { min: 1 }));
         } else if (gt === 'survival') {
             basic = this.row('脱落', this.num('rp-lives', conf.survivalLives || 1, '回ミス', { min: 1 }));
             const endN = Number(conf.survivalEndCount) || 0;
@@ -1333,7 +1336,7 @@ App.RulePanel = {
             ${this.row('解答者の画面', this.select('rp-score-view', [{ v: 'score', t: '得点のみ' }, { v: 'score_rank', t: '得点と順位' }, { v: 'none', t: 'なし' }], conf.playerScoreView || 'score'))}`)}`;
         // 1人プレイの決まり（ミス上限・クリア・段）は、出題の時にソロ挑戦を選ぶ所へ移した（host_studio.js loadProgramList）
         box.querySelectorAll('[data-rp="gameType"]').forEach(b => {
-            b.onclick = () => { if (conf.gameType !== b.dataset.val) { conf.gameType = b.dataset.val; this.changed(); } };
+            b.onclick = () => { if (conf.gameType !== b.dataset.val) { conf.gameType = b.dataset.val; this.changed(); this.sdList(); } };
         });
         const bind = (id, fn) => { const el = box.querySelector('#' + id); if (el) el.onchange = () => { fn(el.value); this.soft(); }; };
         bind('rp-lives', v => { conf.survivalLives = Math.max(1, parseInt(v) || 1); });
@@ -1352,8 +1355,7 @@ App.RulePanel = {
         const tie = box.querySelector('#rp-sp-tie');
         if (tie) tie.onchange = () => { conf.tieBreak = tie.checked ? 'time' : 'none'; this.soft(); };
         const tsel = box.querySelector('#rp-tie');
-        if (tsel) tsel.onchange = () => { conf.tieBreak = tsel.value; if (tsel.value === 'sudden' && !(parseInt(conf.suddenCount) > 0)) conf.suddenCount = 1; this.changed(); };
-        bind('rp-sudden-n', v => { conf.suddenCount = Math.max(1, parseInt(v) || 1); });
+        if (tsel) tsel.onchange = () => { conf.tieBreak = tsel.value; this.changed(); this.sdList(); };
     },
 
     // ---------------------------------------------------------
