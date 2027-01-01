@@ -2896,11 +2896,12 @@ ${this._bulkMemo(target)}"></textarea>
         if (k === 'free_written') { q.correct = p.correct; return q; }
         const o = k === 'sort' ? this.sortIdx(was) : null, oldAt = o ? o.on.concat(o.off) : (was.c || []).map((_, i) => i);
         const n = k === 'sort' ? this.sortIdx(p) : null, newAt = n ? n.on.concat(n.off) : (pc || []).map((_, i) => i);
-        const from = this.bulkFrom(oldAt.map(i => was.c[i]), newAt.map(i => pc[i])).map(i => (i < 0 ? -1 : oldAt[i]));
+        const from = this.bulkFrom(oldAt.map(i => window.App.ChoiceName(was, i)), newAt.map(i => pc[i])).map(i => (i < 0 ? -1 : oldAt[i]));
+        const back = (t, i) => (i >= 0 && !String(was.c[i] ?? '').trim() && t === window.App.ChoiceName(was, i) ? was.c[i] : t); // 番号のまま残した、番号だけのカード
         // put … 新しい並びの、それぞれの言葉（newAt の何番目か）
         const put = newAt.map((_, i) => i);
         if (o) put.sort((a, b) => (from[a] < 0 ? Infinity : from[a]) - (from[b] < 0 ? Infinity : from[b]) || a - b);
-        q.c = put.map(i => pc[newAt[i]]);
+        q.c = put.map(i => back(pc[newAt[i]], from[i]));
         if (Array.isArray(was.cImg)) q.cImg = put.map(i => (from[i] >= 0 && was.cImg[from[i]]) || null);
         if (o) { q.correct = n.on.map((_, i) => String.fromCharCode(65 + put.indexOf(i))).join(''); if (q.rp) window.App.RankPick.reOdds(q, was); return q; }
         q.correct = k === 'multi' ? q.c.slice() : p.correct;
@@ -2916,7 +2917,7 @@ ${this._bulkMemo(target)}"></textarea>
         const plain = (q) => !!fam && fam.test(q.type || '') && !!q.sides === (k === 'two') && q.tpCell === undefined
             && (!q.panel || (k === 'multi' && !!q.panelSay && !(q.panels || []).some(p => p && !p.blank && !String(p.answer || '').trim())))
             && (k !== 'sort' || ((RP && RP.modeOf(q)) || null) === (this.rankPick || null))
-            && (k === 'multi' && q.panel || !(q.c || []).some(x => !String(x ?? '').trim()));
+            && (k === 'multi' && q.panel || !(q.c || []).some((x, i) => !String(x ?? '').trim() && !window.App.isNoCard(q, i)));
         const same = (q) => { const t = this.bulkSerialize([q], target), r = this.parseBulkText(t, target); return r.items.length === 1 && !r.skipped && this.bulkSerialize(r.items, target) === t; };
         return (window.App.Data.createdQuestions || []).map((q, i) => ({ q, i })).filter(x => x.q && plain(x.q) && same(x.q));
     },
@@ -2926,7 +2927,7 @@ ${this._bulkMemo(target)}"></textarea>
         const k = target.specKey;
         const one = (l) => String(l == null ? '' : l).replace(/\s*\n\s*/g, ' ').trim();
         return qs.map(q => {
-            const c = (q.c || []).map(one);
+            const c = (q.c || []).map((_, i) => one(window.App.ChoiceName(q, i))); // ドボンの番号だけのカードは番号で書く（戻す時は _bulkMerge）
             const ans = (Array.isArray(q.correct) ? q.correct : []).map(one).join('、'); // 前の別解つきの問題は「、」でつないで1つに
             if (k === 'two') return window.App.Flow.twoLines(q).join('\n');
             if (k === 'free_written') return [one(q.q), ans].join('\n');

@@ -39,8 +39,8 @@ App.ItemGrid = {
         const k = this.spec(C);
         return k && k.shape && !document.getElementById('cg-wrap') ? k : null;
     },
-    written: function (k, r) {
-        return !!(((r.querySelector(k.inp) || {}).value || '').trim() || ((r.querySelector('.ng-value') || {}).value || '').trim() || r._img);
+    written: function (k, r) { // ドボンの番号だけの札は、付けた印が中身
+        return !!((window.App.Creator.blankCards() && r.querySelector('.choice-correct-chk')?.checked) || ((r.querySelector(k.inp) || {}).value || '').trim() || ((r.querySelector('.ng-value') || {}).value || '').trim() || r._img);
     },
     phone: function () { return !!document.querySelector('#creator-view.cm-on'); },
     rows: function (k) { return [...document.querySelectorAll(`#creator-form-container ${k.row}`)]; },

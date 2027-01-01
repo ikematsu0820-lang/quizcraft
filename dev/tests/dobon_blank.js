@@ -27,7 +27,7 @@ const shot = (p, n) => SHOT ? p.screenshot({ path: path.join(SHOT, `番号だけ
   };
   let q = null;
   for (const [w, h] of [[390, 844], [1280, 800]]) {
-    const p = await page(w, h), t = (s) => `${w} ${s}`;
+    let p = await page(w, h); const t = (s) => `${w} ${s}`;
     await make(p, 'card_game');
     const r = await p.evaluate(() => {
       const R = [...document.querySelectorAll('#creator-choices-list .choice-row')];
@@ -44,10 +44,19 @@ const shot = (p, n) => SHOT ? p.screenshot({ path: path.join(SHOT, `番号だけ
     await p.evaluate((q) => { App.Data.createdQuestions = [JSON.parse(JSON.stringify(q))]; const M = App.CreatorMobile; if (M.isMobile()) M.showEdit(0); else App.Creator.edit(0); }, r.q); await p.waitForTimeout(700);
     eq(t('開き直し'), await p.evaluate(() => { const s = App.Creator.getData(); return [document.querySelectorAll('#creator-choices-list .choice-row').length, s.c.length, s.correct]; }), [20, 20, [2, 18]]);
     q = q || r.q;
+    // 枚数を減らす時、印だけ付けた空の札が消えるなら確かめる（黙って消さない）
+    eq(t('減らす時'), await p.evaluate(async () => { const C = App.Creator; let say = ''; const was = App.Dialog.confirm; App.Dialog.confirm = async (x) => { say = x; return false; }; const r = await App.ItemGrid.setCount(C, 18); App.Dialog.confirm = was; return [r, say, C.getData().c.length]; }), [false, '19の中身も消しますか？', 20]);
     // 絵だけのカードと空のカードが混ざっても、絵の場所がずれない
     eq(t('絵の場所'), await p.evaluate(() => { const R = App.ItemImage.rows(); R[5]._img = 'data:image/png;base64,AAAA'; const s = App.Creator.getData(); return [s.cImg.length, s.cImg.findIndex(Boolean)]; }), [20, 5]);
+    // まとめて編集: 番号だけのカードは番号で並ぶ。番号を言葉に替えた所だけ書いたカードになり、残りは番号だけのまま、印も同じ
+    eq(t('まとめて編集'), await p.evaluate(async (q) => {
+      const C = App.Creator, D = App.Data; C.editingIndex = null; D.createdQuestions = [JSON.parse(JSON.stringify(q))]; C._bulkDraft = {}; C._bulkMode = 'edit'; C.renderBulkPanel();
+      const ta = document.getElementById('creator-bulk-input'), was = ta.value.split('\n'); ta.value = was.map((l, i) => (i === 5 ? 'みかん' : l)).join('\n'); ta.oninput(); await C.runBulkEdit();
+      const s = D.createdQuestions[0]; return [was.slice(0, 4), was.length, s.c.length, s.c.map((x, i) => (x ? i + x : '')).filter(Boolean), s.correct];
+    }, q), [['ドボンを避けて選べ', '1', 'りんご', '*3'], 21, 20, ['1りんご', '4みかん'], [2, 18]]);
+    await p.context().close();
     // 択一の空の行は、今までどおり入れない
-    await p.evaluate(() => { App.Data.createdQuestions = []; }); await make(p, 'choice');
+    p = await page(w, h); await make(p, 'choice');
     eq(t('択一の空の行'), await p.evaluate(() => { const R = [...document.querySelectorAll('#creator-choices-list .choice-row')]; document.getElementById('question-text').value = 'x'; [0, 3].forEach(k => { R[k].querySelector('.choice-text-input').value = 'c' + k; }); R[3].querySelector('.choice-correct-chk').checked = true; const s = App.Creator.getData(); return [s.c, s.correct]; }), [['c0', 'c3'], [1]]);
     await p.context().close();
   }
@@ -70,13 +79,13 @@ const shot = (p, n) => SHOT ? p.screenshot({ path: path.join(SHOT, `番号だけ
     await P.setViewportSize({ width: w, height: h });
     const r = await P.evaluate(async (q) => {
       window.__fakeDb.ref('rooms/R/players/me').set({ name: 'あなた', periodScore: 0 });
-      App.Ui.showView(document.getElementById('player-game-view').closest('.view') || document.getElementById('player-game-view'));
+      document.querySelectorAll('.view').forEach(v => v.classList.add('hidden')); ['player-game-view', 'player-quiz-area'].forEach(k => document.getElementById(k).classList.remove('hidden'));
       roomConfig = { mode: 'turn' }; myRoomId = 'R'; myPlayerId = 'me'; localStatus = { step: 'answering', qIndex: 0, takenChoices: [4] }; currentQuestion = q;
       renderPlayerQuestion(q, 'R', 'me'); await new Promise(r => setTimeout(r, 300));
       const B = [...document.querySelectorAll('#player-input-container .answer-btn')], seen = (e) => !!e && getComputedStyle(e).display !== 'none' && parseFloat(getComputedStyle(e).fontSize) > 0;
-      return { names: B.map(x => x.querySelector('.choice-text').textContent), no: B.map((x, i) => (seen(x.querySelector('.choice-prefix')) ? i : -1)).filter(i => i >= 0), cut: B.filter(x => x.scrollWidth > x.clientWidth + 1 || x.scrollHeight > x.clientHeight + 1).length, res: [plChoiceText(q, 2), plChoiceText(q, 1)].map(x => x.replace(/<[^>]*>/g, '')) };
+      return { wide: B.length && B[0].offsetWidth > 40, names: B.map(x => x.querySelector('.choice-text').textContent), no: B.map((x, i) => (seen(x.querySelector('.choice-prefix')) ? i : -1)).filter(i => i >= 0), cut: B.filter(x => x.scrollWidth > x.clientWidth + 1 || x.scrollHeight > x.clientHeight + 1).length, res: [plChoiceText(q, 2), plChoiceText(q, 1)].map(x => x.replace(/<[^>]*>/g, '')) };
     }, live);
-    eq(`解答者 ${w}`, r.names, NAMES); eq(`解答者 ${w} 左上の番号は書いた札だけ`, r.no, [1]); eq(`解答者 ${w} はみ出し`, r.cut, 0); eq(`解答者 ${w} 結果の字`, r.res, ['3', '2りんご']);
+    eq(`解答者 ${w} 見えている`, r.wide, true); eq(`解答者 ${w}`, r.names, NAMES); eq(`解答者 ${w} 左上の番号は書いた札だけ`, r.no, [1]); eq(`解答者 ${w} はみ出し`, r.cut, 0); eq(`解答者 ${w} 結果の字`, r.res, ['3', '2りんご']);
     await shot(P, `解答者-${w}`);
     eq(`解答者 ${w} 押した番号`, await P.evaluate(async () => { document.querySelectorAll('#player-input-container .answer-btn')[2].click(); await new Promise(r => setTimeout(r, 400)); return (window.__fakeDb._get('rooms/R/players/me') || {}).lastAnswer; }), 2);
     await P.context().close();
@@ -87,11 +96,12 @@ const shot = (p, n) => SHOT ? p.screenshot({ path: path.join(SHOT, `番号だけ
   await M.evaluate((q) => { const V = App.Viewer; App.Ui.showView(App.Ui.views.viewerMain); V.config = { mode: 'turn' }; V.questions = [q]; V.roomId = 'R'; }, live);
   await mon({ step: 'standby' }); await mon({ step: 'answering', takenChoices: [] }); await M.waitForTimeout(1500); await shot(M, 'モニター');
   const cards = () => M.evaluate(() => { const A = document.querySelector('#viewer-main-text .c-area').getBoundingClientRect(); return [...document.querySelectorAll('#viewer-main-text .choice-item')].map(e => { const c = e.cloneNode(true); c.querySelectorAll('.dt-tag, .dt-who, .dt-side').forEach(x => x.remove()); const r = e.getBoundingClientRect(); return `${c.textContent.replace(/\s+/g, '')}${r.bottom > innerHeight || r.right > innerWidth || r.height < 20 ? '（はみ出し）' : ''}`; }); });
+  const mid = () => M.evaluate(() => [...document.querySelectorAll('#viewer-main-text .choice-item.is-no > span:first-child')].filter(s => { const g = document.createRange(); g.selectNodeContents(s); const a = g.getBoundingClientRect(), b = s.parentElement.getBoundingClientRect(); return Math.abs((a.left + a.right - b.left - b.right) / 2) > 2; }).length);
   const WANT = NAMES.map((x, i) => (i === 1 ? '2りんご' : x));
-  eq('モニター 問題', await cards(), WANT);
-  await mon({ step: 'answering', takenChoices: [0, 2] }); await M.waitForTimeout(2500); await shot(M, 'モニター-引いた後');
-  eq('モニター 引いた後', await cards(), WANT); eq('モニター 印', await M.evaluate(() => [...document.querySelectorAll('#viewer-main-text .choice-item')].map((e, i) => (e.querySelector('.dt-tag') ? i + e.querySelector('.dt-tag').textContent : '')).filter(Boolean)), ['0セーフ', '2ドボン']);
-  await mon({ step: 'reveal_correct', takenChoices: [0, 2] }); await M.waitForTimeout(1500); await shot(M, 'モニター-正解');
+  eq('モニター 問題', await cards(), WANT); eq('モニター 番号は真ん中', await mid(), 0);
+  await mon({ step: 'answering', takenChoices: [0, 2], takenBy: { 2: '赤井' } }); await M.waitForTimeout(2500); await shot(M, 'モニター-引いた後');
+  eq('モニター 引いた後', await cards(), WANT); eq('モニター 引いた後も番号は真ん中', await mid(), 0); eq('モニター 印', await M.evaluate(() => [...document.querySelectorAll('#viewer-main-text .choice-item')].map((e, i) => (e.querySelector('.dt-tag') ? i + e.querySelector('.dt-tag').textContent : '')).filter(Boolean)), ['0セーフ', '2ドボン']);
+  await mon({ step: 'reveal_correct', takenChoices: [0, 2], takenBy: { 2: '赤井' } }); await M.waitForTimeout(1500); await shot(M, 'モニター-正解');
   eq('モニター 正解', await cards(), WANT);
   await b.close();
   console.log(bad.length ? `dobon blank NG\n${bad.join('\n')}` : 'dobon blank ok');
