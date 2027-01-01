@@ -96,7 +96,7 @@ App.PanelCell = {
     filled: function (r, f) { return !!(this.val(r, f).trim() || (f.img && r[f.img])); },
     cellHtml: function (K, f, r, k) {
         const t = this.val(r, f).replace(/\n/g, ' ').trim(), im = f.img && r[f.img], un = f.under ? r.querySelector(f.under).value.trim() : '';
-        return `${K === this.KIND.genre ? '' : `<b>${this.esc(this.no(r, k, K))}</b>`}<span>${t ? this.esc(t.slice(0, 40)) : im ? `<img src="${im}" alt="">` : ''}</span>${un ? `<i>${this.esc(un.slice(0, 20))}</i>` : ''}`;
+        return `${K === this.KIND.genre ? '' : `<b>${this.esc(this.no(r, k, K))}</b>`}<span${un ? ' class="pc-up"' : ''}>${t ? this.esc(t.slice(0, 40)) : im ? `<img src="${im}" alt="">` : ''}</span>${un ? `<i>${this.esc(un.slice(0, 20))}</i>` : ''}`;
     },
     // マスの高さ → 字の行数（--pc-n。下に薄い字がある時は --pc-u）と、低いマスの形（.pc-low）
     fitCells: function (el, h) {
