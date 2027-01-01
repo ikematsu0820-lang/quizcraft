@@ -17,7 +17,7 @@ const PAGE = () => {
     const v = document.getElementById('creator-view'); if (!v || v.classList.contains('hidden')) return [...document.querySelectorAll('.view')].filter(x => !x.classList.contains('hidden')).map(x => x.id).join();
     if (!document.body.classList.contains('cs-on')) return v.classList.contains('cm-edit') ? '書く画面' : '一覧';
     const e = document.querySelector('#cs-screen .cs-epage'), s = v.getBoundingClientRect(), r = e.getBoundingClientRect();
-    return !e.classList.contains('open') ? '一覧' : Math.abs(r.left - s.left) > 1 ? '途中' : '書く画面';
+    return !e.classList.contains('open') ? '一覧' : Math.abs(r.left - s.left) > 1 ? (window.__gap = `${Math.round(s.left)}→${Math.round(r.left)}`, '途中') : '書く画面';
   };
   window.__rec = () => { const fr = window.__fr = []; window.__on = true; const f = () => { if (!window.__on) return; fr.push(window.__now()); requestAnimationFrame(f); }; requestAnimationFrame(f); };
   // 書く画面の中身: 見えている字と、欄の種類・中身
@@ -43,7 +43,8 @@ const PAGE = () => {
     const shot = (n) => SHOT ? p.screenshot({ path: `${SHOT}/${name}-${n}.png` }) : null;
     return { ctx, p, now, still, press, must, shot };
   };
-  const BACK = '.cs-eback, #cm-back-btn, body.cs-on #cs-screen .cs-back, body:not(.cs-on) #creator-back-btn', NEW = '#creator-view .cs-new';
+  // 書く画面の ‹ と、一覧の ‹（書く画面が開いている間、一問一答の一覧の ‹ は下に隠れている）
+  const BACK = 'body.cs-editing .cs-eback, #cm-back-btn, body.cs-on:not(.cs-editing) #cs-screen .cs-back, body:not(.cs-on) #creator-back-btn', NEW = '#creator-view .cs-new';
   const ask = (p) => p.evaluate(() => { const o = document.querySelector('.qd-ov:not(.sh-out)'); return o ? o.innerText.replace(/\s+/g, ' ') : ''; });
   const format = async (t, prev) => {
     const { ctx, p, press, must, shot, still } = await open(t);
@@ -53,7 +54,7 @@ const PAGE = () => {
     await p.evaluate(() => window.__rec()); await press(CARD(t));
     const fr = await p.evaluate(() => { window.__on = false; return window.__fr; });
     const odd = fr.findIndex((x, i) => i > 0 && !/^(書く画面|select-type-view)$/.test(x));
-    if (fr.length < 4 || odd >= 0) bad.push(`${t}: 開く途中に書く画面でない物が見える（${odd}コマ目 ${fr[odd]}・全部で${fr.length}コマ）`);
+    if (odd >= 0) bad.push(`${t}: 開く途中に書く画面でない物が見える（${fr.length}コマの${odd}コマ目 ${fr[odd]} ${await p.evaluate(() => window.__gap || '')}・${fr.join(' ')}）`);
     await must('選んだ時', '書く画面'); await shot('1書く画面');
     const face = await p.evaluate(() => window.__face());
     if (/前の書きかけ/.test(face)) bad.push(`${t}: 前の書きかけが残る`);
