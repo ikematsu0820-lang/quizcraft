@@ -123,7 +123,9 @@ const order = (p) => p.evaluate(() => App.Data.createdQuestions.map(q => q.q).jo
     out.push('undo all=' + ((await order(p)) === before2));
     // ほかを押すと消える・4秒で消える
     await p.evaluate(() => App.CreatorScript.remove(0)); await p.waitForTimeout(200);
-    await p.evaluate(() => document.querySelector('#cs-screen .cs-title').dispatchEvent(new MouseEvent('click', { bubbles: true }))); await p.waitForTimeout(200);
+    await p.evaluate(() => document.querySelector('#cs-screen .cs-title').dispatchEvent(new MouseEvent('click', { bubbles: true })));
+    // 消える動きが終わるまで待つ。ひとりでに消える4秒より前に見切るので、押しても消えない時は落ちる
+    await p.waitForFunction(() => document.querySelector('#cs-screen .cs-undo').classList.contains('hidden'), null, { timeout: 2000 }).catch(() => {});
     out.push('band after other click=' + await p.evaluate(() => document.querySelector('#cs-screen .cs-undo').classList.contains('hidden')));
     await p.evaluate(() => App.Dialog && App.Dialog.close && App.Dialog.close());
     await p.evaluate(() => App.CreatorScript.undoDelete && App.CreatorScript._undo && App.CreatorScript.undoDelete());

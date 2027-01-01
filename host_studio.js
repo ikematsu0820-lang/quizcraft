@@ -4386,7 +4386,7 @@ App.Studio = {
             }
             // 司会者に、だれが何を選んだかを知らせる（前は「口頭の解答を聞いて〇✕」と出ていた）
             const lab = App.ChoiceLabel ? App.ChoiceLabel(ansIdx, App.PrefixOf(q)) : String.fromCharCode(65 + ansIdx);
-            App.Ui.showToast(`${player.name || '---'} さんが ${lab}「${(q.c || [])[ansIdx] ?? ''}」を選択 — ${isCor ? 'セーフ' : 'ドボン'}`);
+            App.Ui.showToast(`${player.name || '---'} さんが ${lab}${String((q.c || [])[ansIdx] ?? '').trim() ? `「${q.c[ansIdx]}」` : ''}を選択 — ${isCor ? 'セーフ' : 'ドボン'}`);
 
             // Add to taken choices (fire and forget update for speed + consistency via queue order)
             if (roomId) {

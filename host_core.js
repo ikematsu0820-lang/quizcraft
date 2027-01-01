@@ -164,6 +164,17 @@ window.App.ChoiceTag = function (q, i) {
     if (q && q.ox) return String(((q.c || [])[i]) ?? '');
     return window.App.ChoiceLabel(i, window.App.PrefixOf(q));
 };
+// カードのドボンの問題か
+window.App.isDobonQ = function (q) { return !!(q && q.type === 'choice' && (q.mode === 'dobon' || q.mode === 'multi' || q.multi)); };
+// 選択肢の名前（正解・一覧・お知らせに出す字）。ドボンの何も書いていないカードは番号が名前（2027-01-01 持ち主「番号だけで出す」）
+window.App.ChoiceName = function (q, i) {
+    const t = String(((q && q.c) || [])[i] ?? '');
+    return t.trim() || !window.App.isDobonQ(q) ? t : window.App.ChoiceLabel(i, 'number');
+};
+// 番号だけの札か — 字も絵も無いドボンのカード。モニターと解答者は、番号をカードの字の所に大きく出す
+window.App.isNoCard = function (q, i, noImg) {
+    return window.App.isDobonQ(q) && !String((q.c || [])[i] ?? '').trim() && !(!noImg && Array.isArray(q.cImg) && q.cImg[i]);
+};
 // 記号（A/B）を見せない択一 — 〇✕と、スライドショーの流れる4択（記号は一度も見せないので、発表も選択肢の文字だけ — テスター69）
 window.App.NoChoiceTag = function (q, conf) {
     return !!(q && (q.ox || (conf && conf.slideshow && q.type === 'choice')));

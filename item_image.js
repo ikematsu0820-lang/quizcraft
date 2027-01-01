@@ -194,7 +194,7 @@ App.ItemImage = {
         this.rows().forEach(row => {
             const txt = (row.querySelector(sel)?.value || '').trim();
             // 画像だけの行も項目に数える（host_creator.js の保存と同じ並び）
-            if (txt || keepEmpty || row._img) out.push(row._img || null);
+            if (txt || keepEmpty || row._img || (k === 'choice' && C.blankCards())) out.push(row._img || null);
         });
         return out.some(Boolean) ? out : null;
     },

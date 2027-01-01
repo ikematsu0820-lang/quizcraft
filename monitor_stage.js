@@ -21,7 +21,7 @@ App.Samples = {
         if (/^assoc/.test(q.type || '')) return `ヒント${i + 1}`;
         if (q.sides) return `言葉${i + 1}`;
         if (q.type === 'sort') return `${q.rp ? '候補' : '項目'}${abc}`;
-        return q.multi || q.mode === 'dobon' ? `カード${i + 1}` : `選択肢${abc}`;
+        return `選択肢${abc}`;
     },
     fill: function (q) {
         const II = App.ItemImage;
@@ -31,8 +31,9 @@ App.Samples = {
         if (!rows.length) return out;
         const sel = II.ROWS[II.kind(q.type)][1], imgs = II.collect(true) || [];
         const texts = rows.map(r => (r.querySelector(sel)?.value || '').trim());
-        const at = texts.map((t, i) => (t || imgs[i] ? i : -1)).filter(i => i >= 0); // 書いた欄の、行での番号
-        out.c = texts.map((t, i) => t || (imgs[i] ? '' : this.word(q, i)));
+        const no = q.type === 'choice' && App.Creator.blankCards(); // ドボンの空のカードは、本番でも番号だけの札なので見本の字を足さない
+        const at = texts.map((t, i) => (t || imgs[i] || no ? i : -1)).filter(i => i >= 0); // 書いた欄の、行での番号
+        out.c = texts.map((t, i) => t || (imgs[i] || no ? '' : this.word(q, i)));
         if (q.cImg) out.cImg = imgs;
         // 流れる2択: グループの名前も。まだ分けていない言葉は、左右に交互に置いて見せる
         if (q.sides) {

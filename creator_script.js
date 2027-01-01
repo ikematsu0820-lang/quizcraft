@@ -371,7 +371,8 @@ App.CreatorScript = {
             tags = [{ s: window.App.RankPick.correctText(q), on: true }];
         } else if (t === 'choice') {
             const ok = new Set(arr(q.correct).map(Number));
-            tags = c.map((x, k) => ({ s: x, on: ok.has(k) }));
+            const named = { ...q, c };
+            tags = c.map((x, k) => ({ s: window.App.ChoiceName(named, k), on: ok.has(k) }));
         } else if (t === 'sort') {
             const { on, off } = window.App.Creator.sortIdx(q); // 予想は当たりだけに番号（前は当たりでない候補にも 4・5… と付いていた 2027-01-01）
             tags = on.map((i, k) => ({ s: c[i], n: k + 1, on: true })).concat(off.map((i, k) => (q.rp ? { s: c[i], on: false } : { s: c[i], n: on.length + k + 1, on: true })));

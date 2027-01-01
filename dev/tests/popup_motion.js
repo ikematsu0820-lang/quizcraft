@@ -40,7 +40,10 @@ const REC = () => {
       o.dark = 1 - [...document.querySelectorAll('.sh-ov')].reduce((v, e) => { const m = (getComputedStyle(e).backgroundColor.match(/[\d.]+/g) || []).map(Number); return v * (1 - (m.length === 4 ? m[3] : 1)); }, 1);
       return o;
     };
-    const tick = () => { fr.push([+(performance.now() - t0).toFixed(1), read()]); if (performance.now() - t0 < ms) requestAnimationFrame(tick); else res(fr); };
+    // 動きの名前と長さは、付いたその時にも控える（混んでいるとコマが何百ミリ秒も空き、動きが丸ごと間に落ちる）
+    let rise; const seen = new Set(), note = () => { const all = [...document.querySelectorAll(sel.box)], el = all[all.length - 1]; if (el && el.getClientRects().length) el.getAnimations().forEach(a => { seen.add(`${a.animationName || a.transitionProperty}:${a.effect.getTiming().duration}`); if (a.animationName === 'shUp') rise = a.effect.getKeyframes()[0].transform; }); };
+    const mo = new MutationObserver(note); mo.observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'style', 'hidden'] });
+    const tick = () => { fr.push([+(performance.now() - t0).toFixed(1), read()]); if (performance.now() - t0 < ms) return requestAnimationFrame(tick); mo.disconnect(); fr[0][1].seen = [...seen]; fr[0][1].rise = rise; res(fr); };
     requestAnimationFrame(tick);
   });
 };
@@ -59,6 +62,10 @@ const closeSum = (fr) => {
   const s = fr.findIndex(f => f[1].box && (Math.abs(f[1].box.y - F.box.y) > 0.6 || Math.abs(f[1].box.x - F.box.x) > 0.6 || Math.abs(f[1].box.op - F.box.op) > 0.01 || Math.abs(f[1].box.w - F.box.w) > 0.6));
   return { gone: g >= 0, dy: +(L[1].box.y - F.box.y).toFixed(1), dx: +(L[1].box.x - F.box.x).toFixed(1), op: L[1].box.op, ms: g < 0 ? null : s < 0 ? 0 : Math.round(fr[g][0] - fr[s][0]) };
 };
+// 場所を測るのは、出る動きが終わって、続けて3コマ同じ場所にいるのを確かめてから（決まった時間だと、混んでいる時に最後の1pxの途中を測る）
+const STILL = (box) => new Promise(res => { const t0 = performance.now(); let was = '', n = 0; const f = () => { const all = [...document.querySelectorAll(box)], el = all[all.length - 1]; if (!el) return res(true);
+  const r = el.getBoundingClientRect(), now = [r.left, r.top, r.width, r.height, getComputedStyle(el).opacity].join(); n = !el.getAnimations().some(a => a.playState !== 'finished' && a.effect.getComputedTiming().endTime < 1e6) && now === was ? n + 1 : 0; was = now;
+  if (n >= 3 || performance.now() - t0 > 8000) res(n >= 3); else requestAnimationFrame(f); }; requestAnimationFrame(f); });
 const LOOK = (sel) => {
   const all = [...document.querySelectorAll(sel.box)]; const b = all[all.length - 1]; if (!b) return null;
   const cs = getComputedStyle(b), r = b.getBoundingClientRect(); const be = getComputedStyle(b, '::before');
@@ -98,15 +105,15 @@ async function run(p, id, name, sel, open, closes = {}, o = {}) {
   };
   try {
     const fr = await doOpen(o.ms || 900); r.open = openSum(fr); r.trace = fr.filter(f => f[1].box).slice(0, 30).map(f => [Math.round(f[0]), f[1].box.y, f[1].box.op, f[1].bg ? f[1].bg.bg * f[1].bg.op : null]);
-    if (r.open.shown) { r.look = await p.evaluate(LOOK, sel); if (!o.rm) await shot(p, `${tag}-1`); }
+    if (r.open.shown) { r.still = await p.evaluate(STILL, sel.box); r.look = await p.evaluate(LOOK, sel); if (!o.rm) await shot(p, `${tag}-1`); }
     else await shot(p, `${tag}-NG`);
-    r.anims = uniq(fr); r.dark = fr.map(f => f[1].dark);
+    r.anims = uniq(fr); r.rise = fr[0][1].rise; r.dark = fr.map(f => f[1].dark);
     r.close = {};
     let first = true;
     for (const [k, act] of Object.entries(closes)) {
       if (!act) continue;
       if (!r.open.shown) break;
-      if (!first) { const f2 = await doOpen(700); if (!openSum(f2).shown) { r.close[k] = { err: '開き直せない' }; continue; } }
+      if (!first) { const f2 = await doOpen(700); if (!openSum(f2).shown) { r.close[k] = { err: '開き直せない' }; continue; } if (!(await p.evaluate(STILL, sel.box))) ng(r, `${k} の前に開き直した時、8秒たっても止まらない`); }
       first = false;
       const [cf] = await Promise.all([p.evaluate(([s, ms]) => window.__rec(s, ms), [sel, act === 'drag' ? 2000 : 750]), (async () => {
         await W(p, 60);
@@ -127,19 +134,21 @@ async function run(p, id, name, sel, open, closes = {}, o = {}) {
   res.push(r); check(r);
 }
 const shot = (p, n) => (OUT ? p.screenshot({ path: `${OUT}/${n}.png` }).catch(() => {}) : null);
-const uniq = (fr) => [...new Set(fr.flatMap(f => (f[1].box && f[1].box.an) || []))];
+const uniq = (fr) => [...new Set(fr.flatMap(f => [...((f[1].box && f[1].box.an) || []), ...(f[1].seen || [])]))];
 const bad = [];
 const ng = (r, m) => bad.push(`${r.w} ${r.id}${r.rm ? '（動きを減らす）' : ''}: ${m}`);
 function check(r) {
   const k = KIND[r.id], ph = r.w < 768;
   if (r.err) return ng(r, r.err);
   if (!r.open.shown) return ng(r, '出ない');
+  if (r.still === false) ng(r, '8秒たっても止まらない');
   const cl = Object.entries(r.close);
   cl.forEach(([n, c]) => { if (c.err) ng(r, `${n}: ${c.err}`); else if (!c.gone) ng(r, `${n} で閉じない`); });
   if (r.rm) { if (r.anims.length) ng(r, `動いている ${r.anims}`); cl.forEach(([n, c]) => { if ((c.anims || []).length) ng(r, `${n}: 動いている ${c.anims}`); }); return; }
   const up = k === low || (ph && (k === sheet || k === full));
   const [IN, OUTS] = k === 'float' ? ['transform:220', 'opacity:160'] : k === bar ? [null, 'opacity:200'] : up ? ['shUp:340', 'transform:240'] : [k === full || k === 'near' ? 'shIn:160' : 'shPop:160', 'opacity:140'];
   if (IN && !r.anims.includes(IN)) ng(r, `出方が違う（${r.anims.join(' ') || '動きなし'}）→ ${IN}`);
+  if (up && r.anims.includes(IN) && r.rise !== 'translateY(100%)') ng(r, `下から出ていない（出始め ${r.rise}）`);
   if (k === bar && !r.anims.length) ng(r, '帯が急に出る');
   if (r.id === 'pl-gift' && !r.anims.includes(OUTS)) ng(r, '急に消える');
   cl.forEach(([n, c]) => { if (c.gone && !(c.anims || []).includes(OUTS)) ng(r, `${n}: 消え方が違う（${(c.anims || []).join(' ') || '動きなし'}）→ ${OUTS}`); });

@@ -15,7 +15,7 @@ window.App = window.App || {};
 App.Scenes = {
     // ---------- 進行の決まり（司会者・プレビュー共通） ----------
     // カードのドボン（1人ずつ引いて、その場で判定する）
-    isDout: function (q) { return !!(q && q.type === 'choice' && (q.mode === 'dobon' || q.mode === 'multi' || q.multi)); },
+    isDout: function (q) { return App.isDobonQ(q); }, // 決まりは host_core.js（解答者の軽いページにも要る）
     isPanel: function (q) { return !!(App.PanelBoard && App.PanelBoard.is(q)); },
     isTerritory: function (conf) { return !!(App.Territory && App.Territory.isOn(conf)); },
     readAloud: function (q, conf) { return !!(q && App.RuleEngine.readAloud(conf, { qType: q.type })); },
@@ -86,7 +86,7 @@ App.Scenes = {
         if (q.type === 'numgame') return `${(q.items || []).length}項目・目標${q.target || 0}${q.unit || ''}`;
         if (this.isTwo(q, conf)) return App.Flow.twoText(q, q.correct);
         if (q.type === 'choice' && q.c) {
-            if (Array.isArray(q.correct)) return q.correct.map(i => q.c[i]).join(' / ');
+            if (Array.isArray(q.correct)) return q.correct.map(i => App.ChoiceName(q, i)).join(' / ');
             return q.c[q.correctIndex !== undefined ? q.correctIndex : q.correct];
         }
         if (q.type === 'letter_select') return q.steps ? q.steps.map(s => s.correct).join('') : q.correct;

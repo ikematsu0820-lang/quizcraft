@@ -2847,7 +2847,9 @@ function renderPlayerQuestion(q, roomId, playerId) {
             }
 
             // Alphabet label based on display order (i), not originalIndex
-            btn.innerHTML = `<span class="choice-prefix">${App.ChoiceLabel(i, App.PrefixOf(q))}</span><span class="choice-text">${item.text}</span>`;
+            const noCard = App.isNoCard(q, item.originalIndex, playerImagesOff(q));
+            btn.classList.toggle('is-no', noCard); // 番号だけの札（style_player.css）
+            btn.innerHTML = `<span class="choice-prefix">${App.ChoiceLabel(i, App.PrefixOf(q))}</span><span class="choice-text">${noCard ? App.ChoiceName(q, item.originalIndex) : item.text}</span>`;
             btn.dataset.ans = item.originalIndex;
             // 選択肢の画像（作成画面で行に入れたもの）
             const cImgRef = !isOx && !playerImagesOff(q) && Array.isArray(q.cImg) ? q.cImg[item.originalIndex] : null;
