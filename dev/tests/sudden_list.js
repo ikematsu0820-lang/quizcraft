@@ -88,6 +88,8 @@ const F = (q, x = {}) => ({ type: 'free_written', q, correct: ['答'], points: 1
       await g.plus(); g.eq('＋の番号', await g.no(), 'サドンデス 1');
       await g.p.evaluate(() => { const q = { type: 'choice', q: '丙3', c: ['あ', 'い'], correct: [0] }; App.Sudden.put(App.Creator, q); App.Creator.renderList(); }); await g.p.waitForTimeout(200);
       g.eq('足した後', await g.rows(), 'Q1甲1 Q2乙2 — 1丙3');
+      // 前に残した下書き（最後の1問を取っておく）を復元しても、同点用がそのまま
+      g.eq('下書きの復元', await g.p.evaluate(() => { const was = [App.Data.createdQuestions, App.Data.currentConfig]; App.CreatorDraft.restore({ title: '', questions: ['ア', 'イ', 'ウ'].map(q => ({ type: 'choice', q, c: ['あ', 'い'], correct: [0] })), config: { mode: 'normal', gameType: 'score', tieBreak: 'sudden', suddenCount: 1 }, groupType: 'choice' }); const r = App.Data.createdQuestions.map(q => q.q + (q.sd ? '*' : '')).join(' ') + '/' + (App.Data.currentConfig.suddenCount ?? 'なし'); [App.Data.createdQuestions, App.Data.currentConfig] = was; App.Creator.renderList(); return r; }), 'ア イ ウ*/なし');
       // 別のセットへ送る: 同点用の印は渡さず、前のセット（最後の1問を取っておく）の同点用は 先3 のまま
       const k1 = () => g.p.evaluate(() => { const s = window.__fakeDb._get('saved_sets/S/k1'), l = App.Sudden.marked(Object.values(s.questions), s.config); return App.Sudden.play(l, s.config).map(q => q.q + (q.sd ? '*' : '')).join(' '); });
       g.eq('送る前', await k1(), '先1 先2 先3*');

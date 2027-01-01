@@ -1319,6 +1319,7 @@ App.CreatorDraft = {
         window.App.Data.createdQuestions = qs.map(q => window.App.PanelBoard.fresh(q));
         window.App.Data.currentDesign = d.design || window.App.Data.currentDesign;
         window.App.Data.currentConfig = (window.App.Config && window.App.Config.upgradeBuzz(d.config)) || window.App.Data.currentConfig;
+        window.App.Data.createdQuestions = window.App.Sudden.open(window.App.Data.createdQuestions, window.App.Data.currentConfig); // 前の下書きの「サドンデス用 ◯問」も印に
         C.editingTitle = d.title || '';
         window.App.State.editingSetId = d.setId || null;
         C.renderSetTitle();
