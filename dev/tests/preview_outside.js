@@ -30,9 +30,8 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     });
     await p.waitForTimeout(500);
     // 文字の確認の言葉が出ると、スマホは上の段が1行ふえて枠が下がる。出てから測る・押す
-    const open = async (role, wait) => {
+    const open = async (role) => {
       await p.evaluate((role) => { App.Preview.open(); window.__closed = 0; if (role === 'player') document.querySelector('#pv-ov [data-role="player"]').click(); }, role);
-      if (wait) { await p.waitForTimeout(wait); return; }
       await p.waitForFunction(() => document.querySelector('#pv-ov .pv-state').textContent && !document.getElementById('pv-ov').getAnimations().length); await p.waitForTimeout(100);
     };
     const press = (x, y) => (m ? p.touchscreen.tap(x, y) : p.mouse.click(x, y));
@@ -99,8 +98,15 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
         if (!want.s) { want.s = s; if (!/"closed":1,"left":0,"ov":null/.test(s)) ng.push(`${at}: 閉じた後 ${s}`); } else if (s !== want.s) ng.push(`${at}: ${k}の後が「閉じる」と違う\n  ${want.s}\n  ${s}`);
       }
       if (SHOT && role === 'monitor') await p.screenshot({ path: `${SHOT}/${name}-閉じた後.png` });
-      // 出てすぐ（開くのに続けて2回押した分）は閉じない
-      if (outs.length) { n++; await open(role, 60); await press(outs[0][1].x, outs[0][1].y); if (!(await isOpen())) ng.push(`${at}: 出てすぐ押すと閉じる`); else await p.evaluate(() => App.Preview.close()); await p.waitForTimeout(300); }
+      // 出てすぐ（開くのに続けて2回押した分）は閉じない。混んでいると押すのが遅れるので、開いた所ですぐ押す
+      n++;
+      if (await p.evaluate(() => {
+        App.Preview.open();
+        const e = document.querySelector('#pv-ov .pv-mid'), o = { bubbles: true, clientX: 3, clientY: innerHeight / 2 };
+        e.dispatchEvent(new PointerEvent('pointerdown', o)); e.dispatchEvent(new MouseEvent('click', o));
+        const shut = !App.Preview.ov; App.Preview.close(); return shut;
+      })) ng.push(`${at}: 出てすぐ押すと閉じる`);
+      await p.waitForTimeout(300);
       console.log(`${at}: 閉じる所 ${outs.map(o => o[0]).join('・')} / 閉じない所 ${keep.length}`);
     }
     await ctx.close();
