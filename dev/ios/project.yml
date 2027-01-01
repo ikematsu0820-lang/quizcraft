@@ -1,0 +1,22 @@
+name: Head
+options: { bundleIdPrefix: qc.head }
+settings: { CODE_SIGNING_ALLOWED: "NO", SWIFT_VERSION: "5.0" }
+targets:
+  HeadHost:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources: [HeadHost]
+    info: { path: HeadHost/Info.plist, properties: { UILaunchScreen: {}, NSAppTransportSecurity: { NSAllowsArbitraryLoads: true } } }
+  HeadUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources: [HeadUITests]
+    info: { path: HeadUITests/Info.plist, properties: { NSAppTransportSecurity: { NSAllowsArbitraryLoads: true } } }
+    settings: { TEST_TARGET_NAME: HeadHost }
+    dependencies: [{ target: HeadHost }]
+schemes:
+  Head:
+    build: { targets: { HeadHost: all, HeadUITests: [test] } }
+    test: { targets: [HeadUITests] }
