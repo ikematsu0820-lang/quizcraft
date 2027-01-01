@@ -95,6 +95,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     const room = await start(p, conf, Q2); await p.waitForTimeout(1500);
     const pts = async () => `${await get(p, room, 'players/p0/periodScore')}/${await get(p, room, 'players/p1/periodScore')}`;
     const log = [await look4(p)], where = [await at4(p)];
+    if (name === '司会') log.push(await p.evaluate(() => { const c = getComputedStyle(document.getElementById('hc-pts-n')); return `二重の枠=${c.borderTopWidth} ${c.textAlign}`; }));
     const pad = async (keys) => { await p.locator('.hc-pts-n').tap(); await p.waitForTimeout(480); if (!(await p.evaluate(() => !!document.getElementById('np-ov')))) log.push('盤が出ない'); for (const k of keys) await p.evaluate((k) => document.querySelector(`#np-ov .np-k[data-k="${k}"]`).click(), k); if (name === '司会' && keys === '25') await p.screenshot({ path: `${OUT}/host-pts-pad.png` }); await p.evaluate(() => document.querySelector('#np-ov .np-ok').click()); await p.waitForTimeout(450); };
     const give = async (c) => { await p.locator(c).tap(); await p.waitForTimeout(500); };
     await pad('25'); log.push(await look4(p)); where.push(await at4(p));
