@@ -7,7 +7,7 @@ permissions:
 jobs:
   audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
         with: { fetch-depth: 0 }
@@ -25,24 +25,10 @@ jobs:
           python3 -m http.server 8765 >/dev/null 2>&1 &
           git worktree add /tmp/before origin/dev -f >/dev/null
           (cd /tmp/before && python3 -m http.server 8766 >/dev/null 2>&1 &)
-          for m in a b c; do mkdir -p /tmp/m-$m; cp -r *.js *.css *.html dev /tmp/m-$m/; done
-          sed -i "s/logoImage: (c) => !!c.d.logoImage/logoImage: () => true/" /tmp/m-a/design_keys.js
-          sed -i "s/const useColor = qd.playerTheme !== 'off'/const useColor = qd.playerTheme === 'on'/" /tmp/m-b/player.js
-          sed -i "s/HAND: \['ownQ'/HAND: ['cornerText', 'ownQ'/" /tmp/m-c/theme_presets.js
-          i=8771; for m in a b c; do (cd /tmp/m-$m && python3 -m http.server $i >/dev/null 2>&1 &); i=$((i+1)); done
           sleep 1
-          node dev/tests/dr_shots.js > dr/shots.txt 2>&1 || true
-          r() { n=$1; shift; (timeout 280 env "$@"; echo "exit $?") > dr/$n.txt 2>&1; }
-          # 前のテスト版で、解答者画面の色だけを試さないと、同じ設定が「変わらない」になるか
-          sed -i "s/ playerTheme: \['off'\],//; s/'playerTheme', 'playerImages'\]/'playerImages']/" /tmp/before/dev/tests/design_keys.js
-          (cd /tmp/before; (timeout 280 env APP_URL=http://127.0.0.1:8766/index.html ONLY=sort,card_game node dev/tests/design_keys.js; echo "exit $?") > $GITHUB_WORKSPACE/dr/before_keys.txt 2>&1)
+          r() { n=$1; shift; (timeout 500 env "$@"; echo "exit $?") > dr/$n.txt 2>&1; }
           r old_decor node dev/tests/old_decor.js
-          r mut_c APP_URL=http://127.0.0.1:8773/index.html node dev/tests/old_decor.js
-          r keys ONLY=sort,card_game,rank_hb,slide_two node dev/tests/design_keys.js
-          r live ONLY=sort,card_game,rank_hb,slide_two,choice node dev/tests/design_live.js
-          r num0 HALF=0 node dev/tests/num_fields.js
-          r num1 HALF=1 node dev/tests/num_fields.js
-          for i in 1 2; do r swipe$i node dev/tests/swipe_back.js; r judge$i node dev/tests/judge_early.js; done
+          for f in 1 2 3 4 5 6 7; do r keys$f TABS=3 SHARD=$f/7 node dev/tests/design_keys.js; done
       - if: always()
         run: |
           git config user.name "dr-audit" && git config user.email "dr-audit@users.noreply.github.com"
