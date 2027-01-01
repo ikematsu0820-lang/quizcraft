@@ -22,7 +22,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   const hint = await c.evaluate(() => window.App.Creator.currentType);
   await c.evaluate(() => [...document.querySelectorAll('button')].find(b => b.textContent.trim() === '問題作成')?.click()); await c.waitForTimeout(600);
   await c.screenshot({ path: `${OUT}/flow-create.png` });
-  await c.evaluate(() => window.App.CreatorMobile.openSheet('rules', 'format')); await c.waitForTimeout(500);
+  await c.evaluate(() => { window.App.CreatorMobile.openSheet('rules'); document.querySelectorAll('#creator-inline-rules .rp-sec-head[aria-expanded="false"]').forEach(x => x.click()); }); await c.waitForTimeout(500);
   const rules = await c.evaluate(() => [...document.querySelectorAll('#creator-inline-rules .rp-head, #creator-inline-rules .rp-row-label, #creator-inline-rules .rp-fixed')].filter(e => e.offsetParent).map(e => e.textContent.trim()).join(' / '));
   const kind = await c.evaluate(() => `${window.App.Data.currentConfig.slideKind}/${window.App.Data.currentConfig.flowSec}`);
   await c.screenshot({ path: `${OUT}/flow-rules.png` });

@@ -25,7 +25,7 @@
 | 作成画面（PC 3列） | `App.CreatorDesktop` | creator_desktop.js |
 | ルール設定（形式の次） | `App.PlayStyle` | play_style.js |
 | ルールの相性・得点・順位・今のルールの文 | `App.RuleEngine` | rule_engine.js |
-| ルールのシート（5つのタブ） | `App.RulePanel`（部品: tiles/row/select/num/note） | rule_panel.js |
+| ルールのシート（見出しは▾で開け閉め） | `App.RulePanel`（部品: tiles/row/select/num/note） | rule_panel.js |
 | ルールの古い部品（早押しの細かい設定など） | `App.Config` | host_config.js |
 | デザインのシート | `App.Design` | host_design.js |
 | デザインの設定と形式の表（出す／出さない） | `App.DesignKeys` | design_keys.js |

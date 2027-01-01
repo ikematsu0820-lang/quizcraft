@@ -1155,7 +1155,7 @@ window.App.Creator = {
         this.updateInlinePanelButtonStyles();
     },
 
-    // ルール設定 — 2026-12-22 から1枚（出題・解答・時間…の見出し）。上の帯は見出しへ飛ぶだけ（rule_panel.js applyView）
+    // ルール設定 — 2026-12-22 から1枚（出題・解答・時間…の見出し）。見出しは▾で開け閉め（rule_panel.js fold）
     //   rulesSubTab に 'win' などを入れて開くと、その見出しまで動かして 'main' に戻る
     rulesSubTab: 'main',
 

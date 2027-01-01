@@ -799,7 +799,7 @@ App.CreatorMobile = {
             }
             C.renderActivePanelContent('design');
         } else if (kind === 'rules') {
-            C.rulesSubTab = sub || 'main'; // 要約でタップした時は、その見出しまで動かす（rule_panel.js applyView）
+            C.rulesSubTab = sub || 'main'; // 要約でタップした時は、その見出しを開けて、そこまで動かす（rule_panel.js applyView）
             C.renderActivePanelContent('rules');
         } else if (kind === 'bulk') {
             this._bulkBefore = (window.App.Data.createdQuestions || []).length;

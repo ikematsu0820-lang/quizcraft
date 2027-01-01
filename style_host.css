@@ -4144,7 +4144,7 @@ body.cs-on #creator-view, .landing-view { --view-foot: 0px; }
 /* 問題作成画面: タブの文字・ヘッダー（問題作成/形式選択に戻る）・16:9の
    プレビュー（モニターの見た目を再現するので触らない）以外の文字は、
    プレビュー右上の切替と同じくらいの小さめの大きさに統一する。 */
-#creator-view #creator-inline-edit-area *:not(.creator-edit-subtab-btn):not(.creator-rules-subtab-btn):not(.design-subtab-btn):not(.ds-theme div *, .lk-tile *, .lk-card *),
+#creator-view #creator-inline-edit-area *:not(.creator-edit-subtab-btn):not(.design-subtab-btn):not(.ds-theme div *, .lk-tile *, .lk-card *),
 #creator-view #creator-inline-listactions button,
 #creator-view #creator-q-type,
 #creator-view #creator-q-subtype,
@@ -4210,7 +4210,6 @@ body.cs-on #creator-view, .landing-view { --view-foot: 0px; }
 /* 問題作成のパネル内タブ（デザイン: テキスト/オブジェクト…、ルール設定:
    解答形式/誤答時処理…、その他: ホーム/一括追加）の高さ・文字をそろえる */
 #creator-view .design-subtab-btn,
-#creator-view .creator-rules-subtab-btn,
 #creator-view .creator-edit-subtab-btn {
     height: var(--stab-h, 26px) !important;
     min-height: 0 !important;
@@ -4221,7 +4220,6 @@ body.cs-on #creator-view, .landing-view { --view-foot: 0px; }
     justify-content: center;
     box-sizing: border-box;
 }
-#creator-view #creator-rules-subtabs,
 #creator-view #creator-edit-subtabs {
     margin: -4px -4px 10px !important;
 }
@@ -4316,7 +4314,7 @@ body.cs-on #creator-view, .landing-view { --view-foot: 0px; }
 }
 /* この問題の設定（#creator-options-extra）は中身がある時だけ出す（下の :has の指定） */
 #creator-view.cm-on.cm-edit #creator-inline-edit-area { display: none !important; }
-#creator-view.cm-on #creator-inline-edit-area *:not(.creator-edit-subtab-btn):not(.creator-rules-subtab-btn):not(.design-subtab-btn) {
+#creator-view.cm-on #creator-inline-edit-area *:not(.creator-edit-subtab-btn):not(.design-subtab-btn) {
     font-size: var(--fs-sm) !important;
 }
 
@@ -4548,8 +4546,7 @@ body.cs-on #creator-view, .landing-view { --view-foot: 0px; }
     font-size: var(--fs-sm) !important;
 }
 #cm-sheet-body button[data-color-swatch-key] { height: 42px !important; }
-#cm-sheet-body .design-subtab-btn,
-#cm-sheet-body .creator-rules-subtab-btn { min-height: 42px; }
+#cm-sheet-body .design-subtab-btn { min-height: 42px; }
 
 /* 本番と同じ描画のステージ（16:9）— 中の vh/vw は cqh/cqw に置き換える */
 .cm-stage {
@@ -4789,7 +4786,7 @@ body.cm-noscroll { overflow: hidden; }
     background: transparent !important;
     border: none !important;
 }
-#creator-view.cp-on #creator-inline-edit-area *:not(.creator-edit-subtab-btn):not(.creator-rules-subtab-btn):not(.design-subtab-btn):not(.ds-theme div *, .lk-tile *, .lk-card *) {
+#creator-view.cp-on #creator-inline-edit-area *:not(.creator-edit-subtab-btn):not(.design-subtab-btn):not(.ds-theme div *, .lk-tile *, .lk-card *) {
     font-size: var(--fs-sm) !important;
 }
 
@@ -4838,7 +4835,6 @@ details.rule-adv[open] > summary { border-bottom: 1px solid #2a2a30; }
 .cm-set-value { flex: 1; min-width: 0; font-size: var(--fs-sm); font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cm-set-arrow { flex: 0 0 12px; color: #6b6b74; font-size: var(--fs-lg); }
 /* スマホのルールパネルでは、上のタブを大きく押しやすく */
-#cm-sheet-body .creator-rules-subtab-btn { font-size: var(--fs-sm) !important; }
 
 /* スマホの問題編集 — 16:9の小さな枠ではなく、縦に伸びる入力フォームにする
    （本番の見え方は「見る」で確認）。文字は16px以上（iPhoneの自動ズーム防止） */
@@ -4916,8 +4912,6 @@ details.rule-adv[open] > summary { border-bottom: 1px solid #2a2a30; }
 
 /* スマホの下から出るパネル: 高さを固定（タブや選択で上下しない）。中身だけスクロール */
 .cm-sheet-panel.cm-fixed { height: 88vh; height: 88dvh; max-height: none; overscroll-behavior: contain; }
-/* ルールのタブは題名の下に留める */
-#cm-sheet-body #creator-rules-subtabs { position: sticky; top: 62px; z-index: 2; background: #111114; margin-top: 0 !important; padding-top: 2px; }
 
 /* 線のアイコン（icons.js） */
 .ic { flex: 0 0 auto; }
