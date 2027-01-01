@@ -1,0 +1,42 @@
+NG PC 新しい free・テーマ: 出ている物 theme:logoImage（決まりは なし）
+NG PC 新しい free・テーマ: 言葉が残る ロゴ
+NG スマホ 新しい free・テーマ: 出ている物 theme:logoImage（決まりは なし）
+NG スマホ 新しい free・テーマ: 言葉が残る ロゴ
+NG PC 新しい free・自由に作る: 出ている物 back:logoImage（決まりは なし）
+NG PC 新しい free・自由に作る: 言葉が残る ロゴ
+NG スマホ 新しい free・自由に作る: 出ている物 back:logoImage（決まりは なし）
+NG スマホ 新しい free・自由に作る: 言葉が残る ロゴ
+NG PC 新しい assoc_group・テーマ: 出ている物 theme:logoImage（決まりは なし）
+NG PC 新しい assoc_group・テーマ: 言葉が残る ロゴ
+NG スマホ 新しい assoc_group・テーマ: 出ている物 theme:logoImage（決まりは なし）
+NG スマホ 新しい assoc_group・テーマ: 言葉が残る ロゴ
+NG PC 新しい assoc_group・自由に作る: 出ている物 back:logoImage（決まりは なし）
+NG PC 新しい assoc_group・自由に作る: 言葉が残る ロゴ
+NG スマホ 新しい assoc_group・自由に作る: 出ている物 back:logoImage（決まりは なし）
+NG スマホ 新しい assoc_group・自由に作る: 言葉が残る ロゴ
+NG PC 新しい choice・テーマ: 出ている物 theme:logoImage（決まりは なし）
+NG PC 新しい choice・テーマ: 言葉が残る ロゴ
+NG スマホ 新しい choice・テーマ: 出ている物 theme:logoImage（決まりは なし）
+NG スマホ 新しい choice・テーマ: 言葉が残る ロゴ
+NG PC 新しい choice・自由に作る: 出ている物 back:logoImage（決まりは なし）
+NG PC 新しい choice・自由に作る: 言葉が残る ロゴ
+NG スマホ 新しい choice・自由に作る: 出ている物 back:logoImage（決まりは なし）
+NG スマホ 新しい choice・自由に作る: 言葉が残る ロゴ
+NG PC 新しい sort・テーマ: 出ている物 theme:logoImage（決まりは なし）
+NG PC 新しい sort・テーマ: 言葉が残る ロゴ
+NG スマホ 新しい sort・テーマ: 出ている物 theme:logoImage（決まりは なし）
+NG スマホ 新しい sort・テーマ: 言葉が残る ロゴ
+NG スマホ 新しい sort・自由に作る: 出ている物 back:logoImage（決まりは なし）
+NG スマホ 新しい sort・自由に作る: 言葉が残る ロゴ
+NG PC 新しい sort・自由に作る: 出ている物 back:logoImage（決まりは なし）
+NG PC 新しい sort・自由に作る: 言葉が残る ロゴ
+NG スマホ 新しい panel_quiz・テーマ: 出ている物 theme:logoImage（決まりは なし）
+NG スマホ 新しい panel_quiz・テーマ: 言葉が残る ロゴ
+NG PC 新しい panel_quiz・テーマ: 出ている物 theme:logoImage（決まりは なし）
+NG PC 新しい panel_quiz・テーマ: 言葉が残る ロゴ
+NG スマホ 新しい panel_quiz・自由に作る: 出ている物 back:logoImage（決まりは なし）
+NG スマホ 新しい panel_quiz・自由に作る: 言葉が残る ロゴ
+NG PC 新しい panel_quiz・自由に作る: 出ている物 back:logoImage（決まりは なし）
+NG PC 新しい panel_quiz・自由に作る: 言葉が残る ロゴ
+old decor: 合わない所 170
+exit 1
