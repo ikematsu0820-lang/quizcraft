@@ -19,6 +19,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     await p.evaluate((k) => document.querySelector(`#select-type-view .type-select-card[data-type="${k}"]`)?.click(), kind);
     await p.waitForTimeout(300);
     await p.evaluate(() => document.querySelector('#ps-overlay .ps-go')?.click()); await p.waitForTimeout(700);
+    await p.evaluate(() => [...document.querySelectorAll('.cs-eback, #cm-back-btn')].find(b => b.getClientRects().length).click()); await p.waitForTimeout(600); // 書く画面から始まるので、‹ で一覧へ
     const r = await p.evaluate(() => {
       const b = [...document.querySelectorAll('#cm-save-btn, .cs-barsave')].find(x => x.offsetParent);
       if (!b) return '保存なし';

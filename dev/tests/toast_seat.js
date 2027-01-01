@@ -41,8 +41,8 @@ const bad = []; let n = 0;
       const p = pages[w] = pages[w] || await open(w, h);
       await p.evaluate(() => { App.Creator.hasUnsavedWork = () => false; App.Ui.showView('select-type-view'); }); await p.waitForTimeout(420);
       await press(p, `#select-type-view .type-select-card[data-type="${t}"]`); await p.waitForTimeout(500);
-      await look(p, `${w} ${t} 一覧`);
-      if (w < 768 && await press(p, '#creator-view .cs-new')) { await p.waitForTimeout(450); await p.evaluate(() => document.activeElement && document.activeElement.blur()); await look(p, `${w} ${t} 書く画面`); }
+      await look(p, `${w} ${t} 開いた時`); // スマホは書く画面、PCは全部
+      if (w < 768) { await press(p, '.cs-eback, #cm-back-btn'); await p.waitForTimeout(450); await look(p, `${w} ${t} 一覧`); }
     } catch (e) { bad.push(`${w} ${t}: 止まった ${e.message.split('\n')[0]}`); }
   } }));
   await b.close();

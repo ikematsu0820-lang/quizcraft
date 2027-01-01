@@ -273,16 +273,9 @@ App.PlayStyle = {
             if (C.renderRulesSection) C.renderRulesSection();
             try { if (C.renderList) C.renderList(); } catch (e) { /* noop */ }
             this.updateChip();
-            // スマホ: 一問一答（台本の形）と流れる4択を入れ替える。最初に出す画面は onOpen だけが決める
-            //   （前はここで書く画面を開いていて、流れる4択・流れる2択だけ、選んだ時に問題一覧が出なかった 2027-01-01 持ち主）
-            const M = window.App.CreatorMobile, CS = window.App.CreatorScript;
-            if (!same && M && M.isMobile && M.isMobile()) {
-                try {
-                    if (M.apply) M.apply();
-                    if (CS && CS.active && CS.active()) { CS.fill(null); CS.openNew(); CS.render(); }
-                    else M.onOpen({ fresh: true });
-                } catch (e) { /* noop */ }
-            }
+            // スマホ: 一問一答（台本の形）と流れる4択は画面の作りが違うので、開き直す。最初に出す画面は onOpen だけが決める
+            const M = window.App.CreatorMobile;
+            if (!same && M && M.isMobile && M.isMobile()) { try { M.onOpen({ fresh: true }); } catch (e) { /* noop */ } }
         };
         go();
     },

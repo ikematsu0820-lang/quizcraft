@@ -28,7 +28,6 @@ const BR = /一行目\s*\n\s*二行目/;
   { // スマホの作る画面
     const { ctx, p } = await ctxOf({ width: 390, height: 844 }, true);
     await create(p, 'free');
-    await p.click('#cs-screen .cs-new'); await p.waitForTimeout(400);
     const shown = () => p.evaluate(() => getComputedStyle(document.querySelector('#cs-screen .cs-qbr')).visibility === 'visible');
     await p.focus('#cs-screen .cs-q'); await p.keyboard.type('一行目'); await p.waitForTimeout(100);
     const on = await shown();
