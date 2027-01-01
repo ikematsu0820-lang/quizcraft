@@ -358,7 +358,7 @@ App.Studio = {
                 const bm = document.getElementById('btn-phase-main');
                 if (bm && bm.textContent === '次の問題へ' && this._nextLabel() !== '次の問題へ') { bm.textContent = this._nextLabel(); if (this.syncMainButton) this.syncMainButton(); }
                 // 終わりでなくなった時も戻す（ボタンが「最終結果へ」のまま、押すと次の問題へ進んでいた）
-                else if (bm && ['最終結果へ', '次のセットへ'].includes(bm.textContent) && bm.classList.contains('action-next') && this._nextLabel() !== bm.textContent) { bm.textContent = this._nextLabel(); if (this.syncMainButton) this.syncMainButton(); }
+                else if (bm && ['最終結果へ', '次のセットへ', 'サドンデスへ'].includes(bm.textContent) && bm.classList.contains('action-next') && this._nextLabel() !== bm.textContent) { bm.textContent = this._nextLabel(); if (this.syncMainButton) this.syncMainButton(); }
             }
             if (this._ng) this.processNumGamePick(players);
             try { if (window.App.RankPick && window.App.RankPick.hostHb) window.App.RankPick.hostHb(players); } catch (e) { console.warn('hb turn', e); }
@@ -590,7 +590,7 @@ App.Studio = {
         const st = (window.App.HostConsole && window.App.HostConsole._status) || {};
         if (st.step === 'closed') return false;
         const mode = (App.Data.currentConfig || {}).mode;
-        const ps = Object.values(App.Data.players || {}).filter(p => p && p.name && p.isAlive !== false);
+        const ps = Object.values(App.Data.players || {}).filter(p => p && p.name && p.isAlive !== false && !p.sit);
         if (window.App.Flow.Grab.on(this)) return !window.App.Flow.Grab.won(this); // 早い者勝ち: 誤答を取った人だけなら、まだ取れる
         if (mode === 'normal') return !(ps.length && ps.every(p => this._answered(p)));
         return mode === 'buzz' || !ps.some(p => p.lastResult === 'win' || p.lastResult === 'lose');
@@ -1049,7 +1049,7 @@ App.Studio = {
     },
 
     qNumLabel: function (q) {
-        return (q && q.qNumText) || `第${this.qNo()}問`;
+        return App.Scenes.qLabel({ q, qs: App.Data.studioQuestions, conf: App.Data.currentConfig, i: App.State.currentQIndex || 0 });
     },
     // 今の問題の番号（「最初の番号」のずれを足す。i を渡せばその問題）
     qNo: function (i) {
@@ -1110,10 +1110,9 @@ App.Studio = {
         // Apply per-question choice shuffling (based on each q.shuffle flag)
         qs = this.shuffleQuestions(qs);
         // If global question order shuffle is enabled, randomize the question order too
-        // （読込画面のチェックがあればそちらを優先）
-        if (this.shouldShuffleOrder(item.config)) {
-            qs = this.shuffleArray([...qs]);
-        }
+        // （読込画面のチェックがあればそちらを優先）。同点用の問題は混ぜずに後ろへ（sudden.js）
+        qs = App.Sudden.play(qs, item.config, this.shouldShuffleOrder(item.config) ? (l) => this.shuffleArray([...l]) : null);
+        this._sdReset();
         App.Data.studioQuestions = App.SetImages.unpack(qs, media.images).map(q => (q && /^assoc/.test(q.type || '')) ? { ...q, q: App.assocQ(q) } : (App.PanelBoard ? App.PanelBoard.asGrid(q, item.config || {}) : q)); // 連想の問題文をそろえる・一覧の多答はマス目で（2026-12-29）
         App.Data.currentConfig = this.applyForcedMode(App.Config.upgradeBuzz(item.config || { mode: 'normal' }));
         App.Data.currentConfig.periodTitle = item.title || "Untitled";
@@ -1269,6 +1268,7 @@ App.Studio = {
     },
 
     setStep: function (stepId) {
+        this._finalOn = false;
         this._stepAt = Date.now(); // 段が変わった時刻 — 直後の2度押しを止める（syncMainButton・hc-judge）
         // 参加者が0人のまま第1問を始めようとした時は、確かめてから
         if (stepId === 1 && (App.State.currentQIndex || 0) === 0 && !this._zeroStartOk && !window.__isTrial && !window.__qcSkipZeroCheck
@@ -1521,10 +1521,10 @@ App.Studio = {
 
                 if (isBuzz) {
                     // Buzz Mode: Start IMMEDIATELY
-                    btnMain.textContent = "正解を表示";
+                    btnMain.textContent = currentQ.oral ? '次の問題へ' : "正解を表示"; // 口で出す問題（sudden.js）には、出す正解が無い
                     btnMain.classList.remove('action-ready');
                     btnMain.classList.add('action-next');
-                    btnMain.onclick = this.asCorrect(() => this.setStep(5)); // Go to Answer
+                    btnMain.onclick = currentQ.oral ? () => this.goNext() : this.asCorrect(() => this.setStep(5)); // Go to Answer
 
                     syncBadge.textContent = "BUZZ OPEN";
                     syncBadge.style.background = "#e74c3c";
@@ -1902,7 +1902,7 @@ App.Studio = {
         const tcNext = this._timerConf();
         if (!endMsg && tcNext.on && tcNext.kind === 'pool' && this._poolRemaining === 0) {
             this._timer = null;
-            this.handleSetCompletion();
+            this._endMain();
             return;
         }
         if (endMsg) {
@@ -1916,99 +1916,160 @@ App.Studio = {
             this.turnAdvancedThisQ = false;
         }
         this._turnPassed = false;
-        let nextIdx = App.State.currentQIndex + 1;
-        const questions = App.Data.studioQuestions;
-        // サドンデス（G13）: 最後の◯問は取っておき、1位が同点の時だけ、同点の人だけに出す
-        if (this._suddenGate(nextIdx, questions)) return;
+        const nextIdx = App.State.currentQIndex + 1;
+        if (this._sd) { this._sdNext(); return; } // サドンデスの続き・決着
+        if (nextIdx >= App.Sudden.main(App.Data.studioQuestions, App.Data.currentConfig)) { this._endMain(); return; }
+        this._openQ(nextIdx);
+    },
+    // その番号の問題を始める
+    _openQ: function (nextIdx) {
+        App.State.currentQIndex = nextIdx;
+        this.resetPlayerStatus();
 
-        console.log("goNext called. Current:", App.State.currentQIndex, "Total:", questions.length);
-
-        while (nextIdx < questions.length) {
-            if (true) {
-                console.log("Found next Q at:", nextIdx);
-                App.State.currentQIndex = nextIdx;
-                this.resetPlayerStatus();
-
-                // ★ Turn Mode: advance turnIndex
-                if (App.Data.currentConfig.mode === 'turn' && this.turnOrder.length > 0) {
-                    // 先頭は1問ごとに1人ずつ回す（前の問題で誰まで答えたかに関わらず、前の問題の先頭の次の人から）
-                    const qStart = Number.isInteger(this._turnQStart) ? this._turnQStart : this.turnIndex;
-                    this.turnIndex = (qStart + 1) % this.turnOrder.length;
-                    this.turnIndex = this._nextEligibleTurnIndex(this.turnIndex, true);
-                    this.turnAdvancedThisQ = false; // Reset for next Q
-                }
-
-                // Reset Multi-Answer State
-                this.revealedMultiIndices = {};
-                this._multiExpanded = false;
-                document.body.classList.remove('mans-open');
-                window.App.Sheet.hide(document.getElementById('mans-full-ov'));
-                // Clear from Firebase immediately to prevent ghost reveals
-                const roomId = App.State.currentRoomId;
-                if (roomId) {
-                    window.db.ref(`rooms/${roomId}/status/revealedMulti`).remove();
-                }
-
-                // For Q2+, step 1 is normally Q Number.
-                // Q1 checked Title in Step 0.
-                const nextStep = (App.State.currentQIndex === 0) ? 0 : 1;
-                this.currentStepId = null; // Force re-render
-
-                // Turn/Solo: show player selection screen before each question
-                const mode = App.Data.currentConfig?.mode;
-                // 順番制は、確定した順番をセットの終わりまで使う（毎問の確定はしない）
-                if (mode === 'turn' && this.isTurnOrderConfirmed && this.turnOrder.length) {
-                    this.setStep(nextStep);
-                } else if (mode === 'turn' || mode === 'solo') {
-                    this.isTurnOrderConfirmed = false;
-                    this.turnSetupDismissed = false;
-                    if (mode === 'solo') {
-                        this.turnOrder = [];
-                    }
-                    this.showPreQuizSetup(nextStep);
-                } else {
-                    this.setStep(nextStep);
-                }
-                return;
-            }
-            nextIdx++;
+        // ★ Turn Mode: advance turnIndex
+        if (App.Data.currentConfig.mode === 'turn' && this.turnOrder.length > 0) {
+            // 先頭は1問ごとに1人ずつ回す（前の問題で誰まで答えたかに関わらず、前の問題の先頭の次の人から）
+            const qStart = Number.isInteger(this._turnQStart) ? this._turnQStart : this.turnIndex;
+            this.turnIndex = (qStart + 1) % this.turnOrder.length;
+            this.turnIndex = this._nextEligibleTurnIndex(this.turnIndex, true);
+            this.turnAdvancedThisQ = false; // Reset for next Q
         }
 
-        console.log("No more questions. Finishing set.");
-        this.handleSetCompletion();
+        // Reset Multi-Answer State
+        this.revealedMultiIndices = {};
+        this._multiExpanded = false;
+        document.body.classList.remove('mans-open');
+        window.App.Sheet.hide(document.getElementById('mans-full-ov'));
+        // Clear from Firebase immediately to prevent ghost reveals
+        const roomId = App.State.currentRoomId;
+        if (roomId) {
+            window.db.ref(`rooms/${roomId}/status/revealedMulti`).remove();
+        }
+
+        // For Q2+, step 1 is normally Q Number.
+        // Q1 checked Title in Step 0.
+        const nextStep = (App.State.currentQIndex === 0) ? 0 : 1;
+        this.currentStepId = null; // Force re-render
+
+        // Turn/Solo: show player selection screen before each question
+        const mode = App.Data.currentConfig?.mode;
+        // 順番制は、確定した順番をセットの終わりまで使う（毎問の確定はしない）
+        if (mode === 'turn' && this.isTurnOrderConfirmed && this.turnOrder.length) {
+            this.setStep(nextStep);
+        } else if (mode === 'turn' || mode === 'solo') {
+            this.isTurnOrderConfirmed = false;
+            this.turnSetupDismissed = false;
+            if (mode === 'solo') {
+                this.turnOrder = [];
+            }
+            this.showPreQuizSetup(nextStep);
+        } else {
+            this.setStep(nextStep);
+        }
     },
 
-    // サドンデス（G13）— 次に出すのが取っておいた問題なら、同点かどうかで出すか終えるかを決める（終えたら true）
+    // ---------------------------------------------------------
+    // 1位同点の「サドンデス」（どれが同点用か・その間のルールは sudden.js）
+    //   本編が終わった所で1位が同点なら、同点の人だけで続ける。正解した人が残り、1人になったら決着。点は動かさない
+    //   _sd … { ids 残っている人, n 何問出したか, oral 口で出す問題か }。無ければ null。_sdBase … 元のルール
+    // ---------------------------------------------------------
+    _sd: null,
+    _sdBase: null,
+    // 1位が同点の人たち
     topTied: function () {
         const ps = Object.entries(App.Data.players || {}).filter(([, p]) => p && p.name && p.isAlive !== false && !p.isHost);
         if (!ps.length) return [];
-        const pool = this._sudden ? ps.filter(([id]) => this._sudden[id]) : ps;
-        const max = Math.max(...pool.map(([, p]) => Number(p.periodScore) || 0));
-        return pool.filter(([, p]) => (Number(p.periodScore) || 0) === max).map(([id]) => id);
+        const max = Math.max(...ps.map(([, p]) => Number(p.periodScore) || 0));
+        return ps.filter(([, p]) => (Number(p.periodScore) || 0) === max).map(([id]) => id);
     },
-    _suddenGate: function (nextIdx, questions) {
+    // 本編のあと、サドンデスに入る時の人（入らなければ空）
+    _sdTied: function () {
         const conf = App.Data.currentConfig || {};
-        const n = conf.tieBreak === 'sudden' && conf.gameType === 'score' ? Math.max(0, parseInt(conf.suddenCount) || 0) : 0;
-        if (!n || nextIdx >= questions.length) return false;
-        const from = Math.max(1, questions.length - n);
-        if (nextIdx < from) return false;
-        const tied = this.topTied();
-        const roomId = App.State.currentRoomId;
-        if (tied.length < 2) {
-            App.Ui.showToast(this._sudden ? 'サドンデス決着' : '同点なし。サドンデスの問題は出さずに終える');
-            this.handleSetCompletion();
-            return true;
+        if (this._sd || conf.mode === 'solo' || !App.Sudden.on(conf)) return [];
+        if (App.AutoHost && App.AutoHost.active && App.Sudden.main(App.Data.studioQuestions, conf) >= (App.Data.studioQuestions || []).length) return []; // 口で出す人がいない
+        const t = this.topTied();
+        return t.length > 1 ? t : [];
+    },
+    // 今の問題のあとに残る人 — 正解した人。だれも正解しなければ全員
+    _sdLeft: function () {
+        const ps = App.Data.players || {}, ids = Object.keys((this._sd || {}).ids || {}).filter(id => ps[id] && ps[id].name && ps[id].isAlive !== false);
+        const wins = ids.filter(id => (this._qWinners || {})[id] || ps[id].lastResult === 'win' || ps[id].pendingResult === 'win');
+        return wins.length ? wins : ids;
+    },
+    _sdMore: function () {
+        const qs = App.Data.studioQuestions || [];
+        return App.Sudden.main(qs, this._sdBase) + this._sd.n < qs.length || !(App.AutoHost && App.AutoHost.active);
+    },
+    // 見学の印・残った人の印を、変わった人だけ書く。f … (id, 人) → { sit, sdWin }
+    _sdMark: function (f) {
+        const upd = {};
+        Object.entries(App.Data.players || {}).forEach(([id, p]) => {
+            if (!p || !p.name) return;
+            const v = f(id, p);
+            ['sit', 'sdWin'].forEach(k => { if (v[k] !== undefined && (p[k] || null) !== v[k]) { upd[`${id}/${k}`] = v[k]; if (v[k] === null) delete p[k]; else p[k] = v[k]; } });
+        });
+        const room = App.State.currentRoomId;
+        if (room && Object.keys(upd).length) window.db.ref(`rooms/${room}/players`).update(upd);
+    },
+    // ルールと部屋の印を、今の _sd に合わせる（「1つ戻る」でもここ）
+    _sdSync: function () {
+        const room = App.State.currentRoomId, base = this._sdBase;
+        if (!base) return;
+        const want = this._sd ? App.Sudden.rule(base, this._sd.oral) : base, now = App.Data.currentConfig || {}, upd = {};
+        new Set(Object.keys(now).concat(Object.keys(want))).forEach(k => { if (JSON.stringify(now[k] ?? null) !== JSON.stringify(want[k] ?? null)) upd[k] = want[k] ?? null; });
+        App.Data.currentConfig = want;
+        if (!room) return;
+        if (Object.keys(upd).length) window.db.ref(`rooms/${room}/config`).update(upd);
+        const ps = App.Data.players || {};
+        window.db.ref(`rooms/${room}/status`).update({ sd: this._sd ? { t: App.Sudden.title(App.Data.studioQuestions, want, App.Sudden.main(App.Data.studioQuestions, want) + this._sd.n - 1), names: Object.keys(this._sd.ids).map(id => (ps[id] || {}).name || '---') } : null });
+    },
+    // ids の人で次の1問へ。出す問題が無ければ false
+    _sdOpen: function (ids, n) {
+        const qs = App.Data.studioQuestions, idx = App.Sudden.main(qs, this._sdBase) + n;
+        if (idx >= qs.length) {
+            if (App.AutoHost && App.AutoHost.active) return false;
+            qs.push(App.Sudden.question(qs[0]));
         }
-        const map = {}; tied.forEach(id => { map[id] = true; });
-        const first = !this._sudden;
-        this._sudden = map;
-        if (roomId) window.db.ref(`rooms/${roomId}/status`).update({ onlyPlayers: map });
-        if (first) App.Ui.showToast(`サドンデス — ${tied.map(id => ((App.Data.players || {})[id] || {}).name || '---').join('・')} さんだけが答える`);
-        return false;
+        this._sd = { ids: Object.fromEntries(ids.map(id => [id, true])), n: n + 1, oral: !!qs[idx].oral };
+        this._sdMark((id) => ({ sit: this._sd.ids[id] ? null : true }));
+        this._sdSync();
+        if (qs[idx].oral && App.State.currentRoomId) this.syncRoomQuestions(App.State.currentRoomId);
+        this._openQ(idx);
+        return true;
+    },
+    // 本編の終わり — 同点ならサドンデスへ、でなければセットの終わりへ
+    _endMain: function () {
+        if (App.Sudden.on(App.Data.currentConfig) && !this._sd && App.State.currentPeriodIndex + 1 >= App.Data.periodPlaylist.length) this._applyAllCorrectBonus(); // 最後に足す点を入れてから、同点かを見る
+        const tied = this._sdTied();
+        if (tied.length) { this._sdBase = App.Data.currentConfig; if (this._sdOpen(tied, 0)) return; }
+        this.handleSetCompletion();
+    },
+    _sdNext: function () {
+        const left = this._sdLeft();
+        if (left.length > 1 && this._sdOpen(left, this._sd.n)) return;
+        if (left.length === 1) this._sdMark((id) => (id === left[0] ? { sdWin: 1 } : {}));
+        this.sdStop();
+    },
+    // 終える（決まらないまま終える時も）。元のルールに戻して、セットの終わりへ
+    sdStop: function () {
+        if (!this._sd) return;
+        this._sdClear();
+        this.handleSetCompletion();
+    },
+    // 新しいセットの始まり: 前のセットの印を持ち込まない
+    _sdReset: function () {
+        this._sd = this._sdBase = null;
+        this._sdMark(() => ({ sit: null, sdWin: null }));
+        const room = App.State.currentRoomId;
+        if (room) window.db.ref(`rooms/${room}/status`).update({ sd: null });
+    },
+    _sdClear: function () {
+        this._sd = null;
+        this._sdMark(() => ({ sit: null }));
+        this._sdSync();
     },
 
     handleSetCompletion: function () {
-        if (this._sudden) { this._sudden = null; const r = App.State.currentRoomId; if (r) window.db.ref(`rooms/${r}/status`).update({ onlyPlayers: null }); }
         this.closeSteal();
         console.log("Set complete.");
 
@@ -2231,9 +2292,8 @@ App.Studio = {
         const media = App.SetImages.pack(App.SetImages.unpack(child.questions || [], child.images));
         let qs = media.questions;
         qs = this.shuffleQuestions(qs);
-        if (this.shouldShuffleOrder(child.config)) {
-            qs = this.shuffleArray([...qs]);
-        }
+        qs = App.Sudden.play(qs, child.config, this.shouldShuffleOrder(child.config) ? (l) => this.shuffleArray([...l]) : null);
+        this._sdReset();
         App.Data.studioQuestions = App.SetImages.unpack(qs, media.images).map(q => (q && /^assoc/.test(q.type || '')) ? { ...q, q: App.assocQ(q) } : (App.PanelBoard ? App.PanelBoard.asGrid(q, child.config || {}) : q)); // 連想の問題文をそろえる・一覧の多答はマス目で（2026-12-29）
         App.Data.currentConfig = this.applyForcedMode(App.Config.upgradeBuzz(child.config || { mode: 'normal' }));
         App.Data.currentConfig.periodTitle = child.title || "Untitled";
@@ -2332,19 +2392,22 @@ App.Studio = {
 
     // 進行のボタンの名前: 最後の問題なら「最終結果へ」
     _nextLabel: function () {
-        const n = (App.Data.studioQuestions || []).length;
-        const last = App.State.currentQIndex >= n - 1;
         const hasNextSet = (this.playlist && this.currentSetIndex !== undefined) ? (this.currentSetIndex < (this.playlist.length || 0) - 1) : false;
+        const end = hasNextSet ? '次のセットへ' : '最終結果へ';
+        if (this._sd) return this._sdLeft().length > 1 && this._sdMore() ? '次の問題へ' : end;
+        const last = App.State.currentQIndex >= App.Sudden.main(App.Data.studioQuestions, App.Data.currentConfig) - 1;
         // 勝ち抜け・サバイバルで終わりが決まった時も（前は残り1人でも「次の問題へ」のままだった）
-        if (this.checkSetEnd()) return hasNextSet ? '次のセットへ' : '最終結果へ';
-        return last && !hasNextSet ? '最終結果へ' : '次の問題へ';
+        if (!last && !this.checkSetEnd()) return '次の問題へ';
+        if (this._sdTied().length) return 'サドンデスへ';
+        return this.checkSetEnd() ? end : hasNextSet ? '次の問題へ' : end;
     },
 
     // 全問正解ボーナス — 最終結果の前に1回だけ（セットの問題を全部正解した人に+◯点）
+    _allCorrectDone: null,
     _applyAllCorrectBonus: function () {
         const conf = App.Data.currentConfig || {};
         const bonus = Number(conf.allCorrectBonus) || 0;
-        const n = (App.Data.studioQuestions || []).length;
+        const n = App.Sudden.main(App.Data.studioQuestions, this._sdBase || conf); // 同点用の問題は数えない
         if (!bonus || !n || this._allCorrectDone === App.State.currentRoomId + ':' + this.currentSetIndex) return;
         this._allCorrectDone = App.State.currentRoomId + ':' + this.currentSetIndex;
         const names = [];
@@ -2367,6 +2430,7 @@ App.Studio = {
     // 最終結果は 3位 → 2位 → 1位 と、押すたびに1人ずつ発表する（持ち主と決めた）
     //   status.finalReveal … 上位のうち何人を見せたか（下から）。上位の数 finalTop まで来たら全員
     _revealFinalRanking: function () {
+        this._finalOn = true; // 最終結果の間（host_console.js updateTop3）
         this._applyAllCorrectBonus();
         // 上位は3位まで。同じ順位の人はまとめて発表するので、3位が同点なら3人より多くなる
         const ranks = this._finalRanks();
@@ -2417,7 +2481,7 @@ App.Studio = {
         const hiddenN = Math.max(0, (this._finalTop || 0) - (this._finalReveal || 0));
         const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         const unit = conf.gameType === 'timerace' ? '問正解' : '点';
-        const rows = alive.map((p, i) => `<div class="hf-row${i < hiddenN ? ' hf-wait' : ''}${p._rk <= 3 ? ' hf-top' : ''}"><b class="hf-no">${p._rk}</b><span class="hf-name">${esc(p.name || '---')}</span><span class="hf-score">${p.periodScore || 0}${unit}</span>${i < hiddenN ? '<span class="hf-tag">伏せ中</span>' : p._rk <= 3 && (this._finalTop || 0) > 0 ? '<span class="hf-tag on">発表済み</span>' : ''}</div>`).join('');
+        const rows = alive.map((p, i) => `<div class="hf-row${i < hiddenN ? ' hf-wait' : ''}${p._rk <= 3 ? ' hf-top' : ''}"><b class="hf-no">${p._rk}</b><span class="hf-name">${esc(p.name || '---')}${conf.tieBreak === 'sudden' && p.sdWin ? '<small class="hf-sd">サドンデス</small>' : ''}</span><span class="hf-score">${p.periodScore || 0}${unit}</span>${i < hiddenN ? '<span class="hf-tag">伏せ中</span>' : p._rk <= 3 && (this._finalTop || 0) > 0 ? '<span class="hf-tag on">発表済み</span>' : ''}</div>`).join('');
         const out = sorted.filter(p => p && p.isAlive === false);
         box.innerHTML = `<div class="hf-head">最終結果</div>
             <div class="hf-list">${rows || '<div class="hf-empty">参加者がいません</div>'}</div>
@@ -2460,6 +2524,7 @@ App.Studio = {
     _goNextSetSameRoom: async function (currentCode, carryPicked) {
         const carry = carryPicked !== undefined ? carryPicked : await this._askCarry('次のセットの点数');
         if (carry === null) return;
+        if (this._sd) this._sdClear(); // サドンデスの途中で替える時は、元のルールに戻してから
         App.State.reuseResetScores = !carry;
         // 点数を引き継ぐ時は、次のセットへ前のセットの続きを渡す（2026-12-30 持ち主）
         //   qNumBase … 次のセットの最初の番号のずれ（前のセットの最後に出した問題の続き。前が10問なら第11問から）
@@ -2468,7 +2533,7 @@ App.Studio = {
             const pc = App.Data.currentConfig || {};
             const buzz = pc.mode === 'buzz' ? {} : null;
             if (buzz) this.CARRY_BUZZ_KEYS.forEach(k => { if (pc[k] !== undefined) buzz[k] = pc[k]; });
-            App.State.carryNext = carry ? { qNumBase: (Number(pc.qNumBase) || 0) + (App.State.currentQIndex || 0) + 1, buzz } : null;
+            App.State.carryNext = carry ? { qNumBase: (Number(pc.qNumBase) || 0) + Math.min((App.State.currentQIndex || 0) + 1, App.Sudden.main(App.Data.studioQuestions, pc)), buzz } : null;
         }
         // 出題の途中の時計・解答権を片づけ、解答者の画面は「次のクイズ」の待機に
         try { this.clearTimeLimit(); this.clearAnswerTimer(); } catch (e) { /* noop */ }
@@ -2477,7 +2542,7 @@ App.Studio = {
         // 前のセットの最後の問題の判定（〇✕・解答・解答の記録）も消す（前は次のセットの最初の画面の解答の欄に「正解1・テスト3 〇」が残った 2026-12-28 持ち主）
         this._hist = null; this._qWinners = {}; this._qTries = []; this._qGains = {}; this._lastBuzzOrder = null;
         if (currentCode) window.db.ref(`rooms/${currentCode}/players`).once('value', snap => {
-            snap.forEach(p => { if (p.val()) p.ref.update({ lastAnswer: null, lastResult: null, buzzTime: null, answerTime: null, winRank: null, lastGain: null, lastLoss: null, partialHits: null, multiHits: null }); });
+            snap.forEach(p => { if (p.val()) p.ref.update({ lastAnswer: null, lastResult: null, buzzTime: null, answerTime: null, winRank: null, lastGain: null, lastLoss: null, partialHits: null, multiHits: null, sit: null, sdWin: null }); });
         });
         if (currentCode) window.db.ref(`rooms/${currentCode}/status`).update({ step: 'standby', qIndex: 0, currentAnswerer: null, currentAnswererName: null, isBuzzActive: false, ready: this._readyWith(this._ready, App.Data.players) || null, programTitle: '次のクイズ', switching: true, pb: null, ng: null, tp: null, timer: null, answerTimer: null }); // switching: 次のセットが届くまで、モニターは前のセットの題名・色で待たない（2026-12-25 朝）
         // Reuse Room: Store ID and go to selection
@@ -2647,7 +2712,7 @@ App.Studio = {
         for (let k = 0; k < n; k++) {
             const i = (from + k) % n;
             const p = players[order[i]];
-            if (!p || p.isAlive === false || p.cleared || tried[order[i]] || (this._sudden && !this._sudden[order[i]])) continue;
+            if (!p || p.isAlive === false || p.cleared || tried[order[i]] || p.sit) continue;
             const sc = Number(p.periodScore) || 0;
             if (sc < bestScore) { best = i; bestScore = sc; }
         }
@@ -2663,7 +2728,7 @@ App.Studio = {
         for (let k = includeSelf ? 0 : 1; k <= n; k++) {
             const i = (from + k) % n;
             const p = players[order[i]];
-            if (!p || p.isAlive === false || p.cleared || tried[order[i]] || (this._sudden && !this._sudden[order[i]])) continue;
+            if (!p || p.isAlive === false || p.cleared || tried[order[i]] || p.sit) continue;
             return i;
         }
         return includeSelf ? from : null;
@@ -3379,9 +3444,8 @@ App.Studio = {
     },
 
     buzzCandidates: function (players) {
-        const only = this._sudden; // サドンデス（G13）は同点の人だけ
-        return Object.entries(players || {}).filter(([id, p]) => (!only || only[id]) &&
-            p && p.buzzTime && !p.lastResult && !p.cleared && p.isAlive !== false &&
+        return Object.entries(players || {}).filter(([, p]) =>
+            p && p.buzzTime && !p.lastResult && !p.cleared && !p.sit && p.isAlive !== false &&
             !(p.buzzRest && p.buzzRest > 0) &&
             !(p.buzzBannedUntil && p.buzzBannedUntil > Date.now())
         );
@@ -3406,7 +3470,7 @@ App.Studio = {
         const stuck = penalty === 'otetski' || penalty === 'rest';
         const out = this._wrongOuts();
         return Object.entries(players || {}).some(([pid, p]) => {
-            if (!p || !p.name || p.isAlive === false || p.cleared || p.lastResult === 'win') return false;
+            if (!p || !p.name || p.isAlive === false || p.cleared || p.sit || p.lastResult === 'win') return false;
             if (p.buzzRest && p.buzzRest > 0 && pid !== wrongId) return false;
             if (out[pid]) return false;
             if (pid === wrongId || p.lastResult === 'lose') return !stuck;
@@ -3425,7 +3489,7 @@ App.Studio = {
     _giveIfLast: function (players) {
         const out = this._wrongOuts();
         if (!Object.keys(out).length) return false;
-        const left = Object.entries(players || {}).filter(([pid, p]) => p && p.name && !out[pid] && p.isAlive !== false && !p.cleared && !(p.buzzRest > 0));
+        const left = Object.entries(players || {}).filter(([pid, p]) => p && p.name && !out[pid] && p.isAlive !== false && !p.cleared && !p.sit && !(p.buzzRest > 0));
         if (left.length !== 1) return false;
         const [pid, p] = left[0], roomId = App.State.currentRoomId, conf = App.Data.currentConfig || {};
         const d = window.App.RuleEngine.givePts(conf, App.Data.studioQuestions[App.State.currentQIndex], Math.max(1, Object.values(this.revealedMultiIndices || {}).filter(Boolean).length));
@@ -3563,7 +3627,7 @@ App.Studio = {
     _answerRanks: function (players, openAt) {
         const RE = window.App.RuleEngine;
         return RE.answerRanks(Object.entries(players || {})
-            .filter(([, p]) => p && !p.cleared && p.isAlive !== false && p.lastAnswer !== null && p.lastAnswer !== undefined && p.lastAnswer !== '')
+            .filter(([, p]) => p && !p.cleared && !p.sit && p.isAlive !== false && p.lastAnswer !== null && p.lastAnswer !== undefined && p.lastAnswer !== '')
             .map(([id, p]) => ({ id, ms: RE.answerElapsedMs(p, openAt) })));
     },
     // 1人ずつ判定した時（まとめて判定する時は judgeSimultaneous・flushPendingResults が全員分を数える）
@@ -3585,7 +3649,7 @@ App.Studio = {
         if (!this.wbOn('queue')) return tries.length;
         const at = (x) => this.buzzEffectiveTime(x);
         const mine = at(p);
-        const waiting = Object.entries(players || {}).filter(([id, x]) => id !== pid && x && x.buzzTime && !x.lastResult && x.isAlive !== false && !x.cleared && at(x) < mine);
+        const waiting = Object.entries(players || {}).filter(([id, x]) => id !== pid && x && x.buzzTime && !x.lastResult && x.isAlive !== false && !x.cleared && !x.sit && at(x) < mine);
         return tries.filter(t => t.at < mine).length + waiting.length;
     },
     _noteTry: function (pid, p) {
@@ -3794,11 +3858,13 @@ App.Studio = {
         if (conf.playerScoreView !== 'score_rank' || !players) return;
         const roomId = App.State.currentRoomId;
         const list = Object.entries(players).filter(([, p]) => p && p.name);
-        const scores = list.map(([, p]) => Number(p.periodScore) || 0).sort((a, b) => b - a);
+        // 順位の付け方はモニター・司会者と同じ（同点の扱いも。前は点だけで数えていた）
+        const RE = window.App.RuleEngine, sorted = RE.sortPlayers(list.map(([id, p]) => ({ ...p, id })), conf, 'periodScore'), rks = RE.ranksOf(sorted, conf, 'periodScore');
+        const rankOf = Object.fromEntries(sorted.map((p, i) => [p.id, rks[i]]));
         // 変わった人の順位を1回でまとめて書く（前は1人ずつ書き、そのたびに参加者の受け取り口が全部動いて、人数が多いと重かった）
         const upd = {};
         list.forEach(([pid, p]) => {
-            const rank = scores.indexOf(Number(p.periodScore) || 0) + 1;
+            const rank = rankOf[pid];
             if (p.rank !== rank) upd[`${pid}/rank`] = rank;
         });
         if (Object.keys(upd).length) window.db.ref(`rooms/${roomId}/players`).update(upd);
@@ -3831,7 +3897,7 @@ App.Studio = {
             const winners = Object.keys(this._qWinners || {}).length;
             const penalty = conf.buzzPenalty || 'otetski';
             // 誤答で「この問題は押せない」「◯問休み」になった人は、もう答えられない
-            const canStill = Object.values(players).some(p => p && p.isAlive !== false && !p.cleared
+            const canStill = Object.values(players).some(p => p && p.isAlive !== false && !p.cleared && !p.sit
                 && p.lastResult !== 'win'
                 && !(p.lastResult === 'lose' && (penalty === 'otetski' || penalty === 'rest'))
                 && !(p.buzzRest && p.buzzRest > 0));
@@ -4280,7 +4346,7 @@ App.Studio = {
                 const correct = [], grab = RE.grabOn(conf, q); // 早い者勝ち: 取った誤答のカードの分も、ここで一緒に引く
                 // 複数正解「正解の数で競う」— 〇は、一番多く当てた1人だけ
                 const most = RE.mostOn(conf, q);
-                const mostId = most ? RE.mostWinId(q, Object.entries(snap.val() || {}).filter(([, p]) => p && !p.cleared && p.isAlive !== false).map(([id, p]) => ({ id, lastAnswer: p.lastAnswer }))) : null;
+                const mostId = most ? RE.mostWinId(q, Object.entries(snap.val() || {}).filter(([, p]) => p && !p.cleared && !p.sit && p.isAlive !== false).map(([id, p]) => ({ id, lastAnswer: p.lastAnswer }))) : null;
                 // 解答順（間違えた人も入れた順）で点・減点を決めるルールの時だけ使う
                 const byAnswer = RE.rankByAnswer(conf);
                 const order = byAnswer || RE.lossByRank(conf) ? this._answerRanks(snap.val(), openAt) : {};
@@ -4288,7 +4354,7 @@ App.Studio = {
                 snap.forEach(pSnap => {
                     const p = pSnap.val();
                     if (!p || p.lastResult) return; // 判定済み
-                    if (p.cleared || p.isAlive === false) return; // 勝ち抜け・脱落した人は答えない
+                    if (p.cleared || p.sit || p.isAlive === false) return; // 勝ち抜け・脱落した人、サドンデスで見ている人は答えない
                     const answered = !(p.lastAnswer === null || p.lastAnswer === undefined);
                     const isCor = answered && (most ? pSnap.key === mostId : this._isCorrectAnswer(q, p));
                     if (isCor) {
@@ -4534,7 +4600,7 @@ App.Studio = {
         const q = App.Data.studioQuestions[App.State.currentQIndex];
         if (q && cardQ) {
             // Truncate if too long?
-            cardQ.textContent = q.q || (q.image ? '' : '(No Text)');
+            cardQ.textContent = q.q || (q.oral ? '口頭の問題' : q.image ? '' : '(No Text)');
             // 画像だけの問題（スライドショーのロゴなど）は、画像を小さく
             if (!q.q && typeof q.image === 'string' && q.image.startsWith('data:')) {
                 const im = document.createElement('img');
@@ -4543,6 +4609,7 @@ App.Studio = {
                 cardQ.appendChild(im);
             }
         }
+        if (q && cardCorrect) cardCorrect.parentElement.classList.toggle('hidden', !!q.oral); // 口で出す問題は、正解の欄も無い
         if (q && cardCorrect) {
             // 盤の見出し — カードは「カード」（前は「正解 公開中」で、ドボンのカードが正解に見えた 2026-12-25 朝）
             const lab = cardCorrect.previousElementSibling;
@@ -5025,7 +5092,7 @@ App.Studio = {
         // ニアピンは近い順に並べる
         const list = players.filter(has).sort(near ? ((a, b) => (out(a) - out(b)) || (diff(a) - diff(b)) || byTime(a, b)) : byTime);
         // ニアピン: 全員が答えたか、締め切ったら、一番近い人（同じ差は全員）に〇・ほかは✕（あとで司会者が変えられる）
-        const waitingN = players.filter(p => !has(p) && p.isAlive !== false && !p.cleared).length;
+        const waitingN = players.filter(p => !has(p) && p.isAlive !== false && !p.cleared && !p.sit).length;
         //   答えが増えたら付け直す。司会者が手で変えたら、その問題はもう自動で付けない
         const nk = `${qi}:near`;
         if (near && !this._kbAuto[nk] && list.length && (waitingN === 0 || [3, 4].includes(this.currentStepId)) && this.currentStepId < 5) {
@@ -5047,7 +5114,7 @@ App.Studio = {
             if (RE.textMatches(q, p.lastAnswer)) this.updatePlayerScore(p.id, true, true);
         });
         const esc = (t) => this._esc(String(t));
-        const waiting = players.filter(p => !has(p) && p.isAlive !== false && !p.cleared).length;
+        const waiting = players.filter(p => !has(p) && p.isAlive !== false && !p.cleared && !p.sit).length;
         const nOk = list.filter(p => res(p) === 'win').length;
         board.innerHTML = `
             <div class="kbj-head"><span>解答 ${list.length}人${waiting ? `・まだ ${waiting}人` : ''}</span><span>${near ? '一番近い' : '正解'} ${nOk}人</span></div>
@@ -5242,7 +5309,7 @@ App.Studio = {
             const isPart = (p) => resultOf(p) === 'lose' && Number(p.partialHits) > 0;
             const nPart = rowsAll.filter(isPart).length;
             // 答えを送らなかった人は「無解答」— 正解の発表で✕が付いても不正解には数えない（前は不正解に入っていた 2026-12-20）
-            const silent = (p) => this.currentStepId >= 3 && !voiced && p.isAlive !== false && !p.cleared && !hasAns(p);
+            const silent = (p) => this.currentStepId >= 3 && !voiced && p.isAlive !== false && !p.cleared && !p.sit && !hasAns(p);
             const nLose = cards ? cards.length - nWin : rowsAll.filter(p => resultOf(p) === 'lose' && !isPart(p) && !(!p._hist && silent(p))).length;
             const nNone = cards ? 0 : sortedPlayers.filter(silent).length;
             const dobT = this._isDoutQ(q); // カードのドボン: 「セーフ／ドボン」で数える（2026-12-21 持ち主）
@@ -5349,7 +5416,7 @@ App.Studio = {
         const html = players.length ? players.map(p => {
             const answered = this._answered(p);
             const out = p.isAlive === false;
-            const canNominate = (App.Data.currentConfig || {}).mode === 'nominate' && [2, 3].includes(this.currentStepId) && !out;
+            const canNominate = (App.Data.currentConfig || {}).mode === 'nominate' && [2, 3].includes(this.currentStepId) && !out && !p.sit;
             const nominated = this._nominatedId === p.id;
             // 判定の色（正解は緑・部分点は黄・不正解は赤。判定の前は金）
             const res = p.lastResult || p.pendingResult;
@@ -5835,7 +5902,7 @@ App.Studio = {
             snap.forEach(pSnap => {
                 const p = pSnap.val();
                 if (p.lastResult) return; // already judged
-                if (p.cleared || p.isAlive === false) return; // 勝ち抜け・脱落した人は答えない
+                if (p.cleared || p.sit || p.isAlive === false) return; // 勝ち抜け・脱落した人、サドンデスで見ている人は答えない
                 if (p.pendingResult) {
                     const pts = repts[pSnap.key] !== undefined ? repts[pSnap.key] : (p.pendingScore || 0);
                     pSnap.ref.update({
@@ -5951,7 +6018,7 @@ App.Studio = {
         if (this._autoClosedQ === qIdx) return;
         const q = App.Data.studioQuestions[qIdx];
         if (!q || /_oral$/.test(q.type || '') || q.type === 'numgame' || this._ng || this._pb) return;
-        const act = Object.values(players || {}).filter(p => p && p.isAlive !== false && !p.cleared);
+        const act = Object.values(players || {}).filter(p => p && p.isAlive !== false && !p.cleared && !p.sit);
         const done = (p) => this._answered(p) || !!p.lastResult || !!p.pendingResult;
         const all = act.length > 0 && act.every(done);
         if (!all) { if (this._autoCloseTimer) { clearTimeout(this._autoCloseTimer); this._autoCloseTimer = null; } return; }
@@ -5959,7 +6026,7 @@ App.Studio = {
         this._autoCloseTimer = setTimeout(() => {
             this._autoCloseTimer = null;
             if (App.State.currentQIndex !== qIdx || this.currentStepId !== 2 || this._autoClosedQ === qIdx) return;
-            const latest = Object.values(App.Data.players || {}).filter(p => p && p.isAlive !== false && !p.cleared);
+            const latest = Object.values(App.Data.players || {}).filter(p => p && p.isAlive !== false && !p.cleared && !p.sit);
             if (!(latest.length && latest.every(done))) return;
             this._autoClosedQ = qIdx;
             if (this.timeLimitTimer) { clearTimeout(this.timeLimitTimer); this.timeLimitTimer = null; }
@@ -6359,7 +6426,7 @@ App.Studio = {
             App.Ui.showToast('持ち時間がなくなりました（残りの問題は出さずにセット終了）');
             setTimeout(() => {
                 this._timer = null;
-                this.handleSetCompletion();
+                this._endMain();
             }, 2500);
             return;
         }

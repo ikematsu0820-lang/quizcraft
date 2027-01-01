@@ -223,10 +223,11 @@ window.App.Creator = {
         if (showIdEl) showIdEl.textContent = window.App.State.currentShowId || '---';
         item.questions = window.App.SetImages.unpack(item.questions || [], item.images).map(q => (window.App.PanelBoard ? window.App.PanelBoard.fresh(q) : q));
         delete item.images;
-        window.App.Data.createdQuestions = item.questions;
         window.App.Data.currentConfig = window.App.Config
             ? { ...JSON.parse(JSON.stringify(window.App.Config.DEFAULT_CONFIG)), ...window.App.Config.upgradeBuzz({ ...(item.config || {}) }) }
             : (item.config || {});
+        item.questions = window.App.Sudden.open(item.questions, window.App.Data.currentConfig); // 前の「サドンデス用 ◯問」は、問題の印に
+        window.App.Data.createdQuestions = item.questions;
 
         // Design is shared across the whole set (Creator.save() copies one
         // design object onto every question that doesn't already have its
@@ -2658,11 +2659,8 @@ window.App.Creator = {
             // ★ 新規追加時のみデフォルト値を設定
             Object.assign(q, this.NEW_Q);
 
-            // 途中に足す（開いた問題の「＋」）: insertAt の場所に入れ、続けて足す時は次の場所へ。無ければ最後に
-            const list = window.App.Data.createdQuestions;
-            const at = (typeof this.insertAt === 'number' && this.insertAt >= 0 && this.insertAt < list.length) ? this.insertAt : null;
-            if (at === null) { list.push(q); this.insertAt = null; this.lastAddedIndex = list.length - 1; }
-            else { list.splice(at, 0, q); this.insertAt = at + 1; this.lastAddedIndex = at; }
+            // 途中に足す（開いた問題の「＋」）: insertAt の場所に入れ、続けて足す時は次の場所へ。無ければ最後に（サドンデスの問題の前 — sudden.js）
+            this.lastAddedIndex = window.App.Sudden.put(this, q);
             const addMissing = window.App.QuizCheck ? window.App.QuizCheck.missing(q) : [];
             if (addMissing.length) setTimeout(() => window.App.Ui.showToast(`未完成のまま追加しました（${addMissing.join('・')}）`), 50);
             // 次の問題を書けるよう、プレビューは問題の画面に戻す（結果/ブリッジ等の
@@ -2856,16 +2854,16 @@ ${this._bulkMemo(target)}"></textarea>
     //   場所の高さは決めてあり、打っても動かない。続きはその中で送る
     _bulkShow: function (pv, r, target, mine) {
         const S = window.App.CreatorScript, D = window.App.CreatorDesktop, check = window.App.QuizCheck;
-        const from = (window.App.Data.createdQuestions || []).length;
+        const SD = window.App.Sudden, from = SD.main(window.App.Data.createdQuestions, SD.conf()); // 足した問題は本編の最後に入る
         const pc = !!(D && D.isDesktop());
         let bad = 0;
         const rows = r.items.map((it, n) => {
             const x = mine && mine[n];
             const q = x ? this._bulkMerge({ ...x.q }, it, target.specKey) : it;
-            const no = x ? x.i : from + n - (mine ? mine.length : 0);
+            const no = x ? SD.no(SD.qs(), SD.conf(), x.i) : `Q${from + n - (mine ? mine.length : 0) + 1}`;
             const missing = check ? check.missing(q) : [];
             if (missing.length) bad++;
-            return pc ? `<div class="cp-qrow${missing.length ? ' cm-bad' : ''}"><span class="cp-qnum">Q${no + 1}</span><span class="cp-qtext">${D.rowBody(q, missing)}</span></div>`
+            return pc ? `<div class="cp-qrow${missing.length ? ' cm-bad' : ''}"><span class="cp-qnum">${no}</span><span class="cp-qtext">${D.rowBody(q, missing)}</span></div>`
                 : S.cardHtml(q, no, missing, true);
         }).join('');
         const note = [bad ? `未完成 ${bad}問` : '', r.skipped ? `${r.skipped}件は読めません` : ''].filter(Boolean).join('・');
@@ -3106,6 +3104,8 @@ ${this._bulkMemo(target)}"></textarea>
     // Populates the clickable question list in the リスト編集 tab
     // (creator-inline-qlist) — click a row to edit that question.
     renderList: function () {
+        // 足した・消した・戻した後も、サドンデスの問題はいつも後ろに（sudden.js）
+        this.editingIndex = window.App.Sudden.arrange(window.App.Data.createdQuestions, window.App.Data.currentConfig, this.editingIndex);
         const list = document.getElementById('creator-inline-qlist');
         if (!list) return;
         const questions = window.App.Data.createdQuestions;
@@ -3279,6 +3279,8 @@ ${this._bulkMemo(target)}"></textarea>
             q.design = qDesign;
             q.specialMode = q.specialMode || 'none';
         });
+
+        window.App.Sudden.arrange(window.App.Data.createdQuestions, window.App.Data.currentConfig);
 
         // Re-apply mode restrictions based on the questions just finalized
         // above (e.g. a blackjack question added last should still force
