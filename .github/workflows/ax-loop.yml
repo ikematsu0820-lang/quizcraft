@@ -1,0 +1,30 @@
+name: ax loop
+on:
+  push:
+    branches: ['claude/loop-ax*']
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        v: [new, old]
+        t: [rejoin, flow_grab]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ matrix.v == 'old' && '72c292a7' || '' }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - env:
+          PLAYWRIGHT: playwright
+        run: |
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          sleep 1; mkdir -p dev/tests/out
+          for r in 1 2 3; do for k in 1 2 3; do timeout 200 node dev/tests/${{ matrix.t }}.js > /tmp/o$r$k 2>&1 & done; for p in $(jobs -p | tail -3); do wait $p || true; done; for k in 1 2 3; do echo "RUN $r$k: $(grep -c '^NG' /tmp/o$r$k) $(grep '^NG' /tmp/o$r$k | head -3 | tr '\n' ' ') $(tail -1 /tmp/o$r$k)"; done; done
