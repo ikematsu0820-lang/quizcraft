@@ -1,0 +1,30 @@
+# 作業用（dev・main には入れない）
+name: No auto audit
+on:
+  push:
+    branches: ['claude/audit-no-auto']
+permissions:
+  contents: write
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y fonts-noto-cjk
+      - run: |
+          mkdir -p shout/new shout/old; export PLAYWRIGHT=playwright
+          git worktree add -q /tmp/old origin/dev && ln -s $PWD/node_modules /tmp/old/node_modules && cp dev/tests/no_auto_open.js /tmp/old/dev/tests/
+          SHOT=$PWD/shout/new timeout 280 node dev/tests/no_auto_open.js > shout/new.txt 2>&1; echo "exit $?" >> shout/new.txt
+          (cd /tmp/old && SHOT=$GITHUB_WORKSPACE/shout/old timeout 280 node dev/tests/no_auto_open.js > $GITHUB_WORKSPACE/shout/old.txt 2>&1; echo "exit $?" >> $GITHUB_WORKSPACE/shout/old.txt)
+          cat shout/new.txt shout/old.txt
+      - run: |
+          git config user.name audit && git config user.email audit@users.noreply.github.com
+          git checkout --orphan o && git rm -rq --cached . && git add -f shout && git commit -qm "audit ${GITHUB_SHA::7}"
+          git push -q -f origin "HEAD:refs/heads/claude/out-no-auto"
