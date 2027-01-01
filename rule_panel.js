@@ -183,7 +183,7 @@ App.RulePanel = {
     // 描いた行を1枚の並びに組み直す
     //   1. 札の並び → 名前の付いた1行（2〜4つで収まれば横の切り替え、収まらなければ今の値と ›）
     //   2. 決まっていて選べない物（解答権「一斉」・解答形式「ボタン」など）は出さない
-    //   3. 行を見出しへ移す（問題文 → 出題、答えの見せ方・結果 → 見せ方 など）
+    //   3. 行を見出しへ移す（問題の出し方 → 出題、答えの見せ方・結果 → 見せ方 など）
     //   4. 見出しを付けて、流れの順に並べる
     arrange: function () {
         const root = document.getElementById('creator-inline-rules');
@@ -213,7 +213,7 @@ App.RulePanel = {
             });
         };
         if (kind !== 'slide') {
-            move('#rp-q-show, #rp-type-cps, #rp-hint-sec', 'q');
+            move('#rp-ask, #rp-type-cps, #rp-hint-sec', 'q');
             move('#rp-open-style, #rp-result-each, #rp-score-view', 'show');
         }
         // 盤のルール（はさみ・1列ボーナス・並べる数）も「盤」へ（2026-12-29 持ち主）
@@ -704,9 +704,7 @@ App.RulePanel = {
             ${conf.mode === 'turn' ? this.adv(this.row('最初の人', this.select('rp-turn-first', [{ v: 'seat', t: '席順' }, { v: 'low', t: '点の低い人から' }], conf.turnFirst === 'low' ? 'low' : 'seat'))) : ''}
             ${conf.mode === 'normal' && !ctx.isDobon && !ctx.isBlackjack ? this.adv(this.row('答えの見せ方', this.select('rp-open-style', [{ v: 'all', t: '一斉' }, { v: 'one', t: '1人ずつ' }], conf.openStyle === 'one' ? 'one' : 'all'))) : ''}
             ${ctx.writtenBuzz ? this.writtenBuzzHtml(conf) : ''}
-            ${/^free/.test((window.App.Creator && window.App.Creator.currentType) || ctx.firstType || '') ? `
-            ${this.head('問題文')}
-            <label class="rp-check"><input type="checkbox" id="rp-q-show" ${conf.readAloud ? '' : 'checked'}><span>画面に表示</span></label>` : ''}`;
+            ${/^free/.test((window.App.Creator && window.App.Creator.currentType) || ctx.firstType || '') ? this.row(RE.ASK.label, this.select('rp-ask', [{ v: 'show', t: RE.ASK.show }, { v: 'read', t: RE.ASK.read }], conf.readAloud ? 'read' : 'show')) : ''}`;
 
         // 解答権ごとの詳細（全員：解答回数・1タップ確定／順番：回し方）
         const detail = box.querySelector('#rp-mode-detail');
@@ -730,9 +728,9 @@ App.RulePanel = {
         if (nb) nb.onchange = () => { conf.nominateBy = nb.value === 'winner' ? 'winner' : null; this.soft(); };
         const tf = box.querySelector('#rp-turn-first');
         if (tf) tf.onchange = () => { conf.turnFirst = tf.value === 'low' ? 'low' : null; this.soft(); };
-        // 問題文を画面に表示（外すと司会者の読み上げだけ = conf.readAloud）
-        const qs = box.querySelector('#rp-q-show');
-        if (qs) qs.onchange = () => { conf.readAloud = !qs.checked || null; this.changed(); };
+        // 問題の出し方 — 画面に出す／読み上げ（= conf.readAloud。モニターは得点の一覧、文字送りなし）
+        const ask = box.querySelector('#rp-ask');
+        if (ask) ask.onchange = () => { conf.readAloud = ask.value === 'read' || null; this.changed(); };
         box.querySelectorAll('[data-rp="pbWrite"]').forEach(b => { b.onclick = () => { PBw.setWrite(b.dataset.val === 'write'); this.changed(); }; });
         box.querySelectorAll('[data-rp="answerBy"]').forEach(b => {
             b.onclick = () => {
