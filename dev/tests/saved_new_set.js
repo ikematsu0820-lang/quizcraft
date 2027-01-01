@@ -1,4 +1,4 @@
-// 確認用: 保存したセットの一覧の一番上に「問題を作る」— 押すと形式を選ぶ画面へ（メニューに戻らずに作りに行ける 2026-12-29 持ち主）
+// 確認用: 保存したセットの下の帯に「問題を作る」— 押すと形式を選ぶ画面へ（メニューに戻らずに作りに行ける 2026-12-29 持ち主）
 //   セットが無い時・フォルダの中でも出る。同じ部屋で次のセットを選んでいる間は出さない
 const path = require('path'); const fs = require('fs');
 const APP = process.env.APP_URL || 'http://127.0.0.1:8765/index.html';
@@ -17,9 +17,9 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     await p.goto(APP); await p.waitForTimeout(800);
     await p.evaluate(() => { window.App.State.currentShowId = 'S'; localStorage.setItem('qc_meta_bf1_S', '1'); });
     const look = () => p.evaluate(() => {
-      const b = document.getElementById('dash-new-set');
-      const area = document.querySelector('#saved-items-view .view-body');
-      return !b || b.hidden || !b.offsetParent ? '出ない' : (area.firstElementChild === b ? '一番上' : '上でない') + '「' + b.textContent.trim() + '」';
+      const b = document.querySelector('#sv-bar .sv-make'); if (!b || !b.offsetParent) return '出ない';
+      const r = b.getBoundingClientRect(), y = document.querySelector('#saved-items-view .view-body').getBoundingClientRect();
+      return (r.top >= y.bottom && r.bottom <= innerHeight ? '下の帯' : 'ずれ') + '「' + b.textContent.trim() + '」';
     });
     // セットが無い時
     await p.evaluate(() => window.App.Dashboard.openSavedItems()); await p.waitForTimeout(1000);
@@ -36,7 +36,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     await p.evaluate(() => { window.App.Dashboard._folder = '年末'; window.App.Dashboard.runFilter(); }); await p.waitForTimeout(300);
     const inFolder = await look();
     await p.evaluate(() => { window.App.Dashboard._folder = null; window.App.Dashboard.runFilter(); }); await p.waitForTimeout(300);
-    await p.click('#dash-new-set'); await p.waitForTimeout(900);
+    await p.click('#sv-bar .sv-make'); await p.waitForTimeout(900);
     const to = await p.evaluate(() => [...document.querySelectorAll('.view:not(.hidden)')].map(v => v.id).join());
     // 同じ部屋で次のセットを選んでいる間
     await p.evaluate(() => { window.App.State.reuseRoomId = 'TEST-1111'; window.App.Dashboard.openSavedItems(); }); await p.waitForTimeout(1000);
@@ -71,7 +71,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     };
     await p.evaluate(() => window.App.Dashboard.openSavedItems()); await p.waitForTimeout(1000);
     await p.evaluate(() => { window.App.Dashboard._folder = '年末›予選'; window.App.Dashboard.runFilter(); }); await p.waitForTimeout(300);
-    await p.click('#dash-new-set'); await p.waitForTimeout(800);
+    await p.click('#sv-bar .sv-make'); await p.waitForTimeout(800);
     const inF = await make('フォルダの新作');
     const back = await p.evaluate(() => { const D = window.App.Dashboard; return (D.setsData || []).filter(x => x.folder === '年末›予選').map(x => x.title).sort().join(','); });
     await p.evaluate(() => { window.App.Dashboard.enter(); document.getElementById('menu-btn-create').click(); }); await p.waitForTimeout(800);

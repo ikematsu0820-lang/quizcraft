@@ -31,7 +31,7 @@ const CASES = [
   }))).flat();
   // 本当の流れ（1問の再生）で、〇・差・点・答えの札が切れずに全部見える
   await Promise.all([[390, 844], [375, 667], [844, 390], [1280, 800]].map(async ([W, H]) => {
-    const p = await open(b, 1920, 1080, { http: true });
+    const p = await open(b, 1920, 1080);
     await p.evaluate((q) => { App.State.currentShowId = 'S'; App.Trial.bots = false; App.Trial.begin({ mode: 'normal', nearPin: true }, [q]); }, NUM);
     await p.waitForTimeout(3500);
     await p.addStyleTag({ content: `#trial-ov,#trial-ov *{transform:none!important;filter:none!important;contain:none!important} #trial-ov .tr-f-pl{position:fixed!important;left:0!important;top:0!important;width:${W}px!important;height:${H}px!important;z-index:2147483647!important;visibility:visible!important}` });

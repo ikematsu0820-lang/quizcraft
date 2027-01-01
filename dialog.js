@@ -85,6 +85,9 @@ App.Dialog = {
 .qd-sb { flex:none; width:46px; height:46px; border:none; border-radius:8px; background:#26262b; color:#fff; font-size:20px; font-family:inherit; cursor:pointer; }
 @media (max-width:767px) {
   .qd-ov { align-items:flex-end; padding:0; }
+  .qd-stack { flex-direction:column-reverse; }
+  .qd-stack .qd-btn { flex:none; }
+  .qd-stack .qd-cancel { background:none; color:#8b8b95; }
   .qd-box { max-width:none; max-height:calc(100% - 24px); border-radius:16px 16px 0 0; padding:22px 16px calc(16px + env(safe-area-inset-bottom)); }
 }
 /* 選ぶだけの一覧: 左揃えの行。いまの物は金の字と ✓ */
@@ -122,8 +125,12 @@ App.Dialog = {
     },
 
     // 共通: 箱を出して、押されたボタンの値で閉じる
-    _open: function ({ title, message, input, okLabel, cancelLabel, danger }) {
+    //   from … 押したボタン。押してすぐ出る窓で、続けて押しただけで決まらないように:
+    //     押し続けている間と最後に押してから0.4秒は受けない・決めるボタンは from のあった所に重ねない（スマホは「やめる」の上）
+    //   onOpen(close) … 出した側から閉じる（聞いている事がもう成り立たない時）。「やめる」と同じ値で終わる
+    _open: function ({ title, message, input, okLabel, cancelLabel, danger, from, onOpen }) {
         this.style();
+        const at = from && from.getBoundingClientRect ? from.getBoundingClientRect() : null; // 出すと写しのボタンは隠れるので、先に測る
         return new Promise(resolve => {
             const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
             const ov = document.createElement('div');
@@ -133,7 +140,7 @@ App.Dialog = {
                     ${title ? `<p class="qd-title">${esc(title)}</p>` : ''}
                     ${message ? `<div class="qd-msg">${esc(message)}</div>` : ''}
                     ${input && input.step ? `<div class="qd-step"><button type="button" class="qd-sb" data-d="-1" aria-label="1つ減らす">−</button><input class="qd-input" type="number" inputmode="numeric" value="${esc(input.value ?? '')}"><button type="button" class="qd-sb" data-d="1" aria-label="1つ増やす">＋</button></div>` : input ? `<input class="qd-input" type="${input.type || 'text'}" ${input.type === 'number' ? 'inputmode="decimal"' : ''} placeholder="${esc(input.placeholder || '')}" value="${esc(input.value ?? '')}">` : ''}
-                    <div class="qd-btns">
+                    <div class="qd-btns${from ? ' qd-stack' : ''}">
                         ${cancelLabel ? `<button type="button" class="qd-btn qd-cancel">${esc(cancelLabel)}</button>` : ''}
                         <button type="button" class="qd-btn qd-ok${danger ? ' qd-danger' : ''}">${esc(okLabel || '閉じる')}</button>
                     </div>
@@ -152,14 +159,23 @@ App.Dialog = {
             };
             const okVal = () => (inp ? inp.value : true);
             const cancelVal = inp ? null : false;
+            let last = Date.now(); // 最後に押した時刻（from のある時だけ見る）
+            const press = (v) => {
+                const quick = from && Date.now() - last < 400;
+                last = Date.now();
+                if (!quick) done(v);
+            };
             const onKey = (e) => {
-                if (e.key === 'Enter' && !e.isComposing && (inp ? document.activeElement === inp : true)) { e.preventDefault(); done(okVal()); }
+                if (from && e.repeat && (e.key === 'Enter' || e.key === ' ')) { last = Date.now(); e.preventDefault(); return; }
+                if (e.key === 'Enter' && !e.isComposing && (inp ? document.activeElement === inp : !document.activeElement?.matches('.qd-cancel'))) { e.preventDefault(); press(okVal()); }
             };
             document.addEventListener('keydown', onKey, true);
-            ov.querySelector('.qd-ok').onclick = () => done(okVal());
+            ov.querySelector('.qd-ok').onclick = () => press(okVal());
             const c = ov.querySelector('.qd-cancel');
-            if (c) c.onclick = () => done(cancelVal);
-            window.App.Sheet.show(ov, () => done(cancelLabel ? cancelVal : okVal()));
+            if (c) c.onclick = () => press(cancelVal);
+            window.App.Sheet.show(ov, () => press(cancelLabel ? cancelVal : okVal()));
+            if (at) this._clear(ov.querySelector('.qd-box'), ov.querySelector('.qd-ok'), at);
+            if (onOpen) onOpen(() => { if (!ov._closing) done(cancelVal); });
             setTimeout(() => { if (inp) { inp.focus({ preventScroll: true }); inp.select(); } else ov.querySelector('.qd-ok').focus({ preventScroll: true }); }, 30);
         });
     },
@@ -171,6 +187,17 @@ App.Dialog = {
         const s = words.join(' ').replace(/「[^」]*」/g, '');
         if (/保存せず|書きかけを残|編集を消|消して閉じ/.test(s)) return '編集を続ける'; // 作っている途中で離れる時（「続ける」だけだと、離れるのを続けるとも読める）
         return /終え|終わ|終了|やめ|抜け|閉じ|戻[るりっ]/.test(s) ? '続ける' : 'やめる';
+    },
+
+    // 決めるボタンが at（押したボタンのあった所）に重なる分だけ、箱の下を空けて上げる
+    _clear: function (box, ok, at) {
+        box.style.animation = 'none'; // せり上がる前の、止まった時の場所で測る
+        for (let i = 0; i < 4; i++) { // 真ん中に出る窓は、空けた半分しか上がらない
+            const r = ok.getBoundingClientRect(), up = Math.ceil(r.bottom + 8 - at.top);
+            if (up <= 0 || r.top >= at.bottom + 8 || r.right <= at.left || r.left >= at.right) break;
+            box.style.paddingBottom = `${parseFloat(getComputedStyle(box).paddingBottom) + up}px`;
+        }
+        box.style.animation = '';
     },
 
     // 3つ以上から選ぶ（縦に並べる）。外を押す・Esc は null。取り消しは { value: null, kind: 'cancel' }（名前は cancelWord が付ける）
@@ -211,7 +238,7 @@ App.Dialog = {
         return this._open({ title: opts.title, message, okLabel: opts.ok || '閉じる' });
     },
     confirm: function (message, opts = {}) {
-        return this._open({ title: opts.title, message, okLabel: opts.ok || '決定', cancelLabel: opts.cancel || this.cancelWord(opts.title, opts.ok), danger: !!opts.danger });
+        return this._open({ title: opts.title, message, okLabel: opts.ok || '決定', cancelLabel: opts.cancel || this.cancelWord(opts.title, opts.ok), danger: !!opts.danger, from: opts.from, onOpen: opts.onOpen });
     },
     prompt: function (message, value = '', opts = {}) {
         return this._open({ title: opts.title, message, input: { value, placeholder: opts.placeholder }, okLabel: opts.ok || '決定', cancelLabel: opts.cancel || this.cancelWord(opts.title, opts.ok) });

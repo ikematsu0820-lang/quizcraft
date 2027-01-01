@@ -307,7 +307,8 @@ const PL = {
         if (roomConfig.playerScoreView === 'none') return '';
         const g = Number(p && p.lastGain) || (p && p.lastResult === 'win' ? _lastWinDelta : 0);
         // 予想で持ち点を賭けた時は、的中でも ±0・マイナスがある（倍率が1倍以下 — rank_pick.js stakePts）
-        const bet0 = !g && p && p.lastResult === 'win' && p.lastGain === 0 && currentQuestion && currentQuestion.rp && window.App.RankPick.stakeOn(roomConfig, currentQuestion);
+        //   早い者勝ちも、誤答のカードを取った分を引いた点（rule_engine.js grabMiss）
+        const bet0 = !g && p && p.lastResult === 'win' && p.lastGain === 0 && currentQuestion && (currentQuestion.rp ? window.App.RankPick.stakeOn(roomConfig, currentQuestion) : window.App.RuleEngine.grabOn(roomConfig, currentQuestion));
         if (bet0) return '<div class="pl-gain is-zero"><b>±0</b><span>点</span></div>';
         if (!g) return '';
         const RE = window.App && window.App.RuleEngine;
@@ -611,8 +612,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!view || view.classList.contains('hidden')) return;
         const shown = (el) => el && !el.disabled && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
         if (e.code === 'Space') {
-            const b = document.getElementById('player-buzz-btn');
-            if (shown(b)) { e.preventDefault(); b.click(); }
+            const b = [document.getElementById('player-buzz-btn'), view.querySelector('.fl-grab .fl-go')].find(shown); // 流れる4択の早い者勝ちも
+            if (b) { e.preventDefault(); b.click(); }
             return;
         }
         let n = -1;
@@ -1024,6 +1025,7 @@ function updateSpeedBadge(st, p) {
         // 秒は正解した人にだけ（外れた人・部分点の人に秒を出すと、下の結果の「不正解」「部分点」と重なっていた 2026-12-21 朝）
         // 並べ替え・数字予想は速さを競わないので出さない
         p.lastResult === 'win' && !(currentQuestion && currentQuestion.type === 'sort') &&
+        !(window.App.RuleEngine && window.App.RuleEngine.grabOn(roomConfig, currentQuestion)) && // 早い者勝ちで取るのは1人だけ
         !(window.App.RuleEngine && window.App.RuleEngine.isNear && window.App.RuleEngine.isNear(roomConfig, currentQuestion));
     if (!show) { if (badge) badge.remove(); return; }
     if (!badge) {
@@ -1041,6 +1043,20 @@ function updateSpeedBadge(st, p) {
     const sec = (p.lastElapsedMs / 1000).toFixed(2);
     badge.className = 'win';
     badge.innerHTML = `<span class="pl-chip">${PL.ic('watch', 15)}<b>${sec}</b>秒</span>${p.lastCorrectRank ? `<span class="pl-chip is-gold">${PL.ic('trophy', 15)}${p.lastCorrectRank}位</span>` : ''}`;
+}
+
+// 自分が答える番の持ち時間（あと◯秒）。置く所は1つ: 問題の時計の帯があれば帯の中、パネルの「あなたの番」が出ていればその中、どちらも無ければ右上
+//   （右上に重ねると、帯の秒数が透け、パネルでは盤に乗って読みにくかった）
+function renderAnswerClock(st) {
+    if (!(window.App && window.App.TimerView)) return;
+    const on = ['question', 'answering', 'reveal_q'].includes(st.step) || (st.pb && !st.pb.finished); // パネルは段が進まないので、盤が動いている間（前は番の人のスマホに秒が出なかった）
+    const pbox = document.querySelector('#player-panelboard:not(.hidden)'), turn = pbox && pbox.querySelector('.pbp-status.mine');
+    const at = on && (!pbox || turn || pbox.querySelector('.pbp-buzz.pl-lit')) && st.answerTimer && st.answerTimer.pid === myPlayerId ? st.answerTimer : null; // パネルで番が終わったら、残りの秒も消す
+    const tdisp = document.getElementById('answer-timer-disp');
+    const band = at && tdisp && tdisp.classList.contains('pl-clock-wrap') && !tdisp.classList.contains('hidden') ? tdisp : null;
+    const home = band || turn || document.getElementById('player-game-view');
+    document.querySelectorAll('#player-game-view .tv-answer-chip').forEach(c => { if (c.parentElement !== home) { if (c._iv) clearInterval(c._iv); c.remove(); } });
+    window.App.TimerView.answerChip(home, at, at && at.personal ? '持ち時間' : 'あと', () => Date.now() + _serverTimeOffset);
 }
 
 function updateUI() {
@@ -1126,16 +1142,7 @@ function updateUI() {
             if (body) body.textContent = '';
         }
     }
-    // 自分が答える番の持ち時間
-    if (window.App && window.App.TimerView) {
-        const at = st.answerTimer && st.answerTimer.pid === myPlayerId && ['question', 'answering', 'reveal_q'].includes(st.step) ? st.answerTimer : null;
-        // 問題の時計の帯がある時は、帯の場所に「あと◯秒」を出す（右上に重ねると帯の秒数が透けていた）
-        const tdisp = document.getElementById('answer-timer-disp');
-        const inBand = at && tdisp && tdisp.classList.contains('pl-clock-wrap') && !tdisp.classList.contains('hidden');
-        const other = document.querySelector(inBand ? '#player-game-view > .tv-answer-chip' : '#answer-timer-disp > .tv-answer-chip');
-        if (other) { if (other._iv) clearInterval(other._iv); other.remove(); }
-        window.App.TimerView.answerChip(inBand ? tdisp : document.getElementById('player-game-view'), at, at && at.personal ? '持ち時間' : 'あと', () => Date.now() + _serverTimeOffset);
-    }
+    renderAnswerClock(st);
 
     // 点の欄はいつも renderScoreHeader で書く（サバイバルは点の欄を「あと◯回ミスで脱落」に置き換えていて、
     // ここで点の欄に書こうとしてエラーで止まり、解答者のスマホが「始まるまで」から進まなかった）
@@ -1255,12 +1262,8 @@ function updateUI() {
         const score = p.periodScore || 0;
 
         // セットの題名はモニターに出るので、手元には出さない（2026-12-22 持ち主の指示）
-        let displayQNum = st.qNumLabel || "";
-
-        // フォールバック: QNumLabelがない場合はインデックスから生成
-        if (st.step === 'reveal_q_num' && !displayQNum) {
-            displayQNum = `第${window.App.RuleEngine.qNo(st.qIndex, st.qNumBase)}問`;
-        }
+        //   「つぎは 第◯問」は番号の場面だけ（前はセットを替えている間、前のセットの最後の番号「つぎは 第10問」が残った 2027-01-01）
+        const displayQNum = st.step === 'reveal_q_num' ? (st.qNumLabel || `第${window.App.RuleEngine.qNo(st.qIndex, st.qNumBase)}問`) : '';
 
         // 番組を始める前（第◯問が無い）は、ルールの絵札と入った人の顔、下のランプ「まもなく開始」（2026-12-22 新しい型）
         const before = !displayQNum;
@@ -1270,7 +1273,7 @@ function updateUI() {
 
         setPlayerQNo(''); // 待機の画面では上の帯の「第◯問」は出さない
         lobby.innerHTML = before ? `
-            ${plRuleTiles()}
+            ${st.switching ? `<div class="pl-hold">${plRuleTiles()}</div>` : plRuleTiles()}
             ${turnOrderHtml}
             <div id="player-lobby-roster"></div>
             <div class="psb psb-ask pl-lobby-lamp"><i class="psb-dot"></i><b>まもなく開始</b></div>
@@ -1565,7 +1568,8 @@ function updateUI() {
         quizArea.classList.remove('hidden');
         toggleInputEnabled(false);
         // 上のランプが「締め切り」。自分が送った答えは締め切りのあとも見せる（手書きは時間切れで画面から消えていた）
-        if (currentQuestion && currentQuestion.type && !/_oral$/.test(currentQuestion.type)) plMine(waitMsg, p.lastAnswer);
+        //   早い者勝ちは、取った物がカードの所に出ている
+        if (currentQuestion && currentQuestion.type && !/_oral$/.test(currentQuestion.type) && !window.App.RuleEngine.grabOn(roomConfig, currentQuestion)) plMine(waitMsg, p.lastAnswer);
         else waitMsg.classList.add('hidden');
     }
     else if (st.step === 'reveal_player' && currentQuestion && document.querySelector('#player-input-container .result-wrap')) {
@@ -1786,6 +1790,7 @@ function renderStateBanner(st, p) {
     const REb = window.App.RuleEngine;
     const out = (!!p.cleared && !(p.clearedQ !== undefined && Number(p.clearedQ) === Number(st.qIndex) && ['reveal_q', 'answering', 'closed', 'judging'].includes(st.step))) || p.isAlive === false;
     if (!kind && q && out && st.step !== 'final_ranking') { kind = 'watch'; title = '観戦中'; }
+    else if (!kind && q && REb.grabOn(roomConfig, q) && (open || window.App.Flow.won(st, q) >= 0)) { /* 早い者勝ち: 間違えても次のカードを取れる。取られた後は、カードに取った人が出ている */ }
     else if (!kind && q && open && hasAns && REb.answered(roomConfig, q, p.lastAnswer, st.step === 'closed') && !isReanswering && (!p.lastResult || resultHiddenUntilReveal(st))) { kind = 'done'; title = '解答済み'; }
     else if (!kind && q && st.step === 'closed') { kind = 'closed'; title = '締め切り'; }
     else if (!kind && q && rpRevealWait(st, q)) { kind = rpDeadNow(st, q, p) ? 'dead' : 'show'; title = kind === 'dead' ? 'ハズレ確定' : '発表中'; }
@@ -1951,6 +1956,10 @@ function toggleInputEnabled(enabled) {
         [...cont.children].forEach(ch => { if (!ch.classList.contains('player-multi-grid')) ch.style.opacity = '0.4'; });
         cont.style.pointerEvents = "auto";
         cont.classList.add('input-disabled-safe');
+    } else if (cont.querySelector('.fl-grab')) {
+        // 流れる4択の早い者勝ち: 締め切った時は、取った人の名前と〇を見せている所
+        cont.style.opacity = "1";
+        cont.style.pointerEvents = "auto";
     } else if (cont.querySelector('.answer-btn.btn-selected')) {
         // 選んだ札は明るいまま、ほかだけ暗く（順番で答えた後、全部同じに暗くなり選んだ物が分からなかった — テスター60）
         cont.style.opacity = "1";
@@ -2102,6 +2111,7 @@ function handleNormalResponseUI(p, quizArea, waitMsg) {
     if (fk) {
         quizArea.classList.remove('hidden');
         document.getElementById('change-btn-area')?.remove();
+        if (REf.grabOn(roomConfig, currentQuestion)) { if (waitMsg) waitMsg.classList.add('hidden'); return; } // 早い者勝ち: 取った物はカードの所に出る
         const a = localStatus.step === 'closed' ? REf.flowFinal(roomConfig, currentQuestion, p.lastAnswer) : p.lastAnswer;
         if (fk === 'pick' && REf.answered(roomConfig, currentQuestion, a)) plMine(waitMsg, a);
         else if (waitMsg) waitMsg.classList.add('hidden');
@@ -2398,9 +2408,12 @@ function renderResultScreen(p) {
 
     // 部分点（並べ替え・順位予想で一部合った）— 「不正解」とは出さず、合った物は取り消し線にしない（2026-12-19 持ち主の通し試し）
     const partial = p.lastResult === 'lose' && Number(p.partialHits) > 0;
+    // 流れる4択の早い者勝ち: 取った誤答のカード（正解を取った人も、その分の点が引かれている）
+    const REg = window.App.RuleEngine, grabMiss = REg.grabOn(roomConfig, currentQuestion) ? REg.flowTaken(p.lastAnswer).filter(i => !REg.flowCorrects(currentQuestion).includes(i)) : null;
     let myAnsText = p.lastAnswer || "(未解答)";
     if (p.lastAnswer !== null) {
         if (currentQuestion.sides) myAnsText = window.App.Flow.twoList(currentQuestion, p.lastAnswer, !!p.lastResult);
+        else if (grabMiss) myAnsText = describeMyAnswer(grabMiss);
         else if (currentQuestion.type === 'choice') {
             const idx = parseInt(p.lastAnswer);
             if (!isNaN(idx) && currentQuestion.c && currentQuestion.c[idx]) myAnsText = plChoiceText(currentQuestion, idx);
@@ -2484,7 +2497,7 @@ function renderResultScreen(p) {
         : PL.chip(correctText, isDobR ? 'bomb' : p.lastResult === 'win' && !noAns && !nearOff ? 'okmine' : 'ok');
     // カードで引いたのがドボンの札なら、ドボンの札の行だけ（前は同じ「4 浜松市」が2行並んだ 2026-12-22 夜）
     const mineIsTrap = isDobR && !noAns && (Array.isArray(currentQuestion.correct) ? currentQuestion.correct : [currentQuestion.correct]).map(Number).includes(Number(p.lastAnswer));
-    const mineHtml = hideMyAns || isList || mineIsTrap || (p.lastResult === 'win' && !nearOff) ? '' : PL.chip(myAnsText, p.lastResult === 'lose' && !partial && !isNearQ ? 'minebad' : 'mine');
+    const mineHtml = hideMyAns || isList || mineIsTrap || (grabMiss ? !grabMiss.length : p.lastResult === 'win' && !nearOff) ? '' : PL.chip(myAnsText, (grabMiss || p.lastResult === 'lose') && !partial && !isNearQ ? 'minebad' : 'mine');
     // 横向きでも〇✕・正解・自分の答えが一度に見えるよう、判定を左、答えを右に
     ansBox.innerHTML = `
         <div class="result-wrap${judgeHtml ? '' : ' no-judge'}">
@@ -2708,6 +2721,14 @@ function renderPlayerQuestion(q, roomId, playerId) {
             now: () => Date.now() + _serverTimeOffset,
             answer: () => localPlayerData.lastAnswer,
             send: (a) => submitAnswer(roomId, playerId, a),
+            hide: window.App.RuleEngine.flowHide(roomConfig),
+            // 早い者勝ち: 押した物だけを送る。だれが取ったかは司会者の端末が決める（flow_quiz.js Grab）
+            grab: window.App.RuleEngine.grabOn(roomConfig, q),
+            pressed: () => !!(localPlayerData && localPlayerData.ngPick && localPlayerData.ngPick.q === localStatus.qIndex),
+            take: (i) => {
+                playerScene('seButton');
+                window.db.ref(`rooms/${myRoomId}/players/${myPlayerId}/ngPick`).set({ q: localStatus.qIndex, i, t: firebase.database.ServerValue.TIMESTAMP, at: Date.now() + _serverTimeOffset });
+            },
         });
     }
     else if (q.type === 'choice') {
@@ -3426,7 +3447,7 @@ function createHandwritingCanvas() {
     const canvas = document.createElement('canvas');
     canvas.className = 'hw-canvas';
     canvas.height = CANVAS_H;
-    canvas.style.cssText = `display:block; width:100%; height:${CANVAS_H}px; background:#fff; touch-action:none; cursor:crosshair;`; // 枠と角はCSS（style_player.css .hw-canvas）
+    canvas.style.cssText = `display:block; width:100%; height:var(--hw-h, ${CANVAS_H}px); background:#fff; touch-action:none; cursor:crosshair;`; // 枠と角はCSS（style_player.css .hw-canvas）
     wrap.appendChild(canvas);
 
     const clearBtn = document.createElement('button');

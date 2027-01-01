@@ -597,6 +597,7 @@ App.CreatorDesktop = {
     });
     after('applyDesignToPreview', function () { App.CreatorDesktop.thumbSoon(); });
     after('edit', function () { App.CreatorDesktop.thumbSoon(); });
+    after('renderRulesSection', function () { App.CreatorDesktop.thumbSoon(); }); // ルールの札（ボタン）は change が出ない
     after('resetForm', function () { App.CreatorDesktop.thumbSoon(); });
     // 入力欄を作り直した直後は文字サイズ（小/中/大）が未反映で小さいまま
     // だったので、作り直すたびにデザインを当て直す（PC・スマホ共通）

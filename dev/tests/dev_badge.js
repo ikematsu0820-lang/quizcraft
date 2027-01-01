@@ -34,7 +34,18 @@ const under = (allow) => {
   const b = tag.getBoundingClientRect();
   const css = document.createElement('style'); css.textContent = '*{pointer-events:auto!important}#qc-dev-badge{visibility:hidden!important}'; document.head.appendChild(css);
   const hits = [];
-  const add = (r, el, ink) => {
+  // 見えている分だけ: はみ出した所を隠す入れ物（動く中身・幅0の「削除」など）で切る
+  const seenPart = (r, from) => {
+    const o = { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+    for (let e = from; e && e !== document.body && e.nodeType === 1; e = e.parentElement) {
+      const c = getComputedStyle(e);
+      if (c.overflowX !== 'visible' || c.overflowY !== 'visible') { const k = e.getBoundingClientRect(); o.left = Math.max(o.left, k.left); o.top = Math.max(o.top, k.top); o.right = Math.min(o.right, k.right); o.bottom = Math.min(o.bottom, k.bottom); }
+      if (c.position === 'fixed') break;
+    }
+    return o;
+  };
+  const add = (r0, el, ink, text) => {
+    const r = Object.assign(seenPart(r0, text ? el : el.parentElement), { width: r0.width, height: r0.height });
     const l = Math.max(r.left, b.left), t = Math.max(r.top, b.top), rr = Math.min(r.right, b.right), bb = Math.min(r.bottom, b.bottom);
     if (rr - l < 0.5 || bb - t < 0.5) return;
     let o = 1; for (let e = el; e && e.nodeType === 1; e = e.parentElement) { const c = getComputedStyle(e); if (c.visibility === 'hidden' || c.display === 'none') return; o *= parseFloat(c.opacity); }
@@ -50,7 +61,7 @@ const under = (allow) => {
     if (el === tag || /^(SCRIPT|STYLE)$/.test(el.tagName)) return;
     if (/^(IMG|CANVAS|INPUT|SELECT|TEXTAREA|IFRAME)$/.test(el.tagName) || el.tagName === 'svg') add(el.getBoundingClientRect(), el, true);
     else if (el.tagName === 'BUTTON' || el.onclick || el.getAttribute('role') === 'button') add(el.getBoundingClientRect(), el, false);
-    el.childNodes.forEach(n => { if (n.nodeType === 3 && n.textContent.trim()) { const g = document.createRange(); g.selectNodeContents(n); [...g.getClientRects()].forEach(r => add(r, el, true)); } });
+    el.childNodes.forEach(n => { if (n.nodeType === 3 && n.textContent.trim()) { const g = document.createRange(); g.selectNodeContents(n); [...g.getClientRects()].forEach(r => add(r, el, true, true)); } });
   });
   css.remove();
   return { hits: [...new Set(hits)], n: document.querySelectorAll('#qc-dev-badge').length, old: !!document.querySelector('#qc-dev-frame,#qc-dev-tab'), text: tag.textContent, pe: getComputedStyle(tag).pointerEvents, at: [Math.round(b.top), Math.round(innerWidth - b.right), Math.round(b.width), Math.round(b.height)] };

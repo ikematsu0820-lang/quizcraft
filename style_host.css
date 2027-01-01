@@ -391,8 +391,8 @@ select option {
     max-height: none;
     overflow: visible;
 }
-/* 削除のあとの「元に戻す」の帯（.sv-undo）が出ている間だけ、一番下の行が隠れない余白 */
-body:has(> #sv-undo:not(.hidden)) #saved-items-view > .view-body { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+/* 削除のあとの「元に戻す」の帯（.sv-undo）で、一番下の行が隠れない余白（帯が消えても開き直すまで残す host_core.js） */
+:is(body:has(> #sv-undo:not(.hidden)) #saved-items-view, #saved-items-view.sv-tail) > .view-body { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
 
 /* Scrollbar Styling */
 .scroll-list::-webkit-scrollbar {
@@ -3399,9 +3399,12 @@ input:checked+.pro-slider:before {
 /* Ensure views have space for the flow-nav
    司会者の画面は除く — 下の余白の上で進行のボタンの帯が止まり、帯の下に黒い帯が残っていた（2026-12-19 試した人）
    一覧の5つの画面（.view-fixed）も除く — 中身が収まるのに、この余白の分だけ画面が動いてかくついていた（2026-12-31 持ち主の録画）
-   PCの作る画面（cp-on）も除く — 3列が画面の高さぴったりなので、この余白の分だけ下にずれて黒い余白が出ていた（F7・F14） */
+   PCの作る画面（cp-on）も除く — 3列が画面の高さぴったりなので、この余白の分だけ下にずれて黒い余白が出ていた（F7・F14）
+   スマホの問題一覧（cs-on）・ログイン・解答者は --view-foot を小さく — 1問しかなくても一覧が上へ動いて隠れ、小さいスマホの手書きは「送信」が下に切れた（2027-01-01 持ち主 はい） */
+body.cs-on #creator-view, .landing-view { --view-foot: 0px; }
+#player-game-view { --view-foot: calc(16px + env(safe-area-inset-bottom, 0px)); }
 .view:not(#host-control-view, .view-fixed):not(#creator-view.cp-on) {
-    padding-bottom: var(--view-foot, 110px) !important; /* 下の余白がいらない場面は --view-foot で（横向きの1対多 style_player.css） */
+    padding-bottom: var(--view-foot, 110px) !important; /* 下の余白がいらない場面は --view-foot で（下と、横向きの1対多 style_player.css） */
 }
 /* モニターには下の余白を付けない（16:9の舞台が上に寄り、16:10の画面で下にだけ黒い帯が出ていた 2026-12-28 持ち主） */
 #viewer-main-view.view:not(#host-control-view):not(#creator-view.cp-on) { padding-bottom: 0 !important; }
@@ -5360,7 +5363,7 @@ body:not(:has(#player-game-view:not(.hidden))) #toast-container .toast-msg { bor
 :is(.dash-list-item, .dash-folder) .item-del { position: absolute; top: 0; right: 0; bottom: 0; width: 0; padding: 0; overflow: hidden; border: none; background: #dc2626; color: #fff; font-family: inherit; font-size: var(--fs-sm); font-weight: 500; white-space: nowrap; cursor: pointer; }
 .sv-undo { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 3000; display: flex; align-items: center; gap: 10px; max-width: 560px; margin: 0 auto; padding: 8px 8px 8px 14px; border-radius: 10px; background: #26262d; color: #e5e5e8; font-size: var(--fs-sm); }
 .sv-undo.hidden { display: none; }
-body:has(#creator-view.cm-on.cm-edit:not(.hidden)) > .sv-undo { bottom: calc(80px + env(safe-area-inset-bottom, 0px)); } /* 書く画面の下の保存の帯に重ねない */
+body:has(:is(#creator-view.cm-on.cm-edit, #saved-items-view):not(.hidden)) > .sv-undo { bottom: calc(80px + env(safe-area-inset-bottom, 0px)); } /* 書く画面の下の保存の帯・保存したセットの下の帯に重ねない */
 .sv-undo span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sv-undo button { min-height: 40px; padding: 0 12px; border: none; background: none; color: #c9a24a; font-family: inherit; font-size: var(--fs-sm); font-weight: 500; cursor: pointer; }
 
@@ -5771,14 +5774,12 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
 
 /* 保存したセットのフォルダ（host_core.js runFilter・_folderHead）— 一番上にフォルダの行、押すと中に入る */
 #saved-items-view .dash-sec { padding: 16px 4px 6px; color: #8b8b95; font-size: var(--fs-sm); }
-#saved-items-view .dash-folder { display: flex; flex: none; box-sizing: border-box; width: 100%; padding: 14px 4px; border-bottom: 1px solid #1f1f25; border-radius: var(--r-ctl, 8px); cursor: pointer; }
+#saved-items-view .dash-folder { display: flex; flex: none; box-sizing: border-box; width: 100%; padding: 14px 4px; border-bottom: 1px solid #1f1f25; cursor: pointer; }
 #saved-items-view .dash-folder .item-slide { gap: 12px; padding: 0; background: none; border: none; color: #fff; font: inherit; font-size: var(--fs-md); text-align: left; cursor: pointer; }
 #saved-items-view .dash-folder:active { background: #16161a; }
-#saved-items-view .dash-folder svg:first-child { flex: 0 0 auto; color: #c9a24a; }
+#saved-items-view .dash-folder .item-slide > svg:first-child { flex: 0 0 auto; color: #c9a24a; }
 #saved-items-view .dash-folder .df-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #saved-items-view .dash-folder small { color: #8b8b95; font-size: var(--fs-sm); }
-#dash-folder-bar { display: flex; gap: 16px; padding: 4px 4px 8px; }
-#dash-folder-bar button { padding: 6px 0; background: none; border: none; color: var(--qc-text); font: inherit; font-size: var(--fs-sm); cursor: pointer; }
 
 /* スマホの入力画面: 行の 画像・× は「…」1つにまとめる（item_image.js moreButton）。画像があれば縮小画像だけ残し、押すと同じメニュー */
 #creator-view.cm-on.cm-edit :is(.choice-row, .sort-row, .multi-row, .assoc-row) :is(.cimg-btn:not(.has), .cimg-x, .btn-remove-choice, .btn-remove-sort, .btn-remove-multi, .btn-remove-assoc) { display: none; }
@@ -5805,12 +5806,6 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
 #saved-items-view .item-bad { color: #f0a0a0; }
 #saved-items-view .dash-folder .item-bad { font-size: var(--fs-sm); }
 /* 一覧の一番上の「問題を作る」— フォルダの行と同じ形（host_core.js runFilter） */
-#dash-new-set { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 4px; background: none; border: none; border-bottom: 1px solid var(--qc-s2); color: var(--qc-text); font: inherit; font-size: var(--fs-md); text-align: left; cursor: pointer; }
-#dash-new-set:active { background: var(--qc-s1); }
-#dash-new-set[hidden] { display: none; }
-#dash-new-set svg:first-child { flex: 0 0 auto; color: var(--qc-accent); }
-#dash-new-set .df-name { flex: 1; min-width: 0; }
-#dash-folder-bar[hidden] { display: none; }
 .dash-pick .dp-list { max-height: 50vh; overflow: auto; margin: 4px -4px 0; }
 .dash-pick .dp-row { position: relative; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 4px; border-bottom: 1px solid #1f1f25; cursor: pointer; }
 :is(.dash-pick .dp-row, .sm-q) input { position: absolute; width: 1px; height: 1px; min-height: 0; margin: 0; padding: 0; opacity: 0; pointer-events: none; }
@@ -5818,8 +5813,6 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
 .dash-pick .dp-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #e5e5e8; }
 .dash-pick .dp-row small { flex: 0 0 auto; color: #8b8b95; font-size: var(--fs-sm); }
 .dash-pick .qd-btn:disabled { opacity: 0.4; cursor: default; }
-#dash-new-folder { margin-left: auto; padding: 8px 0 8px 8px; background: none; border: none; color: #c9a24a; font: inherit; font-size: var(--fs-sm); white-space: nowrap; cursor: pointer; }
-#dash-new-folder[hidden] { display: none; }
 #saved-items-view .dash-gap { height: 20px; }
 
 /* ---------- スタート画面（参加が主、作る人のログインは下に控えめに） ---------- */
@@ -5860,13 +5853,6 @@ body:has(#creator-view:not(.hidden)) #toast-container { top: auto; bottom: calc(
 #host-login-view .qs-mon { display: block; margin: 28px auto 0; padding: 12px; color: #a1a1aa; font-size: var(--fs-sm); text-align: center; text-decoration: none; }
 @media (min-width: 768px) { #host-login-view .qs-mon { display: none; } }
 #host-login-view .qc-login-msg { margin: 0; }
-/* 保存したセット: 並び順（一覧の上の右端） */
-#dash-sort { display: flex; justify-content: flex-end; padding: 0 4px 4px; }
-#dash-sort[hidden] { display: none; }
-#dash-sort { align-items: center; gap: 14px; }
-#dash-sort button { display: inline-flex; align-items: center; gap: 6px; padding: 6px 0 6px 8px; background: none; border: none; color: #8b8b95; font: inherit; font-size: var(--fs-sm); cursor: pointer; }
-#dash-sort b { color: #c9a24a; font-weight: 400; }
-#dash-sort svg { transform: rotate(90deg); color: #c9a24a; }
 
 /* 問題文の欄: 高さの上限はここで（インラインだとPCで変えられなかった）。
    PCは上限なしで全文を見せる（3行で切れて、続きが見えなかった 2026-12-20 持ち主）。スクロールの線は出さない */

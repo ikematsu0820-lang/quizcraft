@@ -40,7 +40,7 @@ const CASES = {
       });
       if (!did) {
         const pf = p.frames().find(f => /autoName/.test(f.url()));
-        const picked = pf ? await pf.evaluate(() => { const c = [...document.querySelectorAll('#player-numgame [data-ng-idx], #player-numgame button')].find(x => !x.disabled && x.offsetParent); if (c) { c.click(); return true; } const pc = [...document.querySelectorAll('#player-panelboard .pbp-panel')].find(x => x.offsetParent && !x.disabled && !x.classList.contains('sel')); if (pc) { pc.click(); return 'panel'; } return false; }).catch(() => false) : false;
+        const picked = pf ? await pf.evaluate(() => { const c = [...document.querySelectorAll('#player-numgame [data-ng-idx], #player-numgame button')].find(x => !x.disabled && x.offsetParent); if (c) { c.click(); return true; } const pc = [...document.querySelectorAll('#player-panelboard button.pbp-panel')].find(x => x.offsetParent && !x.disabled && !x.classList.contains('sel')); if (pc) { pc.click(); return 'panel'; } return false; }).catch(() => false) : false;
         if (picked === 'panel') await p.evaluate(() => { window.__lastPick = 'panel'; });
         if (!picked) await p.evaluate(() => document.querySelectorAll('#trial-ov .tr-b')[0]?.click());
       }

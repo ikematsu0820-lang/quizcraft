@@ -138,6 +138,8 @@ const SAY = ['トヨタ', 'ソニー', 'ホンダ', '日立', 'ユニクロ', '�
     await tab('host');
     await h.evaluate(() => App.Studio.pbJudge(true)); await h.waitForTimeout(1200);
     await shot('host', 3); await shot('viewer', 3); await shot('player', 3);
+    // 解答者: 取ったマスは色だけ、押すと答え、押しても選択は送らない（2027-01-01 持ち主）
+    out.push(`ポーカー正解後: 解答者 ${await f.evaluate(() => { const c = () => document.querySelector('#player-panelboard [data-i="4"]'), t = () => (document.querySelector('.pbs-tip b') || {}).textContent || 'なし'; const a = `字=${c().textContent.trim() || 'なし'}`; c().click(); const off = t(); c().click(); return `${a} 閉じる=${off} 押す=${t()}`; })} 選択=${await h.evaluate(() => App.Studio._pb.sel)}`);
     out.push(`ポーカー正解後: モニター ${await mon().evaluate(() => (document.querySelectorAll('.pbv-panel')[4] || {}).innerText.replace(/\s+/g, ' '))}`);
   });
   const sayPanels = SAY.slice(0, 9).map(a => ({ label: '', answer: a, pts: '' }));

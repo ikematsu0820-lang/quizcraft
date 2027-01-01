@@ -73,7 +73,8 @@ const bad = []; const lines = [];
       const span = (fr, key) => { const v = fr.map(f => f[key]); return +(Math.max(...v) - Math.min(...v)).toFixed(1); };
       const up = await move(h * 0.8, -h * 0.5); const down = await move(h * 0.45, h * 0.5); const onHead = await move(m0.h + 26, h * 0.4);
       // 一番下まで
-      let last = null; for (let i = 0; i < 40; i++) { await drag(h * 0.85, -h * 0.7); await p.waitForTimeout(mob ? 40 : 10); const l = await p.evaluate((id) => window.__look(id), id); if (last && l.c === last.c) { if (i > 2) break; } last = l; }
+      const from = Math.min(h * 0.85, await p.evaluate((id) => document.querySelector(`#${id} > .view-body`).getBoundingClientRect().bottom - 8, id)); // 下に帯のある画面は、その上から引く
+      let last = null; for (let i = 0; i < 40; i++) { await drag(from, -h * 0.7); await p.waitForTimeout(mob ? 40 : 10); const l = await p.evaluate((id) => window.__look(id), id); if (last && l.c === last.c) { if (i > 2) break; } last = l; }
       await p.waitForTimeout(500); const end = await p.evaluate((id) => window.__look(id), id);
       if (OUT) await p.screenshot({ path: `${OUT}/${k}-${w}${many ? '-many' : ''}-2.png` });
       const fits = m0.low + (process.env.PRE ? 0 : 20) <= h; const head = Math.max(span(up, 'h'), span(down, 'h'), span(onHead, 'h'), Math.abs(end.h - m0.h)); const cont = Math.max(span(up, 'c'), Math.abs(end.c - m0.c)); const win = Math.max(span(up, 'win'), span(down, 'win'), span(onHead, 'win'), end.win);
@@ -98,7 +99,7 @@ const bad = []; const lines = [];
       if (OUT) await p.screenshot({ path: `${OUT}/saved-${w}-many-mid.png` });
       if (w < 768) {
         const lv = await p.evaluate(async () => { window.App.Dashboard.enter(); const v = document.getElementById('saved-items-view'); const o = []; for (let i = 0; i < 6; i++) { await new Promise(r => requestAnimationFrame(r)); if (v.classList.contains('qc-leave')) o.push([v.querySelector('.view-body').scrollTop, v.querySelector('.view-header').getBoundingClientRect().top, getComputedStyle(v).display]); } return o; });
-        if (!lv.length || lv.some(x => x[0] !== y0 || x[1] !== 15 || x[2] !== 'flex')) bad.push(`${w}x${h} 離れる動き: ${JSON.stringify(lv.slice(0, 3))}`);
+        if (!lv.length || lv.some(x => x[0] !== y0 || x[1] !== 4 || x[2] !== 'flex')) bad.push(`${w}x${h} 離れる動き: ${JSON.stringify(lv.slice(0, 3))}`);
         await p.waitForTimeout(500); await p.evaluate(VIEWS.saved[1]); await p.waitForTimeout(700);
         const re = await top(); if (re !== 0) bad.push(`${w}x${h} 開き直し: 一番上でない ${re}`);
       }
@@ -114,7 +115,7 @@ const bad = []; const lines = [];
       }
       if (mob) {
         await p.evaluate(VIEWS.saved[1]); await p.waitForTimeout(700); await p.evaluate(() => { document.querySelector('#saved-items-view > .view-body').scrollTop = 400; });
-        await p.tap('#dash-new-folder'); await p.waitForTimeout(800); const n = await top(); if (n !== 400) bad.push(`${w}x${h} フォルダを作る で動く 400→${n}`);
+        await p.tap('#sv-bar .sv-more'); await p.waitForTimeout(800); const n = await top(); if (n !== 400) bad.push(`${w}x${h} 「…」で動く 400→${n}`);
         await p.keyboard.press('Escape'); await p.waitForTimeout(400);
       }
       await p.evaluate(VIEWS.saved[1]); await p.waitForTimeout(700);

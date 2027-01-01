@@ -219,7 +219,7 @@ body.cs-on #creator-view { background: var(--cs-bg) !important; padding: 0 !impo
     font-family: var(--cs-disp); font-size: var(--fs-lg); font-weight: 400; padding: 0 4px; height: 44px;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.cs-hbtn { height: 44px; padding: 0 12px; background: none; border: none; color: var(--cs-sub); font: 500 0.92rem var(--cs-body); }
+:is(.cs-hbtn, #saved-items-view .sp-pick) { height: 44px; padding: 0 12px; background: none; border: none; color: var(--cs-sub); font: 500 0.92rem var(--cs-body); }
 .cs-hbtn.cs-save { color: var(--cs-gold); font-weight: 400; }
 .cs-sub {
     position: sticky; top: 56px; z-index: 5; display: flex; align-items: center; gap: 2px;
@@ -488,11 +488,14 @@ body.cs-on #cs-screen .cs-undo {
     -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 18l-6-6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 18l-6-6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
 }
+@media (hover: hover) {
 :is(#host-main-menu-view, #select-type-view, #saved-items-view, #public-sets-view, #sound-library-view, #creator-view, #host-control-view) .header-back-btn:not(.btn-logout):hover,
 :is(#cs-screen, #cm-edit-head) .qc-back:hover, #ps-overlay .ps-back:hover, #creator-view:not(.cm-on) #creator-back-btn.header-back-btn:hover {
     color: var(--qc-text) !important;
     background: var(--qc-hover) !important;
 }
+}
+
 /* 台本の形の戻るも同じ形に（‹ と行き先の名前） */
 #cs-screen .cs-back {
     width: auto !important;
@@ -709,13 +712,18 @@ body.cs-kb #cs-screen .cs-paste { display: none; }
 
 
 }
-/* ---------- 画面の切り替えの動き（スマホ） ---------- */
-html.qc-anim, html.qc-anim body { overflow-x: hidden !important; }
+/* ---------- 画面の切り替えの動き（スマホ） ----------
+ *   横に動く画面の中の position: fixed は、画面でなく動く物を基準にする。動かす時は必ず qc_shell.js の ViewMove を通す（下の帯などが沈まない） */
+/* 画面の外に出ている分へ、欄に入った時などにページごと横へ送られないように（hidden だと送れてしまい、動きが途中で飛んでいた）。縦の張り付き（見出し）も効いたまま */
+html.qc-anim body { overflow: clip visible !important; }
 .view.hidden.qc-leave {
-    display: var(--view-d, block) !important; position: fixed !important; top: var(--qc-leave-top, 0px); left: 0; right: 0;
+    display: var(--view-d, block) !important; position: fixed !important; top: 0; left: 0; right: 0;
     margin: 0 auto !important; pointer-events: none; will-change: transform;
 }
 .view.qc-enter { will-change: transform; }
+/* 動いている間の画面の箱（qc_shell.js の ViewMove）: 箱は端末の画面とぴったり同じ、中身は動かす前と同じ場所。--mv-from は、指で動かした所から続けて抜ける時の始まり */
+.mv-hold::before { content: ''; display: block; flex: none; margin-top: calc(-1 * var(--mv-y, 0px)); }
+.mv-hold > * { flex-shrink: 0; }
 .view.qc-enter:not(.view-fixed) { position: relative; }
 /* 奥へ: 新しい画面が右から上に重なって入る。前の画面は少し左へずれて暗く */
 .view.qc-enter.qc-fwd { z-index: 2; animation: qc-in-right 0.32s cubic-bezier(.2, .8, .2, 1) both; box-shadow: -12px 0 24px rgba(0, 0, 0, 0.35); background: var(--cs-bg, var(--qc-bg)) !important; }
@@ -725,7 +733,7 @@ html.qc-anim, html.qc-anim body { overflow-x: hidden !important; }
 .view.qc-enter.qc-back { z-index: 1; animation: qc-in-left 0.32s cubic-bezier(.2, .8, .2, 1) both; }
 @keyframes qc-in-right { from { transform: translateX(100%); } to { transform: none; } }
 @keyframes qc-out-left { from { transform: none; opacity: 1; } to { transform: translateX(-28%); opacity: 0.5; } }
-@keyframes qc-out-right { from { transform: none; } to { transform: translateX(100%); } }
+@keyframes qc-out-right { from { transform: translateX(var(--mv-from, 0px)); } to { transform: translateX(100%); } }
 @keyframes qc-in-left { from { transform: translateX(-28%); opacity: 0.5; } to { transform: none; opacity: 1; } }
 
 /* ---------- キーボードが出ている間は、下に固定した帯を隠す（一問一答以外の作成画面） ---------- */
@@ -840,13 +848,13 @@ html body :is(#creator-view, #cm-sheet, #cs-screen, #select-type-view, #host-mai
     :is(#host-main-menu-view, #select-type-view, #saved-items-view, #public-sets-view, #sound-library-view, #creator-view, #host-control-view, #ps-overlay, .qd-ov)
     :is(#creator-back-btn, #cp-pick, .cp-empty-add, .cp-tab, .creator-rules-subtab-btn, .design-subtab-btn,
         .ds-pick, .ds-seg button, .rp-pick, .rp-tile, .rp-step, #creator-options-extra summary, #creator-set-title, .seg-ctl button, .pb-del,
-        #dash-new-set, #dash-new-folder, #dash-sort button, #dash-folder-bar button, .dash-folder, .dash-list-item, .snd-tab, .snd-row-main,
-        .hc-btn, .hc-pts-who button, .hl-code, .hl-back, .hl-order, button.hl-row, .rc-edit button, .tos-shuffle, .tos-pick, #host-lobby .hl-seg button, .qd-btn.qd-li, .qd-pick .qd-plain, .qd-col .qd-cancel, .pbg-cell, .rle-undo, .rle-del):not(:disabled, .on, .cp-tab-on, [aria-checked="true"]):hover {
+        #saved-items-view .sp-pick, .dash-folder, .dash-list-item, .snd-tab, .snd-row-main,
+        .hc-btn, .hc-pts-who button, .hl-code, #studio-header-room-id, .hl-back, .hl-order, button.hl-row, .rc-edit button, .tos-shuffle, .tos-pick, #host-lobby .hl-seg button, .qd-btn.qd-li, .qd-pick .qd-plain, .qd-col .qd-cancel, .pbg-cell, .rle-undo, .rle-del):not(:disabled, .on, .cp-tab-on, [aria-checked="true"]):hover {
         background-color: var(--qc-hover); border-radius: var(--r-ctl, 8px); transition: background-color 0.12s, color 0.12s;
     }
     /*   灰色の文字は1段明るく（金の文字は金のまま） */
     :is(#select-type-view, #saved-items-view, #sound-library-view, #creator-view, #ps-overlay)
-    :is(#creator-back-btn, #cp-pick, .cp-tab, .creator-rules-subtab-btn, .design-subtab-btn, .ds-seg button, .rp-tile, .rp-step, .seg-ctl button, .snd-tab, #dash-sort button):not(:disabled, .on, .cp-tab-on, [aria-checked="true"]):hover { color: var(--qc-text); }
+    :is(#creator-back-btn, #cp-pick, .cp-tab, .creator-rules-subtab-btn, .design-subtab-btn, .ds-seg button, .rp-tile, .rp-step, .seg-ctl button, .snd-tab):not(:disabled, .on, .cp-tab-on, [aria-checked="true"]):hover { color: var(--qc-text); }
     :is(#creator-view, #host-control-view) :is(.creator-rules-subtab-btn, #creator-set-title, .pb-del, .cp-tab):not(.on, .cp-tab-on):hover { box-shadow: 0 0 0 4px var(--qc-hover); }
     /*   右の欄の見出し（テーマ〜演出）は、欄の形の指定（下の .ds-acc .ds-tabs）より強く */
     #creator-view.cp-on #cp-right :is(.ds-acc .ds-tabs .design-subtab-btn, .rp-sec-head):hover { background: var(--qc-hover); color: var(--qc-text); }
@@ -914,7 +922,7 @@ body.cs-kb #cs-screen .cs-newbar { display: none; }
 #creator-view.cm-slide-in { animation: cmSlideIn 0.3s cubic-bezier(.2, .8, .2, 1); }
 #creator-view.cm-slide-out { animation: cmSlideOut 0.3s cubic-bezier(.4, 0, .6, 1) forwards; }
 @keyframes cmSlideIn { from { transform: translateX(100%); } to { transform: none; } }
-@keyframes cmSlideOut { from { transform: none; } to { transform: translateX(100%); } }
+@keyframes cmSlideOut { from { transform: translateX(var(--mv-from, 0px)); } to { transform: translateX(100%); } }
 .cs-ghost-list .cs-epage { display: none; }
 .cm-head-no { display: none; flex: 1; font-family: var(--cs-disp, inherit); font-weight: 400; font-size: var(--fs-lg); color: var(--qc-accent, #c9a24a); }
 #creator-view:is(.cm-lt, .cm-hq) .cm-head-no { display: block; }
@@ -930,8 +938,6 @@ body.cs-kb #cs-screen .cs-newbar { display: none; }
 .cs-epage { background: var(--bg-main, #050505); }
 .cs-epage .cs-ehead { border-bottom: none; min-height: 59px; gap: 8px; padding-top: calc(env(safe-area-inset-top, 0px) + 15px); padding-left: 16px; }
 .cs-epage .cs-ebar { background: rgba(10, 12, 18, 0.96); border-top-color: #2a2f3a; }
-/* 一覧の最後の問題が、浮いている「ルール」「デザイン」の下に隠れないよう、その分だけ下を空ける */
-body:not(.cs-kb) #cs-screen .cs-cards:has(.cs-card) { padding-bottom: 128px; }
 
 /* 下からのパネルの上の行: 地と同じ色、「閉じる」は文字だけ（ほかの画面の戻ると同じ軽さ） */
 #cm-sheet .cm-sheet-head { background: var(--qc-s1); }
@@ -976,22 +982,6 @@ html:has(body.cs-on), body.cs-on { overscroll-behavior-y: none; }
 #cm-list-bar.cs-newbar { z-index: 900; }
 #cm-list-bar .hidden { display: none; }
 
-/* スマホの入力画面: キーボードの真上に出る書く欄（creator_mobile.js App.EditDock）— 2026-12-11 */
-#edit-dock { position: fixed; left: 0; right: 0; top: 0; z-index: 9000; box-sizing: border-box; padding: 8px 12px 10px; background: #16161a; border-top: 1px solid #2c2c33; box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.5); }
-#edit-dock.hidden { display: none; }
-#edit-dock.ed-wait { opacity: 0; }
-#edit-dock.ed-rise { transition: transform 0.38s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s ease-out; }
-@media (prefers-reduced-motion: reduce) { #edit-dock.ed-rise { transition: none; } }
-#edit-dock .ed-lbl { margin: 0 2px 6px; color: var(--qc-accent, #c9a24a); font-size: var(--fs-sm); }
-#edit-dock .ed-row { display: flex; align-items: center; gap: 8px; }
-#edit-dock .ed-in { flex: 1; min-width: 0; height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid #3a3a42; border-radius: 10px; background: #09090b; color: #fff; font-family: inherit; font-size: var(--fs-md); outline: none; }
-#edit-dock .ed-in:focus { border-color: var(--qc-accent, #c9a24a); background: #09090b; box-shadow: none; }
-#edit-dock button { flex: none; height: 44px; padding: 0 12px; border: none; border-radius: 10px; font-family: inherit; font-size: var(--fs-sm); cursor: pointer; }
-#edit-dock .ed-next { background: #26262d; color: #e5e5e8; }
-#edit-dock .ed-done { background: var(--qc-accent, #c9a24a); color: #111; }
-#edit-dock button.hidden { display: none; }
-/* 書いている欄に印（どの欄を書いているか分かるように） */
-#creator-view.cm-on.cm-edit .ed-editing :is(textarea, input[type="text"]) { box-shadow: 0 0 0 1px var(--qc-accent, #c9a24a); }
 
 /* =========================================================
  * PCの作る画面（2026-12-13 持ち主の案）— スマホは触らない
@@ -1286,9 +1276,11 @@ body.cs-popping { overflow: hidden; }
 #cs-screen .cs-pickbtn.hidden { display: none; }
 #cs-screen.cs-picking .cs-newbar > :not(.cs-send):not(.cs-pickdel) { display: none; }
 #cs-screen.cs-picking .cs-send { display: block; }
-#cs-screen.cs-picking.cs-pick0 .cs-newbar { display: none; }
+#cs-screen.cs-picking.cs-pick0 .cs-newbar > * { visibility: hidden; } /* 0問の時も帯は残す（一覧の高さが変わらない） */
 #cs-screen.cs-picking .cs-del { display: none; }
-#cs-screen.cs-picking .cs-card-in { grid-template-columns: 3.6em minmax(0, 1fr) 24px; align-items: start; }
+/* 丸は番号の下（右に置くと問題文の幅が減って3行に折れ、行の高さが変わった） */
+#cs-screen.cs-picking .cs-card-in .ss-dot { position: absolute; left: 16px; top: 54px; margin: 0; }
+#cs-screen.cs-picking .cs-newbar > :is(.cs-send, .cs-pickdel) { flex: 1 1 0; justify-content: center; }
 .ss-dot { width: 22px; height: 22px; margin-top: 4px; border-radius: 50%; display: grid; place-items: center; background: var(--qc-dot); color: transparent; font-style: normal; flex: none; }
 .ss-dot svg { width: 14px; height: 14px; }
 /* 選んだ物（問題の一覧・保存したセット・他セットから追加・フォルダに入れるセット）: 丸は金に✓、行は薄い金の地。選ぶ一覧の見え方はここだけで決める（2026-12-31 持ち主） */
@@ -1305,7 +1297,9 @@ body.cs-popping { overflow: hidden; }
    送り先の 写す／移す は下に止めて、長い一覧でも見える。選んだ行は帯の上に来るよう余白を取る */
 #sm-overlay .sm-list { margin: 0 -10px; }
 #sm-overlay .sm-find { margin: 0; }
-#sm-overlay:has(.ss-foot:not(.hidden)) { scroll-padding-bottom: 150px; }
+#sm-overlay:has(.ss-foot:not(.hidden)) { scroll-padding-bottom: 126px; }
+/* 選ぶ前も帯の場所は取り、中身だけ隠す（選んだ時に一覧が上へずれない） */
+.ss-foot.sp-wait > * { visibility: hidden; }
 #sm-overlay .ss-foot { position: sticky; bottom: -24px; margin: 0 -10px; padding: 10px 10px max(10px, env(safe-area-inset-bottom)); background: var(--qc-bg); }
 .ss-foot { flex-wrap: wrap; }
 .ss-foot.hidden { display: none; }
@@ -1326,22 +1320,26 @@ body.cs-popping { overflow: hidden; }
 .cs-pickdel { display: none; }
 #cs-screen.cs-picking .cs-pickdel { display: inline-flex; color: var(--qc-text); }
 #cp-pickdel.hidden { display: none; }
-/* 保存したセットの一覧で何個か選ぶ（set_pick.js。2026-12-31 持ち主）: 行の左に丸、「並び順」の行の左に選んだ数・右に「やめる」、下に「フォルダに入れる」。
-   行の高さと位置は選ぶ前と同じ。使わない物は隠すだけで場所は空けたまま。下へ動かしても、数と「やめる」は見出しの下に残る */
-#dash-sort button[hidden] { display: none; }
-#dash-sort .sp-n { margin-right: auto; color: var(--qc-accent); font-size: var(--fs-md); }
-#dash-sort .sp-pick { justify-content: flex-end; min-width: 50px; color: var(--qc-text); }
-#saved-items-view.sp-on :is(#dash-new-folder, #dash-new-set, #dash-folder-bar) { visibility: hidden; }
-#saved-items-view.sp-on #dash-sort { position: sticky; top: -16px; z-index: 2; background: var(--bg-main); }
+/* 保存したセットの一覧で何個か選ぶ（set_pick.js。2026-12-31 持ち主）: 行の左に丸、題名の所に選んだ数、右上の「選択」が「やめる」に、下の帯が「フォルダに入れる」に（2027-01-01 持ち主）。
+   行の高さと位置は選ぶ前と同じ。0個の間も帯の場所は空けたまま */
 #saved-items-view.sp-on .dash-list-item .item-slide { gap: 14px; }
 #saved-items-view.sp-on .dash-list-item .item-chev { display: none; }
 #saved-items-view.sp-on .item-slide .ss-dot { margin-top: 0; }
 #saved-items-view .ss-dot.sp-no { visibility: hidden; }
-#sp-bar { flex: none; display: flex; gap: 8px; margin: 0 var(--view-pad); padding: 10px 0 max(12px, env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--qc-s2); }
-#sp-bar > * { flex: 1 1 0; min-width: 0; min-height: 48px; display: grid; place-items: center; border: none; border-radius: var(--r-ctl, 8px); background: var(--qc-s2); color: var(--qc-text); font: 500 var(--fs-md) var(--cs-body); cursor: pointer; }
-#sp-bar.sp-0 > * { visibility: hidden; }
+/* 見出しの右の「選択」— 高さ・余白・字はスマホの問題一覧の .cs-pickbtn（.cs-hbtn）と同じ1つの指定。右の端も同じ場所（画面の端から9px） */
+#saved-items-view .sp-pick { flex: none; margin-right: calc(9px - var(--qc-gutter) - 1px); color: var(--qc-text); font-weight: 400; }
+#saved-items-view .sp-pick[hidden], #sv-bar[hidden] { display: none; }
+#saved-items-view > .view-header h3 { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#saved-items-view .sp-n { color: var(--qc-accent); }
+#saved-items-view > .view-body { padding-top: 4px; }
+/* 下の帯 — 見た目はスマホの問題一覧の下の帯（.cs-newbar）と同じ。選ぶ前も後も同じ帯なので、高さも場所も動かない */
+#sv-bar { flex: none; display: flex; gap: 8px; padding: 10px calc(var(--view-pad) - 1px) calc(10px + env(safe-area-inset-bottom, 0px)); background: var(--qc-s1); border-top: 1px solid var(--qc-line); }
+#sv-bar > button { flex: 1 1 0; min-width: 0; height: 48px; display: flex; align-items: center; justify-content: center; gap: 8px; border: none; border-radius: var(--r-ctl, 8px); background: var(--qc-s2); color: var(--qc-text); font: 500 var(--fs-md) var(--cs-body); cursor: pointer; }
+#sv-bar > .sv-more { flex: 0 0 96px; }
+#sv-bar small { color: var(--qc-sub); font-size: var(--fs-sm); font-weight: 400; }
+#sv-bar.sp-0 > * { visibility: hidden; }
 @media (hover: hover) and (min-width: 768px) {
-    #sp-bar button:hover { filter: brightness(1.25); }
+    #sv-bar button:hover { filter: brightness(1.25); }
 }
 /* PCの元に戻すの帯: 一覧の下の端に重ねる（出ても一覧が縮まない。下からの位置は creator_desktop.js showUndo） */
 #creator-view.cp-on #cp-left { position: relative; }
@@ -1364,3 +1362,6 @@ body.cs-popping { overflow: hidden; }
 #creator-view .two-pick .fl-blue.on { background: #2f6fed; color: #fff; }
 #creator-view .two-pick .fl-red.on { background: #e5384f; color: #fff; }
 #creator-view.cm-on .two-pick button { min-height: 40px; }
+/* みんなのセットの検索: 光らせず、消す印は灰色（ブラウザの青い × を使わない） */
+#public-sets-view .pub-search:focus { box-shadow: none; }
+#public-sets-view .pub-search::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; width: 18px; height: 18px; background: var(--qc-sub); cursor: pointer; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E") center / contain no-repeat; }

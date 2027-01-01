@@ -123,9 +123,9 @@ window.App.Viewer = {
         }
     },
 
-    // 参加用QRコード（タイトル画面の右下）— 解答者がスマホで読み取ると、
+    // 参加用QRコード（参加の画面の右下）— 解答者がスマホで読み取ると、
     // ルームIDが入った参加画面（player.js の ?room=）が開く
-    joinQrHtml: function () {
+    joinQrHtml: function (side) {
         if (typeof qrcode === 'undefined' || !this.roomId) return '';
         const url = `${window.location.origin}${window.location.pathname}?room=${this.roomId}`;
         let svg = '';
@@ -136,7 +136,7 @@ window.App.Viewer = {
             svg = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
         } catch (e) { return ''; }
         return `
-            <div style="position:absolute; right:3vh; bottom:3vh; display:flex; flex-direction:column; align-items:center; gap:1vh;
+            <div style="position:absolute; ${side}:3vh; bottom:3vh; display:flex; flex-direction:column; align-items:center; gap:1vh;
                 background:#fff; padding:1.5vh; border-radius:1.5vh; box-shadow:0 0 30px rgba(0,0,0,0.5);">
                 <div style="width:22vh; height:22vh;">${svg.replace('<svg ', '<svg style="width:100%;height:100%;display:block;" ')}</div>
                 <div style="font-size:2vh; font-weight:900; color:#111; white-space:nowrap;">スマホで参加</div>
@@ -393,7 +393,7 @@ window.App.Viewer = {
         let name = null;
         if (st.judgeCue && st.judgeCue.at && (!prev.judgeCue || prev.judgeCue.at !== st.judgeCue.at)) name = st.judgeCue.ok ? 'seCorrect' : 'seWrong';
         else if (mode === 'buzz' && st.currentAnswerer && st.currentAnswerer !== prev.currentAnswerer) name = 'seBuzz';
-        else if (mode === 'normal' && st.step === 'reveal_correct' && prev.step !== 'reveal_correct') name = 'seCorrect';
+        else if (mode === 'normal' && st.step === 'reveal_correct' && prev.step !== 'reveal_correct' && !(st.takenChoices && window.App.RuleEngine.grabOn(this.config, (this.questions || [])[st.qIndex]))) name = 'seCorrect'; // 早い者勝ちは、取った時に鳴っている
         else if (st.step === 'final_ranking' && typeof st.finalTop === 'number' && st.finalTop) {
             const rev = st.finalReveal || 0;
             const prevRev = prev.step === 'final_ranking' ? (prev.finalReveal || 0) : -1;
@@ -570,11 +570,13 @@ window.App.Viewer = {
         let chip = document.getElementById('viewer-answerer-chip');
         // 順番・指名（リレーも）でも、今だれの番かを大きく（右下の小さな時計だけだった — テスター70・95）
         const live = ['buzz', 'turn', 'nominate'].includes(mode) && name && ['question', 'answering', 'reveal_q', 'closed'].includes(st.step);
-        if (!live) { chip?.remove(); stage.classList.remove('vc-chip'); return; }
-        const esc = (v) => String(v).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
         // 多答・カードは盤が画面いっぱいなので、名前の帯は出さず右下の札だけ（前は帯が盤の最後の行に重なった 2026-12-28 持ち主）
-        const bq = (this.questions || [])[st.qIndex] || {};
+        //   札の分の下の余白は、解答権のあるセットでは札が無い間も空けておく（出るたびに盤が縮んでいた 2027-01-01 持ち主 はい。高さは style_viewer.css の --vchip-h）
+        const bq = (this.questions || [])[st && st.qIndex] || {};
         const board = /^(multi|ranking)/.test(bq.type || '') || (bq.type === 'choice' && (bq.mode === 'dobon' || bq.mode === 'multi' || bq.multi || mode === 'dobon'));
+        stage.classList.toggle('vc-chip', board && !bq.panel && !(st && st.pb) && ['buzz', 'turn', 'nominate'].includes(mode)); // パネルは札を出さないので、マスいっぱいのまま
+        if (!live) { chip?.remove(); return; }
+        const esc = (v) => String(v).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
         if (board) stage.querySelectorAll('.vw-buzz').forEach(e => e.remove());
         else if (!prev || prev.currentAnswerer !== st.currentAnswerer) {
             stage.querySelectorAll('.vw-buzz').forEach(e => e.remove());
@@ -593,10 +595,7 @@ window.App.Viewer = {
         chip.classList.toggle('vw-chip-big', /^free/.test(q.type || ''));
         const cc = this.playerColor(st.currentAnswerer, name);
         if (cc) chip.style.setProperty('--pc', cc); else chip.style.removeProperty('--pc');
-        chip.innerHTML = `<span>解答中</span><b>${esc(name)}</b>`;
-        // 多答・カードの盤は、札の高さの分だけ下を空ける（前は右下の札が盤の最後の行の枠に重なった 2026-12-29 朝）
-        stage.classList.toggle('vc-chip', board);
-        if (board) stage.style.setProperty('--vchip-h', `${chip.offsetHeight}px`);
+        chip.innerHTML = `<span>解答中</span><i></i><b>${esc(name)}</b>`;
     },
 
     // 連想のヒント自動: 次のヒントまでの残り（host_studio.js _hintAuto が status.hintNextAt を書く — テスター79）
@@ -668,7 +667,7 @@ window.App.Viewer = {
         const RE = window.App.RuleEngine;
         const kind = window.App.Flow && RE ? RE.flowKind(this.config || {}, q) : null;
         if (!kind) return false;
-        window.App.Flow.mountMonitor(mainText, q, st, kind, () => Date.now() + (this._serverOffset || 0));
+        window.App.Flow.mountMonitor(mainText, q, st, kind, () => Date.now() + (this._serverOffset || 0), this.config || {});
         return true;
     },
 
@@ -767,9 +766,12 @@ window.App.Viewer = {
 
             // セットを切り替えている間は、前のセットの題名・色を出さない（前は3〜5秒、前のセット名が残った 2026-12-25 朝）
             const firstQ = st.switching ? {} : (this.questions[0] || {});
-            if (firstQ.isTitleHidden) {
+            // 参加の画面（QR・部屋コード・参加者）は、部屋を開けた時だけ。司会者が進めた後と2つ目からのセットは準備画面（題名と「まもなく始まります」）
+            //   どちらかは status.ready だけで決まる（host_studio.js _ready）。2つは同じ部品で、違うのは下の join だけ（2027-01-01 持ち主）
+            const join = !st.ready;
+            if (!join && firstQ.isTitleHidden) {
                 mainText.innerHTML = '';
-            } else if (firstQ.prodDesign && (firstQ.prodDesign.titleText || firstQ.prodDesign.titleBgColor || firstQ.isTitleHidden === false)) {
+            } else if (!join && firstQ.prodDesign && (firstQ.prodDesign.titleText || firstQ.prodDesign.titleBgColor || firstQ.isTitleHidden === false)) {
                 this.renderProduction(viewContainer, mainText, 'title', firstQ, st);
             } else {
                 // タイトル画面の文言・色・サイズ・背景（問題作成のプレビュー
@@ -793,17 +795,22 @@ window.App.Viewer = {
                 const boardBg = faint(td.qBgColor) ? 'rgba(0,0,0,0.35)' : td.qBgColor;
                 const titleColor = td.titleColor || td.qTextColor || '#ffffff';
                 const lineColor = td.qBorderColor && !faint(td.qBorderColor) ? td.qBorderColor : accent;
-                const subColor = td.cTextColor && !faint(td.cTextColor) ? td.cTextColor : '#e5e5e8';
+                // 舞台の地に直に書く字（部屋コード・まもなく始まります・名前）は、地と見分けがつく色に（選択肢の字の色のままだと、明るいテーマで白地に白だった）
+                const CS = window.App.ChoiceSkin, day = !!CS && CS.isLight(tbg) && !(td.titleUseBgImage && td.bgImage);
+                const sub0 = td.cTextColor && !faint(td.cTextColor) ? td.cTextColor : '#e5e5e8';
+                const subColor = CS && CS.isLight(sub0) === day ? (day ? '#1c2333' : '#e5e5e8') : sub0;
 
+                // 準備画面は題名が主役なので、短い題名は大きく（1行に収まる所まで。長い題名は参加の画面と同じ 11cqh で折り返す）
+                const wide = Math.max(1, ...String(title).split('\n').map(l => [...l].reduce((a, c) => a + (c.charCodeAt(0) < 256 ? 0.6 : 1), 0)));
+                const size = `${join ? 11 : Math.max(11, Math.min(15, Math.floor(1150 / wide) / 10))}cqh`;
                 mainText.innerHTML = `
-                    <div class="tt-wrap" style="display:flex; flex-direction:column; align-items:${tItems}; justify-content:${tJustify}; height:100%; width:100%; padding:6cqh 5cqw; box-sizing:border-box; gap:4cqh;">
-                        <div class="tt-board" style="--tt-line:${lineColor}; background:${boardBg}; color:${titleColor}; text-align:${tAlign};${st.titleOff ? ' display:none;' : ''}">
-                            <div class="tt-title" style="font-size:${td.titleFontSize || '11cqh'}; color:${titleColor}; background:transparent; border:none; padding:0; width:auto; white-space:pre-wrap;">${esc(title).replace(/[／/]/g, '\u2060$&')}</div>
+                    <div class="tt-wrap${day ? ' tt-day' : ''}" style="display:flex; flex-direction:column; align-items:${tItems}; justify-content:${tJustify}; height:100%; width:100%; padding:6cqh 5cqw; box-sizing:border-box; gap:4cqh;">
+                        <div class="tt-board" style="--tt-line:${lineColor}; background:${boardBg}; color:${titleColor}; text-align:${tAlign};${st.titleOff || firstQ.isTitleHidden ? ' display:none;' : ''}">
+                            <div class="tt-title" style="font-size:${td.titleFontSize || size}; color:${titleColor}; background:transparent; border:none; padding:0; width:auto; white-space:pre-wrap;">${esc(title).replace(/[／/]/g, '\u2060$&')}</div>
                         </div>
-                        <div class="tt-room" style="color:var(--tv-ink, ${subColor});"><span>部屋コード</span><b style="color:${accent};">${esc(this.roomId)}</b></div>
-                        <div class="tt-ready" style="color:var(--tv-ink, ${subColor});">まもなく始まります</div>
+                        ${join ? `<div class="tt-room" style="color:var(--tv-ink, ${subColor});"><span>部屋コード</span><b style="color:${accent};">${esc(this.roomId)}</b></div>
                         <div class="vw-lobby" style="color:var(--tv-ink, ${subColor});"></div>
-                        ${this.joinQrHtml()}
+                        ${this.joinQrHtml(tAlign === 'right' ? 'left' : 'right')}` : `<div class="tt-ready" style="color:var(--tv-ink, ${subColor});">まもなく始まります</div>`}
                     </div>
                     <style>@keyframes pulse { 0%{opacity:0.6;} 50%{opacity:1;} 100%{opacity:0.6;} }</style>
                 `;

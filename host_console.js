@@ -188,8 +188,8 @@ App.HostConsole = {
         const S = this.S();
         if (Date.now() - (this._keyAt || 0) < 400 || Date.now() - ((S && S._stepAt) || 0) < 400) return;
         this._keyAt = Date.now();
-        if (S) S._byHand = true; // 正解の2回押し（host_studio.js correctEarly）と〇✕の守り（judgeTap）は、キーでも同じ
-        try { el.click(); } finally { if (S) S._byHand = false; }
+        if (S) S._byHand = el; // 正解の確かめ（host_studio.js pressCorrect）と〇✕の守り（judgeTap）は、キーでも同じ
+        try { el.click(); } finally { if (S) S._byHand = null; }
     },
 
     // ---------------------------------------------------------
@@ -212,7 +212,10 @@ App.HostConsole = {
         const t = S._timer;
         const a = S._answerLocal;
         const has = !!(t || a);
-        box.classList.toggle('hidden', !has);
+        // パネルで答える時間を決めたセットは、番と番の間も時計の場所を空けておく（番が来るたびに盤が下がって、マスを押し間違えた 2027-01-01）
+        const seat = !has && !!S._pb && !S._pb.finished && Number((window.App.Data.currentConfig || {}).answerSec) > 0;
+        box.classList.toggle('hidden', !has && !seat);
+        box.classList.toggle('is-seat', seat);
         if (!has) return;
         const mainEl = box.querySelector('.hc-clock-main');
         mainEl.classList.toggle('hidden', !t);
@@ -251,7 +254,8 @@ App.HostConsole = {
         const view = document.getElementById('host-control-view');
         if (!S || !view || !S.correctEarly) return;
         const q = (window.App.Data.studioQuestions || [])[window.App.State.currentQIndex || 0] || {};
-        view.classList.toggle('hc-early-correct', S.correctEarly() && !/^assoc/.test(q.type || '') && document.getElementById('btn-phase-main')?.textContent === S._correctLabel(q));
+        view.classList.toggle('hc-early-correct', S.correctEarly() && !/^assoc/.test(q.type || '') && !!(document.getElementById('btn-phase-main')?.onclick || {}).opensCorrect);
+        S.checkAsk();
         const buzz = S.buzzWaits(q);
         const ph = document.querySelector('#studio-q-number-large .hc-phase');
         if (!ph) return;
@@ -449,7 +453,7 @@ App.HostConsole = {
         this._statusCb = (snap) => { this._status = snap.val(); this.updatePlace && this.updatePlace(); this.syncPts(); };
         window.db.ref(`rooms/${room}/status`).on('value', this._statusCb);
     },
-    STUDIO_KEYS: ['_survivalCounted', '_survivalOutQ', '_clearedCount', 'buzzWinner', 'turnIndex', 'turnAdvancedThisQ', '_qWinners', '_qTries', '_wbWinners', 'revealedMultiIndices', '_nominatedId', '_turnTried', '_pclock', '_correctShown', '_answersOpened', '_poolRemaining', 'soloState', '_deskSelected', '_pb', '_hist', '_noteShownQ'],
+    STUDIO_KEYS: ['_survivalCounted', '_survivalOutQ', '_clearedCount', 'buzzWinner', 'turnIndex', 'turnAdvancedThisQ', '_qWinners', '_qTries', '_grabTakes', '_wbWinners', 'revealedMultiIndices', '_nominatedId', '_turnTried', '_pclock', '_correctShown', '_answersOpened', '_poolRemaining', 'soloState', '_deskSelected', '_pb', '_hist', '_noteShownQ'],
     snapshot: function (label) {
         const S = this.S();
         if (!S || !this.room()) return;
@@ -526,6 +530,7 @@ App.HostConsole = {
                 if (S._timer && h.timerRemain !== null) {
                     S._timer.remainMs = h.timerRemain;
                     S._timer.startLocal = Date.now();
+                    if (window.App.Flow.Grab.won(S)) S._timer.running = false; // 早い者勝ちで取られた後 — 流れは止めたまま
                     S._writeTimer(); S._armTimer();
                 }
                 // 早押しの解答者・順番の人の時計を、控えた時点の人で始め直す

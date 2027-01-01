@@ -16,6 +16,9 @@ const QS = [{ type: 'free_oral', q: '一番高い山は？', correct: ['富士�
     const p = await host(b, W, H, { mode: 'normal' }, [{ type: 'choice', q: 'どっち', c: ['A', 'B'], correct: [0] }, { type: 'choice', q: 'どっち', c: ['A', 'B'], correct: [0] }]);
     await goStep(p, 2); await p.waitForTimeout(500);
     const a = await still(p); await p.screenshot({ path: `${OUT}/host-people-${W}-0.png` });
+    // PCの小さなモニターは、この部屋の問題を映している（参加者を開いても見えたまま）
+    const mon = async () => { const f = p.frames().find(x => /vcode=/.test(x.url())); return f ? f.evaluate(() => `${document.querySelector('.qd-ov') ? '窓「' + document.querySelector('.qd-ov').innerText.trim().slice(0, 14) + '」' : ''}${!document.getElementById('viewer-main-view').classList.contains('hidden') && /どっち/.test(document.getElementById('viewer-main-view').innerText) ? '' : '問題なし'}`) : 'なし'; };
+    if (W >= 1100) { let m = 'なし'; for (let i = 0; i < 20 && (m = await mon()); i++) await p.waitForTimeout(300); if (m) out.push(`NG ${W} 小さなモニター ${m}`); }
     await p.click('#console-participants-toggle'); await p.waitForTimeout(300);
     const c = await still(p); await p.screenshot({ path: `${OUT}/host-people-${W}-1.png` });
     const keys = ['参加者のボタン', '…'].concat(W >= 1100 ? ['問題', '進行ボタン'] : []);
