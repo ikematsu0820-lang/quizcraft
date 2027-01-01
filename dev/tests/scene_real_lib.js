@@ -222,7 +222,7 @@ exports.run = async (p, conf, qs, title, shot, max = 40, live = false) => {
   await p.waitForTimeout(1200); // 最後の場面の判定が書かれるまで（混んでいる時は遅い）
   // 途中で変わった状態も全部（1.2秒で次へ進む段も見落とさない）
   log.events = (await p.evaluate(() => { clearInterval(__sm.watch); return __sm.ev; })).map(x => JSON.parse(x));
-  if (live) log.seen = await p.evaluate(() => { clearInterval(__sm.look); return [...__sm.seen].filter(([, n]) => n >= 3).map(([k]) => k); });
+  if (live) log.seen = await p.evaluate(() => { clearInterval(__sm.look); return [...__sm.seen].filter(([, n]) => n >= 4).map(([k]) => k); });
   await p.evaluate(() => { document.getElementById('sm-real')?.remove(); delete window.__trialStore; });
   return log;
 };

@@ -38,11 +38,11 @@ const LIVE = {
   liveAnswerView: '答えている間の人数', speedReveal: '早い順の発表', timerStyle: '時計', timerWarnSec: '時計', timerWarnBlink: '時計', timerWarnEdge: '時計', bgmVol: '音', sfxVol: '音',
 };
 // 中身しだいで変わらないことがある物（形式の名前 → 設定）
-const TIGHT = { panel_many: ['cTextColor'], 'choice 画像の選択肢': ['rv-rvNoteSize'] }; // 多答の選択肢の字の色は、途中経過と最終結果の板の字。 画像に高さを使うので、短い解説は「中」も「大」も残りに収まる大きさになる
+const TIGHT = { 'choice 画像の選択肢': ['rv-rvNoteSize'], ...Object.fromEntries(['sort', 'rank_hb', 'slide_two'].map(k => [k, ['revealBgColor']])), panel_many: ['cTextColor'] }; // 正解の色・選択肢の字の色は、この形式では最終結果の1位の板・板の字だけに出る（design_live.js の LAST が見る）。画像に高さを使うので、短い解説は「中」も「大」も残りに収まる大きさになる
 // 出さない理由が「変わらない」ではない物（形式の札・名前 → そうか）
 const NOT = { arrange: () => true }; // 並びは、書く画面の縦×横で決める（item_grid.js）
 const PLAYER = ['playerTheme', 'playerImages'];
-const SCENES = ['title', 'question', 'answer', 'board', 'result', 'start', 'card', 'rest', 'end', 'place1', 'bridge', 'scores', 'note'];
+const SCENES = ['question', 'answer', 'board', 'result', 'start', 'card', 'rest', 'end', 'place1', 'bridge', 'scores', 'note', 'title'];
 
 // 形式のシートに出ている設定を全部（タブ・対象を1つずつ開いて）
 const shown = (p) => p.evaluate(async () => {
@@ -156,7 +156,7 @@ const draw = (p, a) => p.evaluate(async ([q0, conf0, theme, scene, mut, role, sl
       }
       if (!hit && !(TIGHT[name] || []).includes(k)) dead.push(k);
     }
-    // 反対も見る: 出していない設定は、どれを変えても、どの場面も変わらない（変わるなら、選べなくなっている）
+    // 反対も見る: 出していない設定は、どれを変えても絵が変わらない（変わるなら、選べなくなっている）。ほかの場面と解答者の画面は design_live.js
     const off = (await p.evaluate(() => { const K = App.DesignKeys, h = K.here(); return Object.keys(K.KEYS).filter(k => !K.on(k, h)); })).map(k => V['rv-' + k] ? 'rv-' + k : k).filter(k => V[k] && !(NOT[k] || (() => false))(card, name));
     const lost = [];
     const now = {}, once = async (sc, mut, role) => { if (sc !== 'question') await draw(p, [q, rule, theme, 'question', mut, role, 0, false, true]); return (await draw(p, [q, rule, theme, sc, mut, role, 1, false, true])).f; };
@@ -165,7 +165,7 @@ const draw = (p, a) => p.evaluate(async ([q0, conf0, theme, scene, mut, role, sl
       const ne = (a, b) => a.f !== b.f && a.s !== b.s, a = await still(sc, {}, role, false, true), b = await still(sc, mut, role, false, true);
       return ne(a, b) && ne(await still(sc, {}, role, false, true), b);
     };
-    for (const [sc, role] of ks.filter(x => SCENES.includes(x)).map(x => [x, '']).concat([['question', 'player'], ['answer', 'player']])) {
+    for (const [sc, role] of ks.filter(x => ['title', 'question', 'answer', 'note'].includes(x)).map(x => [x, ''])) {
       const rest = off.filter(k => !/^fx/.test(k) && !lost.some(x => x.startsWith(k + '（'))), all = (l) => Object.fromEntries(l.map(k => [k, V[k][0]]));
       const hunt = async (l) => { // まとめて変えて、絵が変わった時だけ半分ずつに分けて探す
         if (!l.length || !await differ(sc, all(l), role)) return;

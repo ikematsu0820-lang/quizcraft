@@ -40,7 +40,7 @@ App.DesignKeys = {
         const items = (c) => !c.ox && !c.two;
         return {
             // 問題文
-            qFontSize: askText, align: askText, qWritingMode: askText, layout: askText,
+            qFontSize: askText, align: askText, qWritingMode: askText, layout: ask,
             qVAlign: (c) => askText(c) && (c.side || (c.free && !c.allPhoto)), // 枠が文字より高い時だけ
             qSkin: ask, qNumBadge: (c) => ask(c) && App.ChoiceSkin.numOn({}, c.type, c.conf),
             qImgLayout: (c) => c.photo && askText(c),

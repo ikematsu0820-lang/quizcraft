@@ -13,6 +13,8 @@ const V = { // 変える値。ここに無い設定は見ない（並びは書�
 const RULE = ['judgeCue', 'revealStyle', 'revealSort', 'revealPause', 'rvCount', 'winnerShow', 'rvDist']; // ルールに持つ物
 // その形式では、もともと欄に出ない物（値だけ残ると変わる）
 const NONE = { sort: ['cSkin', 'cPalette'], assoc_group: ['cSkin', 'cPalette'], free: ['cSkin', 'cPalette'] };
+// 反対に、最終結果だけに出るので、止まった見本では見えない設定（出しているので、変わらないといけない）
+const LAST = { sort: ['revealBgColor'], panel_many: ['cTextColor'] };
 const CASES = [...Object.keys(L.FIX).map(k => [k, k, {}, {}]), ['panel 早押し', 'panel_quiz', { mode: 'buzz' }, {}], ['択一 早押し', 'choice', { mode: 'buzz' }, {}], ['一斉の手書き', 'free', { mode: 'normal' }, { type: 'free_written' }], ['写真だけ', 'slideshow', {}, { q: '', image: L.IMG }]].concat(process.env.ALL ? L.MORE.map(([n, k, c, q]) => [n, k, c || {}, q || {}]) : []); // ALL=1 … ルールの違う物も全部
 (async () => {
   const [at, of] = (process.env.SHARD || '1/1').split('/').map(Number), only = process.env.ONLY && process.env.ONLY.split(',');
@@ -38,14 +40,19 @@ const CASES = [...Object.keys(L.FIX).map(k => [k, k, {}, {}]), ['panel 早押し
     const gap = (a, c) => [...c].filter(x => !a.has(x)).concat([...a].filter(x => !c.has(x)));
     const base = [clean(await play([]))], diff = async (l) => { // 変えない部屋のどれとも違う物が、2回続けて出たら「変わる」
       const c = clean(await play(l)); let g = gap(base[0], c); if (!g.length) return g;
-      base.push(clean(await play([]))); const all = new Set(base.flatMap(s => [...s])), both = new Set([...base[0]].filter(x => base.every(s => s.has(x)))), c2 = clean(await play(l));
-      return [...c].filter(x => c2.has(x) && !all.has(x)).concat([...both].filter(x => !c.has(x) && !c2.has(x)));
+      const cs = [c]; // もう2回ずつ進めて、毎回出る違いだけにする（色や字の大きさが移る途中を拾うことがある）
+      for (let i = 0; i < 2 && g.length; i++) {
+        base.push(clean(await play([]))); cs.push(clean(await play(l)));
+        g = gap(base[0], c).filter(x => cs.every(s => s.has(x)) ? !base.some(s => s.has(x)) : !cs.some(s => s.has(x)) && base.every(s => s.has(x)));
+      }
+      return g;
     };
-    const g = await diff(keys), who = [];
+    const g = await diff(keys), who = [], hunt = async (l) => { if (l.length < 2) who.push(...l); else { const h = l.length >> 1, x = l.slice(0, h), y = l.slice(h); if ((await diff(x)).length) await hunt(x); if ((await diff(y)).length) await hunt(y); } };
     if (g.length && process.env.SHOW) console.log(name, g.length, g.slice(0, 12).map(x => '\n  ' + x.slice(0, 400)).join(''));
-    if (g.length) for (const k of keys) if ((await diff([k])).length) who.push(k);
-    if (who.length) bad++; // 1つずつでは出ない物は、進みの速さの違い
-    console.log(`${name}: 出していない設定 ${keys.length}${g.length ? ` | 変わる ${who.join(' ') || '（まとめた時だけ）'}\n   ${g.slice(0, 4).map(x => x.slice(0, 110)).join('\n   ')}` : ''}`);
+    if (g.length) await hunt(keys);
+    const dead = []; for (const k of LAST[name] || []) if (!(await diff([k])).length) dead.push(k);
+    if (who.length || dead.length) bad++; // 1つずつでは出ない物は、進みの速さの違い
+    console.log(`${name}: 出していない設定 ${keys.length}${dead.length ? ` | 出しているのに変わらない ${dead.join(' ')}` : ''}${g.length ? ` | 変わる ${who.join(' ') || '（まとめた時だけ）'}\n   ${g.slice(0, 4).map(x => x.slice(0, 110)).join('\n   ')}` : ''}`);
     await ctx.close();
   };
   await Promise.all([...Array(+process.env.TABS || 2)].map(async () => { while (jobs.length) await one(jobs.shift()); }));
