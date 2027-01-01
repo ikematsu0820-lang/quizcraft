@@ -1,0 +1,6 @@
+NG テーマ free: revealの「効果音のみ」を押すと、timerが古いまま
+NG テーマ free: revealの「〇✕を大きく」を押すと、timerが古いまま
+NG 自由に作る free: revealの「効果音のみ」を押すと、timerが古いまま
+NG 自由に作る free: revealの「〇✕を大きく」を押すと、timerが古いまま
+fold same NG 4
+exit 0
