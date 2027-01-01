@@ -163,7 +163,8 @@
 
 - **テーマ**（`theme_presets.js`）
   - 番組の型（2026-12-22）: 夜の特番 golden／早押し決戦 classic／昼のバラエティ pop／知の殿堂 clean／夜の街 neon／シンプル plain。`tv` に舞台の柄（`ground` → `GROUND`）・問題の板（`q`…）・札（`tag`）・行（`face`…）・番号（`num`）・台（`base`）・地に直に書く字（`ink`・`out`）・正解（`good`…）の値と、形の印（`ball` 丸い番号・`sticker` 貼り札・`slant` 斜めの札・`cols` 4択の列）。`palettes` に色の組。選ぶと `design.stage`・`cSkin:'tv'`・`qSkin:'tv'`・`look` が入り、`setTvVars` が `--tv-*`・`--fx-k` を付ける（部品は `theme_tv.css`。択一・並べ替え・連想・カード・競馬の行は `choice_skin.js` tvRows が同じ `.tv-row` に）。自分で変えた色（`plainOf` と違う値）は部品の色より先に使う。前の値で保存したセットは `fresh` が読み替える（2027-01-01）。
-  - 着せ替え（`group:'dress'`）: 新聞記事／学校／レトロゲーム。おもちゃ箱は `hidden`（一覧に出さない、保存済みは動く）。
+  - 着せ替え（`group:'dress'`）: 新聞記事／学校／レトロゲーム。2027-01-01 から番組のテーマと同じ `tv` で描く（印は `tate` 縦書きの札・`chalk` チョークの囲み・`pixel` 角の欠けた枠、`qPat` は問題の板の罫線。部品のふちと厚みは `--tv-edge` の1か所）。おもちゃ箱は `hidden`（一覧に出さない、保存済みは動く）。
+  - 地の柄の選び替え: `design.ground`（`GROUND` の名前か `'none'`。テーマの柄と同じ時は値を持たない）。読むのは `Themes.groundOf` → `stageBg` の1か所、題名・第◯問・結果の画面へは `groundPick` で渡す（2027-01-01）。
   - 演出（`design.fxLevel`・`fxIn`・`fxReveal`・`fxWrong`）は `ChoiceSkin.FX` に選べる物。クラスは `fx-in-*`・`fx-rv-*`・`fx-ng-*`。
   - テーマを選ぶと `currentDesign` に色・書体・文字の飾りが書き込まれる。
 - **テーマの値（CSS変数）**: `Themes.setTokens` が、モニターの入れ物に `--th-*` を付ける。どの画面もこの名前で色を取り、未設定なら各画面の元の色に戻る。

@@ -780,7 +780,7 @@ window.App.Viewer = {
                 const td = firstQ.design || {};
                 // テーマの背景（タイトル画面だけの背景色・画像があればそちら）
                 const tbg = td.titleBgColor || td.mainBgColor || '#0a0a0a';
-                this.applyDefaultDesign(viewContainer, { mainBgColor: tbg, bgImage: td.titleUseBgImage ? td.bgImage : '', stage: td.stage });
+                this.applyDefaultDesign(viewContainer, { mainBgColor: tbg, bgImage: td.titleUseBgImage ? td.bgImage : '', ...window.App.Themes.groundPick(td) });
                 if (window.App.ChoiceSkin && td.bgFx === 'studio' && !(td.titleUseBgImage && td.bgImage)) viewContainer.style.backgroundImage = window.App.ChoiceSkin.studioBg(tbg);
                 // 「／」は行の頭に来ないよう、前の字とつなぐ（題名が長いと「／早い人ほど高得点」と切れていた 2026-12-19）
                 const title = this.setName(td, st) || "QuizCraft";
@@ -831,7 +831,7 @@ window.App.Viewer = {
                 const bridgeDesign = {
                     mainBgColor: d.bridgeBgColor || '#0a0a0a',
                     bgImage: d.bridgeUseBgImage ? d.bgImage : '',
-                    stage: d.stage
+                    ...window.App.Themes.groundPick(d)
                 };
                 this.applyDefaultDesign(viewContainer, bridgeDesign);
                 // 配点「賭ける」は見出し（ジャンル）も一緒に出す
@@ -896,7 +896,7 @@ window.App.Viewer = {
             const resultBg = {
                 mainBgColor: rd.resultBgColor || rd.mainBgColor,
                 bgImage: rd.resultUseBgImage === false ? '' : rd.bgImage,
-                stage: rd.stage
+                ...window.App.Themes.groundPick(rd)
             };
             this.applyDefaultDesign(viewContainer, resultBg);
 

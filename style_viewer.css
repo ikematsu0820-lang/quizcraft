@@ -556,7 +556,6 @@ html.viewer-page:has(#viewer-main-view) { scrollbar-gutter: auto; }
 .tt-room { display: flex; align-items: baseline; gap: 2cqw; font-weight: 800; font-size: 4cqh; }
 .tt-room b { font-family: ui-monospace, Menlo, monospace; font-size: 7cqh; letter-spacing: 0.12em; }
 .tt-ready { font-size: 4.2cqh; font-weight: 700; opacity: 0.8; animation: pulse 2s infinite; }
-[data-theme-id="newspaper"] .tt-board { border-radius: 0; box-shadow: none; border-top-style: double; border-bottom-style: double; }
 
 /* =========================================================
  * 正解の出し方（reveal.js）— 色・書体はテーマから
