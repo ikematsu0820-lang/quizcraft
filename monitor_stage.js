@@ -375,10 +375,10 @@ App.Preview = {
             <div class="pv-scenes"></div>
             <div class="pv-qs"></div>
             <div class="pv-check" aria-hidden="true"></div>`;
-        window.App.Sheet.show(ov, () => this.close(), { full: true });
+        window.App.Sheet.show(ov, () => this.close(), { full: true, outside: '.pv-stage, .pv-state, button' }); // 枠の周りを押しても閉じる
         document.body.classList.add('cm-noscroll');
         this.ov = ov;
-        ov.querySelector('.pv-close').onclick = () => this.close();
+        ov.querySelector('.pv-close').onclick = () => ov._shClose(); // 枠の周り・Esc と同じ1つ
         ov.querySelector('.pv-play').onclick = () => { const q = this.shown(App.MonitorStage.source(true))[this.at]; this.close(); // 見本の字は遊ぶ問題に入れない
             App.Trial.open(q); };
         ov.querySelectorAll('[data-lay]').forEach(b => { b.onclick = () => { this.lay = b.dataset.lay; this.draw(); }; });
