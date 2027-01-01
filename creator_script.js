@@ -695,7 +695,7 @@ App.CreatorScript = {
         if (this.pageOpen) this.ensureDom();
         const page = document.querySelector('#cs-screen .cs-epage');
         if (!page || page.classList.contains('open') === !!this.pageOpen) return;
-        page.style.transition = 'none'; // 右から入れると、その間だけ下の一覧が見える
+
         this.renderCards();
         void page.offsetWidth;
         page.style.transition = '';
