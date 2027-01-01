@@ -217,7 +217,7 @@
             } },
         // 作る画面: ほかの形式の書く画面 → 一覧（右のモードの時の右スワイプは、左のモードへ mode_tabs.js）
         { id: 'creator-view', on: () => !onScript() && M().screen === 'edit' && !(App.ModeTabs && App.ModeTabs.takesRightSwipe()),
-            start: () => M().swipeStart(), to: () => (M()._swipeGhost ? null : cameFrom()), go: () => M().backToList(), end: () => M().swipeEnd() },
+            start: () => M().swipeStart(), go: () => M().backToList(), end: () => M().swipeEnd() },
         // 作る画面: 一覧 → 来た画面
         { id: 'creator-view', on: () => onScript() || M().screen === 'list', to: cameFrom, go: () => (onScript() ? S().back() : press('creator-view')) },
         // 行を左にずらして削除を出している時は、戻らずに行を閉じる方を優先。フォルダの中は、画面が替わらないので抜けてから中身を替える

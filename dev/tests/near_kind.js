@@ -14,7 +14,6 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await p.goto(APP); await p.waitForTimeout(800);
   await p.evaluate(() => { window.App.State.currentShowId = 'S'; window.App.Ui.showView(document.getElementById('select-type-view')); });
   await p.click('#select-type-view .type-select-card[data-type="num_group"]'); await p.waitForTimeout(900);
-  await p.click('#cs-screen .cs-new'); await p.waitForTimeout(500);
   const st = () => p.evaluate(() => {
     const el = document.getElementById('cs-screen'); const vis = (s) => !!el.querySelector(s)?.offsetParent;
     const on = el.querySelector('.cs-nkind button.on');

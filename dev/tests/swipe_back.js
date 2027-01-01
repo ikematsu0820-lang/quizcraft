@@ -49,15 +49,15 @@ const AFTER = () => { const v = [...document.querySelectorAll('.view')].find(v =
     const { ctx, p, swipe, must, where, press } = await open(t);
     const card = async () => { await press(`#select-type-view .type-select-card[data-type="${t}"]`); await p.waitForTimeout(550); };
     await card();
-    if (await where() === '一覧') {
-      await swipe(60); await must('一覧で短いスワイプ', '一覧');
-      await swipe(120, -260); await must('一覧で縦のスクロール', '一覧');
-      await swipe(260); if (!await must('一覧でスワイプ', 'select-type-view')) return ctx.close();
-      await card(); await press('#creator-view .cs-new'); await p.waitForTimeout(500);
-      await p.evaluate(() => document.activeElement && document.activeElement.blur());
-      await swipe(60); await must('書く画面で短いスワイプ', '書く画面');
-      await swipe(260); await must('書く画面でスワイプ', '一覧');
-    }
+    if (!await must('選んだ時', '書く画面')) return ctx.close();
+    await swipe(260); if (!await must('開いてすぐの書く画面でスワイプ', '一覧')) return ctx.close();
+    await swipe(60); await must('一覧で短いスワイプ', '一覧');
+    await swipe(120, -260); await must('一覧で縦のスクロール', '一覧');
+    await swipe(260); if (!await must('一覧でスワイプ', 'select-type-view')) return ctx.close();
+    await card(); await swipe(260); await press('#creator-view .cs-new'); await p.waitForTimeout(500);
+    await p.evaluate(() => document.activeElement && document.activeElement.blur());
+    await swipe(60); await must('書く画面で短いスワイプ', '書く画面');
+    await swipe(260); await must('書く画面でスワイプ', '一覧');
     // 書きかけ・保存していない問題がある時の確かめ
     await p.evaluate(() => { App.Creator.hasUnsavedWork = () => true; });
     if (await where() === '書く画面') await swipe(260); else { await must('確かめの前', '一覧'); await swipe(260); }
@@ -97,7 +97,7 @@ const AFTER = () => { const v = [...document.querySelectorAll('.view')].find(v =
     await swipe(260); await must('フォルダの中でスワイプ', 'saved-items-view'); const f = await p.evaluate(() => App.Dashboard._folder); if (f) bad.push(`フォルダの中でスワイプ: まだ「${f}」の中`);
     // 数字の欄の上から
     await p.evaluate(() => App.Ui.showView('select-type-view')); await p.waitForTimeout(400);
-    await press('#select-type-view .type-select-card[data-type="panel_genre"]'); await p.waitForTimeout(500); await press('#creator-view .cs-new'); await p.waitForTimeout(500);
+    await press('#select-type-view .type-select-card[data-type="panel_genre"]'); await p.waitForTimeout(700);
     const at = await p.evaluate(() => { document.activeElement && document.activeElement.blur(); const i = [...document.querySelectorAll('#creator-view input[type="number"]')].find(e => e.getClientRects().length && e.getBoundingClientRect().top > 60); const r = i.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
     await swipe(60, 0, at); if (await p.evaluate(() => !!document.getElementById('np-ov'))) bad.push('数字の欄の上から始めたスワイプで、数字の盤が開く');
     await p.touchscreen.tap(...at); await p.waitForTimeout(400); if (!await p.evaluate(() => !!document.getElementById('np-ov'))) bad.push('数字の欄を押しても、数字の盤が開かない');

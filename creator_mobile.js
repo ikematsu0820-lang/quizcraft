@@ -240,21 +240,27 @@ App.CreatorMobile = {
     // 作成画面を開いた時（新規・保存済みセットの読み込み）
     onOpen: function (opts = {}) {
         this.ensureDom();
-        const qs = window.App.Data.createdQuestions || [];
-        // 新しいセットはすぐ1問目を書き始められるように編集画面から
+        // 最初に出す画面はここだけが決める（形式では分けない）: 新しいセットは1問目を書く画面、前に作ったセットは（0問でも）問題一覧
+        //   書く画面の ‹ は、どの形式もいつも問題一覧へ（2027-01-01 持ち主「最初に飛ばずクイズ作る場所に行ってくれていいや」）
+        const write = !!opts.fresh && !(window.App.Data.createdQuestions || []).length;
         const S = window.App.CreatorScript;
-        const listType = !!(S && S.listType && S.listType());
-        this.screen = (opts.fresh && qs.length === 0 && !listType) ? 'edit' : 'list';
-        // 形式選択からそのまま入力画面に来た時は、左上の戻るボタンで形式選択に戻れるように
-        this._fromSelect = this.screen === 'edit';
+        this.screen = write ? 'edit' : 'list';
+        this._listY = 0; // 前に開いていたセットで見ていた所を持ち込まない
+        if (S) S.openAt(write);
         this.apply();
+        if (!write || !this.isMobile()) return;
+        // 形・遊び方はこの後に決まる（play_style.js・panel_board.js・rank_pick.js）ので、画面に出る前にもう一度そろえる
+        Promise.resolve().then(() => {
+            if (this.screen !== 'edit') return;
+            this.apply();
+            if (window.App.ItemImage) window.App.ItemImage.decorateAll();
+        });
     },
 
     showList: function () {
         document.getElementById('cm-saved-note')?.remove();
         if (this.C()) this.C().insertAt = null; // 一覧に戻ったら、途中に足すのは終わり
         this.screen = 'list';
-        this._fromSelect = false; // 一覧を見たら、入力画面の「戻る」は一覧へ
         this.apply();
         window.scrollTo(0, 0);
     },
@@ -282,9 +288,6 @@ App.CreatorMobile = {
         const el = document.getElementById('cm-edit-title');
         const qs = window.App.Data.createdQuestions || [];
         const nextBtn = document.getElementById('cm-next-btn');
-        // 左上のボタン — 押すと戻る先をそのまま書く（「戻る」は来た画面に戻る時だけ）
-        const back = document.getElementById('cm-back-btn');
-        if (back) back.textContent = (!this._fromSelect || qs.length) ? '問題一覧' : '形式選択'; // 呼び名は「◯◯へ戻る」にそろえる
         const board = this.panelBoardEdit();
         document.getElementById('cm-edit-bulk')?.classList.toggle('hidden', C.editingIndex !== null || board);
         const doneBtn = document.getElementById('cm-done-btn');
@@ -316,7 +319,6 @@ App.CreatorMobile = {
         });
         if (lt) {
             // PCと同じ呼び名: 新しい問題は「追加して次へ」（続けて書く）、直す時は「完了」（一覧へ戻る）
-            if (back) back.textContent = '問題一覧';
             if (doneBtn) doneBtn.textContent = '保存';
             if (nextBtn) nextBtn.textContent = C.editingIndex === null ? '追加して次へ' : '完了'; // PCと同じ呼び名
         } else {
@@ -417,8 +419,6 @@ App.CreatorMobile = {
     backToList: function () {
         const C = this.C();
         const qs = window.App.Data.createdQuestions;
-        // まだ1問も無いまま形式選択から来た時は、形式選択に戻る（書きかけがあれば確認が出る）
-        if (this._fromSelect && !qs.length) { document.getElementById('creator-back-btn')?.click(); return; }
         const text = C.hasDraftQ(); // 画像だけの問題も追加する（前は一覧へ戻ると消えた）
         const editing = C.editingIndex;
         if (C.editingIndex === null) {
@@ -503,13 +503,13 @@ App.CreatorMobile = {
         document.activeElement && document.activeElement.blur && document.activeElement.blur();
         if (window.App.ViewMove.take(this.view())) return this.runSlide('cm-slide-out', ghost0, done);
         if (reduce) return done();
-        if (!this.listType()) this.renderList(); else if (S) S.renderCards();
+        this.drawList();
         this.runSlide('cm-slide-out', this.listGhost(y), done);
     },
     // 右へスワイプ（qc_shell.js の BACK）: 動かし始めた時に下へ一覧を敷き、終わったら片付ける
     swipeStart: function () {
-        // 形式選択から来てまだ1問も無い時は、戻る先が一覧ではない（backToList）ので敷かない
-        this._swipeGhost = this._fromSelect && !(window.App.Data.createdQuestions || []).length ? null : this.listGhost(this._listY || 0);
+        this.drawList();
+        this._swipeGhost = this.listGhost(this._listY || 0);
         this.view().classList.add('cm-drag');
     },
     swipeEnd: function () {
@@ -517,14 +517,20 @@ App.CreatorMobile = {
         this._swipeGhost && this._swipeGhost.remove(); // slideBack が使った時は、もう空
         this._swipeGhost = null;
     },
+    // 書く画面の下に見せる前に、一覧を今のセットの中身にする（書く画面から始まるので、まだ一度も描いていないことがある）
+    drawList: function () {
+        const S = window.App.CreatorScript;
+        if (!this.listType()) return this.renderList();
+        S.ensureDom(); S.render();
+    },
     // 動いている間だけ下に見せる一覧の写し（押せない）。止まっている時の一覧と同じ場所に見えるよう、写しの中を y まで動かしておく（見出しは上に張り付いたまま）
     listGhost: function (y) {
         const src = document.getElementById('cs-screen'), view = this.view();
-        if (!src) return null;
         // 前の写しが残っていたら消す（写しは一度に1つだけ）
         document.querySelectorAll('.cs-ghost-list').forEach(x => x.remove());
         let g;
         if (this.listType()) {
+            if (!src) return null;
             g = src.cloneNode(true); // 見た目の指定（#cs-screen …）をそのまま使う。元の方が先にあるので、探す時は元が見つかる
             g.querySelector('.cs-epage')?.remove();
         } else {

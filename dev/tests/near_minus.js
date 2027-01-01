@@ -17,7 +17,6 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     await c.goto(APP); await c.waitForTimeout(800);
     await c.evaluate(() => { window.App.State.currentShowId = 'S'; window.App.Ui.showView(document.getElementById('select-type-view')); });
     await c.click('#select-type-view .type-select-card[data-type="num_group"]'); await c.waitForTimeout(900);
-    await c.click('#cs-screen .cs-new'); await c.waitForTimeout(400);
     const st0 = await c.evaluate(() => window.App.Data.currentConfig.scoreType);
     await c.evaluate(() => { document.querySelector('#cs-screen .cs-date-in').showPicker = () => {}; });
     await c.click('#cs-screen .cs-nkind button[data-k="date"]'); await c.waitForTimeout(300);

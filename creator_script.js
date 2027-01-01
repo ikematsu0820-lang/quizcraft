@@ -688,6 +688,20 @@ App.CreatorScript = {
         const b = document.querySelector('#cs-screen .cs-ebody'); if (b) b.scrollTop = 0;
     },
 
+    // セットを開いた時（creator_mobile.js onOpen）: 前のセットの続きを残さず、書く画面か一覧を、動かさずにそのまま出す
+    openAt: function (write) {
+        this.editIdx = null; this._newDraft = null; this._ins = false; this._listY = 0;
+        this.pageOpen = write && this.active();
+        if (this.pageOpen) this.ensureDom();
+        const page = document.querySelector('#cs-screen .cs-epage');
+        if (!page || page.classList.contains('open') === !!this.pageOpen) return;
+        page.style.transition = 'none'; // 右から入れると、その間だけ下の一覧が見える
+        this.renderCards();
+        void page.offsetWidth;
+        page.style.transition = '';
+        if (this.pageOpen) page.querySelector('.cs-ebody').scrollTop = 0;
+    },
+
     // やめる: 直すのをやめて一覧へ（キーボードを閉じる）
     // 新しい問題: 右から書く画面を出す（キーボードは出さない。ほかの形式とそろえる）
     openNew: function () {
@@ -1372,10 +1386,7 @@ App.CreatorScript = {
 
     back: function () {
         this.commitDraftSilently();
-        const M = this.M();
-        // まだ1問も無ければ形式選択へ、あれば今までどおり（保存の確かめは creator-back-btn がする）
-        document.getElementById('creator-back-btn')?.click();
-        if (M) M._fromSelect = false;
+        document.getElementById('creator-back-btn')?.click(); // 来た画面へ（保存の確かめは creator-back-btn がする）
     },
 };
 
@@ -1391,13 +1402,15 @@ App.CreatorScript = {
         const orig = C.renderList;
         C.renderList = function () { const r = orig.apply(this, arguments); if (document.body.classList.contains('cs-on')) { try { S.renderCards(); S.renderComposerHead(); } catch (e) { /* noop */ } } return r; };
     }
+    // 前に開いていたセットで書いていた字を残さない（書く画面から始まるので、画面に出る前に消す）
+    const fresh = () => { S.apply(); if (S.active()) S.fill(null); };
     if (C && C.initWithType) {
         const orig = C.initWithType;
-        C.initWithType = function () { const r = orig.apply(this, arguments); S.editIdx = null; S._newDraft = null; S.pageOpen = false; setTimeout(() => { S.apply(); if (S.active()) S.fill(null); }, 60); return r; };
+        C.initWithType = function () { const r = orig.apply(this, arguments); Promise.resolve().then(fresh); setTimeout(fresh, 60); return r; };
     }
     if (C && C.loadSet) {
         const orig = C.loadSet;
-        C.loadSet = function () { const r = orig.apply(this, arguments); S.editIdx = null; S._newDraft = null; S.pageOpen = false; Promise.resolve(r).then(() => setTimeout(() => { S.apply(); if (S.active()) S.fill(null); }, 0)); return r; };
+        C.loadSet = function () { const r = orig.apply(this, arguments); Promise.resolve(r).then(() => setTimeout(fresh, 0)); return r; };
     }
     window.addEventListener('resize', () => S.apply());
 })();
