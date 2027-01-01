@@ -43,6 +43,20 @@ window.__qcShowRuleScreen = true;
     if (val === null || val === undefined) delete o[last];
     else o[last] = (val && typeof val === 'object') ? prune(resolveTs(clone(val))) : val;
   };
+  // 公開の場所（public_sets・public_sets_meta）の決まりのまね: window.__fakePub
+  //   'none' = 決まりが貼られていない（読むのも書くのも断る）/ 'ro' = 読めるが書けない / 'on' = 決まりどおり（無い物を消す書き込みは断る）/ 無ければ何でも通る
+  //   断ったら本物と同じ形の失敗を返し、場所を __fakeDenied に残す。まとめた書き込みは、1つでも断られたら全部やめる（本物と同じ）
+  const refuse = (writes, reads) => {
+    const mode = window.__fakePub;
+    const pub = (p) => /^public_sets(_meta)?(\/|$)/.test(split(p).join('/'));
+    // 決まりどおり: もうあるセットか、この書き込みで持ち主（owner）も一緒に書くセットだけ
+    const owned = (p) => { const id = split(p).slice(0, 2).join('/'); return getAt(id) !== undefined || (writes || []).some(([x, v]) => { const k = split(x).join('/'); return (k === id && v && v.owner) || (k === `${id}/owner` && v); }); };
+    const bad = !mode ? null : (reads || []).find(p => pub(p) && mode === 'none')
+      || (writes || []).map(([p]) => (pub(p) && (mode !== 'on' || !owned(p)) ? p : null)).find(Boolean);
+    if (!bad) return null;
+    (window.__fakeDenied = window.__fakeDenied || []).push(bad);
+    return Promise.reject(Object.assign(new Error(`permission_denied at /${bad}: Client doesn't have permission to access the desired data.`), { code: 'PERMISSION_DENIED' }));
+  };
   const snap = (path, val) => ({
     key: split(path).pop() || null,
     val: () => clone(val),
@@ -69,10 +83,10 @@ window.__qcShowRuleScreen = true;
       child: (p) => ref(path + '/' + p),
       on: (ev, cb) => { const l = { path, cb, last: undefined }; listeners.push(l); setTimeout(() => { const v = getAt(path); l.last = JSON.stringify(v ?? null); cb(snap(path, v)); }, 0); return cb; },
       off: (ev, cb) => { for (let i = listeners.length - 1; i >= 0; i--) if (listeners[i].path === path && (!cb || listeners[i].cb === cb)) listeners.splice(i, 1); },
-      once: (ev, cb) => { const s = snap(path, getAt(path)); return new Promise(res => setTimeout(() => { if (cb) cb(s); res(s); }, 0)); },
-      set: (v) => { const bad = findUndef(v, path); if (bad) return Promise.reject(new Error('set failed: value argument contains undefined in property ' + bad)); setAt(path, v); notify(); return Promise.resolve(); },
-      update: (obj) => { if (window.__fakeDbLog) window.__fakeDbLog.push({ path, keys: Object.keys(obj || {}), size: JSON.stringify(obj || {}).length }); const bad = Object.keys(obj || {}).map(k => obj[k] === undefined ? null : findUndef(obj[k], path + '/' + k)).find(Boolean); if (bad) return Promise.reject(new Error('update failed: undefined in ' + bad)); Object.keys(obj || {}).forEach(k => setAt(path + '/' + k, obj[k])); notify(); return Promise.resolve(); },
-      remove: () => { setAt(path, null); notify(); return Promise.resolve(); },
+      once: (ev, cb) => { const no = refuse(null, [path]); if (no) return no; const s = snap(path, getAt(path)); return new Promise(res => setTimeout(() => { if (cb) cb(s); res(s); }, 0)); },
+      set: (v) => { const bad = findUndef(v, path); if (bad) return Promise.reject(new Error('set failed: value argument contains undefined in property ' + bad)); const no = refuse([[path, v]]); if (no) return no; setAt(path, v); notify(); return Promise.resolve(); },
+      update: (obj) => { if (window.__fakeDbLog) window.__fakeDbLog.push({ path, keys: Object.keys(obj || {}), size: JSON.stringify(obj || {}).length }); const bad = Object.keys(obj || {}).map(k => obj[k] === undefined ? null : findUndef(obj[k], path + '/' + k)).find(Boolean); if (bad) return Promise.reject(new Error('update failed: undefined in ' + bad)); const no = refuse(Object.keys(obj || {}).map(k => [`${path}/${k}`, obj[k]])); if (no) return no; Object.keys(obj || {}).forEach(k => setAt(path + '/' + k, obj[k])); notify(); return Promise.resolve(); },
+      remove: () => { const no = refuse([[path, null]]); if (no) return no; setAt(path, null); notify(); return Promise.resolve(); },
       push: (v) => { const k = 'k' + Date.now().toString(36) + (pushN++); const cr = ref(path + '/' + k); if (v !== undefined) cr.set(v); const p = Promise.resolve(cr); cr.then = p.then.bind(p); return cr; },
       transaction: (fn) => { const nv = fn(clone(getAt(path))); if (nv !== undefined) { setAt(path, nv); notify(); } return Promise.resolve({ committed: true, snapshot: snap(path, getAt(path)) }); },
       onDisconnect: () => ({ remove: () => Promise.resolve(), update: () => Promise.resolve(), set: () => Promise.resolve(), cancel: () => Promise.resolve() }),

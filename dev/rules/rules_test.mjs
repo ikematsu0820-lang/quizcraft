@@ -103,6 +103,27 @@ await t('delete with a copy that is not there', update(ref(me), { ...gone(all), 
 await t('delete all at once', update(ref(me), gone(all)), true);
 await t('put back with plays', update(ref(me), { ...all, 'public_sets_meta/own1_a': { ...pubMeta, plays: 5 } }), false); // だから、遊ばれた回数は戻さない
 await t('put back', update(ref(me), { ...all, 'public_sets_meta/own1_a': { ...pubMeta, plays: null } }), true);
+// 公開する・新しくする・やめる（public_sets.js）も1回の書き込みで — 一覧用の情報は欄ごとに書き、遊ばれた回数を残す
+const pub1 = { 'public_sets/own1_c': { ...pubSet, set: { title: 'c' } }, 'public_sets_meta/own1_c/owner': 'own1', 'public_sets_meta/own1_c/title': 'c', 'public_sets_meta/own1_c/countLabel': null, 'public_sets_meta/own1_c/updatedAt': serverTimestamp(),
+  'saved_sets/own1/c/publishInfo': { allowCopy: false }, 'saved_sets/own1/c/isPublic': true, 'saved_sets_meta/own1/c/isPublic': true };
+await t('publish at once', update(ref(me), pub1), true);
+await t('someone plays c', set(ref(A, 'public_sets_meta/own1_c/plays'), 1), true);
+await t('publish again', update(ref(me), { ...pub1, 'public_sets_meta/own1_c/title': 'c2' }), true);
+{ const v = (await get(ref(me, 'public_sets_meta/own1_c'))).val(); if (v && v.plays === 1 && v.title === 'c2') ok++; else { ng++; console.log('NG plays stay', JSON.stringify(v)); } }
+await t('other publishes as me', update(ref(X), pub1), false);
+await t('unpublish at once', update(ref(me), { 'public_sets/own1_c': null, 'public_sets_meta/own1_c': null, 'saved_sets/own1/c/isPublic': null, 'saved_sets_meta/own1/c/isPublic': null }), true);
+// 公開の場所の決まりが貼られていないデータベース（2027-01-01 持ち主の写真）— 公開の場所は読むだけで断られ、混ぜて書くと全部が断られる。自分の場所だけなら消せる
+{ const r = JSON.parse(readFileSync(new URL('../../database.rules.json', import.meta.url), 'utf8'));
+  delete r.rules.public_sets; delete r.rules.public_sets_meta;
+  const env2 = await initializeTestEnvironment({ projectId: 'demo-qc-old', database: { rules: JSON.stringify(r), host: '127.0.0.1', port: 9000 } });
+  const old = env2.authenticatedContext('own1', { firebase: { sign_in_provider: 'google.com' } }).database();
+  const own = { 'saved_sets/own1/b': { title: 'b' }, 'saved_sets_meta/own1/b': { title: 'b' } };
+  await t('old rules: own set', update(ref(old), own), true);
+  await t('old rules: read copy', get(ref(old, 'public_sets/own1_b')), false);
+  await t('old rules: delete with copy', update(ref(old), { ...gone(own), 'public_sets/own1_b': null }), false);
+  await t('old rules: delete own only', update(ref(old), gone(own)), true);
+  await t('old rules: put back', update(ref(old), own), true);
+  await env2.cleanup(); }
 console.log(`ok=${ok} ng=${ng}`);
 await env.cleanup();
 process.exit(ng ? 1 : 0);

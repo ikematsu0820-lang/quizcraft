@@ -22,8 +22,25 @@ App.PublicSets = {
 
     uid: function () { return window.App.State.currentShowId; },
     idOf: function (key) { return `${this.uid()}_${key}`; },
-    // 公開した写しの置き場所（セットを消す時も、ここを見て一緒に消す — host_core.js _homes）
+    // ---- 公開の印と写し（2027-01-01）----
+    //   公開の場所（public_sets・public_sets_meta）は、データベースの決まりによっては読むだけで断られる。
+    //   公開していないセットの操作では触らない。触るのはこのファイルだけで、公開中かは isOn の1か所で決める（試験 dev/tests/public_shut.js）
     homes: function (key) { return [`public_sets/${this.idOf(key)}`, `public_sets_meta/${this.idOf(key)}`]; },
+    // 公開中か — 自分の置き場所にある印（中身・一覧のどちらか）だけで分かる
+    isOn: function (...own) { return own.some(v => !!(v && v.isPublic)); },
+    // 印を付ける・外す書き込み（中身と一覧でずれないよう、いつも2つ一緒に）
+    marks: function (key, on) {
+        return Object.fromEntries(['saved_sets', 'saved_sets_meta'].map(r => [`${r}/${this.uid()}/${key}/isPublic`, on ? true : null]));
+    },
+    // 公開中のセットの写し [場所, 中身]（ある物だけ）。公開中と分かってから呼ぶ
+    copies: async function (key) {
+        const all = await Promise.all(this.homes(key).map(async p => [p, (await window.db.ref(p).once('value')).val()]));
+        return all.filter(x => x[1] !== null);
+    },
+    // 消した写しを戻す時の中身 — 遊ばれた回数は、決まりで1ずつしか書けないので戻さない（0から）
+    forPutBack: function (p, v) { return p.startsWith('public_sets_meta/') ? { ...v, plays: null } : v; },
+    // 公開の印を外した中身（複製・取り込み・公開する写し — 印ごと写すと、公開していないのに公開中になる）
+    plain: function (data) { const { isPublic, publishInfo, ...rest } = JSON.parse(JSON.stringify(data)); return rest; },
     esc: function (v) { return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); },
 
     // 司会者なしで進められるか — 解答者が一斉にボタンで答えて、自動で判定できる形式だけ
@@ -122,8 +139,13 @@ App.PublicSets = {
         opts = opts || {};
         const uid = this.uid();
         if (!uid) return false;
-        const snap = await window.db.ref(`saved_sets/${uid}/${key}`).once('value');
-        const data = snap.val();
+        const D = window.App.Dashboard;
+        let data;
+        try { data = (await window.db.ref(`saved_sets/${uid}/${key}`).once('value')).val(); } catch (e) {
+            if (opts.silent) throw e;
+            D._failed('読み込めませんでした', e);
+            return false;
+        }
         if (!data) return false;
         const block = this.publishBlock(data);
         if (block) { if (!opts.silent) window.App.Dialog.alert(block + '。'); else this._lastBlock = block; return false; }
@@ -133,16 +155,20 @@ App.PublicSets = {
             if (!got) return false;
             info = got;
         }
-        const id = this.idOf(key);
-        const copy = JSON.parse(JSON.stringify(data));
-        delete copy.isPublic;
-        delete copy.publishInfo;
-        await window.db.ref(`public_sets/${id}`).set({ owner: uid, set: copy, updatedAt: firebase.database.ServerValue.TIMESTAMP });
-        // 遊んだ回数（plays）を消さないよう、set でなく update
-        await window.db.ref(`public_sets_meta/${id}`).update(this.buildMeta(data, info));
-        await window.db.ref(`saved_sets/${uid}/${key}/publishInfo`).set({ author: info.author || null, intro: info.intro || null, allowCopy: !!info.allowCopy });
-        await window.db.ref(`saved_sets/${uid}/${key}/isPublic`).set(true);
-        window.db.ref(`saved_sets_meta/${uid}/${key}/isPublic`).set(true).catch(() => {});
+        // 写しと印を1回の書き込みで（前は1つずつで、途中で断られると写しだけ・印だけが残った）
+        //   一覧用の情報は欄ごとに書く — まるごと書くと、遊ばれた回数（plays）が消える
+        const [copy, meta] = this.homes(key);
+        const up = {
+            [copy]: { owner: uid, set: this.plain(data), updatedAt: firebase.database.ServerValue.TIMESTAMP },
+            ...Object.fromEntries(Object.entries(this.buildMeta(data, info)).map(([f, v]) => [`${meta}/${f}`, v])),
+            [`saved_sets/${uid}/${key}/publishInfo`]: { author: info.author || null, intro: info.intro || null, allowCopy: !!info.allowCopy },
+            ...this.marks(key, true),
+        };
+        try { await window.db.ref().update(up); } catch (e) {
+            if (opts.silent) throw e;
+            D._failed('公開できませんでした', e);
+            return false;
+        }
         if (!opts.silent) window.App.Ui.showToast('公開しました');
         return true;
     },
@@ -152,25 +178,30 @@ App.PublicSets = {
         if (!uid) return;
         const ok = await window.App.Dialog.confirm('公開をやめますか？「みんなのセット」から消えます（あなたのセットはそのまま残ります）。', { title: '公開をやめる', ok: '公開をやめる' });
         if (!ok) return;
-        const [copy, meta] = this.homes(key);
-        await window.db.ref(meta).remove().catch(() => {});
-        await window.db.ref(copy).remove().catch(() => {});
-        await window.db.ref(`saved_sets/${uid}/${key}/isPublic`).remove().catch(() => {});
-        window.db.ref(`saved_sets_meta/${uid}/${key}/isPublic`).remove().catch(() => {});
-        window.App.Ui.showToast('公開をやめました');
+        // 写しを消すのと印を外すのを1回で（前は失敗しても「公開をやめました」と出て、写しが残った）
+        const D = window.App.Dashboard;
+        try {
+            await D._online();
+            const up = this.marks(key, false);
+            (await this.copies(key)).forEach(([p]) => { up[p] = null; }); // 無い場所は書かない（決まりで全部が断られる）
+            await window.db.ref().update(up);
+            window.App.Ui.showToast('公開をやめました');
+        } catch (e) { D._failed('公開をやめられませんでした', e); }
     },
 
     // セットを保存し直した時 — 公開中なら写しも新しくする（未完成の問題があれば写しは前のまま）
-    afterSave: function (key) {
+    afterSave: async function (key) {
         const uid = this.uid();
         if (!uid || !key) return;
-        window.db.ref(`saved_sets/${uid}/${key}/isPublic`).once('value').then(s => {
-            if (!s.val()) return;
-            window.db.ref(`saved_sets_meta/${uid}/${key}/isPublic`).set(true).catch(() => {});
-            this.publish(key, { silent: true }).then(ok => {
-                if (!ok) window.App.Ui.showToast(`${this._lastBlock || '公開できない内容'}のため、公開中のセットは前の内容のままです`);
-            });
-        }).catch(() => {});
+        let on = false;
+        try {
+            const own = await Promise.all(Object.keys(this.marks(key)).map(async p => ({ isPublic: (await window.db.ref(p).once('value')).val() })));
+            on = this.isOn(...own);
+            if (!on) return;
+            // 印だけで写しが無い物（前に、公開中のセットを複製した物）は、公開せずに印を外す
+            if (!(await this.copies(key)).length) { await window.db.ref().update(this.marks(key, false)); return; }
+            if (!(await this.publish(key, { silent: true }))) window.App.Ui.showToast(`${this._lastBlock || '公開できない内容'}のため、公開中のセットは前の内容のままです`);
+        } catch (e) { if (on) window.App.Dashboard._failed('公開中のセットは前の内容のまま', e); }
     },
 
     // ---------------------------------------------------------
@@ -195,7 +226,7 @@ App.PublicSets = {
         }).catch((e) => {
             // 読む許可が無い（データベースの決まりに公開セットの決まりがまだ入っていない）時は、そう出す
             //   — 前は何の時も「読み込めませんでした」だけで、原因が分からなかった
-            const denied = /permission/i.test(String((e && (e.code || e.message)) || ''));
+            const denied = window.App.Dashboard.denied(e);
             list.innerHTML = denied
                 ? '<p class="ps-empty">みんなのセットを読む許可がありません。データベースの決まり（database.rules.json）を Firebase に貼り直すと見られるようになります。</p>'
                 : '<p class="ps-empty">読み込めませんでした。通信を確かめて、少し待ってから開き直してください。</p>';
@@ -299,9 +330,7 @@ App.PublicSets = {
         const data = await this.fetchSet(id).catch(() => null);
         if (!data) { window.App.Ui.showToast('読み込めませんでした'); return; }
         const uid = this.uid();
-        const copy = JSON.parse(JSON.stringify(data));
-        delete copy.isPublic;
-        delete copy.publishInfo;
+        const copy = this.plain(data);
         copy.title = `【複製】${copy.title || '名前なし'}`;
         copy.createdAt = firebase.database.ServerValue.TIMESTAMP;
         const ref = window.db.ref(`saved_sets/${uid}`).push();

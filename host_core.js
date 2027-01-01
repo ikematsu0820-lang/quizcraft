@@ -1912,7 +1912,7 @@ window.App.Dashboard = {
             const data = snap.val();
             if (!data) return;
 
-            const newData = JSON.parse(JSON.stringify(data));
+            const newData = window.App.PublicSets.plain(data); // 公開の印は写さない（コピーは公開していない）
             newData.title = this.copyTitle(newData.title, (this.setsData || []).map(d => d.title));
             newData.createdAt = Date.now();
 
@@ -2033,13 +2033,10 @@ window.App.Dashboard = {
     //   1つずつ・フォルダごと、どれもここを通る（ほかの所で消さない。試験 dev/tests/folder_delete.js）
     PUB_GONE: '「みんなのセット」からも',
     PUT_MAX: 14 * 1024 * 1024, // 1回で送れる大きさ（Firebase は16MBまで）
-    // 1つの物が書いてある場所の全部。セットの置き場所を増やしたら、ここに足す
+    // 1つの物が書いてある、自分の場所の全部。セットの置き場所を増やしたら、ここに足す（公開の写しは public_sets.js の copies）
     _homes: function (path, key) {
         const id = window.App.State.currentShowId;
-        const P = window.App.PublicSets;
-        return path === 'saved_sets'
-            ? [`saved_sets/${id}/${key}`, `saved_sets_meta/${id}/${key}`, ...(P ? P.homes(key) : [])]
-            : [`${path}/${id}/${key}`];
+        return (path === 'saved_sets' ? ['saved_sets', 'saved_sets_meta'] : [path]).map(r => `${r}/${id}/${key}`);
     },
     // 消す前に聞く時の、公開中の分の1行（無ければ空）
     _pubGone: function (n) { return n ? [`${this.PUB_GONE}${n}セット消えます`] : []; },
@@ -2056,16 +2053,25 @@ window.App.Dashboard = {
         if (await this._get('.info/connected') === false) throw Object.assign(new Error('offline'), { code: 'offline' });
     },
     _get: (path) => window.db.ref(path).once('value').then(s => s.val()),
+    // データベースの決まりで断られたか
+    denied: (e) => /permission/i.test(String((e && (e.code || e.message)) || '')),
     _failed: function (text, e) {
         console.error('dashboard', e);
-        window.App.Ui.showToast(e && e.code === 'offline' ? '通信が切れています' : `${text}（${(e && (e.code || e.message)) || e}）`);
+        const why = this.denied(e) ? '許可がありません' : e && e.code === 'public' ? '「みんなのセット」に公開中' : (e && (e.code || e.message)) || e;
+        window.App.Ui.showToast(e && e.code === 'offline' ? '通信が切れています' : `${text}（${why}）`);
     },
     // 全部の場所から1回の書き込みで消す（途中で切れても、一部だけ消えることはない）。返すのは [キー, 場所, 中身]
     _drop: async function (path, keys) {
         await this._online();
-        const all = await Promise.all(keys.flatMap(k => this._homes(path, k).map(async (p) => [k, p, await this._get(p)])));
-        const was = all.filter(x => x[2] !== null); // 無い場所は書かない（公開していないのに公開の場所へ書くと、決まりで全部が断られる）
-        if (was.length) await window.db.ref().update(Object.fromEntries(was.map(x => [x[1], null])));
+        const P = window.App.PublicSets;
+        const own = await Promise.all(keys.map(k => Promise.all(this._homes(path, k).map(async (p) => [k, p, await this._get(p)]))));
+        // 公開の写しは、今読んだ中身に公開の印がある物だけ見に行く（公開していないセットは、公開の場所が読めなくても消せる）
+        const pub = own.filter(xs => path === 'saved_sets' && P.isOn(...xs.map(x => x[2]))).map(xs => xs[0][0]);
+        // 公開の場所に触れない時は、何も消さない（自分のセットだけ消えて、写しが残るのを防ぐ）
+        const shut = (e) => { throw pub.length && this.denied(e) ? Object.assign(new Error('public'), { code: 'public' }) : e; };
+        const copies = await Promise.all(pub.map(async (k) => (await P.copies(k)).map(([p, v]) => [k, p, v]))).catch(shut);
+        const was = own.concat(copies).flat().filter(x => x[2] !== null); // 無い場所は書かない（決まりで全部が断られる）
+        if (was.length) await window.db.ref().update(Object.fromEntries(was.map(x => [x[1], null]))).catch(shut);
         return was;
     },
     // 消した物を戻す。1セットは必ず1回の書き込みで（中身だけ・一覧だけ戻ることはない）。大きい時だけ分ける。戻した分は was から抜く
@@ -2077,8 +2083,7 @@ window.App.Dashboard = {
                 const mine = was.filter(x => x[0] === k);
                 size += this.dataSize(mine);
                 if (done.size && size > this.PUT_MAX) break;
-                // 遊ばれた回数は、決まりで1ずつしか書けないので戻さない（0から）
-                mine.forEach(([, p, v]) => { up[p] = p.startsWith('public_sets_meta/') ? { ...v, plays: null } : v; });
+                mine.forEach(([, p, v]) => { up[p] = window.App.PublicSets.forPutBack(p, v); });
                 done.add(k);
             }
             await this._online();

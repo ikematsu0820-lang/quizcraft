@@ -163,7 +163,7 @@ window.App.Auth = {
             // 同じ鍵（同じセット）がもう有れば上書きしない
             const mine = (await window.db.ref(`${p}/${uid}`).once('value')).val() || {};
             const add = {};
-            Object.keys(val).forEach(k => { if (!(k in mine)) add[k] = val[k]; });
+            Object.keys(val).forEach(k => { if (!(k in mine)) add[k] = window.App.PublicSets.plain(val[k]); }); // 公開の印は写さない（写しは元の番組IDの物）
             if (Object.keys(add).length) await window.db.ref(`${p}/${uid}`).update(add);
             if (p === 'saved_sets') sets = Object.keys(add).length;
             if (p === 'saved_programs') progs = Object.keys(add).length;
