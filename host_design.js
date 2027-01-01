@@ -1289,7 +1289,7 @@ App.Design = {
                 window.App.SoundLibrary.wireRows(sndRows, 'set', design, changed);
                 body.querySelector('[data-snd-reset]')?.addEventListener('click', () => {
                     window.App.Sound.KEYS.forEach(k => { design[k] = ''; });
-                    design.sndOwn = 1;
+                    window.App.Sound.fresh(design);
                     changed();
                 });
                 if (this._sndRefresh) { document.removeEventListener('qc-sound-pool', this._sndRefresh); document.removeEventListener('qc-sound-std', this._sndRefresh); }

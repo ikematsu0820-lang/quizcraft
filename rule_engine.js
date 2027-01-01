@@ -128,7 +128,7 @@ App.RuleEngine = {
             '#rp-sort-part', '#rp-sort-pts', '#rp-sort-min', '#rp-near-exact',
             '#rp-deduct',
             '[data-rp="gameType"]', '#rp-win-fixed', '#rp-lives', '#rp-win-target', '#rp-win-short', '#rp-tp-rows', '#rp-tp-cols',
-            '[data-rp="tclock"]', '[data-rp="slidewho"]', '[data-rp="slidestyle"]', '#rp-slide-clock', '#rp-flow-sec', '#rp-t-secs',
+            '[data-rp="tclock"]', '[data-rp="slidewho"]', '[data-rp="slidestyle"]', '[data-rp="flowby"]', '[data-rp="flowhide"]', '#rp-flow-loss', '#rp-slide-clock', '#rp-flow-sec', '#rp-t-secs',
         ];
         // パネル: 次のパネルの選び方と得点は遊びの中心
         if (ctx.isPanel) s.push('#rp-pb-pick', '#rp-pb-score');
@@ -679,7 +679,25 @@ App.RuleEngine = {
     //   答えはどちらも lastAnswer に1つだけ持つ（データベースの決まりに新しい欄を足さない）:
     //     pick … 選んだ番号。スルーを押しただけなら FLOW_THRU（最後まで選ばなければ、最後の選択肢が答えになる — flowFinal）
     //     two  … 言葉の順に '0' 左・'1' 右・'_' まだ、を並べた文字（正解 q.correct も同じ形）
+    //   pick の答え方（conf.flowBy）: 無し … 全員（1人1回）／'grab' … 早い者勝ち（カード奪取。2027-01-01 持ち主）
+    //     早い者勝ちの答えは、司会が決めた「取ったカード」の番号の並び（[0, 2]）。解答者は押した物（ngPick）を送るだけで、だれが取ったかは決めない（flow_quiz.js Grab）
+    //   残り枚数を隠す（conf.flowHide）: 最後の1枚だと分からないように、最後も同じ秒・同じボタンにし、スルーだけの組は未解答
     FLOW_THRU: 'T',
+    grabOn: function (conf, q) { return (conf || {}).flowBy === 'grab' && this.flowKind(conf, q) === 'pick'; },
+    flowHide: function (conf) { return !!(conf || {}).flowHide && (conf || {}).slideKind !== 'two'; },
+    // 流れる4択の正解の番号（何枚でも）
+    flowCorrects: function (q) { return (Array.isArray((q || {}).correct) ? q.correct : [(q || {}).correctIndex !== undefined ? q.correctIndex : (q || {}).correct]).filter(x => x !== null && x !== undefined && x !== '').map(Number); },
+    // 選んだ番号（早い者勝ちは取った番号の並び）に、正解が入っているか
+    flowRight: function (q, ans) {
+        if (ans === null || ans === undefined || ans === '' || ans === this.FLOW_THRU) return false;
+        const ok = this.flowCorrects(q);
+        return this.flowTaken(ans).some(i => ok.includes(i));
+    },
+    // 答え → 番号の並び（データベースは並びを物で返すことがある）
+    flowTaken: function (ans) { return (ans === null || ans === undefined || ans === '' ? [] : typeof ans === 'object' ? Object.values(ans) : [ans]).map(Number).filter(n => !isNaN(n)); },
+    // 早い者勝ちの誤答1枚で引く点（決めていなければ正解と同じ点）と、取った誤答ぶん全部
+    grabLoss: function (conf) { const v = (conf || {}).flowLoss; return v === undefined || v === null || v === '' ? this.onePt(conf) : Math.max(0, Number(v) || 0); },
+    grabMiss: function (conf, q, ans) { const ok = this.flowCorrects(q); return this.flowTaken(ans).filter(i => !ok.includes(i)).length * this.grabLoss(conf); },
     flowKind: function (conf, q) {
         const c = conf || {};
         if (!c.slideshow || !q || q.type !== 'choice' || !Array.isArray(q.c) || !q.c.length) return null;
@@ -693,7 +711,8 @@ App.RuleEngine = {
         return k !== 'two' || !!over || (String(ans).length === q.c.length && !String(ans).includes('_'));
     },
     // 流れ終わった時の答え（スルーだけの組は最後の選択肢）。ほかはそのまま
-    flowFinal: function (conf, q, ans) { return this.flowKind(conf, q) === 'pick' && ans === this.FLOW_THRU ? q.c.length - 1 : ans; },
+    //   残り枚数を隠している時は、どれが最後か分からないので、スルーだけの組は未解答
+    flowFinal: function (conf, q, ans) { return this.flowKind(conf, q) === 'pick' && ans === this.FLOW_THRU ? (this.flowHide(conf) ? null : q.c.length - 1) : ans; },
     // 流れる2択: 言葉ごとの合い外れ（まだ・押さなかった言葉は外れ）
     twoMarks: function (q, ans) { const a = String(ans ?? ''); return String((q || {}).correct || '').split('').map((x, i) => x !== '_' && a[i] === x); },
     twoHits: function (q, ans) { return this.twoMarks(q, ans).filter(Boolean).length; },
@@ -704,7 +723,7 @@ App.RuleEngine = {
         if (this.flowKind(conf, q) === 'two') { const hits = this.twoHits(q, ans); return { hits, pts: hits * this.onePt(conf) }; }
         return this.can('sortPartial', this.context(conf, qs)).ok ? this.sortPartial(conf, q, ans) : { hits: 0, pts: 0 };
     },
-    // スライドショーの解答権 — ノンストップ: 全員（書く・一斉）か順番（口頭）／リレー: 口頭・順番／流れる4択: 一斉（早押しのタブは 2026-12-18 持ち主の指示でやめた）
+    // スライドショーの解答権 — ノンストップ: 全員（書く・一斉）か順番（口頭）／リレー: 口頭・順番／流れる4択: 一斉（早押しのタブは 2026-12-18 持ち主の指示でやめた。早い者勝ちは答え方 flowBy）
     slideModes: function (ctx, conf) {
         const t = (ctx && ctx.firstType) || '';
         if (t === 'free_oral') return ['turn'];
@@ -923,6 +942,7 @@ App.RuleEngine = {
     //   無回答: 最初は点を引かない（「誤答と同じ」を選んだ時だけ減点）。賭ける時は賭けた点を失う（賭けて答えないのを防ぐ）
     noAnswerLoss: function (conf, q, bet, have) {
         const c = conf || {};
+        if (this.grabOn(c, q)) return 0; // 早い者勝ち: 取らなかった人
         if (c.scoreType === 'bet' || c.noAnswerLoss === 'same') return this.wrongLoss(c, q, bet, have);
         return 0;
     },
@@ -942,6 +962,7 @@ App.RuleEngine = {
     wrongLoss: function (conf, q, bet, have, ans, rank) {
         const c = conf || {};
         if (c.scoreType === 'host') return 0; // 司会が決める: ✕でも点は引かない
+        if (this.grabOn(c, q)) return this.grabLoss(c); // 流れる4択の早い者勝ち: 1枚ごと
         // 賭けた点を失う（減点の設定は使わない）
         if (c.scoreType === 'bet' && c.gameType !== 'survival' && c.gameType !== 'timerace') {
             const b = Math.max(0, Number(bet) || 0);

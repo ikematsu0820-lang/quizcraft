@@ -2157,11 +2157,15 @@ App.PanelBoard = {
                 if (img.complete) ratio(); else img.addEventListener('load', ratio, { once: true });
             });
             const pbv = root.querySelector('.pbv');
-            const card = pbv && pbv.querySelector('.pbv-qcard:not(.mini)');
             const th = pbv && pbv.querySelector('.pbv-theme');
+            const card = pbv && pbv.querySelector('.pbv-qcard');
             if (!card || !th) return;
             const k = parseFloat(getComputedStyle(th).fontSize) / 5; // 1cqh の px（帯の字は 5cqh）
             if (!(k > 0) || !pbv.clientHeight) return;
+            if (card.classList.contains('mini')) { // 不正解のあとに残る問題文は、題の帯にぴったり重ねる（前は帯とマスの上に少しずれて乗っていた）
+                Object.assign(card.style, { top: `${(th.offsetTop / k).toFixed(2)}cqh`, height: `${(th.offsetHeight / k).toFixed(2)}cqh`, left: `${th.offsetLeft / pbv.clientWidth * 100}%`, right: `${100 - (th.offsetLeft + th.offsetWidth) / pbv.clientWidth * 100}%` });
+                return;
+            }
             const top = (th.offsetTop + th.offsetHeight) / k + 2; // 2: 帯との間（.pbv の gap）
             card.style.top = `${top.toFixed(2)}cqh`;
             const txt = card.querySelector('.pbv-qtext');
@@ -2585,6 +2589,14 @@ function renderPlayerPanelBoard(st, p) {
         requestAnimationFrame(() => pad.initSize());
     }
     if (wr) { wr.hidden = !canWrite; if (wr.previousElementSibling !== box) box.after(wr); placePbWrite(); }
+    // 書いている間は、開いた答えと凡例を板と「送信」の下へ（前は一覧が伸びるほど「送信」が画面の下へ押し出された）。横向きは出さない（一覧の場所に板が入る）
+    let below = document.getElementById('pbp-below');
+    if (canWrite) {
+        if (!below) { below = document.createElement('div'); below.id = 'pbp-below'; }
+        below.replaceChildren(...box.querySelectorAll('.pbs-list, .pbp-legend'));
+        wr.after(below);
+    } else if (below) below.remove();
+    if (typeof renderAnswerClock === 'function') renderAnswerClock(st); // 帯を描き直したので、答える時間を帯の中へ
     box.querySelectorAll('button.pbp-panel:not([disabled])').forEach(b => { // 開いたマス（i）は選べない
         b.onclick = () => {
             // 印を先に覚えてから送る（送るとすぐ描き直されるので、前は押したマスの金の枠が消えていた 2026-12-30 朝）
@@ -2613,6 +2625,7 @@ function renderPlayerPanelBoard(st, p) {
         if (e.target.closest('button.pbp-panel:not([disabled])')) return; // 選ぶマス（上の onclick）
         if (shown !== null) show(null);
     };
+    if (canWrite) below.onclick = box.onclick; // 板の下に移した一覧も、押すとその答え
     const bz = box.querySelector('.pbp-buzz');
     if (bz) bz.onclick = () => { const real = document.getElementById('player-buzz-btn'); if (real) { real.disabled = false; real.click(); } bz.disabled = true; bz.classList.add('pl-lit'); };
 }

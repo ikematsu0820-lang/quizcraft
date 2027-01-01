@@ -55,7 +55,7 @@ window.App.Creator = {
             ? JSON.parse(JSON.stringify(window.App.Design.defaultsWithSavedSounds()))
             : {};
         // 音はセットごと。新しいセットは最初からある音で始める（2026-12-29 持ち主。sound_scenes.js）
-        window.App.Data.currentDesign.sndOwn = 1;
+        window.App.Sound.fresh(window.App.Data.currentDesign);
         window.App.State.editingSetId = null;
         this.currentLetterSteps = [];
 
@@ -1042,8 +1042,9 @@ window.App.Creator = {
         const rp = (type === 'sort' && this.rankPick) || undefined;
         const bets = rp === 'bet' ? (this.rankBets || ['tri']).slice() : undefined; // 予想で選べる券種（ルールに出す点の欄）
         const rlBoard = rp === 'rl' && !this._rlOld ? {} : undefined; // ルーレットの新しい盤（ルールの点の欄）
+        const panelSay = (panel && PB.sayQ) || undefined; // 1対多（手書きなのに、口頭と同じ解答権が選べていた）
         const sides = this.twoOn() ? ['', ''] : undefined; // 流れる2択（問題が無い間も、択一のセットと混ぜない）
-        return [{ type, mode, panel, rp, bets, rlBoard, sides }, ...real];
+        return [{ type, mode, panel, panelSay, rp, bets, rlBoard, sides }, ...real];
     },
 
     renderRulesSection: function () {

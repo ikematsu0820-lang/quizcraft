@@ -97,6 +97,7 @@ App.Reveal = {
         if (!p) return false;
         if (p.lastResult === 'win' || p.pendingResult === 'win') return true;
         if (q.sides) return !!p.lastAnswer && String(p.lastAnswer) === String(q.correct); // 流れる2択: 全部合った
+        if (window.App.RuleEngine.flowKind(this.viewerConf(), q) === 'pick') return window.App.RuleEngine.flowRight(q, p.lastAnswer); // 流れる4択: 正解のどれか
         if (this.kindOf(q.type) === 'choice' && p.lastAnswer !== undefined && p.lastAnswer !== null && p.lastAnswer !== '') {
             const corr = (Array.isArray(q.correct) ? q.correct : [q.correctIndex !== undefined ? q.correctIndex : q.correct]).map(Number);
             if (Array.isArray(p.lastAnswer)) return JSON.stringify(p.lastAnswer.map(Number).sort()) === JSON.stringify(corr.slice().sort());

@@ -211,7 +211,7 @@ App.Studio = {
             // 同じ部屋で次のセットへ: 次のセットが届くまでは「切り替え中」のまま（前は状態を丸ごと書き直して題名が消え、
             //   モニターの待機画面が数秒「QuizCraft」になった 2026-12-29 朝）
             roomData.status.switching = true;
-            roomData.status.programTitle = '次のクイズを準備しています';
+            roomData.status.programTitle = '次のクイズ';
             // Update existing room, preserve players
             //   「同じ部屋で次へ」で「0点から始める」を選んだ時は、参加者は残して点数・脱落などを消す
             const resetScores = !!App.State.reuseResetScores;
@@ -364,6 +364,7 @@ App.Studio = {
             try { if (window.App.RankPick && window.App.RankPick.hostHb) window.App.RankPick.hostHb(players); } catch (e) { console.warn('hb turn', e); }
             try { if (window.App.RankPick && window.App.RankPick.hostHbOrderSetup) window.App.RankPick.hostHbOrderSetup(); } catch (e) { console.warn('hb order', e); } // 第1問の前の「答える順番を決める」（入った人を足す）
             if (this._pb) this.processPanelPick(players);
+            window.App.Flow.Grab.check(this, players);
             if (this.currentStepId === 1) this.renderBetCount();
             const count = Object.keys(players).length;
             document.getElementById('studio-player-count-display').textContent = count;
@@ -588,6 +589,7 @@ App.Studio = {
         if (st.step === 'closed') return false;
         const mode = (App.Data.currentConfig || {}).mode;
         const ps = Object.values(App.Data.players || {}).filter(p => p && p.name && p.isAlive !== false);
+        if (window.App.Flow.Grab.on(this)) return !window.App.Flow.Grab.won(this); // 早い者勝ち: 誤答を取った人だけなら、まだ取れる
         if (mode === 'normal') return !(ps.length && ps.every(p => this._answered(p)));
         return mode === 'buzz' || !ps.some(p => p.lastResult === 'win' || p.lastResult === 'lose');
     },
@@ -1611,6 +1613,7 @@ App.Studio = {
                     const lw = this._lastWinner;
                     const lwp = lw && (App.Data.players || {})[lw.id];
                     const nominator = isNominate && App.Data.currentConfig.nominateBy === 'winner' && lwp && lwp.isAlive !== false && !lwp.cleared ? lw : null;
+                    window.App.Flow.Grab.start(this);
                     window.db.ref(`rooms/${roomId}/status`).update(SC.st.question({ ...now, q: currentQ, nominator }));
                     if (isNominate) App.Ui.showToast(nominator ? `${nominator.name} さんの指名を聞いて、名前を押す` : '「参加者リスト」で名前を押して解答者を指名');
                     // 受付開始のサーバー時刻を手元に控える（判定時に使う）
@@ -2464,7 +2467,7 @@ App.Studio = {
             if (buzz) this.CARRY_BUZZ_KEYS.forEach(k => { if (pc[k] !== undefined) buzz[k] = pc[k]; });
             App.State.carryNext = carry ? { qNumBase: (Number(pc.qNumBase) || 0) + (App.State.currentQIndex || 0) + 1, buzz } : null;
         }
-        // 出題の途中の時計・解答権を片づけ、解答者の画面は「次のクイズを準備しています」の待機に
+        // 出題の途中の時計・解答権を片づけ、解答者の画面は「次のクイズ」の待機に
         try { this.clearTimeLimit(); this.clearAnswerTimer(); } catch (e) { /* noop */ }
         // パネルのボード・数字予想の表示も片づける（前は次のセットの画面の下に、前のボードが残っていた）
         try { this._pb = null; this.renderPanelConsole(); if (this._ng) { this._ng = null; this.renderNumGameConsole(); } } catch (e) { /* noop */ }
@@ -2473,7 +2476,7 @@ App.Studio = {
         if (currentCode) window.db.ref(`rooms/${currentCode}/players`).once('value', snap => {
             snap.forEach(p => { if (p.val()) p.ref.update({ lastAnswer: null, lastResult: null, buzzTime: null, answerTime: null, winRank: null, lastGain: null, lastLoss: null, partialHits: null, multiHits: null }); });
         });
-        if (currentCode) window.db.ref(`rooms/${currentCode}/status`).update({ step: 'standby', qIndex: 0, currentAnswerer: null, currentAnswererName: null, isBuzzActive: false, ready: this._readyWith(this._ready, App.Data.players) || null, programTitle: '次のクイズを準備しています', switching: true, pb: null, ng: null, tp: null, timer: null, answerTimer: null }); // switching: 次のセットが届くまで、モニターは前のセットの題名・色で待たない（2026-12-25 朝）
+        if (currentCode) window.db.ref(`rooms/${currentCode}/status`).update({ step: 'standby', qIndex: 0, currentAnswerer: null, currentAnswererName: null, isBuzzActive: false, ready: this._readyWith(this._ready, App.Data.players) || null, programTitle: '次のクイズ', switching: true, pb: null, ng: null, tp: null, timer: null, answerTimer: null }); // switching: 次のセットが届くまで、モニターは前のセットの題名・色で待たない（2026-12-25 朝）
         // Reuse Room: Store ID and go to selection
         //   currentRoomId を空にして、次に「問題を出す」を開いた時に必ず出題の準備からやり直す
         //   （残っていると前の出題の画面のまま開き、陣取りの続きなどが始まっていた）
@@ -2935,6 +2938,7 @@ App.Studio = {
         });
         this._noteShownQ = null;
         this._qWinners = {}; // この問題の正解者（結果発表で表示）
+        this._grabTakes = []; // 流れる4択の早い者勝ちで取られたカード（flow_quiz.js Grab）
         this._qTries = [];   // 早押しで判定した解答（減点が解答順の時、何人目かを数える）
         this._hist = null;   // この問題で判定した解答の記録（順番・指名で次の周に消える答えを残す）
         this._lastBuzzOrder = null;
@@ -4207,6 +4211,8 @@ App.Studio = {
     // 1人分の自動判定（択一・並べ替え・文字パネル）。true/false を返す。
     _isCorrectAnswer: function (q, p) {
         let isCor = false;
+        // 流れる4択: 正解が何枚あっても、どれか1枚を選べば（取れば）正解
+        if (window.App.RuleEngine.flowKind(App.Data.currentConfig, q) === 'pick') return window.App.RuleEngine.flowRight(q, p.lastAnswer);
         if (q.type === 'choice') {
             // Check both Q-specific mode and Global Config mode
             if (q.mode === 'dobon' || q.mode === 'multi' || q.multi || App.Data.currentConfig.mode === 'dobon') {
@@ -4267,7 +4273,7 @@ App.Studio = {
         window.db.ref(`rooms/${roomId}/status/answerOpenAt`).once('value', openSnap => {
             const openAt = openSnap.val() || this._answerOpenAt || null;
             window.db.ref(`rooms/${roomId}/players`).once('value', snap => {
-                const correct = [];
+                const correct = [], grab = RE.grabOn(conf, q); // 早い者勝ち: 取った誤答のカードの分も、ここで一緒に引く
                 // 複数正解「正解の数で競う」— 〇は、一番多く当てた1人だけ
                 const most = RE.mostOn(conf, q);
                 const mostId = most ? RE.mostWinId(q, Object.entries(snap.val() || {}).filter(([, p]) => p && !p.cleared && p.isAlive !== false).map(([id, p]) => ({ id, lastAnswer: p.lastAnswer }))) : null;
@@ -4288,7 +4294,7 @@ App.Studio = {
                         const part = RE.partialOf(conf, App.Data.studioQuestions, q, p.lastAnswer);
                         const near2 = most ? RE.mostHits(q, p.lastAnswer) : 0; // 当てたが一番ではない人 — 点なし・減点なし
                         // 無回答は最初は点を引かない（ルールの誤答「無回答」）
-                        const loss = part.pts > 0 ? -part.pts : near2 > 0 ? 0 : answered ? this._wrongLoss(q, p, orderOf(pSnap.key)) : RE.noAnswerLoss(conf, q, this.betOf(p), p.periodScore || 0);
+                        const loss = part.pts > 0 ? -part.pts : grab ? RE.grabMiss(conf, q, p.lastAnswer) : near2 > 0 ? 0 : answered ? this._wrongLoss(q, p, orderOf(pSnap.key)) : RE.noAnswerLoss(conf, q, this.betOf(p), p.periodScore || 0);
                         pSnap.ref.update({
                             periodScore: (p.periodScore || 0) - loss,
                             totalScore: (p.totalScore || 0) - loss,
@@ -4306,7 +4312,7 @@ App.Studio = {
                 if (q && q.rp === 'hb') correct.sort((x, y) => ((x.p.hbTries || 99) - (y.p.hbTries || 99)) || ((x.ms === null ? Infinity : x.ms) - (y.ms === null ? Infinity : y.ms)));
                 correct.forEach((c, i) => {
                     const rank = byAnswer ? orderOf(c.ref.key) : c.ms === null ? null : i;
-                    const pts = RE.correctPoints(conf, q, { rank, ms: c.ms, streak: (c.p.streak || 0) + 1, bet: this.betOf(c.p) }); // 賭ける: 賭けた点（前は渡しておらず、正解しても0点だった）
+                    const pts = RE.correctPoints(conf, q, { rank, ms: c.ms, streak: (c.p.streak || 0) + 1, bet: this.betOf(c.p) }) - (grab ? RE.grabMiss(conf, q, c.p.lastAnswer) : 0); // 賭ける: 賭けた点（前は渡しておらず、正解しても0点だった）
                     const upd = {
                         periodScore: (c.p.periodScore || 0) + pts,
                         totalScore: (c.p.totalScore || 0) + pts,
@@ -5066,7 +5072,9 @@ App.Studio = {
         if (!listEl || !board || !judge) return;
         this._deskPlayers = sortedPlayers;
         const q = App.Data.studioQuestions[App.State.currentQIndex];
-        const resultOf = (p) => (p && (p.lastResult || p.pendingResult)) || null;
+        // 早い者勝ちは、取った時に〇✕が決まっている（点は正解の段で）
+        const RE = window.App.RuleEngine, grab = RE.grabOn(App.Data.currentConfig, q);
+        const resultOf = (p) => (p && (p.lastResult || p.pendingResult || (grab && RE.flowTaken(p.lastAnswer).length ? (RE.flowRight(q, p.lastAnswer) ? 'win' : 'lose') : null))) || null;
         // 早押しで解答権を取った人／順番で今答えている人 — 口頭だと解答データが
         // 届かないので、この人は「解答中」として判定できるようにする
         const mode = (App.Data.currentConfig || {}).mode;
@@ -5092,7 +5100,7 @@ App.Studio = {
             const living = sortedPlayers.filter(p => p.isAlive !== false);
             const done = living.filter(p => hasAns(p)).length;
             // 順番・指名は、今の番の人（まだ答えていない）も並ぶので「解答済み」と言わない（2026-12-20 17時）
-            deskHead.textContent = mode === 'buzz' ? '押した順'
+            deskHead.textContent = grab ? '取ったカード' : mode === 'buzz' ? '押した順'
                 : mode === 'normal' && living.length ? `解答済み ${done} / ${living.length}人`
                 : ['turn', 'solo', 'nominate'].includes(mode) ? '解答' : '解答済み';
         }
@@ -5140,7 +5148,7 @@ App.Studio = {
         const rowsEl = listEl;
         listEl = document.createElement('div');
         if (!shown.length) {
-            listEl.innerHTML = `<div class="desk-none">${mode === 'buzz' ? 'まだ押した人なし' : 'まだ解答なし'}</div>`; // 早押しは見出し「押した順」に合わせる（2026-12-25 朝）
+            listEl.innerHTML = `<div class="desk-none">${grab ? 'まだ取った人なし' : mode === 'buzz' ? 'まだ押した人なし' : 'まだ解答なし'}</div>`; // 早押しは見出し「押した順」に合わせる（2026-12-25 朝）
         }
         // 1人1行: 札（選んだ記号・券種）→ 印（〇△✕）→ 名前 → 答え（右）。見た目は host_shell.css の .desk-row
         const shortAns = (p) => {
@@ -5924,6 +5932,7 @@ App.Studio = {
         if (conf.mode !== 'normal' || this.currentStepId !== 2 || !roomId) return;
         if ((conf.answerAttempts || 'single') === 'multiple') return; // 誤答のあと答え直す形は、全員そろう時が無い
         if (this._slideNoReveal()) return; // 正解の発表なしのスライドショーは、全員が答えても時間どおりに進む
+        if (window.App.RuleEngine.grabOn(conf, App.Data.studioQuestions[App.State.currentQIndex])) return; // 早い者勝ち: 間違えた人も次のカードを取れるので、正解が出るか流れ終わるまで
         const qIdx = App.State.currentQIndex;
         if (this._autoClosedQ === qIdx) return;
         const q = App.Data.studioQuestions[qIdx];

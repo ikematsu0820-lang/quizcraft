@@ -55,6 +55,8 @@ exports.MORE = [
   ['rank_hb 順番', 'rank_hb', { rpHbTurn: 'turn' }],
   ['slideshow 順番', 'slideshow', { mode: 'turn' }, { type: 'free_oral' }],
   ['slideshow 正解の発表なし', 'slideshow', { slideNoReveal: true }],
+  ['slide_flow 早い者勝ち', 'slide_flow', { flowBy: 'grab', flowLoss: 5, flowHide: true }],
+  ['slide_flow 正解2枚', 'slide_flow', {}, { correct: [1, 3], multiCorrect: true }],
   ['第○問を出さない', 'free', {}, { isQNumHidden: true }],
   ['正解を出さない', 'choice', {}, { isAnsHidden: true }],
   ['解答を出さない', 'choice', {}, { isResHidden: true }],
@@ -152,6 +154,11 @@ exports.run = async (p, conf, qs, title, shot, max = 40) => {
       }
       if (['reveal_q', 'answering'].includes(st.step)) {
         if (/^assoc/.test(q.type)) { const n = q.c.findIndex((_, i) => !(S.revealedMultiIndices || {})[i]); if (n >= 0) { S.toggleMultiAnswer(n); return `hint${n + 1}`; } }
+        if (W.App.RuleEngine.grabOn(conf, q)) { // 早い者勝ち: 見本の人が、そのカードが流れている間に取る
+          const at = W.App.Flow.position(st, q, Date.now()).i, id = Object.keys(ps).find((k, i) => (ansOf[i] || []).includes(at) && !(st.takenChoices || []).includes(at) && !ps[k].ngPick);
+          if (id) put(`players/${id}/ngPick`, { q: st.qIndex, i: at, t: Date.now(), at: Date.now() });
+          return id ? `take:${at}` : 'wait';
+        }
         if (conf.mode === 'normal' || !conf.mode) {
           if (!__sm.ans) { __sm.ans = 1; const smp = App.MonitorStage.players(q, conf); Object.keys(smp).forEach(k => __sm.db.ref(`rooms/TEST-S1/players/${k}`).update({ lastAnswer: smp[k].lastAnswer ?? '不明', rpBet: smp[k].rpBet || null, answeredAt: { '.sv': 'timestamp' } })); return 'answer'; }
           return main();
