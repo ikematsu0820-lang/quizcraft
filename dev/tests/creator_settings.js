@@ -31,6 +31,6 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   console.log('conf style', await p.evaluate(() => window.App.Data.currentConfig.revealStyle));
   await p.evaluate(() => window.App.CreatorMobile.openSheet('rules', 'win')); await p.waitForTimeout(400);
   await p.screenshot({ path: OUT + '/rs-6.png' });
-  console.log('rule tabs', await p.evaluate(() => [...document.querySelectorAll('.creator-rules-subtab-btn')].map(b => b.textContent.trim()).join('/')));
+  console.log('rule heads', await p.evaluate(() => [...document.querySelectorAll('#creator-inline-rules .rp-sec-head')].filter(b => b.offsetParent).map(b => b.textContent.trim()).join('/')));
   await b.close();
 })();

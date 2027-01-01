@@ -2,7 +2,7 @@
  * rule_panel.css — 作成画面の「ルール」パネル（rule_panel.js）
  * =======================================================*/
 /* 今のルール: 短い札を並べる（文章にしない） */
-#creator-rules-summary { height: 0; margin: 0; } /* 札は出さない（タブの位置を測る目印） */
+#creator-rules-summary { height: 0; margin: 0; } /* 札は出さない（見出しを並べ始める目印） */
 .rp-chip {
     padding: 4px 10px; border-radius: 99px; background: rgba(201, 162, 74, 0.12);
     color: #e8d3a0; font-size: var(--fs-sm); font-weight: 400; line-height: 1.4; white-space: nowrap;
@@ -87,17 +87,6 @@
 :is(#creator-inline-rules, #ds-reveal) { color: var(--sw-text); }
 
 
-/* タブ — 物理スイッチの並び。選んだタブは一段明るく、上にLED */
-#creator-rules-subtabs { border: none !important; background: var(--sw-inset); padding: 3px; gap: 3px !important; border-radius: 8px !important; box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.7); }
-#creator-rules-subtabs .creator-rules-subtab-btn {
-    background: transparent !important; color: var(--sw-sub) !important; border-radius: 5px !important; position: relative;
-    letter-spacing: 0.04em;
-}
-#creator-rules-subtabs .creator-rules-subtab-btn.on { background: var(--sw-raise-on) !important; color: #fff !important; box-shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 2px 6px rgba(0, 0, 0, 0.5); }
-#creator-rules-subtabs .creator-rules-subtab-btn.on::before {
-    content: ""; position: absolute; left: 22%; right: 22%; top: 0; height: 2px; border-radius: 0 0 2px 2px;
-    background: var(--sw-led); box-shadow: 0 0 6px var(--sw-led-glow);
-}
 
 /* 見出し — 小さく字間を広く */
 :is(#creator-inline-rules, #ds-reveal) .rp-head { color: var(--sw-sub); font-size: var(--fs-sm); letter-spacing: 0.12em; margin-top: 14px; }
@@ -181,9 +170,8 @@
     height: var(--rp-num-h, 42px) !important; min-height: 0 !important; width: var(--rp-step-w, 36px) !important; min-width: 0 !important; margin: 0 !important; padding: 0 !important;
     background: transparent; border: none !important; box-shadow: none !important; color: var(--sw-sub); font-size: var(--fs-md) !important;
 }
-/* 下から出るパネルの見出しとタブの帯も、パネルと同じ地に */
+/* 下から出るパネルの見出しも、パネルと同じ地に */
 .cm-sheet-panel:has(#creator-inline-rules) .cm-sheet-head { background: var(--sw-bg) !important; }
-#cm-sheet-body #creator-rules-subtabs { background: var(--sw-inset) !important; }
 /* オン/オフのスイッチはアンバー */
 #cm-sheet-body :is(#creator-inline-rules, #ds-reveal) input[type="checkbox"] { background: #2a2a31 !important; }
 #cm-sheet-body :is(#creator-inline-rules, #ds-reveal) input[type="checkbox"]:checked { background: var(--sw-led) !important; }
@@ -210,13 +198,13 @@
 #creator-view #cp-right { --sel-pad: 0 26px 0 10px; --sel-arrow: right 6px center; }
 
 /* ルールは1枚（2026-12-22。前の1画面＋詳細設定の5タブはやめた）— rule_panel.js arrange・applyView
- *   見出し（出題・解答・時間…）は白い字、小見出しは灰色。上の帯は見出しへ飛ぶだけ
+ *   見出し（出題・解答・時間…）は▾で開け閉め（形は style_app.css の「▾の見出し」）、小見出しは灰色
  *   部品は4つ: 横の切り替え（.rp-seg）・今の値と ›（.rp-pick）・−数＋（.rp-num）・スイッチ */
-:is(#creator-inline-rules, #ds-reveal) .rp-sec-head { margin: 28px 0 8px; color: var(--qc-text); font-size: var(--fs-md); font-weight: 500; }
-#creator-rules-subtabs + [id^="creator-rules-sub-"] > .rp-sec-head, #creator-rules-subtabs.hidden + [id^="creator-rules-sub-"] > .rp-sec-head { margin-top: 6px; }
 :is(#creator-inline-rules, #ds-reveal) [id^="creator-rules-sub-"] { scroll-margin-top: 16px; }
-#cm-sheet-body :is(#creator-inline-rules, #ds-reveal) [id^="creator-rules-sub-"] { scroll-margin-top: 120px; }
-#creator-rules-subtabs .creator-rules-subtab-btn { flex: 1 1 0; min-width: 0; padding: 8px 2px; font-size: var(--fs-sm); font-weight: 400; border: none; cursor: pointer; white-space: nowrap; }
+#cm-sheet-body :is(#creator-inline-rules, #ds-reveal) [id^="creator-rules-sub-"] { scroll-margin-top: 62px; }
+/* スマホのシート: 見出しは指で押せる高さに、字の左はシートの題名とそろえる。開けた中身の下は、次の見出しとの間をあける */
+#cm-sheet-body { --sec-h: 48px; --sec-x: 0px; --sec-fs: var(--fs-md); }
+#cm-sheet-body [id^="creator-rules-sub-"]:not(.rp-shut) { padding-bottom: 16px; }
 :is(#creator-inline-rules, #ds-reveal) .rp-adv-in { margin-top: 4px; }
 :is(#creator-inline-rules, #ds-reveal) .rp-tiles.rp-seg { flex-wrap: nowrap; gap: 2px; padding: 3px; margin: 0; background: var(--sw-inset); border-radius: 8px; }
 :is(#creator-inline-rules, #ds-reveal) .rp-tiles.rp-seg .rp-tile { flex: 1 1 0; min-width: 0; min-height: 36px; padding: 6px 2px; justify-content: center; background: transparent; border: none; border-radius: 6px; color: var(--sw-sub); }

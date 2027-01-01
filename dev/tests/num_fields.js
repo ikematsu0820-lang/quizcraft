@@ -99,7 +99,7 @@ for (const f of files) {
     await start(p, t);
     if (w < 768) {
       await write(p); await tapAll(p, `${at} 書く画面`);
-      for (const s of ['rules', 'design']) { await p.evaluate((s) => App.CreatorMobile.openSheet(s), s); await p.waitForTimeout(400); await tapAll(p, `${at} ${s}`); }
+      for (const s of ['rules', 'design']) { await p.evaluate((s) => { App.CreatorMobile.openSheet(s); document.querySelectorAll('#creator-inline-rules .rp-sec-head[aria-expanded="false"]').forEach(x => x.click()); }, s); await p.waitForTimeout(400); await tapAll(p, `${at} ${s}`); }
     } else await tapAll(p, at);
     await p.context().close();
   });
@@ -163,7 +163,7 @@ for (const f of files) {
   });
   // 数の並び: 点の札
   jobs.push(async () => {
-    const p = await open(390, 844); await start(p, 'free'); await p.evaluate(() => App.CreatorMobile.openSheet('rules')); await p.waitForTimeout(500);
+    const p = await open(390, 844); await start(p, 'free'); await p.evaluate(() => App.CreatorMobile.openSheet('rules', 'correct')); await p.waitForTimeout(500);
     const S = '#rp-host-pts', tap = async () => { await p.evaluate((s) => document.querySelector(s).scrollIntoView({ block: 'center' }), S); await p.waitForTimeout(150); await tapEl(p, S); };
     const now = () => p.evaluate((s) => `${document.querySelector(s).value}|${JSON.stringify(App.Data.currentConfig.hostPts || null)}`, S);
     await tap(); await K(p, '10>-5>20'); eq('点の札 打つ', await val(p), '10 −5 20*'); await p.screenshot({ path: `${OUT}/390-list.png` }); await ok(p); eq('点の札', await now(), '+10 −5 +20|[10,-5,20]');
