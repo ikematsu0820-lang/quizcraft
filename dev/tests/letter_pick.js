@@ -116,6 +116,26 @@ const only = (process.env.LP_ONLY || '').split(',').filter(Boolean);
       if ([...seen].join() !== '富,富士,富士山' || r.pts.join() !== '10') bad.push(`NG リハーサル ${r.step} ${[...seen]} ${r.pts}`);
     } catch (e) { bad.push(`NG リハーサル: ${e.message.slice(0, 200)}`); } finally { await p.context().close(); }
   };
+  // 連想でヒントが多い時も、文字のマス・解答中の札・答える時間がヒントに重ならず、ヒントの字が読める大きさで、押す前と後で動かない
+  const hints = (n, conf, key, long) => play(`連想 ヒント${n} ${key}${long ? ' 長い' : ''}`, conf, [{ type: 'assoc_oral', q: long ? '次のヒントから連想される、世界でいちばん多く食べられている果物は何でしょう？' : 'これは何？', c: Array.from({ length: n }, (_, i) => long ? `${i + 1}つ目の、少し長めに書いた手がかりの言葉` : `手がかり${i + 1}`), correct: ['バナナ'], pk: ['りんご', 'みかん', 'ぶどう'] }, R], [[390, 844], [390, 844]], async (g) => {
+    const next = () => g.p.evaluate(() => { const e = document.querySelector('#host-control-view .mans-hint-next'); if (e && !e.disabled) e.click(); });
+    for (let i = 0; i < n; i++) { await next(); await g.p.waitForTimeout(250); }
+    const look = () => g.p.evaluate(() => {
+      const d = document.getElementById('m').contentDocument, w = d.defaultView, H = w.innerHeight, box = (e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(Math.round); };
+      const rows = [...d.querySelectorAll('#viewer-main-text *')].filter(e => /^(\d+つ目の|手がかり)/.test(e.textContent.trim()) && !e.children.length && e.getClientRects().length);
+      const over = [...d.querySelectorAll('#viewer-pick, #viewer-answerer-chip, .tv-answer-chip')].filter(e => e.getClientRects().length).map(e => [e.id || 'clock', box(e)]);
+      return { H, rows: rows.map(e => ({ b: box(e), f: parseFloat(w.getComputedStyle(e).fontSize) })), over };
+    });
+    await g.p.waitForTimeout(700); const a = await look(); await g.shot('m', 'before'); await g.buzz('赤'); await g.p.waitForTimeout(1500); const b = await look(); await g.shot('m', 'monitor');
+    if (a.rows.length !== n || b.rows.length !== n) g.say(`見えるヒント ${a.rows.length}→${b.rows.length}`);
+    if (JSON.stringify(a.rows) !== JSON.stringify(b.rows)) g.say('押した時にヒントが動いた');
+    const hit = new Set(); b.over.forEach(([k, r]) => b.rows.forEach((x, i) => { if (r[0] < x.b[2] && x.b[0] < r[2] && r[1] < x.b[3] && x.b[1] < r[3]) hit.add(`${k}×${i + 1}`); }));
+    if (hit.size) g.say(`重なり ${[...hit].join('・')}`);
+    b.over.forEach(([k, r], i) => b.over.slice(i + 1).forEach(([k2, q]) => { if (r[0] < q[2] && q[0] < r[2] && r[1] < q[3] && q[1] < r[3]) g.say(`重なり ${k}×${k2}`); }));
+    const small = Math.min(...b.rows.map(x => x.f)); if (small < b.H * 0.029) g.say(`ヒントの字が小さい ${small}px / ${b.H}`);
+    if (b.rows.some(x => x.b[3] > b.H)) g.say('ヒントが下に切れた');
+    console.log(`連想 ヒント${n} ${key}${long ? ' 長い' : ''}: 字 ${small}px 最後の下 ${Math.max(...b.rows.map(x => x.b[3]))} ${JSON.stringify(b.over)}`);
+  });
   // 作る画面
   const make = async (name, W, H, mob, card) => {
     const say = (t) => bad.push(`NG 作る ${name}: ${t}`), p = await open(b, W, H);
@@ -188,7 +208,7 @@ const only = (process.env.LP_ONLY || '').split(',').filter(Boolean);
     } catch (e) { bad.push(`NG ルール: ${e.message.slice(0, 200)}`); } finally { await p.context().close(); }
   };
   const todo = CASES.filter(c => !only.length || only.includes(c[0])).map(c => () => run(c));
-  if (!only.length) todo.push(...more, rules, bots, () => make('390', 390, 844, true, 'free'), () => make('1280', 1280, 800, false, 'free'), () => make('連想390', 390, 844, true, 'assoc_group'), () => make('連想1280', 1280, 800, false, 'assoc_group'));
+  if (!only.length) todo.push(...[5, 8, 10].flatMap(n => [() => hints(n, L, '文字'), () => hints(n, F, '4択')]), () => hints(5, L, '文字', true), () => hints(5, F, '4択', true), () => hints(4, L, '文字'), () => hints(10, L, '文字', true), ...more, rules, bots, () => make('390', 390, 844, true, 'free'), () => make('1280', 1280, 800, false, 'free'), () => make('連想390', 390, 844, true, 'assoc_group'), () => make('連想1280', 1280, 800, false, 'assoc_group'));
   await Promise.all([0, 1, 2, 3].map(async () => { while (todo.length) await todo.shift()(); }));
   console.log(bad.join('\n') || 'letter pick ok');
   await b.close(); process.exitCode = bad.length ? 1 : 0;

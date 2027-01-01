@@ -34,8 +34,15 @@
 #viewer-pick i.is-ng { color: #ef4444; }
 #viewer-content.lp-on #viewer-main-text { box-sizing: border-box; min-height: 0; padding-bottom: 36cqh; }
 
-/* 4択の連想は、解答中の名前を左下に（右下は答える時間。文字は下の真ん中） */
-#viewer-content.lp-four #viewer-answerer-chip:not(.vw-chip-big) { left: 2.5cqw; right: auto; }
+/* 連想 — いちばん下の1段に解答中の名前（左）と答える時間（右）、文字のマスはその上に低く。ヒントはその上まで */
+#viewer-content.lp-assoc { --lp-foot: 11cqh; }
+#viewer-content.lp-assoc.lp-on { --lp-foot: 24cqh; }
+#viewer-content.lp-assoc #viewer-main-text { box-sizing: border-box; min-height: 0; padding-bottom: var(--lp-foot); }
+#viewer-content.lp-assoc .c-area.c-fit:has(> .choice-item:nth-child(6)) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(var(--lp-rows), minmax(0, max-content)); grid-auto-flow: column; gap: 1.4cqh 1.6cqw; }
+#viewer-content.lp-assoc #viewer-answerer-chip { left: 2.5cqw; right: auto; max-width: 70cqw; }
+#viewer-content.lp-assoc #viewer-answerer-chip b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#viewer-content.lp-assoc #viewer-pick { bottom: 11cqh; }
+#viewer-content.lp-assoc #viewer-pick i { width: min(7cqw, calc(76cqw / var(--lp-n, 3))); height: 11.5cqh; font-size: min(4.6cqw, calc(54cqw / var(--lp-n, 3))); }
 
 /* 司会者 — 正解の下 */
 #hc-pick { justify-content: flex-start; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
