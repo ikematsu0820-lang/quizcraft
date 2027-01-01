@@ -839,8 +839,9 @@ button.btn-player-hero:hover {
  * デザインテーマのフォント（theme_presets.js applyToElement）
  * 部品ごとの直書きフォントもまとめて差し替える
  * ------------------------------------------------------- */
-.theme-font,
-.theme-font * {
+/* スマホの書く画面は、書く欄の字をテーマの書体にしない（どの形式も同じ字。PC は creator_mobile.js pcPlain）。:where で強さは変えない */
+.theme-font:not(:where(#creator-view.cm-edit #creator-monitor-preview)),
+.theme-font :not(:where(#creator-view.cm-edit #creator-monitor-preview *)) {
     font-family: var(--theme-font) !important;
 }
 
