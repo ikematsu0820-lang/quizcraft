@@ -645,10 +645,12 @@ App.RuleEngine = {
     isNear: function (conf, q) {
         return !!(conf && conf.nearPin) && ((conf.mode || 'normal') === 'normal') && !!q && q.type === 'free_written';
     },
+    // 数の文字をそろえる（全角・変換で出る「−」「ー」も、数の前ならマイナス）
+    nearText: function (t) { return String((Array.isArray(t) ? t[0] : t) || '').normalize('NFKC').trim().replace(/[−–](?=[\d.])|^ー(?=[\d.])/g, '-'); },
     // 「3,776m」「約 1.5万」→ 数（読めなければ null）。万・億は掛ける
     nearValue: function (t) {
         if (t === null || t === undefined) return null;
-        const s = String(Array.isArray(t) ? t[0] : t).normalize('NFKC').replace(/[\s,]/g, '');
+        const s = this.nearText(t === 0 ? '0' : t).replace(/[\s,]/g, '');
         const m = s.match(/-?\d+(?:\.\d+)?/);
         if (!m) return null;
         let v = parseFloat(m[0]);
@@ -675,7 +677,7 @@ App.RuleEngine = {
     // 正解の後ろの文字を単位に（「3776m」→「m」）。日付は単位なし
     nearUnit: function (q) {
         if (this.isNearDate(q)) return '';
-        const s = String(Array.isArray(q && q.correct) ? q.correct[0] : (q && q.correct) || '').normalize('NFKC').trim();
+        const s = this.nearText(q && q.correct);
         const m = s.match(/-?[\d,]+(?:\.\d+)?\s*(.*)$/);
         return m ? m[1].trim() : '';
     },

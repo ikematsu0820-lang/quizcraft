@@ -161,6 +161,7 @@
 .tv-on .rv-band .rv-mark { border: 0; padding: 1cqh 1.4cqw; letter-spacing: 0.1em; font-size: 5cqh; background: #d0121e; color: #ffffff; border-radius: var(--tv-radius); }
 /* 問題の下に出す正解も、帯と同じ塗り（透かすと、地の柄の上で読めない） */
 .tv-on .rv-box.rv-inline { background: var(--tv-good); color: var(--tv-good-text); border-radius: var(--tv-radius); }
+.tv-on .rv-inline .rv-who .rv-gain { background: var(--tv-good-text); color: var(--tv-good); }
 .tv-on .rv-inline .rv-mark { padding: 0.4cqh 1.2cqw; background: #d0121e; color: #ffffff; border-radius: var(--tv-radius); }
 .tv-on .rv-strip { background: var(--tv-strip, var(--tv-q-frame)); border-radius: var(--tv-radius); box-shadow: 0 0 0 0.35cqh var(--tv-q-rim); }
 

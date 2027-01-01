@@ -182,6 +182,34 @@ for (const f of files) {
     await tapEl(p, '#conf-ladder-safe'); await p.evaluate(() => App.NumPad.key('next')); await K(p, '10'); await ok(p); eq('保証ライン', await p.evaluate(() => window.__c.ladderSafe), '5,10');
     await p.context().close();
   });
+  // 解答者の数字予想のキー: 作る画面の盤と同じ打ち方（2027-01-01 持ち主「はい」— 正解はマイナスにできるのに、解答者のキーに「−」が無かった）
+  for (const [w, h] of [[390, 844], [844, 390]]) jobs.push(async () => {
+    const p = await open(w, h), conf = { mode: 'normal', nearPin: true, scoreType: 'near', rankPts: [3], rankOtherPts: 0 };
+    await p.evaluate((c) => { window.open = () => null; window.__qcSkipZeroCheck = true; App.Studio.quickStart({ title: 'T', config: c, questions: [{ type: 'free_written', q: '東京の最低気温の記録は？', correct: ['-9.2度'] }] }); }, conf); await p.waitForTimeout(1000);
+    const room = await p.evaluate(() => App.State.currentRoomId);
+    await p.evaluate(([r, c]) => { window.__fakeDb.ref(`rooms/${r}/config`).update(c); Object.assign(App.Data.currentConfig, c); window.__fakeDb.ref(`rooms/${r}/players/x1`).set({ name: '赤井', periodScore: 0 }); }, [room, conf]); await p.waitForTimeout(300);
+    for (let i = 0; i < 4 && await p.evaluate(() => App.Studio.currentStepId) !== 2; i++) { await p.evaluate(() => document.getElementById('console-btn-phase-main').click()); await p.waitForTimeout(400); }
+    await p.evaluate((r) => { const i = document.getElementById('room-code-input'); App.Ui.showView(i.closest('.view')); i.value = r; document.getElementById('player-name-input').value = 'あなた'; document.getElementById('join-room-btn').click(); }, room); await p.waitForTimeout(1300);
+    await p.evaluate((r) => window.__fakeDb.ref(`rooms/${r}/status`).update({ t: Date.now() }), room); await p.waitForTimeout(500);
+    const at = `解答者 ${w}`, look = () => p.evaluate(() => `${document.querySelector('.kb-answer-input').value}|${document.querySelector('.kb-near-val').textContent}|${document.querySelector('.kb-answer #written-submit-btn').disabled ? '送れない' : '送れる'}`);
+    const press = async (s) => { for (const k of s) { const q = p.locator('.kb-near-key', k === '<' ? { has: p.locator('svg') } : { hasText: new RegExp(`^${k === '.' ? '\\.' : k}$`) }); await q.tap(); } };
+    if (!(await p.locator('.kb-near-key').count())) { ng(at, '数字のキーが出ない'); return p.context().close(); }
+    await press('−'); eq(`${at} 「−」だけ`, await look(), '-|−|送れない');
+    await press('5'); eq(`${at} −5`, await look(), '-5|−5|送れる');
+    await press('−'); eq(`${at} もう1回「−」`, await look(), '5|5|送れる');
+    await press('<−.5'); eq(`${at} −.5`, await look(), '-0.5|−0.5|送れる');
+    await press('<<<<−12345678901234'); if (await p.evaluate(() => { const v = document.querySelector('.kb-near-val'); return v.scrollWidth > v.clientWidth + 1; })) ng(at, '長い数の左（「−」）が切れる');
+    for (let i = 0; i < 15; i++) await p.evaluate(() => document.querySelector('.kb-near-key.is-del').click());
+    await press('−9.2'); eq(`${at} −9.2`, await look(), '-9.2|−9.2|送れる');
+    const box = await p.evaluate(() => { const k = [...document.querySelectorAll('.kb-near-key')].map(e => e.getBoundingClientRect()), s = document.querySelector('.kb-answer #written-submit-btn').getBoundingClientRect(); return { w: Math.min(...k.map(r => r.width)), h: Math.min(...k.map(r => r.height)), in: [...k, s].every(r => r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight) }; });
+    if (box.w < 44 || box.h < (w < 768 ? 44 : 34)) ng(at, `キーが小さい ${JSON.stringify(box)}`); if (!box.in) ng(at, 'キーか送信が画面からはみ出す');
+    await p.waitForTimeout(400); await p.screenshot({ path: `${OUT}/player-${w}.png` });
+    await p.locator('.kb-answer #written-submit-btn').tap(); await p.waitForTimeout(400);
+    eq(`${at} 送った答え`, await p.evaluate((r) => String(Object.values(window.__fakeDb._get(`rooms/${r}/players`)).find(x => x.name === 'あなた').lastAnswer), room), '-9.2度');
+    // 変換で出る「−」「ー」も同じ数（PCのキーボード）
+    eq(`${at} 読み方`, await p.evaluate(() => ['-9.2度', '−9.2度', '－９．２', 'ー9.2', '約3,776m', '3.5万', 0, '3000–4000'].map(t => App.RuleEngine.nearValue(t)).join() + '/' + App.RuleEngine.nearDiff({ correct: ['−5度'] }, '-5度')), '-9.2,-9.2,-9.2,-9.2,3776,35000,0,3000/0');
+    await p.context().close();
+  });
   // PC: 今までどおりキーボードで打つ
   jobs.push(async () => {
     const p = await open(1280, 800, false); await start(p, 'num_group');
