@@ -14,6 +14,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
     await ctx.route(/gstatic|googleapis\.com\/(?!css)|jsdelivr/, r => r.abort());
     await p.goto(APP); await p.waitForTimeout(800);
     await p.evaluate(f => { App.State.currentShowId = 'S'; App.PanelBoard.start(App.Creator, f); }, form); await p.waitForTimeout(700);
+    if (W < 768) { await p.evaluate(() => [...document.querySelectorAll('.cs-eback, #cm-back-btn')].find(b => b.getClientRects().length).click()); await p.waitForTimeout(600); } // 書く画面から始まるので、‹ で一覧へ
     await p.screenshot({ path: `${OUT}/empty-${W}-${form}.png` });
     const r = await p.evaluate(() => {
       const see = (s) => [...document.querySelectorAll(s)].filter(e => e.offsetParent || (getComputedStyle(e).position === 'fixed' && e.getClientRects().length));

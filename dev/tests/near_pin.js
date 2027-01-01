@@ -21,6 +21,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await c.waitForTimeout(500); // 数字予想は一斉に近い数だけ（順番に引くはカードへ）
   const made = await c.evaluate(() => { const c = window.App.Data.currentConfig; const F = window.App.CreatorMobile.formatLabel(); return `${F.name}/${c.mode}/${c.nearPin}/${window.App.Creator.currentType}`; });
   await c.screenshot({ path: `${OUT}/near-create.png` });
+  await c.click('#cs-screen .cs-eback'); await c.waitForTimeout(500); // 書く画面から始まるので、‹ で一覧へ
   await c.click('#cs-screen .cs-dialbtn'); await c.waitForTimeout(300); await c.click('.cs-fab[data-sheet="rules"]'); await c.waitForTimeout(600);
   await c.screenshot({ path: `${OUT}/near-rules.png` });
   const exactRow = await c.evaluate(() => !!document.getElementById('rp-near-exact'));

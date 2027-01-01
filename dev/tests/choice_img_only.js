@@ -40,7 +40,6 @@ const DOT = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJA
         window.App.QuestionImage.current = DOT;
         document.getElementById('creator-text-answer').value = 'はま寿司';
         const unsaved = C.hasUnsavedWork();
-        window.App.CreatorMobile._fromSelect = false; // 2問目以降と同じ（1問目は形式選択へ戻る前に確かめる — unsaved）
         window.App.CreatorMobile.backToList();
         await new Promise(r => setTimeout(r, 400));
         const q = window.App.Data.createdQuestions[0] || {};

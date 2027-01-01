@@ -18,8 +18,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node-tools/node_mod
   await p.evaluate(() => document.querySelector('#ps-overlay .ps-go').click()); await p.waitForTimeout(700);
   console.log('on:', await p.evaluate(() => document.body.classList.contains('cs-on')), '| focus:', await p.evaluate(() => document.activeElement && document.activeElement.className));
   await p.screenshot({ path: `${OUT}/script-empty.png` });
-  // 一覧の下の「新しい問題」→ 右から書く画面。キーボードだけで3問
-  await p.click('#cs-screen .cs-new'); await p.waitForTimeout(400);
+  // 書く画面から始まる。キーボードだけで3問
   console.log('new page:', await p.evaluate(() => document.querySelector('#cs-screen .cs-epage').classList.contains('open')), '| focus:', await p.evaluate(() => document.activeElement.className));
   for (const [q, a] of [['日本一高い山は？', '富士山'], ['日本一長い川は？', '信濃川'], ['日本一大きい湖は？', '琵琶湖']]) {
     await p.focus('#cs-screen .cs-q'); await p.keyboard.type(q); await p.keyboard.press('Enter');

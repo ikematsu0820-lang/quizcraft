@@ -47,12 +47,14 @@ const one = async (b, t) => {
   const clear = () => p.evaluate(() => { const o = document.querySelector('#cs-pop .csp-done, #pc-ov .pc-done'); if (o) o.click(); document.activeElement && document.activeElement.blur && document.activeElement.blur(); }).then(() => wait(400));
   await p.goto(APP); await wait(800);
   await p.evaluate(() => { window.open = () => null; App.State.currentShowId = 'S'; App.Ui.showView(App.Ui.views.selectType); }); await wait(300);
-  // 1. 形式を選ぶ　2. 一覧なら「問題作成」
+  // 1. 形式を選ぶ（書く画面から始まる）　2. ‹ で一覧へ戻って「問題作成」
   let write = await quiet('形式を選ぶ', async () => {
     await tap(`#select-type-view .type-select-card[data-type="${t}"]`); await wait(500);
     await tap('#ps-overlay .ps-go'); // 遊び方を選ぶ形式は「このルールで作成」
   });
-  if (!write) { await clear(); write = await quiet('問題作成', async () => { if (!await tap(NEW)) bad.push(`${t}: 問題作成が無い`); }); }
+  if (!write) bad.push(`${t}: 形式を選んでも書く画面が開かない`);
+  await clear(); await tap('.cs-eback, #cm-back-btn'); await wait(600);
+  { write = await quiet('問題作成', async () => { if (!await tap(NEW)) bad.push(`${t}: 問題作成が無い`); }); }
   if (!write) bad.push(`${t}: 書く画面が開かない`);
   await clear();
   // 3. ほかの所を押した直後に、プログラムが問題文へ入れても浮かない（開き方を決めるのは creator_script.js popWire の1か所）
