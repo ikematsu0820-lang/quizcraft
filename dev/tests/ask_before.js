@@ -1,0 +1,6 @@
+const path=require('path'),fs=require('fs');const {chromium}=require('playwright');const ROOT=process.argv[2],OUT=process.argv[3];fs.mkdirSync(OUT,{recursive:true});
+(async()=>{const b=await chromium.launch();await Promise.all([['390',390,844],['375',375,667],['PC',1280,800]].map(async([n,w,h])=>{const sp=w<768;
+ const c=await b.newContext({viewport:{width:w,height:h},deviceScaleFactor:2,...(sp?{isMobile:true,hasTouch:true}:{})});await c.addInitScript({path:path.join(ROOT,'dev/fakefb.js')});const p=await c.newPage();await p.route(/gstatic|googleapis\.com\/(?!css)|jsdelivr/,r=>r.abort());
+ await p.goto('file://'+path.join(ROOT,'index.html'));await p.waitForTimeout(800);
+ await p.evaluate(sp=>{const A=window.App,C=A.Creator;A.State.currentShowId='S';A.Ui.showView(A.Ui.views.creator);C.loadSet('K1',{title:'T',config:{...JSON.parse(JSON.stringify(A.Config.DEFAULT_CONFIG)),mode:'buzz',typeCps:8},questions:[{type:'free_oral',q:'日本で一番高い山は？',correct:['富士山']}]});if(sp)A.CreatorMobile.showEdit(0);else C.edit(0);A.RulePanel._open.add('q');if(sp)A.CreatorMobile.openSheet('rules');else document.querySelector('.cp-tab[data-cp-panel="rules"]').click()},sp);
+ await p.waitForTimeout(700);await p.screenshot({path:`${OUT}/前-${n}.png`});await c.close()}));await b.close()})();

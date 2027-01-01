@@ -1,0 +1,38 @@
+# 作業用（dev・main には入れない）
+name: ask style audit
+on:
+  push:
+    branches: ['claude/audit-ask-style']
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 50
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y fonts-noto-cjk >/dev/null
+      - env:
+          PLAYWRIGHT: playwright
+        run: |
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          git fetch -q origin dev; git worktree add -q /tmp/old origin/dev
+          mkdir -p as/shots
+          node dev/tests/ask_before.js /tmp/old as/shots > as/before.txt 2>&1 || true
+          SHOT=$PWD/as/shots timeout 280 node dev/tests/ask_style.js > as/ask_style.txt 2>&1 || echo "EXIT $?" >> as/ask_style.txt
+          (ONLY=読み上げ timeout 200 node dev/tests/open_keep.js > as/open_keep.txt 2>&1 || echo "EXIT $?" >> as/open_keep.txt) &
+          J=$!
+          timeout 280 node dev/tests/right_panel.js > as/right_panel.txt 2>&1 || echo "EXIT $?" >> as/right_panel.txt
+          wait $J
+          git config user.name "ask-style-audit" && git config user.email "ask-style-audit@users.noreply.github.com"
+          git checkout -q --orphan out
+          git rm -rq --cached . && git add -f as && git commit -qm "ask style audit ${GITHUB_SHA::7}"
+          git push -qf origin "HEAD:refs/heads/claude/out-ask-style"
