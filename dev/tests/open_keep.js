@@ -65,13 +65,13 @@ const before = Object.entries(FIX).map(([k, q]) => [base(k), q]); // 先に開�
         const qs = [{ type: 'multi_oral', q: 'Q', panel: true, panelSay: true, c: ['a', 'b', 'c'], correct: ['a', 'b', 'c'], panels: ['a', 'b', 'c'].map((answer, i) => ({ label: `${i + 1}位`, answer, pts: '' })) }];
         load({ ...App.Config.DEFAULT_CONFIG, mode: 'turn', scoreType: 'uniform', posPts: [10, 5, 2] }, qs); await wait(10);
         const was = D.currentConfig.scoreType;
-        rules(mob, () => { const t = [...document.querySelectorAll('[data-rp="pbScore"]')].find(e => e.dataset.val === 'pos'); if (t) t.click(); });
+        const other = rules(mob, () => { const t = [...document.querySelectorAll('[data-rp="pbScore"]')].find(e => e.dataset.val === 'pos'); if (t) t.click(); return document.querySelectorAll('[id^="rp-pos-"]').length === 3 && !document.getElementById('rp-uniform') ? '' : '点の欄が違う '; }); // 3位まで。「ランキング以外」は、ほかの多答がある時だけ
         if (mob) M.showEdit(0); else C.edit(0);
         C.update(); const s = await saved();
         const g = App.RuleCard.build(s.config, s.questions, App.PanelBoard.asGrid(s.questions[0], s.config), {}).gain.map(r => r.slice(0, 2).join(' ')).join('・');
         // マスを動かしても「3位」の札の付いたマスは3位の点
         const q = copy(s.questions[0]); q.panels.reverse();
-        return `${was} → ${g} ／ 動かすと ${q.panels.map((x, i) => App.PanelBoard.cellPts(s.config, q, x, i)).join('・')}`;
+        return `${other}${was} → ${g} ／ 動かすと ${q.panels.map((x, i) => App.PanelBoard.cellPts(s.config, q, x, i)).join('・')}`;
       };
     });
     const r = [];

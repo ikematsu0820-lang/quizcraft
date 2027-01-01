@@ -1033,7 +1033,7 @@ App.RulePanel = {
     // 配点「順位ごと」の欄（ランキング。一覧でもマス目でも同じ物）
     posRows: function (conf) {
         // 答えの数まで（セットで一番多い数）。初めは上の順位ほど高い点、答えが増えた分は今の表の最後の点（判定と同じ — 開いただけで点が変わらないように）
-        const RE = this.RE(), qs = this._questions || window.App.Data.createdQuestions || [];
+        const RE = this.RE(), qs = window.App.Data.createdQuestions || []; // 書いている途中の空の問題は数えない
         const size = (q) => q.panel ? (q.panels || []).filter(p => p && !p.blank).length : Math.max((q.c || []).length, Array.isArray(q.correct) ? q.correct.length : 0);
         const saved = (Array.isArray(conf.posPts) ? conf.posPts : []).map(Number);
         const n = Math.max(saved.length, ...qs.filter(q => RE.isRanking(q)).map(size)) || 5;
