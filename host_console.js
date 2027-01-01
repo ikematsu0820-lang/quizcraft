@@ -697,7 +697,7 @@ App.HostConsole = {
             if (!tag) { tag = document.createElement('span'); tag.className = 'hc-shown'; head.appendChild(tag); }
             const r = read && id === 'console-card-question';
             const wait = id === 'console-card-question' && stepId === 1 && !!(S && S.buzzWaits && S.buzzWaits(curQ));
-            tag.textContent = wait ? '早押し 受付前' : r ? '読み上げ' : on ? '公開中' : '未公開';
+            tag.textContent = wait ? '早押し 受付前' : r ? window.App.RuleEngine.ASK.read : on ? '公開中' : '未公開';
             tag.classList.toggle('on', on && !r);
             head.parentElement.classList.toggle('hc-secret', !on && !r);
             head.parentElement.classList.toggle('hc-read', r);
