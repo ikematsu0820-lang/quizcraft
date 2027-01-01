@@ -119,6 +119,11 @@ for (const f of files) {
       await K(p, keys); if (keys === '3776') await p.screenshot({ path: `${OUT}/${w}-open.png` });
       await ok(p); eq(`${w} 正解 ${keys}`, await v(), want);
     }
+    // 枠の中の「正解」の字を押しても同じ
+    const lab = await p.locator(w < 768 ? '#cs-screen .cs-aline .cs-albl >> nth=0' : 'label:has(> .cr-nnum) > span').boundingBox();
+    await p.touchscreen.tap(lab.x + 5, lab.y + lab.height / 2); await p.waitForTimeout(150);
+    if (!(await ov(p))) ng(`${w} 正解`, '「正解」の字を押しても盤が出ない');
+    await p.evaluate(() => App.NumPad.close(false)); await p.waitForTimeout(300);
     // 「数字」へ切り替えた時・問題文の「次へ」から来た時も盤
     await p.evaluate(() => { for (const s of ['.cs-date-in', '.cr-ndate']) { const d = document.querySelector(s); if (d) { d.showPicker = () => {}; d.focus = () => {}; } } });
     const kind = w < 768 ? '.cs-nkind' : '.cr-nkind';

@@ -198,6 +198,8 @@ App.CreatorScript = {
         $('.cs-a').addEventListener('keydown', (e) => {
             if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); if (this.nearOn() && this._nk === 'num') $('.cs-unit').focus(); else this.next(); }
         });
+        // 枠の中の「正解」の字を押しても書ける（字の所だけ何も起きなかった）
+        $('.cs-aline .cs-albl').onclick = () => { if ($('.cs-a').classList.contains('hidden')) this.openDate(); else $('.cs-a').focus(); };
         // 数字予想の「数字／日付」
         el.querySelectorAll('.cs-nkind button').forEach(b => { b.onclick = () => { this._nk = b.dataset.k; this._nkLast = this._nk; this.syncKind(); if (this._nk === 'num') $('.cs-a').focus(); else { this.autoDiff(); this.openDate(); } }; });
         $('.cs-unit').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); this.next(); } });

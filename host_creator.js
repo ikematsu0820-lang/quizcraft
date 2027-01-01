@@ -1180,6 +1180,7 @@ window.App.Creator = {
         const num = make('<input type="text" data-num="free" class="cr-nnum" aria-label="正解の数">');
         const di = make('<input type="date" class="cr-ndate" aria-label="正解の日付">');
         const ul = make('<label class="mp-ans mp-unit"><span>単位</span><input type="text" class="cr-nunit"></label>'), unit = ul.querySelector('input');
+        num.id = 'cr-nnum'; di.id = 'cr-ndate';
         num._npUnit = () => unit.value.trim();
         const p2 = (n) => String(n).padStart(2, '0');
         const put = (v) => { inp.value = v; inp.dispatchEvent(new Event('input', { bubbles: true })); };
@@ -1189,6 +1190,7 @@ window.App.Creator = {
             num.classList.toggle('hidden', kind === 'date');
             ul.classList.toggle('hidden', kind === 'date');
             di.classList.toggle('hidden', kind !== 'date');
+            wrap.htmlFor = (kind === 'date' ? di : num).id; // 「正解」の字を押した時も、見えている欄へ（隠した欄に当たっていた）
             const d = RE.nearDate(inp.value), m = d ? null : inp.value.normalize('NFKC').match(/^(-?[\d,]*(?:\.\d+)?)\s*(.*)$/);
             di.value = d ? `${d.y || new Date().getFullYear()}-${p2(d.m)}-${p2(d.d)}` : '';
             num.value = m ? m[1] || m[2] : '';
