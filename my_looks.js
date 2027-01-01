@@ -10,6 +10,7 @@
 window.App = window.App || {};
 
 App.MyLooks = {
+    OWN: '自分で作ったデザイン', // 名前を付けていない、自分で作った見た目の呼び名（テーマの一覧とスマホのメニューが見る）
     _all: {}, _who: null,
     who: () => window.App.State && window.App.State.currentShowId,
     ref: function (p) { return window.db.ref(`saved_sets/${this.who()}/${p}`); },
