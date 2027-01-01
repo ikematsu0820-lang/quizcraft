@@ -12,12 +12,12 @@ const SHOT = process.env.SHOT || ''; if (SHOT) fs.mkdirSync(SHOT, { recursive: t
 const bad = [];
 const PAGE = () => {
   window.__qcShowRuleScreen = false;
-  // 今、作る画面で見えている物。書く画面が一覧にぴったり重なっているか（右から入る途中なら、下の一覧が見える）
+  // 今、作る画面で見えている物。書く画面が一覧に重なっているか（右から入る途中なら、下の一覧が見える。動いている間の端数で1〜2pxはずれる）
   window.__now = () => {
     const v = document.getElementById('creator-view'); if (!v || v.classList.contains('hidden')) return [...document.querySelectorAll('.view')].filter(x => !x.classList.contains('hidden')).map(x => x.id).join();
     if (!document.body.classList.contains('cs-on')) return v.classList.contains('cm-edit') ? '書く画面' : '一覧';
     const e = document.querySelector('#cs-screen .cs-epage'), s = v.getBoundingClientRect(), r = e.getBoundingClientRect();
-    return !e.classList.contains('open') ? '一覧' : Math.abs(r.left - s.left) > 1 ? (window.__gap = `${Math.round(s.left)}→${Math.round(r.left)}`, '途中') : '書く画面';
+    return !e.classList.contains('open') ? '一覧' : Math.abs(r.left - s.left) > 4 ? (window.__gap = `${Math.round(s.left)}→${Math.round(r.left)}`, '途中') : '書く画面';
   };
   window.__rec = () => { const fr = window.__fr = []; window.__on = true; const f = () => { if (!window.__on) return; fr.push(window.__now()); requestAnimationFrame(f); }; requestAnimationFrame(f); };
   // 書く画面の中身: 見えている字と、欄の種類・中身
