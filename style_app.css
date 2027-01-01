@@ -1267,7 +1267,7 @@ body.cs-popping { overflow: hidden; }
 .cs-newbar .cs-barpaste.hidden { display: none; }
 /* 「別のセットへ」は送り先を選ぶだけなので、横のボタンと同じ灰色。金は最後の「コピー」「移動」だけ（保存したセット・スマホとPCの問題一覧で同じ。2027-01-01 持ち主「黄色くなってるのが良くない」） */
 .cs-send { display: none; background: var(--qc-s2); color: var(--qc-text); }
-/* 選んでいる間: 上は「◯問・やめる」、下は「別のセットへ」だけ。削除・並べ替え・丸いボタンは出さない */
+/* 選んでいる間: 上は「◯問・やめる」、下は「別のセットへ」「削除」だけ。削除・並べ替え・丸いボタンは出さない */
 .cs-pickno { display: none; }
 #cs-screen.cs-picking .cs-title { display: none; }
 #cs-screen.cs-picking .cs-back { position: absolute; visibility: hidden; pointer-events: none; } /* 戻るの見た目は強い指定で決まっているので、場所ごと外す */
@@ -1276,18 +1276,17 @@ body.cs-popping { overflow: hidden; }
 #cs-screen .cs-pickbtn.hidden { display: none; }
 #cs-screen.cs-picking .cs-newbar > :not(.cs-send):not(.cs-pickdel) { display: none; }
 #cs-screen.cs-picking .cs-send { display: block; }
-#cs-screen.cs-picking.cs-pick0 .cs-newbar > * { visibility: hidden; } /* 0問の時も帯は残す（一覧の高さが変わらない） */
 #cs-screen.cs-picking .cs-del { display: none; }
 /* 丸は番号の下（右に置くと問題文の幅が減って3行に折れ、行の高さが変わった） */
 #cs-screen.cs-picking .cs-card-in .ss-dot { position: absolute; left: 16px; top: 54px; margin: 0; }
-#cs-screen.cs-picking .cs-newbar > :is(.cs-send, .cs-pickdel) { flex: 1 1 0; justify-content: center; }
+#cs-screen.cs-picking .cs-newbar > :is(.cs-send, .cs-pickdel) { flex: 1 1 0; justify-content: center; padding: 0; } /* 余白が違うと、半分ずつにならない */
 .ss-dot { width: 22px; height: 22px; margin-top: 4px; border-radius: 50%; display: grid; place-items: center; background: var(--qc-dot); color: transparent; font-style: normal; flex: none; }
 .ss-dot svg { width: 14px; height: 14px; }
 /* 選んだ物（問題の一覧・保存したセット・他セットから追加・フォルダに入れるセット）: 丸は金に✓、行は薄い金の地。選ぶ一覧の見え方はここだけで決める（2026-12-31 持ち主） */
 :is(.cs-picked .ss-dot, .sp-sel .ss-dot, :is(.sm-q, .dp-row) input:checked + .ss-dot) { background: var(--qc-accent); color: var(--qc-accent-ink); }
 :is(#cp-left .cp-qrow.cs-picked, #saved-items-view .dash-list-item.sp-sel, .sm-q:has(input:checked)) { background: var(--qc-accent-soft); }
 #cs-screen .cs-card.cs-picked .cs-card-in { background: linear-gradient(var(--qc-accent-soft), var(--qc-accent-soft)) var(--qc-bg); }
-/* PC: 一覧の見出しの右に「選択」。選んでいる間は行の頭に丸、下は「別のセットへ」だけ */
+/* PC: 一覧の見出しの右に「選択」。選んでいる間は行の頭に丸、下は「別のセットへ」「削除」だけ */
 .cp-pick { flex: none; min-height: 32px; padding: 0 10px; border: none; border-radius: var(--r-ctl, 8px); background: none; color: var(--qc-sub); font: 400 var(--fs-sm) var(--cs-body); cursor: pointer; }
 .cp-pick.hidden, .cp-send.hidden, #sm-pc-btn.hidden { display: none; }
 #cp-left.cp-picking :is(#cp-new-btn, #cp-bulk-btn, #sm-pc-btn, .cm-handle, .cm-qdel, #cp-undo) { display: none; }
@@ -1320,8 +1319,10 @@ body.cs-popping { overflow: hidden; }
 .cs-pickdel { display: none; }
 #cs-screen.cs-picking .cs-pickdel { display: inline-flex; color: var(--qc-text); }
 #cp-pickdel.hidden { display: none; }
-/* 保存したセットの一覧で何個か選ぶ（set_pick.js。2026-12-31 持ち主）: 行の左に丸、題名の所に選んだ数、右上の「選択」が「やめる」に、下の帯が「フォルダに入れる」に（2027-01-01 持ち主）。
-   行の高さと位置は選ぶ前と同じ。0個の間も帯の場所は空けたまま */
+/* 保存したセットの一覧で何個か選ぶ（set_pick.js。2026-12-31 持ち主）: 行の左に丸、題名の所に選んだ数、右上の「選択」が「やめる」に、下の帯が「フォルダに入れる」「削除」に（2027-01-01 持ち主）。
+   行の高さと位置は選ぶ前と同じ */
+/* 選んだ物への操作のボタン: まだ0個の間は薄く。3つの一覧で同じ（set_send.js ready） */
+:is(.cs-send, .cs-pickdel, .cp-send, #cp-pickdel, .sp-fold, .sp-del):disabled { opacity: 0.35; cursor: default; }
 #saved-items-view.sp-on .dash-list-item .item-slide { gap: 14px; }
 #saved-items-view.sp-on .dash-list-item .item-chev { display: none; }
 #saved-items-view.sp-on .item-slide .ss-dot { margin-top: 0; }
@@ -1337,9 +1338,8 @@ body.cs-popping { overflow: hidden; }
 #sv-bar > button { flex: 1 1 0; min-width: 0; height: 48px; display: flex; align-items: center; justify-content: center; gap: 8px; border: none; border-radius: var(--r-ctl, 8px); background: var(--qc-s2); color: var(--qc-text); font: 500 var(--fs-md) var(--cs-body); cursor: pointer; }
 #sv-bar > .sv-more { flex: 0 0 96px; }
 #sv-bar small { color: var(--qc-sub); font-size: var(--fs-sm); font-weight: 400; }
-#sv-bar.sp-0 > * { visibility: hidden; }
 @media (hover: hover) and (min-width: 768px) {
-    #sv-bar button:hover { filter: brightness(1.25); }
+    #sv-bar button:not(:disabled):hover { filter: brightness(1.25); }
 }
 /* PCの元に戻すの帯: 一覧の下の端に重ねる（出ても一覧が縮まない。下からの位置は creator_desktop.js showUndo） */
 #creator-view.cp-on #cp-left { position: relative; }
