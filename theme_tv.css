@@ -236,8 +236,8 @@
 [data-theme-id="neon"].tv-on { --tv-win: var(--tv-q-frame); }
 /* 学校: 帯は出さず、黒板にチョークで囲んで書く */
 .tvk-chalk .bv-tv-bar { display: none; }
-.tvk-chalk .bv-tv-plate { border: 1.2cqh solid var(--tv-q-rim); border-radius: 3cqh; }
-.tvk-chalk .bv-tv-plate :is(.bv-tv-no, .bv-tv-label) { color: var(--tv-hot); }
+.tvk-chalk .bv-tv-plate { border: 1.2cqh solid var(--tv-q-frame); border-radius: 3cqh; }
+.tvk-chalk .bv-tv-plate :is(.bv-tv-no, .bv-tv-label) { color: var(--th-accent); }
 .tvk-pixel .bv-tv-plate { border-width: 0; --px: 1.4cqh; box-shadow: var(--tv-edge); }
 
 /* 正解の帯・正解者の帯 */
