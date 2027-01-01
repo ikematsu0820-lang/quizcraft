@@ -1,4 +1,4 @@
-# 作業用（dev・main には入れない）: judge_early がたまに落ちるか（今の dev と比べる）
+# 作業用（dev・main には入れない）: rejoin がたまに落ちるか（今の dev と比べる）
 name: No auto audit
 on:
   push:
@@ -19,5 +19,5 @@ jobs:
       - env: { PLAYWRIGHT: playwright }
         run: |
           python3 -m http.server 8765 >/dev/null 2>&1 &
-          for i in 1 2 3; do (timeout 300 node dev/tests/judge_early.js > /tmp/$i.txt 2>&1; echo "RESULT $i $?" >> /tmp/$i.txt) & P="$P $!"; done; wait $P
+          for i in 1 2 3; do (timeout 300 node dev/tests/rejoin.js > /tmp/$i.txt 2>&1; echo "RESULT $i $?" >> /tmp/$i.txt) & P="$P $!"; done; wait $P
           cat /tmp/?.txt
