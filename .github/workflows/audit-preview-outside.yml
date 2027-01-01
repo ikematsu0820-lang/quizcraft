@@ -24,9 +24,10 @@ jobs:
           git fetch -q --depth=1 origin dev; mkdir old; git archive FETCH_HEAD | tar x -C old
           sleep 1
           one() { timeout 400 node dev/tests/$1.js > po/$2.txt 2>&1 || echo "EXIT $?" >> po/$2.txt; }
-          disown -a; one preview_real real1
-          one preview_outside after & one preview_real real2 & one pc_thumb thumb & one sample_rows rows & wait
-          (APP_URL=http://127.0.0.1:8765/old/index.html one preview_real real-old) & one preview_real real3 & one preview_outside after2 & one pc_thumb thumb2 & wait
+          disown -a
+          one preview_outside after & one preview_real real1 & one pc_thumb thumb & wait
+          one judge_early je & one sudden_list sl & one sample_rows rows & wait
+          (CASE=create one popup_motion pc) & (CASE=more one popup_motion pm) & one trial tr & wait
           git config user.name audit && git config user.email audit@users.noreply.github.com
           git checkout -q --orphan out && git rm -rq --cached . && git add -f po && git commit -qm "web ${GITHUB_SHA::7}"
           git push -qf origin "HEAD:refs/heads/claude/out-preview-outside"
